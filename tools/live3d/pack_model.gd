@@ -1,12 +1,13 @@
 extends SceneTree
 ## Meshy 원본(.glb, gitignore) → 게임에 넣는 가공 리소스 (커밋 가능, README "외부 자산"):
-##   assets/live3d/<이름>/albedo.png   텍스처 (원본 2048 → tex px, VRAM 압축으로 가져온다)
+##   assets/live3d/<이름>/albedo.png   텍스처: 기본은 원본 그대로 (Meshy 2048, 무손실로 가져온다 — 사용자: 용량 줄이려고 화질을 낮추지 않는다).
+##                                     --tex=<px>는 줄이기, --vram은 VRAM 압축 (둘 다 고를 때만).
 ##   assets/live3d/<이름>/material.tres
 ##   assets/live3d/<이름>/model.scn    뼈대 + 스킨 메시 (LOD·그림자 메시·동작 없이)
 ##   assets/live3d/<이름>/anims/*.res   동작 원본 (구간 자르기는 게임이 한다: live3d_library.gd)
 ##   data/live3d/<이름>.tres           설정 (굽기 작업 tools/bake/jobs/<이름>.json에서)
 ## 두 번 돌린다 (사이에 가져오기):
-##   godot --headless --path . -s res://tools/live3d/pack_model.gd -- yi_sun_sin --stage=1 [--tex=1024]
+##   godot --headless --path . -s res://tools/live3d/pack_model.gd -- yi_sun_sin --stage=1 [--tex=1024] [--vram]
 ##   godot --headless --path . --import
 ##   godot --headless --path . -s res://tools/live3d/pack_model.gd -- yi_sun_sin --stage=2
 
@@ -30,30 +31,42 @@ func _initialize() -> void:
 		var out := "res://assets/live3d/%s" % n
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out + "/anims"))
 		if args.get("stage", "1") == "1":
-			_stage1(job, out, int(args.get("tex", "1024")))
+			_stage1(job, out, int(args.get("tex", "0")), args.has("vram"))
 		else:
 			_stage2(job, out, n)
 	quit()
 
 
-## 텍스처 줄이기 + 재질 (가져오기 전이라 텍스트로 쓴다).
-func _stage1(job: Dictionary, out: String, tex: int) -> void:
+## 텍스처 + 재질 (가져오기 전이라 텍스트로 쓴다). tex > 0이면 그 크기로 줄이고, vram이면 VRAM 압축으로 가져온다.
+func _stage1(job: Dictionary, out: String, tex: int, vram: bool) -> void:
 	var model: Node = (load(job["model"]) as PackedScene).instantiate()
 	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var src := mi.get_active_material(0) as BaseMaterial3D
-	var img := src.albedo_texture.get_image()
-	if img.is_compressed():
-		img.decompress()
+	var img := _source_image(src.albedo_texture)
 	img.convert(Image.FORMAT_RGB8)
-	img.resize(tex, tex, Image.INTERPOLATE_LANCZOS)
+	if tex > 0 and tex != img.get_width():
+		img.resize(tex, tex, Image.INTERPOLATE_LANCZOS)
 	img.save_png(ProjectSettings.globalize_path(out + "/albedo.png"))
 	_write(out + "/albedo.png.import", "[remap]\n\nimporter=\"texture\"\ntype=\"CompressedTexture2D\"\n\n[params]\n\n"
-		+ "compress/mode=2\ncompress/high_quality=false\nmipmaps/generate=true\ndetect_3d/compress_to=0\n")
+		+ "compress/mode=%d\ncompress/high_quality=false\nmipmaps/generate=true\ndetect_3d/compress_to=0\n" % (2 if vram else 0))
 	_write(out + "/material.tres", "[gd_resource type=\"StandardMaterial3D\" format=3]\n\n"
 		+ "[ext_resource type=\"Texture2D\" path=\"%s/albedo.png\" id=\"1\"]\n\n[resource]\n" % out
 		+ "albedo_texture = ExtResource(\"1\")\nroughness = %s\nmetallic_specular = %s\n" % [src.roughness, src.metallic_specular])
 	model.free()
-	print("stage1 ", out, " tex ", tex)
+	print("stage1 ", out, " tex ", img.get_width(), " vram ", vram)
+
+
+## 원본 그림: .glb 옆에 뽑힌 원래 파일(jpg/png)을 그대로 읽는다 (가져온 텍스처는 VRAM 압축이라 이미 화질이 떨어져 있다).
+static func _source_image(tex: Texture2D) -> Image:
+	var path := tex.resource_path
+	if path != "" and not path.contains("::") and FileAccess.file_exists(path):
+		var raw := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if raw and not raw.is_empty():
+			return raw
+	var img := tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	return img
 
 
 ## 메시·뼈대 장면, 동작, 설정.
