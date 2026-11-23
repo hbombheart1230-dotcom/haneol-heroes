@@ -40,9 +40,17 @@
       "fps": 16.0,
       "loop": false,
       "from": "res://assets/models/meshy/yi_sun_sin/animated_extra2.glb",
-      "start": 0.15,
+      "start": 0.3,
       "end": 0.85,
-      "strike": 0.6
+      "strike": 0.7,
+      "times": [
+        0.3,
+        0.42,
+        0.55,
+        0.62,
+        0.7,
+        0.85
+      ]
     },
     {
       "key": "hit",
@@ -65,9 +73,17 @@
       "fps": 16.0,
       "loop": false,
       "from": "res://assets/models/meshy/yi_sun_sin/animated_extra2.glb",
-      "start": 0.85,
-      "end": 1.6,
-      "strike": 1.15
+      "start": 1.1,
+      "end": 1.65,
+      "strike": 1.56,
+      "times": [
+        1.1,
+        1.25,
+        1.4,
+        1.5,
+        1.56,
+        1.65
+      ]
     },
     {
       "key": "attack3",
@@ -76,9 +92,17 @@
       "fps": 16.0,
       "loop": false,
       "from": "res://assets/models/meshy/yi_sun_sin/animated_extra2.glb",
-      "start": 2.25,
-      "end": 3.4,
-      "strike": 3.0
+      "start": 1.75,
+      "end": 2.3,
+      "strike": 2.2,
+      "times": [
+        1.75,
+        1.85,
+        1.97,
+        2.08,
+        2.2,
+        2.3
+      ]
     },
     {
       "key": "throw",
@@ -93,14 +117,24 @@
     },
     {
       "key": "cast_tap",
-      "src": "Triple Combo Attack",
+      "src": "Double Blade Spin",
       "frames": 8,
       "fps": 20.0,
       "loop": false,
-      "from": "res://assets/models/meshy/yi_sun_sin/animated_extra2.glb",
-      "start": 1.35,
-      "end": 2.45,
-      "strike": 2.2
+      "from": "res://assets/models/meshy/yi_sun_sin/animated_extra4.glb",
+      "start": 0.4,
+      "end": 1.15,
+      "strike": 0.88,
+      "times": [
+        0.4,
+        0.5,
+        0.58,
+        0.68,
+        0.78,
+        0.88,
+        1.0,
+        1.15
+      ]
     },
     {
       "key": "cast_dash",
