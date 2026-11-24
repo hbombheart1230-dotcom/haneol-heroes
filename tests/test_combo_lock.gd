@@ -128,18 +128,36 @@ func test_pull_toward_target_on_contact() -> void:
 	assert_float(p._recoil_vel.x * YI.combo_lock.pull_time).is_less_equal(minf(gap - YI.combo_lock.ideal_gap, YI.combo_lock.pull_max) + 0.5)
 
 
-func test_other_heroes_off() -> void:
-	for id in ["gwanggaeto", "sejong", "shin_saimdang"]:
-		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).combo_lock).is_null()
+## 넓히기 (사용자 2026-11-24 "다 맞추라"): 광개토·사임당도 붙기, 세종은 원거리라 없음.
+## 광개토는 밀쳐낸 적을 쫓지 않게 끌림 없음 (방향만), 사임당은 붓 사거리 그대로 멀찍이 (틈 150px까지만 끌림).
+func test_lock_per_hero() -> void:
+	var sj := load("res://data/heroes/sejong.tres") as HeroData
+	var gw := load("res://data/heroes/gwanggaeto.tres") as HeroData
+	var sa := load("res://data/heroes/shin_saimdang.tres") as HeroData
+	assert_object(sj.combo_lock).is_null()
+	assert_float(gw.combo_lock.pull_max).is_equal(0.0)
+	assert_float(sa.combo_lock.ideal_gap).is_greater_equal(120.0)
+	assert_float(sa.combo_lock.ideal_gap).is_less(sa.attack.melee_range)
 
 
 ## 잡몹 떼 6/8/10 × 씨앗 셋: 붙기 켬/끔 처치 시간 (한 놈에 묶여 느려지지 않는다: 평균이 10% 넘게 늘지 않음).
 func test_horde_clear_time_with_and_without_lock() -> void:
+	for id in HORDE_HEROES:
+		await _horde(id)
+
+
+## 순신·광개토·사임당 (붙기 있는 영웅).
+const HORDE_HEROES := {"yi_sun_sin": [90.0, 170.0], "gwanggaeto": [110.0, 200.0], "shin_saimdang": [150.0, 240.0]}
+
+
+func _horde(id: String) -> void:
 	var sums := [0.0, 0.0]
 	for n in [6, 8, 10]:
 		for s in [1, 2, 3]:
 			for v in [0, 1]:
 				var sim := HordeSim.new(self)
+				var c: Array = HORDE_HEROES[id]
+				sim.use_hero("res://data/heroes/%s.tres" % id, c[0], c[1])
 				await sim.setup(null, s)
 				if v == 0:
 					sim.player.hero.combo_lock = null
@@ -148,5 +166,5 @@ func test_horde_clear_time_with_and_without_lock() -> void:
 				print(HordeSim.horde_line("lock %s n%d s%d" % ["off" if v == 0 else "on ", n, s], res))
 				sums[v] += res["time"]
 				sim.free_all()
-	print("[horde-sim] mean clear: lock off %.1fs, on %.1fs" % [sums[0] / 9.0, sums[1] / 9.0])
-	assert_float(sums[1]).is_less_equal(sums[0] * 1.1)
+	print("[horde-sim] %s mean clear: lock off %.1fs, on %.1fs" % [id, sums[0] / 9.0, sums[1] / 9.0])
+	assert_float(sums[1]).override_failure_message(id).is_less_equal(sums[0] * 1.1)

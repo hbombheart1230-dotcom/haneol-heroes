@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
+[ext_resource type="Resource" path="res://data/heroes/combo_lock/gwanggaeto.tres" id="combo_lock"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/gwanggaeto.tres" id="charge_steps"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/gwanggaeto.png" id="card_art"]
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
@@ -207,5 +208,6 @@ level_up = ExtResource("lv_up")
 dash_style = ExtResource("dash_style")
 dash_look = ExtResource("dash_look")
 dash_dir = ExtResource("dash_dir")
+combo_lock = ExtResource("combo_lock")
 charge_marker = ExtResource("charge_marker")
 hit_sfx = Array[StringName]([&"mat_fire", &"mat_blunt"])
