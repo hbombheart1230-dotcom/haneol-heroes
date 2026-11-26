@@ -63,4 +63,5 @@ func test_sejong_glyph_taps_even_out_same_round() -> void:
 	assert_float(gaps[1]).is_equal_approx(0.47, 0.01)
 	assert_float(gaps[2]).is_equal_approx(0.49, 0.01)
 	assert_float(d.ranged_damage / d.ranged_interval).is_equal_approx(12.0 / 0.55, 0.5)  # 초당 피해 그대로
+	assert_float(d.ranged_knockback).is_equal(120.0)  # 세종 받침 (사용자 2026-11-27 "오케이 가로하자"): 쏠 때 밀어내기 50 → 120, 공속은 그대로
 	assert_float(_sum(gaps)).is_equal_approx(_sum(_gaps(d.ranged_interval, OLD_MULTS)), 0.02)
