@@ -66,6 +66,7 @@ static func fire_arrow(e: Enemy) -> void:
 	var a := EnemyArrow.new()
 	a.direction = e.attack.aim_dir
 	a.setup(e.target as Player, tip, d)
+	a.volley_id = e.attack.volley_id if d.volley else -1
 	e.get_parent().add_child(a)
 	if d.fire_vfx:
 		Feedback.vfx_burst(d.fire_vfx, tip, e.attack.aim_dir)
@@ -83,4 +84,4 @@ static func sfx_for(d: EnemyAttackData, windup: bool) -> StringName:
 static func play_sfx(d: EnemyAttackData, windup: bool) -> void:
 	var k := sfx_for(d, windup)
 	if k != &"" and Feedback.instance:
-		Feedback.instance.play(k, 0.06)
+		Feedback.instance.play(k, VolleyFeelData.default().sfx_gap if d.volley else 0.06)  # 일제 사격은 한 묶음 소리

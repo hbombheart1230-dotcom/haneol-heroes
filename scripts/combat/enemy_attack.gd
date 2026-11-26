@@ -54,6 +54,9 @@ var _chained: bool = false
 var last_kind: int = -1
 ## 마지막 틱의 영웅 거리 (끊길 때 다음 공격 고르기에 쓴다).
 var _last_dist: float = INF
+## 일제 사격: 예고를 시작할 시각 (-1 = 기다리지 않음), 이번 탄의 박자 번호 (VolleyBeat, -1 = 아님).
+var _volley_at: float = -1.0
+var volley_id: int = -1
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -114,23 +117,20 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 		_last_dist = self_pos.distance_to(player.global_position)
 	match state:
 		State.READY:
-			if player and not player.is_dead() and _cooldown <= 0.0 and hold_left <= 0.0 \
-					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range) \
-					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
-					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
-				state = State.WINDUP
-				_chained = false
-				if guard_next:
-					_armor_left = maxf(_armor_left, data.windup + 0.05)
-					guard_next = false
-				active_windups += 1
-				_timer = data.windup
-				target_point = player.global_position
-				aim_origin = self_pos
-				var to_p := player.global_position - self_pos
-				aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
-				_evaded = false
-				_was_inside = contains(player.global_position)
+			var now := now_sec()
+			if _volley_at >= 0.0:  # 일제 사격: 쏘기로 했다 → 박자 창이 닫히는 순간 다 같이 예고 시작
+				if player == null or player.is_dead() or hold_left > 0.0:
+					_volley_at = -1.0
+				elif now >= _volley_at:
+					_begin_windup(self_pos, player, now - _volley_at)
+			elif _can_start(self_pos, player, now):
+				volley_id = VolleyBeat.beat_id(ai, now) if data.volley else -1
+				if data.volley and VolleyFeelData.default().sync_start:
+					_volley_at = VolleyBeat.start_at(ai, now)
+					if now >= _volley_at:
+						_begin_windup(self_pos, player, now - _volley_at)
+				else:
+					_begin_windup(self_pos, player, 0.0)
 		State.WINDUP:
 			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
 			if is_shoot() or data.kind == EnemyAttackData.Kind.SHOCKWAVE:
@@ -156,6 +156,37 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 				state = State.READY
 				_next_pattern(self_pos.distance_to(player.global_position) if player else INF)
 	return Result.NONE
+
+
+## 기다리던 공격을 시작할 수 있는지 (쿨타임·사거리·동시 예고 수·일제 사격 박자 창).
+func _can_start(self_pos: Vector2, player: Player, now: float) -> bool:
+	if player == null or player.is_dead() or _cooldown > 0.0 or hold_left > 0.0:
+		return false
+	if not _chained and self_pos.distance_to(player.global_position) > data.trigger_range:
+		return false
+	if start_check.is_valid() and not bool(start_check.call(self_pos)):
+		return false
+	if not (data.bypass_cap or data.volley or active_windups < max_concurrent):
+		return false
+	return not data.volley or EnemyBrain.volley_open(ai, now)
+
+
+## 예고 시작. late = 맞춘 시작 시각보다 늦게 불린 초 (같은 박자 구성원이 같은 순간에 끝나게 그만큼 줄인다).
+func _begin_windup(self_pos: Vector2, player: Player, late: float) -> void:
+	_volley_at = -1.0
+	state = State.WINDUP
+	_chained = false
+	if guard_next:
+		_armor_left = maxf(_armor_left, data.windup + 0.05)
+		guard_next = false
+	active_windups += 1
+	_timer = data.windup - clampf(late, 0.0, data.windup * 0.5)
+	target_point = player.global_position
+	aim_origin = self_pos
+	var to_p := player.global_position - self_pos
+	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
+	_evaded = false
+	_was_inside = contains(player.global_position)
 
 
 ## 다음 공격: 이어치기가 있으면 그것(chain), 아니면 고르기(보스) 또는 차례.
@@ -262,6 +293,7 @@ func restart_wait(max_gap_mult: float) -> void:
 ## 적이 죽거나 사라질 때 예고 슬롯을 돌려준다. 고르는 보스가 회복 중 끊기면(휘청) 이어치기 없이 다음 공격을 고른다
 ## (이미 친 공격을 다시 내지 않게).
 func cancel() -> void:
+	_volley_at = -1.0
 	var was_recover := state == State.RECOVER
 	_end_windup()
 	state = State.READY
