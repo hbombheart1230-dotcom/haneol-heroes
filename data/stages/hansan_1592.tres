@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_gunner_line"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line_w1.tres" id="f_w1"]
+[ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Resource" path="res://data/stages/hazards/hansan_cannon.tres" id="h_cannon"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/hansan_1592/verse.ogg" id="2_music"]
@@ -75,16 +76,58 @@ elite_last = false
 formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
 formation_after = PackedInt32Array(8, 26, 44)
 
+[sub_resource type="Resource" id="Wave_5"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy")])
+first_count = 14
+max_alive = 14
+elite_last = false
+
+[sub_resource type="Resource" id="Wave_6"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_captain")])
+first_count = 14
+max_alive = 14
+elite_last = false
+
 [sub_resource type="Resource" id="Waves"]
 script = ExtResource("w_set")
-waves = Array[ExtResource("w_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4")])
+waves = Array[ExtResource("w_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5"), SubResource("Wave_6")])
 max_alive = 14
 next_when_left = 2
 refill_each = true
 melee_count_mult = 1.5
 alive_cap_add = 8
 spawn_stagger = 0.06
-xp_mult = 1.53
+xp_mult = 1.3
+
+[sub_resource type="Resource" id="Zone_own"]
+script = ExtResource("z_script")
+title = "판옥선"
+waves = 2
+entry = Vector2(0, 900)
+prompt = "왜 중형선으로 내닫기"
+exits = PackedVector2Array(0, -1213, -325, -1246, 325, -1246)
+
+[sub_resource type="Resource" id="Zone_enemy"]
+script = ExtResource("z_script")
+title = "왜 중형선"
+waves = 2
+walk_area = PackedVector2Array(-325, -1114, 325, -1114, 491, -1003, 546, -827, 601, -518, 634, -166, 667, 275, 711, 540, 733, 804, 634, 1003, 502, 1179, 392, 1311, -402, 1311, -502, 1179, -634, 1003, -733, 804, -711, 540, -678, 275, -645, -166, -601, -518, -546, -827, -491, -1003)
+entry = Vector2(0, 1025)
+prompt = "대장선으로 내닫기"
+background_path = "res://assets/backgrounds/hansan_sekibune.png"
+props = false
+exits = PackedVector2Array(0, -1125)
+
+[sub_resource type="Resource" id="Zone_flag"]
+script = ExtResource("z_script")
+title = "왜 대장선"
+waves = 2
+walk_area = PackedVector2Array(-369, -959, 369, -959, 458, -871, 766, -695, 844, -430, 888, -100, 910, 231, 910, 540, 866, 694, 700, 837, 546, 1036, 425, 1080, 392, 1201, -391, 1201, -435, 1080, -557, 1025, -700, 837, -876, 694, -921, 540, -921, 231, -898, -100, -854, -430, -777, -695, -524, -849)
+entry = Vector2(0, 892)
+background_path = "res://assets/backgrounds/hansan_atakebune.png"
+props = false
 
 [resource]
 script = ExtResource("1_theme")
@@ -109,6 +152,7 @@ vignette = 0.4
 look = ExtResource("look")
 camera_zoom = 1.09
 waves = SubResource("Waves")
+zones = Array[ExtResource("z_script")]([SubResource("Zone_own"), SubResource("Zone_enemy"), SubResource("Zone_flag")])
 grass_per_mpx = 0.0
 grass_color = Color(0.2, 0.16, 0.12, 0.0)
 rock_per_mpx = 0.0
