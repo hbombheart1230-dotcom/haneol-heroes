@@ -8,11 +8,11 @@
 - 어떻게: Godot를 창으로 띄워(gl_compatibility + opengl3 = 폰과 같은 렌더러 길) tools/test/shader_gl_check.gd가
   셰이더마다 스프라이트(canvas_item)나 사각형(spatial)에 입혀 몇 프레임 그린다. 출력의 "SHADER ERROR"를 센다.
 - 화면(창)이 필요하다: 원격·CI처럼 창을 못 띄우는 곳에서는 못 돌린다. 시험 잠금(build/gdunit.lock)은 쓰지 않는다
-  (사용자 폴더·시험 보고서를 건드리지 않고 몇 초면 끝난다).
+  (APPDATA·LOCALAPPDATA를 임시 폴더로 돌려 user:// 파일을 건드리지 않고, 몇 초면 끝난다).
 - 판정: SHADER ERROR·SCRIPT ERROR·LOAD FAIL·NOT DRAWN이 하나라도 있거나, 그린 수가 디스크의 .gdshader 수와 다르거나,
   끝 줄(done)이 없으면 실패.
 """
-import argparse, os, re, subprocess, sys
+import argparse, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SKIP_DIRS = {"addons", ".godot", "android", "build"}  # shader_gl_check.gd의 SKIP_DIRS와 같게
@@ -68,7 +68,10 @@ def run(godot: str, selftest: bool, timeout: float) -> str:
            "--windowed", "--resolution", "64x64", "-s", "res://tools/test/shader_gl_check.gd"]
     if selftest:
         cmd += ["--", "--selftest"]
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    with tempfile.TemporaryDirectory(prefix="hh_shader_gl_") as tmp:  # user:// 설정·로그를 진짜 사용자 폴더에 남기지 않게
+        env = dict(os.environ, APPDATA=os.path.join(tmp, "roaming"), LOCALAPPDATA=os.path.join(tmp, "local"))
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout, env=env)
     return (r.stdout or "") + "\n" + (r.stderr or "")
 
 
