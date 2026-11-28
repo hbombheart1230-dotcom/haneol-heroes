@@ -1,6 +1,6 @@
 class_name BossCalls
 extends RefCounted
-## 우두머리·중간 우두머리가 그 전장의 원거리 대형을 부른다 (WaveSetData.call_formation, 막판 긴장감):
+## 우두머리·중간 우두머리가 그 전장의 원거리 대형을 부른다 (WaveSetData.call_formation, 막판 긴장감; 신호는 외침·북·흔들림 + 들어오는 쪽 가장자리 인주 CallEdge):
 ## 우두머리는 체력 boss_call_hp 문턱마다 boss_call_count 묶음 (한 번에 여러 문턱을 넘으면 마지막 문턱 몫만),
 ## 중간 우두머리 셋은 하나가 쓰러질 때마다 (남은 셋이 있으면) mid_calls까지.
 ## 부르기는 판이 돌고 있고·처치 연출이 아니고·강화 고르기 중이 아니고·부른 쪽이 살아 있고 (우두머리는 단계 전환 무적이 아닐 때)
@@ -58,7 +58,9 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 		if not state.shouted:
 			state.shouted = true
 			_shout(ws, who)
-		FormationSpawn.spawn(sp, ws.call_formation)
+		var b := FormationSpawn.spawn(sp, ws.call_formation)
+		if b and is_instance_valid(sp.target):
+			CallEdge.flash(sp, b.anchor - sp.target.global_position)  # 들어오는 쪽 가장자리 붉은 인주
 	elif left > 1:
 		sp.get_tree().create_timer(ws.call_retry, false).timeout.connect(func() -> void: _try(sp, ws, caller, state, left - 1))
 

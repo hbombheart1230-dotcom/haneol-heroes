@@ -51,7 +51,7 @@ func test_boss_calls_formations_at_40_25_10() -> void:
 	assert_object(sp.formations[0].data).is_same(st.waves.call_formation)
 
 
-func test_mid_boss_trio_calls_twice_while_others_remain() -> void:
+func test_mid_boss_trio_calls_up_to_mid_calls_while_others_remain() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	var trio: Array = []
@@ -60,7 +60,7 @@ func test_mid_boss_trio_calls_twice_while_others_remain() -> void:
 	for i in trio.size():
 		(trio[i] as Enemy).health.current = 0
 		BossCalls.on_killed(trio[i], sp)
-	assert_int(sp.formations.size()).is_equal(2)  # 셋 가운데 둘째까지 (마지막은 남은 셋이 없어 안 부름)
+	assert_int(sp.formations.size()).is_equal(mini(sp.waves.data.mid_calls, 2))  # mid_calls까지 (마지막은 남은 셋이 없어 안 부름)
 
 
 
@@ -123,3 +123,47 @@ func test_second_group_waits_for_room_counting_warnings() -> void:
 	BossCalls.on_damaged(boss)
 	assert_int(sp.formations.size()).is_equal(1)
 	assert_int(sp.alive_count() + sp._warnings).is_less_equal(sp.max_alive + sp.waves.data.alive_cap_add)
+
+
+## 부르기 신호: 대형이 들어오는 쪽 가장자리 (위·아래·왼쪽·오른쪽), 번졌다가 시간이 다 되면 0.
+func test_call_edge_side_and_fade() -> void:
+	assert_int(CallEdge.side_of(Vector2(30, -400))).is_equal(0)
+	assert_int(CallEdge.side_of(Vector2(-20, 500))).is_equal(1)
+	assert_int(CallEdge.side_of(Vector2(-400, 10))).is_equal(2)
+	assert_int(CallEdge.side_of(Vector2(400, 10))).is_equal(3)
+	var e: CallEdge = auto_free(CallEdge.new())
+	add_child(e)
+	e.show_side(1)
+	e.step(e.time * 0.25)
+	assert_float(e.strength(1)).is_greater(0.3)
+	assert_float(e.strength(0)).is_equal(0.0)
+	e.step(e.time)
+	assert_float(e.strength(1)).is_equal(0.0)
+
+
+## 부르면 HUD에 가장자리 신호가 생긴다.
+func test_call_flashes_edge_on_hud() -> void:
+	var root := Node.new()
+	add_child(auto_free(root))
+	var hud := Control.new()
+	hud.name = "HUD"
+	root.add_child(hud)
+	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
+	var sp: EnemySpawner = EnemySpawner.new()
+	sp.enemy_scene = ENEMY_SCENE
+	root.add_child(sp)
+	var hero := Node2D.new()
+	root.add_child(hero)
+	sp.target = hero
+	sp.max_alive = 40
+	sp.set_waves(st.waves.duplicate() as WaveSetData)
+	var boss := _enemy(sp, st.boss)
+	boss.health.current = roundi(boss.health.max * 0.39)
+	BossCalls.on_damaged(boss)
+	var edge := hud.get_node_or_null("CallEdge") as CallEdge
+	assert_object(edge).is_not_null()
+	var lit := 0
+	for i in 4:
+		if edge._left[i] > 0.0:
+			lit += 1
+	assert_int(lit).is_equal(1)
