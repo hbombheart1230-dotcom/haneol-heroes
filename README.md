@@ -116,12 +116,24 @@ python tools/test/parallel_gdunit.py --tier <fast|related|sim|full> --shards 4 -
 - 알려진 순서 의존: `test_difficulty`와 `test_upgrade_readout`가 한 프로세스에서 `test_sejong_saimdang`보다 앞에 함께 돌면 meteor·canvas 시험이 1 HP 어긋난다(혼자 돌리면 통과, 원인 미상 — 0.4.3). `tiers.json`의 `separate`가 둘을 다른 조각에 둔다. 시험끼리 새는 전역 상태는 조각 실행에서 먼저 드러난다.
 - `--dry-run`: 고른 스위트와 나누기만 본다. 도구 시험: `python -m unittest tools/test/test_gdunit_lock.py`.
 
+#### 셰이더 실제 GL 컴파일 (`tools/test/shader_gl_check.py`, 출시 후보 점검)
+
+gdUnit은 headless(가짜 렌더러)라 `.gdshader`를 컴파일하지 않는다 — 0.4.2는 `enemy_live.gdshader`의 varying 선언이 `vertex()` 뒤에 있어 폰에서 한산 우두머리가 셰이더 없이 그려졌는데 시험은 모두 통과했다. 출시 후보(APK·AAB)마다 창을 띄워 실제 렌더러(gl_compatibility + opengl3, 폰과 같은 길)로 모든 셰이더를 그려 본다.
+
+```
+python tools/test/shader_gl_check.py --godot <Godot 콘솔 exe>              # 오류 0이면 종료 코드 0
+python tools/test/shader_gl_check.py --godot <Godot 콘솔 exe> --self-test  # 도구가 깨진 셰이더를 잡는지
+```
+
+- `addons`·`.godot`·`android`·`build` 밖의 `.gdshader`를 모두 그린다(canvas_item은 스프라이트, spatial은 사각형). SHADER ERROR·SCRIPT ERROR가 있거나 디스크의 셰이더를 다 못 그리면 실패.
+- 창이 필요하다(원격·CI 불가). 몇 초라 시험 잠금은 쓰지 않는다. 판정 시험: `python -m unittest tools/test/test_shader_gl_check.py`.
+
 
 ### 플레이스토어 빌드 (AAB)
 
 1. 한 번만: `%APPDATA%\Godot\export_templates\4.7.2.stable\android_source.zip`을 `android/build/`에 풀고, `android/.build_version`에 `4.7.2.stable`을 적고, `android/build/.gdignore`를 만든다 (`android/`는 용량이 커서 깃에서 제외).
 2. 업로드 서명 키는 저장소 밖 `%USERPROFILE%\.haneol-keys\`(`upload.jks`, `upload-key.txt`)에만 둔다. **따로 백업한다.**
-3. `powershell -ExecutionPolicy Bypass -File tools/build/export_aab_official.ps1` → `build/android/haneol-heroes.aab` (공식 4.7.2 엔진, 내보내기 설정 "Android Play (AAB)", arm64 + armeabi-v7a; `libs/release` aar를 `android_source.zip`의 공식 것으로 되돌린 뒤 내보낸다). 직접 만든 엔진으로 만들 때는 `export_aab.ps1`. versionCode는 Console에 올리기 직전에만 +1 (versionName 0.4.x 함께). 내보내기 전에 `android/build/src/main/AndroidManifest.xml`에 `android.hardware.screen.portrait` 선택사항 선언을 넣고(세로 고정이 넣는 필수 기능 때문에 Play가 기기를 거르지 않게), 끝에 `tools/build/check_aab_manifest.ps1`로 권한(VIBRATE만)과 필수 기능을 점검한다.
+3. 출시 후보 점검: `full` 층 시험 + `python tools/test/shader_gl_check.py --godot <exe>`(셰이더 실제 GL 컴파일 오류 0). 그다음 `powershell -ExecutionPolicy Bypass -File tools/build/export_aab_official.ps1` → `build/android/haneol-heroes.aab` (공식 4.7.2 엔진, 내보내기 설정 "Android Play (AAB)", arm64 + armeabi-v7a; `libs/release` aar를 `android_source.zip`의 공식 것으로 되돌린 뒤 내보낸다). 직접 만든 엔진으로 만들 때는 `export_aab.ps1`. versionCode는 Console에 올리기 직전에만 +1 (versionName 0.4.x 함께). 내보내기 전에 `android/build/src/main/AndroidManifest.xml`에 `android.hardware.screen.portrait` 선택사항 선언을 넣고(세로 고정이 넣는 필수 기능 때문에 Play가 기기를 거르지 않게), 끝에 `tools/build/check_aab_manifest.ps1`로 권한(VIBRATE만)과 필수 기능을 점검한다.
 4. 스토어 대표 그래픽: `assets/store/feature_graphic_1024x500.png` (APK 제외).
 
 ### 커스텀 내보내기 템플릿 (엔진 다이어트)
