@@ -58,7 +58,11 @@ func test_cycle_form_move_halt_aim_reload() -> void:
 	assert_int(c.phase).is_equal(FormationCycle.Phase.MOVE)
 
 
-## 네 무대 모두 원거리 대형이 1물결 1번 · 2물결 2번 · 4물결 3번 (3물결 중간 우두머리는 없음), 차례 자리는 물결 데이터대로.
+## 원거리 대형이 1물결 1번 · 2물결 2번 · 4물결 3번 (3물결 중간 우두머리는 없음), 차례 자리는 물결 데이터대로.
+## 경복궁만 4물결 2번 (0.4.3 사용자 결정: 둥근 진 셋이면 세종·광개토가 4물결에서 짐).
+const WAVE4 := {"gyeongbokgung_1433": 2}
+
+
 func test_every_stage_queues_formations_1_2_0_3() -> void:
 	for id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
@@ -80,7 +84,7 @@ func test_every_stage_queues_formations_1_2_0_3() -> void:
 		var r1 := WaveRunner.new(st.waves, 0.0)
 		r1._start(0)
 		assert_bool(r1._queue[-1] is FormationData).override_failure_message(id).is_true()
-		assert_array(per.slice(0, 4)).override_failure_message(id).is_equal([1, 2, 0, 3])
+		assert_array(per.slice(0, 4)).override_failure_message(id).is_equal([1, 2, 0, WAVE4.get(id, 3)])
 		for n in per.slice(4):  # 한산 배 건너뛰기 5·6물결 (대장선 호위대 떼 · 떼+정예)에는 대형 없음
 			assert_int(n).override_failure_message(id).is_equal(0)
 

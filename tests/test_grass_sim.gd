@@ -3,7 +3,8 @@ extends GdUnitTestSuite
 ## 봇은 풀숲을 일부러 쓰지 않는다 (가장 가까운 적에게 붙는다): 지나가다 숨고 기습하는 만큼만 바뀐다.
 
 const STAGE := "chochungdo"
-const SEEDS := [11, 23, 37]
+## HH_SEEDS=6이면 씨앗 여섯 (균형 확정용 재기).
+static var SEEDS: Array = [11, 23, 37, 41, 53, 67] if OS.get_environment("HH_SEEDS") == "6" else [11, 23, 37]
 
 
 func after_test() -> void:

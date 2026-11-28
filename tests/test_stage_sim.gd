@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 
 const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
 ## 씨앗 셋 (정예 변종·등장 자리가 달라진다): 길이는 세 판 평균으로 비교.
-const SEEDS := [11, 23, 37]
+## HH_SEEDS=6이면 씨앗 여섯 (균형 확정용 재기).
+static var SEEDS: Array = [11, 23, 37, 41, 53, 67] if OS.get_environment("HH_SEEDS") == "6" else [11, 23, 37]
 var _runs := {}
 
 
@@ -35,10 +36,10 @@ func test_every_stage_reaches_the_boss_without_stalling() -> void:
 			var r: Dictionary = await _run(id, s, false)
 			var line := StageSim.stage_line("%s seed %d no-contact" % [id, s], r)
 			assert_bool(r["boss"]).override_failure_message(line).is_true()
-			assert_int((r["cleared"] as Array).size()).override_failure_message(line).is_equal(4)  # 물결 넷 (그 뒤 보스)
+			var st: StageTheme = load("res://data/stages/%s.tres" % id)
+			assert_int((r["cleared"] as Array).size()).override_failure_message(line).is_equal(st.waves.waves.size())  # 물결 다 (한산 배 옮기기 6, 나머지 4), 그 뒤 보스
 			assert_float(r["stall"]).override_failure_message(line).is_less(1.0)  # 숨 고르기 뒤 다음 물결이 바로
 			assert_int(r["blocked"]).override_failure_message(line).is_equal(0)  # 장애물 속 등장 없음
-			var st: StageTheme = load("res://data/stages/%s.tres" % id)
 			var planned := 2  # 정예(중간 보스) + 보스
 			for w: WaveData in st.waves.waves:
 				planned += w.enemies.size()
