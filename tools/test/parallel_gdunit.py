@@ -17,6 +17,8 @@
   잠겨 있으면 멈춘다 (--wait-minutes N이면 기다린다). --ignore-lock 없음.
 - 요약: 조각별 걸린 시간, 전체 시험·실패 수, 스위트별 시간 상위, 실패 목록, 결정적 시뮬 줄([boss-sim] 등) 수.
   --update-times를 주면 시간표를 이번 값으로 고친다 (실패가 없고 전체일 때).
+- 실패로 친다 (Codex e1fc19a7): 고른 스위트가 없음·조각 수 1 미만, --import 실패, 조각이 --shard-timeout-minutes를 넘김
+  (그 조각의 Godot 나무를 끝내고 "시간 넘김"), 조각의 시험 수가 0.
 """
 import argparse, collections, json, os, re, signal, subprocess, sys, time
 
@@ -71,7 +73,7 @@ def start_shard(i, names, a):
     log = os.path.join(d, "log.txt")
     f = open(log, "w", encoding="utf-8", errors="replace")
     p = subprocess.Popen(shard_cmd(a.godot, names, d), stdout=f, stderr=subprocess.STDOUT, env=env, cwd=ROOT)
-    return {"i": i, "p": p, "f": f, "log": log, "t0": time.time(), "dur": None}
+    return {"i": i, "p": p, "f": f, "log": log, "t0": time.time(), "dur": None, "timed_out": False}
 
 
 def parse(log):
@@ -98,6 +100,12 @@ def run_all(a, bins, lock):
             for s in shards:
                 if s["dur"] is None and s["p"].poll() is not None:
                     s["dur"] = time.time() - s["t0"]
+                elif s["dur"] is None and time.time() - s["t0"] > a.shard_timeout_minutes * 60:
+                    print("조각 %d 시간 넘김 (%.1f분) — 그 조각을 끝낸다" % (s["i"], a.shard_timeout_minutes))
+                    gdunit_lock.kill_tree(s["p"].pid)
+                    s["p"].wait()
+                    s["dur"] = time.time() - s["t0"]
+                    s["timed_out"] = True
             if lock.should_stop():
                 print("멈춤 요청 — 조각을 모두 끝낸다")
                 return None
@@ -119,17 +127,23 @@ def main():
     ap.add_argument("--only", nargs="*", default=[], help="이름에 이 조각이 든 스위트만")
     ap.add_argument("--no-import", action="store_true")
     ap.add_argument("--update-times", action="store_true")
+    ap.add_argument("--shard-timeout-minutes", type=float, default=40.0, help="조각 하나가 이보다 오래 걸리면 끝내고 실패")
     ap.add_argument("--wait-minutes", type=float, default=0.0, help="잠겨 있으면 이만큼 기다린다")
     ap.add_argument("--lock-file", default=None, help="시험용으로 다른 잠금 파일")
     ap.add_argument("--dry-run", action="store_true", help="고른 스위트와 나누기만 보여 주고 돌리지 않는다 (잠금도 안 본다)")
     a = ap.parse_args()
     if not a.dry_run and not a.godot:
         ap.error("--godot가 필요하다")
+    if a.shards < 1:
+        ap.error("--shards는 1 이상")
     suites = tiers.select(a.tier, ROOT, a.base)
     if a.only:
         suites = [s for s in suites if any(o in s for o in a.only)]
     tpath = os.path.join(HERE, "suite_times.json")
     times = json.load(open(tpath, encoding="utf-8")) if os.path.exists(tpath) else {}
+    if not suites:
+        print("고른 스위트가 없다 (층 %s, --only %s) — 실패" % (a.tier, a.only))
+        sys.exit(1)
     bins = split(suites, times, a.shards, tiers.load().get("separate", []))
     print("층 %s: 스위트 %d개, 예상 %.0fs (한 줄로 돌리면)" % (a.tier, len(suites), sum(times.get(s, 1.0) for s in suites)))
     if a.dry_run:
@@ -146,11 +160,17 @@ def main():
     t0 = time.time()
     with lock:
         if not a.no_import:
-            subprocess.run([a.godot, "--headless", "--path", ROOT, "--import"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=ROOT)
+            imp = subprocess.run([a.godot, "--headless", "--path", ROOT, "--import"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=ROOT)
+            if imp.returncode != 0:
+                print("--import 실패 (종료코드 %d) — 시험을 돌리지 않는다" % imp.returncode)
+                sys.exit(1)
         t_imp = time.time() - t0
         res = run_all(a, bins, lock)
     if res is None:
         sys.exit(2)
+    if not res:
+        print("띄운 조각이 없다 — 실패")
+        sys.exit(1)
     wall = time.time() - t0
     total, suite_t, failed, sim_lines = 0, collections.defaultdict(float), [], []
     print("조각 %d개, 스위트 %d개, 가져오기 %.0fs, 전체 %.1f분" % (a.shards, len(suites), t_imp, wall / 60))
@@ -158,6 +178,10 @@ def main():
         n, st, fl, ln = parse(s["log"])
         total += n
         failed += fl
+        if s["timed_out"]:
+            failed.append("조각 %d 시간 넘김" % s["i"])
+        elif n == 0:
+            failed.append("조각 %d 시험 0개 (Godot가 시험 전에 멈춤?)" % s["i"])
         sim_lines += ln
         for k, v in st.items():
             suite_t[k] += v

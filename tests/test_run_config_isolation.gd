@@ -3,6 +3,25 @@ extends GdUnitTestSuite
 ## 다음 판·다음 시험으로 새지 않는다 (조각 실행에서 test_audio가 앞 스위트가 만든 판 때문에 실패했다).
 
 const DEFAULT_RUN := preload("res://data/runs/default_run.tres")
+## 이 시험이 바꾸는 GameSettings 전역(정적 변수) — 끝나면 모두 되돌린다 (같은 조각의 다음 스위트로 새지 않게, Codex e1fc19a7)
+var _saved: Array = []
+
+
+func before_test() -> void:
+	_saved = [GameSettings.settings_path, GameSettings.title_seen, GameSettings.opening_seen, GameSettings.hero_picked,
+		GameSettings.tutorial_done, GameSettings.tutorial_enabled, GameSettings.stage_picked, GameSettings.stage_id]
+
+
+func after_test() -> void:
+	get_tree().paused = false
+	GameSettings.settings_path = _saved[0]
+	GameSettings.title_seen = _saved[1]
+	GameSettings.opening_seen = _saved[2]
+	GameSettings.hero_picked = _saved[3]
+	GameSettings.tutorial_done = _saved[4]
+	GameSettings.tutorial_enabled = _saved[5]
+	GameSettings.stage_picked = _saved[6]
+	GameSettings.stage_id = _saved[7]
 
 
 func test_main_does_not_write_the_shared_run_config() -> void:
@@ -22,6 +41,4 @@ func test_main_does_not_write_the_shared_run_config() -> void:
 	assert_object(main.run_config.stage).is_same(other)  # 이 판은 고른 무대
 	assert_object(DEFAULT_RUN.stage).is_same(before)  # 공유 자원은 그대로
 	assert_bool(main.run_config != DEFAULT_RUN).is_true()  # 판 몫 사본
-	get_tree().paused = false
 	main.queue_free()
-	GameSettings.stage_picked = false
