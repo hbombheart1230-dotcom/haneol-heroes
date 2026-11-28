@@ -106,8 +106,17 @@ func _on_dash_started(dir: Vector2) -> void:
 
 func _on_dash_ended() -> void:
 	if _wants_hop and state == State.AWAIT:
-		_wants_hop = false
-		_hop()
+		_try_hop.call_deferred()  # 이어 내닫기면 이 신호 바로 뒤 둘째 내닫기가 시작된다: 그 뒤에 본다
+
+
+## 걸어 둔 건너뛰기: 아직 내닫는 중(이어 내닫기)이면 진짜 마지막 dash_ended까지 들고 있는다
+## (내닫는 중에 뛰면 착지 뒤 남은 내닫기가 새 배에서 이어진다, Codex 0.4.3 지적).
+func _try_hop() -> void:
+	var p := _player()
+	if not _wants_hop or state != State.AWAIT or p == null or p.is_dashing():
+		return
+	_wants_hop = false
+	_hop()
 
 
 func _hop() -> void:
