@@ -16,7 +16,8 @@ extends GdUnitTestSuite
 ##   일제 사격 공정성(한 번에 최대 2발·무적)은 VolleyFeelData.max_hero_hits, 빠져나갈 틈은 test_formation_3stages.
 
 const STAGE := "gyeongbokgung_1433"
-const SEEDS := [11, 23, 37]
+## HH_SEEDS=6이면 씨앗 여섯 (균형 확정용 재기).
+static var SEEDS: Array = [11, 23, 37, 41, 53, 67] if OS.get_environment("HH_SEEDS") == "6" else [11, 23, 37]
 
 
 func after_test() -> void:
