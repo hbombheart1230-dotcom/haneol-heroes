@@ -3,17 +3,17 @@ extends GdUnitTestSuite
 ## 다음 판·다음 시험으로 새지 않는다 (조각 실행에서 test_audio가 앞 스위트가 만든 판 때문에 실패했다).
 
 const DEFAULT_RUN := preload("res://data/runs/default_run.tres")
-## 이 시험이 바꾸는 GameSettings 전역(정적 변수) — 끝나면 모두 되돌린다 (같은 조각의 다음 스위트로 새지 않게, Codex e1fc19a7)
+## 이 시험이 바꾸는 GameSettings 전역(정적 변수)과 나무 멈춤 — 끝나면 모두 되돌린다 (같은 조각의 다음 스위트로 새지 않게, Codex e1fc19a7)
 var _saved: Array = []
 
 
 func before_test() -> void:
 	_saved = [GameSettings.settings_path, GameSettings.title_seen, GameSettings.opening_seen, GameSettings.hero_picked,
-		GameSettings.tutorial_done, GameSettings.tutorial_enabled, GameSettings.stage_picked, GameSettings.stage_id]
+		GameSettings.tutorial_done, GameSettings.tutorial_enabled, GameSettings.stage_picked, GameSettings.stage_id, get_tree().paused]
 
 
 func after_test() -> void:
-	get_tree().paused = false
+	get_tree().paused = _saved[8]
 	GameSettings.settings_path = _saved[0]
 	GameSettings.title_seen = _saved[1]
 	GameSettings.opening_seen = _saved[2]

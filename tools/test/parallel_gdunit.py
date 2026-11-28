@@ -103,7 +103,11 @@ def run_all(a, bins, lock):
                 elif s["dur"] is None and time.time() - s["t0"] > a.shard_timeout_minutes * 60:
                     print("조각 %d 시간 넘김 (%.1f분) — 그 조각을 끝낸다" % (s["i"], a.shard_timeout_minutes))
                     gdunit_lock.kill_tree(s["p"].pid)
-                    s["p"].wait()
+                    try:
+                        s["p"].wait(timeout=30)
+                    except subprocess.TimeoutExpired:  # taskkill이 못 끝냈으면 자기 프로세스라도 끝내고 실패로 간다
+                        s["p"].kill()
+                        print("조각 %d: 나무 끝내기 30초 안에 안 됨 — 직접 끝냄 (남은 자식은 손으로 확인)" % s["i"])
                     s["dur"] = time.time() - s["t0"]
                     s["timed_out"] = True
             if lock.should_stop():
