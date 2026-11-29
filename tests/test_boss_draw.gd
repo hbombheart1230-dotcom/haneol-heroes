@@ -212,6 +212,24 @@ func test_marks_vanish_without_striking_when_the_owner_is_cancelled_or_dies() ->
 	assert_bool(lane.is_queued_for_deletion()).is_true()
 
 
+func test_marks_vanish_when_a_stunned_boss_keeps_its_windup() -> void:
+	var r := _rig("res://data/enemies/draw/hansan/powder_jars.tres", 300.0)
+	var e: Enemy = r[0]
+	var p: Player = r[1]
+	e.attack.begin_windup(e.global_position, p)
+	var marks := BossMark.spawn(e)
+	p.global_position = marks[0].global_position
+	e.stun(1.0)  # 보스는 stun_scale로 예고가 끊기지 않는다
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	for m in marks:
+		m._physics_process(DT)
+		assert_bool(m.is_queued_for_deletion()).is_true()
+	BossMark.fire(e)  # 기절이 풀려 예고가 다시 쳐도 표시는 이미 사라졌다
+	for m in marks:
+		assert_bool(m.hit).is_false()
+	assert_int(p.health.current).is_equal(p.health.max)
+
+
 func test_level_comes_from_run_config_and_seed_leaves_global_random_alone() -> void:
 	var m := Node.new()
 	seed(1234)

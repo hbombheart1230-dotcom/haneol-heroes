@@ -70,9 +70,10 @@ static func fire(e: Enemy) -> void:
 			c.queue_free()
 
 
-## 주인이 살아 있고 그 예고가 아직 이어지는가.
+## 주인이 살아 있고, 기절·얼어붙음이 아니고, 그 예고가 아직 이어지는가.
+## 보스는 stun_scale로 기절해도 예고가 끊기지 않고 멈췄다 이어지므로 기절을 따로 본다 (Codex 3529f635).
 func owner_ok() -> bool:
-	return is_instance_valid(source) and not source.health.is_dead() and source.attack != null 		and source.attack.state == EnemyAttack.State.WINDUP
+	return is_instance_valid(source) and not source.health.is_dead() and not source.is_stunned() 		and not source.is_frozen() and source.attack != null and source.attack.state == EnemyAttack.State.WINDUP
 
 
 func _physics_process(_delta: float) -> void:
