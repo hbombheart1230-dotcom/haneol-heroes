@@ -19,10 +19,10 @@ class LockTest(unittest.TestCase):
     def test_second_taker_cannot_overwrite(self):
         a = self.mk()
         a.acquire()
-        before = open(self.path).read()
+        before = self._text()
         with self.assertRaises(SystemExit):
             self.mk().acquire()
-        self.assertEqual(open(self.path).read(), before)  # 남이 덮어쓰지 못했다
+        self.assertEqual(self._text(), before)  # 남이 덮어쓰지 못했다
         a.release()
         self.assertFalse(os.path.exists(self.path))
 
@@ -121,24 +121,48 @@ class LockTest(unittest.TestCase):
             gdunit_lock.godot_tests_running = lambda: 0
             a.acquire()  # 기다리는 쪽이 실제로 치우고 잡는다
             self.assertTrue(a.owned_by_me())
-            self.assertIn("by=gdunit_lock", open(self.path).read().split())
+            self.assertIn("by=gdunit_lock", self._text().split())
             a.release()
         finally:
             gdunit_lock.godot_tests_running = orig
 
+    def _text(self):
+        with open(self.path) as f:
+            return f.read()
+
     def test_clear_removes_only_the_lock_it_judged(self):
-        """Codex 8fedb50f: 두 대기자가 같은 낡은 잠금을 보면 늦은 쪽이 먼저 잡은 쪽의 새 잠금을 지웠다."""
-        a = self.mk()
-        with open(self.path, "w") as f:
-            f.write("winner pid=1 until=1 by=gdunit_lock\n")  # 그사이 다른 대기자가 새로 잡았다
-        self.assertFalse(a._clear("old pid=2 until=1 by=gdunit_lock\n"))
-        self.assertEqual(open(self.path).read(), "winner pid=1 until=1 by=gdunit_lock\n")  # 제자리로 돌아왔다
-        with open(self.path, "w") as f:
-            f.write("old pid=2 until=1 by=gdunit_lock\n")
-        self.assertTrue(a._clear("old pid=2 until=1 by=gdunit_lock\n"))
-        self.assertFalse(os.path.exists(self.path))
-        self.assertEqual(os.listdir(self.dir), [])  # 묘비가 남지 않는다
-        self.assertFalse(a._clear("old"))  # 잠금이 없으면 아무것도 안 한다
+        """Codex 8fedb50f·610c351e: 대기자 A가 낡은 잠금을 보고 → B가 치우고 새로 잡고 → A가 늦게 치우러 오면
+        B의 살아 있는 잠금을 지우거나 옮기면 안 된다. 문지기를 쥔 다른 대기자가 있으면 손대지 않는다."""
+        dead = self._dead_pid()
+        old = "old pid=%d until=1 by=gdunit_lock\n" % dead
+        orig = gdunit_lock.godot_tests_running
+        gdunit_lock.godot_tests_running = lambda: 0
+        try:
+            a, b = self.mk(), self.mk()
+            self._write_aged(old, 300)
+            judged_by_a = a._stale_text()
+            self.assertEqual(judged_by_a, old)  # A가 낡았다고 봤다
+            self.assertTrue(b._clear(b._stale_text()))  # B가 먼저 치우고
+            self.assertTrue(b._try_create())  # 새로 잡았다
+            live = self._text()
+            self.assertFalse(a._clear(judged_by_a))  # A의 늦은 치우기는 실패하고
+            self.assertEqual(self._text(), live)  # B의 잠금은 그대로 제자리에
+            self.assertEqual(sorted(os.listdir(self.dir)), ["gdunit.lock"])  # 문지기·찌꺼기가 남지 않는다
+            os.remove(self.path)
+            self._write_aged(old, 300)
+            guard = self.path + ".clearing"
+            open(guard, "w").close()  # 다른 대기자가 치우는 중
+            self.assertFalse(a._clear(old))
+            self.assertEqual(self._text(), old)
+            t = time.time() - 120
+            os.utime(guard, (t, t))  # 문지기를 쥔 채 죽었다
+            self.assertFalse(a._clear(old))  # 이번에는 낡은 문지기만 걷고
+            self.assertFalse(os.path.exists(guard))
+            self.assertTrue(a._clear(old))  # 다음 차례에 치운다
+            self.assertEqual(os.listdir(self.dir), [])
+            self.assertFalse(a._clear(old))  # 잠금이 없으면 아무것도 안 한다
+        finally:
+            gdunit_lock.godot_tests_running = orig
 
     @unittest.skipUnless(sys.platform == "win32", "Windows 프로세스 조회")
     def test_process_lookup_failure_counts_as_running(self):

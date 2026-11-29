@@ -15,6 +15,7 @@ STALE_SECS = 1800
 BEAT_SECS = 600
 DEAD_PID_SECS = 120  # 도구 잠금의 pid가 죽었을 때 이만큼 묵으면 낡은 것 (막 쓰고 죽은 직후 오판을 피할 여유)
 TOOL_MARK = "by=gdunit_lock"
+GUARD_SECS = 60  # 치우기 문지기(<잠금>.clearing)가 이보다 묵으면 쥔 쪽이 죽은 것
 
 
 def _read(path):
@@ -191,30 +192,40 @@ class Lock:
         self._beat.start()
 
     def _clear(self, judged):
-        """낡다고 본 바로 그 잠금만 치운다. 먼저 내 이름의 묘비로 옮겨(원자적) 글을 다시 보고,
-        그사이 남이 새 잠금을 잡았으면(글이 다르면) 제자리로 되돌린다 — 두 대기자가 같은 낡은 잠금을 보고
-        한쪽이 새로 잡은 잠금을 다른 쪽이 지우는 경쟁을 막는다."""
-        tomb = "%s.stale.%d" % (self.path, os.getpid())
+        """낡다고 본 바로 그 잠금만 치운다. 치우는 일은 O_EXCL 문지기 파일(<잠금>.clearing)을 잡은 한 대기자만 하고,
+        문지기 안에서 글을 다시 읽어 판단한 글과 같고 여전히 낡았을 때만 지운다. 잠금 경로 자체는 옮기지 않는다 —
+        낡은 잠금이 있는 동안에는 아무도 새로 잡을 수 없고(O_EXCL), 남의 잠금을 지우는 쪽은 문지기를 쥔 하나뿐이라
+        늦은 대기자가 먼저 잡은 쪽의 새 잠금을 지우거나 옮기는 경쟁이 없다."""
+        guard = self.path + ".clearing"
         try:
-            os.rename(self.path, tomb)
+            fd = os.open(guard, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            if _age(guard) > GUARD_SECS:  # 문지기를 쥔 채 죽은 대기자 — 짧은 일이라 1분이면 넉넉하다
+                try:
+                    os.remove(guard)
+                except OSError:
+                    pass
+            return False
         except OSError:
-            return False  # 이미 남이 치웠거나 옮겼다
+            return False
+        os.close(fd)
         try:
-            same = _read(tomb) == judged
-        except OSError:
-            same = False
-        if same:
             try:
-                os.remove(tomb)
+                txt = _read(self.path)
+            except OSError:
+                return False  # 이미 없다 (주인이 풀었다)
+            if txt != judged or not self._judge(txt):
+                return False  # 그사이 바뀌었다 — 손대지 않는다
+            try:
+                os.remove(self.path)
+            except OSError:
+                return False
+            return True
+        finally:
+            try:
+                os.remove(guard)
             except OSError:
                 pass
-            return True
-        try:
-            os.link(tomb, self.path)  # 덮어쓰지 않는 되돌리기 (이미 있으면 실패)
-            os.remove(tomb)
-        except OSError:
-            self.log("남의 새 잠금을 되돌리지 못했다 — %s 에 남겨 둔다" % tomb)
-        return False
 
     def _heartbeat(self):
         while not self._done.wait(BEAT_SECS):
