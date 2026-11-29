@@ -13,7 +13,8 @@ func after_test() -> void:
 
 func test_manchuria_pool_has_four_korean_skills_and_draws_nothing_by_default() -> void:
 	var pool := load(POOL) as BossDrawPool
-	assert_int(pool.draws).is_equal(0)
+	assert_int(BossDraw.draws_for(pool, 0)).is_equal(0)
+	assert_int(BossDraw.draws_for(pool, 2)).is_equal(2)
 	var names: Array = pool.skills.map(func(a: EnemyAttackData) -> String: return a.draw_name)
 	assert_array(names).contains_exactly_in_any_order(["말발굽 흙먼지", "기마 에워싸기", "화살 비", "밀쳐내기 회전"])
 	var latin := RegEx.create_from_string("[A-Za-z]")

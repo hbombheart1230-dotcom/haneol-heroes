@@ -5,20 +5,33 @@ extends RefCounted
 ## 제어는 max_control개까지, 금지 짝은 함께 안 뽑는다. 처음 쓸 때 외침·예고 +0.3초는 BossStaging이 EnemyAttack.first_use로.
 
 const META_SEED := &"boss_draw_seed"
+## 판 씨앗 전용 RNG (전역 randi를 건드리지 않는다: 보통 판의 다른 무작위가 예전과 같게).
+static var _rng: RandomNumberGenerator
 
 
 ## 판 시작 때 새 씨앗 (StageApply.stage가 begin_run마다). 같은 판에서 다시 적용해도 같은 뽑기.
 static func new_seed(m: Object) -> void:
-	m.set_meta(META_SEED, randi())
+	if _rng == null:
+		_rng = RandomNumberGenerator.new()
+		_rng.randomize()
+	m.set_meta(META_SEED, _rng.randi())
 
 
 static func seed_of(m: Object) -> int:
 	return int(m.get_meta(META_SEED, 0))
 
 
-## 이번 판 뽑을 수. 난이도(B1: 보통 0·어려움 1·지옥 2)가 생기면 여기서 고른다 — 지금은 묶음의 draws.
-static func draws_for(pool: BossDrawPool) -> int:
-	return pool.draws if pool else 0
+## 난이도 단계(0 보통·1 어려움·2 지옥)에서 뽑을 수 (묶음의 draws_by_level).
+static func draws_for(pool: BossDrawPool, level: int) -> int:
+	if pool == null or pool.draws_by_level.is_empty():
+		return 0
+	return maxi(pool.draws_by_level[clampi(level, 0, pool.draws_by_level.size() - 1)], 0)
+
+
+## 판의 난이도 단계: 판 설정(RunConfig)에 difficulty_level이 있으면 그것 (B1이 넣는다), 없으면 0 (보통).
+static func level_of(m: Object) -> int:
+	var rc: Object = m.get("run_config") if m else null
+	return int(rc.get("difficulty_level")) if rc and "difficulty_level" in rc else 0
 
 
 ## 묶음에서 n개 (씨앗 고정, 제어 상한·금지 짝을 지킨다). 묶음이 작아 다 못 채우면 채운 만큼.
@@ -66,12 +79,12 @@ static func forbidden_pair(pool: BossDrawPool, a: EnemyAttackData, b: EnemyAttac
 	return false
 
 
-## 뽑은 기술을 더한 사본. n < 0이면 draws_for(묶음). 묶음이 없거나 0개면 그대로 돌려준다.
-static func apply(boss: EnemyData, seed: int, n: int = -1) -> EnemyData:
+## 뽑은 기술을 더한 사본. n < 0이면 난이도 level의 draws_for. 묶음이 없거나 0개면 그대로 돌려준다.
+static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0) -> EnemyData:
 	if boss == null or boss.boss_feel == null or boss.boss_feel.draw_pool == null:
 		return boss
 	var pool := boss.boss_feel.draw_pool
-	var picks := pick(pool, n if n >= 0 else draws_for(pool), seed)
+	var picks := pick(pool, n if n >= 0 else draws_for(pool, level), seed)
 	if picks.is_empty():
 		return boss
 	var c := boss.duplicate() as EnemyData

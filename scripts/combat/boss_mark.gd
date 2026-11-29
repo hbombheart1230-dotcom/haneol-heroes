@@ -1,10 +1,13 @@
 class_name BossMark
 extends Node2D
 ## 우두머리 공격 예고와 같은 시각에 다른 자리에서 터지는 표시 (BossMarkData, EnemyAttackData.marks): 예고 동안 붉은 인주
-## 원·띠가 차오르고, 끝에 영웅이 안에 있으면 그 공격 피해 (대시 중이거나 대시로 빠져나갔으면 회피). 화약 단지·불배 흘려보내기.
+## 원·띠가 차오르고, 그 공격이 칠 때 (EnemyActions.on_attack_result → fire) 영웅이 안에 있으면 같은 피해
+## (대시 중이거나 대시로 빠져나갔으면 회피). 주인이 죽거나·기절하거나·예고가 끊기면 치지 않고 사라진다. 화약 단지·불배.
 ## 생성기 앞쪽 자식으로 둔다 (무대 바닥 위, 적 몸 아래 — 출현 예고와 같은 자리).
 
 var data: BossMarkData
+## 이 표시를 놓은 적 (그 적의 예고가 이어지는 동안만 남는다).
+var source: Enemy
 var damage: int = 0
 var player: Player
 ## 띠 방향 (BAND).
@@ -12,8 +15,6 @@ var dir: Vector2 = Vector2.RIGHT
 ## 터졌나, 영웅이 맞았나 (시험·보고).
 var struck: bool = false
 var hit: bool = false
-var _timer: float = 0.0
-var _total: float = 0.0
 var _was_inside: bool = false
 var _evaded: bool = false
 var _seed: float = 0.0
@@ -38,11 +39,10 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 	for p in spots:
 		var m := BossMark.new()
 		m.data = d
+		m.source = e
 		m.damage = a.data.damage
 		m.player = e.target as Player
 		m.dir = aim.orthogonal()
-		m._timer = a.windup_left() if a.windup_left() < INF else a.data.windup
-		m._total = m._timer
 		m._seed = p.x * 0.013 + p.y * 0.007
 		parent.add_child(m)
 		parent.move_child(m, 0)
@@ -59,15 +59,31 @@ func contains(p: Vector2) -> bool:
 	return off.length() <= data.radius
 
 
-func _physics_process(delta: float) -> void:
+## 주인 공격이 칠 때 (EnemyActions.on_attack_result): 그 적이 놓은 표시를 모두 함께 터뜨린다.
+static func fire(e: Enemy) -> void:
+	var parent := e.get_parent()
+	if parent == null:
+		return
+	for c in parent.get_children():
+		if c is BossMark and (c as BossMark).source == e and not (c as BossMark).struck:
+			(c as BossMark)._strike()
+			c.queue_free()
+
+
+## 주인이 살아 있고 그 예고가 아직 이어지는가.
+func owner_ok() -> bool:
+	return is_instance_valid(source) and not source.health.is_dead() and source.attack != null 		and source.attack.state == EnemyAttack.State.WINDUP
+
+
+func _physics_process(_delta: float) -> void:
 	if struck:  # 한 번만 (지우기를 기다리는 틱)
 		return
-	_check_escape()
-	_timer -= delta
-	queue_redraw()
-	if _timer <= 0.0:
-		_strike()
+	if not owner_ok():  # 죽음·기절·예고 끊김: 치지 않고 사라진다
+		struck = true
 		queue_free()
+		return
+	_check_escape()
+	queue_redraw()
 
 
 ## 예고 중 대시로 표시 밖에 나가면 회피 (EnemyAttack._check_escape와 같은 규칙).
@@ -96,10 +112,10 @@ func _strike() -> void:
 
 
 func _draw() -> void:
-	if data == null or struck:
+	if data == null or struck or not owner_ok():
 		return
-	var k := clampf(1.0 - _timer / maxf(_total, 0.001), 0.0, 1.0)
-	var flash := _timer <= Enemy.ai_data().strike_flash_time
+	var k := source.attack.windup_ratio()
+	var flash := source.attack.is_flashing(Enemy.ai_data().strike_flash_time)
 	if data.shape == BossMarkData.Shape.BAND:
 		var h := dir * data.band_length * 0.5
 		TelegraphPaint.band(self, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, true, true)

@@ -24,7 +24,11 @@ static func _atk(tags: PackedStringArray, name: String) -> EnemyAttackData:
 func test_hansan_pool_has_four_korean_skills_and_draws_nothing_by_default() -> void:
 	var pool := load(POOL) as BossDrawPool
 	assert_int(pool.skills.size()).is_equal(4)
-	assert_int(pool.draws).is_equal(0)  # 보통 = 지금 그대로 (난이도가 뽑을 수를 넘긴다)
+	assert_int(BossDraw.draws_for(pool, 0)).is_equal(0)  # 보통 = 지금 그대로
+	assert_int(BossDraw.draws_for(pool, 1)).is_equal(1)  # 어려움
+	assert_int(BossDraw.draws_for(pool, 2)).is_equal(2)  # 지옥
+	assert_int(pool.max_control).is_equal(1)
+	assert_float(pool.first_windup_extra).is_equal_approx(0.3, 0.001)
 	var names: Array = pool.skills.map(func(a: EnemyAttackData) -> String: return a.draw_name)
 	assert_array(names).contains_exactly_in_any_order(["대나무 방패벽", "화약 단지", "불배 흘려보내기", "쇠사슬 올가미"])
 	var latin := RegEx.create_from_string("[A-Za-z]")
@@ -32,7 +36,9 @@ func test_hansan_pool_has_four_korean_skills_and_draws_nothing_by_default() -> v
 		assert_object(latin.search(n)).is_null()  # 화면 글은 한국어만
 	var boss := load(COMMANDER) as EnemyData
 	assert_object(boss.boss_feel.draw_pool).is_equal(pool)
-	assert_object(BossDraw.apply(boss, 7)).is_same(boss)  # 뽑을 수 0 → 원본 그대로
+	assert_object(BossDraw.apply(boss, 7)).is_same(boss)  # 보통(단계 0) → 원본 그대로
+	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 1)).size()).is_equal(1)  # 어려움 1
+	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 2)).size()).is_equal(2)  # 지옥 2
 
 
 func test_pick_is_fixed_by_seed_and_keeps_rules() -> void:
@@ -119,10 +125,11 @@ func test_powder_jars_blast_around_the_hero_and_a_dash_dodges() -> void:
 		assert_bool(m.contains(p.global_position)).is_false()
 	var m0: BossMark = marks[0]
 	p.global_position = m0.global_position  # 한 표시 안으로 걸어 들어감
-	for i in int(e.attack.data.windup / DT) + 2:
+	for i in 10:
 		for m in marks:
-			if is_instance_valid(m):
-				m._physics_process(DT)
+			m._physics_process(DT)
+	assert_bool(m0.struck).is_false()  # 스스로는 안 친다: 주인 공격이 칠 때 함께
+	BossMark.fire(e)
 	assert_bool(m0.struck).is_true()
 	assert_bool(m0.hit).is_true()
 	assert_int(p.health.current).is_less(p.health.max)
@@ -181,3 +188,36 @@ func test_bamboo_wall_plants_two_shields_with_a_gap_that_vanish() -> void:
 		l._physics_process(6.1)
 	assert_bool(a.is_queued_for_deletion()).is_true()
 	assert_bool(b.is_queued_for_deletion()).is_true()
+
+
+func test_marks_vanish_without_striking_when_the_owner_is_cancelled_or_dies() -> void:
+	var r := _rig("res://data/enemies/draw/hansan/powder_jars.tres", 300.0)
+	var e: Enemy = r[0]
+	var p: Player = r[1]
+	e.attack.begin_windup(e.global_position, p)
+	var marks := BossMark.spawn(e)
+	p.global_position = marks[0].global_position
+	e.attack.cancel()  # 기절·끊김
+	for m in marks:
+		m._physics_process(DT)
+		assert_bool(m.is_queued_for_deletion()).is_true()
+		assert_bool(m.hit).is_false()
+	assert_int(p.health.current).is_equal(p.health.max)
+	var r2 := _rig("res://data/enemies/draw/hansan/fire_ship.tres", 300.0)
+	var e2: Enemy = r2[0]
+	e2.attack.begin_windup(e2.global_position, r2[1])
+	var lane: BossMark = BossMark.spawn(e2)[0]
+	e2.health.current = 0  # 죽음
+	lane._physics_process(DT)
+	assert_bool(lane.is_queued_for_deletion()).is_true()
+
+
+func test_level_comes_from_run_config_and_seed_leaves_global_random_alone() -> void:
+	var m := Node.new()
+	seed(1234)
+	var before := randi()
+	seed(1234)
+	BossDraw.new_seed(m)
+	assert_int(randi()).is_equal(before)  # 전역 무작위를 쓰지 않는다
+	assert_int(BossDraw.level_of(m)).is_equal(0)  # 판 설정이 없으면 보통
+	m.free()

@@ -14,6 +14,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
 	if d.spawn_on_strike:
 		plant(e, d)
+	if d.marks:  # 함께 터질 표시 (화약 단지·불배·화살 비): 이 공격이 칠 때 같이
+		BossMark.fire(e)
 	if d.patch and e.get_parent():
 		GroundPatch.lay(e.get_parent(), d.patch, e.attack.target_point, e.target as Player, e)
 	if r == EnemyAttack.Result.HIT and e.target is Player:

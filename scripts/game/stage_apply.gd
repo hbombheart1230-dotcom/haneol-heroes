@@ -57,8 +57,8 @@ static func difficulty(m, st: StageTheme) -> void:
 	var elite: EnemyData = st.elite if st.elite else m.spawner.elite_data
 	m.spawner.elite_data = m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier)  # 중간 보스면 영웅 배율 × 단계
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
-	if st.boss:  # 무작위 기술 뽑기 (보통은 뽑을 수 0 = 그대로; 난이도 B1이 BossDraw.draws_for에서 정한다). 단계 배율 전에 더해 같이 오른다
-		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m))
+	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
+		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, BossDraw.level_of(m))
 	m.spawner.boss_data = m.difficulty.scaled(boss, tier)  # 영웅 배율 × 단계
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
 	m.spawner.interval_min = m._base_spawn["min"] * m.difficulty.interval(tier)
