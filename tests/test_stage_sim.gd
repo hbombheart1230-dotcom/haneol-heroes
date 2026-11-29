@@ -72,7 +72,7 @@ func test_stage_length_and_damage_match_hansan() -> void:
 		assert_float(m[1]).override_failure_message(msg).is_less(0.6)  # 피하며 치면 물결에서 죽지 않는다
 
 
-## 세 씨앗 평균 [보스까지 초 (정예·중간 보스와 싸운 시간 빼고: 한산만 중간 보스라 잡몹 물결 길이를 비교), 받은 피해 ÷ 영웅 체력].
+## 씨앗 평균 [4물결이 끝난 초 (_wave_time, 정예·중간 보스와 싸운 시간 빼고: 한산만 중간 보스라 잡몹 물결 길이를 비교), 받은 피해 ÷ 영웅 체력].
 ## 진 판은 시간 대신 한도(300초).
 func _mean(id: String) -> Array:
 	var hp := float((load(StageSim.hero_of(load("res://data/stages/%s.tres" % id))) as HeroData).max_hp)
@@ -89,6 +89,8 @@ func _mean(id: String) -> Array:
 ## 한산도 같은 분량(1~4물결)만 견준다 (만주 84.1s가 한산 6물결 전체 131.7의 0.65 밑으로 떨어진 것은 분량 차이).
 ## 다른 세 전장도 구역 넘기(물결 6)를 받으면 COMPARE_WAVES를 빼고 r["time"] 전체 비교로 되돌린다.
 ## 받는 피해 몫은 나눌 수 없어 한산도 판 전체 (단언은 각 전장 < 0.6이라 한산 값은 기록용).
+## 물결이 4보다 적게 끝난 결과는 판 전체 시각을 쓴다: 이긴 판이면 물결이 4보다 적은 무대뿐이고,
+## 물결 수가 데이터와 다르면 test_every_stage_reaches_the_boss_without_stalling이 잡는다.
 const COMPARE_WAVES := 4
 
 
