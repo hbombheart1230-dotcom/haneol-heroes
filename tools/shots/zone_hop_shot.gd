@@ -41,6 +41,7 @@ func _run() -> void:
 	GameSettings.opening_seen = true
 	GameSettings.story_enabled = true
 	GameSettings.save_settings(GameSettings.settings_path)
+	_override_ink(args)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 10:
@@ -134,6 +135,19 @@ func _run() -> void:
 			break
 	print("END zone %d frames %d" % [zh.plan.current, _shot_i])
 	quit()
+
+
+## --ink=<구역1>,<구역2>,<구역3>[,번짐]: 구역 가장자리 먹 진하기·무대 번짐을 바꿔 찍는다 (초충도 먹 번짐 안 고르기).
+func _override_ink(args: Array) -> void:
+	var a: Array = args.filter(func(s: String) -> bool: return s.begins_with("--ink="))
+	if a.is_empty():
+		return
+	var v := String(a.front()).trim_prefix("--ink=").split(",")
+	var st := load("res://data/stages/%s.tres" % GameSettings.stage_id) as StageTheme
+	for i in mini(st.zones.size(), v.size()):
+		st.zones[i].vignette = float(v[i])
+	if v.size() > st.zones.size():
+		st.vignette_bleed = float(v[st.zones.size()])
 
 
 func _count_shots() -> int:

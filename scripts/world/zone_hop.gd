@@ -223,6 +223,8 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	ZoneLook.apply(arena, z, _stage)  # 구역 배 그림·소품·막는 것·빛
 	if arena and arena.map:
 		_wash_layer(arena).show_wash(z.wash, arena.map.rect)
+	if arena and arena.vignette and _stage:  # 가장자리 먹 (구역마다 짙어지는 초충도 먹 번짐)
+		arena.vignette.set_strength(z.vignette if z.vignette >= 0.0 else _stage.vignette)
 	var area: PackedVector2Array = z.walk_area if z.walk_area.size() >= 3 else (_stage.walk_area if _stage else PackedVector2Array())
 	var p := _player()
 	if p:
