@@ -86,7 +86,7 @@ func apply_theme(t: StageTheme) -> void:
 		edge.modulate = Color(1, 1, 1, t.look.overlay_alpha if t.look else 1.0)
 		edge.queue_redraw()
 	if vignette:
-		vignette.set_bleed(t.vignette_bleed)
+		vignette.set_shape(t.vignette_bleed, t.vignette_reach)
 		vignette.set_strength(t.vignette)
 	if border:
 		border.visible = tex == null  # 지도에는 벽·난간·물가가 그려져 있다
@@ -162,6 +162,7 @@ class MapLayer extends Node2D:
 class Vignette extends CanvasLayer:
 	var _rect: TextureRect
 	var _bleed := -1.0
+	var _reach := -1.0
 
 	func _init() -> void:
 		layer = 1  # HUD(같은 1)보다 먼저 트리에 있어 아래에 그려진다
@@ -171,19 +172,20 @@ class Vignette extends CanvasLayer:
 		_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_rect.stretch_mode = TextureRect.STRETCH_SCALE
 		add_child(_rect)
-		set_bleed(0.0)
+		set_shape(0.0)
 		visible = false
 
 	func set_strength(a: float) -> void:
 		visible = a > 0.0
 		_rect.modulate = Color(1, 1, 1, clampf(a, 0.0, 1.0))
 
-	## 가장자리 번짐 (StageTheme.vignette_bleed, 0 = 둥근 기울기). 같은 값이면 다시 그리지 않는다.
-	func set_bleed(b: float) -> void:
-		if is_equal_approx(b, _bleed):
+	## 가장자리 번짐·먹이 들어오는 폭 (StageTheme·ZoneData vignette_bleed·vignette_reach, 0 = 둥근 기울기). 같은 값이면 다시 그리지 않는다.
+	func set_shape(b: float, reach: float = 0.0) -> void:
+		if is_equal_approx(b, _bleed) and is_equal_approx(reach, _reach):
 			return
 		_bleed = b
-		_rect.texture = InkBleedTex.make(b)
+		_reach = reach
+		_rect.texture = InkBleedTex.make(b, 192, 7, reach)
 
 
 ## 경계는 셰이더 없이 먹선으로 (자식 노드라 부모 셰이더를 물려받지 않게 use_parent_material 끔).

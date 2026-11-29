@@ -20,6 +20,9 @@ extends Resource
 
 ## 화면 가장자리 먹 비네트 진하기 (0~1). 0보다 작으면 무대 vignette 그대로. 초충도는 구역마다 짙어진다 (먹 번짐 단계).
 @export var vignette: float = -1.0
+## 이 구역의 가장자리 번짐·먹이 들어오는 폭 (0보다 작으면 무대 값). 초충도는 우두머리 구역에서 확 번진다.
+@export var vignette_bleed: float = -1.0
+@export var vignette_reach: float = -1.0
 
 @export_group("배 그림")
 ## 이 구역 바닥 그림 (res:// 경로, 비면 무대 그림 그대로). 같은 전장 영역에 놓는다 (StageTheme.background_rect).
