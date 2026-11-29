@@ -55,6 +55,8 @@ extends Resource
 @export var boss_hp_by_hero: Dictionary = {}
 ## 둘레에 미치는 힘 (깃발·북잡이: 아군 빠르게, 먹물 장판). 비면 없음.
 @export var aura: EnemyAuraData
+## 성질 (난이도가 켠다): 비면 지금 그대로. 어느 난이도에 무엇을 쓸지는 active_traits()가 고른다 (난이도 틀 자리).
+@export var traits: Array[EnemyTraitData] = []
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
 @export var display_name: String = ""
@@ -87,3 +89,8 @@ extends Resource
 ## 군대 색과 섞는 비율 (0 = 원래 색).
 @export var army_tint: Color = Color(1, 1, 1)
 @export var tint_mix: float = 0.0
+
+
+## 지금 켜진 성질. 난이도 틀(B1)이 여기서 난이도별로 고른다. 지금은 적은 목록 전부.
+func active_traits() -> Array[EnemyTraitData]:
+	return traits

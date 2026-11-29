@@ -271,6 +271,8 @@ func _physics_process(delta: float) -> void:
 		if hop != Vector2.ZERO:
 			chase = hop
 		_update_damage_mult()
+	if not busy:
+		chase = EnemyTraits.adjust(self, chase)  # 난이도가 켠 성질 (흩어짐·방패막이), 없으면 그대로
 	if _detour_left > 0.0:
 		_detour_left -= delta
 		chase = Obstacles.steer_around(chase, _detour_normal, _detour_side)
