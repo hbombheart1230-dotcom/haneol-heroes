@@ -1,6 +1,6 @@
 extends SceneTree
 ## 적 출현 예고(SpawnWarning) 캡처: 영웅 둘레에 예고 넷을 길게 깔고 중간쯤 한 장 찍는다 (무대 바닥 위에 보이는지).
-## godot --path . --resolution 720x1280 -s res://tools/shots/spawn_warn_shot.gd -- <out 파일.png> [무대 id] [z0]
+## godot --path . --resolution 720x1280 -s res://tools/shots/spawn_warn_shot.gd -- <out 파일.png> [무대 id] [old]
 
 func _initialize() -> void:
 	_run()
@@ -26,10 +26,10 @@ func _run() -> void:
 		sp.warn_spawn(d, player.global_position + off, false, 3.0)
 	for i in 40:
 		await process_frame
-		if a.size() > 2 and a[2] == "z0":  # 비교용: 예고를 바닥과 같은 z로
+		if a.size() > 2 and a[2] == "old":  # 비교용: 고치기 전 값 (z -1 = 바닥 아래)
 			for w in sp.get_children():
 				if w is SpawnWarning:
-					w.z_index = 0
+					w.z_index = -1
 	var img := root.get_texture().get_image()
 	img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 	img.save_png(out)
