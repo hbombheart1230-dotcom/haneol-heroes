@@ -98,6 +98,7 @@ static func fire_arrow(e: Enemy) -> void:
 	var a := EnemyArrow.new()
 	a.direction = e.attack.aim_dir
 	a.setup(e.target as Player, tip, d)
+	a.shooter = e
 	a.volley_key = VolleyBeat.key_for(e)
 	e.get_parent().add_child(a)
 	if d.fire_vfx:

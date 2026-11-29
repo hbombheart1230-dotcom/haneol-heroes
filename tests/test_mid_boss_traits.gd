@@ -1,0 +1,139 @@
+extends GdUnitTestSuite
+## 중간 우두머리 성질 (B3, 어려움 1·지옥 2): 갈래 가르기, 뽑기(겹침 없음·제어 하나·판 고정), 사본에만 입히기, 발 묶는 화살·버팀, 부르기.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const POOL := "res://data/enemies/traits/mid_boss_traits.tres"
+const MELEE := ["waegun_captain", "elite_warrior_captain", "jurchen_elite_captain", "cc_mantis_captain", "waegun_elite", "jurchen_elite"]
+const RANGED := ["waegun_gunner_captain", "khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain"]
+const SUMMONER := ["khitan_shaman", "waegun_drummer", "jurchen_horn", "cc_beetle_drummer"]
+
+
+func after_test() -> void:
+	AttackTokens.clear()
+	Feedback.instance = null
+
+
+func _d(id: String) -> EnemyData:
+	return load("res://data/enemies/%s.tres" % id) as EnemyData
+
+
+func _trait(id: String) -> MidBossTraitData:
+	return load("res://data/enemies/traits/%s.tres" % id) as MidBossTraitData
+
+
+func test_roles_of_every_mid_boss() -> void:
+	for id in MELEE:
+		assert_str(String(MidBossTraits.role_of(_d(id), load(POOL)))).override_failure_message(id).is_equal("melee")
+	for id in RANGED:
+		assert_str(String(MidBossTraits.role_of(_d(id), load(POOL)))).override_failure_message(id).is_equal("ranged")
+	for id in SUMMONER:
+		assert_str(String(MidBossTraits.role_of(_d(id), load(POOL)))).override_failure_message(id).is_equal("summoner")
+
+
+func test_pool_labels_are_korean_and_each_role_has_two_plus() -> void:
+	var pool := load(POOL) as MidBossTraitPool
+	for role in [&"melee", &"ranged", &"summoner"]:
+		assert_int(pool.of(role).size()).is_greater_equal(2)
+		for t in pool.of(role):
+			assert_bool(t.label != "" and not t.label.to_lower().contains("a")).is_true()
+
+
+func test_pick_never_two_controls_and_no_repeats() -> void:
+	var a := MidBossTraitData.new()
+	a.control = true
+	var b := MidBossTraitData.new()
+	b.control = true
+	var c := MidBossTraitData.new()
+	var list: Array[MidBossTraitData] = [a, b, c]
+	for s in 40:
+		var r := RandomNumberGenerator.new()
+		r.seed = s
+		var got := MidBossTraits.pick(list, 2, r)
+		assert_int(got.size()).is_equal(2)
+		assert_bool(got.has(c)).is_true()  # 제어 둘은 안 되니 나머지 하나는 늘 c
+		assert_bool(got[0] != got[1]).is_true()
+
+
+func test_off_by_default_and_fixed_within_a_run() -> void:
+	var off := MidBossTraits.new(load(POOL), 0, 1)
+	assert_int(off.pick_for(_d("waegun_captain")).size()).is_equal(0)
+	var on := MidBossTraits.new(load(POOL), 2, 7)
+	var first := on.pick_for(_d("waegun_captain"))
+	assert_int(first.size()).is_equal(2)
+	for i in 5:
+		assert_array(on.pick_for(_d("waegun_captain"))).is_equal(first)
+
+
+func test_apply_changes_only_the_copy() -> void:
+	var src := _d("waegun_captain")
+	var before := src.attack.follow_up
+	var nd := MidBossTraits.apply(src, [_trait("trip")] as Array[MidBossTraitData])
+	assert_object(src.attack.follow_up).is_same(before)  # 원본 그대로
+	assert_object(nd).is_not_same(src)
+	assert_int(nd.attack.follow_up.kind).is_equal(EnemyAttackData.Kind.PULL)
+	var gun := MidBossTraits.apply(_d("waegun_gunner_captain"), [_trait("binding_arrow"), _trait("volley")] as Array[MidBossTraitData])
+	var links := MidBossTraits._links(gun.patterns[0])
+	assert_float(links.back().hit_slow).is_less(1.0)  # 마지막 한 발만
+	assert_float(links[0].hit_slow).is_equal(1.0)
+	for l in links:
+		assert_bool(l.volley).is_true()
+	assert_float(_d("waegun_gunner_captain").patterns[0].hit_slow).is_equal(1.0)
+
+
+## 이어치기 성질 둘(발 걸기 + 한 발 더): 사슬 끝에 차례로 붙고, 성질 자원 자체는 그대로.
+func test_two_follow_up_traits_chain_without_touching_trait_data() -> void:
+	var nd := MidBossTraits.apply(_d("waegun_captain"), [_trait("trip"), _trait("one_more_step")] as Array[MidBossTraitData])
+	var links := MidBossTraits._links(nd.attack)
+	assert_int(links.size()).is_equal(3)
+	assert_int(links[1].kind).is_equal(EnemyAttackData.Kind.PULL)
+	assert_int(links[2].kind).is_equal(EnemyAttackData.Kind.CHARGE)
+	assert_object(_trait("trip").follow_up.follow_up).is_null()
+
+
+func test_summoner_calls_twice_as_often_and_hastes_allies() -> void:
+	var src := _d("khitan_shaman")
+	var nd := MidBossTraits.apply(src, [_trait("call_twice"), _trait("drum_haste")] as Array[MidBossTraitData])
+	assert_float(nd.boss_feel.summon_every).is_equal_approx(src.boss_feel.summon_every * 0.5, 0.001)
+	assert_float(nd.aura.ally_speed_mult).is_greater_equal(1.4)
+	assert_float(src.boss_feel.summon_every).is_equal(15.0)
+
+
+func test_spawner_puts_traits_on_mid_boss_with_label() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = p
+	add_child(sp)
+	sp.set_physics_process(false)
+	sp.elite_data = _d("waegun_captain")  # 근접 대장은 정예 길(변종 + 성질)로 나온다
+	sp.mid_traits = MidBossTraits.new(load(POOL), 1, 3)
+	for id in ["waegun_captain", "waegun_gunner_captain"]:  # 근접(정예 길) · 원거리(중간 보스 길)
+		var e := sp.spawn_elite(Vector2(200, 0), _d(id))
+		assert_object(e).override_failure_message(id).is_not_null()
+		assert_str(String(e.get_meta(&"trait_label", ""))).override_failure_message(id).is_not_empty()
+		assert_object(e.data).is_not_same(_d(id))
+	sp.mid_traits = null
+	var plain := sp.spawn_elite(Vector2(-200, 0), _d("waegun_gunner_captain"))
+	assert_object(plain.data).is_same(_d("waegun_gunner_captain"))
+	assert_str(String(plain.get_meta(&"trait_label", ""))).is_empty()
+
+
+func test_binding_arrow_slows_and_respects_guard() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SHOOT
+	d.hit_slow = 0.6
+	d.hit_slow_time = 0.8
+	var a: EnemyArrow = auto_free(EnemyArrow.new())
+	a.setup(p, Vector2.ZERO, d)
+	a.shooter = RefCounted.new()
+	a.on_hit()  # 맞은 뒤 처리 (맞힘 판정 자체는 기존 시험)
+	assert_float(p._swing_left).is_greater(0.0)
+	p._swing_left = 0.0
+	var b: EnemyArrow = auto_free(EnemyArrow.new())
+	b.setup(p, Vector2.ZERO, d)
+	b.shooter = RefCounted.new()  # 다른 적: 버팀 중이라 안 느려짐
+	b.on_hit()
+	assert_float(p._swing_left).is_equal(0.0)

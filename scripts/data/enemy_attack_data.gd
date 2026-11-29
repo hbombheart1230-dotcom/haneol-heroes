@@ -98,3 +98,7 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var draw_name: String = ""
 ## 금지 짝·제어 수를 가르는 꼴: control, root, pull, push, wall, multi, field.
 @export var draw_tags: PackedStringArray = []
+
+## SHOOT: 이 탄이 맞으면 영웅을 이 배율로 hit_slow_time초 느리게 (1이면 없음, 버팀 CcGuard 따름. 중간 우두머리 성질 '발 묶는 화살').
+@export var hit_slow: float = 1.0
+@export var hit_slow_time: float = 0.0
