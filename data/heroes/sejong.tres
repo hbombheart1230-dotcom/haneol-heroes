@@ -23,6 +23,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_jeongeum.tres" id="vs_jeongeum"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_meteor.tres" id="vs_meteor"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="vs_constellation"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_shower.tres" id="vs_star_shower"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="vs_sundial"]
 [ext_resource type="Resource" path="res://data/heroes/dash/sejong.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/meteor.png" id="fall_art"]
@@ -130,7 +131,9 @@ fall_size = 150.0
 fall_from = Vector2(220, -420)
 fall_angle_deg = 135.0
 fall_delay = 0.16
-shower_vfx = ExtResource("vs_meteor")
+shower_vfx = ExtResource("vs_star_shower")
+shower_ring_time = 0.35
+shower_ring_color = Color(1, 0.88, 0.5, 0.9)
 star_shake = 0.12
 star_sfx = &"gugak_pyeon"
 star_pitch = 0.9
@@ -153,6 +156,9 @@ charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
 reach = 525.0
+spread_degrees = 100.0
+aim_body_reach = 1.0
+aim_view_margin = 70.0
 line_width = 62.0
 cast_lead = 0.12
 
