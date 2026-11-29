@@ -42,6 +42,7 @@
 [ext_resource type="Resource" path="res://data/campaigns/yi_sun_sin.tres" id="campaign"]
 [ext_resource type="Resource" path="res://data/heroes/dash_look/yi_sun_sin.tres" id="dash_look"]
 
+[ext_resource type="Resource" path="res://data/ui/select_auras/yi_sun_sin.tres" id="select_aura"]
 [sub_resource type="Resource" id="Attack_yi"]
 script = ExtResource("2_attack")
 step_in_against_input = -0.3
@@ -221,6 +222,7 @@ home_stage = &"hansan_1592"
 campaign = ExtResource("campaign")
 display_name = "순신"
 card_art = ExtResource("card_art")
+select_aura = ExtResource("select_aura")
 portrait = ExtResource("portrait")
 tagline = "푸른 해류의 검
 빠르게 누비며 벤다"

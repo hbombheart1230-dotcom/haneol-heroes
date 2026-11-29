@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_dir/gwanggaeto.tres" id="dash_dir"]
 [ext_resource type="Resource" path="res://data/heroes/guard/gwanggaeto.tres" id="swing_guard"]
 
+[ext_resource type="Resource" path="res://data/ui/select_auras/gwanggaeto.tres" id="select_aura"]
 [sub_resource type="Resource" id="Attack_gw"]
 script = ExtResource("2_attack")
 step_in_px = PackedFloat32Array(32, 40, 52)
@@ -190,6 +191,7 @@ home_stage = &"manchuria_395"
 campaign = ExtResource("campaign")
 display_name = "광개토"
 card_art = ExtResource("card_art")
+select_aura = ExtResource("select_aura")
 portrait = ExtResource("portrait")
 tagline = "천둥의 정복자
 들어가서 터뜨린다"

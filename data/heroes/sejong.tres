@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_look/sejong.tres" id="dash_look"]
 [ext_resource type="Resource" path="res://data/heroes/dash_dir/sejong.tres" id="dash_dir"]
 
+[ext_resource type="Resource" path="res://data/ui/select_auras/sejong.tres" id="select_aura"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 melee_interval = 0.7
@@ -179,6 +180,7 @@ home_stage = &"gyeongbokgung_1433"
 campaign = ExtResource("campaign")
 display_name = "세종"
 card_art = ExtResource("card_art")
+select_aura = ExtResource("select_aura")
 portrait = ExtResource("portrait")
 tagline = "천문의 지배자\n문자와 별의 마법"
 playable = true

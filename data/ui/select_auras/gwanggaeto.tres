@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HeroSelectAura" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_select_aura.gd" id="1_a"]
+
+[resource]
+script = ExtResource("1_a")
+kind = 1
+color = Color(0.75, 0.55, 1, 1)
+color2 = Color(1, 0.95, 0.7, 1)
+count = 3
+speed = 1.0
