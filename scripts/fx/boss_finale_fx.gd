@@ -32,8 +32,8 @@ static func play(fb: Feedback, f: BossFeelData) -> void:
 
 ## 쓰러진 우두머리의 화면 좌표 (없으면 (-1, -1)): 먹이 그 자리에서 번진다. 처치 뒤엔 그룹에서 빠지므로 몸이 남은 노드에서 찾는다.
 static func _boss_screen(fb: Feedback) -> Vector2:
-	for n in fb.get_tree().root.find_children("*", "Enemy", true, false):
-		var b := n as Enemy
+	for n in fb.get_tree().root.find_children("*", "", true, false):
+		var b := n as Enemy  # 형 이름 검색은 class_name을 못 맞추므로 전부 훑어 거른다
 		if b and b.data and b.data.is_boss:
 			return b.get_viewport().get_canvas_transform() * b.global_position
 	return Vector2(-1, -1)

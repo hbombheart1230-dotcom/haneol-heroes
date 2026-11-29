@@ -160,7 +160,8 @@ func _draw_card(i: int) -> void:
 	if h.card_art:
 		var inner := r.grow(-14.0)
 		inner.size.y -= 74.0
-		var tex_size := h.card_art.get_size()
+		var art := h.select_art if (chosen and h.select_art and pp > 0.5) else h.card_art  # 고른 뒤 그림 (채워진 영웅만)
+		var tex_size := art.get_size()
 		var k := minf(inner.size.x / tex_size.x, inner.size.y / tex_size.y)
 		var grow := HeroSelectFx.breath_scale(_t, float(i), FEEL) if h.playable else 1.0
 		if chosen:
@@ -169,9 +170,6 @@ func _draw_card(i: int) -> void:
 		var at := Vector2(inner.get_center().x - draw_size.x * 0.5, inner.end.y - draw_size.y + (3.0 * sin(_t * 1.6 + i) if h.playable else 0.0))
 		var dim := 1.0 - (FEEL.others_dim * smoothstep(0.0, 0.4, pp) if pp >= 0.0 and not chosen else 0.0)
 		var tint := Color(dim, dim, dim) if h.playable else Color(0.35, 0.33, 0.33)
-		var art := h.card_art
-		if chosen and h.select_art and pp > 0.5:
-			art = h.select_art  # 고른 뒤 그림 (채워진 영웅만)
 		draw_texture_rect(art, Rect2(at, draw_size), false, tint)
 	if chosen:
 		HeroSelectFx.draw_aura(self, r, h.select_aura, _t * 2.0, 1.0, FEEL)
