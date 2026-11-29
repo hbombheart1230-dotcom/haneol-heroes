@@ -3,10 +3,13 @@ extends RefCounted
 ## 이번 판에 켜진 짝 (SynergyDef). RunBuild가 패를 적용할 때마다 다시 센다. 판이 시작되면 비운다.
 
 static var active: Array[SynergyDef] = []
+## 새로 맞아 아직 띄우지 않은 짝 (SynergyBanner가 하나씩 꺼낸다).
+static var announce: Array[SynergyDef] = []
 
 
 static func reset() -> void:
 	active.clear()
+	announce.clear()
 
 
 ## pool의 짝 중 stacks(고른 패)로 맞은 것을 켠다. 새로 켜진 짝을 돌려준다.
@@ -18,6 +21,7 @@ static func refresh(pool: UpgradePool, stacks: Dictionary) -> Array[SynergyDef]:
 		if s and not active.has(s) and s.met(stacks):
 			active.append(s)
 			fresh.append(s)
+			announce.append(s)
 	return fresh
 
 
@@ -37,3 +41,12 @@ static func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
 static func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> void:
 	for s in active:
 		s.effect.on_projectile_hit(ctx, p, en)
+
+
+## 기술 발동 직후: 켜진 짝이 덧붙일 진행 (첫 것 하나).
+static func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
+	for s in active:
+		var r := s.effect.on_cast(ctx, charge)
+		if r:
+			return r
+	return null

@@ -233,11 +233,23 @@ func _draw_card(i: int, k: float) -> void:
 		draw_arc(c, s * 0.42, 0.0, TAU, 40, Color(u.color, k), 5.0)
 		UiStyle.text(self, UiStyle.TITLE_FONT, c + Vector2(-s * 0.5, s * 0.17), name_part.left(1), int(s * 0.45),
 			Color(u.color.darkened(0.3), k), s, Color(0, 0, 0, 0.0), 0)
+	var pair := pair_of(u)
+	if pair:  # 고르면 짝이 맞는 패: 금실 테두리 + 패 아래 "짝: …"
+		draw_rect(r.grow(5.0), Color(UiStyle.GOLD, k), false, 3.0)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x - 20, r.end.y + 34), "짝: " + pair.title, desc_px,
+			Color(UiStyle.GOLD, k), r.size.x + 40, Color(0, 0, 0, 0.9 * k), 5)
 	for it in UpgradeCardLayout.rows(self, u, r):
 		var col: Color = it["color"]
 		var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
 		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(col, k), it["width"],
 			Color(0, 0, 0, (0.9 if big else 0.8) * k), 6 if big else 5)
+
+
+## 이 패를 고르면 맞는 강화 패 짝 (없으면 null). 큰 변형 고르기에는 없다.
+func pair_of(u: UpgradeDef) -> SynergyDef:
+	if major or build == null or build.hero == null or build.hero.upgrade_pool == null:
+		return null
+	return build.hero.upgrade_pool.completes(u, stacks)
 
 
 ## 값 줄 "지금 → 뒤" (큰 변형·숫자로 못 읽는 패는 빈 목록 → 설명 글).

@@ -1,6 +1,6 @@
 class_name SynergyEffect
 extends Resource
-## 짝 효과의 공통 틀. 기술 명중(SkillContext.hit)과 기술 탄 명중(on_projectile_hit) 두 곳에서 불린다.
+## 짝 효과의 공통 틀. 기술 명중(SkillContext.hit), 기술 탄 명중(on_projectile_hit), 기술 발동(on_cast)에서 불린다.
 ## 하위 효과(SynergyMark 등)가 필요한 쪽만 덮어쓴다.
 
 
@@ -12,3 +12,8 @@ func adjust(_ctx: SkillContext, _en: Enemy, dmg: int) -> int:
 ## 기술 탄(투사체)이 적에게 닿은 뒤 (탄 피해는 이미 들어갔다).
 func on_projectile_hit(_ctx: SkillContext, _p: Projectile, _en: Enemy) -> void:
 	pass
+
+
+## 기술이 나간 직후 (SkillCaster.cast). 덧붙는 진행(이어 치기 등)이 있으면 돌려준다.
+func on_cast(_ctx: SkillContext, _charge: float) -> SkillRun:
+	return null

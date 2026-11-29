@@ -9,6 +9,8 @@ extends Resource
 ## 둘 다(모두) 가져야 하는 패 (UpgradeDef.id).
 @export var needs: Array[StringName] = []
 @export var effect: SynergyEffect
+## 짝 상대 하나를 이미 가졌을 때 나머지 패의 뽑기 가중치 배율 (1 = 보정 없음, 문서 권장 1.2~1.5).
+@export var partner_weight: float = 1.0
 
 
 ## 고른 패(id → 횟수)로 짝이 맞았는지.
@@ -17,5 +19,23 @@ func met(stacks: Dictionary) -> bool:
 		return false
 	for n in needs:
 		if int(stacks.get(n, 0)) <= 0:
+			return false
+	return true
+
+
+## id 말고 다른 필요한 패를 하나라도 가졌는지.
+func holds_other(id: StringName, stacks: Dictionary) -> bool:
+	for n in needs:
+		if n != id and int(stacks.get(n, 0)) > 0:
+			return true
+	return false
+
+
+## id 말고 다른 필요한 패를 모두 가졌는지 (id를 고르면 맞는다).
+func holds_all_but(id: StringName, stacks: Dictionary) -> bool:
+	if not needs.has(id):
+		return false
+	for n in needs:
+		if n != id and int(stacks.get(n, 0)) <= 0:
 			return false
 	return true
