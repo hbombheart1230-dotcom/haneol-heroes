@@ -1,6 +1,6 @@
 class_name EnemyActions
 extends RefCounted
-## 적 공격 결과 처리 (enemy.gd가 400줄을 넘지 않게 나눔): 화살 발사, 돌진(빗나가면 더 미끄러짐), 혀로 끌어당기기.
+## 적 공격 결과 처리 (enemy.gd가 400줄을 넘지 않게 나눔): 화살 발사, 돌진(빗나가면 더 미끄러짐), 혀로 끌어당기기·밀쳐내기, 남는 장판.
 
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
@@ -14,11 +14,21 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
 	if d.spawn_on_strike:
 		plant(e, d)
-	if d.kind == EnemyAttackData.Kind.PULL and r == EnemyAttack.Result.HIT and e.target is Player:
-		var p := e.target as Player
-		var to_me := e.global_position - p.global_position
+	if d.patch and e.get_parent():
+		GroundPatch.lay(e.get_parent(), d.patch, e.attack.target_point, e.target as Player, e)
+	if r == EnemyAttack.Result.HIT and e.target is Player:
+		control(e, d, e.target as Player)
+
+
+## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
+static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
+	var to_me := e.global_position - p.global_position
+	var dir := to_me.normalized() if to_me.length_squared() > 0.01 else Vector2.UP
+	if d.kind == EnemyAttackData.Kind.PULL and d.pull_distance > 0.0:
 		var dist := minf(d.pull_distance, maxf(to_me.length() - e.body_radius - p.body_radius, 0.0))
-		p.apply_recoil(to_me.normalized() * dist, d.pull_time)
+		p.apply_control(e, dir * dist, d.pull_time)
+	elif d.push_distance > 0.0:
+		p.apply_control(e, -dir * d.push_distance, d.pull_time)
 
 
 ## 예고 자리(target_point)에 적을 세운다 (깃발 꽂기). 같은 적이 spawn_cap 이상 살아 있으면 세우지 않는다.

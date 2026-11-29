@@ -1,0 +1,47 @@
+class_name GroundPatch
+extends Node2D
+## 적 공격이 남긴 느리게 장판 (GroundPatchData). 영웅이 안에 있고 내닫기 중이 아니면 잠깐씩 느리게 (EnemyAura와 같은 HOLD).
+
+const GROUP := &"ground_patch"
+
+var data: GroundPatchData
+var player: Player
+var owner_id := 0
+var _age := 0.0
+
+
+## at에 장판을 깐다. 같은 적이 남긴 장판이 cap개 넘으면 오래된 것부터 지운다.
+static func lay(parent: Node, d: GroundPatchData, at: Vector2, p: Player, src: Object) -> GroundPatch:
+	var mine: Array[GroundPatch] = []
+	for n in parent.get_tree().get_nodes_in_group(GROUP):
+		var g := n as GroundPatch
+		if g and g.owner_id == src.get_instance_id() and not g.is_queued_for_deletion():
+			mine.append(g)
+	while mine.size() >= maxi(d.cap, 1):
+		mine.pop_front().queue_free()
+	var g := GroundPatch.new()
+	g.data = d
+	g.player = p
+	g.owner_id = src.get_instance_id()
+	g.z_index = -1  # 몸 아래
+	parent.add_child(g)
+	g.global_position = at
+	g.add_to_group(GROUP)
+	return g
+
+
+func _physics_process(delta: float) -> void:
+	_age += delta
+	if _age >= data.duration:
+		queue_free()
+		return
+	if is_instance_valid(player) and not player.is_dashing() and player.global_position.distance_to(global_position) <= data.radius:
+		player.slow_for(EnemyAura.HOLD, data.slow_mult)
+	queue_redraw()
+
+
+func _draw() -> void:
+	var k := clampf((data.duration - _age) / maxf(data.fade, 0.001), 0.0, 1.0)
+	var st := InkUiStyle.default()
+	InkPaint.wash(self, Vector2.ZERO, data.radius, Color(data.color, data.alpha * k * st.wash_alpha_mult))
+	InkPaint.ring(self, Vector2.ZERO, data.radius, Color(data.color, data.alpha * 2.0 * k * st.ring_alpha_mult))

@@ -80,6 +80,8 @@ var _shoved: Dictionary = {}
 ## 접점 시각 (그림 쪽이 넣는다: 2D SheetContact, 3D 칼끝 뼈)과 칼이 박혀 멈춘 상태 (BladeBite, 두 그림이 같이 읽는다).
 var contact: HeroContact
 var bite := BladeBite.new()
+## 제어 뒤 버팀 (CcGuard): 당기기·밀치기 뒤 다른 적의 제어가 바로 겹치지 않게.
+var cc_guard := CcGuard.new()
 ## 대시 방향 나누기 (DashDirection): 이번 대시 종류, 돌진 타격을 하는지, 이번 대시에 이미 친 적.
 var dash_kind: int = 0
 var dash_strikes: bool = false
@@ -150,6 +152,14 @@ func refresh_stats(old_max_hp: int) -> void:
 	if health and hero.max_hp != old_max_hp:
 		health.max = hero.max_hp
 		health.current = clampi(health.current + maxi(hero.max_hp - old_max_hp, 0), 1, health.max)
+
+
+## 적 제어(당기기·밀치기)로 offset(px)만큼 seconds초 밀린다. 버팀 중 다른 적이면 안 걸리고 false (CcGuard).
+func apply_control(src: Object, offset: Vector2, seconds: float) -> bool:
+	if not cc_guard.take(src, seconds, Feedback.feel_data().cc_guard_time):
+		return false
+	apply_recoil(offset, seconds)
+	return true
 
 
 ## 근접 적중 반동: offset(px)만큼 seconds초(기본 = CombatFeelData.recoil_time) 동안 밀린다. 개구리 혀 끌어당기기도.
@@ -299,6 +309,7 @@ func slow_for(seconds: float, mult: float) -> void:
 func compute_velocity(delta: float) -> Vector2:
 	dash.update(delta)
 	bite.tick(delta)
+	cc_guard.tick(delta)
 	_since_dash_start += delta
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)

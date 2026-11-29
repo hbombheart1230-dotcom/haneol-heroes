@@ -217,6 +217,10 @@ extends Resource
 ## 기술 판정에 더하는 적 몸 반경 배율 (가장자리 판정, LoL식). 0이면 중심점만.
 @export var skill_edge_scale: float = 1.0
 
+@export_group("적 제어 (우두머리 기술 넓히기)")
+## 당기기·밀치기가 끝난 뒤 다른 적의 제어가 안 걸리는 시간(초, CcGuard).
+@export var cc_guard_time: float = 3.0
+
 
 func reaction_data() -> HitReactionData:
 	if reaction == null:
