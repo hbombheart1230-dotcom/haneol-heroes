@@ -59,6 +59,10 @@ func _draw() -> void:
 	if not _on or _feel == null:
 		return
 	var pulse := 0.5 + 0.5 * sin(_t * TAU * _feel.arrow_pulse)
+	var m := _feel.mark
+	if m and m.look != ZoneHopMarkData.Look.CHEVRON:  # 먹 붓 그림풍 (ZoneHopMark)
+		_mark_text(m, ZoneHopMark.draw(self, m, _feel, _at, _dir, _rail, _t, pulse))
+		return
 	var tip := _at + _dir * (_feel.arrow_dist + 24.0 * pulse)  # 영웅 앞 길잡이 꺾쇠 (난간 쪽)
 	var side := _dir.orthogonal()
 	var s := _feel.arrow_size
@@ -72,6 +76,19 @@ func _draw() -> void:
 		var at := tip + _dir * (s * 0.6 + px * 0.5) + Vector2(-w * 0.5, px * 0.35)
 		draw_string_outline(f, at, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 10, Color(UiStyle.INK, 0.9))
 		draw_string(f, at, _text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiStyle.GOLD)
+
+
+## 먹 붓 그림풍 안내 글: 먹 띠 위에 한지색 글 (영웅 at 발밑 아래 가운데).
+func _mark_text(m: ZoneHopMarkData, at: Vector2) -> void:
+	if _text == "":
+		return
+	var f := UiStyle.BODY_FONT
+	var px := _feel.text_px
+	var w := f.get_string_size(_text, HORIZONTAL_ALIGNMENT_CENTER, -1, px).x
+	var base := at + Vector2(0, m.text_below)
+	ZoneHopMark.band(self, m, base - Vector2(0, px * 0.35), w, px)
+	draw_string_outline(f, base - Vector2(w * 0.5, 0), _text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 6, Color(UiStyle.INK, 0.9))
+	draw_string(f, base - Vector2(w * 0.5, 0), _text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, UiStyle.PAPER)
 
 
 ## 세 겹 꺾쇠 (먹 바탕 위 금빛), 앞으로 갈수록 진하게.
