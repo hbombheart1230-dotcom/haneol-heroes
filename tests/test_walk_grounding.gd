@@ -49,6 +49,7 @@ func test_run_anim_speed_uses_hero_scale() -> void:
 	p.hero.run_anim_scale = keep * 0.5
 	assert_float(view.call("run_anim_speed")).is_equal_approx(base * 0.5, 0.001)
 	p.hero.run_anim_scale = keep
+	StageApply.stage(main, main.stage_by_id(&"manchuria_395"))  # 무대를 다시 입혀도
 	assert_int(main.find_children("PlayerGroundFx", "", false, false).size()).is_equal(1)  # 무대 입히기를 여러 번 해도 하나
 	get_tree().paused = false
 	main.queue_free()
@@ -70,6 +71,14 @@ func test_ground_fx_leaves_with_its_player() -> void:
 	parent.add_child(p)
 	var fx := PlayerGroundFx.attach(parent, p, null)
 	assert_int(fx.get_index()).is_less(p.get_index())  # 영웅보다 먼저 = 영웅 아래에 그린다
+	# 그리는 것도 이 노드 아래 제 층에: 공용 이펙트 칸(FxLayer z 5, 영웅 위)으로 가지 않는다.
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	fx._dash_from = Vector2.ZERO
+	p.global_position = Vector2(400, 0)
+	fx._on_dash_ended()
+	assert_int(fx._ink.count()).is_greater(0)
+	assert_int(fx.z_index).is_equal(0)
+	assert_bool(fx._ink.get_parent() == fx and fx._decals.get_parent() == fx and fx._puffs.get_parent() == fx).is_true()
 	parent.remove_child(p)
 	assert_bool(fx.is_queued_for_deletion()).is_true()
 	p.free()

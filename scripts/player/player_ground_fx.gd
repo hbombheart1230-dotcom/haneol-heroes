@@ -2,13 +2,17 @@ class_name PlayerGroundFx
 extends Node2D
 ## 영웅 발밑 흔적 (F3 "허공을 걷는 느낌"·"내닫기 흔적이 없다"): 걸음 먼지 (전장 바닥 StepFxData, 달리기 동작 박자),
 ## 내닫기 출발·도착 먼지, 지나간 길의 먹 붓 획 + 영웅 결 조각 (DashTrailData). 영웅보다 먼저 그려 몸 아래에 깔린다 (StageApply가 붙인다).
-## 조각은 Feedback.vfx_burst, 획은 Feedback.vfx_stroke (치는 내닫기 칼 궤적과 같은 공용 이펙트 칸) — 둘 다 있는 것 재사용.
+## 그리는 칸은 Feedback과 같은 것(FxLayer 획·VfxDecals 그림·SkillVfx 조각)을 이 노드 아래에 따로 둔다:
+## 공용 이펙트 칸(FxLayer, z 5)은 영웅 위에 그려지므로, 발밑 것은 영웅 바로 앞 칸(z 0)의 제 층에 그려 몸 아래에 깐다.
 
 var player: Player
 var step: StepFxData
 var _phase := 0.0
 var _foot := 1.0
 var _dash_from := Vector2.ZERO
+var _ink: FxLayer
+var _decals: VfxDecals
+var _puffs: SkillVfx
 
 
 static func attach(parent: Node, p: Player, st: StepFxData) -> PlayerGroundFx:
@@ -23,6 +27,13 @@ static func attach(parent: Node, p: Player, st: StepFxData) -> PlayerGroundFx:
 
 
 func _ready() -> void:
+	var feel := Feedback.feel_data()
+	_decals = VfxDecals.new(feel)
+	add_child(_decals)
+	_puffs = SkillVfx.new(feel)
+	add_child(_puffs)
+	_ink = FxLayer.new()
+	add_child(_ink)
 	if player:
 		player.dash_started.connect(_on_dash_started)
 		player.dash_ended.connect(_on_dash_ended)
@@ -41,22 +52,30 @@ func _on_dash_ended() -> void:
 	var to := player.global_position
 	_dust(step.dash_vfx if step else null, to, (to - _dash_from).normalized())
 	var t := _trail()
-	if t == null or _dash_from.distance_to(to) < t.min_length:
+	if t == null or _ink == null or _dash_from.distance_to(to) < t.min_length:
 		return
 	var dir := (to - _dash_from).normalized()
 	var foot := Vector2(0, player.body_radius * 0.5)  # 발 높이쯤, 끝은 몸 앞에서 멈춘다 (몸 위로 획이 덮이지 않게)
 	var end := to - dir * player.body_radius * 1.2 + foot
-	Feedback.vfx_stroke(_dash_from + foot, end, t.width, t.life, t.ink_color)
-	Feedback.vfx_stroke(_dash_from + foot, end, t.width * t.core, t.life * 0.8, t.stroke_color)
+	_ink.add_slash(_dash_from + foot, end, t.width, t.life, t.ink_color)
+	_ink.add_slash(_dash_from + foot, end, t.width * t.core, t.life * 0.8, t.stroke_color)
 	if t.flavor_vfx:
 		for i in t.flavor_count:  # 길을 따라 고르게
 			var p := _dash_from.lerp(to, (i + 0.5) / maxf(t.flavor_count, 1))
-			Feedback.vfx_burst(t.flavor_vfx, p, (to - _dash_from).normalized())
+			_burst(t.flavor_vfx, p, dir)
 
 
 func _dust(v: SkillVfxData, at: Vector2, dir: Vector2) -> void:
 	if v and player:
-		Feedback.vfx_burst(v, at + Vector2(0, player.body_radius * (step.foot_down if step else 0.8)), dir)
+		_burst(v, at + Vector2(0, player.body_radius * (step.foot_down if step else 0.8)), dir)
+
+
+## Feedback.vfx_burst와 같은 두 층 (그림 + 조각), 다만 영웅 아래.
+func _burst(v: SkillVfxData, at: Vector2, dir: Vector2) -> void:
+	if _decals:
+		_decals.burst(v, at, dir)
+	if _puffs:
+		_puffs.burst(v, at, dir)
 
 
 func _process(delta: float) -> void:
@@ -77,7 +96,8 @@ func _steps(delta: float) -> void:
 		return
 	var sheet := player.hero.sprite_sheet
 	var i := sheet.anim_names.find("run") if sheet else -1
-	var cycle := sheet.frame_counts[i] / maxf(sheet.fps[i], 1.0) if i >= 0 else 0.5
+	var ok := i >= 0 and i < sheet.frame_counts.size() and i < sheet.fps.size()
+	var cycle := sheet.frame_counts[i] / maxf(sheet.fps[i], 1.0) if ok else 0.5
 	var view := player.get_node_or_null("PlayerView")
 	var speed: float = view.call("run_anim_speed") if view and view.has_method("run_anim_speed") else 1.0
 	_phase += delta * speed * maxf(step.steps_per_cycle, 1) / maxf(cycle, 0.05)

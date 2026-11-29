@@ -92,11 +92,11 @@ func _baked_frame(live: Texture2D) -> Texture2D:
 	if sheet == null or d == null:
 		return null
 	var anim := String(d.evade_anim) if sheet.has_anim(String(d.evade_anim)) else "run"
-	var name := StringName("%s_%d" % [anim, sheet.dir_index(player.facing)])
+	var anim_key := StringName("%s_%d" % [anim, sheet.dir_index(player.facing)])
 	var sf := sheet.shared_sprite_frames()
-	if not sf.has_animation(name):
+	if not sf.has_animation(anim_key):
 		return null
-	var at := sf.get_frame_texture(name, clampi(d.evade_frame, 0, sf.get_frame_count(name) - 1))
+	var at := sf.get_frame_texture(anim_key, clampi(d.evade_frame, 0, sf.get_frame_count(anim_key) - 1))
 	_baked_scale = live.get_size().x / maxf(at.get_size().x, 1.0)
 	return at
 
