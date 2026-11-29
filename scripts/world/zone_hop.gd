@@ -234,8 +234,10 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		for n in main.find_children("*", "Area2D", true, false):  # 날아가던 탄 (영웅·적 모두)
 			if n is Projectile:
 				n.queue_free()
-		if arena and arena.hazards and _stage:  # 무대 장치 새로 (예고 중이던 포격선이 새 구역에서 터지지 않게)
-			arena.hazards.setup(_stage.hazards)
+	# 무대 장치를 이 구역 것으로 새로 (ZoneData.hazards, 비면 무대 것): 예고 중이던 포격선이 새 구역에서 터지지 않게,
+	# 첫 구역도 — ZoneLook이 막는 것을 다시 지어 엄폐 기둥이 더한 원이 지워지므로 장치를 다시 세워 원을 되살린다.
+	if arena and arena.hazards and _stage:
+		arena.hazards.setup(z.hazards_in(_stage))
 
 
 ## 배경 지도 바로 위 색 덮개 (지도 셰이더가 modulate를 쓰지 않아 따로 그린다): 소품·빛·적 아래.
