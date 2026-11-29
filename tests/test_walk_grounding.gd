@@ -60,3 +60,16 @@ func test_shadow_values_in_feel_data() -> void:
 	assert_float(f.shadow_squash).is_between(0.2, 0.8)
 	assert_float(f.boss_shadow_scale).is_greater_equal(1.0)
 	assert_float(f.boss_shadow_alpha).is_greater_equal(1.0)
+
+
+func test_ground_fx_leaves_with_its_player() -> void:
+	# 발밑 흔적은 몸 아래에 그리려고 영웅 옆 칸(main)에 붙지만, 영웅이 나가면 같이 지워진다 (다음 _process를 기다리지 않음).
+	var parent: Node2D = auto_free(Node2D.new())
+	add_child(parent)
+	var p := Player.new()
+	parent.add_child(p)
+	var fx := PlayerGroundFx.attach(parent, p, null)
+	assert_int(fx.get_index()).is_less(p.get_index())  # 영웅보다 먼저 = 영웅 아래에 그린다
+	parent.remove_child(p)
+	assert_bool(fx.is_queued_for_deletion()).is_true()
+	p.free()

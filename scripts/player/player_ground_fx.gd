@@ -16,6 +16,7 @@ static func attach(parent: Node, p: Player, st: StepFxData) -> PlayerGroundFx:
 	fx.player = p
 	fx.step = st
 	parent.add_child(fx)
+	p.tree_exiting.connect(fx.queue_free, CONNECT_ONE_SHOT)  # 영웅과 함께 사라진다 (영웅 아래 칸에 두지 않는 것은 몸 아래에 그리려고)
 	if p.get_parent() == parent:
 		parent.move_child(fx, p.get_index())  # 영웅 바로 앞 = 영웅 아래에 그린다
 	return fx

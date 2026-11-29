@@ -13,6 +13,10 @@ static func stage(m, st: StageTheme) -> void:
 	if m.player:  # 걸을 수 있는 곳 (배 갑판 안·지붕 밖 등, WalkArea)
 		m.player.walk_area = st.walk_area
 		var gfx := m.get_node_or_null("PlayerGroundFx") as PlayerGroundFx  # 발밑 흔적 (걸음 먼지·내닫기 획, 한 번만 붙인다)
+		if gfx and gfx.player != m.player:  # 영웅이 바뀌었으면 새로 붙인다
+			m.remove_child(gfx)
+			gfx.queue_free()
+			gfx = null
 		if gfx == null:
 			gfx = PlayerGroundFx.attach(m, m.player, st.step_fx)
 			gfx.name = "PlayerGroundFx"
