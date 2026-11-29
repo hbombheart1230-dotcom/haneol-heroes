@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 지옥 단계 (D1): 난이도 2 이상이면 BossFeelData.extra_phase를 단계 끝에 하나 더 붙인다 (이어치기 사슬, 수치 올리기 아님).
 ## 보통·어려움은 단계 수 그대로, 원본 데이터는 바뀌지 않는다.
 
-const BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres"]
+const BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres", "res://data/enemies/jurchen_chieftain.tres"]
 
 
 func after_test() -> void:
