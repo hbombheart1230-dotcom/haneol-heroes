@@ -186,8 +186,35 @@ func test_cancel_drops_pending_meteors() -> void:
 		run.tick(DT)
 	var after: Array = (r[1] as Array).map(func(e: Enemy) -> int: return _lost(e))
 	for i in before.size():
-		assert_int(int(after[i]) - int(before[i])).is_less_equal((r[3] as ConstellationSkill).damage)  # 선 별빛 남은 타만, 유성 없음
+		assert_int(int(after[i]) - int(before[i])).is_equal(0)  # 유성도 선 별빛 남은 타도 없음
 	await get_tree().process_frame
+
+
+## 그만두면 선 별빛 긁기(WaveRake)도 끝 멈춤 없이 사라지고, 하늘의 유성 그림도 지워진다 (구역을 넘은 뒤 떨어지지 않게).
+func test_cancel_frees_rake_and_fall_art() -> void:
+	var r := _rig(0.5, [Vector2(150, 0), Vector2(300, 40)] as Array[Vector2])
+	var run := r[0] as ConstellationSkill.StarChainRun
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	run.ctx.fx = fx
+	_step(run, (r[3] as ConstellationSkill).star_step + 0.02)  # 다음 별이 박혀 유성이 하늘에 (첫 별은 cast 때 이미)
+	var rake := run.rake
+	assert_object(rake).is_not_null()
+	assert_int(_kinds(fx, "fall")).is_greater(0)
+	var before: Array = (r[1] as Array).map(func(e: Enemy) -> int: return _lost(e))
+	assert_bool(run.cancel()).is_true()
+	assert_int(_kinds(fx, "fall")).is_equal(0)
+	assert_bool(rake.is_queued_for_deletion()).is_true()
+	assert_bool(rake.finale).is_false()
+	for i in 60:
+		rake._physics_process(DT)
+	var after: Array = (r[1] as Array).map(func(e: Enemy) -> int: return _lost(e))
+	assert_array(after).is_equal(before)
+	await get_tree().process_frame
+
+
+func _kinds(fx: FxLayer, kind: String) -> int:
+	return fx._fx.filter(func(f: Dictionary) -> bool: return f["kind"] == kind).size()
 
 
 ## 영웅이 쓰러지면 남은 유성은 치지 않는다.

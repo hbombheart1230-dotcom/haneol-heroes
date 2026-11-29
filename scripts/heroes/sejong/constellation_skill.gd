@@ -158,9 +158,12 @@ class StarChainRun extends SkillRun:
 			if full and rake:
 				rake.finale = false  # 멈춤은 큰 별 한 번만 (선 별빛 끝 멈춤과 겹치지 않게)
 
-	func cancel() -> bool:
+	func cancel() -> bool:  # 구역 넘기 전: 남은 유성·선 별빛 타를 모두 버린다 (넘은 뒤 치거나 멈추지 않게)
 		if shower:
 			shower.cancel()
+		if rake and is_instance_valid(rake):
+			rake.cancel()
+		rake = null
 		finished = true
 		return true
 

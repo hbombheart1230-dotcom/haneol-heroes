@@ -6,7 +6,7 @@ extends RefCounted
 
 var skill: ConstellationSkill
 var ctx: SkillContext
-## 떨어질 것들: {at, left, core, i}.
+## 떨어질 것들: {at, left, core, i, fx(FxLayer 그림 기록)}.
 var _falls: Array[Dictionary] = []
 var _struck := {}
 ## 모은 만큼 유성 반경 배율 (shower_min_radius_mult ~ 1).
@@ -31,17 +31,22 @@ func add_core(at: Vector2) -> void:
 
 func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 	var scale := skill.core_fall_scale if core else 1.0
+	var rec := {}
 	if ctx.fx and skill.fall_art:  # 하늘에서 내려오는 그림 (떨어지는 시간 = 기다리는 시간)
-		ctx.fx.add_fall(skill.fall_art, at + skill.fall_from * scale, at, delay, skill.fall_size * scale, skill.fall_angle_deg)
-	_falls.append({"at": at, "left": delay, "core": core, "i": i})
+		rec = ctx.fx.add_fall(skill.fall_art, at + skill.fall_from * scale, at, delay, skill.fall_size * scale, skill.fall_angle_deg)
+	_falls.append({"at": at, "left": delay, "core": core, "i": i, "fx": rec})
 
 
 func done() -> bool:
 	return _falls.is_empty()
 
 
-## 떨어질 것을 모두 지운다 (구역 넘기·쓰러짐).
+## 떨어질 것을 모두 지운다, 하늘의 그림도 (구역 넘기·쓰러짐).
 func cancel() -> void:
+	if ctx.fx and is_instance_valid(ctx.fx):
+		for f in _falls:
+			if not (f["fx"] as Dictionary).is_empty():
+				ctx.fx.drop(f["fx"])
 	_falls.clear()
 
 
