@@ -172,7 +172,7 @@ windup = 0.9
 radius = 100.0
 damage = 10
 cooldown = 1.6
-recovery = 0.8
+recovery = 0.9
 bypass_cap = true
 patch = ExtResource("10_slime")
 

@@ -118,7 +118,7 @@ func test_patch_slows_only_inside_then_expires() -> void:
 	p.global_position = Vector2(500, 500)
 	e.attack.target_point = Vector2(500, 500)
 	EnemyActions.on_attack_result(e, EnemyAttack.Result.MISSED)  # 빗나가도 장판은 남는다
-	var patches := get_tree().get_nodes_in_group(GroundPatch.GROUP)
+	var patches := get_tree().get_nodes_in_group(GroundPatch.GROUP).filter(func(n: Node) -> bool: return (n as GroundPatch).owner_id == e.get_instance_id())
 	assert_int(patches.size()).is_equal(1)
 	var g := patches[0] as GroundPatch
 	g._physics_process(0.05)

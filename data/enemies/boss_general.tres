@@ -167,10 +167,10 @@ trigger_range = 600.0
 windup = 0.9
 damage = 15
 cooldown = 1.8
-recovery = 0.7
+recovery = 0.9
 bypass_cap = true
 
-[sub_resource type="Resource" id="Gu_shove"]
+[sub_resource type="Resource" id="Gu_shove_combo"]
 script = ExtResource("2_attack")
 kind = 2
 anim = &"attack2"
@@ -186,10 +186,24 @@ follow_gap = 0.35
 pull_time = 0.3
 push_distance = 200.0
 
+[sub_resource type="Resource" id="Gu_shove"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack2"
+trigger_range = 200.0
+windup = 0.9
+radius = 200.0
+damage = 15
+cooldown = 1.8
+recovery = 1.0
+bypass_cap = true
+pull_time = 0.3
+push_distance = 200.0
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep_combo"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1"), SubResource("Gu_shove")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep_combo"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1"), SubResource("Gu_shove_combo")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_chaser"), ExtResource("6_archer")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")

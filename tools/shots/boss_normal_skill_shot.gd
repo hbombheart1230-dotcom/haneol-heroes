@@ -44,9 +44,13 @@ func _run() -> void:
 	player.health.current = 99999
 	var boss := spawner.spawn_boss()
 	var atk: EnemyAttackData = null
-	for p: EnemyAttackData in boss.data.patterns:
-		if p.resource_scene_unique_id == skill_id:
-			atk = p
+	var lists: Array = [boss.data.patterns]
+	for ph: BossPhaseData in boss.data.phases:
+		lists.append(ph.patterns)
+	for l: Array in lists:
+		for p: EnemyAttackData in l:
+			if p.resource_scene_unique_id == skill_id:
+				atk = p
 	if atk == null:
 		print("[skill-shot] no attack ", skill_id)
 		quit(1)

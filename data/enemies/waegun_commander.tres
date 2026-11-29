@@ -200,7 +200,7 @@ cooldown = 1.8
 recovery = 0.9
 bypass_cap = true
 
-[sub_resource type="Resource" id="Boss_hook"]
+[sub_resource type="Resource" id="Boss_hook_combo"]
 script = ExtResource("2_attack")
 kind = 5
 anim = &"attack"
@@ -218,10 +218,26 @@ follow_gap = 0.3
 pull_distance = 220.0
 pull_time = 0.3
 
+[sub_resource type="Resource" id="Boss_hook"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack"
+trigger_range = 480.0
+windup = 0.9
+length = 480.0
+width = 70.0
+damage = 12
+cooldown = 1.8
+recovery = 1.0
+bypass_cap = true
+min_range = 280.0
+pull_distance = 220.0
+pull_time = 0.3
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge"), SubResource("Boss_hook")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge"), SubResource("Boss_hook_combo")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
 seal_label = "진격!"
