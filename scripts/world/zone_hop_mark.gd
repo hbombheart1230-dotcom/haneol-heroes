@@ -55,14 +55,14 @@ static func _spot(c: CanvasItem, m: ZoneHopMarkData, p: Vector2, dir: Vector2, a
 ## (나) 붓 발자국·물결 획: 영웅에서 난간까지 붓으로 찍은 발자국이 번갈아 놓이고 불빛이 앞으로 흐른다. 난간 자리엔 물결 획.
 static func _steps(c: CanvasItem, m: ZoneHopMarkData, feel: ZoneHopFeel, at: Vector2, dir: Vector2, rail: Vector2,
 		t: float) -> Vector2:
-	var end := rail if rail != Vector2.INF else at + dir * (feel.arrow_dist + 80.0)
-	var from := at + dir * 70.0
+	var end := rail if rail != Vector2.INF else at + dir * (feel.arrow_dist + m.no_rail_reach)
+	var from := at + dir * m.step_start
 	var side := dir.orthogonal()
 	var n := maxi(m.steps, 2)
 	var head := fposmod(t * m.step_flow, 1.0) * (n + 1)  # 앞으로 흐르는 밝은 자리
 	for i in n:
 		var f := float(i + 1) / (n + 1)
-		var p := from.lerp(end - dir * 60.0, f) + side * m.step_side * (1.0 if i % 2 == 0 else -1.0)
+		var p := from.lerp(end - dir * m.step_stop, f) + side * m.step_side * (1.0 if i % 2 == 0 else -1.0)
 		var lit := clampf(1.0 - absf(head - (i + 1)) / 1.5, 0.0, 1.0)
 		var a := 0.45 + 0.55 * lit
 		var r := m.step_size * (0.85 + 0.25 * f)
@@ -112,9 +112,10 @@ static func _rows(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, dir: Vector2, 
 ## 돌계단: 화면 가로로 위로 갈수록 짧아지는 붓 획 세 층 (밑 먹 그림자). 넘는 자리 바로 앞(아래)에서 시작한다.
 static func _stairs(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, _dir: Vector2) -> void:
 	var side := Vector2.RIGHT
-	for k in 3:
-		var p := at + Vector2.DOWN * ((2 - k) * m.wave_thick * 0.9)
-		var hw := m.wave_length * (0.5 - k * 0.1)
+	var n := maxi(m.stair_layers, 1)
+	for k in n:
+		var p := at + Vector2.DOWN * ((n - 1 - k) * m.wave_thick * 0.9)
+		var hw := m.wave_length * (0.5 - 0.2 * k / maxf(n - 1, 1))  # 3층이면 0.5·0.4·0.3
 		Ink.stroke(c, p - side * hw + Vector2(3, 6), p + side * hw + Vector2(3, 6), m.wave_thick * 0.7, Color(m.ink_color, m.ink_color.a * 1.2))
 		Ink.stroke(c, p - side * hw, p + side * hw, m.wave_thick * 0.6, Color(m.spot_color, m.spot_color.a * (1.0 - k * 0.2)))
 
@@ -122,20 +123,20 @@ static func _stairs(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, _dir: Vector
 ## 풀: 넘는 자리를 따라 위로 치켜 그은 풀잎 획 (바람에 살랑).
 static func _grass(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, dir: Vector2, t: float) -> void:
 	var side := dir.orthogonal()
-	var n := 9
+	var n := maxi(m.grass_blades, 2)
 	for i in n:
 		var f := float(i) / (n - 1) - 0.5
 		var base := at + side * f * m.wave_length
 		var h := m.wave_thick * (1.6 + 0.6 * sin(i * 2.3))
 		var lean := Vector2(sin(t * 2.0 + i) * 6.0 + f * 18.0, 0)
-		Ink.stroke(c, base + Vector2(3, 4), base + Vector2.UP * h + lean + Vector2(3, 4), 9.0, Color(m.ink_color, m.ink_color.a))
-		Ink.stroke(c, base, base + Vector2.UP * h + lean, 7.0, m.spot_color)
+		Ink.stroke(c, base + Vector2(3, 4), base + Vector2.UP * h + lean + Vector2(3, 4), m.grass_thick + 2.0, Color(m.ink_color, m.ink_color.a))
+		Ink.stroke(c, base, base + Vector2.UP * h + lean, m.grass_thick, m.spot_color)
 
 
 ## (다) 깃발 소품: 난간 자리에 붓으로 그린 깃대와 펄럭이는 금빛 깃발 (영웅 앞엔 짧은 붓 화살 하나).
 static func _banner(c: CanvasItem, m: ZoneHopMarkData, feel: ZoneHopFeel, at: Vector2, dir: Vector2, rail: Vector2,
 		t: float, pulse: float) -> Vector2:
-	var spot := rail if rail != Vector2.INF else at + dir * (feel.arrow_dist + 120.0)
+	var spot := rail if rail != Vector2.INF else at + dir * (feel.arrow_dist + m.no_rail_reach * 1.5)
 	_brush_arrow(c, m, at + dir * (feel.arrow_dist * 0.7 + m.arrow_slide * pulse), dir, 0.6, 0.6 + 0.4 * pulse)
 	var foot := spot + Vector2.DOWN * m.pole_height * 0.85  # 난간 앞 갑판에 꽂는다 (깃발이 화면 위로 안 잘리게)
 	var top := foot + Vector2.UP * m.pole_height

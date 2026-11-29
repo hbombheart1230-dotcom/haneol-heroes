@@ -28,6 +28,10 @@ enum Spot { WAVES, DUST, STAIRS, GRASS }
 @export var step_size: float = 40.0
 @export var step_side: float = 26.0
 @export var step_flow: float = 0.8
+## 첫 발자국은 영웅에서 step_start(px) 앞, 마지막은 끝 획 step_stop(px) 앞. 난간이 없으면 끝 자리는 화살 거리 + no_rail_reach(px).
+@export var step_start: float = 70.0
+@export var step_stop: float = 60.0
+@export var no_rail_reach: float = 80.0
 ## 넘는 자리 획 종류 (그 땅에 맞게)와 색.
 @export var spot: Spot = Spot.WAVES
 @export var spot_color: Color = Color(0.94, 0.9, 0.8, 0.95)
@@ -35,6 +39,10 @@ enum Spot { WAVES, DUST, STAIRS, GRASS }
 @export var wave_length: float = 220.0
 @export var wave_thick: float = 30.0
 @export var wave_rows: int = 2
+## 돌계단 층 수, 풀잎 수·굵기(px).
+@export var stair_layers: int = 3
+@export var grass_blades: int = 9
+@export var grass_thick: float = 7.0
 
 @export_group("깃발")
 ## 깃대 높이(px), 깃발 너비·높이(px), 펄럭임 빠르기(초당), 깃발 색.
