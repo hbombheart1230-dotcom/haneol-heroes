@@ -23,8 +23,32 @@ static func raise_between(parent: Node, d: VineFenceData, from: Vector2, target:
 	parent.move_child(f, 0)
 	f.add_to_group(GROUP)
 	f.global_position = target - dir * d.stand_off
-	f.build(dir.orthogonal(), gap_index if gap_index >= 0 else randi() % maxi(d.pieces - d.gap_pieces + 1, 1))
+	var area := (parent as EnemySpawner).walk_area if parent is EnemySpawner else PackedVector2Array()
+	f.build(dir.orthogonal(), gap_index if gap_index >= 0 else pick_gap(d, f.global_position, dir.orthogonal(), area, target))
 	return f
+
+
+## 빈틈 자리: 빈틈 가운데가 걸을 수 있는 곳(area) 안인 자리 중 하나를 고른다 (전장 밖 빈틈은 지나갈 수 없다).
+## 안에 드는 자리가 없으면 영웅 자리(target)에 가장 가까운 것. area가 비면 모든 자리.
+static func pick_gap(d: VineFenceData, center: Vector2, along: Vector2, area: PackedVector2Array, target: Vector2) -> int:
+	var inside: Array[int] = []
+	var best := 0
+	var best_d := INF
+	for s in maxi(d.pieces - d.gap_pieces + 1, 1):
+		var at := gap_center(d, center, along, s)
+		if WalkArea.contains(area, at):
+			inside.append(s)
+		var dist := at.distance_squared_to(target)
+		if dist < best_d:
+			best_d = dist
+			best = s
+	return inside[randi() % inside.size()] if not inside.is_empty() else best
+
+
+## gap_start칸부터 비울 때 빈틈 가운데 (월드 좌표).
+static func gap_center(d: VineFenceData, center: Vector2, along: Vector2, gap_start: int) -> Vector2:
+	var span := float(d.pieces) * 2.0 * d.piece_radius
+	return center + along * (-span * 0.5 + (float(gap_start) + float(d.gap_pieces) * 0.5) * 2.0 * d.piece_radius)
 
 
 ## 줄 방향 along으로 pieces개. gap_start부터 gap_pieces칸은 비운다.

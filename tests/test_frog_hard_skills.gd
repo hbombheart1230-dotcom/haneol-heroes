@@ -131,3 +131,53 @@ func test_skills_do_not_stack_rule_breakers() -> void:
 	assert_float(g.push_distance).is_equal(0.0)
 	assert_object(_atk("frog_vine_fence").fence).is_not_null()
 	assert_float(_atk("frog_vine_fence").root_time).is_equal(0.0)
+
+
+## 확인된 버그 (메인 2026-11-30): 빈틈이 전장 밖에 오면 지나갈 수 없다 → 빈틈 가운데는 늘 걸을 수 있는 곳 안.
+func test_fence_gap_is_always_inside_walk_area() -> void:
+	var d := _atk("frog_vine_fence").fence
+	var area := PackedVector2Array([Vector2(-1000, -400), Vector2(1000, -400), Vector2(1000, 100), Vector2(-1000, 100)])
+	var center := Vector2(0, 60)  # 울타리 줄이 아래 경계(y=100)를 넘어 뻗는다
+	var along := Vector2.DOWN
+	var outside := 0
+	for s in d.pieces - d.gap_pieces + 1:
+		if not WalkArea.contains(area, VineFence.gap_center(d, center, along, s)):
+			outside += 1
+	assert_int(outside).is_greater(0)  # 시험이 뜻이 있게: 밖에 드는 자리가 있다
+	for i in 40:
+		var g := VineFence.pick_gap(d, center, along, area, Vector2(0, -200))
+		assert_bool(WalkArea.contains(area, VineFence.gap_center(d, center, along, g))).is_true()
+	assert_int(VineFence.pick_gap(d, center, along, PackedVector2Array(), Vector2.ZERO)).is_between(0, d.pieces - d.gap_pieces)
+
+
+func test_fence_gap_falls_back_near_hero_when_nothing_fits() -> void:
+	var d := _atk("frog_vine_fence").fence
+	var tiny := PackedVector2Array([Vector2(990, 990), Vector2(1000, 990), Vector2(1000, 1000)])  # 줄과 먼 다각형
+	var along := Vector2.RIGHT
+	var g := VineFence.pick_gap(d, Vector2.ZERO, along, tiny, Vector2(500, 0))
+	assert_int(g).is_equal(d.pieces - d.gap_pieces)  # 영웅(오른쪽)에 가장 가까운 끝 자리
+
+
+func test_fence_gap_uses_spawner_walk_area() -> void:
+	var p := _player()
+	var d := _atk("frog_vine_fence").fence
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.active = false
+	# 울타리 줄은 y=-170에 가로로 (x -238~238). 걸을 곳은 x -60부터: 왼쪽 빈틈 자리들은 밖.
+	sp.walk_area = PackedVector2Array([Vector2(-60, -1000), Vector2(1000, -1000), Vector2(1000, 1000), Vector2(-60, 1000)])
+	add_child(sp)
+	var span := float(d.pieces) * 2.0 * d.piece_radius
+	for i in 20:
+		var f := VineFence.raise_between(sp, d, Vector2(0, -500), Vector2(0, 0), p)
+		var along := Vector2.DOWN.orthogonal()
+		var present := {}
+		for b in f._bodies:
+			present[roundi((b.position.dot(along) + span * 0.5) / (2.0 * d.piece_radius) - 0.5)] = true
+		var gap := -1
+		for k in d.pieces:
+			if not present.has(k):
+				gap = k
+				break
+		assert_int(gap).is_greater_equal(0)
+		assert_bool(WalkArea.contains(sp.walk_area, VineFence.gap_center(d, f.global_position, along, gap))).is_true()
+		f.free()
