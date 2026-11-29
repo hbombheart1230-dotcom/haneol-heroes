@@ -28,6 +28,11 @@ extends Resource
 ## 그림에 그려진 막는 것 (x, y, 반지름) — 소품을 끄면 이것만 막는다.
 @export var blockers: PackedVector3Array = PackedVector3Array()
 
+@export_group("무대 장치")
+## 이 구역의 무대 장치 (StageTheme.hazards와 같은 꼴, 자리만 이 구역 걸을 곳에 맞춘 것). 비면 무대 장치 그대로.
+## 장치 자리는 전장 좌표라 구역 그림이 바뀌면 걸을 곳 밖(난간·목책·연못)에 놓일 수 있다 → 구역마다 자리를 따로.
+@export var hazards: Array[StageHazardData] = []
+
 @export_group("우두머리")
 ## 이 구역에서 우두머리가 나오는 자리를 정하는지 (끄면 영웅 둘레 아무 데나). 한산 대장선은 누각 계단 위.
 @export var has_boss_at: bool = false
@@ -40,3 +45,10 @@ extends Resource
 @export var exits: PackedVector2Array = PackedVector2Array()
 ## 난간 자리에서 이 거리(px) 안에서 그쪽으로 내닫아야 넘어간다.
 @export var exit_reach: float = 480.0
+
+
+## 이 구역에서 쓸 무대 장치: 구역 것이 있으면 그것, 없으면 무대 것.
+func hazards_in(st: StageTheme) -> Array[StageHazardData]:
+	if not hazards.is_empty():
+		return hazards
+	return st.hazards if st else ([] as Array[StageHazardData])

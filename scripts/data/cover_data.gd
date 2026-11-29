@@ -34,3 +34,12 @@ extends StageHazardData
 
 func make() -> Node2D:
 	return StoneCover.new(self)
+
+
+## 기둥·품계석은 몸 원(radii) 전체가 걸을 곳 안이어야 한다.
+func places() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for p in pieces:
+		var k := int(p.z)
+		out.append(Vector3(p.x, p.y, radii[k] if k < radii.size() else 0.0))
+	return out
