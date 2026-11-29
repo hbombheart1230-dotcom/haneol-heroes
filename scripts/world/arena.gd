@@ -53,6 +53,10 @@ func _ready() -> void:
 	hazards = StageHazards.new()
 	hazards.obstacles = obstacles
 	add_child(hazards)
+	var low_hp := get_node_or_null("LowHpVignette")  # 장면이 Arena 아래에 둔 낮은 체력 가장자리: 무대 장치(포격선 예고 등) 바로 아래로
+	if low_hp:
+		move_child(low_hp, hazards.get_index())
+		move_child(hazards, low_hp.get_index() + 1)  # 어느 쪽이 앞이었든 가장자리 바로 뒤가 무대 장치
 	border = Border.new()
 	border.rect = rect
 	add_child(border)

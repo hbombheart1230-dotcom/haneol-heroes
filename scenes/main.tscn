@@ -92,9 +92,9 @@ tutorial_overlay = NodePath("HUD/TutorialOverlay")
 script = ExtResource("1_arena")
 rect = Rect2(-900, -1400, 1800, 2800)
 
-[node name="LowHpVignette" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+[node name="LowHpVignette" type="Node2D" parent="Arena" node_paths=PackedStringArray("player")]
 script = ExtResource("91_low_hp")
-player = NodePath("../Player")
+player = NodePath("../../Player")
 
 [node name="Breakables" type="Node2D" parent="." node_paths=PackedStringArray("player", "fx", "auto_attack", "reward_fx")]
 script = ExtResource("46_breakables")

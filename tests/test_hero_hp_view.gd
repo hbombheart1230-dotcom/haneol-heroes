@@ -70,20 +70,28 @@ func test_colors_are_never_red_ink() -> void:
 func test_main_scene_has_both_pieces_wired_to_the_player() -> void:
 	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
 	var bar := main.get_node("HeroHpBar") as HeroHpBar
-	var edge := main.get_node("LowHpVignette") as LowHpVignette
+	var edge := main.get_node("Arena/LowHpVignette") as LowHpVignette
 	assert_object(bar.player).is_equal(main.get_node("Player"))
 	assert_object(edge.player).is_equal(main.get_node("Player"))
 
 
-## 가장자리 어두움은 화면 위(HUD)가 아니라 바닥(Arena) 바로 위: 적 예고·적·영웅·효과가 모두 그 위에 그려진다 (예고를 가리지 않음).
-func test_edge_sits_right_above_the_floor_and_below_everything_else() -> void:
+## 가장자리 어두움은 화면 위(HUD)가 아니라 바닥 위·무대 장치(Arena/StageHazards: 포격선 예고 채움 등) 바로 아래:
+## 적 예고·무대 장치 예고·적·영웅·효과가 모두 그 위에 그려진다 (예고를 가리지 않음).
+func test_edge_sits_above_the_floor_and_below_hazard_telegraphs_even_after_a_hop() -> void:
 	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
-	var edge := main.get_node("LowHpVignette")
-	assert_object(edge.get_parent()).is_equal(main)  # 화면 위 층(CanvasLayer)이 아님
-	assert_int(edge.get_index()).is_equal(main.get_node("Arena").get_index() + 1)
+	add_child(main)
+	var arena := main.get_node("Arena") as Arena
+	var edge := main.get_node("Arena/LowHpVignette")
+	assert_bool(edge.get_parent() is CanvasLayer).is_false()  # 화면 위 층이 아님
+	assert_object(edge.get_parent()).is_equal(arena)
 	assert_int(edge.z_index).is_equal(0)
+	assert_int(edge.get_index()).is_equal(arena.hazards.get_index() - 1)  # 무대 장치 바로 아래
+	assert_int(edge.get_index()).is_greater(arena.props.get_index())  # 바닥·소품 위
+	# 구역을 옮겨 무대 장치를 새로 만들어도 (ZoneHop → hazards.setup) 순서는 그대로
+	arena.hazards.setup([])
+	assert_int(edge.get_index()).is_equal(arena.hazards.get_index() - 1)
 	for n in ["EnemySpawner", "Player", "FxLayer", "EnemyBars", "HeroHpBar"]:
-		assert_int(main.get_node(n).get_index()).override_failure_message(n).is_greater(edge.get_index())
+		assert_int(main.get_node(n).get_index()).override_failure_message(n).is_greater(arena.get_index())
 
 
 func test_values_are_written_in_the_tres_not_only_script_defaults() -> void:
@@ -95,7 +103,7 @@ func test_values_are_written_in_the_tres_not_only_script_defaults() -> void:
 func test_hidden_views_do_not_redraw_and_vignette_reuses_its_texture() -> void:
 	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
 	add_child(main)
-	var edge := main.get_node("LowHpVignette") as LowHpVignette
+	var edge := main.get_node("Arena/LowHpVignette") as LowHpVignette
 	var bar := main.get_node("HeroHpBar") as HeroHpBar
 	await get_tree().process_frame
 	assert_float(edge.alpha_now()).is_equal(0.0)  # 가득 찬 체력: 안 보임
