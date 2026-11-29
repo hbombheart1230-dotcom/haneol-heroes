@@ -28,7 +28,7 @@ var progress: CampaignProgress
 var notice: String = ""
 var _notice_left: float = 0.0
 var _press_index: int = -1
-var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅)
+var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도
 var _t: float = 0.0
 ## 초상 원 (꼭짓점·UV): 한 번만 만든다 (매 프레임 다시 만들지 않게).
 var _head_pts := PackedVector2Array()
@@ -99,7 +99,7 @@ func head_rect() -> Rect2:
 func expedition_rect() -> Rect2:
 	var vp := _vp()
 	var x := 24.0 + CHANGE_W + 16.0
-	return Rect2(x, vp.y - 150, vp.x - 24.0 - x, 96)
+	return Rect2(x, vp.y - 150, DifficultyPick.rect(vp).position.x - 16.0 - x, 96)
 
 
 func what_at(pos: Vector2) -> int:
@@ -108,6 +108,8 @@ func what_at(pos: Vector2) -> int:
 			return i
 	if change_rect().has_point(pos):
 		return -1
+	if DifficultyPick.rect(_vp()).has_point(pos):
+		return -4
 	if expedition_rect().has_point(pos) and not expedition:
 		return -2
 	if expedition and head_rect().has_point(pos):
@@ -134,7 +136,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	return press(w)
 
 
-## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, 0.. 전장).
+## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, 0.. 전장).
 func press(w: int) -> bool:
 	match w:
 		-1:
@@ -149,6 +151,10 @@ func press(w: int) -> bool:
 				_say(progress.expedition_reason(hero) if not progress.expedition_open(hero) else "다른 영웅이 없습니다")
 				return false
 			set_expedition(true)
+			return true
+		-4:
+			DifficultyPick.press()
+			Feedback.ui()
 			return true
 		-3:
 			view_hero = others[(others.find(view_hero) + 1) % others.size()]
@@ -213,6 +219,7 @@ func _draw() -> void:
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, state_of(i), _press_what == i, glow)
 	_draw_expedition()
+	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4)
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 24), notice, 24, Color(UiStyle.PAPER, a), vp.x)
