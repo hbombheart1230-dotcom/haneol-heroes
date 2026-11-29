@@ -151,14 +151,18 @@ class LockTest(unittest.TestCase):
             os.remove(self.path)
             self._write_aged(old, 300)
             guard = self.path + ".clearing"
-            open(guard, "w").close()  # 다른 대기자가 치우는 중
-            self.assertFalse(a._clear(old))
+            with open(guard, "w") as f:
+                f.write("pid=%d x\n" % dead)  # 다른 대기자가 치우다가 죽었다 (또는 멈춰 있다)
+            t = time.time() - 3600
+            os.utime(guard, (t, t))
+            self.assertFalse(a._clear(old))  # 오래됐어도 남의 문지기는 걷지 않는다 (Codex b9b330e5)
             self.assertEqual(self._text(), old)
-            t = time.time() - 120
-            os.utime(guard, (t, t))  # 문지기를 쥔 채 죽었다
-            self.assertFalse(a._clear(old))  # 이번에는 낡은 문지기만 걷고
-            self.assertFalse(os.path.exists(guard))
-            self.assertTrue(a._clear(old))  # 다음 차례에 치운다
+            self.assertTrue(os.path.exists(guard))
+            with self.assertRaises(SystemExit) as cm:
+                a.acquire()  # 기다림이 끝나면 남은 문지기를 알린다
+            self.assertIn("gdunit.lock.clearing", str(cm.exception))
+            os.remove(guard)  # 사람이 지웠다
+            self.assertTrue(a._clear(old))
             self.assertEqual(os.listdir(self.dir), [])
             self.assertFalse(a._clear(old))  # 잠금이 없으면 아무것도 안 한다
         finally:

@@ -15,7 +15,6 @@ STALE_SECS = 1800
 BEAT_SECS = 600
 DEAD_PID_SECS = 120  # 도구 잠금의 pid가 죽었을 때 이만큼 묵으면 낡은 것 (막 쓰고 죽은 직후 오판을 피할 여유)
 TOOL_MARK = "by=gdunit_lock"
-GUARD_SECS = 60  # 치우기 문지기(<잠금>.clearing)가 이보다 묵으면 쥔 쪽이 죽은 것
 
 
 def _read(path):
@@ -183,9 +182,13 @@ class Lock:
             if judged is not None:
                 if self._clear(judged):
                     self.log("낡은 잠금을 치웠다: %s" % judged.strip())
-                continue
+                    continue
+                # 못 치웠으면(남의 문지기 등) 아래 기다림·기한으로 간다 — 헛돌지 않는다
             if time.time() >= t_end:
                 txt = _read(self.path).strip() if os.path.exists(self.path) else "?"
+                guard = self.path + ".clearing"
+                if os.path.exists(guard):
+                    txt += "\n치우기 문지기가 남아 있다 (%s: %s) — 그 pid가 죽었으면 손으로 지운다" % (guard, _read(guard).strip())
                 raise SystemExit("gdunit.lock이 잠겨 있다: %s\n(기다리려면 --wait-minutes N)" % txt)
             time.sleep(5)
         self._beat = threading.Thread(target=self._heartbeat, daemon=True)
@@ -194,21 +197,18 @@ class Lock:
     def _clear(self, judged):
         """낡다고 본 바로 그 잠금만 치운다. 치우는 일은 O_EXCL 문지기 파일(<잠금>.clearing)을 잡은 한 대기자만 하고,
         문지기 안에서 글을 다시 읽어 판단한 글과 같고 여전히 낡았을 때만 지운다. 잠금 경로 자체는 옮기지 않는다 —
-        낡은 잠금이 있는 동안에는 아무도 새로 잡을 수 없고(O_EXCL), 남의 잠금을 지우는 쪽은 문지기를 쥔 하나뿐이라
-        늦은 대기자가 먼저 잡은 쪽의 새 잠금을 지우거나 옮기는 경쟁이 없다."""
+        낡은 잠금이 있는 동안에는 아무도 새로 잡을 수 없고(O_EXCL), 남의 잠금을 지우는 쪽은 문지기를 쥔 하나뿐이다.
+        문지기는 저절로 걷지 않는다 (Codex b9b330e5: 오래됐다고 걷으면 멈춰 있던 주인이 깨어나 새 잠금을 지운다).
+        쥔 채 죽은 문지기가 남으면 빠른 걷기만 멈추고, 기다림이 끝날 때 그 파일을 알린다 — 사람이 지운다.
+        남은 틈: 이 문지기를 모르는 옛 gdunit_lock.py 복사본(다른 워크트리)은 예전처럼 문지기 없이 지운다 (예전부터 있던 경쟁)."""
         guard = self.path + ".clearing"
+        mark = "pid=%d %s\n" % (os.getpid(), time.strftime("%Y-%m-%dT%H:%M:%S"))
         try:
             fd = os.open(guard, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            if _age(guard) > GUARD_SECS:  # 문지기를 쥔 채 죽은 대기자 — 짧은 일이라 1분이면 넉넉하다
-                try:
-                    os.remove(guard)
-                except OSError:
-                    pass
-            return False
         except OSError:
-            return False
-        os.close(fd)
+            return False  # 다른 대기자가 치우는 중이거나 (죽었으면) 사람이 걷을 때까지 둔다
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(mark)
         try:
             try:
                 txt = _read(self.path)
@@ -223,7 +223,8 @@ class Lock:
             return True
         finally:
             try:
-                os.remove(guard)
+                if _read(guard) == mark:  # 내 문지기만 지운다
+                    os.remove(guard)
             except OSError:
                 pass
 
