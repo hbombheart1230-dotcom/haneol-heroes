@@ -1,0 +1,15 @@
+class_name GroundPatchData
+extends Resource
+## 적 공격이 남기는 장판 (GroundPatch, EnemyAttackData.patch): 밟고 있는 동안만 영웅이 느려진다 (내닫기 중엔 안 걸림).
+## 제어(CcGuard)로 치지 않는다: 안 밟으면 그만이라. 그림은 EnemyAura 장판과 같은 먹 번짐 + 붓 고리.
+
+## 반지름(px), 영웅 걷기 배율(1 미만), 남는 시간(초), 같은 적이 남긴 장판 상한 (넘으면 오래된 것부터 지움).
+@export var radius: float = 110.0
+@export var slow_mult: float = 0.55
+@export var duration: float = 5.0
+@export var cap: int = 2
+## 번짐 색과 진하기 (붉은 인주는 적 위험 예고 전용이라 장판은 그 땅 색).
+@export var color: Color = Color(0.35, 0.5, 0.2, 1.0)
+@export var alpha: float = 0.32
+## 사라질 때 옅어지는 시간(초).
+@export var fade: float = 0.6

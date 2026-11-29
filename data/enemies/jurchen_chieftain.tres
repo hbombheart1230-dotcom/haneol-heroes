@@ -156,10 +156,56 @@ chain_repeat = true
 follow_up = SubResource("Ju_ring_outer")
 follow_gap = 0.35
 
+[sub_resource type="Resource" id="Ju_hook_slam"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 320.0
+windup = 0.9
+radius = 130.0
+damage = 22
+cooldown = 1.8
+recovery = 1.0
+bypass_cap = true
+
+[sub_resource type="Resource" id="Ju_hook_combo"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack2"
+trigger_range = 540.0
+windup = 0.9
+length = 540.0
+width = 70.0
+damage = 12
+cooldown = 1.8
+recovery = 0.6
+bypass_cap = true
+min_range = 300.0
+follow_up = SubResource("Ju_hook_slam")
+follow_gap = 0.3
+pull_distance = 240.0
+pull_time = 0.3
+
+[sub_resource type="Resource" id="Ju_hook"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack2"
+trigger_range = 540.0
+windup = 0.9
+length = 540.0
+width = 70.0
+damage = 12
+cooldown = 1.8
+recovery = 1.0
+bypass_cap = true
+min_range = 300.0
+pull_distance = 240.0
+pull_time = 0.3
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge_combo"), SubResource("Ju_slam"), SubResource("Ju_ring2"), SubResource("Ju_far_back")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge_combo"), SubResource("Ju_slam"), SubResource("Ju_ring2"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_archer")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -169,7 +215,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_there_back"), SubResource("Ju_ring2"), SubResource("Ju_slam"), SubResource("Ju_far_single")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_there_back"), SubResource("Ju_ring2"), SubResource("Ju_slam"), SubResource("Ju_far_single"), SubResource("Ju_hook")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_archer")])
 invuln_time = 1.8
@@ -200,7 +246,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge"), SubResource("Ju_slam"), SubResource("Ju_far_single")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge"), SubResource("Ju_slam"), SubResource("Ju_far_single"), SubResource("Ju_hook")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {
