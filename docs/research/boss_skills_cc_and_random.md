@@ -29,8 +29,9 @@
     - 초충도: 끈끈이 침
   - 어려움은 우두머리마다 4개 묶음에서 1개, 지옥은 2개를 판마다 뽑는다.
   - 중간 우두머리는 어려움에서 "성질" 1개, 지옥에서 2개를 붙인다.
-  - 지금 종류로 바로 되는 것(당기기·돌진·여러 내려찍기)과 새로 필요한 것을 3장에 나눴다. 새로 필요한 것은 장판, 묶기, 벽, 밀치기, 여러 자리 동시 예고다.
-- **"광개토도 당기기"** 는 두 경우 다 싸다.
+  - 지금 종류로 바로 되는 것(당기기·돌진·여러 내려찍기)과 새로 필요한 것을 3장에 나눴다. 새로 필요한 것은 묶기, 벽, 밀치기, 여러 자리 동시 예고다. 느리게 장판은 이미 있다 (`EnemyAura.field_slow_mult`: 한산 군기·개구리 둘레).
+- **"광개토 당기기" = 영웅 광개토 기술** (사용자 정정). 안 셋과 0.4.3 작업 단위는 6장.
+- (정정 전 메모) 두 경우 다 싸다.
   - 만주 우두머리 쪽이라면 보통 고정 기술 "올가미 던지기"(PULL, 개구리 혀와 같은 종류)로 데이터만 바꾸면 된다.
   - 영웅 광개토 기술 쪽이라면 순신 해룡이 이미 쓰는 `DamageZone.pull`을 낙뢰·뇌진격에 켜면 된다 (5장).
 
@@ -150,7 +151,7 @@
 | 깃발·방패 꽂기 | 길막기(약) | **거의**: `spawn_on_strike` (한산 깃발) | 안 움직이고 몸으로 막는 짧은 수명 적 하나 (EnemyData 데이터 + 수명 필드 하나) |
 | 밀쳐내기 | 밀치기 | 작은 추가: SHOCKWAVE에 바깥쪽 `push_distance` (PULL 끌기 코드 반대 방향, `Player.apply_recoil` 씀) | 필드 하나 |
 | 여러 자리 내려찍기 (화살 비·화약 단지) | 늦게 터짐 | 작은 추가: SLAM을 영웅 둘레 N자리 동시 예고 | `count`·`spread` 필드 |
-| 끈끈이·흙먼지·얼음 땅 | 느리게 장판 | **새로**: 남는 장판 (예고 → 몇 초 머묾, 밟으면 `slow_for`) | 종류 하나 (`LINGER`) |
+| 끈끈이·흙먼지·얼음 땅 | 느리게 장판 | **거의**: `spawn_on_strike`로 안 움직이는 "장판 적"을 세우고 `EnemyAura.field_slow_mult`로 느리게 (한산 군기와 같은 길, 내닫기 중엔 안 걸림) | 장판 적 데이터 + 몸 그림 없이 얼룩만 그리기, 수명 필드 하나 |
 | 올가미·덩굴 감기 | 묶기 | **새로**: 맞으면 ≤1초 묶기, 내닫기로 풀림 | 영웅 쪽 `root_for` + 공격 데이터 `hit_root` |
 | 목책·덩굴 울타리 | 벽 | **새로**: 빈틈 하나 남긴 2~3개 벽, 6초, 내닫기로 부숨 | 벽 장면 하나 + 종류 (`WALL`) |
 | 버팀 3초 | 연속 방지 | **새로** (공통) | 영웅 쪽 시간 하나 |
@@ -248,3 +249,87 @@
 - 테세우스·아스테리오스 (Prima Games): https://primagames.com/gaming/hades-boss-guide-theseus-and-minotaur-asterius
 - 하데스 2 맞수의 맹세 [단계 수 불확실]: https://rogueranker.com/hades-2-vow-of-rivals/
 - 하데스 2 보이지 않는 자의 맹세 (Mobalytics): https://mobalytics.gg/hades-2/guides/oath-of-the-unseen
+
+## 6. 0.4.3에 넣을 것 (메인 정정 2026-11-29): 바로 만들 수 있는 작업 단위
+
+일정: 우두머리 보통 고정 기술 넷 + 영웅 광개토 당기기는 0.4.3에 넣는다. 어려움 이상 뽑기는 어려움이 생길 때까지 2·3.1장 설계만.
+
+### 6.1 영웅 광개토 당기기: 붙일 자리 안 셋
+
+광개토 지금 기술 (`data/heroes/gwanggaeto.tres`):
+- 1번 **뇌진격**: 4타 기술, 주변 충격파 + 기절 0.5초, 바깥으로 110px 날림.
+- 2번 **벽력돌파**: 내닫기 뒤 번개 길.
+- 3번 **정복자의 일격**: 반격, 반경 280, 기절 1.2초.
+- 4번 **낙뢰**: 기 모으기, 모은 만큼 벼락 1~6, 끌면 조준.
+
+참고 (끌어모으기):
+- 디아블로 3 야만용사:
+  - **고대인의 창**은 한 적을 창으로 끌어온다.
+  - **땅 구르기**의 '비트는 강타' 갈래는 둘레 적을 모으며 기절시킨다.
+  - "돌진 → 끌어모으기 → 큰 한 방"이 모으는 흐름의 정석이다 (Icy Veins·Maxroll 지원 야만용사).
+- 디아블로 4 야만용사 **강철 손아귀**: 사슬 셋으로 끌어온다 (PCGamesN).
+- 하데스는 끌기보다 밀기(포세이돈)가 많다 [불확실].
+- 우리 안 예: 순신 **해룡참**의 소용돌이 `DamageZone.pull`.
+
+| 안 | 내용 | 좋은 점 | 나쁜 점 |
+|---|---|---|---|
+| **가. 낙뢰에 끌기 더하기 (추천)** | 기를 모아 놓는 순간 조준 자리(끌면 그쪽, 안 끌면 영웅 둘레)에 0.35초 번개 소용돌이. `DamageZone`, `pull`, 피해 0. 반경 `steer_radius` 안 적을 가운데로 끈 뒤 벼락이 떨어진다. | 기존 네 기술 그대로. 모은 만큼 벼락이 모인 무리에 더 맞는다. 조준이 이미 있어 끌 자리를 영웅이 고른다 (영웅에게 붙이지 않음). 해룡과 같은 도구라 코드가 작다. 북적이는 싸움 취향. | 4번은 1번보다 덜 쓴다. 모으기 0.2초 이상이 필요하다. |
+| 나. 뇌진격(1번)을 끌기로 바꾸기 | 바깥 날림 110px → 안으로 끌기. 고대인의 창·땅 구르기 꼴. | 가장 자주 쓰는 기술이라 "당기기 영웅"이 바로 느껴진다. 4타 연타가 모인 적에 다 맞는다. | 정해 둔 "큰 기술 = 크게 날림" 손맛이 사라진다. 근접 영웅 둘레로 적을 모으면 맞는 피해도 는다 (봇 비교 필요). 반격(3번)과 겹쳐 3번이 할 일이 준다. |
+| 다. 큰 변형 패로 | `gwanggaeto_major.tres`에 "벼락 소용돌이" 패: 뇌진격 또는 낙뢰에 끌기. 패를 고른 판에만 생긴다. | 기본 손맛은 안 바뀐다. 패 고르는 재미가 하나 는다. | 사용자 말 "광개토도 당기기가 있어야"와 달리 늘 있지 않다. |
+
+추천은 **가 + 다**다. 낙뢰 끌기를 기본으로 하고, 패로는 뇌진격에도 작은 끌기를 붙인다.
+
+### 6.2 작업 단위
+
+**W1. 광개토 낙뢰 끌기 (가)**
+- 파일:
+  - `scripts/heroes/gwanggaeto/lightning_skill.gd` (126줄): `@export_group("끌어모으기")`에 `gather_pull`(px/틱, 0이면 없음)·`gather_time`(0.35)·`gather_radius`(0이면 `steer_radius`)를 둔다.
+  - 그 함수에서 놓는 순간 조준 가운데에 `DamageZone`(피해 0, `pull`)을 놓고, 벼락 시작을 `gather_time` 뒤로 미룬다 (지금 `bolt_beat` 줄 앞에 지연 하나).
+- 데이터: `gwanggaeto.tres` `Skill_bolt`에 값 셋.
+- 예고: 소용돌이 그림은 `DamageZone` 웅덩이 그림 그대로 쓰고 색은 `fx_color`. 끌리는 적이 보이면 그 자체가 예고다.
+- 시험:
+  - 새 `tests/test_gwanggaeto_gather.gd`: 조준 반경 안 적 셋이 `gather_time` 뒤 가운데 쪽으로 가까워진다. 반경 밖 적은 그대로다. 벼락 수는 끌기 전과 같다. `gather_pull` 0이면 예전과 같다.
+  - 기존 `test_gwanggaeto*`·기술 시험(관련 층).
+  - 봇 비교: 만주 광개토 시뮬이 느려지지 않는다.
+
+**W2. 한산 갈고리 걸기 (데이터만)**
+- 파일: `data/enemies/waegun_commander.tres`에 하위 자원 둘.
+  - `Boss_hook`: PULL, 예고 0.9, `pull_distance` 220, `pull_time` 0.25, `length` 420, `width` 70, `follow_up` = `Boss_hook_cut`.
+  - `Boss_hook_cut`: CONE, `follow_gap` 0.3.
+  - 첫 단계 `patterns`에 더한다.
+- 예고: 지금 PULL 직사각형 예고(개구리 혀와 같음). 인장 글은 단계 바뀔 때 그대로 둔다.
+- 시험:
+  - `test_boss_pattern_report`·`test_boss_rhythm`·`test_boss`(종류·이어치기 규칙).
+  - `test_stage_boss_sim`: 한산 우두머리 40~50초 안 (cdf6eee1 목표).
+  - 새 점검 하나: 우두머리 넷 각자 보통 고정 기술이 첫 단계에 있다.
+
+**W3. 만주 올가미 던지기 (데이터만)**
+- 파일: `data/enemies/boss_general.tres`에 `Gu_lasso`: PULL, 예고 0.9, `pull_distance` 240, `follow_up` = 기존 `Gu_chop`과 같은 내려찍기 사본.
+- 시험: W2와 같은 묶음 + 만주 우두머리 시간.
+
+**W4. 경복궁 밀쳐내기 (필드 하나)**
+- 파일:
+  - `scripts/data/enemy_attack_data.gd`: `push_distance`(px, 0이면 없음) 하나.
+  - `scripts/combat/enemy_actions.gd` SHOCKWAVE 타격: 맞으면 `p.apply_recoil(away * push_distance, pull_time)`. PULL 코드 20~21줄과 반대 방향이다. 내닫기 무적이면 안 밀린다.
+  - `jurchen_chieftain.tres`의 `Ju_ring2`(안쪽 고리)에 `push_distance` 160을 준다. 안쪽 고리는 반경 200이고 바깥 고리(`Ju_ring_outer`)는 360이다. 160px 밀리면 바깥 고리 가장자리 근처에 서게 되니, 이어 오는 바깥 고리 예고 0.8초 안에 빠져나갈 수 있는지 시뮬로 본다 (안 되면 140으로 줄이거나 `follow_gap`을 늘린다).
+- 시험:
+  - 새 단위 시험: 충격파에 맞은 영웅이 바깥으로 160px 밀리고, 내닫기 중엔 안 밀린다.
+  - 경복궁 우두머리 시간.
+
+**W5. 초충도 끈끈이 침 (데이터 + 작은 그림 필드)**
+- 파일:
+  - 새 `data/enemies/cc_slime_puddle.tres`: 한산 `waegun_flag`처럼 `move_speed` 0, `contact_damage` 0, `knockback_scale` 0, `aura` = 느리게 0.6, 반경 120, xp 0, 체력 낮게(때리면 지워짐).
+  - `cc_frog.tres`에 `Fr_spit`: SLAM, 예고 0.9, `spawn_on_strike` = 끈끈이, `spawn_cap` 2.
+- 필요한 작은 추가: 장판 적이 몸 그림 없이 얼룩만 그려지게 하는 EnemyData 필드 하나, 그리고 몇 초 뒤 사라지는 수명 필드 하나. 수명이 없으면 쌓이는데, `spawn_cap` 2로 막히긴 한다.
+- 시험: 끈끈이 위 영웅이 느려지고 나가면 풀린다 (`EnemyAura` 시험 꼴). 개구리 우두머리 시간.
+
+**공통**
+- 화면 글: 새 이름은 인장 글을 쓸 때만 한국어로 보인다 (갈고리 걸기·올가미 던지기·밀쳐내기·끈끈이 침).
+- 예고 색: 붉은 인주 그대로 쓴다 (적 위험).
+- 순서: W2·W3(데이터만) → W1 → W4 → W5. 끝나면 네 영웅 봇 비교로 우두머리 시간이 목표 안인지 본다.
+
+출처 더함:
+- Icy Veins 지원 야만용사 기술: https://www.icy-veins.com/d3/support-barbarian-skills-and-runes
+- Maxroll 지원 야만용사: https://maxroll.gg/d3/guides/support-zbarb-guide
+- 땅 구르기 (Diablo Wiki): https://di.diablowiki.net/Ground_Stomp
+- 디아블로 4 야만용사 기술 (PCGamesN): https://www.pcgamesn.com/diablo-4/barbarian-skills-talents-best
