@@ -223,6 +223,32 @@ seal_label = "짓밟아라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 
+[sub_resource type="Resource" id="Gu_hell_sweep"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 140.0
+damage = 20
+cooldown = 1.8
+recovery = 0.35
+bypass_cap = true
+follow_up = SubResource("Gu_charge_spin")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Phase_hell"]
+script = ExtResource("4_phase")
+hp_frac = 0.15
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_hell_sweep"), SubResource("Gu_arrow1"), SubResource("Gu_chop"), SubResource("Gu_shove")])
+cooldown_mult = 0.75
+invuln_time = 1.8
+seal_art = ExtResource("7_seal")
+seal_label = "끝장내라!"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
 summon_every = 15.0
@@ -232,6 +258,7 @@ chase_speed = 170.0
 phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
+extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")

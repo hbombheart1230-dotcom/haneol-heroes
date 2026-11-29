@@ -79,27 +79,43 @@ static func forbidden_pair(pool: BossDrawPool, a: EnemyAttackData, b: EnemyAttac
 	return false
 
 
-## 뽑은 기술을 더한 사본. n < 0이면 난이도 level의 draws_for. 묶음이 없거나 0개면 그대로 돌려준다.
+## 뽑은 기술을 더하고, 난이도가 높으면 지옥 단계(BossFeelData.extra_phase)를 붙인 사본.
+## n < 0이면 난이도 level의 draws_for. 바꿀 것이 없으면 그대로 돌려준다 (보통 = 원본).
 static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0) -> EnemyData:
-	if boss == null or boss.boss_feel == null or boss.boss_feel.draw_pool == null:
+	if boss == null or boss.boss_feel == null:
 		return boss
-	var pool := boss.boss_feel.draw_pool
-	var picks := pick(pool, n if n >= 0 else draws_for(pool, level), seed)
-	if picks.is_empty():
+	var feel := boss.boss_feel
+	var picks: Array[EnemyAttackData] = []
+	if feel.draw_pool:
+		picks = pick(feel.draw_pool, n if n >= 0 else draws_for(feel.draw_pool, level), seed)
+	var extra := feel.extra_phase if feel.extra_phase and level >= feel.extra_phase_from else null
+	if picks.is_empty() and extra == null:
 		return boss
 	var c := boss.duplicate() as EnemyData
-	var base: Array[EnemyAttackData] = []
-	base.append_array(boss.patterns if not boss.patterns.is_empty() else ([boss.attack] if boss.attack else []))
+	var own0: Array[EnemyAttackData] = []
+	own0.append_array(boss.patterns if not boss.patterns.is_empty() else ([boss.attack] if boss.attack else []))
+	var base: Array[EnemyAttackData] = own0.duplicate()
 	base.append_array(picks)
 	c.patterns = base
+	var src: Array[BossPhaseData] = []
+	src.append_array(boss.phases)
+	if extra:
+		src.append(extra)
 	var phases: Array[BossPhaseData] = []
-	for ph in boss.phases:
-		if ph == null or ph.patterns.is_empty():  # 빈 단계는 앞 단계 공격을 이어 쓴다 (BossPhases)
+	var last: Array[EnemyAttackData] = own0  # 앞 단계 공격 (빈 단계가 이어 쓰는 것, 뽑기 전)
+	for ph in src:
+		if ph == null:
 			phases.append(ph)
 			continue
+		if ph.patterns.is_empty() and ph != extra:  # 빈 단계는 앞 단계 공격을 이어 쓴다 (BossPhases)
+			phases.append(ph)
+			continue
+		var own: Array[EnemyAttackData] = []
+		own.append_array(ph.patterns if not ph.patterns.is_empty() else last)
+		last = own
 		var p2 := ph.duplicate() as BossPhaseData
 		var list: Array[EnemyAttackData] = []
-		list.append_array(ph.patterns)
+		list.append_array(own)
 		list.append_array(picks)
 		p2.patterns = list
 		phases.append(p2)

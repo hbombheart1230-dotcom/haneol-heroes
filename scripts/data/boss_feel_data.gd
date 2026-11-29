@@ -74,3 +74,9 @@ extends Resource
 @export var finale_flash_time: float = 1.4
 ## 처치 띠 글자 (BossBanner).
 @export var finale_subtitle: String = "적장 격파"
+
+@export_group("지옥 단계 (D1)")
+## 난이도가 extra_phase_from 이상이면 단계 끝에 이 단계를 하나 더 (BossDraw.apply). 이어치기 사슬로 몰아친다 — 수치 올리기가 아니다.
+## patterns가 비면 앞 단계 공격을 이어 쓴다. 뽑은 기술도 함께 들어간다.
+@export var extra_phase: BossPhaseData
+@export var extra_phase_from: int = 2
