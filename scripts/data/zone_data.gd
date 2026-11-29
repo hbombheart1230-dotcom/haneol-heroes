@@ -18,6 +18,9 @@ extends Resource
 ## 화살 옆 안내 (비면 "<다음 구역 이름> 쪽으로 내닫기").
 @export var prompt: String = ""
 
+## 화면 가장자리 먹 비네트 진하기 (0~1). 0보다 작으면 무대 vignette 그대로. 초충도는 구역마다 짙어진다 (먹 번짐 단계).
+@export var vignette: float = -1.0
+
 @export_group("배 그림")
 ## 이 구역 바닥 그림 (res:// 경로, 비면 무대 그림 그대로). 같은 전장 영역에 놓는다 (StageTheme.background_rect).
 @export var background_path: String = ""
@@ -27,6 +30,11 @@ extends Resource
 @export var props: bool = true
 ## 그림에 그려진 막는 것 (x, y, 반지름) — 소품을 끄면 이것만 막는다.
 @export var blockers: PackedVector3Array = PackedVector3Array()
+
+@export_group("무대 장치")
+## 이 구역의 무대 장치 (StageTheme.hazards와 같은 꼴, 자리만 이 구역 걸을 곳에 맞춘 것). 비면 무대 장치 그대로.
+## 장치 자리는 전장 좌표라 구역 그림이 바뀌면 걸을 곳 밖(난간·목책·연못)에 놓일 수 있다 → 구역마다 자리를 따로.
+@export var hazards: Array[StageHazardData] = []
 
 @export_group("우두머리")
 ## 이 구역에서 우두머리가 나오는 자리를 정하는지 (끄면 영웅 둘레 아무 데나). 한산 대장선은 누각 계단 위.
@@ -40,3 +48,10 @@ extends Resource
 @export var exits: PackedVector2Array = PackedVector2Array()
 ## 난간 자리에서 이 거리(px) 안에서 그쪽으로 내닫아야 넘어간다.
 @export var exit_reach: float = 480.0
+
+
+## 이 구역에서 쓸 무대 장치: 구역 것이 있으면 그것, 없으면 무대 것.
+func hazards_in(st: StageTheme) -> Array[StageHazardData]:
+	if not hazards.is_empty():
+		return hazards
+	return st.hazards if st else ([] as Array[StageHazardData])

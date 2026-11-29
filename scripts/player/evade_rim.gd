@@ -44,16 +44,17 @@ func strength() -> float:
 		return 0.0
 	if DashLook.is_evade(player):  # 피하는 내닫기: 대시 동안 금테
 		return player.hero.dash_look.evade_rim
+	var braced := player.brace.strength() if player else 0.0  # 벽력돌파 단단해짐: 남은 만큼 금테
 	if player == null or _total <= 0.0:
-		return 0.0
+		return braced
 	var left := minf(player.skill_invuln_left(), _total)
 	if left <= 0.0:
 		_total = 0.0
-		return 0.0
+		return braced
 	var k := pow(left / _total, data.fade_power)
 	if data.blink_below > 0.0 and left < data.blink_below and int(_t * data.blink_hz) % 2 == 1:
 		return 0.0
-	return k
+	return maxf(k, braced)
 
 
 func _process(delta: float) -> void:

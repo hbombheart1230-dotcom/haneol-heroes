@@ -41,6 +41,7 @@ func _run() -> void:
 	GameSettings.opening_seen = true
 	GameSettings.story_enabled = true
 	GameSettings.save_settings(GameSettings.settings_path)
+	_override_ink(args)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 10:
@@ -105,7 +106,7 @@ func _run() -> void:
 			print("VIEW on %s inside %s vis %s z %d path %s playing %s" % [zh.view._on, zh.view.is_inside_tree(), zh.view.is_visible_in_tree(), zh.view.z_index, zh.view.get_path(), main.state.is_playing()])
 			var rail := zh.plan.nearest_exit(player.global_position)  # 난간 자리가 있으면 그 아래로 옮겨 그쪽으로 내닫는다
 			if rail != Vector2.INF:
-				ShotStage.move_hero(main, rail + Vector2(0, 240))
+				ShotStage.move_hero(main, rail - zh.plan.zone().exit_dir * 240.0)  # 넘어가는 쪽 반대로 240px (한산은 위로 넘어가 아래, 초충도는 오른쪽이라 왼쪽)
 			var ddir: Vector2 = (rail - player.global_position).normalized() if rail != Vector2.INF else zh.plan.zone().exit_dir
 			dashed = player.request_dash(ddir)
 			print("DASH toward %s rail %s ok %s t %.2f" % [str(ddir), str(rail), dashed, _now()])
@@ -134,6 +135,19 @@ func _run() -> void:
 			break
 	print("END zone %d frames %d" % [zh.plan.current, _shot_i])
 	quit()
+
+
+## --ink=<구역1>,<구역2>,<구역3>[,번짐]: 구역 가장자리 먹 진하기·무대 번짐을 바꿔 찍는다 (초충도 먹 번짐 안 고르기).
+func _override_ink(args: Array) -> void:
+	var a: Array = args.filter(func(s: String) -> bool: return s.begins_with("--ink="))
+	if a.is_empty():
+		return
+	var v := String(a.front()).trim_prefix("--ink=").split(",")
+	var st := load("res://data/stages/%s.tres" % GameSettings.stage_id) as StageTheme
+	for i in mini(st.zones.size(), v.size()):
+		st.zones[i].vignette = float(v[i])
+	if v.size() > st.zones.size():
+		st.vignette_bleed = float(v[st.zones.size()])
 
 
 func _count_shots() -> int:

@@ -86,6 +86,7 @@ func apply_theme(t: StageTheme) -> void:
 		edge.modulate = Color(1, 1, 1, t.look.overlay_alpha if t.look else 1.0)
 		edge.queue_redraw()
 	if vignette:
+		vignette.set_bleed(t.vignette_bleed)
 		vignette.set_strength(t.vignette)
 	if border:
 		border.visible = tex == null  # 지도에는 벽·난간·물가가 그려져 있다
@@ -160,6 +161,7 @@ class MapLayer extends Node2D:
 ## 화면 가장자리 먹 비네트: 가운데 투명 → 가장자리 먹. 그라디언트 그림 한 장을 화면에 늘린다.
 class Vignette extends CanvasLayer:
 	var _rect: TextureRect
+	var _bleed := -1.0
 
 	func _init() -> void:
 		layer = 1  # HUD(같은 1)보다 먼저 트리에 있어 아래에 그려진다
@@ -168,24 +170,20 @@ class Vignette extends CanvasLayer:
 		_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_rect.stretch_mode = TextureRect.STRETCH_SCALE
-		var g := Gradient.new()
-		g.set_color(0, Color(Ink.INK, 0.0))
-		g.set_color(1, Color(Ink.INK, 1.0))
-		g.add_point(0.55, Color(Ink.INK, 0.0))
-		var t := GradientTexture2D.new()
-		t.gradient = g
-		t.fill = GradientTexture2D.FILL_RADIAL
-		t.fill_from = Vector2(0.5, 0.5)
-		t.fill_to = Vector2(1.05, 0.5)
-		t.width = 128
-		t.height = 128
-		_rect.texture = t
 		add_child(_rect)
+		set_bleed(0.0)
 		visible = false
 
 	func set_strength(a: float) -> void:
 		visible = a > 0.0
 		_rect.modulate = Color(1, 1, 1, clampf(a, 0.0, 1.0))
+
+	## 가장자리 번짐 (StageTheme.vignette_bleed, 0 = 둥근 기울기). 같은 값이면 다시 그리지 않는다.
+	func set_bleed(b: float) -> void:
+		if is_equal_approx(b, _bleed):
+			return
+		_bleed = b
+		_rect.texture = InkBleedTex.make(b)
 
 
 ## 경계는 셰이더 없이 먹선으로 (자식 노드라 부모 셰이더를 물려받지 않게 use_parent_material 끔).

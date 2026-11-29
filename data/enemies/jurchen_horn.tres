@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="2_aura"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/jurchen_soldier/jurchen_soldier.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="5_soldier"]
@@ -12,6 +13,18 @@
 script = ExtResource("2_aura")
 radius = 260.0
 ally_speed_mult = 1.3
+
+[sub_resource type="Resource" id="Horn_blast"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+trigger_range = 310.0
+windup = 1.1
+radius = 320.0
+damage = 14
+cooldown = 4.0
+recovery = 0.8
+bypass_cap = true
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")
@@ -35,6 +48,7 @@ max_hp = 1200
 xp = 3
 move_speed = 75.0
 contact_damage = 0
+attack = SubResource("Horn_blast")
 body_radius = 26.0
 color = Color(0.6, 0.3, 0.2, 1)
 preferred_range = 260.0
