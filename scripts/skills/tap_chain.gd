@@ -78,6 +78,9 @@ static func flush(c: SkillCaster) -> void:
 	var instant := c._instant_slot()  # 기억해 둔 탭도 반격·대시 연계가 열리면 그쪽이 먼저 (Codex 41741bc 지적)
 	if instant != SkillCaster.Slot.NONE:
 		c.combo.buffer(0.0)
+		var held := c.auto_attack()
+		if held:  # 기억해 둔 탭을 반격·대시 연계가 썼으면 자동 평타 쉼도 푼다 (탭 기억이 영웅별로 길어져서, F2 독립 검토)
+			held.hold_auto(0.0)
 		c.cast(instant)
 		return
 	var atk := c.auto_attack()

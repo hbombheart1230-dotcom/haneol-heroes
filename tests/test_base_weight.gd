@@ -3,8 +3,6 @@ extends GdUnitTestSuite
 ## 영웅별 무게 차이 (순신 날렵 · 광개토 묵직 · 세종·사임당 중간). 대시 거리·충전 수·플릭 기준은 그대로.
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]
-## 바꾸기 전 이동 속도 (근거 비교용).
-const OLD_SPEED := {"yi_sun_sin": 340.0, "gwanggaeto": 300.0, "shin_saimdang": 330.0, "sejong": 330.0}
 const DT := 1.0 / 60.0
 
 
@@ -12,11 +10,17 @@ func _hero(id: String) -> HeroData:
 	return load("res://data/heroes/%s.tres" % id) as HeroData
 
 
-func test_speed_down_10_to_12_percent_and_softer_stops() -> void:
+## 기본 무게감(A)에서 −10~12% 내렸던 속도(305·265·295·295)를 F2(사용자 2026-11-29, 테스터 "이동이 답답해 자꾸 대시만")에서
+## +15% 올렸다: 정해진 값 그대로인지 본다 (영웅 무게 순서는 아래 시험이 지킨다).
+const F2_SPEED := {"yi_sun_sin": 351.0, "gwanggaeto": 305.0, "shin_saimdang": 339.0, "sejong": 339.0}
+const A_SPEED := {"yi_sun_sin": 305.0, "gwanggaeto": 265.0, "shin_saimdang": 295.0, "sejong": 295.0}
+
+
+func test_speed_after_f2_and_softer_stops() -> void:
 	for id in HEROES:
 		var h := _hero(id)
-		var drop := 1.0 - h.move_speed / float(OLD_SPEED[id])
-		assert_float(drop).override_failure_message(id).is_between(0.08, 0.15)
+		assert_float(h.move_speed).override_failure_message(id).is_equal(F2_SPEED[id])
+		assert_float(h.move_speed / float(A_SPEED[id])).override_failure_message(id).is_equal_approx(1.15, 0.006)
 		assert_float(h.move_decel_time).override_failure_message(id).is_greater_equal(0.08)
 		assert_float(h.move_speed / 120.0).override_failure_message(id).is_greater(2.0)  # 잡몹(120)보다 두 배 넘게 빠름
 

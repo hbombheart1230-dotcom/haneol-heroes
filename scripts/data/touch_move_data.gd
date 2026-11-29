@@ -1,0 +1,17 @@
+class_name TouchMoveData
+extends Resource
+## 손가락 → 이동 연결 값 (TouchMoveInput.apply, TouchController가 시작 때 넣는다).
+## F2 (테스터 0.4.2: "상하좌우로 막 움직이려는데 캐릭터가 잘 안 따라와서 자꾸 대시만 하게 된다"):
+## 조금만 밀어도 최고 속도 가까이, 방향을 바꿀 때 손가락이 덜 가도 되게, 걷는 중 방향 전환이 내닫기로 새지 않게.
+## enabled = false면 예전 값 그대로 (폰에서 비교용).
+
+@export var enabled: bool = true
+## 이 거리(px) 미만은 이동 0, 이 거리(px)에서 최고 속도.
+@export var dead_zone: float = 8.0
+@export var full_speed_radius: float = 50.0
+## 밀기 → 빠르기 곡선 지수 (1 = 곧은 줄, 1보다 작으면 조금만 밀어도 빨리).
+@export var curve_exponent: float = 0.6
+## 누른 자리가 손가락에서 이 거리(px) 넘게 멀어지면 끌려온다 (방향 전환을 빠르게).
+@export var anchor_follow_radius: float = 70.0
+## 최고 속도 거리 밖에 멈춰 있던 손가락 (= 걷는 중)은 '멈춰 있다가 튕김'의 쉬운 기준 대신 걷는 중 기준으로 내닫기를 잰다.
+@export var rest_ignores_full_push: bool = true
