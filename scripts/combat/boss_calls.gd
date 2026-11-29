@@ -57,6 +57,7 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 	if who.phase_invuln <= 0.0 and not sp.finale_playing() and not _choosing(sp) and sp.alive_count() + sp._warnings + ws.call_formation.count <= cap:  # 아직 예고 중인 자리도 센다
 		if not state.shouted:
 			state.shouted = true
+			BossChaseDash.interrupt(who)  # 부르는 외침: 따라붙는 내닫기는 그만둔다
 			_shout(ws, who)
 		var b := FormationSpawn.spawn(sp, ws.call_formation)
 		if b and is_instance_valid(sp.target):
