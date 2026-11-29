@@ -101,20 +101,21 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			dir = to.normalized()
 			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
 	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45)  # 가운데 별은 가까워도 reach의 0.45 이상
-	var run := StarChainRun.new(self, ctx, in_view(ctx, pts), _is_full(charge), charge)
+	var run := StarChainRun.new(self, ctx, in_view(ctx, pts, far > 0.0), _is_full(charge), charge)
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
 
 
-## 별들을 보이는 화면 안 (aim_view_margin만큼 안쪽)으로. 카메라가 없으면 그대로. 마지막 별은 겨눈 적 자리 그대로 (가장자리 적도 맞게).
-func in_view(ctx: SkillContext, pts: PackedVector2Array) -> PackedVector2Array:
+## 별들을 보이는 화면 안 (aim_view_margin만큼 안쪽)으로. 카메라가 없으면 그대로.
+## keep_last: 마지막 별이 겨눈 적 자리면(far > 0) 그대로 (가장자리 적도 맞게). 끌어 겨눔·대상 없음이면 마지막 별도 당긴다.
+func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> PackedVector2Array:
 	var vp := ctx.player.get_viewport() if ctx.player and ctx.player.is_inside_tree() else null
 	var cam := vp.get_camera_2d() if vp else null
 	if aim_view_margin < 0.0 or cam == null:
 		return pts
 	var half := vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin
 	var c := cam.get_screen_center_position()
-	for i in pts.size() - 1:
+	for i in pts.size() - (1 if keep_last else 0):
 		pts[i] = pts[i].clamp(c - half.maxf(0.0), c + half.maxf(0.0))
 	return pts
 

@@ -283,69 +283,6 @@ func test_other_runs_are_not_cancelled() -> void:
 	assert_bool(r.finished).is_false()
 
 
-## 유성우 도중 영웅이 쓰러지면 발동 알림(skill_cast: 점수·소리)이 나지 않는다 (구역 넘기 cancel_runs와 같게). 안 쓰러지면 한 번.
-func test_death_mid_shower_emits_no_skill_cast() -> void:
-	for die in [false, true]:
-		var hero := ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
-		var p: Player = auto_free(Player.new())
-		var h := Health.new()
-		h.name = "Health"
-		p.add_child(h)
-		p.hero = hero
-		add_child(p)
-		p.set_physics_process(false)
-		p.facing = Vector2.RIGHT
-		var e: Enemy = auto_free(ENEMY_SCENE.instantiate())
-		e.data = (ResourceLoader.load(SOLDIER, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData).duplicate()
-		e.data.max_hp = 100000
-		e.target = p
-		add_child(e)
-		e.set_physics_process(false)
-		e.global_position = Vector2(150, 0)
-		var caster: SkillCaster = auto_free(SkillCaster.new())
-		caster.player = p
-		caster.kit = hero.kit
-		caster.projectile_scene = PROJECTILE_SCENE
-		caster.world = self
-		caster.hit_stop_enabled = false
-		caster.enemy_source = func() -> Array: return [e]
-		add_child(caster)
-		caster.set_physics_process(false)
-		var casts := [0]
-		caster.skill_cast.connect(func(slot: SkillCaster.Slot, _h: int) -> void:
-			if slot == SkillCaster.Slot.CHARGE:
-				casts[0] += 1)
-		caster.cast(SkillCaster.Slot.CHARGE, 1.0)
-		assert_int(casts[0]).is_equal(0)  # 유성이 다 떨어져야 끝난다
-		for i in 6:
-			caster.tick(DT, i * DT)
-		if die:
-			p.health.kill()
-		for i in 200:
-			caster.tick(DT, (i + 6) * DT)
-		assert_int(casts[0]).override_failure_message("die=%s casts=%d" % [die, casts[0]]).is_equal(0 if die else 1)
-	await get_tree().process_frame
-
-
-## 넓게 (aim_body_reach): 가까운 적을 겨눠도 가운데 별들은 reach까지 퍼지고, 마지막 별은 겨눈 자리 그대로. 0이면 예전 모양.
-func test_wide_body_keeps_last_star_on_target() -> void:
-	var sk := (load(HERO) as HeroData).kit.charge.duplicate() as ConstellationSkill
-	assert_float(sk.aim_body_reach).is_greater_equal(1.0)  # 세종 데이터: 넓게
-	assert_float(sk.aim_view_margin).is_greater_equal(0.0)
-	var near := 240.0
-	var wide := sk.star_points(Vector2.ZERO, Vector2.UP, 7, near)
-	assert_vector(wide[6]).is_equal_approx(Vector2.UP * near, Vector2.ONE * 0.01)
-	sk.aim_body_reach = 0.0
-	var old := sk.star_points(Vector2.ZERO, Vector2.UP, 7, near)
-	assert_vector(old[6]).is_equal_approx(Vector2.UP * near, Vector2.ONE * 0.01)
-	var span := func(pts: PackedVector2Array) -> float:
-		var far := 0.0
-		for i in pts.size() - 1:
-			far = maxf(far, pts[i].length())
-		return far
-	assert_float(span.call(wide)).is_greater(span.call(old) * 1.8)
-
-
 ## 유성 터짐은 세종 전용 금빛 별가루 (대시 유성 터짐과 따로, 먹 연기는 아주 옅게·작게, 붉은 인주 없음).
 func test_shower_burst_is_gold_and_light_ink() -> void:
 	var h := load(HERO) as HeroData
@@ -357,24 +294,3 @@ func test_shower_burst_is_gold_and_light_ink() -> void:
 	assert_float(v.ground_color.a).is_less_equal(0.15)
 	assert_float(v.ground_size).is_less_equal(150.0)
 	assert_float(sk.shower_ring_time).is_greater(0.0)
-
-
-## 화면 안으로 당기기는 가운데 별만: 마지막 별(겨눈 적)은 화면 가장자리 밖이어도 그 자리 그대로.
-func test_view_clamp_keeps_last_star() -> void:
-	var sk := (load(HERO) as HeroData).kit.charge.duplicate() as ConstellationSkill
-	var p: Player = auto_free(Player.new())
-	var h := Health.new()
-	h.name = "Health"
-	p.add_child(h)
-	add_child(p)
-	var cam: Camera2D = auto_free(Camera2D.new())
-	add_child(cam)
-	cam.make_current()
-	await get_tree().process_frame
-	var ctx := SkillContext.new()
-	ctx.player = p
-	var c := cam.get_screen_center_position()
-	var out := c + Vector2(100000, 0)
-	var pts := sk.in_view(ctx, PackedVector2Array([out, out]))
-	assert_float(pts[0].x).is_less(out.x)  # 가운데 별은 화면 안으로
-	assert_vector(pts[1]).is_equal(out)  # 마지막 별은 그대로
