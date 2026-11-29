@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="7_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="8_feel"]
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="9_aura"]
+[ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
@@ -193,8 +194,9 @@ script = ExtResource("8_feel")
 summon_every = 15.0
 summon_first = 8.0
 cap_counts_group = false
-chase_speed = 135.0
+chase_speed = 170.0
 phase_anim = &"attack2"
+chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")

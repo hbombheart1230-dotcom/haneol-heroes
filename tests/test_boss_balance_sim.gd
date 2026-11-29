@@ -35,13 +35,21 @@ const SEED_MAX := 70.0
 const SLOPPY_MIN_RATE := 0.5
 
 
+func before() -> void:
+	ChaseSwitch.apply_env()  # 보고용 전·후 (HH_NO_CHASE·HH_OLD_WALK): 캐시로 읽는 데이터
+
+
+func after() -> void:
+	ChaseSwitch.restore()  # 같은 실행의 뒤 시험이 바뀐 값을 물려받지 않게
+
+
 func after_test() -> void:
 	BossSim.reset_globals()
 
 
 ## 보스 데이터: 디스크에서 새로 읽고 영웅 배율·난이도 단계를 입힌다 (게임과 같은 순서: StageApply).
 static func boss_for(boss_path: String, hero: HeroData, tier: int = 0) -> EnemyData:
-	var d := ResourceLoader.load(boss_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
+	var d := ChaseSwitch.patch(ResourceLoader.load(boss_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData)  # 보고용 전·후 (HH_NO_CHASE·HH_OLD_WALK)
 	var curve := ResourceLoader.load("res://data/difficulty/curve.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as DifficultyCurve
 	return curve.scaled(BossHpScale.for_hero(SummonOverride.apply(d), hero), tier)
 
@@ -101,6 +109,8 @@ func test_sixteen_matchups_last_about_the_same() -> void:
 			var hurt: Array = []  # 서툰 사람이 받은 피해 (씨앗마다)
 			var mins := 0.0  # 우두머리 옆 평균 부하 수 (피하기 판 평균)
 			var stun_max := 0.0  # 씨앗 중 가장 높은 휘청 비율 (피하기 판)
+			var chase := 0  # 따라붙는 내닫기 횟수 합 (피하기 판)
+			var took := 0  # 피하기 판에서 받은 피해 합
 			var lock_max := 0.0  # 씨앗 중 가장 긴 맨 간격 (휘청 포함)
 			for s in SEEDS:
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
@@ -109,6 +119,8 @@ func test_sixteen_matchups_last_about_the_same() -> void:
 				assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
 				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s])
 				times.append(r["time"])
+				chase += int(r.get("chase", 0))
+				took += int(r["damage"])
 				mins += float(r.get("minion_sum", 0.0)) / maxf(r["time"], 0.1) / SEEDS.size()
 				stun_max = maxf(stun_max, FightRhythm.stun_ratio(r))
 				lock_max = maxf(lock_max, FightRhythm.longest_gap(r))
@@ -124,7 +136,7 @@ func test_sixteen_matchups_last_about_the_same() -> void:
 				assert_float(mean).override_failure_message("%s vs %s mean %.1fs" % [hero, boss, mean]).is_between(WIN_MIN, WIN_MAX)
 			sloppy_wins += wins
 			sloppy_runs += SEEDS.size() if SLOPPY else 0
-			rows.append("[boss-balance] %-10s %-14s dodge %4.1f~%4.1fs (mean %4.1f)  sloppy %d/%d, damage %s, minions %.2f, stun %.0f%%, lock %.1fs" % [boss, hero, times.min(), times.max(), mean, wins, SEEDS.size(), str(hurt), mins, stun_max * 100.0, lock_max])
+			rows.append("[boss-balance] %-10s %-14s dodge %4.1f~%4.1fs (mean %4.1f)  sloppy %d/%d, damage %s, minions %.2f, stun %.0f%%, lock %.1fs, chase %d, took %d" % [boss, hero, times.min(), times.max(), mean, wins, SEEDS.size(), str(hurt), mins, stun_max * 100.0, lock_max, chase, took])
 	for line in rows:
 		print(line)
 	if SLOPPY:
