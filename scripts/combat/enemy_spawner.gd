@@ -145,6 +145,7 @@ func spawn_one() -> Enemy:
 	var picked := pick_data()
 	if picked:
 		e.data = picked
+	e.difficulty_level = difficulty_level
 	e.target = target
 	e.position = pick_spawn_position(target.global_position) - global_position
 	e.killed.connect(func(en: Enemy) -> void: enemy_killed.emit(en))
