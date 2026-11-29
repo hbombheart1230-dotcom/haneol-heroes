@@ -45,6 +45,8 @@ var _hurt_cd: float = 0.0
 var _hurt_total: float = 0.0
 ## 회피 성공 등으로 얻은 추가 무적 남은 시간(초).
 var _skill_invuln: float = 0.0
+## 잠깐 단단해짐 (받는 피해 배율, 광개토 벽력돌파 끌어모으기 뒤).
+var brace := HeroBrace.new()
 var _dash_dir: Vector2 = Vector2.ZERO
 ## 대시 끝 미끄러짐: 대시가 끝날 때 속도를 이어받아 이 시간(초) 동안 감속 (대시 사이를 매끄럽게).
 @export var dash_glide_time: float = 0.1
@@ -230,6 +232,7 @@ func apply_contact_damage(delta: float, amount: int) -> bool:
 func _take_hit(amount: int) -> void:
 	if swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
 		amount = maxi(roundi(amount * hero.swing_guard.damage_taken_mult), 1)
+	amount = brace.apply(amount)
 	health.damage(amount)
 	var react := Feedback.feel_data().reaction_data()
 	_hurt_total = HurtResponse.invuln_for(amount, health.max, hurt_invuln_time, react)
@@ -313,6 +316,7 @@ func compute_velocity(delta: float) -> Vector2:
 	_since_dash_start += delta
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)
+	brace.tick(delta)
 	if not is_dashing():
 		_since_dash_end += delta
 		var v_move := _walk_velocity(delta) * (_swing_mult if _swing_left > 0.0 else 1.0)

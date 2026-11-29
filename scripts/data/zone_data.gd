@@ -18,6 +18,9 @@ extends Resource
 ## 화살 옆 안내 (비면 "<다음 구역 이름> 쪽으로 내닫기").
 @export var prompt: String = ""
 
+## 화면 가장자리 먹 비네트 진하기 (0~1). 0보다 작으면 무대 vignette 그대로. 초충도는 구역마다 짙어진다 (먹 번짐 단계).
+@export var vignette: float = -1.0
+
 @export_group("배 그림")
 ## 이 구역 바닥 그림 (res:// 경로, 비면 무대 그림 그대로). 같은 전장 영역에 놓는다 (StageTheme.background_rect).
 @export var background_path: String = ""

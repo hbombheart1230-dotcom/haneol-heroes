@@ -111,6 +111,7 @@ call_label = "방아깨비 떼!"
 
 [sub_resource type="Resource" id="Zone_field"]
 script = ExtResource("z_script")
+vignette = 0.35
 title = "수박밭"
 waves = 2
 exit_dir = Vector2(1, 0)
@@ -120,6 +121,7 @@ exits = PackedVector2Array(872, 1143, 872, 724)
 
 [sub_resource type="Resource" id="Zone_poppy"]
 script = ExtResource("z_script")
+vignette = 0.5
 hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_poppy")])
 title = "양귀비 꽃밭"
 waves = 2
@@ -134,6 +136,7 @@ look = ExtResource("look_poppy")
 
 [sub_resource type="Resource" id="Zone_pond"]
 script = ExtResource("z_script")
+vignette = 0.65
 hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_pond")])
 title = "연못가"
 waves = 2
@@ -168,6 +171,7 @@ card_art = ExtResource("p_watermelon")
 floor_base = Color(0.884, 0.746, 0.563, 1)
 floor_stain = Color(0.55, 0.5, 0.42, 1)
 vignette = 0.4
+vignette_bleed = 0.5
 prop_shadow = 0.35
 look = ExtResource("look")
 camera_zoom = 1.09
