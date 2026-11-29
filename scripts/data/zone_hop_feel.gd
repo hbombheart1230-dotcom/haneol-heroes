@@ -38,3 +38,5 @@ extends Resource
 @export var fx: ZoneHopFxData
 ## 먹 덮기 색.
 @export var cover_color: Color = Color(0.06, 0.05, 0.05, 1.0)
+## 넘기 표시 그림새 (먹 붓 화살·붓 발자국·깃발, ZoneHopMark). 비면 예전 금빛 꺾쇠.
+@export var mark: ZoneHopMarkData
