@@ -21,6 +21,10 @@ extends Resource
 @export var cooldown: float = 3.0
 ## 조건이 맞을 때 내닫는 몫 (0~1, 결정적: 몫을 쌓아 1이 되면 내닫는다 — 시뮬 씨앗과 무관). 난이도로 올린다.
 @export_range(0.0, 1.0) var chance: float = 1.0
+## 막혀(벽·장애물) 다 못 가도 내닫기를 끝내는 여유 (초, 갈 거리/실제 속도 뒤에 더한다).
+@export var stuck_grace: float = 0.25
+## 이보다 세게 밀려나면 예고·내닫기를 그만둔다 (넉백 속도 px/초).
+@export var knock_cancel: float = 150.0
 ## 내닫는 동안 영웅에 닿으면 주는 피해 (0 = 따라붙기만, 기본).
 @export var contact_damage: int = 0
 
