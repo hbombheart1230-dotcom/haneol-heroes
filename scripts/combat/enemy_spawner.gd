@@ -336,7 +336,11 @@ func warn_spawn(d: EnemyData, at: Vector2, elite: bool = false, extra: float = 0
 			spawn_elite(at, null if d == elite_data else (elite_scaler.call(d) if elite_scaler.is_valid() else dd))
 		else:
 			spawn_at(dd, at, configure)
+	var front := 0  # 바닥 예고: 무대 바닥(z 0) 위, 적 몸 아래 = 앞쪽 자식 (예고끼리는 만든 순서)
+	while front < get_child_count() and get_child(front) is SpawnWarning:
+		front += 1
 	add_child(w)
+	move_child(w, front)
 
 
 func tick(delta: float) -> void:

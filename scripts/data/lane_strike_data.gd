@@ -42,3 +42,11 @@ extends StageHazardData
 
 func make() -> Node2D:
 	return LaneStrike.new(self)
+
+
+## 포격 줄은 양 끝이 난간 대포라 가운데만 본다.
+func places() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for r in rows:
+		out.append(Vector3((r.y + r.z) * 0.5, r.x, 0.0))
+	return out

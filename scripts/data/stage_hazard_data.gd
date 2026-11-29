@@ -20,3 +20,9 @@ extends Resource
 ## 장치 노드 (종류마다 덮어쓴다). null이면 만들지 않는다.
 func make() -> Node2D:
 	return null
+
+
+## 바닥에 놓이는 자리 (월드 x, y, 꼭 걸을 곳 안이어야 하는 반지름) — 걸을 곳 시험(tests/test_hazard_places.gd)이 읽는다.
+## 반지름 0이면 가운데만. 자리가 없는 장치는 빈 값.
+func places() -> PackedVector3Array:
+	return PackedVector3Array()

@@ -17,6 +17,10 @@ var state: State = State.IDLE
 var dir: Vector2 = Vector2.DOWN
 var travel: float = 0.0
 var _timer: float = 0.0
+## 내닫기에서 남은 거리 (실제로 움직인 만큼 줄인다: 속도 배율·벽에 막힘과 무관하게 travel만큼).
+var _left: float = 0.0
+var _last: Vector2 = Vector2.ZERO
+var _stuck: float = 0.0
 var _cooldown: float = 0.0
 var _luck: float = 0.0
 var _hit_done := false
@@ -45,7 +49,11 @@ static func velocity_of(e: Enemy) -> Vector2:
 	var c := e.get_meta(META) as BossChaseDash
 	if c == null or c.state != State.DASH:
 		return Vector2.INF
-	return c.dir * c.data.speed * e.speed_scale()
+	var v := c.data.speed * e.speed_scale()
+	var dt := e.get_physics_process_delta_time()
+	if dt > 0.0:
+		v = minf(v, c._left / dt)  # 남은 거리를 넘지 않는다
+	return c.dir * v
 
 
 ## 예고·내닫기 중 (그동안 공격을 시작하지 않는다, BossStaging.can_start).
@@ -64,19 +72,39 @@ func threshold() -> float:
 	return maxf(data.trigger_dist, reach + data.reach_margin)
 
 
-## 내닫기를 시작·이어가도 되는 때.
-func allowed() -> bool:
+## 예고·내닫기를 바로 그만둘 때 (둘이 같이 쓴다): 죽음·단계 전환 무적·대형·기절·얼음(타격 멈춤)·경직·날아감·
+## 크게 밀려남, 공격 붙잡힘(주기 소환 외침 등 hold), 처치 연출·강화 고르기, 영웅이 없거나 쓰러짐.
+## 대형 부르기(BossCalls)는 외칠 때 interrupt로 끊는다.
+func halted() -> bool:
 	if not is_instance_valid(boss) or boss.health.is_dead() or boss.phase_invuln > 0.0 or boss.formation:
-		return false
+		return true
+	if boss.attack and boss.attack.hold_left > 0.0:
+		return true
+	if spawner and is_instance_valid(spawner) and (spawner.finale_playing() or BossCalls._choosing(spawner)):
+		return true
+	if boss.is_stunned() or boss.is_frozen() or boss.launch.active() or boss.knockback.length() > data.knock_cancel:
+		return true
+	if boss.reaction and boss.reaction.is_staggered():
+		return true
 	var p := _player()
-	if p == null or p.is_dead():
+	return p == null or p.is_dead()
+
+
+## 예고를 시작·이어가도 되는 때 (그만둘 때 + 공격 예고·공격·회복 중이 아닐 때).
+func allowed() -> bool:
+	if halted():
 		return false
 	var a := boss.attack
-	if a and (a.state != EnemyAttack.State.READY or a.hold_left > 0.0):
-		return false
-	if spawner and (spawner.finale_playing() or BossCalls._choosing(spawner)):
-		return false
-	return true
+	return a == null or a.state == EnemyAttack.State.READY
+
+
+## 대형 부르기 등 다른 연출이 시작될 때: 예고·내닫기를 그만둔다 (없으면 아무것도 안 함).
+static func interrupt(e: Enemy) -> void:
+	if e == null or not is_instance_valid(e) or not e.has_meta(META):
+		return
+	var c := e.get_meta(META) as BossChaseDash
+	if c and c.busy():
+		c._stop()
 
 
 func tick(delta: float) -> void:
@@ -93,6 +121,7 @@ func tick(delta: float) -> void:
 			state = State.WINDUP
 			_timer = data.windup
 			_aim()
+			queue_redraw()
 		State.WINDUP:
 			if not allowed():
 				_stop()
@@ -104,18 +133,25 @@ func tick(delta: float) -> void:
 					_stop()
 					return
 				state = State.DASH
-				_timer = travel / maxf(data.speed, 1.0)
+				_left = travel
+				_last = boss.global_position
+				_stuck = 0.0
 				_hit_done = false
 				dashes += 1
+				queue_redraw()  # 예고 띠를 지운다
+				return
+			queue_redraw()  # 예고 띠가 차오른다
 		State.DASH:
-			if boss.health.is_dead() or boss.phase_invuln > 0.0:
+			if halted():
 				_stop()
 				return
+			var moved := boss.global_position.distance_to(_last)
+			_left -= moved
+			_last = boss.global_position
+			_stuck = _stuck + delta if moved < 0.5 else 0.0  # 벽·장애물에 막혀 안 움직이는 시간 (느려짐은 막힘 아님)
 			_contact()
-			_timer -= delta
-			if _timer <= 0.0:
+			if _left <= 0.5 or _stuck >= data.stuck_grace or _dist() <= data.stop_dist:
 				_stop()
-	queue_redraw()
 
 
 ## 영웅 쪽으로 겨누고, 영웅과 stop_dist를 남기는 거리 (최대 max_dist).

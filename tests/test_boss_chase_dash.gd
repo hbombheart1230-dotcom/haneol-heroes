@@ -131,3 +131,98 @@ func test_chance_spreads_dashes_deterministically() -> void:
 	c2.data = c.data
 	_run(r2[0], c2, 600)
 	assert_int(c2.dashes).is_equal(first)  # 씨앗과 무관하게 같은 횟수
+
+
+## 내닫기 시작까지 (예고가 끝날 때까지) 진행한다.
+func _to_dash(e: Enemy, c: BossChaseDash) -> void:
+	_run(e, c, int(c.data.windup / DT) + 2)
+	assert_int(c.state).is_equal(BossChaseDash.State.DASH)
+
+
+func test_frozen_boss_or_fallen_hero_stops_the_dash() -> void:
+	var r := _rig(COMMANDER, 1100.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	_to_dash(e, c)
+	e.freeze(0.5)  # 타격 멈춤: 묶인 채 내닫기 시간이 흐르지 않는다
+	c.tick(DT)
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+	var r2 := _rig(COMMANDER, 1100.0)
+	var c2: BossChaseDash = r2[1]
+	var p: Player = r2[2]
+	_to_dash(r2[0], c2)
+	p.health.current = 0  # 쓰러진 영웅에게 계속 내닫지 않는다
+	c2.tick(DT)
+	assert_int(c2.state).is_equal(BossChaseDash.State.IDLE)
+
+
+func test_slowed_boss_still_covers_the_aimed_distance() -> void:
+	var r := _rig(COMMANDER, 1100.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	e.slow(0.5, 30.0)  # 느려져도 갈 거리만큼 (예전엔 시간으로 재서 반만 갔다)
+	_to_dash(e, c)
+	var y0 := e.global_position.y
+	_run(e, c, 240)
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+	assert_float(e.global_position.y - y0).is_equal_approx(c.travel, 20.0)
+
+
+func test_hero_walking_in_stops_the_dash_at_stop_dist() -> void:
+	var r := _rig(COMMANDER, 760.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	var p: Player = r[2]
+	_to_dash(e, c)
+	for i in 120:  # 영웅이 마주 걸어온다: 지나치지 않고 stop_dist 앞에서 멈춘다
+		p.global_position.y -= 300.0 * DT
+		_run(e, c, 1)
+		if c.state == BossChaseDash.State.IDLE:
+			break
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+	assert_float(p.global_position.y - e.global_position.y).is_greater(c.data.stop_dist - 30.0)
+
+
+func test_slowed_mid_dash_still_covers_the_aimed_distance() -> void:
+	var r := _rig(COMMANDER, 1100.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	_to_dash(e, c)
+	var y0 := 0.0  # 예고 동안은 제자리 (_to_dash는 내닫기 첫 틱 몇 개까지 돈다)
+	var aimed := c.travel
+	_run(e, c, 3)
+	e.slow(0.3, 30.0)  # 도중에 느려져도 끝은 남은 거리가 정한다 (시간 기한 없음)
+	for i in 600:  # 이번 내닫기가 끝날 때까지만 (쉼 뒤 다음 내닫기는 빼고)
+		_run(e, c, 1)
+		if c.state == BossChaseDash.State.IDLE:
+			break
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+	assert_float(e.global_position.y - y0).is_equal_approx(aimed, 20.0)
+
+
+func test_call_shout_or_summon_hold_stops_the_dash() -> void:
+	var r := _rig(COMMANDER, 1100.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	_to_dash(e, c)
+	BossChaseDash.interrupt(e)  # 대형 부르기 외침 (BossCalls._try)
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+	var r2 := _rig(COMMANDER, 1100.0)
+	var e2: Enemy = r2[0]
+	var c2: BossChaseDash = r2[1]
+	_to_dash(e2, c2)
+	e2.attack.hold(0.5)  # 주기 소환 외침 등 공격 붙잡힘
+	c2.tick(DT)
+	assert_int(c2.state).is_equal(BossChaseDash.State.IDLE)
+	var s2: BossStaging = r2[3]
+	assert_bool(s2.chase.busy()).is_false()
+
+
+func test_stuck_dash_ends_after_grace() -> void:
+	var r := _rig(COMMANDER, 1100.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	_to_dash(e, c)
+	for i in int(c.data.stuck_grace / DT) + 3:  # 벽에 막힌 셈: 움직이지 않게 tick만
+		c.tick(DT)
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
