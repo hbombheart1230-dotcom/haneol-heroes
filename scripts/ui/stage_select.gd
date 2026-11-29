@@ -12,10 +12,10 @@ const CARD_H := 206.0
 const GAP := 22.0
 const HEAD := Vector2(96, 140)  # 초상 중심
 const HEAD_R := 64.0
-const CHANGE_W := 220.0
+const CHANGE_W := 190.0
 const CHANGE_PX := 30
 ## 원정 단추 아래 한 줄 글자 크기.
-const SUB_PX := 18
+const SUB_PX := 17
 
 ## 판을 뛸 영웅 (지금 영웅).
 var hero: HeroData
@@ -273,8 +273,11 @@ func _draw_expedition() -> void:
 	var open := progress.expedition_open(hero) and not others.is_empty()
 	UiStyle.panel(self, r, UiStyle.LACQUER_RED if _press_what == -2 else UiStyle.LACQUER,
 		UiStyle.GOLD if open else UiStyle.GOLD_DIM)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 48), "원정", 40,
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 38), "원정", 34,
 		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
 	var sub := "다른 영웅의 전장으로" if open else locked_line()
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 80), sub, SUB_PX,
-		Color(UiStyle.PAPER, 0.85 if open else 0.55), r.size.x, Color(0, 0, 0, 0.6), 3)
+	var col := Color(UiStyle.PAPER, 0.85 if open else 0.55)
+	draw_multiline_string_outline(UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60), sub,
+		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, SUB_PX, 2, 3, Color(0, 0, 0, 0.6))
+	draw_multiline_string(UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60), sub,
+		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, SUB_PX, 2, col)

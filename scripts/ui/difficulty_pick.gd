@@ -4,7 +4,7 @@ extends RefCounted
 ## 고른 값은 GameSettings.difficulty_id에 저장되고, 판 시작 때 RunConfig.difficulty_level로 넘어간다.
 ## 목록·이름·풀이는 data/difficulty/list.tres. 그림만 여기서 그린다 (붉은 먹은 적 위험 전용이라 쓰지 않음).
 
-const WIDTH := 220.0
+const WIDTH := 170.0
 const HEIGHT := 96.0
 
 
