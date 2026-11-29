@@ -29,6 +29,16 @@ func test_stages_have_small_step_dust() -> void:
 
 
 func test_run_anim_speed_uses_hero_scale() -> void:
+	GameSettings.settings_path = GameSettings.test_path()  # 사용자 설정을 건드리지 않게 (test_boss와 같은 준비)
+	GameSettings.hero_picked = true
+	GameSettings.title_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
+	GameSettings.stage_picked = true
+	GameSettings.stage_id = &"hansan_1592"
+	GameSettings.hero_id = &"yi_sun_sin"
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
@@ -40,7 +50,9 @@ func test_run_anim_speed_uses_hero_scale() -> void:
 	assert_float(view.call("run_anim_speed")).is_equal_approx(base * 0.5, 0.001)
 	p.hero.run_anim_scale = keep
 	assert_int(main.find_children("PlayerGroundFx", "", false, false).size()).is_equal(1)  # 무대 입히기를 여러 번 해도 하나
+	get_tree().paused = false
 	main.queue_free()
+	await get_tree().process_frame
 
 
 func test_shadow_values_in_feel_data() -> void:
