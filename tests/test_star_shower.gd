@@ -224,6 +224,8 @@ func test_dead_hero_drops_pending_meteors() -> void:
 	_step(run, 0.02)
 	(r[2] as Player).health.kill()
 	_step(run, 3.0)
+	assert_bool(run.finished).is_true()  # 남은 별도 더 잇지 않는다
+	assert_object(run.rake).is_null()
 	assert_bool(run.shower.done()).is_true()
 	assert_int(_lost((r[1] as Array)[0])).is_less_equal((r[3] as ConstellationSkill).damage)  # 선만
 	await get_tree().process_frame
@@ -258,8 +260,7 @@ func test_values_are_data_and_not_seal_red() -> void:
 	var src := FileAccess.get_file_as_string(HERO)
 	for k in ["splash_radius", "shower_damage_mult", "shower_min_radius_mult", "fall_delay", "fall_size", "core_radius_mult",
 			"core_damage_mult", "core_delay", "core_shake", "core_stop", "star_shake", "star_sfx", "core_sfx"]:
-		assert_bool(src.contains("
-%s = " % k)).override_failure_message("sejong.tres에 %s 없음" % k).is_true()
+		assert_bool(src.contains("\n%s = " % k)).override_failure_message("sejong.tres에 %s 없음" % k).is_true()
 	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
 	assert_float(sk.core_radius_mult).is_greater(1.0)
 	assert_float(sk.core_damage_mult).is_greater(sk.shower_damage_mult)

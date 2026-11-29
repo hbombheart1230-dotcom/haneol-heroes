@@ -116,7 +116,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 			hits += 1
 	if star_burst_radius > 0.0:
 		for en in ctx.enemies_in_radius(p, star_burst_radius):
-			if ctx.hit(en, roundi(damage * 0.5)):
+			if ctx.hit(en, roundi(damage * 0.5), not shower):  # 유성우면 멈춤은 큰 별·선 끝 한 번만
 				hits += 1
 		if star_burst_vfx:  # 별마다 터짐 (반경 + 몸에 맞춤)
 			Feedback.vfx_burst(star_burst_vfx, p, p - prev, vfx_level, star_burst_radius + star_burst_edge_px, star_burst_radius)
@@ -168,6 +168,8 @@ class StarChainRun extends SkillRun:
 		return true
 
 	func tick(delta: float) -> bool:
+		if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			return cancel()  # 영웅이 쓰러지면 남은 별·유성·선 별빛을 모두 버린다
 		wait -= delta
 		if shower:
 			hits += shower.tick(delta)
