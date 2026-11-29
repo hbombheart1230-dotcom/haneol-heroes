@@ -52,9 +52,11 @@ uniform float ghost_rim_mix = 1.0;
 uniform float halo_alpha = 0.0;
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
+// 3D 화면을 몇 배 해상도로 그렸나 (Live3DHeroData.render_scale): 먹선·테두리·잡음 크기를 화면 기준으로 같게.
+uniform float texel_scale = 1.0;
 
 void fragment() {
-	vec2 px = TEXTURE_PIXEL_SIZE;
+	vec2 px = TEXTURE_PIXEL_SIZE * texel_scale;
 	vec4 src = texture(TEXTURE, UV);
 	vec2 cell = UV / px;
 	// 붓 굵기 흔들림
