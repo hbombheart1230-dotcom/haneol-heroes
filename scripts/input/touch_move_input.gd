@@ -147,7 +147,8 @@ func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> 
 	if full:
 		if not _was_full:  # 안쪽에 있다가 다시 밀기 시작 (가운데로 돌아와 멈췄다가 튕김 = 새로 셈). 가만히 누르고 있는 동안은 이벤트가 없어도 이어진다
 			_full_since = prev_t
-		_full_push_time = prev_t  # 방향을 틀며 앵커 쪽을 잠깐(두 구간 안) 지나는 것은 이어서 밀던 것으로 본다 (walking 판정)
+		_full_push_time = prev_t  # 마지막으로 밀던 시각: 방향을 틀며 앵커 안쪽을 지나는 동안(두 구간 안)도 걷는 중으로 본다.
+		# 다만 반대쪽으로 다시 나가면 _full_since가 새로 시작되므로, 멈췄다가 아주 빠르게(약 1100px/s 넘게) 뒤집으면 내닫기가 될 수 있다 (의도한 튕김으로 본다)
 	_was_full = full
 	if offset.length() > anchor_follow_radius:
 		_anchor = _current - offset.normalized() * anchor_follow_radius
