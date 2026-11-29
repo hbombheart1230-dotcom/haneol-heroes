@@ -21,6 +21,8 @@ extends Node
 ## 버튼 켜기/끄기 토글 영역 (화면 오른쪽 위 기준 크기).
 
 var touch_input := TouchMoveInput.new()
+## 손가락 → 이동 연결 값 (조금만 밀어도 빨리, 방향 전환 쉽게). 비면 TouchMoveInput 기본값.
+@export var move_data: TouchMoveData = preload("res://data/input/touch_move.tres")
 ## 디버그 HUD용 마지막 플릭 방향과 시각.
 var last_flick_dir: Vector2 = Vector2.ZERO
 var last_flick_time: float = -INF
@@ -29,6 +31,7 @@ var dash_note: String = ""
 
 
 func _ready() -> void:
+	touch_input.apply(move_data)  # 손가락 → 이동 연결 값 (F2)
 	GameSettings.load_settings()
 	skill_button_enabled = GameSettings.skill_button_enabled
 

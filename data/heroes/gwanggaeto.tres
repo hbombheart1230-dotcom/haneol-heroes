@@ -168,6 +168,7 @@ cast_lead = 0.2
 
 [sub_resource type="Resource" id="Kit_gw"]
 script = ExtResource("3_kit")
+tap_buffer = 0.75
 combo_finisher_free = true
 tap = SubResource("Skill_quake")
 finisher_recover = 0.3
@@ -199,7 +200,7 @@ sprite_scale = 1.06
 sprite_offset = Vector2(0, -67)
 max_hp = 161
 swing_guard = ExtResource("swing_guard")
-move_speed = 265.0
+move_speed = 305.0
 move_accel_time = 0.12
 move_decel_time = 0.13
 hurt_invuln_time = 0.6

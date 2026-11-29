@@ -196,6 +196,7 @@ cast_lead = 0.06
 
 [sub_resource type="Resource" id="Kit_yi"]
 script = ExtResource("3_kit")
+tap_buffer = 0.3
 combo_finisher_free = true
 combo_finisher_mult = 0.58
 tap = SubResource("Skill_haeryong")
@@ -229,7 +230,7 @@ sprite_sheet = ExtResource("8_sheet")
 sprite_scale = 0.76
 sprite_offset = Vector2(0, -61)
 max_hp = 100
-move_speed = 305.0
+move_speed = 351.0
 move_accel_time = 0.05
 move_decel_time = 0.08
 hurt_invuln_time = 0.6

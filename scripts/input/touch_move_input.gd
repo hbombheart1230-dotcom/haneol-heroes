@@ -15,6 +15,10 @@ var dead_zone: float = 12.0
 var full_speed_radius: float = 90.0
 ## 앵커가 손가락에서 이 거리 이상 멀어지면 손가락 쪽으로 끌려온다 (방향 전환을 빠르게).
 var anchor_follow_radius: float = 140.0
+## 밀기 → 빠르기 곡선 지수 (1 = 곧은 줄). TouchMoveData로 바꾼다.
+var curve_exponent: float = 1.0
+## 최고 속도 거리 밖에 멈춰 있던 손가락은 쉬운 기준을 쓰지 않는다 (걷는 중 방향 전환이 내닫기로 새지 않게, F2).
+var rest_ignores_full_push: bool = false
 ## 플릭 판정: 최근 flick_window 초 안의 이동 거리·속도. 손가락 상태에 따라 기준이 다르다
 ## (실기기 피드백: "처음 터치 후 튕기기는 잘 안 되고, 이동 중 방향 전환은 너무 쉽게 대시된다").
 var flick_window: float = 0.10
@@ -95,7 +99,18 @@ func get_move_vector() -> Vector2:
 	if dist < dead_zone:
 		return Vector2.ZERO
 	var strength := clampf((dist - dead_zone) / maxf(full_speed_radius - dead_zone, 0.001), 0.0, 1.0)
-	return offset / dist * strength
+	return offset / dist * pow(strength, curve_exponent)
+
+
+## 손가락 → 이동 값 넣기 (꺼져 있으면 그대로).
+func apply(d: TouchMoveData) -> void:
+	if d == null or not d.enabled:
+		return
+	dead_zone = d.dead_zone
+	full_speed_radius = d.full_speed_radius
+	curve_exponent = d.curve_exponent
+	anchor_follow_radius = d.anchor_follow_radius
+	rest_ignores_full_push = d.rest_ignores_full_push
 
 
 ## 반환: 이 터치가 이동 손가락으로 채택됐으면 true.
@@ -178,7 +193,9 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	var turned := time - _last_flick_time <= chain_window and (delta / dist).dot(_last_flick_dir) < chain_max_dot
 	var retouch := _retouch_chain and time - _last_flick_time <= retouch_chain_window + 0.3
 	var chained := (turned or retouch) and not aiming
-	var easy := (prev_speed < rest_speed or chained) and not aiming
+	# 걷는 중(앵커에서 최고 속도 거리 밖에 손가락이 있었다)이면 멈춰 있었어도 쉬운 기준을 쓰지 않는다 (F2)
+	var walking := rest_ignores_full_push and (base[1] as Vector2).distance_to(_anchor) >= full_speed_radius
+	var easy := ((prev_speed < rest_speed and not walking) or chained) and not aiming
 	var need_dist := rest_min_distance if easy else move_min_distance
 	var need_speed := rest_min_speed if easy else move_min_speed
 	if aiming:  # 급가속 조건도 함께 (아래 not easy): 조준을 돌리던 속도에서 확 빨라져야 내닫기
