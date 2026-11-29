@@ -75,26 +75,33 @@ def kill_tree(pid):
             pass
 
 
-def godot_tests_running():
-    """GdUnit(GdUnitCmdTool 포함)이나 res://tests를 돌리는 Godot 프로세스 수 (빠른 걷기 전에 본다). win32 밖에서는 0."""
+UNKNOWN = 1 << 30  # 프로세스를 셀 수 없을 때 — '돌고 있음'으로 본다 (실패하면 닫힌 쪽)
+
+
+def _count_godot(pattern):
+    """명령줄이 pattern에 맞는 Godot 프로세스 수. 조회가 실패하거나 읽을 수 없으면 UNKNOWN. win32 밖에서는 0."""
     if sys.platform != "win32":
         return 0
-    ps = ("@(Get-CimInstance Win32_Process -Filter \"Name like 'Godot%'\" | "
-          "Where-Object { $_.CommandLine -match 'GdUnit|res://tests' }).Count")
-    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout
-    digits = re.sub(r"\D", "", out)
-    return int(digits) if digits else 0
+    ps = ("@(Get-CimInstance Win32_Process -Filter \"Name like 'Godot%%'\" -ErrorAction Stop | "
+          "Where-Object { $_.CommandLine -match '%s' }).Count" % pattern)
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return UNKNOWN
+    out = (r.stdout or "").strip()
+    if r.returncode != 0 or not re.fullmatch(r"\d+", out):
+        return UNKNOWN
+    return int(out)
+
+
+def godot_tests_running():
+    """GdUnit(GdUnitCmdTool 포함)이나 res://tests를 돌리는 Godot 프로세스 수 (빠른 걷기 전에 본다)."""
+    return _count_godot("GdUnit|res://tests")
 
 
 def gdunit_running():
     """GdUnitCmdTool을 돌리는 Godot 프로세스 수 (남의 잠금이 정말 죽은 것인지 볼 때)."""
-    if sys.platform != "win32":
-        return 0
-    ps = ("@(Get-CimInstance Win32_Process -Filter \"Name like 'Godot%'\" | "
-          "Where-Object { $_.CommandLine -match 'GdUnitCmdTool' }).Count")
-    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout
-    digits = re.sub(r"\D", "", out)
-    return int(digits) if digits else 0
+    return _count_godot("GdUnitCmdTool")
 
 
 class Lock:
@@ -140,11 +147,17 @@ class Lock:
         return True
 
     def _stale(self):
-        """남의 잠금이 정말 죽은 것인지. 읽을 수 없거나 조금이라도 의심스러우면 '살아 있음'이다."""
+        return self._stale_text() is not None
+
+    def _stale_text(self):
+        """남의 잠금이 정말 죽었으면 그 글을, 아니면 None. 읽을 수 없거나 조금이라도 의심스러우면 '살아 있음'이다."""
         try:
             txt = _read(self.path)
         except OSError:
-            return False
+            return None
+        return txt if self._judge(txt) else None
+
+    def _judge(self, txt):
         m = re.search(r"(?<![\w])pid=(\d+)", txt)
         if m and TOOL_MARK in txt.split() and not pid_alive(int(m.group(1))) and _age(self.path) > DEAD_PID_SECS:
             return godot_tests_running() == 0  # 도구 잠금, 쥔 실행이 죽었다 — 기한을 기다리지 않는다
@@ -165,12 +178,10 @@ class Lock:
             if self._try_create():
                 self.mine = True
                 break
-            if self._stale():
-                self.log("낡은 잠금(기한 지남, gdUnit 없음)을 치운다: %s" % _read(self.path).strip())
-                try:
-                    os.remove(self.path)
-                except OSError:
-                    pass
+            judged = self._stale_text()
+            if judged is not None:
+                if self._clear(judged):
+                    self.log("낡은 잠금을 치웠다: %s" % judged.strip())
                 continue
             if time.time() >= t_end:
                 txt = _read(self.path).strip() if os.path.exists(self.path) else "?"
@@ -178,6 +189,32 @@ class Lock:
             time.sleep(5)
         self._beat = threading.Thread(target=self._heartbeat, daemon=True)
         self._beat.start()
+
+    def _clear(self, judged):
+        """낡다고 본 바로 그 잠금만 치운다. 먼저 내 이름의 묘비로 옮겨(원자적) 글을 다시 보고,
+        그사이 남이 새 잠금을 잡았으면(글이 다르면) 제자리로 되돌린다 — 두 대기자가 같은 낡은 잠금을 보고
+        한쪽이 새로 잡은 잠금을 다른 쪽이 지우는 경쟁을 막는다."""
+        tomb = "%s.stale.%d" % (self.path, os.getpid())
+        try:
+            os.rename(self.path, tomb)
+        except OSError:
+            return False  # 이미 남이 치웠거나 옮겼다
+        try:
+            same = _read(tomb) == judged
+        except OSError:
+            same = False
+        if same:
+            try:
+                os.remove(tomb)
+            except OSError:
+                pass
+            return True
+        try:
+            os.link(tomb, self.path)  # 덮어쓰지 않는 되돌리기 (이미 있으면 실패)
+            os.remove(tomb)
+        except OSError:
+            self.log("남의 새 잠금을 되돌리지 못했다 — %s 에 남겨 둔다" % tomb)
+        return False
 
     def _heartbeat(self):
         while not self._done.wait(BEAT_SECS):

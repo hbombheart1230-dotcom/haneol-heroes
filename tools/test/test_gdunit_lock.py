@@ -126,6 +126,36 @@ class LockTest(unittest.TestCase):
         finally:
             gdunit_lock.godot_tests_running = orig
 
+    def test_clear_removes_only_the_lock_it_judged(self):
+        """Codex 8fedb50f: 두 대기자가 같은 낡은 잠금을 보면 늦은 쪽이 먼저 잡은 쪽의 새 잠금을 지웠다."""
+        a = self.mk()
+        with open(self.path, "w") as f:
+            f.write("winner pid=1 until=1 by=gdunit_lock\n")  # 그사이 다른 대기자가 새로 잡았다
+        self.assertFalse(a._clear("old pid=2 until=1 by=gdunit_lock\n"))
+        self.assertEqual(open(self.path).read(), "winner pid=1 until=1 by=gdunit_lock\n")  # 제자리로 돌아왔다
+        with open(self.path, "w") as f:
+            f.write("old pid=2 until=1 by=gdunit_lock\n")
+        self.assertTrue(a._clear("old pid=2 until=1 by=gdunit_lock\n"))
+        self.assertFalse(os.path.exists(self.path))
+        self.assertEqual(os.listdir(self.dir), [])  # 묘비가 남지 않는다
+        self.assertFalse(a._clear("old"))  # 잠금이 없으면 아무것도 안 한다
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows 프로세스 조회")
+    def test_process_lookup_failure_counts_as_running(self):
+        class R:
+            def __init__(self, code, out):
+                self.returncode, self.stdout = code, out
+        orig = gdunit_lock.subprocess.run
+        try:
+            for r in (R(1, ""), R(0, ""), R(0, "oops"), R(1, "0")):
+                gdunit_lock.subprocess.run = lambda *a, r=r, **k: r
+                self.assertGreater(gdunit_lock.godot_tests_running(), 0)
+                self.assertGreater(gdunit_lock.gdunit_running(), 0)
+            gdunit_lock.subprocess.run = lambda *a, **k: R(0, "0\r\n")
+            self.assertEqual(gdunit_lock.godot_tests_running(), 0)
+        finally:
+            gdunit_lock.subprocess.run = orig
+
     def test_kill_tree_ends_the_child(self):
         p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
         gdunit_lock.kill_tree(p.pid)
