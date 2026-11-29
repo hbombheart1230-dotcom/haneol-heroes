@@ -163,7 +163,10 @@ func test_slowed_boss_still_covers_the_aimed_distance() -> void:
 	e.slow(0.5, 30.0)  # 느려져도 갈 거리만큼 (예전엔 시간으로 재서 반만 갔다)
 	_to_dash(e, c)
 	var y0 := e.global_position.y
-	_run(e, c, 240)
+	for i in 240:  # 이 내닫기가 끝날 때까지 (쿨타임 2.8초 뒤 다음 예고가 시작되기 전에 멈춘다)
+		if c.state != BossChaseDash.State.DASH:
+			break
+		_run(e, c, 1)
 	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
 	assert_float(e.global_position.y - y0).is_equal_approx(c.travel, 20.0)
 
