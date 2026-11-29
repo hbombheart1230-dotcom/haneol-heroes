@@ -12,6 +12,6 @@ radius = 290.0
 move = 2
 move_time = 0.6
 halt_time = 0.35
-reload_time = 3.4
+reload_time = 4.4
 form_time = 0.6
 xp_mult = 0.75
