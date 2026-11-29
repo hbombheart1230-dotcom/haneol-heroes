@@ -9,6 +9,10 @@ extends Resource
 @export_multiline var tagline: String = ""
 ## 영웅 고르기 화면 일러스트 (전신).
 @export var card_art: Texture2D
+## 고른 뒤 그림 (비면 고르는 연출에서 그대로 쓴다, 채워지면 먹 번짐으로 바뀐다).
+@export var select_art: Texture2D
+## 고르기 카드 둘레 기운 (HeroSelectAura: 순신 물결·광개토 번개·세종 빛 글자·사임당 먹과 꽃잎). 비면 없음.
+@export var select_aura: HeroSelectAura
 ## HUD 초상 (지금 게임 속 모델과 같은 얼굴, tools/art/make_portraits.py가 새 원화에서 자름). 비면 body_color 원.
 @export var portrait: Texture2D
 ## false면 고르기 화면에 "준비 중"으로만 보인다 (아직 기술·모델이 없는 영웅).

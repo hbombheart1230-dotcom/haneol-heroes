@@ -12,6 +12,10 @@ var _notice_left: float = 0.0
 var _press_index: int = -1
 var _press_slot: int = -1
 var _t: float = 0.0
+const FEEL := preload("res://data/ui/hero_select_feel.tres")
+## 고르는 연출 (카드 번호, 진행 초). 연출이 끝나면 숨기고 picked를 낸다. 창이 없는 시험에서는 바로 고른다.
+var _pick_slot: int = -1
+var _pick_time: float = 0.0
 
 
 func _ready() -> void:
@@ -24,6 +28,7 @@ func open(list: Array[HeroData]) -> void:
 	heroes = list
 	_press_index = -1
 	_press_slot = -1
+	_pick_slot = -1
 	notice = ""
 	show()
 	queue_redraw()
@@ -58,7 +63,7 @@ func slot_at(pos: Vector2) -> int:
 
 ## 터치 처리 (테스트에서 직접 부른다). 고르면 true.
 func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
-	if not visible:
+	if not visible or _pick_slot >= 0:
 		return false
 	if pressed:
 		_press_index = index
@@ -77,6 +82,10 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 		notice = "%s · 준비 중" % h.display_name
 		_notice_left = 1.6
 		return false
+	if FEEL.pick_time > 0.0 and DisplayServer.get_name() != "headless":
+		_pick_slot = slot  # 연출 뒤에 hide + picked (_process)
+		_pick_time = 0.0
+		return true
 	hide()
 	picked.emit(h)
 	return true
@@ -99,7 +108,19 @@ func _process(delta: float) -> void:
 	if visible:
 		_t += delta
 		_notice_left = maxf(_notice_left - delta, 0.0)
+		if _pick_slot >= 0:
+			_pick_time += delta
+			if _pick_time >= FEEL.pick_time:
+				var h := heroes[_pick_slot]
+				_pick_slot = -1
+				hide()
+				picked.emit(h)
 		queue_redraw()
+
+
+## 고르는 연출 진행 0~1 (연출 중이 아니면 -1). 캡처·시험이 읽는다.
+func pick_progress() -> float:
+	return clampf(_pick_time / maxf(FEEL.pick_time, 0.001), 0.0, 1.0) if _pick_slot >= 0 else -1.0
 
 
 func _draw() -> void:
@@ -112,6 +133,15 @@ func _draw() -> void:
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 52), vp.x * 0.3)
 	for i in heroes.size():
 		_draw_card(i)
+	var pp := pick_progress()
+	if pp >= 0.0:
+		var h := heroes[_pick_slot]
+		var r := slot_rect(_pick_slot)
+		HeroSelectFx.draw_burst(self, r.get_center(), r.size.x * FEEL.burst_reach, h.select_aura, clampf((pp - 0.15) / 0.6, 0.0, 1.0), FEEL.burst_count)
+		var fa := HeroSelectFx.flash_alpha(pp, FEEL)
+		if fa > 0.01:
+			draw_rect(Rect2(Vector2.ZERO, vp), Color(1, 1, 1, fa))
+		HeroSelectFx.draw_wipe(self, vp, clampf((pp - (1.0 - FEEL.wipe_part)) / FEEL.wipe_part, 0.0, 1.0))
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 30), notice, 26, Color(UiStyle.PAPER, a), vp.x)
@@ -123,16 +153,26 @@ func _draw_card(i: int) -> void:
 	var pressed := _press_slot == i
 	UiStyle.panel(self, r, UiStyle.LACQUER_RED if pressed else UiStyle.LACQUER, UiStyle.GOLD if h.playable else UiStyle.GOLD_DIM)
 	draw_rect(Rect2(r.position + Vector2(8, 8), Vector2(r.size.x - 16, 6)), h.body_color)
+	var pp := pick_progress()
+	var chosen := pp >= 0.0 and i == _pick_slot
+	if h.playable:
+		HeroSelectFx.draw_aura(self, r, h.select_aura, _t + float(i) * 1.7, 1.0, FEEL)
 	if h.card_art:
 		var inner := r.grow(-14.0)
 		inner.size.y -= 74.0
-		var tex_size := h.card_art.get_size()
+		var art := h.select_art if (chosen and h.select_art and pp > 0.5) else h.card_art  # 고른 뒤 그림 (채워진 영웅만)
+		var tex_size := art.get_size()
 		var k := minf(inner.size.x / tex_size.x, inner.size.y / tex_size.y)
-		var bob := sin(_t * 1.6 + i) * 3.0 if h.playable else 0.0
-		var draw_size := tex_size * k
-		var at := Vector2(inner.get_center().x - draw_size.x * 0.5, inner.end.y - draw_size.y + bob)
-		var tint := Color(1, 1, 1) if h.playable else Color(0.35, 0.33, 0.33)
-		draw_texture_rect(h.card_art, Rect2(at, draw_size), false, tint)
+		var grow := HeroSelectFx.breath_scale(_t, float(i), FEEL) if h.playable else 1.0
+		if chosen:
+			grow *= lerpf(1.0, FEEL.zoom, smoothstep(0.0, 0.55, pp))  # 앞으로 다가온다
+		var draw_size := tex_size * k * grow
+		var at := Vector2(inner.get_center().x - draw_size.x * 0.5, inner.end.y - draw_size.y + (3.0 * sin(_t * 1.6 + i) if h.playable else 0.0))
+		var dim := 1.0 - (FEEL.others_dim * smoothstep(0.0, 0.4, pp) if pp >= 0.0 and not chosen else 0.0)
+		var tint := Color(dim, dim, dim) if h.playable else Color(0.35, 0.33, 0.33)
+		draw_texture_rect(art, Rect2(at, draw_size), false, tint)
+	if chosen:
+		HeroSelectFx.draw_aura(self, r, h.select_aura, _t * 2.0, 1.0, FEEL)
 	var name_y := r.end.y - 44.0
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, name_y), h.display_name, 46,
 		UiStyle.GOLD if h.playable else UiStyle.GOLD_DIM, r.size.x)
