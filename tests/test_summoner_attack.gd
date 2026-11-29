@@ -26,6 +26,8 @@ func test_each_summoner_has_one_ranged_attack_weaker_than_melee_elite() -> void:
 		assert_float(a.windup).override_failure_message(path).is_greater_equal(0.8)  # 중간 우두머리 예고 규칙
 		assert_bool(d.sprite_sheet.has_anim(a.anim)).override_failure_message("%s no clip %s" % [path, a.anim]).is_true()
 		assert_int(d.contact_damage).is_equal(0)
-		# 서는 거리(preferred_range ± 40) 안쪽에서 닿는다: 붙어 싸우러 오지 않는다.
-		var reach := a.trigger_range if a.kind == EnemyAttackData.Kind.SLAM else a.radius
-		assert_float(reach).override_failure_message(path).is_greater(d.preferred_range - 40.0)
+		assert_object(a.follow_up).override_failure_message(path).is_null()  # 이어치기 없음
+		# 다가오다 멈추는 바깥 끝(preferred_range + 40)에서도 시작한다: 붙어 싸우러 오지 않는다.
+		assert_float(a.trigger_range).override_failure_message(path).is_greater_equal(d.preferred_range + 40.0)
+		if a.kind == EnemyAttackData.Kind.SHOCKWAVE:  # 제 둘레 원: 시작한 거리면 원 안
+			assert_float(a.radius).override_failure_message(path).is_greater_equal(a.trigger_range)
