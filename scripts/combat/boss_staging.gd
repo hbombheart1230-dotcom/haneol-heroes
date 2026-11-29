@@ -18,6 +18,8 @@ var spawner: EnemySpawner
 var _events: Array = []
 ## 주기 소환까지 남은 시간 (BossFeelData.summon_every, 꺼져 있으면 INF).
 var _summon_left: float = INF
+## 따라붙는 내닫기 (feel.chase_dash가 있을 때).
+var chase: BossChaseDash
 
 
 ## 보스에 붙인다 (boss_feel이 없으면 아무것도 하지 않음).
@@ -31,6 +33,7 @@ static func attach(sp: EnemySpawner, e: Enemy) -> BossStaging:
 	s.spawner = sp
 	sp.add_child(s)
 	e.set_meta(META, s)
+	s.chase = BossChaseDash.attach(e, sp, s.feel.chase_dash)
 	s._setup_attack()
 	if s.feel.summon_every > 0.0:
 		s._summon_left = s.feel.summon_first if s.feel.summon_first >= 0.0 else s.feel.summon_every
@@ -78,7 +81,7 @@ func _setup_attack() -> void:
 	if a == null:
 		return
 	a.pick_by_range = feel.pick_by_range
-	if feel.onscreen_margin >= 0.0 or feel.group_windup_cap > 0:
+	if feel.onscreen_margin >= 0.0 or feel.group_windup_cap > 0 or chase:
 		a.start_check = can_start
 	if a.pick_by_range and not a.patterns.is_empty():
 		a.set_patterns(a.patterns)
@@ -87,6 +90,8 @@ func _setup_attack() -> void:
 
 ## 공격을 시작해도 되는지: 화면 안이고, 무리 가운데 예고 중인 수가 group_windup_cap 아래.
 func can_start(pos: Vector2) -> bool:
+	if chase and chase.busy():  # 따라붙는 예고·내닫기 중엔 치지 않는다
+		return false
 	if feel.onscreen_margin >= 0.0 and not on_screen(pos):
 		return false
 	if feel.group_windup_cap > 0:
@@ -152,6 +157,8 @@ func minion_count() -> int:
 
 func _physics_process(delta: float) -> void:
 	_tick_rhythm(delta)
+	if chase and is_instance_valid(chase):
+		chase.tick(delta)
 	var i := 0
 	while i < _events.size():
 		_events[i][0] -= delta

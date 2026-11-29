@@ -5,6 +5,10 @@ extends GdUnitTestSuite
 const HINTS := {"yi_sun_sin": "순신", "gwanggaeto": "광개토", "sejong": "세종", "shin_saimdang": "사임당"}
 
 
+func before() -> void:
+	ChaseSwitch.apply_env()  # 보고용 전·후 (HH_NO_CHASE·HH_OLD_WALK)
+
+
 func after_test() -> void:
 	BossSim.reset_globals()
 

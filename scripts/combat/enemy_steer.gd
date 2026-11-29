@@ -7,6 +7,9 @@ extends RefCounted
 static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	if e.target == null or not is_instance_valid(e.target) or e.health.is_dead():
 		return Vector2.ZERO
+	var dash := BossChaseDash.velocity_of(e)  # 따라붙는 내닫기 중 (우두머리·중간 우두머리)
+	if dash != Vector2.INF:
+		return dash
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
 	var to_target := e.target.global_position - e.global_position
