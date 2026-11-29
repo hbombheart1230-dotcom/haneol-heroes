@@ -112,3 +112,18 @@ func test_hidden_views_do_not_redraw_and_vignette_reuses_its_texture() -> void:
 	var t1 := edge._edge_texture(vp, 0.3)
 	assert_object(edge._edge_texture(vp, 0.3)).is_same(t1)  # 같은 크기면 다시 만들지 않음
 	assert_object(edge._edge_texture(Vector2(800, 600), 0.3)).is_not_same(t1)
+
+
+## 가장자리는 카메라가 다 움직인 뒤 그리기 직전에 화면에 맞춘다 (_process에서 맞추면 한 프레임 늦어 흔들림 때 가장자리가 깜박임).
+func test_edge_syncs_to_the_screen_right_before_drawing() -> void:
+	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
+	add_child(main)
+	var edge := main.get_node("Arena/LowHpVignette") as LowHpVignette
+	assert_bool(RenderingServer.frame_pre_draw.is_connected(edge._sync_to_screen)).is_true()
+	edge._last_a = 0.5
+	var cam := main.get_node("Player/Camera2D") as Camera2D
+	cam.offset = Vector2(18, -12)  # 흔들림이 _process 뒤에 써도
+	await get_tree().process_frame
+	edge._sync_to_screen()
+	var want := edge.get_viewport().get_canvas_transform().affine_inverse()
+	assert_vector(edge.global_position).is_equal_approx(want.origin, Vector2(0.01, 0.01))

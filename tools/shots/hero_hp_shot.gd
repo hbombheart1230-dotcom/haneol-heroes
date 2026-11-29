@@ -71,6 +71,6 @@ func _run() -> void:
 	for i in 6:  # 숨 쉬는 가장자리: 한 박자 안에서 여섯 장
 		await _hold(h, 22, 0.2)
 		await _shot(dir, "5_low_20_breath_%d" % i)
-		var lv := main.get_node("HUD/LowHpVignette") as LowHpVignette
-		print("edge ", i, " alpha=", lv.view.edge_alpha(), " ratio=", lv.view.ratio, " size=", lv.size, " vis=", lv.is_visible_in_tree())
+		var lv := main.get_node("Arena/LowHpVignette") as LowHpVignette
+		print("edge ", i, " alpha=", lv.view.edge_alpha(), " ratio=", lv.view.ratio, " pos=", lv.global_position, " vis=", lv.is_visible_in_tree())
 	quit()

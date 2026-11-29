@@ -14,6 +14,18 @@ var _last_a: float = 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	# 카메라(흔들림·따라가기·확대)가 이번 프레임 값을 다 쓴 뒤, 그리기 직전에 맞춘다: _process에서 맞추면 한 프레임 늦어 가장자리가 흔들린다.
+	RenderingServer.frame_pre_draw.connect(_sync_to_screen)
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_sync_to_screen):
+		RenderingServer.frame_pre_draw.disconnect(_sync_to_screen)
+
+
+func _sync_to_screen() -> void:
+	if is_inside_tree() and _last_a > 0.0:
+		global_transform = get_viewport().get_canvas_transform().affine_inverse()
 
 
 func _process(delta: float) -> void:
@@ -21,7 +33,6 @@ func _process(delta: float) -> void:
 		view.tick(delta / maxf(Engine.time_scale, 0.001), player.health.current, player.health.max)
 	var a := alpha_now()
 	if a > 0.0 or _last_a > 0.0:  # 안 보이는 동안은 다시 그리지 않는다
-		global_transform = get_viewport().get_canvas_transform().affine_inverse()
 		queue_redraw()
 	_last_a = a
 
