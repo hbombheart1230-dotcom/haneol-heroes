@@ -1,7 +1,7 @@
 extends SceneTree
 ## 구역 건너뛰기 연속 캡처·점검 (ZoneHop, 한산): 실제 main을 굴리며 적은 나온 뒤 kill_after초에 쓰러뜨리고(빠르게 판 진행),
 ## 화살이 뜨면 그쪽으로 내닫는다. 넘어가는 앞뒤를 frame_every프레임마다 PNG로 (out 폴더), 넘어가는 동안 생긴 일을 적는다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/zone_hop_shot.gd -- <영웅 id> <out 폴더> [무대 id] [--summon] [--shots]
+## godot --path . --resolution 720x1280 -s res://tools/shots/zone_hop_shot.gd -- <영웅 id> <out 폴더> [--summon] [--shots]
 ## 결과 줄: HOPSTATE (상태 바뀜) · DURINGHOP (넘어가는 동안 나온 적·예고·탄·말) · HOPDONE (넘어간 구역, 걸린 시간) · WAVE (물결 알림 시각)
 ##   --summon: 화살을 기다리는 동안 주인 영웅 부르기 단추를 누른다 (원정 전장 영웅일 때). --shots: 원거리 적을 늦게 쓰러뜨려 탄이 날게.
 
@@ -32,7 +32,7 @@ func _run() -> void:
 	GameSettings.intro_seen = true
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.stage_picked = true
-	GameSettings.stage_id = StringName(pos[2] if pos.size() > 2 else "hansan_1592")  # 세 번째 인자: 무대 id
+	GameSettings.stage_id = &"hansan_1592"
 	GameSettings.hero_id = hero
 	GameSettings.tutorial_done = true
 	GameSettings.tutorial_enabled = false
