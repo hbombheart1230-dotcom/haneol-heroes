@@ -16,6 +16,12 @@ static func instant(p_hits: int) -> SkillRun:
 	return r
 
 
+## 남은 진행을 그만둔다 (구역 넘기: 늦게 떨어지는 것이 새 구역에서 치지 않게). 그만뒀으면 true.
+## 기본은 그만두지 않는다 (다른 영웅의 오래 가는 기술은 예전처럼 이어진다) — 그만둘 기술만 덮어쓴다 (세종 성좌진 유성우).
+func cancel() -> bool:
+	return false
+
+
 ## 반환: 끝났으면 true.
 func tick(_delta: float) -> bool:
 	return finished

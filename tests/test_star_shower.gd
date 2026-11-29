@@ -87,29 +87,152 @@ func test_full_charge_clearly_beats_half() -> void:
 	assert_float(full.x).is_greater_equal(old_full.x * 2.0)  # 예전 다 모음(3마리)보다 확실히 많이
 
 
-## 큰 별은 다 모았을 때만, 유성은 별자리 하나에서 적마다 한 번 (큰 별은 따로 한 번).
-func test_core_only_on_full_and_meteors_hit_once() -> void:
+## 실제 적으로: 성좌진을 쏘고 run을 돌린다. [run, 적 목록, 영웅].
+func _rig(charge: float, at: Array[Vector2], hp := 100000) -> Array:
+	BossSim.reset_globals()
+	var hero := ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = hero
+	add_child(p)
+	p.set_physics_process(false)
+	p.facing = Vector2.RIGHT
+	var d := (ResourceLoader.load(SOLDIER, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData).duplicate() as EnemyData
+	d.max_hp = hp
+	var list: Array = []
+	for pos in at:
+		var e: Enemy = auto_free(ENEMY_SCENE.instantiate())
+		e.data = d
+		e.target = p
+		add_child(e)
+		e.set_physics_process(false)
+		e.global_position = pos
+		list.append(e)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = self
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return list
+	var sk := SkillGrowthData.get_default().scaled_def(hero.kit.charge) as ConstellationSkill
+	ctx.skill = sk
+	var run: SkillRun = sk.cast(ctx, charge)
+	return [run, list, p, sk]
+
+
+func _step(run: SkillRun, secs: float) -> void:
+	var t := 0.0
+	while t < secs and not run.finished:
+		run.tick(DT)
+		for n in get_children():
+			if n is WaveRake:
+				(n as WaveRake)._physics_process(DT)
+		t += DT
+
+
+func _lost(e: Enemy) -> int:
+	return e.health.max - e.health.current
+
+
+## 유성은 별자리 하나에서 적마다 한 번 (선 피해 + 유성 한 번), 큰 별은 다 모았을 때만 따로 한 번.
+func test_meteors_hit_each_enemy_once_and_core_only_on_full() -> void:
+	for c in [0.0, 0.5, 1.0]:
+		var r := _rig(c, [Vector2(150, 0)] as Array[Vector2])
+		var run: SkillRun = r[0]
+		var sk: ConstellationSkill = r[3]
+		var e: Enemy = (r[1] as Array)[0]
+		var core_seen := false
+		var t := 0.0
+		while not run.finished and t < 3.0:
+			if (run as ConstellationSkill.StarChainRun).shower.has_core():
+				core_seen = true
+			_step(run, DT)
+			t += DT
+		assert_bool(run.finished).override_failure_message("charge %.1f" % c).is_true()
+		assert_bool(core_seen).override_failure_message("core at charge %.1f" % c).is_equal(c >= 1.0)
+		var line := sk.damage  # 선(별빛 두 타 합)
+		var meteor := roundi(sk.damage * sk.shower_damage_mult)
+		var most := line + meteor + (roundi(sk.damage * sk.core_damage_mult) if c >= 1.0 else 0)
+		assert_int(_lost(e)).override_failure_message("charge %.1f lost %d" % [c, _lost(e)]).is_between(meteor, most)
+		await get_tree().process_frame
+
+
+## 멈춤 한 번: 다 모으면 선 별빛 끝 멈춤(rake.finale)을 끄고 큰 별 core_stop만, 덜 모으면 선 멈춤만.
+func test_single_hit_stop_rule() -> void:
+	var full := _rig(1.0, [Vector2(150, 0)] as Array[Vector2])
+	var run_full := full[0] as ConstellationSkill.StarChainRun
+	assert_object(run_full.rake).is_not_null()
+	assert_bool(run_full.rake.finale).is_false()
+	assert_float((full[3] as ConstellationSkill).core_stop).is_greater(0.0)
+	var half := _rig(0.5, [Vector2(150, 0)] as Array[Vector2])
+	var run_half := half[0] as ConstellationSkill.StarChainRun
+	assert_bool(run_half.rake.finale).is_true()
+	_step(run_full, 3.0)
+	_step(run_half, 3.0)
+	await get_tree().process_frame
+
+
+## 그만두기 (구역 넘기 SkillCaster.cancel_runs): 남은 유성은 떨어지지 않는다.
+func test_cancel_drops_pending_meteors() -> void:
+	var r := _rig(1.0, [Vector2(150, 0), Vector2(300, 40)] as Array[Vector2])
+	var run := r[0] as ConstellationSkill.StarChainRun
+	_step(run, 0.05)  # 첫 별만 박힘, 유성은 아직 하늘
+	var before: Array = (r[1] as Array).map(func(e: Enemy) -> int: return _lost(e))
+	assert_bool(run.cancel()).is_true()
+	assert_bool(run.finished).is_true()
+	assert_bool(run.shower.done()).is_true()
+	for i in 30:
+		run.tick(DT)
+	var after: Array = (r[1] as Array).map(func(e: Enemy) -> int: return _lost(e))
+	for i in before.size():
+		assert_int(int(after[i]) - int(before[i])).is_less_equal((r[3] as ConstellationSkill).damage)  # 선 별빛 남은 타만, 유성 없음
+	await get_tree().process_frame
+
+
+## 영웅이 쓰러지면 남은 유성은 치지 않는다.
+func test_dead_hero_drops_pending_meteors() -> void:
+	var r := _rig(1.0, [Vector2(150, 0)] as Array[Vector2])
+	var run := r[0] as ConstellationSkill.StarChainRun
+	_step(run, 0.02)
+	(r[2] as Player).health.kill()
+	_step(run, 3.0)
+	assert_bool(run.shower.done()).is_true()
+	assert_int(_lost((r[1] as Array)[0])).is_less_equal((r[3] as ConstellationSkill).damage)  # 선만
+	await get_tree().process_frame
+
+
+## 떨어지는 시간은 받은 delta대로 (게임 속도·멈춤을 따른다): 반만 흐르면 아직 안 떨어진다.
+func test_falls_follow_delta() -> void:
 	var sk := (load(HERO) as HeroData).kit.charge.duplicate() as ConstellationSkill
-	assert_bool(sk.shower).is_true()
-	assert_bool(sk._is_full(1.0)).is_true()
-	assert_bool(sk._is_full(0.5)).is_false()
 	var ctx := SkillContext.new()
 	ctx.skill = sk
-	var sh := StarShower.new(sk, ctx)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	ctx.player = p
+	var sh := StarShower.new(sk, ctx, 1.0)
 	sh.add_star(Vector2.ZERO, 0)
-	sh.add_star(Vector2(10, 0), 1)
+	sh.tick(sk.fall_delay * 0.5)
 	assert_bool(sh.done()).is_false()
-	sh.tick(sk.fall_delay + 0.01)
+	sh.tick(sk.fall_delay * 0.6)
 	assert_bool(sh.done()).is_true()
 	sh.add_core(Vector2.ZERO)
-	sh.tick(sk.fall_delay)
+	sh.tick(sk.fall_delay + 0.001)
 	assert_bool(sh.done()).is_false()  # 큰 별은 유성들보다 늦게
-	sh.tick(sk.core_delay + 0.01)
+	sh.tick(sk.core_delay)
 	assert_bool(sh.done()).is_true()
 
 
-## 값은 데이터: 큰 별이 유성보다 크고 세다, 붉은 인주 색(적 위험 전용)은 쓰지 않는다.
+## 값은 데이터 (sejong.tres에 직접): 큰 별이 유성보다 크고 세다, 금빛 (붉은 인주 없음).
 func test_values_are_data_and_not_seal_red() -> void:
+	var src := FileAccess.get_file_as_string(HERO)
+	for k in ["splash_radius", "shower_damage_mult", "shower_min_radius_mult", "fall_delay", "fall_size", "core_radius_mult",
+			"core_damage_mult", "core_delay", "core_shake", "core_stop", "star_shake", "star_sfx", "core_sfx"]:
+		assert_bool(src.contains("
+%s = " % k)).override_failure_message("sejong.tres에 %s 없음" % k).is_true()
 	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
 	assert_float(sk.core_radius_mult).is_greater(1.0)
 	assert_float(sk.core_damage_mult).is_greater(sk.shower_damage_mult)
@@ -117,4 +240,11 @@ func test_values_are_data_and_not_seal_red() -> void:
 	assert_object(sk.shower_vfx).is_not_null()
 	var c: Color = sk.fx_color
 	assert_bool(c.r > 0.8 and c.g > 0.6).override_failure_message("금빛이어야: %s" % c).is_true()
-	assert_int(SkillGrowthData.get_default().hit_props.count("splash_radius")).is_equal(1)  # 유성 반경도 강화 단계 따라 큼
+	assert_int(SkillGrowthData.get_default().hit_props.count("splash_radius")).is_equal(1)
+
+
+## 다른 기술은 그만두지 않는다 (기본 SkillRun.cancel = false): 구역 넘기에도 예전처럼 이어진다.
+func test_other_runs_are_not_cancelled() -> void:
+	var r := SkillRun.new()
+	assert_bool(r.cancel()).is_false()
+	assert_bool(r.finished).is_false()

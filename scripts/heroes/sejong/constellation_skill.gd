@@ -149,12 +149,20 @@ class StarChainRun extends SkillRun:
 		ctx = p_ctx
 		pts = p_pts
 		full = p_full
-		if p_skill.shower:
-			shower = StarShower.new(p_skill, p_ctx, p_charge)
 		prev = p_ctx.player.global_position
 		if p_skill.twinkle_hits > 1:
 			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx)
 			rake.schedule_fx(p_skill.star_step * p_pts.size() + 0.02, Callable())  # 별이 다 박힐 때까지 열어 둔다
+		if p_skill.shower:
+			shower = StarShower.new(p_skill, p_ctx, p_charge)
+			if full and rake:
+				rake.finale = false  # 멈춤은 큰 별 한 번만 (선 별빛 끝 멈춤과 겹치지 않게)
+
+	func cancel() -> bool:
+		if shower:
+			shower.cancel()
+		finished = true
+		return true
 
 	func tick(delta: float) -> bool:
 		wait -= delta

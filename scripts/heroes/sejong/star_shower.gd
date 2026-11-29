@@ -40,9 +40,22 @@ func done() -> bool:
 	return _falls.is_empty()
 
 
+## 떨어질 것을 모두 지운다 (구역 넘기·쓰러짐).
+func cancel() -> void:
+	_falls.clear()
+
+
+## 큰 별이 남아 있는지 (시험용).
+func has_core() -> bool:
+	return _falls.any(func(f: Dictionary) -> bool: return bool(f["core"]))
+
+
 ## 시간이 흐른 만큼 떨어진 것을 터뜨린다. 맞은 적 수.
 func tick(delta: float) -> int:
 	var hits := 0
+	if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+		cancel()  # 영웅이 쓰러지면 남은 유성은 치지 않는다
+		return 0
 	for f in _falls.duplicate():
 		f["left"] = float(f["left"]) - delta
 		if float(f["left"]) <= 0.0:
