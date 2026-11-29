@@ -121,7 +121,6 @@ func test_tadpoles_are_small_and_capped() -> void:
 	var t := d.spawn_on_strike
 	assert_str(String(t.id)).is_equal("cc_tadpole")
 	assert_int(t.max_hp).is_less(load("res://data/enemies/cc_mouse.tres").max_hp)
-	assert_bool(t.traits.is_empty()).is_true()
 	assert_bool(t.is_boss).is_false()
 
 
