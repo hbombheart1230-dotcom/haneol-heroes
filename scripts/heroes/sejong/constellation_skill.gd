@@ -26,6 +26,35 @@ extends SkillDef
 ## 별 터짐 그림 (별마다 star_burst_radius + 적 몸에 맞춤; 비면 그림 없음). 강화 패 점검 #229 "북두칠성 터짐 그림 없음".
 @export var star_burst_vfx: SkillVfxData
 @export var star_burst_edge_px: float = 20.0
+@export_group("별자리 유성우 (StarShower)")
+## 켜면 별이 박힐 때마다 그 별 위로 유성이 떨어져 터지고, 다 모았으면 마지막 별에 큰 별 (세종 4번, 사용자 고른 안 A).
+@export var shower: bool = false
+## 유성 하나가 터지는 반경(px, 성장 배율 받음)과 피해 (damage × 배율, 별자리 하나에서 적마다 한 번).
+@export var splash_radius: float = 110.0
+@export var shower_damage_mult: float = 1.0
+## 떨어지는 그림·크기(px, 성장 배율 받음)·떨어지기 시작하는 자리(별 기준)·그림 방향(도)·별이 박힌 뒤 떨어지기까지(초).
+@export var fall_art: Texture2D
+@export var fall_size: float = 150.0
+@export var fall_from: Vector2 = Vector2(220, -420)
+@export var fall_angle_deg: float = 135.0
+@export var fall_delay: float = 0.16
+## 터짐 그림 (반경에 맞춤).
+@export var shower_vfx: SkillVfxData
+## 별 터짐 흔들림·소리 (편종을 별마다 한 음씩 높게).
+@export var star_shake: float = 0.12
+@export var star_sfx: StringName = &"gugak_pyeon"
+@export var star_pitch: float = 0.9
+@export var star_pitch_step: float = 0.06
+@export_subgroup("큰 별 (다 모았을 때만)")
+@export var core_radius_mult: float = 1.8
+@export var core_damage_mult: float = 2.0
+@export var core_fall_scale: float = 2.0
+## 마지막 유성 뒤 큰 별까지 더 기다리는 시간(초), 흔들림, 멈춤(초), 그림 강화 단계 더함, 소리 (징 + 큰 국악 한 타).
+@export var core_delay: float = 0.14
+@export var core_shake: float = 0.45
+@export var core_stop: float = 0.06
+@export var core_vfx_gain: int = 2
+@export var core_sfx: Array[StringName] = [&"gugak_jing", &"gugak_big"]
 
 
 ## 모은 만큼 별 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_stars).
@@ -59,9 +88,13 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if to.length() > 1.0:
 			dir = to.normalized()
 			far = maxf(to.length(), reach * 0.45)
-	var run := StarChainRun.new(self, ctx, star_points(from, dir, star_count(charge), far))
+	var run := StarChainRun.new(self, ctx, star_points(from, dir, star_count(charge), far), _is_full(charge))
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
+
+
+func _is_full(charge: float) -> bool:
+	return charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
 
 
 ## 별 하나를 찍고 앞 별과 잇는다: 그 선에 닿은 적 (별마다 처음 맞는 적만) + 별 터짐. 맞은 수.
@@ -105,11 +138,16 @@ class StarChainRun extends SkillRun:
 	var wait: float = 0.0
 	var struck := {}
 	var rake: WaveRake = null
+	var shower: StarShower = null
+	var full := false
 
-	func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array) -> void:
+	func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, p_full: bool = false) -> void:
 		skill = p_skill
 		ctx = p_ctx
 		pts = p_pts
+		full = p_full
+		if p_skill.shower:
+			shower = StarShower.new(p_skill, p_ctx)
 		prev = p_ctx.player.global_position
 		if p_skill.twinkle_hits > 1:
 			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx)
@@ -117,11 +155,17 @@ class StarChainRun extends SkillRun:
 
 	func tick(delta: float) -> bool:
 		wait -= delta
+		if shower:
+			hits += shower.tick(delta)
 		while not finished and wait <= 0.0:
 			if next >= pts.size():
-				finished = true
+				finished = shower == null or shower.done()
 				break
 			hits += skill.link(ctx, prev, pts[next], struck, rake)
+			if shower:
+				shower.add_star(pts[next], next)
+				if full and next == pts.size() - 1:
+					shower.add_core(pts[next])  # 다 모았으면 겨눈 별에 큰 별
 			prev = pts[next]
 			next += 1
 			wait += skill.star_step

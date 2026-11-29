@@ -1,0 +1,74 @@
+class_name StarShower
+extends RefCounted
+## 세종 성좌진 · 별자리 유성우 (ConstellationSkill.shower): 별자리의 별이 박힐 때마다 그 별 위로 유성이 떨어져 터지고,
+## 다 모았으면 마지막 별(겨눈 적)에 큰 별이 한 번 더 떨어진다. 판정·그림·소리·흔들림은 모두 스킬 데이터 값.
+## 유성 하나는 별자리 하나에서 적마다 한 번만 맞힌다 (큰 별은 따로 한 번).
+
+var skill: ConstellationSkill
+var ctx: SkillContext
+## 떨어질 것들: {at, left, core, i}.
+var _falls: Array[Dictionary] = []
+var _struck := {}
+
+
+func _init(p_skill: ConstellationSkill, p_ctx: SkillContext) -> void:
+	skill = p_skill
+	ctx = p_ctx
+
+
+## 별 i가 박힌 자리 위로 유성 하나 (fall_delay초 뒤 떨어짐).
+func add_star(at: Vector2, i: int) -> void:
+	_queue(at, skill.fall_delay, false, i)
+
+
+## 마지막 별 위로 큰 별 (core_delay초 뒤, 앞 유성들보다 늦게).
+func add_core(at: Vector2) -> void:
+	_queue(at, skill.fall_delay + skill.core_delay, true, 0)
+
+
+func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
+	var scale := skill.core_fall_scale if core else 1.0
+	if ctx.fx and skill.fall_art:  # 하늘에서 내려오는 그림 (떨어지는 시간 = 기다리는 시간)
+		ctx.fx.add_fall(skill.fall_art, at + skill.fall_from * scale, at, delay, skill.fall_size * scale, skill.fall_angle_deg)
+	_falls.append({"at": at, "left": delay, "core": core, "i": i})
+
+
+func done() -> bool:
+	return _falls.is_empty()
+
+
+## 시간이 흐른 만큼 떨어진 것을 터뜨린다. 맞은 적 수.
+func tick(delta: float) -> int:
+	var hits := 0
+	for f in _falls.duplicate():
+		f["left"] = float(f["left"]) - delta
+		if float(f["left"]) <= 0.0:
+			hits += _land(f["at"], bool(f["core"]), int(f["i"]))
+			_falls.erase(f)
+	return hits
+
+
+func _land(at: Vector2, core: bool, i: int) -> int:
+	var r := skill.splash_radius * (skill.core_radius_mult if core else 1.0)
+	var dmg := roundi(skill.damage * (skill.core_damage_mult if core else skill.shower_damage_mult))
+	var n := 0
+	for en in ctx.enemies_in_radius(at, r):
+		var id := en.get_instance_id()
+		if not core and _struck.has(id):
+			continue
+		if ctx.hit(en, dmg, core):
+			n += 1
+			if not core:
+				_struck[id] = true
+	if skill.shower_vfx:
+		Feedback.vfx_burst(skill.shower_vfx, at, Vector2.DOWN, skill.vfx_level + (skill.core_vfx_gain if core else 0), r + skill.star_burst_edge_px, r)
+	if Feedback.instance:
+		if core:
+			for k in skill.core_sfx:
+				Feedback.instance.play(k, 0.0)
+		elif skill.star_sfx != &"":
+			Feedback.instance.play(skill.star_sfx, 0.0, skill.star_pitch + skill.star_pitch_step * i)  # 별마다 한 음씩 높게
+	ctx.shake(skill.core_shake if core else skill.star_shake)
+	if core and skill.core_stop > 0.0:
+		ctx.hit_stop(skill.core_stop)
+	return n
