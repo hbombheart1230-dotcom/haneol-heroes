@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/main.gd" id="0_main"]
 [ext_resource type="Resource" path="res://data/audio/sfx_bank.tres" id="39_bank"]
@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://data/tutorial/controls.tres" id="52_tut_data"]
 [ext_resource type="Resource" path="res://data/difficulty/curve.tres" id="53_curve"]
 [ext_resource type="Script" path="res://scripts/world/enemy_bars.gd" id="54_bars"]
+[ext_resource type="Script" path="res://scripts/world/hero_hp_bar.gd" id="90_hp_bar"]
+[ext_resource type="Script" path="res://scripts/ui/low_hp_vignette.gd" id="91_low_hp"]
 [ext_resource type="Script" path="res://scripts/ui/opening_video.gd" id="58_opening"]
 [ext_resource type="VideoStream" path="res://assets/video/opening.ogv" id="59_opening_video"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/menu/title.ogg" id="55_title_music"]
@@ -90,6 +92,10 @@ tutorial_overlay = NodePath("HUD/TutorialOverlay")
 script = ExtResource("1_arena")
 rect = Rect2(-900, -1400, 1800, 2800)
 
+[node name="LowHpVignette" type="Node2D" parent="Arena" node_paths=PackedStringArray("player")]
+script = ExtResource("91_low_hp")
+player = NodePath("../../Player")
+
 [node name="Breakables" type="Node2D" parent="." node_paths=PackedStringArray("player", "fx", "auto_attack", "reward_fx")]
 script = ExtResource("46_breakables")
 player = NodePath("../Player")
@@ -132,6 +138,10 @@ script = ExtResource("73_ghost_fire")
 
 [node name="EnemyBars" type="Node2D" parent="."]
 script = ExtResource("54_bars")
+
+[node name="HeroHpBar" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("90_hp_bar")
+player = NodePath("../Player")
 
 [node name="Player" type="CharacterBody2D" parent="." node_paths=PackedStringArray("contact_sensor")]
 collision_mask = 16
