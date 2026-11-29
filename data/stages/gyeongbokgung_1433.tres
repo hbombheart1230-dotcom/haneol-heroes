@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://data/songs/gyeongbokgung_1433.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 
+[ext_resource type="Resource" path="res://data/stages/hazards/gyeongbok_cover_terrace.tres" id="h_cover_terrace"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Resource" path="res://data/stages/looks/gyeongbokgung_gate_road.tres" id="look_gate"]
 [ext_resource type="Resource" path="res://data/stages/looks/gyeongbokgung_terrace.tres" id="look_terrace"]
@@ -127,6 +128,7 @@ exits = PackedVector2Array(0, -1400)
 
 [sub_resource type="Resource" id="Zone_terrace"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("h_cover_terrace")])
 title = "월대"
 waves = 2
 walk_area = PackedVector2Array(-771, -1400, 847, -1400, 847, -1362, 835, -963, 1130, -809, 1156, -193, 1143, 321, 1130, 681, 603, 706, 603, 1370, -591, 1370, -591, 706, -1130, 681, -1156, 64, -1143, -450, -1092, -912, -809, -976, -809, -1362)

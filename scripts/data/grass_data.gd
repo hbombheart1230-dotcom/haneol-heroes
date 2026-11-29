@@ -26,3 +26,11 @@ extends StageHazardData
 
 func make() -> Node2D:
 	return GrassHide.new(self)
+
+
+## 불·풀 자리는 가운데가 걸을 곳 안 (가장자리는 걸을 곳 밖으로 번져도 된다).
+func places() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for p in patches:
+		out.append(Vector3(p.x, p.y, 0.0))
+	return out

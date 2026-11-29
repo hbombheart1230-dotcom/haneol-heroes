@@ -39,6 +39,8 @@
 
 [ext_resource type="Resource" path="res://data/stages/looks/chochungdo_poppy.tres" id="look_poppy"]
 [ext_resource type="Resource" path="res://data/stages/looks/chochungdo_pond.tres" id="look_pond"]
+[ext_resource type="Resource" path="res://data/stages/hazards/chochungdo_grass_poppy.tres" id="h_grass_poppy"]
+[ext_resource type="Resource" path="res://data/stages/hazards/chochungdo_grass_pond.tres" id="h_grass_pond"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
@@ -117,6 +119,7 @@ exits = PackedVector2Array(872, 1143, 872, 724)
 
 [sub_resource type="Resource" id="Zone_poppy"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_poppy")])
 title = "양귀비 꽃밭"
 waves = 2
 walk_area = PackedVector2Array(-240, -580, 15, -1127, 380, -1127, 453, -689, 908, -671, 908, 241, 635, 241, 343, 532, 88, 970, -350, 1189, -495, 1097, -495, 478, -915, 459, -915, -434, -714, -452)
@@ -130,6 +133,7 @@ look = ExtResource("look_poppy")
 
 [sub_resource type="Resource" id="Zone_pond"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_pond")])
 title = "연못가"
 waves = 2
 walk_area = PackedVector2Array(-477, -616, 197, -634, 343, -543, 416, -233, 599, 58, 617, 277, 890, 350, 890, 751, 562, 879, 453, 1243, -331, 1243, -477, 1116, -568, 678, -897, 642, -897, 131, -568, 95, -495, -15, -459, -379)
