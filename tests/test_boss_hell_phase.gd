@@ -57,3 +57,19 @@ func test_hell_chain_links_change_kind_each_step() -> void:
 			a = a.follow_up
 			n += 1
 		assert_int(n).is_greater_equal(2)
+
+
+func test_empty_extra_phase_inherits_the_last_phase_attacks_and_draws() -> void:
+	var boss := (load(BOSSES[0]) as EnemyData).duplicate() as EnemyData
+	var feel := boss.boss_feel.duplicate() as BossFeelData
+	var empty := BossPhaseData.new()
+	empty.hp_frac = 0.1
+	feel.extra_phase = empty
+	boss.boss_feel = feel
+	var hell := BossDraw.apply(boss, 2, -1, 2)
+	var prev: BossPhaseData = boss.phases[boss.phases.size() - 1]
+	var last: BossPhaseData = hell.phases[hell.phases.size() - 1]
+	assert_int(last.patterns.size()).is_equal(prev.patterns.size() + 2)  # 앞 단계 공격 + 뽑은 둘
+	for a in prev.patterns:
+		assert_bool(a in last.patterns).is_true()
+	assert_int(empty.patterns.size()).is_equal(0)  # 원본 단계는 그대로
