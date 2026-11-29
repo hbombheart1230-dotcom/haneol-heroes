@@ -14,6 +14,7 @@ var hint := ""
 var _hint_left := 0.0
 var line := ""
 var _line_left := 0.0
+var pair_queue := PairLineQueue.new()  # 짝 말: 한 줄 대사 뒤에 이어 띄운다
 var _press_index := -1
 var _press_pos := Vector2.ZERO
 var _press_time := 0.0
@@ -119,8 +120,30 @@ func summon() -> bool:
 	var hl := HeroLines.for_hero(rules.home.id)
 	line = hl.line(HeroLines.Case.SUMMON) if hl and GameSettings.story_enabled else ""
 	_line_left = data.line_time if line != "" else 0.0
+	_start_pair_lines()
 	summoned.emit(rules.home)
 	return true
+
+
+## 손님(지금 영웅)·주인 짝의 말을 줄 세운다 (이야기 끔이면 없음, 짝이 없으면 한 줄 대사만).
+func _start_pair_lines() -> void:
+	pair_queue.clear()
+	var set_ := HeroPairLines.get_default()
+	var guest: HeroData = main.player.hero if main and main.player else null
+	if set_ == null or guest == null or not GameSettings.story_enabled:
+		return
+	pair_queue.start(set_.lines_for(guest.id, rules.home.id))
+
+
+## 지금 줄이 끝났으면 다음 짝 말을 띄운다 (마지막 줄은 주인이 물러난 뒤).
+func _next_pair_line() -> void:
+	if _line_left > 0.0 or pair_queue.pending() == 0:
+		return
+	var here := ally != null and is_instance_valid(ally) and ally.active()
+	var s := pair_queue.take(here)
+	if s != "":
+		line = s
+		_line_left = data.line_time
 
 
 func _input(event: InputEvent) -> void:
@@ -177,6 +200,7 @@ func _process(delta: float) -> void:
 		begin()
 	_hint_left = maxf(_hint_left - delta, 0.0)
 	_line_left = maxf(_line_left - delta, 0.0)
+	_next_pair_line()
 	_flash = maxf(_flash - delta, 0.0)
 	queue_redraw()
 

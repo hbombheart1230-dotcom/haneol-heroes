@@ -32,7 +32,7 @@ pan = Vector2(0.02, 0)
 script = ExtResource("2_slide")
 image = ExtResource("s3")
 tint = Color(1, 1, 1, 1)
-lines = PackedStringArray("그 여진의 망령이 강을 건너", "경복궁 뜰까지 밀려왔다.")
+lines = PackedStringArray("그 여진의 망령이 오랜 잠에서 깨어", "다시 경복궁 뜰을 덮었다.")
 duration = 7.5
 pan = Vector2(0, -0.02)
 
@@ -40,7 +40,7 @@ pan = Vector2(0, -0.02)
 script = ExtResource("2_slide")
 image = ExtResource("s4")
 tint = Color(1, 1, 1, 1)
-lines = PackedStringArray("한얼은 그에게 글자의 힘을 주었다.", "소리를 담은 획이 빛이 되어 떠오른다.")
+lines = PackedStringArray("한얼이 잠든 임금의 혼을 깨운다.", "그가 만든 글자가 빛이 되어 떠오른다.")
 duration = 7.5
 pan = Vector2(0.02, 0)
 

@@ -31,8 +31,8 @@ pan = Vector2(0.02, -0.02)
 script = ExtResource("2_slide")
 image = ExtResource("8_s3")
 caption = "그리고 지금"
-lines = PackedStringArray("땅이 갈라지고, 거란의 망령이 깨어났다.", "망령의 기운은 시대를 거슬러 번져", "북방의 여진, 바다의 왜군,", "그림 속 들판까지 잠을 깨웠다.")
-duration = 8.5
+lines = PackedStringArray("사람들이 기억을 놓을 때마다", "한얼의 빛이 얇아지고,", "그 틈으로 거란의 망령이 깨어났다.", "원한은 시대를 건너 북방의 여진,", "바다의 왜군, 그림 속 들판까지 번졌다.")
+duration = 10.5
 zoom_from = 1.16
 zoom_to = 1.26
 
@@ -40,7 +40,7 @@ zoom_to = 1.26
 script = ExtResource("2_slide")
 image = ExtResource("9_s4")
 caption = "한얼"
-lines = PackedStringArray("시대는 달라도 영웅의 혼은 이어진다.", "한얼이 네 영웅을 불러냈다.", "물결의 순신, 문자의 세종,", "수묵의 사임당, 천둥의 광개토.")
+lines = PackedStringArray("시대는 달라도 영웅의 혼은 이어진다.", "한얼은 그 틈을 막을 영웅을 불렀다.", "물결의 순신, 문자의 세종,", "수묵의 사임당, 천둥의 광개토.")
 duration = 9.0
 
 [sub_resource type="Resource" id="s5"]
