@@ -14,6 +14,8 @@ enum Kind {
 @export var kind: Kind = Kind.SCATTER
 ## 화면 글 (한국어만).
 @export var label: String = ""
+## 이 난이도 단계(0 보통·1 어려움·2 지옥)부터 켜진다. 보통(0)은 어떤 성질도 안 켜진다 (EnemyData.active_traits).
+@export_range(1, 2) var min_level: int = 1
 @export_group("흩어짐")
 ## 영웅이 이 거리(px) 안일 때만 물러난다.
 @export var trigger_radius: float = 220.0

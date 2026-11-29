@@ -81,6 +81,8 @@ var view_margin: float = -1.0
 var data_scaler: Callable
 ## 중간 우두머리 성질 (어려움 이상, 난이도 틀이 넣는다). null이면 보통 그대로.
 var mid_traits: MidBossTraits
+## 판의 난이도 단계 (StageApply가 넣는다): 나오는 적에게 넘겨 성질을 가른다. 0 = 보통.
+var difficulty_level: int = 0
 ## 장면에 정해 둔 무리 이벤트 켜짐 (물결 무대에서 물결 없는 무대로 바꾸면 되돌린다).
 var _horde_default: bool = true
 
@@ -197,6 +199,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	var e := enemy_scene.instantiate() as Enemy
 	e.data = d
 	e.target = target
+	e.difficulty_level = difficulty_level
 	var p := pick_spawn_position(target.global_position) if at == Vector2.INF else at
 	p = bounded(p)
 	e.position = p - global_position

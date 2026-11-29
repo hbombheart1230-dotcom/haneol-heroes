@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="7_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="8_feel"]
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="9_aura"]
+[ext_resource type="Resource" path="res://data/enemies/draw/chochungdo_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_slime.tres" id="10_slime"]
 
@@ -237,6 +238,7 @@ cap_counts_group = false
 chase_speed = 170.0
 phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 
 [resource]

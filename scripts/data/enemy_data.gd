@@ -94,6 +94,10 @@ extends Resource
 @export var tint_mix: float = 0.0
 
 
-## 지금 켜진 성질. 난이도 틀(B1)이 여기서 난이도별로 고른다. 지금은 적은 목록 전부.
-func active_traits() -> Array[EnemyTraitData]:
-	return traits
+## 난이도 단계 level에서 켜진 성질 (min_level 이상). 보통(0)은 늘 빈 목록 = 지금 그대로.
+func active_traits(level: int = 0) -> Array[EnemyTraitData]:
+	var out: Array[EnemyTraitData] = []
+	for t in traits:
+		if t and t.min_level <= level:
+			out.append(t)
+	return out

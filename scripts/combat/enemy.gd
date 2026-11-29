@@ -22,6 +22,8 @@ const AI := preload("res://data/enemies/enemy_ai.tres")
 ## 0 이상이면 AI 버릇(우회 방향·뜀 등)의 씨앗 (보통 -1 = 인스턴스 id).
 var ai_seed: int = -1
 var target: Node2D
+## 이 판의 난이도 단계 (스포너가 넣는다): 켜진 성질(EnemyData.active_traits)을 가른다. 0 = 보통.
+var difficulty_level: int = 0
 @onready var health: Health = $Health
 
 var _flash: float = 0.0
