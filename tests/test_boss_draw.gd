@@ -103,30 +103,7 @@ func test_first_use_shouts_once_and_lengthens_the_telegraph() -> void:
 
 
 func _rig(attack_path: String, gap: float) -> Array:
-	var sp: EnemySpawner = auto_free(EnemySpawner.new())
-	sp.enemy_scene = ENEMY_SCENE
-	add_child(sp)
-	sp.set_physics_process(false)
-	var p: Player = auto_free(Player.new())
-	var h := Health.new()
-	h.name = "Health"
-	p.add_child(h)
-	p.hero = YI
-	add_child(p)
-	p.set_physics_process(false)
-	p.global_position = Vector2(0, gap)
-	sp.target = p
-	var d := (load(COMMANDER) as EnemyData).duplicate() as EnemyData
-	d.attack = load(attack_path)
-	d.patterns = [d.attack]
-	d.phases = []
-	var e: Enemy = ENEMY_SCENE.instantiate()
-	e.data = d
-	sp.add_child(e)
-	e.set_physics_process(false)
-	e.target = p
-	e.global_position = Vector2.ZERO
-	return [e, p, sp]
+	return DrawRig.make(self, COMMANDER, attack_path, gap)
 
 
 func test_powder_jars_blast_around_the_hero_and_a_dash_dodges() -> void:

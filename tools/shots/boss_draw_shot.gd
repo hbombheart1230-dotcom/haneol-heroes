@@ -1,6 +1,6 @@
 extends SceneTree
-## 우두머리 뽑기 기술 캡처 (BossDraw): 한산 대장에게 기술 하나만 쥐여 주고 (처음 쓸 때 외침 포함) 예고 → 타격을 찍는다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/boss_draw_shot.gd -- <out 폴더> <기술 파일 이름 (data/enemies/draw/hansan/)>
+## 우두머리 뽑기 기술 캡처 (BossDraw): 그 무대 우두머리에게 기술 하나만 쥐여 주고 (처음 쓸 때 외침 포함) 예고 → 타격을 찍는다.
+## godot --path . --resolution 720x1280 -s res://tools/shots/boss_draw_shot.gd -- <out 폴더> <묶음/기술 (data/enemies/draw/ 아래, 예: hansan/powder_jars)>
 
 func _initialize() -> void:
 	_run()
@@ -11,7 +11,8 @@ func _run() -> void:
 	var out: String = a[0]
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
-	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
+	var stages := {"hansan": &"hansan_1592", "manchuria": &"manchuria_395", "gyeongbok": &"gyeongbokgung_1433", "chochung": &"chochungdo"}
+	var main: Node = await ShotStage.open(self, stages.get(a[1].get_slice("/", 0), &"hansan_1592"), &"yi_sun_sin")
 	for i in 240:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -19,8 +20,8 @@ func _run() -> void:
 	player.grant_invulnerability(9999.0)
 	sp.waves.phase = WaveRunner.Phase.BOSS  # 물결은 멈추고 우두머리만
 	sp.active = true
-	var skill := load("res://data/enemies/draw/hansan/%s.tres" % a[1]) as EnemyAttackData
-	var d := (sp.boss_data if sp.boss_data else load("res://data/enemies/waegun_commander.tres")).duplicate() as EnemyData
+	var skill := load("res://data/enemies/draw/%s.tres" % a[1]) as EnemyAttackData
+	var d := sp.boss_data.duplicate() as EnemyData
 	d.attack = skill
 	d.patterns = [skill]
 	d.phases = []

@@ -55,6 +55,9 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		if n >= d.spawn_cap:
 			break
 		var at := e.attack.target_point + side * (float(i) - (count - 1) * 0.5) * d.spawn_gap
+		if d.spawn_arc > 0.0:  # 영웅 뒤를 감싸는 호 (보스 쪽은 빈틈)
+			var t := float(i) / maxi(count - 1, 1) - 0.5
+			at = e.attack.target_point + Vector2.from_angle(e.attack.aim_dir.angle() + deg_to_rad(d.spawn_arc) * t) * d.spawn_gap
 		var w := sp.spawn_at(d.spawn_on_strike, sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 else at)
 		n += 1
 		if w and d.spawn_on_strike.lifetime > 0.0:

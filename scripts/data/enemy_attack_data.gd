@@ -90,6 +90,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## spawn_on_strike를 몇 개 세우나 (방패벽), 그 사이 빈틈(px): 예고 자리에서 보스→영웅 방향에 가로로 나란히.
 @export var spawn_count: int = 1
 @export var spawn_gap: float = 0.0
+## 0보다 크면 줄 대신 예고 자리 둘레 반지름 spawn_gap의 호(도)에 놓는다: 영웅 뒤(보스 반대쪽)가 가운데, 보스 쪽이 빈틈 (기마 에워싸기).
+@export var spawn_arc: float = 0.0
 
 @export_group("우두머리 뽑기 (BossDrawPool)")
 ## 처음 쓸 때 외치는 이름 (인장 글, 화면 글은 한국어만). 비면 뽑기 기술이 아니다.

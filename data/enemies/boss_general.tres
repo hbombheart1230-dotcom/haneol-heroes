@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="7_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="8_feel"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Resource" path="res://data/enemies/draw/manchuria_pool.tres" id="draw_pool"]
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
 script = ExtResource("2_attack")
@@ -230,6 +231,7 @@ cap_counts_group = false
 chase_speed = 170.0
 phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")

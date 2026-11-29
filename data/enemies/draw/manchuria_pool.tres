@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
+[ext_resource type="Resource" path="res://data/enemies/draw/manchuria/hoof_dust.tres" id="2_dust"]
+[ext_resource type="Resource" path="res://data/enemies/draw/manchuria/ring_riders.tres" id="3_ring"]
+[ext_resource type="Resource" path="res://data/enemies/draw/manchuria/arrow_rain.tres" id="4_rain"]
+[ext_resource type="Resource" path="res://data/enemies/draw/manchuria/push_spin.tres" id="5_spin"]
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("6_atk")]([ExtResource("2_dust"), ExtResource("3_ring"), ExtResource("4_rain"), ExtResource("5_spin")])
+draws = 0
+forbidden = PackedStringArray("control+control", "wall+pull", "wall+push", "root+multi", "field+field")
