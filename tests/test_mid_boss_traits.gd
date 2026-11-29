@@ -191,3 +191,39 @@ func test_stage_apply_hands_traits_to_spawner_by_level() -> void:
 	rc.difficulty_level = 2
 	StageApply.stage(m, st)
 	assert_int(m.spawner.mid_traits.count).is_equal(2)
+
+
+func test_stand_firm_raises_elite_armor_and_boss_gauge() -> void:
+	# 버티기는 비틀거림만: 정예(근접 대장)는 갑옷, 우두머리 급은 휘청 막대가 커진다 (체력·공격은 그대로).
+	var firm := load("res://data/enemies/traits/stand_firm.tres") as MidBossTraitData
+	var t: Array[MidBossTraitData] = [firm]
+	var ai := EnemyAIData.new()
+	ai.elite_armor_frac = 0.3
+	ai.boss_stagger_frac = 0.3
+	for tier in [HitReaction.Tier.ELITE, HitReaction.Tier.BOSS]:
+		var e: Enemy = auto_free(Enemy.new())
+		e.poise = EnemyPoise.new(tier, 1000, ai)
+		var before := maxf(e.poise.armor_max, e.poise.gauge_max)
+		assert_float(before).is_greater(0.0)
+		MidBossTraits.after_spawn(e, t)
+		assert_float(maxf(e.poise.armor_max, e.poise.gauge_max)).override_failure_message(str(tier)).is_equal_approx(before * firm.poise_mult, 0.01)
+		if tier == HitReaction.Tier.ELITE:
+			assert_float(e.poise.armor).is_equal_approx(e.poise.armor_max, 0.01)  # 처음엔 가득
+	assert_float(firm.poise_mult).is_greater(1.0)
+
+
+func test_binding_arrow_after_shooter_is_gone() -> void:
+	# 쏜 대장이 먼저 쓰러져 지워져도, 날아가던 화살은 오류 없이 느리게 한다.
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SHOOT
+	d.hit_slow = 0.6
+	d.hit_slow_time = 0.8
+	var a: EnemyArrow = auto_free(EnemyArrow.new())
+	a.setup(p, Vector2.ZERO, d)
+	var gone := Node.new()
+	a.shooter = gone
+	gone.free()
+	a.on_hit()
+	assert_float(p._swing_left).is_greater(0.0)

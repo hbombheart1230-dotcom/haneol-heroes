@@ -61,7 +61,7 @@ func step(delta: float) -> bool:
 ## 맞은 뒤: 발 묶는 화살이면 느리게 (버팀 CcGuard 따름).
 func on_hit() -> void:
 	if slow < 1.0 and slow_time > 0.0 and target:
-		target.apply_slow_control(shooter, slow_time, slow)
+		target.apply_slow_control(shooter if is_instance_valid(shooter) else null, slow_time, slow)  # 쏜 적이 먼저 쓰러졌어도 화살은 날아간다
 
 
 func _physics_process(delta: float) -> void:

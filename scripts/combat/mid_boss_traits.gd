@@ -110,7 +110,9 @@ static func after_spawn(e: Enemy, traits: Array[MidBossTraitData]) -> void:
 	var names := PackedStringArray()
 	for t in traits:
 		names.append(t.label)
-		if t.poise_mult != 1.0 and e.poise:
+		if t.poise_mult != 1.0 and e.poise:  # 버티기: 정예는 갑옷, 우두머리 급은 휘청 막대 (EnemyPoise가 등급에 따라 하나만 쓴다)
+			e.poise.armor_max *= t.poise_mult
+			e.poise.armor *= t.poise_mult
 			e.poise.gauge_max *= t.poise_mult
 	e.set_meta(&"trait_label", " · ".join(names))
 
