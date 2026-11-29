@@ -37,7 +37,8 @@ func test_empty_traits_is_noop() -> void:
 	var d := EnemyData.new()
 	assert_array(d.active_traits()).is_empty()
 	d.traits = [SCATTER]
-	assert_int(d.active_traits().size()).is_equal(1)
+	assert_int(d.active_traits().size()).is_equal(0)  # 보통(0)은 달려 있어도 꺼짐
+	assert_int(d.active_traits(1).size()).is_equal(1)
 
 
 func test_shipped_enemies_run_no_traits_at_normal() -> void:
@@ -69,5 +70,7 @@ func test_stage_trait_sets_load_with_korean_labels() -> void:
 	for f in DirAccess.get_files_at("res://data/enemies/traits"):
 		if f.ends_with(".tres"):
 			var t := load("res://data/enemies/traits/" + f) as EnemyTraitData
+			if t == null:
+				continue  # 같은 폴더의 중간 우두머리 성질 묶음(mid_boss_traits.tres) 등 다른 종류
 			assert_object(t).is_not_null()
 			assert_bool(t.label != "" and t.label.unicode_at(0) >= 0xAC00).is_true()
