@@ -187,10 +187,41 @@ chain_repeat = true
 follow_up = SubResource("Boss_charge3b")
 follow_gap = 0.5
 
+[sub_resource type="Resource" id="Boss_hook_cut"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+trigger_range = 260.0
+windup = 0.85
+radius = 240.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.8
+recovery = 0.9
+bypass_cap = true
+
+[sub_resource type="Resource" id="Boss_hook"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack"
+trigger_range = 480.0
+windup = 0.9
+length = 480.0
+width = 70.0
+damage = 12
+cooldown = 1.8
+recovery = 0.6
+bypass_cap = true
+min_range = 280.0
+follow_up = SubResource("Boss_hook_cut")
+follow_gap = 0.3
+pull_distance = 220.0
+pull_time = 0.3
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge"), SubResource("Boss_hook")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
 seal_label = "진격!"
@@ -200,7 +231,7 @@ seal_art = ExtResource("art_boss_phase_seal_1")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge"), SubResource("Boss_hook")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
@@ -231,7 +262,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone"), SubResource("Boss_charge"), SubResource("Boss_far_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone"), SubResource("Boss_charge"), SubResource("Boss_far_charge"), SubResource("Boss_hook")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {

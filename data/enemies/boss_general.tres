@@ -159,10 +159,37 @@ bypass_cap = true
 follow_up = SubResource("Gu_spin")
 follow_gap = 0.3
 
+[sub_resource type="Resource" id="Gu_shove_arrow"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack"
+trigger_range = 600.0
+windup = 0.9
+damage = 15
+cooldown = 1.8
+recovery = 0.7
+bypass_cap = true
+
+[sub_resource type="Resource" id="Gu_shove"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack2"
+trigger_range = 200.0
+windup = 0.9
+radius = 200.0
+damage = 15
+cooldown = 1.8
+recovery = 0.6
+bypass_cap = true
+follow_up = SubResource("Gu_shove_arrow")
+follow_gap = 0.35
+pull_time = 0.3
+push_distance = 200.0
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep_combo"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep_combo"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1"), SubResource("Gu_shove")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_chaser"), ExtResource("6_archer")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -172,7 +199,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1"), SubResource("Gu_shove")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_chaser"), ExtResource("5_chaser"), ExtResource("6_archer")])
 invuln_time = 1.8
@@ -203,7 +230,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep"), SubResource("Gu_chop"), SubResource("Gu_arrow_single")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep"), SubResource("Gu_chop"), SubResource("Gu_arrow_single"), SubResource("Gu_shove")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {

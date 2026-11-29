@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="8_feel"]
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="9_aura"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Resource" path="res://data/enemies/patch/cc_slime.tres" id="10_slime"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
@@ -162,10 +163,23 @@ bypass_cap = true
 follow_up = SubResource("Fr_tongue_follow")
 follow_gap = 0.4
 
+[sub_resource type="Resource" id="Fr_spit"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 420.0
+windup = 0.9
+radius = 100.0
+damage = 10
+cooldown = 1.6
+recovery = 0.8
+bypass_cap = true
+patch = ExtResource("10_slime")
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue_combo"), SubResource("Fr_cone"), SubResource("Fr_slam"), SubResource("Fr_tongue2_far")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue_combo"), SubResource("Fr_cone"), SubResource("Fr_slam"), SubResource("Fr_tongue2_far"), SubResource("Fr_spit")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_mouse"), ExtResource("6_hopper")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -175,7 +189,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue2"), SubResource("Fr_slam_combo"), SubResource("Fr_cone"), SubResource("Fr_tongue_far")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue2"), SubResource("Fr_slam_combo"), SubResource("Fr_cone"), SubResource("Fr_tongue_far"), SubResource("Fr_spit")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_mouse"), ExtResource("5_mouse"), ExtResource("6_hopper")])
 invuln_time = 1.8
@@ -211,7 +225,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_slam"), SubResource("Fr_tongue_far")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_slam"), SubResource("Fr_tongue_far"), SubResource("Fr_spit")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {
