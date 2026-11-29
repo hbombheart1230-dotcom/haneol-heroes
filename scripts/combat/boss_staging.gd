@@ -204,8 +204,8 @@ func _tick_rhythm(delta: float) -> void:
 	if _summon_left == INF or not is_instance_valid(boss) or boss.health.is_dead():
 		return
 	_summon_left -= delta
-	if _summon_left > 0.0 or (boss.attack and boss.attack.state != EnemyAttack.State.READY):
-		return
+	if _summon_left > 0.0 or (boss.attack and boss.attack.state != EnemyAttack.State.READY) or (chase and chase.busy()):
+		return  # 공격·따라붙는 내닫기 중엔 끝날 때까지 미룬다
 	_summon_left = feel.summon_every
 	var list := rhythm_list(boss)
 	if list.is_empty() or minion_count() >= feel.max_minions:
