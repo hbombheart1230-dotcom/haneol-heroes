@@ -59,7 +59,7 @@ func _land(at: Vector2, core: bool, i: int) -> int:
 		var id := en.get_instance_id()
 		if not core and _struck.has(id):
 			continue
-		if ctx.hit(en, dmg, core):
+		if ctx.hit(en, dmg, false):  # 멈춤은 큰 별의 core_stop 한 번만 (적마다 멈춤이 겹치지 않게)
 			n += 1
 			if not core:
 				_struck[id] = true
