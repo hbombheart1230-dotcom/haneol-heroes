@@ -90,11 +90,12 @@ func test_two_follow_up_traits_chain_without_touching_trait_data() -> void:
 	assert_object(_trait("trip").follow_up.follow_up).is_null()
 
 
-func test_summoner_calls_twice_as_often_and_hastes_allies() -> void:
+func test_summoner_calls_twice_as_often_and_drum_keeps_numbers() -> void:
 	var src := _d("khitan_shaman")
-	var nd := MidBossTraits.apply(src, [_trait("call_twice"), _trait("drum_haste")] as Array[MidBossTraitData])
+	var nd := MidBossTraits.apply(src, [_trait("call_twice"), _trait("drum_volley")] as Array[MidBossTraitData])
 	assert_float(nd.boss_feel.summon_every).is_equal_approx(src.boss_feel.summon_every * 0.5, 0.001)
-	assert_float(nd.aura.ally_speed_mult).is_greater_equal(1.4)
+	assert_object(nd.aura).is_same(src.aura)  # 북 박자는 속도를 올리지 않는다 (사용자 결정: 수치 그대로, 때만 맞춤)
+	assert_object(_trait("drum_volley").drum_volley).is_not_null()
 	assert_float(src.boss_feel.summon_every).is_equal(15.0)
 
 

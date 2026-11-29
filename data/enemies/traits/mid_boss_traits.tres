@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/binding_arrow.tres" id="r1"]
 [ext_resource type="Resource" path="res://data/enemies/traits/volley.tres" id="r2"]
 [ext_resource type="Resource" path="res://data/enemies/traits/back_off.tres" id="r3"]
-[ext_resource type="Resource" path="res://data/enemies/traits/drum_haste.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/enemies/traits/drum_volley.tres" id="s1"]
 [ext_resource type="Resource" path="res://data/enemies/traits/call_twice.tres" id="s2"]
 
 [resource]

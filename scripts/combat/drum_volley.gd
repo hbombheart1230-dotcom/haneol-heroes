@@ -1,0 +1,81 @@
+class_name DrumVolley
+extends Node
+## 북 박자 맞춰 일제히 치기 (DrumVolleyData): 북잡이 중간 우두머리의 자식 노드 — 북잡이와 함께 지워진다.
+## 박자마다 북소리 + 커지는 먹 고리, 마지막 박자에 둘레 잡몹이 한꺼번에 겨눔을 시작한다
+## (대형 FormationBrain과 같은 EnemyAttack.begin_windup — 몹마다 제 예고가 그대로 보인다). 닿지 않는 몹은 영웅 쪽으로 뛰어든다.
+
+var data: DrumVolleyData
+var drummer: Enemy
+var _wait := 0.0
+var _beat := 0  # 이번 묶음에서 친 박자 수 (0 = 쉬는 중)
+
+
+static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
+	var v := DrumVolley.new()
+	v.name = "DrumVolley"
+	v.data = d
+	v.drummer = e
+	v._wait = d.first_delay
+	e.add_child(v)
+	return v
+
+
+func _physics_process(delta: float) -> void:
+	tick(delta)
+
+
+## 한 틱 (시험에서 직접 부른다). 친 박자 번호(1부터)를 돌려준다, 없으면 0.
+func tick(delta: float) -> int:
+	if data == null or drummer == null or drummer.health.is_dead():
+		return 0
+	if drummer.is_stunned() or drummer.is_frozen():
+		_beat = 0  # 끊기면 처음부터 (반쯤 친 박자로 덤비지 않게)
+		_wait = maxf(_wait, data.beat_gap)
+		return 0
+	_wait -= delta
+	if _wait > 0.0:
+		return 0
+	_beat += 1
+	_ring(drummer.global_position, data.ring_radius * pow(data.ring_grow, _beat - 1), data.beat_color)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(data.sfx, 0.0, 1.0 + 0.08 * (_beat - 1))
+	var hit := _beat
+	if _beat >= data.beats:
+		strike()
+		_beat = 0
+		_wait = maxf(data.every - data.beat_gap * (data.beats - 1), data.beat_gap)
+	else:
+		_wait = data.beat_gap
+	return hit
+
+
+## 마지막 박자: 둘레 잡몹이 함께 덤빈다. 덤빈 몹 수.
+func strike() -> int:
+	var p := drummer.target as Player
+	if p == null or p.is_dead():
+		return 0
+	var n := 0
+	for node in drummer.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := node as Enemy
+		if n >= data.max_joiners:
+			break
+		if o == null or o == drummer or o.health.is_dead() or o.data == null or o.data.is_elite or o.data.is_boss:
+			continue
+		if o.global_position.distance_to(drummer.global_position) > data.radius or o.is_stunned() or o.attack == null:
+			continue
+		var reach := o.global_position.distance_to(p.global_position) <= o.attack.data.trigger_range
+		if reach:
+			if not o.attack.begin_windup(o.global_position, p):
+				continue  # 이미 치는 중
+		else:
+			o.apply_knockback((p.global_position - o.global_position).normalized() * data.pounce_impulse)
+		_ring(o.global_position, data.joiner_ring, data.final_color)
+		n += 1
+	return n
+
+
+func _ring(at: Vector2, r: float, c: Color) -> void:
+	var fb := Feedback.instance
+	if fb and fb.fx:
+		fb.fx.add_ring(at, r, data.ring_time, c)

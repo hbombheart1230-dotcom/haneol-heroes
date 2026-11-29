@@ -26,5 +26,5 @@ extends Resource
 @export var poise_mult: float = 1.0
 ## 주기 부르기 간격 배율 (0.5 = 두 배 자주, 1이면 그대로).
 @export var summon_every_mult: float = 1.0
-## 둘레 아군 빠르게 (북소리 재촉, 0이면 그대로). 장판(느리게)은 건드리지 않는다.
-@export var ally_speed_mult: float = 0.0
+## 북 박자 맞춰 일제히 치기 (북잡이, DrumVolley): 북 세 번 뒤 둘레 몹이 한꺼번에 덤빈다. 비면 없음.
+@export var drum_volley: DrumVolleyData

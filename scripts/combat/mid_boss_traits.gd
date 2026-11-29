@@ -99,17 +99,16 @@ static func apply(d: EnemyData, traits: Array[MidBossTraitData]) -> EnemyData:
 		if t.summon_every_mult != 1.0 and nd.boss_feel and nd.boss_feel.summon_every > 0.0:
 			nd.boss_feel = nd.boss_feel.duplicate()
 			nd.boss_feel.summon_every *= t.summon_every_mult
-		if t.ally_speed_mult > 0.0:
-			nd.aura = nd.aura.duplicate() if nd.aura else EnemyAuraData.new()
-			nd.aura.ally_speed_mult = maxf(nd.aura.ally_speed_mult, t.ally_speed_mult)
 	return nd
 
 
-## 나온 뒤: 비틀거림 막대, 머리 위 성질 이름 (EnemyNameTag).
+## 나온 뒤: 비틀거림 막대, 북 박자 (자식 노드 = 북잡이와 함께 지워짐), 머리 위 성질 이름 (EnemyNameTag).
 static func after_spawn(e: Enemy, traits: Array[MidBossTraitData]) -> void:
 	var names := PackedStringArray()
 	for t in traits:
 		names.append(t.label)
+		if t.drum_volley and e.get_node_or_null("DrumVolley") == null:
+			DrumVolley.attach(e, t.drum_volley)
 		if t.poise_mult != 1.0 and e.poise:  # 버티기: 정예는 갑옷, 우두머리 급은 휘청 막대 (EnemyPoise가 등급에 따라 하나만 쓴다)
 			e.poise.armor_max *= t.poise_mult
 			e.poise.armor *= t.poise_mult
