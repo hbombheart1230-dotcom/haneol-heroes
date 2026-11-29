@@ -42,6 +42,7 @@
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
+[ext_resource type="Resource" path="res://data/stages/zones/chochungdo_hop_feel.tres" id="hop_feel"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -157,6 +158,7 @@ unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_cc_mantis")
 waves = SubResource("Waves")
 zones = Array[ExtResource("z_script")]([SubResource("Zone_field"), SubResource("Zone_poppy"), SubResource("Zone_pond")])
+zone_hop = ExtResource("hop_feel")
 boss = ExtResource("e_cc_frog")
 card_art = ExtResource("p_watermelon")
 floor_base = Color(0.884, 0.746, 0.563, 1)
