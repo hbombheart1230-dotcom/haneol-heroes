@@ -144,6 +144,9 @@ func _hop() -> void:
 	_cam_smooth = cam0.position_smoothing_enabled if cam0 else true
 	p.set_physics_process(false)
 	p.halt()
+	var caster := main.get_node_or_null("Player/SkillCaster") as SkillCaster
+	if caster:
+		caster.cancel_runs()  # 남은 유성 등이 새 구역에서 늦게 치지 않게
 	_freeze_input(true)
 	var art := p.get_node_or_null("PlayerView") as Node2D
 	var pv := art as PlayerView

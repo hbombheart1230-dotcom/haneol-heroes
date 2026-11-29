@@ -136,7 +136,8 @@ func test_constellation_line_then_twinkle() -> void:
 	h.kit = SJ.kit.duplicate()
 	h.kit.skills_at_target = false
 	player.hero = h
-	var s: ConstellationSkill = SJ.kit.charge
+	var s: ConstellationSkill = SJ.kit.charge.duplicate()
+	s.shower = false  # 선·별빛만 본다 (유성우는 test_star_shower)
 	var pts := s.star_points(Vector2.ZERO, Vector2.RIGHT, s.star_count(1.0))
 	var e := _enemy_at(pts[0] * 0.5)
 	var got := _log(e)

@@ -40,11 +40,21 @@ func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: 
 
 
 ## 하늘에서 떨어지는 그림 (유성): from → to를 duration초 동안 점점 빠르게. angle_deg = 그림이 원래 날아가는 방향.
-func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size: float, angle_deg: float = 0.0) -> void:
+## 반환: 넣은 기록 (drop으로 지울 수 있다, tex가 없으면 빈 사전).
+func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size: float, angle_deg: float = 0.0) -> Dictionary:
 	if tex == null:
-		return
-	_fx.append({"kind": "fall", "tex": tex, "a": from, "b": to, "t": 0.0, "dur": maxf(duration, 0.01), "size": size,
-		"rot": (to - from).angle() - deg_to_rad(angle_deg), "color": Color.WHITE})
+		return {}
+	var rec := {"kind": "fall", "tex": tex, "a": from, "b": to, "t": 0.0, "dur": maxf(duration, 0.01), "size": size,
+		"rot": (to - from).angle() - deg_to_rad(angle_deg), "color": Color.WHITE}
+	_fx.append(rec)
+	return rec
+
+
+## add_fall 등이 돌려준 기록을 바로 지운다 (그만둔 유성: 구역을 넘은 뒤 그림만 떨어지지 않게).
+func drop(rec: Dictionary) -> void:
+	for i in range(_fx.size() - 1, -1, -1):
+		if is_same(_fx[i], rec):
+			_fx.remove_at(i)
 
 
 ## 피해 숫자 (B6): 위로 떠오르며 사라진다. style 0 = 보통 먹색, 1 = 큰 피해 인장색, 2 = 3타째 강타 금빛·가장 크게.

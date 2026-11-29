@@ -347,6 +347,12 @@ func tick(delta: float, time: float) -> void:
 				skill_cast.emit(entry[0], run.hits)
 
 
+func cancel_runs() -> void:  # 그만둘 수 있는 기술 진행만 그만둔다 (ZoneHop: 구역을 넘기 전)
+	for entry in _runs.duplicate():
+		if (entry[1] as SkillRun).cancel():
+			_runs.erase(entry)
+
+
 func _context() -> SkillContext:
 	var ctx := SkillContext.new()
 	ctx.player = player

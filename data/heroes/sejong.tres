@@ -26,6 +26,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="vs_sundial"]
 [ext_resource type="Resource" path="res://data/heroes/dash/sejong.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/meteor.png" id="fall_art"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_fall.png" id="star_fall"]
 [ext_resource type="Texture2D" path="res://assets/vfx/glyphs.png" id="ring_art"]
 [ext_resource type="Resource" path="res://data/heroes/charge/sejong.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/ui/portraits/sejong.png" id="portrait"]
@@ -121,6 +122,28 @@ vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_constellation")
 star_burst_vfx = ExtResource("vs_meteor")
+shower = true
+splash_radius = 110.0
+shower_damage_mult = 1.0
+shower_min_radius_mult = 0.6
+fall_art = ExtResource("star_fall")
+fall_size = 150.0
+fall_from = Vector2(220, -420)
+fall_angle_deg = 135.0
+fall_delay = 0.16
+shower_vfx = ExtResource("vs_meteor")
+star_shake = 0.12
+star_sfx = &"gugak_pyeon"
+star_pitch = 0.9
+star_pitch_step = 0.06
+core_radius_mult = 2.6
+core_damage_mult = 2.0
+core_fall_scale = 2.0
+core_delay = 0.14
+core_shake = 0.45
+core_stop = 0.06
+core_vfx_gain = 2
+core_sfx = Array[StringName]([&"gugak_jing", &"gugak_big"])
 aim_assist_deg = 80.0
 aim_assist_range = 600.0
 aim_fallback_nearest = true

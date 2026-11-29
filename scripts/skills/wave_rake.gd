@@ -126,6 +126,25 @@ func _add(en: Enemy, at: float, done: int, dmg: PackedInt32Array, push: PackedFl
 	_mult.append(en._damage_mult if en else 1.0)
 
 
+## 남은 타·연출을 모두 버리고 사라진다 (마무리 멈춤 없음: 세종 성좌진을 구역 넘기 전에 그만둘 때).
+func cancel() -> void:
+	_en.clear()
+	_next.clear()
+	_done.clear()
+	_gap.clear()
+	_tdir.clear()
+	_dmg.clear()
+	_push.clear()
+	_start.clear()
+	_mult.clear()
+	_fx_at.clear()
+	_fx_call.clear()
+	finale = false
+	wave_alive = false
+	set_physics_process(false)
+	queue_free()
+
+
 func _on_wave_gone() -> void:
 	wave_alive = false
 

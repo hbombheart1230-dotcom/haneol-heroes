@@ -14,6 +14,7 @@
 | `lightning.png` | 광개토 낙뢰·벽력돌파 | A vertical jagged lightning bolt striking down, golden-white core with orange glow, crackling side branches and electric sparks at the impact point. |
 | `quake.png` | 광개토 뇌진격·정복자 | A ground-shattering impact seen from above: radiating cracks, flying rock shards and bursting orange-gold flames in a circular shockwave. |
 | `meteor.png` | 세종 유성 | A flaming meteor falling diagonally with a long fire trail, molten rock core, orange and crimson flames, ember sparks. |
+| `star_fall.png` | 세종 성좌진 유성우 | (프롬프트 없음) `meteor.png`를 밝기 따라 금빛으로 다시 칠함 (붉은 기 뺌 — 인주는 적 위험 전용). 기술마다 그림 따로 (test_vfx_decals). |
 | `constellation.png` | 세종 성좌진 | Golden glowing stars connected by thin luminous lines forming a constellation, soft star dust and tiny sparkles. |
 | `glyphs.png` | 세종 정음진·적중 | Glowing golden Korean Hangul consonants ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ swirling in a circle, brush-written, with light trails (text allowed here). |
 | `sundial.png` | 세종 해시계 | A golden magic circle shaped like a sundial face seen from above, engraved hour marks and a gnomon shadow line, faint light rays. |
