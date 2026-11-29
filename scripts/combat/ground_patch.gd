@@ -23,8 +23,8 @@ static func lay(parent: Node, d: GroundPatchData, at: Vector2, p: Player, src: O
 	g.data = d
 	g.player = p
 	g.owner_id = src.get_instance_id()
-	g.z_index = -1  # 몸 아래
 	parent.add_child(g)
+	parent.move_child(g, 0)  # 몸 아래: 같은 z에서 먼저 그린다 (z -1이면 전장 바닥 Arena 밑에 깔려 안 보인다)
 	g.global_position = at
 	g.add_to_group(GROUP)
 	return g
