@@ -52,6 +52,51 @@ func test_walking_turn_at_hand_speed_is_not_a_dash() -> void:
 			assert_float(t.get_move_vector().x).is_less(0.0)  # 이미 왼쪽으로 걷는다
 
 
+## 걷다가 손가락을 가운데로 되돌려 잠깐(0.3초) 멈춘 뒤 튕기면: 걷던 기억은 끊겼으니 쉬운 기준으로 내닫는다 (독립 검토 지적).
+func test_rest_after_walking_then_flick_dashes() -> void:
+	var t := _make_input()
+	t.touch_down(0, Vector2(300, 600), 0.0)
+	var x := 300.0
+	var time := 0.0
+	for i in 20:  # 오른쪽으로 천천히 최고 속도까지
+		x += 6.0
+		time += 0.016
+		t.touch_move(0, Vector2(x, 600), time)
+	for i in 10:  # 가운데(앵커 쪽)로 천천히 되돌림
+		x -= 5.0
+		time += 0.016
+		t.touch_move(0, Vector2(x, 600), time)
+	time += 0.3  # 멈춤
+	t.touch_move(0, Vector2(x, 600), time)
+	var dashed := false
+	for i in 8:  # 1200px/s 튕김
+		x += 20.0
+		time += 0.016
+		dashed = dashed or t.touch_move(0, Vector2(x, 600), time) != Vector2.ZERO
+	assert_bool(dashed).is_true()
+
+
+## 기존 연속 내닫기(꺾어 다시 튕기기)도 새 값에서 그대로.
+func test_chain_flick_still_works_with_data() -> void:
+	var t := _make_input()
+	t.touch_down(0, Vector2(300, 600), 0.0)
+	var x := 300.0
+	var time := 0.2
+	var first := false
+	for i in 6:
+		x += 20.0
+		time += 0.016
+		first = first or t.touch_move(0, Vector2(x, 600), time) != Vector2.ZERO
+	assert_bool(first).is_true()
+	var y := 600.0
+	var second := false
+	for i in 6:  # 직각으로 꺾어 바로 다시 (연속 기준)
+		y -= 12.0
+		time += 0.016
+		second = second or t.touch_move(0, Vector2(x, y), time) != Vector2.ZERO
+	assert_bool(second).is_true()
+
+
 func test_flick_from_rest_still_dashes() -> void:
 	var t := _make_input()
 	t.touch_down(0, Vector2(300, 600), 0.0)

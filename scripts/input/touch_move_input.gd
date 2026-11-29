@@ -73,6 +73,7 @@ var _last_flick_dir: Vector2 = Vector2.ZERO
 ## 손가락이 최고 속도 거리 밖으로 나간 시각·마지막으로 밖에 있던 시각 (걷는 중이었는지, rest_ignores_full_push).
 var _full_since: float = INF
 var _full_push_time: float = -INF
+var _was_full := false
 ## 최근 샘플 [time, position] 목록 (flick_window 동안만 유지).
 var _samples: Array = []
 
@@ -123,6 +124,7 @@ func touch_down(index: int, pos: Vector2, time: float) -> bool:
 	_stroke_flick_time = -INF
 	_full_push_time = -INF
 	_full_since = INF
+	_was_full = false
 	_retouch_chain = time - _last_flick_time <= retouch_chain_window
 	_move_index = index
 	_anchor = pos
@@ -141,14 +143,20 @@ func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> 
 	var held := _anchor  # 따라붙기 전 앵커 (바깥으로 멀어졌는지 재는 기준)
 	var offset := _current - _anchor
 	var prev_t := float(_samples[_samples.size() - 2][0])
-	if (_samples[_samples.size() - 2][1] as Vector2).distance_to(_anchor) >= full_speed_radius:
-		_full_since = minf(_full_since, prev_t)  # 직전까지 최고 속도로 밀고 있었다 (= 걷는 중)
-		_full_push_time = prev_t  # (방향을 틀며 앵커 쪽을 지나도 걷던 중으로 본다: 처음 밀기 시작한 시각은 이 손가락 동안 남긴다)
+	var full := (_samples[_samples.size() - 2][1] as Vector2).distance_to(_anchor) >= full_speed_radius
+	if full:
+		if not _was_full:  # 안쪽에 있다가 다시 밀기 시작 (가운데로 돌아와 멈췄다가 튕김 = 새로 셈). 가만히 누르고 있는 동안은 이벤트가 없어도 이어진다
+			_full_since = prev_t
+		_full_push_time = prev_t  # 방향을 틀며 앵커 쪽을 잠깐(두 구간 안) 지나는 것은 이어서 밀던 것으로 본다 (walking 판정)
+	_was_full = full
 	if offset.length() > anchor_follow_radius:
 		_anchor = _current - offset.normalized() * anchor_follow_radius
 	var dir := _detect_flick(time, false, aiming, held)
 	if dir != Vector2.ZERO and reanchor_after_flick:
 		_anchor = _current
+		_full_since = INF  # 내닫은 뒤엔 걷던 기억도 새로
+		_full_push_time = -INF
+		_was_full = false
 		_samples.clear()
 		_push_sample(time, pos)
 	return dir
@@ -204,7 +212,8 @@ func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, h
 	var chained := (turned or retouch) and not aiming
 	# 걷는 중(판정 두 구간 안에 손가락이 최고 속도 거리 밖에 있었다)이면 멈춰 있었어도 쉬운 기준을 쓰지 않는다 (F2)
 	# 이번 튕김 안에서 처음 최고 속도 거리를 넘은 것(멈춰 있다가 바로 튕김)은 걷기가 아니다: 판정 두 구간보다 먼저부터 밀고 있었어야.
-	var walking := rest_ignores_full_push and time - _full_push_time <= flick_window * 2.0 		and _full_since <= time - flick_window * 2.0
+	var walking := rest_ignores_full_push and time - _full_push_time <= flick_window * 2.0
+	walking = walking and _full_since <= time - flick_window * 2.0
 	var easy := ((prev_speed < rest_speed and not walking) or chained) and not aiming
 	var need_dist := rest_min_distance if easy else move_min_distance
 	var need_speed := rest_min_speed if easy else move_min_speed
