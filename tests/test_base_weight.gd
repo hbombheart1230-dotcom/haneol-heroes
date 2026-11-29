@@ -12,13 +12,17 @@ func _hero(id: String) -> HeroData:
 	return load("res://data/heroes/%s.tres" % id) as HeroData
 
 
-## 기본 무게감(A)에서 −10~12% 내렸던 속도를 F2(사용자 2026-11-29, 테스터 "이동이 답답해 자꾸 대시만")에서 +15% 올렸다:
-## 지금 속도 = 그 내린 값 × 1.15 → 처음 값(OLD_SPEED)의 1~4% 안팎 (영웅 무게 순서는 아래 시험이 지킨다).
+## 기본 무게감(A)에서 −10~12% 내렸던 속도(305·265·295·295)를 F2(사용자 2026-11-29, 테스터 "이동이 답답해 자꾸 대시만")에서
+## +15% 올렸다: 정해진 값 그대로인지 본다 (영웅 무게 순서는 아래 시험이 지킨다).
+const F2_SPEED := {"yi_sun_sin": 351.0, "gwanggaeto": 305.0, "shin_saimdang": 339.0, "sejong": 339.0}
+const A_SPEED := {"yi_sun_sin": 305.0, "gwanggaeto": 265.0, "shin_saimdang": 295.0, "sejong": 295.0}
+
+
 func test_speed_after_f2_and_softer_stops() -> void:
 	for id in HEROES:
 		var h := _hero(id)
-		var ratio := h.move_speed / float(OLD_SPEED[id])
-		assert_float(ratio).override_failure_message(id).is_between(0.98, 1.05)
+		assert_float(h.move_speed).override_failure_message(id).is_equal(F2_SPEED[id])
+		assert_float(h.move_speed / float(A_SPEED[id])).override_failure_message(id).is_equal_approx(1.15, 0.006)
 		assert_float(h.move_decel_time).override_failure_message(id).is_greater_equal(0.08)
 		assert_float(h.move_speed / 120.0).override_failure_message(id).is_greater(2.0)  # 잡몹(120)보다 두 배 넘게 빠름
 
