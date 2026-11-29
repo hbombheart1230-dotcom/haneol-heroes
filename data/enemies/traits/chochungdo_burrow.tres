@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"chochungdo_burrow"
+kind = 2
+label = "파고들기"
+flank_range = 140.0
+flank_deg = 40.0

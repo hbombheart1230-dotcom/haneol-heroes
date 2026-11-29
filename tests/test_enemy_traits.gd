@@ -53,3 +53,21 @@ func test_trait_data_labels_are_korean() -> void:
 	for t in [SCATTER, SHIELD]:
 		assert_bool(t.label != "").is_true()
 		assert_bool(t.label.unicode_at(0) >= 0xAC00).is_true()
+
+
+func test_flank_bends_only_when_far() -> void:
+	var t := load("res://data/enemies/traits/chochungdo_burrow.tres") as EnemyTraitData
+	var dir := Vector2.RIGHT * 100.0
+	assert_vector(EnemyTraits.flank_dir(dir, 100.0, t, 1.0)).is_equal(dir)  # 가깝다: 곧장
+	var a := EnemyTraits.flank_dir(dir, 400.0, t, 1.0)
+	var b := EnemyTraits.flank_dir(dir, 400.0, t, -1.0)
+	assert_float(a.y * b.y).is_less(0.0)  # 마리마다 반대쪽으로 비낀다
+	assert_float(a.length()).is_equal_approx(dir.length(), 0.01)
+
+
+func test_stage_trait_sets_load_with_korean_labels() -> void:
+	for f in DirAccess.get_files_at("res://data/enemies/traits"):
+		if f.ends_with(".tres"):
+			var t := load("res://data/enemies/traits/" + f) as EnemyTraitData
+			assert_object(t).is_not_null()
+			assert_bool(t.label != "" and t.label.unicode_at(0) >= 0xAC00).is_true()

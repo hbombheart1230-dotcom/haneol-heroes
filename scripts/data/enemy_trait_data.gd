@@ -7,6 +7,7 @@ extends Resource
 enum Kind {
 	SCATTER,  ## 흩어짐 (졸병): 영웅 발밑에 4타 마무리 고리가 뜨면 갈라져 물러난다.
 	SHIELD_FRONT,  ## 방패막이 (중갑): 철포병이 겨누는 동안 그 앞으로 나와 선다.
+	FLANK,  ## 에돌기 (졸병·들쥐): 멀 땐 옆으로 비껴 다가와 한쪽에서만 몰리지 않는다.
 }
 
 @export var id: StringName = &""
@@ -29,3 +30,8 @@ enum Kind {
 @export var ally_radius: float = 600.0
 ## 자리에 닿았다고 보는 거리 (px): 이 안이면 선 채로 영웅을 본다.
 @export var hold_radius: float = 24.0
+@export_group("에돌기")
+## 영웅이 이 거리(px)보다 멀면 비껴 다가온다. 가까우면 곧장.
+@export var flank_range: float = 160.0
+## 비껴가는 각도(도). 마리마다 ±로 갈린다.
+@export var flank_deg: float = 35.0

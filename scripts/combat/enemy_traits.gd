@@ -13,6 +13,13 @@ static func scatter_dir(dir: Vector2, to_hero: Vector2, dist: float, cue: bool, 
 	return dir.lerp(away * maxf(dir.length(), 1.0), t.retreat_mix)
 
 
+## 에돌기: 영웅이 flank_range보다 멀면 dir을 ±flank_deg 비껴 가고, 가까우면 그대로. side = ±1.
+static func flank_dir(dir: Vector2, dist: float, t: EnemyTraitData, side: float) -> Vector2:
+	if dist <= t.flank_range or dir == Vector2.ZERO:
+		return dir
+	return dir.rotated(deg_to_rad(t.flank_deg) * side)
+
+
 ## 방패막이 자리: 아군 ally에서 영웅 쪽으로 gap만큼 앞.
 static func shield_goal(ally: Vector2, hero: Vector2, gap: float) -> Vector2:
 	var to := hero - ally
@@ -41,6 +48,9 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 				var to := e.target.global_position - e.global_position
 				var side := 1.0 if e.get_instance_id() % 2 == 0 else -1.0
 				out = scatter_dir(out, to.normalized(), to.length(), _finisher_cue(e.target), t, side)
+			EnemyTraitData.Kind.FLANK:
+				var to2 := e.target.global_position - e.global_position
+				out = flank_dir(out, to2.length(), t, 1.0 if e.get_instance_id() % 2 == 0 else -1.0)
 			EnemyTraitData.Kind.SHIELD_FRONT:
 				var ally := _aiming_ally(e, t)
 				if ally:
