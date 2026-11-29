@@ -234,15 +234,26 @@ func _draw_card(i: int, k: float) -> void:
 		UiStyle.text(self, UiStyle.TITLE_FONT, c + Vector2(-s * 0.5, s * 0.17), name_part.left(1), int(s * 0.45),
 			Color(u.color.darkened(0.3), k), s, Color(0, 0, 0, 0.0), 0)
 	var pair := pair_of(u)
-	if pair:  # 고르면 짝이 맞는 패: 금실 테두리 + 패 아래 "짝: …"
+	if pair:  # 고르면 짝이 맞는 패: 금실 테두리 + 패 바로 아래 "짝: …" (패 폭 안, 화면 안)
 		draw_rect(r.grow(5.0), Color(UiStyle.GOLD, k), false, 3.0)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x - 20, r.end.y + 34), "짝: " + pair.title, desc_px,
-			Color(UiStyle.GOLD, k), r.size.x + 40, Color(0, 0, 0, 0.9 * k), 5)
+		var line := "짝: " + pair.title
+		var px := fit_px(line, r.size.x, desc_px)
+		var y := minf(r.end.y + 10.0 + px, _vp().y - 8.0)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, y), line, px, Color(UiStyle.GOLD, k), r.size.x,
+			Color(0, 0, 0, 0.9 * k), 5)
 	for it in UpgradeCardLayout.rows(self, u, r):
 		var col: Color = it["color"]
 		var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
 		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(col, k), it["width"],
 			Color(0, 0, 0, (0.9 if big else 0.8) * k), 6 if big else 5)
+
+
+## 한 줄이 width 안에 들어가는 글자 크기 (px_max에서 줄여 간다, 최소 14).
+func fit_px(line: String, width: float, px_max: int) -> int:
+	var px := px_max
+	while px > 14 and UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width - 8.0:
+		px -= 1
+	return px
 
 
 ## 이 패를 고르면 맞는 강화 패 짝 (없으면 null). 큰 변형 고르기에는 없다.

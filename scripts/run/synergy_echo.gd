@@ -50,13 +50,13 @@ class EchoRun extends SkillRun:
 	func tick(delta: float) -> bool:
 		if finished:
 			return true
+		if _ctx.player == null or not is_instance_valid(_ctx.player) or _ctx.player.is_dead():
+			finished = true  # 기다리는 중이든 휘감는 중이든 영웅이 쓰러지면 멈춘다
+			return true
 		if _run == null:
 			_wait -= delta
 			if _wait > 0.0:
 				return false
-			if _ctx.player == null or not is_instance_valid(_ctx.player) or _ctx.player.is_dead():
-				finished = true
-				return true
 			var c := SkillContext.new()  # 새 판: 마무리 칼 박힘 등 원래 시전 상태를 나누지 않는다
 			c.player = _ctx.player
 			c.world = _ctx.world

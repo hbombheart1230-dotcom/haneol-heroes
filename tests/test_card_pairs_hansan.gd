@@ -123,3 +123,38 @@ func test_banner_queue_one_at_a_time() -> void:
 	assert_str(b.current.title).is_equal(SURGE.title)
 	SynergyState.reset()
 	assert_int(SynergyState.announce.size()).is_equal(0)
+
+
+## Codex a7f168cb: 휘감는 중에 영웅이 쓰러지면 이어 치기가 멈춘다.
+func test_echo_stops_when_hero_dies_mid_sweep() -> void:
+	SynergyState.refresh(YI.upgrade_pool, {&"counter_power": 1, &"haeryong_finish": 1})
+	var tap: SkillDef = YI.kit.tap
+	var near := _enemy(Vector2(80, 0))
+	var list := [near]
+	for a in 24:  # 둘레를 빙 둘러 많이 (휘감기가 여러 프레임에 걸치게)
+		list.append(_enemy(Vector2(100, 0).rotated(TAU * a / 24.0)))
+	SynergyState.on_cast(_ctx(YI.kit.counter, list), 0.0)
+	var echo := SynergyState.on_cast(_ctx(tap, list), 0.0)
+	var e := SURGE.effect as SynergyEcho
+	for i in int(e.echo_delay / DT) + 2:  # 휘감기 시작
+		echo.tick(DT)
+	assert_bool(echo.finished).is_false()
+	player.health.damage(player.health.current)
+	var hp: Array[int] = []
+	for en: Enemy in list:
+		hp.append(en.health.current)
+	assert_bool(echo.tick(DT)).is_true()
+	for i in list.size():
+		assert_int(list[i].health.current).is_equal(hp[i])
+
+
+## Codex a7f168cb: "짝: …" 줄은 패 폭 안에 들어간다 (가장 긴 짝 이름도).
+func test_pair_line_fits_card_width() -> void:
+	var cards := UpgradeCards.new()
+	add_child(auto_free(cards))
+	for hero in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		for syn: SynergyDef in (load("res://data/heroes/%s.tres" % hero) as HeroData).upgrade_pool.synergies:
+			var line := "짝: " + syn.title
+			var px := cards.fit_px(line, cards.card_size.x, cards.desc_px)
+			assert_float(UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x).is_less_equal(cards.card_size.x - 8.0)
+			assert_int(px).is_greater_equal(18)
