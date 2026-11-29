@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 
 const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
 ## 씨앗 셋 (정예 변종·등장 자리가 달라진다): 길이는 세 판 평균으로 비교.
-const SEEDS := [11, 23, 37]
+## HH_SEEDS=6이면 씨앗 여섯 (균형 확정용 재기).
+static var SEEDS: Array = [11, 23, 37, 41, 53, 67] if OS.get_environment("HH_SEEDS") == "6" else [11, 23, 37]
 var _runs := {}
 
 
@@ -35,10 +36,10 @@ func test_every_stage_reaches_the_boss_without_stalling() -> void:
 			var r: Dictionary = await _run(id, s, false)
 			var line := StageSim.stage_line("%s seed %d no-contact" % [id, s], r)
 			assert_bool(r["boss"]).override_failure_message(line).is_true()
-			assert_int((r["cleared"] as Array).size()).override_failure_message(line).is_equal(4)  # 물결 넷 (그 뒤 보스)
+			var st: StageTheme = load("res://data/stages/%s.tres" % id)
+			assert_int((r["cleared"] as Array).size()).override_failure_message(line).is_equal(st.waves.waves.size())  # 물결 다 (한산 배 옮기기 6, 나머지 4), 그 뒤 보스
 			assert_float(r["stall"]).override_failure_message(line).is_less(1.0)  # 숨 고르기 뒤 다음 물결이 바로
 			assert_int(r["blocked"]).override_failure_message(line).is_equal(0)  # 장애물 속 등장 없음
-			var st: StageTheme = load("res://data/stages/%s.tres" % id)
 			var planned := 2  # 정예(중간 보스) + 보스
 			for w: WaveData in st.waves.waves:
 				planned += w.enemies.size()
@@ -79,9 +80,21 @@ func _mean(id: String) -> Array:
 	var d := 0.0
 	for s in SEEDS:
 		var r: Dictionary = await _run(id, s, false)
-		t += r["time"] - maxf(r["mid_time"], 0.0) if r["boss"] else 300.0
+		t += _wave_time(r) - maxf(r["mid_time"], 0.0) if r["boss"] else 300.0
 		d += r["damage"] / hp
 	return [t / SEEDS.size(), d / SEEDS.size()]
+
+
+## 길이는 1~4물결이 끝난 때까지 잰다: 한산은 배 옮기기로 6물결이지만 다른 세 전장은 4물결 구조라
+## 한산도 같은 분량(1~4물결)만 견준다 (만주 84.1s가 한산 6물결 전체 131.7의 0.65 밑으로 떨어진 것은 분량 차이).
+## 다른 세 전장도 구역 넘기(물결 6)를 받으면 COMPARE_WAVES를 빼고 r["time"] 전체 비교로 되돌린다.
+## 받는 피해 몫은 나눌 수 없어 한산도 판 전체 (단언은 각 전장 < 0.6이라 한산 값은 기록용).
+const COMPARE_WAVES := 4
+
+
+static func _wave_time(r: Dictionary) -> float:
+	var c: Array = r["cleared"]
+	return float(c[COMPARE_WAVES - 1]) if c.size() >= COMPARE_WAVES else float(r["time"])
 
 
 func test_same_seed_same_run() -> void:
