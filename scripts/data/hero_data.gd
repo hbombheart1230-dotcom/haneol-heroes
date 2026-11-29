@@ -55,11 +55,16 @@ extends Resource
 @export var dash_dir: DashDirData
 ## 치는 내닫기·피하는 내닫기를 보기에 나누기 (자세·칼 궤적·잔상·금테, DashLookData). 비면 예전 대시 그림.
 @export var dash_look: DashLookData
+## 내닫기 흔적: 지나간 길의 먹 붓 획 + 영웅 결 조각 (PlayerGroundFx). 비면 없음.
+@export var dash_trail: DashTrailData
 
 @export_group("무게감 (보이는 무게, 조작은 그대로)")
 ## 발밑 먹 그림자: 몸 반지름 배율·속 진하기.
 @export var shadow_scale: float = 1.15
 @export var shadow_alpha: float = 0.34
+## 달리기 동작 재생 배율 (발이 땅에 붙게): 디딘 발이 뒤로 가는 빠르기 = 실제 이동 빠르기가 되는 값.
+## 1보다 크게 재면 다리가 몸보다 빨리 돌아 허공을 걷는 듯하다 (F3, tools/shots/walk_probe.gd로 잰다).
+@export var run_anim_scale: float = 1.0
 ## 대시 착지: 눌림(발 기준 가로·세로 배율)·되돌아오는 시간(초)·그림 멈칫(초, 이동은 그대로)·먹 튐 방울 수·흔들림·화면 밀림(px).
 @export var land_squash: Vector2 = Vector2(1.1, 0.88)
 @export var land_time: float = 0.12

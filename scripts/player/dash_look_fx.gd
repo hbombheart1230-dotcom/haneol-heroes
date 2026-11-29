@@ -15,6 +15,8 @@ var _tex: Array[Texture2D] = []
 var _next: int = 0
 var _gap_left: float = 0.0
 var _start := Vector2.ZERO
+## 구운 칸을 3D 화면 판 크기로 늘리는 배율 (구운 칸으로 바꿨을 때만 1이 아님).
+var _baked_scale := 1.0
 
 
 func _init(p: Player = null, s: AnimatedSprite2D = null) -> void:
@@ -73,12 +75,30 @@ func _leave(count: int) -> void:
 	if sprite == null or sprite.sprite_frames == null:
 		return
 	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if tex is ViewportTexture:  # 실시간 3D: 화면 판은 늘 지금 자세라 잔상이 몸에 겹쳐 안 보인다 → 구운 내닫기 칸 (F3)
+		tex = _baked_frame(tex)
 	if tex == null:
 		return
 	_next = (_next + 1) % maxi(count, 1)
 	_pos[_next] = player.global_position
 	_age[_next] = 0.0
 	_tex[_next] = tex
+
+
+## 구운 시트의 내닫기 칸 (지금 바라보는 쪽), 3D 화면 판 크기에 맞춰 늘린 그림. 없으면 null.
+func _baked_frame(live: Texture2D) -> Texture2D:
+	var sheet := player.hero.sprite_sheet if player.hero else null
+	var d := DashLook.data(player)
+	if sheet == null or d == null:
+		return null
+	var anim := String(d.evade_anim) if sheet.has_anim(String(d.evade_anim)) else "run"
+	var name := StringName("%s_%d" % [anim, sheet.dir_index(player.facing)])
+	var sf := sheet.shared_sprite_frames()
+	if not sf.has_animation(name):
+		return null
+	var at := sf.get_frame_texture(name, clampi(d.evade_frame, 0, sf.get_frame_count(name) - 1))
+	_baked_scale = live.get_size().x / maxf(at.get_size().x, 1.0)
+	return at
 
 
 func live_count() -> int:
@@ -96,9 +116,10 @@ func _draw() -> void:
 		if _age[i] < 0.0 or _tex[i] == null:
 			continue
 		var k := 1.0 - _age[i] / maxf(d.afterimage_life, 0.001)
+		var sc := sprite.scale * (_baked_scale if not (_tex[i] is ViewportTexture) else 1.0)  # 구운 칸은 3D 판 크기로
 		var size := _tex[i].get_size()
 		var at := to_local(_pos[i]) - to_local(player.global_position) + sprite.position + sprite.offset \
-			- (size * 0.5 if sprite.centered else Vector2.ZERO) * sprite.scale
-		draw_set_transform(at, 0.0, sprite.scale)
+			- (size * 0.5 if sprite.centered else Vector2.ZERO) * sc
+		draw_set_transform(at, 0.0, sc)
 		draw_texture(_tex[i], Vector2.ZERO, Color(d.afterimage_color, d.afterimage_alpha * k * k))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

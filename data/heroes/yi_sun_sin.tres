@@ -41,6 +41,7 @@
 [ext_resource type="Resource" path="res://data/heroes/combo_lock/yi_sun_sin.tres" id="combo_lock"]
 [ext_resource type="Resource" path="res://data/campaigns/yi_sun_sin.tres" id="campaign"]
 [ext_resource type="Resource" path="res://data/heroes/dash_look/yi_sun_sin.tres" id="dash_look"]
+[ext_resource type="Resource" path="res://data/heroes/dash_trail/yi_sun_sin.tres" id="dash_trail"]
 
 [sub_resource type="Resource" id="Attack_yi"]
 script = ExtResource("2_attack")
@@ -240,6 +241,7 @@ max_dash_charges = 4
 dash_recharge_time = 1.1
 shadow_scale = 1.1
 shadow_alpha = 0.3
+run_anim_scale = 0.69
 land_squash = Vector2(1.06, 0.92)
 land_time = 0.1
 land_hold = 0.02
@@ -256,6 +258,7 @@ major_pool = ExtResource("10_major")
 level_up = ExtResource("lv_up")
 dash_style = ExtResource("dash_style")
 dash_look = ExtResource("dash_look")
+dash_trail = ExtResource("dash_trail")
 charge_marker = ExtResource("charge_marker")
 blade_bite = ExtResource("blade_bite")
 dash_dir = ExtResource("dash_dir")

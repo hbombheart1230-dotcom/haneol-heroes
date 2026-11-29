@@ -117,6 +117,15 @@ extends Resource
 @export var enemy_shadow_alpha: float = 0.26
 @export var enemy_shadow_alpha_big: float = 0.42
 @export var enemy_shadow_big_radius: float = 34.0
+## 우두머리 그림자: 크기·진하기 배율 (큰 적 진하기에 곱함, F3 "우두머리는 더 크고 진하게").
+@export var boss_shadow_scale: float = 1.3
+@export var boss_shadow_alpha: float = 1.25
+## 먹 번짐 그림자 (Ink.weight_shadow): 세로 납작함, 옅은 가장자리 크기·진하기, 진한 속 크기·진하기 (반지름·진하기 배율).
+@export var shadow_squash: float = 0.42
+@export var shadow_soft_scale: float = 1.5
+@export var shadow_soft_alpha: float = 0.6
+@export var shadow_core_scale: float = 0.8
+@export var shadow_core_alpha: float = 1.0
 ## 달리기 ↔ 대기 전환 문턱 (최고 속도 대비). 들어갈 때와 나올 때를 다르게 해 깜빡임 방지.
 @export var run_enter: float = 0.2
 @export var run_exit: float = 0.08

@@ -45,6 +45,7 @@
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/stages/zones/chochungdo_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/vfx/step/chochung_step_fx.tres" id="step_fx"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -191,3 +192,4 @@ prop_inset = 300.0
 walk_area = PackedVector2Array(-870, -1370, 870, -1370, 870, 1370, -870, 1370)
 map_blockers = PackedVector3Array(-732, -1035, 201, -386, -990, 100, 671, -1035, 201, 817, -762, 128, -769, -306, 164, -824, -51, 128, 708, -270, 201, 817, 86, 109, -742, 888, 191, -477, 1025, 128, 653, 970, 146, 836, 1153, 146, 635, 1298, 109, -824, 1153, 109)
 solid_props = PackedStringArray("screen_cockscomb", "screen_cucumber", "screen_eggplant", "screen_poppy", "screen_watermelon", "rock_a", "rock_b", "inkstone")
+step_fx = ExtResource("step_fx")

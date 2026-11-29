@@ -40,6 +40,7 @@
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/stages/zones/manchuria_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/vfx/step/manchuria_step_fx.tres" id="step_fx"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -178,3 +179,4 @@ prop_inset = 260.0
 walk_area = PackedVector2Array(-870, -1370, 870, -1370, 870, 1370, -870, 1370)
 map_blockers = PackedVector3Array(-695, -1275, 187, -363, -1400, 166, 799, -1213, 228, 457, -1134, 93, 892, -570, 124, -923, -736, 135, -1006, -435, 93, 934, 156, 145, 892, 436, 93, -881, 820, 124, -622, 913, 83, -612, 1120, 73, -944, 1276, 145, 799, 1110, 228, 342, 1276, 145, 965, 1338, 166)
 solid_props = PackedStringArray("cart", "rack", "rock_sharp", "rocks_big")
+step_fx = ExtResource("step_fx")
