@@ -5,6 +5,8 @@ extends Resource
 ## 밤바다 갑판(어두운 남색)에서 먹색은 묻히므로 획은 한지·금빛 쪽 밝은 색, 먹은 밑 번짐·테로만.
 
 enum Look { CHEVRON, BRUSH_ARROW, STEPS, BANNER }
+## 붓 발자국 끝 넘는 자리 획: 물결(배·바다) / 흙먼지(들판·목책) / 돌계단(궁궐 마당·월대) / 풀(풀숲).
+enum Spot { WAVES, DUST, STAIRS, GRASS }
 
 ## CHEVRON = 예전 꺾쇠 / BRUSH_ARROW = 먹 붓 화살 획 / STEPS = 붓 발자국·물결 획 / BANNER = 깃발 소품.
 @export var look: Look = Look.CHEVRON
@@ -26,7 +28,10 @@ enum Look { CHEVRON, BRUSH_ARROW, STEPS, BANNER }
 @export var step_size: float = 40.0
 @export var step_side: float = 26.0
 @export var step_flow: float = 0.8
-## 난간 자리 물결 획 길이(px)·굵기(px)·줄 수.
+## 넘는 자리 획 종류 (그 땅에 맞게)와 색.
+@export var spot: Spot = Spot.WAVES
+@export var spot_color: Color = Color(0.94, 0.9, 0.8, 0.95)
+## 넘는 자리 획 길이(px)·굵기(px)·줄 수.
 @export var wave_length: float = 220.0
 @export var wave_thick: float = 30.0
 @export var wave_rows: int = 2

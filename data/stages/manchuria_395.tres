@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://data/stages/looks/manchuria_camp.tres" id="look_camp"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
+[ext_resource type="Resource" path="res://data/stages/zones/manchuria_hop_feel.tres" id="hop_feel"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -147,6 +148,7 @@ unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_elite")
 waves = SubResource("Waves")
 zones = Array[ExtResource("z_script")]([SubResource("Zone_field"), SubResource("Zone_palisade"), SubResource("Zone_camp")])
+zone_hop = ExtResource("hop_feel")
 boss = ExtResource("e_boss")
 card_art = ExtResource("p_flags")
 subtitle = "광개토대왕릉비에 새겨진 비려 정벌의 전장"

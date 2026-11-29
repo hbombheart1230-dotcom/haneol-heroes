@@ -70,7 +70,7 @@ static func _steps(c: CanvasItem, m: ZoneHopMarkData, feel: ZoneHopFeel, at: Vec
 		_dab(c, p, dir, r, Color(m.stroke_color, m.stroke_color.a * a), float(i) * 1.7)
 		if lit > 0.5:
 			_dab(c, p, dir, r * 0.4, Color(m.core_color, lit))
-	_waves(c, m, end, dir, t)
+	_spot_mark(c, m, end, dir, t)
 	return at
 
 
@@ -82,17 +82,54 @@ static func _dab(c: CanvasItem, p: Vector2, dir: Vector2, r: float, col: Color, 
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 난간 자리 물결 획 (넘어갈 쪽에 가로로 몇 줄, 천천히 출렁).
-static func _waves(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, dir: Vector2, t: float) -> void:
+## 넘는 자리 획 (그 땅에 맞게: ZoneHopMarkData.spot).
+static func _spot_mark(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, dir: Vector2, t: float) -> void:
+	match m.spot:
+		ZoneHopMarkData.Spot.DUST:
+			_rows(c, m, at, dir, t, InkPaint.STREAK, 4.0)
+		ZoneHopMarkData.Spot.STAIRS:
+			_stairs(c, m, at, dir)
+		ZoneHopMarkData.Spot.GRASS:
+			_grass(c, m, at, dir, t)
+		_:
+			_rows(c, m, at, dir, t, InkPaint.WAVE, 10.0)
+
+
+## 가로 붓 획 몇 줄 (물결 = ink_wave 천천히 출렁, 흙먼지 = ink_streak 마른 붓 살짝 흔들림).
+static func _rows(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, dir: Vector2, t: float, tex: Texture2D, sway: float) -> void:
 	var side := dir.orthogonal()
 	for k in m.wave_rows:
-		var p := at + dir * (k * m.wave_thick * 1.1) + side * sin(t * 2.0 + k) * 10.0
+		var p := at + dir * (k * m.wave_thick * 1.1) + side * sin(t * 2.0 + k) * sway
 		var a := 0.95 - k * 0.3
+		var w := m.wave_length * (1.0 - k * 0.15)
 		c.draw_set_transform(p, side.angle(), Vector2.ONE)
-		var r := Rect2(-m.wave_length * 0.5, -m.wave_thick * 0.5, m.wave_length, m.wave_thick)
-		c.draw_texture_rect(InkPaint.WAVE, r.grow(6.0), false, Color(m.ink_color, m.ink_color.a * a))
-		c.draw_texture_rect(InkPaint.WAVE, r, false, Color(m.stroke_color, m.stroke_color.a * a))
+		var r := Rect2(-w * 0.5, -m.wave_thick * 0.5, w, m.wave_thick)
+		c.draw_texture_rect(tex, r.grow(6.0), false, Color(m.ink_color, m.ink_color.a * a))
+		c.draw_texture_rect(tex, r, false, Color(m.spot_color, m.spot_color.a * a))
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 돌계단: 화면 가로로 위로 갈수록 짧아지는 붓 획 세 층 (밑 먹 그림자). 넘는 자리 바로 앞(아래)에서 시작한다.
+static func _stairs(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, _dir: Vector2) -> void:
+	var side := Vector2.RIGHT
+	for k in 3:
+		var p := at + Vector2.DOWN * ((2 - k) * m.wave_thick * 0.9)
+		var hw := m.wave_length * (0.5 - k * 0.1)
+		Ink.stroke(c, p - side * hw + Vector2(3, 6), p + side * hw + Vector2(3, 6), m.wave_thick * 0.7, Color(m.ink_color, m.ink_color.a * 1.2))
+		Ink.stroke(c, p - side * hw, p + side * hw, m.wave_thick * 0.6, Color(m.spot_color, m.spot_color.a * (1.0 - k * 0.2)))
+
+
+## 풀: 넘는 자리를 따라 위로 치켜 그은 풀잎 획 (바람에 살랑).
+static func _grass(c: CanvasItem, m: ZoneHopMarkData, at: Vector2, dir: Vector2, t: float) -> void:
+	var side := dir.orthogonal()
+	var n := 9
+	for i in n:
+		var f := float(i) / (n - 1) - 0.5
+		var base := at + side * f * m.wave_length
+		var h := m.wave_thick * (1.6 + 0.6 * sin(i * 2.3))
+		var lean := Vector2(sin(t * 2.0 + i) * 6.0 + f * 18.0, 0)
+		Ink.stroke(c, base + Vector2(3, 4), base + Vector2.UP * h + lean + Vector2(3, 4), 9.0, Color(m.ink_color, m.ink_color.a))
+		Ink.stroke(c, base, base + Vector2.UP * h + lean, 7.0, m.spot_color)
 
 
 ## (다) 깃발 소품: 난간 자리에 붓으로 그린 깃대와 펄럭이는 금빛 깃발 (영웅 앞엔 짧은 붓 화살 하나).
