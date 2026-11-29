@@ -139,9 +139,13 @@ func test_patch_cap_removes_oldest() -> void:
 	var e := _enemy(Vector2(300, 0), d)
 	e.target = p
 	var made: Array[GroundPatch] = []
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	holder.add_child(Node2D.new())  # 다른 아이가 있어도 (장판은 맨 앞에 끼워 넣는다) 깐 차례로 지운다
 	for i in 3:
-		made.append(GroundPatch.lay(self, d.patch, Vector2(i * 300, 0), p, e))
-	assert_bool(made[0].is_queued_for_deletion()).is_true()
+		made.append(GroundPatch.lay(holder, d.patch, Vector2(i * 300, 0), p, e))
+	assert_bool(made[0].is_queued_for_deletion()).is_true()  # 가장 먼저 깐 것
+	assert_bool(made[1].is_queued_for_deletion()).is_false()
 	assert_bool(made[2].is_queued_for_deletion()).is_false()
 	for g in made:
 		g.queue_free()

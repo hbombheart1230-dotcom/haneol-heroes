@@ -7,6 +7,9 @@ const GROUP := &"ground_patch"
 var data: GroundPatchData
 var player: Player
 var owner_id := 0
+## 깐 차례 (상한을 넘으면 가장 작은 것부터 지운다).
+var born := 0
+static var _count := 0
 var _age := 0.0
 
 
@@ -17,9 +20,12 @@ static func lay(parent: Node, d: GroundPatchData, at: Vector2, p: Player, src: O
 		var g := n as GroundPatch
 		if g and g.owner_id == src.get_instance_id() and not g.is_queued_for_deletion():
 			mine.append(g)
+	mine.sort_custom(func(x: GroundPatch, y: GroundPatch) -> bool: return x.born < y.born)  # 나무 순서가 아니라 깐 순서 (move_child로 앞에 넣으므로)
 	while mine.size() >= maxi(d.cap, 1):
 		mine.pop_front().queue_free()
+	_count += 1
 	var g := GroundPatch.new()
+	g.born = _count
 	g.data = d
 	g.player = p
 	g.owner_id = src.get_instance_id()
