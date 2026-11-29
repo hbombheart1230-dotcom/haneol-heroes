@@ -98,8 +98,10 @@ func test_locked_reason_fits_the_expedition_button() -> void:
 		sel.open(h, p, _all())
 		var line := sel.locked_line()
 		assert_str(line).contains(h.display_name)
-		var w := UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, StageSelect.SUB_PX).x
-		assert_float(w).override_failure_message(line).is_less_equal(sel.expedition_rect().size.x - 16.0)
+		var box := UiStyle.BODY_FONT.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_CENTER,
+			sel.expedition_rect().size.x - 16.0, StageSelect.SUB_PX)
+		var one := UiStyle.BODY_FONT.get_height(StageSelect.SUB_PX)
+		assert_float(box.y).override_failure_message(line).is_less_equal(one * 2.0 + 1.0)  # 두 줄 안에 (원정 단추는 난이도 단추 때문에 좁다)
 
 
 ## 다시 켜면 마지막 영웅의 전장 목록 → "영웅 고르기" → 영웅 고르기 (네 영웅 모두 고를 수 있음) → 고른 영웅의 전장 목록.
