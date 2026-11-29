@@ -3,8 +3,6 @@ extends GdUnitTestSuite
 ## 영웅별 무게 차이 (순신 날렵 · 광개토 묵직 · 세종·사임당 중간). 대시 거리·충전 수·플릭 기준은 그대로.
 
 const HEROES := ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]
-## 바꾸기 전 이동 속도 (근거 비교용).
-const OLD_SPEED := {"yi_sun_sin": 340.0, "gwanggaeto": 300.0, "shin_saimdang": 330.0, "sejong": 330.0}
 const DT := 1.0 / 60.0
 
 
