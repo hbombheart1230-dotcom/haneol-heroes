@@ -63,6 +63,36 @@ func test_button_queues_pair_lines_only_when_story_on() -> void:
 	assert_int(b.pair_queue.pending()).is_equal(0)
 
 
+func _button() -> HomeSummonButton:
+	var b: HomeSummonButton = auto_free(HomeSummonButton.new())
+	b.main = auto_free(_FakeMain.new())
+	b.rules.home = load("res://data/heroes/sejong.tres")
+	b.data = b.rules.data  # _ready 없이 쓰므로 직접
+	GameSettings.story_enabled = true
+	b._start_pair_lines()
+	return b
+
+
+func test_button_shows_pair_lines_one_after_another() -> void:
+	var b := _button()
+	b._next_pair_line()
+	assert_str(b.line).is_equal(HeroPairLines.get_default().lines_for(&"yi_sun_sin", &"sejong")[0])
+	assert_float(b._line_left).is_greater(0.0)
+	var first := b.line
+	b._next_pair_line()  # 앞 줄이 아직 떠 있으면 다음 줄은 기다린다
+	assert_str(b.line).is_equal(first)
+
+
+func test_turning_story_off_mid_fight_stops_pair_lines() -> void:
+	var b := _button()
+	b.line = ""
+	b._line_left = 0.0
+	GameSettings.story_enabled = false
+	b._next_pair_line()
+	assert_str(b.line).is_empty()
+	assert_int(b.pair_queue.pending()).is_equal(0)
+
+
 class _FakeMain extends Node:
 	var player = _FakePlayer.new()
 

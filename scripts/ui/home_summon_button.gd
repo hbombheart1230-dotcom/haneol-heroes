@@ -137,6 +137,9 @@ func _start_pair_lines() -> void:
 
 ## 지금 줄이 끝났으면 다음 짝 말을 띄운다 (마지막 줄은 주인이 물러난 뒤).
 func _next_pair_line() -> void:
+	if not GameSettings.story_enabled:  # 싸움 중에 이야기를 끄면 남은 짝 말도 접는다
+		pair_queue.clear()
+		return
 	if _line_left > 0.0 or pair_queue.pending() == 0:
 		return
 	var here := ally != null and is_instance_valid(ally) and ally.active()
@@ -199,7 +202,8 @@ func _process(delta: float) -> void:
 	if not _begun and main.state.is_playing() and not main.waiting_pick:
 		begin()
 	_hint_left = maxf(_hint_left - delta, 0.0)
-	_line_left = maxf(_line_left - delta, 0.0)
+	if shown() and not get_tree().paused:  # 고르기·멈춤 중에는 줄이 안 보이게 지나가지 않는다
+		_line_left = maxf(_line_left - delta, 0.0)
 	_next_pair_line()
 	_flash = maxf(_flash - delta, 0.0)
 	queue_redraw()

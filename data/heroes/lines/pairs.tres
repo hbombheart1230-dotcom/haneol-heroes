@@ -55,7 +55,7 @@ lines = PackedStringArray("대왕이여, 글자도 하나의 창이 된다오.",
 script = ExtResource("2_entry")
 guest_id = &"shin_saimdang"
 owner_id = &"sejong"
-lines = PackedStringArray("그림과 글은 한 뿌리라, 함께 쓰고 그립시다.", "전하의 글자 위에 꽃을 얹겠어요.", "한 폭의 기록이 되었구려.")
+lines = PackedStringArray("그림과 글은 한 뿌리라, 함께 쓰고 그립시다.", "전하의 글자 위에 꽃을 얹겠나이다.", "한 폭의 기록이 되었구려.")
 
 [sub_resource type="Resource" id="p9"]
 script = ExtResource("2_entry")
@@ -67,13 +67,13 @@ lines = PackedStringArray("장군님, 이 그림 속에선 먹이 방패가 되�
 script = ExtResource("2_entry")
 guest_id = &"gwanggaeto"
 owner_id = &"shin_saimdang"
-lines = PackedStringArray("대왕님, 풀벌레도 천둥 앞엔 숨을 죽이네요.", "작은 것도 놓치지 않겠다. 맡겨라.", "든든한 한 획이었어요.")
+lines = PackedStringArray("대왕이시여, 풀벌레도 천둥 앞엔 숨을 죽이네요.", "작은 것도 놓치지 않겠다. 맡겨라.", "든든한 한 획이었어요.")
 
 [sub_resource type="Resource" id="p11"]
 script = ExtResource("2_entry")
 guest_id = &"sejong"
 owner_id = &"shin_saimdang"
-lines = PackedStringArray("전하, 글자 곁에 꽃 한 송이 보태도 될까요.", "좋소. 그림이 글을 살리는구려.", "또 한 폭이 이어졌네요.")
+lines = PackedStringArray("전하, 글자 곁에 꽃 한 송이 보태도 되겠사옵니까.", "좋소. 그림이 글을 살리는구려.", "또 한 폭이 이어졌사옵니다.")
 
 [resource]
 script = ExtResource("1_set")
