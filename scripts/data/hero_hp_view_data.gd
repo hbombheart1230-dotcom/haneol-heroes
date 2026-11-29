@@ -13,8 +13,8 @@ static var _cached: HeroHpViewData
 @export var hold_time: float = 2.2
 @export var fade_time: float = 0.6
 ## 띠를 그리는 방식: 발 중심에서 아래로 얼마, 크기.
-@export var offset_y: float = 46.0
-@export var size: Vector2 = Vector2(96, 11)
+@export var offset_y: float = 50.0
+@export var size: Vector2 = Vector2(132, 17)
 ## 채워지는 속도 (초당 비율): 회복 10%가 눈에 보이게 천천히, 깎인 자국은 조금 더 빨리 줄어든다.
 @export var rise_speed: float = 0.35
 @export var fall_speed: float = 0.6
@@ -26,9 +26,9 @@ static var _cached: HeroHpViewData
 @export_range(0.0, 1.0, 0.01) var low_below: float = 0.3
 @export var breath_period: float = 2.2
 ## 가장 옅을 때·짙을 때 투명도 (예고를 가리지 않게 낮게), 가장자리 깊이 (화면 짧은 쪽의 비율).
-@export var edge_alpha_min: float = 0.12
-@export var edge_alpha_max: float = 0.42
-@export var edge_depth: float = 0.26
+@export var edge_alpha_min: float = 0.2
+@export var edge_alpha_max: float = 0.6
+@export var edge_depth: float = 0.3
 @export var edge_color: Color = Color(0.03, 0.03, 0.05)
 ## 켜지고 꺼질 때 걸리는 시간 (초).
 @export var edge_ease: float = 0.5
