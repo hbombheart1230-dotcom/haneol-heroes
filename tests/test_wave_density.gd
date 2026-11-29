@@ -24,6 +24,7 @@ func test_every_stage_uses_plan_d_density() -> void:
 		assert_int(st.waves.alive_cap_add).override_failure_message(id).is_equal(8)
 		assert_float(st.waves.spawn_stagger).override_failure_message(id).is_equal_approx(0.06, 0.0001)
 		assert_float(st.waves.elite_clear_heal).override_failure_message(id).is_equal(0.0)
+		assert_float(st.waves.wave_clear_heal).override_failure_message(id).is_equal_approx(0.1, 0.0001)  # 물결마다 10% (테스터 의견)
 
 
 func test_cap_add_raises_wave_and_stage_cap() -> void:
@@ -48,6 +49,7 @@ func test_heal_only_after_elite_wave_and_only_when_on() -> void:
 	h.max = 100
 	h.current = 40
 	r.index = 1
+	ws.wave_clear_heal = 0.0
 	assert_int(WaveBreath.on_cleared(r, h)).is_equal(0)  # 꺼짐
 	ws.elite_clear_heal = 0.25
 	r.index = 0
@@ -55,4 +57,21 @@ func test_heal_only_after_elite_wave_and_only_when_on() -> void:
 	r.index = 1
 	assert_int(WaveBreath.on_cleared(r, h)).is_equal(25)
 	assert_int(h.current).is_equal(65)
+	h.free()
+
+
+func test_every_cleared_wave_heals_a_tenth_and_elite_wave_adds_its_own() -> void:
+	var ws := _wave_set([8, 8], 1)
+	var r := WaveRunner.new(ws)
+	var h := Health.new()
+	h.max = 100
+	h.current = 50
+	r.index = 0
+	assert_int(WaveBreath.on_cleared(r, h)).is_equal(10)  # 기본 10%
+	assert_int(h.current).is_equal(60)
+	ws.elite_clear_heal = 0.25
+	r.index = 1
+	assert_int(WaveBreath.on_cleared(r, h)).is_equal(35)  # 10% + 중간 우두머리 몫 25%
+	h.current = 95
+	assert_int(WaveBreath.on_cleared(r, h)).is_equal(5)  # 넘치는 만큼은 안 센다
 	h.free()

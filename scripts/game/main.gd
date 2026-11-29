@@ -104,6 +104,7 @@ func _ready() -> void:
 		spawner.boss_spawned.connect(func(_b: Enemy) -> void: music_cue(&"boss"))
 		spawner.hold_check = is_choosing  # 물결 모드: 강화 고르는 동안 다음 물결을 기다린다
 		spawner.breather.connect(_on_breather)
+		spawner.wave_healed.connect(_on_wave_healed)
 		ZoneHop.attach(self)  # 구역 건너뛰기 (무대 zones가 둘 이상일 때만, hold_check를 이어 받는다)
 	if hud:
 		hud.state = state
@@ -312,6 +313,13 @@ func _on_breather(slowmo: bool) -> void:
 		if hud:
 			hud.cards_used(LevelRules.used(levels.gains))
 		_offer_next()
+
+
+## 물결을 깨서 회복했다: 쓰러진 적 자리가 아니라 영웅 위에 먹은 것처럼 띄운다 (물약과 같은 연출).
+func _on_wave_healed(amount: int) -> void:
+	var fx := get_node_or_null("RewardFx") as RewardFx
+	if fx and player:
+		fx.pickup(player.global_position, BreakableField.POTION_COLOR, "+%d" % amount, "체력 회복")
 
 
 ## 물결 모드인지: 싸움 중엔 고르지 않고 숨 고르기에서 적립 카드를 고른다 (횟수는 break_picks, 단계 수는 pick_gain).

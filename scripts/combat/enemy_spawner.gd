@@ -51,6 +51,8 @@ signal horde_started(kind: int)
 signal breather(slowmo: bool)
 ## 물결이 곧 시작된다 (번호 0부터, 우두머리 물결 제외): 패 고르기가 끝나 숨 고르기가 다시 흐르는 때, 적 등장 전에.
 signal wave_announce(index: int, elite: bool)
+## 물결을 깨서 체력이 회복됐다 (회복한 양, 0보다 클 때만): Main이 회복 표시를 띄운다.
+signal wave_healed(amount: int)
 var _announced: int = -1
 
 ## 물결 모드 (무대 데이터 StageTheme.waves). null이면 시간 따라 계속 나오는 지금 방식.
@@ -274,7 +276,9 @@ func _tick_waves(delta: float) -> void:
 			wave_announce.emit(nxt, WaveTrack.kinds(waves.data)[nxt] == WaveTrack.Kind.ELITE)
 	match waves.tick(delta, alive_count() + _warnings + (1 if finale_playing() else 0), hold):
 		WaveRunner.Event.CLEARED:
-			WaveBreath.on_cleared(waves, target.get("health") as Health if target else null)
+			var healed := WaveBreath.on_cleared(waves, target.get("health") as Health if target else null)
+			if healed > 0:
+				wave_healed.emit(healed)
 			breather.emit(true)
 		WaveRunner.Event.BOSS:
 			spawn_boss()

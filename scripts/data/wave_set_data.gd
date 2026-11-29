@@ -31,6 +31,8 @@ extends Resource
 @export var alive_cap_add: int = 0
 ## 중간 우두머리 물결(정예·무리)을 깬 뒤 최대 체력의 이 비율만큼 회복 (우두머리 앞 숨 고르기): 0 = 꺼짐.
 @export var elite_clear_heal: float = 0.0
+## 물결을 깰 때마다 최대 체력의 이 비율만큼 회복 (테스터 의견 0.4.3, 난이도와 무관하게 같은 값): 0 = 꺼짐. 중간 우두머리 물결이면 elite_clear_heal이 더해진다.
+@export_range(0.0, 1.0, 0.01) var wave_clear_heal: float = 0.1
 
 @export_group("우두머리 부르기")
 ## 우두머리·중간 우두머리가 부르는 그 전장의 원거리 대형 (비면 부르지 않음). 사용자 0.4.3 "보스전에서 왕창 부르는 거, 중간 보스도 몇 번".
