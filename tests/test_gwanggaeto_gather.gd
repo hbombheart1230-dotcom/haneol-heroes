@@ -108,7 +108,7 @@ func test_boss_barely_moves_and_zero_radius_is_old_behaviour() -> void:
 	s.gather_radius = 0.0
 	var e := _enemy_at(Vector2(150, 140))
 	assert_int(s.gather(ctx, Vector2.ZERO, Vector2(300, 0))).is_equal(0)
-	assert_float(e.knockback.length()).is_equal(0.0)
+	assert_bool(e.launch.active()).is_false()  # 끌기는 launch로 간다
 
 
 func test_brace_halves_damage_then_wears_off() -> void:
