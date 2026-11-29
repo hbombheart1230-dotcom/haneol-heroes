@@ -172,6 +172,10 @@ func _skill_arts(d: SkillDef) -> Array:
 			out.append(v.decal)
 		if v and v.strip:
 			out.append(v.strip)
+	for prop in ["shower_vfx", "star_burst_vfx"]:  # 기술이 따로 쥔 터짐 (세종 성좌진 유성우·북두칠성)
+		var v: SkillVfxData = d.get(prop) if prop in d else null
+		if v and v.decal:
+			out.append(v.decal)
 	for prop in ["wave_art", "fall_art", "ring_art"]:
 		if prop in d and d.get(prop):
 			out.append(d.get(prop))

@@ -357,3 +357,24 @@ func test_shower_burst_is_gold_and_light_ink() -> void:
 	assert_float(v.ground_color.a).is_less_equal(0.15)
 	assert_float(v.ground_size).is_less_equal(150.0)
 	assert_float(sk.shower_ring_time).is_greater(0.0)
+
+
+## 화면 안으로 당기기는 가운데 별만: 마지막 별(겨눈 적)은 화면 가장자리 밖이어도 그 자리 그대로.
+func test_view_clamp_keeps_last_star() -> void:
+	var sk := (load(HERO) as HeroData).kit.charge.duplicate() as ConstellationSkill
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	await get_tree().process_frame
+	var ctx := SkillContext.new()
+	ctx.player = p
+	var c := cam.get_screen_center_position()
+	var out := c + Vector2(100000, 0)
+	var pts := sk.in_view(ctx, PackedVector2Array([out, out]))
+	assert_float(pts[0].x).is_less(out.x)  # 가운데 별은 화면 안으로
+	assert_vector(pts[1]).is_equal(out)  # 마지막 별은 그대로

@@ -106,7 +106,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	return run
 
 
-## 별들을 보이는 화면 안 (aim_view_margin만큼 안쪽)으로. 카메라가 없으면 그대로.
+## 별들을 보이는 화면 안 (aim_view_margin만큼 안쪽)으로. 카메라가 없으면 그대로. 마지막 별은 겨눈 적 자리 그대로 (가장자리 적도 맞게).
 func in_view(ctx: SkillContext, pts: PackedVector2Array) -> PackedVector2Array:
 	var vp := ctx.player.get_viewport() if ctx.player and ctx.player.is_inside_tree() else null
 	var cam := vp.get_camera_2d() if vp else null
@@ -114,7 +114,7 @@ func in_view(ctx: SkillContext, pts: PackedVector2Array) -> PackedVector2Array:
 		return pts
 	var half := vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin
 	var c := cam.get_screen_center_position()
-	for i in pts.size():
+	for i in pts.size() - 1:
 		pts[i] = pts[i].clamp(c - half.maxf(0.0), c + half.maxf(0.0))
 	return pts
 
