@@ -4,6 +4,7 @@
  - 한 번에 하나만 만든다 (O_EXCL). 동시에 둘이 잡을 수 없다.
  - 자기 pid가 적힌 잠금만 지운다 (멈춘 남의 프로세스가 나중에 남의 잠금을 지우거나 덮어쓰지 않게).
  - 남의 잠금은 until(유닉스초·HH:MM)을 읽을 수 있고 30분 넘게 지났고 잠금에 적힌 pid가 죽었고 gdUnit 프로세스가 하나도 없을 때만 치운다. 못 읽으면 살아 있다고 본다.
+ - 빠른 걷기: 이 도구가 쓴 잠금(`by=gdunit_lock` 표지)만, 적힌 pid가 죽었고 파일이 2분 넘게 묵었고 Godot 시험 프로세스가 없으면 기한을 기다리지 않고 치운다 (죽은 실행이 잠금을 2시간 넘게 쥐고 모두를 멈춘 일, 2026-11-29). 손으로 쓴 잠금(굽기·내보내기 등)은 위 규칙 그대로.
  - 부모 셸이 죽으면(고아) 스스로 끝낸다. 끝날 때 Godot 자식 나무를 taskkill /T로 다 끝낸다.
  - STOP 파일이 생기면 몇 초 안에 멈춘다.
 """
@@ -12,11 +13,20 @@ import os, re, subprocess, sys, threading, time
 HOLD_SECS = 7800  # 한 번 잡는 기한 (until)
 STALE_SECS = 1800
 BEAT_SECS = 600
+DEAD_PID_SECS = 120  # 도구 잠금의 pid가 죽었을 때 이만큼 묵으면 낡은 것 (막 쓰고 죽은 직후 오판을 피할 여유)
+TOOL_MARK = "by=gdunit_lock"
 
 
 def _read(path):
     with open(path, encoding="utf-8", errors="replace") as f:
         return f.read()
+
+
+def _age(path):
+    try:
+        return time.time() - os.path.getmtime(path)
+    except OSError:
+        return 0.0
 
 
 def parse_until(txt, now=None):
@@ -65,6 +75,17 @@ def kill_tree(pid):
             pass
 
 
+def godot_tests_running():
+    """GdUnit(GdUnitCmdTool 포함)이나 res://tests를 돌리는 Godot 프로세스 수 (빠른 걷기 전에 본다). win32 밖에서는 0."""
+    if sys.platform != "win32":
+        return 0
+    ps = ("@(Get-CimInstance Win32_Process -Filter \"Name like 'Godot%'\" | "
+          "Where-Object { $_.CommandLine -match 'GdUnit|res://tests' }).Count")
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout
+    digits = re.sub(r"\D", "", out)
+    return int(digits) if digits else 0
+
+
 def gdunit_running():
     """GdUnitCmdTool을 돌리는 Godot 프로세스 수 (남의 잠금이 정말 죽은 것인지 볼 때)."""
     if sys.platform != "win32":
@@ -101,7 +122,7 @@ class Lock:
     # --- 잠금 ---
     def line(self):
         until = int(time.time()) + HOLD_SECS
-        return "%s %s %s pid=%d until=%d" % (self.owner, self.note, time.strftime("%Y-%m-%dT%H:%M:%S"), os.getpid(), until)
+        return "%s %s %s pid=%d until=%d %s" % (self.owner, self.note, time.strftime("%Y-%m-%dT%H:%M:%S"), os.getpid(), until, TOOL_MARK)
 
     def owned_by_me(self):
         try:
@@ -124,6 +145,9 @@ class Lock:
             txt = _read(self.path)
         except OSError:
             return False
+        m = re.search(r"(?<![\w])pid=(\d+)", txt)
+        if m and TOOL_MARK in txt.split() and not pid_alive(int(m.group(1))) and _age(self.path) > DEAD_PID_SECS:
+            return godot_tests_running() == 0  # 도구 잠금, 쥔 실행이 죽었다 — 기한을 기다리지 않는다
         until = parse_until(txt)
         if until is None or time.time() - until <= STALE_SECS:
             return False  # 기한을 못 읽거나 아직 기한 안 (30분 여유 포함)

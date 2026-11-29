@@ -86,6 +86,46 @@ class LockTest(unittest.TestCase):
         finally:
             gdunit_lock.gdunit_running = orig
 
+    def _dead_pid(self):
+        p = subprocess.Popen([sys.executable, "-c", "pass"])
+        p.wait()
+        return p.pid
+
+    def _write_aged(self, text, age):
+        with open(self.path, "w") as f:
+            f.write(text)
+        t = time.time() - age
+        os.utime(self.path, (t, t))
+
+    def test_dead_tool_lock_is_cleared_before_its_until(self):
+        """2026-11-29: 죽은 parallel_gdunit가 until까지 잠금을 쥐어 모든 세션이 1시간 반 멈췄다."""
+        dead = self._dead_pid()
+        fresh_until = time.time() + 7000
+        orig = gdunit_lock.godot_tests_running
+        try:
+            gdunit_lock.godot_tests_running = lambda: 0
+            a = self.mk()
+            self._write_aged("parallel_gdunit (full 4) t pid=%d until=%d by=gdunit_lock\n" % (dead, fresh_until), 300)
+            self.assertTrue(a._stale())  # 도구 잠금 + pid 죽음 + 5분 묵음 → 바로 치운다
+            self._write_aged("parallel_gdunit (full 4) t pid=%d until=%d by=gdunit_lock\n" % (dead, fresh_until), 10)
+            self.assertFalse(a._stale())  # 막 쓰인 잠금은 아직 둔다
+            self._write_aged("parallel_gdunit (full 4) t pid=%d until=%d by=gdunit_lock\n" % (os.getpid(), fresh_until), 300)
+            self.assertFalse(a._stale())  # 쥔 pid가 살아 있다
+            self._write_aged("bake session pid=%d until=%d\n" % (dead, fresh_until), 300)
+            self.assertFalse(a._stale())  # 손 잠금은 표지가 없으니 until 규칙 그대로
+            self._write_aged("bake session pid=%d until=%d note=by=gdunit_lockish\n" % (dead, fresh_until), 300)
+            self.assertFalse(a._stale())  # 표지는 낱말 하나로 맞아야 한다
+            gdunit_lock.godot_tests_running = lambda: 1
+            self._write_aged("parallel_gdunit (full 4) t pid=%d until=%d by=gdunit_lock\n" % (dead, fresh_until), 300)
+            self.assertFalse(a._stale())  # Godot 시험이 아직 돈다
+            gdunit_lock.godot_tests_running = lambda: 0
+            a.acquire()  # 기다리는 쪽이 실제로 치우고 잡는다
+            self.assertTrue(a.owned_by_me())
+            self.assertIn("by=gdunit_lock", open(self.path).read().split())
+            a.release()
+        finally:
+            gdunit_lock.godot_tests_running = orig
+
     def test_kill_tree_ends_the_child(self):
         p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
         gdunit_lock.kill_tree(p.pid)
