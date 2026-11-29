@@ -32,6 +32,8 @@ extends SkillDef
 ## 유성 하나가 터지는 반경(px, 성장 배율 받음)과 피해 (damage × 배율, 별자리 하나에서 적마다 한 번).
 @export var splash_radius: float = 110.0
 @export var shower_damage_mult: float = 1.0
+## 모은 만큼 유성 반경: 바로 놓으면 splash_radius × 이 값, 다 모으면 splash_radius 그대로 (다 모음이 확실히 넓게).
+@export var shower_min_radius_mult: float = 0.6
 ## 떨어지는 그림·크기(px, 성장 배율 받음)·떨어지기 시작하는 자리(별 기준)·그림 방향(도)·별이 박힌 뒤 떨어지기까지(초).
 @export var fall_art: Texture2D
 @export var fall_size: float = 150.0
@@ -46,7 +48,7 @@ extends SkillDef
 @export var star_pitch: float = 0.9
 @export var star_pitch_step: float = 0.06
 @export_subgroup("큰 별 (다 모았을 때만)")
-@export var core_radius_mult: float = 1.8
+@export var core_radius_mult: float = 2.6
 @export var core_damage_mult: float = 2.0
 @export var core_fall_scale: float = 2.0
 ## 마지막 유성 뒤 큰 별까지 더 기다리는 시간(초), 흔들림, 멈춤(초), 그림 강화 단계 더함, 소리 (징 + 큰 국악 한 타).
@@ -88,7 +90,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if to.length() > 1.0:
 			dir = to.normalized()
 			far = maxf(to.length(), reach * 0.45)
-	var run := StarChainRun.new(self, ctx, star_points(from, dir, star_count(charge), far), _is_full(charge))
+	var run := StarChainRun.new(self, ctx, star_points(from, dir, star_count(charge), far), _is_full(charge), charge)
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
 
@@ -141,13 +143,14 @@ class StarChainRun extends SkillRun:
 	var shower: StarShower = null
 	var full := false
 
-	func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, p_full: bool = false) -> void:
+	func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, p_full: bool = false,
+			p_charge: float = 1.0) -> void:
 		skill = p_skill
 		ctx = p_ctx
 		pts = p_pts
 		full = p_full
 		if p_skill.shower:
-			shower = StarShower.new(p_skill, p_ctx)
+			shower = StarShower.new(p_skill, p_ctx, p_charge)
 		prev = p_ctx.player.global_position
 		if p_skill.twinkle_hits > 1:
 			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx)

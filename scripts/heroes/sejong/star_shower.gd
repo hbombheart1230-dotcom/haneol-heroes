@@ -9,11 +9,14 @@ var ctx: SkillContext
 ## 떨어질 것들: {at, left, core, i}.
 var _falls: Array[Dictionary] = []
 var _struck := {}
+## 모은 만큼 유성 반경 배율 (shower_min_radius_mult ~ 1).
+var radius_mult := 1.0
 
 
-func _init(p_skill: ConstellationSkill, p_ctx: SkillContext) -> void:
+func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, charge: float = 1.0) -> void:
 	skill = p_skill
 	ctx = p_ctx
+	radius_mult = lerpf(p_skill.shower_min_radius_mult, 1.0, clampf(charge, 0.0, 1.0))
 
 
 ## 별 i가 박힌 자리 위로 유성 하나 (fall_delay초 뒤 떨어짐).
@@ -49,7 +52,7 @@ func tick(delta: float) -> int:
 
 
 func _land(at: Vector2, core: bool, i: int) -> int:
-	var r := skill.splash_radius * (skill.core_radius_mult if core else 1.0)
+	var r := skill.splash_radius * (skill.core_radius_mult if core else radius_mult)
 	var dmg := roundi(skill.damage * (skill.core_damage_mult if core else skill.shower_damage_mult))
 	var n := 0
 	for en in ctx.enemies_in_radius(at, r):
