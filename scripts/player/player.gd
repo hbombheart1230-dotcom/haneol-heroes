@@ -162,6 +162,14 @@ func apply_control(src: Object, offset: Vector2, seconds: float) -> bool:
 	return true
 
 
+## 적 제어(발 묶는 화살)로 seconds초 mult배 느리게. 버팀 중 다른 적이면 안 걸리고 false (CcGuard).
+func apply_slow_control(src: Object, seconds: float, mult: float) -> bool:
+	if not cc_guard.take(src, seconds, Feedback.feel_data().cc_guard_time):
+		return false
+	slow_for(seconds, mult)
+	return true
+
+
 ## 근접 적중 반동: offset(px)만큼 seconds초(기본 = CombatFeelData.recoil_time) 동안 밀린다. 개구리 혀 끌어당기기도.
 func apply_recoil(offset: Vector2, seconds: float = -1.0) -> void:
 	var t := maxf(seconds if seconds > 0.0 else Feedback.feel_data().recoil_time, 0.001)

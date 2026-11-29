@@ -21,6 +21,10 @@ static func draw(e: Enemy) -> void:
 		UiStyle.text(e, UiStyle.TITLE_FONT, Vector2(-180, y), e.data.display_name, px,
 			BOSS_COLOR if boss else UiStyle.GOLD, 360.0, Color(0, 0, 0, 0.9), 8)
 		y -= px + 4.0
+	var traits := String(e.get_meta(&"trait_label", ""))
+	if traits != "":  # 중간 우두머리 성질 (어려움 이상, MidBossTraits)
+		UiStyle.text(e, UiStyle.TITLE_FONT, Vector2(-120, y), traits, AFFIX_PX, UiStyle.GOLD, 240.0, Color(0, 0, 0, 0.75), 5)
+		y -= AFFIX_PX + 2.0
 	if e.affix and e.affix.label != "":
 		UiStyle.text(e, UiStyle.TITLE_FONT, Vector2(-60, y), e.affix.label, AFFIX_PX, e.affix.rim_color, 120.0,
 			Color(0, 0, 0, 0.75), 5)

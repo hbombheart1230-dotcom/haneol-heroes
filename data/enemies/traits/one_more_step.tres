@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MidBossTraitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mid_boss_trait_data.gd" id="1_trait"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="Follow"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"attack"
+trigger_range = 400.0
+windup = 0.8
+length = 360.0
+width = 90.0
+damage = 15
+cooldown = 1.6
+recovery = 0.9
+
+[resource]
+script = ExtResource("1_trait")
+label = "한 발 더"
+follow_up = SubResource("Follow")
+follow_gap = 0.3

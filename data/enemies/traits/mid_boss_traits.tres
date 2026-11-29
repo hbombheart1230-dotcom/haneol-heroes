@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MidBossTraitPool" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mid_boss_trait_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/mid_boss_trait_data.gd" id="2_trait"]
+[ext_resource type="Resource" path="res://data/enemies/traits/trip.tres" id="m1"]
+[ext_resource type="Resource" path="res://data/enemies/traits/one_more_step.tres" id="m2"]
+[ext_resource type="Resource" path="res://data/enemies/traits/stand_firm.tres" id="m3"]
+[ext_resource type="Resource" path="res://data/enemies/traits/binding_arrow.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/enemies/traits/volley.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/enemies/traits/back_off.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/enemies/traits/drum_haste.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/enemies/traits/call_twice.tres" id="s2"]
+
+[resource]
+script = ExtResource("1_pool")
+melee = Array[ExtResource("2_trait")]([ExtResource("m1"), ExtResource("m2"), ExtResource("m3")])
+ranged = Array[ExtResource("2_trait")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3")])
+summoner = Array[ExtResource("2_trait")]([ExtResource("s1"), ExtResource("s2")])
+summoner_ids = PackedStringArray("khitan_shaman", "waegun_drummer", "jurchen_horn", "cc_beetle_drummer")
