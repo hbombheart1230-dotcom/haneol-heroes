@@ -64,9 +64,38 @@ func test_palisade_plants_four_posts_across_with_the_hero_in_a_gap_and_they_leav
 	EnemyActions.plant(e, e.attack.data)
 	var posts := sp.get_children().filter(func(c: Node) -> bool: return c is Enemy and (c as Enemy).data.id == &"gyeongbok_palisade")
 	assert_int(posts.size()).is_equal(4)
+	var side := e.attack.aim_dir.orthogonal()
+	var offs: Array[float] = []
 	for post: Enemy in posts:
-		assert_float(post.global_position.distance_to(p.global_position)).is_greater(post.data.body_radius + 30.0)  # 영웅 위에 서지 않는다
-	assert_int(sp.get_children().filter(func(c: Node) -> bool: return c is Lifetime).size()).is_equal(4)
+		assert_float(post.data.lifetime).is_equal(6.0)
+		var off := post.global_position - p.global_position
+		assert_float(absf(off.dot(e.attack.aim_dir))).is_less(1.0)  # 영웅 자리를 가로지르는 한 줄
+		offs.append(off.dot(side))
+	offs.sort()
+	for i in 3:
+		assert_float(offs[i + 1] - offs[i]).is_equal_approx(150.0, 1.0)
+	assert_float(offs[1]).is_equal_approx(-75.0, 1.0)  # 영웅은 가운데 틈 (양옆 75)
+	assert_float(offs[2]).is_equal_approx(75.0, 1.0)
+	var lives := sp.get_children().filter(func(c: Node) -> bool: return c is Lifetime)
+	assert_int(lives.size()).is_equal(4)
+	for l: Lifetime in lives:
+		l._physics_process(6.1)
+	for post: Enemy in posts:
+		assert_bool(post.is_queued_for_deletion()).is_true()
+
+
+func test_palisade_never_body_blocks_the_hero_so_a_dash_passes() -> void:
+	var main := load("res://scenes/main.tscn") as PackedScene
+	var state := main.get_state()
+	var mask := -1
+	for i in state.get_node_count():
+		if state.get_node_name(i) == &"Player":
+			for k in state.get_node_property_count(i):
+				if state.get_node_property_name(i, k) == &"collision_mask":
+					mask = state.get_node_property_value(i, k)
+	var post: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+	assert_int(mask).is_not_equal(-1)
+	assert_int(mask & post.collision_layer).is_equal(0)  # 영웅 몸은 적 몸(목책 포함)과 부딪히지 않는다
 
 
 func test_rider_charges_are_three_lanes_that_reaim_each_time() -> void:
@@ -83,14 +112,50 @@ func test_rider_charges_are_three_lanes_that_reaim_each_time() -> void:
 	var r := DrawRig.make(self, BOSS, DIR % "rider_charges", 300.0)
 	var e: Enemy = r[0]
 	var p: Player = r[1]
-	e.attack.begin_windup(e.global_position, p)
-	var lanes := BossMark.spawn(e)
-	assert_int(lanes.size()).is_equal(1)
-	assert_bool(lanes[0].contains(p.global_position)).is_true()  # 영웅을 지나는 띠
+	p.grant_invulnerability(999.0)
+	var spots: Array[Vector2] = [Vector2(0, 300), Vector2(220, 260), Vector2(-200, 320)]
+	var lanes: Array[BossMark] = []
+	var k := 0
+	for i in 600:
+		var was_ready := e.attack.state == EnemyAttack.State.READY
+		e.attack.tick(1.0 / 60.0, e.global_position, p)
+		if was_ready and e.attack.state == EnemyAttack.State.WINDUP:
+			var m := BossMark.spawn(e)
+			assert_int(m.size()).is_equal(1)
+			assert_bool(m[0].contains(spots[k])).is_true()  # 지금 영웅 자리를 지나는 띠
+			if k > 0:
+				assert_bool(m[0].contains(spots[k - 1])).is_false()  # 앞 자리가 아니라 다시 겨눔
+			lanes.append(m[0])
+			k += 1
+			if k == 3:
+				break
+			p.global_position = spots[k]  # 다음 띠 예고 전에 영웅이 옮긴다
+	assert_int(lanes.size()).is_equal(3)
 
 
-func test_ice_ground_is_a_slow_field() -> void:
+func test_ice_ground_is_a_wide_slow_field() -> void:
 	var ice := load(DIR % "ice_ground") as EnemyAttackData
 	assert_object(ice.patch).is_not_null()
-	assert_float(ice.patch.slow_mult).is_less(1.0)
+	assert_float(ice.patch.radius).is_equal(150.0)
+	assert_float(ice.patch.slow_mult).is_equal(0.7)
+	assert_float(ice.patch.duration).is_equal(5.0)
 	assert_bool("field" in ice.draw_tags).is_true()
+
+
+func test_max_control_keeps_two_control_skills_apart_without_a_forbidden_pair() -> void:
+	var pool := BossDrawPool.new()
+	var skills: Array[EnemyAttackData] = [load(DIR % "hook_spear"), load("res://data/enemies/draw/manchuria/push_spin.tres"), load(DIR % "ice_ground")]
+	pool.skills = skills
+	pool.forbidden = PackedStringArray()
+	pool.max_control = 1
+	for s in 60:
+		var picks := BossDraw.pick(pool, 2, s)
+		assert_int(picks.size()).is_equal(2)
+		assert_int(picks.filter(func(x: EnemyAttackData) -> bool: return "control" in x.draw_tags).size()).is_less_equal(1)
+	pool.max_control = 2
+	var both := false
+	for s in 60:
+		var picks := BossDraw.pick(pool, 2, s)
+		if picks.filter(func(x: EnemyAttackData) -> bool: return "control" in x.draw_tags).size() == 2:
+			both = true
+	assert_bool(both).is_true()  # 상한을 풀면 둘 다 뽑힐 수 있다 (막은 것이 상한이었다)

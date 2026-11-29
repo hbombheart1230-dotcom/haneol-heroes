@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 지옥 단계 (D1): 난이도 2 이상이면 BossFeelData.extra_phase를 단계 끝에 하나 더 붙인다 (이어치기 사슬, 수치 올리기 아님).
 ## 보통·어려움은 단계 수 그대로, 원본 데이터는 바뀌지 않는다.
 
-const BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres", "res://data/enemies/jurchen_chieftain.tres"]
+const BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres", "res://data/enemies/jurchen_chieftain.tres", "res://data/enemies/cc_frog.tres"]
 
 
 func after_test() -> void:
@@ -44,7 +44,9 @@ func test_hell_phase_opens_with_a_three_link_chain_and_keeps_the_draws() -> void
 		var names := BossDraw.picks_of(hell).map(func(a: EnemyAttackData) -> String: return a.draw_name)
 		for a: EnemyAttackData in last.patterns.filter(func(x: EnemyAttackData) -> bool: return x.draw_name != ""):
 			assert_bool(a.draw_name in names).is_true()
-		assert_int(last.patterns.filter(func(x: EnemyAttackData) -> bool: return x.draw_name != "").size()).is_equal(2)
+		var pool := boss.boss_feel.draw_pool
+		var want := BossDraw.draws_for(pool, 2) if pool else 0  # 묶음이 아직 없는 우두머리 (초충도: 왜군 동작 몫)
+		assert_int(last.patterns.filter(func(x: EnemyAttackData) -> bool: return x.draw_name != "").size()).is_equal(want)
 
 
 func test_hell_chain_links_change_kind_each_step() -> void:
@@ -73,3 +75,14 @@ func test_empty_extra_phase_inherits_the_last_phase_attacks_and_draws() -> void:
 	for a in prev.patterns:
 		assert_bool(a in last.patterns).is_true()
 	assert_int(empty.patterns.size()).is_equal(0)  # 원본 단계는 그대로
+
+
+func test_hell_phase_multipliers_match_the_last_normal_phase() -> void:
+	for path: String in BOSSES:
+		var boss := load(path) as EnemyData
+		var prev: BossPhaseData = boss.phases[boss.phases.size() - 1]
+		var ph := boss.boss_feel.extra_phase
+		assert_float(ph.cooldown_mult).is_equal(prev.cooldown_mult)  # 수치 올리기 없음
+		assert_float(ph.stagger_gauge_mult).is_equal(prev.stagger_gauge_mult)
+		assert_float(ph.stagger_immune).is_equal(prev.stagger_immune)
+		assert_float(ph.invuln_time).is_equal(prev.invuln_time)
