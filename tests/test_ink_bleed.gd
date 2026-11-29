@@ -50,5 +50,20 @@ func test_other_stages_keep_their_vignette() -> void:
 	for id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433"]:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		assert_float(st.vignette_bleed).override_failure_message(id).is_equal(0.0)
+		assert_float(st.vignette_reach).override_failure_message(id).is_equal(0.0)
 		for z: ZoneData in st.zones:
 			assert_float(z.vignette).override_failure_message("%s/%s" % [id, z.title]).is_less(0.0)
+			assert_float(z.vignette_bleed).is_less(0.0)
+			assert_float(z.vignette_reach).is_less(0.0)
+
+
+## reach (먹이 들어오는 폭): 넓고 또렷해져도 화면 가운데(MIN_CLEAR 안)는 늘 빈다, reach 0은 예전 그대로.
+func test_reach_widens_ink_but_keeps_center_clear() -> void:
+	var c := Vector2(96, 96)
+	var p := c + Vector2(96 * 0.75, 0)
+	assert_float(InkBleedTex.alpha_at(p, c, 96.0, 0.5, 0.0, 1.0)).is_greater(InkBleedTex.alpha_at(p, c, 96.0, 0.5, 0.0, 0.0))
+	for b in [0.0, 0.8, 1.0]:
+		var inside := c + Vector2(96 * (InkBleedTex.MIN_CLEAR - 0.01), 0)
+		assert_float(InkBleedTex.alpha_at(inside, c, 96.0, b, 1.0, 1.0)).is_equal(0.0)
+	assert_float(InkBleedTex.alpha_at(p, c, 96.0, 0.3, 0.4, 0.0)).is_equal(InkBleedTex.alpha_at(p, c, 96.0, 0.3, 0.4))
+	assert_object(InkBleedTex.make(0.5, 32, 7, 0.7)).is_not_same(InkBleedTex.make(0.5, 32, 7, 0.0))
