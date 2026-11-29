@@ -56,6 +56,33 @@ func test_hansan_zones_cover_all_waves() -> void:
 		assert_bool(st.zones[i].exits.is_empty()).is_false()
 
 
+## 한산 말고 구역을 들인 전장도 같은 틀: 구역 셋·물결 둘씩 (합 = 무대 물결 수), 내릴 자리·우두머리 자리는 걸을 곳 안, 그림 있음.
+func test_manchuria_zones_follow_the_hansan_frame() -> void:
+	var st := load("res://data/stages/manchuria_395.tres") as StageTheme
+	assert_int(st.zones.size()).is_equal(3)  # 벌판 → 목책 방어선 → 적 본진
+	var n := 0
+	for z in st.zones:
+		assert_int(z.waves).is_equal(2)
+		n += z.waves
+		var area: PackedVector2Array = z.walk_area if z.walk_area.size() >= 3 else st.walk_area
+		assert_bool(WalkArea.clamp_point(area, z.entry).is_equal_approx(z.entry)).override_failure_message(z.title).is_true()
+		if z.background_path != "":
+			assert_bool(ResourceLoader.exists(z.background_path)).override_failure_message(z.background_path).is_true()
+	assert_int(n).is_equal(st.waves.waves.size())
+	for i in st.zones.size() - 1:
+		assert_bool(st.zones[i].exits.is_empty()).is_false()
+		for e in st.zones[i].exits:  # 넘어가는 난간 자리는 그 구역 걸을 곳 가까이 (내달려 닿는다)
+			var area: PackedVector2Array = st.zones[i].walk_area if st.zones[i].walk_area.size() >= 3 else st.walk_area
+			assert_float(WalkArea.clamp_point(area, e).distance_to(e)).is_less(60.0)
+	var last: ZoneData = st.zones[st.zones.size() - 1]
+	assert_bool(last.has_boss_at).is_true()  # 우두머리는 마지막 구역, 걸을 곳 안
+	assert_bool(WalkArea.clamp_point(last.walk_area, last.boss_at).is_equal_approx(last.boss_at)).is_true()
+	for z in st.zones.slice(1):  # 구역마다 바닥 색이 다르다
+		assert_object(z.look).is_not_null()
+		assert_bool(z.look != st.look).is_true()
+	assert_bool(st.zones[1].look.light_tint != st.zones[2].look.light_tint).is_true()
+
+
 func test_hop_needs_rail_reach_and_direction() -> void:
 	var z := _zone(1, "a")
 	z.exits = PackedVector2Array([Vector2(0, -1000), Vector2(400, -1000)])
