@@ -43,7 +43,7 @@ static func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> vo
 		s.effect.on_projectile_hit(ctx, p, en)
 
 
-## 기술 발동 직후: 켜진 짝이 덧붙일 진행 (첫 것 하나).
+## 기술 발동 직전: 켜진 짝이 덧붙일 진행 (첫 것 하나).
 static func on_cast(ctx: SkillContext, charge: float) -> SkillRun:
 	for s in active:
 		var r := s.effect.on_cast(ctx, charge)

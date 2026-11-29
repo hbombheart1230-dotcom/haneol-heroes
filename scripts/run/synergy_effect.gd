@@ -14,6 +14,6 @@ func on_projectile_hit(_ctx: SkillContext, _p: Projectile, _en: Enemy) -> void:
 	pass
 
 
-## 기술이 나간 직후 (SkillCaster.cast). 덧붙는 진행(이어 치기 등)이 있으면 돌려준다.
+## 기술이 나가기 직전 (SkillCaster.cast, ctx.skill은 정해짐). 덧붙는 진행(이어 치기·여진 등)이 있으면 돌려준다.
 func on_cast(_ctx: SkillContext, _charge: float) -> SkillRun:
 	return null
