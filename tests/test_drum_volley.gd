@@ -84,10 +84,14 @@ func test_elites_skip_and_joiners_are_capped() -> void:
 	elite_data.is_elite = true
 	var elite := sp.spawn_at(elite_data, Vector2(0, 30))
 	elite.set_physics_process(false)
+	var ranked := sp.spawn_at(SOLDIER, Vector2(40, 30))  # 대형 몹: 대형 박자를 따른다
+	ranked.set_physics_process(false)
+	ranked.formation = FormationBrain.new(FormationData.new(), sp, Vector2.ZERO, Vector2.RIGHT)
 	for i in d.max_joiners + 3:
 		sp.spawn_at(SOLDIER, Vector2(-120 + i * 20, 20)).set_physics_process(false)
 	_beat_until_strike(v, d)
 	assert_int(elite.attack.state).is_equal(EnemyAttack.State.READY)
+	assert_int(ranked.attack.state).is_equal(EnemyAttack.State.READY)
 	var winding := 0
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy

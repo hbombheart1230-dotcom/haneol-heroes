@@ -62,6 +62,8 @@ func strike() -> int:
 			break
 		if o == null or o == drummer or o.health.is_dead() or o.data == null or o.data.is_elite or o.data.is_boss:
 			continue
+		if o.formation:
+			continue  # 대형 몹은 대형 박자(FormationBrain 일제 사격)를 따른다
 		if o.global_position.distance_to(drummer.global_position) > data.radius or o.is_stunned() or o.attack == null:
 			continue
 		var reach := o.global_position.distance_to(p.global_position) <= o.attack.data.trigger_range
