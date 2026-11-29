@@ -119,9 +119,13 @@ func _ready() -> void:
 
 
 ## 안드로이드 뒤로 가기 (project.godot quit_on_go_back=false): 앱을 끄지 않고 설정을 열고 닫는다.
+## 판이 나무에서 빠지면 판 밖 성장 배율(정적 HeroGrowth.run_damage_mult)도 되돌린다 — 다음 판은 begin_run에서 다시 정하지만,
+## 그 사이 Main 없이 피해를 재는 시험이 앞 판의 배율(깬 전장 1개 = 1.08)을 물려받지 않게.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and settings:
 		settings.back()
+	elif what == NOTIFICATION_EXIT_TREE:
+		GrowthApply.reset()
 
 
 ## 판 전 화면 순서 (StartFlow). 화면이 다 끝나면 begin_run.
