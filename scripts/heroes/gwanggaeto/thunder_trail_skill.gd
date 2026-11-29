@@ -30,6 +30,8 @@ extends SkillDef
 @export var brace_time: float = 0.0
 @export var brace_mult: float = 1.0
 @export var brace_invuln: float = 0.0
+## 단단해짐 테두리 색 (알파 0 = 회피 금테 색 그대로). 사용자 고름 기다림 (추천: 벽력에 맞춘 푸른 흰빛).
+@export var brace_rim_color: Color = Color(0, 0, 0, 0)
 ## 끌리는 방향 먹선 (적마다, 많으면 앞의 몇만).
 @export var gather_line_color: Color = Color(0.08, 0.07, 0.12, 0.7)
 @export var gather_lines_max: int = 8
@@ -65,7 +67,7 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 			ctx.bolt(a, b, width * 0.12, delay, Color(fx_color, 0.6))  # 끄는 번개 줄
 	if ctx.player:
 		if brace_time > 0.0:
-			ctx.player.brace.start(brace_time, brace_mult)
+			ctx.player.brace.start(brace_time, brace_mult, brace_rim_color)
 		if brace_invuln > 0.0:
 			ctx.player.grant_invulnerability(brace_invuln)
 	return n

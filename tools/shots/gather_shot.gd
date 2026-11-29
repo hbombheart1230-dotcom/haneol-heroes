@@ -2,9 +2,10 @@ extends SceneTree
 ## 광개토 2번 벽력돌파 끌어모으기 화면: 실제 main (광개토 · 만주)에서 잡몹 여섯을 길 둘레에, 하나를 길 위에 세우고 오른쪽으로 내닫는다
 ## (광개토는 dash_auto: 내닫기가 적에 닿으면 벽력돌파가 저절로 나간다).
 ## 찍는 때: 끌리는 먹선 (나간 직후), 천둥 (delay 뒤), 단단해짐 금테 (천둥 뒤). <출력>/gather_<이름>.png
-## godot --path . --resolution 720x1280 -s res://tools/shots/gather_shot.gd -- <출력 폴더 절대 경로>
+## godot --path . --resolution 720x1280 -s res://tools/shots/gather_shot.gd -- <출력 폴더 절대 경로> [테두리 색 hex, 이름 뒤에 붙음]
 
 var out_dir := ""
+var _suffix := ""
 
 
 func _initialize() -> void:
@@ -12,7 +13,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	out_dir = OS.get_cmdline_user_args()[0]
+	var args := OS.get_cmdline_user_args()
+	out_dir = args[0]
+	if args.size() > 1:  # 단단해짐 테두리 색 비교 (실행 동안만, 파일은 안 바꾼다)
+		(load("res://data/heroes/gwanggaeto.tres").kit.dash as ThunderTrailSkill).brace_rim_color = Color(args[1])
+		_suffix = "_" + args[1]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"  # 사용자 설정을 건드리지 않게
 	GameSettings.title_seen = true
 	GameSettings.intro_seen = true
@@ -71,7 +76,7 @@ func _run() -> void:
 
 func _shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(out_dir.path_join("gather_" + name + ".png"))
+	root.get_texture().get_image().save_png(out_dir.path_join("gather_" + name + _suffix + ".png"))
 
 
 ## 영웅 둘레 240px를 두 배로 키워 따로 저장 (금테가 작아서).
@@ -80,7 +85,7 @@ func _crop(name: String, at: Vector2) -> void:
 	var r := Rect2i(Vector2i(at) - Vector2i(120, 140), Vector2i(240, 240)).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
 	var c := img.get_region(r)
 	c.resize(r.size.x * 2, r.size.y * 2)
-	c.save_png(out_dir.path_join("gather_" + name + "_zoom.png"))
+	c.save_png(out_dir.path_join("gather_" + name + _suffix + "_zoom.png"))
 
 
 func _wait(seconds: float) -> void:

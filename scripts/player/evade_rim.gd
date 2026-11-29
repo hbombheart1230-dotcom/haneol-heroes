@@ -73,7 +73,10 @@ func _draw() -> void:
 	if tex == null:
 		return
 	var size := tex.get_size()
-	var col := Color(data.color, data.color.a * k)
+	var base := data.color
+	if player and player.brace.active() and player.brace.color.a > 0.0 and k <= player.brace.strength():
+		base = player.brace.color  # 단단해짐이 테두리를 그리는 중: 그 색 (ThunderTrailSkill.brace_rim_color)
+	var col := Color(base, base.a * k)
 	var at := sprite.position + sprite.offset - (size * 0.5 if sprite.centered else Vector2.ZERO) * sprite.scale
 	for d in DIRS:  # 영웅 그림은 8방향 시트라 뒤집지 않는다 (flip_h 안 씀)
 		draw_set_transform(at + d * data.width_px, 0.0, sprite.scale)
