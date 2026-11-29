@@ -55,6 +55,8 @@ extends Resource
 @export var boss_hp_by_hero: Dictionary = {}
 ## 둘레에 미치는 힘 (깃발·북잡이: 아군 빠르게, 먹물 장판). 비면 없음.
 @export var aura: EnemyAuraData
+## 0보다 크면 나온 뒤 이만큼(초) 지나 조용히 사라진다 (우두머리가 세운 방패벽, EnemyActions.plant).
+@export var lifetime: float = 0.0
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
 @export var display_name: String = ""

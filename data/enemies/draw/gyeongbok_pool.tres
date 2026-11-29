@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/palisade.tres" id="2_wall"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/hook_spear.tres" id="3_hook"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/ice_ground.tres" id="4_ice"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/rider_charges.tres" id="5_ride"]
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("6_atk")]([ExtResource("2_wall"), ExtResource("3_hook"), ExtResource("4_ice"), ExtResource("5_ride")])
+draws_by_level = PackedInt32Array(0, 1, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control", "wall+pull", "wall+lane", "field+lane", "root+multi", "field+field")
+first_windup_extra = 0.3

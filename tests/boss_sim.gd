@@ -306,7 +306,7 @@ func _tick_world(list: Array, res: Dictionary) -> void:
 			var kind: int = e.attack.data.kind if e.attack else -1
 			e._physics_process(DT)
 			key = ("boss_" if e == boss else "minion_") + str(kind)
-		elif c is SpawnWarning or c is BossStaging:
+		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime:  # 함께 터질 표시·세운 것 수명도 판 틱으로
 			c._physics_process(DT)
 		elif c is EnemyArrow:
 			if (c as EnemyArrow).step(DT):
