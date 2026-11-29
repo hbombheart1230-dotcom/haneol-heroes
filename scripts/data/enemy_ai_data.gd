@@ -85,8 +85,9 @@ extends Resource
 @export var swarm_hp_mult: float = 0.5
 @export var swarm_speed_mult: float = 1.6
 @export var swarm_scale: float = 0.8
-## 우두머리·중간 우두머리(boss_feel 있는 적) 크기 배율 (그림·몸 판정, 공격 범위는 그대로). 사용자 0.4.3 "너무 작아 보인다 키우자".
-@export var boss_size_mult: float = 2.0
+## 우두머리·중간 우두머리(boss_feel 있는 적) 크기 배율 (그림·몸 판정, 공격 범위는 그대로). 사용자 0.4.3 "너무 작아 보인다 키우자" → 2.0,
+## 시험판 4 "커지면서 화질이 구린 게 티 나" → 1.6 (원본 칸 224px를 덜 늘리게).
+@export var boss_size_mult: float = 1.6
 @export var mid_boss_size_mult: float = 1.3
 @export var swarm_spread: float = 140.0
 

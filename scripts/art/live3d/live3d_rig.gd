@@ -24,7 +24,7 @@ var _seek: float = -1.0
 func setup(d: Live3DHeroData, durations: Dictionary) -> void:
 	data = d
 	viewport = SubViewport.new()
-	viewport.size = Vector2i(d.frame, d.frame)
+	viewport.size = Vector2i(roundi(d.frame * d.render_scale), roundi(d.frame * d.render_scale))
 	viewport.transparent_bg = true
 	viewport.own_world_3d = true  # 인스턴스마다 자기 세계 (다른 영웅·적 모델이 비치지 않게)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -49,7 +49,7 @@ func setup(d: Live3DHeroData, durations: Dictionary) -> void:
 
 ## 화면 칸과 카메라 폭을 같은 배율로 넓힌다: 그림 크기·가운데는 그대로, 칸 밖으로 나가던 몸(누운 몸)이 보인다.
 func widen(k: float) -> void:
-	viewport.size = Vector2i(roundi(data.frame * k), roundi(data.frame * k))
+	viewport.size = Vector2i(roundi(data.frame * data.render_scale * k), roundi(data.frame * data.render_scale * k))
 	_cam.size = data.ortho_size * k
 
 

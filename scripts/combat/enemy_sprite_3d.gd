@@ -41,6 +41,9 @@ static func attach(e: Enemy) -> bool:
 	rig.setup(d, durations(e.data.sprite_sheet, d))
 	e.sprite.sprite_frames = PV3D.single_frames(e.data.sprite_sheet, rig.texture())
 	e.sprite.material = material_for(e.data, d, e.affix)
+	(e.sprite.material as ShaderMaterial).set_shader_parameter("texel_scale", d.render_scale)
+	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
+	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	e.set_meta(META, rig)
 	return true
 

@@ -5,6 +5,13 @@ extends RefCounted
 
 ## modulate 알파에 번쩍임 양을 싣는 밑값 (셰이더 enemy_rim·enemy_live의 vertex가 1.5 이상이면 번쩍임으로 푼다).
 const FLASH_BASE := 2.0
+## 그림 텍스처가 구운 칸보다 몇 배 큰가 (3D 화면 render_scale, EnemySprite3D가 넣는다). 없으면 1.
+const TEX_RATIO := &"tex_ratio"
+
+
+## 쉬는 자리 스프라이트 배율: 데이터 배율 × 크기 배율 ÷ 텍스처 배율.
+static func base_scale(e: Enemy) -> float:
+	return e.data.sprite_scale * e.size_mult / float(e.get_meta(TEX_RATIO, 1.0))
 
 
 static func setup(e: Enemy) -> AnimatedSprite2D:
@@ -124,7 +131,7 @@ static func windup_shake(e: Enemy) -> float:
 static func pose(e: Enemy, shake_px: float) -> void:
 	var r := e.reaction
 	var sq := r.squash_mult() if r else Vector2.ONE
-	e.sprite.scale = Vector2.ONE * e.data.sprite_scale * e.size_mult * sq
+	e.sprite.scale = Vector2.ONE * base_scale(e) * sq
 	e.sprite.rotation = r.tilt() if r else 0.0
 	if r and e.launch and e.launch.active() and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		e.sprite.rotation += r.launch_spin(e.launch.progress(), e.launch.dir().x)

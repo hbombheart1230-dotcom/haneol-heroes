@@ -11,6 +11,9 @@ extends Resource
 ## 카메라 (굽기와 같은 각도): 직교 크기(m), 위치, 바라보는 점. 화면 크기(px)는 구운 칸과 같다.
 @export var ortho_size: float = 2.0
 @export var frame: int = 256
+## 3D 화면을 frame × 이 배율 해상도로 그린다 (화면에 보이는 크기는 그대로: 스프라이트 배율 ÷, 셰이더 texel_scale ×).
+## 크게 그려지는 우두머리가 흐리지 않게 (시험판 4). 1 = 예전 그대로.
+@export var render_scale: float = 1.0
 ## 칸을 벗어나는 자세(쓰러져 누운 몸)에서 화면 칸·카메라를 함께 넓히는 배율 (Live3DRig.widen, 크기·가운데는 그대로).
 @export var wide_view: float = 1.6
 @export var cam_pos: Vector3 = Vector3(0, 6.0, 7.0)

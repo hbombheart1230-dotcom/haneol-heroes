@@ -65,6 +65,20 @@ func test_commander_gets_3d_others_keep_sprites() -> void:
 	assert_int(off.sprite.sprite_frames.get_frame_count(&"idle_0")).is_greater(1)  # 구운 칸
 
 
+## 시험판 4 "우두머리 화질": 대장 3D 화면은 render_scale배 해상도로 그리고, 화면에 보이는 크기와 먹선 굵기는 구운 그림과 같게.
+func test_commander_renders_at_render_scale_but_same_on_screen_size() -> void:
+	var boss := _enemy(COMMANDER, true)
+	var rig := EnemySprite3D.rig_of(boss)
+	var d := EnemySprite3D.live_data(boss.data)
+	assert_float(d.render_scale).is_equal(2.0)
+	assert_int(rig.viewport.size.x).is_equal(roundi(d.frame * d.render_scale))
+	var off := _enemy(COMMANDER, false)
+	assert_float(boss.sprite.scale.x * rig.viewport.size.x).is_equal_approx(off.sprite.scale.x * d.frame, 0.01)  # 화면 크기 같음
+	EnemySprite.pose(boss, 0.0)
+	assert_float(boss.sprite.scale.x).is_equal_approx(off.sprite.scale.x / d.render_scale, 0.001)  # 자세 갱신 뒤에도
+	assert_float(float((boss.sprite.material as ShaderMaterial).get_shader_parameter("texel_scale"))).is_equal(d.render_scale)
+
+
 ## 예고 진행에 맞춰 원본 시각에 놓는다 (재생 속도 0): 예고 끝 = 맞닿는 칸 시각 − 구간 시작.
 func test_windup_seeks_clip_to_strike_time() -> void:
 	var boss := _enemy(COMMANDER, true)
