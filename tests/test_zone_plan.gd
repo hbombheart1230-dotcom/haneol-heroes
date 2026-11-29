@@ -56,6 +56,32 @@ func test_hansan_zones_cover_all_waves() -> void:
 		assert_bool(st.zones[i].exits.is_empty()).is_false()
 
 
+## 경복궁 세 구역 (0.4.3, 한산과 같은 틀): 궁문 앞 길 → 경복궁 마당 → 월대, 물결 둘씩 + 월대 우두머리.
+## 넘어가는 자리·내려앉을 자리·우두머리 자리가 그 구역 걸을 수 있는 곳 안.
+func test_gyeongbokgung_zones_cover_all_waves() -> void:
+	var st := load("res://data/stages/gyeongbokgung_1433.tres") as StageTheme
+	assert_int(st.zones.size()).is_equal(3)
+	var n := 0
+	for z in st.zones:
+		assert_int(z.waves).is_equal(2)
+		n += z.waves
+		var area: PackedVector2Array = z.walk_area if z.walk_area.size() >= 3 else st.walk_area
+		assert_bool(WalkArea.clamp_point(area, z.entry).is_equal_approx(z.entry)).override_failure_message(z.title).is_true()
+		for e in z.exits:
+			assert_bool(WalkArea.clamp_point(area, e).is_equal_approx(e)).override_failure_message("%s exit %s" % [z.title, e]).is_true()
+		if z.has_boss_at:
+			assert_bool(WalkArea.clamp_point(area, z.boss_at).is_equal_approx(z.boss_at)).override_failure_message(z.title).is_true()
+		if z.background_path != "":
+			assert_bool(ResourceLoader.exists(z.background_path)).override_failure_message(z.background_path).is_true()
+			assert_object(z.look).override_failure_message(z.title).is_not_null()  # 구역마다 색이 다르게
+	assert_int(n).is_equal(st.waves.waves.size())
+	assert_bool(st.zones[-1].has_boss_at).is_true()
+	for i in st.zones.size() - 1:
+		assert_bool(st.zones[i].exits.is_empty()).is_false()
+	assert_object(st.zone_hop).is_not_null()  # 배가 아니라 물보라 없는 뜀·착지
+	assert_object(st.zone_hop.fx.splash_vfx).is_null()
+
+
 func test_hop_needs_rail_reach_and_direction() -> void:
 	var z := _zone(1, "a")
 	z.exits = PackedVector2Array([Vector2(0, -1000), Vector2(400, -1000)])
