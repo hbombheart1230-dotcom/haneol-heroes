@@ -7,6 +7,7 @@ extends Node2D
 @export var survive_time: float = 60.0
 ## 런 규칙 (경험치·보스 시각). 있으면 survive_time 등을 이 값으로 덮어쓴다.
 @export var run_config: RunConfig
+var _difficulty_auto: bool = false
 ## 레벨업·정예 보상 고르기 (전장에 인장, 게임은 멈추지 않고 느려진다).
 @export var seal_choice: SealChoice
 ## 고를 수 있는 영웅. 둘 이상이면 앱을 켠 뒤 첫 판 전에 고르기 화면.
@@ -76,8 +77,8 @@ func _ready() -> void:
 	get_tree().paused = false
 	if run_config:
 		run_config = run_config.duplicate()  # 씬이 물려 준 자원은 캐시에서 모두 같다: StageApply가 쓰는 stage가 다음 판·다음 시험으로 새지 않게 이 판 몫으로
-		if run_config.difficulty_level < 0:
-			run_config.difficulty_level = DifficultyList.get_default().level_of(GameSettings.difficulty_id)
+		_difficulty_auto = run_config.difficulty_level < 0  # 시험이 직접 정한 값이 아니면 판마다 고른 난이도를 따른다
+		_apply_difficulty()
 		survive_time = run_config.survive_time
 		if spawner:
 			spawner.boss_time = run_config.boss_time
@@ -135,8 +136,15 @@ func _start_flow() -> void:
 	flow.next()
 
 
+## 판 설정에 고른 난이도(GameSettings)를 적는다: 전장 고르기에서 바꾼 값이 바로 이어지는 판에 닿도록 begin_run에서도 부른다.
+func _apply_difficulty() -> void:
+	if run_config and _difficulty_auto:
+		run_config.difficulty_level = DifficultyList.get_default().level_of(GameSettings.difficulty_id)
+
+
 ## 이번 판 시작: 무대 적용, 성장 준비, 멈춤 풀기, 무대 곡.
 func begin_run() -> void:
+	_apply_difficulty()
 	StageApply.stage(self, stage_by_id(run_stage_id()))
 	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()))  # 효과 첫 사용 멈칫을 판 시작 때 미리
 	_begin_build()
