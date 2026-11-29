@@ -154,6 +154,22 @@ func refresh_stats(old_max_hp: int) -> void:
 		health.current = clampi(health.current + maxi(hero.max_hp - old_max_hp, 0), 1, health.max)
 
 
+## 묶기 (덩굴 감기): 남은 시간(초). 걷지 못하고, 내닫기를 누르면 바로 풀린다.
+var _root_left := 0.0
+
+
+## src가 seconds초(≤1) 영웅 발을 묶는다. 내닫기 중이거나 버팀(CcGuard) 중이면 안 걸리고 false.
+func apply_root(src: Object, seconds: float) -> bool:
+	if is_dashing() or not cc_guard.take(src, minf(seconds, 1.0), Feedback.feel_data().cc_guard_time, true):
+		return false
+	_root_left = minf(seconds, 1.0)
+	return true
+
+
+func is_rooted() -> bool:
+	return _root_left > 0.0
+
+
 ## 적 제어(당기기·밀치기)로 offset(px)만큼 seconds초 밀린다. 버팀 중 다른 적이면 안 걸리고 false (CcGuard).
 func apply_control(src: Object, offset: Vector2, seconds: float) -> bool:
 	if not cc_guard.take(src, seconds, Feedback.feel_data().cc_guard_time):
@@ -171,7 +187,7 @@ func apply_recoil(offset: Vector2, seconds: float = -1.0) -> void:
 
 ## 이번 프레임 걷기 속도: 목표 속도로 가속·감속 (영웅별 무게감).
 func _walk_velocity(delta: float) -> Vector2:
-	var want := Vector2.ZERO if walk_locked else move_input * move_speed
+	var want := Vector2.ZERO if walk_locked or _root_left > 0.0 else move_input * move_speed
 	var speeding_up := want.length() >= _walk_vel.length() - 0.01
 	var t := move_accel_time if speeding_up else move_decel_time
 	if t <= 0.0:
@@ -310,6 +326,7 @@ func compute_velocity(delta: float) -> Vector2:
 	dash.update(delta)
 	bite.tick(delta)
 	cc_guard.tick(delta)
+	_root_left = 0.0 if is_dashing() else maxf(_root_left - delta, 0.0)
 	_since_dash_start += delta
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)

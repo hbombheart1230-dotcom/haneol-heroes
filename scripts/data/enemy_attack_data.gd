@@ -81,3 +81,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var push_distance: float = 0.0
 ## 타격 순간 예고 자리(target_point)에 남는 느리게 장판 (끈끈이 침, GroundPatch). 비면 없음.
 @export var patch: GroundPatchData
+## 맞으면 영웅 발이 이만큼(초, ≤1) 묶인다 (덩굴 감기). 내닫기를 누르면 바로 풀리고, 내닫기 중엔 안 걸린다. 묶기는 버팀(CcGuard) 중엔 같은 적도 못 건다.
+@export var root_time: float = 0.0
+## 타격 순간 예고 자리 앞에 세우는 덩굴 울타리 (빈틈 하나, 내닫기로 부숨). 비면 없음.
+@export var fence: VineFenceData
+## spawn_on_strike가 한 번에 세우는 수 (올챙이 떼). 상한은 spawn_cap.
+@export var spawn_count: int = 1

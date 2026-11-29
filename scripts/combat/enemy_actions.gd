@@ -14,6 +14,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
 	if d.spawn_on_strike:
 		plant(e, d)
+	if d.fence and e.get_parent():
+		VineFence.raise_between(e.get_parent(), d.fence, e.global_position, e.attack.target_point, e.target as Player)
 	if d.patch and e.get_parent():
 		GroundPatch.lay(e.get_parent(), d.patch, e.attack.target_point, e.target as Player, e)
 	if r == EnemyAttack.Result.HIT and e.target is Player:
@@ -29,6 +31,8 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		p.apply_control(e, dir * dist, d.pull_time)
 	elif d.push_distance > 0.0:
 		p.apply_control(e, -dir * d.push_distance, d.pull_time)
+	if d.root_time > 0.0:
+		p.apply_root(e, d.root_time)
 
 
 ## 예고 자리(target_point)에 적을 세운다 (깃발 꽂기). 같은 적이 spawn_cap 이상 살아 있으면 세우지 않는다.
@@ -40,8 +44,9 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 	for c in sp.get_children():
 		if c is Enemy and (c as Enemy).data == d.spawn_on_strike and not (c as Enemy).health.is_dead():
 			n += 1
-	if n < d.spawn_cap:
-		sp.spawn_at(d.spawn_on_strike, sp.safe_point(e.attack.target_point, e.global_position, 60.0, 200.0))
+	for i in mini(d.spawn_count, d.spawn_cap - n):
+		var ring := Vector2.from_angle(TAU * float(i) / maxf(d.spawn_count, 1.0)) * (50.0 if d.spawn_count > 1 else 0.0)
+		sp.spawn_at(d.spawn_on_strike, sp.safe_point(e.attack.target_point + ring, e.global_position, 60.0, 200.0))
 
 
 ## 돌진 끝을 벽·장애물·전장 끝 앞에서 멈춘다 (보스: 돌진이 벽을 뚫고 지나가지 않게). 길을 CHARGE_STEP px씩 짚는다.

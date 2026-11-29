@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_a"]
+
+[resource]
+script = ExtResource("1_a")
+kind = 0
+anim = &"attack"
+bypass_cap = true
+trigger_range = 420.0
+windup = 1.6
+radius = 150.0
+damage = 32
+cooldown = 2.4
+recovery = 1.4
+min_range = 160.0

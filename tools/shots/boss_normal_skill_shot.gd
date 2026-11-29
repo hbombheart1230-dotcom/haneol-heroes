@@ -2,6 +2,7 @@ extends SceneTree
 ## 우두머리 보통 고정 기술 화면 (0.4.3): 무대를 굴려 우두머리를 부르고, 한 기술(.tres 안 id)만 쓰게 해서
 ## 예고 중 / 맞은 직후(당기기·밀치기·장판) / 이어치기 예고를 PNG로.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/boss_normal_skill_shot.gd -- <출력 폴더> <무대 id> <영웅 id> <기술 id> <거리 px>
+## 여섯째 인자로 공격 .tres 경로를 주면 그 기술을 쓴다 (우두머리 목록에 없는 어려움 기술 확인용).
 ## 영웅은 맞아야 하므로 무적 대신 체력을 크게 둔다.
 
 var main: Node
@@ -51,6 +52,8 @@ func _run() -> void:
 		for p: EnemyAttackData in l:
 			if p.resource_scene_unique_id == skill_id:
 				atk = p
+	if a.size() > 5:
+		atk = load(a[5]) as EnemyAttackData
 	if atk == null:
 		print("[skill-shot] no attack ", skill_id)
 		quit(1)
@@ -74,6 +77,9 @@ func _run() -> void:
 		await _until(func() -> bool: return boss.attack.data == atk.follow_up and boss.attack.state == EnemyAttack.State.WINDUP, 3.0)
 		await _wait(atk.follow_up.windup * 0.5)
 		await _shot(tag + "_3_follow")
+	elif atk.fence or atk.spawn_on_strike:
+		await _wait(0.6)
+		await _shot(tag + "_3_after")
 	elif atk.patch:
 		await _wait(0.8)
 		for g in get_nodes_in_group(GroundPatch.GROUP):
