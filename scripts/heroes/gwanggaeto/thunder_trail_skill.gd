@@ -20,6 +20,19 @@ extends SkillDef
 ## 0보다 크면 내리친 경로 가운데에 이 시간(초) 감전 지대가 남는다.
 @export var field_time: float = 0.0
 @export var field_damage: int = 6
+@export_group("끌어모으기 (사용자 2026-11-29: 내닫은 뒤 끌어당기고 단단해짐)")
+## 0보다 크면 벽력돌파가 나가는 순간 내닫은 길에서 이 거리(px) 안 적을 길 위 가장 가까운 점으로 끈다 (천둥이 모인 적에 맞는다).
+@export var gather_radius: float = 0.0
+## 끄는 거리 상한 (px). 끌기는 큰 기술 "크게 날리기"(ComboSteps.launch, 정해진 거리·곡선)를 그대로 쓴다:
+## 적 knockback_scale × 갑옷 poise가 곱해져 무거운 적은 덜, 우두머리·갑옷 정예는 끌리지 않는다.
+@export var gather_max_px: float = 160.0
+## 끌어당긴 직후 단단해짐: brace_time초 받는 피해 × brace_mult (HeroBrace, 금빛 테두리). brace_invuln초 무적 (0이면 없음).
+@export var brace_time: float = 0.0
+@export var brace_mult: float = 1.0
+@export var brace_invuln: float = 0.0
+## 끌리는 방향 먹선 (적마다, 많으면 앞의 몇만).
+@export var gather_line_color: Color = Color(0.08, 0.07, 0.12, 0.7)
+@export var gather_lines_max: int = 8
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -30,7 +43,32 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.foretell((a + b) * 0.5)  # 예고: 길 가운데로 번개 기운이 모인다
 	if ctx.fx:
 		ctx.fx.add_slash(a, b, width * 0.15, delay, Color(fx_color, 0.5))  # 예고: 옅은 번개 길
+	gather(ctx, a, b)
 	return TrailRun.new(self, ctx, a, b)
+
+
+## 끌어모으기 + 단단해짐. 끈 적 수를 돌려준다 (시험).
+func gather(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
+	var n := 0
+	if gather_radius > 0.0:
+		for en in BeatHits.alive(ctx.enemies_near_segment(a, b, gather_radius)):
+			var to := Geometry2D.get_closest_point_to_segment(en.global_position, a, b) - en.global_position
+			if to.length() < 1.0:
+				continue
+			ComboSteps.launch(en, to, minf(to.length(), gather_max_px))
+			if not en.launch.active():  # 우두머리·갑옷 정예: 끌리지 않는다 (먹선도 없음)
+				continue
+			if ctx.fx and n < gather_lines_max:
+				ctx.fx.add_slash(en.global_position, en.global_position + to, 4.0, delay, gather_line_color)  # 끌리는 먹선
+			n += 1
+		if n > 0 and ctx.fx:
+			ctx.bolt(a, b, width * 0.12, delay, Color(fx_color, 0.6))  # 끄는 번개 줄
+	if ctx.player:
+		if brace_time > 0.0:
+			ctx.player.brace.start(brace_time, brace_mult)
+		if brace_invuln > 0.0:
+			ctx.player.grant_invulnerability(brace_invuln)
+	return n
 
 
 ## 굵은 벼락 (마지막 쾅, 또는 한 번에 칠 때).
