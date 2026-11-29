@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="HeroHpViewData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_hp_view_data.gd" id="1_hp"]
+
+[resource]
+script = ExtResource("1_hp")
