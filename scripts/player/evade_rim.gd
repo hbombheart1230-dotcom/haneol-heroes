@@ -40,11 +40,11 @@ static func body_tint() -> Color:
 
 ## 0~1 진하기: 회피 무적 남은 시간 ÷ 전체 (회피로 켜진 무적만, 끝나기 직전 깜빡).
 func strength() -> float:
-	if DashLook.is_strike(player):  # 치는 내닫기: 금테 없음
-		return 0.0
+	var braced := player.brace.strength() if player else 0.0  # 벽력돌파 단단해짐: 남은 만큼 (치는 내닫기 중에도)
+	if DashLook.is_strike(player):  # 치는 내닫기: 회피 금테 없음 (단단해짐만)
+		return braced
 	if DashLook.is_evade(player):  # 피하는 내닫기: 대시 동안 금테
-		return player.hero.dash_look.evade_rim
-	var braced := player.brace.strength() if player else 0.0  # 벽력돌파 단단해짐: 남은 만큼 금테
+		return maxf(player.hero.dash_look.evade_rim, braced)
 	if player == null or _total <= 0.0:
 		return braced
 	var left := minf(player.skill_invuln_left(), _total)
@@ -55,6 +55,14 @@ func strength() -> float:
 	if data.blink_below > 0.0 and left < data.blink_below and int(_t * data.blink_hz) % 2 == 1:
 		return 0.0
 	return maxf(k, braced)
+
+
+## 진하기 k로 그릴 때의 색: 단단해짐이 테두리를 그리는 중이고 색이 정해졌으면 그 색
+## (ThunderTrailSkill.brace_rim_color), 아니면 회피 금테 색.
+func rim_color(k: float) -> Color:
+	if player and player.brace.active() and player.brace.color.a > 0.0 and k <= player.brace.strength():
+		return player.brace.color
+	return data.color
 
 
 func _process(delta: float) -> void:
@@ -73,9 +81,7 @@ func _draw() -> void:
 	if tex == null:
 		return
 	var size := tex.get_size()
-	var base := data.color
-	if player and player.brace.active() and player.brace.color.a > 0.0 and k <= player.brace.strength():
-		base = player.brace.color  # 단단해짐이 테두리를 그리는 중: 그 색 (ThunderTrailSkill.brace_rim_color)
+	var base := rim_color(k)
 	var col := Color(base, base.a * k)
 	var at := sprite.position + sprite.offset - (size * 0.5 if sprite.centered else Vector2.ZERO) * sprite.scale
 	for d in DIRS:  # 영웅 그림은 8방향 시트라 뒤집지 않는다 (flip_h 안 씀)
