@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ZoneHopMarkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/zone_hop_mark_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+look = 2
+stroke_color = Color(0.2, 0.27, 0.13, 0.92)
+ink_color = Color(0.94, 0.9, 0.8, 0.45)
+spot = 3
+spot_color = Color(0.28, 0.44, 0.16, 0.95)

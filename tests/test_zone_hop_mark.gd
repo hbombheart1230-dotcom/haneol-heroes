@@ -6,6 +6,7 @@ const STAGES := {
 	"hansan_1592": ZoneHopMarkData.Spot.WAVES,
 	"manchuria_395": ZoneHopMarkData.Spot.DUST,
 	"gyeongbokgung_1433": ZoneHopMarkData.Spot.STAIRS,
+	"chochungdo": ZoneHopMarkData.Spot.GRASS,
 }
 
 
