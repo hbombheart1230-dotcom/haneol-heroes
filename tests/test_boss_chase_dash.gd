@@ -1,0 +1,133 @@
+extends GdUnitTestSuite
+## 따라붙는 내닫기 (BossChaseDash, ChaseDashData — 사용자 0.4.3 안 B): 영웅이 가장 먼 공격 거리보다 멀면 예고 뒤 짧게 내달려
+## 거리를 좁힌다 (맞히는 공격 아님). 공격 거리 안에서는 하지 않고, 예고·내닫기 중엔 공격을 시작하지 않으며, 단계 전환 무적이면 그만둔다.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
+const COMMANDER := "res://data/enemies/waegun_commander.tres"
+const MID := "res://data/enemies/waegun_elite.tres"
+const DT := 1.0 / 60.0
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+func _rig(path: String, gap: float) -> Array:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	add_child(sp)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = YI
+	add_child(p)
+	p.set_physics_process(false)
+	p.global_position = Vector2(0, gap)
+	sp.target = p
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load(path)
+	sp.add_child(e)
+	e.set_physics_process(false)
+	e.target = p
+	e.global_position = Vector2.ZERO
+	var s := BossStaging.of(e)
+	if s == null:
+		s = BossStaging.attach(sp, e)
+	e.attack.hold_left = 0.0  # 등장 멈춤은 시험에서 뺀다
+	return [e, s.chase, p, s]
+
+
+## 내닫기 한 번이 끝날 때까지 (또는 n틱) 진행하며 내닫는 속도로 옮긴다 (적 물리는 끔).
+func _run(e: Enemy, c: BossChaseDash, ticks: int) -> void:
+	for i in ticks:
+		c.tick(DT)
+		var v := BossChaseDash.velocity_of(e)
+		if v != Vector2.INF:
+			e.global_position += v * DT
+
+
+func test_bosses_and_melee_mids_have_it_ranged_and_support_do_not() -> void:
+	for id in ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog", "waegun_elite", "elite_warrior", "jurchen_elite", "cc_mantis"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_object(d.boss_feel.chase_dash).override_failure_message(id).is_not_null()
+	for id in ["waegun_gunner_captain", "waegun_drummer", "khitan_bow_captain", "khitan_shaman", "jurchen_bow_captain", "jurchen_horn",
+			"cc_hopper_captain", "cc_beetle_drummer"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_object(d.boss_feel.chase_dash if d.boss_feel else null).override_failure_message(id).is_null()
+	var boss := load("res://data/enemies/feel/boss_chase_dash.tres") as ChaseDashData
+	var mid := load("res://data/enemies/feel/mid_chase_dash.tres") as ChaseDashData
+	assert_float(boss.max_dist).is_greater(mid.max_dist)  # 우두머리 길고 세게, 중간 짧고 약하게
+	assert_float(boss.speed).is_greater(mid.speed)
+	assert_int(boss.contact_damage).is_equal(0)  # 따라붙기만 (기본)
+	assert_int(mid.contact_damage).is_equal(0)
+
+
+func test_far_hero_gets_a_telegraphed_dash_that_closes_the_gap() -> void:
+	var r := _rig(COMMANDER, 1100.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	var s: BossStaging = r[3]
+	assert_float(c.threshold()).is_greater_equal(660.0)  # 먼 돌진(620) + 여유 밖에서만
+	c.tick(DT)
+	assert_int(c.state).is_equal(BossChaseDash.State.WINDUP)
+	assert_bool(s.can_start(e.global_position)).is_false()  # 예고 중엔 공격 시작 안 함
+	assert_object(BossChaseDash.velocity_of(e)).is_equal(Vector2.INF)  # 예고 중엔 걷기 그대로
+	_run(e, c, int(c.data.windup / DT) + 2)
+	assert_int(c.state).is_equal(BossChaseDash.State.DASH)
+	_run(e, c, 120)
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+	assert_int(c.dashes).is_equal(1)
+	assert_float(e.global_position.y).is_equal_approx(c.data.max_dist, 30.0)  # 최대 거리만큼 영웅 쪽으로
+	_run(e, c, 30)
+	assert_int(c.dashes).is_equal(1)  # 쉬는 동안 다시 안 함
+
+
+func test_no_dash_inside_attack_reach_or_near_the_hero() -> void:
+	var r := _rig(COMMANDER, 600.0)  # 먼 돌진이 닿는 거리 = 기존 공격 몫
+	var c: BossChaseDash = r[1]
+	_run(r[0], c, 60)
+	assert_int(c.dashes).is_equal(0)
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+
+
+func test_phase_invuln_cancels_the_telegraph() -> void:
+	var r := _rig(COMMANDER, 1100.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	c.tick(DT)
+	assert_int(c.state).is_equal(BossChaseDash.State.WINDUP)
+	e.phase_invuln = 1.0
+	c.tick(DT)
+	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+	_run(e, c, 60)
+	assert_int(c.dashes).is_equal(0)
+
+
+func test_mid_boss_dash_is_shorter_and_starts_closer() -> void:
+	var r := _rig(MID, 700.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	assert_float(c.threshold()).is_less(660.0)
+	_run(e, c, int(c.data.windup / DT) + 120)
+	assert_int(c.dashes).is_equal(1)
+	assert_float(e.global_position.y).is_equal_approx(c.data.max_dist, 30.0)
+
+
+func test_chance_spreads_dashes_deterministically() -> void:
+	var r := _rig(COMMANDER, 5000.0)
+	var c: BossChaseDash = r[1]
+	c.data = c.data.duplicate() as ChaseDashData
+	c.data.chance = 0.5
+	c.data.cooldown = 0.1
+	c.data.max_dist = 10.0  # 거의 제자리: 늘 멀리
+	c.data.min_dist = 0.0
+	_run(r[0], c, 600)
+	var first := c.dashes
+	assert_int(first).is_greater(0)
+	var r2 := _rig(COMMANDER, 5000.0)
+	var c2: BossChaseDash = r2[1]
+	c2.data = c.data
+	_run(r2[0], c2, 600)
+	assert_int(c2.dashes).is_equal(first)  # 씨앗과 무관하게 같은 횟수

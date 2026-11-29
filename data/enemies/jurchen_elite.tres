@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="6_ranged"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
+[ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
 
 [sub_resource type="Resource" id="El_slam_follow"]
 script = ExtResource("2_attack")
@@ -99,13 +100,14 @@ finale_zoom_out = 0.5
 finale_flash_alpha = 0.35
 finale_flash_time = 0.8
 finale_subtitle = "정예 격파"
+chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")
 id = &"jurchen_elite"
 max_hp = 1800
 xp = 20
-move_speed = 80.0
+move_speed = 100.0
 contact_damage = 0
 body_radius = 38.0
 color = Color(0.45, 0.28, 0.6, 1)

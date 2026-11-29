@@ -235,6 +235,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	res["damage"] = player.health.max - player.health.current
 	res["boss_hp"] = boss.health.current if is_instance_valid(boss) else 0
 	res["phase"] = boss.phase_index if is_instance_valid(boss) else -1
+	var cd: Node = boss.get_meta(BossChaseDash.META) if is_instance_valid(boss) and boss.has_meta(BossChaseDash.META) else null
+	res["chase"] = (cd as BossChaseDash).dashes if cd else 0  # 따라붙는 내닫기 횟수 (보고)
 	return res
 
 

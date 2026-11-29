@@ -16,6 +16,8 @@ extends Resource
 @export_group("추격")
 ## 0보다 크면 보스 이동 속도를 이 값으로 (쉬지 않고 쫓아오는 우두머리). 0 = EnemyData.move_speed 그대로.
 @export var chase_speed: float = 0.0
+## 영웅이 멀리 떨어지면 예고 뒤 짧게 내달려 따라붙기 (BossChaseDash). 비면 없음.
+@export var chase_dash: ChaseDashData
 ## 무리(같은 물결 중간 우두머리 여럿) 가운데 동시에 예고하는 수 최대. 0 = 제한 없음.
 @export var group_windup_cap: int = 0
 
