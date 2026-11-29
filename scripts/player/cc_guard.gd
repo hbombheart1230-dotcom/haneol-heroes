@@ -7,6 +7,8 @@ extends RefCounted
 
 var _left := 0.0
 var _source := 0
+## 묶인 남은 시간 (걷기만 멈춤, 내닫기로 풀린다 — Player.compute_velocity).
+var _root_left := 0.0
 
 
 ## src가 seconds초 동안 영웅을 제어하려 한다. 걸리면 true (그리고 버팀 시작), 버팀 중 다른 적이면 false.
@@ -20,8 +22,26 @@ func take(src: Object, seconds: float, guard_time: float, root: bool = false) ->
 	return true
 
 
+## 묶기 (쇠사슬 올가미): 걸리면 seconds초 걷기가 멈춘다. 버팀 중엔 누구에게서든 안 걸린다 (take root).
+func root(src: Object, seconds: float, guard_time: float) -> bool:
+	if seconds <= 0.0 or not take(src, seconds, guard_time, true):
+		return false
+	_root_left = seconds
+	return true
+
+
+func rooted() -> bool:
+	return _root_left > 0.0
+
+
+## 내닫기로 풀기 (버팀 시간은 그대로 흐른다).
+func free_root() -> void:
+	_root_left = 0.0
+
+
 func tick(delta: float) -> void:
 	_left = maxf(_left - delta, 0.0)
+	_root_left = maxf(_root_left - delta, 0.0)
 
 
 func active() -> bool:

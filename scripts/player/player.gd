@@ -315,7 +315,7 @@ func compute_velocity(delta: float) -> Vector2:
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)
 	if not is_dashing():
 		_since_dash_end += delta
-		var v_move := _walk_velocity(delta) * (_swing_mult if _swing_left > 0.0 else 1.0)
+		var v_move := (Vector2.ZERO if cc_guard.rooted() else _walk_velocity(delta)) * (_swing_mult if _swing_left > 0.0 else 1.0)  # 묶이면 걷기만 멈춤
 		_swing_left = maxf(_swing_left - delta, 0.0)
 		if _recoil_left > 0.0:
 			v_move += _recoil_vel * (minf(delta, _recoil_left) / delta if delta > 0.0 else 0.0)
@@ -324,6 +324,7 @@ func compute_velocity(delta: float) -> Vector2:
 			v_move += _glide_vel * (_glide_left / dash_glide_time)
 			_glide_left = maxf(_glide_left - delta, 0.0)
 		return v_move
+	cc_guard.free_root()  # 내닫기로 묶기가 풀린다
 	return PlayerDash.step(self, delta)
 
 

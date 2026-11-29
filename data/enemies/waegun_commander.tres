@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_flag.tres" id="8_flag"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Resource" path="res://data/enemies/draw/hansan_pool.tres" id="draw_pool"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -263,6 +264,7 @@ summon_first = 8.0
 cap_counts_group = false
 chase_speed = 170.0
 chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")

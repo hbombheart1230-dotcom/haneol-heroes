@@ -1,0 +1,107 @@
+class_name BossMark
+extends Node2D
+## 우두머리 공격 예고와 같은 시각에 다른 자리에서 터지는 표시 (BossMarkData, EnemyAttackData.marks): 예고 동안 붉은 인주
+## 원·띠가 차오르고, 끝에 영웅이 안에 있으면 그 공격 피해 (대시 중이거나 대시로 빠져나갔으면 회피). 화약 단지·불배 흘려보내기.
+## 생성기 앞쪽 자식으로 둔다 (무대 바닥 위, 적 몸 아래 — 출현 예고와 같은 자리).
+
+var data: BossMarkData
+var damage: int = 0
+var player: Player
+## 띠 방향 (BAND).
+var dir: Vector2 = Vector2.RIGHT
+## 터졌나, 영웅이 맞았나 (시험·보고).
+var struck: bool = false
+var hit: bool = false
+var _timer: float = 0.0
+var _total: float = 0.0
+var _was_inside: bool = false
+var _evaded: bool = false
+var _seed: float = 0.0
+
+
+## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
+static func spawn(e: Enemy) -> Array[BossMark]:
+	var out: Array[BossMark] = []
+	var a := e.attack
+	var d: BossMarkData = a.data.marks if a and a.data else null
+	var parent := e.get_parent() as Node2D
+	if d == null or parent == null:
+		return out
+	var at := a.target_point
+	var aim := a.aim_dir if a.aim_dir.length_squared() > 0.01 else Vector2.DOWN
+	var spots: Array[Vector2] = []
+	if d.place == BossMarkData.Place.ACROSS:
+		spots.append(at)
+	else:
+		for i in d.count:  # 예고 자리 둘레에 고르게 (보스 쪽 반대부터 비껴서: 첫 자리가 보스와 영웅 사이를 막지 않게)
+			spots.append(at + Vector2.from_angle(aim.angle() + TAU * (i + 0.5) / maxi(d.count, 1)) * d.spread)
+	for p in spots:
+		var m := BossMark.new()
+		m.data = d
+		m.damage = a.data.damage
+		m.player = e.target as Player
+		m.dir = aim.orthogonal()
+		m._timer = a.windup_left() if a.windup_left() < INF else a.data.windup
+		m._total = m._timer
+		m._seed = p.x * 0.013 + p.y * 0.007
+		parent.add_child(m)
+		parent.move_child(m, 0)
+		m.global_position = p
+		m._was_inside = m.player != null and m.contains(m.player.global_position)
+		out.append(m)
+	return out
+
+
+func contains(p: Vector2) -> bool:
+	var off := p - global_position
+	if data.shape == BossMarkData.Shape.BAND:
+		return absf(off.dot(dir)) <= data.band_length * 0.5 and absf(off.dot(dir.orthogonal())) <= data.band_width * 0.5
+	return off.length() <= data.radius
+
+
+func _physics_process(delta: float) -> void:
+	if struck:  # 한 번만 (지우기를 기다리는 틱)
+		return
+	_check_escape()
+	_timer -= delta
+	queue_redraw()
+	if _timer <= 0.0:
+		_strike()
+		queue_free()
+
+
+## 예고 중 대시로 표시 밖에 나가면 회피 (EnemyAttack._check_escape와 같은 규칙).
+func _check_escape() -> void:
+	if _evaded or player == null or not is_instance_valid(player) or player.is_dead():
+		return
+	var inside := contains(player.global_position)
+	if _was_inside and not inside and (player.is_dashing() or player.dashed_within(EnemyAttack.escape_window)):
+		_evaded = true
+		player.register_evade()
+	_was_inside = inside
+
+
+func _strike() -> void:
+	struck = true
+	if data.vfx:
+		Feedback.vfx_burst(data.vfx, global_position, dir)
+	if _evaded or player == null or not is_instance_valid(player) or player.is_dead():
+		return
+	if not contains(player.global_position):
+		return
+	if player.is_dashing():
+		player.register_evade()
+		return
+	hit = player.apply_hit(damage)
+
+
+func _draw() -> void:
+	if data == null or struck:
+		return
+	var k := clampf(1.0 - _timer / maxf(_total, 0.001), 0.0, 1.0)
+	var flash := _timer <= Enemy.ai_data().strike_flash_time
+	if data.shape == BossMarkData.Shape.BAND:
+		var h := dir * data.band_length * 0.5
+		TelegraphPaint.band(self, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, true, true)
+	else:
+		TelegraphPaint.circle(self, Vector2.ZERO, data.radius, k, flash, true, true, _seed)

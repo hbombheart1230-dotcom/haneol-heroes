@@ -18,6 +18,8 @@ extends Resource
 @export var chase_speed: float = 0.0
 ## 영웅이 멀리 떨어지면 예고 뒤 짧게 내달려 따라붙기 (BossChaseDash). 비면 없음.
 @export var chase_dash: ChaseDashData
+## 어려움·지옥 무작위 기술 뽑기 묶음 (BossDraw). 비면 없음.
+@export var draw_pool: BossDrawPool
 ## 무리(같은 물결 중간 우두머리 여럿) 가운데 동시에 예고하는 수 최대. 0 = 제한 없음.
 @export var group_windup_cap: int = 0
 

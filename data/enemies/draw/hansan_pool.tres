@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
+[ext_resource type="Resource" path="res://data/enemies/draw/hansan/bamboo_wall.tres" id="2_wall"]
+[ext_resource type="Resource" path="res://data/enemies/draw/hansan/powder_jars.tres" id="3_jars"]
+[ext_resource type="Resource" path="res://data/enemies/draw/hansan/fire_ship.tres" id="4_ship"]
+[ext_resource type="Resource" path="res://data/enemies/draw/hansan/chain_snare.tres" id="5_snare"]
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("6_atk")]([ExtResource("2_wall"), ExtResource("3_jars"), ExtResource("4_ship"), ExtResource("5_snare")])
+draws = 0
