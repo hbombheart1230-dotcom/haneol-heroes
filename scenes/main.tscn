@@ -92,6 +92,10 @@ tutorial_overlay = NodePath("HUD/TutorialOverlay")
 script = ExtResource("1_arena")
 rect = Rect2(-900, -1400, 1800, 2800)
 
+[node name="LowHpVignette" type="Node2D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("91_low_hp")
+player = NodePath("../Player")
+
 [node name="Breakables" type="Node2D" parent="." node_paths=PackedStringArray("player", "fx", "auto_attack", "reward_fx")]
 script = ExtResource("46_breakables")
 player = NodePath("../Player")
@@ -228,17 +232,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("72_hurt_vignette")
-player = NodePath("../../Player")
-
-[node name="LowHpVignette" type="Control" parent="HUD" node_paths=PackedStringArray("player")]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("91_low_hp")
 player = NodePath("../../Player")
 
 [node name="ComboCounter" type="Control" parent="HUD" node_paths=PackedStringArray("caster")]

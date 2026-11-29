@@ -5,6 +5,7 @@ extends Node2D
 
 @export var player: Player
 var view := HpViewState.new()
+var _last_a: float = 0.0
 
 
 func _ready() -> void:
@@ -15,7 +16,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if player and player.health:
 		view.tick(delta / maxf(Engine.time_scale, 0.001), player.health.current, player.health.max)
-	queue_redraw()
+	var a := view.bar_alpha() if player and player.health and not player.health.is_dead() else 0.0
+	if a > 0.0 or _last_a > 0.0:  # 안 보이는 동안은 다시 그리지 않는다
+		queue_redraw()
+	_last_a = a
 
 
 func _draw() -> void:

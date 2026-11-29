@@ -70,7 +70,37 @@ func test_colors_are_never_red_ink() -> void:
 func test_main_scene_has_both_pieces_wired_to_the_player() -> void:
 	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
 	var bar := main.get_node("HeroHpBar") as HeroHpBar
-	var edge := main.get_node("HUD/LowHpVignette") as LowHpVignette
+	var edge := main.get_node("LowHpVignette") as LowHpVignette
 	assert_object(bar.player).is_equal(main.get_node("Player"))
 	assert_object(edge.player).is_equal(main.get_node("Player"))
-	assert_int(edge.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+
+
+## 가장자리 어두움은 화면 위(HUD)가 아니라 바닥(Arena) 바로 위: 적 예고·적·영웅·효과가 모두 그 위에 그려진다 (예고를 가리지 않음).
+func test_edge_sits_right_above_the_floor_and_below_everything_else() -> void:
+	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
+	var edge := main.get_node("LowHpVignette")
+	assert_object(edge.get_parent()).is_equal(main)  # 화면 위 층(CanvasLayer)이 아님
+	assert_int(edge.get_index()).is_equal(main.get_node("Arena").get_index() + 1)
+	assert_int(edge.z_index).is_equal(0)
+	for n in ["EnemySpawner", "Player", "FxLayer", "EnemyBars", "HeroHpBar"]:
+		assert_int(main.get_node(n).get_index()).override_failure_message(n).is_greater(edge.get_index())
+
+
+func test_values_are_written_in_the_tres_not_only_script_defaults() -> void:
+	var txt := FileAccess.get_file_as_string(HeroHpViewData.PATH)
+	for key in ["always_below", "hold_time", "offset_y", "size", "low_below", "edge_alpha_max", "edge_depth", "edge_color", "breath_period"]:
+		assert_bool(txt.contains(key + " =")).override_failure_message(key).is_true()
+
+
+func test_hidden_views_do_not_redraw_and_vignette_reuses_its_texture() -> void:
+	var main: Node = auto_free(load("res://scenes/main.tscn").instantiate())
+	add_child(main)
+	var edge := main.get_node("LowHpVignette") as LowHpVignette
+	var bar := main.get_node("HeroHpBar") as HeroHpBar
+	await get_tree().process_frame
+	assert_float(edge.alpha_now()).is_equal(0.0)  # 가득 찬 체력: 안 보임
+	assert_float(bar._last_a).is_equal(0.0)
+	var vp := Vector2(1080, 1920)
+	var t1 := edge._edge_texture(vp, 0.3)
+	assert_object(edge._edge_texture(vp, 0.3)).is_same(t1)  # 같은 크기면 다시 만들지 않음
+	assert_object(edge._edge_texture(Vector2(800, 600), 0.3)).is_not_same(t1)

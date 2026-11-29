@@ -75,3 +75,54 @@ func test_every_cleared_wave_heals_a_tenth_and_elite_wave_adds_its_own() -> void
 	h.current = 95
 	assert_int(WaveBreath.on_cleared(r, h)).is_equal(5)  # 넘치는 만큼은 안 센다
 	h.free()
+
+
+func test_no_heal_for_a_dead_hero_or_without_a_target() -> void:
+	var ws := _wave_set([8], -1)
+	var r := WaveRunner.new(ws)
+	var h := Health.new()
+	h.max = 100
+	h.current = 50
+	h.kill()  # 쓰러짐 (결과 화면 쪽)
+	assert_int(WaveBreath.on_cleared(r, h)).is_equal(0)
+	assert_int(WaveBreath.on_cleared(r, null)).is_equal(0)
+	h.free()
+
+
+func test_last_wave_clear_heals_once_and_the_boss_phase_never_clears() -> void:
+	var ws := _wave_set([8], -1)
+	var r := WaveRunner.new(ws, 0.0)
+	var h := Health.new()
+	h.max = 100
+	h.current = 50
+	var healed := 0
+	for i in 400:
+		var ev := r.tick(0.1, 0, false)
+		if ev == WaveRunner.Event.CLEARED:
+			healed += WaveBreath.on_cleared(r, h)
+	assert_int(r.phase).is_equal(WaveRunner.Phase.BOSS)  # 마지막 물결을 깨면 우두머리 쪽으로
+	assert_int(healed).is_equal(10)  # 마지막 물결은 한 번만 회복, 우두머리 단계에서는 더 없음
+	h.free()
+
+
+class _Target extends Node2D:
+	var health: Health
+
+
+func test_spawner_emits_wave_healed_with_the_applied_amount() -> void:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	var t: _Target = auto_free(_Target.new())
+	t.health = auto_free(Health.new())
+	t.health.max = 100
+	t.health.current = 70
+	sp.target = t
+	add_child(sp)
+	add_child(t)
+	sp.set_waves(_wave_set([8, 8], -1))
+	var got: Array[int] = []
+	sp.wave_healed.connect(func(n: int) -> void: got.append(n))
+	for i in 200:
+		sp.tick(0.1)
+	assert_array(got).is_not_empty()
+	assert_int(got[0]).is_equal(10)
+	assert_int(t.health.current).is_equal(100 if got.size() >= 3 else mini(70 + 10 * got.size(), 100))
