@@ -32,6 +32,8 @@ func _run() -> void:
 
 func _stage(id: String) -> void:
 	GameSettings.stage_id = StringName(id)
+	GameSettings.hero_stages = {&"yi_sun_sin": StringName(id)}
+	GameSettings.save_settings()  # main이 설정 파일을 다시 읽어도 이 무대로
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 10:
