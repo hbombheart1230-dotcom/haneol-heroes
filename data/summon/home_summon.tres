@@ -22,7 +22,7 @@ script = ExtResource("2_entry")
 hero_id = &"sejong"
 major_property = &"star_burst_radius"
 major_value = 70.0
-damage_scale = 5.4
+damage_scale = 4.3
 
 [sub_resource type="Resource" id="e_ss"]
 script = ExtResource("2_entry")
