@@ -20,6 +20,8 @@ var state: State = State.FIGHT
 var view: ZoneHopView
 var _stage: StageTheme
 var _wants_hop := false
+## 건너뛰기를 걸어 둔 구역 (그 사이 구역이 바뀌면 낡은 뜻이라 버린다).
+var _hop_zone := -1
 var _tween: Tween
 ## 건너뛰기 전 카메라 부드러움 (내려오는 동안 끄고 착지 뒤 되돌림).
 var _cam_smooth := true
@@ -67,6 +69,8 @@ func _physics_process(_delta: float) -> void:
 		_reset(st)
 	if not plan.active():
 		return
+	if _wants_hop and not (_hop_allowed(_player()) and _hop_zone == plan.current):  # 기다리는 사이 무효가 되면 바로 버린다
+		_wants_hop = false
 	var sp: EnemySpawner = main.spawner
 	var w := sp.waves if sp else null
 	if state == State.FIGHT and w and w.index >= 0 and (w.phase == WaveRunner.Phase.GAP or w.phase == WaveRunner.Phase.BOSS_WAIT) \
@@ -92,16 +96,21 @@ func _reset(st: StageTheme) -> void:
 	plan = ZonePlan.new(list)
 	feel = st.zone_hop if st and st.zone_hop else DEFAULT_FEEL
 	state = State.FIGHT
+	_wants_hop = false
 	if plan.active():
 		_apply(plan.zone(), false)
 
 
+## 내닫기마다 (이어 내닫기 포함) 새로 정한다: 마지막 내닫기가 난간 쪽일 때만 건너뛴다 (난간 쪽 → 반대쪽으로 이으면 버림, Codex 50f41b3f).
 func _on_dash_started(dir: Vector2) -> void:
-	if state != State.AWAIT or main.is_choosing() or plan.zone() == null:
-		return
 	var p := _player()
-	if p and plan.is_hop_dash(p.global_position, dir, feel.dash_angle):  # 난간 자리 가까이서 그쪽으로 (ZonePlan)
-		_wants_hop = true  # 내닫기가 끝나면 뛰어오른다 (내닫기 자세·거리는 그대로)
+	_wants_hop = _hop_allowed(p) and plan.is_hop_dash(p.global_position, dir, feel.dash_angle)  # 난간 자리 가까이서 그쪽으로 (ZonePlan)
+	_hop_zone = plan.current  # 내닫기가 끝나면 뛰어오른다 (내닫기 자세·거리는 그대로)
+
+
+## 건너뛸 수 있는 때: 기다리는 중·살아 있는 영웅·판이 도는 중·강화 고르기 아님·다음 구역 있음.
+func _hop_allowed(p: Player) -> bool:
+	return state == State.AWAIT and p != null and not p.is_dead() and not main.is_choosing() and main.state.is_playing() 		and plan.zone() != null and plan.next_zone() != null
 
 
 func _on_dash_ended() -> void:
@@ -113,10 +122,12 @@ func _on_dash_ended() -> void:
 ## (내닫는 중에 뛰면 착지 뒤 남은 내닫기가 새 배에서 이어진다, Codex 0.4.3 지적).
 func _try_hop() -> void:
 	var p := _player()
-	if not _wants_hop or state != State.AWAIT or p == null or p.is_dashing():
+	var ok := _wants_hop and _hop_allowed(p) and _hop_zone == plan.current  # 쓰러짐·판 끝·구역 바뀜이면 낡은 뜻
+	if ok and p.is_dashing():
 		return
 	_wants_hop = false
-	_hop()
+	if ok:
+		_hop()
 
 
 func _hop() -> void:
