@@ -5,6 +5,7 @@ extends RefCounted
 ## 원본 .tres는 건드리지 않고 사본(EnemyData·공격 사슬)을 고친다.
 
 const MAX_CHAIN := 8
+const POOL_PATH := "res://data/enemies/traits/mid_boss_traits.tres"
 
 var pool: MidBossTraitPool
 var count := 0
@@ -16,6 +17,23 @@ func _init(p: MidBossTraitPool = null, n: int = 0, seed_value: int = 0) -> void:
 	pool = p
 	count = n
 	rng.seed = seed_value
+
+
+## 고른 난이도 단계 (난이도 틀 B1의 RunConfig.difficulty_level; 그 칸이 없거나 음수면 0 = 보통). BossDraw.level_of와 같은 읽기.
+static func level_of(m: Object) -> int:
+	var rc: Object = m.get("run_config") if m else null
+	return maxi(int(rc.get("difficulty_level")), 0) if rc and "difficulty_level" in rc else 0
+
+
+## 판에 쓸 성질 뽑개: 단계의 성질 수가 0이면 null (보통 = 그대로). 같은 수면 있던 것을 그대로 둔다 (판 고정 유지).
+static func for_level(level: int, current: MidBossTraits = null, pool: MidBossTraitPool = null) -> MidBossTraits:
+	var p := pool if pool else load(POOL_PATH) as MidBossTraitPool
+	var n := p.count_at(level) if p else 0
+	if n <= 0:
+		return null
+	if current and current.count == n and current.pool == p:
+		return current
+	return MidBossTraits.new(p, n, randi())
 
 
 ## 이 중간 우두머리에 입힐 성질 (판 고정). 꺼져 있거나 묶음이 비면 [].

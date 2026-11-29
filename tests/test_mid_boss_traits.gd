@@ -137,3 +137,57 @@ func test_binding_arrow_slows_and_respects_guard() -> void:
 	b.shooter = RefCounted.new()  # 다른 적: 버팀 중이라 안 느려짐
 	b.on_hit()
 	assert_float(p._swing_left).is_equal(0.0)
+
+
+class _Rc:
+	extends RefCounted
+	var difficulty_level := -1
+	var stage: StageTheme
+
+
+class _StageMain:  # StageApply.stage가 읽는 main 칸만
+	extends Node
+	var run_config: Object = null
+	var player: Player = null
+	var spawner: EnemySpawner = null
+	var breakables: Node = null
+	var hud: Node = null
+	var difficulty: DifficultyCurve = null
+
+
+class _Main:
+	extends RefCounted
+	var run_config: Object = null
+
+
+func test_difficulty_level_sets_trait_count() -> void:
+	# 난이도 틀(B1)의 RunConfig.difficulty_level을 읽는다: 칸이 없거나 음수면 보통, 0 보통·1 어려움·2 지옥.
+	var m := _Main.new()
+	assert_int(MidBossTraits.level_of(m)).is_equal(0)
+	m.run_config = RunConfig.new()  # 아직 칸이 없는 판도 보통
+	assert_int(MidBossTraits.level_of(m)).is_equal(0)
+	var rc := _Rc.new()
+	m.run_config = rc
+	assert_int(MidBossTraits.level_of(m)).is_equal(0)
+	assert_object(MidBossTraits.for_level(0)).is_null()
+	rc.difficulty_level = 1
+	var hard := MidBossTraits.for_level(MidBossTraits.level_of(m))
+	assert_int(hard.count).is_equal(1)
+	assert_object(MidBossTraits.for_level(1, hard)).is_same(hard)  # 다시 불러도 판 고정 그대로
+	rc.difficulty_level = 2
+	assert_int(MidBossTraits.for_level(MidBossTraits.level_of(m), hard).count).is_equal(2)
+	assert_int(MidBossTraits.for_level(9).count).is_equal(2)  # 표 끝을 넘으면 마지막 값
+	assert_array(Array((load(POOL) as MidBossTraitPool).count_by_level)).is_equal([0, 1, 2])
+
+
+func test_stage_apply_hands_traits_to_spawner_by_level() -> void:
+	var m: _StageMain = auto_free(_StageMain.new())
+	m.spawner = auto_free(EnemySpawner.new())
+	var rc := _Rc.new()
+	m.run_config = rc
+	var st := StageTheme.new()
+	StageApply.stage(m, st)
+	assert_object(m.spawner.mid_traits).is_null()
+	rc.difficulty_level = 2
+	StageApply.stage(m, st)
+	assert_int(m.spawner.mid_traits.count).is_equal(2)

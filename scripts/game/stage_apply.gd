@@ -38,6 +38,8 @@ static func stage(m, st: StageTheme) -> void:
 	if m.spawner:
 		m.spawner.set_waves(st.waves)  # 하데스 슬라이스: 물결 모드 (데이터가 없으면 지금 방식)
 	difficulty(m, st)
+	if m.spawner:
+		m.spawner.mid_traits = MidBossTraits.for_level(MidBossTraits.level_of(m), m.spawner.mid_traits)  # 중간 우두머리 성질: 어려움 1·지옥 2 (B3)
 	if m.hud:
 		m.hud.stage = st
 
