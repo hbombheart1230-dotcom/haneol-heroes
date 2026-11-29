@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"gyeongbok_outer_ring"
+kind = 2
+label = "바깥돌기"
+flank_range = 200.0
+flank_deg = 45.0

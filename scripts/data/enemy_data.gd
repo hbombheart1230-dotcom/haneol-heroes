@@ -57,6 +57,9 @@ extends Resource
 @export var aura: EnemyAuraData
 ## 0보다 크면 나온 뒤 이만큼(초) 지나 조용히 사라진다 (우두머리가 세운 방패벽, EnemyActions.plant).
 @export var lifetime: float = 0.0
+
+## 성질 (난이도가 켠다): 비면 지금 그대로. 어느 난이도에 무엇을 쓸지는 active_traits()가 고른다 (난이도 틀 자리).
+@export var traits: Array[EnemyTraitData] = []
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
 @export var display_name: String = ""
@@ -89,3 +92,8 @@ extends Resource
 ## 군대 색과 섞는 비율 (0 = 원래 색).
 @export var army_tint: Color = Color(1, 1, 1)
 @export var tint_mix: float = 0.0
+
+
+## 지금 켜진 성질. 난이도 틀(B1)이 여기서 난이도별로 고른다. 지금은 적은 목록 전부.
+func active_traits() -> Array[EnemyTraitData]:
+	return traits

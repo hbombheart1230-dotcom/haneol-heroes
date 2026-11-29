@@ -1,0 +1,37 @@
+class_name EnemyTraitData
+extends Resource
+## 적 성질 한 가지 (EnemyData.traits): 난이도가 올라갈 때 켜지는 "똑똑한 버릇". 수치는 여기, 움직임은 EnemyTraits.
+## 비어 있으면 지금 그대로 (보통). 어떤 성질을 어느 난이도에 켤지는 난이도 틀이 EnemyData.active_traits()에서 고른다.
+## 설계: docs/research/enemy_traits_and_card_pairs.md (한산 잡몹·정예).
+
+enum Kind {
+	SCATTER,  ## 흩어짐 (졸병): 영웅 발밑에 4타 마무리 고리가 뜨면 갈라져 물러난다.
+	SHIELD_FRONT,  ## 방패막이 (중갑): 철포병이 겨누는 동안 그 앞으로 나와 선다.
+	FLANK,  ## 에돌기 (졸병·들쥐): 멀 땐 옆으로 비껴 다가와 한쪽에서만 몰리지 않는다.
+}
+
+@export var id: StringName = &""
+@export var kind: Kind = Kind.SCATTER
+## 화면 글 (한국어만).
+@export var label: String = ""
+@export_group("흩어짐")
+## 영웅이 이 거리(px) 안일 때만 물러난다.
+@export var trigger_radius: float = 220.0
+## 물러나는 비중 (0 = 그대로 쫓음, 1 = 완전히 물러남).
+@export_range(0.0, 1.0) var retreat_mix: float = 0.8
+## 뒤로만이 아니라 옆으로 갈라지는 정도 (0 = 곧장 뒤).
+@export var split_side: float = 0.6
+@export_group("방패막이")
+## 지킬 아군 적 id.
+@export var ally_ids: PackedStringArray = PackedStringArray(["waegun_gunner"])
+## 아군에게서 영웅 쪽으로 이만큼(px) 앞에 선다.
+@export var gap: float = 90.0
+## 이 안의 아군만 지킨다 (px).
+@export var ally_radius: float = 600.0
+## 자리에 닿았다고 보는 거리 (px): 이 안이면 선 채로 영웅을 본다.
+@export var hold_radius: float = 24.0
+@export_group("에돌기")
+## 영웅이 이 거리(px)보다 멀면 비껴 다가온다. 가까우면 곧장.
+@export var flank_range: float = 160.0
+## 비껴가는 각도(도). 마리마다 ±로 갈린다.
+@export var flank_deg: float = 35.0

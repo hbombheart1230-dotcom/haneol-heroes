@@ -1,0 +1,73 @@
+extends GdUnitTestSuite
+## 적 성질 (EnemyTraits): 순수 움직임 + 데이터 + 보통(비어 있음)은 지금 그대로.
+
+const SCATTER := preload("res://data/enemies/traits/hansan_scatter.tres")
+const SHIELD := preload("res://data/enemies/traits/hansan_shield.tres")
+
+
+func test_scatter_retreats_only_with_cue_and_in_range() -> void:
+	var dir := Vector2.RIGHT * 100.0
+	var to := Vector2.RIGHT
+	assert_vector(EnemyTraits.scatter_dir(dir, to, 100.0, false, SCATTER, 1.0)).is_equal(dir)  # 고리 없음
+	assert_vector(EnemyTraits.scatter_dir(dir, to, 400.0, true, SCATTER, 1.0)).is_equal(dir)  # 멀다
+	var out := EnemyTraits.scatter_dir(dir, to, 100.0, true, SCATTER, 1.0)
+	assert_float(out.dot(to)).is_less(dir.dot(to))  # 쫓는 힘이 줄었다
+	assert_float(out.dot(to)).is_less(0.0)  # 80% 물러남 = 뒤로
+
+
+func test_scatter_splits_by_side() -> void:
+	var a := EnemyTraits.scatter_dir(Vector2.RIGHT * 100.0, Vector2.RIGHT, 100.0, true, SCATTER, 1.0)
+	var b := EnemyTraits.scatter_dir(Vector2.RIGHT * 100.0, Vector2.RIGHT, 100.0, true, SCATTER, -1.0)
+	assert_float(a.y * b.y).is_less(0.0)  # 서로 반대쪽
+
+
+func test_shield_goal_is_in_front_of_ally_toward_hero() -> void:
+	var g := EnemyTraits.shield_goal(Vector2(0, 0), Vector2(500, 0), 90.0)
+	assert_vector(g).is_equal(Vector2(90, 0))
+	assert_vector(EnemyTraits.shield_goal(Vector2(5, 5), Vector2(5, 5), 90.0)).is_equal(Vector2(5, 5))  # 겹치면 제자리
+
+
+func test_shield_velocity_holds_at_goal() -> void:
+	assert_vector(EnemyTraits.shield_velocity(Vector2(90, 0), Vector2(90, 10), 120.0, 24.0)).is_equal(Vector2.ZERO)
+	var v := EnemyTraits.shield_velocity(Vector2(0, 0), Vector2(200, 0), 120.0, 24.0)
+	assert_vector(v).is_equal(Vector2(120, 0))
+
+
+func test_empty_traits_is_noop() -> void:
+	var d := EnemyData.new()
+	assert_array(d.active_traits()).is_empty()
+	d.traits = [SCATTER]
+	assert_int(d.active_traits().size()).is_equal(1)
+
+
+func test_shipped_enemies_have_no_traits_yet() -> void:
+	# 보통 영향 0: 난이도 틀이 들어오기 전엔 어떤 적 데이터도 성질을 달지 않는다.
+	for path in DirAccess.get_files_at("res://data/enemies"):
+		if path.ends_with(".tres"):
+			var e := load("res://data/enemies/" + path) as EnemyData
+			if e:
+				assert_array(e.traits).is_empty()
+
+
+func test_trait_data_labels_are_korean() -> void:
+	for t in [SCATTER, SHIELD]:
+		assert_bool(t.label != "").is_true()
+		assert_bool(t.label.unicode_at(0) >= 0xAC00).is_true()
+
+
+func test_flank_bends_only_when_far() -> void:
+	var t := load("res://data/enemies/traits/chochungdo_burrow.tres") as EnemyTraitData
+	var dir := Vector2.RIGHT * 100.0
+	assert_vector(EnemyTraits.flank_dir(dir, 100.0, t, 1.0)).is_equal(dir)  # 가깝다: 곧장
+	var a := EnemyTraits.flank_dir(dir, 400.0, t, 1.0)
+	var b := EnemyTraits.flank_dir(dir, 400.0, t, -1.0)
+	assert_float(a.y * b.y).is_less(0.0)  # 마리마다 반대쪽으로 비낀다
+	assert_float(a.length()).is_equal_approx(dir.length(), 0.01)
+
+
+func test_stage_trait_sets_load_with_korean_labels() -> void:
+	for f in DirAccess.get_files_at("res://data/enemies/traits"):
+		if f.ends_with(".tres"):
+			var t := load("res://data/enemies/traits/" + f) as EnemyTraitData
+			assert_object(t).is_not_null()
+			assert_bool(t.label != "" and t.label.unicode_at(0) >= 0xAC00).is_true()
