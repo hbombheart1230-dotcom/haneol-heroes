@@ -63,12 +63,13 @@ func test_mid_boss_trio_calls_up_to_mid_calls_while_others_remain() -> void:
 	assert_int(sp.formations.size()).is_equal(mini(sp.waves.data.mid_calls, 2))  # mid_calls까지 (마지막은 남은 셋이 없어 안 부름)
 
 
-## 만주(5190a114)·초충도(A8: 중간 우두머리 셋이 쓰러질 때마다 방아깨비 떼 화살이 쌓여 씨앗 23이 정예 직후 짐)는
-## 중간 우두머리 부르기를 끈다. 우두머리 체력 문턱 부르기는 네 전장 그대로.
-func test_mid_calls_off_where_the_trio_fight_overloads() -> void:
-	for id in ["manchuria_395", "chochungdo"]:
+## 초충도(A8: 중간 우두머리 셋이 쓰러질 때마다 방아깨비 떼 화살이 쌓여 씨앗 23이 정예 직후 짐)는 중간 우두머리 부르기를 끈다.
+## 만주는 0.4.4 사용자 결정(시험판 6 "광개토 중간 우두머리에서 대형 안 나옴")으로 첫 중간 우두머리가 쓰러질 때 한 번 (5190a114의 0 → 1,
+## 균형은 B6 측정). 우두머리 체력 문턱 부르기는 네 전장 그대로.
+func test_mid_calls_where_the_trio_fight_overloads() -> void:
+	for id: String in ["manchuria_395", "chochungdo"]:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
-		assert_int(st.waves.mid_calls).override_failure_message(id).is_equal(0)
+		assert_int(st.waves.mid_calls).override_failure_message(id).is_equal(1 if id == "manchuria_395" else 0)
 		assert_object(st.waves.call_formation).override_failure_message(id).is_not_null()
 		assert_int(st.waves.boss_call_hp.size()).is_greater(0)
 
