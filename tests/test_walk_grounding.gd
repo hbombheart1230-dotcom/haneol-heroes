@@ -82,3 +82,19 @@ func test_ground_fx_leaves_with_its_player() -> void:
 	parent.remove_child(p)
 	assert_bool(fx.is_queued_for_deletion()).is_true()
 	p.free()
+
+
+func test_fx_layer_idles_without_new_arrays() -> void:
+	# 발밑 층(FxLayer)은 늘 있으니 비어 있을 때 프레임마다 새 배열을 만들지 않는다 (Codex 533d381d): 같은 배열에서 지운다.
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	var arr := fx._fx
+	fx.add_slash(Vector2.ZERO, Vector2(100, 0), 8.0, 0.2, Color.BLACK)
+	fx.add_slash(Vector2.ZERO, Vector2(0, 100), 8.0, 0.5, Color.BLACK)
+	fx._process(0.3)
+	assert_int(arr.size()).is_equal(1)  # 짧은 것만 지워졌고, 같은 배열 (새로 만들지 않음)
+	fx._process(0.3)
+	assert_int(fx.count()).is_equal(0)
+	assert_int(arr.size()).is_equal(0)
+	fx._process(0.1)  # 빈 채로: 그대로
+	assert_int(fx.count()).is_equal(0)
