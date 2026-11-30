@@ -168,7 +168,7 @@ func test_quick_card_speeds_critters_not_cooldown() -> void:
 	var d := _hero().kit.tap as CritterSkill
 	var q := _apply(["critter_quick"]).kit.tap as CritterSkill
 	assert_float(q.cooldown).is_equal(d.cooldown)
-	assert_float(q.hit_interval).is_equal_approx(d.hit_interval / 1.2, 0.0001)
+	assert_float(q.hit_interval).is_equal_approx(d.hit_interval / 1.2, 0.000001)
 	assert_float(q.speed).is_equal_approx(d.speed * 1.2, 0.001)
 	assert_int(q.bites).is_equal(d.bites + 1)  # 빨리 무니 한 번 더 (사용자 2026-11-30 "모자라면 물기 1번 더")
 
@@ -236,7 +236,7 @@ func test_two_quick_cards_on_real_critters() -> void:
 	assert_int(cs.size()).is_equal(base.count + 1)
 	for n in cs:
 		var c := n as SummonCritter
-		assert_float(c.hit_interval).is_equal_approx(base.hit_interval / 1.44, 0.0001)
+		assert_float(c.hit_interval).is_equal_approx(base.hit_interval / 1.44, 0.000001)
 		assert_float(c.hit_interval).is_greater(0.3)
 		assert_float(c.speed).is_equal_approx(base.speed * 1.44, 0.001)
 		assert_int(c.bites).is_equal(base.bites + 2)
