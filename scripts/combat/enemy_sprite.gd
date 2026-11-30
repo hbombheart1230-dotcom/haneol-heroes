@@ -139,7 +139,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		e.sprite.rotation = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg)
 	var off := e.data.sprite_offset * e.size_mult
 	off.y *= sq.y  # 발(원점)은 제자리에 두고 몸만 눌린다
-	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0)
+	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0)
 	e.sprite.position = off + (r.lean_offset() if r else Vector2.ZERO) + Vector2(shake_px + windup_shake(e), -lift)
 	e.sprite.modulate = flash_color(e)
 

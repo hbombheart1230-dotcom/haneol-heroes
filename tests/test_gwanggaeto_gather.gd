@@ -87,11 +87,11 @@ func test_data_has_gather_and_brace() -> void:
 
 func test_pulls_nearby_enemies_onto_path_and_thunder_hits_them() -> void:
 	var s: ThunderTrailSkill = GW.kit.dash.duplicate()
-	var near := _enemy_at(Vector2(150, 140))  # 판정 폭(55) 밖, 끌기 반경(180) 안
-	var far := _enemy_at(Vector2(150, 260))  # 끌기 반경 밖
+	var near := _enemy_at(Vector2(150, 140))  # 판정 폭(55) 밖, 끌기 반경(260) 안
+	var far := _enemy_at(Vector2(150, 380))  # 끌기 반경 밖
 	await _cast_and_settle(s)
 	assert_float(absf(near.global_position.y)).is_less(s.width * 0.5)  # 길 위로 모였다
-	assert_float(far.global_position.y).is_equal_approx(260.0, 0.5)  # 그대로
+	assert_float(far.global_position.y).is_equal_approx(380.0, 0.5)  # 그대로
 	_rake_out()
 	assert_int(near.health.current).is_equal(near.health.max - s.damage)  # 끌린 적이 천둥에 맞는다
 	assert_int(far.health.current).is_equal(far.health.max)
@@ -142,3 +142,32 @@ func test_brace_rim_color_from_data() -> void:
 	s.brace_rim_color = Color(0.8, 0.9, 1.0, 0.9)
 	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
 	assert_bool(player.brace.color.is_equal_approx(Color(0.8, 0.9, 1.0, 0.9))).is_true()
+
+
+## 끌기가 보이게 (사용자 2026-11-30 "끌어당기기가 안 보인다", 안 가 + 나): 더 멀리서·더 많이 끌고, 끌리는 동안 뜨고,
+## 먹선 굵게, 끄는 순간 짧은 멈춤 + 쿵. 값은 gwanggaeto.tres.
+func test_gather_is_visible_from_data() -> void:
+	var s := GW.kit.dash as ThunderTrailSkill
+	assert_float(s.gather_radius).is_greater_equal(250.0)
+	assert_float(s.gather_max_px).is_greater_equal(230.0)
+	assert_float(s.gather_line_width).is_greater(4.0)
+	assert_float(s.gather_lift_px).is_greater(0.0)
+	assert_float(s.gather_stop).is_equal_approx(0.05, 0.001)
+	assert_bool(s.gather_sfx != &"").is_true()
+
+
+func test_pulled_enemy_lifts_mid_pull_and_lands() -> void:
+	var s: ThunderTrailSkill = GW.kit.dash.duplicate()
+	var e := _enemy_at(Vector2(150, 200))
+	await get_tree().physics_frame
+	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
+	assert_bool(e.launch.active()).is_true()
+	var top := 0.0
+	for i in 60:
+		e._physics_process(DT)
+		top = maxf(top, e.launch.lift())
+	assert_float(top).is_greater(s.gather_lift_px * 0.5)  # 떴다
+	assert_float(e.launch.lift()).is_equal(0.0)  # 내려앉음
+	var boss := _enemy_at(Vector2(150, 140), BOSS)
+	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
+	assert_float(boss.launch.lift()).is_equal(0.0)  # 우두머리는 그대로

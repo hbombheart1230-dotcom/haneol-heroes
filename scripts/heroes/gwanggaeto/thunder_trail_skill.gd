@@ -35,6 +35,12 @@ extends SkillDef
 ## 끌리는 방향 먹선 (적마다, 많으면 앞의 몇만).
 @export var gather_line_color: Color = Color(0.08, 0.07, 0.12, 0.7)
 @export var gather_lines_max: int = 8
+## 끌기가 보이게 (사용자 2026-11-30 "끌어당기기가 안 보인다"): 먹선 굵기(px), 끌리는 동안 뜨는 높이(px),
+## 끄는 순간 짧은 멈춤(초, 0이면 없음)과 소리 (비면 없음). 하나라도 끌었을 때만.
+@export var gather_line_width: float = 4.0
+@export var gather_lift_px: float = 0.0
+@export var gather_stop: float = 0.0
+@export var gather_sfx: StringName = &""
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -57,14 +63,18 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 			var to := Geometry2D.get_closest_point_to_segment(en.global_position, a, b) - en.global_position
 			if to.length() < 1.0:
 				continue
-			ComboSteps.launch(en, to, minf(to.length(), gather_max_px))
+			ComboSteps.launch(en, to, minf(to.length(), gather_max_px), gather_lift_px)
 			if not en.launch.active():  # 우두머리·갑옷 정예: 끌리지 않는다 (먹선도 없음)
 				continue
 			if ctx.fx and n < gather_lines_max:
-				ctx.fx.add_slash(en.global_position, en.global_position + to, 4.0, delay, gather_line_color)  # 끌리는 먹선
+				ctx.fx.add_slash(en.global_position, en.global_position + to, gather_line_width, delay, gather_line_color)  # 끌리는 먹선
 			n += 1
 		if n > 0 and ctx.fx:
 			ctx.bolt(a, b, width * 0.12, delay, Color(fx_color, 0.6))  # 끄는 번개 줄
+		if n > 0:
+			ctx.hit_stop(gather_stop)  # 끄는 순간 묵직하게 (멈춤·쿵)
+			if gather_sfx != &"" and Feedback.instance:
+				Feedback.instance.play(gather_sfx, 0.0)
 	if ctx.player:
 		if brace_time > 0.0:
 			ctx.player.brace.start(brace_time, brace_mult, brace_rim_color)

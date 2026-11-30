@@ -87,12 +87,12 @@ static func push(en: Enemy, from: Vector2, kb: float, heavy: bool, d: BasicAttac
 
 ## 크게 날리기: 넉백과 같은 배율 (적 knockback_scale × 갑옷 poise — 보스·갑옷 정예는 0이라 안 날아가고
 ## 돌진도 멈추지 않는다).
-static func launch(en: Enemy, dir: Vector2, px: float) -> void:
+static func launch(en: Enemy, dir: Vector2, px: float, lift_px: float = 0.0) -> void:
 	if en == null or not is_instance_valid(en):
 		return
 	var f := Feedback.feel_data()
 	var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
-	en.launch.start(dir, px * k, f.big_push_hold, f.big_push_time, f.big_push_hold_share)
+	en.launch.start(dir, px * k, f.big_push_hold, f.big_push_time, f.big_push_hold_share, lift_px * minf(k, 1.0))
 
 
 ## 큰 기술의 바깥 밀림: launch_px가 있으면 크게 날리기, 없으면 knockback 넉백 (center에서 바깥으로).
