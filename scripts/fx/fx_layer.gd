@@ -96,11 +96,11 @@ static func tag_last_number(key: int, pos: Vector2) -> void:
 			return
 
 
-## 반격·뒤치기 글자: 숫자보다 조금 위에서 떠오른다.
-func add_label(pos: Vector2, text: String, color: Color) -> void:
+## 반격·뒤치기 글자: 숫자보다 조금 위에서 떠오른다. size > 0이면 그 크기, dur_mult로 머무는 시간 배율.
+func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mult: float = 1.0) -> void:
 	var d := Feedback.feel_data().impact_data()
-	_fx.append({"kind": "number", "pos": pos + Vector2(0, -34), "text": text, "size": d.label_size, "t": 0.0,
-		"dur": d.number_time * 1.3, "color": color})
+	_fx.append({"kind": "number", "pos": pos + Vector2(0, -34), "text": text, "size": size if size > 0 else d.label_size, "t": 0.0,
+		"dur": d.number_time * 1.3 * dur_mult, "color": color})
 
 
 ## 붓 그림 하나를 가운데 맞춰 돌려 그린다. 그림이 없으면 false (코드 그림으로 대신).

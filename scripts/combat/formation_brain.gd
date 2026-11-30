@@ -2,7 +2,7 @@ class_name FormationBrain
 extends RefCounted
 ## 대형 한 묶음의 머리 (FormationData, 생성기가 tick): 구성원 자리 배정·줄 유지, 사격 주기(FormationCycle),
 ## 겨눔은 같은 순간 모두에게 시작해 각자 예고가 같은 순간 끝나고 같은 순간 쏜다. 구성원은 스스로 겨누지 않는다 (start_check).
-## 신호로 예고·소리·그림을 붙인다 (다른 파일): aimed(구성원들) · fired(구성원들) · phase_changed · member_lost · broken.
+## 신호로 예고·소리·그림을 붙인다 (다른 파일): aimed(구성원들) · fired(구성원들) · phase_changed · member_lost · broken · routed.
 
 signal phase_changed(phase: int)
 ## 같은 순간 겨눔 시작 (구성원 각자 EnemyAttack이 WINDUP, 남은 시간이 모두 같다).
@@ -12,6 +12,8 @@ signal fired(members: Array)
 signal member_lost(slot: int)
 ## 구성원이 모두 쓰러졌다.
 signal broken
+## 다 모은 한 방이 줄을 꿰뚫어 한꺼번에 무너졌다 (FormationRout, 0.4.5 C3).
+signal routed
 
 
 var data: FormationData

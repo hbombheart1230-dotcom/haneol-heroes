@@ -23,6 +23,8 @@ var _tick_buzz_done: bool = false
 ## 넷째 탭 마무리의 칼 박힘 (BladeBiteData 마무리 칸, TapChain → SkillCaster.finisher_bite). 없으면 예전대로.
 var finisher_bite: BladeBiteData
 var bite_done: bool = false
+## 다 모아 놓은 시전만: 맞힌 대형 구성원을 세어 대형을 무너뜨린다 (FormationRout, 0.4.5 C3). 없으면 아무것도 안 함.
+var rout: FormationRout
 
 
 ## 히트스톱: 아주 짧게 게임 시간을 거의 멈춘다 (엔진 기본 time_scale + 실시간 타이머, GameTime 공용).
@@ -77,6 +79,8 @@ func hit(en: Enemy, dmg: int, stop: bool = true) -> bool:
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	h.damage(dmg)
 	en.hit_power = HitReaction.Power.LIGHT
+	if rout:
+		rout.note(self, en)
 	if stop and finisher_bite and player:  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
 		FinisherBite.on_contact(self, en)
 	elif stop and not defer_stop and hit_stop_enabled and player and player.is_inside_tree():
@@ -119,6 +123,8 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 	if en == null or not is_instance_valid(en) or player == null:
 		return
 	SynergyState.on_projectile_hit(self, p, en)
+	if rout:
+		rout.note(self, en)
 	var from := en.global_position - p.direction * 200.0
 	HitImpact.on_enemy(en, from, HitImpact.data().skill_step, spark_color())
 	if not _thud_done:
