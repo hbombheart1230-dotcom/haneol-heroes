@@ -46,3 +46,26 @@
 
 ## 보통이 전과 같다는 증거
 `tests/test_difficulty_hookup.gd`: 보통 판은 `difficulty_level` 0 · `mid_traits` null · 우두머리 단계 수 같음, 모든 적 데이터에서 `active_traits(0)`이 비어 있음. 어려움은 중간 성질 1·지옥 단계 없음, 지옥은 중간 성질 2·단계 +1·스폰된 적에 단계 2와 성질 하나.
+
+# 지옥 장치 박자 (feat/hell-hazard-tempo, 0.4.4 D1)
+
+## 무엇을
+- 지옥(2)에서 무대 장치(한산 포격선·만주 들불)의 박자 간격이 0.7배: 한산 12 → 8.4초, 만주 16 → 11.2초. 첫 예고까지도 같은 비율 (6 → 4.2초, 8 → 5.6초).
+- 예고 길이(`warn_time`)·피해·줄 고르기는 그대로. 읽기(예고)는 안 어려워지고, 자주 올 뿐이다 (시끄러운 싸움을 좋아함 + 예고 읽기만 지킨다는 기준).
+- 장치는 중립이라 빨라진 만큼 적도 더 맞는다 → 영웅 제한도 수치 올리기도 아니다. 영리하게 쓰면 영웅 편이 되는 장치.
+- 보통·어려움은 전과 같다 (배율 1).
+- 우두머리전 배율(`boss_period_mult` 1.6)과 곱해진다 (한산 우두머리전 지옥: 12 × 1.6 × 0.7 ≈ 13.4초).
+
+## 어디에 (이 틀의 `…_by_level` 모양)
+- `StageHazardData.period_mult_by_level = [1, 1, 0.7]` (`period_mult_at(level)`, 표 끝 넘으면 마지막 값, 하한 0.05). 장치 종류마다 .tres에서 따로 바꿀 수 있다 (지금은 모두 기본값).
+- `HazardClock.period_mult` + `set_period_mult(m)`: 남은 기다림을 같은 비율로 바꿔 두 번 넣어도 겹치지 않는다. 예고 중이면 예고는 그대로.
+- `StageHazards.level` (setter): 자식 장치의 clock에 배율을 입힌다. `setup()`(무대·구역 넘기)도 새 장치에 다시 입힌다. 박자가 없는 장치(엄폐·풀숲)는 건너뛴다.
+- `StageApply._wire_hazards`: `hz.level = BossDraw.level_of(m)`. 무대 그림(`Arena.apply_theme` → `setup`)이 먼저, 단계는 뒤에 들어오므로 setter가 이미 만든 장치에 입힌다.
+- `DifficultyData`에는 칸을 더하지 않았다.
+
+## 시험
+`tests/test_hazard_tempo.gd` (A8 뒤에 돌린다): 기본 표, 지옥 박자 시각(4.2 → 5.4 → 12.6초), 보통 그대로, 우두머리 배율 곱, 두 번 넣어도 안 겹침, setup 전후·구역 넘기·되돌리기, StageApply가 고른 단계를 읽음(-1 → 0).
+
+## 남은 것
+- 지옥 풀이 글(`hell.tres` summary)에 장치 이야기를 넣을지는 메인 결정.
+- 0.7이 맞는지는 봇 시뮬(test_hazard_sim 지옥판)이나 손맛으로 A8 뒤에.

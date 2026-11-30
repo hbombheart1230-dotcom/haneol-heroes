@@ -15,6 +15,17 @@ extends Resource
 ## 한 번 맞을 때 피해: 적 / 영웅 (영웅은 대시·피격 무적이면 안 맞는다).
 @export var enemy_damage: int = 60
 @export var hero_damage: int = 10
+## 난이도 단계(0 보통·1 어려움·2 지옥)마다 박자 간격 배율 (0.7 = 12초 → 8.4초): 첫 예고까지와 예고 시작 → 다음 예고 시작이
+## 짧아진다. 예고 길이(warn_time)·피해는 그대로라 읽기는 안 어려워지고, 장치는 중립이라 빨라진 만큼 적도 더 맞는다
+## (난이도 원칙: 수치를 올리지 않는다). 표 끝을 넘으면 마지막 값. 우두머리전 배율(boss_period_mult)과 곱해진다.
+@export var period_mult_by_level: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 0.7])
+
+
+## 난이도 단계의 박자 간격 배율 (비면 1, 아주 작은 값은 0.05로 막는다).
+func period_mult_at(level: int) -> float:
+	if period_mult_by_level.is_empty():
+		return 1.0
+	return maxf(period_mult_by_level[clampi(level, 0, period_mult_by_level.size() - 1)], 0.05)
 
 
 ## 장치 노드 (종류마다 덮어쓴다). null이면 만들지 않는다.
