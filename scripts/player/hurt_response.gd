@@ -29,7 +29,7 @@ static func breathe(center: Vector2, enemies: Array, d: HitReactionData) -> int:
 		var imp := breathe_impulse(maxf(dist - en.body_radius * en.size_mult, 0.0), d)
 		if imp <= 0.0:
 			continue
-		var dir := off / dist if dist > 0.01 else Vector2.RIGHT.rotated(en.get_instance_id() % 628 * 0.01)
+		var dir := off / dist if dist > 0.01 else Vector2.RIGHT.rotated(en._seed_id() % 628 * 0.01)
 		en.shove(dir * imp)
 		n += 1
 	return n
