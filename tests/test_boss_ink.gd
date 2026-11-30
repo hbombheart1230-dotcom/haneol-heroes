@@ -18,15 +18,13 @@ func test_tiers_boss_mid_and_plain() -> void:
 		assert_int(BossInk.tier(load(p))).override_failure_message(p).is_equal(2)
 
 
-## 우두머리가 중간 우두머리보다 두껍고 진하다 (테두리·고리 둘 다), 일반 적은 없음.
+## 고리는 우두머리가 중간 우두머리보다 진하고 두껍다, 일반 적은 없음.
+## 먹 테두리는 사용자 결정(2026-11-30 "먹 테두리 별로야, 끄자")으로 둘 다 0 — 데이터 칸·코드는 남겨 다시 켤 수 있다.
 func test_boss_is_stronger_than_mid_and_plain_has_none() -> void:
 	var d := BossInk.data()
 	assert_str(d.resource_path).is_equal(BossInk.DATA_PATH)
-	var b := d.outline(2)
-	var m := d.outline(1)
-	assert_float(b.x).is_greater(m.x)
-	assert_float(b.y).is_greater(m.y)
-	assert_float(m.x).is_greater(0.0)
+	assert_vector(d.outline(2)).is_equal(Vector2.ZERO)
+	assert_vector(d.outline(1)).is_equal(Vector2.ZERO)
 	assert_vector(d.outline(0)).is_equal(Vector2.ZERO)
 	assert_float(d.ring(2).y).is_greater(d.ring(1).y)
 	assert_float(d.ring(2).z).is_greater(d.ring(1).z)
@@ -51,6 +49,22 @@ func test_outline_is_dark_ink_not_red_seal() -> void:
 
 ## 구운 그림 재질(EnemyLook)과 3D 재질(EnemySprite3D)이 같은 테두리 값, 일반 적은 0.
 func test_baked_and_live_materials_share_the_outline() -> void:
+	var d := BossInk.data()
+	var keep := [d.boss_outline_px, d.boss_outline_alpha, d.mid_outline_px, d.mid_outline_alpha]
+	d.boss_outline_px = 3.0  # 지금은 꺼져(0) 있으니 다시 켰을 때 두 재질에 같이 가는지 본다
+	d.boss_outline_alpha = 0.9
+	d.mid_outline_px = 2.0
+	d.mid_outline_alpha = 0.7
+	EnemyLook._cache.clear()
+	_check_materials()
+	d.boss_outline_px = keep[0]
+	d.boss_outline_alpha = keep[1]
+	d.mid_outline_px = keep[2]
+	d.mid_outline_alpha = keep[3]
+	EnemyLook._cache.clear()
+
+
+func _check_materials() -> void:
 	var boss: EnemyData = load(BOSS)
 	var baked := EnemyLook.material_for(boss)
 	var live := EnemySprite3D.material_for(boss, EnemySprite3D.live_data(boss), null)
