@@ -24,6 +24,10 @@ on:
         description: "덤 스크립트, 쉼표로: res://tools/....gd 는 -s로 돌리고, check:res://tools/....gd 는 --check-only (탐침·구문 확인)"
         required: false
         default: ""
+      hh_env:
+        description: "시험용 환경 변수, 쉼표로 (HH_로 시작하는 이름만, 예: HH_CHARGE_AI=1,HH_NO_CHASE=1)"
+        required: false
+        default: ""
       seeds6:
         description: "씨앗 여섯 (HH_SLOW=1 HH_SEEDS=6, 균형 확정용 — 로컬 A8과 같게)"
         type: boolean
@@ -36,7 +40,7 @@ permissions:
   contents: read
 
 concurrency:  # 같은 ref를 다시 돌리면 앞 실행을 끈다
-  group: gdunit-${{ inputs.ref || github.ref }}
+  group: gdunit-${{ inputs.ref || github.ref }}-${{ inputs.hh_env }}  # 환경이 다르면 따로
   cancel-in-progress: true
 
 env:
@@ -54,6 +58,7 @@ jobs:
       sha: ${{ steps.plan.outputs.sha }}
       import_key: ${{ steps.plan.outputs.import_key }}
       scripts: ${{ steps.plan.outputs.scripts }}
+      hh_env: ${{ steps.plan.outputs.hh_env }}
     steps:
       - id: ref
         name: ref를 온전한 SHA로 (짧은 SHA·가지 이름도 받게)
@@ -73,6 +78,7 @@ jobs:
           ONLY_IN: ${{ inputs.only }}
           SIMS_IN: ${{ inputs.sims }}
           SCRIPTS_IN: ${{ inputs.scripts }}
+          HH_ENV_IN: ${{ inputs.hh_env }}
         run: |
           only="$ONLY_IN"; sims="$SIMS_IN"
           if [ "${{ github.event_name }}" = "push" ]; then only="test_korean_wording"; sims="none"; fi
@@ -93,6 +99,19 @@ jobs:
               ok.append(x)
           print(" ".join(ok))' "$SCRIPTS_IN")
           echo "scripts=$scripts" >> "$GITHUB_OUTPUT"
+          # 환경 변수: HH_이름=값 만 (값은 글자·숫자·. _ - 만)
+          hh_env=$(python3 -c '
+          import re,sys
+          ok=[]
+          for x in sys.argv[1].split(","):
+              x=x.strip()
+              if not x: continue
+              if not re.fullmatch(r"HH_[A-Z0-9_]+=[A-Za-z0-9._-]*", x):
+                  sys.exit("환경 변수 거절: "+x)
+              ok.append(x)
+          print(" ".join(ok))' "$HH_ENV_IN")
+          echo "hh_env=$hh_env" >> "$GITHUB_OUTPUT"
+          echo "환경 변수: ${hh_env:-없음}"
           # 행렬: 비시뮬 묶음 "@nonsim"(only가 있으면) + sim 스위트마다 하나
           m=$(python3 -c 'import json,sys; o,s=sys.argv[1:]; print(json.dumps((["@nonsim"] if o.strip(", ") else []) + [x.strip() for x in s.split(",") if x.strip()]))' "$only" "$sims")
           echo "matrix=$m" >> "$GITHUB_OUTPUT"
@@ -170,10 +189,12 @@ jobs:
         env:
           HH_SLOW: ${{ inputs.seeds6 && '1' || '' }}
           HH_SEEDS: ${{ inputs.seeds6 && '6' || '' }}
+          HH_ENV_LIST: ${{ needs.prepare.outputs.hh_env }}
         run: |
           if [ "${{ matrix.suite }}" = "@nonsim" ]; then names="${{ needs.prepare.outputs.only }}"; shards=3; tmo=60
           else names="${{ matrix.suite }}"; shards=1; tmo=90; fi
           echo "free -g:"; free -g
+          for kv in $HH_ENV_LIST; do export "$kv"; echo "env $kv"; done
           set +e
           python3 tools/test/parallel_gdunit.py --tier full --exact --only $names --shards $shards \
             --godot "$GODOT_BIN" --out "$RUNNER_TEMP/pg" --lock-file "$RUNNER_TEMP/gdunit.lock" \
@@ -188,7 +209,7 @@ jobs:
           # 측정 줄: 로그에서 [태그] 로 시작하는 줄 모두 ([boss-balance]·[boss-sim]·[stage-sim] 등)
           cat "$out"/shard_*/log.txt 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -E '^\[[a-z][a-z0-9-]*[] ]' > "$out/tag_lines.txt" || true
           {
-            echo "### ${{ matrix.suite }} @ \`${{ needs.prepare.outputs.sha }}\` (씨앗6: ${{ inputs.seeds6 && 'yes' || 'no' }})"
+            echo "### ${{ matrix.suite }} @ \`${{ needs.prepare.outputs.sha }}\` (씨앗6: ${{ inputs.seeds6 && 'yes' || 'no' }}, 환경: ${{ needs.prepare.outputs.hh_env || '없음' }})"
             echo '```'
             grep -E '^(층|조각|  조각|시험 |  실패)' "$RUNNER_TEMP/pg_run.txt" || echo "(요약 줄 없음 — 로그 artifact 보기)"
             echo '```'
