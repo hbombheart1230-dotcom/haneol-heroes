@@ -314,11 +314,9 @@ func request_dash(direction: Vector2 = Vector2.ZERO) -> bool:
 
 ## 이번 물리 프레임의 속도를 계산하고 대시·충전 타이머를 진행한다.
 ## 손 평타 휘두르는 동안 걷기 속도 배율 (AutoAttack.manual_strike, M1).
-## 시간이 남은 것 중 센 쪽이 이긴다 (더 약한 느려짐은 센 것을 덮지 않음, Codex b270cda7).
+## 나중 것이 배율을 정한다 (예전 그대로: 군기·장판은 매 틱 다시 건다). 던지기만 더 센 느려짐을 약하게 하지 않는다 (RangedAim.on_throw).
 func slow_for(seconds: float, mult: float) -> void:
-	if slowed_below(mult):
-		return
-	_swing_left = maxf(_swing_left, seconds) if is_equal_approx(_swing_mult, mult) else seconds
+	_swing_left = maxf(_swing_left, seconds)
 	_swing_mult = mult
 
 
