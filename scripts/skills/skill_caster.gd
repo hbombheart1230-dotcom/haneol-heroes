@@ -7,7 +7,7 @@ extends Node2D
 ##   길게 눌러 충전 후 뗌      → kit.charge (이동하며 충전 가능)
 ##   회피 성공 후 counter_window 안 누름 → kit.counter (최우선, 기획서 §6.3)
 ## 탭 연타 (kit.tap_combo, 한 손 제스처만): 제자리 탭 = 평타 한 타, combo_hits타 뒤 탭 = kit.tap 마무리 (TapCombo).
-## 나눈 것: 진행 목록 SkillRuns, 한 손 제스처 SkillGesture, 탭 연타 TapChain (바깥에서 부르는 이름은 여기 그대로).
+## 나눈 것: 진행 목록 SkillRuns, 한 손 제스처 SkillGesture, 탭 연타 TapChain, 누름·뗌·발동·매 프레임 SkillFlow (바깥에서 부르는 이름은 여기 그대로).
 
 signal skill_cast(slot: Slot, hits: int)
 ## 누르는 순간 (여러 프레임 기술도 시작할 때 한 번): 영웅 시전 동작용. def = 실제로 쓰인 기술.
@@ -161,44 +161,13 @@ func preview_slot() -> Slot:
 	return instant if instant != Slot.NONE else Slot.TAP
 
 
-## 스킬 버튼 누름. 반환: 이 터치를 스킬 손가락으로 받았으면 true.
+## 스킬 버튼 누름·뗌 (SkillFlow). 누름 반환: 이 터치를 스킬 손가락으로 받았으면 true.
 func on_press(index: int, time: float) -> bool:
-	# 버튼이 우선: 아직 판정 전인 제스처 누름은 버린다.
-	if input.is_from(SkillInput.Source.GESTURE) and input.state == SkillInput.State.PRESSED:
-		input.reset()
-	if player == null or kit == null or player.is_dead() or not input.press(index, time):
-		return false
-	var instant := _instant_slot()
-	if instant != Slot.NONE:
-		input.consume()
-		cast(instant)
-	return true
+	return SkillFlow.on_press(self, index, time)
 
 
 func on_release(index: int, time: float) -> Slot:
-	# 죽은 뒤에는 누르고 있던 입력을 떼도 발동하지 않는다 (Codex edeb579 지적).
-	if player == null or player.is_dead():
-		input.reset()
-		return Slot.NONE
-	var src := input.source
-	var r := input.release(index, time)
-	match r["kind"]:
-		"tap":
-			# 반격 시간이거나, 누른 뒤 탭 판정 전에 대시가 나갔다면 그 기술 (선입력).
-			var instant := _instant_slot()
-			if instant != Slot.NONE:
-				cast(instant)
-				return instant
-			if src == SkillInput.Source.GESTURE and kit.tap_combo and auto_attack() != null:  # 평타가 없으면 예전대로
-				return combo_tap()
-			if is_ready(Slot.TAP):
-				cast(Slot.TAP)
-				return Slot.TAP
-		"charge":
-			if is_ready(Slot.CHARGE):
-				cast(Slot.CHARGE, float(r["charge"]))
-				return Slot.CHARGE
-	return Slot.NONE
+	return SkillFlow.on_release(self, index, time)
 
 
 func cancel_input() -> void:
@@ -256,63 +225,15 @@ func auto_attack() -> AutoAttack:
 	return _attack
 
 
-## 쿨타임을 걸고 기술을 발동한다. 반환: 진행 상태.
+## 쿨타임을 걸고 기술을 발동한다 (SkillFlow.cast). 반환: 진행 상태.
 ## damage_scale: 피해 배율 (탭 연타 마무리), cd: 0 이상이면 이 쿨타임.
 func cast(slot: Slot, charge: float = 0.0, damage_scale: float = 1.0, cd: float = -1.0) -> SkillRun:
-	var d := def_of(slot)
-	if d == null or player == null or player.is_dead():
-		return null
-	_cd[slot] = cd if cd >= 0.0 else d.cooldown
-	ThrowHold.clear(player)  # 기술이 평타 던지기의 몸 돌림·느려짐을 끊는다 (Codex b270cda7)
-	d = TapCombo.scaled_def(d, damage_scale)
-	d = SkillGrowthData.get_default().scaled_def(d)  # 성장 단계: 판정도 그림과 같은 비율로
-	if slot == Slot.COUNTER:
-		_counter_left = 0.0
-	if slot != Slot.TAP:  # 다른 기술이 연타를 끊는다 (1·2·3 뒤 해일검기 → 다음 탭이 마무리로 새던 경로)
-		combo.on_finish()
-	skill_started.emit(slot, d)
-	var ctx := _context()
-	ctx.skill = d
-	ctx.finisher_bite = finisher_bite if slot == Slot.TAP else null
-	if slot == Slot.CHARGE:
-		ctx.aim_dir = aim.aim_dir()
-		ctx.aim_steered = aim.active and aim.steered
-		last_charge = charge
-	if d.vfx_cast:
-		Feedback.vfx_burst(d.vfx_cast, d.cast_point(ctx), player.facing, d.vfx_level)  # 세종 정음진은 겨눈 적 자리
-	SkillStageFx.on_cast(get_tree() if is_inside_tree() else null, d, player.hero)  # 컷인 + 소리 층
-	var echo := SynergyState.on_cast(ctx, charge)  # 강화 패 짝: 이어 치기·여진 (발동 직전 상태를 본다)
-	if echo:
-		runs.add(slot, echo)
-	var run := d.cast(ctx, charge)
-	if run.finished:
-		skill_cast.emit(slot, run.hits if run.announce_hits < 0 else run.announce_hits)
-	else:
-		if run.announce_hits >= 0:
-			skill_cast.emit(slot, run.announce_hits)
-		runs.add(slot, run)
-	return run
+	return SkillFlow.cast(self, slot, charge, damage_scale, cd)
 
 
+## 매 프레임: 쿨타임·반격 시간·연타·선입력·진행 (SkillFlow.tick).
 func tick(delta: float, time: float) -> void:
-	if player:
-		player.walk_locked = _is_charging_alive()  # 모으는 동안 이동 잠금, 끌기는 조준만 (네 영웅 모두, 손가락·버튼 모두)
-	for k in _cd.keys():
-		_cd[k] = maxf(float(_cd[k]) - delta, 0.0)
-	_counter_left = maxf(_counter_left - delta, 0.0)
-	dash_auto.tick(self, delta)
-	if kit:
-		combo.tick(delta, kit.combo_window)
-		TapChain.flush(self)
-	# 선입력: 버튼을 누른 채(탭 판정 전) 대시가 시작되거나 반격 시간이 열리면 그 기술로 (반격 우선, Codex e593772 지적).
-	if input.is_from(SkillInput.Source.BUTTON) and input.state == SkillInput.State.PRESSED \
-			and player and (player.is_dashing() or is_counter_open()):
-		var instant := _instant_slot()
-		if instant != Slot.NONE:
-			input.consume()
-			cast(instant)
-	input.update(time)
-	runs.tick(delta, skill_cast.emit)
+	SkillFlow.tick(self, delta, time)
 
 
 func cancel_runs() -> void:  # 그만둘 수 있는 기술 진행만 그만둔다 (ZoneHop: 구역을 넘기 전)
