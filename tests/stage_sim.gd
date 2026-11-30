@@ -90,10 +90,11 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		var near := _nearest(list)
 		if not _dodge(list) and not _dodge_hazard():
 			_approach(near)
+		var charging := charge.tick(self, list, miss_rate > 0.0, DT)  # 4번 기 모으기 (SimCharge, 기본 끔)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		tap_t -= DT
-		if near and tap_t <= 0.0 and player.global_position.distance_to(near.global_position) <= tap_range:
+		if near and not charging and tap_t <= 0.0 and player.global_position.distance_to(near.global_position) <= tap_range:
 			tap_t = TAP_GAP
 			caster.combo_tap()
 		atk.tick(DT, list)
@@ -113,6 +114,7 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		ctr.tick_kills(_spawned - spawner.alive_count(), DT)
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
+	res["charges"] = charge.casts
 	res["boss"] = spawner.boss_spawned_once
 	res["lost"] = player.is_dead()
 	res["damage"] = player.health.max - player.health.current

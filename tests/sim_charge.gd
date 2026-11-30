@@ -1,0 +1,86 @@
+class_name SimCharge
+extends RefCounted
+## 시뮬 봇의 4번 기 모으기 (B6, 메인 2026-12-01: "4번 짧게/길게가 전략의 핵심인데 봇이 안 써서 측정에 안 잡힌다").
+## 실제 한 손 제스처 그대로 (제자리 꾹 → 모으기 → 떼기, SkillCaster.gesture_*): 모으는 시간 동안 걷지 못하는 값을 봇도 치른다.
+##   피하는 봇: 원거리 무리(같은 쏘기 적 셋 이상이 사거리 안)거나 가장 가까운 적이 멀면 길게(다 모음), 연타 중 조금 떨어진 적엔 짧게.
+##   서툰 봇: 적이 가까우면 아무 때나 짧게.
+## 끔/켬은 ENABLED (HH_CHARGE_AI=1이면 켬). 기본 끔 — B6 기준판과 견준 뒤 정한다 (build/plan/b6_plan.md).
+
+static var ENABLED: bool = OS.get_environment("HH_CHARGE_AI") == "1"
+const FINGER := 7  # 다른 터치와 겹치지 않는 손가락 번호
+## 짧게 모으는 시간(초, 제스처 꾹 문턱 hold_threshold보다 조금 길게)과 길게 = 다 모음(kit.full_charge_time).
+const SHORT := 0.3
+## 원거리 무리로 보는 쏘기 적 수, 멀다고 보는 거리(px), 짧게 쓸 '조금 떨어진' 거리 범위(탭 거리 바깥 ~ 이 값).
+const VOLLEY_COUNT := 3
+const FAR := 320.0
+const NEAR_MAX := 300.0
+
+var _hold_left := -1.0
+var casts := 0
+var long_casts := 0
+
+
+func holding() -> bool:
+	return _hold_left >= 0.0
+
+
+## 한 틱. 반환: 이번 틱에 봇이 모으는 중이면 true (그동안 탭·다가가기를 하지 않는다).
+func tick(sim: BossSim, list: Array, sloppy: bool, dt: float) -> bool:
+	var c := sim.caster
+	if holding():
+		_hold_left -= dt
+		c.gesture_move(FINGER, Vector2.ZERO, sim._t)
+		if _hold_left < 0.0 or sim.player.is_dashing():
+			if not sim.player.is_dashing():
+				c.gesture_up(FINGER, sim._t)
+			else:
+				c.gesture_cancel(FINGER)
+			_hold_left = -1.0
+		return holding()
+	if not ENABLED or c.kit == null or not c.is_ready(SkillCaster.Slot.CHARGE) or sim.player.is_dashing():
+		return false
+	var near := _nearest(sim, list)
+	if near == null:
+		return false
+	var d := near.global_position.distance_to(sim.player.global_position)
+	var hold := -1.0
+	if sloppy:
+		if d <= NEAR_MAX:
+			hold = SHORT
+	elif _volley(sim, list) or d > FAR:
+		hold = c.kit.full_charge_time + 0.05
+	elif d > sim.tap_range and d <= NEAR_MAX:
+		hold = SHORT
+	if hold < 0.0:
+		return false
+	sim.player.facing = (near.global_position - sim.player.global_position).normalized()
+	sim.player.set_move_input(Vector2.ZERO)
+	if not c.gesture_down(FINGER, Vector2.ZERO, sim._t):
+		return false
+	_hold_left = hold
+	casts += 1
+	long_casts += 1 if hold > SHORT else 0
+	return true
+
+
+static func _nearest(sim: BossSim, list: Array) -> Enemy:
+	var best: Enemy = null
+	var bd := INF
+	for e: Enemy in list:
+		if not is_instance_valid(e) or e.health.is_dead():
+			continue
+		var d := e.global_position.distance_to(sim.player.global_position)
+		if d < bd:
+			bd = d
+			best = e
+	return best
+
+
+## 쏘기 적이 VOLLEY_COUNT 이상 그 사거리 안에 있다 (원거리 대형).
+static func _volley(sim: BossSim, list: Array) -> bool:
+	var n := 0
+	for e: Enemy in list:
+		if is_instance_valid(e) and not e.health.is_dead() and e.attack and e.attack.is_shoot() \
+				and e.global_position.distance_to(sim.player.global_position) <= e.attack.data.trigger_range:
+			n += 1
+	return n >= VOLLEY_COUNT

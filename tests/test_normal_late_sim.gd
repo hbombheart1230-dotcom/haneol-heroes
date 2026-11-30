@@ -62,9 +62,9 @@ static func _early_taken(r: Dictionary) -> int:
 
 static func _line(tag: String, r: Dictionary) -> String:
 	var res := "WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT")
-	return "[normal-late] %s: %s%s total %.1fs (boss %.1f), max hp %d, taken w1-4 %d, by wave %s, by source %s" % [
+	return "[normal-late] %s: %s%s total %.1fs (boss %.1f), max hp %d, taken w1-4 %d, by wave %s, by source %s, charges %d" % [
 		tag, res, (" in " + str(r["died_in"])) if str(r["died_in"]) != "" else "", r["total"], r["boss_time"],
-		r["max_hp"], _early_taken(r), str(r.get("by_wave", {})), str(r.get("by", {}))]
+		r["max_hp"], _early_taken(r), str(r.get("by_wave", {})), str(r.get("by", {})), int(r.get("charges", 0))]
 
 
 func test_hansan(timeout := 1200000) -> void:

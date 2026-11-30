@@ -182,6 +182,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 	out["total"] = snappedf(out["wave_time"] + out["boss_time"], 0.1)
 	out["damage"] = player.health.max - player.health.current
 	out["by_wave"] = _by_wave.duplicate()
+	out["charges"] = charge.casts  # 봇 4번 쓴 횟수 (SimCharge)
 	out["died_in"] = _wave_key() if player.is_dead() else ""
 	out["level"] = growth.progress.level if growth else 1
 	out["picks"] = growth.picks.duplicate() if growth else []
