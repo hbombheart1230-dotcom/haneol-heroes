@@ -11,12 +11,15 @@ var _hold: float = 0.0
 var _time: float = 0.3
 var _t: float = -1.0
 var _hold_share: float = 0.04
+## 날아가는 동안 떠오르는 높이(px, 그림만: 0이면 바닥을 미끄러짐). 광개토 끌어모으기 "끌리는 적이 잠깐 뜸" (사용자 2026-11-30).
+var _lift: float = 0.0
 
 
 ## dir 쪽으로 dist px (hold_share = 멈춤 동안 갈 비율). 이미 날아가는 중이면 새 것으로 처음부터 다시.
-func start(dir: Vector2, dist: float, hold: float = 0.05, time: float = 0.3, hold_share: float = 0.04) -> void:
+func start(dir: Vector2, dist: float, hold: float = 0.05, time: float = 0.3, hold_share: float = 0.04, lift_px: float = 0.0) -> void:
 	if dist <= 0.0 or dir.length_squared() < 0.0001:
 		return
+	_lift = maxf(lift_px, 0.0)
 	_dir = dir.normalized()
 	_dist = dist
 	_hold = maxf(hold, 0.0)
@@ -36,6 +39,14 @@ func progress() -> float:
 
 func dir() -> Vector2:
 	return _dir
+
+
+## 지금 떠오른 높이(px): 날아가는 동안 포물선 (가운데서 lift_px).
+func lift() -> float:
+	if _t < 0.0 or _lift <= 0.0:
+		return 0.0
+	var k := progress()
+	return 4.0 * _lift * k * (1.0 - k)
 
 
 ## 이번 프레임 속도 (px/s). 곡선: 남은 거리가 (1-u)^3 로 줄어든다 (처음 빠르고 끝에서 부드럽게 선다).
