@@ -167,7 +167,9 @@ func _hop() -> void:
 	_tween = create_tween()
 	if run > 0.01:  # 난간 자리로 달려간다 (도움닫기)
 		_tween.tween_method(func(t: float) -> void: p.global_position = start.lerp(from, t), 0.0, 1.0, run)
-	_tween.tween_callback(func() -> void: _fx.takeoff(from, exit))  # 난간에서 발 구를 때: 갑판 먼지·먹 튐·발 구름·바람 소리 (ZoneHopFxData)
+	_tween.tween_callback(func() -> void:
+		_fx.takeoff(from, exit)
+		_smash_gate(from, exit))  # 난간에서 발 구를 때: 갑판 먼지·먹 튐·발 구름·바람 소리 (ZoneHopFxData)
 	_tween.tween_method(func(t: float) -> void:
 		p.global_position = from.lerp(to, t)
 		if art:
@@ -186,6 +188,14 @@ func _hop() -> void:
 	_tween.tween_callback(func() -> void:
 		_fx.land(p.global_position, exit, get_tree())  # 큰 먹 번짐·나무 조각·흔들림·멈춤·진동·착지음과 북
 		_landed(p, art))
+
+
+## 뛰어오르는 순간 가까운 문을 부순다 (ZoneGate, 없으면 아무 일 없음).
+func _smash_gate(at: Vector2, dir: Vector2) -> void:
+	var arena := main.get_node_or_null("Arena") as Arena
+	var g := arena.get_node_or_null(ZoneGate.NAME) as ZoneGate if arena else null
+	if g:
+		g.smash(at, dir)
 
 
 ## 먹이 다 덮인 사이: 구역을 바꾸고 영웅을 내려앉을 자리 뒤 하늘로.
@@ -234,6 +244,8 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		arena.vignette.set_shape(z.vignette_bleed if z.vignette_bleed >= 0.0 else _stage.vignette_bleed,
 			z.vignette_reach if z.vignette_reach >= 0.0 else _stage.vignette_reach)
 		arena.vignette.set_strength(z.vignette if z.vignette >= 0.0 else _stage.vignette)
+	if arena:  # 넘는 자리 문 (ZoneHopFeel.gate, 그림 없으면 비움)
+		ZoneGate.layer(arena).show_for(z, feel.gate if feel else null, plan.next_zone() != null)
 	var area: PackedVector2Array = z.walk_area if z.walk_area.size() >= 3 else (_stage.walk_area if _stage else PackedVector2Array())
 	var p := _player()
 	if p:
