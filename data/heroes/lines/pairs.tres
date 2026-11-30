@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="HeroPairLines" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_pair_lines.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/hero_pair_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="p0"]
+script = ExtResource("2_entry")
+guest_id = &"gwanggaeto"
+owner_id = &"yi_sun_sin"
+lines = PackedStringArray("대왕이시여, 이 바다는 제가 지키겠습니다.", "물결이 든든하구나. 등을 맡긴다.", "전장을 끝까지 지키십시오.")
+
+[sub_resource type="Resource" id="p1"]
+script = ExtResource("2_entry")
+guest_id = &"sejong"
+owner_id = &"yi_sun_sin"
+lines = PackedStringArray("전하, 파도가 거칩니다. 제 뒤로 서십시오.", "그대의 배를 믿겠소.", "남은 글월은 전하께 맡깁니다.")
+
+[sub_resource type="Resource" id="p2"]
+script = ExtResource("2_entry")
+guest_id = &"shin_saimdang"
+owner_id = &"yi_sun_sin"
+lines = PackedStringArray("부인, 위험한 물길입니다. 곁에 있겠소.", "먹빛 바다도 곱군요. 함께 그리지요.", "이 그림, 잘 마무리하시길.")
+
+[sub_resource type="Resource" id="p3"]
+script = ExtResource("2_entry")
+guest_id = &"yi_sun_sin"
+owner_id = &"gwanggaeto"
+lines = PackedStringArray("바다의 장수여, 이 땅도 한 번 휩쓸어 보자.", "대왕의 벌판이니 앞서겠습니다.", "물결이 벌판을 건너니 볼 만하구나.")
+
+[sub_resource type="Resource" id="p4"]
+script = ExtResource("2_entry")
+guest_id = &"sejong"
+owner_id = &"gwanggaeto"
+lines = PackedStringArray("글을 쓰는 왕이여, 내 뒤에서 마음껏 써라.", "대왕의 창끝이 곧 길이오.", "글이 있으니 이 땅이 오래가리라.")
+
+[sub_resource type="Resource" id="p5"]
+script = ExtResource("2_entry")
+guest_id = &"shin_saimdang"
+owner_id = &"gwanggaeto"
+lines = PackedStringArray("붓을 든 이여, 천둥도 그려 보겠느냐.", "그려 두었사옵니다, 벼락 한 폭.", "고운 솜씨다. 오래 남기라.")
+
+[sub_resource type="Resource" id="p6"]
+script = ExtResource("2_entry")
+guest_id = &"yi_sun_sin"
+owner_id = &"sejong"
+lines = PackedStringArray("장군, 그대 이름도 이 글자로 적어 두겠소.", "황공합니다, 전하. 힘껏 싸우겠습니다.", "그대의 기록이 길이 남을 것이오.")
+
+[sub_resource type="Resource" id="p7"]
+script = ExtResource("2_entry")
+guest_id = &"gwanggaeto"
+owner_id = &"sejong"
+lines = PackedStringArray("대왕이여, 글자도 하나의 창이 된다오.", "그 창, 내 천둥과 겨뤄 보자.", "함께 쓴 싸움이니 잊히지 않으리라.")
+
+[sub_resource type="Resource" id="p8"]
+script = ExtResource("2_entry")
+guest_id = &"shin_saimdang"
+owner_id = &"sejong"
+lines = PackedStringArray("그림과 글은 한 뿌리라, 함께 쓰고 그립시다.", "전하의 글자 위에 꽃을 얹겠나이다.", "한 폭의 기록이 되었구려.")
+
+[sub_resource type="Resource" id="p9"]
+script = ExtResource("2_entry")
+guest_id = &"yi_sun_sin"
+owner_id = &"shin_saimdang"
+lines = PackedStringArray("장군님, 이 그림 속에선 먹이 방패가 되어 드려요.", "고맙소, 부인. 이 붓 곁에서 싸우겠소.", "다치지 마세요. 그림이 허전해져요.")
+
+[sub_resource type="Resource" id="p10"]
+script = ExtResource("2_entry")
+guest_id = &"gwanggaeto"
+owner_id = &"shin_saimdang"
+lines = PackedStringArray("대왕이시여, 풀벌레도 천둥 앞엔 숨을 죽이옵니다.", "작은 것도 놓치지 않겠다. 맡겨라.", "든든한 한 획이었사옵니다.")
+
+[sub_resource type="Resource" id="p11"]
+script = ExtResource("2_entry")
+guest_id = &"sejong"
+owner_id = &"shin_saimdang"
+lines = PackedStringArray("전하, 글자 곁에 꽃 한 송이 보태도 되겠사옵니까.", "좋소. 그림이 글을 살리는구려.", "또 한 폭이 이어졌사옵니다.")
+
+[resource]
+script = ExtResource("1_set")
+entries = Array[ExtResource("2_entry")]([SubResource("p0"), SubResource("p1"), SubResource("p2"), SubResource("p3"), SubResource("p4"), SubResource("p5"), SubResource("p6"), SubResource("p7"), SubResource("p8"), SubResource("p9"), SubResource("p10"), SubResource("p11")])

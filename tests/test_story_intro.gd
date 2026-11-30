@@ -217,3 +217,21 @@ func test_title_art_is_never_cropped_and_title_clears_button() -> void:
 		assert_float(r.size.x / r.size.y).is_equal_approx(941.0 / 1672.0, 0.001)  # 원본 비율 그대로
 		var sub_bottom: float = title._title_center_y(vp) + 100.0 * vp.x / 720.0 + 12.0
 		assert_float(sub_bottom).is_less(title.button_rect().position.y)  # 작은 글줄이 단추를 가리지 않는다
+
+
+func test_every_intro_line_fits_the_screen() -> void:
+	# 줄은 한 줄로 그려진다 (감싸지 않음): 가장 긴 줄도 화면 폭 720 안에 들어야 한다.
+	var font: Font = UiStyle.TITLE_FONT
+	var files: Array[String] = ["story_intro", "story_sejong", "story_gwanggaeto", "story_yi_sun_sin", "story_shin_saimdang"]
+	for f in files:
+		var d := load("res://data/intro/%s.tres" % f) as IntroData
+		for s in d.slides:
+			for l in s.lines:
+				var w := font.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, StoryIntro.LINE_PX).x
+				assert_float(w).override_failure_message("%s '%s' %d" % [f, l, int(w)]).is_less(700.0)
+
+
+func test_common_intro_says_why_phantoms_rose() -> void:
+	var s3: IntroSlide = INTRO.slides[2]
+	assert_str(" ".join(s3.lines)).contains("영웅들을 잊어 갈 때마다").contains("한얼의 빛이 얇아지고")
+	assert_str(" ".join((INTRO.slides[3] as IntroSlide).lines)).contains("혼을 깨워 그 틈을 막게 했다")
