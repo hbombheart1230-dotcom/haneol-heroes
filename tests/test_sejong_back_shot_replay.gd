@@ -199,3 +199,21 @@ func test_far_only_target() -> void:
 	print("[back-shot] far-only: 던지기 %d번 중 탄 %d개" % [r["windups"], r["shots"]])
 	assert_int(r["shots"]).is_greater_equal(r["windups"])  # 던졌으면 나간다 (시험판 6: 3번 던져 0발). 연타 2번째는 두 발
 	assert_int(r["shots"]).is_greater(0)
+	for sh: Dictionary in shots:  # 먼 적(왼쪽) 쪽으로
+		assert_float((sh["dir"] as Vector2).x).is_less(-0.9)
+
+
+## 대시 중에 던지기가 나가도 (늦은 손 뗌·자동 평타) 대시 뒤에 느려짐·몸 돌림을 남기지 않는다 (독립 검토, player_dash 규칙).
+func test_throw_during_dash_leaves_no_slow_after() -> void:
+	_setup([Vector2(0, -400)])
+	player.facing = Vector2.UP
+	assert_bool(player.request_dash(Vector2.RIGHT)).is_true()
+	_step(1)
+	assert_bool(player.is_dashing()).is_true()
+	RangedAim.on_throw(player, Vector2.UP, player.hero.attack)  # 대시 중 발사
+	while player.is_dashing():
+		_step()
+	_step(1)
+	assert_bool(player.slowed_below(1.0)).override_failure_message("대시 뒤 느려짐 남음").is_false()
+	RangedAim.on_throw(player, Vector2.UP, player.hero.attack)  # 대시 밖 발사는 그대로 느려짐 (값 켜짐 확인)
+	assert_bool(player.slowed_below(1.0)).is_true()

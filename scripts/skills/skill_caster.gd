@@ -251,6 +251,7 @@ func cast(slot: Slot, charge: float = 0.0, damage_scale: float = 1.0, cd: float 
 	if d == null or player == null or player.is_dead():
 		return null
 	_cd[slot] = cd if cd >= 0.0 else d.cooldown
+	ThrowHold.clear(player)  # 기술이 평타 던지기의 몸 돌림·느려짐을 끊는다 (Codex b270cda7)
 	d = TapCombo.scaled_def(d, damage_scale)
 	d = SkillGrowthData.get_default().scaled_def(d)  # 성장 단계: 판정도 그림과 같은 비율로
 	if slot == Slot.COUNTER:
