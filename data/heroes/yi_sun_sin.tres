@@ -139,6 +139,12 @@ stages = 3
 reach = Vector2(0.75, 1.15)
 knockback = Vector2(60, 280)
 fx = Vector2(0.8, 1.5)
+full_bonus = 1.25
+full_release_stop = 0.08
+full_release_kick = 14.0
+full_release_sfx = &"gugak_big"
+full_release_haptic_ms = 45
+full_release_haptic_amp = 0.9
 
 [sub_resource type="Resource" id="Skill_haeil"]
 script = ExtResource("6_haeil")

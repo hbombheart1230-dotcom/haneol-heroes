@@ -46,3 +46,5 @@ spark_vfx = SubResource("Spark")
 full_vfx = SubResource("Full")
 alpha_min = 0.45
 full_sfx = &"gugak_jing"
+full_haptic_ms = 12
+full_haptic_amp = 0.5

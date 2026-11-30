@@ -49,6 +49,8 @@ func tick(delta: float, charging: bool, c: float, pos: Vector2, stage: int = 0, 
 			if data.full_vfx:
 				Feedback.vfx_burst(data.full_vfx, pos, Vector2.UP)
 			_sfx(data.full_sfx, 1.0)
+			if Feedback.instance:  # 다 모인 순간 진동 (HapticBook charge_full, 0.4.5 C2)
+				HapticPlayer.cue(Feedback.instance, &"charge_full", data.full_haptic_ms, data.full_haptic_amp)
 	_was_full = c >= 1.0
 	return became_full
 

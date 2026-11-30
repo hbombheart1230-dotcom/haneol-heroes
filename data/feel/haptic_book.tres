@@ -130,6 +130,48 @@ label = "내가 맞음"
 choice_a = SubResource("hurt_a")
 choice_b = SubResource("hurt_b")
 
+[sub_resource type="Resource" id="charge_full_a"]
+script = ExtResource("3_pat")
+label = "딩"
+ms = PackedInt32Array(12)
+amp = PackedFloat32Array(0.5)
+gap_ms = PackedInt32Array()
+
+[sub_resource type="Resource" id="charge_full_b"]
+script = ExtResource("3_pat")
+label = "딩-딩"
+ms = PackedInt32Array(10, 10)
+amp = PackedFloat32Array(0.45, 0.6)
+gap_ms = PackedInt32Array(50)
+
+[sub_resource type="Resource" id="charge_full"]
+script = ExtResource("2_cue")
+id = &"charge_full"
+label = "기 다 모임"
+choice_a = SubResource("charge_full_a")
+choice_b = SubResource("charge_full_b")
+
+[sub_resource type="Resource" id="charge_release_full_a"]
+script = ExtResource("3_pat")
+label = "쾅—"
+ms = PackedInt32Array(55)
+amp = PackedFloat32Array(0.9)
+gap_ms = PackedInt32Array()
+
+[sub_resource type="Resource" id="charge_release_full_b"]
+script = ExtResource("3_pat")
+label = "쿵-쾅"
+ms = PackedInt32Array(20, 50)
+amp = PackedFloat32Array(0.5, 1.0)
+gap_ms = PackedInt32Array(45)
+
+[sub_resource type="Resource" id="charge_release_full"]
+script = ExtResource("2_cue")
+id = &"charge_release_full"
+label = "다 모아 날림"
+choice_a = SubResource("charge_release_full_a")
+choice_b = SubResource("charge_release_full_b")
+
 [resource]
 script = ExtResource("1_book")
-cues = Array[ExtResource("2_cue")]([SubResource("kill"), SubResource("counter"), SubResource("dash"), SubResource("finisher"), SubResource("skill"), SubResource("hurt")])
+cues = Array[ExtResource("2_cue")]([SubResource("kill"), SubResource("counter"), SubResource("dash"), SubResource("finisher"), SubResource("skill"), SubResource("hurt"), SubResource("charge_full"), SubResource("charge_release_full")])
