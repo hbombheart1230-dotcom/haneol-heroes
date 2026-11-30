@@ -39,6 +39,8 @@ var _t: float = 0.0
 var _spawned: int = 0
 ## false면 접촉 피해를 세지 않는다 (예고 공격만의 박자를 볼 때).
 var contact := true
+## 보고용 (HH_PROGRESS=1): 시뮬 10초마다 실제 걸린 시간과 판 상태 한 줄 ([sim-progress]) — 멈춤·느려짐 찾기.
+static var progress: bool = OS.get_environment("HH_PROGRESS") == "1"
 ## DODGE가 놓치는 예고 비율 (0 = 다 피함, 0.3 = 셋에 하나는 못 봄: 서툰 사람). 예고마다 한 번 정한다.
 var miss_rate := 0.0
 var _missed := {}
@@ -196,6 +198,10 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		_tick_world(list, res)
 		_sample(list)
 		_tick_extra(res)
+		if progress and int(t / 10.0) != int((t - DT) / 10.0):
+			print("[sim-progress] boss t=%.0f wall_ms=%d boss_hp=%d phase=%d enemies=%d hero_hp=%d nodes=%d" % [t, Time.get_ticks_msec(),
+				boss.health.current if is_instance_valid(boss) else -1, boss.phase_index if is_instance_valid(boss) else -1,
+				list.size(), player.health.current, suite.get_child_count()])
 		if not is_instance_valid(boss) or boss.health.is_dead():
 			var nxt := _next_alive()
 			if nxt == null:

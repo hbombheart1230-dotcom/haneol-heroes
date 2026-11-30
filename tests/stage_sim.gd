@@ -108,6 +108,9 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		res["max_alive"] = maxi(res["max_alive"], alive)
 		stall = stall + DT if alive == 0 and spawner.waves.phase == WaveRunner.Phase.RUN and not spawner.finale_playing() else 0.0  # 중간 우두머리 처치 연출(일부러 기다림)은 막힘이 아니다
 		res["stall"] = maxf(res["stall"], stall)
+		if progress and int((_t - t0) / 10.0) != int((_t - t0 - DT) / 10.0):
+			print("[sim-progress] waves t=%.0f wall_ms=%d wave=%d phase=%d alive=%d hero_hp=%d stall=%.1f nodes=%d" % [_t - t0,
+				Time.get_ticks_msec(), spawner.waves.index + 1, spawner.waves.phase, alive, player.health.current, stall, suite.get_child_count()])
 	res["time"] = snappedf(_t - t0, 0.1)
 	res["boss"] = spawner.boss_spawned_once
 	res["lost"] = player.is_dead()
