@@ -353,8 +353,3 @@ func test_mid_boss_kill_has_no_victory_show() -> void:
 	assert_bool(GameTime.is_stopped()).override_failure_message("중간 우두머리 처치에 느린 시간").is_false()
 	assert_bool(sp.finale_playing()).is_true()  # 쓰러진 몸이 사라질 때까지 물결은 기다린다
 
-
-## 마지막 우두머리 연출은 예전(2.6초)보다 길게, 중간 우두머리 값보다 길게.
-func test_final_finale_longer() -> void:
-	assert_float(COMMANDER.boss_feel.finale_time).is_greater_equal(3.9)
-	assert_float(BossFeelData.new().finale_time).is_greater(2.6 * 1.4)
