@@ -35,10 +35,20 @@ static func attach(e: Enemy) -> bool:
 	var d := live_data(e.data)
 	if d == null:
 		return false
-	var rig: Node = (load(RIG_SCRIPT) as GDScript).new()
+	return attach_data(e, d)
+
+
+## 그 설정으로 리그를 붙인다. 모델을 못 읽으면 아무것도 만들지 않고 false (구운 그림 그대로).
+static func attach_data(e: Enemy, d: Live3DHeroData) -> bool:
+	var rig_script := load(RIG_SCRIPT) as GDScript
+	var model: Node3D = rig_script.call("load_model", d.model_path)  # 리그를 만들기 전에 모델부터 (Codex fc6f2286)
+	if model == null:  # 깨진 모델: 반쯤 만든 리그 없이 구운 그림 그대로
+		push_warning("live3d: 모델을 못 읽음 %s → 구운 그림" % d.model_path)
+		return false
+	var rig: Node = rig_script.new()
 	rig.name = "Live3DRig"
 	e.add_child(rig)
-	rig.setup(d, durations(e.data.sprite_sheet, d))
+	rig.setup(d, durations(e.data.sprite_sheet, d), model)
 	e.sprite.sprite_frames = PV3D.single_frames(e.data.sprite_sheet, rig.texture())
 	e.sprite.material = material_for(e.data, d, e.affix)
 	(e.sprite.material as ShaderMaterial).set_shader_parameter("texel_scale", d.render_scale)
