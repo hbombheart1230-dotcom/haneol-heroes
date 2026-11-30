@@ -1,0 +1,178 @@
+# gdUnit4 시험을 GitHub 러너에서 돌린다 (사용자 PC 메모리를 덜려고). 쓰는 법: docs/ci.md
+# - 시험할 코드는 입력 ref(가지·SHA). 시험 도구 parallel_gdunit.py는 이 워크플로가 있는 커밋 것을 덮어 쓴다
+#   (옛 SHA에도 --exact·리눅스 user:// 고침이 들게).
+# - 비시뮬(only)은 러너 하나에서 조각 3개, sim은 스위트 하나당 러너 하나 (동시에).
+# - 비밀키·서명·APK·셰이더 검사 없음 (headless는 셰이더를 컴파일 못 한다).
+name: gdunit
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "시험할 가지나 SHA (비우면 이 워크플로를 돌린 가지)"
+        required: false
+        default: ""
+      only:
+        description: "비시뮬 스위트, 쉼표로 (정확한 이름, 예: test_korean_wording,test_fonts)"
+        required: false
+        default: ""
+      sims:
+        description: "sim 스위트, 쉼표로 — 하나당 러너 하나 (예: test_stage_sim,test_boss_sim)"
+        required: false
+        default: ""
+      seeds6:
+        description: "씨앗 여섯 (HH_SLOW=1 HH_SEEDS=6, 균형 확정용 — 로컬 A8과 같게)"
+        type: boolean
+        default: false
+  push:  # 이 파일을 ci/ 가지에 올릴 때 한 번 확인 (가벼운 스위트 하나)
+    branches: ["ci/**"]
+    paths: [".github/workflows/gdunit.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gdunit-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.only }}-${{ inputs.sims }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_BIN: ${{ github.workspace }}/../godot/Godot_v4.7.2-stable_linux.x86_64
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      only: ${{ steps.plan.outputs.only }}
+      sha: ${{ steps.plan.outputs.sha }}
+      import_key: ${{ steps.plan.outputs.import_key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          lfs: false
+      - id: plan
+        name: 돌릴 목록
+        shell: bash
+        run: |
+          only="${{ inputs.only }}"; sims="${{ inputs.sims }}"
+          if [ "${{ github.event_name }}" = "push" ]; then only="test_korean_wording"; fi
+          # 행렬: 비시뮬 묶음 "@nonsim"(only가 있으면) + sim 스위트마다 하나
+          m=$(python3 -c 'import json,sys; o,s=sys.argv[1:]; print(json.dumps((["@nonsim"] if o.strip(", ") else []) + [x.strip() for x in s.split(",") if x.strip()]))' "$only" "$sims")
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"
+          echo "only=$(echo "$only" | tr ',' ' ' | xargs)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "import_key=godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', '**/*.import') }}" >> "$GITHUB_OUTPUT"
+          [ -f tools/test/tiers.py ] || { echo "::error::이 ref에 tools/test/가 없다 (int/0.4.4 이후 가지를 쓸 것)"; exit 1; }
+      - &godot_cache
+        name: Godot 캐시
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/../godot
+          key: godot-bin-${{ env.GODOT_VERSION }}-linux
+      - &godot_get
+        name: Godot 받기
+        if: steps.godot.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          mkdir -p ../godot && cd ../godot
+          curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q g.zip && rm g.zip && chmod +x Godot_v*
+      - uses: actions/cache/restore@v4
+        with:
+          path: .godot
+          key: ${{ steps.plan.outputs.import_key }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: 가져오기 (--headless --import)
+        shell: bash
+        run: |
+          start=$(date +%s)
+          "$GODOT_BIN" --headless --path . --import > import.log 2>&1 || { tail -50 import.log; exit 1; }
+          echo "가져오기 $(( $(date +%s) - start ))s, .godot $(du -sh .godot | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@v4
+        if: always()
+        continue-on-error: true  # 같은 키가 이미 있으면 저장 안 됨 — 괜찮다
+        with:
+          path: .godot
+          key: ${{ steps.plan.outputs.import_key }}
+
+  tests:
+    needs: prepare
+    if: needs.prepare.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    name: ${{ matrix.suite == '@nonsim' && '비시뮬' || matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          lfs: false
+      - name: 시험 도구를 이 워크플로 커밋 것으로
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: _ci
+          sparse-checkout: tools/test/parallel_gdunit.py
+          sparse-checkout-cone-mode: false
+      - shell: bash
+        run: cp _ci/tools/test/parallel_gdunit.py tools/test/ && rm -rf _ci
+      - *godot_cache
+      - *godot_get
+      - uses: actions/cache/restore@v4
+        with:
+          path: .godot
+          key: ${{ needs.prepare.outputs.import_key }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: 시험
+        shell: bash
+        env:
+          HH_SLOW: ${{ inputs.seeds6 && '1' || '' }}
+          HH_SEEDS: ${{ inputs.seeds6 && '6' || '' }}
+        run: |
+          if [ "${{ matrix.suite }}" = "@nonsim" ]; then names="${{ needs.prepare.outputs.only }}"; shards=3; tmo=120
+          else names="${{ matrix.suite }}"; shards=1; tmo=320; fi
+          echo "free -g:"; free -g
+          set +e
+          python3 tools/test/parallel_gdunit.py --tier full --exact --only $names --shards $shards \
+            --godot "$GODOT_BIN" --out "$RUNNER_TEMP/pg" --lock-file "$RUNNER_TEMP/gdunit.lock" \
+            --shard-timeout-minutes $tmo 2>&1 | tee "$RUNNER_TEMP/pg_run.txt"
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+      - name: 요약
+        if: always()
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/pg"; s="$GITHUB_STEP_SUMMARY"
+          mkdir -p "$out"
+          # 측정 줄: 로그에서 [태그] 로 시작하는 줄 모두 ([boss-balance]·[boss-sim]·[stage-sim] 등)
+          cat "$out"/shard_*/log.txt 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -E '^\[[a-z][a-z0-9-]*[] ]' > "$out/tag_lines.txt" || true
+          {
+            echo "### ${{ matrix.suite }} @ \`${{ needs.prepare.outputs.sha }}\` (씨앗6: ${{ inputs.seeds6 && 'yes' || 'no' }})"
+            echo '```'
+            grep -E '^(층|조각|  조각|시험 |  실패)' "$RUNNER_TEMP/pg_run.txt" || echo "(요약 줄 없음 — 로그 artifact 보기)"
+            echo '```'
+            echo "<details><summary>측정 줄 $(wc -l < "$out/tag_lines.txt")개</summary>"; echo; echo '```'
+            head -400 "$out/tag_lines.txt"; echo '```'; echo "</details>"
+          } >> "$s"
+          cp "$RUNNER_TEMP/pg_run.txt" "$out/" 2>/dev/null || true
+      - name: 로그 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdunit-${{ matrix.suite == '@nonsim' && 'nonsim' || matrix.suite }}
+          path: |
+            ${{ runner.temp }}/pg/pg_run.txt
+            ${{ runner.temp }}/pg/sim_lines.txt
+            ${{ runner.temp }}/pg/tag_lines.txt
+            ${{ runner.temp }}/pg/shard_*/log.txt
+            ${{ runner.temp }}/pg/shard_*/reports/**
+          retention-days: 14
+      - name: 결과
+        shell: bash
+        run: '[ "${rc:-1}" = "0" ] || { echo "시험 실패 (종료코드 ${rc:-?})"; exit 1; }'
