@@ -20,6 +20,10 @@ on:
         description: "sim 스위트, 쉼표로 — 하나당 러너 하나. 비우면 tiers.json의 sim 전부, none이면 sim 없음"
         required: false
         default: ""
+      scripts:
+        description: "덤 스크립트, 쉼표로: res://tools/....gd 는 -s로 돌리고, check:res://tools/....gd 는 --check-only (탐침·구문 확인)"
+        required: false
+        default: ""
       seeds6:
         description: "씨앗 여섯 (HH_SLOW=1 HH_SEEDS=6, 균형 확정용 — 로컬 A8과 같게)"
         type: boolean
@@ -49,6 +53,7 @@ jobs:
       only: ${{ steps.plan.outputs.only }}
       sha: ${{ steps.plan.outputs.sha }}
       import_key: ${{ steps.plan.outputs.import_key }}
+      scripts: ${{ steps.plan.outputs.scripts }}
     steps:
       - id: ref
         name: ref를 온전한 SHA로 (짧은 SHA·가지 이름도 받게)
@@ -67,6 +72,7 @@ jobs:
         env:
           ONLY_IN: ${{ inputs.only }}
           SIMS_IN: ${{ inputs.sims }}
+          SCRIPTS_IN: ${{ inputs.scripts }}
         run: |
           only="$ONLY_IN"; sims="$SIMS_IN"
           if [ "${{ github.event_name }}" = "push" ]; then only="test_korean_wording"; sims="none"; fi
@@ -75,6 +81,18 @@ jobs:
             sims=$(python3 -c 'import json; print(",".join(json.load(open("tools/test/tiers.json", encoding="utf-8"))["sim"]))')
           elif [ "$sims" = "none" ]; then sims=""; fi
           echo "sim: ${sims:-없음}"
+          # 덤 스크립트: tools/ 아래 .gd만 (그 밖은 거절)
+          scripts=$(python3 -c '
+          import re,sys
+          ok=[]
+          for x in sys.argv[1].split(","):
+              x=x.strip()
+              if not x: continue
+              if not re.fullmatch(r"(check:)?res://tools/[A-Za-z0-9_/.-]+\.gd", x) or ".." in x:
+                  sys.exit("덤 스크립트 거절: "+x)
+              ok.append(x)
+          print(" ".join(ok))' "$SCRIPTS_IN")
+          echo "scripts=$scripts" >> "$GITHUB_OUTPUT"
           # 행렬: 비시뮬 묶음 "@nonsim"(only가 있으면) + sim 스위트마다 하나
           m=$(python3 -c 'import json,sys; o,s=sys.argv[1:]; print(json.dumps((["@nonsim"] if o.strip(", ") else []) + [x.strip() for x in s.split(",") if x.strip()]))' "$only" "$sims")
           echo "matrix=$m" >> "$GITHUB_OUTPUT"
@@ -193,3 +211,48 @@ jobs:
       - name: 결과
         shell: bash
         run: '[ "${rc:-1}" = "0" ] || { echo "시험 실패 (종료코드 ${rc:-?})"; exit 1; }'
+
+  scripts:
+    needs: prepare
+    if: needs.prepare.outputs.scripts != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    name: 덤 스크립트
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          lfs: false
+      - *godot_cache
+      - *godot_get
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .godot
+          key: ${{ needs.prepare.outputs.import_key }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: 덤 스크립트 돌리기
+        shell: bash
+        env:
+          SCRIPTS: ${{ needs.prepare.outputs.scripts }}
+        run: |
+          "$GODOT_BIN" --headless --path . --import > /dev/null 2>&1 || { echo "--import 실패"; exit 1; }
+          out="$RUNNER_TEMP/scripts"; mkdir -p "$out"; fail=0; i=0
+          for x in $SCRIPTS; do
+            i=$((i+1)); log="$out/$i.txt"
+            if [ "${x#check:}" != "$x" ]; then args=(--check-only -s "${x#check:}"); else args=(-s "$x"); fi
+            start=$(date +%s)
+            rc=0; timeout 40m "$GODOT_BIN" --headless --path . "${args[@]}" > "$log" 2>&1 || rc=$?
+            errs=$(grep -c "SCRIPT ERROR\|Parse Error" "$log" || true)
+            if [ $rc -ne 0 ] || [ "$errs" != "0" ]; then fail=1; fi
+            {
+              echo "### $x — 종료코드 $rc, SCRIPT ERROR/Parse Error $errs, $(( $(date +%s) - start ))s"
+              echo '```'; grep -v "^$" "$log" | tail -40; echo '```'
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          exit $fail
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gdunit-scripts
+          path: ${{ runner.temp }}/scripts/
+          retention-days: 14

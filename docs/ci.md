@@ -25,6 +25,7 @@ gh workflow run gdunit.yml --ref ci/gdunit-actions -f ref=6b99d26c -f only=test_
 | `ref` | 시험할 가지나 SHA. 비우면 `--ref`의 가지 |
 | `only` | 비시뮬 스위트, 쉼표로. **정확한 이름** |
 | `sims` | sim 스위트, 쉼표로. 하나당 러너 하나. **비우면 `tools/test/tiers.json`의 sim 전부**, `none`이면 sim 없음 |
+| `scripts` | 덤 스크립트, 쉼표로. `res://tools/....gd`는 `-s`로 돌리고(탐침), `check:res://tools/....gd`는 `--check-only`(구문 확인). tools/ 밖은 거절. 출력 끝 40줄이 요약에 |
 | `seeds6` | `true`면 씨앗 여섯 (`HH_SLOW=1 HH_SEEDS=6`, 로컬 A8과 같음). 기본은 씨앗 하나 |
 
 `--ref`는 워크플로 파일이 있는 가지 (지금은 `ci/gdunit-actions`, 합친 뒤엔 그 가지).
