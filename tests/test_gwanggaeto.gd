@@ -169,7 +169,7 @@ func _rake_out(frames: int = 60) -> void:
 func test_lightning_bolts_scale_with_charge_and_chain() -> void:
 	var s: LightningSkill = GW.kit.charge.duplicate()
 	assert_int(s.bolt_count(0.0)).is_equal(s.min_bolts)
-	assert_int(s.bolt_count(1.0)).is_equal(s.max_bolts)
+	assert_int(s.bolt_count(1.0)).is_equal(s.max_bolts + (s.charge_scaling.full_count_bonus if s.charge_scaling else 0))  # 다 모음만 +1 (0.4.5 C1)
 	var a := _enemy_at(Vector2(100, 0))
 	var b := _enemy_at(Vector2(250, 0))  # a에서 연쇄 거리(180) 안
 	var c := _enemy_at(Vector2(380, 0))  # b에서 연쇄 거리 안

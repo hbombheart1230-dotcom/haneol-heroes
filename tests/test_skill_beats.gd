@@ -172,7 +172,7 @@ func test_charge_steps_keep_ends_and_jump_at_marks() -> void:
 	var cs: ConstellationSkill = SJ.kit.charge
 	var cv: CanvasSkill = SA.kit.charge
 	assert_int(lt.bolt_count(0.0)).is_equal(lt.min_bolts)
-	assert_int(lt.bolt_count(1.0)).is_equal(lt.max_bolts)
+	assert_int(lt.bolt_count(1.0)).is_equal(lt.max_bolts + (lt.charge_scaling.full_count_bonus if lt.charge_scaling else 0))  # 다 모음만 +1 (0.4.5 C1)
 	assert_int(cs.star_count(0.0)).is_equal(cs.min_stars)
 	assert_int(cs.star_count(1.0)).is_equal(cs.max_stars)
 	assert_float(cv.radius_for(0.0)).is_equal(cv.min_radius)

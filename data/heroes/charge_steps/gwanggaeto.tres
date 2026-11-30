@@ -18,3 +18,4 @@ full_release_kick = 14.0
 full_release_sfx = &"gugak_big"
 full_release_haptic_ms = 45
 full_release_haptic_amp = 0.9
+full_count_bonus = 1

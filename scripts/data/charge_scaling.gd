@@ -38,6 +38,8 @@ extends Resource
 @export var full_release_sfx: StringName = &""
 @export var full_release_haptic_ms: int = 0
 @export var full_release_haptic_amp: float = 0.0
+## 다 모았을 때만 더하는 개수 (광개토 벼락 등, 기술이 읽는다). 마디 계단(between)은 그대로라 짧게·중간 마디 값은 안 바뀐다.
+@export var full_count_bonus: int = 0
 
 
 ## 위력 비율 0~1.

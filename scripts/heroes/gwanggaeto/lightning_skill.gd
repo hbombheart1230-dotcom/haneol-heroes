@@ -32,8 +32,8 @@ extends SkillDef
 
 ## 모은 만큼 벼락 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_bolts).
 func bolt_count(charge: float) -> int:
-	if charge_scaling:
-		return roundi(charge_scaling.between(min_bolts, max_bolts, charge))
+	if charge_scaling:  # 다 모으면 full_count_bonus개 더 (중간 마디는 그대로)
+		return roundi(charge_scaling.between(min_bolts, max_bolts, charge)) + (charge_scaling.full_count_bonus if charge_scaling.is_full(charge) else 0)
 	return roundi(lerpf(min_bolts, max_bolts, clampf(charge, 0.0, 1.0)))
 
 
