@@ -50,3 +50,15 @@ func test_contactless_enemies_and_freed_enemies_are_left_alone() -> void:
 func test_grace_is_written_in_the_tres() -> void:
 	var txt := FileAccess.get_file_as_string("res://data/feel/combat_feel.tres")
 	assert_bool(txt.contains("spawn_contact_grace =")).is_true()
+
+
+## Codex 3fdb5715: 생성기를 끈 뒤(물결 끝·우두머리 단계)에도 유예는 풀린다 — 끄기 직전에 나온 장이 피해 0으로 남지 않게 (실제 tick).
+func test_grace_runs_out_even_when_the_spawner_is_switched_off() -> void:
+	var sp := _spawner()
+	var e := sp.spawn_at(CAPTAIN, Vector2(40, 0))
+	e.set_physics_process(false)
+	assert_int(e.contact_damage).is_equal(0)
+	sp.active = false
+	sp.tick(Feedback.feel_data().spawn_contact_grace + 0.05)
+	assert_int(e.contact_damage).is_equal(CAPTAIN.contact_damage)
+	assert_array(sp.get_meta(SpawnGrace.META, [])).is_empty()  # 그 자리에서 줄어든 같은 목록

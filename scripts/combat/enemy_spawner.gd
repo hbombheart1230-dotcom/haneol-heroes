@@ -364,10 +364,10 @@ func warn_spawn(d: EnemyData, at: Vector2, elite: bool = false, extra: float = 0
 
 
 func tick(delta: float) -> void:
+	SpawnGrace.tick(self, delta)  # 꺼진 뒤에도 센다: 끄기 직전에 나온 장이 피해 0으로 남지 않게 (Codex 3fdb5715)
 	if not active:
 		return
 	elapsed += delta
-	SpawnGrace.tick(self, delta)
 	FormationSpawn.tick_all(self, delta)
 	if waves:
 		_tick_waves(delta)

@@ -21,20 +21,20 @@ static func hold(sp: Node, e: Enemy) -> void:
 
 ## 생성기 tick마다: 다 된 적의 접촉 피해를 되돌린다 (그 사이 바뀌었으면 — 0이 아니면 — 건드리지 않는다).
 static func tick(sp: Node, delta: float) -> void:
-	var list: Array = sp.get_meta(META, [])
-	if list.is_empty():
+	if not sp.has_meta(META):
 		return
-	var keep: Array = []
-	for item in list:
-		var e: Enemy = item[0] if is_instance_valid(item[0]) else null
-		if e == null:
+	var list: Array = sp.get_meta(META)  # 같은 배열을 그 자리에서 줄인다 (tick마다 새 배열 없음)
+	for i in range(list.size() - 1, -1, -1):
+		var item: Array = list[i]
+		if not is_instance_valid(item[0]):
+			list.remove_at(i)
 			continue
 		item[1] -= delta
-		if item[1] > 0.0:
-			keep.append(item)
-		elif e.contact_damage == 0:
-			e.contact_damage = item[2]
-	sp.set_meta(META, keep)
+		if item[1] <= 0.0:
+			var e: Enemy = item[0]
+			if e.contact_damage == 0:
+				e.contact_damage = item[2]
+			list.remove_at(i)
 
 
 ## 이 적이 아직 유예 중인가 (시험·디버그).
