@@ -21,4 +21,19 @@ static func play(ctx: SkillContext, def: SkillDef, c: float, at: Vector2, dir: V
 		Feedback.vfx_burst(def.vfx_cast, at, dir, def.vfx_level + gain)
 	if sc.full_ring > 0.0 and ctx and ctx.fx:
 		ctx.fx.add_ring(at, sc.full_ring, 0.35, Color(1, 1, 1))
+	_full_release(sc, dir)
 	return true
+
+
+## 다 모아 놓는 순간만 (짧게 놓기와 갈리게, 0.4.5 C2): 판 시각 멈춤·겨눈 쪽 화면 밀기·저음·진동. 값이 0·빈 값이면 아무것도 안 함.
+static func _full_release(sc: ChargeScaling, dir: Vector2) -> void:
+	var fb := Feedback.instance
+	if fb == null:
+		return
+	if sc.full_release_sfx != &"":
+		fb.play(sc.full_release_sfx, 0.0)
+	if sc.full_release_kick > 0.0:
+		fb.kick(dir, sc.full_release_kick)
+	if sc.full_release_stop > 0.0 and fb.is_inside_tree():
+		GameTime.stop(fb.get_tree(), sc.full_release_stop)
+	HapticPlayer.cue(fb, &"charge_release_full", sc.full_release_haptic_ms, sc.full_release_haptic_amp)

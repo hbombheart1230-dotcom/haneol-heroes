@@ -30,6 +30,14 @@ extends Resource
 @export var full_vfx_gain: int = 2
 ## 다 모았으면 이 반경(px, 0이면 없음)의 흰 고리가 한 번 번쩍인다 (범위가 뛰었다는 표시).
 @export var full_ring: float = 0.0
+@export_group("다 모아 놓는 순간 (짧게와 갈리게, 0.4.5 C2)")
+## 다 모아 놓으면 판 시각 멈춤(초)·화면을 겨눈 쪽으로 미는 거리(px)·저음 (SoundBank 종류)·진동 (HapticBook charge_release_full,
+## 무늬 '지금'일 때 한 번짜리 ms·세기). 짧게 놓을 때는 아무것도 더하지 않는다 (가벼운 휙 그대로). 모두 0·빈 값이면 예전 그대로.
+@export var full_release_stop: float = 0.0
+@export var full_release_kick: float = 0.0
+@export var full_release_sfx: StringName = &""
+@export var full_release_haptic_ms: int = 0
+@export var full_release_haptic_amp: float = 0.0
 
 
 ## 위력 비율 0~1.

@@ -31,6 +31,9 @@ extends Resource
 @export var full_flash_bright: float = 1.8
 ## 다 모인 순간 소리 (SoundBank 종류, 비우면 없음).
 @export var full_sfx: StringName = &""
+## 다 모인 순간 진동 (HapticBook charge_full, 무늬 '지금'일 때 한 번짜리 ms·세기, 0이면 없음). 0.4.5 C2.
+@export var full_haptic_ms: int = 0
+@export var full_haptic_amp: float = 0.0
 
 @export_group("모으는 마디 (ChargeScaling.stages)")
 ## 발밑 고리 아래 마디 점: 반지름(px, 고리 바깥), 점 크기, 빈 마디 고리 색·찬 마디 색 (먹 바탕 위).
