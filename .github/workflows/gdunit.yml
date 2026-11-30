@@ -49,15 +49,25 @@ jobs:
       sha: ${{ steps.plan.outputs.sha }}
       import_key: ${{ steps.plan.outputs.import_key }}
     steps:
+      - id: ref
+        name: ref를 온전한 SHA로 (짧은 SHA·가지 이름도 받게)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_IN: ${{ inputs.ref || github.sha }}
+        run: echo "sha=$(gh api "repos/${{ github.repository }}/commits/$REF_IN" --jq .sha)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ steps.ref.outputs.sha }}
           lfs: false
       - id: plan
         name: 돌릴 목록
         shell: bash
+        env:
+          ONLY_IN: ${{ inputs.only }}
+          SIMS_IN: ${{ inputs.sims }}
         run: |
-          only="${{ inputs.only }}"; sims="${{ inputs.sims }}"
+          only="$ONLY_IN"; sims="$SIMS_IN"
           if [ "${{ github.event_name }}" = "push" ]; then only="test_korean_wording"; fi
           # 행렬: 비시뮬 묶음 "@nonsim"(only가 있으면) + sim 스위트마다 하나
           m=$(python3 -c 'import json,sys; o,s=sys.argv[1:]; print(json.dumps((["@nonsim"] if o.strip(", ") else []) + [x.strip() for x in s.split(",") if x.strip()]))' "$only" "$sims")
