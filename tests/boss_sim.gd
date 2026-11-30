@@ -189,9 +189,10 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		for c in spawner.get_children():  # 새로 나온 부하·예고·화살도 손으로 굴린다
 			c.set_physics_process(false)
 		var list := enemies()
-		if bot != Bot.IDLE and not _extra_dodge():  # 무대 장치(포격 줄)부터 비킨다 (StageSim)
+		var hz := bot != Bot.IDLE and _extra_dodge()  # 무대 장치(포격 줄)부터 비킨다 (StageSim)
+		if bot != Bot.IDLE and not hz:
 			_steer(bot, list)
-		var charging := bot != Bot.IDLE and charge.tick(self, list, miss_rate > 0.0, DT)  # 모으는 동안은 탭 안 함
+		var charging := bot != Bot.IDLE and charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 모으는 동안은 탭 안 함
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		tap_t -= DT
@@ -358,6 +359,11 @@ func _steer(bot: Bot, list: Array) -> void:
 	else:
 		player.set_move_input(Vector2.ZERO)
 		player.facing = to_boss.normalized()
+
+
+## 영웅이 밟으면 다치는 장치 위인지 (우두머리전엔 장치가 없다, StageSim이 덮어씀).
+func _standing_danger() -> bool:
+	return false
 
 
 ## 곧 끝나는 위험한 예고가 있으면 그 밖으로 대시하고 true (DODGE·StageSim이 같이 쓴다).
