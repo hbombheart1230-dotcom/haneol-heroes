@@ -244,13 +244,13 @@ func test_breather_waits_for_mid_boss_finale() -> void:
 	m.health.kill()
 	assert_bool(sp.finale_playing()).is_true()
 	await get_tree().process_frame
-	sp._tick_waves(DT)
+	SpawnWaves.tick(sp, DT)
 	assert_int(picks[0]).is_equal(0)  # 연출 중: 아직
 	var end := Time.get_ticks_msec() + int(t * 1000.0) + 100  # 실제 시각으로 기다린다 (느린 시간에선 SceneTreeTimer가 일찍 끝난다)
 	while Time.get_ticks_msec() < end:
 		await get_tree().process_frame
 	assert_bool(sp.finale_playing()).is_false()
-	sp._tick_waves(DT)
+	SpawnWaves.tick(sp, DT)
 	assert_int(picks[0]).is_equal(1)  # 연출 뒤 숨 고르기
 
 
@@ -333,9 +333,9 @@ func test_finale_hold_ends_on_sim_clock() -> void:
 	m.health.kill()
 	m.remove_from_group(Enemy.GROUP)
 	sp.remove_child(m)
-	sp._tick_waves(DT)
+	SpawnWaves.tick(sp, DT)
 	assert_int(picks[0]).is_equal(0)
 	now[0] += int(t * 1000.0) + 10  # 실제 시간은 거의 안 흘렀다
-	sp._tick_waves(DT)
+	SpawnWaves.tick(sp, DT)
 	assert_int(picks[0]).is_equal(1)
 	m.free()
