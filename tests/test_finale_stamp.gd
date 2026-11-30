@@ -24,12 +24,22 @@ func test_play_without_feedback_is_noop() -> void:
 	assert_object(FinaleStamp.play(null)).is_null()
 
 
-## 마지막 우두머리 연출은 예전(코드 기본값 2.6초)의 약 1.5배 — 값은 네 우두머리 tres에서 읽힌다.
+## 마지막 우두머리 연출은 예전(코드 기본값)보다 약 1.5배 — 바뀐 11칸 전부 네 우두머리 tres·도장 tres에서 읽힌다
+## (칸이 빠지면 조용히 예전 기본값이 되므로, 값이 새 값과 같고 기본값과 다른지 함께 본다).
+const FINAL_FEEL := {&"finale_time": 3.9, &"finale_slow_time": 1.65, &"finale_slow_back": 0.75, &"finale_zoom_in": 0.35,
+	&"finale_zoom_hold": 1.65, &"finale_zoom_out": 1.2, &"finale_flash_time": 2.1}
+const FINAL_STAMP := {&"delay": 0.75, &"hold_time": 1.95, &"fade_time": 0.7, &"ink_time": 1.35}
+
+
 func test_final_finale_longer() -> void:
 	var base := BossFeelData.new()
 	for p in ["boss_general", "cc_frog", "jurchen_chieftain", "waegun_commander"]:
 		var f := (load("res://data/enemies/%s.tres" % p) as EnemyData).boss_feel
-		assert_float(f.finale_time).override_failure_message(p).is_equal_approx(base.finale_time * 1.5, 0.01)
-		assert_float(f.finale_zoom_hold).override_failure_message(p).is_equal_approx(base.finale_zoom_hold * 1.5, 0.01)
+		for k in FINAL_FEEL:
+			assert_float(float(f.get(k))).override_failure_message("%s %s" % [p, k]).is_equal_approx(FINAL_FEEL[k], 0.001)
+			assert_float(float(f.get(k))).override_failure_message("%s %s = 기본값" % [p, k]).is_greater(float(base.get(k)))
 	var st := load("res://data/ui/finale_stamp.tres") as FinaleStampData
-	assert_float(st.hold_time).is_equal_approx(FinaleStampData.new().hold_time * 1.5, 0.01)
+	var sb := FinaleStampData.new()
+	for k in FINAL_STAMP:
+		assert_float(float(st.get(k))).override_failure_message("도장 %s" % k).is_equal_approx(FINAL_STAMP[k], 0.001)
+		assert_float(float(st.get(k))).override_failure_message("도장 %s = 기본값" % k).is_greater(float(sb.get(k)))
