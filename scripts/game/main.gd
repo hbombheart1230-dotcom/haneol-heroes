@@ -269,6 +269,9 @@ func _on_ended(result: GameState.Result) -> void:
 		combo.stop()  # 연타 글씨가 결과 판 위에 남지 않게
 	if seal_choice:
 		seal_choice.close()
+	var banner := get_node_or_null("HUD/BossBanner") as BossBanner
+	if banner:
+		banner.dismiss()  # '적장 격파' 띠가 결과 판 위에 남지 않게 (판 끝엔 멈춰 띠 시계가 안 흐름)
 	GameTime.reset()
 	# adb logcat으로도 확인할 수 있게 남긴다.
 	print("[HH perf] %s · %.1fs" % [perf.summary(), state.elapsed])
