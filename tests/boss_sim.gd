@@ -83,7 +83,15 @@ static func reset_globals() -> void:
 ## 물리 프레임 하나를 기다린 뒤 (await 필요) 그 프레임 안에서 판을 꾸린다. 이어서 run을 await 없이 부른다.
 func setup(boss_data: EnemyData, s: int, boss_at: Vector2 = Vector2(0, -300)) -> void:
 	reset_globals()
+	var dly := int(OS.get_environment("HH_DELAY_MS")) if OS.has_environment("HH_DELAY_MS") else 0
+	if dly > 0:  # probe: 실제 시간만 늘린다
+		OS.delay_msec(dly)
+	var r0 := Time.get_ticks_msec()
 	await suite.get_tree().physics_frame
+	if OS.has_environment("HH_TRACE"):
+		print("[await] real %dms win %d ts %.3f stop %s gt_until %d hs %d/%d/%s sk %s" % [Time.get_ticks_msec() - r0, EnemyAttack.active_windups,
+			Engine.time_scale, str(GameTime.is_stopped()), GameTime._stop_until_ms, SkillHitStop._count, SkillHitStop._max_damage,
+			str(SkillHitStop._scheduled), str(suite.get_children().map(func(c: Node) -> String: return c.get_class() + ":" + str(c.get_script().get_global_name() if c.get_script() else "")))])
 	SimBuild.build(self, boss_data, s, boss_at)  # 판 시각 시계·영웅·생성기·우두머리
 
 
