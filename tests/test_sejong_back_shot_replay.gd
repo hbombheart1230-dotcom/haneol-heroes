@@ -197,5 +197,5 @@ func test_far_only_target() -> void:
 	_step(30)  # 마지막 던지기(3타 throw3)가 손을 떠날 때까지
 	var r := _report("far-only")
 	print("[back-shot] far-only: 던지기 %d번 중 탄 %d개" % [r["windups"], r["shots"]])
-	assert_int(r["shots"]).is_equal(r["windups"])  # 던졌으면 나간다 (시험판 6: 3번 던져 0발)
+	assert_int(r["shots"]).is_greater_equal(r["windups"])  # 던졌으면 나간다 (시험판 6: 3번 던져 0발). 연타 2번째는 두 발
 	assert_int(r["shots"]).is_greater(0)
