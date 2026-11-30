@@ -87,7 +87,7 @@ script = ExtResource("3_mod")
 target = &"tap"
 property = &"hit_interval"
 op = 1
-value = 0.8333
+value = 0.8333333333333334
 
 [sub_resource type="Resource" id="Mod_critter_quick_1"]
 script = ExtResource("3_mod")

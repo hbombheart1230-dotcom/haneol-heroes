@@ -168,8 +168,8 @@ func test_quick_card_speeds_critters_not_cooldown() -> void:
 	var d := _hero().kit.tap as CritterSkill
 	var q := _apply(["critter_quick"]).kit.tap as CritterSkill
 	assert_float(q.cooldown).is_equal(d.cooldown)
-	assert_float(q.hit_interval).is_equal_approx(d.hit_interval / 1.2, 0.01)
-	assert_float(q.speed).is_equal_approx(d.speed * 1.2, 0.5)
+	assert_float(q.hit_interval).is_equal_approx(d.hit_interval / 1.2, 0.0001)
+	assert_float(q.speed).is_equal_approx(d.speed * 1.2, 0.001)
 	assert_int(q.bites).is_equal(d.bites + 1)  # 빨리 무니 한 번 더 (사용자 2026-11-30 "모자라면 물기 1번 더")
 
 
@@ -204,3 +204,40 @@ func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
 		c.free()
 	bites.sort()
 	assert_array(bites).is_equal([4, 4, 4, d.bites, d.bites])  # 나비 셋 4번, 부른 둘은 패 보너스 (4 + 1)
+
+
+## 빠른 붓 두 장 + 한 마리 더 (Codex 7743e2a1): 실제로 부른 풀벌레마다 간격 /1.2², 빠르기 ×1.2², 무는 횟수 +2.
+## 간격 바닥: 두 장(최대)이면 처음의 약 0.69배 — 0.3초 밑으로 내려가지 않는다.
+func test_two_quick_cards_on_real_critters() -> void:
+	var base := _hero().kit.tap as CritterSkill
+	var b := RunBuild.new()
+	b.hero = _hero().duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	for u in b.hero.upgrade_pool.upgrades:
+		if u.id == &"critter_quick":
+			b.apply(u)
+			b.apply(u)
+		if u.id == &"critter_more":
+			b.apply(u)
+	var d := b.hero.kit.tap as CritterSkill
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = b.hero
+	add_child(p)
+	p.set_physics_process(false)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = self
+	ctx.enemy_source = func() -> Array: return []
+	ctx.skill = d
+	d.cast(ctx, 0.0)
+	var cs := get_tree().get_nodes_in_group(CritterSkill.GROUP)
+	assert_int(cs.size()).is_equal(base.count + 1)
+	for n in cs:
+		var c := n as SummonCritter
+		assert_float(c.hit_interval).is_equal_approx(base.hit_interval / 1.44, 0.0001)
+		assert_float(c.hit_interval).is_greater(0.3)
+		assert_float(c.speed).is_equal_approx(base.speed * 1.44, 0.001)
+		assert_int(c.bites).is_equal(base.bites + 2)
+		c.free()
