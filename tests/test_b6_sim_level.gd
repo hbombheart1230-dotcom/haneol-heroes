@@ -54,6 +54,7 @@ func test_hell_level_draws_two() -> void:
 	var hell: BossSim = await _sim(2)
 	assert_int(BossDraw.picks_of(hell.boss.data).size()).is_equal(2)
 	var feel := hell.boss.data.boss_feel
-	if feel and feel.extra_phase and feel.extra_phase_from <= 2:
-		assert_int(hell.boss.data.phases.size()).is_equal(phases_hard + 1)
+	assert_object(feel.extra_phase).override_failure_message("한산 대장에 지옥 단계가 없다").is_not_null()
+	assert_int(feel.extra_phase_from).is_greater(1)  # 어려움엔 없고 지옥부터
+	assert_int(hell.boss.data.phases.size()).is_equal(phases_hard + 1)
 	hell.free_all()
