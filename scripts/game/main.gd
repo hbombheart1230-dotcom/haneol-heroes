@@ -93,33 +93,7 @@ func _ready() -> void:
 	if spawner and run_config:
 		spawner.elite_times = run_config.elite_times
 	StageApply.stage(self, run_config.stage if run_config else null)
-	if seal_choice:
-		seal_choice.chosen.connect(_on_upgrade_chosen)
-	state = GameState.new(survive_time)
-	state.ended.connect(_on_ended)
-	if hud:
-		hero_lines = HeroLineView.attach(self)  # 영웅 머리 위 한 줄 대사
-		HomeSummonButton.attach(self)  # 원정 전장: 주인 영웅 부르기 단추
-		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠
-	if player and player.health:
-		player.health.died.connect(func(_e: Node) -> void: state.player_died())
-	if spawner:
-		spawner.enemy_killed.connect(_on_enemy_killed)
-		spawner.boss_spawned.connect(func(_b: Enemy) -> void: music_cue(&"boss"))
-		spawner.hold_check = is_choosing  # 물결 모드: 강화 고르는 동안 다음 물결을 기다린다
-		spawner.breather.connect(_on_breather)
-		spawner.wave_healed.connect(_on_wave_healed)
-		ZoneHop.attach(self)  # 구역 건너뛰기 (무대 zones가 둘 이상일 때만, hold_check를 이어 받는다)
-	if hud:
-		hud.state = state
-		hud.perf = perf
-		hud.progress = progress
-		progress.leveled_up.connect(hud.on_level_up)
-		progress.scored.connect(hud.on_scored)
-		hud.stage = run_config.stage if run_config else null
-		hud.spawner = spawner
-		if spawner:
-			spawner.wave_announce.connect(hud.on_wave_announce)
+	MainWiring.connect_run(self)  # 판 상태(GameState)를 만들고 강화·판 끝·쓰러짐·생성기·HUD 신호를 잇는다
 	_start_flow()
 
 
@@ -177,43 +151,27 @@ func _on_settings_closed() -> void:
 		tc.cancel_all()
 
 
+## 영웅·전장 찾기 (RunPick).
 func playable_heroes() -> Array[HeroData]:
-	var out: Array[HeroData] = []
-	for h in heroes:
-		if h and h.playable:
-			out.append(h)
-	return out
+	return RunPick.playable_heroes(self)
 
 
 ## 이번 판 무대: 영웅의 무대 순서에서 지금 차례 (GameSettings.stage_picked는 테스트·디버그용 강제 지정).
 func run_stage_id() -> StringName:
-	if GameSettings.stage_picked and HeroRoute.index_of(stages, GameSettings.stage_id) >= 0:
-		return GameSettings.stage_id
-	var hero := player.hero if player else null
-	var cur := CampaignProgress.new(stages, GameSettings.hero_cleared).current(hero)  # 전장 목록에서 이어 갈 전장
-	if HeroRoute.index_of(stages, cur) >= 0:
-		return cur
-	return HeroRoute.current(stages, hero, GameSettings.hero_stages)
+	return RunPick.run_stage_id(self)
 
 
-## 이 영웅의 난이도 단계 = 이 영웅이 처음 이긴 전장 수 (목록 크기). 옛 저장의 hero_clears가 더 크면 그것 (갑자기 쉬워지지 않게).
+## 이 영웅의 난이도 단계 = 이 영웅이 처음 이긴 전장 수.
 func difficulty_tier() -> int:
-	var hid := player.hero.id if player and player.hero else &""
-	return maxi(int(GameSettings.hero_clears.get(String(hid), 0)), HeroGrowth.points(GameSettings.hero_cleared, hid))
+	return RunPick.difficulty_tier(self)
 
 
 func stage_by_id(id: StringName) -> StageTheme:
-	for st in stages:
-		if st and st.id == id:
-			return st
-	return run_config.stage if run_config else null
+	return RunPick.stage_by_id(self, id)
 
 
 func hero_by_id(id: StringName) -> HeroData:
-	for h in playable_heroes():
-		if h.id == id:
-			return h
-	return null
+	return RunPick.hero_by_id(self, id)
 
 
 func _begin_build() -> void:
@@ -303,30 +261,14 @@ func restart() -> void:
 	get_tree().reload_current_scene()
 
 
+## 강화 고르기 흐름은 RunOffers (처치·숨 고르기·대기 열기·고른 패). 상태(major_pending·break_picks)는 여기.
 func _on_enemy_killed(e: Enemy) -> void:
-	state.add_kill()
-	if e.data and e.data.is_boss:
-		BossStaging.finish(e, func() -> void: HeroVictory.play(self, player, state.boss_defeated))  # 처치 연출 → 영웅 승리 동작 → 승리
-	if e.data == null or not state.is_playing():
-		return
-	if e.data.is_elite:
-		major_pending += 1
-	levels.on_kill(e, spawner.xp_mult() if spawner else 1.0)
-	if not is_choosing() and not _one_pick() and (spawner == null or spawner.can_offer()):  # 물결 싸움 중엔 물결 끝까지 쌓아 둔다
-		_offer_next()
+	RunOffers.on_enemy_killed(self, e)
 
 
 ## 숨 고르기 (물결 끝·보스 단계): 물결 끝이면 마지막 처치 슬로모션, 그리고 쌓인 강화.
 func _on_breather(slowmo: bool) -> void:
-	if slowmo and is_inside_tree():
-		var f := Feedback.feel_data()
-		GameTime.stop(get_tree(), f.wave_end_slow_time + f.wave_end_slow_back, f.wave_end_slow_scale, f.wave_end_slow_back)
-	if state.is_playing() and not is_choosing():
-		var last := spawner != null and spawner.waves != null and spawner.waves.phase == WaveRunner.Phase.BOSS_WAIT
-		break_picks = levels.plan_break(last) + major_pending  # 적립 카드: 한 번에 최대 2번 (넘치면 합침), 보스 직전엔 전부. 큰 변형은 따로
-		if hud:
-			hud.cards_used(LevelRules.used(levels.gains))
-		_offer_next()
+	RunOffers.on_breather(self, slowmo)
 
 
 ## 물결을 깨서 회복했다: 쓰러진 적 자리가 아니라 영웅 위에 먹은 것처럼 띄운다 (물약과 같은 연출).
@@ -336,64 +278,22 @@ func _on_wave_healed(amount: int) -> void:
 		fx.pickup(player.global_position, BreakableField.POTION_COLOR, "+%d" % amount, "체력 회복")
 
 
-## 물결 모드인지: 싸움 중엔 고르지 않고 숨 고르기에서 적립 카드를 고른다 (횟수는 break_picks, 단계 수는 pick_gain).
 func _one_pick() -> bool:
-	return spawner != null and spawner.waves != null and spawner.waves.data.one_pick_per_break
+	return RunOffers.one_pick(self)
 
 
 func pick_gain(major: bool) -> int:
-	return 1 if major or not _one_pick() else levels.current_gain(maxi(spawner.waves.data.pick_stacks, 1))
+	return RunOffers.pick_gain(self, major)
 
 
 func is_choosing() -> bool:
 	return seal_choice != null and seal_choice.is_open()
 
 
-## 대기 중인 고르기를 연다: 큰 변형(정예) → 레벨업 순. 고를 것이 없으면 그 대기를 버린다.
+## 대기 중인 고르기를 연다: 큰 변형(정예) → 레벨업 순 (RunOffers).
 func _offer_next() -> void:
-	if seal_choice == null or player == null or build.hero == null:
-		return
-	var count := run_config.choice_count if run_config else 3
-	var one := _one_pick()
-	if one and break_picks <= 0:
-		return
-	if major_pending > 0:
-		var majors := build.hero.major_pool.roll(rng, progress.stacks, count) if build.hero.major_pool else []
-		if not majors.is_empty():
-			seal_choice.open(majors, player.global_position, true, progress.stacks)
-			return
-		if one:  # 큰 강화가 다 찼다: 그 몫으로 센 고르기를 빼야 패가 한 장 더 나오지 않는다
-			break_picks = maxi(break_picks - major_pending, 0)
-		major_pending = 0
-		if one and break_picks <= 0:
-			return
-	if progress.pending > 0 or one:  # 물결 모드: 숨 고르기 계획(break_picks)만큼
-		var pool := build.hero.upgrade_pool
-		var choices: Array[UpgradeDef] = []  # 빈 배열 리터럴은 타입이 없어 삼항식에 쓰면 오류
-		if pool:
-			choices = pool.roll(rng, progress.stacks, count, func(u: UpgradeDef) -> bool: return UpgradeEffect.useful(build, u))  # 상한에 닿은 헛된 패는 빼고
-		if not choices.is_empty():
-			seal_choice.open(choices, player.global_position, false, progress.stacks, pick_gain(false))
-			return
-		progress.pending = 0
+	RunOffers.offer_next(self)
 
 
 func _on_upgrade_chosen(u: UpgradeDef, major: bool) -> void:
-	Feedback.ui()
-	build.apply(u)
-	if major:
-		major_pending = maxi(major_pending - 1, 0)
-		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
-	else:
-		var gain := pick_gain(false)
-		if levels.gains.is_empty():
-			progress.record_choice(u)  # 옛 방식 (레벨 규칙 없음): 레벨업 대기 하나를 쓴다
-		else:
-			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1  # 카드는 숨 고르기 계획 때 이미 썼다
-		for i in mini(gain, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
-			build.apply(u)
-			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
-		levels.consume()
-	break_picks = maxi(break_picks - 1, 0)
-	if state.is_playing():
-		_offer_next()
+	RunOffers.on_upgrade_chosen(self, u, major)

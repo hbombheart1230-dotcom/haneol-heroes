@@ -1,0 +1,96 @@
+class_name RunOffers
+extends RefCounted
+## 판 안 강화 고르기 흐름 (Main): 처치 → 점수·큰 변형 대기, 숨 고르기 → 적립 카드 계획, 대기 중인 고르기 열기
+## (큰 변형 → 레벨업 순), 고른 패 적용 (여러 단계). 상태(major_pending·break_picks·levels·progress·build)는 Main에.
+## main.gd에서 나눔 (400줄, 동작 같음). Main의 _on_enemy_killed·_on_breather·_offer_next·_on_upgrade_chosen·pick_gain은 여기로 넘긴다.
+
+
+static func on_enemy_killed(m: Node, e: Enemy) -> void:
+	m.state.add_kill()
+	if e.data and e.data.is_boss:
+		BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, m.state.boss_defeated))  # 처치 연출 → 영웅 승리 동작 → 승리
+	if e.data == null or not m.state.is_playing():
+		return
+	if e.data.is_elite:
+		m.major_pending += 1
+	m.levels.on_kill(e, m.spawner.xp_mult() if m.spawner else 1.0)
+	if not m.is_choosing() and not one_pick(m) and (m.spawner == null or m.spawner.can_offer()):  # 물결 싸움 중엔 물결 끝까지 쌓아 둔다
+		offer_next(m)
+
+
+## 숨 고르기 (물결 끝·보스 단계): 물결 끝이면 마지막 처치 슬로모션, 그리고 쌓인 강화.
+static func on_breather(m: Node, slowmo: bool) -> void:
+	if slowmo and m.is_inside_tree():
+		var f := Feedback.feel_data()
+		GameTime.stop(m.get_tree(), f.wave_end_slow_time + f.wave_end_slow_back, f.wave_end_slow_scale, f.wave_end_slow_back)
+	if m.state.is_playing() and not m.is_choosing():
+		var last: bool = m.spawner != null and m.spawner.waves != null and m.spawner.waves.phase == WaveRunner.Phase.BOSS_WAIT
+		m.break_picks = m.levels.plan_break(last) + m.major_pending  # 적립 카드: 한 번에 최대 2번 (넘치면 합침), 보스 직전엔 전부. 큰 변형은 따로
+		if m.hud:
+			m.hud.cards_used(LevelRules.used(m.levels.gains))
+		offer_next(m)
+
+
+## 물결 모드인지: 싸움 중엔 고르지 않고 숨 고르기에서 적립 카드를 고른다 (횟수는 break_picks, 단계 수는 pick_gain).
+static func one_pick(m: Node) -> bool:
+	return m.spawner != null and m.spawner.waves != null and m.spawner.waves.data.one_pick_per_break
+
+
+static func pick_gain(m: Node, major: bool) -> int:
+	return 1 if major or not one_pick(m) else m.levels.current_gain(maxi(m.spawner.waves.data.pick_stacks, 1))
+
+
+## 대기 중인 고르기를 연다: 큰 변형(정예) → 레벨업 순. 고를 것이 없으면 그 대기를 버린다.
+static func offer_next(m: Node) -> void:
+	var seal: SealChoice = m.seal_choice
+	var player: Player = m.player
+	var build: RunBuild = m.build
+	var progress: RunProgress = m.progress
+	if seal == null or player == null or build.hero == null:
+		return
+	var count: int = m.run_config.choice_count if m.run_config else 3
+	var one := one_pick(m)
+	if one and m.break_picks <= 0:
+		return
+	if m.major_pending > 0:
+		var majors := build.hero.major_pool.roll(m.rng, progress.stacks, count) if build.hero.major_pool else []
+		if not majors.is_empty():
+			seal.open(majors, player.global_position, true, progress.stacks)
+			return
+		if one:  # 큰 강화가 다 찼다: 그 몫으로 센 고르기를 빼야 패가 한 장 더 나오지 않는다
+			m.break_picks = maxi(m.break_picks - m.major_pending, 0)
+		m.major_pending = 0
+		if one and m.break_picks <= 0:
+			return
+	if progress.pending > 0 or one:  # 물결 모드: 숨 고르기 계획(break_picks)만큼
+		var pool := build.hero.upgrade_pool
+		var choices: Array[UpgradeDef] = []  # 빈 배열 리터럴은 타입이 없어 삼항식에 쓰면 오류
+		if pool:
+			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool: return UpgradeEffect.useful(build, u))  # 상한에 닿은 헛된 패는 빼고
+		if not choices.is_empty():
+			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
+			return
+		progress.pending = 0
+
+
+static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
+	var build: RunBuild = m.build
+	var progress: RunProgress = m.progress
+	Feedback.ui()
+	build.apply(u)
+	if major:
+		m.major_pending = maxi(m.major_pending - 1, 0)
+		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+	else:
+		var gain := pick_gain(m, false)
+		if m.levels.gains.is_empty():
+			progress.record_choice(u)  # 옛 방식 (레벨 규칙 없음): 레벨업 대기 하나를 쓴다
+		else:
+			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1  # 카드는 숨 고르기 계획 때 이미 썼다
+		for i in mini(gain, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
+			build.apply(u)
+			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+		m.levels.consume()
+	m.break_picks = maxi(m.break_picks - 1, 0)
+	if m.state.is_playing():
+		offer_next(m)
