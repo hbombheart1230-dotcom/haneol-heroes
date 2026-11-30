@@ -197,6 +197,9 @@ func test_stage_apply_hands_traits_to_spawner_by_level() -> void:
 	rc.difficulty_level = (load("res://data/difficulty/hell.tres") as DifficultyData).level
 	StageApply.stage(m, st)
 	assert_int(m.spawner.mid_traits.count).is_equal(2)
+	var first: MidBossTraits = m.spawner.mid_traits
+	StageApply.stage(m, st)  # 다음 판 (begin_run이 같은 장면에서 다시 입힘): 새로 뽑는다
+	assert_object(m.spawner.mid_traits).is_not_same(first)
 
 
 func test_stand_firm_raises_elite_armor_and_boss_gauge() -> void:
