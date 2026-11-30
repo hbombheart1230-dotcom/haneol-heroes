@@ -30,8 +30,22 @@ static func take(suite: Node, hero_id: String, s: int, at: At, stage_id: String 
 	if OS.get_environment("HH_PRINT_PICKS") == "1":  # 보고용: 성장하며 고른 패
 		print("[grown-picks] %s seed %d: %s" % [hero_id, s, str(sim.growth.picks)])
 	var h := sim.growth.build.hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
+	_share_art(h, hero_id)
 	var out := [h, sim.growth.progress.level]
 	sim.free_all()
 	BossSim.reset_globals()
 	_cache[key] = out
 	return out
+
+
+## 그림 칸은 성장이 바꾸지 않는다: 보통 캐시의 영웅 그림을 같이 쓴다. 판마다 새로 읽은(IGNORE_DEEP) 그림을
+## 사본이 붙들면 _cache 한 칸마다 시트·초상(~300MB)이 남아 HH_SEEDS=6 full이 한 프로세스 8~9GB까지 찼다 (A8 2026-11-30).
+const ART_FIELDS := ["card_art", "select_art", "select_aura", "portrait", "campaign", "story", "sprite_sheet"]
+
+
+static func _share_art(h: HeroData, hero_id: String) -> void:
+	var shared := load("res://data/heroes/%s.tres" % hero_id) as HeroData
+	if shared == null:
+		return
+	for f in ART_FIELDS:
+		h.set(f, shared.get(f))

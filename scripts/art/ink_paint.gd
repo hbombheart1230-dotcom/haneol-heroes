@@ -13,6 +13,7 @@ const TAIL := preload("res://assets/vfx/ink_tail.png")
 const STREAK := preload("res://assets/vfx/ink_streak.png")
 const WAVE := preload("res://assets/vfx/ink_wave.png")
 const EDGE := preload("res://assets/vfx/ink_edge.png")
+const UNDER_GROW := 2.5  # bar 밑칠이 막대 양옆으로 나가는 폭 = pad × 이 값 (그림 전체에서 가장 멀리 나간다)
 
 
 ## 붓으로 그은 막대: 옅은 먹 획 바탕 위에 붉은 획이 왼쪽에서 찬다. 획 그림 한 장을 찬 만큼 가로로 늘여 쓴다
@@ -20,7 +21,7 @@ const EDGE := preload("res://assets/vfx/ink_edge.png")
 static func bar(c: CanvasItem, rect: Rect2, ratio: float, fill: Color, back: Color = Color(1, 1, 1, 0.55),
 		pad: float = 3.0, under: Color = Color(0, 0, 0, 0)) -> void:
 	if under.a > 0.0:  # 어두운 바닥에서도 빈 자리가 보이게 옅은 한지색 밑칠 (먹 번짐 사각 판)
-		wash_rect(c, rect.grow_individual(pad * 2.5, pad * 1.6, pad * 2.5, pad * 1.6), under)
+		wash_rect(c, rect.grow_individual(pad * UNDER_GROW, pad * 1.6, pad * UNDER_GROW, pad * 1.6), under)
 	c.draw_texture_rect(BAR_BACK, rect.grow_individual(pad * 2.0, pad, pad * 2.0, pad), false, back)
 	fill_part(c, rect, ratio, fill)
 

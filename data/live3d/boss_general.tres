@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Live3DHeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_2alcv"]
+
+[resource]
+script = ExtResource("1_2alcv")
+model_path = "res://assets/live3d/biryeo_chieftain/model.scn"
+clips = Array[Dictionary]([{
+"file": "res://assets/live3d/biryeo_chieftain/anims/idle.res",
+"key": "idle",
+"loop": true
+}, {
+"file": "res://assets/live3d/biryeo_chieftain/anims/walkfightforward.res",
+"key": "run",
+"loop": true
+}, {
+"end": 1.83,
+"file": "res://assets/live3d/biryeo_chieftain/anims/axespinattack.res",
+"key": "attack",
+"loop": false,
+"start": 0.33,
+"times": [0.33, 0.63, 0.93, 1.23, 1.53, 1.83]
+}, {
+"file": "res://assets/live3d/biryeo_chieftain/anims/hitreaction.res",
+"key": "hit",
+"loop": false
+}, {
+"end": 4.35,
+"file": "res://assets/live3d/biryeo_chieftain/anims/reapingswing.res",
+"key": "attack2",
+"loop": false,
+"start": 1.98,
+"times": [1.98, 2.454, 2.928, 3.402, 3.876, 4.35]
+}])
+ortho_size = 2.6
+frame = 224
+render_scale = 2.0
+ink = {
+"grain": 0.05,
+"inner_line": 0.1,
+"line_px": 1.6,
+"wash_amount": 0.5
+}
+upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

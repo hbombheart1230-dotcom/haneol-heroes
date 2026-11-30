@@ -70,6 +70,7 @@ func _ready() -> void:
 func apply_theme(t: StageTheme) -> void:
 	theme = t
 	TelegraphStyleData.floor_luma = t.floor_base.get_luminance()  # 적 예고 붓 테: 어두운 바닥이면 밑획을 키운다
+	BossInk.stage_color = t.boss_contrast_color  # 우두머리 대비색 (이 뒤에 나오는 적 재질)
 	var mat := material as ShaderMaterial
 	if mat:
 		mat.set_shader_parameter("paper", t.floor_base)

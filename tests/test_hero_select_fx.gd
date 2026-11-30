@@ -49,3 +49,10 @@ func test_headless_pick_is_immediate() -> void:
 	sel.handle_touch(0, c, true)
 	assert_bool(sel.handle_touch(0, c, false)).is_true()
 	assert_int(got.size()).is_equal(1)
+
+
+## 사용자 2026-11-30 (시험판 6): 영웅 고르기 화면의 도형 효과(물결·번개·빛 글자·꽃잎, 고를 때 터지는 줄)는 끄고 숨쉬기만.
+func test_shape_effects_off_breath_on() -> void:
+	assert_float(FEEL.aura_alpha).is_equal(0.0)
+	assert_int(FEEL.burst_count).is_equal(0)
+	assert_float(FEEL.breath_amount).is_greater(0.0)

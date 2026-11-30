@@ -161,7 +161,7 @@ func swing_pending() -> bool:
 func manual_strike(step: int, ranged: bool, enemy_list: Array = []) -> void:
 	var list := enemy_list if not enemy_list.is_empty() else enemies()
 	var from := player.global_position
-	var nearest := Targeting.nearest(list, from, stats().ranged_range)
+	var nearest := Targeting.nearest_or_far(list, from, stats().ranged_range, stats().manual_aim_far)
 	if not ranged and player.hero:  # 연타 중이면 처음 때린 몹 (ComboLock)
 		nearest = lock.pick(player.hero.combo_lock, player, step, stats().melee_range * ComboSteps.at(stats().step_range_mults, step, 1.0), nearest)
 	var to: Vector2 = nearest.global_position - from if nearest else player.facing

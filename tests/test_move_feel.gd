@@ -114,10 +114,11 @@ func test_run_anim_speed_follows_real_speed() -> void:
 	var v := _view()
 	player.set_move_input(Vector2.RIGHT)
 	player.compute_velocity(DT)  # 가속 시작
-	assert_float(v.run_anim_speed()).is_equal(Feedback.feel_data().run_anim_min)
+	var k := player.hero.run_anim_scale if player.hero else 1.0  # 영웅 보폭 맞춤 (F3, 발이 땅에 붙게)
+	assert_float(v.run_anim_speed()).is_equal_approx(Feedback.feel_data().run_anim_min * k, 0.0001)
 	for i in 30:
 		player.compute_velocity(DT)
-	assert_float(v.run_anim_speed()).is_equal_approx(1.0, 0.01)
+	assert_float(v.run_anim_speed()).is_equal_approx(1.0 * k, 0.01)
 
 
 func test_idle_anim_plays_slower_than_baked() -> void:

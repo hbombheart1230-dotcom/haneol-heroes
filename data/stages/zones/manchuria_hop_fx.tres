@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ZoneHopFxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/zone_hop_fx_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="2_wood"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="3_dust"]
+[ext_resource type="Resource" path="res://data/vfx/stage/hop_land_bloom.tres" id="4_bloom"]
+
+[resource]
+script = ExtResource("1")
+takeoff_vfx = ExtResource("2_wood")
+takeoff_puff_vfx = ExtResource("3_dust")
+takeoff_drops = 18
+takeoff_stomp_sfx = &"w_heavy"
+takeoff_stomp_pitch = 0.7
+takeoff_trauma = 0.45
+trail_puff_vfx = ExtResource("3_dust")
+splash_at = PackedFloat32Array()
+air_zoom = 1.06
+land_bloom_vfx = ExtResource("4_bloom")
+land_vfx = ExtResource("3_dust")
+land_trauma = 0.25

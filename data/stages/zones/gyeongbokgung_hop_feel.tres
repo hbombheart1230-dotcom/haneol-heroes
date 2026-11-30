@@ -8,7 +8,11 @@
 script = ExtResource("1")
 rise_time = 0.5
 land_time = 0.45
-cover_time = 0.12
+cover_time = 0.3
 fx = ExtResource("2_fx")
-cover_color = Color(0.09, 0.07, 0.08, 1)
+cover_color = Color(0.09, 0.07, 0.08, 0.92)
 mark = ExtResource("3_mark")
+cover_style = 2
+rise_height = 70.0
+leap_anim = &""
+cover_edge_color = Color(0.9, 0.78, 0.4, 0.95)

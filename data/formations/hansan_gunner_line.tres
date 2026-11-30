@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("1_form")
 member = ExtResource("2_gunner")
-count = 8
+count = 10
 shape = 0
-spacing = 72.0
+spacing = 64.0
 move = 0
 spawn_dist = 540.0
 speed_mult = 0.55

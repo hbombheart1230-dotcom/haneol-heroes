@@ -82,6 +82,7 @@ func test_data_has_gather_and_brace() -> void:
 	assert_float(s.brace_time).is_equal_approx(1.5, 0.01)  # 기본: 받는 피해 절반 1.5초
 	assert_float(s.brace_mult).is_equal_approx(0.5, 0.01)
 	assert_float(s.brace_invuln).is_equal(0.0)  # 무적 안은 데이터로만
+	assert_bool(s.brace_rim_color.is_equal_approx(Color(0.84, 0.925, 1, 0.9))).is_true()  # 사용자 고름 2026-11-30: 벽력에 맞춘 푸른 흰빛
 
 
 func test_pulls_nearby_enemies_onto_path_and_thunder_hits_them() -> void:

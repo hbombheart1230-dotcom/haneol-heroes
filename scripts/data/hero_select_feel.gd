@@ -6,7 +6,8 @@ extends Resource
 ## 일러스트가 숨 쉬듯 커졌다 작아지는 비율 (0.012 = ±1.2%)과 빠르기(Hz).
 @export var breath_amount: float = 0.012
 @export var breath_hz: float = 0.45
-## 기운(영웅마다 다른 둘레 효과) 진하기 배율.
+## 기운(영웅마다 다른 둘레 효과: 물결·번개·빛 글자·꽃잎 도형) 진하기 배율. 0이면 끔
+## (사용자 2026-11-30 시험판 6: "1차원적 도형 다 빼" → tres에서 0, 그림 숨쉬기만).
 @export var aura_alpha: float = 0.55
 
 @export_group("고를 때")
@@ -16,7 +17,7 @@ extends Resource
 @export var zoom: float = 1.22
 @export var flash_alpha: float = 0.75
 @export var flash_at: float = 0.3
-## 기운이 터지는 갈래 수, 터지는 거리 배율(카드 너비 대비).
+## 기운이 터지는 갈래 수(0이면 끔, 지금 tres 0), 터지는 거리 배율(카드 너비 대비).
 @export var burst_count: int = 16
 @export var burst_reach: float = 0.9
 ## 붓 획이 화면을 넘기며 들어가는 구간 (연출 뒤쪽 비율, 0.35 = 마지막 35%).

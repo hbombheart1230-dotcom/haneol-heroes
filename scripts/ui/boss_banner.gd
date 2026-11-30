@@ -87,6 +87,17 @@ func banner_visible() -> bool:
 	return _t < _len
 
 
+## 판이 끝났다 (Main._on_ended): 띠·붉음을 바로 지운다. 판 끝엔 나무가 멈춰(paused) 이 노드의 시계가 안 흘러
+## '적장 격파' 띠가 결과 판 위에 그대로 남았다 (폴드 7 확인, 모든 폰).
+func dismiss() -> void:
+	_t = INF
+	_names = PackedStringArray()
+	mood = 0.0
+	if _tint and is_instance_valid(_tint):
+		_tint.color = Color.WHITE
+	queue_redraw()
+
+
 func boss_alive() -> bool:
 	return boss != null and is_instance_valid(boss) and boss.health != null and not boss.health.is_dead()
 

@@ -7,8 +7,14 @@ signal entered
 const BG := preload("res://assets/ui/title_bg.png")
 const DARK := Color(0.05, 0.04, 0.04)  # 그림 아래 어둠과 이어지는 빈자리 색
 
+## 화면이 그림보다 넓을 때(폴드 안쪽·태블릿) 양옆: 같은 그림을 화면 가득 크게 흐리게 깔고 어둡게 (사용자 결정 가, 2026-11-30).
+## 흐림 = 이만큼 줄였다 다시 키움, 어둡게 = 곱하는 색. 길쭉한 보통 폰은 양옆이 없어 예전과 똑같다.
+@export var side_blur_div: int = 24
+@export var side_tint: Color = Color(0.42, 0.38, 0.36)
+
 var _t: float = 0.0
 var _press_index: int = -1
+var _blur: Texture2D
 
 
 func _ready() -> void:
@@ -74,7 +80,7 @@ func _process(delta: float) -> void:
 
 ## 키아트(원본 그대로, 글자 없음): 가로를 화면에 맞추고 위쪽에 붙인다 (좌우 영웅이 잘리지 않게).
 ## 아래가 모자라면(긴 폰) 그림 아랫가장자리 띠를 늘여 잇고 아래로 갈수록 어둡게 — 제목·단추 자리.
-## 가로로 넓은 화면(태블릿)은 높이를 맞추고 양옆을 어둡게 채운다. 스플래시(Keep)와 같은 위치.
+## 그림보다 넓은 화면(폴드 안쪽·태블릿)은 높이를 맞추고 양옆을 같은 그림을 흐리게 깔아 채운다. 스플래시(Keep)와 같은 위치.
 func art_rect(vp: Vector2) -> Rect2:
 	var ts := Vector2(BG.get_width(), BG.get_height())
 	var s := ts * minf(vp.x / ts.x, vp.y / ts.y)
@@ -86,12 +92,33 @@ func _draw_art(vp: Vector2) -> void:
 	var ts := Vector2(BG.get_width(), BG.get_height())
 	if r.end.y < vp.y - 0.5:  # 아래 빈자리: 그림 끝 어둠과 같은 색으로 채운다
 		draw_rect(Rect2(0, r.end.y - 1.0, vp.x, vp.y - r.end.y + 1.0), DARK)
-	if r.position.x > 0.5:  # 가로로 넓은 화면 (태블릿): 양옆
-		draw_rect(Rect2(0, 0, r.position.x, vp.y), Color(0.04, 0.035, 0.05))
-		draw_rect(Rect2(r.end.x, 0, vp.x - r.end.x, vp.y), Color(0.04, 0.035, 0.05))
+	if r.position.x > 0.5:  # 그림보다 넓은 화면 (폴드 안쪽·태블릿): 양옆을 흐린 같은 그림으로
+		draw_texture_rect(side_texture(), cover_rect(vp), false, side_tint)
 	draw_texture_rect(BG, r, false)
 	if r.end.y < vp.y - 0.5:  # 그림 아래 12%를 점점 어둡게 → 빈자리와 이음매 없이 이어진다
 		_fade(Rect2(0, r.end.y - r.size.y * 0.12, vp.x, r.size.y * 0.12 + 1.0), 1.0)
+
+
+## 화면을 빈틈없이 덮는 크기 (가운데, 넘치는 쪽은 잘림): 양옆 흐린 배경 자리.
+func cover_rect(vp: Vector2) -> Rect2:
+	var ts := Vector2(BG.get_width(), BG.get_height())
+	var s := ts * maxf(vp.x / ts.x, vp.y / ts.y)
+	return Rect2((vp - s) * 0.5, s)
+
+
+## 흐린 그림 (한 번 만들어 둔다): side_blur_div만큼 줄였다가 부드럽게 다시 키움.
+func side_texture() -> Texture2D:
+	if _blur == null:
+		var img := BG.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var w := img.get_width()
+		var h := img.get_height()
+		var d := maxi(side_blur_div, 1)
+		img.resize(maxi(w / d, 1), maxi(h / d, 1), Image.INTERPOLATE_LANCZOS)
+		img.resize(maxi(w / 4, 1), maxi(h / 4, 1), Image.INTERPOLATE_CUBIC)
+		_blur = ImageTexture.create_from_image(img)
+	return _blur
 
 
 ## 위는 투명, 아래로 갈수록 어둡게 (끝 불투명도 a).

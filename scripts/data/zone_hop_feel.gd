@@ -1,5 +1,9 @@
 class_name ZoneHopFeel
 extends Resource
+
+## 가림 모양: FILL = 먹 한 장 덮기 / BRUSH_WIPE = 붓 한 획이 넘어가는 쪽으로 쓸고 지나감 (초충도 병풍 다음 폭) /
+## GLYPHS = 훈민정음 글자가 날아와 문 봉인 자리에 모였다 풀림 (경복궁 세종).
+enum CoverStyle { FILL, BRUSH_WIPE, GLYPHS }
 ## 구역 건너뛰기 연출 값 (ZoneHop). 비면 이 기본값.
 
 ## 화살 방향과 내닫은 방향이 이 각도(도) 안이면 넘어간다.
@@ -40,3 +44,14 @@ extends Resource
 @export var cover_color: Color = Color(0.06, 0.05, 0.05, 1.0)
 ## 넘기 표시 그림새 (먹 붓 화살·붓 발자국·깃발, ZoneHopMark). 비면 예전 금빛 꺾쇠.
 @export var mark: ZoneHopMarkData
+
+@export_group("가림 모양")
+@export var cover_style: CoverStyle = CoverStyle.FILL
+## 붓 획·글자 빛 색 (획 끝 마른 붓 가장자리 / 글자 색).
+@export var cover_edge_color: Color = Color(0.94, 0.9, 0.8, 0.9)
+## 붓 획 가장자리 거칠기(px)와 마른 붓 결 수.
+@export var wipe_rough: float = 70.0
+@export var wipe_streaks: int = 7
+## 글자 모양 (한글 닿소리·홀소리만): 크기(px)·글자 수.
+@export var glyph_px: int = 120
+@export var glyph_set: PackedStringArray = PackedStringArray(["ㄱ", "ㄴ", "ㅁ", "ㅅ", "ㅇ", "ㅏ", "ㅜ", "ㆍ"])

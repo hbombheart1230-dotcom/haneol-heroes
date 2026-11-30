@@ -217,3 +217,22 @@ Meshy 웹에서 같은 순신 메시에 다시 심은 뼈대(47뼈, `SmartRigArm
 - `tools/live3d/retarget_clip.gd`: 뼈마다 "기본 자세에서 모델 공간으로 돈 만큼"을 옮긴다 (목표 전역 = 원본 전역 × 원본 기본⁻¹ × 목표 기본). 엉덩이 이동은 메시 키 비율 (자동 뼈대마다 엉덩이 높이가 달라 엉덩이 높이 비는 23% 과대). 결과 `assets/live3d/<영웅>/anims/web_*.res`는 굽기(`reuse.from`)와 3D가 같이 쓴다.
 - PR #86 `ClipRetarget`(적 움직임 세션, 굽기 경로)은 트랙 경로 이름 바꾸기 + 엉덩이 높이 비만 한다 → 두 뼈대의 기본 자세 축이 같을 때(웹 뼈대 모델을 그대로 굽는 경우)만 맞다. 순신은 팔·다리 기본 축이 115~178° 달라 그대로 쓰면 꼬인다. 합친다면 ClipRetarget.apply 안을 retarget_clip.retarget(모델 공간 차이)로 바꾸면 두 경우 다 맞다.
 - 순신 칼은 굽기·3D 모두 손뼈에 고정 (캡슐, 404 꼭짓점): 자동 뼈대가 칼날에 팔뚝·다리 가중치를 섞어 새 동작의 큰 손목 회전에서 칼이 꺾였다.
+
+## 우두머리 셋 실시간 3D (2026-11-30, feat/boss-live3d, 시험판 5 사용자 "순신 말고 다른 애들도 3D로")
+
+만주(`boss_general`, 시트 `biryeo_chieftain`)·경복궁(`jurchen_chieftain`)·초충도(`cc_frog`) 우두머리를 한산 대장과 같은 방식(EnemySprite3D, SubViewport 224 × render_scale 2 = 448)으로.
+- 모델: 지금 굽기에 쓰는 Meshy 원본 그대로 (`assets/models/meshy/<시트>/animated*.glb`, gitignore) → `pack_model.gd` 1·2단계 → `assets/live3d/<시트>/` (커밋).
+- 설정 이름은 적 id: 굽기 작업의 `live3d_id` (만주만 `boss_general`). 화질 배율은 작업의 `live3d_render_scale` 2.0 (한산 대장과 같게).
+- 동작 이름 맞추기: 3D 동작 키 = 구운 시트 키 (idle·run·attack·hit·attack2). 다른 동작은 쓰지 않는다 (세 우두머리 공격은 attack·attack2만).
+- 예고 시점·맞는 판정: 공격 동작마다 굽기 작업에 칸 시각 `times`를 넣었다. 값은 굽기가 이미 쓰던 고른 간격 그대로 (`BakeTip.frame_time`)라 구운 시트는 바뀌지 않는다. 3D는 예고 진행 0→1을 첫 칸 → 맞닿는 칸 시각으로 놓으므로 예고 끝 = 구운 그림의 맞닿는 칸 = 피해 순간. 판정(범위·피해 시각)은 EnemyAttack이 하고 그림과 무관 — 바뀌지 않는다.
+- 시험: `tests/test_live3d_bosses.gd`.
+
+### 폰 성능(프레임) 확인 방법
+
+1. 시험판에서 설정 → "개발 수치" 켜기 (GameSettings.show_stats).
+2. 싸우는 중 왼쪽 아래 "초당 N장 · 적 N" (Engine.get_frames_per_second, 실시간).
+3. 판이 끝나면 결과 판 아래 "평균 초당 · 하위 1% · 최악 밀리초 · 최대 적" (PerfStats, 그 판 전체).
+4. 볼 곳: 각 전장 우두머리 물결 (우두머리 + 잡몹이 가장 많을 때). 지난 시험판(구운 우두머리)의 같은 전장 숫자와 견준다.
+   - 기준: 하위 1%가 지난 시험판보다 5장 넘게 떨어지거나, 최악이 우두머리 등장 순간에 크게 튀면 (첫 그리기 멈칫) 알린다.
+   - 한산 대장 3D(시험판 4·5)가 이미 같은 비용이라, 다른 전장도 그 숫자와 비슷해야 한다.
+5. 발열·배터리: 한 전장을 세 번 이어 하고 체감.

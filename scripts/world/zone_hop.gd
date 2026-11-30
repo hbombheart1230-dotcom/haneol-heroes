@@ -138,6 +138,7 @@ func _hop() -> void:
 	state = State.HOP
 	view.show_arrow(false, Vector2.ZERO, Vector2.UP, "", feel)
 	var exit := _exit_dir(p.global_position)
+	view.cover_dir = exit
 	var rail := plan.nearest_exit(p.global_position)  # 난간을 넘어 바다 위로: 난간 자리를 지나 exit 쪽으로
 	p.grant_invulnerability(feel.approach_max + feel.rise_time + feel.cover_time + feel.land_time + 0.6)
 	var cam0 := p.get_node_or_null("Camera2D") as Camera2D
@@ -147,6 +148,9 @@ func _hop() -> void:
 	var caster := main.get_node_or_null("Player/SkillCaster") as SkillCaster
 	if caster:
 		caster.cancel_runs()  # 남은 유성 등이 새 구역에서 늦게 치지 않게
+	var tc := main.get_node_or_null("TouchController") as TouchController
+	if tc:
+		tc.drop_pending_release()  # 손짓 모으기 터치 취소의 기다리던 발동이 새 구역에서 나가지 않게 (Codex 541a9e29)
 	_freeze_input(true)
 	var art := p.get_node_or_null("PlayerView") as Node2D
 	var pv := art as PlayerView

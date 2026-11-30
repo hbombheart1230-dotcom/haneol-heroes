@@ -88,9 +88,22 @@ func test_drag_while_charging_aims_but_does_not_walk() -> void:
 		assert_bool(player.is_dashing()).override_failure_message(id).is_false()  # 손 떼기 = 발동 (쓸 대상이 없으면 세종·사임당은 안 나감), 내닫기 아님
 
 
-func test_flick_while_charging_cancels_and_dashes() -> void:
+func test_flick_while_charging_keeps_charge_by_default() -> void:
+	# 사용자 2026-11-30 (시험판 5): 모으기가 시작된 뒤엔 튕겨도 내닫지 않고, 떼면 발동.
 	for id in HEROES:
 		_setup(id)
+		var t := _charge(Vector2(400, 900))
+		_drag(0, Vector2(430, 900), t + 0.02)
+		_drag(0, Vector2(560, 900), t + 0.06)
+		assert_bool(caster.is_charging()).override_failure_message(id).is_true()
+		assert_bool(player.is_dashing()).override_failure_message(id).is_false()
+
+
+func test_flick_while_charging_cancels_and_dashes_when_switched_on() -> void:
+	for id in HEROES:
+		_setup(id)
+		ctrl.move_data = ctrl.move_data.duplicate()
+		ctrl.move_data.charge_flick_dashes = true
 		var t := _charge(Vector2(400, 900))
 		_drag(0, Vector2(430, 900), t + 0.02)
 		_drag(0, Vector2(560, 900), t + 0.06)  # 0.04초에 130px = 튕기기

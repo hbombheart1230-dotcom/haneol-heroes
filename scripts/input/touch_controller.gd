@@ -6,6 +6,9 @@ extends Node
 ## - 버튼 켜기/끄기 토글: 화면 오른쪽 위
 ## _unhandled_input을 쓰므로 UI가 먼저 소비한 터치는 여기로 오지 않는다.
 
+## 장면에서 찾는 무리 (SealChoice가 열릴 때 기다리던 발동을 버리려고 찾는다).
+const GROUP := &"touch_controller"
+
 @export var player: Player
 @export var skill_caster: SkillCaster
 ## 이동 손가락 제스처로 스킬 사용 (한 손 조작).
@@ -28,6 +31,16 @@ var last_flick_dir: Vector2 = Vector2.ZERO
 var last_flick_time: float = -INF
 ## 진단용 한 줄: 마지막 대시 판정 결과 (HUD 디버그 표시).
 var dash_note: String = ""
+## 사용자 결정 11-30: 터치 취소 = 손 떼기. 손짓 모으기 중 기기가 보낸 터치 취소: 잠깐(TouchMoveData.cancel_release_wait) 기다렸다
+## 손 떼기처럼 낸다. 그 사이 앱이 포커스를 잃으면(취소가 포커스 알림보다 먼저 와도) 조용히 버린다. 포커스가 없을 때 온 취소도 버린다.
+var _cancel_wait := -1.0
+var _cancel_index := -1
+var _cancel_time := 0.0
+var _focused := true
+
+
+func _init() -> void:
+	add_to_group(GROUP)
 
 
 func _ready() -> void:
@@ -55,6 +68,7 @@ func handle_event(event: InputEvent, time: float) -> bool:
 
 
 func _on_down(index: int, pos: Vector2, time: float) -> bool:
+	drop_pending_release()  # 새 누름: 기다리던 취소 발동은 버린다 (옛 타이머가 새 누름을 풀지 않게, Codex 541a9e29)
 	# 버튼 위에서 시작한 터치는 (스킬이 받지 않더라도) 이동 손가락이 되지 않는다.
 	if is_on_skill_button(pos):
 		skill_caster.on_press(index, time)
@@ -74,6 +88,8 @@ func _on_drag(index: int, pos: Vector2, time: float) -> bool:
 	if skill_caster:
 		skill_caster.gesture_move(index, pos, time)
 	var flick := touch_input.touch_move(index, pos, time, skill_caster != null and skill_caster.is_charging())  # 모으며 조준 중엔 세게 튕겨야 내닫기
+	if _is_charging() and not _charge_flick_dashes():
+		flick = Vector2.ZERO  # 손짓으로 모으기가 시작된 뒤엔 손가락이 움직여도(미끄러져도) 떼기 전까지 조준만 (시험판 5 광개토)
 	if flick != Vector2.ZERO and skill_caster and skill_caster.is_charging():
 		skill_caster.cancel_input()  # 모으기 취소는 내닫기나 손 떼기로만: 튕기면 모으기를 버리고 내닫는다
 	_on_flick(flick, time)
@@ -81,6 +97,13 @@ func _on_drag(index: int, pos: Vector2, time: float) -> bool:
 
 
 func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
+	if _cancel_wait >= 0.0 and index == _cancel_index:  # 기다리는 동안 그 손가락의 소식
+		if canceled:
+			return true  # 같은 취소가 또 옴: 기다림 그대로 (한 번만 낸다)
+		_cancel_wait = -1.0  # 진짜 손 뗌: 지금 한 번만 낸다 (삼키지 않음)
+		if skill_caster:
+			skill_caster.gesture_up(index, _cancel_time)
+		return true
 	if _is_button_finger(index):
 		if canceled:
 			skill_caster.cancel_input()
@@ -90,8 +113,13 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 	if index != touch_input.get_move_index():
 		return false
 	if canceled:
+		var keep := _is_charging() and not _charge_flick_dashes() and _focused
 		touch_input.reset()
-		if skill_caster:
+		if skill_caster and keep:  # 가장자리로 미끄러짐 등: 앱 전환이 아니면 잠깐 뒤 손 떼기처럼 낸다
+			_cancel_wait = move_data.cancel_release_wait if move_data else 0.15
+			_cancel_index = index
+			_cancel_time = time
+		elif skill_caster:
 			skill_caster.gesture_cancel(index)
 		return true
 	var charging := _is_charging()
@@ -142,6 +170,11 @@ func _is_button_finger(index: int) -> bool:
 		and skill_caster.input.index == index
 
 
+## 손짓 모으기 중 튕기면 모으기를 버리고 내닫는지 (TouchMoveData.charge_flick_dashes, 기본 끔 = 떼기 전까지 유지).
+func _charge_flick_dashes() -> bool:
+	return move_data != null and move_data.charge_flick_dashes
+
+
 func _is_charging() -> bool:
 	return skill_caster != null and skill_caster.is_gesture_charging()
 
@@ -166,18 +199,35 @@ func _note_check() -> void:
 		roundi(c["speed"]), roundi(c["need"]), roundi(c["prev"])]
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _cancel_wait >= 0.0:
+		_cancel_wait -= delta
+		if _cancel_wait < 0.0 and skill_caster:
+			skill_caster.gesture_up(_cancel_index, _cancel_time)  # 그 사이 포커스를 잃었으면 cancel_all이 이미 지웠다
 	if player:
 		player.set_move_input(touch_input.get_move_vector())
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_focused = false
 		cancel_all()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		_focused = true
+
+
+## 기다리던 취소 발동과 그 모으기를 버린다 (구역 넘기 ZoneHop·새 누름). 기다리는 것이 없으면 아무것도 안 한다.
+func drop_pending_release() -> void:
+	if _cancel_wait < 0.0:
+		return
+	_cancel_wait = -1.0
+	if skill_caster:
+		skill_caster.cancel_input()
 
 
 ## 진행 중인 터치를 모두 잊는다 (앱 전환, 레벨업 선택 화면처럼 손가락 떼기를 놓치는 경우).
 func cancel_all() -> void:
+	_cancel_wait = -1.0  # 기다리던 취소 발동도 버린다
 	touch_input.reset()
 	if skill_caster:
 		skill_caster.cancel_input()

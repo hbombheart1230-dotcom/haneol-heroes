@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_form")
 member = ExtResource("2_member")
-count = 6
+count = 8
 shape = 2
 radius = 290.0
 move = 2

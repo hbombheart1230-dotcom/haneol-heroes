@@ -111,6 +111,30 @@ func test_corpse_texture_is_baked_not_viewport() -> void:
 		soldier.sprite.sprite_frames.get_frame_texture(soldier.sprite.animation, soldier.sprite.frame))
 
 
+## 모델을 못 읽으면 (깨진 파일·3D가 아닌 장면) 리그·SubViewport를 만들지 않고 구운 그림 그대로 (Codex fc6f2286).
+func test_broken_model_keeps_baked_sprite_without_half_rig() -> void:
+	var junk := "user://live3d_broken_%d.scn" % OS.get_process_id()
+	var f := FileAccess.open(junk, FileAccess.WRITE)
+	f.store_string("not a scene")
+	f.close()
+	var Rig: GDScript = load(EnemySprite3D.RIG_SCRIPT)
+	for bad: String in [junk, "res://scenes/enemy.tscn", "res://no/such/model.scn"]:
+		assert_object(Rig.call("load_model", bad)).override_failure_message(bad).is_null()
+		var e := _enemy(COMMANDER, false)
+		var d := (EnemySprite3D.live_data(e.data).duplicate() as Live3DHeroData)
+		d.model_path = bad
+		var kids := e.get_child_count()
+		assert_bool(EnemySprite3D.attach_data(e, d)).override_failure_message(bad).is_false()
+		assert_int(e.get_child_count()).is_equal(kids)  # 반쯤 만든 리그 없음
+		assert_object(EnemySprite3D.rig_of(e)).is_null()
+		assert_str((e.sprite.material as ShaderMaterial).shader.resource_path).is_equal(RIM)
+		assert_int(e.sprite.sprite_frames.get_frame_count(&"idle_0")).is_greater(1)  # 구운 칸
+	var ok: Node3D = Rig.call("load_model", EnemySprite3D.live_data(load(COMMANDER)).model_path)
+	assert_object(ok).is_not_null()
+	ok.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(junk))
+
+
 func _enemy(path: String, live: bool) -> Enemy:
 	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
 	ProjectSettings.set_setting(Switch.SETTING, live)

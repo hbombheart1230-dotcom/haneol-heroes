@@ -26,3 +26,15 @@ func test_end_clears_the_score_clock() -> void:
 	g.end()
 	assert_bool(g.feed.clock.is_valid()).is_false()
 	assert_bool(g.feed.active.is_valid()).is_false()
+
+
+## 성장 사본 캐시(GrownHeroes)는 그림을 보통 캐시와 같이 쓴다 (사본마다 새로 읽은 시트를 붙들지 않게).
+func test_grown_copy_shares_art_with_the_cached_hero() -> void:
+	var fresh := ResourceLoader.load("res://data/heroes/yi_sun_sin.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	var h := fresh.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
+	var shared := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	assert_object(h.sprite_sheet).is_not_same(shared.sprite_sheet)
+	GrownHeroes._share_art(h, "yi_sun_sin")
+	for f in GrownHeroes.ART_FIELDS:
+		assert_object(h.get(f)).override_failure_message(f).is_same(shared.get(f))
+	assert_int(h.max_hp).is_equal(fresh.max_hp)  # 능력치는 사본 그대로

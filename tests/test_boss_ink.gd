@@ -1,0 +1,220 @@
+extends GdUnitTestSuite
+## 우두머리·중간 우두머리 먹 테두리 + 발밑 먹 고리 (BossInk, data/feel/boss_ink.tres, 알파 시험 의견 0.4.3):
+## 등급(우두머리 > 중간 > 0), 구운 그림·3D 같은 값, 먹색(붉은 인주 아님), 예고 중 고리 옅게.
+
+const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSS := "res://data/enemies/waegun_commander.tres"
+const MID := "res://data/enemies/waegun_gunner_captain.tres"
+const SOLDIER := "res://data/enemies/waegun_soldier.tres"
+const SHADERS := ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]
+
+
+func test_tiers_boss_mid_and_plain() -> void:
+	assert_int(BossInk.tier(load(BOSS))).is_equal(2)
+	assert_int(BossInk.tier(load(MID))).is_equal(1)
+	assert_int(BossInk.tier(load(SOLDIER))).is_equal(0)
+	for p in ["res://data/enemies/boss_general.tres", "res://data/enemies/jurchen_chieftain.tres", "res://data/enemies/cc_frog.tres"]:
+		assert_int(BossInk.tier(load(p))).override_failure_message(p).is_equal(2)
+
+
+## 고리는 우두머리가 중간 우두머리보다 진하고 두껍다, 일반 적은 없음.
+## 먹 테두리는 사용자 결정(2026-11-30 "먹 테두리 별로야, 끄자")으로 둘 다 0 — 데이터 칸·코드는 남겨 다시 켤 수 있다.
+func test_boss_is_stronger_than_mid_and_plain_has_none() -> void:
+	var d := BossInk.data()
+	assert_str(d.resource_path).is_equal(BossInk.DATA_PATH)
+	assert_vector(d.outline(2)).is_equal(Vector2.ZERO)
+	assert_vector(d.outline(1)).is_equal(Vector2.ZERO)
+	assert_vector(d.outline(0)).is_equal(Vector2.ZERO)
+	assert_float(d.ring(2).y).is_greater(d.ring(1).y)
+	assert_float(d.ring(2).z).is_greater(d.ring(1).z)
+	assert_float(d.ring(0).y).is_equal(0.0)
+
+
+## 값은 데이터에 (Codex c955ced7): boss_ink.tres가 내보내는 값을 모두 적어 둔다 (스크립트 기본값에만 기대지 않게).
+func test_every_value_is_written_in_the_tres() -> void:
+	var src := FileAccess.get_file_as_string(BossInk.DATA_PATH)
+	for p in BossInkData.new().get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and p["usage"] & PROPERTY_USAGE_STORAGE:
+			assert_bool(src.contains("\n%s = " % p["name"])).override_failure_message(String(p["name"])).is_true()
+
+
+## 먹색: 어둡고 붉은 기가 없다 (붉은 인주는 적 위험 표시 몫).
+func test_outline_is_dark_ink_not_red_seal() -> void:
+	var c := BossInk.data().outline_color
+	assert_float(c.get_luminance()).is_less(0.15)
+	assert_float(c.r - maxf(c.g, c.b)).is_less(0.05)
+	assert_float(c.a).is_equal(1.0)
+
+
+## 구운 그림 재질(EnemyLook)과 3D 재질(EnemySprite3D)이 같은 테두리 값, 일반 적은 0.
+func test_baked_and_live_materials_share_the_outline() -> void:
+	var d := BossInk.data()
+	var keep := [d.boss_outline_px, d.boss_outline_alpha, d.mid_outline_px, d.mid_outline_alpha]
+	d.boss_outline_px = 3.0  # 지금은 꺼져(0) 있으니 다시 켰을 때 두 재질에 같이 가는지 본다
+	d.boss_outline_alpha = 0.9
+	d.mid_outline_px = 2.0
+	d.mid_outline_alpha = 0.7
+	EnemyLook._cache.clear()
+	_check_materials()
+	d.boss_outline_px = keep[0]
+	d.boss_outline_alpha = keep[1]
+	d.mid_outline_px = keep[2]
+	d.mid_outline_alpha = keep[3]
+	EnemyLook._cache.clear()
+
+
+func _check_materials() -> void:
+	var boss: EnemyData = load(BOSS)
+	var baked := EnemyLook.material_for(boss)
+	var live := EnemySprite3D.material_for(boss, EnemySprite3D.live_data(boss), null)
+	var o := BossInk.data().outline(2)
+	for m: ShaderMaterial in [baked, live]:
+		assert_float(float(m.get_shader_parameter("ink_outline_px"))).is_equal(o.x)
+		assert_float(float(m.get_shader_parameter("ink_outline_alpha"))).is_equal(o.y)
+		assert_object(m.get_shader_parameter("ink_outline_color")).is_equal(BossInk.data().outline_color)
+	var mid := EnemyLook.material_for(load(MID))
+	assert_float(float(mid.get_shader_parameter("ink_outline_px"))).is_equal(BossInk.data().outline(1).x)
+	var plain := EnemyLook.material_for(load(SOLDIER))
+	if plain:
+		assert_float(float(plain.get_shader_parameter("ink_outline_alpha"))).is_equal(0.0)
+
+
+## 두 셰이더 모두 같은 이름의 테두리 값을 받는다 (헤드리스는 셰이더를 컴파일하지 않으니 글자로 본다).
+func test_both_shaders_declare_the_outline_uniforms() -> void:
+	for path in SHADERS:
+		var src := FileAccess.get_file_as_string(path)
+		for u in ["uniform float ink_outline_px", "uniform float ink_outline_alpha", "uniform vec4 ink_outline_color"]:
+			assert_bool(src.contains(u)).override_failure_message("%s: %s" % [path, u]).is_true()
+
+
+## 3D 대장도 켜면 먹 테두리 재질 (실제 적 노드).
+func test_live_commander_sprite_gets_the_outline() -> void:
+	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
+	ProjectSettings.set_setting(Switch.SETTING, true)
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load(BOSS)
+	add_child(auto_free(e))
+	ProjectSettings.set_setting(Switch.SETTING, was)
+	var m := e.sprite.material as ShaderMaterial
+	assert_float(float(m.get_shader_parameter("ink_outline_alpha"))).is_equal(BossInk.data().outline(2).y)
+
+
+## 고리: 우두머리 > 중간 > 0, 그 적이 예고 중이면 ring_windup_mult배로 옅게 (예고를 가리지 않게).
+func test_ring_fades_while_the_enemy_winds_up() -> void:
+	var e := _enemy(BOSS)
+	var full := BossInk.ring_alpha(e)
+	assert_float(full).is_equal(BossInk.data().ring(2).y)
+	assert_float(BossInk.ring_alpha(_enemy(MID))).is_equal(BossInk.data().ring(1).y)
+	assert_float(BossInk.ring_alpha(_enemy(SOLDIER))).is_equal(0.0)
+	e.attack.state = EnemyAttack.State.WINDUP
+	assert_float(BossInk.ring_alpha(e)).is_equal_approx(full * BossInk.data().ring_windup_mult, 0.0001)
+	assert_float(BossInk.data().ring_windup_mult).is_less(1.0)
+
+
+func _enemy(path: String) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load(path)
+	add_child(auto_free(e))
+	return e
+
+
+## --- 대비색 (사용자 0.4.3 "대비색을 빨리 하자") ---
+
+const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
+
+
+## 네 전장 모두 대비색이 있고, 붉은 인주가 아니며, 바닥색과 멀다 (보색 쪽).
+func test_every_stage_has_a_non_red_contrast_far_from_its_floor() -> void:
+	for id in STAGES:
+		var st := load("res://data/stages/%s.tres" % id) as StageTheme
+		var c := st.boss_contrast_color
+		assert_float(c.a).override_failure_message(id).is_greater(0.0)
+		assert_bool(c.r > 0.6 and c.g < 0.5 and c.b < 0.5).override_failure_message("%s red %s" % [id, c]).is_false()
+		var f := st.floor_base
+		var dist := Vector3(c.r - f.r, c.g - f.g, c.b - f.b).length()
+		assert_float(dist).override_failure_message("%s %s vs floor %s" % [id, c, f]).is_greater(0.4)
+
+
+## 우두머리 테두리빛은 대비색 쪽으로 많이, 중간 우두머리는 덜, 일반 적은 그대로 (채도 1). 대비색이 없으면 아무것도 안 바뀐다.
+func test_contrast_pulls_boss_rim_more_than_mid_and_leaves_trash() -> void:
+	var col := Color(0.36, 0.26, 0.8, 1)
+	var d := BossInk.data()
+	var out := {}
+	for p in [BOSS, MID, SOLDIER]:
+		var e: EnemyData = load(p)
+		var m := ShaderMaterial.new()
+		m.set_shader_parameter("rim_color", e.rim_color)
+		m.set_shader_parameter("rim_width", e.rim_width)
+		BossInk.apply_contrast(m, e, col)
+		var rc: Color = m.get_shader_parameter("rim_color")
+		out[p] = [Vector3(rc.r - col.r, rc.g - col.g, rc.b - col.b).length(), Vector3(rc.r - e.rim_color.r, rc.g - e.rim_color.g, rc.b - e.rim_color.b).length(), float(m.get_shader_parameter("body_sat"))]
+	assert_float(out[BOSS][2]).is_equal(d.boss_contrast_sat)
+	assert_float(out[MID][2]).is_equal(d.mid_contrast_sat)
+	assert_float(out[SOLDIER][2]).is_equal(1.0)
+	assert_float(out[SOLDIER][1]).is_equal(0.0)  # 일반 적 테두리 그대로
+	assert_float(out[BOSS][1]).is_greater(out[MID][1])  # 우두머리가 더 많이 기운다
+	var e2: EnemyData = load(BOSS)
+	var off := ShaderMaterial.new()
+	off.set_shader_parameter("rim_color", e2.rim_color)
+	BossInk.apply_contrast(off, e2, Color(0, 0, 0, 0))
+	assert_object(off.get_shader_parameter("rim_color")).is_equal(e2.rim_color)
+	assert_float(float(off.get_shader_parameter("body_sat"))).is_equal(1.0)
+
+
+## 구운 그림과 3D 재질이 같은 대비 값, 전장이 바뀌면 다른 재질 (캐시가 전장을 넘지 않는다).
+func test_contrast_is_shared_by_baked_and_live_and_per_stage() -> void:
+	var keep := BossInk.stage_color
+	var boss: EnemyData = load(BOSS)
+	BossInk.stage_color = Color(0.75, 0.88, 1, 1)
+	var a := EnemyLook.material_for(boss)
+	var live := EnemySprite3D.material_for(boss, EnemySprite3D.live_data(boss), null)
+	for key in ["rim_color", "body_sat", "halo_alpha", "ghost_rim_mix"]:
+		assert_str(var_to_str(live.get_shader_parameter(key))).override_failure_message(key).is_equal(var_to_str(a.get_shader_parameter(key)))
+	BossInk.stage_color = Color(1, 0.82, 0.4, 1)
+	var b := EnemyLook.material_for(boss)
+	assert_object(b).is_not_same(a)
+	assert_object(b.get_shader_parameter("rim_color")).is_not_equal(a.get_shader_parameter("rim_color"))
+	BossInk.stage_color = keep
+
+
+## 두 셰이더 모두 채도 값을 받는다.
+func test_both_shaders_declare_body_sat() -> void:
+	for path in SHADERS:
+		var src := FileAccess.get_file_as_string(path)
+		assert_bool(src.contains("uniform float body_sat = 1.0")).override_failure_message(path).is_true()
+		assert_bool(src.contains("if (body_sat != 1.0) {")).override_failure_message(path + ": 일반 적은 채도 계산을 건너뛴다 (Codex 86163bb0)").is_true()
+		assert_int(src.count("body_sat);")).override_failure_message(path).is_equal(1)  # 계산은 갈래 안 한 곳뿐
+
+
+## Codex 34411b53 ②: 폭만 남고 진하기 0이면 (또는 반대) 재질은 폭 0 → 망령 테두리 자리가 예전 그대로.
+func test_half_off_outline_sends_zero_width() -> void:
+	var d := BossInk.data()
+	var keep := [d.boss_outline_px, d.boss_outline_alpha]
+	var m := ShaderMaterial.new()
+	d.boss_outline_px = 3.0
+	d.boss_outline_alpha = 0.0
+	BossInk.apply(m, load(BOSS))
+	assert_float(float(m.get_shader_parameter("ink_outline_px"))).is_equal(0.0)
+	d.boss_outline_px = 0.0
+	d.boss_outline_alpha = 0.9
+	BossInk.apply(m, load(BOSS))
+	assert_float(float(m.get_shader_parameter("ink_outline_alpha"))).is_equal(0.0)
+	d.boss_outline_px = keep[0]
+	d.boss_outline_alpha = keep[1]
+	for path in SHADERS:  # 셰이더도 같은 규칙 (폭·진하기 둘 다 있을 때만 망령 테두리를 민다)
+		var src := FileAccess.get_file_as_string(path)
+		assert_bool(src.contains("(ink_outline_alpha > 0.0 && ink_outline_px > 0.0) ? ink_outline_px : 0.0")).override_failure_message(path).is_true()
+		assert_bool(src.contains("rim_width + ink_outline_px")).override_failure_message(path).is_false()
+
+
+## Codex 34411b53 ①: 3D 화면 셰이더의 테두리·번짐 표본은 모두 화면 밖이면 0 (a_in) — 맨 texture(...).a 합이 없다.
+func test_live_shader_rim_samples_are_masked_to_the_frame() -> void:
+	var src := FileAccess.get_file_as_string("res://shaders/enemy_live.gdshader")
+	var start := src.find("float ink_px")
+	var stop := src.find("float halo =")
+	assert_int(start).is_greater(0)
+	var part := src.substr(start, stop - start)
+	for line in part.split("\n"):
+		if "texture(TEXTURE" in line:  # 한 줄의 표본마다 a_in으로 감쌌다
+			assert_bool(line.count("texture(TEXTURE") == line.count("a_in(")).override_failure_message(line).is_true()

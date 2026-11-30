@@ -7,6 +7,7 @@ extends Node2D
 ##   길게 눌러 충전 후 뗌      → kit.charge (이동하며 충전 가능)
 ##   회피 성공 후 counter_window 안 누름 → kit.counter (최우선, 기획서 §6.3)
 ## 탭 연타 (kit.tap_combo, 한 손 제스처만): 제자리 탭 = 평타 한 타, combo_hits타 뒤 탭 = kit.tap 마무리 (TapCombo).
+## 나눈 것: 진행 목록 SkillRuns, 한 손 제스처 SkillGesture, 탭 연타 TapChain (바깥에서 부르는 이름은 여기 그대로).
 
 signal skill_cast(slot: Slot, hits: int)
 ## 누르는 순간 (여러 프레임 기술도 시작할 때 한 번): 영웅 시전 동작용. def = 실제로 쓰인 기술.
@@ -37,8 +38,8 @@ var enemy_source: Callable = func() -> Array: return get_tree().get_nodes_in_gro
 var _cd := {Slot.TAP: 0.0, Slot.DASH: 0.0, Slot.CHARGE: 0.0, Slot.COUNTER: 0.0}
 ## 회피 성공 후 남은 반격 가능 시간(초).
 var _counter_left: float = 0.0
-## 진행 중인 기술: [[slot, SkillRun], ...]
-var _runs: Array = []
+## 진행 중인 기술 (SkillRuns).
+var runs := SkillRuns.new()
 ## 탭 연타 상태와 손 평타를 낼 자동 공격 (영웅의 AutoAttack).
 var combo := TapCombo.new()
 ## 내닫아 치기: 내닫기가 적에 닿으면 둘째 기술 (kit.dash_auto).
@@ -192,62 +193,35 @@ func cancel_input() -> void:
 	input.reset()
 
 
-# --- 한 손 제스처 (이동 손가락) ---
-#   제자리 짧게 탭            → tap (대시 직후면 dash 기술)
-#   제자리 꾹 누르기 → 충전   → 끌면 조준만 (걷지 않음) → 떼면 charge, 튕기면(내닫기) 모으기 취소 + 내닫기
-#   tap_slop 이상 움직이면 그 누름은 이동이므로 스킬 없음
+# --- 한 손 제스처 (이동 손가락, SkillGesture) ---
 
-var _gesture_origin: Vector2 = Vector2.ZERO
+var gesture := SkillGesture.new()
 
 
 func gesture_down(index: int, pos: Vector2, time: float) -> bool:
-	if player == null or kit == null or player.is_dead():
-		return false
-	if not input.press(index, time, SkillInput.Source.GESTURE, kit.gesture_hold_threshold):
-		return false
-	_gesture_origin = pos
-	return true
+	return gesture.down(self, index, pos, time)
 
 
 func gesture_move(index: int, pos: Vector2, time: float) -> void:
-	if not input.is_from(SkillInput.Source.GESTURE) or input.index != index:
-		return
-	input.update(time)
-	if input.state == SkillInput.State.PRESSED and pos.distance_to(_gesture_origin) > kit.gesture_tap_slop:
-		input.reset()
+	gesture.move(self, index, pos, time)
 
 
 func gesture_up(index: int, time: float) -> Slot:
-	if not input.is_from(SkillInput.Source.GESTURE) or input.index != index:
-		return Slot.NONE
-	return on_release(index, time)
+	return gesture.up(self, index, time)
 
 
-## 이동 손가락을 뗄 때 대시 중·직후면 dash 기술, 반격 시간이면 반격
-## (실기기 피드백: 튕기고 탭은 너무 안 나옴). 반환: 발동했으면 true.
+## 이동 손가락을 뗄 때 대시 중·직후면 dash 기술, 반격 시간이면 반격. 반환: 발동했으면 true.
 func try_dash_release() -> bool:
-	if player == null or player.is_dead():
-		return false
-	var slot := Slot.COUNTER if is_counter_open() and _dash_link() else Slot.NONE
-	if slot == Slot.NONE and _dash_link_casts() and is_ready(Slot.DASH):
-		slot = Slot.DASH
-	if slot == Slot.NONE:
-		return false
-	cast(slot)
-	# 판정 전인 버튼 누름은 이 파도격에 합쳐진다 (손 뗄 때 해룡참 추가 발동 방지, Codex dc73e07 지적).
-	if input.is_from(SkillInput.Source.BUTTON) and input.state == SkillInput.State.PRESSED:
-		input.consume()
-	return true
+	return gesture.dash_release(self)
 
 
 ## 플릭(대시) 등으로 이 제스처를 스킬 없이 끝낸다.
 func gesture_cancel(index: int) -> void:
-	if input.is_from(SkillInput.Source.GESTURE) and input.index == index:
-		input.reset()
+	gesture.cancel(self, index)
 
 
 func is_gesture_charging() -> bool:
-	return input.is_from(SkillInput.Source.GESTURE) and input.state == SkillInput.State.CHARGING
+	return gesture.is_charging(self)
 
 
 # --- 탭 연타 (A안) ---
@@ -265,26 +239,9 @@ func tap_gap() -> float:
 func auto_attack() -> AutoAttack:
 	if _attack == null and player:
 		_attack = player.get_node_or_null("AutoAttack") as AutoAttack
-		if _attack:  # 자동 평타를 연계 수에 넣을지는 kit.combo_auto_counts
-			_attack.melee_windup.connect(func(_d: Vector2) -> void: _on_auto_swing())
-			_attack.ranged_windup.connect(func(_d: Vector2) -> void: _on_auto_swing())
-			_attack.melee_swung.connect(func(_d: Vector2, hits: int) -> void: _on_manual_land(hits > 0 and _attack.swing_manual))
-			_attack.projectile_fired.connect(func(_p: Projectile) -> void: _on_manual_land(_attack.shot_manual))
-			player.dash_started.connect(func(_d: Vector2) -> void:
-				ComboSteps.cancel_swing(_attack)
-				combo.on_finish())  # 내닫기가 연타를 끊는다: 다음 탭은 1타 (마무리가 새지 않게)
+		if _attack:
+			TapChain.wire(self, _attack)  # 자동 평타·손 평타·내닫기를 연타 수에 잇는다
 	return _attack
-
-
-## 손 평타가 닿았다 (원거리는 쏘았다): 연타 글씨.
-func _on_manual_land(landed: bool) -> void:
-	if landed and combo.streak > 0:
-		combo_count.emit(combo.streak)
-
-
-func _on_auto_swing() -> void:
-	if kit and kit.combo_auto_counts and _attack and not _attack.last_manual:
-		combo.on_auto_hit(kit.combo_hits)
 
 
 ## 쿨타임을 걸고 기술을 발동한다. 반환: 진행 상태.
@@ -313,14 +270,14 @@ func cast(slot: Slot, charge: float = 0.0, damage_scale: float = 1.0, cd: float 
 	SkillStageFx.on_cast(get_tree() if is_inside_tree() else null, d, player.hero)  # 컷인 + 소리 층
 	var echo := SynergyState.on_cast(ctx, charge)  # 강화 패 짝: 이어 치기·여진 (발동 직전 상태를 본다)
 	if echo:
-		_runs.append([slot, echo])
+		runs.add(slot, echo)
 	var run := d.cast(ctx, charge)
 	if run.finished:
 		skill_cast.emit(slot, run.hits if run.announce_hits < 0 else run.announce_hits)
 	else:
 		if run.announce_hits >= 0:
 			skill_cast.emit(slot, run.announce_hits)
-		_runs.append([slot, run])
+		runs.add(slot, run)
 	return run
 
 
@@ -342,18 +299,11 @@ func tick(delta: float, time: float) -> void:
 			input.consume()
 			cast(instant)
 	input.update(time)
-	for entry in _runs.duplicate():
-		var run: SkillRun = entry[1]
-		if run.tick(delta):
-			_runs.erase(entry)
-			if run.announce_hits < 0 and not run.cancelled:
-				skill_cast.emit(entry[0], run.hits)
+	runs.tick(delta, skill_cast.emit)
 
 
 func cancel_runs() -> void:  # 그만둘 수 있는 기술 진행만 그만둔다 (ZoneHop: 구역을 넘기 전)
-	for entry in _runs.duplicate():
-		if (entry[1] as SkillRun).cancel():
-			_runs.erase(entry)
+	runs.cancel()
 
 
 func _context() -> SkillContext:

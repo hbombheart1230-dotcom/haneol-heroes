@@ -50,6 +50,7 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	d.model_path = String(job.get("model", ""))
 	d.ortho_size = float(job.get("ortho_size", 2.0))
 	d.frame = int(job.get("frame", 256))
+	d.render_scale = float(job.get("live3d_render_scale", 1.0))  # 우두머리는 2 (한산 대장과 같게, 시험판 4 화질)
 	d.light = job.get("light", {})
 	d.ink = job.get("ink", {}) if job.get("style", "") == "ink" else {}
 	d.rigid = job.get("rigid", {})

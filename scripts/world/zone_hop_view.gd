@@ -7,6 +7,8 @@ var cover: float = 0.0:
 		cover = v
 		if _screen:
 			_screen.queue_redraw()
+## 넘어가는 쪽 (가림 모양이 이 쪽으로 쓸고 지나간다).
+var cover_dir := Vector2.UP
 var _on := false
 var _at := Vector2.ZERO
 var _dir := Vector2.UP
@@ -115,8 +117,10 @@ class ScreenPart extends Control:
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
 		if view.cover > 0.0:
-			var c: Color = view._feel.cover_color if view._feel else Color.BLACK
-			draw_rect(r, Color(c, c.a * view.cover))
+			if view._feel:
+				ZoneHopCover.draw(self, r, view.cover, view.cover_dir, view._feel, view._t)
+			else:
+				draw_rect(r, Color(Color.BLACK, view.cover))
 		if title_left > 0.0 and title != "":
 			var a := clampf(minf(title_left / 0.4, (title_total - title_left) / 0.25 + 0.2), 0.0, 1.0)
 			var f := UiStyle.TITLE_FONT

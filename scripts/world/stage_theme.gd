@@ -81,6 +81,8 @@ extends Resource
 @export var zones: Array[ZoneData] = []
 ## 건너뛰기 연출 값 (비면 data/stages/zones/zone_hop_feel.tres).
 @export var zone_hop: ZoneHopFeel
+## 우두머리·중간 우두머리 대비색 (바닥색의 보색 쪽, BossInk.apply_contrast): 테두리빛이 이 색으로 기운다. 붉은 인주 금지. 알파 0이면 끔.
+@export var boss_contrast_color: Color = Color(0, 0, 0, 0)
 
 @export_group("소품 (코드로 그리는 수묵)")
 ## 바닥 1000×1000px당 풀포기·바위 수.
@@ -100,3 +102,5 @@ extends Resource
 ## 시작 위치 주변은 비워 둔다 (px).
 @export var clear_radius: float = 260.0
 @export var seed: int = 395
+## 발밑 흔적: 걸음 먼지·내닫기 출발·도착 먼지 (그 바닥에 맞게, PlayerGroundFx). 비면 없음.
+@export var step_fx: StepFxData

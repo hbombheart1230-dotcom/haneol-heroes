@@ -35,6 +35,7 @@
 [ext_resource type="Resource" path="res://data/campaigns/shin_saimdang.tres" id="campaign"]
 [ext_resource type="Resource" path="res://data/heroes/dash_look/shin_saimdang.tres" id="dash_look"]
 [ext_resource type="Resource" path="res://data/heroes/dash_dir/shin_saimdang.tres" id="dash_dir"]
+[ext_resource type="Resource" path="res://data/heroes/dash_trail/shin_saimdang.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/shin_saimdang.tres" id="select_aura"]
 [sub_resource type="Resource" id="Attack"]
@@ -212,6 +213,7 @@ major_pool = ExtResource("10_major")
 level_up = ExtResource("lv_up")
 dash_style = ExtResource("dash_style")
 dash_look = ExtResource("dash_look")
+dash_trail = ExtResource("dash_trail")
 dash_dir = ExtResource("dash_dir")
 charge_marker = ExtResource("charge_marker")
 hit_sfx = Array[StringName]([&"mat_ink", &"mat_brush"])

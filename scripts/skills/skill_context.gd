@@ -40,8 +40,10 @@ func enemies() -> Array:
 func enemies_in_radius(center: Vector2, radius: float) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for e in enemies():
+		if not is_instance_valid(e):  # 풀린 적을 as로 바꾸면 SCRIPT ERROR (판이 끝난 뒤 남은 풀벌레)
+			continue
 		var en := e as Enemy
-		if en and is_instance_valid(en) and en.global_position.distance_to(center) <= radius + edge_of(en):
+		if en and en.global_position.distance_to(center) <= radius + edge_of(en):
 			out.append(en)
 	return out
 
@@ -54,8 +56,10 @@ static func edge_of(en: Enemy) -> float:
 func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for e in enemies():
+		if not is_instance_valid(e):
+			continue
 		var en := e as Enemy
-		if en == null or not is_instance_valid(en):
+		if en == null:
 			continue
 		var p := Geometry2D.get_closest_point_to_segment(en.global_position, a, b)
 		if p.distance_to(en.global_position) <= half_width + edge_of(en):

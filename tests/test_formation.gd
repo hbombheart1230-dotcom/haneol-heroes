@@ -96,7 +96,7 @@ func test_hansan_wave2_queues_gunner_lines() -> void:
 	var marks := r._queue.filter(func(x: Variant) -> bool: return x is FormationData)
 	assert_int(marks.size()).is_equal(2)
 	var f := marks[0] as FormationData
-	assert_int(f.count).is_equal(8)
+	assert_int(f.count).is_equal(10)  # 8 → 10 (2026-11-30 시험판 5)
 	assert_int(f.shape).is_equal(FormationData.Shape.LINE)
 	assert_str(String(f.member.id)).is_equal(String((load("res://data/enemies/waegun_gunner.tres") as EnemyData).id))
 
