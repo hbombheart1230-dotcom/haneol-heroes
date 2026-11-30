@@ -31,8 +31,9 @@ const WIN_MIN := 40.0
 const WIN_MAX := 50.0
 const SEED_MIN := 25.0
 const SEED_MAX := 70.0
-## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율.
-const SLOPPY_MIN_RATE := 0.5
+## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
+## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
+const SLOPPY_MIN_RATE := 0.9
 
 
 func before() -> void:
