@@ -1,0 +1,60 @@
+class_name SimBuild
+extends RefCounted
+## BossSim 판 꾸리기 (BossSim.setup에서 나눔, 동작 같음): 판 시각 시계, 영웅·평타·기술·생성기, 우두머리.
+## 상태는 BossSim에 그대로 둔다 (시험·하위 시뮬이 읽는다).
+
+
+static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -> void:
+	seed(sd)
+	s._t = 0.0
+	s._spawned = 0
+	EnemyAttack.clock = func() -> float: return s._t
+	GameTime.clock = func() -> int: return int(s._t * 1000.0)  # 멈춤도 판 시각으로 (실제 시각이면 같은 씨앗이 다른 판)
+	DashStyleRunner.clock = func() -> float: return s._t
+	s._proj_hits.clear()
+	s._kept.clear()
+	for c in s.suite.get_children():
+		s._kept[c] = true
+	var yi := s.hero_override if s.hero_override else ResourceLoader.load(s.hero_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	s.player = Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	s.player.add_child(h)
+	s.player.hero = yi
+	s.suite.add_child(s.player)
+	s.player.global_position = Vector2.ZERO
+	s.player.set_physics_process(false)
+	s.atk = AutoAttack.new()
+	s.atk.name = "AutoAttack"
+	s.atk.player = s.player
+	s.atk.data = yi.attack
+	s.atk.projectile_scene = BossSim.PROJECTILE_SCENE
+	s.atk.projectile_parent = s.suite
+	s.player.add_child(s.atk)
+	s.atk.set_physics_process(false)
+	s.caster = SkillCaster.new()
+	s.caster.player = s.player
+	s.caster.kit = yi.kit
+	s.caster.projectile_scene = BossSim.PROJECTILE_SCENE
+	s.caster.world = s.suite
+	s.caster.hit_stop_enabled = false  # 실제 시간으로 풀리는 멈춤은 끈다
+	s.caster.enemy_source = func() -> Array: return s.enemies()
+	s.suite.add_child(s.caster)
+	s.caster.set_physics_process(false)
+	s.spawner = EnemySpawner.new()
+	s.spawner.enemy_scene = BossSim.ENEMY_SCENE
+	s.spawner.target = s.player
+	s.spawner.horde_enabled = false
+	s.spawner.rng.seed = sd
+	s.spawner.child_entered_tree.connect(s._on_spawned)  # _ready 전에 버릇 씨앗
+	s.suite.add_child(s.spawner)
+	s.spawner.set_physics_process(false)
+	s.spawner.difficulty_level = s.level
+	s.spawner.mid_traits = MidBossTraits.for_level(s.level)
+	if boss_data:
+		boss_data = BossDraw.apply(boss_data, sd, -1, s.level)  # 보통은 그대로 (뽑기 0)
+	s.spawner.boss_data = boss_data
+	if boss_data == null:  # 물결 무대 (StageSim): 보스는 마지막 물결 뒤
+		return
+	s.boss = s.spawner.spawn_boss()  # 박자·연출(BossStaging)도 붙는다
+	s.boss.global_position = boss_at

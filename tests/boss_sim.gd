@@ -12,6 +12,7 @@ extends RefCounted
 ##   DODGE  : 예고 동안 제자리에서 치다가 끝 무렵(REACT) 대시로 빠지고, 틈에 다시 붙어 탭 연타
 ## 결과 사전: time, won, lost, damage, by (공격 종류별 받은 피해), boss_hp, phase, windups (보스 예고 시작 [시각, 종류]),
 ## strikes (실제로 친 공격 종류 차례), struck (그 공격 데이터, 이어치기 확인용), gaps (보스 타격 → 다음 예고 간격), max_minions (동시 부하 최대).
+## 판 꾸리기는 SimBuild, 세계 한 틱(기술 박자·탄·적·접촉)은 SimWorld (나눔, 동작 같음).
 
 enum Bot { IDLE, TAP, DODGE }
 
@@ -83,59 +84,7 @@ static func reset_globals() -> void:
 func setup(boss_data: EnemyData, s: int, boss_at: Vector2 = Vector2(0, -300)) -> void:
 	reset_globals()
 	await suite.get_tree().physics_frame
-	seed(s)
-	_t = 0.0
-	_spawned = 0
-	EnemyAttack.clock = func() -> float: return _t
-	GameTime.clock = func() -> int: return int(_t * 1000.0)  # 멈춤도 판 시각으로 (실제 시각이면 같은 씨앗이 다른 판)
-	DashStyleRunner.clock = func() -> float: return _t
-	_proj_hits.clear()
-	_kept.clear()
-	for c in suite.get_children():
-		_kept[c] = true
-	var yi := hero_override if hero_override else ResourceLoader.load(hero_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
-	player = Player.new()
-	var h := Health.new()
-	h.name = "Health"
-	player.add_child(h)
-	player.hero = yi
-	suite.add_child(player)
-	player.global_position = Vector2.ZERO
-	player.set_physics_process(false)
-	atk = AutoAttack.new()
-	atk.name = "AutoAttack"
-	atk.player = player
-	atk.data = yi.attack
-	atk.projectile_scene = PROJECTILE_SCENE
-	atk.projectile_parent = suite
-	player.add_child(atk)
-	atk.set_physics_process(false)
-	caster = SkillCaster.new()
-	caster.player = player
-	caster.kit = yi.kit
-	caster.projectile_scene = PROJECTILE_SCENE
-	caster.world = suite
-	caster.hit_stop_enabled = false  # 실제 시간으로 풀리는 멈춤은 끈다
-	caster.enemy_source = func() -> Array: return enemies()
-	suite.add_child(caster)
-	caster.set_physics_process(false)
-	spawner = EnemySpawner.new()
-	spawner.enemy_scene = ENEMY_SCENE
-	spawner.target = player
-	spawner.horde_enabled = false
-	spawner.rng.seed = s
-	spawner.child_entered_tree.connect(_on_spawned)  # _ready 전에 버릇 씨앗
-	suite.add_child(spawner)
-	spawner.set_physics_process(false)
-	spawner.difficulty_level = level
-	spawner.mid_traits = MidBossTraits.for_level(level)
-	if boss_data:
-		boss_data = BossDraw.apply(boss_data, s, -1, level)  # 보통은 그대로 (뽑기 0)
-	spawner.boss_data = boss_data
-	if boss_data == null:  # 물결 무대 (StageSim): 보스는 마지막 물결 뒤
-		return
-	boss = spawner.spawn_boss()  # 박자·연출(BossStaging)도 붙는다
-	boss.global_position = boss_at
+	SimBuild.build(self, boss_data, s, boss_at)  # 판 시각 시계·영웅·생성기·우두머리
 
 
 func _on_spawned(n: Node) -> void:
@@ -262,17 +211,9 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 static var TICK_SUMMONS: bool = OS.get_environment("HH_TICK_SUMMONS") != "0"
 
 
-## 기술 박자 타격 한 틱 (WaveRake): 손으로 굴리는 동안 물리 틱이 돌지 않아, 예전엔 첫 타 뒤 타들이 시뮬에서 빠졌다.
+## 기술 박자 타격·내 편 소환물 한 틱 (SimWorld).
 func _tick_rakes() -> void:
-	for c in suite.get_children():
-		if c is WaveRake and not c.is_queued_for_deletion():
-			c.set_physics_process(false)
-			(c as WaveRake)._physics_process(DT)
-		elif TICK_SUMMONS and (c is SummonCritter or c is OrbitGlyphs or c is DamageZone) and not c.is_queued_for_deletion():
-			c.set_physics_process(false)  # 내 편 소환물·장판 (사임당 풀벌레, 세종 정음진 글자 고리, 먹 웅덩이)
-			c._physics_process(DT)
-			if c.is_queued_for_deletion():
-				c.free()
+	SimWorld.tick_rakes(self)
 
 
 ## 영웅 탄 한 틱: 움직이고, 적 피격 원(22px)에 닿으면 HitBox2D가 하듯 피해를 준다 (손으로 굴리면 영역 겹침이 갱신되지 않음).
@@ -280,21 +221,7 @@ const HURT_R := 22.0
 
 
 func _tick_shots(list: Array) -> void:
-	for c in suite.get_children():
-		if not (c is Projectile) or c.is_queued_for_deletion():
-			continue
-		var pr := c as Projectile
-		pr._physics_process(DT)
-		if pr.is_queued_for_deletion() or pr.ignore_collisions:
-			continue
-		var seen: Dictionary = _proj_hits.get_or_add(pr.get_instance_id(), {})
-		for e in list:
-			if is_instance_valid(e) and not seen.has(e) and not e.health.is_dead() \
-					and pr.hit_reach(e.global_position) <= HURT_R:  # 판정 원·캡슐 (Projectile.hit_reach)
-				seen[e] = true
-				pr._on_area_entered(e.get_node("HurtBox2D"))
-				if pr.ignore_collisions:
-					break
+	SimWorld.tick_shots(self, list)
 
 
 ## 우두머리전에도 무대 장치를 굴리고(포격) 그 줄을 비킨다 (StageSim이 덮어쓴다). 기본은 없음.
@@ -311,38 +238,9 @@ func _sample(_list: Array) -> void:
 	pass
 
 
-## 적·예고·화살 한 틱. 받은 피해를 공격 종류별로 센다.
+## 적·예고·화살·접촉 한 틱, 받은 피해를 공격 종류별로 센다 (SimWorld).
 func _tick_world(list: Array, res: Dictionary) -> void:
-	for c in spawner.get_children():
-		if c.is_queued_for_deletion():  # 손으로 굴리는 동안은 프레임이 끝나지 않아 지운 노드가 남아 있다
-			continue
-		var before := player.health.current
-		var key := ""
-		if c is Enemy and is_instance_valid(c) and not (c as Enemy).health.is_dead():
-			var e := c as Enemy
-			var kind: int = e.attack.data.kind if e.attack else -1
-			e._physics_process(DT)
-			key = ("boss_" if e == boss else "minion_") + str(kind)
-		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime:  # 함께 터질 표시·세운 것 수명도 판 틱으로
-			c._physics_process(DT)
-		elif c is EnemyArrow:
-			if (c as EnemyArrow).step(DT):
-				c.free()
-			key = "arrow"
-		if player.health.current < before:
-			res["by"][key] = int(res["by"].get(key, 0)) + before - player.health.current
-			if res.has("hits"):  # 패턴 보고용 (물결 시뮬 결과에는 없다)
-				res["hits"][key] = int(res["hits"].get(key, 0)) + 1
-	# 접촉 피해 (시뮬레이션 영웅에는 감지 영역이 없어 손으로 잰다)
-	var touch := 0
-	for e in (list if contact else []):
-		if is_instance_valid(e) and not e.health.is_dead() \
-				and e.global_position.distance_to(player.global_position) <= SENSOR + e.body_radius * e.size_mult:
-			touch = maxi(touch, ContactRule.damage(e))  # 게임과 같은 접촉 규칙 (대장은 공격 중에만)
-	var hp := player.health.current
-	player.apply_contact_damage(0.0, touch)
-	if player.health.current < hp:
-		res["by"]["contact"] = int(res["by"].get("contact", 0)) + hp - player.health.current
+	SimWorld.tick_world(self, list, res)
 
 
 ## 영웅 조작: 위험한 예고가 곧 끝나면 대시로 빠지고, 아니면 보스에게 붙는다 (DODGE는 보스가 칠 때 붙지 않는다).
