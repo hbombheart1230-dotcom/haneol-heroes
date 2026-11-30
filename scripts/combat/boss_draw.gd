@@ -1,0 +1,149 @@
+class_name BossDraw
+extends RefCounted
+## 우두머리 무작위 기술 뽑기 (BossDrawPool, B2): 판 시작 때 판 씨앗으로 묶음에서 n개를 뽑아 보스 데이터 사본의
+## 바탕·단계 patterns에 더한다 (원본 .tres는 그대로, BossHpScale처럼). 그 판 안에서는 고정.
+## 제어는 max_control개까지, 금지 짝은 함께 안 뽑는다. 처음 쓸 때 외침·예고 +0.3초는 BossStaging이 EnemyAttack.first_use로.
+
+const META_SEED := &"boss_draw_seed"
+## 판 씨앗 전용 RNG (전역 randi를 건드리지 않는다: 보통 판의 다른 무작위가 예전과 같게).
+static var _rng: RandomNumberGenerator
+
+
+## 판 시작 때 새 씨앗 (StageApply.stage가 begin_run마다). 같은 판에서 다시 적용해도 같은 뽑기.
+static func new_seed(m: Object) -> void:
+	if _rng == null:
+		_rng = RandomNumberGenerator.new()
+		_rng.randomize()
+	m.set_meta(META_SEED, _rng.randi())
+
+
+static func seed_of(m: Object) -> int:
+	return int(m.get_meta(META_SEED, 0))
+
+
+## 난이도 단계(0 보통·1 어려움·2 지옥)에서 뽑을 수 (묶음의 draws_by_level).
+static func draws_for(pool: BossDrawPool, level: int) -> int:
+	if pool == null or pool.draws_by_level.is_empty():
+		return 0
+	return maxi(pool.draws_by_level[clampi(level, 0, pool.draws_by_level.size() - 1)], 0)
+
+
+## 판의 난이도 단계: 판 설정(RunConfig)에 difficulty_level이 있으면 그것 (B1이 넣는다), 없으면 0 (보통).
+static func level_of(m: Object) -> int:
+	var rc: Object = m.get("run_config") if m else null
+	return int(rc.get("difficulty_level")) if rc and "difficulty_level" in rc else 0
+
+
+## 묶음에서 n개 (씨앗 고정, 제어 상한·금지 짝을 지킨다). 묶음이 작아 다 못 채우면 채운 만큼.
+static func pick(pool: BossDrawPool, n: int, seed: int) -> Array[EnemyAttackData]:
+	var out: Array[EnemyAttackData] = []
+	if pool == null or n <= 0:
+		return out
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var order: Array = pool.skills.duplicate()
+	for i in range(order.size() - 1, 0, -1):  # 섞기 (Fisher-Yates)
+		var j := rng.randi_range(0, i)
+		var t = order[i]
+		order[i] = order[j]
+		order[j] = t
+	for s in order:
+		if out.size() >= n:
+			break
+		if s is EnemyAttackData and allowed(pool, out, s):
+			out.append(s)
+	return out
+
+
+## chosen에 s를 더해도 되나: 같은 기술 아님, 제어 상한, 금지 짝.
+static func allowed(pool: BossDrawPool, chosen: Array, s: EnemyAttackData) -> bool:
+	if s in chosen:
+		return false
+	if "control" in s.draw_tags:
+		var controls := chosen.filter(func(c: EnemyAttackData) -> bool: return "control" in c.draw_tags).size()
+		if controls >= pool.max_control:
+			return false
+	for c in chosen:
+		if forbidden_pair(pool, c, s):
+			return false
+	return true
+
+
+static func forbidden_pair(pool: BossDrawPool, a: EnemyAttackData, b: EnemyAttackData) -> bool:
+	for f in pool.forbidden:
+		var ab := f.split("+")
+		if ab.size() != 2:
+			continue
+		if (ab[0] in a.draw_tags and ab[1] in b.draw_tags) or (ab[1] in a.draw_tags and ab[0] in b.draw_tags):
+			return true
+	return false
+
+
+## 뽑은 기술을 더하고, 난이도가 높으면 지옥 단계(BossFeelData.extra_phase)를 붙인 사본.
+## n < 0이면 난이도 level의 draws_for. 바꿀 것이 없으면 그대로 돌려준다 (보통 = 원본).
+static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0) -> EnemyData:
+	if boss == null or boss.boss_feel == null:
+		return boss
+	var feel := boss.boss_feel
+	var picks: Array[EnemyAttackData] = []
+	if feel.draw_pool:
+		picks = pick(feel.draw_pool, n if n >= 0 else draws_for(feel.draw_pool, level), seed)
+	var extra := feel.extra_phase if feel.extra_phase and level >= feel.extra_phase_from else null
+	if picks.is_empty() and extra == null:
+		return boss
+	var c := boss.duplicate() as EnemyData
+	var own0: Array[EnemyAttackData] = []
+	own0.append_array(boss.patterns if not boss.patterns.is_empty() else ([boss.attack] if boss.attack else []))
+	var base: Array[EnemyAttackData] = own0.duplicate()
+	base.append_array(picks)
+	c.patterns = base
+	var src: Array[BossPhaseData] = []
+	src.append_array(boss.phases)
+	if extra:
+		src.append(extra)
+	var phases: Array[BossPhaseData] = []
+	var last: Array[EnemyAttackData] = own0  # 앞 단계 공격 (빈 단계가 이어 쓰는 것, 뽑기 전)
+	for ph in src:
+		if ph == null:
+			phases.append(ph)
+			continue
+		if ph.patterns.is_empty() and ph != extra:  # 빈 단계는 앞 단계 공격을 이어 쓴다 (BossPhases)
+			phases.append(ph)
+			continue
+		var own: Array[EnemyAttackData] = []
+		own.append_array(ph.patterns if not ph.patterns.is_empty() else last)
+		last = own
+		var p2 := ph.duplicate() as BossPhaseData
+		var list: Array[EnemyAttackData] = []
+		list.append_array(own)
+		list.append_array(picks)
+		p2.patterns = list
+		phases.append(p2)
+	c.phases = phases
+	return c
+
+
+## 이 데이터에 들어 있는 뽑기 기술 (draw_name이 있는 공격, 이름마다 하나). 단계 배율 사본도 이름으로 알아본다.
+static func picks_of(d: EnemyData) -> Array[EnemyAttackData]:
+	var out: Array[EnemyAttackData] = []
+	if d == null:
+		return out
+	var lists: Array = [d.patterns]
+	for ph in d.phases:
+		if ph:
+			lists.append(ph.patterns)
+	var seen := {}
+	for list in lists:
+		for a in list:
+			if a is EnemyAttackData and a.draw_name != "" and not seen.has(a.draw_name):
+				seen[a.draw_name] = true
+				out.append(a)
+	return out
+
+
+## 처음 쓸 때 외침: 보스 머리 위 인장 글 (부르기 외침 BossCalls._shout과 같은 자리·색). 화면 글은 한국어 이름.
+static func announce(d: EnemyAttackData, e: Enemy) -> void:
+	var fb := Feedback.instance
+	if fb == null or not is_instance_valid(e) or fb.fx == null or d.draw_name == "":
+		return
+	fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.4), d.draw_name, Ink.SEAL)

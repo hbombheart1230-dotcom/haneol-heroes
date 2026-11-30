@@ -54,6 +54,11 @@ var _chained: bool = false
 var last_kind: int = -1
 ## 마지막 틱의 영웅 거리 (끊길 때 다음 공격 고르기에 쓴다).
 var _last_dist: float = INF
+## 우두머리 뽑기 기술(BossDraw)을 처음 쓸 때: 아직 안 쓴 draw_name → 더할 예고(초). on_first_use(data)가 이름을 외친다.
+var first_use: Dictionary = {}
+var on_first_use: Callable
+## 이번 예고 전체 길이 (처음 쓰는 뽑기 기술은 더 길다).
+var _windup_total: float = 0.0
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -101,7 +106,7 @@ func is_flashing(flash_time: float) -> bool:
 
 ## 0~1 예고 진행률 (예고 중이 아니면 0).
 func windup_ratio() -> float:
-	return clampf(1.0 - _timer / maxf(data.windup, 0.001), 0.0, 1.0) if state == State.WINDUP else 0.0
+	return clampf(1.0 - _timer / maxf(_windup_total, 0.001), 0.0, 1.0) if state == State.WINDUP else 0.0
 
 
 ## 겨눔(예고) 시작. 준비(READY)일 때만 (대형 FormationBrain은 거리·쿨다운·동시 상한을 보지 않고 모두 같은 순간 부른다).
@@ -115,6 +120,12 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		guard_next = false
 	active_windups += 1
 	_timer = data.windup
+	if data.draw_name != "" and first_use.has(data.draw_name):  # 처음 쓰는 뽑기 기술: 외침 + 예고 더 길게
+		_timer += float(first_use[data.draw_name])
+		first_use.erase(data.draw_name)
+		if on_first_use.is_valid():
+			on_first_use.call(data)
+	_windup_total = _timer
 	target_point = player.global_position
 	aim_origin = self_pos
 	var to_p := player.global_position - self_pos

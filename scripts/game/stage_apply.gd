@@ -10,6 +10,7 @@ static func stage(m, st: StageTheme) -> void:
 		return
 	if m.run_config:
 		m.run_config.stage = st
+	BossDraw.new_seed(m)  # 우두머리 무작위 기술: 판마다 새로 뽑고 그 판엔 고정
 	if m.player:  # 걸을 수 있는 곳 (배 갑판 안·지붕 밖 등, WalkArea)
 		m.player.walk_area = st.walk_area
 	if m.spawner:
@@ -56,7 +57,9 @@ static func difficulty(m, st: StageTheme) -> void:
 	var elite: EnemyData = st.elite if st.elite else m.spawner.elite_data
 	m.spawner.elite_data = m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier)  # 중간 보스면 영웅 배율 × 단계
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
-	m.spawner.boss_data = m.difficulty.scaled(BossHpScale.for_hero(boss, _hero(m)) if st.boss else boss, tier)  # 영웅 배율 × 단계
+	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
+		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, BossDraw.level_of(m))
+	m.spawner.boss_data = m.difficulty.scaled(boss, tier)  # 영웅 배율 × 단계
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
 	m.spawner.interval_min = m._base_spawn["min"] * m.difficulty.interval(tier)
 	m.spawner.max_alive = (st.waves.max_alive if st.waves else m._base_spawn["alive"]) + m.difficulty.alive_add(tier)

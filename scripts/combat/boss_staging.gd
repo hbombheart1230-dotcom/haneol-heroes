@@ -85,6 +85,9 @@ func _setup_attack() -> void:
 		a.start_check = can_start
 	if a.pick_by_range and not a.patterns.is_empty():
 		a.set_patterns(a.patterns)
+	for d: EnemyAttackData in BossDraw.picks_of(boss.data):  # 이 판에 뽑힌 기술: 처음 쓸 때 외침 + 예고 더 길게
+		a.first_use[d.draw_name] = feel.draw_pool.first_windup_extra if feel.draw_pool else 0.3
+	a.on_first_use = BossDraw.announce.bind(boss)
 	a.hold(feel.intro_hold)
 
 
