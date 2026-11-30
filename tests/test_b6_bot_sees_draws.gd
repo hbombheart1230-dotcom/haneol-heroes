@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## B6 준비 (build/plan/b6_plan.md 2절 2번): 어려움·지옥 뽑기 기술 16개마다 시뮬 피하는 봇(SimDodge)이 예고를 "보는지".
 ## 봇은 적의 EnemyAttack만 본다: 쏘기면 겨눈 줄 위인지, 아니면 attack.contains(영웅 자리). 함께 터지는 표시(BossMark)·
 ## 세운 벽·장판은 보지 않는다. 안 보이는 기술은 봇이 억울하게 맞으므로, 측정 전에 봇을 고칠 목록이다.
-## 보고만 ([bot-sees] 줄), 단언 없음 — 목록을 보고 봇을 고친다.
+## [bot-sees] 줄로 보고하고, 어느 거리에서도 못 보는 기술이 있으면 실패 (봇을 고칠 목록). 덤 표시(BossMark)·벽·장판은 보지 않는다는 한계는 줄에 남긴다.
 
 const POOLS := {
 	"hansan": ["res://data/enemies/waegun_commander.tres", ["bamboo_wall", "chain_snare", "fire_ship", "powder_jars"]],
@@ -15,16 +15,6 @@ const GAPS := [140.0, 260.0]
 
 func after_test() -> void:
 	BossSim.reset_globals()
-
-
-## 봇이 이 예고를 보는지 (SimDodge.dodge와 같은 조건, 시간 조건만 뺌).
-static func bot_sees(a: EnemyAttack, p: Vector2) -> bool:
-	if a == null or a.state != EnemyAttack.State.WINDUP:
-		return false
-	if a.is_shoot():
-		var off := p - a.aim_origin
-		return absf(off.dot(a.aim_dir.orthogonal())) < 50.0 and off.dot(a.aim_dir) > 0.0
-	return a.contains(p)
 
 
 func test_report_which_draw_skills_the_bot_sees() -> void:
@@ -42,7 +32,7 @@ func test_report_which_draw_skills_the_bot_sees() -> void:
 				e.attack.begin_windup(e.global_position, p)
 				var marks := BossMark.spawn(e)
 				var d := e.attack.data
-				var sees := bot_sees(e.attack, p.global_position)
+				var sees := SimDodge.sees(e.attack, p.global_position)  # 봇과 같은 판단
 				seen.append("%d:%s" % [gap, "yes" if sees else "NO"])
 				print("[bot-sees] %s %s gap %d: kind %d, sees %s, marks %d, root %.1f, pull %.0f, push %.0f, spawn %s, patch %s" % [
 					stage, skill, gap, d.kind, sees, marks.size(), d.root_time, d.pull_distance, d.push_distance,
@@ -53,4 +43,4 @@ func test_report_which_draw_skills_the_bot_sees() -> void:
 			if not "yes" in "".join(seen):
 				blind.append("%s/%s" % [stage, skill])
 	print("[bot-sees] blind (봇이 어느 거리에서도 못 봄): %s" % ", ".join(blind))
-	assert_bool(true).is_true()
+	assert_array(Array(blind)).override_failure_message("봇이 못 보는 뽑기 기술: %s" % ", ".join(blind)).is_empty()

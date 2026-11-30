@@ -14,6 +14,10 @@ var _boss_hp := -1
 var kill_gap_max := 0.0
 var _kill_gap := 0.0
 var _kills := -1
+var _boss: Enemy
+## 이 판에서 센 것 (부르지 않은 칸은 결과에 넣지 않는다: 우두머리 싸움엔 처치 사이, 물결엔 멈춤 최장이 없다).
+var _saw_boss := false
+var _saw_kills := false
 
 
 ## 영웅이 지금 적에게 제어당하는 중인지 (버팀 시간만 남은 것은 빼고, 실제로 묶이거나 끌리는 동안).
@@ -36,6 +40,10 @@ func tick_hero(p: Player, dt: float) -> void:
 func tick_boss(boss: Enemy, dt: float) -> void:
 	if boss == null or not is_instance_valid(boss):
 		return
+	_saw_boss = true
+	if boss != _boss:  # 무리의 다음 우두머리로 바뀌면 그 체력부터 다시 (다른 우두머리 체력끼리 견주지 않게)
+		_boss = boss
+		_boss_hp = -1
 	var hp := boss.health.current
 	if _boss_hp < 0 or hp < _boss_hp:
 		_nohit = 0.0
@@ -47,6 +55,7 @@ func tick_boss(boss: Enemy, dt: float) -> void:
 
 ## 지금까지 처치 수가 늘면 처치 사이 시계를 0으로.
 func tick_kills(kills: int, dt: float) -> void:
+	_saw_kills = true
 	if _kills < 0 or kills > _kills:
 		_kill_gap = 0.0
 	else:
@@ -58,5 +67,7 @@ func tick_kills(kills: int, dt: float) -> void:
 func write(res: Dictionary) -> void:
 	res["cc_t"] = snappedf(cc_t, 0.01)
 	res["cc_max"] = snappedf(cc_max, 0.01)
-	res["nohit_max"] = snappedf(nohit_max, 0.1)
-	res["kill_gap_max"] = snappedf(kill_gap_max, 0.1)
+	if _saw_boss:
+		res["nohit_max"] = snappedf(nohit_max, 0.1)
+	if _saw_kills:
+		res["kill_gap_max"] = snappedf(kill_gap_max, 0.1)
