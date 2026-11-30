@@ -90,7 +90,7 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		var near := _nearest(list)
 		if not _dodge(list) and not _dodge_hazard():
 			_approach(near)
-		var charging := charge.tick(self, list, miss_rate > 0.0, DT)  # 4번 기 모으기 (SimCharge, 기본 끔)
+		var charging := charge.tick(self, list, miss_rate > 0.0, DT)  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		tap_t -= DT
