@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 사임당 풀벌레 약하게 (시험판 6 "여전히 너무 강력", 사용자 2026-11-30 — 패가 의미 없어지지 않게):
 ##  ① 풀벌레가 서로 다른 적을 고른다 (CritterSkill.spread_targets) — 남는 적이 없으면 가장 가까운 적
-##  ② '날카로운 턱'은 곱(×1.4씩)이 아니라 더하기(처음 피해의 40%씩)  ③ 마릿수 상한(max_alive)은 '한 마리 더'마다 같이 늘어난다
+##  ② '날카로운 턱'은 곱(×1.4씩)이 아니라 더하기(한 장마다 물기 피해 +2)  ③ 마릿수 상한(max_alive)은 '한 마리 더'마다 같이 늘어난다
 
 const HERO_PATH := "res://data/heroes/shin_saimdang.tres"
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
@@ -80,7 +80,9 @@ func _apply(ids: Array) -> HeroData:
 func test_jaw_card_adds_instead_of_multiplying() -> void:
 	var base := (_hero().kit.tap as CritterSkill).damage
 	var three := _apply(["critter_dmg", "critter_dmg", "critter_dmg"]).kit.tap as CritterSkill
-	assert_int(three.damage).is_equal(base + 3 * roundi(base * 0.4))  # ×1.4³(2.74배)가 아니라 +40%씩 (2.2배)
+	var one := _apply(["critter_dmg"]).kit.tap as CritterSkill
+	assert_int(one.damage).is_equal(base + 2)  # 패 글 "물기 피해 +2"
+	assert_int(three.damage).is_equal(base + 3 * 2)  # 겹칠 때마다 +2 (곱 ×1.4³이 아니라)
 
 
 func test_one_more_card_raises_the_cap_too() -> void:
