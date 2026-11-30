@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ParryFeelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/parry_feel_data.gd" id="1_parry"]
+
+[resource]
+script = ExtResource("1_parry")
+slash_len = 640.0
+slash_width = 30.0
+slash_time = 0.5
+counter_stop_time = 0.09
+counter_stop_scale = 0.08

@@ -25,6 +25,8 @@ const FEEL_PATH := "res://data/feel/combat_feel.tres"
 @export var music_volume_db: float = -14.0
 ## 타격감 공통 수치 (멈춤·처치 날림·먹물·방향 흔들림).
 @export var feel: CombatFeelData = preload("res://data/feel/combat_feel.tres")
+## 회피 성공(튕김)·반격(한칼) 연출 수치 (비면 ParryFeelData 기본 파일).
+var parry: ParryFeelData
 
 ## 0~1. 흔들림 크기 = trauma^shake_exponent × max_shake.
 var trauma: float = 0.0
@@ -56,6 +58,8 @@ func _ready() -> void:
 	instance = self
 	if feel == null:
 		feel = CombatFeelData.new()
+	if parry == null:
+		parry = ParryFeelData.get_default()
 	if fx:
 		kill_fx = KillFx.new(feel)
 		fx.add_child(kill_fx)
@@ -66,7 +70,9 @@ func _ready() -> void:
 	FeedbackAudio.setup(self)  # 효과음 재생기·합성 소리·음악 재생기
 	if player:
 		player.dash_started.connect(func(_d: Vector2) -> void: play(&"dash"))
-		player.evaded.connect(func() -> void: play(&"evade"))
+		player.evaded.connect(func() -> void:
+			play(&"evade")
+			ParryFx.on_evade(self, parry))
 	if skill_caster:
 		skill_caster.skill_cast.connect(_on_skill_cast)
 
@@ -143,6 +149,8 @@ func music_playing() -> bool:
 
 
 func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
+	if slot == SkillCaster.Slot.COUNTER:
+		ParryFx.on_counter(self, parry)
 	var def := skill_caster.def_of(slot) if skill_caster else null
 	ImpactFx.skill_accent(self, slot, hits, skill_caster.last_charge if skill_caster else 0.0)
 	if slot == SkillCaster.Slot.COUNTER and hits > 0: HapticPlayer.cue(self, &"counter")  # 반격 성공
