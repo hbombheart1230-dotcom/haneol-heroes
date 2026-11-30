@@ -9,6 +9,13 @@ var spawner: EnemySpawner
 var running_check: Callable
 ## 막히는 원들 (Arena.obstacles, 시뮬은 자기 것). 엄폐처럼 걸음을 막는 장치가 원을 더하고 뺀다. 비면 걸음은 안 막는다.
 var obstacles: Obstacles
+## 고른 난이도 단계 (StageApply가 넣는다, 0 보통). 장치마다 StageHazardData.period_mult_by_level로 박자를 바꾼다.
+## 무대를 다시 만들어도(구역 넘기) 이 값을 다시 입힌다.
+var level: int = 0:
+	set(v):
+		level = maxi(v, 0)
+		for c in get_children():
+			_apply_tempo(c)
 
 
 func setup(list: Array[StageHazardData]) -> void:
@@ -20,6 +27,15 @@ func setup(list: Array[StageHazardData]) -> void:
 		if n:
 			n.set(&"host", self)
 			add_child(n)
+			_apply_tempo(n)
+
+
+## 박자(clock)가 있는 장치에 난이도 배율을 입힌다 (엄폐·풀숲처럼 박자가 없는 장치는 건너뛴다).
+func _apply_tempo(n: Node) -> void:
+	var c: Variant = n.get(&"clock")
+	var d: Variant = n.get(&"data")
+	if c is HazardClock and d is StageHazardData:
+		(c as HazardClock).set_period_mult((d as StageHazardData).period_mult_at(level))
 
 
 func hazard_count() -> int:

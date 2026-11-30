@@ -90,6 +90,7 @@ static func _difficulty_level(m) -> void:
 static func _wire_hazards(m, hz: StageHazards) -> void:
 	hz.player = m.player
 	hz.spawner = m.spawner
+	hz.level = BossDraw.level_of(m)  # 지옥은 장치 박자가 빨라진다 (StageHazardData.period_mult_by_level)
 	hz.running_check = func() -> bool:
 		return m.state != null and m.state.is_playing() and not m.is_choosing() 			and (m.tutorial_director == null or not m.tutorial_director.running())
 

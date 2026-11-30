@@ -11,11 +11,20 @@ var data: StageHazardData
 var wait: float = 0.0
 ## 예고 중 남은 시간 (음수 = 예고 아님).
 var warn: float = -1.0
+## 난이도 박자 배율 (StageHazards가 StageHazardData.period_mult_at으로 넣는다, 1 = 데이터 그대로).
+var period_mult: float = 1.0
 
 
 func _init(d: StageHazardData) -> void:
 	data = d
 	wait = d.first_delay
+
+
+## 박자 배율을 바꾼다. 남은 기다림도 같은 비율로 (판 시작 직후면 첫 예고까지가 first_delay × m). 예고 중이면 예고는 그대로.
+func set_period_mult(m: float) -> void:
+	m = maxf(m, 0.05)
+	wait *= m / period_mult
+	period_mult = m
 
 
 func warning() -> bool:
@@ -46,6 +55,6 @@ func step(delta: float, running: bool, boss: bool) -> Event:
 	wait -= delta / (data.boss_period_mult if boss else 1.0)
 	if wait > 0.0:
 		return Event.NONE
-	wait += maxf(data.period - data.warn_time, 0.0)  # 예고 동안엔 기다림이 멈추니 빼 둔다: 예고 시작 → 다음 예고 시작 = period
+	wait += maxf(data.period * period_mult - data.warn_time, maxf(data.min_rest, 0.0))  # 예고 동안엔 기다림이 멈추니 빼 둔다: 예고 시작 → 다음 예고 시작 = period × 배율 (발동 뒤 최소 min_rest는 쉼)
 	warn = maxf(data.warn_time, 0.0001)
 	return Event.WARN

@@ -6,6 +6,8 @@
 
 [resource]
 script = ExtResource("1_fire")
+period_mult_by_level = PackedFloat32Array(1, 1, 0.7)
+min_rest = 1.0
 first_delay = 8.0
 period = 16.0
 warn_time = 1.5
