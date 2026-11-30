@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="ZoneHopFeel" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ZoneHopFeel" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/zone_hop_feel.gd" id="1"]
 [ext_resource type="Resource" path="res://data/stages/zones/gyeongbokgung_hop_fx.tres" id="2_fx"]
 [ext_resource type="Resource" path="res://data/stages/zones/gyeongbokgung_hop_mark.tres" id="3_mark"]
+[ext_resource type="Resource" path="res://data/stages/zones/gyeongbokgung_gate.tres" id="4_gate"]
 
 [resource]
 script = ExtResource("1")
@@ -16,3 +17,4 @@ cover_style = 2
 rise_height = 70.0
 leap_anim = &""
 cover_edge_color = Color(0.9, 0.78, 0.4, 0.95)
+gate = ExtResource("4_gate")

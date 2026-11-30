@@ -9,7 +9,8 @@ extends Resource
 @export var broken: Texture2D
 ## 화면 높이(px). 폭은 그림 비율대로.
 @export var height: float = 220.0
-## 넘는 자리(ZoneData.exits)에서 넘어갈 쪽으로 이만큼(px) 앞에 세운다 (영웅이 문을 향해 돌진해 부순다).
+## 넘는 자리(ZoneData.exits)에서 넘어갈 쪽으로 이만큼(px) 앞에 세운다 (영웅이 문을 향해 돌진해 부순다). 넘는 자리가 지도 끝에 붙은
+## 가로 이음 전장(초충도)은 음수로 넘는 자리 안쪽에 세운다 (지도 밖에 서면 안 보임).
 @export var ahead: float = 60.0
 ## 부술 때 조각·먼지 (비면 ZoneHopFxData.takeoff_vfx만).
 @export var break_vfx: SkillVfxData

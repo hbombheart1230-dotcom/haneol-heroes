@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ZoneGateData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/zone_gate_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/props/chochungdo/web_intact.png" id="2_in"]
+[ext_resource type="Texture2D" path="res://assets/props/chochungdo/web_broken.png" id="3_br"]
+[ext_resource type="Resource" path="res://data/vfx/shin_saimdang_hit.tres" id="4_vfx"]
+
+[resource]
+script = ExtResource("1")
+intact = ExtResource("2_in")
+broken = ExtResource("3_br")
+height = 380.0
+ahead = -90.0
+break_vfx = ExtResource("4_vfx")
+pop_scale = 1.0
+pop_time = 0.0
+reach = 420.0
