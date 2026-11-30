@@ -62,11 +62,19 @@ static func difficulty(m, st: StageTheme) -> void:
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
 		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, BossDraw.level_of(m))
 	m.spawner.boss_data = m.difficulty.scaled(boss, tier)  # 영웅 배율 × 단계
+	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
 	m.spawner.interval_min = m._base_spawn["min"] * m.difficulty.interval(tier)
 	m.spawner.max_alive = (st.waves.max_alive if st.waves else m._base_spawn["alive"]) + m.difficulty.alive_add(tier)
 	m.spawner.data_scaler = func(e: EnemyData) -> EnemyData: return m.difficulty.scaled(e, tier)
 	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier)
+
+
+## 고른 난이도(RunConfig.difficulty_level)를 스포너에 넘긴다: 적 성질(Enemy.difficulty_level).
+## 보통(0)은 둘 다 꺼져 지금과 같다. 우두머리 기술 뽑기·지옥 단계는 위에서 BossDraw.level_of로 이미 읽는다.
+static func _difficulty_level(m) -> void:
+	var level := BossDraw.level_of(m)
+	m.spawner.difficulty_level = level  # 중간 우두머리 성질은 stage()가 MidBossTraits.for_level로 따로 채운다
 
 
 ## 무대 장치에 영웅·적·박자 조건을 넣는다: 판 진행 중이고 강화 고르기·길잡이(튜토리얼)가 아닐 때만 박자가 흐른다.

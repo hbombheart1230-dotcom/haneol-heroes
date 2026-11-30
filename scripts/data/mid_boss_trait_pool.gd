@@ -17,6 +17,17 @@ func count_at(level: int) -> int:
 	return count_by_level[mini(level, count_by_level.size() - 1)]
 
 
+const PATH := "res://data/enemies/traits/mid_boss_traits.tres"
+
+
+static func get_default() -> MidBossTraitPool:
+	return load(PATH) as MidBossTraitPool
+
+
+func count_for(level: int) -> int:
+	return count_at(level)
+
+
 func of(role: StringName) -> Array[MidBossTraitData]:
 	match role:
 		&"ranged":
