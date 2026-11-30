@@ -52,5 +52,5 @@ func test_boss_bar_ends_left_of_gear() -> void:
 		gear.size = Vector2(w, 1280)
 		var r := BossBarDrawer.bar_rect(w, BossBarDrawer.TOP_FREE.y, BossBarDrawer.TOP_FREE.x, hud.boss_bar_right)
 		var gear_left := gear.center().x - gear.radius * 1.25  # 톱니 그림 반 폭 (radius × 2.5 / 2)
-		var ink_end := r.end.x + 18.0  # 띠 뒤 먹 붓질·금 장식·단계 점이 띠 끝 너머로 나가는 만큼 (검토 측정: 여백 100일 때 w−82)
+		var ink_end := BossBarDrawer.drawn_right(r)  # 밑칠 번짐까지 (막대 끝 + 9 × 2.5)
 		assert_float(ink_end).override_failure_message("폭 %d: 띠 그림 끝 %.0f, 톱니 왼끝 %.0f" % [w, ink_end, gear_left]).is_less_equal(gear_left)

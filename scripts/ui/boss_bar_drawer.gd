@@ -10,8 +10,14 @@ const INVULN := Color(1.0, 0.82, 0.28)  # 무적: 붉은 획과 확실히 다른
 const TICK := Color(0.98, 0.84, 0.45)
 const BAR_H := 30.0
 const PIP_R := 6.0
+const PAD := 9.0  # InkPaint.bar 먹 획 바탕·밑칠 여백
 static func bar_rect(width: float, top: float, left: float, right: float) -> Rect2:
 	return Rect2(left, top, width - left - right, BAR_H)
+
+
+## 그려지는 띠 전체(밑칠 번짐·먹 획·금 마름모·단계 점)의 오른쪽 끝 x. 가장 멀리 나가는 것은 밑칠 번짐.
+static func drawn_right(r: Rect2) -> float:
+	return r.end.x + maxf(PAD * InkPaint.UNDER_GROW, maxf(PAD * 2.0, 11.0))
 
 
 ## 위쪽 가운데 우두머리 띠 자리 (왼쪽 위 영웅 묶음 오른쪽, 톱니 단추 왼쪽): x = 왼쪽 끝, y = 막대 윗변.
@@ -29,7 +35,7 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 	if guard:  # 전환 무적: 금빛으로 맥박
 		fill = fill.lerp(Color.WHITE, 0.15 + 0.15 * sin(Time.get_ticks_msec() / 90.0))
 	var st := InkUiStyle.default()
-	InkPaint.bar(c, r, 0.0, fill, Color(1, 1, 1, 1.0), 9.0, Color(st.bar_under, 0.5))  # 한지 밑칠 + 먹 획 바탕
+	InkPaint.bar(c, r, 0.0, fill, Color(1, 1, 1, 1.0), PAD, Color(st.bar_under, 0.5))  # 한지 밑칠 + 먹 획 바탕
 	_gold_trim(c, r)
 	if chip > pct:
 		InkPaint.fill_part(c, r, chip, CHIP)
