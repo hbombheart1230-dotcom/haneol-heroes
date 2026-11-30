@@ -7,6 +7,8 @@ var target: Player
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 520.0
 var max_range: float = 650.0
+## 참이면 max_range 뒤에도 화면 안이면 화면 끝까지 난다 (EnemyAttackData.projectile_to_edge, ScreenCull).
+var to_edge: bool = true
 var damage: int = 12
 var radius: float = 14.0
 ## 플레이어 몸 반지름 (판정에 더함).
@@ -31,6 +33,7 @@ func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
 	global_position = origin
 	speed = data.projectile_speed
 	max_range = data.projectile_range
+	to_edge = data.projectile_to_edge
 	damage = data.damage
 	radius = data.projectile_radius
 	look = data.shot_look
@@ -57,7 +60,7 @@ func step(delta: float) -> bool:
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true
-	return traveled >= max_range
+	return ScreenCull.done(self, global_position, traveled, max_range, to_edge)
 
 
 ## 맞은 뒤: 발 묶는 화살이면 느리게 (버팀 CcGuard 따름).

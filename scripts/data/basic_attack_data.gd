@@ -86,6 +86,8 @@ extends Resource
 @export var ranged_damage: int = 10
 @export var ranged_speed: float = 700.0
 @export var ranged_lifetime: float = 0.8
+## 참이면 ranged_lifetime 뒤에도 화면 안이면 화면 끝까지 난다 (시뮬·시험처럼 카메라가 없으면 예전 그대로).
+@export var ranged_to_edge: bool = true
 ## 원거리 적중 시 넉백 (근접의 절반 정도).
 @export var ranged_knockback: float = 0.0
 ## 비어 있지 않으면 원거리 투사체를 이 글자들로 차례로 그린다 (세종 문자탄).

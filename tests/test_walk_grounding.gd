@@ -23,8 +23,10 @@ func test_stages_have_small_step_dust() -> void:
 	for id in STAGES:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		assert_object(st.step_fx).override_failure_message(id).is_not_null()
-		assert_int(st.step_fx.step_vfx.count).override_failure_message(id).is_less_equal(4)  # 아주 작게 (예고를 가리지 않게)
-		assert_float(st.step_fx.step_vfx.size.y).override_failure_message(id).is_less_equal(12.0)
+		# 시험판 6 사용자 "발걸음에 흙먼지나 느낌이 없음" → 보이게 (안 A, 2026-11-30). 그래도 예고를 가리지 않을 만큼만.
+		assert_int(st.step_fx.step_vfx.count).override_failure_message(id).is_between(5, 6)
+		assert_float(st.step_fx.step_vfx.size.y).override_failure_message(id).is_less_equal(16.0)
+		assert_float(st.step_fx.step_vfx.color.a).override_failure_message(id).is_greater_equal(0.6)
 		assert_object(st.step_fx.dash_vfx).override_failure_message(id).is_not_null()
 
 
