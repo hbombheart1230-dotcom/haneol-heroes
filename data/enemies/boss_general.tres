@@ -214,7 +214,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1"), SubResource("Gu_shove")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep"), SubResource("Gu_charge_spin"), SubResource("Gu_chop"), SubResource("Gu_arrow1"), SubResource("Gu_shove_combo")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_chaser"), ExtResource("5_chaser"), ExtResource("6_archer")])
 invuln_time = 1.8
