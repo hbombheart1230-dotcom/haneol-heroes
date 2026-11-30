@@ -63,24 +63,7 @@ func _ready() -> void:
 		fx.add_child(decals)
 		skill_vfx = SkillVfx.new(feel)
 		fx.add_child(skill_vfx)
-	for kind in SfxSynth.DURATIONS.keys():
-		_sounds[kind] = SfxSynth.make(kind)
-	_voices = SfxVoices.new(sfx_voices)
-	_playing.resize(sfx_voices)
-	for i in sfx_voices:
-		var p := AudioStreamPlayer.new()
-		p.bus = &"SFX"  # 설정 "효과음 크기"
-		p.volume_db = sfx_volume_db
-		p.process_mode = Node.PROCESS_MODE_ALWAYS  # 인트로·영웅 고르기(일시정지 중)에도 단추 소리
-		add_child(p)
-		_players.append(p)
-	if _music == null or not is_instance_valid(_music):
-		_music = AudioStreamPlayer.new()
-		_music.name = "HanulMusic"
-		_music.bus = &"Music"  # 설정 "음악 크기"
-		_music.process_mode = Node.PROCESS_MODE_ALWAYS
-		get_tree().root.add_child.call_deferred(_music)
-	_music.volume_db = music_volume_db
+	FeedbackAudio.setup(self)  # 효과음 재생기·합성 소리·음악 재생기
 	if player:
 		player.dash_started.connect(func(_d: Vector2) -> void: play(&"dash"))
 		player.evaded.connect(func() -> void: play(&"evade"))
@@ -135,66 +118,14 @@ func kick(dir: Vector2, px: float) -> void:
 		_shake_dir = dir.normalized()
 
 
-## pitch = 음높이 배율 (연타 1 → 2 → 3타로 올라가는 퍽 소리 등).
+## 효과음 (FeedbackAudio.play). pitch = 음높이 배율 (연타 1 → 2 → 3타로 올라가는 퍽 소리 등).
 func play(kind: StringName, min_gap: float = 0.04, pitch: float = 1.0, min_pitch: float = 0.0) -> void:
-	if not sfx_enabled or not (_sounds.has(kind) or (bank and bank.has(kind))):
-		return
-	var now := Time.get_ticks_msec() / 1000.0
-	if now - float(_last_played.get(kind, -INF)) < min_gap:
-		return
-	for k in _players.size():  # 미리 만든 배열을 채워 쓴다 (소리마다 새 배열을 만들지 않게)
-		_playing[k] = _players[k].playing
-	var i := _voices.pick(kind, bank.prio(kind) if bank else 1, bank.max_of(kind) if bank else 0, now, _playing)
-	if i < 0:
-		return  # 더 중요한 소리로 꽉 참
-	_last_played[kind] = now
-	var p := _players[i]
-	if bank and bank.has(kind):
-		p.stream = bank.pick(kind, _rng)
-		p.volume_db = sfx_volume_db + bank.db(kind)
-		p.pitch_scale = _rng.randf_range(bank.pitch_range.x, bank.pitch_range.y)
-	else:
-		p.stream = _sounds[kind]
-		p.volume_db = sfx_volume_db
-		p.pitch_scale = 1.0
-	p.pitch_scale = maxf(p.pitch_scale * pitch, min_pitch)  # min_pitch: 무작위 폭으로 이 밑으로 내려가지 않게 (낮은 음 끊김)
-	p.play()
+	FeedbackAudio.play(self, kind, min_gap, pitch, min_pitch)
 
 
-## 무대 음악 (같은 곡이면 이어서). null이면 멈춘다.
-## fade > 0이면 지금 곡을 줄이면서 새 곡을 겹쳐 키운다 (보스 등장·판 끝). 사이에 소리가 비지 않는다 (MusicCrossfade).
+## 무대 음악 (FeedbackAudio.play_music: 같은 곡이면 이어서, fade > 0이면 겹쳐 바꾸기). null이면 멈춘다.
 func play_music(stream: AudioStream, fade: float = 0.0) -> void:
-	if _music == null:
-		return
-	# 새 요청은 진행 중인 전환을 먼저 끊는다 (보스 전환 도중 재시작 → 무대 음악이 이겨야 한다).
-	var was_switching := _music_tween != null and _music_tween.is_valid()
-	if was_switching:
-		_music_tween.kill()
-		_music_tween = null
-	if stream == _music.stream and _music.playing:
-		_music.volume_db = music_volume_db  # 줄어들던 소리 되돌리기
-		return
-	if fade > 0.0 and _music.playing and _music.is_inside_tree():
-		if MusicCrossfade.can_copy(_music.stream):
-			_music_tween = MusicCrossfade.start(_music, stream, fade, music_volume_db)
-		else:  # 무대 노래(인터랙티브): 지금 구간을 줄이고 바꿔 키운다
-			_music_tween = _music.create_tween()
-			_music_tween.tween_property(_music, "volume_db", -40.0, fade)
-			_music_tween.tween_callback(_start_music.bind(stream))
-			_music_tween.tween_property(_music, "volume_db", music_volume_db, fade)
-		return
-	_start_music(stream)
-
-
-func _start_music(stream: AudioStream) -> void:
-	_music.stream = stream
-	_music.volume_db = music_volume_db
-	if stream == null:
-		_music.stop()
-	elif _music.is_inside_tree():
-		_music.play()
-	else:
-		_music.play.call_deferred()  # 방금 만들어 아직 트리에 붙기 전
+	FeedbackAudio.play_music(self, stream, fade)
 
 
 ## 지금 틀고 있는 곡 (없으면 null).
@@ -242,16 +173,9 @@ static func enemy_hit(pos: Vector2, amount: int, dir: Vector2 = Vector2.ZERO, st
 	instance._play_hit(amount)
 
 
-## 명중 소리 겹 (S1·S2): 공통 몸통 + 영웅 재질 (HeroData.hit_sfx) + 큰 타격 확인음·국악 양념.
+## 명중 소리 겹 (FeedbackAudio.play_hit).
 func _play_hit(amount: int) -> void:
-	play(&"hit")
-	for kind in hit_layers():
-		play(kind)
-	if amount >= feel.big_hit_damage:
-		play(&"confirm_big", 0.08)
-		var g := feel.impact_data().big_hit_gugak  # 국악 덧소리는 결정타에 몰아준다 (ImpactFeelData, 기본 없음)
-		if g != &"":
-			play(g, 0.12)
+	FeedbackAudio.play_hit(self, amount)
 
 
 ## 지금 영웅의 명중 재질 소리 (없으면 빈 배열).
@@ -342,42 +266,13 @@ static func shake(amount: float) -> void:
 static func enemy_died(e: Enemy, dir: Vector2, last_damage: int, posed: bool = false) -> void:
 	if instance == null:
 		return
-	instance._on_enemy_died(e, dir, last_damage, posed)
+	FeedbackKill.on_enemy_died(instance, e, dir, last_damage, posed)
 
 
 ## 쓰러진 몸이 사라지기 시작: 그 자리에 군대별 죽음 모양 + 먹 자국.
 static func enemy_dissolved(e: Enemy) -> void:
 	if instance and instance.kill_fx and e and e.data:
 		instance.kill_fx.death_burst(e.global_position, e.data.death_style, e.data.is_boss or e.data.is_elite)
-
-
-func _on_enemy_died(e: Enemy, dir: Vector2, last_damage: int, posed: bool = false) -> void:
-	play(&"die")
-	var d := e.data
-	var finisher := d != null and (d.is_boss or d.is_elite)
-	var elem := DeathCause.burst(self, e, last_damage, finisher)  # 처치한 영웅의 속성 모습 (물·번개·글자·먹)
-	if kill_fx and not posed:
-		var tex := EnemySprite3D.corpse_texture(e)  # 3D 적은 구운 칸 (화면 텍스처는 적과 함께 지워진다)
-		kill_fx.launch(e.global_position, dir, last_damage, tex, d.sprite_scale if d else 1.0,
-			d.sprite_offset if d else Vector2.ZERO, d.sprite_tint if d else Color.WHITE,
-			&"none" if elem else (d.death_style if d else &"smoke"), d.launch_scale if d else 1.0, finisher)
-	if finisher:
-		play(&"confirm_kill", 0.0)
-		play(&"gugak_kill", 0.0)  # 국악 북·징 (파일이 있을 때만)
-		haptic(feel.haptic_finisher_ms, feel.haptic_finisher_amp)
-		add_trauma(feel.finisher_trauma, dir)
-		kick(dir, feel.finisher_kick_px)
-		if is_inside_tree():
-			GameTime.stop(get_tree(), feel.finisher_time, feel.finisher_time_scale)
-			ImpactFx.finisher(self)  # 확대·흰 번쩍임 (B7)
-		return
-	add_trauma(feel.kill_trauma, dir)
-	kick(dir, feel.kill_kick_px)
-	var now := Time.get_ticks_msec() / 1000.0
-	# 돌진 타격 처치는 멈추지 않는다 (지나가며 베기). 칼 박힘 중에도 처치 멈춤은 건다
-	if feel.kill_freeze > 0.0 and now - _last_kill_freeze >= feel.kill_freeze_min_gap and is_inside_tree() 			and not DashDirection.striking:  # 칼 박힘 중에도 처치 멈춤 (순신만 처치 순간이 밋밋하던 원인, docs/research/yi_swing_frames.md)
-		_last_kill_freeze = now
-		GameTime.stop(get_tree(), feel.kill_freeze)
 
 
 ## 단추·인장 소리 (인트로·영웅 고르기·성장).

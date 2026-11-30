@@ -1,0 +1,104 @@
+class_name FeedbackAudio
+extends RefCounted
+## Feedback의 소리 (효과음 목소리 풀·소리 묶음·명중 소리 겹)와 음악 (장면 밖 재생기 하나, 같은 곡 이어 듣기, 겹쳐 바꾸기).
+## 상태(_sounds·_players·_voices·_playing·_last_played·_rng, 정적 _music·_music_tween)는 Feedback에 그대로 — 시험·MusicDirector가 읽는다.
+## feedback.gd에서 나눔 (400줄, 동작 같음).
+
+
+## Feedback._ready: 합성 소리, 목소리 수만큼 재생기 (일시정지 중에도), 음악 재생기 (트리 루트에 하나).
+static func setup(f: Feedback) -> void:
+	for kind in SfxSynth.DURATIONS.keys():
+		f._sounds[kind] = SfxSynth.make(kind)
+	f._voices = SfxVoices.new(f.sfx_voices)
+	f._playing.resize(f.sfx_voices)
+	for i in f.sfx_voices:
+		var p := AudioStreamPlayer.new()
+		p.bus = &"SFX"  # 설정 "효과음 크기"
+		p.volume_db = f.sfx_volume_db
+		p.process_mode = Node.PROCESS_MODE_ALWAYS  # 인트로·영웅 고르기(일시정지 중)에도 단추 소리
+		f.add_child(p)
+		f._players.append(p)
+	if Feedback._music == null or not is_instance_valid(Feedback._music):
+		Feedback._music = AudioStreamPlayer.new()
+		Feedback._music.name = "HanulMusic"
+		Feedback._music.bus = &"Music"  # 설정 "음악 크기"
+		Feedback._music.process_mode = Node.PROCESS_MODE_ALWAYS
+		f.get_tree().root.add_child.call_deferred(Feedback._music)
+	Feedback._music.volume_db = f.music_volume_db
+
+
+## pitch = 음높이 배율 (연타 1 → 2 → 3타로 올라가는 퍽 소리 등).
+static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, min_pitch: float) -> void:
+	var bank := f.bank
+	if not f.sfx_enabled or not (f._sounds.has(kind) or (bank and bank.has(kind))):
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - float(f._last_played.get(kind, -INF)) < min_gap:
+		return
+	for k in f._players.size():  # 미리 만든 배열을 채워 쓴다 (소리마다 새 배열을 만들지 않게)
+		f._playing[k] = f._players[k].playing
+	var i := f._voices.pick(kind, bank.prio(kind) if bank else 1, bank.max_of(kind) if bank else 0, now, f._playing)
+	if i < 0:
+		return  # 더 중요한 소리로 꽉 참
+	f._last_played[kind] = now
+	var p := f._players[i]
+	if bank and bank.has(kind):
+		p.stream = bank.pick(kind, f._rng)
+		p.volume_db = f.sfx_volume_db + bank.db(kind)
+		p.pitch_scale = f._rng.randf_range(bank.pitch_range.x, bank.pitch_range.y)
+	else:
+		p.stream = f._sounds[kind]
+		p.volume_db = f.sfx_volume_db
+		p.pitch_scale = 1.0
+	p.pitch_scale = maxf(p.pitch_scale * pitch, min_pitch)  # min_pitch: 무작위 폭으로 이 밑으로 내려가지 않게 (낮은 음 끊김)
+	p.play()
+
+
+## 명중 소리 겹 (S1·S2): 공통 몸통 + 영웅 재질 (HeroData.hit_sfx) + 큰 타격 확인음·국악 양념.
+static func play_hit(f: Feedback, amount: int) -> void:
+	f.play(&"hit")
+	for kind in f.hit_layers():
+		f.play(kind)
+	if amount >= f.feel.big_hit_damage:
+		f.play(&"confirm_big", 0.08)
+		var g := f.feel.impact_data().big_hit_gugak  # 국악 덧소리는 결정타에 몰아준다 (ImpactFeelData, 기본 없음)
+		if g != &"":
+			f.play(g, 0.12)
+
+
+## 무대 음악 (같은 곡이면 이어서). null이면 멈춘다.
+## fade > 0이면 지금 곡을 줄이면서 새 곡을 겹쳐 키운다 (보스 등장·판 끝). 사이에 소리가 비지 않는다 (MusicCrossfade).
+static func play_music(f: Feedback, stream: AudioStream, fade: float) -> void:
+	var music := Feedback._music
+	if music == null:
+		return
+	# 새 요청은 진행 중인 전환을 먼저 끊는다 (보스 전환 도중 재시작 → 무대 음악이 이겨야 한다).
+	var was_switching := Feedback._music_tween != null and Feedback._music_tween.is_valid()
+	if was_switching:
+		Feedback._music_tween.kill()
+		Feedback._music_tween = null
+	if stream == music.stream and music.playing:
+		music.volume_db = f.music_volume_db  # 줄어들던 소리 되돌리기
+		return
+	if fade > 0.0 and music.playing and music.is_inside_tree():
+		if MusicCrossfade.can_copy(music.stream):
+			Feedback._music_tween = MusicCrossfade.start(music, stream, fade, f.music_volume_db)
+		else:  # 무대 노래(인터랙티브): 지금 구간을 줄이고 바꿔 키운다
+			Feedback._music_tween = music.create_tween()
+			Feedback._music_tween.tween_property(music, "volume_db", -40.0, fade)
+			Feedback._music_tween.tween_callback(start_music.bind(f, stream))
+			Feedback._music_tween.tween_property(music, "volume_db", f.music_volume_db, fade)
+		return
+	start_music(f, stream)
+
+
+static func start_music(f: Feedback, stream: AudioStream) -> void:
+	var music := Feedback._music
+	music.stream = stream
+	music.volume_db = f.music_volume_db
+	if stream == null:
+		music.stop()
+	elif music.is_inside_tree():
+		music.play()
+	else:
+		music.play.call_deferred()  # 방금 만들어 아직 트리에 붙기 전
