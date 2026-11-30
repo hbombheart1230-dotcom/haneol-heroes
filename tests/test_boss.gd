@@ -179,7 +179,13 @@ func test_main_scene_boss_kill_ends_with_victory() -> void:
 		var v := main.get_node_or_null("HeroVictory") as HeroVictory
 		assert_object(v).is_not_null()
 		assert_int(main.state.result).is_equal(GameState.Result.PLAYING)  # 승리 동작 중엔 아직 결과 화면이 아니다
-		await get_tree().create_timer(HeroVictory.time_for(main.player) + 0.2, true, false, true).timeout
+		# 승리 동작은 판 시각(GameTime)으로 잰다: 느린 기계에선 판 시각이 실제 시간보다 늦게 흘러 고정 실제 시간 기다림이 모자란다
+		# (통합 기계 12초 판에서 3D 우두머리 뒤로 매번 실패). 결과가 날 때까지 프레임마다 보되, 판 시각으로 동작 길이 + 3초를 넘으면 실패.
+		var t0 := GameTime.now_ms()
+		var limit_ms := int((HeroVictory.time_for(main.player) + 3.0) * 1000.0)
+		var real0 := Time.get_ticks_msec()  # 판 시각이 아예 멈춰도 시험이 끝나게 (실제 30초)
+		while main.state.result == GameState.Result.PLAYING and GameTime.now_ms() - t0 < limit_ms and Time.get_ticks_msec() - real0 < 30000:
+			await get_tree().process_frame
 	assert_int(main.state.result).is_equal(GameState.Result.VICTORY)
 	assert_bool(main.state.boss_killed).is_true()
 	get_tree().paused = false
