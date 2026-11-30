@@ -10,15 +10,11 @@ static var ENABLED: bool = OS.get_environment("HH_CHARGE_AI") != "0"
 const FINGER := 7  # 다른 터치와 겹치지 않는 손가락 번호
 ## 짧게 모으는 시간(초, 제스처 꾹 문턱 hold_threshold보다 조금 길게)과 길게 = 다 모음(kit.full_charge_time).
 const SHORT := 0.3
-## 원거리 무리로 보는 쏘기 적 수, 멀다고 보는 거리(px), 짧게 쓸 '조금 떨어진' 거리 위 끝(px).
-## 멀리 서는 영웅(탭 거리 RANGED_TAP 이상, 세종 520)은 탭 거리에 묶는다 (탭 + FAR_PAST_TAP · 탭 + NEAR_BAND):
-## 고정 320이면 세종은 늘 '멀어' 길게만 모으며 서 있던 것 (B6 2026-12-01 cover·fire·hazard sim이 깨짐). 근접 영웅은 그대로.
+## 원거리 무리로 보는 쏘기 적 수, 멀다고 보는 거리(px), 짧게 쓸 '조금 떨어진' 거리 위 끝(px). 영웅 모두 같은 값:
+## 세종만 탭 거리에 묶었더니(520 + 150) 덜 모아 경복궁 피하는 봇이 6/6 → 4/6 (B6 v3, 2026-12-01). 장치 시험 셋은 봇 4번을 꺼서 상관없다.
 const VOLLEY_COUNT := 3
 const FAR := 320.0
 const NEAR_MAX := 300.0
-const RANGED_TAP := 400.0
-const FAR_PAST_TAP := 150.0
-const NEAR_BAND := 130.0
 
 var _hold_left := -1.0
 var casts := 0
@@ -58,9 +54,8 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 		return false
 	var d := near.global_position.distance_to(sim.player.global_position)
 	var hold := -1.0
-	var ranged := sim.tap_range >= RANGED_TAP
-	var near_max := sim.tap_range + NEAR_BAND if ranged else NEAR_MAX
-	var far := sim.tap_range + FAR_PAST_TAP if ranged else FAR
+	var near_max := NEAR_MAX
+	var far := FAR
 	if sloppy:
 		if d <= near_max:
 			hold = SHORT
