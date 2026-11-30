@@ -45,3 +45,61 @@ func test_effects_without_feedback_do_nothing() -> void:
 	ParryFx.on_evade(null, ParryFeelData.new())
 	ParryFx.on_counter(null, ParryFeelData.new())
 	assert_int(ParryFx.stagger_near(null, Vector2.ZERO, 100.0, 1.0)).is_equal(0)
+
+
+func _feedback_with_player() -> Array:
+	Feedback.instance = null
+	var f: Feedback = auto_free(Feedback.new())
+	f.camera = auto_free(Camera2D.new())
+	add_child(f.camera)
+	f.fx = auto_free(FxLayer.new())
+	add_child(f.fx)
+	f.sfx_enabled = false
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	p.set_physics_process(false)
+	f.player = p
+	add_child(f)
+	return [f, p]
+
+
+func after_test() -> void:
+	GameTime.reset()
+	Feedback.instance = null
+
+
+func test_evade_spark_runs_for_real_and_stays_under_the_fx_cap() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var d := ParryFeelData.get_default()
+	var before: int = f.fx._fx.size()
+	ParryFx.on_evade(f, d)
+	assert_int(f.fx._fx.size() - before).is_equal(d.spark_count)  # 불꽃 한 줄마다 획 하나
+	for i in 40:  # 연달아 회피해도 FxLayer 상한 안
+		ParryFx.on_evade(f, d)
+	assert_int(f.fx._fx.size()).is_less_equal(FxLayer.MAX_FX)
+
+
+func test_stop_is_skipped_when_the_hero_caster_switch_is_off() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var p: Player = fp[1]
+	var c: SkillCaster = auto_free(SkillCaster.new())
+	c.player = p
+	add_child(c)
+	var d := ParryFeelData.new()
+	d.evade_stop_time = 0.2
+	d.counter_stop_time = 0.2
+	c.hit_stop_enabled = false
+	assert_bool(ParryFx.stop_allowed(f)).is_false()
+	ParryFx.on_evade(f, d)
+	ParryFx.on_counter(f, d)
+	assert_bool(GameTime.is_stopped()).is_false()  # 끄면 판이 멈추지 않는다
+	c.hit_stop_enabled = true
+	assert_bool(ParryFx.stop_allowed(f)).is_true()
+	ParryFx.on_evade(f, d)
+	assert_bool(GameTime.is_stopped()).is_true()
