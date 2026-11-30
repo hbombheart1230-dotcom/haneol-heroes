@@ -177,6 +177,34 @@ recovery = 0.9
 bypass_cap = true
 patch = ExtResource("10_slime")
 
+[sub_resource type="Resource" id="Fr_spit_cut"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 120.0
+damage = 20
+cooldown = 1.6
+recovery = 0.9
+bypass_cap = true
+
+[sub_resource type="Resource" id="Fr_spit_combo"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 420.0
+windup = 0.9
+radius = 100.0
+damage = 10
+cooldown = 1.6
+recovery = 0.35
+bypass_cap = true
+patch = ExtResource("10_slime")
+follow_up = SubResource("Fr_spit_cut")
+follow_gap = 0.35
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
@@ -190,7 +218,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue2"), SubResource("Fr_slam_combo"), SubResource("Fr_cone"), SubResource("Fr_tongue_far"), SubResource("Fr_spit")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue2"), SubResource("Fr_slam_combo"), SubResource("Fr_cone"), SubResource("Fr_tongue_far"), SubResource("Fr_spit_combo")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_mouse"), ExtResource("5_mouse"), ExtResource("6_hopper")])
 invuln_time = 1.8

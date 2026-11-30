@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## 우두머리 보통 고정 기술 (0.4.3, 사용자 결정): 한산 갈고리 걸기(당기기→베기), 만주 밀쳐내기(광개토 근접 떨어뜨리기→화살),
 ## 경복궁 갈고리 창 당기기(세종 거리 두기 당겨오기→내려찍기), 초충도 끈끈이 침(느리게 장판).
-## 1단계(바탕)·3단계엔 홑 기술, 2단계엔 이어치기 붙은 것(_combo)이 들어 있고 (test_boss_rhythm 박자 규칙), 제어 규칙(예고 ≥0.8초, 당기기 ≤260px)을 지킨다.
+## 1단계(바탕)엔 홑 기술, 3단계엔 이어치기 붙은 것(_combo, 0.4.4 "보통 후반 영리하게": 장치 뒤 따라치기), 2단계엔 _combo가 있으면 그것.
+## 박자 규칙은 test_boss_rhythm. 제어 규칙(예고 ≥0.8초, 당기기 ≤260px)을 지킨다.
 
 const BOSSES := {
 	"waegun_commander": "Boss_hook",
@@ -25,7 +26,10 @@ func test_each_boss_has_its_fixed_skill_in_every_phase() -> void:
 		assert_object(_find(d.patterns, id)).override_failure_message(boss).is_not_null()
 		var combo := id + "_combo" if _find((d.phases[0] as BossPhaseData).patterns, id + "_combo") else id
 		assert_object(_find((d.phases[0] as BossPhaseData).patterns, combo)).override_failure_message("%s 2단계" % boss).is_not_null()
-		assert_object(_find((d.phases[1] as BossPhaseData).patterns, id)).override_failure_message("%s 3단계" % boss).is_not_null()
+		var late := _find((d.phases[1] as BossPhaseData).patterns, id + "_combo")
+		assert_object(late).override_failure_message("%s 3단계 장치 뒤 따라치기" % boss).is_not_null()
+		assert_object(late.follow_up).override_failure_message(boss).is_not_null()
+		assert_int(int(late.follow_up.kind)).is_not_equal(int(late.kind))  # 장치 → 다른 꼴 (다시 겨눔 = 피한 자리로)
 
 
 func test_skill_shapes_follow_the_control_rules() -> void:

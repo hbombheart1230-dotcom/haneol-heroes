@@ -117,7 +117,7 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 		for a: EnemyAttackData in ph.patterns:
 			combos += 1 if a.follow_up else 0
 		assert_int(combos).is_greater(0)
-	assert_int(combos).is_equal(2)  # 3단계는 조합 둘
+	assert_int(combos).is_greater_equal(3)  # 3단계는 조합 셋 이상 (0.4.4 보통 후반: 장치 뒤 따라치기)
 	assert_object(boss.boss_feel).is_not_null()
 	assert_int(boss.contact_damage).is_equal(0)  # 모든 피해는 예고로
 	assert_float(boss.launch_scale).is_less(1.0)  # 날아가지 않음
