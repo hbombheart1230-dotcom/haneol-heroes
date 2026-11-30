@@ -120,7 +120,8 @@ func test_view_clamp_pulls_last_star_when_not_on_target() -> void:
 
 
 ## 실제 cast 길: 끌지 않고 대상도 없으면(바라보는 쪽 기본 거리) 옆을 봐도 모든 별(마지막 큰 별 포함)이 화면 안.
-## 적이 있으면 마지막 별은 그 적 자리 (화면 가장자리여도).
+## 적이 있으면 마지막 별은 그 적 자리 (가장자리 적은 test_view_clamp_keeps_last_star), 가운데 별은 화면 안.
+## 시험 창 크기에 기대지 않게: 적은 720폭 화면 안쪽에, 적 자리 별은 화면 검사에서 뺀다.
 func test_real_cast_stars_in_view() -> void:
 	for with_foe in [false, true]:
 		var hero := ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
@@ -146,7 +147,7 @@ func test_real_cast_stars_in_view() -> void:
 			e.target = p
 			add_child(e)
 			e.set_physics_process(false)
-			e.global_position = c + Vector2(-300, -100)
+			e.global_position = c + Vector2(-200, -100)  # 720폭 화면 안쪽 (반폭 360 − 70 = 290 안)
 			list.append(e)
 		var ctx := SkillContext.new()
 		ctx.player = p
@@ -160,7 +161,8 @@ func test_real_cast_stars_in_view() -> void:
 		var last := run.pts[run.pts.size() - 1]
 		if with_foe:
 			assert_vector(last).is_equal_approx((list[0] as Enemy).global_position, Vector2.ONE * 0.01)
-		for q in run.pts:
+		var check := run.pts.slice(0, run.pts.size() - 1) if with_foe else run.pts  # 적이 있으면 마지막 별은 위에서 적 자리로 봄
+		for q in check:
 			assert_bool(absf(q.x - c.x) <= half.x + 0.01 and absf(q.y - c.y) <= half.y + 0.01) \
 				.override_failure_message("foe=%s 화면 밖: %s" % [with_foe, q]).is_true()
 		run.cancel()
