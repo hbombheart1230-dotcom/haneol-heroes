@@ -138,6 +138,7 @@ func _hop() -> void:
 	state = State.HOP
 	view.show_arrow(false, Vector2.ZERO, Vector2.UP, "", feel)
 	var exit := _exit_dir(p.global_position)
+	view.cover_dir = exit
 	var rail := plan.nearest_exit(p.global_position)  # 난간을 넘어 바다 위로: 난간 자리를 지나 exit 쪽으로
 	p.grant_invulnerability(feel.approach_max + feel.rise_time + feel.cover_time + feel.land_time + 0.6)
 	var cam0 := p.get_node_or_null("Camera2D") as Camera2D

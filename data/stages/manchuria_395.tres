@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_w1.tres" id="f_w1"]
 [ext_resource type="Resource" path="res://data/breakables/manchuria_395.tres" id="b_manchuria_395"]
 [ext_resource type="Resource" path="res://data/stages/looks/manchuria_395.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/manchuria_field.tres" id="look_field"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/stages/hazards/manchuria_fire.tres" id="h_fire"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
@@ -112,6 +113,8 @@ title = "만주 벌판"
 waves = 2
 entry = Vector2(0, 900)
 prompt = "목책으로 내닫기"
+wash = Color(1, 0.84, 0.4, 0.09)
+look = ExtResource("look_field")
 exits = PackedVector2Array(-6, -1330)
 
 [sub_resource type="Resource" id="Zone_palisade"]
@@ -126,6 +129,7 @@ background_path = "res://assets/backgrounds/manchuria_palisade.png"
 props = false
 exits = PackedVector2Array(38, -1151)
 look = ExtResource("look_palisade")
+wash = Color(0.6, 0.68, 0.76, 0.17)
 
 [sub_resource type="Resource" id="Zone_camp"]
 script = ExtResource("z_script")
@@ -139,6 +143,7 @@ props = false
 has_boss_at = true
 boss_at = Vector2(-6, -1006)
 look = ExtResource("look_camp")
+wash = Color(0.28, 0.1, 0.42, 0.2)
 
 [resource]
 script = ExtResource("1_theme")
