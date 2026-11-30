@@ -1,6 +1,7 @@
 extends SceneTree
 ## 회피 성공 → 반격 연출 프레임 캡처 (ParryFeelData 안 하나): 영웅 둘레 적 셋, 회피 성공 → 8프레임 뒤 반격.
-## godot --path . --resolution 720x1280 -s res://tools/shots/parry_shot.gd -- <출력 폴더> <안 tres 경로>
+## godot --path . --resolution 720x1280 --fixed-fps 60 -s res://tools/shots/parry_shot.gd -- <출력 폴더> <안 tres 경로>
+## (--fixed-fps 60: 프레임 저장이 느려도 효과 시간이 프레임 수로 흐른다)
 ## 폴더에 f_0000.png … (3프레임마다 영웅 둘레 480x480 잘라냄)
 
 
