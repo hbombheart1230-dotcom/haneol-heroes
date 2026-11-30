@@ -61,6 +61,8 @@ extends Resource
 ## 구워진 8방향 스프라이트 (tools/bake). 비어 있으면 코드 그림.
 @export var sprite_sheet: SpriteSheetSet
 @export var sprite_scale: float = 1.0
+## 이 적이 쏘는 탄 그림 배율 (겉모습만: 판정 반지름·속도·피해는 그대로). 잡몹 1, 정예·중간 우두머리 약 1.3, 우두머리 약 1.6 (덩치에 맞게).
+@export var shot_scale: float = 1.0
 @export var sprite_offset: Vector2 = Vector2(0, -24)
 ## 스프라이트 색 보정 (보스 금빛 등).
 @export var sprite_tint: Color = Color(1, 1, 1)

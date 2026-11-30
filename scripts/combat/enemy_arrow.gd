@@ -18,6 +18,8 @@ var evaded: bool = false
 var volley_key: String = ""
 ## 겉모습 (null = 화살, 조총은 납탄 + 불빛 꼬리).
 var look: ShotLookData
+## 그림 배율 (쏜 적 EnemyData.shot_scale, 판정은 그대로).
+var visual_scale: float = 1.0
 
 
 func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
@@ -58,6 +60,8 @@ func _physics_process(delta: float) -> void:
 
 ## 그림 한 장 (쇠 화살촉·나무 대·양쪽 깃털·먹 꼬리, InkPaint.ARROW). 촉 끝이 옛 그림 끝(+20)과 비슷하게 오고 몸통은 뒤로 길다. 판정(radius)과는 별개로 겉모습만.
 func _draw() -> void:
+	if not is_equal_approx(visual_scale, 1.0):  # 탄 자리(그림 오른쪽 끝)를 기준으로 키운다
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * visual_scale)
 	if look:  # 조총 탄: 불빛 꼬리 + 납탄 한 장 (ShotLookData.texture, 화살처럼 그림 한 장)
 		draw_texture_rect(look.texture(), look.texture_rect(), false)
 		return
