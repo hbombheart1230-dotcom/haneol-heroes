@@ -51,3 +51,16 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 	assert_float(spit.patch.slow_mult).is_less(1.0)
 	for a: EnemyAttackData in [hook, shove, spear, spit]:
 		assert_float(a.windup).is_greater_equal(0.8)
+
+
+## 0.4.4 보통 후반 (나): 3단계에선 멀리서 쓰는 돌진·쓸기도 이어치기 (피해 달아난 자리로 다시 겨눈다). 초충도는 혀 두 번이 이미 그 몫.
+func test_late_phase_chases_the_dodge() -> void:
+	for boss: String in ["waegun_commander", "jurchen_chieftain"]:
+		var late := ((load("res://data/enemies/%s.tres" % boss) as EnemyData).phases[1] as BossPhaseData).patterns
+		var far := late.filter(func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CHARGE and a.min_range > 0.0)
+		assert_int(far.size()).override_failure_message(boss).is_greater(0)
+		for a: EnemyAttackData in far:
+			assert_object(a.follow_up).override_failure_message("%s 먼 돌진 뒤 따라치기" % boss).is_not_null()
+	var gu := ((load("res://data/enemies/boss_general.tres") as EnemyData).phases[1] as BossPhaseData).patterns
+	assert_object(_find(gu, "Gu_sweep_combo")).is_not_null()
+	assert_object(_find(gu, "Gu_sweep")).is_null()
