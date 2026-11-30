@@ -37,6 +37,14 @@ func begin(player: Player, caster: SkillCaster, atk: AutoAttack, sp: EnemySpawne
 			(n as Enemy).killed.connect(_on_kill))
 
 
+## 판 정리 (RunSim.free_all): 점수 시계는 시뮬(RunSim)을 붙든 람다라 RunSim → growth → feed → clock → RunSim 고리가 된다.
+## 끊지 않으면 RefCounted 고리라 판마다 무대·영웅 사본(~1.3GB)이 프로세스 끝까지 남는다 (A8 2026-11-30 메모리 바닥).
+func end() -> void:
+	if feed:
+		feed.clock = Callable()
+		feed.active = Callable()
+
+
 func _on_kill(e: Enemy) -> void:
 	if e.data == null:
 		return

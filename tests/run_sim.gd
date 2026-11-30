@@ -83,6 +83,13 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> 
 	_crowd_n = 0
 
 
+## 무대를 비우고 성장 판의 시계 고리를 푼다 (RunGrowth.end).
+func free_all() -> void:
+	if growth:
+		growth.end()
+	super.free_all()
+
+
 ## 많이 깬 영웅: 판 밖 성장 n (GrowthApply, 깬 전장 n개)과 난이도 단계 tier를 건다 (게임의 StageApply.difficulty와 같은 배율).
 ## setup_run(grow = true) 뒤, run_full 전에 부른다. 성장 판(growth)이 없으면 영웅 사본 없이 피해 배율·기술 단계만.
 func veteran(n: int, tier: int) -> void:
