@@ -11,6 +11,8 @@ const STAGE_ENEMIES := {
 
 var _old_id: StringName
 var _old_path: String
+## 이 시험이 띄운 main (판 시작 흐름이 고르기를 기다리며 트리를 멈춘다 — after_test에서 풀고 지운다).
+var _mains: Array[Node] = []
 
 
 func before_test() -> void:
@@ -20,6 +22,13 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	# main.tscn은 새 설정에서 첫 화면·고르기를 기다리며 트리를 멈춘다 (StartFlow._hold). 안 풀면 시험 도구까지 멈춰
+	# 스위트가 끝나지 않는다 (클라우드·PC 모두 25분+ 멈춤, 다른 main.tscn 시험처럼 풀어 준다).
+	get_tree().paused = false
+	for m in _mains:
+		if is_instance_valid(m):
+			m.free()
+	_mains.clear()
 	GameSettings.difficulty_id = _old_id
 	GameSettings.settings_path = _old_path
 	DirAccess.remove_absolute(GameSettings.test_path())
@@ -29,6 +38,7 @@ func _main(id: StringName) -> Node:
 	GameSettings.difficulty_id = id
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(m)
+	_mains.append(m)
 	return m
 
 
@@ -60,7 +70,6 @@ func test_normal_run_is_unchanged() -> void:
 	var e := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2.ZERO)
 	assert_int(e.difficulty_level).is_equal(0)
 	assert_array(e.data.active_traits(e.difficulty_level)).is_empty()
-	m.queue_free()
 
 
 func test_hell_run_turns_everything_on() -> void:
@@ -77,7 +86,6 @@ func test_hell_run_turns_everything_on() -> void:
 	var t := sp.spawn_one()  # 때맞춰 나오는 졸병 길에도 단계가 간다
 	assert_object(t).is_not_null()
 	assert_int(t.difficulty_level).is_equal(2)
-	m.queue_free()
 
 
 func test_hard_run_gives_one_mid_trait_and_no_hell_phase() -> void:
@@ -85,7 +93,6 @@ func test_hard_run_gives_one_mid_trait_and_no_hell_phase() -> void:
 	var sp: EnemySpawner = m.spawner
 	assert_int(sp.mid_traits.count).is_equal(1)
 	assert_int(sp.boss_data.phases.size()).is_equal(m.run_config.stage.boss.phases.size())
-	m.queue_free()
 
 
 func test_chochungdo_boss_has_its_draw_pool() -> void:
