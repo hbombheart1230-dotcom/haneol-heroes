@@ -44,6 +44,7 @@ func _run(stage_id: String, ratio: float, s: int) -> Dictionary:
 
 
 func test_base_ratio_keeps_early_clear_speed() -> void:
+	print("[cpu] %s cores %d" % [OS.get_processor_name(), OS.get_processor_count()])
 	for hero_id in STAGES:
 		var hero: HeroData = load("res://data/heroes/%s.tres" % hero_id)
 		if not _grows(hero):
