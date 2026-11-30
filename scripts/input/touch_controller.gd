@@ -61,6 +61,7 @@ func handle_event(event: InputEvent, time: float) -> bool:
 
 
 func _on_down(index: int, pos: Vector2, time: float) -> bool:
+	drop_pending_release()  # 새 누름: 기다리던 취소 발동은 버린다 (옛 타이머가 새 누름을 풀지 않게, Codex 541a9e29)
 	# 버튼 위에서 시작한 터치는 (스킬이 받지 않더라도) 이동 손가락이 되지 않는다.
 	if is_on_skill_button(pos):
 		skill_caster.on_press(index, time)
@@ -89,6 +90,13 @@ func _on_drag(index: int, pos: Vector2, time: float) -> bool:
 
 
 func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
+	if _cancel_wait >= 0.0 and index == _cancel_index:  # 기다리는 동안 그 손가락의 소식
+		if canceled:
+			return true  # 같은 취소가 또 옴: 기다림 그대로 (한 번만 낸다)
+		_cancel_wait = -1.0  # 진짜 손 뗌: 지금 한 번만 낸다 (삼키지 않음)
+		if skill_caster:
+			skill_caster.gesture_up(index, _cancel_time)
+		return true
 	if _is_button_finger(index):
 		if canceled:
 			skill_caster.cancel_input()
@@ -199,6 +207,15 @@ func _notification(what: int) -> void:
 		cancel_all()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
 		_focused = true
+
+
+## 기다리던 취소 발동과 그 모으기를 버린다 (구역 넘기 ZoneHop·새 누름). 기다리는 것이 없으면 아무것도 안 한다.
+func drop_pending_release() -> void:
+	if _cancel_wait < 0.0:
+		return
+	_cancel_wait = -1.0
+	if skill_caster:
+		skill_caster.cancel_input()
 
 
 ## 진행 중인 터치를 모두 잊는다 (앱 전환, 레벨업 선택 화면처럼 손가락 떼기를 놓치는 경우).

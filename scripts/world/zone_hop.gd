@@ -147,6 +147,9 @@ func _hop() -> void:
 	var caster := main.get_node_or_null("Player/SkillCaster") as SkillCaster
 	if caster:
 		caster.cancel_runs()  # 남은 유성 등이 새 구역에서 늦게 치지 않게
+	var tc := main.get_node_or_null("TouchController") as TouchController
+	if tc:
+		tc.drop_pending_release()  # 손짓 모으기 터치 취소의 기다리던 발동이 새 구역에서 나가지 않게 (Codex 541a9e29)
 	_freeze_input(true)
 	var art := p.get_node_or_null("PlayerView") as Node2D
 	var pv := art as PlayerView

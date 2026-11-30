@@ -217,6 +217,50 @@ func test_focus_loss_cancel_drops_the_charge_in_either_order() -> void:
 			assert_int(casts.count(SkillCaster.Slot.CHARGE)).is_equal(1)
 
 
+## 기다리는 동안 그 손가락의 진짜 손 뗌은 삼키지 않고 바로 한 번만 낸다 (타이머가 끝나도 더 나가지 않음, Codex 541a9e29).
+func test_real_release_during_the_wait_casts_once_now() -> void:
+	for id in HEROES:
+		_setup(id)
+		_hold_to_charge()
+		_cancel_touch(AT)
+		_frame(null)
+		_touch(AT, false)  # 0.15초 안 진짜 손 뗌
+		assert_int(casts.count(SkillCaster.Slot.CHARGE)).override_failure_message(id).is_equal(1)
+		for i in 20:
+			_frame(null)
+		assert_int(casts.size()).override_failure_message("%s casts %s" % [id, casts]).is_equal(1)
+
+
+## 기다리는 동안 새로 누르면 옛 기다림은 버린다: 옛 타이머가 새 누름을 풀지 않는다.
+func test_new_press_during_the_wait_drops_the_old_release() -> void:
+	for id in HEROES:
+		_setup(id)
+		_hold_to_charge()
+		_cancel_touch(AT)
+		_frame(null)
+		_touch(AT, true)  # 같은 index로 새 누름
+		for i in 30:
+			_frame(null)
+		assert_array(casts).override_failure_message("%s: old wait fired" % id).is_empty()
+		assert_bool(caster.is_gesture_charging()).override_failure_message("%s: new press should charge" % id).is_true()
+		_touch(AT, false)
+		assert_int(casts.count(SkillCaster.Slot.CHARGE)).is_equal(1)  # 새 모으기만 한 번
+
+
+## 구역 넘기(ZoneHop)는 기다리던 발동을 버린다: 녹은 뒤 새 구역에서 나가지 않는다.
+func test_zone_hop_drops_the_pending_release() -> void:
+	for id in HEROES:
+		_setup(id)
+		_hold_to_charge()
+		_cancel_touch(AT)
+		ctrl.drop_pending_release()  # ZoneHop._hop이 부른다
+		for i in 20:
+			_frame(null)
+		assert_array(casts).override_failure_message(id).is_empty()
+		assert_bool(caster.is_gesture_charging()).is_false()
+	assert_str(FileAccess.get_file_as_string("res://scripts/world/zone_hop.gd")).contains("tc.drop_pending_release()")
+
+
 func _cancel_touch(p: Vector2) -> void:
 	var e := InputEventScreenTouch.new()
 	e.index = 0
