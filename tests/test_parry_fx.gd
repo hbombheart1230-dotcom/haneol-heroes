@@ -18,8 +18,8 @@ func test_active_feel_loads_and_adds_only_visuals() -> void:
 	assert_int(d.spark_count).is_greater(0)  # 추천: 튕김 불꽃
 	assert_float(d.spark_time).is_between(0.3, 0.6)  # 기준 약 0.45초
 	assert_float(d.stagger_radius).is_equal(0.0)  # 추천은 적 행동을 안 건드림
-	var c := load(DIR + "c_slash.tres") as ParryFeelData
-	assert_float(c.slash_time).is_between(0.3, 0.7)  # 한칼 기준 약 0.5초 (아직 켜지 않음: 지금 반격 큰 그림에 가려짐)
+	assert_float(d.slash_len).is_greater(0.0)  # 한칼도 켜짐 (사용자 결정 12-01)
+	assert_float(d.slash_time).is_between(0.3, 0.7)  # 한칼 기준 약 0.5초
 
 
 func test_comparison_presets_load_and_none_is_all_zero() -> void:
