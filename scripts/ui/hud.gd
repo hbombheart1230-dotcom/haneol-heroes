@@ -6,6 +6,8 @@ extends Control
 @export var player: Player
 @export var controller: TouchController
 @export var show_touch_debug: bool = true
+## 우두머리 체력 띠 오른쪽 여백(px): 오른쪽 위 톱니(설정) 단추 왼끝보다 안쪽에서 끝나게 (폴드 7 확인 — 예전 70은 톱니 밑으로 ~20px).
+@export var boss_bar_right: float = 100.0
 
 var state: GameState
 ## P0-D 성능 기록. 결과 화면에 요약을 보여준다.
@@ -173,7 +175,7 @@ func _draw_status() -> void:
 func _draw_boss_bar() -> void:
 	var b := _boss()
 	if b:
-		BossBarDrawer.draw(self, b, _boss_chip, size.x, BossBarDrawer.TOP_FREE.y, BossBarDrawer.TOP_FREE.x)  # 단계 눈금·자국·전환 무적
+		BossBarDrawer.draw(self, b, _boss_chip, size.x, BossBarDrawer.TOP_FREE.y, BossBarDrawer.TOP_FREE.x, boss_bar_right)  # 단계 눈금·자국·전환 무적
 
 
 ## 내닫기 충전: 먹 붓 고리 칸 (영웅 체력 띠와 같은 먹·금). 찬 칸 = 금빛 번짐이 속을 채움,

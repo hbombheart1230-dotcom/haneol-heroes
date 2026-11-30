@@ -10,14 +10,19 @@ const INVULN := Color(1.0, 0.82, 0.28)  # 무적: 붉은 획과 확실히 다른
 const TICK := Color(0.98, 0.84, 0.45)
 const BAR_H := 30.0
 const PIP_R := 6.0
+static func bar_rect(width: float, top: float, left: float, right: float) -> Rect2:
+	return Rect2(left, top, width - left - right, BAR_H)
+
+
 ## 위쪽 가운데 우두머리 띠 자리 (왼쪽 위 영웅 묶음 오른쪽, 톱니 단추 왼쪽): x = 왼쪽 끝, y = 막대 윗변.
 const TOP_FREE := Vector2(200.0, 72.0)
 
 
 ## chip = 자국이 남은 비율 (Hud가 천천히 줄인다). top = 막대 윗변 y (HUD 배치에 따라).
+## right = 오른쪽 여백 (Hud.boss_bar_right: 톱니 단추와 안 겹치게).
 static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float = 178.0,
-		left: float = 70.0) -> void:
-	var r := Rect2(left, top, width - left - 70, BAR_H)
+		left: float = 70.0, right: float = 70.0) -> void:
+	var r := bar_rect(width, top, left, right)
 	var pct := b.health.percent()
 	var guard := b.phase_invuln > 0.0
 	var fill := INVULN if guard else FILL
