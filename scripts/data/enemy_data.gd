@@ -7,6 +7,9 @@ extends Resource
 @export var move_speed: float = 120.0
 ## 플레이어 접촉 시 피해량.
 @export var contact_damage: int = 10
+## 켜면 몸으로 닿는 피해는 돌진·공격 중(예고·휘두른 뒤 포함)에만 (서 있거나 걸어서 따라붙을 땐 0). 대장 넷 (B6 2026-12-01:
+## 이동·탄 안 A로 빨라진 대장이 걸어서 따라붙어 예고 없이 몸으로 치던 것, 사용자 안 나').
+@export var contact_only_attacking: bool = false
 @export var body_radius: float = 20.0
 ## 무기 길이(px): 거리 유지 고리에서 이만큼 더 떨어져 선다 (창·두 손 무기, 타격감 2차).
 @export var reach_px: float = 0.0
