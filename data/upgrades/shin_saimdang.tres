@@ -28,29 +28,36 @@ property = &"count"
 op = 0
 value = 1.0
 
+[sub_resource type="Resource" id="Mod_critter_more_1"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"max_alive"
+op = 0
+value = 2.0
+
 [sub_resource type="Resource" id="Up_critter_more"]
 script = ExtResource("2_up")
 id = &"critter_more"
 title = "풀벌레 · 한 마리 더"
-description = "소환 +1"
+description = "부를 때 한 마리 더 · 한꺼번에 남는 수 +2"
 icon = ExtResource("icon_critter_more")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_more_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_more_0"), SubResource("Mod_critter_more_1")])
 
 [sub_resource type="Resource" id="Mod_critter_dmg_0"]
 script = ExtResource("3_mod")
 target = &"tap"
 property = &"damage"
-op = 1
-value = 1.4
+op = 0
+value = 2.0
 
 [sub_resource type="Resource" id="Up_critter_dmg"]
 script = ExtResource("2_up")
 id = &"critter_dmg"
 title = "풀벌레 · 날카로운 턱"
-description = "소환물 피해 +40%"
+description = "물기 피해 +2"
 icon = ExtResource("icon_critter_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3

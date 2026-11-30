@@ -24,8 +24,12 @@ const GROUP := &"hero_critters"
 @export_group("큰 변형 · 화접도")
 ## 소환 수에 더해지는 나비 수 (큰 변형).
 @export var extra_butterflies: int = 0
+## 켜면 풀벌레가 서로 다른 적을 고른다 (남는 적이 없으면 가장 가까운 적). 사용자 2026-11-30 (시험판 6 "풀벌레 너무 셈"):
+## 우두머리 하나에 다 몰리지 않게, 떼를 물어뜯는 맛은 그대로.
+@export var spread_targets: bool = false
 @export_group("한꺼번에 남는 수")
 ## 0보다 크면 이 영웅의 풀벌레가 한꺼번에 이만큼까지만 남는다 (새로 부르면 가장 오래된 것부터 사라진다).
+## 사용자 2026-11-30: '한 마리 더' 패를 고를 때마다 이 상한도 같이 늘린다 (패 효과가 상한에 막히지 않게, data/upgrades).
 ## 사용자 9e19cfb "사임당 나비 너무 세. 사기야": 수명(8초)보다 자주 불러 겹겹이 쌓였다 (성장하면 한 번에 7마리 × 쌓임).
 @export var max_alive: int = 0
 ## 수명 상한: 다음 부르기(4타 마무리 간격 = cooldown × combo_finisher_cd_ratio)보다 이만큼(초) 먼저 사라진다.
@@ -70,6 +74,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.lifetime = life
 		c.bites = bites
 		c.flinch = flinch
+		c.spread = spread_targets
 		c.damage = damage
 		c.hit_interval = hit_interval
 		c.speed = speed

@@ -25,6 +25,12 @@ var color: Color = Color(0.85, 0.4, 0.55)
 var art: Texture2D
 var art_size: float = 64.0
 
+## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets).
+var spread: bool = false
+## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준).
+var target: Enemy
+## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
+static var _claims: Dictionary = {}
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -59,13 +65,45 @@ func pick_target() -> Enemy:
 		return null
 	var best: Enemy = null
 	var best_d := seek_radius
+	var any: Enemy = null  # 남는 적이 없을 때: 그냥 가장 가까운 적
+	var any_d := seek_radius
 	for en in ctx.enemies_in_radius(global_position, seek_radius):
 		if en.health.is_alive():
 			var d := en.global_position.distance_to(global_position)
-			if d < best_d:
+			if d < any_d:
+				any_d = d
+				any = en
+			if d < best_d and not (spread and _taken_by_other(en)):
 				best_d = d
 				best = en
-	return best
+	var pick := best if best else any
+	if spread and pick != target:
+		_release_claim()
+		if pick and not _taken_by_other(pick):
+			_claims[pick] = self
+	target = pick
+	return target
+
+
+## 같은 주인의 다른 (살아 있는) 풀벌레가 이 적을 맡았는지.
+func _taken_by_other(en: Enemy) -> bool:
+	var c: Variant = _claims.get(en)
+	if c == null or not is_instance_valid(c) or c == self:
+		return false
+	var o := c as SummonCritter
+	return o.owner_node == owner_node and not o.is_queued_for_deletion() and o.target == en
+
+
+func _release_claim() -> void:
+	if is_instance_valid(target) and _claims.get(target) == self:
+		_claims.erase(target)
+
+
+func _exit_tree() -> void:
+	_release_claim()
+	for k in _claims.keys():  # 풀린 적 열쇠 (적이 먼저 지워짐)
+		if not is_instance_valid(k):
+			_claims.erase(k)
 
 
 func _physics_process(delta: float) -> void:

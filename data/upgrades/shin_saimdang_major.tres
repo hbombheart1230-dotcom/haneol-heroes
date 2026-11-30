@@ -15,6 +15,13 @@ property = &"extra_butterflies"
 op = 0
 value = 3.0
 
+[sub_resource type="Resource" id="Mod_major_butterflies_1"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"max_alive"
+op = 0
+value = 6.0
+
 [sub_resource type="Resource" id="Up_major_butterflies"]
 script = ExtResource("2_up")
 vfx_level_gain = 3
@@ -25,7 +32,7 @@ icon = ExtResource("icon_major_butterflies")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 1
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_butterflies_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_major_butterflies_0"), SubResource("Mod_major_butterflies_1")])
 
 [sub_resource type="Resource" id="Mod_major_cloud_0"]
 script = ExtResource("3_mod")
