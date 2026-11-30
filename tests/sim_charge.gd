@@ -10,10 +10,15 @@ static var ENABLED: bool = OS.get_environment("HH_CHARGE_AI") != "0"
 const FINGER := 7  # 다른 터치와 겹치지 않는 손가락 번호
 ## 짧게 모으는 시간(초, 제스처 꾹 문턱 hold_threshold보다 조금 길게)과 길게 = 다 모음(kit.full_charge_time).
 const SHORT := 0.3
-## 원거리 무리로 보는 쏘기 적 수, 멀다고 보는 거리(px), 짧게 쓸 '조금 떨어진' 거리 범위(탭 거리 바깥 ~ 이 값).
+## 원거리 무리로 보는 쏘기 적 수, 멀다고 보는 거리(px), 짧게 쓸 '조금 떨어진' 거리 위 끝(px).
+## 멀리 서는 영웅(탭 거리 RANGED_TAP 이상, 세종 520)은 탭 거리에 묶는다 (탭 + FAR_PAST_TAP · 탭 + NEAR_BAND):
+## 고정 320이면 세종은 늘 '멀어' 길게만 모으며 서 있던 것 (B6 2026-12-01 cover·fire·hazard sim이 깨짐). 근접 영웅은 그대로.
 const VOLLEY_COUNT := 3
 const FAR := 320.0
 const NEAR_MAX := 300.0
+const RANGED_TAP := 400.0
+const FAR_PAST_TAP := 150.0
+const NEAR_BAND := 130.0
 
 var _hold_left := -1.0
 var casts := 0
@@ -33,31 +38,35 @@ func stop(sim: BossSim) -> void:
 
 
 ## 한 틱. 반환: 이번 틱에 봇이 모으는 중이면 true (그동안 탭·다가가기를 하지 않는다).
-func tick(sim: BossSim, list: Array, sloppy: bool, dt: float) -> bool:
+## danger: 봇이 지금 걸어서 비켜야 하는 것(장치 줄 등)이 있음 — 모으는 동안은 못 걸으니 쥔 것을 바로 놓고, 새로 모으지 않는다.
+func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = false) -> bool:
 	var c := sim.caster
 	if holding():
 		_hold_left -= dt
 		c.gesture_move(FINGER, Vector2.ZERO, sim._t)
-		if _hold_left < 0.0 or sim.player.is_dashing():
+		if _hold_left < 0.0 or danger or sim.player.is_dashing():
 			if not sim.player.is_dashing():
 				c.gesture_up(FINGER, sim._t)
 			else:
 				c.gesture_cancel(FINGER)
 			_hold_left = -1.0
 		return holding()
-	if not ENABLED or c.kit == null or not c.is_ready(SkillCaster.Slot.CHARGE) or sim.player.is_dashing():
+	if not ENABLED or danger or c.kit == null or not c.is_ready(SkillCaster.Slot.CHARGE) or sim.player.is_dashing():
 		return false
 	var near := _nearest(sim, list)
 	if near == null:
 		return false
 	var d := near.global_position.distance_to(sim.player.global_position)
 	var hold := -1.0
+	var ranged := sim.tap_range >= RANGED_TAP
+	var near_max := sim.tap_range + NEAR_BAND if ranged else NEAR_MAX
+	var far := sim.tap_range + FAR_PAST_TAP if ranged else FAR
 	if sloppy:
-		if d <= NEAR_MAX:
+		if d <= near_max:
 			hold = SHORT
-	elif _volley(sim, list) or d > FAR:
+	elif _volley(sim, list) or d > far:
 		hold = c.kit.full_charge_time + 0.05
-	elif d > sim.tap_range and d <= NEAR_MAX:
+	elif d > sim.tap_range and d <= near_max:
 		hold = SHORT
 	if hold < 0.0:
 		return false

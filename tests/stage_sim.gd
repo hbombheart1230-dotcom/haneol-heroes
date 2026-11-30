@@ -88,9 +88,11 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 			c.set_physics_process(false)
 		var list := enemies()
 		var near := _nearest(list)
-		if not _dodge(list) and not _dodge_hazard():
+		var evading := _dodge(list)
+		var hz := false if evading else _dodge_hazard()
+		if not evading and not hz:
 			_approach(near)
-		var charging := charge.tick(self, list, miss_rate > 0.0, DT)  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
+		var charging := charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		tap_t -= DT
@@ -153,6 +155,16 @@ func _tick_hazards(res: Dictionary) -> void:
 			res["hz_strikes"] += 1
 			res["hz_enemy_hits"] += lane.last_enemy_hits
 			res["hz_hero_hits"] += 1 if lane.last_hero_hit else 0
+
+
+## 영웅이 지금 밟으면 다치는 장치 위인지 (풀불 GrassFire.step_danger_at): 모으기를 놓고 걸어서 벗어나게 (SimCharge).
+func _standing_danger() -> bool:
+	if hazards == null:
+		return false
+	for hz in hazards.get_children():
+		if hz.has_method("step_danger_at") and hz.step_danger_at(player.global_position, player.body_radius):
+			return true
+	return false
 
 
 ## 예고 중인 줄 안이면 가까운 쪽(위·아래)으로 비킨다.
