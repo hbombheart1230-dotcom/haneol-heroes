@@ -173,6 +173,20 @@ func test_pulled_enemy_lifts_mid_pull_and_lands() -> void:
 	assert_float(boss.launch.lift()).is_equal(0.0)  # 우두머리는 그대로
 
 
+## 끌려 뜬 적이 그 사이 쓰러지면 내려앉는다 (Codex e4ada372: 죽는 동작이 뜬 자리에서 멈춰 있던 것).
+func test_death_drops_the_lift() -> void:
+	var s: ThunderTrailSkill = GW.kit.dash.duplicate()
+	var e := _enemy_at(Vector2(150, 200))
+	await get_tree().physics_frame
+	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
+	for i in 10:
+		e._physics_process(DT)
+	assert_float(e.launch.lift()).is_greater(0.0)
+	e.health.kill()
+	assert_bool(e.health.is_dead()).is_true()
+	assert_float(e.launch.lift()).is_equal(0.0)
+
+
 ## 끌려 뜬 적이 기절하면 내려앉는다 (Codex b61bcce3: 기절 중에도 떠 있던 것).
 func test_stun_drops_the_lift() -> void:
 	var s: ThunderTrailSkill = GW.kit.dash.duplicate()
