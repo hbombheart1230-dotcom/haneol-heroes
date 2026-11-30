@@ -68,6 +68,8 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	if pressed:
 		_press_index = index
 		_press_slot = slot_at(pos)
+		if _press_slot >= 0:  # 카드를 누르면 그 영웅의 무기 소리 (준비 중 영웅은 단추 소리)
+			_sound(touch_sound_of(heroes[_press_slot]))
 		return false
 	if index != _press_index:
 		return false
@@ -82,6 +84,8 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 		notice = "%s · 준비 중" % h.display_name
 		_notice_left = 1.6
 		return false
+	for k in FEEL.pick_sounds:  # 기운 터지는 소리 (징 + 큰 국악 소리)
+		_sound(k)
 	if FEEL.pick_time > 0.0 and DisplayServer.get_name() != "headless":
 		_pick_slot = slot  # 연출 뒤에 hide + picked (_process)
 		_pick_time = 0.0
@@ -179,3 +183,21 @@ func _draw_card(i: int) -> void:
 	var tag := h.tagline.split("\n")[0] if h.playable else "준비 중"
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, name_y + 30), tag, 20, Color(UiStyle.PAPER, 0.85),
 		r.size.x, Color(0, 0, 0, 0.6), 4)
+
+
+## 효과음 (Feedback이 없으면 조용히: 시험). 버스 SFX라 설정의 효과음 크기를 따른다.
+## last_sound = 마지막으로 낸 소리 이름 (시험용).
+var last_sound: StringName = &""
+
+
+func _sound(kind: StringName) -> void:
+	last_sound = kind
+	if Feedback.instance:
+		Feedback.instance.play(kind, 0.05)
+
+
+## 카드를 누를 때 소리: 영웅 무기 소리 (기본 공격 BasicAttackData.melee_hit_sfx), 없거나 준비 중이면 FEEL.touch_sound.
+static func touch_sound_of(h: HeroData) -> StringName:
+	if h.playable and h.attack and h.attack.melee_hit_sfx != &"":
+		return h.attack.melee_hit_sfx
+	return FEEL.touch_sound

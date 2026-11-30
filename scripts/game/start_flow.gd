@@ -31,7 +31,7 @@ func next() -> void:
 		return
 	if not _ready_to_run():
 		# 영웅 이야기·전장 목록 차례면 그 영웅 무대의 노래 (판이 시작돼도 끊기지 않고 이어진다), 아니면 입장 음악
-		if (pending_hero_story() or wants_stage_list()) and not (main.title_screen and not GameSettings.title_seen):
+		if (pending_hero_story() or wants_stage_list()) and not (main.title_screen and not GameSettings.title_seen) 				and not hero_select_next():  # 영웅 고르기 화면은 입장 곡 (고르기 전 영웅의 무대 노래가 아니라)
 			main.hero_music(player.hero)
 		else:
 			main.menu_music()
@@ -61,6 +61,15 @@ func next() -> void:
 		sel.open(player.hero, CampaignProgress.new(main.stages, GameSettings.hero_cleared), main.playable_heroes())
 	else:
 		main.begin_run()
+
+
+## 다음에 띄울 화면이 영웅 고르기인지 (next()의 순서와 같게: 입장·공통 이야기 뒤).
+func hero_select_next() -> bool:
+	if main.title_screen and not GameSettings.title_seen:
+		return false
+	if prologue_pending and main.story_intro and prologue:
+		return false
+	return main.playable_heroes().size() > 1 and not GameSettings.hero_picked and main.hero_select != null
 
 
 ## 이번 호출에서 바로 판이 시작되는지 (띄울 화면이 하나도 없으면).
