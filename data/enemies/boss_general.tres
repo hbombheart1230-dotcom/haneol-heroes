@@ -256,6 +256,7 @@ boss_hp_by_hero = {
 boss_feel = SubResource("Boss_feel")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.35
+shot_scale = 1.6
 sprite_offset = Vector2(0, -66)
 launch_scale = 0.4
 rim_color = Color(0.12, 0.07, 0.04, 0.9)

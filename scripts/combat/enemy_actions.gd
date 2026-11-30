@@ -77,6 +77,7 @@ static func fire_arrow(e: Enemy) -> void:
 	a.direction = e.attack.aim_dir
 	a.setup(e.target as Player, tip, d)
 	a.volley_key = VolleyBeat.key_for(e)
+	a.visual_scale = e.data.shot_scale if e.data else 1.0
 	e.get_parent().add_child(a)
 	if d.fire_vfx:
 		Feedback.vfx_burst(d.fire_vfx, tip, e.attack.aim_dir)
