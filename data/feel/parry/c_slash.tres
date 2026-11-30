@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_parry")
 slash_len = 640.0
-slash_width = 30.0
-slash_time = 0.5
+slash_width = 64.0
+slash_time = 0.55
 counter_stop_time = 0.09
 counter_stop_scale = 0.08

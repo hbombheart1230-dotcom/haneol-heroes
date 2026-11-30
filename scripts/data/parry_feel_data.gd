@@ -9,6 +9,7 @@ const PATH := "res://data/feel/parry_feel.tres"
 ## 몸에서 튀는 흰 불꽃 줄 수 (0이면 없음), 길이(px), 사라지는 시간(초), 색.
 @export var spark_count: int = 0
 @export var spark_len: float = 120.0
+@export var spark_width: float = 5.0
 @export var spark_time: float = 0.45
 @export var spark_color: Color = Color(1.0, 1.0, 1.0, 0.95)
 ## 튕김 소리 (SfxBank 이름, 비면 없음: 기존 evade 소리는 그대로) 와 높이.
