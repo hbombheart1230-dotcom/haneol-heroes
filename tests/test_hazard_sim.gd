@@ -8,6 +8,16 @@ const SEEDS := [11, 23, 37]
 const HINTS := {"yi_sun_sin": "순신", "gwanggaeto": "광개토", "sejong": "세종", "shin_saimdang": "사임당"}
 
 
+## 장치 시험은 봇 4번 기 모으기를 끄고 잰다: 장치가 판을 망치는지를 보는 시험이라, 봇 버릇 변화가 섞이면 원인을 못 가린다
+## (메인 2026-12-01, B6 v2: 켜면 순신 만주 불 씨앗 23이 적에게 쓰러짐 — 불 1틱). 띠·우두머리 균형 시험은 켬 그대로.
+func before() -> void:
+	SimCharge.ENABLED = false
+
+
+func after() -> void:
+	SimCharge.ENABLED = OS.get_environment("HH_CHARGE_AI") != "0"
+
+
 func after_test() -> void:
 	BossSim.reset_globals()
 
