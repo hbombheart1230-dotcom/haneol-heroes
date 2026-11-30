@@ -41,6 +41,11 @@ func dir() -> Vector2:
 	return _dir
 
 
+## 뜸을 그만둔다 (기절하면 내려앉는다, Codex b61bcce3). 미끄러짐은 그대로.
+func drop_lift() -> void:
+	_lift = 0.0
+
+
 ## 지금 떠오른 높이(px): 날아가는 동안 포물선 (가운데서 lift_px).
 func lift() -> float:
 	if _t < 0.0 or _lift <= 0.0:
