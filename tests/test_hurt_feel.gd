@@ -147,3 +147,16 @@ func test_haptics_are_short() -> void:
 	assert_int(d.haptic_impact_ms).is_less_equal(20)
 	assert_int(d.haptic_hurt_ms).is_less_equal(50)
 	assert_int(d.haptic_finisher_ms).is_less_equal(50)
+
+## 겹친 적(거리 0)의 밀림 방향은 씨앗으로 정한다: 같은 씨앗 → 같은 방향, 다른 씨앗 → 다른 방향 (시뮬 결정성).
+func test_breathe_overlap_direction_follows_ai_seed() -> void:
+	var a := _enemy(Vector2.ZERO)
+	var b := _enemy(Vector2.ZERO)
+	var c := _enemy(Vector2.ZERO)
+	a.ai_seed = 7
+	b.ai_seed = 7
+	c.ai_seed = 100
+	HurtResponse.breathe(Vector2.ZERO, [a, b, c], _react())
+	assert_vector(a.knockback).is_equal(b.knockback)
+	assert_vector(a.knockback).is_not_equal(Vector2.ZERO)
+	assert_vector(a.knockback.normalized()).is_not_equal(c.knockback.normalized())
