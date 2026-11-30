@@ -21,6 +21,8 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 	var key := d.resource_path if d.resource_path != "" else str(d.get_instance_id())
 	if affix:
 		key += "+" + String(affix.id)
+	if BossInk.tier(d) > 0:
+		key += "@" + BossInk.stage_color.to_html()  # 우두머리 대비색은 전장마다 (같은 적이 다른 전장에도 나온다)
 	if not _cache.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = SHADER

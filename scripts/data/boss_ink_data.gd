@@ -24,6 +24,25 @@ extends Resource
 @export var mid_ring_alpha: float = 0.42
 @export var mid_ring_width: float = 3.5
 
+@export_group("대비색 (전장 바닥 보색)")
+## 사용자 0.4.3 "대비색": 우두머리·중간 우두머리의 테두리빛을 전장의 대비색(StageTheme.boss_contrast_color)
+## 쪽으로 이만큼 바꾸고, 바깥 번짐·몸 채도·밝기를 조금 올린다. 일반 적은 그대로. 대비색 알파 0이면 끔.
+@export var boss_contrast_mix: float = 0.85
+@export var mid_contrast_mix: float = 0.6
+## 테두리빛 진하기 아래 한도 (적 데이터 rim_color 알파가 이보다 낮으면 올린다).
+@export var contrast_rim_alpha: float = 0.9
+## 테두리 두께 더하기 (텍스처 px).
+@export var boss_contrast_width_add: float = 1.0
+@export var mid_contrast_width_add: float = 0.5
+## 테두리 바깥 번짐 진하기 아래 한도 (EnemyData.rim_halo와 큰 쪽).
+@export var boss_contrast_halo: float = 0.55
+@export var mid_contrast_halo: float = 0.35
+## 몸 채도 배율 (1 = 그대로)과 밝기 더하기.
+@export var boss_contrast_sat: float = 1.25
+@export var mid_contrast_sat: float = 1.12
+@export var boss_contrast_lift: float = 0.04
+@export var mid_contrast_lift: float = 0.02
+
 @export_group("예고 중")
 ## 그 적이 공격 예고 중일 때 고리 진하기 배율 (예고 채움·테두리를 가리지 않게).
 @export var ring_windup_mult: float = 0.4
@@ -35,6 +54,16 @@ func outline(tier: int) -> Vector2:
 		2: return Vector2(boss_outline_px, boss_outline_alpha)
 		1: return Vector2(mid_outline_px, mid_outline_alpha)
 	return Vector2.ZERO
+
+
+## tier → {mix, width_add, halo, sat, lift}. 0이면 빈 사전 (대비 없음).
+func contrast(tier: int) -> Dictionary:
+	match tier:
+		2: return {"mix": boss_contrast_mix, "width_add": boss_contrast_width_add, "halo": boss_contrast_halo,
+			"sat": boss_contrast_sat, "lift": boss_contrast_lift}
+		1: return {"mix": mid_contrast_mix, "width_add": mid_contrast_width_add, "halo": mid_contrast_halo,
+			"sat": mid_contrast_sat, "lift": mid_contrast_lift}
+	return {}
 
 
 ## tier → [반지름 배율, 진하기, 붓 두께]. 0이면 진하기 0.

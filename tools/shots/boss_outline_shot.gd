@@ -1,7 +1,7 @@
 extends SceneTree
-## 우두머리 먹 테두리·발밑 고리 전·후 (알파 시험 "우두머리·중간 우두머리가 배경·몹보다 두드러지게", BossInk):
+## 우두머리 먹 테두리·발밑 고리·대비색 전·후 (알파 시험 "우두머리·중간 우두머리가 배경·몹보다 두드러지게", BossInk):
 ## 실제 main 장면 그 전장에서 우두머리 + 중간 우두머리 하나 + 잡몹 넷을 세우고
-##   off     : 먹 테두리·고리 끔 (지금까지 모습)
+##   off     : 먹 테두리·고리·대비색 끔 (지금까지 모습)
 ##   on      : 켬 (data/feel/boss_ink.tres)
 ##   windup  : 켠 채 우두머리 예고 중 (고리가 옅어지고 예고가 보이는지)
 ## godot --path . --resolution 720x1280 -s res://tools/shots/boss_outline_shot.gd -- <out 폴더> <무대 id>
@@ -34,6 +34,7 @@ func _run() -> void:
 	var at := player.global_position
 	var d := BossInk.data()
 	var keep := [d.boss_outline_alpha, d.mid_outline_alpha, d.boss_ring_alpha, d.mid_ring_alpha]
+	var keep_col := BossInk.stage_color  # 대비색 (전장 데이터)
 	for v: String in ["off", "on", "windup"]:
 		for e in sp.get_children():
 			if e is Enemy:
@@ -43,6 +44,7 @@ func _run() -> void:
 		d.mid_outline_alpha = keep[1] if on else 0.0
 		d.boss_ring_alpha = keep[2] if on else 0.0
 		d.mid_ring_alpha = keep[3] if on else 0.0
+		BossInk.stage_color = keep_col if on else Color(0, 0, 0, 0)
 		EnemyLook._cache.clear()  # 재질을 새 값으로 다시
 		var all: Array[Enemy] = []
 		var b := sp.spawn_at(st.boss, at + Vector2(0, -330)) as Enemy

@@ -55,9 +55,16 @@ uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 // 3D 화면을 몇 배 해상도로 그렸나 (Live3DHeroData.render_scale): 먹선·테두리·잡음 크기를 화면 기준으로 같게.
 uniform float texel_scale = 1.0;
 // 우두머리 먹 테두리 (BossInkData, enemy_rim.gdshader와 같은 값·같은 식): 바깥 먹선 바깥 두께(구운 칸 px)·진하기·먹색. 0이면 없음.
+// 몸 채도 배율 (BossInk 대비색: 우두머리·중간 우두머리만 1보다 크다).
+uniform float body_sat = 1.0;
 uniform float ink_outline_px = 0.0;
 uniform float ink_outline_alpha = 0.0;
 uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
+
+// 표본 자리 p가 화면(0~1) 안이면 알파 a, 밖이면 0. TEXTURE는 함수에 넘기지 않는다 (gl_compatibility).
+float a_in(vec2 p, float a) {
+	return a * step(0.0, p.x) * step(0.0, p.y) * step(p.x, 1.0) * step(p.y, 1.0);
+}
 
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE * texel_scale;
@@ -101,26 +108,38 @@ void fragment() {
 	vec3 out_col = mix(ink.rgb, col, src.a / max(src.a + line_a, 0.001));
 	vec4 inked = vec4(out_col, clamp(src.a + line_a, 0.0, 1.0));
 	// --- 적 테두리·망령 (enemy_rim.gdshader와 같은 식) ---
+	// 테두리 표본은 3D 화면(0~1) 밖이면 0 (가장자리 픽셀을 늘려 읽어 몸이 칸 끝에 닿을 때 테두리가 잘못 서지 않게, Codex 34411b53).
+	// 먹 테두리 폭은 폭·진하기 둘 다 0보다 클 때만 (끄면 망령 테두리 자리가 예전 그대로).
+	float ink_px = (ink_outline_alpha > 0.0 && ink_outline_px > 0.0) ? ink_outline_px : 0.0;
 	float ink_band = 0.0;
-	if (ink_outline_alpha > 0.0) {  // 우두머리 먹 테두리: 바깥 먹선 바로 바깥
-		vec2 k = px * (ink_outline_px + line_px);
-		float kn = texture(TEXTURE, UV + vec2(k.x, 0.0)).a + texture(TEXTURE, UV - vec2(k.x, 0.0)).a
-			+ texture(TEXTURE, UV + vec2(0.0, k.y)).a + texture(TEXTURE, UV - vec2(0.0, k.y)).a
-			+ texture(TEXTURE, UV + k * 0.7071).a + texture(TEXTURE, UV - k * 0.7071).a
-			+ texture(TEXTURE, UV + vec2(k.x, -k.y) * 0.7071).a + texture(TEXTURE, UV + vec2(-k.x, k.y) * 0.7071).a;
+	if (ink_px > 0.0) {  // 우두머리 먹 테두리: 바깥 먹선 바로 바깥
+		vec2 k = px * (ink_px + line_px);
+		vec2 k5 = k * 0.7071;
+		vec2 k7 = vec2(k.x, -k.y) * 0.7071;
+		float kn = a_in(UV + vec2(k.x, 0.0), texture(TEXTURE, UV + vec2(k.x, 0.0)).a)
+			+ a_in(UV - vec2(k.x, 0.0), texture(TEXTURE, UV - vec2(k.x, 0.0)).a)
+			+ a_in(UV + vec2(0.0, k.y), texture(TEXTURE, UV + vec2(0.0, k.y)).a)
+			+ a_in(UV - vec2(0.0, k.y), texture(TEXTURE, UV - vec2(0.0, k.y)).a)
+			+ a_in(UV + k5, texture(TEXTURE, UV + k5).a) + a_in(UV - k5, texture(TEXTURE, UV - k5).a)
+			+ a_in(UV + k7, texture(TEXTURE, UV + k7).a) + a_in(UV - k7, texture(TEXTURE, UV - k7).a);
 		ink_band = clamp(kn * 0.5, 0.0, 1.0) * (1.0 - inked.a) * ink_outline_alpha;
 	}
-	vec2 ro = px * (rim_width + line_px + ink_outline_px);
-	float rn = texture(TEXTURE, UV + vec2(ro.x, 0.0)).a + texture(TEXTURE, UV - vec2(ro.x, 0.0)).a
-		+ texture(TEXTURE, UV + vec2(0.0, ro.y)).a + texture(TEXTURE, UV - vec2(0.0, ro.y)).a
-		+ texture(TEXTURE, UV + ro).a + texture(TEXTURE, UV - ro).a
-		+ texture(TEXTURE, UV + vec2(ro.x, -ro.y)).a + texture(TEXTURE, UV + vec2(-ro.x, ro.y)).a;
+	vec2 ro = px * (rim_width + line_px + ink_px);
+	vec2 rx = vec2(ro.x, 0.0);
+	vec2 ry = vec2(0.0, ro.y);
+	vec2 rd = vec2(ro.x, -ro.y);
+	float rn = a_in(UV + rx, texture(TEXTURE, UV + rx).a) + a_in(UV - rx, texture(TEXTURE, UV - rx).a)
+		+ a_in(UV + ry, texture(TEXTURE, UV + ry).a) + a_in(UV - ry, texture(TEXTURE, UV - ry).a)
+		+ a_in(UV + ro, texture(TEXTURE, UV + ro).a) + a_in(UV - ro, texture(TEXTURE, UV - ro).a)
+		+ a_in(UV + rd, texture(TEXTURE, UV + rd).a) + a_in(UV - rd, texture(TEXTURE, UV - rd).a);
 	float outside = clamp(rn * 0.25, 0.0, 1.0) * (1.0 - inked.a);
-	vec2 ro2 = ro * 2.0;
-	float far = texture(TEXTURE, UV + vec2(ro2.x, 0.0)).a + texture(TEXTURE, UV - vec2(ro2.x, 0.0)).a
-		+ texture(TEXTURE, UV + vec2(0.0, ro2.y)).a + texture(TEXTURE, UV - vec2(0.0, ro2.y)).a;
+	vec2 fx = rx * 2.0;
+	vec2 fy = ry * 2.0;
+	float far = a_in(UV + fx, texture(TEXTURE, UV + fx).a) + a_in(UV - fx, texture(TEXTURE, UV - fx).a)
+		+ a_in(UV + fy, texture(TEXTURE, UV + fy).a) + a_in(UV - fy, texture(TEXTURE, UV - fy).a);
 	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - inked.a) * (1.0 - outside) * halo_alpha;
 	vec3 rbody = (inked.rgb - 0.5) * body_contrast + 0.5 + body_lift;
+	rbody = mix(vec3(dot(rbody, vec3(0.299, 0.587, 0.114))), rbody, body_sat);  // 우두머리 대비: 채도 (일반 적 1)
 	rbody = mix(rbody, rbody * army_tint.rgb * 1.25, tint_mix);
 	rbody = mix(rbody, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;
