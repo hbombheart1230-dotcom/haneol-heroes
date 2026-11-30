@@ -44,6 +44,8 @@ enum CoverStyle { FILL, BRUSH_WIPE, GLYPHS }
 @export var cover_color: Color = Color(0.06, 0.05, 0.05, 1.0)
 ## 넘기 표시 그림새 (먹 붓 화살·붓 발자국·깃발, ZoneHopMark). 비면 예전 금빛 꺾쇠.
 @export var mark: ZoneHopMarkData
+## 넘는 자리의 문 (만주 목책 문: 뛰어오르는 순간 부서짐, ZoneGate). 비면 없음.
+@export var gate: ZoneGateData
 
 @export_group("가림 모양")
 @export var cover_style: CoverStyle = CoverStyle.FILL

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="ZoneHopFeel" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ZoneHopFeel" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/zone_hop_feel.gd" id="1"]
 [ext_resource type="Resource" path="res://data/stages/zones/manchuria_hop_fx.tres" id="2_fx"]
 [ext_resource type="Resource" path="res://data/stages/zones/manchuria_hop_mark.tres" id="3_mark"]
+[ext_resource type="Resource" path="res://data/stages/zones/manchuria_gate.tres" id="4_gate"]
 
 [resource]
 script = ExtResource("1")
@@ -16,3 +17,4 @@ rise_dist = 420.0
 rise_height = 30.0
 cover_from = 0.45
 leap_anim = &""
+gate = ExtResource("4_gate")
