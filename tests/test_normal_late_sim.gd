@@ -14,7 +14,7 @@ extends GdUnitTestSuite
 ## 우두머리·중간 우두머리가 부르는 부하는 제 데이터 사본이라 성질이 남는다 (만주·경복궁·초충도) — 0.4.3과 아주 같지는 않다.
 
 const SEEDS := [11, 23, 37, 41, 53, 67]
-const SLOPPY := 0.3
+const SLOPPY := BossSim.SLOPPY_MISS
 ## 서툰 봇이 마지막 구역·우두머리에서 지는 판 수 띠 (6판 중).
 const LATE_LOSS_MIN := 2
 const LATE_LOSS_MAX := 4

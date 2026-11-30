@@ -49,7 +49,7 @@ func test_report_table() -> void:
 				var r: Dictionary = await _run(id, s, 0.0)
 				print(RunSim.run_line(tag + " dodge", r))
 				if SLOW:
-					print(RunSim.run_line(tag + " sloppy", await _run(id, s, 0.3)))
+					print(RunSim.run_line(tag + " sloppy", await _run(id, s, BossSim.SLOPPY_MISS)))
 	assert_bool(true).is_true()
 
 
@@ -61,7 +61,7 @@ func test_growth_table() -> void:
 		return
 	for id in STAGES:
 		for s in [11, 23, 37]:
-			for miss in [0.0, 0.3]:
+			for miss in [0.0, BossSim.SLOPPY_MISS]:
 				var r: Dictionary = await _run(id, s, miss, true)
 				print(RunSim.growth_line("%s seed %d %s" % [id, s, "dodge" if miss == 0.0 else "sloppy"], r))
 	assert_bool(true).is_true()
