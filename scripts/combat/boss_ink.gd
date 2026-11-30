@@ -1,0 +1,82 @@
+class_name BossInk
+extends RefCounted
+## 우두머리·중간 우두머리 먹 테두리·발밑 고리 (BossInkData). 재질 값 넣기(구운 그림·3D 같은 값)와 고리 그리기.
+
+const DATA_PATH := "res://data/feel/boss_ink.tres"
+## 먹 그림자 바깥 번짐의 세로 납작함 (Ink.weight_shadow의 unit_blob squash 0.4와 같게).
+const SQUASH := 0.4
+
+static var _data: BossInkData
+## 지금 전장의 대비색 (StageTheme.boss_contrast_color, Arena.apply_theme이 넣는다). 알파 0이면 대비 없음.
+static var stage_color: Color = Color(0, 0, 0, 0)
+
+
+static func data() -> BossInkData:
+	if _data == null:
+		_data = load(DATA_PATH) as BossInkData if ResourceLoader.exists(DATA_PATH) else BossInkData.new()
+	return _data
+
+
+## 2 우두머리 (is_boss), 1 중간 우두머리 (boss_feel이 있는 보스 아닌 적), 0 나머지.
+static func tier(d: EnemyData) -> int:
+	if d == null:
+		return 0
+	if d.is_boss:
+		return 2
+	return 1 if d.boss_feel != null else 0
+
+
+## 재질에 먹 테두리 값 (없는 적은 0 → 셰이더가 건너뛴다)과 대비색. 테두리·밝기 값을 다 넣은 뒤에 부른다
+## (구운 그림 EnemyLook·3D EnemySprite3D 모두 같은 순서 → 같은 결과).
+static func apply(m: ShaderMaterial, d: EnemyData) -> void:
+	var o := data().outline(tier(d))
+	var on := o.x > 0.0 and o.y > 0.0  # 폭·진하기 둘 다 있을 때만 (한쪽만 0이면 끔: 망령 테두리 자리 그대로)
+	m.set_shader_parameter("ink_outline_px", o.x if on else 0.0)
+	m.set_shader_parameter("ink_outline_alpha", o.y if on else 0.0)
+	m.set_shader_parameter("ink_outline_color", data().outline_color)
+	apply_contrast(m, d, stage_color)
+
+
+## 우두머리·중간 우두머리 대비색: 테두리빛을 전장 대비색 쪽으로, 번짐·채도·밝기 조금 위로. 일반 적·대비색 없음이면 그대로 (채도 1).
+static func apply_contrast(m: ShaderMaterial, d: EnemyData, col: Color) -> void:
+	var c := data().contrast(tier(d))
+	if c.is_empty() or col.a <= 0.0:
+		m.set_shader_parameter("body_sat", 1.0)
+		return
+	var rim: Variant = m.get_shader_parameter("rim_color")
+	var base: Color = rim if rim is Color else Color(0, 0, 0, 0)
+	var k: float = c["mix"] * col.a
+	var rgb := Color(base.r, base.g, base.b).lerp(Color(col.r, col.g, col.b), k)
+	m.set_shader_parameter("rim_color", Color(rgb, maxf(base.a, data().contrast_rim_alpha)))
+	m.set_shader_parameter("rim_width", float(_num(m, "rim_width", 2.0)) + float(c["width_add"]))
+	m.set_shader_parameter("halo_alpha", maxf(_num(m, "halo_alpha", 0.0), c["halo"]))
+	m.set_shader_parameter("body_lift", _num(m, "body_lift", 0.0) + float(c["lift"]))
+	m.set_shader_parameter("body_sat", c["sat"])
+	m.set_shader_parameter("ghost_rim_mix", _num(m, "ghost_rim_mix", 1.0) * (1.0 - k))  # 망령 색이 대비색을 덮지 않게
+
+
+static func _num(m: ShaderMaterial, key: String, fallback: float) -> float:
+	var v: Variant = m.get_shader_parameter(key)
+	return float(v) if v != null else fallback
+
+
+## 지금 고리 진하기: 등급 값, 그 적이 예고 중이면 ring_windup_mult배 (예고를 가리지 않게). 쓰러진 몸은 0.
+static func ring_alpha(e: Enemy) -> float:
+	if e == null or e.has_meta(EnemyDeathPose.META):
+		return 0.0
+	var a := data().ring(tier(e.data)).y
+	if e.attack and e.attack.state == EnemyAttack.State.WINDUP:
+		a *= data().ring_windup_mult
+	return a
+
+
+## 발밑 먹 고리 (EnemyArt.draw, 예고 채움보다 먼저 = 아래). shadow_r는 먹 그림자 반지름. 예고 중엔 옅게.
+static func draw_ring(e: Enemy, center: Vector2, shadow_r: float) -> void:
+	var a := ring_alpha(e)
+	if a <= 0.0:
+		return
+	var r := data().ring(tier(e.data))
+	var c := data().outline_color
+	e.draw_set_transform(center, 0.0, Vector2(1.0, SQUASH))  # 그림자(Ink.weight_shadow)와 같은 납작한 바닥 원
+	e.draw_arc(Vector2.ZERO, shadow_r * r.x, 0.0, TAU, 48, Color(c, a), r.z, true)
+	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

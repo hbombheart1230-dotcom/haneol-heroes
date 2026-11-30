@@ -6,6 +6,7 @@ extends RefCounted
 
 static func draw(e: Enemy) -> void:
 	EnemyAura.draw(e)  # 먹물 장판은 맨 아래
+	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * e.size_mult * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
 	_telegraph(e)
 	var r := e.body_radius
 	var id: StringName = e.data.id if e.data else &"chaser"
