@@ -1,6 +1,7 @@
 class_name EnemySpawner
 extends Node2D
 ## 플레이어 주변 화면 밖 고리 영역에 적을 생성한다. 동시 최대 max_alive마리.
+## 등장 길 둘은 나눠 둔다: 물결 모드 SpawnWaves (예고 뒤 등장 포함), 시간 따라 나오는 모드 SpawnTimed. 여기는 공통 상태·한 마리 만들기·자리.
 
 signal enemy_killed(enemy: Enemy)
 signal boss_spawned(boss: Enemy)
@@ -114,44 +115,14 @@ func pick_spawn_position(center: Vector2) -> Vector2:
 	return p
 
 
-## 지금 시각에 등장 가능한 종류 중 가중치로 하나 고른다. 표가 비면 null (씬 기본 데이터).
+## 지금 시각에 등장 가능한 종류 중 가중치로 하나 (SpawnTimed). 표가 비면 null.
 func pick_data() -> EnemyData:
-	var total := 0.0
-	var pool: Array = []
-	for i in spawn_table.size():
-		var unlock := unlock_times[i] if i < unlock_times.size() else 0.0
-		if elapsed < unlock:
-			continue
-		var w := spawn_weights[i] if i < spawn_weights.size() else 1.0
-		if w <= 0.0:
-			continue
-		pool.append([spawn_table[i], w])
-		total += w
-	if pool.is_empty():
-		return null
-	var r := rng.randf() * total
-	for entry in pool:
-		r -= float(entry[1])
-		if r <= 0.0:
-			return entry[0]
-	return pool[pool.size() - 1][0]
+	return SpawnTimed.pick_data(self)
 
 
-## 생성 성공 시 적 노드, 아니면 null.
+## 화면 밖 고리에 한 마리 (SpawnTimed). 생성 성공 시 적 노드, 아니면 null.
 func spawn_one() -> Enemy:
-	if enemy_scene == null or target == null or alive_count() >= max_alive:
-		return null
-	var e := enemy_scene.instantiate() as Enemy
-	var picked := pick_data()
-	if picked:
-		e.data = picked
-	e.difficulty_level = difficulty_level
-	e.wave_number = waves.index + 1 if waves else 0
-	e.target = target
-	e.position = pick_spawn_position(target.global_position) - global_position
-	e.killed.connect(func(en: Enemy) -> void: enemy_killed.emit(en))
-	add_child(e)
-	return e
+	return SpawnTimed.spawn_one(self)
 
 
 func spawn_boss() -> Enemy:
@@ -235,30 +206,9 @@ func _split_later(d: EnemyData, at: Vector2, af: EliteAffixData) -> void:
 		s.size_mult = af.split_scale, true)
 
 
-## 무리 이벤트 하나를 연다 (종류는 HordeDirector.Kind). 생성한 수를 돌려준다.
+## 무리 이벤트 하나를 연다 (SpawnTimed, 종류는 HordeDirector.Kind). 생성한 수를 돌려준다.
 func start_horde(kind: int) -> int:
-	if spawn_table.is_empty() or target == null:
-		return 0
-	var ai := Enemy.ai_data()
-	var basic: EnemyData = spawn_table[0]
-	var center := target.global_position
-	var side := Vector2.from_angle(rng.randf_range(0.0, TAU))
-	var n := 0
-	match kind:
-		HordeDirector.Kind.RING:
-			for p in horde.ring_points(center):
-				n += 1 if spawn_at(basic, p, Callable(), true) else 0
-		HordeDirector.Kind.WALL:
-			for p in horde.wall_points(center, side):
-				n += 1 if spawn_at(basic, p, func(e: Enemy) -> void: e.set_meta(&"sweep", -side), true) else 0
-		_:
-			for p in horde.swarm_points(center, side, rng):
-				n += 1 if spawn_at(basic, p, func(e: Enemy) -> void:
-					e.hp_mult = ai.swarm_hp_mult
-					e.speed_mult = ai.swarm_speed_mult
-					e.size_mult = ai.swarm_scale, true) else 0
-	horde_started.emit(kind)
-	return n
+	return SpawnTimed.start_horde(self, kind)
 
 
 ## 물결 모드 켜기·끄기 (새 판마다 처음부터).
@@ -285,37 +235,6 @@ func can_offer() -> bool:
 	return waves == null or waves.phase == WaveRunner.Phase.GAP or waves.phase == WaveRunner.Phase.BOSS_WAIT
 
 
-func _tick_waves(delta: float) -> void:
-	var hold := hold_check.is_valid() and bool(hold_check.call())
-	if waves.phase == WaveRunner.Phase.GAP and not hold:
-		var nxt := waves.index + 1
-		if nxt != _announced and nxt < waves.data.waves.size():
-			_announced = nxt
-			wave_announce.emit(nxt, WaveTrack.kinds(waves.data)[nxt] == WaveTrack.Kind.ELITE)
-	match waves.tick(delta, alive_count() + _warnings + (1 if finale_playing() else 0), hold):
-		WaveRunner.Event.CLEARED:
-			var healed := WaveBreath.on_cleared(waves, target.get("health") as Health if target else null)
-			if healed > 0:
-				wave_healed.emit(healed)
-			breather.emit(true)
-		WaveRunner.Event.BOSS:
-			spawn_boss()
-	while true:
-		var r := waves.next_spawn(alive_count() + _warnings, max_alive)
-		if r.is_empty():
-			break
-		if r[0] is FormationData:  # 대형 한 묶음 (WaveData.formations)
-			FormationSpawn.spawn(self, r[0])
-			continue
-		var d: EnemyData = r[0]
-		var group := waves.elite_group() if d == null else []
-		for gi in group.size():  # 중간 우두머리 무리: 한꺼번에 (각자 다른 자리), 만드는 순간은 group_spread씩 나눠 한 프레임에 몰리지 않게
-			warn_spawn(group[gi], near_point(target.global_position, waves.data.spawn_min, waves.data.spawn_max), true, gi * group_spread)
-		if group.is_empty():
-			warn_spawn(d if d else elite_data, near_point(target.global_position, waves.data.spawn_min, waves.data.spawn_max),
-				d == null)
-
-
 ## 화면 안 등장 자리: center에서 min~max px (전장 안). 자리 계산은 SpawnPlace (줄 수 나눔).
 func near_point(center: Vector2, dmin: float, dmax: float) -> Vector2:
 	return SpawnPlace.near_point(self, center, dmin, dmax)
@@ -336,33 +255,13 @@ func safe_point(at: Vector2, around: Vector2, dmin: float, dmax: float) -> Vecto
 	return SpawnPlace.safe_point(self, at, around, dmin, dmax)
 
 
-## 먹 번짐 예고 뒤 등장 (물결·보스 부하). 예고 중에도 화면 최대에 센다.
 ## 무리 정예(WaveData.elite_group)에 입힐 배율 (영웅 보스 배율 × 난이도 단계, StageApply가 넣는다). 없으면 data_scaler.
 var elite_scaler: Callable
 
 
-## extra: 예고를 이만큼(초) 더 길게 (한꺼번에 부르는 무리·부하를 프레임 몇 개에 나눠 만들려고, group_spread).
+## 예고 뒤 등장 (SpawnWaves.warn). extra: 예고를 이만큼(초) 더 길게 (group_spread).
 func warn_spawn(d: EnemyData, at: Vector2, elite: bool = false, extra: float = 0.0, configure: Callable = Callable()) -> void:
-	if d == null:
-		return
-	var w := SpawnWarning.new()
-	w.time = (waves.data.warn_time if waves else 0.6) + maxf(extra, 0.0)
-	w.position = at - global_position
-	_warnings += 1
-	w.done = func() -> void:
-		_warnings = maxi(_warnings - 1, 0)
-		if not active:
-			return
-		var dd: EnemyData = data_scaler.call(d) if data_scaler.is_valid() else d
-		if elite:
-			spawn_elite(at, null if d == elite_data else (elite_scaler.call(d) if elite_scaler.is_valid() else dd))
-		else:
-			spawn_at(dd, at, configure)
-	var front := 0  # 바닥 예고: 무대 바닥(z 0) 위, 적 몸 아래 = 앞쪽 자식 (예고끼리는 만든 순서)
-	while front < get_child_count() and get_child(front) is SpawnWarning:
-		front += 1
-	add_child(w)
-	move_child(w, front)
+	SpawnWaves.warn(self, d, at, elite, extra, configure)
 
 
 func tick(delta: float) -> void:
@@ -372,21 +271,9 @@ func tick(delta: float) -> void:
 	elapsed += delta
 	FormationSpawn.tick_all(self, delta)
 	if waves:
-		_tick_waves(delta)
-		return
-	if boss_data and not boss_spawned_once and elapsed >= boss_time:
-		spawn_boss()
-	while _elites_spawned < elite_times.size() and elapsed >= elite_times[_elites_spawned]:
-		_elites_spawned += 1
-		spawn_elite()
-	if horde_enabled:
-		var k := horde.tick(elapsed)
-		if k >= 0:
-			start_horde(k)
-	_cooldown -= delta
-	while _cooldown <= 0.0:
-		_cooldown += current_interval()
-		spawn_one()
+		SpawnWaves.tick(self, delta)  # 물결 모드
+	else:
+		SpawnTimed.tick(self, delta)  # 시간 따라 계속 나오는 등장
 
 
 func _physics_process(delta: float) -> void:
