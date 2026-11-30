@@ -36,6 +36,7 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		m.set_shader_parameter("ghost_fade", d.ghost_fade)
 		m.set_shader_parameter("halo_alpha", d.rim_halo)
 		m.set_shader_parameter("ghost_rim_mix", d.ghost_rim_mix)
+		BossInk.apply(m, d)  # 우두머리·중간 우두머리 먹 테두리 (3D와 같은 값)
 		apply_flash_style(m)
 		_cache[key] = m
 	return _cache[key]

@@ -23,6 +23,11 @@ uniform float ghost_fade = 0.1;
 uniform float ghost_rim_mix = 1.0;
 // 테두리 바깥 옅은 번짐 진하기 (0이면 없음).
 uniform float halo_alpha = 0.0;
+// 우두머리·중간 우두머리 먹 테두리 (BossInkData, 3D enemy_live와 같은 값): 몸 바로 바깥 두께(텍스처 px)·진하기·먹색.
+// 0이면 없음 (일반 적). 망령 빛 테두리는 이 먹 테두리 바깥으로 밀린다.
+uniform float ink_outline_px = 0.0;
+uniform float ink_outline_alpha = 0.0;
+uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
 // 피격 번쩍임 (적마다 다름 → 적마다 재질 복제에 EnemySprite가 매 프레임 넣는다). 0이면 원래 색, 1이면 번쩍임 색.
 // 적마다 다른 값은 인스턴스별 shader 변수로 넘기지 않는다: S20(Adreno 650, GLES 3.2)에서 일부 적이 flash_color를
 // 엉뚱하게(순파랑) 읽었다. 재질을 적마다 복제하면 그리기 묶음이 깨진다 (22명에서 호출 +30). 그래서 modulate 알파에 실어 vertex가 푼다.
@@ -48,7 +53,6 @@ float in_cell(vec2 uv, vec2 lo, vec2 hi) {
 
 void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
-	vec2 o = TEXTURE_PIXEL_SIZE * rim_width;
 	vec2 lo = vec2(0.0);
 	vec2 hi = vec2(1.0);
 	if (cell_px > 0.0) {
@@ -56,6 +60,25 @@ void fragment() {
 		lo = floor(UV / cell) * cell;
 		hi = lo + cell;
 	}
+	// 우두머리 먹 테두리: 몸 바깥 ink_outline_px 안 (8점). 일반 적은 0이라 건너뛴다 (재질 값이라 모두 같은 갈래).
+	float ink_band = 0.0;
+	if (ink_outline_alpha > 0.0) {
+		vec2 k = TEXTURE_PIXEL_SIZE * ink_outline_px;
+		vec2 k1 = UV + vec2(k.x, 0.0);
+		vec2 k2 = UV - vec2(k.x, 0.0);
+		vec2 k3 = UV + vec2(0.0, k.y);
+		vec2 k4 = UV - vec2(0.0, k.y);
+		vec2 k5 = UV + k * 0.7071;
+		vec2 k6 = UV - k * 0.7071;
+		vec2 k7 = UV + vec2(k.x, -k.y) * 0.7071;
+		vec2 k8 = UV + vec2(-k.x, k.y) * 0.7071;
+		float kn = texture(TEXTURE, k1).a * in_cell(k1, lo, hi) + texture(TEXTURE, k2).a * in_cell(k2, lo, hi)
+			+ texture(TEXTURE, k3).a * in_cell(k3, lo, hi) + texture(TEXTURE, k4).a * in_cell(k4, lo, hi)
+			+ texture(TEXTURE, k5).a * in_cell(k5, lo, hi) + texture(TEXTURE, k6).a * in_cell(k6, lo, hi)
+			+ texture(TEXTURE, k7).a * in_cell(k7, lo, hi) + texture(TEXTURE, k8).a * in_cell(k8, lo, hi);
+		ink_band = clamp(kn * 0.5, 0.0, 1.0) * (1.0 - tex.a) * ink_outline_alpha;
+	}
+	vec2 o = TEXTURE_PIXEL_SIZE * (rim_width + ink_outline_px);  // 망령 빛 테두리는 먹 테두리 바깥
 	vec2 p1 = UV + vec2(o.x, 0.0);
 	vec2 p2 = UV - vec2(o.x, 0.0);
 	vec2 p3 = UV + vec2(0.0, o.y);
@@ -94,6 +117,10 @@ void fragment() {
 	rim_rgb = mix(rim_rgb, flash_rim.rgb, fr);
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * node_color.a);
+	// 먹 테두리가 망령 빛 위 (몸에 붙은 쪽), 맞은 순간엔 번쩍임 테두리 색을 따른다.
+	vec3 ink_rgb = mix(ink_outline_color.rgb, flash_rim.rgb, fr);
+	float ib = ink_band * node_color.a;
+	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
 	// 몸 위에 테두리를 깔고 (몸이 있는 곳은 몸이 이긴다)
 	COLOR = mix(rim, col, a);
 	COLOR.a = max(col.a, rim.a);

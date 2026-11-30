@@ -54,6 +54,10 @@ uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 // 3D 화면을 몇 배 해상도로 그렸나 (Live3DHeroData.render_scale): 먹선·테두리·잡음 크기를 화면 기준으로 같게.
 uniform float texel_scale = 1.0;
+// 우두머리 먹 테두리 (BossInkData, enemy_rim.gdshader와 같은 값·같은 식): 바깥 먹선 바깥 두께(구운 칸 px)·진하기·먹색. 0이면 없음.
+uniform float ink_outline_px = 0.0;
+uniform float ink_outline_alpha = 0.0;
+uniform vec4 ink_outline_color : source_color = vec4(0.07, 0.06, 0.07, 1.0);
 
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE * texel_scale;
@@ -97,7 +101,16 @@ void fragment() {
 	vec3 out_col = mix(ink.rgb, col, src.a / max(src.a + line_a, 0.001));
 	vec4 inked = vec4(out_col, clamp(src.a + line_a, 0.0, 1.0));
 	// --- 적 테두리·망령 (enemy_rim.gdshader와 같은 식) ---
-	vec2 ro = px * (rim_width + line_px);
+	float ink_band = 0.0;
+	if (ink_outline_alpha > 0.0) {  // 우두머리 먹 테두리: 바깥 먹선 바로 바깥
+		vec2 k = px * (ink_outline_px + line_px);
+		float kn = texture(TEXTURE, UV + vec2(k.x, 0.0)).a + texture(TEXTURE, UV - vec2(k.x, 0.0)).a
+			+ texture(TEXTURE, UV + vec2(0.0, k.y)).a + texture(TEXTURE, UV - vec2(0.0, k.y)).a
+			+ texture(TEXTURE, UV + k * 0.7071).a + texture(TEXTURE, UV - k * 0.7071).a
+			+ texture(TEXTURE, UV + vec2(k.x, -k.y) * 0.7071).a + texture(TEXTURE, UV + vec2(-k.x, k.y) * 0.7071).a;
+		ink_band = clamp(kn * 0.5, 0.0, 1.0) * (1.0 - inked.a) * ink_outline_alpha;
+	}
+	vec2 ro = px * (rim_width + line_px + ink_outline_px);
 	float rn = texture(TEXTURE, UV + vec2(ro.x, 0.0)).a + texture(TEXTURE, UV - vec2(ro.x, 0.0)).a
 		+ texture(TEXTURE, UV + vec2(0.0, ro.y)).a + texture(TEXTURE, UV - vec2(0.0, ro.y)).a
 		+ texture(TEXTURE, UV + ro).a + texture(TEXTURE, UV - ro).a
@@ -122,6 +135,9 @@ void fragment() {
 	rim_rgb = mix(rim_rgb, flash_rim.rgb, fr);
 	rim_a = max(rim_a, fr);
 	vec4 rim = vec4(rim_rgb, max(rim_a * outside, rim_color.a * halo) * v_mod.a);
+	vec3 ink_rgb = mix(ink_outline_color.rgb, flash_rim.rgb, fr);
+	float ib = ink_band * v_mod.a;
+	rim = vec4(mix(rim.rgb, ink_rgb, ib / max(max(rim.a, ib), 1e-4)), max(rim.a, ib));
 	COLOR = mix(rim, rcol, ra);
 	COLOR.a = max(rcol.a, rim.a);
 }
