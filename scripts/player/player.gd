@@ -35,6 +35,8 @@ var move_input: Vector2 = Vector2.ZERO
 var walk_locked: bool = false
 var _swing_left: float = 0.0
 var _swing_mult: float = 1.0
+## 남은 시간 동안 facing을 걷는 쪽으로 바꾸지 않는다 (face_for: 던지는 순간 몸을 탄 쪽으로).
+var _face_hold: float = 0.0
 var facing: Vector2 = Vector2.DOWN
 var dash: DashCharges
 ## health_hitbox_hurtbox 애드온의 Health. 씬에서 자식 "Health"로 둔다.
@@ -300,8 +302,15 @@ func in_dash_link(window: float) -> bool:
 
 func set_move_input(v: Vector2) -> void:
 	move_input = v.limit_length(1.0)
-	if move_input.length_squared() > 0.0001 and not is_dashing():
+	if move_input.length_squared() > 0.0001 and not is_dashing() and _face_hold <= 0.0:
 		facing = move_input.normalized()
+
+
+## seconds초 동안 몸을 dir 쪽으로 (걷는 쪽으로 돌아가지 않음): 원거리 평타를 던지는 순간 (RangedAim.on_throw).
+func face_for(dir: Vector2, seconds: float) -> void:
+	if dir.length_squared() > 0.0001 and seconds > 0.0 and not is_dashing():
+		facing = dir.normalized()
+		_face_hold = maxf(_face_hold, seconds)
 
 
 ## 방향이 0이면 현재 이동 방향, 그것도 없으면 바라보는 방향으로 대시한다.
@@ -324,6 +333,7 @@ func compute_velocity(delta: float) -> Vector2:
 	_since_dash_start += delta
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)
+	_face_hold = maxf(_face_hold - delta, 0.0)
 	brace.tick(delta)
 	if not is_dashing():
 		_since_dash_end += delta
