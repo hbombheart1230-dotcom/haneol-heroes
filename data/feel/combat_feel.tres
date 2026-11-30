@@ -79,6 +79,7 @@ invuln_min_ratio = 0.67
 invuln_full_hp_frac = 0.15
 
 [resource]
+trash_contact_damage = false
 script = ExtResource("1_feel")
 hit_freeze = 0.05
 hit_freeze_heavy = 0.08

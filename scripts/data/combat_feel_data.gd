@@ -83,6 +83,9 @@ extends Resource
 @export var melee_delay_min: float = 0.05
 @export var melee_delay_max: float = 0.15
 ## 원거리 손을 떠나는 시각 범위(초): release_delay가 음수인 영웅은 던지는 동작의 맞닿는 프레임에서.
+## 잡몹(HitReaction 등급 TRASH)이 몸에 닿기만 해도 피해를 주는지 (예전 그대로 켬). 끄면 잡몹은 예고한 공격으로만 맞고
+## 정예·우두머리급 접촉은 그대로 (B6 2026-12-01: 이동·탄 안 A로 잡몹이 빨라져 예고 없는 접촉 피해가 크게 늚 — 하데스처럼).
+@export var trash_contact_damage: bool = true
 @export var release_delay_min: float = 0.06
 @export var release_delay_max: float = 0.25
 ## 근접 반동이 이어지는 시간(초).

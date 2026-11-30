@@ -287,7 +287,7 @@ func _touching_damage() -> int:
 	var best := 0
 	for b in contact_sensor.get_overlapping_bodies():
 		if b is Enemy:
-			best = maxi(best, (b as Enemy).contact_damage)
+			best = maxi(best, ContactRule.damage(b as Enemy))  # 잡몹 접촉 피해는 데이터로 끔/켬 (ContactRule)
 	return best
 
 
