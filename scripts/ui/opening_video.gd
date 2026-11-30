@@ -48,7 +48,7 @@ func _vp() -> Vector2:
 func video_rect() -> Rect2:
 	var vp := _vp()
 	var tex := player.get_video_texture() if player else null
-	var vs := tex.get_size() if tex and tex.get_width() > 0 else Vector2(720, 1260)
+	var vs := tex.get_size() if tex and tex.get_width() > 0 else Vector2(720, 1280)
 	var k := minf(vp.x / vs.x, vp.y / vs.y)
 	var s := vs * k
 	return Rect2((vp - s) * 0.5, s)
