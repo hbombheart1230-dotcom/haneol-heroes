@@ -167,7 +167,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 	miss_rate = miss
 	var w := run_waves()
 	var out := {"wave_time": w["time"], "cleared": w["cleared"], "mid_time": w["mid_time"],
-		"wave_damage": w["damage"], "boss_time": 0.0, "won": false, "lost": w["lost"]}
+		"wave_damage": w["damage"], "boss_time": 0.0, "won": false, "lost": w["lost"], "by": (w["by"] as Dictionary).duplicate()}
 	if w["boss"] and not player.is_dead():
 		for c in spawner.get_children():
 			if c is Enemy and (c as Enemy).data.is_boss:
@@ -177,6 +177,8 @@ func run_full(miss: float = 0.0) -> Dictionary:
 			out["boss_time"] = b["time"]
 			out["won"] = b["won"]
 			out["lost"] = b["lost"]
+			for k in b["by"]:  # 받은 피해 까닭 (물결 + 우두머리, 키: arrow·contact·minion_<종류>·boss_<종류>)
+				out["by"][k] = int(out["by"].get(k, 0)) + int(b["by"][k])
 	out["total"] = snappedf(out["wave_time"] + out["boss_time"], 0.1)
 	out["damage"] = player.health.max - player.health.current
 	out["by_wave"] = _by_wave.duplicate()
