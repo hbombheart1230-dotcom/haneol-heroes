@@ -121,6 +121,34 @@ func test_stage_select_locks_coming_and_expedition_views_other_heroes() -> void:
 	assert_str(String(picked[0])).is_equal(String(other))
 
 
+func test_expedition_next_hero_button_is_a_big_touch_target_like_the_portrait() -> void:
+	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var all: Array[HeroData] = []
+	for id: String in HEROES:
+		all.append(load("res://data/heroes/%s.tres" % id))
+	var real: Array[StageTheme] = []
+	for id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
+		real.append(load("res://data/stages/%s.tres" % id))
+	var sel: StageSelect = auto_free(StageSelect.new())
+	sel.size = Vector2(720, 1280)
+	add_child(sel)
+	sel.open(yi, CampaignProgress.new(real, {"yi_sun_sin": PackedStringArray(["hansan_1592"])}), all)
+	assert_int(sel.what_at(sel.next_rect().get_center())).is_equal(-99)  # 원정 보기가 아니면 없다
+	sel.press(-2)
+	var r := sel.next_rect()
+	assert_float(r.size.y).is_greater_equal(88.0)  # 손가락 닿는 크기
+	assert_float(r.end.x).is_less_equal(720.0 - 23.0)
+	assert_bool(r.intersects(sel.card_rect(0))).is_false()
+	assert_int(sel.what_at(r.get_center())).is_equal(-3)
+	var first := sel.view_hero
+	assert_bool(sel.handle_touch(0, r.get_center(), true)).is_false()
+	assert_bool(sel.handle_touch(0, r.get_center(), false)).is_true()  # 단추도 다음 영웅으로
+	assert_object(sel.view_hero).is_not_same(first)
+	var second := sel.view_hero
+	assert_bool(sel.press(-3)).is_true()  # 초상 누름과 같은 일
+	assert_object(sel.view_hero).is_not_same(second)
+
+
 func test_every_first_win_raises_tier_including_away() -> void:
 	var saved := [GameSettings.hero_cleared, GameSettings.hero_clears, GameSettings.cleared_stages, GameSettings.stage_records]
 	GameSettings.hero_cleared = {}

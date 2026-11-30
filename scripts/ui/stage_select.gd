@@ -2,7 +2,7 @@ class_name StageSelect
 extends Control
 ## 전장 고르기 (영웅 고르기 다음, 판이 끝나면 다시 여기로): 위에 영웅 초상·이름, 아래 줄 "영웅 고르기",
 ## 가운데 그 영웅의 전장 패를 시간 순으로 (이김 · 출전 · 잠김 · 곧 열림), 아래 "원정" (만든 자기 전장을 다 이기면 열림).
-## 원정: 다른 영웅의 전장 목록을 지금 영웅으로 (초상을 누르면 다음 영웅, "내 전장"으로 돌아옴).
+## 원정: 다른 영웅의 전장 목록을 지금 영웅으로 (초상이나 "다음 영웅의 전장" 단추를 누르면 다음 영웅, "내 전장"으로 돌아옴).
 ## 한 손 세로: 누를 것(전장 패·원정)은 화면 아래쪽 2/3에. 상태는 CampaignProgress, 저장은 GameSettings.
 
 signal stage_picked(id: StringName)
@@ -14,6 +14,10 @@ const HEAD := Vector2(96, 140)  # 초상 중심
 const HEAD_R := 64.0
 const CHANGE_W := 190.0
 const CHANGE_PX := 30
+## 원정 보기 "다음 영웅의 전장" 단추 (손가락 닿는 크기: 높이 88 이상, 글 약 32px).
+const NEXT_W := 360.0
+const NEXT_H := 88.0
+const NEXT_PX := 38
 ## 원정 단추 아래 한 줄 글자 크기.
 const SUB_PX := 17
 
@@ -102,6 +106,11 @@ func expedition_rect() -> Rect2:
 	return Rect2(x, vp.y - 150, DifficultyPick.rect(vp).position.x - 16.0 - x, 96)
 
 
+## 원정 보기에서 이름 아래, 다음 영웅의 전장으로 넘기는 단추 (초상을 눌러도 같다).
+func next_rect() -> Rect2:
+	return Rect2(184, 156, NEXT_W, NEXT_H)
+
+
 func what_at(pos: Vector2) -> int:
 	for i in slot_count():
 		if card_rect(i).has_point(pos):
@@ -112,7 +121,7 @@ func what_at(pos: Vector2) -> int:
 		return -4
 	if expedition_rect().has_point(pos) and not expedition:
 		return -2
-	if expedition and head_rect().has_point(pos):
+	if expedition and (head_rect().has_point(pos) or next_rect().has_point(pos)):
 		return -3
 	return -99
 
@@ -212,7 +221,7 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), "원정 · %s의 전장" % view_hero.display_name if expedition else "전장",
 		60 if not expedition else 48, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 38), vp.x * 0.3)
-	var hint := "%s, 다른 영웅의 전장에 나선다 · 초상을 누르면 다음 영웅" % hero.display_name if expedition \
+	var hint := "%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅" % hero.display_name if expedition \
 		else "앞 전장을 이기면 다음 전장이 열린다"
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, 20, Color(UiStyle.PAPER, 0.7), vp.x, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():
@@ -235,10 +244,10 @@ func _draw_head() -> void:
 		draw_polygon(_head_pts, PackedColorArray([Color.WHITE]), _head_uvs, h.portrait)
 	draw_arc(HEAD, HEAD_R + 8.0, 0.0, TAU, 48, UiStyle.GOLD, 2.5)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(184, 140), h.display_name, 58, UiStyle.GOLD, -1)
-	var line := growth_line()
 	if expedition:
-		line = "▶ 다음 영웅의 전장"
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(188, 178), line, 22, Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.6), 3)
+		UiStyle.button(self, next_rect(), "▶ 다음 영웅의 전장", NEXT_PX, _press_what == -3)
+	else:
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(188, 178), growth_line(), 22, Color(UiStyle.PAPER, 0.8), -1, Color(0, 0, 0, 0.6), 3)
 	UiStyle.button(self, change_rect(), change_label(), CHANGE_PX)
 
 
