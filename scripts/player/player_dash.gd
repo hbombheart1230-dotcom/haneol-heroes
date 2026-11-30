@@ -27,6 +27,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	p._dash_dk = 1.0
 	p._dash_tk = 1.0
 	p._swing_left = 0.0  # 대시가 휘두름을 끊으면 느려짐도 끝 (대시 뒤에 남지 않게)
+	p._face_hold = 0.0  # 던질 때 돌린 몸도 대시가 끊는다 (대시 뒤엔 걷는 쪽)
 	p._glide_left = 0.0
 	p._since_dash_start = 0.0
 	p._dash_start_pos = p.global_position

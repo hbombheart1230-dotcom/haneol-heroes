@@ -326,6 +326,11 @@ func slow_for(seconds: float, mult: float) -> void:
 	_swing_mult = mult
 
 
+## 지금 mult보다 더 느리게 걷는 중인지 (slow_for가 걸려 있고 배율이 더 낮음).
+func slowed_below(mult: float) -> bool:
+	return _swing_left > 0.0 and _swing_mult < mult
+
+
 func compute_velocity(delta: float) -> Vector2:
 	dash.update(delta)
 	bite.tick(delta)

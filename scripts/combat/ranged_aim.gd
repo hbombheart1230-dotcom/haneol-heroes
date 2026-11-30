@@ -63,5 +63,5 @@ static func on_throw(p: Player, dir: Vector2, d: BasicAttackData) -> void:
 	if p == null or d == null or d.throw_face_time <= 0.0:
 		return
 	p.face_for(dir, d.throw_face_time)
-	if d.throw_move_mult < 1.0:
+	if d.throw_move_mult < 1.0 and not p.slowed_below(d.throw_move_mult):  # 더 센 느려짐(묶는 화살·장판)을 덮어쓰지 않는다
 		p.slow_for(d.throw_face_time, d.throw_move_mult)
