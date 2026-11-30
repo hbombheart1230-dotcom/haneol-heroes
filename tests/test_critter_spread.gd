@@ -159,3 +159,12 @@ func test_cards_raise_the_cap_in_real_casts() -> void:
 
 func _alive() -> int:
 	return get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(x: Node) -> bool: return not x.is_queued_for_deletion()).size()
+
+
+## '빠른 붓' (사용자 2026-11-30 안 나): 부르는 간격(연타 규칙)이 아니라 풀벌레가 20% 빨리 날고 자주 문다.
+func test_quick_card_speeds_critters_not_cooldown() -> void:
+	var d := _hero().kit.tap as CritterSkill
+	var q := _apply(["critter_quick"]).kit.tap as CritterSkill
+	assert_float(q.cooldown).is_equal(d.cooldown)
+	assert_float(q.hit_interval).is_equal_approx(d.hit_interval / 1.2, 0.01)
+	assert_float(q.speed).is_equal_approx(d.speed * 1.2, 0.5)
