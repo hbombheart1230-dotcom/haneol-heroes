@@ -89,7 +89,7 @@ func _process(delta: float) -> void:
 
 ## 출발 먼지 (뒤로 차고 나감), 달리다 멈출 때 미끄러짐 먼지 + 발소리 한 번 (MoveBodyData와 같은 문턱).
 func _start_stop() -> void:
-	var has_input := player.move_input.length() > 0.1 and not player.walk_locked
+	var has_input := player.move_input.length() > 0.1 and not player.walk_locked and not player.cc_guard.rooted()  # 묶이면 선 자세 (PlayerPose와 같음)
 	var was := _input
 	_input = has_input
 	if step == null or player.is_dashing() or player.hero == null or has_input == was:
@@ -112,7 +112,7 @@ func _sound(pitch: float) -> void:
 ## 걸음 먼지·발소리: 달리기 한 바퀴(구운 시트 run 길이) × 지금 동작 배율로 박자를 세어 디딜 때마다 한 번 (왼발·오른발 번갈아).
 ## 박자 셈은 MoveBody.step_rate (몸 떠오름과 같은 셈).
 func _steps(delta: float) -> void:
-	if step == null or step.step_vfx == null or player.is_dashing() or player.hero == null:
+	if step == null or step.step_vfx == null or player.is_dashing() or player.hero == null or player.cc_guard.rooted():
 		_phase = 0.0
 		return
 	var ratio := player.walk_velocity().length() / maxf(player.move_speed, 1.0)

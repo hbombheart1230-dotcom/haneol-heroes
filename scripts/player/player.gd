@@ -345,6 +345,10 @@ func halt() -> void:
 	velocity = Vector2.ZERO
 	_glide_left = 0.0
 	_recoil_left = 0.0
+	_walk_vel = Vector2.ZERO  # 걷던 속도도: 몸무게 그림(MoveBody)·걸음 먼지가 새 자리로 이어지지 않게
+	var view := get_node_or_null("PlayerView") as PlayerView
+	if view:
+		PlayerPose.body_of(view).reset()
 
 
 ## 대시 도착: 영웅별 도착 이펙트·효과 (트리 밖 테스트에서는 이펙트만).

@@ -92,7 +92,18 @@ func test_shots_fast_and_to_edge_by_default() -> void:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		assert_float(h.attack.ranged_speed).override_failure_message(id).is_greater_equal(1300.0)
 		assert_bool(h.attack.ranged_to_edge).is_true()
-	assert_float(EnemyAttackData.new().projectile_speed).is_greater_equal(700.0)
+	for f in DirAccess.get_files_at("res://data/enemies"):  # 적 탄 속도는 코드 기본값이 아니라 각 적 .tres에 (Codex e0b4940e)
+		if not f.ends_with(".tres"):
+			continue
+		var e := load("res://data/enemies/" + f) as EnemyData
+		if e == null:
+			continue
+		var atks: Array = e.patterns.duplicate()
+		if e.attack:
+			atks.append(e.attack)
+		for a in atks:
+			if a and a.kind == EnemyAttackData.Kind.SHOOT:
+				assert_float(a.projectile_speed).override_failure_message(f).is_between(650.0, 900.0)
 	assert_bool(EnemyAttackData.new().projectile_to_edge).is_true()
 
 
@@ -134,3 +145,15 @@ func test_enemy_arrow_reaches_the_screen_edge() -> void:
 	var view := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	assert_float(a.global_position.x).is_greater(view.end.x)  # 정한 300px이 아니라 화면 끝 밖까지
 	assert_float(a.traveled).is_greater(300.0)
+
+
+## MoveBody.reset (Player.halt가 부름): 숙임·젖힘·걸음이 처음으로 (Codex e0b4940e). 영웅째로는 test_base_weight.
+func test_reset_clears_lean_and_steps() -> void:
+	var b := _body()
+	_run(b, 0.3, true, Vector2(300, 0))
+	b.tick(DT, false, Vector2(300, 0), 300.0, 4.0, false)  # 손 뗌 → 젖힘 시작
+	assert_float(absf(b.lean())).is_greater(0.0)
+	b.reset()
+	assert_float(b.lean()).is_equal(0.0)
+	assert_vector(b.offset()).is_equal(Vector2.ZERO)
+	assert_vector(b.squash()).is_equal(Vector2.ONE)

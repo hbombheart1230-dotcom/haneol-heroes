@@ -57,6 +57,7 @@ func _view(id: String) -> PlayerView:
 	p.hero = _hero(id)
 	p.apply_hero(p.hero)
 	var v := PlayerView.new()
+	v.name = "PlayerView"  # main.tscn과 같은 이름 (Player.halt·refresh가 이 이름으로 찾음)
 	v.player = p
 	p.add_child(v)
 	add_child(p)
@@ -97,3 +98,31 @@ func test_stop_slide_leans_forward_then_settles() -> void:
 		p.compute_velocity(DT)
 		v._update_sprite(DT)
 	assert_float(v._sprite.position.x).is_equal_approx(h.sprite_offset.x, 0.01)
+
+
+## 묶이면(CcGuard.root) 손을 대고 있어도 걸음·숙임 없이 선 자세, 구역 건너뛰기(halt)면 몸무게가 처음으로 (Codex e0b4940e).
+func test_rooted_or_halted_body_stands_still() -> void:
+	var v := _view("yi_sun_sin")
+	var p := v.player
+	p.set_move_input(Vector2.RIGHT)
+	for i in 20:
+		p.compute_velocity(DT)
+		v._update_sprite(DT)
+	var b := PlayerPose.body_of(v)
+	assert_int(b.steps + int(b.phase > 0.0)).is_greater(0)  # 달리는 중엔 디딘다
+	assert_bool(p.cc_guard.root(null, 1.0, 0.0)).is_true()
+	for i in 12:
+		p.compute_velocity(DT)
+		v._update_sprite(DT)
+	assert_float(b.phase).is_equal(0.0)
+	assert_vector(b.offset()).is_equal(Vector2.ZERO)
+	assert_float(v._sprite.rotation).is_equal_approx(0.0, 0.001)
+	p.cc_guard.free_root()
+	for i in 20:
+		p.compute_velocity(DT)
+		v._update_sprite(DT)
+	assert_float(b.phase + b.steps).is_greater(0.0)
+	p.halt()
+	assert_vector(p.walk_velocity()).is_equal(Vector2.ZERO)
+	assert_float(b.phase).is_equal(0.0)
+	assert_float(b.lean()).is_equal(0.0)

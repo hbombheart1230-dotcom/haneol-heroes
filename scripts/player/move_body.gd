@@ -18,6 +18,15 @@ func _init(d: MoveBodyData) -> void:
 	data = d
 
 
+## 처음 상태로 (구역 건너뛰기 Player.halt): 숙임·젖힘·걸음이 새 자리로 이어지지 않게.
+func reset() -> void:
+	phase = 0.0
+	_start = 0.0
+	_stop = 0.0
+	_input = false
+	_stepping = false
+
+
 ## 달리기 한 바퀴(구운 시트 run 길이) × 지금 동작 배율로 초당 디딤 수.
 static func step_rate(h: HeroData, anim_speed: float, steps_per_cycle: int) -> float:
 	var sheet := h.sprite_sheet if h else null

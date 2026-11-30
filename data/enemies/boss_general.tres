@@ -163,6 +163,7 @@ follow_gap = 0.3
 [sub_resource type="Resource" id="Gu_shove_arrow"]
 script = ExtResource("2_attack")
 kind = 1
+projectile_speed = 700.0
 anim = &"attack"
 trigger_range = 600.0
 windup = 0.9

@@ -33,7 +33,8 @@ static func _move_body(v: PlayerView, h: HeroData, delta: float) -> void:
 	var b := body_of(v)
 	var p := v.player
 	var rate := MoveBody.step_rate(h, v.run_anim_speed(), b.data.steps_per_cycle)
-	b.tick(delta, p.move_input.length() > 0.1 and not p.walk_locked, p.walk_velocity(), p.move_speed, rate, p.is_dashing())
+	var held := p.cc_guard.rooted()  # 묶여 걷기가 멈춘 동안은 걸음·숙임 없이 선 자세
+	b.tick(delta, p.move_input.length() > 0.1 and not p.walk_locked and not held, Vector2.ZERO if held else p.walk_velocity(), p.move_speed, rate, p.is_dashing())
 	var r := b.lean()
 	v._sprite.rotation = r
 	v._sprite.position = v._sprite.position.rotated(r) + b.offset()

@@ -114,3 +114,24 @@ func test_single_dash_toward_the_rail_hops_after_it_ends() -> void:
 	p.request_dash(Vector2.UP)
 	await _finish_dash(p)
 	assert_int(z.hops).is_equal(1)
+
+
+class ShotMain extends Node:  # _apply만 부를 가짜 main (무대·생성기 없음)
+	var player: Player = null
+	var spawner: EnemySpawner = null
+
+
+## 구역을 바꾸면 날던 탄이 모두 사라진다: 영웅 Projectile(Area2D)과 적 EnemyArrow(Node2D, 일제 사격 포함) 둘 다.
+## 탄이 화면 끝까지 날게 된 뒤 (feel/hades-move, Codex e0b4940e 지적) 적 화살이 새 구역에 남던 것.
+func test_zone_change_clears_hero_and_enemy_shots() -> void:
+	var m: ShotMain = auto_free(ShotMain.new())
+	add_child(m)
+	var shot := Projectile.new()
+	var arrow := EnemyArrow.new()
+	m.add_child(shot)
+	m.add_child(arrow)
+	var z: ZoneHop = auto_free(ZoneHop.new())  # 트리 밖: _apply만
+	z.main = m
+	z._apply(ZoneData.new(), true)
+	assert_bool(shot.is_queued_for_deletion()).is_true()
+	assert_bool(arrow.is_queued_for_deletion()).is_true()
