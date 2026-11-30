@@ -336,7 +336,7 @@ func _tick_world(list: Array, res: Dictionary) -> void:
 	for e in (list if contact else []):
 		if is_instance_valid(e) and not e.health.is_dead() \
 				and e.global_position.distance_to(player.global_position) <= SENSOR + e.body_radius * e.size_mult:
-			touch = maxi(touch, e.contact_damage)
+			touch = maxi(touch, ContactRule.damage(e))  # 게임과 같은 접촉 규칙 (대장은 공격 중에만)
 	var hp := player.health.current
 	player.apply_contact_damage(0.0, touch)
 	if player.health.current < hp:
