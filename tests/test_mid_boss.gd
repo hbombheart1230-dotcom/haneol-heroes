@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## 중간 보스 (boss_feel이 있는 정예, 한산 왜군 정예부터): 2물결에서 잡몹이 줄어든 뒤 등장 → 이름·체력 띠 →
 ## 살아 있는 동안 일반 보충 없음, 잡몹은 소환으로만 (강화 고르기 없음) → 죽으면 짧은 처치 연출, 남은 부하를 지워 물결 끝.
 ## 최종 보스 구조(BossStaging·BossPhases)를 데이터로 다시 쓴다: is_boss가 아니면 중간 보스.
+## 싸움 시뮬레이션(혼자 싸움 길이·무리 셋)은 test_mid_boss_fights.gd (sim 층).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const ELITE_PATH := "res://data/enemies/waegun_elite.tres"
@@ -185,53 +186,6 @@ func test_hero_boss_hp_mult_applies_to_mid_boss() -> void:
 	assert_float(BossHpScale.mult(d, gw)).is_less(gw.boss_hp_mult)  # 셋은 광개토 칸으로 깎인다 (셋 싸움 길이)
 
 
-## 결정적 시뮬레이션: 무대 주인 영웅이 피하며 치면 (영웅 배율 받은 체력) 15~25초 안에 잡고 (등장 대기·소환 포함),
-## 막힘 없이, 같은 공격 연속 없이. 보통 실행은 씨앗 하나, HH_SLOW=1이면 셋.
-func test_mid_boss_fight_length() -> void:
-	var seeds := [11, 23, 37] if OS.get_environment("HH_SLOW") == "1" else [11]
-	var grouped: Array = []  # 무리로 싸우는 중간 우두머리 (한산 셋)는 따로 test_hansan_trio_fight
-	for id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
-		for w: WaveData in (load("res://data/stages/%s.tres" % id) as StageTheme).waves.waves:
-			for e: EnemyData in w.elite_group:
-				grouped.append(e.resource_path)
-	for path in MIDS:
-		if grouped.has(path):
-			continue
-		var c: Array = MIDS[path]
-		var hp := "res://data/heroes/%s.tres" % c[0]
-		var total := 0.0
-		for s in seeds:
-			var grown: Array = await GrownHeroes.take(self, c[0], s, GrownHeroes.At.MID)  # 3물결까지 성장한 영웅
-			var sim := BossSim.new(self)
-			sim.use_hero(hp, c[1], c[2])
-			sim.hero_override = grown[0]
-			var hero: HeroData = grown[0]
-			var d := ChaseSwitch.patch(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData)  # 보고용 전·후
-			await sim.setup(BossHpScale.for_hero(d, hero), s)
-			var r := sim.run(BossSim.Bot.DODGE, 60.0)
-			print(BossSim.line("mid-boss %s %s (level %d) seed %d" % [d.id, c[0], grown[1], s], r))
-			sim.free_all()
-			_check_fight(r, String(d.id))
-			total += r["time"]
-		var mean: float = total / seeds.size()
-		print("[boss-sim] mid-boss %s mean %.1fs" % [path.get_file(), mean])
-		if seeds.size() > 1:  # 목표 길이는 씨앗 셋 평균 (보통 실행은 한 판이라 한 판 범위만)
-			assert_float(mean).override_failure_message("%s mean %.1fs" % [path, mean]).is_between(15.0, 25.0)
-
-
-func _check_fight(r: Dictionary, label: String) -> void:
-	assert_bool(r["won"]).override_failure_message(label).is_true()
-	assert_int(r["phase"]).is_equal(2)
-	assert_float(r["time"]).override_failure_message("%s %.1fs" % [label, r["time"]]).is_between(10.0, 32.0)  # 고른 패마다 흔들림 (평균은 위에서 15~25)
-	print("[boss-sim] mid-boss rhythm %s: stun %.0f%%, lock %.1fs" % [label, FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r)])
-	assert_array(FightRhythm.problems(r, label, 6.0)).is_empty()  # 막힘 6초 (휘청 뺀 간격) · 묶임 · 휘청 비율 (FightRhythm)
-	var w: Array = r["struck"]
-	for i in range(1, w.size()):
-		var prev: EnemyAttackData = w[i - 1]
-		if prev.follow_up != w[i]:
-			assert_int(int((w[i] as EnemyAttackData).kind)).is_not_equal(int(prev.kind))
-
-
 ## 중간 우두머리 처치 연출 동안은 물결이 끝나지 않는다 → 연출이 끝난 뒤 숨 고르기 (패 고르기가 연출 위에 뜨지 않게).
 func test_breather_waits_for_mid_boss_finale() -> void:
 	sp.set_waves(_wave_set(2))
@@ -252,71 +206,6 @@ func test_breather_waits_for_mid_boss_finale() -> void:
 	assert_bool(sp.finale_playing()).is_false()
 	SpawnWaves.tick(sp, DT)
 	assert_int(picks[0]).is_equal(1)  # 연출 뒤 숨 고르기
-
-
-## 한산 3물결 중간 우두머리 무리 (돌격·조총 3연사·북잡이): 네 영웅 (3물결까지 성장한 사본) 모두 이기고, 셋 다 잡는 데
-## 포격선 없이 씨앗 평균 50~100초 (기록용) — 한산 판에서는 포격선(#114)이 무리에도 맞아 약 절반, 실제 목표 30~40초는
-## tests/test_hansan_full_run.gd (HH_HANSAN=1)로 잰다. 보통 실행은 씨앗 하나라 한 판 15~120초만. HH_SLOW=1이면 씨앗 셋 × 피하기·서툰 사람, 피해를 로그로.
-## 다른 무대의 무리 셋 (만주 백인장·명궁·무당 …)도 같은 틀로 이기고 한 판 15~120초인지 본다 (평균 목표는 장치와 함께 한 판 전체로).
-func test_hansan_trio_fight() -> void:
-	for id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
-		var stage := load("res://data/stages/%s.tres" % id) as StageTheme
-		var group: Array = (stage.waves.waves[2] as WaveData).elite_group
-		if not group.is_empty():
-			await _stage_trio(id, group)
-
-
-func _stage_trio(id: String, group: Array) -> void:
-	var slow := OS.get_environment("HH_SLOW") == "1"
-	var seeds := [11, 23, 37] if slow else [11]
-	var heroes: Array = ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
-	if OS.get_environment("HH_ONLY_HERO") != "":
-		heroes = [OS.get_environment("HH_ONLY_HERO")]
-	for hero in heroes:
-		var c: Array = HERO_REACH[hero]
-		var total := 0.0
-		var hurt: Array = []
-		for s in seeds:
-			for miss in ([0.0, 0.3] if slow else [0.0]):
-				var r := await _trio(group, hero, c, s, miss, id)
-				print(BossSim.line("trio %s %s seed %d %s" % [id, hero, s, "dodge" if miss == 0.0 else "sloppy"], r))
-				if miss > 0.0:
-					hurt.append(r["damage"])
-					continue
-				assert_bool(r["won"]).override_failure_message("trio %s seed %d" % [hero, s]).is_true()
-				assert_float(r["time"]).override_failure_message("trio %s %.1fs" % [hero, r["time"]]).is_between(15.0, 120.0)
-				assert_int(r["max_threats"]).is_less_equal(EnemyAttack.max_concurrent)
-				print("[boss-sim] trio rhythm %s %s seed %d: stun %.0f%%, lock %.1fs, free %.1fs" % [id, hero, s, FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r), 0.0 if r["gaps_free"].is_empty() else float(r["gaps_free"].max())])
-				assert_array(FightRhythm.problems(r, "trio %s %s seed %d" % [id, hero, s], TRIO_FREE_MAX)).is_empty()
-				total += r["time"]
-		var mean: float = total / seeds.size()
-		print("[boss-sim] trio %s %s mean %.1fs, sloppy damage %s" % [id, hero, mean, str(hurt)])
-		if slow and id == "hansan_1592":
-			assert_float(mean).override_failure_message("trio %s mean %.1fs" % [hero, mean]).is_between(50.0, 100.0)
-
-
-## 셋 싸움 막힘 상한 (휘청 뺀 간격, 이끄는 우두머리 기준): 셋이 번갈아 쳐서 한 명의 간격은 혼자일 때보다 길다.
-const TRIO_FREE_MAX := 9.0
-
-
-const HERO_REACH := {"yi_sun_sin": [90.0, 170.0], "gwanggaeto": [110.0, 200.0], "sejong": [280.0, 520.0],
-	"shin_saimdang": [150.0, 240.0]}
-
-
-func _trio(group: Array, hero: String, c: Array, s: int, miss: float, stage_id: String = "") -> Dictionary:
-	var grown: Array = await GrownHeroes.take(self, hero, s, GrownHeroes.At.MID, stage_id)  # 그 무대 3물결까지 성장
-	var h: HeroData = grown[0]
-	var sim := BossSim.new(self)
-	sim.use_hero("res://data/heroes/%s.tres" % hero, c[0], c[1])
-	sim.hero_override = h
-	var scaled: Array = group.map(func(d: EnemyData) -> EnemyData: return BossHpScale.for_hero(ChaseSwitch.patch(ResourceLoader.load(d.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData), h))  # 보고용 전·후
-	await sim.setup(scaled[0], s)
-	for i in range(1, scaled.size()):
-		sim.group.append(sim.spawner.spawn_elite(Vector2(-220 + 440 * (i - 1), -300), scaled[i]))
-	sim.miss_rate = miss
-	var r := sim.run(BossSim.Bot.DODGE, 120.0)
-	sim.free_all()
-	return r
 
 
 ## 시뮬레이션 (판 시각 GameTime.clock, 한 프레임 안에서 몇 분을 돌린다): 연출이 판 시각으로 끝나 물결이 끝난다.
