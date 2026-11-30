@@ -4,9 +4,9 @@ extends RefCounted
 ## 실제 한 손 제스처 그대로 (제자리 꾹 → 모으기 → 떼기, SkillCaster.gesture_*): 모으는 시간 동안 걷지 못하는 값을 봇도 치른다.
 ##   피하는 봇: 원거리 무리(같은 쏘기 적 셋 이상이 사거리 안)거나 가장 가까운 적이 멀면 길게(다 모음), 연타 중 조금 떨어진 적엔 짧게.
 ##   서툰 봇: 적이 가까우면 아무 때나 짧게.
-## 끔/켬은 ENABLED (HH_CHARGE_AI=1이면 켬). 기본 끔 — B6 기준판과 견준 뒤 정한다 (build/plan/b6_plan.md).
+## 끔/켬은 ENABLED. 기본 켬 (메인 2026-12-01: 켜면 피하는 봇이 사람처럼 4번을 써서 한산 4→6·경복궁 5→6), HH_CHARGE_AI=0이면 끔.
 
-static var ENABLED: bool = OS.get_environment("HH_CHARGE_AI") == "1"
+static var ENABLED: bool = OS.get_environment("HH_CHARGE_AI") != "0"
 const FINGER := 7  # 다른 터치와 겹치지 않는 손가락 번호
 ## 짧게 모으는 시간(초, 제스처 꾹 문턱 hold_threshold보다 조금 길게)과 길게 = 다 모음(kit.full_charge_time).
 const SHORT := 0.3
