@@ -59,3 +59,47 @@ func test_in_range_enemy_unchanged_and_melee_heroes_off() -> void:
 	assert_float(_shot_dir(Vector2(0, 300), Vector2.RIGHT).y).is_greater(0.99)
 	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:
 		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).attack.manual_aim_far).override_failure_message(id).is_equal(0.0)
+
+
+## 탭 한 번을 손에서 떠날 때까지 굴려, 실제로 나간 탄 방향들.
+func _released_shots(enemy_at: Vector2, manual: bool) -> Array:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = SEJONG
+	add_child(p)
+	p.set_physics_process(false)
+	p.facing = Vector2.RIGHT
+	var a: AutoAttack = auto_free(AutoAttack.new())
+	a.player = p
+	a.data = SEJONG.attack
+	a.projectile_scene = PROJECTILE_SCENE
+	a.projectile_parent = self
+	add_child(a)
+	a.set_physics_process(false)
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = enemy_at
+	var out: Array = []
+	a.projectile_fired.connect(func(pr: Projectile) -> void: out.append(pr.direction))
+	if manual:
+		a.manual_strike(1, true, [e])
+	for i in 60:  # 1초: 손을 떠나는 순간(release_delay)까지
+		a.tick(1.0 / 60.0, [e])
+	return out
+
+
+## 시험판 6: 사거리(600) 밖 먼 적(800)에 탭하면 그쪽으로 던지는 동작은 나오는데, 손을 떠날 때 600 안에서만 다시 겨눠 탄이 0발.
+## 손 탭은 떠날 때도 manual_aim_far(1100)까지 겨눈다. 자동 평타는 예전처럼 사거리 안에서만.
+func test_tap_on_far_enemy_actually_releases_toward_it() -> void:
+	var shots := _released_shots(Vector2(-800, 0), true)
+	assert_int(shots.size()).is_greater(0)
+	for d: Vector2 in shots:
+		assert_float(d.x).is_less(-0.9)
+
+
+func test_auto_attack_still_ignores_far_enemy() -> void:
+	assert_array(_released_shots(Vector2(-800, 0), false)).is_empty()
