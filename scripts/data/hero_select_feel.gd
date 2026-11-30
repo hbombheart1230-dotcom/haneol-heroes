@@ -24,3 +24,9 @@ extends Resource
 @export var wipe_part: float = 0.35
 ## 고르지 않은 카드가 어두워지는 정도 (0~1).
 @export var others_dim: float = 0.7
+
+@export_group("소리")
+## 카드를 누를 때 소리: 그 영웅의 무기 소리(BasicAttackData.melee_hit_sfx), 비었거나 준비 중이면 이것. 값은 tres.
+@export var touch_sound: StringName = &""
+## 고를 때 기운이 터지는 소리 (함께 울린다, SoundBank 이름). 값은 tres.
+@export var pick_sounds: Array[StringName] = []

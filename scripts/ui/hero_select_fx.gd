@@ -108,6 +108,8 @@ static func draw_wipe(c: CanvasItem, vp: Vector2, p: float) -> void:
 		return
 	var e := smoothstep(0.0, 1.0, p)
 	var w := vp.x * 1.3 * e
+	if w < 20.0:  # 막 시작할 때 다섯 점 다각형의 아래 변이 왼쪽 변을 넘어 꼬인다 (triangulation failed)
+		return
 	var x0 := -vp.x * 0.15
 	for band in 2:
 		var y := vp.y * (-0.05 + 0.5 * band)
