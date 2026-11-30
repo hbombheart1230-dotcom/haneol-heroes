@@ -16,6 +16,9 @@ const DT := 1.0 / 60.0
 const TIME := 30.0
 const TAP_GAP := 0.2
 const RING := 160.0
+## 허수아비 초당 피해 한도 (사용자 2026-11-30): 풀벌레 패 다 모음 75.5 (critter-spread 고친 뒤 값), 화접도까지 다 모음 약 90.
+## 다 모음 줄에 한도 안·넘음을 찍는다 (탐침이라 실패로 끝내지 않는다).
+const LIMITS := {"all": 75.5, "all+hwa": 90.0}
 
 var world: Node2D
 var _t := 0.0
@@ -44,6 +47,8 @@ func _go() -> void:
 			b[0], with[0], without[0], 100.0 * (1.0 - without[0] / maxf(with[0], 0.01)),
 			with[3], without[3], 100.0 * (1.0 - without[3] / maxf(with[3], 0.01)),
 			with[1], without[1], 100.0 * (1.0 - without[1] / maxf(with[1], 0.01)), 100.0 * with[2], 100.0 * without[2]])
+		if LIMITS.has(b[0]):
+			print("LIMIT %-7s single %.1f / %.1f %s" % [b[0], with[0], LIMITS[b[0]], "ok" if with[0] <= LIMITS[b[0]] else "OVER"])
 	quit()
 
 
