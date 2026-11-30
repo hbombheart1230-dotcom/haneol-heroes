@@ -1,7 +1,13 @@
 class_name ParrySlash
 extends Node2D
-## 반격 한칼 칼자국: 가장 앞에 그리는 가늘고 긴 흰 칼날 모양 (뾰족한 두 끝, 가운데가 굵음). 사라지는 시간은 실제 시간
-## (히트스톱 중에도 같은 속도). 폭발 그림(결, 고리)보다 위에 놓여 큰 연출에 가리지 않는다.
+## 반격 한칼 칼자국: 가늘고 긴 흰 칼날 모양 (뾰족한 두 끝, 가운데가 굵음). 사라지는 시간은 실제 시간
+## (히트스톱 중에도 같은 속도). 폭발 그림(결·고리·섬광, 절대 z 20 이하)보다 위, 적 위험 예고 고리(telegraph_rim_z)보다
+## 한 칸 아래에 놓아 큰 연출에 안 가리고 붉은 예고도 안 가린다 (사용자 원칙: 북적여도 예고만은 읽혀야).
+
+## 한꺼번에 떠 있을 수 있는 수. 넘으면 가장 오래된 것부터 지운다.
+const MAX_LIVE := 4
+
+static var _live: Array[ParrySlash] = []
 
 var a: Vector2
 var b: Vector2
@@ -9,18 +15,39 @@ var width: float = 60.0
 var life: float = 0.5
 var color: Color = Color.WHITE
 var _t: float = 0.0
+var _pts := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])  # 한 번 만들어 다시 쓴다
 
 
 static func spawn(parent: Node, from: Vector2, to: Vector2, w: float, time: float, col: Color) -> ParrySlash:
+	_live = _live.filter(func(s: ParrySlash) -> bool: return is_instance_valid(s) and not s.is_queued_for_deletion())
+	while _live.size() >= MAX_LIVE:
+		var old: ParrySlash = _live.pop_front()
+		old.queue_free()
 	var s := ParrySlash.new()
 	s.a = from
 	s.b = to
 	s.width = w
 	s.life = maxf(time, 0.05)
 	s.color = col
-	s.z_index = 100
+	s.z_as_relative = false
+	s.z_index = z_for_slash()
 	parent.add_child(s)
+	_live.append(s)
 	return s
+
+
+## 절대 z: 예고 고리 바로 아래 (Enemy.ai_data().telegraph_rim_z - 1).
+static func z_for_slash() -> int:
+	return Enemy.ai_data().telegraph_rim_z - 1
+
+
+## 처음 15%는 확 펼쳐지고(0→1), 그 뒤로 옅어진다(1→0).
+static func grow_at(k: float) -> float:
+	return clampf(k / 0.15, 0.0, 1.0)
+
+
+static func fade_at(k: float) -> float:
+	return 1.0 - clampf((k - 0.15) / 0.85, 0.0, 1.0)
 
 
 func _process(delta: float) -> void:
@@ -31,15 +58,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## 처음엔 굵게 확 펼쳐지고 (앞 15%) 뒤로 가늘어지며 옅어진다.
+func _exit_tree() -> void:
+	_live.erase(self)
+
+
 func _draw() -> void:
 	var k := _t / life
-	var grow := clampf(k / 0.15, 0.0, 1.0)
-	var fade := 1.0 - clampf((k - 0.15) / 0.85, 0.0, 1.0)
-	var along := (b - a)
-	var n := along.orthogonal().normalized()
-	var w := width * 0.5 * grow * (0.4 + 0.6 * fade)
+	var fade := fade_at(k)
+	var n := (b - a).orthogonal().normalized()
+	var w := width * 0.5 * grow_at(k) * (0.4 + 0.6 * fade)
 	var mid := a.lerp(b, 0.5)
-	var pts := PackedVector2Array([a, mid + n * w, b, mid - n * w])
-	draw_colored_polygon(pts, Color(color, color.a * fade))
+	_pts[0] = a
+	_pts[1] = mid + n * w
+	_pts[2] = b
+	_pts[3] = mid - n * w
+	draw_colored_polygon(_pts, Color(color, color.a * fade))
 	draw_line(a, b, Color(1, 1, 1, fade), maxf(w * 0.18, 2.0))
