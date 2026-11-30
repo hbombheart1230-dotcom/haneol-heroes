@@ -69,7 +69,8 @@ def start_shard(i, names, a):
     d = os.path.join(a.out, "shard_%d" % i)
     for sub in ("roaming", "local", "reports"):
         os.makedirs(os.path.join(d, sub), exist_ok=True)
-    env = dict(os.environ, APPDATA=os.path.join(d, "roaming"), LOCALAPPDATA=os.path.join(d, "local"))
+    env = dict(os.environ, APPDATA=os.path.join(d, "roaming"), LOCALAPPDATA=os.path.join(d, "local"),
+               XDG_DATA_HOME=os.path.join(d, "local"), XDG_CONFIG_HOME=os.path.join(d, "roaming"))  # 리눅스(CI)의 user://
     log = os.path.join(d, "log.txt")
     f = open(log, "w", encoding="utf-8", errors="replace")
     p = subprocess.Popen(shard_cmd(a.godot, names, d), stdout=f, stderr=subprocess.STDOUT, env=env, cwd=ROOT)
@@ -129,6 +130,7 @@ def main():
     ap.add_argument("--godot", help="Godot 콘솔 exe (--dry-run이면 없어도 된다)")
     ap.add_argument("--out", default=os.path.join(ROOT, "build", "parallel_gdunit"))
     ap.add_argument("--only", nargs="*", default=[], help="이름에 이 조각이 든 스위트만")
+    ap.add_argument("--exact", action="store_true", help="--only를 조각이 아니라 정확한 스위트 이름으로 (CI·작은 줄)")
     ap.add_argument("--no-import", action="store_true")
     ap.add_argument("--update-times", action="store_true")
     ap.add_argument("--shard-timeout-minutes", type=float, default=40.0, help="조각 하나가 이보다 오래 걸리면 끝내고 실패")
@@ -142,7 +144,7 @@ def main():
         ap.error("--shards는 1 이상")
     suites = tiers.select(a.tier, ROOT, a.base)
     if a.only:
-        suites = [s for s in suites if any(o in s for o in a.only)]
+        suites = [s for s in suites if (s in a.only if a.exact else any(o in s for o in a.only))]
     tpath = os.path.join(HERE, "suite_times.json")
     times = json.load(open(tpath, encoding="utf-8")) if os.path.exists(tpath) else {}
     if not suites:
