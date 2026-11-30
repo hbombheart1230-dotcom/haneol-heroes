@@ -41,12 +41,12 @@ func test_captain_holds_fire_while_drummer_drums_and_fires_on_last_beat() -> voi
 	assert_int(DRUMMER.drum_volley.max_joiners).is_equal(0)  # 보통: 잡몹은 박자에 안 덤빈다 (대장만 박자)
 	var p := _hero()
 	var cap := _foe(CAPTAIN, Vector2(0, -300), p)
-	assert_bool(cap.attack.start_check.is_valid()).is_true()
-	assert_bool(bool(cap.attack.start_check.call(cap.global_position))).is_true()  # 북잡이 없음: 제때 쏜다
+	assert_bool(cap.attack.beat_hold.is_valid()).is_true()
+	assert_bool(bool(cap.attack.beat_hold.call())).is_false()  # 북잡이 없음: 제때 쏜다
 	var drum := _foe(DRUMMER, Vector2(200, -300), p)
 	var dv := drum.get_node_or_null("DrumVolley") as DrumVolley
 	assert_object(dv).is_not_null()
-	assert_bool(bool(cap.attack.start_check.call(cap.global_position))).is_false()  # 북 치는 동안은 스스로 안 쏨
+	assert_bool(bool(cap.attack.beat_hold.call())).is_true()  # 북 치는 동안은 스스로 안 쏨
 	cap.attack.state = EnemyAttack.State.READY
 	dv.strike()
 	assert_int(cap.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 마지막 박자에 겨눔

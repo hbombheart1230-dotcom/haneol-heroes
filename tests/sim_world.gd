@@ -48,6 +48,9 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 			var e := c as Enemy
 			var kind: int = e.attack.data.kind if e.attack else -1
 			e._physics_process(BossSim.DT)
+			var dv := e.get_node_or_null("DrumVolley") as DrumVolley  # 북잡이의 북 (손으로 굴리는 동안 자식 틱이 안 돈다 — 어려움 성질 박자도)
+			if dv:
+				dv.tick(BossSim.DT)
 			key = ("boss_" if e == s.boss else "minion_") + str(kind)
 		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime:  # 함께 터질 표시·세운 것 수명도 판 틱으로
 			c._physics_process(BossSim.DT)
