@@ -95,19 +95,23 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var dir := aim(ctx)
 	ChargeRelease.play(ctx, self, charge, from, dir)  # 모은 만큼 흔들림, 다 모았으면 번쩍임
 	var far := -1.0
+	var on_foe := false  # 마지막 별이 실제로 적 자리에 박히는지 (대상 없음 = 바라보는 쪽 기본 거리, 사거리 밖 = 잘린 자리)
 	if SkillAim.enabled(ctx) and not (charge_aim and ctx.aim_steered):  # 세종 (끌지 않았을 때): 별자리가 겨눈 적까지 뻗어 마지막 별이 그 적에게 박힌다
-		var to := SkillAim.point(ctx) - from
+		var en := SkillAim.target(ctx)
+		var at := SkillAim.point_for(ctx, en)
+		var to := at - from
 		if to.length() > 1.0:
 			dir = to.normalized()
-			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
+			far = to.length()  # 마지막 별(큰 별)은 겨눈 자리에 정확히
+			on_foe = en != null and at.distance_to(en.global_position) < 1.0
 	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45)  # 가운데 별은 가까워도 reach의 0.45 이상
-	var run := StarChainRun.new(self, ctx, in_view(ctx, pts, far > 0.0), _is_full(charge), charge)
+	var run := StarChainRun.new(self, ctx, in_view(ctx, pts, on_foe), _is_full(charge), charge)
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
 
 
 ## 별들을 보이는 화면 안 (aim_view_margin만큼 안쪽)으로. 카메라가 없으면 그대로.
-## keep_last: 마지막 별이 겨눈 적 자리면(far > 0) 그대로 (가장자리 적도 맞게). 끌어 겨눔·대상 없음이면 마지막 별도 당긴다.
+## keep_last: 마지막 별이 실제 적 자리면 그대로 (가장자리 적도 맞게). 끌어 겨눔·대상 없음·사거리 밖이면 마지막 별도 당긴다.
 func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> PackedVector2Array:
 	var vp := ctx.player.get_viewport() if ctx.player and ctx.player.is_inside_tree() else null
 	var cam := vp.get_camera_2d() if vp else null

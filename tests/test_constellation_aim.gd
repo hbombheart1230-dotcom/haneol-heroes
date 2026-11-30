@@ -117,3 +117,52 @@ func test_view_clamp_pulls_last_star_when_not_on_target() -> void:
 	for q in out:
 		assert_bool(absf(q.x - c.x) <= half.x + 0.01 and absf(q.y - c.y) <= half.y + 0.01) \
 			.override_failure_message("화면 밖: %s" % q).is_true()
+
+
+## 실제 cast 길: 끌지 않고 대상도 없으면(바라보는 쪽 기본 거리) 옆을 봐도 모든 별(마지막 큰 별 포함)이 화면 안.
+## 적이 있으면 마지막 별은 그 적 자리 (화면 가장자리여도).
+func test_real_cast_stars_in_view() -> void:
+	for with_foe in [false, true]:
+		var hero := ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+		var p: Player = auto_free(Player.new())
+		var h := Health.new()
+		h.name = "Health"
+		p.add_child(h)
+		p.hero = hero
+		add_child(p)
+		p.set_physics_process(false)
+		p.facing = Vector2.RIGHT  # 옆을 본다
+		var cam: Camera2D = auto_free(Camera2D.new())
+		add_child(cam)
+		cam.make_current()
+		await get_tree().process_frame
+		var c := cam.get_screen_center_position()
+		p.global_position = c
+		var list: Array = []
+		if with_foe:
+			var e: Enemy = auto_free(ENEMY_SCENE.instantiate())
+			e.data = (ResourceLoader.load(SOLDIER, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData).duplicate()
+			e.data.max_hp = 100000
+			e.target = p
+			add_child(e)
+			e.set_physics_process(false)
+			e.global_position = c + Vector2(-300, -100)
+			list.append(e)
+		var ctx := SkillContext.new()
+		ctx.player = p
+		ctx.world = self
+		ctx.hit_stop_enabled = false
+		ctx.enemy_source = func() -> Array: return list
+		var sk := SkillGrowthData.get_default().scaled_def(hero.kit.charge) as ConstellationSkill
+		ctx.skill = sk
+		var run := sk.cast(ctx, 1.0) as ConstellationSkill.StarChainRun
+		var half := get_viewport().get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * sk.aim_view_margin
+		var last := run.pts[run.pts.size() - 1]
+		if with_foe:
+			assert_vector(last).is_equal_approx((list[0] as Enemy).global_position, Vector2.ONE * 0.01)
+		for q in run.pts:
+			assert_bool(absf(q.x - c.x) <= half.x + 0.01 and absf(q.y - c.y) <= half.y + 0.01) \
+				.override_failure_message("foe=%s 화면 밖: %s" % [with_foe, q]).is_true()
+		run.cancel()
+		cam.queue_free()
+		await get_tree().process_frame
