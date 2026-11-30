@@ -94,6 +94,7 @@ critter_size = 84.0
 bites = 4
 damage = 5
 spread_targets = true
+extra_bites = 4
 max_alive = 4
 flinch = 2
 lifetime = 6.0

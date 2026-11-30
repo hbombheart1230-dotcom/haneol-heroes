@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 사임당 풀벌레 약하게 (시험판 6 "여전히 너무 강력", 사용자 2026-11-30 — 패가 의미 없어지지 않게):
 ##  ① 풀벌레가 서로 다른 적을 고른다 (CritterSkill.spread_targets) — 남는 적이 없으면 가장 가까운 적
-##  ② '날카로운 턱'은 곱(×1.4씩)이 아니라 더하기(처음 피해의 40%씩)  ③ 마릿수 상한(max_alive)은 '한 마리 더'마다 같이 늘어난다
+##  ② '날카로운 턱'은 곱(×1.4씩)이 아니라 더하기(한 장마다 물기 피해 +2)  ③ 마릿수 상한(max_alive)은 '한 마리 더'마다 같이 늘어난다
 
 const HERO_PATH := "res://data/heroes/shin_saimdang.tres"
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
@@ -80,7 +80,9 @@ func _apply(ids: Array) -> HeroData:
 func test_jaw_card_adds_instead_of_multiplying() -> void:
 	var base := (_hero().kit.tap as CritterSkill).damage
 	var three := _apply(["critter_dmg", "critter_dmg", "critter_dmg"]).kit.tap as CritterSkill
-	assert_int(three.damage).is_equal(base + 3 * roundi(base * 0.4))  # ×1.4³(2.74배)가 아니라 +40%씩 (2.2배)
+	var one := _apply(["critter_dmg"]).kit.tap as CritterSkill
+	assert_int(one.damage).is_equal(base + 2)  # 패 글 "물기 피해 +2"
+	assert_int(three.damage).is_equal(base + 3 * 2)  # 겹칠 때마다 +2 (곱 ×1.4³이 아니라)
 
 
 func test_one_more_card_raises_the_cap_too() -> void:
@@ -159,3 +161,83 @@ func test_cards_raise_the_cap_in_real_casts() -> void:
 
 func _alive() -> int:
 	return get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(x: Node) -> bool: return not x.is_queued_for_deletion()).size()
+
+
+## '빠른 붓' (사용자 2026-11-30 안 나 + 가): 부르는 간격(연타 규칙)이 아니라 풀벌레가 20% 빨리 날고 자주 물며 한 번 더 문다.
+func test_quick_card_speeds_critters_not_cooldown() -> void:
+	var d := _hero().kit.tap as CritterSkill
+	var q := _apply(["critter_quick"]).kit.tap as CritterSkill
+	assert_float(q.cooldown).is_equal(d.cooldown)
+	assert_float(q.hit_interval).is_equal_approx(d.hit_interval / 1.2, 0.000001)
+	assert_float(q.speed).is_equal_approx(d.speed * 1.2, 0.001)
+	assert_int(q.bites).is_equal(d.bites + 1)  # 빨리 무니 한 번 더 (사용자 2026-11-30 "모자라면 물기 1번 더")
+
+
+## 사용자 2026-11-30 '다': 화접도 나비는 무는 횟수 패 보너스를 받지 않고 (늘 extra_bites번), 빠른 붓은 최대 2장.
+func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
+	var b := RunBuild.new()
+	b.hero = _hero().duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	for pool in [b.hero.upgrade_pool, b.hero.major_pool]:
+		for u in pool.upgrades:
+			if u.id == &"critter_long" or u.id == &"major_butterflies":
+				b.apply(u)
+			if u.id == &"critter_quick":
+				assert_int(u.max_stacks).is_equal(2)
+	var d := b.hero.kit.tap as CritterSkill
+	assert_int(d.extra_bites).is_equal(4)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = b.hero
+	add_child(p)
+	p.set_physics_process(false)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = self
+	ctx.enemy_source = func() -> Array: return []
+	ctx.skill = d
+	d.cast(ctx, 0.0)
+	var bites: Array = []
+	for c in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		bites.append((c as SummonCritter).bites)
+		c.free()
+	bites.sort()
+	assert_array(bites).is_equal([4, 4, 4, d.bites, d.bites])  # 나비 셋 4번, 부른 둘은 패 보너스 (4 + 1)
+
+
+## 빠른 붓 두 장 + 한 마리 더 (Codex 7743e2a1): 실제로 부른 풀벌레마다 간격 /1.2², 빠르기 ×1.2², 무는 횟수 +2.
+## 간격 바닥: 두 장(최대)이면 처음의 약 0.69배 — 0.3초 밑으로 내려가지 않는다.
+func test_two_quick_cards_on_real_critters() -> void:
+	var base := _hero().kit.tap as CritterSkill
+	var b := RunBuild.new()
+	b.hero = _hero().duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	for u in b.hero.upgrade_pool.upgrades:
+		if u.id == &"critter_quick":
+			b.apply(u)
+			b.apply(u)
+		if u.id == &"critter_more":
+			b.apply(u)
+	var d := b.hero.kit.tap as CritterSkill
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = b.hero
+	add_child(p)
+	p.set_physics_process(false)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = self
+	ctx.enemy_source = func() -> Array: return []
+	ctx.skill = d
+	d.cast(ctx, 0.0)
+	var cs := get_tree().get_nodes_in_group(CritterSkill.GROUP)
+	assert_int(cs.size()).is_equal(base.count + 1)
+	for n in cs:
+		var c := n as SummonCritter
+		assert_float(c.hit_interval).is_equal_approx(base.hit_interval / 1.44, 0.000001)
+		assert_float(c.hit_interval).is_greater(0.3)
+		assert_float(c.speed).is_equal_approx(base.speed * 1.44, 0.001)
+		assert_int(c.bites).is_equal(base.bites + 2)
+		c.free()

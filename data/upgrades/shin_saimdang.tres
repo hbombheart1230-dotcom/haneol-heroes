@@ -85,20 +85,34 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_long_0")])
 [sub_resource type="Resource" id="Mod_critter_quick_0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"cooldown"
+property = &"hit_interval"
 op = 1
-value = 0.8
+value = 0.8333333333333334
+
+[sub_resource type="Resource" id="Mod_critter_quick_1"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"speed"
+op = 1
+value = 1.2
+
+[sub_resource type="Resource" id="Mod_critter_quick_2"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"bites"
+op = 0
+value = 1.0
 
 [sub_resource type="Resource" id="Up_critter_quick"]
 script = ExtResource("2_up")
 id = &"critter_quick"
 title = "풀벌레 · 빠른 붓"
-description = "재사용 대기 -20% (연타 마무리 포함)"
+description = "풀벌레가 20% 더 빨리 날고 자주 물며 한 번 더 문다"
 icon = ExtResource("icon_critter_quick")
 color = Color(0.85, 0.4, 0.55, 1)
-max_stacks = 3
+max_stacks = 2
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_quick_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_quick_0"), SubResource("Mod_critter_quick_1"), SubResource("Mod_critter_quick_2")])
 
 [sub_resource type="Resource" id="Mod_ink_long_0"]
 script = ExtResource("3_mod")

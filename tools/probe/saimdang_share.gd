@@ -16,6 +16,10 @@ const DT := 1.0 / 60.0
 const TIME := 30.0
 const TAP_GAP := 0.2
 const RING := 160.0
+## 한도 = 허수아비 초당 피해 중 풀벌레 몫 (그대로 − 풀벌레 뺀 판). 사용자 2026-11-30: 처음엔 합계(75.5 · 화접도 90)였으나
+## 사임당의 다른 화력·실행 환경이 바뀌면 합계가 흔들려(같은 풀벌레인데 89.1 → 90.2) 풀벌레만 깎이게 되므로 풀벌레 몫으로 본다.
+## 다 모음 ≤ 55.4 (= 75.5 − 20.1), 화접도까지 ≤ 70 (= 90 − 20.1). 탐침이라 실패로 끝내지 않는다.
+const LIMITS := {"all": 55.4, "all+hwa": 70.0}
 
 var world: Node2D
 var _t := 0.0
@@ -34,7 +38,9 @@ func _go() -> void:
 		["more2", ["critter_more", "critter_more"]],
 		["jaw3", ["critter_dmg", "critter_dmg", "critter_dmg"]],
 		["all", ["critter_more", "critter_more", "critter_long", "critter_long", "critter_dmg", "critter_dmg", "critter_dmg",
-			"critter_quick", "critter_quick", "critter_quick"]]]
+			"critter_quick", "critter_quick"]],
+		["all+hwa", ["critter_more", "critter_more", "critter_long", "critter_long", "critter_dmg", "critter_dmg", "critter_dmg",
+			"critter_quick", "critter_quick", "major_butterflies"]]]  # 빠른 붓은 최대 2장 (사용자 2026-11-30)
 	for b in builds:
 		var with: Array = _measure(_build(b[1], true))
 		var without: Array = _measure(_build(b[1], false))
@@ -42,6 +48,9 @@ func _go() -> void:
 			b[0], with[0], without[0], 100.0 * (1.0 - without[0] / maxf(with[0], 0.01)),
 			with[3], without[3], 100.0 * (1.0 - without[3] / maxf(with[3], 0.01)),
 			with[1], without[1], 100.0 * (1.0 - without[1] / maxf(with[1], 0.01)), 100.0 * with[2], 100.0 * without[2]])
+		if LIMITS.has(b[0]):
+			var part: float = with[0] - without[0]
+			print("LIMIT %-7s critter part %.1f / %.1f %s (single %.1f)" % [b[0], part, LIMITS[b[0]], "ok" if part <= LIMITS[b[0]] else "OVER", with[0]])
 	quit()
 
 
