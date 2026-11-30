@@ -45,8 +45,11 @@ var contact := true
 var level := 0
 ## 봇의 4번 기 모으기 (SimCharge, 켬/끔은 SimCharge.ENABLED).
 var charge := SimCharge.new()
-## DODGE가 놓치는 예고 비율 (0 = 다 피함, 0.3 = 셋에 하나는 못 봄: 서툰 사람). 예고마다 한 번 정한다.
+## DODGE가 놓치는 예고 비율 (0 = 다 피함, SLOPPY_MISS = 서툰 사람). 예고마다 한 번 정한다.
 var miss_rate := 0.0
+## 서툰 사람이 놓치는 예고 비율 — 모든 서툰 봇 시험이 이 값을 쓴다. 사용자 2026-12-01: 0.3 → 0.2
+## ("서툰 봇이 사람보다 너무 서툴렀다", 새 보통 기준 '물결 1~4 통과'는 그대로).
+const SLOPPY_MISS := 0.2
 var _missed := {}
 ## 영웅 데이터 경로, 붙는 거리(px), 탭을 시작하는 보스 거리(px). 원거리 영웅은 멀리 선다 (use_hero).
 var hero_path := YI_PATH

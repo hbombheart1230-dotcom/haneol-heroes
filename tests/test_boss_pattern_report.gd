@@ -56,12 +56,12 @@ func test_pattern_report() -> void:
 	for b in BOSSES:
 		for h in HEROES:
 			for s in [11, 23, 37]:
-				for miss in [0.0, 0.3]:
+				for miss in [0.0, BossSim.SLOPPY_MISS]:
 					print(_line("%s %s seed %d %s" % [b, h, s, "dodge" if miss == 0.0 else "sloppy"],
 						await _fight(BOSSES[b], h, s, miss, GrownHeroes.At.BOSS)))
 	for m in MIDS:
 		for s in [11, 23, 37]:
-			for miss in [0.0, 0.3]:
+			for miss in [0.0, BossSim.SLOPPY_MISS]:
 				print(_line("mid %s %s seed %d %s" % [m, MIDS[m], s, "dodge" if miss == 0.0 else "sloppy"],
 					await _fight("res://data/enemies/%s.tres" % m, MIDS[m], s, miss, GrownHeroes.At.MID)))
 	assert_bool(true).is_true()

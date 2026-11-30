@@ -49,7 +49,7 @@ func test_report_table() -> void:
 				var r: Dictionary = await _run(id, s, 0.0)
 				print(RunSim.run_line(tag + " dodge", r))
 				if SLOW:
-					print(RunSim.run_line(tag + " sloppy", await _run(id, s, 0.3)))
+					print(RunSim.run_line(tag + " sloppy", await _run(id, s, BossSim.SLOPPY_MISS)))
 	assert_bool(true).is_true()
 
 
