@@ -210,6 +210,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 		configure.call(e)
 	e.killed.connect(_on_killed)
 	add_child(e)
+	SpawnGrace.hold(self, e)  # 나온 뒤 잠깐 접촉 피해 없음 (바닥 예고 끈 뒤 바로 옆 등장)
 	return e
 
 
@@ -365,6 +366,7 @@ func warn_spawn(d: EnemyData, at: Vector2, elite: bool = false, extra: float = 0
 
 
 func tick(delta: float) -> void:
+	SpawnGrace.tick(self, delta)  # 꺼진 뒤에도 센다: 끄기 직전에 나온 장이 피해 0으로 남지 않게 (Codex 3fdb5715)
 	if not active:
 		return
 	elapsed += delta
