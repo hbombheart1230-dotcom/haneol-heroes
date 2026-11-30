@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/skills/skill_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/shin_saimdang.png" id="card_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/heroes/shin_saimdang_chosen.png" id="select_art"]
 [ext_resource type="Resource" path="res://data/upgrades/shin_saimdang.tres" id="9_upgrades"]
 [ext_resource type="Resource" path="res://data/upgrades/shin_saimdang_major.tres" id="10_major"]
 [ext_resource type="Resource" path="res://assets/sprites/shin_saimdang/shin_saimdang.tres" id="8_sheet"]
@@ -176,6 +177,7 @@ home_stage = &"chochungdo"
 campaign = ExtResource("campaign")
 display_name = "사임당"
 card_art = ExtResource("card_art")
+select_art = ExtResource("select_art")
 select_aura = ExtResource("select_aura")
 portrait = ExtResource("portrait")
 tagline = "수묵의 술사\n그림 속 생명을 깨운다"
