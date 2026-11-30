@@ -49,7 +49,6 @@ static func spawn(a: AutoAttack, from: Vector2, dir: Vector2, d: BasicAttackData
 	p.damage = d.ranged_damage
 	p.speed = d.ranged_speed
 	p.lifetime = d.ranged_lifetime
-	p.to_edge = d.ranged_to_edge
 	p.knockback = d.ranged_knockback
 	p.art = d.proj_art
 	p.art_size = d.proj_size

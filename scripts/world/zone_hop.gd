@@ -256,8 +256,8 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		main.spawner.walk_area = area
 		main.spawner.boss_point = z.boss_at if z.has_boss_at else Vector2.INF  # 우두머리 자리 (한산 대장선 누각 계단 위)
 	if clear_shots:
-		for n in main.find_children("*", "Node2D", true, false):  # 날아가던 탄: 영웅 Projectile(Area2D)·적 EnemyArrow(Node2D, 일제 사격 포함)
-			if n is Projectile or n is EnemyArrow:
+		for n in main.find_children("*", "Area2D", true, false):  # 날아가던 탄 (영웅·적 모두)
+			if n is Projectile:
 				n.queue_free()
 	# 무대 장치를 이 구역 것으로 새로 (ZoneData.hazards, 비면 무대 것): 예고 중이던 포격선이 새 구역에서 터지지 않게,
 	# 첫 구역도 — ZoneLook이 막는 것을 다시 지어 엄폐 기둥이 더한 원이 지워지므로 장치를 다시 세워 원을 되살린다.

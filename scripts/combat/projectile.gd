@@ -6,8 +6,6 @@ extends HitBox2D
 
 @export var speed: float = 700.0
 @export var lifetime: float = 0.8
-## 참이면 lifetime이 다 돼도 화면 안에 있는 동안 계속 난다 (기본 원거리 탄, ScreenCull).
-@export var to_edge: bool = false
 @export var damage: int = 10
 ## 적중 시 진행 방향으로 미는 힘 (0이면 없음).
 @export var knockback: float = 0.0
@@ -99,7 +97,7 @@ static func flow_material() -> ShaderMaterial:
 func _physics_process(delta: float) -> void:
 	position += direction * speed * delta
 	_age += delta
-	if ScreenCull.done(self, global_position, _age, lifetime, to_edge):
+	if _age >= lifetime:
 		queue_free()
 	if wake:
 		_wake_left -= delta

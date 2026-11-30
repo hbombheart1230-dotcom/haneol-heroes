@@ -10,7 +10,6 @@ var step: StepFxData
 var _phase := 0.0
 var _foot := 1.0
 var _dash_from := Vector2.ZERO
-var _input := false
 var _ink: FxLayer
 var _decals: VfxDecals
 var _puffs: SkillVfx
@@ -83,50 +82,29 @@ func _process(delta: float) -> void:
 	if player == null or not is_instance_valid(player):
 		queue_free()
 		return
-	_start_stop()
 	_steps(delta)
 
 
-## 출발 먼지 (뒤로 차고 나감), 달리다 멈출 때 미끄러짐 먼지 + 발소리 한 번 (MoveBodyData와 같은 문턱).
-func _start_stop() -> void:
-	var has_input := player.move_input.length() > 0.1 and not player.walk_locked and not player.cc_guard.rooted()  # 묶이면 선 자세 (PlayerPose와 같음)
-	var was := _input
-	_input = has_input
-	if step == null or player.is_dashing() or player.hero == null or has_input == was:
-		return
-	var md := MoveBodyData.of(player.hero)
-	var v := player.walk_velocity()
-	if has_input:
-		var dir := player.move_input.normalized()
-		_dust(step.start_vfx if step.start_vfx else step.dash_vfx, player.global_position, -dir)
-	elif v.length() > player.move_speed * md.stop_min_ratio:
-		_dust(step.stop_vfx if step.stop_vfx else step.dash_vfx, player.global_position, v.normalized())
-		_sound(1.0)
-
-
-func _sound(pitch: float) -> void:
-	if step and step.step_sfx != &"" and Feedback.instance:
-		Feedback.instance.play(step.step_sfx, 0.08, pitch)
-
-
-## 걸음 먼지·발소리: 달리기 한 바퀴(구운 시트 run 길이) × 지금 동작 배율로 박자를 세어 디딜 때마다 한 번 (왼발·오른발 번갈아).
-## 박자 셈은 MoveBody.step_rate (몸 떠오름과 같은 셈).
+## 걸음 먼지: 달리기 한 바퀴(구운 시트 run 길이) × 지금 동작 배율로 박자를 세어 디딜 때마다 한 번 (왼발·오른발 번갈아).
 func _steps(delta: float) -> void:
-	if step == null or step.step_vfx == null or player.is_dashing() or player.hero == null or player.cc_guard.rooted():
+	if step == null or step.step_vfx == null or player.is_dashing() or player.hero == null:
 		_phase = 0.0
 		return
 	var ratio := player.walk_velocity().length() / maxf(player.move_speed, 1.0)
 	if ratio < step.min_speed:
 		_phase = 0.0
 		return
+	var sheet := player.hero.sprite_sheet
+	var i := sheet.anim_names.find("run") if sheet else -1
+	var ok := i >= 0 and i < sheet.frame_counts.size() and i < sheet.fps.size()
+	var cycle := sheet.frame_counts[i] / maxf(sheet.fps[i], 1.0) if ok else 0.5
 	var view := player.get_node_or_null("PlayerView")
 	var speed: float = view.call("run_anim_speed") if view and view.has_method("run_anim_speed") else 1.0
-	_phase += delta * MoveBody.step_rate(player.hero, speed, MoveBodyData.of(player.hero).steps_per_cycle)
+	_phase += delta * speed * maxf(step.steps_per_cycle, 1) / maxf(cycle, 0.05)
 	if _phase >= 1.0:
 		_phase -= 1.0
 		_foot = -_foot
 		var v := player.walk_velocity().normalized()
 		var at := player.global_position + v.orthogonal() * step.foot_side * _foot
 		_dust(step.step_vfx, at, -v)
-		_sound(step.step_pitch.x if _foot < 0.0 else step.step_pitch.y)
 
