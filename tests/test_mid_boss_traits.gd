@@ -165,7 +165,7 @@ func test_difficulty_level_sets_trait_count() -> void:
 	# 난이도 틀(B1)의 RunConfig.difficulty_level을 읽는다: 칸이 없거나 음수면 보통, 0 보통·1 어려움·2 지옥.
 	var m := _Main.new()
 	assert_int(MidBossTraits.level_of(m)).is_equal(0)
-	m.run_config = RunConfig.new()  # 아직 칸이 없는 판도 보통
+	m.run_config = RunConfig.new()  # 판 시작 전(-1, 고른 난이도를 아직 안 채움)은 보통
 	assert_int(MidBossTraits.level_of(m)).is_equal(0)
 	var rc := _Rc.new()
 	m.run_config = rc
@@ -182,14 +182,19 @@ func test_difficulty_level_sets_trait_count() -> void:
 
 
 func test_stage_apply_hands_traits_to_spawner_by_level() -> void:
+	# 진짜 RunConfig.difficulty_level (난이도 틀 B1)과 난이도 데이터(보통·어려움·지옥의 level)로.
 	var m: _StageMain = auto_free(_StageMain.new())
 	m.spawner = auto_free(EnemySpawner.new())
-	var rc := _Rc.new()
+	var rc := RunConfig.new()
+	rc.difficulty_level = (load("res://data/difficulty/normal.tres") as DifficultyData).level
 	m.run_config = rc
 	var st := StageTheme.new()
 	StageApply.stage(m, st)
 	assert_object(m.spawner.mid_traits).is_null()
-	rc.difficulty_level = 2
+	rc.difficulty_level = (load("res://data/difficulty/hard.tres") as DifficultyData).level
+	StageApply.stage(m, st)
+	assert_int(m.spawner.mid_traits.count).is_equal(1)
+	rc.difficulty_level = (load("res://data/difficulty/hell.tres") as DifficultyData).level
 	StageApply.stage(m, st)
 	assert_int(m.spawner.mid_traits.count).is_equal(2)
 
