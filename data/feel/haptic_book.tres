@@ -1,0 +1,135 @@
+[gd_resource type="Resource" script_class="HapticBook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/haptic_book.gd" id="1_book"]
+[ext_resource type="Script" path="res://scripts/data/haptic_cue.gd" id="2_cue"]
+[ext_resource type="Script" path="res://scripts/data/haptic_pattern.gd" id="3_pat"]
+
+[sub_resource type="Resource" id="kill_a"]
+script = ExtResource("3_pat")
+label = "징-징"
+ms = PackedInt32Array(18, 18)
+amp = PackedFloat32Array(0.45, 0.3)
+gap_ms = PackedInt32Array(70)
+
+[sub_resource type="Resource" id="kill_b"]
+script = ExtResource("3_pat")
+label = "툭"
+ms = PackedInt32Array(10)
+amp = PackedFloat32Array(0.55)
+gap_ms = PackedInt32Array()
+
+[sub_resource type="Resource" id="kill"]
+script = ExtResource("2_cue")
+id = &"kill"
+label = "잡몹 처치"
+choice_a = SubResource("kill_a")
+choice_b = SubResource("kill_b")
+
+[sub_resource type="Resource" id="counter_a"]
+script = ExtResource("3_pat")
+label = "칭!"
+ms = PackedInt32Array(8, 30)
+amp = PackedFloat32Array(1.0, 0.6)
+gap_ms = PackedInt32Array(35)
+
+[sub_resource type="Resource" id="counter_b"]
+script = ExtResource("3_pat")
+label = "칭-칭"
+ms = PackedInt32Array(10, 10)
+amp = PackedFloat32Array(0.9, 0.9)
+gap_ms = PackedInt32Array(55)
+
+[sub_resource type="Resource" id="counter"]
+script = ExtResource("2_cue")
+id = &"counter"
+label = "반격 성공"
+choice_a = SubResource("counter_a")
+choice_b = SubResource("counter_b")
+
+[sub_resource type="Resource" id="dash_a"]
+script = ExtResource("3_pat")
+label = "스"
+ms = PackedInt32Array(6)
+amp = PackedFloat32Array(0.3)
+gap_ms = PackedInt32Array()
+
+[sub_resource type="Resource" id="dash_b"]
+script = ExtResource("3_pat")
+label = "스륵"
+ms = PackedInt32Array(10, 6)
+amp = PackedFloat32Array(0.25, 0.18)
+gap_ms = PackedInt32Array(40)
+
+[sub_resource type="Resource" id="dash"]
+script = ExtResource("2_cue")
+id = &"dash"
+label = "내닫기"
+choice_a = SubResource("dash_a")
+choice_b = SubResource("dash_b")
+
+[sub_resource type="Resource" id="finisher_a"]
+script = ExtResource("3_pat")
+label = "쿵-쿠-쿡"
+ms = PackedInt32Array(30, 20, 12)
+amp = PackedFloat32Array(0.9, 0.6, 0.4)
+gap_ms = PackedInt32Array(60, 60)
+
+[sub_resource type="Resource" id="finisher_b"]
+script = ExtResource("3_pat")
+label = "딱-쿵"
+ms = PackedInt32Array(12, 60)
+amp = PackedFloat32Array(1.0, 0.8)
+gap_ms = PackedInt32Array(50)
+
+[sub_resource type="Resource" id="finisher"]
+script = ExtResource("2_cue")
+id = &"finisher"
+label = "정예·우두머리 처치"
+choice_a = SubResource("finisher_a")
+choice_b = SubResource("finisher_b")
+
+[sub_resource type="Resource" id="skill_a"]
+script = ExtResource("3_pat")
+label = "탁-쿵"
+ms = PackedInt32Array(10, 25)
+amp = PackedFloat32Array(0.6, 0.7)
+gap_ms = PackedInt32Array(35)
+
+[sub_resource type="Resource" id="skill_b"]
+script = ExtResource("3_pat")
+label = "쿠웅"
+ms = PackedInt32Array(40)
+amp = PackedFloat32Array(0.6)
+gap_ms = PackedInt32Array()
+
+[sub_resource type="Resource" id="skill"]
+script = ExtResource("2_cue")
+id = &"skill"
+label = "기술 내리꽂음"
+choice_a = SubResource("skill_a")
+choice_b = SubResource("skill_b")
+
+[sub_resource type="Resource" id="hurt_a"]
+script = ExtResource("3_pat")
+label = "퍽-윽"
+ms = PackedInt32Array(40, 15)
+amp = PackedFloat32Array(0.7, 0.4)
+gap_ms = PackedInt32Array(60)
+
+[sub_resource type="Resource" id="hurt_b"]
+script = ExtResource("3_pat")
+label = "드르륵"
+ms = PackedInt32Array(20, 20, 20)
+amp = PackedFloat32Array(0.8, 0.8, 0.8)
+gap_ms = PackedInt32Array(35, 35)
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("2_cue")
+id = &"hurt"
+label = "내가 맞음"
+choice_a = SubResource("hurt_a")
+choice_b = SubResource("hurt_b")
+
+[resource]
+script = ExtResource("1_book")
+cues = Array[ExtResource("2_cue")]([SubResource("kill"), SubResource("counter"), SubResource("dash"), SubResource("finisher"), SubResource("skill"), SubResource("hurt")])

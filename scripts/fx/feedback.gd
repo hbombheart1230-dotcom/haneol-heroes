@@ -209,6 +209,7 @@ func music_playing() -> bool:
 func _on_skill_cast(slot: SkillCaster.Slot, hits: int) -> void:
 	var def := skill_caster.def_of(slot) if skill_caster else null
 	ImpactFx.skill_accent(self, slot, hits, skill_caster.last_charge if skill_caster else 0.0)
+	if slot == SkillCaster.Slot.COUNTER and hits > 0: HapticPlayer.cue(self, &"counter")  # 반격 성공
 	if def and def.sfx != &"":  # 기술마다 정한 소리 (세종·사임당 = 마법)
 		play(def.sfx, 0.0)
 		add_trauma(skill_trauma_for(slot, hits))
@@ -283,7 +284,7 @@ func haptic(ms: int, amplitude: float) -> bool:
 ## 기술이 내리꽂는 순간 짧은 진동.
 static func impact_haptic() -> void:
 	if instance:
-		instance.haptic(instance.feel.haptic_impact_ms, instance.feel.haptic_impact_amp)
+		HapticPlayer.cue(instance, &"skill", instance.feel.haptic_impact_ms, instance.feel.haptic_impact_amp)
 
 
 ## 기술 이펙트 터뜨리기 (Feedback이 없으면 아무 일도 안 함 → 테스트 안전).
@@ -364,7 +365,7 @@ func _on_enemy_died(e: Enemy, dir: Vector2, last_damage: int, posed: bool = fals
 	if finisher:
 		play(&"confirm_kill", 0.0)
 		play(&"gugak_kill", 0.0)  # 국악 북·징 (파일이 있을 때만)
-		haptic(feel.haptic_finisher_ms, feel.haptic_finisher_amp)
+		HapticPlayer.cue(self, &"finisher", feel.haptic_finisher_ms, feel.haptic_finisher_amp)
 		add_trauma(feel.finisher_trauma, dir)
 		kick(dir, feel.finisher_kick_px)
 		if is_inside_tree():
@@ -372,6 +373,7 @@ func _on_enemy_died(e: Enemy, dir: Vector2, last_damage: int, posed: bool = fals
 			ImpactFx.finisher(self)  # 확대·흰 번쩍임 (B7)
 		return
 	add_trauma(feel.kill_trauma, dir)
+	HapticPlayer.cue(self, &"kill")  # 잡몹 처치: 지금(설정 0)은 진동 없음
 	kick(dir, feel.kill_kick_px)
 	var now := Time.get_ticks_msec() / 1000.0
 	# 돌진 타격 처치는 멈추지 않는다 (지나가며 베기). 칼 박힘 중에도 처치 멈춤은 건다
@@ -390,4 +392,4 @@ static func player_hurt() -> void:
 	if instance:
 		instance.play(&"hurt", 0.0)
 		instance.add_trauma(instance.feel.hurt_trauma)
-		instance.haptic(instance.feel.haptic_hurt_ms, instance.feel.haptic_hurt_amp)
+		HapticPlayer.cue(instance, &"hurt", instance.feel.haptic_hurt_ms, instance.feel.haptic_hurt_amp)
