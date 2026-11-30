@@ -3,6 +3,7 @@
   "model": "res://assets/models/meshy/cc_frog/animated.glb",
   "ortho_size": 2.7,
   "frame": 224,
+  "live3d_render_scale": 2.0,
   "style": "ink",
   "ink": {
     "inner_line": 0.0,
@@ -31,7 +32,15 @@
       "src": "Axe Spin Attack",
       "frames": 6,
       "fps": 10.0,
-      "loop": false
+      "loop": false,
+      "times": [
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        2.5
+      ]
     },
     {
       "key": "hit",
@@ -45,7 +54,15 @@
       "src": "Charged Slash",
       "frames": 6,
       "fps": 10.0,
-      "loop": false
+      "loop": false,
+      "times": [
+        0.0,
+        0.44,
+        0.88,
+        1.32,
+        1.76,
+        2.2
+      ]
     }
   ]
 }

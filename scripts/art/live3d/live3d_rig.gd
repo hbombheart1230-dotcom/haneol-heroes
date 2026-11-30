@@ -20,8 +20,20 @@ var _speed: float = 1.0
 var _seek: float = -1.0
 
 
+## 모델 장면을 읽어 만든다. 못 읽거나(깨진 파일) 3D 노드가 아니면 null (부르는 쪽이 구운 그림으로 남는다, Codex fc6f2286).
+static func load_model(path: String) -> Node3D:
+	var ps := load(path) as PackedScene if ResourceLoader.exists(path) else null
+	var n: Node = ps.instantiate() if ps and ps.can_instantiate() else null
+	if n is Node3D:
+		return n
+	if n:
+		n.free()
+	return null
+
+
 ## durations: 동작 키 → 초 (구운 시트와 같은 길이). own_world = false면 부모 세계를 같이 쓴다 (성능 비교용).
-func setup(d: Live3DHeroData, durations: Dictionary) -> void:
+## model: 미리 load_model로 만든 모델 (비면 여기서 읽는다).
+func setup(d: Live3DHeroData, durations: Dictionary, model: Node3D = null) -> void:
 	data = d
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(roundi(d.frame * d.render_scale), roundi(d.frame * d.render_scale))
@@ -35,7 +47,8 @@ func setup(d: Live3DHeroData, durations: Dictionary) -> void:
 	_add_lights(world, d.light)
 	pivot = Node3D.new()
 	world.add_child(pivot)
-	var model: Node3D = (load(d.model_path) as PackedScene).instantiate()
+	if model == null:
+		model = (load(d.model_path) as PackedScene).instantiate()
 	pivot.add_child(model)
 	if not d.rigid.is_empty():  # 무기 손뼈 고정 (시험: 굽기 도구 것을 그대로, 실제 전환 땐 가져오기 단계로)
 		load("res://tools/bake/rigid_weapon.gd").apply(model, d.rigid)
