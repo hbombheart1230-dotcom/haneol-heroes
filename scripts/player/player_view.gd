@@ -325,7 +325,8 @@ func hurt_tint(tint: Color) -> Color:
 func run_anim_speed() -> float:
 	var ratio := player.walk_velocity().length() / maxf(player.move_speed, 1.0)
 	var feel := Feedback.feel_data()
-	return clampf(ratio, feel.run_anim_min, feel.run_anim_max)
+	var k := player.hero.run_anim_scale if player.hero else 1.0  # 영웅마다 보폭 맞춤 (발이 땅에 붙게, F3)
+	return clampf(ratio, feel.run_anim_min, feel.run_anim_max) * k
 
 
 func _physics_process(delta: float) -> void:

@@ -111,8 +111,10 @@ func test_flick_from_rest_still_dashes() -> void:
 
 
 func test_heroes_move_faster_and_tap_buffer_covers_hand_gap() -> void:
-	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+	# 사용자 결정 F2 값 그대로: 이동 +15% (351·305·339·339), 평타 직후 탭 기억 영웅별 (0.3·0.75·0.45·0.65)
+	var want := {"yi_sun_sin": [351.0, 0.3], "gwanggaeto": [305.0, 0.75], "sejong": [339.0, 0.45], "shin_saimdang": [339.0, 0.65]}
+	for id in want:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
-		assert_float(h.move_speed).override_failure_message(id).is_greater_equal(300.0)
-		assert_float(h.kit.tap_buffer).override_failure_message(id).is_greater_equal(0.3)
+		assert_float(h.move_speed).override_failure_message(id).is_equal(want[id][0])
+		assert_float(h.kit.tap_buffer).override_failure_message(id).is_equal_approx(want[id][1], 0.0001)
 	assert_float((load("res://data/enemies/feel/boss_chase_dash.tres") as ChaseDashData).cooldown).is_equal(2.8)

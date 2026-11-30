@@ -4,6 +4,7 @@ extends Node2D
 ## 링(해룡참 물결), 선(파도격 검기 잔상), 타격 불꽃을 짧게 그린다.
 
 var _fx: Array[Dictionary] = []
+var _shown := false  # 지난 프레임에 그린 것이 있었는지 (비운 뒤 한 번 지우기)
 ## 0이 아니면 다음 피해 숫자를 이 열쇠(적 id)의 숫자에 더한다 (WaveRake가 타 직전에 넣고 바로 지운다: 다다닥 쌓이는 합산 숫자).
 static var stack_key: int = 0
 ## 패 고르기 화면이 떠 있는 동안 피해 숫자·글자를 그리지 않는다 (SealChoice).
@@ -129,9 +130,17 @@ func number_count() -> int:
 
 
 func _process(delta: float) -> void:
-	for f in _fx:
+	if _fx.is_empty():  # 비어 있으면 아무것도 만들지 않는다 (프레임마다 새 배열을 만들던 것, Codex 533d381d) — 비운 뒤 한 번만 지운다
+		if _shown:
+			_shown = false
+			queue_redraw()
+		return
+	for i in range(_fx.size() - 1, -1, -1):  # 거꾸로 돌며 제자리에서 지우기
+		var f: Dictionary = _fx[i]
 		f["t"] = float(f["t"]) + delta
-	_fx = _fx.filter(func(f: Dictionary) -> bool: return float(f["t"]) < float(f["dur"]))
+		if float(f["t"]) >= float(f["dur"]):
+			_fx.remove_at(i)
+	_shown = true
 	queue_redraw()
 
 

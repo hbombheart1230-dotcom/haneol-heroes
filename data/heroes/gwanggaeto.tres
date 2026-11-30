@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_look/gwanggaeto.tres" id="dash_look"]
 [ext_resource type="Resource" path="res://data/heroes/dash_dir/gwanggaeto.tres" id="dash_dir"]
 [ext_resource type="Resource" path="res://data/heroes/guard/gwanggaeto.tres" id="swing_guard"]
+[ext_resource type="Resource" path="res://data/heroes/dash_trail/gwanggaeto.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/gwanggaeto.tres" id="select_aura"]
 [sub_resource type="Resource" id="Attack_gw"]
@@ -217,6 +218,7 @@ max_dash_charges = 2
 dash_recharge_time = 1.4
 shadow_scale = 1.3
 shadow_alpha = 0.42
+run_anim_scale = 0.62
 land_squash = Vector2(1.18, 0.8)
 land_time = 0.16
 land_hold = 0.07
@@ -235,6 +237,7 @@ major_pool = ExtResource("10_major")
 level_up = ExtResource("lv_up")
 dash_style = ExtResource("dash_style")
 dash_look = ExtResource("dash_look")
+dash_trail = ExtResource("dash_trail")
 dash_dir = ExtResource("dash_dir")
 charge_marker = ExtResource("charge_marker")
 hit_sfx = Array[StringName]([&"mat_fire", &"mat_blunt"])

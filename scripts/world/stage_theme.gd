@@ -100,3 +100,5 @@ extends Resource
 ## 시작 위치 주변은 비워 둔다 (px).
 @export var clear_radius: float = 260.0
 @export var seed: int = 395
+## 발밑 흔적: 걸음 먼지·내닫기 출발·도착 먼지 (그 바닥에 맞게, PlayerGroundFx). 비면 없음.
+@export var step_fx: StepFxData
