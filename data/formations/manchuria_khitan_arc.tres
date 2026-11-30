@@ -17,6 +17,6 @@ move_time = 2.0
 stop_range = 380.0
 kite_band = 70.0
 halt_time = 0.35
-reload_time = 2.4
+reload_time = 2.8
 form_time = 0.5
 xp_mult = 0.75
