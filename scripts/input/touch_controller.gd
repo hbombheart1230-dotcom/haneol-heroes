@@ -6,6 +6,9 @@ extends Node
 ## - 버튼 켜기/끄기 토글: 화면 오른쪽 위
 ## _unhandled_input을 쓰므로 UI가 먼저 소비한 터치는 여기로 오지 않는다.
 
+## 장면에서 찾는 무리 (SealChoice가 열릴 때 기다리던 발동을 버리려고 찾는다).
+const GROUP := &"touch_controller"
+
 @export var player: Player
 @export var skill_caster: SkillCaster
 ## 이동 손가락 제스처로 스킬 사용 (한 손 조작).
@@ -34,6 +37,10 @@ var _cancel_wait := -1.0
 var _cancel_index := -1
 var _cancel_time := 0.0
 var _focused := true
+
+
+func _init() -> void:
+	add_to_group(GROUP)
 
 
 func _ready() -> void:

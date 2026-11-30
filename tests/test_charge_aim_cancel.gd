@@ -183,9 +183,12 @@ func test_canceled_touch_is_release_by_user_decision_1130() -> void:
 		assert_array(casts).is_empty()  # 바로는 아님: 앱 전환 취소인지 잠깐 본다
 		for i in 4:
 			_frame(null)
-		_cancel_touch(AT + Vector2(60, 0))  # 기다리는 중 같은 취소가 또 옴: 기다림 그대로
+		_cancel_touch(AT + Vector2(60, 0))  # 기다리는 중 같은 취소가 또 옴: 기다림 그대로 (다시 시작하지 않는다)
 		assert_array(casts).is_empty()
-		for i in 15:
+		for i in 7:  # 첫 취소 뒤 11프레임 (0.15초 = 9~10프레임에 나감). 다시 시작했다면 4 + 9 = 13프레임 전엔 안 나간다
+			_frame(null)
+		assert_int(casts.count(SkillCaster.Slot.CHARGE)).override_failure_message("%s: wait restarted %s" % [id, casts]).is_equal(1)
+		for i in 8:
 			_frame(null)
 		_cancel_touch(AT + Vector2(60, 0))  # 끝난 뒤에 또 와도
 		for i in 15:
@@ -303,8 +306,30 @@ func test_zone_hop_drops_the_pending_release() -> void:
 
 
 ## 경지 오름 고르기가 열리면 기다리던 발동을 버린다: 고른 뒤 늦게 나가지 않는다.
+## SealChoice.open()을 실제로 불러: 장면의 TouchController를 찾아 기다림을 버린 뒤 멈춘다. 닫고 나서도 나가지 않는다.
 func test_seal_choice_open_drops_the_pending_release() -> void:
-	assert_str(FileAccess.get_file_as_string("res://scripts/world/seal_choice.gd")).contains("tc.drop_pending_release()")
+	for id in HEROES:
+		_setup(id)
+		_hold_to_charge()
+		_cancel_touch(AT)
+		assert_float(ctrl._cancel_wait).is_greater(0.0)  # 기다리는 중
+		add_child(ctrl)  # 장면 안 (TouchController.GROUP)
+		var sc: SealChoice = auto_free(SealChoice.new())
+		add_child(sc)
+		var u := UpgradeDef.new()
+		u.id = &"a"
+		var ups: Array[UpgradeDef] = [u]
+		sc.open(ups, Vector2.ZERO, false, {})
+		assert_bool(get_tree().paused).is_true()
+		assert_float(ctrl._cancel_wait).is_less(0.0)
+		sc.close()
+		assert_bool(get_tree().paused).is_false()
+		for i in 20:
+			_frame(null)
+		assert_array(casts).override_failure_message(id).is_empty()
+		assert_bool(caster.is_gesture_charging()).is_false()
+		remove_child(ctrl)
+		remove_child(sc)
 
 
 func _cancel_touch(p: Vector2) -> void:
