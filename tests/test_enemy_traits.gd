@@ -41,13 +41,43 @@ func test_empty_traits_is_noop() -> void:
 	assert_int(d.active_traits(1).size()).is_equal(1)
 
 
-func test_shipped_enemies_run_no_traits_at_normal() -> void:
-	# 보통 영향 0: 적 데이터에 성질이 달려 있어도 보통(0)에서는 어느 것도 켜지지 않는다 (min_level 1 이상).
+## 보통 후반 성질 (사용자 결정 2026-11-30): 전장마다 1개만 보통 물결 5부터. 그 전 물결·모르는 물결(0)은 지금 그대로.
+const LATE := {
+	"waegun_heavy": "hansan_shield", "chaser": "manchuria_drive",
+	"jurchen_soldier": "gyeongbok_outer_ring", "cc_mouse": "chochungdo_burrow",
+}
+
+
+func test_shipped_enemies_run_no_traits_at_normal_before_late_waves() -> void:
 	for path in DirAccess.get_files_at("res://data/enemies"):
 		if path.ends_with(".tres"):
 			var e := load("res://data/enemies/" + path) as EnemyData
 			if e:
-				assert_array(e.active_traits(0)).override_failure_message(path).is_empty()
+				for wave in [0, 1, 2, 3, 4]:
+					assert_array(e.active_traits(0, wave)).override_failure_message("%s wave %d" % [path, wave]).is_empty()
+
+
+func test_normal_late_waves_turn_on_exactly_one_trait_per_stage() -> void:
+	var seen := {}
+	for path in DirAccess.get_files_at("res://data/enemies"):
+		if path.ends_with(".tres"):
+			var e := load("res://data/enemies/" + path) as EnemyData
+			if e:
+				for wave in [5, 6]:
+					for t in e.active_traits(0, wave):
+						seen[String(t.id)] = true
+				assert_int(e.active_traits(0, 5).size()).override_failure_message(path).is_less_equal(1)
+	var want := {}
+	for k in LATE:
+		want[LATE[k]] = true
+	assert_dict(seen).is_equal(want)
+
+
+func test_hard_and_hell_unchanged_by_late_field() -> void:
+	var d := EnemyData.new()
+	d.traits = [SCATTER]
+	assert_int(d.active_traits(1, 0).size()).is_equal(1)
+	assert_int(d.active_traits(2, 3).size()).is_equal(1)
 
 
 func test_trait_data_labels_are_korean() -> void:
