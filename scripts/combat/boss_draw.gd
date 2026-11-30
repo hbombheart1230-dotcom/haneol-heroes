@@ -35,7 +35,8 @@ static func level_of(m: Object) -> int:
 
 
 ## 묶음에서 n개 (씨앗 고정, 제어 상한·금지 짝을 지킨다). 묶음이 작아 다 못 채우면 채운 만큼.
-static func pick(pool: BossDrawPool, n: int, seed: int) -> Array[EnemyAttackData]:
+## base: 보스 바탕 공격 (뽑기 아닌 것). 그 draw_tags와도 금지 짝이면 뽑지 않는다 (바탕 장치 ↔ 뽑기, 0.4.4).
+static func pick(pool: BossDrawPool, n: int, seed: int, base: Array = []) -> Array[EnemyAttackData]:
 	var out: Array[EnemyAttackData] = []
 	if pool == null or n <= 0:
 		return out
@@ -50,13 +51,13 @@ static func pick(pool: BossDrawPool, n: int, seed: int) -> Array[EnemyAttackData
 	for s in order:
 		if out.size() >= n:
 			break
-		if s is EnemyAttackData and allowed(pool, out, s):
+		if s is EnemyAttackData and allowed(pool, out, s, base):
 			out.append(s)
 	return out
 
 
-## chosen에 s를 더해도 되나: 같은 기술 아님, 제어 상한, 금지 짝.
-static func allowed(pool: BossDrawPool, chosen: Array, s: EnemyAttackData) -> bool:
+## chosen에 s를 더해도 되나: 같은 기술 아님, 제어 상한, 금지 짝 (뽑은 것끼리, 그리고 바탕 공격 base와도).
+static func allowed(pool: BossDrawPool, chosen: Array, s: EnemyAttackData, base: Array = []) -> bool:
 	if s in chosen:
 		return false
 	if "control" in s.draw_tags:
@@ -66,7 +67,27 @@ static func allowed(pool: BossDrawPool, chosen: Array, s: EnemyAttackData) -> bo
 	for c in chosen:
 		if forbidden_pair(pool, c, s):
 			return false
+	for b in base:
+		if b is EnemyAttackData and not b.draw_tags.is_empty() and forbidden_pair(pool, b, s):
+			return false
 	return true
+
+
+## 보스 바탕 공격 (바탕·단계 patterns와 그 이어치기, 뽑기 기술 빼고): 바탕 장치의 draw_tags를 뽑기 금지 짝에 쓴다.
+static func base_attacks(boss: EnemyData) -> Array[EnemyAttackData]:
+	var out: Array[EnemyAttackData] = []
+	var lists: Array = [boss.patterns]
+	for ph in boss.phases:
+		if ph:
+			lists.append(ph.patterns)
+	for list in lists:
+		for a in list:
+			var x: EnemyAttackData = a
+			while x and not out.has(x):
+				if x.draw_name == "":
+					out.append(x)
+				x = x.follow_up
+	return out
 
 
 static func forbidden_pair(pool: BossDrawPool, a: EnemyAttackData, b: EnemyAttackData) -> bool:
@@ -87,7 +108,7 @@ static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0) -> En
 	var feel := boss.boss_feel
 	var picks: Array[EnemyAttackData] = []
 	if feel.draw_pool:
-		picks = pick(feel.draw_pool, n if n >= 0 else draws_for(feel.draw_pool, level), seed)
+		picks = pick(feel.draw_pool, n if n >= 0 else draws_for(feel.draw_pool, level), seed, base_attacks(boss))
 	var extra := feel.extra_phase if feel.extra_phase and level >= feel.extra_phase_from else null
 	if picks.is_empty() and extra == null:
 		return boss
