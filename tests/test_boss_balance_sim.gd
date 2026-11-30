@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 영웅 넷 × 보스 넷 = 16조합 보스전 길이 균형 (tests/boss_sim.gd, 결정적): 어느 영웅이 어느 무대에 가도
-## "예고를 보고 피하며 틈에 침"이 약 40~50초. 서툰 사람(예고 30% 놓침) 승률은 보고용 (0.4.4부터 단언 없음).
+## "예고를 보고 피하며 틈에 침"이 약 40~50초. 서툰 사람(예고 30% 놓침) 승률은 보고용.
 ## 영웅은 자기 무대 물결을 성장과 함께 거쳐 온 사본 (tests/grown_heroes.gd: 레벨 12~14, 패, 기술 성장 — 사용자: "우두머리 너무 쉬워").
 ## 영웅마다 보스 체력 배율(HeroData.boss_hp_mult)이 화력 차이를 메운다. 난이도 단계(DifficultyCurve)와 곱해도 깨지지 않는지도 본다.
 ## 결과는 로그([boss-balance])에 표로 남긴다. 무대 주인 영웅의 조합도 여기서 본다 (test_stage_boss_sim은 가만히 지는 것만).
@@ -31,8 +31,8 @@ const WIN_MIN := 40.0
 const WIN_MAX := 50.0
 const SEED_MIN := 25.0
 const SEED_MAX := 70.0
-## 서툰 사람 승률은 0.4.4부터 보고만 한다 (0.4.3 가지는 하한 0.5 단언 그대로). 새 보통은 서툰 사람이 후반·우두머리에서
-## 일부러 지기를 바란다 (b6_plan 3.1: 물결 5·6 + 우두머리에서 2~4/6 짐) — 그 문은 한 판 전체 test_normal_late_sim이 맡는다.
+## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율.
+const SLOPPY_MIN_RATE := 0.5
 
 
 func before() -> void:
@@ -139,8 +139,8 @@ func test_sixteen_matchups_last_about_the_same() -> void:
 			rows.append("[boss-balance] %-10s %-14s dodge %4.1f~%4.1fs (mean %4.1f)  sloppy %d/%d, damage %s, minions %.2f, stun %.0f%%, lock %.1fs, chase %d, took %d" % [boss, hero, times.min(), times.max(), mean, wins, SEEDS.size(), str(hurt), mins, stun_max * 100.0, lock_max, chase, took])
 	for line in rows:
 		print(line)
-	if SLOPPY:  # 보고만 (단언은 피하는 봇 전승·씨앗 평균 길이 둘)
-		print("[boss-balance] sloppy total %d/%d (%.0f%%) — 0.4.4 보고용" % [sloppy_wins, sloppy_runs, 100.0 * sloppy_wins / maxf(sloppy_runs, 1)])
+	if SLOPPY:
+		assert_float(float(sloppy_wins) / sloppy_runs).is_greater_equal(SLOPPY_MIN_RATE)
 
 
 ## 같은 공격 연속 없음 (군령 이어치기 제외) · 보스 공격 간격 7초 미만 (막힘 없음) · 부하 3 이하.
