@@ -15,6 +15,10 @@ extends Resource
 @export var elite_when_left: int = -1
 ## 비어 있지 않으면 정예 자리에 이 적들이 한꺼번에 나온다 (중간 우두머리 무리: 돌격·원거리·지원). 비면 무대의 정예 하나.
 @export var elite_group: Array[EnemyData] = []
+## 무리 중 늦게 오는 쪽 (부르는 쪽): 먼저 온 무리(elite_group)의 남은 체력 합이 elite_late_hp 이하가 되거나 다 쓰러지면 나온다.
+## 그때까지 물결은 끝나지 않는다. 사용자 2026-12-01 ("추천대로"): 셋이 한꺼번에 오면 서툰 사람이 물결 3에서 쓰러졌다.
+@export var elite_late: Array[EnemyData] = []
+@export_range(0.0, 1.0, 0.05) var elite_late_hp: float = 0.5
 ## 끄면 이 물결은 근접 잡몹 수 배율(WaveSetData.melee_count_mult)을 받지 않는다 (첫 물결을 가볍게 여는 무대).
 @export var swarm: bool = true
 ## 대형 묶음 (FormationData): formation_after[i]마리가 나온 뒤 formations[i]가 한꺼번에 선다 (없으면 0, 물결 처음).

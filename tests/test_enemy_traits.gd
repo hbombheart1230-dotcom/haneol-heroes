@@ -43,7 +43,7 @@ func test_empty_traits_is_noop() -> void:
 
 ## 보통 후반 성질 (사용자 결정 2026-11-30): 전장마다 1개만 보통 물결 5부터. 그 전 물결·모르는 물결(0)은 지금 그대로.
 const LATE := {
-	"waegun_heavy": "hansan_shield", "chaser": "manchuria_drive",
+	"waegun_heavy": "hansan_shield", "chaser": "manchuria_scatter",
 	"jurchen_soldier": "gyeongbok_outer_ring", "cc_mouse": "chochungdo_burrow",
 }
 
@@ -53,7 +53,7 @@ func test_shipped_enemies_run_no_traits_at_normal_before_late_waves() -> void:
 		if path.ends_with(".tres"):
 			var e := load("res://data/enemies/" + path) as EnemyData
 			if e:
-				for wave in [0, 1, 2, 3, 4]:
+				for wave in [0, 1, 2, 3, 4, 5]:  # 물결 일곱 (4물결을 둘로, 2026-12-01): 보통 후반 성질은 6·7물결
 					assert_array(e.active_traits(0, wave)).override_failure_message("%s wave %d" % [path, wave]).is_empty()
 
 
@@ -63,10 +63,10 @@ func test_normal_late_waves_turn_on_exactly_one_trait_per_stage() -> void:
 		if path.ends_with(".tres"):
 			var e := load("res://data/enemies/" + path) as EnemyData
 			if e:
-				for wave in [5, 6]:
+				for wave in [6, 7]:
 					for t in e.active_traits(0, wave):
 						seen[String(t.id)] = true
-				assert_int(e.active_traits(0, 5).size()).override_failure_message(path).is_less_equal(1)
+				assert_int(e.active_traits(0, 6).size()).override_failure_message(path).is_less_equal(1)
 	var want := {}
 	for k in LATE:
 		want[LATE[k]] = true

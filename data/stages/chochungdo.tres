@@ -72,16 +72,27 @@ first_count = 6
 max_alive = 8
 elite_last = true
 elite_when_left = 2
-elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mantis"), ExtResource("e_hopper_captain"), ExtResource("e_beetle_drummer")])
+elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mantis"), ExtResource("e_hopper_captain")])
+elite_late = Array[ExtResource("3_enemy")]([ExtResource("e_beetle_drummer")])
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mantis_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle")])
 first_count = 14
 max_alive = 14
 elite_last = false
-formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form"), ExtResource("f_form")])
-formation_after = PackedInt32Array(8, 26, 44)
+formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
+formation_after = PackedInt32Array(8)
+
+
+[sub_resource type="Resource" id="Wave_4b"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mantis_captain")])
+first_count = 14
+max_alive = 14
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+formation_after = PackedInt32Array(5, 21)
 
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
@@ -99,7 +110,7 @@ elite_last = false
 
 [sub_resource type="Resource" id="Waves"]
 script = ExtResource("w_set")
-waves = Array[ExtResource("w_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5"), SubResource("Wave_6")])
+waves = Array[ExtResource("w_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_4b"), SubResource("Wave_5"), SubResource("Wave_6")])
 max_alive = 14
 next_when_left = 2
 refill_each = true
@@ -130,7 +141,7 @@ vignette_bleed = 0.5
 vignette_reach = 0.0
 hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_poppy")])
 title = "양귀비 꽃밭"
-waves = 2
+waves = 3
 walk_area = PackedVector2Array(-240, -580, 15, -1127, 380, -1127, 453, -689, 908, -671, 908, 241, 635, 241, 343, 532, 88, 970, -350, 1189, -495, 1097, -495, 478, -915, 459, -915, -434, -714, -452)
 exit_dir = Vector2(1, 0)
 entry = Vector2(-769, 241)

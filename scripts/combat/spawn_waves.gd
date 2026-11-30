@@ -13,7 +13,8 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 		if nxt != sp._announced and nxt < waves.data.waves.size():
 			sp._announced = nxt
 			sp.wave_announce.emit(nxt, WaveTrack.kinds(waves.data)[nxt] == WaveTrack.Kind.ELITE)
-	match waves.tick(delta, sp.alive_count() + sp._warnings + (1 if sp.finale_playing() else 0), hold):
+	SpawnLate.tick(sp)  # 무리 늦은 쪽 (먼저 온 무리 체력이 줄면)
+	match waves.tick(delta, sp.alive_count() + sp._warnings + sp._late.size() + (1 if sp.finale_playing() else 0), hold):
 		WaveRunner.Event.CLEARED:
 			var healed := WaveBreath.on_cleared(waves, sp.target.get("health") as Health if sp.target else null)
 			if healed > 0:
@@ -32,6 +33,8 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 		var group := waves.elite_group() if d == null else []
 		for gi in group.size():  # 중간 우두머리 무리: 한꺼번에 (각자 다른 자리), 만드는 순간은 group_spread씩 나눠 한 프레임에 몰리지 않게
 			warn(sp, group[gi], sp.near_point(sp.target.global_position, waves.data.spawn_min, waves.data.spawn_max), true, gi * sp.group_spread)
+		if not group.is_empty():
+			SpawnLate.arm(sp, waves)
 		if group.is_empty():
 			warn(sp, d if d else sp.elite_data, sp.near_point(sp.target.global_position, waves.data.spawn_min, waves.data.spawn_max),
 				d == null)

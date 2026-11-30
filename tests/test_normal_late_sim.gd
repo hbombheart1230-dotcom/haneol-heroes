@@ -18,8 +18,8 @@ const SLOPPY := 0.3
 ## 서툰 봇이 마지막 구역·우두머리에서 지는 판 수 띠 (6판 중).
 const LATE_LOSS_MIN := 2
 const LATE_LOSS_MAX := 4
-const EARLY := ["w1", "w2", "w3", "w4"]
-const LATE := ["w5", "w6", "boss"]
+const EARLY := ["w1", "w2", "w3", "w4", "w5"]  # 물결 일곱 (4물결을 둘로 나눔, 2026-12-01): 앞 = 1~5, 마지막 구역 = 6·7
+const LATE := ["w6", "w7", "boss"]
 static var ONLY: String = OS.get_environment("HH_ONLY_STAGE")
 static var OFF: bool = OS.get_environment("HH_LATE_OFF") == "1"
 

@@ -11,4 +11,4 @@ ally_ids = PackedStringArray("waegun_gunner")
 gap = 90.0
 ally_radius = 600.0
 hold_radius = 24.0
-normal_from_wave = 5
+normal_from_wave = 6

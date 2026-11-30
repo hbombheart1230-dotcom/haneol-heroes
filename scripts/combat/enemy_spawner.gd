@@ -60,6 +60,9 @@ var _announced: int = -1
 var waves: WaveRunner
 ## 예고 중인 등장 자리 수 (화면 최대에 센다).
 var _warnings: int = 0
+## 아직 안 나온 중간 우두머리 무리의 늦게 오는 쪽 (WaveData.elite_late, SpawnLate)과 그 문턱.
+var _late: Array = []
+var _late_hp: float = 0.5
 ## 살아 있는 대형 머리들 (FormationSpawn).
 var formations: Array[FormationBrain] = []
 ## 중간 우두머리 처치 연출이 끝나는 시각 (GameTime.now_ms, BossStaging.play_finale). 그때까지 물결이 끝나지 않아
