@@ -92,18 +92,15 @@ func test_shots_fast_and_to_edge_by_default() -> void:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		assert_float(h.attack.ranged_speed).override_failure_message(id).is_greater_equal(1300.0)
 		assert_bool(h.attack.ranged_to_edge).is_true()
-	for f in DirAccess.get_files_at("res://data/enemies"):  # 적 탄 속도는 코드 기본값이 아니라 각 적 .tres에 (Codex e0b4940e)
-		if not f.ends_with(".tres"):
-			continue
-		var e := load("res://data/enemies/" + f) as EnemyData
-		if e == null:
-			continue
-		var atks: Array = e.patterns.duplicate()
-		if e.attack:
-			atks.append(e.attack)
-		for a in atks:
-			if a and a.kind == EnemyAttackData.Kind.SHOOT:
-				assert_float(a.projectile_speed).override_failure_message(f).is_between(650.0, 900.0)
+	var shots := 0
+	for f in _tres_under("res://data/enemies"):  # 적 탄 속도는 코드 기본값이 아니라 .tres에 (Codex e0b4940e·60a07527): 행동·뽑기 폴더까지
+		var found: Array[EnemyAttackData] = []
+		_attacks_in(load(f), found, {})  # attack·patterns·행동 덮어쓰기·우두머리 단계·follow_up 이음까지
+		for a in found:
+			if a.kind == EnemyAttackData.Kind.SHOOT:
+				shots += 1
+				assert_float(a.projectile_speed).override_failure_message("%s %s" % [f, a.resource_path]).is_between(650.0, 900.0)
+	assert_int(shots).is_greater(10)  # 걷기가 제대로 돌았나 (사격 자원이 여럿)
 	assert_bool(EnemyAttackData.new().projectile_to_edge).is_true()
 
 
@@ -157,3 +154,30 @@ func test_reset_clears_lean_and_steps() -> void:
 	assert_float(b.lean()).is_equal(0.0)
 	assert_vector(b.offset()).is_equal(Vector2.ZERO)
 	assert_vector(b.squash()).is_equal(Vector2.ONE)
+
+
+## r 안에 닿는 모든 EnemyAttackData (속성·배열·사전을 따라 내려감, 한 번 본 자원은 건너뜀).
+func _attacks_in(v: Variant, out: Array[EnemyAttackData], seen: Dictionary) -> void:
+	if v is Array:
+		for x in v:
+			_attacks_in(x, out, seen)
+	elif v is Dictionary:
+		for x in v.values():
+			_attacks_in(x, out, seen)
+	elif v is Resource and not (v is Script) and not seen.has(v.get_instance_id()):
+		seen[v.get_instance_id()] = true
+		if v is EnemyAttackData:
+			out.append(v)
+		for prop in v.get_property_list():
+			if prop.usage & PROPERTY_USAGE_STORAGE and (prop.type == TYPE_OBJECT or prop.type == TYPE_ARRAY or prop.type == TYPE_DICTIONARY):
+				_attacks_in(v.get(prop.name), out, seen)
+
+
+func _tres_under(dir: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for f in DirAccess.get_files_at(dir):
+		if f.ends_with(".tres"):
+			out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		out.append_array(_tres_under(dir.path_join(d)))
+	return out
