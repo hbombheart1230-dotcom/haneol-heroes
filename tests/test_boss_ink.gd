@@ -33,6 +33,14 @@ func test_boss_is_stronger_than_mid_and_plain_has_none() -> void:
 	assert_float(d.ring(0).y).is_equal(0.0)
 
 
+## 값은 데이터에 (Codex c955ced7): boss_ink.tres가 내보내는 값을 모두 적어 둔다 (스크립트 기본값에만 기대지 않게).
+func test_every_value_is_written_in_the_tres() -> void:
+	var src := FileAccess.get_file_as_string(BossInk.DATA_PATH)
+	for p in BossInkData.new().get_property_list():
+		if p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and p["usage"] & PROPERTY_USAGE_STORAGE:
+			assert_bool(src.contains("\n%s = " % p["name"])).override_failure_message(String(p["name"])).is_true()
+
+
 ## 먹색: 어둡고 붉은 기가 없다 (붉은 인주는 적 위험 표시 몫).
 func test_outline_is_dark_ink_not_red_seal() -> void:
 	var c := BossInk.data().outline_color
