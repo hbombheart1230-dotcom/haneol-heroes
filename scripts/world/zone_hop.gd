@@ -28,6 +28,8 @@ var _cam_smooth := true
 ## 넘어가는 동안 멈춰 둔 조작 노드와 원래 process_mode (터치·기술·부르기 단추: 공중에서 치거나 부르지 않게).
 var _frozen := {}
 var _fx: ZoneHopFx
+## 넘는 자리 문 층 (문이 있는 전장만, _apply가 넣는다).
+var gate: ZoneGate
 
 
 static func attach(m: Node) -> ZoneHop:
@@ -190,12 +192,10 @@ func _hop() -> void:
 		_landed(p, art))
 
 
-## 뛰어오르는 순간 가까운 문을 부순다 (ZoneGate, 없으면 아무 일 없음).
+## 뛰어오르는 순간 가까운 문을 부순다 (ZoneGate, 없으면 아무 일 없음). 도움닫기가 있든 없든 (난간 자리에 서서 뛰어도) 부른다.
 func _smash_gate(at: Vector2, dir: Vector2) -> void:
-	var arena := main.get_node_or_null("Arena") as Arena
-	var g := arena.get_node_or_null(ZoneGate.NAME) as ZoneGate if arena else null
-	if g:
-		g.smash(at, dir)
+	if is_instance_valid(gate):
+		gate.smash(at, dir)
 
 
 ## 먹이 다 덮인 사이: 구역을 바꾸고 영웅을 내려앉을 자리 뒤 하늘로.
@@ -244,8 +244,10 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		arena.vignette.set_shape(z.vignette_bleed if z.vignette_bleed >= 0.0 else _stage.vignette_bleed,
 			z.vignette_reach if z.vignette_reach >= 0.0 else _stage.vignette_reach)
 		arena.vignette.set_strength(z.vignette if z.vignette >= 0.0 else _stage.vignette)
-	if arena:  # 넘는 자리 문 (ZoneHopFeel.gate, 그림 없으면 비움)
-		ZoneGate.layer(arena).show_for(z, feel.gate if feel else null, plan.next_zone() != null)
+	if arena:  # 넘는 자리 문 (ZoneHopFeel.gate): 문이 있는 전장만 층을 만든다 (없으면 있던 층만 비움)
+		gate = ZoneGate.layer(arena) if feel and feel.gate else arena.get_node_or_null(ZoneGate.NAME) as ZoneGate
+		if gate:
+			gate.show_for(z, feel.gate if feel else null, plan.next_zone() != null)
 	var area: PackedVector2Array = z.walk_area if z.walk_area.size() >= 3 else (_stage.walk_area if _stage else PackedVector2Array())
 	var p := _player()
 	if p:
