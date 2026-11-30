@@ -172,7 +172,7 @@ func _on_ranged_windup(_d: Vector2) -> void:
 	var anim := String(atk.ranged_anim) if atk else "attack"
 	if _attack and anim != "":
 		anim = _attack.ranged_anim_now()  # 연타 2·3번은 throw2·throw3
-	if anim != "" and not is_moving():
+	if anim != "" and (not is_moving() or (atk and atk.throw_while_moving)):  # 걸으며 던지기 (세종, 시험판 6)
 		play_oneshot(anim, anim_seconds(anim, atk.ranged_anim_time if atk else 0.35))
 
 

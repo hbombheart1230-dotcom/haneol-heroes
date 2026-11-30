@@ -26,19 +26,10 @@ static func release(a: AutoAttack, enemy_list: Array) -> void:
 	if d == null or a._release_src != a.data:  # 영웅·데이터가 바뀌었으면 손에 든 탄은 버린다
 		return
 	var from := a.player.global_position
-	var nearest: Node2D = null
-	var best := d.ranged_range * d.ranged_range
-	for n in enemy_list:  # 막 죽어 아직 지워지기 전인 적은 겨누지 않는다 (Codex 88d3160)
-		var node := n as Node2D
-		if node == null or not is_instance_valid(node) or node.is_queued_for_deletion():
-			continue
-		var h := node.get_node_or_null("Health") as Health
-		if h and not h.is_alive():
-			continue
-		var d2 := from.distance_squared_to(node.global_position)
-		if d2 <= best:
-			best = d2
-			nearest = node
+	var ref := RangedAim.ref_dir(a.player)
+	var nearest := RangedAim.pick(enemy_list, from, d.ranged_range, ref, d.aim_back_penalty, true)  # 막 죽은 적 빼고 (Codex 88d3160)
+	if nearest == null and a.shot_manual and d.manual_aim_far > d.ranged_range:
+		nearest = RangedAim.pick(enemy_list, from, d.manual_aim_far, ref, d.aim_back_penalty, true)  # 손 탭은 먼 적까지 (던질 때 겨눈 manual_aim_far와 같게 — 시험판 6: 던지고 탄 0발)
 	if nearest == null:
 		return
 	var to := nearest.global_position - from
@@ -46,6 +37,7 @@ static func release(a: AutoAttack, enemy_list: Array) -> void:
 	var hand := from + a.release_point(dir, d)
 	var aim := nearest.global_position - hand  # 손에서 적으로 (바로 앞 적 위로 날아가지 않게), 나가는 자리는 그대로 손
 	var to_aim := aim.normalized() if aim.length_squared() > 1.0 else dir
+	RangedAim.on_throw(a.player, to_aim, d)  # 다시 겨눈 쪽으로 몸도
 	spawn_step(a, hand - a.release_point(to_aim, d), to_aim, d)
 
 

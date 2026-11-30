@@ -1,0 +1,67 @@
+class_name RangedAim
+extends RefCounted
+## 평타 겨누기와 던지는 순간 몸 돌리기 (시험판 6 세종 "물러나며 걸을 때 등 뒤로 쏨", 사용자 2026-11-30 안 1 + 2).
+## 값은 BasicAttackData (aim_back_penalty·throw_face_time·throw_move_mult): 0·끔이면 예전 그대로 (가장 가까운 적, 몸은 걷는 쪽).
+
+
+## 겨누는 기준 방향: 걷는 중이면 걷는 쪽, 서 있으면 몸 방향.
+static func ref_dir(p: Player) -> Vector2:
+	if p == null:
+		return Vector2.ZERO
+	if p.move_input.length() > 0.1:
+		return p.move_input.normalized()
+	return p.facing
+
+
+## 앞쪽 우선 점수: 거리 × (1 + penalty × (1 − cos θ) / 2). penalty 0 또는 기준 방향이 없으면 거리 그대로.
+static func score(to: Vector2, ref: Vector2, penalty: float) -> float:
+	var d := to.length()
+	if penalty <= 0.0 or ref.length_squared() < 0.0001 or d < 0.001:
+		return d
+	var c := clampf(to.dot(ref) / (d * ref.length()), -1.0, 1.0)
+	return d * (1.0 + penalty * (1.0 - c) * 0.5)
+
+
+## max_range(실제 거리) 안에서 점수가 가장 낮은 적. alive_only면 막 죽어 아직 지워지기 전인 적은 뺀다. 없으면 null.
+static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, penalty: float, alive_only: bool = false) -> Node2D:
+	var best: Node2D = null
+	var best_s := INF
+	var r2 := max_range * max_range
+	for n in nodes:
+		var node := n as Node2D
+		if node == null or not is_instance_valid(node):
+			continue
+		if alive_only:
+			if node.is_queued_for_deletion():
+				continue
+			var h := node.get_node_or_null("Health") as Health
+			if h and not h.is_alive():
+				continue
+		var to := node.global_position - from
+		if to.length_squared() > r2:
+			continue
+		var s := score(to, ref, penalty)
+		if s <= best_s:  # 같으면 뒤의 것 (Targeting.nearest와 같게: 벌점 0이면 예전과 똑같은 적)
+			best_s = s
+			best = node
+	return best
+
+
+## 평타 대상: 사거리 안 앞쪽 우선, 없으면 far_range 안 (손 탭, manual_aim_far — 0이면 사거리 안만).
+static func target(a: AutoAttack, nodes: Array, far_range: float = 0.0) -> Node2D:
+	var d := a.stats()
+	var from := a.player.global_position
+	var ref := ref_dir(a.player)
+	var n := pick(nodes, from, d.ranged_range, ref, d.aim_back_penalty)
+	if n == null and far_range > d.ranged_range:
+		n = pick(nodes, from, far_range, ref, d.aim_back_penalty)
+	return n
+
+
+## 던지는 순간 (손을 떠날 때 다시 겨눈 쪽으로도): 몸을 탄 쪽으로, 그동안 조금 느리게.
+static func on_throw(p: Player, dir: Vector2, d: BasicAttackData) -> void:
+	if p == null or d == null or d.throw_face_time <= 0.0 or p.is_dashing():  # 대시 중 발사는 몸도 느려짐도 대시 뒤로 남기지 않는다
+		return
+	ThrowHold.face(p, dir, d.throw_face_time)
+	if d.throw_move_mult < 1.0:
+		p.slow_for(d.throw_face_time, d.throw_move_mult)  # 더 센 느려짐(묶는 화살)이 걸려 있으면 그대로 (slow_for)

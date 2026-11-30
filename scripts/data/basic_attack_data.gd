@@ -83,6 +83,16 @@ extends Resource
 ## 손 평타(탭)가 사거리 안에 적이 없을 때 겨눌 먼 적까지(px, 0이면 끔 = 바라보는 쪽으로 헛쏨). 원거리 영웅이 물러나며
 ## 탭하면 걷던 쪽(적 반대)으로 쏘던 것 (시험판 5, 세종). 화면 안 적 쪽으로 쏜다 — 닿지 않아도 방향은 적 쪽.
 @export var manual_aim_far: float = 0.0
+## 앞쪽 우선 겨누기 (시험판 6 세종 "뒤로 쏘기", 사용자 안 2): 거리에 각도 벌점을 곱해 가장 낮은 적을 겨눈다.
+## 점수 = 거리 × (1 + 이 값 × (1 − cos θ) / 2), θ = 걷는 쪽(서 있으면 몸 방향)과 적 사이 각. 바로 뒤 적은 거리 × (1 + 이 값).
+## 0이면 끔 = 예전처럼 가장 가까운 적 (다른 영웅 그대로). 사거리 판정은 실제 거리.
+@export var aim_back_penalty: float = 0.0
+## 던지는 순간 몸을 탄 쪽으로 돌려 두는 시간(초, 0이면 끔 = 몸은 걷는 쪽). 사용자 안 1 (Hades처럼 쏘는 쪽을 본다).
+@export var throw_face_time: float = 0.0
+## 그동안 걷기 속도 배율 (1 = 그대로).
+@export var throw_move_mult: float = 1.0
+## 걷는 중에도 던지는 동작을 그린다 (끄면 예전처럼 서 있을 때만).
+@export var throw_while_moving: bool = false
 @export var ranged_damage: int = 10
 @export var ranged_speed: float = 700.0
 @export var ranged_lifetime: float = 0.8

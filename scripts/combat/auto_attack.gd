@@ -114,7 +114,7 @@ func tick(delta: float, enemy_list: Array) -> void:
 	if _busy_left > 0.0 or _auto_hold > 0.0:  # 마무리 동작 중·기억한 손 탭이 나가기 전엔 자동 평타가 끼어들지 않는다
 		return
 	var from := player.global_position
-	var nearest := Targeting.nearest(enemy_list, from, stats().ranged_range)
+	var nearest := RangedAim.target(self, enemy_list)  # 앞쪽 우선 (aim_back_penalty 0 = 가장 가까운 적)
 	if nearest == null:
 		return
 	var to_nearest := nearest.global_position - from
@@ -161,7 +161,7 @@ func swing_pending() -> bool:
 func manual_strike(step: int, ranged: bool, enemy_list: Array = []) -> void:
 	var list := enemy_list if not enemy_list.is_empty() else enemies()
 	var from := player.global_position
-	var nearest := Targeting.nearest_or_far(list, from, stats().ranged_range, stats().manual_aim_far)
+	var nearest := RangedAim.target(self, list, stats().manual_aim_far)
 	if not ranged and player.hero:  # 연타 중이면 처음 때린 몹 (ComboLock)
 		nearest = lock.pick(player.hero.combo_lock, player, step, stats().melee_range * ComboSteps.at(stats().step_range_mults, step, 1.0), nearest)
 	var to: Vector2 = nearest.global_position - from if nearest else player.facing
@@ -328,6 +328,7 @@ func _fire(from: Vector2, dir: Vector2) -> void:
 	shot_manual = last_manual
 	_release_anim = ranged_anim_now()
 	ranged_windup.emit(dir)
+	RangedAim.on_throw(player, dir, d)  # 던지는 쪽으로 몸 돌림 (throw_face_time 0 = 끔)
 	var delay := release_delay()
 	if delay > 0.0:
 		_release_left = delay

@@ -35,6 +35,8 @@ var move_input: Vector2 = Vector2.ZERO
 var walk_locked: bool = false
 var _swing_left: float = 0.0
 var _swing_mult: float = 1.0
+## 남은 시간 동안 facing을 걷는 쪽으로 바꾸지 않는다 (ThrowHold.face: 던지는 순간 몸을 탄 쪽으로).
+var _face_hold: float = 0.0
 var facing: Vector2 = Vector2.DOWN
 var dash: DashCharges
 ## health_hitbox_hurtbox 애드온의 Health. 씬에서 자식 "Health"로 둔다.
@@ -300,7 +302,7 @@ func in_dash_link(window: float) -> bool:
 
 func set_move_input(v: Vector2) -> void:
 	move_input = v.limit_length(1.0)
-	if move_input.length_squared() > 0.0001 and not is_dashing():
+	if move_input.length_squared() > 0.0001 and not is_dashing() and _face_hold <= 0.0:
 		facing = move_input.normalized()
 
 
@@ -312,9 +314,16 @@ func request_dash(direction: Vector2 = Vector2.ZERO) -> bool:
 
 ## 이번 물리 프레임의 속도를 계산하고 대시·충전 타이머를 진행한다.
 ## 손 평타 휘두르는 동안 걷기 속도 배율 (AutoAttack.manual_strike, M1).
+## 시간이 남은 것 중 센 쪽이 이긴다 (더 약한 느려짐은 센 것을 덮지 않음, Codex b270cda7).
 func slow_for(seconds: float, mult: float) -> void:
-	_swing_left = maxf(_swing_left, seconds)
+	if slowed_below(mult):
+		return
+	_swing_left = maxf(_swing_left, seconds) if is_equal_approx(_swing_mult, mult) else seconds
 	_swing_mult = mult
+
+
+func slowed_below(mult: float) -> bool:
+	return _swing_left > 0.0 and _swing_mult < mult
 
 
 func compute_velocity(delta: float) -> Vector2:
@@ -324,6 +333,7 @@ func compute_velocity(delta: float) -> Vector2:
 	_since_dash_start += delta
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)
+	_face_hold = maxf(_face_hold - delta, 0.0)
 	brace.tick(delta)
 	if not is_dashing():
 		_since_dash_end += delta
@@ -345,6 +355,7 @@ func halt() -> void:
 	velocity = Vector2.ZERO
 	_glide_left = 0.0
 	_recoil_left = 0.0
+	ThrowHold.clear(self)  # 구역 넘기: 던질 때 돌린 몸·느려짐도 새 구역으로 가져가지 않는다
 
 
 ## 대시 도착: 영웅별 도착 이펙트·효과 (트리 밖 테스트에서는 이펙트만).
