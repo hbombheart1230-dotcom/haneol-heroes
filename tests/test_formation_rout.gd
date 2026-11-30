@@ -198,3 +198,15 @@ func test_cycle_resumes_after_rout() -> void:
 		if aims[0] > 1:
 			break
 	assert_int(aims[0]).is_equal(2)
+
+
+## FxLayer 상한이 차도 막 생긴 붓 획·글은 그려진다 (가장 오래된 기록을 뺀다).
+func test_fx_cap_keeps_the_newest() -> void:
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	for i in FxLayer.MAX_FX:
+		fx.add_slash(Vector2.ZERO, Vector2(i, 0), 10.0, 5.0, Color.WHITE)
+	fx.add_label(Vector2.ZERO, "멀리 꿰뚫음", Color.WHITE)
+	assert_int(fx._fx.size()).is_equal(FxLayer.MAX_FX)
+	assert_str(String(fx._fx.back().get("text", ""))).is_equal("멀리 꿰뚫음")
+	assert_float((fx._fx.front()["b"] as Vector2).x).is_equal(1.0)  # 맨 처음 것이 빠졌다

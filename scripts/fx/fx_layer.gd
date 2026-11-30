@@ -12,7 +12,7 @@ static var numbers_hidden: bool = false
 ## 쌓인 숫자는 타마다 이만큼 커진다 (최대 STACK_GROW_MAX배, 글꼴 크기는 그대로 늘려 그림).
 const STACK_GROW := 0.07
 const STACK_GROW_MAX := 1.6
-## 붓 획·글자 기록 상한 (한꺼번에 많이 나와도 배열이 끝없이 크지 않게; 넘으면 새 것은 그리지 않는다).
+## 붓 획·글자 기록 상한 (한꺼번에 많이 나와도 배열이 끝없이 크지 않게; 넘으면 가장 오래된 것을 빼고 새 것을 그린다).
 const MAX_FX := 256
 
 
@@ -21,9 +21,14 @@ func add_ring(pos: Vector2, radius: float, duration: float, color: Color) -> voi
 
 
 func add_slash(from: Vector2, to: Vector2, width: float, duration: float, color: Color) -> void:
-	if _fx.size() >= MAX_FX:
-		return
+	_make_room()
 	_fx.append({"kind": "slash", "a": from, "b": to, "w": width, "t": 0.0, "dur": duration, "color": color})
+
+
+## 상한이 찼으면 가장 오래된 기록을 뺀다 (막 생긴 무너짐 붓 획·글이 부하 때 안 보이지 않게).
+func _make_room() -> void:
+	if _fx.size() >= MAX_FX:
+		_fx.pop_front()
 
 
 func add_spark(pos: Vector2, color: Color = Color(1, 1, 1)) -> void:
@@ -103,8 +108,7 @@ static func tag_last_number(key: int, pos: Vector2) -> void:
 ## 반격·뒤치기 글자: 숫자보다 조금 위에서 떠오른다. size > 0이면 그 크기, dur_mult로 머무는 시간 배율.
 func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mult: float = 1.0) -> void:
 	var d := Feedback.feel_data().impact_data()
-	if _fx.size() >= MAX_FX:
-		return
+	_make_room()
 	_fx.append({"kind": "number", "pos": pos + Vector2(0, -34), "text": text, "size": size if size > 0 else d.label_size, "t": 0.0,
 		"dur": d.number_time * 1.3 * dur_mult, "color": color})
 
