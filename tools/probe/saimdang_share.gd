@@ -186,8 +186,8 @@ func _loop(p: Player, atk: AutoAttack, caster: SkillCaster, list: Array, refill:
 		for e in list:
 			if is_instance_valid(e) and not e.health.is_dead():
 				e._physics_process(DT)
-				var rr := e.reaction
+				var rr: HitReaction = (e as Enemy).reaction
 				held[1] += DT
-				if (rr and (rr.is_staggered() or rr.is_down())) or e.is_stunned():
+				if (rr and (rr.is_staggered() or rr.is_down())) or (e as Enemy).is_stunned():
 					held[0] += DT
 		refill.call()
