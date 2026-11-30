@@ -103,3 +103,18 @@ func test_stop_is_skipped_when_the_hero_caster_switch_is_off() -> void:
 	assert_bool(ParryFx.stop_allowed(f)).is_true()
 	ParryFx.on_evade(f, d)
 	assert_bool(GameTime.is_stopped()).is_true()
+
+
+func test_counter_slash_appears_on_top_and_expires() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var d := load(DIR + "ac_both.tres") as ParryFeelData
+	ParryFx.on_counter(f, d)
+	var slashes := f.fx.get_children().filter(func(n: Node) -> bool: return n is ParrySlash)
+	assert_int(slashes.size()).is_equal(1)
+	var s: ParrySlash = slashes[0]
+	assert_int(s.z_index).is_greater(0)  # 폭발 그림 위
+	assert_float(s.a.distance_to(s.b)).is_equal_approx(d.slash_len, 1.0)
+	s._t = s.life  # 시간이 다 되면 사라진다
+	s._process(0.016)
+	assert_bool(s.is_queued_for_deletion()).is_true()
