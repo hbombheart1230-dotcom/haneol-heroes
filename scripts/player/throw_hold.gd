@@ -12,9 +12,10 @@ static func face(p: Player, dir: Vector2, seconds: float) -> void:
 	p._face_hold = maxf(p._face_hold, seconds)
 
 
-## 붙잡은 몸 방향과 걷기 느려짐(slow_for)을 끝낸다.
-static func clear(p: Player) -> void:
-	if p == null:
+## 붙잡은 몸 방향과 걷기 느려짐(slow_for)을 끝낸다. 구역 넘기·기술 시전은 던지기로 붙잡은 중일 때만 (근접 영웅의 휘두름 느려짐은
+## 예전처럼 그대로 — 한산 순신 sim이 갈리던 것, 2026-12-01). always면 늘 (대시: 예전에도 휘두름 느려짐을 끊었다).
+static func clear(p: Player, always: bool = false) -> void:
+	if p == null or (not always and p._face_hold <= 0.0):
 		return
 	p._face_hold = 0.0
 	p._swing_left = 0.0

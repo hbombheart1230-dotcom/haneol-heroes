@@ -63,5 +63,5 @@ static func on_throw(p: Player, dir: Vector2, d: BasicAttackData) -> void:
 	if p == null or d == null or d.throw_face_time <= 0.0 or p.is_dashing():  # 대시 중 발사는 몸도 느려짐도 대시 뒤로 남기지 않는다
 		return
 	ThrowHold.face(p, dir, d.throw_face_time)
-	if d.throw_move_mult < 1.0:
-		p.slow_for(d.throw_face_time, d.throw_move_mult)  # 더 센 느려짐(묶는 화살)이 걸려 있으면 그대로 (slow_for)
+	if d.throw_move_mult < 1.0 and not p.slowed_below(d.throw_move_mult):  # 더 센 느려짐(묶는 화살)이 걸려 있으면 그대로
+		p.slow_for(d.throw_face_time, d.throw_move_mult)
