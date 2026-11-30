@@ -26,7 +26,7 @@ func test_hansan_full_run_report() -> void:
 	for hero in heroes:
 		var seeds: Array = [11, 23, 37] if OS.get_environment("HH_SEEDS") == "" else Array(OS.get_environment("HH_SEEDS").split(",")).map(func(x: String) -> int: return int(x))
 		for s in seeds:  # HH_SEEDS: 씨앗 목록 (경계 판단은 씨앗 여섯)
-			for miss in ([0.3] if OS.get_environment("HH_SLOPPY_ONLY") == "1" else [0.0, 0.3]):  # HH_SLOPPY_ONLY: 서툰 봇만
+			for miss in ([BossSim.SLOPPY_MISS] if OS.get_environment("HH_SLOPPY_ONLY") == "1" else [0.0, BossSim.SLOPPY_MISS]):  # HH_SLOPPY_ONLY: 서툰 봇만
 				var st := ResourceLoader.load("res://data/stages/%s.tres" % stage, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme
 				st.hero_hint = HINTS[hero]
 				if OS.get_environment("HH_NO_CALLS") == "1":  # 우두머리 대형 부르기 끄고 비교 (BossCalls)

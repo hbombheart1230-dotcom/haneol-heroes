@@ -89,7 +89,7 @@ func _stage_trio(id: String, group: Array) -> void:
 		var total := 0.0
 		var hurt: Array = []
 		for s in seeds:
-			for miss in ([0.0, 0.3] if slow else [0.0]):
+			for miss in ([0.0, BossSim.SLOPPY_MISS] if slow else [0.0]):
 				var r := await _trio(group, hero, c, s, miss, id)
 				print(BossSim.line("trio %s %s seed %d %s" % [id, hero, s, "dodge" if miss == 0.0 else "sloppy"], r))
 				if miss > 0.0:
