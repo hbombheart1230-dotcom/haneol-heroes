@@ -18,6 +18,14 @@ static func nearest(nodes: Array, from: Vector2, max_range: float) -> Node2D:
 	return best
 
 
+## 사거리 안 가장 가까운 적, 없으면 far_range 안 가장 가까운 적 (far_range가 near보다 작거나 0이면 사거리 안만).
+static func nearest_or_far(nodes: Array, from: Vector2, near_range: float, far_range: float) -> Node2D:
+	var n := nearest(nodes, from, near_range)
+	if n == null and far_range > near_range:
+		n = nearest(nodes, from, far_range)
+	return n
+
+
 ## 방향 기술 조준 보정 (Brawl Stars식 자동 조준 + 부채꼴): facing ±cone_deg/2 안·max_range 안에서 각도가 가장
 ## 가까운 적 쪽. 그 안에 없으면 fallback이면 가장 가까운 적 쪽, 아니면 facing 그대로. cone_deg 0이면 끔.
 static func assist_dir(nodes: Array, from: Vector2, facing: Vector2, cone_deg: float, max_range: float, fallback: bool) -> Vector2:

@@ -15,3 +15,6 @@ extends Resource
 @export var anchor_follow_radius: float = 70.0
 ## 최고 속도 거리 밖에 멈춰 있던 손가락 (= 걷는 중)은 '멈춰 있다가 튕김'의 쉬운 기준 대신 걷는 중 기준으로 내닫기를 잰다.
 @export var rest_ignores_full_push: bool = true
+## 손짓(제자리 꾹)으로 모으는 중 세게 튕기면 모으기를 버리고 내닫기 (2026-11-24 결정). 끄면(기본, 사용자 2026-11-30 시험판 5:
+## "모으기가 시작된 뒤에는 손가락이 움직여도 떼기 전까지 조준, 취소 안 됨") 튕겨도 조준만, 기기가 터치를 취소해도 손 떼기처럼 발동.
+@export var charge_flick_dashes: bool = false

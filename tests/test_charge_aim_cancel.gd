@@ -84,6 +84,11 @@ func _hold_to_charge() -> void:
 	assert_bool(caster.is_gesture_charging()).is_true()
 
 
+func _old_rule() -> void:
+	ctrl.move_data = ctrl.move_data.duplicate()
+	ctrl.move_data.charge_flick_dashes = true
+
+
 func _still_charging(id: String, what: String) -> void:
 	assert_bool(caster.is_gesture_charging()).override_failure_message("%s: charge dropped (%s)" % [id, what]).is_true()
 	assert_bool(player.is_dashing()).override_failure_message("%s: dashed (%s)" % [id, what]).is_false()
@@ -151,10 +156,42 @@ func test_circling_the_aim_keeps_the_charge() -> void:
 			assert_float(caster.aim.aim_dir().angle_to(Vector2.from_angle(a))).is_equal_approx(0.0, 0.3)
 
 
-## 일부러 세게 바깥으로 튕기면 (멈춘 자리에서 200px을 0.08초, 조준해 둔 뒤 같은 쪽으로도) 예전처럼 모으기를 버리고 내닫는다.
-func test_hard_outward_flick_still_cancels_into_a_dash() -> void:
+## 세게 바깥으로 튕겨도 (멈춘 자리에서 200px을 0.08초 = 엄지가 미끄러짐) 기본은 모으기 그대로, 조준만 그쪽 (사용자 2026-11-30, 시험판 5 광개토).
+func test_hard_outward_flick_keeps_the_charge_by_default() -> void:
 	for id in HEROES:
 		_setup(id)
+		_hold_to_charge()
+		for i in 5:
+			_frame(AT + Vector2(40.0 * (i + 1), 0))
+		for i in 300:  # 그대로 5초
+			_frame(AT + Vector2(200, sin(i * 0.5) * 2.0))
+		_still_charging(id, "slip")
+		assert_float(caster.aim.aim_dir().x).is_greater(0.9)
+		_touch(AT + Vector2(200, 0), false)
+		assert_array(casts).override_failure_message("%s: no charge cast" % id).contains([SkillCaster.Slot.CHARGE])
+
+
+## 기기가 터치를 취소로 보내도 (가장자리로 미끄러짐) 모은 기술은 손 떼기처럼 나간다.
+func test_canceled_touch_while_charging_releases() -> void:
+	for id in HEROES:
+		_setup(id)
+		_hold_to_charge()
+		_frame(AT + Vector2(60, 0))
+		var e := InputEventScreenTouch.new()
+		e.index = 0
+		e.position = AT + Vector2(60, 0)
+		e.pressed = false
+		e.canceled = true
+		ctrl.handle_event(e, t)
+		assert_array(casts).override_failure_message("%s: charge thrown away" % id).contains([SkillCaster.Slot.CHARGE])
+		assert_bool(caster.is_gesture_charging()).is_false()
+
+
+## 예전 결정(2026-11-24)으로 되돌리는 값 charge_flick_dashes = true: 세게 튕기면 모으기를 버리고 내닫는다.
+func test_hard_outward_flick_cancels_into_a_dash_when_switched_on() -> void:
+	for id in HEROES:
+		_setup(id)
+		_old_rule()
 		_hold_to_charge()
 		for i in 5:
 			_frame(AT + Vector2(40.0 * (i + 1), 0))
@@ -162,6 +199,7 @@ func test_hard_outward_flick_still_cancels_into_a_dash() -> void:
 		assert_bool(player.is_dashing()).override_failure_message("%s: from hold" % id).is_true()
 	for id in HEROES:
 		_setup(id)
+		_old_rule()
 		_hold_to_charge()
 		for i in 10:
 			_frame(AT + Vector2(0, -8.0 * (i + 1)))

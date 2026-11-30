@@ -74,6 +74,8 @@ func _on_drag(index: int, pos: Vector2, time: float) -> bool:
 	if skill_caster:
 		skill_caster.gesture_move(index, pos, time)
 	var flick := touch_input.touch_move(index, pos, time, skill_caster != null and skill_caster.is_charging())  # 모으며 조준 중엔 세게 튕겨야 내닫기
+	if _is_charging() and not _charge_flick_dashes():
+		flick = Vector2.ZERO  # 손짓으로 모으기가 시작된 뒤엔 손가락이 움직여도(미끄러져도) 떼기 전까지 조준만 (시험판 5 광개토)
 	if flick != Vector2.ZERO and skill_caster and skill_caster.is_charging():
 		skill_caster.cancel_input()  # 모으기 취소는 내닫기나 손 떼기로만: 튕기면 모으기를 버리고 내닫는다
 	_on_flick(flick, time)
@@ -90,8 +92,11 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 	if index != touch_input.get_move_index():
 		return false
 	if canceled:
+		var keep := _is_charging() and not _charge_flick_dashes()
 		touch_input.reset()
-		if skill_caster:
+		if skill_caster and keep:
+			skill_caster.gesture_up(index, time)  # 기기가 터치를 취소로 보냄(가장자리로 미끄러짐 등): 모은 것은 손 떼기처럼 낸다
+		elif skill_caster:
 			skill_caster.gesture_cancel(index)
 		return true
 	var charging := _is_charging()
@@ -140,6 +145,11 @@ func is_on_skill_button(pos: Vector2) -> bool:
 func _is_button_finger(index: int) -> bool:
 	return skill_caster != null and skill_caster.input.is_from(SkillInput.Source.BUTTON) \
 		and skill_caster.input.index == index
+
+
+## 손짓 모으기 중 튕기면 모으기를 버리고 내닫는지 (TouchMoveData.charge_flick_dashes, 기본 끔 = 떼기 전까지 유지).
+func _charge_flick_dashes() -> bool:
+	return move_data != null and move_data.charge_flick_dashes
 
 
 func _is_charging() -> bool:

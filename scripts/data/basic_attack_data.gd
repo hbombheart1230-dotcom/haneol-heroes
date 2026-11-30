@@ -80,6 +80,9 @@ extends Resource
 @export_group("원거리")
 @export var ranged_interval: float = 0.8
 @export var ranged_range: float = 480.0
+## 손 평타(탭)가 사거리 안에 적이 없을 때 겨눌 먼 적까지(px, 0이면 끔 = 바라보는 쪽으로 헛쏨). 원거리 영웅이 물러나며
+## 탭하면 걷던 쪽(적 반대)으로 쏘던 것 (시험판 5, 세종). 화면 안 적 쪽으로 쏜다 — 닿지 않아도 방향은 적 쪽.
+@export var manual_aim_far: float = 0.0
 @export var ranged_damage: int = 10
 @export var ranged_speed: float = 700.0
 @export var ranged_lifetime: float = 0.8
