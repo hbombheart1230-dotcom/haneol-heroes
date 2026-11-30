@@ -16,9 +16,9 @@ static func breath_scale(t: float, phase: float, f: HeroSelectFeel) -> float:
 
 ## 카드 r 둘레 기운. a = 전체 진하기 (고른 카드는 1, 못 쓰는 영웅은 0).
 static func draw_aura(c: CanvasItem, r: Rect2, aura: HeroSelectAura, t: float, a: float, f: HeroSelectFeel) -> void:
-	if aura == null or a <= 0.0:
-		return
 	var al := a * f.aura_alpha
+	if aura == null or al <= 0.0:  # 꺼짐 (HeroSelectFeel.aura_alpha 0)
+		return
 	match aura.kind:
 		HeroSelectAura.Kind.WAVE:
 			_waves(c, r, aura, t, al)
@@ -85,7 +85,7 @@ static func _petals(c: CanvasItem, r: Rect2, au: HeroSelectAura, t: float, al: f
 
 ## 고를 때: 사방으로 터지는 기운 줄. p = 0~1 진행.
 static func draw_burst(c: CanvasItem, center: Vector2, reach: float, aura: HeroSelectAura, p: float, count: int) -> void:
-	if aura == null or p <= 0.0 or p >= 1.0:
+	if aura == null or count <= 0 or p <= 0.0 or p >= 1.0:
 		return
 	var e := 1.0 - pow(1.0 - p, 3.0)
 	for i in count:
