@@ -139,6 +139,8 @@ func _start_pair_lines() -> void:
 func _next_pair_line() -> void:
 	if not GameSettings.story_enabled:  # 싸움 중에 이야기를 끄면 남은 짝 말도 접는다
 		pair_queue.clear()
+		line = ""  # 떠 있는 줄도 바로 접는다 (기존 한 줄 대사 포함)
+		_line_left = 0.0
 		return
 	if _line_left > 0.0 or pair_queue.pending() == 0:
 		return

@@ -85,8 +85,8 @@ func test_button_shows_pair_lines_one_after_another() -> void:
 
 func test_turning_story_off_mid_fight_stops_pair_lines() -> void:
 	var b := _button()
-	b.line = ""
-	b._line_left = 0.0
+	b._next_pair_line()  # 줄이 떠 있는 상태에서 끈다
+	assert_str(b.line).is_not_empty()
 	GameSettings.story_enabled = false
 	b._next_pair_line()
 	assert_str(b.line).is_empty()

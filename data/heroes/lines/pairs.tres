@@ -37,7 +37,7 @@ lines = PackedStringArray("글을 쓰는 왕이여, 내 뒤에서 마음껏 써�
 script = ExtResource("2_entry")
 guest_id = &"shin_saimdang"
 owner_id = &"gwanggaeto"
-lines = PackedStringArray("붓을 든 이여, 천둥도 그려 보겠느냐.", "그려 두었지요, 벼락 한 폭.", "고운 솜씨다. 오래 남기라.")
+lines = PackedStringArray("붓을 든 이여, 천둥도 그려 보겠느냐.", "그려 두었사옵니다, 벼락 한 폭.", "고운 솜씨다. 오래 남기라.")
 
 [sub_resource type="Resource" id="p6"]
 script = ExtResource("2_entry")
@@ -67,7 +67,7 @@ lines = PackedStringArray("장군님, 이 그림 속에선 먹이 방패가 되�
 script = ExtResource("2_entry")
 guest_id = &"gwanggaeto"
 owner_id = &"shin_saimdang"
-lines = PackedStringArray("대왕이시여, 풀벌레도 천둥 앞엔 숨을 죽이네요.", "작은 것도 놓치지 않겠다. 맡겨라.", "든든한 한 획이었어요.")
+lines = PackedStringArray("대왕이시여, 풀벌레도 천둥 앞엔 숨을 죽이옵니다.", "작은 것도 놓치지 않겠다. 맡겨라.", "든든한 한 획이었사옵니다.")
 
 [sub_resource type="Resource" id="p11"]
 script = ExtResource("2_entry")
