@@ -65,5 +65,5 @@ func test_dodging_without_contact_report() -> void:
 
 ## 서툰 사람 (예고 셋에 하나는 못 피함): 그래도 이기되 피해를 꽤 받는다 (보고용, 하데스 첫 보스 정도).
 func test_sloppy_dodger_report() -> void:
-	var rs: Array = await _trials("sloppy", BossSim.Bot.DODGE, true, 0.3)
+	var rs: Array = await _trials("sloppy", BossSim.Bot.DODGE, true, BossSim.SLOPPY_MISS)
 	assert_int(rs.size()).is_equal(SEEDS.size())

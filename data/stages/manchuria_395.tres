@@ -85,6 +85,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+formation_after = PackedInt32Array(8, 22)
 
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("w_wave")
@@ -92,6 +94,8 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e
 first_count = 14
 max_alive = 14
 elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+formation_after = PackedInt32Array(8, 22)
 
 [sub_resource type="Resource" id="Waves"]
 script = ExtResource("w_set")

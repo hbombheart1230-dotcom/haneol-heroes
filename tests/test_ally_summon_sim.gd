@@ -81,7 +81,7 @@ func test_ally_summon_effect() -> void:
 					if k == 1:
 						calls += int(r["summons"])
 					if SLOPPY:
-						var sl: Dictionary = await _run(boss, hero, s, 0.3, k == 1)
+						var sl: Dictionary = await _run(boss, hero, s, BossSim.SLOPPY_MISS, k == 1)
 						sw[k] += int(sl["won"])
 				n += 1
 			var line := "%-10s %-14s 우두머리 평균 안 부름 %.1fs / 부름 %.1fs (%+.0f%%, 부른 횟수 %.1f)" % [boss, hero, t[0] / n, t[1] / n,

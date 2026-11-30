@@ -126,7 +126,7 @@ func test_sixteen_matchups_last_about_the_same() -> void:
 				stun_max = maxf(stun_max, FightRhythm.stun_ratio(r))
 				lock_max = maxf(lock_max, FightRhythm.longest_gap(r))
 				if SLOPPY:
-					var sl: Dictionary = await _run(boss, hero, s, 0.3)
+					var sl: Dictionary = await _run(boss, hero, s, BossSim.SLOPPY_MISS)
 					wins += 1 if sl["won"] else 0
 					hurt.append(sl["damage"])
 			var mean := 0.0
