@@ -13,16 +13,22 @@ func _hero(id: String) -> HeroData:
 ## 기본 무게감(A)에서 −10~12% 내렸던 속도(305·265·295·295)를 F2(사용자 2026-11-29, 테스터 "이동이 답답해 자꾸 대시만")에서
 ## +15% 올렸다: 정해진 값 그대로인지 본다 (영웅 무게 순서는 아래 시험이 지킨다).
 const F2_SPEED := {"yi_sun_sin": 351.0, "gwanggaeto": 305.0, "shin_saimdang": 339.0, "sejong": 339.0}
+## 시험판 6 하데스 비교 안 A (2026-11-30): F2 값에서 +12% (달리기 동작을 덜 늦추고 보폭을 맞추려고).
+## 사임당은 걷는 영웅이라 걷기 그대로, 너무 느리지 않게 +5% (걷기 동작 배율도 1.05로 같이: 발 미끄러짐 없게, 사용자 2026-11-30).
+const A6_SPEED := {"yi_sun_sin": 393.0, "gwanggaeto": 342.0, "shin_saimdang": 356.0, "sejong": 380.0}
 const A_SPEED := {"yi_sun_sin": 305.0, "gwanggaeto": 265.0, "shin_saimdang": 295.0, "sejong": 295.0}
 
 
-func test_speed_after_f2_and_softer_stops() -> void:
+func test_speed_after_hades_plan_a_and_softer_stops() -> void:
+	var soldier := (load("res://data/enemies/waegun_soldier.tres") as EnemyData).move_speed
 	for id in HEROES:
 		var h := _hero(id)
-		assert_float(h.move_speed).override_failure_message(id).is_equal(F2_SPEED[id])
-		assert_float(h.move_speed / float(A_SPEED[id])).override_failure_message(id).is_equal_approx(1.15, 0.006)
+		assert_float(h.move_speed).override_failure_message(id).is_equal(A6_SPEED[id])
+		var up := 1.05 if id == "shin_saimdang" else 1.12
+		assert_float(h.move_speed / float(F2_SPEED[id])).override_failure_message(id).is_equal_approx(up, 0.005)
+		assert_float(F2_SPEED[id] / float(A_SPEED[id])).override_failure_message(id).is_equal_approx(1.15, 0.006)
 		assert_float(h.move_decel_time).override_failure_message(id).is_greater_equal(0.08)
-		assert_float(h.move_speed / 120.0).override_failure_message(id).is_greater(2.0)  # 잡몹(120)보다 두 배 넘게 빠름
+		assert_float(h.move_speed / soldier).override_failure_message(id).is_greater(2.0)  # 잡몹 병사보다 두 배 넘게 빠름
 
 
 func test_weight_order_nimble_to_heavy() -> void:
@@ -32,6 +38,7 @@ func test_weight_order_nimble_to_heavy() -> void:
 	var sm := _hero("shin_saimdang")
 	assert_float(yi.move_speed).is_greater(sj.move_speed)
 	assert_float(sj.move_speed).is_greater(gw.move_speed)
+	assert_float(sm.move_speed).is_greater(gw.move_speed)  # 걷는 사임당도 무거운 광개토보다는 빠르게
 	assert_float(gw.move_decel_time).is_greater(sm.move_decel_time)
 	assert_float(sm.move_decel_time).is_greater(yi.move_decel_time)
 	assert_float(gw.land_trauma).is_greater(0.0)  # 광개토만 착지 흔들림
@@ -50,6 +57,7 @@ func _view(id: String) -> PlayerView:
 	p.hero = _hero(id)
 	p.apply_hero(p.hero)
 	var v := PlayerView.new()
+	v.name = "PlayerView"  # main.tscn과 같은 이름 (Player.halt·refresh가 이 이름으로 찾음)
 	v.player = p
 	p.add_child(v)
 	add_child(p)
@@ -70,7 +78,7 @@ func test_land_squashes_and_holds_then_recovers() -> void:
 	assert_float(v._sprite.speed_scale).is_greater(0.0)
 
 
-## 달리다 손을 떼면 몸이 걷던 쪽으로 살짝 쏠렸다가 돌아온다.
+## 달리다 손을 떼면 몸이 걷던 쪽으로 살짝 미끄러졌다가 돌아온다 (윗몸은 MoveBody가 뒤로 젖힘: 발 축 회전을 풀고 미끄럼만 본다).
 func test_stop_slide_leans_forward_then_settles() -> void:
 	var v := _view("yi_sun_sin")
 	var p := v.player
@@ -83,8 +91,38 @@ func test_stop_slide_leans_forward_then_settles() -> void:
 	for i in 3:
 		p.compute_velocity(DT)
 		v._update_sprite(DT)
-	assert_float(v._sprite.position.x).is_greater(h.sprite_offset.x)
-	for i in ceili(h.stop_slide_time / DT) + 2:
+	assert_float(v._sprite.rotation).is_less(0.0)  # 오른쪽으로 달리다 멈춤: 윗몸은 뒤(왼쪽)로 젖힘
+	var slid := v._sprite.position.rotated(-v._sprite.rotation)  # 발 축 회전을 풀면 미끄럼 + 제자리
+	assert_float(slid.x).is_greater(h.sprite_offset.x)
+	for i in ceili(maxf(h.stop_slide_time, MoveBodyData.of(h).stop_time) / DT) + 2:
 		p.compute_velocity(DT)
 		v._update_sprite(DT)
 	assert_float(v._sprite.position.x).is_equal_approx(h.sprite_offset.x, 0.01)
+
+
+## 묶이면(CcGuard.root) 손을 대고 있어도 걸음·숙임 없이 선 자세, 구역 건너뛰기(halt)면 몸무게가 처음으로 (Codex e0b4940e).
+func test_rooted_or_halted_body_stands_still() -> void:
+	var v := _view("yi_sun_sin")
+	var p := v.player
+	p.set_move_input(Vector2.RIGHT)
+	for i in 20:
+		p.compute_velocity(DT)
+		v._update_sprite(DT)
+	var b := PlayerPose.body_of(v)
+	assert_int(b.steps + int(b.phase > 0.0)).is_greater(0)  # 달리는 중엔 디딘다
+	assert_bool(p.cc_guard.root(null, 1.0, 0.0)).is_true()
+	for i in 12:
+		p.compute_velocity(DT)
+		v._update_sprite(DT)
+	assert_float(b.phase).is_equal(0.0)
+	assert_vector(b.offset()).is_equal(Vector2.ZERO)
+	assert_float(v._sprite.rotation).is_equal_approx(0.0, 0.001)
+	p.cc_guard.free_root()
+	for i in 20:
+		p.compute_velocity(DT)
+		v._update_sprite(DT)
+	assert_float(b.phase + b.steps).is_greater(0.0)
+	p.halt()
+	assert_vector(p.walk_velocity()).is_equal(Vector2.ZERO)
+	assert_float(b.phase).is_equal(0.0)
+	assert_float(b.lean()).is_equal(0.0)

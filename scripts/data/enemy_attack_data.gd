@@ -62,7 +62,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 
 @export_group("사격 (SHOOT)")
 @export var projectile_speed: float = 520.0
+## 예고 획 길이이자 최소로 나는 거리. projectile_to_edge면 그 뒤에도 화면 안인 동안 계속 난다.
 @export var projectile_range: float = 650.0
+@export var projectile_to_edge: bool = true
 ## 화살 판정 반지름(px).
 @export var projectile_radius: float = 14.0
 

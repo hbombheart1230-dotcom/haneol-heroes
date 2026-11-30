@@ -22,6 +22,25 @@ static func land(v: PlayerView) -> void:
 		fb.kick(dir, h.land_kick_px)
 
 
+## 달릴 때 몸무게 (MoveBody): 발(원점)을 축으로 숙이고 젖힘, 걸음마다 떠오름·눌림.
+static func body_of(v: PlayerView) -> MoveBody:
+	if not v.has_meta(&"move_body"):
+		v.set_meta(&"move_body", MoveBody.new(MoveBodyData.of(v.player.hero)))
+	return v.get_meta(&"move_body") as MoveBody
+
+
+static func _move_body(v: PlayerView, h: HeroData, delta: float) -> void:
+	var b := body_of(v)
+	var p := v.player
+	var rate := MoveBody.step_rate(h, v.run_anim_speed(), b.data.steps_per_cycle)
+	var held := p.cc_guard.rooted()  # 묶여 걷기가 멈춘 동안은 걸음·숙임 없이 선 자세
+	b.tick(delta, p.move_input.length() > 0.1 and not p.walk_locked and not held, Vector2.ZERO if held else p.walk_velocity(), p.move_speed, rate, p.is_dashing())
+	var r := b.lean()
+	v._sprite.rotation = r
+	v._sprite.position = v._sprite.position.rotated(r) + b.offset()
+	v._sprite.scale *= b.squash()
+
+
 ## 그림 자세 (무게감, 판정·이동은 그대로): 착지 눌림 + 멈출 때 앞쏠림. 발(원점)은 제자리.
 static func tick(v: PlayerView, delta: float) -> void:
 	var h := v.player.hero
@@ -39,6 +58,7 @@ static func tick(v: PlayerView, delta: float) -> void:
 	v._sprite.scale = Vector2.ONE * h.sprite_scale * sq
 	var lean := v._slide_dir * h.stop_slide_px * sin(PI * (1.0 - v._slide_left / maxf(h.stop_slide_time, 0.001))) 		if v._slide_left > 0.0 else Vector2.ZERO
 	v._sprite.position = Vector2(h.sprite_offset.x, h.sprite_offset.y * sq.y) + lean
+	_move_body(v, h, delta)
 	if v._lunge != Vector2.ZERO or v._lunge_now != Vector2.ZERO:  # 내딛기 0인 타에서도 남은 위치는 돌아온다
 		v._lunge_t += delta
 		if v.is_moving():
