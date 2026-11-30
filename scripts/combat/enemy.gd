@@ -86,6 +86,8 @@ var hit_power: int = 0
 var soft_hit: bool = false
 ## 넉백 감쇠율(초당). 클수록 빨리 멈춘다.
 @export var knockback_damping: float = 8.0
+## 비교용 반응 안 (EnemyReactData, 도구가 켠다). 비어 있으면 지금 값 그대로.
+static var react: EnemyReactData
 
 
 static func ai_data() -> EnemyAIData:
@@ -98,7 +100,7 @@ func _seed_id() -> int:
 
 
 func apply_knockback(impulse: Vector2) -> void:
-	knockback += impulse * (data.knockback_scale if data else 1.0) * (poise.knockback_mult() if poise else 1.0) \
+	knockback += impulse * (react.knock_mult if react else 1.0) * (data.knockback_scale if data else 1.0) * (poise.knockback_mult() if poise else 1.0) \
 		* (data.hit_weight.knockback_mult if data and data.hit_weight else 1.0)
 
 
@@ -224,7 +226,7 @@ func _physics_process(delta: float) -> void:
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:
 		EnemySprite.update(self, busy)
-	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * delta + 1.0)
+	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * delta + 1.0)
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
 	EnemySteer.note_obstacle(self)

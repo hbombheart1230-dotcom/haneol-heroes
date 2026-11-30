@@ -34,6 +34,8 @@ extends Resource
 @export var kill_drops: int = 10
 ## 화면 전체 먹물 방울 최대 수.
 @export var max_drops: int = 60
+## 땅 자국·연기·종이·고리 조각 최대 수 (넘으면 가장 오래된 것부터 지움, 한꺼번에 많이 죽어도 늘지 않게).
+@export var max_kill_bits: int = 160
 ## 먹물·죽음 모양 세부 수치 (비우면 기본값).
 @export var burst: InkBurstData
 

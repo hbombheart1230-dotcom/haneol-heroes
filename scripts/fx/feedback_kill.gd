@@ -32,6 +32,12 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 	var now := Time.get_ticks_msec() / 1000.0
 	# 돌진 타격 처치는 멈추지 않는다 (지나가며 베기). 칼 박힘 중에도 처치 멈춤은 건다
 	if feel.kill_freeze > 0.0 and now - f._last_kill_freeze >= feel.kill_freeze_min_gap and f.is_inside_tree() \
-			and not DashDirection.striking:  # 칼 박힘 중에도 처치 멈춤 (순신만 처치 순간이 밋밋하던 원인, docs/research/yi_swing_frames.md)
+			and not DashDirection.striking and _hit_stop_on(f):  # 칼 박힘 중에도 처치 멈춤 (순신만 처치 순간이 밋밋하던 원인, docs/research/yi_swing_frames.md)
 		f._last_kill_freeze = now
 		GameTime.stop(f.get_tree(), feel.kill_freeze)
+
+
+## 처치 멈춤을 걸어도 되나: 영웅의 SkillCaster.hit_stop_enabled (시뮬은 끔, caster 자리와 상관없이 무리로 찾음), 영웅 없으면 켬.
+## 트리 안·간격 확인 뒤에 부른다 (무리 훑기는 멈춤을 걸 때만).
+static func _hit_stop_on(f: Feedback) -> bool:
+	return f.player == null or SkillCaster.hit_stop_on_for(f.get_tree(), f.player)

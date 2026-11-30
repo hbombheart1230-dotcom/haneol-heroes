@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyReactData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_react_data.gd" id="1_react"]
+
+[resource]
+script = ExtResource("1_react")
+label = "안 가: 멀리·높이 날림"
+feel_overrides = {
+"launch_base": 170.0, "launch_per_damage": 4.0, "launch_max": 520.0, "launch_height": 120.0, "launch_spins": 2.5, "launch_time": 0.6
+}
+enemy_overrides = {
+"death_hold": 0.0
+}
+knock_mult = 2.0
+knock_damping_mult = 0.6

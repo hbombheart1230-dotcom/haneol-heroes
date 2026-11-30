@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyReactData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_react_data.gd" id="1_react"]
+
+[resource]
+script = ExtResource("1_react")
+label = "안 다: 먹 튀김 (날림은 적당히)"
+feel_overrides = {
+"launch_base": 100.0, "launch_per_damage": 3.5, "launch_max": 360.0, "launch_height": 80.0, "launch_time": 0.48, "kill_drops": 30, "max_drops": 110, "mark_time": 2.0, "hit_drops": 5, "hit_drops_heavy": 8
+}
+enemy_overrides = {}
+knock_mult = 1.25
+knock_damping_mult = 0.9
