@@ -81,3 +81,24 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var push_distance: float = 0.0
 ## 타격 순간 예고 자리(target_point)에 남는 느리게 장판 (끈끈이 침, GroundPatch). 비면 없음.
 @export var patch: GroundPatchData
+
+@export_group("묶기·여러 자리·세우기 (우두머리 뽑기 기술)")
+## 맞은 영웅을 이만큼(초) 묶는다: 걷기만 멈추고 내닫기로 풀린다 (CcGuard 버팀: 버팀 중엔 누구의 묶기도 안 걸림). 0이면 없음.
+@export var root_time: float = 0.0
+## 예고와 같은 시각에 다른 자리에서도 터지는 표시 (화약 단지·불배, BossMark). 비면 없음.
+@export var marks: BossMarkData
+## spawn_on_strike를 몇 개 세우나 (방패벽), 그 사이 빈틈(px): 예고 자리에서 보스→영웅 방향에 가로로 나란히.
+@export var spawn_count: int = 1
+@export var spawn_gap: float = 0.0
+## 0보다 크면 줄 대신 예고 자리 둘레 반지름 spawn_gap의 호(도)에 놓는다: 영웅 뒤(보스 반대쪽)가 가운데, 보스 쪽이 빈틈 (기마 에워싸기).
+@export var spawn_arc: float = 0.0
+
+@export_group("우두머리 뽑기 (BossDrawPool)")
+## 처음 쓸 때 외치는 이름 (인장 글, 화면 글은 한국어만). 비면 뽑기 기술이 아니다.
+@export var draw_name: String = ""
+## 금지 짝·제어 수를 가르는 꼴: control, root, pull, push, wall, multi, field.
+@export var draw_tags: PackedStringArray = []
+
+## SHOOT: 이 탄이 맞으면 영웅을 이 배율로 hit_slow_time초 느리게 (1이면 없음, 버팀 CcGuard 따름. 중간 우두머리 성질 '발 묶는 화살').
+@export var hit_slow: float = 1.0
+@export var hit_slow_time: float = 0.0

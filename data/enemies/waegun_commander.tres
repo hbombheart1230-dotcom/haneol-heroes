@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_flag.tres" id="8_flag"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Resource" path="res://data/enemies/draw/hansan_pool.tres" id="draw_pool"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -256,6 +257,32 @@ stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 seal_art = ExtResource("art_boss_phase_seal_1")
 
+[sub_resource type="Resource" id="Boss_hell_cone"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+trigger_range = 220.0
+windup = 0.85
+radius = 240.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.8
+recovery = 0.35
+bypass_cap = true
+follow_up = SubResource("Boss_charge_combo")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Phase_hell"]
+script = ExtResource("4_phase")
+hp_frac = 0.15
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_hell_cone"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_hook")])
+cooldown_mult = 0.75
+invuln_time = 1.8
+seal_label = "끝장내라!"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_boss_phase_seal_1")
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
 summon_every = 15.0
@@ -263,6 +290,8 @@ summon_first = 8.0
 cap_counts_group = false
 chase_speed = 170.0
 chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
+extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")

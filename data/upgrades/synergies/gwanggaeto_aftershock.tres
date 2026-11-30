@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_aftershock.gd" id="2_eff"]
+
+; 땅울림 마무리: quake_daze + quake_finish (docs/research/enemy_traits_and_card_pairs.md 2절, 안 가).
+[sub_resource type="Resource" id="Aftershock_pair"]
+script = ExtResource("2_eff")
+trigger_skill = &"quake"
+delay = 0.35
+ratio = 0.5
+label = "땅울림"
+color = Color(1, 0.88, 0.35, 1)
+
+[resource]
+script = ExtResource("1_def")
+id = &"gw_rumble"
+title = "땅울림 마무리"
+description = "기절한 적이 둘레에 있을 때 낸 뇌진격이
+0.35초 뒤 한 번 더 울린다 (피해 50%)."
+needs = Array[StringName]([&"quake_daze", &"quake_finish"])
+partner_weight = 1.3
+effect = SubResource("Aftershock_pair")

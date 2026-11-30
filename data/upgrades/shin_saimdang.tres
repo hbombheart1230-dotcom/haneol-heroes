@@ -18,6 +18,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/vitality.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/brush.png" id="icon_brush"]
 
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_inked.tres" id="syn_a"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_ink_trap.tres" id="syn_b"]
 [sub_resource type="Resource" id="Mod_critter_more_0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -280,3 +283,4 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_brush_0"), SubResource("Mod
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_critter_more"), SubResource("Up_critter_dmg"), SubResource("Up_critter_long"), SubResource("Up_critter_quick"), SubResource("Up_ink_long"), SubResource("Up_ink_heavy"), SubResource("Up_ink_dmg"), SubResource("Up_canvas_wide"), SubResource("Up_canvas_hold"), SubResource("Up_canvas_dmg"), SubResource("Up_plum_heal"), SubResource("Up_plum_dmg"), SubResource("Up_vitality"), SubResource("Up_brush")])
+synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])

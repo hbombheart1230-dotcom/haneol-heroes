@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DifficultyList" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/difficulty_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/data/difficulty_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/difficulty/normal.tres" id="2_n"]
+[ext_resource type="Resource" path="res://data/difficulty/hard.tres" id="3_h"]
+[ext_resource type="Resource" path="res://data/difficulty/hell.tres" id="4_x"]
+
+[resource]
+script = ExtResource("1_list")
+entries = Array[ExtResource("1_data")]([ExtResource("2_n"), ExtResource("3_h"), ExtResource("4_x")])
+all_open = true

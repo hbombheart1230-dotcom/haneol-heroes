@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="7_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="8_feel"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok_pool.tres" id="draw_pool"]
 
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
@@ -224,6 +225,31 @@ seal_label = "밀어붙여라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 
+[sub_resource type="Resource" id="Ju_hell_ring"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack2"
+trigger_range = 260.0
+windup = 0.9
+radius = 200.0
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+follow_up = SubResource("Ju_charge_combo")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Phase_hell"]
+script = ExtResource("4_phase")
+hp_frac = 0.15
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_hell_ring"), SubResource("Ju_there_back"), SubResource("Ju_far_single"), SubResource("Ju_hook")])
+cooldown_mult = 0.75
+invuln_time = 1.8
+seal_art = ExtResource("7_seal")
+seal_label = "끝장내라!"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
 summon_every = 15.0
@@ -232,6 +258,8 @@ cap_counts_group = false
 chase_speed = 170.0
 phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
+extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")

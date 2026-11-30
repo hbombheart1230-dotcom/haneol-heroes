@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="MidBossTraitData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mid_boss_trait_data.gd" id="1_trait"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="Follow"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack"
+trigger_range = 300.0
+windup = 0.8
+length = 280.0
+width = 60.0
+damage = 8
+cooldown = 1.6
+recovery = 0.9
+pull_distance = 120.0
+pull_time = 0.25
+
+[resource]
+script = ExtResource("1_trait")
+label = "발 걸기"
+control = true
+follow_up = SubResource("Follow")
+follow_gap = 0.3

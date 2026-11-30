@@ -18,5 +18,8 @@ extends Resource
 @export var levels: LevelRules
 ## 처치 외 점수(연타 마무리·회피·반격·충전)와 상한. 비우면 처치 점수만.
 @export var score: ScoreTable
+## 난이도 단계 (0 보통·1 어려움·2 지옥). 음수면 고른 난이도(GameSettings.difficulty_id)를 판 시작 때 따른다.
+## BossDraw.level_of 같은 곳이 읽는다. 시험이 직접 정하면 그 값을 쓴다.
+@export var difficulty_level: int = -1
 ## 무대 (바닥·소품·시작 문구). docs/scenario.md 3.2의 연표.
 @export var stage: StageTheme

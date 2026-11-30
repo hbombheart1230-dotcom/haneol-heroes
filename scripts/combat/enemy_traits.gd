@@ -1,0 +1,81 @@
+class_name EnemyTraits
+extends RefCounted
+## 적 성질 움직임 (EnemyData.traits, 수치는 EnemyTraitData). 순수 함수는 테스트에서 직접 부르고,
+## adjust()만 노드(Enemy)를 읽는다. 성질이 없으면 chase를 그대로 돌려준다 (보통 영향 0).
+
+
+## 흩어짐: cue(영웅 4타 마무리 고리)가 떠 있고 영웅이 trigger_radius 안이면 뒤·옆으로 물러난다.
+## dir = 지금 가려던 속도 방향, to_hero = 영웅 쪽 단위 벡터, side = ±1(마리마다 갈라지는 쪽).
+static func scatter_dir(dir: Vector2, to_hero: Vector2, dist: float, cue: bool, t: EnemyTraitData, side: float) -> Vector2:
+	if not cue or dist > t.trigger_radius or to_hero == Vector2.ZERO:
+		return dir
+	var away := (-to_hero + to_hero.orthogonal() * side * t.split_side).normalized()
+	return dir.lerp(away * maxf(dir.length(), 1.0), t.retreat_mix)
+
+
+## 에돌기: 영웅이 flank_range보다 멀면 dir을 ±flank_deg 비껴 가고, 가까우면 그대로. side = ±1.
+static func flank_dir(dir: Vector2, dist: float, t: EnemyTraitData, side: float) -> Vector2:
+	if dist <= t.flank_range or dir == Vector2.ZERO:
+		return dir
+	return dir.rotated(deg_to_rad(t.flank_deg) * side)
+
+
+## 방패막이 자리: 아군 ally에서 영웅 쪽으로 gap만큼 앞.
+static func shield_goal(ally: Vector2, hero: Vector2, gap: float) -> Vector2:
+	var to := hero - ally
+	return ally + (to.normalized() * gap if to.length_squared() > 1.0 else Vector2.ZERO)
+
+
+## 방패막이 속도: 자리로 가고, hold_radius 안이면 멈춘다. speed = 걷는 빠르기(px/s).
+static func shield_velocity(pos: Vector2, goal: Vector2, speed: float, hold_radius: float) -> Vector2:
+	var d := goal - pos
+	if d.length() <= hold_radius:
+		return Vector2.ZERO
+	return d.normalized() * speed
+
+
+## Enemy가 chase를 정한 뒤 한 번 부른다. 켜진 성질이 없으면 그대로.
+static func adjust(e: Enemy, chase: Vector2) -> Vector2:
+	if e.data == null:
+		return chase
+	var list := e.data.active_traits(e.difficulty_level)
+	if list.is_empty() or e.target == null or not is_instance_valid(e.target):
+		return chase
+	var out := chase
+	for t in list:
+		match t.kind:
+			EnemyTraitData.Kind.SCATTER:
+				var to := e.target.global_position - e.global_position
+				var side := 1.0 if e.get_instance_id() % 2 == 0 else -1.0
+				out = scatter_dir(out, to.normalized(), to.length(), _finisher_cue(e.target), t, side)
+			EnemyTraitData.Kind.FLANK:
+				var to2 := e.target.global_position - e.global_position
+				out = flank_dir(out, to2.length(), t, 1.0 if e.get_instance_id() % 2 == 0 else -1.0)
+			EnemyTraitData.Kind.SHIELD_FRONT:
+				var ally := _aiming_ally(e, t)
+				if ally:
+					out = shield_velocity(e.global_position, shield_goal(ally.global_position, e.target.global_position, t.gap), e.data.move_speed, t.hold_radius)
+	return out
+
+
+## 영웅 발밑에 마무리 고리가 떠 있는지.
+static func _finisher_cue(target: Node) -> bool:
+	var c := target.get_node_or_null("SkillCaster") as SkillCaster
+	return c != null and c.finisher_cue.shown
+
+
+## 지킬 아군 중 지금 겨누는(예고 중인) 가장 가까운 것.
+static func _aiming_ally(e: Enemy, t: EnemyTraitData) -> Enemy:
+	var best: Enemy = null
+	var best_d := t.ally_radius
+	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o == null or o == e or o.data == null or o.health.is_dead() or o.attack == null:
+			continue
+		if not t.ally_ids.has(String(o.data.id)) or o.attack.state != EnemyAttack.State.WINDUP:
+			continue
+		var d := o.global_position.distance_to(e.global_position)
+		if d < best_d:
+			best_d = d
+			best = o
+	return best

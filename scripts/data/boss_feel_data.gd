@@ -18,6 +18,8 @@ extends Resource
 @export var chase_speed: float = 0.0
 ## 영웅이 멀리 떨어지면 예고 뒤 짧게 내달려 따라붙기 (BossChaseDash). 비면 없음.
 @export var chase_dash: ChaseDashData
+## 어려움·지옥 무작위 기술 뽑기 묶음 (BossDraw). 비면 없음.
+@export var draw_pool: BossDrawPool
 ## 무리(같은 물결 중간 우두머리 여럿) 가운데 동시에 예고하는 수 최대. 0 = 제한 없음.
 @export var group_windup_cap: int = 0
 
@@ -72,3 +74,9 @@ extends Resource
 @export var finale_flash_time: float = 1.4
 ## 처치 띠 글자 (BossBanner).
 @export var finale_subtitle: String = "적장 격파"
+
+@export_group("지옥 단계 (D1)")
+## 난이도가 extra_phase_from 이상이면 단계 끝에 이 단계를 하나 더 (BossDraw.apply). 이어치기 사슬로 몰아친다 — 수치 올리기가 아니다.
+## patterns가 비면 앞 단계 공격을 이어 쓴다. 뽑은 기술도 함께 들어간다.
+@export var extra_phase: BossPhaseData
+@export var extra_phase_from: int = 2

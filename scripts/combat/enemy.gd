@@ -22,6 +22,8 @@ const AI := preload("res://data/enemies/enemy_ai.tres")
 ## 0 이상이면 AI 버릇(우회 방향·뜀 등)의 씨앗 (보통 -1 = 인스턴스 id).
 var ai_seed: int = -1
 var target: Node2D
+## 이 판의 난이도 단계 (스포너가 넣는다): 켜진 성질(EnemyData.active_traits)을 가른다. 0 = 보통.
+var difficulty_level: int = 0
 @onready var health: Health = $Health
 
 var _flash: float = 0.0
@@ -256,7 +258,7 @@ func _physics_process(delta: float) -> void:
 		var was_ready := attack.state == EnemyAttack.State.READY
 		var r := attack.tick(delta, global_position, target as Player)
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:
-			EnemyActions.play_sfx(attack.data, true)  # 예고 소리 (E1)
+			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark)
 		if r != EnemyAttack.Result.NONE:
 			EnemyActions.on_attack_result(self, r)
 		busy = attack.is_busy()
@@ -271,6 +273,8 @@ func _physics_process(delta: float) -> void:
 		if hop != Vector2.ZERO:
 			chase = hop
 		_update_damage_mult()
+	if not busy:
+		chase = EnemyTraits.adjust(self, chase)  # 난이도가 켠 성질 (흩어짐·방패막이), 없으면 그대로
 	if _detour_left > 0.0:
 		_detour_left -= delta
 		chase = Obstacles.steer_around(chase, _detour_normal, _detour_side)

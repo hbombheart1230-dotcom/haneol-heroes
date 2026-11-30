@@ -164,6 +164,14 @@ func apply_control(src: Object, offset: Vector2, seconds: float) -> bool:
 	return true
 
 
+## 적 제어(발 묶는 화살)로 seconds초 mult배 느리게. 버팀 중 다른 적이면 안 걸리고 false (CcGuard).
+func apply_slow_control(src: Object, seconds: float, mult: float) -> bool:
+	if not cc_guard.take(src, seconds, Feedback.feel_data().cc_guard_time):
+		return false
+	slow_for(seconds, mult)
+	return true
+
+
 ## 근접 적중 반동: offset(px)만큼 seconds초(기본 = CombatFeelData.recoil_time) 동안 밀린다. 개구리 혀 끌어당기기도.
 func apply_recoil(offset: Vector2, seconds: float = -1.0) -> void:
 	var t := maxf(seconds if seconds > 0.0 else Feedback.feel_data().recoil_time, 0.001)
@@ -319,7 +327,7 @@ func compute_velocity(delta: float) -> Vector2:
 	brace.tick(delta)
 	if not is_dashing():
 		_since_dash_end += delta
-		var v_move := _walk_velocity(delta) * (_swing_mult if _swing_left > 0.0 else 1.0)
+		var v_move := (Vector2.ZERO if cc_guard.rooted() else _walk_velocity(delta)) * (_swing_mult if _swing_left > 0.0 else 1.0)  # 묶이면 걷기만 멈춤
 		_swing_left = maxf(_swing_left - delta, 0.0)
 		if _recoil_left > 0.0:
 			v_move += _recoil_vel * (minf(delta, _recoil_left) / delta if delta > 0.0 else 0.0)
@@ -328,6 +336,7 @@ func compute_velocity(delta: float) -> Vector2:
 			v_move += _glide_vel * (_glide_left / dash_glide_time)
 			_glide_left = maxf(_glide_left - delta, 0.0)
 		return v_move
+	cc_guard.free_root()  # 내닫기로 묶기가 풀린다
 	return PlayerDash.step(self, delta)
 
 

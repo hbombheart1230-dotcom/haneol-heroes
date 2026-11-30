@@ -79,6 +79,10 @@ var spawn_stuck := 0
 var view_margin: float = -1.0
 ## 물결 적 데이터에 난이도를 입힌다 (Main이 넣는다, 비면 그대로).
 var data_scaler: Callable
+## 중간 우두머리 성질 (어려움 이상, 난이도 틀이 넣는다). null이면 보통 그대로.
+var mid_traits: MidBossTraits
+## 판의 난이도 단계 (StageApply가 넣는다): 나오는 적에게 넘겨 성질을 가른다. 0 = 보통.
+var difficulty_level: int = 0
 ## 장면에 정해 둔 무리 이벤트 켜짐 (물결 무대에서 물결 없는 무대로 바꾸면 되돌린다).
 var _horde_default: bool = true
 
@@ -141,6 +145,7 @@ func spawn_one() -> Enemy:
 	var picked := pick_data()
 	if picked:
 		e.data = picked
+	e.difficulty_level = difficulty_level
 	e.target = target
 	e.position = pick_spawn_position(target.global_position) - global_position
 	e.killed.connect(func(en: Enemy) -> void: enemy_killed.emit(en))
@@ -162,16 +167,25 @@ func spawn_boss() -> Enemy:
 ## 정예 한 마리 (동시 최대 수와 상관없이 나온다).
 func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null) -> Enemy:
 	var ed := d if d else elite_data
+	var traits: Array[MidBossTraitData] = []  # 어려움 이상: 중간 우두머리 성질 (MidBossTraits, 보통은 없음)
 	if ed and ed.boss_feel:  # 중간 보스: 변종 없이, 박자·연출 (BossStaging)
-		var m := spawn_at(ed, at)
+		if mid_traits:
+			traits = mid_traits.pick_for(ed)
+		var m := spawn_at(MidBossTraits.apply(ed, traits), at)
 		if m:
+			if not traits.is_empty():
+				MidBossTraits.after_spawn(m, traits)
 			BossStaging.attach(self, m)
 			elite_spawned.emit(m)
 		return m
 	var affixes := Enemy.ai_data().elite_affixes
 	var af: EliteAffixData = affixes[rng.randi() % affixes.size()] if not affixes.is_empty() else null
-	var e := spawn_at(elite_data, at, func(en: Enemy) -> void: en.affix = af) if elite_data else null
+	if mid_traits and elite_data:  # 근접 정예 대장(무리의 돌격)도 성질을 받는다
+		traits = mid_traits.pick_for(elite_data)
+	var e := spawn_at(MidBossTraits.apply(elite_data, traits), at, func(en: Enemy) -> void: en.affix = af) if elite_data else null
 	if e:
+		if not traits.is_empty():
+			MidBossTraits.after_spawn(e, traits)
 		elite_spawned.emit(e)
 	return e
 
@@ -186,6 +200,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	var e := enemy_scene.instantiate() as Enemy
 	e.data = d
 	e.target = target
+	e.difficulty_level = difficulty_level
 	var p := pick_spawn_position(target.global_position) if at == Vector2.INF else at
 	p = bounded(p)
 	e.position = p - global_position

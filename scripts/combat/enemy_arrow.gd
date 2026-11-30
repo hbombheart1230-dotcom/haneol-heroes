@@ -20,6 +20,10 @@ var volley_key: String = ""
 var look: ShotLookData
 ## 그림 배율 (쏜 적 EnemyData.shot_scale, 판정은 그대로).
 var visual_scale: float = 1.0
+## 맞으면 느리게 (발 묶는 화살): 배율·시간, 쏜 적 (버팀 CcGuard 출처).
+var slow: float = 1.0
+var slow_time: float = 0.0
+var shooter: Object
 
 
 func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
@@ -30,6 +34,8 @@ func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
 	damage = data.damage
 	radius = data.projectile_radius
 	look = data.shot_look
+	slow = data.hit_slow
+	slow_time = data.hit_slow_time
 
 
 func _ready() -> void:
@@ -49,8 +55,15 @@ func step(delta: float) -> bool:
 				target.register_evade()
 		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage):
 			VolleyBeat.note_hit(volley_key)
+			on_hit()
 			return true
 	return traveled >= max_range
+
+
+## 맞은 뒤: 발 묶는 화살이면 느리게 (버팀 CcGuard 따름).
+func on_hit() -> void:
+	if slow < 1.0 and slow_time > 0.0 and target:
+		target.apply_slow_control(shooter if is_instance_valid(shooter) else null, slow_time, slow)  # 쏜 적이 먼저 쓰러졌어도 화살은 날아간다
 
 
 func _physics_process(delta: float) -> void:

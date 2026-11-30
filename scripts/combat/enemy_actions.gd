@@ -14,10 +14,19 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
 	if d.spawn_on_strike:
 		plant(e, d)
+	if d.marks:  # 함께 터질 표시 (화약 단지·불배·화살 비): 이 공격이 칠 때 같이
+		BossMark.fire(e)
 	if d.patch and e.get_parent():
 		GroundPatch.lay(e.get_parent(), d.patch, e.attack.target_point, e.target as Player, e)
 	if r == EnemyAttack.Result.HIT and e.target is Player:
 		control(e, d, e.target as Player)
+
+
+## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
+static func on_windup(e: Enemy) -> void:
+	play_sfx(e.attack.data, true)  # 예고 소리 (E1)
+	if e.attack.data.marks:
+		BossMark.spawn(e)
 
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
@@ -29,6 +38,8 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		p.apply_control(e, dir * dist, d.pull_time)
 	elif d.push_distance > 0.0:
 		p.apply_control(e, -dir * d.push_distance, d.pull_time)
+	if d.root_time > 0.0:  # 쇠사슬 올가미: 걷기만 멈춤, 내닫기로 풀림
+		p.cc_guard.root(e, d.root_time, Feedback.feel_data().cc_guard_time)
 
 
 ## 예고 자리(target_point)에 적을 세운다 (깃발 꽂기). 같은 적이 spawn_cap 이상 살아 있으면 세우지 않는다.
@@ -40,8 +51,19 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 	for c in sp.get_children():
 		if c is Enemy and (c as Enemy).data == d.spawn_on_strike and not (c as Enemy).health.is_dead():
 			n += 1
-	if n < d.spawn_cap:
-		sp.spawn_at(d.spawn_on_strike, sp.safe_point(e.attack.target_point, e.global_position, 60.0, 200.0))
+	var side := e.attack.aim_dir.orthogonal()
+	var count := maxi(d.spawn_count, 1)
+	for i in count:  # 여럿이면 예고 자리에서 보스→영웅 방향에 가로로 나란히, 사이 빈틈 spawn_gap (방패벽)
+		if n >= d.spawn_cap:
+			break
+		var at := e.attack.target_point + side * (float(i) - (count - 1) * 0.5) * d.spawn_gap
+		if d.spawn_arc > 0.0:  # 영웅 뒤를 감싸는 호 (보스 쪽은 빈틈)
+			var t := float(i) / maxi(count - 1, 1) - 0.5
+			at = e.attack.target_point + Vector2.from_angle(e.attack.aim_dir.angle() + deg_to_rad(d.spawn_arc) * t) * d.spawn_gap
+		var w := sp.spawn_at(d.spawn_on_strike, sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 else at)
+		n += 1
+		if w and d.spawn_on_strike.lifetime > 0.0:
+			Lifetime.attach(sp, w, d.spawn_on_strike.lifetime)
 
 
 ## 돌진 끝을 벽·장애물·전장 끝 앞에서 멈춘다 (보스: 돌진이 벽을 뚫고 지나가지 않게). 길을 CHARGE_STEP px씩 짚는다.
@@ -76,6 +98,7 @@ static func fire_arrow(e: Enemy) -> void:
 	var a := EnemyArrow.new()
 	a.direction = e.attack.aim_dir
 	a.setup(e.target as Player, tip, d)
+	a.shooter = e
 	a.volley_key = VolleyBeat.key_for(e)
 	a.visual_scale = e.data.shot_scale if e.data else 1.0
 	e.get_parent().add_child(a)

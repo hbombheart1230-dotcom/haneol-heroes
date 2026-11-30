@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
+[ext_resource type="Resource" path="res://data/enemies/draw/chochungdo/vine_grab.tres" id="2_grab"]
+[ext_resource type="Resource" path="res://data/enemies/draw/chochungdo/vine_fence.tres" id="3_fence"]
+[ext_resource type="Resource" path="res://data/enemies/draw/chochungdo/leaf_pounce.tres" id="4_leaf"]
+[ext_resource type="Resource" path="res://data/enemies/draw/chochungdo/tadpoles.tres" id="5_tad"]
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("6_atk")]([ExtResource("2_grab"), ExtResource("3_fence"), ExtResource("4_leaf"), ExtResource("5_tad")])
+draws_by_level = PackedInt32Array(0, 1, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control", "wall+pull", "root+multi", "field+field", "root+wall")
+first_windup_extra = 0.3

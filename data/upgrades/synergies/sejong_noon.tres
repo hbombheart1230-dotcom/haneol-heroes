@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_slow_stack.gd" id="2_eff"]
+
+; 정오의 그림자: sundial_long + jeong_long (docs/research/enemy_traits_and_card_pairs.md 2절, 안 가).
+[sub_resource type="Resource" id="SlowStack_pair"]
+script = ExtResource("2_eff")
+trigger_skill = &"jeongeum"
+add = 0.3
+max_time = 3.0
+boss_mult = 0.5
+
+[resource]
+script = ExtResource("1_def")
+id = &"sj_noon"
+title = "정오의 그림자"
+description = "느려진 적이 정음진 글자에 맞을 때마다
+느려짐이 0.3초 늘어난다 (최대 3초, 우두머리 절반)."
+needs = Array[StringName]([&"sundial_long", &"jeong_long"])
+partner_weight = 1.3
+effect = SubResource("SlowStack_pair")
