@@ -83,6 +83,8 @@ func _land(at: Vector2, core: bool, i: int) -> int:
 				_struck[id] = true
 	if skill.shower_vfx:
 		Feedback.vfx_burst(skill.shower_vfx, at, Vector2.DOWN, skill.vfx_level + (skill.core_vfx_gain if core else 0), r + skill.star_burst_edge_px, r)
+	if skill.shower_ring_time > 0.0 and ctx.fx and is_instance_valid(ctx.fx):
+		ctx.fx.add_ring(at, r, skill.shower_ring_time * (1.5 if core else 1.0), skill.shower_ring_color)
 	if Feedback.instance:
 		if core:
 			for k in skill.core_sfx:

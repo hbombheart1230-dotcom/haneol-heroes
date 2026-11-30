@@ -7,6 +7,8 @@ var hits: int = 0
 ## 0 이상이면 누르는 순간 이 맞힐 수로 발동을 알린다 (휘감는 기술: 소리·흔들림이 붓보다 늦지 않게).
 ## 끝날 때 다시 알리지 않는다.
 var announce_hits: int = -1
+## 그만둬서 끝났으면 true: 끝나도 발동 알림(skill_cast)을 내지 않는다 (쓰러짐·구역 넘기 뒤 점수·소리 없게).
+var cancelled: bool = false
 
 
 static func instant(p_hits: int) -> SkillRun:

@@ -6,6 +6,11 @@ extends SkillDef
 @export var max_stars: int = 7
 @export var reach: float = 420.0
 @export var spread_degrees: float = 70.0
+## 겨눈 적까지 뻗을 때 가운데 별들이 닿는 거리의 하한 (reach 비율). 0이면 예전처럼 겨눈 적 거리까지만 (가까운 적이면 별자리가 몰림).
+## 마지막 별(큰 별)은 늘 겨눈 적 자리에. 사용자: 세종 4번 별자리를 화면 넓게 (피해 수치는 그대로).
+@export var aim_body_reach: float = 0.0
+## 0 이상이면 별들을 화면(카메라에 보이는 곳) 안쪽 이만큼(px) 안으로 당긴다 (넓게 퍼져도 화면 밖으로 나가지 않게). 음수면 안 당김.
+@export var aim_view_margin: float = -1.0
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
@@ -40,8 +45,11 @@ extends SkillDef
 @export var fall_from: Vector2 = Vector2(220, -420)
 @export var fall_angle_deg: float = 135.0
 @export var fall_delay: float = 0.16
-## 터짐 그림 (반경에 맞춤).
+## 터짐 그림 (반경에 맞춤). 세종은 금빛 별가루·별빛 (먹 연기는 아주 옅게: 사용자 "검은 먹 덩어리가 화면을 덮음").
 @export var shower_vfx: SkillVfxData
+## 터질 때 반경에 맞춘 빛 고리 (초, 0이면 없음)와 색.
+@export var shower_ring_time: float = 0.0
+@export var shower_ring_color: Color = Color(1, 0.88, 0.5, 0.9)
 ## 별 터짐 흔들림·소리 (편종을 별마다 한 음씩 높게).
 @export var star_shake: float = 0.12
 @export var star_sfx: StringName = &"gugak_pyeon"
@@ -68,14 +76,16 @@ func star_count(charge: float) -> int:
 
 ## 별 위치: 플레이어 앞 부채꼴에 지그재그로 (같은 충전이면 같은 모양).
 ## 별 위치: 플레이어 앞 부채꼴에 지그재그로 (같은 충전이면 같은 모양). far > 0이면 마지막 별까지의 거리 (기본 reach).
-func star_points(origin: Vector2, facing: Vector2, n: int, far: float = -1.0) -> PackedVector2Array:
+## body > 0이면 가운데 별들이 닿는 거리의 하한 (마지막 별은 늘 far).
+func star_points(origin: Vector2, facing: Vector2, n: int, far: float = -1.0, body: float = -1.0) -> PackedVector2Array:
 	var pts := PackedVector2Array()
-	var r := far if far > 0.0 else reach
+	var r := maxf(maxf(far, body), reach * aim_body_reach) if far > 0.0 else reach  # 가운데 별들은 넓게
 	for i in n:
 		var t := float(i + 1) / float(n)
 		var side := (1.0 if i % 2 == 0 else -1.0) * deg_to_rad(spread_degrees) * 0.5 * (0.4 + 0.6 * t)
 		if far > 0.0 and i == n - 1:
-			side = 0.0  # 마지막 별은 겨눈 자리에 정확히
+			pts.append(origin + facing * far)  # 마지막 별은 겨눈 자리에 정확히
+			continue
 		pts.append(origin + facing.rotated(side) * r * (0.25 + 0.75 * t))
 	return pts
 
@@ -89,10 +99,25 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var to := SkillAim.point(ctx) - from
 		if to.length() > 1.0:
 			dir = to.normalized()
-			far = maxf(to.length(), reach * 0.45)
-	var run := StarChainRun.new(self, ctx, star_points(from, dir, star_count(charge), far), _is_full(charge), charge)
+			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
+	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45)  # 가운데 별은 가까워도 reach의 0.45 이상
+	var run := StarChainRun.new(self, ctx, in_view(ctx, pts, far > 0.0), _is_full(charge), charge)
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
+
+
+## 별들을 보이는 화면 안 (aim_view_margin만큼 안쪽)으로. 카메라가 없으면 그대로.
+## keep_last: 마지막 별이 겨눈 적 자리면(far > 0) 그대로 (가장자리 적도 맞게). 끌어 겨눔·대상 없음이면 마지막 별도 당긴다.
+func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> PackedVector2Array:
+	var vp := ctx.player.get_viewport() if ctx.player and ctx.player.is_inside_tree() else null
+	var cam := vp.get_camera_2d() if vp else null
+	if aim_view_margin < 0.0 or cam == null:
+		return pts
+	var half := vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin
+	var c := cam.get_screen_center_position()
+	for i in pts.size() - (1 if keep_last else 0):
+		pts[i] = pts[i].clamp(c - half.maxf(0.0), c + half.maxf(0.0))
+	return pts
 
 
 func _is_full(charge: float) -> bool:
@@ -165,11 +190,12 @@ class StarChainRun extends SkillRun:
 			rake.cancel()
 		rake = null
 		finished = true
+		cancelled = true
 		return true
 
 	func tick(delta: float) -> bool:
 		if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
-			return cancel()  # 영웅이 쓰러지면 남은 별·유성·선 별빛을 모두 버린다
+			return cancel()  # 영웅이 쓰러지면 남은 별·유성·선 별빛을 모두 버린다 (cancelled라 skill_cast 없음)
 		wait -= delta
 		if shower:
 			hits += shower.tick(delta)

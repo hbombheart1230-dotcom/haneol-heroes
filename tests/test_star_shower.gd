@@ -7,6 +7,8 @@ const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const DT := 1.0 / 60.0
+## 유성우 전 성좌진 다 모음이 앞 무리 24마리 중 맞힌 수 (test_sejong_charge_report 기록, 2026-11-29).
+const OLD_FULL_HITS := 3.0
 
 
 func after_test() -> void:
@@ -82,9 +84,11 @@ func test_full_charge_clearly_beats_half() -> void:
 	var full := await _avg(1.0)
 	var old_full := await _avg(1.0, false)
 	print("[star-shower] half %.1f hit %.0f dmg · full %.1f hit %.0f dmg · old full %.1f hit %.0f dmg" % [half.x, half.y, full.x, full.y, old_full.x, old_full.y])
-	assert_float(full.x).is_greater_equal(half.x + 3.0)  # 다 모으면 별 둘 더 + 큰 별
-	assert_float(full.y).is_greater_equal(half.y * 1.5)
-	assert_float(full.x).is_greater_equal(old_full.x * 2.0)  # 예전 다 모음(3마리)보다 확실히 많이
+	# 넓게 퍼진 뒤(aim_body_reach)로 덜 모음도 더 많이 맞아 맞은 수 차는 줄었다 — 다 모음은 피해로 확실히 (큰 별).
+	assert_float(full.x).is_greater_equal(half.x + 2.0)  # 다 모으면 별 둘 더 + 큰 별
+	assert_float(full.y).is_greater_equal(half.y * 2.0)
+	assert_float(full.x).is_greater_equal(OLD_FULL_HITS * 2.0)  # 유성우 전 다 모음(3마리, 테스터 "아쉬움")보다 확실히 많이
+	assert_float(full.y).is_greater_equal(old_full.y * 2.0)  # 같은 모양 선만보다 피해 두 배 이상
 
 
 ## 실제 적으로: 성좌진을 쏘고 run을 돌린다. [run, 적 목록, 영웅].
@@ -259,7 +263,8 @@ func test_falls_follow_delta() -> void:
 func test_values_are_data_and_not_seal_red() -> void:
 	var src := FileAccess.get_file_as_string(HERO)
 	for k in ["splash_radius", "shower_damage_mult", "shower_min_radius_mult", "fall_delay", "fall_size", "core_radius_mult",
-			"core_damage_mult", "core_delay", "core_shake", "core_stop", "star_shake", "star_sfx", "core_sfx"]:
+			"core_damage_mult", "core_delay", "core_shake", "core_stop", "star_shake", "star_sfx", "core_sfx",
+			"shower_vfx", "shower_ring_time", "shower_ring_color", "aim_body_reach", "aim_view_margin", "spread_degrees"]:
 		assert_bool(src.contains("\n%s = " % k)).override_failure_message("sejong.tres에 %s 없음" % k).is_true()
 	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
 	assert_float(sk.core_radius_mult).is_greater(1.0)
@@ -276,3 +281,16 @@ func test_other_runs_are_not_cancelled() -> void:
 	var r := SkillRun.new()
 	assert_bool(r.cancel()).is_false()
 	assert_bool(r.finished).is_false()
+
+
+## 유성 터짐은 세종 전용 금빛 별가루 (대시 유성 터짐과 따로, 먹 연기는 아주 옅게·작게, 붉은 인주 없음).
+func test_shower_burst_is_gold_and_light_ink() -> void:
+	var h := load(HERO) as HeroData
+	var sk := h.kit.charge as ConstellationSkill
+	var v := sk.shower_vfx
+	assert_object(v).is_not_same(h.kit.dash.vfx_impact)
+	for c in [v.color, v.glow_color, sk.shower_ring_color]:
+		assert_bool(c.r > 0.9 and c.g > 0.75).override_failure_message("금빛이어야: %s" % c).is_true()
+	assert_float(v.ground_color.a).is_less_equal(0.15)
+	assert_float(v.ground_size).is_less_equal(150.0)
+	assert_float(sk.shower_ring_time).is_greater(0.0)

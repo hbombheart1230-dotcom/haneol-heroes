@@ -343,7 +343,7 @@ func tick(delta: float, time: float) -> void:
 		var run: SkillRun = entry[1]
 		if run.tick(delta):
 			_runs.erase(entry)
-			if run.announce_hits < 0:
+			if run.announce_hits < 0 and not run.cancelled:
 				skill_cast.emit(entry[0], run.hits)
 
 
