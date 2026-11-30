@@ -162,7 +162,7 @@ func _sample(list: Array) -> void:
 		_last[e] = st
 
 
-## 물결 → 보스까지 한 판. miss = 놓치는 예고 비율 (0.3 = 서툰 사람).
+## 물결 → 보스까지 한 판. miss = 놓치는 예고 비율 (BossSim.SLOPPY_MISS = 서툰 사람).
 func run_full(miss: float = 0.0) -> Dictionary:
 	miss_rate = miss
 	var w := run_waves()
