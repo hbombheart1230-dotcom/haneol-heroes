@@ -70,6 +70,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true) -> bool:
 	if h == null or not h.is_alive():
 		return false
 	en.hit_power = HitReaction.Power.BIG  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
+	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	h.damage(dmg)
 	en.hit_power = HitReaction.Power.LIGHT
 	if stop and finisher_bite and player:  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
@@ -113,6 +114,7 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 	var en := hb.get_parent() as Enemy if hb else null
 	if en == null or not is_instance_valid(en) or player == null:
 		return
+	SynergyState.on_projectile_hit(self, p, en)
 	var from := en.global_position - p.direction * 200.0
 	HitImpact.on_enemy(en, from, HitImpact.data().skill_step, spark_color())
 	if not _thud_done:

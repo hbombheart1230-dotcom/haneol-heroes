@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SynergyDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://scripts/run/synergy_mark.gd" id="2_mark"]
+
+; 감전: trail_wide + bolt_more (docs/research/enemy_traits_and_card_pairs.md 2절, 안 가).
+[sub_resource type="Resource" id="Mark_pair"]
+script = ExtResource("2_mark")
+mark_skill = &"thunder_trail"
+mark_tag = &"shock"
+mark_time = 4.0
+mark_label = "감전"
+bonus_skill = &"lightning"
+bonus_mult = 1.4
+bonus_label = "벼락 맞은 적"
+color = Color(0.75, 0.7, 1, 1)
+ring_radius = 46.0
+
+[resource]
+script = ExtResource("1_def")
+id = &"gw_shock"
+title = "감전"
+description = "벽력돌파에 맞은 적은 4초간 감전된다.
+감전된 적에게 낙뢰 피해 1.4배."
+needs = Array[StringName]([&"trail_wide", &"bolt_more"])
+partner_weight = 1.3
+effect = SubResource("Mark_pair")

@@ -33,7 +33,8 @@ func _physics_process(delta: float) -> void:
 				en.slow(slow_factor, interval + 0.1)
 			if pull > 0.0:
 				en.apply_knockback((global_position - en.global_position).normalized() * pull)
-			ctx.tick_hit(en, damage, last)
+			if damage > 0:  # 피해 0 = 느려짐·끌기만 (사임당 그림 속 먹)
+				ctx.tick_hit(en, damage, last)
 	if _age >= duration:
 		queue_free()
 	queue_redraw()

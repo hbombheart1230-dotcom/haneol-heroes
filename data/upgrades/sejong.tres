@@ -18,6 +18,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/letters.png" id="icon_letters"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/swift.png" id="icon_swift"]
 
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_starlit.tres" id="syn_a"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_noon.tres" id="syn_b"]
 [sub_resource type="Resource" id="Mod_jeong_dmg_0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -280,3 +283,4 @@ mods = Array[ExtResource("3_mod")]([SubResource("Mod_swift_0")])
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_jeong_dmg"), SubResource("Up_jeong_wide"), SubResource("Up_jeong_long"), SubResource("Up_jeong_quick"), SubResource("Up_meteor_dmg"), SubResource("Up_meteor_wide"), SubResource("Up_star_more"), SubResource("Up_star_dmg"), SubResource("Up_star_fast"), SubResource("Up_sundial_long"), SubResource("Up_sundial_dmg"), SubResource("Up_vitality"), SubResource("Up_letters"), SubResource("Up_swift")])
+synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])

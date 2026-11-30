@@ -100,6 +100,7 @@ func _ready() -> void:
 	if hud:
 		hero_lines = HeroLineView.attach(self)  # 영웅 머리 위 한 줄 대사
 		HomeSummonButton.attach(self)  # 원정 전장: 주인 영웅 부르기 단추
+		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠
 	if player and player.health:
 		player.health.died.connect(func(_e: Node) -> void: state.player_died())
 	if spawner:
