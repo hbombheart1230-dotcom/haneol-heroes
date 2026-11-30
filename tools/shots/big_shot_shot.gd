@@ -39,11 +39,15 @@ func _run() -> void:
 		d.shot_scale = 1.0
 	var e := sp.spawn_at(d, player.global_position + Vector2(0, -420), Callable(), true)
 	var shot := 0
+	var arrows: Array = []  # 화살은 생길 때 한 번 모은다 (매 프레임 전체 찾기 안 함)
+	e.get_parent().child_entered_tree.connect(func(n: Node) -> void:
+		if n is EnemyArrow:
+			arrows.append(n))
 	for f in 900:
 		await process_frame
 		if e and is_instance_valid(e):
 			e.global_position = player.global_position + Vector2(0, -420)  # 거리 고정 (다가오지 않게)
-		var arrows := root.find_children("*", "Node2D", true, false).filter(func(n: Node) -> bool: return n is EnemyArrow)
+		arrows = arrows.filter(func(n: Node) -> bool: return is_instance_valid(n))
 		if not arrows.is_empty() and f % 3 == 0 and shot < 3:
 			root.get_texture().get_image().save_png("%s/shot_%d.png" % [out, shot])
 			shot += 1
