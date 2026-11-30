@@ -39,8 +39,8 @@ on:
 permissions:
   contents: read
 
-concurrency:  # 같은 ref를 다시 돌리면 앞 실행을 끈다
-  group: gdunit-${{ inputs.ref || github.ref }}-${{ inputs.hh_env }}  # 환경이 다르면 따로
+concurrency:
+  group: gdunit-${{ inputs.ref || github.ref }}-${{ inputs.only }}-${{ inputs.sims }}-${{ inputs.seeds6 }}-${{ inputs.hh_env }}-${{ inputs.scripts }}  # 같은 부탁을 다시 돌릴 때만 앞 것을 끔
   cancel-in-progress: true
 
 env:

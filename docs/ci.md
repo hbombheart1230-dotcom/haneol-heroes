@@ -57,6 +57,6 @@ gh run download <실행 번호> -D build/ci_runs/<실행 번호>
 
 - 첫 실행은 Godot 받기와 `--import`에 몇 분 더 걸린다. 다음부터는 캐시(Godot 실행 파일, `.godot/`)를 쓴다.
 - 시간 제한: sim 스위트 하나 90분, 비시뮬 묶음 60분, 잡 하나 120분 (가장 긴 boss_balance 씨앗 6이 25~33분).
-- 같은 `ref`·같은 `hh_env`로 다시 돌리면 앞 실행은 꺼진다.
+- 같은 입력(ref·only·sims·seeds6·hh_env·scripts)으로 다시 돌리면 앞 실행은 꺼진다. 입력이 하나라도 다르면 함께 돈다.
 - 액션은 커밋 SHA로 고정, Godot ZIP은 공식 SHA512로 확인한다. Godot 버전을 올리면 `GODOT_SHA512`도 고친다.
 - 비밀키는 넣지 않는다. 이 워크플로는 저장소 읽기만 한다.
