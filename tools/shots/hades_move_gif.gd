@@ -1,7 +1,8 @@
 extends SceneTree
 ## 하데스 비교 안 A 움직이는 그림: 영웅이 오른쪽·왼쪽·위로 달리다 서기를 되풀이 (출발 숙임·멈춤 젖힘·걸음 먼지·발소리 박자),
 ## 병사 셋·궁수 하나가 다가오고 쏜다 (잡몹 속도·탄이 화면 끝까지). 1/15초마다 찍어 폴더에 남긴다 (frames_to_gif.py로 GIF).
-## godot --path . --resolution 720x1280 -s res://tools/shots/hades_move_gif.gd -- <영웅 id> <전장 id> <출력 폴더>
+## godot --path . --resolution 720x1280 --fixed-fps 15 -s res://tools/shots/hades_move_gif.gd -- <영웅 id> <전장 id> <출력 폴더>
+## --fixed-fps 15: 한 프레임 = 게임 1/15초 (PNG 저장이 느려도 프레임이 빠지지 않게, 시간은 게임 시간으로 센다).
 
 const STEP := 1.0 / 15.0
 const STICK := Vector2(360, 1000)
@@ -55,8 +56,7 @@ func _run() -> void:
 	await process_frame
 	DirAccess.make_dir_recursive_absolute(args[2])
 	var times := PackedStringArray()
-	var t0 := Time.get_ticks_msec() / 1000.0
-	var next := 0.0
+	var now := 0.0  # 게임 시간 (--fixed-fps 15면 프레임마다 STEP)
 	var n := 0
 	var seg_end := 0.0
 	var down := false
@@ -71,19 +71,17 @@ func _run() -> void:
 				_touch(STICK, true)
 				down = true
 			_drag(STICK + dir * 110.0)
-		while Time.get_ticks_msec() / 1000.0 - t0 < seg_end:
+		while now < seg_end:
 			await process_frame
-			var now := Time.get_ticks_msec() / 1000.0 - t0
+			now += STEP
 			if dir != Vector2.ZERO:
 				_drag(STICK + dir * 110.0)
-			if now >= next:
-				next += STEP
-				await RenderingServer.frame_post_draw
-				var img := root.get_texture().get_image()
-				img.resize(img.get_width() / 2, img.get_height() / 2)
-				img.save_png(args[2] + "/f_%03d.png" % n)
-				times.append("%d" % int(now * 1000.0))
-				n += 1
+			await RenderingServer.frame_post_draw
+			var img := root.get_texture().get_image()
+			img.resize(img.get_width() / 2, img.get_height() / 2)
+			img.save_png(args[2] + "/f_%03d.png" % n)
+			times.append("%d" % int(now * 1000.0))
+			n += 1
 	FileAccess.open(args[2] + "/times.txt", FileAccess.WRITE).store_string("\n".join(times))
 	print("[hades-move-gif] %s at %s frames %d" % [args[0], args[1], n])
 	quit()
