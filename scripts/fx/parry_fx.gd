@@ -27,7 +27,8 @@ static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
 	var pos := fb.player.global_position
 	if d.slash_len > 0.0:
 		var dir := _toward_nearest(fb.get_tree(), pos)
-		Feedback.vfx_stroke(pos - dir * d.slash_len * 0.15, pos + dir * d.slash_len * 0.85, d.slash_width, d.slash_time, d.slash_color)
+		if fb.fx:  # 폭발 그림 위에 (FxLayer 획은 그 아래에 그려져 가려졌다)
+			ParrySlash.spawn(fb.fx, pos - dir * d.slash_len * 0.15, pos + dir * d.slash_len * 0.85, d.slash_width, d.slash_time, d.slash_color)
 	if d.counter_stop_time > 0.0:
 		GameTime.stop(fb.get_tree(), d.counter_stop_time, d.counter_stop_scale)
 
