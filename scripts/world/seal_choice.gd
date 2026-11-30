@@ -51,6 +51,10 @@ func open(p_choices: Array[UpgradeDef], _center: Vector2, p_major: bool, p_stack
 	if is_inside_tree():
 		get_tree().paused = true
 		_hide_battle_text(true)
+		var scene := get_tree().current_scene
+		var tc := scene.get_node_or_null("TouchController") as TouchController if scene else null
+		if tc:
+			tc.drop_pending_release()  # 터치 취소의 기다리던 발동이 고른 뒤 늦게 나가지 않게 (독립 검토 9707a5d5)
 	if cards:
 		cards.open(choices, major, stacks, gain)
 

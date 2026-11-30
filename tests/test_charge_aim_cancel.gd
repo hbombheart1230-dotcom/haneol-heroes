@@ -181,9 +181,13 @@ func test_canceled_touch_is_release_by_user_decision_1130() -> void:
 		_frame(AT + Vector2(60, 0))
 		_cancel_touch(AT + Vector2(60, 0))
 		assert_array(casts).is_empty()  # 바로는 아님: 앱 전환 취소인지 잠깐 본다
+		for i in 4:
+			_frame(null)
+		_cancel_touch(AT + Vector2(60, 0))  # 기다리는 중 같은 취소가 또 옴: 기다림 그대로
+		assert_array(casts).is_empty()
 		for i in 15:
 			_frame(null)
-		_cancel_touch(AT + Vector2(60, 0))  # 같은 취소가 또 옴
+		_cancel_touch(AT + Vector2(60, 0))  # 끝난 뒤에 또 와도
 		for i in 15:
 			_frame(null)
 		assert_int(casts.count(SkillCaster.Slot.CHARGE)).override_failure_message("%s casts %s" % [id, casts]).is_equal(1)
@@ -247,18 +251,60 @@ func test_new_press_during_the_wait_drops_the_old_release() -> void:
 		assert_int(casts.count(SkillCaster.Slot.CHARGE)).is_equal(1)  # 새 모으기만 한 번
 
 
-## 구역 넘기(ZoneHop)는 기다리던 발동을 버린다: 녹은 뒤 새 구역에서 나가지 않는다.
+class _HopState extends RefCounted:
+	func is_playing() -> bool:
+		return true
+
+
+class _HopMain extends Node:  # ZoneHop이 읽는 main 칸만 (Codex 9707a5d5: _hop·노드 찾기·멈춤 순서를 실제로 거치게)
+	var player: Player
+	var state := _HopState.new()
+	var hud: Node = null
+	var spawner: EnemySpawner = null
+	var run_config: RunConfig = null
+
+	func is_choosing() -> bool:
+		return false
+
+
+## 구역 넘기(ZoneHop._hop)는 main의 TouchController를 찾아 기다리던 발동을 버린 뒤 조작을 멈춘다: 녹은 뒤 새 구역에서 나가지 않는다.
 func test_zone_hop_drops_the_pending_release() -> void:
 	for id in HEROES:
 		_setup(id)
+		var m: _HopMain = auto_free(_HopMain.new())
+		m.player = player
+		add_child(m)
+		ctrl.name = "TouchController"
+		m.add_child(ctrl)
+		var z := ZoneHop.new()
+		z.main = m
+		m.add_child(z)  # _ready: 안내 그림(view)
+		z.set_physics_process(false)
+		var zones: Array[ZoneData] = [ZoneData.new(), ZoneData.new()]
+		z.plan = ZonePlan.new(zones)
+		z.state = ZoneHop.State.AWAIT
 		_hold_to_charge()
 		_cancel_touch(AT)
-		ctrl.drop_pending_release()  # ZoneHop._hop이 부른다
+		assert_float(ctrl._cancel_wait).is_greater(0.0)  # 기다리는 중
+		z._hop()
+		assert_int(z.state).is_equal(ZoneHop.State.HOP)
+		assert_int(ctrl.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)  # 멈춤까지 갔다
+		if z._tween:
+			z._tween.kill()  # 뛰기 연출(구역 바꾸기)은 이 시험 밖
+		ctrl.process_mode = Node.PROCESS_MODE_INHERIT  # 녹은 뒤처럼
 		for i in 20:
 			_frame(null)
 		assert_array(casts).override_failure_message(id).is_empty()
 		assert_bool(caster.is_gesture_charging()).is_false()
-	assert_str(FileAccess.get_file_as_string("res://scripts/world/zone_hop.gd")).contains("tc.drop_pending_release()")
+		player.set_physics_process(false)
+		m.remove_child(ctrl)
+		m.remove_child(z)
+		z.free()
+
+
+## 경지 오름 고르기가 열리면 기다리던 발동을 버린다: 고른 뒤 늦게 나가지 않는다.
+func test_seal_choice_open_drops_the_pending_release() -> void:
+	assert_str(FileAccess.get_file_as_string("res://scripts/world/seal_choice.gd")).contains("tc.drop_pending_release()")
 
 
 func _cancel_touch(p: Vector2) -> void:
