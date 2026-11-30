@@ -64,3 +64,20 @@ func test_late_phase_chases_the_dodge() -> void:
 	var gu := ((load("res://data/enemies/boss_general.tres") as EnemyData).phases[1] as BossPhaseData).patterns
 	assert_object(_find(gu, "Gu_sweep_combo")).is_not_null()
 	assert_object(_find(gu, "Gu_sweep")).is_null()
+
+
+## 3단계 이어치기 간격 (Codex 92f56993): 엔진은 경직(recovery)을 다 기다린 뒤 이어치기 예고를 시작한다 → 실제 간격 = max(recovery, follow_gap).
+## 대시로 다시 피할 틈: 근접 이어치기는 실제 0.3~0.7초, 사격 연발(옆걸음으로 피함)은 0.2초 이상. 이어치기 예고는 0.8초 이상. 빗나간 돌진은 miss_recovery가 더 길다 (틈이 넓어질 뿐).
+func test_late_phase_follow_gaps_leave_room_to_dodge() -> void:
+	for boss: String in BOSSES:
+		for a: EnemyAttackData in ((load("res://data/enemies/%s.tres" % boss) as EnemyData).phases[1] as BossPhaseData).patterns:
+			var x := a
+			while x.follow_up:
+				var real := maxf(x.recovery, x.follow_gap)
+				var msg := "%s %s → %s 실제 간격 %.2f" % [boss, x.resource_scene_unique_id, x.follow_up.resource_scene_unique_id, real]
+				if x.kind == EnemyAttackData.Kind.SHOOT:
+					assert_float(real).override_failure_message(msg).is_between(0.2, 0.7)
+				else:
+					assert_float(real).override_failure_message(msg).is_between(0.3, 0.7)
+				assert_float(x.follow_up.windup).override_failure_message(msg).is_greater_equal(0.8)
+				x = x.follow_up
