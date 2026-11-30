@@ -96,12 +96,18 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	print("scene ", ResourceSaver.save(ps, out + "/model.scn", ResourceSaver.FLAG_COMPRESS))
 	model.free()
 	d.model_path = out + "/model.scn"
-	print("data ", ResourceSaver.save(d, "res://data/live3d/%s.tres" % n), " clips ", d.clips.size())
+	print("data ", ResourceSaver.save(d, data_path(job, n)), " clips ", d.clips.size())
+
+
+## 설정 파일 경로: data/live3d/<적·영웅 id>.tres. 굽기 작업 이름과 적 id가 다르면 작업의 "live3d_id"
+## (예: 만주 우두머리 boss_general은 biryeo_chieftain 시트를 쓴다 — EnemySprite3D.data_path는 적 id로 찾는다).
+static func data_path(job: Dictionary, n: String) -> String:
+	return "res://data/live3d/%s.tres" % String(job.get("live3d_id", n))
 
 
 ## 설정의 동작 구간을 굽기 작업과 같게 (동작 파일·모델은 그대로: 자르기는 게임이 한다).
 func _sync(job: Dictionary, n: String) -> void:
-	var path := "res://data/live3d/%s.tres" % n
+	var path := data_path(job, n)
 	var d: Live3DHeroData = load(path)
 	var fresh := Live3DHeroData.from_job(job)
 	for c in d.clips:
