@@ -27,7 +27,7 @@ func note(ctx: SkillContext, en: Enemy) -> void:
 	if en == null or not is_instance_valid(en):
 		return
 	var f := en.formation
-	if f == null or f.is_over():
+	if f == null or f.is_over() or not counts(f, data):
 		return
 	var k := f.get_instance_id()
 	if _routed.has(k):
@@ -41,6 +41,23 @@ func note(ctx: SkillContext, en: Enemy) -> void:
 		_rout(ctx, f)
 
 
+## 무너짐이 걸리는 대형인지: ranged_only면 구성원 공격이 사격(SHOOT)인 대형만 (일제 사격 줄).
+static func counts(f: FormationBrain, d: FormationRoutData) -> bool:
+	if not d.ranged_only:
+		return true
+	var m := f.data.member if f.data else null
+	return m != null and m.attack != null and m.attack.kind == EnemyAttackData.Kind.SHOOT
+
+
+## 한 사람 넘어뜨리기 + 일제 사격 끊기. 끊김 갑옷 예고(guard_next 뒤)나 막 일어난 사람은 넘어지지 않아도
+## 그 예고는 버린다 (일제 사격 일부만 나가지 않게, 통합 검토 C3 ②).
+static func topple(e: Enemy) -> void:
+	EnemyHits.knock_down(e, true)
+	if e.attack and e.attack.state == EnemyAttack.State.WINDUP:
+		e.attack.cancel()
+		e._stop_charge()
+
+
 ## 무너진 대형 수 (시험).
 func routed_count() -> int:
 	return _routed.size()
@@ -52,7 +69,7 @@ func _rout(ctx: SkillContext, f: FormationBrain) -> void:
 	for e: Enemy in al:
 		at += e.global_position
 		if data.topple_all:
-			EnemyHits.knock_down(e, true)
+			topple(e)
 	at = at / al.size() if not al.is_empty() else f.anchor
 	f.routed.emit()
 	if ctx and ctx.fx:

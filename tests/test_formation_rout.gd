@@ -131,3 +131,70 @@ func test_rout_leaves_a_brush_slash_across_the_line_and_a_label() -> void:
 	assert_float((s["a"] as Vector2).distance_to(s["b"])).is_greater(70.0 * 3)  # 양 끝 너머까지
 	assert_float(float(s["dur"])).is_equal_approx(0.5, 0.001)
 	assert_int(ctx.fx._fx.filter(func(f: Dictionary) -> bool: return f.get("text", "") == "멀리 꿰뚫음").size()).is_equal(1)
+
+
+## 끊김 갑옷이 걸린 예고(guard_next 뒤)도 무너짐이 끊는다: 그 한 명만 쏘는 일제 사격 일부가 남지 않게.
+func test_rout_cuts_an_armored_windup_too() -> void:
+	var b := _formation(3)
+	var al := b.alive()
+	var guarded := al[2] as Enemy
+	guarded.attack.guard_next = true
+	assert_bool(guarded.attack.begin_windup(guarded.global_position, _ctx().player)).is_true()
+	assert_bool(guarded.attack.can_interrupt()).is_false()  # 보통 맞음으로는 안 끊긴다
+	var ctx := _ctx()
+	FormationRout.arm(ctx)
+	ctx.hit(al[0], 1)
+	ctx.hit(al[1], 1)
+	assert_int(guarded.attack.state).is_equal(EnemyAttack.State.READY)
+
+
+## 원거리(사격) 대형에만: 구성원 공격이 사격이 아닌 대형은 다 모은 한 방에 여럿 맞아도 무너지지 않는다.
+func test_only_ranged_formations_rout() -> void:
+	var b := _formation(3)
+	var melee := FormationData.new()
+	melee.member = load("res://data/enemies/chaser.tres")
+	assert_bool(FormationRout.counts(b, FormationRout.DATA)).is_true()
+	b.data = melee
+	assert_bool(FormationRout.counts(b, FormationRout.DATA)).is_false()
+	var ctx := _ctx()
+	FormationRout.arm(ctx)
+	ctx.hit(b.alive()[0], 1)
+	ctx.hit(b.alive()[1], 1)
+	assert_int(ctx.rout.routed_count()).is_equal(0)
+	for f: String in ["hansan_gunner_line", "manchuria_khitan_arc", "gyeongbok_jurchen_ring", "chochungdo_hopper_swarm"]:
+		var fb := FormationBrain.new(load("res://data/formations/%s.tres" % f), null, Vector2.ZERO, Vector2.DOWN)
+		assert_bool(FormationRout.counts(fb, FormationRout.DATA)).override_failure_message(f).is_true()  # 네 전장 대형은 모두 사격
+
+
+## 무너진 뒤에도 대형 주기는 돈다: 끊긴 일제 사격은 장전으로 넘어가고, 일어난 뒤 다시 같이 겨눈다.
+func test_cycle_resumes_after_rout() -> void:
+	var ctx := _ctx()
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.target = ctx.player
+	var b := _formation(3)
+	b.spawner = sp
+	b.data.form_time = 0.0
+	b.data.move_time = 0.1
+	b.data.halt_time = 0.0
+	b.data.reload_time = 0.3
+	var aims := [0]
+	b.aimed.connect(func(_m: Array) -> void: aims[0] += 1)
+	var dt := 1.0 / 60.0
+	for i in 60:
+		b.tick(dt)
+		if aims[0] > 0:
+			break
+	assert_int(aims[0]).is_equal(1)
+	FormationRout.arm(ctx)
+	ctx.hit(b.alive()[0], 1)
+	ctx.hit(b.alive()[1], 1)
+	assert_int(ctx.rout.routed_count()).is_equal(1)
+	b.tick(dt)
+	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.RELOAD)  # 끊긴 사격 = 쏜 것으로 장전
+	for i in 600:  # 넘어짐(down_time)이 풀리면 다시 겨눈다
+		b.tick(dt)
+		for e: Enemy in b.alive():
+			e.reaction.tick(dt)
+		if aims[0] > 1:
+			break
+	assert_int(aims[0]).is_equal(2)

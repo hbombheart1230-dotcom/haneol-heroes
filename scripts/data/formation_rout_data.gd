@@ -5,6 +5,8 @@ extends Resource
 
 ## 한 번 다 모아 놓은 한 방이 같은 대형의 구성원을 몇 명 이상 맞혀야 무너지나.
 @export var min_hits: int = 2
+## 일제 사격 대형(구성원 공격이 사격)에만. 끄면 모든 대형.
+@export var ranged_only: bool = true
 ## 맞지 않은 구성원까지 줄 전체가 넘어진다 (예고·일제 사격이 끊긴다). 끄면 글·박자만.
 @export var topple_all: bool = true
 ## 대형 위에 뜨는 글 (외래어 없이).
