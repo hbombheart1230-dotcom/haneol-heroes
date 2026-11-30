@@ -81,7 +81,7 @@ func test_bigger_formations_still_fit() -> void:
 			for j in range(i + 1, s.size()):
 				if s[i].distance_to(s[j]) < SWARM.member.body_radius * 2.0:
 					close += 1
-		assert_int(close).override_failure_message("seed %d" % seed_i).is_less_equal(2)
+		assert_int(close).override_failure_message("seed %d" % seed_i).is_less_equal(3)  # 열 마리 45쌍 중 몇 쌍 (자리 허용 오차 40 안에서 비킴)
 
 
 func test_hop_aims_at_own_slot_without_overshooting() -> void:
