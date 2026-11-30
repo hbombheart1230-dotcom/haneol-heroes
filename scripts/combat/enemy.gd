@@ -111,33 +111,18 @@ func shove(impulse: Vector2) -> void:
 			_stop_charge()
 
 
-## 기절: 그동안 움직이지도 공격하지도 않는다. 기절에 약한 적(stun_scale 1 이상)은 예고 공격이 끊긴다.
+## 기절 (EnemyStatus.stun): 그동안 움직이지도 공격하지도 않는다.
 func stun(seconds: float) -> void:
-	var scale := data.stun_scale if data else 1.0
-	if seconds * scale <= 0.0:
-		return
-	_stun_left = maxf(_stun_left, seconds * scale)
-	_stop_charge()
-	if attack and scale >= 1.0 and attack.is_busy():
-		attack.cancel()
-	_update_damage_mult()
-	queue_redraw()
+	EnemyStatus.stun(self, seconds)
 
 
 func is_stunned() -> bool:
 	return _stun_left > 0.0
 
 
-## 느리게: factor(0~1)배 속도로 seconds초. 더 강한 느려짐이 이긴다. 보스·정예도 stun_scale만큼 짧게.
+## 느리게 (EnemyStatus.slow): factor(0~1)배 속도로 seconds초.
 func slow(factor: float, seconds: float) -> void:
-	var t := seconds * (data.stun_scale if data else 1.0)
-	if t <= 0.0:
-		return
-	if factor < _slow_factor or _slow_left <= 0.0:
-		_slow_factor = clampf(factor, 0.05, 1.0)
-	if t >= _slow_left:
-		_slow_total = t  # 느려짐 표시의 남은 시간 비율
-	_slow_left = maxf(_slow_left, t)
+	EnemyStatus.slow(self, factor, seconds)
 
 
 func speed_scale() -> float:
@@ -156,38 +141,7 @@ func _ready() -> void:
 	var rim := TelegraphRim.new()  # 예고 테두리는 기술 효과 위 층 (색 규칙 B)
 	rim.enemy = self
 	add_child(rim)
-	if data:
-		move_speed = data.move_speed
-		contact_damage = data.contact_damage
-		body_radius = data.body_radius
-		size_mult *= ai_data().boss_size_mult if data.is_boss else (ai_data().mid_boss_size_mult if data.boss_feel else 1.0)  # 우두머리 크게
-		move_speed *= speed_mult * (affix.speed_mult if affix else 1.0)
-		health.max = maxi(roundi(data.max_hp * hp_mult * (affix.hp_mult if affix else 1.0)), 1)
-		health.current = health.max
-		var beh := data.behaviour
-		var pats: Array[EnemyAttackData] = beh.patterns if beh and not beh.patterns.is_empty() else data.patterns
-		var atk: EnemyAttackData = beh.attack if beh and beh.attack else data.attack
-		if not pats.is_empty():
-			attack = EnemyAttack.new(pats[0], 1.0)
-			attack.set_patterns(pats)
-		elif atk:
-			# 첫 공격 시점을 흩어 놓아 한꺼번에 예고하지 않게 한다.
-			attack = EnemyAttack.new(atk, EnemyAttack.first_wait(ai_seed))
-		if attack:
-			attack.ai = AI
-		var melee := data.preferred_range <= 0.0 and not data.is_boss and not data.is_elite
-		brain = EnemyBrain.new(AI, beh, _seed_id(), melee)
-		if has_meta(&"sweep"):  # 휩쓸기 무리: 한쪽으로 곧장 지나간다
-			brain.sweep_dir = get_meta(&"sweep")
-			brain.sweep_left = AI.wall_time
-		if data.is_boss or data.boss_feel:  # 중간 보스도 화면 위 체력 띠
-			add_to_group(BOSS_GROUP)
-		if data.sprite_sheet:
-			sprite = EnemySprite.setup(self)
-	reaction = HitReaction.new(Feedback.feel_data().reaction_data(), HitReaction.tier_of(data, affix != null, hp_mult))
-	reaction.weight = data.hit_weight if data else null
-	reaction.stagger_override = data.stagger_time if data else -1.0
-	poise = EnemyPoise.new(reaction.tier, health.max, AI)
+	EnemySetup.apply(self)  # 데이터로 수치·체력·예고 공격·움직임 판단·그림·맞는 반응·무게 등급
 	add_to_group(GROUP)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
@@ -220,24 +174,9 @@ func last_hit_dir() -> Vector2:
 	return _last_hit_dir
 
 
-## 멈춤 중: 움직이지 않고 동작도 멈춘 채 좌우로 떤다. 넉백은 멈춤이 끝나면 그대로 이어진다.
-func _tick_freeze(delta: float) -> void:
-	_freeze_left = maxf(_freeze_left - delta, 0.0)
-	_flash = maxf(_flash - delta, 0.0)
-	if sprite:
-		sprite.speed_scale = 0.0 if _freeze_left > 0.0 else 1.0
-		var px := HitReaction.shake_px(Feedback.feel_data().hit_shake_px, _freeze_left, _freeze_total)
-		if _bite_px > 0.0:  # 칼이 박힌 멈춤: 줄지 않는 잔떨림, 풀리면 끝
-			px = _bite_px if _freeze_left > 0.0 else 0.0
-			if _freeze_left <= 0.0:
-				_bite_px = 0.0
-		EnemySprite.pose(self, px if Engine.get_physics_frames() % 2 == 0 else -px)
-	queue_redraw()
-
-
 func _physics_process(delta: float) -> void:
 	if _freeze_left > 0.0:
-		_tick_freeze(delta)
+		EnemyHalt.tick_freeze(self, delta)  # 멈춤 떨림
 		return
 	var busy := false
 	_slow_left = maxf(_slow_left - delta, 0.0)
@@ -254,7 +193,7 @@ func _physics_process(delta: float) -> void:
 		EnemyAura.tick(self)  # 깃발·북잡이: 둘레 아군 빠르게, 먹물 장판
 	if _stun_left > 0.0 or (reaction and reaction.is_down()):  # 기절·넘어짐 (B8)
 		_stun_left = maxf(_stun_left - delta, 0.0)
-		_drift(delta)
+		EnemyHalt.drift(self, delta)
 		return
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
@@ -294,57 +233,13 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
-## 기절·넘어짐: 쫓지도 치지도 않고 넉백·크게 날리기만 받는다 (기절시키는 큰 기술도 바로 날아간다).
-func _drift(delta: float) -> void:
-	_update_damage_mult()
-	velocity = knockback + launch.tick(delta)
-	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * delta + 1.0)
-	move_and_slide()
-	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
-	_flash = maxf(_flash - delta, 0.0)
-	if sprite:
-		EnemySprite.update(self, false)
-	queue_redraw()
-
-
 func _on_damaged(_entity: Node, _type: HealthActionType.Enum, _amount: int, _inc: int, _mul: float, applied: int) -> void:
-	var feel := Feedback.feel_data()
-	_flash = feel.flash_time
-	_last_damage = applied
-	if target and is_instance_valid(target):
-		var d := global_position - target.global_position
-		_last_hit_dir = d.normalized() if d.length_squared() > 0.01 else _last_hit_dir
-	if applied > 0 and not health.is_dead():
-		if not soft_hit:
-			freeze(feel.freeze_for(applied))
-			if reaction and reaction.on_hit(applied, health.max, _last_hit_dir, hit_crowd, hit_power) and sprite:
-				EnemySprite.start_hit(self)  # 멈춤 동안 첫 프레임, 멈춤 뒤 나머지 (R1)
-			if reaction and reaction.is_staggered():
-				_stop_charge()  # 잡몹 돌진은 맞으면 멈춘다 (정예·보스는 그대로 밀고 온다)
-			EnemyHits.on_hit(self, heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
-		BossPhases.on_damaged(self)  # 보스 단계 (66%·33%)
-		BossCalls.on_damaged(self)  # 체력 40·25·10%에서 그 전장 대형을 부른다
-		if poise:
-			EnemyHits.on_poise(self, poise.on_damage(applied))
-	Feedback.enemy_hit(global_position, applied, _last_hit_dir, EnemyHits.number_style(applied, heavy_pending),
-		_bonus if applied > 0 else HitBonus.NONE)
-	_update_damage_mult()
-	queue_redraw()
+	EnemyDamage.on_damaged(self, applied)
 
 
-## 받는 피해 배율 (경직 처벌 × 정면 방패 × 변종 × 반격·뒤치기)을 체력 애드온의 modifier로. 바뀔 때만 새로 만든다.
+## 받는 피해 배율 (EnemyDamage.update_mult): 움직임 판단·경직·반격이 바뀌는 때마다.
 func _update_damage_mult() -> void:
-	if brain == null:
-		return
-	var facing := attack.aim_dir if attack and attack.is_busy() else EnemySteer.dir_to_target(self)
-	_bonus = EnemyHits.bonus_flags(self)
-	var m := brain.damage_mult(attack, facing, EnemySteer.dir_to_target(self), affix.damage_taken_mult if affix else 1.0) 		* HitBonus.mult(_bonus, EnemyHits.impact()) * HeroGrowth.run_damage_mult * (0.0 if phase_invuln > 0.0 else 1.0)  # 영웅 성장 피해 배율
-	if is_equal_approx(m, _damage_mult):
-		return
-	_damage_mult = m
-	var mod := HealthModifier.new(0, m)
-	health.modifiers[HealthActionType.Enum.NONE] = mod
-	health.modifiers[HealthActionType.Enum.KINETIC] = mod
+	EnemyDamage.update_mult(self)
 
 
 func damage_mult() -> float:

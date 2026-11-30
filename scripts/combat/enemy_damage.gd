@@ -1,0 +1,47 @@
+class_name EnemyDamage
+extends RefCounted
+## 적이 맞았을 때 (Enemy._on_damaged)와 받는 피해 배율 (Enemy._update_damage_mult). 모든 적 공통:
+## 번쩍임·맞은 방향, 개별 멈춤·맞는 반응·돌진 멈춤·예고 끊김, 보스 단계·대형 부르기, 무게 게이지, 피해 글자.
+## 종류별 갈래(잡몹 경직·정예 갑옷·보스 단계)는 HitReaction·EnemyPoise·BossPhases가 데이터로 가른다.
+## enemy.gd에서 나눔 (400줄, 동작 같음).
+
+
+static func on_damaged(e: Enemy, applied: int) -> void:
+	var feel := Feedback.feel_data()
+	e._flash = feel.flash_time
+	e._last_damage = applied
+	if e.target and is_instance_valid(e.target):
+		var d := e.global_position - e.target.global_position
+		e._last_hit_dir = d.normalized() if d.length_squared() > 0.01 else e._last_hit_dir
+	if applied > 0 and not e.health.is_dead():
+		if not e.soft_hit:
+			e.freeze(feel.freeze_for(applied))
+			if e.reaction and e.reaction.on_hit(applied, e.health.max, e._last_hit_dir, e.hit_crowd, e.hit_power) and e.sprite:
+				EnemySprite.start_hit(e)  # 멈춤 동안 첫 프레임, 멈춤 뒤 나머지 (R1)
+			if e.reaction and e.reaction.is_staggered():
+				e._stop_charge()  # 잡몹 돌진은 맞으면 멈춘다 (정예·보스는 그대로 밀고 온다)
+			EnemyHits.on_hit(e, e.heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
+		BossPhases.on_damaged(e)  # 보스 단계 (66%·33%)
+		BossCalls.on_damaged(e)  # 체력 40·25·10%에서 그 전장 대형을 부른다
+		if e.poise:
+			EnemyHits.on_poise(e, e.poise.on_damage(applied))
+	Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, EnemyHits.number_style(applied, e.heavy_pending),
+		e._bonus if applied > 0 else HitBonus.NONE)
+	update_mult(e)
+	e.queue_redraw()
+
+
+## 받는 피해 배율 (경직 처벌 × 정면 방패 × 변종 × 반격·뒤치기)을 체력 애드온의 modifier로. 바뀔 때만 새로 만든다.
+static func update_mult(e: Enemy) -> void:
+	if e.brain == null:
+		return
+	var facing := e.attack.aim_dir if e.attack and e.attack.is_busy() else EnemySteer.dir_to_target(e)
+	e._bonus = EnemyHits.bonus_flags(e)
+	var m := e.brain.damage_mult(e.attack, facing, EnemySteer.dir_to_target(e), e.affix.damage_taken_mult if e.affix else 1.0) \
+		* HitBonus.mult(e._bonus, EnemyHits.impact()) * HeroGrowth.run_damage_mult * (0.0 if e.phase_invuln > 0.0 else 1.0)  # 영웅 성장 피해 배율
+	if is_equal_approx(m, e._damage_mult):
+		return
+	e._damage_mult = m
+	var mod := HealthModifier.new(0, m)
+	e.health.modifiers[HealthActionType.Enum.NONE] = mod
+	e.health.modifiers[HealthActionType.Enum.KINETIC] = mod

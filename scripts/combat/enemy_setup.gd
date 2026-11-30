@@ -1,0 +1,46 @@
+class_name EnemySetup
+extends RefCounted
+## 적이 나무에 들어올 때(Enemy._ready) 데이터(EnemyData)로 몸을 갖춘다: 수치·체력·예고 공격·움직임 판단·그림,
+## 맞는 반응·무게 등급. 모든 적 공통 (종류별 차이는 데이터와 EnemyBehaviourData가 가른다).
+## enemy.gd에서 나눔 (400줄, 동작 같음).
+
+
+static func apply(e: Enemy) -> void:
+	var data := e.data
+	if data:
+		e.move_speed = data.move_speed
+		e.contact_damage = data.contact_damage
+		e.body_radius = data.body_radius
+		e.size_mult *= Enemy.ai_data().boss_size_mult if data.is_boss else (Enemy.ai_data().mid_boss_size_mult if data.boss_feel else 1.0)  # 우두머리 크게
+		e.move_speed *= e.speed_mult * (e.affix.speed_mult if e.affix else 1.0)
+		e.health.max = maxi(roundi(data.max_hp * e.hp_mult * (e.affix.hp_mult if e.affix else 1.0)), 1)
+		e.health.current = e.health.max
+		_attack(e, data)
+		var melee := data.preferred_range <= 0.0 and not data.is_boss and not data.is_elite
+		e.brain = EnemyBrain.new(Enemy.AI, data.behaviour, e._seed_id(), melee)
+		if e.has_meta(&"sweep"):  # 휩쓸기 무리: 한쪽으로 곧장 지나간다
+			e.brain.sweep_dir = e.get_meta(&"sweep")
+			e.brain.sweep_left = Enemy.AI.wall_time
+		if data.is_boss or data.boss_feel:  # 중간 보스도 화면 위 체력 띠
+			e.add_to_group(Enemy.BOSS_GROUP)
+		if data.sprite_sheet:
+			e.sprite = EnemySprite.setup(e)
+	e.reaction = HitReaction.new(Feedback.feel_data().reaction_data(), HitReaction.tier_of(data, e.affix != null, e.hp_mult))
+	e.reaction.weight = data.hit_weight if data else null
+	e.reaction.stagger_override = data.stagger_time if data else -1.0
+	e.poise = EnemyPoise.new(e.reaction.tier, e.health.max, Enemy.AI)
+
+
+## 예고 공격: 무리 동작(behaviour)의 패턴이 있으면 그것, 없으면 데이터 패턴, 한 가지면 첫 공격 시점을 흩어 둔다.
+static func _attack(e: Enemy, data: EnemyData) -> void:
+	var beh := data.behaviour
+	var pats: Array[EnemyAttackData] = beh.patterns if beh and not beh.patterns.is_empty() else data.patterns
+	var atk: EnemyAttackData = beh.attack if beh and beh.attack else data.attack
+	if not pats.is_empty():
+		e.attack = EnemyAttack.new(pats[0], 1.0)
+		e.attack.set_patterns(pats)
+	elif atk:
+		# 첫 공격 시점을 흩어 놓아 한꺼번에 예고하지 않게 한다.
+		e.attack = EnemyAttack.new(atk, EnemyAttack.first_wait(e.ai_seed))
+	if e.attack:
+		e.attack.ai = Enemy.AI

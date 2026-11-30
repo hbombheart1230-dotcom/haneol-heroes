@@ -1,0 +1,30 @@
+class_name EnemyStatus
+extends RefCounted
+## 적 상태 이상 규칙 (모든 적 공통, 세기는 EnemyData.stun_scale로 종류마다): 기절·느리게.
+## 상태 값(_stun_left·_slow_*)은 Enemy에 그대로 (시너지·시험이 읽는다), 여기는 거는 규칙만.
+## enemy.gd에서 나눔 (400줄, 동작 같음).
+
+
+## 기절: 그동안 움직이지도 공격하지도 않는다. 기절에 약한 적(stun_scale 1 이상)은 예고 공격이 끊긴다.
+static func stun(e: Enemy, seconds: float) -> void:
+	var scale := e.data.stun_scale if e.data else 1.0
+	if seconds * scale <= 0.0:
+		return
+	e._stun_left = maxf(e._stun_left, seconds * scale)
+	e._stop_charge()
+	if e.attack and scale >= 1.0 and e.attack.is_busy():
+		e.attack.cancel()
+	e._update_damage_mult()
+	e.queue_redraw()
+
+
+## 느리게: factor(0~1)배 속도로 seconds초. 더 강한 느려짐이 이긴다. 보스·정예도 stun_scale만큼 짧게.
+static func slow(e: Enemy, factor: float, seconds: float) -> void:
+	var t := seconds * (e.data.stun_scale if e.data else 1.0)
+	if t <= 0.0:
+		return
+	if factor < e._slow_factor or e._slow_left <= 0.0:
+		e._slow_factor = clampf(factor, 0.05, 1.0)
+	if t >= e._slow_left:
+		e._slow_total = t  # 느려짐 표시의 남은 시간 비율
+	e._slow_left = maxf(e._slow_left, t)

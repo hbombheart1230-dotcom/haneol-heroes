@@ -1,0 +1,33 @@
+class_name EnemyHalt
+extends RefCounted
+## 적이 스스로 못 움직이는 동안 (모든 적 공통): 개별 멈춤 떨림 (Enemy.freeze·bite)과 기절·넘어짐 밀림.
+## 상태 값(_freeze_left·_bite_px·knockback·launch)은 Enemy에 그대로, 여기는 그 동안의 한 프레임.
+## enemy.gd에서 나눔 (400줄, 동작 같음).
+
+
+## 멈춤 중: 움직이지 않고 동작도 멈춘 채 좌우로 떤다. 넉백은 멈춤이 끝나면 그대로 이어진다.
+static func tick_freeze(e: Enemy, delta: float) -> void:
+	e._freeze_left = maxf(e._freeze_left - delta, 0.0)
+	e._flash = maxf(e._flash - delta, 0.0)
+	if e.sprite:
+		e.sprite.speed_scale = 0.0 if e._freeze_left > 0.0 else 1.0
+		var px := HitReaction.shake_px(Feedback.feel_data().hit_shake_px, e._freeze_left, e._freeze_total)
+		if e._bite_px > 0.0:  # 칼이 박힌 멈춤: 줄지 않는 잔떨림, 풀리면 끝
+			px = e._bite_px if e._freeze_left > 0.0 else 0.0
+			if e._freeze_left <= 0.0:
+				e._bite_px = 0.0
+		EnemySprite.pose(e, px if Engine.get_physics_frames() % 2 == 0 else -px)
+	e.queue_redraw()
+
+
+## 기절·넘어짐: 쫓지도 치지도 않고 넉백·크게 날리기만 받는다 (기절시키는 큰 기술도 바로 날아간다).
+static func drift(e: Enemy, delta: float) -> void:
+	e._update_damage_mult()
+	e.velocity = e.knockback + e.launch.tick(delta)
+	e.knockback = e.knockback.move_toward(Vector2.ZERO, e.knockback.length() * e.knockback_damping * delta + 1.0)
+	e.move_and_slide()
+	WalkArea.keep_enemy(e)  # 밀려나도 걸을 수 있는 곳 안
+	e._flash = maxf(e._flash - delta, 0.0)
+	if e.sprite:
+		EnemySprite.update(e, false)
+	e.queue_redraw()
