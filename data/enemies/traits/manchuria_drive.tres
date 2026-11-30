@@ -9,3 +9,4 @@ kind = 2
 label = "몰이"
 flank_range = 180.0
 flank_deg = 35.0
+normal_from_wave = 5

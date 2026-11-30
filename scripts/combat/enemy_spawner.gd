@@ -146,6 +146,7 @@ func spawn_one() -> Enemy:
 	if picked:
 		e.data = picked
 	e.difficulty_level = difficulty_level
+	e.wave_number = waves.index + 1 if waves else 0
 	e.target = target
 	e.position = pick_spawn_position(target.global_position) - global_position
 	e.killed.connect(func(en: Enemy) -> void: enemy_killed.emit(en))
@@ -201,6 +202,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	e.data = d
 	e.target = target
 	e.difficulty_level = difficulty_level
+	e.wave_number = waves.index + 1 if waves else 0
 	var p := pick_spawn_position(target.global_position) if at == Vector2.INF else at
 	p = bounded(p)
 	e.position = p - global_position

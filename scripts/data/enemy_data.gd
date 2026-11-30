@@ -95,10 +95,10 @@ extends Resource
 @export var tint_mix: float = 0.0
 
 
-## 난이도 단계 level에서 켜진 성질 (min_level 이상). 보통(0)은 늘 빈 목록 = 지금 그대로.
-func active_traits(level: int = 0) -> Array[EnemyTraitData]:
+## 난이도 단계 level에서 켜진 성질 (min_level 이하). 보통(0)은 성질에 normal_from_wave가 있고 wave(1부터)가 그 이상일 때만, 아니면 빈 목록 = 지금 그대로.
+func active_traits(level: int = 0, wave: int = 0) -> Array[EnemyTraitData]:
 	var out: Array[EnemyTraitData] = []
 	for t in traits:
-		if t and t.min_level <= level:
+		if t and (t.min_level <= level or (t.normal_from_wave > 0 and wave >= t.normal_from_wave)):
 			out.append(t)
 	return out

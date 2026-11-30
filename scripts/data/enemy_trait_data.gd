@@ -16,6 +16,9 @@ enum Kind {
 @export var label: String = ""
 ## 이 난이도 단계(0 보통·1 어려움·2 지옥)부터 켜진다. 보통(0)은 어떤 성질도 안 켜진다 (EnemyData.active_traits).
 @export_range(1, 2) var min_level: int = 1
+## 0보다 크면 보통(0)에서도 이 물결(1부터 셈)부터 켜진다 (보통 후반이 너무 쉬워서, 사용자 결정 2026-11-30: 전장마다 1개). 0 = 보통은 안 켬.
+## 수치(체력·피해·속도·적 수)는 안 건드리고 움직임만 바뀐다. 어려움·지옥은 min_level대로 전 물결.
+@export_range(0, 6) var normal_from_wave: int = 0
 @export_group("흩어짐")
 ## 영웅이 이 거리(px) 안일 때만 물러난다.
 @export var trigger_radius: float = 220.0

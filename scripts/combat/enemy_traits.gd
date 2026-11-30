@@ -38,7 +38,7 @@ static func shield_velocity(pos: Vector2, goal: Vector2, speed: float, hold_radi
 static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 	if e.data == null:
 		return chase
-	var list := e.data.active_traits(e.difficulty_level)
+	var list := e.data.active_traits(e.difficulty_level, e.wave_number)
 	if list.is_empty() or e.target == null or not is_instance_valid(e.target):
 		return chase
 	var out := chase
