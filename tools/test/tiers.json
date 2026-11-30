@@ -38,6 +38,7 @@
   "test_gyeongbok_ring_sloppy_sim",
   "test_hazard_sim",
   "test_hero_difficulty_sim",
+  "test_normal_late_sim",
   "test_hero_dps_probe",
   "test_hero_growth",
   "test_home_summon_sim",
