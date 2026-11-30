@@ -339,3 +339,17 @@ func test_finale_hold_ends_on_sim_clock() -> void:
 	sp._tick_waves(DT)
 	assert_int(picks[0]).is_equal(1)
 	m.free()
+
+
+## 사용자 2026-11-30: 중간 우두머리를 잡아도 승리 연출(느린 시간·'승리' 찍힘)은 없다 — 마지막 우두머리만. 물결 붙잡기는 그대로.
+func test_mid_boss_kill_has_no_victory_show() -> void:
+	sp.set_waves(_wave_set(2))
+	sp.waves._start(0)
+	sp.waves._queue.clear()
+	GameTime.reset()
+	var m := sp.spawn_elite(Vector2(0, -150))
+	m.health.kill()
+	await get_tree().process_frame
+	assert_bool(GameTime.is_stopped()).override_failure_message("중간 우두머리 처치에 느린 시간").is_false()
+	assert_bool(sp.finale_playing()).is_true()  # 쓰러진 몸이 사라질 때까지 물결은 기다린다
+

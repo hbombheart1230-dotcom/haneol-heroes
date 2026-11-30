@@ -7,6 +7,7 @@ extends Resource
 @export var font_px: int = 230
 @export var color: Color = Color(0.97, 0.93, 0.82)
 @export var edge_color: Color = Color(0.86, 0.68, 0.32)
+## 길이: 기본값은 예전 값. data/ui/finale_stamp.tres에 약 1.5배 (사용자 2026-11-30 "지금보다 길게": 늦춤 0.75, 머묾 1.95, 사라짐 0.7, 먹 1.35; 찍힘 0.18 그대로).
 ## 마지막 일격 뒤 이만큼(초, 실제 시간) 있다가 찍힌다. 큰 북은 같은 때.
 @export var delay: float = 0.5
 ## 찍히는 시간(크게 시작해 제 크기로)과 시작 배율, 머무는 시간, 사라지는 시간.

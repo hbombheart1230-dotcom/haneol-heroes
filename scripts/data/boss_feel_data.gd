@@ -58,6 +58,9 @@ extends Resource
 @export var intro_subtitle: String = ""
 
 @export_group("처치")
+## 아래 기본값은 예전 값. 마지막 우두머리 넷(boss_general·cc_frog·jurchen_chieftain·waegun_commander)은 tres의 Boss_feel에
+## 약 1.5배 값을 적는다 (사용자 2026-11-30 "지금보다 길게": 3.9 / 느린 1.65·0.75 / 확대 0.35·1.65·1.2 / 번쩍 2.1).
+## 중간 우두머리는 feel/*_mid_group_feel.tres·정예 tres가 따로 짧은 값을 가진다 (그리고 승리 연출은 없다, BossStaging.play_finale).
 ## 마지막 일격 뒤 승리 화면까지 실제 시간(초). 그동안 영웅은 맞지 않고 남은 부하는 흩어진다.
 @export var finale_time: float = 2.6
 ## 느린 시간 배율·길이(초)·되돌아오는 시간(초).
