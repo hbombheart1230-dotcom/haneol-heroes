@@ -65,8 +65,7 @@ func _run() -> void:
 		shots[i].resize(360, 640)
 		shots[i].save_png("%s/f_%03d.png" % [out_dir, i])
 	var f := FileAccess.open("%s/times.txt" % out_dir, FileAccess.WRITE)
-	f.store_string("
-".join(lines))
+	f.store_string("\n".join(lines))
 	f.close()
 	print("[gather-gif] frames %d, foes y %s" % [shots.size(),
 		str(foes.map(func(e: Enemy) -> int: return roundi(e.global_position.y - start.y)))])

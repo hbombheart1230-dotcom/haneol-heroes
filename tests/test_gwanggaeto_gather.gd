@@ -88,10 +88,10 @@ func test_data_has_gather_and_brace() -> void:
 func test_pulls_nearby_enemies_onto_path_and_thunder_hits_them() -> void:
 	var s: ThunderTrailSkill = GW.kit.dash.duplicate()
 	var near := _enemy_at(Vector2(150, 140))  # 판정 폭(55) 밖, 끌기 반경(260) 안
-	var far := _enemy_at(Vector2(150, 380))  # 끌기 반경 밖
+	var far := _enemy_at(Vector2(150, 340))  # 끌기 반경 밖 (예전과 같은 여유 80px)
 	await _cast_and_settle(s)
 	assert_float(absf(near.global_position.y)).is_less(s.width * 0.5)  # 길 위로 모였다
-	assert_float(far.global_position.y).is_equal_approx(380.0, 0.5)  # 그대로
+	assert_float(far.global_position.y).is_equal_approx(340.0, 0.5)  # 그대로
 	_rake_out()
 	assert_int(near.health.current).is_equal(near.health.max - s.damage)  # 끌린 적이 천둥에 맞는다
 	assert_int(far.health.current).is_equal(far.health.max)
@@ -171,3 +171,17 @@ func test_pulled_enemy_lifts_mid_pull_and_lands() -> void:
 	var boss := _enemy_at(Vector2(150, 140), BOSS)
 	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
 	assert_float(boss.launch.lift()).is_equal(0.0)  # 우두머리는 그대로
+
+
+## 끌려 뜬 적이 기절하면 내려앉는다 (Codex b61bcce3: 기절 중에도 떠 있던 것).
+func test_stun_drops_the_lift() -> void:
+	var s: ThunderTrailSkill = GW.kit.dash.duplicate()
+	var e := _enemy_at(Vector2(150, 200))
+	await get_tree().physics_frame
+	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
+	for i in 10:
+		e._physics_process(DT)
+	assert_float(e.launch.lift()).is_greater(0.0)
+	e.stun(1.0)
+	EnemySprite.pose(e, 0.0)
+	assert_float(e.launch.lift()).is_equal(0.0)

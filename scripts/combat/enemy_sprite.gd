@@ -129,6 +129,8 @@ static func windup_shake(e: Enemy) -> float:
 
 
 static func pose(e: Enemy, shake_px: float) -> void:
+	if e.launch and e.is_stunned():
+		e.launch.drop_lift()  # 끌려 뜬 채 기절하지 않게 (Codex b61bcce3)
 	var r := e.reaction
 	var sq := r.squash_mult() if r else Vector2.ONE
 	e.sprite.scale = Vector2.ONE * base_scale(e) * sq
