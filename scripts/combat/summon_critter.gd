@@ -25,6 +25,10 @@ var color: Color = Color(0.85, 0.4, 0.55)
 var art: Texture2D
 var art_size: float = 64.0
 
+## 켜면 같은 주인의 다른 풀벌레가 노리지 않는 적부터 고른다 (CritterSkill.spread_targets).
+var spread: bool = false
+## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준).
+var target: Enemy
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -57,15 +61,34 @@ func _ready() -> void:
 func pick_target() -> Enemy:
 	if ctx == null:
 		return null
+	var taken := _taken_by_others() if spread else {}
 	var best: Enemy = null
 	var best_d := seek_radius
+	var any: Enemy = null  # 남는 적이 없을 때: 그냥 가장 가까운 적
+	var any_d := seek_radius
 	for en in ctx.enemies_in_radius(global_position, seek_radius):
 		if en.health.is_alive():
 			var d := en.global_position.distance_to(global_position)
-			if d < best_d:
+			if d < any_d:
+				any_d = d
+				any = en
+			if d < best_d and not taken.has(en):
 				best_d = d
 				best = en
-	return best
+	target = best if best else any
+	return target
+
+
+## 같은 주인의 다른 풀벌레가 노리는 적 {Enemy: true}.
+func _taken_by_others() -> Dictionary:
+	var out := {}
+	if not is_inside_tree():
+		return out
+	for n in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		var c := n as SummonCritter
+		if c and c != self and c.owner_node == owner_node and not c.is_queued_for_deletion() and is_instance_valid(c.target):
+			out[c.target] = true
+	return out
 
 
 func _physics_process(delta: float) -> void:
