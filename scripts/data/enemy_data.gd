@@ -64,6 +64,11 @@ extends Resource
 @export var traits: Array[EnemyTraitData] = []
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
+## 켜면 북잡이(DrumVolley)가 둘레에서 북을 치는 동안은 스스로 쏘지 않고 마지막 박자에만 겨눈다 (쏘는 때가 북소리로 읽힘).
+## 북잡이가 없거나 쓰러지면 예전처럼 제때 쏜다. 한산 철포 대장 (사용자 2026-12-01 안 한1).
+@export var fire_on_beat: bool = false
+## 있으면 나오자마자 이 박자로 북을 친다 (보통에서도). 어려움·지옥 성질 '북 박자 일제히'는 따로 (MidBossTraits).
+@export var drum_volley: DrumVolleyData
 @export var display_name: String = ""
 ## 구워진 8방향 스프라이트 (tools/bake). 비어 있으면 코드 그림.
 @export var sprite_sheet: SpriteSheetSet
