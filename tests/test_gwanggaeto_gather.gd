@@ -130,3 +130,14 @@ func test_invuln_option_from_data() -> void:
 	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
 	assert_bool(player.brace.active()).is_false()
 	assert_float(player.skill_invuln_left()).is_greater_equal(0.5)
+
+
+## 테두리 색은 데이터 값 (알파 0이면 회피 금테 색 그대로).
+func test_brace_rim_color_from_data() -> void:
+	var s: ThunderTrailSkill = GW.kit.dash.duplicate()
+	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
+	assert_float(player.brace.color.a).is_equal(s.brace_rim_color.a)
+	player.brace.left = 0.0
+	s.brace_rim_color = Color(0.8, 0.9, 1.0, 0.9)
+	s.gather(ctx, Vector2.ZERO, Vector2(300, 0))
+	assert_bool(player.brace.color.is_equal_approx(Color(0.8, 0.9, 1.0, 0.9))).is_true()
