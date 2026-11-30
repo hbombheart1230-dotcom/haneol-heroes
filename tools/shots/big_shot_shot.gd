@@ -47,7 +47,9 @@ func _run() -> void:
 		await process_frame
 		if e and is_instance_valid(e):
 			e.global_position = player.global_position + Vector2(0, -420)  # 거리 고정 (다가오지 않게)
-		arrows = arrows.filter(func(n: Node) -> bool: return is_instance_valid(n))
+		for i in range(arrows.size() - 1, -1, -1):  # 제자리에서 지운다 (배열을 바꾸면 람다가 옛 배열을 붙든다)
+			if not is_instance_valid(arrows[i]):
+				arrows.remove_at(i)
 		if not arrows.is_empty() and f % 3 == 0 and shot < 3:
 			root.get_texture().get_image().save_png("%s/shot_%d.png" % [out, shot])
 			shot += 1
