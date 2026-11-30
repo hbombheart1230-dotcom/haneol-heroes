@@ -86,7 +86,7 @@ static func play_music(f: Feedback, stream: AudioStream, fade: float) -> void:
 		else:  # 무대 노래(인터랙티브): 지금 구간을 줄이고 바꿔 키운다
 			Feedback._music_tween = music.create_tween()
 			Feedback._music_tween.tween_property(music, "volume_db", -40.0, fade)
-			Feedback._music_tween.tween_callback(start_music.bind(f, stream))
+			Feedback._music_tween.tween_callback(f._start_music.bind(stream))  # 인스턴스에 묶는다: 다시 읽기로 이 Feedback이 풀리면 조용히 안 불림 (예전 그대로, Codex)
 			Feedback._music_tween.tween_property(music, "volume_db", f.music_volume_db, fade)
 		return
 	start_music(f, stream)

@@ -128,6 +128,11 @@ func play_music(stream: AudioStream, fade: float = 0.0) -> void:
 	FeedbackAudio.play_music(self, stream, fade)
 
 
+## 겹쳐 바꾸기 중간의 곡 바꾸기 (트윈 콜백). 이 노드에 묶여 있어, 장면을 다시 읽어 노드가 풀리면 불리지 않는다.
+func _start_music(stream: AudioStream) -> void:
+	FeedbackAudio.start_music(self, stream)
+
+
 ## 지금 틀고 있는 곡 (없으면 null).
 static func current_music() -> AudioStream:
 	return _music.stream if _music != null and is_instance_valid(_music) else null
