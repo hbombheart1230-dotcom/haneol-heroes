@@ -115,8 +115,9 @@ func test_hansan_waves_follow_hades_split() -> void:
 	assert_array(formed).is_equal([10, 20, 0, 30, 0, 0])
 	# 배 세 척 (판옥선 1·2 · 중형선 3·4 · 대장선 5 호위대 떼 · 6 떼+정예 → 우두머리)
 	assert_array(caps).is_equal([8, 10, 8, 14, 14, 14])
-	assert_bool(w.waves[2].elite_last).is_true()  # 3물결 = 중간 보스 (잡몹 여섯 → 둘 이하일 때)
-	assert_int(w.waves[2].elite_when_left).is_equal(2)
+	assert_bool(w.waves[2].elite_last).is_true()  # 3물결 = 중간 보스 (잡몹 여섯을 다 잡은 뒤, B6 2026-12-01: 겹치지 않게)
+	assert_int(w.waves[2].elite_when_left).is_equal(0)
+	assert_int(w.waves[3].first_count).is_equal(10)  # 4물결 처음 한꺼번에 (14 → 10, B6 엇갈림)
 
 
 ## 한 마리씩 보충: 상한까지 채우고, 한 마리 죽으면 한 마리. 난이도 추가는 물결 상한에도 더해진다.

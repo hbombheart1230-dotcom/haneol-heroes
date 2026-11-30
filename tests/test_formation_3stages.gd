@@ -56,7 +56,7 @@ func test_waves_swap_scattered_ranged_for_the_formation() -> void:
 		var f: FormationData = row[1]
 		for i in [1, 3]:  # 2·4물결: 흩어진 원거리는 없고 대형으로만 (1물결은 원래 원거리 없음)
 			var w: WaveData = st.waves.waves[i]
-			assert_array(w.formations).contains([f])
+			assert_bool(w.formations.any(func(g: FormationData) -> bool: return g.member.id == f.member.id)).override_failure_message("%s w%d" % [row[0], i + 1]).is_true()  # 4물결은 _w4 (근접이 줄면 섬)
 			var scattered := w.enemies.filter(func(e: EnemyData) -> bool: return e.id == f.member.id).size()
 			assert_int(scattered).override_failure_message("%s w%d" % [row[0], i + 1]).is_equal(0)
 
@@ -98,3 +98,13 @@ func test_hop_aims_at_own_slot_without_overshooting() -> void:
 	assert_float(d.x).is_less(0.0)  # 자리 쪽
 	e.global_position = slot + Vector2(900, 0)
 	assert_float(b.hop_dir(e).length()).is_equal_approx(1.0, 0.001)
+
+
+## B6 2026-12-01 엇갈림: 한산·경복궁 4물결 대형은 근접 무리가 넷 이하로 줄었을 때만 선다 (돌격·화살이 한꺼번에 오지 않게).
+func test_wave4_formations_wait_for_melee_to_thin() -> void:
+	for id in ["hansan_1592", "gyeongbokgung_1433"]:
+		var st := load("res://data/stages/%s.tres" % id) as StageTheme
+		for f: FormationData in st.waves.waves[3].formations:
+			assert_int(f.when_left).override_failure_message(id).is_equal(4)
+		for f: FormationData in st.waves.waves[1].formations:  # 2물결은 그대로 (차례대로)
+			assert_int(f.when_left).override_failure_message(id).is_equal(-1)
