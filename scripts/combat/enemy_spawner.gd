@@ -208,6 +208,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 		configure.call(e)
 	e.killed.connect(_on_killed)
 	add_child(e)
+	SpawnGrace.hold(self, e)  # 나온 뒤 잠깐 접촉 피해 없음 (바닥 예고 끈 뒤 바로 옆 등장)
 	return e
 
 
@@ -366,6 +367,7 @@ func tick(delta: float) -> void:
 	if not active:
 		return
 	elapsed += delta
+	SpawnGrace.tick(self, delta)
 	FormationSpawn.tick_all(self, delta)
 	if waves:
 		_tick_waves(delta)

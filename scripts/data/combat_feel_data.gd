@@ -109,6 +109,8 @@ extends Resource
 ## 적 등장 예고 그림을 그릴지 (사용자 0.4.4 "바닥 몹 예고는 없애줘" → 끔). 끄면 그림만 안 보이고 등장 박자
 ## (WaveSetData.warn_time 뒤 등장)는 그대로 — 시뮬·균형이 바뀌지 않는다. 켜면 예전 먹 번짐. 우두머리·장치 예고와는 상관없다.
 @export var spawn_warn_on: bool = false
+## 새로 나온 적이 이만큼(초) 몸에 닿아도 피해 없음 (SpawnGrace, 접촉 피해가 있는 적만). 0이면 끔.
+@export var spawn_contact_grace: float = 0.5
 ## 적 등장 예고 그림 (먹 번짐 원, 비면 붓 고리 ring_art)과 크기(px).
 @export var spawn_warn_art: Texture2D
 @export var spawn_warn_size: float = 150.0
