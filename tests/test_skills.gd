@@ -203,7 +203,8 @@ func test_hold_release_fires_haeil_scaled_by_charge() -> void:
 	for v in rake.damages:
 		sum += v
 	assert_int(proj.damage).is_equal(rake.damages[0])
-	assert_int(sum).is_equal(caster.kit.charge.max_damage)
+	var ch: SkillDef = caster.kit.charge  # 다 모은 피해 = 최대 피해 × 다 모음 보너스 (ChargeScaling.damage_at, 0.4.5 C1 full_bonus)
+	assert_int(sum).is_equal(ch.charge_scaling.damage_at(ch.get("min_damage"), ch.get("max_damage"), 1.0) if ch.charge_scaling else ch.get("max_damage"))
 	rake.queue_free()
 	var g := SkillGrowthData.get_default()  # 성장 단계: 판정(물결 크기)도 단계 배율
 	var k := g.size_at(caster.kit.charge.vfx_level) if SkillGrowthData.applies(caster.kit.charge) else 1.0
