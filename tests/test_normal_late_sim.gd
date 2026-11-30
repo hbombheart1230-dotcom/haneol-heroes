@@ -6,11 +6,13 @@ extends GdUnitTestSuite
 ##   서툰 봇 (예고 30% 놓침): 물결 1~4에서는 한 판도 안 짐 (앞을 어렵게 하지 않았다).
 ##     마지막 구역(물결 5·6)과 우두머리에서 6판 중 2~4판 짐 (띠: 너무 쉬움·벽 둘 다 실패), 시간 끝(TIMEOUT) 없음.
 ## 이 시험이 0.4.3 test_boss_balance_sim의 서툰 봇 승률 하한(0.5, 0.4.4에서 보고로 내림 fa755ec9)을 대신하는 문이다.
-## 보고: [normal-late] 줄 (판마다 결과·진 자리·물결별 피해·구역 3 들어설 때 체력).
-## 무겁다 (한 판 약 30초 × 48판). 프로세스 메모리를 아끼려면 HH_ONLY_STAGE=<전장 id>로 나눠 부른다.
-## HH_LATE_OFF=1이면 성질을 끈 "전" 판(0.4.3과 같은 보통 물결)도 같은 씨앗으로 찍는다 (보고만, 단언 없음).
+## 무대 장치(포격·불·풀숲·엄폐)도 게임처럼 켠다 (StageSim.use_hazards).
+## 보고: [normal-late] 줄 (판마다 결과·진 자리·판 길이·최대 체력·물결 1~4 받은 피해·물결별 피해).
+## 무겁다 (한 판 약 30초 × 전장마다 12판 ≈ 6분): 전장마다 시험 하나, 제한 시간 20분 (gdUnit 기본 5분으로는 끊긴다).
+## HH_ONLY_STAGE=<전장 id>면 그 전장만 (나머지 시험은 건너뜀). 프로세스 메모리를 아끼려면 전장마다 따로 부른다.
+## HH_LATE_OFF=1이면 성질을 끈 "전" 판도 같은 씨앗으로 찍는다 (보고만, 단언 없음). 물결 적만 끈다:
+## 우두머리·중간 우두머리가 부르는 부하는 제 데이터 사본이라 성질이 남는다 (만주·경복궁·초충도) — 0.4.3과 아주 같지는 않다.
 
-const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
 const SEEDS := [11, 23, 37, 41, 53, 67]
 const SLOPPY := 0.3
 ## 서툰 봇이 마지막 구역·우두머리에서 지는 판 수 띠 (6판 중).
@@ -43,6 +45,7 @@ static func _stage(id: String, late: bool) -> StageTheme:
 
 func _run(id: String, s: int, miss: float, late: bool = true) -> Dictionary:
 	var sim := RunSim.new(self)
+	sim.use_hazards = true
 	await sim.setup_run(_stage(id, late), s)
 	var r := sim.run_full(miss)
 	sim.free_all()
@@ -64,24 +67,39 @@ static func _line(tag: String, r: Dictionary) -> String:
 		r["max_hp"], _early_taken(r), str(r.get("by_wave", {}))]
 
 
-func test_late_normal_band() -> void:
-	for id in STAGES:
-		if ONLY != "" and id != ONLY:
-			continue
-		var late_losses := 0
-		for s in SEEDS:
-			var d: Dictionary = await _run(id, s, 0.0)
-			print(_line("%s seed %d dodge" % [id, s], d))
-			assert_bool(d["won"]).override_failure_message("%s seed %d: 피하는 봇이 못 이김 (%s)" % [id, s, _line("", d)]).is_true()
-			var r: Dictionary = await _run(id, s, SLOPPY)
-			print(_line("%s seed %d sloppy" % [id, s], r))
-			assert_bool(r["won"] or r["lost"]).override_failure_message("%s seed %d: 서툰 봇 시간 끝" % [id, s]).is_true()
-			var where := str(r["died_in"])
-			assert_bool(EARLY.has(where)).override_failure_message("%s seed %d: 서툰 봇이 앞 구역 %s에서 짐 (앞이 어려워짐)" % [id, s, where]).is_false()
-			if r["lost"] and LATE.has(where):
-				late_losses += 1
-			if OFF:
-				print(_line("%s seed %d sloppy off" % [id, s], await _run(id, s, SLOPPY, false)))
-		print("[normal-late] %s sloppy late losses %d/%d (band %d-%d)" % [id, late_losses, SEEDS.size(), LATE_LOSS_MIN, LATE_LOSS_MAX])
-		assert_int(late_losses).override_failure_message("%s: 서툰 봇 후반 패 %d/6 (띠 %d~%d)" % [id, late_losses, LATE_LOSS_MIN, LATE_LOSS_MAX]) \
-			.is_between(LATE_LOSS_MIN, LATE_LOSS_MAX)
+func test_hansan(timeout := 1200000) -> void:
+	await _band("hansan_1592")
+
+
+func test_manchuria(timeout := 1200000) -> void:
+	await _band("manchuria_395")
+
+
+func test_gyeongbok(timeout := 1200000) -> void:
+	await _band("gyeongbokgung_1433")
+
+
+func test_chochungdo(timeout := 1200000) -> void:
+	await _band("chochungdo")
+
+
+func _band(id: String) -> void:
+	if ONLY != "" and id != ONLY:
+		assert_bool(true).is_true()
+		return
+	var late_losses := 0
+	for s in SEEDS:
+		var d: Dictionary = await _run(id, s, 0.0)
+		print(_line("%s seed %d dodge" % [id, s], d))
+		assert_bool(d["won"]).override_failure_message("%s seed %d: 피하는 봇이 못 이김 (%s)" % [id, s, _line("", d)]).is_true()
+		var r: Dictionary = await _run(id, s, SLOPPY)
+		print(_line("%s seed %d sloppy" % [id, s], r))
+		assert_bool(r["won"] or r["lost"]).override_failure_message("%s seed %d: 서툰 봇 시간 끝" % [id, s]).is_true()
+		var where := str(r["died_in"])
+		assert_bool(EARLY.has(where)).override_failure_message("%s seed %d: 서툰 봇이 앞 구역 %s에서 짐 (앞이 어려워짐)" % [id, s, where]).is_false()
+		if r["lost"] and LATE.has(where):
+			late_losses += 1
+		if OFF:
+			print(_line("%s seed %d sloppy off" % [id, s], await _run(id, s, SLOPPY, false)))
+	print("[normal-late] %s sloppy late losses %d/%d (band %d-%d)" % [id, late_losses, SEEDS.size(), LATE_LOSS_MIN, LATE_LOSS_MAX])
+	assert_int(late_losses).override_failure_message("%s: 서툰 봇 후반 패 %d/6 (띠 %d~%d)" % [id, late_losses, LATE_LOSS_MIN, LATE_LOSS_MAX]) 		.is_between(LATE_LOSS_MIN, LATE_LOSS_MAX)
