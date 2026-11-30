@@ -25,40 +25,14 @@ var _gather: Array[Dictionary] = []
 var _glow: Node2D
 ## 색을 입히는 붓 그림 층 (베인 자국·바늘·금빛 고리): 같은 수묵 셰이더의 tinted 판.
 var _ink: Node2D
-var _pts := PackedVector2Array()
-## 조각을 가운데에서 펼친 부채꼴 삼각형으로 그리는 순서 (0, j+1, j+2). draw_polygon은 제멋대로 삼각형을 나눠서
-## 양 끝의 투명한 꼭짓점이 안쪽 띠까지 번져, 고리 모양 그림(가운데가 빈 용)이 통째로 갉혔다.
-var _fan := PackedInt32Array()
-## 띠 두께 고정 판 (BandFan): 바깥 테 + 안쪽 테 점, 그 삼각형 차례.
-var _band := PackedInt32Array()
-var _bpts := PackedVector2Array()
-var _buvs := PackedVector2Array()
-var _bcols := PackedColorArray()
-var _none_i := PackedInt32Array()
-var _none_f := PackedFloat32Array()
-var _uvs := PackedVector2Array()
-var _cols := PackedColorArray()
-## 두루마리 띠 하나 (네모 4점) 버퍼.
-var _qpts := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-var _quvs := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-var _qcols := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+## 조각 묶음 그리기와 그 버퍼 (VfxPiecesDraw, 한 번 만들어 채워 쓴다).
+var _drawer: VfxPiecesDraw
 
 
 func _init(p_stage: SkillStageFeel = null) -> void:
 	stage = p_stage if p_stage else SkillStageFeel.get_default()
 	use_parent_material = true
-	var n := maxi(stage.piece_arc_steps, 1) + 2
-	_pts.resize(n)
-	for j in n - 2:
-		_fan.append(0)
-		_fan.append(j + 1)
-		_fan.append(j + 2)
-	_uvs.resize(n)
-	_cols.resize(n)
-	_band = BandFan.indices(n - 1)
-	_bpts.resize(2 * n - 1)
-	_buvs.resize(2 * n - 1)
-	_bcols.resize(2 * n - 1)
+	_drawer = VfxPiecesDraw.new(stage.piece_arc_steps)
 	_glow = Node2D.new()
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -202,7 +176,7 @@ static func piece_progress(t: float, i: int, n: int, sweep: float, settle: float
 
 func _draw() -> void:
 	for st in _sets:
-		_draw_set(st)
+		_drawer.draw_set(self, st)  # 조각·띠·두루마리 (VfxPiecesDraw)
 
 
 func _draw_ink() -> void:
@@ -221,117 +195,6 @@ func _draw_ink() -> void:
 		_ink.draw_texture_rect(cres, Rect2(-s * 0.5, -s * stage.hit_mark_thickness * 0.5, s, s * stage.hit_mark_thickness),
 			false, Color(c.r, c.g, c.b, c.a * (1.0 - k)))
 	_ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-func _draw_set(st: Dictionary) -> void:
-	var d: SkillVfxData = st["data"]
-	var t := float(st["t"])
-	var k := t / float(st["life"])
-	var n := d.piece_count
-	var settle := stage.piece_settle
-	var all_in := clampf(t / maxf(d.piece_sweep + settle, 0.001), 0.0, 1.0)
-	var rot := float(st["rot"]) - d.piece_dir * d.piece_spin_in * pow(1.0 - all_in, 3.0)
-	var size := float(st["size"]) * lerpf(1.0, float(st["grow"]), 1.0 - pow(1.0 - k, 2.0))
-	var scatter := d.piece_scatter * maxf((k - 0.55) / 0.45, 0.0)
-	var b := float(st["bright"])
-	var center: Vector2 = st["pos"]
-	var radius := size * 0.53
-	var tex := d.decal_at(t)
-	if tex == null:
-		return
-	if d.piece_mode == SkillVfxData.PieceMode.SCROLL:
-		_draw_scroll(st, d, tex, t, k, size)
-		return
-	var steps := _pts.size() - 2
-	var wedge := TAU / float(n)
-	for i in n:
-		var p := piece_progress(t, i, n, d.piece_sweep, settle)
-		if p <= 0.0:
-			continue
-		var ease := 1.0 - pow(1.0 - p, 3.0)
-		var a0 := float(st["start"]) + d.piece_dir * wedge * i
-		var mid := Vector2.from_angle(a0 + d.piece_dir * wedge * 0.5)
-		var shift := mid * (d.piece_push * (1.0 - ease) + scatter)
-		var grow := 1.0 + d.piece_pop * (1.0 - ease)
-		var col := d.ink_color(b, (1.0 - k) * minf(p * 2.0, 1.0))
-		_pts[0] = center + shift
-		_uvs[0] = Vector2(0.5, 0.5)
-		_cols[0] = Color(col.r, col.g, col.b, col.a * float(st["core"]))  # 가운데 수명을 줄이면 가운데부터 번져 비워짐
-		# 양옆 조각 쪽으로 겹쳐 뻗고 양 끝은 투명 → 곧은 칼선 대신 셰이더가 붓 자국처럼 갉는다
-		var f := maxf(stage.piece_feather, 0.001)
-		for j in steps + 1:
-			var s := -f + (1.0 + 2.0 * f) * float(j) / float(steps)
-			var a := a0 + d.piece_dir * wedge * s
-			var off := Vector2.from_angle(a) * radius
-			_pts[j + 1] = center + shift + off * grow
-			_uvs[j + 1] = off.rotated(-rot) / size + Vector2(0.5, 0.5)
-			var edge := clampf(minf(s + f, 1.0 + f - s) / f, 0.0, 1.0)
-			_cols[j + 1] = Color(col.r, col.g, col.b, col.a * edge)
-		var bk := float(st["band_k"])
-		if d.band_inner_uv > 0.0 and bk < 0.999:  # 키운 그림의 띠를 예전 두께로 (안쪽 테를 바깥 테 쪽으로 당긴다)
-			_draw_band(center + shift, radius * grow, (radius - d.band_inner_uv * size) * bk * grow, d.band_inner_uv, rot, tex)
-			continue
-		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _fan, _pts, _cols, _uvs, _none_i, _none_f, tex.get_rid())
-
-
-## 띠 두께 고정 조각 (BandFan): 바깥 테는 _pts 그대로, 안쪽 테는 thick(px) 안쪽에 uv 띠 안쪽 끝.
-func _draw_band(c: Vector2, rim_r: float, thick: float, band_uv: float, rot: float, tex: Texture2D) -> void:
-	var m := _pts.size() - 1
-	_bpts[0] = _pts[0]
-	_buvs[0] = _uvs[0]
-	_bcols[0] = Color(_cols[0], 0.0)
-	for j in m:
-		var off := _pts[j + 1] - c
-		_bpts[j + 1] = _pts[j + 1]
-		_buvs[j + 1] = _uvs[j + 1]
-		_bcols[j + 1] = _cols[j + 1]
-		var inn: Array = BandFan.inner(c, off, thick, (off / maxf(rim_r, 0.001)).rotated(-rot), band_uv)
-		_bpts[m + j + 1] = inn[0]
-		_buvs[m + j + 1] = inn[1]
-		_bcols[m + j + 1] = _cols[j + 1]
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _band, _bpts, _bcols, _buvs, _none_i, _none_f, tex.get_rid())
-
-
-## 두루마리 펼침: 세로 띠가 가운데부터 양옆으로 차례로 펼쳐진다 (바깥 가장자리는 투명 → 먹으로 갉힘).
-func _draw_scroll(st: Dictionary, d: SkillVfxData, tex: Texture2D, t: float, k: float, size: float) -> void:
-	var n := maxi(d.piece_count, 2)
-	var center: Vector2 = st["pos"]
-	var b := float(st["bright"])
-	var half := (n - 1) * 0.5
-	var slice := size / float(n)
-	var scatter := d.piece_scatter * maxf((k - 0.55) / 0.45, 0.0)
-	for i in n:
-		var rank := int(round(absf(i - half)))
-		var p := piece_progress(t, rank, int(ceil(half)) + 1, d.piece_sweep, stage.piece_settle)
-		if p <= 0.0:
-			continue
-		var ease := 1.0 - pow(1.0 - p, 3.0)
-		var side := signf(i - half)
-		var x0 := -size * 0.5 + slice * i
-		var w := slice * (ease if side != 0.0 else 1.0)
-		if side < 0.0:
-			x0 += slice - w  # 왼쪽은 오른쪽 가장자리에서 펼쳐 나간다
-		var lift := Vector2(side * scatter, scatter * 0.3 * sin(i * 1.7))
-		var aspect := tex.get_height() / maxf(tex.get_width(), 1.0)  # 가로로 긴 두루마리 띠 그림도 비율대로
-		var hh := size * 0.5 * aspect * (1.0 + d.piece_pop * (1.0 - ease) * 0.3)
-		var col := d.ink_color(b, (1.0 - k) * minf(p * 2.0, 1.0) * (float(st["core"]) if rank == 0 else 1.0))
-		var outer := Color(col.r, col.g, col.b, col.a * (0.1 + 0.6 * ease))  # 펼쳐지는 끝은 먹으로 갉힘
-		_qpts[0] = center + lift + Vector2(x0, -hh)
-		_qpts[1] = center + lift + Vector2(x0 + w + 1.0, -hh)
-		_qpts[2] = center + lift + Vector2(x0 + w + 1.0, hh)
-		_qpts[3] = center + lift + Vector2(x0, hh)
-		var u0 := (x0 + size * 0.5) / size
-		var u1 := (x0 + w + size * 0.5) / size
-		_quvs[0] = Vector2(u0, 0.0)
-		_quvs[1] = Vector2(u1, 0.0)
-		_quvs[2] = Vector2(u1, 1.0)
-		_quvs[3] = Vector2(u0, 1.0)
-		var left_outer := side < 0.0
-		_qcols[0] = outer if left_outer else col
-		_qcols[3] = outer if left_outer else col
-		_qcols[1] = col if left_outer or side == 0.0 else outer
-		_qcols[2] = col if left_outer or side == 0.0 else outer
-		draw_polygon(_qpts, _qcols, _quvs, tex)
 
 
 func _draw_hand(h: Dictionary, stroke: Texture2D) -> void:
