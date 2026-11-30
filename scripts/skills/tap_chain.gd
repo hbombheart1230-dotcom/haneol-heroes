@@ -87,3 +87,25 @@ static func flush(c: SkillCaster) -> void:
 	var finish := finisher_armed(c)
 	if finish or (atk and atk.can_manual(c.tap_gap())):
 		tap(c)
+
+
+## 영웅의 AutoAttack을 연타에 잇는다 (SkillCaster.auto_attack이 처음 한 번): 자동 평타를 연계 수에 넣을지는
+## kit.combo_auto_counts, 손 평타가 닿으면(원거리는 쏘면) 연타 글씨, 내닫기는 연타를 끊는다 (다음 탭은 1타).
+static func wire(c: SkillCaster, atk: AutoAttack) -> void:
+	atk.melee_windup.connect(func(_d: Vector2) -> void: _auto_swing(c, atk))
+	atk.ranged_windup.connect(func(_d: Vector2) -> void: _auto_swing(c, atk))
+	atk.melee_swung.connect(func(_d: Vector2, hits: int) -> void: _manual_land(c, hits > 0 and atk.swing_manual))
+	atk.projectile_fired.connect(func(_p: Projectile) -> void: _manual_land(c, atk.shot_manual))
+	c.player.dash_started.connect(func(_d: Vector2) -> void:
+		ComboSteps.cancel_swing(atk)
+		c.combo.on_finish())  # 마무리가 새지 않게
+
+
+static func _manual_land(c: SkillCaster, landed: bool) -> void:
+	if landed and c.combo.streak > 0:
+		c.combo_count.emit(c.combo.streak)
+
+
+static func _auto_swing(c: SkillCaster, atk: AutoAttack) -> void:
+	if c.kit and c.kit.combo_auto_counts and not atk.last_manual:
+		c.combo.on_auto_hit(c.kit.combo_hits)
