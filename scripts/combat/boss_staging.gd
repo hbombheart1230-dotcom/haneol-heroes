@@ -174,7 +174,7 @@ func _physics_process(delta: float) -> void:
 
 
 ## 처치 연출 (실제 시간): 남은 부하·화살 정리, 영웅 무적, 느린 시간·확대·한지 번짐, finale_time 뒤 done.
-## final = false(중간 보스)면 생성기를 멈추지 않고, 나타나는 중인 자리만 지운다.
+## final = false(중간 보스)면 생성기를 멈추지 않고, 나타나는 중인 자리만 지운다. 승리 연출도 없다 (부하 정리·무적·물결 붙잡기만).
 func play_finale(done: Callable, final: bool = true) -> void:
 	_events.clear()
 	var p := spawner.target as Player
@@ -194,8 +194,9 @@ func play_finale(done: Callable, final: bool = true) -> void:
 		elif c is EnemyArrow:
 			c.queue_free()
 	var tree := get_tree()
-	GameTime.stop(tree, feel.finale_slow_time + feel.finale_slow_back, feel.finale_slow_scale, feel.finale_slow_back)
-	BossFinaleFx.play(Feedback.instance, feel)
+	if final:  # 승리 연출(느린 시간·확대·번쩍·북·먹·붓글씨 '승리')은 마지막 우두머리만 (사용자 2026-11-30: 중간 우두머리는 빼)
+		GameTime.stop(tree, feel.finale_slow_time + feel.finale_slow_back, feel.finale_slow_scale, feel.finale_slow_back)
+		BossFinaleFx.play(Feedback.instance, feel)
 	tree.create_timer(feel.finale_time, false, false, true).timeout.connect(func() -> void:
 		if done.is_valid():
 			done.call()

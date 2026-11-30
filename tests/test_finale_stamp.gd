@@ -17,7 +17,7 @@ func test_stamp_text_is_korean_and_not_red() -> void:
 	var d := load("res://data/ui/finale_stamp.tres") as FinaleStampData
 	assert_str(d.text).is_equal("승리")
 	assert_bool(d.color.r > 0.8 and d.color.g < 0.3 and d.color.b < 0.3).is_false()
-	assert_float(d.hold_time + d.fade_time + d.delay + d.stamp_time).is_less(2.6)  # 처치 연출(finale_time 2.6) 안에 끝
+	assert_float(d.hold_time + d.fade_time + d.delay + d.stamp_time).is_less(BossFeelData.new().finale_time)  # 처치 연출(finale_time) 안에 끝
 
 
 func test_play_without_feedback_is_noop() -> void:

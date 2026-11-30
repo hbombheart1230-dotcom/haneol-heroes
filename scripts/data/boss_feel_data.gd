@@ -58,20 +58,22 @@ extends Resource
 @export var intro_subtitle: String = ""
 
 @export_group("처치")
+## 마지막 우두머리 연출 길이: 사용자 2026-11-30 "지금보다 길게" → 예전 값의 약 1.5배 (예전: 2.6 / 느린 1.1·0.5 / 확대 0.25·1.1·0.8 / 번쩍 1.4).
+## 중간 우두머리는 feel/*_mid_group_feel.tres·정예 tres가 따로 짧은 값을 가진다 (그리고 승리 연출은 없다, BossStaging.play_finale).
 ## 마지막 일격 뒤 승리 화면까지 실제 시간(초). 그동안 영웅은 맞지 않고 남은 부하는 흩어진다.
-@export var finale_time: float = 2.6
+@export var finale_time: float = 3.9
 ## 느린 시간 배율·길이(초)·되돌아오는 시간(초).
 @export var finale_slow_scale: float = 0.2
-@export var finale_slow_time: float = 1.1
-@export var finale_slow_back: float = 0.5
+@export var finale_slow_time: float = 1.65
+@export var finale_slow_back: float = 0.75
 ## 확대 배율 (무대 기본 확대에 곱함)과 들어가는·머무는·돌아오는 시간(초, 실제 시간).
 @export var finale_zoom: float = 1.28
-@export var finale_zoom_in: float = 0.25
-@export var finale_zoom_hold: float = 1.1
-@export var finale_zoom_out: float = 0.8
+@export var finale_zoom_in: float = 0.35
+@export var finale_zoom_hold: float = 1.65
+@export var finale_zoom_out: float = 1.2
 ## 한지색 번짐 진하기와 빠지는 시간(초).
 @export var finale_flash_alpha: float = 0.7
-@export var finale_flash_time: float = 1.4
+@export var finale_flash_time: float = 2.1
 ## 처치 띠 글자 (BossBanner).
 @export var finale_subtitle: String = "적장 격파"
 
