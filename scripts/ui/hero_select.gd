@@ -188,6 +188,7 @@ func _draw_card(i: int) -> void:
 
 ## 효과음 (Feedback이 없으면 조용히: 시험). 버스 SFX라 설정의 효과음 크기를 따른다.
 ## sounds_played = 이번 open() 뒤 낸 소리 이름 차례 (시험용, 열 때 비운다).
+const SOUNDS_KEPT := 8
 var sounds_played: Array[StringName] = []
 
 
@@ -195,6 +196,8 @@ func _sound(kind: StringName) -> void:
 	if kind == &"":
 		return
 	sounds_played.append(kind)
+	if sounds_played.size() > SOUNDS_KEPT:  # 화면을 연 채 오래 눌러도 끝없이 늘지 않게
+		sounds_played.remove_at(0)
 	if Feedback.instance:
 		Feedback.instance.play(kind, 0.05)
 

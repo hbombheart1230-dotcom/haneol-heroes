@@ -58,3 +58,11 @@ func test_sounds_exist_in_bank() -> void:
 	for id in IDS:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		assert_bool(bank.has(HeroSelect.touch_sound_of(h))).override_failure_message("%s 무기 소리 없음" % id).is_true()
+
+
+func test_sounds_played_stays_bounded() -> void:
+	var hs := _select()
+	for i in 30:
+		hs.handle_touch(0, hs.slot_rect(i % 4).get_center(), true)
+		hs.handle_touch(0, Vector2(-50, -50), false)
+	assert_int(hs.sounds_played.size()).is_equal(HeroSelect.SOUNDS_KEPT)
