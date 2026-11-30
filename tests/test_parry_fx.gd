@@ -18,8 +18,8 @@ func test_active_feel_loads_and_adds_only_visuals() -> void:
 	assert_int(d.spark_count).is_greater(0)  # 추천: 튕김 불꽃
 	assert_float(d.spark_time).is_between(0.3, 0.6)  # 기준 약 0.45초
 	assert_float(d.stagger_radius).is_equal(0.0)  # 추천은 적 행동을 안 건드림
-	var c := load(DIR + "c_slash.tres") as ParryFeelData
-	assert_float(c.slash_time).is_between(0.3, 0.7)  # 한칼 기준 약 0.5초 (아직 켜지 않음: 지금 반격 큰 그림에 가려짐)
+	assert_float(d.slash_len).is_greater(0.0)  # 한칼도 켜짐 (사용자 결정 12-01)
+	assert_float(d.slash_time).is_between(0.3, 0.7)  # 한칼 기준 약 0.5초
 
 
 func test_comparison_presets_load_and_none_is_all_zero() -> void:
@@ -103,3 +103,36 @@ func test_stop_is_skipped_when_the_hero_caster_switch_is_off() -> void:
 	assert_bool(ParryFx.stop_allowed(f)).is_true()
 	ParryFx.on_evade(f, d)
 	assert_bool(GameTime.is_stopped()).is_true()
+
+
+func test_counter_slash_sits_between_the_burst_and_the_telegraph_and_fades() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var d := load(DIR + "ac_both.tres") as ParryFeelData
+	ParryFx.on_counter(f, d)
+	var slashes := f.fx.get_children().filter(func(n: Node) -> bool: return n is ParrySlash)
+	assert_int(slashes.size()).is_equal(1)
+	var s: ParrySlash = slashes[0]
+	assert_bool(s.z_as_relative).is_false()
+	var rim_z: int = Enemy.ai_data().telegraph_rim_z
+	assert_int(s.z_index).is_greater(20)  # 폭발 그림·접점 섬광(20) 위
+	assert_int(s.z_index).is_less(rim_z)  # 적 위험 예고 고리 아래 (예고는 가려지지 않는다)
+	assert_float(s.a.distance_to(s.b)).is_equal_approx(d.slash_len, 1.0)
+	assert_float(ParrySlash.fade_at(0.1)).is_greater(ParrySlash.fade_at(0.5))  # 시간이 흐르며 옅어짐
+	assert_float(ParrySlash.fade_at(0.5)).is_greater(ParrySlash.fade_at(0.95))
+	assert_float(ParrySlash.fade_at(1.0)).is_equal(0.0)
+	s._t = s.life  # 시간이 다 되면 사라진다
+	s._process(0.016)
+	assert_bool(s.is_queued_for_deletion()).is_true()
+
+
+func test_counter_slash_count_is_capped() -> void:
+	var fp := _feedback_with_player()
+	var f: Feedback = fp[0]
+	var d := load(DIR + "ac_both.tres") as ParryFeelData
+	var all := []
+	for i in 10:  # 빠른 반격이 겹쳐도
+		all.append(ParrySlash.spawn(f.fx, Vector2.ZERO, Vector2(100, 0), 60.0, 0.55, Color.WHITE))
+	var alive := all.filter(func(n: ParrySlash) -> bool: return is_instance_valid(n) and not n.is_queued_for_deletion())
+	assert_int(alive.size()).is_less_equal(ParrySlash.MAX_LIVE)
+	assert_bool(is_instance_valid(all[all.size() - 1]) and not all[all.size() - 1].is_queued_for_deletion()).is_true()  # 가장 새것은 남는다
