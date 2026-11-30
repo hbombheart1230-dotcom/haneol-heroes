@@ -51,7 +51,19 @@ var last_charge: float = 0.0
 var finisher_bite: BladeBiteData
 
 
+const GROUP := &"skill_casters"
+
+
+## 이 영웅의 캐스터가 멈춤을 껐는지 (영웅 자식이든 옆에 두든 player로 찾는다, 없으면 켬).
+static func hit_stop_on_for(tree: SceneTree, who: Node) -> bool:
+	for c in tree.get_nodes_in_group(GROUP):
+		if (c as SkillCaster).player == who and not (c as SkillCaster).hit_stop_enabled:
+			return false
+	return true
+
+
 func _ready() -> void:
+	add_to_group(GROUP)
 	show_behind_parent = true  # 충전 표시는 바닥 (영웅 그림 아래)
 	if kit == null and player and player.hero:
 		kit = player.hero.kit

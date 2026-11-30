@@ -383,8 +383,7 @@ func _on_enemy_died(e: Enemy, dir: Vector2, last_damage: int, posed: bool = fals
 
 
 func _hit_stop_on() -> bool:  # 영웅의 SkillCaster.hit_stop_enabled (시뮬은 끔), 영웅 없으면 켬
-	var c := player.get_node_or_null("SkillCaster") as SkillCaster if player else null
-	return c == null or c.hit_stop_enabled
+	return player == null or SkillCaster.hit_stop_on_for(get_tree(), player)
 
 
 ## 단추·인장 소리 (인트로·영웅 고르기·성장).

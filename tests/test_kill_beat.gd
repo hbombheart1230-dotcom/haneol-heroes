@@ -20,12 +20,29 @@ func _feedback(stop_on: bool) -> Feedback:
 	var p: Player = auto_free(Player.new())
 	var c := SkillCaster.new()
 	c.name = "SkillCaster"
+	c.player = p
 	c.hit_stop_enabled = stop_on
 	p.add_child(c)
 	add_child(p)
 	f.player = p
 	add_child(f)
 	return f
+
+
+func _feedback_beside(stop_on: bool) -> Feedback:  # BossSim 배치: 캐스터를 영웅 옆에 둔다
+	var f := _feedback(true)
+	f.player.get_node("SkillCaster").queue_free()
+	var c := SkillCaster.new()
+	c.player = f.player
+	c.hit_stop_enabled = stop_on
+	add_child(auto_free(c))
+	return f
+
+
+func test_kill_beat_respects_hit_stop_off_for_caster_beside_hero() -> void:
+	var f := _feedback_beside(false)
+	_kill_one(f)
+	assert_bool(GameTime.is_stopped()).is_false()
 
 
 func _kill_one(f: Feedback) -> void:
