@@ -245,6 +245,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
+	charge.stop(self)  # 쥔 모으기를 판 밖으로 가져가지 않는다
 	res["lost"] = player.is_dead()
 	res["won"] = (not is_instance_valid(boss) or boss.health.is_dead()) and _next_alive() == null
 	res["damage"] = player.health.max - player.health.current
