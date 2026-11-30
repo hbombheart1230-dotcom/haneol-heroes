@@ -28,6 +28,12 @@ var last_flick_dir: Vector2 = Vector2.ZERO
 var last_flick_time: float = -INF
 ## 진단용 한 줄: 마지막 대시 판정 결과 (HUD 디버그 표시).
 var dash_note: String = ""
+## 사용자 결정 11-30: 터치 취소 = 손 떼기. 손짓 모으기 중 기기가 보낸 터치 취소: 잠깐(TouchMoveData.cancel_release_wait) 기다렸다
+## 손 떼기처럼 낸다. 그 사이 앱이 포커스를 잃으면(취소가 포커스 알림보다 먼저 와도) 조용히 버린다. 포커스가 없을 때 온 취소도 버린다.
+var _cancel_wait := -1.0
+var _cancel_index := -1
+var _cancel_time := 0.0
+var _focused := true
 
 
 func _ready() -> void:
@@ -92,10 +98,12 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 	if index != touch_input.get_move_index():
 		return false
 	if canceled:
-		var keep := _is_charging() and not _charge_flick_dashes()
+		var keep := _is_charging() and not _charge_flick_dashes() and _focused
 		touch_input.reset()
-		if skill_caster and keep:
-			skill_caster.gesture_up(index, time)  # 기기가 터치를 취소로 보냄(가장자리로 미끄러짐 등): 모은 것은 손 떼기처럼 낸다
+		if skill_caster and keep:  # 가장자리로 미끄러짐 등: 앱 전환이 아니면 잠깐 뒤 손 떼기처럼 낸다
+			_cancel_wait = move_data.cancel_release_wait if move_data else 0.15
+			_cancel_index = index
+			_cancel_time = time
 		elif skill_caster:
 			skill_caster.gesture_cancel(index)
 		return true
@@ -176,18 +184,26 @@ func _note_check() -> void:
 		roundi(c["speed"]), roundi(c["need"]), roundi(c["prev"])]
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _cancel_wait >= 0.0:
+		_cancel_wait -= delta
+		if _cancel_wait < 0.0 and skill_caster:
+			skill_caster.gesture_up(_cancel_index, _cancel_time)  # 그 사이 포커스를 잃었으면 cancel_all이 이미 지웠다
 	if player:
 		player.set_move_input(touch_input.get_move_vector())
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_focused = false
 		cancel_all()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		_focused = true
 
 
 ## 진행 중인 터치를 모두 잊는다 (앱 전환, 레벨업 선택 화면처럼 손가락 떼기를 놓치는 경우).
 func cancel_all() -> void:
+	_cancel_wait = -1.0  # 기다리던 취소 발동도 버린다
 	touch_input.reset()
 	if skill_caster:
 		skill_caster.cancel_input()

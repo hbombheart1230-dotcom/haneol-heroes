@@ -67,12 +67,13 @@ func _tick() -> void:
 
 
 ## 한 프레임: 손가락을 p로 (60Hz 터치 샘플) + 물리 한 번 (조준 따라가기).
-func _frame(p: Vector2) -> void:
+func _frame(p: Variant) -> void:
 	t += DT
-	var e := InputEventScreenDrag.new()
-	e.index = 0
-	e.position = p
-	ctrl.handle_event(e, t)
+	if p != null:
+		var e := InputEventScreenDrag.new()
+		e.index = 0
+		e.position = p
+		ctrl.handle_event(e, t)
 	_tick()
 
 
@@ -171,20 +172,58 @@ func test_hard_outward_flick_keeps_the_charge_by_default() -> void:
 		assert_array(casts).override_failure_message("%s: no charge cast" % id).contains([SkillCaster.Slot.CHARGE])
 
 
-## 기기가 터치를 취소로 보내도 (가장자리로 미끄러짐) 모은 기술은 손 떼기처럼 나간다.
-func test_canceled_touch_while_charging_releases() -> void:
+## 사용자 결정 11-30: 터치 취소 = 손 떼기. 기기가 터치를 취소로 보내도 (가장자리로 미끄러짐) 모은 기술은 잠깐 뒤 손 떼기처럼
+## 정확히 한 번 나가고, 내닫지 않으며, 같은 취소가 한 번 더 와도 늘지 않는다.
+func test_canceled_touch_is_release_by_user_decision_1130() -> void:
 	for id in HEROES:
 		_setup(id)
 		_hold_to_charge()
 		_frame(AT + Vector2(60, 0))
-		var e := InputEventScreenTouch.new()
-		e.index = 0
-		e.position = AT + Vector2(60, 0)
-		e.pressed = false
-		e.canceled = true
-		ctrl.handle_event(e, t)
-		assert_array(casts).override_failure_message("%s: charge thrown away" % id).contains([SkillCaster.Slot.CHARGE])
+		_cancel_touch(AT + Vector2(60, 0))
+		assert_array(casts).is_empty()  # 바로는 아님: 앱 전환 취소인지 잠깐 본다
+		for i in 15:
+			_frame(null)
+		_cancel_touch(AT + Vector2(60, 0))  # 같은 취소가 또 옴
+		for i in 15:
+			_frame(null)
+		assert_int(casts.count(SkillCaster.Slot.CHARGE)).override_failure_message("%s casts %s" % [id, casts]).is_equal(1)
+		assert_int(casts.size()).override_failure_message("%s casts %s" % [id, casts]).is_equal(1)
+		assert_bool(player.is_dashing()).override_failure_message("%s: dashed" % id).is_false()
 		assert_bool(caster.is_gesture_charging()).is_false()
+
+
+## 앱 전환으로 포커스를 잃을 때 오는 취소는 모은 것을 조용히 버린다 — 취소가 포커스 알림보다 먼저 와도, 나중에 와도.
+func test_focus_loss_cancel_drops_the_charge_in_either_order() -> void:
+	for first_cancel in [true, false]:
+		for id in HEROES:
+			_setup(id)
+			_hold_to_charge()
+			if first_cancel:
+				_cancel_touch(AT)
+				_frame(null)
+				ctrl._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+			else:
+				ctrl._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+				_cancel_touch(AT)
+			for i in 20:
+				_frame(null)
+			assert_array(casts).override_failure_message("%s cancel_first=%s: cast on focus loss" % [id, first_cancel]).is_empty()
+			assert_bool(caster.is_gesture_charging()).is_false()
+			ctrl._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)  # 돌아오면 다시 평소대로
+			_hold_to_charge()
+			_cancel_touch(AT)
+			for i in 15:
+				_frame(null)
+			assert_int(casts.count(SkillCaster.Slot.CHARGE)).is_equal(1)
+
+
+func _cancel_touch(p: Vector2) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = 0
+	e.position = p
+	e.pressed = false
+	e.canceled = true
+	ctrl.handle_event(e, t)
 
 
 ## 예전 결정(2026-11-24)으로 되돌리는 값 charge_flick_dashes = true: 세게 튕기면 모으기를 버리고 내닫는다.
