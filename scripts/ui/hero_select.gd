@@ -30,6 +30,7 @@ func open(list: Array[HeroData]) -> void:
 	_press_slot = -1
 	_pick_slot = -1
 	notice = ""
+	sounds_played.clear()
 	show()
 	queue_redraw()
 
@@ -186,12 +187,14 @@ func _draw_card(i: int) -> void:
 
 
 ## 효과음 (Feedback이 없으면 조용히: 시험). 버스 SFX라 설정의 효과음 크기를 따른다.
-## last_sound = 마지막으로 낸 소리 이름 (시험용).
-var last_sound: StringName = &""
+## sounds_played = 이번 open() 뒤 낸 소리 이름 차례 (시험용, 열 때 비운다).
+var sounds_played: Array[StringName] = []
 
 
 func _sound(kind: StringName) -> void:
-	last_sound = kind
+	if kind == &"":
+		return
+	sounds_played.append(kind)
 	if Feedback.instance:
 		Feedback.instance.play(kind, 0.05)
 

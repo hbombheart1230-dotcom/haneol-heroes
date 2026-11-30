@@ -122,7 +122,7 @@ func _on_prologue_finished() -> void:
 
 
 func _on_hero_picked(h: HeroData) -> void:
-	Feedback.ui()
+	# 단추 소리는 내지 않는다: 고를 때 소리는 HeroSelect가 낸다 (징·큰 국악 소리, HeroSelectFeel.pick_sounds)
 	GameSettings.hero_id = h.id
 	GameSettings.hero_picked = true
 	GameSettings.hero_stages.erase(String(h.id))

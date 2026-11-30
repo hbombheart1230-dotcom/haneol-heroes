@@ -26,7 +26,7 @@ extends Resource
 @export var others_dim: float = 0.7
 
 @export_group("소리")
-## 카드를 누를 때 소리: 그 영웅의 무기 소리(HeroData.melee_hit_sfx), 비었으면 이것.
-@export var touch_sound: StringName = &"ui"
-## 고를 때 기운이 터지는 소리 (함께 울린다, SoundBank 이름).
-@export var pick_sounds: Array[StringName] = [&"gugak_jing", &"gugak_big"]
+## 카드를 누를 때 소리: 그 영웅의 무기 소리(BasicAttackData.melee_hit_sfx), 비었거나 준비 중이면 이것. 값은 tres.
+@export var touch_sound: StringName = &""
+## 고를 때 기운이 터지는 소리 (함께 울린다, SoundBank 이름). 값은 tres.
+@export var pick_sounds: Array[StringName] = []

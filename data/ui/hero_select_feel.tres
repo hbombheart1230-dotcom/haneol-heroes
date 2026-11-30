@@ -6,3 +6,5 @@
 script = ExtResource("1_f")
 aura_alpha = 0.0
 burst_count = 0
+touch_sound = &"ui"
+pick_sounds = Array[StringName]([&"gugak_jing", &"gugak_big"])
