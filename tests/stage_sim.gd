@@ -115,6 +115,7 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
+	charge.stop(self)
 	res["boss"] = spawner.boss_spawned_once
 	res["lost"] = player.is_dead()
 	res["damage"] = player.health.max - player.health.current
