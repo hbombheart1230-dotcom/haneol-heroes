@@ -105,7 +105,9 @@ void fragment() {
 		+ texture(TEXTURE, q3).a * in_cell(q3, lo, hi) + texture(TEXTURE, q4).a * in_cell(q4, lo, hi);
 	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside) * halo_alpha;
 	vec3 body = (tex.rgb - 0.5) * body_contrast + 0.5 + body_lift;
-	body = mix(vec3(dot(body, vec3(0.299, 0.587, 0.114))), body, body_sat);  // 우두머리 대비: 채도 (일반 적 1)
+	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
+		body = mix(vec3(dot(body, vec3(0.299, 0.587, 0.114))), body, body_sat);
+	}
 	body = mix(body, body * army_tint.rgb * 1.25, tint_mix);
 	body = mix(body, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;

@@ -181,7 +181,10 @@ func test_contrast_is_shared_by_baked_and_live_and_per_stage() -> void:
 ## 두 셰이더 모두 채도 값을 받는다.
 func test_both_shaders_declare_body_sat() -> void:
 	for path in SHADERS:
-		assert_bool(FileAccess.get_file_as_string(path).contains("uniform float body_sat = 1.0")).override_failure_message(path).is_true()
+		var src := FileAccess.get_file_as_string(path)
+		assert_bool(src.contains("uniform float body_sat = 1.0")).override_failure_message(path).is_true()
+		assert_bool(src.contains("if (body_sat != 1.0) {")).override_failure_message(path + ": 일반 적은 채도 계산을 건너뛴다 (Codex 86163bb0)").is_true()
+		assert_int(src.count("body_sat);")).override_failure_message(path).is_equal(1)  # 계산은 갈래 안 한 곳뿐
 
 
 ## Codex 34411b53 ②: 폭만 남고 진하기 0이면 (또는 반대) 재질은 폭 0 → 망령 테두리 자리가 예전 그대로.
