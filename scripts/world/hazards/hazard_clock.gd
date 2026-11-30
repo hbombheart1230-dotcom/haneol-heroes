@@ -55,6 +55,6 @@ func step(delta: float, running: bool, boss: bool) -> Event:
 	wait -= delta / (data.boss_period_mult if boss else 1.0)
 	if wait > 0.0:
 		return Event.NONE
-	wait += maxf(data.period * period_mult - data.warn_time, 0.0)  # 예고 동안엔 기다림이 멈추니 빼 둔다: 예고 시작 → 다음 예고 시작 = period × 배율
+	wait += maxf(data.period * period_mult - data.warn_time, maxf(data.min_rest, 0.0))  # 예고 동안엔 기다림이 멈추니 빼 둔다: 예고 시작 → 다음 예고 시작 = period × 배율 (발동 뒤 최소 min_rest는 쉼)
 	warn = maxf(data.warn_time, 0.0001)
 	return Event.WARN

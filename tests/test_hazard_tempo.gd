@@ -26,7 +26,7 @@ func after_test() -> void:
 
 
 func _clock(mult: float) -> HazardClock:
-	var d := StageHazardData.new()  # first 6 · period 12 · warn 1.2
+	var d := StageHazardData.new()  # first 6 · period 12 · warn 1.2 · min_rest 1
 	var c := HazardClock.new(d)
 	c.set_period_mult(mult)
 	return c
@@ -45,14 +45,32 @@ func _run(c: HazardClock, seconds: float, boss: bool = false) -> Array:
 
 
 func test_default_table_speeds_up_only_hell() -> void:
-	var d := StageHazardData.new()
+	var d := CANNON
 	assert_float(d.period_mult_at(0)).is_equal(1.0)
 	assert_float(d.period_mult_at(1)).is_equal(1.0)
 	assert_float(d.period_mult_at(2)).is_equal_approx(0.7, 0.0001)
 	assert_float(d.period_mult_at(5)).is_equal_approx(0.7, 0.0001)  # 표 끝을 넘으면 마지막 값
 	assert_float(d.period_mult_at(-1)).is_equal(1.0)
-	d.period_mult_by_level = PackedFloat32Array()
-	assert_float(d.period_mult_at(2)).is_equal(1.0)
+	var e := StageHazardData.new()  # 코드 기본값은 빈 표 = 모든 단계 1 (값은 .tres에, Codex f4bab7d8)
+	assert_float(e.period_mult_at(2)).is_equal(1.0)
+
+
+## 박자가 있는 장치(.tres에서 LaneStrikeData·FireData)는 모두 단계 표와 최소 쉼을 .tres에 직접 적는다.
+func test_every_timed_hazard_tres_carries_its_table() -> void:
+	var dir := "res://data/stages/hazards"
+	var timed := 0
+	for f in DirAccess.get_files_at(dir):
+		if not f.ends_with(".tres"):
+			continue
+		var d := load(dir.path_join(f)) as StageHazardData
+		if not (d is LaneStrikeData or d is FireData):
+			continue
+		timed += 1
+		assert_array(Array(d.period_mult_by_level)).override_failure_message(f).has_size(3)
+		assert_float(d.period_mult_at(0)).override_failure_message(f).is_equal(1.0)
+		assert_float(d.period_mult_at(2)).override_failure_message(f).is_equal_approx(0.7, 0.0001)
+		assert_float(d.min_rest).override_failure_message(f).is_greater_equal(0.5)
+	assert_int(timed).is_greater_equal(4)  # 한산 포격선 1 + 만주 들불 3
 
 
 func test_hell_clock_waits_less_but_warns_just_as_long() -> void:
@@ -70,6 +88,34 @@ func test_hell_multiplies_with_the_boss_stretch() -> void:
 	var c := _clock(0.7)
 	assert_array(_run(c, 6.6, true)).is_empty()  # 6 × 0.7 × 1.6 = 6.72초
 	assert_array(_run(c, 0.2, true)).has_size(1)
+
+
+## 우두머리전 지옥은 첫 예고만이 아니라 이어지는 주기도: 예고 → 예고 = (12 × 0.7 − 1.2) × 1.6 + 1.2 = 12.72초 (예고 동안엔 늘임 없음).
+func test_hell_boss_cycles_keep_the_stretched_period() -> void:
+	var warns := []
+	for e in _run(_clock(0.7), 40.0, true):
+		if e[0] == HazardClock.Event.WARN:
+			warns.append(e[1] / 20.0)
+	assert_array(warns).has_size(3)
+	assert_float(warns[0]).is_equal_approx(6.72, 0.06)
+	assert_float(warns[1] - warns[0]).is_equal_approx(12.72, 0.06)
+	assert_float(warns[2] - warns[1]).is_equal_approx(12.72, 0.06)
+
+
+## 배율이 아주 작아도 (하한 0.05) 떨어진 뒤 min_rest초는 새 예고가 없다: 예고 → 예고 = warn_time + min_rest.
+func test_tiny_mult_still_rests_after_each_strike() -> void:
+	var c := _clock(0.05)
+	var ev := _run(c, 8.0)
+	var last_strike := -1.0
+	var warns := 0
+	for e in ev:
+		var t: float = e[1] / 20.0
+		if e[0] == HazardClock.Event.STRIKE:
+			last_strike = t
+		elif last_strike >= 0.0:
+			warns += 1
+			assert_float(t - last_strike).is_greater_equal(c.data.min_rest - 0.06)
+	assert_int(warns).is_greater(2)  # 쉼을 지키며 여러 번 돈다
 
 
 func test_setting_the_mult_twice_does_not_compound() -> void:
