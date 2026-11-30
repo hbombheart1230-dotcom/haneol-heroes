@@ -25,6 +25,8 @@ gh workflow run gdunit.yml --ref ci/gdunit-actions -f ref=6b99d26c -f only=test_
 | `ref` | 시험할 가지나 SHA. 비우면 `--ref`의 가지 |
 | `only` | 비시뮬 스위트, 쉼표로. **정확한 이름** |
 | `sims` | sim 스위트, 쉼표로. 하나당 러너 하나. **비우면 `tools/test/tiers.json`의 sim 전부**, `none`이면 sim 없음 |
+| `scripts` | 덤 스크립트, 쉼표로. `res://tools/....gd`는 `-s`로 돌리고(탐침), `check:res://tools/....gd`는 `--check-only`(구문 확인). tools/ 밖은 거절. 출력 끝 40줄이 요약에 |
+| `hh_env` | 시험용 환경 변수, 쉼표로. `HH_`로 시작하는 이름만, 값은 글자·숫자·`._-`만 (예: `HH_CHARGE_AI=1`) |
 | `seeds6` | `true`면 씨앗 여섯 (`HH_SLOW=1 HH_SEEDS=6`, 로컬 A8과 같음). 기본은 씨앗 하나 |
 
 `--ref`는 워크플로 파일이 있는 가지 (지금은 `ci/gdunit-actions`, 합친 뒤엔 그 가지).
@@ -55,6 +57,6 @@ gh run download <실행 번호> -D build/ci_runs/<실행 번호>
 
 - 첫 실행은 Godot 받기와 `--import`에 몇 분 더 걸린다. 다음부터는 캐시(Godot 실행 파일, `.godot/`)를 쓴다.
 - 시간 제한: sim 스위트 하나 90분, 비시뮬 묶음 60분, 잡 하나 120분 (가장 긴 boss_balance 씨앗 6이 25~33분).
-- 같은 `ref`로 다시 돌리면 앞 실행은 꺼진다.
+- 같은 입력(ref·only·sims·seeds6·hh_env·scripts)으로 다시 돌리면 앞 실행은 꺼진다. 입력이 하나라도 다르면 함께 돈다.
 - 액션은 커밋 SHA로 고정, Godot ZIP은 공식 SHA512로 확인한다. Godot 버전을 올리면 `GODOT_SHA512`도 고친다.
 - 비밀키는 넣지 않는다. 이 워크플로는 저장소 읽기만 한다.
