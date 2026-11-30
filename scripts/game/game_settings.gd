@@ -19,6 +19,9 @@ static var skill_button_enabled: bool = false
 static var sfx_volume: float = 0.8
 static var music_volume: float = 0.8
 static var haptics_enabled: bool = true
+## 진동 무늬 시험 (설정 "진동 무늬", 저장, 개발용): 0 지금 그대로 · 1 가 · 2 나 (HapticBook, HapticPlayer).
+static var haptic_pattern: int = 0
+const HAPTIC_PATTERNS := 3
 ## 노랫소리 (설정 "노랫소리", 저장, 처음엔 켬): 끄면 판 중 음악이 목소리 없는 반주로 나온다 (첫 화면·이야기·승리·패배는 그대로).
 static var vocals_enabled: bool = true
 static var story_enabled: bool = true
@@ -133,6 +136,7 @@ static func load_settings(path: String = "") -> void:
 	sfx_volume = clampf(float(cfg.get_value("sound", "sfx_volume", sfx_volume)), 0.0, 1.0)
 	music_volume = clampf(float(cfg.get_value("sound", "music_volume", music_volume)), 0.0, 1.0)
 	haptics_enabled = bool(cfg.get_value("sound", "haptics", haptics_enabled))
+	haptic_pattern = clampi(int(cfg.get_value("dev", "haptic_pattern", 0)), 0, HAPTIC_PATTERNS - 1)
 	vocals_enabled = bool(cfg.get_value("sound", "vocals", true))
 	story_enabled = bool(cfg.get_value("game", "story_enabled", story_enabled))
 	difficulty_id = StringName(str(cfg.get_value("game", "difficulty_id", String(difficulty_id))))
@@ -178,6 +182,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("sound", "sfx_volume", sfx_volume)
 	cfg.set_value("sound", "music_volume", music_volume)
 	cfg.set_value("sound", "haptics", haptics_enabled)
+	cfg.set_value("dev", "haptic_pattern", haptic_pattern)
 	cfg.set_value("sound", "vocals", vocals_enabled)
 	cfg.set_value("game", "story_enabled", story_enabled)
 	cfg.set_value("game", "difficulty_id", String(difficulty_id))

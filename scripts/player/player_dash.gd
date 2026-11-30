@@ -36,6 +36,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	if p.dash_runner:
 		p.dash_runner.on_start(p.global_position, p._dash_dir)
 	p.dash_started.emit(p._dash_dir)
+	HapticPlayer.cue(Feedback.instance, &"dash")  # 지금(설정 0)은 진동 없음
 	return true
 
 

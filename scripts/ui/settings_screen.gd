@@ -10,10 +10,14 @@ signal closed
 signal opened
 signal exit_confirmed(mode: StringName)
 
-const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"enemy_hp", &"combo_text", &"stats", &"tutorial"]
+const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"enemy_hp", &"combo_text", &"stats", &"haptic_pattern", &"tutorial"]
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
-	&"skill_button": "기술 단추", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"tutorial": "조작 안내"}
-const ROW_STEP := 92.0
+	&"skill_button": "기술 단추", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"haptic_pattern": "진동 무늬 (시험)", &"tutorial": "조작 안내"}
+const ROW_STEP := 84.0  # 줄 11개가 720×1280 안에 (92면 넘침)
+## 켬/끔 대신 여러 값을 도는 줄과 그 글자 (진동 무늬: 지금 그대로 · 가 · 나).
+const CYCLES := {&"haptic_pattern": ["지금", "가", "나"]}
+## 진동 무늬를 바꾸면 바로 느껴 보는 상황 (HapticBook id).
+const HAPTIC_PREVIEW := &"kill"
 const SLIDERS: Array[StringName] = [&"sfx", &"music"]
 ## 나가기 방식별 [단추 글, 확인 물음 두 줄].
 const EXIT_TEXT := {&"title": ["전장 나가기", "이 전장을 그만두고", "전장 목록으로 돌아갈까요?"],
@@ -158,6 +162,7 @@ func value_of(row: StringName) -> Variant:
 		&"enemy_hp": return GameSettings.enemy_hp_bars
 		&"combo_text": return GameSettings.combo_text
 		&"stats": return GameSettings.show_stats
+		&"haptic_pattern": return GameSettings.haptic_pattern
 		&"tutorial": return GameSettings.tutorial_enabled and not GameSettings.tutorial_seen(GameSettings.hero_id)  # 켬 = 지금 고른 영웅의 안내가 다음 판에 뜬다 (이미 봤으면 꺼진 것으로 보임)
 	return null
 
@@ -175,6 +180,9 @@ func set_value(row: StringName, v: Variant) -> void:
 		&"enemy_hp": GameSettings.enemy_hp_bars = bool(v)
 		&"combo_text": GameSettings.combo_text = bool(v)
 		&"stats": GameSettings.show_stats = bool(v)
+		&"haptic_pattern":
+			GameSettings.haptic_pattern = posmod(int(v), GameSettings.HAPTIC_PATTERNS)
+			HapticPlayer.play(null, HapticPlayer.chosen(HAPTIC_PREVIEW))  # 바로 한 번 느껴 본다 (지금이면 없음)
 		&"tutorial":
 			GameSettings.tutorial_enabled = bool(v)
 			if bool(v):
@@ -227,7 +235,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		return
 	for i in ROWS.size():
 		if not SLIDERS.has(ROWS[i]) and row_rect(i).has_point(pos):
-			set_value(ROWS[i], not bool(value_of(ROWS[i])))
+			set_value(ROWS[i], int(value_of(ROWS[i])) + 1 if CYCLES.has(ROWS[i]) else not bool(value_of(ROWS[i])))
 
 
 func handle_drag(index: int, pos: Vector2) -> void:
@@ -277,8 +285,9 @@ func _draw() -> void:
 		else:
 			var on := bool(value_of(row))
 			var t := toggle_rect(i)
+			var word: String = CYCLES[row][int(value_of(row))] if CYCLES.has(row) else ("켬" if on else "끔")
 			UiStyle.panel(self, t, UiStyle.LACQUER_RED if on else UiStyle.LACQUER, UiStyle.GOLD if on else UiStyle.GOLD_DIM)
-			UiStyle.text(self, UiStyle.BODY_FONT, t.position + Vector2(0, 44), "켬" if on else "끔", 32,
+			UiStyle.text(self, UiStyle.BODY_FONT, t.position + Vector2(0, 44), word, 32,
 				UiStyle.GOLD if on else Color(UiStyle.PAPER, 0.6), t.size.x)
 	UiStyle.button(self, close_rect(), "닫기", 40)
 	UiStyle.button(self, exit_rect(), _exit_text(0), 40)
