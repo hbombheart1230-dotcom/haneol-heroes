@@ -39,6 +39,9 @@ var _t: float = 0.0
 var _spawned: int = 0
 ## false면 접촉 피해를 세지 않는다 (예고 공격만의 박자를 볼 때).
 var contact := true
+## 난이도 단계 (0 보통·1 어려움·2 지옥, B6): 게임 StageApply와 같은 길 — 생성기 difficulty_level(잡몹 성질),
+## 중간 우두머리 성질(MidBossTraits.for_level), 우두머리 뽑기(BossDraw.apply, 판 씨앗으로 고정). setup 전에 정한다.
+var level := 0
 ## DODGE가 놓치는 예고 비율 (0 = 다 피함, 0.3 = 셋에 하나는 못 봄: 서툰 사람). 예고마다 한 번 정한다.
 var miss_rate := 0.0
 var _missed := {}
@@ -122,6 +125,10 @@ func setup(boss_data: EnemyData, s: int, boss_at: Vector2 = Vector2(0, -300)) ->
 	spawner.child_entered_tree.connect(_on_spawned)  # _ready 전에 버릇 씨앗
 	suite.add_child(spawner)
 	spawner.set_physics_process(false)
+	spawner.difficulty_level = level
+	spawner.mid_traits = MidBossTraits.for_level(level)
+	if boss_data:
+		boss_data = BossDraw.apply(boss_data, s, -1, level)  # 보통은 그대로 (뽑기 0)
 	spawner.boss_data = boss_data
 	if boss_data == null:  # 물결 무대 (StageSim): 보스는 마지막 물결 뒤
 		return
@@ -172,6 +179,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	var last_strike := -1.0
 	var stun_gap := 0.0  # 이번 간격 동안 보스가 휘청인 시간 (막힘에서 뺀다)
 	var t0 := _t
+	var ctr := SimCounters.new()  # B6 칸: 제어 시간·멈춤 최장
 	while _t - t0 < limit and not player.is_dead() and is_instance_valid(boss) and not boss.health.is_dead():
 		_t += DT
 		var t := _t - t0
@@ -196,6 +204,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		_tick_world(list, res)
 		_sample(list)
 		_tick_extra(res)
+		ctr.tick_hero(player, DT)
+		ctr.tick_boss(boss, DT)
 		if not is_instance_valid(boss) or boss.health.is_dead():
 			var nxt := _next_alive()
 			if nxt == null:
@@ -230,6 +240,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		res["minion_sum"] = float(res.get("minion_sum", 0.0)) + maxi(minions, 0) * DT  # 평균 부하 수 (주기 소환 비교)
 		res["max_threats"] = maxi(res["max_threats"], EnemyAttack.active_windups)
 	res["time"] = snappedf(_t - t0, 0.1)
+	ctr.write(res)
 	res["lost"] = player.is_dead()
 	res["won"] = (not is_instance_valid(boss) or boss.health.is_dead()) and _next_alive() == null
 	res["damage"] = player.health.max - player.health.current

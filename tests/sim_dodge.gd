@@ -14,17 +14,21 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 			continue
 		if not sim._missed.has(a):
 			sim._missed[a] = randf() < sim.miss_rate
-		if sim._missed[a] or a.windup_left() > BossSim.REACT:
+		if sim._missed[a] or a.windup_left() > BossSim.REACT or not sees(a, p):
 			continue
-		if a.is_shoot():
-			var off := p - a.aim_origin
-			if absf(off.dot(a.aim_dir.orthogonal())) < 50.0 and off.dot(a.aim_dir) > 0.0:
-				sim.player.request_dash(side(a.aim_dir, off))
-				return true
-		elif a.contains(p):
-			sim.player.request_dash(escape_dir(a, p))
-			return true
+		sim.player.request_dash(side(a.aim_dir, p - a.aim_origin) if a.is_shoot() else escape_dir(a, p))
+		return true
 	return false
+
+
+## 봇이 이 예고를 맞을 것으로 보는지 (예고 중이고, 쏘기면 겨눈 줄 위, 아니면 예고 영역 안). B6 test_b6_bot_sees_draws도 이것을 쓴다.
+static func sees(a: EnemyAttack, p: Vector2) -> bool:
+	if a == null or a.state != EnemyAttack.State.WINDUP:
+		return false
+	if a.is_shoot():
+		var off := p - a.aim_origin
+		return absf(off.dot(a.aim_dir.orthogonal())) < 50.0 and off.dot(a.aim_dir) > 0.0
+	return a.contains(p)
 
 
 ## 예고 영역 밖으로 나가는 대시 방향.

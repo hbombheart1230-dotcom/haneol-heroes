@@ -80,6 +80,7 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		e.killed.connect(func(_e: Enemy) -> void: res["mid_time"] = snappedf(_t - t0 - res["mid_at"], 0.1)))
 	var tap_t := 0.0
 	var stall := 0.0
+	var ctr := SimCounters.new()  # B6 칸: 제어 시간, 처치 사이 최장
 	while _t - t0 < limit and not player.is_dead() and not spawner.boss_spawned_once and not stop_now:
 		_t += DT
 		Engine.time_scale = 1.0
@@ -108,7 +109,10 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		res["max_alive"] = maxi(res["max_alive"], alive)
 		stall = stall + DT if alive == 0 and spawner.waves.phase == WaveRunner.Phase.RUN and not spawner.finale_playing() else 0.0  # 중간 우두머리 처치 연출(일부러 기다림)은 막힘이 아니다
 		res["stall"] = maxf(res["stall"], stall)
+		ctr.tick_hero(player, DT)
+		ctr.tick_kills(_spawned - spawner.alive_count(), DT)
 	res["time"] = snappedf(_t - t0, 0.1)
+	ctr.write(res)
 	res["boss"] = spawner.boss_spawned_once
 	res["lost"] = player.is_dead()
 	res["damage"] = player.health.max - player.health.current

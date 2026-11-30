@@ -1,0 +1,73 @@
+class_name SimCounters
+extends RefCounted
+## B6 재기 칸 (build/plan/b6_plan.md 1절): 시뮬이 틱마다 부르면 판 결과 사전에 더한다. 읽기만 한다 (게임 코드 그대로).
+##   cc_t / cc_max   영웅이 적 제어에 잡혀 있던 시간 합·최장 연속 (묶임, 또는 제어 버팀 중 끌림·밀림이 진행 중)
+##   nohit_max       우두머리 체력이 줄지 않은 가장 긴 구간 (멈춤 최장: 벽·방패·밀려남으로 아무것도 못 한 시간)
+##   kill_gap_max    물결에서 처치와 처치 사이 가장 긴 시간 (성질이 판을 끄는지)
+
+var cc_t := 0.0
+var cc_max := 0.0
+var _cc_run := 0.0
+var nohit_max := 0.0
+var _nohit := 0.0
+var _boss_hp := -1
+var kill_gap_max := 0.0
+var _kill_gap := 0.0
+var _kills := -1
+var _boss: Enemy
+## 이 판에서 센 것 (부르지 않은 칸은 결과에 넣지 않는다: 우두머리 싸움엔 처치 사이, 물결엔 멈춤 최장이 없다).
+var _saw_boss := false
+var _saw_kills := false
+
+
+## 영웅이 지금 적에게 제어당하는 중인지 (버팀 시간만 남은 것은 빼고, 실제로 묶이거나 끌리는 동안).
+static func controlled(p: Player) -> bool:
+	if p == null:
+		return false
+	return p.cc_guard.rooted() or (p.cc_guard.active() and p._recoil_left > 0.0)
+
+
+func tick_hero(p: Player, dt: float) -> void:
+	if controlled(p):
+		cc_t += dt
+		_cc_run += dt
+		cc_max = maxf(cc_max, _cc_run)
+	else:
+		_cc_run = 0.0
+
+
+## 우두머리 체력이 줄면 멈춤 시계를 0으로.
+func tick_boss(boss: Enemy, dt: float) -> void:
+	if boss == null or not is_instance_valid(boss):
+		return
+	_saw_boss = true
+	if boss != _boss:  # 무리의 다음 우두머리로 바뀌면 그 체력부터 다시 (다른 우두머리 체력끼리 견주지 않게)
+		_boss = boss
+		_boss_hp = -1
+	var hp := boss.health.current
+	if _boss_hp < 0 or hp < _boss_hp:
+		_nohit = 0.0
+	else:
+		_nohit += dt
+		nohit_max = maxf(nohit_max, _nohit)
+	_boss_hp = hp
+
+
+## 지금까지 처치 수가 늘면 처치 사이 시계를 0으로.
+func tick_kills(kills: int, dt: float) -> void:
+	_saw_kills = true
+	if _kills < 0 or kills > _kills:
+		_kill_gap = 0.0
+	else:
+		_kill_gap += dt
+		kill_gap_max = maxf(kill_gap_max, _kill_gap)
+	_kills = kills
+
+
+func write(res: Dictionary) -> void:
+	res["cc_t"] = snappedf(cc_t, 0.01)
+	res["cc_max"] = snappedf(cc_max, 0.01)
+	if _saw_boss:
+		res["nohit_max"] = snappedf(nohit_max, 0.1)
+	if _saw_kills:
+		res["kill_gap_max"] = snappedf(kill_gap_max, 0.1)
