@@ -82,6 +82,8 @@ func death_burst(pos: Vector2, style: StringName, finisher: bool = false) -> voi
 				"life": _rand(_b.smoke_life), "r": _rand(_b.smoke_size), "seed": randf() * 10.0})
 	if finisher:
 		_bits.append({"kind": "ring", "pos": pos, "t": 0.0, "life": _b.ring_time, "r": _b.ring_radius})
+	while _bits.size() > maxi(feel.max_kill_bits, 1):  # 가장 오래된 조각부터 제자리에서 지운다
+		_bits.pop_front()
 
 
 func _jitter() -> Vector2:

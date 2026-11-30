@@ -377,9 +377,14 @@ func _on_enemy_died(e: Enemy, dir: Vector2, last_damage: int, posed: bool = fals
 	kick(dir, feel.kill_kick_px)
 	var now := Time.get_ticks_msec() / 1000.0
 	# 돌진 타격 처치는 멈추지 않는다 (지나가며 베기). 칼 박힘 중에도 처치 멈춤은 건다
-	if feel.kill_freeze > 0.0 and now - _last_kill_freeze >= feel.kill_freeze_min_gap and is_inside_tree() 			and not DashDirection.striking:  # 칼 박힘 중에도 처치 멈춤 (순신만 처치 순간이 밋밋하던 원인, docs/research/yi_swing_frames.md)
+	if feel.kill_freeze > 0.0 and _hit_stop_on() and now - _last_kill_freeze >= feel.kill_freeze_min_gap and is_inside_tree() 			and not DashDirection.striking:  # 칼 박힘 중에도 처치 멈춤 (순신만 처치 순간이 밋밋하던 원인, docs/research/yi_swing_frames.md)
 		_last_kill_freeze = now
 		GameTime.stop(get_tree(), feel.kill_freeze)
+
+
+func _hit_stop_on() -> bool:  # 영웅의 SkillCaster.hit_stop_enabled (시뮬은 끔), 영웅 없으면 켬
+	var c := player.get_node_or_null("SkillCaster") as SkillCaster if player else null
+	return c == null or c.hit_stop_enabled
 
 
 ## 단추·인장 소리 (인트로·영웅 고르기·성장).
