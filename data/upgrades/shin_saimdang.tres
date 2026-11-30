@@ -110,7 +110,7 @@ title = "풀벌레 · 빠른 붓"
 description = "풀벌레가 20% 더 빨리 날고 자주 물며 한 번 더 문다"
 icon = ExtResource("icon_critter_quick")
 color = Color(0.85, 0.4, 0.55, 1)
-max_stacks = 3
+max_stacks = 2
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_quick_0"), SubResource("Mod_critter_quick_1"), SubResource("Mod_critter_quick_2")])
 

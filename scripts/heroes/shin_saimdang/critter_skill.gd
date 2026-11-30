@@ -24,6 +24,9 @@ const GROUP := &"hero_critters"
 @export_group("큰 변형 · 화접도")
 ## 소환 수에 더해지는 나비 수 (큰 변형).
 @export var extra_butterflies: int = 0
+## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
+## 화접도까지 다 모은 판 한도 약 90 — 나비가 많이 날아오는 맛은 두고 오래 물어뜯는 몫만 던다. 0이면 bites와 같게.
+@export var extra_bites: int = 0
 ## 켜면 풀벌레가 서로 다른 적을 고른다 (남는 적이 없으면 가장 가까운 적). 사용자 2026-11-30 (시험판 6 "풀벌레 너무 셈"):
 ## 우두머리 하나에 다 몰리지 않게, 떼를 물어뜯는 맛은 그대로.
 @export var spread_targets: bool = false
@@ -72,7 +75,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.owner_node = ctx.player
 		c.kind = SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
 		c.lifetime = life
-		c.bites = bites
+		c.bites = extra_bites if extra_bites > 0 and i >= count else bites
 		c.flinch = flinch
 		c.spread = spread_targets
 		c.damage = damage

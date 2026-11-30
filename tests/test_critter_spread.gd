@@ -171,3 +171,36 @@ func test_quick_card_speeds_critters_not_cooldown() -> void:
 	assert_float(q.hit_interval).is_equal_approx(d.hit_interval / 1.2, 0.01)
 	assert_float(q.speed).is_equal_approx(d.speed * 1.2, 0.5)
 	assert_int(q.bites).is_equal(d.bites + 1)  # 빨리 무니 한 번 더 (사용자 2026-11-30 "모자라면 물기 1번 더")
+
+
+## 사용자 2026-11-30 '다': 화접도 나비는 무는 횟수 패 보너스를 받지 않고 (늘 extra_bites번), 빠른 붓은 최대 2장.
+func test_hwajeopdo_butterflies_keep_base_bites_and_quick_caps_at_two() -> void:
+	var b := RunBuild.new()
+	b.hero = _hero().duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	for pool in [b.hero.upgrade_pool, b.hero.major_pool]:
+		for u in pool.upgrades:
+			if u.id == &"critter_long" or u.id == &"major_butterflies":
+				b.apply(u)
+			if u.id == &"critter_quick":
+				assert_int(u.max_stacks).is_equal(2)
+	var d := b.hero.kit.tap as CritterSkill
+	assert_int(d.extra_bites).is_equal(4)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = b.hero
+	add_child(p)
+	p.set_physics_process(false)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = self
+	ctx.enemy_source = func() -> Array: return []
+	ctx.skill = d
+	d.cast(ctx, 0.0)
+	var bites: Array = []
+	for c in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		bites.append((c as SummonCritter).bites)
+		c.free()
+	bites.sort()
+	assert_array(bites).is_equal([4, 4, 4, d.bites, d.bites])  # 나비 셋 4번, 부른 둘은 패 보너스 (4 + 1)

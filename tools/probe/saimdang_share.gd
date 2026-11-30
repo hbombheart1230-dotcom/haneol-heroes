@@ -37,9 +37,9 @@ func _go() -> void:
 		["more2", ["critter_more", "critter_more"]],
 		["jaw3", ["critter_dmg", "critter_dmg", "critter_dmg"]],
 		["all", ["critter_more", "critter_more", "critter_long", "critter_long", "critter_dmg", "critter_dmg", "critter_dmg",
-			"critter_quick", "critter_quick", "critter_quick"]],
+			"critter_quick", "critter_quick"]],
 		["all+hwa", ["critter_more", "critter_more", "critter_long", "critter_long", "critter_dmg", "critter_dmg", "critter_dmg",
-			"critter_quick", "critter_quick", "critter_quick", "major_butterflies"]]]
+			"critter_quick", "critter_quick", "major_butterflies"]]]  # 빠른 붓은 최대 2장 (사용자 2026-11-30)
 	for b in builds:
 		var with: Array = _measure(_build(b[1], true))
 		var without: Array = _measure(_build(b[1], false))
