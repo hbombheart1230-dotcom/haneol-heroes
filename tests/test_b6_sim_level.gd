@@ -29,10 +29,10 @@ func test_hard_level_draws_and_sets_traits() -> void:
 	assert_int(sim.spawner.difficulty_level).is_equal(1)
 	assert_object(sim.spawner.mid_traits).is_not_null()
 	assert_int(BossDraw.picks_of(sim.boss.data).size()).is_equal(1)
-	var first := BossDraw.picks_of(sim.boss.data)[0]
+	var first := BossDraw.picks_of(sim.boss.data)[0].draw_name
 	sim.free_all()
-	var again: BossSim = await _sim(1)  # 같은 씨앗 = 같은 뽑기
-	assert_object(BossDraw.picks_of(again.boss.data)[0]).is_same(first)
+	var again: BossSim = await _sim(1)  # 같은 씨앗 = 같은 뽑기 (판마다 디스크에서 새로 읽어 자원은 다르니 이름으로)
+	assert_str(BossDraw.picks_of(again.boss.data)[0].draw_name).is_equal(first)
 	again.free_all()
 
 
