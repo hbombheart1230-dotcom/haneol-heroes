@@ -29,6 +29,8 @@ var art_size: float = 64.0
 var spread: bool = false
 ## 지금 노리는 적 (다른 풀벌레가 피해 가는 기준).
 var target: Enemy
+## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
+static var _claims: Dictionary = {}
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -61,7 +63,6 @@ func _ready() -> void:
 func pick_target() -> Enemy:
 	if ctx == null:
 		return null
-	var taken := _taken_by_others() if spread else {}
 	var best: Enemy = null
 	var best_d := seek_radius
 	var any: Enemy = null  # 남는 적이 없을 때: 그냥 가장 가까운 적
@@ -72,23 +73,37 @@ func pick_target() -> Enemy:
 			if d < any_d:
 				any_d = d
 				any = en
-			if d < best_d and not taken.has(en):
+			if d < best_d and not (spread and _taken_by_other(en)):
 				best_d = d
 				best = en
-	target = best if best else any
+	var pick := best if best else any
+	if spread and pick != target:
+		_release_claim()
+		if pick and not _taken_by_other(pick):
+			_claims[pick] = self
+	target = pick
 	return target
 
 
-## 같은 주인의 다른 풀벌레가 노리는 적 {Enemy: true}.
-func _taken_by_others() -> Dictionary:
-	var out := {}
-	if not is_inside_tree():
-		return out
-	for n in get_tree().get_nodes_in_group(CritterSkill.GROUP):
-		var c := n as SummonCritter
-		if c and c != self and c.owner_node == owner_node and not c.is_queued_for_deletion() and is_instance_valid(c.target):
-			out[c.target] = true
-	return out
+## 같은 주인의 다른 (살아 있는) 풀벌레가 이 적을 맡았는지.
+func _taken_by_other(en: Enemy) -> bool:
+	var c: Variant = _claims.get(en)
+	if c == null or not is_instance_valid(c) or c == self:
+		return false
+	var o := c as SummonCritter
+	return o.owner_node == owner_node and not o.is_queued_for_deletion() and o.target == en
+
+
+func _release_claim() -> void:
+	if is_instance_valid(target) and _claims.get(target) == self:
+		_claims.erase(target)
+
+
+func _exit_tree() -> void:
+	_release_claim()
+	for k in _claims.keys():  # 풀린 적 열쇠 (적이 먼저 지워짐)
+		if not is_instance_valid(k):
+			_claims.erase(k)
 
 
 func _physics_process(delta: float) -> void:

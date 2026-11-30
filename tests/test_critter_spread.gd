@@ -89,3 +89,73 @@ func test_one_more_card_raises_the_cap_too() -> void:
 	assert_int(two.count).is_equal(d.count + 2)
 	assert_int(two.max_alive).is_equal(d.max_alive + 4)  # 한 장마다 두 번 부른 만큼 (+1마리 × 2)
 	assert_int(two.max_alive).is_greater_equal(two.count * 2)
+
+
+## 같은 프레임에 셋이 다시 골라도 셋 다 다른 적 (Codex 5244f549).
+func test_three_critters_same_frame_pick_three_foes() -> void:
+	var owner: Node2D = auto_free(Node2D.new())
+	add_child(owner)
+	var foes := [_foe(Vector2(100, 0)), _foe(Vector2(140, 0)), _foe(Vector2(180, 0))]
+	var cs := _critters(3, foes, owner)
+	var got := {}
+	for c: SummonCritter in cs:
+		got[c.pick_target()] = true
+	assert_int(got.size()).is_equal(3)
+
+
+## 맡은 적이 쓰러지면 다시 고를 때 다른 풀벌레가 맡지 않은 적으로 (쓰러진 적의 몫은 막지 않는다).
+func test_repick_after_target_dies() -> void:
+	var owner: Node2D = auto_free(Node2D.new())
+	add_child(owner)
+	var a := _foe(Vector2(100, 0))
+	var b := _foe(Vector2(140, 0))
+	var c := _foe(Vector2(300, 0))
+	var cs := _critters(2, [a, b, c], owner)
+	var c0 := cs[0] as SummonCritter
+	var c1 := cs[1] as SummonCritter
+	assert_object(c0.pick_target()).is_same(a)
+	assert_object(c1.pick_target()).is_same(b)
+	a.health.current = 0
+	assert_bool(a.health.is_alive()).is_false()
+	assert_object(c0.pick_target()).is_same(c)  # b는 c1 몫
+	assert_object(c1.pick_target()).is_same(b)
+
+
+## 실제 부르기에서: '한 마리 더' 둘 + '화접도'(나비 셋) 패를 고른 사임당은 한 번 부를 때 다 나오고 (상한에 안 막힘),
+## 거듭 불러도 한꺼번에 남는 수는 상한까지.
+func test_cards_raise_the_cap_in_real_casts() -> void:
+	var b := RunBuild.new()
+	b.hero = _hero().duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	for pool in [b.hero.upgrade_pool, b.hero.major_pool]:
+		for u in pool.upgrades:
+			if u.id in [&"critter_more", &"major_butterflies"]:
+				b.apply(u)
+				if u.id == &"critter_more":
+					b.apply(u)
+	var d := b.hero.kit.tap as CritterSkill
+	var n := d.count + d.extra_butterflies
+	assert_int(n).is_equal(7)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = b.hero
+	add_child(p)
+	p.set_physics_process(false)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = self
+	ctx.enemy_source = func() -> Array: return []
+	ctx.skill = d
+	d.cast(ctx, 0.0)
+	assert_int(_alive()).is_equal(n)  # 상한(4 + 2 + 2 + 6 = 14)에 안 막힘
+	for i in 3:
+		d.cast(ctx, 0.0)
+		await get_tree().process_frame
+		assert_int(_alive()).is_less_equal(d.max_alive)
+	for c in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		c.free()
+
+
+func _alive() -> int:
+	return get_tree().get_nodes_in_group(CritterSkill.GROUP).filter(func(x: Node) -> bool: return not x.is_queued_for_deletion()).size()
