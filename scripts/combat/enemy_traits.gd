@@ -46,11 +46,11 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 		match t.kind:
 			EnemyTraitData.Kind.SCATTER:
 				var to := e.target.global_position - e.global_position
-				var side := 1.0 if e.get_instance_id() % 2 == 0 else -1.0
+				var side := 1.0 if e._seed_id() % 2 == 0 else -1.0
 				out = scatter_dir(out, to.normalized(), to.length(), _finisher_cue(e.target), t, side)
 			EnemyTraitData.Kind.FLANK:
 				var to2 := e.target.global_position - e.global_position
-				out = flank_dir(out, to2.length(), t, 1.0 if e.get_instance_id() % 2 == 0 else -1.0)
+				out = flank_dir(out, to2.length(), t, 1.0 if e._seed_id() % 2 == 0 else -1.0)
 			EnemyTraitData.Kind.SHIELD_FRONT:
 				var ally := _aiming_ally(e, t)
 				if ally:
