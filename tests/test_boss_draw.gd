@@ -239,3 +239,36 @@ func test_level_comes_from_run_config_and_seed_leaves_global_random_alone() -> v
 	assert_int(randi()).is_equal(before)  # 전역 무작위를 쓰지 않는다
 	assert_int(BossDraw.level_of(m)).is_equal(0)  # 판 설정이 없으면 보통
 	m.free()
+
+
+## 바탕 장치 ↔ 뽑기 금지 짝 (0.4.4, 사용자 확정): 바탕 공격의 draw_tags와 금지 짝인 기술은 뽑지 않는다. tags 없는 바탕은 예전 그대로.
+func test_base_device_tags_block_forbidden_draws() -> void:
+	var pool := BossDrawPool.new()
+	pool.forbidden = ["control+control", "wall+pull", "root+multi"]
+	pool.skills = [_atk(["wall"], "가"), _atk(["control", "root"], "나"), _atk(["multi"], "다"), _atk(["lane"], "라")]
+	var hook := EnemyAttackData.new()  # 바탕 장치: 뽑기 이름 없음, 꼴만
+	hook.draw_tags = ["control", "pull"]
+	for s in 20:
+		var got: Array = BossDraw.pick(pool, 4, s, [hook]).map(func(a: EnemyAttackData) -> String: return a.draw_name)
+		assert_array(got).contains_exactly_in_any_order(["다", "라"])  # 벽(wall+pull)·묶기(control+control) 빠짐
+		assert_int(BossDraw.pick(pool, 4, s).size()).is_greater_equal(3)  # 바탕 없이 부르면 예전 규칙만
+	var plain := EnemyAttackData.new()  # tags 없는 바탕 (지금 네 우두머리) → 막지 않음
+	assert_bool(BossDraw.allowed(pool, [], pool.skills[0], [plain])).is_true()
+	# apply는 바탕·단계·이어치기 공격을 모두 바탕으로 넘긴다 (뽑기 기술은 빼고)
+	var boss := EnemyData.new()
+	boss.is_boss = true
+	var cut := EnemyAttackData.new()
+	var combo := EnemyAttackData.new()
+	combo.draw_tags = ["control", "pull"]
+	combo.follow_up = cut
+	var ph := BossPhaseData.new()
+	ph.patterns = [combo]
+	boss.phases = [ph]
+	boss.patterns = [cut]
+	var base := BossDraw.base_attacks(boss)
+	assert_array(base).contains_exactly_in_any_order([cut, combo])
+	boss.boss_feel = BossFeelData.new()
+	boss.boss_feel.draw_pool = pool
+	for s in 10:
+		for a in BossDraw.picks_of(BossDraw.apply(boss, s, 4)):
+			assert_str((a as EnemyAttackData).draw_name).is_not_equal("가").is_not_equal("나")
