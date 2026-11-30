@@ -53,7 +53,9 @@ func test_base_ratio_keeps_early_clear_speed() -> void:
 			var f := 0.0
 			var t := 0.0
 			for s in SEEDS:
+				StageSim.trace_tag = "%s %.2f %d" % [hero_id, r, s]
 				var res: Dictionary = await _run(STAGES[hero_id], r, s)
+				print("[growth-run] %s cleared %s time %.1f boss %s dmg %d" % [StageSim.trace_tag, str(res["cleared"]), res["time"], str(res["boss"]), res["damage"]])
 				var cl: Array = res["cleared"]
 				f += float(cl[0]) if cl.size() > 0 else 300.0
 				t += float(res["time"]) if res["boss"] else 300.0

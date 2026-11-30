@@ -23,6 +23,9 @@ var hazards: StageHazards
 var _before: Array = []
 ## true가 되면 물결 돌리기를 멈춘다 (성장 스냅숏: 중간 보스 등장 순간 등).
 var stop_now := false
+## 결정성 탐침 (probe 가지 전용): HH_TRACE로 시작하는 trace_tag 판만 0.5초마다 상태를 찍는다.
+static var TRACE: String = OS.get_environment("HH_TRACE")
+static var trace_tag: String = ""
 
 
 static func hero_of(st: StageTheme) -> String:
@@ -108,6 +111,12 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 			c._physics_process(DT)
 		_tick_hazards(res)
 		spawner.tick(DT)
+		if TRACE != "" and trace_tag.begins_with(TRACE) and roundi((_t - t0) / DT) % 30 == 0:
+			var hpsum := 0
+			for e in enemies():
+				hpsum += (e as Enemy).health.current
+			print("[trace] %s t=%.1f p=(%.3f,%.3f) hp=%d n=%d sp=%d ehp=%d rng=%d cl=%s" % [trace_tag, _t - t0, player.global_position.x, player.global_position.y,
+				player.health.current, enemies().size(), _spawned, hpsum, spawner.rng.state, str(res["cleared"])])
 		var alive := spawner.alive_count() + spawner._warnings
 		res["max_alive"] = maxi(res["max_alive"], alive)
 		stall = stall + DT if alive == 0 and spawner.waves.phase == WaveRunner.Phase.RUN and not spawner.finale_playing() else 0.0  # 중간 우두머리 처치 연출(일부러 기다림)은 막힘이 아니다
