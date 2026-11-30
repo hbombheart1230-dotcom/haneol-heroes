@@ -17,7 +17,7 @@ on:
         required: false
         default: ""
       sims:
-        description: "sim 스위트, 쉼표로 — 하나당 러너 하나 (예: test_stage_sim,test_boss_sim)"
+        description: "sim 스위트, 쉼표로 — 하나당 러너 하나. 비우면 tiers.json의 sim 전부, none이면 sim 없음"
         required: false
         default: ""
       seeds6:
@@ -31,12 +31,13 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: gdunit-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.only }}-${{ inputs.sims }}
-  cancel-in-progress: false
+concurrency:  # 같은 ref를 다시 돌리면 앞 실행을 끈다
+  group: gdunit-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
 
 env:
   GODOT_VERSION: 4.7.2-stable
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
   GODOT_BIN: ${{ github.workspace }}/../godot/Godot_v4.7.2-stable_linux.x86_64
 
 jobs:
@@ -56,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REF_IN: ${{ inputs.ref || github.sha }}
         run: echo "sha=$(gh api "repos/${{ github.repository }}/commits/$REF_IN" --jq .sha)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ steps.ref.outputs.sha }}
           lfs: false
@@ -68,7 +69,12 @@ jobs:
           SIMS_IN: ${{ inputs.sims }}
         run: |
           only="$ONLY_IN"; sims="$SIMS_IN"
-          if [ "${{ github.event_name }}" = "push" ]; then only="test_korean_wording"; fi
+          if [ "${{ github.event_name }}" = "push" ]; then only="test_korean_wording"; sims="none"; fi
+          # 비우면 tiers.json의 sim 전부 (새 sim이 조용히 빠지지 않게), none이면 없음
+          if [ -z "$(echo "$sims" | tr -d ', ')" ]; then
+            sims=$(python3 -c 'import json; print(",".join(json.load(open("tools/test/tiers.json", encoding="utf-8"))["sim"]))')
+          elif [ "$sims" = "none" ]; then sims=""; fi
+          echo "sim: ${sims:-없음}"
           # 행렬: 비시뮬 묶음 "@nonsim"(only가 있으면) + sim 스위트마다 하나
           m=$(python3 -c 'import json,sys; o,s=sys.argv[1:]; print(json.dumps((["@nonsim"] if o.strip(", ") else []) + [x.strip() for x in s.split(",") if x.strip()]))' "$only" "$sims")
           echo "matrix=$m" >> "$GITHUB_OUTPUT"
@@ -79,10 +85,10 @@ jobs:
       - &godot_cache
         name: Godot 캐시
         id: godot
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ github.workspace }}/../godot
-          key: godot-bin-${{ env.GODOT_VERSION }}-linux
+          key: godot-bin-${{ env.GODOT_VERSION }}-linux-sha512-9aa00f7a6052  # 체크섬을 거친 받기만 캐시
       - &godot_get
         name: Godot 받기
         if: steps.godot.outputs.cache-hit != 'true'
@@ -90,8 +96,9 @@ jobs:
         run: |
           mkdir -p ../godot && cd ../godot
           curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          echo "${GODOT_SHA512}  g.zip" | sha512sum -c -  # 공식 SHA512-SUMS.txt 값 (버전을 올리면 같이 고친다)
           unzip -q g.zip && rm g.zip && chmod +x Godot_v*
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .godot
           key: ${{ steps.plan.outputs.import_key }}
@@ -102,7 +109,7 @@ jobs:
           start=$(date +%s)
           "$GODOT_BIN" --headless --path . --import > import.log 2>&1 || { tail -50 import.log; exit 1; }
           echo "가져오기 $(( $(date +%s) - start ))s, .godot $(du -sh .godot | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: always()
         continue-on-error: true  # 같은 키가 이미 있으면 저장 안 됨 — 괜찮다
         with:
@@ -113,19 +120,19 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.matrix != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 120  # 가장 긴 sim(boss_balance 씨앗 6 ≈ 25~33분)의 약 3배 + 준비
     strategy:
       fail-fast: false
       matrix:
         suite: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     name: ${{ matrix.suite == '@nonsim' && '비시뮬' || matrix.suite }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           lfs: false
       - name: 시험 도구를 이 워크플로 커밋 것으로
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
           path: _ci
@@ -135,7 +142,7 @@ jobs:
         run: cp _ci/tools/test/parallel_gdunit.py tools/test/ && rm -rf _ci
       - *godot_cache
       - *godot_get
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .godot
           key: ${{ needs.prepare.outputs.import_key }}
@@ -146,8 +153,8 @@ jobs:
           HH_SLOW: ${{ inputs.seeds6 && '1' || '' }}
           HH_SEEDS: ${{ inputs.seeds6 && '6' || '' }}
         run: |
-          if [ "${{ matrix.suite }}" = "@nonsim" ]; then names="${{ needs.prepare.outputs.only }}"; shards=3; tmo=120
-          else names="${{ matrix.suite }}"; shards=1; tmo=320; fi
+          if [ "${{ matrix.suite }}" = "@nonsim" ]; then names="${{ needs.prepare.outputs.only }}"; shards=3; tmo=60
+          else names="${{ matrix.suite }}"; shards=1; tmo=90; fi
           echo "free -g:"; free -g
           set +e
           python3 tools/test/parallel_gdunit.py --tier full --exact --only $names --shards $shards \
@@ -173,7 +180,7 @@ jobs:
           cp "$RUNNER_TEMP/pg_run.txt" "$out/" 2>/dev/null || true
       - name: 로그 올리기
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: gdunit-${{ matrix.suite == '@nonsim' && 'nonsim' || matrix.suite }}
           path: |
