@@ -14,8 +14,11 @@ func _init(p_main: Node) -> void:
 	main = p_main
 	var cfg: RunConfig = main.run_config
 	feed = ScoreFeed.new(main.progress, cfg.score if cfg else null)
-	feed.clock = func() -> float: return main.state.elapsed if main.state else 0.0
-	feed.active = func() -> bool: return main.state != null and main.state.is_playing()
+	# 시계·진행 람다는 지역 m만 잡는다: 멤버 main을 읽으면 self(RunLevels)를 잡아
+	# RunLevels → feed → clock → RunLevels 고리가 생겨 다시 하기마다 판 하나가 남았다.
+	var m := main
+	feed.clock = func() -> float: return m.state.elapsed if is_instance_valid(m) and m.state else 0.0
+	feed.active = func() -> bool: return is_instance_valid(m) and m.state != null and m.state.is_playing()
 	main.progress.leveled_up.connect(_on_level_up)
 
 
