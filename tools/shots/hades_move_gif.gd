@@ -1,6 +1,7 @@
 extends SceneTree
 ## 하데스 비교 안 A 움직이는 그림: 영웅이 오른쪽·왼쪽·위로 달리다 서기를 되풀이 (출발 숙임·멈춤 젖힘·걸음 먼지·발소리 박자),
 ## 병사 셋·궁수 하나가 다가오고 쏜다 (잡몹 속도·탄이 화면 끝까지). 1/15초마다 찍어 폴더에 남긴다 (frames_to_gif.py로 GIF).
+## 덧붙임 (실험 비교용, 데이터는 그대로): -- ... <출력 폴더> [plan|zigzag] [출발 시간 배율] [멈춤 시간 배율]
 ## godot --path . --resolution 720x1280 --fixed-fps 15 -s res://tools/shots/hades_move_gif.gd -- <영웅 id> <전장 id> <출력 폴더>
 ## --fixed-fps 15: 한 프레임 = 게임 1/15초 (PNG 저장이 느려도 프레임이 빠지지 않게, 시간은 게임 시간으로 센다).
 
@@ -8,6 +9,9 @@ const STEP := 1.0 / 15.0
 const STICK := Vector2(360, 1000)
 ## (방향, 초): 방향 0이면 손 뗌.
 const PLAN := [[Vector2.RIGHT, 1.1], [Vector2.ZERO, 0.6], [Vector2.LEFT, 1.1], [Vector2.ZERO, 0.6], [Vector2.UP, 0.9], [Vector2.ZERO, 0.8]]
+## 지그재그 (실험 M2 출발·멈춤·꺾기): 바로 뒤집기 셋, 멈춤, 위·아래 뒤집기, 멈춤.
+const ZIGZAG := [[Vector2.RIGHT, 0.6], [Vector2.LEFT, 0.5], [Vector2.RIGHT, 0.5], [Vector2.ZERO, 0.5], [Vector2.UP, 0.5],
+	[Vector2.DOWN, 0.5], [Vector2.ZERO, 0.6]]
 
 var main: Node
 
@@ -60,7 +64,11 @@ func _run() -> void:
 	var n := 0
 	var seg_end := 0.0
 	var down := false
-	for seg in PLAN:
+	var plan: Array = ZIGZAG if args.size() > 3 and args[3] == "zigzag" else PLAN
+	if args.size() > 5:  # 이 실행에서만 영웅 가감속 배율 (실험 A/B/C를 한 판에서 비교)
+		player.move_accel_time *= float(args[4])
+		player.move_decel_time *= float(args[5])
+	for seg in plan:
 		seg_end += seg[1]
 		var dir: Vector2 = seg[0]
 		if dir == Vector2.ZERO and down:

@@ -126,3 +126,22 @@ func test_rooted_or_halted_body_stands_still() -> void:
 	assert_vector(p.walk_velocity()).is_equal(Vector2.ZERO)
 	assert_float(b.phase).is_equal(0.0)
 	assert_float(b.lean()).is_equal(0.0)
+
+
+## 실험 M2 (B안: 출발 시간만 반, 멈춤은 그대로): 출발·꺾기는 멈춤보다 빠르다. 오른쪽 → 왼쪽 바로 뒤집기가 출발 시간 두 배 안에 끝난다
+## (꺾기는 Player._walk_velocity에서 "빨라지는 쪽"으로 셈해 출발 시간을 쓴다). 테스터 "이동이 답답해서 대시만 함".
+func test_start_and_turn_snappier_than_stop() -> void:
+	for id in HEROES:
+		var v := _view(id)
+		var p := v.player
+		var h := p.hero
+		assert_float(h.move_accel_time).override_failure_message(id).is_less_equal(h.move_decel_time * 0.5)
+		p.set_move_input(Vector2.RIGHT)
+		for i in 30:
+			p.compute_velocity(DT)
+		p.set_move_input(Vector2.LEFT)
+		var frames := 0
+		while p.walk_velocity().x > -p.move_speed * 0.99 and frames < 60:
+			p.compute_velocity(DT)
+			frames += 1
+		assert_int(frames).override_failure_message(id).is_less_equal(ceili(h.move_accel_time * 2.0 / DT) + 1)
