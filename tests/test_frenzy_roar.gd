@@ -147,3 +147,20 @@ func test_hard_summons_every_five_seconds() -> void:
 	_frenzy(e)
 	FrenzySummons.tick(e, sp, DT)
 	assert_float(float(e.get_meta(FrenzySummons.TIMER))).is_equal_approx(5.0, 0.02)
+
+
+## 광폭이 부른 정예가 쓰러져도 우두머리 싸움은 계속된다 (독립 검토 8c1f5b23: 정예의 중간 우두머리 처치 연출이 무대 우두머리까지 쓰러뜨리던 것).
+func test_killing_the_summoned_elite_keeps_the_boss_alive() -> void:
+	var e := _boss(0)
+	_frenzy(e)
+	_roar_through(e)
+	var elite: Enemy = null
+	for c in sp.get_children():
+		if c is Enemy and c != e and (c as Enemy).data and (c as Enemy).data.id == sp.elite_data.id:
+			elite = c
+	assert_object(elite).is_not_null()
+	assert_bool(elite.has_meta(BossFrenzyRoar.SUMMONED)).is_true()
+	elite.health.kill()
+	await get_tree().process_frame
+	assert_bool(e.health.is_dead()).override_failure_message("정예가 쓰러지며 우두머리도 쓰러짐").is_false()
+	assert_bool(sp.finale_playing()).is_false()

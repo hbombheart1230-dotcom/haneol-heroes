@@ -3,12 +3,15 @@ extends RefCounted
 ## 광폭 채우기 (BossFrenzyData.heal_* · elite_*, 사용자 시험판 10 "광폭하고 피통 채워, 중간 보스도 소환하고"):
 ## 광폭 공격 목록을 갈아 끼우는 순간(BossFrenzy._swap) 외침 heal_time초 — 무적(막대 금빛 맥박)·기절 안 걸림, 체력을
 ## 최대의 heal_frac만큼 고르게 다시 채우고 큰 금빛 '광폭' 글. 외침이 끝나면 그 전장의 중간 우두머리를 공용 부르기 줄로
-## (난이도마다 수, 둘째부터는 체력 elite_next_hp 아래). BossStaging이 매 프레임 tick.
+## (난이도마다 수, 둘째부터는 체력 elite_next_hp 아래). BossStaging이 매 프레임 tick — 광폭(boss_feel.frenzy)은 boss_feel이 있는
+## 우두머리에만 있고 그런 우두머리는 늘 BossStaging이 붙는다 (spawn_boss·spawn_elite). 없으면 외침 표시가 안 풀리니 붙여야 한다.
 
 const ROAR := &"frenzy_roar"
 ## 이미 부른 정예 수 / 이 우두머리가 부를 정예 수.
 const CALLED := &"frenzy_elites_called"
 const WANT := &"frenzy_elites_want"
+## 광폭이 부른 정예 표시: 죽어도 중간 우두머리 처치 연출(다른 적 쓰러뜨리기·물결 끝)을 하지 않는다 (BossStaging._on_mid_killed).
+const SUMMONED := &"frenzy_summoned_elite"
 
 
 static func roaring(e: Enemy) -> bool:
@@ -101,5 +104,7 @@ static func _turn(boss: Enemy, sp: EnemySpawner, gen: int) -> bool:
 	if back == Vector2.ZERO:
 		back = Vector2.UP
 	var at := sp.safe_point(boss.global_position + back * 180.0, boss.global_position, 120.0, 300.0)
-	sp.spawn_elite(at)
+	var m := sp.spawn_elite(at)
+	if m:
+		m.set_meta(SUMMONED, true)
 	return true

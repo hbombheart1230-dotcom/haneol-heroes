@@ -46,7 +46,7 @@ static func attach(sp: EnemySpawner, e: Enemy) -> BossStaging:
 
 ## 중간 우두머리가 죽었다: 무리(다른 중간 우두머리)가 아직 살아 있으면 조용히 빠지고, 마지막이면 처치 연출로 물결을 끝낸다.
 func _on_mid_killed(_e: Enemy) -> void:
-	if not group().is_empty():
+	if not group().is_empty() or (is_instance_valid(boss) and boss.has_meta(BossFrenzyRoar.SUMMONED)):  # 광폭이 부른 정예: 조용히 빠진다 (우두머리 싸움은 계속)
 		_events.clear()
 		queue_free()
 		return
@@ -194,8 +194,8 @@ func play_finale(done: Callable, final: bool = true) -> void:
 		if c is SpawnWarning and not final:
 			spawner._warnings = maxi(spawner._warnings - 1, 0)
 			c.queue_free()
-		elif c is Enemy and c != boss and not (c as Enemy).health.is_dead():
-			(c as Enemy).health.kill()
+		elif c is Enemy and c != boss and not (c as Enemy).health.is_dead() and (final or not ((c as Enemy).data and (c as Enemy).data.is_boss)):
+			(c as Enemy).health.kill()  # 중간 우두머리 연출은 무대 우두머리를 쓰러뜨리지 않는다
 		elif c is EnemyArrow:
 			c.queue_free()
 	var tree := get_tree()
