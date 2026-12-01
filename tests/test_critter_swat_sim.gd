@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 우두머리가 풀벌레를 쳐 없앰 (CritterSwat, 사용자 2026-12-01 시험판 9) 전·후: 사임당 대 우두머리 넷 (BossSim, 피하는 봇, 씨앗 셋).
-## 성장 없이 풀벌레 패 다 모음(화접도 포함)과 기본, boss_swat_max 0(전) / 데이터 값(후). 보고만: [critter-swat] 줄 —
+## 성장 없이 풀벌레 패 다 모음(화접도 포함)과 기본, 한 방·털기 끔(전) / 데이터 값(후). 보고만: [critter-swat] 줄 —
 ## 우두머리 잡는 시간 평균, 이김 수, 지운 풀벌레 수.
 
 const BOSSES := {
@@ -30,8 +30,9 @@ static func _hero(ids: Array, swat: int) -> HeroData:
 			for u in pool.upgrades:
 				if u.id == StringName(id):
 					b.apply(u)
-	if swat >= 0:
-		(b.hero.kit.tap as CritterSkill).boss_swat_max = swat
+	if swat == 0:  # 전: 한 방·털기 모두 끔
+		(b.hero.kit.tap as CritterSkill).boss_swat_max = 0
+		(b.hero.kit.tap as CritterSkill).boss_shake_max = 0
 	return b.hero
 
 
