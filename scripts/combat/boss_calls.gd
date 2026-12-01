@@ -61,15 +61,25 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 			state.shouted = true
 			BossChaseDash.interrupt(who)  # 부르는 외침: 따라붙는 내닫기는 그만둔다
 			_shout(ws, who)
-		var b := FormationSpawn.spawn(sp, ws.call_formation)
-		sp.formation_counts[state.get("kind", "boss") if b else "dropped"] += 1
-		if b and is_instance_valid(sp.target):
-			CallEdge.flash(sp, b.anchor - sp.target.global_position)  # 들어오는 쪽 가장자리 붉은 인주
+		CallQueue.of(sp).push(func() -> void: _spawn_now(sp, ws, caller, state))  # 한 순간 2묶음까지, 나머지는 줄 (CallQueue)
 	elif left > 1:
 		sp.formation_counts["retry"] += 1
 		sp.get_tree().create_timer(ws.call_retry, false).timeout.connect(func() -> void: _try(sp, ws, caller, state, left - 1))
 	else:
 		sp.formation_counts["dropped"] += 1
+
+
+## 줄 차례가 온 묶음: 부른 이·판·구역이 그대로면 세운다 (아니면 버림).
+static func _spawn_now(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dictionary) -> void:
+	if not is_instance_valid(sp) or not sp.is_inside_tree():
+		return
+	if caller.call() == null or not sp.active or _player_down(sp) or sp.zone_gen != int(state.get("gen", sp.zone_gen)):
+		sp.formation_counts["dropped"] += 1
+		return
+	var b := FormationSpawn.spawn(sp, ws.call_formation)
+	sp.formation_counts[state.get("kind", "boss") if b else "dropped"] += 1
+	if b and is_instance_valid(sp.target):
+		CallEdge.flash(sp, b.anchor - sp.target.global_position)  # 들어오는 쪽 가장자리 붉은 인주
 
 
 static func _shout(ws: WaveSetData, who: Enemy) -> void:

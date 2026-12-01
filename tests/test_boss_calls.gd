@@ -47,7 +47,10 @@ func test_boss_calls_formations_at_40_25_10() -> void:
 	assert_int(sp.formations.size()).is_equal(1)  # 같은 문턱은 한 번만
 	boss.health.current = roundi(boss.health.max * 0.09)
 	BossCalls.on_damaged(boss)
-	assert_int(sp.formations.size()).is_equal(4)  # 25%·10%를 한꺼번에 넘으면 넘은 몫 모두 (1 + 2, 사용자 2026-12-01 "대형은 다 나오게")
+	assert_int(sp.formations.size()).is_equal(2)  # 25%·10%를 한꺼번에 넘으면 넘은 몫 모두 (1 + 2) — 한 순간엔 2묶음까지 (CallQueue)
+	assert_int(sp.call_queue.pending()).is_equal(2)
+	sp.call_queue.tick(CallQueueData.get_default().burst_gap + 0.01)
+	assert_int(sp.formations.size()).is_equal(4)  # 나머지는 간격을 두고 다 선다 (사용자 2026-12-01 "다 나오되 한 순간 최대 2묶음")
 	assert_object(sp.formations[0].data).is_same(st.waves.call_formation)
 
 
