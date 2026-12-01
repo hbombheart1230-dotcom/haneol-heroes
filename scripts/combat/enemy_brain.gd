@@ -69,7 +69,7 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 	var side := dir.orthogonal() * _strafe_side * ai.strafe_ratio
 	if EnemyAIData.on(ai.flank_level, level) and hero_vel.length() > ai.flank_min_speed:  # ㉰ 영웅이 가는 쪽 둘레로 돌아 들어간다
 		var along := dir.orthogonal().dot(hero_vel.normalized())
-		if absf(along) > 0.25:
+		if absf(along) > ai.flank_side_min:
 			side = dir.orthogonal() * signf(along) * ai.flank_strafe_ratio
 	return (radial + side).limit_length(1.0)
 

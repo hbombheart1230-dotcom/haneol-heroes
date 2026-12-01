@@ -110,6 +110,8 @@ extends Resource
 @export var flank_level: int = -1
 @export var flank_strafe_ratio: float = 0.85
 @export var flank_min_speed: float = 60.0
+## 영웅이 가는 쪽과 둘레 옆걸음 방향이 이만큼(0~1) 넘게 맞아야 그쪽으로 돈다 (정면·뒤쪽이면 예전 홀짝 방향).
+@export_range(0.0, 1.0) var flank_side_min: float = 0.25
 
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
