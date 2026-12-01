@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ZoneHopFeel" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/zone_hop_feel.gd" id="1"]
+[ext_resource type="Resource" path="res://data/stages/zones/land_options/l3_both_fx.tres" id="2_fx"]
+[ext_resource type="Resource" path="res://data/stages/zones/zone_hop_mark.tres" id="3_mark"]
+
+[resource]
+script = ExtResource("1")
+rise_time = 0.8
+rise_height = 420.0
+land_time = 0.7
+land_height = 380.0
+cover_time = 0.55
+cover_from = 0.6
+uncover_by = 0.6
+fx = ExtResource("2_fx")
+cover_color = Color(0.05, 0.13, 0.2, 1)
+mark = ExtResource("3_mark")

@@ -73,7 +73,27 @@ func land(pos: Vector2, dir: Vector2, tree: SceneTree) -> void:
 	fb.haptic(data.land_haptic_ms, data.land_haptic_amp)
 	for k in data.land_sfx:
 		_play(fb, StringName(k), data.land_pitch)
-	_zoom(fb, 1.0, data.zoom_back)
+	if data.land_shock_vfx:
+		Feedback.vfx_burst(data.land_shock_vfx, pos, Vector2.UP)
+	if data.land_zoom_punch > 1.0:
+		_punch(fb, data.land_zoom_punch, data.land_zoom_in, data.zoom_back)
+	else:
+		_zoom(fb, 1.0, data.zoom_back)
+
+
+## 착지 줌 펀치: 확 당겼다가 기준으로 (실제 시간, 멈춤 중에도).
+func _punch(fb: Feedback, mult: float, t_in: float, t_back: float) -> void:
+	if fb.camera == null:
+		return
+	var base: Vector2 = fb.camera.get_meta(&"base_zoom", fb.camera.zoom)
+	fb.camera.set_meta(&"base_zoom", base)
+	var old: Tween = fb.camera.get_meta(&"zoom_tween") if fb.camera.has_meta(&"zoom_tween") else null
+	if old and old.is_valid():
+		old.kill()
+	var tw := fb.camera.create_tween().set_ignore_time_scale(true)
+	tw.tween_property(fb.camera, "zoom", base * mult, maxf(t_in, 0.01)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(fb.camera, "zoom", base, maxf(t_back, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fb.camera.set_meta(&"zoom_tween", tw)
 
 
 func _play(fb: Feedback, kind: StringName, pitch: float) -> void:
