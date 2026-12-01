@@ -27,6 +27,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 	if not on():
 		return
 	LadderRun.STAGE = stage
+	HitProbe.apply_env()  # 탐침 비교 판 (HH_LEVEL_HEAL)
 	var wins := 0
 	var died: Array = []
 	var taken := 0
