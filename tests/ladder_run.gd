@@ -12,6 +12,10 @@ const SEEDS := [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]
 ## 아무 출력 없이 끊겼다 (종료 143, 2026-12-01) — 칸마다 따로 부른다.
 static var ONLY: String = OS.get_environment("HH_LADDER_ONLY")
 static var STAGE: String = OS.get_environment("HH_LADDER_STAGE") if OS.get_environment("HH_LADDER_STAGE") != "" else "hansan_1592"
+## 숙련 봇 사다리 (2026-12-01 메인): HH_LADDER_GROW=1이면 판 안 성장(경지·패, RunGrowth)을 켠다 — 지금 사다리는 성장 없이 잰다.
+## HH_BOT=skilled면 잘하는 봇 (SimSkilled: 반격·내닫아 치기·패 고르기). HH_LADDER_MISS=0.3이면 서툰 봇이 예고를 그만큼 놓침.
+static var GROW: bool = OS.get_environment("HH_LADDER_GROW") == "1"
+static var MISS: float = float(OS.get_environment("HH_LADDER_MISS")) if OS.get_environment("HH_LADDER_MISS") != "" else BossSim.SLOPPY_MISS
 
 
 static func _stage(no_scatter: bool) -> StageTheme:
@@ -35,7 +39,8 @@ static func run(suite: GdUnitTestSuite, s: int, miss: float, level: int, away: b
 	sim.use_hazards = true
 	sim.level = level
 	sim.expedition = away
-	await sim.setup_run(_stage(no_scatter), s)
+	await sim.setup_run(_stage(no_scatter), s, [], GROW)
+	SimSkilled.count(sim.caster)
 	var tier := SmartsLadder.get_default().tier(sim.map_step, away)
 	if tier > 0 or growth > 0:
 		sim.veteran(growth, tier)
@@ -63,7 +68,7 @@ static func rung(suite: GdUnitTestSuite, tag: String, level: int, away: bool = f
 	if ONLY != "" and ONLY != tag:
 		return
 	var line := ""
-	for miss in [0.0, BossSim.SLOPPY_MISS]:
+	for miss in [0.0, MISS]:
 		var wins := 0
 		var tk := 0
 		var total := 0.0
@@ -80,9 +85,9 @@ static func rung(suite: GdUnitTestSuite, tag: String, level: int, away: bool = f
 			if str(r["died_in"]) != "":
 				died.append(str(r["died_in"]))
 			s_tier = "s%d t%d g%d" % [r["smarts"], r["tier"], growth]
-			print("[ladder-run] %s %s %s seed %d: %s taken %d total %.1f%s" % [STAGE, tag, who, s,
-				"WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), taken(r), r["total"],
-				(" in " + str(r["died_in"])) if str(r["died_in"]) != "" else ""])
+			print("[ladder-run] %s %s %s seed %d: %s taken %d total %.1f boss %.1f level %d stun %.0f%%%s" % [STAGE, tag, who, s,
+				"WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), taken(r), r["total"], r.get("boss_time", 0.0), r.get("level", 1),
+				float(r.get("boss_stun", 0.0)) * 100.0, (" in " + str(r["died_in"])) if str(r["died_in"]) != "" else ""])
 		line += " | %s %s: wins %d/%d, taken avg %d, time avg %.0fs, reached boss %d/%d, died %s" % [s_tier, who, wins, SEEDS.size(),
 			tk / SEEDS.size(), total / SEEDS.size(), reached, SEEDS.size(), str(died)]
-	print("[ladder] %s %s%s" % [STAGE, tag, line])
+	print("[ladder] %s %s%s%s" % [STAGE, tag, " (grow, %s bot, miss %.0f%%)" % ["skilled" if SimSkilled.on else "plain", MISS * 100.0] if GROW else "", line])
