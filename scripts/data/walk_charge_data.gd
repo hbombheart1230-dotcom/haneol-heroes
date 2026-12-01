@@ -19,6 +19,8 @@ const PATH := "res://data/feel/walk_charge.tres"
 ## 기운은 내닫기를 시작할 때 쓴다 (맞히지 못해도 — 길어진 내닫기 자체가 보상).
 @export var dash_mult: float = 1.7
 @export var damage_mult: float = 2.0
+## 적에 닿으면 그 자리에서 멈춤 (사용자 2026-12-01 가안: 빈 곳으로 낼 때만 끝까지 — 1.7배로 적을 지나쳐 시뮬이 느려졌다).
+@export var stop_on_hit: bool = true
 ## 시작 순간 멈춤(실제 초, 멈춤 끔 설정이면 없음)·끝 흔들림·소리 한 겹.
 @export var start_stop: float = 0.06
 @export var start_stop_scale: float = 0.05

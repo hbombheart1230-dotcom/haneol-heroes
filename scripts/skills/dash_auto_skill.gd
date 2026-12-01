@@ -58,9 +58,17 @@ func tick(c: SkillCaster, delta: float) -> bool:
 		return false
 	var prev := _prev if _prev.is_finite() else p.dash_start_position()  # 내닫기 첫 틱: 박차고 나간 자리부터
 	_prev = p.global_position
+	var list: Array = c.enemy_source.call()
+	var stop := walk.long_dash and walk.data.stop_on_hit 		and (not p.dash_struck.is_empty() or touched(p, list, delta, c.kit.dash_auto_reach, 0.0, prev) != null)
+	var fired := _try_cast(c, p, list, delta, prev)
+	if stop:
+		stop_long(p)
+	return fired
+
+
+func _try_cast(c: SkillCaster, p: Player, list: Array, delta: float, prev: Vector2) -> bool:
 	if _fired or not c.is_ready(SkillCaster.Slot.DASH):
 		return false
-	var list: Array = c.enemy_source.call()
 	var cone := c.kit.dash_auto_cone_deg
 	var hit := touched(p, list, delta, c.kit.dash_auto_reach, cone, prev) if c.kit.dash_auto_needs_touch 		else ahead(p, list, c.kit.dash_auto_ahead_range, cone)
 	if hit == null:
@@ -69,6 +77,14 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	last_target = hit
 	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.mult())
 	return true
+
+
+## 긴 내닫기가 적에 닿으면 그 자리에서 멈춘다 (사용자 2026-12-01 가안: 빈 곳으로 낼 때만 끝까지 — 적 너머로 지나쳐
+## 되돌아 걷지 않게). 다음 걸음에서 끝나고(dash_ended → 자국), 끝 미끄러짐은 보통 내닫기 빠르기로.
+static func stop_long(p: Player) -> void:
+	if p.is_dashing():
+		p._dash_time_left = minf(p._dash_time_left, 0.000001)
+		p._dash_dk = 1.0
 
 
 ## 이번 틱 내닫기 길(방금 지나온 걸음 + 다음 걸음: 지금 자리 ∓ 속도 × delta)에 닿는 첫 적. reach: 몸 둘레에 더하는 거리(px).
