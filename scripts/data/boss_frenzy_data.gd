@@ -42,3 +42,21 @@ extends Resource
 @export var swarm_max: int = 5
 ## 무리는 영웅에게서 이 거리 띠(px) 무작위 각도에 (벽·바위 밖 safe_point).
 @export var swarm_dist: Vector2 = Vector2(300, 440)
+@export_group("광폭 채우기 (시험판 10 \"광폭하고 피통 채워, 중간 보스도 소환하고\")")
+## 광폭이 시작될 때 (공격 목록을 갈아 끼우는 순간) 외침 heal_time초: 그동안 무적(phase_invuln — 막대가 금빛으로 맥박)이고
+## 기절·휘청이 걸리지 않으며, 체력을 최대의 heal_frac만큼 고르게 다시 채운다 (25% → 60%). 0이면 채우지 않음.
+@export var heal_frac: float = 0.0
+@export var heal_time: float = 1.2
+## 외침 때 큰 붓 글씨 크기 (label, 먹빛 대신 금빛).
+@export var roar_label_size: int = 64
+## 외침이 끝나면 그 전장의 중간 우두머리(생성기 elite_data)를 공용 부르기 줄로 부른다. 난이도 단계마다 수 (보통·어려움·지옥…, 끝 값이 그 위).
+## 둘째부터는 체력이 elite_next_hp 아래로 내려가면 (채운 뒤 다시).
+@export var elite_by_level: PackedInt32Array = PackedInt32Array()
+@export var elite_next_hp: float = 0.3
+## 외침이 끝날 때 정예와 함께 부를 그 전장의 다른 중간 우두머리 수 (물결 elite_group 가운데 정예가 아닌 것, 차례로).
+## 난이도(EnemySpawner.difficulty_mode: 보통·어려움·지옥)마다. 사용자 2026-12-01 "보통: 중간 우두머리 1 + 정예 1"
+## (어려움·지옥 값은 아직 보통과 같게 둔 자리값 — 보통이 잡힌 뒤 정함, build/plan/boss_frenzy_summons_by_level.md. 0으로 두면 보통보다 쉬워진다).
+## 정예 수 elite_by_level은 똑똑함 단계(difficulty_level), 이것은 난이도(difficulty_mode)로 고른다 — 어려움·지옥 때 하나로 맞출 것. 묶음 배열 기본값은 비워 둔다.
+@export var mid_by_level: PackedInt32Array = PackedInt32Array()
+## 어려움 이상 (난이도 단계 1+) 광폭 중 부르기 간격 (0이면 summon_every 그대로).
+@export var summon_every_hard: float = 0.0

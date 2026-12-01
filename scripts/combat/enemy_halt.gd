@@ -20,6 +20,37 @@ static func tick_freeze(e: Enemy, delta: float) -> void:
 	e.queue_redraw()
 
 
+## 우두머리·중간 우두머리가 예고 중이고 '예고 중엔 안 멈춤'이 켜져 있나 (EnemyAIData.boss_windup_keeps_going).
+static func keeps_going(e: Enemy) -> bool:
+	if not CritterSwat.is_boss_tier(e):
+		return false
+	if e.attack == null or e.attack.state != EnemyAttack.State.WINDUP:
+		return false
+	return Enemy.ai_data().boss_windup_keeps_going
+
+
+## 개별 멈춤 길이 배수: 우두머리급은 EnemyAIData.boss_freeze_scale (이어지는 멈춤이 패턴을 가리지 않게), 나머지 1.
+static func freeze_scale(e: Enemy) -> float:
+	if not CritterSwat.is_boss_tier(e):
+		return 1.0
+	return Enemy.ai_data().boss_freeze_scale if e.data.is_boss else Enemy.ai_data().mid_freeze_scale
+
+
+## 멈추지 않는 떨림을 건다 (더 긴 쪽 유지): 개별 멈춤 대신.
+static func shake(e: Enemy, seconds: float) -> void:
+	if seconds > e._shake_left:
+		e._shake_total = seconds
+	e._shake_left = maxf(e._shake_left, seconds)
+
+
+## 지금 떨림 폭(px, 좌우 번갈아): EnemySprite.pose가 더한다.
+static func shake_px(e: Enemy) -> float:
+	if e._shake_left <= 0.0:
+		return 0.0
+	var px := HitReaction.shake_px(Feedback.feel_data().hit_shake_px, e._shake_left, e._shake_total)
+	return px if Engine.get_physics_frames() % 2 == 0 else -px
+
+
 ## 기절·넘어짐: 쫓지도 치지도 않고 넉백·크게 날리기만 받는다 (기절시키는 큰 기술도 바로 날아간다).
 static func drift(e: Enemy, delta: float) -> void:
 	e._update_damage_mult()

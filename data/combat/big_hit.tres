@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BigHitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/big_hit_data.gd" id="1_bh"]
+
+[resource]
+script = ExtResource("1_bh")
+min_damage = 20
+top_damage = 32
+frac_low_by_level = PackedFloat32Array(0.3, 0.45, 0.65)
+frac_high_by_level = PackedFloat32Array(0.4, 0.55, 0.8)

@@ -187,9 +187,9 @@ func _draw() -> void:
 	var frames := InkBatch.new()  # 패 셋의 바탕·테두리는 한 번에
 	for i in choices.size():
 		var fr := _card_box(i, k)
-		var col: Color = band_of(choices[i])[1]
-		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k),
-			Color(UiStyle.GOLD_DIM if major else UpgradeCardFrame.muted(col), k))
+		var t := tier_of(choices[i])
+		CardTier.draw_glow(self, fr, t, k)  # 등급 빛 (보통은 없음)
+		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(CardTierData.get_default().color_of(t), k))
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
@@ -209,6 +209,11 @@ func band_of(u: UpgradeDef) -> Array:
 	return [d.word(kd), d.color(kd)]
 
 
+## 패 등급 (CardTier): 큰 변형 · 짝 · 솜씨(기술 패) · 보통.
+func tier_of(u: UpgradeDef) -> CardTier.Tier:
+	return CardTier.of(u, major, pair_of(u))
+
+
 ## 패 i장이 지금 그려지는 자리 (열리는 중 떠오름, 누르면 커짐).
 func _card_box(i: int, k: float) -> Rect2:
 	var r := card_rect(i)
@@ -221,11 +226,11 @@ func _draw_card(i: int, k: float) -> void:
 	var r := card_rect(i)
 	r.position.y += (1.0 - k) * 60.0 * (1.0 + i * 0.3)
 	var band := band_of(u)
-	var band_col: Color = UiStyle.GOLD_DIM if major else UpgradeCardFrame.muted(band[1])
 	var br := Rect2(r.position + Vector2(6, 6), Vector2(r.size.x - 12, band_height))
-	UpgradeCardFrame.draw_band(self, br, band_col, 0.95 * k)
+	UpgradeCardFrame.draw_band(self, br, CardTierData.get_default().band_grey, 0.95 * k)  # 종류 띠: 옅은 회색, 글만 종류 색
+	var word_col: Color = UiStyle.GOLD if major else (band[1] as Color).lightened(0.35)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(br.position.x, br.position.y + band_height * 0.5 + band_px * 0.36),
-		band[0], band_px, Color(UiStyle.PAPER, k), br.size.x, Color(UiStyle.INK, 0.85 * k), 6)
+		band[0], band_px, Color(word_col, k), br.size.x, Color(UiStyle.INK, 0.85 * k), 6)
 	var ir := UpgradeCardLayout.icon_rect(self, r)
 	var c := ir.get_center()
 	var s := ir.size.x
@@ -238,14 +243,16 @@ func _draw_card(i: int, k: float) -> void:
 		UiStyle.text(self, UiStyle.TITLE_FONT, c + Vector2(-s * 0.5, s * 0.17), name_part.left(1), int(s * 0.45),
 			Color(u.color.darkened(0.3), k), s, Color(0, 0, 0, 0.0), 0)
 	var pair := pair_of(u)
-	if pair:  # 고르면 짝이 맞는 패: 금실 테두리 + 패 바로 아래 "짝: …" (패 폭 안, 화면 안)
-		draw_rect(r.grow(5.0), Color(UiStyle.GOLD, k), false, 3.0)
+	if pair:  # 고르면 짝이 맞는 패: 등급(짝) 테두리 + 패 바로 아래 "짝: …" (패 폭 안, 화면 안)
 		var line := "짝: " + pair.title
 		var px := fit_px(line, r.size.x, desc_px)
 		var y := minf(r.end.y + 10.0 + px, _vp().y - 8.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, y), line, px, Color(UiStyle.GOLD, k), r.size.x,
 			Color(0, 0, 0, 0.9 * k), 5)
+	CardTier.draw_name_band(self, r, tier_of(u), level_text(u), bottom_pad, k)  # 아래 이름 띠 (단계 글도 함께)
 	for it in UpgradeCardLayout.rows(self, u, r):
+		if it["role"] == UpgradeCardLayout.Role.LEVEL:
+			continue  # 단계 글은 이름 띠 안에
 		var col: Color = it["color"]
 		var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
 		UiStyle.text(self, it["font"], it["pos"], it["text"], it["px"], Color(col, k), it["width"],

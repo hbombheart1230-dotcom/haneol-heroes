@@ -11,6 +11,7 @@ const DT := 1.0 / 60.0
 
 
 func after_test() -> void:
+	Enemy.ai_data().boss_windup_stun_keep = 0.0
 	BossSim.reset_globals()
 
 
@@ -220,7 +221,8 @@ func test_marks_vanish_when_a_stunned_boss_keeps_its_windup() -> void:
 	e.attack.begin_windup(e.global_position, p)
 	var marks := BossMark.spawn(e)
 	p.global_position = marks[0].global_position
-	e.stun(1.0)  # 보스는 stun_scale로 예고가 끊기지 않는다
+	Enemy.ai_data().boss_windup_stun_keep = 1.0  # 예고 중 기절을 남기는 값일 때 (기본 0은 예고 중 기절을 버린다, test_boss_windup_no_stop)
+	e.stun(1.0)  # 보스는 기절해도 예고가 끊기지 않는다
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
 	for m in marks:
 		m._physics_process(DT)

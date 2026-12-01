@@ -20,7 +20,7 @@ static func tick(boss: Enemy, sp: EnemySpawner, delta: float) -> void:
 	left -= delta
 	if left <= 0.0:
 		queue(boss, sp, d)
-		left = d.summon_every
+		left = d.summon_every_hard if d.summon_every_hard > 0.0 and sp.difficulty_level >= 1 else d.summon_every  # 어려움 이상은 더 자주
 	boss.set_meta(TIMER, left)
 
 
@@ -105,4 +105,4 @@ static func extra_alive(boss: Enemy, sp: EnemySpawner) -> int:
 static func pool_of(sp: EnemySpawner) -> WaveSetData:
 	if sp.waves and sp.waves.data:
 		return sp.waves.data
-	return sp.get_meta(POOL, null) as WaveSetData
+	return sp.get_meta(POOL) as WaveSetData if sp.has_meta(POOL) else null  # get_meta(기본값 null)은 없으면 오류를 찍는다 (스킬 고도화 지적)

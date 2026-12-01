@@ -52,6 +52,8 @@ var start_check: Callable
 ## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
 ## 이어치기 다음 타(_chained)는 붙잡지 않는다: 박자 한 번에 묶음 전체 (철포 대장 3연발, 메인 결정 2026-12-01).
 var beat_hold: Callable
+## 비어 있지 않으면 (공격 데이터, 영웅) → 줄 피해 (큰 한 방 BigHit, EnemySetup이 우두머리·중간 우두머리·정예에 건다).
+var hit_damage: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
 ## 이어치기 대기 중 (거리 검사 없이 나간다).
@@ -75,6 +77,8 @@ var walkup_bonus: float = 0.0
 var walkup_slam: bool = false
 ## 이번 예고 동안 다가갈 거리(px): 예고 시간 동안 같은 속도로 걷는다 (EnemySteer.busy).
 var walkup_px: float = 0.0
+## 나온 뒤 첫 예고는 일제 사격 박자를 기다리지 않는다 (EnemyAIData.volley_first_free). 한 번 쓰면 꺼진다.
+var first_shot_free: bool = false
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -153,6 +157,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		return false
 	state = State.WINDUP
 	_chained = false
+	first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
 	if guard_next:
 		_armor_left = maxf(_armor_left, data.windup + 0.05)
 		guard_next = false
@@ -192,7 +197,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
 					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
-					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
+					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())):
 				begin_windup(self_pos, player)
 		State.WINDUP:
 			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
@@ -244,6 +249,11 @@ func _check_escape(player: Player) -> void:
 	_was_inside = inside
 
 
+## 지금 공격이 영웅에게 줄 피해 (큰 한 방이면 최대 체력 대비, BigHit — 떨어진 자리 BossMark도 같은 값).
+func damage_for(player: Player) -> int:
+	return int(hit_damage.call(data, player)) if hit_damage.is_valid() else data.damage
+
+
 ## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피.
 func strike(player: Player) -> Result:
 	if player == null or player.is_dead():
@@ -258,7 +268,7 @@ func strike(player: Player) -> Result:
 		player.register_evade()
 		return Result.EVADED
 	if inside:
-		return Result.HIT if player.apply_hit(data.damage) else Result.MISSED
+		return Result.HIT if player.apply_hit(damage_for(player)) else Result.MISSED
 	return Result.MISSED
 
 
@@ -308,13 +318,18 @@ func interrupt(cooldown: float, rearm: float, p_guard_next: bool = false) -> voi
 	guard_next = guard_next or p_guard_next
 
 
-## 등장 뒤 첫 공격 대기 (0.3~1.5초 무작위). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
-static func first_wait(seed_id: int) -> float:
+## 등장 뒤 첫 공격 대기 (기본 0.3~1.5초 무작위, 원거리는 EnemyAIData.ranged_first_wait_*). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
+static func first_wait(seed_id: int, ai_data: EnemyAIData = null, shooter: bool = false) -> float:
+	var lo := 0.3
+	var hi := 1.5
+	if shooter and ai_data:  # 원거리는 나오자마자 쏘게 값으로 줄인다 (예고는 그대로 거친다)
+		lo = ai_data.ranged_first_wait_min
+		hi = maxf(ai_data.ranged_first_wait_max, lo)
 	if seed_id < 0:
-		return randf_range(0.3, 1.5)
+		return randf_range(lo, hi)
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_id
-	return r.randf_range(0.3, 1.5)
+	return r.randf_range(lo, hi)
 
 
 ## 지금 시각(초): 보통은 실제 시간, 시뮬레이션·테스트는 clock으로 고정 틱 시간을 넣는다.

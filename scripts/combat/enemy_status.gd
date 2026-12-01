@@ -7,7 +7,20 @@ extends RefCounted
 
 ## 기절: 그동안 움직이지도 공격하지도 않는다. 기절에 약한 적(stun_scale 1 이상)은 예고 공격이 끊긴다.
 static func stun(e: Enemy, seconds: float) -> void:
-	var scale := e.data.stun_scale if e.data else 1.0
+	if BossFrenzyRoar.roaring(e):  # 광폭 외침 중엔 기절이 걸리지 않는다 (무적·채우기)
+		return
+	var ai := Enemy.ai_data()
+	var boss := e.data != null and e.data.is_boss
+	var scale := ai.boss_cc_scale if boss else (e.data.stun_scale if e.data else 1.0)
+	if EnemyHalt.keeps_going(e):  # 우두머리 예고 중: 기절이 예고를 멈추지 않게 (EnemyAIData.boss_windup_stun_keep)
+		scale *= ai.boss_windup_stun_keep
+	if seconds > 0.0 and scale > 0.0 and CcResist.applies(e):  # 우두머리·중간 우두머리·정예: 거듭 걸리면 점점 짧게 (안 걸린 기절은 안 셈)
+		scale *= CcResist.of(e).take(EnemyAttack.now_sec(), ai)
+	if boss and e.poise and seconds > 0.0:  # 줄어서 안 걸린 몫 일부는 휘청 게이지로 (기절 영웅 개성 = 큰 틈을 빨리).
+		# 몫은 기본 배수(boss_cc_scale)로만 셈: 예고 중 버린 기절·거듭 줄어든 몫이 더 채우지 않게 (검토 2026-12-01).
+		# 게이지가 차면 예고 중이어도 휘청 (공격 취소) — 피해로 찰 때와 같은 규칙.
+		var lost := seconds * maxf(1.0 - ai.boss_cc_scale, 0.0)
+		EnemyHits.on_poise(e, e.poise.add_gauge(lost * ai.boss_cc_to_poise * e.poise.gauge_max))
 	if seconds * scale <= 0.0:
 		return
 	e._stun_left = maxf(e._stun_left, seconds * scale)

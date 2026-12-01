@@ -5,6 +5,8 @@ extends RefCounted
 static var active: Array[SynergyDef] = []
 ## 새로 맞아 아직 띄우지 않은 짝 (SynergyBanner가 하나씩 꺼낸다).
 static var announce: Array[SynergyDef] = []
+## 이번 판 난이도 (0 보통·1 어려움·2 지옥, StageApply가 판 시작에 넣는다). 짝은 SynergyDef.min_level부터.
+static var level: int = 0
 
 
 static func reset() -> void:

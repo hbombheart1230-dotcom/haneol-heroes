@@ -71,7 +71,7 @@ static func update(e: Enemy, busy: bool) -> void:
 		e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, a.windup_ratio(),
 			a.recover_ratio(), sheet.strike_frame(anim), sheet.frame_count(anim))
 	EnemySprite3D.sync(e, anim, face, busy and a != null and anim != "hit" and not sheet.is_loop(anim) and not down)
-	pose(e, 0.0)
+	pose(e, EnemyHalt.shake_px(e))  # 우두머리 예고 중 맞음: 멈춤 없이 떨림만
 
 
 ## 정해진 시간(초, 시뮬 시계도 따르는 EnemyAttack.now_sec) 동안 anim을 보인다 (시트에 있을 때만). 처음부터 튼다.

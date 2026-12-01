@@ -37,13 +37,17 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 	var pats: Array[EnemyAttackData] = beh.patterns if beh and not beh.patterns.is_empty() else data.patterns
 	var atk: EnemyAttackData = beh.attack if beh and beh.attack else data.attack
 	if not pats.is_empty():
-		e.attack = EnemyAttack.new(pats[0], 1.0)
+		var shoots := pats[0].kind == EnemyAttackData.Kind.SHOOT  # 원거리 대장: 나오자마자 (값 EnemyAIData.ranged_first_wait_*)
+		e.attack = EnemyAttack.new(pats[0], EnemyAttack.first_wait(e.ai_seed, Enemy.AI, true) if shoots else 1.0)
 		e.attack.set_patterns(pats)
 	elif atk:
 		# 첫 공격 시점을 흩어 놓아 한꺼번에 예고하지 않게 한다.
-		e.attack = EnemyAttack.new(atk, EnemyAttack.first_wait(e.ai_seed))
+		e.attack = EnemyAttack.new(atk, EnemyAttack.first_wait(e.ai_seed, Enemy.AI, atk.kind == EnemyAttackData.Kind.SHOOT))
+		e.attack.first_shot_free = Enemy.AI.volley_first_free and atk.volley
 	if e.attack:
 		e.attack.ai = Enemy.AI
+	if e.attack and BigHit.applies_to(e):  # 큰 한 방: 예고 있는 큰 공격은 영웅 최대 체력 대비 (BigHitData)
+		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return BigHit.damage(e, d, p)
 	if e.attack and data.fire_on_beat:  # 북잡이가 치는 동안은 마지막 박자에만 (DrumVolley.strike가 겨눔을 시작)
 		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
 	if data.drum_volley and e.get_node_or_null("DrumVolley") == null:

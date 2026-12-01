@@ -35,6 +35,15 @@ extends Resource
 @export var boss_stagger_frac: float = 0.22
 @export var boss_stagger_time: float = 0.8
 @export var boss_stagger_growth: float = 2.0
+## 우두머리·중간 우두머리 예고 중 (사용자 2026-12-01 '예고 중엔 안 멈춤', build/plan/boss_cc_benchmark.md 안 1):
+## 켜면 맞아도 개별 멈춤(히트스톱)·칼 물기가 예고 시간을 멈추지 않고 떨림만 보인다 (번쩍임·소리·피해 숫자 그대로).
+## 기절은 boss_windup_stun_keep배만 남긴다 (0 = 예고 중 기절 버림). 예고 밖(걷기·회복)은 지금처럼 멈춘다.
+@export var boss_windup_keeps_going: bool = true
+@export var boss_windup_stun_keep: float = 0.0
+## 맞을 때 멈춤(히트스톱)·칼 물기 길이 배수: 우두머리(is_boss)와 중간 우두머리(boss_feel). 0 = 멈추지 않고 떨림만
+## (사용자 2026-12-01 업계 기준: 우두머리는 맞은 티를 번쩍임·소리·떨림으로만, 멈춘 몫 목표 10% 아래).
+@export var boss_freeze_scale: float = 0.0
+@export var mid_freeze_scale: float = 0.5
 ## 발밑 막대: 두께(px), 갑옷 색, 경직 게이지 색.
 @export var poise_bar_height: float = 4.0
 @export var armor_bar_color: Color = Color(0.82, 0.88, 0.95, 0.95)
@@ -48,6 +57,14 @@ extends Resource
 @export var slow_ring_alpha: float = 0.9
 @export var slow_ring_width: float = 3.0
 
+@export_group("무력화 줄어듦")
+## 우두머리에게 거는 기절·붙잡기·가둠 길이 배수 (EnemyData.stun_scale 대신, 느려짐은 stun_scale 그대로).
+@export var boss_cc_scale: float = 0.25
+## 같은 적에게 cc_dr_reset초 안에 다시 걸리면 앞 배수 × cc_dr_step (WoW·PoE식 점점 짧게). 우두머리·중간 우두머리·정예만.
+@export var cc_dr_step: float = 0.5
+@export var cc_dr_reset: float = 4.0
+## 우두머리: 줄어서 안 걸린 기절 1초마다 휘청 게이지를 이 비율만큼 채운다 (게이지 최대 대비).
+@export var boss_cc_to_poise: float = 0.15
 @export_group("예고·처벌")
 ## 공격 직후 경직 중 받는 피해 배율 (빈틈을 찌르면 더 아프다).
 @export var punish_mult: float = 1.3
@@ -66,6 +83,11 @@ extends Resource
 ## 박자 간격(초)과 조준을 시작할 수 있는 창(초).
 @export var volley_interval: float = 2.6
 @export var volley_window: float = 0.25
+## 나온 뒤 첫 예고는 박자를 기다리지 않고 바로 (예고는 그대로 거친다). false = 예전처럼 박자를 기다림.
+@export var volley_first_free: bool = false
+## 원거리 적이 나온 뒤 첫 예고까지 기다리는 시간 범위(초, 무작위). 근접 잡몹은 0.3~1.5 그대로.
+@export var ranged_first_wait_min: float = 0.3
+@export var ranged_first_wait_max: float = 1.5
 
 @export_group("무리 이벤트")
 ## 무리 이벤트·분열로 동시 최대 수(EnemySpawner.max_alive)를 이만큼까지 넘을 수 있다 (모바일 상한).

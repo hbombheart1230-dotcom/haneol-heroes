@@ -29,7 +29,7 @@ static func on_damaged(e: Enemy) -> void:
 
 ## 적이 쓰러짐 (생성기): 중간 우두머리 셋 가운데 하나면 (남은 셋이 있을 때) 한 번.
 static func on_killed(e: Enemy, sp: EnemySpawner) -> void:
-	if e.data == null or e.data.is_boss or e.data.boss_feel == null:
+	if e.data == null or e.data.is_boss or e.data.boss_feel == null or e.has_meta(BossFrenzyRoar.SUMMONED):  # 광폭이 부른 정예는 중간 우두머리 셋 부르기와 무관
 		return
 	var ws := _waves_of(sp)
 	if ws == null or ws.call_formation == null:

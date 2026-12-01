@@ -91,11 +91,13 @@ static func reset_globals() -> void:
 	Engine.time_scale = 1.0
 	GrowthApply.reset()  # 판 밖 성장 0 기준
 	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
+	SynergyState.level = 0  # 짝패 난이도 (setup이 level로 다시 넣는다)
 
 
 ## 물리 프레임 하나를 기다린 뒤 (await 필요) 그 프레임 안에서 판을 꾸린다. 이어서 run을 await 없이 부른다.
 func setup(boss_data: EnemyData, s: int, boss_at: Vector2 = Vector2(0, -300)) -> void:
 	reset_globals()
+	SynergyState.level = maxi(level, 0)  # 짝패는 어려움부터 (게임 StageApply와 같게)
 	await suite.get_tree().physics_frame
 	SimBuild.build(self, boss_data, s, boss_at)  # 판 시각 시계·영웅·생성기·우두머리
 
@@ -174,6 +176,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			spawner.call_queue.tick(DT)
 		_sample(list)
 		_tick_extra(res)
+		if not res.has("frenzy_at") and is_instance_valid(boss) and BossFrenzy.on(boss):  # 광폭이 켜진 시각 (광폭 전·광폭 구간 띠)
+			res["frenzy_at"] = snappedf(t, 0.01)
 		ctr.tick_hero(player, DT)
 		ctr.tick_boss(boss, DT)
 		if not is_instance_valid(boss) or boss.health.is_dead():
@@ -182,6 +186,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 				break
 			boss = nxt
 			boss_state = EnemyAttack.State.READY
+			last_strike = t  # 넘긴 순간부터 새 우두머리의 간격 (앞 우두머리의 마지막 타부터 재면 죽음·넘김이 막힘으로 잡힌다 — 한산 셋 광개토 씨앗 11, 탐침 2026-12-02)
+			stun_gap = 0.0
 		var st := boss.attack.state if boss.attack else EnemyAttack.State.READY
 		if st == EnemyAttack.State.WINDUP and boss_state != EnemyAttack.State.WINDUP:
 			res["windups"].append([snappedf(t, 0.01), boss.attack.data.kind])

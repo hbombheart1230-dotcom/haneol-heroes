@@ -40,6 +40,10 @@ const GROUP := &"hero_critters"
 ## 사용자 2026-12-01 '가': 몸에 붙어 무는 풀벌레는 영웅을 겨눈 범위에 잘 안 들어서.
 @export var boss_shake_max: int = 0
 @export var boss_shake_margin: float = 40.0
+## 공격과 상관없이 몸 털기 간격(초, 0 = 끔): 우두머리급 몸 둘레에 풀벌레가 있으면 이 간격마다 boss_shake_max마리를 털어 낸다.
+## 사용자 2026-12-01 "우두머리가 풀벌레를 못 털어 낸다": 공격 끝에만 털면 3~4초에 한 번이라 (풀벌레는 초당 1마리 넘게 나옴) 늘 덮여 보였다
+## (탐침: 털린 몫 2~27%). 기절·멈춤 중엔 안 턴다.
+@export var boss_shake_every: float = 0.0
 ## 맞거나 털려 사라질 때 먹물 튀김 (사용자 2026-12-01 '나', 없으면 그냥 사라짐).
 @export var swat_vfx: SkillVfxData
 @export_group("한꺼번에 남는 수")
@@ -94,6 +98,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.swat_max = boss_swat_max
 		c.shake_max = boss_shake_max
 		c.shake_margin = boss_shake_margin
+		c.shake_every = boss_shake_every
 		c.swat_vfx = swat_vfx
 		c.damage = damage
 		c.hit_interval = hit_interval
