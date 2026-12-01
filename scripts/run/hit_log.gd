@@ -14,7 +14,7 @@ func note(cause: StringName) -> void:
 	last = cause
 
 
-## 가장 많이 맞은 원인 (같으면 나중에 맞은 쪽이 아니라 마지막 맞은 원인을 앞세운다). 한 번도 안 맞았으면 빈 이름.
+## 가장 많이 맞은 원인 (같으면 마지막에 맞은 원인이 앞선다). 한 번도 안 맞았으면 빈 이름.
 func top() -> StringName:
 	var best: StringName = &""
 	var best_n := 0

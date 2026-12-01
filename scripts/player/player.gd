@@ -231,11 +231,11 @@ func is_dead() -> bool:
 
 ## 접촉 피해 처리. amount는 이번 프레임 닿아 있는 적들 중 최대 피해량(없으면 0).
 ## 반환: 실제로 피해를 받았으면 true.
-func apply_contact_damage(delta: float, amount: int) -> bool:
+func apply_contact_damage(delta: float, amount: int, cause: StringName = &"contact") -> bool:
 	_hurt_cd = maxf(_hurt_cd - delta, 0.0)
 	if amount <= 0 or health == null or is_dead() or is_invulnerable():
 		return false
-	return _take_hit(amount, &"contact")
+	return _take_hit(amount, cause)
 
 
 ## 피해 공통: 무적 + 주변 적 밀어내기 + 연출. cause = 맞은 원인(HitLog). 막기로 막았으면 false (빗나감, 제어 없음).

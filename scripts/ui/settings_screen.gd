@@ -97,7 +97,7 @@ func panel_rect() -> Rect2:
 
 func row_rect(i: int) -> Rect2:
 	var p := panel_rect()
-	return Rect2(p.position.x + 32.0, p.position.y + 150.0 + i * ROW_STEP, p.size.x - 64.0, ROW_STEP - 12.0)
+	return Rect2(p.position.x + 32.0, p.position.y + 150.0 + i * ROW_STEP, p.size.x - 64.0, ROW_STEP - 6.0)
 
 
 ## 밀대가 놓인 줄 영역 (줄 오른쪽 60%).

@@ -140,7 +140,8 @@ func _burn_units() -> void:
 	var p := host.player
 	if p and is_instance_valid(p) and not p.is_dead() and not p.is_invulnerable() and grid.burning_at(p.global_position):
 		hero_ticks += 1
-		p.hit_log.note(&"fire")
+		if hero_ticks % 2 == 1:  # 불길은 0.5초마다 한 번씩 데므로 1초에 한 번만 센다 (화살 한 대와 견주려고)
+			p.hit_log.note(&"fire")
 		p.health.damage(data.hero_damage)  # 작은 화상: 피격 무적·밀쳐내기 없이 (불 속에 서서 무적이 되지 않게)
 
 
