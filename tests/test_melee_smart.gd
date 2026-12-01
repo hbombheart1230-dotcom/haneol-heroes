@@ -7,6 +7,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	AttackTokens.clear()
+	EnemyAttack.active_windups = 0  # begin_windup이 센 전역 예고 슬롯을 비운다
 
 
 func _ai(token: int = -1, lead: int = -1, flank: int = -1) -> EnemyAIData:
@@ -113,3 +114,43 @@ func test_default_data_turns_on_token_and_lead_at_normal_and_flank_at_hard() -> 
 	assert_bool(EnemyAIData.on(ai.lead_aim_level, 0)).is_true()
 	assert_bool(EnemyAIData.on(ai.flank_level, 0)).is_false()
 	assert_bool(EnemyAIData.on(ai.flank_level, 1)).is_true()
+
+
+func _enemy(path: String, level: int) -> Enemy:
+	var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	e.data = load(path)
+	e.difficulty_level = level
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	return e
+
+
+func test_lead_aim_reaches_enemy_only_for_plain_melee_at_the_right_level() -> void:
+	var soldier := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	soldier._melee_context()
+	assert_float(soldier.attack.lead_k).is_greater(0.0)  # 보통부터 켜짐
+	var archer := _enemy("res://data/enemies/jurchen_archer.tres", 0)
+	archer._melee_context()
+	assert_float(archer.attack.lead_k).is_equal(0.0)  # 원거리는 영향 없음
+	var elite := _enemy("res://data/enemies/elite_warrior.tres", 2)
+	elite._melee_context()
+	assert_float(elite.attack.lead_k).is_equal(0.0)  # 정예는 영향 없음
+	var ring := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	ring.formation = FormationBrain.new(FormationData.new(), null, Vector2.ZERO, Vector2.RIGHT)
+	ring._melee_context()
+	assert_float(ring.attack.lead_k).is_equal(0.0)  # 대형 구성원은 줄을 지킨다
+
+
+func test_resting_enemy_returning_token_is_released_once_and_can_retake() -> void:
+	var ai := _ai(0)
+	var a := EnemyBrain.new(ai, null, 1, true)
+	a.steer(Vector2.RIGHT, 200.0)
+	a.ready_in = 2.0
+	a.steer(Vector2.RIGHT, 200.0)
+	a.steer(Vector2.RIGHT, 200.0)  # 이미 놓았다: 두 번 놓아도 무사
+	assert_int(AttackTokens.count()).is_equal(0)
+	a.ready_in = 0.1
+	a.steer(Vector2.RIGHT, 200.0)
+	assert_bool(AttackTokens.has(1)).is_true()  # 다시 칠 때가 되면 도로 든다
+	a.forget()
+	assert_int(AttackTokens.count()).is_equal(0)

@@ -157,7 +157,7 @@ func _melee_context() -> void:
 		brain.ready_in = attack.cooldown_left() if attack else 0.0
 		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
 	if attack:
-		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and brain != null and brain.melee
+		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and brain != null and brain.melee and formation == null  # 대형 구성원은 줄을 지킨다 (FormationBrain)
 		attack.lead_k = AI.lead_aim_k if on else 0.0
 		attack.lead_max = AI.lead_aim_max
 
