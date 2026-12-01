@@ -15,4 +15,5 @@ cover_from = 0.6
 uncover_by = 0.6
 fx = ExtResource("2_fx")
 cover_color = Color(0.05, 0.13, 0.2, 1)
+cover_style = 1
 mark = ExtResource("3_mark")
