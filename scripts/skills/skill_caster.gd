@@ -84,6 +84,9 @@ func apply_kit(k: SkillKit) -> void:
 func on_evade() -> void:
 	if kit and kit.counter:
 		_counter_left = kit.counter_window
+	var pd := ParryFeelData.get_default()  # 회피 성공 둘레 적 휘청 (전투 쪽이라 시뮬에도 들어감, 연출은 ParryFx)
+	if player and pd.stagger_radius > 0.0 and pd.stagger_time > 0.0:
+		EnemyHits.parry_near(enemy_source.call(), player.global_position, pd.stagger_radius, pd.stagger_time, pd.stagger_cooldown)
 
 
 func counter_time_left() -> float:

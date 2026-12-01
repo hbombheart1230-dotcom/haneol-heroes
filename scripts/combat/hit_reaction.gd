@@ -70,6 +70,15 @@ func on_hit(applied: int, max_hp: int, dir: Vector2, crowd: int = 1, power: int 
 	return plays
 
 
+## 그림만 움찔 (경직·맞는 동작 없음): 회피 성공 휘청이 안 걸리는 우두머리·정예·중장병의 몸 흔들림 (EnemyHits.parry_stagger).
+func jolt(dir: Vector2) -> void:
+	_age = 0.0
+	if dir.length_squared() > 0.0001:
+		_dir = dir.normalized()
+	_k = data.heavy_flinch_scale
+	_sq_k = _k
+
+
 ## 밀쳐짐 (영웅의 숨 돌릴 틈 등): 잡몹만 잠깐 경직.
 func on_shove() -> void:
 	if tier == Tier.TRASH:

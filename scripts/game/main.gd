@@ -249,6 +249,7 @@ func _on_ended(result: GameState.Result) -> void:
 	print("[HH perf] %s · %.1fs" % [perf.summary(), state.elapsed])
 	if spawner:
 		spawner.active = false
+	ImpactFx.clear_flash(Feedback.instance)  # 멈춘 결과 화면에 걷히던 번짐이 남지 않게
 	get_tree().paused = true
 
 
