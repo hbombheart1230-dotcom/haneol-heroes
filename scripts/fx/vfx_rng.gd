@@ -32,3 +32,8 @@ static func range_i(from: int, to: int) -> int:
 
 static func seed_for_test(value: int) -> void:
 	_rng.seed = value
+
+
+## 시험이 씨앗을 고정한 뒤 되돌린다 (뒤 시험이 고정된 줄을 물려받지 않게).
+static func reset() -> void:
+	_rng.randomize()

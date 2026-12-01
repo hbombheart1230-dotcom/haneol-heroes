@@ -5,7 +5,7 @@ const VISUAL_DIRS := ["res://scripts/fx"]
 ## summon_critter.gd는 일부러 뺐다: 풀벌레의 흔들림(_wobble)이 실제 위치(맞힘 판정)를 정하는 게임 로직이라 전역 줄에 둔다.
 const VISUAL_FILES := ["res://scripts/combat/spawn_warning.gd"]
 ## 맨 전역 호출 (앞이 글자·밑줄·점이면 rng.randf() 같은 인스턴스 호출이라 제외).
-const GLOBAL_RAND := "(^|[^A-Za-z_.])(rand(f|i|fn)(_range)?|randomize|shuffle|pick_random)[(]|[.](shuffle|pick_random)[(]"
+const GLOBAL_RAND := "(^|[^A-Za-z_.])(rand(f|i|fn)(_range)?|randomize|shuffle|pick_random)[ 	]*[(]|[.](shuffle|pick_random)[ 	]*[(]"
 
 
 func _logic_stream(n: int) -> Array:
@@ -21,6 +21,18 @@ func _collect(dir: String, out: Array) -> void:
 			out.append(dir + "/" + f)
 	for d in DirAccess.get_directories_at(dir):
 		_collect(dir + "/" + d, out)
+
+
+func after_test() -> void:
+	VfxRng.reset()  # 고정한 씨앗을 뒤 시험에 남기지 않는다
+
+
+func test_forbidden_pattern_catches_spaced_and_method_forms() -> void:
+	var re := RegEx.create_from_string(GLOBAL_RAND)
+	for bad in ["var a := randf()", "var b = randf_range (1, 2)", "x.shuffle ()", "list.pick_random ()", "randomize ()", "randi()", "y = randfn(0.0, 1.0)", "arr.pick_random()"]:
+		assert_object(re.search(bad)).override_failure_message("잡혀야 함: " + bad).is_not_null()
+	for ok in ["VfxRng.f()", "_rng.randf()", "r.randf_range(0, 1)", "VfxRng.range_f(1.0, 2.0)", "operand(x)"]:
+		assert_object(re.search(ok)).override_failure_message("잡히면 안 됨: " + ok).is_null()
 
 
 func test_visual_scripts_never_call_the_global_random_line() -> void:
