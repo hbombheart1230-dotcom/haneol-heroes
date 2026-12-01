@@ -97,6 +97,20 @@ func test_later_phase_keeps_the_frenzy() -> void:
 
 
 func test_frenzy_aura_is_ink_not_red() -> void:
-	for d: BossFrenzyData in [A, B, preload("res://data/combat/boss_frenzy_c.tres")]:
+	for d: BossFrenzyData in [A, B, preload("res://data/combat/boss_frenzy.tres")]:
 		assert_float(d.aura_color.r - d.aura_color.b).is_less(0.1)
 		assert_float(d.hp_frac).is_greater(0.15)  # 지옥 단계(15%)와 다른 문턱
+
+
+## 사용자 결정 (시험판 9): 안 다 — 간격·회복 × 0.85 + 이어치기 + 따라붙는 내닫기 쿨 × 0.5, 예고 바닥 0.8초 그대로. 우두머리 넷 모두.
+func test_four_bosses_use_option_c() -> void:
+	for path: String in ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres",
+			"res://data/enemies/jurchen_chieftain.tres", "res://data/enemies/cc_frog.tres"]:
+		var f := (load(path) as EnemyData).boss_feel.frenzy
+		assert_object(f).override_failure_message(path).is_not_null()
+		assert_float(f.cooldown_mult).is_equal_approx(0.85, 0.001)
+		assert_float(f.recovery_mult).is_equal_approx(0.85, 0.001)
+		assert_bool(f.chain_once).is_true()
+		assert_float(f.chase_cooldown_mult).is_equal_approx(0.5, 0.001)
+		assert_float(f.windup_min).is_equal_approx(0.8, 0.001)
+		assert_float(f.windup_mult).is_equal(1.0)

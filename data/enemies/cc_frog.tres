@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_hopper"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="7_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="8_feel"]
+[ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="9_aura"]
 [ext_resource type="Resource" path="res://data/enemies/draw/chochungdo_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
@@ -260,6 +261,7 @@ stagger_immune = 8.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+frenzy = ExtResource("frenzy")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75

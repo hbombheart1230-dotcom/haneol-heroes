@@ -25,8 +25,8 @@ extends Resource
 @export var chase_cooldown_mult: float = 1.0
 @export_group("보임")
 ## 몸에 두르는 먹 기운 (붉은색은 예고 전용이라 쓰지 않는다). 알파 0이면 없음. 반지름 = 몸 × aura_scale.
-@export var aura_color: Color = Color(0.06, 0.05, 0.08, 0.45)
-@export var aura_scale: float = 1.7
+@export var aura_color: Color = Color(0.04, 0.03, 0.06, 0.65)
+@export var aura_scale: float = 2.6
 @export var aura_pulse_hz: float = 1.6
 ## 켜지는 순간 글 (비면 없음)과 멈춤(우두머리 공격만 hold초 쉼, 0이면 없음).
 @export var label: String = "광폭"

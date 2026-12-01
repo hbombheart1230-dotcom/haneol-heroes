@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="6_gunner"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_boss_phase_seal_1"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
+[ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_flag.tres" id="8_flag"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
@@ -303,6 +304,7 @@ seal_art = ExtResource("art_boss_phase_seal_1")
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+frenzy = ExtResource("frenzy")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75

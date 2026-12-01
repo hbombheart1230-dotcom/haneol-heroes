@@ -16,9 +16,8 @@ static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
 	a.color = d.aura_color
 	a.radius = e.body_radius * e.size_mult * d.aura_scale
 	a.hz = d.aura_pulse_hz
-	a.show_behind_parent = true
-	a.z_index = -1
 	e.add_child(a)
+	e.move_child(a, 0)  # 몸 그림(자식들)보다 먼저 그린다 = 뒤에 깔린다 (z는 그대로: 바닥보다 위)
 	return a
 
 

@@ -61,11 +61,12 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.boss.global_position = boss_at
 
 
-## 광폭 안 견주기 (HH_FRENZY=a|b|c → data/combat/boss_frenzy_<안>.tres, none이면 끔): 사본에만 건다. 비면 데이터 그대로.
+## 광폭 안 견주기 (HH_FRENZY=a|b → data/combat/boss_frenzy_<안>.tres, c = boss_frenzy.tres (고른 안), none이면 끔): 사본에만 건다. 비면 데이터 그대로.
 static func with_frenzy(boss: EnemyData, pick: String) -> EnemyData:
 	if boss == null or boss.boss_feel == null or pick == "":
 		return boss
 	var c := boss.duplicate() as EnemyData
 	c.boss_feel = boss.boss_feel.duplicate() as BossFeelData
-	c.boss_feel.frenzy = null if pick == "none" else load("res://data/combat/boss_frenzy_%s.tres" % pick) as BossFrenzyData
+	var path := "res://data/combat/boss_frenzy.tres" if pick == "c" else "res://data/combat/boss_frenzy_%s.tres" % pick  # c = 고른 안 (우두머리 넷 데이터)
+	c.boss_feel.frenzy = null if pick == "none" else load(path) as BossFrenzyData
 	return c
