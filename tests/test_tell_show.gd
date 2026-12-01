@@ -71,7 +71,7 @@ func test_short_mode_shortens_the_windup_with_a_floor() -> void:
 func test_both_draw_paths_and_the_enemy_level_are_wired() -> void:
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd").contains("floor_visible(a, a.tell_level)")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/ranged_telegraph_layer.gd").contains("floor_visible(e.attack, e.attack.tell_level)")).is_true()
-	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy.gd").contains("attack.tell_level = difficulty_level")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy.gd").contains("attack.tell_level = difficulty_mode")).is_true()
 
 
 ## 스포너가 난이도를 넣는 순간 공격에도 (첫 예고부터).
@@ -80,8 +80,28 @@ func test_difficulty_reaches_the_attack_at_once() -> void:
 	e.data = HEAVY
 	add_child(auto_free(e))
 	e.set_physics_process(false)
-	e.difficulty_level = 2
-	assert_int(e.attack.tell_level).is_equal(2)
+	e.difficulty_level = 4  # 똑똑함 단계 (지도 걸음 + 난이도 덤)는 예고 보이기와 상관없음
+	e.difficulty_mode = 1
+	assert_int(e.attack.tell_level).is_equal(1)
+	e._melee_context()
+	assert_int(e.attack.tell_level).is_equal(1)  # 매 틱 다시 넣을 때도 고른 난이도
+
+
+## 스포너를 거쳐도: 보통에서 똑똑함 단계가 올라가도(원정·지도 걸음) 예고는 보통 그대로 (검토 3af79dbd).
+func test_spawner_uses_the_chosen_difficulty_not_smarts() -> void:
+	var sp := EnemySpawner.new()
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	sp.target = p
+	add_child(auto_free(sp))
+	sp.set_process(false)
+	sp.set_physics_process(false)
+	for c in [[0, 2], [1, 4], [2, 5]]:  # [고른 난이도, 똑똑함 단계]
+		sp.difficulty_mode = c[0]
+		sp.difficulty_level = c[1]
+		var e := sp.spawn_at(HEAVY, Vector2(300, 0))
+		assert_int(e.attack.tell_level).is_equal(c[0])
 
 
 ## 몸짓 손질 ①~④는 '가'에서만: 보통·지금·다에서는 그대로.
