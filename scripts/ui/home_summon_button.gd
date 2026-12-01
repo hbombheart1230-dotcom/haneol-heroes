@@ -194,6 +194,7 @@ func _physics_process(delta: float) -> void:
 	if rules.tick(delta):  # 다 찼다: 번쩍임·소리·한 줄 안내
 		_flash = 0.35
 		_say_hint(data.hint_more_text)
+		FirstTimeTip.notify(&"summon_ready")  # 처음 찼을 때 두 줄 안내 (한 번만)
 		if Feedback.instance:
 			Feedback.instance.play(&"confirm_kill", 0.1)
 

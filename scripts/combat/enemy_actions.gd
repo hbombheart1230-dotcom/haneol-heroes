@@ -65,6 +65,8 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 			at = e.attack.target_point + Vector2.from_angle(e.attack.aim_dir.angle() + deg_to_rad(d.spawn_arc) * t) * d.spawn_gap
 		var w := sp.spawn_at(d.spawn_on_strike, sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 else at)
 		n += 1
+		if d.spawn_gap > 0.0 and count > 1:  # 빈틈 있는 벽: 처음이면 빈틈으로 빠지라고 알린다 (FirstTimeTip)
+			FirstTimeTip.notify(&"boss_wall")
 		if w and d.spawn_on_strike.lifetime > 0.0:
 			Lifetime.attach(sp, w, d.spawn_on_strike.lifetime)
 

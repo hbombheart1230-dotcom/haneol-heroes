@@ -17,6 +17,8 @@ static func connect_run(m: Node) -> void:
 		m.hero_lines = HeroLineView.attach(m)  # 영웅 머리 위 한 줄 대사
 		HomeSummonButton.attach(m)  # 원정 전장: 주인 영웅 부르기 단추
 		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠
+		FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
+		_connect_tips(m)
 	if player and player.health:
 		player.health.died.connect(func(_e: Node) -> void: m.state.player_died())
 	if spawner:
@@ -36,3 +38,11 @@ static func connect_run(m: Node) -> void:
 		hud.spawner = spawner
 		if spawner:
 			spawner.wave_announce.connect(hud.on_wave_announce)
+
+
+## 처음 안내(FirstTimeTip)가 기다리는 일들을 잇는다: 걸음 기운이 처음 찼을 때·써 봤을 때.
+static func _connect_tips(m: Node) -> void:
+	var sc := m.player.get_node_or_null("SkillCaster") as SkillCaster if m.player else null
+	if sc and sc.dash_auto and sc.dash_auto.walk:
+		sc.dash_auto.walk.filled.connect(func() -> void: FirstTimeTip.notify(&"walk_filled"))
+		sc.dash_auto.walk.spent_full.connect(func() -> void: FirstTimeTip.notify(&"walk_spent"))

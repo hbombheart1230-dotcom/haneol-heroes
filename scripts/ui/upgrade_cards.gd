@@ -58,6 +58,10 @@ func open(p_choices: Array[UpgradeDef], p_major: bool, p_stacks: Dictionary, p_g
 	choices = p_choices
 	major = p_major
 	stacks = p_stacks
+	for u in choices:  # 짝이 맞는 패가 처음 후보에 뜨면 한 번 알린다 (FirstTimeTip)
+		if pair_of(u):
+			FirstTimeTip.notify(&"pair_candidate")
+			break
 	_age = 0.0
 	_press_index = -1
 	_press_card = -1
