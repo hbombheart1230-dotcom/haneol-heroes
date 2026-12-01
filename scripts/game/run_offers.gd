@@ -20,6 +20,12 @@ static func on_enemy_killed(m: Node, e: Enemy) -> void:
 
 ## 숨 고르기 (물결 끝·보스 단계): 물결 끝이면 마지막 처치 슬로모션, 그리고 쌓인 강화.
 static func on_breather(m: Node, slowmo: bool) -> void:
+	var t0 := PerfMark.t()
+	_on_breather(m, slowmo)
+	PerfMark.end("RunOffers.on_breather", t0)
+
+
+static func _on_breather(m: Node, slowmo: bool) -> void:
 	if slowmo and m.is_inside_tree():
 		var f := Feedback.feel_data()
 		GameTime.stop(m.get_tree(), f.wave_end_slow_time + f.wave_end_slow_back, f.wave_end_slow_scale, f.wave_end_slow_back)
@@ -42,6 +48,12 @@ static func pick_gain(m: Node, major: bool) -> int:
 
 ## 대기 중인 고르기를 연다: 큰 변형(정예) → 레벨업 순. 고를 것이 없으면 그 대기를 버린다.
 static func offer_next(m: Node) -> void:
+	var t0 := PerfMark.t()
+	_offer_next(m)
+	PerfMark.end("RunOffers.offer_next", t0)
+
+
+static func _offer_next(m: Node) -> void:
 	var seal: SealChoice = m.seal_choice
 	var player: Player = m.player
 	var build: RunBuild = m.build
