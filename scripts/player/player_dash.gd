@@ -93,6 +93,19 @@ static func shove(p: Player, list: Array) -> int:
 
 
 ## 내닫기 한 번이 실제로 가는 거리 (끝 미끄러짐 포함 — step의 속도 × 시간 + 미끄러짐 삼각형):
-## dash_distance × (1 + glide_ratio × glide_time / (2 × duration)). 빠질 길 막기가 "내려앉을 자리"를 볼 때 쓴다.
-static func reach(p: Player) -> float:
-	return p.dash_distance * (1.0 + p.dash_glide_ratio * p.dash_glide_time / maxf(2.0 * p.dash_duration, 0.001))
+## D·dk + D·dk/(T·tk)·r·G/2 (dk·tk = 뒤로 빠지기 거리·시간 배수, 아니면 1). dir 쪽으로 to_enemy 적에게서 내닫을 때
+## 그것이 뒤로 빠지기(DashDirection.classify BACK, 영웅 dash_dir.backstep_enabled)면 그 배수. 빠질 길 막기가 내려앉을 자리를 볼 때.
+static func reach(p: Player, dir: Vector2 = Vector2.ZERO, to_enemy: Vector2 = Vector2.ZERO) -> float:
+	var dd: DashDirData = p.hero.dash_dir if p.hero else null
+	if dd and dd.backstep_enabled and DashDirection.classify(dd, dir, to_enemy) == DashDirection.Kind.BACK:
+		return reach_with(p, dd.backstep_dist_mult, dd.backstep_time_mult)
+	return reach_with(p, 1.0, 1.0)
+
+
+## 이미 시작한 내닫기의 거리 (그 내닫기의 배수 _dash_dk·_dash_tk).
+static func reach_now(p: Player) -> float:
+	return reach_with(p, p._dash_dk, p._dash_tk)
+
+
+static func reach_with(p: Player, dk: float, tk: float) -> float:
+	return p.dash_distance * dk * (1.0 + p.dash_glide_ratio * p.dash_glide_time / maxf(2.0 * p.dash_duration * tk, 0.001))

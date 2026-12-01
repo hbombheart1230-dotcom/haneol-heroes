@@ -200,10 +200,12 @@ func test_dashing_into_a_flank_is_not_an_evade() -> void:
 
 ## 걸을 수 있는 곳 기준 (Codex 9bacc8ea): 좁은 곳·가장자리에서 줄+양옆 띠가 내닫기로 닿는 빈 자리를 모두 막으면 띠를 깔지 않는다.
 ## 열린 곳에서는 그대로 깐다.
-func _flanks_in(arena: Rect2) -> Array:
+func _flanks_in(arena: Rect2, prep: Callable = Callable()) -> Array:
 	var e := _boss(LANE_BOSSES[0])
 	var sp := e.get_parent() as EnemySpawner
 	sp.arena_rect = arena
+	if prep.is_valid():
+		prep.call(sp)
 	var lane: EnemyAttackData = _lane_attacks(e.data)[0]
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
@@ -232,25 +234,85 @@ func test_flanks_stay_in_an_open_arena() -> void:
 		m.queue_free()
 
 
-## 실제 내려앉는 거리 (Codex): 끝 미끄러짐까지 — PlayerDash.reach가 이름 거리보다 길다 (순신 260 → 약 303).
-func test_dash_reach_includes_the_glide() -> void:
+## 실제 내려앉는 거리 (Codex): 끝 미끄러짐까지, 뒤로 빠지기면 그 거리·시간 배수 — D·dk + D·dk/(T·tk)·r·G/2.
+func test_dash_reach_glide_and_backstep() -> void:
 	var p: Player = auto_free(Player.new())
+	var h := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).duplicate() as HeroData
+	h.dash_dir = h.dash_dir.duplicate() as DashDirData
+	h.dash_dir.backstep_enabled = true  # 지금 영웅 넷은 꺼 둠: 켜졌을 때의 거리
+	p.hero = h
 	p.dash_distance = 260.0
-	var r := PlayerDash.reach(p)
-	assert_float(r).is_greater(260.0)
-	assert_float(r).is_equal_approx(260.0 * (1.0 + p.dash_glide_ratio * p.dash_glide_time / (2.0 * p.dash_duration)), 0.01)
+	var to_enemy := Vector2.UP * 200.0
+	var d := 260.0
+	var side := PlayerDash.reach(p, Vector2.RIGHT, to_enemy)
+	var back := PlayerDash.reach(p, Vector2.DOWN, to_enemy)
+	var dk := h.dash_dir.backstep_dist_mult
+	var tk := h.dash_dir.backstep_time_mult
+	assert_float(side).is_equal_approx(d + d / p.dash_duration * p.dash_glide_ratio * p.dash_glide_time / 2.0, 0.01)
+	assert_float(back).is_equal_approx(d * dk + d * dk / (p.dash_duration * tk) * p.dash_glide_ratio * p.dash_glide_time / 2.0, 0.01)
+	assert_float(back).is_less(side)
+	p._dash_dk = dk
+	p._dash_tk = tk
+	assert_float(PlayerDash.reach_now(p)).is_equal_approx(back, 0.01)  # 시작한 내닫기 배수 그대로
 
 
-class DangerEverywhere extends Node:  # 무대 장치 흉내 (StepGuard: 한산 포격선·만주 들불)
-	func step_danger_at(_p: Vector2, _r: float) -> bool:
-		return true
-
-
-## 무대 장치·다른 표시·다른 적 예고도 막힘으로 본다 (Codex): 내닫기로 닿는 곳이 모두 위험하면 띠를 깔지 않는다.
-func test_stage_hazard_counts_as_blocked() -> void:
-	var d: DangerEverywhere = auto_free(DangerEverywhere.new())
-	add_child(d)
-	d.add_to_group(StepGuard.GROUP)
-	var got := _flanks_in(Rect2(-1000, -1000, 2000, 2000))
+## 실제 무대 장치·다른 표시·다른 적 예고가 내닫기 끝을 모두 막으면 띠를 깔지 않는다 (막히지 않으면 깐다).
+func _all_blocked_by(prep: Callable) -> void:
+	var got := _flanks_in(Rect2(-1000, -1000, 2000, 2000), prep)
 	assert_int((got[0] as Array).size()).is_equal(0)
-	d.remove_from_group(StepGuard.GROUP)
+
+
+func test_armed_cannon_lane_blocks() -> void:
+	_all_blocked_by(func(sp: EnemySpawner) -> void:
+		var d := (load("res://data/stages/hazards/hansan_cannon.tres") as LaneStrikeData).duplicate() as LaneStrikeData
+		d.rows = PackedVector3Array([Vector3(250, -2000, 2000)])
+		d.half_width = 2000.0
+		var ls: LaneStrike = auto_free(LaneStrike.new(d))
+		ls.set_physics_process(false)
+		ls.visible = false  # 그림은 무대(host)가 있어야 한다: 판정만
+		ls.rim.visible = false
+		sp.add_child(ls)
+		ls.row = 0
+		ls.clock.warn = 0.2)  # 예고 중 (무장)
+
+
+func test_grass_fire_ember_blocks_and_unarmed_does_not() -> void:
+	var fire: Array = []
+	var mk := func(sp: EnemySpawner) -> void:
+		var d := (load("res://data/stages/hazards/manchuria_fire.tres") as FireData).duplicate() as FireData
+		d.patches = PackedVector3Array([Vector3(0, 250, 120)])
+		d.ember_radius = 2000.0
+		var g: GrassFire = auto_free(GrassFire.new(d))
+		g.set_physics_process(false)
+		sp.add_child(g)
+		fire.append(g)
+	var free := _flanks_in(Rect2(-1000, -1000, 2000, 2000), mk)
+	assert_int((free[0] as Array).size()).is_equal(2)  # 불씨 없음 (타는 칸도 없음) → 띠
+	for m: BossMark in free[0]:
+		m.queue_free()
+	_all_blocked_by(func(sp: EnemySpawner) -> void:
+		mk.call(sp)
+		(fire.back() as GrassFire).ember = 0)  # 불씨 예고 중
+
+
+func test_other_unfired_mark_blocks() -> void:
+	_all_blocked_by(func(sp: EnemySpawner) -> void:
+		var m := BossMark.new()
+		var md := BossMarkData.new()
+		md.radius = 5000.0
+		m.data = md
+		sp.add_child(m)
+		m.set_physics_process(false))
+
+
+func test_other_enemy_windup_blocks() -> void:
+	_all_blocked_by(func(sp: EnemySpawner) -> void:
+		var o: Enemy = ENEMY_SCENE.instantiate()
+		o.data = load("res://data/enemies/chaser.tres")
+		sp.add_child(o)
+		o.set_physics_process(false)
+		var w := EnemyAttackData.new()
+		w.kind = EnemyAttackData.Kind.SHOCKWAVE
+		w.radius = 5000.0
+		o.attack.data = w
+		o.attack.state = EnemyAttack.State.WINDUP)

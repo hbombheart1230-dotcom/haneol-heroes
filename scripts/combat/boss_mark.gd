@@ -87,7 +87,7 @@ static func leaves_way(a: EnemyAttack, marks: Array, p: Player, sp: EnemySpawner
 	if p == null or not is_instance_valid(p):
 		return true
 	var from := p.global_position
-	var reach := PlayerDash.reach(p)
+	var to_boss := a.aim_origin - from
 	var hazards: Array = p.get_tree().get_nodes_in_group(StepGuard.GROUP) if p.is_inside_tree() else []
 	var others: Array = []  # 다른 표시·다른 적 (이 공격의 주인과 이 띠 말고)
 	if sp:
@@ -95,14 +95,23 @@ static func leaves_way(a: EnemyAttack, marks: Array, p: Player, sp: EnemySpawner
 			if (c is BossMark and not marks.has(c) and not (c as BossMark).struck) or (c is Enemy and (c as Enemy).attack != a):
 				others.append(c)
 	for i in 24:
-		var end := from + Vector2.from_angle(TAU * i / 24.0) * reach
+		var dir := Vector2.from_angle(TAU * i / 24.0)
+		var end := from + dir * PlayerDash.reach(p, dir, to_boss)  # 뒤로 빠지기는 짧다 (순신)
 		if sp and (sp.bounded(end).distance_to(end) > 2.0 or (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(end, 0.0)))):
 			continue
 		if a.contains(end) or marks.any(func(m: BossMark) -> bool: return m.contains(end)):
 			continue
-		if StepGuard.danger_at(hazards, end, 0.0) or _danger_in(others, end):
+		if StepGuard.danger_at(hazards, end, 0.0) or _armed_at(hazards, end) or _danger_in(others, end):
 			continue
 		return true
+	return false
+
+
+## 무대 장치의 예고 중인 자리 (만주 들불 불씨: 터질 때 붙는다 — step_danger_at은 이미 타는 칸만 본다).
+static func _armed_at(hazards: Array, pos: Vector2) -> bool:
+	for n in hazards:
+		if is_instance_valid(n) and n.has_method(&"armed_danger_at") and n.armed_danger_at(pos, 0.0):
+			return true
 	return false
 
 
