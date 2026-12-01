@@ -48,7 +48,7 @@ func test_combo_text_differs_by_hero_role() -> void:
 	assert_str(s.text_for(&"nobody", false, false)).is_equal(s.hint)  # 새 영웅은 기본 설명
 	assert_str(s.text_for(&"sejong", false, false)).contains("글자")  # 원거리
 	assert_str(s.text_for(&"shin_saimdang", false, false)).contains("붓")  # 중거리
-	assert_str(s.text_for(&"sejong", true, true)).contains("글자")  # 단추·물결 설명이 없으면 영웅별 그대로
+	assert_str(s.text_for(&"sejong", true, false)).is_equal(s.button_hint)  # 단추를 켜면 단추 설명이 영웅별보다 먼저
 
 
 func test_text_priority_is_wave_then_button_then_hero() -> void:

@@ -18,18 +18,18 @@ general = true
 script = ExtResource("2_step")
 caption = "연타 마무리"
 hint = "톡톡톡 이어 치고 한 번 더 톡
-첫째 기술로 마무리합니다"
+기술로 마무리합니다"
 button_hint = "기술 단추를 톡 누르면
-첫째 기술이 바로 나갑니다"
+기술이 바로 나갑니다"
 hero_hints = {
 "gwanggaeto": "톡톡톡 창으로 세 번 찌른 뒤 또 톡
-첫째 기술로 마무리합니다",
+기술로 마무리합니다",
 "sejong": "톡톡톡 글자를 던진 뒤 또 톡
-첫째 기술로 마무리합니다",
+기술로 마무리합니다",
 "shin_saimdang": "톡톡톡 붓으로 먹을 날린 뒤 또 톡
-첫째 기술로 마무리합니다",
+기술로 마무리합니다",
 "yi_sun_sin": "톡톡톡 칼로 세 번 벤 뒤 또 톡
-첫째 기술로 마무리합니다"
+기술로 마무리합니다"
 }
 event = &"skill_tap"
 practice_enemy = ExtResource("4_dummy")
@@ -39,11 +39,11 @@ practice_distance = 130.0
 script = ExtResource("2_step")
 caption = "내닫기"
 hint = "적 쪽으로 화면을 빠르게 튕기면
-내닫으며 둘째 기술이 저절로 나갑니다"
+내닫으며 기술이 저절로 나갑니다"
 hero_hints = {
 "sejong": "적 쪽으로 튕기면 닿지 않아도
-내달으며 둘째 기술이 저절로 나갑니다",
-"yi_sun_sin": "적 쪽으로 튕기면 베며 내닫고 둘째 기술이 저절로,
+내달으며 기술이 저절로 나갑니다",
+"yi_sun_sin": "적 쪽으로 튕기면 베며 내닫고 기술이 저절로,
 반대쪽으로 튕기면 뒤로 빠지기"
 }
 event = &"skill_dash"
@@ -54,9 +54,9 @@ practice_distance = 130.0
 script = ExtResource("2_step")
 caption = "모아 치기"
 hint = "화면을 꾹 눌렀다 떼면 모은 힘으로
-셋째 기술, 오래 누를수록 셉니다"
+모은 만큼 오래 누를수록 셉니다"
 button_hint = "단추를 꾹 눌렀다 떼면 모은 힘으로
-셋째 기술, 오래 누를수록 셉니다"
+모은 만큼 오래 누를수록 셉니다"
 event = &"skill_charge"
 practice_enemy = ExtResource("4_dummy")
 practice_distance = 130.0
