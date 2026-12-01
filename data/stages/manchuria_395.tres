@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="StageTheme" format=3]
 
 [ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f_form"]
+[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_wide.tres" id="f_wide"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_w1.tres" id="f_w1"]
 [ext_resource type="Resource" path="res://data/breakables/manchuria_395.tres" id="b_manchuria_395"]
@@ -79,13 +80,16 @@ elite_last = false
 formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form"), ExtResource("f_form")])
 formation_after = PackedInt32Array(8, 26, 44)
 
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+smarts_formation_after = PackedInt32Array(16, 26)
+smarts_formation_from = PackedInt32Array(2, 2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_heavy"), ExtResource("e_heavy"), ExtResource("e_heavy")])
 first_count = 14
 max_alive = 14
 elite_last = false
-formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+formations = Array[ExtResource("f_script")]([ExtResource("f_wide"), ExtResource("f_wide")])
 formation_after = PackedInt32Array(8, 22)
 
 [sub_resource type="Resource" id="Wave_6"]
@@ -94,9 +98,12 @@ enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e
 first_count = 14
 max_alive = 14
 elite_last = false
-formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+formations = Array[ExtResource("f_script")]([ExtResource("f_wide"), ExtResource("f_wide")])
 formation_after = PackedInt32Array(8, 22)
 
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
+smarts_formation_after = PackedInt32Array(12)
+smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Waves"]
 script = ExtResource("w_set")
 waves = Array[ExtResource("w_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5"), SubResource("Wave_6")])

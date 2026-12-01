@@ -162,6 +162,7 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(boss):  # 처치 연출 동안 연출이 우두머리보다 오래 남는다
 		BossPhases.tick(boss)  # 미룬 단계 넘김 (예고 중이었으면 READY에서) — 박자 부르기보다 먼저 (단계 부르기와 겹치지 않게), 광폭보다 먼저
 		BossFrenzy.tick(boss)  # 광폭이 켜질 때 예고·회복 중이었으면 READY에서 공격 목록 갈아 끼우기
+		FrenzySummons.tick(boss, spawner, delta)  # 광폭 중 무작위 무리·대형 (BossFrenzyData.summon_every)
 	_tick_rhythm(delta)
 	if chase and is_instance_valid(chase):
 		chase.tick(delta)
@@ -198,7 +199,7 @@ func play_finale(done: Callable, final: bool = true) -> void:
 			c.queue_free()
 	var tree := get_tree()
 	if final:  # 승리 연출(느린 시간·확대·번쩍·북·먹·붓글씨 '승리')은 마지막 우두머리만 (사용자 2026-11-30: 중간 우두머리는 빼)
-		GameTime.stop(tree, feel.finale_slow_time + feel.finale_slow_back, feel.finale_slow_scale, feel.finale_slow_back)
+		GameTime.stop(tree, feel.finale_slow_time + feel.finale_slow_back, feel.finale_slow_scale, feel.finale_slow_back, true)
 		BossFinaleFx.play(Feedback.instance, feel)
 	tree.create_timer(feel.finale_time, false, false, true).timeout.connect(func() -> void:
 		if done.is_valid():

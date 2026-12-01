@@ -21,7 +21,7 @@ func test_pool_has_four_korean_skills_with_fair_windups() -> void:
 		assert_float(a.windup).is_greater_equal(0.8)  # 제어·세우기·부르기는 예고 ≥0.8초
 	assert_int(BossDraw.draws_for(pool, 0)).is_equal(0)  # 보통은 지금 그대로
 	assert_int(BossDraw.draws_for(pool, 1)).is_equal(1)
-	assert_int(BossDraw.draws_for(pool, 2)).is_equal(2)
+	assert_int(BossDraw.draws_for(pool, 2)).is_equal(3)  # 똑똑함 2 (사다리 '가')
 
 
 func test_frog_boss_uses_the_pool_and_normal_is_unchanged() -> void:
@@ -29,7 +29,7 @@ func test_frog_boss_uses_the_pool_and_normal_is_unchanged() -> void:
 	assert_object(boss.boss_feel.draw_pool).is_equal(load(POOL))
 	assert_object(BossDraw.apply(boss, 7)).is_same(boss)  # 보통(단계 0) -> 원본 그대로
 	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 1)).size()).is_equal(1)  # 어려움 1
-	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 2)).size()).is_equal(2)  # 지옥 2
+	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 2)).size()).is_between(2, 3)  # 똑똑함 2: 셋 (금지 짝이면 덜 찰 수 있음)
 
 
 func test_pick_keeps_rules_for_every_seed() -> void:

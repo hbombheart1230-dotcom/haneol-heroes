@@ -73,12 +73,13 @@ shot_look = ExtResource("ball")
 
 [resource]
 script = ExtResource("1_enemy")
+fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_gunner_captain"
 display_name = "왜군 망령 조총 명수"
 max_hp = 1000
 xp = 5
-move_speed = 182.0
+move_speed = 140.0
 contact_damage = 0
 body_radius = 26.0
 reach_px = 20.0

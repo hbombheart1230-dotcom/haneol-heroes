@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="TipList" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tip_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/data/tip_data.gd" id="2_tip"]
+
+[sub_resource type="Resource" id="walk_filled"]
+script = ExtResource("2_tip")
+id = &"walk_filled"
+event = &"walk_filled"
+text = "기운이 찼습니다
+내달아 치세요"
+cancel_event = &"walk_spent"
+
+[sub_resource type="Resource" id="pair_candidate"]
+script = ExtResource("2_tip")
+id = &"pair_candidate"
+event = &"pair_candidate"
+text = "금실 테두리 패는 짝이 있습니다
+이으면 더 센 힘이 깨어납니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="summon_ready"]
+script = ExtResource("2_tip")
+id = &"summon_ready"
+event = &"summon_ready"
+text = "전장 주인이 부름을 기다립니다
+초상을 누르면 같이 싸웁니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="boss_wall"]
+script = ExtResource("2_tip")
+id = &"boss_wall"
+event = &"boss_wall"
+text = "벽 사이 빈틈으로
+빠져나가세요"
+
+[resource]
+script = ExtResource("1_list")
+tips = Array[ExtResource("2_tip")]([SubResource("walk_filled"), SubResource("pair_candidate"), SubResource("summon_ready"), SubResource("boss_wall")])

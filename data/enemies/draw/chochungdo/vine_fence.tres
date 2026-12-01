@@ -20,3 +20,4 @@ spawn_count = 3
 spawn_gap = 150.0
 draw_name = "덩굴 울타리"
 draw_tags = PackedStringArray("wall")
+tip_event = &"boss_wall"

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CallQueueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/call_queue_data.gd" id="1_q"]
+
+[resource]
+script = ExtResource("1_q")
+burst_max = 2
+burst_gap = 1.5

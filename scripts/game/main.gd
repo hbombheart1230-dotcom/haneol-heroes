@@ -250,6 +250,7 @@ func _on_ended(result: GameState.Result) -> void:
 	if spawner:
 		spawner.active = false
 	ImpactFx.clear_flash(Feedback.instance)  # 멈춘 결과 화면에 걷히던 번짐이 남지 않게
+	ZoneHopFx.clear_zoom(Feedback.instance)  # 착지·마무리 줌이 결과 화면에 남지 않게
 	get_tree().paused = true
 
 

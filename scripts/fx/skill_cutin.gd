@@ -47,7 +47,7 @@ static func play(tree: SceneTree, p_def: SkillDef, p_hero: HeroData, force: bool
 	c.stage = st
 	var parent: Node = tree.current_scene if tree.current_scene else tree.root
 	parent.add_child(c)
-	GameTime.stop(tree, st.cutin_slow, st.cutin_slow_scale)  # 소리는 기술의 sfx_layers (북·징 등)
+	GameTime.stop(tree, st.cutin_slow, st.cutin_slow_scale, 0.0, true)  # 소리는 기술의 sfx_layers (북·징 등)
 	return true
 
 

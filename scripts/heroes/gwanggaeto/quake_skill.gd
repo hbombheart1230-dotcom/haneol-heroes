@@ -6,6 +6,9 @@ extends SkillDef
 @export var radius: float = 180.0
 @export var damage: int = 30
 @export var stun_time: float = 0.5
+## 우두머리에게는 기절을 이만큼만 (1 = 그대로). 광개토는 4타 마무리·반격마다 기절을 다시 걸어, 공격 속도 패가 겹치면
+## 우두머리가 싸움의 절반을 휘청였다 (0.4.5 우두머리 균형 seeds6, 37~52%). 잡몹·정예 기절은 그대로.
+@export var boss_stun_mult: float = 1.0
 @export var knockback: float = 160.0
 ## 0보다 크면 넉백 대신 이만큼(px) 바깥으로 크게 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
 @export var launch_px: float = 0.0
@@ -40,12 +43,12 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px, knockback)
 			if ctx.hit(en, dmg):
-				en.stun(stun_time)
+				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 	else:
 		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, true, beat_sfx,
 			func(en: Enemy) -> void: ComboSteps.push_out(en, center, launch_px, knockback))
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
-			en.stun(stun_time)
+			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))

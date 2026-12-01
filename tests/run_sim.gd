@@ -65,7 +65,7 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> 
 		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
 	_by_wave.clear()
 	_hp_prev = player.health.current
-	spawner.boss_data = BossDraw.apply(BossHpScale.for_hero(stage_copy.boss, player.hero), s, -1, level)  # 게임 StageApply 차례 (보통은 그대로)
+	spawner.boss_data = BossDraw.apply(BossHpScale.for_hero(stage_copy.boss, player.hero), s, -1, smarts(), level)  # 게임 StageApply 차례 (보통은 그대로)
 	spawner.elite_data = BossHpScale.for_hero(stage_copy.elite, player.hero)
 	_alive_t = 0.0
 	_dis_t = 0.0
@@ -198,6 +198,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 	out["why"] = why
 	out["avg_dist"] = _dist_sum / maxf(_dist_n, 1)
 	out["crowd_max"] = _crowd_max
+	out["formations"] = spawner.formation_counts.duplicate()  # 대형 묶음 기록 (나옴·버림·다시 시도)
 	out["crowd_avg"] = _crowd_sum / maxf(_crowd_n, 1)
 	return out
 

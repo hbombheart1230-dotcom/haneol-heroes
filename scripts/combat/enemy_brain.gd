@@ -18,6 +18,10 @@ var revealed: bool = true
 var _strafe_side: float = 1.0
 ## steer()가 정한 속도 배율 (배열을 매 프레임 만들지 않게 따로 둔다).
 var speed_k: float = 1.0
+## Enemy가 매 틱 알려 준다 (feel/melee-ai): 난이도 단계, 다음 공격까지 남은 초, 영웅 속도.
+var level: int = 0
+var ready_in: float = 0.0
+var hero_vel: Vector2 = Vector2.ZERO
 
 
 func _init(p_ai: EnemyAIData, p_beh: EnemyBehaviourData, p_id: int, p_melee: bool) -> void:
@@ -51,6 +55,10 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 			return dir
 	if not melee:
 		return dir
+	var can_take := not EnemyAIData.on(ai.token_return_level, level) or ready_in <= ai.token_lead  # ㉮ 쉬는 적은 공격권을 쥐지 않는다
+	if not can_take:  # 쉬는 적은 공격권을 놓고, 물러나지 않고 그대로 다가서 있다 (칠 때가 되면 다시 달라고 한다)
+		AttackTokens.release(id)
+		return dir
 	if dist <= ai.engage_radius and AttackTokens.request(id, ai.max_melee_tokens):
 		return dir
 	if dist > ai.release_radius:
@@ -60,6 +68,10 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 	# 공격권 없음: hold_radius 고리로 가서 옆걸음으로 돈다.
 	var radial := dir * clampf((dist - ai.hold_radius) / ai.hold_band, -1.0, 1.0)
 	var side := dir.orthogonal() * _strafe_side * ai.strafe_ratio
+	if EnemyAIData.on(ai.flank_level, level) and hero_vel.length() > ai.flank_min_speed:  # ㉰ 영웅이 가는 쪽 둘레로 돌아 들어간다
+		var along := dir.orthogonal().dot(hero_vel.normalized())
+		if absf(along) > ai.flank_side_min:
+			side = dir.orthogonal() * signf(along) * ai.flank_strafe_ratio
 	return (radial + side).limit_length(1.0)
 
 

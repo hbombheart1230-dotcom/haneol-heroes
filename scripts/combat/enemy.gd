@@ -24,6 +24,8 @@ var ai_seed: int = -1
 var target: Node2D
 ## 이 판의 난이도 단계 (스포너가 넣는다): 켜진 성질(EnemyData.active_traits)을 가른다. 0 = 보통.
 var difficulty_level: int = 0
+## 고른 난이도 (0 보통·1 어려움·2 지옥, 스포너가 넣는다): 지옥 전용 성질(EnemyTraitData.hell_only)만 본다.
+var difficulty_mode: int = 0
 ## 나온 물결 번호 (1부터, 스포너가 넣는다): 보통 후반 성질(EnemyTraitData.normal_from_wave)을 가른다. 0 = 모름.
 var wave_number: int = 0
 @onready var health: Health = $Health
@@ -149,6 +151,25 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 
 
+## 근접 똑똑하게 (EnemyAIData ㉮㉯㉰): 난이도·남은 쿨다운·영웅 속도를 두뇌·공격에 알린다.
+func _melee_context() -> void:
+	var p := target as Player
+	if brain:
+		brain.level = difficulty_level
+		brain.ready_in = attack.cooldown_left() if attack else 0.0
+		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
+	if attack:
+		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)
+		attack.lead_k = AI.lead_aim_k if on else 0.0
+		attack.lead_max = AI.lead_aim_max
+		attack.lead_min_windup = AI.lead_aim_min_windup
+
+
+## 가벼운 근접 잡몹인지: 두뇌가 근접이고, 대형 구성원(줄을 지킨다)·중장병·슈퍼아머가 아님 (앞질러 조준은 이들에게만).
+func plain_melee() -> bool:
+	return brain != null and brain.melee and formation == null and not EnemyHits.is_armored(self)
+
+
 ## 이번 프레임 이동 속도. neighbors는 분리 계산용 주변 적 목록 (EnemySteer).
 func compute_velocity(neighbors: Array) -> Vector2:
 	return EnemySteer.chase(self, neighbors)
@@ -209,6 +230,7 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
+	_melee_context()
 	var chase := EnemySteer.busy(self) if busy else compute_velocity(get_tree().get_nodes_in_group(GROUP))
 	if brain:
 		brain.tick_sweep(delta)

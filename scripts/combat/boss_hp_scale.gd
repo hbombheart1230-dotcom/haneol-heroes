@@ -18,4 +18,5 @@ static func for_hero(boss: EnemyData, hero: HeroData) -> EnemyData:
 static func mult(boss: EnemyData, hero: HeroData) -> float:
 	if boss == null or hero == null or not (boss.is_boss or boss.boss_feel):  # 보스·중간 보스
 		return 1.0
-	return hero.boss_hp_mult * float(boss.boss_hp_by_hero.get(String(hero.id), 1.0))
+	var k := hero.boss_hp_mult if boss.is_boss or hero.mid_boss_hp_mult < 0.0 else hero.mid_boss_hp_mult  # 중간은 따로 (0.4.5)
+	return k * float(boss.boss_hp_by_hero.get(String(hero.id), 1.0))

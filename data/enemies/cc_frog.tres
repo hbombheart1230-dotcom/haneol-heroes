@@ -261,6 +261,7 @@ stagger_immune = 8.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+smarts_follow = SubResource("Fr_shock_follow")
 frenzy = ExtResource("frenzy")
 finale_time = 3.9
 finale_slow_time = 1.65
@@ -282,7 +283,7 @@ extra_phase = SubResource("Phase_hell")
 script = ExtResource("1_enemy")
 id = &"cc_frog"
 display_name = "오이 덩굴 개구리 장군"
-max_hp = 2880
+max_hp = 2160
 xp = 0
 move_speed = 85.0
 contact_damage = 0

@@ -120,7 +120,7 @@ func test_stunned_drummer_restarts_the_count() -> void:
 	assert_int(d.beats).is_equal(3)
 
 
-func test_drum_leaves_with_drummer_and_normal_has_none() -> void:
+func test_drum_leaves_with_drummer_and_normal_beats_without_joiners() -> void:
 	var r := _drummer()
 	var e: Enemy = r[0]
 	var v: DrumVolley = r[1]
@@ -128,6 +128,8 @@ func test_drum_leaves_with_drummer_and_normal_has_none() -> void:
 	MidBossTraits.after_spawn(e, [load(TRAIT)] as Array[MidBossTraitData])  # 두 번 입혀도 하나
 	assert_int(e.find_children("DrumVolley", "", false, false).size()).is_equal(1)
 	var plain := sp.spawn_at(load(DRUMMER) as EnemyData, Vector2(300, 0))
-	assert_object(plain.get_node_or_null("DrumVolley")).is_null()  # 보통 (성질 없음)
+	var pv := plain.get_node_or_null("DrumVolley") as DrumVolley  # 보통도 북을 친다 (철포 대장 박자, 2026-12-01 안 한1)
+	assert_object(pv).is_not_null()
+	assert_int(pv.data.max_joiners).is_equal(0)  # 보통: 잡몹은 덤비지 않는다 (성질 박자만 잡몹을 부름)
 	var d: DrumVolleyData = r[2]
 	assert_bool(d.beat_color.r < 0.5).is_true()  # 박자 고리는 먹, 붉은 인주는 마지막 덤빔(적 위험)에만

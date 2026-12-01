@@ -111,15 +111,18 @@ func _lines_of(hero: String, id: StringName) -> Array[Dictionary]:
 	return []
 
 
-## 근접·원거리 피해가 같이 오르는 패: 값이 같으면 "평타 피해" 한 줄, 다르면 "베기 피해" / "날림 피해".
-func test_melee_and_ranged_damage_lines() -> void:
-	var same := _lines_of("yi_sun_sin", &"blade")
-	assert_int(same.size()).is_equal(1)
-	assert_str(same[0]["label"]).is_equal("평타 피해")
-	var melee_only := _lines_of("shin_saimdang", &"brush")  # 원거리 평타가 없는 영웅: 쓰지 않는 날림 피해는 빼고 한 줄
-	assert_int(melee_only.size()).is_equal(1)
-	assert_str(melee_only[0]["label"]).is_equal("평타 피해")
-	var split := _lines_of("sejong", &"letters")
-	assert_int(split.size()).is_equal(2)
-	var names := split.map(func(l: Dictionary) -> String: return l["label"])
-	assert_array(names).contains_exactly_in_any_order(["베기 피해", "날림 피해"])
+## 근접·원거리 공격 간격이 같이 짧아지는 패 (빠른 칼류, 숨은 피해 % 대신 2026-12-01): 값이 같으면 "평타 간격" 한 줄,
+## 다르면 "베기 간격" / "날림 간격". 원거리 평타가 없는 영웅은 날림 간격을 뺀다.
+func test_melee_and_ranged_interval_lines() -> void:
+	for pair in [["yi_sun_sin", &"blade"], ["gwanggaeto", &"blade"], ["sejong", &"letters"], ["shin_saimdang", &"brush"]]:
+		var b := _build(pair[0])
+		var a := b.hero.attack
+		var two := not UpgradeReadout.unused(b, &"ranged_interval") and not is_equal_approx(a.melee_interval, a.ranged_interval)
+		var lines := _lines_of(pair[0], pair[1])
+		var names := lines.map(func(l: Dictionary) -> String: return l["label"])
+		if two:  # 날림도 쓰고 값이 다르면 각자 이름 두 줄
+			assert_array(names).override_failure_message(pair[0]).contains_exactly_in_any_order(["베기 간격", "날림 간격"])
+		else:  # 쓰지 않는 날림 간격은 빼거나 값이 같으면 공통 이름 한 줄
+			assert_array(names).override_failure_message(pair[0]).contains_exactly(["평타 간격"])
+		for l in lines:
+			assert_float(String(l["to"]).to_float()).is_less(String(l["from"]).to_float())  # 간격이 짧아진다 = 빨라진다

@@ -43,6 +43,15 @@ var contact := true
 ## 난이도 단계 (0 보통·1 어려움·2 지옥, B6): 게임 StageApply와 같은 길 — 생성기 difficulty_level(잡몹 성질),
 ## 중간 우두머리 성질(MidBossTraits.for_level), 우두머리 뽑기(BossDraw.apply, 판 씨앗으로 고정). setup 전에 정한다.
 var level := 0
+## 지도 칸 (RunPick.map_step)과 원정 (2026-12-01 사다리): 똑똑함 단계 = SmartsLadder.smarts(level, map_step, expedition).
+## setup 전에 정한다. 수치 단계(SmartsLadder.tier)는 RunSim.veteran이 건다.
+var map_step := 0
+var expedition := false
+
+
+func smarts() -> int:
+	var l := SmartsLadder.get_default()
+	return l.smarts(level, map_step, expedition) if l else level
 ## 봇의 4번 기 모으기 (SimCharge, 켬/끔은 SimCharge.ENABLED).
 var charge := SimCharge.new()
 ## DODGE가 놓치는 예고 비율 (0 = 다 피함, SLOPPY_MISS = 서툰 사람). 예고마다 한 번 정한다.
@@ -78,7 +87,7 @@ static func reset_globals() -> void:
 	AttackTokens.clear()
 	VolleyBeat.reset()  # 일제 사격 명중 수 (같은 프로세스의 앞 싸움이 넘어오지 않게)
 	SkillHitStop.reset()
-	GameTime.reset()
+	GameTime.reset_all()  # 묶기 설정·멈춤 기록까지 (앞 시험의 Feedback이 남긴 것 없이)
 	Engine.time_scale = 1.0
 	GrowthApply.reset()  # 판 밖 성장 0 기준
 	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
@@ -148,6 +157,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		var charging := bot != Bot.IDLE and charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 모으는 동안은 탭 안 함
 		player._physics_process(DT)
 		caster.tick(DT, _t)
+		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
 		tap_t -= DT
 		if bot != Bot.IDLE and not charging and tap_t <= 0.0 and player.global_position.distance_to(boss.global_position) <= tap_range:
 			tap_t = TAP_GAP
@@ -159,6 +169,9 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		_tick_shots(list)
 		_tick_rakes()  # 기술 박자 타격 (WaveRake: 낙뢰·화폭·해일검기·쿵-쿵-쾅·꽃잎)
 		_tick_world(list, res)
+		FormationSpawn.tick_all(spawner, DT)  # 부른 대형도 겨누고 쏜다 (대형이 없으면 아무것도 안 함)
+		if spawner.call_queue:  # 공용 부르기 줄 (우두머리 대형 부르기·광폭 부르기): 생성기 tick을 안 돌리는 우두머리 판에서도 차례가 온다
+			spawner.call_queue.tick(DT)
 		_sample(list)
 		_tick_extra(res)
 		ctr.tick_hero(player, DT)

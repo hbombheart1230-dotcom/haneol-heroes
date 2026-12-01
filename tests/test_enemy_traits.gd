@@ -45,6 +45,7 @@ func test_empty_traits_is_noop() -> void:
 const LATE := {
 	"waegun_heavy": "hansan_shield", "chaser": "manchuria_drive",
 	"jurchen_soldier": "gyeongbok_outer_ring", "cc_mouse": "chochungdo_burrow",
+	"cc_beetle": "chochungdo_roll_shell",  # 초충도는 6물결부터 하나 더 (사용자 2026-12-01 안 초1: 서툰 봇이 다 깨서)
 }
 
 

@@ -14,8 +14,11 @@ enum Kind {
 @export var kind: Kind = Kind.SCATTER
 ## 화면 글 (한국어만).
 @export var label: String = ""
-## 이 난이도 단계(0 보통·1 어려움·2 지옥)부터 켜진다. 보통(0)은 어떤 성질도 안 켜진다 (EnemyData.active_traits).
-@export_range(1, 2) var min_level: int = 1
+## 이 똑똑함 단계(SmartsLadder: 지도 칸 + 원정 덤 + 난이도 덤)부터 켜진다. 0(자기 전장 1칸 보통)은 어떤 성질도 안 켜진다
+## (EnemyData.active_traits). 1 = 원정 보통·2칸 보통부터, 2 = 어려움 1칸부터.
+@export_range(1, 6) var min_level: int = 1
+## 켜면 지옥(고른 난이도 2)에서만 (똑똑함 단계와 함께 본다; 사다리의 '지옥 전용 성질').
+@export var hell_only: bool = false
 ## 0보다 크면 보통(0)에서도 이 물결(1부터 셈)부터 켜진다 (보통 후반이 너무 쉬워서, 사용자 결정 2026-11-30: 전장마다 1개). 0 = 보통은 안 켬.
 ## 수치(체력·피해·속도·적 수)는 안 건드리고 움직임만 바뀐다. 어려움·지옥은 min_level대로 전 물결.
 @export_range(0, 6) var normal_from_wave: int = 0

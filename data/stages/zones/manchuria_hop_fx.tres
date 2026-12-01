@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="2_wood"]
 [ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="3_dust"]
 [ext_resource type="Resource" path="res://data/vfx/stage/hop_land_bloom.tres" id="4_bloom"]
+[ext_resource type="Resource" path="res://data/vfx/stage/hop_land_shock.tres" id="9_shock"]
 
 [resource]
 script = ExtResource("1")
@@ -18,4 +19,9 @@ splash_at = PackedFloat32Array()
 air_zoom = 1.06
 land_bloom_vfx = ExtResource("4_bloom")
 land_vfx = ExtResource("3_dust")
-land_trauma = 0.25
+land_trauma = 0.55
+land_stop = 0.12
+land_zoom_punch = 1.18
+land_zoom_in = 0.08
+zoom_back = 0.5
+land_shock_vfx = ExtResource("9_shock")

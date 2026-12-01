@@ -25,7 +25,7 @@ static func on_contact(ctx: SkillContext, en: Enemy) -> bool:
 		return false
 	_last_ms = now
 	var tree := ctx.player.get_tree()
-	GameTime.stop(tree, b.finisher_stop, b.finisher_stop_scale)
+	GameTime.stop(tree, b.finisher_stop, b.finisher_stop_scale, 0.0, true)  # 넷째 탭 마무리
 	if b.release_sfx != &"" and fb:
 		var kind := b.release_sfx
 		var pitch := b.release_pitch

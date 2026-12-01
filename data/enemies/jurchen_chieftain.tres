@@ -269,6 +269,7 @@ stagger_immune = 8.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+smarts_follow = SubResource("Ju_ring_outer")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
@@ -291,7 +292,7 @@ extra_phase = SubResource("Phase_hell")
 script = ExtResource("1_enemy")
 id = &"jurchen_chieftain"
 display_name = "여진 망령 추장"
-max_hp = 3240
+max_hp = 2689
 xp = 0
 move_speed = 85.0
 contact_damage = 0

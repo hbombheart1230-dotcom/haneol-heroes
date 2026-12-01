@@ -55,6 +55,8 @@ static var _music_tween: Tween
 
 
 func _ready() -> void:
+	GameTime.merge_gap_ms = int(feel.stop_merge_gap * 1000.0) if feel else 0  # 멈춤 한 박자로 묶기 (0 = 끔)
+	GameTime.merge_keep_s = feel.stop_merge_keep if feel else 0.2
 	instance = self
 	if feel == null:
 		feel = CombatFeelData.new()
@@ -80,6 +82,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if instance == self:
 		instance = null
+		GameTime.merge_gap_ms = 0  # 묶기는 이 연출과 함께 (시험·장면이 바뀌어도 남지 않게)
+		GameTime.merge_keep_s = 0.2
 
 
 func _process(delta: float) -> void:

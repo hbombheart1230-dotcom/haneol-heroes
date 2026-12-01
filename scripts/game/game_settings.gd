@@ -41,6 +41,9 @@ static var tutorial_done: bool = false
 ## 조작 안내를 이미 본 영웅 id들 (저장): 영웅마다 처음 출전할 때 한 번 저절로 나오고, 끝내든 건너뛰든 도중에 나가든 그 영웅은 다시 안 나온다.
 ## 예전엔 이 표시가 없어 앱을 켜거나 판을 나갈 때마다 처음부터 다시 나왔다.
 static var tutorial_seen_heroes: PackedStringArray = PackedStringArray()
+## 처음 한 번 뜨는 안내(FirstTimeTip) 중 본 것의 id들, 그리고 켬/끔.
+static var tips_seen: PackedStringArray = PackedStringArray()
+static var tips_enabled: bool = true
 ## 설정 "다시 보기"를 누른 영웅: 그 영웅의 다음 판은 줄이지 않고 전체 안내 (저장 안 함, 판 시작 때 한 번 쓰고 비운다).
 static var tutorial_full_for: StringName = &""
 ## 마지막으로 고른 영웅 id (재시작 때 그대로).
@@ -147,6 +150,8 @@ static func load_settings(path: String = "") -> void:
 	combo_text = bool(cfg.get_value("display", "combo_text", combo_text))
 	tutorial_enabled = bool(cfg.get_value("game", "tutorial_enabled", true))  # 값이 없으면 (처음·예전 저장) 켬
 	tutorial_seen_heroes = PackedStringArray(cfg.get_value("game", "tutorial_seen_heroes", tutorial_seen_heroes))
+	tips_seen = PackedStringArray(cfg.get_value("game", "tips_seen", tips_seen))
+	tips_enabled = bool(cfg.get_value("game", "tips_enabled", true))
 	apply_audio()
 	hero_id = StringName(cfg.get_value("game", "hero_id", String(hero_id)))
 	stage_id = StringName(cfg.get_value("game", "stage_id", String(stage_id)))
@@ -160,6 +165,11 @@ static func load_settings(path: String = "") -> void:
 
 static func tutorial_seen(hero: StringName) -> bool:
 	return tutorial_seen_heroes.has(String(hero))
+
+
+static func mark_tip_seen(id: StringName) -> void:
+	if id != &"" and not tips_seen.has(String(id)):
+		tips_seen.append(String(id))
 
 
 static func mark_tutorial_seen(hero: StringName) -> void:
@@ -194,6 +204,8 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("display", "combo_text", combo_text)
 	cfg.set_value("game", "tutorial_enabled", tutorial_enabled)
 	cfg.set_value("game", "tutorial_seen_heroes", tutorial_seen_heroes)
+	cfg.set_value("game", "tips_seen", tips_seen)
+	cfg.set_value("game", "tips_enabled", tips_enabled)
 	cfg.set_value("game", "hero_id", String(hero_id))
 	cfg.set_value("game", "stage_id", String(stage_id))
 	cfg.set_value("game", "intro_seen", intro_seen)

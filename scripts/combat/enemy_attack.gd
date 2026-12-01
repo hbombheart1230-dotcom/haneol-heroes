@@ -48,6 +48,9 @@ var guard_next: bool = false
 var pick_by_range: bool = false
 ## 보스: 비어 있지 않으면 이 함수(자기 위치) → true일 때만 예고를 시작한다 (화면 안에서만).
 var start_check: Callable
+## 참이면 지금은 스스로 예고를 시작하지 않는다 (박자 맞춰 쏘는 정예: 북잡이가 북 치는 동안, DrumVolley.strike가 겨눔을 연다).
+## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
+var beat_hold: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
 ## 이어치기 대기 중 (거리 검사 없이 나간다).
@@ -61,6 +64,11 @@ var first_use: Dictionary = {}
 var on_first_use: Callable
 ## 이번 예고 전체 길이 (처음 쓰는 뽑기 기술은 더 길다).
 var _windup_total: float = 0.0
+## 앞질러 조준 (EnemyAIData.lead_aim_*): Enemy가 매 틱 정한다. 0이면 지금 영웅 자리 그대로.
+var lead_k: float = 0.0
+var lead_max: float = 0.0
+## 이 예고 길이(초)보다 짧은 공격에는 앞질러 조준을 걸지 않는다 (0 = 모두, EnemyAIData.lead_aim_min_windup).
+var lead_min_windup: float = 0.0
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -90,6 +98,11 @@ func hold(seconds: float) -> void:
 
 func is_shoot() -> bool:
 	return data.kind == EnemyAttackData.Kind.SHOOT
+
+
+## 다음 공격까지 남은 대기(쿨다운·멈춤) 초.
+func cooldown_left() -> float:
+	return maxf(_cooldown, hold_left)
 
 
 func is_busy() -> bool:
@@ -135,8 +148,10 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	_windup_total = _timer
 	escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
 	target_point = player.global_position
+	if lead_k > 0.0 and not is_shoot() and data.windup >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
+		target_point += (player.velocity * data.windup * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
-	var to_p := player.global_position - self_pos
+	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
 	_evaded = false
 	_was_inside = contains(player.global_position)
@@ -156,6 +171,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			if player and not player.is_dead() and _cooldown <= 0.0 and hold_left <= 0.0 \
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
+					and (not beat_hold.is_valid() or not bool(beat_hold.call())) \
 					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
 				begin_windup(self_pos, player)
 		State.WINDUP:

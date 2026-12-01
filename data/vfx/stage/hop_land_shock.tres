@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+[resource]
+script = ExtResource("1_vfx")
+shape = 3
+aim = 0
+count = 36
+speed = Vector2(950, 1250)
+damping = 2.5
+spawn_radius = 20.0
+life = Vector2(0.35, 0.5)
+size = Vector2(24, 32)
+size_end = 0.6
+align_to_velocity = true
+stretch = 4.0
+color = Color(0.08, 0.08, 0.1, 0.9)
+color_end = Color(0.1, 0.1, 0.12, 0)

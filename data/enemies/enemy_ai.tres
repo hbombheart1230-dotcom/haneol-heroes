@@ -38,14 +38,25 @@ split_scale = 0.7
 
 [resource]
 script = ExtResource("1_ai")
-max_melee_tokens = 3
+max_melee_tokens = 4
 engage_radius = 280.0
-hold_radius = 240.0
+hold_radius = 200.0
 strafe_ratio = 0.5
 hold_band = 60.0
 release_radius = 420.0
 stand_off_margin = -8.0
 stand_off_band = 24.0
+token_return_level = 0
+token_lead = 0.5
+lead_aim_level = 0
+lead_aim_k = 0.6
+lead_aim_max = 150.0
+lead_aim_min_windup = 0.0
+lead_aim_max_hp = 60
+flank_level = 1
+flank_strafe_ratio = 0.85
+flank_min_speed = 60.0
+flank_side_min = 0.25
 attack_sfx = {0: [&"e_windup", &"e_heavy"], 1: [&"e_windup", &"e_bow"], 2: [&"e_windup", &"e_heavy"], 3: [&"e_windup", &"e_swing"], 4: [&"e_windup", &"e_swing"], 5: [&"e_windup", &"e_swing"], 6: [&"e_windup", &"e_swing"]}
 elite_armor_frac = 0.3
 armor_break_stun = 1.0

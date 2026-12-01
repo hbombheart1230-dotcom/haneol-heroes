@@ -10,6 +10,9 @@ enum Op { ADD, MUL }
 @export var property: StringName = &""
 @export var op: Op = Op.MUL
 @export var value: float = 1.0
+## 타수 같은 "나눠 치는 수"를 올릴 때 짝 피해 속성 (예: beats ↔ damage). 비어 있지 않으면 property가 old → new로
+## 바뀐 만큼 이 속성을 new/old배 한다 → 한 타 피해는 그대로, 한 번 더 친다 (판 안 패: 숨은 % 대신 보이는 +1타).
+@export var scale_with: StringName = &""
 
 
 ## 현재 값에 적용한 결과. 정수 속성은 반올림하되 늘리는 변화면 최소 1은 오르게 한다.
@@ -22,3 +25,11 @@ func apply_to(current: Variant) -> Variant:
 			r += 1 if result > f else -1
 		return r
 	return result
+
+
+## scale_with 속성의 새 값 (old_count → new_count만큼 늘림). 셀 수 없으면 그대로.
+static func scaled(current: Variant, old_count: float, new_count: float) -> Variant:
+	if old_count <= 0.0 or is_equal_approx(old_count, new_count):
+		return current
+	var r := float(current) * new_count / old_count
+	return roundi(r) if typeof(current) == TYPE_INT else r

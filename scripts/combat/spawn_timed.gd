@@ -54,6 +54,7 @@ static func spawn_one(sp: EnemySpawner) -> Enemy:
 	if picked:
 		e.data = picked
 	e.difficulty_level = sp.difficulty_level
+	e.difficulty_mode = sp.difficulty_mode
 	e.wave_number = sp.waves.index + 1 if sp.waves else 0
 	e.target = sp.target
 	e.position = sp.pick_spawn_position(sp.target.global_position) - sp.global_position

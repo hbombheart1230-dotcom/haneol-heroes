@@ -96,6 +96,8 @@ extends Resource
 ## 이 영웅이 만나는 보스의 체력 배율 (영웅 화력 차이를 메워 어느 무대 보스든 비슷한 길이로, BossHpScale).
 ## 근거: tests/test_hero_dps_probe.gd (허수아비 초당 피해), tests/test_boss_balance_sim.gd (16조합 시간).
 @export var boss_hp_mult: float = 1.0
+## 중간 우두머리·정예(boss_feel) 체력 배율. 음수면 boss_hp_mult와 같음. 0.4.5에서 우두머리 배율만 다시 맞춰 둘을 나눔.
+@export var mid_boss_hp_mult: float = -1.0
 
 @export_group("성장")
 ## 레벨업 때 나오는 성장 선택지.
@@ -104,5 +106,7 @@ extends Resource
 @export var major_pool: UpgradePool
 ## 판 안 레벨이 오를 때마다 바로 적용하는 작은 능력치 상승 (UpgradeDef의 mods만 쓴다. 기술 모습은 LevelRules.vfx_every).
 @export var level_up: UpgradeDef
+## 막기 횟수 (판 안 패 "막기"로 늘어남, PlayerGuard). 숨 고르기마다 다시 찬다.
+@export var guard_charges: int = 0
 ## 우두머리를 쓰러뜨린 뒤 결과 화면 전 승리 동작 길이(초, HeroVictory, 1.5 안쪽). 0이면 바로 결과 화면.
 @export var victory_time: float = 1.2

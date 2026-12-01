@@ -80,6 +80,7 @@ invuln_full_hp_frac = 0.15
 
 [resource]
 script = ExtResource("1_feel")
+guard_invuln_time = 0.6
 hit_freeze = 0.05
 hit_freeze_heavy = 0.08
 heavy_damage = 20
@@ -170,3 +171,5 @@ poise_trauma = 0.4
 spawn_warn_on = false
 spawn_contact_grace = 0.5
 spawn_warn_art = ExtResource("art_spawn_ink_bloom_1")
+stop_merge_gap = 0.25
+stop_merge_keep = 0.2

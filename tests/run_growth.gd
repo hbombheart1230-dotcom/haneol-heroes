@@ -22,6 +22,7 @@ func begin(player: Player, caster: SkillCaster, atk: AutoAttack, sp: EnemySpawne
 	var cfg := ResourceLoader.load(RUN_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as RunConfig
 	count = cfg.choice_count
 	progress = RunProgress.new(cfg)
+	SkillGrowthData.top_open = false  # 앞 판이 경지 15에서 연 맨 위 단계가 남지 않게 (게임은 GrowthApply가 판마다)
 	build = RunBuild.new()
 	build.begin(player, caster, atk)
 	feed = ScoreFeed.new(progress, cfg.score)
@@ -60,12 +61,18 @@ func _on_level_up(level: int) -> void:
 	if r.grants_stats(level) and build.hero.level_up:
 		build.apply(build.hero.level_up)
 	build.set_level_vfx(r.vfx_bonus(level))
+	if r.top_stage_level > 0 and level >= r.top_stage_level:
+		SkillGrowthData.top_open = true  # 게임(RunLevels)과 같게
+	RunLevels._heal(build.player, r.level_heal)  # 경지 오름 회복도 게임과 같게
 
 
 ## 숨 고르기: 큰 변형(정예) 먼저, 그다음 계획된 고르기마다 단계 수만큼.
 func _on_breather(_slow: bool) -> void:
 	var last := spawner.waves != null and spawner.waves.phase == WaveRunner.Phase.BOSS_WAIT
 	feed.new_wave()
+	var guard := build.player.get_node_or_null(PlayerGuard.NODE_NAME) as PlayerGuard if build.player else null
+	if guard:
+		guard.refill()  # 막기: 숨 고르기마다 (RunLevels.plan_break와 같게)
 	var r := progress.rules()
 	var gains: Array[int] = r.plan(progress.pending, last) if r else [1]
 	progress.pending = maxi(progress.pending - LevelRules.used(gains), 0)

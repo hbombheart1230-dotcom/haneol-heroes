@@ -47,6 +47,9 @@ extends Resource
 ## 일반 처치 전체 멈춤(초). 연속 처치로 화면이 끊기지 않게 min_gap마다 한 번만.
 @export var kill_freeze: float = 0.03
 @export var kill_freeze_min_gap: float = 0.25
+## 멈춤 한 박자로 묶기 (GameTime.merge_gap_ms): 앞 멈춤이 끝나고 이 초 안에 오는, stop_merge_keep초보다 짧은 멈춤은 건너뜀. 0이면 끔.
+@export var stop_merge_gap: float = 0.0
+@export var stop_merge_keep: float = 0.2
 ## 정예·보스 마무리: 게임 속도 배율, 실제 시간(초), 흔들림.
 @export var finisher_time_scale: float = 0.25
 @export var finisher_time: float = 0.35
@@ -238,6 +241,8 @@ extends Resource
 @export_group("적 제어 (우두머리 기술 넓히기)")
 ## 당기기·밀치기가 끝난 뒤 다른 적의 제어가 안 걸리는 시간(초, CcGuard).
 @export var cc_guard_time: float = 3.0
+## 막기(판 안 패, PlayerGuard)가 한 번 막은 뒤 무적(초): 닿아 있는 적이 매 프레임 다시 치지 않게.
+@export var guard_invuln_time: float = 0.6
 
 
 func reaction_data() -> HitReactionData:

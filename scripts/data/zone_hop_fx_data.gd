@@ -51,3 +51,8 @@ extends Resource
 @export var land_pitch: float = 0.9
 ## 줌이 제자리로 돌아오는 시간(초).
 @export var zoom_back: float = 0.25
+## 착지 충격파 (시험판 9 "지도 넘어갈 때 밋밋 — 충격파·카메라 흔들기"): 사방으로 날아가는 먹 줄기 (비면 없음, 붉은색 안 씀).
+@export var land_shock_vfx: SkillVfxData
+## 착지 줌 펀치: 기준 × 이 배율로 land_zoom_in초에 확 당겼다가 zoom_back초에 돌아온다 (1이면 없음).
+@export var land_zoom_punch: float = 1.0
+@export var land_zoom_in: float = 0.05
