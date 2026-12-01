@@ -104,3 +104,69 @@ func test_formation_only_when_none_alive() -> void:
 	assert_int(sp.formations.size()).is_equal(1)
 	FrenzySummons.call_once(e, sp, f)  # 살아 있는 대형이 있으면 무리로
 	assert_int(sp.formations.size()).is_equal(1)
+
+
+func _warn_spots() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for c in sp.get_children():
+		if c is SpawnWarning:
+			out.append((c as SpawnWarning).position)
+	return out
+
+
+## 같은 씨앗 두 번 → 같은 무리·같은 자리 (결정성).
+func test_same_seed_same_summons() -> void:
+	var runs: Array = []
+	for k in 2:
+		before_test()
+		sp.rng.seed = 777
+		var e := _boss(BOSSES[1])
+		BossFrenzy.check(e, 0.2)
+		var n := FrenzySummons.call_once(e, sp, BossFrenzy.data_of(e))
+		runs.append([n, sp.formations.size(), _warn_spots()])
+	assert_array(runs[0]).is_equal(runs[1])
+
+
+## 우두머리가 죽었거나 생성기가 꺼졌으면 (구역 넘기 중·결과 화면) 부르지 않는다.
+func test_no_summons_after_boss_death_or_spawner_off() -> void:
+	var e := _boss(BOSSES[0])
+	BossFrenzy.check(e, 0.2)
+	sp.active = false
+	FrenzySummons.tick(e, sp, 0.1)
+	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(0)
+	sp.active = true
+	e.health.kill()
+	FrenzySummons.tick(e, sp, 0.1)
+	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(0)
+
+
+## 벽에 눌려도 영웅 바로 옆에 내리지 않는다: 좁은 전장에서도 모든 예고가 영웅에게서 swarm_dist.x × 0.8 이상 (안 되면 건너뜀).
+func test_wall_pressed_spots_keep_distance() -> void:
+	var e := _boss(BOSSES[0])
+	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
+	f.formation_chance = 0.0
+	f.max_extra = 99
+	sp.arena_rect = Rect2(-150, -150, 300, 300)  # 영웅 둘레 150px뿐: 300~440 후보는 모두 벽으로 끌려 온다
+	player.global_position = Vector2.ZERO
+	BossFrenzy.check(e, 0.2)
+	FrenzySummons.call_once(e, sp, f)
+	for p in _warn_spots():
+		assert_float((p + sp.global_position).distance_to(player.global_position)).is_greater_equal(f.swarm_dist.x * 0.8)
+
+
+class DangerAll extends Node:
+	func step_danger_at(_p: Vector2, _r: float) -> bool:
+		return true
+
+
+## 무대 장치(포격선 예고·타는 칸) 안에는 내리지 않는다.
+func test_no_spots_in_stage_hazards() -> void:
+	var dz: DangerAll = auto_free(DangerAll.new())
+	add_child(dz)
+	dz.add_to_group(StepGuard.GROUP)
+	var e := _boss(BOSSES[0])
+	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
+	f.formation_chance = 0.0
+	BossFrenzy.check(e, 0.2)
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)
+	dz.remove_from_group(StepGuard.GROUP)
