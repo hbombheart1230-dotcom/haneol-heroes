@@ -54,6 +54,7 @@ func _play_until_cards(tag: String) -> bool:
 	m.player.health.damageable = false
 	for i in WAIT_FRAMES:
 		await process_frame
+		_chase(m, i)
 		if m.is_choosing():
 			var cards: UpgradeCards = m.seal_choice.cards
 			_say(cards.is_visible_in_tree(), "%s: 패 화면 보임 (프레임 %d)" % [tag, i])
@@ -65,8 +66,29 @@ func _play_until_cards(tag: String) -> bool:
 		if i % 1200 == 0:
 			_state("%s t%d" % [tag, i / 60])
 	_state(tag + " timeout")
+	var left := []
+	for e in get_nodes_in_group(Enemy.GROUP):
+		left.append("%s@%s" % [e.name, str((e as Node2D).global_position.round())])
+	print("[retry-flow] %s left: hero %s, enemies %s" % [tag, str(m.player.global_position.round()), str(left)])
 	_say(false, "%s: %d프레임 안에 패 화면이 안 뜸" % [tag, WAIT_FRAMES])
 	return false
+
+
+## 가장 가까운 적 쪽으로 걷는다 (서 있으면 멀리 선 적이 남아 물결이 안 끝난다). 3초마다 아직 멀면 그 옆으로 옮긴다.
+func _chase(m: Node, i: int) -> void:
+	var p: Player = m.player
+	var best: Node2D = null
+	for e in get_nodes_in_group(Enemy.GROUP):
+		var n := e as Node2D
+		if n and n.is_inside_tree() and (best == null or p.global_position.distance_to(n.global_position) < p.global_position.distance_to(best.global_position)):
+			best = n
+	if best == null:
+		p.set_move_input(Vector2.ZERO)
+		return
+	var to := best.global_position - p.global_position
+	p.set_move_input(to.normalized() if to.length() > 70.0 else Vector2.ZERO)
+	if i % 180 == 179 and to.length() > 300.0:
+		p.global_position = best.global_position - to.normalized() * 80.0
 
 
 func _die() -> void:
