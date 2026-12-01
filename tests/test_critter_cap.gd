@@ -145,7 +145,7 @@ func test_flinch_elite_only_on_the_last_bite() -> void:
 
 ## 피해만 주는 물기: 피해·게이지는 그대로, 멈춤(freeze)은 없다.
 func test_soft_hit_damages_without_freezing() -> void:
-	var e := _foe("res://data/enemies/cc_frog.tres")
+	var e := _foe("res://data/enemies/cc_mantis_captain.tres")  # 정예 (우두머리는 맞을 때 멈춤이 아예 없다)
 	var hp := e.health.current
 	e.soft_hit = true
 	e.health.damage(10)
