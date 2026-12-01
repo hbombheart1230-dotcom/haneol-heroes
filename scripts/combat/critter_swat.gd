@@ -41,7 +41,10 @@ static func shake(e: Enemy) -> int:
 
 ## 매 프레임 (Enemy, 기절·멈춤이 아닐 때): 몸 둘레 풀벌레가 shake_every초 동안 붙어 있었으면 털기 (shake). 지운 수.
 static func tick(e: Enemy) -> int:
-	if not is_boss_tier(e) or not e.is_inside_tree() or not e.get_tree().has_group(CritterSkill.GROUP):
+	if not is_boss_tier(e) or not e.is_inside_tree():
+		return 0
+	if not e.get_tree().has_group(CritterSkill.GROUP):  # 풀벌레가 다 사라지면 무리 자체가 없다: 시계도 지운다
+		_last_shake.erase(e.get_instance_id())
 		return 0
 	var at := e.global_position
 	var r := e.body_radius * e.size_mult
