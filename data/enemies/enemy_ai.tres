@@ -38,9 +38,9 @@ split_scale = 0.7
 
 [resource]
 script = ExtResource("1_ai")
-max_melee_tokens = 3
+max_melee_tokens = 4
 engage_radius = 280.0
-hold_radius = 240.0
+hold_radius = 200.0
 strafe_ratio = 0.5
 hold_band = 60.0
 release_radius = 420.0
