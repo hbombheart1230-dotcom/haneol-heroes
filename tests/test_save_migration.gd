@@ -9,6 +9,11 @@ const STATE_FIELDS := [
 	"seen_stories", "cleared_stages", "hero_clears", "hero_cleared", "level_cleared", "stage_records",
 ]
 
+## 정적 값을 이름으로 읽고 쓰려면 클래스를 스크립트 객체로 다룬다.
+func _gs() -> GDScript:
+	return GameSettings
+
+
 var path: String
 var _old_path: String
 var _old_state: Dictionary = {}
@@ -18,7 +23,7 @@ func before_test() -> void:
 	_old_path = GameSettings.settings_path
 	_old_state.clear()
 	for f in STATE_FIELDS:
-		var v: Variant = GameSettings.get(f)
+		var v: Variant = _gs().get(f)
 		_old_state[f] = v.duplicate() if (v is Dictionary or v is Array) else v
 	path = "user://test_save_mig_%d.cfg" % OS.get_process_id()
 	GameSettings.settings_path = path
@@ -29,7 +34,7 @@ func after_test() -> void:
 	DirAccess.remove_absolute(path)
 	GameSettings.settings_path = _old_path
 	for f in STATE_FIELDS:
-		GameSettings.set(f, _old_state[f])
+		_gs().set(f, _old_state[f])
 	GameSettings.apply_audio()
 
 
