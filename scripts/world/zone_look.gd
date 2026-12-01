@@ -4,13 +4,21 @@ extends RefCounted
 ## 같은 전장 영역(StageTheme.background_rect)에 그린 배 그림을 바꿔 끼운다 (바닥 결·먹선은 무대 StageLook 그대로).
 
 
-static func apply(arena: Arena, z: ZoneData, st: StageTheme) -> void:
+## 구역의 배 그림 경로 (구역에 없으면 무대 것).
+static func path_of(z: ZoneData, st: StageTheme) -> String:
+	if z == null:
+		return ""
+	return z.background_path if z.background_path != "" or st == null else st.background_path
+
+
+## pre: 미리 읽어 둔 배 그림 (ZonePreload, 없으면 그 자리에서 load).
+static func apply(arena: Arena, z: ZoneData, st: StageTheme, pre: ZonePreload = null) -> void:
 	if arena == null or z == null or st == null:
 		return
-	var path := z.background_path if z.background_path != "" else st.background_path
+	var path := path_of(z, st)
 	var look := z.look if z.look else st.look
 	if arena.map and path != "" and ResourceLoader.exists(path):
-		arena.map.texture = load(path) as Texture2D
+		arena.map.texture = pre.take(path) if pre else load(path) as Texture2D
 		arena.map.grade(st.floor_value, st.floor_saturation, look)  # 배마다 색 입힘 (무대 하나로 입히면 세 배가 같은 빛이 된다)
 		if arena.map.material:
 			(arena.map.material as ShaderMaterial).set_shader_parameter("map_px", arena.map.rect.size)
