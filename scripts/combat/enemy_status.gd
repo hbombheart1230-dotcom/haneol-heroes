@@ -8,6 +8,8 @@ extends RefCounted
 ## 기절: 그동안 움직이지도 공격하지도 않는다. 기절에 약한 적(stun_scale 1 이상)은 예고 공격이 끊긴다.
 static func stun(e: Enemy, seconds: float) -> void:
 	var scale := e.data.stun_scale if e.data else 1.0
+	if EnemyHalt.keeps_going(e):  # 우두머리 예고 중: 기절이 예고를 멈추지 않게 (EnemyAIData.boss_windup_stun_keep)
+		scale *= Enemy.ai_data().boss_windup_stun_keep
 	if seconds * scale <= 0.0:
 		return
 	e._stun_left = maxf(e._stun_left, seconds * scale)

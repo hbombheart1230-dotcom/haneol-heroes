@@ -35,6 +35,11 @@ extends Resource
 @export var boss_stagger_frac: float = 0.22
 @export var boss_stagger_time: float = 0.8
 @export var boss_stagger_growth: float = 2.0
+## 우두머리·중간 우두머리 예고 중 (사용자 2026-12-01 '예고 중엔 안 멈춤', build/plan/boss_cc_benchmark.md 안 1):
+## 켜면 맞아도 개별 멈춤(히트스톱)·칼 물기가 예고 시간을 멈추지 않고 떨림만 보인다 (번쩍임·소리·피해 숫자 그대로).
+## 기절은 boss_windup_stun_keep배만 남긴다 (0 = 예고 중 기절 버림). 예고 밖(걷기·회복)은 지금처럼 멈춘다.
+@export var boss_windup_keeps_going: bool = true
+@export var boss_windup_stun_keep: float = 0.0
 ## 발밑 막대: 두께(px), 갑옷 색, 경직 게이지 색.
 @export var poise_bar_height: float = 4.0
 @export var armor_bar_color: Color = Color(0.82, 0.88, 0.95, 0.95)

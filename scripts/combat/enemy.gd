@@ -53,6 +53,9 @@ var _boost_left: float = 0.0
 var _freeze_left: float = 0.0
 var _freeze_total: float = 0.0
 var _bite_px: float = 0.0
+## 멈추지 않는 떨림 (우두머리 예고 중 맞음, EnemyHalt.keeps_going): 남은 시간·처음 길이.
+var _shake_left: float = 0.0
+var _shake_total: float = 0.0
 ## 맞는 반응 (맞는 동작·잡몹 경직·그림 움찔·흰 번쩍임).
 var reaction: HitReaction
 ## 무게 등급 (정예 갑옷·보스 경직 게이지).
@@ -177,6 +180,9 @@ func compute_velocity(neighbors: Array) -> Vector2:
 
 ## 맞은 적만 seconds초 멈추고 떨린다 (Smash식 개별 히트스톱). 더 긴 쪽 유지.
 func freeze(seconds: float) -> void:
+	if EnemyHalt.keeps_going(self):  # 우두머리 예고 중: 멈추지 않고 떨림만
+		EnemyHalt.shake(self, seconds)
+		return
 	if seconds > _freeze_left:
 		_freeze_total = seconds
 	_freeze_left = maxf(_freeze_left, seconds)
@@ -186,7 +192,8 @@ func freeze(seconds: float) -> void:
 ## 한산 seed 11 접촉 패배) px만큼 고르게 떨다가, 풀리면 넉백·날리기가 이어진다.
 func bite(seconds: float, px: float) -> void:
 	freeze(seconds)
-	_bite_px = px
+	if _freeze_left > 0.0:
+		_bite_px = px
 
 
 func is_frozen() -> bool:
@@ -202,6 +209,7 @@ func _physics_process(delta: float) -> void:
 		EnemyHalt.tick_freeze(self, delta)  # 멈춤 떨림
 		return
 	var busy := false
+	_shake_left = maxf(_shake_left - delta, 0.0)
 	_slow_left = maxf(_slow_left - delta, 0.0)
 	_boost_left = maxf(_boost_left - delta, 0.0)
 	phase_invuln = maxf(phase_invuln - delta, 0.0)
