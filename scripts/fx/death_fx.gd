@@ -91,36 +91,36 @@ func burst(pos: Vector2, element: StringName, big: bool) -> void:
 			_mark(pos, d.water_stain, d.water_bloom * k, 0.6, d.water_slide * k, d.water_bloom_time * tk, Color(d.water_color, 0.75))
 			_mark(pos, d.water_stain, d.water_bloom * 0.9 * k, 0.15, 0.0, d.water_stain_time * tk, Color(d.water_color.darkened(0.5), 0.35))
 			for i in d.count(d.water_bits, big):
-				var v := Vector2.from_angle(randf_range(-PI * 0.95, -PI * 0.05)) * randf_range(120.0, 280.0) * k
-				_bit(Bit.TEX, pos + Vector2(0, -24), v, randf_range(0.35, 0.55) * tk, randf_range(28.0, 48.0) * k,
+				var v := Vector2.from_angle(VfxRng.range_f(-PI * 0.95, -PI * 0.05)) * VfxRng.range_f(120.0, 280.0) * k
+				_bit(Bit.TEX, pos + Vector2(0, -24), v, VfxRng.range_f(0.35, 0.55) * tk, VfxRng.range_f(28.0, 48.0) * k,
 					700.0, Color.WHITE, _pick(d.water_parts), "")
 		&"thunder":
 			_bit(Bit.FLASH, pos + Vector2(0, -30), Vector2.ZERO, d.flash_time, d.flash_radius * k, 0.0, d.flash_color, null, "")
 			_mark(pos, d.crack_art, d.crack_size * k, 0.1, 0.0, d.crack_time * tk, d.crack_color)
 			for i in d.count(d.ash_bits, big):
-				var v := Vector2(randf_range(-70.0, 70.0), randf_range(-150.0, -40.0)) * k
-				_bit(Bit.TEX, pos + Vector2(randf_range(-18.0, 18.0), randf_range(-50.0, -10.0)), v,
-					randf_range(0.55, 0.85) * tk, randf_range(16.0, 28.0) * k, 90.0, d.ash_color, _pick(d.ash_parts), "")
+				var v := Vector2(VfxRng.range_f(-70.0, 70.0), VfxRng.range_f(-150.0, -40.0)) * k
+				_bit(Bit.TEX, pos + Vector2(VfxRng.range_f(-18.0, 18.0), VfxRng.range_f(-50.0, -10.0)), v,
+					VfxRng.range_f(0.55, 0.85) * tk, VfxRng.range_f(16.0, 28.0) * k, 90.0, d.ash_color, _pick(d.ash_parts), "")
 		&"glyph":
 			var room := maxi(d.max_glyph_bits - _count_kind(Bit.GLYPH), 0)  # 글자 조각은 글꼴이라 묶이지 않는다: 상한
 			for i in d.count(d.glyph_bits, big):
-				var v := Vector2(randf_range(-60.0, 60.0), randf_range(-150.0, -70.0)) * k
-				var at := pos + Vector2(randf_range(-20.0, 20.0), randf_range(-60.0, -20.0))
+				var v := Vector2(VfxRng.range_f(-60.0, 60.0), VfxRng.range_f(-150.0, -70.0)) * k
+				var at := pos + Vector2(VfxRng.range_f(-20.0, 20.0), VfxRng.range_f(-60.0, -20.0))
 				if i >= room:  # 넘치면 금빛 별 (그림이라 한 번에 그린다)
-					_bit(Bit.TEX, at, v, randf_range(0.4, 0.6) * tk, randf_range(22.0, 32.0) * k, 0.0, Color.WHITE, d.star_art, "")
+					_bit(Bit.TEX, at, v, VfxRng.range_f(0.4, 0.6) * tk, VfxRng.range_f(22.0, 32.0) * k, 0.0, Color.WHITE, d.star_art, "")
 					continue
-				var g := d.glyphs[randi() % maxi(d.glyphs.length(), 1)] if d.glyphs != "" else "ㅇ"
-				_bit(Bit.GLYPH, at, v, randf_range(0.6, 0.9) * tk, randf_range(30.0, 44.0) * k, -40.0, d.glyph_color, null, g)
+				var g := d.glyphs[VfxRng.i() % maxi(d.glyphs.length(), 1)] if d.glyphs != "" else "ㅇ"
+				_bit(Bit.GLYPH, at, v, VfxRng.range_f(0.6, 0.9) * tk, VfxRng.range_f(30.0, 44.0) * k, -40.0, d.glyph_color, null, g)
 			for i in d.count(d.star_bits, big):
-				var v := Vector2.from_angle(randf() * TAU) * randf_range(40.0, 120.0) * k + Vector2(0, -60.0)
-				_bit(Bit.TEX, pos + Vector2(0, -36), v, randf_range(0.4, 0.6) * tk, randf_range(28.0, 42.0) * k,
+				var v := Vector2.from_angle(VfxRng.f() * TAU) * VfxRng.range_f(40.0, 120.0) * k + Vector2(0, -60.0)
+				_bit(Bit.TEX, pos + Vector2(0, -36), v, VfxRng.range_f(0.4, 0.6) * tk, VfxRng.range_f(28.0, 42.0) * k,
 					0.0, Color.WHITE, d.star_art, "")
 		&"ink":
 			var petal := VfxTextures.get_texture(SkillVfxData.Shape.PETAL)
 			for i in d.count(d.petal_bits, big):
-				var v := Vector2.from_angle(TAU * (i + randf() * 0.6) / d.count(d.petal_bits, big)) * randf_range(180.0, 300.0) * k 					+ Vector2(0, -120.0)  # 사방으로 흩날린 뒤 천천히 떨어진다
-				_bit(Bit.TEX, pos + Vector2(randf_range(-12.0, 12.0), randf_range(-44.0, -20.0)), v,
-					randf_range(0.7, 1.0) * tk, randf_range(20.0, 30.0) * k, 160.0, d.petal_color, petal, "")
+				var v := Vector2.from_angle(TAU * (i + VfxRng.f() * 0.6) / d.count(d.petal_bits, big)) * VfxRng.range_f(180.0, 300.0) * k 					+ Vector2(0, -120.0)  # 사방으로 흩날린 뒤 천천히 떨어진다
+				_bit(Bit.TEX, pos + Vector2(VfxRng.range_f(-12.0, 12.0), VfxRng.range_f(-44.0, -20.0)), v,
+					VfxRng.range_f(0.7, 1.0) * tk, VfxRng.range_f(20.0, 30.0) * k, 160.0, d.petal_color, petal, "")
 			var fb := Feedback.instance
 			if fb and fb.kill_fx:
 				fb.kill_fx.drops(pos, Vector2.UP, d.count(d.ink_drops, big))
@@ -135,7 +135,7 @@ func _count_kind(kind: Bit) -> int:
 
 
 static func _pick(list: Array[Texture2D]) -> Texture2D:
-	return list[randi() % list.size()] if not list.is_empty() else null
+	return list[VfxRng.i() % list.size()] if not list.is_empty() else null
 
 
 func _bit(kind: Bit, pos: Vector2, vel: Vector2, life: float, size: float, grav: float, color: Color,
@@ -150,8 +150,8 @@ func _bit(kind: Bit, pos: Vector2, vel: Vector2, life: float, size: float, grav:
 	_b_t[i] = 0.0
 	_b_life[i] = maxf(life, 0.01)
 	_b_size[i] = size
-	_b_rot[i] = randf() * TAU
-	_b_spin[i] = randf_range(-6.0, 6.0)
+	_b_rot[i] = VfxRng.f() * TAU
+	_b_spin[i] = VfxRng.range_f(-6.0, 6.0)
 	_b_grav[i] = grav
 	_b_color[i] = color
 	_b_tex[i] = tex
@@ -167,7 +167,7 @@ func _mark(pos: Vector2, tex: Texture2D, size: float, grow: float, slide: float,
 	_m_size[i] = size
 	_m_grow[i] = grow
 	_m_slide[i] = slide
-	_m_rot[i] = randf() * TAU
+	_m_rot[i] = VfxRng.f() * TAU
 	_m_color[i] = color
 	_m_tex[i] = tex
 

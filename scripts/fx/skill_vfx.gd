@@ -39,16 +39,16 @@ func burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level:
 		base = Vector2.UP
 	var half := deg_to_rad(data.spread_deg) * 0.5
 	for i in data.count_for(level):
-		var a := randf() * TAU if data.aim == SkillVfxData.Aim.RADIAL else base.angle() + randf_range(-half, half)
-		var v := Vector2.from_angle(a) * randf_range(data.speed.x, data.speed.y)
+		var a := VfxRng.f() * TAU if data.aim == SkillVfxData.Aim.RADIAL else base.angle() + VfxRng.range_f(-half, half)
+		var v := Vector2.from_angle(a) * VfxRng.range_f(data.speed.x, data.speed.y)
 		var glyph := ""
 		if data.shape == SkillVfxData.Shape.GLYPH and data.glyphs != "":
 			glyph = data.glyphs[_glyph_i % data.glyphs.length()]
 			_glyph_i += 1
-		_parts.append({"data": data, "pos": pos + Vector2.from_angle(randf() * TAU) * randf() * data.spawn_radius,
-			"vel": v, "t": 0.0, "life": randf_range(data.life.x, data.life.y),
-			"size": randf_range(data.size.x, data.size.y) * size_k, "rot": randf() * TAU,
-			"spin": randf_range(-data.spin, data.spin), "glyph": glyph,
+		_parts.append({"data": data, "pos": pos + Vector2.from_angle(VfxRng.f() * TAU) * VfxRng.f() * data.spawn_radius,
+			"vel": v, "t": 0.0, "life": VfxRng.range_f(data.life.x, data.life.y),
+			"size": VfxRng.range_f(data.size.x, data.size.y) * size_k, "rot": VfxRng.f() * TAU,
+			"spin": VfxRng.range_f(-data.spin, data.spin), "glyph": glyph,
 			"tex": data.part_art[i % data.part_art.size()] if not data.part_art.is_empty() else null})
 	while _parts.size() > maxi(feel.max_vfx_particles, 0):
 		_parts.pop_front()

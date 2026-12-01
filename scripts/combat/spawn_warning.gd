@@ -10,7 +10,7 @@ var _seed: float = 0.0
 
 
 func _ready() -> void:
-	_seed = randf() * TAU
+	_seed = VfxRng.f() * TAU
 	visible = Feedback.feel_data().spawn_warn_on  # 끄면 박자만 (그림 없음, CombatFeelData.spawn_warn_on)
 	# z는 0 그대로: z -1이면 무대 바닥(Arena, z 0) 아래에 묻혀 안 보인다. 적 몸 아래는 EnemySpawner가 맨 앞 자식으로 둬서.
 

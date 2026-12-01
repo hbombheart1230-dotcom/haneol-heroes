@@ -80,7 +80,7 @@ func _add(kind: Kind, pos: Vector2, dir: Vector2, step: int, color: Color, tex: 
 	_tex[i] = tex
 	_size[i] = size
 	_glyph[i] = glyph
-	_seed[i] = randf() * TAU
+	_seed[i] = VfxRng.f() * TAU
 	queue_redraw()
 
 
