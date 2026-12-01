@@ -62,4 +62,7 @@ static func _toward_nearest(tree: SceneTree, pos: Vector2) -> Vector2:
 				if dd < best_d:
 					best_d = dd
 					best = e
-	return (best.global_position - pos).normalized() if best else Vector2.RIGHT
+	if best == null:
+		return Vector2.RIGHT
+	var dir := (best.global_position - pos).normalized()
+	return dir if dir.length_squared() > 0.0001 else Vector2.RIGHT  # 적이 영웅과 같은 자리면 오른쪽

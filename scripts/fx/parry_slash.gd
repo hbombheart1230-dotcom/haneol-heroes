@@ -15,7 +15,7 @@ var width: float = 60.0
 var life: float = 0.5
 var color: Color = Color.WHITE
 var _t: float = 0.0
-var _pts := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])  # 한 번 만들어 다시 쓴다
+var _pts := PackedVector2Array()
 
 
 static func spawn(parent: Node, from: Vector2, to: Vector2, w: float, time: float, col: Color) -> ParrySlash:
@@ -62,15 +62,21 @@ func _exit_tree() -> void:
 	_live.erase(self)
 
 
+## 칼날 꼭짓점 (뾰족한 두 끝, 가운데가 굵음). 폭이 0에 가깝거나 두 끝이 같은 점이면 한 줄로 겹쳐 다각형이 안 만들어지므로
+## (draw_colored_polygon "triangulation failed") 빈 배열을 돌려 칼날은 건너뛴다 — 처음 그리는 프레임(펼침 0)·적이 영웅과 같은 자리.
+static func blade_points(a: Vector2, b: Vector2, w: float) -> PackedVector2Array:
+	if w < 0.5 or a.distance_squared_to(b) < 1.0:
+		return PackedVector2Array()
+	var n := (b - a).orthogonal().normalized()
+	var mid := a.lerp(b, 0.5)
+	return PackedVector2Array([a, mid + n * w, b, mid - n * w])
+
+
 func _draw() -> void:
 	var k := _t / life
 	var fade := fade_at(k)
-	var n := (b - a).orthogonal().normalized()
 	var w := width * 0.5 * grow_at(k) * (0.4 + 0.6 * fade)
-	var mid := a.lerp(b, 0.5)
-	_pts[0] = a
-	_pts[1] = mid + n * w
-	_pts[2] = b
-	_pts[3] = mid - n * w
-	draw_colored_polygon(_pts, Color(color, color.a * fade))
+	_pts = blade_points(a, b, w)
+	if not _pts.is_empty():
+		draw_colored_polygon(_pts, Color(color, color.a * fade))
 	draw_line(a, b, Color(1, 1, 1, fade), maxf(w * 0.18, 2.0))

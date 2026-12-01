@@ -136,3 +136,31 @@ func test_counter_slash_count_is_capped() -> void:
 	var alive := all.filter(func(n: ParrySlash) -> bool: return is_instance_valid(n) and not n.is_queued_for_deletion())
 	assert_int(alive.size()).is_less_equal(ParrySlash.MAX_LIVE)
 	assert_bool(is_instance_valid(all[all.size() - 1]) and not all[all.size() - 1].is_queued_for_deletion()).is_true()  # 가장 새것은 남는다
+
+
+func test_blade_polygon_is_skipped_when_it_would_be_degenerate() -> void:
+	var a := Vector2(0, 0)
+	var b := Vector2(640, 0)
+	assert_bool(ParrySlash.blade_points(a, b, 0.0).is_empty()).is_true()  # 처음 프레임(펼침 0): 한 줄로 겹침
+	assert_bool(ParrySlash.blade_points(a, b, 0.2).is_empty()).is_true()
+	assert_bool(ParrySlash.blade_points(a, a, 30.0).is_empty()).is_true()  # 두 끝이 같은 점
+	var ok := ParrySlash.blade_points(a, b, 30.0)
+	assert_int(ok.size()).is_equal(4)
+	# 넓이가 있어 삼각분할이 된다
+	assert_bool(Geometry2D.triangulate_polygon(ok).size() >= 3).is_true()
+
+
+func test_slash_direction_falls_back_when_the_enemy_is_on_top_of_the_hero() -> void:
+	var e := _enemy_at(Vector2(50, 50))
+	var dir: Vector2 = ParryFx._toward_nearest(get_tree(), Vector2(50, 50))
+	assert_float(dir.length()).is_equal_approx(1.0, 0.001)
+	assert_object(e).is_not_null()
+
+
+func test_first_drawn_frame_has_no_polygon() -> void:
+	var s := ParrySlash.new()
+	s.a = Vector2.ZERO
+	s.b = Vector2(640, 0)
+	s.width = 64.0
+	auto_free(s)
+	assert_bool(ParrySlash.blade_points(s.a, s.b, s.width * 0.5 * ParrySlash.grow_at(0.0) * 1.0).is_empty()).is_true()
