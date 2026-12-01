@@ -114,3 +114,25 @@ func test_four_bosses_use_option_c() -> void:
 		assert_float(f.chase_cooldown_mult).is_equal_approx(0.5, 0.001)
 		assert_float(f.windup_min).is_equal_approx(0.8, 0.001)
 		assert_float(f.windup_mult).is_equal(1.0)
+
+
+## 경계: 정확히 문턱(25%)에서는 아직 안 켜지고, 그 아래에서 켜진다 (결정 "25% 아래").
+func test_threshold_is_strictly_below() -> void:
+	var e := _boss(A)
+	assert_bool(BossFrenzy.check(e, A.hp_frac)).is_false()
+	assert_bool(BossFrenzy.check(e, A.hp_frac - 0.001)).is_true()
+
+
+## 기운은 몸 그림보다 먼저 그린다 (첫 자식), 따라붙는 내닫기 쿨은 × chase_cooldown_mult (안 다 0.5).
+func test_aura_first_child_and_chase_cooldown() -> void:
+	var c := preload("res://data/combat/boss_frenzy.tres")
+	var e := _boss(c)
+	var d := ChaseDashData.new()
+	d.cooldown = 3.0
+	var cd: BossChaseDash = auto_free(BossChaseDash.new())
+	cd.data = d
+	e.set_meta(BossChaseDash.META, cd)
+	BossFrenzy.check(e, 0.2)
+	assert_bool(e.get_child(0) is BossFrenzyAura).is_true()
+	assert_float((e.get_meta(BossChaseDash.META) as BossChaseDash).data.cooldown).is_equal_approx(1.5, 0.001)
+	assert_float(d.cooldown).is_equal(3.0)  # 원본 그대로
