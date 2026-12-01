@@ -11,6 +11,7 @@ extends SceneTree
 const HERO_PATH := "res://data/heroes/shin_saimdang.tres"
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
+const MID_PATH := "res://data/enemies/waegun_elite.tres"
 const SOLDIER_PATH := "res://data/enemies/waegun_soldier.tres"
 const DT := 1.0 / 60.0
 const TIME := 30.0
@@ -19,6 +20,7 @@ const RING := 160.0
 ## 한도 = 허수아비 초당 피해 중 풀벌레 몫 (그대로 − 풀벌레 뺀 판). 사용자 2026-11-30: 처음엔 합계(75.5 · 화접도 90)였으나
 ## 사임당의 다른 화력·실행 환경이 바뀌면 합계가 흔들려(같은 풀벌레인데 89.1 → 90.2) 풀벌레만 깎이게 되므로 풀벌레 몫으로 본다.
 ## 다 모음 ≤ 55.4 (= 75.5 − 20.1), 화접도까지 ≤ 70 (= 90 − 20.1). 탐침이라 실패로 끝내지 않는다.
+## 2026-12-01부터 허수아비가 우두머리(is_boss)라 풀벌레가 boss_bite_scale(사임당 0.5)만큼 문다: 위 한도는 그 전의 우두머리 아닌 허수아비 기준.
 const LIMITS := {"all": 55.4, "all+hwa": 70.0}
 
 var world: Node2D
@@ -48,6 +50,7 @@ func _go() -> void:
 			b[0], with[0], without[0], 100.0 * (1.0 - without[0] / maxf(with[0], 0.01)),
 			with[3], without[3], 100.0 * (1.0 - without[3] / maxf(with[3], 0.01)),
 			with[1], without[1], 100.0 * (1.0 - without[1] / maxf(with[1], 0.01)), 100.0 * with[2], 100.0 * without[2]])
+		print("MID   %-7s lone_mid %.1f (no critters %.1f, share %.0f%%)" % [b[0], with[4], without[4], 100.0 * (1.0 - without[4] / maxf(with[4], 0.01))])
 		if LIMITS.has(b[0]):
 			var part: float = with[0] - without[0]
 			print("LIMIT %-7s critter part %.1f / %.1f %s (single %.1f)" % [b[0], part, LIMITS[b[0]], "ok" if part <= LIMITS[b[0]] else "OVER", with[0]])
@@ -126,12 +129,29 @@ func _measure(hero: HeroData) -> Array:
 	dummy.move_speed = 0.0
 	dummy.attack = null
 	dummy.knockback_scale = 0.0
+	dummy.is_boss = true  # 게임의 우두머리처럼 (풀벌레 boss_bite_scale이 걸림, 2026-12-01). 떼 속 우두머리도 이 사본
 	var ref := [[]]
 	var r: Array = _setup(hero, ref)
 	var d := _enemy(dummy, r[0], Vector2(0, -90), 1)
 	ref[0] = [d]
 	_loop(r[0], r[1], r[2], ref[0], func() -> void: pass, [0.0, 0.0])
 	var dps := float(d.health.max - d.health.current) / TIME
+	_clear()
+	# 중간 우두머리 혼자 (사용자 2026-12-01 "중간 보스도 비슷"): 한산 정예(중간 우두머리) 허수아비 하나
+	seed(5)
+	_t = 0.0
+	var mid := (ResourceLoader.load(MID_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData).duplicate() as EnemyData
+	mid.max_hp = 1000000
+	mid.move_speed = 0.0
+	mid.attack = null
+	mid.patterns = []
+	mid.phases = []
+	mid.knockback_scale = 0.0
+	r = _setup(hero, ref)
+	var md := _enemy(mid, r[0], Vector2(0, -90), 1)
+	ref[0] = [md]
+	_loop(r[0], r[1], r[2], ref[0], func() -> void: pass, [0.0, 0.0])
+	var mid_dps := float(md.health.max - md.health.current) / TIME
 	_clear()
 	# 떼
 	seed(5)
@@ -161,7 +181,7 @@ func _measure(hero: HeroData) -> Array:
 	var boss_dps := float(boss.health.max - boss.health.current) / TIME
 	_clear()
 	BossSim.reset_globals()
-	return [dps, kps, held[0] / maxf(held[1], 0.01), boss_dps]
+	return [dps, kps, held[0] / maxf(held[1], 0.01), boss_dps, mid_dps]
 
 
 func _clear() -> void:

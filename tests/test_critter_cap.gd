@@ -162,3 +162,60 @@ func _foe(path: String) -> Enemy:
 	add_child(e)
 	e.set_physics_process(false)
 	return e
+
+
+## 우두머리·중간 우두머리만 덜 문다 (사용자 2026-12-01 '나' 안 0.5): 우두머리(is_boss)·중간 우두머리(boss_feel)는 반, 물결 정예·잡몹은 그대로.
+func test_boss_tier_bites_are_scaled() -> void:
+	var d := HERO.kit.tap as CritterSkill
+	assert_float(d.boss_bite_scale).is_equal(0.5)
+	var c := _critter(4, 99.0, [])
+	c.damage = d.damage
+	c.boss_scale = d.boss_bite_scale
+	var boss := _foe("res://data/enemies/boss_general.tres")
+	var mid := _foe("res://data/enemies/waegun_elite.tres")
+	var wave_elite := _foe("res://data/enemies/cc_mantis_captain.tres")
+	var trash := _foe("res://data/enemies/waegun_soldier.tres")
+	assert_bool(boss.data.is_boss).is_true()
+	assert_object(mid.data.boss_feel).is_not_null()
+	assert_bool(wave_elite.data.is_elite and wave_elite.data.boss_feel == null).is_true()
+	var sum := 0
+	for i in 10:  # 남은 소수를 넘겨 평균이 정확히 반 (5 × 0.5 → 2·3 번갈아, 반올림이면 늘 3 = ×0.6)
+		sum += c.bite_damage(boss)
+	assert_int(sum).is_equal(roundi(10 * d.damage * 0.5))
+	# 남은 소수는 그 적에게만: 우두머리를 한 번 문 뒤 중간 우두머리로 옮기면 0부터 (한 적 기준 평균이 정확히 반)
+	var c2 := _critter(4, 99.0, [])
+	c2.damage = d.damage
+	c2.boss_scale = d.boss_bite_scale
+	c2.bite_damage(boss)
+	var on_mid := 0
+	for i in 10:
+		on_mid += c2.bite_damage(mid)
+	assert_int(on_mid).is_equal(roundi(10 * d.damage * 0.5))
+	assert_int(c.bite_damage(wave_elite)).is_equal(d.damage)
+	assert_int(c.bite_damage(trash)).is_equal(d.damage)
+	c.boss_scale = 1.0
+	assert_int(c.bite_damage(boss)).is_equal(d.damage)
+
+
+## 데이터가 풀벌레 하나하나에 넘어간다.
+func test_cast_passes_boss_scale() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = HERO
+	add_child(p)
+	var caster: SkillCaster = auto_free(SkillCaster.new())
+	caster.player = p
+	caster.world = self
+	caster.enemy_source = func() -> Array: return []
+	add_child(caster)
+	caster.kit = HERO.kit
+	caster.cast(SkillCaster.Slot.TAP)
+	await get_tree().process_frame
+	var found := 0
+	for n in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		assert_float((n as SummonCritter).boss_scale).is_equal(0.5)
+		found += 1
+		n.queue_free()
+	assert_int(found).is_greater(0)
