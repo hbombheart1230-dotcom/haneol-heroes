@@ -41,6 +41,8 @@ static var tutorial_done: bool = false
 ## 조작 안내를 이미 본 영웅 id들 (저장): 영웅마다 처음 출전할 때 한 번 저절로 나오고, 끝내든 건너뛰든 도중에 나가든 그 영웅은 다시 안 나온다.
 ## 예전엔 이 표시가 없어 앱을 켜거나 판을 나갈 때마다 처음부터 다시 나왔다.
 static var tutorial_seen_heroes: PackedStringArray = PackedStringArray()
+## 조작 안내 화면(CoachScreen)을 봤는지 (처음 한 번, 설정 "다시 보기"가 되돌린다).
+static var coach_seen: bool = false
 ## 처음 한 번 뜨는 안내(FirstTimeTip) 중 본 것의 id들, 그리고 켬/끔.
 static var tips_seen: PackedStringArray = PackedStringArray()
 static var tips_enabled: bool = true
@@ -152,6 +154,7 @@ static func load_settings(path: String = "") -> void:
 	combo_text = bool(cfg.get_value("display", "combo_text", combo_text))
 	tutorial_enabled = bool(cfg.get_value("game", "tutorial_enabled", true))  # 값이 없으면 (처음·예전 저장) 켬
 	tutorial_seen_heroes = PackedStringArray(cfg.get_value("game", "tutorial_seen_heroes", tutorial_seen_heroes))
+	coach_seen = bool(cfg.get_value("game", "coach_seen", false))
 	tips_seen = PackedStringArray(cfg.get_value("game", "tips_seen", tips_seen))
 	tips_enabled = bool(cfg.get_value("game", "tips_enabled", true))
 	apply_audio()
@@ -186,6 +189,7 @@ static func replay_tutorial(hero: StringName) -> void:
 	if i >= 0:
 		tutorial_seen_heroes.remove_at(i)
 	tutorial_done = false
+	coach_seen = false  # 조작 안내 화면도 다시
 	tutorial_full_for = hero
 
 
@@ -207,6 +211,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("display", "combo_text", combo_text)
 	cfg.set_value("game", "tutorial_enabled", tutorial_enabled)
 	cfg.set_value("game", "tutorial_seen_heroes", tutorial_seen_heroes)
+	cfg.set_value("game", "coach_seen", coach_seen)
 	cfg.set_value("game", "tips_seen", tips_seen)
 	cfg.set_value("game", "tips_enabled", tips_enabled)
 	cfg.set_value("game", "hero_id", String(hero_id))

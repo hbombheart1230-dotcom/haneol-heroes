@@ -32,6 +32,8 @@ var _difficulty_auto: bool = false
 @export var difficulty: DifficultyCurve
 var _base_spawn := {}
 var tutorial_director: TutorialDirector
+## 조작 안내 화면(코치마크): 처음 한 번 + 설정 "다시 보기" (MainWiring이 붙인다).
+var coach_screen: CoachScreen
 ## 영웅 머리 위 한 줄 대사 (HeroLines 데이터).
 var hero_lines: HeroLineView
 ## 깨면 탕약이 나오는 물건들 (무대마다 다름).
@@ -138,6 +140,10 @@ func begin_run() -> void:
 		GameSettings.save_settings()
 		tutorial_director = TutorialDirector.new(self)
 		tutorial_director.start(shown)
+		if coach_screen and not GameSettings.coach_seen:  # 처음 한 번 조작 안내 화면 (누르면 닫히고 이어진다)
+			GameSettings.coach_seen = true
+			GameSettings.save_settings()
+			coach_screen.open()
 
 
 func _on_settings_changed() -> void:
