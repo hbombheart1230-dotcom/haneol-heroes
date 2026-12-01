@@ -19,7 +19,7 @@ static func on(e: Enemy) -> bool:
 ## 맞은 뒤 (BossPhases.on_damaged): 문턱을 넘었으면 켠다. 켰으면 true.
 static func check(e: Enemy, hp_frac: float) -> bool:
 	var d := data_of(e)
-	if d == null or on(e) or hp_frac > d.hp_frac:
+	if d == null or on(e) or hp_frac >= d.hp_frac:  # 문턱 "아래" (정확히 25%는 아직)
 		return false
 	e.set_meta(META, true)
 	if e.attack:
