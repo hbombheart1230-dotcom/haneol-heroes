@@ -51,7 +51,9 @@ func _run() -> void:
 					al += 1
 			print("[hitch] t=%.1fs dt=%.0fms wave=%s phase=%s seal_open=%s alive=%d warnings=%d" % [(Time.get_ticks_msec() - t0) / 1000.0, dt_ms, str(wv.index + 1) if wv else "-", str(wv.phase) if wv else "-", str(seal != null and seal.is_open()), al, spawner._warnings])
 		if seal and seal.is_open():
+			var tp := PerfMark.t()
 			seal.pick(0)
+			PerfMark.end("seal.pick(0)", tp)
 			continue
 		var w := spawner.waves
 		if w == null or w.phase == WaveRunner.Phase.BOSS or w.phase == WaveRunner.Phase.BOSS_WAIT:
