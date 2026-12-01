@@ -9,10 +9,34 @@ var _fired: bool = false
 var last_target: Enemy
 ## 지난 틱 영웅 자리 (처음엔 NAN → 내닫기 시작 자리): 한 틱 걸음이 속도 × delta보다 길어도 건너뛰지 않게.
 var _prev := Vector2(NAN, NAN)
-## 걸음 기운 (W1): 걸으면 차고, 가득 찬 채 내닫아 치면 센 한 방 (WalkChargeData).
+## 걸음 기운 (W1): 걸으면 차고, 가득 찬 채 내닫으면 그 내닫기가 길게 나간다 (WalkChargeData, 긴 내닫기).
 var walk := WalkCharge.new()
-## 이번 내닫아 치기가 가득 찬 기운으로 나갔는지·고른 적·그때 체력 (_on_cast가 맞힘을 확인한 뒤 쓴다).
-var _charged := {}
+var _player: Player
+
+
+## 영웅의 내닫기 시작·끝에 잇는다 (tick이 처음에 부른다, 시험에서도 바로).
+func attach(p: Player) -> void:
+	if _player == p:
+		return
+	if _player and is_instance_valid(_player):
+		_player.dash_started.disconnect(_on_dash_started)
+		_player.dash_ended.disconnect(_on_dash_ended)
+	_player = p
+	p.dash_started.connect(_on_dash_started)
+	p.dash_ended.connect(_on_dash_ended)
+
+
+## 내닫기 시작 (PlayerDash.request가 거리 배율을 정한 뒤, 첫 걸음 전): 가득 찼으면 거리를 늘린다. 백스텝은 늘리지 않는다.
+func _on_dash_started(d: Vector2) -> void:
+	var p := _player
+	if p == null or (p.dash_kind == DashDirection.Kind.BACK and p.hero and p.hero.dash_dir and p.hero.dash_dir.backstep_enabled):
+		return
+	p._dash_dk *= walk.begin_dash(p.global_position, d)
+
+
+func _on_dash_ended() -> void:
+	if _player:
+		walk.end_dash(_player.global_position)
 
 
 ## SkillCaster.tick에서 매 틱. 반환: 이번 틱에 둘째 기술을 냈으면 true.
@@ -23,8 +47,7 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	if p.is_dead():
 		walk.reset()  # 쓰러지면 기운·꼬리를 비운다 (Codex 10c0b185)
 		return false
-	if not c.skill_cast.is_connected(_on_cast):
-		c.skill_cast.connect(_on_cast)
+	attach(p)
 	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing())
 	if not p.is_dashing():
 		_fired = false
@@ -38,36 +61,14 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	if _fired or not c.is_ready(SkillCaster.Slot.DASH):
 		return false
 	var list: Array = c.enemy_source.call()
-	var cone := c.kit.dash_auto_cone_deg + (walk.data.cone_add_deg if walk.full() and c.kit.dash_auto_cone_deg > 0.0 else 0.0)
+	var cone := c.kit.dash_auto_cone_deg
 	var hit := touched(p, list, delta, c.kit.dash_auto_reach, cone, prev) if c.kit.dash_auto_needs_touch 		else ahead(p, list, c.kit.dash_auto_ahead_range, cone)
 	if hit == null:
 		return false
 	_fired = true
 	last_target = hit
-	_charged = {"on": walk.full(), "target": hit, "hp": hit.health.current}  # 기운은 실제로 맞혔다는 알림(_on_cast) 뒤에 쓴다
 	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.mult())
 	return true
-
-
-## 둘째 기술(Slot.DASH)이 끝나 맞힌 수를 알릴 때 (SkillCaster.skill_cast): 가득 찬 채 냈고 하나라도 맞혔으면 기운을 쓴다.
-## 면역 단계 등으로 피해가 0이면 기운은 그대로 남는다. 휘청은 고른 적이 실제로 피해를 입었고 잡몹일 때만 (우두머리·정예·중장병은 자세 규칙 그대로).
-func _on_cast(slot: int, hits: int) -> void:
-	if slot != SkillCaster.Slot.DASH or _charged.is_empty():
-		return
-	var ch := _charged
-	_charged = {}
-	if not ch["on"] or hits <= 0:
-		return
-	# 기술의 맞힌 수는 범위 안 대상 수일 수 있다 (순신 파도: 리팩터링 보존 집계, test_data) → 고른 적이 실제로 체력을 잃었거나
-	# 쓰러졌을 때만 쓴다. 무적·면역 단계라 피해가 0이면 기운은 남는다 (Codex 32c8c457).
-	var alive := is_instance_valid(ch["target"])
-	var e: Enemy = ch["target"] as Enemy if alive else null
-	var hurt := not alive or e.health.is_dead() or e.health.current < int(ch["hp"])
-	if not hurt:
-		return
-	walk.spend()
-	if e and walk.data.stagger_time > 0.0 and not e.health.is_dead() and not EnemyHits.is_armored(e):
-		e.reaction.add_stagger(walk.data.stagger_time)
 
 
 ## 이번 틱 내닫기 길(방금 지나온 걸음 + 다음 걸음: 지금 자리 ∓ 속도 × delta)에 닿는 첫 적. reach: 몸 둘레에 더하는 거리(px).

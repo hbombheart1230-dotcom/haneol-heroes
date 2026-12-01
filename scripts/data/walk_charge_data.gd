@@ -1,8 +1,8 @@
 class_name WalkChargeData
 extends Resource
 ## 걸음 기운 (W1, 사용자 2026-12-01 "걷기가 내닫기보다 손해라 내닫기만 함"): 내닫지 않고 걸으면 기운이 차고,
-## 가득 찬 채 내닫아 치면(DashAutoSkill) 센 한 방이 된다. 내닫기는 약하게 하지 않는다 — 걷기를 내닫기의 준비로.
-## 표시는 몸 뒤 붓 획 꼬리 (WalkChargeTail, 사용자 B안, 글자 없음). 4번 기 모으기 고리와 다른 모양, 붉은색 안 씀.
+## 가득 찬 채 내닫으면 그 내닫기가 길게 나간다 (DashAutoSkill, 긴 내닫기). 내닫기는 약하게 하지 않는다 — 걷기를 내닫기의 준비로.
+## 표시는 왼쪽 아래 내닫기 게이지의 둘째 띠 (WalkBandDrawer)와 긴 내닫기 자국 (LongDashFx). 바닥 꼬리는 끔. 붉은색 안 씀.
 
 const PATH := "res://data/feel/walk_charge.tres"
 
@@ -13,11 +13,38 @@ const PATH := "res://data/feel/walk_charge.tres"
 @export var stand_drain: float = 0.5
 @export var min_ratio: float = 0.1
 
-@export_group("가득 찬 내닫아 치기")
-## 피해 배율 (내닫기 자동 배율에 곱함), 부채꼴 더하기(도), 맞은 잡몹 휘청(초, 우두머리·정예·중장병은 없음).
+@export_group("긴 내닫기")
+## 가득 찬 채 내닫으면 그 내닫기 거리 배율 (사용자 2026-12-01 "내닫기 길어짐이 눈에 보이고 좋을 듯, 대신 확 티 나게": 1.7배),
+## 그 내닫기 동안 내닫아 치기 피해 배율 (2배 유지). 예전의 부채꼴 +80°·잡몹 휘청은 뺐다 (화면을 덜 가리게).
+## 기운은 내닫기를 시작할 때 쓴다 (맞히지 못해도 — 길어진 내닫기 자체가 보상).
+@export var dash_mult: float = 1.7
 @export var damage_mult: float = 2.0
-@export var cone_add_deg: float = 80.0
-@export var stagger_time: float = 0.4
+## 시작 순간 멈춤(실제 초, 멈춤 끔 설정이면 없음)·끝 흔들림·소리 한 겹.
+@export var start_stop: float = 0.06
+@export var start_stop_scale: float = 0.05
+@export var end_trauma: float = 0.35
+@export var sfx: StringName = &"gugak_buk"
+
+@export_group("긴 내닫기 자국")
+## 지나간 길: 먹 꼬리 굵기·금빛 줄 굵기, 먹 잔상 수·크기, 끝 먹 튐 수·크기, 남는 시간(초).
+@export var trail_width: float = 30.0
+@export var trail_core_width: float = 6.0
+@export var trail_ink: Color = Color(0.08, 0.08, 0.1, 0.85)
+@export var trail_gold: Color = Color(0.98, 0.8, 0.32, 0.6)
+@export var ghosts: int = 5
+@export var ghost_radius: float = 22.0
+@export var splash: int = 7
+@export var splash_radius: float = 7.0
+@export var trail_life: float = 0.8
+
+@export_group("게이지 띠")
+## 왼쪽 아래 내닫기 고리 줄 아래 둘째 띠 (읽기 전용): 굵기·고리 아래 간격, 바탕·차는 색·가득(금빛)·번쩍 시간.
+@export var band_width: float = 12.0
+@export var band_gap: float = 16.0
+@export var band_track: Color = Color(0.08, 0.08, 0.1, 0.55)
+@export var band_fill: Color = Color(0.97, 0.93, 0.82, 0.9)
+@export var band_full: Color = Color(0.98, 0.8, 0.32, 1.0)
+@export var band_flash: float = 0.35
 
 @export_group("붓 획 꼬리")
 ## 바닥 꼬리를 그릴지 (사용자 2026-12-01 시험판 10 "그 원 지워, 방해돼": 끔 — 기술 효과를 가렸다). 기운 셈·센 한 방은 그대로.

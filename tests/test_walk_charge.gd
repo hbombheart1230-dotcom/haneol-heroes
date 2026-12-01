@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 걸음 기운 (W1, WalkCharge·WalkChargeData·WalkChargeTail): 걸으면 차고, 서면 빠지고, 내닫는 동안은 그대로, 가득 찬 채 쓰면 센 한 방.
+## 걸음 기운 (W1, WalkCharge·WalkChargeData·WalkChargeTail): 걸으면 차고, 서면 빠지고, 내닫는 동안은 그대로, 가득 찬 채 내닫으면 긴 내닫기 (test_long_dash).
 
 const DT := 1.0 / 60.0
 
@@ -21,8 +21,7 @@ func test_default_data_is_on_and_user_values() -> void:
 	assert_bool(d.enabled).is_true()
 	assert_float(d.fill_time).is_equal_approx(0.7, 0.001)  # 사용자 결정 2026-12-01 (1.0 → 0.7, 더 자주 씀)
 	assert_float(d.damage_mult).is_equal_approx(2.0, 0.001)
-	assert_float(d.cone_add_deg).is_equal_approx(80.0, 0.001)  # 사용자 결정 (+40 → +80, 둘레 적도 맞게)
-	assert_float(d.stagger_time).is_equal_approx(0.4, 0.001)
+	assert_float(d.dash_mult).is_equal_approx(1.7, 0.001)  # 사용자 결정 2026-12-01 긴 내닫기 1.7배 (부채꼴 +80°·휘청 0.4초는 뺌: 화면을 덜 가리게)
 	assert_bool(d.glow.r > 0.8 and d.glow.g < 0.35 and d.glow.b < 0.35).is_false()  # 붉은색 아님 (적 위험 전용)
 	assert_bool(d.show_tail).is_false()  # 사용자 결정 2026-12-01 시험판 10 "그 원 지워, 방해돼" (바닥 표시 없음, 기운 셈은 그대로)
 
@@ -77,13 +76,6 @@ func test_dash_auto_skill_owns_a_walk_charge_and_ground_fx_draws_the_tail() -> v
 	fx.queue_free()
 
 
-## 가득 찬 한 방의 휘청은 잡몹만 (우두머리는 자세·면역 규칙 그대로: Enemy.stun을 바로 부르지 않는다).
-func test_charged_strike_staggers_trash_but_not_bosses() -> void:
-	var src := FileAccess.get_file_as_string("res://scripts/skills/dash_auto_skill.gd")
-	assert_bool(src.contains("hit.stun(")).is_false()
-	assert_bool(src.contains("EnemyHits.is_armored(e)")).is_true()  # 고른 적이 실제로 맞았을 때 그 적이 잡몹인지
-
-
 ## 처음 알려 주기 신호: 가득 찬 순간 한 번(다시 차면 또), 가득 찬 채 쓴 순간.
 func test_signals_for_first_time_tip() -> void:
 	var w := WalkCharge.new(_data())
@@ -98,37 +90,6 @@ func test_signals_for_first_time_tip() -> void:
 	assert_int(got["spent"]).is_equal(1)
 	_run(w, 1.1, Vector2(380, 0))
 	assert_int(got["filled"]).is_equal(2)
-
-
-func _soldier(at: Vector2) -> Enemy:
-	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
-	e.data = load("res://data/enemies/waegun_soldier.tres")
-	add_child(e)
-	e.global_position = at
-	return e
-
-
-## 기운은 실제로 맞혔다는 알림 뒤에 쓴다 (Codex 10c0b185): 맞힌 수 0이면 그대로, 1 이상이면 비움.
-## 휘청은 고른 적이 실제로 피해를 입었을 때만.
-func test_charge_spent_only_after_confirmed_hits() -> void:
-	var s := DashAutoSkill.new()
-	s.walk = WalkCharge.new(_data())
-	_run(s.walk, 1.2, Vector2(380, 0))
-	var e := _soldier(Vector2(60, 0))
-	s._charged = {"on": true, "target": e, "hp": e.health.current}
-	s._on_cast(SkillCaster.Slot.DASH, 0)  # 못 맞힘 (면역 등)
-	assert_bool(s.walk.full()).is_true()
-	s._charged = {"on": true, "target": e, "hp": e.health.current}
-	s._on_cast(SkillCaster.Slot.DASH, 3)  # 맞힌 수는 셌지만 고른 적 체력은 그대로 (무적·면역) → 쓰지 않음, 휘청 없음
-	assert_bool(s.walk.full()).is_true()
-	assert_bool(e.reaction.is_staggered()).is_false()
-	s._charged = {"on": true, "target": e, "hp": e.health.current + 10}  # 고른 적이 실제로 피해를 입음
-	s._on_cast(SkillCaster.Slot.DASH, 1)
-	assert_float(s.walk.k).is_equal(0.0)  # 실제로 체력을 잃었으니 씀
-	assert_bool(e.reaction.is_staggered()).is_true()
-	s._charged = {"on": true, "target": e, "hp": 999}
-	s._on_cast(SkillCaster.Slot.TAP, 3)  # 다른 기술 알림은 무시
-	assert_bool(s._charged.is_empty()).is_false()
 
 
 ## 쓰러짐·구역 넘기에서 비운다 (꼬리도 사라짐).
