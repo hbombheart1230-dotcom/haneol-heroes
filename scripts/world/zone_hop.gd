@@ -171,8 +171,10 @@ func _hop() -> void:
 	if run > 0.01:  # 난간 자리로 달려간다 (도움닫기)
 		_tween.tween_method(func(t: float) -> void: p.global_position = start.lerp(from, t), 0.0, 1.0, run)
 	_tween.tween_callback(func() -> void:
+		var tk := PerfMark.t()
 		_fx.takeoff(from, exit)
-		_smash_gate(from, exit))  # 난간에서 발 구를 때: 갑판 먼지·먹 튐·발 구름·바람 소리 (ZoneHopFxData)
+		_smash_gate(from, exit)
+		PerfMark.end("ZoneHop.takeoff+gate", tk))  # 난간에서 발 구를 때: 갑판 먼지·먹 튐·발 구름·바람 소리 (ZoneHopFxData)
 	_tween.tween_method(func(t: float) -> void:
 		p.global_position = from.lerp(to, t)
 		if art:
@@ -189,7 +191,9 @@ func _hop() -> void:
 			art.position.y = -cos(t * PI * 0.5) * feel.land_height
 		view.cover = clampf(1.0 - t / maxf(feel.uncover_by, 0.01), 0.0, 1.0), 0.0, 1.0, feel.land_time)
 	_tween.tween_callback(func() -> void:
+		var tl := PerfMark.t()
 		_fx.land(p.global_position, exit, get_tree())  # 큰 먹 번짐·나무 조각·흔들림·멈춤·진동·착지음과 북
+		PerfMark.end("ZoneHop.fx.land", tl)
 		_landed(p, art))
 
 
@@ -201,10 +205,12 @@ func _smash_gate(at: Vector2, dir: Vector2) -> void:
 
 ## 먹이 다 덮인 사이: 구역을 바꾸고 영웅을 내려앉을 자리 뒤 하늘로.
 func _enter(p: Player, exit: Vector2) -> void:
+	var t_all := PerfMark.t()
 	var z := plan.advance()
 	if z == null:
 		return
 	_apply(z, true)
+	PerfMark.end("ZoneHop._enter.apply", t_all)
 	ImpactFx.clear_flash(Feedback.instance)  # 걷히던 번짐이 새 구역 첫 장면에 남지 않게
 	ZoneHopFx.clear_zoom(Feedback.instance)  # 남은 줌 없이 새 구역으로
 	p.global_position = z.entry - exit * feel.land_dist
@@ -215,11 +221,17 @@ func _enter(p: Player, exit: Vector2) -> void:
 	if cam:
 		cam.position_smoothing_enabled = false  # 내려오는 동안 화면이 영웅에 붙어 있게 (착지 뒤 따라잡느라 미끄러져 보이지 않게)
 		cam.reset_smoothing()
+	var t_t := PerfMark.t()
 	view.title(z.title, feel.title_time)
+	PerfMark.end("ZoneHop.view.title", t_t)
+	var t_e := PerfMark.t()
 	entered.emit(z)
+	PerfMark.end("ZoneHop.entered.emit", t_e)
+	PerfMark.end("ZoneHop._enter", t_all)
 
 
 func _landed(p: Player, art: Node2D) -> void:
+	var t_l := PerfMark.t()
 	if art:
 		art.position.y = 0.0
 	p.halt()  # 내닫기 끝 미끄러짐이 건너뛰는 동안 남아 착지 뒤 끌고 가던 것
@@ -235,12 +247,16 @@ func _landed(p: Player, art: Node2D) -> void:
 	view.cover = 0.0
 	state = State.FIGHT
 	hopped.emit(plan.current)
+	PerfMark.end("ZoneHop._landed", t_l)
 
 
 ## 구역 입히기: 배경 색, 걸을 수 있는 곳, (넘어올 때) 남은 탄 지우기.
 func _apply(z: ZoneData, clear_shots: bool) -> void:
 	var arena := main.get_node_or_null("Arena") as Arena
+	var t0 := PerfMark.t()
 	ZoneLook.apply(arena, z, _stage)  # 구역 배 그림·소품·막는 것·빛
+	PerfMark.end("ZoneLook.apply", t0)
+	t0 = PerfMark.t()
 	if arena and arena.map:
 		_wash_layer(arena).show_wash(z.wash, arena.map.rect)
 	if arena and arena.vignette and _stage:  # 가장자리 먹 (구역마다 짙어지는 초충도 먹 번짐)
@@ -251,6 +267,8 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		gate = ZoneGate.layer(arena) if feel and feel.gate else arena.get_node_or_null(ZoneGate.NAME) as ZoneGate
 		if gate:
 			gate.show_for(z, feel.gate if feel else null, plan.next_zone() != null)
+	PerfMark.end("ZoneHop.wash+vignette+gate", t0)
+	t0 = PerfMark.t()
 	var area: PackedVector2Array = z.walk_area if z.walk_area.size() >= 3 else (_stage.walk_area if _stage else PackedVector2Array())
 	var p := _player()
 	if p:
@@ -259,6 +277,8 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		main.spawner.zone_gen += 1  # 넘기기 전 구역의 대기 부르기는 버린다 (BossCalls)
 		main.spawner.walk_area = area
 		main.spawner.boss_point = z.boss_at if z.has_boss_at else Vector2.INF  # 우두머리 자리 (한산 대장선 누각 계단 위)
+	PerfMark.end("ZoneHop.area+spawner", t0)
+	t0 = PerfMark.t()
 	if clear_shots:
 		for n in main.find_children("*", "Node2D", true, false):  # 날아가던 탄: 영웅 Projectile(Area2D)·적 EnemyArrow(Node2D, 일제 사격 포함)
 			if n is Projectile or n is EnemyArrow:
@@ -268,8 +288,11 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 				n.queue_free()
 	# 무대 장치를 이 구역 것으로 새로 (ZoneData.hazards, 비면 무대 것): 예고 중이던 포격선이 새 구역에서 터지지 않게,
 	# 첫 구역도 — ZoneLook이 막는 것을 다시 지어 엄폐 기둥이 더한 원이 지워지므로 장치를 다시 세워 원을 되살린다.
+	PerfMark.end("ZoneHop.clear_shots", t0)
+	t0 = PerfMark.t()
 	if arena and arena.hazards and _stage:
 		arena.hazards.setup(z.hazards_in(_stage))
+	PerfMark.end("ZoneHop.hazards.setup", t0)
 
 
 ## 배경 지도 바로 위 색 덮개 (지도 셰이더가 modulate를 쓰지 않아 따로 그린다): 소품·빛·적 아래.
