@@ -26,7 +26,7 @@ static func apply(build: RunBuild, n: int, g: HeroGrowth = null) -> void:
 		for slot in SLOTS:
 			var sk := h.kit.get(slot) as SkillDef
 			if sk:
-				sk.vfx_level += add
+				build._set_raw(sk, RunBuild.raw_of(sk) + add)  # 시작 단계도 패 문턱을 거친다
 
 
 ## 판 밖 성장을 모두 끈다 (시험·시뮬 준비).

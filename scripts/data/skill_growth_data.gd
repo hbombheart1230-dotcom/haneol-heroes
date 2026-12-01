@@ -4,7 +4,7 @@ extends Resource
 ## 입력은 SkillDef.vfx_level 하나. 오르는 길: 그 기술 패 한 장마다 +vfx_level_gain(보통 1), 경지 2에 모든 기술 +1 뒤 2경지마다 +1 (LevelRules).
 ## 경지 오름만으로는 2단계(금빛 고리, 1.0배)까지: 3단계(1.3배·컷인)·4단계(1.45배)는 그 기술 패를 card_gate장 골라야 열리고,
 ## 4단계는 경지 15(top_open)도 필요하다 (사용자 '다', 2026-12-01). 막힌 몫은 RunBuild가 gated()로 자른다.
-## vfx_level → 단계 (stage_from): 0 기본 · 1~2 · 3~5 · 6 이상 (판 흐름: 숨① 뒤 1단계, 숨② 뒤 2단계, 숨④ 뒤 최대 — docs/research/skill_growth.md). 단계마다 크기·입자·빛·겹·화면 상한.
+## vfx_level → 단계 (stage_from [0,1,3,6,9]): 0 기본 · 1 (1~2) · 2 (3~5) · 3 (6~8) · 4 (9 이상) (판 흐름: 숨① 뒤 1단계, 숨② 뒤 2단계, 숨④ 뒤 최대 — docs/research/skill_growth.md). 단계마다 크기·입자·빛·겹·화면 상한.
 ## 판정은 SkillDef.growth가 켜진 기술, 그림 단계는 SkillVfxData.growth가 켜진 효과에 (켜지 않은 효과는 예전 level_size 방식).
 ## 판정도 같은 비율로 (사용자 결정: 보이는 대로 맞게, 성장이 손에도) — 발동 때 hit_props 수치를 size배 한 기술 사본 (scaled_def).
 
