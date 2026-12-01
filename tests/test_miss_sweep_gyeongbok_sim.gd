@@ -6,6 +6,7 @@ const STAGE := "gyeongbokgung_1433"
 
 func after_test() -> void:
 	BossSim.reset_globals()
+	MissSweep.restore()
 
 
 func test_1_miss00(timeout := 1800000) -> void:

@@ -16,6 +16,14 @@ static var seed_count: int = int(OS.get_environment("HH_SWEEP_SEEDS")) if OS.get
 static var seed_from: int = int(OS.get_environment("HH_SWEEP_SEED_FROM")) if OS.get_environment("HH_SWEEP_SEED_FROM") != "" else 0
 ## 전장 id → 놓침 점 → 이김률 (같은 프로세스의 시험끼리 모은다).
 static var rates := {}
+## 기본은 표시도 보는 봇 (SimDodge.LEARNED). HH_LEARNED=0이면 예고 원만 보는 예전 봇 (메인 2026-12-02, 보스 세션: 경복궁이
+## 무력화 뒤 놓침 0%에도 1/8 — 돌진 옆 띠 등 표시를 안 봐서).
+static var learned: bool = OS.get_environment("HH_LEARNED") != "0"
+
+
+## 스위트가 끝나면 봇을 기본값으로 (다른 sim에 표시 보는 봇이 남지 않게).
+static func restore() -> void:
+	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") == "1"
 
 
 static func on() -> bool:
@@ -27,6 +35,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 	if not on():
 		return
 	LadderRun.STAGE = stage
+	SimDodge.LEARNED = learned  # 표시(BossMark)도 보는 봇 (사람은 표시를 본다, 메인 2026-12-02)
 	var wins := 0
 	var died: Array = []
 	var taken := 0
@@ -70,5 +79,5 @@ static func report(stage: String) -> void:
 	for p in POINTS:
 		wr.append(got.get(p, 0.0))
 		curve.append("%.0f:%.0f%%" % [p * 100.0, float(got.get(p, 0.0)) * 100.0])
-	print("[miss50] %s %s: %s | curve %s | seeds %d from %d, %s bot, grow %s" % [stage, LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
-		", ".join(curve), seed_count, seed_from, "skilled" if SimSkilled.on else "plain", str(LadderRun.GROW)])
+	print("[miss50] %s %s: %s | curve %s | seeds %d from %d, %s bot%s, grow %s" % [stage, LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
+		", ".join(curve), seed_count, seed_from, "skilled" if SimSkilled.on else "plain", " learned" if learned else "", str(LadderRun.GROW)])
