@@ -10,6 +10,10 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	# 지킴이: 기다림에 걸려 멈추면 스스로 끝낸다 (부르는 쪽 OS.execute는 막혀서 시험 시간 제한이 못 끊는다, 검토 지적).
+	create_timer(300.0, true, false, true).timeout.connect(func() -> void:
+		print("FAIL watchdog 300s")
+		quit(2))
 	_run()
 
 
