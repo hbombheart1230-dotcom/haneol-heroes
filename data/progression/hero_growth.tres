@@ -7,4 +7,4 @@ script = ExtResource("1_growth")
 hp_per = 0.0
 atk_per = 0.0
 skill_start_max = 0
-top_stage_from_points = 3
+top_stage_from_points = 9999

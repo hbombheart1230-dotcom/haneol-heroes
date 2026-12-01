@@ -17,8 +17,8 @@ const PATH := "res://data/progression/hero_growth.tres"
 @export var skill_start_max: int = 2
 ## 시작 단계가 이 이상이면 기술 맨 위 단계(5단계)가 열린다.
 @export var top_stage_from_start: int = 1
-## 0 이상이면 시작 단계 대신 점수(깬 전장 수)가 이 이상일 때 맨 위 단계가 열린다 (기술 시작 단계를 끈 뒤에도 옛 문턱 3을 지키려고).
-## -1 = 시작 단계 기준 (top_stage_from_start).
+## 0 이상이면 시작 단계 대신 점수(깬 전장 수)가 이 이상일 때 맨 위 단계가 열린다. -1 = 시작 단계 기준 (top_stage_from_start).
+## 데이터 값 9999 = 판 밖으로는 안 열림 (사용자 2026-12-01: 맨 위 단계는 판 안 경지 15에서만 — 그 열기는 판 안 쪽이 한다).
 @export var top_stage_from_points: int = -1
 ## 점수 상한 (데이터 값으로만).
 @export var max_points: int = 99

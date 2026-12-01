@@ -13,15 +13,16 @@ static func _old() -> HeroGrowth:
 	return HeroGrowth.new(HeroGrowthData.new())
 
 
-## 지금 데이터: 판 밖 성장은 꺼져 있고 (배율 1, 시작 단계 0, 한 줄에 % 없음), 맨 위 단계만 깬 전장 3부터 열린다.
+## 지금 데이터: 판 밖 성장은 꺼져 있다 (배율 1, 시작 단계 0, 한 줄에 % 없음). 맨 위 단계도 판 밖으로는 안 열린다
+## (사용자 2026-12-01: 판 안 경지 15에서만).
 func test_meta_growth_is_off() -> void:
 	var g := HeroGrowth.load_default()
 	for n in [0, 1, 4, 12]:
 		assert_float(g.hp_mult(n)).is_equal(1.0)
 		assert_float(g.damage_mult(n)).is_equal(1.0)
 		assert_int(g.skill_start(n)).is_equal(0)
-	assert_bool(g.top_stage_open(2)).is_false()
-	assert_bool(g.top_stage_open(3)).is_true()
+	for n in [0, 3, 12, 99]:
+		assert_bool(g.top_stage_open(n)).is_false()
 	assert_str(g.line(4)).is_equal("깬 전장 4")
 	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
 	var p: Player = auto_free(Player.new())
@@ -33,7 +34,7 @@ func test_meta_growth_is_off() -> void:
 	assert_int(b.hero.max_hp).is_equal(yi.max_hp)
 	assert_int(b.hero.kit.tap.vfx_level).is_equal(vfx0)
 	assert_float(HeroGrowth.run_damage_mult).is_equal(1.0)
-	assert_bool(SkillGrowthData.top_open).is_true()
+	assert_bool(SkillGrowthData.top_open).is_false()
 
 
 func after_test() -> void:
