@@ -88,6 +88,21 @@ func test_roar_heals_35_points_invulnerable_then_calls_one_elite() -> void:
 	assert_int(_elites()).is_equal(1)  # 보통은 하나뿐
 
 
+## 무적 중 받는 피해 배율(×0)이 채우기를 막지 않는다: 그 배율은 체력 애드온 NONE·KINETIC modifier라
+## heal(NONE)에도 곱해져, 첫 틱 뒤 배율이 다시 걸리면 채우기가 0이 됐다 (boss_balance 띠 시험에서 광폭 구간 ~12초).
+func test_heal_survives_the_invulnerable_damage_mult() -> void:
+	var e := _boss(0)
+	_frenzy(e)
+	var before := e.health.current
+	var t := 0.0
+	while t < 1.3:
+		t += DT
+		EnemyDamage.update_mult(e)  # 게임·시뮬은 맞을 때마다 배율을 다시 건다 (무적 = ×0)
+		BossFrenzyRoar.tick(e, DT)
+	assert_float(e._damage_mult).is_equal(0.0)  # 무적 배율이 실제로 걸렸다
+	assert_int(e.health.current - before).is_between(int(e.health.max * 0.34), int(e.health.max * 0.36))
+
+
 func test_stun_and_stagger_ignored_while_roaring() -> void:
 	var e := _boss(0)
 	e.stun(2.0)

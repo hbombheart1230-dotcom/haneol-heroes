@@ -65,7 +65,7 @@ static func tick(e: Enemy, delta: float) -> void:
 		var whole := int(r["acc"])
 		if whole > 0:
 			r["acc"] = float(r["acc"]) - whole
-			e.health.heal(whole)
+			e.health.heal(whole, 0, 1.0, HealthActionType.Enum.MEDICINE)  # NONE·KINETIC에는 받는 피해 배율(무적이면 ×0, EnemyDamage.update_mult)이 걸려 채우기가 0이 된다
 		r["left"] = float(r["left"]) - delta
 		if float(r["left"]) <= 0.0:
 			e.remove_meta(ROAR)
