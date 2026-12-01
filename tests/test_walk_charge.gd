@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 걸음 기운 (W1, WalkCharge·WalkChargeData·WalkChargeTail): 걸으면 차고, 서면 빠지고, 내닫는 동안은 그대로, 가득 찬 채 내닫으면 긴 내닫기 (test_long_dash).
+## 걸음 기운 (W1, WalkCharge·WalkChargeData·WalkChargeTail): 걸으면 차고, 서면 빠지고, 내닫는 동안은 그대로, 다 차면 긴 내닫기가 쌓이고 내닫을 때 하나씩 씀 (test_long_dash).
 
 const DT := 1.0 / 60.0
 
@@ -22,6 +22,8 @@ func test_default_data_is_on_and_user_values() -> void:
 	assert_float(d.fill_time).is_equal_approx(0.7, 0.001)  # 사용자 결정 2026-12-01 (1.0 → 0.7, 더 자주 씀)
 	assert_float(d.damage_mult).is_equal_approx(2.0, 0.001)
 	assert_float(d.dash_mult).is_equal_approx(1.7, 0.001)  # 사용자 결정 2026-12-01 긴 내닫기 1.7배 (부채꼴 +80°·휘청 0.4초는 뺌: 화면을 덜 가리게)
+	assert_int(d.max_stacks).is_equal(3)  # 메인 기본값 (녹색·최대 3·자동 사용)
+	assert_bool(d.ring_fill.g > d.ring_fill.r and d.ring_fill.g > d.ring_fill.b).is_true()  # 녹색 (주황은 붉은 적 예고와 헷갈림)
 	assert_bool(d.glow.r > 0.8 and d.glow.g < 0.35 and d.glow.b < 0.35).is_false()  # 붉은색 아님 (적 위험 전용)
 	assert_bool(d.show_tail).is_false()  # 사용자 결정 2026-12-01 시험판 10 "그 원 지워, 방해돼" (바닥 표시 없음, 기운 셈은 그대로)
 
@@ -31,20 +33,31 @@ func test_walking_fills_in_fill_time_and_standing_drains() -> void:
 	_run(w, 0.5, Vector2(380, 0))
 	assert_float(w.k).is_equal_approx(0.5, 0.03)
 	assert_bool(w.full()).is_false()
-	_run(w, 0.6, Vector2(380, 0))
+	_run(w, 0.6, Vector2(380, 0))  # 고리가 다 차면 하나 쌓이고 고리는 0부터 다시
+	assert_int(w.stacks).is_equal(1)
 	assert_bool(w.full()).is_true()
-	_run(w, 1.0, Vector2.ZERO)  # 서 있으면 초당 0.5 빠짐
-	assert_float(w.k).is_equal_approx(0.5, 0.03)
+	assert_float(w.k).is_equal_approx(0.1, 0.03)
+	_run(w, 0.2, Vector2.ZERO)  # 서 있으면 고리만 초당 0.5 빠짐, 쌓인 것은 그대로
+	assert_float(w.k).is_equal(0.0)
+	assert_int(w.stacks).is_equal(1)
+
+
+func test_stacks_cap_at_three_and_ring_stays_empty() -> void:
+	var w := WalkCharge.new(_data())
+	_run(w, 5.0, Vector2(380, 0))
+	assert_int(w.stacks).is_equal(3)
+	assert_bool(w.maxed()).is_true()
+	assert_float(w.k).is_equal(0.0)
 
 
 func test_dashing_keeps_the_charge_and_spend_resets_it() -> void:
 	var w := WalkCharge.new(_data())
 	_run(w, 1.2, Vector2(380, 0))
 	_run(w, 0.3, Vector2.ZERO, true)  # 내닫는 동안 그대로
-	assert_bool(w.full()).is_true()
+	assert_int(w.stacks).is_equal(1)
 	assert_float(w.spend()).is_equal_approx(2.0, 0.001)
-	assert_float(w.k).is_equal(0.0)
-	assert_float(w.spend()).is_equal(1.0)  # 안 찼으면 보통
+	assert_int(w.stacks).is_equal(0)
+	assert_float(w.spend()).is_equal(1.0)  # 없으면 보통
 
 
 func test_slow_drift_does_not_count_as_walking() -> void:
@@ -82,23 +95,26 @@ func test_signals_for_first_time_tip() -> void:
 	var got := {"filled": 0, "spent": 0}
 	w.filled.connect(func() -> void: got["filled"] += 1)
 	w.spent_full.connect(func() -> void: got["spent"] += 1)
-	_run(w, 2.0, Vector2(380, 0))
-	assert_int(got["filled"]).is_equal(1)  # 가득 찬 채 더 걸어도 한 번
+	_run(w, 1.1, Vector2(380, 0))
+	assert_int(got["filled"]).is_equal(1)  # 하나 쌓일 때마다 한 번
 	w.spend()
 	assert_int(got["spent"]).is_equal(1)
-	w.spend()  # 안 찼으면 신호 없음
+	w.spend()  # 없으면 신호 없음
 	assert_int(got["spent"]).is_equal(1)
-	_run(w, 1.1, Vector2(380, 0))
+	_run(w, 1.0, Vector2(380, 0))
 	assert_int(got["filled"]).is_equal(2)
 
 
-## 쓰러짐·구역 넘기에서 비운다 (꼬리도 사라짐).
+## 구역 넘기: 차던 고리만 비우고 쌓인 것은 남긴다 (벌어 둔 것). 쓰러짐: 모두 비운다.
 func test_reset_on_death_and_zone_hop() -> void:
 	var w := WalkCharge.new(_data())
-	_run(w, 1.2, Vector2(380, 0))
+	_run(w, 1.5, Vector2(380, 0))
 	w.reset()
 	assert_float(w.k).is_equal(0.0)
+	assert_int(w.stacks).is_equal(1)
+	w.reset_all()
+	assert_int(w.stacks).is_equal(0)
 	var src := FileAccess.get_file_as_string("res://scripts/world/zone_hop.gd")
 	assert_bool(src.contains("caster.dash_auto.walk.reset()")).is_true()
 	var dash := FileAccess.get_file_as_string("res://scripts/skills/dash_auto_skill.gd")
-	assert_bool(dash.contains("walk.reset()")).is_true()
+	assert_bool(dash.contains("walk.reset_all()")).is_true()

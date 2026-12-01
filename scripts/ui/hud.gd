@@ -196,7 +196,7 @@ func _draw_dash_pips() -> void:
 			if i == d.charges:
 				draw_arc(c, r * 0.9, -PI / 2, -PI / 2 + TAU * d.get_recharge_ratio(), 24, Color(st.pip_gold, 0.85), 4.0)
 	var sc := player.get_node_or_null("SkillCaster") as SkillCaster
-	WalkBandDrawer.draw(self, origin, d.max_charges, 56.0, st.pip_radius, sc.dash_auto.walk if sc and sc.dash_auto else null)  # 둘째 띠: 걸음 기운
+	WalkBandDrawer.draw(self, origin, d.max_charges, 56.0, st.pip_radius, sc.dash_auto.walk if sc and sc.dash_auto else null)  # 녹색 고리·쌓인 수: 걸음 기운
 
 
 func _draw_result() -> void:

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 긴 내닫기 (사용자 2026-12-01 "대쉬 원에 채우는 건 어때? … 그 대쉬가 길어진다", "내닫기 길어짐이 눈에 보이고 좋을 듯, 대신 확 티 나게"):
-## 걸음 기운이 가득 찬 채 내닫으면 그 내닫기가 1.7배 길게 (피해 2배 유지, 부채꼴·휘청은 뺌). 기운은 시작에 쓴다.
+## 걸어서 고리가 다 차면 긴 내닫기가 하나 쌓이고 (최대 3), 내닫을 때 하나를 써서 1.7배 길게 (피해 2배 유지, 부채꼴·휘청은 뺌).
 ## 벽·걸을 수 있는 곳 끝·이어 내닫기·백스텝·무적 시간과 맞물림, 게이지 띠 그리기.
 
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
@@ -32,7 +32,7 @@ func _skill(p: Player, full: bool) -> DashAutoSkill:
 	var s := DashAutoSkill.new()
 	s.attach(p)
 	if full:
-		for i in 120:
+		for i in 50:  # 0.83초 = 하나 쌓임 (fill_time 0.7)
 			s.walk.tick(DT, Vector2(380, 0), 380.0, false)
 	return s
 
@@ -60,7 +60,7 @@ func test_full_charge_makes_the_dash_longer_and_spends_at_start() -> void:
 	assert_bool(s.walk.full()).is_true()
 	assert_bool(b.request_dash(Vector2.RIGHT)).is_true()
 	assert_bool(s.walk.long_dash).is_true()
-	assert_float(s.walk.k).is_equal(0.0)  # 시작에 쓴다 (맞히지 못해도)
+	assert_int(s.walk.stacks).is_equal(0)  # 시작에 하나 쓴다 (맞히지 못해도)
 	assert_float(s.walk.mult()).is_equal_approx(2.0, 0.001)  # 그 내닫기의 내닫아 치기 피해 2배
 	var from := b.global_position
 	for i in 60:
@@ -152,18 +152,41 @@ class Band extends Control:
 		WalkBandDrawer.draw(self, Vector2(48, 600), 3, 56.0, 20.0, w)
 
 
-## 게이지 띠: 비었을 때·차는 중·가득(번쩍) 모두 그리기 오류 없이, 금빛은 붉은색 아님 (적 예고 전용).
+## 녹색 고리·쌓인 수 단추: 비었을 때·차는 중·쌓임(번쩍)·최대 모두 그리기 오류 없이, 붉은색 아님 (적 예고 전용).
 func test_gauge_band_draws_and_is_not_red() -> void:
 	var c: Band = auto_free(Band.new())
 	c.size = Vector2(720, 680)
 	c.w = WalkCharge.new()
 	add_child(c)
-	for k in [0.0, 0.5, 1.0]:
-		c.w.k = k
+	for st in [[0.0, 0], [0.5, 0], [0.3, 2], [0.0, 3]]:
+		c.w.k = st[0]
+		c.w.stacks = st[1]
+		c.w.since_full = 0.1
 		c.queue_redraw()
 		await get_tree().process_frame
 	var d := WalkChargeData.get_default()
-	for col: Color in [d.band_full, d.band_fill, d.trail_gold, d.trail_ink]:
+	for col: Color in [d.ring_fill, d.badge_fill, d.trail_gold, d.trail_ink]:
 		assert_bool(col.r > 0.8 and col.g < 0.35 and col.b < 0.35).is_false()
 	var hud := FileAccess.get_file_as_string("res://scripts/ui/hud.gd")
 	assert_bool(hud.contains("WalkBandDrawer.draw(")).is_true()
+
+
+## 쌓인 셋을 내닫기 셋에 하나씩: 넷째는 보통 내닫기.
+func test_three_stacks_give_three_long_dashes_then_plain() -> void:
+	var b := _player()
+	var s := _skill(b, false)
+	for i in 300:
+		s.walk.tick(DT, Vector2(380, 0), 380.0, false)
+	assert_int(s.walk.stacks).is_equal(3)
+	var longs := [0]
+	s.walk.long_started.connect(func(_a: Vector2, _d: Vector2) -> void: longs[0] += 1)
+	for i in 4:
+		b.dash.charges = b.dash.max_charges
+		b._since_dash_end = 99.0
+		assert_bool(b.request_dash(Vector2.RIGHT)).is_true()
+		for j in 30:
+			if not b.is_dashing():
+				break
+			b.global_position += b.compute_velocity(DT) * DT
+	assert_int(longs[0]).is_equal(3)
+	assert_int(s.walk.stacks).is_equal(0)

@@ -45,7 +45,7 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	if p == null or c.kit == null or not c.kit.dash_auto:
 		return false
 	if p.is_dead():
-		walk.reset()  # 쓰러지면 기운·꼬리를 비운다 (Codex 10c0b185)
+		walk.reset_all()  # 쓰러지면 고리·쌓인 긴 내닫기를 비운다 (Codex 10c0b185)
 		return false
 	attach(p)
 	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing())
