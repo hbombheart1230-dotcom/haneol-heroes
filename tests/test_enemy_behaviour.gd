@@ -177,7 +177,7 @@ func test_frog_tongue_pulls_player() -> void:
 	fr.attack.set_patterns([pulls[0]])  # 패턴 순서가 바뀌어도 혀를 고른다
 	fr.attack.aim_dir = Vector2.LEFT
 	EnemyActions.on_attack_result(fr, EnemyAttack.Result.HIT)
-	assert_float(p._recoil_vel.x).is_greater(0.0)  # 개구리(오른쪽) 쪽으로
+	assert_float(p.cc_guard._pull_vel.x).is_greater(0.0)  # 개구리(오른쪽) 쪽으로
 
 
 func test_frontal_hit_on_shield_heavy_is_reduced() -> void:
