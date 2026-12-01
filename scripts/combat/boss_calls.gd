@@ -1,10 +1,11 @@
 class_name BossCalls
 extends RefCounted
 ## 우두머리·중간 우두머리가 그 전장의 원거리 대형을 부른다 (WaveSetData.call_formation, 막판 긴장감; 신호는 외침·북·흔들림 + 들어오는 쪽 가장자리 인주 CallEdge):
-## 우두머리는 체력 boss_call_hp 문턱마다 boss_call_count 묶음 (한 번에 여러 문턱을 넘으면 마지막 문턱 몫만),
+## 우두머리는 체력 boss_call_hp 문턱마다 boss_call_count 묶음 (한 번에 여러 문턱을 넘으면 넘은 문턱 몫을 모두),
 ## 중간 우두머리 셋은 하나가 쓰러질 때마다 (남은 셋이 있으면) mid_calls까지.
-## 부르기는 판이 돌고 있고·처치 연출이 아니고·강화 고르기 중이 아니고·부른 쪽이 살아 있고 (우두머리는 단계 전환 무적이 아닐 때)
-## 동시 상한에 대형 몫이 있을 때 나온다. 아니면 call_retry초 뒤 다시 (call_tries번까지, 매번 다시 확인).
+## 부르기는 판이 돌고 있고·처치 연출이 아니고·강화 고르기 중이 아니고·부른 쪽이 살아 있고 (우두머리는 단계 전환 무적이 아닐 때) 나온다.
+## 동시 상한은 보지 않는다 (사용자 2026-12-01 시험판 9 "대형은 다 나오게": 자리가 없어 다시 시도하다 버려지던 부르기가 많았다 —
+## 화면이 붐벼도 대형은 선다). 잠깐 막히면 call_retry초 뒤 다시 (call_tries번까지, 매번 다시 확인).
 
 
 ## 맞은 뒤 (Enemy, 살아 있을 때): 우두머리 체력 문턱을 넘었으면 부른다.
@@ -19,8 +20,7 @@ static func on_damaged(e: Enemy) -> void:
 	var done := int(e.get_meta(&"boss_calls", 0))
 	var n := 0
 	while done < ws.boss_call_hp.size() and frac <= ws.boss_call_hp[done]:
-		sp.formation_counts["dropped"] += n  # 여러 문턱을 한 번에 넘으면 앞 문턱 몫은 버려진다 (기록)
-		n = ws.boss_call_count[done] if done < ws.boss_call_count.size() else 1  # 여러 문턱을 한 번에 넘으면 마지막 몫만
+		n += ws.boss_call_count[done] if done < ws.boss_call_count.size() else 1  # 여러 문턱을 한 번에 넘으면 넘은 몫을 모두
 		done += 1
 	e.set_meta(&"boss_calls", done)
 	if n > 0:
@@ -56,8 +56,7 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 	if who == null or not sp.active or _player_down(sp):  # 부른 이가 없거나 판이 끝났으면 대기 부르기도 버린다
 		sp.formation_counts["dropped"] += 1
 		return
-	var cap := sp.max_alive + (sp.waves.data.alive_cap_add if sp.waves else 0)
-	if who.phase_invuln <= 0.0 and not sp.finale_playing() and not _choosing(sp) and sp.alive_count() + sp._warnings + ws.call_formation.count <= cap:  # 아직 예고 중인 자리도 센다
+	if who.phase_invuln <= 0.0 and not sp.finale_playing() and not _choosing(sp):
 		if not state.shouted:
 			state.shouted = true
 			BossChaseDash.interrupt(who)  # 부르는 외침: 따라붙는 내닫기는 그만둔다

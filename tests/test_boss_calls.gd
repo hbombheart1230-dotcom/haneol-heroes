@@ -47,7 +47,7 @@ func test_boss_calls_formations_at_40_25_10() -> void:
 	assert_int(sp.formations.size()).is_equal(1)  # 같은 문턱은 한 번만
 	boss.health.current = roundi(boss.health.max * 0.09)
 	BossCalls.on_damaged(boss)
-	assert_int(sp.formations.size()).is_equal(3)  # 25%·10%를 한꺼번에 넘으면 마지막 문턱 몫(2)만
+	assert_int(sp.formations.size()).is_equal(4)  # 25%·10%를 한꺼번에 넘으면 넘은 몫 모두 (1 + 2, 사용자 2026-12-01 "대형은 다 나오게")
 	assert_object(sp.formations[0].data).is_same(st.waves.call_formation)
 
 
@@ -120,8 +120,8 @@ func test_no_call_during_finale() -> void:
 	assert_int(sp.formations.size()).is_equal(0)
 
 
-## Codex: 중간 우두머리 부르기가 상한에 막혀 기다리는 사이 셋이 다 쓰러지면 대형은 나오지 않는다.
-func test_mid_call_dropped_when_trio_is_gone() -> void:
+## 중간 우두머리 부르기는 동시 상한에 막히지 않는다 (사용자 2026-12-01 "대형은 다 나오게"). 셋이 다 쓰러진 뒤의 처치는 부르지 않는다.
+func test_mid_call_ignores_cap_and_needs_a_survivor() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	var trio: Array = []
@@ -131,16 +131,15 @@ func test_mid_call_dropped_when_trio_is_gone() -> void:
 	sp.waves.data.alive_cap_add = 0
 	(trio[0] as Enemy).health.current = 0
 	BossCalls.on_killed(trio[0], sp)
-	assert_int(sp.formations.size()).is_equal(0)
+	assert_int(sp.formations.size()).is_equal(1)  # 자리가 없어도 선다
 	for i in range(1, trio.size()):
 		(trio[i] as Enemy).health.current = 0
-	sp.max_alive = 40  # 자리가 나도
-	await _wait_ms(400)
-	assert_int(sp.formations.size()).is_equal(0)
+	BossCalls.on_killed(trio[trio.size() - 1], sp)
+	assert_int(sp.formations.size()).is_equal(1)  # 남은 중간 우두머리가 없으면 안 부름
 
 
-## Codex: 10%의 두 묶음은 아직 예고 중인 첫 묶음 자리까지 세어, 상한에 둘째 자리가 없으면 기다린다 (상한을 넘지 않게).
-func test_second_group_waits_for_room_counting_warnings() -> void:
+## 10%의 두 묶음은 동시 상한과 상관없이 둘 다 선다 (사용자 2026-12-01 "대형은 다 나오게": 전엔 자리를 기다리다 버려졌다).
+func test_calls_ignore_the_alive_cap() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	sp.waves.data.call_tries = 1
@@ -150,8 +149,9 @@ func test_second_group_waits_for_room_counting_warnings() -> void:
 	boss.health.current = roundi(boss.health.max * 0.09)
 	boss.set_meta(&"boss_calls", 2)  # 40·25%는 지났고 10%(두 묶음)만
 	BossCalls.on_damaged(boss)
-	assert_int(sp.formations.size()).is_equal(1)
-	assert_int(sp.alive_count() + sp._warnings).is_less_equal(sp.max_alive + sp.waves.data.alive_cap_add)
+	assert_int(sp.formations.size()).is_equal(2)
+	assert_int(sp.formation_counts["boss"]).is_equal(2)
+	assert_int(sp.formation_counts["dropped"]).is_equal(0)
 
 
 ## 부르기 신호: 대형이 들어오는 쪽 가장자리 (위·아래·왼쪽·오른쪽), 번졌다가 시간이 다 되면 0.
