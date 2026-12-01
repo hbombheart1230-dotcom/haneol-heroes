@@ -8,4 +8,14 @@ extends RefCounted
 static func summon_lines(offered: bool, used: bool, home_name: String) -> PackedStringArray:
 	if not offered or used or home_name == "":
 		return PackedStringArray()
-	return PackedStringArray(["이번엔 %s를 부르지 못했습니다" % home_name, "충전이 차면 초상을 누르세요"])
+	return PackedStringArray(["이번엔 %s%s 부르지 못했습니다" % [home_name, object_particle(home_name)], "충전이 차면 초상을 누르세요"])
+
+
+## 목적격 조사: 마지막 글자에 받침이 있으면 을, 없으면 를 (한글이 아니면 를).
+static func object_particle(word: String) -> String:
+	if word == "":
+		return "를"
+	var code := word.unicode_at(word.length() - 1)
+	if code < 0xAC00 or code > 0xD7A3:
+		return "를"
+	return "을" if (code - 0xAC00) % 28 != 0 else "를"

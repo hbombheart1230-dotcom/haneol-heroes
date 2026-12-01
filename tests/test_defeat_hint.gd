@@ -5,14 +5,24 @@ extends GdUnitTestSuite
 func test_lines_only_when_offered_and_never_used() -> void:
 	var l := DefeatHint.summon_lines(true, false, "순신")
 	assert_int(l.size()).is_equal(2)
-	assert_str(l[0]).contains("순신")
+	assert_str(l[0]).is_equal("이번엔 순신을 부르지 못했습니다")  # 받침 있음 → 을
 	assert_str(l[1]).contains("초상")
 	assert_int(DefeatHint.summon_lines(true, true, "순신").size()).is_equal(0)  # 불렀으면 없음
 	assert_int(DefeatHint.summon_lines(false, false, "순신").size()).is_equal(0)  # 원정이 아니면 없음
 	assert_int(DefeatHint.summon_lines(true, false, "").size()).is_equal(0)  # 이름을 모르면 없음
 
 
-func test_text_is_korean_without_numbers_or_red() -> void:
+func test_object_particle_follows_the_last_syllable() -> void:
+	assert_str(DefeatHint.object_particle("순신")).is_equal("을")
+	assert_str(DefeatHint.object_particle("세종")).is_equal("을")
+	assert_str(DefeatHint.object_particle("사임당")).is_equal("을")
+	assert_str(DefeatHint.object_particle("광개토")).is_equal("를")
+	assert_str(DefeatHint.object_particle("")).is_equal("를")
+	assert_str(DefeatHint.object_particle("abc")).is_equal("를")  # 한글이 아니면
+	assert_str(DefeatHint.summon_lines(true, false, "광개토")[0]).is_equal("이번엔 광개토를 부르지 못했습니다")
+
+
+func test_text_is_korean_without_numbers() -> void:
 	for line in DefeatHint.summon_lines(true, false, "세종"):
 		var w := UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		assert_float(w).override_failure_message("너무 긴 줄: %s (%d px)" % [line, w]).is_less_equal(560.0)  # 결과 판 폭 600 안
