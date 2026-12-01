@@ -202,6 +202,24 @@ func test_fully_blocked_formation_counts_as_dropped() -> void:
 	assert_int(sp.formation_counts["dropped"]).is_equal(1)
 
 
+## 줄에 선 묶음은 차례가 와도 단계 전환 무적 중이면 미룬다 (버리지 않고 무적이 끝나면 선다, Codex 2026-12-01).
+func test_queued_call_waits_out_phase_invuln() -> void:
+	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
+	var sp := _spawner("hansan_1592")
+	var boss := _enemy(sp, st.boss)
+	boss.health.current = roundi(boss.health.max * 0.09)
+	BossCalls.on_damaged(boss)  # 40·25·10% 한꺼번에: 1 + 1 + 2 = 넷, 둘 바로
+	assert_int(sp.formations.size()).is_equal(2)
+	boss.phase_invuln = 10.0  # 줄 차례가 오기 전에 단계 전환
+	sp.call_queue.tick(CallQueueData.get_default().burst_gap + 0.01)
+	assert_int(sp.formations.size()).is_equal(2)  # 무적 중: 미룸
+	assert_int(sp.call_queue.pending()).is_equal(2)
+	boss.phase_invuln = 0.0
+	sp.call_queue.tick(0.01)
+	assert_int(sp.formations.size()).is_equal(4)
+	assert_int(sp.formation_counts["dropped"]).is_equal(0)
+
+
 ## 부르기 신호: 대형이 들어오는 쪽 가장자리 (위·아래·왼쪽·오른쪽), 번졌다가 시간이 다 되면 0.
 func test_call_edge_side_and_fade() -> void:
 	assert_int(CallEdge.side_of(Vector2(30, -400))).is_equal(0)
