@@ -25,10 +25,30 @@ static func run_stage_id(m: Node) -> StringName:
 	return HeroRoute.current(stages, hero, GameSettings.hero_stages)
 
 
-## 이 영웅의 난이도 단계 = 이 영웅이 처음 이긴 전장 수 (목록 크기). 옛 저장의 hero_clears가 더 크면 그것 (갑자기 쉬워지지 않게).
+## 적 수치 단계 (DifficultyCurve) = 이번 판 전장의 지도 차례 (사용자 2026-12-01: 영웅 영구 성장을 적이 따라가지 않는다 —
+## 전엔 그 영웅이 처음 이긴 전장 수라, 많이 깬 영웅은 앞 전장을 다시 해도 적이 셌다). 같은 전장 = 같은 적. 바퀴는 세지 않는다.
 static func difficulty_tier(m: Node) -> int:
-	var hid: StringName = m.player.hero.id if m.player and m.player.hero else &""
-	return maxi(int(GameSettings.hero_clears.get(String(hid), 0)), HeroGrowth.points(GameSettings.hero_cleared, hid))
+	return map_step(m)
+
+
+## 지도 차례: 이번 판 전장이 주인 영웅 캠페인(HeroCampaign.slots)의 몇 번째 칸인지 (0부터). 누가 와도(원정) 같다.
+## 어느 캠페인에도 없으면 0.
+static func map_step(m: Object) -> int:
+	var rc: Object = m.get("run_config") if m else null
+	var st: StageTheme = rc.get("stage") if rc and "stage" in rc else null
+	return step_of(m.get("heroes") if m and "heroes" in m else [], st.id if st else &"")
+
+
+static func step_of(heroes: Array, id: StringName) -> int:
+	if id == &"":
+		return 0
+	for h in heroes:
+		var hd := h as HeroData
+		if hd and hd.campaign:
+			var i := hd.campaign.ids().find(id)
+			if i >= 0:
+				return i
+	return 0
 
 
 static func stage_by_id(m: Node, id: StringName) -> StageTheme:

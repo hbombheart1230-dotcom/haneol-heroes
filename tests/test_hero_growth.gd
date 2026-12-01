@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## 판 밖 영웅 성장 ('나' 안, 2026-11-24): 처음 깬 전장마다 체력·피해 +8%, 3전장마다 기술 시작 단계 +1 (2단계까지),
-## 시작 1단계부터 기술 맨 위(5) 단계가 열림. 적은 단계마다 그보다 조금 더 (DifficultyCurve). 점수는 깬 전장 목록 크기.
+## 시작 1단계부터 기술 맨 위(5) 단계가 열림. 점수는 깬 전장 목록 크기.
+## 적은 영웅 성장을 따라가지 않는다 (사용자 2026-12-01, 강해지는 맛): 적 수치 단계는 전장의 지도 차례 (RunPick.map_step).
 
 const CURVE := preload("res://data/difficulty/curve.tres")
 
@@ -26,14 +27,11 @@ func test_points_multipliers_and_skill_start() -> void:
 	assert_str(g.line(4)).is_equal("깬 전장 4 · 영웅 성장 +32% · 기술 1단계 시작")
 
 
-## 적이 영웅보다 조금 더 오른다: 처치 시간 비(적 체력 ÷ 영웅 피해)·맞는 피해 비(적 공격 ÷ 영웅 체력)가 1.0~1.25.
-func test_enemies_rise_a_little_more_than_the_hero() -> void:
-	var g := HeroGrowth.load_default()
-	for n in range(1, 13):
-		var kill := CURVE.hp(n) / g.damage_mult(n)
-		var hurt := CURVE.damage(n) / g.hp_mult(n)
-		assert_float(kill).override_failure_message("n=%d kill %.3f" % [n, kill]).is_between(1.0, 1.25)
-		assert_float(hurt).override_failure_message("n=%d hurt %.3f" % [n, hurt]).is_between(1.0, 1.25)
+## 적 수치 곡선의 상한 (지도 차례 단계). 예전 '적이 영웅보다 조금 더 오른다' 비교(1.0~1.25)는 사용자 결정으로 뺐다 (2026-12-01):
+## 적은 영웅 성장이 아니라 지도를 따른다.
+func test_curve_caps() -> void:
+	assert_float(CURVE.hp(0)).is_equal(1.0)
+	assert_float(CURVE.damage(0)).is_equal(1.0)
 	assert_float(CURVE.speed(30)).is_equal(1.15)
 	assert_float(CURVE.hp(99)).is_equal(CURVE.max_hp_mult)  # 상한은 데이터 값
 	assert_int(CURVE.alive_add(99)).is_equal(CURVE.max_alive_cap)

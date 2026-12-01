@@ -29,11 +29,20 @@ static func hero_of(st: StageTheme) -> String:
 	return "res://data/heroes/%s.tres" % HEROES.get(st.hero_hint, HEROES["순신"])[0]
 
 
+## 전장의 지도 차례 (RunPick.step_of, 영웅 넷의 캠페인에서).
+static func map_step_of(st: StageTheme) -> int:
+	var hs: Array = []
+	for v: Array in HEROES.values():
+		hs.append(load("res://data/heroes/%s.tres" % v[0]))
+	return RunPick.step_of(hs, st.id)
+
+
 ## 물리 프레임 하나를 기다린 뒤 판을 꾸린다 (await 필요). 이어서 run_waves를 await 없이 부른다.
 func setup_stage(st: StageTheme, s: int) -> void:
 	stage = st
 	var h: Array = HEROES.get(st.hero_hint, HEROES["순신"])
 	use_hero(hero_of(st), h[1], h[2])
+	map_step = map_step_of(st)  # 게임 StageApply와 같은 지도 차례 (똑똑함 덤)
 	_before = suite.get_children()
 	await setup(null, s)
 	obstacles = Obstacles.new()

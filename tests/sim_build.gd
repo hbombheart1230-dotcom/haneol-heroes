@@ -49,10 +49,10 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.child_entered_tree.connect(s._on_spawned)  # _ready 전에 버릇 씨앗
 	s.suite.add_child(s.spawner)
 	s.spawner.set_physics_process(false)
-	s.spawner.difficulty_level = s.level
-	s.spawner.mid_traits = MidBossTraits.for_level(s.level)
+	s.spawner.difficulty_level = s.smarts()
+	s.spawner.mid_traits = MidBossTraits.for_level(s.smarts())
 	if boss_data:
-		boss_data = BossDraw.apply(boss_data, sd, -1, s.level)  # 보통은 그대로 (뽑기 0)
+		boss_data = BossDraw.apply(boss_data, sd, -1, s.smarts())  # 보통은 그대로 (뽑기 0)
 	s.spawner.boss_data = boss_data
 	if boss_data == null:  # 물결 무대 (StageSim): 보스는 마지막 물결 뒤
 		return

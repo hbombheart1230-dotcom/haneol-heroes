@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="SmartsLadder" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/smarts_ladder.gd" id="1_ladder"]
+
+[resource]
+script = ExtResource("1_ladder")
+map_steps = PackedInt32Array(1, 2)

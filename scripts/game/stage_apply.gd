@@ -49,7 +49,7 @@ static func stage(m, st: StageTheme) -> void:
 		m.spawner.set_waves(st.waves)  # 하데스 슬라이스: 물결 모드 (데이터가 없으면 지금 방식)
 	difficulty(m, st)
 	if m.spawner:
-		m.spawner.mid_traits = MidBossTraits.for_level(MidBossTraits.level_of(m))  # 중간 우두머리 성질: 어려움 1·지옥 2 (B3). 판마다 새로 뽑음 (stage는 판 시작 때, 적이 나오기 전)
+		m.spawner.mid_traits = MidBossTraits.for_level(SmartsLadder.level_of(m))  # 중간 우두머리 성질: 똑똑함 단계 (난이도 + 지도 덤). 판마다 새로 뽑음 (stage는 판 시작 때, 적이 나오기 전)
 	if m.hud:
 		m.hud.stage = st
 
@@ -69,7 +69,7 @@ static func difficulty(m, st: StageTheme) -> void:
 	m.spawner.elite_data = m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier)  # 중간 보스면 영웅 배율 × 단계
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
-		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, BossDraw.level_of(m))
+		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m))
 	m.spawner.boss_data = m.difficulty.scaled(boss, tier)  # 영웅 배율 × 단계
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
@@ -79,10 +79,10 @@ static func difficulty(m, st: StageTheme) -> void:
 	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier)
 
 
-## 고른 난이도(RunConfig.difficulty_level)를 스포너에 넘긴다: 적 성질(Enemy.difficulty_level).
-## 보통(0)은 둘 다 꺼져 지금과 같다. 우두머리 기술 뽑기·지옥 단계는 위에서 BossDraw.level_of로 이미 읽는다.
+## 똑똑함 단계(SmartsLadder: 고른 난이도 + 지도 덤)를 스포너에 넘긴다: 적 성질(Enemy.difficulty_level).
+## 지도 첫 칸 보통(0)은 지금과 같다. 우두머리 기술 뽑기·지옥 단계도 위에서 같은 단계로 읽는다.
 static func _difficulty_level(m) -> void:
-	var level := BossDraw.level_of(m)
+	var level := SmartsLadder.level_of(m)
 	m.spawner.difficulty_level = level  # 중간 우두머리 성질은 stage()가 MidBossTraits.for_level로 따로 채운다
 
 
