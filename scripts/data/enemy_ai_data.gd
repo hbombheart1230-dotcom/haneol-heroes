@@ -96,3 +96,22 @@ extends Resource
 
 @export_group("정예 변종")
 @export var elite_affixes: Array[EliteAffixData] = []
+
+@export_group("근접 똑똑하게 (feel/melee-ai)")
+## 난이도 단계(0 보통·1 어려움·2 지옥)부터 켜진다. -1 = 끔 (예전 그대로). 수치(체력·피해·속도)는 안 건드리고 움직임만 바뀐다.
+## ㉮ 공격권 돌려주기: 공격이 한참 남은(쿨다운 token_lead초 넘게) 근접 적은 공격권을 쥐지 않는다 → 쉬는 3마리가 자리를 막지 않고 다음 적이 바로 든다.
+@export var token_return_level: int = -1
+@export var token_lead: float = 0.5
+## ㉯ 앞질러 조준: 예고 시작 때 영웅이 가던 쪽으로 속도 × 예고 시간 × lead_aim_k 만큼 앞에 겨눈다 (예고 그림은 그 자리에 그대로 뜬다). 최대 lead_aim_max px.
+@export var lead_aim_level: int = -1
+@export var lead_aim_k: float = 0.6
+@export var lead_aim_max: float = 150.0
+## ㉰ 둘러싸기: 공격권 없는 적이 제자리 맴돌지 않고 영웅이 가는 쪽 둘레로 돌아 들어간다 (영웅이 이 속도(px/s) 넘게 갈 때만).
+@export var flank_level: int = -1
+@export var flank_strafe_ratio: float = 0.85
+@export var flank_min_speed: float = 60.0
+
+
+## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
+static func on(gate: int, level: int) -> bool:
+	return gate >= 0 and level >= gate

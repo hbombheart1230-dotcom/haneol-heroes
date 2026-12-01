@@ -59,6 +59,9 @@ var first_use: Dictionary = {}
 var on_first_use: Callable
 ## 이번 예고 전체 길이 (처음 쓰는 뽑기 기술은 더 길다).
 var _windup_total: float = 0.0
+## 앞질러 조준 (EnemyAIData.lead_aim_*): Enemy가 매 틱 정한다. 0이면 지금 영웅 자리 그대로.
+var lead_k: float = 0.0
+var lead_max: float = 0.0
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -83,6 +86,11 @@ func hold(seconds: float) -> void:
 
 func is_shoot() -> bool:
 	return data.kind == EnemyAttackData.Kind.SHOOT
+
+
+## 다음 공격까지 남은 대기(쿨다운·멈춤) 초.
+func cooldown_left() -> float:
+	return maxf(_cooldown, hold_left)
 
 
 func is_busy() -> bool:
@@ -127,8 +135,10 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 			on_first_use.call(data)
 	_windup_total = _timer
 	target_point = player.global_position
+	if lead_k > 0.0 and not is_shoot():  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
+		target_point += (player.velocity * data.windup * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
-	var to_p := player.global_position - self_pos
+	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
 	_evaded = false
 	_was_inside = contains(player.global_position)

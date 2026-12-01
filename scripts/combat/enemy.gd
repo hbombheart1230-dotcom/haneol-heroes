@@ -149,6 +149,19 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 
 
+## 근접 똑똑하게 (EnemyAIData ㉮㉯㉰): 난이도·남은 쿨다운·영웅 속도를 두뇌·공격에 알린다.
+func _melee_context() -> void:
+	var p := target as Player
+	if brain:
+		brain.level = difficulty_level
+		brain.ready_in = attack.cooldown_left() if attack else 0.0
+		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
+	if attack:
+		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and brain != null and brain.melee
+		attack.lead_k = AI.lead_aim_k if on else 0.0
+		attack.lead_max = AI.lead_aim_max
+
+
 ## 이번 프레임 이동 속도. neighbors는 분리 계산용 주변 적 목록 (EnemySteer).
 func compute_velocity(neighbors: Array) -> Vector2:
 	return EnemySteer.chase(self, neighbors)
@@ -209,6 +222,7 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
+	_melee_context()
 	var chase := EnemySteer.busy(self) if busy else compute_velocity(get_tree().get_nodes_in_group(GROUP))
 	if brain:
 		brain.tick_sweep(delta)

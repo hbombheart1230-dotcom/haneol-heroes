@@ -1,0 +1,115 @@
+extends GdUnitTestSuite
+## 근접 잡몹 똑똑하게 (feel/melee-ai): ㉮ 공격권 돌려주기, ㉯ 앞질러 조준, ㉰ 둘러싸기. 모두 EnemyAIData 값으로 켜고 끔.
+
+func before_test() -> void:
+	AttackTokens.clear()
+
+
+func after_test() -> void:
+	AttackTokens.clear()
+
+
+func _ai(token: int = -1, lead: int = -1, flank: int = -1) -> EnemyAIData:
+	var ai := EnemyAIData.new()
+	ai.max_melee_tokens = 1
+	ai.token_return_level = token
+	ai.lead_aim_level = lead
+	ai.flank_level = flank
+	return ai
+
+
+func test_resting_holder_returns_token_so_next_melee_gets_in() -> void:
+	var ai := _ai(0)
+	var a := EnemyBrain.new(ai, null, 1, true)
+	var b := EnemyBrain.new(ai, null, 2, true)
+	a.steer(Vector2.RIGHT, 200.0)
+	assert_bool(AttackTokens.has(1)).is_true()
+	a.ready_in = 1.8  # 방금 쳐서 한참 쉰다
+	b.ready_in = 0.0
+	a.steer(Vector2.RIGHT, 200.0)
+	assert_bool(AttackTokens.has(1)).is_false()
+	b.steer(Vector2.RIGHT, 200.0)
+	assert_bool(AttackTokens.has(2)).is_true()  # 칠 수 있는 쪽이 든다
+
+
+func test_token_return_off_or_below_level_keeps_old_behaviour() -> void:
+	for ai in [_ai(-1), _ai(1)]:  # 끔 / 어려움부터인데 지금 보통
+		AttackTokens.clear()
+		var a := EnemyBrain.new(ai, null, 1, true)
+		var b := EnemyBrain.new(ai, null, 2, true)
+		a.steer(Vector2.RIGHT, 200.0)
+		a.ready_in = 1.8
+		a.steer(Vector2.RIGHT, 200.0)
+		assert_bool(AttackTokens.has(1)).is_true()  # 예전처럼 쥐고 있음
+		b.steer(Vector2.RIGHT, 200.0)
+		assert_bool(AttackTokens.has(2)).is_false()
+
+
+func test_lead_aim_puts_the_strike_ahead_of_a_moving_hero() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.global_position = Vector2(100, 0)
+	p.velocity = Vector2(0, 250)
+	var data := EnemyAttackData.new()
+	data.kind = EnemyAttackData.Kind.THRUST
+	data.windup = 0.6
+	var plain := EnemyAttack.new(data)
+	plain.begin_windup(Vector2.ZERO, p)
+	assert_vector(plain.target_point).is_equal(p.global_position)
+	var lead := EnemyAttack.new(data)
+	lead.lead_k = 0.6
+	lead.lead_max = 150.0
+	lead.begin_windup(Vector2.ZERO, p)
+	assert_vector(lead.target_point).is_equal(Vector2(100, 90.0))  # 250 × 0.6 × 0.6
+	assert_float(lead.aim_dir.y).is_greater(plain.aim_dir.y)  # 가던 쪽으로 기움
+	lead.lead_max = 40.0
+	var capped := EnemyAttack.new(data)
+	capped.lead_k = 0.6
+	capped.lead_max = 40.0
+	capped.begin_windup(Vector2.ZERO, p)
+	assert_float(capped.target_point.distance_to(p.global_position)).is_equal_approx(40.0, 0.001)
+	var still := EnemyAttack.new(data)
+	still.lead_k = 0.6
+	still.lead_max = 150.0
+	p.velocity = Vector2.ZERO
+	still.begin_windup(Vector2.ZERO, p)
+	assert_vector(still.target_point).is_equal(p.global_position)  # 가만히 서면 전과 같다
+
+
+func test_lead_aim_skips_shooters() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.velocity = Vector2(0, 250)
+	var data := EnemyAttackData.new()
+	data.kind = EnemyAttackData.Kind.SHOOT
+	var a := EnemyAttack.new(data)
+	a.lead_k = 0.6
+	a.lead_max = 150.0
+	a.begin_windup(Vector2(200, 0), p)
+	assert_vector(a.target_point).is_equal(p.global_position)
+
+
+func test_flankers_go_round_to_the_side_the_hero_is_heading() -> void:
+	var ai := _ai(-1, -1, 1)
+	ai.max_melee_tokens = 0  # 아무도 공격권이 없다: 고리 위 둘레 돌기
+	for hv in [Vector2(0, 200), Vector2(0, -200)]:
+		var ys := []
+		for id in [1, 2]:  # 홀짝이 달라도 영웅이 가는 쪽으로 같이 돈다
+			var b := EnemyBrain.new(ai, null, id, true)
+			b.level = 1
+			b.hero_vel = hv
+			ys.append(signf(b.steer(Vector2.RIGHT, ai.hold_radius).y))
+		assert_float(ys[0]).is_equal(ys[1])
+	var a := EnemyBrain.new(ai, null, 1, true)
+	var c := EnemyBrain.new(ai, null, 2, true)
+	a.hero_vel = Vector2(0, 200)
+	c.hero_vel = Vector2(0, 200)
+	assert_float(signf(a.steer(Vector2.RIGHT, ai.hold_radius).y)).is_not_equal(signf(c.steer(Vector2.RIGHT, ai.hold_radius).y))  # 보통(level 0)은 예전처럼 홀짝
+
+
+func test_default_data_turns_on_token_and_lead_at_normal_and_flank_at_hard() -> void:
+	var ai: EnemyAIData = load("res://data/enemies/enemy_ai.tres")
+	assert_bool(EnemyAIData.on(ai.token_return_level, 0)).is_true()
+	assert_bool(EnemyAIData.on(ai.lead_aim_level, 0)).is_true()
+	assert_bool(EnemyAIData.on(ai.flank_level, 0)).is_false()
+	assert_bool(EnemyAIData.on(ai.flank_level, 1)).is_true()
