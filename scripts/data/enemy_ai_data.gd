@@ -121,6 +121,8 @@ extends Resource
 ## 도착과 동시에 친다 (예고 그림은 도착할 자리부터 뜬다, 예고 길이는 그대로 0.6초 이상). -1 = 끔. 가벼운 근접 잡몹만 (앞질러 조준과 같은 대상).
 @export var walkup_level: int = -1
 @export var walkup_bonus: float = 70.0
+## false = 땅 내려치기(SLAM, 영웅 자리에 원) 졸병은 제외: 예고 원이 영웅 자리라 일찍 시작하면 서 있는 영웅이 그대로 맞는다 (한산 sim: 만주 졸병 피해 2배·패 0/6→2/6).
+@export var walkup_slam: bool = false
 
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).

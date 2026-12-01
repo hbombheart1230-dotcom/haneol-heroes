@@ -247,3 +247,36 @@ func test_walkup_walks_during_windup_only_for_light_melee() -> void:
 	soldier.attack.walkup_px = 60.0
 	soldier.attack.aim_dir = Vector2.RIGHT
 	assert_vector(EnemySteer.busy(soldier)).is_equal_approx(Vector2.RIGHT * 100.0, Vector2(0.01, 0.01))  # 60px ÷ 0.6초 (px/s)
+
+
+func test_walkup_skips_slam_circles_unless_enabled_and_off_means_off() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.global_position = Vector2(230, 0)
+	var slam := _thrust()
+	slam.kind = EnemyAttackData.Kind.SLAM
+	slam.radius = 80.0
+	var a := EnemyAttack.new(slam)
+	a.walkup_bonus = 70.0  # SLAM은 영웅 자리에 원이라 제외 (walkup_slam 꺼짐)
+	a.tick(0.016, Vector2.ZERO, p)
+	assert_bool(a.is_busy()).is_false()
+	var b := EnemyAttack.new(slam)
+	b.walkup_bonus = 70.0
+	b.walkup_slam = true
+	b.tick(0.016, Vector2.ZERO, p)
+	assert_bool(b.is_busy()).is_true()
+	var off := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	Enemy.AI.walkup_level = -1  # 끔
+	off._melee_context()
+	Enemy.AI.walkup_level = 0
+	assert_float(off.attack.walkup_bonus).is_equal(0.0)
+
+
+func test_walkup_creep_stops_when_the_windup_is_interrupted() -> void:
+	var soldier := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	soldier.attack.state = EnemyAttack.State.WINDUP
+	soldier.attack.walkup_px = 60.0
+	soldier.attack.aim_dir = Vector2.RIGHT
+	assert_float(EnemySteer.busy(soldier).length()).is_greater(0.0)
+	soldier.attack.cancel()  # 맞아서 예고가 끊기면 걸음도 멈춘다
+	assert_vector(EnemySteer.busy(soldier)).is_equal(Vector2.ZERO)
