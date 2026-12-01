@@ -234,7 +234,7 @@ func test_flanks_stay_in_an_open_arena() -> void:
 		m.queue_free()
 
 
-## 실제 내려앉는 거리 (Codex): 끝 미끄러짐까지, 뒤로 빠지기면 그 거리·시간 배수 — D·dk + D·dk/(T·tk)·r·G/2.
+## 실제 내려앉는 거리 (Codex): 끝 미끄러짐까지(틱 단위), 뒤로 빠지기면 그 거리·시간 배수.
 func test_dash_reach_glide_and_backstep() -> void:
 	var p: Player = auto_free(Player.new())
 	var h := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).duplicate() as HeroData
@@ -248,8 +248,9 @@ func test_dash_reach_glide_and_backstep() -> void:
 	var back := PlayerDash.reach(p, Vector2.DOWN, to_enemy)
 	var dk := h.dash_dir.backstep_dist_mult
 	var tk := h.dash_dir.backstep_time_mult
-	assert_float(side).is_equal_approx(d + d / p.dash_duration * p.dash_glide_ratio * p.dash_glide_time / 2.0, 0.01)
-	assert_float(back).is_equal_approx(d * dk + d * dk / (p.dash_duration * tk) * p.dash_glide_ratio * p.dash_glide_time / 2.0, 0.01)
+	# 틱 단위 미끄러짐은 연속 삼각형(G/2)보다 길다 (첫 틱이 줄기 전 속도 그대로) — 실제 거리와는 test_reach_matches_a_real_dash가 견준다
+	assert_float(side).is_greater(d + d / p.dash_duration * p.dash_glide_ratio * p.dash_glide_time / 2.0)
+	assert_float(back).is_greater(d * dk + d * dk / (p.dash_duration * tk) * p.dash_glide_ratio * p.dash_glide_time / 2.0)
 	assert_float(back).is_less(side)
 	p._dash_dk = dk
 	p._dash_tk = tk
@@ -316,3 +317,33 @@ func test_other_enemy_windup_blocks() -> void:
 		w.radius = 5000.0
 		o.attack.data = w
 		o.attack.state = EnemyAttack.State.WINDUP)
+
+
+## 진짜 Player를 내닫게 해 실제로 간 거리를 잰다 (Codex 재검 3): reach와 ±2px. 보통 내닫기와 뒤로 빠지기 배수 둘 다.
+func _dash_travel(back: bool) -> Array:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	p.set_physics_process(false)
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	p.compute_velocity(dt)  # 쿨타임 등 한 틱 흘림
+	assert_bool(p.request_dash(Vector2.RIGHT)).is_true()
+	if back:  # DashDirection이 뒤로 빠지기로 갈랐을 때와 같은 배수
+		p._dash_dk = 0.5
+		p._dash_tk = 0.4
+		p._dash_time_left = p.dash_duration * 0.4
+	var want := PlayerDash.reach_now(p)
+	var x := 0.0
+	for i in 90:
+		x += p.compute_velocity(dt).x * dt
+	return [x, want]
+
+
+func test_reach_matches_a_real_dash() -> void:
+	var side := _dash_travel(false)
+	assert_float(side[0]).override_failure_message("dash %.1f vs reach %.1f" % [side[0], side[1]]).is_equal_approx(side[1], 2.0)
+	var back := _dash_travel(true)
+	assert_float(back[0]).override_failure_message("backstep %.1f vs reach %.1f" % [back[0], back[1]]).is_equal_approx(back[1], 2.0)
