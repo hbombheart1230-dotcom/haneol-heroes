@@ -65,6 +65,8 @@ var _proj_hits := {}
 var _kept := {}
 
 
+var _trace: Array[String] = []  # 임시 디버그 (HH_TRACE_GAP)
+
 func _init(p_suite: Node) -> void:
 	suite = p_suite
 
@@ -175,12 +177,26 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			if last_strike >= 0.0:
 				res["gaps"].append(snappedf(t - last_strike, 0.01))
 				res["gaps_free"].append(snappedf(t - last_strike - stun_gap, 0.01))
+				if OS.get_environment("HH_TRACE_GAP") != "" and t - last_strike - stun_gap >= 7.0:  # 임시 디버그: 막힘 구간 우두머리 상태
+					print("[gap-trace] gap %.2f free %.2f at %.2f" % [t - last_strike, t - last_strike - stun_gap, t])
+					for line in _trace:
+						if float(line.split(" ")[0]) >= last_strike - 0.3:
+							print("[gap-trace] " + line)
 		if st == EnemyAttack.State.RECOVER and boss_state == EnemyAttack.State.WINDUP:
 			last_strike = t
 			stun_gap = 0.0
 			res["strikes"].append(boss.attack.data.kind)
 			res["struck"].append(boss.attack.data)
 		boss_state = st
+		if OS.get_environment("HH_TRACE_GAP") != "" and int(t * 60.0) % 15 == 0:
+			var a := boss.attack
+			_trace.append("%.2f st=%d kind=%s cd=%.2f timer=%.2f hold=%.2f phase=%d frenzy=%s stun=%s inv=%.2f hp=%.2f dist=%.0f busy=%s" % [
+				t, st, str(a.data.kind) if a and a.data else "-", a._cooldown if a else -1.0, a._timer if a else -1.0,
+				a.hold_left if a else -1.0, boss.phase_index, BossFrenzy.on(boss), boss.is_stunned(), boss.phase_invuln,
+				float(boss.health.current) / maxf(boss.health.max, 1), player.global_position.distance_to(boss.global_position),
+				str(BossStaging.of(boss).busy() if BossStaging.of(boss) and BossStaging.of(boss).has_method("busy") else "-")])
+			if _trace.size() > 60:
+				_trace.pop_front()
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
 		if boss.is_stunned():
 			res["boss_stun"] += DT
