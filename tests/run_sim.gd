@@ -92,7 +92,7 @@ func free_all() -> void:
 
 ## 많이 깬 영웅: 판 밖 성장 n (GrowthApply, 깬 전장 n개)과 난이도 단계 tier를 건다 (게임의 StageApply.difficulty와 같은 배율).
 ## setup_run(grow = true) 뒤, run_full 전에 부른다. 성장 판(growth)이 없으면 영웅 사본 없이 피해 배율·기술 단계만.
-func veteran(n: int, tier: int) -> void:
+func veteran(n: int, tier: int, g: HeroGrowth = null) -> void:
 	var curve := ResourceLoader.load("res://data/difficulty/curve.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as DifficultyCurve
 	var tab: Array[EnemyData] = []
 	for e in spawner.spawn_table:
@@ -106,7 +106,7 @@ func veteran(n: int, tier: int) -> void:
 	var h := player.hero
 	spawner.data_scaler = func(e: EnemyData) -> EnemyData: return curve.scaled(e, tier)
 	spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return curve.scaled(BossHpScale.for_hero(e, h), tier)
-	GrowthApply.apply(growth.build if growth else null, n)
+	GrowthApply.apply(growth.build if growth else null, n, g)  # g가 없으면 데이터 (지금 판 밖 성장 꺼짐)
 	_hp_prev = player.health.current
 
 
