@@ -152,8 +152,9 @@ func _hop() -> void:
 		caster.cancel_runs()  # 남은 유성 등이 새 구역에서 늦게 치지 않게
 		caster.dash_auto.walk.reset()  # 걸음 기운·꼬리도 새 구역으로 안 가져간다
 	var tc := main.get_node_or_null("TouchController") as TouchController
-	if tc:
-		tc.drop_pending_release()  # 손짓 모으기 터치 취소의 기다리던 발동이 새 구역에서 나가지 않게 (Codex 541a9e29)
+	if tc:  # 넘는 동안 TouchController가 꺼져 손 떼기를 못 받으니, 뛰기 전에 진행 중인 터치를 모두 잊는다:
+		# 넘는 중 손을 떼면 착지 뒤에도 손가락이 눌린 채로 남아 영웅이 혼자 걸었다 (시험판 10). 기다리던 취소 발동도 버린다 (Codex 541a9e29).
+		tc.cancel_all()
 	_freeze_input(true)
 	var art := p.get_node_or_null("PlayerView") as Node2D
 	var pv := art as PlayerView

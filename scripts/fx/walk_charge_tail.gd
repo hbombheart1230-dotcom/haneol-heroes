@@ -19,7 +19,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var w := _walk()
-	if w == null or not w.data.enabled or w.k <= 0.01 or player.is_dashing():
+	if w == null or not w.data.enabled or not w.data.show_tail or w.k <= 0.01 or player.is_dashing():
 		return
 	var d := w.data
 	var foot := player.global_position - global_position + Vector2(0, player.body_radius * d.foot_down)

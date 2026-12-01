@@ -136,3 +136,44 @@ func test_hop_from_the_rail_spot_still_breaks_the_gate() -> void:
 	z._freeze_input(false)
 	assert_object(got).is_same(feel.gate.broken)
 
+
+
+## 시험판 10 "지도 넘어가면 …": 넘는 동안 TouchController가 꺼져 손 떼기를 못 받는다 → 뛰기 전에 진행 중인 터치를 잊어야
+## 착지 뒤 '눌린 손가락'이 남아 영웅이 혼자 걷지 않는다 (실제 ZoneHop._hop).
+func test_hop_forgets_the_held_finger() -> void:
+	var m: _HopMain = auto_free(_HopMain.new())
+	add_child(m)
+	var p := Player.new()
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	m.add_child(p)
+	p.set_physics_process(false)
+	m.player = p
+	var tc := TouchController.new()
+	tc.name = "TouchController"
+	tc.player = p
+	m.add_child(tc)
+	var z := ZoneHop.new()
+	z.main = m
+	m.add_child(z)
+	z.set_physics_process(false)
+	var rail := Vector2(0, -900)
+	p.global_position = rail
+	var zones: Array[ZoneData] = [_zone(PackedVector2Array([rail])), _zone(PackedVector2Array([Vector2(0, -900)]))]
+	z.plan = ZonePlan.new(zones)
+	z.feel = (load("res://data/stages/zones/manchuria_hop_feel.tres") as ZoneHopFeel).duplicate() as ZoneHopFeel
+	var down := InputEventScreenTouch.new()
+	down.index = 0
+	down.position = Vector2(360, 900)
+	down.pressed = true
+	assert_bool(tc.handle_event(down, 1.0)).is_true()
+	assert_int(tc.touch_input.get_move_index()).is_equal(0)  # 손가락이 눌린 채로 뛴다
+	z.state = ZoneHop.State.AWAIT
+	z._hop()
+	var held := tc.touch_input.get_move_index()
+	if z._tween:
+		z._tween.kill()
+	z._freeze_input(false)
+	assert_int(held).override_failure_message("넘기 시작에 눌린 손가락을 잊어야 한다").is_equal(-1)
