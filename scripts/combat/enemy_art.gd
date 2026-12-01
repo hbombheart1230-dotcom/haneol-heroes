@@ -84,7 +84,10 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.WINDUP:
 		return
-	if not TellShowData.get_default().floor_visible(a, a.tell_level):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+	var ts := TellShowData.get_default()
+	if not ts.floor_visible(a, a.tell_level):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark and a.data.kind == EnemyAttackData.Kind.SLAM:
+			_slam_mark(c, e.to_local(a.target_point), ts.slam_mark_radius, a.windup_ratio())  # ④ 떨어질 자리 작은 표시
 		return
 	var k := a.windup_ratio()
 	# 공통 예고 규칙: 채움이 진해지고 (fill), 테두리는 처음부터 (edge), 맞기 직전엔 번쩍. 그림새는 TelegraphStyleData (TelegraphPaint).
@@ -106,3 +109,10 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리
 			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0)
+
+
+## ④ 가: 영웅 자리에 떨어지는 공격의 과녁 점 — 한지색 테 + 먹 점 (빨강 아님), 예고가 차오를수록 짙게.
+static func _slam_mark(c: CanvasItem, at: Vector2, r: float, k: float) -> void:
+	c.draw_circle(at, r * 1.25, Color(0.97, 0.93, 0.82, 0.35 + 0.35 * k))
+	c.draw_circle(at, r * (0.45 + 0.35 * k), Color(0.08, 0.07, 0.08, 0.55 + 0.4 * k))
+	c.draw_arc(at, r * 1.25, 0.0, TAU, 24, Color(0.08, 0.07, 0.08, 0.8), 2.0, true)

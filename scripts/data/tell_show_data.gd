@@ -17,7 +17,31 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## (다) 바닥 예고가 뜨는 마지막 구간(초).
 @export var late_window: float = 0.4
 ## 늘 바닥 예고를 보이는 공격 (EnemyAttackData.resource_scene_unique_id 또는 resource_path) — 가·다에서도.
-@export var always_floor: PackedStringArray = PackedStringArray()
+## 기본: 대장군 둘레 충격파(r250, 몸보다 훨씬 큼). 나머지는 아래 규칙으로 (build/plan/tell_body_read_list.md '남길 것').
+@export var always_floor: PackedStringArray = PackedStringArray(["Boss_shockwave"])
+
+@export_group("가·다에서도 바닥 예고를 남기는 규칙")
+## 일제 사격(volley), 예고가 이보다 짧은 공격(예고 바닥 규칙 0.6초), 사격 조준선(공중 획, 화면 밖 사수), 이 반지름 이상 충격파,
+## 당기기·묶기(맞으면 대가가 크고 길이가 몸에 안 보임).
+@export var keep_volley: bool = true
+@export var keep_below_windup: float = 0.6
+@export var keep_shoot: bool = true
+@export var keep_shockwave_radius: float = 300.0
+@export var keep_pull_root: bool = true
+
+@export_group("가: 몸짓 손질 (가일 때만, 2026-12-02 몸짓 읽기 목록)")
+## ① 가일 때 앞질러 겨누기 끔 (가벼운 잡몹이 영웅 앞 150px를 치면 바닥 원 없이는 못 읽는다).
+@export var no_lead_aim: bool = true
+## ② 공격 종류별 예고 소리 (공격에 따로 정한 windup_sfx가 없을 때만, 지금 있는 소리만): Kind 번호 → sfx 이름.
+## (EnemyAttackData.Kind 번호) 0 SLAM 북(땅 내리침), 1 SHOOT 활, 2 SHOCKWAVE 징(넓게 퍼짐), 3 CONE 칼 휘두름, 4 CHARGE 무거운 발,
+## 5 PULL 편경(줄), 6 THRUST 창.
+@export var kind_sfx: Dictionary = {0: &"gugak_buk", 1: &"e_bow", 2: &"gugak_jing", 3: &"e_swing", 4: &"e_heavy", 5: &"gugak_pyeon", 6: &"w_spear"}
+## ③ 맞기 직전 번쩍·떨림을 더 일찍(초)·세게(px) — 지금은 0.15초·3px.
+@export var flash_time: float = 0.32
+@export var shake_px: float = 5.5
+## ④ 영웅 자리에 떨어지는 공격(SLAM)은 큰 원 대신 떨어질 자리에 작은 표시 (반지름 px, 먹 점 + 한지 테).
+@export var slam_mark: bool = true
+@export var slam_mark_radius: float = 14.0
 
 static var _cached: TellShowData
 
@@ -37,9 +61,38 @@ func mode_for(level: int) -> Mode:
 
 
 func keeps_floor(d: EnemyAttackData) -> bool:
-	if d == null or always_floor.is_empty():
+	if d == null:
 		return false
-	return always_floor.has(d.resource_scene_unique_id) or always_floor.has(d.resource_path)
+	if always_floor.has(d.resource_scene_unique_id) or always_floor.has(d.resource_path):
+		return true
+	if (keep_volley and d.volley) or d.windup < keep_below_windup:
+		return true
+	if keep_shoot and d.kind == EnemyAttackData.Kind.SHOOT:
+		return true
+	if d.kind == EnemyAttackData.Kind.SHOCKWAVE and d.radius >= keep_shockwave_radius:
+		return true
+	return keep_pull_root and (d.kind == EnemyAttackData.Kind.PULL or d.root_time > 0.0)
+
+
+## 이 난이도가 '가'(바닥 예고 없음)인지 — 몸짓 손질(①~④)은 이때만.
+func no_floor(level: int) -> bool:
+	return mode_for(level) == Mode.NONE
+
+
+## ③ 맞기 직전 번쩍·떨림 시간·세기 (가가 아니면 base 그대로).
+func flash_time_for(level: int, base: float) -> float:
+	return maxf(flash_time, base) if no_floor(level) else base
+
+
+func shake_px_for(level: int, base: float) -> float:
+	return maxf(shake_px, base) if no_floor(level) and base > 0.0 else base
+
+
+## ② 예고 소리 (가이고 공격에 따로 정한 소리가 없을 때만 종류별, 아니면 빈 이름 = 지금 규칙).
+func windup_sfx_for(d: EnemyAttackData, level: int) -> StringName:
+	if not no_floor(level) or d == null or d.windup_sfx != &"":
+		return &""
+	return StringName(kind_sfx.get(int(d.kind), &""))
 
 
 ## 이 예고의 바닥 그림을 지금 그리나 (a: 예고 중인 공격, level: 그 적의 난이도).

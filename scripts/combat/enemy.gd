@@ -168,7 +168,8 @@ func _melee_context() -> void:
 	if attack:
 		attack.tell_level = difficulty_level
 		var light := plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)  # 가벼운 근접 잡몹 (앞질러 조준·접근 중 공격 준비 대상)
-		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light
+		var ts := TellShowData.get_default()
+		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light and not (ts.no_lead_aim and ts.no_floor(difficulty_level))  # ① 가에선 앞질러 겨누지 않음
 		attack.lead_k = AI.lead_aim_k if on else 0.0
 		attack.walkup_slam = AI.walkup_slam
 		attack.walkup_bonus = AI.walkup_bonus if EnemyAIData.on(AI.walkup_level, difficulty_level) and light else 0.0

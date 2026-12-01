@@ -75,3 +75,117 @@ func test_difficulty_reaches_the_attack_at_once() -> void:
 	e.set_physics_process(false)
 	e.difficulty_level = 2
 	assert_int(e.attack.tell_level).is_equal(2)
+
+
+## 몸짓 손질 ①~④는 '가'에서만: 보통·지금·다에서는 그대로.
+func test_body_cues_change_only_in_no_floor_mode() -> void:
+	var d := _rec()  # [지금, 다, 가]
+	var ai := Enemy.ai_data()
+	for level in [0, 1]:
+		assert_float(d.flash_time_for(level, ai.strike_flash_time)).is_equal(ai.strike_flash_time)
+		assert_float(d.shake_px_for(level, ai.windup_shake_px)).is_equal(ai.windup_shake_px)
+		assert_str(String(d.windup_sfx_for(HEAVY.attack, level))).is_empty()
+	assert_float(d.flash_time_for(2, ai.strike_flash_time)).is_equal(d.flash_time)  # ③ 더 일찍
+	assert_float(d.shake_px_for(2, ai.windup_shake_px)).is_equal(d.shake_px)  # ③ 더 세게
+	assert_float(d.shake_px_for(2, 0.0)).is_equal(0.0)  # 떨림을 끈 데이터면 그대로 끔
+	assert_str(String(d.windup_sfx_for(HEAVY.attack, 2))).is_equal("gugak_buk")  # ② SLAM은 북
+
+
+## ② 종류별 소리는 모두 지금 있는 소리 (소리 묶음에 있는 이름), 공격에 정한 소리가 있으면 그것.
+func test_kind_sounds_exist_and_own_sound_wins() -> void:
+	var d := _rec()
+	var bank := FileAccess.get_file_as_string("res://data/audio/sfx_bank.tres")
+	for k in d.kind_sfx:
+		assert_bool(bank.contains('&"%s": [' % String(d.kind_sfx[k]))).override_failure_message(String(d.kind_sfx[k])).is_true()
+	for k in EnemyAttackData.Kind.size():
+		assert_bool(d.kind_sfx.has(k)).is_true()
+	var own := HEAVY.attack.duplicate() as EnemyAttackData
+	own.windup_sfx = &"e_gun_windup"
+	assert_str(String(d.windup_sfx_for(own, 2))).is_empty()  # 정한 소리는 지금 규칙(play_sfx)이 낸다
+
+
+## ⑤ 가에서도 바닥 예고를 남기는 규칙: 일제 사격·짧은 예고·사격·큰 충격파·당기기·묶기·대장군 충격파.
+func test_keep_floor_rules() -> void:
+	var d := _rec()
+	var x := EnemyAttackData.new()
+	x.kind = EnemyAttackData.Kind.SLAM
+	x.windup = 1.0
+	assert_bool(d.keeps_floor(x)).is_false()
+	var cases := []
+	var v := x.duplicate() as EnemyAttackData
+	v.volley = true
+	cases.append(v)
+	var s := x.duplicate() as EnemyAttackData
+	s.windup = 0.45
+	cases.append(s)
+	var sh := x.duplicate() as EnemyAttackData
+	sh.kind = EnemyAttackData.Kind.SHOOT
+	cases.append(sh)
+	var big := x.duplicate() as EnemyAttackData
+	big.kind = EnemyAttackData.Kind.SHOCKWAVE
+	big.radius = 320.0
+	cases.append(big)
+	var pull := x.duplicate() as EnemyAttackData
+	pull.kind = EnemyAttackData.Kind.PULL
+	cases.append(pull)
+	var root := x.duplicate() as EnemyAttackData
+	root.root_time = 1.0
+	cases.append(root)
+	for c: EnemyAttackData in cases:
+		assert_bool(d.keeps_floor(c)).is_true()
+	var small := big.duplicate() as EnemyAttackData
+	small.radius = 200.0
+	assert_bool(d.keeps_floor(small)).is_false()
+	var boss := (load("res://data/enemies/boss_general.tres") as EnemyData)
+	var found := false
+	for p: EnemyAttackData in boss.patterns:
+		if p.resource_scene_unique_id == "Boss_shockwave":
+			found = d.keeps_floor(p)
+	for ph: BossPhaseData in boss.phases:
+		for p: EnemyAttackData in ph.patterns:
+			if p.resource_scene_unique_id == "Boss_shockwave":
+				found = d.keeps_floor(p)
+	assert_bool(found).is_true()
+
+
+## ① 가에서 가벼운 잡몹은 앞질러 겨누지 않는다 (어려움 다에서는 그대로).
+func test_no_lead_aim_in_no_floor_mode() -> void:
+	_rec()
+	var chaser := load("res://data/enemies/chaser.tres") as EnemyData
+	var ks := []
+	for level in [1, 2]:
+		var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
+		e.data = chaser
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		e.difficulty_level = level
+		e._melee_context()
+		ks.append(e.attack.lead_k)
+	assert_float(ks[1]).is_equal(0.0)
+	if EnemyAIData.on(Enemy.ai_data().lead_aim_level, 1):
+		assert_float(ks[0]).is_equal(Enemy.ai_data().lead_aim_k)  # 어려움(다)에서는 그대로 앞질러 겨눈다
+
+
+class Rim extends Node2D:
+	var e: Enemy
+
+	func _draw() -> void:
+		EnemyArt.telegraph_part(e, self, EnemyArt.RIM)
+
+
+## ④ 가에서 SLAM은 큰 원 대신 과녁 점을 그린다 (오류 없이).
+func test_slam_mark_draws_in_no_floor_mode() -> void:
+	_rec()
+	var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	e.data = HEAVY
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.difficulty_level = 2
+	var p: Player = auto_free(Player.new())
+	assert_bool(e.attack.begin_windup(e.global_position, p)).is_true()
+	var r: Rim = auto_free(Rim.new())
+	r.e = e
+	add_child(r)
+	r.queue_redraw()
+	await get_tree().process_frame
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy_art.gd").contains("_slam_mark(c, e.to_local(a.target_point)")).is_true()
