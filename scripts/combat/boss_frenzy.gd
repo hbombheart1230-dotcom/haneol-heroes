@@ -51,6 +51,9 @@ static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 static func tick(e: Enemy) -> void:
 	if not is_instance_valid(e) or not e.has_meta(PENDING) or e.attack == null:
 		return
+	if e.health == null or e.health.is_dead():  # 죽음 연출 동안 (공격이 끊겨 READY): 미룬 갈아 끼우기를 시체에 걸지 않는다
+		e.remove_meta(PENDING)
+		return
 	if e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():  # 이어치기 중이면 그 조합이 끝날 때까지 (진행 중인 공격 = 조합 전체)
 		return
 	var d := data_of(e)

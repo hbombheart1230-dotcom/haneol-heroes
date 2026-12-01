@@ -198,3 +198,17 @@ func test_pending_waits_for_the_combo_to_finish() -> void:
 	e.attack._chained = false
 	BossFrenzy.tick(e)
 	assert_bool(e.attack.patterns[0] != before[0]).is_true()
+
+
+## 미룬 사이 우두머리가 죽으면 (죽음 연출 동안 BossStaging이 tick을 부른다): 갈아 끼우지 않고 미룬 것을 버린다.
+func test_dead_boss_drops_the_pending_swap() -> void:
+	var e := _boss(A)
+	_windup(e)
+	BossFrenzy.check(e, 0.2)
+	var before: Array = e.attack.patterns.duplicate()
+	e.health.kill()
+	e.attack.state = EnemyAttack.State.READY
+	BossFrenzy.tick(e)
+	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
+	assert_object(e.attack.patterns[0]).is_same(before[0])
+	assert_float(e.attack.hold_left).is_equal(0.0)
