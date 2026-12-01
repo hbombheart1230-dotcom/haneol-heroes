@@ -187,7 +187,7 @@ class TrailRun extends SkillRun:
 		for en: Enemy in al:
 			mid += en.global_position
 			if skill.land_hold > 0.0:
-				en.freeze(skill.land_hold)
+				en.hold(skill.land_hold)
 		mid /= al.size()
 		if skill.land_ring > 0.0 and ctx.fx:
 			ctx.fx.add_ring(mid, skill.land_ring, maxf(skill.land_hold, 0.2), Color(0.08, 0.07, 0.12, 0.8))

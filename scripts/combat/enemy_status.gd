@@ -7,7 +7,16 @@ extends RefCounted
 
 ## 기절: 그동안 움직이지도 공격하지도 않는다. 기절에 약한 적(stun_scale 1 이상)은 예고 공격이 끊긴다.
 static func stun(e: Enemy, seconds: float) -> void:
-	var scale := e.data.stun_scale if e.data else 1.0
+	var ai := Enemy.ai_data()
+	var boss := e.data != null and e.data.is_boss
+	var scale := ai.boss_cc_scale if boss else (e.data.stun_scale if e.data else 1.0)
+	if seconds > 0.0 and scale > 0.0 and CcResist.applies(e):  # 우두머리·중간 우두머리·정예: 거듭 걸리면 점점 짧게
+		scale *= CcResist.of(e).take(EnemyAttack.now_sec(), ai)
+	if EnemyHalt.keeps_going(e):  # 우두머리 예고 중: 기절이 예고를 멈추지 않게 (EnemyAIData.boss_windup_stun_keep)
+		scale *= ai.boss_windup_stun_keep
+	if boss and e.poise and seconds > 0.0:  # 줄어서 안 걸린 몫 일부는 휘청 게이지로 (기절 영웅 개성 = 큰 틈을 빨리)
+		var lost := seconds * maxf(1.0 - scale, 0.0)
+		EnemyHits.on_poise(e, e.poise.add_gauge(lost * ai.boss_cc_to_poise * e.poise.gauge_max))
 	if seconds * scale <= 0.0:
 		return
 	e._stun_left = maxf(e._stun_left, seconds * scale)
