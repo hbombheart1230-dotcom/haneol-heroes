@@ -1,23 +1,28 @@
 extends GdUnitTestSuite
-## 걷기 이득 재기 (사용자 2026-12-01 W1 순서 ①): 같은 씨앗으로 '걷는 봇'(피할 때만 내닫음)과 '내닫는 봇'(내닫기가 가득 차면
-## 하나를 써서 가까운 적에게 내닫아 침)을 네 무대 물결에 돌려 [walk-dash] 줄로 남긴다. 판정 없음 (지금 상태를 재는 보고).
+## 걷기 이득 재기 (사용자 2026-12-01 W1): 같은 씨앗으로 봇 셋을 네 무대 물결에 돌려 [walk-dash] 줄로 남긴다 (보고, 판정은 내닫기 빈도만).
+##   walker  : 걷는 봇 — 피할 때만 내닫음
+##   dasher  : 걷다 내닫는 봇 — 내닫기가 가득 차면 하나로 가까운 적에게 (그 사이엔 걸어서 걸음 기운이 참)
+##   spammer : 내닫기만 마구 쓰는 봇 — 하나라도 있으면 바로 (핵심 질문: 걷다 내닫기가 내닫기만보다 나은가)
 ## 잴 것: 물결 깬 시각(보스 등장), 처치/분, 받은 피해, 걷는 시간 몫, 내닫기/분.
-## 접촉 피해는 끈다 (봇은 둘러싸여도 제자리라 접촉이 지나치게 크다, test_stage_sim과 같은 까닭).
-## HH_SEEDS=6이면 씨앗 여섯. 무겁다 (sim 층, 클라우드에서).
+## 접촉 피해는 끈다 (봇은 둘러싸여도 제자리라 접촉이 지나치게 크다, test_stage_sim과 같은 까닭). 무겁다 (sim 층, 클라우드에서).
 
 const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
-static var SEEDS: Array = [11, 23, 37, 41, 53, 67] if OS.get_environment("HH_SEEDS") == "6" else [11, 23, 37]
+## HH_SEEDS=6 또는 12 (만주 흔들림 확인), HH_ONLY_STAGE=<무대 id>면 그 무대만.
+static var SEEDS: Array = ([11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127] if OS.get_environment("HH_SEEDS") == "12" 	else ([11, 23, 37, 41, 53, 67] if OS.get_environment("HH_SEEDS") == "6" else [11, 23, 37]))
+static var ONLY: String = OS.get_environment("HH_ONLY_STAGE")
 
 
 func after_test() -> void:
 	BossSim.reset_globals()
 
 
-func _run(id: String, s: int, dasher: bool) -> Dictionary:
+## bot: 0 걷는 봇, 1 걷다 내닫는 봇 (가득 차면), 2 내닫기만 마구 쓰는 봇 (하나라도 있으면).
+func _run(id: String, s: int, bot: int) -> Dictionary:
 	var st := ResourceLoader.load("res://data/stages/%s.tres" % id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme
 	var sim := StageSim.new(self)
 	sim.contact = false
-	sim.dash_attack = dasher
+	sim.dash_attack = bot >= 1
+	sim.dash_spam = bot == 2
 	await sim.setup_stage(st, s)
 	var r := sim.run_waves()
 	sim.free_all()
@@ -34,11 +39,16 @@ static func line(id: String, s: int, bot: String, r: Dictionary) -> String:
 
 func test_walker_vs_dasher_report() -> void:
 	for id in STAGES:
+		if ONLY != "" and id != ONLY:
+			continue
 		for s in SEEDS:
-			var w: Dictionary = await _run(id, s, false)
+			var w: Dictionary = await _run(id, s, 0)
 			print(line(id, s, "walker", w))
-			var d: Dictionary = await _run(id, s, true)
+			var d: Dictionary = await _run(id, s, 1)
 			print(line(id, s, "dasher", d))
+			var x: Dictionary = await _run(id, s, 2)
+			print(line(id, s, "spammer", x))
 			assert_bool(w["boss"] or w["lost"] or w["time"] > 0.0).is_true()  # 판이 돌았는지만
 			var per_min := func(r: Dictionary) -> float: return float(r.get("dashes", 0)) / maxf(float(r["time"]), 0.1)
 			assert_float(per_min.call(d)).override_failure_message("%s %d" % [id, s]).is_greater_equal(per_min.call(w))  # 내닫는 봇이 더 자주 내닫는다 (판 길이가 달라 수가 아니라 분당)
+			assert_float(per_min.call(x)).override_failure_message("%s %d spam" % [id, s]).is_greater_equal(per_min.call(d) * 0.9)  # 마구 쓰는 봇이 가장 자주

@@ -26,6 +26,8 @@ var stop_now := false
 ## 내닫는 봇 (걷기 이득 재기, tests/test_walk_dash_sim.gd): 내닫기가 가득 차 있고 가장 가까운 적이 이 거리 안이면
 ## 그쪽으로 내닫아 친다 (하나는 피하기용으로 남긴다). false = 걷는 봇 (피할 때만 내닫음, 예전 그대로).
 var dash_attack := false
+## 내닫기만 마구 쓰는 봇 (dash_attack과 함께): 가득 찰 때를 기다리지 않고 하나라도 있으면 내닫는다 (걷는 틈이 거의 없음).
+var dash_spam := false
 var dash_attack_range := Vector2(130.0, 320.0)
 
 
@@ -240,7 +242,7 @@ func _count_walk(res: Dictionary) -> void:
 
 
 func _dash_attack(e: Enemy) -> void:
-	if not dash_attack or e == null or player.is_dashing() or not player.dash.is_full():
+	if not dash_attack or e == null or player.is_dashing() or not (player.dash.can_consume() if dash_spam else player.dash.is_full()):
 		return
 	var to := e.global_position - player.global_position
 	if to.length() >= dash_attack_range.x and to.length() <= dash_attack_range.y:
