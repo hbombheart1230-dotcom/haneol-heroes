@@ -40,4 +40,5 @@ func test_walker_vs_dasher_report() -> void:
 			var d: Dictionary = await _run(id, s, true)
 			print(line(id, s, "dasher", d))
 			assert_bool(w["boss"] or w["lost"] or w["time"] > 0.0).is_true()  # 판이 돌았는지만
-			assert_bool(int(d.get("dashes", 0)) >= int(w.get("dashes", 0))).override_failure_message("%s %d" % [id, s]).is_true()  # 내닫는 봇이 더 내닫는다
+			var per_min := func(r: Dictionary) -> float: return float(r.get("dashes", 0)) / maxf(float(r["time"]), 0.1)
+			assert_float(per_min.call(d)).override_failure_message("%s %d" % [id, s]).is_greater_equal(per_min.call(w))  # 내닫는 봇이 더 자주 내닫는다 (판 길이가 달라 수가 아니라 분당)
