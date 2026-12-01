@@ -6,6 +6,9 @@ const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochung
 ## 씨앗 셋 (정예 변종·등장 자리가 달라진다): 길이는 세 판 평균으로 비교.
 ## HH_SEEDS=6이면 씨앗 여섯 (균형 확정용 재기).
 static var SEEDS: Array = [11, 23, 37, 41, 53, 67] if OS.get_environment("HH_SEEDS") == "6" else [11, 23, 37]
+## 길이 비교(test_stage_length_and_damage_match_hansan)는 늘 씨앗 여섯 (메인 2026-12-01: 셋으로는 초충도가 씨앗 따라 ±5초 흔들려
+## 한도 ×1.35에 들락날락 — 잣대는 그대로, 측정만 안정). 무거우니 클라우드에서만 (sim 시험).
+const MEAN_SEEDS := [11, 23, 37, 41, 53, 67]
 var _runs := {}
 
 
@@ -62,7 +65,7 @@ func test_hero_survives_contact_on_most_seeds() -> void:
 
 
 ## 무대 길이·받는 예고 공격 피해가 한산과 비슷하다 (물결만, 보스 전까지, 접촉 피해 빼고).
-func test_stage_length_and_damage_match_hansan() -> void:
+func test_stage_length_and_damage_match_hansan(timeout := 1800000) -> void:
 	var base: Array = await _mean("hansan_1592")
 	for id in STAGES.slice(1):
 		var m: Array = await _mean(id)
@@ -78,11 +81,11 @@ func _mean(id: String) -> Array:
 	var hp := float((load(StageSim.hero_of(load("res://data/stages/%s.tres" % id))) as HeroData).max_hp)
 	var t := 0.0
 	var d := 0.0
-	for s in SEEDS:
+	for s in MEAN_SEEDS:
 		var r: Dictionary = await _run(id, s, false)
 		t += _wave_time(r) - maxf(r["mid_time"], 0.0) if r["boss"] else 300.0
 		d += r["damage"] / hp
-	return [t / SEEDS.size(), d / SEEDS.size()]
+	return [t / MEAN_SEEDS.size(), d / MEAN_SEEDS.size()]
 
 
 ## 길이는 1~4물결이 끝난 때까지 잰다: 한산은 배 옮기기로 6물결이지만 다른 세 전장은 4물결 구조라
