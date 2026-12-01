@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="2_bug"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"shout"
+trigger_range = 600.0
+windup = 0.9
+radius = 0.0
+bypass_cap = true
+damage = 0
+cooldown = 4.0
+recovery = 0.5
+spawn_on_strike = ExtResource("2_bug")
+spawn_cap = 2
+spawn_count = 2
+spawn_gap = 220.0
+spawn_arc = 140.0
+draw_name = "벌레 떼 부르기"
+draw_tags = PackedStringArray("summon")

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="Ch3"]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"run"
+trigger_range = 300.0
+windup = 0.8
+length = 460.0
+width = 110.0
+bypass_cap = true
+damage = 20
+cooldown = 3.4
+recovery = 1.6
+miss_overshoot = 60.0
+miss_recovery = 1.5
+chain_repeat = true
+
+[sub_resource type="Resource" id="Ch2"]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"run"
+trigger_range = 300.0
+windup = 0.8
+length = 460.0
+width = 110.0
+bypass_cap = true
+damage = 20
+cooldown = 3.4
+recovery = 0.4
+miss_overshoot = 60.0
+miss_recovery = 1.5
+chain_repeat = true
+follow_up = SubResource("Ch3")
+follow_gap = 0.5
+
+[resource]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"run"
+trigger_range = 300.0
+windup = 0.9
+length = 460.0
+width = 110.0
+bypass_cap = true
+damage = 20
+cooldown = 3.4
+recovery = 0.4
+miss_overshoot = 60.0
+miss_recovery = 1.5
+chain_repeat = true
+follow_up = SubResource("Ch2")
+follow_gap = 0.5
+draw_name = "징 울려 3연 돌진"
+draw_tags = PackedStringArray("charge")

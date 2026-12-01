@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="Shot3"]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 560.0
+windup = 0.8
+bypass_cap = true
+damage = 12
+cooldown = 2.4
+recovery = 1.2
+projectile_speed = 780.0
+projectile_range = 700.0
+projectile_radius = 14.0
+chain_repeat = true
+
+[sub_resource type="Resource" id="Shot2"]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 560.0
+windup = 0.8
+bypass_cap = true
+damage = 12
+cooldown = 2.4
+recovery = 0.2
+projectile_speed = 780.0
+projectile_range = 700.0
+projectile_radius = 14.0
+chain_repeat = true
+follow_up = SubResource("Shot3")
+follow_gap = 0.2
+
+[resource]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 560.0
+windup = 0.9
+bypass_cap = true
+damage = 12
+cooldown = 2.4
+recovery = 0.2
+projectile_speed = 780.0
+projectile_range = 700.0
+projectile_radius = 14.0
+min_range = 280.0
+chain_repeat = true
+follow_up = SubResource("Shot2")
+follow_gap = 0.2
+kite_while_aiming = 0.8
+draw_name = "활 3연사"
+draw_tags = PackedStringArray("ranged")

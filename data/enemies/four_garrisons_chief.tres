@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-; 우두머리 자리: 여진 추장 (직함, 새 모델 아직 안 받음). 모습·기술은 한산 장수 것을 임시로 빌림.
+; 우두머리 자리: 여진 추장 (직함, 새 모델 아직 안 받음). 모습은 한산 장수 것을 임시로 빌림. 기술은 boss_skills.md 6장 (바탕 장치 쌍칼 회오리 + 묶음 four_garrisons_pool).
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/waegun_commander/waegun_commander.tres" id="3_sheet"]
@@ -11,270 +11,207 @@
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_flag.tres" id="8_flag"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
-[ext_resource type="Resource" path="res://data/enemies/draw/hansan_pool.tres" id="draw_pool"]
+[ext_resource type="Resource" path="res://data/enemies/draw/four_garrisons_pool.tres" id="draw_pool"]
 
-[sub_resource type="Resource" id="Boss_charge_follow"]
+[sub_resource type="Resource" id="Fg_cut_follow"]
 script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-trigger_range = 300.0
-windup = 0.9
-length = 460.0
-width = 110.0
-miss_overshoot = 60.0
-miss_recovery = 1.7
-damage = 25
-cooldown = 2.0
-recovery = 1.4
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 120.0
 bypass_cap = true
-
-[sub_resource type="Resource" id="Boss_shock_follow"]
-script = ExtResource("2_attack")
-kind = 2
-anim = &"slam"
-trigger_range = 260.0
-windup = 0.9
-radius = 250.0
 damage = 20
+cooldown = 1.8
+recovery = 1.0
+
+[sub_resource type="Resource" id="Fg_leap_follow"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 300.0
+windup = 0.95
+radius = 110.0
+bypass_cap = true
+damage = 25
 cooldown = 2.0
 recovery = 1.3
-bypass_cap = true
 
-[sub_resource type="Resource" id="Boss_cone"]
+[sub_resource type="Resource" id="Fg_whirl_follow"]
 script = ExtResource("2_attack")
-kind = 3
-anim = &"attack2"
-trigger_range = 220.0
-windup = 0.85
-radius = 240.0
-angle_degrees = 110.0
-damage = 20
-cooldown = 1.6
-recovery = 0.9
+kind = 2
+anim = &"attack"
+trigger_range = 230.0
+windup = 0.9
+radius = 190.0
 bypass_cap = true
+damage = 16
+cooldown = 3.0
+recovery = 1.0
+push_distance = 220.0
+pull_time = 0.3
+draw_tags = PackedStringArray("control", "push")
 
-[sub_resource type="Resource" id="Boss_charge"]
+[sub_resource type="Resource" id="Fg_charge_follow"]
 script = ExtResource("2_attack")
 kind = 4
-anim = &"charge"
+anim = &"run"
 trigger_range = 300.0
 windup = 0.9
 length = 460.0
 width = 110.0
-miss_overshoot = 60.0
-miss_recovery = 1.5
-damage = 25
-cooldown = 1.8
-recovery = 1.1
 bypass_cap = true
-
-[sub_resource type="Resource" id="Boss_shockwave"]
-script = ExtResource("2_attack")
-kind = 2
-anim = &"slam"
-trigger_range = 260.0
-windup = 1.0
-radius = 250.0
 damage = 20
-cooldown = 1.7
-recovery = 0.9
-bypass_cap = true
+cooldown = 2.0
+recovery = 1.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
 
-[sub_resource type="Resource" id="Boss_cone_combo"]
+[sub_resource type="Resource" id="Fg_cut"]
 script = ExtResource("2_attack")
 kind = 3
-anim = &"attack2"
+anim = &"attack"
 trigger_range = 220.0
 windup = 0.85
-radius = 240.0
-angle_degrees = 110.0
+radius = 230.0
+angle_degrees = 120.0
+bypass_cap = true
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+
+[sub_resource type="Resource" id="Fg_cut_combo"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 120.0
+bypass_cap = true
 damage = 20
 cooldown = 1.6
 recovery = 0.35
-bypass_cap = true
-follow_up = SubResource("Boss_charge_follow")
+follow_up = SubResource("Fg_leap_follow")
 follow_gap = 0.35
 
-[sub_resource type="Resource" id="Boss_charge_combo"]
+[sub_resource type="Resource" id="Fg_leap"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 300.0
+windup = 0.95
+radius = 110.0
+bypass_cap = true
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+
+[sub_resource type="Resource" id="Fg_charge"]
 script = ExtResource("2_attack")
 kind = 4
-anim = &"charge"
+anim = &"run"
 trigger_range = 300.0
 windup = 0.9
 length = 460.0
 width = 110.0
-damage = 25
-cooldown = 1.8
-recovery = 0.4
 bypass_cap = true
-follow_up = SubResource("Boss_shock_follow")
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+miss_overshoot = 80.0
+miss_recovery = 0.8
+
+[sub_resource type="Resource" id="Fg_charge_combo"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 300.0
+windup = 0.9
+length = 460.0
+width = 110.0
+bypass_cap = true
+damage = 20
+cooldown = 2.0
+recovery = 0.35
+miss_overshoot = 80.0
+miss_recovery = 0.8
+follow_up = SubResource("Fg_whirl_follow")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Fg_charge_cut"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 300.0
+windup = 0.9
+length = 460.0
+width = 110.0
+bypass_cap = true
+damage = 20
+cooldown = 2.0
+recovery = 0.35
+miss_overshoot = 80.0
+miss_recovery = 0.8
+follow_up = SubResource("Fg_cut_follow")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Fg_whirl"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+trigger_range = 230.0
+windup = 0.9
+radius = 190.0
+bypass_cap = true
+damage = 16
+cooldown = 3.0
+recovery = 0.5
+push_distance = 220.0
+pull_time = 0.3
+draw_tags = PackedStringArray("control", "push")
+
+[sub_resource type="Resource" id="Fg_whirl_combo"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+trigger_range = 230.0
+windup = 0.9
+radius = 190.0
+bypass_cap = true
+damage = 16
+cooldown = 3.0
+recovery = 0.4
+push_distance = 220.0
+pull_time = 0.3
+draw_tags = PackedStringArray("control", "push")
+follow_up = SubResource("Fg_charge_follow")
 follow_gap = 0.4
 
-[sub_resource type="Resource" id="Boss_flag"]
+[sub_resource type="Resource" id="Fg_hell_whirl"]
 script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
-trigger_range = 420.0
-windup = 1.0
-radius = 150.0
-damage = 10
-cooldown = 2.0
-recovery = 1.0
-bypass_cap = true
-spawn_on_strike = ExtResource("8_flag")
-spawn_cap = 2
-
-[sub_resource type="Resource" id="Boss_far_charge"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-trigger_range = 620.0
-windup = 0.9
-length = 620.0
-width = 110.0
-miss_overshoot = 60.0
-miss_recovery = 1.5
-damage = 25
-cooldown = 1.8
-recovery = 1.2
-bypass_cap = true
-min_range = 320.0
-
-[sub_resource type="Resource" id="Boss_charge3c"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-trigger_range = 400.0
-windup = 0.8
-length = 460.0
-width = 110.0
-miss_overshoot = 60.0
-miss_recovery = 1.8
-damage = 20
-cooldown = 2.0
-recovery = 1.6
-bypass_cap = true
-chain_repeat = true
-
-[sub_resource type="Resource" id="Boss_charge3b"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-trigger_range = 400.0
-windup = 0.8
-length = 460.0
-width = 110.0
-damage = 20
-cooldown = 2.0
-recovery = 0.4
-bypass_cap = true
-chain_repeat = true
-follow_up = SubResource("Boss_charge3c")
-follow_gap = 0.5
-
-[sub_resource type="Resource" id="Boss_charge3a"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-trigger_range = 400.0
-windup = 0.9
-length = 460.0
-width = 110.0
-damage = 20
-cooldown = 2.0
-recovery = 0.4
-bypass_cap = true
-chain_repeat = true
-follow_up = SubResource("Boss_charge3b")
-follow_gap = 0.5
-
-[sub_resource type="Resource" id="Boss_hook_cut"]
-script = ExtResource("2_attack")
-kind = 3
-anim = &"attack2"
-trigger_range = 260.0
-windup = 0.85
-radius = 240.0
-angle_degrees = 110.0
-damage = 20
-cooldown = 1.8
-recovery = 0.9
-bypass_cap = true
-
-[sub_resource type="Resource" id="Boss_hook_combo"]
-script = ExtResource("2_attack")
-kind = 5
+kind = 2
 anim = &"attack"
-trigger_range = 480.0
+trigger_range = 230.0
 windup = 0.9
-length = 480.0
-width = 70.0
-damage = 12
-cooldown = 1.8
-recovery = 0.6
+radius = 190.0
 bypass_cap = true
-min_range = 280.0
-follow_up = SubResource("Boss_hook_cut")
-follow_gap = 0.3
-pull_distance = 220.0
-pull_time = 0.3
-
-[sub_resource type="Resource" id="Boss_hook"]
-script = ExtResource("2_attack")
-kind = 5
-anim = &"attack"
-trigger_range = 480.0
-windup = 0.9
-length = 480.0
-width = 70.0
-damage = 12
-cooldown = 1.8
-recovery = 1.0
-bypass_cap = true
-min_range = 280.0
-pull_distance = 220.0
-pull_time = 0.3
-
-[sub_resource type="Resource" id="Boss_far_charge_combo"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-trigger_range = 620.0
-windup = 0.9
-length = 620.0
-width = 110.0
-miss_overshoot = 60.0
-miss_recovery = 1.5
-damage = 25
-cooldown = 1.8
+damage = 16
+cooldown = 3.0
 recovery = 0.4
-bypass_cap = true
-min_range = 320.0
-follow_up = SubResource("Boss_shock_follow")
+push_distance = 220.0
+pull_time = 0.3
+draw_tags = PackedStringArray("control", "push")
+follow_up = SubResource("Fg_charge_cut")
 follow_gap = 0.4
-
-[sub_resource type="Resource" id="Boss_lunge"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-trigger_range = 200.0
-windup = 0.8
-length = 260.0
-width = 100.0
-miss_overshoot = 30.0
-miss_recovery = 1.2
-damage = 20
-cooldown = 1.8
-recovery = 1.0
-bypass_cap = true
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge"), SubResource("Boss_hook_combo"), SubResource("Boss_lunge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fg_cut"), SubResource("Fg_leap"), SubResource("Fg_charge_combo"), SubResource("Fg_whirl")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
 seal_label = "진격!"
@@ -284,7 +221,7 @@ seal_art = ExtResource("art_boss_phase_seal_1")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge_combo"), SubResource("Boss_hook_combo"), SubResource("Boss_lunge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fg_cut_combo"), SubResource("Fg_leap"), SubResource("Fg_charge"), SubResource("Fg_whirl_combo")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
@@ -293,25 +230,10 @@ stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 seal_art = ExtResource("art_boss_phase_seal_1")
 
-[sub_resource type="Resource" id="Boss_hell_cone"]
-script = ExtResource("2_attack")
-kind = 3
-anim = &"attack2"
-trigger_range = 220.0
-windup = 0.85
-radius = 240.0
-angle_degrees = 110.0
-damage = 20
-cooldown = 1.8
-recovery = 0.35
-bypass_cap = true
-follow_up = SubResource("Boss_charge_combo")
-follow_gap = 0.35
-
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.15
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_hell_cone"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_hook")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fg_hell_whirl"), SubResource("Fg_cut_combo"), SubResource("Fg_leap"), SubResource("Fg_charge")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "끝장내라!"
@@ -321,7 +243,7 @@ seal_art = ExtResource("art_boss_phase_seal_1")
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
-smarts_follow = SubResource("Boss_shock_follow")
+smarts_follow = SubResource("Fg_cut_follow")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
@@ -353,7 +275,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone"), SubResource("Boss_charge"), SubResource("Boss_far_charge"), SubResource("Boss_hook"), SubResource("Boss_lunge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fg_cut"), SubResource("Fg_leap"), SubResource("Fg_charge"), SubResource("Fg_whirl")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {

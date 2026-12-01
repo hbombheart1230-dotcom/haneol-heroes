@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 0.5 명량·노량 우두머리 기술 (boss_skills.md 1·2장): 바탕 장치 + 뽑기 넷.
+## 0.5 우두머리 여덟 기술 (boss_skills.md 1~8장): 바탕 장치 + 뽑기 넷.
 ## 보통은 바탕 장치(고정), 어려움부터 묶음에서 뽑는다. 예고는 모두 0.65초 이상, 제어는 0.8초 이상.
 
 const BOSSES := {
@@ -14,6 +14,42 @@ const BOSSES := {
 		"base": "Sh_mud",
 		"base_tag": "field",
 		"skills": ["powder_jars", "gunner_ring", "rope_drag", "tower_leap"],
+	},
+	"yodong_murongxi": {
+		"pool": "yodong_pool",
+		"base": "Yo_stones",
+		"base_tag": "multi",
+		"skills": ["iron_hook", "rider_charges", "frozen_stones", "ladder_shields"],
+	},
+	"silla_relief_chief": {
+		"pool": "silla_relief_pool",
+		"base": "Si_shields",
+		"base_tag": "wall",
+		"skills": ["arrow_rain", "gong_charges", "ford_mud", "vine_snare"],
+	},
+	"tsushima_pirate_chief": {
+		"pool": "tsushima_pool",
+		"base": "Ts_ambush",
+		"base_tag": "summon",
+		"skills": ["powder_jars", "chain_snare", "hook_pull", "boulder_roll"],
+	},
+	"four_garrisons_chief": {
+		"pool": "four_garrisons_pool",
+		"base": "Fg_whirl",
+		"base_tag": "push",
+		"skills": ["hounds", "log_roll", "snow_ground", "bow_volley"],
+	},
+	"chochungdo2_mantis": {
+		"pool": "chochungdo2_pool",
+		"base": "Ma_grab",
+		"base_tag": "root",
+		"skills": ["leaf_sweep", "wing_threat", "grass_pounces", "bug_swarm"],
+	},
+	"mukpodo_squirrel": {
+		"pool": "mukpodo_pool",
+		"base": "Sq_grapes",
+		"base_tag": "multi",
+		"skills": ["vine_drag", "squirrel_pack", "vine_pounces", "acorn_scatter"],
 	},
 }
 
@@ -84,7 +120,8 @@ func test_base_mechanism_in_every_phase_and_tagged() -> void:
 		assert_object(base).override_failure_message(id).is_not_null()
 		assert_str(base.draw_name).is_empty()  # 바탕 장치는 뽑기 기술로 치지 않는다
 		assert_bool(b["base_tag"] in base.draw_tags).is_true()
-		assert_object(_find((d.phases[0] as BossPhaseData).patterns, b["base"])).is_not_null()
+		var mid := (d.phases[0] as BossPhaseData).patterns
+		assert_bool(_find(mid, b["base"]) != null or _find(mid, b["base"] + "_combo") != null).override_failure_message("%s 2단계 장치" % id).is_true()
 		var late := _find((d.phases[1] as BossPhaseData).patterns, b["base"] + "_combo")
 		assert_object(late).override_failure_message("%s 3단계 장치 뒤 따라치기" % id).is_not_null()
 		assert_int(int(late.follow_up.kind)).is_not_equal(int(late.kind))
