@@ -59,4 +59,4 @@ func _stage(id: String) -> void:
 		print("[formations] %s %s: wave %d/%d, boss %d/%d (reached boss %d), mid %d/%d, dropped %d, retry %d" % [id,
 			"dodge" if miss == 0.0 else "sloppy", sum["wave"], wave_plan * SEEDS.size(), sum["boss"], boss_plan * reached, reached,
 			sum["mid"], mid_plan * SEEDS.size(), sum["dropped"], sum["retry"]])
-	assert_bool(true).is_true()
+	assert_bool(true).is_true()  # 보고 sim (단언 없음): [formations] 줄을 읽는다

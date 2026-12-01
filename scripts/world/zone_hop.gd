@@ -253,6 +253,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	if p:
 		p.walk_area = area
 	if main.spawner:
+		main.spawner.zone_gen += 1  # 넘기기 전 구역의 대기 부르기는 버린다 (BossCalls)
 		main.spawner.walk_area = area
 		main.spawner.boss_point = z.boss_at if z.has_boss_at else Vector2.INF  # 우두머리 자리 (한산 대장선 누각 계단 위)
 	if clear_shots:

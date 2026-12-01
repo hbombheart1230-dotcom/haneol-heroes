@@ -170,6 +170,35 @@ func test_waiting_call_dropped_when_caller_dies() -> void:
 	assert_int(sp.formation_counts["dropped"]).is_equal(1)
 
 
+## 다시 시도를 기다리는 사이 구역을 넘기면 (EnemySpawner.zone_gen) 옛 구역 부르기는 새 구역에 나오지 않는다 (Codex 2026-12-01).
+func test_waiting_call_dropped_after_zone_hop() -> void:
+	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
+	var sp := _spawner("hansan_1592")
+	var boss := _enemy(sp, st.boss)
+	boss.phase_invuln = 10.0
+	boss.health.current = roundi(boss.health.max * 0.39)
+	BossCalls.on_damaged(boss)
+	assert_int(sp.formation_counts["retry"]).is_equal(1)
+	sp.zone_gen += 1  # 구역 넘김
+	boss.phase_invuln = 0.0
+	await _wait_ms(400)
+	assert_int(sp.formations.size()).is_equal(0)
+	assert_int(sp.formation_counts["dropped"]).is_equal(1)
+
+
+## 자리가 다 막혀 한 명도 못 세운 대형은 나온 것으로 세지 않는다 (FormationSpawn.spawn → null, dropped).
+func test_fully_blocked_formation_counts_as_dropped() -> void:
+	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
+	var sp := _spawner("hansan_1592")
+	var boss := _enemy(sp, st.boss)
+	sp.blocked_check = func(_p: Vector2, _r: float) -> bool: return true  # 어디든 막힘
+	boss.health.current = roundi(boss.health.max * 0.39)
+	BossCalls.on_damaged(boss)
+	assert_int(sp.formations.size()).is_equal(0)
+	assert_int(sp.formation_counts["boss"]).is_equal(0)
+	assert_int(sp.formation_counts["dropped"]).is_equal(1)
+
+
 ## 부르기 신호: 대형이 들어오는 쪽 가장자리 (위·아래·왼쪽·오른쪽), 번졌다가 시간이 다 되면 0.
 func test_call_edge_side_and_fade() -> void:
 	assert_int(CallEdge.side_of(Vector2(30, -400))).is_equal(0)

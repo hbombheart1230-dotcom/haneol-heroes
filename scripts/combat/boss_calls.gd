@@ -44,7 +44,7 @@ static func on_killed(e: Enemy, sp: EnemySpawner) -> void:
 ## 대형 n묶음을 부른다: caller()가 살아 있는 부른 이를 돌려줄 때만. 첫 묶음이 나올 때 외침·북·흔들림.
 ## kind: 기록 칸 (EnemySpawner.formation_counts "boss"·"mid").
 static func call_out(sp: EnemySpawner, ws: WaveSetData, n: int, caller: Callable, kind: String = "boss") -> void:
-	var state := {"shouted": false, "kind": kind}
+	var state := {"shouted": false, "kind": kind, "gen": sp.zone_gen}
 	for k in n:
 		_try(sp, ws, caller, state, ws.call_tries)
 
@@ -53,7 +53,7 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 	if not is_instance_valid(sp) or not sp.is_inside_tree():
 		return
 	var who: Enemy = caller.call()
-	if who == null or not sp.active or _player_down(sp):  # 부른 이가 없거나 판이 끝났으면 대기 부르기도 버린다
+	if who == null or not sp.active or _player_down(sp) or sp.zone_gen != int(state.get("gen", sp.zone_gen)):  # 부른 이가 없거나 판이 끝났거나 구역을 넘겼으면 대기 부르기도 버린다
 		sp.formation_counts["dropped"] += 1
 		return
 	if who.phase_invuln <= 0.0 and not sp.finale_playing() and not _choosing(sp):
