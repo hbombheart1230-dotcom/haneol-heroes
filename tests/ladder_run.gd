@@ -12,12 +12,6 @@ const SEEDS := [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]
 ## 아무 출력 없이 끊겼다 (종료 143, 2026-12-01) — 칸마다 따로 부른다.
 static var ONLY: String = OS.get_environment("HH_LADDER_ONLY")
 static var STAGE: String = OS.get_environment("HH_LADDER_STAGE") if OS.get_environment("HH_LADDER_STAGE") != "" else "hansan_1592"
-## HH_LADDER_MISS=<0~1>이면 서툰 봇 놓침률 (큰 한 방 비교는 30%, 메인 2026-12-01). 없으면 BossSim.SLOPPY_MISS.
-static var MISS: float = float(OS.get_environment("HH_LADDER_MISS")) if OS.get_environment("HH_LADDER_MISS") != "" else BossSim.SLOPPY_MISS
-## HH_BIG_HIT_OFF=1이면 큰 한 방을 끈다 (전·후 비교용: 읽어 둔 BigHitData의 문턱을 아주 높게).
-static func _big_hit_switch() -> void:
-	if OS.get_environment("HH_BIG_HIT_OFF") == "1":
-		BigHit.DATA.min_damage = 1 << 30  # 그 프로세스 동안 (사다리 sim은 칸마다 따로 부른다)
 
 
 static func _stage(no_scatter: bool) -> StageTheme:
@@ -69,8 +63,7 @@ static func rung(suite: GdUnitTestSuite, tag: String, level: int, away: bool = f
 	if ONLY != "" and ONLY != tag:
 		return
 	var line := ""
-	_big_hit_switch()
-	for miss in [0.0, MISS]:
+	for miss in [0.0, BossSim.SLOPPY_MISS]:
 		var wins := 0
 		var tk := 0
 		var total := 0.0
