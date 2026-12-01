@@ -189,6 +189,7 @@ func test_no_lead_aim_in_no_floor_mode() -> void:
 		add_child(auto_free(e))
 		e.set_physics_process(false)
 		e.difficulty_level = level
+		e.difficulty_mode = level  # 예고 보이기는 고른 난이도로
 		e._melee_context()
 		ks.append(e.attack.lead_k)
 	assert_float(ks[1]).is_equal(0.0)

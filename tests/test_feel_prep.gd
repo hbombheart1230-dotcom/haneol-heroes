@@ -117,6 +117,9 @@ func test_synergy_marks_track_glow_and_splash() -> void:
 	var fx: FxLayer = auto_free(FxLayer.new())
 	add_child(fx)
 	var en := _enemy()
+	m.show_drips = false
+	m.show_splash = false
+	m.glow_button = false
 	m.adjust(_ctx(m.mark_skill, fx), en, 10)  # 꺼져 있으면 쫓지 않음
 	assert_bool(SynergyMarkLayer.any_marked(m.bonus_skill)).is_false()
 	m.show_drips = true
