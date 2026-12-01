@@ -176,3 +176,26 @@ func test_hero_death_drops_hold_and_thunder() -> void:
 		assert_bool(e.is_frozen()).is_false()
 	assert_bool(run.cancelled).is_true()
 	assert_int(run.hits).is_equal(0)
+	assert_int(e.health.current).is_equal(e.health.max)  # 피해 0
+
+
+## 내려앉아 묶인 뒤(천둥 전) 구역 넘기로 그만둬도: 천둥은 없고, 이미 걸린 묶임은 정상대로 풀린다.
+func test_cancel_after_landing_hold_still_releases() -> void:
+	await get_tree().physics_frame
+	var e := _enemy_at(Vector2(150, 120))
+	var s := _skill(true, 0.22, 0.0)
+	var run := s.cast(ctx, 0.0)
+	var t := 0.0
+	while t < 1.0 and not e.is_frozen():
+		t += DT
+		e._physics_process(DT)
+		run.tick(DT)
+	assert_bool(e.is_frozen()).override_failure_message("내려앉아 묶이지 않음").is_true()
+	assert_int(run.hits).is_equal(0)
+	assert_bool(run.cancel()).is_true()
+	for i in int((s.land_hold + 0.15) / DT):
+		e._physics_process(DT)
+		run.tick(DT)
+	assert_bool(e.is_frozen()).override_failure_message("묶임이 풀리지 않음").is_false()
+	assert_int(run.hits).is_equal(0)
+	assert_int(e.health.current).is_equal(e.health.max)
