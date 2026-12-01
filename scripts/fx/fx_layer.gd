@@ -49,6 +49,12 @@ func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: 
 	_fx.append({"kind": "bolt", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color})
 
 
+## 굽은 띠 (내닫기 물결 등): 넓고 옅은 빛 + 몸 + 밝은 물마루 선. 바래며 가늘어진다.
+func add_ribbon(pts: PackedVector2Array, width: float, duration: float, color: Color) -> void:
+	_make_room()
+	_fx.append({"kind": "ribbon", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color})
+
+
 ## 하늘에서 떨어지는 그림 (유성): from → to를 duration초 동안 점점 빠르게. angle_deg = 그림이 원래 날아가는 방향.
 ## 반환: 넣은 기록 (drop으로 지울 수 있다, tex가 없으면 빈 사전).
 func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size: float, angle_deg: float = 0.0) -> Dictionary:
@@ -190,6 +196,12 @@ func _draw() -> void:
 				draw_polyline(pts, Color(c, (1.0 - k) * st.bolt_glow_alpha), w * st.bolt_glow_width)
 				draw_polyline(pts, Color(c, 1.0 - k), w * st.bolt_body_width)
 				draw_polyline(pts, Color(1, 1, 1, 1.0 - k), w * st.bolt_core_width)
+			"ribbon":  # 굽은 띠: 빛 · 몸 · 물마루
+				var rp: PackedVector2Array = f["pts"]
+				var rw := float(f["w"]) * (1.0 - k * 0.5)
+				draw_polyline(rp, Color(c, c.a * (1.0 - k) * 0.35), rw, true)
+				draw_polyline(rp, Color(c, c.a * (1.0 - k)), rw * 0.4, true)
+				draw_polyline(rp, Color(c.lightened(0.6), c.a * (1.0 - k)), maxf(rw * 0.1, 1.5), true)
 			"number":  # 피해 숫자·글자: 종이색 테두리 + 먹·인장색 글씨, 떠오르며 흐려짐
 				var im := feel.impact_data()
 				var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * k - 30.0)
