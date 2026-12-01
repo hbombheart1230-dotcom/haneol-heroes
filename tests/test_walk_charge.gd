@@ -118,12 +118,12 @@ func test_charge_spent_only_after_confirmed_hits() -> void:
 	s._on_cast(SkillCaster.Slot.DASH, 0)  # 못 맞힘 (면역 등)
 	assert_bool(s.walk.full()).is_true()
 	s._charged = {"on": true, "target": e, "hp": e.health.current}
-	s._on_cast(SkillCaster.Slot.DASH, 1)  # 맞혔지만 고른 적 체력은 그대로 → 쓰되 휘청 없음
-	assert_float(s.walk.k).is_equal(0.0)
+	s._on_cast(SkillCaster.Slot.DASH, 3)  # 맞힌 수는 셌지만 고른 적 체력은 그대로 (무적·면역) → 쓰지 않음, 휘청 없음
+	assert_bool(s.walk.full()).is_true()
 	assert_bool(e.reaction.is_staggered()).is_false()
-	_run(s.walk, 1.2, Vector2(380, 0))
 	s._charged = {"on": true, "target": e, "hp": e.health.current + 10}  # 고른 적이 실제로 피해를 입음
 	s._on_cast(SkillCaster.Slot.DASH, 1)
+	assert_float(s.walk.k).is_equal(0.0)  # 실제로 체력을 잃었으니 씀
 	assert_bool(e.reaction.is_staggered()).is_true()
 	s._charged = {"on": true, "target": e, "hp": 999}
 	s._on_cast(SkillCaster.Slot.TAP, 3)  # 다른 기술 알림은 무시

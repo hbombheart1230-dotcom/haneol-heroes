@@ -58,9 +58,15 @@ func _on_cast(slot: int, hits: int) -> void:
 	_charged = {}
 	if not ch["on"] or hits <= 0:
 		return
+	# 기술의 맞힌 수는 범위 안 대상 수일 수 있다 (순신 파도: 리팩터링 보존 집계, test_data) → 고른 적이 실제로 체력을 잃었거나
+	# 쓰러졌을 때만 쓴다. 무적·면역 단계라 피해가 0이면 기운은 남는다 (Codex 32c8c457).
+	var alive := is_instance_valid(ch["target"])
+	var e: Enemy = ch["target"] as Enemy if alive else null
+	var hurt := not alive or e.health.is_dead() or e.health.current < int(ch["hp"])
+	if not hurt:
+		return
 	walk.spend()
-	var e: Enemy = ch["target"] as Enemy if is_instance_valid(ch["target"]) else null
-	if e and walk.data.stagger_time > 0.0 and not e.health.is_dead() and e.health.current < int(ch["hp"]) and not EnemyHits.is_armored(e):
+	if e and walk.data.stagger_time > 0.0 and not e.health.is_dead() and not EnemyHits.is_armored(e):
 		e.reaction.add_stagger(walk.data.stagger_time)
 
 
