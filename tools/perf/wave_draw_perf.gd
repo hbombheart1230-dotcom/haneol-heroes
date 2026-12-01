@@ -36,6 +36,16 @@ func _run() -> void:
 	var tap := 0.0
 	while (Time.get_ticks_msec() - t0) / 1000.0 < secs:
 		await process_frame
+		var now_us := Time.get_ticks_usec()
+		var dt_ms := (now_us - last_us) / 1000.0
+		last_us = now_us
+		if dt_ms > hitch_ms:
+			var wv := spawner.waves
+			var al := 0
+			for c in spawner.get_children():
+				if c is Enemy and not (c as Enemy).health.is_dead():
+					al += 1
+			print("[hitch] t=%.1fs dt=%.0fms wave=%s phase=%s seal_open=%s alive=%d warnings=%d" % [(Time.get_ticks_msec() - t0) / 1000.0, dt_ms, str(wv.index + 1) if wv else "-", str(wv.phase) if wv else "-", str(seal != null and seal.is_open()), al, spawner._warnings])
 		if seal and seal.is_open():
 			seal.pick(0)
 			continue
