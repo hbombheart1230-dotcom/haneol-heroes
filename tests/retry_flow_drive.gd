@@ -49,10 +49,10 @@ func _state(tag: String) -> void:
 
 
 ## 패 화면이 저절로 뜰 때까지 (맞지 않게만 해 둔 채로). 뜨면 화면이 보이는지 보고 패 한 장을 눌러 고른다.
-func _play_until_cards(tag: String) -> bool:
+func _play_until_cards(tag: String, required := true, frames := WAIT_FRAMES) -> bool:
 	var m := current_scene
 	m.player.health.damageable = false
-	for i in WAIT_FRAMES:
+	for i in frames:
 		await process_frame
 		_chase(m, i)
 		if m.is_choosing():
@@ -66,6 +66,9 @@ func _play_until_cards(tag: String) -> bool:
 		if i % 1200 == 0:
 			_state("%s t%d" % [tag, i / 60])
 	_state(tag + " timeout")
+	if not required:
+		print("[retry-flow] %s: 패 화면 없이 %d프레임 (조작 안내 판, 그대로 쓰러짐으로)" % [tag, frames])
+		return false
 	var left := []
 	for e in get_nodes_in_group(Enemy.GROUP):
 		left.append("%s@%s" % [e.name, str((e as Node2D).global_position.round())])
@@ -117,7 +120,10 @@ func _run() -> void:
 	await _tap(m.stage_select.card_rect(0).get_center())
 	await _wait(60)
 	_state("run 1 start")
-	await _play_until_cards("run 1")
+	var tut := OS.get_environment("HH_FLOW_TUTORIAL") == "1"
+	if tut:  # 처음 깐 시험자: 조작 안내 판 도중 쓰러짐 (봇은 안내를 따르지 않는다)
+		print("[retry-flow] tutorial running %s" % str(m.tutorial_director != null and m.tutorial_director.running()))
+	await _play_until_cards("run 1", not tut, 2400 if tut else WAIT_FRAMES)
 	await _die()
 	_state("run 1 dead")
 	var id0 := m.get_instance_id()

@@ -3,12 +3,14 @@ extends GdUnitTestSuite
 ## 장면을 정말 다시 불러오므로 tests/retry_cards_drive.gd를 따로 띄운 Godot에서 돌린다 (sim 줄, 클라우드). 영웅 넷.
 
 
-func _drive(hero: String, drive := "res://tests/retry_cards_drive.gd") -> PackedStringArray:
+func _drive(hero: String, drive := "res://tests/retry_cards_drive.gd", tutorial := false) -> PackedStringArray:
 	var out: Array = []
 	var args := PackedStringArray(["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "-s", drive])
 	OS.set_environment("HH_RETRY_HERO", hero)
+	OS.set_environment("HH_FLOW_TUTORIAL", "1" if tutorial else "0")
 	var code := OS.execute(OS.get_executable_path(), args, out, true)
 	OS.unset_environment("HH_RETRY_HERO")
+	OS.unset_environment("HH_FLOW_TUTORIAL")
 	var lines := PackedStringArray()
 	for chunk in out:
 		for l in String(chunk).split("\n"):
@@ -17,8 +19,8 @@ func _drive(hero: String, drive := "res://tests/retry_cards_drive.gd") -> Packed
 	return lines
 
 
-func _check(hero: String, drive := "res://tests/retry_cards_drive.gd") -> void:
-	var lines := _drive(hero, drive)
+func _check(hero: String, drive := "res://tests/retry_cards_drive.gd", tutorial := false) -> void:
+	var lines := _drive(hero, drive, tutorial)
 	var bad: Array[String] = []
 	var done := false
 	for l in lines:
@@ -34,6 +36,11 @@ func _check(hero: String, drive := "res://tests/retry_cards_drive.gd") -> void:
 ## 실제 흐름: 전장 패 눌러 시작 → 저절로 뜨는 패 화면 → 쓰러짐 → 결과 화면 '다시 하기' 단추 → 다시 패 화면 (순신·한산·보통).
 func test_flow_yi_sun_sin(timeout := 300000) -> void:
 	_check("yi_sun_sin", "res://tests/retry_flow_drive.gd")
+
+
+## 처음 깐 시험자: 조작 안내 판 도중 쓰러짐 → 다시 하기 → 패 화면.
+func test_flow_after_tutorial_death(timeout := 300000) -> void:
+	_check("yi_sun_sin", "res://tests/retry_flow_drive.gd", true)
 
 
 func test_yi_sun_sin(timeout := 300000) -> void:
