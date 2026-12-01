@@ -32,6 +32,8 @@ static func is_armored(e: Enemy) -> bool:
 static func on_hit(e: Enemy, heavy: bool) -> void:
 	var d := impact()
 	if not is_armored(e) and e.attack and e.attack.can_interrupt():
+		if e.attack.state == EnemyAttack.State.WINDUP:
+			HitProbe.windup_cut(e)  # 탐침
 		e.attack.interrupt(d.interrupt_cooldown, d.interrupt_rearm, d.interrupt_guard_next)
 		e.reaction.add_stagger(d.interrupt_stagger)
 		e._stop_charge()
@@ -62,6 +64,8 @@ static func parry_stagger(e: Enemy, seconds: float, cooldown: float = 0.0, from 
 		return false
 	var d := impact()
 	if e.attack and e.attack.can_interrupt():
+		if e.attack.state == EnemyAttack.State.WINDUP:
+			HitProbe.windup_cut(e)  # 탐침
 		e.attack.interrupt(d.interrupt_cooldown, d.interrupt_rearm, d.interrupt_guard_next)
 	if not e.reaction.add_stagger(seconds):
 		return false
@@ -88,6 +92,7 @@ static func knock_down(e: Enemy, through_armor: bool = false) -> bool:
 		return false
 	if e.attack:
 		if e.attack.state == EnemyAttack.State.WINDUP:
+			HitProbe.windup_cut(e)  # 탐침
 			e.attack.guard_next = e.attack.guard_next or impact().interrupt_guard_next
 		e.attack.cancel()
 	e._stop_charge()
@@ -104,6 +109,8 @@ static func on_poise(e: Enemy, ev: EnemyPoise.Event) -> void:
 		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)  # 우두머리 휘청 = 장구
 	e._stun_left = maxf(e._stun_left, Enemy.AI.armor_break_stun if broke else Enemy.AI.boss_stagger_time)
 	if e.attack:
+		if e.attack.state == EnemyAttack.State.WINDUP:
+			HitProbe.windup_cut(e)  # 탐침
 		e.attack.cancel()
 	e._stop_charge()
 	if e.reaction and e.sprite:

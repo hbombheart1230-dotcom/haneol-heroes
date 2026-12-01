@@ -23,9 +23,12 @@ static func stun(e: Enemy, seconds: float) -> void:
 		EnemyHits.on_poise(e, e.poise.add_gauge(lost * ai.boss_cc_to_poise * e.poise.gauge_max))
 	if seconds * scale <= 0.0:
 		return
+	HitProbe.stunned(e, seconds * scale)  # 탐침
 	e._stun_left = maxf(e._stun_left, seconds * scale)
 	e._stop_charge()
 	if e.attack and scale >= 1.0 and e.attack.is_busy():
+		if e.attack.state == EnemyAttack.State.WINDUP:
+			HitProbe.windup_cut(e)  # 탐침
 		e.attack.cancel()
 	e._update_damage_mult()
 	e.queue_redraw()

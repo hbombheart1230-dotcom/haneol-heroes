@@ -156,7 +156,9 @@ func _physics_process(delta: float) -> void:
 	global_position += ((to.normalized() * speed) + wob) * delta if to.length() > 6.0 else wob * delta
 	if t and _cd <= 0.0 and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius:
 		t.soft_hit = soft_bite(t)
+		HitProbe.src = "critter"  # 탐침
 		var bit := ctx.tick_hit(t, bite_damage(t), is_last_bite())
+		HitProbe.src = ""
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1

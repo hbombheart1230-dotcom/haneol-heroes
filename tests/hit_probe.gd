@@ -12,6 +12,9 @@ static var big_cd_mult: float = float(OS.get_environment("HH_BIG_CD_MULT")) if O
 
 
 static func apply_env() -> void:
+	var wh := OS.get_environment("HH_WAVE_HEAL")  # 그 전장들만 물결 깸 회복 (HH_WAVE_HEAL_STAGES=만주_id-초충도_id)
+	if wh != "" and LadderRun.STAGE in OS.get_environment("HH_WAVE_HEAL_STAGES").split("-"):
+		(load("res://data/stages/%s.tres" % LadderRun.STAGE) as StageTheme).waves.wave_clear_heal = float(wh)
 	if OS.get_environment("HH_BIG_HIT_OFF") == "1":  # 큰 한 방 끔 (BigHit.DATA와 같은 캐시 사본)
 		(load("res://data/combat/big_hit.tres") as BigHitData).min_damage = 1 << 30
 	if OS.get_environment("HH_CC_OFF") == "1":  # 무력화 끔: 무력화 고침 전 값으로 (예고 중에도 멈춤·기절 그대로·거듭 짧아짐 없음)
@@ -37,6 +40,37 @@ static var hits := {}  # 이름 → {n, big, frac_sum, frac_max, blocked, swing}
 static var heals := {}  # 출처 → 합
 static var seen := {}  # 이름 → [본 예고, 놓친 예고]
 static var killers := {}  # 마지막 한 방 "이름 %" → 수
+## 영웅 쪽 원인 (사임당 가리기): 지금 치는 기술 (풀벌레·화폭, 없으면 다른 것).
+static var src: String = ""
+static var windups := {}  # 적 등급 → [시작, 끊김]
+static var cuts := {}  # 끊은 원인 → 수
+static var stun_s := {}  # 기절 원인 → 초 합
+
+
+static func tier_of(e: Enemy) -> String:
+	if e == null or e.data == null:
+		return "?"
+	return "boss" if e.data.is_boss else ("mid" if e.data.boss_feel else ("elite" if e.data.is_elite else "minion"))
+
+
+static func windup_started(e: Enemy) -> void:
+	if on:
+		var w: Array = windups.get_or_add(tier_of(e), [0, 0])
+		w[0] += 1
+
+
+static func windup_cut(e: Enemy) -> void:
+	if on:
+		var w: Array = windups.get_or_add(tier_of(e), [0, 0])
+		w[1] += 1
+		var k := (src if src != "" else "other") + " " + tier_of(e)
+		cuts[k] = int(cuts.get(k, 0)) + 1
+
+
+static func stunned(e: Enemy, seconds: float) -> void:
+	if on and seconds > 0.0:
+		var k := (src if src != "" else "other") + " " + tier_of(e)
+		stun_s[k] = float(stun_s.get(k, 0.0)) + seconds
 
 
 static func took(raw: int, applied: int, max_hp: int, how: String, dead: bool = false) -> void:
@@ -104,6 +138,19 @@ static func report(tag: String, runs: int) -> void:
 		ks.append("%s ×%d" % [k, killers[k]])
 	print("[hit-probe] %s killing blows: %s" % [tag, ", ".join(ks)])
 	killers.clear()
+	var ws: PackedStringArray = []
+	for k in windups:
+		ws.append("%s %d/%d" % [k, windups[k][1], windups[k][0]])
+	var cs: PackedStringArray = []
+	for k in cuts:
+		cs.append("%s %d" % [k, cuts[k]])
+	var ss: PackedStringArray = []
+	for k in stun_s:
+		ss.append("%s %.1fs" % [k, float(stun_s[k]) / runs])
+	print("[hit-probe] %s windups cut/started (all runs): %s | cut by: %s | stun per run: %s" % [tag, ", ".join(ws), ", ".join(cs), ", ".join(ss)])
+	windups.clear()
+	cuts.clear()
+	stun_s.clear()
 	hits.clear()
 	heals.clear()
 	seen.clear()

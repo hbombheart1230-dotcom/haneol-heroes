@@ -48,7 +48,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var trapped: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, r):
 		if en.health.is_alive():
+			HitProbe.src = "canvas"  # 탐침
 			en.stun(hold_for(c))
+			HitProbe.src = ""
 			trapped.append(en)
 	ctx.impact(center, Vector2.ZERO, r)  # 두루마리가 가두는 동안 가운데부터 양옆으로 펼쳐진다 (판정 크기)
 	if ctx.fx and range_rings:
