@@ -39,9 +39,8 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: gdunit-${{ inputs.ref || github.ref }}-${{ inputs.only }}-${{ inputs.sims }}-${{ inputs.seeds6 }}-${{ inputs.hh_env }}-${{ inputs.scripts }}  # 같은 부탁을 다시 돌릴 때만 앞 것을 끔
-  cancel-in-progress: true
+# 같은 부탁을 다시 돌릴 때만 앞 것을 끈다: 입력을 통째로 이름에 붙이면 스위트가 많을 때 그룹 이름이 길이 한도(400자)를 넘어
+# job 0개 'workflow file issue'로 실패했다 (2026-12-01) → prepare가 입력의 짧은 해시(key)를 내고, 시험 job마다 그 key로 묶는다.
 
 env:
   GODOT_VERSION: 4.7.2-stable
@@ -59,6 +58,7 @@ jobs:
       import_key: ${{ steps.plan.outputs.import_key }}
       scripts: ${{ steps.plan.outputs.scripts }}
       hh_env: ${{ steps.plan.outputs.hh_env }}
+      key: ${{ steps.plan.outputs.key }}
     steps:
       - id: ref
         name: ref를 온전한 SHA로 (짧은 SHA·가지 이름도 받게)
@@ -124,6 +124,8 @@ jobs:
           echo "matrix=$m" >> "$GITHUB_OUTPUT"
           echo "only=$(echo "$only" | tr ',' ' ' | xargs)" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # 같은 부탁 묶음 이름 (짧은 해시): ref·only·sims·seeds6·hh_env·scripts
+          echo "key=$(printf '%s|%s|%s|%s|%s|%s' "$(git rev-parse HEAD)" "$ONLY_IN" "$SIMS_IN" "${{ inputs.seeds6 }}" "$HH_ENV_IN" "$SCRIPTS_IN" | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
           echo "import_key=godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', '**/*.import') }}" >> "$GITHUB_OUTPUT"
           [ -f tools/test/tiers.py ] || { echo "::error::이 ref에 tools/test/가 없다 (int/0.4.4 이후 가지를 쓸 것)"; exit 1; }
       # Godot: ZIP을 캐시하고 쓸 때마다 공식 SHA512로 확인한 뒤 푼다 (캐시가 더럽혀져도 확인에서 막힘).
@@ -172,6 +174,9 @@ jobs:
   tests:
     needs: prepare
     if: needs.prepare.outputs.matrix != '[]'
+    concurrency:
+      group: gdunit-${{ needs.prepare.outputs.key }}-${{ matrix.suite }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 120  # 가장 긴 sim(boss_balance 씨앗 6 ≈ 25~33분)의 약 3배 + 준비
     strategy:
@@ -261,6 +266,9 @@ jobs:
   scripts:
     needs: prepare
     if: needs.prepare.outputs.scripts != ''
+    concurrency:
+      group: gdunit-${{ needs.prepare.outputs.key }}-scripts
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 60
     name: 덤 스크립트
