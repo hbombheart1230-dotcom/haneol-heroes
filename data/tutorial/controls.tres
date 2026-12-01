@@ -53,10 +53,10 @@ practice_distance = 130.0
 [sub_resource type="Resource" id="charge"]
 script = ExtResource("2_step")
 caption = "모아 치기"
-hint = "화면을 꾹 눌렀다 떼면 모은 힘으로
-모은 만큼 오래 누를수록 셉니다"
-button_hint = "단추를 꾹 눌렀다 떼면 모은 힘으로
-모은 만큼 오래 누를수록 셉니다"
+hint = "꾹 눌렀다 떼면 모은 힘으로 칩니다
+오래 누를수록 더 셉니다"
+button_hint = "단추를 꾹 눌렀다 떼면 칩니다
+오래 누를수록 더 셉니다"
 event = &"skill_charge"
 practice_enemy = ExtResource("4_dummy")
 practice_distance = 130.0

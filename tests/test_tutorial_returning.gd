@@ -39,10 +39,10 @@ func test_replay_from_settings_shows_the_full_tutorial_once() -> void:
 	var saved_seen := GameSettings.tutorial_seen_heroes
 	var saved_done := GameSettings.tutorial_done
 	GameSettings.tutorial_seen_heroes = PackedStringArray(["yi_sun_sin", "sejong"])
-	GameSettings.tutorial_full_once = false
+	GameSettings.tutorial_full_for = &""
 	GameSettings.replay_tutorial(&"sejong")
-	assert_bool(GameSettings.tutorial_full_once).is_true()
+	assert_str(String(GameSettings.tutorial_full_for)).is_equal("sejong")  # 그 영웅만 (다른 영웅의 판에서 쓰이지 않는다)
 	assert_bool(GameSettings.tutorial_seen(&"sejong")).is_false()
-	GameSettings.tutorial_full_once = false
+	GameSettings.tutorial_full_for = &""
 	GameSettings.tutorial_seen_heroes = saved_seen
 	GameSettings.tutorial_done = saved_done
