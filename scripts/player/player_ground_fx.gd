@@ -126,7 +126,7 @@ func _steps(delta: float) -> void:
 		_phase -= 1.0
 		_foot = -_foot
 		var v := player.walk_velocity().normalized()
-		var at := player.global_position + v.orthogonal() * step.foot_side * _foot
+		var at := player.global_position + v.orthogonal() * step.foot_side * _foot - v * step.step_back_px  # 디딘 발 옆, 몸 뒤로
 		_dust(step.step_vfx, at, -v)
 		_sound(step.step_pitch.x if _foot < 0.0 else step.step_pitch.y)
 

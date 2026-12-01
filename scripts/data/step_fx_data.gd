@@ -19,3 +19,5 @@ extends Resource
 ## 발 자리: 몸 가운데에서 아래로 (몸 반지름 배율), 좌우로 벌림(px).
 @export var foot_down: float = 0.8
 @export var foot_side: float = 9.0
+## 걸음 먼지를 발에서 몸 뒤쪽으로 이만큼(px) 밀어 낸다: 발 바로 밑이면 영웅 그림에 가려 안 보인다 (시험판 8 "발먼지 잘 안 보임").
+@export var step_back_px: float = 0.0

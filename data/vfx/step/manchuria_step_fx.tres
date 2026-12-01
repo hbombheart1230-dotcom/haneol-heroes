@@ -8,3 +8,4 @@
 script = ExtResource("1_step")
 step_vfx = ExtResource("2_step")
 dash_vfx = ExtResource("3_dash")
+step_back_px = 14.0
