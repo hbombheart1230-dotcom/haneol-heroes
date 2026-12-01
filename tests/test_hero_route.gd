@@ -7,6 +7,7 @@ const HEROES := {"gwanggaeto": "manchuria_395", "sejong": "gyeongbokgung_1433",
 
 
 func after_test() -> void:
+	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
 	GameSettings.want_stage_list = false
 
 

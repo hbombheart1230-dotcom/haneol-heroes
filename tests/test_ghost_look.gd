@@ -4,6 +4,10 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 
+func after_test() -> void:
+	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
+
+
 func test_each_army_has_its_own_ghost_color_and_insects_have_none() -> void:
 	for id in ["waegun_soldier", "waegun_commander", "jurchen_soldier", "jurchen_chieftain", "chaser", "boss_general"]:
 		var d: EnemyData = load("res://data/enemies/%s.tres" % id)

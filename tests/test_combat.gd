@@ -5,6 +5,10 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 
 
+func after_test() -> void:
+	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
+
+
 func _node_at(pos: Vector2) -> Node2D:
 	var n: Node2D = auto_free(Node2D.new())
 	add_child(n)

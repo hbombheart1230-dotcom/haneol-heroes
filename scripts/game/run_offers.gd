@@ -79,10 +79,11 @@ static func offer_lesson(m: Node) -> void:
 		return
 	m.progress.pending += 1
 	m.break_picks = maxi(m.break_picks, m.levels.plan_break(false) if m.levels else 1)
-	if m.seal_choice.cards:
+	if m.is_choosing():  # 다른 패 화면이 떠 있다: 그 화면에 한 줄을 붙이지 않는다 (적립한 한 장은 다음 고르기로)
+		return
+	offer_next(m)
+	if m.is_choosing() and m.seal_choice.cards:  # 이번에 연 화면에만 (아무것도 안 열렸으면 다음 평소 패에 한 줄이 남지 않게)
 		m.seal_choice.cards.headline = DefeatLesson.HEADLINE
-	if not m.is_choosing():
-		offer_next(m)
 
 
 static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
