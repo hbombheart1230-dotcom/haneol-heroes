@@ -68,6 +68,11 @@ func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
 	_cooldown = initial_cooldown
 
 
+## 이어치기 다음 타 차례인지 (READY여도 조합이 안 끝났다 — BossFrenzy가 공격 목록 갈아 끼우기를 기다린다).
+func is_chaining() -> bool:
+	return _chained
+
+
 func set_patterns(p_patterns: Array) -> void:
 	patterns = p_patterns
 	_pattern_index = 0
