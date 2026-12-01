@@ -133,8 +133,11 @@ func test_keep_floor_rules() -> void:
 	cases.append(root)
 	for c: EnemyAttackData in cases:
 		assert_bool(d.keeps_floor(c)).is_true()
+	var follow := big.duplicate() as EnemyAttackData
+	follow.radius = 250.0  # 한산 우두머리 이어치기 충격파 (이름 없이 크기로)
+	assert_bool(d.keeps_floor(follow)).is_true()
 	var small := big.duplicate() as EnemyAttackData
-	small.radius = 200.0
+	small.radius = 220.0
 	assert_bool(d.keeps_floor(small)).is_false()
 	var boss := (load("res://data/enemies/waegun_commander.tres") as EnemyData)
 	var found := false

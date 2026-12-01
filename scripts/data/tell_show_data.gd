@@ -26,7 +26,8 @@ enum Mode { NOW, NONE, SHORT, LATE }
 @export var keep_volley: bool = true
 @export var keep_below_windup: float = 0.6
 @export var keep_shoot: bool = true
-@export var keep_shockwave_radius: float = 300.0
+## 250: 한산 우두머리 충격파와 그 이어치기(r250)까지 (둘 다 이름 대신 크기로 잡는다 — 단계·광폭에서 복사돼 이름이 빠져도, 다시 매김 23530c93).
+@export var keep_shockwave_radius: float = 250.0
 @export var keep_pull_root: bool = true
 
 @export_group("가: 몸짓 손질 (가일 때만, 2026-12-02 몸짓 읽기 목록)")
