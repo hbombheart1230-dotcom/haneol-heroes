@@ -232,7 +232,8 @@ func test_plum_heals_only_after_a_big_dodge_every_4s() -> void:
 	player.register_evade(true)
 	s.cast(ctx, 0.0)
 	assert_int(player.health.current).is_equal(40 + s.heal * 2)
-	t[0] += 5.0  # 피한 지 오래 (heal_window 1.2초 넘음)
+	t[0] += 5.0
+	player.register_evade()  # 마지막 회피가 작은 공격이면 쉬는 시간이 지나도 안 채움
 	s.cast(ctx, 0.0)
 	assert_int(player.health.current).is_equal(40 + s.heal * 2)
 	EnemyAttack.clock = Callable()

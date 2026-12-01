@@ -7,10 +7,9 @@ extends SkillDef
 @export var damage: int = 45
 @export var heal: int = 10
 ## 회복 조건 (보통 난이도 6번, 사용자 2026-12-02 — 큰 한 방과 짝: "아픈 걸 피하면 산다"):
-## heal_big_only면 큰 한 방 대상 공격(BigHit.is_big)을 heal_window초 안에 피한 매화만 채운다 (작은 공격 회피로는 안 채움).
+## heal_big_only면 큰 한 방 대상 공격(BigHit.is_big)을 피해 열린 반격의 매화만 채운다 (작은 공격 회피로는 안 채움, Player.last_evade_big).
 ## heal_cooldown초에 한 번만 (0 = 매번). 숙련 봇이 회피마다 채워 초충도가 판당 최대 체력의 2배를 채우던 것 (miss50 51% → 30%).
 @export var heal_big_only: bool = false
-@export var heal_window: float = 1.2
 @export var heal_cooldown: float = 0.0
 ## 매화 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
@@ -33,7 +32,7 @@ const HEALED_AT := &"plum_healed_at"
 func _may_heal(p: Player) -> bool:
 	if p == null:
 		return false
-	if heal_big_only and not p.big_evade_within(heal_window):
+	if heal_big_only and not p.last_evade_big:
 		return false
 	if heal_cooldown > 0.0 and p.has_meta(HEALED_AT):
 		var now := EnemyAttack.now_sec()
