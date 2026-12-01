@@ -6,6 +6,9 @@ extends RefCounted
 ## 보고: [ladder] 줄 — 피하는 봇·서툰 봇(예고 20% 놓침) 이김 수, 받은 피해 평균, 판 길이 평균, 진 자리.
 
 const SEEDS := [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]
+## HH_LADDER_ONLY=<칸 이름>이면 그 칸만 (나머지는 바로 끝). 한 프로세스에 칸 셋(72판)을 돌리면 클라우드에서 20분쯤 뒤
+## 아무 출력 없이 끊겼다 (종료 143, 2026-12-01) — 칸마다 따로 부른다.
+static var ONLY: String = OS.get_environment("HH_LADDER_ONLY")
 static var STAGE: String = OS.get_environment("HH_LADDER_STAGE") if OS.get_environment("HH_LADDER_STAGE") != "" else "hansan_1592"
 
 
@@ -55,6 +58,8 @@ static func taken(r: Dictionary) -> int:
 
 
 static func rung(suite: GdUnitTestSuite, tag: String, level: int, away: bool = false, growth: int = 0, no_scatter: bool = false) -> void:
+	if ONLY != "" and ONLY != tag:
+		return
 	var line := ""
 	for miss in [0.0, BossSim.SLOPPY_MISS]:
 		var wins := 0

@@ -39,7 +39,7 @@ func after_test() -> void:
 
 func _main(id: StringName) -> Node:
 	GameSettings.difficulty_id = id
-	GameSettings.hero_id = &"yi_sun_sin"  # 기본 전장 한산의 주인: 다른 시험이 남긴 영웅이면 원정(사다리 덤 +1)이 된다
+	GameSettings.hero_id = &"gwanggaeto"  # 기본 판(default_run) 전장 만주의 주인: 다른 영웅이면 원정(사다리 덤 +1)이 된다
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(m)
 	_mains.append(m)

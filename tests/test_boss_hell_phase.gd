@@ -67,6 +67,7 @@ func test_empty_extra_phase_inherits_the_last_phase_attacks_and_draws() -> void:
 	var empty := BossPhaseData.new()
 	empty.hp_frac = 0.1
 	feel.extra_phase = empty
+	feel.smarts_follow = null  # 이어치기 한 고리 더(똑똑함 2부터)는 사슬을 복사해 'in'이 안 맞는다 — 이 시험은 단계 물려받기만 본다
 	boss.boss_feel = feel
 	var hell := BossDraw.apply(boss, 2, -1, 2)
 	var prev: BossPhaseData = boss.phases[boss.phases.size() - 1]
