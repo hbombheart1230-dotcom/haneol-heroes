@@ -32,3 +32,49 @@ static func tip_offset(tip_px: Vector2, sprite_pos: Vector2, sprite_scale: Vecto
 	if tip_px == Vector2.INF:
 		return fallback
 	return sprite_pos + tip_px * sprite_scale
+
+
+## 이 영웅의 근접 피해 지연 (데이터 또는 시트의 맞닿는 프레임, 연계 동작마다). AutoAttack.melee_delay (파일 나눔).
+static func melee_delay_for(a: AutoAttack) -> float:
+	var d := a.stats()
+	if d.melee_delay >= 0.0:
+		return d.melee_delay
+	var bite := a.player.hero.blade_bite if a.player and a.player.hero else null
+	if bite and bite.enabled and a.player.contact:  # 칼이 몹 몸에 닿는 바로 그 장면 (HeroContact, 범위로 자르지 않는다)
+		var t := a.player.contact.contact_time(StringName(a.chain_anim()))
+		if t >= 0.0:
+			return clampf(t / maxf(bite.swing_speed, 0.05), bite.contact_min, bite.contact_max)
+	var sheet := a.player.hero.sprite_sheet if a.player and a.player.hero else null
+	var feel := Feedback.feel_data()
+	var anim := a.chain_anim()
+	if sheet == null or not sheet.has_anim(anim):
+		return feel.melee_delay_min
+	var i := sheet.anim_names.find(anim)
+	return AttackTiming.melee_delay(-1.0, sheet.strike_frame(anim), sheet.fps[i], feel.melee_delay_min, feel.melee_delay_max)
+
+
+## 손을 떠나기까지(초): 데이터, 음수면 시트 던지는 동작의 맞닿는 프레임 (근접과 같은 방식). AutoAttack.release_delay.
+static func release_delay_for(a: AutoAttack) -> float:
+	var d := a.stats()
+	if d.release_delay >= 0.0:
+		return d.release_delay
+	var sheet := a.player.hero.sprite_sheet if a.player and a.player.hero else null
+	var feel := Feedback.feel_data()
+	var anim := a._release_anim if a._release_anim != "" else String(d.ranged_anim)
+	if sheet == null or not sheet.has_anim(anim):
+		return feel.release_delay_min
+	var i := sheet.anim_names.find(anim)
+	return AttackTiming.melee_delay(-1.0, sheet.strike_frame(anim), sheet.fps[i], feel.release_delay_min, feel.release_delay_max)
+
+
+## 탄이 나가는 자리 (영웅 기준 오프셋): 시트에 무기 끝이 기록돼 있으면 던지는 동작의 맞닿는 프레임에서
+## (T2, 방향마다 다름), 없으면 release_offset (앞으로 x, 위로 y). AutoAttack.release_point.
+static func release_point_for(a: AutoAttack, dir: Vector2, d: BasicAttackData) -> Vector2:
+	var fallback := dir * d.release_offset.x + Vector2(0, -d.release_offset.y)
+	var h := a.player.hero if a.player else null
+	if h == null or h.sprite_sheet == null or d.ranged_anim == &"":
+		return fallback
+	var anim := a._release_anim if a._release_anim != "" else String(d.ranged_anim)
+	var sheet := h.sprite_sheet
+	var px := sheet.tip(anim, sheet.dir_index(dir), sheet.strike_frame(anim))
+	return AttackTiming.tip_offset(px, h.sprite_offset, Vector2.ONE * h.sprite_scale, fallback)
