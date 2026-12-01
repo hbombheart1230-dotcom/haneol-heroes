@@ -46,3 +46,13 @@ func test_zone_hop_requests_the_next_zone_and_passes_it_to_zone_look() -> void:
 	hop.preload_tex.request(ZoneLook.path_of(hop.plan.next_zone(), HANSAN))
 	assert_array(hop.preload_tex.pending()).contains([ZoneLook.path_of(HANSAN.zones[1], HANSAN)])
 	hop.free()
+
+
+## 읽는 중에 비워도 부탁을 받아 놓는다 (엔진에 남지 않게).
+func test_clear_collects_in_flight_requests() -> void:
+	var path := ZoneLook.path_of(HANSAN.zones[2], HANSAN)
+	var pre := ZonePreload.new()
+	pre.request(path)
+	pre.clear()
+	assert_array(pre.pending()).is_empty()
+	assert_int(ResourceLoader.load_threaded_get_status(path)).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)

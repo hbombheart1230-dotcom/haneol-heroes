@@ -34,5 +34,10 @@ func pending() -> Array:
 	return _held.keys()
 
 
+## 비운다 (무대 바뀜). 읽는 중이던 부탁은 받아서 놓는다 — 받지 않은 부탁은 엔진이 쥐고 있어 그림이 판 내내 남는다 (독립 검토 0013251c).
+## 판 시작 때라 기다려도 싸움 중 멈칫은 아니다.
 func clear() -> void:
+	for path in _held:
+		if _held[path] == null:
+			ResourceLoader.load_threaded_get(path)
 	_held.clear()
