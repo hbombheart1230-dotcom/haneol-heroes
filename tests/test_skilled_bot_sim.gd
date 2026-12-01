@@ -16,7 +16,7 @@ static var ONLY: String = OS.get_environment("HH_ONLY_HERO")
 
 
 func after_test() -> void:
-	SimSkilled.on = false
+	SimSkilled.on = SimSkilled.default_on()  # 기본 봇으로 되돌림 (다음 시험이 예전 봇으로 돌지 않게)
 	BossSim.reset_globals()
 
 

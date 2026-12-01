@@ -9,7 +9,7 @@ extends RefCounted
 ## 기본 균형 봇 (메인 OK 2026-12-02): 판 안 성장 + 이 봇 + 서툰 봇 놓침 30%. HH_BOT=plain이면 예전 봇 (첫 판 하한 보고).
 ## 시험이 직접 on을 바꿀 수 있다 (test_skilled_bot_sim의 A·B·C).
 
-static var on: bool = OS.get_environment("HH_BOT") != "plain"
+static var on: bool = default_on()
 ## 이번 판 반격 수 (보고용, 켜짐·꺼짐 둘 다 셈 — count로 잇는다).
 static var counters: int = 0
 
@@ -79,3 +79,8 @@ static func _focus(target: StringName, build: RunBuild) -> float:
 		if not u.mods.is_empty() and u.mods[0].target == target:
 			n += int(build.picked.get(u.id, 0))
 	return n
+
+
+## 기본 켜짐 여부 (시험이 on을 바꾼 뒤 되돌릴 값).
+static func default_on() -> bool:
+	return OS.get_environment("HH_BOT") != "plain"

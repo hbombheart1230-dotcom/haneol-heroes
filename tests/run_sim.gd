@@ -47,6 +47,7 @@ static var DEFAULT_GROW: bool = OS.get_environment("HH_GROW") != "0"
 ## grow: null이면 DEFAULT_GROW, true·false면 그대로.
 func setup_run(st: StageTheme, s: int, caps: Array = [], grow: Variant = null) -> void:
 	var grows: bool = DEFAULT_GROW if grow == null else bool(grow)
+	SimSkilled.counters = 0  # 반격 수는 판마다 (count()를 안 부르는 시험도)
 	var stage_copy := st
 	if not caps.is_empty():
 		stage_copy = st.duplicate() as StageTheme
