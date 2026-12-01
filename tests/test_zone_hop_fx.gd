@@ -31,8 +31,10 @@ func test_data_is_attached_and_readable_on_dark_decks() -> void:
 	assert_object(d.takeoff_puff_vfx).is_not_null()
 	assert_object(d.splash_vfx).is_not_null()
 	assert_bool(d.land_sfx.has("gugak_buk")).is_true()  # 국악 한 타는 북 (꽹과리 아님)
-	assert_float(d.land_trauma).is_less_equal(0.4)  # 약하게
-	assert_float(d.land_stop).is_less_equal(0.08)
+	# 착지 L3 (사용자 결정 2026-12-01 "넘어갈 때 밋밋 — 충격파·카메라 흔들기"): 11-27의 '약하게'(≤0.4·≤0.08)를 바꿈.
+	# 그래도 끝없이 세지지 않게 상한은 둔다 (마무리 흔들림 상한 trauma_cap 0.55, 멈춤은 이름 붙은 순간 0.12).
+	assert_float(d.land_trauma).is_less_equal(0.55)
+	assert_float(d.land_stop).is_less_equal(0.12)
 
 
 func test_takeoff_air_and_land_fire() -> void:
