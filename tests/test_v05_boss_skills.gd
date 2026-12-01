@@ -124,7 +124,12 @@ func test_base_mechanism_in_every_phase_and_tagged() -> void:
 		assert_bool(_find(mid, b["base"]) != null or _find(mid, b["base"] + "_combo") != null).override_failure_message("%s 2단계 장치" % id).is_true()
 		var late := _find((d.phases[1] as BossPhaseData).patterns, b["base"] + "_combo")
 		assert_object(late).override_failure_message("%s 3단계 장치 뒤 따라치기" % id).is_not_null()
-		assert_int(int(late.follow_up.kind)).is_not_equal(int(late.kind))
+		assert_str(_shape(late.follow_up)).override_failure_message(id).is_not_equal(_shape(late))  # 장치 → 다른 꼴
+
+
+## 맞는 꼴: 종류 + 여러 자리·세우기 (투석 원 둘 → 내려찍기는 같은 SLAM이라도 다른 꼴).
+func _shape(a: EnemyAttackData) -> String:
+	return "%d%s%s" % [int(a.kind), "m" if a.marks else "", "s" if a.spawn_on_strike else ""]
 
 
 func test_windups_and_control_rules() -> void:
