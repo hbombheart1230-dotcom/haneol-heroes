@@ -1,0 +1,134 @@
+extends GdUnitTestSuite
+## 아침에 사용자가 고를 안 미리 깔기 (2026-12-02, 메인): 모두 기본 꺼짐 — 게임은 지금 그대로, 켜면 바로.
+## 큰 한 방 (BigHitFeelData: 깎인 몫·흔들림·멈춤·느려짐), 피격 가장자리 색 칸 (HitReactionData.vignette_ink),
+## 짝패 보이기 (SynergyMark: 방울·센 타 튐·단추 빛남, SynergyMarkLayer).
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+const MARKS := ["yi_sun_sin_wet", "gwanggaeto_shock", "sejong_starlit", "shin_saimdang_inked"]
+
+
+func after_test() -> void:
+	SynergyState.reset()
+	SynergyMarkLayer.instance = null
+	GameTime.reset()
+
+
+func _on() -> BigHitFeelData:
+	var d := BigHitFeelData.get_default().duplicate() as BigHitFeelData
+	d.enabled = true
+	return d
+
+
+## 기본값: 모두 꺼짐 (게임 그대로) — 큰 한 방, 가장자리 빨강, 네 표식 짝의 보이기 칸.
+func test_defaults_keep_the_game_as_it_is() -> void:
+	var bh := BigHitFeelData.get_default()
+	assert_bool(bh.enabled).is_false()
+	assert_bool(BigHitFeel.new().on_hp(100, 10, 100)).is_false()
+	var rd := Feedback.feel_data().reaction_data()
+	assert_bool(rd.vignette_ink).is_false()
+	assert_that(rd.edge_color()).is_equal(rd.vignette_color)
+	for f in MARKS:
+		var m := (load("res://data/upgrades/synergies/%s.tres" % f) as SynergyDef).effect as SynergyMark
+		assert_bool(m.show_drips or m.show_splash or m.glow_button).override_failure_message(f).is_false()
+
+
+## (다) 깎인 몫: 큰 한 방이면 맞기 전 자리까지 남았다가 빠진다. 작은 한 방은 아무 일 없음.
+func test_big_hit_leaves_the_lost_chunk_then_drains() -> void:
+	var b := BigHitFeel.new(_on())
+	assert_bool(b.on_hp(100, 90, 100)).is_false()  # 10% < 20%
+	assert_float(b.lost_end()).is_equal(-1.0)
+	assert_bool(b.on_hp(100, 60, 100)).is_true()
+	assert_float(b.lost_end()).is_equal_approx(1.0, 0.001)
+	b.tick(b.data.lost_hold + b.data.lost_drain * 0.5)
+	assert_float(b.lost_end()).is_equal_approx(0.8, 0.02)  # 빠지는 중
+	b.tick(b.data.lost_drain)
+	assert_float(b.lost_end()).is_equal(-1.0)
+
+
+## 칸으로 나뉜다: 깎인 몫만 끄면 남는 몫이 없다 (흔들림·멈춤만).
+func test_options_are_separate_switches() -> void:
+	var d := _on()
+	d.lost_chunk = false
+	var b := BigHitFeel.new(d)
+	assert_bool(b.on_hp(100, 50, 100)).is_true()
+	assert_float(b.lost_end()).is_equal(-1.0)
+
+
+class Bar extends Control:
+	var b: BigHitFeel
+
+	func _draw() -> void:
+		b.draw(self, Rect2(20, 140, 130, 18))
+
+
+func test_chunk_draws_without_error_and_is_not_red() -> void:
+	var c: Bar = auto_free(Bar.new())
+	c.b = BigHitFeel.new(_on())
+	c.b.on_hp(200, 140, 200)
+	add_child(c)
+	c.queue_redraw()
+	await get_tree().process_frame
+	var col := c.b.data.lost_color
+	assert_bool(col.r > 0.8 and col.g < 0.35 and col.b < 0.35).is_false()
+	var hb := FileAccess.get_file_as_string("res://scripts/ui/hero_badge.gd")
+	assert_bool(hb.contains("big.on_hp(") and hb.contains("big.draw(c, r)")).is_true()
+
+
+## 가장자리 색 칸: 먹빛을 고르면 빨강이 아니다.
+func test_edge_colour_switch() -> void:
+	var rd := Feedback.feel_data().reaction_data().duplicate() as HitReactionData
+	rd.vignette_ink = true
+	var c := rd.edge_color()
+	assert_that(c).is_equal(rd.vignette_ink_color)
+	assert_bool(c.r > 0.5 and c.g < 0.35).is_false()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/ui/hurt_vignette.gd").contains("edge_color()")).is_true()
+
+
+func _enemy() -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.health.max = 99999
+	e.health.current = 99999
+	return e
+
+
+func _ctx(id: StringName, fx: FxLayer) -> SkillContext:
+	var ctx := SkillContext.new()
+	ctx.world = self
+	ctx.hit_stop_enabled = false
+	var d := SkillDef.new()
+	d.id = id
+	ctx.skill = d
+	ctx.fx = fx
+	return ctx
+
+
+## 짝패 보이기: 켜면 표식 적을 쫓아 그리고, 센 기술 단추에 '표식 있는 적 있음'을 알린다. 센 타마다 튐.
+func test_synergy_marks_track_glow_and_splash() -> void:
+	var m := ((load("res://data/upgrades/synergies/yi_sun_sin_wet.tres") as SynergyDef).effect as SynergyMark).duplicate() as SynergyMark
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	var en := _enemy()
+	m.adjust(_ctx(m.mark_skill, fx), en, 10)  # 꺼져 있으면 쫓지 않음
+	assert_bool(SynergyMarkLayer.any_marked(m.bonus_skill)).is_false()
+	m.show_drips = true
+	m.show_splash = true
+	m.glow_button = true
+	m.adjust(_ctx(m.mark_skill, fx), en, 10)
+	assert_object(SynergyMarkLayer.instance).is_not_null()
+	assert_bool(SynergyMarkLayer.any_marked(m.bonus_skill)).is_true()
+	assert_bool(SynergyMarkLayer.any_marked(m.mark_skill)).is_false()  # 다른 기술 단추는 안 빛남
+	await get_tree().process_frame  # 방울 그리기 오류 없음
+	var before := fx.count()
+	var dmg := m.adjust(_ctx(m.bonus_skill, fx), en, 10)
+	assert_int(dmg).is_equal(15)
+	assert_int(fx.count()).is_greater(before + m.splash_count - 1)  # 고리 + 방울
+	var again := fx.count()
+	m.adjust(_ctx(m.bonus_skill, fx), en, 10)
+	assert_int(fx.count()).is_greater(again)  # 두 번째 센 타도 튄다 (지금은 첫 번만 글)
+	en.set_meta(&"syn_wet", -1.0)  # 표식이 끝나면 빛남도 끝
+	assert_bool(SynergyMarkLayer.any_marked(m.bonus_skill)).is_false()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/ui/skill_button_drawer.gd").contains("_draw_synergy_glow(canvas, def, center, r)")).is_true()

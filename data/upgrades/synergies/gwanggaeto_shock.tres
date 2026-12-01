@@ -15,6 +15,9 @@ bonus_mult = 1.4
 bonus_label = "벼락 맞은 적"
 color = Color(0.75, 0.7, 1, 1)
 ring_radius = 46.0
+drip_color = Color(0.75, 0.7, 1, 1)
+splash_color = Color(0.75, 0.7, 1, 1)
+glow_color = Color(0.75, 0.7, 1, 1)
 
 [resource]
 script = ExtResource("1_def")

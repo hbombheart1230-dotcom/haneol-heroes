@@ -20,6 +20,8 @@ var glint: float = 0.0
 var level_t: float = 0.0
 var card_pulse: float = 0.0
 var hurt_t: float = 0.0
+## 큰 한 방 맞는 느낌 (BigHitFeelData, 기본 꺼짐): 깎인 몫 남김·흔들림·멈춤.
+var big := BigHitFeel.new()
 var _last_hp: int = -1
 ## 초상 원 (가운데 0 기준 꼭짓점과 UV). 처음 그릴 때 한 번 만든다.
 var _circle_pts := PackedVector2Array()
@@ -48,6 +50,7 @@ func tick(delta: float) -> void:
 	level_t = maxf(level_t - delta, 0.0)
 	card_pulse = maxf(card_pulse - delta, 0.0)
 	hurt_t = maxf(hurt_t - delta, 0.0)
+	big.tick(delta)
 	for p in pops:
 		p[1] -= delta
 	pops = pops.filter(func(p: Array) -> bool: return p[1] > 0.0)
@@ -55,6 +58,7 @@ func tick(delta: float) -> void:
 		var hp := player.health.current
 		if _last_hp >= 0 and hp < _last_hp:
 			hurt_t = 0.45
+			big.on_hp(_last_hp, hp, player.health.max)
 		_last_hp = hp
 
 
@@ -129,6 +133,7 @@ func _draw_health(c: CanvasItem, r: Rect2) -> void:
 	var st := InkUiStyle.default()
 	InkPaint.bar(c, r, player.health.percent(), Color(0.72, 0.13, 0.12) if hurt_t <= 0.0 else Color(1.0, 0.45, 0.3),
 		st.bar_back, 4.0, st.bar_under)
+	big.draw(c, r)  # 큰 한 방: 깎인 몫 (꺼져 있으면 아무것도 안 그림)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x + 6, r.end.y - 2), "%d" % player.health.current, 16,
 		Ink.PAPER, -1, Color(0, 0, 0, 0.8), 3)
 

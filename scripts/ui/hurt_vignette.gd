@@ -44,4 +44,4 @@ func _draw() -> void:
 	if a <= 0.0:
 		return
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
-	BossBanner.draw_edge_glow(self, vp, Feedback.feel_data().reaction_data().vignette_color, a, 0.28)
+	BossBanner.draw_edge_glow(self, vp, Feedback.feel_data().reaction_data().edge_color(), a, 0.28)
