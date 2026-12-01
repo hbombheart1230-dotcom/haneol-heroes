@@ -9,14 +9,14 @@ const PATH := "res://data/feel/walk_charge.tres"
 ## 끄면 예전과 똑같다 (기운도 표시도 없음).
 @export var enabled: bool = true
 ## 걸어서 가득 차는 시간(초), 서 있으면 초당 빠지는 몫, 걷는다고 치는 빠르기 몫 (MoveBodyData.min_ratio와 같게).
-@export var fill_time: float = 1.0
+@export var fill_time: float = 0.7
 @export var stand_drain: float = 0.5
 @export var min_ratio: float = 0.1
 
 @export_group("가득 찬 내닫아 치기")
 ## 피해 배율 (내닫기 자동 배율에 곱함), 부채꼴 더하기(도), 맞은 잡몹 휘청(초, 우두머리·정예·중장병은 없음).
 @export var damage_mult: float = 2.0
-@export var cone_add_deg: float = 40.0
+@export var cone_add_deg: float = 80.0
 @export var stagger_time: float = 0.4
 
 @export_group("붓 획 꼬리")
