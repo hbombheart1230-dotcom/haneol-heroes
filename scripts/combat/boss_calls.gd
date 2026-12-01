@@ -1,10 +1,11 @@
 class_name BossCalls
 extends RefCounted
 ## 우두머리·중간 우두머리가 그 전장의 원거리 대형을 부른다 (WaveSetData.call_formation, 막판 긴장감; 신호는 외침·북·흔들림 + 들어오는 쪽 가장자리 인주 CallEdge):
-## 우두머리는 체력 boss_call_hp 문턱마다 boss_call_count 묶음 (한 번에 여러 문턱을 넘으면 마지막 문턱 몫만),
+## 우두머리는 체력 boss_call_hp 문턱마다 boss_call_count 묶음 (한 번에 여러 문턱을 넘으면 넘은 문턱 몫을 모두),
 ## 중간 우두머리 셋은 하나가 쓰러질 때마다 (남은 셋이 있으면) mid_calls까지.
-## 부르기는 판이 돌고 있고·처치 연출이 아니고·강화 고르기 중이 아니고·부른 쪽이 살아 있고 (우두머리는 단계 전환 무적이 아닐 때)
-## 동시 상한에 대형 몫이 있을 때 나온다. 아니면 call_retry초 뒤 다시 (call_tries번까지, 매번 다시 확인).
+## 부르기는 판이 돌고 있고·처치 연출이 아니고·강화 고르기 중이 아니고·부른 쪽이 살아 있고 (우두머리는 단계 전환 무적이 아닐 때) 나온다.
+## 동시 상한은 보지 않는다 (사용자 2026-12-01 시험판 9 "대형은 다 나오게": 자리가 없어 다시 시도하다 버려지던 부르기가 많았다 —
+## 화면이 붐벼도 대형은 선다). 잠깐 막히면 call_retry초 뒤 다시 (call_tries번까지, 매번 다시 확인).
 
 
 ## 맞은 뒤 (Enemy, 살아 있을 때): 우두머리 체력 문턱을 넘었으면 부른다.
@@ -19,11 +20,11 @@ static func on_damaged(e: Enemy) -> void:
 	var done := int(e.get_meta(&"boss_calls", 0))
 	var n := 0
 	while done < ws.boss_call_hp.size() and frac <= ws.boss_call_hp[done]:
-		n = ws.boss_call_count[done] if done < ws.boss_call_count.size() else 1  # 여러 문턱을 한 번에 넘으면 마지막 몫만
+		n += ws.boss_call_count[done] if done < ws.boss_call_count.size() else 1  # 여러 문턱을 한 번에 넘으면 넘은 몫을 모두
 		done += 1
 	e.set_meta(&"boss_calls", done)
 	if n > 0:
-		call_out(sp, ws, n, func() -> Enemy: return e if is_instance_valid(e) and not e.health.is_dead() else null)
+		call_out(sp, ws, n, func() -> Enemy: return e if is_instance_valid(e) and not e.health.is_dead() else null, "boss")
 
 
 ## 적이 쓰러짐 (생성기): 중간 우두머리 셋 가운데 하나면 (남은 셋이 있을 때) 한 번.
@@ -37,12 +38,13 @@ static func on_killed(e: Enemy, sp: EnemySpawner) -> void:
 	if done >= ws.mid_calls or _mid_alive(sp) == null:
 		return
 	sp.set_meta(&"mid_calls", done + 1)
-	call_out(sp, ws, 1, func() -> Enemy: return _mid_alive(sp))  # 다시 시도 때도 남은 중간 우두머리가 있어야
+	call_out(sp, ws, 1, func() -> Enemy: return _mid_alive(sp), "mid")  # 다시 시도 때도 남은 중간 우두머리가 있어야
 
 
 ## 대형 n묶음을 부른다: caller()가 살아 있는 부른 이를 돌려줄 때만. 첫 묶음이 나올 때 외침·북·흔들림.
-static func call_out(sp: EnemySpawner, ws: WaveSetData, n: int, caller: Callable) -> void:
-	var state := {"shouted": false}
+## kind: 기록 칸 (EnemySpawner.formation_counts "boss"·"mid").
+static func call_out(sp: EnemySpawner, ws: WaveSetData, n: int, caller: Callable, kind: String = "boss") -> void:
+	var state := {"shouted": false, "kind": kind, "gen": sp.zone_gen}
 	for k in n:
 		_try(sp, ws, caller, state, ws.call_tries)
 
@@ -51,19 +53,38 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 	if not is_instance_valid(sp) or not sp.is_inside_tree():
 		return
 	var who: Enemy = caller.call()
-	if who == null or not sp.active or _player_down(sp):  # 부른 이가 없거나 판이 끝났으면 대기 부르기도 버린다
+	if who == null or not sp.active or _player_down(sp) or sp.zone_gen != int(state.get("gen", sp.zone_gen)):  # 부른 이가 없거나 판이 끝났거나 구역을 넘겼으면 대기 부르기도 버린다
+		sp.formation_counts["dropped"] += 1
 		return
-	var cap := sp.max_alive + (sp.waves.data.alive_cap_add if sp.waves else 0)
-	if who.phase_invuln <= 0.0 and not sp.finale_playing() and not _choosing(sp) and sp.alive_count() + sp._warnings + ws.call_formation.count <= cap:  # 아직 예고 중인 자리도 센다
+	if who.phase_invuln <= 0.0 and not sp.finale_playing() and not _choosing(sp):
 		if not state.shouted:
 			state.shouted = true
 			BossChaseDash.interrupt(who)  # 부르는 외침: 따라붙는 내닫기는 그만둔다
 			_shout(ws, who)
-		var b := FormationSpawn.spawn(sp, ws.call_formation)
-		if b and is_instance_valid(sp.target):
-			CallEdge.flash(sp, b.anchor - sp.target.global_position)  # 들어오는 쪽 가장자리 붉은 인주
+		CallQueue.of(sp).push(func() -> bool: return _spawn_now(sp, ws, caller, state))  # 한 순간 2묶음까지, 나머지는 줄 (CallQueue)
 	elif left > 1:
+		sp.formation_counts["retry"] += 1
 		sp.get_tree().create_timer(ws.call_retry, false).timeout.connect(func() -> void: _try(sp, ws, caller, state, left - 1))
+	else:
+		sp.formation_counts["dropped"] += 1
+
+
+## 줄 차례가 온 묶음: 부른 이·판·구역이 그대로면 세운다 (아니면 버림). 단계 전환 무적·처치 연출·강화 고르기 중이면
+## 차례를 미룬다 (false, 줄 앞에 그대로 — Codex 2026-12-01). 반환: 끝났으면(섰거나 버림) true.
+static func _spawn_now(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dictionary) -> bool:
+	if not is_instance_valid(sp) or not sp.is_inside_tree():
+		return true
+	var who: Enemy = caller.call()
+	if who == null or not sp.active or _player_down(sp) or sp.zone_gen != int(state.get("gen", sp.zone_gen)):
+		sp.formation_counts["dropped"] += 1
+		return true
+	if who.phase_invuln > 0.0 or sp.finale_playing() or _choosing(sp):
+		return false
+	var b := FormationSpawn.spawn(sp, ws.call_formation)
+	sp.formation_counts[state.get("kind", "boss") if b else "dropped"] += 1
+	if b and is_instance_valid(sp.target):
+		CallEdge.flash(sp, b.anchor - sp.target.global_position)  # 들어오는 쪽 가장자리 붉은 인주
+	return true
 
 
 static func _shout(ws: WaveSetData, who: Enemy) -> void:

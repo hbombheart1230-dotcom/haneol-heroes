@@ -21,6 +21,13 @@ const PATH := "res://data/feel/parry_feel.tres"
 ## 자세 무너짐: 회피 성공 때 둘레 이 반경(px) 안 적이 이만큼(초) 비틀거린다 (기절). 0이면 없음.
 @export var stagger_radius: float = 0.0
 @export var stagger_time: float = 0.0
+## 같은 적은 이 초 안에 다시 휘청하지 않는다 (빠른 연속 회피로 잡몹을 묶어 두지 않게, 메인 결정 1.5초).
+@export var stagger_cooldown: float = 0.0
+## 화면 번쩍 (Ronin 막는 순간 ≈ 한 프레임에 밝아져 0.15초 머물고 0.3초에 걷힘): 한지색 전체 화면 (ImpactFx.flash_rect, 붉은색 아님).
+## 진하기 0이면 없음. 머묾·걷힘은 실제 시간 (멈춤 중에도 흐른다).
+@export var screen_flash_alpha: float = 0.0
+@export var screen_flash_hold: float = 0.15
+@export var screen_flash_fade: float = 0.3
 
 @export_group("반격 (한칼)")
 ## 가장 가까운 적 쪽으로 긋는 칼자국: 길이(px, 한 화면 폭의 반 ≈ 360), 굵기, 사라지는 시간(초), 색. 길이 0이면 없음.

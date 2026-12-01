@@ -30,6 +30,18 @@ const GROUP := &"hero_critters"
 ## 켜면 풀벌레가 서로 다른 적을 고른다 (남는 적이 없으면 가장 가까운 적). 사용자 2026-11-30 (시험판 6 "풀벌레 너무 셈"):
 ## 우두머리 하나에 다 몰리지 않게, 떼를 물어뜯는 맛은 그대로.
 @export var spread_targets: bool = false
+## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
+## 붙는 마리는 그대로라 마릿수·턱 패가 우두머리에게도 같은 비율로 듬 (한 적 상한 안은 패를 무의미하게 해서 버림). 물결 정예·잡몹은 그대로.
+@export var boss_bite_scale: float = 1.0
+## 우두머리·중간 우두머리의 한 방(휘두름·충격파·돌진·장판)이 그 범위의 풀벌레를 이만큼까지 지운다 (0 = 끔).
+## 사용자 2026-12-01 시험판 9 "대장이 나비를 죽여 줘 — 한 방에 두세 개씩" (CritterSwat).
+@export var boss_swat_max: int = 0
+## 우두머리급이 공격할 때마다 (사격 포함) 몸 둘레(몸 반경 + boss_shake_margin px)의 풀벌레를 이만큼 털어 낸다 (0 = 끔, 한 방 몫과 따로).
+## 사용자 2026-12-01 '가': 몸에 붙어 무는 풀벌레는 영웅을 겨눈 범위에 잘 안 들어서.
+@export var boss_shake_max: int = 0
+@export var boss_shake_margin: float = 40.0
+## 맞거나 털려 사라질 때 먹물 튀김 (사용자 2026-12-01 '나', 없으면 그냥 사라짐).
+@export var swat_vfx: SkillVfxData
 @export_group("한꺼번에 남는 수")
 ## 0보다 크면 이 영웅의 풀벌레가 한꺼번에 이만큼까지만 남는다 (새로 부르면 가장 오래된 것부터 사라진다).
 ## 사용자 2026-11-30: '한 마리 더' 패를 고를 때마다 이 상한도 같이 늘린다 (패 효과가 상한에 막히지 않게, data/upgrades).
@@ -78,6 +90,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.bites = extra_bites if extra_bites > 0 and i >= count else bites
 		c.flinch = flinch
 		c.spread = spread_targets
+		c.boss_scale = boss_bite_scale
+		c.swat_max = boss_swat_max
+		c.shake_max = boss_shake_max
+		c.shake_margin = boss_shake_margin
+		c.swat_vfx = swat_vfx
 		c.damage = damage
 		c.hit_interval = hit_interval
 		c.speed = speed

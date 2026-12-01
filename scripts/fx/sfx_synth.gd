@@ -51,4 +51,4 @@ static func _sample(kind: StringName, t: float, k: float) -> float:
 
 
 static func _noise() -> float:
-	return randf() * 2.0 - 1.0
+	return VfxRng.f() * 2.0 - 1.0

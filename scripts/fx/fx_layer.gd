@@ -17,7 +17,7 @@ const MAX_FX := 256
 
 
 func add_ring(pos: Vector2, radius: float, duration: float, color: Color) -> void:
-	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": randf() * TAU})
+	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU})
 
 
 func add_slash(from: Vector2, to: Vector2, width: float, duration: float, color: Color) -> void:
@@ -32,7 +32,7 @@ func _make_room() -> void:
 
 
 func add_spark(pos: Vector2, color: Color = Color(1, 1, 1)) -> void:
-	_fx.append({"kind": "spark", "pos": pos, "t": 0.0, "dur": 0.22, "color": color, "seed": randf() * 10.0})
+	_fx.append({"kind": "spark", "pos": pos, "t": 0.0, "dur": 0.22, "color": color, "seed": VfxRng.f() * 10.0})
 
 
 ## 꺾인 번개 줄기 a→b: 마디마다 옆으로 흔든 점을 한 번만 만들어 두고 (그릴 때 배열을 만들지 않음),
@@ -44,9 +44,15 @@ func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: 
 	var side := (to - from).orthogonal().normalized()
 	for i in n + 1:
 		var k := float(i) / n
-		var off := 0.0 if i == 0 or i == n else randf_range(-jitter, jitter)
+		var off := 0.0 if i == 0 or i == n else VfxRng.range_f(-jitter, jitter)
 		pts.append(from.lerp(to, k) + side * off)
 	_fx.append({"kind": "bolt", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color})
+
+
+## 굽은 띠 (내닫기 물결 등): 넓고 옅은 빛 + 몸 + 밝은 물마루 선. 바래며 가늘어진다.
+func add_ribbon(pts: PackedVector2Array, width: float, duration: float, color: Color) -> void:
+	_make_room()
+	_fx.append({"kind": "ribbon", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color})
 
 
 ## 하늘에서 떨어지는 그림 (유성): from → to를 duration초 동안 점점 빠르게. angle_deg = 그림이 원래 날아가는 방향.
@@ -76,7 +82,7 @@ func add_number(pos: Vector2, amount: int, style: int = 0) -> void:
 		return  # 떼거리에서 숫자가 화면을 덮지 않게
 	var col := d.number_color_heavy if style == 2 else (d.number_color_big if style == 1 else d.number_color)
 	var size := d.number_size_heavy if style == 2 else (d.number_size_big if style == 1 else d.number_size)
-	_fx.append({"kind": "number", "pos": pos + Vector2(randf_range(-10, 10), 0), "text": str(amount), "size": size,
+	_fx.append({"kind": "number", "pos": pos + Vector2(VfxRng.range_f(-10, 10), 0), "text": str(amount), "size": size,
 		"t": 0.0, "dur": d.number_time, "color": col})
 
 
@@ -190,6 +196,12 @@ func _draw() -> void:
 				draw_polyline(pts, Color(c, (1.0 - k) * st.bolt_glow_alpha), w * st.bolt_glow_width)
 				draw_polyline(pts, Color(c, 1.0 - k), w * st.bolt_body_width)
 				draw_polyline(pts, Color(1, 1, 1, 1.0 - k), w * st.bolt_core_width)
+			"ribbon":  # 굽은 띠: 빛 · 몸 · 물마루
+				var rp: PackedVector2Array = f["pts"]
+				var rw := float(f["w"]) * (1.0 - k * 0.5)
+				draw_polyline(rp, Color(c, c.a * (1.0 - k) * 0.35), rw, true)
+				draw_polyline(rp, Color(c, c.a * (1.0 - k)), rw * 0.4, true)
+				draw_polyline(rp, Color(c.lightened(0.6), c.a * (1.0 - k)), maxf(rw * 0.1, 1.5), true)
 			"number":  # 피해 숫자·글자: 종이색 테두리 + 먹·인장색 글씨, 떠오르며 흐려짐
 				var im := feel.impact_data()
 				var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * k - 30.0)

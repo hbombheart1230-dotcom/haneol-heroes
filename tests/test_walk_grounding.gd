@@ -30,6 +30,16 @@ func test_stages_have_small_step_dust() -> void:
 		assert_object(st.step_fx.dash_vfx).override_failure_message(id).is_not_null()
 
 
+func test_step_dust_colour_per_ground() -> void:
+	# 시험판 9 사용자 "회색이 먼지답게 나을지" → 섞어 쓰기 (2026-12-01): 한산 푸른 갑판은 흰 물보라 그대로,
+	# 만주 흙·경복궁 돌·초충도 종이는 회갈색 흙먼지 (흰빛은 흙 위에서 먼지 같지 않다).
+	var deck := (load("res://data/stages/hansan_1592.tres") as StageTheme).step_fx.step_vfx.color
+	assert_float(minf(deck.r, minf(deck.g, deck.b))).is_greater(0.9)
+	for id in ["manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
+		var c := (load("res://data/stages/%s.tres" % id) as StageTheme).step_fx.step_vfx.color
+		assert_bool(c.r > c.g and c.g > c.b and c.v < 0.7).override_failure_message("%s %s" % [id, c]).is_true()
+
+
 func test_run_anim_speed_uses_hero_scale() -> void:
 	GameSettings.settings_path = GameSettings.test_path()  # 사용자 설정을 건드리지 않게 (test_boss와 같은 준비)
 	GameSettings.hero_picked = true

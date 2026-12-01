@@ -87,7 +87,7 @@ func pieces(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, size: float
 	if size <= 0.0:
 		size = d.decal_size * d.size_mult(level)
 	var start := dir.angle() if dir.length_squared() > 0.0001 else -PI * 0.5
-	var rot := start - deg_to_rad(d.decal_angle_deg) if d.decal_align else randf() * TAU
+	var rot := start - deg_to_rad(d.decal_angle_deg) if d.decal_align else VfxRng.f() * TAU
 	if d.decal_upright:
 		rot = 0.0
 	var light := float(pl.get("light", 1.0))
@@ -122,8 +122,8 @@ func glint(pos: Vector2, size: float, color: Color, star: bool = false) -> void:
 func hit_mark(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int) -> void:
 	if d == null or d.hit_mark_size <= 0.0:
 		return
-	var a := dir.angle() if dir.length_squared() > 0.0001 else randf() * TAU
-	_marks.append({"pos": pos, "rot": a + PI * 0.5 + randf_range(-0.35, 0.35), "size": d.hit_mark_size * d.size_mult(level),
+	var a := dir.angle() if dir.length_squared() > 0.0001 else VfxRng.f() * TAU
+	_marks.append({"pos": pos, "rot": a + PI * 0.5 + VfxRng.range_f(-0.35, 0.35), "size": d.hit_mark_size * d.size_mult(level),
 		"color": d.hit_mark_color, "t": 0.0, "life": maxf(d.hit_mark_time, 0.05)})
 	_cap(_marks, stage.max_hit_marks)
 
@@ -134,10 +134,10 @@ func gather(d: SkillVfxData, pos: Vector2, level: int) -> void:
 		return
 	var n := roundi(d.gather_count * float(d.count_for(level)) / maxf(float(d.count), 1.0)) if d.count > 0 else roundi(d.gather_count * (1.0 + d.level_count * d.level_of(level)))
 	for i in n:
-		var a := TAU * float(i) / float(n) + randf_range(-0.3, 0.3)
-		var r := d.gather_radius * d.size_mult(level) * randf_range(0.7, 1.15)
-		_gather.append({"from": pos + Vector2.from_angle(a) * r, "to": pos, "size": randf_range(28.0, 46.0),
-			"color": d.gather_color, "t": -randf() * d.gather_time * 0.35, "life": d.gather_time})
+		var a := TAU * float(i) / float(n) + VfxRng.range_f(-0.3, 0.3)
+		var r := d.gather_radius * d.size_mult(level) * VfxRng.range_f(0.7, 1.15)
+		_gather.append({"from": pos + Vector2.from_angle(a) * r, "to": pos, "size": VfxRng.range_f(28.0, 46.0),
+			"color": d.gather_color, "t": -VfxRng.f() * d.gather_time * 0.35, "life": d.gather_time})
 	_cap(_gather, stage.max_gather)
 
 

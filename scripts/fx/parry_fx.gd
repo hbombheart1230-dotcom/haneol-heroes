@@ -1,7 +1,8 @@
 class_name ParryFx
 extends RefCounted
-## 회피 성공(튕김)·반격(한칼) 연출 (ParryFeelData): 흰 불꽃, 튕김 소리, 멈춤, 자세 무너짐, 칼자국.
-## 피해·체력은 건드리지 않는다 (자세 무너짐 = 기존 Enemy.stun만).
+## 회피 성공(튕김)·반격(한칼) 연출 (ParryFeelData): 흰 불꽃, 튕김 소리, 멈춤, 화면 번쩍, 칼자국.
+## 둘레 적 휘청은 연출이 아니라 전투 쪽 (SkillCaster.on_evade → EnemyHits.parry_near): 시뮬에도 들어가고 우두머리·정예 규칙을 거친다.
+## 피해·체력은 건드리지 않는다. 둘레 적 휘청은 여기가 아니라 전투 쪽 (EnemyHits.parry_near).
 
 
 static func on_evade(fb: Feedback, d: ParryFeelData) -> void:
@@ -9,16 +10,21 @@ static func on_evade(fb: Feedback, d: ParryFeelData) -> void:
 		return
 	var pos := fb.player.global_position
 	for i in d.spark_count:
-		var ang := TAU * (float(i) + randf() * 0.5) / float(maxi(d.spark_count, 1))
+		var ang := TAU * (float(i) + VfxRng.f() * 0.5) / float(maxi(d.spark_count, 1))
 		var dir := Vector2.from_angle(ang)
-		var len := d.spark_len * randf_range(0.6, 1.0)
+		var len := d.spark_len * VfxRng.range_f(0.6, 1.0)
 		Feedback.vfx_stroke(pos + dir * 26.0, pos + dir * len, d.spark_width, d.spark_time, d.spark_color)
 	if d.clang_sfx != &"":
 		fb.play(d.clang_sfx, 0.0, d.clang_pitch)
 	if d.evade_stop_time > 0.0 and stop_allowed(fb):
 		GameTime.stop(fb.get_tree(), d.evade_stop_time, d.evade_stop_scale)
-	if d.stagger_radius > 0.0 and d.stagger_time > 0.0:
-		stagger_near(fb.get_tree(), pos, d.stagger_radius, d.stagger_time)
+	if d.screen_flash_alpha > 0.0:
+		flash(fb, d)
+
+
+## 화면 번쩍: 바로 밝아져 머문 뒤 걷힌다 (보스 마무리와 같은 한지색 막, ImpactFx.flash가 트윈 하나를 맡는다).
+static func flash(fb: Feedback, d: ParryFeelData) -> Tween:
+	return ImpactFx.flash(fb, fb.feel.impact_data().finisher_flash_color, d.screen_flash_alpha, d.screen_flash_hold, d.screen_flash_fade, ImpactFx.FLASH_PARRY)
 
 
 static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
@@ -38,19 +44,6 @@ static func stop_allowed(fb: Feedback) -> bool:
 	return fb == null or fb.player == null or fb.get_tree() == null or SkillCaster.hit_stop_on_for(fb.get_tree(), fb.player)
 
 
-## 반경 안 적을 비틀거리게 (기절). 센 적(우두머리)도 기존 stun 규칙을 따른다. 흔든 수를 돌려준다.
-static func stagger_near(tree: SceneTree, pos: Vector2, radius: float, seconds: float) -> int:
-	var n := 0
-	if tree == null:
-		return n
-	for node in tree.get_nodes_in_group(Enemy.GROUP):
-		var e := node as Enemy
-		if e and is_instance_valid(e) and e.global_position.distance_to(pos) <= radius:
-			e.stun(seconds)
-			n += 1
-	return n
-
-
 static func _toward_nearest(tree: SceneTree, pos: Vector2) -> Vector2:
 	var best: Node2D = null
 	var best_d := INF
@@ -62,4 +55,7 @@ static func _toward_nearest(tree: SceneTree, pos: Vector2) -> Vector2:
 				if dd < best_d:
 					best_d = dd
 					best = e
-	return (best.global_position - pos).normalized() if best else Vector2.RIGHT
+	if best == null:
+		return Vector2.RIGHT
+	var dir := (best.global_position - pos).normalized()
+	return dir if dir.length_squared() > 0.0001 else Vector2.RIGHT  # 적이 영웅과 같은 자리면 오른쪽

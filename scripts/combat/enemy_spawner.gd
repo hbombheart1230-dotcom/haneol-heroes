@@ -90,6 +90,14 @@ var difficulty_level: int = 0:
 		difficulty_level = v
 		if waves:
 			waves.smarts = v
+## 이 판에 나온·버려진 대형 묶음 수 (기록·시뮬 보고용, 사용자 2026-12-01 "대형은 다 나오게"): wave 물결 대형, boss 우두머리 부르기,
+## mid 중간 우두머리 부르기, dropped 정했지만 끝내 못 낸 것 (부른 이 쓰러짐·판 끝·다시 시도 다 씀·영웅이나 대형 대원이 없음),
+## retry 잠깐 막혀 (단계 전환 무적·처치 연출·강화 고르기) 다시 시도로 미룬 횟수. 동시 상한은 보지 않는다 (BossCalls).
+## 구역 세대 (ZoneHop이 구역을 넘길 때 +1): 넘기기 전 부르기가 다시 시도로 새 구역에 나오지 않게 (BossCalls).
+var zone_gen: int = 0
+## 부르기 공용 줄 (CallQueue.of로 만든다): 우두머리급 부르기 묶음을 한 순간 burst_max까지, 나머지는 간격을 두고.
+var call_queue: CallQueue
+var formation_counts := {"wave": 0, "boss": 0, "mid": 0, "dropped": 0, "retry": 0}
 ## 장면에 정해 둔 무리 이벤트 켜짐 (물결 무대에서 물결 없는 무대로 바꾸면 되돌린다).
 var _horde_default: bool = true
 
@@ -278,6 +286,8 @@ func tick(delta: float) -> void:
 	if not active:
 		return
 	elapsed += delta
+	if call_queue:
+		call_queue.tick(delta)
 	FormationSpawn.tick_all(self, delta)
 	if waves:
 		SpawnWaves.tick(self, delta)  # 물결 모드

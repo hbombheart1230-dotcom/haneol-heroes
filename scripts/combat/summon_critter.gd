@@ -31,6 +31,19 @@ var spread: bool = false
 var target: Enemy
 ## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
 static var _claims: Dictionary = {}
+## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale).
+var boss_scale: float = 1.0
+## 우두머리급의 한 방이 지울 수 있는 풀벌레 수 (CritterSkill.boss_swat_max, 0 = 맞아도 안 사라짐). CritterSwat이 읽는다.
+var swat_max: int = 0
+## 우두머리급이 공격할 때마다 몸 둘레에서 털어 낼 수 (CritterSkill.boss_shake_max)와 몸 반경 밖 여유(px).
+var shake_max: int = 0
+var shake_margin: float = 40.0
+## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐).
+var swat_vfx: SkillVfxData
+## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
+var _scale_carry: float = 0.0
+## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01).
+var _carry_id: int = 0
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -48,6 +61,21 @@ func soft_bite(t: Enemy) -> bool:
 	if flinch == 1:
 		return hits > 0
 	return t.reaction != null and t.reaction.tier != HitReaction.Tier.TRASH
+
+
+## 이 적을 물 때 피해: 우두머리(is_boss)나 중간 우두머리(boss_feel이 있는 정예 — 스포너가 박자·연출을 붙이는 쪽)면 boss_scale배
+## (남은 소수는 다음 물기로 넘겨 평균이 정확히 배율, 최소 1). 물결 안 정예(boss_feel 없음)·잡몹은 그대로 (사용자 2026-12-01).
+func bite_damage(t: Enemy) -> int:
+	if boss_scale >= 1.0 or t == null or t.data == null or not (t.data.is_boss or t.data.boss_feel != null):
+		return damage
+	var id := t.get_instance_id()
+	if id != _carry_id:
+		_carry_id = id
+		_scale_carry = 0.0
+	_scale_carry += damage * boss_scale
+	var n := floori(_scale_carry + 0.0001)
+	_scale_carry -= n
+	return maxi(1, n)
 
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격).
@@ -99,6 +127,16 @@ func _release_claim() -> void:
 		_claims.erase(target)
 
 
+## 우두머리급에게 맞거나 털려 사라짐 (CritterSwat): 먹물 튀김 하나 남기고 바로 지운다
+## (ctx.impact는 기술 속성 사건(불 붙이기 등)까지 내므로 쓰지 않는다).
+func swatted() -> void:
+	if is_queued_for_deletion():
+		return
+	if swat_vfx:
+		Feedback.vfx_burst(swat_vfx, global_position)
+	queue_free()
+
+
 func _exit_tree() -> void:
 	_release_claim()
 	for k in _claims.keys():  # 풀린 적 열쇠 (적이 먼저 지워짐)
@@ -116,7 +154,7 @@ func _physics_process(delta: float) -> void:
 	global_position += ((to.normalized() * speed) + wob) * delta if to.length() > 6.0 else wob * delta
 	if t and _cd <= 0.0 and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius:
 		t.soft_hit = soft_bite(t)
-		var bit := ctx.tick_hit(t, damage, is_last_bite())
+		var bit := ctx.tick_hit(t, bite_damage(t), is_last_bite())
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1

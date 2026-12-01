@@ -131,10 +131,13 @@ func begin_run() -> void:
 	music_cue(&"stage")  # 다시 시작하면 무대 곡으로 (같으면 이어서)
 	var hero_id: StringName = player.hero.id if player and player.hero else &""
 	if tutorial and GameSettings.tutorial_enabled and not GameSettings.tutorial_done and not GameSettings.tutorial_seen(hero_id):
+		var shown := tutorial.for_returning(not GameSettings.tutorial_seen_heroes.is_empty() and GameSettings.tutorial_full_for != hero_id)  # 두 번째 영웅부터는 그 영웅만 다른 기술만
+		if GameSettings.tutorial_full_for == hero_id:
+			GameSettings.tutorial_full_for = &""
 		GameSettings.mark_tutorial_seen(hero_id)  # 이 영웅 안내는 뜬 것으로 친다 (도중에 나가도 다음 판에 처음부터 되풀이하지 않는다)
 		GameSettings.save_settings()
 		tutorial_director = TutorialDirector.new(self)
-		tutorial_director.start(tutorial)
+		tutorial_director.start(shown)
 
 
 func _on_settings_changed() -> void:
@@ -246,6 +249,8 @@ func _on_ended(result: GameState.Result) -> void:
 	print("[HH perf] %s · %.1fs" % [perf.summary(), state.elapsed])
 	if spawner:
 		spawner.active = false
+	ImpactFx.clear_flash(Feedback.instance)  # 멈춘 결과 화면에 걷히던 번짐이 남지 않게
+	ZoneHopFx.clear_zoom(Feedback.instance)  # 착지·마무리 줌이 결과 화면에 남지 않게
 	get_tree().paused = true
 
 

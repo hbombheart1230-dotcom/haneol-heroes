@@ -25,6 +25,8 @@ var _pattern_index: int = 0
 var state: State = State.READY
 var target_point: Vector2 = Vector2.ZERO
 ## 사격(SHOOT) 조준 방향과 출발점.
+## 빠져나가도 회피가 아닌 자리 (pos) -> bool: 함께 깔린 빠질 길 막기 띠 (BossMark.spawn이 넣는다). 비면 없음.
+var escape_blocked: Callable
 var aim_dir: Vector2 = Vector2.RIGHT
 var aim_origin: Vector2 = Vector2.ZERO
 var _timer: float = 0.0
@@ -129,6 +131,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		if on_first_use.is_valid():
 			on_first_use.call(data)
 	_windup_total = _timer
+	escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
 	target_point = player.global_position
 	aim_origin = self_pos
 	var to_p := player.global_position - self_pos
@@ -198,7 +201,7 @@ func _check_escape(player: Player) -> void:
 	if _evaded or player == null or player.is_dead():
 		return
 	var inside := contains(player.global_position)
-	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))):
+	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))) 			and not _into_block(player):
 		_evaded = true
 		player.register_evade()
 	_was_inside = inside
@@ -214,12 +217,21 @@ func strike(player: Player) -> Result:
 	if inside and player.is_dashing():
 		player.register_evade()
 		return Result.EVADED
-	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()):
+	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()) and not _into_block(player):
 		player.register_evade()
 		return Result.EVADED
 	if inside:
 		return Result.HIT if player.apply_hit(data.damage) else Result.MISSED
 	return Result.MISSED
+
+
+## 이 예고와 함께 깔린 다른 예고(빠질 길 막기 BossMark) 안으로 내닫았는지: 그러면 빠져나간 것이 아니다 (회피·회피 무적 없음).
+## escape_blocked는 표시를 깐 쪽이 넣는다 (BossMark.spawn), 내닫기가 내려앉을 자리로 본다.
+func _into_block(player: Player) -> bool:
+	if not escape_blocked.is_valid():
+		return false
+	var land := player.dash_start_position() + player.get_dash_direction() * PlayerDash.reach_now(player)  # 끝 미끄러짐·뒤로 빠지기 배수까지
+	return bool(escape_blocked.call(land))
 
 
 ## 예고 영역 안인지 (모양별).

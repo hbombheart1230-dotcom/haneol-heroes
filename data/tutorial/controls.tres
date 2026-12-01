@@ -12,33 +12,25 @@ hint = "화면에 손가락을 대고 끌면
 그쪽으로 걸어갑니다"
 event = &"move"
 amount = 320.0
-
-[sub_resource type="Resource" id="combo"]
-script = ExtResource("2_step")
-caption = "연타"
-hint = "제자리에서 톡톡톡 치면 세 번 이어 칩니다
-셋째 타는 적을 넘어뜨립니다"
-hero_hints = {
-"gwanggaeto": "제자리에서 톡톡톡 치면 창으로 세 번 찌릅니다
-셋째 타는 적을 넘어뜨립니다",
-"sejong": "제자리에서 톡톡톡 치면 글자를 연달아 던집니다
-셋째 글자는 크고 세게 날아갑니다",
-"shin_saimdang": "제자리에서 톡톡톡 치면 붓을 털어 먹을 날립니다
-셋째는 둘레에 먹을 크게 뿌립니다",
-"yi_sun_sin": "제자리에서 톡톡톡 치면 칼로 세 번 벱니다
-셋째 타는 적을 넘어뜨립니다"
-}
-event = &"combo"
-practice_enemy = ExtResource("4_dummy")
-practice_distance = 130.0
+general = true
 
 [sub_resource type="Resource" id="finisher"]
 script = ExtResource("2_step")
-caption = "마무리"
-hint = "세 번 이은 뒤 한 번 더 톡 치면
-첫째 기술로 마무리합니다"
+caption = "연타 마무리"
+hint = "톡톡톡 이어 치고 한 번 더 톡
+기술로 마무리합니다"
 button_hint = "기술 단추를 톡 누르면
-첫째 기술이 바로 나갑니다"
+기술이 바로 나갑니다"
+hero_hints = {
+"gwanggaeto": "톡톡톡 창으로 세 번 찌른 뒤 또 톡
+기술로 마무리합니다",
+"sejong": "톡톡톡 글자를 던진 뒤 또 톡
+기술로 마무리합니다",
+"shin_saimdang": "톡톡톡 붓으로 먹을 날린 뒤 또 톡
+기술로 마무리합니다",
+"yi_sun_sin": "톡톡톡 칼로 세 번 벤 뒤 또 톡
+기술로 마무리합니다"
+}
 event = &"skill_tap"
 practice_enemy = ExtResource("4_dummy")
 practice_distance = 130.0
@@ -47,11 +39,11 @@ practice_distance = 130.0
 script = ExtResource("2_step")
 caption = "내닫기"
 hint = "적 쪽으로 화면을 빠르게 튕기면
-내닫으며 둘째 기술이 저절로 나갑니다"
+내닫으며 기술이 저절로 나갑니다"
 hero_hints = {
 "sejong": "적 쪽으로 튕기면 닿지 않아도
-내달으며 둘째 기술이 저절로 나갑니다",
-"yi_sun_sin": "적 쪽으로 튕기면 베며 내닫고 둘째 기술이 저절로,
+내달으며 기술이 저절로 나갑니다",
+"yi_sun_sin": "적 쪽으로 튕기면 베며 내닫고 기술이 저절로,
 반대쪽으로 튕기면 뒤로 빠지기"
 }
 event = &"skill_dash"
@@ -61,10 +53,10 @@ practice_distance = 130.0
 [sub_resource type="Resource" id="charge"]
 script = ExtResource("2_step")
 caption = "모아 치기"
-hint = "화면을 꾹 누르고 있다가 떼면
-힘을 모은 셋째 기술이 나갑니다"
-button_hint = "기술 단추를 꾹 누르고 있다가 떼면
-힘을 모은 셋째 기술이 나갑니다"
+hint = "꾹 눌렀다 떼면 모은 힘으로 칩니다
+오래 누를수록 더 셉니다"
+button_hint = "단추를 꾹 눌렀다 떼면 칩니다
+오래 누를수록 더 셉니다"
 event = &"skill_charge"
 practice_enemy = ExtResource("4_dummy")
 practice_distance = 130.0
@@ -76,6 +68,7 @@ hint = "바닥에 붉은 먹이 번지면 곧 칩니다
 번쩍이기 전에 내달려 빠져나가세요"
 event = &"evade"
 practice_enemy = ExtResource("3_practice")
+general = true
 
 [sub_resource type="Resource" id="counter"]
 script = ExtResource("2_step")
@@ -88,19 +81,20 @@ event = &"skill_counter"
 practice_enemy = ExtResource("3_practice")
 banner_top = true
 min_show = 2.0
-done_hint = "이것이 반격입니다
+done_hint = "번쩍! 이것이 반격입니다
 피한 뒤 바로 톡 치면 나갑니다"
 
 [sub_resource type="Resource" id="upgrade"]
 script = ExtResource("2_step")
 caption = "강화 고르기"
-hint = "적을 쓰러뜨려 기운이 차면 강화 패가 나옵니다
+hint = "경지가 오르면 패 한 장이 나옵니다
 셋 중 하나를 눌러 고르세요"
 wave_hint = "공력이 차면 경지가 오르고 패 한 장
 패는 물결 사이 숨 고르기에서 고른다"
 event = &"upgrade"
 enter_delay = 1.5
+general = true
 
 [resource]
 script = ExtResource("1_data")
-steps = Array[ExtResource("2_step")]([SubResource("move"), SubResource("combo"), SubResource("finisher"), SubResource("dash"), SubResource("charge"), SubResource("evade"), SubResource("counter"), SubResource("upgrade")])
+steps = Array[ExtResource("2_step")]([SubResource("move"), SubResource("finisher"), SubResource("dash"), SubResource("charge"), SubResource("evade"), SubResource("counter"), SubResource("upgrade")])

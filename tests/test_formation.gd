@@ -241,8 +241,8 @@ func test_member_with_every_spot_blocked_is_not_spawned_and_wave_can_end() -> vo
 	var b := FormationSpawn.spawn(sp, d)
 	assert_int(sp._warnings).is_equal(0)
 	assert_int(sp.alive_count()).is_equal(0)
-	b.tick(0.016)
-	assert_bool(b.is_over()).is_true()
+	assert_object(b).is_null()  # 한 명도 못 세우면 대형이 없다 (Codex 2026-12-01: 부른 쪽이 '나옴'으로 세지 않게)
+	assert_int(sp.formations.size()).is_equal(0)  # 남는 대형이 없어 물결이 멈추지 않는다
 
 
 func test_refill_leaves_room_for_the_next_formation() -> void:

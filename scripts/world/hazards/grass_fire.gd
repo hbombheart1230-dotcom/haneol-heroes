@@ -35,6 +35,11 @@ func step_danger_at(p: Vector2, _r: float) -> bool:
 	return grid.burning_at(p)
 
 
+## 예고 중인 불씨 둘레 (터질 때 ember_radius 안이 붙는다): 빠질 길 막기가 내려앉을 자리로 고르지 않게 (BossMark.leaves_way).
+func armed_danger_at(p: Vector2, r: float) -> bool:
+	return ember >= 0 and ember < grid.at.size() and p.distance_to(grid.at[ember]) <= data.ember_radius + r
+
+
 func _ready() -> void:
 	ElementEvents.listen(_on_element)
 	get_tree().node_added.connect(_on_node_added)

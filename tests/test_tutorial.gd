@@ -6,7 +6,7 @@ const DATA := preload("res://data/tutorial/controls.tres")
 
 func test_data_steps_cover_controls() -> void:
 	var evs := DATA.steps.map(func(s: TutorialStep) -> StringName: return s.event)
-	assert_array(evs).is_equal([&"move", &"combo", &"skill_tap", &"skill_dash", &"skill_charge", &"evade", &"skill_counter", &"upgrade"])
+	assert_array(evs).is_equal([&"move", &"skill_tap", &"skill_dash", &"skill_charge", &"evade", &"skill_counter", &"upgrade"])
 	for s in DATA.steps:
 		assert_str(s.caption).is_not_empty()
 		assert_str(s.hint).is_not_empty()
@@ -19,8 +19,8 @@ func test_progress_advances_only_on_matching_event() -> void:
 	assert_float(p.ratio()).is_equal_approx(200.0 / 320.0, 0.001)
 	assert_bool(p.notify(&"move", 200.0)).is_true()
 	assert_int(p.index).is_equal(1)
-	assert_bool(p.notify(&"skill_tap")).is_false()  # 연타 단계에선 마무리를 세지 않는다
-	for ev in [&"combo", &"skill_tap", &"skill_dash", &"skill_charge", &"evade", &"skill_counter"]:
+	assert_bool(p.notify(&"skill_dash")).is_false()  # 연타 마무리 단계에선 다른 기술을 세지 않는다
+	for ev in [&"skill_tap", &"skill_dash", &"skill_charge", &"evade", &"skill_counter"]:
 		p.elapse(5.0)  # 반격 단계는 안내 글이 읽힐 시간(min_show)이 차야 넘어간다
 		assert_bool(p.notify(ev)).is_true()
 	var done := [false]
@@ -56,6 +56,7 @@ func test_first_run_holds_enemies_and_time_until_done() -> void:
 	GameSettings.opening_seen = true
 	GameSettings.hero_picked = true
 	GameSettings.hero_id = &"yi_sun_sin"
+	GameSettings.tutorial_enabled = true  # 앞 스위트(test_hero_lines 등)가 꺼 두고 간다 — 혼자 돌릴 때만 통과하던 순서 의존
 	GameSettings.tutorial_done = false
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.save_settings()

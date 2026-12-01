@@ -87,7 +87,7 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 		band_radius: float = 0.0) -> void:
 	if d == null or not d.has_decal():
 		return
-	var base_rot := randf() * TAU
+	var base_rot := VfxRng.f() * TAU
 	if d.decal_upright:
 		base_rot = 0.0
 	elif d.decal_align and dir.length_squared() > 0.0001:

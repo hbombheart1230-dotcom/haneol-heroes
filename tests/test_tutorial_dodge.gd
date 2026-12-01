@@ -38,7 +38,7 @@ func test_dodge_steps_follow_dash_and_use_the_practice_enemy() -> void:
 	for s in DATA.steps:  # 회피·반격은 공격하는 상대, 연타·기술은 허수아비
 		if s.event in [&"evade", &"skill_counter"]:
 			assert_object(s.practice_enemy).is_same(PRACTICE)
-		elif s.event in [&"combo", &"skill_tap", &"skill_dash", &"skill_charge"]:
+		elif s.event in [&"skill_tap", &"skill_dash", &"skill_charge"]:
 			assert_object(s.practice_enemy).is_not_null()
 			assert_object(s.practice_enemy.attack).is_null()
 		else:

@@ -24,7 +24,7 @@ var _saw_kills := false
 static func controlled(p: Player) -> bool:
 	if p == null:
 		return false
-	return p.cc_guard.rooted() or (p.cc_guard.active() and p._recoil_left > 0.0)
+	return p.cc_guard.rooted() or p.cc_guard.pulling()  # 끌림·밀침은 CcGuard 칸 (영웅 공격 반동과 따로)
 
 
 func tick_hero(p: Player, dt: float) -> void:

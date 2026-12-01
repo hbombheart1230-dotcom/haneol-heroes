@@ -38,6 +38,8 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/shin_saimdang.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/shin_saimdang.tres" id="select_aura"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_critter_swat.tres" id="vfx_swat"]
+
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 melee_interval = 0.66
@@ -94,6 +96,10 @@ critter_size = 84.0
 bites = 4
 damage = 5
 spread_targets = true
+boss_bite_scale = 0.5
+boss_swat_max = 3
+boss_shake_max = 2
+swat_vfx = ExtResource("vfx_swat")
 extra_bites = 4
 max_alive = 4
 flinch = 2

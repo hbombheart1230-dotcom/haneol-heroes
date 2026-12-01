@@ -23,7 +23,7 @@ func count() -> int:
 func mark(d: SkillVfxData, pos: Vector2, level: int, size_k: float = 1.0) -> void:
 	if d == null or d.ground_time <= 0.0:
 		return
-	_items.append({"pos": pos, "rot": randf() * TAU, "size": d.ground_size * d.size_mult(level) * size_k,
+	_items.append({"pos": pos, "rot": VfxRng.f() * TAU, "size": d.ground_size * d.size_mult(level) * size_k,
 		"color": d.ground_color if d.ground_art == null else Color(1, 1, 1, d.ground_color.a), "tex": d.ground_art,
 		"t": 0.0, "life": d.ground_time})
 	while _items.size() > maxi(stage.max_ground, 0):

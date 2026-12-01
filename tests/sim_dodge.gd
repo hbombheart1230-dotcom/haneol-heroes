@@ -14,10 +14,46 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 			continue
 		if not sim._missed.has(a):
 			sim._missed[a] = randf() < sim.miss_rate
-		if sim._missed[a] or a.windup_left() > BossSim.REACT or not sees(a, p):
+		var marks := _marks_of(sim, e) if LEARNED else []
+		if sim._missed[a] or a.windup_left() > BossSim.REACT or not (sees(a, p) or _in_marks(marks, p)):
 			continue
-		sim.player.request_dash(side(a.aim_dir, p - a.aim_origin) if a.is_shoot() else escape_dir(a, p))
+		var dir := side(a.aim_dir, p - a.aim_origin) if a.is_shoot() else escape_dir(a, p)
+		if LEARNED and not a.is_shoot():
+			dir = clear_dir(a, marks, p, dir, sim.player.dash_distance)
+		sim.player.request_dash(dir)
 		return true
+	return false
+
+
+## 배운 봇 (HH_LEARNED=1, 빠질 길 막기 재기): 함께 깔린 표시(BossMark)도 보고, 내닫기 끝이 예고·표시 모두 밖인 방향을 고른다
+## (기본 방향에서 가까운 쪽부터 24방향). 답이 있으면 다시 거의 안 맞아야 한다 = 길이 남아 있다는 증거.
+static var LEARNED: bool = OS.get_environment("HH_LEARNED") == "1"
+
+
+static func clear_dir(a: EnemyAttack, marks: Array, p: Vector2, first: Vector2, dist: float) -> Vector2:
+	for i in 25:
+		var k := int((i + 1) / 2.0) * (1 if i % 2 == 1 else -1)
+		var d := first.rotated(TAU * k / 24.0)
+		var end := p + d * dist
+		if not a.contains(end) and not _in_marks(marks, end):
+			return d
+	return first
+
+
+static func _marks_of(sim: BossSim, e: Enemy) -> Array:
+	var out: Array = []
+	var parent := e.get_parent()
+	if parent:
+		for c in parent.get_children():
+			if c is BossMark and (c as BossMark).source == e and not (c as BossMark).struck:
+				out.append(c)
+	return out
+
+
+static func _in_marks(marks: Array, p: Vector2) -> bool:
+	for m in marks:
+		if is_instance_valid(m) and (m as BossMark).contains(p):
+			return true
 	return false
 
 

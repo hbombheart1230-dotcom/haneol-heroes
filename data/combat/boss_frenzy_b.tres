@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BossFrenzyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_frenzy_data.gd" id="1_bf"]
+
+[resource]
+script = ExtResource("1_bf")
+hp_frac = 0.25
+cooldown_mult = 1.0
+recovery_mult = 1.0
+chain_once = true
+chase_cooldown_mult = 1.0
+gap_min = 1.2
+end_recovery_min = 0.9
+windup_mult = 1.0
+windup_min = 0.8
+chain_gap = 0.3
+aura_color = Color(0.04, 0.03, 0.06, 0.65)
+aura_scale = 2.6
+aura_pulse_hz = 1.6
+label = "광폭"
+enter_hold = 0.6
