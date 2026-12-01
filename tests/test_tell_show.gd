@@ -25,8 +25,15 @@ func _windup(level: int) -> EnemyAttack:
 	return a
 
 
-func test_default_keeps_the_game_as_it_is() -> void:
+## 들어간 값 (2026-12-02 사용자: 추천대로): 보통 지금 그대로, 어려움 다, 지옥 가(몸짓 손질 포함).
+func test_chosen_levels_are_in() -> void:
 	var d := TellShowData.get_default()
+	assert_array(Array(d.mode_by_level)).is_equal([TellShowData.Mode.NOW, TellShowData.Mode.LATE, TellShowData.Mode.NONE])
+
+
+## 모드를 비우면 (칸 기본값) 게임 그대로.
+func test_empty_modes_keep_the_game_as_it_is() -> void:
+	var d := TellShowData.new()
 	assert_int(d.mode_by_level.size()).is_equal(0)
 	for level in 3:
 		var a := _windup(level)

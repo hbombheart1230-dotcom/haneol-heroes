@@ -129,9 +129,9 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 func _draw_health(c: CanvasItem, r: Rect2) -> void:
 	if player == null or player.health == null:
 		return
-	# 적 체력 띠와 같은 먹 붓 획 (InkPaint.bar): 한지색 밑칠 + 먹 획 바탕 + 붓끝으로 맺히는 붉은 획. 평평한 사각·금 테두리 없음.
+	# 적 체력 띠와 같은 먹 붓 획 (InkPaint.bar): 한지색 밑칠 + 먹 획 바탕 + 붓끝으로 맺히는 옥빛 획 (빨강은 적 예고 전용).
 	var st := InkUiStyle.default()
-	InkPaint.bar(c, r, player.health.percent(), Color(0.72, 0.13, 0.12) if hurt_t <= 0.0 else Color(1.0, 0.45, 0.3),
+	InkPaint.bar(c, r, player.health.percent(), st.hero_fill if hurt_t <= 0.0 else st.hero_hurt_fill,
 		st.bar_back, 4.0, st.bar_under)
 	big.draw(c, r)  # 큰 한 방: 깎인 몫 (꺼져 있으면 아무것도 안 그림)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x + 6, r.end.y - 2), "%d" % player.health.current, 16,

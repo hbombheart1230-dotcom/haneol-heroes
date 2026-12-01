@@ -20,17 +20,22 @@ func _on() -> BigHitFeelData:
 	return d
 
 
-## 기본값: 모두 꺼짐 (게임 그대로) — 큰 한 방, 가장자리 빨강, 네 표식 짝의 보이기 칸.
-func test_defaults_keep_the_game_as_it_is() -> void:
+## 들어간 값 (2026-12-02 사용자가 추천대로 고름): 큰 한 방 '다+가', 가장자리 먹빛, 네 표식 짝 '다' (흰 거품·빛나는 단추),
+## 영웅 체력 막대는 빨강이 아님 (빨강은 적 예고 전용).
+func test_chosen_values_are_on() -> void:
 	var bh := BigHitFeelData.get_default()
-	assert_bool(bh.enabled).is_false()
-	assert_bool(BigHitFeel.new().on_hp(100, 10, 100)).is_false()
+	assert_bool(bh.enabled and bh.lost_chunk and bh.shake_stop).is_true()
+	assert_bool(bh.slow).is_false()
+	assert_bool(BigHitFeel.new().on_hp(100, 10, 100)).is_true()
 	var rd := Feedback.feel_data().reaction_data()
-	assert_bool(rd.vignette_ink).is_false()
-	assert_that(rd.edge_color()).is_equal(rd.vignette_color)
+	assert_bool(rd.vignette_ink).is_true()
+	assert_that(rd.edge_color()).is_equal(rd.vignette_ink_color)
 	for f in MARKS:
 		var m := (load("res://data/upgrades/synergies/%s.tres" % f) as SynergyDef).effect as SynergyMark
-		assert_bool(m.show_drips or m.show_splash or m.glow_button).override_failure_message(f).is_false()
+		assert_bool(m.show_drips and m.show_splash and m.glow_button).override_failure_message(f).is_true()
+	var st := InkUiStyle.default()
+	for col: Color in [st.hero_fill, st.hero_hurt_fill]:
+		assert_bool(col.r < col.g).override_failure_message("hero bar is reddish %s" % col).is_true()
 
 
 ## (다) 깎인 몫: 큰 한 방이면 맞기 전 자리까지 남았다가 빠진다. 작은 한 방은 아무 일 없음.

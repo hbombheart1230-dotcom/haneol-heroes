@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_ts")
+mode_by_level = PackedInt32Array(0, 3, 1)
