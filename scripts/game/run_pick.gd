@@ -62,6 +62,15 @@ static func step_of(heroes: Array, id: StringName) -> int:
 	return 0
 
 
+## 고른 난이도(GameSettings.difficulty_id)가 이번 판 전장에서 닫혀 있으면 열린 것 중 가장 높은 것 (DifficultyUnlock).
+static func open_difficulty_id(m: Node) -> StringName:
+	var hero: HeroData = m.player.hero if m.player else null
+	var id := run_stage_id(m) if m.player else &""
+	var owner := DifficultyUnlock.owner_of(m.heroes, id)
+	var progress := CampaignProgress.new(m.stages, GameSettings.hero_cleared)
+	return DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, owner, progress)
+
+
 static func stage_by_id(m: Node, id: StringName) -> StageTheme:
 	for st: StageTheme in m.stages:
 		if st and st.id == id:

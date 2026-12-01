@@ -9,4 +9,4 @@
 [resource]
 script = ExtResource("1_list")
 entries = Array[ExtResource("1_data")]([ExtResource("2_n"), ExtResource("3_h"), ExtResource("4_x")])
-all_open = true
+all_open = false

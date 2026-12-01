@@ -162,7 +162,7 @@ func press(w: int) -> bool:
 			set_expedition(true)
 			return true
 		-4:
-			DifficultyPick.press()
+			DifficultyPick.press(hero, view_hero, progress)  # 보이는 전장(내 전장·원정)의 열린 단계만
 			Feedback.ui()
 			return true
 		-3:
@@ -228,7 +228,7 @@ func _draw() -> void:
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, state_of(i), _press_what == i, glow)
 	_draw_expedition()
-	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4)
+	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 24), notice, 24, Color(UiStyle.PAPER, a), vp.x)

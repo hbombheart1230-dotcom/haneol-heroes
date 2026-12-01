@@ -12,6 +12,7 @@ const STAGE_ENEMIES := {
 var _old_id: StringName
 var _old_hero: StringName
 var _old_path: String
+var _old_cleared: Dictionary
 ## 이 시험이 띄운 main (판 시작 흐름이 고르기를 기다리며 트리를 멈춘다 — after_test에서 풀고 지운다).
 var _mains: Array[Node] = []
 
@@ -20,6 +21,7 @@ func before_test() -> void:
 	_old_id = GameSettings.difficulty_id
 	_old_hero = GameSettings.hero_id
 	_old_path = GameSettings.settings_path
+	_old_cleared = GameSettings.level_cleared
 	GameSettings.settings_path = GameSettings.test_path()
 
 
@@ -34,12 +36,19 @@ func after_test() -> void:
 	GameSettings.difficulty_id = _old_id
 	GameSettings.hero_id = _old_hero
 	GameSettings.settings_path = _old_path
+	GameSettings.level_cleared = _old_cleared
 	DirAccess.remove_absolute(GameSettings.test_path())
 
 
 func _main(id: StringName) -> Node:
 	GameSettings.difficulty_id = id
 	GameSettings.hero_id = &"gwanggaeto"  # 기본 판(default_run) 전장 만주의 주인: 다른 영웅이면 원정(사다리 덤 +1)이 된다
+	# 어려움·지옥은 전장의 보통·어려움 칸을 다 깨야 열린다 (DifficultyUnlock): 광개토 캠페인을 두 단계 다 깬 것으로
+	GameSettings.level_cleared = {}
+	var gw: HeroData = load("res://data/heroes/gwanggaeto.tres")
+	for lv in [0, 1]:
+		for sid in gw.campaign.ids():
+			DifficultyUnlock.mark(gw.id, lv, sid)
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(m)
 	_mains.append(m)

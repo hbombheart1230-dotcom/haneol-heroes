@@ -115,7 +115,7 @@ func _start_flow() -> void:
 ## 판 설정에 고른 난이도(GameSettings)를 적는다: 전장 고르기에서 바꾼 값이 바로 이어지는 판에 닿도록 begin_run에서도 부른다.
 func _apply_difficulty() -> void:
 	if run_config and _difficulty_auto:
-		run_config.difficulty_level = DifficultyList.get_default().level_of(GameSettings.difficulty_id)
+		run_config.difficulty_level = DifficultyList.get_default().level_of(RunPick.open_difficulty_id(self))
 
 
 ## 이번 판 시작: 무대 적용, 성장 준비, 멈춤 풀기, 무대 곡.
