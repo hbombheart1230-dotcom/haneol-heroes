@@ -44,14 +44,6 @@ static func stop_allowed(fb: Feedback) -> bool:
 	return fb == null or fb.player == null or fb.get_tree() == null or SkillCaster.hit_stop_on_for(fb.get_tree(), fb.player)
 
 
-	for node in tree.get_nodes_in_group(Enemy.GROUP):
-		var e := node as Enemy
-		if e and is_instance_valid(e) and e.global_position.distance_to(pos) <= radius:
-			e.stun(seconds)
-			n += 1
-	return n
-
-
 static func _toward_nearest(tree: SceneTree, pos: Vector2) -> Vector2:
 	var best: Node2D = null
 	var best_d := INF
