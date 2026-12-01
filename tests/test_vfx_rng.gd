@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const VISUAL_DIRS := ["res://scripts/fx"]
 const VISUAL_FILES := ["res://scripts/combat/spawn_warning.gd", "res://scripts/combat/summon_critter.gd"]
 ## 맨 전역 호출 (앞이 글자·밑줄·점이면 rng.randf() 같은 인스턴스 호출이라 제외).
-const GLOBAL_RAND := "(^|[^A-Za-z_.])rand(f|i)(_range)?\("
+const GLOBAL_RAND := "(^|[^A-Za-z_.])rand(f|i)(_range)?[(]"
 
 
 func _logic_stream(n: int) -> Array:
