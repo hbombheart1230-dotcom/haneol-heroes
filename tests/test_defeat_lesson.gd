@@ -12,6 +12,7 @@ func after_test() -> void:
 	GameTime.reset()
 	GameSettings.lesson_heroes = PackedStringArray()
 	GameSettings.hero_clears = {}
+	GameSettings.save_settings(GameSettings.test_path())  # 파일에 남은 진 표시가 다음 시험 main.tscn에 읽히지 않게
 	GameSettings.hero_stages = {}
 
 

@@ -20,6 +20,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
+	GameSettings.save_settings(GameSettings.test_path())  # 시험 설정 파일에도 (main.tscn이 열 때 파일에서 다시 읽는다)
 	if main:
 		main.queue_free()
 		main = null
