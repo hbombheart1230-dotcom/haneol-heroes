@@ -246,6 +246,7 @@ func _on_ended(result: GameState.Result) -> void:
 	print("[HH perf] %s · %.1fs" % [perf.summary(), state.elapsed])
 	if spawner:
 		spawner.active = false
+	ZoneHopFx.clear_zoom(Feedback.instance)  # 착지·마무리 줌이 결과 화면에 남지 않게
 	get_tree().paused = true
 
 

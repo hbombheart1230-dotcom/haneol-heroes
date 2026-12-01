@@ -204,6 +204,7 @@ func _enter(p: Player, exit: Vector2) -> void:
 	if z == null:
 		return
 	_apply(z, true)
+	ZoneHopFx.clear_zoom(Feedback.instance)  # 남은 줌 없이 새 구역으로
 	p.global_position = z.entry - exit * feel.land_dist
 	for c in p.get_tree().get_nodes_in_group(CritterSkill.GROUP):  # 사임당 풀벌레는 영웅을 따라 넘어온다
 		if c is Node2D:

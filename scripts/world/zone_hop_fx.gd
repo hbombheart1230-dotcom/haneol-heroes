@@ -68,7 +68,7 @@ func land(pos: Vector2, dir: Vector2, tree: SceneTree) -> void:
 		Feedback.vfx_burst(data.land_vfx, pos, Vector2.UP)
 	if data.land_trauma > 0.0:
 		fb.add_trauma(ImpactFx.capped_trauma(fb.trauma, data.land_trauma, fb.feel.impact_data().trauma_cap), dir)
-	if data.land_stop > 0.0 and tree:
+	if data.land_stop > 0.0 and tree and (fb.player == null or SkillCaster.hit_stop_on_for(tree, fb.player)):  # 멈춤 끔(설정·시뮬)이면 안 멈춤
 		GameTime.stop(tree, data.land_stop, data.land_stop_scale)
 	fb.haptic(data.land_haptic_ms, data.land_haptic_amp)
 	for k in data.land_sfx:
@@ -113,3 +113,15 @@ func _zoom(fb: Feedback, mult: float, secs: float) -> void:
 	var tw := fb.camera.create_tween().set_ignore_time_scale(true)
 	tw.tween_property(fb.camera, "zoom", base * mult, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	fb.camera.set_meta(&"zoom_tween", tw)
+
+
+## 카메라 줌을 기준으로 바로 되돌린다 (판 끝 결과·구역 넘기: 시간 무시 줌 트윈이 멈춘 화면에 확대된 채 남지 않게).
+## 보스 끝·마무리 줌과 같은 'zoom_tween' 칸을 죽인다.
+static func clear_zoom(fb: Feedback) -> void:
+	if fb == null or fb.camera == null:
+		return
+	var old: Tween = fb.camera.get_meta(&"zoom_tween") if fb.camera.has_meta(&"zoom_tween") else null
+	if old and old.is_valid():
+		old.kill()
+	if fb.camera.has_meta(&"base_zoom"):
+		fb.camera.zoom = fb.camera.get_meta(&"base_zoom")

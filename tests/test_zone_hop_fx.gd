@@ -54,3 +54,28 @@ func test_takeoff_air_and_land_fire() -> void:
 	assert_bool(GameTime.is_stopped()).is_true()
 	assert_float(f.trauma).is_greater(0.0)
 	GameSettings.haptics_enabled = was
+
+
+## 착지 멈춤은 멈춤 끔(SkillCaster.hit_stop_enabled, 설정·시뮬)을 따른다 (Codex befc640f).
+func test_land_stop_respects_hit_stop_off() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/world/zone_hop_fx.gd")
+	assert_bool(src.contains("SkillCaster.hit_stop_on_for(tree, fb.player)")).is_true()
+
+
+## 결과·구역 넘기에서 줌을 기준으로 되돌리고 트윈을 죽인다.
+func test_clear_zoom_restores_base_and_kills_tween() -> void:
+	var f := _feedback()
+	var cam: Camera2D = f.camera
+	cam.zoom = Vector2.ONE
+	cam.set_meta(&"base_zoom", Vector2.ONE)
+	var tw := cam.create_tween().set_ignore_time_scale(true)
+	tw.tween_property(cam, "zoom", Vector2.ONE * 1.18, 0.5)
+	cam.set_meta(&"zoom_tween", tw)
+	tw.custom_step(0.25)
+	assert_float(cam.zoom.x).is_greater(1.0)
+	ZoneHopFx.clear_zoom(f)
+	assert_float(cam.zoom.x).is_equal_approx(1.0, 0.0001)
+	assert_bool(tw.is_valid()).is_false()
+	var main_src := FileAccess.get_file_as_string("res://scripts/game/main.gd")
+	assert_bool(main_src.contains("ZoneHopFx.clear_zoom(Feedback.instance)")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/world/zone_hop.gd").contains("ZoneHopFx.clear_zoom")).is_true()
