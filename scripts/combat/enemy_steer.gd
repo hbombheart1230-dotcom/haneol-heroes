@@ -45,6 +45,9 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 static func busy(e: Enemy) -> Vector2:
 	if e.brain == null:
 		return Vector2.ZERO
+	var a := e.attack
+	if a and a.state == EnemyAttack.State.WINDUP and a.walkup_px > 0.0:  # 접근 중 공격 준비: 예고 동안 도착 자리로 걷는다
+		return a.aim_dir * a.walkup_px / maxf(a.data.windup, 0.1)
 	return e.brain.busy_dir(e.attack, dir_to_target(e)) * e.move_speed * e.speed_scale()
 
 

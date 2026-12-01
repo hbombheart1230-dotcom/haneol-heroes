@@ -62,6 +62,10 @@ var _windup_total: float = 0.0
 ## 앞질러 조준 (EnemyAIData.lead_aim_*): Enemy가 매 틱 정한다. 0이면 지금 영웅 자리 그대로.
 var lead_k: float = 0.0
 var lead_max: float = 0.0
+## 접근 중 공격 준비 (EnemyAIData.walkup_*): 사거리 밖 이만큼(px)까지 걸으며 예고를 시작할 수 있다. 0 = 끔.
+var walkup_bonus: float = 0.0
+## 이번 예고 동안 다가갈 거리(px): 예고 시간 동안 같은 속도로 걷는다 (EnemySteer.busy).
+var walkup_px: float = 0.0
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -138,8 +142,10 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if lead_k > 0.0 and not is_shoot():  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
 		target_point += (player.velocity * data.windup * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
+	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, walkup_bonus) if walkup_bonus > 0.0 and not is_shoot() else 0.0
 	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
+	aim_origin += aim_dir * walkup_px  # 걸어 도착할 자리부터 예고가 뜬다
 	_evaded = false
 	_was_inside = contains(player.global_position)
 	return true
@@ -156,7 +162,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 	match state:
 		State.READY:
 			if player and not player.is_dead() and _cooldown <= 0.0 and hold_left <= 0.0 \
-					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range) \
+					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + walkup_bonus) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
 					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
 				begin_windup(self_pos, player)

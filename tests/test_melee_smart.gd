@@ -154,3 +154,52 @@ func test_resting_enemy_returning_token_is_released_once_and_can_retake() -> voi
 	assert_bool(AttackTokens.has(1)).is_true()  # 다시 칠 때가 되면 도로 든다
 	a.forget()
 	assert_int(AttackTokens.count()).is_equal(0)
+
+
+func _thrust() -> EnemyAttackData:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.THRUST
+	d.trigger_range = 170.0
+	d.windup = 0.6
+	d.length = 170.0
+	d.width = 50.0
+	return d
+
+
+func test_walkup_starts_windup_beyond_range_and_arrives_with_the_strike() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.global_position = Vector2(230, 0)
+	var off := EnemyAttack.new(_thrust())  # 끔: 사거리 밖에서는 안 시작
+	off.tick(0.016, Vector2.ZERO, p)
+	assert_bool(off.is_busy()).is_false()
+	var on := EnemyAttack.new(_thrust())
+	on.walkup_bonus = 70.0
+	on.tick(0.016, Vector2.ZERO, p)
+	assert_bool(on.is_busy()).is_true()
+	assert_float(on.walkup_px).is_equal_approx(60.0, 0.001)  # 230 - 170
+	assert_vector(on.aim_origin).is_equal(Vector2(60, 0))  # 도착할 자리부터 예고
+	assert_float(on.windup_left()).is_greater_equal(0.59)  # 예고 길이는 그대로
+	assert_bool(on.contains(p.global_position)).is_true()  # 도착하면 맞는 자리
+	var far := EnemyAttack.new(_thrust())
+	far.walkup_bonus = 70.0
+	p.global_position = Vector2(260, 0)
+	far.tick(0.016, Vector2.ZERO, p)
+	assert_bool(far.is_busy()).is_false()  # 사거리+70보다 멀면 아직
+
+
+func test_walkup_walks_during_windup_only_for_plain_melee() -> void:
+	var soldier := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	soldier._melee_context()
+	assert_float(soldier.attack.walkup_bonus).is_greater(0.0)
+	var archer := _enemy("res://data/enemies/jurchen_archer.tres", 0)
+	archer._melee_context()
+	assert_float(archer.attack.walkup_bonus).is_equal(0.0)
+	var ring := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	ring.formation = FormationBrain.new(FormationData.new(), null, Vector2.ZERO, Vector2.RIGHT)
+	ring._melee_context()
+	assert_float(ring.attack.walkup_bonus).is_equal(0.0)
+	soldier.attack.state = EnemyAttack.State.WINDUP
+	soldier.attack.walkup_px = 60.0
+	soldier.attack.aim_dir = Vector2.RIGHT
+	assert_vector(EnemySteer.busy(soldier)).is_equal_approx(Vector2.RIGHT * 100.0, Vector2(0.01, 0.01))  # 60px ÷ 0.6초 (move_speed 배율 없이 px/s)

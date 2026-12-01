@@ -160,6 +160,7 @@ func _melee_context() -> void:
 		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and brain != null and brain.melee and formation == null  # 대형 구성원은 줄을 지킨다 (FormationBrain)
 		attack.lead_k = AI.lead_aim_k if on else 0.0
 		attack.lead_max = AI.lead_aim_max
+		attack.walkup_bonus = AI.walkup_bonus if EnemyAIData.on(AI.walkup_level, difficulty_level) and brain != null and brain.melee and formation == null else 0.0
 
 
 ## 이번 프레임 이동 속도. neighbors는 분리 계산용 주변 적 목록 (EnemySteer).
