@@ -15,7 +15,7 @@ var width: float = 60.0
 var life: float = 0.5
 var color: Color = Color.WHITE
 var _t: float = 0.0
-var _pts := PackedVector2Array()
+var _pts := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])  # 네 칸을 제자리에서 고쳐 쓴다 (매 그리기 할당 없음)
 
 
 static func spawn(parent: Node, from: Vector2, to: Vector2, w: float, time: float, col: Color) -> ParrySlash:
@@ -62,21 +62,27 @@ func _exit_tree() -> void:
 	_live.erase(self)
 
 
-## 칼날 꼭짓점 (뾰족한 두 끝, 가운데가 굵음). 폭이 0에 가깝거나 두 끝이 같은 점이면 한 줄로 겹쳐 다각형이 안 만들어지므로
-## (draw_colored_polygon "triangulation failed") 빈 배열을 돌려 칼날은 건너뛴다 — 처음 그리는 프레임(펼침 0)·적이 영웅과 같은 자리.
-static func blade_points(a: Vector2, b: Vector2, w: float) -> PackedVector2Array:
+## 칼날 꼭짓점 네 칸을 pts에 제자리로 쓴다 (뾰족한 두 끝, 가운데가 굵음). 그려도 되면 true.
+## 폭이 0에 가깝거나 두 끝이 같은 점이면 한 줄로 겹쳐 다각형이 안 만들어지고 (draw_colored_polygon "triangulation failed"),
+## 값이 NaN·무한이어도 마찬가지라 false로 건너뛴다 — 처음 그리는 프레임(펼침 0)·적이 영웅과 같은 자리.
+static func fill_blade(pts: PackedVector2Array, a: Vector2, b: Vector2, w: float) -> bool:
+	if not (is_finite(w) and a.is_finite() and b.is_finite()):
+		return false
 	if w < 0.5 or a.distance_squared_to(b) < 1.0:
-		return PackedVector2Array()
+		return false
 	var n := (b - a).orthogonal().normalized()
 	var mid := a.lerp(b, 0.5)
-	return PackedVector2Array([a, mid + n * w, b, mid - n * w])
+	pts[0] = a
+	pts[1] = mid + n * w
+	pts[2] = b
+	pts[3] = mid - n * w
+	return true
 
 
 func _draw() -> void:
 	var k := _t / life
 	var fade := fade_at(k)
 	var w := width * 0.5 * grow_at(k) * (0.4 + 0.6 * fade)
-	_pts = blade_points(a, b, w)
-	if not _pts.is_empty():
+	if fill_blade(_pts, a, b, w):
 		draw_colored_polygon(_pts, Color(color, color.a * fade))
 	draw_line(a, b, Color(1, 1, 1, fade), maxf(w * 0.18, 2.0))

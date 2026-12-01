@@ -139,19 +139,24 @@ func test_counter_slash_count_is_capped() -> void:
 
 
 func test_blade_polygon_is_skipped_when_it_would_be_degenerate() -> void:
+	var pts := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 	var a := Vector2(0, 0)
 	var b := Vector2(640, 0)
-	assert_bool(ParrySlash.blade_points(a, b, 0.0).is_empty()).is_true()  # 처음 프레임(펼침 0): 한 줄로 겹침
-	assert_bool(ParrySlash.blade_points(a, b, 0.2).is_empty()).is_true()
-	assert_bool(ParrySlash.blade_points(a, a, 30.0).is_empty()).is_true()  # 두 끝이 같은 점
-	var ok := ParrySlash.blade_points(a, b, 30.0)
-	assert_int(ok.size()).is_equal(4)
-	# 넓이가 있어 삼각분할이 된다
-	assert_bool(Geometry2D.triangulate_polygon(ok).size() >= 3).is_true()
+	assert_bool(ParrySlash.fill_blade(pts, a, b, 0.0)).is_false()  # 처음 프레임(펼침 0): 한 줄로 겹침
+	assert_bool(ParrySlash.fill_blade(pts, a, b, 0.2)).is_false()
+	assert_bool(ParrySlash.fill_blade(pts, a, a, 30.0)).is_false()  # 두 끝이 같은 점
+	assert_bool(ParrySlash.fill_blade(pts, a, b, NAN)).is_false()  # 값이 망가져도 건너뜀
+	assert_bool(ParrySlash.fill_blade(pts, Vector2(NAN, 0), b, 30.0)).is_false()
+	assert_bool(ParrySlash.fill_blade(pts, a, Vector2(INF, 0), 30.0)).is_false()
+	var buf_before := pts
+	assert_bool(ParrySlash.fill_blade(pts, a, b, 30.0)).is_true()
+	assert_int(pts.size()).is_equal(4)  # 같은 네 칸을 고쳐 씀 (할당 없음)
+	assert_bool(Geometry2D.triangulate_polygon(pts).size() >= 3).is_true()  # 넓이가 있어 삼각분할이 된다
+	assert_array(buf_before).is_equal(pts)
 
 
-func test_slash_direction_falls_back_when_the_enemy_is_on_top_of_the_hero() -> void:
+func test_slash_direction_falls_back_to_right_when_the_enemy_is_on_top_of_the_hero() -> void:
 	var e := _enemy_at(Vector2(50, 50))
 	var dir: Vector2 = ParryFx._toward_nearest(get_tree(), Vector2(50, 50))
-	assert_float(dir.length()).is_equal_approx(1.0, 0.001)
+	assert_vector(dir).is_equal(Vector2.RIGHT)  # 방향 0이면 오른쪽
 	assert_object(e).is_not_null()
