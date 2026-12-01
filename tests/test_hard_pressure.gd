@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 어려움(똑똑함 2)부터 압박형 똑똑함 (사용자 2026-12-01 사다리 '가'): 수치는 그대로, 
+## 어려움(똑똑함 2)부터 압박형 똑똑함 (사용자 2026-12-01 사다리 '가'): 수치는 그대로,
 ##  - 전장마다 4~6물결에 원거리 대형 하나씩 더 (WaveData.smarts_formations, from 2)
 ##  - 우두머리 자기 이어치기 끝에 한 고리 더 (BossFeelData.smarts_follow, BossSmartsFollow)
 

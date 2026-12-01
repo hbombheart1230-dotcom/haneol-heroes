@@ -9,10 +9,10 @@ func after_test() -> void:
 
 func test_1_own_normal(timeout := 2400000) -> void:
 	await LadderRun.rung(self, "own_normal", 0)
-	assert_bool(true).is_true()
+	assert_bool(true).is_true()  # 보고 sim (단언 없음): [ladder] 줄을 읽는다
 
 
 ## 원정 (판 밖 성장 없음, 사용자 2026-12-01 "판 밖 성장 없앰"): 사다리 덤만 (똑똑함 +1, 수치 덤은 데이터 값).
 func test_2_expedition_normal(timeout := 2400000) -> void:
 	await LadderRun.rung(self, "expedition_normal", 0, true)
-	assert_bool(true).is_true()
+	assert_bool(true).is_true()  # 보고 sim (단언 없음): [ladder] 줄을 읽는다

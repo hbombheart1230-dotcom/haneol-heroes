@@ -9,14 +9,14 @@ func after_test() -> void:
 
 func test_1_hard(timeout := 2400000) -> void:
 	await LadderRun.rung(self, "hard", 1)
-	assert_bool(true).is_true()
+	assert_bool(true).is_true()  # 보고 sim (단언 없음): [ladder] 줄을 읽는다
 
 
 func test_2_hard_no_scatter(timeout := 2400000) -> void:
 	await LadderRun.rung(self, "hard_no_scatter", 1, false, 0, true)
-	assert_bool(true).is_true()
+	assert_bool(true).is_true()  # 보고 sim (단언 없음): [ladder] 줄을 읽는다
 
 
 func test_3_hell(timeout := 2400000) -> void:
 	await LadderRun.rung(self, "hell", 2)
-	assert_bool(true).is_true()
+	assert_bool(true).is_true()  # 보고 sim (단언 없음): [ladder] 줄을 읽는다
