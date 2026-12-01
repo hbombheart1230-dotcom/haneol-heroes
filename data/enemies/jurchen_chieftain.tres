@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="7_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="8_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
+[ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok_pool.tres" id="draw_pool"]
 
@@ -204,10 +205,25 @@ min_range = 300.0
 pull_distance = 240.0
 pull_time = 0.3
 
+[sub_resource type="Resource" id="Ju_lunge"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 200.0
+windup = 0.8
+length = 260.0
+width = 100.0
+miss_overshoot = 30.0
+miss_recovery = 1.2
+damage = 20
+cooldown = 1.8
+recovery = 1.0
+bypass_cap = true
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge_combo"), SubResource("Ju_slam"), SubResource("Ju_ring2"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge_combo"), SubResource("Ju_slam"), SubResource("Ju_ring2"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo"), SubResource("Ju_lunge")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_archer")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -217,7 +233,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_there_back"), SubResource("Ju_ring2"), SubResource("Ju_slam"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_there_back"), SubResource("Ju_ring2"), SubResource("Ju_slam"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo"), SubResource("Ju_lunge")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_archer")])
 invuln_time = 1.8
@@ -254,6 +270,7 @@ stagger_immune = 8.0
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
 frenzy = ExtResource("frenzy")
+lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75
@@ -283,7 +300,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge"), SubResource("Ju_slam"), SubResource("Ju_far_single"), SubResource("Ju_hook")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge"), SubResource("Ju_slam"), SubResource("Ju_far_single"), SubResource("Ju_hook"), SubResource("Ju_lunge")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {
