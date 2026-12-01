@@ -198,6 +198,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 	out["why"] = why
 	out["avg_dist"] = _dist_sum / maxf(_dist_n, 1)
 	out["crowd_max"] = _crowd_max
+	out["formations"] = spawner.formation_counts.duplicate()  # 대형 묶음 기록 (나옴·버림·다시 시도)
 	out["crowd_avg"] = _crowd_sum / maxf(_crowd_n, 1)
 	return out
 
