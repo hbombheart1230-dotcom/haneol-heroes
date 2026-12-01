@@ -164,3 +164,17 @@ func test_killing_the_summoned_elite_keeps_the_boss_alive() -> void:
 	await get_tree().process_frame
 	assert_bool(e.health.is_dead()).override_failure_message("정예가 쓰러지며 우두머리도 쓰러짐").is_false()
 	assert_bool(sp.finale_playing()).is_false()
+
+
+## 광폭이 부른 정예가 쓰러져도 중간 우두머리 부르기('mid' 대형)를 쓰지 않는다 (독립 검토 b77386c2).
+func test_summoned_elite_death_does_not_use_mid_calls() -> void:
+	var e := _boss(2)
+	_frenzy(e)
+	_roar_through(e)
+	var elite: Enemy = null
+	for c in sp.get_children():
+		if c is Enemy and c != e and (c as Enemy).has_meta(BossFrenzyRoar.SUMMONED):
+			elite = c
+	assert_object(elite).is_not_null()
+	BossCalls.on_killed(elite, sp)
+	assert_int(int(sp.get_meta(&"mid_calls", 0))).is_equal(0)
