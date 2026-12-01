@@ -97,3 +97,46 @@ func test_signals_for_first_time_tip() -> void:
 	assert_int(got["spent"]).is_equal(1)
 	_run(w, 1.1, Vector2(380, 0))
 	assert_int(got["filled"]).is_equal(2)
+
+
+func _soldier(at: Vector2) -> Enemy:
+	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres")
+	add_child(e)
+	e.global_position = at
+	return e
+
+
+## 기운은 실제로 맞혔다는 알림 뒤에 쓴다 (Codex 10c0b185): 맞힌 수 0이면 그대로, 1 이상이면 비움.
+## 휘청은 고른 적이 실제로 피해를 입었을 때만.
+func test_charge_spent_only_after_confirmed_hits() -> void:
+	var s := DashAutoSkill.new()
+	s.walk = WalkCharge.new(_data())
+	_run(s.walk, 1.2, Vector2(380, 0))
+	var e := _soldier(Vector2(60, 0))
+	s._charged = {"on": true, "target": e, "hp": e.health.current}
+	s._on_cast(SkillCaster.Slot.DASH, 0)  # 못 맞힘 (면역 등)
+	assert_bool(s.walk.full()).is_true()
+	s._charged = {"on": true, "target": e, "hp": e.health.current}
+	s._on_cast(SkillCaster.Slot.DASH, 1)  # 맞혔지만 고른 적 체력은 그대로 → 쓰되 휘청 없음
+	assert_float(s.walk.k).is_equal(0.0)
+	assert_bool(e.reaction.is_staggered()).is_false()
+	_run(s.walk, 1.2, Vector2(380, 0))
+	s._charged = {"on": true, "target": e, "hp": e.health.current + 10}  # 고른 적이 실제로 피해를 입음
+	s._on_cast(SkillCaster.Slot.DASH, 1)
+	assert_bool(e.reaction.is_staggered()).is_true()
+	s._charged = {"on": true, "target": e, "hp": 999}
+	s._on_cast(SkillCaster.Slot.TAP, 3)  # 다른 기술 알림은 무시
+	assert_bool(s._charged.is_empty()).is_false()
+
+
+## 쓰러짐·구역 넘기에서 비운다 (꼬리도 사라짐).
+func test_reset_on_death_and_zone_hop() -> void:
+	var w := WalkCharge.new(_data())
+	_run(w, 1.2, Vector2(380, 0))
+	w.reset()
+	assert_float(w.k).is_equal(0.0)
+	var src := FileAccess.get_file_as_string("res://scripts/world/zone_hop.gd")
+	assert_bool(src.contains("caster.dash_auto.walk.reset()")).is_true()
+	var dash := FileAccess.get_file_as_string("res://scripts/skills/dash_auto_skill.gd")
+	assert_bool(dash.contains("walk.reset()")).is_true()

@@ -48,7 +48,11 @@ func test_walker_vs_dasher_report() -> void:
 			print(line(id, s, "dasher", d))
 			var x: Dictionary = await _run(id, s, 2)
 			print(line(id, s, "spammer", x))
-			assert_bool(w["boss"] or w["lost"] or w["time"] > 0.0).is_true()  # 판이 돌았는지만
-			var per_min := func(r: Dictionary) -> float: return float(r.get("dashes", 0)) / maxf(float(r["time"]), 0.1)
-			assert_float(per_min.call(d)).override_failure_message("%s %d" % [id, s]).is_greater_equal(per_min.call(w))  # 내닫는 봇이 더 자주 내닫는다 (판 길이가 달라 수가 아니라 분당)
-			assert_float(per_min.call(x)).override_failure_message("%s %d spam" % [id, s]).is_greater_equal(per_min.call(d) * 0.9)  # 마구 쓰는 봇이 가장 자주
+			var per_sec := func(r: Dictionary) -> float: return float(r.get("dashes", 0)) / maxf(float(r["time"]), 0.1)
+			assert_float(per_sec.call(d)).override_failure_message("%s %d" % [id, s]).is_greater_equal(per_sec.call(w))  # 내닫는 봇이 더 자주 내닫는다 (판 길이가 달라 수가 아니라 초당)
+			assert_float(per_sec.call(x)).override_failure_message("%s %d spam" % [id, s]).is_greater_equal(per_sec.call(d) * 0.9)  # 마구 쓰는 봇이 가장 자주
+		if not SEEDS.is_empty():  # 같은 씨앗 두 번 = 같은 판 (결정적인지)
+			var a: Dictionary = await _run(id, SEEDS[0], 1)
+			var b: Dictionary = await _run(id, SEEDS[0], 1)
+			assert_float(float(a["time"])).override_failure_message(id).is_equal(float(b["time"]))
+			assert_int(int(a.get("kills", 0))).override_failure_message(id).is_equal(int(b.get("kills", 0)))

@@ -11,13 +11,20 @@ var last_target: Enemy
 var _prev := Vector2(NAN, NAN)
 ## 걸음 기운 (W1): 걸으면 차고, 가득 찬 채 내닫아 치면 센 한 방 (WalkChargeData).
 var walk := WalkCharge.new()
+## 이번 내닫아 치기가 가득 찬 기운으로 나갔는지·고른 적·그때 체력 (_on_cast가 맞힘을 확인한 뒤 쓴다).
+var _charged := {}
 
 
 ## SkillCaster.tick에서 매 틱. 반환: 이번 틱에 둘째 기술을 냈으면 true.
 func tick(c: SkillCaster, delta: float) -> bool:
 	var p := c.player
-	if p == null or c.kit == null or not c.kit.dash_auto or p.is_dead():
+	if p == null or c.kit == null or not c.kit.dash_auto:
 		return false
+	if p.is_dead():
+		walk.reset()  # 쓰러지면 기운·꼬리를 비운다 (Codex 10c0b185)
+		return false
+	if not c.skill_cast.is_connected(_on_cast):
+		c.skill_cast.connect(_on_cast)
 	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing())
 	if not p.is_dashing():
 		_fired = false
@@ -37,11 +44,24 @@ func tick(c: SkillCaster, delta: float) -> bool:
 		return false
 	_fired = true
 	last_target = hit
-	var charged := walk.full()
-	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.spend())
-	if charged and walk.data.stagger_time > 0.0 and is_instance_valid(hit) and not EnemyHits.is_armored(hit) and not hit.health.is_dead():
-		hit.reaction.add_stagger(walk.data.stagger_time)  # 걸음 기운 한 방: 맞은 잡몹 휘청 (우두머리·정예·중장병은 자세 규칙 그대로, 이어진 경직 상한·쉼)
+	_charged = {"on": walk.full(), "target": hit, "hp": hit.health.current}  # 기운은 실제로 맞혔다는 알림(_on_cast) 뒤에 쓴다
+	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.mult())
 	return true
+
+
+## 둘째 기술(Slot.DASH)이 끝나 맞힌 수를 알릴 때 (SkillCaster.skill_cast): 가득 찬 채 냈고 하나라도 맞혔으면 기운을 쓴다.
+## 면역 단계 등으로 피해가 0이면 기운은 그대로 남는다. 휘청은 고른 적이 실제로 피해를 입었고 잡몹일 때만 (우두머리·정예·중장병은 자세 규칙 그대로).
+func _on_cast(slot: int, hits: int) -> void:
+	if slot != SkillCaster.Slot.DASH or _charged.is_empty():
+		return
+	var ch := _charged
+	_charged = {}
+	if not ch["on"] or hits <= 0:
+		return
+	walk.spend()
+	var e: Enemy = ch["target"] as Enemy if is_instance_valid(ch["target"]) else null
+	if e and walk.data.stagger_time > 0.0 and not e.health.is_dead() and e.health.current < int(ch["hp"]) and not EnemyHits.is_armored(e):
+		e.reaction.add_stagger(walk.data.stagger_time)
 
 
 ## 이번 틱 내닫기 길(방금 지나온 걸음 + 다음 걸음: 지금 자리 ∓ 속도 × delta)에 닿는 첫 적. reach: 몸 둘레에 더하는 거리(px).

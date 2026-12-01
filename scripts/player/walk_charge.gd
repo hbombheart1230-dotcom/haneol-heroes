@@ -39,6 +39,16 @@ func tick(delta: float, vel: Vector2, top: float, dashing: bool) -> void:
 		filled.emit()
 
 
+## 비운다 (쓰러짐·구역 넘기: 기운·꼬리가 새 자리로 이어지지 않게). 신호 없음.
+func reset() -> void:
+	k = 0.0
+
+
+## 가득 찼을 때의 피해 배율 (쓰지는 않는다, 안 찼으면 1). 실제로 맞힌 게 확인되면 spend로 비운다.
+func mult() -> float:
+	return data.damage_mult if full() else 1.0
+
+
 ## 가득 찬 기운을 쓴다: 쓴 배율 (안 찼으면 1).
 func spend() -> float:
 	if not full():
