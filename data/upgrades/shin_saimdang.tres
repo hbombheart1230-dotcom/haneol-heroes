@@ -15,7 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/canvas_dmg.png" id="icon_canvas_dmg"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/plum_heal.png" id="icon_plum_heal"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/plum_dmg.png" id="icon_plum_dmg"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/vitality.png" id="icon_vitality"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/guard.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/shin_saimdang/brush.png" id="icon_brush"]
 
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]

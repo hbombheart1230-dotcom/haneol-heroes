@@ -15,7 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/conq_power.png" id="icon_conq_power"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/conq_window.png" id="icon_conq_window"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/dash_breath.png" id="icon_dash_breath"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/vitality.png" id="icon_vitality"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/guard.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/blade.png" id="icon_blade"]
 
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]

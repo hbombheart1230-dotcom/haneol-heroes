@@ -14,7 +14,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/star_fast.png" id="icon_star_fast"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_long.png" id="icon_sundial_long"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_dmg.png" id="icon_sundial_dmg"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/vitality.png" id="icon_vitality"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/guard.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/letters.png" id="icon_letters"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/swift.png" id="icon_swift"]
 
