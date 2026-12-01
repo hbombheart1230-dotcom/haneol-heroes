@@ -4,7 +4,7 @@ extends RefCounted
 ## 꺼져 있으면 t()가 0을 돌려주고 end()는 바로 나간다 (게임 속도에 영향 없음).
 
 static var enabled: bool = false
-static var min_ms: float = 4.0
+static var min_ms: float = 1.0
 static var log: PackedStringArray = PackedStringArray()
 
 
