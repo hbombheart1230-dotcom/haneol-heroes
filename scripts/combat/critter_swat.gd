@@ -9,8 +9,7 @@ extends RefCounted
 ## 가까운 것부터 SummonCritter.shake_max마리까지 더 지운다 — 몸에 붙어 무는 풀벌레는 영웅을 겨눈 범위에 잘 안 들어서.
 ## 한 방 몫(swat)과 따로 센다. 사라질 때 먹물 튀김 (SummonCritter.swatted).
 
-## 적 instance id → [친 시각(EnemyAttack.now_sec, 밀리초), 그 한 방에 지운 수]. 프레임 수가 아니라 공격 시계로 센다
-## (시뮬은 물리 프레임을 넘기지 않고 손으로 굴린다).
+## 적 instance id(+털기 표시) → [그 한 방의 표지(게임은 물리 프레임, 시뮬은 시계 밀리초), 그 한 방에 지운 수].
 static var _spent: Dictionary = {}
 ## 지운 풀벌레 수 합 (보고용, 시뮬·탐침).
 static var total: int = 0
@@ -38,7 +37,9 @@ static func swat(e: Enemy, contains: Callable) -> int:
 
 ## inside(풀벌레)인 것을 가까운 것부터 그 한 방 몫까지 지운다 (털기와 한 방은 몫을 따로 센다).
 static func _take(e: Enemy, inside_of: Callable, shaking: bool) -> int:
-	var frame := roundi(EnemyAttack.now_sec() * 1000.0)
+	# 게임: 물리 프레임 (공격과 함께 터지는 장판이 같은 프레임 — 밀리초 시계는 그 사이 경계를 넘을 수 있다, 검토 2026-12-01).
+	# 시뮬·시험: 물리 프레임을 넘기지 않으니 넣어 준 시계(밀리초).
+	var frame := roundi(EnemyAttack.now_sec() * 1000.0) if EnemyAttack.clock.is_valid() else Engine.get_physics_frames()
 	var key := str(e.get_instance_id()) + ("s" if shaking else "")
 	var spent: Array = _spent.get(key, [frame, 0])
 	if int(spent[0]) != frame:
