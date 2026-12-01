@@ -29,6 +29,9 @@ func test_warm_holds_the_boss_model_in_cache() -> void:
 	var path := EnemySprite3D.live_data(d).model_path
 	EnemySprite3D.warm([d, null])
 	assert_array(EnemySprite3D.warmed()).contains([path])
+	for c in EnemySprite3D.live_data(d).clips:  # 동작 파일도 (첫 등장에 동작 묶음을 만들며 읽는다)
+		if String(c.get("file", "")) != "":
+			assert_array(EnemySprite3D.warmed()).contains([String(c["file"])])
 	var ps := EnemySprite3D._pre.keep(path)
 	assert_object(ps).is_instanceof(PackedScene)
 	assert_bool(ResourceLoader.has_cached(path)).override_failure_message("쥐고 있으면 캐시에 남아 load가 디스크를 읽지 않는다").is_true()
