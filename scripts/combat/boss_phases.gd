@@ -42,6 +42,7 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 			var list := scaled_patterns(ph.patterns, ph.cooldown_mult)
 			if BossFrenzy.on(e):  # 광폭은 단계가 아니라 상태: 새 단계 공격에도 그대로
 				list = BossFrenzy.tune(list, BossFrenzy.data_of(e))
+				BossFrenzy.phase_swapped(e)
 			e.attack.set_patterns(list)
 	e.phase_invuln = ph.invuln_time
 	if e.poise:  # 단계마다 휘청 게이지를 키우고, 격노면 잠깐 휘청 면역
