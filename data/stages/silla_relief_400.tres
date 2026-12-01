@@ -7,8 +7,10 @@
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
-[ext_resource type="Resource" path="res://data/stages/hazards/silla_reed.tres" id="h_cannon"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+[ext_resource type="Resource" path="res://data/stages/hazards/silla_reed_1.tres" id="hz_1"]
+[ext_resource type="Resource" path="res://data/stages/hazards/silla_reed_2.tres" id="hz_2"]
+[ext_resource type="Resource" path="res://data/stages/hazards/silla_reed_3.tres" id="hz_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/silla_rescue/verse.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_blue.png" id="p_banner_blue"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner_dragon"]
@@ -127,6 +129,7 @@ exits = PackedVector2Array(17, -1532)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
 title = "강가"
 waves = 2
 walk_area = PackedVector2Array(-5, -1709, 237, -1709, 281, -1444, 502, -1202, 612, -915, 700, -607, 788, -298, 855, 33, 810, 363, 722, 628, 590, 892, 281, 1003, -72, 1003, -402, 959, -601, 760, -799, 496, -843, 143, -777, -166, -733, -430, -557, -651, -402, -959, -204, -1180, -72, -1400)
@@ -139,6 +142,7 @@ look = ExtResource("look_seki")
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
 title = "종발성 언덕"
 waves = 2
 walk_area = PackedVector2Array(-72, -1158, 171, -1158, 414, -1136, 612, -1069, 744, -893, 855, -607, 855, -298, 810, 33, 788, 363, 722, 628, 612, 848, 414, 1025, 303, 1245, 303, 1466, -248, 1466, -292, 1245, -402, 1091, -491, 892, -689, 694, -799, 363, -843, 33, -887, -254, -887, -518, -755, -783, -579, -981, -358, -1114)
@@ -151,7 +155,7 @@ look = ExtResource("look_atak")
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_cannon")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"silla_relief_400"
 year_label = "400년"
 title = "신라 구원"

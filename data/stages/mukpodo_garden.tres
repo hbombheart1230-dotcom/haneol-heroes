@@ -6,8 +6,10 @@
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/chochungdo_hopper_swarm_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
-[ext_resource type="Resource" path="res://data/stages/hazards/chochungdo_grass.tres" id="h_grass"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+[ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_1.tres" id="hz_1"]
+[ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_2.tres" id="hz_2"]
+[ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_3.tres" id="hz_3"]
 [ext_resource type="Resource" path="res://data/stages/looks/chochungdo.tres" id="look"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/verse.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/brush.png" id="p_brush"]
@@ -41,8 +43,6 @@
 
 [ext_resource type="Resource" path="res://data/stages/looks/chochungdo_poppy.tres" id="look_poppy"]
 [ext_resource type="Resource" path="res://data/stages/looks/chochungdo_pond.tres" id="look_pond"]
-[ext_resource type="Resource" path="res://data/stages/hazards/chochungdo_grass_poppy.tres" id="h_grass_poppy"]
-[ext_resource type="Resource" path="res://data/stages/hazards/chochungdo_grass_pond.tres" id="h_grass_pond"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
@@ -141,7 +141,7 @@ script = ExtResource("z_script")
 vignette = 0.5
 vignette_bleed = 0.5
 vignette_reach = 0.0
-hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_poppy")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
 title = "포도 시렁 길"
 waves = 2
 walk_area = PackedVector2Array(-915, -525, -204, -580, 343, -598, 908, -543, 908, 423, 343, 496, -204, 514, -915, 423)
@@ -158,7 +158,7 @@ script = ExtResource("z_script")
 vignette = 0.65
 vignette_bleed = 0.5
 vignette_reach = 0.0
-hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_pond")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
 title = "늙은 포도 줄기"
 waves = 2
 walk_area = PackedVector2Array(-915, -379, -295, -452, 88, -561, 234, -634, 380, -653, 653, -543, 908, -452, 908, 314, 526, 350, 88, 532, -204, 788, -477, 897, -915, 788)
@@ -171,7 +171,7 @@ look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_grass")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"mukpodo_garden"
 year_label = "그림 속"
 title = "묵포도도"

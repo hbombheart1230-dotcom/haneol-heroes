@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CoverData" format=3]
+
+; 진성 공사장 돌 엄폐 (0.5 뼈대, 재사용만): 경복궁 돌 엄폐 재사용 — 자리는 진성 공사장 구역 걸을 곳 안에서 자동으로 정함 (화면에서 보고 다듬을 것).
+[ext_resource type="Script" path="res://scripts/data/cover_data.gd" id="1_cover"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/pillar.png" id="2_pillar"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/pillar_broken.png" id="3_pillar_broken"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/rank_stones.png" id="4_rank"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="6_dust"]
+
+[resource]
+script = ExtResource("1_cover")
+pieces = PackedVector3Array(-55, -826, 0, 365, -616, 0, -545, -336, 1, -195, -196, 0, 295, -126, 0, 575, 364, 1, -195, 504, 0, 225, 574, 0)
+intact = Array[Texture2D]([ExtResource("2_pillar"), ExtResource("4_rank")])
+broken = Array[Texture2D]([ExtResource("3_pillar_broken"), null])
+heights = PackedFloat32Array(200, 118)
+radii = PackedFloat32Array(38, 62)
+dust_vfx = ExtResource("6_dust")

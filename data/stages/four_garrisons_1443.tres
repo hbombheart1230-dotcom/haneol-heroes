@@ -7,8 +7,10 @@
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
-[ext_resource type="Resource" path="res://data/stages/hazards/four_garrisons_cover.tres" id="h_cannon"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+[ext_resource type="Resource" path="res://data/stages/hazards/four_garrisons_cover_1.tres" id="hz_1"]
+[ext_resource type="Resource" path="res://data/stages/hazards/four_garrisons_cover_2.tres" id="hz_2"]
+[ext_resource type="Resource" path="res://data/stages/hazards/four_garrisons_cover_3.tres" id="hz_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/sagun6jin/verse.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_blue.png" id="p_banner_blue"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner_dragon"]
@@ -128,6 +130,7 @@ exits = PackedVector2Array(17, -1422)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
 title = "진성 공사장"
 waves = 2
 walk_area = PackedVector2Array(-94, -1246, 193, -1246, 369, -1003, 590, -805, 744, -430, 810, -33, 833, 363, 766, 716, 634, 1003, 369, 1289, -204, 1289, -557, 1003, -711, 694, -733, 275, -755, -166, -689, -518, -557, -783, -336, -959, -160, -1114)
@@ -140,6 +143,7 @@ look = ExtResource("look_seki")
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
 title = "여진 마을"
 waves = 2
 walk_area = PackedVector2Array(-182, -1003, 237, -1003, 281, -1114, 546, -915, 634, -695, 722, -298, 766, 143, 700, 584, 546, 870, 281, 1069, 105, 1355, -248, 1355, -336, 1091, -557, 892, -711, 540, -755, 143, -689, -254, -513, -607, -380, -871)
@@ -152,7 +156,7 @@ look = ExtResource("look_atak")
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_cannon")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"four_garrisons_1443"
 year_label = "1443년"
 title = "4군 6진"

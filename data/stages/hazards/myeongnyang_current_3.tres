@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="LaneStrikeData" format=3]
 
-; "물살" 띠: 한산 함포(LaneStrike) 값 그대로 — 자리(rows)는 명량 지도에 맞춰 다시 잡고, 그림·소리는 물살로 바꿀 자리 (muzzle_vfx·splinter_vfx).
+; 울돌목 물살 띠 (0.5 뼈대, 재사용만): 한산 함포(LaneStrike)를 물살 띠로 재사용: 그림·소리는 나중에 물살로 — 자리는 대장선 구역 걸을 곳 안에서 자동으로 정함 (화면에서 보고 다듬을 것).
 [ext_resource type="Script" path="res://scripts/data/lane_strike_data.gd" id="1_lane"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="2_muzzle"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="3_splinter"]
@@ -9,6 +9,6 @@
 script = ExtResource("1_lane")
 period_mult_by_level = PackedFloat32Array(1, 1, 0.7)
 min_rest = 1.0
-rows = PackedVector3Array(-749, -808, 766, -485, -907, 848, -154, -940, 929, 227, -991, 980, 607, -1024, 1013)
+rows = PackedVector3Array(-630, -751, 649, -854, -243, 869, -881, 264, 920, -748, 772, 842)
 muzzle_vfx = ExtResource("2_muzzle")
 splinter_vfx = ExtResource("3_splinter")

@@ -7,8 +7,10 @@
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
-[ext_resource type="Resource" path="res://data/stages/hazards/tsushima_ambush.tres" id="h_cannon"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+[ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_1.tres" id="hz_1"]
+[ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_2.tres" id="hz_2"]
+[ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_3.tres" id="hz_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_gyeongbok/verse.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_blue.png" id="p_banner_blue"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner_dragon"]
@@ -127,6 +129,7 @@ exits = PackedVector2Array(83, -1621)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
 title = "불타는 어촌"
 waves = 2
 walk_area = PackedVector2Array(-72, -1400, 369, -1400, 458, -1180, 590, -959, 678, -695, 744, -408, 744, -77, 788, 253, 722, 584, 590, 915, 414, 1157, 193, 1289, -204, 1289, -402, 1091, -513, 760, -623, 430, -711, 99, -755, -232, -645, -518, -579, -783, -468, -1003, -248, -1180)
@@ -139,6 +142,7 @@ look = ExtResource("look_seki")
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
 title = "니로 숲"
 waves = 2
 walk_area = PackedVector2Array(-116, -1158, 303, -1158, 458, -1003, 678, -783, 810, -430, 921, -77, 921, 253, 855, 584, 744, 870, 590, 1091, 369, 1333, -292, 1333, -402, 1091, -579, 760, -755, 408, -843, 99, -733, -122, -579, -298, -579, -562, -535, -805, -402, -1003)
@@ -151,7 +155,7 @@ look = ExtResource("look_atak")
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_cannon")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"tsushima_1419"
 year_label = "1419년"
 title = "대마도 정벌"
