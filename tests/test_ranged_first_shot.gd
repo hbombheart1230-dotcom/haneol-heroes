@@ -124,3 +124,16 @@ func test_setup_wiring_short_wait_only_for_shooters_and_first_shot_only_for_voll
 	var boss := _spawned("res://data/enemies/jurchen_chieftain.tres")
 	assert_float(boss.attack._cooldown).is_equal(1.0)  # 우두머리는 예전처럼 1.0초
 
+
+
+## 씨앗 없는 적(보통 게임)의 첫 대기도 전역 난수 줄을 쓰지 않는다 (Codex 시험판 11 지적): 전역 줄이 그대로이고 값은 범위 안.
+func test_first_wait_without_seed_leaves_the_global_random_line_alone() -> void:
+	seed(4242)
+	var expect := randf()
+	seed(4242)
+	var w := EnemyAttack.first_wait(-1, Enemy.AI, false)
+	assert_float(randf()).is_equal(expect)
+	assert_float(w).is_between(0.3, 1.5)
+	var s := EnemyAttack.first_wait(-1, Enemy.AI, true)
+	assert_float(s).is_between(Enemy.AI.ranged_first_wait_min, maxf(Enemy.AI.ranged_first_wait_max, Enemy.AI.ranged_first_wait_min))
+	assert_float(EnemyAttack.first_wait(7, Enemy.AI, false)).is_equal(EnemyAttack.first_wait(7, Enemy.AI, false))  # 씨앗 있으면 늘 같다

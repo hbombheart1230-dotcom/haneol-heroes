@@ -325,10 +325,11 @@ static func first_wait(seed_id: int, ai_data: EnemyAIData = null, shooter: bool 
 	if shooter and ai_data:  # 원거리는 나오자마자 쏘게 값으로 줄인다 (예고는 그대로 거친다)
 		lo = ai_data.ranged_first_wait_min
 		hi = maxf(ai_data.ranged_first_wait_max, lo)
+	var r := RandomNumberGenerator.new()  # 적 자신의 난수: 전역 줄(randf)을 쓰지 않는다 (게임 로직 난수가 그림·다른 적과 엉키지 않게)
 	if seed_id < 0:
-		return randf_range(lo, hi)
-	var r := RandomNumberGenerator.new()
-	r.seed = seed_id
+		r.randomize()  # 씨앗 없는 적 (보통 게임): 제 난수를 섞어서
+	else:
+		r.seed = seed_id
 	return r.randf_range(lo, hi)
 
 
