@@ -1,0 +1,11 @@
+{
+  "battlefield": "myeongnyang_1597",
+  "from_look": "res://data/stages/looks/hansan_1592.tres",
+  "note": "명량 (지금은 한산 바다 모양을 빌림): 흐린 해 + 바다 쪽 찬 주변광 + 물빛 테두리로 어두운 물 위에서 몸이 떨어져 보이게",
+  "light": {"key": 1.1, "key_color": "#f3e6cf", "key_pitch": -50.0, "key_yaw": -30.0,
+            "ambient": 0.55, "ambient_color": "#8fa9b8", "rim": 0.7, "rim_color": "#9fe3ee"},
+  "recolor": {"stops": ["#0f1a24", "#4a3a30", "#8c8470", "#e4dccb"], "mix": 0.35, "contrast": 1.15,
+              "red_mute": 0.85, "roughness": 0.6, "specular": 0.35},
+  "ink": {"inner_line": 0.15, "line_px": 1.8, "wash_amount": 0.45, "grain": 0.06},
+  "target_value": 0.46
+}

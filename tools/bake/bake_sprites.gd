@@ -135,6 +135,7 @@ static func _recolor(model: Node, cfg: Dictionary) -> void:
 			mat.set_shader_parameter("contrast", float(cfg.get("contrast", 1.25)))
 			mat.set_shader_parameter("roughness_v", float(cfg.get("roughness", 0.55)))
 			mat.set_shader_parameter("specular_v", float(cfg.get("specular", 0.45)))
+			mat.set_shader_parameter("red_mute", float(cfg.get("red_mute", 0.0)))
 			m.set_surface_override_material(i, mat)
 
 
