@@ -63,6 +63,12 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		m.global_position = p
 		m._was_inside = m.player != null and m.contains(m.player.global_position)
 		out.append(m)
+	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, e.target as Player, parent as EnemySpawner):
+		for m in out:  # 벽·가장자리·바위 때문에 빠질 길이 하나도 없으면 띠를 깔지 않는다 (줄 공격만, Codex 9bacc8ea)
+			m.struck = true
+			m.queue_free()
+		out.clear()
+		return out
 	if d.place == BossMarkData.Place.FLANKS:  # 줄에서 옆 띠로 내닫으면 줄 회피가 아니다 (회피 무적 1초가 옆 띠를 덮지 않게)
 		var marks := out.duplicate()
 		a.escape_blocked = func(pos: Vector2) -> bool:
@@ -71,6 +77,22 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 					return true
 			return false
 	return out
+
+
+## 영웅 자리에서 내닫기 한 번(24방향)으로 줄·띠 밖이면서 걸을 수 있는 곳(생성기 걸을 수 있는 곳·전장 안·막는 것 밖)에
+## 닿을 수 있는가. 영웅이 없으면 true.
+static func leaves_way(a: EnemyAttack, marks: Array, p: Player, sp: EnemySpawner) -> bool:
+	if p == null or not is_instance_valid(p):
+		return true
+	var from := p.global_position
+	for i in 24:
+		var end := from + Vector2.from_angle(TAU * i / 24.0) * p.dash_distance
+		if sp and (sp.bounded(end).distance_to(end) > 2.0 or (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(end, 0.0)))):
+			continue
+		if a.contains(end) or marks.any(func(m: BossMark) -> bool: return m.contains(end)):
+			continue
+		return true
+	return false
 
 
 ## 이 적의 이번 공격에 함께 깔 표시: 공격 자체의 marks, 없으면 줄 공격(돌진·찌르기)에 우두머리의 빠질 길 막기 (BossFeelData.lane_flanks).

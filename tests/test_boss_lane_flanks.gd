@@ -195,3 +195,37 @@ func test_dashing_into_a_flank_is_not_an_evade() -> void:
 	assert_bool(e.attack.escape_blocked.is_valid()).is_false()
 	for m: BossMark in marks:
 		m.queue_free()
+
+
+## 걸을 수 있는 곳 기준 (Codex 9bacc8ea): 좁은 곳·가장자리에서 줄+양옆 띠가 내닫기로 닿는 빈 자리를 모두 막으면 띠를 깔지 않는다.
+## 열린 곳에서는 그대로 깐다.
+func _flanks_in(arena: Rect2) -> Array:
+	var e := _boss(LANE_BOSSES[0])
+	var sp := e.get_parent() as EnemySpawner
+	sp.arena_rect = arena
+	var lane: EnemyAttackData = _lane_attacks(e.data)[0]
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	e.target = p
+	e.global_position = Vector2.ZERO
+	p.global_position = Vector2(0, 250)
+	e.attack.data = lane
+	e.attack.begin_windup(e.global_position, p)
+	var marks := BossMark.spawn(e)
+	return [marks, e]
+
+
+func test_no_flanks_when_they_would_close_every_walkable_way() -> void:
+	var got := _flanks_in(Rect2(-400, 200, 800, 100))  # 줄 방향으로 얇은 전장: 앞뒤·비낀 내닫기 끝은 모두 전장 밖, 옆은 띠 안
+	assert_int((got[0] as Array).size()).is_equal(0)
+	assert_bool((got[1] as Enemy).attack.escape_blocked.is_valid()).is_false()  # 띠가 없으니 줄 회피도 예전대로
+
+
+func test_flanks_stay_in_an_open_arena() -> void:
+	var got := _flanks_in(Rect2(-1000, -1000, 2000, 2000))
+	assert_int((got[0] as Array).size()).is_equal(2)
+	for m: BossMark in got[0]:
+		m.queue_free()

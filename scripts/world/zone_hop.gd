@@ -259,6 +259,9 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		for n in main.find_children("*", "Node2D", true, false):  # 날아가던 탄: 영웅 Projectile(Area2D)·적 EnemyArrow(Node2D, 일제 사격 포함)
 			if n is Projectile or n is EnemyArrow:
 				n.queue_free()
+			elif n is BossMark:  # 늦게 터질 우두머리 표시(빠질 길 막기 띠 등): 옛 구역 자리에 남지 않게 (Codex 9bacc8ea)
+				(n as BossMark).struck = true
+				n.queue_free()
 	# 무대 장치를 이 구역 것으로 새로 (ZoneData.hazards, 비면 무대 것): 예고 중이던 포격선이 새 구역에서 터지지 않게,
 	# 첫 구역도 — ZoneLook이 막는 것을 다시 지어 엄폐 기둥이 더한 원이 지워지므로 장치를 다시 세워 원을 되살린다.
 	if arena and arena.hazards and _stage:
