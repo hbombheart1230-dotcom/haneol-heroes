@@ -46,7 +46,8 @@
   "test_mid_boss_fights",
   "test_normal_late_sim",
   "test_stage_boss_sim",
-  "test_stage_sim"
+  "test_stage_sim",
+  "test_walk_dash_sim"
  ],
  "separate": [
   [

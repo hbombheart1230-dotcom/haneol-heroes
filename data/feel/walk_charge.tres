@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WalkChargeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/walk_charge_data.gd" id="1_walk"]
+
+[resource]
+script = ExtResource("1_walk")
+enabled = true
+fill_time = 1.0
+stand_drain = 0.5
+min_ratio = 0.1
+damage_mult = 2.0
+cone_add_deg = 40.0
+stagger_time = 0.4
+tail_len = Vector2(14, 110)
+tail_width = Vector2(4, 16)
+ink = Color(0.08, 0.08, 0.1, 0.78)
+glow = Color(0.95, 0.91, 0.8, 0.95)
+foot_down = 0.8
