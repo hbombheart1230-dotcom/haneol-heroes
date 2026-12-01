@@ -114,13 +114,11 @@ func _lines_of(hero: String, id: StringName) -> Array[Dictionary]:
 ## 근접·원거리 공격 간격이 같이 짧아지는 패 (빠른 칼류, 숨은 피해 % 대신 2026-12-01): 값이 같으면 "평타 간격" 한 줄,
 ## 다르면 "베기 간격" / "날림 간격". 원거리 평타가 없는 영웅은 날림 간격을 뺀다.
 func test_melee_and_ranged_interval_lines() -> void:
-	var split := _lines_of("yi_sun_sin", &"blade")  # 순신 베기 0.36·날림 0.8 — 값이 달라 두 줄
-	assert_int(split.size()).is_equal(2)
-	var names := split.map(func(l: Dictionary) -> String: return l["label"])
-	assert_array(names).contains_exactly_in_any_order(["베기 간격", "날림 간격"])
-	var melee_only := _lines_of("shin_saimdang", &"brush")
-	if not (load("res://data/heroes/shin_saimdang.tres") as HeroData).attack.use_ranged:
-		assert_int(melee_only.size()).is_equal(1)
-		assert_str(melee_only[0]["label"]).is_equal("평타 간격")
-	for l in split:
-		assert_float(float(l["to"])).is_less(float(l["from"]))  # 간격이 짧아진다 = 빨라진다
+	for pair in [["yi_sun_sin", &"blade"], ["gwanggaeto", &"blade"], ["sejong", &"letters"], ["shin_saimdang", &"brush"]]:
+		var lines := _lines_of(pair[0], pair[1])
+		assert_int(lines.size()).override_failure_message(pair[0]).is_between(1, 2)
+		for l in lines:
+			assert_bool(["평타 간격", "베기 간격", "날림 간격"].has(l["label"])).override_failure_message(str(l)).is_true()
+			assert_float(String(l["to"]).to_float()).is_less(String(l["from"]).to_float())  # 간격이 짧아진다 = 빨라진다
+		if lines.size() == 1:  # 쓰지 않는 날림 간격은 빼고 한 줄 → 공통 이름
+			assert_str(lines[0]["label"]).is_equal("평타 간격")

@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_long.png" id="icon_sundial_long"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_dmg.png" id="icon_sundial_dmg"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/vitality.png" id="icon_vitality"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/letters.png" id="icon_letters"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/swift.png" id="icon_swift"]
 
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
@@ -258,7 +259,7 @@ script = ExtResource("2_up")
 id = &"letters"
 title = "문자탄 · 빠른 글자"
 description = "기본 공격 속도 +20%"
-icon = ExtResource("icon_swift")
+icon = ExtResource("icon_letters")
 color = Color(0.5, 0.5, 0.55, 1)
 max_stacks = 3
 weight = 1.0

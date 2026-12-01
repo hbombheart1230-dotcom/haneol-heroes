@@ -7,7 +7,8 @@ const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 ## 숨은 % 로 보는 속성 (일반 패·경지 오름에 있으면 안 된다).
 const HIDDEN := [&"damage", &"melee_damage", &"ranged_damage", &"max_damage", &"combo_finisher_mult", &"max_hp",
 	&"damage_per_hit", &"counter_damage"]
-const SPEED := [&"haeil_fast", &"dash_breath", &"swift", &"bolt_fast", &"jeong_quick", &"star_fast", &"critter_quick",
+## 속도만 바꾸는 패 (풀벌레 빠른 붓은 물기 +1이 섞여 2겹 그대로 — test_critter_spread).
+const SPEED := [&"haeil_fast", &"dash_breath", &"swift", &"bolt_fast", &"jeong_quick", &"star_fast",
 	&"blade", &"letters", &"brush"]
 
 

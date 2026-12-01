@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/counter_window.png" id="icon_counter_window"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/dash_breath.png" id="icon_dash_breath"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/vitality.png" id="icon_vitality"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/blade.png" id="icon_blade"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/swift.png" id="icon_swift"]
 
 [sub_resource type="Resource" id="Mod_haeryong_wide_0"]
@@ -252,7 +253,7 @@ script = ExtResource("2_up")
 id = &"blade"
 title = "기본 검 · 빠른 칼"
 description = "기본 공격 속도 +20%"
-icon = ExtResource("icon_swift")
+icon = ExtResource("icon_blade")
 color = Color(0.5, 0.5, 0.55, 1)
 max_stacks = 3
 weight = 1.0
