@@ -34,6 +34,8 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 		var r: Dictionary = await LadderRun.run(suite, s, miss, level, false, 0, false)
 		wins += 1 if r["won"] else 0
 		taken += LadderRun.taken(r)
+		print("[miss-run] %s miss %.0f%% seed %d: %s total %.0fs, mem %.0f MB" % [stage, miss * 100.0, s,  # 한산 종료 143 추적
+			"WIN" if r["won"] else "LOSE", float(r.get("total", 0.0)), OS.get_static_memory_usage() / 1048576.0])
 		if str(r["died_in"]) != "":
 			died.append(str(r["died_in"]))
 	if not rates.has(stage):
