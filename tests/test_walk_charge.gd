@@ -11,9 +11,9 @@ func _data() -> WalkChargeData:
 	return d
 
 
-func _run(w: WalkCharge, secs: float, vel: Vector2, dashing := false) -> void:
+func _run(w: WalkCharge, secs: float, vel: Vector2, dashing := false, charges := 99) -> void:
 	for i in roundi(secs / DT):
-		w.tick(DT, vel, 380.0, dashing)
+		w.tick(DT, vel, 380.0, dashing, charges)
 
 
 func test_default_data_is_on_and_user_values() -> void:
@@ -22,8 +22,7 @@ func test_default_data_is_on_and_user_values() -> void:
 	assert_float(d.fill_time).is_equal_approx(0.7, 0.001)  # 사용자 결정 2026-12-01 (1.0 → 0.7, 더 자주 씀)
 	assert_float(d.damage_mult).is_equal_approx(2.0, 0.001)
 	assert_float(d.dash_mult).is_equal_approx(1.7, 0.001)  # 사용자 결정 2026-12-01 긴 내닫기 1.7배 (부채꼴 +80°·휘청 0.4초는 뺌: 화면을 덜 가리게)
-	assert_int(d.max_stacks).is_equal(3)  # 메인 기본값 (녹색·최대 3·자동 사용)
-	assert_bool(d.ring_fill.g > d.ring_fill.r and d.ring_fill.g > d.ring_fill.b).is_true()  # 녹색 (주황은 붉은 적 예고와 헷갈림)
+	assert_bool(d.pip_blue.b > d.pip_blue.r and d.pip_blue.b > d.pip_blue.g).is_true()  # 파란 칸 (사용자 결정, 주황은 붉은 적 예고와 헷갈림)
 	assert_bool(d.glow.r > 0.8 and d.glow.g < 0.35 and d.glow.b < 0.35).is_false()  # 붉은색 아님 (적 위험 전용)
 	assert_bool(d.show_tail).is_false()  # 사용자 결정 2026-12-01 시험판 10 "그 원 지워, 방해돼" (바닥 표시 없음, 기운 셈은 그대로)
 
@@ -42,12 +41,17 @@ func test_walking_fills_in_fill_time_and_standing_drains() -> void:
 	assert_int(w.stacks).is_equal(1)
 
 
-func test_stacks_cap_at_three_and_ring_stays_empty() -> void:
+## 파란 칸은 찬 내닫기 칸 수까지: 바꿀 노란 칸이 없으면 고리는 가득 찬 채 기다렸다가, 칸이 차면 바로 바꾼다 (숨은 쌓임 없음).
+func test_blue_pips_limited_by_filled_charges() -> void:
 	var w := WalkCharge.new(_data())
-	_run(w, 5.0, Vector2(380, 0))
+	_run(w, 5.0, Vector2(380, 0), false, 2)
+	assert_int(w.stacks).is_equal(2)
+	assert_float(w.k).is_equal(1.0)  # 가득 찬 채 기다림
+	_run(w, 0.02, Vector2.ZERO, false, 3)  # 칸 하나가 다시 참 → 바로 바꿈
 	assert_int(w.stacks).is_equal(3)
-	assert_bool(w.maxed()).is_true()
 	assert_float(w.k).is_equal(0.0)
+	_run(w, 0.02, Vector2.ZERO, false, 1)  # 찬 칸이 줄면 파란 칸도 그 수로
+	assert_int(w.stacks).is_equal(1)
 
 
 func test_dashing_keeps_the_charge_and_spend_resets_it() -> void:

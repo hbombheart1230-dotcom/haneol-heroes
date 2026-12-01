@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## 긴 내닫기 (사용자 2026-12-01 "대쉬 원에 채우는 건 어때? … 그 대쉬가 길어진다", "내닫기 길어짐이 눈에 보이고 좋을 듯, 대신 확 티 나게"):
-## 걸어서 고리가 다 차면 긴 내닫기가 하나 쌓이고 (최대 3), 내닫을 때 하나를 써서 1.7배 길게 (피해 2배 유지, 부채꼴·휘청은 뺌).
+## 걸어서 고리가 다 차면 찬 노란 내닫기 칸 하나가 파란 칸(긴 내닫기)이 되고 (칸 수까지), 내닫을 때 파란 칸을 먼저 써서 1.7배 길게
+## (피해 2배 유지, 부채꼴·휘청은 뺌).
 ## 벽·걸을 수 있는 곳 끝·이어 내닫기·백스텝·무적 시간과 맞물림, 게이지 띠 그리기.
 
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
@@ -32,8 +33,8 @@ func _skill(p: Player, full: bool) -> DashAutoSkill:
 	var s := DashAutoSkill.new()
 	s.attach(p)
 	if full:
-		for i in 50:  # 0.83초 = 하나 쌓임 (fill_time 0.7)
-			s.walk.tick(DT, Vector2(380, 0), 380.0, false)
+		for i in 50:  # 0.83초 = 파란 칸 하나 (fill_time 0.7)
+			s.walk.tick(DT, Vector2(380, 0), 380.0, false, p.dash.charges)
 	return s
 
 
@@ -149,10 +150,10 @@ class Band extends Control:
 	var w: WalkCharge
 
 	func _draw() -> void:
-		WalkBandDrawer.draw(self, Vector2(48, 600), 3, 56.0, 20.0, w)
+		WalkBandDrawer.draw(self, Vector2(48, 600), 3, 3, 56.0, 20.0, w)
 
 
-## 녹색 고리·쌓인 수 단추: 비었을 때·차는 중·쌓임(번쩍)·최대 모두 그리기 오류 없이, 붉은색 아님 (적 예고 전용).
+## 고리·파란 칸: 비었을 때·차는 중·파란 칸(반짝)·모두 파랑 그리기 오류 없이, 붉은색 아님 (적 예고 전용).
 func test_gauge_band_draws_and_is_not_red() -> void:
 	var c: Band = auto_free(Band.new())
 	c.size = Vector2(720, 680)
@@ -165,22 +166,23 @@ func test_gauge_band_draws_and_is_not_red() -> void:
 		c.queue_redraw()
 		await get_tree().process_frame
 	var d := WalkChargeData.get_default()
-	for col: Color in [d.ring_fill, d.badge_fill, d.trail_gold, d.trail_ink]:
+	for col: Color in [d.ring_fill, d.pip_blue, d.pip_glow, d.trail_gold, d.trail_ink]:
 		assert_bool(col.r > 0.8 and col.g < 0.35 and col.b < 0.35).is_false()
 	var hud := FileAccess.get_file_as_string("res://scripts/ui/hud.gd")
 	assert_bool(hud.contains("WalkBandDrawer.draw(")).is_true()
 
 
-## 쌓인 셋을 내닫기 셋에 하나씩: 넷째는 보통 내닫기.
-func test_three_stacks_give_three_long_dashes_then_plain() -> void:
+## 파란 칸을 내닫기마다 하나씩: 다 쓰면 보통 내닫기.
+func test_blue_pips_give_long_dashes_then_plain() -> void:
 	var b := _player()
 	var s := _skill(b, false)
+	var n := b.dash.max_charges
 	for i in 300:
-		s.walk.tick(DT, Vector2(380, 0), 380.0, false)
-	assert_int(s.walk.stacks).is_equal(3)
+		s.walk.tick(DT, Vector2(380, 0), 380.0, false, b.dash.charges)
+	assert_int(s.walk.stacks).is_equal(n)  # 칸 수까지
 	var longs := [0]
 	s.walk.long_started.connect(func(_a: Vector2, _d: Vector2) -> void: longs[0] += 1)
-	for i in 4:
+	for i in n + 1:
 		b.dash.charges = b.dash.max_charges
 		b._since_dash_end = 99.0
 		assert_bool(b.request_dash(Vector2.RIGHT)).is_true()
@@ -188,5 +190,5 @@ func test_three_stacks_give_three_long_dashes_then_plain() -> void:
 			if not b.is_dashing():
 				break
 			b.global_position += b.compute_velocity(DT) * DT
-	assert_int(longs[0]).is_equal(3)
+	assert_int(longs[0]).is_equal(n)
 	assert_int(s.walk.stacks).is_equal(0)

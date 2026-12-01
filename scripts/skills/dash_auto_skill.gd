@@ -48,7 +48,7 @@ func tick(c: SkillCaster, delta: float) -> bool:
 		walk.reset_all()  # 쓰러지면 고리·쌓인 긴 내닫기를 비운다 (Codex 10c0b185)
 		return false
 	attach(p)
-	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing())
+	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing(), p.dash.charges)
 	if not p.is_dashing():
 		_fired = false
 		_prev = p.global_position

@@ -1,8 +1,9 @@
 class_name WalkCharge
 extends RefCounted
-## 걸음 기운 셈 (순수 로직, WalkChargeData): 걸으면 고리가 차고(서 있으면 빠짐), 다 차면 '긴 내닫기 1회'가 쌓인다 (최대 max_stacks).
-## 내닫을 때 쌓인 것이 있으면 하나를 써서 긴 내닫기 (거리·피해 배율), 없으면 보통 내닫기.
-## (사용자 2026-12-01: 노란 내닫기 게이지 바깥 녹색 고리 → 다 차면 단추가 녹색·숫자로 쌓임, 최대 3, 자동 사용 — 메인 기본값)
+## 걸음 기운 셈 (순수 로직, WalkChargeData): 걸으면 고리가 차고(서 있으면 빠짐), 다 차면 찬 노란 내닫기 칸 하나가 파란 칸(긴 내닫기)이 된다.
+## 파란 칸은 내닫기 칸 수까지 (찬 칸보다 많을 수 없다). 내닫을 때 파란 칸을 먼저 쓴다: 긴 내닫기 (거리·피해 배율).
+## 찬 노란 칸이 없으면(모두 쿨 중·이미 다 파랑) 고리는 가득 찬 채 기다렸다가, 칸이 차는 순간 바꾼다 (숨은 쌓임 없음 — 보이는 것이 전부).
+## (사용자 2026-12-01: 숫자 대신 노란 칸에 같이 쌓기, 색은 파랑, 고리는 조용히·바뀌는 순간만 반짝)
 ## DashAutoSkill이 매 틱 굴리고(시뮬에서도) 내닫기 시작·끝을 알린다. WalkBandDrawer(고리·숫자)·LongDashFx(자국)가 그린다.
 
 ## 처음 알려 주기(FirstTimeTip)용: 하나가 쌓인 순간마다, 쌓인 것을 써서 긴 내닫기가 나간 순간.
@@ -14,15 +15,15 @@ signal long_started(at: Vector2, dir: Vector2)
 signal long_ended(from: Vector2, to: Vector2)
 
 var data: WalkChargeData
-## 고리 0 → 1 (1이 되면 하나 쌓이고 0부터 다시). 다 쌓였으면 0에 머문다.
+## 고리 0 → 1 (1이 되어 바꿀 노란 칸이 있으면 하나 바꾸고 0부터 다시, 없으면 1에서 기다림).
 var k: float = 0.0
-## 쌓인 긴 내닫기 수 (0 ~ max_stacks).
+## 파란 칸 수 (긴 내닫기, 0 ~ 찬 내닫기 칸 수).
 var stacks: int = 0
 ## 지금 걸어온 쪽.
 var dir := Vector2.RIGHT
 ## 지금 내닫기가 긴 내닫기인지 (시작할 때 하나를 썼다). 끝나면 꺼진다.
 var long_dash := false
-## 마지막으로 하나 쌓인 뒤 흐른 시간(초): 단추 번쩍.
+## 마지막으로 칸이 파랑으로 바뀐 뒤 흐른 시간(초): 그 칸 반짝.
 var since_full: float = 99.0
 var _long_from := Vector2.ZERO
 
@@ -36,27 +37,22 @@ func full() -> bool:
 	return data.enabled and stacks > 0
 
 
-func maxed() -> bool:
-	return stacks >= data.max_stacks
-
-
-## vel: 걷는 속도, top: 최고 속도. 내닫는 동안은 그대로 둔다.
-func tick(delta: float, vel: Vector2, top: float, dashing: bool) -> void:
+## vel: 걷는 속도, top: 최고 속도, charges: 지금 찬 내닫기 칸 수 (파란 칸의 한도). 내닫는 동안은 그대로 둔다.
+func tick(delta: float, vel: Vector2, top: float, dashing: bool, charges: int = 1 << 20) -> void:
 	if not data.enabled:
 		k = 0.0
 		stacks = 0
 		return
 	since_full += delta
+	stacks = mini(stacks, maxi(charges, 0))
 	if dashing:
 		return
 	if vel.length() > 1.0:
 		dir = vel.normalized()
-	if maxed():
-		k = 0.0
-		return
-	var walking := vel.length() > top * data.min_ratio
-	k = clampf(k + (delta / maxf(data.fill_time, 0.01) if walking else -data.stand_drain * delta), 0.0, 1.0)
-	if k >= 1.0:
+	if k < 1.0:
+		var walking := vel.length() > top * data.min_ratio
+		k = clampf(k + (delta / maxf(data.fill_time, 0.01) if walking else -data.stand_drain * delta), 0.0, 1.0)
+	if k >= 1.0 and stacks < charges:  # 바꿀 노란 칸이 있을 때만 (없으면 가득 찬 채 기다림)
 		k = 0.0
 		stacks += 1
 		since_full = 0.0
