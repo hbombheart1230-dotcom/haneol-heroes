@@ -1,0 +1,182 @@
+[
+ {
+  "id": "common_field_v1",
+  "kind": "body",
+  "source": "common_field_v1.mp3",
+  "tempo": 152.0,
+  "bars": 217,
+  "seconds": 359.8,
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     2
+    ],
+    "seconds": [
+     0.42,
+     3.72
+    ],
+    "length": 3.3,
+    "lufs_before": -19.8,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     32,
+     64
+    ],
+    "seconds": [
+     52.29,
+     103.72
+    ],
+    "length": 51.4,
+    "lufs_before": -13.4,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     64,
+     80
+    ],
+    "seconds": [
+     103.72,
+     129.31
+    ],
+    "length": 25.6,
+    "lufs_before": -11.9,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     209,
+     217
+    ],
+    "seconds": [
+     341.52,
+     359.84
+    ],
+    "length": 18.3,
+    "lufs_before": -21.9,
+    "lufs_after": -17.1,
+    "peak_limited": true
+   }
+  }
+ },
+ {
+  "id": "common_field_v2",
+  "kind": "body",
+  "source": "common_field_v2.mp3",
+  "tempo": 129.2,
+  "bars": 145,
+  "seconds": 274.4,
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     2
+    ],
+    "seconds": [
+     0.42,
+     4.18
+    ],
+    "length": 3.8,
+    "lufs_before": -19.2,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     72,
+     104
+    ],
+    "seconds": [
+     134.37,
+     192.47
+    ],
+    "length": 58.1,
+    "lufs_before": -12.4,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     104,
+     120
+    ],
+    "seconds": [
+     192.47,
+     221.98
+    ],
+    "length": 29.5,
+    "lufs_before": -11.4,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     137,
+     145
+    ],
+    "seconds": [
+     253.45,
+     274.36
+    ],
+    "length": 20.9,
+    "lufs_before": -14.3,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   }
+  }
+ },
+ {
+  "id": "common_boss_v1",
+  "kind": "boss",
+  "source": "common_boss_v1.mp3",
+  "tempo": 143.6,
+  "bars": 101,
+  "seconds": 170.0,
+  "sections": {
+   "boss": {
+    "bars": [
+     38,
+     86
+    ],
+    "seconds": [
+     63.46,
+     144.61
+    ],
+    "length": 81.2,
+    "lufs_before": -15.3,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  }
+ },
+ {
+  "id": "common_boss_v2",
+  "kind": "boss",
+  "source": "common_boss_v2.mp3",
+  "tempo": 143.6,
+  "bars": 96,
+  "seconds": 164.8,
+  "sections": {
+   "boss": {
+    "bars": [
+     40,
+     88
+    ],
+    "seconds": [
+     67.55,
+     148.03
+    ],
+    "length": 80.5,
+    "lufs_before": -14.3,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  }
+ }
+]
