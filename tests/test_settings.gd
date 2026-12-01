@@ -23,6 +23,7 @@ func after_test() -> void:
 	GameSettings.enemy_hp_bars = true
 	GameSettings.show_stats = true
 	GameSettings.tutorial_enabled = true
+	GameSettings.tips_enabled = true
 	GameSettings.apply_audio()
 	GameSettings.save_settings()
 
@@ -198,3 +199,17 @@ func test_enemy_bars_only_for_hurt_non_boss_when_enabled() -> void:
 	assert_float(bars.bars()[0][1]).is_less(1.0)
 	GameSettings.enemy_hp_bars = false
 	assert_int(bars.bars().size()).is_equal(0)
+
+
+func test_tips_row_toggles_and_persists() -> void:
+	screen.open()
+	GameSettings.tips_enabled = true
+	assert_bool(bool(screen.value_of(&"tips"))).is_true()
+	_tap(screen.row_rect(SettingsScreen.ROWS.find(&"tips")).get_center())
+	assert_bool(GameSettings.tips_enabled).is_false()  # 처음 만나면 알림 끔
+	GameSettings.tips_enabled = true
+	GameSettings.load_settings()
+	assert_bool(GameSettings.tips_enabled).is_false()  # 저장됨
+	_tap(screen.row_rect(SettingsScreen.ROWS.find(&"tips")).get_center())
+	assert_bool(GameSettings.tips_enabled).is_true()
+	assert_str(SettingsScreen.LABELS[&"tips"]).is_equal("처음 만나면 알림")

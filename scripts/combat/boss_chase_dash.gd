@@ -180,7 +180,7 @@ func _contact() -> void:
 		return
 	var p := _player()
 	if p and p.global_position.distance_to(boss.global_position) <= boss.body_radius * boss.size_mult + p.body_radius:
-		_hit_done = p.apply_contact_damage(0.0, data.contact_damage)
+		_hit_done = p.apply_contact_damage(0.0, data.contact_damage, &"attack")
 
 
 func _dist() -> float:

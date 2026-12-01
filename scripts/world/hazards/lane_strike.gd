@@ -90,7 +90,7 @@ func strike() -> void:
 			en.apply_knockback(LanePlan.push_dir(r.x, en.global_position) * data.enemy_push)
 	var p := host.player
 	if p and is_instance_valid(p) and LanePlan.in_lane(r, data.half_width, p.global_position, p.body_radius):
-		last_hero_hit = p.apply_hit(data.hero_damage)
+		last_hero_hit = p.apply_hit(data.hero_damage, &"lane")
 	_flash = data.flash_time
 	_strike_fx(r)
 	queue_redraw()

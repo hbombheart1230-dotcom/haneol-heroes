@@ -9,6 +9,7 @@ signal dash_ended
 signal evaded
 ## 실제로 피해를 받았을 때 (붉은 가장자리 등).
 signal hurt(amount: int)
+var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
 
 ## 지정하면 _ready에서 아래 수치를 이 데이터로 덮어쓴다.
 @export var hero: HeroData
@@ -230,21 +231,22 @@ func is_dead() -> bool:
 
 ## 접촉 피해 처리. amount는 이번 프레임 닿아 있는 적들 중 최대 피해량(없으면 0).
 ## 반환: 실제로 피해를 받았으면 true.
-func apply_contact_damage(delta: float, amount: int) -> bool:
+func apply_contact_damage(delta: float, amount: int, cause: StringName = &"contact") -> bool:
 	_hurt_cd = maxf(_hurt_cd - delta, 0.0)
 	if amount <= 0 or health == null or is_dead() or is_invulnerable():
 		return false
-	return _take_hit(amount)
+	return _take_hit(amount, cause)
 
 
-## 피해 공통: 무적(피해 비례) + 주변 적 밀어내기(숨 돌릴 틈) + 연출. 막기로 막았으면 false (맞음 아님 → 빗나감, 제어 없음).
-func _take_hit(amount: int) -> bool:
+## 피해 공통: 무적 + 주변 적 밀어내기 + 연출. cause = 맞은 원인(HitLog). 막기로 막았으면 false (빗나감, 제어 없음).
+func _take_hit(amount: int, cause: StringName = &"attack") -> bool:
 	if swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
 		amount = maxi(roundi(amount * hero.swing_guard.damage_taken_mult), 1)
 	amount = brace.apply(amount)
 	if PlayerGuard.block(self):  # 막기 (판 안 패): 한 번 막고 깨진다
 		return false
 	health.damage(amount)
+	hit_log.note(cause)
 	var react := Feedback.feel_data().reaction_data()
 	_hurt_total = HurtResponse.invuln_for(amount, health.max, hurt_invuln_time, react)
 	_hurt_cd = _hurt_total
@@ -254,12 +256,11 @@ func _take_hit(amount: int) -> bool:
 	hurt.emit(amount)
 	return true
 
-
 ## 적 공격 타격. 무적이면 무시. 반환: 실제로 피해를 받았으면 true.
-func apply_hit(amount: int) -> bool:
+func apply_hit(amount: int, cause: StringName = &"attack") -> bool:
 	if amount <= 0 or health == null or is_dead() or is_invulnerable():
 		return false
-	return _take_hit(amount)
+	return _take_hit(amount, cause)
 
 
 ## within초 안에 시작한 대시가 원(center, radius) 안에서 출발했으면 true (원 밖으로 빠져나간 회피).

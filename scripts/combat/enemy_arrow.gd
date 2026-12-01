@@ -56,7 +56,7 @@ func step(delta: float) -> bool:
 			if not evaded:
 				evaded = true
 				target.register_evade()
-		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage):
+		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage, &"arrow"):
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true

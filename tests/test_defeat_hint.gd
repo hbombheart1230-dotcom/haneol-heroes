@@ -50,3 +50,42 @@ func test_button_gives_lines_only_after_a_defeat() -> void:
 	b.used = false
 	m.state.result = GameState.Result.VICTORY
 	assert_int(b.defeat_lines().size()).is_equal(0)  # 이겼으면 없음
+
+
+func test_cause_line_names_the_most_frequent_hit() -> void:
+	var log := HitLog.new()
+	assert_str(DefeatHint.cause_line(log)).is_empty()  # 한 번도 안 맞음
+	assert_str(DefeatHint.cause_line(null)).is_empty()
+	for c in [&"contact", &"arrow", &"arrow", &"contact", &"arrow"]:
+		log.note(c)
+	assert_str(String(log.top())).is_equal("arrow")
+	assert_str(DefeatHint.cause_line(log)).is_equal("가장 많이 맞은 것: 날아온 화살 (3회)")
+	log.note(&"contact")
+	log.note(&"contact")  # 3 대 3: 마지막에 맞은 쪽
+	assert_str(String(log.top())).is_equal("contact")
+	var unknown := HitLog.new()
+	unknown.note(&"unknown_cause")
+	assert_str(DefeatHint.cause_line(unknown)).is_empty()  # 모르는 원인은 안 적는다
+
+
+func test_cause_line_fits_the_panel_and_has_no_ordinal_or_loanwords() -> void:
+	for k in DefeatHint.CAUSE_LABELS:
+		var log := HitLog.new()
+		for i in 12:
+			log.note(k)
+		var line := DefeatHint.cause_line(log)
+		assert_float(UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x).is_less_equal(560.0)
+		for bad in ["1번", "2번", "3번", "4번"]:
+			assert_bool(line.contains(bad)).is_false()
+
+
+func test_player_records_what_hit_it() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = ResourceLoader.load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	add_child(p)
+	assert_bool(p.apply_hit(5, &"arrow")).is_true()
+	assert_int(p.hit_log.total).is_equal(1)
+	assert_int(int(p.hit_log.counts[&"arrow"])).is_equal(1)
