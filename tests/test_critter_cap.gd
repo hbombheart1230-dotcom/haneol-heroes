@@ -197,6 +197,27 @@ func test_boss_tier_bites_are_scaled() -> void:
 	assert_int(c.bite_damage(boss)).is_equal(d.damage)
 
 
+## 모든 물기 ×0.5 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려"): 잡몹·물결 정예도 반, 우두머리급은 반 × 반.
+## 정수 피해라 남는 소수를 넘겨 평균이 정확히 배율.
+func test_all_bites_halved() -> void:
+	var d := HERO.kit.tap as CritterSkill
+	assert_float(d.bite_scale).is_equal(0.5)
+	var c := _critter(4, 99.0, [])
+	c.damage = d.damage
+	c.boss_scale = d.boss_bite_scale
+	c.bite_scale = d.bite_scale
+	var trash := _foe("res://data/enemies/waegun_soldier.tres")
+	var sum := 0
+	for i in 10:
+		sum += c.bite_damage(trash)
+	assert_int(sum).is_equal(roundi(10 * d.damage * 0.5))
+	var boss := _foe("res://data/enemies/boss_general.tres")
+	var on_boss := 0
+	for i in 20:
+		on_boss += c.bite_damage(boss)
+	assert_int(on_boss).is_equal(roundi(20 * d.damage * 0.25))
+
+
 ## 데이터가 풀벌레 하나하나에 넘어간다.
 func test_cast_passes_boss_scale() -> void:
 	var p: Player = auto_free(Player.new())

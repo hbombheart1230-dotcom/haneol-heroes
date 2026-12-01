@@ -97,6 +97,7 @@ bites = 4
 damage = 5
 spread_targets = true
 boss_bite_scale = 0.5
+bite_scale = 0.5
 boss_swat_max = 3
 boss_shake_max = 2
 boss_shake_every = 1.5
