@@ -108,11 +108,12 @@ func test_enemy_without_staging_enters_at_once() -> void:
 	add_child(auto_free(e))
 	e.set_physics_process(false)
 	assert_object(BossStaging.of(e)).is_null()
-	e.attack.begin_windup(e.global_position, player)
+	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
 	e.health.current = int(e.health.max * (e.data.phases[0] as BossPhaseData).hp_frac) - 1
 	BossPhases.on_damaged(e)
 	assert_bool(e.has_meta(BossPhases.PENDING)).is_false()
 	assert_int(e.phase_index).is_equal(1)
+	assert_float(e.phase_invuln).is_greater(0.0)  # 바로 넘김 (무적)
 
 
 ## 광폭과 단계 넘김이 같은 타에 (둘 다 예고 중이라 미룸): READY에서 단계가 광폭 사본을 걸고, 광폭 미룸은 버린다 — 한 번만 줄인다.
@@ -126,10 +127,25 @@ func test_phase_and_frenzy_on_the_same_hit_tune_once() -> void:
 	assert_bool(e.has_meta(BossPhases.PENDING)).is_true()
 	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_true()
 	e.attack.state = EnemyAttack.State.READY
-	BossPhases.tick(e)
-	BossFrenzy.tick(e)
+	BossStaging.of(e)._physics_process(0.0)  # 실제 연출 한 틱 (단계 tick이 광폭 tick보다 먼저인지까지)
 	var ph: BossPhaseData = e.data.phases[1]
 	var f := BossFrenzy.data_of(e)
 	var src: EnemyAttackData = ph.patterns[0]
 	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
 	assert_float((e.attack.patterns[0] as EnemyAttackData).cooldown).is_equal_approx(BossFrenzy._floor(src.cooldown * ph.cooldown_mult, f.cooldown_mult, f.gap_min), 0.001)
+
+
+## 이어치기 조합 중이면 (READY라도 다음 타 차례) 조합이 끝날 때까지 미룬다.
+func test_phase_waits_for_the_combo() -> void:
+	var e := _boss()
+	_windup(e)
+	_to_frac(e, 0.6)
+	e.attack.state = EnemyAttack.State.READY
+	e.attack._chained = true
+	BossPhases.tick(e)
+	assert_bool(e.has_meta(BossPhases.PENDING)).is_true()
+	assert_float(e.phase_invuln).is_equal(0.0)
+	e.attack._chained = false
+	BossPhases.tick(e)
+	assert_bool(e.has_meta(BossPhases.PENDING)).is_false()
+	assert_float(e.phase_invuln).is_greater(0.0)
