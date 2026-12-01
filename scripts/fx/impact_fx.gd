@@ -78,11 +78,38 @@ static func finisher(fb: Feedback) -> void:
 		tw.tween_property(fb.camera, "zoom", base, im.finisher_zoom_out).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		fb.camera.set_meta(&"zoom_tween", tw)
 	if im.finisher_flash_alpha > 0.0:
-		var rect := flash_rect(fb)
-		rect.color = im.finisher_flash_color  # 한지색 번짐
-		rect.modulate.a = im.finisher_flash_alpha
-		var ft := rect.create_tween().set_ignore_time_scale(true)
-		ft.tween_property(rect, "modulate:a", 0.0, im.finisher_flash_time)
+		flash(fb, im.finisher_flash_color, im.finisher_flash_alpha, 0.0, im.finisher_flash_time)  # 한지색 번짐
+
+
+## 화면 번짐을 건다 (마무리·보스 끝·회피 성공이 같은 막을 쓴다): 앞 번짐의 트윈을 죽이고 새로 (옛 걷힘이 새 번쩍을 줄이지 않게).
+## hold초 머문 뒤 fade초에 걷힌다 (실제 시간, 멈춤 중에도). 돌려준 트윈은 시험이 밀어 본다.
+static func flash(fb: Feedback, color: Color, alpha: float, hold: float, fade: float) -> Tween:
+	var rect := flash_rect(fb)
+	var old := rect.get_meta(&"flash_tween") as Tween if rect.has_meta(&"flash_tween") else null
+	if old and old.is_valid():
+		old.kill()
+	rect.color = color
+	rect.modulate.a = alpha
+	var tw := rect.create_tween().set_ignore_time_scale(true)
+	if hold > 0.0:
+		tw.tween_interval(hold)
+	tw.tween_property(rect, "modulate:a", 0.0, fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	rect.set_meta(&"flash_tween", tw)
+	return tw
+
+
+## 번짐을 바로 지운다 (구역 넘기·판 끝 멈춤: 걷히던 막이 멈춘 화면에 남지 않게).
+static func clear_flash(fb: Feedback) -> void:
+	if fb == null:
+		return
+	var layer := fb.get_node_or_null(NodePath(FLASH_NAME)) as CanvasLayer
+	if layer == null:
+		return
+	var rect := layer.get_child(0) as ColorRect
+	var old := rect.get_meta(&"flash_tween") as Tween if rect.has_meta(&"flash_tween") else null
+	if old and old.is_valid():
+		old.kill()
+	rect.modulate.a = 0.0
 
 
 ## 화면 전체 번짐 막 (처음 한 번 만든다). 누르기는 막지 않는다.

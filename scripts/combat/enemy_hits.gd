@@ -45,6 +45,30 @@ static func on_hit(e: Enemy, heavy: bool) -> void:
 		knock_down(e, true)
 
 
+## 회피 성공 휘청 (반격하는 순간 K1): 잡몹만 (우두머리·정예·슈퍼아머는 is_armored로 건너뜀 = 자세·면역 규칙 그대로).
+## 예고는 기존 끊기 규칙(쿨·다시 걸림 지킴)으로, 경직은 HitReaction.add_stagger (이어진 경직 상한·쉼)로 → 빠른 연속 회피로 계속 묶지 못한다.
+static func parry_stagger(e: Enemy, seconds: float) -> bool:
+	if e == null or not is_instance_valid(e) or e.health.is_dead() or is_armored(e) or seconds <= 0.0:
+		return false
+	var d := impact()
+	if e.attack and e.attack.can_interrupt():
+		e.attack.interrupt(d.interrupt_cooldown, d.interrupt_rearm, d.interrupt_guard_next)
+	if not e.reaction.add_stagger(seconds):
+		return false
+	e._stop_charge()
+	return true
+
+
+## 둘레 radius px 안 적에게 parry_stagger. 걸린 수.
+static func parry_near(list: Array, pos: Vector2, radius: float, seconds: float) -> int:
+	var n := 0
+	for x in list:
+		var e := x as Enemy
+		if e and is_instance_valid(e) and e.global_position.distance_to(pos) <= radius and parry_stagger(e, seconds):
+			n += 1
+	return n
+
+
 ## 넘어뜨리기 (잡몹, 슈퍼아머 아님): 예고를 버리고 돌진을 멈춘다. 넘어졌으면 true.
 static func knock_down(e: Enemy, through_armor: bool = false) -> bool:
 	if (is_armored(e) and not (through_armor and e.reaction and e.reaction.tier == HitReaction.Tier.TRASH)) or (e.attack and e.attack.state == EnemyAttack.State.WINDUP and not e.attack.can_interrupt()):
