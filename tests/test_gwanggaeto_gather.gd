@@ -61,7 +61,9 @@ func _cast_and_settle(s: ThunderTrailSkill) -> SkillRun:
 	player.request_dash(Vector2.RIGHT)
 	player.global_position = Vector2(300, 0)
 	var run := s.cast(ctx, 0.0)
-	for i in int(s.delay / DT) + 1:
+	var f := Feedback.feel_data()  # 끌린 적이 내려앉아 묶인 뒤 천둥 (wait_landing)
+	var wait := maxf(s.delay, f.big_push_hold + f.big_push_time + s.land_gap + s.land_hold) if s.wait_landing else s.delay
+	for i in int(wait / DT) + 2:
 		for e: Enemy in enemies:
 			e._physics_process(DT)
 		run.tick(DT)

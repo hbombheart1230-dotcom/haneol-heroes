@@ -102,3 +102,13 @@ func test_nothing_pulled_keeps_the_old_delay() -> void:
 	var s := _skill(true, 0.22, 0.12)
 	var run := s.cast(ctx, 0.0)
 	assert_float(_first_hit(run)).is_equal_approx(s.delay, DT * 1.5)
+
+
+## 사용자 결정 (시험판 9): 안 나 — 내려앉는 순간 0.22초 묶음 + 먹 고리 110 + 0.06초 멈춤 → 천둥.
+func test_hero_data_uses_option_b() -> void:
+	var s := GW.kit.dash as ThunderTrailSkill
+	assert_bool(s.wait_landing).is_true()
+	assert_float(s.land_hold).is_equal_approx(0.22, 0.001)
+	assert_float(s.land_gap).is_equal_approx(0.0, 0.001)
+	assert_float(s.land_ring).is_equal_approx(110.0, 0.01)
+	assert_float(s.land_stop).is_equal_approx(0.06, 0.001)

@@ -146,14 +146,14 @@ func test_thunder_trail_strikes_dash_path_after_delay() -> void:
 	var hp: int = on_path.health.current
 	var run := s.cast(ctx, 0.0)
 	assert_int(on_path.health.current).is_equal(hp)  # 아직 (한 박자 늦게)
-	for i in 30:
+	for i in 45:  # 끌린 적이 내려앉아 묶인 뒤 천둥 (wait_landing, 0.57초)
 		run.tick(DT)
 	_rake_out()  # 우르릉-쾅 (BeatHits)
 	assert_int(on_path.health.current).is_equal(hp - s.damage)
 	assert_int(off_path.health.current).is_equal(off_path.health.max)
 	s.field_time = 2.0
 	run = s.cast(ctx, 0.0)
-	for i in 30:
+	for i in 45:  # 끌린 적이 내려앉아 묶인 뒤 천둥 (wait_landing, 0.57초)
 		run.tick(DT)
 	assert_int(get_children().filter(func(c: Node) -> bool: return c is DamageZone).size()).is_equal(1)
 
