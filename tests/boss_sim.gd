@@ -176,6 +176,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			spawner.call_queue.tick(DT)
 		_sample(list)
 		_tick_extra(res)
+		if is_instance_valid(boss) and boss._slow_left > 0.0:  # 탐침: 우두머리가 느려진 시간 (세종 해시계 등)
+			res["slow"] = float(res.get("slow", 0.0)) + DT
 		ctr.tick_hero(player, DT)
 		ctr.tick_boss(boss, DT)
 		if not is_instance_valid(boss) or boss.health.is_dead():
@@ -184,6 +186,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 				break
 			boss = nxt
 			boss_state = EnemyAttack.State.READY
+			res["switches"] = res.get("switches", []) + [snappedf(t, 0.01)]  # 탐침: 다음 중간 우두머리로
 		var st := boss.attack.state if boss.attack else EnemyAttack.State.READY
 		if st == EnemyAttack.State.WINDUP and boss_state != EnemyAttack.State.WINDUP:
 			res["windups"].append([snappedf(t, 0.01), boss.attack.data.kind])
