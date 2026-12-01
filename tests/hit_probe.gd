@@ -7,6 +7,20 @@ extends RefCounted
 ## 큰 한 방 = 받기 전 피해가 최대 체력 25% 이상. HH_HIT_PROBE=1일 때만 센다.
 
 static var on: bool = OS.get_environment("HH_HIT_PROBE") == "1"
+## 비교 판 스위치 (메인 2026-12-02, 탐침 가지에만): HH_LEVEL_HEAL=경지 오름 회복 비율, HH_BIG_CD_MULT=큰 공격 쉬는 시간 배율.
+static var big_cd_mult: float = float(OS.get_environment("HH_BIG_CD_MULT")) if OS.get_environment("HH_BIG_CD_MULT") != "" else 1.0
+
+
+static func apply_env() -> void:
+	if OS.get_environment("HH_LEVEL_HEAL") != "":
+		(load("res://data/runs/level_rules.tres") as LevelRules).level_heal = float(OS.get_environment("HH_LEVEL_HEAL"))
+
+
+## 큰 공격(큰 한 방이 걸리는 적의 배율 전 피해 문턱 이상) 뒤 쉬는 시간 배율.
+static func cd_mult(a: EnemyAttack) -> float:
+	if big_cd_mult == 1.0 or not a.hit_damage.is_valid() or a.data == null:
+		return 1.0
+	return big_cd_mult if int(a.data.get_meta(&"damage_base", a.data.damage)) >= BigHit.DATA.min_damage and a.data.kind != EnemyAttackData.Kind.SHOOT else 1.0
 ## 지금 치는 적 (Enemy._physics_process가 attack.tick 앞에 넣는다).
 static var cur: String = ""
 static var hits := {}  # 이름 → {n, big, frac_sum, frac_max, blocked, swing}

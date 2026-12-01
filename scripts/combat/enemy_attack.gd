@@ -211,7 +211,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 				if r != Result.HIT and data.miss_recovery > 0.0:  # 빗나간 돌진: 크게 미끄러져 빈틈
 					_timer = data.miss_recovery
 				_recover_total = _timer
-				_cooldown = data.follow_gap if data.follow_up else data.cooldown
+				_cooldown = data.follow_gap if data.follow_up else data.cooldown * HitProbe.cd_mult(self)  # 탐침 비교 판
 				_since_strike = 0.0
 				last_kind = int(data.kind)
 				return r
