@@ -23,12 +23,16 @@ static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
 
 
 ## e 둘레(그 북의 radius 안)에서 살아 있는 북잡이가 북을 치고 있는지 (EnemyData.fire_on_beat).
+## 박자를 놓쳐 마지막으로 친 뒤 solo_after초가 지났으면 그 북은 붙잡지 않는다 (혼자 쏨 — 박자에 맞춰 쏘는 모습은 그대로, 놓쳤을 때만 받침).
 static func drumming_near(e: Enemy) -> bool:
 	if e == null or not e.is_inside_tree():
 		return false
+	var since := e.attack.since_strike() if e.attack else 0.0
 	for n in e.get_tree().get_nodes_in_group(GROUP):
 		var v := n as DrumVolley
-		if v and v.data and is_instance_valid(v.drummer) and not v.drummer.health.is_dead() 				and v.drummer.global_position.distance_to(e.global_position) <= v.data.radius:
+		if v and v.data and is_instance_valid(v.drummer) and not v.drummer.health.is_dead() \
+				and v.drummer.global_position.distance_to(e.global_position) <= v.data.radius \
+				and not (v.data.solo_after > 0.0 and since >= v.data.solo_after):
 			return true
 	return false
 

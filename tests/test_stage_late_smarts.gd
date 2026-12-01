@@ -54,6 +54,24 @@ func test_captain_holds_fire_while_drummer_drums_and_fires_on_last_beat() -> voi
 	assert_bool(DrumVolley.drumming_near(cap)).is_false()  # 북잡이가 쓰러지면 다시 제때
 
 
+## 박자를 놓치면 받침 (시험판 10 한산 멈춤, 메인 결정 가): 철포 대장이 마지막으로 친 뒤 solo_after초(묶음 간격+1)가 지나도록
+## 박자를 못 받았으면 북잡이가 살아 있어도 혼자 쏜다. 그 전엔 박자를 기다린다 (박자 맞춰 쏘는 모습 그대로).
+func test_captain_fires_alone_after_missing_the_beat() -> void:
+	var d: DrumVolleyData = DRUMMER.drum_volley
+	assert_float(d.solo_after).is_equal_approx(d.every + 1.0, 0.001)
+	var p := _hero()
+	var cap := _foe(CAPTAIN, Vector2(0, -300), p)
+	_foe(DRUMMER, Vector2(200, -300), p)
+	cap.attack._since_strike = d.solo_after - 0.1
+	assert_bool(bool(cap.attack.beat_hold.call())).is_true()  # 아직 박자를 기다림
+	cap.attack._since_strike = d.solo_after
+	assert_bool(bool(cap.attack.beat_hold.call())).is_false()  # 놓쳤다: 혼자 쏨
+	cap.attack._cooldown = 0.0
+	cap.attack.hold_left = 0.0
+	cap.attack.tick(0.01, cap.global_position, p)
+	assert_int(cap.attack.state).is_equal(EnemyAttack.State.WINDUP)
+
+
 func test_manchuria_late_arcs_are_wider_than_the_lightning_chain() -> void:
 	var st := load("res://data/stages/manchuria_395.tres") as StageTheme
 	var chain: float = GW.kit.charge.chain_range
