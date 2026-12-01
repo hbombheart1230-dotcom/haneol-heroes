@@ -10,12 +10,18 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 	f.play(&"die")
 	var d := e.data
 	var finisher := d != null and (d.is_boss or d.is_elite)
-	var elem := DeathCause.burst(f, e, last_damage, finisher)  # 처치한 영웅의 속성 모습 (물·번개·글자·먹)
+	var t0 := PerfMark.t()
+	var elem := DeathCause.burst(f, e, last_damage, finisher)
+	PerfMark.end("kill.DeathCause.burst", t0)  # 처치한 영웅의 속성 모습 (물·번개·글자·먹)
 	if f.kill_fx and not posed:
+		t0 = PerfMark.t()
 		var tex := EnemySprite3D.corpse_texture(e)  # 3D 적은 구운 칸 (화면 텍스처는 적과 함께 지워진다)
+		PerfMark.end("kill.corpse_texture", t0)
+		t0 = PerfMark.t()
 		f.kill_fx.launch(e.global_position, dir, last_damage, tex, d.sprite_scale if d else 1.0,
 			d.sprite_offset if d else Vector2.ZERO, d.sprite_tint if d else Color.WHITE,
 			&"none" if elem else (d.death_style if d else &"smoke"), d.launch_scale if d else 1.0, finisher)
+		PerfMark.end("kill.kill_fx.launch", t0)
 	if finisher:
 		f.play(&"confirm_kill", 0.0)
 		f.play(&"gugak_kill", 0.0)  # 국악 북·징 (파일이 있을 때만)
@@ -24,7 +30,9 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 		f.kick(dir, feel.finisher_kick_px)
 		if f.is_inside_tree():
 			GameTime.stop(f.get_tree(), feel.finisher_time, feel.finisher_time_scale, 0.0, true)  # 마무리 처치
+			t0 = PerfMark.t()
 			ImpactFx.finisher(f)  # 확대·흰 번쩍임 (B7)
+			PerfMark.end("kill.ImpactFx.finisher", t0)
 		return
 	f.add_trauma(feel.kill_trauma, dir)
 	HapticPlayer.cue(f, &"kill")  # 잡몹 처치: 지금(설정 0)은 진동 없음

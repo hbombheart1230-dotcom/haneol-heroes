@@ -304,9 +304,15 @@ func _on_died(_entity: Node) -> void:
 	remove_from_group(GROUP)
 	remove_from_group(BOSS_GROUP)
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
+	var t0 := PerfMark.t()
 	var posed := EnemyDeathPose.begin(self)  # 죽는 동작이 있으면 몸이 쓰러졌다 사라진다 (없으면 바로 날아감)
+	PerfMark.end("died.DeathPose.begin " + String(data.id if data else &"?"), t0)
+	t0 = PerfMark.t()
 	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)
+	PerfMark.end("died.Feedback.enemy_died " + String(data.id if data else &"?"), t0)
+	t0 = PerfMark.t()
 	killed.emit(self)
+	PerfMark.end("died.killed.emit " + String(data.id if data else &"?"), t0)
 	if not posed:
 		queue_free()
 
