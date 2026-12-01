@@ -17,7 +17,12 @@ func test_active_feel_loads_and_adds_only_visuals() -> void:
 	var d := ParryFeelData.get_default()
 	assert_int(d.spark_count).is_greater(0)  # 추천: 튕김 불꽃
 	assert_float(d.spark_time).is_between(0.3, 0.6)  # 기준 약 0.45초
-	assert_float(d.stagger_radius).is_equal(0.0)  # 추천은 적 행동을 안 건드림
+	# 반격하는 순간 K1+K2 (사용자 2026-12-01, Ronin 막는 순간 기준): 둘레 적 휘청 + 한지색 화면 번쩍. 예전 '적 행동 안 건드림'을 바꿈.
+	assert_float(d.stagger_radius).is_equal_approx(180.0, 0.001)
+	assert_float(d.stagger_time).is_equal_approx(0.45, 0.001)
+	assert_float(d.screen_flash_alpha).is_equal_approx(0.35, 0.001)
+	assert_float(d.screen_flash_hold).is_equal_approx(0.15, 0.001)
+	assert_float(d.screen_flash_fade).is_equal_approx(0.3, 0.001)
 	assert_float(d.slash_len).is_greater(0.0)  # 한칼도 켜짐 (사용자 결정 12-01)
 	assert_float(d.slash_time).is_between(0.3, 0.7)  # 한칼 기준 약 0.5초
 
@@ -136,3 +141,18 @@ func test_counter_slash_count_is_capped() -> void:
 	var alive := all.filter(func(n: ParrySlash) -> bool: return is_instance_valid(n) and not n.is_queued_for_deletion())
 	assert_int(alive.size()).is_less_equal(ParrySlash.MAX_LIVE)
 	assert_bool(is_instance_valid(all[all.size() - 1]) and not all[all.size() - 1].is_queued_for_deletion()).is_true()  # 가장 새것은 남는다
+
+
+## 화면 번쩍: 기본값은 꺼짐, 켜면 한지색 판이 바로 진해졌다가 머문 뒤 걷힌다 (붉은색 아님, Ink.SEAL은 적 위험 전용).
+func test_screen_flash_off_by_default_and_hanji_when_on() -> void:
+	assert_float(ParryFeelData.new().screen_flash_alpha).is_equal(0.0)
+	var a := _feedback_with_player()
+	var f: Feedback = a[0]
+	var d := ParryFeelData.new()
+	d.screen_flash_alpha = 0.35
+	ParryFx.on_evade(f, d)
+	var rect := ImpactFx.flash_rect(f)
+	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)
+	assert_bool(rect.color.r > 0.8 and rect.color.g < 0.35 and rect.color.b < 0.35).is_false()
+	await get_tree().create_timer(0.6, true, false, true).timeout  # 머묾 0.15 + 걷힘 0.3 지나면 다 걷힘
+	assert_float(rect.modulate.a).is_less(0.05)
