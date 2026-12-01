@@ -11,6 +11,8 @@ static var SEEDS: Array = ALL_SEEDS if OS.get_environment("HH_SLOW") == "1" else
 static var SLOPPY: bool = OS.get_environment("HH_SLOW") == "1"
 ## HH_ONLY_HERO=<영웅 id>면 그 영웅 줄만 (수치를 맞출 때 빨리 다시 재기).
 static var ONLY: String = OS.get_environment("HH_ONLY_HERO")
+## 우두머리 판 동시 부하 상한 (폭주만 잡음 — _check_rhythm 주석).
+const MINION_CAP := 16
 const BOSSES := {
 	"hansan": "res://data/enemies/waegun_commander.tres",
 	"manchuria": "res://data/enemies/boss_general.tres",
@@ -101,7 +103,7 @@ static func _force_up(h: HeroData, spec: String) -> HeroData:
 	return c
 
 
-func test_sixteen_matchups_last_about_the_same_minions_capped_by_stage() -> void:
+func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 	var rows: Array[String] = []
 	var sloppy_wins := 0
 	var sloppy_runs := 0
@@ -125,7 +127,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped_by_stage() -> void
 				assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
 				assert_int(r["phase"]).is_equal(2)
 				assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
-				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], _minion_cap(boss))
+				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s])
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
 				chase += int(r.get("chase", 0))
@@ -160,22 +162,16 @@ func test_sixteen_matchups_last_about_the_same_minions_capped_by_stage() -> void
 
 ## 같은 공격 연속 없음 (군령 이어치기 제외) · 보스 공격 간격 7초 미만 (막힘 없음) · 부하 폭주 없음.
 ## 부하 수는 예전 "3 이하"를 풀었다 (메인 결정 2026-12-01: 사용자 "몹 막 불러, 정하지 말고"·바쁜 싸움을 좋아함 —
-## 광폭 정예·광폭 부르기로 10마리 넘게 선다). 대신 그 판 우두머리 물결의 동시 최대(WaveData.max_alive)를 넘는 폭주만 잡는다.
-func _check_rhythm(r: Dictionary, label: String, minion_cap: int) -> void:
+## 광폭 정예·광폭 부르기로 10마리 넘게 선다). 폭주만 잡는다: MINION_CAP (무대 동시 최대 14를 광폭 정예·그 부르기가
+## 겹쳐 15~16까지 넘는 것은 받아들임, 메인 결정 16).
+func _check_rhythm(r: Dictionary, label: String) -> void:
 	var w: Array = r["struck"]
 	for i in range(1, w.size()):
 		var prev: EnemyAttackData = w[i - 1]
 		if prev.follow_up != w[i]:
 			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("%s same attack twice" % label).is_not_equal(int(prev.kind))
 	assert_array(FightRhythm.problems(r, label, 9.0)).is_empty()  # 막힘 (휘청 뺀 간격) · 묶임 (맨 간격) · 휘청 비율
-	assert_int(r["max_minions"]).override_failure_message("%s minions %d > stage cap %d" % [label, r["max_minions"], minion_cap]).is_less_equal(minion_cap)
-
-
-## 그 우두머리 무대의 우두머리 물결(마지막 물결) 동시 최대 — 0이면 무대 기본 (WaveSetData.max_alive).
-static func _minion_cap(boss: String) -> int:
-	var st := SimBuild.stage_of(load(BOSSES[boss]) as EnemyData)
-	var w: WaveData = st.waves.waves[st.waves.waves.size() - 1]
-	return w.max_alive if w.max_alive > 0 else st.waves.max_alive
+	assert_int(r["max_minions"]).override_failure_message("%s minions %d > cap %d" % [label, r["max_minions"], MINION_CAP]).is_less_equal(MINION_CAP)
 
 
 ## 난이도 단계를 곱해도: 단계 3(체력 ×2.2, 피해 ×1.45)에서도 두 번 전환하고 막힘 없이 이긴다 (길어지는 것은 의도).
