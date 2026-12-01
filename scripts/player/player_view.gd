@@ -16,6 +16,8 @@ var _oneshot: String = ""
 var _oneshot_left: float = 0.0
 ## 지금 보여 주는 방향 번호 (-1 = 아직 없음). 경계에서 떨리지 않게 붙잡아 둔다.
 var _dir: int = -1
+## 그림이 보는 쪽 (player.facing을 face_turn_speed로 따라감, FaceTarget.turn).
+var _shown_facing: Vector2 = Vector2.ZERO
 ## 문턱·재생 속도 범위는 CombatFeelData("영웅 동작")에 있다.
 var _running: bool = false
 ## 칼이 닿은 순간 영웅 동작도 멈춘다 (역경직, B3): 남은 시간.
@@ -245,7 +247,9 @@ func _update_sprite(delta: float) -> void:
 			_hold_left = Feedback.feel_data().combo_hold_time
 	else:
 		_hold_left = maxf(_hold_left - delta, 0.0)
-	_dir = _sheet.dir_index_sticky(player.facing, _dir, Feedback.feel_data().dir_margin_deg)
+	var ad := player.hero.attack if player.hero else null  # 몸 돌리는 빠르기 (FaceTarget.turn, 0이면 바로)
+	_shown_facing = FaceTarget.turn(_shown_facing, player.facing, ad.face_turn_speed if ad else 0.0, delta, player.is_dashing())
+	_dir = _sheet.dir_index_sticky(_shown_facing, _dir, Feedback.feel_data().dir_margin_deg)
 	var dir := _dir
 	var anim_name := StringName("%s_%d" % [available_anim(current_anim()), dir])
 	var feel := Feedback.feel_data()

@@ -75,6 +75,9 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 	if echo:
 		c.runs.add(slot, echo)
 	var run := d.cast(ctx, charge)
+	if player.hero:  # 쓴 뒤 몸을 겨눈 쪽·가까운 적 쪽으로 (skill_face_time, 0이면 끔; 시전 방향은 이미 정해짐)
+		FaceTarget.on_skill(player, ctx.aim_dir if slot == SkillCaster.Slot.CHARGE else Vector2.ZERO,
+			c.enemy_source.call() if c.enemy_source.is_valid() else [], player.hero.attack)
 	if run.finished:
 		c.skill_cast.emit(slot, run.hits if run.announce_hits < 0 else run.announce_hits)
 	else:
