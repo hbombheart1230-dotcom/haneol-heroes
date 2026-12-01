@@ -68,6 +68,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 		var st := stage_of(boss_data)
 		if st:
 			s.spawner.set_meta(FrenzySummons.POOL, st.waves)
+			s.spawner.elite_data = st.elite  # 광폭 채우기 뒤 부르는 그 전장 정예 (난이도 성질은 spawn_elite가 mid_traits로)
 	s.boss.global_position = boss_at
 
 

@@ -178,6 +178,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		_tick_extra(res)
 		if is_instance_valid(boss) and boss._slow_left > 0.0:  # 탐침: 우두머리가 느려진 시간 (세종 해시계 등)
 			res["slow"] = float(res.get("slow", 0.0)) + DT
+		if not res.has("frenzy_at") and is_instance_valid(boss) and BossFrenzy.on(boss):  # 광폭이 켜진 시각 (광폭 전·광폭 구간 띠)
+			res["frenzy_at"] = snappedf(t, 0.01)
 		ctr.tick_hero(player, DT)
 		ctr.tick_boss(boss, DT)
 		if not is_instance_valid(boss) or boss.health.is_dead():
@@ -187,6 +189,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			boss = nxt
 			boss_state = EnemyAttack.State.READY
 			res["switches"] = res.get("switches", []) + [snappedf(t, 0.01)]  # 탐침: 다음 중간 우두머리로
+			last_strike = t  # 넘긴 순간부터 새 우두머리의 간격 (앞 우두머리의 마지막 타부터 재면 죽음·넘김이 막힘으로 잡힌다 — 한산 셋 광개토 씨앗 11, 탐침 2026-12-02)
+			stun_gap = 0.0
 		var st := boss.attack.state if boss.attack else EnemyAttack.State.READY
 		if st == EnemyAttack.State.WINDUP and boss_state != EnemyAttack.State.WINDUP:
 			res["windups"].append([snappedf(t, 0.01), boss.attack.data.kind])

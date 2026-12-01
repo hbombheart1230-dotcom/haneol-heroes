@@ -13,6 +13,8 @@ var skill_names: Dictionary = {}
 const SKILL_NAME_PX := 36
 const SKILL_NAME_GAP := 36.0
 var waves: bool = false
+## 모아 치기 단계에서 비출 기술 단추 자리 (기술 단추를 켠 판만: 화면 좌표 Rect2, 비면 안 비춘다). TutorialDirector가 정한다.
+var charge_spot: Callable = Callable()
 var _t: float = 0.0
 var _finish_left: float = 0.0
 var _press_index := -1
@@ -42,7 +44,7 @@ func _vp() -> Vector2:
 func banner_rect() -> Rect2:
 	var vp := _vp()
 	var s := run.current() if run else null
-	if s and s.banner_top:  # 건너뛰기 단추와 왼쪽 위 영웅 묶음(HeroBadge) 아래
+	if s and (s.banner_top or spot_rect(s.event).size != Vector2.ZERO):  # 건너뛰기 단추와 왼쪽 위 영웅 묶음(HeroBadge) 아래 (기술 단추를 비출 때도: 아래 띠가 비춘 단추를 덮지 않게)
 		return Rect2(16.0, maxf(skip_rect().end.y + 20.0, HeroBadge.BOTTOM + 16.0), vp.x - 32.0, 210.0)
 	return Rect2(16.0, vp.y - 470.0, vp.x - 32.0, 210.0)  # 아래쪽 (무대 제목은 안내가 끝난 뒤에 나온다)
 
@@ -115,6 +117,7 @@ func _draw() -> void:
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(text_x, b.position.y + 116 + i * 34), lines[i], 24,
 			UiStyle.PAPER, text_w)
 	_draw_gesture(s.event, Vector2(b.position.x + 78.0, b.get_center().y))
+	_draw_charge_spot(s.event)
 	_draw_dots(b)
 	UiStyle.button(self, skip_rect(), "건너뛰기", 30, _press_index != -1)
 
@@ -146,6 +149,26 @@ func _draw_dots(b: Rect2) -> void:
 			draw_circle(c, 6.0, UiStyle.GOLD)
 		elif i == run.index:
 			draw_arc(c, 6.0, -PI * 0.5, -PI * 0.5 + TAU * run.ratio(), 16, UiStyle.GOLD, 3.0)
+
+
+## 지금 단계에서 비출 자리 (모아 치기 단계 + 단추를 켠 판만, 아니면 빈 Rect2).
+func spot_rect(event: StringName) -> Rect2:
+	if event != &"skill_charge" or not charge_spot.is_valid():
+		return Rect2()
+	return charge_spot.call()
+
+
+## 모아 치기 단계: 기술 단추를 금빛 고리로 비추고, 꾹 누르는 동안 차오르는 호를 보인다 (단추를 켠 판만).
+func _draw_charge_spot(event: StringName) -> void:
+	var r := spot_rect(event)
+	if r.size == Vector2.ZERO:
+		return
+	var c := r.get_center()
+	var rad := r.size.x * 0.5 + 12.0
+	var pulse := 0.5 + 0.5 * sin(_t * 4.0)
+	draw_arc(c, rad + 6.0 * pulse, 0.0, TAU, 48, Color(UiStyle.GOLD, 0.55 + 0.4 * pulse), 6.0)
+	var hold := fmod(_t, 2.0) / 2.0  # 꾹 누름: 2초 주기로 차오르는 호
+	draw_arc(c, rad - 10.0, -PI * 0.5, -PI * 0.5 + TAU * hold, 40, Color(1, 1, 1, 0.9), 5.0)
 
 
 ## 손가락 동작 그림: 끌기(좌우로 미끄러짐) · 튕기기(빠른 획) · 톡(퍼지는 원) · 꾹(차오르는 고리)

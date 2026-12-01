@@ -20,6 +20,9 @@ var _press_pos := Vector2.ZERO
 var _press_time := 0.0
 var _begun := false
 var ally: AllyHero
+## 이 판에 단추가 있었나(원정)·한 번이라도 불렀나 (쓰러짐 화면 안내용, DefeatHint).
+var offered := false
+var used := false
 var _flash := 0.0
 var _circle_pts := PackedVector2Array()
 var _circle_uvs := PackedVector2Array()
@@ -47,6 +50,7 @@ func begin() -> void:
 	_begun = true
 	var hero: HeroData = main.player.hero if main.player else null
 	if rules.begin(main.heroes, hero, main.run_stage_id()):
+		offered = true
 		_say_hint(data.hint_text)
 
 
@@ -115,6 +119,7 @@ func summon() -> bool:
 	if ally == null:
 		return false
 	rules.use()
+	used = true
 	_flash = 0.35
 	_hint_left = 0.0
 	var hl := HeroLines.for_hero(rules.home.id)
@@ -123,6 +128,14 @@ func summon() -> bool:
 	_start_pair_lines()
 	summoned.emit(rules.home)
 	return true
+
+
+## 쓰러졌을 때 결과 화면에 띄울 안내 줄 (없으면 빈 배열).
+func defeat_lines() -> PackedStringArray:
+	var st: GameState = main.get("state") if main else null
+	if st == null or st.result != GameState.Result.DEFEAT:
+		return PackedStringArray()
+	return DefeatHint.summon_lines(offered, used, rules.home.display_name if rules.home else "")
 
 
 ## 손님(지금 영웅)·주인 짝의 말을 줄 세운다 (이야기 끔이면 없음, 짝이 없으면 한 줄 대사만).

@@ -96,7 +96,7 @@ static func knock_down(e: Enemy, through_armor: bool = false) -> bool:
 
 ## 갑옷 깨짐(정예) · 휘청(보스): 기절 저항(stun_scale)과 무관하게 정해진 시간 멈추고 맞는 동작.
 static func on_poise(e: Enemy, ev: EnemyPoise.Event) -> void:
-	if ev == EnemyPoise.Event.NONE:
+	if ev == EnemyPoise.Event.NONE or BossFrenzyRoar.roaring(e):  # 광폭 외침 중엔 휘청도 없음
 		return
 	var broke := ev == EnemyPoise.Event.ARMOR_BREAK
 	var fb := Feedback.instance
