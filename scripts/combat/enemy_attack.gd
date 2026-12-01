@@ -86,6 +86,11 @@ func is_chaining() -> bool:
 	return _chained
 
 
+## 마지막 타(예고 끝) 뒤 지난 초 (DrumVolley: 박자를 놓친 철포 대장이 혼자 쏠 때).
+func since_strike() -> float:
+	return _since_strike
+
+
 func set_patterns(p_patterns: Array) -> void:
 	patterns = p_patterns
 	_pattern_index = 0
