@@ -21,7 +21,8 @@ static var MISS: float = float(OS.get_environment("HH_LADDER_MISS")) if OS.get_e
 ## HH_BIG_HIT_OFF=1이면 큰 한 방을 끈다 (전·후 비교용: 읽어 둔 BigHitData의 문턱을 아주 높게).
 static func _big_hit_switch() -> void:
 	if OS.get_environment("HH_BIG_HIT_OFF") == "1":
-		BigHit.DATA.min_damage = 1 << 30  # 그 프로세스 동안 (사다리 sim은 칸마다 따로 부른다)
+		var d := load("res://data/combat/big_hit.tres") as BigHitData  # BigHit.DATA(preload)와 같은 캐시 사본 — const에는 못 씀
+		d.min_damage = 1 << 30  # 그 프로세스 동안 (사다리 sim은 칸마다 따로 부른다)
 
 
 static func _stage(no_scatter: bool) -> StageTheme:
