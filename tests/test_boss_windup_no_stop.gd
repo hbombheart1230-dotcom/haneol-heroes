@@ -31,7 +31,8 @@ func test_switch_is_data_and_on() -> void:
 	var ai := Enemy.ai_data()
 	assert_bool(ai.boss_windup_keeps_going).is_true()
 	assert_float(ai.boss_windup_stun_keep).is_equal(0.0)
-	assert_float(ai.boss_freeze_scale).is_equal(0.5)
+	assert_float(ai.boss_freeze_scale).is_equal(0.0)
+	assert_float(ai.mid_freeze_scale).is_equal(0.5)
 
 
 func test_boss_in_windup_shakes_but_does_not_freeze_or_stun() -> void:
@@ -51,14 +52,18 @@ func test_boss_in_windup_shakes_but_does_not_freeze_or_stun() -> void:
 		assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 예고는 그대로
 
 
-func test_boss_outside_windup_still_freezes_and_stuns() -> void:
+func test_boss_outside_windup_shakes_and_stuns_short() -> void:
 	var e := _enemy(BOSS)
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
 	assert_bool(EnemyHalt.keeps_going(e)).is_false()
 	e.freeze(0.08)
-	assert_bool(e.is_frozen()).is_true()
+	assert_bool(e.is_frozen()).is_false()  # 우두머리는 예고 밖도 멈춤 0, 떨림만
+	assert_float(e._shake_left).is_equal_approx(0.08, 0.001)
 	e.stun(1.0)
-	assert_bool(e.is_stunned()).is_true()  # 우두머리 ×stun_scale로 짧게 걸림 (지금 규칙)
+	assert_bool(e.is_stunned()).is_true()  # 기절은 boss_cc_scale로 짧게 걸림
+	var m := _enemy(MID)
+	m.freeze(0.08)
+	assert_bool(m.is_frozen()).is_true()  # 중간 우두머리는 예고 밖에서 짧게 멈춤
 
 
 func test_trash_in_windup_unchanged() -> void:
@@ -85,19 +90,21 @@ func test_windup_timer_runs_while_hit() -> void:
 func test_switch_off_restores_old_halt() -> void:
 	var ai := Enemy.ai_data()
 	ai.boss_windup_keeps_going = false
-	var e := _enemy(BOSS)
+	var e := _enemy(MID)
 	_windup(e)
 	e.freeze(0.08)
 	assert_bool(e.is_frozen()).is_true()
 	ai.boss_windup_keeps_going = true
 
 
-## 예고 밖 우두머리급 멈춤은 boss_freeze_scale배 (이어지는 멈춤이 패턴을 가리지 않게), 잡몹은 그대로.
+## 예고 밖 멈춤: 우두머리 0 (떨림만), 중간 우두머리 mid_freeze_scale배, 잡몹은 그대로.
 func test_boss_freeze_is_shorter_outside_windup() -> void:
-	for d in [BOSS, MID]:
-		var e := _enemy(d)
-		e.freeze(0.08)
-		assert_float(e._freeze_left).override_failure_message(d.resource_path).is_equal_approx(0.04, 0.0001)
+	var b := _enemy(BOSS)
+	b.freeze(0.08)
+	assert_float(b._freeze_left).is_equal(0.0)
+	var e := _enemy(MID)
+	e.freeze(0.08)
+	assert_float(e._freeze_left).is_equal_approx(0.04, 0.0001)
 	var t := _enemy(SOLDIER)
 	t.freeze(0.08)
 	assert_float(t._freeze_left).is_equal_approx(0.08, 0.0001)

@@ -183,7 +183,11 @@ func freeze(seconds: float) -> void:
 	if EnemyHalt.keeps_going(self):  # 우두머리 예고 중: 멈추지 않고 떨림만
 		EnemyHalt.shake(self, seconds)
 		return
-	seconds *= EnemyHalt.freeze_scale(self)  # 우두머리급은 짧게
+	var k := EnemyHalt.freeze_scale(self)  # 우두머리 0 (떨림만), 중간 우두머리 짧게
+	if k <= 0.0:
+		EnemyHalt.shake(self, seconds)
+		return
+	seconds *= k
 	if seconds > _freeze_left:
 		_freeze_total = seconds
 	_freeze_left = maxf(_freeze_left, seconds)
@@ -195,6 +199,14 @@ func bite(seconds: float, px: float) -> void:
 	freeze(seconds)
 	if _freeze_left > 0.0:
 		_bite_px = px
+
+
+## 기술이 거는 붙잡기 (광개토 내려앉기 등): 잡몹은 멈춤 그대로, 우두머리급은 기절 규칙으로 (EnemyStatus: 짧게·점점 짧게·휘청 게이지).
+func hold(seconds: float) -> void:
+	if CritterSwat.is_boss_tier(self) or (data and data.is_elite):
+		EnemyStatus.stun(self, seconds)
+	else:
+		freeze(seconds)
 
 
 func is_frozen() -> bool:

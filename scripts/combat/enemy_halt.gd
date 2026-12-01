@@ -33,7 +33,7 @@ static func keeps_going(e: Enemy) -> bool:
 static func freeze_scale(e: Enemy) -> float:
 	if not CritterSwat.is_boss_tier(e):
 		return 1.0
-	return Enemy.ai_data().boss_freeze_scale
+	return Enemy.ai_data().boss_freeze_scale if e.data.is_boss else Enemy.ai_data().mid_freeze_scale
 
 
 ## 멈추지 않는 떨림을 건다 (더 긴 쪽 유지): 개별 멈춤 대신.

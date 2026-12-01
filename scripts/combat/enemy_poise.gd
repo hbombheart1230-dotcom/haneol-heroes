@@ -38,13 +38,21 @@ func on_damage(applied: int) -> Event:
 		if armor <= 0.0:
 			regen_left = ai.armor_regen_delay
 			return Event.ARMOR_BREAK
-	elif gauge_max > 0.0 and immune_left <= 0.0:
-		gauge += applied
-		if gauge >= gauge_max:
-			gauge = 0.0
-			staggers += 1
-			gauge_max *= ai.boss_stagger_growth
-			return Event.STAGGER
+	elif gauge_max > 0.0:
+		return add_gauge(applied)
+	return Event.NONE
+
+
+## 휘청 게이지에 더한다 (피해, 또는 줄어든 기절 몫 — EnemyStatus). 차면 휘청.
+func add_gauge(amount: float) -> Event:
+	if gauge_max <= 0.0 or immune_left > 0.0 or amount <= 0.0:
+		return Event.NONE
+	gauge += amount
+	if gauge >= gauge_max:
+		gauge = 0.0
+		staggers += 1
+		gauge_max *= ai.boss_stagger_growth
+		return Event.STAGGER
 	return Event.NONE
 
 
