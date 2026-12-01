@@ -20,6 +20,7 @@ func test_each_stage_has_its_own_cover_style() -> void:
 	assert_int(_feel("manchuria_395").cover_style).is_equal(ZoneHopFeel.CoverStyle.FILL)
 	assert_int(_feel("gyeongbokgung_1433").cover_style).is_equal(ZoneHopFeel.CoverStyle.GLYPHS)
 	assert_int(_feel("chochungdo").cover_style).is_equal(ZoneHopFeel.CoverStyle.BRUSH_WIPE)
+	assert_int((load("res://data/stages/zones/zone_hop_feel.tres") as ZoneHopFeel).cover_style).is_equal(ZoneHopFeel.CoverStyle.BRUSH_WIPE)  # 한산 (기본): 시험판 10 사용자 A안 "붓 쓸기" (단색 판은 로딩처럼 보였다)
 
 
 func test_manchuria_breaks_planks_then_leaps_without_sea_splash() -> void:
@@ -73,15 +74,16 @@ func test_manchuria_zones_differ_in_colour_and_no_red_wash() -> void:
 	assert_float(MAN.zones[2].wash.b).is_greater(MAN.zones[2].wash.g)  # 본진은 짙은 보라
 
 
-## 착지 충격 L3 (시험판 9 "넘어갈 때 밋밋 — 충격파·카메라", 사용자 결정): 네 전장 모두 먹 충격파 + 줌 펀치 + 흔들림·멈춤.
+## 착지 충격 L3 (시험판 9 "넘어갈 때 밋밋 — 충격파·카메라", 사용자 결정): 네 전장 모두 충격파 + 줌 펀치 + 흔들림·멈춤.
+## 시험판 10 "지도 넘어가는 연출 없는데" → 사용자 A안 (2026-12-01): 줌 1.18 → 1.3, 멈춤 0.12 → 0.16, 흔들림 0.55 → 0.7, 충격은 한지색.
 func test_every_stage_landing_has_shock_and_zoom_punch() -> void:
 	for s in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
 		var f := _feel(s) if _feel(s) else ZoneHop.DEFAULT_FEEL
 		var fx := f.fx
 		assert_object(fx).override_failure_message(s).is_not_null()
 		assert_object(fx.land_shock_vfx).override_failure_message(s).is_not_null()
-		assert_float(fx.land_zoom_punch).override_failure_message(s).is_equal_approx(1.18, 0.001)
-		assert_float(fx.land_stop).override_failure_message(s).is_equal_approx(0.12, 0.001)
-		assert_float(fx.land_trauma).override_failure_message(s).is_equal_approx(0.55, 0.001)
+		assert_float(fx.land_zoom_punch).override_failure_message(s).is_equal_approx(1.3, 0.001)
+		assert_float(fx.land_stop).override_failure_message(s).is_equal_approx(0.16, 0.001)
+		assert_float(fx.land_trauma).override_failure_message(s).is_equal_approx(0.7, 0.001)
 		var c := fx.land_shock_vfx.color
 		assert_bool(c.r > 0.8 and c.g < 0.35 and c.b < 0.35).override_failure_message(s).is_false()  # 붉은색 아님 (적 예고 전용)
