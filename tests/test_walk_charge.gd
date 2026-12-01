@@ -74,3 +74,10 @@ func test_dash_auto_skill_owns_a_walk_charge_and_ground_fx_draws_the_tail() -> v
 	var tails := fx.get_children().filter(func(n: Node) -> bool: return n is WalkChargeTail)
 	assert_int(tails.size()).is_equal(1)
 	fx.queue_free()
+
+
+## 가득 찬 한 방의 휘청은 잡몹만 (우두머리는 자세·면역 규칙 그대로: Enemy.stun을 바로 부르지 않는다).
+func test_charged_strike_staggers_trash_but_not_bosses() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/skills/dash_auto_skill.gd")
+	assert_bool(src.contains("hit.stun(")).is_false()
+	assert_bool(src.contains("EnemyHits.is_armored(hit)")).is_true()

@@ -14,7 +14,7 @@ const PATH := "res://data/feel/walk_charge.tres"
 @export var min_ratio: float = 0.1
 
 @export_group("가득 찬 내닫아 치기")
-## 피해 배율 (내닫기 자동 배율에 곱함), 부채꼴 더하기(도), 맞은 적 휘청(초).
+## 피해 배율 (내닫기 자동 배율에 곱함), 부채꼴 더하기(도), 맞은 잡몹 휘청(초, 우두머리·정예·중장병은 없음).
 @export var damage_mult: float = 2.0
 @export var cone_add_deg: float = 40.0
 @export var stagger_time: float = 0.4

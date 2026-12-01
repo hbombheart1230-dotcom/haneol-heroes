@@ -39,8 +39,8 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	last_target = hit
 	var charged := walk.full()
 	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.spend())
-	if charged and walk.data.stagger_time > 0.0 and is_instance_valid(hit):
-		hit.stun(walk.data.stagger_time)  # 걸음 기운 한 방: 맞은 적 휘청
+	if charged and walk.data.stagger_time > 0.0 and is_instance_valid(hit) and not EnemyHits.is_armored(hit) and not hit.health.is_dead():
+		hit.reaction.add_stagger(walk.data.stagger_time)  # 걸음 기운 한 방: 맞은 잡몹 휘청 (우두머리·정예·중장병은 자세 규칙 그대로, 이어진 경직 상한·쉼)
 	return true
 
 
