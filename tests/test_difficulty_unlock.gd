@@ -54,8 +54,8 @@ func test_rules_and_hints_are_data() -> void:
 	assert_int(_e("normal").opens_after_level).is_equal(-1)
 	assert_int(_e("hard").opens_after_level).is_equal(0)
 	assert_int(_e("hell").opens_after_level).is_equal(1)
-	assert_str(_e("hard").unlock_hint).is_equal("보통 1~3칸을 깨면 열림")
-	assert_str(_e("hell").unlock_hint).is_equal("어려움 1~3칸을 깨면 열림")
+	assert_str(_e("hard").unlock_hint).is_equal("보통을 다 깨면 열림")
+	assert_str(_e("hell").unlock_hint).is_equal("어려움을 다 깨면 열림")
 
 
 func test_hard_opens_only_after_every_normal_slot() -> void:
