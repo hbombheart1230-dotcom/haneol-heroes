@@ -188,6 +188,7 @@ func _tres_under(dir: String) -> PackedStringArray:
 func test_crowd_fast_special_attackers_at_plan_a_speed() -> void:
 	for id in ["waegun_soldier", "jurchen_soldier", "cc_mouse"]:
 		assert_float((load("res://data/enemies/%s.tres" % id) as EnemyData).move_speed).override_failure_message(id).is_greater_equal(220.0)
+	var checked := 0
 	for f in DirAccess.get_files_at("res://data/enemies"):
 		if not f.ends_with(".tres"):
 			continue
@@ -200,4 +201,6 @@ func test_crowd_fast_special_attackers_at_plan_a_speed() -> void:
 		for a in found:
 			special = special or a.kind == EnemyAttackData.Kind.SHOOT or a.kind == EnemyAttackData.Kind.CHARGE
 		if special:
+			checked += 1
 			assert_float(e.move_speed).override_failure_message(f).is_less_equal(150.0)
+	assert_int(checked).override_failure_message("특수 공격수를 하나도 못 찾음 — 빈 검사로 통과하면 안 된다").is_greater(10)  # 지금 19종
