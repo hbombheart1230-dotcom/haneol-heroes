@@ -136,7 +136,7 @@ func enemies() -> Array:
 ## limit초 동안 (또는 승패까지) 굴린다.
 func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	var res := {"time": 0.0, "won": false, "lost": false, "damage": 0, "by": {}, "boss_hp": 0, "phase": 0,
-		"windups": [], "strikes": [], "struck": [], "hits": {}, "boss_stun": 0.0, "boss_windup": 0.0,
+		"windups": [], "strikes": [], "struck": [], "hits": {}, "boss_stun": 0.0, "stun_count": 0, "cut_count": 0, "boss_windup": 0.0,
 		"boss_recover": 0.0, "boss_idle": 0.0, "dist": 0.0, "gaps": [], "gaps_free": [], "max_minions": 0, "max_threats": 0}
 	var tap_t := 0.0
 	var boss_state := EnemyAttack.State.READY
@@ -193,8 +193,13 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			stun_gap = 0.0
 			res["strikes"].append(boss.attack.data.kind)
 			res["struck"].append(boss.attack.data)
+		if boss_state == EnemyAttack.State.WINDUP and st == EnemyAttack.State.READY:
+			res["cut_count"] += 1  # 예고가 끊김 (기절·휘청·밀려남 등으로 치지 못하고 처음으로)
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
+		if boss.is_stunned() and not bool(res.get("_was_stun", false)):
+			res["stun_count"] += 1  # 묶임(기절·휘청·멈춤) 시작 횟수
+		res["_was_stun"] = boss.is_stunned()
 		if boss.is_stunned():
 			res["boss_stun"] += DT
 			stun_gap += DT

@@ -40,10 +40,10 @@ func _report(hero: String) -> void:
 		for s in SEEDS:
 			var r: Dictionary = await _run(hero, s, m[1], m[2])
 			var hit := float(r["strikes_per_s"]) / maxf(float(r["starts_per_s"]), 0.0001)
-			print("[skilled-bot] %s %s seed %d: %s total %.1fs (waves %.1f, boss %.1f), level %d, damage %d, trash disabled %.0f%%, trash strike %.0f%%, boss stun %.0f%%, counters %d, charges %d, picks %s" % [
+			print("[skilled-bot] %s %s seed %d: %s total %.1fs (waves %.1f, boss %.1f), level %d, damage %d, trash disabled %.0f%%, trash strike %.0f%%, boss stun %.0f%% (%d times, cut %d), counters %d, charges %d, picks %s" % [
 				hero, m[0], s, "WIN" if r["won"] else ("LOSE in " + String(r["died_in"]) if r["lost"] else "TIMEOUT"),
 				r["total"], r["wave_time"], r["boss_time"], r["level"], r["damage"], float(r["disabled"]) * 100.0, hit * 100.0,
-				float(r.get("boss_stun", 0.0)) * 100.0, r.get("counters", 0), r.get("charges", 0), ", ".join(r["picks"])])
+				float(r.get("boss_stun", 0.0)) * 100.0, r.get("boss_stun_count", 0), r.get("boss_cut_count", 0), r.get("counters", 0), r.get("charges", 0), ", ".join(r["picks"])])
 			sum["won"] += 1 if r["won"] else 0
 			sum["total"] += float(r["total"]) / SEEDS.size()
 			sum["boss"] += float(r["boss_time"]) / SEEDS.size()
