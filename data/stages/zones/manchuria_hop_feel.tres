@@ -7,14 +7,15 @@
 
 [resource]
 script = ExtResource("1")
-rise_time = 0.38
-land_time = 0.45
-cover_time = 0.12
+rise_time = 0.8
+rise_height = 420.0
+land_time = 0.7
+land_height = 380.0
+cover_time = 0.55
+cover_from = 0.6
+uncover_by = 0.6
 fx = ExtResource("2_fx")
 cover_color = Color(0.11, 0.07, 0.1, 1)
 mark = ExtResource("3_mark")
 rise_dist = 420.0
-rise_height = 30.0
-cover_from = 0.45
-leap_anim = &""
 gate = ExtResource("4_gate")

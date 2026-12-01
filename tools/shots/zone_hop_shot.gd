@@ -3,6 +3,7 @@ extends SceneTree
 ## 화살이 뜨면 그쪽으로 내닫는다. 넘어가는 앞뒤를 frame_every프레임마다 PNG로 (out 폴더), 넘어가는 동안 생긴 일을 적는다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/zone_hop_shot.gd -- <영웅 id> <out 폴더> [--summon] [--shots] [--stage=<무대 id>]
 ## 결과 줄: HOPSTATE (상태 바뀜) · DURINGHOP (넘어가는 동안 나온 적·예고·탄·말) · HOPDONE (넘어간 구역, 걸린 시간) · WAVE (물결 알림 시각)
+##   --hop-feel=<res 경로>: 이 무대의 구역 넘기 연출 값을 바꿔 찍는다 (안 비교). --first-hop: 첫 넘기 착지 1.5초 뒤 끝.
 ##   --summon: 화살을 기다리는 동안 주인 영웅 부르기 단추를 누른다 (원정 전장 영웅일 때). --shots: 원거리 적을 늦게 쓰러뜨려 탄이 날게.
 
 var main: Node
@@ -47,6 +48,12 @@ func _run() -> void:
 	for i in 10:
 		await process_frame
 	zh = main.find_children("*", "Node", false, false).filter(func(n: Node) -> bool: return n is ZoneHop).front()
+	var hf: Array = args.filter(func(a: String) -> bool: return a.begins_with("--hop-feel="))
+	if not hf.is_empty():  # 판이 시작된 뒤 지금 무대·건너뛰기에 바로 (무대를 먼저 바꾸면 main이 새로 읽어 안 먹었다)
+		var f := load(String(hf.front()).trim_prefix("--hop-feel=")) as ZoneHopFeel
+		main.run_config.stage.zone_hop = f
+		zh.feel = f
+	print("HOPFEEL %s rise %.0f cover %.2f style %d" % [zh.feel.resource_path, zh.feel.rise_height, zh.feel.cover_time, zh.feel.cover_style])
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
 	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
@@ -131,6 +138,8 @@ func _run() -> void:
 				_shot_i += 1
 			if _rec_left > 5000 and zh.state == ZoneHop.State.FIGHT:
 				_rec_left = 0
+		if args.has("--first-hop") and zh.plan.current >= 1 and zh.state == ZoneHop.State.FIGHT and _now() - _land_t > 1.5:
+			break
 		if sp.boss_spawned_once and _now() - t0 > 5.0 and zh.plan.current == zh.plan.zones.size() - 1 and _rec_left <= 0:
 			break
 	print("END zone %d frames %d" % [zh.plan.current, _shot_i])

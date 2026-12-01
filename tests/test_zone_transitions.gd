@@ -22,17 +22,23 @@ func test_each_stage_has_its_own_cover_style() -> void:
 	assert_int(_feel("chochungdo").cover_style).is_equal(ZoneHopFeel.CoverStyle.BRUSH_WIPE)
 
 
-func test_manchuria_charge_breaks_planks_without_sea_splash() -> void:
+func test_manchuria_breaks_planks_then_leaps_without_sea_splash() -> void:
 	var f := _feel("manchuria_395")
 	assert_object(f.fx.takeoff_vfx).is_not_null()
 	assert_int(f.fx.splash_at.size()).is_equal(0)
-	assert_float(f.rise_height).is_less(60.0)  # 뛰지 않고 부수며 지나감
+	assert_object(f.gate).is_not_null()  # 목책을 부수고 (뛰어오르는 순간 ZoneHop._smash_gate)
+	assert_float(f.rise_height).is_greater_equal(400.0)  # 크게 뛰어넘는다 (시험판 8 사용자 "그냥 휙" → 네 전장 같은 박자, 예전 '뛰지 않고 지나감' 30px 바꿈)
 
 
-func test_hop_stays_within_two_seconds() -> void:
-	for s in ["manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
-		var f := _feel(s)
-		assert_float(f.approach_max + f.rise_time + f.cover_time + f.land_time).is_less(2.0)
+## 네 전장 같은 박자 (시험판 8 사용자 A+B): 크게 뛰어 오름 → 먹 덮고 0.55초 머물며 구역 이름 → 크게 내려앉음.
+## 한 번 넘는 데 도움닫기 포함 2.6초 안 (예전 2초 상한은 '휙'이라던 짧은 박자 때 것).
+func test_every_stage_hop_has_the_beat_and_stays_short() -> void:
+	for s in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
+		var f := _feel(s) if _feel(s) else ZoneHop.DEFAULT_FEEL
+		assert_float(f.rise_height).override_failure_message(s).is_greater_equal(400.0)
+		assert_float(f.cover_time).override_failure_message(s).is_greater_equal(0.5)
+		assert_str(String(f.leap_anim)).override_failure_message(s).is_not_empty()  # 떠오르는 동안 뛰는 그림 (달리는 그림으로 뜨지 않게)
+		assert_float(f.approach_max + f.rise_time + f.cover_time + f.land_time).override_failure_message(s).is_less(2.6)
 
 
 func test_cover_styles_draw_without_error() -> void:

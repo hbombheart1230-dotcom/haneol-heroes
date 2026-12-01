@@ -7,6 +7,8 @@ extends SceneTree
 
 const STEP := 1.0 / 15.0
 const STICK := Vector2(360, 1000)
+## 엄지가 한 프레임(1/15초)에 미는 거리(px): 45 → 675px/s, 튕기기 내닫기 문턱(800px/s) 아래.
+const FINGER_STEP := 45.0
 ## (방향, 초): 방향 0이면 손 뗌.
 const PLAN := [[Vector2.RIGHT, 1.1], [Vector2.ZERO, 0.6], [Vector2.LEFT, 1.1], [Vector2.ZERO, 0.6], [Vector2.UP, 0.9], [Vector2.ZERO, 0.8]]
 ## 지그재그 (실험 M2 출발·멈춤·꺾기): 바로 뒤집기 셋, 멈춤, 위·아래 뒤집기, 멈춤.
@@ -64,6 +66,7 @@ func _run() -> void:
 	var n := 0
 	var seg_end := 0.0
 	var down := false
+	var finger := STICK
 	var plan: Array = ZIGZAG if args.size() > 3 and args[3] == "zigzag" else PLAN
 	if args.size() > 5:  # 이 실행에서만 영웅 가감속 배율 (실험 A/B/C를 한 판에서 비교)
 		player.move_accel_time *= float(args[4])
@@ -78,12 +81,13 @@ func _run() -> void:
 			if not down:
 				_touch(STICK, true)
 				down = true
-			_drag(STICK + dir * 110.0)
+				finger = STICK
 		while now < seg_end:
 			await process_frame
 			now += STEP
-			if dir != Vector2.ZERO:
-				_drag(STICK + dir * 110.0)
+			if dir != Vector2.ZERO:  # 엄지처럼 밀어 간다 (한 프레임에 110px 뛰면 튕기기 내닫기로 읽힘)
+				finger = finger.move_toward(STICK + dir * 110.0, FINGER_STEP)
+				_drag(finger)
 			await RenderingServer.frame_post_draw
 			var img := root.get_texture().get_image()
 			img.resize(img.get_width() / 2, img.get_height() / 2)
