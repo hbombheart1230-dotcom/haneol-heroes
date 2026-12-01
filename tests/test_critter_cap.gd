@@ -171,7 +171,6 @@ func test_boss_tier_bites_are_scaled() -> void:
 	var c := _critter(4, 99.0, [])
 	c.damage = d.damage
 	c.boss_scale = d.boss_bite_scale
-	var half := maxi(1, roundi(d.damage * 0.5))
 	var boss := _foe("res://data/enemies/boss_general.tres")
 	var mid := _foe("res://data/enemies/waegun_elite.tres")
 	var wave_elite := _foe("res://data/enemies/cc_mantis_captain.tres")
@@ -179,8 +178,10 @@ func test_boss_tier_bites_are_scaled() -> void:
 	assert_bool(boss.data.is_boss).is_true()
 	assert_object(mid.data.boss_feel).is_not_null()
 	assert_bool(wave_elite.data.is_elite and wave_elite.data.boss_feel == null).is_true()
-	assert_int(c.bite_damage(boss)).is_equal(half)
-	assert_int(c.bite_damage(mid)).is_equal(half)
+	var sum := 0
+	for i in 10:  # 남은 소수를 넘겨 평균이 정확히 반 (5 × 0.5 → 2·3 번갈아, 반올림이면 늘 3 = ×0.6)
+		sum += c.bite_damage(boss if i % 2 == 0 else mid)
+	assert_int(sum).is_equal(roundi(10 * d.damage * 0.5))
 	assert_int(c.bite_damage(wave_elite)).is_equal(d.damage)
 	assert_int(c.bite_damage(trash)).is_equal(d.damage)
 	c.boss_scale = 1.0

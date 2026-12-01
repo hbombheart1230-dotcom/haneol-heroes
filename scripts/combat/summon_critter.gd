@@ -33,6 +33,8 @@ var target: Enemy
 static var _claims: Dictionary = {}
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale).
 var boss_scale: float = 1.0
+## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
+var _scale_carry: float = 0.0
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -53,11 +55,14 @@ func soft_bite(t: Enemy) -> bool:
 
 
 ## 이 적을 물 때 피해: 우두머리(is_boss)나 중간 우두머리(boss_feel이 있는 정예 — 스포너가 박자·연출을 붙이는 쪽)면 boss_scale배
-## (최소 1). 물결 안 정예(boss_feel 없음)·잡몹은 그대로 (사용자 2026-12-01).
+## (남은 소수는 다음 물기로 넘겨 평균이 정확히 배율, 최소 1). 물결 안 정예(boss_feel 없음)·잡몹은 그대로 (사용자 2026-12-01).
 func bite_damage(t: Enemy) -> int:
 	if boss_scale >= 1.0 or t == null or t.data == null or not (t.data.is_boss or t.data.boss_feel != null):
 		return damage
-	return maxi(1, roundi(damage * boss_scale))
+	_scale_carry += damage * boss_scale
+	var n := floori(_scale_carry + 0.0001)
+	_scale_carry -= n
+	return maxi(1, n)
 
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격).
