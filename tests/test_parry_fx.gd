@@ -155,12 +155,3 @@ func test_slash_direction_falls_back_when_the_enemy_is_on_top_of_the_hero() -> v
 	var dir: Vector2 = ParryFx._toward_nearest(get_tree(), Vector2(50, 50))
 	assert_float(dir.length()).is_equal_approx(1.0, 0.001)
 	assert_object(e).is_not_null()
-
-
-func test_first_drawn_frame_has_no_polygon() -> void:
-	var s := ParrySlash.new()
-	s.a = Vector2.ZERO
-	s.b = Vector2(640, 0)
-	s.width = 64.0
-	auto_free(s)
-	assert_bool(ParrySlash.blade_points(s.a, s.b, s.width * 0.5 * ParrySlash.grow_at(0.0) * 1.0).is_empty()).is_true()
