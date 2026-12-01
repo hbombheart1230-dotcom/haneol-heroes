@@ -25,7 +25,7 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 		return false
 	e.set_meta(META, true)
 	if e.attack:
-		if e.attack.state != EnemyAttack.State.READY:  # 예고·회복 중인 공격은 끊지 않고 끝까지 (만주 멈춤, 메인 결정 가): READY에서 갈아 끼운다
+		if e.attack.state != EnemyAttack.State.READY or e.attack._chained:  # 예고·회복 중인 공격은 끊지 않고 끝까지 (만주 멈춤, 메인 결정 가): READY에서 갈아 끼운다
 			e.set_meta(PENDING, true)
 		else:
 			_swap(e, d)
@@ -49,7 +49,7 @@ static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 
 ## 매 프레임 (BossStaging._physics_process): 켜질 때 예고·회복 중이라 미룬 갈아 끼우기를 READY가 되면 한다.
 static func tick(e: Enemy) -> void:
-	if not is_instance_valid(e) or not e.has_meta(PENDING) or e.attack == null or e.attack.state != EnemyAttack.State.READY:
+	if not is_instance_valid(e) or not e.has_meta(PENDING) or e.attack == null or e.attack.state != EnemyAttack.State.READY 			or e.attack._chained:  # 이어치기 중이면 그 조합이 끝날 때까지 (진행 중인 공격 = 조합 전체)
 		return
 	var d := data_of(e)
 	if d:

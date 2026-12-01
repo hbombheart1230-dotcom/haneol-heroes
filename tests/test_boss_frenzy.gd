@@ -183,3 +183,18 @@ func test_phase_during_pending_tunes_once() -> void:
 	e.attack.state = EnemyAttack.State.READY
 	BossFrenzy.tick(e)
 	assert_object(e.attack.patterns).is_same(after_enter)  # 미룬 갈아 끼우기가 다시 줄이지 않았다 (같은 목록)
+
+
+## 이어치기 조합 중이면 (READY라도 다음 타가 남았으면) 그 조합이 끝날 때까지 미룬다.
+func test_pending_waits_for_the_combo_to_finish() -> void:
+	var e := _boss(A)
+	_windup(e)
+	BossFrenzy.check(e, 0.2)
+	var before: Array = e.attack.patterns.duplicate()
+	e.attack.state = EnemyAttack.State.READY
+	e.attack._chained = true  # 다음 타 (follow_up) 차례
+	BossFrenzy.tick(e)
+	assert_object(e.attack.patterns[0]).is_same(before[0])
+	e.attack._chained = false
+	BossFrenzy.tick(e)
+	assert_bool(e.attack.patterns[0] != before[0]).is_true()
