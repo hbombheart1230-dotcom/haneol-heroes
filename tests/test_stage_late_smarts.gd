@@ -59,6 +59,8 @@ func test_captain_holds_fire_while_drummer_drums_and_fires_on_last_beat() -> voi
 func test_captain_fires_alone_after_missing_the_beat() -> void:
 	var d: DrumVolleyData = DRUMMER.drum_volley
 	assert_float(d.solo_after).is_equal_approx(d.every + 1.0, 0.001)
+	var beat := load("res://data/enemies/traits/drum_volley_beat.tres") as DrumVolleyData  # 성질 박자도 (묶음 간격을 바꾸면 함께)
+	assert_float(beat.solo_after).is_equal_approx(beat.every + 1.0, 0.001)
 	var p := _hero()
 	var cap := _foe(CAPTAIN, Vector2(0, -300), p)
 	_foe(DRUMMER, Vector2(200, -300), p)
