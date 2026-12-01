@@ -139,6 +139,10 @@ func test_lead_aim_reaches_enemy_only_for_plain_melee_at_the_right_level() -> vo
 	ring.formation = FormationBrain.new(FormationData.new(), null, Vector2.ZERO, Vector2.RIGHT)
 	ring._melee_context()
 	assert_float(ring.attack.lead_k).is_equal(0.0)  # 대형 구성원은 줄을 지킨다
+	for heavy in ["res://data/enemies/waegun_heavy.tres", "res://data/enemies/cc_beetle.tres", "res://data/enemies/heavy.tres"]:
+		var h := _enemy(heavy, 0)
+		h._melee_context()
+		assert_float(h.attack.lead_k).is_equal(0.0)  # 중장·무거운 적은 앞질러 조준 안 함 (%s)
 
 
 func test_resting_enemy_returning_token_is_released_once_and_can_retake() -> void:
@@ -154,3 +158,39 @@ func test_resting_enemy_returning_token_is_released_once_and_can_retake() -> voi
 	assert_bool(AttackTokens.has(1)).is_true()  # 다시 칠 때가 되면 도로 든다
 	a.forget()
 	assert_int(AttackTokens.count()).is_equal(0)
+
+
+func _thrust() -> EnemyAttackData:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.THRUST
+	d.trigger_range = 170.0
+	d.windup = 0.6
+	d.length = 170.0
+	d.width = 50.0
+	return d
+
+
+func test_lead_aim_min_windup_skips_short_telegraphs() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.velocity = Vector2(0, 250)
+	var data := _thrust()  # 예고 0.6초
+	var a := EnemyAttack.new(data)
+	a.lead_k = 0.6
+	a.lead_max = 150.0
+	a.lead_min_windup = 0.8  # 0.8초 이상에만
+	a.begin_windup(Vector2.ZERO, p)
+	assert_vector(a.target_point).is_equal(p.global_position)  # 0.6초 예고는 제외
+	var b := EnemyAttack.new(data)
+	b.lead_k = 0.6
+	b.lead_max = 150.0
+	b.lead_min_windup = 0.0  # 기본: 0.6초도
+	b.begin_windup(Vector2.ZERO, p)
+	assert_float(b.target_point.y).is_greater(p.global_position.y)
+
+
+func test_default_data_has_flank_side_min_and_lead_min_windup_values() -> void:
+	var ai: EnemyAIData = load("res://data/enemies/enemy_ai.tres")
+	assert_float(ai.flank_side_min).is_equal(0.25)
+	assert_float(ai.lead_aim_min_windup).is_equal(0.0)
+	assert_int(ai.lead_aim_max_hp).is_equal(60)

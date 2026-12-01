@@ -62,6 +62,8 @@ var _windup_total: float = 0.0
 ## 앞질러 조준 (EnemyAIData.lead_aim_*): Enemy가 매 틱 정한다. 0이면 지금 영웅 자리 그대로.
 var lead_k: float = 0.0
 var lead_max: float = 0.0
+## 이 예고 길이(초)보다 짧은 공격에는 앞질러 조준을 걸지 않는다 (0 = 모두, EnemyAIData.lead_aim_min_windup).
+var lead_min_windup: float = 0.0
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -135,7 +137,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 			on_first_use.call(data)
 	_windup_total = _timer
 	target_point = player.global_position
-	if lead_k > 0.0 and not is_shoot():  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
+	if lead_k > 0.0 and not is_shoot() and data.windup >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
 		target_point += (player.velocity * data.windup * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
 	var to_p := target_point - self_pos

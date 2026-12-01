@@ -106,6 +106,10 @@ extends Resource
 @export var lead_aim_level: int = -1
 @export var lead_aim_k: float = 0.6
 @export var lead_aim_max: float = 150.0
+## 예고가 이 길이(초) 이상인 공격에만 앞질러 조준 (0 = 잡몹 0.6초 예고도, 0.8로 올리면 우두머리 규칙 아래는 제외).
+@export var lead_aim_min_windup: float = 0.0
+## 최대 체력이 이보다 큰 무거운 적(딱정벌레·중장병 등)은 앞질러 조준 안 함 (졸병 26·들쥐류는 안쪽).
+@export var lead_aim_max_hp: int = 60
 ## ㉰ 둘러싸기: 공격권 없는 적이 제자리 맴돌지 않고 영웅이 가는 쪽 둘레로 돌아 들어간다 (영웅이 이 속도(px/s) 넘게 갈 때만).
 @export var flank_level: int = -1
 @export var flank_strafe_ratio: float = 0.85

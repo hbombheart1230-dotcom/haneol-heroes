@@ -157,9 +157,15 @@ func _melee_context() -> void:
 		brain.ready_in = attack.cooldown_left() if attack else 0.0
 		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
 	if attack:
-		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and brain != null and brain.melee and formation == null  # 대형 구성원은 줄을 지킨다 (FormationBrain)
+		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)
 		attack.lead_k = AI.lead_aim_k if on else 0.0
 		attack.lead_max = AI.lead_aim_max
+		attack.lead_min_windup = AI.lead_aim_min_windup
+
+
+## 가벼운 근접 잡몹인지: 두뇌가 근접이고, 대형 구성원(줄을 지킨다)·중장병·슈퍼아머가 아님 (앞질러 조준은 이들에게만).
+func plain_melee() -> bool:
+	return brain != null and brain.melee and formation == null and not EnemyHits.is_armored(self)
 
 
 ## 이번 프레임 이동 속도. neighbors는 분리 계산용 주변 적 목록 (EnemySteer).
