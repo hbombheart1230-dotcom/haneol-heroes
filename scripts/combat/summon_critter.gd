@@ -48,6 +48,8 @@ var swat_vfx: SkillVfxData
 var _scale_carry: float = 0.0
 ## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01).
 var _carry_id: int = 0
+## 잡몹·물결 정예에게 남은 소수 (대상과 상관없이 이어 감).
+var _trash_carry: float = 0.0
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -75,14 +77,19 @@ func bite_damage(t: Enemy) -> int:
 	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0)
 	if scale >= 1.0 or t == null:
 		return damage
-	var id := t.get_instance_id()
-	if id != _carry_id:
-		_carry_id = id
-		_scale_carry = 0.0
-	_scale_carry += damage * scale
-	var n := floori(_scale_carry + 0.0001)
-	_scale_carry -= n
-	return maxi(1, n)
+	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
+		var id := t.get_instance_id()
+		if id != _carry_id:
+			_carry_id = id
+			_scale_carry = 0.0
+		_scale_carry += damage * scale
+		var nb := floori(_scale_carry + 0.0001)
+		_scale_carry -= nb
+		return maxi(1, nb)
+	_trash_carry += damage * scale  # 잡몹·물결 정예: 대상이 바뀌어도 이어 간다 (매번 바꿔 물면 내림만 되어 ×0.4가 되던 것, 독립 검토 8cd7cd3f)
+	var nt := floori(_trash_carry + 0.0001)
+	_trash_carry -= nt
+	return maxi(1, nt)
 
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격).

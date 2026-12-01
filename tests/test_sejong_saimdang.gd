@@ -239,6 +239,20 @@ func test_plum_heals_only_after_a_big_dodge_every_4s() -> void:
 	EnemyAttack.clock = Callable()
 
 
+## 같은 내닫기에서 큰 공격과 화살을 함께 피해도 큰 회피는 남는다 (독립 검토 8cd7cd3f). 매화가 한 번 채우면 꺼진다.
+func test_small_dodge_in_the_same_dash_keeps_the_big_dodge() -> void:
+	player.last_evade_big = false
+	player.register_evade(true)
+	player.register_evade()  # 같은 내닫기의 화살
+	assert_bool(player.last_evade_big).is_true()
+	var s: PlumBlossomSkill = SA.kit.counter.duplicate()
+	s.heal_cooldown = 0.0
+	player.health.current = 40
+	s.cast(ctx, 0.0)
+	assert_int(player.health.current).is_equal(40 + s.heal)
+	assert_bool(player.last_evade_big).is_false()  # 큰 회피 한 번에 한 번만
+
+
 ## 큰 한 방 대상 공격을 피하면 Player가 기억한다 (EnemyAttack.is_big_hit → register_evade(true)). 사격·작은 공격은 아님.
 func test_big_hit_attacks_are_marked_big() -> void:
 	var big := EnemyAttackData.new()

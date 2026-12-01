@@ -9,7 +9,7 @@ signal dash_ended
 signal evaded
 ## 실제로 피해를 받았을 때 (붉은 가장자리 등).
 signal hurt(amount: int)
-## 마지막 회피가 큰 한 방 대상 공격이었나 (register_evade). 반격(사임당 매화)은 그 회피가 연 반격 시간 안에만 나가므로 이것만 보면 된다
+## 지금 열린 반격이 큰 한 방 대상 공격을 피해 열렸나 (register_evade가 켜고, 반격 시간이 닫히거나 매화가 채우면 꺼진다). 반격(사임당 매화)은 그 회피가 연 반격 시간 안에만 나가므로 이것만 보면 된다
 ## (시간으로 재면 회피 느린 시간·멈춤 동안 실제 시간이 흘러 반격 시간보다 먼저 끝났다 — 독립 검토 cec53764).
 var last_evade_big: bool = false
 var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
@@ -228,7 +228,7 @@ func dashed_within(within: float) -> bool:
 
 ## 회피 성공: 즉시 무적 + evaded 신호 (반격 시간 시작). big = 큰 한 방 대상 공격을 피함 (사임당 매화 회복이 본다).
 func register_evade(big: bool = false) -> void:
-	last_evade_big = big
+	last_evade_big = last_evade_big or big  # 같은 내닫기에서 화살·작은 공격을 함께 피해도 지우지 않는다 (반격 시간이 끝나면 SkillFlow가 지움, 독립 검토 8cd7cd3f)
 	grant_invulnerability(evade_invuln_time)
 	evaded.emit()
 

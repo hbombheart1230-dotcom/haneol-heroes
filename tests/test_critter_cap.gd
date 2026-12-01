@@ -216,6 +216,14 @@ func test_all_bites_halved() -> void:
 	for i in 20:
 		on_boss += c.bite_damage(boss)
 	assert_int(on_boss).is_equal(roundi(20 * d.damage * 0.25))
+	var trash2 := _foe("res://data/enemies/waegun_soldier.tres")
+	var c3 := _critter(4, 99.0, [])
+	c3.damage = d.damage
+	c3.bite_scale = d.bite_scale
+	var mixed := 0
+	for i in 10:  # 매번 다른 잡몹을 물어도 평균이 정확히 반 (대상이 바뀌어도 남는 소수를 이어 감)
+		mixed += c3.bite_damage(trash if i % 2 == 0 else trash2)
+	assert_int(mixed).is_equal(roundi(10 * d.damage * 0.5))
 
 
 ## 데이터가 풀벌레 하나하나에 넘어간다.

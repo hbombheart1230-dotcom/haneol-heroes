@@ -59,6 +59,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if heal > 0 and _may_heal(ctx.player):  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
 		RunLevels.heal_by(ctx.player, heal)
 		ctx.player.set_meta(HEALED_AT, EnemyAttack.now_sec())
+		ctx.player.last_evade_big = false  # 큰 회피 한 번에 한 번만
 	if petal_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
