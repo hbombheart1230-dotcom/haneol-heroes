@@ -25,22 +25,28 @@ func test_each_hero_has_its_own_shape() -> void:
 		var fx: FxLayer = auto_free(FxLayer.new())
 		DashTrailDraw.draw(fx, t, Vector2.ZERO, Vector2(300, 0))
 		var kinds := _kinds(fx)
-		assert_str(kinds[0]).is_equal("slash")  # 밑 먹은 공통
+		# 밑 먹은 공통
+		assert_str(kinds[0]).is_equal("slash")
 		assert_bool(kinds.slice(1).has(WANT[id][1])).override_failure_message("%s %s" % [id, kinds]).is_true()
 
 
 func test_colours_match_the_hero() -> void:
 	var yi := _trail("yi_sun_sin").stroke_color
-	assert_bool(yi.b > yi.r and yi.b > 0.8).is_true()  # 푸른 물빛
+	# 푸른 물빛
+	assert_bool(yi.b > yi.r and yi.b > 0.8).is_true()
 	for id in ["gwanggaeto", "sejong"]:
 		var c := _trail(id).stroke_color
-		assert_bool(c.r > 0.9 and c.g > 0.75 and c.b < 0.5).override_failure_message(id).is_true()  # 금빛
+		# 금빛
+		assert_bool(c.r > 0.9 and c.g > 0.75 and c.b < 0.5).override_failure_message(id).is_true()
 		var f := _trail(id).flavor_vfx.color
 		assert_bool(f.r > 0.9 and f.g > 0.8).override_failure_message(id).is_true()
-	assert_int(_trail("sejong").flavor_vfx.shape).is_equal(SkillVfxData.Shape.STAR)  # 별가루
+	# 별가루
+	assert_int(_trail("sejong").flavor_vfx.shape).is_equal(SkillVfxData.Shape.STAR)
 	var sa := _trail("shin_saimdang").stroke_color
-	assert_bool(sa.b > sa.g and sa.r > sa.g).is_true()  # 보라
-	assert_float(_trail("shin_saimdang").ink_color.v).is_less(0.15)  # 먹
+	# 보라
+	assert_bool(sa.b > sa.g and sa.r > sa.g).is_true()
+	# 먹
+	assert_float(_trail("shin_saimdang").ink_color.v).is_less(0.15)
 
 
 func test_wave_points_start_end_and_stay_within_amp() -> void:
@@ -52,9 +58,11 @@ func test_wave_points_start_end_and_stay_within_amp() -> void:
 	var top := 0.0
 	for p in pts:
 		top = maxf(top, absf(p.y - 20.0))
-	assert_float(top).is_between(5.0, 14.01)  # 물결이 보이되 높이를 넘지 않는다
+	# 물결이 보이되 높이를 넘지 않는다
+	assert_float(top).is_between(5.0, 14.01)
 	assert_int(pts.size()).is_greater(10)
-	assert_int(DashTrailDraw.wave_points(a, a, 14.0, 110.0).size()).is_equal(2)  # 길이 0이어도 안전
+	# 길이 0이어도 안전
+	assert_int(DashTrailDraw.wave_points(a, a, 14.0, 110.0).size()).is_equal(2)
 
 
 func test_ribbon_fades_out() -> void:
