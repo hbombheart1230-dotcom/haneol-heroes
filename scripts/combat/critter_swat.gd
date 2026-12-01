@@ -15,6 +15,12 @@ static var _spent: Dictionary = {}
 static var total: int = 0
 
 
+## 정적 상태 비우기 (판 앞뒤·시뮬 BossSim.reset_globals): 한 방 몫과 보고용 합.
+static func reset() -> void:
+	_spent.clear()
+	total = 0
+
+
 static func is_boss_tier(e: Enemy) -> bool:
 	return e != null and e.data != null and (e.data.is_boss or e.data.boss_feel != null)
 
@@ -58,8 +64,14 @@ static func _take(e: Enemy, inside_of: Callable, shaking: bool) -> int:
 	if inside.is_empty() or left <= 0:
 		return 0
 	var at := e.global_position
-	inside.sort_custom(func(a: SummonCritter, b: SummonCritter) -> bool:
-		return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+	inside.sort_custom(func(a: SummonCritter, b: SummonCritter) -> bool:  # 가까운 것부터, 같은 거리면 x, 그다음 y (결정적)
+		var da := a.global_position.distance_squared_to(at)
+		var db := b.global_position.distance_squared_to(at)
+		if da != db:
+			return da < db
+		if a.global_position.x != b.global_position.x:
+			return a.global_position.x < b.global_position.x
+		return a.global_position.y < b.global_position.y)
 	var n_out := mini(left, inside.size())
 	for i in n_out:
 		inside[i].swatted()

@@ -13,6 +13,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	EnemyAttack.clock = Callable()
+	CritterSwat.reset()
 	for n in get_tree().get_nodes_in_group(CritterSkill.GROUP):
 		n.free()
 
@@ -80,6 +81,41 @@ func test_boss_hit_removes_up_to_the_cap_per_hit() -> void:
 	assert_int(CritterSwat.swat(boss, all_in)).is_equal(0)  # 같은 한 방 (장판)
 	_t[0] = 2.0
 	assert_int(CritterSwat.swat(boss, all_in)).is_equal(2)
+
+
+## 정적 상태는 reset으로 비워진다 (시뮬 BossSim.reset_globals도 부른다): 같은 시각의 몫이 다음 판으로 새지 않는다.
+func test_reset_clears_budget_and_total() -> void:
+	var boss := _foe("res://data/enemies/waegun_commander.tres")
+	_critters(4, Vector2(50, 0), 3)
+	var all_in := func(_p: Vector2) -> bool: return true
+	_t[0] = 3.0
+	assert_int(CritterSwat.swat(boss, all_in)).is_equal(3)
+	assert_int(CritterSwat.total).is_greater_equal(3)
+	BossSim.reset_globals()
+	EnemyAttack.clock = func() -> float: return _t[0]
+	assert_int(CritterSwat.total).is_equal(0)
+	assert_int(CritterSwat.swat(boss, all_in)).is_equal(1)  # 같은 시각이지만 몫이 비워져 남은 하나
+
+
+## 같은 거리면 x가 작은 쪽, 그다음 y가 작은 쪽부터 (결정적).
+func test_ties_break_by_position() -> void:
+	var boss := _foe("res://data/enemies/waegun_commander.tres")
+	boss.global_position = Vector2.ZERO
+	var right := _critters(1, Vector2(60, 0), 1)[0] as SummonCritter
+	var left := _critters(1, Vector2(-60, 0), 1)[0] as SummonCritter
+	var down := _critters(1, Vector2(0, 60), 1)[0] as SummonCritter
+	var up := _critters(1, Vector2(0, -60), 1)[0] as SummonCritter
+	var all_in := func(_p: Vector2) -> bool: return true
+	_t[0] = 4.0
+	assert_int(CritterSwat.swat(boss, all_in)).is_equal(1)
+	assert_bool(left.is_queued_for_deletion()).is_true()
+	_t[0] = 4.5
+	CritterSwat.swat(boss, all_in)
+	assert_bool(up.is_queued_for_deletion()).is_true()  # x 같으면 y가 작은 쪽
+	_t[0] = 5.0
+	CritterSwat.swat(boss, all_in)
+	assert_bool(down.is_queued_for_deletion()).is_true()
+	assert_bool(right.is_queued_for_deletion()).is_false()
 
 
 ## 범위 밖·잡몹·물결 정예·끈 값(0)은 지우지 않는다. 중간 우두머리(boss_feel)는 지운다.
