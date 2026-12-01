@@ -59,6 +59,8 @@ func _run() -> void:
 				await _mass_kill(variant, n, round)
 	for round in [1, 2]:
 		await _boss_in(round)
+	for round in [1, 2]:
+		await _boss_parts(round)
 	print("MASSKILL DONE")
 	quit()
 
@@ -103,6 +105,27 @@ func _boss_in(round: int) -> void:
 	var r := await _record()
 	print("BOSSIN round=%d call_ms %.1f max_ms %.1f at %d render_ms %.1f" % [round, call_ms, r[0], r[1], r[2]])
 	await _frames(200)  # 띠가 다 빠지게
+	if is_instance_valid(b):
+		b.queue_free()
+
+
+## 우두머리 등장을 조각마다 잰다: 생성(spawn_at) · 연출 붙이기(BossStaging.attach) · boss_spawned 듣는 쪽 하나씩.
+func _boss_parts(round: int) -> void:
+	_clear_enemies()
+	await _frames(30)
+	var t0 := Time.get_ticks_usec()
+	var b := spawner.spawn_at(spawner.boss_data, spawner.boss_point)
+	var t1 := Time.get_ticks_usec()
+	BossStaging.attach(spawner, b)
+	var t2 := Time.get_ticks_usec()
+	var parts := "spawn_at %.1f attach %.1f" % [(t1 - t0) / 1000.0, (t2 - t1) / 1000.0]
+	for c in spawner.boss_spawned.get_connections():
+		var cb: Callable = c["callable"]
+		var a := Time.get_ticks_usec()
+		cb.call(b)
+		parts += " | %s.%s %.1f" % [str((cb.get_object() as Node).name) if cb.get_object() is Node else "?", cb.get_method(), (Time.get_ticks_usec() - a) / 1000.0]
+	print("BOSSPART round=%d %s" % [round, parts])
+	await _frames(200)
 	if is_instance_valid(b):
 		b.queue_free()
 
