@@ -60,7 +60,7 @@ func test_mid_boss_trait_count_follows_level() -> void:
 	var pool := MidBossTraitPool.get_default()
 	assert_int(pool.count_for(0)).is_equal(0)
 	assert_int(pool.count_for(1)).is_equal(1)
-	assert_int(pool.count_for(2)).is_equal(1)  # 똑똑함 단계 (SmartsLadder): 2 = 어려움 1칸 — 옛 어려움과 같은 1
+	assert_int(pool.count_for(2)).is_equal(2)  # 똑똑함 단계 (SmartsLadder): 2 = 어려움 1칸 (사다리 '가': 둘)
 	assert_int(pool.count_for(3)).is_equal(2)  # 3 = 지옥 1칸 — 옛 지옥과 같은 2
 	assert_int(pool.count_for(9)).is_equal(3)  # 넘치면 마지막 단계
 
@@ -100,7 +100,7 @@ func test_hell_run_turns_everything_on() -> void:
 func test_hard_run_gives_one_mid_trait_and_no_hell_phase() -> void:
 	var m := _main(&"hard")
 	var sp: EnemySpawner = m.spawner
-	assert_int(sp.mid_traits.count).is_equal(1)
+	assert_int(sp.mid_traits.count).is_equal(2)  # 똑똑함 2 (사다리 '가')
 	assert_int(sp.boss_data.phases.size()).is_equal(m.run_config.stage.boss.phases.size())
 
 

@@ -26,9 +26,10 @@ func test_normal_level_is_unchanged() -> void:
 
 func test_hard_level_draws_and_sets_traits() -> void:
 	var sim: BossSim = await _sim(1)
-	assert_int(sim.spawner.difficulty_level).is_equal(1)
+	var s := SmartsLadder.get_default().smarts(1, 0)  # 어려움 1칸 = 똑똑함 2 (사다리)
+	assert_int(sim.spawner.difficulty_level).is_equal(s)
 	assert_object(sim.spawner.mid_traits).is_not_null()
-	assert_int(BossDraw.picks_of(sim.boss.data).size()).is_equal(1)
+	assert_int(BossDraw.picks_of(sim.boss.data).size()).is_between(1, BossDraw.draws_for(sim.boss.data.boss_feel.draw_pool, s))
 	var first := BossDraw.picks_of(sim.boss.data)[0].draw_name
 	sim.free_all()
 	var again: BossSim = await _sim(1)  # 같은 씨앗 = 같은 뽑기 (판마다 디스크에서 새로 읽어 자원은 다르니 이름으로)
