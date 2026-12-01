@@ -31,7 +31,7 @@ func _run() -> void:
 		var spot := ShotStage.brazier_spot(main) + Vector2(0, 200)
 		ShotStage.move_hero(main, spot)
 		for slot in SLOTS:
-			for mode in ["base", "hi", "lo"]:
+			for mode in ["base", "hi", "hi2", "lo"]:  # hi = 처음 냄, hi2 = 같은 영웅·같은 기술 두 번째 (첫 사용 비용과 가르기)
 				await _crowd(spawner, spot, n, mode)
 				await _wait(0.6)
 				caster.reset_cooldown(slot)
@@ -59,7 +59,7 @@ func _crowd(spawner: EnemySpawner, spot: Vector2, n: int, mode: String) -> void:
 			continue
 		e.target = null
 		e.attack = null
-		var hp := 30 if mode == "lo" else 999999
+		var hp := 30 if mode == "lo" else 999999  # hi·hi2: 처치 안 겹침
 		e.health.max = hp
 		e.health.current = hp
 
