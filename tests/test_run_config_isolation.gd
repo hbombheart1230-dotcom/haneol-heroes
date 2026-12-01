@@ -39,7 +39,7 @@ func test_main_does_not_write_the_shared_run_config() -> void:
 	add_child(main)
 	await get_tree().process_frame
 	var got: StageTheme = main.run_config.stage
-	var in_scene := main.stages.has(other)  # 판 장면의 무대 목록에 이 객체가 있나 (캐시에서 새로 읽은 것과 장면이 쥔 것이 갈렸는지)
+	var in_scene: bool = main.stages.has(other)  # 판 장면의 무대 목록에 이 객체가 있나 (캐시에서 새로 읽은 것과 장면이 쥔 것이 갈렸는지)
 	assert_object(got).override_failure_message(
 		"고른 무대가 다른 객체: stage_id=%s picked=%s hero=%s | got=%s(#%d) other=%s(#%d) before=%s | 장면 목록에 other 있음=%s, 캐시에 other 있음=%s" % [
 			GameSettings.stage_id, GameSettings.stage_picked, GameSettings.hero_id,
