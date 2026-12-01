@@ -133,3 +133,28 @@ func test_drum_leaves_with_drummer_and_normal_beats_without_joiners() -> void:
 	assert_int(pv.data.max_joiners).is_equal(0)  # 보통: 잡몹은 덤비지 않는다 (성질 박자만 잡몹을 부름)
 	var d: DrumVolleyData = r[2]
 	assert_bool(d.beat_color.r < 0.5).is_true()  # 박자 고리는 먹, 붉은 인주는 마지막 덤빔(적 위험)에만
+
+
+## 박자 한 번에 철포 대장 3연발 전체 (메인 결정 2026-12-01): 북잡이가 곁에 있어도 이어치기 2·3발은 붙잡지 않는다.
+## 예전엔 beat_hold가 이어치기 다음 타도 막아 박자마다 첫 발만 나갔다 (독립 검토 7fbfd4b7).
+func test_one_beat_releases_the_whole_captain_burst() -> void:
+	var cap := sp.spawn_at(load("res://data/enemies/waegun_gunner_captain.tres") as EnemyData, Vector2(0, -300))
+	cap.set_physics_process(false)
+	var drum := sp.spawn_at(load(DRUMMER) as EnemyData, Vector2(200, -300))
+	drum.set_physics_process(false)
+	var dv := drum.get_node("DrumVolley") as DrumVolley
+	assert_bool(bool(cap.attack.beat_hold.call())).is_true()  # 북잡이 곁: 스스로는 안 쏨
+	cap.attack.state = EnemyAttack.State.READY
+	dv.strike()
+	assert_int(cap.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 박자에 첫 발
+	var windups := 1
+	var prev := cap.attack.state
+	var t := 0.0
+	while t < 7.0:  # 3발째 회복 1.2 + 쿨타임 2.2 → 6.2초에 READY: 그 뒤 박자를 기다리는지까지
+		t += 1.0 / 60.0
+		cap.attack.tick(1.0 / 60.0, cap.global_position, player)
+		if cap.attack.state == EnemyAttack.State.WINDUP and prev != EnemyAttack.State.WINDUP:
+			windups += 1
+		prev = cap.attack.state
+	assert_bool(bool(cap.attack.beat_hold.call())).is_true()  # 북잡이는 그대로 곁에
+	assert_int(windups).is_equal(3)  # 2·3발도 이어서, 그 뒤는 다음 박자까지 기다림

@@ -50,6 +50,7 @@ var pick_by_range: bool = false
 var start_check: Callable
 ## 참이면 지금은 스스로 예고를 시작하지 않는다 (박자 맞춰 쏘는 정예: 북잡이가 북 치는 동안, DrumVolley.strike가 겨눔을 연다).
 ## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
+## 이어치기 다음 타(_chained)는 붙잡지 않는다: 박자 한 번에 묶음 전체 (철포 대장 3연발, 메인 결정 2026-12-01).
 var beat_hold: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
@@ -190,7 +191,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			if player and not player.is_dead() and _cooldown <= 0.0 and hold_left <= 0.0 \
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
-					and (not beat_hold.is_valid() or not bool(beat_hold.call())) \
+					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
 					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
 				begin_windup(self_pos, player)
 		State.WINDUP:
