@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyReactData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_react_data.gd" id="1_react"]
+
+[resource]
+script = ExtResource("1_react")
+label = "전: 처치 멈춤 최소 간격 0.12"
+feel_overrides = {
+"kill_freeze_min_gap": 0.12
+}
+enemy_overrides = {}
+knock_mult = 1.0
+knock_damping_mult = 1.0
