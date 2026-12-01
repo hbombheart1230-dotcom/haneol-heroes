@@ -21,6 +21,8 @@ const PATH := "res://data/feel/walk_charge.tres"
 @export var damage_mult: float = 2.0
 ## 적에 닿으면 그 자리에서 멈춤 (사용자 2026-12-01 가안: 빈 곳으로 낼 때만 끝까지 — 1.7배로 적을 지나쳐 시뮬이 느려졌다).
 @export var stop_on_hit: bool = true
+## 멈추는 적은 내닫는 쪽 이 각도(전체) 안만 (붙은 적에게서 빠져나가는 내닫기는 멈추지 않게).
+@export var stop_cone_deg: float = 90.0
 ## 시작 순간 멈춤(실제 초, 멈춤 끔 설정이면 없음)·끝 흔들림·소리 한 겹.
 @export var start_stop: float = 0.06
 @export var start_stop_scale: float = 0.05

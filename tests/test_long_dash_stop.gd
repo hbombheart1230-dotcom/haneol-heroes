@@ -69,7 +69,8 @@ func _run_dash() -> float:
 	for i in 90:
 		if not player.is_dashing():
 			break
-		player.global_position += player.compute_velocity(DT) * DT
+		player.velocity = player.compute_velocity(DT)  # 실제처럼 속도도 (touched가 다음 걸음을 미리 본다)
+		player.global_position += player.velocity * DT
 		caster.dash_auto.tick(caster, DT)
 	for i in 30:  # 끝 미끄러짐
 		player.global_position += player.compute_velocity(DT) * DT
@@ -115,3 +116,29 @@ func test_stop_on_hit_off_goes_through() -> void:
 	var plain := PlayerDash.reach(player)
 	_enemy_at(Vector2(plain * 0.6, 0))
 	assert_float(_run_dash() / plain).is_equal_approx(1.7, 0.08)
+
+
+## 붙은 적에게서 빠져나가는 긴 내닫기(뒤·옆에 적)는 멈추지 않는다 (피하기가 끊기지 않게).
+func test_long_dash_away_from_an_adjacent_enemy_goes_full_length() -> void:
+	_fill()
+	var plain := PlayerDash.reach(player)
+	_enemy_at(Vector2(-30, 0))
+	_enemy_at(Vector2(10, 40))
+	assert_float(_run_dash() / plain).is_equal_approx(1.7, 0.08)
+
+
+## 적에 닿아 멈춰도 무적은 긴 내닫기 시간만큼 남는다.
+func test_stop_keeps_the_dash_invulnerability() -> void:
+	_fill()
+	var plain := PlayerDash.reach(player)
+	_enemy_at(Vector2(plain * 0.3, 0))
+	assert_bool(player.request_dash(Vector2.RIGHT)).is_true()
+	var t := 0.0
+	while player.is_dashing() and t < 1.0:
+		player.velocity = player.compute_velocity(DT)
+		player.global_position += player.velocity * DT
+		caster.dash_auto.tick(caster, DT)
+		t += DT
+	assert_float(t).is_less(player.dash_duration * 0.8)  # 일찍 멈췄다
+	assert_bool(player.is_invulnerable()).is_true()
+	assert_float(player.skill_invuln_left() + t).is_greater_equal(player.dash_duration - DT * 2.0)
