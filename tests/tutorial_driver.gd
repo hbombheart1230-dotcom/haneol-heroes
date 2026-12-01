@@ -52,16 +52,21 @@ func center() -> Vector2:
 	return tc.viewport_size() * Vector2(0.5, 0.45)
 
 
+## 손가락을 대는 자리: 기술 단추를 켰으면 단추 가운데 (실제로 단추를 누른다), 아니면 화면 가운데 (제스처).
+func press_pos() -> Vector2:
+	return tc.skill_button_center() if tc.skill_button_enabled else center()
+
+
 func tap() -> void:
-	_touch(center(), true)
+	_touch(press_pos(), true)
 	await frames(2)
-	_touch(center(), false)
+	_touch(press_pos(), false)
 
 
 func hold(s: float) -> void:
-	_touch(center(), true)
+	_touch(press_pos(), true)
 	await seconds(s)
-	_touch(center(), false)
+	_touch(press_pos(), false)
 
 
 func flick(dir: Vector2) -> void:
@@ -129,8 +134,8 @@ func act(ev: StringName) -> void:
 		&"dash":
 			await flick(Vector2.LEFT)
 			await seconds(0.5)
-		&"skill_tap":  # 톡톡톡 이어 친 뒤 한 번 더 (연타 마무리)
-			for i in 4:
+		&"skill_tap":  # 손으로는 톡톡톡 이어 친 뒤 한 번 더 (연타 마무리), 단추는 한 번 누름
+			for i in (1 if tc.skill_button_enabled else 4):
 				await tap()
 				await seconds(0.5)
 		&"skill_dash":  # 내닫아 치기: 연습 상대 쪽으로 튕겨 닿게 (DashAutoSkill)

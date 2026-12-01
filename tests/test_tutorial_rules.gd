@@ -151,6 +151,7 @@ func test_finished_is_sent_once_when_the_last_step_is_skipped_inside_advanced() 
 func test_finisher_step_follows_walking_even_for_a_hero_without_tap_combo() -> void:
 	var main := _main(&"gwanggaeto")
 	await get_tree().process_frame
+	await get_tree().physics_frame
 	var sc := main.player.get_node("SkillCaster") as SkillCaster
 	sc.kit = sc.kit.duplicate()
 	sc.kit.tap_combo = false
@@ -158,6 +159,10 @@ func test_finisher_step_follows_walking_even_for_a_hero_without_tap_combo() -> v
 	run.notify(&"move", 400.0)
 	assert_str(String(run.current().event)).is_equal("skill_tap")  # 연타 마무리 단계 (연타·마무리가 한 단계)
 	assert_object(main.tutorial_director.sparring.enemy).is_not_null()  # 마무리 단계의 허수아비는 선다
+	var d := TutorialDriver.new(self, main)
+	await d.tap()  # 연타가 없는 영웅은 한 번 톡으로 끝난다: 실제로 눌러 다음 단계로 넘어가야 한다 (막히면 여기서 실패)
+	await d.seconds(0.6)
+	assert_str(String(run.current().event)).is_equal("skill_dash")
 	_cleanup(main)
 
 
