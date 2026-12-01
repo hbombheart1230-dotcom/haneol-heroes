@@ -73,6 +73,18 @@ static func offer_next(m: Node) -> void:
 		progress.pending = 0
 
 
+## 지난 판의 가르침 (DefeatLesson): 판 맨 처음 강화 패 한 장. 조작 안내의 연습 패와 같은 길 (적립 한 장 → 숨 고르기처럼 고름).
+static func offer_lesson(m: Node) -> void:
+	if not m.state.is_playing() or m.seal_choice == null:
+		return
+	m.progress.pending += 1
+	m.break_picks = maxi(m.break_picks, m.levels.plan_break(false) if m.levels else 1)
+	if m.seal_choice.cards:
+		m.seal_choice.cards.headline = DefeatLesson.HEADLINE
+	if not m.is_choosing():
+		offer_next(m)
+
+
 static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	var build: RunBuild = m.build
 	var progress: RunProgress = m.progress
