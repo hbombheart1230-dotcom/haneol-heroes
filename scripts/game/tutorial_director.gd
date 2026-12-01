@@ -53,8 +53,18 @@ func start(data: TutorialData) -> void:
 		main.tutorial_overlay.hero_id = player.hero.id if player and player.hero else &""
 		main.tutorial_overlay.waves = _waves()
 		main.tutorial_overlay.skill_names = _skill_names()
+		main.tutorial_overlay.charge_spot = _charge_spot
 		main.tutorial_overlay.open(run)
 	_on_step_changed()
+
+
+## 모아 치기 단계에서 비출 기술 단추 자리 (기술 단추를 켠 판만. 아니면 빈 Rect2 — 손 모드의 꾹은 화면 아무 데나라 비추지 않는다).
+func _charge_spot() -> Rect2:
+	var tc := main.get_node_or_null("TouchController") as TouchController
+	if tc == null or not tc.skill_button_enabled:
+		return Rect2()
+	var r := tc.skill_button_radius
+	return Rect2(tc.skill_button_center() - Vector2.ONE * r, Vector2.ONE * r * 2.0)
 
 
 ## 안내 단계 이름 → 그 영웅의 기술 이름 (기술 데이터에서 읽는다).
