@@ -207,3 +207,76 @@ func test_enemy_passes_level_cooldown_and_hero_speed_to_its_brain() -> void:
 	assert_int(e.brain.level).is_equal(1)
 	assert_float(e.brain.ready_in).is_equal_approx(1.5, 0.001)
 	assert_vector(e.brain.hero_vel).is_equal(Vector2(120, 0))  # 이 줄이 빠지면 ㉮㉰가 게임에서 조용히 꺼진다
+
+
+func test_walkup_starts_windup_beyond_range_and_arrives_with_the_strike() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.global_position = Vector2(230, 0)
+	var off := EnemyAttack.new(_thrust())  # 끔: 사거리 밖에서는 안 시작
+	off.tick(0.016, Vector2.ZERO, p)
+	assert_bool(off.is_busy()).is_false()
+	var on := EnemyAttack.new(_thrust())
+	on.walkup_bonus = 70.0
+	on.tick(0.016, Vector2.ZERO, p)
+	assert_bool(on.is_busy()).is_true()
+	assert_float(on.walkup_px).is_equal_approx(60.0, 0.001)  # 230 - 170
+	assert_vector(on.aim_origin).is_equal(Vector2(60, 0))  # 도착할 자리부터 예고
+	assert_float(on.windup_left()).is_greater_equal(0.59)  # 예고 길이는 그대로
+	assert_bool(on.contains(p.global_position)).is_true()  # 도착하면 맞는 자리
+	var far := EnemyAttack.new(_thrust())
+	far.walkup_bonus = 70.0
+	p.global_position = Vector2(260, 0)
+	far.tick(0.016, Vector2.ZERO, p)
+	assert_bool(far.is_busy()).is_false()  # 사거리+70보다 멀면 아직
+
+
+func test_walkup_walks_during_windup_only_for_light_melee() -> void:
+	var soldier := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	soldier._melee_context()
+	assert_float(soldier.attack.walkup_bonus).is_greater(0.0)
+	for other in ["res://data/enemies/jurchen_archer.tres", "res://data/enemies/waegun_heavy.tres", "res://data/enemies/cc_beetle.tres", "res://data/enemies/elite_warrior.tres"]:
+		var e := _enemy(other, 0)
+		e._melee_context()
+		assert_float(e.attack.walkup_bonus).is_equal(0.0)  # 궁수·중장·딱정벌레·정예는 영향 없음
+	var ring := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	ring.formation = FormationBrain.new(FormationData.new(), null, Vector2.ZERO, Vector2.RIGHT)
+	ring._melee_context()
+	assert_float(ring.attack.walkup_bonus).is_equal(0.0)  # 대형 구성원은 줄을 지킨다
+	soldier.attack.state = EnemyAttack.State.WINDUP
+	soldier.attack.walkup_px = 60.0
+	soldier.attack.aim_dir = Vector2.RIGHT
+	assert_vector(EnemySteer.busy(soldier)).is_equal_approx(Vector2.RIGHT * 100.0, Vector2(0.01, 0.01))  # 60px ÷ 0.6초 (px/s)
+
+
+func test_walkup_skips_slam_circles_unless_enabled_and_off_means_off() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.global_position = Vector2(230, 0)
+	var slam := _thrust()
+	slam.kind = EnemyAttackData.Kind.SLAM
+	slam.radius = 80.0
+	var a := EnemyAttack.new(slam)
+	a.walkup_bonus = 70.0  # SLAM은 영웅 자리에 원이라 제외 (walkup_slam 꺼짐)
+	a.tick(0.016, Vector2.ZERO, p)
+	assert_bool(a.is_busy()).is_false()
+	var b := EnemyAttack.new(slam)
+	b.walkup_bonus = 70.0
+	b.walkup_slam = true
+	b.tick(0.016, Vector2.ZERO, p)
+	assert_bool(b.is_busy()).is_true()
+	var off := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	Enemy.AI.walkup_level = -1  # 끔
+	off._melee_context()
+	Enemy.AI.walkup_level = 0
+	assert_float(off.attack.walkup_bonus).is_equal(0.0)
+
+
+func test_walkup_creep_stops_when_the_windup_is_interrupted() -> void:
+	var soldier := _enemy("res://data/enemies/waegun_soldier.tres", 0)
+	soldier.attack.state = EnemyAttack.State.WINDUP
+	soldier.attack.walkup_px = 60.0
+	soldier.attack.aim_dir = Vector2.RIGHT
+	assert_float(EnemySteer.busy(soldier).length()).is_greater(0.0)
+	soldier.attack.cancel()  # 맞아서 예고가 끊기면 걸음도 멈춘다
+	assert_vector(EnemySteer.busy(soldier)).is_equal(Vector2.ZERO)
