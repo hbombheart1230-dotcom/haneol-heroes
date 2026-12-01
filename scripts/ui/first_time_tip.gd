@@ -9,8 +9,8 @@ static var instance: FirstTimeTip
 
 @export var fade_time: float = 0.4
 @export var font_px: int = 30
-## 띠 세로 자리 (화면 높이 비율)와 높이 (px). 아래 오른쪽 기술 단추를 안 가린다.
-@export var y_ratio: float = 0.17
+## 띠 세로 자리 (화면 높이 비율)와 높이 (px). 위 시계·처치 수, 짝 띠(0.2), 물결 띠(0.36)와 안 겹치고 아래 오른쪽 기술 단추도 안 가린다.
+@export var y_ratio: float = 0.28
 @export var band_height: float = 116.0
 ## 지금 안내를 막아야 하는지 (조작 안내 중 등). Main이 붙일 때 정한다.
 var blocked: Callable = Callable()
@@ -48,6 +48,8 @@ func _exit_tree() -> void:
 
 ## 일이 일어났다: 이미 안 것으로 칠 안내를 거르고, 띄울 안내를 줄 세운다.
 func on_event(event: StringName) -> void:
+	if blocked.is_valid() and bool(blocked.call()):  # 조작 안내 중: 쌓지 않고 버린다 (본 것으로 안 쳐서 다음에 진짜 올 때 뜬다)
+		return
 	var changed := false
 	for id in TipRules.cancelled_by(list, event, GameSettings.tips_seen):
 		GameSettings.mark_tip_seen(StringName(id))
@@ -70,6 +72,9 @@ func _process(delta: float) -> void:
 		_left = maxf(_left - delta, 0.0)
 	elif not _queue.is_empty() and not (blocked.is_valid() and bool(blocked.call())):
 		current = _queue.pop_front()
+		if GameSettings.tips_seen.has(String(current.id)) or not GameSettings.tips_enabled:  # 줄 서 있는 사이 취소·끔
+			current = null
+			return
 		_left = current.seconds
 		GameSettings.mark_tip_seen(current.id)  # 띄운 순간 본 것으로 (도중에 나가도 다시 안 뜬다)
 		GameSettings.save_settings()

@@ -73,17 +73,49 @@ func test_tip_shows_once_and_is_remembered() -> void:
 	assert_bool(t.is_showing()).is_false()
 
 
-func test_tip_waits_while_blocked_then_shows() -> void:
+func test_events_during_a_block_are_dropped_not_shown_late() -> void:
 	var t := _tip()
 	var blocked := [true]
 	t.blocked = func() -> bool: return blocked[0]
-	t.on_event(&"boss_wall")
+	t.on_event(&"boss_wall")  # 조작 안내 중
 	t._process(0.016)
-	assert_bool(t.is_showing()).is_false()  # 조작 안내 중 등
-	assert_bool(GameSettings.tips_seen.has("boss_wall")).is_false()  # 아직 안 봤다
+	assert_bool(t.is_showing()).is_false()
+	assert_bool(GameSettings.tips_seen.has("boss_wall")).is_false()  # 본 것으로 안 친다
 	blocked[0] = false
 	t._process(0.016)
+	assert_bool(t.is_showing()).is_false()  # 쌓아 두었다 늦게 뜨지 않는다
+	t.on_event(&"boss_wall")  # 다음에 진짜 올 때 뜬다
+	t._process(0.016)
 	assert_bool(t.is_showing()).is_true()
+
+
+func test_a_queued_tip_cancelled_before_it_shows_is_skipped() -> void:
+	var t := _tip()
+	t.on_event(&"pair_candidate")
+	t.on_event(&"summon_ready")  # 둘이 줄 섬: 앞의 것이 뜬 동안 뒤의 것이 기다린다
+	t._process(0.016)
+	assert_str(String(t.current.id)).is_equal("pair_candidate")
+	GameSettings.mark_tip_seen(&"summon_ready")  # 기다리는 사이 본 것이 됨
+	t._left = 0.0
+	t._process(0.016)
+	assert_bool(t.is_showing()).is_false()  # 줄에서 뽑았지만 건너뜀
+	GameSettings.tips_enabled = false
+	t.on_event(&"pair_candidate")
+	t._process(0.016)
+	assert_bool(t.is_showing()).is_false()
+
+
+func test_only_real_walls_carry_the_wall_tip() -> void:
+	for id in ["hansan/bamboo_wall", "gyeongbok/palisade", "chochungdo/vine_fence"]:
+		assert_str(String((load("res://data/enemies/draw/%s.tres" % id) as EnemyAttackData).tip_event)).is_equal("boss_wall")
+	for id in ["chochungdo/tadpoles", "manchuria/ring_riders"]:  # 호로 에워싸는 것은 벽이 아니다
+		assert_str(String((load("res://data/enemies/draw/%s.tres" % id) as EnemyAttackData).tip_event)).is_empty()
+
+
+func test_band_leaves_the_timer_and_other_top_bands_free() -> void:
+	var t := _tip()
+	var top := t.size.y * t.y_ratio - t.band_height * 0.5
+	assert_float(top).is_greater(280.0)  # 시계·처치 수(y 200 안쪽)와 짝 띠(0.2 ± 38)보다 아래
 
 
 func test_disabled_tips_never_show() -> void:
@@ -121,6 +153,8 @@ func test_hidden_during_pause_and_fades_out() -> void:
 
 
 func test_walk_signals_from_the_hero_reach_the_tip_in_a_real_run() -> void:
+	var saved := [GameSettings.title_seen, GameSettings.opening_seen, GameSettings.hero_picked, GameSettings.hero_id,
+		GameSettings.tutorial_enabled, GameSettings.tutorial_done]
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
 	GameSettings.hero_picked = true
@@ -139,5 +173,9 @@ func test_walk_signals_from_the_hero_reach_the_tip_in_a_real_run() -> void:
 	assert_bool(tip.is_showing()).is_true()
 	assert_str(String(tip.current.id)).is_equal("walk_filled")
 	main.queue_free()
-	GameSettings.hero_id = &"yi_sun_sin"
-	GameSettings.tutorial_enabled = true
+	GameSettings.title_seen = saved[0]
+	GameSettings.opening_seen = saved[1]
+	GameSettings.hero_picked = saved[2]
+	GameSettings.hero_id = saved[3]
+	GameSettings.tutorial_enabled = saved[4]
+	GameSettings.tutorial_done = saved[5]

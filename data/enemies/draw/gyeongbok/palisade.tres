@@ -20,3 +20,4 @@ spawn_count = 4
 spawn_gap = 150.0
 draw_name = "목책 세우기"
 draw_tags = PackedStringArray("wall")
+tip_event = &"boss_wall"
