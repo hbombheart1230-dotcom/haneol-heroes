@@ -10,6 +10,7 @@ const STAGE_ENEMIES := {
 }
 
 var _old_id: StringName
+var _old_hero: StringName
 var _old_path: String
 ## 이 시험이 띄운 main (판 시작 흐름이 고르기를 기다리며 트리를 멈춘다 — after_test에서 풀고 지운다).
 var _mains: Array[Node] = []
@@ -17,6 +18,7 @@ var _mains: Array[Node] = []
 
 func before_test() -> void:
 	_old_id = GameSettings.difficulty_id
+	_old_hero = GameSettings.hero_id
 	_old_path = GameSettings.settings_path
 	GameSettings.settings_path = GameSettings.test_path()
 
@@ -30,12 +32,14 @@ func after_test() -> void:
 			m.free()
 	_mains.clear()
 	GameSettings.difficulty_id = _old_id
+	GameSettings.hero_id = _old_hero
 	GameSettings.settings_path = _old_path
 	DirAccess.remove_absolute(GameSettings.test_path())
 
 
 func _main(id: StringName) -> Node:
 	GameSettings.difficulty_id = id
+	GameSettings.hero_id = &"yi_sun_sin"  # 기본 전장 한산의 주인: 다른 시험이 남긴 영웅이면 원정(사다리 덤 +1)이 된다
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(m)
 	_mains.append(m)
@@ -76,17 +80,21 @@ func test_normal_run_is_unchanged() -> void:
 func test_hell_run_turns_everything_on() -> void:
 	var m := _main(&"hell")
 	var sp: EnemySpawner = m.spawner
-	assert_int(sp.difficulty_level).is_equal(2)
+	var s := SmartsLadder.get_default().smarts(2, 0)  # 지옥 1칸 = 똑똑함 3 (사다리 2026-12-01)
+	assert_int(sp.difficulty_level).is_equal(s)
+	assert_int(sp.difficulty_mode).is_equal(2)
 	assert_object(sp.mid_traits).is_not_null()
 	assert_int(sp.mid_traits.count).is_equal(2)
 	var st: StageTheme = m.run_config.stage
 	assert_int(sp.boss_data.phases.size()).is_equal(st.boss.phases.size() + 1)  # 지옥 단계 하나 더
 	var e := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2.ZERO)
-	assert_int(e.difficulty_level).is_equal(2)
+	assert_int(e.difficulty_level).is_equal(s)
+	assert_int(e.difficulty_mode).is_equal(2)
 	assert_int(e.data.active_traits(e.difficulty_level).size()).is_equal(1)
 	var t := sp.spawn_one()  # 때맞춰 나오는 졸병 길에도 단계가 간다
 	assert_object(t).is_not_null()
-	assert_int(t.difficulty_level).is_equal(2)
+	assert_int(t.difficulty_level).is_equal(s)
+	assert_int(t.difficulty_mode).is_equal(2)
 
 
 func test_hard_run_gives_one_mid_trait_and_no_hell_phase() -> void:
