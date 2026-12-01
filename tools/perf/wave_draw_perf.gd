@@ -18,6 +18,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
+	if a.size() < 2:
+		a = PackedStringArray(["hansan_1592", "yi_sun_sin", "600"])  # 클라우드 scripts 입력은 인자를 못 준다
 	var secs := float(a[2]) if a.size() > 2 else 420.0
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()  # 실행마다 따로
 	ShotStage.skip_menus(StringName(a[0]), StringName(a[1]))
@@ -62,10 +64,10 @@ func _run() -> void:
 		if w.phase == WaveRunner.Phase.RUN:
 			_add("w%d" % (w.index + 1), (Time.get_ticks_msec() - t0) / 1000.0)
 	for l in PerfMark.log:
-		print(l)
+		print("[perfmark] " + l)
 	for k in _stats:
 		var s: Array = _stats[k]
-		print("WAVEDRAW %s secs %.1f draws_max %d draws_avg %d enemies_max %d formations_max %d" % [k, s[6] - s[5], s[2], roundi(s[1] / maxf(s[0], 1)), s[3], s[4]])
+		print("[wavedraw] %s secs %.1f draws_max %d draws_avg %d enemies_max %d formations_max %d" % [k, s[6] - s[5], s[2], roundi(s[1] / maxf(s[0], 1)), s[3], s[4]])
 	quit()
 
 
