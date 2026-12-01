@@ -80,6 +80,7 @@ invuln_full_hp_frac = 0.15
 
 [resource]
 script = ExtResource("1_feel")
+guard_invuln_time = 0.6
 hit_freeze = 0.05
 hit_freeze_heavy = 0.08
 heavy_damage = 20

@@ -241,6 +241,8 @@ extends Resource
 @export_group("적 제어 (우두머리 기술 넓히기)")
 ## 당기기·밀치기가 끝난 뒤 다른 적의 제어가 안 걸리는 시간(초, CcGuard).
 @export var cc_guard_time: float = 3.0
+## 막기(판 안 패, PlayerGuard)가 한 번 막은 뒤 무적(초): 닿아 있는 적이 매 프레임 다시 치지 않게.
+@export var guard_invuln_time: float = 0.6
 
 
 func reaction_data() -> HitReactionData:

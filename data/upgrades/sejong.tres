@@ -14,30 +14,30 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/star_fast.png" id="icon_star_fast"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_long.png" id="icon_sundial_long"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/sundial_dmg.png" id="icon_sundial_dmg"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/vitality.png" id="icon_vitality"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/guard.png" id="icon_vitality"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/letters.png" id="icon_letters"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/sejong/swift.png" id="icon_swift"]
 
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_starlit.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_noon.tres" id="syn_b"]
-[sub_resource type="Resource" id="Mod_jeong_dmg_0"]
+[sub_resource type="Resource" id="Mod_jeong_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"damage"
+property = &"hit_interval"
 op = 1
-value = 1.4
+value = 0.8
 
 [sub_resource type="Resource" id="Up_jeong_dmg"]
 script = ExtResource("2_up")
 id = &"jeong_dmg"
-title = "정음진 · 굳센 획"
-description = "글자 피해 +40%"
+title = "정음진 · 잦은 획"
+description = "글자가 더 자주 친다"
 icon = ExtResource("icon_jeong_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_dmg_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_jeong_wide_0"]
 script = ExtResource("3_mod")
@@ -93,23 +93,24 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_quick_0")])
 
-[sub_resource type="Resource" id="Mod_meteor_dmg_0"]
+[sub_resource type="Resource" id="Mod_meteor_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"damage"
-op = 1
-value = 1.4
+property = &"beats"
+op = 0
+value = 1.0
+scale_with = &"damage"
 
 [sub_resource type="Resource" id="Up_meteor_dmg"]
 script = ExtResource("2_up")
 id = &"meteor_dmg"
-title = "유성 · 무거운 별"
-description = "피해 +40%"
+title = "유성 · 거듭 별"
+description = "별이 한 번 더 떨어진다"
 icon = ExtResource("icon_meteor_dmg")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_meteor_dmg_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_meteor_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_meteor_wide_0"]
 script = ExtResource("3_mod")
@@ -147,23 +148,23 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_more_0")])
 
-[sub_resource type="Resource" id="Mod_star_dmg_0"]
+[sub_resource type="Resource" id="Mod_star_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"damage"
+property = &"line_width"
 op = 1
-value = 1.35
+value = 1.3
 
 [sub_resource type="Resource" id="Up_star_dmg"]
 script = ExtResource("2_up")
 id = &"star_dmg"
-title = "성좌진 · 밝은 별"
-description = "피해 +35%"
+title = "성좌진 · 굵은 별빛"
+description = "별빛 줄 폭 +30%"
 icon = ExtResource("icon_star_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_dmg_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_star_fast_0"]
 script = ExtResource("3_mod")
@@ -179,7 +180,7 @@ title = "성좌진 · 빠른 관측"
 description = "충전 시간 -25%"
 icon = ExtResource("icon_star_fast")
 color = Color(0.86, 0.68, 0.32, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_fast_0")])
 
@@ -201,66 +202,67 @@ max_stacks = 2
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0")])
 
-[sub_resource type="Resource" id="Mod_sundial_dmg_0"]
+[sub_resource type="Resource" id="Mod_sundial_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"counter"
-property = &"damage"
-op = 1
-value = 1.5
+property = &"freeze_time"
+op = 0
+value = 0.25
 
 [sub_resource type="Resource" id="Up_sundial_dmg"]
 script = ExtResource("2_up")
 id = &"sundial_dmg"
-title = "해시계 · 정오"
-description = "반격 피해 +50%"
+title = "해시계 · 짧은 멈춤"
+description = "느려진 적이 잠깐 멈춘다"
 icon = ExtResource("icon_sundial_dmg")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_dmg_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_dmg_v0")])
 
-[sub_resource type="Resource" id="Mod_vitality_0"]
+[sub_resource type="Resource" id="Mod_vitality_v0"]
 script = ExtResource("3_mod")
 target = &"hero"
-property = &"max_hp"
+property = &"guard_charges"
 op = 0
-value = 20.0
+value = 1.0
 
 [sub_resource type="Resource" id="Up_vitality"]
 script = ExtResource("2_up")
 id = &"vitality"
-title = "강건"
-description = "최대 체력 +20 (그만큼 회복)"
+title = "막기"
+description = "먹 고리가 공격을 한 번 막아 준다
+숨 고르기마다 다시 찬다"
 icon = ExtResource("icon_vitality")
 color = Color(0.72, 0.13, 0.1, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_vitality_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_vitality_v0")])
 
-[sub_resource type="Resource" id="Mod_letters_0"]
+[sub_resource type="Resource" id="Mod_letters_v0"]
 script = ExtResource("3_mod")
 target = &"attack"
-property = &"ranged_damage"
+property = &"melee_interval"
 op = 1
-value = 1.3
+value = 0.83
 
-[sub_resource type="Resource" id="Mod_letters_1"]
+[sub_resource type="Resource" id="Mod_letters_v1"]
 script = ExtResource("3_mod")
 target = &"attack"
-property = &"melee_damage"
+property = &"ranged_interval"
 op = 1
-value = 1.3
+value = 0.83
 
 [sub_resource type="Resource" id="Up_letters"]
 script = ExtResource("2_up")
 id = &"letters"
-title = "문자탄 · 또렷한 글자"
-description = "기본 공격 피해 +30%"
+title = "문자탄 · 빠른 글자"
+description = "기본 공격 속도 +20%"
 icon = ExtResource("icon_letters")
 color = Color(0.5, 0.5, 0.55, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_letters_0"), SubResource("Mod_letters_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_letters_v0"), SubResource("Mod_letters_v1")])
 
 [sub_resource type="Resource" id="Mod_swift_0"]
 script = ExtResource("3_mod")
@@ -276,7 +278,7 @@ title = "걸음"
 description = "이동 속도 +10%"
 icon = ExtResource("icon_swift")
 color = Color(0.3, 0.7, 0.4, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 0.8
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_swift_0")])
 

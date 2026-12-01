@@ -77,12 +77,14 @@ func _apply(ids: Array) -> HeroData:
 	return b.hero
 
 
-func test_jaw_card_adds_instead_of_multiplying() -> void:
-	var base := (_hero().kit.tap as CritterSkill).damage
+## 오래 사는 벌레 (옛 "날카로운 턱 물기 피해 +2", 숨은 % 대신 보이는 머묾, 2026-12-01): 겹칠 때마다 +1.5초, 피해는 그대로.
+func test_long_life_card_adds_seconds_not_damage() -> void:
+	var d := _hero().kit.tap as CritterSkill
 	var three := _apply(["critter_dmg", "critter_dmg", "critter_dmg"]).kit.tap as CritterSkill
 	var one := _apply(["critter_dmg"]).kit.tap as CritterSkill
-	assert_int(one.damage).is_equal(base + 2)  # 패 글 "물기 피해 +2"
-	assert_int(three.damage).is_equal(base + 3 * 2)  # 겹칠 때마다 +2 (곱 ×1.4³이 아니라)
+	assert_float(one.lifetime).is_equal_approx(d.lifetime + 1.5, 0.001)
+	assert_float(three.lifetime).is_equal_approx(d.lifetime + 4.5, 0.001)
+	assert_int(three.damage).is_equal(d.damage)
 
 
 func test_one_more_card_raises_the_cap_too() -> void:

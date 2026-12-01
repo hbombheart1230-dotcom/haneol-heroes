@@ -44,30 +44,25 @@ func test_values_follow_data_and_current_build() -> void:
 	var more := UpgradeReadout.lines(_up(b, &"pado_more"), b, 1)  # 정수 더하기
 	assert_str("%s → %s" % [more[0]["from"], more[0]["to"]]).is_equal("%d → %d" % [b.hero.kit.dash.hit_count, b.hero.kit.dash.hit_count + 1])
 	assert_str(more[1]["label"]).is_equal("폭")  # 연타 패도 기술 모습 단계를 올려 폭이 같이 커진다
-	var deep := UpgradeReadout.lines(_up(b, &"haeryong_deep"), b, 1)  # 1번 피해는 4타 마무리 실제 값
-	var dmg: int = b.hero.kit.tap.damage
-	var m: float = b.hero.kit.combo_finisher_mult
-	assert_str(deep[0]["from"]).is_equal(str(roundi(dmg * m)))
-	assert_str(deep[0]["to"]).is_equal(str(roundi(roundi(dmg * 1.4) * m)))
+	var deep := UpgradeReadout.lines(_up(b, &"haeryong_deep"), b, 1)  # 겹물결: 숨은 피해 % 대신 한 번 더 벤다
+	assert_str(deep[0]["label"]).is_equal("타수")
+	assert_str("%s → %s" % [deep[0]["from"], deep[0]["to"]]).is_equal("1 → 2")
 
 
-## 죽은 쿨타임 패를 바꾼 4타 마무리 피해 패 (순신·광개토): 마무리 배율을 올리고 패에는 마무리 한 번 피해.
-func test_finisher_cards_raise_the_fourth_hit() -> void:
+## 4타 마무리 패 (순신·광개토): 숨은 "마무리 피해 %" 대신 맞은 적이 더 멀리 날아간다 (사용자 2026-12-01).
+func test_finisher_cards_launch_farther() -> void:
 	for pair in [["yi_sun_sin", &"haeryong_finish"], ["gwanggaeto", &"quake_finish"]]:
 		var b := _build(pair[0])
 		var u := _up(b, pair[1])
 		assert_object(u).is_not_null()
-		var kit := b.hero.kit
-		var before := kit.combo_finisher_mult
-		var l := UpgradeReadout.lines(u, b, 1)
-		assert_int(l.size()).is_equal(1)
-		assert_str(l[0]["label"]).is_equal("마무리 피해")
-		assert_str(l[0]["from"]).is_equal(str(roundi(kit.tap.damage * before)))
+		var tap := b.hero.kit.tap
+		var before: float = tap.get(&"launch_px")
+		var mult := b.hero.kit.combo_finisher_mult
 		b.apply(u)
-		assert_float(kit.combo_finisher_mult).is_equal_approx(before * u.mods[0].value, 0.0001)
-		assert_float(u.mods[0].value).is_greater(1.0)
-		assert_int(kit.tap.vfx_level).is_equal(0)  # 판정·그림 크기는 건드리지 않는다
-		assert_bool(UpgradeEffect.useful(b, u)).is_true()
+		assert_float(b.hero.kit.combo_finisher_mult).is_equal_approx(mult, 0.0001)  # 피해 배율은 그대로
+		assert_float(before).is_greater(0.0)  # 0이면 ×1.4가 아무것도 안 한다
+		assert_float(tap.get(&"launch_px")).is_equal_approx(before * 1.4, 0.01)
+		assert_bool(UpgradeEffect.useful(_build(pair[0]), u)).is_true()
 
 
 func test_major_cards_fall_back_to_description() -> void:

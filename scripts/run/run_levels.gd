@@ -44,6 +44,9 @@ func _on_level_up(level: int) -> void:
 	if r.grants_stats(level) and b.hero.level_up:
 		b.apply(b.hero.level_up)
 	b.set_level_vfx(r.vfx_bonus(level))
+	if r.top_stage_level > 0 and level >= r.top_stage_level:
+		SkillGrowthData.top_open = true  # 판 안 경지 15부터 맨 위 단계 (판 시작에 GrowthApply가 다시 정한다)
+	_heal(main.player as Player, r.level_heal)
 	if Feedback.instance:
 		Feedback.instance.play(&"magic")
 		Feedback.instance.haptic(40, 0.6)
@@ -56,6 +59,9 @@ func plan_break(last: bool) -> int:
 	if r == null:
 		gains = []
 		return 1
+	var guard := (main.player as Node).get_node_or_null(PlayerGuard.NODE_NAME) as PlayerGuard if main.player else null
+	if guard:
+		guard.refill()  # 막기: 숨 고르기마다 다시 찬다
 	gains = r.plan(main.progress.pending, last)
 	main.progress.pending = maxi(main.progress.pending - LevelRules.used(gains), 0)
 	return gains.size()
@@ -70,3 +76,13 @@ func current_gain(fallback: int) -> int:
 func consume() -> void:
 	if not gains.is_empty():
 		gains.pop_front()
+
+
+## 경지 오름 회복: 최대 체력의 ratio만큼, 초록 숫자로 보인다.
+static func _heal(p: Player, ratio: float) -> void:
+	if p == null or p.health == null or ratio <= 0.0 or p.is_dead():
+		return
+	var n := maxi(roundi(p.health.max * ratio), 1)
+	p.health.heal(n)
+	if Feedback.instance and Feedback.instance.fx:
+		Feedback.instance.fx.add_label(p.global_position + Vector2(0, -90), "+%d" % n, Color(0.45, 0.9, 0.5))

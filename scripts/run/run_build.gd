@@ -27,6 +27,7 @@ func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack) -> voi
 		caster.apply_kit(hero.kit)
 	if attack:
 		attack.data = hero.attack
+	PlayerGuard.attach(player)
 
 
 func target_of(name: StringName) -> Object:
@@ -56,7 +57,10 @@ func apply(u: UpgradeDef) -> bool:
 			push_error("RunBuild: %s.%s 없음 (%s)" % [m.target, m.property, u.id])
 			ok = false
 			continue
-		obj.set(m.property, m.apply_to(obj.get(m.property)))
+		var before: Variant = obj.get(m.property)
+		obj.set(m.property, m.apply_to(before))
+		if m.scale_with != &"" and m.scale_with in obj:  # +1타: 나눠 치는 총 피해도 같이 (한 타 피해 그대로)
+			obj.set(m.scale_with, StatMod.scaled(obj.get(m.scale_with), maxf(float(before), 1.0), float(obj.get(m.property))))
 		touches_hero = touches_hero or m.target == &"hero"
 		if obj is SkillDef and not leveled.has(obj):  # 강화한 기술은 이펙트도 한 단계 화려하게
 			leveled[obj] = true

@@ -12,6 +12,10 @@ extends Resource
 @export var vfx_every: int = 2
 ## 레벨이 이만큼 오를 때마다 영웅 능력치 상승(HeroData.level_up)을 한 번 적용. 0이면 끔.
 @export var stats_every: int = 2
+## 경지 오를 때 최대 체력의 이 몫만큼 회복 (보이는 회복 숫자). 0이면 끔.
+@export var level_heal: float = 0.08
+## 이 경지부터 기술 맨 위 모습 단계(SkillGrowthData.top_open)를 연다 (판 안). 0이면 끔.
+@export var top_stage_level: int = 15
 
 @export_group("패 (숨 고르기에서 고르기)")
 ## 숨 고르기 한 번에 고르는 최대 횟수 (연달아 카드가 너무 많이 뜨지 않게).

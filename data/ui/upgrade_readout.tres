@@ -31,7 +31,20 @@ kinds = {
 &"slow_factor": &"slow",
 &"slow_time": &"long",
 &"stun_time": &"long",
-&"width": &"wide"
+&"width": &"wide",
+&"beats": &"more",
+&"launch_px": &"wide",
+&"radial_blades": &"more",
+&"crackle_hits": &"more",
+&"twinkle_hits": &"more",
+&"line_width": &"wide",
+&"squeeze_hits": &"more",
+&"freeze_time": &"long",
+&"guard_charges": &"tough",
+&"melee_interval": &"fast",
+&"ranged_interval": &"fast",
+&"hit_interval": &"fast",
+&"max_scale": &"wide"
 }
 default_kind = &"strong"
 kind_words = {
@@ -86,11 +99,25 @@ labels = {
 &"slow_factor": "적 빠르기",
 &"slow_time": "느려짐",
 &"stun_time": "기절",
-&"width": "폭"
+&"width": "폭",
+&"beats": "타수",
+&"launch_px": "날리는 거리",
+&"radial_blades": "칼날",
+&"crackle_hits": "지직임",
+&"twinkle_hits": "반짝임",
+&"line_width": "줄 폭",
+&"squeeze_hits": "조이는 횟수",
+&"freeze_time": "멈춤",
+&"guard_charges": "막기",
+&"melee_interval": "베기 간격",
+&"ranged_interval": "날림 간격",
+&"hit_interval": "치는 간격"
 }
 shared_labels = {
 &"melee_damage": "평타 피해",
-&"ranged_damage": "평타 피해"
+&"ranged_damage": "평타 피해",
+&"melee_interval": "평타 간격",
+&"ranged_interval": "평타 간격"
 }
-seconds = Array[StringName]([&"cooldown", &"counter_window", &"dash_recharge_time", &"duration", &"full_charge_time", &"lifetime", &"max_hold", &"slow_time", &"stun_time"])
+seconds = Array[StringName]([&"freeze_time", &"melee_interval", &"ranged_interval", &"hit_interval", &"cooldown", &"counter_window", &"dash_recharge_time", &"duration", &"full_charge_time", &"lifetime", &"max_hold", &"slow_time", &"stun_time"])
 percents = Array[StringName]([&"slow_factor"])
