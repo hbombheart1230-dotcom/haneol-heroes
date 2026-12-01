@@ -12,6 +12,8 @@ const LEVEL_NAMES := ["normal", "hard", "hell"]
 
 static var level: int = int(OS.get_environment("HH_SWEEP_LEVEL")) if OS.get_environment("HH_SWEEP_LEVEL") != "" else -1
 static var seed_count: int = int(OS.get_environment("HH_SWEEP_SEEDS")) if OS.get_environment("HH_SWEEP_SEEDS") != "" else 8
+## HH_SWEEP_SEED_FROM=n: 씨앗을 n번째부터 (한산은 한 프로세스 40판에서 종료 143 — 4판씩 두 번 나눠 돌린다).
+static var seed_from: int = int(OS.get_environment("HH_SWEEP_SEED_FROM")) if OS.get_environment("HH_SWEEP_SEED_FROM") != "" else 0
 ## 전장 id → 놓침 점 → 이김률 (같은 프로세스의 시험끼리 모은다).
 static var rates := {}
 
@@ -28,7 +30,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 	var wins := 0
 	var died: Array = []
 	var taken := 0
-	for s in LadderRun.ALL_SEEDS.slice(0, seed_count):
+	for s in LadderRun.ALL_SEEDS.slice(seed_from, seed_from + seed_count):
 		var r: Dictionary = await LadderRun.run(suite, s, miss, level, false, 0, false)
 		wins += 1 if r["won"] else 0
 		taken += LadderRun.taken(r)
@@ -66,5 +68,5 @@ static func report(stage: String) -> void:
 	for p in POINTS:
 		wr.append(got.get(p, 0.0))
 		curve.append("%.0f:%.0f%%" % [p * 100.0, float(got.get(p, 0.0)) * 100.0])
-	print("[miss50] %s %s: %s | curve %s | seeds %d, %s bot, grow %s" % [stage, LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
-		", ".join(curve), seed_count, "skilled" if SimSkilled.on else "plain", str(LadderRun.GROW)])
+	print("[miss50] %s %s: %s | curve %s | seeds %d from %d, %s bot, grow %s" % [stage, LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
+		", ".join(curve), seed_count, seed_from, "skilled" if SimSkilled.on else "plain", str(LadderRun.GROW)])
