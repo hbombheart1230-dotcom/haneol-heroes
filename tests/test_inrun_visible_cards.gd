@@ -72,6 +72,8 @@ func test_guard_blocks_once_and_refills() -> void:
 	var card: UpgradeDef = h.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"vitality")[0]
 	b.apply(card)
 	var g := p.get_node(PlayerGuard.NODE_NAME) as PlayerGuard
+	assert_int(g.z_index).is_equal(0)  # −1이면 바닥(Arena, z 0)에 가려 안 보인다 (검토 2026-12-01)
+	assert_int(g.get_index()).is_equal(0)  # 영웅의 첫 자식 = 몸 아래
 	g._sync()
 	assert_int(g.left).is_equal(1)
 	var full := p.health.current

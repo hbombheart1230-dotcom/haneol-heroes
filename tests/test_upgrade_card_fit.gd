@@ -115,10 +115,14 @@ func _lines_of(hero: String, id: StringName) -> Array[Dictionary]:
 ## 다르면 "베기 간격" / "날림 간격". 원거리 평타가 없는 영웅은 날림 간격을 뺀다.
 func test_melee_and_ranged_interval_lines() -> void:
 	for pair in [["yi_sun_sin", &"blade"], ["gwanggaeto", &"blade"], ["sejong", &"letters"], ["shin_saimdang", &"brush"]]:
+		var b := _build(pair[0])
+		var a := b.hero.attack
+		var two := not UpgradeReadout.unused(b, &"ranged_interval") and not is_equal_approx(a.melee_interval, a.ranged_interval)
 		var lines := _lines_of(pair[0], pair[1])
-		assert_int(lines.size()).override_failure_message(pair[0]).is_between(1, 2)
+		var names := lines.map(func(l: Dictionary) -> String: return l["label"])
+		if two:  # 날림도 쓰고 값이 다르면 각자 이름 두 줄
+			assert_array(names).override_failure_message(pair[0]).contains_exactly_in_any_order(["베기 간격", "날림 간격"])
+		else:  # 쓰지 않는 날림 간격은 빼거나 값이 같으면 공통 이름 한 줄
+			assert_array(names).override_failure_message(pair[0]).contains_exactly(["평타 간격"])
 		for l in lines:
-			assert_bool(["평타 간격", "베기 간격", "날림 간격"].has(l["label"])).override_failure_message(str(l)).is_true()
 			assert_float(String(l["to"]).to_float()).is_less(String(l["from"]).to_float())  # 간격이 짧아진다 = 빨라진다
-		if lines.size() == 1:  # 쓰지 않는 날림 간격은 빼고 한 줄 → 공통 이름
-			assert_str(lines[0]["label"]).is_equal("평타 간격")

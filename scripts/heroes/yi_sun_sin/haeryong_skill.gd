@@ -54,6 +54,8 @@ func _again(ctx: SkillContext, center: Vector2, delay: float) -> void:
 	tree.create_timer(delay, false).timeout.connect(func() -> void:
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
+		if ctx.player.global_position.distance_to(center) > radius * 3.0:
+			return  # 구역 넘기(ZoneHop.cancel_runs가 못 끊는 타이머) 뒤에는 옛 자리에서 베지 않는다
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(center, radius * 1.05, 0.3, fx_color)
