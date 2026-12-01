@@ -62,9 +62,11 @@ func apply(u: UpgradeDef) -> bool:
 		if m.scale_with != &"" and m.scale_with in obj:  # +1타: 나눠 치는 총 피해도 같이 (한 타 피해 그대로)
 			obj.set(m.scale_with, StatMod.scaled(obj.get(m.scale_with), maxf(float(before), 1.0), float(obj.get(m.property))))
 		touches_hero = touches_hero or m.target == &"hero"
-		if obj is SkillDef and not leveled.has(obj):  # 강화한 기술은 이펙트도 한 단계 화려하게
+		if obj is SkillDef and not leveled.has(obj):  # 강화한 기술은 이펙트도 한 단계 화려하게 (패 수로 3·4단계 문턱)
 			leveled[obj] = true
-			(obj as SkillDef).vfx_level += u.vfx_level_gain
+			var sk := obj as SkillDef
+			sk.set_meta(&"cards", cards_of(sk) + 1)
+			_set_raw(sk, raw_of(sk) + u.vfx_level_gain)
 	if touches_hero and player:
 		player.refresh_stats(old_max_hp)
 	picked[u.id] = int(picked.get(u.id, 0)) + 1
@@ -87,4 +89,19 @@ func set_level_vfx(bonus: int) -> void:
 	for slot in [&"tap", &"dash", &"charge", &"counter"]:
 		var sk := hero.kit.get(slot) as SkillDef
 		if sk:
-			sk.vfx_level = maxi(sk.vfx_level + d, 0)
+			_set_raw(sk, maxi(raw_of(sk) + d, 0))
+
+
+## 문턱 전 모습 단계 값 (경지·패로 쌓인 그대로). 처음엔 vfx_level.
+static func raw_of(sk: SkillDef) -> int:
+	return int(sk.get_meta(&"raw_vfx", sk.vfx_level))
+
+
+## 이번 판에 그 기술을 건드린 패 수 (3·4단계 문턱, SkillGrowthData.card_gate).
+static func cards_of(sk: SkillDef) -> int:
+	return int(sk.get_meta(&"cards", 0))
+
+
+func _set_raw(sk: SkillDef, raw: int) -> void:
+	sk.set_meta(&"raw_vfx", raw)
+	sk.vfx_level = SkillGrowthData.get_default().gated(raw, cards_of(sk))

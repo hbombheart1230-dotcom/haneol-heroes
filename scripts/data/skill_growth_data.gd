@@ -1,7 +1,9 @@
 class_name SkillGrowthData
 extends Resource
 ## 강화할수록 기술 모습이 단계적으로 커지고 화려해진다 (사용자: "초반엔 작게 나중엔 크고 화려하게").
-## 입력은 SkillDef.vfx_level 하나 (카드 한 장·레벨업 두 번마다 +1 등, 진행 방식이 바뀌어도 이 숫자만 오르면 된다).
+## 입력은 SkillDef.vfx_level 하나. 오르는 길: 그 기술 패 한 장마다 +vfx_level_gain(보통 1), 경지 2에 모든 기술 +1 뒤 2경지마다 +1 (LevelRules).
+## 경지 오름만으로는 2단계(금빛 고리, 1.0배)까지: 3단계(1.3배·컷인)·4단계(1.45배)는 그 기술 패를 card_gate장 골라야 열리고,
+## 4단계는 경지 15(top_open)도 필요하다 (사용자 '다', 2026-12-01). 막힌 몫은 RunBuild가 gated()로 자른다.
 ## vfx_level → 단계 (stage_from): 0 기본 · 1~2 · 3~5 · 6 이상 (판 흐름: 숨① 뒤 1단계, 숨② 뒤 2단계, 숨④ 뒤 최대 — docs/research/skill_growth.md). 단계마다 크기·입자·빛·겹·화면 상한.
 ## 판정은 SkillDef.growth가 켜진 기술, 그림 단계는 SkillVfxData.growth가 켜진 효과에 (켜지 않은 효과는 예전 level_size 방식).
 ## 판정도 같은 비율로 (사용자 결정: 보이는 대로 맞게, 성장이 손에도) — 발동 때 hit_props 수치를 size배 한 기술 사본 (scaled_def).
@@ -10,6 +12,8 @@ const PATH := "res://data/feel/skill_growth.tres"
 
 ## 이 vfx_level부터 그 단계 (오름차순, 첫 값 0).
 @export var stage_from: PackedInt32Array = PackedInt32Array([0, 1, 3, 6, 9])
+## 단계마다 그 기술 패를 몇 장 골라야 열리나 (stage_from과 같은 칸). 기본: 3단계 2장, 4단계 4장.
+@export var card_gate: PackedInt32Array = PackedInt32Array([0, 0, 0, 2, 4])
 ## 판정·그림 크기 배율 (기본 0.75는 tests/test_growth_sim.gd 근거). 기본은 지금보다 작게 시작한다.
 @export var size: PackedFloat32Array = PackedFloat32Array([0.75, 0.88, 1.0, 1.3, 1.45])
 ## 입자 수 배율, 빛 세기 배율, 밝기 배율.
@@ -128,3 +132,12 @@ func scaled_def(d: SkillDef) -> SkillDef:
 		if typeof(v) == TYPE_FLOAT and float(v) > 0.0:
 			c.set(n, float(v) * k)
 	return c
+
+
+## 패 문턱으로 자른 모습 단계 (순수): raw = 경지·패로 쌓인 값, cards = 그 기술에 고른 패 수.
+## 아직 못 연 단계의 바로 아래 값까지만.
+func gated(raw: int, cards: int) -> int:
+	for s in mini(stage_from.size(), card_gate.size()):
+		if cards < card_gate[s]:
+			return mini(raw, maxi(stage_from[s] - 1, 0))
+	return raw

@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_growth")
+card_gate = PackedInt32Array(0, 0, 0, 2, 4)
