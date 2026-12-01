@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 기술 모습 3·4단계 모양 (SkillStageLook · StageAccent · StageLookFx): 영웅마다 안 가·나, 기본 꺼짐.
+## 기술 모습 3·4단계 모양 (SkillStageLook · StageAccent · StageLookFx): 영웅마다 안 가·나, 고른 안은 data/feel/stage_look/<영웅>.tres pick.
 
 const HEROES := {
 	"yi_sun_sin": "res://data/vfx/skill/yi_sun_sin_haeryong.tres",
@@ -24,11 +24,20 @@ func _accent(from: int, pts: PackedVector2Array, size_k := 0.5, delay := 0.0, st
 	return a
 
 
-func test_every_hero_is_off_by_default_and_wired_to_its_skill_art() -> void:
+## 사용자가 고른 안 (2026-12-02, 아침 결정 4번 추천대로): 순신 가, 광개토 가, 세종 가, 사임당 나.
+const PICKED := {
+	"yi_sun_sin": SkillStageLook.Pick.A,
+	"gwanggaeto": SkillStageLook.Pick.A,
+	"sejong": SkillStageLook.Pick.A,
+	"shin_saimdang": SkillStageLook.Pick.B,
+}
+
+
+func test_every_hero_uses_the_user_pick_and_is_wired_to_its_skill_art() -> void:
 	for hero in HEROES:
 		var look := _look(hero)
 		assert_object(look).override_failure_message(hero).is_not_null()
-		assert_int(look.pick).override_failure_message("%s must stay off until the user picks" % hero).is_equal(SkillStageLook.Pick.OFF)
+		assert_int(look.pick).override_failure_message("%s pick must match the user's choice" % hero).is_equal(PICKED[hero])
 		var v := load(HEROES[hero]) as SkillVfxData
 		assert_bool(v.growth).is_true()
 		assert_str(v.stage_look.resource_path).is_equal(look.resource_path)
