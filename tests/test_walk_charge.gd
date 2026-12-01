@@ -81,3 +81,19 @@ func test_charged_strike_staggers_trash_but_not_bosses() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/skills/dash_auto_skill.gd")
 	assert_bool(src.contains("hit.stun(")).is_false()
 	assert_bool(src.contains("EnemyHits.is_armored(hit)")).is_true()
+
+
+## 처음 알려 주기 신호: 가득 찬 순간 한 번(다시 차면 또), 가득 찬 채 쓴 순간.
+func test_signals_for_first_time_tip() -> void:
+	var w := WalkCharge.new(_data())
+	var got := {"filled": 0, "spent": 0}
+	w.filled.connect(func() -> void: got["filled"] += 1)
+	w.spent_full.connect(func() -> void: got["spent"] += 1)
+	_run(w, 2.0, Vector2(380, 0))
+	assert_int(got["filled"]).is_equal(1)  # 가득 찬 채 더 걸어도 한 번
+	w.spend()
+	assert_int(got["spent"]).is_equal(1)
+	w.spend()  # 안 찼으면 신호 없음
+	assert_int(got["spent"]).is_equal(1)
+	_run(w, 1.1, Vector2(380, 0))
+	assert_int(got["filled"]).is_equal(2)
