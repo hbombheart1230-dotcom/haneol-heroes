@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 판을 여러 번 해도 메모리가 쌓이지 않는다 (2026-12-02, 폰에서 몇 판 뒤 튕김 의심). tests/run_cycle_mem_drive.gd를
+## 판을 여러 번 해도 메모리가 쌓이지 않는다 (2026-12-02, 폰에서 몇 판 뒤 튕김 의심). Godot을 하나 더 띄워 30초 — sim 줄(클라우드). tests/run_cycle_mem_drive.gd를
 ## 따로 띄운 Godot에서 돌린다 (장면을 정말 다시 불러오므로). 둘째 고리부터 마지막까지 고리당 늘어남 평균이 MAX_GROW_MB 아래.
 
 const DRIVE := "res://tests/run_cycle_mem_drive.gd"
