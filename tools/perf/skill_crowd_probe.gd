@@ -19,9 +19,10 @@ func _run() -> void:
 	for hero in heroes:
 		GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()  # 저장된 설정(마지막 영웅)에 덮이지 않게
 		GameSettings.hero_stages = {}  # 무대별 저장된 영웅(순신)에 덮이지 않게
-		ShotStage.skip_menus(&"hansan_1592", StringName(hero))
+		var stage: StringName = {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433", "shin_saimdang": &"chochungdo"}[hero]  # 영웅은 자기 무대에서만 바뀐다
+		ShotStage.skip_menus(stage, StringName(hero))
 		GameSettings.save_settings(GameSettings.settings_path)
-		var main: Node = await ShotStage.open(self, &"hansan_1592", StringName(hero))
+		var main: Node = await ShotStage.open(self, stage, StringName(hero))
 		await _wait(1.0)
 		var player := main.get_node("Player") as Player
 		player.grant_invulnerability(99999.0)
@@ -31,7 +32,7 @@ func _run() -> void:
 		var spot := ShotStage.brazier_spot(main) + Vector2(0, 200)
 		ShotStage.move_hero(main, spot)
 		for slot in SLOTS:
-			for mode in ["base", "hi", "hi2", "lo"]:  # hi = 처음 냄, hi2 = 같은 영웅·같은 기술 두 번째 (첫 사용 비용과 가르기)
+			for mode in ["base", "hi", "hi2"]:  # hi = 처음 냄, hi2 = 같은 영웅·같은 기술 두 번째 (첫 사용 비용과 가르기)
 				await _crowd(spawner, spot, n, mode)
 				await _wait(0.6)
 				caster.reset_cooldown(slot)
