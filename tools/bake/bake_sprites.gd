@@ -15,6 +15,9 @@ var _pivot: Node3D
 var _post: SubViewport
 var _skel: Skeleton3D
 var _cam: Camera3D
+## 밝기 맞추기(작업의 "target_value", 전장 굽기 모양)가 세기를 고치는 빛.
+var _sun: DirectionalLight3D
+var _env: Environment
 ## 지금 칸이 바라보는 방향(라디안, 동작별 yaw를 더하기 전). 무기 끝 찾기는 이 방향으로 걷는다.
 var _face := 0.0
 
@@ -30,7 +33,7 @@ func _bake_all() -> void:
 			only = arg.substr(7)
 	for job in _all_jobs():
 		if only == "" or job["name"] == only:
-			await _bake(job)
+			await _bake(BakeGrade.resolve(job))  # "grade"가 있으면 전장 굽기 모양을 깐다
 	print("BAKE DONE")
 	quit()
 
@@ -88,6 +91,7 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	sun.light_energy = float(light.get("key", 1.2))
 	sun.light_color = Color(light.get("key_color", "#ffffff"))
 	world.add_child(sun)
+	_sun = sun
 	var rim_energy := float(light.get("rim", 0.0))
 	if rim_energy > 0.0:
 		var rim := DirectionalLight3D.new()
@@ -98,9 +102,10 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color(0.9, 0.88, 0.85)
+	env.environment.ambient_light_color = Color(light.get("ambient_color", "#e6e0d9"))  # 기본 = 예전 (0.9, 0.88, 0.85)
 	env.environment.ambient_light_energy = float(light.get("ambient", 0.6))
 	world.add_child(env)
+	_env = env.environment
 	_pivot = Node3D.new()
 	world.add_child(_pivot)
 	var model: Node3D = (load(job["model"]) as PackedScene).instantiate()
@@ -185,6 +190,8 @@ func _bake(job: Dictionary) -> void:
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var meta: Array = []
+	if job.has("target_value"):
+		await _match_value(job, ap)
 	for anim in job["anims"]:
 		if anim.get("live3d_only", false):  # 3D에서만 쓰는 동작 (예: 대장 사망 — 넘어지지 않아 그림이 나올 일이 없다)
 			continue
@@ -227,10 +234,39 @@ func _bake(job: Dictionary) -> void:
 		meta.append({"key": anim["key"], "png": png, "frames": frames, "fps": float(anim["fps"]), "loop": anim["loop"],
 			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips})
 		print("baked ", png)
+		if job.has("grade") and meta.size() == 1:  # 첫 동작(보통 idle) 시트로 검사
+			_check_grade(job, sheet)
 	_write_set(job["name"], out_dir, meta, FRAME)
 	_vp.queue_free()
 	if _post:
 		_post.queue_free()
+
+
+## 밝기 맞추기: 첫 동작 첫 칸(앞모습)을 그려 재고, 평균 밝기가 목표가 되게 주광·주변광 세기를 한 번 고친다.
+func _match_value(job: Dictionary, ap: AnimationPlayer) -> void:
+	var anim: Dictionary = job["anims"][0]
+	var src := find_anim(ap, anim["src"], true) if not anim.has("from") else ""
+	if src != "":
+		ap.play(src)
+		ap.seek(BakeTip.window(anim, ap.get_animation(src).length).x, true)
+		ap.pause()
+	_pivot.rotation.y = 0.0
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	var now: float = BakeGrade.stats((_post if _post else _vp).get_texture().get_image())["value"]
+	var k := BakeGrade.exposure_k(float(job["target_value"]), now)
+	_sun.light_energy *= k
+	_env.ambient_light_energy *= k
+	print("[grade] %s 밝기 %.3f → 빛 x%.2f" % [job["name"], now, k])
+
+
+## 굽고 나서 검사 (plan.md): 벗어나면 알린다 (굽기는 멈추지 않음).
+func _check_grade(job: Dictionary, sheet: Image) -> void:
+	var st := BakeGrade.stats(sheet, 3)
+	var bad := BakeGrade.problems(st)
+	print("[grade] %s 밝기 %.2f 채도 %.2f 빨강 %.1f%%" % [job["name"], st["value"], st["sat"], st["red"] * 100.0])
+	for b in bad:
+		push_warning("[grade] %s: %s" % [job["name"], b])
 
 
 ## 무기 끝 (칸 가운데 기준 px): 오른손에서 모델 앞쪽(+Z)으로 걸어 마지막 불투명 픽셀.
