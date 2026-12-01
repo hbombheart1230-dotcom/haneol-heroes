@@ -79,6 +79,9 @@ elite_last = false
 formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
 formation_after = PackedInt32Array(8, 26, 44)
 
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+smarts_formation_after = PackedInt32Array(20)
+smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy")])
@@ -86,6 +89,9 @@ first_count = 14
 max_alive = 14
 elite_last = false
 
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+smarts_formation_after = PackedInt32Array(12)
+smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_captain")])
@@ -93,6 +99,9 @@ first_count = 14
 max_alive = 14
 elite_last = false
 
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+smarts_formation_after = PackedInt32Array(12)
+smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Waves"]
 script = ExtResource("w_set")
 waves = Array[ExtResource("w_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5"), SubResource("Wave_6")])

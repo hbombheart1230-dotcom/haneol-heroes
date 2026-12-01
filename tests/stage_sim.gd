@@ -23,10 +23,24 @@ var hazards: StageHazards
 var _before: Array = []
 ## true가 되면 물결 돌리기를 멈춘다 (성장 스냅숏: 중간 보스 등장 순간 등).
 var stop_now := false
+## 내닫는 봇 (걷기 이득 재기, tests/test_walk_dash_sim.gd): 내닫기가 가득 차 있고 가장 가까운 적이 이 거리 안이면
+## 그쪽으로 내닫아 친다 (하나는 피하기용으로 남긴다). false = 걷는 봇 (피할 때만 내닫음, 예전 그대로).
+var dash_attack := false
+## 내닫기만 마구 쓰는 봇 (dash_attack과 함께): 가득 찰 때를 기다리지 않고 하나라도 있으면 내닫는다 (걷는 틈이 거의 없음).
+var dash_spam := false
+var dash_attack_range := Vector2(130.0, 320.0)
 
 
 static func hero_of(st: StageTheme) -> String:
 	return "res://data/heroes/%s.tres" % HEROES.get(st.hero_hint, HEROES["순신"])[0]
+
+
+## 전장의 지도 차례 (RunPick.step_of, 영웅 넷의 캠페인에서).
+static func map_step_of(st: StageTheme) -> int:
+	var hs: Array = []
+	for v: Array in HEROES.values():
+		hs.append(load("res://data/heroes/%s.tres" % v[0]))
+	return RunPick.step_of(hs, st.id)
 
 
 ## 물리 프레임 하나를 기다린 뒤 판을 꾸린다 (await 필요). 이어서 run_waves를 await 없이 부른다.
@@ -34,6 +48,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 	stage = st
 	var h: Array = HEROES.get(st.hero_hint, HEROES["순신"])
 	use_hero(hero_of(st), h[1], h[2])
+	map_step = map_step_of(st)  # 게임 StageApply와 같은 지도 차례 (똑똑함 덤)
 	_before = suite.get_children()
 	await setup(null, s)
 	obstacles = Obstacles.new()
@@ -104,9 +119,11 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		var hz := false if evading else _dodge_hazard()
 		if not evading and not hz:
 			_approach(near)
+			_dash_attack(near)
 		var charging := charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
+		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
 		tap_t -= DT
 		if near and not charging and tap_t <= 0.0 and player.global_position.distance_to(near.global_position) <= tap_range:
 			tap_t = TAP_GAP
@@ -126,6 +143,7 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		res["stall"] = maxf(res["stall"], stall)
 		ctr.tick_hero(player, DT)
 		ctr.tick_kills(_spawned - spawner.alive_count(), DT)
+		_count_walk(res)
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
@@ -134,6 +152,7 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 	res["lost"] = player.is_dead()
 	res["damage"] = player.health.max - player.health.current
 	res["spawned"] = _spawned
+	res["kills"] = _spawned - spawner.alive_count()
 	return res
 
 
@@ -220,6 +239,24 @@ func _approach(e: Enemy) -> void:
 	else:
 		player.set_move_input(Vector2.ZERO)
 		player.facing = to.normalized()
+
+
+## 걷기·내닫기 셈 (걷기 이득 재기): 걷는 시간(입력 있고 최고 속도의 10% 넘게, 내닫는 중 아님), 내닫기 수(시작 순간).
+func _count_walk(res: Dictionary) -> void:
+	var dashing := player.is_dashing()
+	if not dashing and player.walk_velocity().length() > player.move_speed * 0.1:
+		res["walk_t"] = float(res.get("walk_t", 0.0)) + DT
+	if dashing and not bool(res.get("_was_dash", false)):
+		res["dashes"] = int(res.get("dashes", 0)) + 1
+	res["_was_dash"] = dashing
+
+
+func _dash_attack(e: Enemy) -> void:
+	if not dash_attack or e == null or player.is_dashing() or not (player.dash.can_consume() if dash_spam else player.dash.is_full()):
+		return
+	var to := e.global_position - player.global_position
+	if to.length() >= dash_attack_range.x and to.length() <= dash_attack_range.y:
+		player.request_dash(to.normalized())
 
 
 ## 결과 한 줄 (로그용).

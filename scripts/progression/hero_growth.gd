@@ -42,6 +42,8 @@ func skill_start(n: int) -> int:
 
 
 func top_stage_open(n: int) -> bool:
+	if data.top_stage_from_points >= 0:
+		return _n(n) >= data.top_stage_from_points
 	return skill_start(n) >= data.top_stage_from_start
 
 

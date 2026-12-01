@@ -107,8 +107,12 @@ static func after_spawn(e: Enemy, traits: Array[MidBossTraitData]) -> void:
 	var names := PackedStringArray()
 	for t in traits:
 		names.append(t.label)
-		if t.drum_volley and e.get_node_or_null("DrumVolley") == null:
-			DrumVolley.attach(e, t.drum_volley)
+		if t.drum_volley:  # 보통에서 이미 치는 북(EnemyData.drum_volley)이 있으면 성질의 박자로 바꾼다 (잡몹도 함께 덤빔)
+			var dv := e.get_node_or_null("DrumVolley") as DrumVolley
+			if dv:
+				dv.data = t.drum_volley
+			else:
+				DrumVolley.attach(e, t.drum_volley)
 		if t.poise_mult != 1.0 and e.poise:  # 버티기: 정예는 갑옷, 우두머리 급은 휘청 막대 (EnemyPoise가 등급에 따라 하나만 쓴다)
 			e.poise.armor_max *= t.poise_mult
 			e.poise.armor *= t.poise_mult

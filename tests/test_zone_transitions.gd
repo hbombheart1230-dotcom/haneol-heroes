@@ -71,3 +71,17 @@ func test_manchuria_zones_differ_in_colour_and_no_red_wash() -> void:
 		assert_bool(z.wash.r > 0.8 and z.wash.g < 0.35 and z.wash.b < 0.35).is_false()  # 붉은 인주 금지
 	assert_int(seen.size()).is_equal(3)
 	assert_float(MAN.zones[2].wash.b).is_greater(MAN.zones[2].wash.g)  # 본진은 짙은 보라
+
+
+## 착지 충격 L3 (시험판 9 "넘어갈 때 밋밋 — 충격파·카메라", 사용자 결정): 네 전장 모두 먹 충격파 + 줌 펀치 + 흔들림·멈춤.
+func test_every_stage_landing_has_shock_and_zoom_punch() -> void:
+	for s in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
+		var f := _feel(s) if _feel(s) else ZoneHop.DEFAULT_FEEL
+		var fx := f.fx
+		assert_object(fx).override_failure_message(s).is_not_null()
+		assert_object(fx.land_shock_vfx).override_failure_message(s).is_not_null()
+		assert_float(fx.land_zoom_punch).override_failure_message(s).is_equal_approx(1.18, 0.001)
+		assert_float(fx.land_stop).override_failure_message(s).is_equal_approx(0.12, 0.001)
+		assert_float(fx.land_trauma).override_failure_message(s).is_equal_approx(0.55, 0.001)
+		var c := fx.land_shock_vfx.color
+		assert_bool(c.r > 0.8 and c.g < 0.35 and c.b < 0.35).override_failure_message(s).is_false()  # 붉은색 아님 (적 예고 전용)

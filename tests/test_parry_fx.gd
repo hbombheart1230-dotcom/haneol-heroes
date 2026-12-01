@@ -17,7 +17,12 @@ func test_active_feel_loads_and_adds_only_visuals() -> void:
 	var d := ParryFeelData.get_default()
 	assert_int(d.spark_count).is_greater(0)  # 추천: 튕김 불꽃
 	assert_float(d.spark_time).is_between(0.3, 0.6)  # 기준 약 0.45초
-	assert_float(d.stagger_radius).is_equal(0.0)  # 추천은 적 행동을 안 건드림
+	# 반격하는 순간 K1+K2 (사용자 2026-12-01, Ronin 막는 순간 기준): 둘레 적 휘청 + 한지색 화면 번쩍. 예전 '적 행동 안 건드림'을 바꿈.
+	assert_float(d.stagger_radius).is_equal_approx(180.0, 0.001)
+	assert_float(d.stagger_time).is_equal_approx(0.45, 0.001)
+	assert_float(d.screen_flash_alpha).is_equal_approx(0.35, 0.001)
+	assert_float(d.screen_flash_hold).is_equal_approx(0.15, 0.001)
+	assert_float(d.screen_flash_fade).is_equal_approx(0.3, 0.001)
 	assert_float(d.slash_len).is_greater(0.0)  # 한칼도 켜짐 (사용자 결정 12-01)
 	assert_float(d.slash_time).is_between(0.3, 0.7)  # 한칼 기준 약 0.5초
 
@@ -33,18 +38,65 @@ func test_comparison_presets_load_and_none_is_all_zero() -> void:
 	assert_float(z.stagger_radius).is_equal(0.0)
 
 
-func test_stagger_stuns_only_enemies_inside_the_radius() -> void:
-	var near := _enemy_at(Vector2(100, 0))
-	var far := _enemy_at(Vector2(900, 0))
-	assert_int(ParryFx.stagger_near(get_tree(), Vector2.ZERO, 280.0, 0.7)).is_equal(1)
-	assert_bool(near.is_stunned()).is_true()
-	assert_bool(far.is_stunned()).is_false()
+func _enemy_of(path: String, pos: Vector2) -> Enemy:
+	var e: Enemy = auto_free(ENEMY.instantiate())
+	e.data = load(path)
+	add_child(e)
+	e.global_position = pos
+	return e
+
+
+## 회피 성공 휘청은 전투 쪽 (EnemyHits.parry_near, Codex d51d8d9e): 반경 안 잡몹만 경직, 먼 적·우두머리는 그대로.
+func test_parry_stagger_hits_trash_in_radius_not_bosses() -> void:
+	var near := _enemy_of("res://data/enemies/waegun_soldier.tres", Vector2(100, 0))
+	var far := _enemy_of("res://data/enemies/waegun_soldier.tres", Vector2(900, 0))
+	var boss := _enemy_of("res://data/enemies/waegun_commander.tres", Vector2(0, 100))
+	var n := EnemyHits.parry_near([near, far, boss], Vector2.ZERO, 280.0, 0.45)
+	assert_int(n).is_equal(1)
+	assert_bool(near.reaction.is_staggered()).is_true()
+	assert_bool(far.reaction.is_staggered()).is_false()
+	assert_bool(boss.is_stunned()).is_false()  # 우두머리는 자세·면역 규칙 그대로 (회피마다 멈추지 않음)
+	assert_bool(boss.reaction == null or not boss.reaction.is_staggered()).is_true()
+	if boss.reaction:  # 묶지 않고 그림만 움찔 (메인 결정)
+		assert_bool(boss.reaction.squash_mult() != Vector2.ONE or boss.reaction._age == 0.0).is_true()
+
+
+## 빠른 연속 회피로 잡몹을 계속 묶지 못한다: 같은 적은 stagger_cooldown(1.5초) 안에 다시 안 걸림 (시뮬 시계 EnemyAttack.clock).
+func test_same_enemy_waits_the_cooldown_before_staggering_again() -> void:
+	var e := _enemy_of("res://data/enemies/waegun_soldier.tres", Vector2(50, 0))
+	var t := [10.0]
+	EnemyAttack.clock = func() -> float: return t[0]
+	assert_float(ParryFeelData.get_default().stagger_cooldown).is_equal_approx(1.5, 0.001)
+	assert_bool(EnemyHits.parry_stagger(e, 0.45, 1.5)).is_true()
+	for k in 120:  # 경직(0.45)과 그 뒤 다시 안 걸리는 쉼(stagger_guard 0.6)까지 다 풀림 — 쿨만 남는다
+		e.reaction.tick(1.0 / 60.0)
+	t[0] = 11.0  # 1초 뒤: 쿨 안
+	assert_bool(EnemyHits.parry_stagger(e, 0.45, 1.5)).is_false()
+	t[0] = 11.6  # 1.6초 뒤: 다시 걸림
+	assert_bool(EnemyHits.parry_stagger(e, 0.45, 1.5)).is_true()
+	EnemyAttack.clock = Callable()
+
+
+## 연결: 회피 성공(Player.evaded) → SkillCaster.on_evade가 둘레 잡몹을 휘청 (연출 없는 시뮬에도 들어간다).
+func test_skill_caster_on_evade_staggers_nearby_trash() -> void:
+	var e := _enemy_of("res://data/enemies/waegun_soldier.tres", Vector2(60, 0))
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	var c: SkillCaster = auto_free(SkillCaster.new())
+	c.player = p
+	c.enemy_source = func() -> Array: return [e]
+	c.on_evade()
+	assert_bool(e.reaction.is_staggered()).is_true()
 
 
 func test_effects_without_feedback_do_nothing() -> void:
 	ParryFx.on_evade(null, ParryFeelData.new())
 	ParryFx.on_counter(null, ParryFeelData.new())
-	assert_int(ParryFx.stagger_near(null, Vector2.ZERO, 100.0, 1.0)).is_equal(0)
+	assert_int(EnemyHits.parry_near([], Vector2.ZERO, 100.0, 1.0)).is_equal(0)
 
 
 func _feedback_with_player() -> Array:
@@ -70,6 +122,7 @@ func _feedback_with_player() -> Array:
 func after_test() -> void:
 	GameTime.reset()
 	Feedback.instance = null
+	EnemyAttack.clock = Callable()  # 시계를 바꾼 시험이 실패해도 남지 않게
 
 
 func test_evade_spark_runs_for_real_and_stays_under_the_fx_cap() -> void:
@@ -160,3 +213,51 @@ func test_slash_direction_falls_back_to_right_when_the_enemy_is_on_top_of_the_he
 	var dir: Vector2 = ParryFx._toward_nearest(get_tree(), Vector2(50, 50))
 	assert_vector(dir).is_equal(Vector2.RIGHT)  # 방향 0이면 오른쪽
 	assert_object(e).is_not_null()
+
+
+## 화면 번쩍: 기본값은 꺼짐, 켜면 한지색 판이 바로 진해졌다가 머문 뒤 걷힌다 (붉은색 아님, Ink.SEAL은 적 위험 전용).
+func test_screen_flash_off_by_default_and_hanji_when_on() -> void:
+	assert_float(ParryFeelData.new().screen_flash_alpha).is_equal(0.0)
+	var a := _feedback_with_player()
+	var f: Feedback = a[0]
+	var d := ParryFeelData.new()
+	d.screen_flash_alpha = 0.35
+	var tw := ParryFx.flash(f, d)
+	var rect := ImpactFx.flash_rect(f)
+	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)
+	assert_bool(rect.color.r > 0.8 and rect.color.g < 0.35 and rect.color.b < 0.35).is_false()
+	tw.custom_step(0.1)  # 머무는 동안은 그대로
+	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)
+	tw.custom_step(0.4)  # 머묾 0.15 + 걷힘 0.3 지나면 다 걷힘 (타이머 대신 트윈을 밀어 본다: 시험 도구 시간에 안 기댐)
+	assert_float(rect.modulate.a).is_less(0.05)
+
+
+## 공용 번짐 막: 새 번쩍이 앞 트윈을 죽인다 (옛 걷힘이 새 번쩍을 줄이지 않게), 구역 넘기·판 끝에서 바로 지운다.
+func test_shared_flash_restarts_and_clears() -> void:
+	var a := _feedback_with_player()
+	var f: Feedback = a[0]
+	var first := ImpactFx.flash(f, Color.WHITE, 0.5, 0.0, 0.3)
+	first.custom_step(0.2)
+	var second := ImpactFx.flash(f, Color.WHITE, 0.35, 0.15, 0.3)
+	assert_bool(first.is_valid()).is_false()
+	var rect := ImpactFx.flash_rect(f)
+	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)
+	second.custom_step(0.1)
+	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)
+	ImpactFx.clear_flash(f)
+	assert_float(rect.modulate.a).is_equal(0.0)
+	assert_bool(second.is_valid()).is_false()
+
+
+## 우선순위: 보스 끝 번쩍이 걷히는 중엔 회피 번쩍이 덮지 않는다, 끝난 뒤엔 다시 걸린다.
+func test_finale_flash_is_not_cut_by_a_parry_flash() -> void:
+	var a := _feedback_with_player()
+	var f: Feedback = a[0]
+	var fin := ImpactFx.flash(f, Color.WHITE, 0.8, 0.0, 0.6, ImpactFx.FLASH_FINALE)
+	var rect := ImpactFx.flash_rect(f)
+	assert_object(ImpactFx.flash(f, Color.WHITE, 0.35, 0.15, 0.3, ImpactFx.FLASH_PARRY)).is_null()
+	assert_bool(fin.is_valid()).is_true()
+	assert_float(rect.modulate.a).is_equal_approx(0.8, 0.001)
+	fin.custom_step(0.7)  # 끝 번쩍이 다 걷힘
+	assert_object(ImpactFx.flash(f, Color.WHITE, 0.35, 0.15, 0.3, ImpactFx.FLASH_PARRY)).is_not_null()
+	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)

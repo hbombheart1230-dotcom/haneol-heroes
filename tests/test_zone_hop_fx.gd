@@ -31,8 +31,10 @@ func test_data_is_attached_and_readable_on_dark_decks() -> void:
 	assert_object(d.takeoff_puff_vfx).is_not_null()
 	assert_object(d.splash_vfx).is_not_null()
 	assert_bool(d.land_sfx.has("gugak_buk")).is_true()  # 국악 한 타는 북 (꽹과리 아님)
-	assert_float(d.land_trauma).is_less_equal(0.4)  # 약하게
-	assert_float(d.land_stop).is_less_equal(0.08)
+	# 착지 L3 (사용자 결정 2026-12-01 "넘어갈 때 밋밋 — 충격파·카메라 흔들기"): 11-27의 '약하게'(≤0.4·≤0.08)를 바꿈.
+	# 그래도 끝없이 세지지 않게 상한은 둔다 (마무리 흔들림 상한 trauma_cap 0.55, 멈춤은 이름 붙은 순간 0.12).
+	assert_float(d.land_trauma).is_less_equal(0.55)
+	assert_float(d.land_stop).is_less_equal(0.12)
 
 
 func test_takeoff_air_and_land_fire() -> void:
@@ -52,3 +54,28 @@ func test_takeoff_air_and_land_fire() -> void:
 	assert_bool(GameTime.is_stopped()).is_true()
 	assert_float(f.trauma).is_greater(0.0)
 	GameSettings.haptics_enabled = was
+
+
+## 착지 멈춤은 멈춤 끔(SkillCaster.hit_stop_enabled, 설정·시뮬)을 따른다 (Codex befc640f).
+func test_land_stop_respects_hit_stop_off() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/world/zone_hop_fx.gd")
+	assert_bool(src.contains("SkillCaster.hit_stop_on_for(tree, fb.player)")).is_true()
+
+
+## 결과·구역 넘기에서 줌을 기준으로 되돌리고 트윈을 죽인다.
+func test_clear_zoom_restores_base_and_kills_tween() -> void:
+	var f := _feedback()
+	var cam: Camera2D = f.camera
+	cam.zoom = Vector2.ONE
+	cam.set_meta(&"base_zoom", Vector2.ONE)
+	var tw := cam.create_tween().set_ignore_time_scale(true)
+	tw.tween_property(cam, "zoom", Vector2.ONE * 1.18, 0.5)
+	cam.set_meta(&"zoom_tween", tw)
+	tw.custom_step(0.25)
+	assert_float(cam.zoom.x).is_greater(1.0)
+	ZoneHopFx.clear_zoom(f)
+	assert_float(cam.zoom.x).is_equal_approx(1.0, 0.0001)
+	assert_bool(tw.is_valid()).is_false()
+	var main_src := FileAccess.get_file_as_string("res://scripts/game/main.gd")
+	assert_bool(main_src.contains("ZoneHopFx.clear_zoom(Feedback.instance)")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/world/zone_hop.gd").contains("ZoneHopFx.clear_zoom")).is_true()

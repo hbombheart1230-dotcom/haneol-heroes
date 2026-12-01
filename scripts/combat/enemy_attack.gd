@@ -25,6 +25,8 @@ var _pattern_index: int = 0
 var state: State = State.READY
 var target_point: Vector2 = Vector2.ZERO
 ## 사격(SHOOT) 조준 방향과 출발점.
+## 빠져나가도 회피가 아닌 자리 (pos) -> bool: 함께 깔린 빠질 길 막기 띠 (BossMark.spawn이 넣는다). 비면 없음.
+var escape_blocked: Callable
 var aim_dir: Vector2 = Vector2.RIGHT
 var aim_origin: Vector2 = Vector2.ZERO
 var _timer: float = 0.0
@@ -46,6 +48,9 @@ var guard_next: bool = false
 var pick_by_range: bool = false
 ## 보스: 비어 있지 않으면 이 함수(자기 위치) → true일 때만 예고를 시작한다 (화면 안에서만).
 var start_check: Callable
+## 참이면 지금은 스스로 예고를 시작하지 않는다 (박자 맞춰 쏘는 정예: 북잡이가 북 치는 동안, DrumVolley.strike가 겨눔을 연다).
+## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
+var beat_hold: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
 ## 이어치기 대기 중 (거리 검사 없이 나간다).
@@ -69,6 +74,11 @@ var lead_min_windup: float = 0.0
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
 	data = p_data
 	_cooldown = initial_cooldown
+
+
+## 이어치기 다음 타 차례인지 (READY여도 조합이 안 끝났다 — BossFrenzy가 공격 목록 갈아 끼우기를 기다린다).
+func is_chaining() -> bool:
+	return _chained
 
 
 func set_patterns(p_patterns: Array) -> void:
@@ -136,6 +146,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		if on_first_use.is_valid():
 			on_first_use.call(data)
 	_windup_total = _timer
+	escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
 	target_point = player.global_position
 	if lead_k > 0.0 and not is_shoot() and data.windup >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
 		target_point += (player.velocity * data.windup * lead_k).limit_length(lead_max)
@@ -160,6 +171,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			if player and not player.is_dead() and _cooldown <= 0.0 and hold_left <= 0.0 \
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
+					and (not beat_hold.is_valid() or not bool(beat_hold.call())) \
 					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
 				begin_windup(self_pos, player)
 		State.WINDUP:
@@ -206,7 +218,7 @@ func _check_escape(player: Player) -> void:
 	if _evaded or player == null or player.is_dead():
 		return
 	var inside := contains(player.global_position)
-	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))):
+	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))) 			and not _into_block(player):
 		_evaded = true
 		player.register_evade()
 	_was_inside = inside
@@ -222,12 +234,21 @@ func strike(player: Player) -> Result:
 	if inside and player.is_dashing():
 		player.register_evade()
 		return Result.EVADED
-	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()):
+	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()) and not _into_block(player):
 		player.register_evade()
 		return Result.EVADED
 	if inside:
 		return Result.HIT if player.apply_hit(data.damage) else Result.MISSED
 	return Result.MISSED
+
+
+## 이 예고와 함께 깔린 다른 예고(빠질 길 막기 BossMark) 안으로 내닫았는지: 그러면 빠져나간 것이 아니다 (회피·회피 무적 없음).
+## escape_blocked는 표시를 깐 쪽이 넣는다 (BossMark.spawn), 내닫기가 내려앉을 자리로 본다.
+func _into_block(player: Player) -> bool:
+	if not escape_blocked.is_valid():
+		return false
+	var land := player.dash_start_position() + player.get_dash_direction() * PlayerDash.reach_now(player)  # 끝 미끄러짐·뒤로 빠지기 배수까지
+	return bool(escape_blocked.call(land))
 
 
 ## 예고 영역 안인지 (모양별).

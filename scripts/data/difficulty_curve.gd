@@ -1,7 +1,8 @@
 class_name DifficultyCurve
 extends Resource
-## 난이도 곡선 (data/difficulty/curve.tres): 영웅이 무대 순서에서 몇 번째 전장인지(단계)에 따라 적을 강하게.
-## 단계 0 = 그 영웅의 첫 전장. 영웅도 깬 전장마다 오르므로 (HeroGrowth +8%) 적은 그보다 조금 더 오른다 ('나' 안, 2026-11-24). 표의 끝을 넘으면 (한 바퀴 돈 뒤) per_loop만큼 계속 오른다.
+## 난이도 곡선 (data/difficulty/curve.tres): 전장의 지도 차례(단계, RunPick.map_step = 주인 영웅 캠페인의 몇 번째 칸)에 따라 적을 강하게.
+## 단계 0 = 캠페인 첫 칸. 영웅 영구 성장(HeroGrowth)은 따라가지 않는다 (사용자 2026-12-01, 강해지는 맛; 전엔 깬 전장 수, '나' 안 2026-11-24).
+## 표의 끝을 넘으면 per_loop만큼 계속 오른다 (바퀴는 세지 않으므로 캠페인이 표보다 길 때만).
 
 @export var hp_mult: PackedFloat32Array = PackedFloat32Array([1.0, 1.11, 1.22, 1.33])
 @export var damage_mult: PackedFloat32Array = PackedFloat32Array([1.0, 1.1, 1.2, 1.3])

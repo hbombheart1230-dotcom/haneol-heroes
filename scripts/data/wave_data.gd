@@ -20,3 +20,20 @@ extends Resource
 ## 대형 묶음 (FormationData): formation_after[i]마리가 나온 뒤 formations[i]가 한꺼번에 선다 (없으면 0, 물결 처음).
 @export var formations: Array[FormationData] = []
 @export var formation_after: PackedInt32Array = PackedInt32Array()
+## 똑똑함 단계(SmartsLadder: 난이도 + 지도 덤)가 smarts_formation_from[k] 이상일 때만 더하는 대형 (자리는 smarts_formation_after[k]).
+## 0.5 새 전장처럼 지도 뒤쪽·어려움에서 대형을 늘릴 때 데이터 한 줄로 (사용자 2026-12-01, 수치 올리기 아님). from이 없으면 1.
+@export var smarts_formations: Array[FormationData] = []
+@export var smarts_formation_after: PackedInt32Array = PackedInt32Array()
+@export var smarts_formation_from: PackedInt32Array = PackedInt32Array()
+
+
+## 똑똑함 단계 s에서 이 물결의 대형과 자리: [[FormationData, 자리], ...] (기본 대형 다음 똑똑함 대형).
+func formations_at(s: int) -> Array:
+	var out: Array = []
+	for k in formations.size():
+		out.append([formations[k], formation_after[k] if k < formation_after.size() else 0])
+	for k in smarts_formations.size():
+		var from := smarts_formation_from[k] if k < smarts_formation_from.size() else 1
+		if s >= from:
+			out.append([smarts_formations[k], smarts_formation_after[k] if k < smarts_formation_after.size() else 0])
+	return out

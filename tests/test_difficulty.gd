@@ -61,7 +61,8 @@ func test_hero_boss_hp_mult_composes_with_tier() -> void:
 	assert_object(BossHpScale.for_hero(boss, hero)).is_same(boss)
 
 
-func test_run_uses_hero_tier_and_victory_raises_it() -> void:
+## 적 수치 단계 = 전장의 지도 차례 (사용자 2026-12-01): 많이 깬 영웅이라도(hero_clears 2) 한산(이순신 캠페인 첫 칸)은 단계 0 = 원본 수치.
+func test_run_tier_follows_map_step_not_clears() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
@@ -75,12 +76,13 @@ func test_run_uses_hero_tier_and_victory_raises_it() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
-	assert_int(main.difficulty_tier()).is_equal(2)
 	var st: StageTheme = main.run_config.stage
+	assert_str(String(st.id)).is_equal("hansan_1592")
+	assert_int(main.difficulty_tier()).is_equal(0)
 	var base: EnemyData = st.spawn_table[0]
-	assert_int(main.spawner.spawn_table[0].max_hp).is_equal(roundi(base.max_hp * CURVE.hp(2)))  # 두 번 적용돼도 겹치지 않음
-	var hero_boss := BossHpScale.for_hero(st.boss, main.player.hero)  # 영웅 배율 (#78) → 단계
-	assert_int(main.spawner.boss_data.max_hp).is_equal(roundi(hero_boss.max_hp * CURVE.hp(2)))
+	assert_int(main.spawner.spawn_table[0].max_hp).is_equal(base.max_hp)  # 깬 수만큼 오르지 않음
+	var hero_boss := BossHpScale.for_hero(st.boss, main.player.hero)  # 영웅 배율 (#78)만
+	assert_int(main.spawner.boss_data.max_hp).is_equal(hero_boss.max_hp)
 	GameSettings.hero_cleared = {}
 	RunEnd.record(main, true)  # 처음 이긴 전장 → 난이도 단계 +1
 	assert_int(int(GameSettings.hero_clears["yi_sun_sin"])).is_equal(3)

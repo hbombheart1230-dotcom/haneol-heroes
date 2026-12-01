@@ -12,6 +12,8 @@ var index: int = -1
 var phase: Phase = Phase.GAP
 ## 이번 물결에서 아직 안 나온 적 (null = 정예).
 var _queue: Array = []
+## 똑똑함 단계 (EnemySpawner.difficulty_level = SmartsLadder): WaveData.smarts_formations를 켠다.
+var smarts: int = 0
 var _budget: int = 0
 var _timer: float = 0.0
 var _stagger: float = 0.0
@@ -116,9 +118,12 @@ func _start(i: int) -> void:
 	var w: WaveData = data.waves[i]
 	_queue = []  # 타입 없는 배열에 옮긴다 (떼가 아닌 물결은 Array[EnemyData] 복사본이라 대형을 끼울 수 없다)
 	_queue.append_array(WaveSwarm.expand(w.enemies, data.melee_count_mult if w.swarm else 1.0))
-	for k in range(w.formations.size() - 1, -1, -1):  # 대형 묶음을 차례 자리에 (뒤에서부터 넣어 앞 자리가 밀리지 않게)
-		var at := w.formation_after[k] if k < w.formation_after.size() else 0
-		_queue.insert(clampi(at, 0, _queue.size()), w.formations[k])
+	var forms := w.formations_at(smarts)
+	for k in forms.size():
+		forms[k].append(k)
+	forms.sort_custom(func(a: Array, b: Array) -> bool: return a[1] < b[1] or (a[1] == b[1] and a[2] < b[2]))  # 자리 순, 같은 자리는 원래 순서
+	for k in range(forms.size() - 1, -1, -1):  # 대형 묶음을 차례 자리에 (뒤에서부터 넣어 앞 자리가 밀리지 않게)
+		_queue.insert(clampi(int(forms[k][1]), 0, _queue.size()), forms[k][0])
 	if w.elite_last:
 		_queue.append(null)
 	_budget = mini(maxi(w.first_count, 1), _queue.size())

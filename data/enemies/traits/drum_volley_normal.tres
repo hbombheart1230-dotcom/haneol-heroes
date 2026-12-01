@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DrumVolleyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/drum_volley_data.gd" id="1_drum"]
+
+[resource]
+script = ExtResource("1_drum")
+first_delay = 3.0
+every = 7.0
+beats = 3
+beat_gap = 0.5
+radius = 900.0
+max_joiners = 0
+pounce_impulse = 380.0
+ring_radius = 44.0
+ring_grow = 1.35
+ring_time = 0.35
+beat_color = Color(0.09, 0.09, 0.11, 0.7)
+final_color = Color(0.72, 0.13, 0.1, 0.85)
+joiner_ring = 30.0
+sfx = &"gugak_buk"

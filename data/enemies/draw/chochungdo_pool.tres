@@ -10,7 +10,7 @@
 [resource]
 script = ExtResource("1_pool")
 skills = Array[ExtResource("6_atk")]([ExtResource("2_grab"), ExtResource("3_fence"), ExtResource("4_leaf"), ExtResource("5_tad")])
-draws_by_level = PackedInt32Array(0, 1, 2)
+draws_by_level = PackedInt32Array(0, 1, 3, 4, 4, 4)
 max_control = 1
 forbidden = PackedStringArray("control+control", "wall+pull", "root+multi", "field+field", "root+wall")
 first_windup_extra = 0.3

@@ -90,3 +90,34 @@ static func shove(p: Player, list: Array) -> int:
 		en.apply_knockback((side * 0.8 + p._dash_dir * 0.4).normalized() * p.hero.dash_shove)
 		n += 1
 	return n
+
+
+## 내닫기 한 번이 실제로 가는 거리 (끝 미끄러짐 포함 — step의 속도 × 시간 + 미끄러짐 삼각형):
+## D·dk + 미끄러짐(틱 단위, reach_with) (dk·tk = 뒤로 빠지기 거리·시간 배수, 아니면 1). dir 쪽으로 to_enemy 적에게서 내닫을 때
+## 그것이 뒤로 빠지기(DashDirection.classify BACK, 영웅 dash_dir.backstep_enabled)면 그 배수. 빠질 길 막기가 내려앉을 자리를 볼 때.
+static func reach(p: Player, dir: Vector2 = Vector2.ZERO, to_enemy: Vector2 = Vector2.ZERO) -> float:
+	var dd: DashDirData = p.hero.dash_dir if p.hero else null
+	if dd and dd.backstep_enabled and DashDirection.classify(dd, dir, to_enemy) == DashDirection.Kind.BACK:
+		return reach_with(p, dd.backstep_dist_mult, dd.backstep_time_mult)
+	return reach_with(p, 1.0, 1.0)
+
+
+## 이미 시작한 내닫기의 거리 (그 내닫기의 배수 _dash_dk·_dash_tk).
+static func reach_now(p: Player) -> float:
+	return reach_with(p, p._dash_dk, p._dash_tk)
+
+
+## 실제와 같은 물리 틱 단위로 (Codex 재검 3): 내닫기 몸통은 D·dk 그대로, 끝 미끄러짐은 틱마다
+## 속도 × (남은 미끄러짐 / G) × dt를 더한다 (Player.compute_velocity와 같은 식 — 첫 틱은 줄기 전 속도 그대로).
+static func reach_with(p: Player, dk: float, tk: float) -> float:
+	var body := p.dash_distance * dk
+	if p.dash_glide_time <= 0.0 or p.dash_glide_ratio <= 0.0:
+		return body
+	var dt := 1.0 / float(Engine.physics_ticks_per_second)
+	var speed := body / maxf(p.dash_duration * tk, 0.001) * p.dash_glide_ratio
+	var left := p.dash_glide_time
+	var glide := 0.0
+	while left > 0.0:
+		glide += speed * (left / p.dash_glide_time) * dt
+		left = maxf(left - dt, 0.0)
+	return body + glide

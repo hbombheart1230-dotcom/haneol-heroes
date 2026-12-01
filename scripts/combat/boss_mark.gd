@@ -10,28 +10,41 @@ var data: BossMarkData
 var source: Enemy
 var damage: int = 0
 var player: Player
-## 띠 방향 (BAND).
+## 띠 방향 (BAND, 긴 쪽).
 var dir: Vector2 = Vector2.RIGHT
+## 띠 길이(px, 0이면 data.band_length) — FLANKS는 줄 길이에서 정한다.
+var length: float = 0.0
 ## 터졌나, 영웅이 맞았나 (시험·보고).
 var struck: bool = false
 var hit: bool = false
 var _was_inside: bool = false
 var _evaded: bool = false
 var _seed: float = 0.0
+## 늦게 터질 남은 초 (strike_delay, 음수면 아직 주 공격 전). 그동안 꽉 찬 번쩍임으로 그린다.
+var _fire_left: float = -1.0
 
 
 ## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
 static func spawn(e: Enemy) -> Array[BossMark]:
 	var out: Array[BossMark] = []
 	var a := e.attack
-	var d: BossMarkData = a.data.marks if a and a.data else null
+	var d := marks_for(e)
 	var parent := e.get_parent() as Node2D
 	if d == null or parent == null:
 		return out
 	var at := a.target_point
 	var aim := a.aim_dir if a.aim_dir.length_squared() > 0.01 else Vector2.DOWN
 	var spots: Array[Vector2] = []
-	if d.place == BossMarkData.Place.ACROSS:
+	var along := false
+	var blen := 0.0
+	if d.place == BossMarkData.Place.FLANKS:  # 줄 양옆 (줄과 나란히)
+		along = true
+		blen = a.data.length * (d.flank_to - d.flank_from)
+		var mid := a.aim_origin + aim * a.data.length * (d.flank_from + d.flank_to) * 0.5
+		var side := aim.orthogonal() * (a.data.width * 0.5 + d.flank_gap + d.band_width * 0.5)
+		spots.append(mid + side)
+		spots.append(mid - side)
+	elif d.place == BossMarkData.Place.ACROSS:
 		spots.append(at)
 	else:
 		for i in d.count:  # 예고 자리 둘레에 고르게 (보스 쪽 반대부터 비껴서: 첫 자리가 보스와 영웅 사이를 막지 않게)
@@ -42,20 +55,99 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		m.source = e
 		m.damage = a.data.damage
 		m.player = e.target as Player
-		m.dir = aim.orthogonal()
+		m.dir = aim if along else aim.orthogonal()
+		m.length = blen
 		m._seed = p.x * 0.013 + p.y * 0.007
 		parent.add_child(m)
 		parent.move_child(m, 0)
 		m.global_position = p
 		m._was_inside = m.player != null and m.contains(m.player.global_position)
 		out.append(m)
+	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, e.target as Player, parent as EnemySpawner):
+		for m in out:  # 벽·가장자리·바위 때문에 빠질 길이 하나도 없으면 띠를 깔지 않는다 (줄 공격만, Codex 9bacc8ea)
+			m.struck = true
+			m.queue_free()
+		out.clear()
+		return out
+	if d.place == BossMarkData.Place.FLANKS:  # 줄에서 옆 띠로 내닫으면 줄 회피가 아니다 (회피 무적 1초가 옆 띠를 덮지 않게)
+		var marks := out.duplicate()
+		a.escape_blocked = func(pos: Vector2) -> bool:
+			for m: BossMark in marks:
+				if is_instance_valid(m) and not m.struck and m.contains(pos):
+					return true
+			return false
 	return out
+
+
+## 영웅 자리에서 내닫기 한 번(24방향, 끝 미끄러짐까지 PlayerDash.reach)으로 닿는 곳 가운데, 걸을 수 있고(생성기 걸을 수 있는 곳·
+## 전장 안·막는 것 밖) 위험하지 않은(이 줄·띠, 다른 표시, 다른 적의 예고, 무대 장치 StepGuard — 한산 포격선·만주 들불) 곳이
+## 하나라도 있는가. 영웅이 없으면 true.
+## 띠를 깐 뒤 예고 0.8초 동안 영웅이 스스로 막힌 자리로 걸어 들어가는 것은 다시 보지 않는다 (보이는 붉은 띠 안으로 들어간 것).
+static func leaves_way(a: EnemyAttack, marks: Array, p: Player, sp: EnemySpawner) -> bool:
+	if p == null or not is_instance_valid(p):
+		return true
+	var from := p.global_position
+	var to_boss := a.aim_origin - from
+	var hazards: Array = p.get_tree().get_nodes_in_group(StepGuard.GROUP) if p.is_inside_tree() else []
+	var others: Array = []  # 다른 표시·다른 적 (이 공격의 주인과 이 띠 말고)
+	if sp:
+		for c in sp.get_children():
+			if (c is BossMark and not marks.has(c) and not (c as BossMark).struck) or (c is Enemy and (c as Enemy).attack != a):
+				others.append(c)
+	for i in 24:
+		var dir := Vector2.from_angle(TAU * i / 24.0)
+		var end := from + dir * PlayerDash.reach(p, dir, to_boss)  # 뒤로 빠지기는 짧다 (순신)
+		if sp and (sp.bounded(end).distance_to(end) > 2.0 or (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(end, 0.0)))):
+			continue
+		if a.contains(end) or marks.any(func(m: BossMark) -> bool: return m.contains(end)):
+			continue
+		if StepGuard.danger_at(hazards, end, 0.0) or _armed_at(hazards, end) or _danger_in(others, end):
+			continue
+		return true
+	return false
+
+
+## 무대 장치의 예고 중인 자리 (만주 들불 불씨: 터질 때 붙는다 — step_danger_at은 이미 타는 칸만 본다).
+static func _armed_at(hazards: Array, pos: Vector2) -> bool:
+	for n in hazards:
+		if is_instance_valid(n) and n.has_method(&"armed_danger_at") and n.armed_danger_at(pos, 0.0):
+			return true
+	return false
+
+
+static func _danger_in(others: Array, pos: Vector2) -> bool:
+	for n in others:
+		if not is_instance_valid(n):
+			continue
+		if n is BossMark and (n as BossMark).contains(pos):
+			return true
+		var e := n as Enemy
+		if e and e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.contains(pos):
+			return true
+	return false
+
+
+## 이 적의 이번 공격에 함께 깔 표시: 공격 자체의 marks, 없으면 줄 공격(돌진·찌르기)에 우두머리의 빠질 길 막기 (BossFeelData.lane_flanks).
+static func marks_for(e: Enemy) -> BossMarkData:
+	var a := e.attack if e else null
+	if a == null or a.data == null:
+		return null
+	if a.data.marks:
+		return a.data.marks
+	var feel := e.data.boss_feel if e.data else null
+	if feel and feel.lane_flanks and (a.data.kind == EnemyAttackData.Kind.CHARGE or a.data.kind == EnemyAttackData.Kind.THRUST):
+		return feel.lane_flanks
+	return null
+
+
+func band_len() -> float:
+	return length if length > 0.0 else data.band_length
 
 
 func contains(p: Vector2) -> bool:
 	var off := p - global_position
 	if data.shape == BossMarkData.Shape.BAND:
-		return absf(off.dot(dir)) <= data.band_length * 0.5 and absf(off.dot(dir.orthogonal())) <= data.band_width * 0.5
+		return absf(off.dot(dir)) <= band_len() * 0.5 and absf(off.dot(dir.orthogonal())) <= data.band_width * 0.5
 	return off.length() <= data.radius
 
 
@@ -65,9 +157,13 @@ static func fire(e: Enemy) -> void:
 	if parent == null:
 		return
 	for c in parent.get_children():
-		if c is BossMark and (c as BossMark).source == e and not (c as BossMark).struck:
-			(c as BossMark)._strike()
-			c.queue_free()
+		var m := c as BossMark
+		if m and m.source == e and not m.struck and m._fire_left < 0.0:
+			if m.data.strike_delay > 0.0:  # 주 공격 뒤 한 박자 늦게 (내닫기 무적이 끝난 뒤: 빠질 길 막기)
+				m._fire_left = m.data.strike_delay
+			else:
+				m._strike()
+				m.queue_free()
 
 
 ## 주인이 살아 있고, 기절·얼어붙음이 아니고, 그 예고가 아직 이어지는가.
@@ -76,8 +172,16 @@ func owner_ok() -> bool:
 	return is_instance_valid(source) and not source.health.is_dead() and not source.is_stunned() 		and not source.is_frozen() and source.attack != null and source.attack.state == EnemyAttack.State.WINDUP
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if struck:  # 한 번만 (지우기를 기다리는 틱)
+		return
+	if _fire_left >= 0.0:  # 주 공격은 이미 쳤다: 주인과 상관없이 남은 박자 뒤 터진다
+		_check_escape()
+		_fire_left -= delta
+		queue_redraw()
+		if _fire_left <= 0.0:
+			_strike()
+			queue_free()
 		return
 	if not owner_ok():  # 죽음·기절·예고 끊김: 치지 않고 사라진다
 		struck = true
@@ -102,6 +206,8 @@ func _strike() -> void:
 	struck = true
 	if data.vfx:
 		Feedback.vfx_burst(data.vfx, global_position, dir)
+	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
+		CritterSwat.swat(source, contains)
 	if _evaded or player == null or not is_instance_valid(player) or player.is_dead():
 		return
 	if not contains(player.global_position):
@@ -113,12 +219,12 @@ func _strike() -> void:
 
 
 func _draw() -> void:
-	if data == null or struck or not owner_ok():
+	if data == null or struck or (_fire_left < 0.0 and not owner_ok()):
 		return
-	var k := source.attack.windup_ratio()
-	var flash := source.attack.is_flashing(Enemy.ai_data().strike_flash_time)
+	var k := 1.0 if _fire_left >= 0.0 else source.attack.windup_ratio()
+	var flash := _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time)
 	if data.shape == BossMarkData.Shape.BAND:
-		var h := dir * data.band_length * 0.5
+		var h := dir * band_len() * 0.5
 		TelegraphPaint.band(self, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, true, true)
 	else:
 		TelegraphPaint.circle(self, Vector2.ZERO, data.radius, k, flash, true, true, _seed)

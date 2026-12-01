@@ -11,11 +11,11 @@
 ## 돌리기
 
 ```powershell
-gh workflow run gdunit.yml --ref ci/gdunit-actions -f ref=int/0.4.4 -f sims=test_stage_sim,test_boss_sim -f seeds6=true
+gh workflow run gdunit.yml --ref int/0.4.4 -f ref=int/0.4.4 -f sims=test_stage_sim,test_boss_sim -f seeds6=true
 ```
 
 ```powershell
-gh workflow run gdunit.yml --ref ci/gdunit-actions -f ref=6b99d26c -f only=test_korean_wording,test_fonts -f sims=none
+gh workflow run gdunit.yml --ref int/0.4.4 -f ref=6b99d26c -f only=test_korean_wording,test_fonts -f sims=none
 ```
 
 입력:
@@ -29,7 +29,7 @@ gh workflow run gdunit.yml --ref ci/gdunit-actions -f ref=6b99d26c -f only=test_
 | `hh_env` | 시험용 환경 변수, 쉼표로. `HH_`로 시작하는 이름만, 값은 글자·숫자·`._-`만 (예: `HH_CHARGE_AI=1`) |
 | `seeds6` | `true`면 씨앗 여섯 (`HH_SLOW=1 HH_SEEDS=6`, 로컬 A8과 같음). 기본은 씨앗 하나 |
 
-`--ref`는 워크플로 파일이 있는 가지 (지금은 `ci/gdunit-actions`, 합친 뒤엔 그 가지).
+`--ref`는 워크플로 파일이 있는 가지 (지금은 `int/0.4.4`; `ci/gdunit-actions`는 합친 뒤 지워졌다). 시험할 다른 가지·SHA는 `-f ref=`로.
 
 ## 결과 보기
 

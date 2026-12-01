@@ -135,3 +135,18 @@ func test_zone_change_clears_hero_and_enemy_shots() -> void:
 	z._apply(ZoneData.new(), true)
 	assert_bool(shot.is_queued_for_deletion()).is_true()
 	assert_bool(arrow.is_queued_for_deletion()).is_true()
+
+
+## 구역을 바꾸면 늦게 터질 우두머리 표시(빠질 길 막기 띠 — 주인 공격이 친 뒤 0.15초 남는다)도 지운다 (Codex 9bacc8ea).
+func test_zone_change_clears_pending_boss_marks() -> void:
+	var m: ShotMain = auto_free(ShotMain.new())
+	add_child(m)
+	var mark := BossMark.new()
+	mark.data = BossMarkData.new()
+	mark._fire_left = 0.15
+	m.add_child(mark)
+	var z: ZoneHop = auto_free(ZoneHop.new())
+	z.main = m
+	z._apply(ZoneData.new(), true)
+	assert_bool(mark.is_queued_for_deletion()).is_true()
+	assert_bool(mark.struck).is_true()  # 지워지기 전 틱에도 터지지 않는다

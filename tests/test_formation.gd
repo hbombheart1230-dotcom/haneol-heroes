@@ -62,7 +62,7 @@ func test_cycle_form_move_halt_aim_reload() -> void:
 ## 경복궁만 4물결 2번 (0.4.3 사용자 결정: 둥근 진 셋이면 세종·광개토가 4물결에서 짐).
 const WAVE4 := {"gyeongbokgung_1433": 2}
 ## 5·6물결 대형: 만주만 둘씩 (사용자 2026-12-01: 만주 마지막 구역이 너무 쉬움 — 원거리 대형이 없었다, 수치 그대로 짜임으로).
-const LATE := {"manchuria_395": [2, 2]}
+const LATE := {"manchuria_395": [2, 2], "chochungdo": [0, 2]}  # 초충도 6물결: 방아깨비 무리 둘 (굴려 막기가 지킬 몫, 2026-12-01)
 
 
 func test_every_stage_queues_formations_1_2_0_3() -> void:
@@ -241,8 +241,8 @@ func test_member_with_every_spot_blocked_is_not_spawned_and_wave_can_end() -> vo
 	var b := FormationSpawn.spawn(sp, d)
 	assert_int(sp._warnings).is_equal(0)
 	assert_int(sp.alive_count()).is_equal(0)
-	b.tick(0.016)
-	assert_bool(b.is_over()).is_true()
+	assert_object(b).is_null()  # 한 명도 못 세우면 대형이 없다 (Codex 2026-12-01: 부른 쪽이 '나옴'으로 세지 않게)
+	assert_int(sp.formations.size()).is_equal(0)  # 남는 대형이 없어 물결이 멈추지 않는다
 
 
 func test_refill_leaves_room_for_the_next_formation() -> void:

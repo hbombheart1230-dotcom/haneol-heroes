@@ -19,7 +19,7 @@ func test_pool_has_four_korean_skills_and_draws_nothing_by_default() -> void:
 	var pool := load(POOL) as BossDrawPool
 	assert_int(BossDraw.draws_for(pool, 0)).is_equal(0)
 	assert_int(BossDraw.draws_for(pool, 1)).is_equal(1)
-	assert_int(BossDraw.draws_for(pool, 2)).is_equal(2)
+	assert_int(BossDraw.draws_for(pool, 2)).is_equal(3)  # 똑똑함 2 (사다리 '가')
 	assert_array(_names(pool.skills)).contains_exactly_in_any_order(["목책 세우기", "갈고리 창 당기기", "얼음 땅", "기병 연달아 돌진"])
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for n: String in _names(pool.skills):

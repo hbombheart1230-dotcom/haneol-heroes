@@ -150,6 +150,7 @@ func _hop() -> void:
 	var caster := main.get_node_or_null("Player/SkillCaster") as SkillCaster
 	if caster:
 		caster.cancel_runs()  # 남은 유성 등이 새 구역에서 늦게 치지 않게
+		caster.dash_auto.walk.reset()  # 걸음 기운·꼬리도 새 구역으로 안 가져간다
 	var tc := main.get_node_or_null("TouchController") as TouchController
 	if tc:
 		tc.drop_pending_release()  # 손짓 모으기 터치 취소의 기다리던 발동이 새 구역에서 나가지 않게 (Codex 541a9e29)
@@ -204,6 +205,8 @@ func _enter(p: Player, exit: Vector2) -> void:
 	if z == null:
 		return
 	_apply(z, true)
+	ImpactFx.clear_flash(Feedback.instance)  # 걷히던 번짐이 새 구역 첫 장면에 남지 않게
+	ZoneHopFx.clear_zoom(Feedback.instance)  # 남은 줌 없이 새 구역으로
 	p.global_position = z.entry - exit * feel.land_dist
 	for c in p.get_tree().get_nodes_in_group(CritterSkill.GROUP):  # 사임당 풀벌레는 영웅을 따라 넘어온다
 		if c is Node2D:
@@ -253,11 +256,15 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	if p:
 		p.walk_area = area
 	if main.spawner:
+		main.spawner.zone_gen += 1  # 넘기기 전 구역의 대기 부르기는 버린다 (BossCalls)
 		main.spawner.walk_area = area
 		main.spawner.boss_point = z.boss_at if z.has_boss_at else Vector2.INF  # 우두머리 자리 (한산 대장선 누각 계단 위)
 	if clear_shots:
 		for n in main.find_children("*", "Node2D", true, false):  # 날아가던 탄: 영웅 Projectile(Area2D)·적 EnemyArrow(Node2D, 일제 사격 포함)
 			if n is Projectile or n is EnemyArrow:
+				n.queue_free()
+			elif n is BossMark:  # 늦게 터질 우두머리 표시(빠질 길 막기 띠 등): 옛 구역 자리에 남지 않게 (Codex 9bacc8ea)
+				(n as BossMark).struck = true
 				n.queue_free()
 	# 무대 장치를 이 구역 것으로 새로 (ZoneData.hazards, 비면 무대 것): 예고 중이던 포격선이 새 구역에서 터지지 않게,
 	# 첫 구역도 — ZoneLook이 막는 것을 다시 지어 엄폐 기둥이 더한 원이 지워지므로 장치를 다시 세워 원을 되살린다.

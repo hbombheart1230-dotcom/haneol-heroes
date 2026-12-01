@@ -26,7 +26,8 @@ func test_hansan_pool_has_four_korean_skills_and_draws_nothing_by_default() -> v
 	assert_int(pool.skills.size()).is_equal(4)
 	assert_int(BossDraw.draws_for(pool, 0)).is_equal(0)  # 보통 = 지금 그대로
 	assert_int(BossDraw.draws_for(pool, 1)).is_equal(1)  # 어려움
-	assert_int(BossDraw.draws_for(pool, 2)).is_equal(2)  # 지옥
+	assert_int(BossDraw.draws_for(pool, 2)).is_equal(3)  # 똑똑함 2 = 어려움 1칸 (사다리 '가' 2026-12-01: 뽑기 3)
+	assert_int(BossDraw.draws_for(pool, 4)).is_equal(4)
 	assert_int(pool.max_control).is_equal(1)
 	assert_float(pool.first_windup_extra).is_equal_approx(0.3, 0.001)
 	var names: Array = pool.skills.map(func(a: EnemyAttackData) -> String: return a.draw_name)
@@ -38,7 +39,7 @@ func test_hansan_pool_has_four_korean_skills_and_draws_nothing_by_default() -> v
 	assert_object(boss.boss_feel.draw_pool).is_equal(pool)
 	assert_object(BossDraw.apply(boss, 7)).is_same(boss)  # 보통(단계 0) → 원본 그대로
 	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 1)).size()).is_equal(1)  # 어려움 1
-	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 2)).size()).is_equal(2)  # 지옥 2
+	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 2)).size()).is_between(2, 3)  # 똑똑함 2: 셋 (금지 짝이면 덜 찰 수 있음)
 
 
 func test_pick_is_fixed_by_seed_and_keeps_rules() -> void:
