@@ -76,7 +76,7 @@ func test_stage_length_and_damage_match_hansan(timeout := 1800000) -> void:
 
 
 ## 씨앗 평균 [4물결이 끝난 초 (_wave_time, 정예·중간 보스와 싸운 시간 빼고: 한산만 중간 보스라 잡몹 물결 길이를 비교), 받은 피해 ÷ 영웅 체력].
-## 진 판은 시간 대신 한도(StageSim.LIMIT, 360초 — 까닭은 StageSim.LIMIT).
+## 진 판은 시간 대신 한도(StageSim.LIMIT, 420초 — 까닭은 StageSim.LIMIT).
 func _mean(id: String) -> Array:
 	var hp := float((load(StageSim.hero_of(load("res://data/stages/%s.tres" % id))) as HeroData).max_hp)
 	var t := 0.0

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 긴 내닫기 멈춤 (사용자 2026-12-01 가안): 적에 닿으면 그 자리에서 멈추고, 빈 곳으로 낼 때만 끝까지 (1.7배).
-## 1.7배로 적을 지나쳐 되돌아 걷느라 시뮬 판 길이가 늘었다 (한산 168 → 195초).
+## (멈춤을 넣어도 판 길이는 거의 그대로였다 — 늘어난 몫은 옆 비키기 피하기, StageSim.LIMIT 주석.)
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
