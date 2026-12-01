@@ -81,7 +81,13 @@ func free_all() -> void:
 	super.free_all()
 
 
-func run_waves(limit: float = 300.0) -> Dictionary:
+## 한 판 시간 한도(초). 300 → 360 (메인 결정 2026-12-02, 사용자 사양 긴 내닫기 1.7배 유지): 긴 내닫기로 판이 9~16% 길어져
+## (6씨앗 평균 한산 165→186, 만주 200→220, 경복궁 156→171, 초충도 275→300초 = 모두 한도) 초충도가 4물결을 274~288초에 깨고도
+## 한도에 걸렸다 — 못 깨는 것이 아니라 한도 탓. 원인은 거리 1.7배 (거리 1.0 탐침 a1cf85b2는 바탕과 같음), 피하기 내닫기가 끝까지 나가 되돌아 걷는 몫으로 짐작.
+const LIMIT := 360.0
+
+
+func run_waves(limit: float = LIMIT) -> Dictionary:
 	var res := {"time": 0.0, "boss": false, "lost": false, "damage": 0, "by": {}, "cleared": [], "spawned": 0,
 		"max_alive": 0, "stall": 0.0, "blocked": 0, "mid_at": -1.0, "mid_time": -1.0, "hz_strikes": 0, "hz_enemy_hits": 0,
 		"hz_hero_hits": 0}
