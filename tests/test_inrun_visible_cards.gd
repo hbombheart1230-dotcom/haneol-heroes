@@ -77,14 +77,45 @@ func test_guard_blocks_once_and_refills() -> void:
 	g._sync()
 	assert_int(g.left).is_equal(1)
 	var full := p.health.current
-	assert_bool(p.apply_hit(30)).is_true()
+	# 막은 공격은 맞음이 아니다: apply_hit false → 적 공격은 MISSED (당기기·밀기·묶기 같은 제어가 안 걸림, 통합 검토 2026-12-01)
+	assert_bool(p.apply_hit(30)).is_false()
 	assert_int(p.health.current).is_equal(full)  # 막았다
 	assert_int(g.left).is_equal(0)
 	p._skill_invuln = 0.0
-	p.apply_hit(30)
+	assert_bool(p.apply_hit(30)).is_true()
 	assert_int(full - p.health.current).is_equal(30)  # 깨진 뒤엔 맞는다
 	g.refill()
 	assert_int(g.left).is_equal(1)  # 숨 고르기마다 다시
+
+
+func test_blocked_enemy_attack_is_a_miss_without_control() -> void:
+	# 우두머리 당기기를 막기로 막으면 끌려가지 않는다: EnemyAttack이 MISSED를 돌려 control()이 안 불린다.
+	var h := _hero("yi_sun_sin")
+	var p := _player(h)
+	var b := RunBuild.new()
+	b.begin(p, null, null)
+	b.apply(h.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"vitality")[0])
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SHOCKWAVE
+	d.radius = 200.0
+	d.damage = 20
+	var a := EnemyAttack.new(d, 1.0)
+	a.aim_origin = p.global_position
+	var full := p.health.current
+	assert_int(a.strike(p)).is_equal(EnemyAttack.Result.MISSED)
+	assert_int(p.health.current).is_equal(full)
+
+
+func test_hero_boss_mult_only_for_real_bosses() -> void:
+	# 0.4.5 우두머리 배율을 다시 맞춘 것이 중간 우두머리·정예(boss_feel)에 번지지 않게: 그쪽은 mid_boss_hp_mult.
+	var gw := _hero("gwanggaeto")
+	var boss := EnemyData.new()
+	boss.is_boss = true
+	var mid := EnemyData.new()
+	mid.boss_feel = BossFeelData.new()
+	assert_float(BossHpScale.mult(boss, gw)).is_equal_approx(gw.boss_hp_mult, 0.001)
+	assert_float(BossHpScale.mult(mid, gw)).is_equal_approx(gw.mid_boss_hp_mult, 0.001)
+	assert_float(gw.mid_boss_hp_mult).is_greater(0.0)
 
 
 func test_level_heal_and_top_stage_from_15() -> void:
