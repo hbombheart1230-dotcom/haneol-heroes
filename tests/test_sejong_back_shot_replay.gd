@@ -39,7 +39,26 @@ func after_test() -> void:
 		ctrl.free()
 
 
+func _dump(res: Resource, tag: String) -> void:
+	var parts := []
+	for pr in res.get_property_list():
+		if (int(pr["usage"]) & PROPERTY_USAGE_STORAGE) == 0:
+			continue
+		var v: Variant = res.get(pr["name"])
+		if v is Object:
+			continue
+		parts.append("%s=%s" % [pr["name"], str(v)])
+	print("[res-dump] %s %s" % [tag, " ".join(parts)])
+
+
 func _setup(foes: Array) -> void:
+	_dump(SOLDIER, "SOLDIER")
+	_dump(SOLDIER.attack, "SOLDIER.attack")
+	_dump(Enemy.AI, "Enemy.AI")
+	print("[order-probe] ts=%s growth_mult=%s enemies_in_group=%d proj_in_group=%d windups=%d clock=%s gameclock=%s paused=%s btn=%s cleared=%s" % [
+		Engine.time_scale, HeroGrowth.run_damage_mult, get_tree().get_nodes_in_group(Enemy.GROUP).size(), get_tree().get_nodes_in_group("projectiles").size(),
+		EnemyAttack.active_windups, EnemyAttack.clock.is_valid(), GameTime.clock.is_valid(), get_tree().paused,
+		GameSettings.skill_button_enabled, GameSettings.hero_cleared])
 	t = 0.0
 	shots = []
 	windups = []
