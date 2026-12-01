@@ -1,7 +1,7 @@
 class_name PlayerGroundFx
 extends Node2D
 ## 영웅 발밑 흔적 (F3 "허공을 걷는 느낌"·"내닫기 흔적이 없다"): 걸음 먼지 (전장 바닥 StepFxData, 달리기 동작 박자),
-## 내닫기 출발·도착 먼지, 지나간 길의 먹 붓 획 + 영웅 결 조각 (DashTrailData). 영웅보다 먼저 그려 몸 아래에 깔린다 (StageApply가 붙인다).
+## 내닫기 출발·도착 먼지, 지나간 길의 영웅 흔적 (DashTrailData·DashTrailDraw) + 결 조각. 영웅보다 먼저 그려 몸 아래에 깔린다 (StageApply가 붙인다).
 ## 그리는 칸은 Feedback과 같은 것(FxLayer 획·VfxDecals 그림·SkillVfx 조각)을 이 노드 아래에 따로 둔다:
 ## 공용 이펙트 칸(FxLayer, z 5)은 영웅 위에 그려지므로, 발밑 것은 영웅 바로 앞 칸(z 0)의 제 층에 그려 몸 아래에 깐다.
 
@@ -58,8 +58,7 @@ func _on_dash_ended() -> void:
 	var dir := (to - _dash_from).normalized()
 	var foot := Vector2(0, player.body_radius * 0.5)  # 발 높이쯤, 끝은 몸 앞에서 멈춘다 (몸 위로 획이 덮이지 않게)
 	var end := to - dir * player.body_radius * 1.2 + foot
-	_ink.add_slash(_dash_from + foot, end, t.width, t.life, t.ink_color)
-	_ink.add_slash(_dash_from + foot, end, t.width * t.core, t.life * 0.8, t.stroke_color)
+	DashTrailDraw.draw(_ink, t, _dash_from + foot, end)  # 영웅마다 모양 (물결·번개·별가루·먹 붓)
 	if t.flavor_vfx:
 		for i in t.flavor_count:  # 길을 따라 고르게
 			var p := _dash_from.lerp(to, (i + 0.5) / maxf(t.flavor_count, 1))
