@@ -249,7 +249,7 @@ func _take_hit(amount: int, cause: StringName = &"attack") -> bool:
 		return false
 	health.damage(amount)
 	hit_log.note(cause)
-	HitProbe.took(raw, amount, health.max, "swing" if amount < raw else "")  # 탐침
+	HitProbe.took(raw, amount, health.max, "swing" if amount < raw else "", health.is_dead())  # 탐침
 	var react := Feedback.feel_data().reaction_data()
 	_hurt_total = HurtResponse.invuln_for(amount, health.max, hurt_invuln_time, react)
 	_hurt_cd = _hurt_total

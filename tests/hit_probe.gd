@@ -12,6 +12,16 @@ static var big_cd_mult: float = float(OS.get_environment("HH_BIG_CD_MULT")) if O
 
 
 static func apply_env() -> void:
+	if OS.get_environment("HH_BIG_HIT_OFF") == "1":  # 큰 한 방 끔 (BigHit.DATA와 같은 캐시 사본)
+		(load("res://data/combat/big_hit.tres") as BigHitData).min_damage = 1 << 30
+	if OS.get_environment("HH_CC_OFF") == "1":  # 무력화 끔: 무력화 고침 전 값으로 (예고 중에도 멈춤·기절 그대로·거듭 짧아짐 없음)
+		var ai := Enemy.ai_data()
+		ai.boss_windup_keeps_going = false
+		ai.boss_freeze_scale = 1.0
+		ai.mid_freeze_scale = 1.0
+		ai.boss_cc_scale = 1.0
+		ai.cc_dr_step = 1.0
+		ai.boss_cc_to_poise = 0.0
 	if OS.get_environment("HH_LEVEL_HEAL") != "":
 		(load("res://data/runs/level_rules.tres") as LevelRules).level_heal = float(OS.get_environment("HH_LEVEL_HEAL"))
 
@@ -26,12 +36,16 @@ static var cur: String = ""
 static var hits := {}  # 이름 → {n, big, frac_sum, frac_max, blocked, swing}
 static var heals := {}  # 출처 → 합
 static var seen := {}  # 이름 → [본 예고, 놓친 예고]
+static var killers := {}  # 마지막 한 방 "이름 %" → 수
 
 
-static func took(raw: int, applied: int, max_hp: int, how: String) -> void:
+static func took(raw: int, applied: int, max_hp: int, how: String, dead: bool = false) -> void:
 	if not on:
 		return
 	var k := cur if cur != "" else "other"
+	if dead:
+		var kk := "%s %d%%" % [k, roundi(100.0 * applied / maxf(max_hp, 1))]
+		killers[kk] = int(killers.get(kk, 0)) + 1
 	var h: Dictionary = hits.get_or_add(k, {"n": 0, "big": 0, "frac_sum": 0.0, "frac_max": 0.0, "blocked": 0, "swing": 0})
 	var f := float(raw) / maxf(max_hp, 1)
 	h["n"] += 1
@@ -85,6 +99,11 @@ static func report(tag: String, runs: int) -> void:
 		if s[1] > 0:
 			ms.append("%s %d/%d" % [k, s[1], s[0]])
 	print("[hit-probe] %s missed/seen telegraphs: %s" % [tag, ", ".join(ms)])
+	var ks: PackedStringArray = []
+	for k in killers:
+		ks.append("%s ×%d" % [k, killers[k]])
+	print("[hit-probe] %s killing blows: %s" % [tag, ", ".join(ks)])
+	killers.clear()
 	hits.clear()
 	heals.clear()
 	seen.clear()
