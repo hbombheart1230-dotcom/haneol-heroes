@@ -6,6 +6,22 @@ extends RefCounted
 ## - 버튼 켜기/끄기 토글.
 
 
+## 버튼 없이 제스처로 쓸 때 오른쪽 아래 기술 셋 표시 줄의 자리 (조작 안내 화면도 이 값으로 가리킨다).
+const STATUS_R := 32.0
+const STATUS_RIGHT := 60.0
+const STATUS_BOTTOM := 74.0
+const STATUS_GAP := 84.0
+const STATUS_COUNT := 3
+
+
+## 기술 셋 표시 줄 전체 (이름 글자 위·설명 글자 아래 포함).
+static func status_rect(vp: Vector2) -> Rect2:
+	var right := vp.x - STATUS_RIGHT + STATUS_R + 12.0
+	var left := vp.x - STATUS_RIGHT - (STATUS_COUNT - 1) * STATUS_GAP - STATUS_R - 12.0
+	var top := vp.y - STATUS_BOTTOM - STATUS_R - 30.0
+	return Rect2(left, top, right - left, STATUS_R * 2.0 + 62.0)
+
+
 static func draw(canvas: CanvasItem, controller: TouchController, font: Font) -> void:
 	var sc := controller.skill_caster
 	_draw_counter_prompt(canvas, controller, sc, font)
@@ -60,13 +76,13 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 	var slots := [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE]
 	var hints := ["톡", "내닫아 치기", "꾹"]  # 둘째: 내닫기가 적에 닿으면 저절로 (DashAutoSkill)
 	var size := controller.viewport_size()
-	var r := 32.0
+	var r := STATUS_R
 	for i in slots.size():
 		var slot: SkillCaster.Slot = slots[i]
 		var def := sc.def_of(slot)
 		if def == null:
 			continue
-		var c := Vector2(size.x - 60 - (slots.size() - 1 - i) * 84, size.y - 74)
+		var c := Vector2(size.x - STATUS_RIGHT - (slots.size() - 1 - i) * STATUS_GAP, size.y - STATUS_BOTTOM)
 		_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
 		canvas.draw_string(font, c + Vector2(-40, -r - 8), def.display_name, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color(1, 1, 1, 0.85))
 		canvas.draw_string(font, c + Vector2(-40, r + 18), hints[i], HORIZONTAL_ALIGNMENT_CENTER, 80, 14, Color(1, 1, 1, 0.6))

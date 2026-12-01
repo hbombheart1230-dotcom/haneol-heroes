@@ -58,6 +58,7 @@ func test_first_run_holds_enemies_and_time_until_done() -> void:
 	GameSettings.hero_id = &"yi_sun_sin"
 	GameSettings.tutorial_enabled = true  # 앞 스위트(test_hero_lines 등)가 꺼 두고 간다 — 혼자 돌릴 때만 통과하던 순서 의존
 	GameSettings.tutorial_done = false
+	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
@@ -109,6 +110,7 @@ func test_upgrade_step_drops_practice_seals_and_picking_one_advances() -> void:
 	GameSettings.hero_id = &"yi_sun_sin"
 	GameSettings.tutorial_enabled = true
 	GameSettings.tutorial_done = false
+	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
@@ -136,6 +138,7 @@ func _main_at_upgrade_step() -> Node:
 	GameSettings.hero_id = &"yi_sun_sin"
 	GameSettings.tutorial_enabled = true
 	GameSettings.tutorial_done = false
+	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()

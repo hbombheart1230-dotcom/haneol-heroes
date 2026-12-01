@@ -89,6 +89,7 @@ func test_tutorial_setting_starts_on_and_turning_on_shows_it_again() -> void:
 	fresh.save(GameSettings.settings_path)
 	GameSettings.tutorial_enabled = false
 	GameSettings.tutorial_done = false
+	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게
 	GameSettings.load_settings()
 	assert_bool(GameSettings.tutorial_enabled).is_true()
 	assert_bool(bool(screen.value_of(&"tutorial"))).is_true()
