@@ -44,8 +44,8 @@ func test_hell_phase_opens_with_a_three_link_chain_and_keeps_the_draws() -> void
 		var names := BossDraw.picks_of(hell).map(func(a: EnemyAttackData) -> String: return a.draw_name)
 		for a: EnemyAttackData in last.patterns.filter(func(x: EnemyAttackData) -> bool: return x.draw_name != ""):
 			assert_bool(a.draw_name in names).is_true()
-		var pool := boss.boss_feel.draw_pool
-		var want := BossDraw.draws_for(pool, 2) if pool else 0  # 묶음이 아직 없는 우두머리 (초충도: 왜군 동작 몫)
+		var want := BossDraw.picks_of(hell).size()  # 뽑은 것 모두 (똑똑함 2 = 셋, 금지 짝이면 덜 찰 수 있음)
+		assert_int(want).is_less_equal(BossDraw.draws_for(boss.boss_feel.draw_pool, 2) if boss.boss_feel.draw_pool else 0)
 		assert_int(last.patterns.filter(func(x: EnemyAttackData) -> bool: return x.draw_name != "").size()).is_equal(want)
 
 
@@ -72,7 +72,7 @@ func test_empty_extra_phase_inherits_the_last_phase_attacks_and_draws() -> void:
 	var hell := BossDraw.apply(boss, 2, -1, 2)
 	var prev: BossPhaseData = boss.phases[boss.phases.size() - 1]
 	var last: BossPhaseData = hell.phases[hell.phases.size() - 1]
-	assert_int(last.patterns.size()).is_equal(prev.patterns.size() + 2)  # 앞 단계 공격 + 뽑은 둘
+	assert_int(last.patterns.size()).is_equal(prev.patterns.size() + BossDraw.picks_of(hell).size())  # 앞 단계 공격 + 뽑은 것 (똑똑함 2 = 셋)
 	for a in prev.patterns:
 		assert_bool(a in last.patterns).is_true()
 	assert_int(empty.patterns.size()).is_equal(0)  # 원본 단계는 그대로

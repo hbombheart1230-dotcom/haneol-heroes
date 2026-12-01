@@ -53,7 +53,8 @@ func test_hell_level_draws_two() -> void:
 	var phases_hard := hard.boss.data.phases.size()
 	hard.free_all()
 	var hell: BossSim = await _sim(2)
-	assert_int(BossDraw.picks_of(hell.boss.data).size()).is_equal(2)
+	var s := SmartsLadder.get_default().smarts(2, 0)  # 지옥 1칸 = 똑똑함 3 (사다리)
+	assert_int(BossDraw.picks_of(hell.boss.data).size()).is_between(2, BossDraw.draws_for(hell.boss.data.boss_feel.draw_pool, s))
 	var feel := hell.boss.data.boss_feel
 	assert_object(feel.extra_phase).override_failure_message("한산 대장에 지옥 단계가 없다").is_not_null()
 	assert_int(feel.extra_phase_from).is_greater(1)  # 어려움엔 없고 지옥부터
