@@ -175,6 +175,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 		if boss:
 			var b := run(Bot.DODGE, 200.0)
 			out["boss_time"] = b["time"]
+			out["boss_stun"] = float(b.get("boss_stun", 0.0)) / maxf(b["time"], 0.1)  # 우두머리 무력화(휘청·기절) 몫
 			out["won"] = b["won"]
 			out["lost"] = b["lost"]
 			for k in b["by"]:  # 받은 피해 까닭 (물결 + 우두머리, 키: arrow·contact·minion_<종류>·boss_<종류>)
@@ -183,6 +184,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 	out["damage"] = player.health.max - player.health.current
 	out["by_wave"] = _by_wave.duplicate()
 	out["charges"] = charge.casts  # 봇 4번 쓴 횟수 (SimCharge)
+	out["counters"] = SimSkilled.counters  # 반격 수 (SimSkilled.count로 판 시작에 0)
 	out["died_in"] = _wave_key() if player.is_dead() else ""
 	out["level"] = growth.progress.level if growth else 1
 	out["picks"] = growth.picks.duplicate() if growth else []

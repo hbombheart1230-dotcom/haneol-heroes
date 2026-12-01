@@ -119,8 +119,11 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		var hz := false if evading else _dodge_hazard()
 		if not evading and not hz:
 			_approach(near)
+			if SimSkilled.on:
+				dash_attack = true  # 잘하는 봇: 내닫기가 차면 적 쪽으로 내닫아 친다
 			_dash_attack(near)
-		var charging := charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
+		var countered := SimSkilled.tick(caster)  # 잘하는 봇: 피한 뒤 반격
+		var charging := countered or charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
