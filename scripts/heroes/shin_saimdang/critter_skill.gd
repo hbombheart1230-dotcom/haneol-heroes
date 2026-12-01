@@ -33,6 +33,9 @@ const GROUP := &"hero_critters"
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
 ## 붙는 마리는 그대로라 마릿수·턱 패가 우두머리에게도 같은 비율로 듬 (한 적 상한 안은 패를 무의미하게 해서 버림). 물결 정예·잡몹은 그대로.
 @export var boss_bite_scale: float = 1.0
+## 우두머리·중간 우두머리의 한 방(휘두름·충격파·돌진·장판)이 그 범위의 풀벌레를 이만큼까지 지운다 (0 = 끔).
+## 사용자 2026-12-01 시험판 9 "대장이 나비를 죽여 줘 — 한 방에 두세 개씩" (CritterSwat).
+@export var boss_swat_max: int = 0
 @export_group("한꺼번에 남는 수")
 ## 0보다 크면 이 영웅의 풀벌레가 한꺼번에 이만큼까지만 남는다 (새로 부르면 가장 오래된 것부터 사라진다).
 ## 사용자 2026-11-30: '한 마리 더' 패를 고를 때마다 이 상한도 같이 늘린다 (패 효과가 상한에 막히지 않게, data/upgrades).
@@ -82,6 +85,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.flinch = flinch
 		c.spread = spread_targets
 		c.boss_scale = boss_bite_scale
+		c.swat_max = boss_swat_max
 		c.damage = damage
 		c.hit_interval = hit_interval
 		c.speed = speed

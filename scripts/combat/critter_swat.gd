@@ -1,0 +1,54 @@
+class_name CritterSwat
+extends RefCounted
+## 우두머리·중간 우두머리가 풀벌레·나비를 쳐 없앤다 (사용자 2026-12-01 시험판 9: "대장이 나비를 죽여 줘 — 한 방에 두세 개씩").
+## 우두머리급(is_boss, 또는 boss_feel이 있는 중간 우두머리)의 공격이 칠 때 (휘두름·충격파·돌진·장판 표시 BossMark) 그 범위 안
+## 풀벌레를 가까운 것부터 한 방에 SummonCritter.swat_max마리까지 지운다 (사임당 CritterSkill.boss_swat_max, 0 = 끔).
+## 공격과 함께 터지는 표시는 같은 한 방으로 센다 (같은 프레임 같은 적의 몫을 나눠 씀). 사격(화살)은 치지 않는다.
+## 영웅 피해·회피와는 상관없다 (풀벌레만).
+
+## 적 instance id → [친 시각(EnemyAttack.now_sec, 밀리초), 그 한 방에 지운 수]. 프레임 수가 아니라 공격 시계로 센다
+## (시뮬은 물리 프레임을 넘기지 않고 손으로 굴린다).
+static var _spent: Dictionary = {}
+## 지운 풀벌레 수 합 (보고용, 시뮬·탐침).
+static var total: int = 0
+
+
+static func is_boss_tier(e: Enemy) -> bool:
+	return e != null and e.data != null and (e.data.is_boss or e.data.boss_feel != null)
+
+
+## e의 한 방: contains(전역 좌표) → 범위 안인지. 지운 수를 돌려준다.
+static func swat(e: Enemy, contains: Callable) -> int:
+	if not is_boss_tier(e) or not e.is_inside_tree() or not contains.is_valid():
+		return 0
+	var frame := roundi(EnemyAttack.now_sec() * 1000.0)
+	var key := e.get_instance_id()
+	var spent: Array = _spent.get(key, [frame, 0])
+	if int(spent[0]) != frame:
+		spent = [frame, 0]
+	var cap := 0
+	var inside: Array[SummonCritter] = []
+	for n in e.get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		var c := n as SummonCritter
+		if c == null or c.is_queued_for_deletion() or c.swat_max <= 0:
+			continue
+		if bool(contains.call(c.global_position)):
+			inside.append(c)
+			cap = maxi(cap, c.swat_max)
+	var left := cap - int(spent[1])
+	if inside.is_empty() or left <= 0:
+		return 0
+	var at := e.global_position
+	inside.sort_custom(func(a: SummonCritter, b: SummonCritter) -> bool:
+		return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+	var n_out := mini(left, inside.size())
+	for i in n_out:
+		inside[i].swatted()
+	spent[1] = int(spent[1]) + n_out
+	total += n_out
+	_spent[key] = spent
+	if _spent.size() > 64:  # 오래된 열쇠 정리
+		for k in _spent.keys():
+			if int(_spent[k][0]) != frame:
+				_spent.erase(k)
+	return n_out

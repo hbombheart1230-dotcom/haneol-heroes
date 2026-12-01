@@ -33,6 +33,8 @@ var target: Enemy
 static var _claims: Dictionary = {}
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale).
 var boss_scale: float = 1.0
+## 우두머리급의 한 방이 지울 수 있는 풀벌레 수 (CritterSkill.boss_swat_max, 0 = 맞아도 안 사라짐). CritterSwat이 읽는다.
+var swat_max: int = 0
 ## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
 var _scale_carry: float = 0.0
 ## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01).
@@ -118,6 +120,12 @@ func _taken_by_other(en: Enemy) -> bool:
 func _release_claim() -> void:
 	if is_instance_valid(target) and _claims.get(target) == self:
 		_claims.erase(target)
+
+
+## 우두머리급에게 맞아 사라짐 (CritterSwat): 바로 지운다 (ctx.impact는 기술 속성 사건(불 붙이기 등)까지 내므로 쓰지 않는다).
+func swatted() -> void:
+	if not is_queued_for_deletion():
+		queue_free()
 
 
 func _exit_tree() -> void:

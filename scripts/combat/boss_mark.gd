@@ -102,6 +102,8 @@ func _strike() -> void:
 	struck = true
 	if data.vfx:
 		Feedback.vfx_burst(data.vfx, global_position, dir)
+	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
+		CritterSwat.swat(source, contains)
 	if _evaded or player == null or not is_instance_valid(player) or player.is_dead():
 		return
 	if not contains(player.global_position):

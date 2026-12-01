@@ -95,6 +95,7 @@ bites = 4
 damage = 5
 spread_targets = true
 boss_bite_scale = 0.5
+boss_swat_max = 3
 extra_bites = 4
 max_alive = 4
 flinch = 2
