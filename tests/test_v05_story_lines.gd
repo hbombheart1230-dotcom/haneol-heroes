@@ -19,7 +19,9 @@ func test_every_new_stage_has_entry_and_victory_lines_that_fit_one_line() -> voi
 		assert_float(w1).override_failure_message("%s 시작 띠 줄이 넓음: %d px" % [id, int(w1)]).is_less_equal(BANNER_LIMIT)
 		var w2 := UiStyle.BODY_FONT.get_string_size(st.victory_line, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 		assert_float(w2).override_failure_message("%s 결과 줄이 넓음: %d px" % [id, int(w2)]).is_less_equal(PANEL_LIMIT)
-		assert_bool(st.subtitle.length() <= 15 and st.victory_line.length() <= 15).override_failure_message("한 줄 15자 안쪽: " + id).is_true()
+		var n1 := st.subtitle.replace(" ", "").length()  # 글자 수는 띄어쓰기를 빼고 센다 (초안 문서와 같게)
+		var n2 := st.victory_line.replace(" ", "").length()
+		assert_bool(n1 <= 14 and n2 <= 14).override_failure_message("한 줄 14자 안쪽: %s (%d·%d)" % [id, n1, n2]).is_true()
 
 
 func test_lines_have_no_loanwords_ordinals_or_the_admirals_death() -> void:
