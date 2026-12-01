@@ -240,13 +240,16 @@ func apply_contact_damage(delta: float, amount: int, cause: StringName = &"conta
 
 ## 피해 공통: 무적 + 주변 적 밀어내기 + 연출. cause = 맞은 원인(HitLog). 막기로 막았으면 false (빗나감, 제어 없음).
 func _take_hit(amount: int, cause: StringName = &"attack") -> bool:
+	var raw := amount  # 탐침
 	if swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
 		amount = maxi(roundi(amount * hero.swing_guard.damage_taken_mult), 1)
 	amount = brace.apply(amount)
 	if PlayerGuard.block(self):  # 막기 (판 안 패): 한 번 막고 깨진다
+		HitProbe.took(raw, 0, health.max, "block")  # 탐침
 		return false
 	health.damage(amount)
 	hit_log.note(cause)
+	HitProbe.took(raw, amount, health.max, "swing" if amount < raw else "")  # 탐침
 	var react := Feedback.feel_data().reaction_data()
 	_hurt_total = HurtResponse.invuln_for(amount, health.max, hurt_invuln_time, react)
 	_hurt_cd = _hurt_total
@@ -255,6 +258,7 @@ func _take_hit(amount: int, cause: StringName = &"attack") -> bool:
 	Feedback.player_hurt()
 	hurt.emit(amount)
 	return true
+
 
 ## 적 공격 타격. 무적이면 무시. 반환: 실제로 피해를 받았으면 true.
 func apply_hit(amount: int, cause: StringName = &"attack") -> bool:
