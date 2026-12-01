@@ -18,7 +18,7 @@ const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 
 ## 3D 모델 미리 읽기 (2026-12-02 우두머리 등장 띠 끊김): 우두머리가 나오는 순간 model.scn을 디스크에서 읽느라
 ## 한 프레임이 ~110ms 멈췄다 (클라우드 헤드리스, mass_kill_perf BOSSLOAD — 만들기는 0.1ms). 판 시작에 그 무대 적들의
-## 모델과 동작 파일을 뒤에서 읽어 판 내내 쥐고 있다 (캐시에서 빠지지 않게). 무대가 바뀌면 warm이 비우고 새로 부탁한다.
+## 모델을 뒤에서 읽어 판 내내 쥐고 있다 (캐시에서 빠지지 않게). 무대가 바뀌면 warm이 비우고 새로 부탁한다.
 static var _pre := ZonePreload.new()
 
 
@@ -28,11 +28,8 @@ static func warm(list: Array) -> void:
 	if Switch.enabled():
 		for d in list:
 			var l := live_data(d as EnemyData)
-			if l == null:
-				continue
-			for p in [l.model_path] + l.clips.map(func(c: Dictionary) -> String: return String(c.get("file", ""))):
-				if p != "" and not paths.has(p):
-					paths.append(p)  # 모델 + 동작 파일 (첫 등장에 동작 묶음을 만들며 읽는다, Live3DLibrary)
+			if l and not paths.has(l.model_path):
+				paths.append(l.model_path)
 	var have := _pre.pending()
 	if have.size() == paths.size() and paths.all(func(p: String) -> bool: return have.has(p)):
 		return  # 같은 무대를 다시 (main._ready 뒤 begin_run): 읽어 둔 것을 그대로 (다시 읽지 않게, 독립 검토)
