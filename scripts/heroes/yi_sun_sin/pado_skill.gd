@@ -60,7 +60,7 @@ class PadoRun extends SkillRun:
 		for en in ctx.enemies_near_segment(a, b, skill.width * 0.5):
 			if ctx.hit(en, skill.damage_per_hit):
 				struck = true
-			hits += 1  # 타격마다 경로 위 대상 수 (리팩터링 전과 동일한 집계)
+				hits += 1  # 실제로 맞은 적만 센다 (무적·면역 대상은 빼고: 걸음 기운이 못 맞힌 내닫아 치기에 사라지지 않게, Codex 32c8c457)
 		if last and struck:
 			SkillMultiHit.finale(ctx)
 		left -= 1
@@ -78,8 +78,8 @@ class PadoRun extends SkillRun:
 			ctx.impact(b, b - a)  # 물보라
 			if skill.end_burst_radius > 0.0:
 				for en in ctx.enemies_in_radius(b, skill.end_burst_radius):
-					ctx.hit(en, skill.end_burst_damage)
-					hits += 1
+					if ctx.hit(en, skill.end_burst_damage):
+						hits += 1  # 실제로 맞은 적만
 				if ctx.fx and skill.range_rings:
 					ctx.fx.add_ring(b, skill.end_burst_radius, 0.4, skill.fx_color)
 				if skill.end_burst_vfx:  # 물보라: 물길 끝에 반경 + 몸에 맞춘 물결 판
