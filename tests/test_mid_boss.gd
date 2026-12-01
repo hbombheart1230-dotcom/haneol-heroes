@@ -182,8 +182,9 @@ func test_hero_boss_hp_mult_applies_to_mid_boss() -> void:
 	assert_int(BossHpScale.for_hero(d, gw).max_hp).is_equal(roundi(d.max_hp * BossHpScale.mult(d, gw)))  # 영웅 배율 × 셋별 광개토 칸
 	var plain := SOLDIER
 	assert_object(BossHpScale.for_hero(plain, gw)).is_same(plain)
-	assert_float(BossHpScale.mult(d, gw)).is_equal_approx(gw.boss_hp_mult * float(d.boss_hp_by_hero["gwanggaeto"]), 0.0001)
-	assert_float(BossHpScale.mult(d, gw)).is_less(gw.boss_hp_mult)  # 셋은 광개토 칸으로 깎인다 (셋 싸움 길이)
+	# 중간 우두머리는 영웅의 중간 배율(mid_boss_hp_mult) — 0.4.5에서 우두머리 배율만 다시 맞춰 둘을 나눔
+	assert_float(BossHpScale.mult(d, gw)).is_equal_approx(gw.mid_boss_hp_mult * float(d.boss_hp_by_hero["gwanggaeto"]), 0.0001)
+	assert_float(BossHpScale.mult(d, gw)).is_less(gw.mid_boss_hp_mult)  # 셋은 광개토 칸으로 깎인다 (셋 싸움 길이)
 
 
 ## 중간 우두머리 처치 연출 동안은 물결이 끝나지 않는다 → 연출이 끝난 뒤 숨 고르기 (패 고르기가 연출 위에 뜨지 않게).
