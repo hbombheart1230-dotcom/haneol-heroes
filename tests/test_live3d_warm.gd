@@ -5,9 +5,15 @@ extends GdUnitTestSuite
 const COMMANDER := "res://data/enemies/waegun_commander.tres"
 const HANSAN := "res://data/stages/hansan_1592.tres"
 
+var _switch_was: Variant
+
+
+func before_test() -> void:
+	_switch_was = ProjectSettings.get_setting(EnemySprite3D.Switch.SETTING, false)
+
 
 func after_test() -> void:
-	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, true)
+	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, _switch_was)
 	EnemySprite3D.warm([])
 
 
@@ -32,6 +38,17 @@ func test_warm_again_clears_the_old_stage() -> void:
 	EnemySprite3D.warm([load(COMMANDER)])
 	EnemySprite3D.warm([])
 	assert_array(EnemySprite3D.warmed()).is_empty()
+
+
+func test_warm_with_the_same_models_keeps_what_was_read() -> void:
+	if not EnemySprite3D.Switch.enabled():
+		return
+	var d := load(COMMANDER) as EnemyData
+	var path := EnemySprite3D.live_data(d).model_path
+	EnemySprite3D.warm([d])
+	var first := EnemySprite3D._pre.keep(path)
+	EnemySprite3D.warm([d, d.duplicate()])  # begin_run이 같은 무대로 다시 (복사본도 같은 모델)
+	assert_object(EnemySprite3D._pre.keep(path)).is_same(first)
 
 
 func test_nothing_is_warmed_when_3d_is_off() -> void:

@@ -24,13 +24,18 @@ static var _pre := ZonePreload.new()
 
 ## 판 시작 (StageApply): 이 적들 가운데 3D가 준비된 것의 모델을 뒤에서 읽기 시작한다.
 static func warm(list: Array) -> void:
+	var paths: Array = []
+	if Switch.enabled():
+		for d in list:
+			var l := live_data(d as EnemyData)
+			if l and not paths.has(l.model_path):
+				paths.append(l.model_path)
+	var have := _pre.pending()
+	if have.size() == paths.size() and paths.all(func(p: String) -> bool: return have.has(p)):
+		return  # 같은 무대를 다시 (main._ready 뒤 begin_run): 읽어 둔 것을 그대로 (다시 읽지 않게, 독립 검토)
 	_pre.clear()
-	if not Switch.enabled():
-		return
-	for d in list:
-		var l := live_data(d as EnemyData)
-		if l:
-			_pre.request(l.model_path)
+	for p in paths:
+		_pre.request(p)
 
 
 ## 미리 읽어 쥔 모델 경로들 (시험용).
