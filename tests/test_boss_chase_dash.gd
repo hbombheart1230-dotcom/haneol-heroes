@@ -139,12 +139,17 @@ func _to_dash(e: Enemy, c: BossChaseDash) -> void:
 	assert_int(c.state).is_equal(BossChaseDash.State.DASH)
 
 
-func test_frozen_boss_or_fallen_hero_stops_the_dash() -> void:
+## 우두머리는 맞아도 멈추지 않으니 (EnemyAIData.boss_freeze_scale 0, 2026-12-01 업계 기준) 타격 멈춤으로는 안 끊기고,
+## 기술 기절(×boss_cc_scale로 짧아도)·쓰러진 영웅에는 끊긴다.
+func test_stunned_boss_or_fallen_hero_stops_the_dash() -> void:
 	var r := _rig(COMMANDER, 1100.0)
 	var e: Enemy = r[0]
 	var c: BossChaseDash = r[1]
 	_to_dash(e, c)
-	e.freeze(0.5)  # 타격 멈춤: 묶인 채 내닫기 시간이 흐르지 않는다
+	e.freeze(0.5)  # 타격 멈춤: 우두머리는 떨림만, 내닫기는 이어진다
+	c.tick(DT)
+	assert_int(c.state).is_equal(BossChaseDash.State.DASH)
+	e.stun(1.0)
 	c.tick(DT)
 	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
 	var r2 := _rig(COMMANDER, 1100.0)
