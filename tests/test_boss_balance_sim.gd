@@ -35,13 +35,17 @@ const PRE_MIN := 28.0
 const PRE_MAX := 40.0
 const FRENZY_MIN := 20.0
 const FRENZY_MAX := 36.0
-const WIN_MIN := 50.0
-const WIN_MAX := 75.0
-const SEED_MIN := 25.0
-const SEED_MAX := 90.0
+## 사용자 결정 2026-12-02 (아침 11번 '가'): 무력화·큰 한 방·긴 내닫기가 들어온 뒤 우두머리전이 길어진 것을 받아들여 넓힘 —
+## 평균 60~100초, 한 판 35~130초 (예전 50~75·25~90).
+const WIN_MIN := 60.0
+const WIN_MAX := 100.0
+const SEED_MIN := 35.0
+const SEED_MAX := 130.0
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
 ## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
-const SLOPPY_MIN_RATE := 0.9
+## 사용자 결정 2026-12-02 (아침 11번 '가'): 0.3 — 큰 한 방이 30% 놓치는 서툰 봇을 실제로 벌하게 되어 0.9가 맞지 않음
+## (보통 miss50이 한산 ~22%·경복궁 25%라 30% 놓침에서는 지는 판이 많은 것이 의도).
+const SLOPPY_MIN_RATE := 0.3
 
 
 func before() -> void:
