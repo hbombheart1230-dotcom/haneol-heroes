@@ -43,6 +43,14 @@ const PATH := "res://data/feel/walk_charge.tres"
 @export var splash: int = 7
 @export var splash_radius: float = 7.0
 @export var trail_life: float = 0.8
+## 붓 그림 (2026-12-02 사용자: "너무 네모야, 붓획처럼"): 곧은 선·동그라미 대신 끝이 갈라지는 붓 그림을 길 따라 늘여 쓴다.
+## 자국 몸통 (오른쪽 끝이 뾰족한 획 — 나간 쪽이 붓끝), 금빛 심 (가는 획), 잔상 (흩뿌린 먹), 끝 먹 튐.
+@export var trail_tex: Texture2D = preload("res://assets/vfx/brush_stroke.png")
+@export var core_tex: Texture2D = preload("res://assets/vfx/ink_streak.png")
+@export var ghost_tex: Texture2D = preload("res://assets/vfx/dash_spray.png")
+@export var splash_tex: Texture2D = preload("res://assets/vfx/brush_splat.png")
+## 몸통 굵기 = trail_width × 이 값 (붓 그림은 위아래 여백·갈라진 털이 있어 실제 먹은 더 가늘다).
+@export var trail_tex_thick: float = 2.6
 
 @export_group("고리·파란 칸")
 ## 왼쪽 아래 노란 내닫기 칸 줄을 두르는 고리 (읽기 전용, 조용히 참): 굵기·칸 줄과 간격, 바탕·차는 색.
@@ -67,6 +75,8 @@ const PATH := "res://data/feel/walk_charge.tres"
 @export var tail_width: Vector2 = Vector2(4.0, 16.0)
 @export var ink: Color = Color(0.08, 0.08, 0.1, 0.78)
 @export var glow: Color = Color(0.95, 0.91, 0.8, 0.95)
+## 꼬리 그림 (굵은 쪽이 발, 끝이 가늘게 빠지는 붓 획).
+@export var tail_tex: Texture2D = preload("res://assets/vfx/ink_tail.png")
 @export var foot_down: float = 0.8
 
 
