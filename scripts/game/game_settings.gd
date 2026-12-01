@@ -199,7 +199,7 @@ static func save_settings(path: String = "") -> Error:
 		path = settings_path
 	var cfg := ConfigFile.new()
 	cfg.load(path)  # 다른 항목 보존 (없으면 무시)
-	SaveMigration.migrate(cfg)  # 버전 칸을 적는다 (더 새 저장이면 그대로 둠)
+	SaveMigration.migrate(cfg, true)  # 버전 칸·쓴 판을 적는다 (더 새 저장이면 버전은 그대로 둠)
 	cfg.set_value(SECTION, "skill_button_enabled", skill_button_enabled)
 	cfg.set_value("sound", "sfx_volume", sfx_volume)
 	cfg.set_value("sound", "music_volume", music_volume)

@@ -1,10 +1,25 @@
 extends GdUnitTestSuite
 ## 저장 파일 버전 칸 (SaveMigration): 옛 저장(버전 칸 없음)을 읽고, 쓰면 버전이 붙고, 전장 이름 바꾸기, 더 새 저장은 그대로.
 
+## load_settings가 덮어쓰는 정적 값들 (시험 뒤 되돌려 다른 시험에 새지 않게).
+const STATE_FIELDS := [
+	"skill_button_enabled", "sfx_volume", "music_volume", "haptics_enabled", "haptic_pattern", "vocals_enabled",
+	"story_enabled", "difficulty_id", "show_stats", "enemy_hp_bars", "combo_text", "tutorial_enabled",
+	"tutorial_seen_heroes", "coach_seen", "tips_seen", "tips_enabled", "hero_id", "stage_id", "intro_seen",
+	"seen_stories", "cleared_stages", "hero_clears", "hero_cleared", "level_cleared", "stage_records",
+]
+
 var path: String
+var _old_path: String
+var _old_state: Dictionary = {}
 
 
 func before_test() -> void:
+	_old_path = GameSettings.settings_path
+	_old_state.clear()
+	for f in STATE_FIELDS:
+		var v: Variant = GameSettings.get(f)
+		_old_state[f] = v.duplicate() if (v is Dictionary or v is Array) else v
 	path = "user://test_save_mig_%d.cfg" % OS.get_process_id()
 	GameSettings.settings_path = path
 	DirAccess.remove_absolute(path)
@@ -12,12 +27,10 @@ func before_test() -> void:
 
 func after_test() -> void:
 	DirAccess.remove_absolute(path)
-	GameSettings.settings_path = GameSettings.test_path()
-	GameSettings.cleared_stages = PackedStringArray()
-	GameSettings.hero_cleared = {}
-	GameSettings.stage_records = {}
-	GameSettings.level_cleared = {}
-	GameSettings.difficulty_id = &"normal"
+	GameSettings.settings_path = _old_path
+	for f in STATE_FIELDS:
+		GameSettings.set(f, _old_state[f])
+	GameSettings.apply_audio()
 
 
 ## 0.4.x 모양의 옛 저장 (버전 칸 없음).
@@ -90,7 +103,7 @@ func test_newer_save_is_left_alone() -> void:
 	assert_int(SaveMigration.version_of(cfg)).is_equal(99)
 	_write_old_save({"save_version": ["meta", 99]})
 	GameSettings.load_settings()
-	GameSettings.save_settings()
+	assert_int(GameSettings.save_settings()).is_equal(OK)
 	assert_int(_saved_version()).is_equal(99)  # 옛 판이 새 저장을 덮어 쓰며 버전을 낮추지 않는다
 
 
@@ -106,6 +119,7 @@ func test_rename_stages_changes_every_place_and_merges() -> void:
 		"h/keep": {"level": 1, "time": 5.0},
 	})
 	SaveMigration.rename_stages(cfg, {"old_a": "new_a"})
+	SaveMigration.rename_stages(cfg, {"old_a": "new_a"})  # 두 번 돌려도 같다
 	assert_str(str(cfg.get_value("game", "stage_id"))).is_equal("new_a")
 	assert_array(Array(cfg.get_value("game", "cleared_stages"))).is_equal(["new_a", "keep"])
 	assert_array(Array(cfg.get_value("game", "hero_cleared")["h"])).is_equal(["new_a", "keep"])
@@ -122,3 +136,38 @@ func test_empty_rename_table_changes_nothing() -> void:
 	cfg.set_value("game", "cleared_stages", PackedStringArray(["a"]))
 	SaveMigration.rename_stages(cfg, {})
 	assert_array(Array(cfg.get_value("game", "cleared_stages"))).is_equal(["a"])
+
+
+func test_rename_only_touches_keys_the_file_has() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("game", "cleared_stages", PackedStringArray(["old_a"]))
+	SaveMigration.rename_stages(cfg, {"old_a": "new_a"})
+	assert_array(Array(cfg.get_value("game", "cleared_stages"))).is_equal(["new_a"])
+	for key in ["stage_id", "hero_cleared", "level_cleared", "stage_records"]:
+		assert_bool(cfg.has_section_key("game", key)).is_false()
+
+
+func test_broken_version_value_counts_as_zero() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "save_version", [1, 2])
+	assert_int(SaveMigration.version_of(cfg)).is_equal(0)
+	cfg.set_value("meta", "save_version", "x")
+	assert_int(SaveMigration.version_of(cfg)).is_equal(0)
+
+
+func test_saving_records_which_build_wrote_the_file() -> void:
+	assert_int(GameSettings.save_settings()).is_equal(OK)
+	var cfg := ConfigFile.new()
+	assert_int(cfg.load(path)).is_equal(OK)
+	assert_int(int(cfg.get_value("meta", "written_by", -1))).is_equal(SaveMigration.CURRENT)
+
+
+func test_newer_save_written_by_an_older_build_is_caught_up_later() -> void:
+	# 새 판(버전 99)이 쓴 저장을 옛 판이 열어 저장하면 written_by는 옛 판 값이 된다 → 새 판이 다시 읽을 때 옛 판 버전부터 옮긴다
+	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "save_version", SaveMigration.CURRENT + 1)
+	cfg.set_value("meta", "written_by", SaveMigration.CURRENT)
+	assert_int(SaveMigration.migrate(cfg)).is_equal(SaveMigration.CURRENT + 1)  # 이 판은 새 저장이라 손대지 않는다
+	# 새 판의 눈: save_version 2, written_by 1 → 1부터 다시 (여기서는 CURRENT=1이므로 시작 버전만 확인)
+	var v := mini(SaveMigration.version_of(cfg), int(cfg.get_value("meta", "written_by")))
+	assert_int(v).is_equal(SaveMigration.CURRENT)
