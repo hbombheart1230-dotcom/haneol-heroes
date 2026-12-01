@@ -2,7 +2,9 @@ class_name FrenzySummons
 extends RefCounted
 ## 광폭 중 부르기 (BossFrenzyData.summon_*, 사용자 시험판 9 "광폭 때 몹 막 불러, 대형도 막 불러, 정하지 말고"):
 ## 광폭에 들어가는 순간과 그 뒤 summon_every초마다 무대 물결(WaveSetData)에서 잡몹 무리나 원거리 대형을 무작위로 부른다.
-## 뽑기는 생성기 난수(sp.rng)라 시뮬은 씨앗대로. 동시 수 상한(max_extra)·먹 번짐 예고는 지킨다.
+## 부르기 한 번 = 공용 부르기 줄(CallQueue)의 묶음 하나: 우두머리 대형 부르기와 같은 줄이라 한 순간 burst_max 묶음까지,
+## 나머지는 burst_gap마다 (메인 결정 2026-12-01, 화면 전체 상한은 없음). 차례가 오면 우두머리·판·구역을 다시 본다 (BossCalls와 같은 규칙).
+## 뽑기는 생성기 난수(sp.rng)라 시뮬은 씨앗대로. 모두 먹 번짐 예고 뒤 (warn_spawn·FormationSpawn).
 ## BossStaging._physics_process가 매 프레임 tick (우두머리 넷 모두 BossStaging이 있다).
 
 const TIMER := &"frenzy_call"
@@ -17,18 +19,35 @@ static func tick(boss: Enemy, sp: EnemySpawner, delta: float) -> void:
 	var left: float = boss.get_meta(TIMER, 0.0)  # 처음(켜지는 순간)은 0 → 바로
 	left -= delta
 	if left <= 0.0:
-		call_once(boss, sp, d)
+		queue(boss, sp, d)
 		left = d.summon_every
 	boss.set_meta(TIMER, left)
 
 
-## 한 번 부르기. 부른 적 수(대형이면 구성원 수)를 돌려준다 (시험).
-static func call_once(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
+## 부르기 한 묶음을 공용 줄에 넣는다. 차례가 오면 _turn이 다시 확인하고 부른다.
+static func queue(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> void:
+	var gen := sp.zone_gen
+	var who: WeakRef = weakref(boss)
+	CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, d, gen))
+
+
+## 줄 차례: 우두머리가 없거나 죽었거나·광폭이 아니거나·생성기가 꺼졌거나·영웅이 쓰러졌거나·구역을 넘겼으면 버린다 (true).
+## 단계 전환 무적·처치 연출·강화 고르기 중이면 차례를 미룬다 (false, 줄 앞에 그대로 — BossCalls._spawn_now와 같음).
+static func _turn(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData, gen: int) -> bool:
+	if not is_instance_valid(sp) or not sp.is_inside_tree():
+		return true
+	if boss == null or not is_instance_valid(boss) or boss.health.is_dead() or not BossFrenzy.on(boss) 			or not sp.active or BossCalls._player_down(sp) or sp.zone_gen != gen:
+		return true
+	if boss.phase_invuln > 0.0 or sp.finale_playing() or BossCalls._choosing(sp):
+		return false
+	call_once(boss, sp, d)
+	return true
+
+
+## 한 번 부르기 (지금 바로). 부른 적 수(대형이면 구성원 수)를 돌려준다 (시험).
+static func call_once(_boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
 	var waves := pool_of(sp)
 	if waves == null:
-		return 0
-	var room := d.max_extra - extra_alive(boss, sp)
-	if room <= 0:
 		return 0
 	var forms: Array = []
 	var trash: Array = []
@@ -42,12 +61,10 @@ static func call_once(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
 	var live_form := sp.formations.any(func(b: FormationBrain) -> bool: return not b.is_over())
 	if not forms.is_empty() and not live_form and sp.rng.randf() < d.formation_chance:
 		var f: FormationData = forms[sp.rng.randi() % forms.size()]
-		if f.count <= room:
-			FormationSpawn.spawn(sp, f)
-			return f.count
+		return f.count if FormationSpawn.spawn(sp, f) else 0
 	if trash.is_empty() or sp.target == null:
 		return 0
-	var n := mini(sp.rng.randi_range(d.swarm_min, d.swarm_max), room)
+	var n := sp.rng.randi_range(d.swarm_min, d.swarm_max)
 	var hero := sp.target.global_position
 	var ang := sp.rng.randf() * TAU
 	var hazards: Array = sp.get_tree().get_nodes_in_group(StepGuard.GROUP) if sp.is_inside_tree() else []
@@ -63,7 +80,7 @@ static func call_once(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
 
 
 ## 무리 한 마리 자리: 영웅에게서 swarm_dist 띠, 걸을 수 있는 곳으로 끌어당긴 뒤에도 영웅과 swarm_dist.x × 0.8 이상
-## (벽에 눌려 영웅 바로 옆에 나지 않게), 무대 장치(StepGuard: 포격선 예고·타는 칸) 밖. 각도를 바꿔 몇 번, 안 되면 null.
+## (벽에 눌려 영웅 바로 옆에 나지 않게), 무대 장치(StepGuard: 포격선 예고·타는 칸, 예고 중인 불씨) 밖. 각도를 바꿔 몇 번, 안 되면 null.
 static func _spot(sp: EnemySpawner, hero: Vector2, ang: float, d: BossFrenzyData, hazards: Array) -> Variant:
 	for k in 6:
 		var a := ang + sp.rng.randf_range(-0.6, 0.6) + k * TAU / 6.0
@@ -71,13 +88,13 @@ static func _spot(sp: EnemySpawner, hero: Vector2, ang: float, d: BossFrenzyData
 		var p := sp.safe_point(at, hero, d.swarm_dist.x, d.swarm_dist.y)
 		if p.distance_to(hero) < d.swarm_dist.x * 0.8:
 			continue
-		if StepGuard.danger_at(hazards, p, 0.0):
+		if StepGuard.danger_at(hazards, p, 0.0) or BossMark._armed_at(hazards, p):  # 예고 중인 불씨 둘레도
 			continue
 		return p
 	return null
 
 
-## 우두머리 말고 살아 있는 적 + 나타나는 중인 자리.
+## 우두머리 말고 살아 있는 적 + 나타나는 중인 자리 (시험·보고용 — 상한은 없다, 공용 줄이 박자를 나눈다).
 static func extra_alive(boss: Enemy, sp: EnemySpawner) -> int:
 	var n := sp.alive_count() + sp._warnings
 	if is_instance_valid(boss) and not boss.health.is_dead():

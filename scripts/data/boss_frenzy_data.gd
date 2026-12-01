@@ -35,12 +35,10 @@ extends Resource
 ## 0보다 크면 광폭에 들어가는 순간과 그 뒤 summon_every초마다 무대 물결에서 무작위로 부른다 (FrenzySummons):
 ## formation_chance 확률로 원거리 대형 하나(살아 있는 대형이 없을 때만), 아니면 잡몹 무리 swarm_min~swarm_max마리.
 ## 어떤 무리·대형·자리도 고정하지 않고 뽑는다 (생성기 난수 — 시뮬은 씨앗대로). 모두 먹 번짐 예고 뒤 나온다 (warn_spawn).
-## max_extra = 화면 위 동시 수 상한: 광폭이 부른 것만이 아니라 우두머리 말고 살아 있는 모든 적 + 나타나는 중인 예고의 합
-## (물결 잔당·단계 부하도 센다 — 한꺼번에 너무 많아지지 않게). 넘으면 그만큼 줄이거나 건너뛴다.
+## 화면 전체 상한은 없다: 부르기 한 번이 공용 부르기 줄(CallQueue)의 묶음 하나 — 우두머리 대형 부르기와 한 순간 burst_max까지 나눠 쓴다.
 @export var summon_every: float = 0.0
 @export var formation_chance: float = 0.35
 @export var swarm_min: int = 3
 @export var swarm_max: int = 5
-@export var max_extra: int = 8
 ## 무리는 영웅에게서 이 거리 띠(px) 무작위 각도에 (벽·바위 밖 safe_point).
 @export var swarm_dist: Vector2 = Vector2(300, 440)

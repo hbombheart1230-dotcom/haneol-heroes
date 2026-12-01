@@ -23,5 +23,4 @@ summon_every = 6.0
 formation_chance = 0.35
 swarm_min = 3
 swarm_max = 5
-max_extra = 8
 swarm_dist = Vector2(300, 440)

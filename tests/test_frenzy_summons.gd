@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 광폭 중 부르기 (FrenzySummons, 시험판 9 "몹 막 불러, 대형도 막 불러, 정하지 말고"): 켜지는 순간과 summon_every초마다
-## 무대 물결에서 잡몹 무리·원거리 대형을 무작위로. 동시 수 상한(max_extra)·먹 번짐 예고(warn_spawn)는 지킨다.
+## 무대 물결에서 잡몹 무리·원거리 대형을 무작위로. 부르기 한 번 = 공용 부르기 줄(CallQueue) 묶음 하나, 먹 번짐 예고(warn_spawn) 뒤.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres",
@@ -66,14 +66,40 @@ func test_nothing_before_frenzy_then_at_once_and_every_n_seconds() -> void:
 	assert_int(FrenzySummons.extra_alive(e, sp)).is_greater_equal(first)  # 다음 부르기 (상한까지)
 
 
-func test_cap_is_kept() -> void:
+## 공용 부르기 줄 (메인 결정): 한 순간 burst_max(2) 묶음까지 바로, 나머지는 줄 — burst_gap 뒤 차례. 화면 전체 상한은 없다.
+func test_shares_the_call_queue_burst() -> void:
+	var e := _boss(BOSSES[0])
+	var f := BossFrenzy.data_of(e)
+	var q := CallQueueData.get_default()
+	BossFrenzy.check(e, 0.2)
+	for i in q.burst_max + 1:
+		FrenzySummons.queue(e, sp, f)
+	assert_int(sp.call_queue.pending()).is_equal(1)  # 한 묶음은 줄에
+	var before := FrenzySummons.extra_alive(e, sp)
+	sp.call_queue.tick(q.burst_gap + 0.01)
+	assert_int(sp.call_queue.pending()).is_equal(0)
+	assert_int(FrenzySummons.extra_alive(e, sp)).is_greater(before)
+
+
+## 줄 차례에 다시 본다: 우두머리가 죽었거나 구역을 넘겼으면 버리고, 단계 전환 무적 중이면 미룬다 (BossCalls와 같은 규칙).
+func test_queued_turn_rechecks() -> void:
 	var e := _boss(BOSSES[0])
 	var f := BossFrenzy.data_of(e)
 	BossFrenzy.check(e, 0.2)
-	for i in 10:
-		FrenzySummons.call_once(e, sp, f)
-	assert_int(FrenzySummons.extra_alive(e, sp)).is_less_equal(f.max_extra)
-	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)  # 꽉 차면 안 부른다
+	e.phase_invuln = 1.0
+	FrenzySummons.queue(e, sp, f)
+	assert_int(sp.call_queue.pending()).is_equal(1)  # 미룸 (줄 앞에 그대로)
+	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(0)
+	sp.zone_gen += 1  # 구역 넘김
+	e.phase_invuln = 0.0
+	sp.call_queue.tick(0.01)
+	assert_int(sp.call_queue.pending()).is_equal(0)  # 버림
+	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(0)
+	e.health.kill()  # 죽은 뒤 (빈 줄이면 넣는 즉시 차례): 버린다
+	FrenzySummons.queue(e, sp, f)
+	sp.call_queue.tick(0.01)
+	assert_int(sp.call_queue.pending()).is_equal(0)
+	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(0)
 
 
 func test_picks_vary_with_the_seed() -> void:
@@ -98,7 +124,6 @@ func test_formation_only_when_none_alive() -> void:
 	var e := _boss(BOSSES[0])
 	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
 	f.formation_chance = 1.0
-	f.max_extra = 99
 	BossFrenzy.check(e, 0.2)
 	FrenzySummons.call_once(e, sp, f)
 	assert_int(sp.formations.size()).is_equal(1)
@@ -145,7 +170,6 @@ func test_wall_pressed_spots_keep_distance() -> void:
 	var e := _boss(BOSSES[0])
 	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
 	f.formation_chance = 0.0
-	f.max_extra = 99
 	sp.arena_rect = Rect2(-150, -150, 300, 300)  # 영웅 둘레 150px뿐: 300~440 후보는 모두 벽으로 끌려 온다
 	player.global_position = Vector2.ZERO
 	BossFrenzy.check(e, 0.2)
