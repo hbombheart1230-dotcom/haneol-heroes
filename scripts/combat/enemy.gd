@@ -159,8 +159,10 @@ func _melee_context() -> void:
 		brain.ready_in = attack.cooldown_left() if attack else 0.0
 		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
 	if attack:
-		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)
+		var light := plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)  # 가벼운 근접 잡몹 (앞질러 조준·접근 중 공격 준비 대상)
+		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light
 		attack.lead_k = AI.lead_aim_k if on else 0.0
+		attack.walkup_bonus = AI.walkup_bonus if EnemyAIData.on(AI.walkup_level, difficulty_level) and light else 0.0
 		attack.lead_max = AI.lead_aim_max
 		attack.lead_min_windup = AI.lead_aim_min_windup
 
