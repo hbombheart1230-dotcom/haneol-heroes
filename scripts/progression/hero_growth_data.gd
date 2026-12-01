@@ -8,7 +8,7 @@ const PATH := "res://data/progression/hero_growth.tres"
 ## 판 밖 성장 끔 (사용자 2026-12-01 "판 밖 성장 없애고 스킬 이펙트만 가져가게"): 체력·피해 %와 기술 시작 단계는
 ## data/progression/hero_growth.tres에서 0 (코드·기본값은 그대로 — 되돌리려면 그 파일의 hp_per·atk_per·skill_start_max 줄 셋을
 ## 지우면 된다: 옛 값 0.08 / 0.08 / 2. top_stage_from_points = 3은 남겨도 옛 문턱과 같다).
-## 기술 맨 위 단계(5단계) 열기는 '스킬 이펙트'라 남긴다 (top_stage_from_points).
+## 기술 맨 위 단계(5단계)도 판 밖으로는 열지 않는다 (top_stage_from_points 9999, 판 안 경지 15에서만).
 ## 점수 하나당 최대 체력·모든 피해 (기본 공격·기술) 오름 비율.
 @export var hp_per: float = 0.08
 @export var atk_per: float = 0.08
