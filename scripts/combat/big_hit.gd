@@ -17,12 +17,13 @@ static func applies_to(e: Enemy) -> bool:
 static func damage(e: Enemy, d: EnemyAttackData, p: Player, data: BigHitData = DATA) -> int:
 	if d == null:
 		return 0
-	if data == null or p == null or p.health == null or d.damage < data.min_damage \
+	var base: int = d.get_meta(&"damage_base", d.damage)  # 난이도 단계 배율 전 피해 (DifficultyCurve): 단계가 작은 공격을 문턱 위로 올리지 않게 (독립 검토 2075b127)
+	if data == null or p == null or p.health == null or base < data.min_damage \
 			or d.kind == EnemyAttackData.Kind.SHOOT or not applies_to(e):
 		return d.damage
 	var sp := e.get_parent() as EnemySpawner if is_instance_valid(e) else null
 	var level := sp.difficulty_mode if sp else 0
-	var t := clampf(float(d.damage - data.min_damage) / maxf(float(data.top_damage - data.min_damage), 1.0), 0.0, 1.0)
+	var t := clampf(float(base - data.min_damage) / maxf(float(data.top_damage - data.min_damage), 1.0), 0.0, 1.0)
 	var frac := lerpf(_at(data.frac_low_by_level, level), _at(data.frac_high_by_level, level), t)
 	return maxi(d.damage, roundi(p.health.max * frac))  # 데이터 피해보다 약해지지는 않는다
 

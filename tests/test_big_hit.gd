@@ -93,3 +93,15 @@ func test_strike_and_marks_use_the_big_hit() -> void:
 	assert_int(e.attack.damage_for(player)).is_equal(55)
 	e.attack.data = _attack(EnemyAttackData.Kind.SLAM, 10)
 	assert_int(e.attack.damage_for(player)).is_equal(10)
+
+
+## 난이도 단계 배율이 작은 공격을 문턱 위로 올리지 않는다 (독립 검토 2075b127: 단계 3에서 15 × 1.3 = 20이 큰 한 방으로 튀던 것).
+## 문턱·띠 자리는 배율 전 피해(damage_base)로, 단계 3의 데이터 피해가 더 크면 그대로.
+func test_tier_scaling_does_not_cross_the_threshold() -> void:
+	var e := _boss(0)
+	var curve := load("res://data/difficulty/curve.tres") as DifficultyCurve
+	var small := curve._scaled_attack(_attack(EnemyAttackData.Kind.CONE, 16), 3)  # 16 × 1.3 = 21
+	assert_int(small.damage).is_greater_equal(20)  # 배율 뒤엔 문턱 위
+	assert_int(BigHit.damage(e, small, player)).is_equal(small.damage)  # 그래도 작은 공격
+	var big := curve._scaled_attack(_attack(EnemyAttackData.Kind.CHARGE, 20), 3)
+	assert_int(BigHit.damage(e, big, player)).is_equal(30)  # 띠 바닥 그대로 (배율 전 20)

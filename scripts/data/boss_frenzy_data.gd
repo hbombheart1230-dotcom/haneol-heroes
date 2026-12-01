@@ -53,5 +53,9 @@ extends Resource
 ## 둘째부터는 체력이 elite_next_hp 아래로 내려가면 (채운 뒤 다시).
 @export var elite_by_level: PackedInt32Array = PackedInt32Array()
 @export var elite_next_hp: float = 0.3
+## 외침이 끝날 때 정예와 함께 부를 그 전장의 다른 중간 우두머리 수 (물결 elite_group 가운데 정예가 아닌 것, 차례로).
+## 난이도(EnemySpawner.difficulty_mode: 보통·어려움·지옥)마다. 사용자 2026-12-01 "보통: 중간 우두머리 1 + 정예 1"
+## (어려움·지옥은 보통이 잡힌 뒤 — build/plan/boss_frenzy_summons_by_level.md). 묶음 배열 기본값은 비워 둔다.
+@export var mid_by_level: PackedInt32Array = PackedInt32Array()
 ## 어려움 이상 (난이도 단계 1+) 광폭 중 부르기 간격 (0이면 summon_every 그대로).
 @export var summon_every_hard: float = 0.0
