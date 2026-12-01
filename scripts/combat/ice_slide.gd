@@ -12,6 +12,7 @@ static func floor_of(e: Enemy) -> IceFloorData:
 
 
 ## 미끄러진 쫓는 속도: prev(지난 틱 쫓는 속도) → want로 speed/turn_time 가속만큼만 다가간다.
+## busy = 제 속도를 그대로 쓰는 때 (공격 중·뛰기·경직·날아감 — Enemy가 정한다, 공격 중은 while_busy면 미끄러짐).
 static func chase(ice: IceFloorData, prev: Vector2, want: Vector2, speed: float, delta: float, busy: bool) -> Vector2:
 	if ice == null or ice.turn_time <= 0.0 or (busy and not ice.while_busy):
 		return want

@@ -222,6 +222,7 @@ func _physics_process(delta: float) -> void:
 	if _stun_left > 0.0 or (reaction and reaction.is_down()):  # 기절·넘어짐 (B8)
 		_stun_left = maxf(_stun_left - delta, 0.0)
 		EnemyHalt.drift(self, delta)
+		_ice_chase = Vector2.ZERO  # 깨어나면 멈춘 데서 (얼음)
 		return
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
@@ -251,7 +252,8 @@ func _physics_process(delta: float) -> void:
 	if (reaction and reaction.is_staggered()) or launch.active():
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
 	var ice := IceSlide.floor_of(self)  # 얼음 구역 (ZoneData.ice): 적만 미끄러짐, 없으면 그대로
-	chase = IceSlide.chase(ice, _ice_chase, chase, data.move_speed if data else 0.0, delta, busy)
+	var own := busy or (brain and brain.is_hopping()) or (reaction and reaction.is_staggered()) or launch.active()  # 공격·뛰기·경직·날아감은 제 속도 그대로 (검토 edf16d86)
+	chase = IceSlide.chase(ice, _ice_chase, chase, data.move_speed if data else 0.0, delta, own)
 	_ice_chase = chase
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:

@@ -29,8 +29,7 @@ func _foe(at: Vector2) -> Enemy:
 	e.set_physics_process(false)
 	e.health.max = 99999
 	e.health.current = 99999
-	if e.attack:
-		e.attack.cooldown = 999.0  # 걸음만 잰다
+	e.attack = null  # 걸음만 잰다 (공격 예고·휘두르기 없이)
 	return e
 
 
