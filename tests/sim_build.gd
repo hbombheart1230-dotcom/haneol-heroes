@@ -53,8 +53,19 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.mid_traits = MidBossTraits.for_level(s.level)
 	if boss_data:
 		boss_data = BossDraw.apply(boss_data, sd, -1, s.level)  # 보통은 그대로 (뽑기 0)
+		boss_data = with_frenzy(boss_data, OS.get_environment("HH_FRENZY"))
 	s.spawner.boss_data = boss_data
 	if boss_data == null:  # 물결 무대 (StageSim): 보스는 마지막 물결 뒤
 		return
 	s.boss = s.spawner.spawn_boss()  # 박자·연출(BossStaging)도 붙는다
 	s.boss.global_position = boss_at
+
+
+## 광폭 안 견주기 (HH_FRENZY=a|b|c → data/combat/boss_frenzy_<안>.tres, none이면 끔): 사본에만 건다. 비면 데이터 그대로.
+static func with_frenzy(boss: EnemyData, pick: String) -> EnemyData:
+	if boss == null or boss.boss_feel == null or pick == "":
+		return boss
+	var c := boss.duplicate() as EnemyData
+	c.boss_feel = boss.boss_feel.duplicate() as BossFeelData
+	c.boss_feel.frenzy = null if pick == "none" else load("res://data/combat/boss_frenzy_%s.tres" % pick) as BossFrenzyData
+	return c

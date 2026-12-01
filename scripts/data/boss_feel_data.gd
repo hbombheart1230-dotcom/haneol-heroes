@@ -83,3 +83,7 @@ extends Resource
 ## patterns가 비면 앞 단계 공격을 이어 쓴다. 뽑은 기술도 함께 들어간다.
 @export var extra_phase: BossPhaseData
 @export var extra_phase_from: int = 2
+
+@export_group("광폭 (모든 난이도)")
+## 체력이 문턱 아래면 빠르고 똑똑하게 (BossFrenzy). 비면 없음. 지옥 단계와 다른 문턱 (광폭은 상태라 뒤 단계에도 걸린다).
+@export var frenzy: BossFrenzyData

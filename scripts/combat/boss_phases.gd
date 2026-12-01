@@ -23,22 +23,26 @@ static func scaled_patterns(list: Array, mult: float) -> Array:
 
 
 ## 맞은 뒤 (Enemy._on_damaged, 살아 있을 때): 문턱을 넘었으면 새 단계로 (한 번에 여러 단계면 마지막 단계 것).
+## 단계 뒤 광폭(BossFrenzy) 문턱도 본다 (같은 타에 둘 다면 새 단계 공격에 광폭을 건다).
 static func on_damaged(e: Enemy) -> void:
-	if e.data == null or e.data.phases.is_empty():
+	if e.data == null:
 		return
 	var frac := float(e.health.current) / maxf(e.health.max, 1)
 	var target := due(e.data.phases, e.phase_index, frac)
-	if target == e.phase_index:
-		return
-	e.phase_index = target
-	enter(e, e.data.phases[target - 1])
+	if target != e.phase_index:
+		e.phase_index = target
+		enter(e, e.data.phases[target - 1])
+	BossFrenzy.check(e, frac)
 
 
 static func enter(e: Enemy, ph: BossPhaseData) -> void:
 	if e.attack:
 		e.attack.cancel()
 		if not ph.patterns.is_empty():
-			e.attack.set_patterns(scaled_patterns(ph.patterns, ph.cooldown_mult))
+			var list := scaled_patterns(ph.patterns, ph.cooldown_mult)
+			if BossFrenzy.on(e):  # 광폭은 단계가 아니라 상태: 새 단계 공격에도 그대로
+				list = BossFrenzy.tune(list, BossFrenzy.data_of(e))
+			e.attack.set_patterns(list)
 	e.phase_invuln = ph.invuln_time
 	if e.poise:  # 단계마다 휘청 게이지를 키우고, 격노면 잠깐 휘청 면역
 		e.poise.gauge_max *= ph.stagger_gauge_mult
