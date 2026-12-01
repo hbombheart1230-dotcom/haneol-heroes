@@ -48,7 +48,7 @@ func _run() -> void:
 			for c in spawner.get_children():
 				if c is Enemy and not (c as Enemy).health.is_dead():
 					al += 1
-			print("HITCH t=%.1fs dt=%.0fms wave=%s phase=%s seal_open=%s alive=%d warnings=%d" % [(Time.get_ticks_msec() - t0) / 1000.0, dt_ms, str(wv.index + 1) if wv else "-", str(wv.phase) if wv else "-", str(seal != null and seal.is_open()), al, spawner._warnings])
+			print("[hitch] t=%.1fs dt=%.0fms wave=%s phase=%s seal_open=%s alive=%d warnings=%d" % [(Time.get_ticks_msec() - t0) / 1000.0, dt_ms, str(wv.index + 1) if wv else "-", str(wv.phase) if wv else "-", str(seal != null and seal.is_open()), al, spawner._warnings])
 		if seal and seal.is_open():
 			seal.pick(0)
 			continue
