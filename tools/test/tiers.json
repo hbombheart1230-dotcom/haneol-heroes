@@ -42,6 +42,7 @@
   "test_hero_dps_probe",
   "test_hero_growth",
   "test_home_summon_sim",
+  "test_lane_flanks_sim",
   "test_measured_sim",
   "test_mid_boss_fights",
   "test_normal_late_sim",
