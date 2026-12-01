@@ -84,6 +84,7 @@ static func difficulty(m, st: StageTheme) -> void:
 static func _difficulty_level(m) -> void:
 	var level := SmartsLadder.level_of(m)
 	m.spawner.difficulty_mode = maxi(BossDraw.level_of(m), 0)  # 지옥 전용 성질 (EnemyTraitData.hell_only)
+	SynergyState.level = m.spawner.difficulty_mode  # 짝패는 어려움부터 (SynergyDef.min_level)
 	m.spawner.difficulty_level = level  # 중간 우두머리 성질은 stage()가 MidBossTraits.for_level로 따로 채운다
 
 

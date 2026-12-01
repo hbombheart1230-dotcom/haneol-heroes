@@ -18,6 +18,7 @@ ring_radius = 46.0
 
 [resource]
 script = ExtResource("1_def")
+min_level = 1
 id = &"gw_shock"
 title = "감전"
 description = "벽력돌파에 맞은 적은 4초간 감전된다.

@@ -35,7 +35,7 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 func weight_of(u: UpgradeDef, stacks: Dictionary) -> float:
 	var w := u.weight
 	for syn in synergies:
-		if syn and syn.needs.has(u.id) and not syn.met(stacks) and syn.holds_other(u.id, stacks):
+		if syn and syn.open() and syn.needs.has(u.id) and not syn.met(stacks) and syn.holds_other(u.id, stacks):
 			w *= syn.partner_weight
 	return w
 
@@ -43,6 +43,6 @@ func weight_of(u: UpgradeDef, stacks: Dictionary) -> float:
 ## 이 패를 고르면 맞는 짝 (나머지 패를 모두 가졌을 때). 없으면 null. 패 고르기 화면의 "짝: …" 한 줄.
 func completes(u: UpgradeDef, stacks: Dictionary) -> SynergyDef:
 	for syn in synergies:
-		if syn and syn.needs.has(u.id) and not syn.met(stacks) and syn.holds_all_but(u.id, stacks):
+		if syn and syn.open() and syn.needs.has(u.id) and not syn.met(stacks) and syn.holds_all_but(u.id, stacks):
 			return syn
 	return null

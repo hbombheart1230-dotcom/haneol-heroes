@@ -13,6 +13,7 @@ boss_mult = 0.5
 
 [resource]
 script = ExtResource("1_def")
+min_level = 1
 id = &"sj_noon"
 title = "정오의 그림자"
 description = "느려진 적이 정음진 글자에 맞을 때마다

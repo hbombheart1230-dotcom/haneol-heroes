@@ -67,5 +67,6 @@ static func needed_height(c: UpgradeCards, u: UpgradeDef, width: float) -> float
 	for it in rows(c, u, r):
 		if it["role"] != Role.LEVEL:
 			bottom = maxf(bottom, (it["box"] as Rect2).end.y)
-	var lv_h := UiStyle.BODY_FONT.get_height(c.level_px) if c.level_text(u) != "" else 0.0
+	var lv_h := maxf(UiStyle.BODY_FONT.get_height(c.level_px) if c.level_text(u) != "" else 0.0,
+		CardTierData.get_default().name_band_px)  # 아래 등급 이름 띠는 늘 (큰 변형도)
 	return bottom + c.level_gap + lv_h + c.bottom_pad
