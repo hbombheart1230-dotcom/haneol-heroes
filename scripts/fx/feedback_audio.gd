@@ -112,6 +112,7 @@ static func duck_music(f: Feedback, db: float, t_in: float, hold: float, t_out: 
 	if Feedback._music_tween != null and Feedback._music_tween.is_valid():
 		return
 	var tw := music.create_tween()
+	tw.set_ignore_time_scale(true)  # 타격 멈춤·느린 시간에 늘어나지 않게 (실제 시간)
 	tw.tween_property(music, "volume_db", f.music_volume_db - db, maxf(t_in, 0.01))
 	tw.tween_interval(maxf(hold, 0.0))
 	tw.tween_property(music, "volume_db", f.music_volume_db, maxf(t_out, 0.01))
