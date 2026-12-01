@@ -34,6 +34,9 @@ func _run() -> void:
 	player.grant_invulnerability(99999.0)
 	var t0 := Time.get_ticks_msec()
 	var tap := 0.0
+	var last_us := Time.get_ticks_usec()
+	var hitch_ms := 60.0
+	PerfMark.enabled = true
 	while (Time.get_ticks_msec() - t0) / 1000.0 < secs:
 		await process_frame
 		var now_us := Time.get_ticks_usec()
