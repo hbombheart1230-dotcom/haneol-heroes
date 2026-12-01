@@ -80,7 +80,7 @@ func test_dash_auto_skill_owns_a_walk_charge_and_ground_fx_draws_the_tail() -> v
 func test_charged_strike_staggers_trash_but_not_bosses() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/skills/dash_auto_skill.gd")
 	assert_bool(src.contains("hit.stun(")).is_false()
-	assert_bool(src.contains("EnemyHits.is_armored(hit)")).is_true()
+	assert_bool(src.contains("EnemyHits.is_armored(e)")).is_true()  # 고른 적이 실제로 맞았을 때 그 적이 잡몹인지
 
 
 ## 처음 알려 주기 신호: 가득 찬 순간 한 번(다시 차면 또), 가득 찬 채 쓴 순간.
