@@ -31,6 +31,11 @@ var spread: bool = false
 var target: Enemy
 ## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
 static var _claims: Dictionary = {}
+## 0보다 크면 한 적에 이만큼까지만 붙는다 (CritterSkill.max_on_one): 다 찼으면 다른 적, 없으면 영웅 곁에서 기다림.
+## 사용자 2026-12-01 "우두머리한테 아직도 강력": 우두머리 혼자 남으면 풀벌레가 다 몰렸다.
+var max_on_one: int = 0
+## 적 → 그 적에 붙은 (상한 켠) 풀벌레 수 (한 번 만들어 계속 씀).
+static var _load: Dictionary = {}
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -68,7 +73,7 @@ func pick_target() -> Enemy:
 	var any: Enemy = null  # 남는 적이 없을 때: 그냥 가장 가까운 적
 	var any_d := seek_radius
 	for en in ctx.enemies_in_radius(global_position, seek_radius):
-		if en.health.is_alive():
+		if en.health.is_alive() and not _full(en):
 			var d := en.global_position.distance_to(global_position)
 			if d < any_d:
 				any_d = d
@@ -77,6 +82,9 @@ func pick_target() -> Enemy:
 				best_d = d
 				best = en
 	var pick := best if best else any
+	if max_on_one > 0 and pick != target:
+		_load_add(target, -1)
+		_load_add(pick, 1)
 	if spread and pick != target:
 		_release_claim()
 		if pick and not _taken_by_other(pick):
@@ -94,6 +102,24 @@ func _taken_by_other(en: Enemy) -> bool:
 	return o.owner_node == owner_node and not o.is_queued_for_deletion() and o.target == en
 
 
+## 이 적에 붙은 다른 풀벌레가 이미 상한만큼인지 (내가 붙어 있으면 나는 빼고 센다).
+func _full(en: Enemy) -> bool:
+	if max_on_one <= 0:
+		return false
+	var n := int(_load.get(en, 0)) - (1 if en == target else 0)
+	return n >= max_on_one
+
+
+static func _load_add(en: Enemy, d: int) -> void:
+	if en == null or not is_instance_valid(en):
+		return
+	var n := int(_load.get(en, 0)) + d
+	if n <= 0:
+		_load.erase(en)
+	else:
+		_load[en] = n
+
+
 func _release_claim() -> void:
 	if is_instance_valid(target) and _claims.get(target) == self:
 		_claims.erase(target)
@@ -101,6 +127,11 @@ func _release_claim() -> void:
 
 func _exit_tree() -> void:
 	_release_claim()
+	if max_on_one > 0:
+		_load_add(target, -1)
+	for k in _load.keys():
+		if not is_instance_valid(k):
+			_load.erase(k)
 	for k in _claims.keys():  # 풀린 적 열쇠 (적이 먼저 지워짐)
 		if not is_instance_valid(k):
 			_claims.erase(k)

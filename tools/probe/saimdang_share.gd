@@ -65,6 +65,8 @@ func _build(ids: Array, critters: bool) -> HeroData:
 			for u in pool.upgrades:
 				if u.id == StringName(id):
 					b.apply(u)
+	if OS.get_environment("HH_CRITTER_CAP") != "":  # 한 적 상한 비교 (탐침에서만, 데이터는 그대로)
+		(b.hero.kit.tap as CritterSkill).max_on_one = int(OS.get_environment("HH_CRITTER_CAP"))
 	if not critters:
 		var tap := b.hero.kit.tap as CritterSkill
 		tap.count = 0
