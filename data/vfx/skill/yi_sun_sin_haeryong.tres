@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_4.png" id="art_water_clump_4"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_5.png" id="art_water_clump_5"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_6.png" id="art_water_clump_6"]
+[ext_resource type="Resource" path="res://data/feel/stage_look/yi_sun_sin.tres" id="stage_look"]
 
 [resource]
 script = ExtResource("1_vfx")
@@ -51,3 +52,4 @@ gold_ring = false
 ground_art = ExtResource("art_water_stain_1")
 part_art = Array[Texture2D]([ExtResource("art_water_clump_1"), ExtResource("art_water_clump_2"), ExtResource("art_water_clump_3"), ExtResource("art_water_clump_4"), ExtResource("art_water_clump_5"), ExtResource("art_water_clump_6")])
 growth = true
+stage_look = ExtResource("stage_look")

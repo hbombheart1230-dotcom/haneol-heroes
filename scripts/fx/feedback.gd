@@ -239,6 +239,7 @@ static func vfx_burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.Z
 		instance.decals.burst(data, pos, dir, level, fit_radius, band_radius)
 	if instance.skill_vfx:
 		instance.skill_vfx.burst(data, pos, dir, level)
+	StageLookFx.play(data, pos, dir, level, fit_radius)  # 모습 3·4단계 모양 (SkillVfxData.stage_look, pick: 순신·광개토·세종 가, 사임당 나)
 
 
 ## 경로를 따라 펼쳐지는 그림 띠 (직선 기술은 SkillVfxData, 회피 자취는 직접).
