@@ -20,7 +20,7 @@ static func tick(boss: Enemy, sp: EnemySpawner, delta: float) -> void:
 	left -= delta
 	if left <= 0.0:
 		queue(boss, sp, d)
-		left = d.summon_every
+		left = d.summon_every_hard if d.summon_every_hard > 0.0 and sp.difficulty_level >= 1 else d.summon_every  # 어려움 이상은 더 자주
 	boss.set_meta(TIMER, left)
 
 
