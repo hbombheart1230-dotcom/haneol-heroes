@@ -73,6 +73,7 @@ blink_alpha = 0.4
 vignette_time = 0.35
 vignette_alpha = 0.55
 vignette_color = Color(0.6, 0.02, 0.02, 1)
+vignette_ink = true
 breathe_radius = 90.0
 breathe_impulse = 240.0
 invuln_min_ratio = 0.67

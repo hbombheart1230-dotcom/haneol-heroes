@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="BigHitFeelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/big_hit_feel_data.gd" id="1_bh"]
+
+[resource]
+script = ExtResource("1_bh")
+enabled = true

@@ -123,9 +123,11 @@ static func start_hit(e: Enemy) -> void:
 ## 예고 끝 몸 떨림 (px, 번쩍이는 동안만): 맞기 직전임을 몸으로도 알린다.
 static func windup_shake(e: Enemy) -> float:
 	var ai := Enemy.ai_data()
-	if ai.windup_shake_px <= 0.0 or e.attack == null or not e.attack.is_flashing(ai.strike_flash_time):
+	var ts := TellShowData.get_default()  # ③ 가: 더 일찍·세게 (아니면 그대로)
+	var px := ts.shake_px_for(e.difficulty_level, ai.windup_shake_px)
+	if px <= 0.0 or e.attack == null or not e.attack.is_flashing(ts.flash_time_for(e.difficulty_level, ai.strike_flash_time)):
 		return 0.0
-	return sin(Time.get_ticks_msec() * 0.001 * TAU * ai.windup_shake_hz) * ai.windup_shake_px
+	return sin(Time.get_ticks_msec() * 0.001 * TAU * ai.windup_shake_hz) * px
 
 
 static func pose(e: Enemy, shake_px: float) -> void:
@@ -163,7 +165,7 @@ static func flash_color(e: Enemy) -> Color:
 	elif f > 0.0:
 		var v := 2.6 if f > feel.flash_time - feel.flash_peak_time else 1.8
 		c = Color(v, v, v)
-	elif e.attack and e.attack.is_flashing(Enemy.ai_data().strike_flash_time):  # 공통 규칙: 맞기 직전 번쩍
+	elif e.attack and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)):  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
 		c = base * Enemy.ai_data().strike_flash
 	c.a = e.brain.alpha() if e.brain else 1.0
 	return c

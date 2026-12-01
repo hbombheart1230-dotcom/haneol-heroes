@@ -92,6 +92,15 @@ func blinks() -> bool:
 @export var vignette_time: float = 0.35
 @export var vignette_alpha: float = 0.55
 @export var vignette_color: Color = Color(0.6, 0.02, 0.02)
+## 가장자리 색 칸 (2026-12-02, 아침에 사용자가 고름): false = 빨강(vignette_color, 지금), true = 먹빛(vignette_ink_color).
+## 빨강은 적 예고 전용이라는 색 규칙과 맞추려면 먹빛 (시안 build/plan/big_hit_options.gif).
+@export var vignette_ink: bool = false
+@export var vignette_ink_color: Color = Color(0.05, 0.04, 0.05)
+
+
+## 지금 고른 가장자리 색.
+func edge_color() -> Color:
+	return vignette_ink_color if vignette_ink else vignette_color
 
 @export_group("숨 돌릴 틈")
 ## 맞으면 이 반경(px, 영웅 중심) 안 적을 바깥으로 민다. 가까울수록 세게 (가장자리에서 절반).

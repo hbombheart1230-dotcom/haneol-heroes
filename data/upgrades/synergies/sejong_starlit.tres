@@ -15,6 +15,12 @@ bonus_mult = 1.5
 bonus_label = "별빛 글자"
 color = Color(1, 0.92, 0.6, 1)
 ring_radius = 46.0
+show_drips = true
+show_splash = true
+glow_button = true
+drip_color = Color(1, 0.92, 0.6, 1)
+splash_color = Color(1, 0.92, 0.6, 1)
+glow_color = Color(1, 0.92, 0.6, 1)
 
 [resource]
 script = ExtResource("1_def")
