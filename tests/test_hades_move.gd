@@ -181,3 +181,23 @@ func _tres_under(dir: String) -> PackedStringArray:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_tres_under(dir.path_join(d)))
 	return out
+
+
+## 잡몹 속도 규칙 (B6 시험판 9, 메인 결정 B 2026-12-01): 떼(병사·무거운·떼)는 안 A의 1.3배로 빨리 몰려오고,
+## 특수 공격수(제 공격이 쏘기·돌진인 것, 장·북잡이·뿔피리)는 안 A 속도 — 빨라진 궁수·돌진꾼이 예고를 더 자주 걸어 피하는 봇도 지던 것.
+func test_crowd_fast_special_attackers_at_plan_a_speed() -> void:
+	for id in ["waegun_soldier", "jurchen_soldier", "cc_mouse"]:
+		assert_float((load("res://data/enemies/%s.tres" % id) as EnemyData).move_speed).override_failure_message(id).is_greater_equal(220.0)
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		if not f.ends_with(".tres"):
+			continue
+		var e := load("res://data/enemies/" + f) as EnemyData
+		if e == null or e.move_speed <= 90.0:
+			continue  # 우두머리·서 있는 것
+		var found: Array[EnemyAttackData] = []  # 제 공격·패턴만: 행동 덮어쓰기(여진 병사·무거운의 돌진 행동)와 성질은 떼로 둠
+		_attacks_in([e.attack, e.patterns], found, {})  # (B2에서 이들까지 되돌리면 우두머리·세종 엄폐 시험이 나빠져 B1로 감)
+		var special := f.contains("captain") or f.contains("drummer") or f.contains("horn")
+		for a in found:
+			special = special or a.kind == EnemyAttackData.Kind.SHOOT or a.kind == EnemyAttackData.Kind.CHARGE
+		if special:
+			assert_float(e.move_speed).override_failure_message(f).is_less_equal(150.0)
