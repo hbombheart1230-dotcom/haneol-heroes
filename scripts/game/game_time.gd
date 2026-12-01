@@ -20,6 +20,7 @@ static var _ramp_ms: int = 0
 static var clock: Callable
 ## 멈춤 기록 (점검 도구 tools/shots/stop_audit.gd만 켠다): [시각 ms, 길이 초, 배율, 부른 곳].
 static var tracing := false
+const TRACE_MAX := 512
 static var trace: Array = []
 ## 멈춤 한 박자로 묶기 (시험판 9 "와장창 끊김 — 연출인지 끊김인지 헷갈림"): 앞 멈춤이 끝나고 merge_gap_ms 안에 오는
 ## 짧은 멈춤(keep_s 아래)은 건너뛴다 → 붙어 오는 작은 멈춤들이 한 번으로 읽힌다. 0이면 끔 (예전 그대로).
@@ -42,7 +43,17 @@ static func set_base(scale: float) -> void:
 	_apply()
 
 
-## 판 새로 시작·장면 다시 불러오기: 기준 1.0, 걸린 멈춤과 감시도 바로 끊는다.
+## 모두 비우기 (시뮬 reset_globals·시험): reset + 묶기 설정·멈춤 기록까지.
+## 게임의 판 시작(main._ready)은 reset만 부른다 — Feedback(main의 자식)이 먼저 _ready에서 넣은 묶기 설정을 지우지 않게.
+static func reset_all() -> void:
+	merge_gap_ms = 0
+	merge_keep_s = 0.2
+	tracing = false
+	trace.clear()
+	reset()
+
+
+## 판 새로 시작·장면 다시 불러오기: 기준 1.0, 걸린 멈춤과 감시도 바로 끊는다 (묶기 설정은 그대로, reset_all 참고).
 static func reset() -> void:
 	_stop_until_ms = 0
 	_last_end_ms = -1000000
@@ -68,6 +79,8 @@ static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: fl
 	if tracing:
 		var st := get_stack()
 		trace.append([now_ms(), duration, scale, String(st[1]["source"]).get_file() + ":" + str(st[1]["line"]) if st.size() > 1 else "?", merged])
+		if trace.size() > TRACE_MAX:
+			trace.pop_front()  # 긴 판에서도 최근 것만
 	if merged:
 		return
 	var until := now_ms() + int(duration * 1000.0)

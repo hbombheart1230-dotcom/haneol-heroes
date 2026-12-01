@@ -13,10 +13,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	GameTime.reset()
+	GameTime.reset_all()
 	GameTime.clock = Callable()
-	GameTime.merge_gap_ms = 0
-	GameTime.merge_keep_s = 0.2
 
 
 func test_data_turns_it_on() -> void:
@@ -64,3 +62,18 @@ func test_signature_calls_are_marked_important() -> void:
 	for p in ["res://scripts/fx/parry_fx.gd", "res://scripts/skills/finisher_bite.gd", "res://scripts/fx/skill_cutin.gd",
 			"res://scripts/fx/feedback_kill.gd", "res://scripts/combat/boss_staging.gd", "res://scripts/world/zone_hop_fx.gd"]:
 		assert_bool(FileAccess.get_file_as_string(p).contains(", true)")).override_failure_message(p).is_true()
+
+
+## reset은 묶기 설정을 남기고(판 시작이 Feedback 설정을 안 지우게), reset_all은 설정·기록까지 비운다. 기록은 최근 TRACE_MAX개만.
+func test_reset_keeps_config_reset_all_clears_and_trace_is_capped() -> void:
+	GameTime.reset()
+	assert_int(GameTime.merge_gap_ms).is_equal(250)
+	GameTime.tracing = true
+	for i in GameTime.TRACE_MAX + 20:
+		_t[0] = i * 1000
+		GameTime.stop(get_tree(), 0.3)
+	assert_int(GameTime.trace.size()).is_equal(GameTime.TRACE_MAX)
+	GameTime.reset_all()
+	assert_int(GameTime.merge_gap_ms).is_equal(0)
+	assert_bool(GameTime.tracing).is_false()
+	assert_int(GameTime.trace.size()).is_equal(0)
