@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## 어려움 = 그 전장의 보통 칸을 다 깸, 지옥 = 그 전장의 어려움 칸을 다 깸. 전장마다·영웅마다. 원정 규칙은 그대로.
 
 var _old_cleared: Dictionary
+var _old_hero_cleared: Dictionary
 var _old_id: StringName
 var _old_path: String
 var _yi: HeroData
@@ -16,6 +17,8 @@ func before_test() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.level_cleared = {}
+	_old_hero_cleared = GameSettings.hero_cleared
+	GameSettings.hero_cleared = {}
 	_yi = load("res://data/heroes/yi_sun_sin.tres")
 	_sj = load("res://data/heroes/sejong.tres")
 
@@ -24,6 +27,7 @@ func after_test() -> void:
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.settings_path = _old_path
 	GameSettings.level_cleared = _old_cleared
+	GameSettings.hero_cleared = _old_hero_cleared
 	GameSettings.difficulty_id = _old_id
 
 
@@ -122,7 +126,8 @@ func test_win_records_level_and_saves() -> void:
 	assert_int(DifficultyUnlock.cleared_at(_yi.id, 1).size()).is_equal(0)
 	RunEnd.apply(_yi, first, 6, true, 200.0, 1)  # 어려움으로 이김
 	assert_bool(DifficultyUnlock.cleared_at(_yi.id, 1).has(String(first))).is_true()
-	assert_int(DifficultyUnlock.cleared_at(_yi.id, 0).size()).is_equal(0)  # 보통 기록과 따로
+	assert_bool(DifficultyUnlock.cleared_at(_yi.id, 1).has(String(first))).is_true()
+	assert_int(DifficultyUnlock.cleared_at(_yi.id, 2).size()).is_equal(0)  # 지옥 기록과 따로
 	GameSettings.save_settings()
 	GameSettings.level_cleared = {}
 	GameSettings.load_settings()
@@ -131,6 +136,14 @@ func test_win_records_level_and_saves() -> void:
 	GameSettings.hero_clears = saved[1]
 	GameSettings.cleared_stages = saved[2]
 	GameSettings.stage_records = saved[3]
+
+
+## 난이도별 기록 전의 저장: 이미 이긴 전장(hero_cleared)은 보통으로 깬 것으로 셈 — 어려움이 다시 잠기지 않음.
+func test_old_save_wins_count_as_normal() -> void:
+	GameSettings.hero_cleared = {String(_yi.id): PackedStringArray(_yi.campaign.ids())}
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null)).is_true()
+	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null)).is_false()
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _sj, _yi, null)).is_false()  # 다른 영웅 기록은 안 셈
 
 
 func test_owner_of_finds_battlefield_owner() -> void:

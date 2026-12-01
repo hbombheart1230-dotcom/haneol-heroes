@@ -10,9 +10,15 @@ static func _key(hero_id: StringName, level: int) -> String:
 	return "%s/%d" % [hero_id, level]
 
 
-## 이 영웅이 이 난이도로 이긴 무대 id들.
+## 이 영웅이 이 난이도로 이긴 무대 id들. 보통(0)은 이긴 전장 전체(hero_cleared)도 센다: 난이도별 기록 전의
+## 저장(모든 단계가 열려 있던 시험판)에서 이미 깬 전장이 다시 잠기지 않게. 어려움은 보통을 다 깨야 열리므로 보통 몫과 같다.
 static func cleared_at(hero_id: StringName, level: int) -> PackedStringArray:
-	return PackedStringArray(GameSettings.level_cleared.get(_key(hero_id, level), PackedStringArray()))
+	var out := PackedStringArray(GameSettings.level_cleared.get(_key(hero_id, level), PackedStringArray()))
+	if level == 0:
+		for id in PackedStringArray(GameSettings.hero_cleared.get(String(hero_id), PackedStringArray())):
+			if not out.has(id):
+				out.append(id)
+	return out
 
 
 ## 이 난이도로 이긴 무대를 기록 (저장은 부른 쪽). 새로 늘면 true.

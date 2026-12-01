@@ -78,7 +78,6 @@ func _ready() -> void:
 	if run_config:
 		run_config = run_config.duplicate()  # 씬이 물려 준 자원은 캐시에서 모두 같다: StageApply가 쓰는 stage가 다음 판·다음 시험으로 새지 않게 이 판 몫으로
 		_difficulty_auto = run_config.difficulty_level < 0  # 시험이 직접 정한 값이 아니면 판마다 고른 난이도를 따른다
-		_apply_difficulty()
 		survive_time = run_config.survive_time
 		if spawner:
 			spawner.boss_time = run_config.boss_time
@@ -90,6 +89,7 @@ func _ready() -> void:
 	var saved := hero_by_id(GameSettings.hero_id)
 	if player and saved and saved != player.hero:
 		player.change_hero(saved)
+	_apply_difficulty()  # 저장된 영웅으로 바꾼 뒤: 난이도 열림은 영웅마다 (DifficultyUnlock)
 	if spawner and run_config:
 		spawner.elite_times = run_config.elite_times
 	StageApply.stage(self, run_config.stage if run_config else null)
