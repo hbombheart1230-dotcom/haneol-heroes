@@ -11,13 +11,13 @@ year_label = ""
 
 [sub_resource type="Resource" id="slot_1"]
 script = ExtResource("1_slot")
-id = &"changdeokgung"
+id = &"tsushima_1419"
 title = "창덕궁"
 year_label = ""
 
 [sub_resource type="Resource" id="slot_2"]
 script = ExtResource("1_slot")
-id = &"donggung"
+id = &"four_garrisons_1443"
 title = "동궁전"
 year_label = ""
 
