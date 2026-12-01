@@ -77,8 +77,8 @@ func flick(origin: Vector2, dir: Vector2, reach: float, arc_deg: float, step: in
 	_t[i] = 0.0
 	_color[i] = color
 	for j in HitImpactData.at_i(data.splats, step, 3):  # 바닥 먹 자국: 판정 모양 안 아무 데나
-		var a := _angle[i] + randf_range(-0.5, 0.5) * (TAU if shape == 2 else _arc[i])
-		var d := reach * (randf_range(0.75, 1.0) if shape == 2 else randf_range(0.4, 1.0))
+		var a := _angle[i] + VfxRng.range_f(-0.5, 0.5) * (TAU if shape == 2 else _arc[i])
+		var d := reach * (VfxRng.range_f(0.75, 1.0) if shape == 2 else VfxRng.range_f(0.4, 1.0))
 		_splat(origin + Vector2.from_angle(a) * d)
 	queue_redraw()
 
@@ -88,8 +88,8 @@ func _splat(pos: Vector2) -> void:
 	_s_next = (_s_next + 1) % _s_t.size()
 	_s_pos[i] = pos
 	_s_t[i] = 0.0
-	_s_r[i] = randf_range(data.splat_radius.x, data.splat_radius.y)
-	_s_seed[i] = randf() * 10.0
+	_s_r[i] = VfxRng.range_f(data.splat_radius.x, data.splat_radius.y)
+	_s_seed[i] = VfxRng.f() * 10.0
 
 
 func _process(delta: float) -> void:

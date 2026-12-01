@@ -67,7 +67,7 @@ func _put(pos: Vector2, dir: Vector2, step: int, color: Color, style: int) -> vo
 	_step[i] = step
 	_style[i] = style
 	_color[i] = color
-	_seed[i] = randf() * TAU
+	_seed[i] = VfxRng.f() * TAU
 	queue_redraw()
 	_glow.queue_redraw()
 

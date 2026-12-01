@@ -56,7 +56,7 @@ func is_last_bite() -> bool:
 
 
 func _ready() -> void:
-	_wobble = randf() * TAU
+	_wobble = VfxRng.f() * TAU
 
 
 ## 다음 목표 (가장 가까운 산 적). 없으면 null.

@@ -9,9 +9,9 @@ static func on_evade(fb: Feedback, d: ParryFeelData) -> void:
 		return
 	var pos := fb.player.global_position
 	for i in d.spark_count:
-		var ang := TAU * (float(i) + randf() * 0.5) / float(maxi(d.spark_count, 1))
+		var ang := TAU * (float(i) + VfxRng.f() * 0.5) / float(maxi(d.spark_count, 1))
 		var dir := Vector2.from_angle(ang)
-		var len := d.spark_len * randf_range(0.6, 1.0)
+		var len := d.spark_len * VfxRng.range_f(0.6, 1.0)
 		Feedback.vfx_stroke(pos + dir * 26.0, pos + dir * len, d.spark_width, d.spark_time, d.spark_color)
 	if d.clang_sfx != &"":
 		fb.play(d.clang_sfx, 0.0, d.clang_pitch)

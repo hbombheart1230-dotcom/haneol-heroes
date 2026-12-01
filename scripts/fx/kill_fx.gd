@@ -54,7 +54,7 @@ func launch(pos: Vector2, dir: Vector2, last_damage: int, tex: Texture2D, sprite
 func drops(pos: Vector2, dir: Vector2, n: int, color: Color = Ink.INK) -> void:
 	var base := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.UP
 	for i in n:
-		var v := base.rotated(randf_range(-_b.drop_spread, _b.drop_spread)) * _rand(_b.drop_speed)
+		var v := base.rotated(VfxRng.range_f(-_b.drop_spread, _b.drop_spread)) * _rand(_b.drop_speed)
 		_drops.append({"pos": pos + Vector2(0, -_b.drop_lift), "vel": v, "t": 0.0, "life": _rand(_b.drop_life),
 			"r": _rand(_b.drop_radius), "color": color})
 	while _drops.size() > maxi(feel.max_drops, 0):
@@ -65,21 +65,21 @@ func drops(pos: Vector2, dir: Vector2, n: int, color: Color = Ink.INK) -> void:
 func death_burst(pos: Vector2, style: StringName, finisher: bool = false) -> void:
 	var mul := maxi(_b.finisher_scale, 1) if finisher else 1
 	_bits.append({"kind": "mark", "pos": pos, "t": 0.0, "life": feel.mark_time,
-		"r": _b.mark_radius_finisher if finisher else _b.mark_radius, "seed": randf() * 10.0})
+		"r": _b.mark_radius_finisher if finisher else _b.mark_radius, "seed": VfxRng.f() * 10.0})
 	var n := feel.kill_drops * mul
 	if style == &"paper":
 		drops(pos, Vector2.UP, n / 2)
 		for i in _b.paper_count * mul:
 			_bits.append({"kind": "paper", "pos": pos + _jitter(), "t": 0.0,
-				"vel": Vector2(randf_range(-_b.paper_speed_x, _b.paper_speed_x), _rand(_b.paper_speed_y)),
-				"life": _rand(_b.paper_life), "r": _rand(_b.paper_size), "rot": randf() * TAU,
-				"spin": randf_range(-_b.paper_spin, _b.paper_spin)})
+				"vel": Vector2(VfxRng.range_f(-_b.paper_speed_x, _b.paper_speed_x), _rand(_b.paper_speed_y)),
+				"life": _rand(_b.paper_life), "r": _rand(_b.paper_size), "rot": VfxRng.f() * TAU,
+				"spin": VfxRng.range_f(-_b.paper_spin, _b.paper_spin)})
 	elif style != &"none":  # none = 속성 모습(DeathFx)이 대신함
 		drops(pos, Vector2.UP, n / 2, _b.smoke_color.darkened(0.4))
 		for i in _b.smoke_count * mul:
 			_bits.append({"kind": "smoke", "pos": pos + _jitter(), "t": 0.0,
-				"vel": Vector2(randf_range(-_b.smoke_drift_x, _b.smoke_drift_x), _rand(_b.smoke_rise)),
-				"life": _rand(_b.smoke_life), "r": _rand(_b.smoke_size), "seed": randf() * 10.0})
+				"vel": Vector2(VfxRng.range_f(-_b.smoke_drift_x, _b.smoke_drift_x), _rand(_b.smoke_rise)),
+				"life": _rand(_b.smoke_life), "r": _rand(_b.smoke_size), "seed": VfxRng.f() * 10.0})
 	if finisher:
 		_bits.append({"kind": "ring", "pos": pos, "t": 0.0, "life": _b.ring_time, "r": _b.ring_radius})
 	while _bits.size() > maxi(feel.max_kill_bits, 1):  # 가장 오래된 조각부터 제자리에서 지운다
@@ -87,11 +87,11 @@ func death_burst(pos: Vector2, style: StringName, finisher: bool = false) -> voi
 
 
 func _jitter() -> Vector2:
-	return Vector2(randf_range(-_b.spawn_jitter.x, _b.spawn_jitter.x), -randf() * _b.spawn_jitter.y)
+	return Vector2(VfxRng.range_f(-_b.spawn_jitter.x, _b.spawn_jitter.x), -VfxRng.f() * _b.spawn_jitter.y)
 
 
 func _rand(range_v: Vector2) -> float:
-	return randf_range(range_v.x, range_v.y)
+	return VfxRng.range_f(range_v.x, range_v.y)
 
 
 func _process(delta: float) -> void:

@@ -106,8 +106,8 @@ func shake_offset() -> Vector2:
 	if s <= 0.01:
 		return Vector2.ZERO
 	if feel.directional_shake and _shake_dir != Vector2.ZERO:
-		return _shake_dir * randf_range(-s, s) + _shake_dir.orthogonal() * randf_range(-s, s) * feel.shake_side_ratio
-	return Vector2(randf_range(-s, s), randf_range(-s, s))
+		return _shake_dir * VfxRng.range_f(-s, s) + _shake_dir.orthogonal() * VfxRng.range_f(-s, s) * feel.shake_side_ratio
+	return Vector2(VfxRng.range_f(-s, s), VfxRng.range_f(-s, s))
 
 
 ## dir이 있으면 그 방향으로 흔들림이 치우친다.
