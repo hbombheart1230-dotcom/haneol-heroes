@@ -35,6 +35,9 @@ func _ready() -> void:
 	add_child(_puffs)
 	_ink = FxLayer.new()
 	add_child(_ink)
+	var tail := WalkChargeTail.new()  # 걸음 기운 붓 획 꼬리 (몸 아래)
+	tail.player = player
+	add_child(tail)
 	if player:
 		player.dash_started.connect(_on_dash_started)
 		player.dash_ended.connect(_on_dash_ended)

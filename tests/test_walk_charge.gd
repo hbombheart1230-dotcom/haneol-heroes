@@ -1,0 +1,76 @@
+extends GdUnitTestSuite
+## 걸음 기운 (W1, WalkCharge·WalkChargeData·WalkChargeTail): 걸으면 차고, 서면 빠지고, 내닫는 동안은 그대로, 가득 찬 채 쓰면 센 한 방.
+
+const DT := 1.0 / 60.0
+
+
+func _data() -> WalkChargeData:
+	var d := WalkChargeData.new()
+	d.fill_time = 1.0
+	d.stand_drain = 0.5
+	return d
+
+
+func _run(w: WalkCharge, secs: float, vel: Vector2, dashing := false) -> void:
+	for i in roundi(secs / DT):
+		w.tick(DT, vel, 380.0, dashing)
+
+
+func test_default_data_is_on_and_user_values() -> void:
+	var d := WalkChargeData.get_default()
+	assert_bool(d.enabled).is_true()
+	assert_float(d.fill_time).is_equal_approx(1.0, 0.001)
+	assert_float(d.damage_mult).is_equal_approx(2.0, 0.001)
+	assert_float(d.cone_add_deg).is_equal_approx(40.0, 0.001)
+	assert_float(d.stagger_time).is_equal_approx(0.4, 0.001)
+	assert_bool(d.glow.r > 0.8 and d.glow.g < 0.35 and d.glow.b < 0.35).is_false()  # 붉은색 아님 (적 위험 전용)
+
+
+func test_walking_fills_in_fill_time_and_standing_drains() -> void:
+	var w := WalkCharge.new(_data())
+	_run(w, 0.5, Vector2(380, 0))
+	assert_float(w.k).is_equal_approx(0.5, 0.03)
+	assert_bool(w.full()).is_false()
+	_run(w, 0.6, Vector2(380, 0))
+	assert_bool(w.full()).is_true()
+	_run(w, 1.0, Vector2.ZERO)  # 서 있으면 초당 0.5 빠짐
+	assert_float(w.k).is_equal_approx(0.5, 0.03)
+
+
+func test_dashing_keeps_the_charge_and_spend_resets_it() -> void:
+	var w := WalkCharge.new(_data())
+	_run(w, 1.2, Vector2(380, 0))
+	_run(w, 0.3, Vector2.ZERO, true)  # 내닫는 동안 그대로
+	assert_bool(w.full()).is_true()
+	assert_float(w.spend()).is_equal_approx(2.0, 0.001)
+	assert_float(w.k).is_equal(0.0)
+	assert_float(w.spend()).is_equal(1.0)  # 안 찼으면 보통
+
+
+func test_slow_drift_does_not_count_as_walking() -> void:
+	var w := WalkCharge.new(_data())
+	_run(w, 2.0, Vector2(20, 0))  # 최고 속도의 10% 아래
+	assert_float(w.k).is_equal(0.0)
+
+
+func test_disabled_means_nothing() -> void:
+	var d := _data()
+	d.enabled = false
+	var w := WalkCharge.new(d)
+	_run(w, 2.0, Vector2(380, 0))
+	assert_bool(w.full()).is_false()
+	assert_float(w.spend()).is_equal(1.0)
+
+
+func test_dash_auto_skill_owns_a_walk_charge_and_ground_fx_draws_the_tail() -> void:
+	assert_object(DashAutoSkill.new().walk).is_not_null()
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	var fx := PlayerGroundFx.attach(self, p, null)
+	var tails := fx.get_children().filter(func(n: Node) -> bool: return n is WalkChargeTail)
+	assert_int(tails.size()).is_equal(1)
+	fx.queue_free()

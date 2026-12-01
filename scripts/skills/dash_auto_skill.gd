@@ -9,6 +9,8 @@ var _fired: bool = false
 var last_target: Enemy
 ## 지난 틱 영웅 자리 (처음엔 NAN → 내닫기 시작 자리): 한 틱 걸음이 속도 × delta보다 길어도 건너뛰지 않게.
 var _prev := Vector2(NAN, NAN)
+## 걸음 기운 (W1): 걸으면 차고, 가득 찬 채 내닫아 치면 센 한 방 (WalkChargeData).
+var walk := WalkCharge.new()
 
 
 ## SkillCaster.tick에서 매 틱. 반환: 이번 틱에 둘째 기술을 냈으면 true.
@@ -16,6 +18,7 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	var p := c.player
 	if p == null or c.kit == null or not c.kit.dash_auto or p.is_dead():
 		return false
+	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing())
 	if not p.is_dashing():
 		_fired = false
 		_prev = p.global_position
@@ -28,12 +31,16 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	if _fired or not c.is_ready(SkillCaster.Slot.DASH):
 		return false
 	var list: Array = c.enemy_source.call()
-	var hit := touched(p, list, delta, c.kit.dash_auto_reach, c.kit.dash_auto_cone_deg, prev) if c.kit.dash_auto_needs_touch 		else ahead(p, list, c.kit.dash_auto_ahead_range, c.kit.dash_auto_cone_deg)
+	var cone := c.kit.dash_auto_cone_deg + (walk.data.cone_add_deg if walk.full() and c.kit.dash_auto_cone_deg > 0.0 else 0.0)
+	var hit := touched(p, list, delta, c.kit.dash_auto_reach, cone, prev) if c.kit.dash_auto_needs_touch 		else ahead(p, list, c.kit.dash_auto_ahead_range, cone)
 	if hit == null:
 		return false
 	_fired = true
 	last_target = hit
-	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult)
+	var charged := walk.full()
+	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.spend())
+	if charged and walk.data.stagger_time > 0.0 and is_instance_valid(hit):
+		hit.stun(walk.data.stagger_time)  # 걸음 기운 한 방: 맞은 적 휘청
 	return true
 
 
