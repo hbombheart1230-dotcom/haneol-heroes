@@ -20,6 +20,8 @@ const PATH := "res://data/feel/walk_charge.tres"
 @export var stagger_time: float = 0.4
 
 @export_group("붓 획 꼬리")
+## 바닥 꼬리를 그릴지 (사용자 2026-12-01 시험판 10 "그 원 지워, 방해돼": 끔 — 기술 효과를 가렸다). 기운 셈·센 한 방은 그대로.
+@export var show_tail: bool = true
 ## 길이·굵기 (기운 0 → 1), 먹 색, 가득 찼을 때 끝 빛 (한지색 비백), 발 높이(몸 반지름 배율).
 @export var tail_len: Vector2 = Vector2(14.0, 110.0)
 @export var tail_width: Vector2 = Vector2(4.0, 16.0)

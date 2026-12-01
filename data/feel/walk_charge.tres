@@ -16,3 +16,4 @@ tail_width = Vector2(4, 16)
 ink = Color(0.08, 0.08, 0.1, 0.78)
 glow = Color(0.95, 0.91, 0.8, 0.95)
 foot_down = 0.8
+show_tail = false
