@@ -3,7 +3,9 @@ extends RefCounted
 ## 난이도 사다리 측정 한 칸 (tests/test_ladder_sim.gd·test_ladder_hard_sim.gd, 사용자 2026-12-01 difficulty_structure.md 8-1).
 ## 칸 = 난이도 level + 원정 여부 + 판 밖 성장 n (원정은 실제처럼 성장한 영웅: 그 시점에 깼을 전장 수) + 흩어짐 끔(확인용).
 ## 원정도 같은 영웅(전장 주인)으로 잰다: 상성은 빼고 사다리 몫(똑똑함 +1, 수치 한 칸)과 성장만 본다.
-## 보고: [ladder] 줄 — 피하는 봇·서툰 봇(예고 20% 놓침) 이김 수, 받은 피해 평균, 판 길이 평균, 진 자리.
+## 보고: [ladder] 줄 — 피하는 봇·서툰 봇(예고 20% 놓침) 이김 수, 받은 피해 평균, 판 길이 평균, 우두머리까지 간 수, 진 자리.
+## 사다리 자 (사용자 2026-12-01 '가'): 피하는 봇 받은 피해 평균 + 서툰 봇 우두머리까지 간 비율 (서툰 봇 이김 수는 우두머리 벽에 걸려
+## 칸 차이를 못 본다).
 
 const SEEDS := [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]
 ## HH_LADDER_ONLY=<칸 이름>이면 그 칸만 (나머지는 바로 끝). 한 프로세스에 칸 셋(72판)을 돌리면 클라우드에서 20분쯤 뒤
@@ -65,6 +67,7 @@ static func rung(suite: GdUnitTestSuite, tag: String, level: int, away: bool = f
 		var wins := 0
 		var tk := 0
 		var total := 0.0
+		var reached := 0
 		var died: Array = []
 		var s_tier := ""
 		var who := "dodge" if miss == 0.0 else "sloppy"
@@ -73,12 +76,13 @@ static func rung(suite: GdUnitTestSuite, tag: String, level: int, away: bool = f
 			wins += 1 if r["won"] else 0
 			tk += taken(r)
 			total += float(r["total"])
+			reached += 1 if float(r.get("boss_time", 0.0)) > 0.0 or r["won"] else 0
 			if str(r["died_in"]) != "":
 				died.append(str(r["died_in"]))
 			s_tier = "s%d t%d g%d" % [r["smarts"], r["tier"], growth]
 			print("[ladder-run] %s %s %s seed %d: %s taken %d total %.1f%s" % [STAGE, tag, who, s,
 				"WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), taken(r), r["total"],
 				(" in " + str(r["died_in"])) if str(r["died_in"]) != "" else ""])
-		line += " | %s %s: wins %d/%d, taken avg %d, time avg %.0fs, died %s" % [s_tier, who, wins, SEEDS.size(),
-			tk / SEEDS.size(), total / SEEDS.size(), str(died)]
+		line += " | %s %s: wins %d/%d, taken avg %d, time avg %.0fs, reached boss %d/%d, died %s" % [s_tier, who, wins, SEEDS.size(),
+			tk / SEEDS.size(), total / SEEDS.size(), reached, SEEDS.size(), str(died)]
 	print("[ladder] %s %s%s" % [STAGE, tag, line])

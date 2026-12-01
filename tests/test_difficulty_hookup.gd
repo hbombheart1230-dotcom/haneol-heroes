@@ -61,7 +61,7 @@ func test_mid_boss_trait_count_follows_level() -> void:
 	assert_int(pool.count_for(0)).is_equal(0)
 	assert_int(pool.count_for(1)).is_equal(1)
 	assert_int(pool.count_for(2)).is_equal(2)  # 똑똑함 단계 (SmartsLadder): 2 = 어려움 1칸 (사다리 '가': 둘)
-	assert_int(pool.count_for(3)).is_equal(2)  # 3 = 지옥 1칸 — 옛 지옥과 같은 2
+	assert_int(pool.count_for(3)).is_equal(3)  # 3 = 지옥 1칸 (사다리 '다': 지옥 떼어 놓기)
 	assert_int(pool.count_for(9)).is_equal(3)  # 넘치면 마지막 단계
 
 
@@ -84,13 +84,14 @@ func test_hell_run_turns_everything_on() -> void:
 	assert_int(sp.difficulty_level).is_equal(s)
 	assert_int(sp.difficulty_mode).is_equal(2)
 	assert_object(sp.mid_traits).is_not_null()
-	assert_int(sp.mid_traits.count).is_equal(2)
+	assert_int(sp.mid_traits.count).is_equal(3)  # 지옥 1칸 = 똑똑함 3 (사다리 '다': 지옥 떼어 놓기)
 	var st: StageTheme = m.run_config.stage
 	assert_int(sp.boss_data.phases.size()).is_equal(st.boss.phases.size() + 1)  # 지옥 단계 하나 더
 	var e := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2.ZERO)
 	assert_int(e.difficulty_level).is_equal(s)
 	assert_int(e.difficulty_mode).is_equal(2)
 	assert_int(e.data.active_traits(e.difficulty_level).size()).is_equal(1)
+	assert_int(e.data.active_traits(e.difficulty_level, 0, e.difficulty_mode).size()).is_equal(2)  # + 지옥 전용 에워싸기
 	var t := sp.spawn_one()  # 때맞춰 나오는 졸병 길에도 단계가 간다
 	assert_object(t).is_not_null()
 	assert_int(t.difficulty_level).is_equal(s)

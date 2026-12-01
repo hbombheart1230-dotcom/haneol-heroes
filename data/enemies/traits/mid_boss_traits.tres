@@ -17,4 +17,4 @@ melee = Array[ExtResource("2_trait")]([ExtResource("m1"), ExtResource("m2"), Ext
 ranged = Array[ExtResource("2_trait")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3")])
 summoner = Array[ExtResource("2_trait")]([ExtResource("s1"), ExtResource("s2")])
 summoner_ids = PackedStringArray("khitan_shaman", "waegun_drummer", "jurchen_horn", "cc_beetle_drummer")
-count_by_level = PackedInt32Array(0, 1, 2, 2, 3, 3)
+count_by_level = PackedInt32Array(0, 1, 2, 3, 3, 3)
