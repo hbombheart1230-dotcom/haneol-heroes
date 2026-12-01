@@ -34,6 +34,7 @@
   "test_cover_sim",
   "test_dash_direction",
   "test_fire_sim",
+  "test_formation_count_sim",
   "test_grass_sim",
   "test_growth_sim",
   "test_gyeongbok_ring_sloppy_sim",
