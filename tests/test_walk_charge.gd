@@ -19,9 +19,9 @@ func _run(w: WalkCharge, secs: float, vel: Vector2, dashing := false) -> void:
 func test_default_data_is_on_and_user_values() -> void:
 	var d := WalkChargeData.get_default()
 	assert_bool(d.enabled).is_true()
-	assert_float(d.fill_time).is_equal_approx(1.0, 0.001)
+	assert_float(d.fill_time).is_equal_approx(0.7, 0.001)  # 사용자 결정 2026-12-01 (1.0 → 0.7, 더 자주 씀)
 	assert_float(d.damage_mult).is_equal_approx(2.0, 0.001)
-	assert_float(d.cone_add_deg).is_equal_approx(40.0, 0.001)
+	assert_float(d.cone_add_deg).is_equal_approx(80.0, 0.001)  # 사용자 결정 (+40 → +80, 둘레 적도 맞게)
 	assert_float(d.stagger_time).is_equal_approx(0.4, 0.001)
 	assert_bool(d.glow.r > 0.8 and d.glow.g < 0.35 and d.glow.b < 0.35).is_false()  # 붉은색 아님 (적 위험 전용)
 
