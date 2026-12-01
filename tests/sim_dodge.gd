@@ -14,6 +14,7 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 			continue
 		if not sim._missed.has(a):
 			sim._missed[a] = randf() < sim.miss_rate
+			HitProbe.decide("%s %s" % [e.data.id, EnemyAttackData.Kind.find_key(a.data.kind)], sim._missed[a])  # 탐침
 		var marks := _marks_of(sim, e) if LEARNED else []
 		if sim._missed[a] or a.windup_left() > BossSim.REACT or not (sees(a, p) or _in_marks(marks, p)):
 			continue

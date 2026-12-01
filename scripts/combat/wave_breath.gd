@@ -14,4 +14,5 @@ static func on_cleared(runner: WaveRunner, health: Health) -> int:
 		return 0
 	var before := health.current
 	health.heal(roundi(health.max * frac))
+	HitProbe.heal("wave", health.current - before)  # 탐침
 	return health.current - before

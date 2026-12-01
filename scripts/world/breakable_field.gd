@@ -132,7 +132,9 @@ func _drink(i: int) -> void:
 	var healed := 0
 	if player and player.health:
 		healed = ceili(player.health.max * data.heal_fraction)
+		var hb := player.health.current
 		player.health.heal(healed)
+		HitProbe.heal("potion", player.health.current - hb)  # 탐침
 	if fx:
 		fx.add_ring(p, 70.0, 0.4, Color(0.45, 0.8, 0.45))
 	if reward_fx:

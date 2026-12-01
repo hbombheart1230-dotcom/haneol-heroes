@@ -37,6 +37,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 	if not rates.has(stage):
 		rates[stage] = {}
 	rates[stage][miss] = float(wins) / seed_count
+	HitProbe.report("%s miss %.0f%%" % [stage, miss * 100.0], seed_count)  # 탐침
 	print("[miss-sweep] %s %s miss %.0f%%: wins %d/%d, taken avg %d, died %s" % [stage, LEVEL_NAMES[level], miss * 100.0, wins,
 		seed_count, taken / seed_count, str(died)])
 

@@ -83,6 +83,8 @@ static func _heal(p: Player, ratio: float) -> void:
 	if p == null or p.health == null or ratio <= 0.0 or p.is_dead():
 		return
 	var n := maxi(roundi(p.health.max * ratio), 1)
+	var hb := p.health.current
 	p.health.heal(n)
+	HitProbe.heal("level", p.health.current - hb)  # 탐침
 	if Feedback.instance and Feedback.instance.fx:
 		Feedback.instance.fx.add_label(p.global_position + Vector2(0, -90), "+%d" % n, Color(0.45, 0.9, 0.5))

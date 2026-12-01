@@ -1,0 +1,76 @@
+class_name HitProbe
+extends RefCounted
+## 탐침 (probe/big-hits-miss50 가지에만, 합치지 않음 — 메인 2026-12-02): miss50 판에서 짐작 ㄱ·ㄴ·ㄷ을 가린다.
+##   ㄱ 판 안 회복 합과 출처 (물결 깸·경지 오름·깨지는 것)
+##   ㄴ 막기(PlayerGuard)·버팀(swing_guard)이 막거나 줄인 큰 한 방
+##   ㄷ 놓침이 어떤 공격에 몰렸나 (적 id·종류별 놓친 예고 / 본 예고)
+## 큰 한 방 = 받기 전 피해가 최대 체력 25% 이상. HH_HIT_PROBE=1일 때만 센다.
+
+static var on: bool = OS.get_environment("HH_HIT_PROBE") == "1"
+## 지금 치는 적 (Enemy._physics_process가 attack.tick 앞에 넣는다).
+static var cur: String = ""
+static var hits := {}  # 이름 → {n, big, frac_sum, frac_max, blocked, swing}
+static var heals := {}  # 출처 → 합
+static var seen := {}  # 이름 → [본 예고, 놓친 예고]
+
+
+static func took(raw: int, applied: int, max_hp: int, how: String) -> void:
+	if not on:
+		return
+	var k := cur if cur != "" else "other"
+	var h: Dictionary = hits.get_or_add(k, {"n": 0, "big": 0, "frac_sum": 0.0, "frac_max": 0.0, "blocked": 0, "swing": 0})
+	var f := float(raw) / maxf(max_hp, 1)
+	h["n"] += 1
+	h["frac_sum"] += float(applied) / maxf(max_hp, 1)
+	h["frac_max"] = maxf(h["frac_max"], f)
+	if f >= 0.25:
+		h["big"] += 1
+		if how == "block":
+			h["blocked"] += 1
+		elif how == "swing":
+			h["swing"] += 1
+
+
+static func heal(src: String, n: int) -> void:
+	if on and n > 0:
+		heals[src] = int(heals.get(src, 0)) + n
+
+
+static func decide(who: String, missed: bool) -> void:
+	if not on:
+		return
+	var s: Array = seen.get_or_add(who, [0, 0])
+	s[0] += 1
+	s[1] += 1 if missed else 0
+
+
+## 한 놓침 점의 판들을 합쳐 보고하고 비운다.
+static func report(tag: String, runs: int) -> void:
+	if not on:
+		return
+	var big_total := 0
+	var big_blocked := 0
+	var big_swing := 0
+	var rows: PackedStringArray = []
+	for k in hits:
+		var h: Dictionary = hits[k]
+		big_total += h["big"]
+		big_blocked += h["blocked"]
+		big_swing += h["swing"]
+		if h["big"] > 0 or h["frac_sum"] >= 0.3 * runs:
+			rows.append("%s n%d big%d max%.0f%% sum%.0f%%" % [k, h["n"], h["big"], h["frac_max"] * 100.0, h["frac_sum"] * 100.0 / runs])
+	print("[hit-probe] %s per run: big hits %.1f (blocked %.1f, swing %.1f) | %s" % [tag, float(big_total) / runs,
+		float(big_blocked) / runs, float(big_swing) / runs, "; ".join(rows)])
+	var hs: PackedStringArray = []
+	for k in heals:
+		hs.append("%s %d" % [k, int(heals[k]) / runs])
+	print("[hit-probe] %s heals per run: %s" % [tag, ", ".join(hs)])
+	var ms: PackedStringArray = []
+	for k in seen:
+		var s: Array = seen[k]
+		if s[1] > 0:
+			ms.append("%s %d/%d" % [k, s[1], s[0]])
+	print("[hit-probe] %s missed/seen telegraphs: %s" % [tag, ", ".join(ms)])
+	hits.clear()
+	heals.clear()
+	seen.clear()

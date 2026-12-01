@@ -223,7 +223,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
+		HitProbe.cur = "%s %s" % [data.id if data else &"?", EnemyAttackData.Kind.find_key(attack.data.kind) if attack.data else "?"]  # 탐침
 		var r := attack.tick(delta, global_position, target as Player)
+		HitProbe.cur = ""
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark)
 		if r != EnemyAttack.Result.NONE:

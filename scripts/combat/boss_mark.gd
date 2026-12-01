@@ -215,7 +215,9 @@ func _strike() -> void:
 	if player.is_dashing():
 		player.register_evade()
 		return
+	HitProbe.cur = "%s mark" % (source.data.id if is_instance_valid(source) and source.data else &"?")  # 탐침
 	hit = player.apply_hit(damage)
+	HitProbe.cur = ""
 
 
 func _draw() -> void:
