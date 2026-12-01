@@ -56,9 +56,10 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 	if not melee:
 		return dir
 	var can_take := not EnemyAIData.on(ai.token_return_level, level) or ready_in <= ai.token_lead  # ㉮ 쉬는 적은 공격권을 쥐지 않는다
-	if not can_take:
+	if not can_take:  # 쉬는 적은 공격권을 놓고, 물러나지 않고 그대로 다가서 있다 (칠 때가 되면 다시 달라고 한다)
 		AttackTokens.release(id)
-	if can_take and dist <= ai.engage_radius and AttackTokens.request(id, ai.max_melee_tokens):
+		return dir
+	if dist <= ai.engage_radius and AttackTokens.request(id, ai.max_melee_tokens):
 		return dir
 	if dist > ai.release_radius:
 		AttackTokens.release(id)
