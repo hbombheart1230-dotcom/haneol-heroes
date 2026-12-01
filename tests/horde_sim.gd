@@ -50,6 +50,7 @@ func run_horde(bot: HordeBot, limit: float = 60.0) -> Dictionary:
 		player._physics_process(DT)
 		res["strikes"] += maxi(_struck() - struck_before, 0)
 		caster.tick(DT, _t)
+		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
 		tap_t -= DT
 		if bot == HordeBot.MELEE and tap_t <= 0.0 and near.global_position.distance_to(player.global_position) <= 140.0:
 			tap_t = TAP_GAP

@@ -176,9 +176,9 @@ func test_difficulty_level_sets_trait_count() -> void:
 	assert_int(hard.count).is_equal(1)
 	assert_object(MidBossTraits.for_level(1, hard)).is_same(hard)  # 다시 불러도 판 고정 그대로
 	rc.difficulty_level = 2
-	assert_int(MidBossTraits.for_level(MidBossTraits.level_of(m), hard).count).is_equal(2)
-	assert_int(MidBossTraits.for_level(9).count).is_equal(2)  # 표 끝을 넘으면 마지막 값
-	assert_array(Array((load(POOL) as MidBossTraitPool).count_by_level)).is_equal([0, 1, 2])
+	assert_int(MidBossTraits.for_level(SmartsLadder.get_default().smarts(MidBossTraits.level_of(m), 0), hard).count).is_equal(3)  # 지옥 1칸 = 똑똑함 3 (사다리 '다')
+	assert_int(MidBossTraits.for_level(9).count).is_equal(3)  # 표 끝을 넘으면 마지막 값
+	assert_array(Array((load(POOL) as MidBossTraitPool).count_by_level)).is_equal([0, 1, 2, 3, 3, 3])  # 똑똑함 단계 0~5 (사다리 2026-12-01)
 
 
 func test_stage_apply_hands_traits_to_spawner_by_level() -> void:
@@ -193,10 +193,10 @@ func test_stage_apply_hands_traits_to_spawner_by_level() -> void:
 	assert_object(m.spawner.mid_traits).is_null()
 	rc.difficulty_level = (load("res://data/difficulty/hard.tres") as DifficultyData).level
 	StageApply.stage(m, st)
-	assert_int(m.spawner.mid_traits.count).is_equal(1)
+	assert_int(m.spawner.mid_traits.count).is_equal(2)  # 어려움 1칸 = 똑똑함 2 (사다리 '가')
 	rc.difficulty_level = (load("res://data/difficulty/hell.tres") as DifficultyData).level
 	StageApply.stage(m, st)
-	assert_int(m.spawner.mid_traits.count).is_equal(2)
+	assert_int(m.spawner.mid_traits.count).is_equal(3)  # 지옥 1칸 = 똑똑함 3 (사다리 '다')
 	var first: MidBossTraits = m.spawner.mid_traits
 	StageApply.stage(m, st)  # 다음 판 (begin_run이 같은 장면에서 다시 입힘): 새로 뽑는다
 	assert_object(m.spawner.mid_traits).is_not_same(first)

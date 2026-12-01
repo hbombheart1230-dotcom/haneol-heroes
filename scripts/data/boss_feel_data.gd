@@ -84,6 +84,12 @@ extends Resource
 @export var extra_phase: BossPhaseData
 @export var extra_phase_from: int = 2
 
+@export_group("똑똑함 따라치기 (사다리)")
+## 똑똑함 단계(SmartsLadder)가 smarts_follow_from 이상이면 자기 이어치기 끝에 이 공격 한 고리를 더 (BossSmartsFollow).
+## 비면 끔. 사용자 2026-12-01: 어려움(똑똑함 2)부터 압박형 똑똑함 — 수치는 그대로.
+@export var smarts_follow: EnemyAttackData
+@export var smarts_follow_from: int = 2
+
 @export_group("광폭 (모든 난이도)")
 ## 체력이 문턱 아래면 빠르고 똑똑하게 (BossFrenzy). 비면 없음. 지옥 단계와 다른 문턱 (광폭은 상태라 뒤 단계에도 걸린다).
 @export var frenzy: BossFrenzyData

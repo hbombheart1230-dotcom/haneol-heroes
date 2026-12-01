@@ -39,7 +39,8 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.caster.world = s.suite
 	s.caster.hit_stop_enabled = false  # 실제 시간으로 풀리는 멈춤은 끈다
 	s.caster.enemy_source = func() -> Array: return s.enemies()
-	s.suite.add_child(s.caster)
+	s.caster.name = "SkillCaster"  # 게임처럼 영웅 아래 (흩어짐 성질이 영웅의 SkillCaster에서 마무리 고리를 찾는다, 2026-12-01)
+	s.player.add_child(s.caster)
 	s.caster.set_physics_process(false)
 	s.spawner = EnemySpawner.new()
 	s.spawner.enemy_scene = BossSim.ENEMY_SCENE
@@ -49,10 +50,11 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.child_entered_tree.connect(s._on_spawned)  # _ready 전에 버릇 씨앗
 	s.suite.add_child(s.spawner)
 	s.spawner.set_physics_process(false)
-	s.spawner.difficulty_level = s.level
-	s.spawner.mid_traits = MidBossTraits.for_level(s.level)
+	s.spawner.difficulty_mode = maxi(s.level, 0)
+	s.spawner.difficulty_level = s.smarts()
+	s.spawner.mid_traits = MidBossTraits.for_level(s.smarts())
 	if boss_data:
-		boss_data = BossDraw.apply(boss_data, sd, -1, s.level)  # 보통은 그대로 (뽑기 0)
+		boss_data = BossDraw.apply(boss_data, sd, -1, s.smarts(), s.level)  # 보통은 그대로 (뽑기 0)
 		boss_data = with_frenzy(boss_data, OS.get_environment("HH_FRENZY"))
 		if OS.get_environment("HH_FLANKS") == "0" and boss_data.boss_feel and boss_data.boss_feel.lane_flanks:  # 빠질 길 막기 끄고 견주기
 			boss_data = boss_data.duplicate() as EnemyData

@@ -269,6 +269,7 @@ stagger_immune = 8.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+smarts_follow = SubResource("Ju_ring_outer")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
