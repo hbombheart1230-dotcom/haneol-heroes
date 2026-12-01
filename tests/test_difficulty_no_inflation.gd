@@ -59,7 +59,7 @@ func test_boss_draw_keeps_hp_speed_and_original_attacks() -> void:
 				assert_int(c.max_hp).override_failure_message(tag + " 체력").is_equal(boss.max_hp)
 				assert_float(c.move_speed).override_failure_message(tag + " 이동 속도").is_equal(boss.move_speed)
 				for a in _attacks(c):
-					assert_bool(allowed.has(a)).override_failure_message(tag + " 묶음 밖 공격 " + str(a.resource_path)).is_true()
+					assert_bool(allowed.has(a) or _same_as_one(a, allowed)).override_failure_message(tag + " 묶음 밖 공격 " + str(a.resource_path)).is_true()
 		for a in own:  # 뽑기는 원본을 바꾸지 않는다
 			assert_array(before[a]).override_failure_message(id + " 원래 공격 수치 " + str(a.resource_path)).is_equal([a.damage, a.windup])
 
@@ -97,3 +97,11 @@ func test_mid_boss_traits_keep_hp_speed_damage_windup() -> void:
 					a = a.follow_up
 					b = b.follow_up
 					n += 1
+
+
+## 똑똑함 따라치기(BossSmartsFollow)는 사슬 고리를 복사한다: 사본도 원래 공격 하나와 꼴·피해·예고가 같으면 허용 (수치 안 올림).
+static func _same_as_one(a: EnemyAttackData, allowed: Array) -> bool:
+	for x: EnemyAttackData in allowed:
+		if x.kind == a.kind and x.damage == a.damage and is_equal_approx(x.windup, a.windup) and x.anim == a.anim:
+			return true
+	return false
