@@ -243,6 +243,8 @@ func _take_hit(amount: int) -> void:
 	if swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
 		amount = maxi(roundi(amount * hero.swing_guard.damage_taken_mult), 1)
 	amount = brace.apply(amount)
+	if PlayerGuard.block(self):  # 막기 (판 안 패): 한 번 막고 깨진다
+		return
 	health.damage(amount)
 	var react := Feedback.feel_data().reaction_data()
 	_hurt_total = HurtResponse.invuln_for(amount, health.max, hurt_invuln_time, react)

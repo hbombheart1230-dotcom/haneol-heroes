@@ -60,6 +60,8 @@ func _on_level_up(level: int) -> void:
 	if r.grants_stats(level) and build.hero.level_up:
 		build.apply(build.hero.level_up)
 	build.set_level_vfx(r.vfx_bonus(level))
+	if r.top_stage_level > 0 and level >= r.top_stage_level:
+		SkillGrowthData.top_open = true  # 게임(RunLevels)과 같게
 
 
 ## 숨 고르기: 큰 변형(정예) 먼저, 그다음 계획된 고르기마다 단계 수만큼.

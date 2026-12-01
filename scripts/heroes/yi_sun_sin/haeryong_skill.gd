@@ -11,6 +11,10 @@ extends SkillDef
 ## 물결 고리 그림(vfx_impact)의 바깥 끝 = 칼이 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of).
 ## 예전엔 반경에만 맞춰 몸이 고리 밖에 있어도 베였다 (사용자 07f0d8f "원 둘레 크기를 칼질에 맞게").
 @export var ring_edge_px: float = 20.0
+@export_group("겹물결 (판 안 패)")
+## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
+@export var beats: int = 1
+@export var beat_interval: float = 0.22
 @export_group("큰 변형 · 소용돌이")
 ## 0보다 크면 베기 뒤 그 자리에 소용돌이가 이 시간(초) 남는다 (정예 보상으로 켜진다).
 @export var whirl_time: float = 0.0
@@ -35,6 +39,24 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.pull = whirl_pull
 		z.color = fx_color
 		ctx.add_to_world(z, center)
+	for b in range(1, beats):
+		_again(ctx, center, beat_interval * b)
 	return ctx.sweep(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)  # 휘감는 순서대로 한 마리씩 날아간다
 		return ctx.hit(en, damage))
+
+
+## 겹물결: delay초 뒤 같은 자리를 다시 벤다 (그때 반경 안 적, 넉백 없이 작은 밀기).
+func _again(ctx: SkillContext, center: Vector2, delay: float) -> void:
+	var tree := ctx.player.get_tree() if ctx.player and ctx.player.is_inside_tree() else null
+	if tree == null:
+		return
+	tree.create_timer(delay, false).timeout.connect(func() -> void:
+		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+			return
+		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+		if ctx.fx and range_rings:
+			ctx.fx.add_ring(center, radius * 1.05, 0.3, fx_color)
+		for en in BeatHits.alive(ctx.enemies_in_radius(center, radius)):
+			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
+			ctx.hit(en, damage))

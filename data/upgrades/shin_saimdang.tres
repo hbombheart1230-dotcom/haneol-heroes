@@ -46,23 +46,23 @@ max_stacks = 2
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_more_0"), SubResource("Mod_critter_more_1")])
 
-[sub_resource type="Resource" id="Mod_critter_dmg_0"]
+[sub_resource type="Resource" id="Mod_critter_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"damage"
+property = &"lifetime"
 op = 0
-value = 2.0
+value = 1.5
 
 [sub_resource type="Resource" id="Up_critter_dmg"]
 script = ExtResource("2_up")
 id = &"critter_dmg"
-title = "풀벌레 · 날카로운 턱"
-description = "물기 피해 +2"
+title = "풀벌레 · 오래 사는 벌레"
+description = "풀벌레가 1.5초 더 머문다"
 icon = ExtResource("icon_critter_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_dmg_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_critter_long_0"]
 script = ExtResource("3_mod")
@@ -110,7 +110,7 @@ title = "풀벌레 · 빠른 붓"
 description = "풀벌레가 20% 더 빨리 날고 자주 물며 한 번 더 문다"
 icon = ExtResource("icon_critter_quick")
 color = Color(0.85, 0.4, 0.55, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_quick_0"), SubResource("Mod_critter_quick_1"), SubResource("Mod_critter_quick_2")])
 
@@ -150,23 +150,23 @@ max_stacks = 2
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_heavy_0")])
 
-[sub_resource type="Resource" id="Mod_ink_dmg_0"]
+[sub_resource type="Resource" id="Mod_ink_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"damage"
+property = &"width"
 op = 1
-value = 1.5
+value = 1.25
 
 [sub_resource type="Resource" id="Up_ink_dmg"]
 script = ExtResource("2_up")
 id = &"ink_dmg"
-title = "발묵 · 스미는 먹"
-description = "번짐 피해 +50%"
+title = "발묵 · 넓은 먹"
+description = "번짐 폭 +25%"
 icon = ExtResource("icon_ink_dmg")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_dmg_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_canvas_wide_0"]
 script = ExtResource("3_mod")
@@ -204,23 +204,24 @@ max_stacks = 2
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_hold_0")])
 
-[sub_resource type="Resource" id="Mod_canvas_dmg_0"]
+[sub_resource type="Resource" id="Mod_canvas_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"damage"
-op = 1
-value = 1.35
+property = &"squeeze_hits"
+op = 0
+value = 1.0
+scale_with = &"damage"
 
 [sub_resource type="Resource" id="Up_canvas_dmg"]
 script = ExtResource("2_up")
 id = &"canvas_dmg"
-title = "화폭 · 짙은 채색"
-description = "피해 +35%"
+title = "화폭 · 조임"
+description = "가둔 적을 한 번 더 조인다"
 icon = ExtResource("icon_canvas_dmg")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_dmg_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_plum_heal_0"]
 script = ExtResource("3_mod")
@@ -240,66 +241,68 @@ max_stacks = 2
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_heal_0")])
 
-[sub_resource type="Resource" id="Mod_plum_dmg_0"]
+[sub_resource type="Resource" id="Mod_plum_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"counter"
-property = &"damage"
-op = 1
-value = 1.5
+property = &"beats"
+op = 0
+value = 1.0
+scale_with = &"damage"
 
 [sub_resource type="Resource" id="Up_plum_dmg"]
 script = ExtResource("2_up")
 id = &"plum_dmg"
-title = "매화 · 만개"
-description = "반격 피해 +50%"
+title = "매화 · 거듭 꽃잎"
+description = "꽃잎이 한 번 더 친다"
 icon = ExtResource("icon_plum_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_dmg_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_dmg_v0")])
 
-[sub_resource type="Resource" id="Mod_vitality_0"]
+[sub_resource type="Resource" id="Mod_vitality_v0"]
 script = ExtResource("3_mod")
 target = &"hero"
-property = &"max_hp"
+property = &"guard_charges"
 op = 0
-value = 25.0
+value = 1.0
 
 [sub_resource type="Resource" id="Up_vitality"]
 script = ExtResource("2_up")
 id = &"vitality"
-title = "강건"
-description = "최대 체력 +25 (그만큼 회복)"
+title = "막기"
+description = "먹 고리가 공격을 한 번 막아 준다
+숨 고르기마다 다시 찬다"
 icon = ExtResource("icon_vitality")
 color = Color(0.72, 0.13, 0.1, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_vitality_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_vitality_v0")])
 
-[sub_resource type="Resource" id="Mod_brush_0"]
+[sub_resource type="Resource" id="Mod_brush_v0"]
 script = ExtResource("3_mod")
 target = &"attack"
-property = &"melee_damage"
+property = &"melee_interval"
 op = 1
-value = 1.3
+value = 0.83
 
-[sub_resource type="Resource" id="Mod_brush_1"]
+[sub_resource type="Resource" id="Mod_brush_v1"]
 script = ExtResource("3_mod")
 target = &"attack"
-property = &"ranged_damage"
+property = &"ranged_interval"
 op = 1
-value = 1.3
+value = 0.83
 
 [sub_resource type="Resource" id="Up_brush"]
 script = ExtResource("2_up")
 id = &"brush"
-title = "붓 · 날 세우기"
-description = "기본 공격 피해 +30%"
+title = "붓 · 빠른 붓끝"
+description = "기본 공격 속도 +20%"
 icon = ExtResource("icon_brush")
 color = Color(0.5, 0.5, 0.55, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_brush_0"), SubResource("Mod_brush_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_brush_v0"), SubResource("Mod_brush_v1")])
 
 [resource]
 script = ExtResource("1_pool")

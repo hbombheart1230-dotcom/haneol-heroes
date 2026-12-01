@@ -39,8 +39,9 @@ func test_vfx_and_stats_rise_every_other_level() -> void:
 	assert_int(RULES.vfx_bonus(2)).is_equal(1)  # 첫 경지 오름에 바로 한 단계 (기본 모습에 오래 머물지 않게)
 	assert_int(RULES.vfx_bonus(3)).is_equal(1)
 	assert_int(RULES.vfx_bonus(9)).is_equal(4)
+	# 경지 오름은 능력치를 올리지 않는다 (판 안 숨은 % 없앰, 사용자 2026-12-01): 보이는 회복만 (RunLevels._heal)
 	assert_bool(RULES.grants_stats(2)).is_false()
-	assert_bool(RULES.grants_stats(3)).is_true()
+	assert_bool(RULES.grants_stats(3)).is_false()
 
 
 func test_action_score_has_gap_and_wave_cap() -> void:
@@ -72,12 +73,12 @@ func test_every_hero_has_level_up_stats() -> void:
 		var h: HeroData = load("res://data/heroes/%s.tres" % id)
 		assert_object(h.level_up).override_failure_message(id).is_not_null()
 		assert_int(h.level_up.vfx_level_gain).is_equal(0)  # 기술 모습은 LevelRules.vfx_every로만
-		assert_bool(h.level_up.mods.is_empty()).is_false()
+		assert_bool(h.level_up.mods.is_empty()).is_true()  # 숨은 % 없음 (회복은 LevelRules.level_heal)
 		assert_object(h.portrait).override_failure_message(id + " 초상").is_not_null()  # 지금 모델 얼굴 (옛 카드 그림 아님)
 		assert_str(h.portrait.resource_path).contains("assets/ui/portraits/")
 
 
-func test_level_up_in_a_run_raises_stats_and_skill_look_without_pausing() -> void:
+func test_level_up_in_a_run_heals_and_raises_skill_look_without_pausing() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
@@ -101,8 +102,11 @@ func test_level_up_in_a_run_raises_stats_and_skill_look_without_pausing() -> voi
 	assert_int(hero.kit.tap.vfx_level).is_equal(vfx0 + 1)
 	assert_bool(main.is_choosing()).is_false()  # 싸움을 멈추지 않는다
 	assert_bool(get_tree().paused).is_false()
-	p.add_xp(p.xp_to_next())  # 3레벨: 능력치 (모습은 4레벨에 다음 단계)
-	assert_int(hero.max_hp).is_greater(hp0)
+	main.player.health.damage(40)
+	var hurt_hp: int = main.player.health.current
+	p.add_xp(p.xp_to_next())  # 3레벨: 능력치는 그대로, 체력 조금 회복 (모습은 4레벨에 다음 단계)
+	assert_int(hero.max_hp).is_equal(hp0)
+	assert_int(main.player.health.current).is_greater(hurt_hp)
 	assert_int(hero.kit.tap.vfx_level).is_equal(vfx0 + 1)
 	assert_int(main.build.level_vfx).is_equal(1)
 	assert_int(p.pending).is_equal(2)

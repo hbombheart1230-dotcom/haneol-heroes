@@ -43,8 +43,8 @@ static func lines(u: UpgradeDef, build: RunBuild, steps: int) -> Array[Dictionar
 		if obj == null or not (m.property in obj) or d.label(m.property) == "" or unused(build, m.property):
 			continue
 		var cur: Variant = obj.get(m.property)
-		if float(cur) == 0.0:
-			return []  # 0에서 켜지는 값 (큰 변형): 숫자 대신 설명
+		if float(cur) == 0.0 and u.max_stacks <= 1:
+			return []  # 0에서 켜지는 큰 변형: 숫자 대신 설명 (일반 패는 "0 → 2"처럼 보인다: 칼물결·막기·짧은 멈춤)
 		var next: Variant = _applied(m, cur, steps)
 		var lv := _levels(u, obj, steps)
 		var a := UpgradeEffect.real(build, obj, m.property, cur, lv.x)
@@ -141,9 +141,9 @@ static func _side_lines(d: UpgradeReadoutData, build: RunBuild, u: UpgradeDef, o
 	return out
 
 
-## 이 영웅이 쓰지 않는 평타 값인지 (원거리 평타도 원거리 탭도 없으면 원거리 피해).
+## 이 영웅이 쓰지 않는 평타 값인지 (원거리 평타도 원거리 탭도 없으면 원거리 피해·간격).
 static func unused(build: RunBuild, prop: StringName) -> bool:
-	if prop != &"ranged_damage" or build.hero.attack == null:
+	if not (prop in [&"ranged_damage", &"ranged_interval"]) or build.hero.attack == null:
 		return false
 	var kit := build.hero.kit
 	return not build.hero.attack.use_ranged and not (kit != null and kit.ranged_taps)
