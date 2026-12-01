@@ -8,7 +8,7 @@ script = ExtResource("2_tip")
 id = &"walk_filled"
 event = &"walk_filled"
 text = "기운이 찼습니다
-내달아 치세요"
+내닫으면 길게 나갑니다"
 cancel_event = &"walk_spent"
 
 [sub_resource type="Resource" id="pair_candidate"]

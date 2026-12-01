@@ -38,6 +38,9 @@ func _ready() -> void:
 	var tail := WalkChargeTail.new()  # 걸음 기운 붓 획 꼬리 (몸 아래)
 	tail.player = player
 	add_child(tail)
+	var long_fx := LongDashFx.new()  # 긴 내닫기 자국 (몸 아래)
+	long_fx.player = player
+	add_child(long_fx)
 	if player:
 		player.dash_started.connect(_on_dash_started)
 		player.dash_ended.connect(_on_dash_ended)
