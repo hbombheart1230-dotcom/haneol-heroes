@@ -2,7 +2,7 @@ class_name ParryFx
 extends RefCounted
 ## 회피 성공(튕김)·반격(한칼) 연출 (ParryFeelData): 흰 불꽃, 튕김 소리, 멈춤, 화면 번쩍, 칼자국.
 ## 둘레 적 휘청은 연출이 아니라 전투 쪽 (SkillCaster.on_evade → EnemyHits.parry_near): 시뮬에도 들어가고 우두머리·정예 규칙을 거친다.
-## 피해·체력은 건드리지 않는다 (자세 무너짐 = 기존 Enemy.stun만).
+## 피해·체력은 건드리지 않는다. 둘레 적 휘청은 여기가 아니라 전투 쪽 (EnemyHits.parry_near).
 
 
 static func on_evade(fb: Feedback, d: ParryFeelData) -> void:

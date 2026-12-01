@@ -68,7 +68,7 @@ func test_same_enemy_waits_the_cooldown_before_staggering_again() -> void:
 	EnemyAttack.clock = func() -> float: return t[0]
 	assert_float(ParryFeelData.get_default().stagger_cooldown).is_equal_approx(1.5, 0.001)
 	assert_bool(EnemyHits.parry_stagger(e, 0.45, 1.5)).is_true()
-	for k in 40:  # 경직 다 풀림
+	for k in 120:  # 경직(0.45)과 그 뒤 다시 안 걸리는 쉼(stagger_guard 0.6)까지 다 풀림 — 쿨만 남는다
 		e.reaction.tick(1.0 / 60.0)
 	t[0] = 11.0  # 1초 뒤: 쿨 안
 	assert_bool(EnemyHits.parry_stagger(e, 0.45, 1.5)).is_false()
