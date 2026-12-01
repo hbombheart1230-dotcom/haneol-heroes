@@ -127,6 +127,8 @@ func _wave_key() -> String:
 
 func _sample(list: Array) -> void:
 	var hp := player.health.current
+	if hp > _hp_prev:
+		HitProbe.heal("all_up", hp - _hp_prev)  # 탐침: 모든 체력 오름 (알려진 회복과 비교)
 	if hp < _hp_prev:
 		var k := _wave_key()
 		_by_wave[k] = int(_by_wave.get(k, 0)) + _hp_prev - hp
