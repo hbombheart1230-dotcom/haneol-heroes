@@ -88,6 +88,8 @@ static var stage_records: Dictionary = {}
 ## 영웅마다 이긴 무대 (hero_id → PackedStringArray). 전장 목록의 이김·열림 (CampaignProgress).
 ## 옛 저장에 없으면 cleared_stages에서 옮긴다 (CampaignProgress.migrate, Main이 영웅 목록을 알 때).
 static var hero_cleared: Dictionary = {}
+## 난이도별로 이긴 무대 ("hero_id/난이도 단계" → PackedStringArray 무대 id). 어려움·지옥 열림이 읽는다 (DifficultyUnlock).
+static var level_cleared: Dictionary = {}
 
 
 ## 판 중 "전장 나가기"·결과 "전장 목록": 판을 버리고 그 영웅의 전장 목록으로 (첫 화면·영웅 고르기는 건너뜀).
@@ -160,6 +162,7 @@ static func load_settings(path: String = "") -> void:
 	cleared_stages = PackedStringArray(cfg.get_value("game", "cleared_stages", cleared_stages))
 	hero_clears = cfg.get_value("game", "hero_clears", hero_clears)
 	hero_cleared = cfg.get_value("game", "hero_cleared", hero_cleared)
+	level_cleared = cfg.get_value("game", "level_cleared", level_cleared)
 	stage_records = cfg.get_value("game", "stage_records", stage_records)
 
 
@@ -213,6 +216,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "cleared_stages", cleared_stages)
 	cfg.set_value("game", "hero_clears", hero_clears)
 	cfg.set_value("game", "hero_cleared", hero_cleared)
+	cfg.set_value("game", "level_cleared", level_cleared)
 	cfg.set_value("game", "stage_records", stage_records)
 	return cfg.save(path)
 

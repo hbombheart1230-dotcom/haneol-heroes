@@ -6,8 +6,8 @@ extends Resource
 const PATH := "res://data/difficulty/list.tres"
 
 @export var entries: Array[DifficultyData] = []
-## 켜면 시험 동안 모든 단계가 열려 있다. 나중에 잠그려면 끄고 풀리는 조건을 더한다.
-@export var all_open: bool = true
+## 켜면 모든 단계가 열려 있다 (시험·디버그용). 끄면 단계마다 opens_after_level 조건 (DifficultyUnlock).
+@export var all_open: bool = false
 
 
 static func get_default() -> DifficultyList:
@@ -28,7 +28,8 @@ func level_of(id: StringName) -> int:
 
 
 ## 단추를 한 번 누르면 이어지는 단계의 id (끝이면 처음으로). 닫힌 단계는 건너뛴다.
-func next_id(id: StringName) -> StringName:
+## open_check(e: DifficultyData) -> bool가 있으면 그것으로 열림을 본다 (전장마다, DifficultyUnlock).
+func next_id(id: StringName, open_check: Callable = Callable()) -> StringName:
 	if entries.is_empty():
 		return id
 	var i := 0
@@ -38,10 +39,11 @@ func next_id(id: StringName) -> StringName:
 			break
 	for step in range(1, entries.size() + 1):
 		var e := entries[(i + step) % entries.size()]
-		if e and is_open(e):
+		if e and (bool(open_check.call(e)) if open_check.is_valid() else is_open(e)):
 			return e.id
 	return id
 
 
+## 조건 없이 볼 때의 열림: 모두 열기가 켜져 있거나 처음부터 열린 단계.
 func is_open(e: DifficultyData) -> bool:
-	return all_open or e.level == 0
+	return all_open or e.opens_after_level < 0

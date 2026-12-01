@@ -13,13 +13,16 @@ static func record(main: Node, won: bool) -> void:
 	if st == null or hero == null:
 		return
 	var level: int = main.progress.level if main.progress else 0
-	apply(hero, st.id, level, won, main.state.elapsed)
+	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
+	apply(hero, st.id, level, won, main.state.elapsed, difficulty)
 	GameSettings.save_settings()
 
 
-## 기록만 (저장 없이): 이긴 전장·난이도 단계·경지와 시간.
-static func apply(hero: HeroData, stage_id: StringName, level: int, won: bool, elapsed: float) -> void:
+## 기록만 (저장 없이): 이긴 전장·난이도 단계·경지와 시간. difficulty = 이번 판 난이도 (0 보통·1 어려움·2 지옥):
+## 이기면 그 난이도로 이긴 무대에 넣는다 (어려움·지옥 열림, DifficultyUnlock).
+static func apply(hero: HeroData, stage_id: StringName, level: int, won: bool, elapsed: float, difficulty: int = 0) -> void:
 	if won:
+		DifficultyUnlock.mark(hero.id, difficulty, stage_id)
 		GameSettings.mark_cleared(stage_id)
 		if GameSettings.mark_hero_cleared(hero.id, stage_id):  # 처음 이긴 전장 (원정 포함): 다음 전장이 열리고 단계 +1
 			var hid := String(hero.id)

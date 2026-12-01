@@ -78,7 +78,6 @@ func _ready() -> void:
 	if run_config:
 		run_config = run_config.duplicate()  # 씬이 물려 준 자원은 캐시에서 모두 같다: StageApply가 쓰는 stage가 다음 판·다음 시험으로 새지 않게 이 판 몫으로
 		_difficulty_auto = run_config.difficulty_level < 0  # 시험이 직접 정한 값이 아니면 판마다 고른 난이도를 따른다
-		_apply_difficulty()
 		survive_time = run_config.survive_time
 		if spawner:
 			spawner.boss_time = run_config.boss_time
@@ -90,6 +89,7 @@ func _ready() -> void:
 	var saved := hero_by_id(GameSettings.hero_id)
 	if player and saved and saved != player.hero:
 		player.change_hero(saved)
+	_apply_difficulty()  # 저장된 영웅으로 바꾼 뒤: 난이도 열림은 영웅마다 (DifficultyUnlock)
 	if spawner and run_config:
 		spawner.elite_times = run_config.elite_times
 	StageApply.stage(self, run_config.stage if run_config else null)
@@ -115,7 +115,7 @@ func _start_flow() -> void:
 ## 판 설정에 고른 난이도(GameSettings)를 적는다: 전장 고르기에서 바꾼 값이 바로 이어지는 판에 닿도록 begin_run에서도 부른다.
 func _apply_difficulty() -> void:
 	if run_config and _difficulty_auto:
-		run_config.difficulty_level = DifficultyList.get_default().level_of(GameSettings.difficulty_id)
+		run_config.difficulty_level = DifficultyList.get_default().level_of(RunPick.open_difficulty_id(self))
 
 
 ## 이번 판 시작: 무대 적용, 성장 준비, 멈춤 풀기, 무대 곡.

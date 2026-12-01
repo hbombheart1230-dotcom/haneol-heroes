@@ -4,11 +4,14 @@ extends GdUnitTestSuite
 
 var _old_path: String
 var _old_id: StringName
+var _old_cleared: Dictionary
 
 
 func before_test() -> void:
 	_old_path = GameSettings.settings_path
 	_old_id = GameSettings.difficulty_id
+	_old_cleared = GameSettings.level_cleared
+	GameSettings.level_cleared = {}
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.difficulty_id = &"normal"
@@ -18,6 +21,18 @@ func after_test() -> void:
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.settings_path = _old_path
 	GameSettings.difficulty_id = _old_id
+	GameSettings.level_cleared = _old_cleared
+
+
+## 모든 영웅이 모든 전장의 보통·어려움 칸을 깬 것으로 (어려움·지옥이 어디서나 열림).
+func _open_everything() -> void:
+	for f in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
+		var h: HeroData = load("res://data/heroes/%s.tres" % f)
+		for owner_file in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
+			var o: HeroData = load("res://data/heroes/%s.tres" % owner_file)
+			for lv in [0, 1]:
+				for sid in o.campaign.ids():
+					DifficultyUnlock.mark(h.id, lv, sid)
 
 
 func test_three_levels_load_in_order_with_korean_titles() -> void:
@@ -33,25 +48,28 @@ func test_three_levels_load_in_order_with_korean_titles() -> void:
 	assert_int(l.level_of(&"모르는 것")).is_equal(0)  # 모르는 id는 보통
 
 
-func test_all_open_during_testing_and_next_cycles() -> void:
+func test_locked_by_default_and_next_cycles_open_ones() -> void:
 	var l := DifficultyList.get_default()
-	assert_bool(l.all_open).is_true()
+	assert_bool(l.all_open).is_false()  # 출시: 어려움·지옥은 전장마다 깨서 연다 (DifficultyUnlock)
+	assert_str(l.next_id(&"normal")).is_equal("normal")  # 조건 없이 보면 보통만 열려 그대로
+	l = l.duplicate()
+	l.all_open = true  # 시험·디버그용 모두 열기
 	assert_str(l.next_id(&"normal")).is_equal("hard")
 	assert_str(l.next_id(&"hard")).is_equal("hell")
 	assert_str(l.next_id(&"hell")).is_equal("normal")
-	l = l.duplicate()
-	l.all_open = false  # 잠그면 보통만 열려 그대로
-	assert_str(l.next_id(&"normal")).is_equal("normal")
 
 
 func test_choice_is_saved_and_loaded() -> void:
-	assert_str(DifficultyPick.press()).is_equal("hard")
+	_open_everything()
+	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	assert_str(DifficultyPick.press(yi, yi)).is_equal("hard")
 	GameSettings.difficulty_id = &"normal"
 	GameSettings.load_settings()
 	assert_str(GameSettings.difficulty_id).is_equal("hard")
 
 
 func test_run_config_follows_choice_unless_set_by_hand() -> void:
+	_open_everything()
 	GameSettings.difficulty_id = &"hell"
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(m)
@@ -68,12 +86,14 @@ func test_run_config_follows_choice_unless_set_by_hand() -> void:
 
 ## 전장 고르기에서 난이도를 바꾼 뒤 판이 시작되면 그 값이 닿는다 (_ready에서만 채우면 바꾸기 전 값이 남음).
 func test_changing_difficulty_before_the_run_starts_reaches_the_run() -> void:
+	_open_everything()
 	GameSettings.difficulty_id = &"normal"
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(m)
 	assert_int(m.run_config.difficulty_level).is_equal(0)
-	DifficultyPick.press()  # 전장 고르기에서 어려움으로
-	DifficultyPick.press()  # 지옥으로
+	var h: HeroData = m.player.hero
+	DifficultyPick.press(h, h)  # 전장 고르기에서 어려움으로
+	DifficultyPick.press(h, h)  # 지옥으로
 	m.begin_run()
 	assert_int(m.run_config.difficulty_level).is_equal(2)
 	m.queue_free()
@@ -89,6 +109,12 @@ func test_button_cycles_and_sits_bottom_right_clear_of_others() -> void:
 	assert_bool(r.intersects(sel.change_rect())).is_false()
 	assert_bool(r.intersects(sel.expedition_rect())).is_false()
 	assert_int(sel.what_at(r.get_center())).is_equal(-4)
+	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	sel.hero = yi
+	sel.view_hero = yi
+	sel.press(-4)
+	assert_str(GameSettings.difficulty_id).is_equal("normal")  # 아무것도 안 깼으면 보통 그대로
+	_open_everything()
 	sel.press(-4)
 	assert_str(GameSettings.difficulty_id).is_equal("hard")
 	sel.press(-4)
