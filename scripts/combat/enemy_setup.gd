@@ -44,3 +44,7 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 		e.attack = EnemyAttack.new(atk, EnemyAttack.first_wait(e.ai_seed))
 	if e.attack:
 		e.attack.ai = Enemy.AI
+	if e.attack and data.fire_on_beat:  # 북잡이가 치는 동안은 마지막 박자에만 (DrumVolley.strike가 겨눔을 시작)
+		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
+	if data.drum_volley and e.get_node_or_null("DrumVolley") == null:
+		DrumVolley.attach(e, data.drum_volley)

@@ -9,3 +9,4 @@ kind = 1
 label = "굴려 막기"
 ally_ids = PackedStringArray("cc_grasshopper")
 gap = 80.0
+normal_from_wave = 6

@@ -4,6 +4,7 @@ extends Node
 ## 박자마다 북소리 + 커지는 먹 고리, 마지막 박자에 둘레 잡몹이 한꺼번에 겨눔을 시작한다
 ## (대형 FormationBrain과 같은 EnemyAttack.begin_windup — 몹마다 제 예고가 그대로 보인다). 닿지 않는 몹은 영웅 쪽으로 뛰어든다.
 
+const GROUP := &"drum_volleys"
 var data: DrumVolleyData
 var drummer: Enemy
 var _wait := 0.0
@@ -16,8 +17,20 @@ static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
 	v.data = d
 	v.drummer = e
 	v._wait = d.first_delay
+	v.add_to_group(GROUP)
 	e.add_child(v)
 	return v
+
+
+## e 둘레(그 북의 radius 안)에서 살아 있는 북잡이가 북을 치고 있는지 (EnemyData.fire_on_beat).
+static func drumming_near(e: Enemy) -> bool:
+	if e == null or not e.is_inside_tree():
+		return false
+	for n in e.get_tree().get_nodes_in_group(GROUP):
+		var v := n as DrumVolley
+		if v and v.data and is_instance_valid(v.drummer) and not v.drummer.health.is_dead() 				and v.drummer.global_position.distance_to(e.global_position) <= v.data.radius:
+			return true
+	return false
 
 
 func _physics_process(delta: float) -> void:
@@ -58,9 +71,10 @@ func strike() -> int:
 	var n := 0
 	for node in drummer.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := node as Enemy
-		if n >= data.max_joiners:
-			break
-		if o == null or o == drummer or o.health.is_dead() or o.data == null or o.data.is_elite or o.data.is_boss:
+		var on_beat := o != null and o.data != null and o.data.fire_on_beat  # 박자 맞춰 쏘는 정예 (철포 대장): 잡몹 수에 안 셈
+		if n >= data.max_joiners and not on_beat:
+			continue
+		if o == null or o == drummer or o.health.is_dead() or o.data == null or ((o.data.is_elite or o.data.is_boss) and not on_beat):
 			continue
 		if o.formation:
 			continue  # 대형 몹은 대형 박자(FormationBrain 일제 사격)를 따른다
@@ -70,10 +84,12 @@ func strike() -> int:
 		if reach:
 			if not o.attack.begin_windup(o.global_position, p):
 				continue  # 이미 치는 중
+		elif on_beat:
+			continue  # 박자 맞춰 쏘는 정예는 닿지 않으면 뛰어들지 않는다 (다음 박자에)
 		else:
 			o.apply_knockback((p.global_position - o.global_position).normalized() * data.pounce_impulse)
 		_ring(o.global_position, data.joiner_ring, data.final_color)
-		n += 1
+		n += 0 if on_beat else 1
 	return n
 
 
