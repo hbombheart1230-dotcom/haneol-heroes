@@ -15,6 +15,8 @@ const DEFAULT_FEEL := preload("res://data/stages/zones/zone_hop_feel.tres")
 
 var main: Node
 var plan := ZonePlan.new()
+## 다음 구역 배 그림을 뒤에서 읽어 둔다 (ZonePreload, 물결 전환 멈칫).
+var preload_tex := ZonePreload.new()
 var feel: ZoneHopFeel = DEFAULT_FEEL
 var state: State = State.FIGHT
 var view: ZoneHopView
@@ -94,6 +96,7 @@ func _exit_dir(from: Vector2) -> Vector2:
 
 func _reset(st: StageTheme) -> void:
 	_stage = st
+	preload_tex.clear()
 	var list: Array[ZoneData] = st.zones if st else []
 	plan = ZonePlan.new(list)
 	feel = st.zone_hop if st and st.zone_hop else DEFAULT_FEEL
@@ -101,6 +104,7 @@ func _reset(st: StageTheme) -> void:
 	_wants_hop = false
 	if plan.active():
 		_apply(plan.zone(), false)
+		preload_tex.request(ZoneLook.path_of(plan.next_zone(), _stage))  # 다음 배 그림은 뒤에서 (넘길 때 멈칫 없게)
 
 
 ## 내닫기마다 (이어 내닫기 포함) 새로 정한다: 마지막 내닫기가 난간 쪽일 때만 건너뛴다 (난간 쪽 → 반대쪽으로 이으면 버림, Codex 50f41b3f).
@@ -206,6 +210,7 @@ func _enter(p: Player, exit: Vector2) -> void:
 	if z == null:
 		return
 	_apply(z, true)
+	preload_tex.request(ZoneLook.path_of(plan.next_zone(), _stage))
 	ImpactFx.clear_flash(Feedback.instance)  # 걷히던 번짐이 새 구역 첫 장면에 남지 않게
 	ZoneHopFx.clear_zoom(Feedback.instance)  # 남은 줌 없이 새 구역으로
 	p.global_position = z.entry - exit * feel.land_dist
@@ -241,7 +246,7 @@ func _landed(p: Player, art: Node2D) -> void:
 ## 구역 입히기: 배경 색, 걸을 수 있는 곳, (넘어올 때) 남은 탄 지우기.
 func _apply(z: ZoneData, clear_shots: bool) -> void:
 	var arena := main.get_node_or_null("Arena") as Arena
-	ZoneLook.apply(arena, z, _stage)  # 구역 배 그림·소품·막는 것·빛
+	ZoneLook.apply(arena, z, _stage, preload_tex)  # 구역 배 그림·소품·막는 것·빛 (배 그림은 미리 읽은 것)
 	if arena and arena.map:
 		_wash_layer(arena).show_wash(z.wash, arena.map.rect)
 	if arena and arena.vignette and _stage:  # 가장자리 먹 (구역마다 짙어지는 초충도 먹 번짐)
