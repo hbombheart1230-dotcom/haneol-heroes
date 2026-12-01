@@ -37,6 +37,8 @@ var sprite: AnimatedSprite2D
 var attack: EnemyAttack
 ## 넉백 속도 (매 프레임 감쇠).
 var knockback: Vector2 = Vector2.ZERO
+## 얼음 위 지난 틱 쫓는 속도 (IceSlide).
+var _ice_chase: Vector2 = Vector2.ZERO
 var launch := EnemyLaunch.new()  # 큰 기술의 크게 날리기 (정해진 곡선)
 var _stun_left: float = 0.0
 ## 장애물 돌아가기: 남은 시간, 부딪힌 면의 법선, 정면일 때 도는 쪽 (적마다 고정).
@@ -248,10 +250,13 @@ func _physics_process(delta: float) -> void:
 		chase = Obstacles.steer_around(chase, _detour_normal, _detour_side)
 	if (reaction and reaction.is_staggered()) or launch.active():
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
+	var ice := IceSlide.floor_of(self)  # 얼음 구역 (ZoneData.ice): 적만 미끄러짐, 없으면 그대로
+	chase = IceSlide.chase(ice, _ice_chase, chase, data.move_speed if data else 0.0, delta, busy)
+	_ice_chase = chase
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:
 		EnemySprite.update(self, busy)
-	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * delta + 1.0)
+	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * IceSlide.knock_damping(ice) * delta + 1.0)
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
 	EnemySteer.note_obstacle(self)

@@ -99,6 +99,8 @@ func _reset(st: StageTheme) -> void:
 	feel = st.zone_hop if st and st.zone_hop else DEFAULT_FEEL
 	state = State.FIGHT
 	_wants_hop = false
+	if main and main.get("spawner"):
+		main.spawner.ice = null  # 앞 전장의 얼음이 남지 않게 (구역 없는 전장)
 	if plan.active():
 		_apply(plan.zone(), false)
 
@@ -260,6 +262,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 		main.spawner.zone_gen += 1  # 넘기기 전 구역의 대기 부르기는 버린다 (BossCalls)
 		main.spawner.walk_area = area
 		main.spawner.boss_point = z.boss_at if z.has_boss_at else Vector2.INF  # 우두머리 자리 (한산 대장선 누각 계단 위)
+		main.spawner.ice = z.ice  # 얼음 바닥 (요동 구역 1): 적만 미끄러짐
 	if clear_shots:
 		for n in main.find_children("*", "Node2D", true, false):  # 날아가던 탄: 영웅 Projectile(Area2D)·적 EnemyArrow(Node2D, 일제 사격 포함)
 			if n is Projectile or n is EnemyArrow:
