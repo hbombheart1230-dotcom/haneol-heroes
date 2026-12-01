@@ -180,8 +180,17 @@ func test_boss_tier_bites_are_scaled() -> void:
 	assert_bool(wave_elite.data.is_elite and wave_elite.data.boss_feel == null).is_true()
 	var sum := 0
 	for i in 10:  # 남은 소수를 넘겨 평균이 정확히 반 (5 × 0.5 → 2·3 번갈아, 반올림이면 늘 3 = ×0.6)
-		sum += c.bite_damage(boss if i % 2 == 0 else mid)
+		sum += c.bite_damage(boss)
 	assert_int(sum).is_equal(roundi(10 * d.damage * 0.5))
+	# 남은 소수는 그 적에게만: 우두머리를 한 번 문 뒤 중간 우두머리로 옮기면 0부터 (한 적 기준 평균이 정확히 반)
+	var c2 := _critter(4, 99.0, [])
+	c2.damage = d.damage
+	c2.boss_scale = d.boss_bite_scale
+	c2.bite_damage(boss)
+	var on_mid := 0
+	for i in 10:
+		on_mid += c2.bite_damage(mid)
+	assert_int(on_mid).is_equal(roundi(10 * d.damage * 0.5))
 	assert_int(c.bite_damage(wave_elite)).is_equal(d.damage)
 	assert_int(c.bite_damage(trash)).is_equal(d.damage)
 	c.boss_scale = 1.0

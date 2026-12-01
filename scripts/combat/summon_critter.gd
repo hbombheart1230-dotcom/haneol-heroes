@@ -35,6 +35,8 @@ static var _claims: Dictionary = {}
 var boss_scale: float = 1.0
 ## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
 var _scale_carry: float = 0.0
+## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01).
+var _carry_id: int = 0
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -59,6 +61,10 @@ func soft_bite(t: Enemy) -> bool:
 func bite_damage(t: Enemy) -> int:
 	if boss_scale >= 1.0 or t == null or t.data == null or not (t.data.is_boss or t.data.boss_feel != null):
 		return damage
+	var id := t.get_instance_id()
+	if id != _carry_id:
+		_carry_id = id
+		_scale_carry = 0.0
 	_scale_carry += damage * boss_scale
 	var n := floori(_scale_carry + 0.0001)
 	_scale_carry -= n
