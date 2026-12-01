@@ -18,6 +18,17 @@ static var _ramp_ms: int = 0
 ## 시각(ms) 공급자: 비면 실제 시각. 시뮬레이션은 판 시각을 넣는다 (실제 시각이면 기계 속도에 따라 멈춤 길이가 달라져
 ## 같은 씨앗이 다른 판이 됐다: 멈춤 중이면 칼 박힘이 안 걸리는 등).
 static var clock: Callable
+## 멈춤 기록 (점검 도구 tools/shots/stop_audit.gd만 켠다): [시각 ms, 길이 초, 배율, 부른 곳].
+static var tracing := false
+const TRACE_MAX := 512
+static var trace: Array = []
+## 멈춤 한 박자로 묶기 (시험판 9 "와장창 끊김 — 연출인지 끊김인지 헷갈림"): 앞 멈춤이 끝나고 merge_gap_ms 안에 오는
+## 짧은 멈춤(keep_s 아래)은 건너뛴다 → 붙어 오는 작은 멈춤들이 한 번으로 읽힌다. 0이면 끔 (예전 그대로).
+## 값은 CombatFeelData.stop_merge_gap·stop_merge_keep (Feedback이 넣는다).
+static var merge_gap_ms: int = 0
+## 마지막으로 실제로 건 멈춤이 끝나는 시각 (묶기 판정용, 판 시작은 아주 먼 과거 = 첫 멈춤은 늘 걸린다).
+static var _last_end_ms: int = -1000000
+static var merge_keep_s: float = 0.2
 
 
 ## 지금 시각(ms): 멈춤·멈춤 간격을 재는 모든 곳이 이것을 쓴다 (BladeBite·SkillHitStop·SkillMultiHit).
@@ -32,9 +43,20 @@ static func set_base(scale: float) -> void:
 	_apply()
 
 
-## 판 새로 시작·장면 다시 불러오기: 기준 1.0, 걸린 멈춤과 감시도 바로 끊는다.
+## 모두 비우기 (시뮬 reset_globals·시험): reset + 묶기 설정·멈춤 기록까지.
+## 게임의 판 시작(main._ready)은 reset만 부른다 — Feedback(main의 자식)이 먼저 _ready에서 넣은 묶기 설정을 지우지 않게.
+static func reset_all() -> void:
+	merge_gap_ms = 0
+	merge_keep_s = 0.2
+	tracing = false
+	trace.clear()
+	reset()
+
+
+## 판 새로 시작·장면 다시 불러오기: 기준 1.0, 걸린 멈춤과 감시도 바로 끊는다 (묶기 설정은 그대로, reset_all 참고).
 static func reset() -> void:
 	_stop_until_ms = 0
+	_last_end_ms = -1000000
 	_stop_scale = 1.0
 	_inner_until_ms = 0
 	_ramp_ms = 0
@@ -49,10 +71,20 @@ static func is_stopped() -> bool:
 ## 히트스톱·슬로모션: duration초(실제 시간) 동안 게임 시간을 base × scale로. tree가 없으면 아무 일도 안 함.
 ## ramp초(duration 안의 마지막 구간) 동안은 1로 부드럽게 돌아온다.
 ## 해제는 매 프레임 실제 시각으로 확인한다 (SceneTreeTimer의 ignore_time_scale는 느린 시간에서 일찍 끝났다).
-static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: float = 0.0) -> void:
+## important: 한 박자 묶기에서도 늘 건다 (반격·넷째 탭 마무리·마무리 처치·기술 컷인·보스 끝 — 이름 붙은 순간).
+static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: float = 0.0, important: bool = false) -> void:
 	if tree == null or duration <= 0.0:
 		return
+	var merged := merge_gap_ms > 0 and not important and not is_stopped() and duration < merge_keep_s and now_ms() - _last_end_ms < merge_gap_ms
+	if tracing:
+		var st := get_stack()
+		trace.append([now_ms(), duration, scale, String(st[1]["source"]).get_file() + ":" + str(st[1]["line"]) if st.size() > 1 else "?", merged])
+		if trace.size() > TRACE_MAX:
+			trace.pop_front()  # 긴 판에서도 최근 것만
+	if merged:
+		return
 	var until := now_ms() + int(duration * 1000.0)
+	_last_end_ms = maxi(_last_end_ms, until)
 	if is_stopped() and until < _stop_until_ms:
 		# 더 긴 멈춤이 이미 걸려 있다. 더 센 멈춤이면 그 안에서 잠깐만 건다 (컷인 중 히트스톱, Codex b11a3b0 지적).
 		if scale < _stop_scale and until > _inner_until_ms:

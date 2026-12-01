@@ -23,7 +23,7 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 		f.add_trauma(feel.finisher_trauma, dir)
 		f.kick(dir, feel.finisher_kick_px)
 		if f.is_inside_tree():
-			GameTime.stop(f.get_tree(), feel.finisher_time, feel.finisher_time_scale)
+			GameTime.stop(f.get_tree(), feel.finisher_time, feel.finisher_time_scale, 0.0, true)  # 마무리 처치
 			ImpactFx.finisher(f)  # 확대·흰 번쩍임 (B7)
 		return
 	f.add_trauma(feel.kill_trauma, dir)
