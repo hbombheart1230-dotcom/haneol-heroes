@@ -162,7 +162,7 @@ hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"noryang_1598"
 year_label = "1598년"
 title = "노량"
-; 이야기 한 줄: 사용자 확인 전 초안 (build/plan/v05_story_lines.md). 옛 설명 글: 밤바다에서 왜군을 끝까지 막은 노량 해전
+; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 밤바다에서 왜군을 끝까지 막은 노량 해전
 subtitle = "밤바다에 마지막 불씨가 일었다"
 victory_line = "새벽 바다가 잠잠해졌다"
 music = ExtResource("2_music")

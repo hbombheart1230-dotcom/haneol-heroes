@@ -159,7 +159,7 @@ hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"silla_relief_400"
 year_label = "400년"
 title = "신라 구원"
-; 이야기 한 줄: 사용자 확인 전 초안 (build/plan/v05_story_lines.md). 옛 설명 글: 신라를 괴롭히던 왜를 물리친 광개토대왕의 구원 전쟁
+; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 신라를 괴롭히던 왜를 물리친 광개토대왕의 구원 전쟁
 subtitle = "비문 글자 틈으로 왜가 스몄다"
 victory_line = "성을 에워싼 무리가 걷혔다"
 music = ExtResource("2_music")

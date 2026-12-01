@@ -175,7 +175,7 @@ hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"mukpodo_garden"
 year_label = "그림 속"
 title = "묵포도도"
-; 이야기 한 줄: 사용자 확인 전 초안 (build/plan/v05_story_lines.md). 옛 설명 글: 신사임당이 먹으로 그린 포도 그림
+; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 신사임당이 먹으로 그린 포도 그림
 subtitle = "번지는 먹 속에서 눈이 떠졌다"
 victory_line = "먹이 마르고 넝쿨이 고요하다"
 music = ExtResource("2_music")

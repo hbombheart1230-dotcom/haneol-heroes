@@ -160,7 +160,7 @@ hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"yodong_402"
 year_label = "402년"
 title = "요동 후연"
-; 이야기 한 줄: 사용자 확인 전 초안 (build/plan/v05_story_lines.md). 옛 설명 글: 후연의 요동 성을 친 광개토대왕의 전장
+; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 후연의 요동 성을 친 광개토대왕의 전장
 subtitle = "잊힌 말발굽 소리가 돌아왔다"
 victory_line = "서리 내린 성벽이 고요해졌다"
 music = ExtResource("2_music")
