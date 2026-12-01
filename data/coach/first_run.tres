@@ -10,20 +10,13 @@ target = &"hero_badge"
 title = "체력 · 경지"
 sub = "띠가 체력, 숫자가 경지"
 
-[sub_resource type="Resource" id="waves"]
-script = ExtResource("2_mark")
-kind = 0
-target = &"wave_row"
-title = "물결 진행"
-sub = "몇 번째 물결인지"
-
 [sub_resource type="Resource" id="walk"]
 script = ExtResource("2_mark")
 kind = 1
 title = "끌면 걷기"
 sub = "화면 아무 데나 대고 끕니다"
-finger_at = Vector2(0.28, 0.65)
-arrow_to = Vector2(0.48, 0.575)
+finger_at = Vector2(0.28, 0.58)
+arrow_to = Vector2(0.48, 0.5)
 
 [sub_resource type="Resource" id="tap"]
 script = ExtResource("2_mark")
@@ -37,8 +30,8 @@ script = ExtResource("2_mark")
 kind = 1
 title = "튕기면 내닫기"
 sub = "빠르게 튕기면 내닫습니다"
-finger_at = Vector2(0.7, 0.65)
-arrow_to = Vector2(0.83, 0.575)
+finger_at = Vector2(0.7, 0.58)
+arrow_to = Vector2(0.83, 0.5)
 
 [sub_resource type="Resource" id="skills"]
 script = ExtResource("2_mark")
@@ -49,5 +42,5 @@ sub = "오른쪽 아래, 쓸 수 있으면 밝아집니다"
 
 [resource]
 script = ExtResource("1_list")
-marks = Array[ExtResource("2_mark")]([SubResource("badge"), SubResource("waves"), SubResource("walk"), SubResource("tap"), SubResource("flick"), SubResource("skills")])
+marks = Array[ExtResource("2_mark")]([SubResource("badge"), SubResource("walk"), SubResource("tap"), SubResource("flick"), SubResource("skills")])
 footer = "화면을 누르면 시작합니다"

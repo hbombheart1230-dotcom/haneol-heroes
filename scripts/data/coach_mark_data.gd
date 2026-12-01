@@ -6,7 +6,7 @@ extends Resource
 enum Kind { HUD, GESTURE }
 
 @export var kind: Kind = Kind.HUD
-## HUD: 밝힐 곳 이름 (CoachTargets: hero_badge · wave_row · skills). GESTURE는 비움.
+## HUD: 밝힐 곳 이름 (CoachTargets: hero_badge · skills). GESTURE는 비움.
 @export var target: StringName = &""
 ## 이름표 제목(금빛 한두 낱말)과 아래 작은 설명 한 줄.
 @export var title: String = ""

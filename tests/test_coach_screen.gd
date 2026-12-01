@@ -36,7 +36,7 @@ func test_data_is_short_korean_without_numbers_or_red() -> void:
 		for bad in ["1번", "2번", "3번", "4번", "첫째", "둘째", "셋째", "넷째"]:  # 순서 번호로 부르지 않는다
 			assert_bool(all.contains(bad)).override_failure_message("번호 표현: " + all).is_false()
 		if m.kind == CoachMarkData.Kind.HUD:
-			assert_bool([&"hero_badge", &"wave_row", &"skills"].has(m.target)).is_true()
+			assert_bool([&"hero_badge", &"skills"].has(m.target)).is_true()
 		else:
 			assert_float(m.finger_at.x).is_between(0.0, 1.0)
 			assert_float(m.finger_at.y).is_between(0.0, 1.0)
@@ -58,27 +58,43 @@ func test_dim_rects_cover_everything_except_the_holes() -> void:
 	assert_int(CoachScreen.dim_rects(vp, []).size()).is_equal(1)  # 구멍이 없으면 한 장
 
 
-func test_holes_and_labels_stay_inside_every_screen_and_do_not_overlap() -> void:
+func _setup(vp: Vector2, button: bool) -> CoachScreen:
+	var s := _screen(vp)
+	s.list = LIST
+	s.button_enabled = button
+	s.button_center = vp - Vector2(170, 300)  # TouchController.skill_button_offset 기본
+	s.button_radius = 110.0
+	return s
+
+
+func test_holes_labels_and_footer_stay_inside_every_screen_and_do_not_overlap() -> void:
 	for vp in SIZES:
-		var s := _screen(vp)
-		s.list = LIST
-		var screen := Rect2(Vector2.ZERO, vp)
-		var holes := s.hole_rects()
-		assert_int(holes.size()).is_equal(LIST.marks.filter(func(m: CoachMarkData) -> bool: return m.kind == CoachMarkData.Kind.HUD).size())
-		var rects := s.label_rects()
-		assert_int(rects.size()).is_equal(LIST.marks.size())
-		for i in rects.size():
-			assert_bool(screen.encloses(rects[i])).override_failure_message("%s: 이름표 %d가 화면 밖 %s" % [vp, i, rects[i]]).is_true()
-			for j in range(i + 1, rects.size()):
-				assert_bool(rects[i].intersects(rects[j])).override_failure_message("%s: 이름표 %d·%d 겹침" % [vp, i, j]).is_false()
-		for h in holes:
-			assert_bool(screen.grow(20.0).encloses(h)).override_failure_message("%s: 밝힌 곳이 화면 밖 %s" % [vp, h]).is_true()
+		for button in [false, true]:
+			var s := _setup(vp, button)
+			var screen := Rect2(Vector2.ZERO, vp)
+			var holes := s.hole_rects()
+			assert_int(holes.size()).is_equal(LIST.marks.filter(func(m: CoachMarkData) -> bool: return m.kind == CoachMarkData.Kind.HUD).size())
+			var rects := s.label_rects()
+			assert_int(rects.size()).is_equal(LIST.marks.size())
+			var tag := "%s 단추=%s" % [vp, button]
+			for i in rects.size():
+				assert_bool(screen.encloses(rects[i])).override_failure_message("%s: 이름표 %d가 화면 밖 %s" % [tag, i, rects[i]]).is_true()
+				for j in range(i + 1, rects.size()):
+					assert_bool(rects[i].intersects(rects[j])).override_failure_message("%s: 이름표 %d·%d 겹침" % [tag, i, j]).is_false()
+			var foot := s.footer_rect()
+			assert_bool(screen.encloses(foot)).override_failure_message("%s: 아래 글이 화면 밖" % tag).is_true()
+			for r in rects:
+				assert_bool(r.intersects(foot)).override_failure_message("%s: 아래 글이 이름표와 겹침" % tag).is_false()
+			for h in holes:
+				assert_bool(screen.grow(20.0).encloses(h)).override_failure_message("%s: 밝힌 곳이 화면 밖 %s" % [tag, h]).is_true()
+				assert_bool(h.intersects(foot)).override_failure_message("%s: 아래 글이 밝힌 곳과 겹침" % tag).is_false()
+				for r in rects:
+					assert_bool(r.intersects(h)).override_failure_message("%s: 이름표가 밝힌 곳을 덮음" % tag).is_false()
 
 
 func test_skills_hole_is_bottom_right_and_labels_leave_it_clear() -> void:
 	for vp in SIZES:
-		var s := _screen(vp)
-		s.list = LIST
+		var s := _setup(vp, false)
 		var skills := CoachTargets.skills(vp, false, Vector2.ZERO, 0.0)
 		assert_float(skills.end.x).is_less_equal(vp.x)
 		assert_float(skills.position.y).is_greater(vp.y * 0.8)  # 오른쪽 아래 엄지 자리
@@ -114,6 +130,25 @@ func test_touch_closes_the_screen_and_restores_the_pause() -> void:
 	assert_bool(get_tree().paused).is_false()
 	assert_int(closed[0]).is_equal(1)
 	assert_bool(s.handle_touch(0, Vector2.ZERO, false)).is_false()  # 닫힌 뒤엔 아무 일 없음
+
+
+func test_opening_twice_does_not_lose_the_original_pause_state() -> void:
+	get_tree().paused = false
+	var s := _screen(Vector2(720, 1280))
+	s.open(LIST)
+	s.open(LIST)  # 두 번째 호출은 무시 (멈춤 상태를 true로 다시 적지 않는다)
+	s.handle_touch(0, Vector2.ZERO, true)
+	s.handle_touch(0, Vector2.ZERO, false)
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_close_directly_restores_the_pause_like_the_back_button() -> void:
+	get_tree().paused = false
+	var s := _screen(Vector2(720, 1280))
+	s.open(LIST)
+	s.close()  # 안드로이드 뒤로 가기: Main이 이것을 부른다
+	assert_bool(s.is_open()).is_false()
+	assert_bool(get_tree().paused).is_false()
 
 
 func test_opening_keeps_a_pause_that_was_already_on() -> void:

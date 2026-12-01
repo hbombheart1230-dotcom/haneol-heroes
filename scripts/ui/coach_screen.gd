@@ -11,9 +11,16 @@ const DIM := Color(0.03, 0.02, 0.02, 0.72)
 const LABEL_TITLE_PX := 38
 const LABEL_SUB_PX := 26
 const LABEL_PAD := 18.0
+const FOOTER_PX := 34
+## 손가락 자리의 가로는 폰 폭(720) 기둥 안에서 센다: 폴드 펼침처럼 넓은 화면에서도 가운데 기둥에 모여 오른쪽 아래 기술 자리를 안 덮는다.
+const REF_W := 720.0
 
 var list: CoachMarkList
 var controller: TouchController
+## 기술 자리 (단추를 켰는지·단추 자리·크기): open()·매 프레임 controller에서 읽는다 (시험은 직접 정한다).
+var button_enabled := false
+var button_center := Vector2.ZERO
+var button_radius := 0.0
 var _was_paused := false
 var _press_index := -1
 var _t := 0.0
@@ -41,15 +48,31 @@ func is_open() -> bool:
 
 ## 열기: 판이 멈춘다 (닫으면 열기 전 상태로).
 func open(p_list: CoachMarkList = null) -> void:
+	if visible:  # 이미 열려 있으면 멈춤 상태를 다시 적지 않는다
+		return
 	list = p_list if p_list else CoachMarkList.get_default()
 	if list == null or list.marks.is_empty():
 		return
+	sync_controller()
 	_was_paused = get_tree().paused
 	get_tree().paused = true
 	_press_index = -1
 	_t = 0.0
 	show()
 	queue_redraw()
+
+
+func sync_controller() -> void:
+	if controller:
+		button_enabled = controller.skill_button_enabled
+		button_center = controller.skill_button_center()
+		button_radius = controller.skill_button_radius
+
+
+## 화면 비율 자리 → 화면 좌표 (가로는 가운데 기둥 폭 REF_W 안).
+func finger_pos(frac: Vector2) -> Vector2:
+	var vp := _vp()
+	return Vector2(vp.x * 0.5 + (frac.x - 0.5) * minf(vp.x, REF_W), vp.y * frac.y)
 
 
 func close() -> void:
@@ -99,20 +122,26 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-## 밝힐 곳(HUD 표시)들의 자리 (화면 크기에 맞게).
+## 밝힐 곳(HUD 표시)들의 자리 (화면 크기에 맞게). HUD 표시마다 하나 — 알 수 없는 곳은 빈 Rect2 (이름표 순서가 밀리지 않게).
 func hole_rects() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	if list == null:
 		return out
 	var vp := _vp()
-	var btn := controller != null and controller.skill_button_enabled
 	for m in list.marks:
 		if m.kind != CoachMarkData.Kind.HUD:
 			continue
-		var r := CoachTargets.rect_of(m.target, vp, btn, controller.skill_button_center() if controller else Vector2.ZERO,
-			controller.skill_button_radius if controller else 0.0)
-		if r.size != Vector2.ZERO:
-			out.append(r.grow(6.0))
+		var r := CoachTargets.rect_of(m.target, vp, button_enabled, button_center, button_radius)
+		out.append(r.grow(6.0) if r.size != Vector2.ZERO else Rect2())
+	return out
+
+
+## 그릴 구멍만 (빈 것 뺀).
+func _real_holes() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for h in hole_rects():
+		if h.size != Vector2.ZERO:
+			out.append(h)
 	return out
 
 
@@ -163,21 +192,28 @@ func label_rects() -> Array[Rect2]:
 	for m in list.marks:
 		var sz := label_size(m)
 		if m.kind == CoachMarkData.Kind.HUD:
-			out.append(CoachTargets.label_rect(holes[hi], vp, sz.x, sz.y) if hi < holes.size() else Rect2())
+			out.append(CoachTargets.label_rect(holes[hi], vp, sz.x, sz.y) if hi < holes.size() and holes[hi].size != Vector2.ZERO else Rect2())
 			hi += 1
 		else:
-			var f := Vector2(vp.x * m.finger_at.x, vp.y * m.finger_at.y)
+			var f := finger_pos(m.finger_at)
 			out.append(CoachTargets.label_rect(Rect2(f - Vector2(46, 46), Vector2(92, 92)), vp, sz.x, sz.y))
 	return out
+
+
+## 아래 안내 글("화면을 누르면 시작합니다")의 자리: 위쪽 가운데 (영웅 묶음 오른쪽·톱니 왼쪽 사이, 아래 오른쪽 기술 자리와 안 겹침).
+func footer_rect() -> Rect2:
+	var vp := _vp()
+	var w := (UiStyle.BODY_FONT.get_string_size(list.footer, HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_PX).x if list else 0.0) + 8.0
+	return Rect2((vp.x - w) * 0.5, 150.0, w, FOOTER_PX + 14.0)
 
 
 func _draw() -> void:
 	if list == null:
 		return
 	var vp := _vp()
-	for r in dim_rects(vp, hole_rects()):
+	for r in dim_rects(vp, _real_holes()):
 		draw_rect(r, DIM)
-	for h in hole_rects():
+	for h in _real_holes():
 		draw_rect(h, Color(UiStyle.GOLD, 0.8), false, 3.0)
 	var rects := label_rects()
 	for i in list.marks.size():
@@ -185,8 +221,8 @@ func _draw() -> void:
 		if m.kind == CoachMarkData.Kind.GESTURE:
 			_draw_finger(m, vp)
 		_draw_label(m, rects[i])
-	var foot := UiStyle.BODY_FONT.get_string_size(list.footer, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2((vp.x - foot) * 0.5, vp.y * 0.78), list.footer, 34, UiStyle.PAPER, foot + 4.0)
+	var fr := footer_rect()
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(fr.position.x, fr.end.y - 8.0), list.footer, FOOTER_PX, UiStyle.PAPER, fr.size.x)
 
 
 func _draw_label(m: CoachMarkData, r: Rect2) -> void:
@@ -199,12 +235,12 @@ func _draw_label(m: CoachMarkData, r: Rect2) -> void:
 
 
 func _draw_finger(m: CoachMarkData, vp: Vector2) -> void:
-	var f := Vector2(vp.x * m.finger_at.x, vp.y * m.finger_at.y)
+	var f := finger_pos(m.finger_at)
 	var pulse := 0.5 + 0.5 * sin(_t * 4.0)
 	draw_arc(f, 40.0 + 6.0 * pulse, 0.0, TAU, 32, Color(1, 1, 1, 0.9), 5.0)
 	draw_circle(f, 13.0, Color(1, 1, 1, 0.95))
 	if m.arrow_to != Vector2.ZERO:
-		var to := Vector2(vp.x * m.arrow_to.x, vp.y * m.arrow_to.y)
+		var to := finger_pos(m.arrow_to)
 		var d := (to - f).normalized()
 		draw_line(f + d * 50.0, to, Color(UiStyle.GOLD, 0.95), 7.0)
 		for s in [-0.5, 0.5]:

@@ -103,7 +103,9 @@ func _ready() -> void:
 ## 판이 나무에서 빠지면 판 밖 성장 배율(정적 HeroGrowth.run_damage_mult)도 되돌린다 — 다음 판은 begin_run에서 다시 정하지만,
 ## 그 사이 Main 없이 피해를 재는 시험이 앞 판의 배율(깬 전장 1개 = 1.08)을 물려받지 않게.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and settings:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and coach_screen and coach_screen.is_open():
+		coach_screen.close()  # 조작 안내 화면이 열린 동안 뒤로 가기는 그것만 닫는다 (설정이 아래에 열려 멈춤이 안 풀리는 것을 막는다)
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and settings:
 		settings.back()
 	elif what == NOTIFICATION_EXIT_TREE:
 		GrowthApply.reset()
@@ -140,7 +142,7 @@ func begin_run() -> void:
 		GameSettings.save_settings()
 		tutorial_director = TutorialDirector.new(self)
 		tutorial_director.start(shown)
-		if coach_screen and not GameSettings.coach_seen:  # 처음 한 번 조작 안내 화면 (누르면 닫히고 이어진다)
+		if coach_screen and not GameSettings.coach_seen and shown == tutorial:  # 처음 한 번(전체 튜토리얼일 때만 — 두 번째 영웅부터 줄인 안내엔 안 뜬다) 조작 안내 화면 (누르면 닫히고 이어진다)
 			GameSettings.coach_seen = true
 			GameSettings.save_settings()
 			coach_screen.open()
