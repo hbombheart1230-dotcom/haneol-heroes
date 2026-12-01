@@ -15,7 +15,10 @@ static var STAGE: String = OS.get_environment("HH_LADDER_STAGE") if OS.get_envir
 
 
 static func _stage(no_scatter: bool) -> StageTheme:
-	var st := ResourceLoader.load("res://data/stages/%s.tres" % STAGE, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme
+	# 흩어짐을 끌 때만 캐시 없는 사본 (성질을 고친다). 아니면 캐시 그대로: 판마다 IGNORE_DEEP로 읽으면 그림까지 새로 읽어
+	# 한산은 한 판에 약 1.3GB씩 쌓여 클라우드(16GB)에서 열 판쯤에 종료 143 (2026-12-02 [miss-run] mem 줄).
+	var mode := ResourceLoader.CACHE_MODE_IGNORE_DEEP if no_scatter else ResourceLoader.CACHE_MODE_REUSE
+	var st := ResourceLoader.load("res://data/stages/%s.tres" % STAGE, "", mode) as StageTheme
 	if no_scatter:
 		for w: WaveData in st.waves.waves:
 			var list: Array = w.enemies.duplicate()
