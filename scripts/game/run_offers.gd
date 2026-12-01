@@ -86,10 +86,18 @@ static func _offer_next(m: Node) -> void:
 
 
 static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
+	var t0 := PerfMark.t()
+	_on_upgrade_chosen(m, u, major)
+	PerfMark.end("RunOffers.on_upgrade_chosen " + String(u.id), t0)
+
+
+static func _on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	var build: RunBuild = m.build
 	var progress: RunProgress = m.progress
 	Feedback.ui()
+	var tb := PerfMark.t()
 	build.apply(u)
+	PerfMark.end("RunBuild.apply " + String(u.id), tb)
 	if major:
 		m.major_pending = maxi(m.major_pending - 1, 0)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
