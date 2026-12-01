@@ -39,7 +39,30 @@ func _critters(n: int, at: Vector2, swat: int) -> Array:
 
 
 func test_data_value() -> void:
-	assert_int((HERO.kit.tap as CritterSkill).boss_swat_max).is_equal(3)
+	var d := HERO.kit.tap as CritterSkill
+	assert_int(d.boss_swat_max).is_equal(3)
+	assert_int(d.boss_shake_max).is_equal(2)
+	assert_object(d.swat_vfx).is_not_null()
+
+
+## 털기: 우두머리급 공격마다 몸 둘레(몸 반경 + 여유) 안 풀벌레를 가까운 것부터 2마리까지, 한 방 몫과 따로. 둘레 밖은 그대로.
+func test_shake_takes_two_from_the_body_separately() -> void:
+	var boss := _foe("res://data/enemies/waegun_commander.tres")
+	boss.global_position = Vector2.ZERO
+	var r := boss.body_radius * boss.size_mult
+	var near := _critters(3, Vector2(r * 0.5, 0), 3)
+	for c: SummonCritter in near:
+		c.shake_max = 2
+	var far := _critters(1, Vector2(r + 400.0, 0), 3)
+	(far[0] as SummonCritter).shake_max = 2
+	_t[0] = 7.0
+	assert_int(CritterSwat.shake(boss)).is_equal(2)
+	assert_int(CritterSwat.shake(boss)).is_equal(0)  # 같은 공격
+	var all_in := func(_p: Vector2) -> bool: return true
+	assert_int(CritterSwat.swat(boss, all_in)).is_equal(2)  # 한 방 몫은 따로 (남은 가까운 하나 + 먼 하나)
+	var trash := _foe("res://data/enemies/waegun_soldier.tres")
+	_t[0] = 8.0
+	assert_int(CritterSwat.shake(trash)).is_equal(0)
 
 
 ## 한 방에 가까운 것부터 최대 수만, 같은 한 방(같은 시각)에 함께 터지는 장판도 그 몫을 나눠 쓴다, 다음 한 방은 다시.
@@ -96,5 +119,7 @@ func test_cast_passes_swat_max() -> void:
 	var n := 0
 	for c in get_tree().get_nodes_in_group(CritterSkill.GROUP):
 		assert_int((c as SummonCritter).swat_max).is_equal(3)
+		assert_int((c as SummonCritter).shake_max).is_equal(2)
+		assert_object((c as SummonCritter).swat_vfx).is_not_null()
 		n += 1
 	assert_int(n).is_greater(0)
