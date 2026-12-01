@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack"
+bypass_cap = true
+trigger_range = 420.0
+windup = 1.4
+radius = 150.0
+damage = 25
+cooldown = 3.4
+recovery = 1.2
+min_range = 160.0
+draw_name = "누각에서 뛰어내리기"
+draw_tags = PackedStringArray("heavy")
