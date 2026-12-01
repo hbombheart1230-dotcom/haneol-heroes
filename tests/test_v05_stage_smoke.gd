@@ -1,0 +1,82 @@
+extends GdUnitTestSuite
+## 0.5 전장 뼈대 8곳 연기 시험 (임시 적으로): 물결 시뮬을 우두머리가 나올 때까지, 우두머리전을 한 판 끝까지 돌려
+## 멈춤·오류·빠진 자원이 없는지 본다. 결과는 로그의 [v05-smoke] 줄과 마지막 표.
+## 균형은 보지 않는다 (임시 적이라 값이 한산 그대로). 접촉 피해는 켠 판과 뺀 판 둘 다 (봇이 둘러싸여도 제자리라 접촉 쪽은 참고만).
+
+const STAGES := ["myeongnyang_1597", "noryang_1598", "yodong_402", "silla_relief_400", "tsushima_1419",
+	"four_garrisons_1443", "chochungdo2_garden", "mukpodo_garden"]
+const SEEDS := [11, 23, 37]
+## 주인 영웅별 [hero 파일, 붙는 거리, 탭 거리] (StageSim.HEROES와 같은 값).
+var _rows: PackedStringArray = []
+var _problems: PackedStringArray = []
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+func _load(id: String) -> StageTheme:
+	return ResourceLoader.load("res://data/stages/%s.tres" % id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme
+
+
+func test_every_stage_loads_with_its_resources() -> void:
+	for id in STAGES:
+		var st := _load(id)
+		assert_object(st).override_failure_message("불러오기 실패: " + id).is_not_null()
+		assert_int(st.zones.size()).is_equal(3)
+		assert_object(st.boss).is_not_null()
+		assert_object(st.song).override_failure_message("노래 없음: " + id).is_not_null()
+		assert_bool(ResourceLoader.exists(st.background_path)).override_failure_message("배경 없음: " + id).is_true()
+		for z in st.zones:
+			if z.background_path != "":
+				assert_bool(ResourceLoader.exists(z.background_path)).override_failure_message("구역 배경 없음: " + id + " " + z.background_path).is_true()
+		for part in [st.song.intro, st.song.verse, st.song.chorus, st.song.outro, st.song.boss]:
+			assert_object(part).override_failure_message("노래 구간 없음: " + id).is_not_null()
+			assert_float(part.get_length()).is_greater(1.0)
+
+
+func test_waves_reach_the_boss_without_stalling(timeout := 1200000) -> void:
+	for id in STAGES:
+		for s in SEEDS:
+			for contact in [false, true]:
+				var st := _load(id)
+				var sim := StageSim.new(self)
+				sim.contact = contact
+				await sim.setup_stage(st, s)
+				var r := sim.run_waves()
+				var line := StageSim.stage_line("%s seed %d%s" % [id, s, "" if contact else " no-contact"], r)
+				print("[v05-smoke] waves ", line)
+				sim.free_all()
+				if not contact:  # 막힘 기준은 접촉 없는 판 (test_stage_sim과 같다)
+					var bad := ""
+					if not r["boss"]:
+						bad += " 우두머리 안 나옴"
+					if (r["cleared"] as Array).size() != st.waves.waves.size():
+						bad += " 물결 %d/%d" % [(r["cleared"] as Array).size(), st.waves.waves.size()]
+					if r["stall"] >= 1.0:
+						bad += " 멈춤 %.1f초" % r["stall"]
+					if r["blocked"] != 0:
+						bad += " 장애물 속 등장 %d" % r["blocked"]
+					if bad != "":
+						_problems.append("%s seed %d:%s" % [id, s, bad])
+				_rows.append("%s seed %d %s | %s" % [id, s, "접촉" if contact else "무접촉", line])
+	print("[v05-smoke] ===== 표 =====\n", "\n".join(_rows))
+	assert_str("\n".join(_problems)).override_failure_message("뼈대 물결 문제:\n" + "\n".join(_problems)).is_empty()
+
+
+func test_boss_fight_runs_to_an_end(timeout := 900000) -> void:
+	var probs: PackedStringArray = []
+	for id in STAGES:
+		var st := _load(id)
+		var h: Array = StageSim.HEROES.get(st.hero_hint, StageSim.HEROES["순신"])
+		for s in SEEDS:
+			var sim := BossSim.new(self)
+			sim.use_hero("res://data/heroes/%s.tres" % h[0], h[1], h[2])
+			var hero := ResourceLoader.load("res://data/heroes/%s.tres" % h[0], "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+			await sim.setup(BossHpScale.for_hero(st.boss, hero), s)
+			var r := sim.run(BossSim.Bot.DODGE)
+			print("[v05-smoke] boss ", BossSim.line("%s seed %d" % [id, s], r))
+			sim.free_all()
+			if not (r["won"] or r["lost"]):
+				probs.append("%s seed %d: 끝나지 않음 (시간 한도)" % [id, s])
+	assert_str("\n".join(probs)).override_failure_message("우두머리전 문제:\n" + "\n".join(probs)).is_empty()
