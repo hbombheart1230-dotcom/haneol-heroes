@@ -186,6 +186,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 				break
 			boss = nxt
 			boss_state = EnemyAttack.State.READY
+			last_strike = t  # 넘긴 순간부터 새 우두머리의 간격 (앞 우두머리의 마지막 타부터 재면 죽음·넘김이 막힘으로 잡힌다 — 한산 셋 광개토 씨앗 11, 탐침 2026-12-02)
+			stun_gap = 0.0
 		var st := boss.attack.state if boss.attack else EnemyAttack.State.READY
 		if st == EnemyAttack.State.WINDUP and boss_state != EnemyAttack.State.WINDUP:
 			res["windups"].append([snappedf(t, 0.01), boss.attack.data.kind])
