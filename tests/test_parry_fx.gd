@@ -223,3 +223,17 @@ func test_shared_flash_restarts_and_clears() -> void:
 	ImpactFx.clear_flash(f)
 	assert_float(rect.modulate.a).is_equal(0.0)
 	assert_bool(second.is_valid()).is_false()
+
+
+## 우선순위: 보스 끝 번쩍이 걷히는 중엔 회피 번쩍이 덮지 않는다, 끝난 뒤엔 다시 걸린다.
+func test_finale_flash_is_not_cut_by_a_parry_flash() -> void:
+	var a := _feedback_with_player()
+	var f: Feedback = a[0]
+	var fin := ImpactFx.flash(f, Color.WHITE, 0.8, 0.0, 0.6, ImpactFx.FLASH_FINALE)
+	var rect := ImpactFx.flash_rect(f)
+	assert_object(ImpactFx.flash(f, Color.WHITE, 0.35, 0.15, 0.3, ImpactFx.FLASH_PARRY)).is_null()
+	assert_bool(fin.is_valid()).is_true()
+	assert_float(rect.modulate.a).is_equal_approx(0.8, 0.001)
+	fin.custom_step(0.7)  # 끝 번쩍이 다 걷힘
+	assert_object(ImpactFx.flash(f, Color.WHITE, 0.35, 0.15, 0.3, ImpactFx.FLASH_PARRY)).is_not_null()
+	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)

@@ -24,7 +24,7 @@ static func on_evade(fb: Feedback, d: ParryFeelData) -> void:
 
 ## 화면 번쩍: 바로 밝아져 머문 뒤 걷힌다 (보스 마무리와 같은 한지색 막, ImpactFx.flash가 트윈 하나를 맡는다).
 static func flash(fb: Feedback, d: ParryFeelData) -> Tween:
-	return ImpactFx.flash(fb, fb.feel.impact_data().finisher_flash_color, d.screen_flash_alpha, d.screen_flash_hold, d.screen_flash_fade)
+	return ImpactFx.flash(fb, fb.feel.impact_data().finisher_flash_color, d.screen_flash_alpha, d.screen_flash_hold, d.screen_flash_fade, ImpactFx.FLASH_PARRY)
 
 
 static func on_counter(fb: Feedback, d: ParryFeelData) -> void:

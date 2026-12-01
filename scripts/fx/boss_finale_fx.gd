@@ -21,7 +21,7 @@ static func play(fb: Feedback, f: BossFeelData) -> void:
 		tw.tween_property(fb.camera, "zoom", base, f.finale_zoom_out).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		fb.camera.set_meta(&"zoom_tween", tw)
 	if f.finale_flash_alpha > 0.0:
-		ImpactFx.flash(fb, fb.feel.impact_data().finisher_flash_color, f.finale_flash_alpha, 0.0, f.finale_flash_time)  # 한지색
+		ImpactFx.flash(fb, fb.feel.impact_data().finisher_flash_color, f.finale_flash_alpha, 0.0, f.finale_flash_time, ImpactFx.FLASH_FINALE)  # 한지색
 	FinaleStamp.play(fb, _boss_screen(fb))  # 큰 북 + 먹 번짐 + 붓글씨 "승리"
 	fb.haptic(fb.feel.haptic_finisher_ms * 3, 1.0)  # 길게 한 번 (흔들림 대신 손에)
 
