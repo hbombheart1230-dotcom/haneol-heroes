@@ -13,3 +13,4 @@ band_width = 240.0
 flank_from = 0.3
 flank_to = 0.85
 flank_gap = 0.0
+strike_delay = 0.15

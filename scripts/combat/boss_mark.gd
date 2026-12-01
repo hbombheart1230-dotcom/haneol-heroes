@@ -20,6 +20,8 @@ var hit: bool = false
 var _was_inside: bool = false
 var _evaded: bool = false
 var _seed: float = 0.0
+## 늦게 터질 남은 초 (strike_delay, 음수면 아직 주 공격 전). 그동안 꽉 찬 번쩍임으로 그린다.
+var _fire_left: float = -1.0
 
 
 ## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
@@ -94,9 +96,13 @@ static func fire(e: Enemy) -> void:
 	if parent == null:
 		return
 	for c in parent.get_children():
-		if c is BossMark and (c as BossMark).source == e and not (c as BossMark).struck:
-			(c as BossMark)._strike()
-			c.queue_free()
+		var m := c as BossMark
+		if m and m.source == e and not m.struck and m._fire_left < 0.0:
+			if m.data.strike_delay > 0.0:  # 주 공격 뒤 한 박자 늦게 (내닫기 무적이 끝난 뒤: 빠질 길 막기)
+				m._fire_left = m.data.strike_delay
+			else:
+				m._strike()
+				m.queue_free()
 
 
 ## 주인이 살아 있고, 기절·얼어붙음이 아니고, 그 예고가 아직 이어지는가.
@@ -105,8 +111,16 @@ func owner_ok() -> bool:
 	return is_instance_valid(source) and not source.health.is_dead() and not source.is_stunned() 		and not source.is_frozen() and source.attack != null and source.attack.state == EnemyAttack.State.WINDUP
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if struck:  # 한 번만 (지우기를 기다리는 틱)
+		return
+	if _fire_left >= 0.0:  # 주 공격은 이미 쳤다: 주인과 상관없이 남은 박자 뒤 터진다
+		_check_escape()
+		_fire_left -= delta
+		queue_redraw()
+		if _fire_left <= 0.0:
+			_strike()
+			queue_free()
 		return
 	if not owner_ok():  # 죽음·기절·예고 끊김: 치지 않고 사라진다
 		struck = true
@@ -142,10 +156,10 @@ func _strike() -> void:
 
 
 func _draw() -> void:
-	if data == null or struck or not owner_ok():
+	if data == null or struck or (_fire_left < 0.0 and not owner_ok()):
 		return
-	var k := source.attack.windup_ratio()
-	var flash := source.attack.is_flashing(Enemy.ai_data().strike_flash_time)
+	var k := 1.0 if _fire_left >= 0.0 else source.attack.windup_ratio()
+	var flash := _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time)
 	if data.shape == BossMarkData.Shape.BAND:
 		var h := dir * band_len() * 0.5
 		TelegraphPaint.band(self, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, true, true)

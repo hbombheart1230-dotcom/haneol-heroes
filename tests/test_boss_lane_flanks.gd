@@ -134,3 +134,33 @@ func test_straight_sideways_dash_lands_in_a_flank() -> void:
 	m.position = Vector2.DOWN * lane.length * (f.flank_from + f.flank_to) * 0.5 + Vector2.RIGHT * (lane.width * 0.5 + f.flank_gap + f.band_width * 0.5)
 	for dash: float in HERO_DASH:
 		assert_bool(m.contains(Vector2(dash, 250))).override_failure_message("dash %d" % dash).is_true()
+
+
+## 옆 띠는 주 공격 0.15초 뒤 터진다: 내닫기 무적(0.35초)으로 주 공격을 넘겨도 옆 띠에 내려앉으면 맞는다. 주인이 회복으로 넘어가도 남는다.
+func test_flanks_strike_after_the_lane_hit() -> void:
+	var e := _boss(LANE_BOSSES[0])
+	var lane: EnemyAttackData = _lane_attacks(e.data)[0]
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	e.target = p
+	p.global_position = Vector2(0, 250)
+	e.attack.data = lane
+	e.attack.begin_windup(e.global_position, p)
+	var marks := BossMark.spawn(e)
+	var f: BossMarkData = e.data.boss_feel.lane_flanks
+	assert_float(f.strike_delay).is_equal_approx(0.15, 0.001)
+	p.global_position = marks[0].global_position  # 옆 띠 위 (내닫기 끝난 자리)
+	BossMark.fire(e)
+	assert_bool(marks[0].struck).is_false()  # 아직
+	e.attack.cancel()  # 주인은 회복으로 (owner_ok 거짓) — 늦게 터질 띠는 남는다
+	var hp := p.health.current
+	for i in 12:
+		marks[0]._physics_process(1.0 / 60.0)
+	assert_bool(marks[0].struck).is_true()
+	assert_int(p.health.current).is_less(hp)
+	for m: BossMark in marks:
+		if is_instance_valid(m):
+			m.queue_free()

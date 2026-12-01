@@ -26,3 +26,5 @@ enum Place { AROUND, ACROSS, FLANKS }
 @export var flank_to: float = 1.0
 ## 줄 가장자리와 띠 사이 틈(px). 띠 폭은 band_width.
 @export var flank_gap: float = 0.0
+## 주 공격이 친 뒤 이만큼(초) 늦게 터진다 (0 = 같이). 빠질 길 막기는 0.15: 주 공격을 내닫기 무적으로 넘긴 뒤 옆 띠에 내려앉으면 맞는다.
+@export var strike_delay: float = 0.0
