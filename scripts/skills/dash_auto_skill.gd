@@ -32,6 +32,12 @@ func _on_dash_started(d: Vector2) -> void:
 	if p == null or (p.dash_kind == DashDirection.Kind.BACK and p.hero and p.hero.dash_dir and p.hero.dash_dir.backstep_enabled):
 		return
 	p._dash_dk *= walk.begin_dash(p.global_position, d)
+	_reserve(p)
+
+
+## 파란 칸을 내닫기 칸에 지켜 둔다: 덤 비용(내닫아 친 대가)은 노란 칸만 쓴다 (WalkChargeData.spare_blue).
+func _reserve(p: Player) -> void:
+	p.dash.reserved = walk.stacks if walk.data.enabled and walk.data.spare_blue else 0
 
 
 func _on_dash_ended() -> void:
@@ -46,9 +52,11 @@ func tick(c: SkillCaster, delta: float) -> bool:
 		return false
 	if p.is_dead():
 		walk.reset_all()  # 쓰러지면 고리·쌓인 긴 내닫기를 비운다 (Codex 10c0b185)
+		p.dash.reserved = 0
 		return false
 	attach(p)
 	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing(), p.dash.charges)
+	_reserve(p)
 	if not p.is_dashing():
 		_fired = false
 		_prev = p.global_position

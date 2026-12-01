@@ -216,3 +216,31 @@ func test_plain_dash_uses_yellow_first_and_all_blue_loses_one_visibly() -> void:
 	await get_tree().process_frame  # 빠지는 모양 그리기 오류 없음
 	w.tick(w.data.pip_lost + 0.01, Vector2.ZERO, 380.0, true, 1)
 	assert_bool(w.since_lost >= w.data.pip_lost).is_true()
+
+
+## 내닫아 친 대가(칸 하나 더)도 노란 칸부터: 칸이 모두 파랑이면 받지 않는다 — 긴 내닫기 한 번에 파란 칸 둘이 비지 않는다 (메인 결정 2026-12-01).
+func test_strike_cost_spares_blue_pips() -> void:
+	var b := _player()
+	var s := _skill(b, false)
+	var n := b.dash.max_charges
+	for i in 300:
+		s.walk.tick(DT, Vector2(380, 0), 380.0, false, b.dash.charges)
+	s._reserve(b)
+	assert_int(s.walk.stacks).is_equal(n)  # 모두 파랑
+	assert_bool(b.request_dash(Vector2.RIGHT)).is_true()  # 긴 내닫기: 파란 칸 하나
+	assert_int(b.dash.charges).is_equal(n - 1)
+	assert_int(s.walk.stacks).is_equal(n - 1)
+	b.dash_struck[1] = true  # 적을 맞혔다
+	DashDirection.end(b)  # 대가: 남은 것이 파란 칸뿐 → 받지 않음
+	assert_int(b.dash.charges).is_equal(n - 1)
+	s.walk.tick(DT, Vector2.ZERO, 380.0, false, b.dash.charges)
+	assert_int(s.walk.stacks).is_equal(n - 1)
+	assert_float(s.walk.since_lost).is_greater(1.0)  # 빈 파란 칸 없음
+	# 노란 칸이 있으면 대가는 노란 칸에서
+	b.dash.charges = n
+	s.walk.stacks = n - 1
+	s._reserve(b)
+	DashDirection.end(b)
+	assert_int(b.dash.charges).is_equal(n - 1)
+	s.walk.tick(DT, Vector2.ZERO, 380.0, false, b.dash.charges)
+	assert_int(s.walk.stacks).is_equal(n - 1)
