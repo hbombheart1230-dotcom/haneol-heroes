@@ -31,16 +31,8 @@ var spread: bool = false
 var target: Enemy
 ## 적 → 그 적을 맡은 풀벌레 (퍼짐 켠 풀벌레끼리 나눠 갖는 표, 한 번 만들어 계속 씀: 틱마다 무리를 훑지 않는다).
 static var _claims: Dictionary = {}
-## 0보다 크면 한 적에 이만큼까지만 붙는다 (CritterSkill.max_on_one): 다 찼으면 다른 적, 없으면 영웅 곁에서 기다림.
-## 사용자 2026-12-01 "우두머리한테 아직도 강력": 우두머리 혼자 남으면 풀벌레가 다 몰렸다.
-var max_on_one: int = 0
-## 우두머리급을 물 때 피해 배율 (CritterSkill.boss_bite_scale).
+## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale).
 var boss_scale: float = 1.0
-## 적 instance id → 그 적에 붙은 (상한 켠) 풀벌레 수 (한 번 만들어 계속 씀). 적이 먼저 지워져도 셀 수 있게 id로 센다
-## (적 객체를 열쇠·인자로 쓰면 지워진 적에서 타입 오류, 2026-12-01 탐침).
-static var _load: Dictionary = {}
-## 내가 _load에 세어 둔 적 id (0 = 없음).
-var _load_id: int = 0
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -60,9 +52,10 @@ func soft_bite(t: Enemy) -> bool:
 	return t.reaction != null and t.reaction.tier != HitReaction.Tier.TRASH
 
 
-## 이 적을 물 때 피해: 우두머리급(우두머리·정예)이면 boss_scale배 (최소 1).
+## 이 적을 물 때 피해: 우두머리(is_boss)나 중간 우두머리(boss_feel이 있는 정예 — 스포너가 박자·연출을 붙이는 쪽)면 boss_scale배
+## (최소 1). 물결 안 정예(boss_feel 없음)·잡몹은 그대로 (사용자 2026-12-01).
 func bite_damage(t: Enemy) -> int:
-	if boss_scale >= 1.0 or t == null or t.data == null or not (t.data.is_boss or t.data.is_elite):
+	if boss_scale >= 1.0 or t == null or t.data == null or not (t.data.is_boss or t.data.boss_feel != null):
 		return damage
 	return maxi(1, roundi(damage * boss_scale))
 
@@ -85,7 +78,7 @@ func pick_target() -> Enemy:
 	var any: Enemy = null  # 남는 적이 없을 때: 그냥 가장 가까운 적
 	var any_d := seek_radius
 	for en in ctx.enemies_in_radius(global_position, seek_radius):
-		if en.health.is_alive() and not _full(en):
+		if en.health.is_alive():
 			var d := en.global_position.distance_to(global_position)
 			if d < any_d:
 				any_d = d
@@ -94,12 +87,6 @@ func pick_target() -> Enemy:
 				best_d = d
 				best = en
 	var pick := best if best else any
-	if max_on_one > 0:
-		var pid := pick.get_instance_id() if pick else 0
-		if pid != _load_id:
-			_load_add(_load_id, -1)
-			_load_add(pid, 1)
-			_load_id = pid
 	if spread and pick != target:
 		_release_claim()
 		if pick and not _taken_by_other(pick):
@@ -117,25 +104,6 @@ func _taken_by_other(en: Enemy) -> bool:
 	return o.owner_node == owner_node and not o.is_queued_for_deletion() and o.target == en
 
 
-## 이 적에 붙은 다른 풀벌레가 이미 상한만큼인지 (내가 붙어 있으면 나는 빼고 센다).
-func _full(en: Enemy) -> bool:
-	if max_on_one <= 0:
-		return false
-	var id := en.get_instance_id()
-	var n := int(_load.get(id, 0)) - (1 if id == _load_id else 0)
-	return n >= max_on_one
-
-
-static func _load_add(id: int, d: int) -> void:
-	if id == 0:
-		return
-	var n := int(_load.get(id, 0)) + d
-	if n <= 0:
-		_load.erase(id)
-	else:
-		_load[id] = n
-
-
 func _release_claim() -> void:
 	if is_instance_valid(target) and _claims.get(target) == self:
 		_claims.erase(target)
@@ -143,11 +111,6 @@ func _release_claim() -> void:
 
 func _exit_tree() -> void:
 	_release_claim()
-	_load_add(_load_id, -1)
-	_load_id = 0
-	for k: int in _load.keys():  # 지워진 적 id
-		if not is_instance_id_valid(k):
-			_load.erase(k)
 	for k in _claims.keys():  # 풀린 적 열쇠 (적이 먼저 지워짐)
 		if not is_instance_valid(k):
 			_claims.erase(k)

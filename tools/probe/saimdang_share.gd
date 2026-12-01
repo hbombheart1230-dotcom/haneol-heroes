@@ -20,17 +20,8 @@ const RING := 160.0
 ## 한도 = 허수아비 초당 피해 중 풀벌레 몫 (그대로 − 풀벌레 뺀 판). 사용자 2026-11-30: 처음엔 합계(75.5 · 화접도 90)였으나
 ## 사임당의 다른 화력·실행 환경이 바뀌면 합계가 흔들려(같은 풀벌레인데 89.1 → 90.2) 풀벌레만 깎이게 되므로 풀벌레 몫으로 본다.
 ## 다 모음 ≤ 55.4 (= 75.5 − 20.1), 화접도까지 ≤ 70 (= 90 − 20.1). 탐침이라 실패로 끝내지 않는다.
+## 2026-12-01부터 허수아비가 우두머리(is_boss)라 풀벌레가 boss_bite_scale(사임당 0.5)만큼 문다: 위 한도는 그 전의 우두머리 아닌 허수아비 기준.
 const LIMITS := {"all": 55.4, "all+hwa": 70.0}
-## 두 안 비교 (사용자 2026-12-01 "우두머리한테 아직도 강력"). 판 안에서 직접 돈다 (클라우드 scripts 작업은 hh_env를 넘기지 않음).
-##  가 (한 적 상한 CritterSkill.max_on_one): CAP <n> <강화> single … lone_mid …
-##  나 (우두머리급 물기 배율 boss_bite_scale): 허수아비를 우두머리로 표시(is_boss)하고 그대로·풀벌레 뺌·배율 판
-##     BSCALE <배율> <강화> boss single <dps> (no critters <dps>, critter part <dps>) boss_in_crowd … lone_mid … pack …
-const CAPS := [2, 3]
-const SCALES := [0.5, 0.35]
-const SCALE_BUILDS := ["base", "more2", "jaw3", "all", "all+hwa"]
-var _cap := -1
-var _scale := -1.0
-var _boss_dummy := false
 
 var world: Node2D
 var _t := 0.0
@@ -63,31 +54,7 @@ func _go() -> void:
 		if LIMITS.has(b[0]):
 			var part: float = with[0] - without[0]
 			print("LIMIT %-7s critter part %.1f / %.1f %s (single %.1f)" % [b[0], part, LIMITS[b[0]], "ok" if part <= LIMITS[b[0]] else "OVER", with[0]])
-		if SCALE_BUILDS.has(b[0]):
-			_scales(b)
-		for cap in CAPS:
-			_cap = cap
-			var c: Array = _measure(_build(b[1], true))
-			_cap = -1
-			print("CAP %d %-7s single %.1f boss_in_crowd %.1f pack %.2f trash_held %.0f%% lone_mid %.1f" % [
-				cap, b[0], c[0], c[3], c[1], 100.0 * c[2], c[4]])
 	quit()
-
-
-## 나 안: 허수아비를 우두머리로 표시하고 그대로(배율 1)·풀벌레 뺌·배율마다.
-func _scales(b: Array) -> void:
-	_boss_dummy = true
-	var base: Array = _measure(_build(b[1], true))
-	var none: Array = _measure(_build(b[1], false))
-	print("BSCALE 1.00 %-7s boss single %.1f (no critters %.1f, critter part %.1f) boss_in_crowd %.1f lone_mid %.1f (no %.1f) pack %.2f" % [
-		b[0], base[0], none[0], base[0] - none[0], base[3], base[4], none[4], base[1]])
-	for sc in SCALES:
-		_scale = sc
-		var c: Array = _measure(_build(b[1], true))
-		_scale = -1.0
-		print("BSCALE %.2f %-7s boss single %.1f (no critters %.1f, critter part %.1f) boss_in_crowd %.1f lone_mid %.1f (no %.1f) pack %.2f" % [
-			sc, b[0], c[0], none[0], c[0] - none[0], c[3], c[4], none[4], c[1]])
-	_boss_dummy = false
 
 
 func _build(ids: Array, critters: bool) -> HeroData:
@@ -101,10 +68,6 @@ func _build(ids: Array, critters: bool) -> HeroData:
 			for u in pool.upgrades:
 				if u.id == StringName(id):
 					b.apply(u)
-	if _cap >= 0:  # 한 적 상한 비교 (탐침에서만, 데이터는 그대로)
-		(b.hero.kit.tap as CritterSkill).max_on_one = _cap
-	if _scale >= 0.0:
-		(b.hero.kit.tap as CritterSkill).boss_bite_scale = _scale
 	if not critters:
 		var tap := b.hero.kit.tap as CritterSkill
 		tap.count = 0
@@ -166,7 +129,7 @@ func _measure(hero: HeroData) -> Array:
 	dummy.move_speed = 0.0
 	dummy.attack = null
 	dummy.knockback_scale = 0.0
-	dummy.is_boss = _boss_dummy
+	dummy.is_boss = true  # 게임의 우두머리처럼 (풀벌레 boss_bite_scale이 걸림, 2026-12-01). 떼 속 우두머리도 이 사본
 	var ref := [[]]
 	var r: Array = _setup(hero, ref)
 	var d := _enemy(dummy, r[0], Vector2(0, -90), 1)

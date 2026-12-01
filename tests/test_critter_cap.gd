@@ -164,26 +164,48 @@ func _foe(path: String) -> Enemy:
 	return e
 
 
-## 한 적 상한 (max_on_one): 적이 먼저 지워져도 타입 오류 없이 다음 적을 고르고, 센 수가 남지 않는다 (2026-12-01 탐침 SCRIPT ERROR).
-func test_cap_survives_a_freed_target() -> void:
-	var a: Enemy = ENEMY_SCENE.instantiate()
-	a.data = HEAVY
-	add_child(a)
-	a.set_physics_process(false)
-	a.global_position = Vector2(60, 0)
-	var b := _foe("res://data/enemies/waegun_heavy.tres")
-	b.global_position = Vector2(200, 0)
-	var foes := [a, b]
-	var c := _critter(99, 99.0, foes)
-	c.max_on_one = 1
-	assert_object(c.pick_target()).is_same(a)
-	assert_int(int(SummonCritter._load.get(a.get_instance_id(), 0))).is_equal(1)
-	var aid := a.get_instance_id()
-	foes.erase(a)
-	a.free()
-	assert_object(c.pick_target()).is_same(b)
-	assert_bool(SummonCritter._load.has(aid)).is_false()
-	assert_int(int(SummonCritter._load.get(b.get_instance_id(), 0))).is_equal(1)
-	remove_child(c)
-	assert_bool(SummonCritter._load.has(b.get_instance_id())).is_false()
-	add_child(c)
+## 우두머리·중간 우두머리만 덜 문다 (사용자 2026-12-01 '나' 안 0.5): 우두머리(is_boss)·중간 우두머리(boss_feel)는 반, 물결 정예·잡몹은 그대로.
+func test_boss_tier_bites_are_scaled() -> void:
+	var d := HERO.kit.tap as CritterSkill
+	assert_float(d.boss_bite_scale).is_equal(0.5)
+	var c := _critter(4, 99.0, [])
+	c.damage = d.damage
+	c.boss_scale = d.boss_bite_scale
+	var half := maxi(1, roundi(d.damage * 0.5))
+	var boss := _foe("res://data/enemies/boss_general.tres")
+	var mid := _foe("res://data/enemies/waegun_elite.tres")
+	var wave_elite := _foe("res://data/enemies/cc_mantis_captain.tres")
+	var trash := _foe("res://data/enemies/waegun_soldier.tres")
+	assert_bool(boss.data.is_boss).is_true()
+	assert_object(mid.data.boss_feel).is_not_null()
+	assert_bool(wave_elite.data.is_elite and wave_elite.data.boss_feel == null).is_true()
+	assert_int(c.bite_damage(boss)).is_equal(half)
+	assert_int(c.bite_damage(mid)).is_equal(half)
+	assert_int(c.bite_damage(wave_elite)).is_equal(d.damage)
+	assert_int(c.bite_damage(trash)).is_equal(d.damage)
+	c.boss_scale = 1.0
+	assert_int(c.bite_damage(boss)).is_equal(d.damage)
+
+
+## 데이터가 풀벌레 하나하나에 넘어간다.
+func test_cast_passes_boss_scale() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = HERO
+	add_child(p)
+	var caster: SkillCaster = auto_free(SkillCaster.new())
+	caster.player = p
+	caster.world = self
+	caster.enemy_source = func() -> Array: return []
+	add_child(caster)
+	caster.kit = HERO.kit
+	caster.cast(SkillCaster.Slot.TAP)
+	await get_tree().process_frame
+	var found := 0
+	for n in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		assert_float((n as SummonCritter).boss_scale).is_equal(0.5)
+		found += 1
+		n.queue_free()
+	assert_int(found).is_greater(0)
