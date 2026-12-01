@@ -69,6 +69,8 @@ var lead_k: float = 0.0
 var lead_max: float = 0.0
 ## 이 예고 길이(초)보다 짧은 공격에는 앞질러 조준을 걸지 않는다 (0 = 모두, EnemyAIData.lead_aim_min_windup).
 var lead_min_windup: float = 0.0
+## 나온 뒤 첫 예고는 일제 사격 박자를 기다리지 않는다 (EnemyAIData.volley_first_free). 한 번 쓰면 꺼진다.
+var first_shot_free: bool = false
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -135,6 +137,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		return false
 	state = State.WINDUP
 	_chained = false
+	first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
 	if guard_next:
 		_armor_left = maxf(_armor_left, data.windup + 0.05)
 		guard_next = false
@@ -172,7 +175,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
 					and (not beat_hold.is_valid() or not bool(beat_hold.call())) \
-					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
+					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())):
 				begin_windup(self_pos, player)
 		State.WINDUP:
 			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
@@ -289,12 +292,17 @@ func interrupt(cooldown: float, rearm: float, p_guard_next: bool = false) -> voi
 
 
 ## 등장 뒤 첫 공격 대기 (0.3~1.5초 무작위). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
-static func first_wait(seed_id: int) -> float:
+static func first_wait(seed_id: int, ai_data: EnemyAIData = null, shooter: bool = false) -> float:
+	var lo := 0.3
+	var hi := 1.5
+	if shooter and ai_data:  # 원거리는 나오자마자 쏘게 값으로 줄인다 (예고는 그대로 거친다)
+		lo = ai_data.ranged_first_wait_min
+		hi = maxf(ai_data.ranged_first_wait_max, lo)
 	if seed_id < 0:
-		return randf_range(0.3, 1.5)
+		return randf_range(lo, hi)
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_id
-	return r.randf_range(0.3, 1.5)
+	return r.randf_range(lo, hi)
 
 
 ## 지금 시각(초): 보통은 실제 시간, 시뮬레이션·테스트는 clock으로 고정 틱 시간을 넣는다.
