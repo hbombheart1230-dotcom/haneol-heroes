@@ -17,10 +17,10 @@ static func applies(e: Enemy) -> bool:
 
 
 static func of(e: Enemy) -> CcResist:
-	var r: CcResist = e.get_meta(META, null)
-	if r == null:
-		r = CcResist.new()
-		e.set_meta(META, r)
+	if e.has_meta(META):  # get_meta(이름, null)은 없을 때 오류를 찍는다
+		return e.get_meta(META) as CcResist
+	var r := CcResist.new()
+	e.set_meta(META, r)
 	return r
 
 
