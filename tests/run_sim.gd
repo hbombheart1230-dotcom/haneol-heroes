@@ -172,6 +172,7 @@ func _sample(list: Array) -> void:
 ## 물결 → 보스까지 한 판. miss = 놓치는 예고 비율 (BossSim.SLOPPY_MISS = 서툰 사람).
 func run_full(miss: float = 0.0) -> Dictionary:
 	miss_rate = miss
+	SimSkilled.count(caster)  # 반격 수: 모든 판에서 세기 (0이면 정말 0)
 	var w := run_waves()
 	var out := {"wave_time": w["time"], "cleared": w["cleared"], "mid_time": w["mid_time"],
 		"wave_damage": w["damage"], "boss_time": 0.0, "won": false, "lost": w["lost"], "by": (w["by"] as Dictionary).duplicate()}
