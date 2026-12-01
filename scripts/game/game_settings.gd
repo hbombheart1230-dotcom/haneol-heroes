@@ -141,6 +141,7 @@ static func load_settings(path: String = "") -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
 		return
+	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)
 	skill_button_enabled = bool(cfg.get_value(SECTION, "skill_button_enabled", skill_button_enabled))
 	sfx_volume = clampf(float(cfg.get_value("sound", "sfx_volume", sfx_volume)), 0.0, 1.0)
 	music_volume = clampf(float(cfg.get_value("sound", "music_volume", music_volume)), 0.0, 1.0)
@@ -198,6 +199,7 @@ static func save_settings(path: String = "") -> Error:
 		path = settings_path
 	var cfg := ConfigFile.new()
 	cfg.load(path)  # 다른 항목 보존 (없으면 무시)
+	SaveMigration.migrate(cfg)  # 버전 칸을 적는다 (더 새 저장이면 그대로 둠)
 	cfg.set_value(SECTION, "skill_button_enabled", skill_button_enabled)
 	cfg.set_value("sound", "sfx_volume", sfx_volume)
 	cfg.set_value("sound", "music_volume", music_volume)
