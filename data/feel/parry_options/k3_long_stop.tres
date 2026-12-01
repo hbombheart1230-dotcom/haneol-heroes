@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ParryFeelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/parry_feel_data.gd" id="1_parry"]
+
+[resource]
+script = ExtResource("1_parry")
+evade_stop_time = 0.12
+spark_count = 16
+spark_len = 200.0
+spark_time = 0.45
+clang_sfx = &"mat_blade"
+clang_pitch = 1.25
+evade_stop_scale = 0.12
+spark_width = 9.0
+slash_len = 640.0
+slash_width = 64.0
+slash_time = 0.55
+counter_stop_time = 0.09
+counter_stop_scale = 0.08

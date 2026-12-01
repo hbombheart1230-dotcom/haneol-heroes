@@ -19,6 +19,18 @@ static func on_evade(fb: Feedback, d: ParryFeelData) -> void:
 		GameTime.stop(fb.get_tree(), d.evade_stop_time, d.evade_stop_scale)
 	if d.stagger_radius > 0.0 and d.stagger_time > 0.0:
 		stagger_near(fb.get_tree(), pos, d.stagger_radius, d.stagger_time)
+	if d.screen_flash_alpha > 0.0:
+		flash(fb, d)
+
+
+## 화면 번쩍: 바로 밝아져 머문 뒤 걷힌다 (보스 마무리와 같은 한지색 판).
+static func flash(fb: Feedback, d: ParryFeelData) -> void:
+	var rect := ImpactFx.flash_rect(fb)
+	rect.color = fb.feel.impact_data().finisher_flash_color
+	rect.modulate.a = d.screen_flash_alpha
+	var tw := rect.create_tween().set_ignore_time_scale(true)
+	tw.tween_interval(d.screen_flash_hold)
+	tw.tween_property(rect, "modulate:a", 0.0, d.screen_flash_fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
