@@ -7,6 +7,7 @@ const SONGS := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungd
 func before_test() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.vocals_enabled = true
+	MusicState.clear()  # 앞 스위트(판 장면)가 틀어 둔 곡이 겹쳐 바꾸기로 이 시험의 곡 확인을 늦추지 않게
 
 
 func after_test() -> void:
