@@ -116,8 +116,12 @@ func _drag(pos: Vector2) -> void:
 	ctrl.handle_event(e, t)
 
 
+## 한 걸음 = 물리 프레임 하나 (1/60초). 물리 프레임 안에서 부르지 않으면 CharacterBody2D.move_and_slide가 물리 간격 대신
+## 지금 프레임의 처리 시간을 써서, 영웅이 밀리는 거리가 실제 프레임 시간(앞 스위트가 무거워 느릴 때 6~8배)에 달려
+## 마지막 발이 앞 무리 대신 등 뒤를 겨누던 순서 의존(2026-12-01)이 생겼다. 그래서 매 걸음 물리 프레임을 기다린다.
 func _step(n: int = 1) -> void:
 	for i in n:
+		await get_tree().physics_frame
 		t += DT
 		ctrl._physics_process(DT)
 		player._physics_process(DT)
@@ -127,9 +131,9 @@ func _step(n: int = 1) -> void:
 
 func _tap(pos: Vector2) -> void:
 	_touch(pos, true)
-	_step(4)
+	await _step(4)
 	_touch(pos, false)
-	_step(1)
+	await _step(1)
 
 
 func _report(tag: String) -> Dictionary:
@@ -150,9 +154,9 @@ func test_kite_walk_away() -> void:
 	_touch(Vector2(500, 1500), true)
 	for i in 120:
 		_drag(Vector2(500, 1500 - mini(i * 6, 160)))
-		_step()
+		await _step()
 	_touch(Vector2(500, 1340), false)
-	_step(30)
+	await _step(30)
 	var r := _report("kite")
 	assert_int(r["shots"]).is_greater(0)  # 등 뒤 적밖에 없으면 그래도 쏜다 (물러나며 쏘기)
 	assert_int(r["back"]).override_failure_message("몸이 탄 쪽을 보지 않음").is_equal(0)
@@ -163,8 +167,8 @@ func test_tap_front_group_with_closer_behind() -> void:
 	_setup([Vector2(-80, -500), Vector2(0, -520), Vector2(80, -500), Vector2(0, 350)])
 	player.facing = Vector2.UP
 	for i in 6:
-		_tap(Vector2(500, 1500))
-		_step(10)
+		await _tap(Vector2(500, 1500))
+		await _step(10)
 	var r := _report("front-group")
 	assert_int(r["back"]).is_equal(0)
 	for sh: Dictionary in shots:  # 앞(위) 무리 쪽으로
@@ -177,12 +181,12 @@ func test_walk_then_tap() -> void:
 	_touch(Vector2(500, 1500), true)
 	for i in 40:
 		_drag(Vector2(500, 1500 - mini(i * 8, 160)))
-		_step()
+		await _step()
 	_touch(Vector2(500, 1340), false)
-	_step(3)
+	await _step(3)
 	for i in 4:
-		_tap(Vector2(500, 1500))
-		_step(8)
+		await _tap(Vector2(500, 1500))
+		await _step(8)
 	var r := _report("walk-tap")
 	assert_int(r["back"]).is_equal(0)
 
@@ -192,9 +196,9 @@ func test_far_only_target() -> void:
 	_setup([Vector2(-800, 0)])
 	player.facing = Vector2.RIGHT
 	for i in 4:
-		_tap(Vector2(500, 1500))
-		_step(10)
-	_step(30)  # 마지막 던지기(3타 throw3)가 손을 떠날 때까지
+		await _tap(Vector2(500, 1500))
+		await _step(10)
+	await _step(30)  # 마지막 던지기(3타 throw3)가 손을 떠날 때까지
 	var r := _report("far-only")
 	print("[back-shot] far-only: 던지기 %d번 중 탄 %d개" % [r["windups"], r["shots"]])
 	assert_int(r["shots"]).is_greater_equal(r["windups"])  # 던졌으면 나간다 (시험판 6: 3번 던져 0발). 연타 2번째는 두 발
@@ -208,12 +212,12 @@ func test_throw_during_dash_leaves_no_slow_after() -> void:
 	_setup([Vector2(0, -400)])
 	player.facing = Vector2.UP
 	assert_bool(player.request_dash(Vector2.RIGHT)).is_true()
-	_step(1)
+	await _step(1)
 	assert_bool(player.is_dashing()).is_true()
 	RangedAim.on_throw(player, Vector2.UP, player.hero.attack)  # 대시 중 발사
 	while player.is_dashing():
-		_step()
-	_step(1)
+		await _step()
+	await _step(1)
 	assert_bool(player.slowed_below(1.0)).override_failure_message("대시 뒤 느려짐 남음").is_false()
 	RangedAim.on_throw(player, Vector2.UP, player.hero.attack)  # 대시 밖 발사는 그대로 느려짐 (값 켜짐 확인)
 	assert_bool(player.slowed_below(1.0)).is_true()
