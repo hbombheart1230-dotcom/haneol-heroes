@@ -36,7 +36,7 @@ static func on_damaged(e: Enemy) -> void:
 	if target != e.phase_index:
 		e.phase_index = target
 		var ph: BossPhaseData = e.data.phases[target - 1]
-		if BossStaging.of(e) and e.attack and (e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining()):
+		if OS.get_environment("HH_PHASE_NOW") != "1" and BossStaging.of(e) and e.attack and (e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining()):
 			e.set_meta(PENDING, ph)  # 예고·회복·조합 중이면 끝까지 치게 두고 READY에서 넘긴다 (지옥 한산 막힘, 메인 결정 가)
 		else:
 			enter(e, ph)
