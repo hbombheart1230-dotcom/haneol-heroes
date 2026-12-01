@@ -18,7 +18,7 @@ const PATH := "res://data/difficulty/smarts_ladder.tres"
 ## 수치 한 칸(체력 ×1.11·피해 ×1.1)을 얹으면 서툰 봇 0/12로 지옥만큼 어려웠다 (사다리 측정 씨앗 12). 0.5에서 전장이 늘면 다시 본다.
 @export var expedition_tier: int = 1
 ## 난이도 단계(0 보통·1 어려움·2 지옥)마다 똑똑함 덤. 표 끝을 넘으면 마지막 값.
-@export var difficulty_smarts: PackedInt32Array = PackedInt32Array([0, 2, 3])
+@export var difficulty_smarts: PackedInt32Array = PackedInt32Array()  # 값은 smarts_ladder.tres (0·2·3)
 
 
 func difficulty_bonus(level: int) -> int:
