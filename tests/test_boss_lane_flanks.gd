@@ -110,15 +110,16 @@ func test_an_escape_always_remains() -> void:
 				marks.append(m)
 			var dist := 60.0
 			while dist <= minf(lane.trigger_range, lane.length):
-				for dash: float in HERO_DASH:
-					var p := Vector2.DOWN * dist
-					var ok := false
-					for i in 72:
-						var end := p + Vector2.from_angle(TAU * i / 72.0) * dash
-						if not a.contains(end) and not marks.any(func(m: BossMark) -> bool: return m.contains(end)):
-							ok = true
-							break
-					assert_bool(ok).override_failure_message("%s d=%d dash=%d" % [path.get_file(), dist, dash]).is_true()
+				for dash0: float in HERO_DASH:
+					for dash: float in [dash0, dash0 * 1.17]:  # 이름 거리와 끝 미끄러짐까지 (PlayerDash.reach, 순신 260 → 303)
+						var p := Vector2.DOWN * dist
+						var ok := false
+						for i in 72:
+							var end := p + Vector2.from_angle(TAU * i / 72.0) * dash
+							if not a.contains(end) and not marks.any(func(m: BossMark) -> bool: return m.contains(end)):
+								ok = true
+								break
+						assert_bool(ok).override_failure_message("%s d=%d dash=%d" % [path.get_file(), dist, dash]).is_true()
 				dist += 20.0
 
 
@@ -229,3 +230,27 @@ func test_flanks_stay_in_an_open_arena() -> void:
 	assert_int((got[0] as Array).size()).is_equal(2)
 	for m: BossMark in got[0]:
 		m.queue_free()
+
+
+## 실제 내려앉는 거리 (Codex): 끝 미끄러짐까지 — PlayerDash.reach가 이름 거리보다 길다 (순신 260 → 약 303).
+func test_dash_reach_includes_the_glide() -> void:
+	var p: Player = auto_free(Player.new())
+	p.dash_distance = 260.0
+	var r := PlayerDash.reach(p)
+	assert_float(r).is_greater(260.0)
+	assert_float(r).is_equal_approx(260.0 * (1.0 + p.dash_glide_ratio * p.dash_glide_time / (2.0 * p.dash_duration)), 0.01)
+
+
+class DangerEverywhere extends Node:  # 무대 장치 흉내 (StepGuard: 한산 포격선·만주 들불)
+	func step_danger_at(_p: Vector2, _r: float) -> bool:
+		return true
+
+
+## 무대 장치·다른 표시·다른 적 예고도 막힘으로 본다 (Codex): 내닫기로 닿는 곳이 모두 위험하면 띠를 깔지 않는다.
+func test_stage_hazard_counts_as_blocked() -> void:
+	var d: DangerEverywhere = auto_free(DangerEverywhere.new())
+	add_child(d)
+	d.add_to_group(StepGuard.GROUP)
+	var got := _flanks_in(Rect2(-1000, -1000, 2000, 2000))
+	assert_int((got[0] as Array).size()).is_equal(0)
+	d.remove_from_group(StepGuard.GROUP)

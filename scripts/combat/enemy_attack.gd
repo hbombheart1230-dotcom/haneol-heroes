@@ -226,7 +226,7 @@ func strike(player: Player) -> Result:
 func _into_block(player: Player) -> bool:
 	if not escape_blocked.is_valid():
 		return false
-	var land := player.dash_start_position() + player.get_dash_direction() * player.dash_distance
+	var land := player.dash_start_position() + player.get_dash_direction() * PlayerDash.reach(player)  # 끝 미끄러짐까지
 	return bool(escape_blocked.call(land))
 
 

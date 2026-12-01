@@ -79,19 +79,42 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 	return out
 
 
-## 영웅 자리에서 내닫기 한 번(24방향)으로 줄·띠 밖이면서 걸을 수 있는 곳(생성기 걸을 수 있는 곳·전장 안·막는 것 밖)에
-## 닿을 수 있는가. 영웅이 없으면 true.
+## 영웅 자리에서 내닫기 한 번(24방향, 끝 미끄러짐까지 PlayerDash.reach)으로 닿는 곳 가운데, 걸을 수 있고(생성기 걸을 수 있는 곳·
+## 전장 안·막는 것 밖) 위험하지 않은(이 줄·띠, 다른 표시, 다른 적의 예고, 무대 장치 StepGuard — 한산 포격선·만주 들불) 곳이
+## 하나라도 있는가. 영웅이 없으면 true.
+## 띠를 깐 뒤 예고 0.8초 동안 영웅이 스스로 막힌 자리로 걸어 들어가는 것은 다시 보지 않는다 (보이는 붉은 띠 안으로 들어간 것).
 static func leaves_way(a: EnemyAttack, marks: Array, p: Player, sp: EnemySpawner) -> bool:
 	if p == null or not is_instance_valid(p):
 		return true
 	var from := p.global_position
+	var reach := PlayerDash.reach(p)
+	var hazards: Array = p.get_tree().get_nodes_in_group(StepGuard.GROUP) if p.is_inside_tree() else []
+	var others: Array = []  # 다른 표시·다른 적 (이 공격의 주인과 이 띠 말고)
+	if sp:
+		for c in sp.get_children():
+			if (c is BossMark and not marks.has(c) and not (c as BossMark).struck) or (c is Enemy and (c as Enemy).attack != a):
+				others.append(c)
 	for i in 24:
-		var end := from + Vector2.from_angle(TAU * i / 24.0) * p.dash_distance
+		var end := from + Vector2.from_angle(TAU * i / 24.0) * reach
 		if sp and (sp.bounded(end).distance_to(end) > 2.0 or (sp.blocked_check.is_valid() and bool(sp.blocked_check.call(end, 0.0)))):
 			continue
 		if a.contains(end) or marks.any(func(m: BossMark) -> bool: return m.contains(end)):
 			continue
+		if StepGuard.danger_at(hazards, end, 0.0) or _danger_in(others, end):
+			continue
 		return true
+	return false
+
+
+static func _danger_in(others: Array, pos: Vector2) -> bool:
+	for n in others:
+		if not is_instance_valid(n):
+			continue
+		if n is BossMark and (n as BossMark).contains(pos):
+			return true
+		var e := n as Enemy
+		if e and e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.contains(pos):
+			return true
 	return false
 
 

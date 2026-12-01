@@ -90,3 +90,9 @@ static func shove(p: Player, list: Array) -> int:
 		en.apply_knockback((side * 0.8 + p._dash_dir * 0.4).normalized() * p.hero.dash_shove)
 		n += 1
 	return n
+
+
+## 내닫기 한 번이 실제로 가는 거리 (끝 미끄러짐 포함 — step의 속도 × 시간 + 미끄러짐 삼각형):
+## dash_distance × (1 + glide_ratio × glide_time / (2 × duration)). 빠질 길 막기가 "내려앉을 자리"를 볼 때 쓴다.
+static func reach(p: Player) -> float:
+	return p.dash_distance * (1.0 + p.dash_glide_ratio * p.dash_glide_time / maxf(2.0 * p.dash_duration, 0.001))
