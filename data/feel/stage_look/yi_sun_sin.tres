@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="SkillStageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/yi_water_pillar.tres" id="v_yi_water_pillar"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/yi_sea_dragon.tres" id="v_yi_sea_dragon"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/yi_ring_reverse.tres" id="v_yi_ring_reverse"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/yi_tidal_crest.tres" id="v_yi_tidal_crest"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_acc")
+from_stage = 3
+vfx = ExtResource("v_yi_water_pillar")
+points = PackedVector2Array(0.658, 0.201, -0.64, 0.219, -0.018, -0.42)
+size_k = 0.32
+delay = 0.05
+step = 0.08
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_yi_sea_dragon")
+points = PackedVector2Array(0, -0.15)
+size_k = 0.75
+delay = 0.12
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2_acc")
+from_stage = 3
+vfx = ExtResource("v_yi_ring_reverse")
+points = PackedVector2Array(0, 0)
+size_k = 0.7
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_yi_tidal_crest")
+points = PackedVector2Array(1, 0, -1, 0, 0.5, 0.6, -0.5, -0.6)
+size_k = 0.45
+delay = 0.1
+step = 0.04
+dir_mode = 1
+
+[resource]
+script = ExtResource("1_look")
+pick = 0
+base_radius = 150.0
+a = Array[ExtResource("2_acc")]([SubResource("a1"), SubResource("a2")])
+b = Array[ExtResource("2_acc")]([SubResource("b1"), SubResource("b2")])

@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="SkillStageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sa_plum.tres" id="v_sa_plum"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sa_butterfly.tres" id="v_sa_butterfly"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sa_ink_stain.tres" id="v_sa_ink_stain"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sa_grasshopper.tres" id="v_sa_grasshopper"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_acc")
+from_stage = 3
+vfx = ExtResource("v_sa_plum")
+points = PackedVector2Array(-0.8, -0.5, 0.8, -0.4, 0, 0.6)
+size_k = 0.3
+delay = 0.05
+step = 0.1
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_sa_butterfly")
+points = PackedVector2Array(-0.3, -0.6, 0, -0.9, 0.3, -1.2)
+size_k = 0.3
+delay = 0.15
+step = 0.15
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2_acc")
+from_stage = 3
+vfx = ExtResource("v_sa_ink_stain")
+points = PackedVector2Array(0, 0.3)
+size_k = 1.2
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_sa_grasshopper")
+points = PackedVector2Array(-0.4, -0.3, -0.8, -0.5, -1.2, -0.3)
+size_k = 0.28
+delay = 0.1
+step = 0.12
+
+[sub_resource type="Resource" id="b3"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_sa_grasshopper")
+points = PackedVector2Array(0.4, -0.3, 0.8, -0.5, 1.2, -0.3)
+size_k = 0.28
+delay = 0.16
+step = 0.12
+
+[resource]
+script = ExtResource("1_look")
+pick = 0
+base_radius = 150.0
+a = Array[ExtResource("2_acc")]([SubResource("a1"), SubResource("a2")])
+b = Array[ExtResource("2_acc")]([SubResource("b1"), SubResource("b2"), SubResource("b3")])
