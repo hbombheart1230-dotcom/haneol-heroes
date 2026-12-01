@@ -35,10 +35,20 @@ func test_manchuria_breaks_planks_then_leaps_without_sea_splash() -> void:
 func test_every_stage_hop_has_the_beat_and_stays_short() -> void:
 	for s in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
 		var f := _feel(s) if _feel(s) else ZoneHop.DEFAULT_FEEL
-		assert_float(f.rise_height).override_failure_message(s).is_greater_equal(400.0)
-		assert_float(f.cover_time).override_failure_message(s).is_greater_equal(0.5)
+		assert_float(f.rise_time).override_failure_message(s).is_equal_approx(0.8, 0.001)
+		assert_float(f.rise_height).override_failure_message(s).is_equal_approx(420.0, 0.001)
+		assert_float(f.cover_time).override_failure_message(s).is_equal_approx(0.55, 0.001)
+		assert_float(f.cover_from).override_failure_message(s).is_equal_approx(0.6, 0.001)
+		assert_float(f.uncover_by).override_failure_message(s).is_equal_approx(0.6, 0.001)
+		assert_float(f.land_time).override_failure_message(s).is_equal_approx(0.7, 0.001)
+		assert_float(f.land_height).override_failure_message(s).is_equal_approx(380.0, 0.001)
 		assert_str(String(f.leap_anim)).override_failure_message(s).is_not_empty()  # 떠오르는 동안 뛰는 그림 (달리는 그림으로 뜨지 않게)
 		assert_float(f.approach_max + f.rise_time + f.cover_time + f.land_time).override_failure_message(s).is_less(2.6)
+		# 구역 이름은 덮을 때 떠서 title_time 동안 남는다 (ZoneHop._enter): 일부러 덮음(0.55초)보다 길게 — 내려앉는 동안에도 읽히게.
+		assert_float(f.title_time).override_failure_message(s).is_greater_equal(f.cover_time + f.land_time)
+	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:  # 네 영웅 모두 뛰는 그림이 시트에 있다 (없으면 달리는 그림으로 뜸)
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		assert_bool(h.sprite_sheet != null and h.sprite_sheet.has_anim(String(ZoneHop.DEFAULT_FEEL.leap_anim))).override_failure_message(id).is_true()
 
 
 func test_cover_styles_draw_without_error() -> void:
