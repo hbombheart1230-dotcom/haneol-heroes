@@ -14,6 +14,9 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
 	if d.spawn_on_strike:
 		plant(e, d)
+	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
+		CritterSwat.swat(e, e.attack.contains)
+	CritterSwat.shake(e)  # 공격마다 몸 둘레 풀벌레 털기 (사격 포함)
 	if d.marks:  # 함께 터질 표시 (화약 단지·불배·화살 비): 이 공격이 칠 때 같이
 		BossMark.fire(e)
 	if d.patch and e.get_parent():
