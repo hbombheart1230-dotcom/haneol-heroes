@@ -1,0 +1,706 @@
+[
+ {
+  "id": "noryang_1598",
+  "note": "전장 곡 스타일에 하프시코드(harpsichord)가 잘못 들어감 — 귀로 듣고 거슬리는지 사람이 확인해야 함 (사용자가 그대로 받기로 함)",
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     4
+    ],
+    "seconds": [
+     0.35,
+     11.98
+    ],
+    "length": 11.6,
+    "lufs_before": -19.9,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     12,
+     28
+    ],
+    "seconds": [
+     35.29,
+     81.76
+    ],
+    "length": 46.5,
+    "lufs_before": -16.2,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     28,
+     44
+    ],
+    "seconds": [
+     81.76,
+     127.92
+    ],
+    "length": 46.2,
+    "lufs_before": -14.1,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     55,
+     63
+    ],
+    "seconds": [
+     159.52,
+     182.4
+    ],
+    "length": 22.9,
+    "lufs_before": -14.6,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   },
+   "boss": {
+    "bars": [
+     33,
+     81
+    ],
+    "seconds": [
+     54.54,
+     132.89
+    ],
+    "length": 78.3,
+    "lufs_before": -14.5,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  },
+  "body": {
+   "source": "v05/noryang_stage_B.mp3",
+   "tempo": 83.4,
+   "bars": 63,
+   "seconds": 182.4
+  },
+  "boss": {
+   "source": "v05/noryang_boss_A.mp3",
+   "tempo": 143.6,
+   "bars": 86,
+   "seconds": 142.1
+  }
+ },
+ {
+  "id": "silla_rescue",
+  "note": "",
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     2
+    ],
+    "seconds": [
+     0.23,
+     5.25
+    ],
+    "length": 5.0,
+    "lufs_before": -18.7,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     4,
+     20
+    ],
+    "seconds": [
+     10.12,
+     48.76
+    ],
+    "length": 38.6,
+    "lufs_before": -16.6,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     20,
+     36
+    ],
+    "seconds": [
+     48.76,
+     87.47
+    ],
+    "length": 38.7,
+    "lufs_before": -15.1,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     50,
+     58
+    ],
+    "seconds": [
+     121.39,
+     142.0
+    ],
+    "length": 20.6,
+    "lufs_before": -15.1,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   },
+   "boss": {
+    "bars": [
+     33,
+     81
+    ],
+    "seconds": [
+     56.98,
+     139.09
+    ],
+    "length": 82.1,
+    "lufs_before": -15.5,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  },
+  "body": {
+   "source": "v05/silla_stage_D.mp3",
+   "tempo": 99.4,
+   "bars": 58,
+   "seconds": 142.0
+  },
+  "boss": {
+   "source": "v05/silla_boss_A.mp3",
+   "tempo": 143.6,
+   "bars": 86,
+   "seconds": 148.0
+  }
+ },
+ {
+  "id": "sagun6jin",
+  "note": "",
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     2
+    ],
+    "seconds": [
+     0.6,
+     5.78
+    ],
+    "length": 5.2,
+    "lufs_before": -22.4,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     4,
+     28
+    ],
+    "seconds": [
+     11.12,
+     74.63
+    ],
+    "length": 63.5,
+    "lufs_before": -18.1,
+    "lufs_after": -15.4,
+    "peak_limited": true
+   },
+   "chorus": {
+    "bars": [
+     28,
+     44
+    ],
+    "seconds": [
+     74.63,
+     117.24
+    ],
+    "length": 42.6,
+    "lufs_before": -14.8,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     58,
+     66
+    ],
+    "seconds": [
+     154.55,
+     176.8
+    ],
+    "length": 22.2,
+    "lufs_before": -17.8,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   },
+   "boss": {
+    "bars": [
+     27,
+     75
+    ],
+    "seconds": [
+     52.41,
+     143.82
+    ],
+    "length": 91.4,
+    "lufs_before": -15.5,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  },
+  "body": {
+   "source": "v05/sagun_stage_A.mp3",
+   "tempo": 92.3,
+   "bars": 66,
+   "seconds": 176.8
+  },
+  "boss": {
+   "source": "v05/sagun_boss_B.mp3",
+   "tempo": 129.2,
+   "bars": 79,
+   "seconds": 153.8
+  }
+ },
+ {
+  "id": "mukpodo",
+  "note": "자동 박자 69.8 — 반박(실제 약 140)일 수 있음. 마디 수는 박 격자 기준이라 구간 길이엔 영향 없음",
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     2
+    ],
+    "seconds": [
+     1.39,
+     4.64
+    ],
+    "length": 3.3,
+    "lufs_before": -21.4,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     32,
+     64
+    ],
+    "seconds": [
+     54.36,
+     108.88
+    ],
+    "length": 54.5,
+    "lufs_before": -16.3,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     64,
+     80
+    ],
+    "seconds": [
+     108.88,
+     136.49
+    ],
+    "length": 27.6,
+    "lufs_before": -16.1,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     95,
+     103
+    ],
+    "seconds": [
+     162.47,
+     177.6
+    ],
+    "length": 15.1,
+    "lufs_before": -16.8,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   },
+   "boss": {
+    "bars": [
+     56,
+     104
+    ],
+    "seconds": [
+     90.07,
+     166.86
+    ],
+    "length": 76.8,
+    "lufs_before": -15.1,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  },
+  "body": {
+   "source": "v05/mukpodo_stage_B.mp3",
+   "tempo": 139.7,
+   "bars": 103,
+   "seconds": 177.6
+  },
+  "boss": {
+   "source": "v05/mukpodo_boss_B.mp3",
+   "tempo": 152.0,
+   "bars": 109,
+   "seconds": 176.8
+  }
+ },
+ {
+  "id": "alt_hansan",
+  "note": "2전장용: 한산 첫 판에서 안 쓴 아리랑 판",
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     4
+    ],
+    "seconds": [
+     0.44,
+     8.13
+    ],
+    "length": 7.7,
+    "lufs_before": -19.5,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     64,
+     88
+    ],
+    "seconds": [
+     124.11,
+     170.5
+    ],
+    "length": 46.4,
+    "lufs_before": -13.9,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     88,
+     104
+    ],
+    "seconds": [
+     170.5,
+     201.43
+    ],
+    "length": 30.9,
+    "lufs_before": -13.5,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     105,
+     113
+    ],
+    "seconds": [
+     203.38,
+     219.8
+    ],
+    "length": 16.4,
+    "lufs_before": -12.9,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   },
+   "boss": {
+    "bars": [
+     66,
+     114
+    ],
+    "seconds": [
+     108.58,
+     186.13
+    ],
+    "length": 77.6,
+    "lufs_before": -15.6,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  },
+  "body": {
+   "source": "hansan_jindo_v1.mp3",
+   "tempo": 123.0,
+   "bars": 113,
+   "seconds": 219.8
+  },
+  "boss": {
+   "source": "boss/hansan_1592_v2.mp3",
+   "tempo": 152.0,
+   "bars": 127,
+   "seconds": 207.2
+  }
+ },
+ {
+  "id": "alt_manchuria",
+  "note": "2전장용: 만주 첫 판에서 안 쓴 아리랑 판",
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     4
+    ],
+    "seconds": [
+     0.26,
+     9.5
+    ],
+    "length": 9.2,
+    "lufs_before": -20.6,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     28,
+     60
+    ],
+    "seconds": [
+     64.39,
+     136.6
+    ],
+    "length": 72.2,
+    "lufs_before": -16.6,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     60,
+     76
+    ],
+    "seconds": [
+     136.6,
+     172.64
+    ],
+    "length": 36.0,
+    "lufs_before": -15.3,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     79,
+     87
+    ],
+    "seconds": [
+     179.4,
+     198.0
+    ],
+    "length": 18.6,
+    "lufs_before": -15.8,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   },
+   "boss": {
+    "bars": [
+     40,
+     88
+    ],
+    "seconds": [
+     84.71,
+     185.6
+    ],
+    "length": 100.9,
+    "lufs_before": -13.7,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  },
+  "body": {
+   "source": "manchuria_miryang_v2.mp3",
+   "tempo": 107.7,
+   "bars": 87,
+   "seconds": 198.0
+  },
+  "boss": {
+   "source": "boss/manchuria_395_v2.mp3",
+   "tempo": 112.3,
+   "bars": 95,
+   "seconds": 203.2
+  }
+ },
+ {
+  "id": "alt_gyeongbok",
+  "note": "2전장용: 경복궁 첫 판에서 안 쓴 아리랑 판",
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     3
+    ],
+    "seconds": [
+     0.21,
+     6.08
+    ],
+    "length": 5.9,
+    "lufs_before": -19.0,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     72,
+     88
+    ],
+    "seconds": [
+     137.37,
+     167.56
+    ],
+    "length": 30.2,
+    "lufs_before": -12.8,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     88,
+     104
+    ],
+    "seconds": [
+     167.56,
+     197.86
+    ],
+    "length": 30.3,
+    "lufs_before": -11.6,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     124,
+     132
+    ],
+    "seconds": [
+     235.59,
+     254.72
+    ],
+    "length": 19.1,
+    "lufs_before": -13.6,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   },
+   "boss": {
+    "bars": [
+     27,
+     75
+    ],
+    "seconds": [
+     54.03,
+     148.33
+    ],
+    "length": 94.3,
+    "lufs_before": -16.0,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  },
+  "body": {
+   "source": "gyeongbok_arirang_v2.mp3",
+   "tempo": 129.2,
+   "bars": 132,
+   "seconds": 254.7
+  },
+  "boss": {
+   "source": "boss/gyeongbokgung_1433_v2.mp3",
+   "tempo": 123.0,
+   "bars": 90,
+   "seconds": 178.4
+  }
+ },
+ {
+  "id": "alt_chochungdo",
+  "note": "2전장용: 초충도 첫 판에서 안 쓴 정선아리랑 판",
+  "sections": {
+   "intro": {
+    "bars": [
+     0,
+     4
+    ],
+    "seconds": [
+     0.44,
+     7.5
+    ],
+    "length": 7.1,
+    "lufs_before": -19.8,
+    "lufs_after": -19.6,
+    "peak_limited": false
+   },
+   "verse": {
+    "bars": [
+     32,
+     64
+    ],
+    "seconds": [
+     58.37,
+     116.54
+    ],
+    "length": 58.2,
+    "lufs_before": -14.8,
+    "lufs_after": -15.0,
+    "peak_limited": false
+   },
+   "chorus": {
+    "bars": [
+     64,
+     80
+    ],
+    "seconds": [
+     116.54,
+     145.71
+    ],
+    "length": 29.2,
+    "lufs_before": -13.4,
+    "lufs_after": -13.2,
+    "peak_limited": false
+   },
+   "outro": {
+    "bars": [
+     102,
+     110
+    ],
+    "seconds": [
+     185.76,
+     199.84
+    ],
+    "length": 14.1,
+    "lufs_before": -16.7,
+    "lufs_after": -14.5,
+    "peak_limited": false
+   },
+   "boss": {
+    "bars": [
+     33,
+     81
+    ],
+    "seconds": [
+     76.56,
+     187.97
+    ],
+    "length": 111.4,
+    "lufs_before": -15.7,
+    "lufs_after": -15.1,
+    "peak_limited": false
+   }
+  },
+  "body": {
+   "source": "chochungdo_jeongseon_v2.mp3",
+   "tempo": 129.2,
+   "bars": 110,
+   "seconds": 199.8
+  },
+  "boss": {
+   "source": "boss/chochungdo_v2.mp3",
+   "tempo": 103.4,
+   "bars": 86,
+   "seconds": 198.8
+  }
+ }
+]
