@@ -40,7 +40,13 @@ var _crowd_n := 0
 
 
 ## 무대 꾸리기 (await 필요). caps가 비어 있지 않으면 물결별 상한을 바꾼다 (예: [8, 11, 14]).
-func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> void:
+## 판 안 성장(경지·패) 기본값: 켬 (기본 균형 봇, 메인 OK 2026-12-02). HH_GROW=0이면 예전처럼 끔 (첫 판 하한 보고).
+static var DEFAULT_GROW: bool = OS.get_environment("HH_GROW") != "0"
+
+
+## grow: null이면 DEFAULT_GROW, true·false면 그대로.
+func setup_run(st: StageTheme, s: int, caps: Array = [], grow: Variant = null) -> void:
+	var grows: bool = DEFAULT_GROW if grow == null else bool(grow)
 	var stage_copy := st
 	if not caps.is_empty():
 		stage_copy = st.duplicate() as StageTheme
@@ -60,7 +66,7 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> 
 				if REACH_IDS.has(String(e.id)) and e.attack:
 					e.attack.trigger_range = 130.0
 	await setup_stage(stage_copy, s)
-	if grow:
+	if grows:
 		growth = RunGrowth.new()
 		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
 	_by_wave.clear()

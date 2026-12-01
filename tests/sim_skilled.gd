@@ -6,9 +6,10 @@ extends RefCounted
 ##   - 내닫아 치기를 안 쓴다: StageSim.dash_attack 기본 끔 → 내닫기는 피할 때만, 둘째 기술(내닫아 치기)은 우연히만.
 ##   - 패는 무작위 셋 중 첫 장 (RunGrowth), 큰 변형도 첫 장.
 ## 이 봇: 반격 시간이 열리면 바로 반격, 내닫기가 차면 적 쪽으로 내닫아 친다, 패는 아래 점수로 고른다.
-## 켜기: on = true (시험에서) 또는 HH_BOT=skilled. 끄면 지금 봇과 같다.
+## 기본 균형 봇 (메인 OK 2026-12-02): 판 안 성장 + 이 봇 + 서툰 봇 놓침 30%. HH_BOT=plain이면 예전 봇 (첫 판 하한 보고).
+## 시험이 직접 on을 바꿀 수 있다 (test_skilled_bot_sim의 A·B·C).
 
-static var on: bool = OS.get_environment("HH_BOT") == "skilled"
+static var on: bool = OS.get_environment("HH_BOT") != "plain"
 ## 이번 판 반격 수 (보고용, 켜짐·꺼짐 둘 다 셈 — count로 잇는다).
 static var counters: int = 0
 

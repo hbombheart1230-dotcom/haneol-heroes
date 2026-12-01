@@ -14,9 +14,9 @@ static var SEEDS: Array = ALL_SEEDS.slice(0, int(OS.get_environment("HH_LADDER_S
 ## 아무 출력 없이 끊겼다 (종료 143, 2026-12-01) — 칸마다 따로 부른다.
 static var ONLY: String = OS.get_environment("HH_LADDER_ONLY")
 static var STAGE: String = OS.get_environment("HH_LADDER_STAGE") if OS.get_environment("HH_LADDER_STAGE") != "" else "hansan_1592"
-## 숙련 봇 사다리 (2026-12-01 메인): HH_LADDER_GROW=1이면 판 안 성장(경지·패, RunGrowth)을 켠다 — 지금 사다리는 성장 없이 잰다.
+## 숙련 봇 사다리 (2026-12-01 메인): 판 안 성장은 RunSim.DEFAULT_GROW(기본 켬)를 따르고, HH_LADDER_GROW=1/0으로 덮는다.
 ## HH_BOT=skilled면 잘하는 봇 (SimSkilled: 반격·내닫아 치기·패 고르기). HH_LADDER_MISS=0.3이면 서툰 봇이 예고를 그만큼 놓침.
-static var GROW: bool = OS.get_environment("HH_LADDER_GROW") == "1"
+static var GROW: bool = RunSim.DEFAULT_GROW if OS.get_environment("HH_LADDER_GROW") == "" else OS.get_environment("HH_LADDER_GROW") == "1"
 static var MISS: float = float(OS.get_environment("HH_LADDER_MISS")) if OS.get_environment("HH_LADDER_MISS") != "" else BossSim.SLOPPY_MISS
 
 

@@ -58,7 +58,7 @@ var charge := SimCharge.new()
 var miss_rate := 0.0
 ## 서툰 사람이 놓치는 예고 비율 — 모든 서툰 봇 시험이 이 값을 쓴다. 사용자 2026-12-01: 0.3 → 0.2
 ## ("서툰 봇이 사람보다 너무 서툴렀다", 새 보통 기준 '물결 1~4 통과'는 그대로).
-const SLOPPY_MISS := 0.2
+const SLOPPY_MISS := 0.3  # 기본 균형 봇 (메인 OK 2026-12-02): 잘하지만 가끔 놓치는 사람 (예전 0.2)
 var _missed := {}
 ## 영웅 데이터 경로, 붙는 거리(px), 탭을 시작하는 보스 거리(px). 원거리 영웅은 멀리 선다 (use_hero).
 var hero_path := YI_PATH
