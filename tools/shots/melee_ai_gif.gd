@@ -1,6 +1,6 @@
 extends SceneTree
 ## 근접 잡몹 똑똑하게 전/후 gif (feel/melee-ai): 한산에서 병사 10명이 쫓는 가운데 영웅이 둘레를 돌며 걷는다 (치지 않음, 몹이 어떻게 덤비는지만).
-## godot --path . --resolution 720x1280 -s res://tools/shots/melee_ai_gif.gd -- <영웅 id> <출력 폴더> <old|new> [초=7]
+## godot --path . --resolution 720x1280 -s res://tools/shots/melee_ai_gif.gd -- <영웅 id> <출력 폴더> <base|walk> [초=7]
 ## 출력: <폴더>/f_000.png… + times.txt (실제 ms, 표시 w = 예고 시작 s = 타격) + 콘솔 "MELEE starts=.. strikes=.. hits=..".
 ## old = 세 가지(공격권 돌려주기·앞질러 조준·둘러싸기)를 끈 지금 그대로. new = enemy_ai.tres 값 (보통: ㉮㉯, 어려움 이상 ㉰는 아래에서 켬).
 
@@ -19,16 +19,9 @@ func _initialize() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out: String = args[1]
-	var smart: bool = args[2] == "new"
+	var smart: bool = args[2] == "walk"
 	var seconds := float(args[3]) if args.size() > 3 else 7.0
 	DirAccess.make_dir_recursive_absolute(out)
-	var ai: EnemyAIData = Enemy.AI
-	if not smart:
-		ai.token_return_level = -1
-		ai.lead_aim_level = -1
-		ai.flank_level = -1
-	else:
-		ai.flank_level = 0  # 둘러싸기까지 다 보이게
 	var main: Node = await ShotStage.open(self, &"hansan_1592", StringName(args[0]))
 	await _wait(6.0)
 	var player := main.get_node("Player") as Player
