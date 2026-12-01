@@ -4,16 +4,16 @@
 
 [resource]
 script = ExtResource("1_vfx")
-shape = 0
+shape = 4
 aim = 2
 spread_deg = 60.0
 damping = 4.0
 gravity = -40.0
-size_end = 1.9
-color = Color(0.8, 0.68, 0.5, 0.85)
-color_end = Color(0.7, 0.6, 0.46, 0)
-count = 5
-speed = Vector2(35, 80)
+size_end = 3.2
+color = Color(0.98, 0.93, 0.8, 1)
+color_end = Color(0.9, 0.84, 0.7, 0)
+count = 6
+speed = Vector2(25, 60)
 spawn_radius = 4.0
-life = Vector2(0.38, 0.58)
-size = Vector2(10, 16)
+life = Vector2(0.45, 0.7)
+size = Vector2(14, 16)
