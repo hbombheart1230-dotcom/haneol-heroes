@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="StageTheme" format=3]
 
-; 0.5 명량 뼈대 (2026-12-01, 임시): 적·노래·무늬·눈에 띄는 모습은 한산 것을 빌림 — 새 모델·노래·물살 그림과 소리가 오면 바꾼다.
+; 0.5 명량 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래·물살 그림과 소리가 오면 바꾼다.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 1 (DifficultyCurve tier).
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_gunner_line"]
@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Resource" path="res://data/stages/hazards/myeongnyang_current.tres" id="h_cannon"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/hansan_1592/verse.ogg" id="2_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_hansan/verse.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_blue.png" id="p_banner_blue"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner_dragon"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_phoenix.png" id="p_banner_phoenix"]
@@ -34,7 +34,7 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_captain.tres" id="e_waegun_captain"]
 [ext_resource type="Resource" path="res://data/enemies/myeongnyang_kurushima.tres" id="e_kurushima"]
 [ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
-[ext_resource type="Resource" path="res://data/songs/hansan_1592.tres" id="song"]
+[ext_resource type="Resource" path="res://data/songs/v05_alt_hansan.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/geobukseon.png" id="p_geobukseon"]
 

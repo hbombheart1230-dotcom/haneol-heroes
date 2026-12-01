@@ -32,3 +32,12 @@ func test_not_linked_into_the_game_yet() -> void:
 				for s in state.get_node_property_value(i, p):
 					found = found or (s is StageTheme and s.id == &"myeongnyang_1597")
 	assert_bool(found).override_failure_message("명량 뼈대가 main 장면의 stages에 이어져 있음").is_false()
+
+
+func test_v05_music_is_wired() -> void:
+	var song: StageSong = STAGE.song
+	assert_object(song).is_not_null()
+	for part in [song.intro, song.verse, song.chorus, song.outro, song.boss]:
+		assert_object(part).is_not_null()
+	assert_str(song.verse.resource_path).contains("/music/v05/")
+	assert_object(STAGE.music).is_equal(song.verse)
