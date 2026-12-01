@@ -10,8 +10,10 @@ var data: BossMarkData
 var source: Enemy
 var damage: int = 0
 var player: Player
-## 띠 방향 (BAND).
+## 띠 방향 (BAND, 긴 쪽).
 var dir: Vector2 = Vector2.RIGHT
+## 띠 길이(px, 0이면 data.band_length) — FLANKS는 줄 길이에서 정한다.
+var length: float = 0.0
 ## 터졌나, 영웅이 맞았나 (시험·보고).
 var struck: bool = false
 var hit: bool = false
@@ -24,14 +26,23 @@ var _seed: float = 0.0
 static func spawn(e: Enemy) -> Array[BossMark]:
 	var out: Array[BossMark] = []
 	var a := e.attack
-	var d: BossMarkData = a.data.marks if a and a.data else null
+	var d := marks_for(e)
 	var parent := e.get_parent() as Node2D
 	if d == null or parent == null:
 		return out
 	var at := a.target_point
 	var aim := a.aim_dir if a.aim_dir.length_squared() > 0.01 else Vector2.DOWN
 	var spots: Array[Vector2] = []
-	if d.place == BossMarkData.Place.ACROSS:
+	var along := false
+	var blen := 0.0
+	if d.place == BossMarkData.Place.FLANKS:  # 줄 양옆 (줄과 나란히)
+		along = true
+		blen = a.data.length * (d.flank_to - d.flank_from)
+		var mid := a.aim_origin + aim * a.data.length * (d.flank_from + d.flank_to) * 0.5
+		var side := aim.orthogonal() * (a.data.width * 0.5 + d.flank_gap + d.band_width * 0.5)
+		spots.append(mid + side)
+		spots.append(mid - side)
+	elif d.place == BossMarkData.Place.ACROSS:
 		spots.append(at)
 	else:
 		for i in d.count:  # 예고 자리 둘레에 고르게 (보스 쪽 반대부터 비껴서: 첫 자리가 보스와 영웅 사이를 막지 않게)
@@ -42,7 +53,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		m.source = e
 		m.damage = a.data.damage
 		m.player = e.target as Player
-		m.dir = aim.orthogonal()
+		m.dir = aim if along else aim.orthogonal()
+		m.length = blen
 		m._seed = p.x * 0.013 + p.y * 0.007
 		parent.add_child(m)
 		parent.move_child(m, 0)
@@ -52,10 +64,27 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 	return out
 
 
+## 이 적의 이번 공격에 함께 깔 표시: 공격 자체의 marks, 없으면 줄 공격(돌진·찌르기)에 우두머리의 빠질 길 막기 (BossFeelData.lane_flanks).
+static func marks_for(e: Enemy) -> BossMarkData:
+	var a := e.attack if e else null
+	if a == null or a.data == null:
+		return null
+	if a.data.marks:
+		return a.data.marks
+	var feel := e.data.boss_feel if e.data else null
+	if feel and feel.lane_flanks and (a.data.kind == EnemyAttackData.Kind.CHARGE or a.data.kind == EnemyAttackData.Kind.THRUST):
+		return feel.lane_flanks
+	return null
+
+
+func band_len() -> float:
+	return length if length > 0.0 else data.band_length
+
+
 func contains(p: Vector2) -> bool:
 	var off := p - global_position
 	if data.shape == BossMarkData.Shape.BAND:
-		return absf(off.dot(dir)) <= data.band_length * 0.5 and absf(off.dot(dir.orthogonal())) <= data.band_width * 0.5
+		return absf(off.dot(dir)) <= band_len() * 0.5 and absf(off.dot(dir.orthogonal())) <= data.band_width * 0.5
 	return off.length() <= data.radius
 
 
@@ -118,7 +147,7 @@ func _draw() -> void:
 	var k := source.attack.windup_ratio()
 	var flash := source.attack.is_flashing(Enemy.ai_data().strike_flash_time)
 	if data.shape == BossMarkData.Shape.BAND:
-		var h := dir * data.band_length * 0.5
+		var h := dir * band_len() * 0.5
 		TelegraphPaint.band(self, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, true, true)
 	else:
 		TelegraphPaint.circle(self, Vector2.ZERO, data.radius, k, flash, true, true, _seed)

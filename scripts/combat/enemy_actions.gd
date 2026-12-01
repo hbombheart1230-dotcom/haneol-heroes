@@ -14,7 +14,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
 	if d.spawn_on_strike:
 		plant(e, d)
-	if d.marks:  # 함께 터질 표시 (화약 단지·불배·화살 비): 이 공격이 칠 때 같이
+	if BossMark.marks_for(e):  # 함께 터질 표시 (화약 단지·불배·화살 비·빠질 길 막기): 이 공격이 칠 때 같이
 		BossMark.fire(e)
 	if d.patch and e.get_parent():
 		GroundPatch.lay(e.get_parent(), d.patch, e.attack.target_point, e.target as Player, e)
@@ -25,7 +25,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
 static func on_windup(e: Enemy) -> void:
 	play_sfx(e.attack.data, true)  # 예고 소리 (E1)
-	if e.attack.data.marks:
+	if BossMark.marks_for(e):
 		BossMark.spawn(e)
 
 

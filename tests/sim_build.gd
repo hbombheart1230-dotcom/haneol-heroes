@@ -54,6 +54,10 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	if boss_data:
 		boss_data = BossDraw.apply(boss_data, sd, -1, s.level)  # 보통은 그대로 (뽑기 0)
 		boss_data = with_frenzy(boss_data, OS.get_environment("HH_FRENZY"))
+		if OS.get_environment("HH_FLANKS") == "0" and boss_data.boss_feel and boss_data.boss_feel.lane_flanks:  # 빠질 길 막기 끄고 견주기
+			boss_data = boss_data.duplicate() as EnemyData
+			boss_data.boss_feel = boss_data.boss_feel.duplicate() as BossFeelData
+			boss_data.boss_feel.lane_flanks = null
 	s.spawner.boss_data = boss_data
 	if boss_data == null:  # 물결 무대 (StageSim): 보스는 마지막 물결 뒤
 		return

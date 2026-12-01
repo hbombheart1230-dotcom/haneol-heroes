@@ -4,8 +4,9 @@ extends Resource
 ## 불배 흘려보내기(영웅을 지나는 긴 띠). 피해는 그 공격의 damage (난이도 배율이 이미 들어간 값), 대시로 피하면 회피.
 
 enum Shape { CIRCLE, BAND }
-## 표시를 놓는 법: AROUND = 예고 자리 둘레 고리에 count개 (첫 각도는 씨앗), ACROSS = 예고 자리를 지나 보스→영웅에 가로인 띠.
-enum Place { AROUND, ACROSS }
+## 표시를 놓는 법: AROUND = 예고 자리 둘레 고리에 count개 (첫 각도는 씨앗), ACROSS = 예고 자리를 지나 보스→영웅에 가로인 띠,
+## FLANKS = 줄 공격(돌진·찌르기) 양옆에 줄과 나란한 띠 둘 (빠질 길 막기, 사용자 결정 2026-12-01): 남은 길은 줄을 따라 앞뒤·몸 뚫기.
+enum Place { AROUND, ACROSS, FLANKS }
 
 @export var shape: Shape = Shape.CIRCLE
 @export var place: Place = Place.AROUND
@@ -19,3 +20,9 @@ enum Place { AROUND, ACROSS }
 @export var band_width: float = 120.0
 ## 터질 때 이펙트 (비면 없음).
 @export var vfx: SkillVfxData
+@export_group("빠질 길 막기 (FLANKS)")
+## 줄 길이(공격 length)의 flank_from~flank_to 구간에만 (0 = 우두머리, 1 = 줄 끝). 앞쪽을 비워 두면 우두머리 옆으로 비껴 들어가는 길이 남는다.
+@export var flank_from: float = 0.3
+@export var flank_to: float = 1.0
+## 줄 가장자리와 띠 사이 틈(px). 띠 폭은 band_width.
+@export var flank_gap: float = 0.0
