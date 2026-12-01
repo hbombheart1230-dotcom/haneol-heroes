@@ -136,3 +136,47 @@ func test_aura_first_child_and_chase_cooldown() -> void:
 	assert_bool(e.get_child(0) is BossFrenzyAura).is_true()
 	assert_float((e.get_meta(BossChaseDash.META) as BossChaseDash).data.cooldown).is_equal_approx(1.5, 0.001)
 	assert_float(d.cooldown).is_equal(3.0)  # 원본 그대로
+
+
+func _windup(e: Enemy) -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.global_position = e.global_position + Vector2(0, 120)
+	assert_bool(e.attack.begin_windup(e.global_position, p)).is_true()
+
+
+## 광폭이 켜질 때 예고 중이면 끊지 않는다 (만주 멈춤, 메인 결정 가): 그 공격은 그대로, 예고가 끝나면 갈아 끼우고 쉰다.
+func test_frenzy_entry_keeps_the_current_windup() -> void:
+	var e := _boss(A)
+	_windup(e)
+	var going := e.attack.data
+	var before: Array = e.attack.patterns.duplicate()
+	assert_bool(BossFrenzy.check(e, 0.2)).is_true()
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 끊기지 않음
+	assert_object(e.attack.data).is_same(going)
+	BossFrenzy.tick(e)
+	assert_object(e.attack.patterns[0]).is_same(before[0])  # 예고 중엔 아직
+	e.attack.state = EnemyAttack.State.RECOVER  # 쳤다
+	BossFrenzy.tick(e)
+	assert_bool(e.attack.patterns[0] != before[0]).is_true()  # 이제 광폭 사본
+	assert_float(e.attack.hold_left).is_greater_equal(A.enter_hold - 0.001)
+	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
+
+
+## 미룬 사이 단계가 넘어가면 (단계가 이미 광폭 사본을 건다) 미룬 갈아 끼우기는 버린다: 두 번 줄이지 않는다.
+func test_phase_during_pending_tunes_once() -> void:
+	var e := _boss(A)
+	_windup(e)
+	BossFrenzy.check(e, 0.2)
+	var ph: BossPhaseData = e.data.phases[e.data.phases.size() - 1]
+	BossPhases.enter(e, ph)
+	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
+	e.attack.state = EnemyAttack.State.READY
+	BossFrenzy.tick(e)
+	if not ph.patterns.is_empty():
+		var src: EnemyAttackData = ph.patterns[0]
+		var got: EnemyAttackData = e.attack.patterns[0]
+		assert_float(got.cooldown).is_equal_approx(BossFrenzy._floor(src.cooldown * ph.cooldown_mult, A.cooldown_mult, A.gap_min), 0.001)

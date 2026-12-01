@@ -5,6 +5,8 @@ extends RefCounted
 ## 새 목록을 걸 때도 tune을 거친다. 체력·피해 수치는 건드리지 않는다.
 
 const META := &"frenzy"
+## 켜질 때 예고 중이라 공격 목록 갈아 끼우기를 미뤘다 (tick이 예고가 끝나면 한다).
+const PENDING := &"frenzy_pending"
 
 
 static func data_of(e: Enemy) -> BossFrenzyData:
@@ -23,17 +25,42 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 		return false
 	e.set_meta(META, true)
 	if e.attack:
-		var now: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
-		e.attack.cancel()
-		e.attack.set_patterns(tune(now, d))
-		if d.enter_hold > 0.0:
-			e.attack.hold(d.enter_hold)
+		if e.attack.state == EnemyAttack.State.WINDUP:  # 예고 중인 공격은 끊지 않고 끝까지 치게 둔다 (만주 멈춤, 메인 결정 가)
+			e.set_meta(PENDING, true)
+		else:
+			_swap(e, d)
 	_chase(e, d)
 	BossFrenzyAura.attach(e, d)
 	var fb := Feedback.instance
 	if fb and fb.fx and d.label != "":
 		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * 2.0), d.label, Ink.INK)
 	return true
+
+
+## 공격 목록을 광폭 사본으로 갈아 끼우고 enter_hold초 쉰다. 예고 중이 아닐 때만 (READY·RECOVER: 진행 중인 공격을 끊지 않는다).
+static func _swap(e: Enemy, d: BossFrenzyData) -> void:
+	e.remove_meta(PENDING)
+	var now: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
+	e.attack.set_patterns(tune(now, d))
+	if d.enter_hold > 0.0:
+		e.attack.hold(d.enter_hold)
+
+
+## 매 프레임 (BossStaging._physics_process): 켜질 때 예고 중이라 미룬 갈아 끼우기를 예고가 끝나면 한다.
+static func tick(e: Enemy) -> void:
+	if e == null or not e.has_meta(PENDING) or e.attack == null or e.attack.state == EnemyAttack.State.WINDUP:
+		return
+	var d := data_of(e)
+	if d:
+		_swap(e, d)
+	else:
+		e.remove_meta(PENDING)
+
+
+## 단계가 새 공격 목록을 걸었다 (BossPhases.enter, 이미 광폭 사본으로): 미룬 갈아 끼우기는 버린다 (두 번 줄이지 않게).
+static func phase_swapped(e: Enemy) -> void:
+	if e.has_meta(PENDING):
+		e.remove_meta(PENDING)
 
 
 ## 공격 목록 사본: 쿨타임·회복·예고를 줄이고 (예고는 windup_min까지), chain_once면 근접 공격에 같은 공격 한 번 더.
