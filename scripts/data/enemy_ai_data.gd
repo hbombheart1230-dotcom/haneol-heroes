@@ -66,6 +66,11 @@ extends Resource
 ## 박자 간격(초)과 조준을 시작할 수 있는 창(초).
 @export var volley_interval: float = 2.6
 @export var volley_window: float = 0.25
+## 나온 뒤 첫 예고는 박자를 기다리지 않고 바로 (예고는 그대로 거친다). false = 예전처럼 박자를 기다림.
+@export var volley_first_free: bool = false
+## 원거리 적이 나온 뒤 첫 예고까지 기다리는 시간 범위(초, 무작위). 근접 잡몹은 0.3~1.5 그대로.
+@export var ranged_first_wait_min: float = 0.3
+@export var ranged_first_wait_max: float = 1.5
 
 @export_group("무리 이벤트")
 ## 무리 이벤트·분열로 동시 최대 수(EnemySpawner.max_alive)를 이만큼까지 넘을 수 있다 (모바일 상한).
