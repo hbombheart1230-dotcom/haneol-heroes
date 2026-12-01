@@ -252,6 +252,7 @@ stagger_immune = 8.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+smarts_follow = SubResource("Ju_slam_follow")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75
