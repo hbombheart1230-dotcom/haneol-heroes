@@ -40,7 +40,8 @@ func test_ladder_order() -> void:
 	assert_int(l.smarts(1, 2)).is_equal(4)
 	assert_int(l.smarts(2, 2)).is_equal(5)
 	assert_int(l.smarts(-1, 0)).is_equal(0)  # 판 시작 전(-1) = 보통
-	assert_array([l.tier(0), l.tier(0, true), l.tier(2), l.tier(2, true)]).is_equal([0, 1, 2, 3])
+	var e := l.expedition_tier  # 데이터 값 (지금 0: 전장 넷에서는 원정에 수치 한 칸이 지옥만큼 어려웠다)
+	assert_array([l.tier(0), l.tier(0, true), l.tier(2), l.tier(2, true)]).is_equal([0, e, 2, 2 + e])
 
 
 ## 판(main 모양)에서: 판 설정의 난이도 + 그 전장 칸 + 원정(지금 영웅의 캠페인에 없는 전장).
@@ -58,11 +59,12 @@ func test_level_of_reads_run_stage_hero_and_difficulty() -> void:
 	assert_int(SmartsLadder.tier_of(m)).is_equal(0)
 	m.player.hero = m.heroes[1]  # 광개토가 한산으로 원정
 	assert_bool(RunPick.is_expedition(m)).is_true()
+	var e := SmartsLadder.get_default().expedition_tier
 	assert_int(SmartsLadder.level_of(m)).is_equal(1)
-	assert_int(SmartsLadder.tier_of(m)).is_equal(1)
+	assert_int(SmartsLadder.tier_of(m)).is_equal(e)
 	m.run_config.difficulty_level = 1
 	assert_int(SmartsLadder.level_of(m)).is_equal(2)
-	assert_int(SmartsLadder.tier_of(m)).is_equal(1)  # 원정 수치 한 칸은 난이도와 상관없이
+	assert_int(SmartsLadder.tier_of(m)).is_equal(e)  # 원정 수치 덤은 난이도와 상관없이
 	var later := (m.run_config.stage as StageTheme).duplicate() as StageTheme
 	later.id = &"noryang_1598"
 	m.run_config.stage = later

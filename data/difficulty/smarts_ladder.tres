@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_ladder")
 expedition_smarts = 1
-expedition_tier = 1
+expedition_tier = 0
 difficulty_smarts = PackedInt32Array(0, 2, 3)

@@ -39,7 +39,8 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.caster.world = s.suite
 	s.caster.hit_stop_enabled = false  # 실제 시간으로 풀리는 멈춤은 끈다
 	s.caster.enemy_source = func() -> Array: return s.enemies()
-	s.suite.add_child(s.caster)
+	s.caster.name = "SkillCaster"  # 게임처럼 영웅 아래 (흩어짐 성질이 영웅의 SkillCaster에서 마무리 고리를 찾는다, 2026-12-01)
+	s.player.add_child(s.caster)
 	s.caster.set_physics_process(false)
 	s.spawner = EnemySpawner.new()
 	s.spawner.enemy_scene = BossSim.ENEMY_SCENE

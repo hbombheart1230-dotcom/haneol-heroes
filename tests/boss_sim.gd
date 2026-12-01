@@ -156,6 +156,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		var charging := bot != Bot.IDLE and charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 모으는 동안은 탭 안 함
 		player._physics_process(DT)
 		caster.tick(DT, _t)
+		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
 		tap_t -= DT
 		if bot != Bot.IDLE and not charging and tap_t <= 0.0 and player.global_position.distance_to(boss.global_position) <= tap_range:
 			tap_t = TAP_GAP

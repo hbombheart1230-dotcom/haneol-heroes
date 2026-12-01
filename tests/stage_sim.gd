@@ -104,6 +104,7 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 		var charging := charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
+		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
 		tap_t -= DT
 		if near and not charging and tap_t <= 0.0 and player.global_position.distance_to(near.global_position) <= tap_range:
 			tap_t = TAP_GAP
