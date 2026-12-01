@@ -291,7 +291,7 @@ func interrupt(cooldown: float, rearm: float, p_guard_next: bool = false) -> voi
 	guard_next = guard_next or p_guard_next
 
 
-## 등장 뒤 첫 공격 대기 (0.3~1.5초 무작위). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
+## 등장 뒤 첫 공격 대기 (기본 0.3~1.5초 무작위, 원거리는 EnemyAIData.ranged_first_wait_*). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
 static func first_wait(seed_id: int, ai_data: EnemyAIData = null, shooter: bool = false) -> float:
 	var lo := 0.3
 	var hi := 1.5

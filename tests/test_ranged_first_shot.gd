@@ -101,3 +101,26 @@ func test_first_shot_free_is_used_once() -> void:
 	a.tick(DT, Vector2.ZERO, p)
 	assert_bool(a.is_busy()).is_true()  # 박자 밖인데도 첫 예고는 바로
 	assert_bool(a.first_shot_free).is_false()  # 한 번 쓰면 꺼진다 (다음부터는 박자)
+
+
+func _spawned(path: String) -> Enemy:
+	var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	e.data = load(path)
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	return e
+
+
+func test_setup_wiring_short_wait_only_for_shooters_and_first_shot_only_for_volley() -> void:
+	var archer := _spawned("res://data/enemies/archer.tres")
+	assert_float(archer.attack._cooldown).is_less_equal(Enemy.AI.ranged_first_wait_max)  # 원거리: 나오자마자
+	var gunner := _spawned("res://data/enemies/waegun_gunner.tres")
+	assert_bool(gunner.attack.first_shot_free).is_true()  # 일제 사격 철포병만 박자를 건너뜀
+	assert_bool(archer.attack.first_shot_free).is_false()
+	var captain := _spawned("res://data/enemies/jurchen_bow_captain.tres")
+	assert_float(captain.attack._cooldown).is_less_equal(Enemy.AI.ranged_first_wait_max)  # 사격 패턴 대장도
+	var soldier := _spawned("res://data/enemies/waegun_soldier.tres")
+	assert_float(soldier.attack._cooldown).is_greater_equal(0.3)  # 근접은 예전 0.3~1.5초 그대로
+	var boss := _spawned("res://data/enemies/jurchen_chieftain.tres")
+	assert_float(boss.attack._cooldown).is_equal(1.0)  # 우두머리는 예전처럼 1.0초
+
