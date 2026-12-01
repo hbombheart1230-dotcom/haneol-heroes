@@ -10,9 +10,10 @@ const PATH := "res://data/ui/tell_show.tres"
 enum Mode { NOW, NONE, SHORT, LATE }
 
 @export var mode_by_level: PackedInt32Array = PackedInt32Array()
-## (나) 예고 시간 배율과 바닥 (초, 이보다 짧게는 안 줄인다).
+## (나) 예고 시간 배율과 바닥 (초, 이보다 짧게는 안 줄인다 — 예고 바닥 규칙 EnemyAIData.min_windup 0.6과 같게, 검토 aacdbaf5).
+## 광폭 우두머리 바닥(BossFrenzyData.windup_min 0.8)보다 짧아질 수 있다 — 나를 고르면 함께 정할 것.
 @export var short_mult: float = 0.6
-@export var short_min: float = 0.35
+@export var short_min: float = 0.6
 ## (다) 바닥 예고가 뜨는 마지막 구간(초).
 @export var late_window: float = 0.4
 ## 늘 바닥 예고를 보이는 공격 (EnemyAttackData.resource_scene_unique_id 또는 resource_path) — 가·다에서도.

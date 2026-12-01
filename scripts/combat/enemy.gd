@@ -23,7 +23,11 @@ const AI := preload("res://data/enemies/enemy_ai.tres")
 var ai_seed: int = -1
 var target: Node2D
 ## 이 판의 난이도 단계 (스포너가 넣는다): 켜진 성질(EnemyData.active_traits)을 가른다. 0 = 보통.
-var difficulty_level: int = 0
+var difficulty_level: int = 0:
+	set(v):
+		difficulty_level = v
+		if attack:
+			attack.tell_level = v  # 첫 예고부터 그 난이도의 예고 보이기 (TellShowData, 검토 aacdbaf5)
 ## 고른 난이도 (0 보통·1 어려움·2 지옥, 스포너가 넣는다): 지옥 전용 성질(EnemyTraitData.hell_only)만 본다.
 var difficulty_mode: int = 0
 ## 나온 물결 번호 (1부터, 스포너가 넣는다): 보통 후반 성질(EnemyTraitData.normal_from_wave)을 가른다. 0 = 모름.

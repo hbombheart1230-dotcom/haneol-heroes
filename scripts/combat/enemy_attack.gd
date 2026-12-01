@@ -164,7 +164,8 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		_armor_left = maxf(_armor_left, data.windup + 0.05)
 		guard_next = false
 	active_windups += 1
-	_timer = TellShowData.get_default().windup_for(data, tell_level)  # 난이도별 예고 보이기 (나: 짧게, 기본은 data.windup 그대로)
+	var w := TellShowData.get_default().windup_for(data, tell_level)  # 난이도별 예고 보이기 (나: 짧게, 기본은 data.windup 그대로)
+	_timer = w
 	if data.draw_name != "" and first_use.has(data.draw_name):  # 처음 쓰는 뽑기 기술: 외침 + 예고 더 길게
 		_timer += float(first_use[data.draw_name])
 		first_use.erase(data.draw_name)
@@ -173,8 +174,8 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	_windup_total = _timer
 	escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
 	target_point = player.global_position
-	if lead_k > 0.0 and not is_shoot() and data.windup >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
-		target_point += (player.velocity * data.windup * lead_k).limit_length(lead_max)
+	if lead_k > 0.0 and not is_shoot() and w >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리, 실제 예고 길이로)
+		target_point += (player.velocity * w * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
 	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
 	var to_p := target_point - self_pos
