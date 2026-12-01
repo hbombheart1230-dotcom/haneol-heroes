@@ -8,11 +8,15 @@ const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 const FIRST := {"yi_sun_sin": "hansan_1592", "gwanggaeto": "manchuria_395", "sejong": "gyeongbokgung_1433", "shin_saimdang": "chochungdo"}
 
 
+## 한 번만 읽는다 (전장마다 큰 지도 그림이 딸려 와서, 여러 번 새로 읽으면 메모리가 크게 는다: 클라우드에서 러너가 죽었음).
+static var _cache: Array[StageTheme] = []
+
+
 func _stages() -> Array[StageTheme]:
-	var out: Array[StageTheme] = []
-	for id in NEW_IDS + FIRST.values():
-		out.append(ResourceLoader.load("res://data/stages/%s.tres" % id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme)
-	return out
+	if _cache.is_empty():
+		for id in NEW_IDS + FIRST.values():
+			_cache.append(load("res://data/stages/%s.tres" % id) as StageTheme)
+	return _cache
 
 
 func test_every_campaign_slot_has_a_stage_and_every_new_stage_is_in_a_campaign() -> void:
