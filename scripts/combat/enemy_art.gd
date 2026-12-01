@@ -84,6 +84,8 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.WINDUP:
 		return
+	if not TellShowData.get_default().floor_visible(a, a.tell_level):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+		return
 	var k := a.windup_ratio()
 	# 공통 예고 규칙: 채움이 진해지고 (fill), 테두리는 처음부터 (edge), 맞기 직전엔 번쩍. 그림새는 TelegraphStyleData (TelegraphPaint).
 	var flash := a.is_flashing(Enemy.ai_data().strike_flash_time)

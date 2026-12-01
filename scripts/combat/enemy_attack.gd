@@ -16,6 +16,8 @@ static var max_concurrent: int = 4
 ## 대시로 원에서 빠져나간 것을 회피로 인정하는 시간(초).
 static var escape_window: float = 0.3
 
+## 이 적의 난이도 (Enemy._melee_context가 넣는다): 예고 보이기(TellShowData)가 본다.
+var tell_level: int = 0
 var data: EnemyAttackData
 ## 무리 공통 규칙 (일제 사격 박자). 없으면 박자 없이 바로 쏜다.
 var ai: EnemyAIData
@@ -162,7 +164,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		_armor_left = maxf(_armor_left, data.windup + 0.05)
 		guard_next = false
 	active_windups += 1
-	_timer = data.windup
+	_timer = TellShowData.get_default().windup_for(data, tell_level)  # 난이도별 예고 보이기 (나: 짧게, 기본은 data.windup 그대로)
 	if data.draw_name != "" and first_use.has(data.draw_name):  # 처음 쓰는 뽑기 기술: 외침 + 예고 더 길게
 		_timer += float(first_use[data.draw_name])
 		first_use.erase(data.draw_name)
