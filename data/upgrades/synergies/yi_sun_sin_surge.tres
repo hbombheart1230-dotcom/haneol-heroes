@@ -16,6 +16,7 @@ color = Color(0.55, 0.85, 1, 1)
 
 [resource]
 script = ExtResource("1_def")
+min_level = 1
 id = &"yi_surge_finish"
 title = "노도 마무리"
 description = "반격 뒤 3초 안에 낸 해룡참이

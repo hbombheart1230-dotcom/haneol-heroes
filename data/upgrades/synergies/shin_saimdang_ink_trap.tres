@@ -16,6 +16,7 @@ color = Color(0.25, 0.22, 0.3, 1)
 
 [resource]
 script = ExtResource("1_def")
+min_level = 1
 id = &"sd_ink_trap"
 title = "그림 속 먹"
 description = "화폭에 갇힌 적 둘레에 작은 먹이 번져

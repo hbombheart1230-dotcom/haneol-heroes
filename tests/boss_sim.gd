@@ -91,11 +91,13 @@ static func reset_globals() -> void:
 	Engine.time_scale = 1.0
 	GrowthApply.reset()  # 판 밖 성장 0 기준
 	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
+	SynergyState.level = 0  # 짝패 난이도 (setup이 level로 다시 넣는다)
 
 
 ## 물리 프레임 하나를 기다린 뒤 (await 필요) 그 프레임 안에서 판을 꾸린다. 이어서 run을 await 없이 부른다.
 func setup(boss_data: EnemyData, s: int, boss_at: Vector2 = Vector2(0, -300)) -> void:
 	reset_globals()
+	SynergyState.level = maxi(level, 0)  # 짝패는 어려움부터 (게임 StageApply와 같게)
 	await suite.get_tree().physics_frame
 	SimBuild.build(self, boss_data, s, boss_at)  # 판 시각 시계·영웅·생성기·우두머리
 

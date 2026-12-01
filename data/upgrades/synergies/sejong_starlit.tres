@@ -18,6 +18,7 @@ ring_radius = 46.0
 
 [resource]
 script = ExtResource("1_def")
+min_level = 1
 id = &"sj_starlit"
 title = "별빛 글자"
 description = "성좌진 별빛에 닿은 적은 3초간 별빛을 띤다.

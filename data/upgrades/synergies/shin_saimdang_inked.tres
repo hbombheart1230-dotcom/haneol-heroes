@@ -18,6 +18,7 @@ ring_radius = 46.0
 
 [resource]
 script = ExtResource("1_def")
+min_level = 1
 id = &"sd_inked"
 title = "먹 먹은 풀벌레"
 description = "발묵 번짐에 닿은 적은 3초간 먹이 묻는다.

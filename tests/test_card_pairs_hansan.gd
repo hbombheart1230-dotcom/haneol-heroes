@@ -13,6 +13,7 @@ var player: Player
 
 
 func before_test() -> void:
+	SynergyState.level = 1  # 짝패는 어려움부터 (SynergyDef.min_level)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -24,6 +25,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	SynergyState.reset()
+	SynergyState.level = 0
 	SkillHitStop.reset()
 	GameTime.reset()
 
