@@ -13,6 +13,10 @@ const TAIL := preload("res://assets/vfx/ink_tail.png")
 const STREAK := preload("res://assets/vfx/ink_streak.png")
 const WAVE := preload("res://assets/vfx/ink_wave.png")
 const EDGE := preload("res://assets/vfx/ink_edge.png")
+const STROKE := preload("res://assets/vfx/brush_stroke.png")  # 왼쪽이 갈라진 털, 오른쪽이 뾰족한 붓끝
+const SPLAT := preload("res://assets/vfx/brush_splat.png")
+const CRESCENT := preload("res://assets/vfx/brush_crescent.png")  # 오른쪽으로 부푼 초승달 + 왼쪽 물보라
+const BRUSH_RING := preload("res://assets/vfx/brush_ring.png")
 const UNDER_GROW := 2.5  # bar 밑칠이 막대 양옆으로 나가는 폭 = pad × 이 값 (그림 전체에서 가장 멀리 나간다)
 
 
@@ -70,4 +74,31 @@ static func arc(c: CanvasItem, center: Vector2, radius: float, a0: float, a1: fl
 		var th := thick * (1.0 - 0.55 * float(s) / segs)
 		c.draw_set_transform(center + Vector2.from_angle(aa) * radius, aa + PI * 0.5 * signf(step), Vector2.ONE)
 		c.draw_texture_rect(EDGE, Rect2(0.0, -th * 0.5, absf(step) * radius * 1.3, th), false, color)
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 붓 그림 한 장을 a→b로 늘여 (두께 thick). 기본 도형(곧은 선·네모) 대신 (2026-11-20 규칙, 12-02 훑기).
+## over: 양 끝으로 더 늘이는 몫 (꺾은 길 이음매가 끊겨 보이지 않게).
+static func along(c: CanvasItem, tex: Texture2D, a: Vector2, b: Vector2, thick: float, color: Color, over: float = 0.0) -> void:
+	var d := b - a
+	var dl := d.length()
+	if dl < 0.5 or color.a <= 0.0:
+		return
+	c.draw_set_transform(a, d.angle(), Vector2.ONE)
+	c.draw_texture_rect(tex, Rect2(-dl * over, -thick * 0.5, dl * (1.0 + over * 2.0), thick), false, color)
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 꺾은 길 pts를 마디마다 붓 그림으로.
+static func path(c: CanvasItem, tex: Texture2D, pts: PackedVector2Array, thick: float, color: Color) -> void:
+	for i in range(1, pts.size()):
+		along(c, tex, pts[i - 1], pts[i], thick, color, 0.12)
+
+
+## 붓 그림 한 장을 at에 ang만큼 돌려 (가로 size.x, 세로 size.y, 가운데 기준).
+static func stamp(c: CanvasItem, tex: Texture2D, at: Vector2, ang: float, size: Vector2, color: Color) -> void:
+	if color.a <= 0.0:
+		return
+	c.draw_set_transform(at, ang, Vector2.ONE)
+	c.draw_texture_rect(tex, Rect2(-size * 0.5, size), false, color)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

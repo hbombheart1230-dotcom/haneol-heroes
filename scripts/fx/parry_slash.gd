@@ -83,6 +83,6 @@ func _draw() -> void:
 	var k := _t / life
 	var fade := fade_at(k)
 	var w := width * 0.5 * grow_at(k) * (0.4 + 0.6 * fade)
-	if fill_blade(_pts, a, b, w):
-		draw_colored_polygon(_pts, Color(color, color.a * fade))
-	draw_line(a, b, Color(1, 1, 1, fade), maxf(w * 0.18, 2.0))
+	if fill_blade(_pts, a, b, w):  # 붓 칼날 그림 + 흰 붓 심 (다각형·곧은 선 없음; _pts 칼날 꼴은 시험이 본다)
+		InkPaint.along(self, InkPaint.STROKE, a, b, w * 2.6, Color(color, color.a * fade))
+	InkPaint.along(self, InkPaint.STREAK, a, b, maxf(w * 0.5, 6.0), Color(1, 1, 1, fade))

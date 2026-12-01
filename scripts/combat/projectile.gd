@@ -208,9 +208,10 @@ func _draw() -> void:
 		return
 	if wave_style:
 		var a := 1.0 - _age / lifetime * 0.5
-		for i in 3:
+		for i in 3:  # 붓 초승달 그림 셋 (선 호 없음): 앞이 크고 진하게
 			var r := 22.0 - i * 6.0
-			draw_arc(Vector2(-i * 10.0, 0), r, -PI * 0.55, PI * 0.55, 16, Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)), 7.0 - i)
+			InkPaint.stamp(self, InkPaint.CRESCENT, Vector2(-i * 10.0, 0), 0.0, Vector2(r * 1.9, r * 2.0),
+				Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)))
 		return
 	Ink.stroke(self, Vector2(-20, 0), Vector2(18, 0), 8.0, Ink.INDIGO)
 	draw_line(Vector2(-8, 0), Vector2(14, 0), Ink.WATER, 2.0)

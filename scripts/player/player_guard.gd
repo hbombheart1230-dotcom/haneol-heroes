@@ -98,9 +98,9 @@ func _draw() -> void:
 	var foot := Vector2(0, player.body_radius * 0.5)
 	for i in left:
 		var rr := r + i * RING_GAP + sin(_t * 3.0 + i) * 1.5
-		draw_arc(foot, rr + 2.0, 0.0, TAU, 40, GLOW, WIDTH + 3.0, true)
-		draw_arc(foot, rr, 0.0, TAU, 40, COLOR, WIDTH, true)
+		InkPaint.ring(self, foot, rr + WIDTH + 3.0, GLOW)  # 붓 고리 그림 (선 고리 없음)
+		InkPaint.ring(self, foot, rr + WIDTH * 0.5, COLOR)
 	if _break_t >= 0.0:
 		var k := _break_t / BREAK_TIME
 		var br := r + left * RING_GAP
-		draw_arc(foot, br * (1.0 + (BREAK_GROW - 1.0) * k), 0.0, TAU, 40, Color(COLOR, COLOR.a * (1.0 - k)), WIDTH * (1.0 - k) + 1.0, true)
+		InkPaint.ring(self, foot, br * (1.0 + (BREAK_GROW - 1.0) * k), Color(COLOR, COLOR.a * (1.0 - k)))  # 깨져 퍼지는 붓 고리
