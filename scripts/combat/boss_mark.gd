@@ -215,7 +215,7 @@ func _strike() -> void:
 	if player.is_dashing():
 		player.register_evade()
 		return
-	hit = player.apply_hit(damage)
+	hit = player.apply_hit(damage, &"mark")
 
 
 func _draw() -> void:

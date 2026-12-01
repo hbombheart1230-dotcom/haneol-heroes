@@ -140,6 +140,7 @@ func _burn_units() -> void:
 	var p := host.player
 	if p and is_instance_valid(p) and not p.is_dead() and not p.is_invulnerable() and grid.burning_at(p.global_position):
 		hero_ticks += 1
+		p.hit_log.note(&"fire")
 		p.health.damage(data.hero_damage)  # 작은 화상: 피격 무적·밀쳐내기 없이 (불 속에 서서 무적이 되지 않게)
 
 
