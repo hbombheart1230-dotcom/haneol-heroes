@@ -29,8 +29,13 @@ func _sim(id: String, old: bool) -> BossSim:
 	return sim
 
 
+## 영웅을 gap만큼 떼어 놓고, 몸풀기 싸움에서 남은 공격(예고·회복)은 지운다: 장면은 따라붙기만 잰다.
+## (지우지 않으면 몸풀기 6초가 어떻게 흘렀는지에 따라 우두머리가 예고 끝에서 시작해 활쏘기를 잇느라 안 다가온다 —
+## 2026-12-01 '맞을 때 멈춤 0'으로 몸풀기가 달라져 대장군이 그렇게 됨, 따라붙기 동작 자체는 같음.)
 func _place(sim: BossSim, gap: float) -> void:
 	sim.player.global_position = sim.boss.global_position + Vector2(0, gap)
+	if sim.boss.attack:
+		sim.boss.attack.cancel()
 
 
 ## [닿기까지 초 (못 오면 -1), 받은 피해, 내닫기 횟수]
