@@ -9,6 +9,8 @@ signal dash_ended
 signal evaded
 ## 실제로 피해를 받았을 때 (붉은 가장자리 등).
 signal hurt(amount: int)
+## 마지막으로 큰 한 방 대상 공격을 피한 시각 (EnemyAttack.now_sec, register_evade).
+var last_big_evade_at: float = -INF
 var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
 
 ## 지정하면 _ready에서 아래 수치를 이 데이터로 덮어쓴다.
@@ -223,10 +225,18 @@ func dashed_within(within: float) -> bool:
 	return _since_dash_start <= within
 
 
-## 회피 성공: 즉시 무적 + evaded 신호 (반격 시간 시작).
-func register_evade() -> void:
+## 회피 성공: 즉시 무적 + evaded 신호 (반격 시간 시작). big = 큰 한 방 대상 공격을 피함 (사임당 매화 회복이 본다).
+func register_evade(big: bool = false) -> void:
+	if big:
+		last_big_evade_at = EnemyAttack.now_sec()
 	grant_invulnerability(evade_invuln_time)
 	evaded.emit()
+
+
+## within초 안에 큰 한 방 대상 공격을 피했나.
+func big_evade_within(within: float) -> bool:
+	var now := EnemyAttack.now_sec()
+	return now >= last_big_evade_at and now - last_big_evade_at <= within
 
 
 func _touching_damage() -> int:

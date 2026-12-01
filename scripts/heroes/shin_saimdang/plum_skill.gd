@@ -6,6 +6,12 @@ extends SkillDef
 @export var radius: float = 260.0
 @export var damage: int = 45
 @export var heal: int = 10
+## 회복 조건 (보통 난이도 6번, 사용자 2026-12-02 — 큰 한 방과 짝: "아픈 걸 피하면 산다"):
+## heal_big_only면 큰 한 방 대상 공격(BigHit.is_big)을 heal_window초 안에 피한 매화만 채운다 (작은 공격 회피로는 안 채움).
+## heal_cooldown초에 한 번만 (0 = 매번). 숙련 봇이 회피마다 채워 초충도가 판당 최대 체력의 2배를 채우던 것 (miss50 51% → 30%).
+@export var heal_big_only: bool = false
+@export var heal_window: float = 1.2
+@export var heal_cooldown: float = 0.0
 ## 매화 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
 @export_group("박자 (BeatHits, 꽃잎)")
@@ -18,6 +24,23 @@ extends SkillDef
 @export_group("큰 변형 · 꽃비")
 ## 0보다 크면 이 시간(초) 동안 꽃잎이 남아 계속 피해.
 @export var petal_time: float = 0.0
+
+## 영웅 메타: 매화가 마지막으로 채운 시각 (쉬는 시간, 영웅마다).
+const HEALED_AT := &"plum_healed_at"
+
+
+## 지금 매화가 채울 수 있나 (큰 한 방 회피 조건·쉬는 시간).
+func _may_heal(p: Player) -> bool:
+	if p == null:
+		return false
+	if heal_big_only and not p.big_evade_within(heal_window):
+		return false
+	if heal_cooldown > 0.0 and p.has_meta(HEALED_AT):
+		var now := EnemyAttack.now_sec()
+		var at: float = p.get_meta(HEALED_AT)
+		if now >= at and now - at < heal_cooldown:
+			return false
+	return true
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -34,8 +57,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, false, beat_sfx,
 			Callable(), func(en: Enemy) -> float: return travel * clampf(en.global_position.distance_to(center) / r, 0.0, 1.0))
 		hits = targets.size()
-	if heal > 0:  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
+	if heal > 0 and _may_heal(ctx.player):  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
 		RunLevels.heal_by(ctx.player, heal)
+		ctx.player.set_meta(HEALED_AT, EnemyAttack.now_sec())
 	if petal_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
