@@ -32,6 +32,7 @@
   "test_boss_sim",
   "test_combo_lock",
   "test_cover_sim",
+  "test_critter_swat_sim",
   "test_dash_direction",
   "test_fire_sim",
   "test_formation_count_sim",
