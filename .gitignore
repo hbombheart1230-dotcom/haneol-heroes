@@ -26,3 +26,5 @@ android/
 assets/models/meshy/
 # 국립중앙박물관 초충도 원본 판 (판당 약 15MB, 공개 저장소에 올리지 않음; 잘라 낸 소품만 커밋)
 assets/concept/chochungdo_src/
+# 로컬 도구 설치 (Gemini CLI 등, 저장소에 올리지 않음)
+/.tools/
