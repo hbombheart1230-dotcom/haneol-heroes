@@ -9,6 +9,10 @@ var _left := 0.0
 var _source := 0
 ## 묶인 남은 시간 (걷기만 멈춤, 내닫기로 풀린다 — Player.compute_velocity).
 var _root_left := 0.0
+## 끌기·밀치기 움직임 (px/s)과 남은 시간: 영웅 공격의 앞당김·반동(Player.apply_recoil)과 따로 둔다
+## (시험판 9 "끌려가다 때리면 캔슬되네 개구리": 같은 칸을 써서 영웅 공격이 남은 끌림을 덮어썼다).
+var _pull_vel := Vector2.ZERO
+var _pull_left := 0.0
 
 
 ## src가 seconds초 동안 영웅을 제어하려 한다. 걸리면 true (그리고 버팀 시작), 버팀 중 다른 적이면 false.
@@ -46,3 +50,27 @@ func tick(delta: float) -> void:
 
 func active() -> bool:
 	return _left > 0.0
+
+
+## 끌기·밀치기 움직임 시작 (offset px를 seconds초에).
+func pull(offset: Vector2, seconds: float) -> void:
+	_pull_left = maxf(seconds, 0.001)
+	_pull_vel = offset / _pull_left
+
+
+## 이번 프레임 끌림 속도 (Player.compute_velocity가 걷기에 더한다). 남은 시간을 줄인다.
+func pull_step(delta: float) -> Vector2:
+	if _pull_left <= 0.0 or delta <= 0.0:
+		return Vector2.ZERO
+	var v := _pull_vel * (minf(delta, _pull_left) / delta)
+	_pull_left = maxf(_pull_left - delta, 0.0)
+	return v
+
+
+func pulling() -> bool:
+	return _pull_left > 0.0
+
+
+## 구역 넘기 착지 (Player.halt): 남은 끌림을 버린다.
+func stop_pull() -> void:
+	_pull_left = 0.0

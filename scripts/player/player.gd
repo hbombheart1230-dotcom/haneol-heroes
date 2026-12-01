@@ -162,7 +162,7 @@ func refresh_stats(old_max_hp: int) -> void:
 func apply_control(src: Object, offset: Vector2, seconds: float) -> bool:
 	if not cc_guard.take(src, seconds, Feedback.feel_data().cc_guard_time):
 		return false
-	apply_recoil(offset, seconds)
+	cc_guard.pull(offset, seconds)  # 영웅 공격 반동과 다른 칸 (공격해도 끌림이 이어진다)
 	return true
 
 
@@ -174,7 +174,7 @@ func apply_slow_control(src: Object, seconds: float, mult: float) -> bool:
 	return true
 
 
-## 근접 적중 반동: offset(px)만큼 seconds초(기본 = CombatFeelData.recoil_time) 동안 밀린다. 개구리 혀 끌어당기기도.
+## 근접 적중 반동: offset(px)만큼 seconds초(기본 = CombatFeelData.recoil_time) 동안 밀린다 (적 끌기·밀치기는 CcGuard.pull).
 func apply_recoil(offset: Vector2, seconds: float = -1.0) -> void:
 	var t := maxf(seconds if seconds > 0.0 else Feedback.feel_data().recoil_time, 0.001)
 	_recoil_vel = offset / t
@@ -340,6 +340,7 @@ func compute_velocity(delta: float) -> Vector2:
 		if _recoil_left > 0.0:
 			v_move += _recoil_vel * (minf(delta, _recoil_left) / delta if delta > 0.0 else 0.0)
 			_recoil_left = maxf(_recoil_left - delta, 0.0)
+		v_move += cc_guard.pull_step(delta)  # 혀 끌기·밀치기
 		if _glide_left > 0.0:
 			v_move += _glide_vel * (_glide_left / dash_glide_time)
 			_glide_left = maxf(_glide_left - delta, 0.0)
@@ -353,6 +354,7 @@ func halt() -> void:
 	velocity = Vector2.ZERO
 	_glide_left = 0.0
 	_recoil_left = 0.0
+	cc_guard.stop_pull()
 	ThrowHold.clear(self)  # 구역 넘기: 던질 때 돌린 몸·느려짐도 새 구역으로 가져가지 않는다
 	_walk_vel = Vector2.ZERO  # 걷던 속도도: 몸무게 그림(MoveBody)·걸음 먼지가 새 자리로 이어지지 않게
 	var view := get_node_or_null("PlayerView") as PlayerView

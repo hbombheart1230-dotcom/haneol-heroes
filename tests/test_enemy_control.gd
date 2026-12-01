@@ -75,8 +75,8 @@ func test_shockwave_push_moves_player_away() -> void:
 	var e := _enemy(Vector2(300, 0), _push(160.0))
 	e.target = p
 	EnemyActions.on_attack_result(e, EnemyAttack.Result.HIT)
-	assert_float(p._recoil_vel.x).is_less(0.0)  # 적(오른쪽)에게서 왼쪽으로
-	assert_float(p._recoil_vel.length() * p._recoil_left).is_equal_approx(160.0, 0.5)
+	assert_float(p.cc_guard._pull_vel.x).is_less(0.0)  # 적(오른쪽)에게서 왼쪽으로
+	assert_float(p.cc_guard._pull_vel.length() * p.cc_guard._pull_left).is_equal_approx(160.0, 0.5)
 
 
 func test_no_push_on_miss_or_when_zero() -> void:
@@ -84,11 +84,11 @@ func test_no_push_on_miss_or_when_zero() -> void:
 	var e := _enemy(Vector2(300, 0), _push(160.0))
 	e.target = p
 	EnemyActions.on_attack_result(e, EnemyAttack.Result.EVADED)  # 내닫기로 피함
-	assert_float(p._recoil_left).is_equal(0.0)
+	assert_float(p.cc_guard._pull_left).is_equal(0.0)
 	var e2 := _enemy(Vector2(300, 0), _push(0.0))
 	e2.target = p
 	EnemyActions.on_attack_result(e2, EnemyAttack.Result.HIT)
-	assert_float(p._recoil_left).is_equal(0.0)
+	assert_float(p.cc_guard._pull_left).is_equal(0.0)
 
 
 func test_second_enemy_control_waits_for_guard() -> void:
@@ -98,13 +98,13 @@ func test_second_enemy_control_waits_for_guard() -> void:
 	a.target = p
 	b.target = p
 	EnemyActions.on_attack_result(a, EnemyAttack.Result.HIT)
-	var v := p._recoil_vel
+	var v := p.cc_guard._pull_vel
 	assert_float(v.x).is_greater(0.0)
 	EnemyActions.on_attack_result(b, EnemyAttack.Result.HIT)  # 버팀 중: 안 밀린다
-	assert_vector(p._recoil_vel).is_equal(v)
+	assert_vector(p.cc_guard._pull_vel).is_equal(v)
 	p.cc_guard.tick(10.0)
 	EnemyActions.on_attack_result(b, EnemyAttack.Result.HIT)
-	assert_float(p._recoil_vel.x).is_greater(0.0)  # b(왼쪽)에게서 오른쪽으로
+	assert_float(p.cc_guard._pull_vel.x).is_greater(0.0)  # b(왼쪽)에게서 오른쪽으로
 
 
 func test_patch_slows_only_inside_then_expires() -> void:
