@@ -40,6 +40,8 @@ extends Resource
 ## 기절은 boss_windup_stun_keep배만 남긴다 (0 = 예고 중 기절 버림). 예고 밖(걷기·회복)은 지금처럼 멈춘다.
 @export var boss_windup_keeps_going: bool = true
 @export var boss_windup_stun_keep: float = 0.0
+## 예고 밖 우두머리·중간 우두머리의 개별 멈춤(히트스톱)·칼 물기 길이 배수 (멈춘 몫 목표 15% 이하, 1 = 졸병과 같음).
+@export var boss_freeze_scale: float = 0.5
 ## 발밑 막대: 두께(px), 갑옷 색, 경직 게이지 색.
 @export var poise_bar_height: float = 4.0
 @export var armor_bar_color: Color = Color(0.82, 0.88, 0.95, 0.95)

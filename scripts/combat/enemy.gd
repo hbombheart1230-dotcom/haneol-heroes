@@ -183,6 +183,7 @@ func freeze(seconds: float) -> void:
 	if EnemyHalt.keeps_going(self):  # 우두머리 예고 중: 멈추지 않고 떨림만
 		EnemyHalt.shake(self, seconds)
 		return
+	seconds *= EnemyHalt.freeze_scale(self)  # 우두머리급은 짧게
 	if seconds > _freeze_left:
 		_freeze_total = seconds
 	_freeze_left = maxf(_freeze_left, seconds)
@@ -226,6 +227,7 @@ func _physics_process(delta: float) -> void:
 		_stun_left = maxf(_stun_left - delta, 0.0)
 		EnemyHalt.drift(self, delta)
 		return
+	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
 		var r := attack.tick(delta, global_position, target as Player)

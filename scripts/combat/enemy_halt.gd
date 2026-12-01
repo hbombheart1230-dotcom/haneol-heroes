@@ -29,6 +29,13 @@ static func keeps_going(e: Enemy) -> bool:
 	return Enemy.ai_data().boss_windup_keeps_going
 
 
+## 개별 멈춤 길이 배수: 우두머리급은 EnemyAIData.boss_freeze_scale (이어지는 멈춤이 패턴을 가리지 않게), 나머지 1.
+static func freeze_scale(e: Enemy) -> float:
+	if e.data == null or not (e.data.is_boss or e.data.boss_feel != null):
+		return 1.0
+	return Enemy.ai_data().boss_freeze_scale
+
+
 ## 멈추지 않는 떨림을 건다 (더 긴 쪽 유지): 개별 멈춤 대신.
 static func shake(e: Enemy, seconds: float) -> void:
 	if seconds > e._shake_left:

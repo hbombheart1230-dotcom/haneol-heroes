@@ -30,6 +30,7 @@ func test_switch_is_data_and_on() -> void:
 	var ai := Enemy.ai_data()
 	assert_bool(ai.boss_windup_keeps_going).is_true()
 	assert_float(ai.boss_windup_stun_keep).is_equal(0.0)
+	assert_float(ai.boss_freeze_scale).is_equal(0.5)
 
 
 func test_boss_in_windup_shakes_but_does_not_freeze_or_stun() -> void:
@@ -85,3 +86,14 @@ func test_switch_off_restores_old_halt() -> void:
 	e.freeze(0.08)
 	assert_bool(e.is_frozen()).is_true()
 	ai.boss_windup_keeps_going = true
+
+
+## 예고 밖 우두머리급 멈춤은 boss_freeze_scale배 (이어지는 멈춤이 패턴을 가리지 않게), 잡몹은 그대로.
+func test_boss_freeze_is_shorter_outside_windup() -> void:
+	for d in [BOSS, MID]:
+		var e := _enemy(d)
+		e.freeze(0.08)
+		assert_float(e._freeze_left).override_failure_message(d.resource_path).is_equal_approx(0.04, 0.0001)
+	var t := _enemy(SOLDIER)
+	t.freeze(0.08)
+	assert_float(t._freeze_left).is_equal_approx(0.08, 0.0001)
