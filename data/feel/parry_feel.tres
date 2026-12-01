@@ -19,6 +19,7 @@ counter_stop_time = 0.09
 counter_stop_scale = 0.08
 stagger_radius = 180.0
 stagger_time = 0.45
+stagger_cooldown = 1.5
 screen_flash_alpha = 0.35
 screen_flash_hold = 0.15
 screen_flash_fade = 0.3

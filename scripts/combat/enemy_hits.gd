@@ -45,26 +45,37 @@ static func on_hit(e: Enemy, heavy: bool) -> void:
 		knock_down(e, true)
 
 
-## 회피 성공 휘청 (반격하는 순간 K1): 잡몹만 (우두머리·정예·슈퍼아머는 is_armored로 건너뜀 = 자세·면역 규칙 그대로).
-## 예고는 기존 끊기 규칙(쿨·다시 걸림 지킴)으로, 경직은 HitReaction.add_stagger (이어진 경직 상한·쉼)로 → 빠른 연속 회피로 계속 묶지 못한다.
-static func parry_stagger(e: Enemy, seconds: float) -> bool:
-	if e == null or not is_instance_valid(e) or e.health.is_dead() or is_armored(e) or seconds <= 0.0:
+## 회피 성공 휘청 (반격하는 순간 K1, 메인 결정 2026-12-01): 잡몹만 묶는다.
+## 우두머리·정예·슈퍼아머(is_armored)는 자세·단계 면역 그대로 — 묶지 않고 그림만 움찔(HitReaction.jolt).
+## 같은 적은 cooldown초 안에 다시 안 걸린다 (EnemyAttack.now_sec: 시뮬은 고정 틱 시간), 예고는 기존 끊기 규칙(쿨·다시 걸림),
+## 경직은 HitReaction.add_stagger(이어진 경직 상한·쉼). 걸렸으면 true.
+static func parry_stagger(e: Enemy, seconds: float, cooldown: float = 0.0, from := Vector2.ZERO) -> bool:
+	if e == null or not is_instance_valid(e) or e.health.is_dead() or seconds <= 0.0:
+		return false
+	var dir := e.global_position - from
+	if is_armored(e):
+		if e.reaction:
+			e.reaction.jolt(dir)
+		return false
+	var now := EnemyAttack.now_sec()
+	if now < float(e.get_meta(&"parry_cd_until", -INF)):
 		return false
 	var d := impact()
 	if e.attack and e.attack.can_interrupt():
 		e.attack.interrupt(d.interrupt_cooldown, d.interrupt_rearm, d.interrupt_guard_next)
 	if not e.reaction.add_stagger(seconds):
 		return false
+	e.set_meta(&"parry_cd_until", now + cooldown)
 	e._stop_charge()
 	return true
 
 
 ## 둘레 radius px 안 적에게 parry_stagger. 걸린 수.
-static func parry_near(list: Array, pos: Vector2, radius: float, seconds: float) -> int:
+static func parry_near(list: Array, pos: Vector2, radius: float, seconds: float, cooldown: float = 0.0) -> int:
 	var n := 0
 	for x in list:
 		var e := x as Enemy
-		if e and is_instance_valid(e) and e.global_position.distance_to(pos) <= radius and parry_stagger(e, seconds):
+		if e and is_instance_valid(e) and e.global_position.distance_to(pos) <= radius and parry_stagger(e, seconds, cooldown, pos):
 			n += 1
 	return n
 

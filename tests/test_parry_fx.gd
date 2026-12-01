@@ -57,18 +57,24 @@ func test_parry_stagger_hits_trash_in_radius_not_bosses() -> void:
 	assert_bool(far.reaction.is_staggered()).is_false()
 	assert_bool(boss.is_stunned()).is_false()  # 우두머리는 자세·면역 규칙 그대로 (회피마다 멈추지 않음)
 	assert_bool(boss.reaction == null or not boss.reaction.is_staggered()).is_true()
+	if boss.reaction:  # 묶지 않고 그림만 움찔 (메인 결정)
+		assert_bool(boss.reaction.squash_mult() != Vector2.ONE or boss.reaction._age == 0.0).is_true()
 
 
-## 빠른 연속 회피로 잡몹을 계속 묶지 못한다: 이어진 경직 상한(stagger_chain_max)이 차면 쉬는 동안 다시 안 걸린다.
-func test_repeated_parries_cannot_lock_an_enemy_forever() -> void:
+## 빠른 연속 회피로 잡몹을 계속 묶지 못한다: 같은 적은 stagger_cooldown(1.5초) 안에 다시 안 걸림 (시뮬 시계 EnemyAttack.clock).
+func test_same_enemy_waits_the_cooldown_before_staggering_again() -> void:
 	var e := _enemy_of("res://data/enemies/waegun_soldier.tres", Vector2(50, 0))
-	var refused := false
-	for i in 40:  # 0.2초마다 회피 성공 (0.45초보다 빠르게) × 8초
-		if not EnemyHits.parry_stagger(e, 0.45):
-			refused = true
-		for k in 12:
-			e.reaction.tick(1.0 / 60.0)
-	assert_bool(refused).is_true()
+	var t := [10.0]
+	EnemyAttack.clock = func() -> float: return t[0]
+	assert_float(ParryFeelData.get_default().stagger_cooldown).is_equal_approx(1.5, 0.001)
+	assert_bool(EnemyHits.parry_stagger(e, 0.45, 1.5)).is_true()
+	for k in 40:  # 경직 다 풀림
+		e.reaction.tick(1.0 / 60.0)
+	t[0] = 11.0  # 1초 뒤: 쿨 안
+	assert_bool(EnemyHits.parry_stagger(e, 0.45, 1.5)).is_false()
+	t[0] = 11.6  # 1.6초 뒤: 다시 걸림
+	assert_bool(EnemyHits.parry_stagger(e, 0.45, 1.5)).is_true()
+	EnemyAttack.clock = Callable()
 
 
 ## 연결: 회피 성공(Player.evaded) → SkillCaster.on_evade가 둘레 잡몹을 휘청 (연출 없는 시뮬에도 들어간다).
@@ -116,6 +122,7 @@ func _feedback_with_player() -> Array:
 func after_test() -> void:
 	GameTime.reset()
 	Feedback.instance = null
+	EnemyAttack.clock = Callable()  # 시계를 바꾼 시험이 실패해도 남지 않게
 
 
 func test_evade_spark_runs_for_real_and_stays_under_the_fx_cap() -> void:
