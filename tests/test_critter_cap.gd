@@ -162,3 +162,28 @@ func _foe(path: String) -> Enemy:
 	add_child(e)
 	e.set_physics_process(false)
 	return e
+
+
+## 한 적 상한 (max_on_one): 적이 먼저 지워져도 타입 오류 없이 다음 적을 고르고, 센 수가 남지 않는다 (2026-12-01 탐침 SCRIPT ERROR).
+func test_cap_survives_a_freed_target() -> void:
+	var a: Enemy = ENEMY_SCENE.instantiate()
+	a.data = HEAVY
+	add_child(a)
+	a.set_physics_process(false)
+	a.global_position = Vector2(60, 0)
+	var b := _foe("res://data/enemies/waegun_heavy.tres")
+	b.global_position = Vector2(200, 0)
+	var foes := [a, b]
+	var c := _critter(99, 99.0, foes)
+	c.max_on_one = 1
+	assert_object(c.pick_target()).is_same(a)
+	assert_int(int(SummonCritter._load.get(a.get_instance_id(), 0))).is_equal(1)
+	var aid := a.get_instance_id()
+	foes.erase(a)
+	a.free()
+	assert_object(c.pick_target()).is_same(b)
+	assert_bool(SummonCritter._load.has(aid)).is_false()
+	assert_int(int(SummonCritter._load.get(b.get_instance_id(), 0))).is_equal(1)
+	remove_child(c)
+	assert_bool(SummonCritter._load.has(b.get_instance_id())).is_false()
+	add_child(c)

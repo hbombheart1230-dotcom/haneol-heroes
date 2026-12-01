@@ -34,8 +34,13 @@ static var _claims: Dictionary = {}
 ## 0보다 크면 한 적에 이만큼까지만 붙는다 (CritterSkill.max_on_one): 다 찼으면 다른 적, 없으면 영웅 곁에서 기다림.
 ## 사용자 2026-12-01 "우두머리한테 아직도 강력": 우두머리 혼자 남으면 풀벌레가 다 몰렸다.
 var max_on_one: int = 0
-## 적 → 그 적에 붙은 (상한 켠) 풀벌레 수 (한 번 만들어 계속 씀).
+## 우두머리급을 물 때 피해 배율 (CritterSkill.boss_bite_scale).
+var boss_scale: float = 1.0
+## 적 instance id → 그 적에 붙은 (상한 켠) 풀벌레 수 (한 번 만들어 계속 씀). 적이 먼저 지워져도 셀 수 있게 id로 센다
+## (적 객체를 열쇠·인자로 쓰면 지워진 적에서 타입 오류, 2026-12-01 탐침).
 static var _load: Dictionary = {}
+## 내가 _load에 세어 둔 적 id (0 = 없음).
+var _load_id: int = 0
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -53,6 +58,13 @@ func soft_bite(t: Enemy) -> bool:
 	if flinch == 1:
 		return hits > 0
 	return t.reaction != null and t.reaction.tier != HitReaction.Tier.TRASH
+
+
+## 이 적을 물 때 피해: 우두머리급(우두머리·정예)이면 boss_scale배 (최소 1).
+func bite_damage(t: Enemy) -> int:
+	if boss_scale >= 1.0 or t == null or t.data == null or not (t.data.is_boss or t.data.is_elite):
+		return damage
+	return maxi(1, roundi(damage * boss_scale))
 
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격).
@@ -82,9 +94,12 @@ func pick_target() -> Enemy:
 				best_d = d
 				best = en
 	var pick := best if best else any
-	if max_on_one > 0 and pick != target:
-		_load_add(target, -1)
-		_load_add(pick, 1)
+	if max_on_one > 0:
+		var pid := pick.get_instance_id() if pick else 0
+		if pid != _load_id:
+			_load_add(_load_id, -1)
+			_load_add(pid, 1)
+			_load_id = pid
 	if spread and pick != target:
 		_release_claim()
 		if pick and not _taken_by_other(pick):
@@ -106,18 +121,19 @@ func _taken_by_other(en: Enemy) -> bool:
 func _full(en: Enemy) -> bool:
 	if max_on_one <= 0:
 		return false
-	var n := int(_load.get(en, 0)) - (1 if en == target else 0)
+	var id := en.get_instance_id()
+	var n := int(_load.get(id, 0)) - (1 if id == _load_id else 0)
 	return n >= max_on_one
 
 
-static func _load_add(en: Enemy, d: int) -> void:
-	if en == null or not is_instance_valid(en):
+static func _load_add(id: int, d: int) -> void:
+	if id == 0:
 		return
-	var n := int(_load.get(en, 0)) + d
+	var n := int(_load.get(id, 0)) + d
 	if n <= 0:
-		_load.erase(en)
+		_load.erase(id)
 	else:
-		_load[en] = n
+		_load[id] = n
 
 
 func _release_claim() -> void:
@@ -127,10 +143,10 @@ func _release_claim() -> void:
 
 func _exit_tree() -> void:
 	_release_claim()
-	if max_on_one > 0:
-		_load_add(target, -1)
-	for k in _load.keys():
-		if not is_instance_valid(k):
+	_load_add(_load_id, -1)
+	_load_id = 0
+	for k: int in _load.keys():  # 지워진 적 id
+		if not is_instance_id_valid(k):
 			_load.erase(k)
 	for k in _claims.keys():  # 풀린 적 열쇠 (적이 먼저 지워짐)
 		if not is_instance_valid(k):
@@ -147,7 +163,7 @@ func _physics_process(delta: float) -> void:
 	global_position += ((to.normalized() * speed) + wob) * delta if to.length() > 6.0 else wob * delta
 	if t and _cd <= 0.0 and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius:
 		t.soft_hit = soft_bite(t)
-		var bit := ctx.tick_hit(t, damage, is_last_bite())
+		var bit := ctx.tick_hit(t, bite_damage(t), is_last_bite())
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
