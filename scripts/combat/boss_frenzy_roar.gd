@@ -12,6 +12,8 @@ const CALLED := &"frenzy_elites_called"
 const WANT := &"frenzy_elites_want"
 ## 광폭이 부른 정예 표시: 죽어도 중간 우두머리 처치 연출(다른 적 쓰러뜨리기·물결 끝)을 하지 않는다 (BossStaging._on_mid_killed).
 const SUMMONED := &"frenzy_summoned_elite"
+## 채우기 시작 {from: 그때 체력 비율, at: 시각} — 체력 막대가 채워지는 몫을 refill_show_time초 밝게 보인다.
+const REFILL := &"frenzy_refill"
 
 
 static func roaring(e: Enemy) -> bool:
@@ -30,6 +32,7 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 		_call_mids(e, d)
 		return
 	e.set_meta(ROAR, {"left": d.heal_time, "per_s": d.heal_frac * e.health.max / d.heal_time, "acc": 0.0})
+	e.set_meta(REFILL, {"from": e.health.percent(), "at": EnemyAttack.now_sec()})  # 체력 막대가 채워지는 몫을 밝게 (BossBarDrawer)
 	e.phase_invuln = maxf(e.phase_invuln, d.heal_time)
 	e._stun_left = 0.0  # 외침은 기절을 털어 낸다
 	if e.attack:
@@ -39,7 +42,11 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 		EnemySprite.show_pose(e, feel.phase_anim, d.heal_time)
 	var fb := Feedback.instance
 	if fb:
-		fb.play(&"gugak_kill", 0.0)  # 북·징 (파일이 있을 때만)
+		if d.roar_sfx.is_empty():
+			fb.play(&"gugak_kill", 0.0)  # 북·징 (파일이 있을 때만)
+		for k in d.roar_sfx:  # 큰 포효: 있는 소리를 낮게 겹친다 (사용자 시험판 11 "소리로도 알려 줘")
+			fb.play(k, 0.0, d.roar_pitch, d.roar_pitch * 0.8)
+		fb.duck_music(d.music_duck_db, d.music_duck_in, d.music_duck_hold, d.music_duck_out)
 		fb.add_trauma(fb.feel.poise_trauma)
 		if fb.fx and d.label != "":
 			fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.6), d.label, Ink.GOLD, d.roar_label_size, 2.0)
