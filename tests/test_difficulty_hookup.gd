@@ -91,7 +91,6 @@ func test_hell_run_turns_everything_on() -> void:
 	assert_int(e.difficulty_level).is_equal(s)
 	assert_int(e.difficulty_mode).is_equal(2)
 	assert_int(e.data.active_traits(e.difficulty_level).size()).is_equal(1)
-	assert_int(e.data.active_traits(e.difficulty_level, 0, e.difficulty_mode).size()).is_equal(2)  # + 지옥 전용 에워싸기
 	var t := sp.spawn_one()  # 때맞춰 나오는 졸병 길에도 단계가 간다
 	assert_object(t).is_not_null()
 	assert_int(t.difficulty_level).is_equal(s)

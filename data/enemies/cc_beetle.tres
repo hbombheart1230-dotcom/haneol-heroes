@@ -5,7 +5,6 @@
 [ext_resource type="Resource" path="res://assets/sprites/cc_beetle/cc_beetle.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/chochungdo_roll_shell.tres" id="trait_chochungdo_roll_shell"]
-[ext_resource type="Resource" path="res://data/enemies/traits/hell_surround.tres" id="trait_hell_surround"]
 
 [sub_resource type="Resource" id="Attack_heavy_slam"]
 script = ExtResource("2_attack")
@@ -44,4 +43,4 @@ army_tint = Color(1, 1, 1, 1)
 tint_mix = 0.0
 death_style = &"paper"
 ; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
-traits = Array[ExtResource("trait_script")]([ExtResource("trait_chochungdo_roll_shell"), ExtResource("trait_hell_surround")])
+traits = Array[ExtResource("trait_script")]([ExtResource("trait_chochungdo_roll_shell")])
