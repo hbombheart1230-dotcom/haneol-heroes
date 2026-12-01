@@ -9,6 +9,7 @@ extends SceneTree
 ##         BOSSIN round=<1|2> call_ms <ms> max_ms <ms> at <프레임> render_ms <ms>
 
 const FRAMES := 60
+const Live3DSwitchProbe := preload("res://scripts/art/live3d/live3d_switch.gd")
 
 var main: Node
 var player: Player
@@ -61,6 +62,8 @@ func _run() -> void:
 		await _boss_in(round)
 	for round in [1, 2]:
 		await _boss_parts(round)
+	for round in [1, 2]:
+		await _boss_3d(round)
 	print("MASSKILL DONE")
 	quit()
 
@@ -126,6 +129,43 @@ func _boss_parts(round: int) -> void:
 		parts += " | %s.%s %.1f" % [str((cb.get_object() as Node).name) if cb.get_object() is Node else "?", cb.get_method(), (Time.get_ticks_usec() - a) / 1000.0]
 	print("BOSSPART round=%d %s" % [round, parts])
 	await _frames(200)
+	if is_instance_valid(b):
+		b.queue_free()
+
+
+## 3D 우두머리 리그 조각: 모델 만들기(load_model) · 리그 setup 전체 · AnimationTree 만들기 · 3D 끄고 spawn_at.
+func _boss_3d(round: int) -> void:
+	_clear_enemies()
+	await _frames(30)
+	var d := EnemySprite3D.live_data(spawner.boss_data)
+	if d == null:
+		print("BOSS3D round=%d no live3d data" % round)
+		return
+	var rig_script := load(EnemySprite3D.RIG_SCRIPT) as GDScript
+	var t0 := Time.get_ticks_usec()
+	var m: Node3D = rig_script.call("load_model", d.model_path)
+	var t1 := Time.get_ticks_usec()
+	var rig: Node = rig_script.new()
+	root.add_child(rig)
+	rig.setup(d, EnemySprite3D.durations(spawner.boss_data.sprite_sheet, d), m)
+	var t2 := Time.get_ticks_usec()
+	var m2: Node3D = rig_script.call("load_model", d.model_path)
+	var holder := Node3D.new()
+	root.add_child(holder)
+	holder.add_child(m2)
+	var lib: AnimationLibrary = rig_script.Library.get_or_build(d, m2, {})
+	var t3 := Time.get_ticks_usec()
+	rig_script.TreeBuilder.build(m2, d, lib)
+	var t4 := Time.get_ticks_usec()
+	ProjectSettings.set_setting(Live3DSwitchProbe.SETTING, false)
+	var b := spawner.spawn_at(spawner.boss_data, spawner.boss_point)
+	var t5 := Time.get_ticks_usec()
+	ProjectSettings.set_setting(Live3DSwitchProbe.SETTING, true)
+	print("BOSS3D round=%d load_model %.1f rig_setup %.1f tree_build %.1f spawn_at_2d %.1f" % [round, (t1 - t0) / 1000.0,
+		(t2 - t1) / 1000.0, (t4 - t3) / 1000.0, (t5 - t4) / 1000.0])
+	await _frames(30)
+	rig.queue_free()
+	holder.queue_free()
 	if is_instance_valid(b):
 		b.queue_free()
 
