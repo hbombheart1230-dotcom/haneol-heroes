@@ -82,7 +82,7 @@ func test_trash_speed_ratio_near_hades() -> void:
 	var hero := (load("res://data/heroes/sejong.tres") as HeroData).move_speed
 	for id in ["waegun_soldier", "archer", "waegun_heavy", "jurchen_soldier", "cc_mouse"]:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
-		assert_float(e.move_speed / hero).override_failure_message(id).is_between(0.28, 0.5)  # 하데스 깡패 0.46·떼 0.56, 예전 한얼 0.19~0.35
+		assert_float(e.move_speed / hero).override_failure_message(id).is_between(0.45, 0.8)  # 하데스 깡패 0.46·떼 0.56, 예전 한얼 0.19~0.35, 안 A 0.28~0.5 → 안 16 (시험판 8 "1.6은 어떤데?")
 	var boss := load("res://data/enemies/waegun_commander.tres") as EnemyData
 	assert_float(boss.move_speed).is_equal(85.0)  # 우두머리는 그대로 (B6 측정 따로)
 

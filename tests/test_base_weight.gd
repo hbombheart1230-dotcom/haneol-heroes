@@ -28,7 +28,7 @@ func test_speed_after_hades_plan_a_and_softer_stops() -> void:
 		assert_float(h.move_speed / float(F2_SPEED[id])).override_failure_message(id).is_equal_approx(up, 0.005)
 		assert_float(F2_SPEED[id] / float(A_SPEED[id])).override_failure_message(id).is_equal_approx(1.15, 0.006)
 		assert_float(h.move_decel_time).override_failure_message(id).is_greater_equal(0.08)
-		assert_float(h.move_speed / soldier).override_failure_message(id).is_greater(2.0)  # 잡몹 병사보다 두 배 넘게 빠름
+		assert_float(h.move_speed / soldier).override_failure_message(id).is_greater(1.2)  # 시험판 8 사용자 "1.6은 어떤데?" → 안 16: 잡몹을 안 A의 1.6배로 (두 배 넘게 → 1.2배 넘게, 광개토 342 ÷ 병사 272 ≈ 1.26)
 
 
 func test_weight_order_nimble_to_heavy() -> void:
