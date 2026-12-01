@@ -23,14 +23,15 @@ static func on_evade(fb: Feedback, d: ParryFeelData) -> void:
 		flash(fb, d)
 
 
-## 화면 번쩍: 바로 밝아져 머문 뒤 걷힌다 (보스 마무리와 같은 한지색 판).
-static func flash(fb: Feedback, d: ParryFeelData) -> void:
+## 화면 번쩍: 바로 밝아져 머문 뒤 걷힌다 (보스 마무리와 같은 한지색 판). 시험이 밀어 볼 수 있게 트윈을 돌려준다.
+static func flash(fb: Feedback, d: ParryFeelData) -> Tween:
 	var rect := ImpactFx.flash_rect(fb)
 	rect.color = fb.feel.impact_data().finisher_flash_color
 	rect.modulate.a = d.screen_flash_alpha
 	var tw := rect.create_tween().set_ignore_time_scale(true)
 	tw.tween_interval(d.screen_flash_hold)
 	tw.tween_property(rect, "modulate:a", 0.0, d.screen_flash_fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	return tw
 
 
 static func on_counter(fb: Feedback, d: ParryFeelData) -> void:

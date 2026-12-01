@@ -150,9 +150,11 @@ func test_screen_flash_off_by_default_and_hanji_when_on() -> void:
 	var f: Feedback = a[0]
 	var d := ParryFeelData.new()
 	d.screen_flash_alpha = 0.35
-	ParryFx.on_evade(f, d)
+	var tw := ParryFx.flash(f, d)
 	var rect := ImpactFx.flash_rect(f)
 	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)
 	assert_bool(rect.color.r > 0.8 and rect.color.g < 0.35 and rect.color.b < 0.35).is_false()
-	await get_tree().create_timer(0.6, true, false, true).timeout  # 머묾 0.15 + 걷힘 0.3 지나면 다 걷힘
+	tw.custom_step(0.1)  # 머무는 동안은 그대로
+	assert_float(rect.modulate.a).is_equal_approx(0.35, 0.001)
+	tw.custom_step(0.4)  # 머묾 0.15 + 걷힘 0.3 지나면 다 걷힘 (타이머 대신 트윈을 밀어 본다: 시험 도구 시간에 안 기댐)
 	assert_float(rect.modulate.a).is_less(0.05)
