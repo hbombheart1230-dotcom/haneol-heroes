@@ -63,6 +63,13 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		m.global_position = p
 		m._was_inside = m.player != null and m.contains(m.player.global_position)
 		out.append(m)
+	if d.place == BossMarkData.Place.FLANKS:  # 줄에서 옆 띠로 내닫으면 줄 회피가 아니다 (회피 무적 1초가 옆 띠를 덮지 않게)
+		var marks := out.duplicate()
+		a.escape_blocked = func(pos: Vector2) -> bool:
+			for m: BossMark in marks:
+				if is_instance_valid(m) and not m.struck and m.contains(pos):
+					return true
+			return false
 	return out
 
 

@@ -132,8 +132,9 @@ func test_straight_sideways_dash_lands_in_a_flank() -> void:
 	m.dir = Vector2.DOWN
 	m.length = lane.length * (f.flank_to - f.flank_from)
 	m.position = Vector2.DOWN * lane.length * (f.flank_from + f.flank_to) * 0.5 + Vector2.RIGHT * (lane.width * 0.5 + f.flank_gap + f.band_width * 0.5)
-	for dash: float in HERO_DASH:
+	for dash: float in HERO_DASH:  # 내닫기 끝 미끄러짐까지 (실측 순신 260 → 310px, 약 1.2배)
 		assert_bool(m.contains(Vector2(dash, 250))).override_failure_message("dash %d" % dash).is_true()
+		assert_bool(m.contains(Vector2(dash * 1.2, 250))).override_failure_message("dash+slide %d" % dash).is_true()
 
 
 ## 옆 띠는 주 공격 0.15초 뒤 터진다: 내닫기 무적(0.35초)으로 주 공격을 넘겨도 옆 띠에 내려앉으면 맞는다. 주인이 회복으로 넘어가도 남는다.
@@ -164,3 +165,33 @@ func test_flanks_strike_after_the_lane_hit() -> void:
 	for m: BossMark in marks:
 		if is_instance_valid(m):
 			m.queue_free()
+
+
+## 줄에서 옆 띠로 내닫으면 줄 회피가 아니다 (회피 무적 1초가 늦게 터지는 옆 띠를 덮지 않게): escape_blocked는 내려앉을 자리로 본다.
+## 띠 밖으로 내닫으면 예전처럼 회피.
+func test_dashing_into_a_flank_is_not_an_evade() -> void:
+	var e := _boss(LANE_BOSSES[0])
+	var lane: EnemyAttackData = _lane_attacks(e.data)[0]
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	e.target = p
+	p.global_position = Vector2(0, 250)
+	e.attack.data = lane
+	e.attack.begin_windup(e.global_position, p)
+	var marks := BossMark.spawn(e)
+	assert_bool(e.attack.escape_blocked.is_valid()).is_true()
+	p._dash_start_pos = Vector2(0, 250)
+	p._dash_dir = Vector2.RIGHT  # 바로 옆 → 띠 안에 내려앉음
+	assert_bool(e.attack._into_block(p)).is_true()
+	p._dash_dir = Vector2.UP.rotated(deg_to_rad(40.0))  # 우두머리 쪽으로 비껴 → 띠 앞 빈 곳
+	var land := p._dash_start_pos + p._dash_dir * p.dash_distance
+	assert_bool(marks.any(func(m: BossMark) -> bool: return m.contains(land))).is_false()
+	assert_bool(e.attack._into_block(p)).is_false()
+	e.attack.cancel()
+	e.attack.begin_windup(e.global_position, p)  # 다음 예고는 표시가 다시 넣을 때까지 막힘 없음
+	assert_bool(e.attack.escape_blocked.is_valid()).is_false()
+	for m: BossMark in marks:
+		m.queue_free()

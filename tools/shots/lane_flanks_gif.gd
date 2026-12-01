@@ -72,7 +72,12 @@ func _run() -> void:
 		var img := root.get_texture().get_image()
 		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
-		lines.append("%d %d" % [Time.get_ticks_msec() - t0, hp0 - player.health.current])
+		var mk := 0
+		for c in sp.get_children():
+			if c is BossMark and not (c as BossMark).struck:
+				mk += 1
+		lines.append("%d %d st=%d p=(%d,%d) dash=%s inv=%s marks=%d" % [Time.get_ticks_msec() - t0, hp0 - player.health.current,
+			e.attack.state, player.global_position.x, player.global_position.y, str(player.is_dashing()), str(player.is_invulnerable()), mk])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
