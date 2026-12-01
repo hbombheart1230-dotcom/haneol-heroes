@@ -112,3 +112,67 @@ func test_hero_data_uses_option_b() -> void:
 	assert_float(s.land_gap).is_equal_approx(0.0, 0.001)
 	assert_float(s.land_ring).is_equal_approx(110.0, 0.01)
 	assert_float(s.land_stop).is_equal_approx(0.06, 0.001)
+
+
+## 적 물리를 실제로 굴린다 (끌림 EnemyLaunch·묶임 풀림 EnemyHalt.tick_freeze까지): 실제로 내려앉은 뒤 묶고, 천둥 뒤 묶임이 풀린다.
+func test_real_landing_then_hold_then_release() -> void:
+	await get_tree().physics_frame
+	var e := _enemy_at(Vector2(150, 120))
+	var s := _skill(true, 0.22, 0.0)
+	var run := s.cast(ctx, 0.0)
+	assert_bool(e.launch.active()).is_true()  # 끌리는 중
+	var landed_at := -1.0
+	var hit_at := -1.0
+	var t := 0.0
+	while t < 1.5:
+		t += DT
+		e._physics_process(DT)
+		run.tick(DT)
+		if landed_at < 0.0 and not e.launch.active():
+			landed_at = t
+		if hit_at < 0.0 and run.hits > 0:
+			hit_at = t
+			assert_bool(e.is_frozen()).override_failure_message("천둥 순간엔 묶여 있어야").is_true()
+		if hit_at >= 0.0 and t > hit_at + 0.3:
+			break
+	assert_float(landed_at).is_greater(0.0)
+	assert_float(hit_at).is_greater_equal(landed_at)  # 내려앉은 뒤에 친다
+	assert_float(absf(e.global_position.y)).is_less(s.width * 0.5)  # 길 위로 모였다
+	assert_bool(e.is_frozen()).override_failure_message("묶임이 풀리지 않음").is_false()
+
+
+## 구역 넘기(SkillCaster.cancel_runs → run.cancel): 아직 안 친 천둥·묶기를 버린다 (넘은 뒤 묶거나 치지 않게).
+func test_cancel_before_the_thunder_drops_hold_and_thunder() -> void:
+	await get_tree().physics_frame
+	var e := _enemy_at(Vector2(150, 120))
+	var s := _skill(true, 0.22, 0.0)
+	var run := s.cast(ctx, 0.0)
+	for i in 12:
+		e._physics_process(DT)
+		run.tick(DT)
+	assert_bool(run.cancel()).is_true()
+	assert_bool(run.cancelled).is_true()
+	for i in 60:
+		e._physics_process(DT)
+		run.tick(DT)
+		assert_bool(e.is_frozen()).is_false()
+	assert_int(run.hits).is_equal(0)
+	assert_int(e.health.current).is_equal(e.health.max)
+
+
+## 영웅이 쓰러지면 남은 천둥·묶기를 버린다.
+func test_hero_death_drops_hold_and_thunder() -> void:
+	await get_tree().physics_frame
+	var e := _enemy_at(Vector2(150, 120))
+	var s := _skill(true, 0.22, 0.0)
+	var run := s.cast(ctx, 0.0)
+	for i in 6:
+		e._physics_process(DT)
+		run.tick(DT)
+	player.health.kill()
+	for i in 60:
+		e._physics_process(DT)
+		run.tick(DT)
+		assert_bool(e.is_frozen()).is_false()
+	assert_bool(run.cancelled).is_true()
+	assert_int(run.hits).is_equal(0)

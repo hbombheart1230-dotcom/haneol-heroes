@@ -125,7 +125,21 @@ class TrailRun extends SkillRun:
 		b = p_b
 		left = p_skill.delay
 
+	## 구역 넘기 전 (ZoneHop → SkillCaster.cancel_runs)·영웅이 쓰러지면: 아직 안 친 천둥과 끌린 적 묶기를 버린다
+	## (넘은 뒤 새 구역에서 묶거나 치지 않게, 통합 검토 4f0bb8ab). 이미 친 뒤면 그만둘 것이 없다.
+	func cancel() -> bool:
+		if finished:
+			return false
+		pulled.clear()
+		land_left = -1.0
+		finished = true
+		cancelled = true
+		return true
+
 	func tick(delta: float) -> bool:
+		if not finished and (ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead()):
+			cancel()
+			return finished
 		left -= delta
 		if left > 0.0 or finished:
 			return finished
