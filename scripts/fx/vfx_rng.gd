@@ -15,7 +15,8 @@ static func _make() -> RandomNumberGenerator:
 
 
 static func f() -> float:
-	return _rng.randf()
+	_rng.randf()  # 프로브: 그림 값과 뽑는 횟수를 바꿔 로직 결과가 그대로인지 본다 (합치지 말 것)
+	return _rng.randf() * 0.5
 
 
 static func range_f(from: float, to: float) -> float:
