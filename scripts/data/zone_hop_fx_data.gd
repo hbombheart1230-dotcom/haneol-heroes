@@ -42,6 +42,8 @@ extends Resource
 @export var land_drops: int = 14
 ## 흔들림·멈춤(실제 초, 게임 속도)·진동(ms, 세기) — 약하게.
 @export var land_trauma: float = 0.35
+## 착지 흔들림 상한 (0 이하면 타격 상한 ImpactFeelData.trauma_cap). 넘기는 구역을 깬 뒤라 다른 흔들림과 겹치지 않는다.
+@export var land_trauma_cap: float = 0.0
 @export var land_stop: float = 0.06
 @export var land_stop_scale: float = 0.1
 @export var land_haptic_ms: int = 40

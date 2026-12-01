@@ -24,6 +24,7 @@ func _fresh_install() -> void:
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.tutorial_enabled = true
 	GameSettings.tutorial_done = false
+	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.save_settings()
 
@@ -32,6 +33,7 @@ func _fresh_install() -> void:
 func _relaunch() -> void:
 	GameSettings.tutorial_enabled = true
 	GameSettings.tutorial_done = false
+	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.load_settings()
 
@@ -40,6 +42,7 @@ func _relaunch() -> void:
 func _relaunch_keep_seen() -> void:
 	GameSettings.tutorial_enabled = true
 	GameSettings.tutorial_done = false
+	GameSettings.coach_seen = true  # 조작 안내 화면이 시험 입력을 막지 않게
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.load_settings()
 

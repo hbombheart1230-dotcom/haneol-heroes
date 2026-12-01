@@ -32,9 +32,13 @@ func test_data_is_attached_and_readable_on_dark_decks() -> void:
 	assert_object(d.splash_vfx).is_not_null()
 	assert_bool(d.land_sfx.has("gugak_buk")).is_true()  # 국악 한 타는 북 (꽹과리 아님)
 	# 착지 L3 (사용자 결정 2026-12-01 "넘어갈 때 밋밋 — 충격파·카메라 흔들기"): 11-27의 '약하게'(≤0.4·≤0.08)를 바꿈.
-	# 그래도 끝없이 세지지 않게 상한은 둔다 (마무리 흔들림 상한 trauma_cap 0.55, 멈춤은 이름 붙은 순간 0.12).
-	assert_float(d.land_trauma).is_less_equal(0.55)
-	assert_float(d.land_stop).is_less_equal(0.12)
+	# 시험판 10 "지도 넘어가는 연출 없는데" → 사용자 A안 (2026-12-01): 흔들림 0.7·멈춤 0.16·줌 1.3, 한지색 밝은 충격 (어두운 갑판에서 먹 충격이 안 보였다).
+	# 그래도 끝없이 세지지 않게 상한은 둔다.
+	assert_float(d.land_trauma).is_less_equal(0.7)
+	assert_float(d.land_trauma_cap).is_less_equal(0.7)
+	assert_float(d.land_stop).is_less_equal(0.16)
+	assert_float(d.land_zoom_punch).is_less_equal(1.3)
+	assert_float(d.land_shock_vfx.color.get_luminance()).is_greater(0.7)  # 먹색 충격은 어두운 갑판에 묻힌다
 
 
 func test_takeoff_air_and_land_fire() -> void:

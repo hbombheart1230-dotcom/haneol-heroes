@@ -8,6 +8,7 @@ first_delay = 3.0
 every = 7.0
 beats = 3
 beat_gap = 0.5
+solo_after = 8.0
 radius = 900.0
 max_joiners = 0
 pounce_impulse = 380.0

@@ -17,6 +17,7 @@ static func connect_run(m: Node) -> void:
 		m.hero_lines = HeroLineView.attach(m)  # 영웅 머리 위 한 줄 대사
 		HomeSummonButton.attach(m)  # 원정 전장: 주인 영웅 부르기 단추
 		SynergyBanner.attach(hud)  # 강화 패 짝이 맞은 순간 위쪽 띠
+		m.coach_screen = CoachScreen.attach(hud, m.get_node_or_null("TouchController") as TouchController)  # 조작 안내 화면 (처음 한 번)
 		FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
 		_connect_tips(m)
 	if player and player.health:

@@ -50,6 +50,7 @@ var pick_by_range: bool = false
 var start_check: Callable
 ## 참이면 지금은 스스로 예고를 시작하지 않는다 (박자 맞춰 쏘는 정예: 북잡이가 북 치는 동안, DrumVolley.strike가 겨눔을 연다).
 ## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
+## 이어치기 다음 타(_chained)는 붙잡지 않는다: 박자 한 번에 묶음 전체 (철포 대장 3연발, 메인 결정 2026-12-01).
 var beat_hold: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
@@ -69,6 +70,11 @@ var lead_k: float = 0.0
 var lead_max: float = 0.0
 ## 이 예고 길이(초)보다 짧은 공격에는 앞질러 조준을 걸지 않는다 (0 = 모두, EnemyAIData.lead_aim_min_windup).
 var lead_min_windup: float = 0.0
+## 접근 중 공격 준비 (EnemyAIData.walkup_*): 사거리 밖 이만큼(px)까지 걸으며 예고를 시작할 수 있다. 0 = 끔.
+var walkup_bonus: float = 0.0
+var walkup_slam: bool = false
+## 이번 예고 동안 다가갈 거리(px): 예고 시간 동안 같은 속도로 걷는다 (EnemySteer.busy).
+var walkup_px: float = 0.0
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -79,6 +85,11 @@ func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
 ## 이어치기 다음 타 차례인지 (READY여도 조합이 안 끝났다 — BossFrenzy가 공격 목록 갈아 끼우기를 기다린다).
 func is_chaining() -> bool:
 	return _chained
+
+
+## 마지막 타(예고 끝) 뒤 지난 초 (DrumVolley: 박자를 놓친 철포 대장이 혼자 쏠 때).
+func since_strike() -> float:
+	return _since_strike
 
 
 func set_patterns(p_patterns: Array) -> void:
@@ -112,6 +123,13 @@ func is_busy() -> bool:
 ## 0~1 회복 진행률 (회복 중이 아니면 0). 공격 동작의 맞닿은 뒤 프레임을 고른다.
 func recover_ratio() -> float:
 	return clampf(1.0 - _timer / maxf(_recover_total, 0.001), 0.0, 1.0) if state == State.RECOVER else 0.0
+
+
+## 이 공격에 쓰는 접근 거리(px): 사격은 없고, 땅 내려치기(SLAM)는 walkup_slam이 켜졌을 때만.
+func _walkup() -> float:
+	if is_shoot() or (data.kind == EnemyAttackData.Kind.SLAM and not walkup_slam):
+		return 0.0
+	return walkup_bonus
 
 
 ## 예고가 끝나기까지 남은 시간(초, 예고 중이 아니면 INF).
@@ -151,8 +169,10 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if lead_k > 0.0 and not is_shoot() and data.windup >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
 		target_point += (player.velocity * data.windup * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
+	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
 	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
+	aim_origin += aim_dir * walkup_px  # 걸어 도착할 자리부터 예고가 뜬다
 	_evaded = false
 	_was_inside = contains(player.global_position)
 	return true
@@ -169,9 +189,9 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 	match state:
 		State.READY:
 			if player and not player.is_dead() and _cooldown <= 0.0 and hold_left <= 0.0 \
-					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range) \
+					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
-					and (not beat_hold.is_valid() or not bool(beat_hold.call())) \
+					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
 					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
 				begin_windup(self_pos, player)
 		State.WINDUP:

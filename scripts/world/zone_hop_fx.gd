@@ -67,7 +67,7 @@ func land(pos: Vector2, dir: Vector2, tree: SceneTree) -> void:
 	if data.land_vfx:
 		Feedback.vfx_burst(data.land_vfx, pos, Vector2.UP)
 	if data.land_trauma > 0.0:
-		fb.add_trauma(ImpactFx.capped_trauma(fb.trauma, data.land_trauma, fb.feel.impact_data().trauma_cap), dir)
+		fb.add_trauma(ImpactFx.capped_trauma(fb.trauma, data.land_trauma, data.land_trauma_cap if data.land_trauma_cap > 0.0 else fb.feel.impact_data().trauma_cap), dir)
 	if data.land_stop > 0.0 and tree and (fb.player == null or SkillCaster.hit_stop_on_for(tree, fb.player)):  # 멈춤 끔(설정·시뮬)이면 안 멈춤
 		GameTime.stop(tree, data.land_stop, data.land_stop_scale, 0.0, true)  # 착지 = 이름 붙은 순간 (묶지 않음)
 	fb.haptic(data.land_haptic_ms, data.land_haptic_amp)
