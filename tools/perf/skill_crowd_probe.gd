@@ -17,6 +17,9 @@ func _run() -> void:
 	var n := int(a[0]) if a.size() > 0 else 28
 	var heroes := (a[1] if a.size() > 1 else "gwanggaeto,sejong,shin_saimdang,yi_sun_sin").split(",")
 	for hero in heroes:
+		GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()  # 저장된 설정(마지막 영웅)에 덮이지 않게
+		ShotStage.skip_menus(&"hansan_1592", StringName(hero))
+		GameSettings.save_settings(GameSettings.settings_path)
 		var main: Node = await ShotStage.open(self, &"hansan_1592", StringName(hero))
 		await _wait(1.0)
 		var player := main.get_node("Player") as Player
