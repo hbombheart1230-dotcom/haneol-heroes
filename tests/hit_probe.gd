@@ -39,6 +39,35 @@ static var cur: String = ""
 static var hits := {}  # 이름 → {n, big, frac_sum, frac_max, blocked, swing}
 static var heals := {}  # 출처 → 합
 static var seen := {}  # 이름 → [본 예고, 놓친 예고]
+## 회피 기록 (매화 비교 판): 마지막 회피가 큰 한 방 대상 공격이었나, 그 시각.
+static var evade_big: bool = false
+static var evade_at: float = -99.0
+## 매화 마지막 회복 시각 (쉬는 시간 비교 판).
+static var plum_at: float = -99.0
+
+
+static func is_big(a: EnemyAttack) -> bool:
+	return a != null and a.hit_damage.is_valid() and a.data != null and a.data.kind != EnemyAttackData.Kind.SHOOT 		and int(a.data.get_meta(&"damage_base", a.data.damage)) >= BigHit.DATA.min_damage
+
+
+static func evaded(big: bool) -> void:
+	evade_big = big
+	evade_at = EnemyAttack.now_sec()
+
+
+## 매화 회복량 (비교 판 스위치): HH_PLUM_HEAL 기본·HH_PLUM_CARD 패 한 장 몫·HH_PLUM_CD 쉬는 시간·HH_PLUM_BIG_ONLY 큰 공격 회피 뒤만.
+static func plum_amount(heal: int) -> int:
+	var cards := maxi(roundi((heal - 10) / 8.0), 0)
+	var base := int(OS.get_environment("HH_PLUM_HEAL")) if OS.get_environment("HH_PLUM_HEAL") != "" else 10
+	var card := int(OS.get_environment("HH_PLUM_CARD")) if OS.get_environment("HH_PLUM_CARD") != "" else 8
+	var now := EnemyAttack.now_sec()
+	if OS.get_environment("HH_PLUM_BIG_ONLY") == "1" and not (evade_big and now >= evade_at and now - evade_at <= 1.2):
+		return 0
+	var cd := float(OS.get_environment("HH_PLUM_CD")) if OS.get_environment("HH_PLUM_CD") != "" else 0.0
+	if cd > 0.0 and now >= plum_at and now - plum_at < cd:  # 판마다 시계가 다시 시작하면 (now < plum_at) 막지 않음
+		return 0
+	plum_at = now
+	return base + card * cards
 static var killers := {}  # 마지막 한 방 "이름 %" → 수
 ## 영웅 쪽 원인 (사임당 가리기): 지금 치는 기술 (풀벌레·화폭, 없으면 다른 것).
 static var src: String = ""

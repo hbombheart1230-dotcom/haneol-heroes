@@ -35,12 +35,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			Callable(), func(en: Enemy) -> float: return travel * clampf(en.global_position.distance_to(center) / r, 0.0, 1.0))
 		hits = targets.size()
 	var h := ctx.player.health
-	var hv := int(OS.get_environment("HH_PLUM_HEAL")) if OS.get_environment("HH_PLUM_HEAL") != "" else heal  # 탐침 비교 판: 기본 회복만 바꿈 (패 +8은 heal에 이미 더해져 있으니 그 차이만큼)
-	if OS.get_environment("HH_PLUM_HEAL") != "":
-		hv = heal - 10 + hv
+	var hv := HitProbe.plum_amount(heal)  # 탐침 비교 판 (스위치가 없으면 heal 그대로)
 	if h and h.is_alive() and hv > 0:
 		var hb := h.current
 		h.current = mini(h.current + hv, h.max)
+		HitProbe.heal("plum_n", 1 if h.current > hb else 0)
 		HitProbe.heal("plum", h.current - hb)  # 탐침: 반격(회피 직후 매화) 회복
 	if petal_time > 0.0:
 		var z := DamageZone.new()

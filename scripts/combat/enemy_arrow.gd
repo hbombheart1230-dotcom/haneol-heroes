@@ -55,6 +55,7 @@ func step(delta: float) -> bool:
 		if target.is_dashing():
 			if not evaded:
 				evaded = true
+				HitProbe.evaded(false)  # 탐침
 				target.register_evade()
 		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage, &"arrow"):
 			VolleyBeat.note_hit(volley_key)

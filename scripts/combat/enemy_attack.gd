@@ -245,6 +245,7 @@ func _check_escape(player: Player) -> void:
 	var inside := contains(player.global_position)
 	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))) 			and not _into_block(player):
 		_evaded = true
+		HitProbe.evaded(HitProbe.is_big(self))  # 탐침
 		player.register_evade()
 	_was_inside = inside
 
@@ -262,9 +263,11 @@ func strike(player: Player) -> Result:
 		return Result.EVADED
 	var inside := contains(player.global_position)
 	if inside and player.is_dashing():
+		HitProbe.evaded(HitProbe.is_big(self))  # 탐침
 		player.register_evade()
 		return Result.EVADED
 	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()) and not _into_block(player):
+		HitProbe.evaded(HitProbe.is_big(self))  # 탐침
 		player.register_evade()
 		return Result.EVADED
 	if inside:

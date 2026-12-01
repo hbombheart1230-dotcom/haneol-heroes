@@ -198,6 +198,7 @@ func _check_escape() -> void:
 	var inside := contains(player.global_position)
 	if _was_inside and not inside and (player.is_dashing() or player.dashed_within(EnemyAttack.escape_window)):
 		_evaded = true
+		HitProbe.evaded(damage >= roundi(player.health.max * 0.25))  # 탐침
 		player.register_evade()
 	_was_inside = inside
 
@@ -213,6 +214,7 @@ func _strike() -> void:
 	if not contains(player.global_position):
 		return
 	if player.is_dashing():
+		HitProbe.evaded(damage >= roundi(player.health.max * 0.25))  # 탐침
 		player.register_evade()
 		return
 	HitProbe.cur = "%s mark" % (source.data.id if is_instance_valid(source) and source.data else &"?")  # 탐침
