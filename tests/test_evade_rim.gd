@@ -45,7 +45,7 @@ func test_rim_only_after_evade_and_fades() -> void:
 	assert_float(r.strength()).is_equal(0.0)
 
 
-## 피격 무적(붉은 깜빡임)에는 금빛 테두리가 없다.
+## 피격 무적(흰 깜빡임)에는 금빛 테두리가 없다.
 func test_hurt_invuln_has_no_rim() -> void:
 	var p := _player()
 	var r := _rim(p)

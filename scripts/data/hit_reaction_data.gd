@@ -80,7 +80,7 @@ func blinks() -> bool:
 	return hit_flash_style == 0 or hit_flash_style == 3
 
 @export_group("영웅 피격")
-## 맞은 순간 붉은 번쩍임 시간(초)과 색 (스프라이트 modulate).
+## 맞은 순간 흰 번쩍임 시간(초)과 색 (스프라이트 modulate).
 @export var hero_flash_time: float = 0.1
 @export var hero_flash_color: Color = Color(1.6, 1.6, 1.6)  # 흰 번쩍 (2026-12-02 사용자: 빨강은 적 예고 전용)
 ## 맞는 동작을 보여 주는 시간(초).
