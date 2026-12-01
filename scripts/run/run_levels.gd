@@ -82,7 +82,17 @@ func consume() -> void:
 static func _heal(p: Player, ratio: float) -> void:
 	if p == null or p.health == null or ratio <= 0.0 or p.is_dead():
 		return
-	var n := maxi(roundi(p.health.max * ratio), 1)
+	heal_by(p, maxi(roundi(p.health.max * ratio), 1), true)
+
+
+## 영웅 회복 공통 (경지 오름·사임당 매화): Health.heal을 거쳐 (회복 신호·셈이 함께) 초록 숫자로 보인다.
+## always_show = false면 실제로 채운 것이 있을 때만 숫자 (가득 찬 채 자주 쓰는 회복). 반환: 실제로 채운 양.
+static func heal_by(p: Player, n: int, always_show: bool = false) -> int:
+	if p == null or p.health == null or n <= 0 or p.is_dead():
+		return 0
+	var before := p.health.current
 	p.health.heal(n)
-	if Feedback.instance and Feedback.instance.fx:
-		Feedback.instance.fx.add_label(p.global_position + Vector2(0, -90), "+%d" % n, Color(0.45, 0.9, 0.5))
+	var got := p.health.current - before
+	if (always_show or got > 0) and Feedback.instance and Feedback.instance.fx:
+		Feedback.instance.fx.add_label(p.global_position + Vector2(0, -90), "+%d" % (n if always_show else got), Color(0.45, 0.9, 0.5))
+	return got

@@ -34,9 +34,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, false, beat_sfx,
 			Callable(), func(en: Enemy) -> float: return travel * clampf(en.global_position.distance_to(center) / r, 0.0, 1.0))
 		hits = targets.size()
-	var h := ctx.player.health
-	if h and h.is_alive() and heal > 0:
-		h.current = mini(h.current + heal, h.max)
+	if heal > 0:  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
+		RunLevels.heal_by(ctx.player, heal)
 	if petal_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx

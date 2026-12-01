@@ -201,3 +201,7 @@ func test_plum_blossom_heals_and_hits() -> void:
 	assert_int(player.health.current).is_equal(40 + s.heal)
 	_rake_out()  # 꽃잎 여러 번 (BeatHits), 총 피해는 그대로
 	assert_int(e.health.current).is_equal(e.health.max - s.damage)
+	var healed: Array = []
+	player.health.healed.connect(func(_en: Node, _t: int, _a: int, _i: int, _m: float, applied: int) -> void: healed.append(applied))
+	s.cast(ctx, 0.0)
+	assert_array(healed).is_equal([s.heal])  # Health.heal을 거친다 (회복 신호 — 셈·연출이 함께)
