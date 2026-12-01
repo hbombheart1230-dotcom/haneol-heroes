@@ -75,9 +75,21 @@ func run_waves(limit: float = 300.0) -> Dictionary:
 	spawner.child_entered_tree.connect(func(n: Node) -> void:
 		if n is SpawnWarning and obstacles.blocks(spawner.global_position + (n as Node2D).position, 0.0):
 			res["blocked"] += 1)
-	spawner.elite_spawned.connect(func(e: Enemy) -> void:  # 중간 보스(정예) 등장 시각과 싸운 시간
-		res["mid_at"] = snappedf(_t - t0, 0.1)
-		e.killed.connect(func(_e: Enemy) -> void: res["mid_time"] = snappedf(_t - t0 - res["mid_at"], 0.1)))
+	# 중간 우두머리(정예) 첫 등장 시각과 싸운 시간 = 무리 중 하나라도 살아 있던 시간의 합 (2026-12-01: 전엔 나올 때마다 mid_at을
+	# 덮어써 셋(한산 정예·조총 대장·북잡이) 중 마지막 하나의 싸움만 쟀다 — test_stage_sim이 "중간 우두머리 싸움을 뺀다"고 적은 뜻대로).
+	var mid := {"alive": 0, "open": 0.0, "sum": 0.0}
+	spawner.elite_spawned.connect(func(e: Enemy) -> void:
+		var now := _t - t0
+		if res["mid_at"] < 0.0:
+			res["mid_at"] = snappedf(now, 0.1)
+		if mid["alive"] == 0:
+			mid["open"] = now
+		mid["alive"] += 1
+		e.killed.connect(func(_e: Enemy) -> void:
+			mid["alive"] -= 1
+			if mid["alive"] == 0:
+				mid["sum"] += _t - t0 - mid["open"]
+				res["mid_time"] = snappedf(mid["sum"], 0.1)))
 	var tap_t := 0.0
 	var stall := 0.0
 	var ctr := SimCounters.new()  # B6 칸: 제어 시간, 처치 사이 최장
