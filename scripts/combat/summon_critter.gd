@@ -38,6 +38,8 @@ var swat_max: int = 0
 ## 우두머리급이 공격할 때마다 몸 둘레에서 털어 낼 수 (CritterSkill.boss_shake_max)와 몸 반경 밖 여유(px).
 var shake_max: int = 0
 var shake_margin: float = 40.0
+## 공격과 상관없이 우두머리급이 몸을 터는 간격(초, 0 = 끔, CritterSkill.boss_shake_every). CritterSwat.tick이 읽는다.
+var shake_every: float = 0.0
 ## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐).
 var swat_vfx: SkillVfxData
 ## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.

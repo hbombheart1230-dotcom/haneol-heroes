@@ -99,6 +99,7 @@ spread_targets = true
 boss_bite_scale = 0.5
 boss_swat_max = 3
 boss_shake_max = 2
+boss_shake_every = 1.5
 swat_vfx = ExtResource("vfx_swat")
 extra_bites = 4
 max_alive = 4
