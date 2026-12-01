@@ -53,6 +53,8 @@ const PATH := "res://data/feel/walk_charge.tres"
 @export var pip_glow: Color = Color(0.55, 0.78, 1.0, 0.35)
 @export var pip_edge: Color = Color(0.9, 0.96, 1.0, 0.95)
 @export var pip_flash: float = 0.4
+## 칸이 모두 파랑일 때 백스텝이 칸을 쓰면 그 파란 칸이 빠지는 시간(초): 파랑이 오그라들며 흩어진다 (조용히 없어지지 않게).
+@export var pip_lost: float = 0.45
 
 @export_group("붓 획 꼬리")
 ## 바닥 꼬리를 그릴지 (사용자 2026-12-01 시험판 10 "그 원 지워, 방해돼": 끔 — 기술 효과를 가렸다). 기운 셈·센 한 방은 그대로.

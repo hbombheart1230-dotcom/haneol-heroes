@@ -192,3 +192,27 @@ func test_blue_pips_give_long_dashes_then_plain() -> void:
 			b.global_position += b.compute_velocity(DT) * DT
 	assert_int(longs[0]).is_equal(n)
 	assert_int(s.walk.stacks).is_equal(0)
+
+
+## 백스텝(보통 내닫기)은 노란 칸부터: 파란 칸은 남는다. 칸이 모두 파랑일 때만 하나가 비고, 빈 것을 알린다 (사용자 2026-12-01).
+func test_plain_dash_uses_yellow_first_and_all_blue_loses_one_visibly() -> void:
+	var w := WalkCharge.new()
+	var losses := [0]
+	w.lost.connect(func() -> void: losses[0] += 1)
+	w.stacks = 1
+	w.tick(DT, Vector2.ZERO, 380.0, true, 2)  # 찬 칸 3 → 2 (노란 칸을 씀)
+	assert_int(w.stacks).is_equal(1)
+	assert_int(losses[0]).is_equal(0)
+	w.stacks = 2
+	w.tick(DT, Vector2.ZERO, 380.0, true, 1)  # 모두 파랑(2/2) → 1: 파란 칸 하나가 빈다
+	assert_int(w.stacks).is_equal(1)
+	assert_int(losses[0]).is_equal(1)
+	assert_int(w.lost_at).is_equal(1)  # 빈 칸 자리 (찬 칸 1개 다음)
+	assert_float(w.since_lost).is_equal(0.0)
+	var c: Band = auto_free(Band.new())
+	c.size = Vector2(720, 680)
+	c.w = w
+	add_child(c)
+	await get_tree().process_frame  # 빠지는 모양 그리기 오류 없음
+	w.tick(w.data.pip_lost + 0.01, Vector2.ZERO, 380.0, true, 1)
+	assert_bool(w.since_lost >= w.data.pip_lost).is_true()

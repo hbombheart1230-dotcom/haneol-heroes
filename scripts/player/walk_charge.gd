@@ -10,6 +10,8 @@ extends RefCounted
 ## 읽는 길: SkillCaster.dash_auto.walk (영웅의 SkillCaster 노드).
 signal filled
 signal spent_full
+## 파란 칸이 긴 내닫기 없이 비었다 (칸이 모두 파랑일 때 백스텝 등 보통 내닫기가 칸을 씀): 그 칸이 비는 것을 그린다.
+signal lost
 ## 긴 내닫기 시작(자리·방향)·끝(시작 자리·끝 자리): LongDashFx가 멈춤·소리·자국을 낸다.
 signal long_started(at: Vector2, dir: Vector2)
 signal long_ended(from: Vector2, to: Vector2)
@@ -25,6 +27,9 @@ var dir := Vector2.RIGHT
 var long_dash := false
 ## 마지막으로 칸이 파랑으로 바뀐 뒤 흐른 시간(초): 그 칸 반짝.
 var since_full: float = 99.0
+## 마지막으로 파란 칸이 그냥 빈 뒤 흐른 시간(초)과 그 칸 자리 (WalkBandDrawer가 빠지는 모양을 그림).
+var since_lost: float = 99.0
+var lost_at: int = -1
 var _long_from := Vector2.ZERO
 
 
@@ -44,7 +49,14 @@ func tick(delta: float, vel: Vector2, top: float, dashing: bool, charges: int = 
 		stacks = 0
 		return
 	since_full += delta
-	stacks = mini(stacks, maxi(charges, 0))
+	since_lost += delta
+	# 보통 내닫기(백스텝)는 노란 칸부터 쓴다: 파란 칸은 찬 칸의 오른쪽 끝이 아니라 남은 찬 칸 안에 그대로 (사용자 2026-12-01).
+	# 칸이 모두 파랑일 때만 파란 칸 하나가 빈다 — 조용히 없어지지 않게 그 칸 자리를 알린다.
+	if stacks > maxi(charges, 0):
+		stacks = maxi(charges, 0)
+		since_lost = 0.0
+		lost_at = stacks
+		lost.emit()
 	if dashing:
 		return
 	if vel.length() > 1.0:
@@ -70,6 +82,7 @@ func reset_all() -> void:
 	reset()
 	stacks = 0
 	since_full = 99.0
+	since_lost = 99.0
 
 
 ## 지금 내닫기의 내닫아 치기 피해 배율 (긴 내닫기면 damage_mult, 아니면 1).

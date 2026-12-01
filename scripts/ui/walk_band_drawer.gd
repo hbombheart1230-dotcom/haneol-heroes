@@ -28,6 +28,11 @@ static func draw(c: CanvasItem, first: Vector2, n: int, charges: int, step: floa
 		if j == blue - 1 and w.since_full < d.pip_flash:  # 막 바뀐 칸(파랑 줄의 왼쪽 끝)만 한 번 반짝
 			var t := w.since_full / maxf(d.pip_flash, 0.01)
 			c.draw_circle(at, r * (1.0 + 1.2 * t), Color(0.9, 0.96, 1.0, 0.8 * (1.0 - t)))
+	if w.since_lost < d.pip_lost and w.lost_at >= 0 and w.lost_at < n:  # 그냥 빈 파란 칸: 오그라들며 옅어지고 겹 테두리가 퍼져 흩어짐
+		var u := w.since_lost / maxf(d.pip_lost, 0.01)
+		var at := first + Vector2(step * w.lost_at, 0)
+		c.draw_circle(at, r * 0.82 * (1.0 - u), Color(d.pip_blue, 1.0 - u))
+		c.draw_arc(at, r * (0.95 + 0.9 * u), 0.0, TAU, 28, Color(d.pip_edge, d.pip_edge.a * (1.0 - u)), 2.5, true)
 
 
 ## 두 점을 잇는 알약 모양 둘레 (위 가운데에서 시계 방향으로 한 바퀴).
