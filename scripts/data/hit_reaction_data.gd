@@ -82,7 +82,7 @@ func blinks() -> bool:
 @export_group("영웅 피격")
 ## 맞은 순간 붉은 번쩍임 시간(초)과 색 (스프라이트 modulate).
 @export var hero_flash_time: float = 0.1
-@export var hero_flash_color: Color = Color(1.5, 0.45, 0.4)
+@export var hero_flash_color: Color = Color(1.6, 1.6, 1.6)  # 흰 번쩍 (2026-12-02 사용자: 빨강은 적 예고 전용)
 ## 맞는 동작을 보여 주는 시간(초).
 @export var hero_hit_anim_time: float = 0.25
 ## 무적 동안 깜빡임: 초당 켜고 끄기 횟수와 꺼질 때 투명도.
