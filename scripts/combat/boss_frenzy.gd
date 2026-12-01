@@ -45,6 +45,13 @@ static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 	e.attack.set_patterns(tune(now, d))
 	if d.enter_hold > 0.0:
 		e.attack.hold(d.enter_hold)
+	_roar(e, d)
+
+
+## 광폭 채우기 외침 시작 (광폭 공격 목록이 걸리는 순간 한 번 — _swap이나 단계 넘김이 대신 건 phase_swapped).
+static func _roar(e: Enemy, d: BossFrenzyData) -> void:
+	var sp := e.get_parent() as EnemySpawner
+	BossFrenzyRoar.start(e, d, sp.difficulty_level if sp else 0)
 
 
 ## 매 프레임 (BossStaging._physics_process): 켜질 때 예고·회복 중이라 미룬 갈아 끼우기를 READY가 되면 한다.
@@ -67,6 +74,9 @@ static func tick(e: Enemy) -> void:
 static func phase_swapped(e: Enemy) -> void:
 	if e.has_meta(PENDING):
 		e.remove_meta(PENDING)
+		var d := data_of(e)
+		if d:
+			_roar(e, d)  # 단계가 광폭 사본을 걸었다: 외침·채우기는 여기서
 
 
 ## 공격 목록 사본: 쿨타임·회복·예고를 줄이고 (예고는 windup_min까지), chain_once면 근접 공격에 같은 공격 한 번 더.

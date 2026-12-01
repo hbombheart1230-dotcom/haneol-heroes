@@ -48,7 +48,7 @@ func test_dodging_and_punishing_wins() -> void:
 	var rs: Array = await _trials("dodge", BossSim.Bot.DODGE)
 	assert_int(_count(rs, "won")).is_equal(SEEDS.size())
 	for r: Dictionary in rs:
-		assert_float(r["time"]).is_between(20.0, 70.0)  # 성장한 순신: 씨앗마다 고른 패가 달라 흔들림 (실측 23~57초, 평균 목표는 test_boss_balance_sim)
+		assert_float(r["time"]).is_between(20.0, 75.0)  # 성장한 순신: 씨앗마다 고른 패가 달라 흔들림 (광폭 채우기 +35%p 뒤 실측 62~75초 — 사용자 결정 2026-12-01, 평균 목표는 test_boss_balance_sim)
 		var w: Array = r["struck"]  # 끊긴 예고(경직)는 다시 낼 수 있다: 실제로 친 차례만 본다
 		for i in range(1, w.size()):
 			var prev: EnemyAttackData = w[i - 1]

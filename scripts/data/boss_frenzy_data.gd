@@ -42,3 +42,16 @@ extends Resource
 @export var swarm_max: int = 5
 ## 무리는 영웅에게서 이 거리 띠(px) 무작위 각도에 (벽·바위 밖 safe_point).
 @export var swarm_dist: Vector2 = Vector2(300, 440)
+@export_group("광폭 채우기 (시험판 10 \"광폭하고 피통 채워, 중간 보스도 소환하고\")")
+## 광폭이 시작될 때 (공격 목록을 갈아 끼우는 순간) 외침 heal_time초: 그동안 무적(phase_invuln — 막대가 금빛으로 맥박)이고
+## 기절·휘청이 걸리지 않으며, 체력을 최대의 heal_frac만큼 고르게 다시 채운다 (25% → 60%). 0이면 채우지 않음.
+@export var heal_frac: float = 0.0
+@export var heal_time: float = 1.2
+## 외침 때 큰 붓 글씨 크기 (label, 먹빛 대신 금빛).
+@export var roar_label_size: int = 64
+## 외침이 끝나면 그 전장의 중간 우두머리(생성기 elite_data)를 공용 부르기 줄로 부른다. 난이도 단계마다 수 (보통·어려움·지옥…, 끝 값이 그 위).
+## 둘째부터는 체력이 elite_next_hp 아래로 내려가면 (채운 뒤 다시).
+@export var elite_by_level: PackedInt32Array = PackedInt32Array()
+@export var elite_next_hp: float = 0.3
+## 어려움 이상 (난이도 단계 1+) 광폭 중 부르기 간격 (0이면 summon_every 그대로).
+@export var summon_every_hard: float = 0.0

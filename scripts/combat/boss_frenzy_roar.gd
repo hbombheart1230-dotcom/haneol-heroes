@@ -1,0 +1,110 @@
+class_name BossFrenzyRoar
+extends RefCounted
+## 광폭 채우기 (BossFrenzyData.heal_* · elite_*, 사용자 시험판 10 "광폭하고 피통 채워, 중간 보스도 소환하고"):
+## 광폭 공격 목록을 갈아 끼우는 순간(BossFrenzy._swap) 외침 heal_time초 — 무적(막대 금빛 맥박)·기절 안 걸림, 체력을
+## 최대의 heal_frac만큼 고르게 다시 채우고 큰 금빛 '광폭' 글. 외침이 끝나면 그 전장의 중간 우두머리를 공용 부르기 줄로
+## (난이도마다 수, 둘째부터는 체력 elite_next_hp 아래). BossStaging이 매 프레임 tick — 광폭(boss_feel.frenzy)은 boss_feel이 있는
+## 우두머리에만 있고 그런 우두머리는 늘 BossStaging이 붙는다 (spawn_boss·spawn_elite). 없으면 외침 표시가 안 풀리니 붙여야 한다.
+
+const ROAR := &"frenzy_roar"
+## 이미 부른 정예 수 / 이 우두머리가 부를 정예 수.
+const CALLED := &"frenzy_elites_called"
+const WANT := &"frenzy_elites_want"
+## 광폭이 부른 정예 표시: 죽어도 중간 우두머리 처치 연출(다른 적 쓰러뜨리기·물결 끝)을 하지 않는다 (BossStaging._on_mid_killed).
+const SUMMONED := &"frenzy_summoned_elite"
+
+
+static func roaring(e: Enemy) -> bool:
+	return is_instance_valid(e) and e.has_meta(ROAR)
+
+
+## 광폭 시작 (BossFrenzy._swap, READY에서): 외침·채우기 시작.
+static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
+	var want := 0
+	if not d.elite_by_level.is_empty():
+		want = d.elite_by_level[clampi(level, 0, d.elite_by_level.size() - 1)]
+	e.set_meta(WANT, want)
+	e.set_meta(CALLED, 0)
+	if d.heal_frac <= 0.0 or d.heal_time <= 0.0:
+		_call_elite(e, d)  # 채우기 없이 바로 첫 정예
+		return
+	e.set_meta(ROAR, {"left": d.heal_time, "per_s": d.heal_frac * e.health.max / d.heal_time, "acc": 0.0})
+	e.phase_invuln = maxf(e.phase_invuln, d.heal_time)
+	e._stun_left = 0.0  # 외침은 기절을 털어 낸다
+	if e.attack:
+		e.attack.hold(d.heal_time + d.enter_hold)
+	var feel := e.data.boss_feel if e.data else null
+	if feel and feel.phase_anim != &"":
+		EnemySprite.show_pose(e, feel.phase_anim, d.heal_time)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"gugak_kill", 0.0)  # 북·징 (파일이 있을 때만)
+		fb.add_trauma(fb.feel.poise_trauma)
+		if fb.fx and d.label != "":
+			fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.6), d.label, Ink.GOLD, d.roar_label_size, 2.0)
+	var aura := e.get_node_or_null(^"BossFrenzyAura") as BossFrenzyAura
+	if aura:
+		aura.flare(d.heal_time)
+
+
+## 매 프레임: 외침 중이면 채우고, 끝나면 첫 정예. 그 뒤 둘째부터는 체력 문턱 아래에서.
+static func tick(e: Enemy, delta: float) -> void:
+	if not is_instance_valid(e) or e.health == null:
+		return
+	var d := BossFrenzy.data_of(e)
+	if d == null:
+		return
+	if e.health.is_dead():
+		if e.has_meta(ROAR):
+			e.remove_meta(ROAR)
+		return
+	if e.has_meta(ROAR):
+		var r: Dictionary = e.get_meta(ROAR)
+		var step := minf(delta, float(r["left"]))
+		r["acc"] = float(r["acc"]) + float(r["per_s"]) * step
+		var whole := int(r["acc"])
+		if whole > 0:
+			r["acc"] = float(r["acc"]) - whole
+			e.health.heal(whole, 0, 1.0, HealthActionType.Enum.MEDICINE)  # NONE·KINETIC에는 받는 피해 배율(무적이면 ×0, EnemyDamage.update_mult)이 걸려 채우기가 0이 된다
+		r["left"] = float(r["left"]) - delta
+		if float(r["left"]) <= 0.0:
+			e.remove_meta(ROAR)
+			_call_elite(e, d)
+		return
+	var called: int = e.get_meta(CALLED, -1)
+	if called >= 1 and called < int(e.get_meta(WANT, 0)) and e.health.percent() <= d.elite_next_hp:
+		_call_elite(e, d)
+
+
+## 정예 하나를 공용 부르기 줄에 (BossCalls·광폭 부르기와 같은 줄, 차례에 다시 본다).
+static func _call_elite(e: Enemy, d: BossFrenzyData) -> void:
+	var called: int = e.get_meta(CALLED, 0)
+	if called >= int(e.get_meta(WANT, 0)):
+		return
+	e.set_meta(CALLED, called + 1)
+	var sp := e.get_parent() as EnemySpawner
+	if sp == null or sp.elite_data == null:
+		return
+	var gen := sp.zone_gen
+	var who: WeakRef = weakref(e)
+	CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, gen))
+
+
+## 줄 차례: 부른 우두머리·판·구역이 그대로면 정예를 우두머리 곁(영웅 반대쪽)에 세운다. 무적·처치 연출·강화 고르기 중이면 미룸.
+static func _turn(boss: Enemy, sp: EnemySpawner, gen: int) -> bool:
+	if not is_instance_valid(sp) or not sp.is_inside_tree():
+		return true
+	if boss == null or not is_instance_valid(boss) or boss.health.is_dead() or not sp.active \
+			or BossCalls._player_down(sp) or sp.zone_gen != gen:
+		return true
+	if boss.phase_invuln > 0.0 or sp.finale_playing() or BossCalls._choosing(sp):
+		return false
+	var hero := sp.target.global_position if sp.target else boss.global_position + Vector2.DOWN
+	var back := (boss.global_position - hero).normalized()
+	if back == Vector2.ZERO:
+		back = Vector2.UP
+	var at := sp.safe_point(boss.global_position + back * 180.0, boss.global_position, 120.0, 300.0)
+	var m := sp.spawn_elite(at)
+	if m:
+		m.set_meta(SUMMONED, true)
+	return true
