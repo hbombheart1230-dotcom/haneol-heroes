@@ -49,12 +49,21 @@ func _far(id: String, old: bool) -> Array:
 	while t < 10.0 and not sim.player.is_dead() and is_instance_valid(sim.boss):
 		sim.run(BossSim.Bot.IDLE, STEP)
 		t += STEP
-		if sim.player.global_position.distance_to(sim.boss.global_position) <= NEAR:
+		if _engaged(sim):
 			reached = t
 			break
 	var out := [reached, hp - sim.player.health.current, _dashes(sim)]
 	sim.free_all()
 	return out
+
+
+## 우두머리가 붙었다: NEAR 안으로 들어오거나, 영웅을 겨눈 공격 예고를 시작했다 (활 쏘는 우두머리는 활 거리에서 멈춰 쏜다 —
+## 2026-12-02 대장군: 몸풀기 6초가 어떻게 흘렀는지(긴 내닫기 들어옴)에 따라 다음 공격이 칼이면 260 안으로, 활이면 330~530에서
+## 쏘아 '못 붙음'으로 잘못 셌다. 따라붙는 내닫기로 330까지 온 것은 같다 — 탐침 probe/chase-far).
+static func _engaged(sim: BossSim) -> bool:
+	if sim.player.global_position.distance_to(sim.boss.global_position) <= NEAR:
+		return true
+	return sim.boss.attack != null and sim.boss.attack.state == EnemyAttack.State.WINDUP
 
 
 ## [5초 뒤 거리, 내닫기 횟수]
