@@ -159,7 +159,11 @@ func test_frenzy_entry_keeps_the_current_windup() -> void:
 	assert_object(e.attack.data).is_same(going)
 	BossFrenzy.tick(e)
 	assert_object(e.attack.patterns[0]).is_same(before[0])  # 예고 중엔 아직
-	e.attack.state = EnemyAttack.State.RECOVER  # 쳤다
+	e.attack.state = EnemyAttack.State.RECOVER  # 쳤다 (회복 중에도 아직: 회복 그림·쉼이 그대로)
+	BossFrenzy.tick(e)
+	assert_object(e.attack.patterns[0]).is_same(before[0])
+	assert_float(e.attack.hold_left).is_equal(0.0)
+	e.attack.state = EnemyAttack.State.READY
 	BossFrenzy.tick(e)
 	assert_bool(e.attack.patterns[0] != before[0]).is_true()  # 이제 광폭 사본
 	assert_float(e.attack.hold_left).is_greater_equal(A.enter_hold - 0.001)
@@ -172,11 +176,10 @@ func test_phase_during_pending_tunes_once() -> void:
 	_windup(e)
 	BossFrenzy.check(e, 0.2)
 	var ph: BossPhaseData = e.data.phases[e.data.phases.size() - 1]
+	assert_bool(ph.patterns.is_empty()).is_false()
 	BossPhases.enter(e, ph)
 	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
+	var after_enter: Array = e.attack.patterns
 	e.attack.state = EnemyAttack.State.READY
 	BossFrenzy.tick(e)
-	if not ph.patterns.is_empty():
-		var src: EnemyAttackData = ph.patterns[0]
-		var got: EnemyAttackData = e.attack.patterns[0]
-		assert_float(got.cooldown).is_equal_approx(BossFrenzy._floor(src.cooldown * ph.cooldown_mult, A.cooldown_mult, A.gap_min), 0.001)
+	assert_object(e.attack.patterns).is_same(after_enter)  # 미룬 갈아 끼우기가 다시 줄이지 않았다 (같은 목록)

@@ -25,7 +25,7 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 		return false
 	e.set_meta(META, true)
 	if e.attack:
-		if e.attack.state == EnemyAttack.State.WINDUP:  # 예고 중인 공격은 끊지 않고 끝까지 치게 둔다 (만주 멈춤, 메인 결정 가)
+		if e.attack.state != EnemyAttack.State.READY:  # 예고·회복 중인 공격은 끊지 않고 끝까지 (만주 멈춤, 메인 결정 가): READY에서 갈아 끼운다
 			e.set_meta(PENDING, true)
 		else:
 			_swap(e, d)
@@ -37,7 +37,8 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 	return true
 
 
-## 공격 목록을 광폭 사본으로 갈아 끼우고 enter_hold초 쉰다. 예고 중이 아닐 때만 (READY·RECOVER: 진행 중인 공격을 끊지 않는다).
+## 공격 목록을 광폭 사본으로 갈아 끼우고 enter_hold초 쉰다. READY에서만 (회복 중에 바꾸면 회복 그림이 다른 공격 것으로 튀고
+## 쉼이 회복 시간에 묻힌다 — 독립 검토).
 static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 	e.remove_meta(PENDING)
 	var now: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
@@ -46,9 +47,9 @@ static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 		e.attack.hold(d.enter_hold)
 
 
-## 매 프레임 (BossStaging._physics_process): 켜질 때 예고 중이라 미룬 갈아 끼우기를 예고가 끝나면 한다.
+## 매 프레임 (BossStaging._physics_process): 켜질 때 예고·회복 중이라 미룬 갈아 끼우기를 READY가 되면 한다.
 static func tick(e: Enemy) -> void:
-	if e == null or not e.has_meta(PENDING) or e.attack == null or e.attack.state == EnemyAttack.State.WINDUP:
+	if not is_instance_valid(e) or not e.has_meta(PENDING) or e.attack == null or e.attack.state != EnemyAttack.State.READY:
 		return
 	var d := data_of(e)
 	if d:
