@@ -164,18 +164,16 @@ func _draw_gesture(event: StringName, c: Vector2) -> void:
 			draw_circle(c + Vector2(p, 18 - (p + 35) * 0.6), 12.0, finger)
 			if event == &"skill_dash" and t > 0.6:
 				draw_arc(c + Vector2(35, -24), 10.0 + (t - 0.6) * 60.0, 0.0, TAU, 24, Color(UiStyle.GOLD, 1.6 - t), 3.0)
-		&"combo":  # 톡·톡·톡: 세 번 차례로 퍼지는 원과 1·2·3 점
-			var k := mini(int(t * 3.0), 2)
-			var tt := fmod(t * 3.0, 1.0)
+		&"skill_tap":  # 톡·톡·톡 세 번 차례로 퍼지는 원과 1·2·3 점, 이어 넷째 톡: 크게 퍼지는 원 (연타 마무리)
+			var k := mini(int(t * 4.0), 3)
+			var tt := fmod(t * 4.0, 1.0)
 			draw_circle(c, 12.0, finger)
-			draw_arc(c, 14.0 + tt * (20.0 + k * 8.0), 0.0, TAU, 24, Color(UiStyle.GOLD, 1.0 - tt), 3.0 + k)
+			if k < 3:
+				draw_arc(c, 14.0 + tt * (20.0 + k * 8.0), 0.0, TAU, 24, Color(UiStyle.GOLD, 1.0 - tt), 3.0 + k)
+			else:
+				draw_arc(c, 14.0 + tt * 40.0, 0.0, TAU, 28, Color(UiStyle.GOLD, 1.0 - tt), 5.0)
 			for i in 3:
-				draw_circle(c + Vector2(-16 + i * 16, 34), 4.0, UiStyle.GOLD if i <= k else Color(UiStyle.GOLD_DIM, 0.5))
-		&"skill_tap":  # 세 점이 찬 뒤 넷째 톡: 크게 퍼지는 원
-			for i in 3:
-				draw_circle(c + Vector2(-16 + i * 16, 34), 4.0, UiStyle.GOLD)
-			draw_circle(c, 12.0, finger)
-			draw_arc(c, 14.0 + t * 40.0, 0.0, TAU, 28, Color(UiStyle.GOLD, 1.0 - t), 5.0)
+				draw_circle(c + Vector2(-16 + i * 16, 34), 4.0, UiStyle.GOLD if i < k or k == 3 else Color(UiStyle.GOLD_DIM, 0.5))
 		&"skill_charge":
 			draw_circle(c, 12.0, finger)
 			draw_arc(c, 26.0, -PI * 0.5, -PI * 0.5 + TAU * t, 32, UiStyle.GOLD, 5.0)

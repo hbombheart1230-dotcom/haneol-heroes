@@ -76,7 +76,7 @@ func test_counter_after_the_read_time_passes_at_once() -> void:
 func test_other_steps_still_advance_at_once() -> void:
 	var p := TutorialProgress.new(DATA)
 	assert_bool(p.notify(&"move", 400.0)).is_true()
-	assert_bool(p.notify(&"combo")).is_true()
+	assert_bool(p.notify(&"skill_tap")).is_true()
 
 
 func test_practice_card_waits_after_the_counter_step() -> void:

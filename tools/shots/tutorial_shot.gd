@@ -87,9 +87,9 @@ func _run() -> void:
 	await _close(main)
 	for h: StringName in HEROES:
 		main = await _open(h)
-		TutorialDriver.skip_to(main.tutorial_director.run, &"combo")
-		await _stage(main, &"combo")
-		await _shot(dir.path_join("tutorial_combo_%s.png" % h))
+		TutorialDriver.skip_to(main.tutorial_director.run, &"skill_tap")
+		await _stage(main, &"skill_tap")
+		await _shot(dir.path_join("tutorial_tap_%s.png" % h))
 		await _close(main)
 		for ev: StringName in [&"skill_tap", &"skill_dash", &"skill_charge", &"skill_counter"]:  # 기술 이름이 제목 옆에 (영웅 넷)
 			main = await _open(h)

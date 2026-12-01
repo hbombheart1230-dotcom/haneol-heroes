@@ -42,7 +42,7 @@ func _cleanup(main: Node) -> void:
 
 
 func test_combo_text_differs_by_hero_role() -> void:
-	var s := _step(&"combo")
+	var s := _step(&"skill_tap")
 	assert_str(s.text_for(&"yi_sun_sin", false, false)).contains("칼")  # 근접 (검)
 	assert_str(s.text_for(&"gwanggaeto", false, false)).contains("창")  # 근접 (창)
 	assert_str(s.text_for(&"nobody", false, false)).is_equal(s.hint)  # 새 영웅은 기본 설명
@@ -85,31 +85,14 @@ func test_skill_steps_start_without_cooldown() -> void:
 	await get_tree().process_frame
 	var sc := main.player.get_node("SkillCaster") as SkillCaster
 	var run: TutorialProgress = main.tutorial_director.run
-	TutorialDriver.skip_to(run, &"combo")
-	sc.cast(SkillCaster.Slot.TAP)  # 연타 단계에서 단추 등으로 첫째 기술을 써 버림
+	sc.cast(SkillCaster.Slot.TAP)  # 걷기 단계에서 단추 등으로 첫째·둘째 기술을 써 버림
 	sc.cast(SkillCaster.Slot.DASH)
 	assert_bool(sc.is_ready(SkillCaster.Slot.TAP)).is_false()
-	run.notify(&"combo")
+	run.notify(&"move", 400.0)
 	assert_str(String(run.current().event)).is_equal("skill_tap")
-	assert_bool(sc.is_ready(SkillCaster.Slot.TAP)).is_true()  # 마무리 단계는 바로 쓸 수 있다
+	assert_bool(sc.is_ready(SkillCaster.Slot.TAP)).is_true()  # 연타 마무리 단계는 바로 쓸 수 있다
 	run.notify(&"skill_tap")
 	assert_bool(sc.is_ready(SkillCaster.Slot.DASH)).is_true()
-	_cleanup(main)
-
-
-func test_combo_step_advances_on_a_full_hand_chain() -> void:
-	var main := _main(&"yi_sun_sin")
-	await get_tree().process_frame
-	var sc := main.player.get_node("SkillCaster") as SkillCaster
-	var run: TutorialProgress = main.tutorial_director.run
-	TutorialDriver.skip_to(run, &"combo")
-	sc.combo.on_hit(sc.kit.combo_hits, 3)
-	sc.combo.on_hit(sc.kit.combo_hits, 3)
-	main.tutorial_director.tick(0.016)
-	assert_str(String(run.current().event)).is_equal("combo")  # 두 타로는 아직
-	sc.combo.on_hit(sc.kit.combo_hits, 3)
-	main.tutorial_director.tick(0.016)
-	assert_str(String(run.current().event)).is_equal("skill_tap")
 	_cleanup(main)
 
 
@@ -165,7 +148,7 @@ func test_finished_is_sent_once_when_the_last_step_is_skipped_inside_advanced() 
 	assert_int(n[0]).is_equal(1)
 
 
-func test_combo_step_is_skipped_for_a_hero_without_tap_combo() -> void:
+func test_finisher_step_follows_walking_even_for_a_hero_without_tap_combo() -> void:
 	var main := _main(&"gwanggaeto")
 	await get_tree().process_frame
 	var sc := main.player.get_node("SkillCaster") as SkillCaster
@@ -173,7 +156,7 @@ func test_combo_step_is_skipped_for_a_hero_without_tap_combo() -> void:
 	sc.kit.tap_combo = false
 	var run: TutorialProgress = main.tutorial_director.run
 	run.notify(&"move", 400.0)
-	assert_str(String(run.current().event)).is_equal("skill_tap")  # 연타 단계를 넘김
+	assert_str(String(run.current().event)).is_equal("skill_tap")  # 연타 마무리 단계 (연타·마무리가 한 단계)
 	assert_object(main.tutorial_director.sparring.enemy).is_not_null()  # 마무리 단계의 허수아비는 선다
 	_cleanup(main)
 

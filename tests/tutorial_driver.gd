@@ -129,13 +129,10 @@ func act(ev: StringName) -> void:
 		&"dash":
 			await flick(Vector2.LEFT)
 			await seconds(0.5)
-		&"combo":
-			for i in 3:
+		&"skill_tap":  # 톡톡톡 이어 친 뒤 한 번 더 (연타 마무리)
+			for i in 4:
 				await tap()
 				await seconds(0.5)
-		&"skill_tap":
-			await tap()
-			await seconds(0.5)
 		&"skill_dash":  # 내닫아 치기: 연습 상대 쪽으로 튕겨 닿게 (DashAutoSkill)
 			await flick(_toward_dir())
 			await seconds(0.6)
