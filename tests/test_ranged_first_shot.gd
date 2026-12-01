@@ -137,3 +137,4 @@ func test_first_wait_without_seed_leaves_the_global_random_line_alone() -> void:
 	var s := EnemyAttack.first_wait(-1, Enemy.AI, true)
 	assert_float(s).is_between(Enemy.AI.ranged_first_wait_min, maxf(Enemy.AI.ranged_first_wait_max, Enemy.AI.ranged_first_wait_min))
 	assert_float(EnemyAttack.first_wait(7, Enemy.AI, false)).is_equal(EnemyAttack.first_wait(7, Enemy.AI, false))  # 씨앗 있으면 늘 같다
+	randomize()  # 고정한 전역 씨앗을 뒤 시험에 남기지 않는다
