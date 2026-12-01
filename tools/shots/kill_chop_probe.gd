@@ -2,7 +2,7 @@ extends SceneTree
 ## 와장창 처치가 끊기는 원인 재기: 병사 20명을 한꺼번에(burst) 또는 0.03초마다 하나씩(sweep) 처치하며
 ## 프레임마다 실제 간격(ms)·멈춤 여부·시체/조각/방울 수를 적고 "CHOP ..." 줄로 요약한다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/kill_chop_probe.gd -- <영웅 id> <burst|sweep> <base|oldgap|nofreeze|nofx> [수=20]
-## nofreeze = 처치 멈춤 0, nofx = 멈춤 0 + 날림·방울·조각 0 (그리기 비용만 빼 보기).
+## nofreeze = 처치 멈춤 0, nofx = 멈춤 0 + 날림·방울 0 + KillFx 그리기 전부(연기·종이·자국 포함) 숨김 (그리기 비용만 빼 보기).
 
 const ENEMY := "res://data/enemies/waegun_soldier.tres"
 
@@ -44,6 +44,8 @@ func _run() -> void:
 		foes.append(e)
 	await _wait(0.6)
 	var fx: KillFx = Feedback.instance.kill_fx
+	if variant == "nofx":
+		fx.visible = false  # 연기·종이·먹 자국(death_burst)·방울·시체 그리기를 통째로 뺀다 (조각 계산은 그대로)
 	var t_kill := Time.get_ticks_usec()
 	var last := t_kill
 	var killed := 0
