@@ -21,6 +21,8 @@ var count: int = 3
 func begin(player: Player, caster: SkillCaster, atk: AutoAttack, sp: EnemySpawner, seed_value: int, clock: Callable) -> void:
 	var cfg := ResourceLoader.load(RUN_PATH, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as RunConfig
 	count = cfg.choice_count
+	if OS.get_environment("HH_LEVEL_HEAL") != "" and cfg.levels:  # 탐침 비교 판 (판마다 캐시 없이 읽은 사본에)
+		cfg.levels.level_heal = float(OS.get_environment("HH_LEVEL_HEAL"))
 	progress = RunProgress.new(cfg)
 	SkillGrowthData.top_open = false  # 앞 판이 경지 15에서 연 맨 위 단계가 남지 않게 (게임은 GrowthApply가 판마다)
 	build = RunBuild.new()
