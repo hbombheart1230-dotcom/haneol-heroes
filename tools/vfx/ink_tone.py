@@ -69,7 +69,7 @@ def sha(path: str) -> str:
 
 
 def targets() -> list:
-    paths = sorted(glob.glob(os.path.join(DST, "*.png"))) + sorted(glob.glob(os.path.join(DST, "parts", "*.png")))
+    paths = sorted(glob.glob(os.path.join(DST, "*.png"))) + sorted(glob.glob(os.path.join(DST, "parts", "*.png")))         + sorted(glob.glob(os.path.join(DST, "stage34", "*.png")))  # 기술 모습 3·4단계 그림 (Codex imagegen, 2026-12-02)
     return [p for p in paths if not os.path.basename(p).startswith(SKIP_PREFIX)]
 
 
