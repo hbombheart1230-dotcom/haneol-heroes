@@ -35,6 +35,7 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	var tap := 0.0
 	var last_us := Time.get_ticks_usec()
+	var last_phys := Engine.get_physics_frames()
 	var hitch_ms := 60.0
 	PerfMark.enabled = true
 	while (Time.get_ticks_msec() - t0) / 1000.0 < secs:
@@ -42,13 +43,16 @@ func _run() -> void:
 		var now_us := Time.get_ticks_usec()
 		var dt_ms := (now_us - last_us) / 1000.0
 		last_us = now_us
+		var ph := Engine.get_physics_frames()
+		var phys_delta := ph - last_phys
+		last_phys = ph
 		if dt_ms > hitch_ms:
 			var wv := spawner.waves
 			var al := 0
 			for c in spawner.get_children():
 				if c is Enemy and not (c as Enemy).health.is_dead():
 					al += 1
-			print("[hitch] t=%.1fs dt=%.0fms wave=%s phase=%s seal_open=%s alive=%d warnings=%d" % [(Time.get_ticks_msec() - t0) / 1000.0, dt_ms, str(wv.index + 1) if wv else "-", str(wv.phase) if wv else "-", str(seal != null and seal.is_open()), al, spawner._warnings])
+			print("[hitch] t=%.1fs dt=%.0fms proc=%.0fms phys=%.0fms phys_ticks=%d scale=%.2f nodes=%d objs=%d wave=%s phase=%s seal_open=%s alive=%d warnings=%d" % [(Time.get_ticks_msec() - t0) / 1000.0, dt_ms, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, phys_delta, Engine.time_scale, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT)), str(wv.index + 1) if wv else "-", str(wv.phase) if wv else "-", str(seal != null and seal.is_open()), al, spawner._warnings])
 		if seal and seal.is_open():
 			var tp := PerfMark.t()
 			seal.pick(0)
