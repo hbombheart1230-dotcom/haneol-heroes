@@ -26,8 +26,7 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 		if r.is_empty():
 			break
 		if r[0] is FormationData:  # 대형 한 묶음 (WaveData.formations)
-			if FormationSpawn.spawn(sp, r[0]):
-				sp.formation_counts["wave"] += 1
+			sp.formation_counts["wave" if FormationSpawn.spawn(sp, r[0]) else "dropped"] += 1
 			continue
 		var d: EnemyData = r[0]
 		var group := waves.elite_group() if d == null else []

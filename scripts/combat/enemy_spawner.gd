@@ -85,8 +85,8 @@ var mid_traits: MidBossTraits
 ## 판의 난이도 단계 (StageApply가 넣는다): 나오는 적에게 넘겨 성질을 가른다. 0 = 보통.
 var difficulty_level: int = 0
 ## 이 판에 나온·버려진 대형 묶음 수 (기록·시뮬 보고용, 사용자 2026-12-01 "대형은 다 나오게"): wave 물결 대형, boss 우두머리 부르기,
-## mid 중간 우두머리 부르기, dropped 부르기를 정했지만 끝내 못 낸 것 (자리 없음·부른 이 쓰러짐·판 끝·한꺼번에 넘은 문턱),
-## retry 자리가 없어 다시 시도로 미룬 횟수.
+## mid 중간 우두머리 부르기, dropped 정했지만 끝내 못 낸 것 (부른 이 쓰러짐·판 끝·다시 시도 다 씀·영웅이나 대형 대원이 없음),
+## retry 잠깐 막혀 (단계 전환 무적·처치 연출·강화 고르기) 다시 시도로 미룬 횟수. 동시 상한은 보지 않는다 (BossCalls).
 var formation_counts := {"wave": 0, "boss": 0, "mid": 0, "dropped": 0, "retry": 0}
 ## 장면에 정해 둔 무리 이벤트 켜짐 (물결 무대에서 물결 없는 무대로 바꾸면 되돌린다).
 var _horde_default: bool = true

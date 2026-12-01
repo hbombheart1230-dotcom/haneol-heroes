@@ -154,6 +154,22 @@ func test_calls_ignore_the_alive_cap() -> void:
 	assert_int(sp.formation_counts["dropped"]).is_equal(0)
 
 
+## 다시 시도를 기다리는 사이 부른 우두머리가 쓰러지면 그 부르기는 버려진다 (기록 dropped).
+func test_waiting_call_dropped_when_caller_dies() -> void:
+	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
+	var sp := _spawner("hansan_1592")
+	var boss := _enemy(sp, st.boss)
+	boss.phase_invuln = 10.0  # 잠깐 막힘 (단계 전환 무적)
+	boss.health.current = roundi(boss.health.max * 0.39)
+	BossCalls.on_damaged(boss)
+	assert_int(sp.formations.size()).is_equal(0)
+	assert_int(sp.formation_counts["retry"]).is_equal(1)
+	boss.health.current = 0
+	await _wait_ms(400)
+	assert_int(sp.formations.size()).is_equal(0)
+	assert_int(sp.formation_counts["dropped"]).is_equal(1)
+
+
 ## 부르기 신호: 대형이 들어오는 쪽 가장자리 (위·아래·왼쪽·오른쪽), 번졌다가 시간이 다 되면 0.
 func test_call_edge_side_and_fade() -> void:
 	assert_int(CallEdge.side_of(Vector2(30, -400))).is_equal(0)
