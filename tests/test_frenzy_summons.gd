@@ -63,7 +63,7 @@ func test_nothing_before_frenzy_then_at_once_and_every_n_seconds() -> void:
 	FrenzySummons.tick(e, sp, f.summon_every * 0.5)
 	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(first)  # 아직
 	FrenzySummons.tick(e, sp, f.summon_every * 0.6)
-	assert_int(FrenzySummons.extra_alive(e, sp)).is_greater_equal(first)  # 다음 부르기 (상한까지)
+	assert_int(FrenzySummons.extra_alive(e, sp)).is_greater(first)  # 다음 부르기
 
 
 ## 공용 부르기 줄 (메인 결정): 한 순간 burst_max(2) 묶음까지 바로, 나머지는 줄 — burst_gap 뒤 차례. 화면 전체 상한은 없다.
@@ -173,7 +173,11 @@ func test_wall_pressed_spots_keep_distance() -> void:
 	sp.arena_rect = Rect2(-150, -150, 300, 300)  # 영웅 둘레 150px뿐: 300~440 후보는 모두 벽으로 끌려 온다
 	player.global_position = Vector2.ZERO
 	BossFrenzy.check(e, 0.2)
-	FrenzySummons.call_once(e, sp, f)
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)  # 둘 곳이 없으면 건너뛴다 (영웅 곁에 내리지 않음)
+	assert_int(_warn_spots().size()).is_equal(0)
+	sp.arena_rect = Rect2(-330, -330, 660, 660)  # 띠의 안쪽만 남는 전장: 일부는 끌려 와 걸러지고 일부는 선다
+	var n := FrenzySummons.call_once(e, sp, f)
+	assert_int(n).is_greater(0)
 	for p in _warn_spots():
 		assert_float((p + sp.global_position).distance_to(player.global_position)).is_greater_equal(f.swarm_dist.x * 0.8)
 
