@@ -9,6 +9,7 @@ const SOLDIER := preload("res://data/enemies/jurchen_soldier.tres")
 
 
 func after_test() -> void:
+	Enemy.ai_data().boss_windup_keeps_going = true  # 도중에 멈춘 시험이 공용 자원을 꺼 둔 채 두지 않게
 	Feedback.instance = null
 	GameTime.reset()
 	EnemyAttack.active_windups = 0
@@ -71,11 +72,14 @@ func test_trash_in_windup_unchanged() -> void:
 func test_windup_timer_runs_while_hit() -> void:
 	var e := _enemy(BOSS)
 	_windup(e)
+	e.attack._timer = 1.0
 	e.freeze(0.08)
+	e.stun(1.0)
 	var before := e._shake_left
-	e._physics_process(1.0 / 60.0)  # 멈춤이 없으니 이 프레임이 그대로 흐른다 (예고 진행)
+	e._physics_process(1.0 / 60.0)  # 멈춤·기절이 없으니 이 프레임이 그대로 흐른다
 	assert_float(e._shake_left).is_less(before)
 	assert_bool(e.is_frozen()).is_false()
+	assert_float(e.attack.windup_left()).is_less(1.0)  # 예고가 실제로 나아갔다
 
 
 func test_switch_off_restores_old_halt() -> void:

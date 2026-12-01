@@ -22,7 +22,7 @@ static func tick_freeze(e: Enemy, delta: float) -> void:
 
 ## 우두머리·중간 우두머리가 예고 중이고 '예고 중엔 안 멈춤'이 켜져 있나 (EnemyAIData.boss_windup_keeps_going).
 static func keeps_going(e: Enemy) -> bool:
-	if e.data == null or not (e.data.is_boss or e.data.boss_feel != null):
+	if not CritterSwat.is_boss_tier(e):
 		return false
 	if e.attack == null or e.attack.state != EnemyAttack.State.WINDUP:
 		return false
@@ -31,7 +31,7 @@ static func keeps_going(e: Enemy) -> bool:
 
 ## 개별 멈춤 길이 배수: 우두머리급은 EnemyAIData.boss_freeze_scale (이어지는 멈춤이 패턴을 가리지 않게), 나머지 1.
 static func freeze_scale(e: Enemy) -> float:
-	if e.data == null or not (e.data.is_boss or e.data.boss_feel != null):
+	if not CritterSwat.is_boss_tier(e):
 		return 1.0
 	return Enemy.ai_data().boss_freeze_scale
 
