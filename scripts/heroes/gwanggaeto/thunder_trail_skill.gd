@@ -41,6 +41,15 @@ extends SkillDef
 @export var gather_lift_px: float = 0.0
 @export var gather_stop: float = 0.0
 @export var gather_sfx: StringName = &""
+@export_group("끌린 뒤 천둥 (사용자 시험판 8: 끌리는 순간 다 죽어 끌림이 안 보임)")
+## 켜면 천둥을 끌린 적이 다 내려앉은 뒤로 미룬다 (끌기 시간 = CombatFeelData big_push_hold + big_push_time).
+## 내려앉는 순간 land_hold초 그 자리에 묶고(한데 모인 모습) 먹 고리(land_ring px)·멈춤(land_stop초), 그 뒤 land_gap초에 천둥.
+## 끄면 예전대로 delay초에 친다. 끈 적이 없으면 늘 예전대로.
+@export var wait_landing: bool = false
+@export var land_gap: float = 0.12
+@export var land_hold: float = 0.0
+@export var land_ring: float = 0.0
+@export var land_stop: float = 0.0
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -51,12 +60,19 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.foretell((a + b) * 0.5)  # 예고: 길 가운데로 번개 기운이 모인다
 	if ctx.fx:
 		ctx.fx.add_slash(a, b, width * 0.15, delay, Color(fx_color, 0.5))  # 예고: 옅은 번개 길
-	gather(ctx, a, b)
-	return TrailRun.new(self, ctx, a, b)
+	var pulled: Array = []
+	gather(ctx, a, b, pulled)
+	var run := TrailRun.new(self, ctx, a, b)
+	if wait_landing and not pulled.is_empty():
+		var f := Feedback.feel_data()
+		run.pulled = pulled
+		run.land_left = f.big_push_hold + f.big_push_time  # 끌림이 다 끝날 때
+		run.left = maxf(run.land_left, 0.0)
+	return run
 
 
 ## 끌어모으기 + 단단해짐. 끈 적 수를 돌려준다 (시험).
-func gather(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
+func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 	var n := 0
 	if gather_radius > 0.0:
 		for en in BeatHits.alive(ctx.enemies_near_segment(a, b, gather_radius)):
@@ -68,6 +84,7 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
 				continue
 			if ctx.fx and n < gather_lines_max:
 				ctx.fx.add_slash(en.global_position, en.global_position + to, gather_line_width, delay, gather_line_color)  # 끌리는 먹선
+			out.append(en)
 			n += 1
 		if n > 0 and ctx.fx:
 			ctx.bolt(a, b, width * 0.12, delay, Color(fx_color, 0.6))  # 끄는 번개 줄
@@ -97,6 +114,9 @@ class TrailRun extends SkillRun:
 	var a: Vector2
 	var b: Vector2
 	var left: float
+	## 끌린 적 (wait_landing): 내려앉는 순간까지 남은 초 (음수면 이미 내려앉음·안 기다림).
+	var pulled: Array = []
+	var land_left: float = -1.0
 
 	func _init(p_skill: ThunderTrailSkill, p_ctx: SkillContext, p_a: Vector2, p_b: Vector2) -> void:
 		skill = p_skill
@@ -109,6 +129,12 @@ class TrailRun extends SkillRun:
 		left -= delta
 		if left > 0.0 or finished:
 			return finished
+		if land_left >= 0.0:  # 끌린 적이 막 내려앉았다: 묶고 한 박자 뒤 천둥
+			land_left = -1.0
+			left += skill.land_gap + skill.land_hold  # 넘친 시간(left ≤ 0)을 이어서
+			_landed()
+			if left > 0.0:
+				return finished
 		var targets := BeatHits.alive(ctx.enemies_near_segment(a, b, skill.width * 0.5))
 		if skill.beats <= 1:
 			for en in targets:
@@ -137,3 +163,19 @@ class TrailRun extends SkillRun:
 			ctx.add_to_world(z, (a + b) * 0.5)
 		finished = true
 		return finished
+
+	## 내려앉은 끌린 적을 land_hold초 묶고, 모인 가운데 먹 고리·멈춤.
+	func _landed() -> void:
+		var al := BeatHits.alive(pulled.filter(func(e: Variant) -> bool: return is_instance_valid(e)))
+		if al.is_empty():
+			return
+		var mid := Vector2.ZERO
+		for en: Enemy in al:
+			mid += en.global_position
+			if skill.land_hold > 0.0:
+				en.freeze(skill.land_hold)
+		mid /= al.size()
+		if skill.land_ring > 0.0 and ctx.fx:
+			ctx.fx.add_ring(mid, skill.land_ring, maxf(skill.land_hold, 0.2), Color(0.08, 0.07, 0.12, 0.8))
+		if skill.land_stop > 0.0:
+			ctx.hit_stop(skill.land_stop)
