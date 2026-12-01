@@ -3,9 +3,9 @@ extends GdUnitTestSuite
 ## 장면을 정말 다시 불러오므로 tests/retry_cards_drive.gd를 따로 띄운 Godot에서 돌린다 (sim 줄, 클라우드). 영웅 넷.
 
 
-func _drive(hero: String) -> PackedStringArray:
+func _drive(hero: String, drive := "res://tests/retry_cards_drive.gd") -> PackedStringArray:
 	var out: Array = []
-	var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "res://tests/retry_cards_drive.gd"])
+	var args := PackedStringArray(["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "-s", drive])
 	OS.set_environment("HH_RETRY_HERO", hero)
 	var code := OS.execute(OS.get_executable_path(), args, out, true)
 	OS.unset_environment("HH_RETRY_HERO")
@@ -17,18 +17,23 @@ func _drive(hero: String) -> PackedStringArray:
 	return lines
 
 
-func _check(hero: String) -> void:
-	var lines := _drive(hero)
+func _check(hero: String, drive := "res://tests/retry_cards_drive.gd") -> void:
+	var lines := _drive(hero, drive)
 	var bad: Array[String] = []
 	var done := false
 	for l in lines:
-		if l.begins_with("[retry-cards]"):
+		if l.begins_with("[retry-") or l.begins_with("STEP"):
 			print(hero, " ", l)
 		elif l.begins_with("FAIL") or l.contains("SCRIPT ERROR"):
 			bad.append(l)
 		done = done or l.begins_with("DRIVE DONE")
 	assert_array(bad).override_failure_message("\n".join(lines)).is_empty()
 	assert_bool(done).override_failure_message("\n".join(lines)).is_true()
+
+
+## 실제 흐름: 전장 패 눌러 시작 → 저절로 뜨는 패 화면 → 쓰러짐 → 결과 화면 '다시 하기' 단추 → 다시 패 화면 (순신·한산·보통).
+func test_flow_yi_sun_sin(timeout := 300000) -> void:
+	_check("yi_sun_sin", "res://tests/retry_flow_drive.gd")
 
 
 func test_yi_sun_sin(timeout := 300000) -> void:
