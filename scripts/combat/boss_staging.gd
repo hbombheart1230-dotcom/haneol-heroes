@@ -162,6 +162,7 @@ func _physics_process(delta: float) -> void:
 	_tick_rhythm(delta)
 	if is_instance_valid(boss):  # 처치 연출 동안 연출이 우두머리보다 오래 남는다
 		BossFrenzy.tick(boss)  # 광폭이 켜질 때 예고·회복 중이었으면 READY에서 공격 목록 갈아 끼우기
+		FrenzySummons.tick(boss, spawner, delta)  # 광폭 중 무작위 무리·대형 (BossFrenzyData.summon_every)
 	if chase and is_instance_valid(chase):
 		chase.tick(delta)
 	var i := 0

@@ -64,6 +64,10 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	if boss_data == null:  # 물결 무대 (StageSim): 보스는 마지막 물결 뒤
 		return
 	s.boss = s.spawner.spawn_boss()  # 박자·연출(BossStaging)도 붙는다
+	if s.spawner.waves == null and boss_data.boss_feel and boss_data.boss_feel.frenzy:  # 광폭 중 부르기: 그 우두머리 무대의 물결에서 뽑는다
+		var st := stage_of(boss_data)
+		if st:
+			s.spawner.set_meta(FrenzySummons.POOL, st.waves)
 	s.boss.global_position = boss_at
 
 
@@ -76,3 +80,17 @@ static func with_frenzy(boss: EnemyData, pick: String) -> EnemyData:
 	var path := "res://data/combat/boss_frenzy.tres" if pick == "c" else "res://data/combat/boss_frenzy_%s.tres" % pick  # c = 고른 안 (우두머리 넷 데이터)
 	c.boss_feel.frenzy = null if pick == "none" else load(path) as BossFrenzyData
 	return c
+
+
+## 이 우두머리(id)가 나오는 무대 (data/stages). 없으면 null.
+static func stage_of(boss: EnemyData) -> StageTheme:
+	var dir := DirAccess.open("res://data/stages")
+	if dir == null:
+		return null
+	for f in dir.get_files():
+		if not f.ends_with(".tres"):
+			continue
+		var st := load("res://data/stages/" + f) as StageTheme
+		if st and st.boss and st.boss.id == boss.id:
+			return st
+	return null
