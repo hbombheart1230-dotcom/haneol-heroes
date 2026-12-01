@@ -21,6 +21,10 @@ const RING := 160.0
 ## 사임당의 다른 화력·실행 환경이 바뀌면 합계가 흔들려(같은 풀벌레인데 89.1 → 90.2) 풀벌레만 깎이게 되므로 풀벌레 몫으로 본다.
 ## 다 모음 ≤ 55.4 (= 75.5 − 20.1), 화접도까지 ≤ 70 (= 90 − 20.1). 탐침이라 실패로 끝내지 않는다.
 const LIMITS := {"all": 55.4, "all+hwa": 70.0}
+## 한 적 상한(CritterSkill.max_on_one) 비교: 판 안에서 직접 돈다 (클라우드 scripts 작업은 hh_env를 넘기지 않음, 2026-12-01).
+## 결과 줄: CAP <n> <강화> single <dps> boss_in_crowd <dps> pack <kps> trash_held <%> lone_mid <dps>
+const CAPS := [2, 3]
+var _cap := -1
 
 var world: Node2D
 var _t := 0.0
@@ -53,6 +57,12 @@ func _go() -> void:
 		if LIMITS.has(b[0]):
 			var part: float = with[0] - without[0]
 			print("LIMIT %-7s critter part %.1f / %.1f %s (single %.1f)" % [b[0], part, LIMITS[b[0]], "ok" if part <= LIMITS[b[0]] else "OVER", with[0]])
+		for cap in CAPS:
+			_cap = cap
+			var c: Array = _measure(_build(b[1], true))
+			_cap = -1
+			print("CAP %d %-7s single %.1f boss_in_crowd %.1f pack %.2f trash_held %.0f%% lone_mid %.1f" % [
+				cap, b[0], c[0], c[3], c[1], 100.0 * c[2], c[4]])
 	quit()
 
 
@@ -67,8 +77,8 @@ func _build(ids: Array, critters: bool) -> HeroData:
 			for u in pool.upgrades:
 				if u.id == StringName(id):
 					b.apply(u)
-	if OS.get_environment("HH_CRITTER_CAP") != "":  # 한 적 상한 비교 (탐침에서만, 데이터는 그대로)
-		(b.hero.kit.tap as CritterSkill).max_on_one = int(OS.get_environment("HH_CRITTER_CAP"))
+	if _cap >= 0:  # 한 적 상한 비교 (탐침에서만, 데이터는 그대로)
+		(b.hero.kit.tap as CritterSkill).max_on_one = _cap
 	if not critters:
 		var tap := b.hero.kit.tap as CritterSkill
 		tap.count = 0
