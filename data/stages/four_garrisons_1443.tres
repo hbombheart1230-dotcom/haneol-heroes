@@ -160,7 +160,9 @@ hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"four_garrisons_1443"
 year_label = "1443년"
 title = "4군 6진"
-subtitle = "두만강과 압록강 가에 진을 세운 세종 때의 국경 개척"
+; 이야기 한 줄: 사용자 확인 전 초안 (build/plan/v05_story_lines.md). 옛 설명 글: 두만강과 압록강 가에 진을 세운 세종 때의 국경 개척
+subtitle = "얼음 밑 진터가 깨어난다"
+victory_line = "두만강 얼음이 다시 고요하다"
 music = ExtResource("2_music")
 hero_hint = "세종"
 breakable = ExtResource("b_hansan_1592")

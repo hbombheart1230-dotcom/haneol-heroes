@@ -159,7 +159,9 @@ hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"tsushima_1419"
 year_label = "1419년"
 title = "대마도 정벌"
-subtitle = "왜구의 근거지 대마도를 친 세종 때의 정벌"
+; 이야기 한 줄: 사용자 확인 전 초안 (build/plan/v05_story_lines.md). 옛 설명 글: 왜구의 근거지 대마도를 친 세종 때의 정벌
+subtitle = "잊힌 노략이 포구를 태운다"
+victory_line = "불길 속 포구가 잠잠해졌다"
 music = ExtResource("2_music")
 hero_hint = "세종"
 breakable = ExtResource("b_hansan_1592")

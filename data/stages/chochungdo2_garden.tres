@@ -175,7 +175,9 @@ hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"chochungdo2_garden"
 year_label = "그림 속"
 title = "초충도 다른 폭"
-subtitle = "신사임당이 그린 또 다른 풀과 벌레의 그림"
+; 이야기 한 줄: 사용자 확인 전 초안 (build/plan/v05_story_lines.md). 옛 설명 글: 신사임당이 그린 또 다른 풀과 벌레의 그림
+subtitle = "잊힌 폭마다 벌레가 깨었다"
+victory_line = "풀숲에 바람만 남았다"
 music = ExtResource("2_music")
 hero_hint = "사임당"
 breakable = ExtResource("b_chochungdo")

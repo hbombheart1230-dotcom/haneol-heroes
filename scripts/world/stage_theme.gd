@@ -7,7 +7,9 @@ extends Resource
 ## 시작 문구 윗줄 (예: "395년") / 아랫줄 (예: "만주 벌판").
 @export var year_label: String = ""
 @export var title: String = ""
-@export_multiline var subtitle: String = ""
+@export_multiline var subtitle: String = ""  # 들어갈 때 한 줄 (시작 띠·전장 패)
+## 이겼을 때 한 줄 (결과 화면, 비면 안 그린다).
+@export var victory_line: String = ""
 ## 무대 노래 (구간 넘나들기: 1절 평소 → 후렴 보스 → 후주 승리, 전주는 메뉴·이야기). 있으면 아래 곡들 대신 쓴다.
 @export var song: StageSong
 ## 무대 배경 음악 (반복). song이 없을 때만.

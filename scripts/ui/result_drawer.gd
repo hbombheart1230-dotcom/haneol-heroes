@@ -30,6 +30,8 @@ static func draw(hud: Hud) -> void:
 		var lines := hud.summon_button.defeat_lines()
 		for i in lines.size():
 			UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 185 + i * 28), lines[i], 22, Color(UiStyle.GOLD, 0.9), w)
+	if victory and hud.stage and hud.stage.victory_line != "":
+		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 292), hud.stage.victory_line, 26, UiStyle.PAPER, w)
 	if victory and hud.stage:
 		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
