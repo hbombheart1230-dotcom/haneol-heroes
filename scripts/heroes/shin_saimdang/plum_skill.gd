@@ -36,7 +36,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		hits = targets.size()
 	var h := ctx.player.health
 	if h and h.is_alive() and heal > 0:
+		var hb := h.current
 		h.current = mini(h.current + heal, h.max)
+		HitProbe.heal("plum", h.current - hb)  # 탐침: 반격(회피 직후 매화) 회복
 	if petal_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
