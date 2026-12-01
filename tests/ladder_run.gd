@@ -7,7 +7,9 @@ extends RefCounted
 ## 사다리 자 (사용자 2026-12-01 '가'): 피하는 봇 받은 피해 평균 + 서툰 봇 우두머리까지 간 비율 (서툰 봇 이김 수는 우두머리 벽에 걸려
 ## 칸 차이를 못 본다).
 
-const SEEDS := [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]
+const ALL_SEEDS := [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]
+## HH_LADDER_SEEDS=n이면 앞 n개만 (한산 숙련 봇 칸은 24판이 클라우드 시간 한도에 걸려 끊겼다, 종료 143).
+static var SEEDS: Array = ALL_SEEDS.slice(0, int(OS.get_environment("HH_LADDER_SEEDS"))) if OS.get_environment("HH_LADDER_SEEDS") != "" else ALL_SEEDS
 ## HH_LADDER_ONLY=<칸 이름>이면 그 칸만 (나머지는 바로 끝). 한 프로세스에 칸 셋(72판)을 돌리면 클라우드에서 20분쯤 뒤
 ## 아무 출력 없이 끊겼다 (종료 143, 2026-12-01) — 칸마다 따로 부른다.
 static var ONLY: String = OS.get_environment("HH_LADDER_ONLY")
