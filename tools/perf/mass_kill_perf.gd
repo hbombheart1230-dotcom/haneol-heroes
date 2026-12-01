@@ -10,6 +10,8 @@ extends SceneTree
 
 const FRAMES := 60
 const Live3DSwitchProbe := preload("res://scripts/art/live3d/live3d_switch.gd")
+const LiveLib := preload("res://scripts/art/live3d/live3d_library.gd")
+const LiveTree := preload("res://scripts/art/live3d/live3d_tree.gd")
 
 var main: Node
 var player: Player
@@ -153,9 +155,9 @@ func _boss_3d(round: int) -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
 	holder.add_child(m2)
-	var lib: AnimationLibrary = rig_script.Library.get_or_build(d, m2, {})
+	var lib: AnimationLibrary = LiveLib.get_or_build(d, m2, {})
 	var t3 := Time.get_ticks_usec()
-	rig_script.TreeBuilder.build(m2, d, lib)
+	LiveTree.build(m2, d, lib)
 	var t4 := Time.get_ticks_usec()
 	ProjectSettings.set_setting(Live3DSwitchProbe.SETTING, false)
 	var b := spawner.spawn_at(spawner.boss_data, spawner.boss_point)
