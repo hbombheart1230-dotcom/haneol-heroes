@@ -36,8 +36,8 @@ func test_walking_fills_in_fill_time_and_standing_drains() -> void:
 	assert_int(w.stacks).is_equal(1)
 	assert_bool(w.full()).is_true()
 	assert_float(w.k).is_equal_approx(0.1, 0.03)
-	_run(w, 0.2, Vector2.ZERO)  # 서 있으면 고리만 초당 0.5 빠짐, 쌓인 것은 그대로
-	assert_float(w.k).is_equal(0.0)
+	_run(w, 0.3, Vector2.ZERO)  # 서 있으면 고리만 초당 0.5 빠짐 (0에서 멈춤), 쌓인 것은 그대로
+	assert_float(w.k).is_equal_approx(0.0, 0.001)
 	assert_int(w.stacks).is_equal(1)
 
 

@@ -143,7 +143,7 @@ func test_reset_clears_long_dash() -> void:
 	b.request_dash(Vector2.RIGHT)
 	s.walk.reset()
 	assert_bool(s.walk.long_dash).is_false()
-	assert_float(s.walk.since_full).is_equal(0.0)
+	assert_float(s.walk.k).is_equal(0.0)
 
 
 class Band extends Control:
