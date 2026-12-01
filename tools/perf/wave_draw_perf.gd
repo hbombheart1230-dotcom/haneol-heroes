@@ -39,6 +39,13 @@ func _run() -> void:
 	var last_phys := Engine.get_physics_frames()
 	var hitch_ms := 60.0
 	PerfMark.enabled = true
+	PerfMark.min_ms = 1.0
+	spawner.breather.connect(func(sl: bool) -> void: PerfMark.log.append("EVENT breather slowmo=%s at %.2fs" % [str(sl), Time.get_ticks_msec() / 1000.0]))
+	spawner.wave_announce.connect(func(i: int, el: bool) -> void: PerfMark.log.append("EVENT wave_announce %d elite=%s at %.2fs" % [i, str(el), Time.get_ticks_msec() / 1000.0]))
+	spawner.elite_spawned.connect(func(_e: Enemy) -> void: PerfMark.log.append("EVENT elite_spawned at %.2fs" % [Time.get_ticks_msec() / 1000.0]))
+	spawner.enemy_killed.connect(func(e: Enemy) -> void:
+		if e.data and (e.data.is_elite or e.data.is_boss):
+			PerfMark.log.append("EVENT elite_killed at %.2fs" % [Time.get_ticks_msec() / 1000.0]))
 	while (Time.get_ticks_msec() - t0) / 1000.0 < secs:
 		await process_frame
 		var now_us := Time.get_ticks_usec()
@@ -53,6 +60,7 @@ func _run() -> void:
 			for c in spawner.get_children():
 				if c is Enemy and not (c as Enemy).health.is_dead():
 					al += 1
+			PerfMark.log.append("EVENT hitch dt=%.0fms at %.2fs" % [dt_ms, Time.get_ticks_msec() / 1000.0])
 			print("[hitch] t=%.1fs dt=%.0fms proc=%.0fms phys=%.0fms phys_ticks=%d scale=%.2f nodes=%d objs=%d wave=%s phase=%s seal_open=%s alive=%d warnings=%d" % [(Time.get_ticks_msec() - t0) / 1000.0, dt_ms, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, phys_delta, Engine.time_scale, int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT)), str(wv.index + 1) if wv else "-", str(wv.phase) if wv else "-", str(seal != null and seal.is_open()), al, spawner._warnings])
 		if seal and seal.is_open():
 			var tp := PerfMark.t()
