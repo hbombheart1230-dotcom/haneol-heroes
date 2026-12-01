@@ -44,7 +44,7 @@ func _vp() -> Vector2:
 func banner_rect() -> Rect2:
 	var vp := _vp()
 	var s := run.current() if run else null
-	if s and s.banner_top:  # 건너뛰기 단추와 왼쪽 위 영웅 묶음(HeroBadge) 아래
+	if s and (s.banner_top or spot_rect(s.event).size != Vector2.ZERO):  # 건너뛰기 단추와 왼쪽 위 영웅 묶음(HeroBadge) 아래 (기술 단추를 비출 때도: 아래 띠가 비춘 단추를 덮지 않게)
 		return Rect2(16.0, maxf(skip_rect().end.y + 20.0, HeroBadge.BOTTOM + 16.0), vp.x - 32.0, 210.0)
 	return Rect2(16.0, vp.y - 470.0, vp.x - 32.0, 210.0)  # 아래쪽 (무대 제목은 안내가 끝난 뒤에 나온다)
 

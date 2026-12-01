@@ -35,10 +35,21 @@ func test_button_mode_lights_the_skill_button_only_on_the_charge_step() -> void:
 	var ov: TutorialOverlay = main.tutorial_overlay
 	var tc := main.get_node("TouchController") as TouchController
 	var want := Rect2(tc.skill_button_center() - Vector2.ONE * tc.skill_button_radius, Vector2.ONE * tc.skill_button_radius * 2.0)
-	assert_object(ov.charge_spot).is_not_null()
+	assert_bool(ov.charge_spot.is_valid()).is_true()  # 비어 있지 않은 Callable
 	assert_bool(ov.spot_rect(&"skill_charge") == want).is_true()  # 단추 자리를 그대로
 	for ev in [&"move", &"skill_tap", &"skill_dash", &"evade", &"skill_counter", &"upgrade"]:
 		assert_bool(ov.spot_rect(ev).size == Vector2.ZERO).override_failure_message("다른 단계에 비춤: %s" % ev).is_true()
+	_cleanup(main)
+
+
+func test_banner_leaves_the_lit_button_clear() -> void:
+	var main := _main(true)
+	await get_tree().process_frame
+	var ov: TutorialOverlay = main.tutorial_overlay
+	var tc := main.get_node("TouchController") as TouchController
+	TutorialDriver.skip_to(main.tutorial_director.run, &"skill_charge")
+	var button := Rect2(tc.skill_button_center() - Vector2.ONE * tc.skill_button_radius, Vector2.ONE * tc.skill_button_radius * 2.0)
+	assert_bool(ov.banner_rect().intersects(button)).override_failure_message("안내 띠가 비춘 단추를 덮음").is_false()
 	_cleanup(main)
 
 
