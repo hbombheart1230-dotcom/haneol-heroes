@@ -33,6 +33,9 @@ static func apply_env() -> void:
 static func cd_mult(a: EnemyAttack) -> float:
 	if big_cd_mult == 1.0 or not a.hit_damage.is_valid() or a.data == null:
 		return 1.0
+	var who := OS.get_environment("HH_BIG_CD_WHO")  # 그 적 id만 (예: cc_frog = 초충도 우두머리)
+	if who != "" and not cur.begins_with(who + " "):
+		return 1.0
 	return big_cd_mult if int(a.data.get_meta(&"damage_base", a.data.damage)) >= BigHit.DATA.min_damage and a.data.kind != EnemyAttackData.Kind.SHOOT else 1.0
 ## 지금 치는 적 (Enemy._physics_process가 attack.tick 앞에 넣는다).
 static var cur: String = ""
