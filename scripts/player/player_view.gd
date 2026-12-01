@@ -263,30 +263,7 @@ func _update_sprite(delta: float) -> void:
 		_sprite.play(anim_name)
 		if same_anim:  # 방향만 바뀌면 프레임 이어서
 			_sprite.frame = mini(frame, _sprite.sprite_frames.get_frame_count(anim_name) - 1)
-	var tint := Color(1, 1, 1)
-	var ds := player.hero.dash_style if player.hero else null
-	if player.skill_invuln_left() > 0.0 and not player.is_dashing():
-		tint = EvadeRim.body_tint()  # 무적: 옅은 금빛 (테두리가 주 표시, EvadeRimData)
-	elif player.is_dashing():
-		tint = ds.body_tint if ds else Color(0.75, 0.9, 1.0)
-		tint.a = ds.body_alpha if ds else 1.0  # 광개토 번개 순간이동·사임당 먹으로 흩어짐
-	_sprite.modulate = hurt_tint(tint)
-	var cur := current_anim()
-	z_index = feel.cast_over_fx_z if _over_fx and cur == _oneshot and _oneshot_left > 0.0 else 0
-	_sprite.speed_scale = run_anim_speed() if cur == "run" else (Feedback.feel_data().idle_anim_speed if cur == "idle" 		else (_oneshot_speed if cur == _oneshot else 1.0))
-	if _posing and _oneshot_left <= 0.0:  # 모으는 자세: 첫 칸에 멈춤
-		_sprite.frame = 0
-		_sprite.speed_scale = 0.0
-	var hold := DashLook.pose_frame(player, _sheet)  # 내닫기 자세: 내지르기·낮추기 한 칸을 붙잡는다
-	if hold >= 0:
-		_sprite.frame = mini(hold, _sprite.sprite_frames.get_frame_count(_sprite.animation) - 1)
-		_sprite.speed_scale = 0.0
-	if _hitstop_left > 0.0 and current_anim() == _oneshot:
-		_sprite.speed_scale = 0.0
-	elif player.bite.releasing() and current_anim() == _oneshot:  # 풀리면서 잠깐 빠르게 (멈춘 만큼 되찾기)
-		_sprite.speed_scale *= player.bite.anim_speed()
-	if player.hero:
-		PlayerPose.tick(self, delta)
+	PlayerSpriteLook.apply(self, delta, feel)  # 색·z·동작 빠르기·자세 붙잡기 (PlayerSpriteLook)
 
 
 ## 대시 착지 (무게감): 발 기준 눌림, 그림 잠깐 멈칫, 발밑 먹 튐, 무거운 영웅은 흔들림·화면 밀림.
@@ -345,48 +322,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _trail_color() -> Color:
-	var ds := player.hero.dash_style if player.hero else null
-	return ds.trail_color if ds else Ink.WATER
+	return PlayerViewDraw.trail_color(self)
 
 
 func _draw() -> void:
-	if player == null:
-		return
-	var r := player.body_radius
-	# 대시 잔상: 물빛 먹 번짐
-	for i in (_trail.size() if player.hero == null or player.hero.dash_style == null else 0):  # 회피 띠가 있으면 동그라미 자취 없음
-		var a := float(i + 1) / float(_trail.size() + 1)
-		Ink.blob(self, to_local(_trail[i]) + Vector2(0, -r * 0.4), r * (0.5 + 0.4 * a), Color(_trail_color(), 0.28 * a), i)
-	var hd := player.hero
-	if hd:  # 무게감 먹 그림자 (착지 순간 살짝 넓게)
-		var spread := 1.0 + 0.25 * (_land_left / maxf(hd.land_time, 0.001))
-		var lift := maxf(-position.y, 0.0)  # 구역 건너뛰기로 떠 있으면 그림자는 갑판에 남고 작아진다 (ZoneHop)
-		Ink.weight_shadow(self, Vector2(0, r * 0.8 + lift), r * hd.shadow_scale * spread * clampf(1.0 - lift / 400.0, 0.4, 1.0), hd.shadow_alpha)
-	else:
-		Ink.shadow(self, Vector2(0, r * 0.8), r * 1.1)
-	if _sprite:
-		return  # 몸은 스프라이트가 그린다
-	var robe := player.hero.body_color if player.hero else Ink.INDIGO
-	if player.is_dashing():
-		robe = Ink.WATER
-	if player.skill_invuln_left() > 0.0 and not player.is_dashing():
-		robe = Ink.GOLD  # 회피 무적: 금빛
-	var hurt := player.hurt_time_left()
-	if hurt > 0.0 and not player.is_dashing() and int(hurt * 20.0) % 2 == 0:
-		robe = Ink.SEAL
-	var sway := sin(_t * 6.0) * 2.0 * minf(player.move_input.length(), 1.0)
-	# 두루마기 (아래가 넓은 덩어리)
-	Ink.blob(self, Vector2(sway * 0.5, -r * 0.2), r * 0.95, robe, 2.0, 0.14, 1.15)
-	# 얼굴과 갓
-	var head := Vector2(sway, -r * 1.25)
-	draw_circle(head, r * 0.38, Color(0.95, 0.88, 0.76))
-	Ink.blob(self, head + Vector2(0, -r * 0.12), r * 0.75, Ink.INK, 5.0, 0.05, 0.22)  # 갓 챙
-	draw_circle(head + Vector2(0, -r * 0.32), r * 0.3, Ink.INK)  # 갓 모자
-	# 검: 바라보는 방향으로 먹 획 + 푸른 날
-	var hand := Vector2(0, -r * 0.4) + player.facing * r * 0.6
-	var tip := hand + player.facing * r * 1.4
-	Ink.stroke(self, hand, tip, 7.0, Ink.INK)
-	draw_line(hand + player.facing * 4.0, tip, Color(0.75, 0.9, 1.0), 2.0)
+	PlayerViewDraw.draw(self)
 
 
 ## 휘두르는 동안 버팀이면 맞아도 휘두르는 그림 그대로 (SwingGuardData.keep_pose).
