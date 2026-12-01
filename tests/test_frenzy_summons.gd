@@ -56,6 +56,7 @@ func test_nothing_before_frenzy_then_at_once_and_every_n_seconds() -> void:
 	FrenzySummons.tick(e, sp, 0.1)
 	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(0)  # 광폭 전엔 없음
 	BossFrenzy.check(e, 0.2)
+	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 	FrenzySummons.tick(e, sp, 0.016)
 	var first := FrenzySummons.extra_alive(e, sp)
 	assert_int(first).is_greater(0)  # 켜지는 순간 바로
@@ -72,6 +73,7 @@ func test_shares_the_call_queue_burst() -> void:
 	var f := BossFrenzy.data_of(e)
 	var q := CallQueueData.get_default()
 	BossFrenzy.check(e, 0.2)
+	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 	for i in q.burst_max + 1:
 		FrenzySummons.queue(e, sp, f)
 	assert_int(sp.call_queue.pending()).is_equal(1)  # 한 묶음은 줄에
@@ -86,6 +88,7 @@ func test_queued_turn_rechecks() -> void:
 	var e := _boss(BOSSES[0])
 	var f := BossFrenzy.data_of(e)
 	BossFrenzy.check(e, 0.2)
+	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 	e.phase_invuln = 1.0
 	FrenzySummons.queue(e, sp, f)
 	assert_int(sp.call_queue.pending()).is_equal(1)  # 미룸 (줄 앞에 그대로)
@@ -110,6 +113,7 @@ func test_picks_vary_with_the_seed() -> void:
 		var e := _boss(BOSSES[0])
 		var f := BossFrenzy.data_of(e)
 		BossFrenzy.check(e, 0.2)
+		e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 		var n := FrenzySummons.call_once(e, sp, f)
 		var first := Vector2.INF
 		for c in sp.get_children():
@@ -125,6 +129,7 @@ func test_formation_only_when_none_alive() -> void:
 	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
 	f.formation_chance = 1.0
 	BossFrenzy.check(e, 0.2)
+	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 	FrenzySummons.call_once(e, sp, f)
 	assert_int(sp.formations.size()).is_equal(1)
 	FrenzySummons.call_once(e, sp, f)  # 살아 있는 대형이 있으면 무리로
@@ -147,6 +152,7 @@ func test_same_seed_same_summons() -> void:
 		sp.rng.seed = 777
 		var e := _boss(BOSSES[1])
 		BossFrenzy.check(e, 0.2)
+		e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 		var n := FrenzySummons.call_once(e, sp, BossFrenzy.data_of(e))
 		runs.append([n, sp.formations.size(), _warn_spots()])
 	assert_array(runs[0]).is_equal(runs[1])
@@ -156,6 +162,7 @@ func test_same_seed_same_summons() -> void:
 func test_no_summons_after_boss_death_or_spawner_off() -> void:
 	var e := _boss(BOSSES[0])
 	BossFrenzy.check(e, 0.2)
+	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 	sp.active = false
 	FrenzySummons.tick(e, sp, 0.1)
 	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(0)
@@ -173,6 +180,7 @@ func test_wall_pressed_spots_keep_distance() -> void:
 	sp.arena_rect = Rect2(-150, -150, 300, 300)  # 영웅 둘레 150px뿐: 300~440 후보는 모두 벽으로 끌려 온다
 	player.global_position = Vector2.ZERO
 	BossFrenzy.check(e, 0.2)
+	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)  # 둘 곳이 없으면 건너뛴다 (영웅 곁에 내리지 않음)
 	assert_int(_warn_spots().size()).is_equal(0)
 	sp.arena_rect = Rect2(-330, -330, 660, 660)  # 띠의 안쪽만 남는 전장: 일부는 끌려 와 걸러지고 일부는 선다
@@ -196,5 +204,6 @@ func test_no_spots_in_stage_hazards() -> void:
 	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
 	f.formation_chance = 0.0
 	BossFrenzy.check(e, 0.2)
+	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)
 	dz.remove_from_group(StepGuard.GROUP)

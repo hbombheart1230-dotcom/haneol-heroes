@@ -69,7 +69,7 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 				list = BossFrenzy.tune(list, BossFrenzy.data_of(e))
 				BossFrenzy.phase_swapped(e)
 			e.attack.set_patterns(list)
-	e.phase_invuln = ph.invuln_time
+	e.phase_invuln = maxf(e.phase_invuln, ph.invuln_time)  # 광폭 외침 무적(1.2초)을 줄이지 않게
 	if e.poise:  # 단계마다 휘청 게이지를 키우고, 격노면 잠깐 휘청 면역
 		e.poise.gauge_max *= ph.stagger_gauge_mult
 		e.poise.immune_left = maxf(e.poise.immune_left, ph.stagger_immune)
