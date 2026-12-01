@@ -265,11 +265,12 @@ func test_walkup_skips_slam_circles_unless_enabled_and_off_means_off() -> void:
 	b.walkup_slam = true
 	b.tick(0.016, Vector2.ZERO, p)
 	assert_bool(b.is_busy()).is_true()
-	var off := _enemy("res://data/enemies/waegun_soldier.tres", 0)
-	Enemy.AI.walkup_level = -1  # 끔
-	off._melee_context()
-	Enemy.AI.walkup_level = 0
-	assert_float(off.attack.walkup_bonus).is_equal(0.0)
+	assert_bool(EnemyAIData.on(-1, 0)).is_false()  # 끔(-1)은 어느 난이도에서도 꺼짐
+	assert_bool(EnemyAIData.on(0, 0)).is_true()
+	assert_bool(EnemyAIData.on(1, 0)).is_false()  # 어려움부터는 보통에서 꺼짐
+	var none := EnemyAttack.new(slam)  # 접근 거리 0이면 사거리 밖에서 시작하지 않는다
+	none.tick(0.016, Vector2.ZERO, p)
+	assert_bool(none.is_busy()).is_false()
 
 
 func test_walkup_creep_stops_when_the_windup_is_interrupted() -> void:
