@@ -69,7 +69,7 @@ static func difficulty(m, st: StageTheme) -> void:
 	m.spawner.elite_data = m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier)  # 중간 보스면 영웅 배율 × 단계
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
-		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m))
+		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), BossDraw.level_of(m))
 	m.spawner.boss_data = m.difficulty.scaled(boss, tier)  # 영웅 배율 × 단계
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
@@ -83,6 +83,7 @@ static func difficulty(m, st: StageTheme) -> void:
 ## 지도 첫 칸 보통(0)은 지금과 같다. 우두머리 기술 뽑기·지옥 단계도 위에서 같은 단계로 읽는다.
 static func _difficulty_level(m) -> void:
 	var level := SmartsLadder.level_of(m)
+	m.spawner.difficulty_mode = maxi(BossDraw.level_of(m), 0)  # 지옥 전용 성질 (EnemyTraitData.hell_only)
 	m.spawner.difficulty_level = level  # 중간 우두머리 성질은 stage()가 MidBossTraits.for_level로 따로 채운다
 
 

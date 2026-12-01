@@ -101,15 +101,16 @@ static func forbidden_pair(pool: BossDrawPool, a: EnemyAttackData, b: EnemyAttac
 
 
 ## 뽑은 기술을 더하고, 난이도가 높으면 지옥 단계(BossFeelData.extra_phase)를 붙인 사본.
-## n < 0이면 난이도 level의 draws_for. 바꿀 것이 없으면 그대로 돌려준다 (보통 = 원본).
-static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0) -> EnemyData:
+## n < 0이면 단계 level(똑똑함 단계, SmartsLadder)의 draws_for. 지옥 단계는 난이도 mode(0 보통·1 어려움·2 지옥)를 본다
+## (mode < 0이면 level과 같음 — 옛 부름). 바꿀 것이 없으면 그대로 돌려준다 (보통 = 원본).
+static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0, mode: int = -1) -> EnemyData:
 	if boss == null or boss.boss_feel == null:
 		return boss
 	var feel := boss.boss_feel
 	var picks: Array[EnemyAttackData] = []
 	if feel.draw_pool:
 		picks = pick(feel.draw_pool, n if n >= 0 else draws_for(feel.draw_pool, level), seed, base_attacks(boss))
-	var extra := feel.extra_phase if feel.extra_phase and level >= feel.extra_phase_from else null
+	var extra := feel.extra_phase if feel.extra_phase and (mode if mode >= 0 else level) >= feel.extra_phase_from else null
 	if picks.is_empty() and extra == null:
 		return boss
 	var c := boss.duplicate() as EnemyData

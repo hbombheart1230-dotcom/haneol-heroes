@@ -43,13 +43,15 @@ var contact := true
 ## 난이도 단계 (0 보통·1 어려움·2 지옥, B6): 게임 StageApply와 같은 길 — 생성기 difficulty_level(잡몹 성질),
 ## 중간 우두머리 성질(MidBossTraits.for_level), 우두머리 뽑기(BossDraw.apply, 판 씨앗으로 고정). setup 전에 정한다.
 var level := 0
-## 지도 차례 (RunPick.map_step, 2026-12-01): 똑똑함 단계 = SmartsLadder.smarts(level, map_step). setup 전에 정한다.
+## 지도 칸 (RunPick.map_step)과 원정 (2026-12-01 사다리): 똑똑함 단계 = SmartsLadder.smarts(level, map_step, expedition).
+## setup 전에 정한다. 수치 단계(SmartsLadder.tier)는 RunSim.veteran이 건다.
 var map_step := 0
+var expedition := false
 
 
 func smarts() -> int:
 	var l := SmartsLadder.get_default()
-	return l.smarts(level, map_step) if l else level
+	return l.smarts(level, map_step, expedition) if l else level
 ## 봇의 4번 기 모으기 (SimCharge, 켬/끔은 SimCharge.ENABLED).
 var charge := SimCharge.new()
 ## DODGE가 놓치는 예고 비율 (0 = 다 피함, SLOPPY_MISS = 서툰 사람). 예고마다 한 번 정한다.

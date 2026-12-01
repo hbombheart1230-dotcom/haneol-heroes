@@ -176,9 +176,9 @@ func test_difficulty_level_sets_trait_count() -> void:
 	assert_int(hard.count).is_equal(1)
 	assert_object(MidBossTraits.for_level(1, hard)).is_same(hard)  # 다시 불러도 판 고정 그대로
 	rc.difficulty_level = 2
-	assert_int(MidBossTraits.for_level(MidBossTraits.level_of(m), hard).count).is_equal(2)
-	assert_int(MidBossTraits.for_level(9).count).is_equal(2)  # 표 끝을 넘으면 마지막 값
-	assert_array(Array((load(POOL) as MidBossTraitPool).count_by_level)).is_equal([0, 1, 2])
+	assert_int(MidBossTraits.for_level(SmartsLadder.get_default().smarts(MidBossTraits.level_of(m), 0), hard).count).is_equal(2)  # 지옥 1칸 = 똑똑함 3
+	assert_int(MidBossTraits.for_level(9).count).is_equal(3)  # 표 끝을 넘으면 마지막 값
+	assert_array(Array((load(POOL) as MidBossTraitPool).count_by_level)).is_equal([0, 1, 1, 2, 2, 3])  # 똑똑함 단계 0~5 (사다리 2026-12-01)
 
 
 func test_stage_apply_hands_traits_to_spawner_by_level() -> void:

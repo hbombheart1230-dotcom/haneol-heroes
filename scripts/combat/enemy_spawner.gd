@@ -83,6 +83,8 @@ var data_scaler: Callable
 ## 중간 우두머리 성질 (어려움 이상, 난이도 틀이 넣는다). null이면 보통 그대로.
 var mid_traits: MidBossTraits
 ## 판의 난이도 단계 (StageApply가 넣는다): 나오는 적에게 넘겨 성질을 가른다. 0 = 보통.
+## 고른 난이도 (0 보통·1 어려움·2 지옥): 지옥 전용 성질만 본다 (EnemyTraitData.hell_only).
+var difficulty_mode: int = 0
 var difficulty_level: int = 0:
 	set(v):
 		difficulty_level = v
@@ -177,6 +179,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	e.data = d
 	e.target = target
 	e.difficulty_level = difficulty_level
+	e.difficulty_mode = difficulty_mode
 	e.wave_number = waves.index + 1 if waves else 0
 	var p := pick_spawn_position(target.global_position) if at == Vector2.INF else at
 	p = bounded(p)

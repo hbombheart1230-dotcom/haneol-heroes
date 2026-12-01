@@ -25,10 +25,21 @@ static func run_stage_id(m: Node) -> StringName:
 	return HeroRoute.current(stages, hero, GameSettings.hero_stages)
 
 
-## 적 수치 단계 (DifficultyCurve) = 이번 판 전장의 지도 차례 (사용자 2026-12-01: 영웅 영구 성장을 적이 따라가지 않는다 —
-## 전엔 그 영웅이 처음 이긴 전장 수라, 많이 깬 영웅은 앞 전장을 다시 해도 적이 셌다). 같은 전장 = 같은 적. 바퀴는 세지 않는다.
+## 적 수치 단계 (DifficultyCurve) = 지도 칸 + 원정이면 한 칸 (SmartsLadder, 사용자 2026-12-01: 영웅 영구 성장을 적이 따라가지 않는다 —
+## 전엔 그 영웅이 처음 이긴 전장 수라, 많이 깬 영웅은 앞 전장을 다시 해도 적이 셌다). 바퀴는 세지 않는다.
 static func difficulty_tier(m: Node) -> int:
-	return map_step(m)
+	return SmartsLadder.tier_of(m)
+
+
+## 원정: 이번 판 전장이 지금 영웅의 캠페인에 없다 (다른 영웅의 전장). 영웅·전장·캠페인을 모르면 false.
+static func is_expedition(m: Object) -> bool:
+	var p: Object = m.get("player") if m and "player" in m else null
+	var hero: HeroData = p.get("hero") if p and "hero" in p else null
+	var rc: Object = m.get("run_config") if m and "run_config" in m else null
+	var st: StageTheme = rc.get("stage") if rc and "stage" in rc else null
+	if hero == null or hero.campaign == null or st == null:
+		return false
+	return not hero.campaign.has(st.id)
 
 
 ## 지도 차례: 이번 판 전장이 주인 영웅 캠페인(HeroCampaign.slots)의 몇 번째 칸인지 (0부터). 누가 와도(원정) 같다.
