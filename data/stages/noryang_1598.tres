@@ -38,9 +38,9 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/geobukseon.png" id="p_geobukseon"]
 
-[ext_resource type="Resource" path="res://data/stages/looks/hansan_1592.tres" id="look"]
-[ext_resource type="Resource" path="res://data/stages/looks/hansan_sekibune.tres" id="look_seki"]
-[ext_resource type="Resource" path="res://data/stages/looks/hansan_atakebune.tres" id="look_atak"]
+[ext_resource type="Resource" path="res://data/stages/looks/noryang_night.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/noryang_night.tres" id="look_seki"]
+[ext_resource type="Resource" path="res://data/stages/looks/noryang_night.tres" id="look_atak"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
@@ -121,6 +121,7 @@ call_label = "철포대, 쏴라!"
 script = ExtResource("z_script")
 title = "불타는 판옥선"
 waves = 2
+wash = Color(0.2, 0.34, 0.62, 0.14)
 entry = Vector2(-1, 870)
 prompt = "갯벌로 내닫기"
 exits = PackedVector2Array(17, -1180)
@@ -129,6 +130,7 @@ exits = PackedVector2Array(17, -1180)
 script = ExtResource("z_script")
 title = "갯벌"
 waves = 2
+wash = Color(0.2, 0.34, 0.62, 0.12)
 walk_area = PackedVector2Array(-248, -1510, 303, -1510, 414, -1180, 524, -915, 700, -607, 744, -166, 855, 143, 899, 474, 766, 804, 590, 1025, -27, 1113, -557, 1025, -799, 804, -865, 474, -998, 143, -887, -166, -843, -430, -733, -651, -623, -959, -402, -1268)
 entry = Vector2(-1, 981)
 prompt = "좌초한 대장선으로 내닫기"
@@ -141,6 +143,7 @@ exits = PackedVector2Array(17, -1554)
 script = ExtResource("z_script")
 title = "좌초 대장선"
 waves = 2
+wash = Color(0.22, 0.32, 0.6, 0.14)
 walk_area = PackedVector2Array(-623, -871, -160, -871, -160, -1047, 303, -1047, 303, -871, 700, -739, 855, -474, 921, -77, 855, 363, 744, 628, 546, 782, 281, 804, 17, 892, 17, 1400, -270, 1400, -248, 892, -468, 804, -755, 782, -909, 540, -932, 143, -887, -254, -799, -562)
 entry = Vector2(-127, 1333)
 background_path = "res://assets/backgrounds/noryang_stranded_flagship.png"
@@ -172,7 +175,7 @@ vignette = 0.4
 look = ExtResource("look")
 camera_zoom = 1.09
 waves = SubResource("Waves")
-boss_contrast_color = Color(1, 0.82, 0.4, 1)
+boss_contrast_color = Color(0.7, 0.86, 1, 1)
 zones = Array[ExtResource("z_script")]([SubResource("Zone_own"), SubResource("Zone_enemy"), SubResource("Zone_flag")])
 grass_per_mpx = 0.0
 grass_color = Color(0.2, 0.16, 0.12, 0.0)

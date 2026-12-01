@@ -38,9 +38,9 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/geobukseon.png" id="p_geobukseon"]
 
-[ext_resource type="Resource" path="res://data/stages/looks/hansan_1592.tres" id="look"]
-[ext_resource type="Resource" path="res://data/stages/looks/hansan_sekibune.tres" id="look_seki"]
-[ext_resource type="Resource" path="res://data/stages/looks/hansan_atakebune.tres" id="look_atak"]
+[ext_resource type="Resource" path="res://data/stages/looks/four_garrisons_leaf.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/four_garrisons_leaf.tres" id="look_seki"]
+[ext_resource type="Resource" path="res://data/stages/looks/four_garrisons_leaf.tres" id="look_atak"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
@@ -121,6 +121,7 @@ call_label = "철포대, 쏴라!"
 script = ExtResource("z_script")
 title = "자작나무 숲"
 waves = 2
+wash = Color(0.25, 0.38, 0.55, 0.12)
 entry = Vector2(-5, 1135)
 prompt = "진성 공사장으로 내닫기"
 exits = PackedVector2Array(17, -1422)
@@ -172,7 +173,7 @@ vignette = 0.4
 look = ExtResource("look")
 camera_zoom = 1.09
 waves = SubResource("Waves")
-boss_contrast_color = Color(1, 0.82, 0.4, 1)
+boss_contrast_color = Color(0.75, 0.88, 1, 1)
 zones = Array[ExtResource("z_script")]([SubResource("Zone_own"), SubResource("Zone_enemy"), SubResource("Zone_flag")])
 grass_per_mpx = 0.0
 grass_color = Color(0.2, 0.16, 0.12, 0.0)
