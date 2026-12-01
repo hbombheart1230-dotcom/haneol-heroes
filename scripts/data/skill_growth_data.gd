@@ -12,8 +12,11 @@ const PATH := "res://data/feel/skill_growth.tres"
 
 ## 이 vfx_level부터 그 단계 (오름차순, 첫 값 0).
 @export var stage_from: PackedInt32Array = PackedInt32Array([0, 1, 3, 6, 9])
-## 단계마다 그 기술 패를 몇 장 골라야 열리나 (stage_from과 같은 칸). 기본: 3단계 2장, 4단계 4장.
-@export var card_gate: PackedInt32Array = PackedInt32Array([0, 0, 0, 2, 4])
+## 단계마다 그 기술 패를 몇 장 골라야 열리나 (stage_from과 같은 칸, 쌓인 수). 3단계 3장·4단계 4장: 예전 고른 패 기록으로
+## 우두머리 앞 3단계 기술 44%·4단계 27% (목표 40~55%·15~30%, build/plan 메인 결정 2026-12-01).
+@export var card_gate: PackedInt32Array = PackedInt32Array([0, 0, 0, 3, 4])
+## 큰 변형(한 판 한 번, max_stacks 1)도 패 수에 넣을지. 끔: 몰아준 기술만 튀게.
+@export var count_major_cards: bool = false
 ## 판정·그림 크기 배율 (기본 0.75는 tests/test_growth_sim.gd 근거). 기본은 지금보다 작게 시작한다.
 @export var size: PackedFloat32Array = PackedFloat32Array([0.75, 0.88, 1.0, 1.3, 1.45])
 ## 입자 수 배율, 빛 세기 배율, 밝기 배율.

@@ -65,7 +65,8 @@ func apply(u: UpgradeDef) -> bool:
 		if obj is SkillDef and not leveled.has(obj):  # 강화한 기술은 이펙트도 한 단계 화려하게 (패 수로 3·4단계 문턱)
 			leveled[obj] = true
 			var sk := obj as SkillDef
-			sk.set_meta(&"cards", cards_of(sk) + 1)
+			if u.max_stacks > 1 or SkillGrowthData.get_default().count_major_cards:  # 큰 변형(한 번뿐)은 세지 않음 (메인 결정)
+				sk.set_meta(&"cards", cards_of(sk) + 1)
 			_set_raw(sk, raw_of(sk) + u.vfx_level_gain)
 	if touches_hero and player:
 		player.refresh_stats(old_max_hp)
