@@ -102,3 +102,36 @@ func test_boss_hit_freeze_is_zero_but_shakes() -> void:
 	b.freeze(0.08)
 	assert_bool(b.is_frozen()).is_false()
 	assert_float(b._shake_left).is_greater(0.0)
+
+
+## 예고 중 버린 기절은 거듭 셈에 안 들어간다: 예고 뒤 4초 안 기절도 처음 배수.
+func test_dropped_windup_stun_does_not_advance_chain() -> void:
+	var b := _enemy(BOSS)
+	b.attack.state = EnemyAttack.State.WINDUP
+	_t[0] = 40.0
+	b.stun(1.0)
+	assert_float(b._stun_left).is_equal(0.0)
+	b.attack.state = EnemyAttack.State.READY
+	_t[0] = 41.0
+	b.stun(1.0)
+	assert_float(b._stun_left).is_equal_approx(0.25, 0.0001)
+
+
+## 줄어든 기절 몫이 게이지를 채워 차면 휘청 (공격 취소), 게이지 증가는 거듭 줄어도 기본 몫만큼.
+func test_lost_stun_fills_gauge_by_base_share_and_can_stagger() -> void:
+	var ai := Enemy.ai_data()
+	var b := _enemy(BOSS)
+	_t[0] = 50.0
+	b.stun(1.0)
+	var per := 1.0 * (1.0 - ai.boss_cc_scale) * ai.boss_cc_to_poise * b.poise.gauge_max
+	assert_float(b.poise.gauge).is_equal_approx(per, 0.01)
+	b._stun_left = 0.0
+	_t[0] = 51.0
+	b.stun(1.0)  # 거듭 걸려 0.125초지만 게이지는 같은 몫
+	assert_float(b.poise.gauge).is_equal_approx(per * 2.0, 0.01)
+	b.poise.gauge = b.poise.gauge_max - 0.01
+	b._stun_left = 0.0
+	b.attack.state = EnemyAttack.State.WINDUP
+	b.stun(1.0)
+	assert_int(b.poise.staggers).is_equal(1)
+	assert_int(b.attack.state).is_not_equal(EnemyAttack.State.WINDUP)  # 휘청이 예고를 끊음
