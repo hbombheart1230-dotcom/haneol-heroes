@@ -25,6 +25,8 @@ static var trace: Array = []
 ## 짧은 멈춤(keep_s 아래)은 건너뛴다 → 붙어 오는 작은 멈춤들이 한 번으로 읽힌다. 0이면 끔 (예전 그대로).
 ## 값은 CombatFeelData.stop_merge_gap·stop_merge_keep (Feedback이 넣는다).
 static var merge_gap_ms: int = 0
+## 마지막으로 실제로 건 멈춤이 끝나는 시각 (묶기 판정용, 판 시작은 아주 먼 과거 = 첫 멈춤은 늘 걸린다).
+static var _last_end_ms: int = -1000000
 static var merge_keep_s: float = 0.2
 
 
@@ -43,6 +45,7 @@ static func set_base(scale: float) -> void:
 ## 판 새로 시작·장면 다시 불러오기: 기준 1.0, 걸린 멈춤과 감시도 바로 끊는다.
 static func reset() -> void:
 	_stop_until_ms = 0
+	_last_end_ms = -1000000
 	_stop_scale = 1.0
 	_inner_until_ms = 0
 	_ramp_ms = 0
@@ -61,13 +64,14 @@ static func is_stopped() -> bool:
 static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: float = 0.0, important: bool = false) -> void:
 	if tree == null or duration <= 0.0:
 		return
-	var merged := merge_gap_ms > 0 and not important and not is_stopped() and duration < merge_keep_s and now_ms() - _stop_until_ms < merge_gap_ms
+	var merged := merge_gap_ms > 0 and not important and not is_stopped() and duration < merge_keep_s and now_ms() - _last_end_ms < merge_gap_ms
 	if tracing:
 		var st := get_stack()
 		trace.append([now_ms(), duration, scale, String(st[1]["source"]).get_file() + ":" + str(st[1]["line"]) if st.size() > 1 else "?", merged])
 	if merged:
 		return
 	var until := now_ms() + int(duration * 1000.0)
+	_last_end_ms = maxi(_last_end_ms, until)
 	if is_stopped() and until < _stop_until_ms:
 		# 더 긴 멈춤이 이미 걸려 있다. 더 센 멈춤이면 그 안에서 잠깐만 건다 (컷인 중 히트스톱, Codex b11a3b0 지적).
 		if scale < _stop_scale and until > _inner_until_ms:
