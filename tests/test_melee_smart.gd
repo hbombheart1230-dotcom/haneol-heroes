@@ -142,7 +142,7 @@ func test_lead_aim_reaches_enemy_only_for_plain_melee_at_the_right_level() -> vo
 	for heavy in ["res://data/enemies/waegun_heavy.tres", "res://data/enemies/cc_beetle.tres", "res://data/enemies/heavy.tres"]:
 		var h := _enemy(heavy, 0)
 		h._melee_context()
-		assert_float(h.attack.lead_k).is_equal(0.0)  # 중장·무거운 적은 앞질러 조준 안 함 (%s)
+		assert_float(h.attack.lead_k).is_equal(0.0)  # 중장·무거운 적은 앞질러 조준 안 함
 
 
 func test_resting_enemy_returning_token_is_released_once_and_can_retake() -> void:
@@ -194,3 +194,16 @@ func test_default_data_has_flank_side_min_and_lead_min_windup_values() -> void:
 	assert_float(ai.flank_side_min).is_equal(0.25)
 	assert_float(ai.lead_aim_min_windup).is_equal(0.0)
 	assert_int(ai.lead_aim_max_hp).is_equal(60)
+
+
+func test_enemy_passes_level_cooldown_and_hero_speed_to_its_brain() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.velocity = Vector2(120, 0)
+	var e := _enemy("res://data/enemies/waegun_soldier.tres", 1)
+	e.target = p
+	e.attack._cooldown = 1.5
+	e._melee_context()
+	assert_int(e.brain.level).is_equal(1)
+	assert_float(e.brain.ready_in).is_equal_approx(1.5, 0.001)
+	assert_vector(e.brain.hero_vel).is_equal(Vector2(120, 0))  # 이 줄이 빠지면 ㉮㉰가 게임에서 조용히 꺼진다
