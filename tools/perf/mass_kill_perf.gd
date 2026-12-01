@@ -144,6 +144,15 @@ func _boss_3d(round: int) -> void:
 		print("BOSS3D round=%d no live3d data" % round)
 		return
 	var rig_script := load(EnemySprite3D.RIG_SCRIPT) as GDScript
+	var c0 := Time.get_ticks_usec()
+	var cached := ResourceLoader.has_cached(d.model_path)
+	var ps := load(d.model_path) as PackedScene
+	var c1 := Time.get_ticks_usec()
+	var inst := ps.instantiate()
+	var c2 := Time.get_ticks_usec()
+	inst.free()
+	print("BOSSLOAD round=%d cached_before %s load %.1f instantiate %.1f" % [round, cached, (c1 - c0) / 1000.0, (c2 - c1) / 1000.0])
+	ps = null
 	var t0 := Time.get_ticks_usec()
 	var m: Node3D = rig_script.call("load_model", d.model_path)
 	var t1 := Time.get_ticks_usec()
