@@ -93,9 +93,6 @@ func tick(delta: float) -> void:
 			if _offer_left <= 0.0:
 				_maybe_offer_practice()
 		run.elapse(delta)
-	var sc := _caster()
-	if sc and sc.kit and sc.combo.streak >= sc.kit.combo_hits:  # 손으로 연계를 끝까지 이었다
-		run.notify(&"combo")
 	sparring.tick(delta)
 
 
@@ -115,8 +112,6 @@ func _on_step_changed() -> void:
 func can_do(ev: StringName) -> bool:
 	var sc := _caster()
 	match ev:
-		&"combo":
-			return sc != null and sc.kit != null and sc.kit.tap_combo and sc.auto_attack() != null
 		&"skill_tap", &"skill_dash", &"skill_charge", &"skill_counter":
 			return sc != null and sc.def_of(SKILL_SLOTS[ev]) != null
 	return true

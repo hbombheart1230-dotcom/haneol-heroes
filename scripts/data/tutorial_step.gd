@@ -1,7 +1,7 @@
 class_name TutorialStep
 extends Resource
 ## 조작 안내 한 단계: 붓글씨 제목 + 설명, 무엇을 몇 번 하면 넘어가는지.
-## event: &"move"(걸은 거리 px) / &"combo"(손으로 연계를 끝까지 이음) / &"skill_tap"(첫째 기술, 연타 마무리)
+## event: &"move"(걸은 거리 px) / &"skill_tap"(손으로 연타를 이은 뒤 첫째 기술로 마무리)
 ## / &"dash" / &"skill_dash" / &"skill_charge" / &"evade"(적의 예고 공격을 대시로 피하기)
 ## / &"skill_counter"(피한 직후 반격) / &"upgrade"(연습 강화 카드 하나 고르기) / &"wait"(초).
 
@@ -28,6 +28,8 @@ extends Resource
 @export var enter_delay: float = 0.0
 ## 연습 상대를 세울 거리 (플레이어 위쪽, px). 0이면 TutorialData.practice_distance.
 @export var practice_distance: float = 0.0
+## 영웅과 상관없는 일반 조작 (걷기·회피·강화 고르기): 이미 튜토리얼을 본 영웅이 있으면 두 번째 영웅부터 건너뛴다 (그 영웅만 다른 기술만 보인다).
+@export var general: bool = false
 
 
 ## 지금 보여 줄 설명: 물결 모드 → 스킬 단추 → 영웅별 → 기본 순.

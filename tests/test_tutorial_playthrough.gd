@@ -66,5 +66,18 @@ func test_shin_saimdang_finishes() -> void:
 	await _play(&"shin_saimdang")
 
 
-func test_skill_button_on_still_finishes() -> void:  # 단추를 켜도 화면 제스처는 그대로
+## 기술 단추를 켠 판: 톡·꾹·반격은 실제로 단추를 눌러(TutorialDriver.press_pos) 네 영웅 모두 끝까지 해 본다.
+func test_skill_button_on_yi_sun_sin_finishes() -> void:
+	await _play(&"yi_sun_sin", true)
+
+
+func test_skill_button_on_gwanggaeto_finishes() -> void:
 	await _play(&"gwanggaeto", true)
+
+
+func test_skill_button_on_sejong_finishes() -> void:
+	await _play(&"sejong", true)
+
+
+func test_skill_button_on_shin_saimdang_finishes() -> void:
+	await _play(&"shin_saimdang", true)

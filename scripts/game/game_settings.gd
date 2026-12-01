@@ -41,6 +41,8 @@ static var tutorial_done: bool = false
 ## 조작 안내를 이미 본 영웅 id들 (저장): 영웅마다 처음 출전할 때 한 번 저절로 나오고, 끝내든 건너뛰든 도중에 나가든 그 영웅은 다시 안 나온다.
 ## 예전엔 이 표시가 없어 앱을 켜거나 판을 나갈 때마다 처음부터 다시 나왔다.
 static var tutorial_seen_heroes: PackedStringArray = PackedStringArray()
+## 설정 "다시 보기"를 누른 영웅: 그 영웅의 다음 판은 줄이지 않고 전체 안내 (저장 안 함, 판 시작 때 한 번 쓰고 비운다).
+static var tutorial_full_for: StringName = &""
 ## 마지막으로 고른 영웅 id (재시작 때 그대로).
 static var hero_id: StringName = &""
 ## 이번 실행에서 영웅을 이미 골랐는지 (앱을 새로 켜면 고르기 화면부터).
@@ -171,6 +173,7 @@ static func replay_tutorial(hero: StringName) -> void:
 	if i >= 0:
 		tutorial_seen_heroes.remove_at(i)
 	tutorial_done = false
+	tutorial_full_for = hero
 
 
 static func save_settings(path: String = "") -> Error:
