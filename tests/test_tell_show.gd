@@ -136,7 +136,7 @@ func test_keep_floor_rules() -> void:
 	var small := big.duplicate() as EnemyAttackData
 	small.radius = 200.0
 	assert_bool(d.keeps_floor(small)).is_false()
-	var boss := (load("res://data/enemies/boss_general.tres") as EnemyData)
+	var boss := (load("res://data/enemies/waegun_commander.tres") as EnemyData)
 	var found := false
 	for p: EnemyAttackData in boss.patterns:
 		if p.resource_scene_unique_id == "Boss_shockwave":

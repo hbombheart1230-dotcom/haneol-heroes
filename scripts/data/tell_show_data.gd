@@ -17,7 +17,7 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## (다) 바닥 예고가 뜨는 마지막 구간(초).
 @export var late_window: float = 0.4
 ## 늘 바닥 예고를 보이는 공격 (EnemyAttackData.resource_scene_unique_id 또는 resource_path) — 가·다에서도.
-## 기본: 대장군 둘레 충격파(r250, 몸보다 훨씬 큼). 나머지는 아래 규칙으로 (build/plan/tell_body_read_list.md '남길 것').
+## 기본: 한산 우두머리(수군 장수 waegun_commander) 둘레 충격파 Boss_shockwave(r250, 몸보다 훨씬 큼). 나머지는 아래 규칙으로 (build/plan/tell_body_read_list.md '남길 것').
 @export var always_floor: PackedStringArray = PackedStringArray(["Boss_shockwave"])
 
 @export_group("가·다에서도 바닥 예고를 남기는 규칙")
