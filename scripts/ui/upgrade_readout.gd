@@ -85,8 +85,9 @@ static func _applied(m: StatMod, cur: Variant, steps: int) -> Variant:
 static func _levels(u: UpgradeDef, obj: Object, steps: int) -> Vector2i:
 	if not (obj is SkillDef):
 		return Vector2i.ZERO
-	var lv := (obj as SkillDef).vfx_level
-	return Vector2i(lv, lv + u.vfx_level_gain * steps)
+	var sk := obj as SkillDef  # 고른 뒤 값도 패 문턱으로 자른다 (경지만으로는 2단계까지)
+	return Vector2i(sk.vfx_level, SkillGrowthData.get_default().gated(RunBuild.raw_of(sk) + u.vfx_level_gain * steps,
+		RunBuild.cards_of(sk) + steps))
 
 
 ## 패가 건드리는 기술에 이 패의 값들을 적용해 본 사본 (상한 계산용, 기술마다 한 번만 만든다).
