@@ -163,6 +163,7 @@ func _physics_process(delta: float) -> void:
 		BossPhases.tick(boss)  # 미룬 단계 넘김 (예고 중이었으면 READY에서) — 박자 부르기보다 먼저 (단계 부르기와 겹치지 않게), 광폭보다 먼저
 		BossFrenzy.tick(boss)  # 광폭이 켜질 때 예고·회복 중이었으면 READY에서 공격 목록 갈아 끼우기
 		FrenzySummons.tick(boss, spawner, delta)  # 광폭 중 무작위 무리·대형 (BossFrenzyData.summon_every)
+		BossFrenzyRoar.tick(boss, delta)  # 광폭 채우기 외침·정예 부르기
 	_tick_rhythm(delta)
 	if chase and is_instance_valid(chase):
 		chase.tick(delta)

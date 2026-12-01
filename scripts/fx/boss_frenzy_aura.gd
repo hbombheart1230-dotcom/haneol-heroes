@@ -7,12 +7,16 @@ var color: Color
 var radius: float = 60.0
 var hz: float = 1.6
 var _t := 0.0
+## 외침 동안 크게 번졌다 가라앉음 (BossFrenzyRoar.start → flare).
+var _flare_left := 0.0
+var _flare_total := 1.0
 
 
 static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
 	if d.aura_color.a <= 0.0:
 		return null
 	var a := BossFrenzyAura.new()
+	a.name = "BossFrenzyAura"
 	a.color = d.aura_color
 	a.radius = e.body_radius * e.size_mult * d.aura_scale
 	a.hz = d.aura_pulse_hz
@@ -21,13 +25,20 @@ static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
 	return a
 
 
+## 외침 동안 크게 번진다 (seconds초에 걸쳐 1.8배 → 1배).
+func flare(seconds: float) -> void:
+	_flare_total = maxf(seconds, 0.01)
+	_flare_left = _flare_total
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	_flare_left = maxf(_flare_left - delta, 0.0)
 	queue_redraw()
 
 
 func _draw() -> void:
 	var k := 0.5 + 0.5 * sin(_t * TAU * hz)
 	for i in 3:  # 바깥으로 옅어지는 먹 번짐 세 겹
-		var r := radius * (0.7 + 0.18 * i) * (0.92 + 0.08 * k)
+		var r := radius * (0.7 + 0.18 * i) * (0.92 + 0.08 * k) * (1.0 + 0.8 * _flare_left / _flare_total)
 		draw_circle(Vector2.ZERO, r, Color(color, color.a * (0.55 - 0.15 * i) * (0.8 + 0.2 * k)))

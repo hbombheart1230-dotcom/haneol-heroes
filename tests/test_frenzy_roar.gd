@@ -1,0 +1,149 @@
+extends GdUnitTestSuite
+## 광폭 채우기 (BossFrenzyRoar, 사용자 시험판 10 "광폭하고 피통 채워, 중간 보스도 소환하고"):
+## 광폭 공격 목록이 걸리는 순간 외침 1.2초 — 무적·기절/휘청 안 걸림, 체력 +35%p를 고르게, 끝나면 그 전장 정예를 공용 부르기 줄로.
+## 보통·어려움 정예 1, 지옥 2 (둘째는 체력 30% 아래). 어려움 이상 광폭 중 부르기 5초마다.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSS := "res://data/enemies/waegun_commander.tres"
+const DT := 1.0 / 60.0
+
+var sp: EnemySpawner
+var player: Player
+
+
+func before_test() -> void:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	sp.elite_data = load("res://data/enemies/waegun_elite.tres")
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+func _boss(level: int = 0) -> Enemy:
+	sp.difficulty_level = level
+	sp.boss_data = load(BOSS)
+	var e := sp.spawn_boss()
+	e.set_physics_process(false)
+	e.global_position = Vector2.ZERO
+	player.global_position = Vector2(0, 300)
+	return e
+
+
+func _frenzy(e: Enemy) -> void:
+	e.health.current = int(e.health.max * 0.24)
+	assert_bool(BossFrenzy.check(e, 0.24)).is_true()  # READY라 바로 갈아 끼우고 외침
+
+
+func _elites() -> int:
+	var n := 0
+	for c in sp.get_children():
+		if c is Enemy and (c as Enemy).data and (c as Enemy).data.id == sp.elite_data.id:
+			n += 1
+	return n + sp._warnings
+
+
+func _roar_through(e: Enemy) -> void:
+	var t := 0.0
+	while t < 1.3:
+		t += DT
+		BossFrenzyRoar.tick(e, DT)
+	e.phase_invuln = 0.0  # 물리 틱을 안 돌려 무적 시간이 안 줄었다: 외침이 끝난 셈
+	sp.call_queue.tick(0.01)  # 외침 마지막 틱에 줄 앞에서 기다리던 정예 (게임·시뮬은 생성기가 줄을 굴린다)
+
+
+func test_data_values() -> void:
+	var d := load("res://data/combat/boss_frenzy.tres") as BossFrenzyData
+	assert_float(d.heal_frac).is_equal_approx(0.35, 0.001)
+	assert_float(d.heal_time).is_equal_approx(1.2, 0.001)
+	assert_array(Array(d.elite_by_level)).is_equal([1, 1, 2])
+	assert_float(d.elite_next_hp).is_equal_approx(0.3, 0.001)
+	assert_float(d.summon_every_hard).is_equal_approx(5.0, 0.001)
+	assert_float(d.summon_every).is_equal_approx(6.0, 0.001)
+
+
+func test_roar_heals_35_points_invulnerable_then_calls_one_elite() -> void:
+	var e := _boss(0)
+	_frenzy(e)
+	var before := e.health.current
+	assert_bool(BossFrenzyRoar.roaring(e)).is_true()
+	assert_float(e.phase_invuln).is_greater_equal(1.2 - 0.001)  # 무적 (막대 금빛 맥박)
+	_roar_through(e)
+	assert_bool(BossFrenzyRoar.roaring(e)).is_false()
+	assert_int(e.health.current - before).is_between(int(e.health.max * 0.34), int(e.health.max * 0.36))  # +35%p
+	assert_int(_elites()).is_equal(1)  # 외침 끝에 정예 하나 (공용 줄)
+	e.health.current = int(e.health.max * 0.2)
+	BossFrenzyRoar.tick(e, DT)
+	assert_int(_elites()).is_equal(1)  # 보통은 하나뿐
+
+
+func test_stun_and_stagger_ignored_while_roaring() -> void:
+	var e := _boss(0)
+	e.stun(2.0)
+	assert_float(e._stun_left).is_greater(0.0)
+	_frenzy(e)
+	assert_float(e._stun_left).is_equal(0.0)  # 외침이 기절을 털어 냄
+	EnemyStatus.stun(e, 2.0)
+	assert_float(e._stun_left).is_equal(0.0)  # 외침 중엔 안 걸림
+	EnemyHits.on_poise(e, EnemyPoise.Event.STAGGER)
+	assert_float(e._stun_left).is_equal(0.0)
+	_roar_through(e)
+	EnemyStatus.stun(e, 2.0)
+	assert_float(e._stun_left).is_greater(0.0)  # 끝나면 다시 걸림
+
+
+func test_hell_calls_a_second_elite_below_30_percent() -> void:
+	var e := _boss(2)
+	_frenzy(e)
+	_roar_through(e)
+	assert_int(_elites()).is_equal(1)
+	e.health.current = int(e.health.max * 0.4)
+	BossFrenzyRoar.tick(e, DT)
+	assert_int(_elites()).is_equal(1)  # 아직 30% 위
+	e.health.current = int(e.health.max * 0.29)
+	BossFrenzyRoar.tick(e, DT)
+	assert_int(_elites()).is_equal(2)
+	BossFrenzyRoar.tick(e, DT)
+	assert_int(_elites()).is_equal(2)  # 둘까지
+
+
+func test_elite_waits_while_boss_is_invulnerable() -> void:
+	var e := _boss(0)
+	_frenzy(e)
+	var t := 0.0
+	while t < 1.3:
+		t += DT
+		BossFrenzyRoar.tick(e, DT)
+	assert_float(e.phase_invuln).is_greater(0.0)  # 무적이 아직 남았다 (물리 틱 안 돌림)
+	assert_int(_elites()).is_equal(0)  # 줄 앞에서 기다림
+	e.phase_invuln = 0.0
+	sp.call_queue.tick(0.01)
+	assert_int(_elites()).is_equal(1)
+
+
+func test_dead_boss_stops_the_roar() -> void:
+	var e := _boss(0)
+	_frenzy(e)
+	e.health.kill()
+	BossFrenzyRoar.tick(e, DT)
+	assert_bool(BossFrenzyRoar.roaring(e)).is_false()
+	assert_int(e.health.current).is_equal(0)
+
+
+func test_hard_summons_every_five_seconds() -> void:
+	var e := _boss(1)
+	sp.set_meta(FrenzySummons.POOL, SimBuild.stage_of(e.data).waves)
+	_frenzy(e)
+	FrenzySummons.tick(e, sp, DT)
+	assert_float(float(e.get_meta(FrenzySummons.TIMER))).is_equal_approx(5.0, 0.02)

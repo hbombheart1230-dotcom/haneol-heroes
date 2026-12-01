@@ -26,11 +26,17 @@ const HEROES := {
 	"sejong": [280.0, 520.0],
 	"shin_saimdang": [150.0, 240.0],
 }
-## 목표 길이(초): 씨앗 셋 평균이 40~50초. 성장한 영웅은 씨앗마다 고른 패가 달라 한 판은 25~70초까지 흔들려도 된다 (실측 ±30%).
-const WIN_MIN := 40.0
-const WIN_MAX := 50.0
+## 목표 길이(초), 광폭 채우기 뒤 (사용자 시험판 10, 메인 결정 띠 가 2026-12-01): 씨앗 셋 평균을 둘로 나눠 본다 —
+## 광폭 전(광폭이 켜질 때까지) PRE_MIN~PRE_MAX, 광폭 구간(켜진 뒤 처치까지, 외침·채우기·정예 포함) FRENZY_MIN~FRENZY_MAX,
+## 전체 WIN_MIN~WIN_MAX. 성장한 영웅은 씨앗마다 고른 패가 달라 한 판은 SEED_MIN~SEED_MAX까지 흔들려도 된다.
+const PRE_MIN := 28.0
+const PRE_MAX := 40.0
+const FRENZY_MIN := 15.0
+const FRENZY_MAX := 25.0
+const WIN_MIN := 45.0
+const WIN_MAX := 65.0
 const SEED_MIN := 25.0
-const SEED_MAX := 70.0
+const SEED_MAX := 90.0
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
 ## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
 const SLOPPY_MIN_RATE := 0.9
@@ -106,6 +112,7 @@ func test_sixteen_matchups_last_about_the_same() -> void:
 			if ONLY != "" and hero != ONLY:
 				continue
 			var times: Array[float] = []
+			var pres: Array[float] = []  # 광폭 전 시간 (씨앗마다)
 			var wins := 0
 			var hurt: Array = []  # 서툰 사람이 받은 피해 (씨앗마다)
 			var mins := 0.0  # 우두머리 옆 평균 부하 수 (피하기 판 평균)
@@ -120,6 +127,7 @@ func test_sixteen_matchups_last_about_the_same() -> void:
 				assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
 				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s])
 				times.append(r["time"])
+				pres.append(float(r.get("frenzy_at", r["time"])))
 				chase += int(r.get("chase", 0))
 				took += int(r["damage"])
 				mins += float(r.get("minion_sum", 0.0)) / maxf(r["time"], 0.1) / SEEDS.size()
@@ -133,11 +141,17 @@ func test_sixteen_matchups_last_about_the_same() -> void:
 			for x in times:
 				mean += x
 			mean /= times.size()
+			var pre := 0.0
+			for x in pres:
+				pre += x
+			pre /= pres.size()
 			if SEEDS.size() > 1:  # 씨앗마다 고른 패가 달라 판마다 흔들린다: 평균으로 목표 길이
 				assert_float(mean).override_failure_message("%s vs %s mean %.1fs" % [hero, boss, mean]).is_between(WIN_MIN, WIN_MAX)
+				assert_float(pre).override_failure_message("%s vs %s pre-frenzy mean %.1fs" % [hero, boss, pre]).is_between(PRE_MIN, PRE_MAX)
+				assert_float(mean - pre).override_failure_message("%s vs %s frenzy mean %.1fs" % [hero, boss, mean - pre]).is_between(FRENZY_MIN, FRENZY_MAX)
 			sloppy_wins += wins
 			sloppy_runs += SEEDS.size() if SLOPPY else 0
-			rows.append("[boss-balance] %-10s %-14s dodge %4.1f~%4.1fs (mean %4.1f)  sloppy %d/%d, damage %s, minions %.2f, stun %.0f%%, lock %.1fs, chase %d, took %d" % [boss, hero, times.min(), times.max(), mean, wins, SEEDS.size(), str(hurt), mins, stun_max * 100.0, lock_max, chase, took])
+			rows.append("[boss-balance] %-10s %-14s dodge %4.1f~%4.1fs (mean %4.1f, pre %4.1f, frenzy %4.1f)  sloppy %d/%d, damage %s, minions %.2f, stun %.0f%%, lock %.1fs, chase %d, took %d" % [boss, hero, times.min(), times.max(), mean, pre, mean - pre, wins, SEEDS.size(), str(hurt), mins, stun_max * 100.0, lock_max, chase, took])
 	for line in rows:
 		print(line)
 	if SLOPPY:
