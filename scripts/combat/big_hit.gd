@@ -1,0 +1,33 @@
+class_name BigHit
+extends RefCounted
+## 큰 한 방 (BigHitData, 사용자 "맞으면 죽는다" 2026-12-01): 우두머리·중간 우두머리·정예의 예고 공격 가운데
+## 피해 min_damage 이상인 것은 영웅 최대 체력 × 난이도 띠(바닥~꼭대기, 피해가 클수록 꼭대기 쪽)로 친다.
+## 판 안에서 최대 체력을 올리는 패가 없어 영웅 최대 체력 = 경지 15 무렵 최대 체력 (메인 기준).
+## EnemySetup이 그런 적의 EnemyAttack.hit_damage에 건다 — EnemyAttack.strike·BossMark(떨어진 자리·옆 띠)가 부른다.
+
+const DATA := preload("res://data/combat/big_hit.tres")
+
+
+## 이 적이 큰 한 방을 치는 적인지 (우두머리·중간 우두머리·정예).
+static func applies_to(e: Enemy) -> bool:
+	return e != null and e.data != null and (e.data.is_boss or e.data.boss_feel != null or e.data.is_elite)
+
+
+## 이 공격이 영웅 p에게 줄 피해. 큰 한 방이 아니거나 영웅이 없으면 데이터 피해 그대로.
+static func damage(e: Enemy, d: EnemyAttackData, p: Player, data: BigHitData = DATA) -> int:
+	if d == null:
+		return 0
+	if data == null or p == null or p.health == null or d.damage < data.min_damage \
+			or d.kind == EnemyAttackData.Kind.SHOOT or not applies_to(e):
+		return d.damage
+	var sp := e.get_parent() as EnemySpawner if is_instance_valid(e) else null
+	var level := sp.difficulty_mode if sp else 0
+	var t := clampf(float(d.damage - data.min_damage) / maxf(float(data.top_damage - data.min_damage), 1.0), 0.0, 1.0)
+	var frac := lerpf(_at(data.frac_low_by_level, level), _at(data.frac_high_by_level, level), t)
+	return maxi(d.damage, roundi(p.health.max * frac))  # 데이터 피해보다 약해지지는 않는다
+
+
+static func _at(arr: PackedFloat32Array, level: int) -> float:
+	if arr.is_empty():
+		return 0.0
+	return arr[clampi(level, 0, arr.size() - 1)]

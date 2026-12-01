@@ -1,0 +1,95 @@
+extends GdUnitTestSuite
+## 큰 한 방 (BigHit, 사용자 "맞으면 죽는다" 2026-12-01): 우두머리·중간 우두머리·정예의 피해 20 이상 예고 공격은
+## 영웅 최대 체력 대비 보통 30~40%·어려움 45~55%·지옥 65~80% (피해가 클수록 꼭대기 쪽). 작은 공격·사격·졸병은 그대로.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSS := "res://data/enemies/waegun_commander.tres"
+const SOLDIER := "res://data/enemies/waegun_soldier.tres"
+
+var sp: EnemySpawner
+var player: Player
+
+
+func before_test() -> void:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(player)
+	player.set_physics_process(false)
+	player.health.max = 100
+	player.health.current = 100
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+func _boss(mode: int) -> Enemy:
+	sp.difficulty_mode = mode
+	sp.boss_data = load(BOSS)
+	var e := sp.spawn_boss()
+	e.set_physics_process(false)
+	return e
+
+
+func _attack(kind: EnemyAttackData.Kind, dmg: int) -> EnemyAttackData:
+	var a := EnemyAttackData.new()
+	a.kind = kind
+	a.damage = dmg
+	return a
+
+
+func test_data_bands() -> void:
+	var d := load("res://data/combat/big_hit.tres") as BigHitData
+	assert_int(d.min_damage).is_equal(20)
+	var lo := [0.3, 0.45, 0.65]
+	var hi := [0.4, 0.55, 0.8]
+	assert_int(d.frac_low_by_level.size()).is_equal(3)
+	for i in 3:
+		assert_float(d.frac_low_by_level[i]).is_equal_approx(lo[i], 0.001)
+		assert_float(d.frac_high_by_level[i]).is_equal_approx(hi[i], 0.001)
+
+
+func test_big_boss_attack_by_difficulty() -> void:
+	var low := _attack(EnemyAttackData.Kind.CHARGE, 20)
+	var top := _attack(EnemyAttackData.Kind.SLAM, 32)
+	var e := _boss(0)
+	for row in [[0, 30, 40], [1, 45, 55], [2, 65, 80]]:
+		sp.difficulty_mode = row[0]  # 맞는 순간 생성기 난이도를 읽는다
+		assert_int(BigHit.damage(e, low, player)).override_failure_message("mode %d low" % row[0]).is_equal(row[1])
+		assert_int(BigHit.damage(e, top, player)).override_failure_message("mode %d top" % row[0]).is_equal(row[2])
+		var mid := BigHit.damage(e, _attack(EnemyAttackData.Kind.CONE, 26), player)
+		assert_int(mid).is_between(row[1], row[2])
+
+
+func test_small_attacks_shots_and_soldiers_stay() -> void:
+	var e := _boss(2)
+	assert_int(BigHit.damage(e, _attack(EnemyAttackData.Kind.PULL, 12), player)).is_equal(12)  # 작은 공격
+	assert_int(BigHit.damage(e, _attack(EnemyAttackData.Kind.SHOOT, 25), player)).is_equal(25)  # 사격
+	var s := sp.spawn_at(load(SOLDIER) as EnemyData, Vector2(0, 200))
+	s.set_physics_process(false)
+	assert_bool(BigHit.applies_to(s)).is_false()  # 졸병
+	assert_bool(s.attack == null or not s.attack.hit_damage.is_valid()).is_true()
+
+
+func test_scales_with_the_hero_max_hp() -> void:
+	var e := _boss(0)
+	player.health.max = 161  # 광개토
+	assert_int(BigHit.damage(e, _attack(EnemyAttackData.Kind.CHARGE, 20), player)).is_equal(roundi(161 * 0.3))
+
+
+func test_strike_and_marks_use_the_big_hit() -> void:
+	var e := _boss(1)
+	assert_bool(e.attack.hit_damage.is_valid()).is_true()  # EnemySetup이 건다
+	e.attack.data = _attack(EnemyAttackData.Kind.SLAM, 32)
+	assert_int(e.attack.damage_for(player)).is_equal(55)
+	e.attack.data = _attack(EnemyAttackData.Kind.SLAM, 10)
+	assert_int(e.attack.damage_for(player)).is_equal(10)
