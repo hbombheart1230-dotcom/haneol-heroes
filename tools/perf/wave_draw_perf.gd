@@ -48,6 +48,8 @@ func _run() -> void:
 		_walk()
 		if w.phase == WaveRunner.Phase.RUN:
 			_add("w%d" % (w.index + 1), (Time.get_ticks_msec() - t0) / 1000.0)
+	for l in PerfMark.log:
+		print(l)
 	for k in _stats:
 		var s: Array = _stats[k]
 		print("WAVEDRAW %s secs %.1f draws_max %d draws_avg %d enemies_max %d formations_max %d" % [k, s[6] - s[5], s[2], roundi(s[1] / maxf(s[0], 1)), s[3], s[4]])

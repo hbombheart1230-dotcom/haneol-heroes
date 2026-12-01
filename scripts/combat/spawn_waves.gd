@@ -6,19 +6,29 @@ extends RefCounted
 
 
 static func tick(sp: EnemySpawner, delta: float) -> void:
+	var t0 := PerfMark.t()
+	_tick(sp, delta)
+	PerfMark.end("SpawnWaves.tick", t0)
+
+
+static func _tick(sp: EnemySpawner, delta: float) -> void:
 	var waves := sp.waves
 	var hold := sp.hold_check.is_valid() and bool(sp.hold_check.call())
 	if waves.phase == WaveRunner.Phase.GAP and not hold:
 		var nxt := waves.index + 1
 		if nxt != sp._announced and nxt < waves.data.waves.size():
 			sp._announced = nxt
+			var ta := PerfMark.t()
 			sp.wave_announce.emit(nxt, WaveTrack.kinds(waves.data)[nxt] == WaveTrack.Kind.ELITE)
+			PerfMark.end("wave_announce.emit", ta)
 	match waves.tick(delta, sp.alive_count() + sp._warnings + (1 if sp.finale_playing() else 0), hold):
 		WaveRunner.Event.CLEARED:
 			var healed := WaveBreath.on_cleared(waves, sp.target.get("health") as Health if sp.target else null)
 			if healed > 0:
 				sp.wave_healed.emit(healed)
+			var tb := PerfMark.t()
 			sp.breather.emit(true)
+			PerfMark.end("breather.emit", tb)
 		WaveRunner.Event.BOSS:
 			sp.spawn_boss()
 	while true:
@@ -26,7 +36,9 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 		if r.is_empty():
 			break
 		if r[0] is FormationData:  # 대형 한 묶음 (WaveData.formations)
+			var tf := PerfMark.t()
 			sp.formation_counts["wave" if FormationSpawn.spawn(sp, r[0]) else "dropped"] += 1
+			PerfMark.end("FormationSpawn.spawn", tf)
 			continue
 		var d: EnemyData = r[0]
 		var group := waves.elite_group() if d == null else []

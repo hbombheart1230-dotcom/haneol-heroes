@@ -179,6 +179,13 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null) -> Enemy:
 ## at(월드 좌표)에 생성 (INF면 고리 영역 무작위). configure는 add_child 전에 적을 꾸민다 (변종·떼 배율).
 ## extra = true(무리·분열)면 max_alive + horde_extra_alive까지만.
 func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra: bool = false) -> Enemy:
+	var t0 := PerfMark.t()
+	var e := _spawn_at(d, at, configure, extra)
+	PerfMark.end("spawn_at " + (String(d.id) if d else "?"), t0)
+	return e
+
+
+func _spawn_at(d: EnemyData, at: Vector2, configure: Callable, extra: bool) -> Enemy:
 	if enemy_scene == null or target == null:
 		return null
 	if extra and alive_count() >= max_alive + Enemy.ai_data().horde_extra_alive:
@@ -278,7 +285,9 @@ var elite_scaler: Callable
 
 ## 예고 뒤 등장 (SpawnWaves.warn). extra: 예고를 이만큼(초) 더 길게 (group_spread).
 func warn_spawn(d: EnemyData, at: Vector2, elite: bool = false, extra: float = 0.0, configure: Callable = Callable()) -> void:
+	var t0 := PerfMark.t()
 	SpawnWaves.warn(self, d, at, elite, extra, configure)
+	PerfMark.end("warn_spawn", t0)
 
 
 func tick(delta: float) -> void:
