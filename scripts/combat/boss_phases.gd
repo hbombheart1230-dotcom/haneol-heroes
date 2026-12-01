@@ -4,6 +4,10 @@ extends RefCounted
 ## 부하 부르기(먹 번짐 예고 뒤), 잠깐 무적, 북소리·낙인. 단계 계산은 순수 함수라 테스트에서 직접 부른다.
 
 
+## 문턱을 넘었지만 공격이 끝나기를 기다리는 단계 (BossPhaseData, tick이 READY에서 넘긴다).
+const PENDING := &"phase_pending"
+
+
 ## 지금 들어가야 할 단계 번호 (phases 순서, 없으면 current 그대로). current = 이미 들어간 단계 수.
 static func due(phases: Array, current: int, hp_frac: float) -> int:
 	var i := current
@@ -31,8 +35,29 @@ static func on_damaged(e: Enemy) -> void:
 	var target := due(e.data.phases, e.phase_index, frac)
 	if target != e.phase_index:
 		e.phase_index = target
-		enter(e, e.data.phases[target - 1])
+		var ph: BossPhaseData = e.data.phases[target - 1]
+		if BossStaging.of(e) and e.attack and (e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining()):
+			e.set_meta(PENDING, ph)  # 예고·회복·조합 중이면 끝까지 치게 두고 READY에서 넘긴다 (지옥 한산 막힘, 메인 결정 가)
+		else:
+			enter(e, ph)
 	BossFrenzy.check(e, frac)
+
+
+## 매 프레임 (BossStaging._physics_process, 광폭 tick보다 먼저): 미룬 단계 넘김을 공격이 끝나 READY가 되면 한다.
+## 그 사이 문턱을 더 넘었으면 마지막 단계만 (예전처럼 한 번에 여러 단계면 마지막 것). 죽었으면 버린다.
+## BossStaging이 없는 적(단계가 있는 정예 등)은 미루지 않는다 — on_damaged에서 바로 넘긴다.
+static func tick(e: Enemy) -> void:
+	if not is_instance_valid(e) or not e.has_meta(PENDING):
+		return
+	if e.health == null or e.health.is_dead():
+		e.remove_meta(PENDING)
+		return
+	if e.attack and (e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining()):
+		return
+	var ph := e.get_meta(PENDING) as BossPhaseData
+	e.remove_meta(PENDING)
+	if ph:
+		enter(e, ph)
 
 
 static func enter(e: Enemy, ph: BossPhaseData) -> void:

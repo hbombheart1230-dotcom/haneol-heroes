@@ -161,6 +161,7 @@ func minion_count() -> int:
 func _physics_process(delta: float) -> void:
 	_tick_rhythm(delta)
 	if is_instance_valid(boss):  # 처치 연출 동안 연출이 우두머리보다 오래 남는다
+		BossPhases.tick(boss)  # 미룬 단계 넘김 (예고 중이었으면 READY에서) — 광폭보다 먼저 (단계가 광폭 사본을 걸면 광폭 미룸을 버린다)
 		BossFrenzy.tick(boss)  # 광폭이 켜질 때 예고·회복 중이었으면 READY에서 공격 목록 갈아 끼우기
 	if chase and is_instance_valid(chase):
 		chase.tick(delta)
