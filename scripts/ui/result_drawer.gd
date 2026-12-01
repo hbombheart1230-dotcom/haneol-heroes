@@ -26,6 +26,10 @@ static func draw(hud: Hud) -> void:
 			"%s · %s" % [hud.stage.year_label, hud.stage.title], 22, Color(UiStyle.PAPER, 0.7), w)
 	UiStyle.button(hud, replay_rect(s), "다시 하기", 36)
 	UiStyle.button(hud, list_rect(s), "전장 목록", 36)
+	if not victory and hud.summon_button:  # 쓰러짐: 같이 싸우기를 안 불렀으면 다시 데려오는 두 줄
+		var lines := hud.summon_button.defeat_lines()
+		for i in lines.size():
+			UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 210 + i * 32), lines[i], 24, Color(UiStyle.GOLD, 0.9), w)
 	if victory and hud.stage:
 		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
