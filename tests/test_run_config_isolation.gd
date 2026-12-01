@@ -38,7 +38,14 @@ func test_main_does_not_write_the_shared_run_config() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
-	assert_object(main.run_config.stage).is_same(other)  # 이 판은 고른 무대
+	var got: StageTheme = main.run_config.stage
+	var in_scene := main.stages.has(other)  # 판 장면의 무대 목록에 이 객체가 있나 (캐시에서 새로 읽은 것과 장면이 쥔 것이 갈렸는지)
+	assert_object(got).override_failure_message(
+		"고른 무대가 다른 객체: stage_id=%s picked=%s hero=%s | got=%s(#%d) other=%s(#%d) before=%s | 장면 목록에 other 있음=%s, 캐시에 other 있음=%s" % [
+			GameSettings.stage_id, GameSettings.stage_picked, GameSettings.hero_id,
+			got.resource_path if got else "null", got.get_instance_id() if got else 0,
+			other.resource_path, other.get_instance_id(), before.resource_path, in_scene, ResourceLoader.has_cached(other.resource_path)]
+	).is_same(other)  # 이 판은 고른 무대 (실패하면 위 값으로 앞 스위트가 남긴 상태를 가려낸다)
 	assert_object(DEFAULT_RUN.stage).is_same(before)  # 공유 자원은 그대로
 	assert_bool(main.run_config != DEFAULT_RUN).is_true()  # 판 몫 사본
 	main.queue_free()
