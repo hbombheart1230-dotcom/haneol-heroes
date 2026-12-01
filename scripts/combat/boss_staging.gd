@@ -160,6 +160,7 @@ func minion_count() -> int:
 
 func _physics_process(delta: float) -> void:
 	_tick_rhythm(delta)
+	FrenzySummons.tick(boss, spawner, delta)  # 광폭 중 무작위 무리·대형 (BossFrenzyData.summon_every)
 	if chase and is_instance_valid(chase):
 		chase.tick(delta)
 	var i := 0

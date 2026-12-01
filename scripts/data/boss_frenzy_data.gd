@@ -31,3 +31,15 @@ extends Resource
 ## 켜지는 순간 글 (비면 없음)과 멈춤(우두머리 공격만 hold초 쉼, 0이면 없음).
 @export var label: String = "광폭"
 @export var enter_hold: float = 0.6
+@export_group("광폭 중 부르기 (시험판 9 \"몹 막 불러, 대형도 막 불러, 정하지 말고\")")
+## 0보다 크면 광폭에 들어가는 순간과 그 뒤 summon_every초마다 무대 물결에서 무작위로 부른다 (FrenzySummons):
+## formation_chance 확률로 원거리 대형 하나(살아 있는 대형이 없을 때만), 아니면 잡몹 무리 swarm_min~swarm_max마리.
+## 어떤 무리·대형·자리도 고정하지 않고 뽑는다 (생성기 난수 — 시뮬은 씨앗대로). 우두머리 말고 살아 있는 적 + 예고가
+## max_extra를 넘으면 그만큼 줄이거나 건너뛴다. 모두 먹 번짐 예고 뒤 나온다 (warn_spawn).
+@export var summon_every: float = 0.0
+@export var formation_chance: float = 0.35
+@export var swarm_min: int = 3
+@export var swarm_max: int = 5
+@export var max_extra: int = 8
+## 무리는 영웅에게서 이 거리 띠(px) 무작위 각도에 (벽·바위 밖 safe_point).
+@export var swarm_dist: Vector2 = Vector2(300, 440)

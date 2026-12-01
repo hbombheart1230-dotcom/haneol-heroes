@@ -159,6 +159,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		_tick_shots(list)
 		_tick_rakes()  # 기술 박자 타격 (WaveRake: 낙뢰·화폭·해일검기·쿵-쿵-쾅·꽃잎)
 		_tick_world(list, res)
+		FormationSpawn.tick_all(spawner, DT)  # 광폭이 부른 대형도 겨누고 쏜다 (대형이 없으면 아무것도 안 함)
 		_sample(list)
 		_tick_extra(res)
 		ctr.tick_hero(player, DT)
