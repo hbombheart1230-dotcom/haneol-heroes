@@ -76,6 +76,9 @@ extends Resource
 @export var bar_glow_width: float = 5.0
 @export var bar_glow_hz: float = 1.6
 @export var refill_show_time: float = 1.6
+## 외침 때 큰 '광폭' 붓 글씨를 화면(체력 막대 아래 가운데)에 이 시간(초) 띄운다 (roar_label_size px). 우두머리 머리 위에 쓰면
+## 우두머리가 화면 위쪽일 때 막대 밑에 가려 안 보였다 (시험판 11 영상). 0이면 예전처럼 우두머리 머리 위.
+@export var roar_banner_time: float = 0.0
 @export var refill_color: Color = Color(1.0, 0.95, 0.7)
 ## 광폭 중 몸 둘레 금빛 고리 (먹 기운 위, 알파 0이면 없음): 색·두께 px·반지름(몸 × 배).
 @export var ring_color: Color = Color(1.0, 0.8, 0.3, 0.0)

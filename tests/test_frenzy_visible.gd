@@ -34,6 +34,7 @@ func test_data_is_loud_and_not_red() -> void:
 	assert_float(d.roar_pitch).is_less(1.0)  # 낮게
 	assert_float(d.music_duck_db).is_greater(0.0)
 	assert_int(d.roar_label_size).is_greater_equal(96)  # 크게
+	assert_float(d.roar_banner_time).is_greater_equal(0.8)  # 0.8초 넘게 (화면 띠, 머리 위는 막대에 가렸다)
 	for col: Color in [d.bar_mark_color, d.bar_glow_color, d.ring_color, d.refill_color]:
 		assert_bool(col.r > 0.9 and col.g > 0.7).override_failure_message("빨강 말고 금빛: %s" % col).is_true()
 	assert_float(d.ring_color.a).is_greater(0.0)

@@ -56,11 +56,12 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 			c.draw_circle(p, PIP_R, TICK)
 		else:
 			c.draw_arc(p, PIP_R - 1.0, 0.0, TAU, 16, Color(TICK, 0.7), 2.0)
+	var name_w := r.size.x - (130.0 if BossFrenzy.on(b) else 0.0)  # 광폭 중엔 오른쪽에 '광폭' 자리를 비운다
 	var name_text := b.data.display_name if b.data and b.data.display_name != "" else "우두머리"
 	var more := _others_alive(b)
 	if more > 0:  # 같이 나온 중간 우두머리가 더 있다: "이름 외 2"
 		name_text = WaveBannerData.default().more_format % [name_text, more]
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y - 16), name_text, BossBanner.fit_px(name_text, 46, r.size.x), EnemyNameTag.BOSS_COLOR, r.size.x,
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y - 16), name_text, BossBanner.fit_px(name_text, 46, name_w), EnemyNameTag.BOSS_COLOR, name_w,
 		Color(0, 0, 0, 0.95), 10)
 
 
@@ -109,8 +110,13 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 			Color(d.bar_glow_color, 0.75 + 0.25 * k), 120.0, Color(0, 0, 0, 0.95), 10)
 	if b.has_meta(BossFrenzyRoar.REFILL):
 		var rf: Dictionary = b.get_meta(BossFrenzyRoar.REFILL)
-		var age := now - float(rf["at"])
+		var age := float(rf["age"])
 		var from := float(rf["from"])
+		if age >= 0.0 and age < d.roar_banner_time and d.label != "":  # 큰 '광폭' 붓 글씨: 막대 아래 가운데, 튀어나왔다 옅어진다
+			var t := age / d.roar_banner_time
+			var px := int(d.roar_label_size * (1.0 + 0.25 * maxf(0.0, 1.0 - t * 5.0)))
+			UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.end.y + 40.0 + px * 0.8), d.label, px,
+				Color(d.bar_glow_color, 1.0 - maxf(0.0, t - 0.6) / 0.4), r.size.x, Color(0, 0, 0, 0.95), 14)
 		if age >= 0.0 and age < d.refill_show_time and pct > from:
 			var a := 1.0 - age / d.refill_show_time
 			InkPaint.fill_part(c, r, pct, Color(d.refill_color, 0.6 + 0.4 * a))  # 채워진 몫이 밝게 빛나다 가라앉는다

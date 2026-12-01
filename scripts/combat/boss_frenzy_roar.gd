@@ -12,7 +12,7 @@ const CALLED := &"frenzy_elites_called"
 const WANT := &"frenzy_elites_want"
 ## 광폭이 부른 정예 표시: 죽어도 중간 우두머리 처치 연출(다른 적 쓰러뜨리기·물결 끝)을 하지 않는다 (BossStaging._on_mid_killed).
 const SUMMONED := &"frenzy_summoned_elite"
-## 채우기 시작 {from: 그때 체력 비율, at: 시각} — 체력 막대가 채워지는 몫을 refill_show_time초 밝게 보인다.
+## 채우기 시작 {from: 그때 체력 비율, age: 지난 판 시간(초, tick이 늘린다 — 멈춤·느린 시간에 줄지 않게)} — 체력 막대가 채워지는 몫을 refill_show_time초 밝게 보인다.
 const REFILL := &"frenzy_refill"
 
 
@@ -32,7 +32,7 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 		_call_mids(e, d)
 		return
 	e.set_meta(ROAR, {"left": d.heal_time, "per_s": d.heal_frac * e.health.max / d.heal_time, "acc": 0.0})
-	e.set_meta(REFILL, {"from": e.health.percent(), "at": EnemyAttack.now_sec()})  # 체력 막대가 채워지는 몫을 밝게 (BossBarDrawer)
+	e.set_meta(REFILL, {"from": e.health.percent(), "age": 0.0})  # 체력 막대가 채워지는 몫을 밝게 (BossBarDrawer) — 나이는 판 시간 (tick)
 	e.phase_invuln = maxf(e.phase_invuln, d.heal_time)
 	e._stun_left = 0.0  # 외침은 기절을 털어 낸다
 	if e.attack:
@@ -48,7 +48,7 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 			fb.play(k, 0.0, d.roar_pitch, d.roar_pitch * 0.8)
 		fb.duck_music(d.music_duck_db, d.music_duck_in, d.music_duck_hold, d.music_duck_out)
 		fb.add_trauma(fb.feel.poise_trauma)
-		if fb.fx and d.label != "":
+		if fb.fx and d.label != "" and d.roar_banner_time <= 0.0:  # 화면 띠(roar_banner_time)가 있으면 BossBarDrawer가 쓴다
 			fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.6), d.label, Ink.GOLD, d.roar_label_size, 2.0)
 	var aura := e.get_node_or_null(^"BossFrenzyAura") as BossFrenzyAura
 	if aura:
@@ -66,6 +66,9 @@ static func tick(e: Enemy, delta: float) -> void:
 		if e.has_meta(ROAR):
 			e.remove_meta(ROAR)
 		return
+	if e.has_meta(REFILL):
+		var rf: Dictionary = e.get_meta(REFILL)
+		rf["age"] = float(rf["age"]) + delta
 	if e.has_meta(ROAR):
 		var r: Dictionary = e.get_meta(ROAR)
 		var step := minf(delta, float(r["left"]))
