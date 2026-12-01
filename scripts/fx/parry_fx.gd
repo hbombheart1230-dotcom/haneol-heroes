@@ -30,7 +30,7 @@ static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
 		if fb.fx:  # 폭발 그림 위에 (FxLayer 획은 그 아래에 그려져 가려졌다)
 			ParrySlash.spawn(fb.fx, pos - dir * d.slash_len * 0.15, pos + dir * d.slash_len * 0.85, d.slash_width, d.slash_time, d.slash_color)
 	if d.counter_stop_time > 0.0 and stop_allowed(fb):
-		GameTime.stop(fb.get_tree(), d.counter_stop_time, d.counter_stop_scale)
+		GameTime.stop(fb.get_tree(), d.counter_stop_time, d.counter_stop_scale, 0.0, true)  # 반격 = 이름 붙은 순간
 
 
 ## 멈춤을 걸어도 되나: 이 영웅의 SkillCaster.hit_stop_enabled (시뮬·같이 싸우기 도우미는 끔, FeedbackKill과 같은 규칙).
