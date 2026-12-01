@@ -28,15 +28,15 @@ const HEROES := {
 	"sejong": [280.0, 520.0],
 	"shin_saimdang": [150.0, 240.0],
 }
-## 목표 길이(초), 광폭 채우기 뒤 (사용자 시험판 10, 메인 결정 띠 가 2026-12-01): 씨앗 셋 평균을 둘로 나눠 본다 —
+## 목표 길이(초), 광폭 채우기 +35%p 뒤 (사용자 결정 2026-12-01: 채우기 그대로, 띠를 결과에 맞춰 광폭 구간 20~36·전체 50~75): 씨앗 셋 평균을 둘로 나눠 본다 —
 ## 광폭 전(광폭이 켜질 때까지) PRE_MIN~PRE_MAX, 광폭 구간(켜진 뒤 처치까지, 외침·채우기·정예 포함) FRENZY_MIN~FRENZY_MAX,
 ## 전체 WIN_MIN~WIN_MAX. 성장한 영웅은 씨앗마다 고른 패가 달라 한 판은 SEED_MIN~SEED_MAX까지 흔들려도 된다.
 const PRE_MIN := 28.0
 const PRE_MAX := 40.0
-const FRENZY_MIN := 15.0
-const FRENZY_MAX := 25.0
-const WIN_MIN := 45.0
-const WIN_MAX := 65.0
+const FRENZY_MIN := 20.0
+const FRENZY_MAX := 36.0
+const WIN_MIN := 50.0
+const WIN_MAX := 75.0
 const SEED_MIN := 25.0
 const SEED_MAX := 90.0
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
