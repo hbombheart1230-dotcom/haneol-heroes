@@ -27,17 +27,16 @@ func test_all_four_heroes_turn_to_hit() -> void:
 		assert_float(a.face_turn_speed).override_failure_message(id).is_greater(0.0)
 
 
-func test_strike_holds_the_body_toward_the_swing() -> void:
+## 그림만 돌린다: facing(판정·겨눔)은 걷는 쪽 그대로, 그림이 볼 쪽만 친 쪽.
+func test_strike_turns_only_the_picture() -> void:
 	var d := BasicAttackData.new()
 	d.strike_face_time = 0.3
 	player.set_move_input(Vector2.LEFT)  # 왼쪽으로 걷는 중
 	FaceTarget.on_strike(player, Vector2.RIGHT, d)  # 오른쪽 적을 친다
-	assert_that(player.facing).is_equal(Vector2.RIGHT)
-	player.set_move_input(Vector2.LEFT)
-	assert_that(player.facing).is_equal(Vector2.RIGHT)  # 붙잡은 동안 걷는 쪽으로 안 돌아감
-	player._face_hold = 0.0
-	player.set_move_input(Vector2.LEFT)
-	assert_that(player.facing).is_equal(Vector2.LEFT)
+	assert_that(player.facing).is_equal(Vector2.LEFT)  # 싸움 쪽은 그대로
+	assert_that(FaceTarget.shown_dir(player)).is_equal(Vector2.RIGHT)
+	player.look_hold = 0.0
+	assert_that(FaceTarget.shown_dir(player)).is_equal(Vector2.LEFT)
 
 
 func test_off_by_data_keeps_the_old_way() -> void:
@@ -45,25 +44,25 @@ func test_off_by_data_keeps_the_old_way() -> void:
 	player.set_move_input(Vector2.LEFT)
 	FaceTarget.on_strike(player, Vector2.RIGHT, d)
 	FaceTarget.on_skill(player, Vector2.RIGHT, [], d)
-	assert_that(player.facing).is_equal(Vector2.LEFT)
+	assert_that(FaceTarget.shown_dir(player)).is_equal(Vector2.LEFT)
 
 
 func test_skill_faces_aim_or_nearest_enemy() -> void:
 	var d := BasicAttackData.new()
 	d.skill_face_time = 0.3
 	FaceTarget.on_skill(player, Vector2.UP, [], d)  # 모으기: 겨눈 쪽
-	assert_that(player.facing).is_equal(Vector2.UP)
-	player._face_hold = 0.0
+	assert_that(FaceTarget.shown_dir(player)).is_equal(Vector2.UP)
+	player.look_hold = 0.0
 	var en := Node2D.new()
 	add_child(auto_free(en))
 	en.global_position = player.global_position + Vector2(-200, 0)
 	FaceTarget.on_skill(player, Vector2.ZERO, [en], d)
-	assert_that(player.facing).is_equal(Vector2.LEFT)
-	player._face_hold = 0.0
+	assert_that(FaceTarget.shown_dir(player)).is_equal(Vector2.LEFT)
+	player.look_hold = 0.0
 	en.global_position = player.global_position + Vector2(-2000, 0)  # 너무 멀면 그대로
 	player.facing = Vector2.DOWN
 	FaceTarget.on_skill(player, Vector2.ZERO, [en], d)
-	assert_that(player.facing).is_equal(Vector2.DOWN)
+	assert_that(FaceTarget.shown_dir(player)).is_equal(Vector2.DOWN)
 
 
 func test_turn_speed_and_dash_snap() -> void:
@@ -85,7 +84,7 @@ func test_no_turn_while_dashing() -> void:
 	if player.is_dashing():
 		var f := player.facing
 		FaceTarget.on_strike(player, Vector2.UP, d)
-		assert_that(player.facing).is_equal(f)
+		assert_that(FaceTarget.shown_dir(player)).is_equal(f)
 
 
 func test_wired_into_strike_and_skill() -> void:

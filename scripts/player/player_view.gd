@@ -248,7 +248,7 @@ func _update_sprite(delta: float) -> void:
 	else:
 		_hold_left = maxf(_hold_left - delta, 0.0)
 	var ad := player.hero.attack if player.hero else null  # 몸 돌리는 빠르기 (FaceTarget.turn, 0이면 바로)
-	_shown_facing = FaceTarget.turn(_shown_facing, player.facing, ad.face_turn_speed if ad else 0.0, delta, player.is_dashing())
+	_shown_facing = FaceTarget.turn(_shown_facing, FaceTarget.shown_dir(player), ad.face_turn_speed if ad else 0.0, delta, player.is_dashing())
 	_dir = _sheet.dir_index_sticky(_shown_facing, _dir, Feedback.feel_data().dir_margin_deg)
 	var dir := _dir
 	var anim_name := StringName("%s_%d" % [available_anim(current_anim()), dir])

@@ -39,6 +39,9 @@ var _swing_mult: float = 1.0
 ## 남은 시간 동안 facing을 걷는 쪽으로 바꾸지 않는다 (ThrowHold.face: 던지는 순간 몸을 탄 쪽으로).
 var _face_hold: float = 0.0
 var facing: Vector2 = Vector2.DOWN
+## 그림만 보는 쪽 (FaceTarget: 칠 때 적 쪽). look_hold초 동안 PlayerView가 facing 대신 이쪽을 그린다 — 판정·겨눔·내닫기는 facing 그대로.
+var look_dir: Vector2 = Vector2.ZERO
+var look_hold: float = 0.0
 var dash: DashCharges
 ## health_hitbox_hurtbox 애드온의 Health. 씬에서 자식 "Health"로 둔다.
 var health: Health
@@ -280,6 +283,7 @@ func compute_velocity(delta: float) -> Vector2:
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)
 	_face_hold = maxf(_face_hold - delta, 0.0)
+	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)
 	if not is_dashing():
 		return PlayerMove.step(self, delta)  # 걷기·느려짐·반동·끌림·미끄러짐
