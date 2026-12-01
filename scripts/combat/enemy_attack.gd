@@ -52,6 +52,8 @@ var start_check: Callable
 ## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
 ## 이어치기 다음 타(_chained)는 붙잡지 않는다: 박자 한 번에 묶음 전체 (철포 대장 3연발, 메인 결정 2026-12-01).
 var beat_hold: Callable
+## 비어 있지 않으면 (공격 데이터, 영웅) → 줄 피해 (큰 한 방 BigHit, EnemySetup이 우두머리·중간 우두머리·정예에 건다).
+var hit_damage: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
 ## 이어치기 대기 중 (거리 검사 없이 나간다).
@@ -247,6 +249,11 @@ func _check_escape(player: Player) -> void:
 	_was_inside = inside
 
 
+## 지금 공격이 영웅에게 줄 피해 (큰 한 방이면 최대 체력 대비, BigHit — 떨어진 자리 BossMark도 같은 값).
+func damage_for(player: Player) -> int:
+	return int(hit_damage.call(data, player)) if hit_damage.is_valid() else data.damage
+
+
 ## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피.
 func strike(player: Player) -> Result:
 	if player == null or player.is_dead():
@@ -261,7 +268,7 @@ func strike(player: Player) -> Result:
 		player.register_evade()
 		return Result.EVADED
 	if inside:
-		return Result.HIT if player.apply_hit(data.damage) else Result.MISSED
+		return Result.HIT if player.apply_hit(damage_for(player)) else Result.MISSED
 	return Result.MISSED
 
 

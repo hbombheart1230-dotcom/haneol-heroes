@@ -29,4 +29,5 @@ heal_time = 1.2
 roar_label_size = 64
 elite_by_level = PackedInt32Array(1, 1, 2)
 elite_next_hp = 0.3
+mid_by_level = PackedInt32Array(1, 1, 1)
 summon_every_hard = 5.0

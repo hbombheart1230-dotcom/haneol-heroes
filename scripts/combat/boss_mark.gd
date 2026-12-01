@@ -53,7 +53,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		var m := BossMark.new()
 		m.data = d
 		m.source = e
-		m.damage = a.data.damage
+		m.damage = a.damage_for(e.target as Player)  # 큰 한 방 (BigHit)
 		m.player = e.target as Player
 		m.dir = aim if along else aim.orthogonal()
 		m.length = blen

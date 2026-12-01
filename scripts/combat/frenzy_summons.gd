@@ -105,4 +105,4 @@ static func extra_alive(boss: Enemy, sp: EnemySpawner) -> int:
 static func pool_of(sp: EnemySpawner) -> WaveSetData:
 	if sp.waves and sp.waves.data:
 		return sp.waves.data
-	return sp.get_meta(POOL, null) as WaveSetData
+	return sp.get_meta(POOL) as WaveSetData if sp.has_meta(POOL) else null  # get_meta(기본값 null)은 없으면 오류를 찍는다 (스킬 고도화 지적)

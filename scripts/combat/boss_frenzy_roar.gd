@@ -27,6 +27,7 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 	e.set_meta(CALLED, 0)
 	if d.heal_frac <= 0.0 or d.heal_time <= 0.0:
 		_call_elite(e, d)  # 채우기 없이 바로 첫 정예
+		_call_mids(e, d)
 		return
 	e.set_meta(ROAR, {"left": d.heal_time, "per_s": d.heal_frac * e.health.max / d.heal_time, "acc": 0.0})
 	e.phase_invuln = maxf(e.phase_invuln, d.heal_time)
@@ -70,6 +71,7 @@ static func tick(e: Enemy, delta: float) -> void:
 		if float(r["left"]) <= 0.0:
 			e.remove_meta(ROAR)
 			_call_elite(e, d)
+			_call_mids(e, d)
 		return
 	var called: int = e.get_meta(CALLED, -1)
 	if called >= 1 and called < int(e.get_meta(WANT, 0)) and e.health.percent() <= d.elite_next_hp:
@@ -87,11 +89,11 @@ static func _call_elite(e: Enemy, d: BossFrenzyData) -> void:
 		return
 	var gen := sp.zone_gen
 	var who: WeakRef = weakref(e)
-	CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, gen))
+	CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, gen, null, 0))
 
 
 ## 줄 차례: 부른 우두머리·판·구역이 그대로면 정예를 우두머리 곁(영웅 반대쪽)에 세운다. 무적·처치 연출·강화 고르기 중이면 미룸.
-static func _turn(boss: Enemy, sp: EnemySpawner, gen: int) -> bool:
+static func _turn(boss: Enemy, sp: EnemySpawner, gen: int, who: EnemyData, slot: int) -> bool:
 	if not is_instance_valid(sp) or not sp.is_inside_tree():
 		return true
 	if boss == null or not is_instance_valid(boss) or boss.health.is_dead() or not sp.active \
@@ -103,8 +105,40 @@ static func _turn(boss: Enemy, sp: EnemySpawner, gen: int) -> bool:
 	var back := (boss.global_position - hero).normalized()
 	if back == Vector2.ZERO:
 		back = Vector2.UP
+	back = back.rotated(0.7 * (1 if slot % 2 == 1 else -1) * ceili(slot / 2.0))  # 둘째부터 옆으로 비껴 (겹치지 않게)
 	var at := sp.safe_point(boss.global_position + back * 180.0, boss.global_position, 120.0, 300.0)
-	var m := sp.spawn_elite(at)
+	var m := sp.spawn_elite(at, (sp.elite_scaler.call(who) if sp.elite_scaler.is_valid() else who) if who else null)  # 중간 우두머리는 물결처럼 영웅·단계 배율
 	if m:
 		m.set_meta(SUMMONED, true)
 	return true
+
+
+## 외침 끝: 그 전장의 다른 중간 우두머리를 mid_by_level[난이도]만큼 공용 줄에 (정예 곁에 비껴 선다).
+static func _call_mids(e: Enemy, d: BossFrenzyData) -> void:
+	var sp := e.get_parent() as EnemySpawner
+	if sp == null or d.mid_by_level.is_empty():
+		return
+	var n := d.mid_by_level[clampi(sp.difficulty_mode, 0, d.mid_by_level.size() - 1)]
+	var pool := mid_pool(sp)
+	if pool.is_empty():
+		return
+	var gen := sp.zone_gen
+	var who: WeakRef = weakref(e)
+	for i in n:
+		var md: EnemyData = pool[i % pool.size()]
+		var slot := i + 1
+		CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, gen, md, slot))
+
+
+## 그 전장 물결의 중간 우두머리 무리(elite_group) 가운데 정예(생성기 elite_data)가 아닌 것, 나온 차례대로.
+static func mid_pool(sp: EnemySpawner) -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	var ws := FrenzySummons.pool_of(sp)
+	if ws == null:
+		return out
+	var skip := sp.elite_data.id if sp.elite_data else &""
+	for w: WaveData in ws.waves:
+		for m: EnemyData in w.elite_group:
+			if m and m.boss_feel and m.id != skip and not out.any(func(o: EnemyData) -> bool: return o.id == m.id):
+				out.append(m)
+	return out

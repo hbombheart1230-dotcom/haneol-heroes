@@ -94,5 +94,6 @@ func _scaled_attack(a: EnemyAttackData, tier: int, done: Dictionary = {}) -> Ene
 	var c := a.duplicate() as EnemyAttackData
 	done[a] = c
 	c.damage = roundi(a.damage * damage(tier))
+	c.set_meta(&"damage_base", a.get_meta(&"damage_base", a.damage))  # 배율 전 피해 (큰 한 방 BigHit 문턱·띠 자리)
 	c.follow_up = _scaled_attack(a.follow_up, tier, done)
 	return c
