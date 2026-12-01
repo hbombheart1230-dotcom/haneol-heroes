@@ -150,7 +150,7 @@ func test_one_beat_releases_the_whole_captain_burst() -> void:
 	var windups := 1
 	var prev := cap.attack.state
 	var t := 0.0
-	while t < 4.0:
+	while t < 7.0:  # 3발째 회복 1.2 + 쿨타임 2.2 → 6.2초에 READY: 그 뒤 박자를 기다리는지까지
 		t += 1.0 / 60.0
 		cap.attack.tick(1.0 / 60.0, cap.global_position, player)
 		if cap.attack.state == EnemyAttack.State.WINDUP and prev != EnemyAttack.State.WINDUP:
