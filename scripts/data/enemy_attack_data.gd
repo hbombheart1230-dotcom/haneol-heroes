@@ -76,6 +76,23 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 돌진이 빗나가면 이만큼(px) 더 미끄러지고, 경직이 miss_recovery초로 길어진다 (여진 기병).
 @export var miss_overshoot: float = 0.0
 @export var miss_recovery: float = 0.0
+## 돌진 움직임 (우두머리마다 다르게, 사용자 시험판 11 "돌진도 보스마다 특색을 주자, 다 너무 비슷해" — boss_identity_options.md §2):
+## 돌진에 걸리는 시간(초, 길수록 미끄러지듯), 맞든 빗나가든 끝에서 더 미끄러지는 거리(px, 벽·장애물 앞에서 멈춤),
+## 이어치기 다음 돌진이 앞 돌진 방향에서 영웅 쪽으로 꺾을 수 있는 최대 각도(도, 0 = 제한 없이 다시 겨눔).
+@export var charge_time: float = 0.15
+@export var slide_px: float = 0.0
+@export var chain_turn_max_deg: float = 0.0
+@export_group("솟기·뛰기 (EnemyLeap)")
+## 켜면 (내려치기 SLAM) 예고 동안 몸이 사라지고 먹 그림자가 영웅을 leap_follow_speed(px/초)로 따라가다, 끝 leap_lock초는 멈춘 뒤
+## 그 자리에 나타나며 내려친다. 숨은 동안은 맞지 않는다. JUMP = 뛰어오름, BURROW = 땅에 숨음 (그림자 모양만 다름).
+## 초충도 개구리 땅굴 솟기·사마귀 굴착·한산 정예 뱃전 뛰어들기가 함께 쓴다 (boss_identity_options.md).
+enum LeapStyle { JUMP, BURROW }
+@export var leap: bool = false
+@export var leap_style: LeapStyle = LeapStyle.JUMP
+@export var leap_lock: float = 0.35
+@export var leap_follow_speed: float = 380.0
+## 그림자 색 (먹, 빨강은 예고 고리에만).
+@export var leap_shadow_color: Color = Color(0.05, 0.04, 0.06, 0.55)
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0
 @export var pull_time: float = 0.25

@@ -157,6 +157,7 @@ func windup_ratio() -> float:
 func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if state != State.READY or player == null:
 		return false
+	var turn_from := aim_dir if _chained and data.chain_turn_max_deg > 0.0 else Vector2.ZERO  # 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만
 	state = State.WINDUP
 	_chained = false
 	first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
@@ -180,6 +181,9 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
 	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
+	if turn_from != Vector2.ZERO:  # 만주 말 돌진: 영웅 쪽으로 chain_turn_max_deg까지만 꺾는다
+		var lim := deg_to_rad(data.chain_turn_max_deg)
+		aim_dir = turn_from.rotated(clampf(turn_from.angle_to(aim_dir), -lim, lim))
 	aim_origin += aim_dir * walkup_px  # 걸어 도착할 자리부터 예고가 뜬다
 	_evaded = false
 	_was_inside = contains(player.global_position)

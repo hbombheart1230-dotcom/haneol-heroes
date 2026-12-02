@@ -154,10 +154,18 @@ func damage_mult(attack: EnemyAttack, facing: Vector2, to_player: Vector2, affix
 	var m := affix_mult
 	if attack and attack.state == EnemyAttack.State.RECOVER:
 		m *= ai.punish_mult
-	if beh and beh.front_guard_deg > 0.0 and to_player.length_squared() > 0.01 and facing.length_squared() > 0.01:
-		if facing.normalized().dot(to_player.normalized()) >= cos(deg_to_rad(beh.front_guard_deg * 0.5)):
-			m *= beh.front_guard_mult
+	if guarded(attack, facing, to_player):
+		m *= beh.front_guard_mult
 	return m
+
+
+## 정면 방패에 막히는지: 영웅이 앞쪽 front_guard_deg 안 (guard_opens_on_attack이면 공격 중엔 안 막는다).
+func guarded(attack: EnemyAttack, facing: Vector2, to_player: Vector2) -> bool:
+	if beh == null or beh.front_guard_deg <= 0.0 or to_player.length_squared() <= 0.01 or facing.length_squared() <= 0.01:
+		return false
+	if beh.guard_opens_on_attack and attack and attack.is_busy():
+		return false
+	return facing.normalized().dot(to_player.normalized()) >= cos(deg_to_rad(beh.front_guard_deg * 0.5))
 
 
 ## 일제 사격 박자인지 (모든 철포병이 같은 시계를 본다).
