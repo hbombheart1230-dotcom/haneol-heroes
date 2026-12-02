@@ -17,8 +17,23 @@ static func _desc(e: Enemy, now: float, boss_t0: float, fr_at: float) -> String:
 	var a := e.attack
 	var kind: String = EnemyAttackData.Kind.keys()[a.data.kind] if a and a.data else "?"
 	var born: float = _born.get(e, -1.0)
-	return "%s/%s chained=%s volley=%s bypass=%s hushed=%s wind_age=%.2f born=%.1f%s dt_boss=%.2f" % [
-		e.data.id if e.data else &"?", kind, a._chained, a.data.volley if a.data else false, a.data.bypass_cap if a.data else false,
+	var follow := false  # 이 공격이 어떤 공격의 이어치기(follow_up)인가 (begin_windup이 _chained를 지워 따로 본다)
+	var pats: Array = a.patterns.duplicate() if a else []
+	if e.data:
+		for ph in e.data.phases:
+			pats.append_array(ph.patterns)
+		if e.data.attack:
+			pats.append(e.data.attack)
+	for p: EnemyAttackData in pats:
+		var f := p.follow_up if p else null
+		for i in 8:  # 이어치기 사슬이 돌아도 끝나게
+			if f == null:
+				break
+			if f == a.data:
+				follow = true
+			f = f.follow_up
+	return "%s/%s follow=%s chained=%s volley=%s bypass=%s hushed=%s wind_age=%.2f born=%.1f%s dt_boss=%.2f" % [
+		e.data.id if e.data else &"?", kind, follow, a._chained, a.data.volley if a.data else false, a.data.bypass_cap if a.data else false,
 		e.has_meta(&"boss_hushed"), now - float(_wind_at.get(e, now)), born,
 		(" after_frenzy" if fr_at >= 0.0 and born >= fr_at else ""), now - boss_t0]
 
