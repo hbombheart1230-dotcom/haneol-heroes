@@ -12,6 +12,7 @@ const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,choch
 	"runs": "1", "limit": "420", "miss": "0.0"}
 
 var _cfg: Dictionary = {}
+var _frames: BenchFrames
 
 
 static func parse_cfg(text: String, args: PackedStringArray = []) -> Dictionary:
@@ -44,6 +45,7 @@ func _run() -> void:
 	var stages: PackedStringArray = String(_cfg["stages"]).split(",", false)
 	var miss := float(_cfg["miss"])
 	var n := 0
+	_frames = BenchFrames.new(self)
 	print("[bench] start %s" % str(_cfg))
 	for round_i in maxi(int(_cfg["runs"]), 1):
 		for stage in stages:
@@ -54,9 +56,11 @@ func _run() -> void:
 			n += 1
 			_stage = stage
 			var started := Time.get_unix_time_from_system()
+			_frames.reset()
 			var r: Dictionary = await _one(st, StageSim.hero_of(st), 11 + 12 * round_i, miss)
 			await _wait(2)  # 끝난 그 프레임(마무리·쓰러짐)까지 FrameLog가 적은 뒤 (process_frame은 노드 _process보다 먼저 온다)
 			var kept := _keep_log(n, started, r)
+			_frames.write(OUT.path_join("%02d_%s_frames.csv" % [n, stage]), "stage=%s run=%d end=%s" % [stage, n, r.get("result", "?")])
 			print("[bench] run %d %s → %s" % [n, kept, VsTally.line("game", stage, miss, 11 + 12 * round_i, r)])
 	var done := FileAccess.open(OUT.path_join("done"), FileAccess.WRITE)
 	done.store_string(str(n))
