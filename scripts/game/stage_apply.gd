@@ -48,6 +48,7 @@ static func stage(m, st: StageTheme) -> void:
 	if m.spawner:
 		m.spawner.set_waves(st.waves)  # 하데스 슬라이스: 물결 모드 (데이터가 없으면 지금 방식)
 	difficulty(m, st)
+	EnemySprite3D.warm(_live_candidates(st))  # 3D 적 모델은 판 시작에 뒤에서 읽어 둔다 (우두머리 등장 멈칫 없게)
 	if m.spawner:
 		m.spawner.mid_traits = MidBossTraits.for_level(SmartsLadder.level_of(m))  # 중간 우두머리 성질: 똑똑함 단계 (난이도 + 지도 덤). 판마다 새로 뽑음 (stage는 판 시작 때, 적이 나오기 전)
 	if m.hud:
@@ -84,7 +85,7 @@ static func difficulty(m, st: StageTheme) -> void:
 static func _difficulty_level(m) -> void:
 	var level := SmartsLadder.level_of(m)
 	m.spawner.difficulty_mode = maxi(BossDraw.level_of(m), 0)  # 지옥 전용 성질 (EnemyTraitData.hell_only)
-	SynergyState.level = m.spawner.difficulty_mode  # 짝패는 어려움부터 (SynergyDef.min_level)
+	SynergyState.level = m.spawner.difficulty_mode  # 짝패 여는 난이도 (SynergyDef.min_level, 지금 데이터는 보통부터)
 	m.spawner.difficulty_level = level  # 중간 우두머리 성질은 stage()가 MidBossTraits.for_level로 따로 채운다
 
 
@@ -99,3 +100,14 @@ static func _wire_hazards(m, hz: StageHazards) -> void:
 
 static func _hero(m) -> HeroData:
 	return m.player.hero if m.player else null
+
+
+## 이 무대에 나올 수 있는 적 데이터 (우두머리·중간 우두머리·물결 적·정예 무리·나오는 표). 3D 모델 미리 읽기용.
+static func _live_candidates(st: StageTheme) -> Array:
+	var out: Array = [st.boss, st.elite]
+	out.append_array(st.spawn_table)
+	if st.waves:
+		for w in st.waves.waves:
+			out.append_array(w.enemies)
+			out.append_array(w.elite_group)
+	return out.filter(func(d: EnemyData) -> bool: return d != null)

@@ -134,6 +134,11 @@ func play(kind: StringName, min_gap: float = 0.04, pitch: float = 1.0, min_pitch
 
 
 ## 무대 음악 (FeedbackAudio.play_music: 같은 곡이면 이어서, fade > 0이면 겹쳐 바꾸기). null이면 멈춘다.
+## 음악을 잠깐 낮췄다 되돌린다 (우두머리 광폭 외침 등). 곡 전환 중이면 건드리지 않는다.
+func duck_music(db: float, t_in: float, hold: float, t_out: float) -> void:
+	FeedbackAudio.duck_music(self, db, t_in, hold, t_out)
+
+
 func play_music(stream: AudioStream, fade: float = 0.0) -> void:
 	FeedbackAudio.play_music(self, stream, fade)
 
@@ -239,6 +244,7 @@ static func vfx_burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.Z
 		instance.decals.burst(data, pos, dir, level, fit_radius, band_radius)
 	if instance.skill_vfx:
 		instance.skill_vfx.burst(data, pos, dir, level)
+	StageLookFx.play(data, pos, dir, level, fit_radius)  # 모습 3·4단계 모양 (SkillVfxData.stage_look, pick: 순신·광개토·세종 가, 사임당 나)
 
 
 ## 경로를 따라 펼쳐지는 그림 띠 (직선 기술은 SkillVfxData, 회피 자취는 직접).

@@ -40,6 +40,8 @@ var stacks: Dictionary = {}
 var gain: int = 1
 ## 이번 판 수치 (값 "지금 → 뒤" 계산). 없으면 패 설명 글.
 var build: RunBuild
+## 패 화면 위 짧은 한 줄 (예: 지난 판의 가르침). 닫으면 비운다.
+var headline: String = ""
 var _age: float = 0.0
 var _height: float = 0.0
 var _press_index := -1
@@ -72,6 +74,7 @@ func open(p_choices: Array[UpgradeDef], p_major: bool, p_stacks: Dictionary, p_g
 
 func close() -> void:
 	choices = []
+	headline = ""
 	hide()
 
 
@@ -184,6 +187,9 @@ func _draw() -> void:
 	var top := card_rect(0).position.y
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 40), head, 46, Color(UiStyle.GOLD, k), vp.x,
 		Color(0, 0, 0, 0.9 * k), 8)
+	if headline != "":
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 104), headline, 34, Color(UiStyle.PAPER, k), vp.x,
+			Color(0, 0, 0, 0.9 * k), 6)
 	var frames := InkBatch.new()  # 패 셋의 바탕·테두리는 한 번에
 	for i in choices.size():
 		var fr := _card_box(i, k)

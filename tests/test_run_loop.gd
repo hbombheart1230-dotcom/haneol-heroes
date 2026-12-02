@@ -6,6 +6,11 @@ const POOL := preload("res://data/upgrades/yi_sun_sin.tres")
 const RUN := preload("res://data/runs/default_run.tres")
 
 
+func after_test() -> void:
+	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
+	GameSettings.save_settings(GameSettings.test_path())  # 시험 설정 파일에도 (main.tscn이 열 때 파일에서 다시 읽는다)
+
+
 func _mod(target: StringName, prop: StringName, op: StatMod.Op, value: float) -> StatMod:
 	var m := StatMod.new()
 	m.target = target

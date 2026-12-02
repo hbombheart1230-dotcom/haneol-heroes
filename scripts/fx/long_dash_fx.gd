@@ -53,12 +53,24 @@ func _draw() -> void:
 	var f := 1.0 - _t / maxf(d.trail_life, 0.01)
 	var a := _from - global_position
 	var b := _to - global_position
-	draw_line(a, b, Color(d.trail_ink, d.trail_ink.a * f), d.trail_width * (0.6 + 0.4 * f))
-	draw_line(a, b, Color(d.trail_gold, d.trail_gold.a * f), d.trail_core_width)
-	for i in d.ghosts:  # 먹 잔상: 끝으로 갈수록 진하게
-		var p := a.lerp(b, (i + 0.5) / maxf(d.ghosts, 1))
-		draw_circle(p, d.ghost_radius * f * (0.5 + 0.1 * i), Color(d.trail_ink, 0.35 * f * (i + 1) / maxf(d.ghosts, 1)))
 	var ang := (b - a).angle()
-	for i in d.splash:  # 끝 먹 튐: 나가는 쪽으로 부채처럼 퍼진다
-		var off := Vector2.from_angle(ang + (i - (d.splash - 1) * 0.5) * 0.35) * (30.0 + 60.0 * (1.0 - f))
-		draw_circle(b + off, d.splash_radius * f, Color(d.trail_ink, 0.9 * f))
+	var len := a.distance_to(b)
+	# 붓 그림만 (곧은 선·동그라미 없음): 길 따라 늘인 획 한 장씩, 돌린 좌표에서 그린다.
+	_tex(d.trail_tex, a, ang, Rect2(-len * 0.08, -0.5, len * 1.1, 1.0), d.trail_width * d.trail_tex_thick * (0.6 + 0.4 * f), Color(d.trail_ink, d.trail_ink.a * f))
+	_tex(d.core_tex, a, ang, Rect2(len * 0.1, -0.5, len * 0.85, 1.0), d.trail_core_width * 2.2, Color(d.trail_gold, d.trail_gold.a * f))
+	for i in d.ghosts:  # 먹 잔상: 흩뿌린 먹, 끝으로 갈수록 진하게
+		var p := a.lerp(b, (i + 0.5) / maxf(d.ghosts, 1))
+		var s := d.ghost_radius * 2.0 * f * (0.5 + 0.1 * i)
+		_tex(d.ghost_tex, p, ang, Rect2(-s * 1.5, -0.5, s * 3.0, 1.0), s, Color(d.trail_ink, 0.35 * f * (i + 1) / maxf(d.ghosts, 1)))
+	if d.splash > 0:  # 끝 먹 튐: 나가는 쪽 붓 튐 한 장 (번지며 커진다)
+		var s := d.splash_radius * 2.0 * sqrt(float(d.splash)) * (1.4 + 0.8 * (1.0 - f))
+		_tex(d.splash_tex, b, ang, Rect2(-s * 0.35, -0.5, s, 1.0), s, Color(d.trail_ink, 0.9 * f))
+
+
+## 붓 그림 한 장: at을 기준으로 ang만큼 돌려, r.x·r.size.x는 길 방향 자리, 세로는 thick (r.y·r.size.y는 thick 배율).
+func _tex(t: Texture2D, at: Vector2, ang: float, r: Rect2, thick: float, col: Color) -> void:
+	if t == null or col.a <= 0.0:
+		return
+	draw_set_transform(at, ang, Vector2.ONE)
+	draw_texture_rect(t, Rect2(r.position.x, r.position.y * thick, r.size.x, r.size.y * thick), false, col)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

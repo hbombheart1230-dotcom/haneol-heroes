@@ -52,6 +52,8 @@ extends Resource
 @export var patterns: Array[EnemyAttackData] = []
 ## 보스: 처치하면 승리, 화면 위 체력 막대 표시.
 @export var is_boss: bool = false
+## 우두머리 기합 소리 (VoiceData: 큰 공격 예고·광폭·쓰러짐). 비면 없음.
+@export var voice: VoiceData
 ## 보스전 박자·연출 (공격 고르기, 등장·전환·처치). 비면 옛 방식.
 @export var boss_feel: BossFeelData
 ## 보스 체력 궁합 (영웅 id → 배율, HeroData.boss_hp_mult에 곱함). 영웅 배율 하나로 안 맞는 조합만 (BossHpScale).

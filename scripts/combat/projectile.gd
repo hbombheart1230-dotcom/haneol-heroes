@@ -189,15 +189,15 @@ func _draw() -> void:
 			var ph := sin(_age * 19.0 + b * 1.9)
 			draw_set_transform(Vector2(-art_size.x * blade_gap * b, art_size.y * 0.14 * (1.0 if b % 2 else -1.0) * ph),
 				0.0, Vector2(blade_len * (1.0 + 0.1 * ph), lerpf(0.95, 0.7, float(b) / float(blades + 1))))
-			draw_texture_rect(tex, rect, false, Color(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
+			draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
 				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back))
 		draw_set_transform(Vector2.ZERO, 0.0, _surge_scale())
-		draw_texture_rect(tex, rect, false, Color(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a))
+		draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a))
 		if crest_reach > 0.0:  # 앞 물마루: 앞 끝·옆 끝 = 판정 원 + 적 몸 (그림 비율 그대로, 앞 끝에 맞춤)
 			var hh := crest_half()
 			var cw := hh * 2.0 * art_size.x / maxf(art_size.y, 1.0)
 			draw_texture_rect(tex, Rect2(hh - cw, -hh, cw, hh * 2.0), false,
-				Color(1.0, flicker, 0.0, 1.0) if flicker > 0.0 else Color.WHITE)
+				VfxRamp.pack(1.0, flicker, 0.0, 1.0) if flicker > 0.0 else Color.WHITE)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	if glyph != "":
@@ -208,9 +208,10 @@ func _draw() -> void:
 		return
 	if wave_style:
 		var a := 1.0 - _age / lifetime * 0.5
-		for i in 3:
+		for i in 3:  # 붓 초승달 그림 셋 (선 호 없음): 앞이 크고 진하게
 			var r := 22.0 - i * 6.0
-			draw_arc(Vector2(-i * 10.0, 0), r, -PI * 0.55, PI * 0.55, 16, Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)), 7.0 - i)
+			InkPaint.stamp(self, InkPaint.CRESCENT, Vector2(-i * 10.0, 0), 0.0, Vector2(r * 2.0 * 1.88, r * 2.0),  # 그림 비율 그대로 (256×136, 검토 8f1c1cbf)
+				Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)))
 		return
 	Ink.stroke(self, Vector2(-20, 0), Vector2(18, 0), 8.0, Ink.INDIGO)
 	draw_line(Vector2(-8, 0), Vector2(14, 0), Ink.WATER, 2.0)
