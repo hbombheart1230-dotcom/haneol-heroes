@@ -47,6 +47,8 @@ func _initialize() -> void:
 	_stage = str(pl.get("stage", OS.get_environment("HH_AP_STAGE") if OS.get_environment("HH_AP_STAGE") != "" else _stage))
 	if OS.get_environment("HH_AP_LIMIT") != "":
 		_limit = float(OS.get_environment("HH_AP_LIMIT"))
+	if bool(pl.get("portrait", false)):
+		root.size = Vector2i(720, 1280)  # 세로 폰 (headless 기본 창은 정사각이라 보이는 세계가 587×587 — 폰은 330×587)
 	Engine.physics_ticks_per_second = 60 * K
 	Engine.max_physics_steps_per_frame = 8 * K
 	Engine.max_fps = 0
@@ -83,6 +85,12 @@ func _run() -> void:
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
 			print(VsTally.line("game", _stage, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			var ty: VsTally = r.get("_tally")
+			if ty:
+				print(ty.hits_line("game", _stage, float(m), int(s)))
+				var dl := ty.death_line("game", _stage, float(m), int(s))
+				if dl != "":
+					print(dl)
 	print("[vs-game] done")
 	if current_scene:  # 장면을 먼저 내리고 끝낸다 (그대로 quit하면 끝날 때 double free로 종료 코드가 0이 아님)
 		current_scene.queue_free()
@@ -130,6 +138,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		r["result"] = "NOSTART"
 		return r
 	m.spawner.rng.seed = s
+	if s == int(plan().get("seeds", [s])[0]):
+		print("[vs-game] view half %s (세로 폰 330×587)" % str(SpawnPlace.view_half(m.spawner)))
 	var p: Player = m.player
 	var caster := p.get_node("SkillCaster") as SkillCaster
 	caster.set_physics_process(false)
@@ -183,6 +193,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if r["result"] == "LOSE":
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
 	tally.write(r)
+	r["_tally"] = tally
 	GameTime.set_base(1.0)
 	return r
 
@@ -194,6 +205,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var dt := 1.0 / 60.0
 	bot._t = _wall_ms() / 1000.0  # 4번 제스처 시각 = 기술 틱 시각 (CasterTicker)
 	var list := bot.enemies()
+	var w: WaveRunner = m.spawner.waves
+	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
 	tally.tick(list, bot.player)
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
 		r["boss_at"] = snappedf(m.state.elapsed, 0.1)
