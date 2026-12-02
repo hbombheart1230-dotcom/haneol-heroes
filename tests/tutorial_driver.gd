@@ -165,6 +165,10 @@ func act(ev: StringName) -> void:
 			await seconds(0.5)
 
 
+## 읽힐 시간을 기다리는 최대 벽시계 시간(초). 느린 PC는 게임 시간이 느리게 흘러 몇 초 더 걸린다.
+const HELD_LIMIT := 30.0
+
+
 ## 처음부터 끝까지. 반환: 막힌 단계 event (다 되면 &"").
 func play_all(max_tries: int = 6) -> StringName:
 	var run: TutorialProgress = main.tutorial_director.run
@@ -174,6 +178,13 @@ func play_all(max_tries: int = 6) -> StringName:
 		var i := run.index
 		tries = 0
 		while run.index == i and not run.is_done() and tries < max_tries:
+			if run.held():  # 해냈고 안내 글이 읽힐 시간(min_show, 게임 시간)을 기다리는 중: 시도 횟수에 넣지 않는다
+				var until := _now() + HELD_LIMIT
+				while run.held() and run.index == i and _now() < until:
+					await frames(1)
+				if run.held():
+					break  # 끝내 안 넘어가면 막힌 것
+				continue
 			await act(s.event)
 			tries += 1
 		log.append([String(s.event), snappedf(_now() - start, 0.1), tries])
