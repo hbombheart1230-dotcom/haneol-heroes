@@ -2,7 +2,9 @@ class_name StageSim
 extends BossSim
 ## 물결 무대 헤드리스 시뮬레이션 (tests/test_stage_sim.gd): 무대의 영웅 한 명이 StageTheme.waves를 처음부터 끝까지
 ## 깨고 보스가 나올 때까지. 결정성·영웅 굴리기는 BossSim 그대로 (같은 씨앗 = 같은 [stage-sim] 줄).
-## 무대 지도의 장애물(map_blockers)은 등장 자리 검사(blocked_check)에 쓴다. 강화 고르기·난이도 단계는 없다 (더 어려운 쪽).
+## 무대 지도의 장애물(map_blockers)은 등장 자리 검사(blocked_check)에 쓴다. 난이도 단계는 없다.
+## 판 안 성장(RunGrowth: 경지 오름 능력치·기술 단계·회복, 숨 고르기 패·막기 채움)은 게임처럼 켠다 (grow, 2026-12-02 시뮬 맞추기 #1 —
+## 그 전에는 성장 없는 영웅으로 판 끝까지 돌아 정예 물결이 크게 늦게 깨졌다). grow = false면 예전처럼 성장 없이.
 ## 분열 변종 조각은 call_deferred라 한 프레임 안에서 도는 시뮬에는 나오지 않는다.
 ## 조작: 곧 끝나는 위험한 예고는 대시로 피하고(BossSim._dodge), 아니면 가장 가까운 적에게 붙어 탭 연타.
 ## 결과 사전: time (보스 등장 시각), boss (보스 나옴), lost, damage, by, cleared (물결 끝 시각들), spawned,
@@ -19,6 +21,10 @@ var use_hazards: bool = false
 ## 장치 예고 줄 안에 서 있으면 위아래로 비킨다 (끄면 줄을 무시하고 싸운다 = 가장 많이 맞는 쪽).
 var dodge_hazards: bool = true
 var hazards: StageHazards
+## 판 안 성장을 켠다 (게임처럼, 기본). RunSim.setup_run은 제 grow 인자로 덮는다.
+var grow: bool = true
+## 판 안 성장 (레벨·패·기술 성장, tests/run_growth.gd). null이면 성장 없이.
+var growth: RunGrowth
 ## 판을 꾸리기 전부터 있던 시험 노드 (그 뒤에 world에 붙은 탄·기술 효과만 손으로 굴린다).
 var _before: Array = []
 ## true가 되면 물결 돌리기를 멈춘다 (성장 스냅숏: 중간 보스 등장 순간 등).
@@ -71,9 +77,14 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.spawner = spawner
 		hazards.obstacles = obstacles
 		hazards.setup(st.hazards)
+	if grow:
+		growth = RunGrowth.new()
+		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
 
 
 func free_all() -> void:
+	if growth:
+		growth.end()  # 점수 시계 람다 고리 끊기 (RunGrowth.end)
 	for c in _effects():
 		c.free()
 	if is_instance_valid(obstacles):
