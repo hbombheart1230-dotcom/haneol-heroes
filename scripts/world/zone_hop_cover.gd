@@ -38,7 +38,7 @@ static func _wipe(c: CanvasItem, r: Rect2, k: float, dir: Vector2, f: ZoneHopFee
 		var s2 := lerpf(-1.0, 1.0, u2) * half
 		var len := f.wipe_rough * (1.2 + fposmod(float(j) * 0.37, 1.0))
 		var a := mid + d * (front + _rough(u2, f)) + side * s2
-		c.draw_line(a, a + d * len, Color(f.cover_edge_color, f.cover_edge_color.a * clampf(k * 2.0, 0.0, 1.0)), 5.0 + fposmod(float(j) * 1.7, 3.0))
+		InkPaint.tail(c, a, d, len, (5.0 + fposmod(float(j) * 1.7, 3.0)) * 2.4, Color(f.cover_edge_color, f.cover_edge_color.a * clampf(k * 2.0, 0.0, 1.0)))
 
 
 static func _rough(u: float, f: ZoneHopFeel) -> float:

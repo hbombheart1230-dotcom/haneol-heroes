@@ -138,7 +138,7 @@ func _draw() -> void:
 		InkPaint.wash_rect(self, Rect2(Vector2(rect.end.x - half, rect.position.y), Vector2(half, rect.size.y)), fill)
 	if _flash > 0.0:
 		var k := _flash / maxf(data.flash_time, 0.001)
-		draw_rect(rect.grow_individual(0, -hw * (1.0 - k), 0, -hw * (1.0 - k)), Color(data.flash_color, data.flash_color.a * k))
+		InkPaint.wash_rect(self, rect.grow_individual(12, 8 - hw * (1.0 - k), 12, 8 - hw * (1.0 - k)), Color(data.flash_color, data.flash_color.a * k))  # 번쩍: 먹 번짐 판
 
 
 ## 예고 테두리 (rim 층): 위아래 경계 붓 획과 화면 밖 화살표. 번짐·섬광은 _draw (바닥).
@@ -170,4 +170,6 @@ func _draw_offscreen(y: float, c: Color) -> void:
 	var x := clampf(host.player.global_position.x if host.player else view.get_center().x, view.position.x + 40, view.end.x - 40)
 	var tip := Vector2(x, view.position.y + 24.0 if up else view.end.y - 24.0)
 	var back := tip + (Vector2.DOWN if up else Vector2.UP) * 34.0
-	rim.draw_colored_polygon(PackedVector2Array([tip, back + Vector2(-26, 0), back + Vector2(26, 0)]), Color(c, 0.6 + 0.4 * _beat_flash))
+	var col := Color(c, 0.75 + 0.25 * _beat_flash)  # 화면 밖 화살표: 붓 획 두 개
+	for side in [-30.0, 30.0]:
+		InkPaint.along(rim, InkPaint.EDGE, back + Vector2(side, 0), tip, 15.0, col, 0.1)
