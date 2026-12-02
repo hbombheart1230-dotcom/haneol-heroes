@@ -1,6 +1,6 @@
 extends SceneTree
 ## 영웅 성장 맞서기 넷 전후 gif (GrowthCounters, 적은 어려움 단계로 둠): 한산 순신, 모드마다 적과 영웅 행동을 고정해 찍는다. frames_to_gif 형식 (f_000.png + times.txt).
-## godot --path . --resolution 720x1280 -s res://tools/shots/growth_counter_gif.gd -- <late|charge|dashend|guard|sync|kite|surround> <출력 폴더> [초=12]
+## godot --path . --resolution 720x1280 -s res://tools/shots/growth_counter_gif.gd -- <late|charge|dashend|guard|sync|kite|surround|m_ride|m_slam> <출력 폴더> [초=12]
 ## late = 정예 내려치기 (영웅 가만히), charge = 철포병 둘 + 영웅이 계속 기 모음, dashend = 정예 + 영웅이 2초마다 긴 내닫기,
 ## guard = 병사 셋 + 영웅 막기 고리 셋. 표시: h = 영웅이 맞음, g = 막기 고리가 깨짐, w = 적 예고 시작, d = 긴 내닫기 시작.
 ## 끝에 "GROWTH_GIF mode=… hurt=… guard_broken=… draw_calls_avg=…" (그림 비용 전후 비교용).
@@ -26,7 +26,8 @@ func _run() -> void:
 	var out: String = args[1]
 	var seconds := float(args[2]) if args.size() > 2 else 12.0
 	DirAccess.make_dir_recursive_absolute(out)
-	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
+	var manchuria := mode.begins_with("m_")  # 만주 손잡이 장면: 만주 벌판, 광개토
+	var main: Node = await ShotStage.open(self, &"manchuria_395" if manchuria else &"hansan_1592", &"gwanggaeto" if manchuria else &"yi_sun_sin")
 	await _wait(6.0)
 	var player := main.get_node("Player") as Player
 	var spot := ShotStage.brazier_spot(main)
@@ -60,6 +61,11 @@ func _run() -> void:
 		"surround":  # 에워싸기: 병사 넷이 모두 오른쪽 멀리에서
 			for i in 4:
 				foes.append(spawner.spawn_at(load(SOLDIER), spot + Vector2(520, -120 + 80 * i)))
+		"m_ride":  # 만주 정예 (돌진·이어치기·화살 비)
+			foes.append(spawner.spawn_at(load("res://data/enemies/elite_warrior.tres"), spot + Vector2(40, -300)))
+		"m_slam":  # 만주 중갑 둘 (내려치기 화살 비)
+			for i in 2:
+				foes.append(spawner.spawn_at(load("res://data/enemies/heavy.tres"), spot + Vector2(-140 + 280 * i, -200)))
 		"guard":
 			for i in 3:
 				foes.append(spawner.spawn_at(load(SOLDIER), spot + Vector2.UP.rotated(deg_to_rad(-50.0 + 50.0 * i)) * 280.0))
@@ -84,7 +90,7 @@ func _run() -> void:
 	elif mode != "dashend":
 		caster.process_mode = Node.PROCESS_MODE_DISABLED
 	var auto := player.get_node_or_null("AutoAttack")
-	if auto and mode == "dashend":
+	if auto and (mode == "dashend" or manchuria):
 		auto.process_mode = Node.PROCESS_MODE_DISABLED  # 내닫아 치기·평타가 섞이지 않게
 	var shots: Array[Image] = []
 	var lines: PackedStringArray = []
