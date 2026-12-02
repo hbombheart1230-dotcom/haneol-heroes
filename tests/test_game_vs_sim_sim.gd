@@ -10,6 +10,7 @@ class VsRunSim extends RunSim:
 
 	func _sample(list: Array) -> void:
 		super._sample(list)
+		tally.wave = _wave_key()
 		tally.tick(list, player)
 
 
@@ -30,11 +31,15 @@ func test_vs_sim_report(timeout := 3600000) -> void:
 		return
 	var stage := OS.get_environment("HH_AP_STAGE") if OS.get_environment("HH_AP_STAGE") != "" else "hansan_1592"
 	var st := load("res://data/stages/%s.tres" % stage) as StageTheme
+	var old_size := get_tree().root.size
+	if OS.get_environment("HH_VS_PORTRAIT") == "1":
+		get_tree().root.size = Vector2i(720, 1280)  # 세로 폰 (autopilot plan portrait와 같게)
 	var kinds: Array = [false, true] if OS.get_environment("HH_VS_BOTH") == "1" else [SimWorld.OLD]  # HH_VS_BOTH=1: 점검 후·전 시뮬을 한 번에 ([vs-sim]·[vs-simold])
 	for old: bool in kinds:
 		SimWorld.OLD = old
 		await _all(st, stage, "simold" if old else "sim")
 	SimWorld.OLD = OS.get_environment("HH_SIM_OLD") == "1"
+	get_tree().root.size = old_size
 	assert_bool(true).is_true()
 
 
@@ -58,4 +63,8 @@ func _all(st: StageTheme, stage: String, kind: String) -> void:
 				"hops": 0, "died": r["died_in"]}
 			sim.tally.write(out)
 			print(VsTally.line(kind, stage, float(m), int(s), out) + " | picks %s" % ", ".join(r["picks"]))
+			print(sim.tally.hits_line(kind, stage, float(m), int(s)))
+			var dl := sim.tally.death_line(kind, stage, float(m), int(s))
+			if dl != "":
+				print(dl)
 			sim.free_all()
