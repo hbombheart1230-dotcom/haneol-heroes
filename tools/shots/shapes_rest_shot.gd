@@ -27,7 +27,14 @@ func _run() -> void:
 		root.add_child(holder)
 		var empty := await _measure(1)
 		_make(String(c), holder)
-		var peak := await _measure(24 if c != "finale" else 60)
+		var peak := await _measure(24)
+		var stamp := holder.find_children("*", "FinaleStamp", true, false)
+		if not stamp.is_empty():  # 승리 글자·밑줄이 나온 뒤에 찍는다 (러너가 느려 프레임 수가 아니라 시각으로)
+			var f: FinaleStamp = stamp[0]
+			while is_instance_valid(f) and f.elapsed() < f.data.delay + f.data.stamp_time + 0.15:
+				var more := await _measure(1)
+				for k in more:
+					peak[k] = maxi(peak[k], more[k])
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/%s.png" % [out_dir, c])
 		print("[shapes] %s draw=%d prim=%d obj=%d (바닥만 draw=%d prim=%d obj=%d)" % [c, peak.draw, peak.prim, peak.obj, empty.draw, empty.prim, empty.obj])
