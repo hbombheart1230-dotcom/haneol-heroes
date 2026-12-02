@@ -26,10 +26,11 @@ func _draw() -> void:
 	var len := lerpf(d.tail_len.x, d.tail_len.y, w.k)
 	var wid := lerpf(d.tail_width.x, d.tail_width.y, w.k)
 	var a := foot - w.dir * 8.0
-	# 붓 그림 (곧은 선·동그라미 없음): 발에서 굵게 시작해 뒤로 가늘게 빠지는 획 (InkPaint.tail과 같은 꼴, 그림은 데이터)
-	_tail(d.tail_tex, a, -w.dir, len, wid * 1.8, d.ink)
-	if w.full():  # 끝이 한지색 비백 (가득)
-		_tail(d.tail_tex, a, -w.dir, len * 0.35, wid * 0.8, Color(d.glow, d.glow.a * (0.75 + 0.25 * sin(_t * 10.0))))
+	# 붓 그림 (곧은 선·동그라미 없음): ink_tail은 시작이 가늘고 끝이 굵다 → 뒤 끝에서 발 쪽으로 그려 발이 굵게 (검토 0063dc04)
+	var b := a - w.dir * len
+	_tail(d.tail_tex, b, w.dir, len, wid * 1.8, d.ink)
+	if w.full():  # 발 쪽 끝이 한지색 비백 (가득)
+		_tail(d.tail_tex, a - w.dir * len * 0.35, w.dir, len * 0.35, wid * 0.8, Color(d.glow, d.glow.a * (0.75 + 0.25 * sin(_t * 10.0))))
 
 
 func _tail(t: Texture2D, from: Vector2, dir: Vector2, length: float, thick: float, col: Color) -> void:

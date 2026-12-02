@@ -75,7 +75,7 @@ const PATH := "res://data/feel/walk_charge.tres"
 @export var tail_width: Vector2 = Vector2(4.0, 16.0)
 @export var ink: Color = Color(0.08, 0.08, 0.1, 0.78)
 @export var glow: Color = Color(0.95, 0.91, 0.8, 0.95)
-## 꼬리 그림 (굵은 쪽이 발, 끝이 가늘게 빠지는 붓 획).
+## 꼬리 그림 (그림은 시작이 가늘고 끝이 굵은 붓 획 — 뒤 끝에서 발 쪽으로 그려 발이 굵다).
 @export var tail_tex: Texture2D = preload("res://assets/vfx/ink_tail.png")
 @export var foot_down: float = 0.8
 
