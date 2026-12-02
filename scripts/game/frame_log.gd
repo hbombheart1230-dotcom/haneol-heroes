@@ -49,6 +49,8 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().node_removed.connect(_on_node_removed)
 	_main.state.ended.connect(_on_ended)
+	if _main.settings:  # 설정을 열면 지금 판까지 파일에 담아 둔다 ("기록 보내기")
+		_main.settings.opened.connect(write)
 
 
 func _process(_delta: float) -> void:
