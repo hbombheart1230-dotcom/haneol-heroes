@@ -120,11 +120,15 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> PackedVector2Array:
 	var vp := ctx.player.get_viewport() if ctx.player and ctx.player.is_inside_tree() else null
 	var cam := vp.get_camera_2d() if vp else null
+	print("[cst] cam=%s margin=%.0f drop=%s keep=%s pts=%s player=%s" % [cam != null, aim_view_margin, view_drop_outside, view_keep_shape, pts, ctx.player.global_position if ctx.player else Vector2.ZERO])
+	if OS.get_environment("HH_CST_NOPULL") == "1":
+		return pts
 	if aim_view_margin < 0.0 or cam == null:
 		return pts
 	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
 	var c := cam.get_screen_center_position()
 	var n := pts.size() - (1 if keep_last else 0)
+	print("[cst] box c=%s half=%s keep_last=%s" % [c, half, keep_last])
 	if view_drop_outside:
 		return drop_outside(pts, n, c - half, c + half)
 	if view_keep_shape:
