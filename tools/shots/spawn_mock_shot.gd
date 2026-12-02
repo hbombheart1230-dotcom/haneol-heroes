@@ -95,6 +95,12 @@ func _run() -> void:
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
 	player.set_physics_process(false)  # 영웅은 가만히 (나타나는 모습만 본다)
+	for n in player.find_children("*", "", true, false):  # 치지도 않음 (싸움에 가려 안 보이지 않게)
+		if n is SkillCaster or n is AutoAttack:
+			n.set_physics_process(false)
+			n.set_process(false)
+	for e in root.get_tree().get_nodes_in_group(Enemy.GROUP):
+		(e as Node).queue_free()
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var d := load("res://data/enemies/waegun_soldier.tres") as EnemyData
 	var c := player.global_position
