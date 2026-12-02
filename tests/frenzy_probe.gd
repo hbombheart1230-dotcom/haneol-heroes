@@ -85,6 +85,8 @@ static func tick(boss: Enemy, list: Array, res: Dictionary) -> void:
 					if is_instance_valid(o) and o != e and o.attack and o.attack.state == EnemyAttack.State.WINDUP:
 						others += 1
 						print("[ov-case] start fr=%s %s" % [fr, _desc(o, now, now, fr_at)])
+				if others > 0:
+					print("[ov-case] boss fr=%s %s deferred=%s" % [fr, _desc(e, now, now, fr_at), e.has_meta(&"boss_defer_from")])
 				if others != row[2]:
 					print("[ov-case] start-count fr=%s listed %d active_windups-1 %d" % [fr, others, row[2]])
 
