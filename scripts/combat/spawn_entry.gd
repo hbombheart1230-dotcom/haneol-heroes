@@ -7,6 +7,7 @@ extends RefCounted
 ## 값은 WaveData, 그림은 CombatFeelData.spawn_warn_art (이미 읽혀 있는 먹 번짐, 새로 읽는 것 없음).
 
 const RISE_META := &"spawn_rising"
+const WALK_IN_TRIES := 6
 
 
 ## 솟아오름: 바로 만들고 rise_time초 동안 눌렸다 펴지며 올라온다.
@@ -50,6 +51,7 @@ static func begin_rise(e: Enemy, secs: float) -> void:
 		return
 	e.set_meta(RISE_META, secs)
 	e.phase_invuln = maxf(e.phase_invuln, secs + 0.05)  # 맞지 않음
+	EnemyDamage.update_mult(e)  # 받는 피해 배율을 지금 0으로 (평소엔 물리 틱이 고치는데 솟는 동안은 그 틱이 쉰다, 검토)
 	var base := e.modulate  # 색(그림만)은 몸 전체, 눌림은 그림 노드만 (몸을 누르면 부딪힘 모양까지 눌린다)
 	e.modulate = Color(0.2, 0.2, 0.25, 0.0)
 	var tw := e.create_tween().set_parallel(true)
@@ -70,6 +72,8 @@ static func tick_rise(e: Enemy, delta: float) -> bool:
 	if not e.has_meta(RISE_META):
 		return false
 	var left := float(e.get_meta(RISE_META)) - delta
+	e.phase_invuln = maxf(e.phase_invuln - delta, 0.0)  # 무적도 솟는 시간과 같이 줄어 솟고 나면 곧 풀린다 (검토: 0.5초 더 남던 것)
+	EnemyDamage.update_mult(e)
 	if left <= 0.0:
 		e.remove_meta(RISE_META)
 		return false
@@ -81,11 +85,18 @@ static func tick_rise(e: Enemy, delta: float) -> bool:
 static func walk_in_point(sp: EnemySpawner, center: Vector2, w: WaveData, ws: WaveSetData) -> Vector2:
 	var half := sp.view_half()
 	var ang := sp.rng.randf_range(0.0, TAU)
-	var v := Vector2.from_angle(ang)
-	var k := w.walk_in_dist
-	if half.x < INF:
-		k = minf((half.x + w.walk_in_margin) / maxf(absf(v.x), 0.001), (half.y + w.walk_in_margin) / maxf(absf(v.y), 0.001))
-	return SpawnPlace.safe_point(sp, center + v * k, center, ws.spawn_min, ws.spawn_max)
+	var cam := sp.get_viewport().get_camera_2d() if sp.is_inside_tree() else null
+	var eye := cam.get_screen_center_position() if cam else center  # 카메라가 전장 끝에 걸리면 영웅과 화면 가운데가 다르다
+	for i in WALK_IN_TRIES:  # 벽 가까이면 전장 안으로 당겨져 화면 안에 떨어질 수 있다 → 다른 방향 (검토)
+		var v := Vector2.from_angle(ang + TAU * i / WALK_IN_TRIES)
+		var k := w.walk_in_dist
+		if half.x < INF:
+			k = minf((half.x + w.walk_in_margin) / maxf(absf(v.x), 0.001), (half.y + w.walk_in_margin) / maxf(absf(v.y), 0.001))
+		var p := SpawnPlace.safe_point(sp, eye + v * k, center, ws.spawn_min, ws.spawn_max)
+		var off := p - eye
+		if half.x >= INF or absf(off.x) > half.x or absf(off.y) > half.y:
+			return p
+	return Vector2.INF  # 어디도 화면 밖이 아님: 부르는 쪽이 예고 뒤 등장으로
 
 
 ## 솟는 자리 먹 번짐 (몸 밑, 솟는 동안 퍼졌다가 옅어짐). 그림 한 장.
@@ -98,10 +109,17 @@ class RiseBloom extends Node2D:
 	func _ready() -> void:
 		_spin = VfxRng.f() * TAU
 
+	var _pt := 0.0
+
 	func _process(delta: float) -> void:
 		t += delta
 		queue_redraw()
 		if t > life:
+			queue_free()
+
+	func _physics_process(delta: float) -> void:  # 그리기 틱 없이 물리만 도는 시뮬에서도 풀린다 (검토)
+		_pt += delta
+		if _pt > life:
 			queue_free()
 
 	func _draw() -> void:

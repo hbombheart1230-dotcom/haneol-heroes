@@ -83,3 +83,26 @@ func test_wired_into_wave_spawns() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/combat/spawn_waves.gd")
 	assert_bool(src.contains("SpawnEntry.rise(") and src.contains("SpawnEntry.walk_in_point(")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy.gd").contains("SpawnEntry.tick_rise(self, delta)")).is_true()
+
+
+## 솟는 동안 실제로 때려도 피해 0 (배율이 솟기 시작에 바로 0), 솟고 나면 무적도 곧 풀린다 (검토: 배율이 안 고쳐지고 무적이 0.5초 더 남던 것).
+func test_damage_is_zero_while_rising_and_invuln_ends_with_rise() -> void:
+	var e := sp.spawn_at(SOLDIER, Vector2(200, 0))
+	e.set_physics_process(false)
+	player.global_position = Vector2(-300, 0)
+	SpawnEntry.begin_rise(e, 0.45)
+	var hp := e.health.current
+	e.health.damage(5)  # 첫 틱 전에 맞음
+	assert_int(e.health.current).is_equal(hp)
+	for i in int(0.3 / DT):
+		e._physics_process(DT)
+	e.health.damage(5)
+	assert_int(e.health.current).is_equal(hp)
+	for i in int(0.3 / DT):
+		e._physics_process(DT)
+	assert_bool(SpawnEntry.rising(e)).is_false()
+	for i in 6:
+		e._physics_process(DT)
+	assert_float(e.phase_invuln).is_equal(0.0)
+	e.health.damage(5)
+	assert_int(e.health.current).is_less(hp)

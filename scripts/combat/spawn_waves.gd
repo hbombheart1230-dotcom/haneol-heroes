@@ -43,7 +43,10 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 				SpawnEntry.rise(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), d == null, w)
 			elif w.rest_walk_in and d != null:  # 이어 나오는 잡몹: 화면 밖에서 걸어 들어옴 (예고 박자 없이 바로)
 				var at := SpawnEntry.walk_in_point(sp, center, w, waves.data)
-				sp.spawn_at(sp.data_scaler.call(d) if sp.data_scaler.is_valid() else d, at)
+				if at == Vector2.INF:  # 화면 밖 자리가 없음 (벽에 붙은 영웅): 예전처럼 예고 뒤 등장
+					warn(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), false)
+				else:
+					sp.spawn_at(sp.data_scaler.call(d) if sp.data_scaler.is_valid() else d, at)
 			else:
 				warn(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), d == null)
 
