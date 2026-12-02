@@ -230,6 +230,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		res["max_minions"] = maxi(res["max_minions"], minions)
 		res["minion_sum"] = float(res.get("minion_sum", 0.0)) + maxi(minions, 0) * DT  # 평균 부하 수 (주기 소환 비교)
 		res["max_threats"] = maxi(res["max_threats"], EnemyAttack.active_windups)
+		SimWorld.flush(self)  # 프레임 끝: 지운 노드·트윈 (SimWorld.flush)
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts

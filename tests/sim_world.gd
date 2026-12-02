@@ -72,7 +72,6 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 	player.apply_contact_damage(0.0, touch)
 	if player.health.current < hp:
 		res["by"]["contact"] = int(res["by"].get("contact", 0)) + hp - player.health.current
-	flush(s)
 
 
 ## 게임의 접촉 감지: 영웅 ContactSensor(30) 원이 적 몸 충돌 원(enemy.tscn CollisionShape2D, 늘 16 — 크기 배율은 그림만 키운다)과 겹침.
@@ -83,7 +82,7 @@ static func body_r(e: Enemy) -> float:
 	return c.radius * absf(cs.global_scale.x) if c else e.body_radius * e.size_mult
 
 
-## 프레임 끝 흉내 (시뮬 점검 2026-12-02): 손으로 굴리는 판은 프레임이 끝나지 않아 queue_free된 적·벽·장판이 남아 있었다
+## 프레임 끝 흉내 (시뮬 점검 2026-12-02, 판 루프가 틱 맨 끝에 부른다 — 틱 중간이면 그 틱의 적 목록에 지운 노드가 남는다): 손으로 굴리는 판은 프레임이 끝나지 않아 queue_free된 적·벽·장판이 남아 있었다
 ## (자동 공격이 유령을 겨눔, 세울 수 상한에 유령이 셈, 시체 몸이 다른 적을 막음). 게임처럼 틱 끝에 지운다. 트윈(돌진 내딛기 0.15초 등)도
 ## 프레임 끝에 한 걸음 — 예전엔 돌지 않아 돌진하는 적이 제자리에서 '돌진 중'으로 남았다.
 static func flush(s: BossSim) -> void:

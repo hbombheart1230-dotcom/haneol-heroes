@@ -196,6 +196,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		ctr.tick_hero(player, DT)
 		ctr.tick_kills(_spawned - spawner.alive_count(), DT)
 		_count_walk(res)
+		SimWorld.flush(self)  # 프레임 끝: 지운 노드·트윈 (SimWorld.flush)
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts

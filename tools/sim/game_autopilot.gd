@@ -79,6 +79,10 @@ func _run() -> void:
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
 			print(VsTally.line("game", _stage, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	print("[vs-game] done")
+	if current_scene:  # 장면을 먼저 내리고 끝낸다 (그대로 quit하면 끝날 때 double free로 종료 코드가 0이 아님)
+		current_scene.queue_free()
+	_clocks()
+	await _wait(5)
 	quit(0)
 
 
