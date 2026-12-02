@@ -104,4 +104,4 @@ func test_tier_scaling_does_not_cross_the_threshold() -> void:
 	assert_int(small.damage).is_greater_equal(20)  # 배율 뒤엔 문턱 위
 	assert_int(BigHit.damage(e, small, player)).is_equal(small.damage)  # 그래도 작은 공격
 	var big := curve._scaled_attack(_attack(EnemyAttackData.Kind.CHARGE, 20), 3)
-	assert_int(BigHit.damage(e, big, player)).is_equal(25)  # 띠 바닥 그대로 (배율 전 20, 보통 25%)
+	assert_int(BigHit.damage(e, big, player)).is_equal(maxi(big.damage, roundi(player.health.max * BigHit.DATA.frac_low_by_level[0])))  # 띠 바닥 (배율 전 20) — 데이터 피해보다 약해지지는 않음
