@@ -86,8 +86,9 @@ static func restore() -> void:
 	if _saved.has("tell"):
 		TellShowData.get_default().mode_by_level = _saved["tell"]
 	if _saved.has("bighit"):
-		BigHit.DATA.frac_low_by_level = _saved["bighit"][0]
-		BigHit.DATA.frac_high_by_level = _saved["bighit"][1]
+		var bd: BigHitData = BigHit.DATA  # 상수에 바로 넣으면 구문 오류
+		bd.frac_low_by_level = _saved["bighit"][0]
+		bd.frac_high_by_level = _saved["bighit"][1]
 	_saved.clear()
 
 
