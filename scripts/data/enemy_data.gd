@@ -64,6 +64,8 @@ extends Resource
 @export var lifetime: float = 0.0
 ## 영웅 몸을 막는 벽 (경복궁 목책 '막아 두기'): 참이면 장애물 층(16)에도 올라 영웅이 지나가지 못한다. 거짓이면 적끼리만 부딪힘.
 @export var blocks_hero: bool = false
+## 체력 막대를 그리지 않는다 (목책처럼 적이 아니라 지형으로 읽히는 것, 메인 2026-12-03). 이름표는 정예·우두머리만이라 따로 칸 없음.
+@export var hide_hp_bar: bool = false
 ## 성질 (난이도가 켠다): 비면 지금 그대로. 어느 난이도에 무엇을 쓸지는 active_traits()가 고른다 (난이도 틀 자리).
 @export var traits: Array[EnemyTraitData] = []
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
