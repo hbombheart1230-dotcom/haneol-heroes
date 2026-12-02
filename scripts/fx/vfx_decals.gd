@@ -32,6 +32,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	mat.set_shader_parameter("edge_ink", feel.decal_edge_ink)
 	mat.set_shader_parameter("noise_uv", feel.decal_noise_uv)
 	mat.set_shader_parameter("ramp_tex", VfxRamp.atlas())  # 영웅 색 띠 (SkillVfxData.ramp가 있는 그림만)
+	mat.set_shader_parameter("ramp_flash", VfxRamp.flash_strength())  # 안 다: 띠 그림이 나올 때 번쩍
 	material = mat
 	_glow = Node2D.new()
 	_glow.show_behind_parent = true

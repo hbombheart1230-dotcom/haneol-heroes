@@ -18,6 +18,8 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres"]
 @export_range(0.0, 2.0) var shape_glow: float = 0.0
 ## 안 '다': 빛 색 (띠의 밝은 쪽이 기본).
 @export var shape_glow_color: Color = Color(0.55, 0.95, 1.0)
+## 안 '다': 띠 그림이 나오는 순간 흰 번쩍 세기 (수명 앞 18%, 0 = 끔). 셰이더 값은 하나라 모든 띠 중 가장 큰 값을 쓴다.
+@export_range(0.0, 1.0) var flash: float = 0.0
 
 static var _atlas: ImageTexture
 
@@ -36,6 +38,16 @@ static func atlas() -> ImageTexture:
 			img.set_pixel(x, clampi(r.row, 0, ROWS - 1), r.gradient.sample(float(x) / (ATLAS_W - 1)))
 	_atlas = ImageTexture.create_from_image(img)
 	return _atlas
+
+
+## 띠 그림이 나올 때 번쩍 세기 (셰이더 ramp_flash): 모든 띠 중 가장 큰 값.
+static func flash_strength() -> float:
+	var f := 0.0
+	for p in ALL:
+		var r := load(p) as VfxRamp
+		if r:
+			f = maxf(f, r.flash)
+	return f
 
 
 ## 정점 색 g·b 채널에 띠 쓰기 여부·줄을 함께 싣는다 (셰이더 ink_decal이 푼다).

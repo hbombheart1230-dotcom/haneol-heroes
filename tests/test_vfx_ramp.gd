@@ -58,3 +58,30 @@ func test_yi_ramp_has_no_red() -> void:
 	var r := load("res://data/vfx/ramp/yi_sun_sin.tres") as VfxRamp
 	for c in r.gradient.colors:
 		assert_bool(c.r > c.b + 0.05 and c.r > c.g).override_failure_message(str(c)).is_false()
+
+
+const YI_ART := ["res://data/vfx/skill/yi_sun_sin_haeryong.tres", "res://data/vfx/skill/yi_sun_sin_counter.tres",
+	"res://data/vfx/skill/yi_sun_sin_pado.tres", "res://data/vfx/skill/yi_sun_sin_pado_burst.tres",
+	"res://data/vfx/stage_look/yi_water_pillar.tres", "res://data/vfx/stage_look/yi_sea_dragon.tres",
+	"res://data/vfx/stage_look/yi_ring_reverse.tres", "res://data/vfx/stage_look/yi_tidal_crest.tres"]
+
+
+func test_yi_skill_art_uses_the_yi_ramp_with_option_c() -> void:  # 사용자 결정 2026-12-02: 안 다
+	var yi := load("res://data/vfx/ramp/yi_sun_sin.tres") as VfxRamp
+	assert_float(yi.shape_glow).is_greater(0.0)
+	assert_float(yi.flash).is_greater(0.0)
+	assert_float(VfxRamp.flash_strength()).is_greater_equal(yi.flash)
+	for p in YI_ART:
+		assert_object((load(p) as SkillVfxData).ramp).override_failure_message(p).is_same(yi)
+
+
+func test_other_heroes_and_enemy_art_have_no_ramp_yet() -> void:
+	for p in ["res://data/vfx/skill/gwanggaeto_lightning.tres", "res://data/vfx/skill/sejong_jeongeum.tres",
+			"res://data/vfx/skill/shin_saimdang_scroll.tres"]:
+		if ResourceLoader.exists(p):
+			assert_object((load(p) as SkillVfxData).ramp).override_failure_message(p).is_null()
+
+
+func test_ramped_art_packs_ramp_flag() -> void:
+	var d := load(YI_ART[0]) as SkillVfxData
+	assert_float(d.ink_color(1.0, 1.0).g).is_greater_equal(0.5)
