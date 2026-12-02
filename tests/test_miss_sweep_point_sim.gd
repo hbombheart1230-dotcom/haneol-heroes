@@ -9,6 +9,10 @@ func after_test() -> void:
 
 
 func test_point(timeout := 3600000) -> void:
+	var old_size := get_tree().root.size
+	if OS.get_environment("HH_VS_PORTRAIT") == "1":  # 세로 폰 (보이는 세계 330×587, 점검 세션 test_game_vs_sim_sim과 같게)
+		get_tree().root.size = Vector2i(720, 1280)
 	if OS.get_environment("HH_SWEEP_STAGE") != "":
 		await MissSweep.point(self, OS.get_environment("HH_SWEEP_STAGE"), float(OS.get_environment("HH_SWEEP_MISS")))
+	get_tree().root.size = old_size
 	assert_bool(true).is_true()
