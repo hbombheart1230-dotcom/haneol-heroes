@@ -4,7 +4,7 @@ extends RefCounted
 ## 회피 성공(회피 반격의 시작점):
 ## - 예고 중 대시로 예고 영역 밖으로 나가는 그 순간 즉시 (무적·반격이 바로 시작, 실기기 피드백)
 ## - 또는 타격 순간 대시 무적으로 영역 안에서 버텼을 때
-## 영역 모양: 원(SLAM: 플레이어 위치 / SHOCKWAVE: 자기 위치), 부채꼴(CONE), 직사각형(CHARGE).
+## 영역 모양·맞힘·회피 판정은 EnemyAttackHit.
 ## patterns가 있으면 공격마다 다음 패턴으로 바꾼다 (보스).
 
 enum State { READY, WINDUP, RECOVER }
@@ -278,15 +278,9 @@ func _next_pattern(dist: float, chain: bool = true) -> void:
 		data = patterns[_pattern_index]
 
 
-## 예고 중 원 밖으로 대시해 나가는 순간 바로 회피 처리.
+## 예고 중 원 밖으로 대시해 나가는 순간 바로 회피 처리 (판정은 EnemyAttackHit).
 func _check_escape(player: Player) -> void:
-	if _evaded or player == null or player.is_dead():
-		return
-	var inside := contains(player.global_position)
-	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))) 			and not _into_block(player):
-		_evaded = true
-		player.register_evade(is_big_hit())
-	_was_inside = inside
+	EnemyAttackHit.check_escape(self, player)
 
 
 ## 지금 공격이 큰 한 방인지 (큰 한 방이 걸리는 적의 큰 공격). 피하면 Player.register_evade(true).
@@ -299,50 +293,19 @@ func damage_for(player: Player) -> int:
 	return int(hit_damage.call(data, player)) if hit_damage.is_valid() else data.damage
 
 
-## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피.
+## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피 (EnemyAttackHit).
 func strike(player: Player) -> Result:
-	if player == null or player.is_dead():
-		return Result.MISSED
-	if _evaded:
-		return Result.EVADED
-	var inside := contains(player.global_position)
-	if inside and player.is_dashing():
-		player.register_evade(is_big_hit())
-		return Result.EVADED
-	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()) and not _into_block(player):
-		player.register_evade(is_big_hit())
-		return Result.EVADED
-	if inside:
-		return Result.HIT if player.apply_hit(damage_for(player)) else Result.MISSED
-	return Result.MISSED
+	return EnemyAttackHit.strike(self, player)
 
 
-## 이 예고와 함께 깔린 다른 예고(빠질 길 막기 BossMark) 안으로 내닫았는지: 그러면 빠져나간 것이 아니다 (회피·회피 무적 없음).
-## escape_blocked는 표시를 깐 쪽이 넣는다 (BossMark.spawn), 내닫기가 내려앉을 자리로 본다.
+## 빠질 길 막기 표시 안으로 내닫았는지 (EnemyAttackHit.into_block).
 func _into_block(player: Player) -> bool:
-	if not escape_blocked.is_valid():
-		return false
-	var land := player.dash_start_position() + player.get_dash_direction() * PlayerDash.reach_now(player)  # 끝 미끄러짐·뒤로 빠지기 배수까지
-	return bool(escape_blocked.call(land))
+	return EnemyAttackHit.into_block(self, player)
 
 
-## 예고 영역 안인지 (모양별).
+## 예고 영역 안인지 (모양별, EnemyAttackHit.contains).
 func contains(pos: Vector2) -> bool:
-	match data.kind:
-		EnemyAttackData.Kind.SHOCKWAVE:
-			return pos.distance_to(aim_origin) <= data.radius
-		EnemyAttackData.Kind.CONE:
-			var off := pos - aim_origin
-			var d := off.length()
-			if d > data.radius:
-				return false
-			return d < 1.0 or aim_dir.dot(off / d) >= cos(deg_to_rad(data.angle_degrees * 0.5))
-		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.PULL, EnemyAttackData.Kind.THRUST:
-			var off := pos - aim_origin
-			var along := off.dot(aim_dir)
-			var side := absf(off.dot(aim_dir.orthogonal()))
-			return along >= -data.width * 0.5 and along <= data.length and side <= data.width * 0.5
-	return pos.distance_to(target_point) <= data.radius
+	return EnemyAttackHit.contains(self, pos)
 
 
 ## 돌진(CHARGE) 끝 지점.
