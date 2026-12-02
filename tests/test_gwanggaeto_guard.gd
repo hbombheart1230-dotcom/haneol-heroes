@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## 광개토 = 맞으면서 밀고 들어가는 장수 (사용자 2026-11-25): 연타·4타를 휘두르는 동안 받는 피해 −30%, 맞아도 휘두르는 그림이
-## 끊기지 않음, 체력 +15% (140 → 161). 값은 HeroData.swing_guard (SwingGuardData). 다른 영웅은 없음.
+## 끊기지 않음. 체력 140 → 161 (11-25) → 120 (12-03 사용자 결정 120~130, 다른 영웅 90~100보다 단단함은 남김 — 만주 보통이 쉬웠던 주몫).
+## 값은 HeroData.swing_guard (SwingGuardData). 다른 영웅은 없음.
 
 const GW := preload("res://data/heroes/gwanggaeto.tres")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
@@ -26,7 +27,7 @@ func _player(h: HeroData) -> Array:
 
 
 func test_data() -> void:
-	assert_int(GW.max_hp).is_equal(161)
+	assert_int(GW.max_hp).is_equal(120)
 	assert_float(GW.swing_guard.damage_taken_mult).is_equal_approx(0.7, 0.001)
 	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
 		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).swing_guard).override_failure_message(id).is_null()

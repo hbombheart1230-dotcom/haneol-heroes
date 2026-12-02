@@ -182,6 +182,8 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		target_point += (player.velocity * w * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
 	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
+	if walkup_px > 0.0 and ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)
+		walkup_px += ai.walkup_depth
 	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
 	if turn_from != Vector2.ZERO:  # 만주 말 돌진: 영웅 쪽으로 chain_turn_max_deg까지만 꺾는다

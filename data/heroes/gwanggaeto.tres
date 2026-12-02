@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/gwanggaeto.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/gwanggaeto.tres" id="charge_steps"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/gwanggaeto.png" id="card_art"]
@@ -202,6 +203,7 @@ full_charge_time = 1.1
 
 [resource]
 script = ExtResource("1_hero")
+voice = ExtResource("vo_voice")
 id = &"gwanggaeto"
 impact_style = 2
 story = ExtResource("story")
@@ -217,7 +219,7 @@ body_color = Color(0.55, 0.25, 0.15, 1)
 sprite_sheet = ExtResource("8_sheet")
 sprite_scale = 1.06
 sprite_offset = Vector2(0, -67)
-max_hp = 161
+max_hp = 120
 swing_guard = ExtResource("swing_guard")
 move_speed = 342.0
 move_accel_time = 0.06

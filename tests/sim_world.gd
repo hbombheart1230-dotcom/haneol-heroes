@@ -55,7 +55,7 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 			if dv:
 				dv.tick(BossSim.DT)
 			key = ("boss_" if e == s.boss else "minion_") + str(kind)
-		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime or c is GroundPatch:  # 함께 터질 표시·세운 것 수명·바닥 장판(느려짐)도 판 틱으로
+		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime or (c is GroundPatch and not OLD):  # 함께 터질 표시·세운 것 수명·바닥 장판(느려짐)도 판 틱으로
 			c._physics_process(BossSim.DT)
 		elif c is EnemyArrow:
 			if (c as EnemyArrow).step(BossSim.DT):
@@ -80,6 +80,8 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 ## 게임의 접촉 감지: 영웅 ContactSensor(30) 원이 적 몸 충돌 원(enemy.tscn CollisionShape2D, 늘 16 — 크기 배율은 그림만 키운다)과 겹침.
 ## 시뮬 점검 2026-12-02: 전엔 body_radius × size_mult (대장 38 → 접촉 68px, 게임 46px)라 시뮬이 더 많이 맞았다.
 static func body_r(e: Enemy) -> float:
+	if OLD:
+		return e.body_radius * e.size_mult
 	var cs := e.get_node_or_null("CollisionShape2D") as CollisionShape2D
 	var c := cs.shape as CircleShape2D if cs else null
 	return c.radius * absf(cs.global_scale.x) if c else e.body_radius * e.size_mult
@@ -89,6 +91,27 @@ static func body_r(e: Enemy) -> float:
 ## 공격을 시작 못 함 (BossStaging.on_screen), 물결 등장 자리를 세로 화면에 맞춤 (SpawnPlace.fit_view), 탄이 화면 끝까지 (ScreenCull).
 ## 카메라가 없던 시뮬은 이 셋이 모두 꺼져 있었다. 부드러움은 끔 (틱마다 딱 붙음), 기본 확대는 무대 값 1.09.
 const CAM_ZOOM := 1.09
+
+
+## 화면 모양: 세로 폰(창 720×1280 = 보이는 세계 330×587)이 기본 — 메인 2026-12-02: 세로에서 시뮬과 진짜 게임이 같고, headless 기본
+## 정사각(587×587)이면 게임이 더 쉬워진다 (sim_audit.md 3-5). HH_SIM_SQUARE=1이면 정사각 그대로.
+## 판 프레임 전에 부른다 (BossSim.setup의 물리 프레임 await 앞 — 같은 프레임에서 바꾸면 창 크기가 늦게 먹을 수 있다, 점검 세션).
+static func use_screen(tree: SceneTree) -> void:
+	if tree and OS.get_environment("HH_SIM_SQUARE") != "1":
+		if _screen_before == Vector2i.ZERO:
+			_screen_before = tree.root.size
+		tree.root.size = Vector2i(720, 1280)
+
+
+## 판 정리 (BossSim.free_all): 바꾼 창 크기를 되돌린다 — 같은 gdUnit 프로세스의 뒤 스위트로 세로 화면이 새지 않게 (독립 검토 be41498c).
+static func restore_screen(tree: SceneTree) -> void:
+	if tree and _screen_before != Vector2i.ZERO:
+		tree.root.size = _screen_before
+	_screen_before = Vector2i.ZERO
+
+
+## use_screen 전 창 크기 (ZERO = 바꾼 적 없음).
+static var _screen_before := Vector2i.ZERO
 
 
 static func attach_camera(p: Player) -> void:
@@ -120,7 +143,7 @@ static func frame_camera(p: Player, st: StageTheme) -> void:
 ## (자동 공격이 유령을 겨눔, 세울 수 상한에 유령이 셈, 시체 몸이 다른 적을 막음). 게임처럼 틱 끝에 지운다. 트윈(돌진 내딛기 0.15초 등)도
 ## 프레임 끝에 한 걸음 — 예전엔 돌지 않아 돌진하는 적이 제자리에서 '돌진 중'으로 남았다.
 static func flush(s: BossSim) -> void:
-	if not is_instance_valid(s.spawner):
+	if OLD or not is_instance_valid(s.spawner):
 		return
 	var cam := s.player.get_node_or_null("Camera2D") as Camera2D if is_instance_valid(s.player) else null
 	if cam:

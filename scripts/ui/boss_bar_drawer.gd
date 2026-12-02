@@ -94,17 +94,19 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 	var on := BossFrenzy.on(b)
 	var x := r.position.x + r.size.x * d.hp_frac
 	var mark := Color(d.bar_mark_color, 0.4 if on else 1.0)
-	c.draw_line(Vector2(x, r.position.y - 12), Vector2(x, r.end.y + 12), Color(0, 0, 0, 0.85), 11.0)
-	c.draw_line(Vector2(x, r.position.y - 12), Vector2(x, r.end.y + 12), mark, 6.0)
-	c.draw_colored_polygon(PackedVector2Array([Vector2(x, r.position.y - 24), Vector2(x + 8, r.position.y - 14),
-		Vector2(x, r.position.y - 4), Vector2(x - 8, r.position.y - 14)]), mark)  # 눈금 위 마름모 (단계 눈금과 다르게)
+	var top := Vector2(x, r.position.y - 12)
+	var bot := Vector2(x, r.end.y + 12)
+	InkPaint.along(c, InkPaint.EDGE, top, bot, 17.0, Color(0, 0, 0, 0.85), 0.04)  # 눈금: 붓 획
+	InkPaint.along(c, InkPaint.EDGE, top, bot, 9.0, mark, 0.04)
+	Ink.blob(c, Vector2(x, r.position.y - 14), 9.0, mark, 3.0, 0.14)  # 눈금 위 먹점 (단계 눈금과 다르게)
 	if not on:
 		return
 	var now := EnemyAttack.now_sec()
 	var k := 0.5 + 0.5 * sin(now * TAU * d.bar_glow_hz)
 	var glow := r.grow(PAD + 3.0)
-	c.draw_rect(glow.grow(d.bar_glow_width), Color(d.bar_glow_color, 0.25 * k), false, d.bar_glow_width * 2.0)  # 번지는 빛
-	c.draw_rect(glow, Color(d.bar_glow_color, 0.55 + 0.45 * k), false, d.bar_glow_width)
+	_brush_frame(c, glow.grow(d.bar_glow_width), Color(d.bar_glow_color, 0.25 * k), d.bar_glow_width * 3.0)  # 번지는 빛
+	for pass_i in 2:  # 붓 획 그림은 속이 반쯤 비쳐 두 번 겹쳐야 전과 같이 밝다
+		_brush_frame(c, glow, Color(d.bar_glow_color, 0.55 + 0.45 * k), d.bar_glow_width * (1.9 - 0.4 * pass_i))
 	if d.label != "":
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.end.x - 120.0, r.position.y - 16), d.label, 46,
 			Color(d.bar_glow_color, 0.75 + 0.25 * k), 120.0, Color(0, 0, 0, 0.95), 10)
@@ -121,3 +123,12 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 			var a := 1.0 - age / d.refill_show_time
 			InkPaint.fill_part(c, r, pct, Color(d.refill_color, 0.6 + 0.4 * a))  # 채워진 몫이 밝게 빛나다 가라앉는다
 			InkPaint.fill_part(c, r, from, fill)
+
+
+## 네 변을 붓 획으로 두른 테 (모서리는 획 두께의 절반만큼만 더 나간다: 긴 변에서 모서리를 크게 넘지 않게).
+static func _brush_frame(c: CanvasItem, f: Rect2, color: Color, thick: float) -> void:
+	var p := [f.position, Vector2(f.end.x, f.position.y), f.end, Vector2(f.position.x, f.end.y)]
+	for i in 4:
+		var a: Vector2 = p[i]
+		var b: Vector2 = p[(i + 1) % 4]
+		InkPaint.along(c, InkPaint.EDGE, a, b, thick, color, thick * 0.5 / maxf(a.distance_to(b), 1.0))

@@ -189,15 +189,15 @@ func _draw() -> void:
 			var ph := sin(_age * 19.0 + b * 1.9)
 			draw_set_transform(Vector2(-art_size.x * blade_gap * b, art_size.y * 0.14 * (1.0 if b % 2 else -1.0) * ph),
 				0.0, Vector2(blade_len * (1.0 + 0.1 * ph), lerpf(0.95, 0.7, float(b) / float(blades + 1))))
-			draw_texture_rect(tex, rect, false, Color(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
+			draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
 				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back))
 		draw_set_transform(Vector2.ZERO, 0.0, _surge_scale())
-		draw_texture_rect(tex, rect, false, Color(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a))
+		draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a))
 		if crest_reach > 0.0:  # 앞 물마루: 앞 끝·옆 끝 = 판정 원 + 적 몸 (그림 비율 그대로, 앞 끝에 맞춤)
 			var hh := crest_half()
 			var cw := hh * 2.0 * art_size.x / maxf(art_size.y, 1.0)
 			draw_texture_rect(tex, Rect2(hh - cw, -hh, cw, hh * 2.0), false,
-				Color(1.0, flicker, 0.0, 1.0) if flicker > 0.0 else Color.WHITE)
+				VfxRamp.pack(1.0, flicker, 0.0, 1.0) if flicker > 0.0 else Color.WHITE)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	if glyph != "":

@@ -33,6 +33,8 @@ var _press_index := -1
 var _confirming := false
 ## "만든 이들" (출처·저작권 고지): 맨 아래 단추로 연다. 열려 있는 동안 입력은 그쪽이 받는다.
 var credits: CreditsScreen
+## "기록 보내기" 단추 글 (못 보내면 다음에 열 때까지 까닭을 보인다).
+var _share_text := FrameLogShare.LABEL
 
 
 func _ready() -> void:
@@ -51,6 +53,7 @@ func open() -> void:
 	_drag_row = &""
 	_press_index = -1
 	_confirming = false
+	_share_text = FrameLogShare.LABEL
 	credits.close()
 	show()
 	opened.emit()
@@ -120,6 +123,12 @@ func close_rect() -> Rect2:
 func credits_rect() -> Rect2:
 	var p := panel_rect()
 	return Rect2(p.get_center().x - 160.0, p.end.y - 56.0, 320.0, 46.0)
+
+
+## "만든 이들" 오른쪽 작은 "기록 보내기" (디버그 빌드만, FrameLogShare).
+func share_rect() -> Rect2:
+	var p := panel_rect()
+	return Rect2(p.end.x - 138.0, p.end.y - 56.0, 126.0, 46.0)
 
 
 func exit_rect() -> Rect2:
@@ -228,6 +237,11 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	if credits_rect().has_point(pos):
 		credits.open()
 		return
+	if FrameLogShare.available() and share_rect().has_point(pos):
+		var why := FrameLogShare.send()
+		_share_text = why if why != "" else FrameLogShare.LABEL
+		queue_redraw()
+		return
 	if exit_rect().has_point(pos):
 		_confirming = true
 		queue_redraw()
@@ -294,6 +308,8 @@ func _draw() -> void:
 	UiStyle.button(self, close_rect(), "닫기", 40)
 	UiStyle.button(self, exit_rect(), _exit_text(0), 40)
 	UiStyle.button(self, credits_rect(), "만든 이들", 26)  # 출처 표시·저작권 고지
+	if FrameLogShare.available():
+		UiStyle.button(self, share_rect(), _share_text, 20)
 	if _confirming:
 		_draw_confirm()
 

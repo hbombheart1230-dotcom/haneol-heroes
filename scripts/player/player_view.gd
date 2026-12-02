@@ -18,6 +18,8 @@ var _oneshot_left: float = 0.0
 var _dir: int = -1
 ## 그림이 보는 쪽 (player.facing을 face_turn_speed로 따라감, FaceTarget.turn).
 var _shown_facing: Vector2 = Vector2.ZERO
+## 뒤로 훌쩍 뛰며 띄운 높이 (BackHop, 우리가 올린 만큼만 되돌린다).
+var _hop_y: float = 0.0
 ## 문턱·재생 속도 범위는 CombatFeelData("영웅 동작")에 있다.
 var _running: bool = false
 ## 칼이 닿은 순간 영웅 동작도 멈춘다 (역경직, B3): 남은 시간.
@@ -314,6 +316,7 @@ func _physics_process(delta: float) -> void:
 	if player == null:
 		return
 	_t += delta
+	_hop_y = BackHop.lift(self, player, _hop_y)  # 뒤로 훌쩍 (그림만 띄움)
 	if _sprite:
 		_update_sprite(delta)
 	if player.is_dashing():

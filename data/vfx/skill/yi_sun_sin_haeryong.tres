@@ -10,9 +10,11 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_5.png" id="art_water_clump_5"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_6.png" id="art_water_clump_6"]
 [ext_resource type="Resource" path="res://data/feel/stage_look/yi_sun_sin.tres" id="stage_look"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="ramp_yi"]
 
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_yi")
 shape = 4
 count = 6
 aim = 0

@@ -210,6 +210,8 @@ enum PieceMode { RADIAL, SCROLL }
 @export var flicker: float = 0.0
 ## 사라지는 동안 가운데가 감겨 드는 각도(라디안, 소용돌이 흐름). 0이면 없음. 최대 4.
 @export var twist: float = 0.0
+## 영웅 색 띠 (그라데이션 맵 + 겹). 비우면 지금 그대로 (적·무대 그림).
+@export var ramp: VfxRamp
 
 @export_group("연출 · 판정 크기 맞춤")
 ## true면 기술이 판정 반경을 알려 줄 때 그림 지름을 판정에 맞춘다 (강화로 판정이 커지면 그림도). 강화 단계의 크기 배율은 쓰지 않는다.
@@ -255,9 +257,9 @@ func fitted_size(radius: float) -> float:
 	return 2.0 * radius / maxf(art_fill, 0.1)
 
 
-## 정점 색: r = 밝기, g = 일렁임, b = 감김/4, a = 남은 수명 (shaders/ink_decal.gdshader).
+## 정점 색: r = 밝기, g = 일렁임(+색 띠 켬), b = 감김(+색 띠 줄), a = 남은 수명 (VfxRamp.pack, shaders/ink_decal.gdshader).
 func ink_color(bright: float, life: float) -> Color:
-	return Color(bright, clampf(flicker, 0.0, 1.0), clampf(twist / 4.0, 0.0, 1.0), life)
+	return VfxRamp.pack(bright, flicker, twist, life, ramp)
 
 
 ## t초 때 그릴 그림 (시트가 있으면 그 장, 없으면 decal).

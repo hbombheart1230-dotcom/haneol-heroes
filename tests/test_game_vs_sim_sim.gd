@@ -30,10 +30,20 @@ func test_vs_sim_report(timeout := 3600000) -> void:
 		return
 	var stage := OS.get_environment("HH_AP_STAGE") if OS.get_environment("HH_AP_STAGE") != "" else "hansan_1592"
 	var st := load("res://data/stages/%s.tres" % stage) as StageTheme
+	var kinds: Array = [false, true] if OS.get_environment("HH_VS_BOTH") == "1" else [SimWorld.OLD]  # HH_VS_BOTH=1: 점검 후·전 시뮬을 한 번에 ([vs-sim]·[vs-simold])
+	for old: bool in kinds:
+		SimWorld.OLD = old
+		await _all(st, stage, "simold" if old else "sim")
+	SimWorld.OLD = OS.get_environment("HH_SIM_OLD") == "1"
+	assert_bool(true).is_true()
+
+
+func _all(st: StageTheme, stage: String, kind: String) -> void:
 	for m in _list("HH_AP_MISS", [0.0, 0.2]):
 		for s in _list("HH_AP_SEEDS", [11, 23, 37]):
 			var sim := VsRunSim.new(self)
 			sim.use_hazards = true
+			sim.level = int(OS.get_environment("HH_AP_LEVEL"))  # 0 보통·1 어려움·2 지옥 (autopilot plan difficulty와 맞춘다)
 			await sim.setup_run(st, int(s), [], true)
 			var pots := [0]
 			var jars: Variant = sim.get(&"jars")  # test/sim-match의 항아리 (없으면 null)
@@ -47,6 +57,5 @@ func test_vs_sim_report(timeout := 3600000) -> void:
 				"hp": sim.player.health.current, "max_hp": sim.player.health.max, "level": r["level"], "potions": pots[0],
 				"hops": 0, "died": r["died_in"]}
 			sim.tally.write(out)
-			print(VsTally.line("sim", stage, float(m), int(s), out) + " | picks %s" % ", ".join(r["picks"]))
+			print(VsTally.line(kind, stage, float(m), int(s), out) + " | picks %s" % ", ".join(r["picks"]))
 			sim.free_all()
-	assert_bool(true).is_true()

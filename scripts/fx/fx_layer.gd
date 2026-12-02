@@ -25,6 +25,11 @@ func add_slash(from: Vector2, to: Vector2, width: float, duration: float, color:
 	_fx.append({"kind": "slash", "a": from, "b": to, "w": width, "t": 0.0, "dur": duration, "color": color})
 
 
+## 지금 그리고 있는 기록 수 (FrameLog).
+func record_count() -> int:
+	return _fx.size()
+
+
 ## 상한이 찼으면 가장 오래된 기록을 뺀다 (막 생긴 무너짐 붓 획·글이 부하 때 안 보이지 않게).
 func _make_room() -> void:
 	if _fx.size() >= MAX_FX:
