@@ -35,7 +35,10 @@ func _run() -> void:
 	var out := args[4]
 	var scale := float(args[5]) if args.size() > 5 else 0.04
 	var raw := args[6] if args.size() > 6 else out  # 예: user://vv (클라우드 그림 검사가 날 프레임을 안 보게)
-	if OS.get_environment("HH_VV") != "":
+	var pair := OS.get_environment("HH_VV") == "pair"  # 한 싸움, 프레임마다 먹 번짐 층 숨김(c)·보임(d) 두 장 — 같은 순간 전후
+	if pair:
+		VARIANTS = ["c", "d"]
+	elif OS.get_environment("HH_VV") != "":
 		VARIANTS = OS.get_environment("HH_VV").split("-")
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	GameSettings.title_seen = true
@@ -74,8 +77,10 @@ func _run() -> void:
 	var times := {}
 	var rim := rp.shape_rim
 	var rim_scale := rp.shape_rim_scale
-	for v in VARIANTS:
+	var rims: Array[Node2D] = [Feedback.instance.decals._rim, Feedback.instance.decals.pieces._rim]
+	for v in (["d"] if pair else VARIANTS):
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [raw, v])
+		DirAccess.make_dir_recursive_absolute("%s/c" % raw)
 		for d in art:
 			d.ramp = null if v == "now" else rp
 		rp.shape_glow = 0.7 if v in ["c", "d", "e"] else 0.0
@@ -104,13 +109,19 @@ func _run() -> void:
 		var lines: PackedStringArray = []
 		var i := 0
 		var peak := 0
+		var peak_off := 0
 		while t < seconds:
 			await RenderingServer.frame_post_draw
 			peak = maxi(peak, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
-			var img := root.get_texture().get_image()
-			var vk := img.get_width() / 720.0
-			img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(
-				"%s/%s/f_%03d.png" % [raw, v, i])
+			_save(root.get_texture().get_image(), "%s/%s/f_%03d.png" % [raw, v, i])
+			if pair:  # 같은 순간을 먹 번짐 층만 숨기고 한 번 더 그린다 (게임 시각 그대로)
+				for r in rims:
+					r.visible = false
+				RenderingServer.force_draw(true, 0.0)
+				peak_off = maxi(peak_off, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+				_save(root.get_texture().get_image(), "%s/c/f_%03d.png" % [raw, i])
+				for r in rims:
+					r.visible = true
 			lines.append("%d" % roundi(t * 1000.0))
 			i += 1
 			await process_frame
@@ -121,11 +132,19 @@ func _run() -> void:
 ".join(lines) + "
 ")
 		times[v] = lines
+		if pair:
+			print("VVDRAW %s c peak=%d (같은 프레임, 먹 번짐 숨김)" % [hero, peak_off])
+			times["c"] = lines
 		for k in 120:  # 효과가 다 사라지게
 			await process_frame
 	if raw != out:
 		_compose(raw, out, times)
 	quit()
+
+
+func _save(img: Image, path: String) -> void:
+	var vk := img.get_width() / 720.0
+	img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(path)
 
 
 ## 이 영웅 기술 그림 (앞머리로 모음).
