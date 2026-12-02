@@ -1,0 +1,46 @@
+class_name BackHop
+extends RefCounted
+## 뒤로 훌쩍 뛰어 빠지기 (2026-12-02 사용자): 적을 본 채(DashDirection.begin이 facing을 적 쪽으로) 뒤로 내닫는 동안
+## 그림을 포물선으로 살짝 띄우고(DashDirData.back_hop_height), 3D 영웅은 뒤로 빠지는 동작(back_anim)을 쓴다.
+## 판정·거리·무적은 일반 내닫기 그대로 — 그림만.
+
+
+static func _data(p: Player) -> DashDirData:
+	return p.hero.dash_dir if p and p.hero else null
+
+
+## 지금 뒤로 내닫는 중인지.
+static func active(p: Player) -> bool:
+	return p != null and p.is_dashing() and p.dash_kind == DashDirection.Kind.BACK
+
+
+## 내닫기 진행 0~1.
+static func progress(p: Player) -> float:
+	var total := p.dash_duration * p._dash_tk
+	return clampf(1.0 - p._dash_time_left / maxf(total, 0.0001), 0.0, 1.0)
+
+
+## 띄울 높이 (px, 0이면 땅).
+static func height(p: Player) -> float:
+	var d := _data(p)
+	if d == null or d.back_hop_height <= 0.0 or not active(p):
+		return 0.0
+	return sin(progress(p) * PI) * d.back_hop_height
+
+
+## 그림 노드를 띄운다. prev = 지난 틱에 올린 높이 (그만큼 되돌리고 새로 올린다: 구역 넘기 등 다른 높이와 겹치지 않게).
+static func lift(view: Node2D, p: Player, prev: float) -> float:
+	var h := height(p)
+	if h == prev:
+		return prev
+	view.position.y += prev - h
+	return h
+
+
+## 3D 영웅이 뒤로 내닫는 중이고 그 동작이 있으면 그 이름, 아니면 "".
+static func anim_3d(p: Player, rig: Object) -> String:
+	var d := _data(p)
+	if d == null or rig == null or not active(p):
+		return ""
+	var a := String(d.back_anim)
+	return a if bool(rig.call("has_anim", a)) else ""

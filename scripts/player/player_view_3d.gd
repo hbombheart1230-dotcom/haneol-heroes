@@ -95,6 +95,9 @@ func _update_sprite(delta: float) -> void:
 	super(delta)  # 타이머·색·눌림·내딛기·speed_scale(멈춤 포함)는 부모가 계산한다
 	var cur := available_anim(current_anim())
 	var seek := frame_time(cur, from) if restart else -1.0
+	var back := BackHop.anim_3d(player, rig)  # 뒤로 빠지기: 구운 시트에 없어도 3D 동작이 있으면 그것 (순신 동작을 나눠 씀)
+	if back != "":
+		cur = back
 	if _posing:
 		seek = 0.0  # 충전: 모으는 자세(첫 칸)에 멈춤
 	var hold := DashLook.pose_frame(player, _sheet)
