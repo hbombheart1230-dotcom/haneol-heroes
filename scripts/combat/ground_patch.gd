@@ -11,6 +11,9 @@ var owner_id := 0
 var born := 0
 static var _count := 0
 var _age := 0.0
+var _hurt_wait := 0.0
+## 독으로 깎은 횟수 (시험·시뮬 보고).
+var hurt_ticks := 0
 
 
 ## at에 장판을 깐다. 같은 적이 남긴 장판이 cap개 넘으면 오래된 것부터 지운다.
@@ -41,8 +44,14 @@ func _physics_process(delta: float) -> void:
 	if _age >= data.duration:
 		queue_free()
 		return
+	_hurt_wait = maxf(_hurt_wait - delta, 0.0)
 	if is_instance_valid(player) and not player.is_dashing() and player.global_position.distance_to(global_position) <= data.radius:
 		player.slow_for(EnemyAura.HOLD, data.slow_mult)
+		if data.hurt_frac > 0.0 and _hurt_wait <= 0.0 and not player.is_dead() and not player.is_invulnerable():
+			_hurt_wait = data.hurt_every
+			hurt_ticks += 1
+			player.hit_log.note(&"poison")
+			player.health.damage(maxi(roundi(player.health.max * data.hurt_frac), 1))  # 풀불 화상처럼 무적·밀쳐내기 없이
 	queue_redraw()
 
 

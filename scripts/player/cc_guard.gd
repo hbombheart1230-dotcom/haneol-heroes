@@ -34,6 +34,19 @@ func root(src: Object, seconds: float, guard_time: float) -> bool:
 	return true
 
 
+## 같은 제어의 마무리 묶기 (만주 밀어내기 → 벽에 꽝): 방금 그 적의 밀치기로 버팀이 걸려 있으면 묶기 금지에 막히지 않고
+## 이어 묶는다 (한 동작의 끝이라 '묶기 → 묶기'가 아님, 독립 검토: root는 늘 버팀에 막혀 안 묶이던 것). 그 밖엔 root와 같다.
+func finish_root(src: Object, seconds: float, guard_time: float) -> bool:
+	var id := src.get_instance_id() if src else 0
+	if seconds <= 0.0:
+		return false
+	if _left > 0.0 and id == _source:
+		_root_left = seconds
+		_left = maxf(_left, seconds + guard_time)
+		return true
+	return root(src, seconds, guard_time)
+
+
 func rooted() -> bool:
 	return _root_left > 0.0
 

@@ -12,7 +12,7 @@ static func summon_lines(offered: bool, used: bool, home_name: String) -> Packed
 
 
 const CAUSE_LABELS := {&"contact": "몸으로 부딪힌 적", &"arrow": "날아온 화살", &"attack": "적의 예고된 공격",
-	&"mark": "우두머리가 깐 예고", &"lane": "함포 띠", &"fire": "불길"}
+	&"mark": "우두머리가 깐 예고", &"lane": "함포 띠", &"fire": "불길", &"poison": "독 늪"}
 
 
 ## "가장 많이 맞은 것" 한 줄 (한 번도 안 맞았거나 모르는 원인이면 빈 글).

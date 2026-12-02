@@ -76,6 +76,36 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 돌진이 빗나가면 이만큼(px) 더 미끄러지고, 경직이 miss_recovery초로 길어진다 (여진 기병).
 @export var miss_overshoot: float = 0.0
 @export var miss_recovery: float = 0.0
+## 돌진 움직임 (우두머리마다 다르게, 사용자 시험판 11 "돌진도 보스마다 특색을 주자, 다 너무 비슷해" — boss_identity_options.md §2):
+## 돌진에 걸리는 시간(초, 길수록 미끄러지듯), 맞든 빗나가든 끝에서 더 미끄러지는 거리(px, 벽·장애물 앞에서 멈춤),
+## 이어치기 다음 돌진이 앞 돌진 방향에서 영웅 쪽으로 꺾을 수 있는 최대 각도(도, 0 = 제한 없이 다시 겨눔).
+@export var charge_time: float = 0.15
+@export var slide_px: float = 0.0
+@export var chain_turn_max_deg: float = 0.0
+@export_group("묶기 (BossBinds, 우두머리 고유)")
+## 만주 밀어내기: 밀친 영웅(push_distance)이 벽·장애물에 막혀 덜 밀렸으면 이 초 동안 묶인다 (0 = 끔).
+@export var wall_slam_root: float = 0.0
+## 경복궁 막아 두기: 돌진이 끝나면 지나간 길 양옆에 이 적(목책)을 한쪽 path_wall_count개씩 세운다 (길 폭 바깥 path_wall_side px),
+## path_wall_life초 뒤 사라짐, 그 벽 전체 수 path_wall_cap까지. 예고 동안 그 자리에 path_wall_tell 색 그림자 (먹).
+@export var path_walls: EnemyData
+@export var path_wall_count: int = 3
+@export var path_wall_side: float = 60.0
+@export var path_wall_life: float = 3.0
+@export var path_wall_cap: int = 8
+@export var path_wall_tell: Color = Color(0.06, 0.05, 0.07, 0.5)
+## 초충도 늪: 장판(patch)을 예고 자리 대신 적 입 앞(영웅 쪽)에 깐다 (혀로 끌어온 자리).
+@export var patch_at_mouth: bool = false
+@export_group("솟기·뛰기 (EnemyLeap)")
+## 켜면 (내려치기 SLAM) 예고 동안 몸이 사라지고 먹 그림자가 영웅을 leap_follow_speed(px/초)로 따라가다, 끝 leap_lock초는 멈춘 뒤
+## 그 자리에 나타나며 내려친다. 숨은 동안은 맞지 않는다. JUMP = 뛰어오름, BURROW = 땅에 숨음 (그림자 모양만 다름).
+## 초충도 개구리 땅굴 솟기·사마귀 굴착·한산 정예 뱃전 뛰어들기가 함께 쓴다 (boss_identity_options.md).
+enum LeapStyle { JUMP, BURROW }
+@export var leap: bool = false
+@export var leap_style: LeapStyle = LeapStyle.JUMP
+@export var leap_lock: float = 0.35
+@export var leap_follow_speed: float = 380.0
+## 그림자 색 (먹, 빨강은 예고 고리에만).
+@export var leap_shadow_color: Color = Color(0.05, 0.04, 0.06, 0.55)
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0
 @export var pull_time: float = 0.25
@@ -106,3 +136,6 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## SHOOT: 이 탄이 맞으면 영웅을 이 배율로 hit_slow_time초 느리게 (1이면 없음, 버팀 CcGuard 따름. 중간 우두머리 성질 '발 묶는 화살').
 @export var hit_slow: float = 1.0
 @export var hit_slow_time: float = 0.0
+
+## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
+@export var level_up: AttackLevelData

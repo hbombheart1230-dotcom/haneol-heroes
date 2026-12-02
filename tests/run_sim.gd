@@ -62,6 +62,7 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], p_grow: bool = false) -
 	_by_wave.clear()
 	_hp_prev = player.health.current
 	spawner.boss_data = BossDraw.apply(BossHpScale.for_hero(stage_copy.boss, player.hero), s, -1, smarts(), level)  # 게임 StageApply 차례 (보통은 그대로)
+	spawner.boss_data = BossLevels.apply(spawner.boss_data, maxi(level, 0))  # 간판 기술 난이도판 (게임 StageApply와 같게)
 	spawner.elite_data = BossHpScale.for_hero(stage_copy.elite, player.hero)
 	_alive_t = 0.0
 	_dis_t = 0.0
