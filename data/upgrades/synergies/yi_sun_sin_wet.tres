@@ -21,7 +21,7 @@ glow_button = true
 
 [resource]
 script = ExtResource("1_def")
-min_level = 1
+min_level = 0
 id = &"yi_wet_tide"
 title = "젖은 바다"
 description = "파도격에 맞은 적은 4초간 젖는다.
