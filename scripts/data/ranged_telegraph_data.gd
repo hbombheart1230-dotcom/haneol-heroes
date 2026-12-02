@@ -27,6 +27,8 @@ static var _cached: RangedTelegraphData
 @export var brush_art: Texture2D
 @export var brush_width_mult: float = 1.8
 @export_range(0.0, 1.0) var brush_gap_mult: float = 0.6
+## 붓 토막 간격(px, 사수 쪽부터 고정). 사거리 650 기준 약 23토막.
+@export var brush_seg_px: float = 28.0
 @export_group("그어짐·팽팽 (모양 1)")
 ## 예고의 앞 이만큼(0~1) 동안 그어진다. 이 비율부터 팽팽해져 이 굵기(px)로.
 @export_range(0.1, 1.0) var draw_part: float = 0.55

@@ -66,20 +66,25 @@ static func _line(b: InkBatch, d: RangedTelegraphData, seed: float, gaps: float,
 	if len < 0.1:  # 그어지기 시작 (모양 1의 처음)
 		return
 	var st := TelegraphStyleData.default()
-	var n := clampi(ceili(len / st.seg_px), 2, MAX_SEGS)
-	var nrm := (z - a).normalized().orthogonal()
+	var pitch := maxf(d.brush_seg_px, 1.0)
+	var n := mini(ceili(len / pitch), MAX_SEGS)
+	var span := pitch * MAX_SEGS
+	var dir := (z - a) / len
+	var nrm := dir.orthogonal()
 	var cols := PackedColorArray([col, col, col, col])
 	for j in n:
 		if gaps > 0.0 and TelegraphPaint._wave(j, seed + 31.0, 0.33) < gaps:
 			continue
-		var t0 := float(j) / n
-		var t1 := float(j + 1) / n
-		var h0 := _half(w * d.brush_width_mult, t0, j, seed, st)
-		var h1 := _half(w * d.brush_width_mult, t1, j + 1, seed, st)
-		var p0 := a.lerp(z, t0)
-		var p1 := a.lerp(z, t1)
+		var s0 := j * pitch
+		var s1 := minf((j + 1) * pitch, len)
+		var h0 := _half(w * d.brush_width_mult, s0 / len, j, seed, st)
+		var h1 := _half(w * d.brush_width_mult, s1 / len, j + 1, seed, st)
+		var p0 := a + dir * s0
+		var p1 := a + dir * s1
+		var u0 := s0 / span
+		var u1 := s1 / span
 		b.tex_quad(PackedVector2Array([p0 - nrm * h0, p1 - nrm * h1, p1 + nrm * h1, p0 + nrm * h0]), cols,
-			PackedVector2Array([Vector2(t0, 0), Vector2(t1, 0), Vector2(t1, 1), Vector2(t0, 1)]))
+			PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]))
 
 
 ## 마디 굵기의 반: 붓을 대고 떼는 끝은 가늘게, 가운데는 출렁 (TelegraphPaint._ribbon과 같은 식).
