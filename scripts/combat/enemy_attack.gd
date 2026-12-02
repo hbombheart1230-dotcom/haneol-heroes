@@ -17,6 +17,8 @@ static var max_concurrent: int = 4
 static var escape_window: float = 0.3
 
 ## 이 적의 난이도 (Enemy._melee_context가 넣는다): 예고 보이기(TellShowData)가 본다.
+## 마지막 돌진이 벽·장애물에 막혀 짧게 끝났나 (EnemyActions가 넣음, 이어 달리는 돌진의 꺾임 제한을 푼다).
+var last_charge_clipped: bool = false
 var tell_level: int = 0
 var data: EnemyAttackData
 ## 무리 공통 규칙 (일제 사격 박자). 없으면 박자 없이 바로 쏜다.
@@ -157,7 +159,8 @@ func windup_ratio() -> float:
 func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if state != State.READY or player == null:
 		return false
-	var turn_from := aim_dir if _chained and data.chain_turn_max_deg > 0.0 else Vector2.ZERO  # 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만
+	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
+	var turn_from := aim_dir if _chained and data.chain_turn_max_deg > 0.0 and not last_charge_clipped else Vector2.ZERO
 	state = State.WINDUP
 	_chained = false
 	first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
