@@ -163,16 +163,16 @@ func test_boss_defers_big_tell_while_others_tell() -> void:
 	assert_bool(u.attack.begin_windup(u.global_position, player)).is_true()
 	assert_bool(BossHush.defer(b, d)).is_true()  # 미룸
 	for i in 5:  # 매 틱 확인 (0.06초 간격)
-		_t += 0.06
+		b.attack.age += 0.06
 		assert_bool(BossHush.defer(b, d)).is_true()
 	for i in 5:
-		_t += 0.06
+		b.attack.age += 0.06
 		BossHush.defer(b, d)
 	assert_bool(BossHush.defer(b, d)).is_false()  # 0.5초 넘음 → 그냥 시작
-	_t += 1.0  # 한동안 다른 문이 닫혀 확인이 끊김 → 다시 열리면 새로 0.5초까지 미룬다
+	b.attack.age += 1.0  # 한동안 다른 문이 닫혀 확인이 끊김 → 다시 열리면 새로 0.5초까지 미룬다
 	assert_bool(BossHush.defer(b, d)).is_true()
 	u.attack.cancel()
-	_t += 0.06
+	b.attack.age += 0.06
 	assert_bool(BossHush.defer(b, d)).is_false()  # 다른 예고가 먼저 끝나면 바로 시작
 	EnemyAttack.clock = Callable()
 
@@ -234,11 +234,11 @@ func test_pre_hush_waits_and_holds_others() -> void:
 	assert_bool(BossHush.defer(b, d)).is_true()  # 먼저 쉼
 	assert_bool(BossHush.holds(u, d)).is_true()  # 그동안 주변 새 공격 멈춤
 	for i in 7:
-		_t += 0.06
+		b.attack.age += 0.06
 		assert_bool(BossHush.defer(b, d)).is_true()
-	_t += 0.1
+	b.attack.age += 0.09
 	assert_bool(BossHush.defer(b, d)).is_false()  # 0.5초 지나면 시작
-	_t += 1.0  # 한참 뒤 (확인 끊김): 주변은 풀림
+	b.attack.age += 1.0  # 한참 뒤 (확인 끊김): 주변은 풀림
 	assert_bool(BossHush.holds(u, d)).is_false()
 	EnemyAttack.clock = Callable()
 
@@ -259,3 +259,24 @@ func test_hushed_melee_waits_outside_contact() -> void:
 	var off := BossHushData.new()
 	off.keep_off = 0.0
 	assert_float(BossHush.keep_dist(t, off)).is_equal(0.0)
+
+
+## 타격 멈춤(time_scale)으로 벽시계만 훌쩍 가도 pre_hush 재기는 끊기지 않는다 (우두머리 틱 시간으로 잼, 독립 검토).
+func test_pre_hush_survives_hitstop() -> void:
+	EnemyAttack.clock = func() -> float: return _t
+	var d := BossHushData.new()
+	d.pre_hush = 0.5
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	for p: EnemyAttackData in b.attack.patterns:
+		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
+			b.attack.data = p
+			break
+	b.attack.state = EnemyAttack.State.READY
+	assert_bool(BossHush.defer(b, d)).is_true()
+	for i in 9:
+		_t += 0.5  # 멈춤마다 벽시계는 크게
+		b.attack.age += 0.06  # 틱 시간은 조금씩
+		BossHush.defer(b, d)
+	assert_bool(BossHush.defer(b, d)).is_false()  # 0.54초 틱 시간 → 시작 (멈춤 때문에 다시 재지 않음)
+	EnemyAttack.clock = Callable()
