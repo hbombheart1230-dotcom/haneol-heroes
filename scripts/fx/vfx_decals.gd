@@ -14,6 +14,8 @@ var _rings: Array[Dictionary] = []
 ## 직선 기술 띠 {tex, a, b, w, t, life, reveal, bright}
 var _strips: Array[Dictionary] = []
 var _glow: Node2D
+## 모양 빛 아래 먹 번짐 (VfxRamp.shape_rim, 보통 섞기 — 밝은 바닥에서 빛이 읽히게).
+var _rim: Node2D
 ## 조각 등장·바늘·눈금·베인 자국·모이는 기운 (같은 수묵 셰이더), 바닥 자국 (적 아래).
 var pieces: VfxPieces
 var ground: VfxGround
@@ -34,6 +36,10 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	mat.set_shader_parameter("ramp_tex", VfxRamp.atlas())  # 영웅 색 띠 (SkillVfxData.ramp가 있는 그림만)
 	mat.set_shader_parameter("ramp_flash", VfxRamp.flash_strength())  # 안 다: 띠 그림이 나올 때 번쩍
 	material = mat
+	_rim = Node2D.new()  # 빛 층보다 먼저 (아래)
+	_rim.show_behind_parent = true
+	_rim.draw.connect(_draw_rim)
+	add_child(_rim)
 	_glow = Node2D.new()
 	_glow.show_behind_parent = true
 	var add := CanvasItemMaterial.new()
@@ -130,6 +136,7 @@ func _process(delta: float) -> void:
 	step(delta)
 	queue_redraw()
 	_glow.queue_redraw()
+	_rim.queue_redraw()
 
 
 func step(delta: float) -> void:
@@ -225,21 +232,31 @@ func _draw_strip(s: Dictionary) -> void:
 			data.ink_color(br, alpha) if data else Color(br, 0.0, 0.0, alpha))
 
 
-func _draw_glow() -> void:
-	for it in _items:  # 안 다: 그림 모양대로 번지는 빛 (먼저 한꺼번에 — 같은 그림끼리 묶이게, 둥근 빛과 번갈지 않게)
+## 안 다 모양 빛(rim = false) 또는 그 아래 먹 번짐(rim = true): 그림 모양 그대로, 첫 겹에만, 화면 덮기 빛 상한 따라.
+func _draw_shape(node: Node2D, rim: bool) -> void:
+	for it in _items:  # 먼저 한꺼번에 — 같은 그림끼리 묶이게, 둥근 빛과 번갈지 않게
 		var d: SkillVfxData = it["data"]
 		var sk := float(it.get("shape", 0.0))
-		if d.ramp == null or d.ramp.shape_glow <= 0.0 or sk <= 0.0:
+		if d.ramp == null or sk <= 0.0 or (d.ramp.shape_rim if rim else d.ramp.shape_glow) <= 0.0:
 			continue
 		var tex := d.decal_at(float(it["t"]))
 		if tex == null:
 			continue
 		var sh := _shape(it)
-		var gs := sh.y * 1.08
-		_glow.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
-		_glow.draw_texture_rect(tex, Rect2(-Vector2.ONE * gs * 0.5, Vector2.ONE * gs), false,
-			Color(d.ramp.shape_glow_color, minf(d.ramp.shape_glow * sk * sh.z, 1.0)))
-	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var gs := sh.y * (d.ramp.shape_rim_scale if rim else 1.08)
+		var c := d.ramp.shape_rim_color if rim else d.ramp.shape_glow_color
+		node.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+		node.draw_texture_rect(tex, Rect2(-Vector2.ONE * gs * 0.5, Vector2.ONE * gs), false,
+			Color(c, minf((d.ramp.shape_rim if rim else d.ramp.shape_glow) * sk * sh.z, 1.0)))
+	node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_rim() -> void:
+	_draw_shape(_rim, true)
+
+
+func _draw_glow() -> void:
+	_draw_shape(_glow, false)
 	var dot := VfxTextures.get_texture(SkillVfxData.Shape.DOT)
 	for it in _items:
 		var g := float(it["glow"])

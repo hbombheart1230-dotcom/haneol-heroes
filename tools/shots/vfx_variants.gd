@@ -10,7 +10,9 @@ const CROP := Rect2i(0, 0, 720, 1280)  # 화면 전체 (그림 검사: 장면 �
 const PREFIX := {"yi_sun_sin": ["yi_sun_sin_", "yi_"], "gwanggaeto": ["gwanggaeto_", "gw_"], "sejong": ["sejong_", "sj_"],
 	"shin_saimdang": ["shin_saimdang_", "sa_"]}
 const TILE := Vector2i(270, 480)
-const VARIANTS := ["now", "b", "c"]
+## now = 띠 없음, b = 띠만, c = 띠+모양 빛+번쩍 (안 다), d = c + 모양 빛 아래 먹 번짐 (밝은 바닥).
+## 환경 HH_VV=c-d 처럼 고른다 (기본 now-b-c). 변형마다 가장 많은 그리기 호출을 VVDRAW 줄로 적는다.
+var VARIANTS: PackedStringArray = ["now", "b", "c"]
 
 var main: Node
 var player: Player
@@ -32,6 +34,8 @@ func _run() -> void:
 	var out := args[4]
 	var scale := float(args[5]) if args.size() > 5 else 0.04
 	var raw := args[6] if args.size() > 6 else out  # 예: user://vv (클라우드 그림 검사가 날 프레임을 안 보게)
+	if OS.get_environment("HH_VV") != "":
+		VARIANTS = OS.get_environment("HH_VV").split("-")
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	GameSettings.title_seen = true
 	GameSettings.intro_seen = true
@@ -67,12 +71,14 @@ func _run() -> void:
 	var home := player.global_position
 	var art := _hero_art(hero)
 	var times := {}
+	var rim := rp.shape_rim
 	for v in VARIANTS:
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [raw, v])
 		for d in art:
 			d.ramp = null if v == "now" else rp
-		rp.shape_glow = 0.7 if v == "c" else 0.0
-		mat.set_shader_parameter("ramp_flash", 0.55 if v == "c" else 0.0)
+		rp.shape_glow = 0.7 if v in ["c", "d"] else 0.0
+		rp.shape_rim = rim if v == "d" else 0.0
+		mat.set_shader_parameter("ramp_flash", 0.55 if v in ["c", "d"] else 0.0)
 		for c in spawner.get_children():
 			if c is Enemy:
 				c.queue_free()
@@ -94,8 +100,10 @@ func _run() -> void:
 		var t := 0.0
 		var lines: PackedStringArray = []
 		var i := 0
+		var peak := 0
 		while t < seconds:
 			await RenderingServer.frame_post_draw
+			peak = maxi(peak, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 			var img := root.get_texture().get_image()
 			var vk := img.get_width() / 720.0
 			img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(
@@ -105,6 +113,7 @@ func _run() -> void:
 			await process_frame
 			t += root.get_process_delta_time()
 		Engine.time_scale = 1.0
+		print("VVDRAW %s %s peak=%d" % [hero, v, peak])
 		FileAccess.open("%s/%s/times.txt" % [raw, v], FileAccess.WRITE).store_string("
 ".join(lines) + "
 ")
@@ -139,7 +148,7 @@ func _compose(raw: String, out: String, times: Dictionary) -> void:
 	var rows: Array[Image] = []
 	var i := 0
 	for t in range(0, end + 1, 40):
-		var img := Image.create(TILE.x * 3 + 16, TILE.y, false, Image.FORMAT_RGB8)
+		var img := Image.create(TILE.x * VARIANTS.size() + 8 * (VARIANTS.size() - 1), TILE.y, false, Image.FORMAT_RGB8)
 		img.fill(Color(0.08, 0.08, 0.1))
 		for j in VARIANTS.size():
 			var v: String = VARIANTS[j]

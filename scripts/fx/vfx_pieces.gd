@@ -23,6 +23,8 @@ var _marks: Array[Dictionary] = []
 ## 모이는 기운 {from, to, size, color, t, life}
 var _gather: Array[Dictionary] = []
 var _glow: Node2D
+## 모양 빛 아래 먹 번짐 (VfxRamp.shape_rim, 조각 그림 아래).
+var _rim: Node2D
 ## 색을 입히는 붓 그림 층 (베인 자국·바늘·금빛 고리): 같은 수묵 셰이더의 tinted 판.
 var _ink: Node2D
 ## 조각 묶음 그리기와 그 버퍼 (VfxPiecesDraw, 한 번 만들어 채워 쓴다).
@@ -33,6 +35,10 @@ func _init(p_stage: SkillStageFeel = null) -> void:
 	stage = p_stage if p_stage else SkillStageFeel.get_default()
 	use_parent_material = true
 	_drawer = VfxPiecesDraw.new(stage.piece_arc_steps)
+	_rim = Node2D.new()
+	_rim.show_behind_parent = true
+	_rim.draw.connect(_draw_rim)
+	add_child(_rim)
 	_glow = Node2D.new()
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -145,6 +151,7 @@ func _process(delta: float) -> void:
 	step(delta)
 	queue_redraw()
 	_glow.queue_redraw()
+	_rim.queue_redraw()
 	_ink.queue_redraw()
 
 
@@ -223,7 +230,7 @@ func _draw_glow() -> void:
 	var star := VfxTextures.get_texture(SkillVfxData.Shape.STAR)
 	var shard := VfxTextures.get_texture(SkillVfxData.Shape.SHARD)
 	for st in _sets:  # 안 다: 조각이 모인 그림 모양대로 번지는 빛 (조각 그림과 같은 각도·크기, 먼저 한꺼번에)
-		_shape_glow(st)
+		_shape_glow(st, _glow, false)
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for st in _sets:  # 바닥 빛 (조각이 모이는 만큼) + 다 모인 순간 번쩍
 		var d: SkillVfxData = st["data"]
@@ -263,9 +270,19 @@ func _draw_glow() -> void:
 
 
 ## 안 다 모양 빛 한 장: VfxPiecesDraw.draw_set과 같은 각도(rot, 모이며 도는 몫 포함)·크기(grow)로, 화면 덮기 빛(flash 몫) 따라.
-func _shape_glow(st: Dictionary) -> void:
+func _draw_rim() -> void:
+	for st in _sets:
+		_shape_glow(st, _rim, true)
+	_rim.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 안 다 모양 빛(rim = false, 더하기 층) 또는 그 아래 먹 번짐(rim = true, VfxRamp.shape_rim).
+func _shape_glow(st: Dictionary, node: Node2D, rim: bool) -> void:
 	var d: SkillVfxData = st["data"]
-	if d.ramp == null or d.ramp.shape_glow <= 0.0 or d.piece_mode == SkillVfxData.PieceMode.SCROLL:
+	if d.ramp == null or d.piece_mode == SkillVfxData.PieceMode.SCROLL:
+		return
+	var strength := d.ramp.shape_rim if rim else d.ramp.shape_glow
+	if strength <= 0.0:
 		return
 	var t := float(st["t"])
 	var tex := d.decal_at(t)
@@ -274,11 +291,12 @@ func _shape_glow(st: Dictionary) -> void:
 	var k := t / float(st["life"])
 	var all_in := clampf(t / maxf(d.piece_sweep + stage.piece_settle, 0.001), 0.0, 1.0)
 	var rot := float(st["rot"]) - d.piece_dir * d.piece_spin_in * pow(1.0 - all_in, 3.0)
-	var size := float(st["size"]) * lerpf(1.0, float(st["grow"]), 1.0 - pow(1.0 - k, 2.0)) * 1.08
+	var size := float(st["size"]) * lerpf(1.0, float(st["grow"]), 1.0 - pow(1.0 - k, 2.0)) * (d.ramp.shape_rim_scale if rim else 1.08)
 	var gathered := clampf(t / maxf(d.piece_sweep, 0.001), 0.0, 1.0)
 	var light := clampf(float(st["flash"]) / maxf(d.piece_flash, 0.001), 0.0, 1.0) if d.piece_flash > 0.0 else 1.0
-	var a := minf(d.ramp.shape_glow * gathered * (1.0 - k) * light, 1.0)
+	var a := minf(strength * gathered * (1.0 - k) * light, 1.0)
 	if a <= 0.0:
 		return
-	_glow.draw_set_transform(st["pos"], rot, Vector2.ONE)
-	_glow.draw_texture_rect(tex, Rect2(-Vector2.ONE * size * 0.5, Vector2.ONE * size), false, Color(d.ramp.shape_glow_color, a))
+	node.draw_set_transform(st["pos"], rot, Vector2.ONE)
+	node.draw_texture_rect(tex, Rect2(-Vector2.ONE * size * 0.5, Vector2.ONE * size), false,
+		Color(d.ramp.shape_rim_color if rim else d.ramp.shape_glow_color, a))
