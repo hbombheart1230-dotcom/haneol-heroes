@@ -33,6 +33,8 @@ var walk_area: PackedVector2Array = PackedVector2Array()
 @export var boss_time: float = 40.0
 
 var boss_spawned_once: bool = false
+## 우두머리전 살아 있는 적 상한을 건 우두머리 (BossLiveCap, spawn_boss가 넣는다).
+var live_cap_boss: Enemy
 ## 우두머리가 나올 자리 (INF면 영웅 둘레 아무 데나). 구역 건너뛰기(ZoneHop)가 마지막 배에서 정한다.
 var boss_point: Vector2 = Vector2.INF
 ## 정예와 등장 시각(초, 오름차순). 시각마다 한 마리.
@@ -145,6 +147,7 @@ func spawn_boss() -> Enemy:
 	var e := spawn_at(boss_data, boss_point)
 	if e:
 		boss_spawned_once = true
+		live_cap_boss = e
 		BossStaging.attach(self, e)  # 박자·연출 (boss_feel이 있는 보스만)
 		boss_spawned.emit(e)
 	return e
@@ -182,6 +185,8 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	if enemy_scene == null or target == null:
 		return null
 	if extra and alive_count() >= max_alive + Enemy.ai_data().horde_extra_alive:
+		return null
+	if d != boss_data and BossLiveCap.full(self):  # 우두머리전 살아 있는 적 상한 (BossFeelData.live_cap)
 		return null
 	var e := enemy_scene.instantiate() as Enemy
 	e.data = d
