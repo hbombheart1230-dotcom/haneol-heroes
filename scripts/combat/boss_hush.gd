@@ -83,5 +83,22 @@ static func others_telling(b: Enemy, data: BossHushData = DATA) -> bool:
 			continue
 		if data.radius > 0.0 and e.global_position.distance_to(b.global_position) > data.radius:
 			continue
+		if data.defer_screen_margin >= 0.0 and not _seen(host as EnemySpawner, e, data.defer_screen_margin):
+			continue
 		return true
+	return false
+
+
+## 예고가 화면 안(가장자리 밖 margin까지)에 보이나: 적 몸이나 예고 자리 둘 중 하나라도. 카메라를 모르면 참.
+static func _seen(sp: EnemySpawner, e: Enemy, margin: float) -> bool:
+	if sp == null or not sp.is_inside_tree() or not is_instance_valid(sp.target):
+		return true
+	var half := sp.view_half()
+	if half == Vector2.INF or half == Vector2.ZERO:
+		return true
+	var c: Vector2 = (sp.target as Node2D).global_position
+	for p: Vector2 in [e.global_position, e.attack.target_point]:
+		var off := (p - c).abs()
+		if off.x <= half.x + margin and off.y <= half.y + margin:
+			return true
 	return false

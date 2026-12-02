@@ -188,3 +188,30 @@ func test_small_boss_attack_is_not_deferred() -> void:
 	u.attack.begin_windup(u.global_position, player)
 	assert_bool(BossHush.defer(b)).is_false()
 	u.attack.cancel()
+
+
+## 화면 밖 예고는 미룰 까닭이 아니다 (카메라 화면 + defer_screen_margin 안의 예고만 센다).
+func test_off_screen_tell_does_not_defer() -> void:
+	var cam := Camera2D.new()
+	player.add_child(cam)
+	cam.make_current()
+	var b: Enemy = sp.spawn_at(BOSS, player.global_position + Vector2(0, -200))
+	b.set_physics_process(false)
+	for p: EnemyAttackData in b.attack.patterns:
+		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
+			b.attack.data = p
+			break
+	var far := _other(ELITE)
+	far.global_position = player.global_position + Vector2(6000, 0)
+	far.attack.state = EnemyAttack.State.READY
+	far.attack.begin_windup(far.global_position, player)
+	far.attack.target_point = far.global_position
+	assert_bool(BossHush.others_telling(b)).is_false()  # 화면 밖
+	var near := _other(ELITE)
+	near.global_position = player.global_position + Vector2(100, 0)
+	near.attack.state = EnemyAttack.State.READY
+	near.attack.begin_windup(near.global_position, player)
+	assert_bool(BossHush.others_telling(b)).is_true()  # 화면 안
+	far.attack.cancel()
+	near.attack.cancel()
+	cam.queue_free()
