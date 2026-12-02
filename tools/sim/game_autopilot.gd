@@ -155,6 +155,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		r["result"] = "NOSTART"
 		return r
 	m.spawner.rng.seed = s
+	if bool(plan().get("portrait", false)):
+		root.size = Vector2i(720, 1280)  # 장면을 연 뒤에 (처음 _initialize에서 건 것은 headless 창이 정사각으로 되돌렸다 — 46833625400)
+		await _wait(2)
 	if s == int(plan().get("seeds", [s])[0]):
 		print("[vs-game] view half %s (세로 폰 330×587)" % str(SpawnPlace.view_half(m.spawner)))
 	var p: Player = m.player
