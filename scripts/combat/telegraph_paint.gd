@@ -53,8 +53,9 @@ static func cone(c: CanvasItem, origin: Vector2, a0: float, half: float, radius:
 		_stamp(c, origin + Vector2.from_angle(a0) * radius, s, k, flash)
 
 
-## 띠: back → front (가운데 줄), 폭의 반 n (수직 벡터).
-static func band(c: CanvasItem, back: Vector2, front: Vector2, n: Vector2, k: float, flash: bool, fill: bool, rim: bool) -> void:
+## 띠: back → front (가운데 줄), 폭의 반 n (수직 벡터). harm = false(피해 없는 띠, 우두머리 쫓기 돌진)면 인주 띠를 빼고 먹 테만.
+static func band(c: CanvasItem, back: Vector2, front: Vector2, n: Vector2, k: float, flash: bool, fill: bool, rim: bool,
+		harm: bool = true) -> void:
 	var s := TelegraphStyleData.default()
 	if s.look == TelegraphStyleData.NOW:
 		var full := PackedVector2Array([back + n, front + n, front - n, back - n])
@@ -70,7 +71,7 @@ static func band(c: CanvasItem, back: Vector2, front: Vector2, n: Vector2, k: fl
 		_fill(c, Rim.BAND, len, n.length(), back, ang, Vector2.ONE, Color(Ink.PAPER, s.paper_under_alpha))
 		_fill(c, Rim.BAND, len, n.length(), back, ang, Vector2(_bleed(s, k), 1.0), Color(s.fill_color(), _ink_alpha(s, k)))
 	if rim:
-		_rim(c, Rim.BAND, back.distance_to(front), n.length(), back, (front - back).angle(), s, flash, 7.0)
+		_rim(c, Rim.BAND, back.distance_to(front), n.length(), back, (front - back).angle(), s, flash, 7.0, harm)
 		_stamp(c, front, s, k, flash)
 
 
@@ -92,15 +93,15 @@ static func _ellipse_wash(c: CanvasItem, center: Vector2, radius: float, col: Co
 ## 붓 테 하나를 at·angle에 그린다 (묶음은 _cache에서, 없으면 만든다). a·b: 원 = 반지름·- / 부채 = 반지름·반각 / 띠 = 길이·반폭.
 ## 그리기 호출: 붓 획 묶음 하나 + 속심 하나.
 static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angle: float, s: TelegraphStyleData, flash: bool,
-		seed: float) -> void:
+		seed: float, harm: bool = true) -> void:
 	var dark := s.dark_floor()
-	var key := Vector4i(kind * 1000000 + roundi(a) * 1000 + roundi(b * 100.0), int(flash) + 2 * int(dark), roundi(s.rim_tint * 1000.0),
-		roundi(seed))
+	var look := ((roundi(s.rim_tint * 1000.0) * 4 + int(flash) + 2 * int(dark)) * 4 + kind) * 2 + int(harm)  # 0 이상 (채움 키는 음수)
+	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), look)
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
-		e = _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed)
+		e = _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm)
 		_cache[key] = e
 	c.draw_set_transform(at, angle, Vector2.ONE)
 	if not (e[0] as PackedInt32Array).is_empty():
@@ -112,7 +113,7 @@ static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angl
 
 ## 채움 한 겹: 제자리 모양(부채·띠, 번짐 결 그림 좌표 포함)을 묶음에서 꺼내 at·angle·scale로 그린다 (그리기 호출 하나).
 static func _fill(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angle: float, scale: Vector2, col: Color) -> void:
-	var key := Vector4i(kind * 1000000 + roundi(a) * 1000 + roundi(b * 100.0), -1, 0, 0)
+	var key := Vector4i(roundi(a), roundi(b * 100.0), 0, -1 - kind)  # 크기는 칸을 따로 (한 수로 더하면 서로 겹친다)
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
@@ -201,7 +202,7 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 
 ## 마른 붓 테 묶음: pts(판정 경계를 따라 촘촘한 점)를 짧은 붓 획으로. 끊김·굵기는 자리마다 고정 (프레임마다 같은 모양).
 ## [삼각형 번호, 점, 색, 그림 좌표, 속심 점, 속심 색, 속심 굵기]. 겹: 종이 밑획(라: halo_*) → 인주 띠(라) → 먹 획.
-static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float) -> Array:
+static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float, harm: bool = true) -> Array:
 	var w := s.brush_width * (s.flash_width_mult if flash else 1.0)
 	var col := Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.flash_alpha if flash else s.brush_alpha)
 	# 어두운 바닥: 한지색 밑획·속심을 키워 먹 선을 띄운다
@@ -230,14 +231,32 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	var bi := PackedInt32Array()
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + extra, under, s, seed)
-	if s.seal_band_width > 0.0:  # 라: 종이 테와 먹 획 사이 인주 띠
+	if s.seal_band_width > 0.0 and harm:  # 라: 먹 획 안쪽 인주 띠 (판정 경계 밖으로 번지지 않게 안쪽으로만, 피해 있는 예고만)
 		var seal := Color(s.seal_bright, minf(s.seal_band_alpha * (1.3 if flash else 1.0), 1.0))
+		var bw := w * 0.5 + s.seal_band_width  # 경계에서 안쪽으로 이만큼 (먹 획 안쪽 반이 그 위를 덮고 seal_band_width만 남는다)
+		var shift := _inward(pts) * bw * BAND_HALF_MAX  # 굵기 출렁임이 커도 바깥 가장자리가 경계를 넘지 않게
 		for r in runs:
-			_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + s.seal_band_width, seal, s, seed)
+			_ribbon(bp, bc, bu, bi, pts, r[0], r[1], bw, seal, s, seed, shift)
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
 	return [bi, bp, bc, bu, pts, Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha),
 		s.dark_core_width if dark else s.core_width]
+
+
+## 붓 굵기 출렁임의 가장 큰 반폭 비율 (_ribbon: (1 − j/2 + j) / 2, brush_jitter 1 기준 0.75).
+const BAND_HALF_MAX := 0.75
+
+
+## 닫힌 경계 점에서 _ribbon의 수직(d.orthogonal())이 모양 안쪽을 가리키면 +1, 바깥이면 −1 (감긴 방향).
+static func _inward(pts: PackedVector2Array) -> float:
+	if pts.size() < 3:
+		return 1.0
+	var c := Vector2.ZERO
+	for p in pts:
+		c += p
+	c /= pts.size()
+	var d := (pts[1] - pts[0]).normalized()
+	return 1.0 if d.orthogonal().dot(c - pts[0]) > 0.0 else -1.0
 
 
 ## 붓 테 묶음 비우기 (그림새 값을 바꾼 뒤 — 캡처 도구·편집기).
@@ -260,7 +279,7 @@ static func _stamp(c: CanvasItem, at: Vector2, s: TelegraphStyleData, k: float, 
 ## 붓 한 획: pts[i0..i1]을 따라 이어진 띠 (굵기는 획을 따라 출렁, 양 끝은 가늘게), 붓 획 그림(InkPaint.EDGE)을 길이로 늘여 입힌다.
 ## 그리지 않고 묶음(bp 점·bc 색·bu 그림 좌표·bi 삼각형 번호)에 보탠다: 마디마다 왼쪽·오른쪽 점 둘, 이웃 마디와 사각형 = 삼각형 둘.
 static func _ribbon(bp: PackedVector2Array, bc: PackedColorArray, bu: PackedVector2Array, bi: PackedInt32Array,
-		pts: PackedVector2Array, i0: int, i1: int, w: float, col: Color, s: TelegraphStyleData, seed: float) -> void:
+		pts: PackedVector2Array, i0: int, i1: int, w: float, col: Color, s: TelegraphStyleData, seed: float, shift: float = 0.0) -> void:
 	var n := i1 - i0 + 1
 	if n < 2:
 		return
@@ -272,8 +291,9 @@ static func _ribbon(bp: PackedVector2Array, bc: PackedColorArray, bu: PackedVect
 		var t := float(j) / float(n - 1)
 		var taper := minf(1.0, minf(t, 1.0 - t) * 4.0 + 0.25)  # 붓을 대고 떼는 끝
 		var th := w * taper * (1.0 - s.brush_jitter * 0.5 + s.brush_jitter * _wave(i, seed, 0.5)) * 0.5
-		bp.append(pts[i] + nrm * th)
-		bp.append(pts[i] - nrm * th)
+		var mid := pts[i] + nrm * shift  # shift: 띠 가운데를 점에서 수직으로 민 거리 (+ = nrm 쪽)
+		bp.append(mid + nrm * th)
+		bp.append(mid - nrm * th)
 		bc.append(col)
 		bc.append(col)
 		bu.append(Vector2(t, 0.0))

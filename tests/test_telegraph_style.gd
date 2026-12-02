@@ -89,3 +89,42 @@ func test_two_tone_rim_is_on_and_stays_one_batch() -> void:
 		has_halo = has_halo or (c.is_equal_approx(Color(Ink.PAPER, c.a)) and c.a >= s.halo_alpha - 0.001)
 	assert_bool(has_seal).is_true()  # 빨강은 적 예고 인주색 그대로
 	assert_bool(has_halo).is_true()
+
+
+## 라 고침 (사용자 2026-12-02): 인주 띠는 판정 경계 안쪽에만 (바깥 번짐 없음), 피해 없는 띠(harm false)엔 인주 띠 없음.
+func test_seal_band_stays_inside_and_skips_harmless() -> void:
+	var s := TelegraphStyleData.default()
+	var seal := Color(s.seal_bright, s.seal_band_alpha)
+	var r := 120.0
+	var pts := TelegraphPaint._rim_pts(TelegraphPaint.Rim.CIRCLE, r, 0.0, s)
+	var e := TelegraphPaint._brush(pts, s, false, false, 3.0)
+	var bp: PackedVector2Array = e[1]
+	var bc: PackedColorArray = e[2]
+	var n := 0
+	for i in bp.size():
+		if bc[i].is_equal_approx(seal):
+			n += 1
+			var p := bp[i]
+			var d := Vector2(p.x, p.y / TelegraphPaint.SQUASH).length()  # 납작한 원을 둥글게 되돌린 거리
+			assert_float(d).override_failure_message("seal vertex outside: %s" % p).is_less_equal(r + 0.5)
+	assert_int(n).is_greater(0)
+	# 띠 (길이 300·반폭 40) · 부채 (반지름 180·반각 0.8): 판정 모양 그대로 (그린 가장자리는 손떨림만큼 출렁여도 판정은 곧다)
+	var band := TelegraphPaint._brush(TelegraphPaint._rim_pts(TelegraphPaint.Rim.BAND, 300.0, 40.0, s), s, false, false, 7.0)
+	for i in (band[1] as PackedVector2Array).size():
+		if (band[2] as PackedColorArray)[i].is_equal_approx(seal):
+			var p: Vector2 = (band[1] as PackedVector2Array)[i]
+			var wob := TelegraphPaint.BAND_WOBBLE + 0.1  # 그린 가장자리 손떨림 허용 (판정 경계에서 이 안)
+			assert_bool(p.x >= -wob and p.x <= 300.0 + wob and absf(p.y) <= 40.0 + wob).override_failure_message("band seal outside: %s" % p).is_true()
+	var cone := TelegraphPaint._brush(TelegraphPaint._rim_pts(TelegraphPaint.Rim.CONE, 180.0, 0.8, s), s, false, false, 5.0)
+	for i in (cone[1] as PackedVector2Array).size():
+		if (cone[2] as PackedColorArray)[i].is_equal_approx(seal):
+			var p: Vector2 = (cone[1] as PackedVector2Array)[i]
+			assert_float(p.length()).override_failure_message("cone seal past radius: %s" % p).is_less_equal(180.5)
+			if p.length() > 20.0:  # 꼭지 가까이는 각도가 의미 없다
+				var side := minf(absf(p.angle() - 0.8), absf(p.angle() + 0.8))
+				var over := p.length() * sin(side) if absf(p.angle()) > 0.8 else 0.0  # 옆변 밖으로 나간 거리 (px)
+				assert_float(over).override_failure_message("cone seal outside side: %s" % p).is_less_equal(0.5)
+	var harmless := TelegraphPaint._brush(pts, s, false, false, 3.0, false)
+	for col in (harmless[2] as PackedColorArray):
+		assert_bool(col.is_equal_approx(seal)).is_false()
+

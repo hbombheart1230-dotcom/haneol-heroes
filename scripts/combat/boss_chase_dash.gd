@@ -201,4 +201,5 @@ func _draw() -> void:
 	var flash := _timer <= Enemy.ai_data().strike_flash_time
 	draw_set_transform(Vector2.ZERO, -boss.global_rotation, Vector2.ONE)
 	modulate.a = data.band_alpha
-	TelegraphPaint.band(self, Vector2.ZERO, dir * travel, dir.orthogonal() * data.band_half_width, k, flash, true, true)
+	TelegraphPaint.band(self, Vector2.ZERO, dir * travel, dir.orthogonal() * data.band_half_width, k, flash, true, true,
+		false)  # 피해 없는 쫓기 돌진: 인주 띠 없이 (빨강은 피해 있는 예고만)
