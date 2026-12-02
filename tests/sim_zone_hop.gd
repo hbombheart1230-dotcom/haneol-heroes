@@ -84,6 +84,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 			if n is Projectile or n is EnemyArrow or n is BossMark:
 				n.queue_free()
 	if sim.hazards:
+		sim.hazards.level = maxi(sim.level, 0)  # 난이도 장치 박자 (게임 StageApply), 구역마다 다시 세울 때도
 		sim.hazards.setup(z.hazards_in(st))
 
 

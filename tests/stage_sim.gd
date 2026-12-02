@@ -24,7 +24,7 @@ var hazards: StageHazards
 ## 탕약 항아리 (게임 StageApply: StageTheme.breakable → BreakableField, 2026-12-02 시뮬 맞추기 #2). 봇은 항아리를 일부러 찾지 않는다:
 ## 싸우다 근접 부채꼴·내닫기에 걸린 것만 깨고, 떨어진 탕약은 밟으면 마신다 (사람이 찾아 깨는 몫은 빠짐 = 하한). 끄면 예전처럼 없음.
 var use_jars: bool = true
-var breakables: BreakableField
+var jars: BreakableField
 var jar_healed := 0
 ## 구역 넘기 (게임 ZoneHop, tests/sim_zone_hop.gd — 시뮬 맞추기 #3). 끄면 예전처럼 구역 1 설정으로 판 끝까지.
 var use_zones: bool = true
@@ -91,15 +91,15 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset)
 	jar_healed = 0
 	if use_jars and st.breakable:
-		breakables = BreakableField.new()
-		breakables.player = player
-		breakables.auto_attack = atk  # _ready에서 근접 휘두름을 잇는다 (붙이기 전에)
-		breakables.obstacles = obstacles
-		suite.add_child(breakables)
-		breakables.set_physics_process(false)  # _tick_hazards가 판 시각으로 굴린다
-		breakables.potion_taken.connect(func(_p: Vector2, healed: int) -> void: jar_healed += healed)
+		jars = BreakableField.new()
+		jars.player = player
+		jars.auto_attack = atk  # _ready에서 근접 휘두름을 잇는다 (붙이기 전에)
+		jars.obstacles = obstacles
+		suite.add_child(jars)
+		jars.set_physics_process(false)  # _tick_hazards가 판 시각으로 굴린다
+		jars.potion_taken.connect(func(_p: Vector2, healed: int) -> void: jar_healed += healed)
 		var rect := Arena.new().rect if not st.background_rect.has_area() else st.background_rect
-		breakables.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)  # 게임: arena.rect.grow(-max(prop_inset, 160))
+		jars.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)  # 게임: arena.rect.grow(-max(prop_inset, 160))
 	if grow:
 		growth = RunGrowth.new()
 		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
@@ -114,8 +114,8 @@ func free_all() -> void:
 		obstacles.free()
 	if is_instance_valid(hazards):
 		hazards.free()
-	if is_instance_valid(breakables):
-		breakables.free()
+	if is_instance_valid(jars):
+		jars.free()
 	if zone_hop:
 		zone_hop.end()
 		zone_hop = null
@@ -224,8 +224,8 @@ func _tick_hazards(res: Dictionary) -> void:
 	if zone_hop:
 		zone_hop.tick(DT)
 		res["zone_hops"] = zone_hop.hops
-	if is_instance_valid(breakables):
-		breakables.tick(DT)
+	if is_instance_valid(jars):
+		jars.tick(DT)
 		res["jar_healed"] = jar_healed  # 보고: 탕약으로 채운 체력 합
 	if hazards == null:
 		return
@@ -271,7 +271,7 @@ func _dodge_hazard() -> bool:
 
 ## world(시험 노드)에 새로 붙은 기술 효과 (판 노드·영웅 탄 빼고, 지운 것 빼고).
 func _effects() -> Array:
-	var own := [player, spawner, caster, obstacles, breakables]
+	var own := [player, spawner, caster, obstacles, jars]
 	return suite.get_children().filter(func(c: Node) -> bool:
 		return not _before.has(c) and not own.has(c) and not (c is Projectile) and not c.is_queued_for_deletion() \
 			and c.has_method("_physics_process"))
