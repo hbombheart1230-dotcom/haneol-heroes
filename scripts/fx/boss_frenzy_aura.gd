@@ -52,6 +52,6 @@ func _draw() -> void:
 	if ring_color.a > 0.0:  # 금빛 고리: 박자에 맞춰 밝아졌다 옅어지고, 외침 동안 크게
 		var rr := ring_radius * (1.0 + 0.5 * _flare_left / _flare_total) * (0.96 + 0.06 * k)
 		var lit := Color(ring_color, ring_color.a * (0.6 + 0.4 * k))
-		InkPaint.ring(self, Vector2.ZERO, rr + ring_width * 2.0, Color(ring_color, lit.a * 0.4))  # 번지는 바깥 획
-		for j in 3:  # 가는 붓 고리를 살짝 어긋나게 겹쳐 두꺼운 금빛 획
-			InkPaint.ring(self, Vector2(j - 1, 1 - j) * 1.2, rr + ring_width * 0.35 * j, lit)
+		InkPaint.stamp(self, InkPaint.RING, Vector2.ZERO, 1.1, Vector2.ONE * 2.0 * (rr + ring_width * 2.0), Color(ring_color, lit.a * 0.4))  # 번지는 바깥 획
+		for j in 3:  # 고리 그림은 한쪽이 아주 가늘어, 셋을 돌려 겹쳐 가는 자리를 흩는다
+			InkPaint.stamp(self, InkPaint.RING, Vector2.ZERO, TAU * j / 3.0, Vector2.ONE * 2.0 * (rr + ring_width * 0.35 * j), lit)

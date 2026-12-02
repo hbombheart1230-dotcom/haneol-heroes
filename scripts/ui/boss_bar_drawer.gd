@@ -87,13 +87,6 @@ static func _gold_trim(c: CanvasItem, r: Rect2) -> void:
 
 ## 광폭 (BossFrenzyData 또렷이, 사용자 시험판 11 "보스 피통에도 표시를 확실하게"): 문턱 눈금(금빛, 켜지면 옅게),
 ## 광폭 중엔 막대 테두리 금빛 맥박 + 이름 오른쪽 '광폭', 채우기 직후엔 채워진 몫을 밝게. 빨강 없음.
-## 네 변을 붓 획으로 두른 테.
-static func _brush_frame(c: CanvasItem, f: Rect2, color: Color, thick: float) -> void:
-	var p := [f.position, Vector2(f.end.x, f.position.y), f.end, Vector2(f.position.x, f.end.y)]
-	for i in 4:
-		InkPaint.along(c, InkPaint.EDGE, p[i], p[(i + 1) % 4], thick, color, 0.03)
-
-
 static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) -> void:
 	var d := BossFrenzy.data_of(b)
 	if d == null:
@@ -129,3 +122,12 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 			var a := 1.0 - age / d.refill_show_time
 			InkPaint.fill_part(c, r, pct, Color(d.refill_color, 0.6 + 0.4 * a))  # 채워진 몫이 밝게 빛나다 가라앉는다
 			InkPaint.fill_part(c, r, from, fill)
+
+
+## 네 변을 붓 획으로 두른 테 (모서리는 획 두께의 절반만큼만 더 나간다: 긴 변에서 모서리를 크게 넘지 않게).
+static func _brush_frame(c: CanvasItem, f: Rect2, color: Color, thick: float) -> void:
+	var p := [f.position, Vector2(f.end.x, f.position.y), f.end, Vector2(f.position.x, f.end.y)]
+	for i in 4:
+		var a: Vector2 = p[i]
+		var b: Vector2 = p[(i + 1) % 4]
+		InkPaint.along(c, InkPaint.EDGE, a, b, thick, color, thick * 0.5 / maxf(a.distance_to(b), 1.0))

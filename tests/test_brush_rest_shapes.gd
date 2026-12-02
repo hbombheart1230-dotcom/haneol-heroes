@@ -32,7 +32,8 @@ func test_draw_parts_have_no_plain_shapes() -> void:
 		"c.draw_colored_polygon(pts, f.cover_color)", ""), "hop wipe")
 	_no_prims(_between("res://scripts/world/zone_hop_cover.gd", "for j in f.wipe_streaks", "\nstatic func "), "hop wipe streaks")
 	_no_prims(_between("res://scripts/world/zone_hop_view.gd", "func _chevrons(", "\n## "), "hop chevrons")
-	_no_prims(_between("res://scripts/ui/boss_bar_drawer.gd", "static func _brush_frame(", "var now :="), "frenzy marks")
+	_no_prims(_between("res://scripts/ui/boss_bar_drawer.gd", "static func _frenzy(", "var now :="), "frenzy marks")
+	_no_prims(_between("res://scripts/ui/boss_bar_drawer.gd", "static func _brush_frame(", "\nstatic func "), "frame helper")
 	_no_prims(_between("res://scripts/ui/boss_bar_drawer.gd", "var glow := r.grow", "if d.label"), "frenzy glow")
 
 

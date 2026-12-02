@@ -172,4 +172,4 @@ func _draw_offscreen(y: float, c: Color) -> void:
 	var back := tip + (Vector2.DOWN if up else Vector2.UP) * 34.0
 	var col := Color(c, 0.75 + 0.25 * _beat_flash)  # 화면 밖 화살표: 붓 획 두 개
 	for side in [-30.0, 30.0]:
-		InkPaint.along(rim, InkPaint.EDGE, back + Vector2(side, 0), tip, 15.0, col, 0.1)
+		InkPaint.along(rim, InkPaint.EDGE, tip, back + Vector2(side, 0), 15.0, col)  # 끝점에서 날개로 (획 시작이 짙다)

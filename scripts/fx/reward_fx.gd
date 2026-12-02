@@ -88,7 +88,7 @@ func _draw_burst(f: Dictionary) -> void:
 			var d := Vector2.from_angle(TAU * i / rays + 0.3)
 			var a := c + d * (30.0 + burst_radius * 0.9 * ease)
 			var b := c + d * (30.0 + burst_radius * 1.25 * ease)
-			InkPaint.tail(self, a, d, a.distance_to(b) * 1.15, (5.0 * (1.0 - k) + 1.0) * 2.4, Color(Color(1, 0.95, 0.7).lerp(col, 0.4), 1.0 - k))
+			InkPaint.tail(self, b, -d, a.distance_to(b) * 1.15, (5.0 * (1.0 - k) + 1.0) * 2.4, Color(Color(1, 0.95, 0.7).lerp(col, 0.4), 1.0 - k))
 	var tk := clampf(f.t / text_time, 0.0, 1.0)
 	if tk < 1.0 and f.title != "":
 		var rise := -70.0 - 90.0 * (1.0 - pow(1.0 - tk, 2.0))
@@ -110,7 +110,7 @@ func _draw_land(f: Dictionary) -> void:
 	var a := 1.0 - k
 	var w := pillar_width * (1.0 - 0.6 * k)
 	var top := c - Vector2(0, pillar_height)
-	InkPaint.tail(self, c, Vector2.UP, c.distance_to(top), w * 2.6, Color(Color(1, 1, 0.9).lerp(col, 0.25), 0.85 * a))  # 빛기둥: 아래가 굵은 붓 꼬리
+	InkPaint.tail(self, top, Vector2.DOWN, c.distance_to(top), w * 2.6, Color(Color(1, 1, 0.9).lerp(col, 0.25), 0.85 * a))  # 빛기둥: 바닥이 굵은 붓 꼬리 (그림은 시작이 가늘다)
 	draw_set_transform(c, 0.0, Vector2(1.0, 0.4))  # 바닥에 납작하게 퍼지는 고리
 	InkPaint.ring(self, Vector2.ZERO, 30.0 + 110.0 * k + 4.0, Color(col, a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
