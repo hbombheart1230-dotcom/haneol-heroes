@@ -79,6 +79,8 @@ var walkup_bonus: float = 0.0
 var walkup_slam: bool = false
 ## 이번 예고 동안 다가갈 거리(px): 예고 시간 동안 같은 속도로 걷는다 (EnemySteer.busy).
 var walkup_px: float = 0.0
+## 걸으며 하는 예고: 도착 자리와 영웅 사이 거리(px, 시작 때). 굳기 전까지 예고를 영웅에서 이만큼 앞에 둔다 (track_walkup).
+var _walkup_stand: float = 0.0
 ## 나온 뒤 첫 예고는 일제 사격 박자를 기다리지 않는다 (EnemyAIData.volley_first_free). 한 번 쓰면 꺼진다.
 var first_shot_free: bool = false
 
@@ -181,6 +183,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
 	aim_origin += aim_dir * walkup_px  # 걸어 도착할 자리부터 예고가 뜬다
+	_walkup_stand = maxf(self_pos.distance_to(player.global_position) - walkup_px, 0.0)
 	_evaded = false
 	_was_inside = contains(player.global_position)
 	return true
@@ -206,6 +209,8 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
 			if is_shoot() or data.kind == EnemyAttackData.Kind.SHOCKWAVE:
 				aim_origin = self_pos
+			if walkup_px > 0.0 and player and not player.is_dead() and _timer > _walkup_lock():
+				track_walkup(self_pos, player.global_position)
 			if not is_shoot():
 				_check_escape(player)
 			_timer -= delta
@@ -227,6 +232,22 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 				state = State.READY
 				_next_pattern(self_pos.distance_to(player.global_position) if player else INF)
 	return Result.NONE
+
+
+## 걸으며 하는 예고가 굳기 전까지 영웅을 따라간다 (사용자 결정 2026-12-02 안 '가'): 예고 자리를 영웅 기준으로 다시 놓는다 —
+## 시작 때 도착 자리와 영웅 사이 거리(_walkup_stand)만큼 영웅 앞에서, 영웅 쪽으로. 가만히 서서 밀어내거나 파고들어도 예고가 짧게
+## 떨어지지 않는다 (남은 걸음 + walkup_bonus까지만 — 달아나면 못 쫓음). 굳는 순간(_walkup_lock초 전)부터는 그대로. 몸은 EnemySteer.busy가 aim_dir로 걷는다.
+func track_walkup(self_pos: Vector2, hero: Vector2) -> void:
+	var to_h := hero - self_pos
+	if to_h.length_squared() > 0.01:
+		aim_dir = to_h.normalized()
+	target_point = hero
+	var reach := walkup_px / maxf(data.windup, 0.1) * maxf(_timer, 0.0) + walkup_bonus  # 남은 걸음 + 덤: 멀리 달아난 영웅은 못 쫓음
+	aim_origin = self_pos + aim_dir * clampf(to_h.length() - _walkup_stand, 0.0, reach)
+
+
+func _walkup_lock() -> float:
+	return ai.walkup_lock if ai else 0.0
 
 
 ## 다음 공격: 이어치기가 있으면 그것(chain), 아니면 고르기(보스) 또는 차례.
