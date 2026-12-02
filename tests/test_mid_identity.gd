@@ -72,3 +72,28 @@ func test_no_shift_without_field() -> void:
 	var atk := EnemyAttack.new(d)
 	atk.state = EnemyAttack.State.RECOVER
 	assert_vector(b.busy_dir(atk, Vector2.RIGHT)).is_equal(Vector2.ZERO)
+
+
+## 경복궁 정예 '문지기 방패': 걸어올 땐 정면을 막고 (막힘 글자), 칠 때(예고·회복)는 방패를 내린다.
+func test_gate_shield_blocks_front_until_it_attacks() -> void:
+	var d := load("res://data/enemies/jurchen_elite.tres") as EnemyData
+	assert_bool(d.behaviour.guard_opens_on_attack).is_true()
+	var b := EnemyBrain.new(EnemyAIData.new(), d.behaviour, 0, false)
+	var atk := EnemyAttack.new(EnemyAttackData.new())
+	assert_bool(b.guarded(atk, Vector2.RIGHT, Vector2.RIGHT)).is_true()  # 걸어오는 중, 정면
+	assert_bool(b.guarded(atk, Vector2.RIGHT, Vector2.LEFT)).is_false()  # 등
+	assert_float(b.damage_mult(atk, Vector2.RIGHT, Vector2.RIGHT, 1.0)).is_equal_approx(d.behaviour.front_guard_mult, 0.001)
+	atk.state = EnemyAttack.State.WINDUP
+	assert_bool(b.guarded(atk, Vector2.RIGHT, Vector2.RIGHT)).is_false()  # 칠 때 열림
+	assert_float(b.damage_mult(atk, Vector2.RIGHT, Vector2.RIGHT, 1.0)).is_equal_approx(1.0, 0.001)
+	assert_array(HitBonus.label(HitBonus.GUARD, ImpactFeelData.new())).contains(["막힘"])
+
+
+## 예전 방패 무사(한산 중장병)는 그대로: 공격 중에도 막는다.
+func test_old_shield_unchanged() -> void:
+	var beh := load("res://data/enemies/behaviour/waegun_shield.tres") as EnemyBehaviourData
+	assert_bool(beh.guard_opens_on_attack).is_false()
+	var b := EnemyBrain.new(EnemyAIData.new(), beh, 0, true)
+	var atk := EnemyAttack.new(EnemyAttackData.new())
+	atk.state = EnemyAttack.State.WINDUP
+	assert_bool(b.guarded(atk, Vector2.RIGHT, Vector2.RIGHT)).is_true()

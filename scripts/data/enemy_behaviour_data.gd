@@ -22,6 +22,9 @@ enum Style { CHASE, HOP, AMBUSH }
 ## 0보다 크면 플레이어가 이 각도(도) 앞쪽에 있을 때 받는 피해를 front_guard_mult배로 (왜군 방패 무사).
 @export var front_guard_deg: float = 0.0
 @export var front_guard_mult: float = 0.3
+## 켜면 자기가 공격하는 동안(예고·휘두름·회복)은 방패를 내린다: 막는 건 걸어올 때만, 칠 때 받아치거나 빗나간 뒤 등을 친다.
+## 경복궁 정예 '문지기 방패' (build/plan/boss_identity_options.md). 막힌 타에는 '막힘' 글자 (HitBonus.GUARD).
+@export var guard_opens_on_attack: bool = false
 
 @export_group("뛰기 (HOP)")
 @export var hop_interval: float = 1.6
