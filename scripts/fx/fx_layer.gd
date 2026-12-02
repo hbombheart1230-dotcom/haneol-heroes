@@ -38,7 +38,7 @@ func add_spark(pos: Vector2, color: Color = Color(1, 1, 1)) -> void:
 ## 꺾인 번개 줄기 a→b: 마디마다 옆으로 흔든 점을 한 번만 만들어 두고 (그릴 때 배열을 만들지 않음),
 ## 넓고 옅은 빛 + 가는 흰 심지로 그린다.
 func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: Color, segments: int = 6,
-		jitter: float = 26.0) -> void:
+		jitter: float = 26.0, alpha: float = 1.0) -> void:
 	var pts := PackedVector2Array()
 	var n := maxi(segments, 1)
 	var side := (to - from).orthogonal().normalized()
@@ -46,7 +46,7 @@ func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: 
 		var k := float(i) / n
 		var off := 0.0 if i == 0 or i == n else VfxRng.range_f(-jitter, jitter)
 		pts.append(from.lerp(to, k) + side * off)
-	_fx.append({"kind": "bolt", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color})
+	_fx.append({"kind": "bolt", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color, "a": alpha})
 
 
 ## 굽은 띠 (내닫기 물결 등): 넓고 옅은 빛 + 몸 + 밝은 물마루 선. 바래며 가늘어진다.
@@ -193,10 +193,11 @@ func _draw() -> void:
 				var pts: PackedVector2Array = f["pts"]
 				var st := Feedback.feel_data()
 				var w := float(f["w"]) * (1.0 - k * st.bolt_thin)
+				var ba := (1.0 - k) * float(f["a"])  # a = 기술 모습 단계가 흐리게 한 몫 (보통 1)
 				# 붓 그림 마디 (꺾은선 없음): 번진 빛 · 거친 붓 몸 · 흰 붓 심
-				InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_glow_width * 1.6, Color(c, (1.0 - k) * st.bolt_glow_alpha))
-				InkPaint.path(self, InkPaint.EDGE, pts, w * st.bolt_body_width * 2.2, Color(c, 1.0 - k))
-				InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_core_width * 2.4, Color(1, 1, 1, 1.0 - k))
+				InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_glow_width * 1.6, Color(c, ba * st.bolt_glow_alpha))
+				InkPaint.path(self, InkPaint.EDGE, pts, w * st.bolt_body_width * 2.2, Color(c, ba))
+				InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_core_width * 2.4, Color(1, 1, 1, ba))
 			"ribbon":  # 굽은 띠: 빛 · 몸 · 물마루
 				var rp: PackedVector2Array = f["pts"]
 				var rw := float(f["w"]) * (1.0 - k * 0.5)
