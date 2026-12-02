@@ -15,6 +15,8 @@ enum Kind {
 	SYNC,  ## 맞춰 덤비기 (졸병): 곁의 같은 성질 졸병이 겨누기 시작하면 쉬는 중이 아닌 한 같은 박자에 겨눈다 — 하나씩 끊어 치는 속도에 맞섬.
 	KITE,  ## 물러나며 쏘기 (쏘는 졸병): 겨누는 동안 뒷걸음 — 붙어서 넓게 치는 범위에 맞섬.
 	SURROUND,  ## 에워싸기 (졸병): 영웅 둘레를 몇 칸으로 나눠 제 칸으로 돌아 들어온다 — 한 방향 범위·내닫기 빠져나가기에 맞섬.
+	CHAIN_EXTRA,  ## 이어치기 한 고리 더 (정예·중간): 자기 이어치기(둘 이상) 끝에 jab 공격을 단다 (같은 꼴도) — 첫 몇 타만 피하고 받아치는 버릇에 맞섬.
+	MARKS,  ## 표시 얹기 (정예·중갑): marks_kind 꼴 공격의 예고 때 marks 표시를 함께 깐다 (예: 돌진 + 화살 비) — 옆 내닫기 피하기에 맞섬.
 }
 
 @export var id: StringName = &""
@@ -68,3 +70,7 @@ enum Kind {
 ## 에워싸기: 영웅 둘레 칸 수와 그 고리 반지름(px). 영웅이 이보다 멀면 제 칸 쪽으로 돌아 들어온다.
 @export var surround_slots: int = 4
 @export var surround_radius: float = 200.0
+@export_group("전장 손잡이 (StageKnobs)")
+## 표시 얹기: 깔 표시와 그 표시를 얹을 공격 꼴 (EnemyAttackData.Kind 번호, 4 = 돌진). 이어치기 한 고리 더는 위 jab을 쓴다.
+@export var marks: BossMarkData
+@export var marks_kind: int = 4

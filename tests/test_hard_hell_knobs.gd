@@ -109,3 +109,33 @@ static func _last(a: EnemyAttackData) -> EnemyAttackData:
 	while a.follow_up:
 		a = a.follow_up
 	return a
+
+
+## 전장 손잡이 (StageKnobs): 이어치기 한 고리 더는 같은 꼴도 잇고 원본은 그대로, 표시 얹기는 그 꼴 공격에만.
+func test_chain_extra_extends_copy_only() -> void:
+	var c := EnemyData.new()
+	var first := _atk(EnemyAttackData.Kind.CHARGE)
+	first.follow_up = _atk(EnemyAttackData.Kind.CHARGE)
+	var single := _atk(EnemyAttackData.Kind.THRUST)
+	c.patterns = [first, single]
+	var tail := (load("res://data/enemies/traits/manchuria_third_ride.tres") as EnemyTraitData).jab
+	assert_bool(StageKnobs.extend(c, tail)).is_true()
+	assert_int(_chain_len(c.patterns[0])).is_equal(3)  # 돌진 셋 (같은 꼴도)
+	assert_object(_last(c.patterns[0])).is_same(tail)
+	assert_object(c.patterns[1]).is_same(single)  # 홑 공격은 그대로
+	assert_int(_chain_len(first)).is_equal(2)  # 원본 그대로
+	var d := EnemyData.new()
+	d.patterns = [single]
+	assert_bool(StageKnobs.extend(d, tail)).is_false()
+
+
+func test_manchuria_knob_files_off_by_default() -> void:
+	for name in ["manchuria_third_ride", "manchuria_charge_rain", "manchuria_slam_rain"]:
+		var t := load("res://data/enemies/traits/%s.tres" % name) as EnemyTraitData
+		assert_bool(t.label.unicode_at(0) >= 0xAC00).is_true()
+		for f in DirAccess.get_files_at("res://data/enemies"):
+			if f.ends_with(".tres"):
+				var d := load("res://data/enemies/" + f) as EnemyData
+				if d:
+					assert_bool(d.traits.has(t)).override_failure_message("%s %s" % [f, name]).is_false()
+	assert_float((load("res://data/enemies/traits/manchuria_third_ride.tres") as EnemyTraitData).jab.windup).is_greater_equal(0.8)  # 정예 예고 0.8 이상

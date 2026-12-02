@@ -55,6 +55,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 				GrowthCounters.tick(e, t)  # 영웅 성장에 맞서는 버릇 (움직임은 그대로)
 			EnemyTraitData.Kind.SYNC, EnemyTraitData.Kind.KITE:
 				SmartMoves.tick(e, t)
+			EnemyTraitData.Kind.CHAIN_EXTRA, EnemyTraitData.Kind.MARKS:
+				StageKnobs.tick(e, t)
 			EnemyTraitData.Kind.SURROUND:
 				out = SmartMoves.surround(e, out, t)
 			EnemyTraitData.Kind.SHIELD_FRONT:
