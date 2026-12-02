@@ -66,7 +66,8 @@ func _run() -> void:
 		current_scene.queue_free()
 	_clocks()
 	await _wait(5)
-	quit(0)
+	if OS.get_name() != "Android":  # 폰에서는 끝내지 않는다: PC가 done을 보고 force-stop (끝날 때 double free면 폰에 '중지됨' 창이 뜬다)
+		quit(0)
 
 
 ## 이 판의 FrameLog 파일을 판 이름으로 옮겨 적는다 (FrameLog는 최근 것만 남기므로). 반환: 파일 이름 ("" = 기록 없음).
