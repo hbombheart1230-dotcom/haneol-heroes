@@ -25,7 +25,7 @@ static func bonus_flags(e: Enemy) -> int:
 	if e.brain and e.brain.beh and e.brain.beh.guard_opens_on_attack:  # 문지기 방패: 막힌 타에 '막힘' (받는 배율과 같은 보는 방향)
 		var facing := e.attack.aim_dir if e.attack and e.attack.is_busy() else to
 		if e.brain.guarded(e.attack, facing, to):
-			f |= HitBonus.GUARD
+			f = (f & ~HitBonus.BACK) | HitBonus.GUARD  # 막힌 타는 뒤치기가 아니다 (밀려 뒷걸음질한 걸음 방향으로 잘못 뜨지 않게)
 	return f
 
 

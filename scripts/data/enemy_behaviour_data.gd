@@ -33,6 +33,8 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var hop_height: float = 70.0
 ## 플레이어 쪽에서 좌우로 비트는 최대 각도(도).
 @export var hop_swerve_deg: float = 45.0
+## 켜면 영웅 쪽이 아니라 옆으로 (뛸 때마다 좌우를 바꿈) 뛴다: 거리를 지키는 쏘는 적 (초충도 방아깨비 명궁 '뛰며 쏘기').
+@export var hop_around: bool = false
 
 @export_group("매복 (AMBUSH)")
 ## 플레이어가 이 거리 안에 오면 모습을 드러낸다. 그 전에는 흐릿하고 느리게.
