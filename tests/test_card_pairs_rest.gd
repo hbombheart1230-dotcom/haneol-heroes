@@ -12,7 +12,7 @@ const PAIRS := {
 
 
 func before_test() -> void:
-	SynergyState.level = 1  # 어려움 판으로 (짝패는 SynergyDef.min_level부터, 지금 데이터는 보통부터)
+	SynergyState.level = 1  # 짝패는 어려움부터 (SynergyDef.min_level)
 
 
 func after_test() -> void:
