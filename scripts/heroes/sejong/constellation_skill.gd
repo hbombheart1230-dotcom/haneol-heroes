@@ -14,6 +14,9 @@ extends SkillDef
 ## 화면 안으로 당길 때 별자리 모양(별 사이 간격)을 지킨다: 별마다 가장자리에 붙이지 않고, 세종 쪽으로 별자리 전체를 같은 비율로 줄인다.
 ## false면 예전처럼 별마다 가장자리에 붙임 — 세로 화면에서 별이 우두머리 위로 몰려 부르기 몫이 커지던 것 (사용자 결정 2026-12-02).
 @export var view_keep_shape: bool = false
+## 모양 지키며 줄일 때 가장 작은 비율: 세종이 화면 가장자리(벽 앞)에 서 있어도 별자리가 한 점으로 오그라들지 않게 (검토).
+## 이보다 더 줄여야 하는 별만 예전처럼 가장자리에 붙인다.
+@export_range(0.0, 1.0) var view_min_scale: float = 0.4
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
@@ -120,9 +123,10 @@ func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> 
 	var c := cam.get_screen_center_position()
 	var n := pts.size() - (1 if keep_last else 0)
 	if view_keep_shape:
-		var k := fit_scale(ctx.player.global_position, pts.slice(0, n), c - half, c + half)
+		var o := ctx.player.global_position.clamp(c - half, c + half)  # 세종이 상자 밖(벽 앞·카메라 늦음)이어도 상자 안 점을 중심으로
+		var k := maxf(fit_scale(o, pts.slice(0, n), c - half, c + half), view_min_scale)
 		for i in n:
-			pts[i] = ctx.player.global_position + (pts[i] - ctx.player.global_position) * k
+			pts[i] = o + (pts[i] - o) * k
 	for i in n:  # 남은 것(세종이 화면 가장자리에 있을 때 등)만 가장자리에
 		pts[i] = pts[i].clamp(c - half, c + half)
 	return pts

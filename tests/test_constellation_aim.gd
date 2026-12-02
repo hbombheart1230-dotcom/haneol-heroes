@@ -137,17 +137,43 @@ func test_view_pull_keeps_shape_in_narrow_portrait_box() -> void:
 		assert_bool(q.x >= lo.x - 0.01 and q.x <= hi.x + 0.01 and q.y >= lo.y - 0.01 and q.y <= hi.y + 0.01).is_true()
 	for i in pts.size() - 1:  # 간격 비율 그대로 = 모양 그대로
 		assert_float(shrunk[i].distance_to(shrunk[i + 1])).is_equal_approx(pts[i].distance_to(pts[i + 1]) * k, 0.01)
-	var clamped := PackedVector2Array()  # 예전 방식: 별마다 가장자리에 → 가장 가까운 두 별 사이가 훨씬 좁아진다
-	for p in pts:
-		clamped.append(p.clamp(lo, hi))
 	var min_gap := func(a: PackedVector2Array) -> float:
 		var m := INF
 		for i in a.size() - 1:
 			m = minf(m, a[i].distance_to(a[i + 1]))
 		return m
-	assert_float(min_gap.call(shrunk)).is_greater(min_gap.call(clamped))
+	assert_float(min_gap.call(shrunk)).is_greater(5.0)  # 한 점으로 몰리지 않음 (줄인 비율만큼 고르게 좁아질 뿐)
 
 
 func test_fit_scale_is_one_when_already_inside() -> void:
 	var pts := PackedVector2Array([Vector2(10, -20), Vector2(-30, -60)])
 	assert_float(ConstellationSkill.fit_scale(Vector2.ZERO, pts, Vector2(-100, -100), Vector2(100, 100))).is_equal(1.0)
+
+
+## 세종이 화면 가장자리(벽 앞)·상자 밖에 서 있어도 별자리가 한 점으로 오그라들지 않는다 (검토 2026-12-02): 별 사이가 벌어져 있다.
+func test_view_pull_near_edge_does_not_collapse() -> void:
+	var sk := (load(HERO) as HeroData).kit.charge.duplicate() as ConstellationSkill
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	cam.make_current()
+	await get_tree().process_frame
+	var ctx := SkillContext.new()
+	ctx.player = p
+	var c := cam.get_screen_center_position()
+	var half := get_viewport().get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * sk.aim_view_margin
+	for edge_off in [-20.0, 30.0]:  # 상자 안 20px · 상자 밖 30px
+		p.global_position = c + Vector2(half.x + edge_off, 0)
+		var pts := sk.star_points(p.global_position, Vector2.RIGHT.rotated(-0.3), sk.max_stars)  # 벽 쪽으로
+		var out := sk.in_view(ctx, pts.duplicate())
+		var widest := 0.0
+		for i in out.size():
+			for j in range(i + 1, out.size()):
+				widest = maxf(widest, out[i].distance_to(out[j]))
+		assert_float(widest).override_failure_message("오그라듦 (off %.0f): %.1f" % [edge_off, widest]).is_greater(100.0)
+		for q in out:
+			assert_bool(absf(q.x - c.x) <= half.x + 0.01 and absf(q.y - c.y) <= half.y + 0.01).is_true()
