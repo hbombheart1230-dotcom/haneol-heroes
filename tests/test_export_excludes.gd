@@ -56,3 +56,38 @@ func test_excluded_images_are_not_referenced_by_the_game() -> void:
 	assert_array(hits).override_failure_message(
 		"내보내기에서 빠진 그림을 게임이 씁니다. export_presets.cfg 제외 목록에서 지우세요: %s" % ", ".join(hits)
 	).is_empty()
+
+
+## docs/ (연구 그림 docs/research/img 등)는 게임이 안 쓴다 — 시험판 12 APK에 1.2MB가 들어가 있었다 (2026-12-02, 사용자 OK: 손해 없는 크기 줄이기).
+func test_docs_are_excluded_and_unused() -> void:
+	var text := FileAccess.get_file_as_string(PRESETS)
+	var n := 0
+	for line in text.split("\n"):
+		if line.begins_with("exclude_filter="):
+			n += 1
+			assert_str(line).contains("docs/*")
+	assert_int(n).is_equal(2)  # Android 시험 APK·Play AAB 둘 다
+	var refs := PackedStringArray()  # docs 아래 가져온 것의 경로·uid
+	_collect_docs("res://docs", refs)
+	var sources := PackedStringArray()
+	for d in SCAN_DIRS:
+		_collect(d, sources)
+	var hits := PackedStringArray()
+	for src in sources:
+		var body := FileAccess.get_file_as_string(src)
+		if body.contains("res://docs/"):
+			hits.append(src)
+			continue
+		for r in refs:
+			if body.contains(r):
+				hits.append("%s -> %s" % [src, r])
+	assert_array(hits).override_failure_message("게임이 docs/ 아래 것을 씁니다 (내보내기에서 빠짐): %s" % ", ".join(hits)).is_empty()
+
+
+func _collect_docs(dir: String, into: PackedStringArray) -> void:
+	for f in DirAccess.get_files_at(dir):
+		var id := ResourceLoader.get_resource_uid(dir.path_join(f))
+		if id != ResourceUID.INVALID_ID:
+			into.append(ResourceUID.id_to_text(id))
+	for d in DirAccess.get_directories_at(dir):
+		_collect_docs(dir.path_join(d), into)
