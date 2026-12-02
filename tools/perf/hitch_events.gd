@@ -8,6 +8,7 @@ extends SceneTree
 ##   F <프레임> <ms> draw <그리기 호출> prim <도형 수> nodes <노드 수> add <새 노드> rem <지운 노드> proc <ms> phys <ms> ev <사건;...>
 ##   사건: L:<경로> = 판 시작 때 없던 자원을 새로 불러옴 (load), S:<셰이더 또는 혼합> = 처음 쓰이는 셰이더·혼합 방식 (짐작: 파이프라인 첫 컴파일)
 ##   EVENT_PHASE <이름> <프레임>: 물결·우두머리 등 장면 표시
+##   --attr=<호출 수>: 그리기 호출이 그 수 이상인 프레임에서 트리를 멈추고 묶음(위 자식·효과 층·클래스)을 하나씩 숨겨 어느 묶음이 몇 호출을 내는지 ATTR 줄로 (최대 4번)
 ## 분석: python tools/perf/hitch_events_report.py <로그>
 
 const LOAD_DIRS := ["res://assets", "res://data", "res://scenes", "res://scripts", "res://shaders"]
@@ -31,6 +32,9 @@ func _run() -> void:
 	var stage := StringName(pos[0] if pos.size() > 0 else "hansan_1592")
 	var hero := StringName(pos[1] if pos.size() > 1 else "yi_sun_sin")
 	var mass_every := _opt(args, "--mass=", 12.0)
+	var attr_thr := int(_opt(args, "--attr=", 0.0))
+	var last_attr := -9999
+	var attr_n := 0
 	var max_sec := _opt(args, "--max=", 420.0)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	ShotStage.skip_menus(stage, hero)
@@ -110,6 +114,11 @@ func _run() -> void:
 			";".join(ev) if not ev.is_empty() else "-"])
 		_adds = 0
 		_rems = 0
+		var dnow := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+		if attr_thr > 0 and dnow >= attr_thr and _frame_no - last_attr > 400 and attr_n < 4:
+			last_attr = _frame_no
+			attr_n += 1
+			await _attribute(dnow)
 		if boss_t > 0.0 and _now() - boss_t > 45.0:
 			break
 	print("END frames %d" % _frame_no)
@@ -117,6 +126,67 @@ func _run() -> void:
 
 
 var _frame_no := 0
+const CLASSES := ["CPUParticles2D", "GPUParticles2D", "Line2D", "Polygon2D", "Label", "Sprite2D", "AnimatedSprite2D", "MeshInstance2D", "TextureRect", "Control"]
+
+
+func _draws() -> int:
+	return int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+
+
+func _two() -> void:
+	await process_frame
+	await process_frame
+
+
+## 트리를 멈추고 묶음을 하나씩 숨겨 두 프레임 뒤 줄어든 호출 수 = 그 묶음이 낸 호출 수.
+func _attribute(now: int) -> void:
+	paused = true
+	await _two()
+	var full := _draws()
+	var line := "ATTR frame %d now %d full %d |" % [_frame_no, now, full]
+	for c in main.get_children():
+		line += await _probe([c], "top:" + c.name, full)
+		for cc in c.get_children():
+			if cc.get_child_count() > 8:
+				line += await _probe([cc], "sub:%s/%s(%d)" % [c.name, cc.name, cc.get_child_count()], full)
+	var fx := main.get_node_or_null("FxLayer")
+	if fx:
+		for c in fx.get_children():
+			line += await _probe([c], "fx:%s(%d)" % [c.name, c.get_child_count()], full)
+	for cls in CLASSES:
+		var arr: Array = []
+		for nd in main.find_children("*", cls, true, false):
+			if (nd as CanvasItem).visible:
+				arr.append(nd)
+		if not arr.is_empty():
+			line += await _probe(arr, "%s(%d)" % [cls, arr.size()], full)
+	var groups := {}
+	for nd in main.find_children("*", "CanvasItem", true, false):
+		var sc: Script = nd.get_script()
+		var k: String = String(sc.get_global_name()) if sc else ""
+		if k != "" and (nd as CanvasItem).visible:
+			if not groups.has(k):
+				groups[k] = []
+			groups[k].append(nd)
+	for k in groups:
+		if (groups[k] as Array).size() >= 2:
+			line += await _probe(groups[k], "cls:%s(%d)" % [k, (groups[k] as Array).size()], full)
+	print(line)
+	paused = false
+
+
+func _probe(nodes: Array, label: String, full: int) -> String:
+	var was: Array[bool] = []
+	for n in nodes:
+		was.append((n as CanvasItem).visible if n is CanvasItem else false)
+		if n is CanvasItem:
+			(n as CanvasItem).visible = false
+	await _two()
+	var d := _draws()
+	for i in nodes.size():
+		if nodes[i] is CanvasItem:
+			(nodes[i] as CanvasItem).visible = was[i]
+	return "" if full - d < 4 else " %s=%d" % [label, full - d]
 
 
 func _opt(args: Array, key: String, d: float) -> float:
