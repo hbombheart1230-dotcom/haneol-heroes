@@ -9,3 +9,5 @@ strike_push = 160.0
 strike_extra_charge = 1
 strike_end_lag = 0.15
 strike_sfx = &"w_brush"
+back_hop_height = 28.0
+back_fallback = &"idle"

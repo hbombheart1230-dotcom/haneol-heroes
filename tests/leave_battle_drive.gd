@@ -49,6 +49,7 @@ func _start_run(tutorial: bool) -> Node:
 	GameSettings.tutorial_done = not tutorial
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.coach_seen = true  # 조작 안내 화면(코치마크)이 판 시작 검사를 막지 않게 (장면을 다시 읽어도 파일에서 켜진 채로)
+	GameSettings.lesson_heroes = PackedStringArray()  # 앞에서 진 판의 '지난 판의 가르침' 패 화면이 판 시작 검사를 막지 않게
 	GameSettings.save_settings()
 	var m := _main()
 	await _tap(m.stage_select.card_rect(0).get_center())

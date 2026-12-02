@@ -7,7 +7,6 @@ var feel: CombatFeelData
 var _b: InkBurstData
 ## 종이 조각 그리기용 꼭짓점 버퍼 (매 프레임 새 배열을 만들지 않게).
 var _quad := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
-var _outline := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 const PAPER_SHAPE := [Vector2(-1.0, -0.6), Vector2(0.8, -0.8), Vector2(1.0, 0.5), Vector2(-0.6, 0.7)]
 ## {flight, tex, scale, offset, tint, t, style, finisher}
 var _corpses: Array[Dictionary] = []
@@ -99,6 +98,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 지금 있는 시체·방울·조각 수 (FrameLog).
+func record_count() -> int:
+	return _corpses.size() + _drops.size() + _bits.size()
+
+
 ## 시간 진행 (테스트에서 직접 부른다). 배열을 새로 만들지 않고 제자리에서 지운다 (모바일 GC 부담 줄이기).
 func step(delta: float) -> void:
 	var i := _corpses.size() - 1
@@ -171,11 +175,10 @@ func _draw() -> void:
 				var rot := float(b["rot"])
 				for i in 4:
 					_quad[i] = (b["pos"] as Vector2) + (PAPER_SHAPE[i] as Vector2).rotated(rot) * r
-					_outline[i] = _quad[i]
-				_outline[4] = _quad[0]
 				_ib.quad(_quad, Color(Ink.PAPER, 1.0 - k))
-				_ib.flush(self)  # 선 앞
-				draw_polyline(_outline, Color(Ink.INK, _b.paper_edge_alpha * (1.0 - k)), _b.paper_edge_width)
+				var edge := Color(Ink.INK, _b.paper_edge_alpha * (1.0 - k))
+				for i in 4:  # 테두리: 네 변을 붓 획으로 (같은 묶음이라 그리는 횟수가 늘지 않는다)
+					_ib.stroke(_quad[i], _quad[(i + 1) % 4], _b.paper_edge_width * 2.2, edge)
 			"ring":
 				_ib.flush(self)  # 선 앞
 				Ink.ring(self, b["pos"], float(b["r"]) * lerpf(_b.ring_start_scale, 1.0, k),

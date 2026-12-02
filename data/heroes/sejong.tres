@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/sejong.tres" id="charge_steps"]
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
@@ -54,6 +55,8 @@ ranged_range = 600.0
 manual_aim_far = 1100.0
 aim_back_penalty = 1.5
 throw_face_time = 0.3
+skill_face_time = 0.3
+face_turn_speed = 900.0
 throw_move_mult = 0.75
 throw_while_moving = true
 ranged_damage = 12
@@ -166,6 +169,9 @@ reach = 525.0
 spread_degrees = 100.0
 aim_body_reach = 1.0
 aim_view_margin = 70.0
+view_keep_shape = false
+view_drop_outside = true
+view_min_scale = 0.4
 line_width = 62.0
 cast_lead = 0.12
 
@@ -209,6 +215,7 @@ full_charge_time = 1.1
 
 [resource]
 script = ExtResource("1_hero")
+voice = ExtResource("vo_voice")
 id = &"sejong"
 impact_style = 3
 story = ExtResource("story")

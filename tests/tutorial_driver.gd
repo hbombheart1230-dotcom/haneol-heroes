@@ -165,6 +165,10 @@ func act(ev: StringName) -> void:
 			await seconds(0.5)
 
 
+## 읽힐 시간을 기다리는 최대 벽시계 시간(초). 느린 PC는 게임 시간이 느리게 흘러 몇 초 더 걸린다.
+const HELD_LIMIT := 30.0
+
+
 ## 처음부터 끝까지. 반환: 막힌 단계 event (다 되면 &"").
 func play_all(max_tries: int = 6) -> StringName:
 	var run: TutorialProgress = main.tutorial_director.run
@@ -174,12 +178,37 @@ func play_all(max_tries: int = 6) -> StringName:
 		var i := run.index
 		tries = 0
 		while run.index == i and not run.is_done() and tries < max_tries:
+			if run.held():  # 해냈고 안내 글이 읽힐 시간(min_show, 게임 시간)을 기다리는 중: 시도 횟수에 넣지 않는다
+				var until := _now() + HELD_LIMIT
+				while run.held() and run.index == i and _now() < until:
+					await frames(1)
+				if run.held():
+					break  # 끝내 안 넘어가면 막힌 것
+				continue
 			await act(s.event)
 			tries += 1
 		log.append([String(s.event), snappedf(_now() - start, 0.1), tries])
 		if run.index == i and not run.is_done():
 			return s.event
 	return &""
+
+
+## 막혔을 때 남길 진단 한 줄 (시험이 가끔 흔들리는 까닭을 로그로 가르려고): 마지막 튕김 판정, 내닫기 기술이 준비됐는지,
+## 연습 상대와의 거리, 영웅이 내닫는 중인지, 내닫기 칸 수, 한 번에 걸린 물리 프레임 시간.
+func diagnose() -> String:
+	var parts: PackedStringArray = []
+	parts.append("튕김 판정 %s" % [tc.touch_input.last_check])
+	var caster: SkillCaster = tc.skill_caster
+	if caster:
+		parts.append("내닫기 기술 준비 %s" % [caster.is_ready(SkillCaster.Slot.DASH)])
+	var p: Player = main.player
+	if p and is_instance_valid(p):
+		parts.append("내닫는 중 %s 내닫기 칸 %s" % [p.is_dashing(), p.dash.charges])
+		var e: Enemy = main.tutorial_director.sparring.enemy
+		if e and is_instance_valid(e):
+			parts.append("연습 상대 거리 %.0f" % p.global_position.distance_to(e.global_position))
+	parts.append("프레임당 %.0fms" % (1000.0 * suite.get_process_delta_time()))
+	return " | ".join(parts)
 
 
 ## 단계를 차례로 알려 ev 단계까지 건너간다 (판정 없이, 단위 테스트용).

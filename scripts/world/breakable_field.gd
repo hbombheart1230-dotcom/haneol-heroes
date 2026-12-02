@@ -174,12 +174,12 @@ func _draw_potion(p: Vector2, age: float) -> void:
 	var base := Transform2D(0.0, Vector2.ONE * POTION_SCALE, 0.0, p + Vector2(0, sin(_t * 3.0 + p.x) * 4.0))
 	draw_set_transform_matrix(base)
 	var bowl := Color(0.95, 0.94, 0.88)
-	draw_colored_polygon(PackedVector2Array([Vector2(-20, -2), Vector2(20, -2), Vector2(12, 14), Vector2(-12, 14)]), bowl)
-	draw_polyline(PackedVector2Array([Vector2(-20, -2), Vector2(-12, 14), Vector2(12, 14), Vector2(20, -2)]), Ink.INK, 2.0)
+	Ink.blob(self, Vector2(0, 5), 19.0, Ink.INK, 2.0, 0.05, 0.62)  # 사발 몸: 붓으로 찍은 먹 테 위에 흰 덩어리
+	Ink.blob(self, Vector2(0, 4), 17.0, bowl, 2.0, 0.05, 0.62)
 	draw_set_transform_matrix(base * Transform2D(0.0, Vector2(1.0, 0.35), 0.0, Vector2(0, -2)))
-	draw_circle(Vector2.ZERO, 20.0, bowl)
-	draw_circle(Vector2.ZERO, 16.0, Color(0.35, 0.12, 0.06))
-	draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 24, Ink.INK, 2.0)
+	Ink.blob(self, Vector2.ZERO, 22.5, Ink.INK, 1.0, 0.04)  # 사발 입 먹 테 (고리 그림은 눌리면 너무 가늘다)
+	Ink.blob(self, Vector2.ZERO, 19.5, bowl, 1.0, 0.04)
+	Ink.blob(self, Vector2.ZERO, 15.0, Color(0.35, 0.12, 0.06), 4.0, 0.1)
 	draw_set_transform_matrix(base)
 	for k in 2:
 		var x := -6.0 + k * 12.0

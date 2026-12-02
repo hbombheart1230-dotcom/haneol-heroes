@@ -2,17 +2,25 @@ class_name RangedTelegraph
 extends RefCounted
 ## 원거리(사격) 예고 그리기 (EnemyArt가 부른다): 가늘고 날렵한 인주 획(양 끝이 가늘어지는 Ink.stroke)은 그대로 두고
 ## 바닥에서 뜨게만 한다 — 불투명하게, 아주 얇은 먹 그림자와 밝은 속심, 쏘기 직전 팽팽해졌다 번쩍.
+## 붓 획 그림(RangedTelegraphData.brush_art, 근접 예고 테와 같은 ink_edge)이 있으면 획마다 마른 붓 토막 띠: 굵기가 출렁이고
+## 군데군데 끊긴다 (근접 예고 붓 테와 같은 값 TelegraphStyleData, 곧은 도형 선 대신 — 그림 검사 12-02). 모두 한 그림이라 묶음 하나 그대로.
 ## 모양(RangedTelegraphData.style): 0 또렷한 획 / 1 쏘는 쪽에서 과녁으로 그어지는 획 / 2 또렷한 획 + 맞는 폭을 끝에만.
 ## 수치는 RangedTelegraphData. c는 적과 같은 좌표계. 화면 밖 사수는 획이 화면 가장자리에서 들어오는 것으로 충분하다.
 
 
 static var _one := InkBatch.new()
+const MAX_SEGS := 24
 
 
 ## 적 하나의 예고를 c에 (InkBatch 하나 = 그리기 호출 하나). 전장 층(RangedTelegraphLayer)이 맡으면 그쪽이 모아 그린다.
 static func draw(e: Enemy, c: CanvasItem, k: float, flash: bool) -> void:
 	paint(e, _one, Vector2.ZERO, k, flash, 1)
-	_one.flush(c)
+	_one.flush(c, art())
+
+
+## 묶음을 그릴 그림 (flush(canvas, art())). 비면 도형 획.
+static func art() -> Texture2D:
+	return RangedTelegraphData.default().brush_art
 
 
 ## 예고 획을 b에 모은다. at = 그릴 층에서 사수 자리, crowd = 지금 한꺼번에 예고 중인 사수 수 (VolleyFeelData 붐빔 모양).
@@ -37,9 +45,49 @@ static func paint(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool, cro
 	var shadow := Color(Ink.INK, d.shadow_alpha * sm)
 	var seal := TelegraphStyleData.default().seal()  # 그림새에 따라 쨍한/탁한 인주 (근접 예고와 한 식구)
 	var main := Color(seal.lightened(0.45), 1.0) if flash else Color(seal, lerpf(d.alpha_from, d.alpha_to, k) * am)
+	var seed := float(e.get_instance_id() % 997)  # 사수마다 끊김 자리가 다르게, 프레임마다는 같게
+	var gaps := TelegraphStyleData.default().gap_rate * d.brush_gap_mult * (0.3 if flash else 1.0)
 	if d.style == 2:  # 실제 맞는 폭: 과녁 쪽 끝 가까이에만 옅게 (끝이 가늘어지는 획 모양 그대로)
-		b.stroke(at + dir * full * (1.0 - d.hit_tail), at + dir * full, a.data.projectile_radius * 2.0,
+		_line(b, d, seed, gaps, at + dir * full * (1.0 - d.hit_tail), at + dir * full, a.data.projectile_radius * 2.0,
 			Color(seal, d.hit_alpha * k * am))
-	b.stroke(at + dir * 4.0, at + end + dir * 4.0, w + d.shadow_extra * sm, shadow)
-	b.stroke(at, at + end, w, main)
-	b.stroke(at, at + end, d.core_width * wm, Color(Ink.PAPER, d.core_alpha * am * (1.5 if flash else 1.0)))
+	_line(b, d, seed, gaps, at + dir * 4.0, at + end + dir * 4.0, w + d.shadow_extra * sm, shadow)
+	_line(b, d, seed, gaps, at, at + end, w, main)
+	_line(b, d, seed, 0.0, at, at + end, d.core_width * wm, Color(Ink.PAPER, d.core_alpha * am * (1.5 if flash else 1.0)))
+
+
+## 획 하나: 그림이 있으면 a→z 마른 붓 토막 띠 (근접 붓 테 TelegraphPaint._ribbon과 같은 출렁임·끝 가늘어짐, gaps 비율만큼 끊김),
+## 없으면 예전 도형 획. 토막은 사수 쪽에서 brush_seg_px 간격으로 고정 (그어지며 길어져도 끊김 자리가 그대로, 검토 2bab6fbd),
+## 많아야 MAX_SEGS개 (사수 여럿이 함께 겨눠도 스크립트 시간이 작게). 그림 가로 좌표는 사수에서의 거리 / (간격 × MAX_SEGS).
+static func _line(b: InkBatch, d: RangedTelegraphData, seed: float, gaps: float, a: Vector2, z: Vector2, w: float, col: Color) -> void:
+	if d.brush_art == null:
+		b.stroke(a, z, w, col)
+		return
+	var len := a.distance_to(z)
+	if len < 0.1:  # 그어지기 시작 (모양 1의 처음)
+		return
+	var st := TelegraphStyleData.default()
+	var pitch := maxf(d.brush_seg_px, 1.0)
+	var n := mini(ceili(len / pitch), MAX_SEGS)
+	var span := pitch * MAX_SEGS
+	var dir := (z - a) / len
+	var nrm := dir.orthogonal()
+	var cols := PackedColorArray([col, col, col, col])
+	for j in n:
+		if gaps > 0.0 and TelegraphPaint._wave(j, seed + 31.0, 0.33) < gaps:
+			continue
+		var s0 := j * pitch
+		var s1 := minf((j + 1) * pitch, len)
+		var h0 := _half(w * d.brush_width_mult, s0 / len, j, seed, st)
+		var h1 := _half(w * d.brush_width_mult, s1 / len, j + 1, seed, st)
+		var p0 := a + dir * s0
+		var p1 := a + dir * s1
+		var u0 := s0 / span
+		var u1 := s1 / span
+		b.tex_quad(PackedVector2Array([p0 - nrm * h0, p1 - nrm * h1, p1 + nrm * h1, p0 + nrm * h0]), cols,
+			PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]))
+
+
+## 마디 굵기의 반: 붓을 대고 떼는 끝은 가늘게, 가운데는 출렁 (TelegraphPaint._ribbon과 같은 식).
+static func _half(w: float, t: float, i: int, seed: float, st: TelegraphStyleData) -> float:
+	var taper := minf(1.0, minf(t, 1.0 - t) * 4.0 + 0.25)
+	return w * taper * (1.0 - st.brush_jitter * 0.5 + st.brush_jitter * TelegraphPaint._wave(i, seed, 0.5)) * 0.5

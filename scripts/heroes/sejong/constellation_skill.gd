@@ -11,6 +11,16 @@ extends SkillDef
 @export var aim_body_reach: float = 0.0
 ## 0 이상이면 별들을 화면(카메라에 보이는 곳) 안쪽 이만큼(px) 안으로 당긴다 (넓게 퍼져도 화면 밖으로 나가지 않게). 음수면 안 당김.
 @export var aim_view_margin: float = -1.0
+## 화면 안으로 당길 때 별자리 모양(별 사이 간격)을 지킨다: 별마다 가장자리에 붙이지 않고, 세종 쪽으로 별자리 전체를 같은 비율로 줄인다.
+## false면 예전처럼 별마다 가장자리에 붙임 — 세로 화면에서 별이 우두머리 위로 몰려 부르기 몫이 커지던 것 (사용자 결정 2026-12-02).
+@export var view_keep_shape: bool = false
+## 모양 지키며 줄일 때 가장 작은 비율: 세종이 화면 가장자리(벽 앞)에 서 있어도 별자리가 한 점으로 오그라들지 않게 (검토).
+## 이보다 더 줄여야 하는 별만 예전처럼 가장자리에 붙인다.
+@export_range(0.0, 1.0) var view_min_scale: float = 0.4
+## true면 화면 상자 밖 별은 당기지 않고 버린다 (가장자리에 붙인 별이 세로 화면에서 우두머리 위로 몰려 부르기 몫이 커지던 것,
+## 메인 결정 2026-12-02). 겨눈 마지막 별(keep_last)은 그대로, 다 버려지면 세종에 가장 가까운 별 하나를 가장자리에 남긴다.
+## 마지막 별이 버려지면 다 모은 큰 별도 없다 (부르기는 겨눈 적이 없어 마지막 별이 화면 밖일 수 있다).
+@export var view_drop_outside: bool = false
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
@@ -101,7 +111,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			dir = to.normalized()
 			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
 	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45)  # 가운데 별은 가까워도 reach의 0.45 이상
-	var run := StarChainRun.new(self, ctx, in_view(ctx, pts, far > 0.0), _is_full(charge), charge)
+	var last := pts[pts.size() - 1]
+	var shown := in_view(ctx, pts, far > 0.0)
+	# 버림: 큰 별(다 모은 마지막 별)이 화면 밖이라 버려졌으면 큰 별도 없다 (남은 별에 옮겨 박지 않음 — 부르기에서 우두머리 위로 몰림)
+	var core := not view_drop_outside or shown[shown.size() - 1] == last
+	var run := StarChainRun.new(self, ctx, shown, _is_full(charge) and core, charge)
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
 
@@ -113,11 +127,45 @@ func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> 
 	var cam := vp.get_camera_2d() if vp else null
 	if aim_view_margin < 0.0 or cam == null:
 		return pts
-	var half := vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin
+	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
 	var c := cam.get_screen_center_position()
-	for i in pts.size() - (1 if keep_last else 0):
-		pts[i] = pts[i].clamp(c - half.maxf(0.0), c + half.maxf(0.0))
+	var n := pts.size() - (1 if keep_last else 0)
+	if view_drop_outside:
+		return drop_outside(pts, n, c - half, c + half)
+	if view_keep_shape:
+		var o := ctx.player.global_position.clamp(c - half, c + half)  # 세종이 상자 밖(벽 앞·카메라 늦음)이어도 상자 안 점을 중심으로
+		var k := maxf(fit_scale(o, pts.slice(0, n), c - half, c + half), view_min_scale)
+		for i in n:
+			pts[i] = o + (pts[i] - o) * k
+	for i in n:  # 남은 것(세종이 화면 가장자리에 있을 때 등)만 가장자리에
+		pts[i] = pts[i].clamp(c - half, c + half)
 	return pts
+
+
+## 앞 n개 중 [lo, hi] 상자 밖 별을 뺀다 (n 뒤 별은 그대로). 앞 n개가 다 빠지면 첫 별을 상자 가장자리로 당겨 하나 남긴다.
+static func drop_outside(pts: PackedVector2Array, n: int, lo: Vector2, hi: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in n:
+		if pts[i] == pts[i].clamp(lo, hi):
+			out.append(pts[i])
+	if out.is_empty() and n > 0:
+		out.append(pts[0].clamp(lo, hi))
+	for i in range(n, pts.size()):
+		out.append(pts[i])
+	return out
+
+
+## origin에서 pts로 뻗은 별자리를 같은 비율 k(0~1)로 줄여 모두 [lo, hi] 상자 안에 들게 하는 가장 큰 k.
+static func fit_scale(origin: Vector2, pts: PackedVector2Array, lo: Vector2, hi: Vector2) -> float:
+	var k := 1.0
+	for p in pts:
+		var v := p - origin
+		for ax in 2:
+			if v[ax] > 0.001:
+				k = minf(k, (hi[ax] - origin[ax]) / v[ax])
+			elif v[ax] < -0.001:
+				k = minf(k, (lo[ax] - origin[ax]) / v[ax])
+	return clampf(k, 0.0, 1.0)
 
 
 func _is_full(charge: float) -> bool:

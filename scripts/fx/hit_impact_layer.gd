@@ -21,6 +21,7 @@ var _quad := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vecto
 var _next: int = 0
 var _active: int = 0
 var _glow: Node2D
+var _lite := false  ## 지금 그리는 충격이 붐빌 때의 간단한 모양인가 (_draw_one이 정한다)
 
 
 func _init(p_data: HitImpactData = null) -> void:
@@ -74,6 +75,14 @@ func _put(pos: Vector2, dir: Vector2, step: int, color: Color, style: int) -> vo
 
 func active_count() -> int:
 	return _active
+
+
+## 가장 최근 crowd_full개만 온전히, 한 번에 그 이상 떠 있으면 더 오래된 것은 간단히 (맞은 적이 많아도 호출이 늘지 않게).
+func _is_crowded(i: int) -> bool:
+	if _active <= data.crowd_full or _step[i] == SPARK:
+		return false
+	var n := _t.size()
+	return (_next - 1 - i + n) % n >= data.crowd_full
 
 
 func _life(i: int) -> float:
@@ -137,6 +146,9 @@ func _draw_one(i: int) -> void:
 	var core := HitImpactData.at_f(data.core_radius, s, 24.0)
 	var style := _style[i]  # 영웅별 모양은 1·2타부터 (3타는 같은 모양이 더 굵고 크다)
 	var n := HitImpactData.at_i(data.streak_count, s, 5)
+	_lite = _is_crowded(i)  # 한 번에 많이 맞을 때 오래된 충격은 간단히 (그리기 호출 급증 상한, 2026-12-02)
+	if _lite:
+		n = mini(n, data.crowd_streaks)
 	if style == Style.THUNDER:  # 번개는 이어진 줄기 한두 가닥 (3타 셋)
 		n = mini(n, 3 if s >= 3 else 2)
 	var length := HitImpactData.at_f(data.streak_length, s, 40.0) * (0.55 + 0.45 * sqrt(k))
@@ -170,12 +182,14 @@ func _draw_one(i: int) -> void:
 				_brush(from, to, thick, col, ink, fade)
 		if s >= 3:
 			_draw_bits(style, to, v, w, fade, j)
-	_draw_drops(i, p, d, w, fade, col)
+	if not _lite:
+		_draw_drops(i, p, d, w, fade, col)
 	# 고리 (먹 + 영웅색)와 밝은 심
 	var ring_r := core * (1.0 + (data.ring_mult - 1.0) * k)
-	_b.flush(self)  # 그림 쓰는 고리 앞: 차례 그대로
-	InkPaint.ring(self, p, ring_r + 1.0, Color(data.ink_color, 0.5 * fade))  # 붓 고리: 먹 테 위에 영웅색
-	InkPaint.ring(self, p, ring_r, Color(col, 0.75 * fade))
+	if not _lite:
+		_b.flush(self)  # 그림 쓰는 고리 앞: 차례 그대로
+		InkPaint.ring(self, p, ring_r + 1.0, Color(data.ink_color, 0.5 * fade))  # 붓 고리: 먹 테 위에 영웅색
+		InkPaint.ring(self, p, ring_r, Color(col, 0.75 * fade))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
 	if ck < 1.0:
 		_b.circle(p, core * (1.0 - 0.6 * ck), Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck))
@@ -191,7 +205,8 @@ func _brush(from: Vector2, to: Vector2, thick: float, col: Color, ink: Color, fa
 	var ob := data.outline * 2.0
 	draw_set_transform(from, (to - from).angle(), Vector2.ONE)
 	var sg := -1.0 if flip else 1.0
-	draw_texture_rect(tex, Rect2(-ob * 0.5, -(thick + ob) * 0.5 * sg, len + ob, (thick + ob) * sg), false, ink)
+	if not _lite:  # 먹 테는 붐비면 생략 (획 하나당 호출 둘 → 하나)
+		draw_texture_rect(tex, Rect2(-ob * 0.5, -(thick + ob) * 0.5 * sg, len + ob, (thick + ob) * sg), false, ink)
 	draw_texture_rect(tex, Rect2(0.0, -thick * 0.5 * sg, len, thick * sg), false, Color(col, minf(fade * 1.5, 1.0)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

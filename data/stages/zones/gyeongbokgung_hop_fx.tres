@@ -20,3 +20,5 @@ land_zoom_punch = 1.3
 land_zoom_in = 0.08
 zoom_back = 0.5
 land_shock_vfx = ExtResource("9_shock")
+break_sfx = PackedStringArray("slash", "mat_brush", "gugak_big")
+break_pitch = 0.9

@@ -2,9 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/glyphs.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/feel/stage_look/sejong.tres" id="stage_look"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
 
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sj")
 shape = 1
 count = 4
 aim = 0
@@ -25,3 +28,4 @@ glow_color = Color(1, 0.85, 0.4, 1)
 flicker = 0.4
 growth = true
 gold_ring = false
+stage_look = ExtResource("stage_look")

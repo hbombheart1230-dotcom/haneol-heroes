@@ -11,8 +11,8 @@ extends Resource
 @export var effect: SynergyEffect
 ## 짝 상대 하나를 이미 가졌을 때 나머지 패의 뽑기 가중치 배율 (1 = 보정 없음, 문서 권장 1.2~1.5).
 @export var partner_weight: float = 1.0
-## 이 난이도(0 보통·1 어려움·2 지옥)부터 짝이 켜지고 패 고르기에 보인다 (사용자 2026-12-02 "짝패는 어려움부터").
-@export var min_level: int = 1
+## 이 난이도(0 보통·1 어려움·2 지옥)부터 짝이 켜지고 패 고르기에 보인다. 기본 0 = 보통부터 (사용자 2026-12-02: 짝패가 잘 보이게 바뀌어), 새 짝 데이터가 빠뜨려도 보통부터.
+@export var min_level: int = 0
 
 
 ## 지금 판 난이도(SynergyState.level)에서 쓰는 짝인지.
