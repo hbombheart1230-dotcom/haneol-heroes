@@ -32,6 +32,13 @@ static func draw(e: Enemy) -> void:
 		e.draw_colored_polygon(PackedVector2Array([Vector2(2, -r * 2.6), Vector2(r * 1.6, -r * 2.2), Vector2(2, -r * 1.7)]), Ink.SEAL)
 		return
 	match id:
+		&"gyeongbok_palisade":  # 목책: 붓으로 그은 나무 말뚝 셋 (데이터 색). 창병 자리 그림(붉은 두건)이 벽에 붙던 것
+			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color
+			for k in 3:
+				var x := (k - 1) * r * 0.55
+				var top := -r * (1.7 + 0.25 * float((k + int(seed)) % 2))
+				Ink.stroke(e, Vector2(x, r * 0.5), Vector2(x, top), r * 0.38, wood.darkened(0.15 * k))
+			Ink.stroke(e, Vector2(-r * 0.9, -r * 0.6), Vector2(r * 0.9, -r * 0.5), r * 0.22, Ink.INK)  # 가로 묶음
 		&"archer":
 			Ink.blob(e, Vector2(0, -r * 0.3), r * 0.85, body, seed, 0.2, 1.1)
 			var bow := Vector2(0, -r * 0.4) + to_target * r * 0.9
