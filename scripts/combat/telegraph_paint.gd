@@ -117,8 +117,12 @@ static func _fill(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, ang
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
-		var pts := _sector(Vector2.ZERO, 0.0, b, a) if kind == Rim.CONE \
-			else PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b)])
+		var pts: PackedVector2Array
+		if kind == Rim.CONE:
+			pts = _sector(Vector2.ZERO, 0.0, b, a)
+		else:
+			pts = _band_pts(a, b, TelegraphStyleData.default().seg_px)
+			pts.remove_at(pts.size() - 1)  # 닫는 점은 첫 점과 같다 (채움 삼각분할용)
 		e = [pts, _grain_uvs(pts)]
 		_cache[key] = e
 	c.draw_set_transform(at, angle, scale)
@@ -141,7 +145,29 @@ static func _rim_pts(kind: Rim, a: float, b: float, s: TelegraphStyleData) -> Pa
 			full.append(Vector2.ZERO)
 			return _dense(full, s.seg_px)
 		_:
-			return _dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), s.seg_px)
+			return _band_pts(a, b, s.seg_px)
+
+
+## 띠의 붓 가장자리: 곧은 네모 대신 손으로 그은 듯 살짝 출렁인다 (채움·테·속심이 같은 점을 쓴다).
+## 출렁임은 min(BAND_WOBBLE, 반폭×0.12)px 안이라 판정 경계에서 그 이상 벗어나지 않는다. 모서리는 그대로.
+const BAND_WOBBLE := 3.5
+
+
+static func _band_pts(a: float, b: float, step: float) -> PackedVector2Array:
+	var base := _dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), step * 0.5)
+	var amp := minf(BAND_WOBBLE, b * 0.12)
+	var out := PackedVector2Array()
+	for i in base.size():
+		var p := base[i]
+		var corner := (is_equal_approx(p.x, 0.0) or is_equal_approx(p.x, a)) and is_equal_approx(absf(p.y), b)
+		if not corner:
+			var w := (_wave(i, b + 3.0, 0.9) - 0.5) * 2.0 * amp
+			if is_equal_approx(absf(p.y), b):  # 긴 두 변: 위아래로
+				p.y += w
+			else:  # 두 끝: 앞뒤로
+				p.x += w
+		out.append(p)
+	return out
 
 
 ## 마른 붓 테 묶음: pts(판정 경계를 따라 촘촘한 점)를 짧은 붓 획으로. 끊김·굵기는 자리마다 고정 (프레임마다 같은 모양).
