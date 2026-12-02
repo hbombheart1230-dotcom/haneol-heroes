@@ -47,7 +47,10 @@ static func map_step_of(st: StageTheme) -> int:
 func setup_stage(st: StageTheme, s: int) -> void:
 	stage = st
 	var h: Array = HEROES.get(st.hero_hint, HEROES["순신"])
-	use_hero(hero_of(st), h[1], h[2])
+	for k in HEROES:  # 탐침 (probe/manchuria-normal만): HH_SWEEP_HERO=영웅 id면 그 영웅으로 (원정 재기)
+		if HEROES[k][0] == OS.get_environment("HH_SWEEP_HERO"):
+			h = HEROES[k]
+	use_hero("res://data/heroes/%s.tres" % h[0], h[1], h[2])
 	map_step = map_step_of(st)  # 게임 StageApply와 같은 지도 차례 (똑똑함 덤)
 	_before = suite.get_children()
 	await setup(null, s)

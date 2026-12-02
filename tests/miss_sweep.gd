@@ -41,7 +41,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 	var died: Array = []
 	var taken := 0
 	for s in LadderRun.ALL_SEEDS.slice(seed_from, seed_from + seed_count):
-		var r: Dictionary = await LadderRun.run(suite, s, miss, level, false, 0, false)
+		var r: Dictionary = await LadderRun.run(suite, s, miss, level, OS.get_environment("HH_SWEEP_AWAY") == "1", 0, false)
 		wins += 1 if r["won"] else 0
 		taken += LadderRun.taken(r)
 		print("[miss-run] %s miss %.0f%% seed %d: %s total %.0fs, boss %.0fs, mem %.0f MB" % [stage, miss * 100.0, s,  # 한산 종료 143 추적
@@ -80,7 +80,7 @@ static func report(stage: String) -> void:
 	for p in POINTS:
 		wr.append(got.get(p, 0.0))
 		curve.append("%.0f:%.0f%%" % [p * 100.0, float(got.get(p, 0.0)) * 100.0])
-	print("[miss50] %s %s: %s | curve %s | seeds %d from %d, %s bot%s, grow %s" % [stage, LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
+	print("[miss50] %s%s %s: %s | curve %s | seeds %d from %d, %s bot%s, grow %s" % [stage, (" " + OS.get_environment("HH_SWEEP_HERO") + (" away" if OS.get_environment("HH_SWEEP_AWAY") == "1" else "")) if OS.get_environment("HH_SWEEP_HERO") != "" else "", LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
 		", ".join(curve), seed_count, seed_from, "skilled" if SimSkilled.on else "plain", " learned" if learned else "", str(LadderRun.GROW)])
 
 
