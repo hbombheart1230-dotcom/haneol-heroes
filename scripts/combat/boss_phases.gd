@@ -77,6 +77,9 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	if stg:
 		stg.on_phase(ph)  # 한 박자 쉬고 강화 → 부하 (BossFeelData)
+		var pm := e.data.boss_feel.phase_mids_by_mode if e.data and e.data.boss_feel else PackedInt32Array()
+		if sp and not pm.is_empty():  # 단계 넘김마다 중간 우두머리 (지옥 손잡이, 기본 꺼짐)
+			BossFrenzyRoar.queue_mids(e, pm[clampi(sp.difficulty_mode, 0, pm.size() - 1)])
 	elif sp:
 		for i in ph.summon.size():
 			var off := Vector2.from_angle(TAU * i / maxf(ph.summon.size(), 1)) * (e.body_radius * e.size_mult + 120.0)

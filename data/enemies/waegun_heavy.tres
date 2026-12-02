@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/enemies/weight/heavy.tres" id="hit_weight"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hansan_shield.tres" id="trait_hansan_shield"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_dash_end.tres" id="g_growth_dash_end"]
 
 [sub_resource type="Resource" id="Attack_heavy_slam"]
 script = ExtResource("2_attack")
@@ -50,4 +51,4 @@ ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.25
 reach_px = 15.0
 ; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
-traits = Array[ExtResource("trait_script")]([ExtResource("trait_hansan_shield")])
+traits = Array[ExtResource("trait_script")]([ExtResource("trait_hansan_shield"), ExtResource("g_growth_dash_end")])

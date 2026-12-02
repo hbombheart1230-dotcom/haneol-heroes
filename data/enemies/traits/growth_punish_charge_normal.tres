@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"growth_punish_charge_normal"
+kind = 4
+label = "노려 쏘기"
+min_level = 2
+normal_from_wave = 5
+punish_wait = 0.25

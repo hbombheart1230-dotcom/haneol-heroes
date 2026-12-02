@@ -58,6 +58,10 @@ extends Resource
 ## (어려움·지옥 값은 아직 보통과 같게 둔 자리값 — 보통이 잡힌 뒤 정함, build/plan/boss_frenzy_summons_by_level.md. 0으로 두면 보통보다 쉬워진다).
 ## 정예 수 elite_by_level은 똑똑함 단계(difficulty_level), 이것은 난이도(difficulty_mode)로 고른다 — 어려움·지옥 때 하나로 맞출 것. 묶음 배열 기본값은 비워 둔다.
 @export var mid_by_level: PackedInt32Array = PackedInt32Array()
+## 외침 뒤 체력이 mid_next_hp 아래로 내려가면 중간 우두머리를 이만큼 더 (난이도 difficulty_mode마다, 한 번). 비면 꺼짐 (기본).
+## 막는 영웅 성장: 개수·범위 (hard_hell_plan 3장 '어려움 체력 50%에서 중간 1 더').
+@export var mid_next_by_level: PackedInt32Array = PackedInt32Array()
+@export var mid_next_hp: float = 0.5
 ## 어려움 이상 (난이도 단계 1+) 광폭 중 부르기 간격 (0이면 summon_every 그대로).
 @export var summon_every_hard: float = 0.0
 @export_group("또렷이 (사용자 시험판 11 \"광폭인지 뭔지 하나도 안 보여. 소리로도 알려 주고 보스 피통에도 표시를 확실하게\")")

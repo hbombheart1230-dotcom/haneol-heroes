@@ -1,0 +1,64 @@
+class_name SmartMoves
+extends RefCounted
+## 어려움·지옥 손잡이 셋 (EnemyTraitData SYNC·KITE·SURROUND, build/plan/hard_hell_plan.md 1장). EnemyTraits.adjust가 공격 중이 아닐 때 부른다.
+## 수치는 그대로 — 언제 겨누고 어디로 걷는지만. 켬은 성질 데이터(min_level·hell_only)로, 붙이지 않으면 꺼짐 (기본).
+
+## 에워싸기: 제 칸 방향에서 이만큼(도) 안이면 제 쪽에 온 것으로.
+const SLOT_ARC := 25.0
+
+
+static func tick(e: Enemy, t: EnemyTraitData) -> void:
+	var p := e.target as Player
+	if e.attack == null or p == null or not is_instance_valid(p) or p.is_dead():
+		return
+	match t.kind:
+		EnemyTraitData.Kind.KITE:
+			e.attack.kite_extra = t.kite if e.attack.is_shoot() else 0.0
+		EnemyTraitData.Kind.SYNC:
+			var a := e.attack
+			if e.formation or not can_sync(a, e.global_position.distance_to(p.global_position)):
+				return  # 대형은 줄 규칙대로
+			if (a.start_check.is_valid() and not bool(a.start_check.call(e.global_position))) or (a.beat_hold.is_valid() and bool(a.beat_hold.call())):
+				return  # 시작 조건·북 박자는 평소처럼 지킨다
+			for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+				var o := n as Enemy
+				if o == null or o == e or o.attack == null or o.data == null or not o.data.traits.has(t):
+					continue
+				if o.global_position.distance_to(e.global_position) <= t.sync_radius and just_started(o.attack, t.sync_window):
+					if e.attack.begin_windup(e.global_position, p):
+						EnemyActions.on_windup(e)  # 예고 소리 (tick 밖에서 시작)
+					return
+
+
+## 맞춰 덤비기를 걸 수 있는지: 쉬는 중이 아님, 사거리 안, 동시 예고 상한 아래 (읽힘 지킴이).
+static func can_sync(a: EnemyAttack, dist: float) -> bool:
+	return a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 and not a.is_shoot() \
+		and dist <= a.data.trigger_range and EnemyAttack.active_windups < EnemyAttack.max_concurrent
+
+
+## 상대가 겨누기 시작한 지 window초 안인지.
+static func just_started(a: EnemyAttack, window: float) -> bool:
+	return a.state == EnemyAttack.State.WINDUP and a.windup_ratio() * maxf(a.data.windup, 0.01) <= window
+
+
+## 에워싸기: 영웅 둘레를 slots칸으로 나눠 제 칸(씨앗 몫) 쪽에 있으면 평소대로 쫓고(공격권·거리 유지·밀어내기 그대로),
+## 아니면 고리 밖에선 제 칸 자리로, 고리 안에선 영웅 둘레를 돌아 제 칸 쪽으로 간다. 칸 경계 SLOT_ARC도로 흔들리지 않게.
+static func surround(e: Enemy, chase: Vector2, t: EnemyTraitData) -> Vector2:
+	if e.target == null or not is_instance_valid(e.target):
+		return chase
+	return surround_dir(e.global_position, e.target.global_position, e._seed_id(), t.surround_slots, t.surround_radius, chase)
+
+
+static func surround_dir(pos: Vector2, hero: Vector2, seed_id: int, slots: int, radius: float, chase: Vector2) -> Vector2:
+	if slots <= 0 or chase == Vector2.ZERO or pos.distance_to(hero) < 1.0:
+		return chase
+	var slot_ang := TAU * float(posmod(seed_id, slots)) / float(slots)
+	var diff := wrapf(slot_ang - (pos - hero).angle(), -PI, PI)
+	if absf(diff) <= deg_to_rad(SLOT_ARC):
+		return chase
+	var dir: Vector2
+	if pos.distance_to(hero) > radius:
+		dir = (hero + Vector2.from_angle(slot_ang) * radius - pos).normalized()
+	else:
+		dir = -(pos - hero).normalized().orthogonal() * signf(diff)  # 둘레를 돈다 (제 칸 쪽으로: 각이 느는 쪽 = -orthogonal)
+	return dir * chase.length()
