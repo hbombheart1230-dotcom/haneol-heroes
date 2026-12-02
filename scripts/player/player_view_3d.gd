@@ -95,13 +95,19 @@ func _update_sprite(delta: float) -> void:
 	super(delta)  # 타이머·색·눌림·내딛기·speed_scale(멈춤 포함)는 부모가 계산한다
 	var cur := available_anim(current_anim())
 	var seek := frame_time(cur, from) if restart else -1.0
+	var back := BackHop.anim_3d(player, rig)  # 뒤로 빠지기: 구운 시트에 없어도 3D 동작이 있으면 그것 (순신 동작을 나눠 씀)
+	var speed := _sprite.speed_scale
 	if _posing:
 		seek = 0.0  # 충전: 모으는 자세(첫 칸)에 멈춤
 	var hold := DashLook.pose_frame(player, _sheet)
-	if hold >= 0:
+	if back != "":  # 뛰는 진행에 맞춰 동작을 훑는다 (피하기 자세에 멈추지 않음)
+		cur = back
+		seek = BackHop.clip_time(player)
+		speed = 0.0
+	elif hold >= 0:
 		seek = frame_time(cur, hold)  # 내닫기 자세: 구운 칸과 같은 시각에 멈춤 (speed_scale 0)
 	rig.set_facing(_shown_facing if _shown_facing.length_squared() > 0.0001 else player.facing, delta)  # 칠 때 적 보기 (FaceTarget, 부모가 돌린 그림 방향)
-	rig.play_body(cur, restart, seek, _sprite.speed_scale)
+	rig.play_body(cur, restart, seek, speed)
 	_update_upper(delta, cur)
 	if _blend:  # 2D 겹침 그림(AnimBlend)은 끈다: 3D가 진짜로 섞고, 찍어 둔 칸이 살아 있는 화면이라 겹쳐 보인다
 		_blend.visible = false
