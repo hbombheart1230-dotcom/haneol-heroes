@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/stage34/gw_s3.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto.tres" id="ramp_gw"]
 
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_gw")
 count = 0
 decal = ExtResource("2_tex")
 decal_size = 200.0
