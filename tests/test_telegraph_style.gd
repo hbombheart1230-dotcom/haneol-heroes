@@ -128,3 +128,17 @@ func test_seal_band_stays_inside_and_skips_harmless() -> void:
 	for col in (harmless[2] as PackedColorArray):
 		assert_bool(col.is_equal_approx(seal)).is_false()
 
+
+## 안쪽 판정은 넓이 부호로: 아주 넓은 부채(330°)·온 바퀴·원·띠 모두 수직이 안쪽 (검토 2026-12-02).
+func test_inward_sign_for_wide_cones() -> void:
+	var s := TelegraphStyleData.default()
+	for half in [0.8, 1.2, deg_to_rad(165.0), PI]:
+		var pts := TelegraphPaint._rim_pts(TelegraphPaint.Rim.CONE, 180.0, half, s)
+		var sign := TelegraphPaint._inward(pts)
+		var i := 1  # 호 위의 점 (가장 먼 점, 양 끝 제외)
+		for j in range(1, pts.size() - 1):
+			if pts[j].length() > pts[i].length():
+				i = j
+		var d := (pts[i + 1] - pts[i - 1]).normalized()
+		var toward := pts[i] + d.orthogonal() * sign * 5.0
+		assert_float(toward.length()).override_failure_message("half %.2f" % half).is_less(pts[i].length())

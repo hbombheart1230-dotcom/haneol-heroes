@@ -247,16 +247,14 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 const BAND_HALF_MAX := 0.75
 
 
-## 닫힌 경계 점에서 _ribbon의 수직(d.orthogonal())이 모양 안쪽을 가리키면 +1, 바깥이면 −1 (감긴 방향).
+## 닫힌 경계 점에서 _ribbon의 수직(d.orthogonal())이 모양 안쪽을 가리키면 +1, 바깥이면 −1 (감긴 방향, 넓이 부호).
+## 가운데 점 대신 넓이 부호를 쓴다: 307°를 넘는 넓은 부채는 점들의 가운데가 빈 쐐기 쪽(모양 밖)으로 가기 때문 (검토).
+## 수학 방향(반시계)으로 감기면 넓이 > 0이고 그때 orthogonal()(= (y, −x))은 바깥을 가리킨다.
 static func _inward(pts: PackedVector2Array) -> float:
-	if pts.size() < 3:
-		return 1.0
-	var c := Vector2.ZERO
-	for p in pts:
-		c += p
-	c /= pts.size()
-	var d := (pts[1] - pts[0]).normalized()
-	return 1.0 if d.orthogonal().dot(c - pts[0]) > 0.0 else -1.0
+	var area := 0.0
+	for i in pts.size() - 1:
+		area += pts[i].x * pts[i + 1].y - pts[i + 1].x * pts[i].y
+	return -1.0 if area > 0.0 else 1.0
 
 
 ## 붓 테 묶음 비우기 (그림새 값을 바꾼 뒤 — 캡처 도구·편집기).
