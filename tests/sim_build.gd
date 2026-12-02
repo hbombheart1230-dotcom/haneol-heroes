@@ -56,6 +56,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.enemy_killed.connect(split_now.bind(s.spawner))  # 분열 조각 (게임은 call_deferred — 한 프레임 안에서 도는 시뮬엔 안 나왔다)
 	s.suite.add_child(s.spawner)
 	s.spawner.set_physics_process(false)
+	HellOff.patch_shared()  # 예고 보이기·큰 한 방 띠 (공용 데이터, HH_HELL_OFF가 비면 아무것도 안 함)
 	s.spawner.difficulty_mode = HellOff.mode(maxi(s.level, 0))  # 측정용 끄기 (HellOff, HH_HELL_OFF — 비면 그대로)
 	s.spawner.difficulty_level = HellOff.smarts(s)
 	s.spawner.mid_traits = MidBossTraits.for_level(HellOff.smarts(s))
