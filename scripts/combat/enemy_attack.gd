@@ -56,6 +56,8 @@ var start_check: Callable
 var beat_hold: Callable
 ## 참이면 새 예고를 시작하지 않는다 (우두머리 큰 한 방 동안, BossHush). 이어치기 다음 타는 붙잡지 않는다 (이미 시작한 묶음).
 var hush_hold: Callable
+## 이 공격이 틱을 돈 판 시간 합 (초, 멈춤·느린 프레임에도 틱 delta만큼만 감, BossHush 미루기 시계).
+var age: float = 0.0
 ## 참이면 큰 한 방 예고를 잠깐 미룬다 (우두머리: 다른 적 예고가 떠 있는 동안 최대 BossHushData.defer_max, BossHush.defer).
 var big_defer: Callable
 ## 비어 있지 않으면 (공격 데이터, 영웅) → 줄 피해 (큰 한 방 BigHit, EnemySetup이 우두머리·중간 우두머리·정예에 건다).
@@ -194,6 +196,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_since_strike += delta
+	age += delta
 	_armor_left = maxf(_armor_left - delta, 0.0)
 	hold_left = maxf(hold_left - delta, 0.0)
 	if player:

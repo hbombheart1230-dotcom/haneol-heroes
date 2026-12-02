@@ -8,7 +8,6 @@ const HUSHED := &"boss_hushed"
 const DEFER_FROM := &"boss_defer_from"
 const DEFER_LAST := &"boss_defer_last"
 ## 미루기 확인이 이보다 오래 끊겼으면 (다른 문이 닫혀 있었음) 미룬 시간을 새로 잰다 (독립 검토 063e9b57).
-const DEFER_GAP := 0.1
 
 
 ## EnemyAttack.hush_hold가 부른다: 멈춰야 하면 참. 멈췄다 풀리는 순간엔 release_spread 안에서 흩어진 시간만큼 더 쉰다
@@ -34,11 +33,11 @@ static func keep_dist(e: Enemy, data: BossHushData = DATA) -> float:
 		return 0.0
 	var d := _sensor_r(e.target as Player) + _body_r(e) + data.keep_off
 	if e.attack and e.attack.data:
-		d = minf(d, e.attack.data.trigger_range - 4.0)
+		d = minf(d, e.attack.data.trigger_range - data.keep_inside)
 	return d
 
 
-const SENSOR_R := 30.0
+const SENSOR_R := 30.0  # 영웅 ContactSensor를 못 찾을 때만 (main.tscn 원 30과 같게)
 
 
 static func _sensor_r(p: Player) -> float:
@@ -82,7 +81,7 @@ static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
 		return false
 	if a.state == EnemyAttack.State.WINDUP:
 		return true
-	if a.state == EnemyAttack.State.READY and b.has_meta(DEFER_FROM) 			and EnemyAttack.now_sec() - float(b.get_meta(DEFER_LAST, -INF)) <= DEFER_GAP:
+	if a.state == EnemyAttack.State.READY and b.has_meta(DEFER_FROM) 			and a.age - float(b.get_meta(DEFER_LAST, -INF)) <= data.defer_gap:
 		return true  # 큰 한 방 직전 (pre_hush·미루는 중): 주변 새 공격을 먼저 멈춘다
 	return data.tail > 0.0 and a.state != EnemyAttack.State.READY and a.since_strike() < data.tail
 
@@ -93,7 +92,7 @@ static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
 static func defer(b: Enemy, data: BossHushData = DATA) -> bool:
 	if data == null or not data.enabled or (data.defer_max <= 0.0 and data.pre_hush <= 0.0) or not is_instance_valid(b) 			or b.attack == null or not BigHit.is_big(b.attack.data) or not BigHit.applies_to(b):
 		return false
-	var now := EnemyAttack.now_sec()
+	var now := b.attack.age  # 판 벽시계가 아니라 우두머리 틱 시간: 타격 멈춤(time_scale)·느린 프레임에 끊긴 것으로 보지 않는다 (독립 검토)
 	var from: float = b.get_meta(DEFER_FROM, -INF)
 	var last: float = b.get_meta(DEFER_LAST, -INF)
 	b.set_meta(DEFER_LAST, now)
@@ -101,7 +100,7 @@ static func defer(b: Enemy, data: BossHushData = DATA) -> bool:
 	if data.pre_hush <= 0.0 and not telling:
 		b.remove_meta(DEFER_FROM)
 		return false
-	if from == -INF or now - last > DEFER_GAP:  # 처음이거나 매 틱 이어 부른 게 아니면 (그사이 다른 문이 닫혀 있었음) 새로 잰다
+	if from == -INF or now - last > data.defer_gap:  # 처음이거나 매 틱 이어 부른 게 아니면 (그사이 다른 문이 닫혀 있었음) 새로 잰다
 		from = now
 		b.set_meta(DEFER_FROM, from)
 	var waited := now - from
