@@ -21,6 +21,9 @@ static func apply(e: EnemyData, level: int) -> EnemyData:
 	c.patterns = pats
 	var phases: Array[BossPhaseData] = []
 	for ph in e.phases:
+		if ph == null:  # BossDraw.apply가 빈 단계를 그대로 넘길 수 있다 (독립 검토)
+			phases.append(null)
+			continue
 		var pc := ph.duplicate() as BossPhaseData
 		var pp: Array[EnemyAttackData] = []
 		for p in ph.patterns:
@@ -34,7 +37,8 @@ static func apply(e: EnemyData, level: int) -> EnemyData:
 static func _has_level_up(e: EnemyData) -> bool:
 	var lists: Array = [e.patterns, [e.attack]]
 	for ph in e.phases:
-		lists.append(ph.patterns)
+		if ph:
+			lists.append(ph.patterns)
 	for l in lists:
 		for a in l:
 			var x: EnemyAttackData = a

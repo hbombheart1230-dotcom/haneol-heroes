@@ -17,7 +17,8 @@ static func wall_slam(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		if not is_instance_valid(p) or p.is_dead():
 			return
 		if p.global_position.distance_to(from) < want * 0.6:  # 벽에 막혀 덜 밀림
-			p.cc_guard.root(e if is_instance_valid(e) else p, d.wall_slam_root, 0.0)
+			if not p.cc_guard.finish_root(e if is_instance_valid(e) else p, d.wall_slam_root, 0.0):
+				return  # 묶이지 않으면 꽝 연출도 없음
 			var fb := Feedback.instance
 			if fb:
 				fb.add_trauma(fb.feel.poise_trauma)
@@ -27,15 +28,23 @@ static func wall_slam(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 
 
 ## 돌진 길 양옆 벽 자리 (aim_origin → 돌진 끝, 양쪽).
-static func wall_spots(a: EnemyAttack, d: EnemyAttackData) -> Array[Vector2]:
+## reach ≥ 0이면 돌진이 실제로 멈출 거리(벽·걸을 수 있는 곳 끝에 잘림)까지만 늘어놓는다 (전체 길이로 놓으면 잘린 끝에 몰려 쌓임, 독립 검토).
+static func wall_spots(a: EnemyAttack, d: EnemyAttackData, reach: float = -1.0) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var n := maxi(d.path_wall_count, 1)
 	var side := a.aim_dir.orthogonal() * (d.width * 0.5 + d.path_wall_side)
+	var length := d.length if reach < 0.0 else minf(d.length, reach)
 	for i in n:
-		var at := a.aim_origin + a.aim_dir * d.length * (float(i) + 0.5) / n
+		var at := a.aim_origin + a.aim_dir * length * (float(i) + 0.5) / n
 		out.append(at + side)
 		out.append(at - side)
 	return out
+
+
+## 돌진이 실제로 멈출 거리 (EnemyActions.charge_stop: 걸을 수 있는 곳·장애물에 잘림). 예고 그림자와 벽이 같은 자리를 쓴다.
+static func wall_reach(e: Enemy, d: EnemyAttackData) -> float:
+	var a := e.attack
+	return a.aim_origin.distance_to(EnemyActions.charge_stop(e, a.aim_origin + a.aim_dir * d.length))
 
 
 ## 예고 시작 (EnemyActions.on_windup): 벽이 설 자리에 먹 그림자 (예고가 끝나면 스스로 사라짐).
@@ -59,7 +68,7 @@ static func raise_walls(e: Enemy, d: EnemyAttackData) -> void:
 	for c in sp.get_children():
 		if c is Enemy and (c as Enemy).data == d.path_walls and not (c as Enemy).health.is_dead():
 			alive += 1
-	for at in wall_spots(e.attack, d):
+	for at in wall_spots(e.attack, d, wall_reach(e, d)):
 		if alive >= d.path_wall_cap:
 			break
 		var w := sp.spawn_at(d.path_walls, at)

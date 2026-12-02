@@ -127,6 +127,29 @@ func test_push_into_a_wall_roots() -> void:
 	for a: EnemyAttackData in _attacks(MANCHU):
 		if a.wall_slam_root > 0.0:
 			d = a
+	assert_bool(player.apply_control(e, Vector2.ZERO, d.pull_time)).is_true()  # 게임처럼 밀치기가 먼저 버팀을 건다 (독립 검토: 이 뒤 묶기가 늘 막히던 것)
 	BossBinds.wall_slam(e, d, player)  # 영웅이 움직이지 않음 = 벽에 막힘
 	await get_tree().create_timer(d.pull_time + 0.15).timeout
 	assert_bool(player.cc_guard.rooted()).is_true()
+
+
+## 목책은 영웅을 막는다 (blocks_hero → 장애물 층 16). 다른 적은 그대로 막지 않음.
+func test_palisade_blocks_hero() -> void:
+	var w: Enemy = sp.spawn_at(load("res://data/enemies/gyeongbok_palisade.tres"), Vector2(200, 0))
+	assert_int(w.collision_layer & 16).is_equal(16)
+	var t: Enemy = sp.spawn_at(load("res://data/enemies/chaser.tres"), Vector2(-200, 0))
+	assert_int(t.collision_layer & 16).is_equal(0)
+
+
+## 잘린 돌진 길이(reach)만큼만 벽 자리를 늘어놓는다.
+func test_wall_spots_follow_clipped_reach() -> void:
+	var e: Enemy = sp.spawn_at(load("res://data/enemies/jurchen_chieftain.tres"), Vector2.ZERO)
+	e.set_physics_process(false)
+	var d: EnemyAttackData = null
+	for a: EnemyAttackData in _attacks(load("res://data/enemies/jurchen_chieftain.tres")):
+		if a.path_walls:
+			d = a
+	e.attack.aim_origin = Vector2.ZERO
+	e.attack.aim_dir = Vector2.RIGHT
+	for at: Vector2 in BossBinds.wall_spots(e.attack, d, 100.0):
+		assert_float(at.x).is_less_equal(100.0)
