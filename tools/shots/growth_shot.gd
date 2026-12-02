@@ -20,7 +20,7 @@ func _run() -> void:
 	var hero := args[0]
 	var slot := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE,
 		"counter": SkillCaster.Slot.COUNTER}[args[1]] as SkillCaster.Slot
-	var levels := args[2].split(",")
+	var levels := args[2].replace("+", ",").split(",")  # 클라우드 촬영 입력은 쉼표를 막아 + 도 받는다
 	var at := float(args[3])
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	GameSettings.title_seen = true
