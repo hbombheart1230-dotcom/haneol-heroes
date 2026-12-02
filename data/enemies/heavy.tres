@@ -14,7 +14,7 @@ kind = 0
 trigger_range = 160.0
 windup = 1.0
 radius = 120.0
-damage = 20
+damage = 25
 cooldown = 2.2
 recovery = 0.6
 
