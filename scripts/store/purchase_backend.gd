@@ -11,6 +11,11 @@ signal bought()
 signal buy_failed(reason: String)
 
 
+## 연결 전에 한 번: 나무에 붙일 노드 등을 만든다 (host_node가 돌려준다).
+func prepare(_product_id: String) -> void:
+	pass
+
+
 func start(_product_id: String) -> void:
 	connect_failed.emit("구매를 지원하지 않습니다")
 

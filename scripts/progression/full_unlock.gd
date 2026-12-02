@@ -40,3 +40,12 @@ static func difficulty_locked(level: int) -> bool:
 
 static func expedition_locked() -> bool:
 	return enforcing() and not rules().expedition_free
+
+
+## 이 난이도가 사면 바로 열리는지 (산 것으로 치고 원래 조건을 본다). 구매 창을 띄울지 정할 때.
+static func would_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress: CampaignProgress) -> bool:
+	var was := GameSettings.full_unlocked
+	GameSettings.full_unlocked = true
+	var ok := DifficultyUnlock.is_open(e, hero, owner, progress)
+	GameSettings.full_unlocked = was
+	return ok
