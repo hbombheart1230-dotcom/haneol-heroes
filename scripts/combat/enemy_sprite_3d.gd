@@ -31,9 +31,10 @@ static func warm(list: Array) -> void:
 	if Switch.enabled():
 		for d in list:
 			var l := live_data(d as EnemyData)
-			if l and not paths.has(l.model_path):
-				paths.append(l.model_path)
-				_keep.append(l)
+			if l:
+				_keep.append(l)  # 같은 모델을 쓰는 적도 설정은 따로
+				if not paths.has(l.model_path):
+					paths.append(l.model_path)
 		if not paths.is_empty():
 			_keep.append(load(SHADER))
 	var have := _pre.pending()
