@@ -62,6 +62,10 @@ func _run() -> void:
 	done.store_string(str(n))
 	done.close()
 	print("[bench] done %d" % n)
+	if current_scene:  # 장면을 먼저 내리고 끝낸다 (game_autopilot과 같이: 그대로 quit하면 double free)
+		current_scene.queue_free()
+	_clocks()
+	await _wait(5)
 	quit(0)
 
 
