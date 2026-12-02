@@ -34,7 +34,7 @@ static func on_windup(e: Enemy) -> void:
 		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
-	if e.data and e.data.voice:  # 우두머리 기합: 큰 공격 예고 (간격은 VoiceData.gaps)
+	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 
 
