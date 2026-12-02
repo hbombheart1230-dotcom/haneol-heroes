@@ -56,7 +56,8 @@ static func paint(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool, cro
 
 
 ## 획 하나: 그림이 있으면 a→z 마른 붓 토막 띠 (근접 붓 테 TelegraphPaint._ribbon과 같은 출렁임·끝 가늘어짐, gaps 비율만큼 끊김),
-## 없으면 예전 도형 획. 토막은 길이와 상관없이 많아야 MAX_SEGS개 (사수 여럿이 함께 겨눠도 스크립트 시간이 작게).
+## 없으면 예전 도형 획. 토막은 사수 쪽에서 brush_seg_px 간격으로 고정 (그어지며 길어져도 끊김 자리가 그대로, 검토 2bab6fbd),
+## 많아야 MAX_SEGS개 (사수 여럿이 함께 겨눠도 스크립트 시간이 작게). 그림 가로 좌표는 사수에서의 거리 / (간격 × MAX_SEGS).
 static func _line(b: InkBatch, d: RangedTelegraphData, seed: float, gaps: float, a: Vector2, z: Vector2, w: float, col: Color) -> void:
 	if d.brush_art == null:
 		b.stroke(a, z, w, col)
