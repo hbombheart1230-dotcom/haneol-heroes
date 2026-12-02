@@ -56,13 +56,13 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.enemy_killed.connect(split_now.bind(s.spawner))  # 분열 조각 (게임은 call_deferred — 한 프레임 안에서 도는 시뮬엔 안 나왔다)
 	s.suite.add_child(s.spawner)
 	s.spawner.set_physics_process(false)
-	s.spawner.difficulty_mode = maxi(s.level, 0)
-	s.spawner.difficulty_level = s.smarts()
-	s.spawner.mid_traits = MidBossTraits.for_level(s.smarts())
+	s.spawner.difficulty_mode = HellOff.mode(maxi(s.level, 0))  # 측정용 끄기 (HellOff, HH_HELL_OFF — 비면 그대로)
+	s.spawner.difficulty_level = HellOff.smarts(s)
+	s.spawner.mid_traits = MidBossTraits.for_level(HellOff.smarts(s))
 	if boss_data:
-		boss_data = BossDraw.apply(boss_data, sd, -1, s.smarts(), s.level)  # 보통은 그대로 (뽑기 0)
+		boss_data = HellOff.draw(boss_data, sd, s)  # = BossDraw.apply(boss_data, sd, -1, s.smarts(), s.level) — 보통은 그대로 (뽑기 0)
 		if OS.get_environment("HH_NO_LEVELS") != "1":  # 탐침: 간판 기술 난이도판 끄고 견주기
-			boss_data = BossLevels.apply(boss_data, maxi(s.level, 0))  # 간판 기술 난이도판 (게임 StageApply와 같게)
+			boss_data = BossLevels.apply(boss_data, HellOff.levels(maxi(s.level, 0)))  # 간판 기술 난이도판 (게임 StageApply와 같게)
 		boss_data = with_frenzy(boss_data, OS.get_environment("HH_FRENZY"))
 		if OS.get_environment("HH_FLANKS") == "0" and boss_data.boss_feel and boss_data.boss_feel.lane_flanks:  # 빠질 길 막기 끄고 견주기
 			boss_data = boss_data.duplicate() as EnemyData
