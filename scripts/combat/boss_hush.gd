@@ -8,7 +8,7 @@ const HUSHED := &"boss_hushed"
 
 
 ## EnemyAttack.hush_hold가 부른다: 멈춰야 하면 참. 멈췄다 풀리는 순간엔 release_spread 안에서 흩어진 시간만큼 더 쉰다
-## (풀린 적이 한 프레임에 몰려 시작하지 않게). 흩음은 적 씨앗 + 물리 프레임으로 정해져 시뮬이 실행마다 같다.
+## (풀린 적이 한 프레임에 몰려 시작하지 않게). 흩음은 적 씨앗 + 판 시계(EnemyAttack.now_sec, 시뮬은 시뮬 시간)로 정해져 시뮬이 실행마다 같다 (엔진 프레임 수는 시뮬에서 벽시계를 따라 흔들림).
 static func gate(e: Enemy, data: BossHushData = DATA) -> bool:
 	if holds(e, data):
 		e.set_meta(HUSHED, true)
@@ -18,7 +18,7 @@ static func gate(e: Enemy, data: BossHushData = DATA) -> bool:
 	e.remove_meta(HUSHED)
 	if data.release_spread <= 0.0 or e.attack == null:
 		return false
-	var k := float(posmod(hash([e._seed_id(), Engine.get_physics_frames()]), 1000)) / 1000.0
+	var k := float(posmod(hash([e._seed_id(), roundi(EnemyAttack.now_sec() * 60.0)]), 1000)) / 1000.0
 	e.attack.hold(data.release_spread * k)
 	return k > 0.0
 
