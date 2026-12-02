@@ -230,6 +230,10 @@ func _draw_glow() -> void:
 		var since := t - d.piece_sweep
 		var f := 1.0 - since / stage.flash_time if since >= 0.0 and since <= stage.flash_time else 0.0
 		var a := float(st["glow"]) * gathered * (1.0 - k) + float(st["flash"]) * f
+		if d.ramp and d.ramp.shape_glow > 0.0 and d.decal:  # 안 다: 조각이 모인 그림 모양대로 번지는 빛
+			var gs := float(st["size"]) * 1.08
+			_glow.draw_texture_rect(d.decal, Rect2(st["pos"] - Vector2.ONE * gs * 0.5, Vector2.ONE * gs), false,
+				Color(d.ramp.shape_glow_color, d.ramp.shape_glow * gathered * (1.0 - k) + f))
 		if a <= 0.0:
 			continue
 		var s := float(st["size"]) * lerpf(float(st["glow_k"]), float(st["flash_k"]), f)

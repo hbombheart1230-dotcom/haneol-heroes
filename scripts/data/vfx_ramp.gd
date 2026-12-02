@@ -14,6 +14,10 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres"]
 @export var gradient: Gradient
 ## 한 장 띠 그림의 몇째 줄 (0~3, 영웅마다 다르게).
 @export_range(0, 3) var row: int = 0
+## 안 '다': 그림 모양대로 번지는 더하기 빛 세기 (0 = 끔). 빛 층에 그림 자체를 한 번 더 그려 그림 종류당 그리기 +1.
+@export_range(0.0, 2.0) var shape_glow: float = 0.0
+## 안 '다': 빛 색 (띠의 밝은 쪽이 기본).
+@export var shape_glow_color: Color = Color(0.55, 0.95, 1.0)
 
 static var _atlas: ImageTexture
 

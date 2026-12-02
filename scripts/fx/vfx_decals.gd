@@ -227,10 +227,18 @@ func _draw_glow() -> void:
 	var dot := VfxTextures.get_texture(SkillVfxData.Shape.DOT)
 	for it in _items:
 		var g := float(it["glow"])
-		if g <= 0.0:
-			continue
 		var d: SkillVfxData = it["data"]
 		var sh := _shape(it)
+		if d.ramp and d.ramp.shape_glow > 0.0:  # 안 다: 그림 모양대로 번지는 빛
+			var tex := d.decal_at(float(it["t"]))
+			if tex:
+				var gs := sh.y * 1.08
+				_glow.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+				_glow.draw_texture_rect(tex, Rect2(-Vector2.ONE * gs * 0.5, Vector2.ONE * gs), false,
+					Color(d.ramp.shape_glow_color, d.ramp.shape_glow * sh.z))
+				_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if g <= 0.0:
+			continue
 		var s := sh.y * float(it.get("glow_k", d.glow_size))
 		_glow.draw_texture_rect(dot, Rect2(it["pos"] - Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
 			Color(d.glow_color, g * sh.z))

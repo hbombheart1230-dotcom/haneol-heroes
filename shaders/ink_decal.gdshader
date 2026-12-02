@@ -25,6 +25,7 @@ uniform bool layered = false;
 // 영웅 색 띠 한 장 (VfxRamp.atlas: 줄마다 영웅 하나). 정점 색 g ≥ 0.5인 그림만 쓴다.
 uniform sampler2D ramp_tex : filter_linear, repeat_disable;
 uniform float ramp_mix = 0.8;    // 그림 색을 띠 색으로 바꾸는 몫 (붓 결은 밝기로 남는다)
+uniform float ramp_flash = 0.0;  // 안 다: 나오는 순간 흰 번쩍 (수명 앞 18%)
 uniform float ramp_cool = 0.35;  // 수명이 줄수록 띠를 어두운 쪽으로 미는 몫 (빛이 식는다)
 uniform float core_gain = 1.6;   // 밝은 곳을 더 밝게 (빛 심), 수명 앞쪽일수록 세게
 uniform float rim_dark = 0.6;   // 그림 바깥쪽일수록 rim_tint로 (바깥 그라데이션)
@@ -79,6 +80,7 @@ void fragment() {
 			float x = clamp(lum - ramp_cool * (1.0 - life_a), 0.01, 0.99);
 			vec3 rc = texture(ramp_tex, vec2(x, (row + 0.5) / 4.0)).rgb * vec3(vcol.r);
 			col = mix(mix(col, rc, ramp_mix), ink.rgb, burn * edge_ink);  // 사라지는 먹 가장자리는 다시 먹색
+			col += vec3(ramp_flash * smoothstep(0.82, 1.0, life_a));
 		}
 		float hot = smoothstep(0.5, 0.95, lum) * inner;
 		col += col * hot * core_gain * (0.4 + 0.6 * life_a);
