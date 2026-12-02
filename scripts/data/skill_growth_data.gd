@@ -30,6 +30,9 @@ const PATH := "res://data/feel/skill_growth.tres"
 ## 맨 위 이 수만큼의 단계는 많이 깬 영웅의 판에서만 열린다 (top_open, HeroGrowth가 판 시작에 정한다).
 ## 성장 0인 판은 우두머리 때 이미 vfx_level 7~14라, 닫아 두지 않으면 성장 0 기준 균형이 바뀐다.
 @export var gated_stages: int = 1
+## 난이도(보통·어려움·지옥 = EnemySpawner.difficulty_mode)마다 오를 수 있는 맨 위 단계 (모양·판정 크기 모두).
+## 사용자 시험판 12: "보통에서 스킬 효과 끝까지 열지 말자" → 보통 3, 어려움·지옥 4. 이 단계를 넘기는 패는 그 난이도에 나오지 않는다 (card_blocked).
+@export var max_stage_by_mode: PackedInt32Array = PackedInt32Array([3, 4, 4])
 ## 화면 너비 대비 상한 (SkillStageFeel.screen_cap 대신). 마지막 단계는 지금(0.58)보다 크게.
 @export var screen_cap: PackedFloat32Array = PackedFloat32Array([0.36, 0.46, 0.58, 0.75, 0.75])
 
@@ -49,6 +52,8 @@ const PATH := "res://data/feel/skill_growth.tres"
 static var _cached: SkillGrowthData
 ## 이번 판에 맨 위 단계(gated_stages)가 열렸나. 판마다 GrowthApply가 정하고, 시뮬은 reset_globals가 닫는다.
 static var top_open: bool = false
+## 이번 판 난이도 (StageApply가 판마다 넣는다). -1 = 모름 (시험): 난이도 상한을 걸지 않는다.
+static var mode: int = -1
 
 
 static func get_default() -> SkillGrowthData:
@@ -62,11 +67,28 @@ static func get_default() -> SkillGrowthData:
 ## vfx_level → 단계 번호 (0 ~ stage_from.size() - 1).
 func stage_of(level: int) -> int:
 	var s := 0
-	var last := stage_from.size() - 1 - (0 if top_open else maxi(gated_stages, 0))
+	var last := mini(stage_from.size() - 1 - (0 if top_open else maxi(gated_stages, 0)), mode_cap())
 	for i in mini(stage_from.size(), last + 1):
 		if level >= stage_from[i]:
 			s = i
 	return s
+
+
+## 이번 난이도의 맨 위 단계 (상한 없으면 마지막 단계).
+func mode_cap() -> int:
+	var top := stage_from.size() - 1
+	if mode < 0 or max_stage_by_mode.is_empty():
+		return top
+	return clampi(max_stage_by_mode[mini(mode, max_stage_by_mode.size() - 1)], 0, top)
+
+
+## 그 기술에 cards장 고른 뒤 steps장 더 고르면 이번 난이도 상한 위 단계의 패 문턱(card_gate)에 닿는지:
+## 닿는 패는 이 난이도에 내지 않는다 (모습은 상한에 막혀 빈 패, 위력만 더 오르지 않게).
+func card_blocked(cards: int, steps: int) -> bool:
+	var next := mode_cap() + 1
+	if next >= stage_from.size() or next >= card_gate.size() or card_gate[next] <= 0:
+		return false
+	return cards + steps >= card_gate[next]
 
 
 func size_at(level: int) -> float:

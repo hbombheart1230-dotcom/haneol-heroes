@@ -66,7 +66,9 @@ static func offer_next(m: Node) -> void:
 		var pool := build.hero.upgrade_pool
 		var choices: Array[UpgradeDef] = []  # 빈 배열 리터럴은 타입이 없어 삼항식에 쓰면 오류
 		if pool:
-			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool: return UpgradeEffect.useful(build, u))  # 상한에 닿은 헛된 패는 빼고
+			var steps := pick_gain(m, false)
+			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
+				return UpgradeEffect.useful(build, u) and not build.card_capped(u, steps))  # 상한에 닿은 헛된 패, 난이도 맨 위 단계를 넘기는 패는 빼고
 		if not choices.is_empty():
 			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return
