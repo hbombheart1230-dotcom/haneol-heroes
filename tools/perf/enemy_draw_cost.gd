@@ -58,6 +58,7 @@ func _run() -> void:
 				root.get_texture().get_image().save_png(shot)
 			if enemies.size() == 20 and bars:
 				await _parts()
+				await _group_probe(enemies)
 			paused = false
 		main.queue_free()
 		await _frames(30)
@@ -88,3 +89,31 @@ func _parts() -> void:
 		await _frames(1)
 		if diff >= 4:
 			print("ENEMYPART %s n=%d draws=%d" % [k, arr.size(), diff])
+
+
+## 적 안의 노드 차례를 적고, 그림만 z를 올려 같은 그림끼리 이어 그리게 했을 때(묶이는지) 호출 수를 비교한다.
+func _group_probe(enemies: Array) -> void:
+	var e: Node = enemies[0]
+	var names: Array[String] = []
+	for c in e.get_children():
+		names.append("%s:%s" % [c.name, c.get_class()])
+	print("ENEMYTREE " + " ".join(names))
+	var base := _draws()
+	var sprites: Array = []
+	for en in enemies:
+		var sp := (en as Enemy).sprite as CanvasItem
+		if sp:
+			sprites.append(sp)
+	for sp in sprites:
+		(sp as CanvasItem).z_index = 1
+	await _frames(3)
+	print("ENEMYZ n=%d base=%d sprite_z1=%d" % [sprites.size(), base, _draws()])
+	for sp in sprites:
+		(sp as CanvasItem).z_index = 0
+	await _frames(2)
+	for en in enemies:
+		for c in (en as Node).get_children():
+			if c is CanvasItem and c != (en as Enemy).sprite:
+				(c as CanvasItem).visible = false
+	await _frames(3)
+	print("ENEMYONLYSPRITE draws=%d (base=%d)" % [_draws(), base])
