@@ -1,0 +1,160 @@
+class_name FrameLog
+extends Node
+## 폰 프레임 기록기: 싸우는 동안 50ms 넘는 프레임마다 그때의 물결·적 수·생성/죽음 수·그리기 호출·효과 수를 모아
+## 판이 끝나거나 앱이 뒤로 가거나 장면이 바뀔 때 user://framelog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개). 개인정보는 없다.
+## 디버그 빌드에서만 켜진다 (출시 빌드·headless 시험은 꺼짐, force로 강제).
+## 폰에서 꺼내기: adb exec-out run-as com.haneol.heroes ls files/framelog  →  ... cat files/framelog/<파일>
+## 한 프레임 = 지난 _process 끝에서 이번 _process 끝까지의 실제 시간. 그 사이의 생성·죽음·노드 수를 센다
+## (draws는 그 사이에 그린 프레임의 값).
+
+const DIR := "user://framelog"
+const KEEP := 10
+
+## 시험·도구용: 디버그 빌드·화면 조건과 상관없이 켠다.
+static var force := false
+static var dir := DIR
+
+var book := FrameLogBook.new()
+var path := ""
+var result := "중간"
+var _main: Node
+var _last_usec: int = 0
+var _last_physics: int = 0
+var _spawned: int = 0
+var _died: int = 0
+var _added: int = 0
+var _removed: int = 0
+var _dirty := false
+
+
+static func enabled() -> bool:
+	return force or (OS.is_debug_build() and DisplayServer.get_name() != "headless")
+
+
+## MainWiring이 판 상태(GameState)를 만든 뒤 부른다. 꺼져 있으면 아무것도 붙이지 않는다.
+static func attach(m: Node) -> FrameLog:
+	if not enabled():
+		return null
+	var f := FrameLog.new()
+	f.name = "FrameLog"
+	f._main = m
+	m.add_child(f)
+	return f
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 1000  # 그 프레임의 다른 일이 끝난 뒤에 잰다
+	get_tree().node_added.connect(_on_node_added)
+	get_tree().node_removed.connect(_on_node_removed)
+	_main.state.ended.connect(_on_ended)
+
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	var physics := Engine.get_physics_frames()
+	if _main.waiting_pick or not _main.state.is_playing():
+		_last_usec = 0  # 판 밖 시간은 다음 프레임 길이에 넣지 않는다
+	else:
+		if _last_usec > 0:
+			var steps := physics - _last_physics
+			book.add((now - _last_usec) / 1000.0, _info.bind(steps))
+			_dirty = true
+		_last_usec = now
+	_last_physics = physics
+	_spawned = 0
+	_died = 0
+	_added = 0
+	_removed = 0
+
+
+## slow 줄의 ms 뒤 칸 (FrameLogBook.SLOW_COLUMNS 차례).
+func _info(physics_steps: int) -> Array:
+	var sp: EnemySpawner = _main.spawner
+	var fb := Feedback.instance
+	return [
+		sp.waves.index + 1 if sp and sp.waves else 0,
+		int(not get_tree().get_nodes_in_group(Enemy.BOSS_GROUP).is_empty()),
+		sp.alive_count() if sp else 0,
+		_spawned, _died,
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		fb.fx.record_count() if fb and fb.fx else 0,
+		HitImpact.active_count(),
+		fb.kill_fx.record_count() if fb and fb.kill_fx else 0,
+		_added, _removed, physics_steps,
+		"%.2f" % Engine.time_scale,
+		int(_main.is_choosing()),
+		int(get_tree().paused),
+	]
+
+
+func header() -> PackedStringArray:
+	var hero: HeroData = _main.player.hero if _main.player else null
+	var rc: RunConfig = _main.run_config
+	var view := DisplayServer.window_get_size()
+	return PackedStringArray([
+		"hero=%s stage=%s difficulty=%d result=%s" % [hero.id if hero else &"-",
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result],
+		"device=%s os=%s refresh=%.0f window=%dx%d slow_ms=%.0f" % [OS.get_model_name(), OS.get_name(),
+			DisplayServer.screen_get_refresh_rate(), view.x, view.y, book.slow_ms],
+	])
+
+
+## 지금까지를 파일로 (같은 판은 같은 파일에 덮어쓴다).
+func write() -> void:
+	if not _dirty or book.is_empty():
+		return
+	if path == "":
+		DirAccess.make_dir_recursive_absolute(dir)
+		path = "%s/run_%s_%d.csv" % [dir, Time.get_datetime_string_from_system().replace(":", "-"), Time.get_ticks_msec()]
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(book.text(header()))
+	f.close()
+	_dirty = false
+	print("[HH framelog] %s · 느린 프레임 %d" % [ProjectSettings.globalize_path(path), book.slow_count])
+	prune()
+
+
+## 오래된 파일부터 지워 KEEP개만 남긴다 (이름이 날짜시각 차례).
+static func prune() -> void:
+	var files: Array = Array(DirAccess.get_files_at(dir)).filter(
+		func(n: String) -> bool: return n.begins_with("run_") and n.ends_with(".csv"))
+	files.sort()
+	for i in maxi(files.size() - KEEP, 0):
+		DirAccess.remove_absolute(dir.path_join(files[i]))
+
+
+func _on_ended(r: GameState.Result) -> void:
+	result = "이김" if r == GameState.Result.VICTORY else "짐"
+	_dirty = true
+	write()
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED:  # 앱이 뒤로: 꺼질 수 있으니 지금 쓰고, 쉰 시간은 프레임으로 세지 않는다
+			write()
+			_last_usec = 0
+		NOTIFICATION_APPLICATION_RESUMED:
+			_last_usec = 0
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE:
+			write()
+
+
+func _on_node_added(n: Node) -> void:
+	_added += 1
+	if n is Enemy:
+		_spawned += 1
+		var e := n as Enemy
+		if not e.killed.is_connected(_on_enemy_died):
+			e.killed.connect(_on_enemy_died)
+
+
+func _on_node_removed(_n: Node) -> void:
+	_removed += 1
+
+
+func _on_enemy_died(_e: Enemy) -> void:
+	_died += 1
