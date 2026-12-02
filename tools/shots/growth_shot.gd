@@ -37,6 +37,7 @@ func _run() -> void:
 	GameSettings.story_enabled = false
 	GameSettings.enemy_hp_bars = false
 	GameSettings.save_settings()
+	SkillGrowthData.top_open = true  # 9 = 4단계 (판에서는 많이 깬 영웅만 열림)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 200:
@@ -50,6 +51,7 @@ func _run() -> void:
 	if spawner.waves:
 		spawner.waves.phase = WaveRunner.Phase.BOSS
 	player.grant_invulnerability(9999.0)
+	SkillGrowthData.top_open = true  # 판 시작(GrowthApply)이 다시 닫았을 수 있어 한 번 더
 	var def := caster.def_of(slot)
 	var shots: Array[Image] = []
 	for lv in levels:
