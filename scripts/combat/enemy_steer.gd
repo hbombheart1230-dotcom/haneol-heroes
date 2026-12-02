@@ -28,6 +28,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		if e.brain.sweep_left <= 0.0 and Enemy.AI.stand_off_band > 0.0:
 			var stop: float = e.body_radius * e.size_mult + ((e.target as Player).body_radius if e.target is Player else 22.0) \
 				+ Enemy.AI.stand_off_margin + (e.data.reach_px if e.data else 0.0)
+			stop = maxf(stop, BossHush.keep_dist(e))  # 우두머리 큰 한 방 동안 멈춘 적: 닿지 않는 거리에서 기다림
 			dir = EnemyBrain.stand_off(dir, to_target.normalized(), to_target.length(), stop, Enemy.AI.stand_off_band)
 	var push := Vector2.ZERO
 	for n in neighbors:
