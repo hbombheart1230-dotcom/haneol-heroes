@@ -48,9 +48,9 @@ func draw(c: CanvasItem, r: Rect2) -> void:
 	var x0 := r.position.x + r.size.x * to_frac
 	var x1 := r.position.x + r.size.x * e
 	if x1 > x0:
-		c.draw_rect(Rect2(x0, r.position.y + 2.0, x1 - x0, r.size.y - 4.0), data.lost_color)
+		c.draw_texture_rect(InkPaint.BAR_FILL, Rect2(x0, r.position.y + 2.0, x1 - x0, r.size.y - 4.0), false, data.lost_color)  # 붓 획 (네모 없음)
 	if t < data.lost_flash:
-		c.draw_rect(Rect2(r.position - Vector2(4, 4), r.size + Vector2(8, 8)), Color(data.lost_color, data.lost_color.a * (1.0 - t / data.lost_flash)), false, 3.0)
+		InkPaint.wash_rect(c, Rect2(r.position - Vector2(4, 4), r.size + Vector2(8, 8)), Color(data.lost_color, data.lost_color.a * 0.5 * (1.0 - t / data.lost_flash)))  # 먹 번짐 번쩍 (네모 테두리 없음)
 
 
 func _jolt() -> void:
