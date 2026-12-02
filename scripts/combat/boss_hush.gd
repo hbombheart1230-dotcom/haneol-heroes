@@ -51,25 +51,32 @@ static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
 		return false
 	if a.state == EnemyAttack.State.WINDUP:
 		return true
+	if a.state == EnemyAttack.State.READY and b.has_meta(DEFER_FROM) 			and EnemyAttack.now_sec() - float(b.get_meta(DEFER_LAST, -INF)) <= DEFER_GAP:
+		return true  # 큰 한 방 직전 (pre_hush·미루는 중): 주변 새 공격을 먼저 멈춘다
 	return data.tail > 0.0 and a.state != EnemyAttack.State.READY and a.since_strike() < data.tail
 
 
-## 우두머리 b가 지금 큰 한 방 예고를 미뤄야 하나 (안 '가', EnemyAttack.big_defer가 부른다). 다른 적 예고가 떠 있고
-## 미룬 지 defer_max초가 안 됐으면 참. 예고가 없어지거나 시간이 다 되면 거짓 (그냥 시작).
+## 우두머리 b가 지금 큰 한 방 예고를 미뤄야 하나 (EnemyAttack.big_defer가 부른다, 모든 다른 문이 열렸을 때만).
+## pre_hush초는 늘 먼저 쉰다 (그동안 big_tell이 참이라 주변 적이 새 공격을 시작하지 않음, 메인 2026-12-02 새 안).
+## 그 뒤에도 화면 안 다른 적 예고가 떠 있으면 처음부터 defer_max초까지 더 미룬다 (안 '가'). 다 되면 그냥 시작.
 static func defer(b: Enemy, data: BossHushData = DATA) -> bool:
-	if data == null or not data.enabled or data.defer_max <= 0.0 or not is_instance_valid(b) or b.attack == null 			or not BigHit.is_big(b.attack.data) or not BigHit.applies_to(b):
+	if data == null or not data.enabled or (data.defer_max <= 0.0 and data.pre_hush <= 0.0) or not is_instance_valid(b) 			or b.attack == null or not BigHit.is_big(b.attack.data) or not BigHit.applies_to(b):
 		return false
 	var now := EnemyAttack.now_sec()
 	var from: float = b.get_meta(DEFER_FROM, -INF)
 	var last: float = b.get_meta(DEFER_LAST, -INF)
 	b.set_meta(DEFER_LAST, now)
-	if not others_telling(b, data):
+	var telling := data.defer_max > 0.0 and others_telling(b, data)
+	if data.pre_hush <= 0.0 and not telling:
 		b.remove_meta(DEFER_FROM)
 		return false
 	if from == -INF or now - last > DEFER_GAP:  # 처음이거나 매 틱 이어 부른 게 아니면 (그사이 다른 문이 닫혀 있었음) 새로 잰다
 		from = now
 		b.set_meta(DEFER_FROM, from)
-	return now - from < data.defer_max  # 다 되면 이어지는 동안은 계속 거짓 (그냥 시작)
+	var waited := now - from
+	if waited < data.pre_hush:
+		return true
+	return telling and waited < maxf(data.defer_max, data.pre_hush)  # 다 되면 이어지는 동안은 계속 거짓 (그냥 시작)
 
 
 ## b 말고 다른 적이 지금 예고 중인가 (범위 radius, 0이면 전장 전체).

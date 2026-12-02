@@ -150,29 +150,30 @@ var _t := 100.0
 ## 안 '가': 다른 적 예고가 떠 있으면 우두머리 큰 한 방 예고를 최대 defer_max초 미룬다, 넘으면 그냥 시작.
 func test_boss_defers_big_tell_while_others_tell() -> void:
 	EnemyAttack.clock = func() -> float: return _t
+	var d := BossHushData.new()  # 안 '가'만 (pre_hush 0)
 	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
 	b.set_physics_process(false)
 	for p: EnemyAttackData in b.attack.patterns:
 		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
 			b.attack.data = p
 			break
-	assert_bool(BossHush.defer(b)).is_false()  # 아무도 예고 안 함
+	assert_bool(BossHush.defer(b, d)).is_false()  # 아무도 예고 안 함
 	var u := _other(ELITE)
 	u.attack.state = EnemyAttack.State.READY
 	assert_bool(u.attack.begin_windup(u.global_position, player)).is_true()
-	assert_bool(BossHush.defer(b)).is_true()  # 미룸
+	assert_bool(BossHush.defer(b, d)).is_true()  # 미룸
 	for i in 5:  # 매 틱 확인 (0.06초 간격)
 		_t += 0.06
-		assert_bool(BossHush.defer(b)).is_true()
+		assert_bool(BossHush.defer(b, d)).is_true()
 	for i in 5:
 		_t += 0.06
-		BossHush.defer(b)
-	assert_bool(BossHush.defer(b)).is_false()  # 0.5초 넘음 → 그냥 시작
+		BossHush.defer(b, d)
+	assert_bool(BossHush.defer(b, d)).is_false()  # 0.5초 넘음 → 그냥 시작
 	_t += 1.0  # 한동안 다른 문이 닫혀 확인이 끊김 → 다시 열리면 새로 0.5초까지 미룬다
-	assert_bool(BossHush.defer(b)).is_true()
+	assert_bool(BossHush.defer(b, d)).is_true()
 	u.attack.cancel()
 	_t += 0.06
-	assert_bool(BossHush.defer(b)).is_false()  # 다른 예고가 먼저 끝나면 바로 시작
+	assert_bool(BossHush.defer(b, d)).is_false()  # 다른 예고가 먼저 끝나면 바로 시작
 	EnemyAttack.clock = Callable()
 
 
@@ -215,3 +216,28 @@ func test_off_screen_tell_does_not_defer() -> void:
 	far.attack.cancel()
 	near.attack.cancel()
 	cam.queue_free()
+
+
+## 새 안 pre_hush: 우두머리가 큰 한 방을 시작하려 하면 아무도 예고 안 해도 먼저 pre_hush초 쉬고, 그동안 주변 적은 새 공격을 시작하지 않는다.
+func test_pre_hush_waits_and_holds_others() -> void:
+	EnemyAttack.clock = func() -> float: return _t
+	var d := BossHushData.new()
+	d.pre_hush = 0.5
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	for p: EnemyAttackData in b.attack.patterns:
+		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
+			b.attack.data = p
+			break
+	b.attack.state = EnemyAttack.State.READY
+	var u := _other(TRASH)
+	assert_bool(BossHush.defer(b, d)).is_true()  # 먼저 쉼
+	assert_bool(BossHush.holds(u, d)).is_true()  # 그동안 주변 새 공격 멈춤
+	for i in 7:
+		_t += 0.06
+		assert_bool(BossHush.defer(b, d)).is_true()
+	_t += 0.1
+	assert_bool(BossHush.defer(b, d)).is_false()  # 0.5초 지나면 시작
+	_t += 1.0  # 한참 뒤 (확인 끊김): 주변은 풀림
+	assert_bool(BossHush.holds(u, d)).is_false()
+	EnemyAttack.clock = Callable()
