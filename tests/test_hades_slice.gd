@@ -76,6 +76,7 @@ func test_spawner_warns_then_spawns_on_screen() -> void:
 	sp.set_physics_process(false)
 	var s := _wave_set([3], 3)
 	s.waves[0].first_rise = false  # 예고 뒤 등장 길 (첫 무리 솟아오름은 아래 시험, 사용자 안 '다' 2026-12-02)
+	s.waves[0].rest_walk_in = false  # 화면 밖 걸어 들어옴도 끔 (둘 다 끄면 예전 그대로)
 	sp.set_waves(s)
 	assert_bool(sp.horde_enabled).is_false()
 	for i in ceili(0.6 / DT):  # 첫 숨 고르기 0.5초 + 한 프레임
