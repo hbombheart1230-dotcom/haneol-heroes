@@ -92,6 +92,7 @@ static func report(stage: String) -> void:
 ## HH_TRAIT_FROM=성질id.물결-성질id.물결 (보통 normal_from_wave).
 static func _probe_env(stage: String) -> void:
 	var st := load("res://data/stages/%s.tres" % stage) as StageTheme
+	_scale_damage(st)
 	if OS.get_environment("HH_BOSS_HP") != "" and st.boss:
 		st.boss.max_hp = int(OS.get_environment("HH_BOSS_HP"))
 	for pair in OS.get_environment("HH_TRAIT_FROM").split("-", false):
@@ -107,3 +108,41 @@ static func seeds() -> Array:
 	for k in range(seed_from, seed_from + seed_count):
 		out.append(int(OS.get_environment("HH_SWEEP_SEED_BASE")) + 7 * k)
 	return out
+
+
+## 탐침: HH_ENEMY_DMG=1.25면 그 전장 적(물결·정예 묶음·대형·정예·우두머리)의 모든 공격 피해와 접촉 피해를 그 배로 (캐시 사본, 프로세스마다 한 번).
+static var _dmg_done := {}
+
+
+static func _scale_damage(st: StageTheme) -> void:
+	var k := float(OS.get_environment("HH_ENEMY_DMG")) if OS.get_environment("HH_ENEMY_DMG") != "" else 1.0
+	if k == 1.0 or _dmg_done.has(st.id):
+		return
+	_dmg_done[st.id] = true
+	var seen := {}
+	var list: Array = [st.boss, st.elite]
+	for w: WaveData in st.waves.waves:
+		list.append_array(w.enemies)
+		list.append_array(w.elite_group)
+		for f: FormationData in w.formations + w.smarts_formations:
+			list.append(f.member)
+	for e in list:
+		if e is EnemyData and not seen.has(e):
+			seen[e] = true
+			e.contact_damage = roundi(e.contact_damage * k)
+			_scale_res(e, k, seen)
+
+
+static func _scale_res(r: Object, k: float, seen: Dictionary) -> void:
+	for p in r.get_property_list():
+		var v = r.get(p.name)
+		var items: Array = v if v is Array else [v]
+		for x in items:
+			if x is EnemyAttackData and not seen.has(x):
+				seen[x] = true
+				x.set_meta(&"damage_base", int(x.get_meta(&"damage_base", x.damage)))  # 큰 한 방 문턱은 원래 피해로 (분류가 바뀌지 않게)
+				x.damage = roundi(x.damage * k)
+				_scale_res(x, k, seen)
+			elif x is Resource and not (x is EnemyData) and not (x is Texture) and not (x is Script) and not seen.has(x) and x.resource_path.find("::") >= 0:
+				seen[x] = true
+				_scale_res(x, k, seen)
