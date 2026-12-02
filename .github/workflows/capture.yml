@@ -34,6 +34,10 @@ on:
         description: "gif 느리게 보기 배율"
         required: false
         default: "2.0"
+      hitch_gate:
+        description: "true면 촬영 로그(hitch_events.gd)를 분석해 판 안 load·셰이더 첫 사용·노드 churn·draw call 상한을 시험처럼 검사 (넘으면 실패)"
+        type: boolean
+        default: false
       timeout_min:
         description: "촬영 제한 시간(분)"
         required: false
@@ -143,6 +147,15 @@ jobs:
         run: |
           out="$GITHUB_WORKSPACE/cap_out"; d="${GIF_IN//\{OUT\}/$out}"
           python3 tools/shots/frames_to_gif.py "$d" "$out/$(basename "$d").gif" "$SLOW"
+      - name: 끊김 사건 시험 (hitch_gate)
+        if: inputs.hitch_gate
+        shell: bash
+        run: |
+          out="$GITHUB_WORKSPACE/cap_out"
+          set +e
+          PYTHONIOENCODING=utf-8 python3 tools/perf/hitch_events_report.py "$out/godot.log" --max-load 0 --max-shader 0 --max-churn 400 --max-draw 700 | tee "$out/hitch_report.txt"
+          echo "hitch_rc=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+          { echo '### 끊김 사건 시험'; echo '```'; cat "$out/hitch_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: 요약
         if: always()
         shell: bash
@@ -161,4 +174,6 @@ jobs:
           retention-days: 14
       - name: 결과
         shell: bash
-        run: '[ "${rc:-1}" = "0" ] || { echo "촬영 실패 (종료코드 ${rc:-?})"; exit 1; }'
+        run: |
+          [ "${rc:-1}" = "0" ] || { echo "촬영 실패 (종료코드 ${rc:-?})"; exit 1; }
+          [ "${hitch_rc:-0}" = "0" ] || { echo "끊김 사건 시험 실패 (상한 넘음)"; exit 1; }
