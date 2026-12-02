@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_form")
 member = ExtResource("2_member")
-count = 8
+count = 12
 shape = 1
 radius = 380.0
 arc_deg = 100.0

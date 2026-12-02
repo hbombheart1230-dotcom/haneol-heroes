@@ -22,7 +22,7 @@ func _min_gap(offs: PackedVector2Array) -> Array:
 
 
 func test_manchuria_arc_fits_gwanggaeto_chain() -> void:
-	assert_int(ARC.count).is_equal(8)
+	assert_int(ARC.count).is_equal(12)  # 8 → 12 (12-03 시험판 13 보통 맞추기: 만주 miss50 34→30%, 사용자 '붐비는 싸움' 취향)
 	assert_int(ARC.shape).is_equal(FormationData.Shape.ARC)
 	assert_int(ARC.move).is_equal(FormationData.Move.KITE)
 	var g := _min_gap(FormationLayout.offsets(ARC, ARC.count, Vector2.DOWN))
