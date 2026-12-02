@@ -13,6 +13,8 @@ extends RefCounted
 static var enabled: bool = true
 ## 마지막 예열에 걸린 시간(ms, 그리기 한 번 제외)과 모은 수 (측정 보고용).
 static var last_ms: float = 0.0
+## 그 가운데 const PATH 설정 자원을 미리 불러온 시간(ms).
+static var lazy_ms: float = 0.0
 ## 원인 나누기 (측정 도구): 건너뛸 부분 — "sheets" 시트 자르기, "shapes" 입자 그림, "flow" 잡음 재질, "draw" 그리기 한 번.
 static var skip: PackedStringArray = PackedStringArray()
 static var last_counts: String = ""
@@ -45,10 +47,12 @@ static func roots(hero: HeroData, stage: StageTheme) -> Array:
 	var out: Array = [hero, stage, Feedback.feel_data(), RangedFeelData.get_default(), DeathStyleData.get_default(),
 		BrushFlickData.get_default(), SkillHitFeelData.get_default(), SkillStageFeel.get_default()]
 	_keep.clear()
+	var tl := Time.get_ticks_usec()
 	for path in lazy_paths():  # 새 설정 자원이 늘어도 목록을 손으로 고치지 않는다 (싸우는 중 load 0: tools/perf/hitch_events.gd)
 		var res := load(path)
 		_keep.append(res)
 		out.append(res)
+	lazy_ms = (Time.get_ticks_usec() - tl) / 1000.0
 	return out.filter(func(r: Variant) -> bool: return r != null)
 
 

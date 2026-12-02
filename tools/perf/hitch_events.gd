@@ -63,7 +63,7 @@ func _run() -> void:
 					en.health.kill()))
 	await _wait(3.2)
 	player.grant_invulnerability(9999.0)
-	print("WARMUP ms %.1f %s lazy %d" % [FxWarmup.last_ms, FxWarmup.last_counts, FxWarmup.lazy_paths().size()])
+	print("WARMUP ms %.1f lazy_ms %.1f %s lazy %d" % [FxWarmup.last_ms, FxWarmup.lazy_ms, FxWarmup.last_counts, FxWarmup.lazy_paths().size()])
 	_collect_paths()
 	_snapshot_cache()  # 여기까지 불러온 것은 기준선, 그 뒤 새로 불러오는 것이 '판 안 load'
 	_scan_materials()
