@@ -11,6 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var out := OS.get_cmdline_user_args()[0]
+	await process_frame  # 장면이 선 뒤에 붙여야 set_process(false)가 남는다 (아니면 첫 프레임에 충격이 다 만료)
 	VfxRng.seed_for_test(7)
 	var bg := ColorRect.new()
 	bg.color = Color(0.16, 0.36, 0.42)
@@ -59,5 +60,6 @@ func _run() -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out)
-	print("[fxshot] draws=%d" % int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	print("[fxshot] draws=%d impacts=%d records=%d" % [int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		layers.reduce(func(n: int, l: HitImpactLayer) -> int: return n + l.active_count(), 0), fx.record_count()])
 	quit()
