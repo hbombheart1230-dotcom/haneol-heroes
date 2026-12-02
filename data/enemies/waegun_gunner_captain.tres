@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy_muzzle.tres" id="muzzle"]
 [ext_resource type="Resource" path="res://data/enemies/feel/hansan_mid_group_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/hansan_gun_shift.tres" id="shift"]
 
 [ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="smoke"]
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
@@ -76,6 +77,7 @@ script = ExtResource("1_enemy")
 fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_gunner_captain"
+behaviour = ExtResource("shift")
 display_name = "왜군 망령 조총 명수"
 max_hp = 1000
 xp = 5

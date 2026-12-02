@@ -13,6 +13,11 @@ enum Style { CHASE, HOP, AMBUSH }
 ## 공격권(EnemyAIData.max_melee_tokens)을 받아야 다가오는지. false면 늘 바로 덤빈다.
 @export var uses_token: bool = true
 
+@export_group("쏜 뒤 자리 옮기기")
+## 0보다 크면 사격 묶음(이어치기 끝 한 발)을 쏜 뒤 회복 동안 옆으로 걷는다 (걷기 빠르기 배율). 묶음마다 좌우를 바꾼다.
+## 한산 철포 대장 '북 박자 3연발 + 자리 옮기기' (build/plan/boss_identity_options.md).
+@export var shift_after_volley: float = 0.0
+
 @export_group("방패 (정면 막기)")
 ## 0보다 크면 플레이어가 이 각도(도) 앞쪽에 있을 때 받는 피해를 front_guard_mult배로 (왜군 방패 무사).
 @export var front_guard_deg: float = 0.0

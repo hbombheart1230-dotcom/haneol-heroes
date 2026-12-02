@@ -16,6 +16,7 @@ var _hop_left: float = 0.0
 var _hop_vel: Vector2 = Vector2.ZERO
 var revealed: bool = true
 var _strafe_side: float = 1.0
+var _shifting: bool = false
 ## steer()가 정한 속도 배율 (배열을 매 프레임 만들지 않게 따로 둔다).
 var speed_k: float = 1.0
 ## Enemy가 매 틱 알려 준다 (feel/melee-ai): 난이도 단계, 다음 공격까지 남은 초, 영웅 속도.
@@ -89,11 +90,25 @@ static func stand_off(dir: Vector2, to_dir: Vector2, dist: float, stop_dist: flo
 	return out
 
 
-## 공격 중에도 움직이는 경우의 방향 (물러나며 쏘기). 없으면 Vector2.ZERO.
+## 공격 중에도 움직이는 경우의 방향 (물러나며 쏘기, 쏜 뒤 자리 옮기기). 없으면 Vector2.ZERO.
 func busy_dir(attack: EnemyAttack, dir: Vector2) -> Vector2:
 	if attack and attack.state == EnemyAttack.State.WINDUP and attack.data.kite_while_aiming > 0.0:
+		_shifting = false
 		return -dir * attack.data.kite_while_aiming
-	return Vector2.ZERO
+	var shift := shift_dir(attack, dir)
+	_shifting = shift != Vector2.ZERO
+	return shift
+
+
+## 쏜 뒤 자리 옮기기 (shift_after_volley): 묶음 끝 한 발의 회복 동안 옆으로. 새 묶음마다 좌우를 바꾼다.
+func shift_dir(attack: EnemyAttack, dir: Vector2) -> Vector2:
+	if beh == null or beh.shift_after_volley <= 0.0 or attack == null or attack.state != EnemyAttack.State.RECOVER:
+		return Vector2.ZERO
+	if attack.data.kind != EnemyAttackData.Kind.SHOOT or attack.data.follow_up != null:
+		return Vector2.ZERO
+	if not _shifting:
+		_strafe_side = -_strafe_side
+	return dir.orthogonal() * _strafe_side * beh.shift_after_volley
 
 
 ## 뛰기 진행. 뛰는 중이면 그 속도, 아니면 Vector2.ZERO. dir = 플레이어 쪽.
