@@ -21,6 +21,10 @@ static var _cached: RangedTelegraphData
 @export var shadow_alpha: float = 0.5
 @export var core_width: float = 1.6
 @export var core_alpha: float = 0.6
+## 붓 획 그림 (비면 예전처럼 도형으로 그은 획): 쏘는 쪽(그림 왼쪽, 굵고 마른 붓)에서 과녁(오른쪽, 가는 붓끝)으로.
+## 그림 높이에 획이 다 차지 않아 그림 띠를 획 굵기 × brush_width_mult로 그린다.
+@export var brush_art: Texture2D
+@export var brush_width_mult: float = 1.6
 @export_group("그어짐·팽팽 (모양 1)")
 ## 예고의 앞 이만큼(0~1) 동안 그어진다. 이 비율부터 팽팽해져 이 굵기(px)로.
 @export_range(0.1, 1.0) var draw_part: float = 0.55
