@@ -11,6 +11,7 @@ import argparse
 import base64
 import io
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -127,7 +128,10 @@ def main() -> int:
     client = None
     if not a.dry_run and files:
         import anthropic
-        client = anthropic.Anthropic(max_retries=1)
+        key = os.environ.get("ANTHROPIC_API_KEY", "")
+        # 키 값은 적지 않고 모양만 (붙여넣기 실수 찾기)
+        print(f"키 모양: 있음={bool(key)} 앞뒤공백={key != key.strip()} sk-ant-api로 시작={key.strip().startswith('sk-ant-api')} 길이충분={len(key.strip()) > 60}")
+        client = anthropic.Anthropic(api_key=key.strip(), max_retries=1)
     for i, f in enumerate(files):
         if i >= MAX_IMAGES:
             skipped.append((f.name, f"한 번에 {MAX_IMAGES}장까지"))
@@ -145,9 +149,12 @@ def main() -> int:
             continue
         try:
             r = ask(client, im, f.name, a.compare, a.note)
-        except Exception as e:  # 실패한 호출도 최악 비용으로 적는다 (적게 세지 않게)
-            spent += need
-            results.append({"file": f.name, "error": type(e).__name__, "status": getattr(e, "status_code", None)})
+        except Exception as e:
+            status = getattr(e, "status_code", None)
+            if status not in (400, 401, 403, 404, 413, 429):  # 거절된 요청은 요금이 없다. 그 밖(끊김 등)은 적게 세지 않게 최악 비용
+                spent += need
+            why = "키가 거절됨 (Secrets의 ANTHROPIC_API_KEY 확인)" if status == 401 else type(e).__name__
+            results.append({"file": f.name, "error": why, "status": status})
             break
         spent += cost_of(r.usage)
         if r.stop_reason in ("refusal", "max_tokens"):
@@ -170,7 +177,8 @@ def main() -> int:
     if not files:
         md.append("- 검사할 그림 없음")
     (out / "image_check.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    (out / "cost.txt").write_text(f"{spent:.6f} {len([r for r in results if not r.get('dry_run')])}\n", encoding="utf-8")
+    billed = len([r for r in results if not r.get("dry_run")]) if spent > 0 else 0
+    (out / "cost.txt").write_text(f"{spent:.6f} {billed}\n", encoding="utf-8")
     print("\n".join(md))
     return 0
 
