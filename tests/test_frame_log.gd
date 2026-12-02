@@ -112,3 +112,36 @@ func test_real_run_writes_file_with_matching_columns_on_end() -> void:
 	assert_int(rows[0].split(",").size()).is_equal(FrameLogBook.SLOW_COLUMNS.split(",").size())
 	main.queue_free()
 	await get_tree().process_frame
+
+
+## "기록 보내기": 새것부터 한 파일로 묶고, 안드로이드가 아니면 까닭을 돌려준다. 묶음 파일은 오래된 것 지우기에 안 걸린다.
+func test_share_bundles_newest_first_and_explains_when_it_cannot() -> void:
+	assert_str(FrameLogShare.send()).is_equal("기록 없음")
+	DirAccess.make_dir_recursive_absolute(TEST_DIR)
+	for n in ["run_001.csv", "run_002.csv"]:
+		FileAccess.open(TEST_DIR.path_join(n), FileAccess.WRITE).store_string("body of " + n)
+	var path := FrameLogShare.bundle()
+	var text := FileAccess.get_file_as_string(path)
+	assert_int(text.find("body of run_002")).is_between(0, text.find("body of run_001") - 1)
+	assert_str(FrameLogShare.send()).is_equal("보낼 수 없음")
+	FrameLog.prune()
+	assert_bool(FileAccess.file_exists(path)).is_true()
+
+
+## 설정 단추: 켜졌을 때만 눌리고, "만든 이들"·닫기와 겹치지 않고 판 안에 있다.
+func test_share_button_sits_inside_panel_without_overlap() -> void:
+	var s: SettingsScreen = auto_free(SettingsScreen.new())
+	add_child(s)
+	s.size = Vector2(720, 1280)
+	var r := s.share_rect()
+	assert_bool(s.panel_rect().encloses(r)).is_true()
+	assert_bool(r.intersects(s.credits_rect())).is_false()
+	assert_bool(r.intersects(s.close_rect())).is_false()
+	assert_bool(r.intersects(s.exit_rect())).is_false()
+	FrameLog.force = true
+	s.open()
+	s.handle_touch(0, r.get_center(), true)
+	s.handle_touch(0, r.get_center(), false)
+	assert_bool(s.is_open()).is_true()
+	assert_str(s._share_text).is_equal("기록 없음")
+	s.close()
