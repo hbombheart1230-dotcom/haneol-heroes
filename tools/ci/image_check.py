@@ -177,6 +177,8 @@ def main() -> int:
         md.append(f"- **{r['file']}** {mark} {r.get('summary', r.get('error', ''))}")
         md += [f"  - {x['item']}: {x['line']}" for x in bad]
     md += [f"- {n}: 건너뜀 ({why})" for n, why in skipped]
+    if any("이번 달" in why for _, why in skipped):
+        md.insert(1, f"**이번 달 검사 한도 다 씀** (누계 ${a.spent_month + spent:.2f} / ${a.max_month_usd}): 건너뛴 그림은 검사하지 않았습니다. 통과가 아니니 보내기 전에 직접 보세요.")
     if not files:
         md.append("- 검사할 그림 없음")
     (out / "image_check.md").write_text("\n".join(md) + "\n", encoding="utf-8")
