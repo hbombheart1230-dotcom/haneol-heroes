@@ -36,7 +36,7 @@ extends Resource
 @export var back_hop_height: float = 0.0
 ## 내닫기가 끝난 뒤에도 이만큼(초) 더 떠 있다 내려앉는다 (훌쩍 뛴 느낌, 0.12초 내닫기만으로는 너무 짧다). 그림만.
 @export var back_hop_tail: float = 0.16
-## 3D 뒤로 빠지는 동작을 뛰는 동안 훑을 길이 (초, 동작 시각 0부터).
+## 3D 뒤로 빠지는 동작을 뛰는 동안 훑을 길이 (초, 동작 시각 0부터). 동작 길이에 맞춘다 (순신은 구운 시트 길이 0.33초로 맞춰져 0.3).
 @export var back_anim_span: float = 0.55
 ## 돌진 타격 소리 (SoundBank 종류).
 @export var strike_sfx: StringName = &"w_sword"

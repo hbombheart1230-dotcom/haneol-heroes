@@ -62,3 +62,22 @@ func test_3d_anim_only_when_rig_has_it() -> void:
 	assert_float(BackHop.clip_time(p)).is_greater(0.0)
 	rig.anims = []
 	assert_str(BackHop.anim_3d(p, rig)).is_empty()
+
+
+## 끝에 더 떠 있는 동안 치거나 맞으면 바로 끝, 구역 넘기(물리 멈춤) 중에는 높이를 건드리지 않는다 (검토 47b760cd).
+func test_tail_ends_on_strike_and_hop_skips_when_frozen() -> void:
+	var p := _player()
+	p.dash_kind = DashDirection.Kind.BACK
+	p._dash_tk = 1.0
+	p._dash_time_left = 0.0
+	p._since_dash_start = p.dash_duration + 0.05  # 꼬리 시간 안
+	p.since_strike = 99.0
+	assert_bool(BackHop.active(p)).is_true()
+	p.since_strike = 0.01  # 방금 침
+	assert_bool(BackHop.active(p)).is_false()
+	var view := Node2D.new()
+	add_child(auto_free(view))
+	p.set_physics_process(false)
+	view.position.y = -5.0
+	assert_float(BackHop.lift(view, p, 12.0)).is_equal(0.0)
+	assert_float(view.position.y).is_equal(-5.0)  # 그대로

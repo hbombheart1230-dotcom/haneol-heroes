@@ -10,3 +10,4 @@ strike_end_lag = 0.15
 backstep_enabled = false
 back_hop_height = 28.0
 back_fallback = &"idle"
+back_anim_span = 0.3

@@ -17,7 +17,12 @@ static func total(p: Player) -> float:
 
 ## 지금 뒤로 훌쩍 뛰는 중인지 (뒤로 내닫기 시작 뒤 total초 안).
 static func active(p: Player) -> bool:
-	return p != null and p.dash_kind == DashDirection.Kind.BACK and p._since_dash_start < total(p) 		and not p.is_dead()
+	if p == null or p.dash_kind != DashDirection.Kind.BACK or p._since_dash_start >= total(p) or p.is_dead():
+		return false
+	if p.is_dashing():
+		return true
+	# 끝에 더 떠 있는 동안: 그 사이 치거나 맞으면 바로 끝 (그 동작을 뒤로 빠지는 그림으로 덮지 않게, 검토 47b760cd)
+	return p.since_strike > p._since_dash_start and p.hurt_time_left() <= 0.0
 
 
 ## 뛰는 진행 0~1.
@@ -41,6 +46,8 @@ static func height(p: Player) -> float:
 
 ## 그림 노드를 띄운다. prev = 지난 틱에 올린 높이 (그만큼 되돌리고 새로 올린다: 구역 넘기 등 다른 높이와 겹치지 않게).
 static func lift(view: Node2D, p: Player, prev: float) -> float:
+	if p and not p.is_physics_processing():  # 구역 넘기 등이 그림 높이를 직접 쓰는 동안: 건드리지 않고 우리 몫은 잊는다 (검토 47b760cd)
+		return 0.0
 	var h := height(p)
 	if h == prev:
 		return prev
