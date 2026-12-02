@@ -8,7 +8,8 @@ extends Resource
 
 const ROWS := 4
 const ATLAS_W := 256
-const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres"]
+const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/vfx/ramp/gwanggaeto.tres",
+	"res://data/vfx/ramp/sejong.tres", "res://data/vfx/ramp/shin_saimdang.tres"]  # 광개토·세종·사임당 띠는 안 (그림에 아직 안 닮)
 
 ## 띠 (왼쪽 = 어두운 곳 색, 오른쪽 = 밝은 곳 색).
 @export var gradient: Gradient

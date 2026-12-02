@@ -75,9 +75,8 @@ func test_yi_skill_art_uses_the_yi_ramp_with_option_c() -> void:  # 사용자 �
 		assert_object((load(p) as SkillVfxData).ramp).override_failure_message(p).is_same(yi)
 
 
-func test_other_heroes_and_enemy_art_have_no_ramp_yet() -> void:
-	for p in ["res://data/vfx/skill/gwanggaeto_lightning.tres", "res://data/vfx/skill/sejong_jeongeum.tres",
-			"res://data/vfx/skill/shin_saimdang_canvas.tres", "res://data/vfx/enemy_muzzle.tres",
+func test_saimdang_and_enemy_art_have_no_ramp_yet() -> void:
+	for p in ["res://data/vfx/skill/shin_saimdang_canvas.tres", "res://data/vfx/enemy_muzzle.tres",
 			"res://data/vfx/stage/cannon_muzzle.tres", "res://data/vfx/stage/fire_burst.tres"]:
 		assert_bool(ResourceLoader.exists(p)).override_failure_message(p).is_true()
 		assert_object((load(p) as SkillVfxData).ramp).override_failure_message(p).is_null()
@@ -91,3 +90,26 @@ func test_no_twist_packs_to_zero_twist_after_shader_bias() -> void:  # 셰이더
 func test_ramped_art_packs_ramp_flag() -> void:
 	var d := load(YI_ART[0]) as SkillVfxData
 	assert_float(d.ink_color(1.0, 1.0).g).is_greater_equal(0.5)
+
+
+func test_gwanggaeto_and_sejong_art_use_their_own_ramp() -> void:  # 사용자 결정 2026-12-02: 광개토·세종 띠 켬 (안 다)
+	for pair in [["gwanggaeto", "gw"], ["sejong", "sj"]]:
+		var r := load("res://data/vfx/ramp/%s.tres" % pair[0]) as VfxRamp
+		assert_float(r.shape_glow).is_greater(0.0)
+		var n := 0
+		for dir_prefix in [["res://data/vfx/skill/", pair[0] + "_"], ["res://data/vfx/stage_look/", pair[1] + "_"]]:
+			for f in DirAccess.get_files_at(dir_prefix[0]):
+				var fname := f.trim_suffix(".remap")
+				if fname.begins_with(dir_prefix[1]) and fname.ends_with(".tres"):
+					assert_object((load(dir_prefix[0] + fname) as SkillVfxData).ramp).override_failure_message(fname).is_same(r)
+					n += 1
+		assert_int(n).is_greater(3)
+
+
+func test_ramp_rows_in_range_and_no_red_hue_in_any_ramp() -> void:
+	for p in VfxRamp.ALL:
+		var r := load(p) as VfxRamp
+		assert_int(r.row).override_failure_message(p).is_between(0, VfxRamp.ROWS - 1)
+		for c in r.gradient.colors:  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
+			var red := c.s > 0.35 and c.v > 0.25 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)
+			assert_bool(red).override_failure_message("%s %s h=%.0f" % [p, c, c.h * 360.0]).is_false()
