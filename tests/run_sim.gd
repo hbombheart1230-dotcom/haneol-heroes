@@ -40,7 +40,14 @@ var _crowd_n := 0
 
 
 ## 무대 꾸리기 (await 필요). caps가 비어 있지 않으면 물결별 상한을 바꾼다 (예: [8, 11, 14]).
-func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> void:
+## 판 안 성장(경지·패) 기본값: 켬 (기본 균형 봇, 메인 OK 2026-12-02). HH_GROW=0이면 예전처럼 끔 (첫 판 하한 보고).
+static var DEFAULT_GROW: bool = OS.get_environment("HH_GROW") != "0"
+
+
+## grow: null이면 DEFAULT_GROW, true·false면 그대로.
+func setup_run(st: StageTheme, s: int, caps: Array = [], grow: Variant = null) -> void:
+	var grows: bool = DEFAULT_GROW if grow == null else bool(grow)
+	SimSkilled.counters = 0  # 반격 수는 판마다 (count()를 안 부르는 시험도)
 	var stage_copy := st
 	if not caps.is_empty():
 		stage_copy = st.duplicate() as StageTheme
@@ -60,7 +67,7 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> 
 				if REACH_IDS.has(String(e.id)) and e.attack:
 					e.attack.trigger_range = 130.0
 	await setup_stage(stage_copy, s)
-	if grow:
+	if grows:
 		growth = RunGrowth.new()
 		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
 	_by_wave.clear()
@@ -165,6 +172,7 @@ func _sample(list: Array) -> void:
 ## 물결 → 보스까지 한 판. miss = 놓치는 예고 비율 (BossSim.SLOPPY_MISS = 서툰 사람).
 func run_full(miss: float = 0.0) -> Dictionary:
 	miss_rate = miss
+	SimSkilled.count(caster)  # 반격 수: 모든 판에서 세기 (0이면 정말 0)
 	var w := run_waves()
 	var out := {"wave_time": w["time"], "cleared": w["cleared"], "mid_time": w["mid_time"],
 		"wave_damage": w["damage"], "boss_time": 0.0, "won": false, "lost": w["lost"], "by": (w["by"] as Dictionary).duplicate()}
@@ -175,6 +183,9 @@ func run_full(miss: float = 0.0) -> Dictionary:
 		if boss:
 			var b := run(Bot.DODGE, 200.0)
 			out["boss_time"] = b["time"]
+			out["boss_stun"] = float(b.get("boss_stun", 0.0)) / maxf(b["time"], 0.1)  # 우두머리 무력화(휘청·기절) 몫
+			out["boss_stun_count"] = int(b.get("stun_count", 0))
+			out["boss_cut_count"] = int(b.get("cut_count", 0))
 			out["won"] = b["won"]
 			out["lost"] = b["lost"]
 			for k in b["by"]:  # 받은 피해 까닭 (물결 + 우두머리, 키: arrow·contact·minion_<종류>·boss_<종류>)
@@ -183,6 +194,7 @@ func run_full(miss: float = 0.0) -> Dictionary:
 	out["damage"] = player.health.max - player.health.current
 	out["by_wave"] = _by_wave.duplicate()
 	out["charges"] = charge.casts  # 봇 4번 쓴 횟수 (SimCharge)
+	out["counters"] = SimSkilled.counters  # 반격 수 (SimSkilled.count로 판 시작에 0)
 	out["died_in"] = _wave_key() if player.is_dead() else ""
 	out["level"] = growth.progress.level if growth else 1
 	out["picks"] = growth.picks.duplicate() if growth else []
