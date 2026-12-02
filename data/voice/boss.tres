@@ -6,5 +6,5 @@
 
 [resource]
 script = ExtResource("1_v")
-lines = {&"windup": &"v_boss_windup", &"frenzy": &"v_boss_frenzy", &"death": &"v_boss_death"}
-gaps = {&"windup": 4.0, &"frenzy": 5.0}
+lines = {&"windup": &"v_boss_windup"}
+gaps = {&"windup": 4.0}
