@@ -280,3 +280,28 @@ func test_pre_hush_survives_hitstop() -> void:
 		BossHush.defer(b, d)
 	assert_bool(BossHush.defer(b, d)).is_false()  # 0.54초 틱 시간 → 시작 (멈춤 때문에 다시 재지 않음)
 	EnemyAttack.clock = Callable()
+
+
+## 연속기 사슬 뒤에 큰 한 방이 있으면 첫 단계 예고부터 주변을 멈춘다 (hush_whole_chain), 끄면 첫 단계엔 안 멈춘다.
+func test_chain_with_big_hit_holds_from_first_part() -> void:
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	var all: Array = b.attack.patterns.duplicate()
+	for ph in b.data.phases:
+		all.append_array(ph.patterns)
+	var first: EnemyAttackData = null
+	for p: EnemyAttackData in all:
+		if p and not BigHit.is_big(p) and BossHush.chain_has_big(p):
+			first = p
+			break
+	assert_object(first).is_not_null()  # 왜군 대장에 큰 한 방으로 끝나는 연속기가 있다
+	b.attack.data = first
+	b.attack.state = EnemyAttack.State.READY
+	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+	var t := _other(TRASH)
+	assert_bool(BossHush.holds(t)).is_true()
+	var off := BossHushData.new()
+	off.hush_whole_chain = false
+	assert_bool(BossHush.holds(t, off)).is_false()
+	b.attack.cancel()
+	assert_bool(BossHush.holds(t)).is_false()
