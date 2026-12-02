@@ -48,7 +48,11 @@ func draw(c: CanvasItem, r: Rect2) -> void:
 	var x0 := r.position.x + r.size.x * to_frac
 	var x1 := r.position.x + r.size.x * e
 	if x1 > x0:
-		c.draw_texture_rect(InkPaint.BAR_FILL, Rect2(x0, r.position.y + 2.0, x1 - x0, r.size.y - 4.0), false, data.lost_color)  # 붓 획 (네모 없음)
+		var chunk := Rect2(x0, r.position.y + 2.0, x1 - x0, r.size.y - 4.0)
+		if chunk.size.x >= chunk.size.y * 0.8:  # 붓 획 (네모 없음)
+			c.draw_texture_rect(InkPaint.BAR_FILL, chunk, false, data.lost_color)
+		else:  # 아주 짧으면 붓머리가 찌그러지니 먹 번짐 (검토 20e2a0cb)
+			InkPaint.wash_rect(c, chunk, data.lost_color)
 	if t < data.lost_flash:
 		InkPaint.wash_rect(c, Rect2(r.position - Vector2(4, 4), r.size + Vector2(8, 8)), Color(data.lost_color, data.lost_color.a * 0.5 * (1.0 - t / data.lost_flash)))  # 먹 번짐 번쩍 (네모 테두리 없음)
 

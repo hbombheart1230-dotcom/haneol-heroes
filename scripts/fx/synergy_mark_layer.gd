@@ -67,7 +67,7 @@ func _draw() -> void:
 		for d in eff.drip_count:  # 몸에서 떨어지는 방울 (위상이 엇갈려 끊임없이)
 			var ph := fmod(_t * eff.drip_speed + float(d) / eff.drip_count + i * 0.17, 1.0)
 			var dp := p + Vector2((float(d) / maxf(eff.drip_count - 1, 1) - 0.5) * r * 1.2, -r * 1.4 + ph * r * 1.8)
-			var ds := eff.drip_size * 2.6  # 먹 튐 그림 한 장 (동그라미 대신, 그리는 양도 적다: 원 하나 = 도형 수십 개)
+			var ds := eff.drip_size * 3.2  # 그림 가장자리 여백만큼 크게 (예전 지름 2×drip_size와 보이는 크기를 맞춤, 검토 20e2a0cb)  # 먹 튐 그림 한 장 (동그라미 대신, 그리는 양도 적다: 원 하나 = 도형 수십 개)
 			draw_texture_rect(DROP, Rect2(dp - Vector2(ds, ds) * 0.5, Vector2(ds, ds)), false, Color(eff.drip_color, eff.drip_color.a * (1.0 - ph)))
 		var pr := r * 1.1  # 발밑 웅덩이: 먹 번짐 그림을 눌러서
 		draw_texture_rect(InkPaint.WASH, Rect2(p + Vector2(-pr, r * 0.9 - pr * 0.35), Vector2(pr * 2.0, pr * 0.7)), false,
