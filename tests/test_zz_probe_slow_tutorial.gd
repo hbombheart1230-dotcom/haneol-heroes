@@ -73,3 +73,23 @@ func test_shin_saimdang_0(timeout := 280000) -> void:
 	await _probe("shin_saimdang", 0)
 
 
+
+
+func test_shin_saimdang_80(timeout := 280000) -> void:
+	await _probe("shin_saimdang", 80)
+
+
+func test_shin_saimdang_160(timeout := 280000) -> void:
+	await _probe("shin_saimdang", 160)
+
+
+func test_shin_saimdang_260(timeout := 280000) -> void:
+	await _probe("shin_saimdang", 260)
+
+
+func test_yi_sun_sin_160(timeout := 280000) -> void:
+	await _probe("yi_sun_sin", 160)
+
+
+func test_yi_sun_sin_260(timeout := 280000) -> void:
+	await _probe("yi_sun_sin", 260)
