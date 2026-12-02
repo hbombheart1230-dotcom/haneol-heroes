@@ -57,9 +57,10 @@ func _run() -> void:
 		e.health.current = 999999
 	var guard := player.get_node_or_null("Guard") as PlayerGuard
 	if mode == "guard":
-		if guard == null:
-			guard = PlayerGuard.attach(player)
-		guard.left = 3
+		player.hero = player.hero.duplicate()  # 이 판 사본만: 막기 고리 셋 (순신 기본 0)
+		player.hero.guard_charges = 3
+		guard = PlayerGuard.attach(player)
+		guard.refill()
 	var guard_broken := 0
 	var guard_last := guard.left if guard else 0
 	if mode == "charge":
