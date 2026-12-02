@@ -1,6 +1,6 @@
 extends SceneTree
 ## 시안 (코드 아님, 사용자 OK 전): 전장 고르기에서 고른 난이도에 켜지는 것을 짧게 보여 주기 — 2026-12-02 "똑똑해진다가 추상적이다".
-##   (가) 난이도 단추를 누르면 아래 줄 바로 위에 풀이 상자 (제목 + 세 줄, 몇 초 뒤 사라짐)
+##   (가) 난이도 단추를 누르면 전장 패 바로 위(제목 자리)에 풀이 상자 (제목 + 세 줄, 몇 초 뒤 사라짐)
 ##   (나) 전장 패의 부제 자리에 한 줄 (어려움·지옥일 때만)
 ## 글은 build/plan/smarts_what_turns_on.md(자동 표)에서 손으로 줄였다. 크기: 보통 폰 720×1280, 폴드 겉화면 720×1680.
 ## godot -s res://tools/shots/difficulty_info_shot.gd -- <출력 폴더>
@@ -26,16 +26,12 @@ class Info extends Control:
 		if mode == "box":
 			var lines: Array = BOX[diff]
 			var h := 46.0 + 34.0 * (lines.size() - 1) + 14.0
-			var r := Rect2(24, vp.y - 150 - 16 - h, vp.x - 48, h)
+			var r := Rect2(24, screen.card_rect(0).position.y - 14 - h, vp.x - 48, h)  # 전장 패 위 (제목 자리를 잠깐 덮음, 패는 안 가림)
 			UiStyle.panel(self, r, Color(UiStyle.LACQUER, 0.97), UiStyle.GOLD)
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x + 22, r.position.y + 38), lines[0], 28, UiStyle.GOLD, -1)
 			for i in range(1, lines.size()):
 				UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x + 22, r.position.y + 38 + 34.0 * i), "· " + lines[i], 22,
 					Color(UiStyle.PAPER, 0.9), -1, Color(0, 0, 0, 0.6), 3)
-			# 단추와 잇는 작은 꼭지
-			var b := DifficultyPick.rect(vp)
-			var tip := Vector2(b.get_center().x, r.end.y)
-			draw_colored_polygon(PackedVector2Array([tip + Vector2(-12, 0), tip + Vector2(12, 0), tip + Vector2(0, 14)]), UiStyle.GOLD)
 		elif CARD.has(diff):
 			for i in screen.slot_count():
 				if screen.state_of(i) == CampaignProgress.State.LOCKED or screen.state_of(i) == CampaignProgress.State.COMING:
