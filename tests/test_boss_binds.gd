@@ -157,6 +157,7 @@ func test_wall_spots_follow_clipped_reach() -> void:
 
 ## 목책은 맞아도 체력 막대가 없다 (hide_hp_bar, 지형처럼 읽힘). 다른 적은 그대로 나온다.
 func test_palisade_has_no_hp_bar() -> void:
+	GameSettings.enemy_hp_bars = true  # 설정 기본값에 기대지 않게 (독립 검토)
 	var bars: EnemyBars = auto_free(EnemyBars.new())
 	add_child(bars)
 	var w: Enemy = sp.spawn_at(load("res://data/enemies/gyeongbok_palisade.tres"), Vector2(200, 0))
