@@ -9,4 +9,4 @@ kind = 5
 label = "끝 자리 내려치기"
 min_level = 2
 normal_from_wave = 3
-dash_end_range = 420.0
+dash_end_range = 520.0

@@ -19,7 +19,7 @@ chain_repeat = true
 projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
-hit_slow = 0.65
+hit_slow = 1.0
 hit_slow_time = 0.9
 
 [sub_resource type="Resource" id="Shot_2"]
