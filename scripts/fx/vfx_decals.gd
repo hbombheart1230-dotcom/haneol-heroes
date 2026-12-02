@@ -232,7 +232,8 @@ func _draw_strip(s: Dictionary) -> void:
 			data.ink_color(br, alpha) if data else Color(br, 0.0, 0.0, alpha))
 
 
-## 안 다 모양 빛(rim = false) 또는 그 아래 먹 번짐(rim = true): 그림 모양 그대로, 첫 겹에만, 화면 덮기 빛 상한 따라.
+## 안 다 모양 빛(rim = false) 또는 그 아래 먹 번짐(rim = true): 그림 모양 그대로, 첫 겹에만. 빛만 화면 덮기 빛 상한 따라
+## (큰 그림에서 상한이 작아 먹 번짐까지 줄이면 싸움 중에 안 보였다 — 2026-12-02 같은 프레임 비교).
 func _draw_shape(node: Node2D, rim: bool) -> void:
 	for it in _items:  # 먼저 한꺼번에 — 같은 그림끼리 묶이게, 둥근 빛과 번갈지 않게
 		var d: SkillVfxData = it["data"]
@@ -247,7 +248,7 @@ func _draw_shape(node: Node2D, rim: bool) -> void:
 		var c := d.ramp.shape_rim_color if rim else d.ramp.shape_glow_color
 		node.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
 		node.draw_texture_rect(tex, Rect2(-Vector2.ONE * gs * 0.5, Vector2.ONE * gs), false,
-			Color(c, minf((d.ramp.shape_rim if rim else d.ramp.shape_glow) * sk * sh.z, 1.0)))
+			Color(c, minf(d.ramp.shape_rim * sh.z if rim else d.ramp.shape_glow * sk * sh.z, 1.0)))  # 먹은 화면을 하얗게 덮지 않아 빛 상한 없음
 	node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

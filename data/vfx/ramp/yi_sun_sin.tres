@@ -12,6 +12,6 @@ gradient = SubResource("g")
 row = 0
 shape_glow = 0.7
 flash = 0.55
-shape_rim = 0.55
+shape_rim = 0.7
 shape_rim_scale = 1.2
 shape_rim_color = Color(0.03, 0.06, 0.1, 1)

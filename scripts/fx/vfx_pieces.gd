@@ -294,7 +294,7 @@ func _shape_glow(st: Dictionary, node: Node2D, rim: bool) -> void:
 	var size := float(st["size"]) * lerpf(1.0, float(st["grow"]), 1.0 - pow(1.0 - k, 2.0)) * (d.ramp.shape_rim_scale if rim else 1.08)
 	var gathered := clampf(t / maxf(d.piece_sweep, 0.001), 0.0, 1.0)
 	var light := clampf(float(st["flash"]) / maxf(d.piece_flash, 0.001), 0.0, 1.0) if d.piece_flash > 0.0 else 1.0
-	var a := minf(strength * gathered * (1.0 - k) * light, 1.0)
+	var a := minf(strength * gathered * (1.0 - k) * (1.0 if rim else light), 1.0)  # 먹 번짐은 번쩍 빛 상한 없음
 	if a <= 0.0:
 		return
 	node.draw_set_transform(st["pos"], rot, Vector2.ONE)
