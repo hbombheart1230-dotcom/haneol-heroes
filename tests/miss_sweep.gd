@@ -131,6 +131,9 @@ static func _scale_damage(st: StageTheme) -> void:
 			seen[e] = true
 			e.contact_damage = roundi(e.contact_damage * k)
 			_scale_res(e, k, seen)
+			if e.get("behaviour") and not seen.has(e.behaviour):  # 공격 대부분이 바깥 행동 자원에 있다 (EnemySetup이 beh.attack·patterns를 먼저 씀)
+				seen[e.behaviour] = true
+				_scale_res(e.behaviour, k, seen)
 	print("[dmg-scale] %s x%.2f: %d enemies, %d attacks scaled" % [st.id, k, list.size(), seen.keys().filter(func(x: Object) -> bool: return x is EnemyAttackData).size()])
 
 
