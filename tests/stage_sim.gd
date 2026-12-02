@@ -26,6 +26,9 @@ var hazards: StageHazards
 var use_jars: bool = true
 var breakables: BreakableField
 var jar_healed := 0
+## 구역 넘기 (게임 ZoneHop, tests/sim_zone_hop.gd — 시뮬 맞추기 #3). 끄면 예전처럼 구역 1 설정으로 판 끝까지.
+var use_zones: bool = true
+var zone_hop: SimZoneHop
 ## 판 안 성장을 켠다 (게임처럼, 기본). RunSim.setup_run은 제 grow 인자로 덮는다.
 var grow: bool = true
 ## 판 안 성장 (레벨·패·기술 성장, tests/run_growth.gd). null이면 성장 없이.
@@ -84,6 +87,8 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.spawner = spawner
 		hazards.obstacles = obstacles
 		hazards.setup(st.hazards)
+	if use_zones:
+		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset)
 	jar_healed = 0
 	if use_jars and st.breakable:
 		breakables = BreakableField.new()
@@ -111,6 +116,9 @@ func free_all() -> void:
 		hazards.free()
 	if is_instance_valid(breakables):
 		breakables.free()
+	if zone_hop:
+		zone_hop.end()
+		zone_hop = null
 	super.free_all()
 
 
@@ -213,6 +221,9 @@ func _extra_dodge() -> bool:
 
 ## 무대 장치를 한 틀 굴리고 포격 결과를 센다.
 func _tick_hazards(res: Dictionary) -> void:
+	if zone_hop:
+		zone_hop.tick(DT)
+		res["zone_hops"] = zone_hop.hops
 	if is_instance_valid(breakables):
 		breakables.tick(DT)
 		res["jar_healed"] = jar_healed  # 보고: 탕약으로 채운 체력 합
