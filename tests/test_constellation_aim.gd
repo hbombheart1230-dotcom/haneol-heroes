@@ -119,6 +119,7 @@ func test_view_clamp_pulls_last_star_when_not_on_target() -> void:
 			.override_failure_message("화면 밖: %s" % q).is_true()
 
 
+## 화면 안으로 당길 때 별자리 모양을 지킨다 (사용자 결정 2026-12-02): 세로 화면처럼 좁은 상자에서도 별 사이 간격 비율이 그대로
 ## (가장자리에 한 점으로 몰리지 않음). 세종 데이터는 끔 (2026-12-02 다시: 줄이면 별이 우두머리 위로 몰려 부르기 몫이 큼 —
 ## 화면 밖 별은 버림 view_drop_outside, 이 시험은 모양 지키기 길만 본다).
 func test_view_pull_keeps_shape_in_narrow_portrait_box() -> void:
