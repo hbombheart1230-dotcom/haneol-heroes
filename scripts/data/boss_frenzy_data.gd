@@ -88,3 +88,14 @@ extends Resource
 @export var ring_color: Color = Color(1.0, 0.8, 0.3, 0.0)
 @export var ring_width: float = 6.0
 @export var ring_scale: float = 1.35
+@export_group("멈춤 연출 (사용자 시험판 12 \"광폭에서는 다 멈춰야겠어 플레이 멈추고 보스에 줌\")")
+## 광폭 외침이 시작될 때 판 전체를 freeze_time초(실제 시간) 멈춘다 (FrenzyFreeze: 나무 일시정지 — 영웅·적·탄·장판·입력·피해 모두).
+## 그동안 카메라가 우두머리 쪽으로 freeze_pan만큼 옮겨 가며 기준 × freeze_zoom으로 freeze_zoom_in초에 당겼다가, 끝 freeze_zoom_out초에
+## 원래 시야로 돌아온다. 우두머리 그림만 움직여 광폭 자세(phase_anim)를 보인다. 0이면 끔 (시뮬은 판 시각이라 늘 끔).
+@export var freeze_time: float = 1.5
+@export var freeze_zoom: float = 1.35
+@export var freeze_zoom_in: float = 0.3
+@export var freeze_zoom_out: float = 0.35
+@export var freeze_pan: float = 1.0
+## 풀린 직후 resume_guard초 동안은 어느 적도 새 공격을 시작하지 않는다 (쉬는 적에 hold — 풀리자마자 억울하게 맞지 않게).
+@export var resume_guard: float = 0.3

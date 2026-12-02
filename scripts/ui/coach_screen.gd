@@ -35,6 +35,7 @@ static func attach(hud: Control, touch: TouchController = null) -> CoachScreen:
 
 
 func _ready() -> void:
+	add_to_group(FrenzyFreeze.SCREENS)  # 광폭 멈춤이 이 화면이 열린 동안엔 풀지 않게
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
