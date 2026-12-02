@@ -101,7 +101,11 @@ func test_each_hero_art_uses_its_own_ramp() -> void:  # 사용자 결정 2026-12
 			for f in DirAccess.get_files_at(dir_prefix[0]):
 				var fname := f.trim_suffix(".remap")
 				if fname.begins_with(dir_prefix[1]) and fname.ends_with(".tres"):
-					assert_object((load(dir_prefix[0] + fname) as SkillVfxData).ramp).override_failure_message(fname).is_same(r)
+					var art := load(dir_prefix[0] + fname) as SkillVfxData
+					if art.piece_mode == SkillVfxData.PieceMode.SCROLL:  # 두루마리는 그려진 색 그대로 (띠를 입히면 한지가 흰 네모로)
+						assert_object(art.ramp).override_failure_message(fname).is_null()
+						continue
+					assert_object(art.ramp).override_failure_message(fname).is_same(r)
 					n += 1
 		assert_int(n).is_greater(3)
 
