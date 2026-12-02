@@ -71,6 +71,11 @@ func _run() -> void:
 	_scan_materials()
 	print("EVENT_PHASE fight_start %d paths %d shaders %d" % [_frame_no, _paths.size(), _seen_shader.size()])
 	Engine.time_scale = speed
+	var hops: Array = main.find_children("*", "Node", false, false).filter(func(n: Node) -> bool: return n is ZoneHop)
+	var zh: ZoneHop = hops.front() if not hops.is_empty() else null
+	var zstate := -1
+	var await_t := 0.0
+	var dashed := false
 	var tap := 0.0
 	var skill := 0.0
 	var si := 0
@@ -91,8 +96,9 @@ func _run() -> void:
 		mass -= 1.0 / 60.0
 		if tap <= 0.0:
 			tap = 0.25
-			caster.combo_tap()
-		if skill <= 0.0:
+			if not zh or zh.state == ZoneHop.State.FIGHT:
+				caster.combo_tap()
+		if skill <= 0.0 and (not zh or zh.state == ZoneHop.State.FIGHT):
 			skill = 1.4
 			var slot: SkillCaster.Slot = SLOTS[si % SLOTS.size()]
 			si += 1
@@ -108,6 +114,17 @@ func _run() -> void:
 					(c as Enemy).health.kill()
 					killed += 1
 			print("EVENT_PHASE masskill %d n %d" % [_frame_no, killed])
+		if zh:  # 구역 넘기: 화살이 뜨면 1.6초 뒤 그쪽(난간 자리)으로 내닫는다 (zone_hop_shot과 같은 봇)
+			if zh.state != zstate:
+				zstate = zh.state
+				print("EVENT_PHASE hop_%s %d" % [ZoneHop.State.keys()[zstate], _frame_no])
+				await_t = _now()
+				dashed = false
+			if zstate == ZoneHop.State.AWAIT and not dashed and not main.is_choosing() and _now() - await_t > 1.6:
+				var rail := zh.plan.nearest_exit(player.global_position)
+				if rail != Vector2.INF:
+					ShotStage.move_hero(main, rail - zh.plan.zone().exit_dir * 240.0)
+				dashed = player.request_dash((rail - player.global_position).normalized() if rail != Vector2.INF else zh.plan.zone().exit_dir)
 		var ev: Array[String] = _events()
 		print("F %d %.1f draw %d prim %d nodes %d add %d rem %d proc %.1f phys %.1f ts %.2f ev %s" % [_frame_no, ms,
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
