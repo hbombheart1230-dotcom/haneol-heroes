@@ -190,8 +190,8 @@ static func _stamp(c: CanvasItem, at: Vector2, s: TelegraphStyleData, k: float, 
 		return
 	var px := s.stamp_px * (s.stamp_flash_scale if flash else 1.0)
 	c.draw_set_transform(at, 0.18, Vector2.ONE)
-	c.draw_rect(Rect2(-px * 0.5, -px * 0.5, px, px), Color(s.seal_dull, alpha))
-	c.draw_rect(Rect2(-px * 0.3, -px * 0.3, px * 0.6, px * 0.6), Color(Ink.PAPER, alpha * 0.45), false, 1.5)  # 도장 안 글자 자리
+	Ink.blob(c, Vector2.ZERO, px * 0.62, Color(s.seal_dull, alpha), 3.0, 0.14)  # 붓으로 찍은 낙관 (같은 인주색)
+	Ink.stroke(c, Vector2(-px * 0.28, 0.0), Vector2(px * 0.28, 0.0), px * 0.2, Color(Ink.PAPER, alpha * 0.55))  # 도장 안 글자 자리
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
