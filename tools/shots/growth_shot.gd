@@ -41,6 +41,9 @@ func _run() -> void:
 	root.add_child(main)
 	for i in 200:
 		await process_frame
+		var p := main.get_node_or_null("Player") as Player
+		if p:
+			p.grant_invulnerability(9999.0)  # 느린 클라우드 러너: 기다리는 동안 죽지 않게
 	spawner = main.get_node("EnemySpawner") as EnemySpawner
 	player = main.get_node("Player") as Player
 	caster = player.get_node("SkillCaster") as SkillCaster
