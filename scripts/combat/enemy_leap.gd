@@ -1,0 +1,116 @@
+class_name EnemyLeap
+extends Node2D
+## 솟기·뛰기 한 동작 (EnemyAttackData.leap, boss_identity_options.md — 초충도 개구리 땅굴 솟기·사마귀 굴착·한산 정예 뱃전 뛰어들기):
+## 예고가 시작되면 몸이 사라지고 (뛰어오름 JUMP / 땅에 숨음 BURROW) 먹 그림자만 남아 영웅을 leap_follow_speed로 따라간다.
+## 끝 leap_lock초는 그 자리에 멈추고 (피할 틈), 예고가 끝나면 그 자리에 몸이 다시 나타나며 내려친다 (SLAM 반경 그대로).
+## 그동안 몸은 맞지 않는다 (Health.damageable 끔). 예고가 끊기거나 죽으면 바로 원래대로. 그림자는 먹 (빨강은 예고 고리에만).
+## 이 노드가 그림자이자 상태다 (적의 자식, 예고 동안만).
+
+const NODE := &"EnemyLeap"
+## 숨기지 않는 자식 (예고 고리 테두리).
+const KEEP := [&"TelegraphRim"]
+
+var enemy: Enemy
+var style: int = 0
+var color: Color = Color(0.05, 0.04, 0.06, 0.55)
+var radius: float = 60.0
+var _hidden: Array[CanvasItem] = []
+var _was_damageable := true
+var _t := 0.0
+
+
+static func of(e: Enemy) -> EnemyLeap:
+	return e.get_node_or_null(NodePath(String(NODE))) as EnemyLeap if e else null
+
+
+static func is_hidden(e: Enemy) -> bool:
+	return of(e) != null
+
+
+## 예고 시작 (EnemyActions.on_windup): 이 공격이 솟기·뛰기면 몸을 숨기고 그림자를 깐다.
+static func start(e: Enemy) -> void:
+	var d := e.attack.data if e.attack else null
+	if d == null or not d.leap or of(e) != null:
+		return
+	var s := EnemyLeap.new()
+	s.name = String(NODE)
+	s.enemy = e
+	s.style = d.leap_style
+	s.color = d.leap_shadow_color
+	s.radius = e.body_radius * e.size_mult * 1.3
+	s.z_index = -1
+	for c in e.get_children():
+		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(StringName(c.name)):
+			(c as CanvasItem).visible = false
+			s._hidden.append(c)
+	if e.health:
+		s._was_damageable = e.health.damageable
+		e.health.damageable = false  # 숨은 동안은 맞지 않는다
+	e.add_child(s)
+
+
+## 매 프레임 (Enemy, 공격 틱 앞): 예고 중이면 그림자(=몸 자리)가 영웅을 따라가고, 끝 leap_lock초는 멈춘다. 예고가 아니면 원래대로.
+static func tick(e: Enemy, delta: float) -> void:
+	var s := of(e)
+	if s == null:
+		return
+	var a := e.attack
+	if a == null or a.state != EnemyAttack.State.WINDUP or e.health == null or e.health.is_dead():
+		s._restore()
+		return
+	var p := e.target as Node2D
+	if a.windup_left() > a.data.leap_lock:  # 따라가는 동안
+		if p and e._stun_left <= 0.0 and not e.is_frozen():  # 기절·멈춤 중엔 그림자도 멈춤 (예고 시간도 멈추니, 독립 검토 40dc9dbb)
+			var next := e.global_position.move_toward(p.global_position, a.data.leap_follow_speed * delta)
+			e.global_position = EnemyActions.charge_stop(e, next) if e.data and e.data.boss_feel else next  # 벽·장애물 앞에서 멈춤
+		a._evaded = false  # 피하기는 멈춘 뒤(leap_lock)부터: 일찍 빠져나가 '피함'이 굳던 것 (독립 검토 40dc9dbb)
+		a._was_inside = false
+	a.target_point = e.global_position  # 내려칠 자리 = 그림자 자리 (예고 고리도 따라감)
+	a.aim_origin = e.global_position
+
+
+## 내려침 (EnemyActions.on_attack_result): 몸이 다시 나타난다.
+static func land(e: Enemy) -> void:
+	var s := of(e)
+	if s:
+		s._restore()
+
+
+func _restore() -> void:
+	for c in _hidden:
+		if is_instance_valid(c):
+			c.visible = true
+	_hidden.clear()
+	if is_instance_valid(enemy) and enemy.health:
+		enemy.health.damageable = _was_damageable
+	queue_free()
+	name = String(NODE) + "_done"  # 같은 프레임에 다시 찾지 않게
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	queue_redraw()
+
+
+func _draw() -> void:
+	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
+	var r := radius * (0.9 + 0.12 * k)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
+	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 — 끊긴 붓 획 셋 (온 고리는 매끈한 원으로 읽힘, 그림 검사 46850370632)
+		for i in 3:
+			var a0 := _t * 0.6 + i * TAU / 3.0 + 0.35 * sin(_t * 1.7 + i)
+			var rr := r * (0.82 + 0.1 * i)
+			var pts := PackedVector2Array()
+			for j in 7:
+				var a := a0 + TAU * 0.22 * j / 6.0
+				pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.55))  # 그림자처럼 납작하게
+			var th := 7.0 - i
+			var col := Color(color, color.a * (0.95 - 0.15 * i))
+			for j in range(1, pts.size()):  # 마디마다 붓 결 그림 (InkPaint.EDGE)
+				var d := pts[j] - pts[j - 1]
+				var w := th * (1.0 - 0.5 * float(j) / pts.size())  # 끝으로 갈수록 가늘게
+				draw_set_transform(pts[j - 1], d.angle(), Vector2.ONE)
+				draw_texture_rect(InkPaint.EDGE, Rect2(-d.length() * 0.12, -w * 0.5, d.length() * 1.24, w), false, col)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -5,6 +5,9 @@ extends RefCounted
 
 
 static func draw(e: Enemy) -> void:
+	if EnemyLeap.is_hidden(e):  # 솟기·뛰기로 숨은 몸: 예고만 (그림자는 EnemyLeap이 그림)
+		_telegraph(e)
+		return
 	EnemyAura.draw(e)  # 먹물 장판은 맨 아래
 	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * e.size_mult * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
 	_telegraph(e)

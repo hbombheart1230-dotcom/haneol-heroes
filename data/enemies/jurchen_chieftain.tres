@@ -29,6 +29,8 @@ bypass_cap = true
 [sub_resource type="Resource" id="Ju_charge"]
 script = ExtResource("2_attack")
 kind = 4
+charge_time = 0.28
+slide_px = 120.0
 anim = &"run"
 trigger_range = 380.0
 windup = 0.85
@@ -56,6 +58,8 @@ bypass_cap = true
 [sub_resource type="Resource" id="Ju_charge_combo"]
 script = ExtResource("2_attack")
 kind = 4
+charge_time = 0.28
+slide_px = 120.0
 anim = &"run"
 trigger_range = 380.0
 windup = 0.85
@@ -71,6 +75,8 @@ follow_gap = 0.45
 [sub_resource type="Resource" id="Ju_back"]
 script = ExtResource("2_attack")
 kind = 4
+charge_time = 0.28
+slide_px = 120.0
 anim = &"run"
 trigger_range = 460.0
 windup = 0.8
@@ -87,6 +93,8 @@ chain_repeat = true
 [sub_resource type="Resource" id="Ju_there_back"]
 script = ExtResource("2_attack")
 kind = 4
+charge_time = 0.28
+slide_px = 120.0
 anim = &"run"
 trigger_range = 460.0
 windup = 0.85
@@ -103,6 +111,8 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Ju_far_back"]
 script = ExtResource("2_attack")
 kind = 4
+charge_time = 0.28
+slide_px = 120.0
 anim = &"run"
 trigger_range = 620.0
 windup = 0.9
@@ -120,6 +130,8 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Ju_far_single"]
 script = ExtResource("2_attack")
 kind = 4
+charge_time = 0.28
+slide_px = 120.0
 anim = &"run"
 trigger_range = 620.0
 windup = 0.9
@@ -209,6 +221,8 @@ pull_time = 0.3
 [sub_resource type="Resource" id="Ju_lunge"]
 script = ExtResource("2_attack")
 kind = 4
+charge_time = 0.28
+slide_px = 120.0
 anim = &"run"
 trigger_range = 200.0
 windup = 0.8

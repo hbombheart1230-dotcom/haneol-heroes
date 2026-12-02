@@ -4,6 +4,15 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/biryeo_archer/biryeo_archer.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/feel/manchuria_mid_group_feel.tres" id="feel"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
+
+[sub_resource type="Resource" id="Rain"]
+script = ExtResource("mark")
+shape = 0
+place = 0
+count = 2
+spread = 175.0
+radius = 75.0
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -54,6 +63,7 @@ projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
 kite_while_aiming = 0.5
+marks = SubResource("Rain")
 
 [resource]
 script = ExtResource("1_enemy")
