@@ -1,0 +1,98 @@
+extends GdUnitTestSuite
+## 우두머리 큰 한 방 동안 다른 적은 새 공격을 시작하지 않는다 (BossHush, 사용자 2026-12-02 안 '나').
+## 이미 시작한 예고·이어치기는 그대로. 큰 한 방이 아닌 공격이면 멈추지 않는다.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSS := preload("res://data/enemies/waegun_commander.tres")
+const ELITE := preload("res://data/enemies/elite_warrior.tres")
+const TRASH := preload("res://data/enemies/chaser.tres")
+
+var player: Player
+var sp: EnemySpawner
+
+
+func before_test() -> void:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector2(0, 300)
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+
+
+func _boss_with(big: bool) -> Enemy:
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	for p: EnemyAttackData in b.attack.patterns:
+		if BigHit.is_big(p) == big and p.kind != EnemyAttackData.Kind.SHOOT:
+			b.attack.data = p
+			break
+	assert_bool(BigHit.is_big(b.attack.data)).is_equal(big)
+	b.attack.state = EnemyAttack.State.READY
+	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+	return b
+
+
+func _other(d: EnemyData) -> Enemy:
+	var e: Enemy = sp.spawn_at(d, Vector2(200, 100))
+	e.set_physics_process(false)
+	return e
+
+
+func test_big_tell_holds_elite_and_trash() -> void:
+	var b := _boss_with(true)
+	assert_bool(BossHush.holds(_other(ELITE))).is_true()
+	assert_bool(BossHush.holds(_other(TRASH))).is_true()
+	assert_bool(BossHush.holds(b)).is_false()  # 우두머리 자신은 아님
+	b.attack.cancel()
+	assert_bool(BossHush.holds(_other(TRASH))).is_false()  # 예고가 끝나면 풀림
+
+
+func test_small_attack_does_not_hold() -> void:
+	var b := _boss_with(false)
+	assert_bool(BossHush.holds(_other(TRASH))).is_false()
+	b.attack.cancel()
+
+
+func test_held_enemy_does_not_start_but_started_one_keeps_going() -> void:
+	var t := _other(ELITE)
+	t.attack.state = EnemyAttack.State.READY
+	assert_bool(t.attack.begin_windup(t.global_position, player)).is_true()  # 먼저 시작한 예고
+	var b := _boss_with(true)
+	t.attack.tick(0.016, t.global_position, player)
+	assert_int(t.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 그대로 간다
+	var u := _other(ELITE)
+	u.global_position = player.global_position + Vector2(40, 0)
+	u.attack.hold_left = 0.0
+	u.attack._cooldown = 0.0
+	u.attack.state = EnemyAttack.State.READY
+	u.attack.tick(0.016, u.global_position, player)
+	assert_int(u.attack.state).is_equal(EnemyAttack.State.READY)  # 새로 시작하지 않음
+	b.attack.cancel()
+	u.attack.tick(0.016, u.global_position, player)
+	assert_int(u.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 풀리면 시작
+
+
+func test_radius_limits_and_off_switch() -> void:
+	var b := _boss_with(true)
+	var far := _other(TRASH)
+	far.global_position = Vector2(2000, 0)
+	var d := BossHushData.new()
+	d.radius = 500.0
+	assert_bool(BossHush.holds(far, d)).is_false()
+	d.radius = 0.0
+	assert_bool(BossHush.holds(far, d)).is_true()
+	d.enabled = false
+	assert_bool(BossHush.holds(far, d)).is_false()
+	b.attack.cancel()
