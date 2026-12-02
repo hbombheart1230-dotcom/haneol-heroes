@@ -19,6 +19,10 @@ func after_test() -> void:
 
 
 func _list(name: String, fallback: Array) -> Array:
+	if name == "HH_AP_SEEDS" and OS.get_environment("HH_AP_SEED_BASE") != "":  # autopilot과 같은 씨앗 (base + 7k)
+		var base := int(OS.get_environment("HH_AP_SEED_BASE"))
+		var n := int(OS.get_environment("HH_AP_SEED_N")) if OS.get_environment("HH_AP_SEED_N") != "" else 12
+		return range(n).map(func(k: int) -> float: return float(base + 7 * k))
 	var v := OS.get_environment(name).replace(",", "_")  # 클라우드 hh_env 값엔 쉼표를 못 쓴다
 	if v == "":
 		return fallback
@@ -32,14 +36,17 @@ func test_vs_sim_report(timeout := 3600000) -> void:
 	var stage := OS.get_environment("HH_AP_STAGE") if OS.get_environment("HH_AP_STAGE") != "" else "hansan_1592"
 	var st := load("res://data/stages/%s.tres" % stage) as StageTheme
 	var old_size := get_tree().root.size
-	if OS.get_environment("HH_VS_PORTRAIT") == "1":
+	if OS.get_environment("HH_VS_PORTRAIT") == "1" or OS.get_environment("HH_AP_PORTRAIT") == "1":
 		get_tree().root.size = Vector2i(720, 1280)  # 세로 폰 (autopilot plan portrait와 같게)
+	if OS.get_environment("HH_AP_LEARNED") != "":
+		SimDodge.LEARNED = OS.get_environment("HH_AP_LEARNED") == "1"
 	var kinds: Array = [false, true] if OS.get_environment("HH_VS_BOTH") == "1" else [SimWorld.OLD]  # HH_VS_BOTH=1: 점검 후·전 시뮬을 한 번에 ([vs-sim]·[vs-simold])
 	for old: bool in kinds:
 		SimWorld.OLD = old
 		await _all(st, stage, "simold" if old else "sim")
 	SimWorld.OLD = OS.get_environment("HH_SIM_OLD") == "1"
 	get_tree().root.size = old_size
+	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") == "1"  # 다른 sim에 배우는 봇이 남지 않게
 	assert_bool(true).is_true()
 
 
@@ -48,7 +55,7 @@ func _all(st: StageTheme, stage: String, kind: String) -> void:
 		for s in _list("HH_AP_SEEDS", [11, 23, 37]):
 			var sim := VsRunSim.new(self)
 			sim.use_hazards = true
-			sim.level = int(OS.get_environment("HH_AP_LEVEL"))  # 0 보통·1 어려움·2 지옥 (autopilot plan difficulty와 맞춘다)
+			sim.level = maxi(["normal", "hard", "hell"].find(OS.get_environment("HH_AP_DIFFICULTY")), 0) if OS.get_environment("HH_AP_DIFFICULTY") != "" 				else int(OS.get_environment("HH_AP_LEVEL"))  # 0 보통·1 어려움·2 지옥 (autopilot difficulty와 맞춘다)
 			await sim.setup_run(st, int(s), [], true)
 			var pots := [0]
 			var jars: Variant = sim.get(&"jars")  # test/sim-match의 항아리 (없으면 null)
