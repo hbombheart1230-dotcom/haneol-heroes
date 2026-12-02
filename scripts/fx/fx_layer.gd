@@ -193,15 +193,16 @@ func _draw() -> void:
 				var pts: PackedVector2Array = f["pts"]
 				var st := Feedback.feel_data()
 				var w := float(f["w"]) * (1.0 - k * st.bolt_thin)
-				draw_polyline(pts, Color(c, (1.0 - k) * st.bolt_glow_alpha), w * st.bolt_glow_width)
-				draw_polyline(pts, Color(c, 1.0 - k), w * st.bolt_body_width)
-				draw_polyline(pts, Color(1, 1, 1, 1.0 - k), w * st.bolt_core_width)
+				# 붓 그림 마디 (꺾은선 없음): 번진 빛 · 거친 붓 몸 · 흰 붓 심
+				InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_glow_width * 1.6, Color(c, (1.0 - k) * st.bolt_glow_alpha))
+				InkPaint.path(self, InkPaint.EDGE, pts, w * st.bolt_body_width * 2.2, Color(c, 1.0 - k))
+				InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_core_width * 2.4, Color(1, 1, 1, 1.0 - k))
 			"ribbon":  # 굽은 띠: 빛 · 몸 · 물마루
 				var rp: PackedVector2Array = f["pts"]
 				var rw := float(f["w"]) * (1.0 - k * 0.5)
-				draw_polyline(rp, Color(c, c.a * (1.0 - k) * 0.35), rw, true)
-				draw_polyline(rp, Color(c, c.a * (1.0 - k)), rw * 0.4, true)
-				draw_polyline(rp, Color(c.lightened(0.6), c.a * (1.0 - k)), maxf(rw * 0.1, 1.5), true)
+				InkPaint.path(self, InkPaint.STREAK, rp, rw * 1.6, Color(c, c.a * (1.0 - k) * 0.35))  # 붓 그림 마디 (꺾은선 없음)
+				InkPaint.path(self, InkPaint.EDGE, rp, rw * 0.8, Color(c, c.a * (1.0 - k)))
+				InkPaint.path(self, InkPaint.STREAK, rp, maxf(rw * 0.25, 4.0), Color(c.lightened(0.6), c.a * (1.0 - k)))
 			"number":  # 피해 숫자·글자: 종이색 테두리 + 먹·인장색 글씨, 떠오르며 흐려짐
 				var im := feel.impact_data()
 				var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * k - 30.0)

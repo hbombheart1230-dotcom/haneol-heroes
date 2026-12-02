@@ -252,72 +252,17 @@ func chain_anim() -> String:
 
 ## 이 영웅의 근접 피해 지연 (데이터 또는 시트의 맞닿는 프레임, 연계 동작마다).
 func melee_delay() -> float:
-	var d := stats()
-	if d.melee_delay >= 0.0:
-		return d.melee_delay
-	var bite := player.hero.blade_bite if player and player.hero else null
-	if bite and bite.enabled and player.contact:  # 칼이 몹 몸에 닿는 바로 그 장면 (HeroContact, 범위로 자르지 않는다)
-		var t := player.contact.contact_time(StringName(chain_anim()))
-		if t >= 0.0:
-			return clampf(t / maxf(bite.swing_speed, 0.05), bite.contact_min, bite.contact_max)
-	var sheet := player.hero.sprite_sheet if player and player.hero else null
-	var feel := Feedback.feel_data()
-	var anim := chain_anim()
-	if sheet == null or not sheet.has_anim(anim):
-		return feel.melee_delay_min
-	var i := sheet.anim_names.find(anim)
-	return AttackTiming.melee_delay(-1.0, sheet.strike_frame(anim), sheet.fps[i], feel.melee_delay_min, feel.melee_delay_max)
+	return AttackTiming.melee_delay_for(self)
 
 
 ## 칼이 닿는 순간: 그때 부채꼴 안의 적에게 피해·넉백.
 func _strike(from: Vector2, enemy_list: Array) -> void:
-	var d := stats()
-	_swing_time = 0.12
-	var heavy := is_heavy()  # 연계 마지막: 피해·넉백 배율, 잡몹 넘어짐 (B4·B8)
-	var dmg := roundi(d.melee_damage * (d.heavy_damage_mult if heavy else 1.0))
-	var kb := d.melee_knockback * (d.heavy_knockback_mult if heavy else 1.0) * ComboSteps.at(d.step_knockback_mults, chain_step, 1.0)
-	_since_strike = 0.0
-	var hits := Targeting.in_arc(enemy_list, from, _swing_dir, d.melee_range * ComboSteps.at(d.step_range_mults, chain_step, 1.0),
-		d.melee_arc_degrees * ComboSteps.at(d.step_arc_mults, chain_step, 1.0))  # 타별 모양 (3타 좁고 길게)
-	var bite_t := _bite(hits)  # 휘두름 한 번에 멈춤 한 번 (피해·처치 멈춤보다 먼저 건다)
-	for e in hits:
-		var h := e.get_node_or_null("Health") as Health
-		var en := e as Enemy
-		if en:
-			en.heavy_pending = heavy
-			en.hit_power = HitReaction.Power.HEAVY if heavy else HitReaction.Power.LIGHT
-			en.hit_crowd = hits.size()  # 여럿을 한 번에 베면 경직이 짧다
-		if h:
-			h.damage(dmg)
-		if en:
-			en.heavy_pending = false
-			en.hit_power = HitReaction.Power.LIGHT
-			en.hit_crowd = 1
-			ComboSteps.push(en, from, kb, heavy, d)  # 피격 반응: 툭 밀려남 (타별 배율), 3타 크게 날리기 (있으면)
-			HitImpact.on_enemy(en, from, chain_step, d.swing_color)  # 닿는 자리 섬광·튐 줄기 (한 타 충격)
-	if not hits.is_empty():
-		HitImpact.on_swing(chain_step)  # 퍽 소리 (타마다 음높이) + 짧은 진동
-		ImpactFx.melee_hit(from + _swing_dir * d.melee_range * 0.5, _swing_dir, d, heavy)  # 무기 소리·강타 흔들림
-		if d.melee_recoil > 0.0:  # 칼이 닿은 반동 (Hollow Knight식)
-			player.apply_recoil(-_swing_dir * d.melee_recoil)
-	if bite_t > 0.0:
-		for e in hits:  # 맞은 몹도 같은 길이로 멈추고 떨다가 풀릴 때 밀린다 (피해 멈춤을 덮어씀)
-			if e is Enemy and is_instance_valid(e):
-				(e as Enemy).bite(bite_t, player.hero.blade_bite.jitter_px)
-	last_heavy = heavy
-	if swing_manual and player.hero:
-		lock.on_contact(player.hero.combo_lock, player, hits, _swing_dir)  # 대상 잡기 · 살짝 끌려 붙기
-	melee_swung.emit(_swing_dir, hits.size())
-	queue_redraw()
+	MeleeStrike.strike(self, from, enemy_list)
 
 
 ## 칼이 박히는 멈춤 (BladeBiteData, 영웅에 있을 때만): 맞은 게 있으면 이번 타 길이로 한 번. 반환: 멈춤(초), 없으면 0.
 func _bite(hits: Array) -> float:
-	var b := player.hero.blade_bite if player and player.hero else null
-	if b == null or not b.enabled or hits.is_empty():
-		return 0.0
-	var t := b.stop_for(chain_step)
-	return t if player.bite.start(b, t) else 0.0
+	return MeleeStrike.bite(self, hits)
 
 
 ## 원거리: 던지는 동작을 시작하고 release_delay초 뒤 손에서 놓는다 (0이면 바로).
@@ -349,29 +294,13 @@ func ranged_anim_now() -> String:
 
 ## 손을 떠나기까지(초): 데이터, 음수면 시트 던지는 동작의 맞닿는 프레임 (근접 melee_delay와 같은 방식).
 func release_delay() -> float:
-	var d := stats()
-	if d.release_delay >= 0.0:
-		return d.release_delay
-	var sheet := player.hero.sprite_sheet if player and player.hero else null
-	var feel := Feedback.feel_data()
-	var anim := _release_anim if _release_anim != "" else String(d.ranged_anim)
-	if sheet == null or not sheet.has_anim(anim):
-		return feel.release_delay_min
-	var i := sheet.anim_names.find(anim)
-	return AttackTiming.melee_delay(-1.0, sheet.strike_frame(anim), sheet.fps[i], feel.release_delay_min, feel.release_delay_max)
+	return AttackTiming.release_delay_for(self)
 
 
 ## 탄이 나가는 자리 (영웅 기준 오프셋): 시트에 무기 끝이 기록돼 있으면 던지는 동작의 맞닿는 프레임에서
 ## (T2, 방향마다 다름), 없으면 release_offset (앞으로 x, 위로 y).
 func release_point(dir: Vector2, d: BasicAttackData) -> Vector2:
-	var fallback := dir * d.release_offset.x + Vector2(0, -d.release_offset.y)
-	var h := player.hero if player else null
-	if h == null or h.sprite_sheet == null or d.ranged_anim == &"":
-		return fallback
-	var anim := _release_anim if _release_anim != "" else String(d.ranged_anim)
-	var sheet := h.sprite_sheet
-	var px := sheet.tip(anim, sheet.dir_index(dir), sheet.strike_frame(anim))
-	return AttackTiming.tip_offset(px, h.sprite_offset, Vector2.ONE * h.sprite_scale, fallback)
+	return AttackTiming.release_point_for(self, dir, d)
 
 
 func _physics_process(delta: float) -> void:
