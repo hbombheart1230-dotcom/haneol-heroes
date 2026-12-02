@@ -176,7 +176,10 @@ func _check_rhythm(r: Dictionary, label: String) -> void:
 
 ## 난이도 단계를 곱해도: 단계 3(체력 ×2.2, 피해 ×1.45)에서도 두 번 전환하고 막힘 없이 이긴다 (길어지는 것은 의도).
 func test_tier_scaling_keeps_the_fight_working() -> void:
-	for sd in [11, 23, 37]:
+	var old_size := get_tree().root.size
+	get_tree().root.size = Vector2i(720, 1280)  # 세로 폰 (보이는 세계 330×587)
+	for sd in [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]:
 		for boss in ["hansan"]:
 			var r: Dictionary = await _run(boss, "yi_sun_sin", sd, 0.0, 3)
 			print("[boss-balance] tier 3 seed %d %s yi_sun_sin: %s %.1fs, damage %d, phase %s, minions %s, by %s, big %s" % [sd, boss, "WIN" if r["won"] else "LOSE", r["time"], r["damage"], str(r.get("phase")), str(r.get("max_minions")), str(r.get("by")), str(r.get("big", []))])
+	get_tree().root.size = old_size
