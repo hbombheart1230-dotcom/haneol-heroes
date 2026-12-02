@@ -103,9 +103,16 @@ func _process(delta: float) -> void:
 	_glow.queue_redraw()
 
 
-## 단색 도형(번개 줄기·방울·별·심·튐)을 모아 한 번에 그린다 (InkBatch, 모양·색 그대로). 그림을 쓰는 획·고리·번짐 앞에서
-## 비워 그리는 차례(겹침)도 그대로. 맞은 자리마다 수십 번이던 그리기 호출 (2026-11-26 광개토 1번 벼락 끊김).
+## 모든 충격을 겹별로 모아 겹마다 한 번에 그린다 (InkBatch, 모양·색 그대로): 번짐 → 붓 획(먹 테·색) → 물결 획 →
+## 단색 도형(번개 줄기·방울·별·튐) → 고리 → 심. 충격 사이 겹침만 달라진다 (한 충격 안의 차례는 같다).
+## 맞은 자리마다 수십 번이던 그리기 호출 (2026-11-26 광개토 벼락 끊김, 2026-12-02 순신 4단계 기술 +110~200호출).
+var _wash := InkBatch.new()
+var _streak := InkBatch.new()
+var _wave := InkBatch.new()
 var _b := InkBatch.new()
+var _ring := InkBatch.new()
+var _core := InkBatch.new()
+var _glow_b := InkBatch.new()
 
 
 func _draw() -> void:
@@ -115,7 +122,12 @@ func _draw() -> void:
 				_draw_spark(i)
 			else:
 				_draw_one(i)
+	_wash.flush(self, InkPaint.WASH)
+	_streak.flush(self, InkPaint.STREAK)
+	_wave.flush(self, InkPaint.WAVE)
 	_b.flush(self)
+	_ring.flush(self, InkPaint.RING)
+	_core.flush(self)
 
 
 ## 빛 번짐 (더하기): 심 둘레 옅은 빛, 앞 core_share 동안만.
@@ -126,7 +138,8 @@ func _draw_glow() -> void:
 		var k := clampf(_t[i] / maxf(data.duration * data.core_share, 0.001), 0.0, 1.0)
 		if k < 1.0:
 			var r := HitImpactData.at_f(data.core_radius, _step[i], 24.0) * data.glow_mult
-			_glow.draw_circle(_pos[i], r * (0.7 + 0.3 * k), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k)))
+			_glow_b.circle(_pos[i], r * (0.7 + 0.3 * k), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k)))
+	_glow_b.flush(_glow)
 
 
 func _draw_spark(i: int) -> void:
@@ -170,8 +183,7 @@ func _draw_one(i: int) -> void:
 				_brush(from, to, thick * 2.6, col, ink, fade, InkPaint.WAVE, j % 2 == 1)
 				_draw_drop_at(to + v * w * 1.5, w * 0.5, fade, data.water_drop_color)
 			Style.PETAL:  # 붓: 뿌리에 먹 번짐 + 획 + 삐침
-				_b.flush(self)  # 그림 쓰는 번짐 앞: 차례 그대로
-				InkPaint.wash(self, from, thick * 0.9, Color(data.ink_color, 0.35 * fade))
+				_wash.stamp(Transform2D.IDENTITY, _around(from, thick * 0.9), Color(data.ink_color, 0.35 * fade))
 				_brush(from, to, thick, col, ink, fade)
 				var fp := from.lerp(to, 0.8)
 				_brush(fp, fp + v.rotated(0.65 * (1.0 if j % 2 == 0 else -1.0)) * length * 0.2, thick * 0.5, col, ink, fade)
@@ -187,12 +199,15 @@ func _draw_one(i: int) -> void:
 	# 고리 (먹 + 영웅색)와 밝은 심
 	var ring_r := core * (1.0 + (data.ring_mult - 1.0) * k)
 	if not _lite:
-		_b.flush(self)  # 그림 쓰는 고리 앞: 차례 그대로
-		InkPaint.ring(self, p, ring_r + 1.0, Color(data.ink_color, 0.5 * fade))  # 붓 고리: 먹 테 위에 영웅색
-		InkPaint.ring(self, p, ring_r, Color(col, 0.75 * fade))
+		_ring.stamp(Transform2D.IDENTITY, _around(p, ring_r + 1.0), Color(data.ink_color, 0.5 * fade))  # 붓 고리: 먹 테 위에 영웅색
+		_ring.stamp(Transform2D.IDENTITY, _around(p, ring_r), Color(col, 0.75 * fade))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
 	if ck < 1.0:
-		_b.circle(p, core * (1.0 - 0.6 * ck), Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck))
+		_core.circle(p, core * (1.0 - 0.6 * ck), Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck))
+
+
+static func _around(center: Vector2, radius: float) -> Rect2:
+	return Rect2(center - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
 
 
 ## 붓 획 하나: 먹 테(조금 더 굵게) 위에 영웅색 획. 시작(맞은 자리 쪽)이 굵고 끝이 갈필로 가늘게 빠진다.
@@ -201,14 +216,13 @@ func _brush(from: Vector2, to: Vector2, thick: float, col: Color, ink: Color, fa
 	var len := from.distance_to(to)
 	if len < 1.0 or thick < 0.5:
 		return
-	_b.flush(self)  # 그림 쓰는 획 앞: 차례 그대로
 	var ob := data.outline * 2.0
-	draw_set_transform(from, (to - from).angle(), Vector2.ONE)
+	var into := _wave if tex == InkPaint.WAVE else _streak
+	var xf := Transform2D((to - from).angle(), from)
 	var sg := -1.0 if flip else 1.0
-	if not _lite:  # 먹 테는 붐비면 생략 (획 하나당 호출 둘 → 하나)
-		draw_texture_rect(tex, Rect2(-ob * 0.5, -(thick + ob) * 0.5 * sg, len + ob, (thick + ob) * sg), false, ink)
-	draw_texture_rect(tex, Rect2(0.0, -thick * 0.5 * sg, len, thick * sg), false, Color(col, minf(fade * 1.5, 1.0)))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if not _lite:  # 먹 테는 붐비면 생략
+		into.stamp(xf, Rect2(-ob * 0.5, -(thick + ob) * 0.5 * sg, len + ob, (thick + ob) * sg), ink)
+	into.stamp(xf, Rect2(0.0, -thick * 0.5 * sg, len, thick * sg), Color(col, minf(fade * 1.5, 1.0)))
 
 
 ## 번개 줄기: from→to를 옆으로 어긋난 마디 다섯으로 이어 꺾고, 끝으로 갈수록 가늘다. 금빛 겉에 흰노랑 심, 얇은 먹 테.
