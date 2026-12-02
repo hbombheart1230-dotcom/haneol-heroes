@@ -1,13 +1,15 @@
 extends SceneTree
 ## 같은 싸움 장면에서 같은 기술을 세 번 (지금 · 안 나 물빛 띠 · 안 다 띠+모양 빛+번쩍) 느리게 찍는다.
 ## 변형마다 잡몹을 같은 자리에 새로 두고 같은 씨앗으로 쏜다 → 게임 시각으로 칸을 맞춰 나란히 gif (tools/shots/variants_gif.py).
-## godot --path . --resolution 720x1280 -s res://tools/shots/vfx_variants.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.04]
+## godot --path . --resolution 720x1280 -s res://tools/shots/vfx_variants.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.04] [날 프레임 폴더]
+## 날 프레임 폴더를 주면 변형별 프레임은 거기에, 출력 폴더에는 나란히 한 장(a_sheet.png, 네 순간 × 세 변형)만 남기고
+## 나란히 프레임(<날 폴더>/cmp, gif용)을 만든다 — 클라우드 그림 검사가 이 둘만 보게.
 
 const CROP := Rect2i(60, 300, 600, 640)
-const YI_ART := ["res://data/vfx/skill/yi_sun_sin_haeryong.tres", "res://data/vfx/skill/yi_sun_sin_counter.tres",
-	"res://data/vfx/skill/yi_sun_sin_pado.tres", "res://data/vfx/skill/yi_sun_sin_pado_burst.tres",
-	"res://data/vfx/stage_look/yi_water_pillar.tres", "res://data/vfx/stage_look/yi_sea_dragon.tres",
-	"res://data/vfx/stage_look/yi_ring_reverse.tres", "res://data/vfx/stage_look/yi_tidal_crest.tres"]
+## 영웅마다 기술 그림 파일 이름 앞머리 (data/vfx/skill/<긴>*.tres, data/vfx/stage_look/<짧은>_*.tres).
+const PREFIX := {"yi_sun_sin": ["yi_sun_sin_", "yi_"], "gwanggaeto": ["gwanggaeto_", "gw_"], "sejong": ["sejong_", "sj_"],
+	"shin_saimdang": ["shin_saimdang_", "sa_"]}
+const TILE := Vector2i(300, 320)
 const VARIANTS := ["now", "b", "c"]
 
 var main: Node
@@ -29,6 +31,7 @@ func _run() -> void:
 	var seconds := float(args[3])
 	var out := args[4]
 	var scale := float(args[5]) if args.size() > 5 else 0.04
+	var raw := args[6] if args.size() > 6 else out
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	GameSettings.title_seen = true
 	GameSettings.intro_seen = true
@@ -62,10 +65,12 @@ func _run() -> void:
 	var rp := load("res://data/vfx/ramp/%s.tres" % hero) as VfxRamp
 	var mat := Feedback.instance.decals.material as ShaderMaterial
 	var home := player.global_position
+	var art := _hero_art(hero)
+	var times := {}
 	for v in VARIANTS:
-		DirAccess.make_dir_recursive_absolute("%s/%s" % [out, v])
-		for path in YI_ART:
-			(load(path) as SkillVfxData).ramp = null if v == "now" else rp
+		DirAccess.make_dir_recursive_absolute("%s/%s" % [raw, v])
+		for d in art:
+			d.ramp = null if v == "now" else rp
 		rp.shape_glow = 0.7 if v == "c" else 0.0
 		mat.set_shader_parameter("ramp_flash", 0.55 if v == "c" else 0.0)
 		for c in spawner.get_children():
@@ -93,18 +98,75 @@ func _run() -> void:
 			var img := root.get_texture().get_image()
 			var vk := img.get_width() / 720.0
 			img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(
-				"%s/%s/f_%03d.png" % [out, v, i])
+				"%s/%s/f_%03d.png" % [raw, v, i])
 			lines.append("%d" % roundi(t * 1000.0))
 			i += 1
 			await process_frame
 			t += root.get_process_delta_time()
 		Engine.time_scale = 1.0
-		FileAccess.open("%s/%s/times.txt" % [out, v], FileAccess.WRITE).store_string("
+		FileAccess.open("%s/%s/times.txt" % [raw, v], FileAccess.WRITE).store_string("
 ".join(lines) + "
 ")
+		times[v] = lines
 		for k in 120:  # 효과가 다 사라지게
 			await process_frame
+	if raw != out:
+		_compose(raw, out, times)
 	quit()
+
+
+## 이 영웅 기술 그림 (앞머리로 모음).
+func _hero_art(hero: String) -> Array[SkillVfxData]:
+	var outl: Array[SkillVfxData] = []
+	for pair in [["res://data/vfx/skill/", PREFIX[hero][0]], ["res://data/vfx/stage_look/", PREFIX[hero][1]]]:
+		for f in DirAccess.get_files_at(pair[0]):
+			var fname := f.trim_suffix(".remap")
+			if fname.begins_with(pair[1]) and fname.ends_with(".tres"):
+				var d := load(pair[0] + fname) as SkillVfxData
+				if d:
+					outl.append(d)
+	return outl
+
+
+## 세 변형을 게임 시각으로 맞춰 나란히: <raw>/cmp/f_###.png (+times.txt) 과 <out>/a_sheet.png (네 순간).
+func _compose(raw: String, out: String, times: Dictionary) -> void:
+	var end := 1 << 30
+	for v in VARIANTS:
+		end = mini(end, int((times[v] as PackedStringArray)[-1]))
+	DirAccess.make_dir_recursive_absolute(raw + "/cmp")
+	var lines: PackedStringArray = []
+	var rows: Array[Image] = []
+	var i := 0
+	for t in range(0, end + 1, 40):
+		var img := Image.create(TILE.x * 3 + 16, TILE.y, false, Image.FORMAT_RGB8)
+		img.fill(Color(0.08, 0.08, 0.1))
+		for j in VARIANTS.size():
+			var v: String = VARIANTS[j]
+			var ts: PackedStringArray = times[v]
+			var best := 0
+			for k in ts.size():
+				if absi(int(ts[k]) - t) < absi(int(ts[best]) - t):
+					best = k
+			var f := Image.load_from_file("%s/%s/f_%03d.png" % [raw, v, best])
+			if f:
+				f.convert(Image.FORMAT_RGB8)
+				f.resize(TILE.x, TILE.y)
+				img.blit_rect(f, Rect2i(Vector2i.ZERO, TILE), Vector2i(j * (TILE.x + 8), 0))
+		img.save_png("%s/cmp/f_%03d.png" % [raw, i])
+		lines.append("%d" % t)
+		if i % 3 == 1 and rows.size() < 4:
+			rows.append(img)
+		i += 1
+	FileAccess.open(raw + "/cmp/times.txt", FileAccess.WRITE).store_string("
+".join(lines) + "
+")
+	if rows.is_empty():
+		return
+	var sheet := Image.create(rows[0].get_width(), (TILE.y + 6) * rows.size(), false, Image.FORMAT_RGB8)
+	sheet.fill(Color.WHITE)
+	for r in rows.size():
+		sheet.blit_rect(rows[r], Rect2i(Vector2i.ZERO, rows[r].get_size()), Vector2i(0, r * (TILE.y + 6)))
+	sheet.save_png(out + "/a_sheet.png")
 
 
 ## 영웅 둘레 n마리 (살아 있는 적이 n보다 적으면 채운다, 체력 넉넉히).
