@@ -49,6 +49,8 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 		e.attack.tell_level = e.difficulty_mode  # 고른 난이도의 예고 보이기 (스포너가 _ready 전에 넣는다, 첫 예고부터)
 	if e.attack and BigHit.applies_to(e):  # 큰 한 방: 예고 있는 큰 공격은 영웅 최대 체력 대비 (BigHitData)
 		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return BigHit.damage(e, d, p)
+	if e.attack and not data.is_boss:  # 우두머리 큰 한 방 동안 새 공격 멈춤 (BossHushData)
+		e.attack.hush_hold = func() -> bool: return BossHush.gate(e)
 	if e.attack and data.fire_on_beat:  # 북잡이가 치는 동안은 마지막 박자에만 (DrumVolley.strike가 겨눔을 시작)
 		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
 	if data.drum_volley and e.get_node_or_null("DrumVolley") == null:
