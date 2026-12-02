@@ -1,18 +1,16 @@
 extends "res://tools/shots/telegraph_looks.gd"
 ## 적 예고가 영웅 기술(4단계)에 묻히는지: telegraph_looks와 같은 예고 무리(근접 원·부채·돌진 띠·사격 선·우두머리 큰 원)를
 ## 무대 바닥 위에 세우고, 영웅 1번 기술을 쓴 순간에 멈춰(Engine.time_scale 0) 예고 그림새 안마다 찍는다.
-## 줄: 기술 없음 진행 0.6 / 기술 겹침 진행 0.6 / 기술 겹침 치기 직전 0.98. 칸: 안 (지금 · 가 먹 테 · 나 인주 · 다 가+나+번쩍).
+## 줄: 기술 없음 진행 0.6 / 기술 겹침 진행 0.6 / 기술 겹침 치기 직전 0.98. 칸: 안 (라 전 · 종이 테만 · 라).
 ## 또렷함 숫자: 같은 멈춘 순간에 예고 켬/끔 두 장의 차이 — 예고가 바꾼 화소 비율(cover)과 그 화소의 평균 색 차(delta, 0~1).
 ## 그리는 양: 칸마다 draw call (예고 켬). 결과 줄 TLVIS, 한 장 <출력 폴더>/a_<무대>.png.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/telegraph_vs_skill.gd -- <무대 id> <영웅 id> <출력 폴더>
 
 ## 안: 이름 → TelegraphStyleData 값 (지금 값에서 바꿀 것만).
 const OPTIONS := {
-	"now": {},
-	"a_ink": {"brush_width": 20.0, "brush_alpha": 1.0, "under_extra": 8.0, "under_alpha": 0.6, "dark_under_alpha": 0.85},
-	"b_seal": {"rim_tint": 0.6, "fill_tint": 1.0, "ink_alpha": Vector2(0.35, 0.7)},
-	"c_all": {"brush_width": 20.0, "brush_alpha": 1.0, "under_extra": 8.0, "under_alpha": 0.6, "dark_under_alpha": 0.85,
-		"rim_tint": 0.6, "fill_tint": 1.0, "ink_alpha": Vector2(0.35, 0.7), "flash_width_mult": 2.2, "stamp_flash_scale": 1.8},
+	"before": {"halo_alpha": 0.0, "halo_extra": 0.0, "seal_band_width": 0.0, "brush_alpha": 0.9},  # 라 전 (예전 값)
+	"ra_halo": {"seal_band_width": 0.0},  # 종이 테 + 진한 먹만
+	"ra": {},  # 라 (데이터 그대로: 종이 테 + 인주 띠 + 먹)
 }
 const TILE := Vector2i(240, 330)
 
