@@ -7,6 +7,7 @@ extends Node2D
 const INK_DECAL := preload("res://shaders/ink_decal.gdshader")
 const INK_VFX := preload("res://shaders/ink_vfx.gdshader")
 const ENEMY_RIM := preload("res://shaders/enemy_rim.gdshader")
+const ENEMY_LIVE := preload("res://shaders/enemy_live.gdshader")  # 3D 우두머리 (등장 순간 첫 컴파일 방지)
 ## 거의 안 보이는 불투명도 (0이면 그리기에서 빠질 수 있다).
 const ALPHA := 0.012
 
@@ -36,7 +37,7 @@ static func materials() -> Array:
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var out: Array = [null, add]
-	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM]:
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE]:
 		var m := ShaderMaterial.new()
 		m.shader = sh
 		out.append(m)

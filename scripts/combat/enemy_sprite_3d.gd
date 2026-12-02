@@ -20,16 +20,23 @@ const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 ## 한 프레임이 ~110ms 멈췄다 (클라우드 헤드리스, mass_kill_perf BOSSLOAD — 만들기는 0.1ms). 판 시작에 그 무대 적들의
 ## 모델을 뒤에서 읽어 판 내내 쥐고 있다 (캐시에서 빠지지 않게). 무대가 바뀌면 warm이 비우고 새로 부탁한다.
 static var _pre := ZonePreload.new()
+## 3D 설정(.tres)과 3D 적 셰이더도 판 내내 쥔다: 캐시는 약한 참조라 놓으면 우두머리가 나오는 순간 다시 디스크에서 읽는다.
+static var _keep: Array = []
 
 
 ## 판 시작 (StageApply): 이 적들 가운데 3D가 준비된 것의 모델을 뒤에서 읽기 시작한다.
 static func warm(list: Array) -> void:
 	var paths: Array = []
+	_keep.clear()
 	if Switch.enabled():
 		for d in list:
 			var l := live_data(d as EnemyData)
-			if l and not paths.has(l.model_path):
-				paths.append(l.model_path)
+			if l:
+				_keep.append(l)  # 같은 모델을 쓰는 적도 설정은 따로
+				if not paths.has(l.model_path):
+					paths.append(l.model_path)
+		if not paths.is_empty():
+			_keep.append(load(SHADER))
 	var have := _pre.pending()
 	if have.size() == paths.size() and paths.all(func(p: String) -> bool: return have.has(p)):
 		return  # 같은 무대를 다시 (main._ready 뒤 begin_run): 읽어 둔 것을 그대로 (다시 읽지 않게, 독립 검토)
