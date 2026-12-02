@@ -19,6 +19,7 @@ func _trials(name: String, bot: BossSim.Bot, contact: bool = true, miss: float =
 		if bot == BossSim.Bot.DODGE:  # 피하며 치는 판: 물결을 성장과 함께 거쳐 온 순신 (보스 체력은 성장 기준, tests/grown_heroes.gd)
 			var grown: Array = await GrownHeroes.take(self, "yi_sun_sin", s, GrownHeroes.At.BOSS)
 			sim.hero_override = grown[0]
+			sim.start_hp_ratio = grown[2]  # 물결에서 깎인 채 (게임처럼, 시뮬 맞추기 #6)
 			boss = BossHpScale.for_hero(boss, grown[0])
 		await sim.setup(boss, s)
 		sim.contact = contact

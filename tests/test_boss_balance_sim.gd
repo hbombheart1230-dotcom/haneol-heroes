@@ -74,6 +74,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 	var sim := BossSim.new(self)
 	sim.use_hero(path, c[0], c[1])
 	sim.hero_override = grown[0]
+	sim.start_hp_ratio = grown[2]  # 물결에서 깎인 채 우두머리에 (게임처럼, 시뮬 맞추기 #6)
 	var h: HeroData = grown[0]
 	if OS.get_environment("HH_PRINT_TAP") == "1":  # 보고용: 성장한 영웅의 1번 수치
 		var t := h.kit.tap

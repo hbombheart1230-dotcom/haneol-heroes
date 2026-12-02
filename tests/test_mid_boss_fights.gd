@@ -39,6 +39,7 @@ func test_mid_boss_fight_length() -> void:
 			var sim := BossSim.new(self)
 			sim.use_hero(hp, c[1], c[2])
 			sim.hero_override = grown[0]
+			sim.start_hp_ratio = grown[2]  # 물결에서 깎인 채 (게임처럼, 시뮬 맞추기 #6)
 			var hero: HeroData = grown[0]
 			var d := ChaseSwitch.patch(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData)  # 보고용 전·후
 			await sim.setup(BossHpScale.for_hero(d, hero), s)
@@ -121,6 +122,7 @@ func _trio(group: Array, hero: String, c: Array, s: int, miss: float, stage_id: 
 	var sim := BossSim.new(self)
 	sim.use_hero("res://data/heroes/%s.tres" % hero, c[0], c[1])
 	sim.hero_override = h
+	sim.start_hp_ratio = grown[2]  # 물결에서 깎인 채 (게임처럼, 시뮬 맞추기 #6)
 	if stage_id != "":
 		sim.on_stage(stage_id, h)  # 그 전장의 지도 칸·원정 덤 (게임과 같게, 시뮬 맞추기 #5)
 	var scaled: Array = group.map(func(d: EnemyData) -> EnemyData: return BossHpScale.for_hero(ChaseSwitch.patch(ResourceLoader.load(d.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData), h))  # 보고용 전·후

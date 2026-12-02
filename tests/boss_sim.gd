@@ -76,6 +76,8 @@ var _missed := {}
 var hero_path := YI_PATH
 ## 있으면 hero_path 대신 이 영웅 데이터 (판 안에서 성장한 영웅 사본, tests/grown_heroes.gd).
 var hero_override: HeroData
+## 판 시작 체력 비율 (성장한 영웅 사본이 물결에서 깎인 채 우두머리·중간 우두머리에 들어가는 것, GrownHeroes가 준다). 1 = 가득.
+var start_hp_ratio := 1.0
 var want := 90.0
 var tap_range := 170.0
 ## true면 모으기 기술을 쿨타임마다 다 모아 우두머리 쪽으로 쓴다 (보고용, 기본은 탭만: 기존 균형 시험은 그대로).
