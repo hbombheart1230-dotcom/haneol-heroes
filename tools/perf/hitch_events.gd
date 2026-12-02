@@ -59,6 +59,7 @@ func _run() -> void:
 					en.health.kill()))
 	await _wait(3.2)
 	player.grant_invulnerability(9999.0)
+	print("WARMUP ms %.1f %s lazy %d" % [FxWarmup.last_ms, FxWarmup.last_counts, FxWarmup.lazy_paths().size()])
 	_collect_paths()
 	_snapshot_cache()  # 여기까지 불러온 것은 기준선, 그 뒤 새로 불러오는 것이 '판 안 load'
 	_scan_materials()
@@ -189,4 +190,5 @@ func _wait(sec: float) -> void:
 	var t := 0.0
 	while t < sec:
 		await process_frame
+		_scan_materials()  # 판 시작 예열이 쓰는 셰이더도 '이미 쓴 것'으로 센다 (예열이 막는 것이 맞는지 보려고)
 		t += 1.0 / 60.0

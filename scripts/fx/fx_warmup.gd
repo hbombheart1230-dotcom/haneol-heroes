@@ -6,7 +6,7 @@ extends RefCounted
 ##   1. 시트 자르기 (VfxSheets: 압축 풀기 + 장마다 텍스처) — 기술 그림 시트, 탄 시트 (<이름>_sheet + <이름>_sheet_grid)
 ##   2. 코드로 만드는 입자 그림 (VfxTextures, 픽셀마다 계산)
 ##   3. 잡음 텍스처를 만드는 재질 (Projectile.flow_material)
-##   4. 늦게 불러오는 효과 설정 (…Data.get_default)
+##   4. 늦게 불러오는 효과 설정 — 코드가 const PATH(…tres)로 처음 쓸 때 load()하는 설정 자원을 전부 자동으로 (lazy_paths)
 ##   5. 그리기 한 번 (FxWarmupLayer): 모은 그림을 효과 재질(셰이더·더하기 섞기)로 거의 투명하게 — 셰이더·텍스처 첫 사용, 글꼴 크기
 
 ## 측정 도구가 끌 수 있다 (전/후 비교).
@@ -42,7 +42,25 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme) -> Dictionary:
 static func roots(hero: HeroData, stage: StageTheme) -> Array:
 	var out: Array = [hero, stage, Feedback.feel_data(), RangedFeelData.get_default(), DeathStyleData.get_default(),
 		BrushFlickData.get_default(), SkillHitFeelData.get_default(), SkillStageFeel.get_default()]
+	for path in lazy_paths():  # 새 설정 자원이 늘어도 목록을 손으로 고치지 않는다 (싸우는 중 load 0: tools/perf/hitch_events.gd)
+		out.append(load(path))
 	return out.filter(func(r: Variant) -> bool: return r != null)
+
+
+## 전역 클래스 스크립트의 const PATH(또는 …_PATH) 가운데 .tres·.res를 가리키는 것: 처음 쓸 때 load()하는 설정 자원들.
+## (스크립트는 이미 읽혀 있고 상수 사전만 본다. 새 설정을 const PATH로 두면 자동으로 들어온다.)
+static func lazy_paths() -> PackedStringArray:
+	var out := PackedStringArray()
+	for c in ProjectSettings.get_global_class_list():
+		var sc := load(String(c["path"])) as Script
+		if sc == null:
+			continue
+		var consts := sc.get_script_constant_map()
+		for k in consts:
+			var v: Variant = consts[k]
+			if v is String and (k == "PATH" or String(k).ends_with("_PATH")) and (v as String).begins_with("res://") 					and ((v as String).ends_with(".tres") or (v as String).ends_with(".res")) and ResourceLoader.exists(v) and not out.has(v):
+				out.append(v)
+	return out
 
 
 ## 자원 그래프를 따라가며 모은다: textures (Texture2D), vfx (SkillVfxData), sheets ([시트, 칸 수(Vector2i), 장 수]),
