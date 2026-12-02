@@ -48,6 +48,7 @@ func _mem(tag: String) -> void:
 
 func _cycle(i: int) -> void:
 	var m := current_scene
+	GameSettings.lesson_heroes = PackedStringArray()  # 앞 고리에서 진 판의 '지난 판의 가르침' 패가 판을 멈추지 않게 (메모리만 잰다)
 	await _tap(m.stage_select.card_rect(0).get_center())
 	await _wait(120)
 	_say(not m.waiting_pick, "고리 %d: 판 시작" % i)

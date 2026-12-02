@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/gwanggaeto.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/gwanggaeto.tres" id="charge_steps"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/gwanggaeto.png" id="card_art"]
@@ -49,6 +50,9 @@ melee_range = 175.0
 melee_arc_degrees = 100.0
 melee_damage = 21
 use_ranged = false
+strike_face_time = 0.3
+skill_face_time = 0.3
+face_turn_speed = 900.0
 step_gap_mults = PackedFloat32Array(0.921, 0.592, 0.658)
 melee_knockback = 220.0
 swing_color = Color(0.95, 0.62, 0.14, 0.95)
@@ -199,6 +203,7 @@ full_charge_time = 1.1
 
 [resource]
 script = ExtResource("1_hero")
+voice = ExtResource("vo_voice")
 id = &"gwanggaeto"
 impact_style = 2
 story = ExtResource("story")

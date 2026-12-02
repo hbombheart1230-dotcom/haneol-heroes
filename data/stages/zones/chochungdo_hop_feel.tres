@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ZoneHopFeel" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/zone_hop_feel.gd" id="1"]
-[ext_resource type="Resource" path="res://data/stages/zones/zone_hop_fx.tres" id="2_fx"]
+[ext_resource type="Resource" path="res://data/stages/zones/chochungdo_hop_fx.tres" id="2_fx"]
 [ext_resource type="Resource" path="res://data/stages/zones/chochungdo_hop_mark.tres" id="3_mark"]
 [ext_resource type="Resource" path="res://data/stages/zones/chochungdo_gate.tres" id="4_gate"]
 

@@ -25,6 +25,11 @@ func add_slash(from: Vector2, to: Vector2, width: float, duration: float, color:
 	_fx.append({"kind": "slash", "a": from, "b": to, "w": width, "t": 0.0, "dur": duration, "color": color})
 
 
+## 지금 그리고 있는 기록 수 (FrameLog).
+func record_count() -> int:
+	return _fx.size()
+
+
 ## 상한이 찼으면 가장 오래된 기록을 뺀다 (막 생긴 무너짐 붓 획·글이 부하 때 안 보이지 않게).
 func _make_room() -> void:
 	if _fx.size() >= MAX_FX:
@@ -38,7 +43,7 @@ func add_spark(pos: Vector2, color: Color = Color(1, 1, 1)) -> void:
 ## 꺾인 번개 줄기 a→b: 마디마다 옆으로 흔든 점을 한 번만 만들어 두고 (그릴 때 배열을 만들지 않음),
 ## 넓고 옅은 빛 + 가는 흰 심지로 그린다.
 func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: Color, segments: int = 6,
-		jitter: float = 26.0) -> void:
+		jitter: float = 26.0, alpha: float = 1.0) -> void:
 	var pts := PackedVector2Array()
 	var n := maxi(segments, 1)
 	var side := (to - from).orthogonal().normalized()
@@ -46,7 +51,7 @@ func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: 
 		var k := float(i) / n
 		var off := 0.0 if i == 0 or i == n else VfxRng.range_f(-jitter, jitter)
 		pts.append(from.lerp(to, k) + side * off)
-	_fx.append({"kind": "bolt", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color})
+	_fx.append({"kind": "bolt", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color, "a": alpha})
 
 
 ## 굽은 띠 (내닫기 물결 등): 넓고 옅은 빛 + 몸 + 밝은 물마루 선. 바래며 가늘어진다.
@@ -193,15 +198,17 @@ func _draw() -> void:
 				var pts: PackedVector2Array = f["pts"]
 				var st := Feedback.feel_data()
 				var w := float(f["w"]) * (1.0 - k * st.bolt_thin)
-				draw_polyline(pts, Color(c, (1.0 - k) * st.bolt_glow_alpha), w * st.bolt_glow_width)
-				draw_polyline(pts, Color(c, 1.0 - k), w * st.bolt_body_width)
-				draw_polyline(pts, Color(1, 1, 1, 1.0 - k), w * st.bolt_core_width)
+				var ba := (1.0 - k) * float(f["a"])  # a = 기술 모습 단계가 흐리게 한 몫 (보통 1)
+				# 붓 그림 마디 (꺾은선 없음): 번진 빛 · 거친 붓 몸 · 흰 붓 심
+				InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_glow_width * 1.6, Color(c, ba * st.bolt_glow_alpha))
+				InkPaint.path(self, InkPaint.EDGE, pts, w * st.bolt_body_width * 2.2, Color(c, ba))
+				InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_core_width * 2.4, Color(1, 1, 1, ba))
 			"ribbon":  # 굽은 띠: 빛 · 몸 · 물마루
 				var rp: PackedVector2Array = f["pts"]
 				var rw := float(f["w"]) * (1.0 - k * 0.5)
-				draw_polyline(rp, Color(c, c.a * (1.0 - k) * 0.35), rw, true)
-				draw_polyline(rp, Color(c, c.a * (1.0 - k)), rw * 0.4, true)
-				draw_polyline(rp, Color(c.lightened(0.6), c.a * (1.0 - k)), maxf(rw * 0.1, 1.5), true)
+				InkPaint.path(self, InkPaint.STREAK, rp, rw * 1.6, Color(c, c.a * (1.0 - k) * 0.35))  # 붓 그림 마디 (꺾은선 없음)
+				InkPaint.path(self, InkPaint.EDGE, rp, rw * 0.8, Color(c, c.a * (1.0 - k)))
+				InkPaint.path(self, InkPaint.STREAK, rp, maxf(rw * 0.25, 4.0), Color(c.lightened(0.6), c.a * (1.0 - k)))
 			"number":  # 피해 숫자·글자: 종이색 테두리 + 먹·인장색 글씨, 떠오르며 흐려짐
 				var im := feel.impact_data()
 				var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * k - 30.0)

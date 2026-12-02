@@ -7,6 +7,7 @@ extends GdUnitTestSuite
 ##     마지막 구역(물결 5·6)과 우두머리에서 6판 중 2~4판 짐 (띠: 너무 쉬움·벽 둘 다 실패), 시간 끝(TIMEOUT) 없음.
 ## 이 시험이 0.4.3 test_boss_balance_sim의 서툰 봇 승률 하한(0.5, 0.4.4에서 보고로 내림 fa755ec9)을 대신하는 문이다.
 ## 무대 장치(포격·불·풀숲·엄폐)도 게임처럼 켠다 (StageSim.use_hazards).
+## 판 안 성장(RunGrowth: 경지 오름·숨 고르기 패·경지 오름 회복)도 게임처럼 켠다 (2026-12-02부터, 그 전에는 성장 없이 돌았다).
 ## 보고: [normal-late] 줄 (판마다 결과·진 자리·판 길이·최대 체력·물결 1~4 받은 피해·물결별 피해).
 ## 무겁다 (한 판 약 30초 × 전장마다 12판 ≈ 6분): 전장마다 시험 하나, 제한 시간 20분 (gdUnit 기본 5분으로는 끊긴다).
 ## HH_ONLY_STAGE=<전장 id>면 그 전장만 (나머지 시험은 건너뜀). 프로세스 메모리를 아끼려면 전장마다 따로 부른다.
@@ -46,7 +47,7 @@ static func _stage(id: String, late: bool) -> StageTheme:
 func _run(id: String, s: int, miss: float, late: bool = true) -> Dictionary:
 	var sim := RunSim.new(self)
 	sim.use_hazards = true
-	await sim.setup_run(_stage(id, late), s)
+	await sim.setup_run(_stage(id, late), s, [], true)  # 판 안 성장(경지·패·경지 오름 회복)을 게임처럼 (메인 결정 2026-12-02: 성장 없이 돌아 우두머리에서 6/6 지던 것은 시뮬이 게임과 달라서)
 	var r := sim.run_full(miss)
 	sim.free_all()
 	return r

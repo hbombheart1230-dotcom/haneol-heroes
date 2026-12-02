@@ -31,6 +31,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	EnemyAttack.clock = Callable()  # 매화 쉬는 시간 시험이 바꾼 시계
 	for c in get_children():
 		if c is DamageZone or c is Projectile or c is OrbitGlyphs or c is SummonCritter:
 			remove_child(c)
@@ -195,6 +196,8 @@ func test_canvas_traps_then_damages() -> void:
 
 func test_plum_blossom_heals_and_hits() -> void:
 	var s: PlumBlossomSkill = SA.kit.counter.duplicate()
+	s.heal_big_only = false  # 회복 경로만 본다 (조건은 test_plum_heals_only_after_a_big_dodge_every_4s)
+	s.heal_cooldown = 0.0
 	player.health.current = 40
 	var e := _enemy_at(Vector2(100, 0))
 	s.cast(ctx, 0.0)
@@ -205,3 +208,60 @@ func test_plum_blossom_heals_and_hits() -> void:
 	player.health.healed.connect(func(_en: Node, _t: int, _a: int, _i: int, _m: float, applied: int) -> void: healed.append(applied))
 	s.cast(ctx, 0.0)
 	assert_array(healed).is_equal([s.heal])  # Health.heal을 거친다 (회복 신호 — 셈·연출이 함께)
+
+
+## 보통 난이도 6번 (사용자 2026-12-02): 매화는 큰 한 방 대상 공격을 막 피했을 때만, 4초에 한 번만 채운다 (회복량은 그대로).
+func test_plum_heals_only_after_a_big_dodge_every_4s() -> void:
+	var t := [100.0]
+	EnemyAttack.clock = func() -> float: return t[0]
+	var s: PlumBlossomSkill = SA.kit.counter
+	assert_bool(s.heal_big_only).is_true()
+	assert_float(s.heal_cooldown).is_equal_approx(4.0, 0.001)
+	player.health.current = 40
+	player.register_evade()  # 작은 공격 회피
+	s.cast(ctx, 0.0)
+	assert_int(player.health.current).is_equal(40)  # 안 채움
+	player.register_evade(true)  # 큰 한 방 회피
+	s.cast(ctx, 0.0)
+	assert_int(player.health.current).is_equal(40 + s.heal)
+	t[0] += 2.0
+	player.register_evade(true)
+	s.cast(ctx, 0.0)
+	assert_int(player.health.current).is_equal(40 + s.heal)  # 4초 안: 안 채움
+	t[0] += 2.5
+	player.register_evade(true)
+	s.cast(ctx, 0.0)
+	assert_int(player.health.current).is_equal(40 + s.heal * 2)
+	t[0] += 5.0
+	player.register_evade()  # 마지막 회피가 작은 공격이면 쉬는 시간이 지나도 안 채움
+	s.cast(ctx, 0.0)
+	assert_int(player.health.current).is_equal(40 + s.heal * 2)
+	EnemyAttack.clock = Callable()
+
+
+## 같은 내닫기에서 큰 공격과 화살을 함께 피해도 큰 회피는 남는다 (독립 검토 8cd7cd3f). 매화가 한 번 채우면 꺼진다.
+func test_small_dodge_in_the_same_dash_keeps_the_big_dodge() -> void:
+	player.last_evade_big = false
+	player.register_evade(true)
+	player.register_evade()  # 같은 내닫기의 화살
+	assert_bool(player.last_evade_big).is_true()
+	var s: PlumBlossomSkill = SA.kit.counter.duplicate()
+	s.heal_cooldown = 0.0
+	player.health.current = 40
+	s.cast(ctx, 0.0)
+	assert_int(player.health.current).is_equal(40 + s.heal)
+	assert_bool(player.last_evade_big).is_false()  # 큰 회피 한 번에 한 번만
+
+
+## 큰 한 방 대상 공격을 피하면 Player가 기억한다 (EnemyAttack.is_big_hit → register_evade(true)). 사격·작은 공격은 아님.
+func test_big_hit_attacks_are_marked_big() -> void:
+	var big := EnemyAttackData.new()
+	big.kind = EnemyAttackData.Kind.CHARGE
+	big.damage = 25
+	var small := big.duplicate() as EnemyAttackData
+	small.damage = 12
+	var shot := big.duplicate() as EnemyAttackData
+	shot.kind = EnemyAttackData.Kind.SHOOT
+	assert_bool(BigHit.is_big(big)).is_true()
+	assert_bool(BigHit.is_big(small)).is_false()
+	assert_bool(BigHit.is_big(shot)).is_false()

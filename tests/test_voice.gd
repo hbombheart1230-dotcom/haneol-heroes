@@ -1,0 +1,49 @@
+extends GdUnitTestSuite
+## 기합 소리 (VoiceData, 2026-12-02 사용자 OK): 영웅 넷 × 5·우두머리 × 3이 소리 묶음에 있고, 간격 안에서는 다시 안 내며,
+## 실제 판에서만(PlayerGroundFx) 붙는다. 우두머리 예고 소리는 고른 난이도(tell_level)로 고른다.
+
+const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
+const BOSSES := ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog"]
+
+
+func after_test() -> void:
+	Feedback.instance = null
+
+
+func test_every_line_is_in_the_bank() -> void:
+	var bank := load("res://data/audio/sfx_bank.tres") as SoundBank
+	for id in HEROES:
+		var v := (load("res://data/heroes/%s.tres" % id) as HeroData).voice
+		assert_object(v).override_failure_message(id).is_not_null()
+		for use in [&"dash", &"finisher", &"skill", &"hurt", &"death"]:
+			assert_bool(bank.has(StringName(v.lines.get(use, &"")))).override_failure_message("%s %s" % [id, use]).is_true()
+	for id in BOSSES:
+		var v := (load("res://data/enemies/%s.tres" % id) as EnemyData).voice
+		assert_object(v).override_failure_message(id).is_not_null()
+		for use in [&"windup", &"frenzy", &"death"]:
+			assert_bool(bank.has(StringName(v.lines.get(use, &"")))).override_failure_message("%s %s" % [id, use]).is_true()
+	assert_object((load("res://data/enemies/waegun_soldier.tres") as EnemyData).voice).is_null()  # 잡몹은 조용히
+
+
+func test_gaps_keep_it_from_getting_noisy() -> void:
+	var f: Feedback = auto_free(Feedback.new())
+	f.sfx_enabled = false
+	add_child(f)
+	var who: Node = auto_free(Node.new())
+	add_child(who)
+	var v := (load("res://data/heroes/gwanggaeto.tres") as HeroData).voice
+	assert_bool(v.say(who, &"hurt", f)).is_true()
+	assert_bool(v.say(who, &"hurt", f)).is_false()  # 같은 쓰임 간격 안
+	assert_bool(v.say(who, &"dash", f)).is_false()  # 다른 쓰임도 공통 간격(any_gap) 안이면
+	who.set_meta(VoiceData.META, {})
+	assert_bool(v.say(who, &"dash", f)).is_true()
+	assert_bool(v.say(who, &"nothing", f)).is_false()  # 없는 쓰임
+
+
+func test_wired_only_in_the_real_run_and_by_chosen_difficulty() -> void:
+	assert_bool(FileAccess.get_file_as_string("res://scripts/player/player_ground_fx.gd").contains("HeroVoice.new()")).is_true()
+	var acts := FileAccess.get_file_as_string("res://scripts/combat/enemy_actions.gd")
+	assert_bool(acts.contains("windup_sfx_for(e.attack.data, e.attack.tell_level)")).is_true()
+	assert_bool(acts.contains("e.data.voice.say(e, &\"windup\")")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/boss_frenzy.gd").contains("e.data.voice.say(e, &\"frenzy\")")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/enemy.gd").contains("data.voice.say(self, &\"death\")")).is_true()

@@ -25,6 +25,11 @@ static func layer() -> HitImpactLayer:
 	return _layer
 
 
+## 지금 떠 있는 충격 수 (FrameLog). 층이 아직 없으면 0 (만들지 않는다).
+static func active_count() -> int:
+	return _layer.active_count() if _layer != null and is_instance_valid(_layer) else 0
+
+
 ## 무기가 닿는 자리: 적 몸에서 때린 쪽 가장자리, 가슴 높이.
 static func contact_point(e: Enemy, from: Vector2) -> Vector2:
 	var to := e.global_position - from

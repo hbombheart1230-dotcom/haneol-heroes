@@ -218,6 +218,7 @@ func _melee(from: Vector2, toward: Vector2, enemy_list: Array, step: int = -1) -
 	var d := stats()
 	_melee_cd = d.melee_interval
 	_swing_dir = toward.normalized() if toward.length_squared() > 0.0001 else player.facing
+	FaceTarget.on_strike(player, _swing_dir, d)  # 치는 쪽을 본다 (strike_face_time, 0이면 끔)
 	chain_step = step if step > 0 else next_chain_step(chain_step, _since_melee, d)
 	_since_melee = 0.0
 	swing_manual = last_manual

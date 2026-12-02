@@ -182,6 +182,8 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		target_point += (player.velocity * w * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
 	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
+	if walkup_px > 0.0 and ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)
+		walkup_px += ai.walkup_depth
 	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
 	if turn_from != Vector2.ZERO:  # 만주 말 돌진: 영웅 쪽으로 chain_turn_max_deg까지만 꺾는다
@@ -255,8 +257,13 @@ func _check_escape(player: Player) -> void:
 	var inside := contains(player.global_position)
 	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))) 			and not _into_block(player):
 		_evaded = true
-		player.register_evade()
+		player.register_evade(is_big_hit())
 	_was_inside = inside
+
+
+## 지금 공격이 큰 한 방인지 (큰 한 방이 걸리는 적의 큰 공격). 피하면 Player.register_evade(true).
+func is_big_hit() -> bool:
+	return hit_damage.is_valid() and BigHit.is_big(data)
 
 
 ## 지금 공격이 영웅에게 줄 피해 (큰 한 방이면 최대 체력 대비, BigHit — 떨어진 자리 BossMark도 같은 값).
@@ -272,10 +279,10 @@ func strike(player: Player) -> Result:
 		return Result.EVADED
 	var inside := contains(player.global_position)
 	if inside and player.is_dashing():
-		player.register_evade()
+		player.register_evade(is_big_hit())
 		return Result.EVADED
 	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()) and not _into_block(player):
-		player.register_evade()
+		player.register_evade(is_big_hit())
 		return Result.EVADED
 	if inside:
 		return Result.HIT if player.apply_hit(damage_for(player)) else Result.MISSED

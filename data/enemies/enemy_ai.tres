@@ -60,6 +60,7 @@ flank_side_min = 0.25
 walkup_level = 0
 walkup_bonus = 70.0
 walkup_slam = false
+walkup_depth = 30.0
 attack_sfx = {0: [&"e_windup", &"e_heavy"], 1: [&"e_windup", &"e_bow"], 2: [&"e_windup", &"e_heavy"], 3: [&"e_windup", &"e_swing"], 4: [&"e_windup", &"e_swing"], 5: [&"e_windup", &"e_swing"], 6: [&"e_windup", &"e_swing"]}
 elite_armor_frac = 0.3
 armor_break_stun = 1.0

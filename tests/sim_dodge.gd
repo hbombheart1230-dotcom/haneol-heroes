@@ -25,9 +25,9 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 	return false
 
 
-## 배운 봇 (HH_LEARNED=1, 빠질 길 막기 재기): 함께 깔린 표시(BossMark)도 보고, 내닫기 끝이 예고·표시 모두 밖인 방향을 고른다
+## 배운 봇 (기본, 메인 결정 2026-12-02 — HH_LEARNED=0이면 예전 봇): 함께 깔린 표시(BossMark)도 보고, 내닫기 끝이 예고·표시 모두 밖인 방향을 고른다
 ## (기본 방향에서 가까운 쪽부터 24방향). 답이 있으면 다시 거의 안 맞아야 한다 = 길이 남아 있다는 증거.
-static var LEARNED: bool = OS.get_environment("HH_LEARNED") == "1"
+static var LEARNED: bool = OS.get_environment("HH_LEARNED") != "0"
 
 
 static func clear_dir(a: EnemyAttack, marks: Array, p: Vector2, first: Vector2, dist: float) -> Vector2:

@@ -41,6 +41,9 @@ func _ready() -> void:
 	var long_fx := LongDashFx.new()  # 긴 내닫기 자국 (몸 아래)
 	long_fx.player = player
 	add_child(long_fx)
+	var voice := HeroVoice.new()  # 영웅 기합 (HeroData.voice, 실제 판에서만)
+	voice.player = player
+	add_child(voice)
 	if player:
 		player.dash_started.connect(_on_dash_started)
 		player.dash_ended.connect(_on_dash_ended)

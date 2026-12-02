@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/shin_saimdang.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/shin_saimdang.tres" id="charge_steps"]
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
@@ -47,6 +48,9 @@ melee_range = 230.0
 melee_damage = 11
 heavy_launch_px = 110.0
 use_ranged = false
+strike_face_time = 0.3
+skill_face_time = 0.3
+face_turn_speed = 900.0
 melee_arc_degrees = 110.0
 step_arc_mults = PackedFloat32Array(1.0, 0.4, 3.3)
 step_range_mults = PackedFloat32Array(1.0, 1.13, 1.0)
@@ -97,6 +101,7 @@ bites = 4
 damage = 5
 spread_targets = true
 boss_bite_scale = 0.5
+bite_scale = 0.5
 boss_swat_max = 3
 boss_shake_max = 2
 boss_shake_every = 1.5
@@ -162,6 +167,8 @@ sfx_layers = Array[StringName]([&"gugak_gaya", &"gugak_kill"])
 cast_anim = &"cast_counter"
 hero_over_fx = true
 cast_lead = 0.15
+heal_big_only = true
+heal_cooldown = 4.0
 
 [sub_resource type="Resource" id="Kit"]
 script = ExtResource("3_kit")
@@ -180,6 +187,7 @@ full_charge_time = 1.0
 
 [resource]
 script = ExtResource("1_hero")
+voice = ExtResource("vo_voice")
 id = &"shin_saimdang"
 impact_style = 4
 story = ExtResource("story")

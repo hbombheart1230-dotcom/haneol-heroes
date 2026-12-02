@@ -140,3 +140,11 @@ func test_synergy_marks_track_glow_and_splash() -> void:
 	en.set_meta(&"syn_wet", -1.0)  # 표식이 끝나면 빛남도 끝
 	assert_bool(SynergyMarkLayer.any_marked(m.bonus_skill)).is_false()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/ui/skill_button_drawer.gd").contains("_draw_synergy_glow(canvas, def, center, r)")).is_true()
+
+
+## 짝패 방울·웅덩이와 큰 한 방 깎인 몫은 붓 그림 (2026-12-02 규칙: 기본 도형 없음, 그리는 양 — 원 하나는 도형 수십 개).
+func test_drips_and_lost_chunk_have_no_plain_shapes() -> void:
+	for f in ["res://scripts/fx/synergy_mark_layer.gd", "res://scripts/ui/big_hit_feel.gd"]:
+		var src := FileAccess.get_file_as_string(f)
+		for call in ["draw_circle(", "draw_rect(", "draw_arc(", "draw_line("]:
+			assert_bool(src.contains(call)).override_failure_message("%s has %s" % [f, call]).is_false()

@@ -73,7 +73,8 @@ func _draw() -> void:
 		for i in data.ink_count:
 			var ang := TAU * float(i) / data.ink_count + HeroSelectFx.rnd(i, 50)
 			var d := Vector2.from_angle(ang) * data.ink_reach * e * (0.35 + HeroSelectFx.rnd(i, 51) * 0.65)
-			draw_circle(ink_at + d, (14.0 + HeroSelectFx.rnd(i, 52) * 26.0) * (1.0 - k * 0.5), Color(0.07, 0.06, 0.07, 0.8 * (1.0 - k)))
+			var rad := (14.0 + HeroSelectFx.rnd(i, 52) * 26.0) * (1.0 - k * 0.5)  # 먹 튐: 붓 튐 그림 한 장씩
+			InkPaint.stamp(self, InkPaint.SPLAT, ink_at + d, ang, Vector2(rad, rad) * 2.6, Color(0.07, 0.06, 0.07, 0.8 * (1.0 - k)))
 	if st.x <= 0.0:
 		return
 	var c := Vector2(vp.x * 0.5, vp.y * data.y_at)
@@ -82,4 +83,5 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-w * 0.5, data.font_px * 0.35), data.text, data.font_px, Color(data.color, st.x), w, Color(0.05, 0.04, 0.04, 0.85 * st.x), 18)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var line_w := vp.x * 0.5 * clampf((t - data.delay) / 0.4, 0.0, 1.0)  # 붓 획이 왼쪽에서 그어진다
-	draw_line(Vector2(vp.x * 0.5 - line_w, c.y + data.font_px * 0.55), Vector2(vp.x * 0.5 + line_w, c.y + data.font_px * 0.55), Color(data.edge_color, st.x), 5.0)
+	var y := c.y + data.font_px * 0.55  # '승리' 밑줄: 거친 붓 획
+	InkPaint.along(self, InkPaint.EDGE, Vector2(vp.x * 0.5 - line_w, y), Vector2(vp.x * 0.5 + line_w, y), 13.0, Color(data.edge_color, st.x))

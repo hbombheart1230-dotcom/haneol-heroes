@@ -146,6 +146,13 @@ func begin_run() -> void:
 			GameSettings.coach_seen = true
 			GameSettings.save_settings()
 			coach_screen.open()
+	if DefeatLesson.take(hero_id, tutorial_director != null):  # 지난 판에 졌다: 첫 물결 전에 패 한 장 (장면이 다 선 뒤)
+		GameSettings.save_settings()
+		_offer_lesson.call_deferred()
+
+
+func _offer_lesson() -> void:
+	RunOffers.offer_lesson(self)
 
 
 func _on_settings_changed() -> void:
@@ -205,13 +212,13 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if waiting_pick:
 		return
+	if not state.is_playing():
+		_end_time += delta  # 조작 안내 판에서 쓰러져도 결과 화면이 누름을 받게 (안내가 도는 중이면 예전엔 여기까지 안 와 먹통)
+		return
 	if tutorial_director and tutorial_director.running():
 		tutorial_director.tick(delta)
 		return
-	if state.is_playing():
-		state.tick(delta)
-	else:
-		_end_time += delta
+	state.tick(delta)
 
 
 ## 음악 (RunMusic): 영웅 노래 구간 넘나들기·메뉴 곡·승패 곡. 곡 칸은 장면에서 정한다.

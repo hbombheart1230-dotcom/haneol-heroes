@@ -47,6 +47,9 @@ extends Resource
 @export var drops: PackedInt32Array = PackedInt32Array([5, 6, 10])
 ## 동시에 그리는 최대 수 (넘으면 가장 오래된 것을 덮어쓴다).
 @export var max_active: int = 24
+## 한 번에 이만큼 넘게 떠 있으면 가장 최근 crowd_full개만 온전히 그리고, 더 오래된 것은 줄기 crowd_streaks개·먹 테·방울·고리 없이 (적 28마리 한꺼번에: 그리기 호출 급증 → 끊김).
+@export var crowd_full: int = 8
+@export var crowd_streaks: int = 1
 ## 몸 접점 높이: 적 sprite_offset의 이 비율만큼 위 (가슴께).
 @export var body_height_ratio: float = 0.6
 

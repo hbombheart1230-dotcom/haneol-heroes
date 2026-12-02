@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/yi_sun_sin.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/yi_sun_sin.png" id="card_art"]
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
@@ -54,6 +55,9 @@ melee_range = 155.0
 melee_arc_degrees = 150.0
 melee_damage = 10
 use_ranged = false
+strike_face_time = 0.3
+skill_face_time = 0.3
+face_turn_speed = 900.0
 step_gap_mults = PackedFloat32Array(0.694, 0.694, 0.694)
 step_windup_pause = PackedFloat32Array(0, 0, 0)
 swing_slow_time = 0.15
@@ -223,6 +227,7 @@ full_charge_time = 1.0
 
 [resource]
 script = ExtResource("1_hero")
+voice = ExtResource("vo_voice")
 id = &"yi_sun_sin"
 impact_style = 1
 story = ExtResource("story")

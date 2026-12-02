@@ -60,3 +60,27 @@ extends Resource
 @export var mid_by_level: PackedInt32Array = PackedInt32Array()
 ## 어려움 이상 (난이도 단계 1+) 광폭 중 부르기 간격 (0이면 summon_every 그대로).
 @export var summon_every_hard: float = 0.0
+@export_group("또렷이 (사용자 시험판 11 \"광폭인지 뭔지 하나도 안 보여. 소리로도 알려 주고 보스 피통에도 표시를 확실하게\")")
+## 외침 소리: 있는 소리를 낮게(roar_pitch배) 한꺼번에 겹친다 (받아 오지 않음). 비면 예전처럼 gugak_kill 하나.
+@export var roar_sfx: Array[StringName] = []
+@export var roar_pitch: float = 0.6
+## 외침 동안 음악을 이만큼(dB) 낮췄다가 (music_duck_in초) music_duck_hold초 머문 뒤 music_duck_out초에 걸쳐 되돌린다. 0이면 끔.
+@export var music_duck_db: float = 0.0
+@export var music_duck_in: float = 0.08
+@export var music_duck_hold: float = 1.0
+@export var music_duck_out: float = 0.8
+## 체력 막대: 광폭 문턱 눈금 색, 광폭 중 막대 테두리 금빛 맥박 (색·두께 px·박자 Hz), 채워지는 몫을 밝게 보이는 시간(초).
+## 빨강은 예고 전용이라 쓰지 않는다.
+@export var bar_mark_color: Color = Color(1.0, 0.78, 0.25)
+@export var bar_glow_color: Color = Color(1.0, 0.8, 0.3)
+@export var bar_glow_width: float = 5.0
+@export var bar_glow_hz: float = 1.6
+@export var refill_show_time: float = 1.6
+## 외침 때 큰 '광폭' 붓 글씨를 화면(체력 막대 아래 가운데)에 이 시간(초) 띄운다 (roar_label_size px). 우두머리 머리 위에 쓰면
+## 우두머리가 화면 위쪽일 때 막대 밑에 가려 안 보였다 (시험판 11 영상). 0이면 예전처럼 우두머리 머리 위.
+@export var roar_banner_time: float = 0.0
+@export var refill_color: Color = Color(1.0, 0.95, 0.7)
+## 광폭 중 몸 둘레 금빛 고리 (먹 기운 위, 알파 0이면 없음): 색·두께 px·반지름(몸 × 배).
+@export var ring_color: Color = Color(1.0, 0.8, 0.3, 0.0)
+@export var ring_width: float = 6.0
+@export var ring_scale: float = 1.35

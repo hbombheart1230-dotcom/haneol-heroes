@@ -8,8 +8,6 @@ var dir: Vector2 = Vector2.ZERO
 var active: bool = false
 ## 모으는 동안 한 번이라도 끌었는지 (끌지 않으면 자동인 기술은 지금처럼: SkillDef.charge_aim_auto).
 var steered: bool = false
-var _pts := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])  # 길 띠 (돌려 씀)
-var _head := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 
 
 ## 매 물리 프레임. charging = 살아서 모으는 중.
@@ -36,20 +34,12 @@ func draw(canvas: CanvasItem, length: float, width: float, c: float, d: ChargeMa
 	if not active or length <= 0.0:
 		return
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
-	var side := dir.orthogonal() * width * 0.5
 	var from := dir * d.aim_start
 	var to := dir * maxf(length, d.aim_start + 1.0)
-	_pts[0] = from + side
-	_pts[1] = to + side
-	_pts[2] = to - side
-	_pts[3] = from - side
-	canvas.draw_colored_polygon(_pts, Color(d.aim_fill, d.aim_fill.a * a))
-	canvas.draw_line(from, to, Color(d.aim_ink, d.aim_ink.a * a), d.aim_line_width)
-	var h := d.aim_head
-	_head[0] = to + dir * h * 0.6
-	_head[1] = to - dir * h * 0.4 + dir.orthogonal() * h * 0.6
-	_head[2] = to - dir * h * 0.4 - dir.orthogonal() * h * 0.6
-	canvas.draw_colored_polygon(_head, Color(d.aim_ink, d.aim_ink.a * a))
+	# 붓 그림만 (네모 띠·곧은 선·세모 촉 없음): 옅은 먹 번짐 띠 + 끝이 뾰족한 붓 획 (붓끝이 겨눈 쪽)
+	InkPaint.along(canvas, InkPaint.STREAK, from, to, width * 1.6, Color(d.aim_fill, d.aim_fill.a * a))
+	InkPaint.along(canvas, InkPaint.STROKE, from, to + dir * d.aim_head, maxf(d.aim_head * 1.6, d.aim_line_width * 6.0),
+		Color(d.aim_ink, d.aim_ink.a * a))
 
 
 ## 바닥 먹 원 (자리를 잡는 기술: 낙뢰·화폭): center(영웅 발밑 기준)에 반경 r. c = 충전 0~1.
@@ -57,8 +47,8 @@ static func draw_circle_aim(canvas: CanvasItem, center: Vector2, r: float, c: fl
 	if r <= 0.0:
 		return
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
-	canvas.draw_circle(center, r, Color(d.aim_fill, d.aim_fill.a * a))
-	canvas.draw_arc(center, r, 0.0, TAU, 48, Color(d.aim_ink, d.aim_ink.a * a), d.aim_line_width)
+	InkPaint.wash(canvas, center, r, Color(d.aim_fill, d.aim_fill.a * a))  # 먹 번짐 원판 + 붓 고리 (평평한 원·선 고리 없음)
+	InkPaint.ring(canvas, center, r * 1.04, Color(d.aim_ink, d.aim_ink.a * a))
 
 
 ## 바닥 먹 꺾은선 (별자리): pts를 폭 width로 잇고 마디마다 점. c = 충전 0~1.
@@ -66,7 +56,7 @@ static func draw_polyline_aim(canvas: CanvasItem, pts: PackedVector2Array, width
 	if pts.size() < 2:
 		return
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
-	canvas.draw_polyline(pts, Color(d.aim_fill, d.aim_fill.a * a), width)
-	canvas.draw_polyline(pts, Color(d.aim_ink, d.aim_ink.a * a), d.aim_line_width)
-	for p in pts:
-		canvas.draw_circle(p, d.aim_line_width * 2.5, Color(d.aim_ink, d.aim_ink.a * a))
+	InkPaint.path(canvas, InkPaint.STREAK, pts, width * 1.6, Color(d.aim_fill, d.aim_fill.a * a))  # 붓 획 마디 + 마디마다 먹 튐
+	InkPaint.path(canvas, InkPaint.STREAK, pts, d.aim_line_width * 3.0, Color(d.aim_ink, d.aim_ink.a * a))
+	for i in pts.size():
+		InkPaint.stamp(canvas, InkPaint.SPLAT, pts[i], i * 1.7, Vector2.ONE * d.aim_line_width * 7.0, Color(d.aim_ink, d.aim_ink.a * a))

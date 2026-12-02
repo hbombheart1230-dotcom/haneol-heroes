@@ -227,3 +227,17 @@ func test_other_skill_or_dash_resets_the_chain() -> void:
 	_tap()
 	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_false()
 	assert_int(caster.combo.streak).is_equal(1)
+
+
+## 0인 피해 수치는 '꺼진 효과'다: 배율(긴 내닫기 2배 등)이 걸려도 1이 되어 켜지면 안 된다.
+## (켜지면 발묵이 3초 뒤에야 발동을 알려 첫 판 안내가 3초 늦게 넘어가고, 피해 1 터짐이 생겼다.)
+func test_scaling_keeps_a_switched_off_damage_off() -> void:
+	var bleed := (load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.dash as InkBleedSkill
+	assert_int(bleed.burst_damage).is_equal(0)
+	var big := TapCombo.scaled_def(bleed, 2.0) as InkBleedSkill
+	assert_int(big.burst_damage).is_equal(0)
+	assert_int(big.damage).is_equal(bleed.damage * 2)
+	var small := TapCombo.scaled_def(bleed, 0.1) as InkBleedSkill
+	assert_int(small.burst_damage).is_equal(0)
+	assert_int(small.damage).is_equal(1)  # 켜진 피해는 최소 1
+

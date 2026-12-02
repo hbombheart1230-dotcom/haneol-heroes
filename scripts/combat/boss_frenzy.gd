@@ -50,6 +50,8 @@ static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 
 ## 광폭 채우기 외침 시작 (광폭 공격 목록이 걸리는 순간 한 번 — _swap이나 단계 넘김이 대신 건 phase_swapped).
 static func _roar(e: Enemy, d: BossFrenzyData) -> void:
+	if e.data and e.data.voice:  # 우두머리 기합: 광폭
+		e.data.voice.say(e, &"frenzy")
 	var sp := e.get_parent() as EnemySpawner
 	BossFrenzyRoar.start(e, d, sp.difficulty_level if sp else 0)
 

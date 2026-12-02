@@ -24,7 +24,7 @@ glow_color = Color(0.75, 0.7, 1, 1)
 
 [resource]
 script = ExtResource("1_def")
-min_level = 1
+min_level = 0
 id = &"gw_shock"
 title = "감전"
 description = "벽력돌파에 맞은 적은 4초간 감전된다.

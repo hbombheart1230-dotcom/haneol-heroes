@@ -2,7 +2,9 @@ class_name StageSim
 extends BossSim
 ## 물결 무대 헤드리스 시뮬레이션 (tests/test_stage_sim.gd): 무대의 영웅 한 명이 StageTheme.waves를 처음부터 끝까지
 ## 깨고 보스가 나올 때까지. 결정성·영웅 굴리기는 BossSim 그대로 (같은 씨앗 = 같은 [stage-sim] 줄).
-## 무대 지도의 장애물(map_blockers)은 등장 자리 검사(blocked_check)에 쓴다. 강화 고르기·난이도 단계는 없다 (더 어려운 쪽).
+## 무대 지도의 장애물(map_blockers)은 등장 자리 검사(blocked_check)에 쓴다. 난이도 단계는 없다.
+## 판 안 성장(RunGrowth: 경지 오름 능력치·기술 단계·회복, 숨 고르기 패·막기 채움)은 게임처럼 켠다 (grow, 2026-12-02 시뮬 맞추기 #1 —
+## 그 전에는 성장 없는 영웅으로 판 끝까지 돌아 정예 물결이 크게 늦게 깨졌다). grow = false면 예전처럼 성장 없이.
 ## 분열 변종 조각은 call_deferred라 한 프레임 안에서 도는 시뮬에는 나오지 않는다.
 ## 조작: 곧 끝나는 위험한 예고는 대시로 피하고(BossSim._dodge), 아니면 가장 가까운 적에게 붙어 탭 연타.
 ## 결과 사전: time (보스 등장 시각), boss (보스 나옴), lost, damage, by, cleared (물결 끝 시각들), spawned,
@@ -19,6 +21,18 @@ var use_hazards: bool = false
 ## 장치 예고 줄 안에 서 있으면 위아래로 비킨다 (끄면 줄을 무시하고 싸운다 = 가장 많이 맞는 쪽).
 var dodge_hazards: bool = true
 var hazards: StageHazards
+## 탕약 항아리 (게임 StageApply: StageTheme.breakable → BreakableField, 2026-12-02 시뮬 맞추기 #2). 봇은 항아리를 일부러 찾지 않는다:
+## 싸우다 근접 부채꼴·내닫기에 걸린 것만 깨고, 떨어진 탕약은 밟으면 마신다 (사람이 찾아 깨는 몫은 빠짐 = 하한). 끄면 예전처럼 없음.
+var use_jars: bool = true
+var jars: BreakableField
+var jar_healed := 0
+## 구역 넘기 (게임 ZoneHop, tests/sim_zone_hop.gd — 시뮬 맞추기 #3). 끄면 예전처럼 구역 1 설정으로 판 끝까지.
+var use_zones: bool = true
+var zone_hop: SimZoneHop
+## 판 안 성장을 켠다 (게임처럼, 기본). RunSim.setup_run은 제 grow 인자로 덮는다.
+var grow: bool = true
+## 판 안 성장 (레벨·패·기술 성장, tests/run_growth.gd). null이면 성장 없이.
+var growth: RunGrowth
 ## 판을 꾸리기 전부터 있던 시험 노드 (그 뒤에 world에 붙은 탄·기술 효과만 손으로 굴린다).
 var _before: Array = []
 ## true가 되면 물결 돌리기를 멈춘다 (성장 스냅숏: 중간 보스 등장 순간 등).
@@ -49,6 +63,8 @@ func setup_stage(st: StageTheme, s: int) -> void:
 	var h: Array = HEROES.get(st.hero_hint, HEROES["순신"])
 	use_hero(hero_of(st), h[1], h[2])
 	map_step = map_step_of(st)  # 게임 StageApply와 같은 지도 차례 (똑똑함 덤)
+	var hd: HeroData = hero_override if hero_override else load(hero_path) as HeroData
+	expedition = expedition or is_away(hd, st.id)  # 원정 덤 (보통 똑똑함 +1, SmartsLadder) — 시뮬 맞추기 #5
 	_before = suite.get_children()
 	await setup(null, s)
 	obstacles = Obstacles.new()
@@ -58,7 +74,10 @@ func setup_stage(st: StageTheme, s: int) -> void:
 	spawner.arena_rect = Arena.new().rect if not st.background_rect.has_area() else st.background_rect.grow(-st.prop_inset)
 	spawner.walk_area = st.walk_area  # 게임과 같은 걸을 수 있는 곳 (StageApply)
 	player.walk_area = st.walk_area
-	spawner.elite_data = st.elite
+	SimWorld.frame_camera(player, st)  # 무대 확대·지도 끝 (게임 Arena.clamp_camera)
+	var hero: HeroData = player.hero  # 정예·무리 체력 배율 (게임 StageApply: elite_data·elite_scaler에 BossHpScale.for_hero, 2026-12-02 시뮬 맞추기 #4)
+	spawner.elite_data = BossHpScale.for_hero(st.elite, hero) if st.elite else null
+	spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return BossHpScale.for_hero(e, hero)
 	spawner.boss_data = st.boss
 	spawner.max_alive = st.waves.max_alive
 	spawner.set_waves(st.waves)
@@ -68,16 +87,40 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.player = player
 		hazards.spawner = spawner
 		hazards.obstacles = obstacles
+		hazards.level = level  # 지옥 장치 박자 (게임 StageApply._wire_hazards의 hz.level, 시뮬 점검 2026-12-02: 전엔 늘 0)
 		hazards.setup(st.hazards)
+	if use_zones:
+		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset)
+	jar_healed = 0
+	if use_jars and st.breakable:
+		jars = BreakableField.new()
+		jars.player = player
+		jars.auto_attack = atk  # _ready에서 근접 휘두름을 잇는다 (붙이기 전에)
+		jars.obstacles = obstacles
+		suite.add_child(jars)
+		jars.set_physics_process(false)  # _tick_hazards가 판 시각으로 굴린다
+		jars.potion_taken.connect(func(_p: Vector2, healed: int) -> void: jar_healed += healed)
+		var rect := Arena.new().rect if not st.background_rect.has_area() else st.background_rect
+		jars.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)  # 게임: arena.rect.grow(-max(prop_inset, 160))
+	if grow:
+		growth = RunGrowth.new()
+		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
 
 
 func free_all() -> void:
+	if growth:
+		growth.end()  # 점수 시계 람다 고리 끊기 (RunGrowth.end)
 	for c in _effects():
 		c.free()
 	if is_instance_valid(obstacles):
 		obstacles.free()
 	if is_instance_valid(hazards):
 		hazards.free()
+	if is_instance_valid(jars):
+		jars.free()
+	if zone_hop:
+		zone_hop.end()
+		zone_hop = null
 	super.free_all()
 
 
@@ -154,6 +197,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		ctr.tick_hero(player, DT)
 		ctr.tick_kills(_spawned - spawner.alive_count(), DT)
 		_count_walk(res)
+		SimWorld.flush(self)  # 프레임 끝: 지운 노드·트윈 (SimWorld.flush)
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
@@ -180,6 +224,12 @@ func _extra_dodge() -> bool:
 
 ## 무대 장치를 한 틀 굴리고 포격 결과를 센다.
 func _tick_hazards(res: Dictionary) -> void:
+	if zone_hop:
+		zone_hop.tick(DT)
+		res["zone_hops"] = zone_hop.hops
+	if is_instance_valid(jars):
+		jars.tick(DT)
+		res["jar_healed"] = jar_healed  # 보고: 탕약으로 채운 체력 합
 	if hazards == null:
 		return
 	for hz in hazards.get_children():
@@ -224,7 +274,7 @@ func _dodge_hazard() -> bool:
 
 ## world(시험 노드)에 새로 붙은 기술 효과 (판 노드·영웅 탄 빼고, 지운 것 빼고).
 func _effects() -> Array:
-	var own := [player, spawner, caster, obstacles]
+	var own := [player, spawner, caster, obstacles, jars]
 	return suite.get_children().filter(func(c: Node) -> bool:
 		return not _before.has(c) and not own.has(c) and not (c is Projectile) and not c.is_queued_for_deletion() \
 			and c.has_method("_physics_process"))

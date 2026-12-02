@@ -145,6 +145,10 @@ extends Resource
 @export var walkup_bonus: float = 70.0
 ## false = 땅 내려치기(SLAM, 영웅 자리에 원) 졸병은 제외: 예고 원이 영웅 자리라 일찍 시작하면 서 있는 영웅이 그대로 맞는다 (한산 sim: 만주 졸병 피해 2배·패 0/6→2/6).
 @export var walkup_slam: bool = false
+## 걸어서 시작한 예고는 사거리 끝이 아니라 이만큼(px) 더 들어가 친다: 도착하면 영웅이 찌르기 끝이 아니라 안쪽에 든다.
+## 사거리(trigger_range) = 찌르기 길이(length)인 졸병은 도착하면 영웅이 정확히 끝에 서서 조금만 밀려도 빗나갔다
+## (test_measured_sim 탐침 2026-12-02: 걸어서 친 52번 중 35번 빗나감, 29번이 예고 바로 밖). 0 = 예전.
+@export var walkup_depth: float = 30.0
 
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).

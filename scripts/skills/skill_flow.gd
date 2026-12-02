@@ -75,6 +75,9 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 	if echo:
 		c.runs.add(slot, echo)
 	var run := d.cast(ctx, charge)
+	if player.hero:  # 쓴 뒤 몸을 겨눈 쪽·가까운 적 쪽으로 (skill_face_time, 0이면 끔; 시전 방향은 이미 정해짐)
+		FaceTarget.on_skill(player, ctx.aim_dir if slot == SkillCaster.Slot.CHARGE else Vector2.ZERO,
+			c.enemy_source.call() if c.enemy_source.is_valid() else [], player.hero.attack)
 	if run.finished:
 		c.skill_cast.emit(slot, run.hits if run.announce_hits < 0 else run.announce_hits)
 	else:
@@ -91,6 +94,8 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	for k in c._cd.keys():
 		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
 	c._counter_left = maxf(c._counter_left - delta, 0.0)
+	if player and c._counter_left <= 0.0:
+		player.last_evade_big = false  # 반격 시간이 닫히면 큰 회피 표시도 끝 (사임당 매화 회복 조건)
 	c.dash_auto.tick(c, delta)
 	if c.kit:
 		c.combo.tick(delta, c.kit.combo_window)

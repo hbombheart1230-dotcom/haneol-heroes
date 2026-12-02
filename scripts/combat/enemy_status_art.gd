@@ -43,9 +43,9 @@ static func _draw_poise(e: Enemy) -> void:
 static func _floor_arc(e: Enemy, center: Vector2, r: float, k: float, color: Color, width: float) -> void:
 	if k <= 0.0:
 		return
-	var n := maxi(int(32.0 * k), 2)
+	var n := maxi(int(14.0 * k), 2)
 	var pts := PackedVector2Array()
 	for i in n + 1:
 		var a := -PI * 0.5 + TAU * k * float(i) / n
 		pts.append(center + Vector2(cos(a) * r, sin(a) * r * 0.6))
-	e.draw_polyline(pts, color, width, true)
+	InkPaint.path(e, InkPaint.EDGE, pts, width * 2.6, color)  # 붓 획을 이어서 (곧은 선 대신)

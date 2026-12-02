@@ -4,7 +4,7 @@ extends RefCounted
 ## load()로 그 자리에서 읽어 한 프레임이 73~78ms (클라우드 헤드리스, 폰 1.38초) 멈췄다. 구역에 들어서면 다음 구역 그림을
 ## 뒤에서(ResourceLoader 스레드) 읽어 두고, 넘길 때 take()로 받는다. 읽어 둔 것을 쥐고 있어야 캐시에서 빠지지 않는다.
 
-var _held := {}  # 경로 → Texture2D (읽는 중이면 null)
+var _held := {}  # 경로 → 읽은 것 (읽는 중이면 null). 배 그림(Texture2D)과 3D 모델(PackedScene)
 
 
 ## 뒤에서 읽기 시작 (빈 경로·없는 파일·이미 부탁한 것은 그냥 둔다).
@@ -28,6 +28,16 @@ func take(path: String) -> Texture2D:
 		if t:
 			return t
 	return load(path) as Texture2D
+
+
+## 부탁한 것을 받아 쥔 채로 둔다 (판 내내 여러 번 쓰는 것: 3D 적 모델, EnemySprite3D.warm). 부탁 안 했으면 null.
+## 아직 읽는 중이면 끝날 때까지 기다린다 (보통 판 시작에 부탁해 우두머리가 나올 땐 끝나 있다).
+func keep(path: String) -> Resource:
+	if not _held.has(path):
+		return null
+	if _held[path] == null:
+		_held[path] = ResourceLoader.load_threaded_get(path)
+	return _held[path]
 
 
 func pending() -> Array:

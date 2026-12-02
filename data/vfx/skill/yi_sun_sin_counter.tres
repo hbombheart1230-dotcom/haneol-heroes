@@ -9,9 +9,11 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_4.png" id="art_ember_4_5"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_5.png" id="art_ember_5_6"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/ember_6.png" id="art_ember_6_7"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="ramp_yi"]
 
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_yi")
 shape = 4
 count = 6
 aim = 0

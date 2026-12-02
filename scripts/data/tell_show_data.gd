@@ -36,7 +36,8 @@ enum Mode { NOW, NONE, SHORT, LATE }
 ## ② 공격 종류별 예고 소리 (공격에 따로 정한 windup_sfx가 없을 때만, 지금 있는 소리만): Kind 번호 → sfx 이름.
 ## (EnemyAttackData.Kind 번호) 0 SLAM 북(땅 내리침), 1 SHOOT 활, 2 SHOCKWAVE 징(넓게 퍼짐), 3 CONE 칼 휘두름, 4 CHARGE 무거운 발,
 ## 5 PULL 편경(줄), 6 THRUST 창.
-@export var kind_sfx: Dictionary = {0: &"gugak_buk", 1: &"e_bow", 2: &"gugak_jing", 3: &"e_swing", 4: &"e_heavy", 5: &"gugak_pyeon", 6: &"w_spear"}
+## 새 예고 소리 7개 (2026-12-02 사용자 OK, build/plan/tell_sfx: 국악기 가공·직접 합성, 북잡이 박자·영웅 소리와 겹치지 않게).
+@export var kind_sfx: Dictionary = {0: &"tell_slam", 1: &"tell_shoot", 2: &"tell_shockwave", 3: &"tell_cone", 4: &"tell_charge", 5: &"tell_pull", 6: &"tell_thrust"}
 ## ③ 맞기 직전 번쩍·떨림을 더 일찍(초)·세게(px) — 지금은 0.15초·3px.
 @export var flash_time: float = 0.32
 @export var shake_px: float = 5.5

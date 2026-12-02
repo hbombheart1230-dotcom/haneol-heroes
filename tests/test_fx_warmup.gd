@@ -113,3 +113,13 @@ func test_disabled_does_nothing() -> void:
 	add_child(holder)
 	assert_bool(FxWarmup.run(holder, _hero("yi_sun_sin"), null).is_empty()).is_true()
 	assert_int(holder.get_child_count()).is_equal(0)
+
+
+## 처음 쓸 때 load()하는 설정 자원(const PATH)이 자동으로 모이고, 예열 뒤 판 내내 쥐어 캐시에 남는다 (싸우는 중 load 0).
+func test_lazy_paths_collected_and_kept() -> void:
+	var paths := FxWarmup.lazy_paths()
+	assert_bool(paths.has("res://data/combat/ranged_telegraph.tres")).is_true()
+	assert_bool(paths.has("res://data/combat/volley_feel.tres")).is_true()
+	FxWarmup.roots(_hero("yi_sun_sin"), null)
+	for p in paths:
+		assert_bool(ResourceLoader.has_cached(p)).is_true()

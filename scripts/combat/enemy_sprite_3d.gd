@@ -16,6 +16,40 @@ const PV3D := preload("res://scripts/player/player_view_3d.gd")
 const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 
 
+## 3D 모델 미리 읽기 (2026-12-02 우두머리 등장 띠 끊김): 우두머리가 나오는 순간 model.scn을 디스크에서 읽느라
+## 한 프레임이 ~110ms 멈췄다 (클라우드 헤드리스, mass_kill_perf BOSSLOAD — 만들기는 0.1ms). 판 시작에 그 무대 적들의
+## 모델을 뒤에서 읽어 판 내내 쥐고 있다 (캐시에서 빠지지 않게). 무대가 바뀌면 warm이 비우고 새로 부탁한다.
+static var _pre := ZonePreload.new()
+## 3D 설정(.tres)과 3D 적 셰이더도 판 내내 쥔다: 캐시는 약한 참조라 놓으면 우두머리가 나오는 순간 다시 디스크에서 읽는다.
+static var _keep: Array = []
+
+
+## 판 시작 (StageApply): 이 적들 가운데 3D가 준비된 것의 모델을 뒤에서 읽기 시작한다.
+static func warm(list: Array) -> void:
+	var paths: Array = []
+	_keep.clear()
+	if Switch.enabled():
+		for d in list:
+			var l := live_data(d as EnemyData)
+			if l:
+				_keep.append(l)  # 같은 모델을 쓰는 적도 설정은 따로
+				if not paths.has(l.model_path):
+					paths.append(l.model_path)
+		if not paths.is_empty():
+			_keep.append(load(SHADER))
+	var have := _pre.pending()
+	if have.size() == paths.size() and paths.all(func(p: String) -> bool: return have.has(p)):
+		return  # 같은 무대를 다시 (main._ready 뒤 begin_run): 읽어 둔 것을 그대로 (다시 읽지 않게, 독립 검토)
+	_pre.clear()
+	for p in paths:
+		_pre.request(p)
+
+
+## 미리 읽어 쥔 모델 경로들 (시험용).
+static func warmed() -> Array:
+	return _pre.pending()
+
+
 static func data_path(id: StringName) -> String:
 	return "res://data/live3d/%s.tres" % id
 
@@ -41,6 +75,7 @@ static func attach(e: Enemy) -> bool:
 ## 그 설정으로 리그를 붙인다. 모델을 못 읽으면 아무것도 만들지 않고 false (구운 그림 그대로).
 static func attach_data(e: Enemy, d: Live3DHeroData) -> bool:
 	var rig_script := load(RIG_SCRIPT) as GDScript
+	var _held := _pre.keep(d.model_path)  # 미리 읽은 것이면 기다림 없이 (load_model의 load가 캐시에서 받는다)
 	var model: Node3D = rig_script.call("load_model", d.model_path)  # 리그를 만들기 전에 모델부터 (Codex fc6f2286)
 	if model == null:  # 깨진 모델: 반쯤 만든 리그 없이 구운 그림 그대로
 		push_warning("live3d: 모델을 못 읽음 %s → 구운 그림" % d.model_path)

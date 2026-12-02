@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="VoiceData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/voice_data.gd" id="1_v"]
+
+; 기합 소리 (CC0 OpenGameArt, build/plan/grunt/SOURCES.md · README 외부 자산). 2026-12-02 사용자 OK.
+
+[resource]
+script = ExtResource("1_v")
+lines = {&"dash": &"v_sj_dash", &"finisher": &"v_sj_finisher", &"skill": &"v_sj_skill", &"hurt": &"v_sj_hurt", &"death": &"v_sj_death"}
+gaps = {&"dash": 0.5, &"hurt": 0.8, &"skill": 0.6, &"finisher": 0.4}

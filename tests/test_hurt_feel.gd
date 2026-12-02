@@ -65,7 +65,7 @@ func test_hurt_pushes_nearby_enemies_and_emits() -> void:
 	assert_float(p.hurt_elapsed()).is_equal_approx(0.0, 0.0001)
 
 
-## R3: 맞은 순간 붉게, 무적 동안 깜빡임, 무적이 끝나면 원래 색.
+## R3: 맞은 순간 흰 번쩍임, 무적 동안 깜빡임, 무적이 끝나면 원래 색.
 func test_hero_hurt_tint_flashes_then_blinks() -> void:
 	var p := _player()
 	var v := PlayerView.new()

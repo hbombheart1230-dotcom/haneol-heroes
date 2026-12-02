@@ -2,9 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/scroll_band.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/feel/stage_look/shin_saimdang.tres" id="stage_look"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/shin_saimdang.tres" id="ramp_sa"]
 
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sa")
 shape = 2
 count = 7
 aim = 0
@@ -42,3 +45,4 @@ decal_time = 1.1
 decal_upright = true
 growth = true
 gold_ring = false
+stage_look = ExtResource("stage_look")

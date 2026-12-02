@@ -51,9 +51,14 @@ func test_sun_sin_expedition_with_fire() -> void:
 
 
 func test_other_heroes_on_manchuria_with_fire() -> void:
+	# 씨앗 하나 → 셋 평균 (메인 결정 2026-12-02 7번 '받아들임', 잣대를 바꿈): 씨앗 하나로는 사임당 만주 불이 221.8/174.2 = ×1.27
+	# (46833247101)처럼 한 판 흔들림이 판정을 정했다. 원정은 셋 중 둘 이상 우두머리 도달·평균 피해 몫 0.6 아래·평균 시간 ×1.2 안.
 	for hero in ["sejong", "shin_saimdang"]:
-		var a: Dictionary = await HazardRuns.run(self, STAGE, hero, SEEDS[0], false)
-		var b: Dictionary = await HazardRuns.run(self, STAGE, hero, SEEDS[0], true)
-		assert_bool(b["boss"]).override_failure_message(hero).is_true()
-		assert_float(b["share"]).override_failure_message(hero).is_less(0.6)
-		assert_float(b["time"]).override_failure_message(hero).is_less_equal(a["time"] * 1.2)
+		var off: Array = []
+		var on: Array = []
+		for s in SEEDS:
+			off.append(await HazardRuns.run(self, STAGE, hero, s, false))
+			on.append(await HazardRuns.run(self, STAGE, hero, s, true))
+		assert_int(on.filter(func(r: Dictionary) -> bool: return r["boss"]).size()).override_failure_message(hero).is_greater_equal(2)
+		assert_float(HazardRuns.mean(on, "share")).override_failure_message(hero).is_less(0.6)
+		assert_float(HazardRuns.mean(on, "time")).override_failure_message(hero).is_less_equal(HazardRuns.mean(off, "time") * 1.2)

@@ -74,6 +74,12 @@ clips = Array[Dictionary]([{
 "loop": false,
 "start": 3.0
 }, {
+"end": 0.73,
+"file": "res://assets/live3d/yi_sun_sin/anims/web_swordparrybackward.res",
+"key": "backstep",
+"loop": false,
+"start": 0.07
+}, {
 "end": 3.0,
 "file": "res://assets/live3d/shin_saimdang/anims/web_victory.res",
 "key": "victory",

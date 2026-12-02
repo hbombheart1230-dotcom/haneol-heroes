@@ -91,6 +91,8 @@ extends Resource
 @export var combo_lock: ComboLockData
 
 @export_group("전투")
+## 기합 소리 (VoiceData, 대사 없음). 비면 없음.
+@export var voice: VoiceData
 @export var attack: BasicAttackData
 @export var kit: SkillKit
 ## 이 영웅이 만나는 보스의 체력 배율 (영웅 화력 차이를 메워 어느 무대 보스든 비슷한 길이로, BossHpScale).

@@ -79,16 +79,16 @@ func _draw_burst(f: Dictionary) -> void:
 	if k < 1.0:
 		var ease := 1.0 - pow(1.0 - k, 3.0)
 		if k < 0.2:  # 처음 번쩍
-			draw_circle(c, 60.0 * (1.0 + k * 3.0), Color(1, 1, 0.9, 0.7 * (1.0 - k / 0.2)))
-		draw_arc(c, burst_radius * ease, 0.0, TAU, 48, Color(col, 1.0 - k), 10.0 * (1.0 - k) + 2.0)
+			InkPaint.wash(self, c, 70.0 * (1.0 + k * 3.0), Color(1, 1, 0.9, 0.85 * (1.0 - k / 0.2)))
+		InkPaint.ring(self, c, burst_radius * ease + 6.0, Color(col, 1.0 - k))
 		var k2 := clampf((f.t - 0.12) / burst_time, 0.0, 1.0)
 		if k2 > 0.0:
-			draw_arc(c, burst_radius * 0.7 * (1.0 - pow(1.0 - k2, 3.0)), 0.0, TAU, 40, Color(Ink.GOLD, 1.0 - k2), 4.0)
+			InkPaint.ring(self, c, burst_radius * 0.7 * (1.0 - pow(1.0 - k2, 3.0)) + 3.0, Color(Ink.GOLD, 1.0 - k2))
 		for i in rays:
 			var d := Vector2.from_angle(TAU * i / rays + 0.3)
 			var a := c + d * (30.0 + burst_radius * 0.9 * ease)
 			var b := c + d * (30.0 + burst_radius * 1.25 * ease)
-			draw_line(a, b, Color(Color(1, 0.95, 0.7).lerp(col, 0.4), 1.0 - k), 5.0 * (1.0 - k) + 1.0)
+			InkPaint.tail(self, b, -d, a.distance_to(b) * 1.15, (5.0 * (1.0 - k) + 1.0) * 2.4, Color(Color(1, 0.95, 0.7).lerp(col, 0.4), 1.0 - k))
 	var tk := clampf(f.t / text_time, 0.0, 1.0)
 	if tk < 1.0 and f.title != "":
 		var rise := -70.0 - 90.0 * (1.0 - pow(1.0 - tk, 2.0))
@@ -110,8 +110,7 @@ func _draw_land(f: Dictionary) -> void:
 	var a := 1.0 - k
 	var w := pillar_width * (1.0 - 0.6 * k)
 	var top := c - Vector2(0, pillar_height)
-	draw_polygon(PackedVector2Array([top - Vector2(w * 0.3, 0), top + Vector2(w * 0.3, 0), c + Vector2(w, 0), c - Vector2(w, 0)]),
-		PackedColorArray([Color(col, 0.0), Color(col, 0.0), Color(1, 1, 0.9, 0.85 * a), Color(1, 1, 0.9, 0.85 * a)]))
+	InkPaint.tail(self, top, Vector2.DOWN, c.distance_to(top), w * 2.6, Color(Color(1, 1, 0.9).lerp(col, 0.25), 0.85 * a))  # 빛기둥: 바닥이 굵은 붓 꼬리 (그림은 시작이 가늘다)
 	draw_set_transform(c, 0.0, Vector2(1.0, 0.4))  # 바닥에 납작하게 퍼지는 고리
-	draw_arc(Vector2.ZERO, 30.0 + 110.0 * k, 0.0, TAU, 40, Color(col, a), 6.0 * a + 1.0)
+	InkPaint.ring(self, Vector2.ZERO, 30.0 + 110.0 * k + 4.0, Color(col, a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

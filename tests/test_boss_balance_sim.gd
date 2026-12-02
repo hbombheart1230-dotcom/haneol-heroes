@@ -31,17 +31,29 @@ const HEROES := {
 ## 목표 길이(초), 광폭 채우기 +35%p 뒤 (사용자 결정 2026-12-01: 채우기 그대로, 띠를 결과에 맞춰 광폭 구간 20~36·전체 50~75): 씨앗 셋 평균을 둘로 나눠 본다 —
 ## 광폭 전(광폭이 켜질 때까지) PRE_MIN~PRE_MAX, 광폭 구간(켜진 뒤 처치까지, 외침·채우기·정예 포함) FRENZY_MIN~FRENZY_MAX,
 ## 전체 WIN_MIN~WIN_MAX. 성장한 영웅은 씨앗마다 고른 패가 달라 한 판은 SEED_MIN~SEED_MAX까지 흔들려도 된다.
+## 사용자 결정 2026-12-02 (아침 11번 '가' 우두머리전 길이 띠 넓히기의 연장, 메인 2026-12-02 저녁): 시뮬을 게임에 맞춘 뒤
+## (test/sim-match 1~6, 씨앗 셋 46813464970) 광폭 전 31~55초·광폭 21~45초 — 전체 평균은 띠 60~100 안이라 단계 띠만 넓힘.
+## 예전 광폭 전 28~40·광폭 20~36 (build/plan/learned_bands_2026-12-02.md).
+## 광폭 전 위쪽 58 → 64 → 70: 시뮬에 카메라(점검 세션 2da51701 — 화면 밖 우두머리는 공격 시작 안 함)를 붙인 뒤 64,
+## 세로 폰 화면(330×587, ef14973a — 세로에서 시뮬=게임)에서 한산 사임당 66.3초 (46841548399) → 70. 메인 결정 2026-12-02 밤:
+## 11번 '가' 범위 안에서 한산 순신·사임당만큼만 (경복궁·초충도 광개토 짧음과 부하 넘침은 띠를 안 바꾸고 실패로 둠).
 const PRE_MIN := 28.0
-const PRE_MAX := 40.0
-const FRENZY_MIN := 20.0
-const FRENZY_MAX := 36.0
-const WIN_MIN := 50.0
-const WIN_MAX := 75.0
-const SEED_MIN := 25.0
-const SEED_MAX := 90.0
+const PRE_MAX := 70.0
+const FRENZY_MIN := 15.0
+const FRENZY_MAX := 48.0
+## 사용자 결정 2026-12-02 (아침 11번 '가'): 무력화·큰 한 방·긴 내닫기가 들어온 뒤 우두머리전이 길어진 것을 받아들여 넓힘 —
+## 평균 60~100초, 한 판 35~130초 (예전 50~75·25~90).
+## 평균 위쪽 100 → 105: 세로 폰 화면(ef14973a)에서 한산 순신 102.2초 (46841548399), 메인 결정 2026-12-02 밤 (11번 '가' 범위 안,
+## 순신 boss_hp_mult 1.1 그대로). 아래쪽 60은 그대로 — 광개토 경복궁 56.6·초충도 59.2초는 실패로 남긴다 (난이도 세션 판단).
+const WIN_MIN := 60.0
+const WIN_MAX := 105.0
+const SEED_MIN := 35.0
+const SEED_MAX := 130.0
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
 ## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
-const SLOPPY_MIN_RATE := 0.9
+## 사용자 결정 2026-12-02 (아침 11번 '가'): 0.3 — 큰 한 방이 30% 놓치는 서툰 봇을 실제로 벌하게 되어 0.9가 맞지 않음
+## (보통 miss50이 한산 ~22%·경복궁 25%라 30% 놓침에서는 지는 판이 많은 것이 의도).
+const SLOPPY_MIN_RATE := 0.3
 
 
 func before() -> void:
@@ -70,6 +82,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 	var sim := BossSim.new(self)
 	sim.use_hero(path, c[0], c[1])
 	sim.hero_override = grown[0]
+	sim.start_hp_ratio = grown[2]  # 물결에서 깎인 채 우두머리에 (게임처럼, 시뮬 맞추기 #6)
 	var h: HeroData = grown[0]
 	if OS.get_environment("HH_PRINT_TAP") == "1":  # 보고용: 성장한 영웅의 1번 수치
 		var t := h.kit.tap
@@ -82,6 +95,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 		h = h.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 		h.kit.tap.set("damage", 0)
 		sim.hero_override = h
+	sim.on_stage(BOSS_STAGE[boss], h)  # 그 전장의 지도 칸·원정 덤 (게임과 같게, 시뮬 맞추기 #5)
 	await sim.setup(boss_for(BOSSES[boss], h, tier), s)
 	sim.miss_rate = miss
 	sim.use_charge = OS.get_environment("HH_USE_CHARGE") == "1"  # 보고용: 모으기도 쿨타임마다 쓴다

@@ -2,6 +2,19 @@ extends GdUnitTestSuite
 ## 영웅 체력 표시 (F6): 발밑 띠는 맞았을 때·반 아래일 때만, 회복은 천천히 차오름, 30% 아래 가장자리는 먹색 숨쉬기 (붉은 색 금지).
 
 
+## main 장면을 붙이는 시험이 있어 시작 화면·여는 영상을 본 것으로 둔다. 안 그러면 시험은 다 통과해도 Godot이 끝나지 않았다
+## (2026-12-02 클라우드 60분 시간 초과; 짐작: headless에서 여는 영상이 종료를 막음).
+func before_test() -> void:
+	GameSettings.settings_path = GameSettings.test_path()
+	GameSettings.title_seen = true
+	GameSettings.opening_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_picked = true
+	GameSettings.stage_picked = true
+	GameSettings.save_settings()
+
+
 func _view() -> HpViewState:
 	return HpViewState.new(HeroHpViewData.new())
 

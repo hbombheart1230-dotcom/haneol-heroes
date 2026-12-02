@@ -13,6 +13,11 @@ static func applies_to(e: Enemy) -> bool:
 	return e != null and e.data != null and (e.data.is_boss or e.data.boss_feel != null or e.data.is_elite)
 
 
+## 큰 한 방 대상 공격인지 (적 종류와 무관한 공격 쪽 조건: 사격이 아니고 배율 전 피해가 문턱 이상). 사임당 매화 회복이 본다.
+static func is_big(d: EnemyAttackData, data: BigHitData = DATA) -> bool:
+	return d != null and data != null and d.kind != EnemyAttackData.Kind.SHOOT 		and int(d.get_meta(&"damage_base", d.damage)) >= data.min_damage
+
+
 ## 이 공격이 영웅 p에게 줄 피해. 큰 한 방이 아니거나 영웅이 없으면 데이터 피해 그대로.
 static func damage(e: Enemy, d: EnemyAttackData, p: Player, data: BigHitData = DATA) -> int:
 	if d == null:

@@ -31,6 +31,13 @@ extends Resource
 @export var back_anim: StringName = &"backstep"
 ## 뒤로 뛰기 동작이 시트에 없을 때 대신 (맞고 물러나는 hit: 적을 본 채 뒤로 젖혀진다. dash는 앞구르기라 뒤로는 어색하다).
 @export var back_fallback: StringName = &"hit"
+## 뒤로 훌쩍 뛰어 빠지기 (2026-12-02 사용자 "적을 본 채 뒤로 훌쩍"): 뒤로 내닫는 동안 그림을 이만큼(px) 포물선으로 띄운다.
+## 0이면 끔 (판정·거리와 상관없음, 그림만). 거리는 일반 내닫기 그대로 (백스텝 0.5배는 끔).
+@export var back_hop_height: float = 0.0
+## 내닫기가 끝난 뒤에도 이만큼(초) 더 떠 있다 내려앉는다 (훌쩍 뛴 느낌, 0.12초 내닫기만으로는 너무 짧다). 그림만.
+@export var back_hop_tail: float = 0.16
+## 3D 뒤로 빠지는 동작을 뛰는 동안 훑을 길이 (초, 동작 시각 0부터). 동작 길이에 맞춘다 (순신은 구운 시트 길이 0.33초로 맞춰져 0.3).
+@export var back_anim_span: float = 0.55
 ## 돌진 타격 소리 (SoundBank 종류).
 @export var strike_sfx: StringName = &"w_sword"
 

@@ -3,9 +3,11 @@
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit.tres" id="edge_hit"]
 [ext_resource type="Texture2D" path="res://assets/vfx/royal_shock.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto.tres" id="ramp_gw"]
 
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_gw")
 shape = 3
 count = 7
 aim = 0

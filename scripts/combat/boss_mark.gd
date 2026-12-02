@@ -9,6 +9,8 @@ var data: BossMarkData
 ## 이 표시를 놓은 적 (그 적의 예고가 이어지는 동안만 남는다).
 var source: Enemy
 var damage: int = 0
+## 큰 한 방 표시인지 (주인 공격이 큰 한 방, 피하면 Player.register_evade(true)).
+var big: bool = false
 var player: Player
 ## 띠 방향 (BAND, 긴 쪽).
 var dir: Vector2 = Vector2.RIGHT
@@ -54,6 +56,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		m.data = d
 		m.source = e
 		m.damage = a.damage_for(e.target as Player)  # 큰 한 방 (BigHit)
+		m.big = a.is_big_hit()
 		m.player = e.target as Player
 		m.dir = aim if along else aim.orthogonal()
 		m.length = blen
@@ -198,7 +201,7 @@ func _check_escape() -> void:
 	var inside := contains(player.global_position)
 	if _was_inside and not inside and (player.is_dashing() or player.dashed_within(EnemyAttack.escape_window)):
 		_evaded = true
-		player.register_evade()
+		player.register_evade(big)
 	_was_inside = inside
 
 
@@ -213,7 +216,7 @@ func _strike() -> void:
 	if not contains(player.global_position):
 		return
 	if player.is_dashing():
-		player.register_evade()
+		player.register_evade(big)
 		return
 	hit = player.apply_hit(damage, &"mark")
 

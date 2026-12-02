@@ -4,6 +4,8 @@ extends Node2D
 ## 표식이 남은 적 몸에서 방울이 떨어지고 발밑에 웅덩이 (젖음 흰 거품·감전 불티·별빛·먹 — 색은 표식마다 drip_color),
 ## 그리고 '센 기술' 단추가 빛나도록 표식 있는 적이 있는지 알려 준다 (SkillButtonDrawer). 전장(FxLayer 옆)에 하나.
 
+## 방울 그림 (붓 먹 튐 한 장, 2026-12-02 그리는 양 규칙: 원 하나는 도형 수십 개).
+const DROP := preload("res://assets/vfx/brush_splat.png")
 const NAME := &"SynergyMarkLayer"
 
 static var instance: SynergyMarkLayer
@@ -65,7 +67,8 @@ func _draw() -> void:
 		for d in eff.drip_count:  # 몸에서 떨어지는 방울 (위상이 엇갈려 끊임없이)
 			var ph := fmod(_t * eff.drip_speed + float(d) / eff.drip_count + i * 0.17, 1.0)
 			var dp := p + Vector2((float(d) / maxf(eff.drip_count - 1, 1) - 0.5) * r * 1.2, -r * 1.4 + ph * r * 1.8)
-			draw_circle(dp, eff.drip_size, Color(eff.drip_color, eff.drip_color.a * (1.0 - ph)))
-		draw_set_transform(p + Vector2(0, r * 0.9), 0.0, Vector2(1.0, 0.35))  # 발밑 웅덩이
-		draw_circle(Vector2.ZERO, r * 1.1, Color(eff.drip_color, eff.drip_color.a * 0.3))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var ds := eff.drip_size * 3.2  # 그림 가장자리 여백만큼 크게 (예전 지름 2×drip_size와 보이는 크기를 맞춤, 검토 20e2a0cb)  # 먹 튐 그림 한 장 (동그라미 대신, 그리는 양도 적다: 원 하나 = 도형 수십 개)
+			draw_texture_rect(DROP, Rect2(dp - Vector2(ds, ds) * 0.5, Vector2(ds, ds)), false, Color(eff.drip_color, eff.drip_color.a * (1.0 - ph)))
+		var pr := r * 1.1  # 발밑 웅덩이: 먹 번짐 그림을 눌러서
+		draw_texture_rect(InkPaint.WASH, Rect2(p + Vector2(-pr, r * 0.9 - pr * 0.35), Vector2(pr * 2.0, pr * 0.7)), false,
+			Color(eff.drip_color, eff.drip_color.a * 0.3))

@@ -13,6 +13,7 @@ extends Resource
 ## 레벨이 이만큼 오를 때마다 영웅 능력치 상승(HeroData.level_up)을 한 번 적용. 0이면 끔.
 @export var stats_every: int = 2
 ## 경지 오를 때 최대 체력의 이 몫만큼 회복 (보이는 회복 숫자). 0이면 끔.
+## 데이터 0.04 (보통 난이도 6번, 사용자 2026-12-02: 0.08이면 경지 오름만으로 판당 최대 체력의 54~77%를 채워 만주가 놓침 60%에도 다 깼다).
 @export var level_heal: float = 0.08
 ## 이 경지부터 기술 맨 위 모습 단계(SkillGrowthData.top_open)를 연다 (판 안). 0이면 끔.
 @export var top_stage_level: int = 15

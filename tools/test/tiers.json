@@ -27,7 +27,7 @@
   "test_upgrade_icons"
  ],
  "sim": [
-  "test_run_cycle_mem_sim", "test_b6_sim_level",
+  "test_run_cycle_mem_sim", "test_retry_cards_sim", "test_b6_sim_level",
   "test_boss_balance_sim",
   "test_boss_sim",
   "test_combo_lock",

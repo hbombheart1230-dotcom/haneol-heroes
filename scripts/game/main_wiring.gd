@@ -13,6 +13,7 @@ static func connect_run(m: Node) -> void:
 		m.seal_choice.chosen.connect(Callable(m, &"_on_upgrade_chosen"))
 	m.state = GameState.new(m.survive_time)
 	m.state.ended.connect(Callable(m, &"_on_ended"))
+	FrameLog.attach(m)  # 느린 프레임 기록 (디버그 빌드만)
 	if hud:
 		m.hero_lines = HeroLineView.attach(m)  # 영웅 머리 위 한 줄 대사
 		hud.summon_button = HomeSummonButton.attach(m)  # 원정 전장: 주인 영웅 부르기 단추

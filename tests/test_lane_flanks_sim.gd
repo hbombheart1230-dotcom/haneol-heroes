@@ -11,7 +11,7 @@ const DISTS := [200.0, 260.0]
 
 
 func after_test() -> void:
-	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") == "1"
+	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") != "0"
 	BossSim.reset_globals()
 
 

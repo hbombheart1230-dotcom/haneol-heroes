@@ -135,6 +135,34 @@ func test_walk_spent_before_filled_skips_the_walk_tip() -> void:
 	assert_bool(GameSettings.tips_seen.has("walk_filled")).is_true()
 
 
+func test_pair_candidate_tip_shows_once_on_normal() -> void:
+	SynergyState.level = 0  # 보통 판 (짝패는 사용자 2026-12-02 결정으로 보통부터)
+	var t := _tip()
+	FirstTimeTip.instance = t
+	var b := RunBuild.new()
+	b.hero = load("res://data/heroes/yi_sun_sin.tres")
+	var wet: SynergyDef = null
+	for s in b.hero.upgrade_pool.synergies:
+		if s.id == &"yi_wet_tide":
+			wet = s
+	var other: UpgradeDef = null
+	for u in b.hero.upgrade_pool.upgrades:
+		if u.id == wet.needs[1]:
+			other = u
+	var c: UpgradeCards = auto_free(UpgradeCards.new())
+	c.size = Vector2(720, 1280)
+	c.build = b
+	add_child(c)
+	var picks: Array[UpgradeDef] = [other]
+	c.open(picks, false, {wet.needs[0]: 1}, 1)  # 짝 상대 하나를 가진 채 나머지가 후보에
+	t._process(0.016)
+	assert_bool(t.is_showing()).is_true()
+	assert_str(String(t.current.id)).is_equal("pair_candidate")
+	assert_bool(GameSettings.tips_seen.has("pair_candidate")).is_true()
+	assert_object(TipRules.pick(LIST, &"pair_candidate", GameSettings.tips_seen, true)).is_null()  # 다음엔 안 뜬다
+	SynergyState.level = 0
+
+
 func test_notify_without_an_instance_is_a_no_op() -> void:
 	FirstTimeTip.instance = null
 	FirstTimeTip.notify(&"pair_candidate")  # 붙어 있지 않아도 안전

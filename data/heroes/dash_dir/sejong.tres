@@ -10,3 +10,5 @@ strike_slow_time = 1.2
 strike_extra_charge = 1
 strike_end_lag = 0.15
 strike_sfx = &"w_scroll"
+back_hop_height = 28.0
+back_fallback = &"idle"

@@ -35,7 +35,9 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 50), "%d번째 전장%s" % [i + 1, "  ·  " + year if year != "" else ""],
 		20, Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, r.position.y + 112), title if title != "" else "· · ·", 50, col, -1)
-	if st and st.subtitle != "":
+	if s == CampaignProgress.State.LOCKED:  # 왜 잠겼는지 카드에 바로
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), "앞 전장을 이기면 열립니다", 19, Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.6), 3)
+	elif st and st.subtitle != "":
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), st.subtitle.split("\n")[0], 19,
 			Color(UiStyle.PAPER, 0.75 if lit else 0.35), -1, Color(0, 0, 0, 0.6), 3)
 	var rec := record_line(player, slot.id)
@@ -43,6 +45,7 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 182), rec, 19, Color(UiStyle.GOLD, 0.8), -1,
 			Color(0, 0, 0, 0.6), 3)
 	_draw_state(c, Rect2(r.end.x - 140, r.position.y + 40, 120, r.size.y - 80), s)
+	StageCardTier.draw_pips(c, r, i + 1, lit)  # 지도 칸 1·2·3
 	if glow >= 0.0:
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140, r.position.y + 36), "여기서 시작", 20,
 			Color(UiStyle.GOLD, 0.6 + 0.4 * glow), 120, Color(0, 0, 0, 0.7), 4)
@@ -70,7 +73,8 @@ static func _draw_state(c: CanvasItem, r: Rect2, s: CampaignProgress.State) -> v
 		CampaignProgress.State.OPEN:
 			UiStyle.button(c, Rect2(ctr - Vector2(60, 34), Vector2(120, 68)), "출전 〉", 32)
 		CampaignProgress.State.LOCKED:
-			UiStyle.text(c, UiStyle.BODY_FONT, ctr + Vector2(-60, 10), "잠김", 30, Color(UiStyle.PAPER, 0.45), 120,
+			StageCardTier.draw_lock(c, ctr + Vector2(0, -10))
+			UiStyle.text(c, UiStyle.BODY_FONT, ctr + Vector2(-60, 34), "잠김", 30, Color(UiStyle.PAPER, 0.45), 120,
 				Color(0, 0, 0, 0.6), 3)
 		CampaignProgress.State.COMING:
 			UiStyle.text(c, UiStyle.BODY_FONT, ctr + Vector2(-60, 10), "곧 열림", 26, Color(UiStyle.PAPER, 0.45), 120,

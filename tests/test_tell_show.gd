@@ -115,7 +115,7 @@ func test_body_cues_change_only_in_no_floor_mode() -> void:
 	assert_float(d.flash_time_for(2, ai.strike_flash_time)).is_equal(d.flash_time)  # ③ 더 일찍
 	assert_float(d.shake_px_for(2, ai.windup_shake_px)).is_equal(d.shake_px)  # ③ 더 세게
 	assert_float(d.shake_px_for(2, 0.0)).is_equal(0.0)  # 떨림을 끈 데이터면 그대로 끔
-	assert_str(String(d.windup_sfx_for(HEAVY.attack, 2))).is_equal("gugak_buk")  # ② SLAM은 북
+	assert_str(String(d.windup_sfx_for(HEAVY.attack, 2))).is_equal("tell_slam")  # ② SLAM은 새 소리 (북잡이 북과 겹치지 않게)
 
 
 ## ② 종류별 소리는 모두 지금 있는 소리 (소리 묶음에 있는 이름), 공격에 정한 소리가 있으면 그것.

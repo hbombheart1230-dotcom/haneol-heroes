@@ -7,6 +7,8 @@ const SOLDIER := preload("res://data/enemies/jurchen_soldier.tres")
 
 func after_test() -> void:
 	Feedback.instance = null
+	GameTime.tracing = false
+	GameTime.trace.clear()
 	GameTime.reset()
 
 
@@ -65,13 +67,20 @@ func test_kill_beat_respects_hit_stop_off() -> void:
 	assert_bool(GameTime.is_stopped()).is_false()
 
 
+## 처치 멈춤은 간격 규칙으로 한 번만: 멈춤 기록(GameTime.trace)으로 센다. 끝난 뒤 is_stopped()를 보면 적 20마리를 만드는 실제 시간이
+## 멈춤(0.07초)보다 길어 이미 풀려 있어 혼자 돌려도 실패했다 (통합 12-02, bcd701d2부터).
 func test_twenty_kills_in_one_frame_cap_ink_and_beat() -> void:
 	var f := _feedback(true)
+	GameTime.tracing = true
+	GameTime.trace.clear()
 	for i in 20:
 		_kill_one(f)
+	GameTime.tracing = false
 	assert_int(f.kill_fx.corpse_count()).is_less_equal(f.feel.max_corpses)
 	assert_int(f.kill_fx.drop_count()).is_less_equal(f.feel.max_drops)
-	assert_bool(GameTime.is_stopped()).is_true()  # 간격 규칙으로 한 번만 걸린다
+	var kills := GameTime.trace.filter(func(t: Array) -> bool: return String(t[3]).begins_with("feedback_kill.gd"))
+	assert_int(kills.size()).is_equal(1)
+	assert_float(float(kills[0][1])).is_equal_approx(f.feel.kill_freeze, 0.0001)
 
 
 func test_ink_bits_are_capped() -> void:
