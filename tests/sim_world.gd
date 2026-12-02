@@ -93,13 +93,17 @@ static func body_r(e: Enemy) -> float:
 const CAM_ZOOM := 1.09
 
 
+## 화면 모양: 세로 폰(창 720×1280 = 보이는 세계 330×587)이 기본 — 메인 2026-12-02: 세로에서 시뮬과 진짜 게임이 같고, headless 기본
+## 정사각(587×587)이면 게임이 더 쉬워진다 (sim_audit.md 3-5). HH_SIM_SQUARE=1이면 정사각 그대로.
+## 판 프레임 전에 부른다 (BossSim.setup의 물리 프레임 await 앞 — 같은 프레임에서 바꾸면 창 크기가 늦게 먹을 수 있다, 점검 세션).
+static func use_screen(tree: SceneTree) -> void:
+	if tree and OS.get_environment("HH_SIM_SQUARE") != "1":
+		tree.root.size = Vector2i(720, 1280)
+
+
 static func attach_camera(p: Player) -> void:
 	if OLD or p == null:
 		return
-	# 화면 모양: 세로 폰(창 720×1280 = 보이는 세계 330×587)이 기본 — 메인 2026-12-02: 세로에서 시뮬과 진짜 게임이 같고, headless 기본
-	# 정사각(587×587)이면 게임이 더 쉬워진다 (sim_audit.md 3-5). HH_SIM_SQUARE=1이면 정사각 그대로.
-	if OS.get_environment("HH_SIM_SQUARE") != "1" and p.is_inside_tree():
-		p.get_tree().root.size = Vector2i(720, 1280)
 	var cam := Camera2D.new()
 	cam.name = "Camera2D"
 	cam.zoom = Vector2.ONE * CAM_ZOOM

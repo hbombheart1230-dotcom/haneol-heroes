@@ -78,6 +78,8 @@ var hero_path := YI_PATH
 var hero_override: HeroData
 ## 판 시작 체력 비율 (성장한 영웅 사본이 물결에서 깎인 채 우두머리·중간 우두머리에 들어가는 것, GrownHeroes가 준다). 1 = 가득.
 var start_hp_ratio := 1.0
+## [sim-screen] 줄을 프로세스에 한 번만.
+static var _screen_said := false
 var want := 90.0
 var tap_range := 170.0
 ## true면 모으기 기술을 쿨타임마다 다 모아 우두머리 쪽으로 쓴다 (보고용, 기본은 탭만: 기존 균형 시험은 그대로).
@@ -112,8 +114,12 @@ static func reset_globals() -> void:
 func setup(boss_data: EnemyData, s: int, boss_at: Vector2 = Vector2(0, -300)) -> void:
 	reset_globals()
 	SynergyState.level = maxi(level, 0)  # 짝패 여는 난이도 (게임 StageApply와 같게)
+	SimWorld.use_screen(suite.get_tree())  # 세로 폰 화면 (판 프레임 전에)
 	await suite.get_tree().physics_frame
 	SimBuild.build(self, boss_data, s, boss_at)  # 판 시각 시계·영웅·생성기·우두머리
+	if not _screen_said and spawner:
+		_screen_said = true
+		print("[sim-screen] view half %s" % str(SpawnPlace.view_half(spawner)))  # 세로면 (330, 587) 근처 (점검 세션 확인법)
 
 
 func _on_spawned(n: Node) -> void:
