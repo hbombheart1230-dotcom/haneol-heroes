@@ -43,7 +43,7 @@ void fragment() {
 	vec2 uv = UV;
 	bool ramped = !tinted && vcol.g >= 0.5;
 	float row = tinted ? 0.0 : floor(vcol.b * 4.0 + 0.001);
-	float twist = tinted ? 0.0 : fract(vcol.b * 4.0 + 0.001) * 4.0;
+	float twist = tinted ? 0.0 : max(fract(vcol.b * 4.0 + 0.001) * 4.0 - 0.004, 0.0);  // 0.001 치우침을 빼서 감김 없는 그림은 0 (분기 건너뜀)
 	float flick = tinted ? 0.0 : (ramped ? vcol.g - 0.5 : vcol.g) * 2.0;
 	if (twist > 0.0) {
 		// 감김: 가운데일수록 많이 돌아 (수명이 줄수록 더) 소용돌이처럼 흘러 들어간다.

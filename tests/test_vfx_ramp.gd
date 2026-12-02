@@ -77,9 +77,15 @@ func test_yi_skill_art_uses_the_yi_ramp_with_option_c() -> void:  # 사용자 �
 
 func test_other_heroes_and_enemy_art_have_no_ramp_yet() -> void:
 	for p in ["res://data/vfx/skill/gwanggaeto_lightning.tres", "res://data/vfx/skill/sejong_jeongeum.tres",
-			"res://data/vfx/skill/shin_saimdang_scroll.tres"]:
-		if ResourceLoader.exists(p):
-			assert_object((load(p) as SkillVfxData).ramp).override_failure_message(p).is_null()
+			"res://data/vfx/skill/shin_saimdang_canvas.tres", "res://data/vfx/enemy_muzzle.tres",
+			"res://data/vfx/stage/cannon_muzzle.tres", "res://data/vfx/stage/fire_burst.tres"]:
+		assert_bool(ResourceLoader.exists(p)).override_failure_message(p).is_true()
+		assert_object((load(p) as SkillVfxData).ramp).override_failure_message(p).is_null()
+
+
+func test_no_twist_packs_to_zero_twist_after_shader_bias() -> void:  # 셰이더: max(fract(b×4+0.001)×4 − 0.004, 0)
+	var c := VfxRamp.pack(1.0, 0.5, 0.0, 1.0)
+	assert_float(maxf(fposmod(c.b * 4.0 + 0.001, 1.0) * 4.0 - 0.004, 0.0)).is_equal(0.0)
 
 
 func test_ramped_art_packs_ramp_flag() -> void:
