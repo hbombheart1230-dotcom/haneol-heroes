@@ -18,10 +18,9 @@ size_k = 1.25
 script = ExtResource("2_acc")
 from_stage = 4
 vfx = ExtResource("v_sj_star_fall")
-points = PackedVector2Array(0.669, 0.148, -0.514, 0.34, -0.155, -0.488)
-size_k = 0.4
+points = PackedVector2Array(0, 0)
+size_k = 1.6
 delay = 0.15
-step = 0.12
 
 [sub_resource type="Resource" id="b1"]
 script = ExtResource("2_acc")
