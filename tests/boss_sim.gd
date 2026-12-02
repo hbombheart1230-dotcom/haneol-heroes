@@ -172,6 +172,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		_tick_rakes()  # 기술 박자 타격 (WaveRake: 낙뢰·화폭·해일검기·쿵-쿵-쾅·꽃잎)
 		_tick_world(list, res)
 		FormationSpawn.tick_all(spawner, DT)  # 부른 대형도 겨누고 쏜다 (대형이 없으면 아무것도 안 함)
+		SpawnGrace.tick(spawner, DT)  # 새로 나온 대장의 접촉 유예 풀기 (게임은 spawner.tick 안, 우두머리 판은 spawner.tick을 안 돌려 유예가 안 풀렸다 — 시뮬 점검 2026-12-02)
 		if spawner.call_queue:  # 공용 부르기 줄 (우두머리 대형 부르기·광폭 부르기): 생성기 tick을 안 돌리는 우두머리 판에서도 차례가 온다
 			spawner.call_queue.tick(DT)
 		_sample(list)
@@ -221,6 +222,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		res["max_minions"] = maxi(res["max_minions"], minions)
 		res["minion_sum"] = float(res.get("minion_sum", 0.0)) + maxi(minions, 0) * DT  # 평균 부하 수 (주기 소환 비교)
 		res["max_threats"] = maxi(res["max_threats"], EnemyAttack.active_windups)
+		SimWorld.flush(self)  # 프레임 끝: 지운 노드·트윈 (SimWorld.flush)
 	FrenzyProbe.finish(boss, enemies(), res, player.is_dead())  # 탐침
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)

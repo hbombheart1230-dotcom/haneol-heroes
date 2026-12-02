@@ -14,6 +14,15 @@ enum Pick { OFF, A, B }
 ## 안 가 · 안 나: 단계마다 얹는 그림 (StageAccent.from_stage로 3·4단계를 나눈다, 4단계는 3단계 것도 함께).
 @export var a: Array[StageAccent] = []
 @export var b: Array[StageAccent] = []
+## 고른 안이 켜졌을 때 bolt_dim_stage 단계부터 본 기술의 번개 줄기(SkillVfxData.bolt_*) 진하기 (1 = 그대로).
+## 광개토 4단계: 갈라진 땅의 틈빛이 보이게 금빛 번개를 흐리게 (사용자 결정 2026-12-02).
+@export_range(0.0, 1.0) var bolt_alpha: float = 1.0
+@export var bolt_dim_stage: int = 4
+
+
+## 이 단계에서 번개 줄기 진하기 배율.
+func bolt_alpha_at(stage: int) -> float:
+	return bolt_alpha if pick != Pick.OFF and stage >= bolt_dim_stage else 1.0
 
 
 ## 고른 안의 그림 묶음 (OFF면 빈 배열).

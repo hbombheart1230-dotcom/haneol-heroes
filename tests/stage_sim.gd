@@ -71,6 +71,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.player = player
 		hazards.spawner = spawner
 		hazards.obstacles = obstacles
+		hazards.level = level  # 지옥 장치 박자 (게임 StageApply._wire_hazards의 hz.level, 시뮬 점검 2026-12-02: 전엔 늘 0)
 		hazards.setup(st.hazards)
 
 
@@ -158,6 +159,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		ctr.tick_hero(player, DT)
 		ctr.tick_kills(_spawned - spawner.alive_count(), DT)
 		_count_walk(res)
+		SimWorld.flush(self)  # 프레임 끝: 지운 노드·트윈 (SimWorld.flush)
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
