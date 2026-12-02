@@ -27,11 +27,15 @@ JOBS = {
     "ink_wash": ("wash", (128, 128), "fit"),
     "ink_wash_rect": ("wash_rect", (256, 64), "stretch"),
     "ink_streak": ("streak", (256, 32), "stretch"),
-    "brush_crescent": ("crescent", (256, 136), "stretch"),
 }
+## InkPaint의 ink_* 그림은 순백 (bake_ink_ui와 같게: 흰 속심·번쩍임이 흰색까지 닿게) — 붓 결은 알파에 싣는다.
+WHITE = {"ink_wash", "ink_wash_rect", "ink_streak"}
+JOBS.update({
+    "brush_crescent": ("crescent", (256, 136), "stretch"),
+})
 
 
-def neutral(img: Image.Image) -> Image.Image:
+def neutral(img: Image.Image, white: bool = False) -> Image.Image:
     a = np.asarray(img.convert("RGBA")).astype(np.float32) / 255.0
     lum = a[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
     solid = a[..., 3] > 0.5
@@ -40,6 +44,9 @@ def neutral(img: Image.Image) -> Image.Image:
     ref = lum[solid] if solid.any() else lum.ravel()
     lo, hi = np.percentile(ref, 2), np.percentile(ref, 98)
     lum = np.clip((lum - lo) / max(hi - lo, 1e-4), 0, 1)
+    if white:  # 흰색 그대로, 결은 알파로 (옅은 곳 60%)
+        one = np.ones_like(lum)
+        return Image.fromarray((np.dstack([one, one, one, a[..., 3] * (0.6 + 0.4 * lum)]) * 255).astype(np.uint8), "RGBA")
     grey = 0.55 + 0.45 * lum
     return Image.fromarray((np.dstack([grey, grey, grey, a[..., 3]]) * 255).astype(np.uint8), "RGBA")
 
@@ -63,7 +70,7 @@ def convert(src_dir: str, only: list) -> None:
             print("skip (no source)", out)
             continue
         raw = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32) / 255.0
-        fit(neutral(_clean(raw)), size, mode).save(os.path.join(DST, f"{out}.png"), optimize=True)
+        fit(neutral(_clean(raw), out in WHITE), size, mode).save(os.path.join(DST, f"{out}.png"), optimize=True)
         print("ok", out, size)
 
 
