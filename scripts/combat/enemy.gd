@@ -345,6 +345,8 @@ func _draw() -> void:
 	if has_meta(EnemyDeathPose.META):
 		return  # 쓰러진 몸: 이름표·막대·예고 없이 그림만
 	EnemyArt.draw(self)
+	if EnemyLeap.is_hidden(self):
+		return  # 숨은 몸: 이름·막대도 안 그림
 	EnemyNameTag.draw(self)  # 네임드 이름·변종 이름
 	EnemyStatusArt.draw(self, _slow_left > 0.0, _stun_left > 0.0, 1.0 - _slow_factor, _slow_left / maxf(_slow_total, 0.01))  # 느려짐·기절 고리, 갑옷·경직 막대
 

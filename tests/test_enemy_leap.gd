@@ -88,3 +88,32 @@ func test_other_attacks_do_not_leap() -> void:
 	e.attack.begin_windup(e.global_position, player)
 	EnemyActions.on_windup(e)
 	assert_bool(EnemyLeap.is_hidden(e)).is_false()
+
+
+## 따라가는 동안 일찍 빠져나가도 '피함'이 굳지 않는다 — 피하기는 멈춘 뒤부터 (독립 검토 40dc9dbb).
+func test_early_dash_out_does_not_count_as_evade() -> void:
+	var e := _frog()
+	e.attack.data = _burrow()
+	player.global_position = Vector2(0, 600)
+	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
+	EnemyActions.on_windup(e)
+	e.attack._evaded = true  # 일찍 대시로 빠져나갔다고 치자
+	EnemyLeap.tick(e, 0.1)
+	assert_bool(e.attack._evaded).is_false()  # 따라가는 동안엔 지워짐
+
+
+## 기절·멈춤 중엔 그림자도 멈춘다 (예고 시간도 멈추니).
+func test_stun_pauses_the_shadow() -> void:
+	var e := _frog()
+	e.attack.data = _burrow()
+	player.global_position = Vector2(0, 600)
+	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
+	EnemyActions.on_windup(e)
+	e._stun_left = 1.0
+	var at := e.global_position
+	EnemyLeap.tick(e, 0.5)
+	assert_vector(e.global_position).is_equal(at)
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0

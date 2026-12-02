@@ -59,8 +59,12 @@ static func tick(e: Enemy, delta: float) -> void:
 		s._restore()
 		return
 	var p := e.target as Node2D
-	if p and a.windup_left() > a.data.leap_lock:
-		e.global_position = e.global_position.move_toward(p.global_position, a.data.leap_follow_speed * delta)
+	if a.windup_left() > a.data.leap_lock:  # 따라가는 동안
+		if p and e._stun_left <= 0.0 and not e.is_frozen():  # 기절·멈춤 중엔 그림자도 멈춤 (예고 시간도 멈추니, 독립 검토 40dc9dbb)
+			var next := e.global_position.move_toward(p.global_position, a.data.leap_follow_speed * delta)
+			e.global_position = EnemyActions.charge_stop(e, next) if e.data and e.data.boss_feel else next  # 벽·장애물 앞에서 멈춤
+		a._evaded = false  # 피하기는 멈춘 뒤(leap_lock)부터: 일찍 빠져나가 '피함'이 굳던 것 (독립 검토 40dc9dbb)
+		a._was_inside = false
 	a.target_point = e.global_position  # 내려칠 자리 = 그림자 자리 (예고 고리도 따라감)
 	a.aim_origin = e.global_position
 
