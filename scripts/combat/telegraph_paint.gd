@@ -167,9 +167,14 @@ static func _band_pts(a: float, b: float, step: float) -> PackedVector2Array:
 
 ## 부채의 붓 가장자리: 띠와 같은 출렁임. 두 옆변은 옆으로, 호는 안팎으로. 꼭짓점 셋은 판정 그대로.
 ## 꼭지 가까이는 두 옆변이 서로 넘지 않게 출렁임을 줄인다.
+## 온 바퀴(회전 베기)는 옆변 없이 둥근 테만 — 겹친 옆변이 있으면 채움 삼각분할이 실패하고 살 하나가 그어진다.
 static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2Array:
+	var ring := half > PI - 0.01
 	var full := _sector(Vector2.ZERO, 0.0, half, radius)
-	full.append(Vector2.ZERO)
+	if ring:
+		full.remove_at(0)  # 꼭지 없이 호만
+	else:
+		full.append(Vector2.ZERO)
 	var base := _dense(full, step * 0.75)
 	var spread := absf(sin(half))  # 두 옆변이 벌어진 정도 (온 바퀴면 0 = 옆변은 곧게)
 	var amp := minf(BAND_WOBBLE, radius * 0.12)
@@ -186,6 +191,8 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 			else:
 				p += p / d * w * amp
 		out.append(p)
+	if ring:
+		out[out.size() - 1] = out[0]  # 이음새
 	return out
 
 

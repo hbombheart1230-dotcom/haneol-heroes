@@ -38,7 +38,7 @@ func test_fill_triangulates() -> void:
 
 ## 부채도 같은 규칙: 판정 경계에서 BAND_WOBBLE px 안, 꼭짓점 셋 그대로, 닫혔고 삼각형으로 나뉜다 (좁은 부채 포함).
 func test_cone_edge_stays_within_the_judgement() -> void:
-	for dims in [[190.0, 0.87], [60.0, 0.15], [320.0, 1.57], [24.0, 0.5], [150.0, 2.4], [120.0, 3.0], [150.0, PI]]:
+	for dims in [[190.0, 0.87], [60.0, 0.15], [320.0, 1.57], [24.0, 0.5], [150.0, 2.4], [120.0, 3.0]]:
 		var r: float = dims[0]
 		var half: float = dims[1]
 		var pts := TelegraphPaint._cone_pts(r, half, 18.0)
@@ -58,3 +58,13 @@ func test_cone_edge_stays_within_the_judgement() -> void:
 		var open := pts.duplicate()
 		open.remove_at(open.size() - 1)
 		assert_int(Geometry2D.triangulate_polygon(open).size()).override_failure_message("삼각분할 실패 r=%s half=%s" % [r, half]).is_greater(0)
+
+
+## 온 바퀴(우두머리 회전 베기 360°): 살 없이 둥근 테 — 예전엔 채움이 삼각분할에 실패해 안 그려졌다.
+func test_full_circle_cone_is_a_ring_and_fills() -> void:
+	var pts := TelegraphPaint._cone_pts(210.0, deg_to_rad(180.0), 18.0)
+	assert_vector(pts[0]).is_equal(pts[pts.size() - 1])
+	for p in pts:
+		assert_float(p.length()).is_between(210.0 - TelegraphPaint.BAND_WOBBLE - 1.5, 210.0 + TelegraphPaint.BAND_WOBBLE + 0.01)
+	pts.remove_at(pts.size() - 1)
+	assert_int(Geometry2D.triangulate_polygon(pts).size()).is_greater(0)
