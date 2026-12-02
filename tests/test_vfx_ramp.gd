@@ -106,8 +106,10 @@ func test_gwanggaeto_and_sejong_art_use_their_own_ramp() -> void:  # 사용자 �
 		assert_int(n).is_greater(3)
 
 
-func test_ramp_rows_and_no_red_in_any_ramp() -> void:
+func test_ramp_rows_in_range_and_no_red_hue_in_any_ramp() -> void:
 	for p in VfxRamp.ALL:
 		var r := load(p) as VfxRamp
-		for c in r.gradient.colors:
-			assert_bool(c.r > c.b + 0.05 and c.r > c.g + 0.1).override_failure_message("%s %s" % [p, c]).is_false()
+		assert_int(r.row).override_failure_message(p).is_between(0, VfxRamp.ROWS - 1)
+		for c in r.gradient.colors:  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
+			var red := c.s > 0.35 and c.v > 0.25 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)
+			assert_bool(red).override_failure_message("%s %s h=%.0f" % [p, c, c.h * 360.0]).is_false()
