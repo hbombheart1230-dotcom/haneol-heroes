@@ -34,6 +34,7 @@ func test_vs_sim_report(timeout := 3600000) -> void:
 		for s in _list("HH_AP_SEEDS", [11, 23, 37]):
 			var sim := VsRunSim.new(self)
 			sim.use_hazards = true
+			sim.level = int(OS.get_environment("HH_AP_LEVEL"))  # 0 보통·1 어려움·2 지옥 (autopilot plan difficulty와 맞춘다)
 			await sim.setup_run(st, int(s), [], true)
 			var pots := [0]
 			var jars: Variant = sim.get(&"jars")  # test/sim-match의 항아리 (없으면 null)
