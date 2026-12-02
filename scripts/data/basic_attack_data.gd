@@ -109,6 +109,11 @@ extends Resource
 @export var ranged_to_edge: bool = true
 ## 원거리 적중 시 넉백 (근접의 절반 정도).
 @export var ranged_knockback: float = 0.0
+## 원거리 탄 번짐 (세종, 사용자 시험판 12 "기본 공격에 스플레시"): 맞은 적 둘레 이 반경(px, 적 중심까지) 안 다른 적에게
+## 탄 피해 × ranged_splash_mult. 0이면 없음. 성장은 반경으로 (강화 패 "번지는 글자"). 그림은 ranged_splash_vfx (붓 별빛).
+@export var ranged_splash_radius: float = 0.0
+@export var ranged_splash_mult: float = 0.5
+@export var ranged_splash_vfx: SkillVfxData
 ## 비어 있지 않으면 원거리 투사체를 이 글자들로 차례로 그린다 (세종 문자탄).
 @export var ranged_glyphs: String = ""
 
