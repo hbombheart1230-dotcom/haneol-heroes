@@ -43,6 +43,7 @@ func _run() -> void:
 	GameSettings.save_settings(GameSettings.settings_path)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
+	_scan_materials()  # 예열 층(FxWarmupLayer)은 두 프레임만 살아서 곧바로 보아야 데운 셰이더를 '이미 씀'으로 센다
 	node_added.connect(func(_n: Node) -> void: _adds += 1)
 	node_removed.connect(func(_n: Node) -> void: _rems += 1)
 	for i in 10:
