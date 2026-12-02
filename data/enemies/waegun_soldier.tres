@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hansan_scatter.tres" id="trait_hansan_scatter"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
+[ext_resource type="Resource" path="res://data/enemies/traits/hard_sync.tres" id="k_hard_sync"]
+[ext_resource type="Resource" path="res://data/enemies/traits/hard_surround.tres" id="k_hard_surround"]
 
 [sub_resource type="Resource" id="Attack_slam"]
 script = ExtResource("2_attack")
@@ -48,4 +50,4 @@ ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.0
 reach_px = 30.0
 ; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
-traits = Array[ExtResource("trait_script")]([ExtResource("trait_hansan_scatter"), ExtResource("g_growth_guard_break")])
+traits = Array[ExtResource("trait_script")]([ExtResource("trait_hansan_scatter"), ExtResource("g_growth_guard_break"), ExtResource("k_hard_sync"), ExtResource("k_hard_surround")])
