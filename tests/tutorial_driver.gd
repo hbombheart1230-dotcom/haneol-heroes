@@ -22,19 +22,22 @@ func _now() -> float:
 	return Time.get_ticks_usec() / 1_000_000.0
 
 
-func _touch(pos: Vector2, pressed: bool) -> void:
+## 입력에 붙이는 시각. 튕김(플릭) 판정은 이 시각으로 속도를 재므로(TouchMoveInput.flick_window 0.1초, 처음 700px/초),
+## 실제 시각을 그대로 쓰면 느린 PC에서 프레임이 길어질수록 같은 동작이 느린 손가락이 되어 내닫기가 안 나간다.
+## 튕김은 아래 FLICK_STEP처럼 정해 둔 간격 시각을 직접 넘긴다 (t < 0이면 실제 시각).
+func _touch(pos: Vector2, pressed: bool, t: float = -1.0) -> void:
 	var e := InputEventScreenTouch.new()
 	e.index = 0
 	e.position = pos
 	e.pressed = pressed
-	tc.handle_event(e, _now())
+	tc.handle_event(e, _now() if t < 0.0 else t)
 
 
-func _drag(pos: Vector2) -> void:
+func _drag(pos: Vector2, t: float = -1.0) -> void:
 	var e := InputEventScreenDrag.new()
 	e.index = 0
 	e.position = pos
-	tc.handle_event(e, _now())
+	tc.handle_event(e, _now() if t < 0.0 else t)
 
 
 func frames(n: int) -> void:
@@ -69,14 +72,19 @@ func hold(s: float) -> void:
 	_touch(press_pos(), false)
 
 
+## 튕김 한 번의 입력 간격 (초): 빠른 PC에서 물리 프레임 두 개쯤. 실제 프레임이 길어져도 손의 빠르기는 같게 유지한다.
+const FLICK_STEP := 1.0 / 60.0
+
+
 func flick(dir: Vector2) -> void:
 	var p := center()
-	_touch(p, true)
+	var t := _now()
+	_touch(p, true, t)
 	await frames(1)
-	_drag(p + dir * 60.0)
+	_drag(p + dir * 60.0, t + FLICK_STEP)
 	await frames(1)
-	_drag(p + dir * 140.0)
-	_touch(p + dir * 140.0, false)
+	_drag(p + dir * 140.0, t + FLICK_STEP * 2.0)
+	_touch(p + dir * 140.0, false, t + FLICK_STEP * 2.0)
 
 
 ## 손가락을 대고 천천히 끈다 (걷기).

@@ -46,7 +46,7 @@ func _play(hero: StringName, button: bool = false) -> void:
 	for row in d.log:
 		total += float(row[1])
 	print("[tutorial %s] %s · total %.1fs" % [hero, d.log, total])
-	assert_str(String(stuck)).override_failure_message("%s: stuck at %s (%s)" % [hero, stuck, d.log]).is_empty()
+	assert_str(String(stuck)).override_failure_message("%s: stuck at %s (%s) 마지막 튕김 판정 %s" % [hero, stuck, d.log, d.tc.touch_input.last_check]).is_empty()
 	assert_bool(main.spawner.active).is_true()  # 끝나면 적이 풀린다
 	_cleanup(main)
 
