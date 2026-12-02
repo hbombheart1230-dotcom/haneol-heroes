@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_hush")
+release_spread = 1.2

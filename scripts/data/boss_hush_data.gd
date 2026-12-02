@@ -13,4 +13,4 @@ extends Resource
 ## 잔챙이(우두머리·중간·정예 아닌 적)도 멈추나. 거짓이면 중간 우두머리·정예만.
 @export var include_trash: bool = true
 ## 멈췄던 적이 풀릴 때 한꺼번에 덤비지 않게 0~이만큼(초) 사이로 흩어 시작한다 (풀린 그 순간 몰림 = 큰 한 방 피한 뒤 반격 틈을 덮음).
-@export var release_spread: float = 0.6
+@export var release_spread: float = 1.2
