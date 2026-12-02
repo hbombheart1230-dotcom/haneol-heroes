@@ -41,6 +41,18 @@ func _probe(hero: String, ms: int) -> void:
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	var d := TutorialDriver.new(self, main)
+	var sc: SkillCaster = main.player.get_node("SkillCaster")
+	var run: TutorialProgress = main.tutorial_director.run
+	var t0 := Time.get_ticks_msec()
+	var ev := func(what: String) -> void:
+		var step := run.current()
+		print("[tut-ev] %s ms=%d t=%.2f %s step=%s dashing=%s ready=%s,%s dist=%.0f" % [hero, ms, (Time.get_ticks_msec() - t0) / 1000.0, what,
+			step.event if step else &"-", main.player.is_dashing(), sc.is_ready(SkillCaster.Slot.TAP), sc.is_ready(SkillCaster.Slot.DASH),
+			main.player.global_position.distance_to(main.tutorial_director.sparring.enemy.global_position) if main.tutorial_director.sparring.enemy and is_instance_valid(main.tutorial_director.sparring.enemy) else -1.0])
+	sc.skill_started.connect(func(slot: int, _d: SkillDef) -> void: ev.call("started %d" % slot))
+	sc.skill_cast.connect(func(slot: int, _h: int) -> void: ev.call("cast %d" % slot))
+	run.advanced.connect(func(i: int) -> void: ev.call("advanced %d" % i))
+	main.player.dash_started.connect(func(_v: Vector2) -> void: ev.call("dash_start"))
 	var stuck := await d.play_all()
 	var casts := []
 	var caster: SkillCaster = main.player.get_node("SkillCaster")
