@@ -13,7 +13,7 @@ extends SceneTree
 ## 분석: python tools/perf/hitch_events_report.py <로그>
 
 const LOAD_DIRS := ["res://assets", "res://data", "res://scenes", "res://scripts", "res://shaders"]
-const LOAD_EXT := ["tscn", "scn", "tres", "res", "png", "webp", "jpg", "ogg", "wav", "mp3", "ttf", "otf", "gdshader", "svg"]
+const LOAD_EXT := ["gd", "tscn", "scn", "tres", "res", "png", "webp", "jpg", "ogg", "wav", "mp3", "ttf", "otf", "gdshader", "svg"]
 const SLOTS := [SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE, SkillCaster.Slot.COUNTER, SkillCaster.Slot.TAP]
 
 var main: Node

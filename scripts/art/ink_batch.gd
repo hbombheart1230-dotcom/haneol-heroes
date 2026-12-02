@@ -62,17 +62,17 @@ func quad(pts: PackedVector2Array, color: Color) -> void:
 const SEGMENTS := 24
 
 
-func circle(center: Vector2, radius: float, color: Color) -> void:
+func circle(center: Vector2, radius: float, color: Color, segments: int = SEGMENTS) -> void:
 	if radius <= 0.0:
 		return
 	var c := points.size()
 	points.append(center)
 	colors.append(color)
-	for k in SEGMENTS:
-		points.append(center + Vector2.from_angle(TAU * k / SEGMENTS) * radius)
+	for k in segments:
+		points.append(center + Vector2.from_angle(TAU * k / segments) * radius)
 		colors.append(color)
-	for k in SEGMENTS:
-		indices.append_array(PackedInt32Array([c, c + 1 + k, c + 1 + (k + 1) % SEGMENTS]))
+	for k in segments:
+		indices.append_array(PackedInt32Array([c, c + 1 + k, c + 1 + (k + 1) % segments]))
 
 
 ## 굵기 width 곧은 선 (draw_line과 같다: 양끝 그대로의 사각형).
@@ -100,6 +100,31 @@ func tex_quad(pts: PackedVector2Array, cols: PackedColorArray, quad_uvs: PackedV
 	colors.append_array(cols)
 	uvs.append_array(quad_uvs)
 	indices.append_array(PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3]))
+
+
+## 그림 한 장을 xf 자리의 rect에 (draw_set_transform + draw_texture_rect와 같다: 음수 크기는 엔진처럼 자리는 두고 그림만 뒤집음).
+func stamp(xf: Transform2D, rect: Rect2, color: Color) -> void:
+	var p := rect.position
+	var s := rect.size.abs()
+	var u0 := 1.0 if rect.size.x < 0.0 else 0.0
+	var v0 := 1.0 if rect.size.y < 0.0 else 0.0
+	var i := points.size()
+	points.append(xf * p)
+	points.append(xf * Vector2(p.x + s.x, p.y))
+	points.append(xf * (p + s))
+	points.append(xf * Vector2(p.x, p.y + s.y))
+	uvs.append(Vector2(u0, v0))
+	uvs.append(Vector2(1.0 - u0, v0))
+	uvs.append(Vector2(1.0 - u0, 1.0 - v0))
+	uvs.append(Vector2(u0, 1.0 - v0))
+	for k in 4:
+		colors.append(color)
+	indices.append(i)
+	indices.append(i + 1)
+	indices.append(i + 2)
+	indices.append(i)
+	indices.append(i + 2)
+	indices.append(i + 3)
 
 
 ## 모은 것을 canvas에 한 번에 그리고 비운다 (_draw 안에서 부른다).
