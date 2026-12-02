@@ -8,7 +8,7 @@ extends RefCounted
 
 
 static var _one := InkBatch.new()
-const UV := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])  # 그림 띠 네 점 (왼쪽 위부터 시계)
+static var UV := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])  # 그림 띠 네 점 (왼쪽 위부터 시계)
 
 
 ## 적 하나의 예고를 c에 (InkBatch 하나 = 그리기 호출 하나). 전장 층(RangedTelegraphLayer)이 맡으면 그쪽이 모아 그린다.
