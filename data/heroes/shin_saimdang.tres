@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/shin_saimdang.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/shin_saimdang.tres" id="charge_steps"]
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
@@ -186,6 +187,7 @@ full_charge_time = 1.0
 
 [resource]
 script = ExtResource("1_hero")
+voice = ExtResource("vo_voice")
 id = &"shin_saimdang"
 impact_style = 4
 story = ExtResource("story")
