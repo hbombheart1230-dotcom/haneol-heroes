@@ -1,7 +1,7 @@
 extends SceneTree
 ## '적 한 마리당 draw call' 기준 숫자: 적 0·10·20마리를 세워 두고(움직임 없음) 그리기 호출 수를 읽고, 묶음(그림·체력 막대·그림자 따위)을
 ## 하나씩 숨겨 적 때문에 늘어난 몫이 어디서 오는지 가른다. 기기와 상관없는 수라 클라우드에서 잰다.
-## godot --path . --resolution 720x1280 -s res://tools/perf/enemy_draw_cost.gd -- [무대 id] [영웅 id] [적 id]
+## godot --path . --resolution 720x1280 -s res://tools/perf/enemy_draw_cost.gd -- [무대 id] [영웅 id] [적 id|-] [20마리 장면 png]
 ## 줄: ENEMYCOST <적 수> hp_bars=<on|off> draws=<호출> / ENEMYPART <묶음> n=<노드 수> draws=<줄어든 호출>
 
 var main: Node
@@ -24,7 +24,8 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var stage := StringName(args[0] if args.size() > 0 else "chochungdo")
 	var hero := StringName(args[1] if args.size() > 1 else "shin_saimdang")
-	var eid := args[2] if args.size() > 2 else ""
+	var eid := args[2] if args.size() > 2 and args[2] != "-" else ""
+	var shot := args[3] if args.size() > 3 else ""
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	for bars in [true, false]:
 		GameSettings.enemy_hp_bars = bars
@@ -52,6 +53,8 @@ func _run() -> void:
 			paused = true
 			await _frames(3)
 			print("ENEMYCOST %d hp_bars=%s enemy=%s draws=%d" % [enemies.size(), "on" if bars else "off", d.resource_path.get_file(), _draws()])
+			if enemies.size() == 20 and bars and shot != "":
+				root.get_texture().get_image().save_png(shot)
 			if enemies.size() == 20 and bars:
 				await _parts()
 			paused = false
