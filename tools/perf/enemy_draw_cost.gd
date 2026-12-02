@@ -58,7 +58,7 @@ func _run() -> void:
 				root.get_texture().get_image().save_png(shot)
 			if enemies.size() == 20 and bars:
 				await _parts()
-				await _group_probe(enemies)
+				await _group_probe(enemies, player, shot)
 			paused = false
 		main.queue_free()
 		await _frames(30)
@@ -92,7 +92,12 @@ func _parts() -> void:
 
 
 ## 적 안의 노드 차례를 적고, 그림만 z를 올려 같은 그림끼리 이어 그리게 했을 때(묶이는지) 호출 수를 비교한다.
-func _group_probe(enemies: Array) -> void:
+func _group_probe(enemies: Array, player: Node2D, shot: String) -> void:
+	for i in mini(8, enemies.size()):  # 겹침 차례를 보려고 여덟은 영웅 둘레에 겹쳐 세운다
+		(enemies[i] as Node2D).global_position = player.global_position + Vector2.from_angle(TAU * i / 8.0) * 55.0
+	await _frames(3)
+	if shot != "":
+		root.get_texture().get_image().save_png(shot.get_basename() + "_before.png")
 	var e: Node = enemies[0]
 	var names: Array[String] = []
 	for c in e.get_children():
@@ -107,6 +112,8 @@ func _group_probe(enemies: Array) -> void:
 	for sp in sprites:
 		(sp as CanvasItem).z_index = 1
 	await _frames(3)
+	if shot != "":
+		root.get_texture().get_image().save_png(shot.get_basename() + "_after.png")
 	print("ENEMYZ n=%d base=%d sprite_z1=%d" % [sprites.size(), base, _draws()])
 	for sp in sprites:
 		(sp as CanvasItem).z_index = 0
