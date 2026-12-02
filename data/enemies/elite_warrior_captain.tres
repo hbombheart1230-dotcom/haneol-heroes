@@ -19,7 +19,7 @@ width = 70.0
 [resource]
 script = ExtResource("1_enemy")
 id = &"elite_warrior_captain"
-max_hp = 400
+max_hp = 600
 xp = 12
 move_speed = 125.0
 contact_damage = 25
