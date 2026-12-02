@@ -105,7 +105,8 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 	var k := 0.5 + 0.5 * sin(now * TAU * d.bar_glow_hz)
 	var glow := r.grow(PAD + 3.0)
 	_brush_frame(c, glow.grow(d.bar_glow_width), Color(d.bar_glow_color, 0.25 * k), d.bar_glow_width * 3.0)  # 번지는 빛
-	_brush_frame(c, glow, Color(d.bar_glow_color, 0.55 + 0.45 * k), d.bar_glow_width * 1.9)
+	for pass_i in 2:  # 붓 획 그림은 속이 반쯤 비쳐 두 번 겹쳐야 전과 같이 밝다
+		_brush_frame(c, glow, Color(d.bar_glow_color, 0.55 + 0.45 * k), d.bar_glow_width * (1.9 - 0.4 * pass_i))
 	if d.label != "":
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.end.x - 120.0, r.position.y - 16), d.label, 46,
 			Color(d.bar_glow_color, 0.75 + 0.25 * k), 120.0, Color(0, 0, 0, 0.95), 10)

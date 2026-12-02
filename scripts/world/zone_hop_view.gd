@@ -101,7 +101,8 @@ func _chevrons(tip: Vector2, dir: Vector2, side: Vector2, s: float, pulse: float
 		for sg in [-1.0, 1.0]:  # 꺾쇠 날개 하나 = 붓 획 둘 (먹 바탕 위 금빛)
 			var wing: Vector2 = c - dir * s + side * s * 1.1 * sg
 			InkPaint.along(self, InkPaint.EDGE, c, wing, s * 0.46, Color(UiStyle.INK, a * 0.75))  # 끝점에서 날개로 (획 시작이 짙다)
-			InkPaint.along(self, InkPaint.EDGE, c, wing, s * 0.24, Color(UiStyle.GOLD, a))
+			for pass_i in 2:  # 붓 획은 속이 비쳐 두 번 겹쳐 전처럼 또렷하게
+				InkPaint.along(self, InkPaint.EDGE, c, wing, s * (0.28 - 0.05 * pass_i), Color(UiStyle.GOLD, a))
 
 
 ## 화면 좌표 부분: 먹 덮기와 구역 이름.
