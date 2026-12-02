@@ -7,7 +7,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-LINE = re.compile(r"^F (\d+) ([\d.]+) draw (\d+) prim (\d+) nodes (\d+) add (\d+) rem (\d+) proc ([\d.]+) phys ([\d.]+) ts ([\d.]+) ev (.*)$")
+LINE = re.compile(r"^F (\d+) ([\d.]+) draw (\d+) prim (\d+) nodes (\d+) add (\d+) rem (\d+) proc ([\d.]+) phys ([\d.]+) (?:ts ([\d.]+) )?ev (.*)$")
 
 
 def parse(path):
@@ -18,7 +18,7 @@ def parse(path):
         if m:
             f = m.groups()
             frames.append(dict(i=int(f[0]), ms=float(f[1]), draw=int(f[2]), prim=int(f[3]), nodes=int(f[4]), add=int(f[5]),
-                               rem=int(f[6]), proc=float(f[7]), phys=float(f[8]), ts=float(f[9]), ev=[] if f[10] == "-" else f[10].split(";")))
+                               rem=int(f[6]), proc=float(f[7]), phys=float(f[8]), ts=float(f[9] or 1.0), ev=[] if f[10] == "-" else f[10].split(";")))
         elif s.startswith("EVENT_PHASE"):
             p = s.split()
             phases.append((int(p[2]), p[1]))
