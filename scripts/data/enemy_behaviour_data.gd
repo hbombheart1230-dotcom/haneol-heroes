@@ -13,18 +13,10 @@ enum Style { CHASE, HOP, AMBUSH }
 ## 공격권(EnemyAIData.max_melee_tokens)을 받아야 다가오는지. false면 늘 바로 덤빈다.
 @export var uses_token: bool = true
 
-@export_group("쏜 뒤 자리 옮기기")
-## 0보다 크면 사격 묶음(이어치기 끝 한 발)을 쏜 뒤 회복 동안 옆으로 걷는다 (걷기 빠르기 배율). 묶음마다 좌우를 바꾼다.
-## 한산 철포 대장 '북 박자 3연발 + 자리 옮기기' (build/plan/boss_identity_options.md).
-@export var shift_after_volley: float = 0.0
-
 @export_group("방패 (정면 막기)")
 ## 0보다 크면 플레이어가 이 각도(도) 앞쪽에 있을 때 받는 피해를 front_guard_mult배로 (왜군 방패 무사).
 @export var front_guard_deg: float = 0.0
 @export var front_guard_mult: float = 0.3
-## 켜면 자기가 공격하는 동안(예고·휘두름·회복)은 방패를 내린다: 막는 건 걸어올 때만, 칠 때 받아치거나 빗나간 뒤 등을 친다.
-## 경복궁 정예 '문지기 방패' (build/plan/boss_identity_options.md). 막힌 타에는 '막힘' 글자 (HitBonus.GUARD).
-@export var guard_opens_on_attack: bool = false
 
 @export_group("뛰기 (HOP)")
 @export var hop_interval: float = 1.6
@@ -33,8 +25,6 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var hop_height: float = 70.0
 ## 플레이어 쪽에서 좌우로 비트는 최대 각도(도).
 @export var hop_swerve_deg: float = 45.0
-## 켜면 영웅 쪽이 아니라 옆으로 (뛸 때마다 좌우를 바꿈) 뛴다: 거리를 지키는 쏘는 적 (초충도 방아깨비 명궁 '뛰며 쏘기').
-@export var hop_around: bool = false
 
 @export_group("매복 (AMBUSH)")
 ## 플레이어가 이 거리 안에 오면 모습을 드러낸다. 그 전에는 흐릿하고 느리게.

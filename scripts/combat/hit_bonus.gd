@@ -5,8 +5,6 @@ extends RefCounted
 const NONE := 0
 const COUNTER := 1
 const BACK := 2
-## 정면 방패에 막힘 (EnemyBrain.guarded): 배율은 두뇌가 이미 넣었고 여기선 글자만.
-const GUARD := 4
 
 
 ## windup: 적이 공격 예고 중. body_facing: 적이 보는 방향. to_attacker: 적 → 때린 쪽.
@@ -36,6 +34,4 @@ static func label(f: int, d: ImpactFeelData) -> Array:
 		return [d.counter_label, d.counter_color]
 	if f & BACK:
 		return [d.back_label, d.back_color]
-	if f & GUARD:
-		return [d.guard_label, d.guard_color]
 	return ["", Color.WHITE]
