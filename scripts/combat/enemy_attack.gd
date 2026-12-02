@@ -304,7 +304,11 @@ func strike(player: Player) -> Result:
 		player.register_evade(is_big_hit())
 		return Result.EVADED
 	if inside:
-		return Result.HIT if player.apply_hit(damage_for(player)) else Result.MISSED
+		var ok := player.apply_hit(damage_for(player))
+		if not ok:
+			_note("miss_inside_blocked" + ("_walk" if walkup_px > 0.0 else ""))
+		return Result.HIT if ok else Result.MISSED
+	_note("miss_outside" + ("_walk" if walkup_px > 0.0 else "") + ("_far" if player.global_position.distance_to(aim_origin) > data.length + 40.0 else ""))
 	return Result.MISSED
 
 
