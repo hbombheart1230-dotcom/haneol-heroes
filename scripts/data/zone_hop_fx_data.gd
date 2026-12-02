@@ -58,3 +58,18 @@ extends Resource
 ## 착지 줌 펀치: 기준 × 이 배율로 land_zoom_in초에 확 당겼다가 zoom_back초에 돌아온다 (1이면 없음).
 @export var land_zoom_punch: float = 1.0
 @export var land_zoom_in: float = 0.05
+
+@export_group("부수는 한 박자 (뛰는 순간 문·금포·거미줄을 부수는 때)")
+## 2026-12-02 사용자 (시험판 11): "문 부수는 순간, 금포 찢는 순간에 정지·떨림이 확 커야". 착지보다 커야 한다 (시험).
+## 화면 정지 (GameTime.stop, 우두머리 경직 아님). 0이면 끔.
+@export var break_stop: float = 0.18
+@export var break_stop_scale: float = 0.02
+## 떨림 (착지 land_trauma보다 크게, 흔들림 상한을 넘겨 한 번 크게).
+@export var break_trauma: float = 1.0
+@export var break_haptic_ms: int = 70
+@export var break_haptic_amp: float = 1.0
+## 한 번 크게 내는 소리 (겹쳐 울림).
+@export var break_sfx: PackedStringArray = PackedStringArray(["w_heavy", "mat_blunt", "gugak_big"])
+@export var break_pitch: float = 0.8
+## 줌 한 번 당김 (1 = 끔).
+@export var break_zoom_punch: float = 1.05

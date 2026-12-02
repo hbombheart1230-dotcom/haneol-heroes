@@ -93,6 +93,8 @@ func has_bolt() -> bool:
 @export var max_size_mult: float = 1.4
 ## 켜면 위 단계 값 대신 성장 단계(SkillGrowthData: 기본은 작게, 큰 강화는 크고 화려하게)를 쓴다.
 @export var growth: bool = false
+## 모습 3·4단계에서 둘레에 얹는 그림 (영웅마다 안 가·나, SkillStageLook.pick으로 고름 — 비우거나 OFF면 지금 그대로).
+@export var stage_look: SkillStageLook
 
 
 func _growth() -> SkillGrowthData:

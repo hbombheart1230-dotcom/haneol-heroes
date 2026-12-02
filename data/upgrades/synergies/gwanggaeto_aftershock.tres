@@ -14,7 +14,7 @@ color = Color(1, 0.88, 0.35, 1)
 
 [resource]
 script = ExtResource("1_def")
-min_level = 1
+min_level = 0
 id = &"gw_rumble"
 title = "땅울림 마무리"
 description = "기절한 적이 둘레에 있을 때 낸 뇌진격이
