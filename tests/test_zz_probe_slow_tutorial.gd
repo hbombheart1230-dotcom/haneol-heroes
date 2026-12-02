@@ -53,11 +53,21 @@ func _probe(hero: String, ms: int) -> void:
 	sc.skill_cast.connect(func(slot: int, _h: int) -> void: ev.call("cast %d" % slot))
 	run.advanced.connect(func(i: int) -> void: ev.call("advanced %d" % i))
 	main.player.dash_started.connect(func(_v: Vector2) -> void: ev.call("dash_start"))
+	main.player.evaded.connect(func() -> void: ev.call("EVADED open=%s left=%.2f" % [sc.is_counter_open(), sc._counter_left]))
+	var was := [false]
+	var watch := func() -> void:
+		var o: bool = sc.is_counter_open()
+		var st := run.current()
+		if o != was[0] and st and st.event == &"skill_counter":
+			ev.call("counter_open=%s left=%.2f" % [o, sc._counter_left])
+		was[0] = o
+	get_tree().physics_frame.connect(watch)
 	var stuck := await d.play_all()
 	var casts := []
 	var caster: SkillCaster = main.player.get_node("SkillCaster")
 	for s in [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH]:
 		casts.append([s, caster.is_ready(s), snappedf(float(caster.cooldown_left(s)) if caster.has_method("cooldown_left") else -1.0, 0.1)])
+	get_tree().physics_frame.disconnect(watch)
 	print("[tut-probe] %s ms=%d stuck='%s' log=%s skills=%s diag=%s" % [hero, ms, stuck, d.log, casts, d.diagnose()])
 	if main.tutorial_director and main.tutorial_director.run:
 		main.tutorial_director.run.skip()
