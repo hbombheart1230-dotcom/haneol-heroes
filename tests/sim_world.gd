@@ -96,6 +96,10 @@ const CAM_ZOOM := 1.09
 static func attach_camera(p: Player) -> void:
 	if OLD or p == null:
 		return
+	# 화면 모양: 세로 폰(창 720×1280 = 보이는 세계 330×587)이 기본 — 메인 2026-12-02: 세로에서 시뮬과 진짜 게임이 같고, headless 기본
+	# 정사각(587×587)이면 게임이 더 쉬워진다 (sim_audit.md 3-5). HH_SIM_SQUARE=1이면 정사각 그대로.
+	if OS.get_environment("HH_SIM_SQUARE") != "1" and p.is_inside_tree():
+		p.get_tree().root.size = Vector2i(720, 1280)
 	var cam := Camera2D.new()
 	cam.name = "Camera2D"
 	cam.zoom = Vector2.ONE * CAM_ZOOM
