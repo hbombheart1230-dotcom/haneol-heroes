@@ -6,11 +6,6 @@ extends SceneTree
 ## 9 = 4단계 (top_open을 연다), 기다리는 동안도 무적 (느린 클라우드 러너).
 
 const CROP := Rect2i(0, 240, 720, 800)
-## 색 띠를 단 그림 (HH_RAMP_OFF로 뗀다).
-const RAMPED := ["res://data/vfx/skill/yi_sun_sin_haeryong.tres", "res://data/vfx/skill/yi_sun_sin_counter.tres",
-	"res://data/vfx/skill/yi_sun_sin_pado.tres", "res://data/vfx/skill/yi_sun_sin_pado_burst.tres",
-	"res://data/vfx/stage_look/yi_water_pillar.tres", "res://data/vfx/stage_look/yi_sea_dragon.tres",
-	"res://data/vfx/stage_look/yi_ring_reverse.tres", "res://data/vfx/stage_look/yi_tidal_crest.tres"]
 
 var main: Node
 var player: Player
@@ -63,8 +58,11 @@ func _run() -> void:
 	var shots: Array[Image] = []
 	var counts: PackedStringArray = []
 	if OS.get_environment("HH_RAMP_OFF") == "1":  # 전후 비교: 영웅 색 띠(VfxRamp) 끔 (예전 모습)
-		for path in RAMPED:
-			(load(path) as SkillVfxData).ramp = null
+		for dir in ["res://data/vfx/skill/", "res://data/vfx/stage_look/"]:
+			for f in DirAccess.get_files_at(dir):
+				var d := load(dir + f.trim_suffix(".remap")) as SkillVfxData if f.trim_suffix(".remap").ends_with(".tres") else null
+				if d:
+					d.ramp = null
 	var look_off := OS.get_environment("HH_LOOK_OFF") == "1"  # 전후 비교: 3·4단계 모양 끔 (예전 모습)
 	if look_off:
 		for h in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
