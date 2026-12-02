@@ -29,6 +29,7 @@ func before_test() -> void:
 
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
+	EnemyAttack.clock = Callable()
 
 
 func _boss_with(big: bool) -> Enemy:
@@ -80,8 +81,10 @@ func test_held_enemy_does_not_start_but_started_one_keeps_going() -> void:
 	u.attack.tick(0.016, u.global_position, player)
 	assert_int(u.attack.state).is_equal(EnemyAttack.State.READY)  # 새로 시작하지 않음
 	b.attack.cancel()
-	u.attack.tick(0.016, u.global_position, player)
-	assert_int(u.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 풀리면 시작
+	u.attack.tick(0.016, u.global_position, player)  # 풀리는 틱: 흩음만큼 더 쉼 (release_spread 0.6 안)
+	assert_float(u.attack.hold_left).is_less_equal(BossHush.DATA.release_spread)
+	u.attack.tick(BossHush.DATA.release_spread + 0.05, u.global_position, player)
+	assert_int(u.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 흩음이 지나면 시작
 
 
 func test_radius_limits_and_off_switch() -> void:
@@ -120,3 +123,61 @@ func test_trash_can_be_left_out() -> void:
 	assert_bool(BossHush.holds(_other(ELITE), d)).is_true()
 	assert_bool(BossHush.holds(_other(TRASH), d)).is_false()
 	b.attack.cancel()
+
+
+## 풀릴 때 한꺼번에 덤비지 않는다: 멈췄던 적 여럿의 쉬는 시간이 서로 다르다.
+func test_release_is_spread() -> void:
+	var b := _boss_with(true)
+	var es: Array[Enemy] = []
+	for i in 6:
+		var u := _other(TRASH)
+		u.ai_seed = 100 + i
+		assert_bool(BossHush.gate(u)).is_true()
+		es.append(u)
+	b.attack.cancel()
+	var holds := {}
+	for u in es:
+		BossHush.gate(u)
+		assert_float(u.attack.hold_left).is_less_equal(BossHush.DATA.release_spread)
+		holds[snappedf(u.attack.hold_left, 0.01)] = true
+		assert_bool(BossHush.gate(u)).is_false()  # 한 번만 흩고 그다음은 그냥 지나감
+	assert_int(holds.size()).is_greater(3)
+
+
+var _t := 100.0
+
+
+## 안 '가': 다른 적 예고가 떠 있으면 우두머리 큰 한 방 예고를 최대 defer_max초 미룬다, 넘으면 그냥 시작.
+func test_boss_defers_big_tell_while_others_tell() -> void:
+	EnemyAttack.clock = func() -> float: return _t
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	for p: EnemyAttackData in b.attack.patterns:
+		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
+			b.attack.data = p
+			break
+	assert_bool(BossHush.defer(b)).is_false()  # 아무도 예고 안 함
+	var u := _other(ELITE)
+	u.attack.state = EnemyAttack.State.READY
+	assert_bool(u.attack.begin_windup(u.global_position, player)).is_true()
+	assert_bool(BossHush.defer(b)).is_true()  # 미룸
+	_t += 0.3
+	assert_bool(BossHush.defer(b)).is_true()
+	_t += 0.25
+	assert_bool(BossHush.defer(b)).is_false()  # 0.5초 넘음 → 그냥 시작
+	u.attack.cancel()
+	EnemyAttack.clock = Callable()
+
+
+func test_small_boss_attack_is_not_deferred() -> void:
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	for p: EnemyAttackData in b.attack.patterns:
+		if not BigHit.is_big(p):
+			b.attack.data = p
+			break
+	var u := _other(ELITE)
+	u.attack.state = EnemyAttack.State.READY
+	u.attack.begin_windup(u.global_position, player)
+	assert_bool(BossHush.defer(b)).is_false()
+	u.attack.cancel()
