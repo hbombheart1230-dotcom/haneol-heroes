@@ -41,7 +41,7 @@ static func cone(c: CanvasItem, origin: Vector2, a0: float, half: float, radius:
 		if fill:
 			c.draw_colored_polygon(full, _now_fill(s, k, flash))
 		if rim:
-			full.append(origin)
+			full.append(full[0])
 			c.draw_polyline(full, _now_edge(s, flash), 4.0)
 		return
 	if fill:  # 한지색 밑칠 전체 + 적 쪽(원점)에서 번지는 먹 = 같은 모양을 줄여 그림
@@ -138,7 +138,7 @@ static func _rim_pts(kind: Rim, a: float, b: float, s: TelegraphStyleData) -> Pa
 			return pts
 		Rim.CONE:
 			var full := _sector(Vector2.ZERO, 0.0, b, a)
-			full.append(Vector2.ZERO)
+			full.append(full[0])  # 꼭지로 돌아감 (온 바퀴는 원의 첫 점)
 			return _dense(full, s.seg_px)
 		_:
 			return _dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), s.seg_px)
@@ -253,8 +253,14 @@ static func _now_edge(s: TelegraphStyleData, flash: bool) -> Color:
 	return Color(s.seal_bright.lightened(0.45), 1.0) if flash else Color(s.seal_bright, 0.85)
 
 
+## 온 바퀴(회전 베기 360°)는 꼭지 없는 원: 겹친 옆변이 있으면 채움 삼각분할이 실패해 안 그려진다.
 static func _sector(origin: Vector2, a0: float, half: float, radius: float) -> PackedVector2Array:
-	var pts := PackedVector2Array([origin])
+	var pts := PackedVector2Array()
+	if half > PI - 0.01:
+		for i in 64:
+			pts.append(origin + Vector2.from_angle(a0 + TAU * i / 64.0) * radius)
+		return pts
+	pts.append(origin)
 	for i in 17:
 		pts.append(origin + Vector2.from_angle(a0 - half + 2.0 * half * i / 16.0) * radius)
 	return pts
