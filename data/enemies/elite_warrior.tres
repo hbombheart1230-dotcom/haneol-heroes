@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
+[ext_resource type="Resource" path="res://data/enemies/traits/manchuria_third_ride.tres" id="m_third_ride"]
+[ext_resource type="Resource" path="res://data/enemies/traits/manchuria_charge_rain.tres" id="m_charge_rain"]
 
 [sub_resource type="Resource" id="El_charge_follow"]
 script = ExtResource("2_attack")
@@ -128,7 +130,7 @@ chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")
-traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike"), ExtResource("m_third_ride"), ExtResource("m_charge_rain")])
 id = &"elite_warrior"
 max_hp = 1500
 xp = 20

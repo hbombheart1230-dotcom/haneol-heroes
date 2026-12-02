@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_beh")
 uses_token = false
-shift_after_volley = 0.9
+shift_after_volley = 0.0
