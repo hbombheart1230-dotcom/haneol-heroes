@@ -1,10 +1,13 @@
 extends SceneTree
 ## 기술 하나를 느리게(시간 배율) 프레임마다 찍는다 → <폴더>/f_000.png… + times.txt (게임 시각 ms) → frames_to_gif.py.
 ## 장면은 growth_shot과 같다 (실제 main, 영웅 둘레 잡몹 8, 무적). 효과 겹 비교: HH_VFX_LAYERED=1 = 그림 셰이더 겹 켬 (시험),
-## HH_VFX_RAMP=skill/yi_sun_sin_haeryong+... = 그 그림들에 영웅 색 띠 (data/vfx/ramp/<영웅>.tres).
+## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
 
 const CROP := Rect2i(60, 300, 600, 640)
+const YI_ART := ["res://data/vfx/skill/yi_sun_sin_haeryong.tres", "res://data/vfx/skill/yi_sun_sin_counter.tres",
+	"res://data/vfx/skill/yi_sun_sin_pado.tres", "res://data/vfx/skill/yi_sun_sin_pado_burst.tres",
+	"res://data/vfx/stage_look/yi_water_pillar.tres", "res://data/vfx/stage_look/yi_sea_dragon.tres"]
 
 var main: Node
 var player: Player
@@ -58,8 +61,8 @@ func _run() -> void:
 	SkillGrowthData.top_open = true
 	if OS.get_environment("HH_VFX_RAMP") != "":  # 안 나 시험: 그 영웅 그림들에 색 띠를 단다 (데이터 파일은 그대로)
 		var rp := load("res://data/vfx/ramp/%s.tres" % hero) as VfxRamp
-		for path in OS.get_environment("HH_VFX_RAMP").split("+"):
-			(load("res://data/vfx/%s.tres" % path) as SkillVfxData).ramp = rp
+		for path in YI_ART:
+			(load(path) as SkillVfxData).ramp = rp
 	if OS.get_environment("HH_VFX_LAYERED") == "1" and Feedback.instance and Feedback.instance.decals:
 		(Feedback.instance.decals.material as ShaderMaterial).set_shader_parameter("layered", true)
 	_ring(8)

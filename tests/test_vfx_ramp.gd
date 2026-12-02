@@ -18,7 +18,7 @@ func test_pack_round_trips_flicker_twist_row_and_flag() -> void:
 				var u := _unpack(VfxRamp.pack(1.2, fl, tw, 0.7, r))
 				assert_bool(u["ramped"]).is_true()
 				assert_int(u["row"]).is_equal(row)
-				assert_float(u["flick"]).is_equal_approx(fl, 0.001)
+				assert_float(u["flick"]).is_equal_approx(fl, 0.003)
 				assert_float(u["twist"]).is_equal_approx(tw * 0.99, 0.01)
 
 
@@ -26,16 +26,16 @@ func test_no_ramp_keeps_old_meaning() -> void:
 	for fl in [0.0, 0.5, 1.0]:
 		var c := VfxRamp.pack(1.0, fl, 2.0, 0.4)
 		var u := _unpack(c)
-		assert_bool(u["ramped"] and fl < 1.0).is_false()
+		assert_bool(u["ramped"]).is_false()
 		assert_int(u["row"]).is_equal(0)
-		assert_float(u["flick"]).is_equal_approx(fl, 0.001)
+		assert_float(u["flick"]).is_equal_approx(fl, 0.003)
 		assert_float(c.r).is_equal(1.0)
-		assert_float(c.a).is_equal(0.4)
+		assert_float(c.a).is_equal_approx(0.4, 0.0001)
 
 
 func test_flicker_one_without_ramp_is_not_read_as_ramped() -> void:
-	assert_float(VfxRamp.pack(1.0, 1.0, 0.0, 1.0).g).is_less(0.5 + 0.0001)
-	assert_bool(_unpack(VfxRamp.pack(1.0, 0.999, 0.0, 1.0))["ramped"]).is_false()
+	assert_float(VfxRamp.pack(1.0, 1.0, 0.0, 1.0).g).is_less(0.5)
+	assert_bool(_unpack(VfxRamp.pack(1.0, 1.0, 0.0, 1.0))["ramped"]).is_false()
 
 
 func test_atlas_holds_each_hero_row() -> void:

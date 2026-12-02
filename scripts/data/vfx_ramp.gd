@@ -35,10 +35,10 @@ static func atlas() -> ImageTexture:
 
 
 ## 정점 색 g·b 채널에 띠 쓰기 여부·줄을 함께 싣는다 (셰이더 ink_decal이 푼다).
-## g: [0, 0.5) = 띠 없음 (일렁임 = g×2), [0.5, 1] = 띠 있음 (일렁임 = (g−0.5)×2).
+## g: [0, 0.5) = 띠 없음 (일렁임 ≈ g×2), [0.5, 1] = 띠 있음 (일렁임 ≈ (g−0.5)×2).
 ## b: (줄 + 감김/4 × 0.99) / 4 — 줄 = floor(b×4), 감김 = fract(b×4)×4.
 static func pack(bright: float, flicker: float, twist: float, life: float, ramp: VfxRamp = null) -> Color:
-	var f := clampf(flicker, 0.0, 1.0) * 0.5 + (0.5 if ramp else 0.0)
+	var f := clampf(flicker, 0.0, 1.0) * 0.499 + (0.5 if ramp else 0.0)  # 0.499: 띠 없는 일렁임 1이 띠 켬(0.5)으로 읽히지 않게
 	var row := clampi(ramp.row, 0, ROWS - 1) if ramp else 0
 	var b := (float(row) + clampf(twist / 4.0, 0.0, 1.0) * 0.99) / ROWS
 	return Color(bright, f, b, life)
