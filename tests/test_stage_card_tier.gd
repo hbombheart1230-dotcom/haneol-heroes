@@ -39,3 +39,12 @@ func test_label_text_has_no_ordinal_button_names_and_fits() -> void:
 	for tier in [1, 2, 3]:
 		var s := "%d칸" % tier
 		assert_float(UiStyle.BODY_FONT.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x).is_less_equal(120.0)
+
+
+## 칸 표시는 붓 그림 (네모 그리기 없음, 2026-12-02 사용자 "전장 칸 네모를 붓 모양으로").
+func test_pips_are_brush_not_squares() -> void:
+	var src := FileAccess.get_file_as_string("res://scripts/ui/stage_card_tier.gd")
+	var i := src.find("static func draw_pips")
+	var body := src.substr(i, src.find("static func draw_lock") - i)
+	assert_bool(body.contains("draw_rect(")).is_false()
+	assert_bool(body.contains("InkPaint.ring(")).is_true()
