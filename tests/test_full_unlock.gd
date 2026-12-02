@@ -216,3 +216,82 @@ func test_panel_price_line_uses_play_price_else_the_fallback() -> void:
 	svc.price_text = "₩4,900"
 	panel.service = svc
 	assert_str(panel.price_line()).contains("₩4,900")
+
+
+## 시험용 창구: 연결은 즉시 성공, 사기는 아무 것도 보내지 않거나(보류된 결제) 조회 결과만 보낸다.
+class StubBackend extends PurchaseBackend:
+	var fail_first_start: bool = false
+	var starts: int = 0
+	var on_buy: Callable = Callable()
+
+	func start(_id: String) -> void:
+		starts += 1
+		if fail_first_start and starts == 1:
+			connect_failed.emit("연결 실패")
+		else:
+			connected.emit("4,900원")
+
+	func buy() -> void:
+		if on_buy.is_valid():
+			on_buy.call(self)
+
+
+func test_buying_state_does_not_get_stuck() -> void:
+	var stub := StubBackend.new()
+	stub.on_buy = func(b: StubBackend) -> void: b.ownership.emit(false)  # 이미 가졌다고 해서 조회했더니 아니라는 답
+	var svc: PurchaseService = auto_free(PurchaseService.new())
+	svc.backend = stub
+	add_child(svc)
+	svc.start()
+	svc.buy()
+	assert_int(svc.status).is_equal(PurchaseService.Status.READY)  # 사기 단추가 다시 눌린다
+	stub.on_buy = func(b: StubBackend) -> void: b.buy_failed.emit("결제 대기 중입니다")  # 보류된 결제
+	svc.buy()
+	assert_int(svc.status).is_equal(PurchaseService.Status.READY)
+	assert_str(svc.message).contains("대기")
+	stub.on_buy = Callable()  # 아무 응답이 없으면 BUYING에 머문다 (Play가 응답할 때까지) — 그래도 복원으로 풀 수 있어야
+	svc.buy()
+	assert_int(svc.status).is_equal(PurchaseService.Status.BUYING)
+	stub.ownership.emit(true)
+	assert_int(svc.status).is_equal(PurchaseService.Status.READY)
+	assert_bool(GameSettings.full_unlocked).is_true()
+
+
+func test_failed_connection_is_retried_when_buying_or_opening_the_panel() -> void:
+	var stub := StubBackend.new()
+	stub.fail_first_start = true
+	var svc: PurchaseService = auto_free(PurchaseService.new())
+	svc.backend = stub
+	add_child(svc)
+	svc.start()
+	assert_int(svc.status).is_equal(PurchaseService.Status.UNAVAILABLE)
+	svc.buy()  # 사기를 눌렀더니 다시 연결
+	assert_int(stub.starts).is_equal(2)
+	assert_int(svc.status).is_equal(PurchaseService.Status.READY)
+	# 구매 창을 열 때도
+	var stub2 := StubBackend.new()
+	stub2.fail_first_start = true
+	var svc2: PurchaseService = auto_free(PurchaseService.new())
+	svc2.backend = stub2
+	add_child(svc2)
+	svc2.start()
+	var panel: PurchasePanel = auto_free(PurchasePanel.new())
+	panel.service = svc2
+	panel.open("시험")
+	assert_int(svc2.status).is_equal(PurchaseService.Status.READY)
+
+
+func test_difficulty_button_asks_to_buy_only_when_buying_would_open_it() -> void:
+	var sel: StageSelect = auto_free(StageSelect.new())
+	sel.size = Vector2(720, 1280)
+	add_child(sel)
+	var yi := _hero("yi_sun_sin")
+	var all: Array[HeroData] = [yi]
+	sel.open(yi, _progress(), all)  # 보통을 하나도 못 깼다: 사도 어려움은 안 열린다
+	sel.press(-4)
+	assert_bool(sel.purchase_panel.visible).is_false()
+	assert_str(sel.notice).is_not_empty()
+	for sid in yi.campaign.ids():
+		DifficultyUnlock.mark(yi.id, 0, sid)  # 보통을 다 깼다: 사면 바로 열린다
+	sel.press(-4)
+	assert_bool(sel.purchase_panel.visible).is_true()

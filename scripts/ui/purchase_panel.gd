@@ -24,8 +24,11 @@ func _ready() -> void:
 func open(why: String = "") -> void:
 	reason = why
 	show()
-	if service and not service.changed.is_connected(queue_redraw):
-		service.changed.connect(queue_redraw)
+	if service:
+		if not service.changed.is_connected(queue_redraw):
+			service.changed.connect(queue_redraw)
+		if service.status == PurchaseService.Status.UNAVAILABLE:
+			service.reconnect()  # 연결에 실패했던 뒤라면 창을 열 때 다시 시도
 	queue_redraw()
 
 

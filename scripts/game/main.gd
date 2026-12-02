@@ -69,12 +69,9 @@ func _ready() -> void:
 	# 게임 오브젝트는 일시정지되도록 명시한다 (INHERIT면 Main의 ALWAYS를 물려받음).
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	flow = StartFlow.new(self)
-	purchase_service = PurchaseService.new()  # 전체판 구매 (규칙이 켜진 판에서만 Play에 연결)
-	add_child(purchase_service)
+	purchase_service = PurchaseService.shared(get_tree())  # 전체판 구매 (앱에 하나, 규칙이 켜진 판에서만 Play에 연결)
 	if stage_select:
 		stage_select.purchase_service = purchase_service
-	if FullUnlock.rules().enabled:
-		purchase_service.start()
 	if settings:
 		settings.changed.connect(_on_settings_changed)
 		settings.closed.connect(_on_settings_closed)

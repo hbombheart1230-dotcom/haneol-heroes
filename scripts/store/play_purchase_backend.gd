@@ -23,7 +23,9 @@ func host_node() -> Node:
 	return _client as Node
 
 
-func start(product_id: String) -> void:
+func prepare(product_id: String) -> void:
+	if _client:
+		return
 	_product = product_id
 	var script: GDScript = load(SCRIPT_PATH)
 	_client = script.new()
@@ -35,6 +37,13 @@ func start(product_id: String) -> void:
 	_client.connect("query_purchases_response", _on_purchases.bind(true))
 	_client.connect("on_purchase_updated", _on_purchases.bind(false))
 	_client.connect("acknowledge_purchase_response", func(_r: Dictionary) -> void: pass)  # 실패하면 다음 시작 때 조회에서 다시 나온다
+	_client.connect("disconnected", func() -> void: connect_failed.emit("연결이 끊겼습니다"))
+
+
+## 연결 시작 (실패한 뒤 다시 부를 수 있다: 같은 클라이언트로 다시 연결).
+func start(product_id: String) -> void:
+	if _client == null:
+		prepare(product_id)
 	_client.call("start_connection")
 
 
@@ -85,8 +94,7 @@ static func _find_price(v: Variant) -> String:
 ## 구매 갱신·조회 응답. 조회(is_query)에서 성공하면 소유 여부를 알린다. 샀으면 확인(acknowledge)을 3일 안에 한다.
 func _on_purchases(r: Dictionary, is_query: bool) -> void:
 	if int(r.get("response_code", -1)) != OK:
-		if not is_query:
-			buy_failed.emit("구매하지 못했습니다")
+		buy_failed.emit("구매하지 못했습니다" if not is_query else "구매 정보를 확인하지 못했습니다")
 		return
 	var have := false
 	for p in r.get("purchases", []):
@@ -96,5 +104,7 @@ func _on_purchases(r: Dictionary, is_query: bool) -> void:
 				_client.call("acknowledge_purchase", p.get("purchase_token", ""))
 	if have and not is_query:
 		bought.emit()
+	elif not have and not is_query:
+		buy_failed.emit("결제 대기 중입니다. 끝나면 구매 복원을 눌러 주세요")  # 보류된 결제 (통신사·현금 결제 등)
 	if is_query:
 		ownership.emit(have)
