@@ -35,14 +35,16 @@ func test_just_started_window() -> void:
 	assert_bool(SmartMoves.just_started(a, 0.2)).is_false()
 
 
-func test_surround_goes_to_own_slot_when_far() -> void:
+func test_surround_goes_to_own_slot() -> void:
 	var chase := Vector2(-100, 0)  # 영웅(0,0) 쪽으로 곧장
 	var far := SmartMoves.surround_dir(Vector2(600, 0), Vector2.ZERO, 1, 4, 200.0, chase)  # 칸 1 = 아래쪽 (0, 200)
 	assert_float(far.length()).is_equal_approx(100.0, 0.01)
 	assert_float(far.y).is_greater(0.0)
-	assert_float(SmartMoves.surround_dir(Vector2(150, 0), Vector2.ZERO, 1, 4, 200.0, chase).y).is_greater(0.0)  # 고리 안이어도 제 칸 쪽으로
-	assert_vector(SmartMoves.surround_dir(Vector2(80, 0), Vector2.ZERO, 1, 4, 200.0, chase)).is_equal(chase)  # 바짝 붙으면 그대로
-	assert_vector(SmartMoves.surround_dir(Vector2(0, 190), Vector2.ZERO, 1, 4, 200.0, chase)).is_equal(chase)  # 제 칸에 닿음
+	var near := SmartMoves.surround_dir(Vector2(150, 0), Vector2.ZERO, 1, 4, 200.0, chase)  # 고리 안: 둘레를 돈다
+	assert_float(absf(near.x)).is_less(0.01)
+	assert_float(near.y).is_greater(0.0)
+	assert_vector(SmartMoves.surround_dir(Vector2(0, 150), Vector2.ZERO, 1, 4, 200.0, Vector2(0, -100))).is_equal(Vector2(0, -100))  # 제 칸 쪽: 평소대로
+	assert_vector(SmartMoves.surround_dir(Vector2(0, 400), Vector2.ZERO, 1, 4, 200.0, Vector2(0, -100))).is_equal(Vector2(0, -100))
 	assert_vector(SmartMoves.surround_dir(Vector2(600, 0), Vector2.ZERO, 1, 0, 200.0, chase)).is_equal(chase)  # 칸 0 = 꺼짐
 
 
@@ -53,6 +55,10 @@ func test_kite_extra_backs_off_while_aiming() -> void:
 	assert_vector(b.busy_dir(a, Vector2.RIGHT)).is_equal(Vector2.ZERO)
 	a.kite_extra = 0.5
 	assert_vector(b.busy_dir(a, Vector2.RIGHT)).is_equal(Vector2(-0.5, 0))
+	var melee := EnemyAttack.new(_atk(EnemyAttackData.Kind.THRUST))
+	melee.state = EnemyAttack.State.WINDUP
+	melee.kite_extra = 0.5
+	assert_vector(b.busy_dir(melee, Vector2.RIGHT)).is_equal(Vector2.ZERO)  # 근접은 예고가 제자리라 뒷걸음 안 함
 
 
 func test_second_follow_link_only_from_its_level() -> void:
