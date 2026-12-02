@@ -11,5 +11,5 @@ cap = 2
 color = Color(0.22, 0.32, 0.12, 1)
 alpha = 0.5
 fade = 0.5
-hurt_frac = 0.03
+hurt_frac = 0.02
 hurt_every = 0.5
