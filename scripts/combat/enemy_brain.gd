@@ -91,8 +91,8 @@ static func stand_off(dir: Vector2, to_dir: Vector2, dist: float, stop_dist: flo
 
 ## 공격 중에도 움직이는 경우의 방향 (물러나며 쏘기). 없으면 Vector2.ZERO.
 func busy_dir(attack: EnemyAttack, dir: Vector2) -> Vector2:
-	if attack and attack.state == EnemyAttack.State.WINDUP and attack.data.kite_while_aiming > 0.0:
-		return -dir * attack.data.kite_while_aiming
+	if attack and attack.state == EnemyAttack.State.WINDUP and maxf(attack.data.kite_while_aiming, attack.kite_extra) > 0.0:
+		return -dir * maxf(attack.data.kite_while_aiming, attack.kite_extra)
 	return Vector2.ZERO
 
 

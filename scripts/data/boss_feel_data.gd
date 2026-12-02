@@ -89,6 +89,13 @@ extends Resource
 ## 비면 끔. 사용자 2026-12-01: 어려움(똑똑함 2)부터 압박형 똑똑함 — 수치는 그대로.
 @export var smarts_follow: EnemyAttackData
 @export var smarts_follow_from: int = 2
+## 지옥 둘째 고리 (hard_hell_plan 2장): 똑똑함 단계가 smarts_follow_2_from 이상이면 그 끝에 한 고리 더 (앞 고리와 같은 꼴이면 안 붙음).
+## 막는 영웅 성장: 공격 속도 — 첫 고리를 넘기고 바로 받아치는 버릇. 비면 꺼짐 (기본).
+@export var smarts_follow_2: EnemyAttackData
+@export var smarts_follow_2_from: int = 3
+## 단계 넘김(66·33·지옥 15%)마다 그 전장 중간 우두머리를 이만큼 부른다 (난이도 difficulty_mode: 보통·어려움·지옥). 비면 꺼짐 (기본).
+## 막는 영웅 성장: 개수·범위 — 무리를 쓸어 버티는 힘. 수치는 그대로, 적 수만 (상한 16은 그대로).
+@export var phase_mids_by_mode: PackedInt32Array = PackedInt32Array()
 
 @export_group("광폭 (모든 난이도)")
 ## 체력이 문턱 아래면 빠르고 똑똑하게 (BossFrenzy). 비면 없음. 지옥 단계와 다른 문턱 (광폭은 상태라 뒤 단계에도 걸린다).

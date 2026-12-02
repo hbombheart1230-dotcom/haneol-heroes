@@ -112,7 +112,8 @@ static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0, mode:
 		picks = pick(feel.draw_pool, n if n >= 0 else draws_for(feel.draw_pool, level), seed, base_attacks(boss))
 	var extra := feel.extra_phase if feel.extra_phase and (mode if mode >= 0 else level) >= feel.extra_phase_from else null
 	var follow := feel.smarts_follow if feel.smarts_follow and level >= feel.smarts_follow_from else null
-	if picks.is_empty() and extra == null and follow == null:
+	var follow2 := feel.smarts_follow_2 if feel.smarts_follow_2 and level >= feel.smarts_follow_2_from else null
+	if picks.is_empty() and extra == null and follow == null and follow2 == null:
 		return boss
 	var c := boss.duplicate() as EnemyData
 	var own0: Array[EnemyAttackData] = []
@@ -145,6 +146,8 @@ static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0, mode:
 	c.phases = phases
 	if follow:  # 자기 이어치기 끝에 한 고리 더 (뽑기 기술은 그대로)
 		BossSmartsFollow.extend(c, follow)
+	if follow2:  # 지옥 둘째 고리 (그 끝에 또 하나)
+		BossSmartsFollow.extend(c, follow2)
 	return c
 
 

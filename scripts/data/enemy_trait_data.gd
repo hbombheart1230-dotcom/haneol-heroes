@@ -12,6 +12,9 @@ enum Kind {
 	PUNISH_CHARGE,  ## 노려 쏘기 (쏘는 졸병): 영웅이 기를 모으면 쉬는 시간을 줄여 바로 겨눈다 — 서서 모으기에 맞섬.
 	DASH_END,  ## 끝 자리 내려치기 (중갑): 긴 내닫기가 내려앉으면 그 자리에 바로 내려치기 예고 (멀어도) — 긴 내닫기로 파고들어 서 있기에 맞섬.
 	GUARD_BREAK,  ## 잔매 (졸병): 영웅에게 막기 고리가 있으면 짧은 두 번 찌르기로 바꿔 친다 — 막기 고리 개수에 맞섬.
+	SYNC,  ## 맞춰 덤비기 (졸병): 곁의 같은 성질 졸병이 겨누기 시작하면 쉬는 중이 아닌 한 같은 박자에 겨눈다 — 하나씩 끊어 치는 속도에 맞섬.
+	KITE,  ## 물러나며 쏘기 (쏘는 졸병): 겨누는 동안 뒷걸음 — 붙어서 넓게 치는 범위에 맞섬.
+	SURROUND,  ## 에워싸기 (졸병): 영웅 둘레를 몇 칸으로 나눠 제 칸으로 돌아 들어온다 — 한 방향 범위·내닫기 빠져나가기에 맞섬.
 }
 
 @export var id: StringName = &""
@@ -56,3 +59,12 @@ enum Kind {
 @export var dash_end_range: float = 420.0
 ## 잔매: 영웅에게 막기 고리가 있을 때 쓰는 공격 (이어치기로 두 번). 고리가 없으면 원래 공격으로 돌아간다.
 @export var jab: EnemyAttackData
+@export_group("어려움·지옥 손잡이 (SmartMoves)")
+## 맞춰 덤비기: 이 거리(px) 안 같은 성질 졸병이 겨누기 시작한 지 sync_window초 안이면 같이 겨눈다 (사거리 안이고 쉬는 중이 아닐 때).
+@export var sync_radius: float = 260.0
+@export var sync_window: float = 0.2
+## 물러나며 쏘기: 겨누는 동안 걷기 빠르기 배율로 뒷걸음 (EnemyAttack.kite_extra).
+@export var kite: float = 0.5
+## 에워싸기: 영웅 둘레 칸 수와 그 고리 반지름(px). 영웅이 이보다 멀면 제 칸 쪽으로 돌아 들어온다.
+@export var surround_slots: int = 4
+@export var surround_radius: float = 200.0

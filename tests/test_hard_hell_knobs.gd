@@ -1,0 +1,103 @@
+extends GdUnitTestSuite
+## 어려움·지옥 손잡이 (build/plan/hard_hell_plan.md): 졸병 성질 SYNC·KITE·SURROUND (SmartMoves), 우두머리 둘째 고리
+## (BossFeelData.smarts_follow_2), 소환 (BossFrenzyData.mid_next_by_level, BossFeelData.phase_mids_by_mode). 모두 기본 꺼짐.
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+
+
+func _atk(kind: EnemyAttackData.Kind, windup: float = 0.8) -> EnemyAttackData:
+	var d := EnemyAttackData.new()
+	d.kind = kind
+	d.windup = windup
+	d.trigger_range = 200.0
+	return d
+
+
+func test_sync_needs_ready_in_range_and_under_cap() -> void:
+	var a := EnemyAttack.new(_atk(EnemyAttackData.Kind.THRUST))
+	assert_bool(SmartMoves.can_sync(a, 150.0)).is_true()
+	assert_bool(SmartMoves.can_sync(a, 260.0)).is_false()  # 사거리 밖
+	assert_bool(SmartMoves.can_sync(EnemyAttack.new(_atk(EnemyAttackData.Kind.THRUST), 1.0), 150.0)).is_false()  # 쉬는 중
+	assert_bool(SmartMoves.can_sync(EnemyAttack.new(_atk(EnemyAttackData.Kind.SHOOT)), 150.0)).is_false()  # 쏘기는 일제 사격 틀이 따로
+	EnemyAttack.active_windups = EnemyAttack.max_concurrent
+	assert_bool(SmartMoves.can_sync(a, 150.0)).is_false()  # 동시 예고 상한 (읽힘)
+
+
+func test_just_started_window() -> void:
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	var a := EnemyAttack.new(_atk(EnemyAttackData.Kind.SLAM))
+	a.begin_windup(Vector2.ZERO, p)
+	assert_bool(SmartMoves.just_started(a, 0.2)).is_true()
+	a.tick(0.3, Vector2.ZERO, p)
+	assert_bool(SmartMoves.just_started(a, 0.2)).is_false()
+
+
+func test_surround_goes_to_own_slot_when_far() -> void:
+	var chase := Vector2(-100, 0)  # 영웅(0,0) 쪽으로 곧장
+	var far := SmartMoves.surround_dir(Vector2(600, 0), Vector2.ZERO, 1, 4, 200.0, chase)  # 칸 1 = 아래쪽 (0, 200)
+	assert_float(far.length()).is_equal_approx(100.0, 0.01)
+	assert_float(far.y).is_greater(0.0)
+	assert_vector(SmartMoves.surround_dir(Vector2(150, 0), Vector2.ZERO, 1, 4, 200.0, chase)).is_equal(chase)  # 가까우면 그대로
+	assert_vector(SmartMoves.surround_dir(Vector2(600, 0), Vector2.ZERO, 1, 0, 200.0, chase)).is_equal(chase)  # 칸 0 = 꺼짐
+
+
+func test_kite_extra_backs_off_while_aiming() -> void:
+	var a := EnemyAttack.new(_atk(EnemyAttackData.Kind.SHOOT))
+	a.state = EnemyAttack.State.WINDUP
+	var b := EnemyBrain.new(EnemyAIData.new(), null, 1, false)
+	assert_vector(b.busy_dir(a, Vector2.RIGHT)).is_equal(Vector2.ZERO)
+	a.kite_extra = 0.5
+	assert_vector(b.busy_dir(a, Vector2.RIGHT)).is_equal(Vector2(-0.5, 0))
+
+
+func test_second_follow_link_only_from_its_level() -> void:
+	var boss := EnemyData.new()
+	boss.boss_feel = BossFeelData.new()
+	var first := _atk(EnemyAttackData.Kind.CHARGE)
+	first.follow_up = _atk(EnemyAttackData.Kind.THRUST)
+	boss.patterns = [first]
+	boss.boss_feel.smarts_follow = _atk(EnemyAttackData.Kind.SHOCKWAVE)
+	boss.boss_feel.smarts_follow_2 = _atk(EnemyAttackData.Kind.SLAM)
+	assert_int(_chain_len(BossDraw.apply(boss, 1, 0, 2).patterns[0])).is_equal(3)  # 어려움: 고리 하나
+	var hell := BossDraw.apply(boss, 1, 0, 3).patterns[0]
+	assert_int(_chain_len(hell)).is_equal(4)  # 지옥: 둘째 고리까지
+	assert_object(_last(hell)).is_same(boss.boss_feel.smarts_follow_2)
+	assert_int(_chain_len(first)).is_equal(2)  # 원본은 그대로
+	boss.boss_feel.smarts_follow_2 = null
+	assert_int(_chain_len(BossDraw.apply(boss, 1, 0, 3).patterns[0])).is_equal(3)  # 비면 꺼짐
+
+
+func test_shipped_defaults_are_off() -> void:
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		if not f.ends_with(".tres"):
+			continue
+		var d := load("res://data/enemies/" + f) as EnemyData
+		if d == null:
+			continue
+		for t in d.traits:
+			assert_bool(t.kind in [EnemyTraitData.Kind.SYNC, EnemyTraitData.Kind.KITE, EnemyTraitData.Kind.SURROUND]).override_failure_message(f).is_false()
+		if d.boss_feel:
+			assert_object(d.boss_feel.smarts_follow_2).override_failure_message(f).is_null()
+			assert_bool(d.boss_feel.phase_mids_by_mode.is_empty()).override_failure_message(f).is_true()
+			if d.boss_feel.frenzy:
+				assert_bool(d.boss_feel.frenzy.mid_next_by_level.is_empty()).override_failure_message(f).is_true()
+	for name in ["hard_sync", "hard_kite", "hard_surround"]:
+		var t := load("res://data/enemies/traits/%s.tres" % name) as EnemyTraitData
+		assert_int(t.min_level).is_equal(2)  # 붙이면 어려움부터
+
+
+static func _chain_len(a: EnemyAttackData) -> int:
+	var n := 0
+	while a and n < 10:
+		n += 1
+		a = a.follow_up
+	return n
+
+
+static func _last(a: EnemyAttackData) -> EnemyAttackData:
+	while a.follow_up:
+		a = a.follow_up
+	return a

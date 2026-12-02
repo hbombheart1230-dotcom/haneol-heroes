@@ -83,6 +83,8 @@ var walkup_px: float = 0.0
 var first_shot_free: bool = false
 ## 늦게 치기 (성질 LATE_STRIKE, GrowthCounters가 넣는다): 예고가 다 찬 뒤 이만큼(초) 숨을 고르고 친다. 0 = 바로.
 var late_hold: float = 0.0
+## 물러나며 쏘기 (성질 KITE): 겨누는 동안 이 배율로 뒷걸음 (데이터 kite_while_aiming이 크면 그쪽).
+var kite_extra: float = 0.0
 var _holding: bool = false
 ## 이번 예고가 이어치기 다음 타인지 (늦게 치기는 첫 타에만).
 var _chain_hit: bool = false
