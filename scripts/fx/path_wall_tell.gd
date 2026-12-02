@@ -26,6 +26,7 @@ func _draw() -> void:
 	for at in BossBinds.wall_spots(a, attack_data):
 		var p := to_local(at)
 		draw_set_transform(p, 0.0, Vector2(1.0, 0.5))
-		draw_circle(Vector2.ZERO, 26.0, col)  # 기둥 밑 그림자
+		InkPaint.wash(self, Vector2.ZERO, 26.0, col)  # 기둥 밑 먹 번짐 (붓 그림만, 기본 도형 금지 12-02)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		draw_line(p, p + Vector2(0, -46.0 * k), Color(col, col.a), 10.0)  # 솟아오르는 기둥
+		if k > 0.05:
+			InkPaint.tail(self, p, Vector2.UP, 46.0 * k, 10.0, col)  # 솟아오르는 기둥 (끝이 빠지는 붓 획)

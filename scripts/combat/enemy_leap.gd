@@ -95,9 +95,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
 	var r := radius * (0.9 + 0.12 * k)
-	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 (먹 테두리 두 겹)
-		draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(color, color.a * 0.9), 6.0)
-		draw_arc(Vector2.ZERO, r * 0.65, 0.0, TAU, 32, Color(color, color.a * 0.6), 4.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자
-	draw_circle(Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
+	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 (붓 호 두 겹)
+		InkPaint.arc(self, Vector2.ZERO, r, 0.0, TAU, 6.0, Color(color, color.a * 0.9))
+		InkPaint.arc(self, Vector2.ZERO, r * 0.65, 0.0, TAU, 4.0, Color(color, color.a * 0.6))
+	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
