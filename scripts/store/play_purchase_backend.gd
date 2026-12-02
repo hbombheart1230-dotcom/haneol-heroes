@@ -1,0 +1,100 @@
+class_name PlayPurchaseBackend
+extends PurchaseBackend
+## Google Play 결제 (Godot 공식 Google Play Billing 플러그인 3.x의 BillingClient, addons/GodotGooglePlayBilling).
+## 플러그인이 없으면 available()이 false라 만들지 않는다. 플러그인 이름·신호는 그 저장소 문서에서 읽은 것이고
+## (godot-sdk-integrations/godot-google-play-billing 3.3.0), 가격 글을 꺼내는 칸 이름은 확인하지 못해 여러 이름을 찾아본다.
+
+const SCRIPT_PATH := "res://addons/GodotGooglePlayBilling/BillingClient.gd"
+const SINGLETON := "GodotGooglePlayBilling"
+const OK := 0  # BillingResponseCode.OK
+const PURCHASED := 1  # PurchaseState.PURCHASED
+const ALREADY_OWNED := 7  # BillingResponseCode.ITEM_ALREADY_OWNED
+
+var _client: Object
+var _product: String = ""
+var _inapp: int = 0
+
+
+static func available() -> bool:
+	return Engine.has_singleton(SINGLETON) and ResourceLoader.exists(SCRIPT_PATH)
+
+
+func host_node() -> Node:
+	return _client as Node
+
+
+func start(product_id: String) -> void:
+	_product = product_id
+	var script: GDScript = load(SCRIPT_PATH)
+	_client = script.new()
+	var types: Variant = script.get_script_constant_map().get("ProductType", {})
+	_inapp = int(types.get("INAPP", 0)) if types is Dictionary else 0
+	_client.connect("connected", _on_connected)
+	_client.connect("connect_error", func(code: int, msg: String) -> void: connect_failed.emit("연결 실패 %d %s" % [code, msg]))
+	_client.connect("query_product_details_response", _on_details)
+	_client.connect("query_purchases_response", _on_purchases.bind(true))
+	_client.connect("on_purchase_updated", _on_purchases.bind(false))
+	_client.connect("acknowledge_purchase_response", func(_r: Dictionary) -> void: pass)  # 실패하면 다음 시작 때 조회에서 다시 나온다
+	_client.call("start_connection")
+
+
+func _on_connected() -> void:
+	_client.call("query_product_details", PackedStringArray([_product]), _inapp)
+	restore()
+
+
+func restore() -> void:
+	if _client:
+		_client.call("query_purchases", _inapp)
+
+
+func buy() -> void:
+	var r: Variant = _client.call("purchase", _product) if _client else {}
+	if r is Dictionary and int(r.get("response_code", OK)) != OK:
+		if int(r["response_code"]) == ALREADY_OWNED:
+			restore()
+		else:
+			buy_failed.emit("구매를 시작하지 못했습니다")
+
+
+func _on_details(r: Dictionary) -> void:
+	if int(r.get("response_code", -1)) != OK:
+		connect_failed.emit("상품을 찾지 못했습니다")
+		return
+	connected.emit(_find_price(r.get("product_details", [])))
+
+
+## 상품 정보 어딘가의 가격 글 ("formatted_price" 또는 "price"). 못 찾으면 "" (화면은 대체 글을 쓴다).
+static func _find_price(v: Variant) -> String:
+	if v is Dictionary:
+		for k in ["formatted_price", "price"]:
+			if v.has(k) and v[k] is String:
+				return v[k]
+		for x in v.values():
+			var s := _find_price(x)
+			if s != "":
+				return s
+	elif v is Array:
+		for x in v:
+			var s := _find_price(x)
+			if s != "":
+				return s
+	return ""
+
+
+## 구매 갱신·조회 응답. 조회(is_query)에서 성공하면 소유 여부를 알린다. 샀으면 확인(acknowledge)을 3일 안에 한다.
+func _on_purchases(r: Dictionary, is_query: bool) -> void:
+	if int(r.get("response_code", -1)) != OK:
+		if not is_query:
+			buy_failed.emit("구매하지 못했습니다")
+		return
+	var have := false
+	for p in r.get("purchases", []):
+		if _product in p.get("product_ids", []) and int(p.get("purchase_state", 0)) == PURCHASED:
+			have = true
+			if not bool(p.get("is_acknowledged", false)):
+				_client.call("acknowledge_purchase", p.get("purchase_token", ""))
+	if have and not is_query:
+		bought.emit()
+	if is_query:
+		ownership.emit(have)

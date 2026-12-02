@@ -3,7 +3,7 @@ extends RefCounted
 ## 전장 목록의 상태 (순수 로직): 칸마다 이김 / 열림 / 잠김 / 곧 열림, 원정(다른 영웅 전장) 열림.
 ## 이긴 기록은 영웅마다 (GameSettings.hero_cleared: hero_id → 이긴 무대 id 목록). 저장·불러오기는 GameSettings.
 
-enum State { CLEARED, OPEN, LOCKED, COMING }
+enum State { CLEARED, OPEN, LOCKED, COMING, PAID }  # PAID = 사야 열림 (전체판, FullUnlock)
 
 ## 무대 id → StageTheme (만든 무대만).
 var stages: Dictionary = {}
@@ -36,7 +36,11 @@ func state(hero: HeroData, i: int) -> State:
 		return State.COMING
 	if has_cleared(hero, id):
 		return State.CLEARED
-	if i == 0 or has_cleared(hero, slots[i - 1].id) or OpenAll.on():
+	if OpenAll.on():  # 시험판 '모두 열기'는 전체판 잠금보다 먼저 (기록은 그대로)
+		return State.OPEN
+	if FullUnlock.slot_locked(hero.id, i):
+		return State.PAID
+	if i == 0 or has_cleared(hero, slots[i - 1].id):
 		return State.OPEN
 	return State.LOCKED
 
@@ -56,6 +60,8 @@ func expedition_state(player: HeroData, owner: HeroData, i: int) -> State:
 func expedition_open(hero: HeroData) -> bool:
 	if OpenAll.on() and hero != null:
 		return true
+	if FullUnlock.expedition_locked():
+		return false
 	return not expedition_needed(hero).is_empty() and expedition_missing(hero).is_empty()
 
 
@@ -83,6 +89,8 @@ func expedition_missing(hero: HeroData) -> Array[StringName]:
 
 ## 잠긴 원정의 까닭 한 줄: "순신의 전장(한산)을 먼저 깨야 합니다". 열렸으면 "".
 func expedition_reason(hero: HeroData) -> String:
+	if FullUnlock.expedition_locked():
+		return FullUnlock.LOCK_LABEL
 	if hero == null or expedition_open(hero):
 		return ""
 	var names := PackedStringArray()

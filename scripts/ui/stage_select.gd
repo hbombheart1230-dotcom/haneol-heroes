@@ -44,11 +44,17 @@ var _t: float = 0.0
 var _head_pts := PackedVector2Array()
 var _head_uvs := PackedVector2Array()
 var _growth: HeroGrowth
+## 전체판 구매 (Main이 서비스를 넘겨 준다). 사야 열리는 칸·원정·난이도를 누르면 구매 창이 뜬다.
+var purchase_service: PurchaseService
+var purchase_panel: PurchasePanel
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	purchase_panel = PurchasePanel.new()
+	purchase_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(purchase_panel)
 	hide()
 
 
@@ -163,6 +169,8 @@ func what_at(pos: Vector2) -> int:
 func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	if not visible:
 		return false
+	if purchase_panel and purchase_panel.visible:
+		return purchase_panel.handle_touch(index, pos, pressed)
 	if pressed:
 		_press_index = index
 		_press_what = what_at(pos)
@@ -198,12 +206,18 @@ func press(w: int) -> bool:
 			change_hero.emit()
 			return true
 		-2:
+			if FullUnlock.expedition_locked():
+				_ask_to_buy("원정은 전체판에서 열립니다")
+				return false
 			if not progress.expedition_open(hero) or others.is_empty():
 				_say(progress.expedition_reason(hero) if not progress.expedition_open(hero) else "다른 영웅이 없습니다")
 				return false
 			set_expedition(true)
 			return true
 		-4:
+			var shut := DifficultyPick.next_locked(hero, view_hero, progress)
+			if shut and FullUnlock.difficulty_locked(shut.level):
+				_ask_to_buy("%s은 전체판에서 열립니다" % shut.title)
 			DifficultyPick.press(hero, view_hero, progress)  # 보이는 전장(내 전장·원정)의 열린 단계만
 			Feedback.ui()
 			return true
@@ -212,6 +226,9 @@ func press(w: int) -> bool:
 			_refresh_seals()
 			return true
 	match state_of(w):
+		CampaignProgress.State.PAID:
+			_ask_to_buy("이 전장은 전체판에서 열립니다")
+			return false
 		CampaignProgress.State.LOCKED:
 			_say("앞 전장을 이기면 열립니다")
 			return false
@@ -228,6 +245,13 @@ func set_expedition(on: bool) -> void:
 	view_hero = others[0] if expedition else hero
 	_refresh_seals()
 	Feedback.ui()
+
+
+func _ask_to_buy(why: String) -> void:
+	if purchase_panel == null:
+		return
+	purchase_panel.service = purchase_service
+	purchase_panel.open(why)
 
 
 func _say(text: String) -> void:
