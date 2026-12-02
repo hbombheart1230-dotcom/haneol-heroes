@@ -34,6 +34,13 @@ func _run() -> void:
 	var e := spawner.spawn_at(load(args[2]), spot + Vector2(160.0 if tap else 260.0, -60.0))
 	e.target = player
 	var caster := player.get_node("SkillCaster") as SkillCaster
+	if main.progress and main.progress.config:  # 강화 고르기 창이 끼지 않게 (이 판 사본만)
+		var cfg := main.progress.config.duplicate() as RunConfig
+		cfg.levels = null
+		cfg.xp_base = 1000000000
+		main.progress.config = cfg
+	if not tap:
+		caster.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅은 치지 않고 서 있는다 (적의 수가 끝까지 보이게)
 	var shots: Array[Image] = []
 	var lines: PackedStringArray = []
 	var t0 := Time.get_ticks_msec()
@@ -43,8 +50,6 @@ func _run() -> void:
 			tap_next += 50
 			caster.combo_tap()
 		player.health.current = player.health.max  # 죽어 끝나는 화면 없이
-		if "progress" in main and main.progress:
-			main.progress.xp = 0  # 강화 고르기 창이 끼지 않게
 		await RenderingServer.frame_post_draw
 		shots.append(_grab())
 		lines.append("%d %s" % [Time.get_ticks_msec() - t0, "h" if _hurt > 0 else ""])
