@@ -154,14 +154,14 @@ const BAND_WOBBLE := 3.5
 
 
 static func _band_pts(a: float, b: float, step: float) -> PackedVector2Array:
-	var base := _dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), step * 0.5)
+	var base := _dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), step * 0.75)
 	var amp := minf(BAND_WOBBLE, b * 0.12)
 	var out := PackedVector2Array()
 	for i in base.size():
 		var p := base[i]
 		var corner := (is_equal_approx(p.x, 0.0) or is_equal_approx(p.x, a)) and is_equal_approx(absf(p.y), b)
 		if not corner:
-			var w := (_wave(i, b + 3.0, 0.9) - 0.5) * 2.0 * amp
+			var w := (_wave(i, b + 3.0, 1.35) - 0.5) * 2.0 * amp
 			if is_equal_approx(absf(p.y), b):  # 긴 두 변: 위아래로
 				p.y += w
 			else:  # 두 끝: 앞뒤로
