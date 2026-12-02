@@ -4,7 +4,7 @@ extends SceneTree
 ## 클래스 이름을 직접 쓰지 않고 load()로 불러, 그 가지에 없는 장면은 "없음"으로 건너뛴다.
 ## godot --path <wt> --resolution 720x1280 -s <이 파일> -- <출력 폴더>
 
-const MODES := ["empty", "fx", "ldash", "tier", "syn"]
+const MODES := ["empty", "fx", "ldash", "tier", "syn", "syn0"]
 
 
 class Sheet extends Node2D:
@@ -91,14 +91,17 @@ func _mode(m: String, host: Node) -> bool:
 			t.size = Vector2(720, 1280)
 			host.add_child(t)
 			return true
-		"syn":
+		"syn", "syn0":  # syn0 = 같은 적 8마리, 짝패 보이기 끔 (전 기준)
 			var lp := "res://scripts/fx/synergy_mark_layer.gd"
 			if not ResourceLoader.exists(lp):
 				return false
 			var fxl: Node2D = (load("res://scripts/fx/fx_layer.gd") as Script).new()
 			host.add_child(fxl)
 			var layer: Object = (load(lp) as Script).call("ensure", fxl)
-			var eff: Resource = (load("res://data/upgrades/synergies/yi_sun_sin_wet.tres") as Resource).get("effect")
+			var eff: Resource = ((load("res://data/upgrades/synergies/yi_sun_sin_wet.tres") as Resource).get("effect") as Resource).duplicate()
+			if m == "syn0":
+				eff.set("show_drips", false)
+				eff.set("show_splash", false)
 			for i in 8:
 				var e: Node2D = load("res://scenes/enemy.tscn").instantiate()
 				e.set("data", load("res://data/enemies/waegun_soldier.tres"))
