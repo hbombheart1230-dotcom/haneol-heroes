@@ -1,0 +1,86 @@
+extends SceneTree
+## '적 한 마리당 draw call' 기준 숫자: 적 0·10·20마리를 세워 두고(움직임 없음) 그리기 호출 수를 읽고, 묶음(그림·체력 막대·그림자 따위)을
+## 하나씩 숨겨 적 때문에 늘어난 몫이 어디서 오는지 가른다. 기기와 상관없는 수라 클라우드에서 잰다.
+## godot --path . --resolution 720x1280 -s res://tools/perf/enemy_draw_cost.gd -- [무대 id] [영웅 id] [적 id]
+## 줄: ENEMYCOST <적 수> hp_bars=<on|off> draws=<호출> / ENEMYPART <묶음> n=<노드 수> draws=<줄어든 호출>
+
+var main: Node
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _draws() -> int:
+	return int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var stage := StringName(args[0] if args.size() > 0 else "chochungdo")
+	var hero := StringName(args[1] if args.size() > 1 else "shin_saimdang")
+	var eid := args[2] if args.size() > 2 else ""
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
+	for bars in [true, false]:
+		GameSettings.enemy_hp_bars = bars
+		main = await ShotStage.open(self, stage, hero)
+		await _frames(200)
+		var player := main.get_node("Player") as Player
+		player.grant_invulnerability(9999.0)
+		var sp := main.get_node("EnemySpawner") as EnemySpawner
+		sp.max_alive = 99
+		var st: StageTheme = load("res://data/stages/%s.tres" % stage)
+		var d: EnemyData = load("res://data/enemies/%s.tres" % eid) if eid != "" else (st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0])
+		var enemies: Array = []
+		for count in [0, 10, 20]:
+			while enemies.size() < count:
+				var i := enemies.size()
+				var at := player.global_position + Vector2((i % 5 - 2) * 90.0, -240.0 - (i / 5) * 90.0)
+				var e := sp.spawn_at(d, at)
+				if e == null:
+					break
+				e.speed_mult = 0.0
+				e.health.max = 1000000
+				e.health.current = 600000  # 체력 막대가 보이게 (가득 찬 적은 안 그릴 수 있어서)
+				enemies.append(e)
+			await _frames(90)
+			paused = true
+			await _frames(3)
+			print("ENEMYCOST %d hp_bars=%s enemy=%s draws=%d" % [enemies.size(), "on" if bars else "off", d.resource_path.get_file(), _draws()])
+			if enemies.size() == 20 and bars:
+				await _parts()
+			paused = false
+		main.queue_free()
+		await _frames(30)
+	quit()
+
+
+## 적이 달고 있는 노드 묶음(이름·클래스)을 숨겨 줄어드는 호출 수.
+func _parts() -> void:
+	var full := _draws()
+	var groups := {}
+	for n in main.find_children("*", "CanvasItem", true, false):
+		var sc: Script = n.get_script()
+		var k: String = String(sc.get_global_name()) if sc else ""
+		if k == "":
+			k = "%s/%s" % [n.get_parent().get_class() if n.get_parent() else "?", n.get_class()]
+		if (n as CanvasItem).visible:
+			if not groups.has(k):
+				groups[k] = []
+			groups[k].append(n)
+	for k in groups:
+		var arr: Array = groups[k]
+		for n in arr:
+			(n as CanvasItem).visible = false
+		await _frames(2)
+		var diff := full - _draws()
+		for n in arr:
+			(n as CanvasItem).visible = true
+		await _frames(1)
+		if diff >= 4:
+			print("ENEMYPART %s n=%d draws=%d" % [k, arr.size(), diff])
