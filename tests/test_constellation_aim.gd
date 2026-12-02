@@ -117,3 +117,37 @@ func test_view_clamp_pulls_last_star_when_not_on_target() -> void:
 	for q in out:
 		assert_bool(absf(q.x - c.x) <= half.x + 0.01 and absf(q.y - c.y) <= half.y + 0.01) \
 			.override_failure_message("화면 밖: %s" % q).is_true()
+
+
+## 화면 안으로 당길 때 별자리 모양을 지킨다 (사용자 결정 2026-12-02): 세로 화면처럼 좁은 상자에서도 별 사이 간격 비율이 그대로
+## (가장자리에 한 점으로 몰리지 않음). 세종 데이터는 켜져 있다.
+func test_view_pull_keeps_shape_in_narrow_portrait_box() -> void:
+	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
+	assert_bool(sk.view_keep_shape).is_true()
+	var origin := Vector2.ZERO
+	var pts := sk.star_points(origin, Vector2.UP.rotated(0.9), sk.max_stars)  # 옆으로 비스듬히, 멀리
+	var lo := Vector2(-250, -550)  # 세로 화면 상자 (가로 좁음)
+	var hi := Vector2(250, 550)
+	var k := ConstellationSkill.fit_scale(origin, pts, lo, hi)
+	assert_float(k).is_between(0.05, 1.0)
+	var shrunk := PackedVector2Array()
+	for p in pts:
+		shrunk.append(origin + (p - origin) * k)
+	for q in shrunk:
+		assert_bool(q.x >= lo.x - 0.01 and q.x <= hi.x + 0.01 and q.y >= lo.y - 0.01 and q.y <= hi.y + 0.01).is_true()
+	for i in pts.size() - 1:  # 간격 비율 그대로 = 모양 그대로
+		assert_float(shrunk[i].distance_to(shrunk[i + 1])).is_equal_approx(pts[i].distance_to(pts[i + 1]) * k, 0.01)
+	var clamped := PackedVector2Array()  # 예전 방식: 별마다 가장자리에 → 가장 가까운 두 별 사이가 훨씬 좁아진다
+	for p in pts:
+		clamped.append(p.clamp(lo, hi))
+	var min_gap := func(a: PackedVector2Array) -> float:
+		var m := INF
+		for i in a.size() - 1:
+			m = minf(m, a[i].distance_to(a[i + 1]))
+		return m
+	assert_float(min_gap.call(shrunk)).is_greater(min_gap.call(clamped))
+
+
+func test_fit_scale_is_one_when_already_inside() -> void:
+	var pts := PackedVector2Array([Vector2(10, -20), Vector2(-30, -60)])
+	assert_float(ConstellationSkill.fit_scale(Vector2.ZERO, pts, Vector2(-100, -100), Vector2(100, 100))).is_equal(1.0)
