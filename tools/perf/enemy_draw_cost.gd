@@ -33,6 +33,7 @@ func _run() -> void:
 		await _frames(200)
 		var player := main.get_node("Player") as Player
 		player.grant_invulnerability(9999.0)
+		player.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅이 치지 않게: 장면이 전·후 똑같아 겹쳐 볼 수 있다
 		var sp := main.get_node("EnemySpawner") as EnemySpawner
 		sp.max_alive = 99
 		var st: StageTheme = load("res://data/stages/%s.tres" % stage)
