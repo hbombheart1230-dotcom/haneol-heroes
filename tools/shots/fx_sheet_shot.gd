@@ -2,7 +2,7 @@ extends SceneTree
 ## 영웅 효과 9곳 붓 그림 전후 한 장 (게임 코드 그대로 부름): 모으기 길·원·별자리, 번개·띠, 막기 고리, 받아치기, 물결 탄.
 ## godot --path <wt> --resolution 720x1280 -s <이 파일> -- <출력 png>
 
-class Panel extends Node2D:
+class FxPanel extends Node2D:
 	var kind := ""
 	var aim := ChargeAim.new()
 	var d: ChargeMarkerData
@@ -32,7 +32,7 @@ func _run() -> void:
 	var d := (load("res://data/heroes/charge/yi_sun_sin.tres") as ChargeMarkerData)
 	var y := 130.0
 	for k in ["line", "circle", "stars"]:
-		var p := Panel.new()
+		var p := FxPanel.new()
 		p.kind = k
 		p.d = d
 		p.position = Vector2(220, y)
