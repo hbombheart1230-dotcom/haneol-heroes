@@ -62,8 +62,9 @@ def main():
     print("\n## 판 안 처음 쓰인 셰이더·혼합 (파이프라인 첫 컴파일 짐작) — 목표 0: %d종" % len(shaders))
     for k, v in shaders.most_common(30):
         print("  ", k)
-    churn = max(f["add"] + f["rem"] for f in frames)
-    worst_c = max(frames, key=lambda f: f["add"] + f["rem"])
+    body = [f for f in frames if f["i"] > 5]  # 처음 몇 프레임은 판 꾸리기(기준선)
+    churn = max(f["add"] + f["rem"] for f in body)
+    worst_c = max(body, key=lambda f: f["add"] + f["rem"])
     worst_d = max(frames, key=lambda f: f["draw"])
     print("\n## 프레임당 최대: 노드 새로+지움 %d (프레임 %d, %s), draw call %d (프레임 %d, %s)" % (
         churn, worst_c["i"], phase_of(phases, worst_c["i"]), worst_d["draw"], worst_d["i"], phase_of(phases, worst_d["i"])))
