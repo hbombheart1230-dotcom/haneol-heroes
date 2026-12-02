@@ -25,6 +25,7 @@ var _died: int = 0
 var _added: int = 0
 var _removed: int = 0
 var _dirty := false
+var _ended := false  # 판이 끝났다: 끝난 프레임까지 적은 다음 쓴다
 
 
 static func enabled() -> bool:
@@ -53,14 +54,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var physics := Engine.get_physics_frames()
-	if _main.waiting_pick or not _main.state.is_playing():
-		_last_usec = 0  # 판 밖 시간은 다음 프레임 길이에 넣지 않는다
-	else:
-		if _last_usec > 0:
-			var steps := physics - _last_physics
-			book.add((now - _last_usec) / 1000.0, _info.bind(steps))
-			_dirty = true
-		_last_usec = now
+	if _last_usec > 0:  # 판이 끝난 그 프레임(마무리 연출·기록 저장)도 한 번은 적는다
+		book.add((now - _last_usec) / 1000.0, _info.bind(physics - _last_physics))
+		_dirty = true
+	# 판 밖 시간은 다음 프레임 길이에 넣지 않는다
+	_last_usec = now if not _main.waiting_pick and _main.state.is_playing() else 0
+	if _ended:
+		_ended = false
+		write()
 	_last_physics = physics
 	_spawned = 0
 	_died = 0
@@ -129,7 +130,7 @@ static func prune() -> void:
 func _on_ended(r: GameState.Result) -> void:
 	result = "이김" if r == GameState.Result.VICTORY else "짐"
 	_dirty = true
-	write()
+	_ended = true  # 이번 프레임 _process에서 쓴다 (그 전에 장면이 빠지면 EXIT_TREE가 쓴다)
 
 
 func _notification(what: int) -> void:
