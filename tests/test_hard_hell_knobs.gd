@@ -40,7 +40,9 @@ func test_surround_goes_to_own_slot_when_far() -> void:
 	var far := SmartMoves.surround_dir(Vector2(600, 0), Vector2.ZERO, 1, 4, 200.0, chase)  # 칸 1 = 아래쪽 (0, 200)
 	assert_float(far.length()).is_equal_approx(100.0, 0.01)
 	assert_float(far.y).is_greater(0.0)
-	assert_vector(SmartMoves.surround_dir(Vector2(150, 0), Vector2.ZERO, 1, 4, 200.0, chase)).is_equal(chase)  # 가까우면 그대로
+	assert_float(SmartMoves.surround_dir(Vector2(150, 0), Vector2.ZERO, 1, 4, 200.0, chase).y).is_greater(0.0)  # 고리 안이어도 제 칸 쪽으로
+	assert_vector(SmartMoves.surround_dir(Vector2(80, 0), Vector2.ZERO, 1, 4, 200.0, chase)).is_equal(chase)  # 바짝 붙으면 그대로
+	assert_vector(SmartMoves.surround_dir(Vector2(0, 190), Vector2.ZERO, 1, 4, 200.0, chase)).is_equal(chase)  # 제 칸에 닿음
 	assert_vector(SmartMoves.surround_dir(Vector2(600, 0), Vector2.ZERO, 1, 0, 200.0, chase)).is_equal(chase)  # 칸 0 = 꺼짐
 
 
