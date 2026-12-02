@@ -81,3 +81,18 @@ func test_tail_ends_on_strike_and_hop_skips_when_frozen() -> void:
 	view.position.y = -5.0
 	assert_float(BackHop.lift(view, p, 12.0)).is_equal(0.0)
 	assert_float(view.position.y).is_equal(-5.0)  # 그대로
+
+
+## 맞은 뒤 무적 중에 뒤로 빠져도 꼬리는 남고, 꼬리 동안 새로 맞으면 끝 (검토 05f3faf7: 무적 남은 시간만 보면 바로 땅으로 떨어졌다).
+func test_tail_kept_when_hit_before_hop_ends_when_hit_during() -> void:
+	var p := _player()
+	p.dash_kind = DashDirection.Kind.BACK
+	p._dash_tk = 1.0
+	p._dash_time_left = 0.0
+	p._since_dash_start = p.dash_duration + 0.05
+	p.since_strike = 99.0
+	p._hurt_total = 0.6
+	p._hurt_cd = 0.6 - (p._since_dash_start + 0.1)  # 뛰기 0.1초 전에 맞음
+	assert_bool(BackHop.active(p)).is_true()
+	p._hurt_cd = 0.6 - 0.02  # 방금(꼬리 중) 맞음
+	assert_bool(BackHop.active(p)).is_false()

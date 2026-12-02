@@ -22,7 +22,9 @@ static func active(p: Player) -> bool:
 	if p.is_dashing():
 		return true
 	# 끝에 더 떠 있는 동안: 그 사이 치거나 맞으면 바로 끝 (그 동작을 뒤로 빠지는 그림으로 덮지 않게, 검토 47b760cd)
-	return p.since_strike > p._since_dash_start and p.hurt_time_left() <= 0.0
+	# 맞음은 '뛰기 시작 뒤에 맞았나'로 본다 (맞은 뒤 무적 중에 뒤로 빠져도 꼬리는 그대로, 검토 05f3faf7)
+	var hurt_after := p.hurt_time_left() > 0.0 and p.hurt_elapsed() < p._since_dash_start
+	return p.since_strike > p._since_dash_start and not hurt_after
 
 
 ## 뛰는 진행 0~1.
