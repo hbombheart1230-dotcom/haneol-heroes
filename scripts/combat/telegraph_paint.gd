@@ -3,7 +3,7 @@ extends RefCounted
 ## 적 근접 예고 영역 그리기 (EnemyArt.telegraph_part가 부른다): 원(SLAM·SHOCKWAVE)·부채(CONE)·띠(CHARGE·PULL·THRUST).
 ## 그림새는 TelegraphStyleData.look — (가) 지금 / (바) 먹 붓 테 + 먹 번짐 (테·채움 인주 비율은 값).
 ## 붓 테: 판정 경계를 따라 짧은 붓 획(InkPaint.EDGE 그림)을 이어 긋되 굵기가 들쭉날쭉하고 군데군데 끊긴다 (마른 붓).
-## 그 아래 한지색 밑획(어두운 바닥), 위에 가는 속심 — 속심이 가장 또렷한 선이고 정확히 판정 경계 위다 (보이는 가장자리 = 맞는 가장자리).
+## 그 아래 한지색 밑획(어두운 바닥), 위에 가는 속심 — 속심이 가장 또렷한 선이고 판정 경계 위다 (보이는 가장자리 = 맞는 가장자리, 띠는 BAND_WOBBLE px 안에서 출렁).
 ## 모양·크기는 공격 데이터 그대로. c는 적과 같은 좌표계. 채움(FILL)은 바닥, 테(RIM)는 TelegraphRim 층 (z 22).
 
 const SQUASH := 0.6  # 원 예고는 바닥 원근으로 납작 (Ink.blob·Ink.ring과 같게)
