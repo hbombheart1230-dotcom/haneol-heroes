@@ -27,6 +27,7 @@ extends SkillDef
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
+	var stun_time := 0.0 if PlayerHurt.GW_MODE.contains("nostun") else self.stun_time  # 탐침
 	var center := ctx.player.global_position
 	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	PlayerHurt.gw_add("counters", 1)  # 탐침
