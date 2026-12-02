@@ -16,6 +16,8 @@ static var last_ms: float = 0.0
 ## 원인 나누기 (측정 도구): 건너뛸 부분 — "sheets" 시트 자르기, "shapes" 입자 그림, "flow" 잡음 재질, "draw" 그리기 한 번.
 static var skip: PackedStringArray = PackedStringArray()
 static var last_counts: String = ""
+## 미리 불러온 설정 자원을 판 내내 쥔다 (캐시는 약한 참조라 놓으면 해제돼 싸우는 중 다시 디스크에서 읽는다).
+static var _keep: Array = []
 ## 따라 내려갈 깊이 상한 (영웅 → 기술 → 효과 → 그림이면 충분).
 const MAX_DEPTH := 6
 
@@ -42,8 +44,11 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme) -> Dictionary:
 static func roots(hero: HeroData, stage: StageTheme) -> Array:
 	var out: Array = [hero, stage, Feedback.feel_data(), RangedFeelData.get_default(), DeathStyleData.get_default(),
 		BrushFlickData.get_default(), SkillHitFeelData.get_default(), SkillStageFeel.get_default()]
+	_keep.clear()
 	for path in lazy_paths():  # 새 설정 자원이 늘어도 목록을 손으로 고치지 않는다 (싸우는 중 load 0: tools/perf/hitch_events.gd)
-		out.append(load(path))
+		var res := load(path)
+		_keep.append(res)
+		out.append(res)
 	return out.filter(func(r: Variant) -> bool: return r != null)
 
 
