@@ -14,3 +14,7 @@ extends Resource
 @export var include_trash: bool = true
 ## 멈췄던 적이 풀릴 때 한꺼번에 덤비지 않게 0~이만큼(초) 사이로 흩어 시작한다 (풀린 그 순간 몰림 = 큰 한 방 피한 뒤 반격 틈을 덮음).
 @export var release_spread: float = 0.6
+
+## 안 '가' (사용자 2026-12-02): 우두머리가 큰 한 방 예고를 시작하려 할 때 다른 적 예고가 이미 떠 있으면 그것이 끝날 때까지
+## 최대 defer_max초 미룬다 (넘으면 그냥 시작). 미루는 동안 우두머리는 평소처럼 걷는다 (준비 상태 그대로). 0이면 끔.
+@export var defer_max: float = 0.5
