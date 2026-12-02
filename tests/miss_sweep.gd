@@ -48,6 +48,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 			"WIN" if r["won"] else "LOSE", float(r.get("total", 0.0)), float(r.get("boss_time", 0.0)), OS.get_static_memory_usage() / 1048576.0])
 		print("[frenzy-run] %s miss %.0f%% seed %d: died %s death %s killer_big %s frenzy_at %s big %s" % [stage, miss * 100.0, s,  # 탐침
 			str(r.get("died_in", "")), str(r.get("death", "")), str(r.get("killer_big", "")), str(r.get("frenzy_at", "")), str(r.get("big", []))])
+		print("[gw-probe] %s miss %.0f%% seed %d: mode %s total %.0fs %s" % [stage, miss * 100.0, s, PlayerHurt.GW_MODE, float(r.get("total", 0.0)), PlayerHurt.gw_line()])  # 탐침
 		if str(r["died_in"]) != "":
 			died.append(str(r["died_in"]))
 	print("[eyes-delay] %s miss %.0f%%: %s" % [stage, miss * 100.0, str(SimDodge.delayed)])  # 탐침

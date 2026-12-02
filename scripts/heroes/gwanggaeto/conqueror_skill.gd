@@ -29,6 +29,8 @@ extends SkillDef
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
+	PlayerHurt.gw_add("counters", 1)  # 탐침
+	PlayerHurt.gw_add("counter_stunned", targets.size())
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px, knockback)

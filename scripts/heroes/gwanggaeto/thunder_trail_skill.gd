@@ -74,7 +74,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 ## 끌어모으기 + 단단해짐. 끈 적 수를 돌려준다 (시험).
 func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 	var n := 0
-	if gather_radius > 0.0:
+	if gather_radius > 0.0 and not PlayerHurt.GW_MODE.contains("nopull"):  # 탐침
 		for en in BeatHits.alive(ctx.enemies_near_segment(a, b, gather_radius)):
 			var to := Geometry2D.get_closest_point_to_segment(en.global_position, a, b) - en.global_position
 			if to.length() < 1.0:
@@ -92,8 +92,12 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 			ctx.hit_stop(gather_stop)  # 끄는 순간 묵직하게 (멈춤·쿵)
 			if gather_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(gather_sfx, 0.0)
-	if ctx.player:
+	PlayerHurt.gw_add("trail_casts", 1)  # 탐침
+	PlayerHurt.gw_add("pulled", n)
+	PlayerHurt.gw_add("pull_max", maxf(n - float(PlayerHurt.gw.get("pull_max", 0.0)), 0.0))
+	if ctx.player and not PlayerHurt.GW_MODE.contains("nobrace"):  # 탐침
 		if brace_time > 0.0:
+			PlayerHurt.gw_add("brace_s", brace_time - minf(ctx.player.brace.left, brace_time))
 			ctx.player.brace.start(brace_time, brace_mult, brace_rim_color)
 		if brace_invuln > 0.0:
 			ctx.player.grant_invulnerability(brace_invuln)

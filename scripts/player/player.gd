@@ -338,6 +338,6 @@ func _physics_process(delta: float) -> void:
 
 ## 휘두르는 동안 버티는 중 (HeroData.swing_guard, ComboSteps.swinging).
 func swing_guarded() -> bool:
-	if hero == null or hero.swing_guard == null:
+	if hero == null or hero.swing_guard == null or PlayerHurt.GW_MODE.contains("noswing"):  # 탐침
 		return false
 	return ComboSteps.swinging(get_node_or_null("AutoAttack") as AutoAttack, hero.swing_guard.tail)

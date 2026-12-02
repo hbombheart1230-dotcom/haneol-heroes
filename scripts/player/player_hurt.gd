@@ -24,12 +24,33 @@ static func hit(p: Player, amount: int, cause: StringName) -> bool:
 static var probe_mult: float = float(OS.get_environment("HH_ENEMY_DMG")) if OS.get_environment("HH_ENEMY_DMG") != "" else 1.0
 
 
+## 탐침 (probe/gw-why만, 합치지 않음): HH_GW_PROBE=nobrace,noswing,nopull 끄기 + 막은 피해 세기 ([gw-probe] 줄).
+static var GW_MODE: String = OS.get_environment("HH_GW_PROBE")
+static var gw := {}
+
+
+static func gw_add(k: String, v: float) -> void:
+	gw[k] = float(gw.get(k, 0.0)) + v
+
+
+static func gw_line() -> String:
+	var t := gw.duplicate()
+	gw.clear()
+	return str(t)
+
+
 static func take(p: Player, amount: int, cause: StringName) -> bool:
 	if probe_mult != 1.0 and amount < p.health.max * 0.25:
 		amount = roundi(amount * probe_mult)
+	var raw := amount
 	if p.swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
 		amount = maxi(roundi(amount * p.hero.swing_guard.damage_taken_mult), 1)
+		gw_add("swing_saved", raw - amount)
+	var mid := amount
 	amount = p.brace.apply(amount)
+	gw_add("brace_saved", mid - amount)
+	gw_add("raw", raw)
+	gw_add("hits", 1)
 	if PlayerGuard.block(p):  # 막기 (판 안 패): 한 번 막고 깨진다
 		return false
 	p.health.damage(amount)
