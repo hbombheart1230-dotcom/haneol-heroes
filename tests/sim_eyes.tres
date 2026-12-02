@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SimEyesData" format=3]
+
+[ext_resource type="Script" path="res://tests/sim_eyes_data.gd" id="1_eyes"]
+
+[resource]
+script = ExtResource("1_eyes")
+react = 0.25
+body_extra = 0.15
+body_notice = 0.7
+on = true
