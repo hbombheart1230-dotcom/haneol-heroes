@@ -3,6 +3,9 @@ extends RefCounted
 ## BossSim 손으로 굴리는 세계 한 틱 (BossSim에서 나눔, 동작 같음): 기술 박자 타격·소환물, 영웅 탄, 적·예고·화살과 접촉 피해.
 ## BossSim._tick_rakes·_tick_shots·_tick_world가 한 줄로 부른다.
 
+## 견주기용 (시뮬 점검 2026-12-02): HH_SIM_OLD=1이면 점검 전 시뮬 그대로 (장판 안 돎·지운 노드 남음·트윈 안 돎·접촉 거리 body_radius×size_mult).
+static var OLD: bool = OS.get_environment("HH_SIM_OLD") == "1"
+
 
 ## 기술 박자 타격 한 틱 (WaveRake): 손으로 굴리는 동안 물리 틱이 돌지 않아, 예전엔 첫 타 뒤 타들이 시뮬에서 빠졌다.
 static func tick_rakes(s: BossSim) -> void:
