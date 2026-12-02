@@ -170,6 +170,7 @@ spread_degrees = 100.0
 aim_body_reach = 1.0
 aim_view_margin = 70.0
 view_keep_shape = false
+view_drop_outside = true
 view_min_scale = 0.4
 line_width = 62.0
 cast_lead = 0.12

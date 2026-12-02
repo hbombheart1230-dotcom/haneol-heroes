@@ -154,6 +154,8 @@ func test_fit_scale_is_one_when_already_inside() -> void:
 ## 세종이 화면 가장자리(벽 앞)·상자 밖에 서 있어도 별자리가 한 점으로 오그라들지 않는다 (검토 2026-12-02): 별 사이가 벌어져 있다.
 func test_view_pull_near_edge_does_not_collapse() -> void:
 	var sk := (load(HERO) as HeroData).kit.charge.duplicate() as ConstellationSkill
+	sk.view_drop_outside = false  # 모양 지키며 줄이는 길 시험 (세종 데이터는 버림)
+	sk.view_keep_shape = true
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -178,3 +180,16 @@ func test_view_pull_near_edge_does_not_collapse() -> void:
 		assert_float(widest).override_failure_message("오그라듦 (off %.0f): %.1f" % [edge_off, widest]).is_greater(100.0)
 		for q in out:
 			assert_bool(absf(q.x - c.x) <= half.x + 0.01 and absf(q.y - c.y) <= half.y + 0.01).is_true()
+
+
+## 화면 밖 별은 버림 (메인 결정 2026-12-02): 상자 안 별만 남고, 겨눈 마지막 별은 그대로, 다 밖이면 하나는 가장자리에. 세종 데이터는 켜져 있다.
+func test_drop_outside_keeps_inside_and_last_star() -> void:
+	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
+	assert_bool(sk.view_drop_outside).is_true()
+	var lo := Vector2(-100, -100)
+	var hi := Vector2(100, 100)
+	var pts := PackedVector2Array([Vector2(10, 0), Vector2(300, 0), Vector2(-50, 50), Vector2(0, -400), Vector2(500, 500)])
+	var out := ConstellationSkill.drop_outside(pts, 4, lo, hi)
+	assert_array(Array(out)).is_equal([Vector2(10, 0), Vector2(-50, 50), Vector2(500, 500)])
+	var none := ConstellationSkill.drop_outside(PackedVector2Array([Vector2(300, 0), Vector2(0, 400)]), 2, lo, hi)
+	assert_array(Array(none)).is_equal([Vector2(100, 0)])

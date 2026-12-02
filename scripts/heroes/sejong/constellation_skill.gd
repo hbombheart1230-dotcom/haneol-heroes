@@ -17,6 +17,9 @@ extends SkillDef
 ## 모양 지키며 줄일 때 가장 작은 비율: 세종이 화면 가장자리(벽 앞)에 서 있어도 별자리가 한 점으로 오그라들지 않게 (검토).
 ## 이보다 더 줄여야 하는 별만 예전처럼 가장자리에 붙인다.
 @export_range(0.0, 1.0) var view_min_scale: float = 0.4
+## true면 화면 상자 밖 별은 당기지 않고 버린다 (가장자리에 붙인 별이 세로 화면에서 우두머리 위로 몰려 부르기 몫이 커지던 것,
+## 메인 결정 2026-12-02). 겨눈 마지막 별(keep_last)은 그대로, 다 버려지면 세종에 가장 가까운 별 하나를 가장자리에 남긴다.
+@export var view_drop_outside: bool = false
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
@@ -122,6 +125,8 @@ func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> 
 	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
 	var c := cam.get_screen_center_position()
 	var n := pts.size() - (1 if keep_last else 0)
+	if view_drop_outside:
+		return drop_outside(pts, n, c - half, c + half)
 	if view_keep_shape:
 		var o := ctx.player.global_position.clamp(c - half, c + half)  # 세종이 상자 밖(벽 앞·카메라 늦음)이어도 상자 안 점을 중심으로
 		var k := maxf(fit_scale(o, pts.slice(0, n), c - half, c + half), view_min_scale)
@@ -130,6 +135,19 @@ func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> 
 	for i in n:  # 남은 것(세종이 화면 가장자리에 있을 때 등)만 가장자리에
 		pts[i] = pts[i].clamp(c - half, c + half)
 	return pts
+
+
+## 앞 n개 중 [lo, hi] 상자 밖 별을 뺀다 (n 뒤 별은 그대로). 앞 n개가 다 빠지면 첫 별을 상자 가장자리로 당겨 하나 남긴다.
+static func drop_outside(pts: PackedVector2Array, n: int, lo: Vector2, hi: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in n:
+		if pts[i] == pts[i].clamp(lo, hi):
+			out.append(pts[i])
+	if out.is_empty() and n > 0:
+		out.append(pts[0].clamp(lo, hi))
+	for i in range(n, pts.size()):
+		out.append(pts[i])
+	return out
 
 
 ## origin에서 pts로 뻗은 별자리를 같은 비율 k(0~1)로 줄여 모두 [lo, hi] 상자 안에 들게 하는 가장 큰 k.
