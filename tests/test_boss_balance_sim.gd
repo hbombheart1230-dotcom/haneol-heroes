@@ -178,7 +178,10 @@ func _check_rhythm(r: Dictionary, label: String) -> void:
 func test_tier_scaling_keeps_the_fight_working() -> void:
 	var old_size := get_tree().root.size
 	get_tree().root.size = Vector2i(720, 1280)  # 세로 폰 (보이는 세계 330×587)
-	for sd in [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]:
+	var seeds: Array = [11, 23, 37, 41, 53, 67, 71, 83, 97, 101, 113, 127]
+	if OS.get_environment("HH_TIER_SEEDS") != "":
+		seeds = Array(OS.get_environment("HH_TIER_SEEDS").split("_")).map(func(x: String) -> int: return int(x))
+	for sd in seeds:
 		for boss in ["hansan"]:
 			var r: Dictionary = await _run(boss, "yi_sun_sin", sd, 0.0, 3)
 			print("[boss-balance] tier 3 seed %d %s yi_sun_sin: %s %.1fs, damage %d, phase %s, minions %s, by %s, big %s" % [sd, boss, "WIN" if r["won"] else "LOSE", r["time"], r["damage"], str(r.get("phase")), str(r.get("max_minions")), str(r.get("by")), str(r.get("big", []))])
