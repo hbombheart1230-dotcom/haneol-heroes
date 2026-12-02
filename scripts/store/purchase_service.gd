@@ -29,24 +29,24 @@ func start() -> void:
 	if backend == null:
 		backend = make_backend()
 	if backend == null:
-		_set(Status.UNAVAILABLE, "이 기기에서는 구매할 수 없습니다")
+		_become(Status.UNAVAILABLE, "이 기기에서는 구매할 수 없습니다")
 		return
 	backend.connected.connect(_on_connected)
-	backend.connect_failed.connect(func(reason: String) -> void: _set(Status.UNAVAILABLE, reason))
+	backend.connect_failed.connect(func(reason: String) -> void: _become(Status.UNAVAILABLE, reason))
 	backend.ownership.connect(_on_ownership)
 	backend.bought.connect(_on_bought)
-	backend.buy_failed.connect(func(reason: String) -> void: _set(Status.READY, reason))
+	backend.buy_failed.connect(func(reason: String) -> void: _become(Status.READY, reason))
 	var host := backend.host_node()
 	if host and host.get_parent() == null:
 		add_child(host)
-	_set(Status.CONNECTING, "")
+	_become(Status.CONNECTING, "")
 	backend.start(FullUnlock.rules().product_id)
 
 
 func buy() -> void:
 	if status != Status.READY or backend == null:
 		return
-	_set(Status.BUYING, "")
+	_become(Status.BUYING, "")
 	backend.buy()
 
 
@@ -58,12 +58,12 @@ func restore() -> void:
 ## 가짜 구매 시험용: 샀던 것을 되돌린다 (환불된 것처럼).
 func fake_refund() -> void:
 	_save(false)
-	_set(status, "")
+	_become(status, "")
 
 
 func _on_connected(price: String) -> void:
 	price_text = price
-	_set(Status.READY, "")
+	_become(Status.READY, "")
 
 
 func _on_ownership(owned: bool) -> void:
@@ -73,7 +73,7 @@ func _on_ownership(owned: bool) -> void:
 
 func _on_bought() -> void:
 	_save(true)
-	_set(Status.READY, "전체판이 열렸습니다")
+	_become(Status.READY, "전체판이 열렸습니다")
 
 
 func _save(owned: bool) -> void:
@@ -82,7 +82,7 @@ func _save(owned: bool) -> void:
 		GameSettings.save_settings()
 
 
-func _set(s: Status, msg: String) -> void:
+func _become(s: Status, msg: String) -> void:
 	status = s
 	message = msg
 	changed.emit()
