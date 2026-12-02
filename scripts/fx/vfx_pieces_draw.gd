@@ -112,7 +112,7 @@ func _draw_band(v: VfxPieces, c: Vector2, rim_r: float, thick: float, band_uv: f
 func _draw_scroll(v: VfxPieces, st: Dictionary, d: SkillVfxData, tex: Texture2D, t: float, k: float, size: float) -> void:
 	var n := maxi(d.piece_count, 2)
 	var center: Vector2 = st["pos"]
-	var b := float(st["bright"])
+	var b := minf(float(st["bright"]), 1.0)  # 강화 밝기로 한지가 하얗게 바래지 않게 (그려진 한지색 그대로)
 	var half := (n - 1) * 0.5
 	var slice := size / float(n)
 	var scatter := d.piece_scatter * maxf((k - 0.55) / 0.45, 0.0)
@@ -130,7 +130,7 @@ func _draw_scroll(v: VfxPieces, st: Dictionary, d: SkillVfxData, tex: Texture2D,
 		var lift := Vector2(side * scatter, scatter * 0.3 * sin(i * 1.7))
 		var aspect := tex.get_height() / maxf(tex.get_width(), 1.0)  # 가로로 긴 두루마리 띠 그림도 비율대로
 		var hh := size * 0.5 * aspect * (1.0 + d.piece_pop * (1.0 - ease) * 0.3)
-		var col := d.ink_color(b, (1.0 - k) * minf(p * 2.0, 1.0) * (float(st["core"]) if rank == 0 else 1.0))
+		var col := d.ink_color(b, (1.0 - k) * minf(p * 2.0, 1.0))  # 가운데 비우기(core) 없음: 두루마리는 가운데가 그림이라 비우면 네모 두 장으로 갈라짐
 		var outer := Color(col.r, col.g, col.b, col.a * (0.1 + 0.6 * ease))  # 펼쳐지는 끝은 먹으로 갉힘
 		_qpts[0] = center + lift + Vector2(x0, -hh)
 		_qpts[1] = center + lift + Vector2(x0 + w + 1.0, -hh)
