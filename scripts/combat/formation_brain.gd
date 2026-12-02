@@ -228,4 +228,6 @@ func why_not(e: Enemy) -> String:
 		return "down"
 	if e.reaction and e.reaction.is_staggered():
 		return "staggered"
+	if BossHush.holds(e):
+		return "hush"  # 우두머리 큰 한 방 동안 (BossHushData)
 	return ""
