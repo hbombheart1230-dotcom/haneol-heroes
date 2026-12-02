@@ -91,3 +91,20 @@ func test_roll_fills_with_other_cards_on_normal() -> void:
 		for m in u.mods:
 			if b.target_of(m.target) == b.hero.kit.tap:  # 평타를 건드리는 것은 세지 않는 한 번뿐 패만
 				assert_int(u.max_stacks).override_failure_message(String(u.id)).is_equal(1)
+
+
+func test_merged_pick_stops_before_stage_four_gate() -> void:
+	# 합친 고르기(여러 단계)는 패를 숨기지 않고, 4장째 문턱 앞에서 멈춘다 (독립 검토 daec2f5a).
+	var b := _build()
+	SkillGrowthData.mode = 0
+	var wide := _card(b, &"haeryong_wide")
+	b.apply(wide)
+	b.apply(wide)
+	assert_bool(b.card_capped(_card(b, &"haeryong_deep"), 1)).is_false()  # 3장째로 가는 패는 보통에도 나온다
+	var deep := _card(b, &"haeryong_deep")
+	for i in 3:  # run_offers.on_upgrade_chosen과 같은 식
+		if i > 0 and b.card_capped(deep, 1):
+			break
+		b.apply(deep)
+	assert_int(RunBuild.cards_of(b.hero.kit.tap)).is_equal(3)
+	assert_int(SkillGrowthData.get_default().stage_of(b.hero.kit.tap.vfx_level)).is_less_equal(3)
