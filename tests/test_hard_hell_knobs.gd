@@ -92,8 +92,8 @@ func test_shipped_defaults_are_off() -> void:
 			assert_bool(d.boss_feel.phase_mids_by_mode.is_empty()).override_failure_message(f).is_true()
 			if d.boss_feel.frenzy:
 				assert_bool(d.boss_feel.frenzy.mid_next_by_level.is_empty()).override_failure_message(f).is_true()
-	for name in ["hard_sync", "hard_kite", "hard_surround"]:
-		var t := load("res://data/enemies/traits/%s.tres" % name) as EnemyTraitData
+	for tname in ["hard_sync", "hard_kite", "hard_surround"]:
+		var t := load("res://data/enemies/traits/%s.tres" % tname) as EnemyTraitData
 		assert_int(t.min_level).is_equal(2)  # 붙이면 어려움부터
 
 
@@ -130,12 +130,12 @@ func test_chain_extra_extends_copy_only() -> void:
 
 
 func test_manchuria_knob_files_off_by_default() -> void:
-	for name in ["manchuria_third_ride", "manchuria_charge_rain", "manchuria_slam_rain"]:
-		var t := load("res://data/enemies/traits/%s.tres" % name) as EnemyTraitData
+	for tname in ["manchuria_third_ride", "manchuria_charge_rain", "manchuria_slam_rain"]:
+		var t := load("res://data/enemies/traits/%s.tres" % tname) as EnemyTraitData
 		assert_bool(t.label.unicode_at(0) >= 0xAC00).is_true()
 		for f in DirAccess.get_files_at("res://data/enemies"):
 			if f.ends_with(".tres"):
 				var d := load("res://data/enemies/" + f) as EnemyData
 				if d:
-					assert_bool(d.traits.has(t)).override_failure_message("%s %s" % [f, name]).is_false()
+					assert_bool(d.traits.has(t)).override_failure_message("%s %s" % [f, tname]).is_false()
 	assert_float((load("res://data/enemies/traits/manchuria_third_ride.tres") as EnemyTraitData).jab.windup).is_greater_equal(0.8)  # 정예 예고 0.8 이상

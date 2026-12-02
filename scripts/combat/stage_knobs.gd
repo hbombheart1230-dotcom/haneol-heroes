@@ -13,10 +13,16 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 		return
 	match t.kind:
 		EnemyTraitData.Kind.MARKS:
-			if t.marks:
-				e.set_meta(EXTRA_MARKS, [t.marks, t.marks_kind])
+			if t.marks:  # 꼴마다 하나 (돌진 화살 비·내려치기 화살 비를 함께 붙여도 둘 다)
+				var by_kind: Dictionary = e.get_meta(EXTRA_MARKS, {})
+				by_kind[t.marks_kind] = t.marks
+				e.set_meta(EXTRA_MARKS, by_kind)
 		EnemyTraitData.Kind.CHAIN_EXTRA:
 			if t.jab == null or e.has_meta(CHAINED) or e.attack.state != EnemyAttack.State.READY or e.attack.is_chaining():
+				return
+			var beh := e.data.behaviour
+			if beh and (beh.attack or not beh.patterns.is_empty()):
+				e.set_meta(CHAINED, true)  # 공격이 움직임 버릇에서 오는 적은 건드리지 않는다 (EnemySetup)
 				return
 			e.set_meta(CHAINED, true)
 			var c := e.data.duplicate() as EnemyData
