@@ -79,3 +79,15 @@ func test_warm_also_holds_the_rig_script() -> void:
 	EnemySprite3D.warm([load(COMMANDER)])
 	var rig := load(EnemySprite3D.RIG_SCRIPT)
 	assert_bool(EnemySprite3D._keep.has(rig)).override_failure_message("리그 스크립트를 판 시작에 쥐어 첫 3D 적이 생길 때 디스크를 읽지 않게 (Codex 5251b784)").is_true()
+
+
+func test_warm_also_holds_the_clip_files() -> void:
+	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, true)  # after_test가 되돌린다
+	if not EnemySprite3D.Switch.enabled():
+		return  # 3D를 끈 엔진
+	var d := load(COMMANDER) as EnemyData
+	EnemySprite3D.warm([d])
+	for c in EnemySprite3D.live_data(d).clips:
+		var f := String((c as Dictionary).get("file", ""))
+		if f != "":
+			assert_bool(EnemySprite3D._keep.has(load(f))).override_failure_message("동작 파일 %s를 판 시작에 쥔다" % f).is_true()

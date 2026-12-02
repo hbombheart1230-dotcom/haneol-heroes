@@ -33,6 +33,10 @@ static func warm(list: Array) -> void:
 			var l := live_data(d as EnemyData)
 			if l:
 				_keep.append(l)  # 같은 모델을 쓰는 적도 설정은 따로
+				for c in l.clips:  # 동작 파일(.res 등)도: 동작 묶음을 처음 만들 때(첫 3D 적) 읽던 것 (독립 검토 fee5b417)
+					var f := String((c as Dictionary).get("file", ""))
+					if f != "" and ResourceLoader.exists(f):
+						_keep.append(load(f))
 				if not paths.has(l.model_path):
 					paths.append(l.model_path)
 		if not paths.is_empty():
