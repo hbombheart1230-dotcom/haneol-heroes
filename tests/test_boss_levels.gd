@@ -1,0 +1,142 @@
+extends GdUnitTestSuite
+## 간판 기술 어려움·지옥판 (BossLevels, AttackLevelData): 보통은 원본 그대로, 어려움·지옥은 사본만 키운다.
+## 한산 갈고리 = 중력장 (끌어옴 220 → 300 · 380, 사용자 2026-12-02 "중력장은 더 크고").
+
+const HANSAN := preload("res://data/enemies/waegun_commander.tres")
+
+
+func _hooks(d: EnemyData) -> Array:
+	var out: Array = []
+	var lists: Array = [d.patterns]
+	for ph in d.phases:
+		lists.append((ph as BossPhaseData).patterns)
+	for l in lists:
+		for a in l:
+			var x: EnemyAttackData = a
+			while x:
+				if x.kind == EnemyAttackData.Kind.PULL and not out.has(x):
+					out.append(x)
+				x = x.follow_up
+	return out
+
+
+func test_normal_is_the_original() -> void:
+	assert_object(BossLevels.apply(HANSAN, 0)).is_same(HANSAN)
+
+
+func test_hook_grows_by_level_without_touching_the_original() -> void:
+	var before: Array = []
+	for h: EnemyAttackData in _hooks(HANSAN):
+		before.append(h.pull_distance)
+	assert_int(before.size()).is_greater(0)
+	var hard := BossLevels.apply(HANSAN, 1)
+	var hell := BossLevels.apply(HANSAN, 2)
+	for h: EnemyAttackData in _hooks(hard):
+		assert_float(h.pull_distance).is_equal_approx(300.0, 2.0)
+		assert_float(h.trigger_range).is_equal_approx(h.length, 0.5)
+	for h: EnemyAttackData in _hooks(hell):
+		assert_float(h.pull_distance).is_equal_approx(380.0, 2.0)
+		assert_float(h.width).is_equal_approx(110.0, 1.0)
+	var i := 0
+	for h: EnemyAttackData in _hooks(HANSAN):
+		assert_float(h.pull_distance).is_equal(before[i])  # 원본 .tres는 그대로
+		i += 1
+
+
+func test_windup_and_damage_stay() -> void:
+	var hell := BossLevels.apply(HANSAN, 2)
+	var a := _hooks(HANSAN)
+	var b := _hooks(hell)
+	for k in a.size():
+		assert_float((b[k] as EnemyAttackData).windup).is_equal((a[k] as EnemyAttackData).windup)
+		assert_int((b[k] as EnemyAttackData).damage).is_equal((a[k] as EnemyAttackData).damage)
+
+
+func test_shared_follow_up_stays_one_copy() -> void:
+	var hell := BossLevels.apply(HANSAN, 2)
+	var seen := {}
+	var lists: Array = [hell.patterns]
+	for ph in hell.phases:
+		lists.append((ph as BossPhaseData).patterns)
+	for l in lists:
+		for a in l:
+			var x: EnemyAttackData = a
+			if x.follow_up:
+				var key := x.follow_up.resource_path if x.follow_up.resource_path != "" else str(x.follow_up.get_instance_id())
+				seen[key] = true
+	# 같은 이어치기를 둘이 가리키면 사본도 하나 — 원본과 같은 가짓수
+	var orig := {}
+	for l in [HANSAN.patterns] + HANSAN.phases.map(func(ph): return ph.patterns):
+		for a in l:
+			if (a as EnemyAttackData).follow_up:
+				orig[(a as EnemyAttackData).follow_up.get_instance_id()] = true
+	assert_int(seen.size()).is_equal(orig.size())
+
+
+## 만주 대시: 말 돌진 길이·밀치기가 오른다 (지옥은 돌진도 빠르게).
+func test_manchu_dash_grows() -> void:
+	var m := preload("res://data/enemies/boss_general.tres")
+	var hell := BossLevels.apply(m, 2)
+	var grew := 0
+	for l in [hell.patterns] + hell.phases.map(func(ph): return ph.patterns):
+		for a: EnemyAttackData in l:
+			var x := a
+			while x:
+				if x.level_up and x.kind == EnemyAttackData.Kind.CHARGE:
+					assert_float(x.length).is_greater_equal(450.0)
+					if x.push_distance > 0.0:
+						assert_float(x.push_distance).is_greater_equal(430.0)
+					grew += 1
+				x = x.follow_up
+	assert_int(grew).is_greater(0)
+
+
+## 경복궁 무게추: 벽 쌍이 늘고 상한도 같이.
+func test_gyeong_weight_adds_wall_pairs() -> void:
+	var g := preload("res://data/enemies/jurchen_chieftain.tres")
+	var hard := BossLevels.apply(g, 1)
+	for a: EnemyAttackData in hard.patterns:
+		if a.path_walls:
+			assert_int(a.path_wall_count).is_equal(4)
+			assert_int(a.path_wall_cap).is_greater_equal(a.path_wall_count * 2)
+
+
+## 초충도 독: 어려움부터 늪이 독 늪 (틱 피해), 보통은 그대로 느려짐만.
+func test_frog_mud_turns_to_poison() -> void:
+	var f := preload("res://data/enemies/cc_frog.tres")
+	for a: EnemyAttackData in f.patterns:
+		if a.patch_at_mouth:
+			assert_float(a.patch.hurt_frac).is_equal(0.0)
+	var hell := BossLevels.apply(f, 2)
+	var n := 0
+	for a: EnemyAttackData in hell.patterns:
+		if a.patch_at_mouth:
+			assert_float(a.patch.hurt_frac).is_greater(0.0)
+			n += 1
+	assert_int(n).is_greater(0)
+
+
+## 독 늪 (hurt_frac): 밟고 있으면 hurt_every초마다 최대 체력 비율만큼 깎인다. 무적이 걸리지 않는다 (풀불 화상처럼).
+func test_poison_patch_ticks_without_invulnerability() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	var d := GroundPatchData.new()
+	d.hurt_frac = 0.05
+	d.hurt_every = 0.5
+	d.duration = 5.0
+	p.global_position = Vector2(10, 0)
+	var g := GroundPatch.lay(holder, d, Vector2.ZERO, p, holder)
+	var before := p.health.current
+	g._physics_process(0.05)
+	assert_int(p.health.current).is_equal(before - roundi(p.health.max * 0.05))
+	assert_bool(p.is_invulnerable()).is_false()
+	g._physics_process(0.1)
+	assert_int(g.hurt_ticks).is_equal(1)  # 0.5초 안엔 한 번
+	g._physics_process(0.45)
+	assert_int(g.hurt_ticks).is_equal(2)

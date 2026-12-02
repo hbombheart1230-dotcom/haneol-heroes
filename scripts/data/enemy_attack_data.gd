@@ -136,3 +136,6 @@ enum LeapStyle { JUMP, BURROW }
 ## SHOOT: 이 탄이 맞으면 영웅을 이 배율로 hit_slow_time초 느리게 (1이면 없음, 버팀 CcGuard 따름. 중간 우두머리 성질 '발 묶는 화살').
 @export var hit_slow: float = 1.0
 @export var hit_slow_time: float = 0.0
+
+## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
+@export var level_up: AttackLevelData
