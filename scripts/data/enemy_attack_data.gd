@@ -82,6 +82,17 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var charge_time: float = 0.15
 @export var slide_px: float = 0.0
 @export var chain_turn_max_deg: float = 0.0
+@export_group("솟기·뛰기 (EnemyLeap)")
+## 켜면 (내려치기 SLAM) 예고 동안 몸이 사라지고 먹 그림자가 영웅을 leap_follow_speed(px/초)로 따라가다, 끝 leap_lock초는 멈춘 뒤
+## 그 자리에 나타나며 내려친다. 숨은 동안은 맞지 않는다. JUMP = 뛰어오름, BURROW = 땅에 숨음 (그림자 모양만 다름).
+## 초충도 개구리 땅굴 솟기·사마귀 굴착·한산 정예 뱃전 뛰어들기가 함께 쓴다 (boss_identity_options.md).
+enum LeapStyle { JUMP, BURROW }
+@export var leap: bool = false
+@export var leap_style: LeapStyle = LeapStyle.JUMP
+@export var leap_lock: float = 0.35
+@export var leap_follow_speed: float = 380.0
+## 그림자 색 (먹, 빨강은 예고 고리에만).
+@export var leap_shadow_color: Color = Color(0.05, 0.04, 0.06, 0.55)
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0
 @export var pull_time: float = 0.25

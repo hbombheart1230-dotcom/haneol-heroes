@@ -228,6 +228,7 @@ func last_hit_dir() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	EnemyLeap.tick(self, delta)  # 솟기·뛰기: 숨은 몸(그림자)이 영웅을 따라감, 예고가 끝나면 원래대로
 	if _freeze_left > 0.0:
 		EnemyHalt.tick_freeze(self, delta)  # 멈춤 떨림
 		return

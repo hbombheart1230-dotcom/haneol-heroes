@@ -5,6 +5,7 @@ extends RefCounted
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	var d := e.attack.data
+	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
@@ -34,6 +35,7 @@ static func on_windup(e: Enemy) -> void:
 		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
+	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
 
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
