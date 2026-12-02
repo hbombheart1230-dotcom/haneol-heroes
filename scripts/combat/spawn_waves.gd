@@ -30,11 +30,22 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 			continue
 		var d: EnemyData = r[0]
 		var group := waves.elite_group() if d == null else []
+		var w: WaveData = waves.data.waves[waves.index]
+		var center := sp.target.global_position
 		for gi in group.size():  # 중간 우두머리 무리: 한꺼번에 (각자 다른 자리), 만드는 순간은 group_spread씩 나눠 한 프레임에 몰리지 않게
-			warn(sp, group[gi], sp.near_point(sp.target.global_position, waves.data.spawn_min, waves.data.spawn_max), true, gi * sp.group_spread)
+			if w.first_rise:  # 솟아오름 (SpawnEntry), 한 프레임에 몰리지 않게 group_spread씩 나눠서
+				SpawnEntry.rise_later(sp, group[gi], sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), true, w, gi * sp.group_spread)
+			else:
+				warn(sp, group[gi], sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), true, gi * sp.group_spread)
 		if group.is_empty():
-			warn(sp, d if d else sp.elite_data, sp.near_point(sp.target.global_position, waves.data.spawn_min, waves.data.spawn_max),
-				d == null)
+			var dd := d if d else sp.elite_data
+			if w.first_rise and (d == null or waves.in_first_group()):  # 첫 무리·정예: 먹 번짐에서 솟아오름
+				SpawnEntry.rise(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), d == null, w)
+			elif w.rest_walk_in and d != null:  # 이어 나오는 잡몹: 화면 밖에서 걸어 들어옴 (예고 박자 없이 바로)
+				var at := SpawnEntry.walk_in_point(sp, center, w, waves.data)
+				sp.spawn_at(sp.data_scaler.call(d) if sp.data_scaler.is_valid() else d, at)
+			else:
+				warn(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), d == null)
 
 
 ## 예고 뒤 등장 (물결·보스 부하·대형). 예고 중에도 화면 최대에 센다. extra: 예고를 이만큼(초) 더 길게 (group_spread).

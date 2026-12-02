@@ -228,6 +228,8 @@ func last_hit_dir() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	if SpawnEntry.tick_rise(self, delta):  # 솟아오르는 중: 움직이지도 치지도 않음 (SpawnEntry)
+		return
 	if _freeze_left > 0.0:
 		EnemyHalt.tick_freeze(self, delta)  # 멈춤 떨림
 		return
