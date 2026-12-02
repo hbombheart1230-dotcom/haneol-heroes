@@ -16,6 +16,9 @@ var feel: ZoneHopFeel
 var travel := -1.0
 ## 넘은 횟수 (보고).
 var hops := 0
+## 넘는 동작 길이 (난간 앞에서부터, 게임 ZoneHop._hop의 무적과 같은 몫) / 이번 넘기에 무적을 줬는지.
+var _hop_time := 0.0
+var _invuln_given := false
 
 
 ## 구역이 둘 이상인 무대면 붙여 첫 구역을 입히고 돌려준다 (아니면 null).
@@ -53,8 +56,13 @@ func tick(dt: float) -> void:
 		var p := sim.player
 		var e := plan.nearest_exit(p.global_position)
 		var walk := 0.0 if e == Vector2.INF else p.global_position.distance_to(e) / maxf(p.move_speed, 1.0)
-		travel = walk + feel.approach_max + feel.rise_time + feel.cover_time + feel.land_time
+		_hop_time = feel.approach_max + feel.rise_time + feel.cover_time + feel.land_time
+		travel = walk + _hop_time
+		_invuln_given = false
 	if travel >= 0.0:
+		if not _invuln_given and travel <= _hop_time:  # 난간에 닿아 뛰기 시작: 게임처럼 넘는 내내 + 0.6초 무적
+			_invuln_given = true
+			sim.player.grant_invulnerability(_hop_time + 0.6)
 		travel -= dt
 		if travel < 0.0:
 			_hop()
@@ -64,8 +72,7 @@ func _hop() -> void:
 	plan.advance()
 	hops += 1
 	var p := sim.player
-	p.grant_invulnerability(0.6)  # 게임: 넘는 동안 + 0.6초 (넘는 시간은 travel로 이미 지났다)
-	p.global_position = plan.zone().entry
+	p.global_position = plan.zone().entry  # 무적은 뛰기 시작할 때 (tick)
 	_apply(plan.zone(), true)
 
 
@@ -79,9 +86,12 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	sp.boss_point = z.boss_at if z.has_boss_at else Vector2.INF
 	if sim.obstacles:
 		sim.obstacles.build((st.map_blockers if z.background_path == "" else z.blockers).duplicate())
-	if clear_shots:
-		for n in sim.suite.get_children():
-			if n is Projectile or n is EnemyArrow or n is BossMark:
+	if clear_shots:  # 게임 ZoneHop._apply처럼 아래 전체(재귀): 적 화살은 생성기 밑에 붙는다 (enemy_actions.gd)
+		for n in sim.suite.find_children("*", "Node2D", true, false):
+			if n is Projectile or n is EnemyArrow:
+				n.queue_free()
+			elif n is BossMark:
+				(n as BossMark).struck = true  # 늦게 터질 표시가 옛 구역 자리에 남지 않게 (게임과 같게)
 				n.queue_free()
 	if sim.hazards:
 		sim.hazards.level = maxi(sim.level, 0)  # 난이도 장치 박자 (게임 StageApply), 구역마다 다시 세울 때도

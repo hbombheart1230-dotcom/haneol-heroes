@@ -142,6 +142,7 @@ func free_all() -> void:
 	for n in [spawner, caster, player]:
 		if is_instance_valid(n):
 			n.free()
+	SimWorld.restore_screen(suite.get_tree())  # 세로 화면을 되돌림 (뒤 스위트로 새지 않게)
 	reset_globals()
 
 

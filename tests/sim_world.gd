@@ -98,7 +98,20 @@ const CAM_ZOOM := 1.09
 ## 판 프레임 전에 부른다 (BossSim.setup의 물리 프레임 await 앞 — 같은 프레임에서 바꾸면 창 크기가 늦게 먹을 수 있다, 점검 세션).
 static func use_screen(tree: SceneTree) -> void:
 	if tree and OS.get_environment("HH_SIM_SQUARE") != "1":
+		if _screen_before == Vector2i.ZERO:
+			_screen_before = tree.root.size
 		tree.root.size = Vector2i(720, 1280)
+
+
+## 판 정리 (BossSim.free_all): 바꾼 창 크기를 되돌린다 — 같은 gdUnit 프로세스의 뒤 스위트로 세로 화면이 새지 않게 (독립 검토 be41498c).
+static func restore_screen(tree: SceneTree) -> void:
+	if tree and _screen_before != Vector2i.ZERO:
+		tree.root.size = _screen_before
+	_screen_before = Vector2i.ZERO
+
+
+## use_screen 전 창 크기 (ZERO = 바꾼 적 없음).
+static var _screen_before := Vector2i.ZERO
 
 
 static func attach_camera(p: Player) -> void:
