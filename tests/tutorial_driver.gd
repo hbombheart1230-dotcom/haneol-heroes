@@ -182,6 +182,24 @@ func play_all(max_tries: int = 6) -> StringName:
 	return &""
 
 
+## 막혔을 때 남길 진단 한 줄 (시험이 가끔 흔들리는 까닭을 로그로 가르려고): 마지막 튕김 판정, 내닫기 기술이 준비됐는지,
+## 연습 상대와의 거리, 영웅이 내닫는 중인지, 내닫기 칸 수, 한 번에 걸린 물리 프레임 시간.
+func diagnose() -> String:
+	var parts: PackedStringArray = []
+	parts.append("튕김 판정 %s" % [tc.touch_input.last_check])
+	var caster: SkillCaster = tc.skill_caster
+	if caster:
+		parts.append("내닫기 기술 준비 %s" % [caster.is_ready(SkillCaster.Slot.DASH)])
+	var p: Player = main.player
+	if p and is_instance_valid(p):
+		parts.append("내닫는 중 %s 내닫기 칸 %s" % [p.is_dashing(), p.dash.charges])
+		var e: Enemy = main.tutorial_director.sparring.enemy
+		if e and is_instance_valid(e):
+			parts.append("연습 상대 거리 %.0f" % p.global_position.distance_to(e.global_position))
+	parts.append("프레임당 %.0fms" % (1000.0 * suite.get_process_delta_time()))
+	return " | ".join(parts)
+
+
 ## 단계를 차례로 알려 ev 단계까지 건너간다 (판정 없이, 단위 테스트용).
 static func skip_to(run: TutorialProgress, ev: StringName) -> void:
 	while not run.is_done() and run.current().event != ev:

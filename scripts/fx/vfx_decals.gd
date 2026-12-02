@@ -180,12 +180,12 @@ func _draw() -> void:
 ## 금빛 고리는 색을 입히는 층(VfxPieces 먹 층)에 그린다 (움직이는 그림 셰이더는 밝기만 쓰므로).
 func _draw_rings() -> void:
 	var ink := pieces.ink_node()
-	for r in _rings:  # 엔진 draw_arc (GDScript 배열을 매 프레임 만들지 않음), 세로로 눌러 바닥에 깐 고리
+	for r in _rings:  # 붓 고리 그림 한 장 (GDScript 배열을 매 프레임 만들지 않음), 세로로 눌러 바닥에 깐 고리
 		var k := float(r["t"]) / float(r["life"])
 		var exact: bool = r.get("exact", false)
 		ink.draw_set_transform(r["pos"], 0.0, Vector2(1.0, 1.0 if exact else feel.flourish_ring_squash))
-		ink.draw_arc(Vector2.ZERO, float(r["r"]) * (1.0 if exact else 0.5 + k), 0.0, TAU, 40, Color(Ink.GOLD, 1.0 - k),
-			feel.flourish_ring_width * (1.0 - k) + 2.0)
+		var rad := float(r["r"]) * (1.0 if exact else 0.5 + k)  # 붓 고리 그림 (선 고리 없음)
+		ink.draw_texture_rect(InkPaint.RING, Rect2(-rad, -rad, rad * 2.0, rad * 2.0), false, Color(Ink.GOLD, 1.0 - k))  # 가는 붓 고리 (brush_ring은 띠가 반지름의 40%라 원판처럼 보임, 검토 8f1c1cbf)
 	ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
