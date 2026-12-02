@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
 
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="probe_ts"]
+[ext_resource type="Resource" path="res://data/enemies/traits/probe_dash_end.tres" id="probe_de"]
 [sub_resource type="Resource" id="El_charge_follow"]
 script = ExtResource("2_attack")
 kind = 4
@@ -36,6 +38,7 @@ damage = 20
 cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
+late_hold = 0.3
 
 [sub_resource type="Resource" id="El_charge"]
 script = ExtResource("2_attack")
@@ -109,6 +112,7 @@ chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("probe_ts")]([ExtResource("probe_de")])
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_elite"
 max_hp = 1800

@@ -9,6 +9,8 @@
 
 [ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="smoke"]
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="probe_ts"]
+[ext_resource type="Resource" path="res://data/enemies/traits/probe_punish_charge.tres" id="probe_pc"]
 [sub_resource type="Resource" id="Attack_shoot"]
 script = ExtResource("2_attack")
 kind = 1
@@ -27,6 +29,7 @@ shot_look = ExtResource("ball")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("probe_ts")]([ExtResource("probe_pc")])
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_gunner"

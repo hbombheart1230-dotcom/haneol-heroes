@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_a"]
+
+[sub_resource type="Resource" id="Jab2"]
+script = ExtResource("2_a")
+kind = 6
+anim = &"attack"
+trigger_range = 160.0
+windup = 0.45
+length = 160.0
+width = 50.0
+damage = 15
+cooldown = 2.2
+recovery = 0.4
+
+[sub_resource type="Resource" id="Jab1"]
+script = ExtResource("2_a")
+kind = 6
+anim = &"attack"
+trigger_range = 150.0
+windup = 0.45
+length = 160.0
+width = 50.0
+damage = 15
+cooldown = 2.2
+recovery = 0.15
+follow_up = SubResource("Jab2")
+follow_gap = 0.15
+
+[resource]
+script = ExtResource("1_t")
+id = &"probe_guard_break"
+kind = 5
+label = "잔매"
+normal_from_wave = 1
+jab = SubResource("Jab1")

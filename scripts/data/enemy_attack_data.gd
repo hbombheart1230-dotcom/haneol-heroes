@@ -75,6 +75,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var volley: bool = false
 ## 돌진이 빗나가면 이만큼(px) 더 미끄러지고, 경직이 miss_recovery초로 길어진다 (여진 기병).
 @export var miss_overshoot: float = 0.0
+## (탐침) 늦게 치기: 예고가 다 찬 뒤 이만큼(초) 숨을 고르고 친다 (고리는 가득 찬 채, 끝 번쩍임이 한 번 더). 0 = 바로.
+@export var late_hold: float = 0.0
 @export var miss_recovery: float = 0.0
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0

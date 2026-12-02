@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"probe_dash_end"
+kind = 4
+label = "끝 자리 내려치기"
+normal_from_wave = 1
+dash_end_range = 420.0

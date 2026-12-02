@@ -8,6 +8,9 @@ enum Kind {
 	SCATTER,  ## 흩어짐 (졸병): 영웅 발밑에 4타 마무리 고리가 뜨면 갈라져 물러난다.
 	SHIELD_FRONT,  ## 방패막이 (중갑): 철포병이 겨누는 동안 그 앞으로 나와 선다.
 	FLANK,  ## 에돌기 (졸병·들쥐): 멀 땐 옆으로 비껴 다가와 한쪽에서만 몰리지 않는다.
+	PUNISH_CHARGE,  ## (탐침) 노려 쏘기: 영웅이 기를 모으면 쉬는 시간을 줄여 바로 겨눈다.
+	DASH_END,  ## (탐침) 끝 자리 내려치기: 긴 내닫기가 시작되면 도착 자리에 내려치기 예고.
+	GUARD_BREAK,  ## (탐침) 잔매: 영웅에게 막기 고리가 있으면 짧은 두 번 찌르기로 바꿔 친다.
 }
 
 @export var id: StringName = &""
@@ -43,3 +46,9 @@ enum Kind {
 @export var flank_range: float = 160.0
 ## 비껴가는 각도(도). 마리마다 ±로 갈린다.
 @export var flank_deg: float = 35.0
+@export_group("탐침: 성장 맞서기")
+## 노려 쏘기: 남은 쉬는 시간을 이 초로 줄인다. 끝 자리 내려치기: 도착 자리가 이 거리(px) 안이면.
+@export var punish_wait: float = 0.25
+@export var dash_end_range: float = 420.0
+## 잔매: 고리가 있을 때 쓰는 공격 (이어치기로 두 번).
+@export var jab: EnemyAttackData
