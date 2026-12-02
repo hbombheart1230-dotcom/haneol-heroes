@@ -26,6 +26,7 @@ EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
 ITEMS = {
     "blank": "빈 칸, 검은(또는 단색) 화면, 잘린 그림, 대부분 비어 있는 시트",
+    "no_scene": "게임 장면(전장 바닥, 영웅, 적) 없이 빈 단색 바닥에 효과만 정지해 늘어놓여, 받는 사람이 게임에서 어떻게 보일지 알 수 없음",
     "no_diff": "전후 비교 그림인데 눈에 보이는 차이가 없음 (비교가 아니면 해당 없음)",
     "primitive": "효과가 붓 그림이 아니라 기본 도형(네모, 원, 곧은 선, 매끈한 고리)으로 보임. 화면 막대·글 칸 같은 UI 틀은 제외",
     "red": "빨강이 적 공격 예고가 아닌 곳(영웅 효과, 보상, UI 장식)에 쓰임. 적 몸·깃발의 본래 색과 체력 막대는 제외",
@@ -34,8 +35,9 @@ ITEMS = {
 }
 
 SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["findings", "summary"],
+    "type": "object", "additionalProperties": False, "required": ["findings", "summary", "send"],
     "properties": {
+        "send": {"type": "boolean", "description": "사용자에게 지금 이대로 보내도 되면 true. 애매하면 false"},
         "summary": {"type": "string", "description": "이 그림을 사용자에게 보내도 되는지 쉬운 한국어 한 줄"},
         "findings": {"type": "array", "items": {
             "type": "object", "additionalProperties": False, "required": ["item", "problem", "line"],
@@ -48,7 +50,7 @@ SCHEMA = {
 
 def prompt(name: str, compare: bool, note: str) -> str:
     lines = ["너는 붓 그림(수묵) 모바일 액션 게임의 화면 그림을 사용자에게 보내기 전에 걸러내는 검사원이다.",
-             "아래 여섯 항목을 모두 보고 항목마다 findings 한 줄을 내라. problem=true는 분명히 보일 때만.",
+             "아래 항목을 모두 보고 항목마다 findings 한 줄을 내라. problem=true는 분명히 보일 때만.",
              *[f"- {k}: {v}" for k, v in ITEMS.items()],
              "사람이 '장난치나' 할 그림(빈 바닥에 멈춘 고리, 차이 안 보이는 비교, 반이 빈 시트)은 꼭 걸러라.",
              f"파일 이름: {name}"]
@@ -170,7 +172,8 @@ def main() -> int:
     md = [f"### 그림 검사 ({MODEL}) — 이번 run ${spent:.4f}, 이번 달 누계 ${a.spent_month + spent:.2f} / ${a.max_month_usd}"]
     for r in results:
         bad = [x for x in r.get("findings", []) if x["problem"]]
-        mark = "⚠ 확인 못 함" if "error" in r else ("— 연습" if r.get("dry_run") else ("✋ 걸림" if bad else "✅ 통과"))
+        held = bool(bad) or r.get("send") is False
+        mark = "⚠ 확인 못 함" if "error" in r else ("— 연습" if r.get("dry_run") else ("✋ 걸림" if held else "✅ 통과"))
         md.append(f"- **{r['file']}** {mark} {r.get('summary', r.get('error', ''))}")
         md += [f"  - {x['item']}: {x['line']}" for x in bad]
     md += [f"- {n}: 건너뜀 ({why})" for n, why in skipped]
