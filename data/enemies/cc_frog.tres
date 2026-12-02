@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/chochungdo_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_slime.tres" id="10_slime"]
+[ext_resource type="Resource" path="res://data/enemies/patch/cc_mud.tres" id="mud"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
@@ -29,6 +30,8 @@ bypass_cap = true
 [sub_resource type="Resource" id="Fr_tongue_follow"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -44,6 +47,8 @@ pull_time = 0.3
 [sub_resource type="Resource" id="Fr_tongue_second"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.8
@@ -59,6 +64,8 @@ pull_time = 0.3
 [sub_resource type="Resource" id="Fr_tongue2"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -77,6 +84,8 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Fr_tongue2_far"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -96,6 +105,8 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Fr_tongue_far"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -153,6 +164,8 @@ bypass_cap = true
 [sub_resource type="Resource" id="Fr_tongue_combo"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9

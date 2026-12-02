@@ -82,6 +82,19 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var charge_time: float = 0.15
 @export var slide_px: float = 0.0
 @export var chain_turn_max_deg: float = 0.0
+@export_group("묶기 (BossBinds, 우두머리 고유)")
+## 만주 밀어내기: 밀친 영웅(push_distance)이 벽·장애물에 막혀 덜 밀렸으면 이 초 동안 묶인다 (0 = 끔).
+@export var wall_slam_root: float = 0.0
+## 경복궁 막아 두기: 돌진이 끝나면 지나간 길 양옆에 이 적(목책)을 한쪽 path_wall_count개씩 세운다 (길 폭 바깥 path_wall_side px),
+## path_wall_life초 뒤 사라짐, 그 벽 전체 수 path_wall_cap까지. 예고 동안 그 자리에 path_wall_tell 색 그림자 (먹).
+@export var path_walls: EnemyData
+@export var path_wall_count: int = 3
+@export var path_wall_side: float = 60.0
+@export var path_wall_life: float = 3.0
+@export var path_wall_cap: int = 8
+@export var path_wall_tell: Color = Color(0.06, 0.05, 0.07, 0.5)
+## 초충도 늪: 장판(patch)을 예고 자리 대신 적 입 앞(영웅 쪽)에 깐다 (혀로 끌어온 자리).
+@export var patch_at_mouth: bool = false
 @export_group("솟기·뛰기 (EnemyLeap)")
 ## 켜면 (내려치기 SLAM) 예고 동안 몸이 사라지고 먹 그림자가 영웅을 leap_follow_speed(px/초)로 따라가다, 끝 leap_lock초는 멈춘 뒤
 ## 그 자리에 나타나며 내려친다. 숨은 동안은 맞지 않는다. JUMP = 뛰어오름, BURROW = 땅에 숨음 (그림자 모양만 다름).
