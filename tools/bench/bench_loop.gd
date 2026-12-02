@@ -55,6 +55,7 @@ func _run() -> void:
 			_stage = stage
 			var started := Time.get_unix_time_from_system()
 			var r: Dictionary = await _one(st, StageSim.hero_of(st), 11 + 12 * round_i, miss)
+			await _wait(2)  # 끝난 그 프레임(마무리·쓰러짐)까지 FrameLog가 적은 뒤 (process_frame은 노드 _process보다 먼저 온다)
 			var kept := _keep_log(n, started, r)
 			print("[bench] run %d %s → %s" % [n, kept, VsTally.line("game", stage, miss, 11 + 12 * round_i, r)])
 	var done := FileAccess.open(OUT.path_join("done"), FileAccess.WRITE)

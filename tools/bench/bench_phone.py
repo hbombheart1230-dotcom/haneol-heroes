@@ -50,7 +50,12 @@ def patch_presets(text: str) -> str:
 
 def build(a) -> None:
     files = {ROOT / "project.godot": patch_project, ROOT / "export_presets.cfg": patch_presets}
+    # 지난 build가 중간에 죽어 바꾼 채 남은 것을 '원본'으로 삼지 않게
+    if subprocess.run(["git", "-C", str(ROOT), "diff", "--quiet", "HEAD", "--", *map(str, files)]).returncode != 0:
+        raise SystemExit("project.godot·export_presets.cfg에 바꾼 것이 있음: git diff로 확인하고 되돌린 뒤 다시")
     saved = {p: p.read_bytes() for p in files}
+    shutil.rmtree(ROOT / ".godot" / "exported", ignore_errors=True)  # 낡은 내보내기 캐시
+    APK.unlink(missing_ok=True)
     APK.parent.mkdir(parents=True, exist_ok=True)
     try:
         for p, patch in files.items():
@@ -119,32 +124,41 @@ def run(a) -> None:
         print(adb.run("install", "-r", str(APK)).strip())  # uninstall은 하지 않는다
     cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\n"
     adb.run("shell", "am", "force-stop", BENCH_PKG)
-    adb.run("shell", f"run-as {BENCH_PKG} sh -c 'mkdir -p files/bench && rm -f files/bench/done && cat > files/bench.cfg'",
+    # 측정용 앱 안의 지난 기록을 먼저 지운다 (앱이 켜지다 죽어도 지난 것을 이번 것으로 꺼내지 않게)
+    adb.run("shell", f"run-as {BENCH_PKG} sh -c 'rm -rf files/bench && mkdir -p files/bench && cat > files/bench.cfg'",
             data=cfg.encode())
     out = Path(a.out or ROOT / "build" / "bench" / time.strftime("run_%m%d_%H%M"))
     out.mkdir(parents=True, exist_ok=True)
     adb.run("shell", "input", "keyevent", "KEYCODE_WAKEUP", check=False)
     adb.run("logcat", "-c", check=False)
-    adb.run("shell", "monkey", "-p", BENCH_PKG, "-c", "android.intent.category.LAUNCHER", "1")
+    activity = adb.run("shell", "cmd", "package", "resolve-activity", "--brief", BENCH_PKG).split()[-1]
+    adb.run("shell", "am", "start", "-n", activity)
     heat = ["unix,temp_c,status,max_mhz"]
     total = len(a.stages.split(",")) * a.runs
-    deadline = time.time() + total * (a.limit + 60) + 120
+    deadline = time.time() + total * (a.limit + 90) + 180
     gone = 0
+    why = "시간이 다 됨 (화면이 잠겼는지, logcat.txt 확인)"
     while time.time() < deadline:
         time.sleep(a.every)
+        if adb.run("get-state", check=False).strip() != "device":
+            print("폰 연결이 끊김: 다시 이어지길 기다림")
+            continue
         s = sample_heat(adb)
         heat.append(",".join(s[k] for k in ("unix", "temp_c", "status", "max_mhz")))
         (out / "heat.csv").write_text("\n".join(heat) + "\n", encoding="utf-8")
         if "done" in adb.run("exec-out", "run-as", BENCH_PKG, "ls", "files/bench", check=False).split():
+            why = ""
             break
         gone = gone + 1 if not adb.run("shell", "pidof", BENCH_PKG, check=False).strip() else 0
         if gone >= 2:
-            print("앱이 꺼졌음: 지금까지 것을 꺼냅니다 (logcat.txt 확인)")
+            why = "앱이 꺼졌음 (logcat.txt 확인)"
             break
+    if why:
+        print(why + ": 지금까지 것을 꺼냅니다")
     log = adb.run("logcat", "-d", "-s", "godot:V", "AndroidRuntime:E", check=False)
     (out / "logcat.txt").write_text(log, encoding="utf-8")
     names = pull(adb, BENCH_PKG, "files/bench", out)
-    adb.run("shell", "am", "force-stop", BENCH_PKG)
+    adb.run("shell", "am", "force-stop", BENCH_PKG, check=False)
     print(f"{len(names)}/{total}판 꺼냄 → {out}")
     report_dir(out, out / "report.md")
 
