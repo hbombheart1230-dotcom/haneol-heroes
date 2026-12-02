@@ -24,6 +24,9 @@ static func report(sim: RunSim, stage: String) -> void:
 				for t in e.active_traits(sp.difficulty_level, 99, sp.difficulty_mode):
 					traits.append("%s:%s" % [e.id, t.id])
 	var ts := load("res://data/ui/tell_show.tres") as TellShowData
+	var cam := sim.player.get_node_or_null("Camera2D") as Camera2D
+	print("[sweep-view] %s: viewport %s, camera %s, world %s" % [stage, str(sim.player.get_viewport_rect().size), str(cam != null),
+		str(sim.player.get_viewport_rect().size / cam.zoom) if cam else "-"])
 	print("[sweep-cfg] %s level %d hero %s: smarts %d, spawner mode %d level %d, mid traits %d, boss patterns %d→%d phases %d→%d, follow %s, tell mode %d, traits %s" % [
 		stage, sim.level, sim.player.hero.id, sim.smarts(), sp.difficulty_mode, sp.difficulty_level,
 		sp.mid_traits.count if sp.mid_traits else 0,
