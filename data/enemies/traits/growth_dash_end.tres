@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"growth_dash_end"
+kind = 5
+label = "끝 자리 내려치기"
+min_level = 2
+dash_end_range = 420.0

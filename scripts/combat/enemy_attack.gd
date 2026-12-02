@@ -81,6 +81,9 @@ var walkup_slam: bool = false
 var walkup_px: float = 0.0
 ## 나온 뒤 첫 예고는 일제 사격 박자를 기다리지 않는다 (EnemyAIData.volley_first_free). 한 번 쓰면 꺼진다.
 var first_shot_free: bool = false
+## 늦게 치기 (성질 LATE_STRIKE, GrowthCounters가 넣는다): 예고가 다 찬 뒤 이만큼(초) 숨을 고르고 친다. 0 = 바로.
+var late_hold: float = 0.0
+var _holding: bool = false
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -118,6 +121,12 @@ func is_shoot() -> bool:
 
 
 ## 다음 공격까지 남은 대기(쿨다운·멈춤) 초.
+## 쉬는 중이면 남은 쉬는 시간을 wait초로 줄인다 (노려 쏘기, GrowthCounters).
+func hurry(wait: float) -> void:
+	if state == State.READY and _cooldown > wait:
+		_cooldown = wait
+
+
 func cooldown_left() -> float:
 	return maxf(_cooldown, hold_left)
 
@@ -150,6 +159,8 @@ func is_flashing(flash_time: float) -> bool:
 
 ## 0~1 예고 진행률 (예고 중이 아니면 0).
 func windup_ratio() -> float:
+	if state == State.WINDUP and _holding:
+		return 1.0
 	return clampf(1.0 - _timer / maxf(_windup_total, 0.001), 0.0, 1.0) if state == State.WINDUP else 0.0
 
 
@@ -211,6 +222,10 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			if not is_shoot():
 				_check_escape(player)
 			_timer -= delta
+			if _timer <= 0.0 and late_hold > 0.0 and not _holding and not is_shoot():  # 늦게 치기: 고리가 다 찬 채 한 박자 (끝 번쩍임이 한 번 더)
+				_holding = true
+				_timer = late_hold
+				return Result.NONE
 			if _timer <= 0.0:
 				var r := Result.FIRED if is_shoot() else strike(player)
 				_end_windup()
@@ -368,5 +383,6 @@ func cancel() -> void:
 
 
 func _end_windup() -> void:
+	_holding = false
 	if state == State.WINDUP:
 		active_windups = maxi(active_windups - 1, 0)

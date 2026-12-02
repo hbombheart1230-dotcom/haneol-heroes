@@ -8,6 +8,10 @@ enum Kind {
 	SCATTER,  ## 흩어짐 (졸병): 영웅 발밑에 4타 마무리 고리가 뜨면 갈라져 물러난다.
 	SHIELD_FRONT,  ## 방패막이 (중갑): 철포병이 겨누는 동안 그 앞으로 나와 선다.
 	FLANK,  ## 에돌기 (졸병·들쥐): 멀 땐 옆으로 비껴 다가와 한쪽에서만 몰리지 않는다.
+	LATE_STRIKE,  ## 늦게 치기 (정예): 예고가 다 찬 뒤 한 박자 숨 고르고 친다 — 빨라진 칼·충전으로 고리 차자마자 받아치는 버릇에 맞섬.
+	PUNISH_CHARGE,  ## 노려 쏘기 (쏘는 졸병): 영웅이 기를 모으면 쉬는 시간을 줄여 바로 겨눈다 — 서서 모으기에 맞섬.
+	DASH_END,  ## 끝 자리 내려치기 (중갑): 긴 내닫기가 시작되면 도착 자리에 내려치기 예고 — 긴 내닫기에 맞섬.
+	GUARD_BREAK,  ## 잔매 (졸병): 영웅에게 막기 고리가 있으면 짧은 두 번 찌르기로 바꿔 친다 — 막기 고리 개수에 맞섬.
 }
 
 @export var id: StringName = &""
@@ -43,3 +47,12 @@ enum Kind {
 @export var flank_range: float = 160.0
 ## 비껴가는 각도(도). 마리마다 ±로 갈린다.
 @export var flank_deg: float = 35.0
+@export_group("성장 맞서기 (GrowthCounters)")
+## 늦게 치기: 다 찬 뒤 숨 고르는 시간(초).
+@export var late_hold: float = 0.3
+## 노려 쏘기: 영웅이 모으는 동안 남은 쉬는 시간을 이 초로 줄인다.
+@export var punish_wait: float = 0.25
+## 끝 자리 내려치기: 도착 자리가 이 거리(px) 안이고 쉬는 중이 아니면 그 자리에 예고 (자기 공격이 내려치기일 때만).
+@export var dash_end_range: float = 420.0
+## 잔매: 영웅에게 막기 고리가 있을 때 쓰는 공격 (이어치기로 두 번). 고리가 없으면 원래 공격으로 돌아간다.
+@export var jab: EnemyAttackData

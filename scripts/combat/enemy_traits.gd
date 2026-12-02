@@ -51,6 +51,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 			EnemyTraitData.Kind.FLANK:
 				var to2 := e.target.global_position - e.global_position
 				out = flank_dir(out, to2.length(), t, 1.0 if e._seed_id() % 2 == 0 else -1.0)
+			EnemyTraitData.Kind.LATE_STRIKE, EnemyTraitData.Kind.PUNISH_CHARGE, EnemyTraitData.Kind.DASH_END, EnemyTraitData.Kind.GUARD_BREAK:
+				GrowthCounters.tick(e, t)  # 영웅 성장에 맞서는 버릇 (움직임은 그대로)
 			EnemyTraitData.Kind.SHIELD_FRONT:
 				var ally := _aiming_ally(e, t)
 				if ally:

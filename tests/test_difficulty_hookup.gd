@@ -100,7 +100,7 @@ func test_hell_run_turns_everything_on() -> void:
 	var e := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2.ZERO)
 	assert_int(e.difficulty_level).is_equal(s)
 	assert_int(e.difficulty_mode).is_equal(2)
-	assert_int(e.data.active_traits(e.difficulty_level).size()).is_equal(1)
+	assert_int(e.data.active_traits(e.difficulty_level).size()).is_equal(2)  # 흩어짐 + 잔매 (영웅 성장 맞서기)
 	var t := sp.spawn_one()  # 때맞춰 나오는 졸병 길에도 단계가 간다
 	assert_object(t).is_not_null()
 	assert_int(t.difficulty_level).is_equal(s)
