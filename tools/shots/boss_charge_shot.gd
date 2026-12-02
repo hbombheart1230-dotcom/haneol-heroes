@@ -44,6 +44,7 @@ func _run() -> void:
 	e.attack.data = pick
 	e.attack.state = EnemyAttack.State.READY
 	e.attack.begin_windup(e.global_position, player)
+	EnemyActions.on_windup(e)  # 게임처럼 예고 시작 처리 (솟기·뛰기 숨김, 함께 터질 표시)
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()
