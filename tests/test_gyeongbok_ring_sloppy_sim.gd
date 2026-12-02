@@ -8,7 +8,7 @@ extends GdUnitTestSuite
 
 const STAGE := "gyeongbokgung_1433"
 const SEEDS := [11, 23, 37]
-const MISS := BossSim.SLOPPY_MISS  # 서툰 사람 (예전 0.3, 2026-12-01 0.2)
+const MISS := BossSim.SLOPPY_MISS  # 서툰 사람 (기본 봇 0.3, 2026-12-02)
 static var SLOW: bool = OS.get_environment("HH_SLOW") == "1"
 
 

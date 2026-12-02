@@ -1,0 +1,83 @@
+class_name MissSweep
+extends RefCounted
+## 견딜 수 있는 빗나감률 (miss50, 메인 2026-12-02 "테스터: 완전 쉽다, 그냥 맞고 깬다"): 서툰 봇이 예고를 놓치는 몫을
+## 0·15·30·45·60%로 훑어 이김률이 50%가 되는 놓침률을 구한다. "사람이 얼마나 실수해도 깨나" 한 숫자.
+## 기본 균형 봇 (잘하는 봇 + 판 안 성장, RunSim.DEFAULT_GROW·SimSkilled.on), 자기 전장 한 칸 (원정 아님), LadderRun.run 재사용.
+## 전장마다 스위트 하나 (tests/test_miss_sweep_*_sim.gd): 놓침 점마다 시험 하나, 마지막 시험이 [miss50] 줄을 낸다.
+## HH_SWEEP_LEVEL=0/1/2(보통·어려움·지옥)일 때만 돈다 (비어 있으면 바로 끝 — 전체 시험에서 무겁지 않게). 클라우드 전용.
+## HH_SWEEP_SEEDS=n: 점마다 씨앗 수 (기본 8). 한 프로세스 72판은 클라우드에서 끊겼다 (LadderRun) — 5점 × 8 = 40판.
+
+const POINTS: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.6]
+const LEVEL_NAMES := ["normal", "hard", "hell"]
+
+static var level: int = int(OS.get_environment("HH_SWEEP_LEVEL")) if OS.get_environment("HH_SWEEP_LEVEL") != "" else -1
+static var seed_count: int = int(OS.get_environment("HH_SWEEP_SEEDS")) if OS.get_environment("HH_SWEEP_SEEDS") != "" else 8
+## HH_SWEEP_SEED_FROM=n: 씨앗을 n번째부터 (한산은 한 프로세스 40판에서 종료 143 — 4판씩 두 번 나눠 돌린다).
+static var seed_from: int = int(OS.get_environment("HH_SWEEP_SEED_FROM")) if OS.get_environment("HH_SWEEP_SEED_FROM") != "" else 0
+## 전장 id → 놓침 점 → 이김률 (같은 프로세스의 시험끼리 모은다).
+static var rates := {}
+## 기본은 표시도 보는 봇 (SimDodge.LEARNED). HH_LEARNED=0이면 예고 원만 보는 예전 봇 (메인 2026-12-02, 보스 세션: 경복궁이
+## 무력화 뒤 놓침 0%에도 1/8 — 돌진 옆 띠 등 표시를 안 봐서).
+static var learned: bool = OS.get_environment("HH_LEARNED") != "0"
+
+
+## 스위트가 끝나면 봇을 기본값으로 (다른 sim에 표시 보는 봇이 남지 않게).
+static func restore() -> void:
+	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") == "1"
+
+
+static func on() -> bool:
+	return level >= 0
+
+
+## 놓침 점 하나: 씨앗 seed_count판, 이김률을 rates에 넣고 [miss-sweep] 줄.
+static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
+	if not on():
+		return
+	LadderRun.STAGE = stage
+	SimDodge.LEARNED = learned  # 표시(BossMark)도 보는 봇 (사람은 표시를 본다, 메인 2026-12-02)
+	var wins := 0
+	var died: Array = []
+	var taken := 0
+	for s in LadderRun.ALL_SEEDS.slice(seed_from, seed_from + seed_count):
+		var r: Dictionary = await LadderRun.run(suite, s, miss, level, false, 0, false)
+		wins += 1 if r["won"] else 0
+		taken += LadderRun.taken(r)
+		print("[miss-run] %s miss %.0f%% seed %d: %s total %.0fs, mem %.0f MB" % [stage, miss * 100.0, s,  # 한산 종료 143 추적
+			"WIN" if r["won"] else "LOSE", float(r.get("total", 0.0)), OS.get_static_memory_usage() / 1048576.0])
+		if str(r["died_in"]) != "":
+			died.append(str(r["died_in"]))
+	if not rates.has(stage):
+		rates[stage] = {}
+	rates[stage][miss] = float(wins) / seed_count
+	print("[miss-sweep] %s %s miss %.0f%%: wins %d/%d, taken avg %d, died %s" % [stage, LEVEL_NAMES[level], miss * 100.0, wins,
+		seed_count, taken / seed_count, str(died)])
+
+
+## 이김률 곡선 (놓침 점 순서) → 50% 아래로 처음 내려가는 두 점 사이 선형 보간. 순수 (시험: test_miss_sweep).
+## 돌려줌: {"miss50": 0~0.6, 또는 -1 (0%에서도 50% 아래 = 벽), 또는 2 (마지막 점에서도 50% 이상 = 실수해도 깸), "text"}.
+static func threshold(points: Array, win_rates: Array) -> Dictionary:
+	if win_rates.is_empty() or float(win_rates[0]) < 0.5:
+		return {"miss50": -1.0, "text": "wall (0%에서도 이김 50% 아래)"}
+	for i in range(1, win_rates.size()):
+		var a := float(win_rates[i - 1])
+		var b := float(win_rates[i])
+		if b < 0.5:
+			var m := lerpf(float(points[i - 1]), float(points[i]), (a - 0.5) / (a - b))
+			return {"miss50": m, "text": "%.0f%%" % (m * 100.0)}
+	return {"miss50": 2.0, "text": ">%.0f%% (다 놓쳐도 깸)" % (float(points[-1]) * 100.0)}
+
+
+## 마지막 시험: [miss50] 줄 (전장, 난이도, 문턱, 곡선).
+static func report(stage: String) -> void:
+	if not on():
+		print("[miss-sweep] HH_SWEEP_LEVEL 없음 — 건너뜀")
+		return
+	var got: Dictionary = rates.get(stage, {})
+	var wr: Array = []
+	var curve: PackedStringArray = []
+	for p in POINTS:
+		wr.append(got.get(p, 0.0))
+		curve.append("%.0f:%.0f%%" % [p * 100.0, float(got.get(p, 0.0)) * 100.0])
+	print("[miss50] %s %s: %s | curve %s | seeds %d from %d, %s bot%s, grow %s" % [stage, LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
+		", ".join(curve), seed_count, seed_from, "skilled" if SimSkilled.on else "plain", " learned" if learned else "", str(LadderRun.GROW)])
