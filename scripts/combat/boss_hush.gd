@@ -23,6 +23,37 @@ static func gate(e: Enemy, data: BossHushData = DATA) -> bool:
 	return k > 0.0
 
 
+## 멈춘 적이 서서 기다릴 거리 (영웅까지, px). 멈추지 않았거나 keep_off 0이면 0.
+## 공격 닿는 거리 안쪽으로 잡아 풀리면 바로 칠 수 있다. 접촉 감지 원은 영웅 ContactSensor (없으면 SENSOR_R).
+static func keep_dist(e: Enemy, data: BossHushData = DATA) -> float:
+	if data == null or data.keep_off <= 0.0 or not e.has_meta(HUSHED) or not holds(e, data):
+		return 0.0
+	var d := _sensor_r(e.target as Player) + _body_r(e) + data.keep_off
+	if e.attack and e.attack.data:
+		d = minf(d, e.attack.data.trigger_range - 4.0)
+	return d
+
+
+const SENSOR_R := 30.0
+
+
+static func _sensor_r(p: Player) -> float:
+	if p == null or p.contact_sensor == null:
+		return SENSOR_R
+	for c in p.contact_sensor.get_children():
+		var cs := c as CollisionShape2D
+		if cs and cs.shape is CircleShape2D:
+			return (cs.shape as CircleShape2D).radius * absf(cs.global_scale.x)
+	return SENSOR_R
+
+
+static func _body_r(e: Enemy) -> float:
+	var cs := e.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if cs and cs.shape is CircleShape2D:
+		return (cs.shape as CircleShape2D).radius * absf(cs.global_scale.x)
+	return e.body_radius * e.size_mult
+
+
 ## 적 e가 지금 새 공격을 시작하면 안 되는가.
 static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
 	if data == null or not data.enabled or not is_instance_valid(e) or e.data == null or e.data.is_boss:

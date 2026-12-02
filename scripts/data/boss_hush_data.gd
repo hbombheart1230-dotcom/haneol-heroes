@@ -14,3 +14,6 @@ extends Resource
 @export var include_trash: bool = true
 ## 멈췄던 적이 풀릴 때 한꺼번에 덤비지 않게 0~이만큼(초) 사이로 흩어 시작한다 (풀린 그 순간 몰림 = 큰 한 방 피한 뒤 반격 틈을 덮음).
 @export var release_spread: float = 1.2
+## 멈춘 동안 근접 적은 영웅 몸 닿는 거리(접촉 감지 원 + 적 몸)에서 이만큼(px) 바깥에 서서 기다린다 (0 = 끔, 그대로 다가옴).
+## 멈춘 적이 공격 대신 계속 걸어와 둘러싸 부딪히던 것 (단계 3 한산 세로 씨앗 12: 접촉 피해 60 → 246, 9/12).
+@export var keep_off: float = 0.0
