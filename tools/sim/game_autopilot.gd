@@ -72,7 +72,7 @@ func _run() -> void:
 	var misses: Array = plan().get("miss", _list("HH_AP_MISS", [0.0, 0.2]))
 	var st := load("res://data/stages/%s.tres" % _stage) as StageTheme
 	var hero := StageSim.hero_of(st)
-	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s" % [_stage, hero.get_file(), K, str(seeds), str(misses)])
+	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s" % [_stage, hero.get_file(), K, str(seeds), str(misses), plan().get("difficulty", "normal")])
 	for m in misses:
 		for s in seeds:
 			var t0 := Time.get_ticks_msec()
@@ -94,7 +94,8 @@ func _settings(hero_path: String) -> void:
 	GameSettings.hero_id = StringName(hero_path.get_file().get_basename())
 	GameSettings.stage_id = StringName(_stage)
 	GameSettings.stage_picked = true
-	GameSettings.difficulty_id = &"normal"
+	GameSettings.difficulty_id = StringName(plan().get("difficulty", "normal"))  # 어려움·지옥은 아래 all_open으로 연다
+	DifficultyList.get_default().all_open = true  # 시험 판만: 깬 전장 없이도 고른 난이도 (게임 값 파일은 안 바꿈)
 	GameSettings.want_stage_list = false
 	GameSettings.story_enabled = false
 	GameSettings.tutorial_enabled = false

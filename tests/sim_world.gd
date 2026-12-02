@@ -3,6 +3,9 @@ extends RefCounted
 ## BossSim 손으로 굴리는 세계 한 틱 (BossSim에서 나눔, 동작 같음): 기술 박자 타격·소환물, 영웅 탄, 적·예고·화살과 접촉 피해.
 ## BossSim._tick_rakes·_tick_shots·_tick_world가 한 줄로 부른다.
 
+## 견주기용 (시뮬 점검 2026-12-02): HH_SIM_OLD=1이면 점검 전 시뮬 그대로 (장판 안 돎·지운 노드 남음·트윈 안 돎·접촉 거리 body_radius×size_mult).
+static var OLD: bool = OS.get_environment("HH_SIM_OLD") == "1"
+
 
 ## 기술 박자 타격 한 틱 (WaveRake): 손으로 굴리는 동안 물리 틱이 돌지 않아, 예전엔 첫 타 뒤 타들이 시뮬에서 빠졌다.
 static func tick_rakes(s: BossSim) -> void:
@@ -52,7 +55,7 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 			if dv:
 				dv.tick(BossSim.DT)
 			key = ("boss_" if e == s.boss else "minion_") + str(kind)
-		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime or c is GroundPatch:  # 함께 터질 표시·세운 것 수명·바닥 장판(느려짐)도 판 틱으로
+		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime or (c is GroundPatch and not OLD):  # 함께 터질 표시·세운 것 수명·바닥 장판(느려짐)도 판 틱으로
 			c._physics_process(BossSim.DT)
 		elif c is EnemyArrow:
 			if (c as EnemyArrow).step(BossSim.DT):
@@ -77,6 +80,8 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 ## 게임의 접촉 감지: 영웅 ContactSensor(30) 원이 적 몸 충돌 원(enemy.tscn CollisionShape2D, 늘 16 — 크기 배율은 그림만 키운다)과 겹침.
 ## 시뮬 점검 2026-12-02: 전엔 body_radius × size_mult (대장 38 → 접촉 68px, 게임 46px)라 시뮬이 더 많이 맞았다.
 static func body_r(e: Enemy) -> float:
+	if OLD:
+		return e.body_radius * e.size_mult
 	var cs := e.get_node_or_null("CollisionShape2D") as CollisionShape2D
 	var c := cs.shape as CircleShape2D if cs else null
 	return c.radius * absf(cs.global_scale.x) if c else e.body_radius * e.size_mult
@@ -86,7 +91,7 @@ static func body_r(e: Enemy) -> float:
 ## (자동 공격이 유령을 겨눔, 세울 수 상한에 유령이 셈, 시체 몸이 다른 적을 막음). 게임처럼 틱 끝에 지운다. 트윈(돌진 내딛기 0.15초 등)도
 ## 프레임 끝에 한 걸음 — 예전엔 돌지 않아 돌진하는 적이 제자리에서 '돌진 중'으로 남았다.
 static func flush(s: BossSim) -> void:
-	if not is_instance_valid(s.spawner):
+	if OLD or not is_instance_valid(s.spawner):
 		return
 	for c in s.spawner.get_children():
 		if c.is_queued_for_deletion():
