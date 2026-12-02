@@ -31,6 +31,8 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	mat.set_shader_parameter("dissolve_from", feel.decal_dissolve_from)
 	mat.set_shader_parameter("edge_ink", feel.decal_edge_ink)
 	mat.set_shader_parameter("noise_uv", feel.decal_noise_uv)
+	mat.set_shader_parameter("ramp_tex", VfxRamp.atlas())  # 영웅 색 띠 (SkillVfxData.ramp가 있는 그림만)
+	mat.set_shader_parameter("ramp_flash", VfxRamp.flash_strength())  # 안 다: 띠 그림이 나올 때 번쩍
 	material = mat
 	_glow = Node2D.new()
 	_glow.show_behind_parent = true
@@ -104,7 +106,8 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 		_items.append({"data": d, "pos": pos, "rot": base_rot + feel.decal_layer_turn * i,
 			"spin": d.decal_spin * (1.0 if i % 2 == 0 else -1.0), "size": size * pow(feel.decal_layer_shrink, i),
 			"t": 0.0, "life": d.decal_time * float(pl["time"]), "bright": bright, "grow": pl["grow"],
-			"glow_k": pl["glow_k"], "glow": d.glow_for(level) * float(pl["light"]) if i == 0 else 0.0})
+			"glow_k": pl["glow_k"], "glow": d.glow_for(level) * float(pl["light"]) if i == 0 else 0.0,
+			"shape": float(pl["light"]) if i == 0 else 0.0})  # 안 다 모양 빛: 첫 겹에만, 화면 덮기 빛 상한(light) 따라
 	if d.ring_for(level):
 		if pl.get("exact", false):  # 판정 끝에 고정한 그림: 금빛 고리도 칠해진 둘레 그대로 (커지지도 눌리지도 않음)
 			_rings.append({"pos": pos, "r": size * d.art_fill * 0.5, "t": 0.0, "life": feel.flourish_ring_time, "exact": true})
@@ -223,6 +226,20 @@ func _draw_strip(s: Dictionary) -> void:
 
 
 func _draw_glow() -> void:
+	for it in _items:  # 안 다: 그림 모양대로 번지는 빛 (먼저 한꺼번에 — 같은 그림끼리 묶이게, 둥근 빛과 번갈지 않게)
+		var d: SkillVfxData = it["data"]
+		var sk := float(it.get("shape", 0.0))
+		if d.ramp == null or d.ramp.shape_glow <= 0.0 or sk <= 0.0:
+			continue
+		var tex := d.decal_at(float(it["t"]))
+		if tex == null:
+			continue
+		var sh := _shape(it)
+		var gs := sh.y * 1.08
+		_glow.draw_set_transform(it["pos"], float(it["rot"]), Vector2.ONE)
+		_glow.draw_texture_rect(tex, Rect2(-Vector2.ONE * gs * 0.5, Vector2.ONE * gs), false,
+			Color(d.ramp.shape_glow_color, minf(d.ramp.shape_glow * sk * sh.z, 1.0)))
+	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var dot := VfxTextures.get_texture(SkillVfxData.Shape.DOT)
 	for it in _items:
 		var g := float(it["glow"])
