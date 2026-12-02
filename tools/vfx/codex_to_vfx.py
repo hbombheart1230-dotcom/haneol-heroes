@@ -23,7 +23,7 @@ DST = os.path.join(ROOT, "assets/vfx")
 ## 결과 이름: (원본 이름, 크기, 맞춤)
 JOBS = {
     "brush_splat": ("splat", (256, 256), "fit"),
-    "brush_ring": ("ring", (256, 256), "fit"),
+    # brush_ring: 코덱스 고리는 게임 크기에서 매끈한 원으로 읽혀 (그림 검사 12-02) 빼 둠 — 거친 엔소로 다시 그릴 것
     "ink_wash": ("wash", (128, 128), "fit"),
     "ink_wash_rect": ("wash_rect", (256, 64), "stretch"),
     "ink_streak": ("streak", (256, 32), "stretch"),
