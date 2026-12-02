@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/hansan_pool.tres" id="draw_pool"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -203,6 +204,12 @@ cooldown = 1.8
 recovery = 0.9
 bypass_cap = true
 
+[sub_resource type="Resource" id="Hook_level"]
+script = ExtResource("lvl")
+length_by_level = PackedFloat32Array(1, 1.17, 1.33)
+width_by_level = PackedFloat32Array(1, 1.29, 1.57)
+pull_by_level = PackedFloat32Array(1, 1.36, 1.73)
+
 [sub_resource type="Resource" id="Boss_hook_combo"]
 script = ExtResource("2_attack")
 kind = 5
@@ -220,6 +227,7 @@ follow_up = SubResource("Boss_hook_cut")
 follow_gap = 0.3
 pull_distance = 220.0
 pull_time = 0.3
+level_up = SubResource("Hook_level")
 
 [sub_resource type="Resource" id="Boss_hook"]
 script = ExtResource("2_attack")
@@ -236,6 +244,7 @@ bypass_cap = true
 min_range = 280.0
 pull_distance = 220.0
 pull_time = 0.3
+level_up = SubResource("Hook_level")
 
 [sub_resource type="Resource" id="Boss_far_charge_combo"]
 script = ExtResource("2_attack")

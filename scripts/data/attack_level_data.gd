@@ -1,0 +1,27 @@
+class_name AttackLevelData
+extends Resource
+## 간판 기술의 어려움·지옥판 (EnemyAttackData.level_up, BossLevels가 우두머리 데이터 사본에 입힌다).
+## 배열 순번 = 난이도 (0 보통, 1 어려움, 2 지옥). 비거나 짧으면 1.0 (그대로). 사용자 2026-12-02:
+## "대시는 더 길고, 중력장은 더 크고, 독은 풀고, 무게추는 강력하고 빠르게" — 길이·크기·속도·수만 키운다.
+## 예고 시간(windup)은 여기서 건드리지 않는다 (예고 보이기는 TellShowData 몫, 반응 창 > 0 유지).
+## 피해도 건드리지 않는다 (큰 한 방 BigHitData 몫). 체력도 그대로.
+
+## 길이(돌진·띠·끌기 갈고리, trigger_range도 같이)·폭·반지름 배율.
+@export var length_by_level: PackedFloat32Array = PackedFloat32Array()
+@export var width_by_level: PackedFloat32Array = PackedFloat32Array()
+@export var radius_by_level: PackedFloat32Array = PackedFloat32Array()
+## 끌어옴·밀어냄 거리 배율.
+@export var pull_by_level: PackedFloat32Array = PackedFloat32Array()
+@export var push_by_level: PackedFloat32Array = PackedFloat32Array()
+## 돌진 걸리는 시간·이어치기 틈·회복 배율 (작을수록 빠름. 이어치기 틈은 규칙 0.3~0.7초를 BossLevels가 지킨다).
+@export var charge_time_by_level: PackedFloat32Array = PackedFloat32Array()
+@export var follow_gap_by_level: PackedFloat32Array = PackedFloat32Array()
+@export var recovery_by_level: PackedFloat32Array = PackedFloat32Array()
+## 난이도별로 바꿔 까는 장판 (독·불 바닥). 칸이 null이거나 없으면 원래 patch 그대로.
+@export var patch_by_level: Array[GroundPatchData] = []
+
+
+static func at(arr: PackedFloat32Array, level: int) -> float:
+	if level < 0 or arr.is_empty():
+		return 1.0
+	return arr[mini(level, arr.size() - 1)]
