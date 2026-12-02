@@ -96,3 +96,27 @@ func test_radius_limits_and_off_switch() -> void:
 	d.enabled = false
 	assert_bool(BossHush.holds(far, d)).is_false()
 	b.attack.cancel()
+
+
+## 이미 시작한 묶음의 이어치기 다음 타는 붙잡지 않는다 (_chained).
+func test_chained_follow_up_is_not_held() -> void:
+	var u := _other(ELITE)
+	u.global_position = player.global_position + Vector2(40, 0)
+	var b := _boss_with(true)
+	u.attack.state = EnemyAttack.State.READY
+	u.attack._chained = true
+	u.attack._cooldown = 0.0
+	u.attack.hold_left = 0.0
+	u.attack.tick(0.016, u.global_position, player)
+	assert_int(u.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	b.attack.cancel()
+
+
+## 잔챙이 빼기 (include_trash = false): 정예는 멈추고 잔챙이는 아님.
+func test_trash_can_be_left_out() -> void:
+	var b := _boss_with(true)
+	var d := BossHushData.new()
+	d.include_trash = false
+	assert_bool(BossHush.holds(_other(ELITE), d)).is_true()
+	assert_bool(BossHush.holds(_other(TRASH), d)).is_false()
+	b.attack.cancel()

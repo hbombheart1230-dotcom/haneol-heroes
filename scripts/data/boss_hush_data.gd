@@ -7,7 +7,8 @@ extends Resource
 @export var enabled: bool = true
 ## 우두머리에게서 이 거리(px) 안의 적만 멈춘다. 0이면 전장 전체.
 @export var radius: float = 0.0
-## 큰 한 방을 친 뒤에도 이만큼(초) 더 멈춘다 (0 = 칠 때까지).
+## 큰 한 방을 친 뒤에도 이만큼(초) 더 멈춘다 (0 = 칠 때까지). 우두머리 회복(recovery)이 끝나면 그 전에도 풀린다
+## (회복 끝 = 다음 공격 고름이라 큰 한 방이 아님) — 회복보다 길게 잡아도 회복까지만 (독립 검토 5ee7ab11).
 @export var tail: float = 0.0
 ## 잔챙이(우두머리·중간·정예 아닌 적)도 멈추나. 거짓이면 중간 우두머리·정예만.
 @export var include_trash: bool = true
