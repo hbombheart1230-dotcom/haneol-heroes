@@ -99,6 +99,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 지금 있는 시체·방울·조각 수 (FrameLog).
+func record_count() -> int:
+	return _corpses.size() + _drops.size() + _bits.size()
+
+
 ## 시간 진행 (테스트에서 직접 부른다). 배열을 새로 만들지 않고 제자리에서 지운다 (모바일 GC 부담 줄이기).
 func step(delta: float) -> void:
 	var i := _corpses.size() - 1
