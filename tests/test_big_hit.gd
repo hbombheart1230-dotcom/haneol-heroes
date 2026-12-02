@@ -62,7 +62,7 @@ func test_big_boss_attack_by_difficulty() -> void:
 	var low := _attack(EnemyAttackData.Kind.CHARGE, 20)
 	var top := _attack(EnemyAttackData.Kind.SLAM, 32)
 	var e := _boss(0)
-	for row in [[0, 30, 40], [1, 45, 55], [2, 65, 80]]:
+	for row in [[0, 25, 33], [1, 45, 55], [2, 65, 80]]:  # 체력 100 영웅 (보통 25~33%, 12-03)
 		sp.difficulty_mode = row[0]  # 맞는 순간 생성기 난이도를 읽는다
 		assert_int(BigHit.damage(e, low, player)).override_failure_message("mode %d low" % row[0]).is_equal(row[1])
 		assert_int(BigHit.damage(e, top, player)).override_failure_message("mode %d top" % row[0]).is_equal(row[2])
@@ -104,4 +104,4 @@ func test_tier_scaling_does_not_cross_the_threshold() -> void:
 	assert_int(small.damage).is_greater_equal(20)  # 배율 뒤엔 문턱 위
 	assert_int(BigHit.damage(e, small, player)).is_equal(small.damage)  # 그래도 작은 공격
 	var big := curve._scaled_attack(_attack(EnemyAttackData.Kind.CHARGE, 20), 3)
-	assert_int(BigHit.damage(e, big, player)).is_equal(30)  # 띠 바닥 그대로 (배율 전 20)
+	assert_int(BigHit.damage(e, big, player)).is_equal(25)  # 띠 바닥 그대로 (배율 전 20, 보통 25%)
