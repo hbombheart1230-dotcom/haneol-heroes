@@ -65,6 +65,6 @@ func test_full_circle_cone_is_a_ring_and_fills() -> void:
 	var pts := TelegraphPaint._cone_pts(210.0, deg_to_rad(180.0), 18.0)
 	assert_vector(pts[0]).is_equal(pts[pts.size() - 1])
 	for p in pts:
-		assert_float(p.length()).is_between(210.0 - TelegraphPaint.BAND_WOBBLE - 1.5, 210.0 + TelegraphPaint.BAND_WOBBLE + 0.01)
+		assert_float(p.length()).is_between(210.0 - TelegraphPaint.BAND_WOBBLE - 0.01, 210.0 + TelegraphPaint.BAND_WOBBLE + 0.01)
 	pts.remove_at(pts.size() - 1)
 	assert_int(Geometry2D.triangulate_polygon(pts).size()).is_greater(0)

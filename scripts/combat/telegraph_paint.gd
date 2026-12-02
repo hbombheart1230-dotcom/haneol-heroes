@@ -170,19 +170,22 @@ static func _band_pts(a: float, b: float, step: float) -> PackedVector2Array:
 ## 온 바퀴(회전 베기)는 옆변 없이 둥근 테만 — 겹친 옆변이 있으면 채움 삼각분할이 실패하고 살 하나가 그어진다.
 static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2Array:
 	var ring := half > PI - 0.01
-	var full := _sector(Vector2.ZERO, 0.0, half, radius)
-	if ring:
-		full.remove_at(0)  # 꼭지 없이 호만
+	var base: PackedVector2Array
+	if ring:  # 판정 원 위에 바로 촘촘히 (부채의 16마디를 그대로 쓰면 마디 가운데가 몇 px 안으로 들어간다)
+		var n := maxi(24, int(TAU * radius / (step * 0.75)))
+		for i in n + 1:
+			base.append(Vector2.from_angle(TAU * i / n) * radius)
 	else:
+		var full := _sector(Vector2.ZERO, 0.0, half, radius)
 		full.append(Vector2.ZERO)
-	var base := _dense(full, step * 0.75)
+		base = _dense(full, step * 0.75)
 	var spread := absf(sin(half))  # 두 옆변이 벌어진 정도 (온 바퀴면 0 = 옆변은 곧게)
 	var amp := minf(BAND_WOBBLE, radius * 0.12)
 	var out := PackedVector2Array()
 	for i in base.size():
 		var p := base[i]
 		var d := p.length()
-		var side := absf(absf(p.angle()) - half) < 0.001
+		var side := not ring and absf(absf(p.angle()) - half) < 0.001
 		var corner := d < 0.01 or (side and d > radius - 0.01)
 		if not corner:
 			var w := (_wave(i, radius + 3.0, 1.35) - 0.5) * 2.0
