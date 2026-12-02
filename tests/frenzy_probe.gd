@@ -8,15 +8,35 @@ extends RefCounted
 static var _last := {}
 ## 지금 큰 한 방을 겨누는 우두머리 → 그 big 칸 (예고 동안 새로 시작한 다른 예고를 센다, BossHush 전후 비교).
 static var _open := {}
+## 경우 기록 (메인 2026-12-02: 남은 겹침 까닭): 적 → 처음 본 판 시각, 예고 시작 시각.
+static var _born := {}
+static var _wind_at := {}
+
+
+static func _desc(e: Enemy, now: float, boss_t0: float, fr_at: float) -> String:
+	var a := e.attack
+	var kind: String = EnemyAttackData.Kind.keys()[a.data.kind] if a and a.data else "?"
+	var born: float = _born.get(e, -1.0)
+	return "%s/%s chained=%s volley=%s bypass=%s hushed=%s wind_age=%.2f born=%.1f%s dt_boss=%.2f" % [
+		e.data.id if e.data else &"?", kind, a._chained, a.data.volley if a.data else false, a.data.bypass_cap if a.data else false,
+		e.has_meta(&"boss_hushed"), now - float(_wind_at.get(e, now)), born,
+		(" after_frenzy" if fr_at >= 0.0 and born >= fr_at else ""), now - boss_t0]
 
 
 static func reset() -> void:
 	_last.clear()
 	_open.clear()
+	_born.clear()
+	_wind_at.clear()
 
 
 static func tick(boss: Enemy, list: Array, res: Dictionary) -> void:
 	var fr := is_instance_valid(boss) and BossFrenzy.on(boss)
+	var now := EnemyAttack.now_sec()
+	var fr_at: float = res.get("frenzy_at", -1.0)
+	for e: Enemy in list:
+		if is_instance_valid(e) and not _born.has(e):
+			_born[e] = now
 	for e: Enemy in list:
 		if not is_instance_valid(e) or e.attack == null:
 			continue
@@ -24,23 +44,34 @@ static func tick(boss: Enemy, list: Array, res: Dictionary) -> void:
 		var was: int = _last.get(e, -1)
 		_last[e] = st
 		var started := st == EnemyAttack.State.WINDUP and was != EnemyAttack.State.WINDUP
+		if started:
+			_wind_at[e] = now
 		if _open.has(e) and st != EnemyAttack.State.WINDUP:
 			_open.erase(e)
 		if not BigHit.applies_to(e):
 			if started:
 				for k in _open:
 					_open[k][4] += 1
+					print("[ov-case] new fr=%s %s" % [fr, _desc(e, now, float(_wind_at.get(k, now)), fr_at)])
 			continue
 		if started and not (e.data.is_boss and BigHit.is_big(e.attack.data)):
 			for k in _open:
 				if k != e:
 					_open[k][4] += 1
+					print("[ov-case] new fr=%s %s" % [fr, _desc(e, now, float(_wind_at.get(k, now)), fr_at)])
 		if started and BigHit.is_big(e.attack.data):
 			var tier := "boss" if e.data.is_boss else ("mid" if e.data.boss_feel else "elite")
 			var row := [fr, e.attack.data.windup, maxi(EnemyAttack.active_windups - 1, 0), tier, 0]
 			(res.get_or_add("big", []) as Array).append(row)
 			if e.data.is_boss:
 				_open[e] = row
+				var others := 0
+				for o: Enemy in list:
+					if is_instance_valid(o) and o != e and o.attack and o.attack.state == EnemyAttack.State.WINDUP:
+						others += 1
+						print("[ov-case] start fr=%s %s" % [fr, _desc(o, now, now, fr_at)])
+				if others != row[2]:
+					print("[ov-case] start-count fr=%s listed %d active_windups-1 %d" % [fr, others, row[2]])
 
 
 static func finish(boss: Enemy, list: Array, res: Dictionary, dead: bool) -> void:
@@ -54,3 +85,5 @@ static func finish(boss: Enemy, list: Array, res: Dictionary, dead: bool) -> voi
 		res["killer_big"] = big_now
 	_last.clear()
 	_open.clear()
+	_born.clear()
+	_wind_at.clear()
