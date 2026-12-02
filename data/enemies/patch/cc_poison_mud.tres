@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_patch")
 radius = 100.0
-slow_mult = 0.45
+slow_mult = 0.7
 duration = 4.0
 cap = 2
 color = Color(0.22, 0.32, 0.12, 1)
