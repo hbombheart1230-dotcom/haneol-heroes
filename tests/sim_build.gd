@@ -55,6 +55,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.mid_traits = MidBossTraits.for_level(s.smarts())
 	if boss_data:
 		boss_data = BossDraw.apply(boss_data, sd, -1, s.smarts(), s.level)  # 보통은 그대로 (뽑기 0)
+		boss_data = BossLevels.apply(boss_data, maxi(s.level, 0))  # 간판 기술 난이도판 (게임 StageApply와 같게)
 		boss_data = with_frenzy(boss_data, OS.get_environment("HH_FRENZY"))
 		if OS.get_environment("HH_FLANKS") == "0" and boss_data.boss_feel and boss_data.boss_feel.lane_flanks:  # 빠질 길 막기 끄고 견주기
 			boss_data = boss_data.duplicate() as EnemyData
