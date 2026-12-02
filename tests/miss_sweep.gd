@@ -35,6 +35,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 	if not on():
 		return
 	LadderRun.STAGE = stage
+	_probe_env(stage)
 	SimDodge.LEARNED = learned  # 표시(BossMark)도 보는 봇 (사람은 표시를 본다, 메인 2026-12-02)
 	var wins := 0
 	var died: Array = []
@@ -43,8 +44,8 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 		var r: Dictionary = await LadderRun.run(suite, s, miss, level, false, 0, false)
 		wins += 1 if r["won"] else 0
 		taken += LadderRun.taken(r)
-		print("[miss-run] %s miss %.0f%% seed %d: %s total %.0fs, mem %.0f MB" % [stage, miss * 100.0, s,  # 한산 종료 143 추적
-			"WIN" if r["won"] else "LOSE", float(r.get("total", 0.0)), OS.get_static_memory_usage() / 1048576.0])
+		print("[miss-run] %s miss %.0f%% seed %d: %s total %.0fs, boss %.0fs, mem %.0f MB" % [stage, miss * 100.0, s,  # 한산 종료 143 추적
+			"WIN" if r["won"] else "LOSE", float(r.get("total", 0.0)), float(r.get("boss_time", 0.0)), OS.get_static_memory_usage() / 1048576.0])
 		if str(r["died_in"]) != "":
 			died.append(str(r["died_in"]))
 	if not rates.has(stage):
@@ -81,3 +82,14 @@ static func report(stage: String) -> void:
 		curve.append("%.0f:%.0f%%" % [p * 100.0, float(got.get(p, 0.0)) * 100.0])
 	print("[miss50] %s %s: %s | curve %s | seeds %d from %d, %s bot%s, grow %s" % [stage, LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
 		", ".join(curve), seed_count, seed_from, "skilled" if SimSkilled.on else "plain", " learned" if learned else "", str(LadderRun.GROW)])
+
+
+## 탐침 (probe/manchuria-normal만, 합치지 않음): 캐시 사본을 덮는다 — HH_BOSS_HP=우두머리 최대 체력,
+## HH_TRAIT_FROM=성질id.물결-성질id.물결 (보통 normal_from_wave).
+static func _probe_env(stage: String) -> void:
+	var st := load("res://data/stages/%s.tres" % stage) as StageTheme
+	if OS.get_environment("HH_BOSS_HP") != "" and st.boss:
+		st.boss.max_hp = int(OS.get_environment("HH_BOSS_HP"))
+	for pair in OS.get_environment("HH_TRAIT_FROM").split("-", false):
+		var kv := pair.split(".")
+		(load("res://data/enemies/traits/%s.tres" % kv[0]) as EnemyTraitData).normal_from_wave = int(kv[1])
