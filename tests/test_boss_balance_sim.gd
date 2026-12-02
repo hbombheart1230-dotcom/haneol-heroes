@@ -35,13 +35,17 @@ const PRE_MIN := 28.0
 const PRE_MAX := 40.0
 const FRENZY_MIN := 20.0
 const FRENZY_MAX := 36.0
-const WIN_MIN := 50.0
-const WIN_MAX := 75.0
-const SEED_MIN := 25.0
-const SEED_MAX := 90.0
+## 사용자 결정 2026-12-02 (아침 11번 '가'): 무력화·큰 한 방·긴 내닫기가 들어온 뒤 우두머리전이 길어진 것을 받아들여 넓힘 —
+## 평균 60~100초, 한 판 35~130초 (예전 50~75·25~90).
+const WIN_MIN := 60.0
+const WIN_MAX := 100.0
+const SEED_MIN := 35.0
+const SEED_MAX := 130.0
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
 ## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
-const SLOPPY_MIN_RATE := 0.9
+## 사용자 결정 2026-12-02 (아침 11번 '가'): 0.3 — 큰 한 방이 30% 놓치는 서툰 봇을 실제로 벌하게 되어 0.9가 맞지 않음
+## (보통 miss50이 한산 ~22%·경복궁 25%라 30% 놓침에서는 지는 판이 많은 것이 의도).
+const SLOPPY_MIN_RATE := 0.3
 
 
 func before() -> void:
@@ -70,6 +74,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 	var sim := BossSim.new(self)
 	sim.use_hero(path, c[0], c[1])
 	sim.hero_override = grown[0]
+	sim.start_hp_ratio = grown[2]  # 물결에서 깎인 채 우두머리에 (게임처럼, 시뮬 맞추기 #6)
 	var h: HeroData = grown[0]
 	if OS.get_environment("HH_PRINT_TAP") == "1":  # 보고용: 성장한 영웅의 1번 수치
 		var t := h.kit.tap
@@ -82,6 +87,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 		h = h.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 		h.kit.tap.set("damage", 0)
 		sim.hero_override = h
+	sim.on_stage(BOSS_STAGE[boss], h)  # 그 전장의 지도 칸·원정 덤 (게임과 같게, 시뮬 맞추기 #5)
 	await sim.setup(boss_for(BOSSES[boss], h, tier), s)
 	sim.miss_rate = miss
 	sim.use_charge = OS.get_environment("HH_USE_CHARGE") == "1"  # 보고용: 모으기도 쿨타임마다 쓴다

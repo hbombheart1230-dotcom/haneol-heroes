@@ -31,7 +31,8 @@ static func take(suite: Node, hero_id: String, s: int, at: At, stage_id: String 
 		print("[grown-picks] %s seed %d: %s" % [hero_id, s, str(sim.growth.picks)])
 	var h := sim.growth.build.hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 	_share_art(h, hero_id)
-	var out := [h, sim.growth.progress.level]
+	var hp := sim.player.health
+	var out := [h, sim.growth.progress.level, float(hp.current) / maxf(float(hp.max), 1.0)]  # 셋째: 그때 체력 비율 (BossSim.start_hp_ratio)
 	sim.free_all()
 	BossSim.reset_globals()
 	_cache[key] = out

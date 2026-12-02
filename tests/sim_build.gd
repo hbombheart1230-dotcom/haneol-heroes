@@ -27,6 +27,10 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.player.hero = yi
 	s.suite.add_child(s.player)
 	s.player.global_position = Vector2.ZERO
+	if s.hero_override:  # 판 안에서 자란 영웅 (GrownHeroes): 게임처럼 막기 마디(RunBuild.begin → PlayerGuard)와 물결에서 깎인 체력 — 시뮬 맞추기 #6
+		PlayerGuard.attach(s.player)
+		if s.start_hp_ratio < 1.0:
+			h.current = maxi(1, roundi(h.max * s.start_hp_ratio))
 	s.player.set_physics_process(false)
 	s.atk = AutoAttack.new()
 	s.atk.name = "AutoAttack"
@@ -73,7 +77,8 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 		var st := stage_of(boss_data)
 		if st:
 			s.spawner.set_meta(FrenzySummons.POOL, st.waves)
-			s.spawner.elite_data = st.elite  # 광폭 채우기 뒤 부르는 그 전장 정예 (난이도 성질은 spawn_elite가 mid_traits로)
+			s.spawner.elite_data = BossHpScale.for_hero(st.elite, yi) if st.elite else null  # 광폭 채우기 뒤 부르는 그 전장 정예 (난이도 성질은 spawn_elite가 mid_traits로)
+			s.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return BossHpScale.for_hero(e, yi)  # 게임 StageApply처럼 영웅 배율 (시뮬 맞추기 #4)
 	s.boss.global_position = boss_at
 
 

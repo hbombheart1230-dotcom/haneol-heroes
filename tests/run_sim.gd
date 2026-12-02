@@ -13,8 +13,6 @@ extends StageSim
 static var legacy_reach := false
 const REACH_IDS := ["chaser", "jurchen_soldier", "cc_mouse"]
 var _alive_t := 0.0
-## 판 안 성장 (레벨·패·기술 성장, tests/run_growth.gd). null이면 성장 없이.
-var growth: RunGrowth
 ## 물결별 받은 피해 ("w1"… "boss")와 그때 체력.
 var _by_wave := {}
 var _hp_prev := 0
@@ -44,9 +42,9 @@ var _crowd_n := 0
 static var DEFAULT_GROW: bool = OS.get_environment("HH_GROW") != "0"
 
 
-## grow: null이면 DEFAULT_GROW, true·false면 그대로.
-func setup_run(st: StageTheme, s: int, caps: Array = [], grow: Variant = null) -> void:
-	var grows: bool = DEFAULT_GROW if grow == null else bool(grow)
+## p_grow: null이면 DEFAULT_GROW, true·false면 그대로.
+func setup_run(st: StageTheme, s: int, caps: Array = [], p_grow: Variant = null) -> void:
+	var grows: bool = DEFAULT_GROW if p_grow == null else bool(p_grow)
 	SimSkilled.counters = 0  # 반격 수는 판마다 (count()를 안 부르는 시험도)
 	var stage_copy := st
 	if not caps.is_empty():
@@ -66,10 +64,8 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: Variant = null) -
 			for e: EnemyData in w.enemies:
 				if REACH_IDS.has(String(e.id)) and e.attack:
 					e.attack.trigger_range = 130.0
+	grow = grows  # 판 안 성장 (StageSim.setup_stage가 RunGrowth를 붙인다)
 	await setup_stage(stage_copy, s)
-	if grows:
-		growth = RunGrowth.new()
-		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
 	_by_wave.clear()
 	_hp_prev = player.health.current
 	spawner.boss_data = BossDraw.apply(BossHpScale.for_hero(stage_copy.boss, player.hero), s, -1, smarts(), level)  # 게임 StageApply 차례 (보통은 그대로)
@@ -92,11 +88,6 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: Variant = null) -
 	_crowd_n = 0
 
 
-## 무대를 비우고 성장 판의 시계 고리를 푼다 (RunGrowth.end).
-func free_all() -> void:
-	if growth:
-		growth.end()
-	super.free_all()
 
 
 ## 많이 깬 영웅: 판 밖 성장 n (GrowthApply, 깬 전장 n개)과 난이도 단계 tier를 건다 (게임의 StageApply.difficulty와 같은 배율).

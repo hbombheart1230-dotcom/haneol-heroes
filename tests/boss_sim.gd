@@ -49,6 +49,18 @@ var map_step := 0
 var expedition := false
 
 
+## 원정 (게임 RunPick.is_expedition): 영웅 캠페인에 이 전장이 없다 (다른 영웅의 전장). 2026-12-02 시뮬 맞추기 #5.
+static func is_away(hero: HeroData, stage_id: StringName) -> bool:
+	return hero != null and hero.campaign != null and not hero.campaign.has(stage_id)
+
+
+## 게임처럼 그 전장의 지도 칸·원정을 넣는다 (setup 전에). 보스·중간 우두머리만 따로 세우는 시험용.
+func on_stage(stage_id: String, hero: HeroData) -> void:
+	var st := load("res://data/stages/%s.tres" % stage_id) as StageTheme
+	map_step = StageSim.map_step_of(st) if st else 0
+	expedition = expedition or is_away(hero, StringName(stage_id))
+
+
 func smarts() -> int:
 	var l := SmartsLadder.get_default()
 	return l.smarts(level, map_step, expedition) if l else level
@@ -64,6 +76,8 @@ var _missed := {}
 var hero_path := YI_PATH
 ## 있으면 hero_path 대신 이 영웅 데이터 (판 안에서 성장한 영웅 사본, tests/grown_heroes.gd).
 var hero_override: HeroData
+## 판 시작 체력 비율 (성장한 영웅 사본이 물결에서 깎인 채 우두머리·중간 우두머리에 들어가는 것, GrownHeroes가 준다). 1 = 가득.
+var start_hp_ratio := 1.0
 var want := 90.0
 var tap_range := 170.0
 ## true면 모으기 기술을 쿨타임마다 다 모아 우두머리 쪽으로 쓴다 (보고용, 기본은 탭만: 기존 균형 시험은 그대로).
