@@ -91,6 +91,8 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	for k in c._cd.keys():
 		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
 	c._counter_left = maxf(c._counter_left - delta, 0.0)
+	if player and c._counter_left <= 0.0:
+		player.last_evade_big = false  # 반격 시간이 닫히면 큰 회피 표시도 끝 (사임당 매화 회복 조건)
 	c.dash_auto.tick(c, delta)
 	if c.kit:
 		c.combo.tick(delta, c.kit.combo_window)
