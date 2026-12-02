@@ -165,15 +165,16 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## 종류별로 모아 그린다 (같은 그림이 이어져야 그리기 호출이 묶인다: 숫자와 튐이 번갈면 하나마다 호출).
-## 숫자·글자는 맨 위에, 테두리를 모두 그린 뒤 글씨 (글꼴 테두리 판과 글씨 판이 번갈지 않게).
-const DRAW_ORDER: Array[String] = ["ring", "ribbon", "slash", "fall", "bolt", "spark"]
+## 겹: 모양(고리·획·띠·낙하·번개)은 만든 차례 그대로 (밑칠 → 위 그림: 내닫기 먹 밑칠, 별자리 점) → 타격 튐 → 숫자·글자.
+## 튐과 숫자는 따로 모아야 그리기 호출이 묶인다 (번갈면 하나마다 호출). 숫자는 테두리를 모두 그린 뒤 글씨.
+static func layer_of(kind: String) -> int:
+	return 2 if kind == "number" else (1 if kind == "spark" else 0)
 
 
 func _draw() -> void:
-	for kind in DRAW_ORDER:
+	for layer in 2:
 		for f in _fx:
-			if f["kind"] == kind:
+			if layer_of(f["kind"]) == layer:
 				_draw_record(f)
 	if not numbers_hidden:
 		for outline in [true, false]:

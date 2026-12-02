@@ -50,6 +50,14 @@ func test_quad_line_and_circle_match_the_draw_calls_they_replace() -> void:
 	assert_int(b.points.size()).is_equal(InkBatch.SEGMENTS + 1)
 
 
+## 효과 층의 겹: 모양끼리는 만든 차례 그대로 (한 겹), 튐은 그 위, 숫자는 맨 위.
+func test_fx_layer_keeps_shapes_in_one_layer_under_sparks_and_numbers() -> void:
+	for kind in ["ring", "slash", "ribbon", "fall", "bolt"]:
+		assert_int(FxLayer.layer_of(kind)).is_equal(0)
+	assert_int(FxLayer.layer_of("spark")).is_equal(1)
+	assert_int(FxLayer.layer_of("number")).is_equal(2)
+
+
 ## stamp = draw_set_transform + draw_texture_rect: 돌린 자리의 네 점, 음수 높이는 자리 그대로 그림만 위아래 뒤집음.
 func test_stamp_matches_transformed_texture_rect() -> void:
 	var b := InkBatch.new()
