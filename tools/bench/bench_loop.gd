@@ -1,0 +1,89 @@
+class_name BenchLoop
+extends "res://tools/sim/game_autopilot.gd"
+## 폰 끊김 측정용 자동 플레이: 진짜 게임 판을 봇(game_autopilot)이 실제 속도로 쉬지 않고 이어서 한다 (발열·클럭 하강이 잡히게).
+## 측정용 앱(com.haneol.heroes.bench, tools/bench/bench_phone.py build)의 main_loop_type으로만 쓴다. 게임에는 들어가지 않는다.
+## 설정: user://bench.cfg (줄마다 key=value) 또는 PC에서 `-- key=value`:
+##   stages=hansan_1592,manchuria_395  difficulty=normal|hard|hell  runs=3 (전장 묶음을 몇 번)  limit=420 (판 최대 초)  miss=0.0
+## 판마다 FrameLog 파일을 user://bench/NN_<전장>_<난이도>.csv로 옮겨 적고, 끝나면 user://bench/done을 만든다.
+
+const CFG := "user://bench.cfg"
+const OUT := "user://bench"
+const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
+	"runs": "1", "limit": "420", "miss": "0.0"}
+
+var _cfg: Dictionary = {}
+
+
+static func parse_cfg(text: String, args: PackedStringArray = []) -> Dictionary:
+	var out := DEFAULTS.duplicate()
+	var lines := text.split("\n")
+	lines.append_array(args)  # PC에서 준 값이 파일보다 먼저
+	for line in lines:
+		var kv := line.strip_edges().split("=")
+		if kv.size() == 2 and out.has(kv[0]) and kv[1] != "":
+			out[kv[0]] = kv[1]
+	return out
+
+
+func plan() -> Dictionary:
+	return {"difficulty": _cfg.get("difficulty", "normal")}
+
+
+func _initialize() -> void:
+	_cfg = parse_cfg(FileAccess.get_file_as_string(CFG), OS.get_cmdline_user_args())
+	K = 1  # 실제 속도 (프레임 시간이 뜻이 있게)
+	_limit = float(_cfg["limit"])
+	_run()
+
+
+func _run() -> void:
+	await _wait(10)  # 처음에 붙는 장면이 선 뒤
+	DirAccess.make_dir_recursive_absolute(OUT)
+	for old in DirAccess.get_files_at(OUT):
+		DirAccess.remove_absolute(OUT.path_join(old))
+	var stages: PackedStringArray = String(_cfg["stages"]).split(",", false)
+	var miss := float(_cfg["miss"])
+	var n := 0
+	print("[bench] start %s" % str(_cfg))
+	for round_i in maxi(int(_cfg["runs"]), 1):
+		for stage in stages:
+			var st := load("res://data/stages/%s.tres" % stage) as StageTheme
+			if st == null:
+				print("[bench] 없는 전장: %s" % stage)
+				continue
+			n += 1
+			_stage = stage
+			var started := Time.get_unix_time_from_system()
+			var r: Dictionary = await _one(st, StageSim.hero_of(st), 11 + 12 * round_i, miss)
+			await _wait(2)  # 끝난 그 프레임(마무리·쓰러짐)까지 FrameLog가 적은 뒤 (process_frame은 노드 _process보다 먼저 온다)
+			var kept := _keep_log(n, started, r)
+			print("[bench] run %d %s → %s" % [n, kept, VsTally.line("game", stage, miss, 11 + 12 * round_i, r)])
+	var done := FileAccess.open(OUT.path_join("done"), FileAccess.WRITE)
+	done.store_string(str(n))
+	done.close()
+	print("[bench] done %d" % n)
+	if current_scene:  # 장면을 먼저 내리고 끝낸다 (game_autopilot과 같이: 그대로 quit하면 double free)
+		current_scene.queue_free()
+	_clocks()
+	await _wait(5)
+	if OS.get_name() != "Android":  # 폰에서는 끝내지 않는다: PC가 done을 보고 force-stop (끝날 때 double free면 폰에 '중지됨' 창이 뜬다)
+		quit(0)
+
+
+## 이 판의 FrameLog 파일을 판 이름으로 옮겨 적는다 (FrameLog는 최근 것만 남기므로). 반환: 파일 이름 ("" = 기록 없음).
+func _keep_log(n: int, started: float, r: Dictionary) -> String:
+	var log := current_scene.get_node_or_null("FrameLog") as FrameLog if current_scene else null
+	if log == null:
+		return ""
+	log.write()  # 시간 초과로 끝난 판도 남게
+	if log.path == "":
+		return ""
+	var name := "%02d_%s_%s.csv" % [n, _stage, _cfg["difficulty"]]
+	var f := FileAccess.open(OUT.path_join(name), FileAccess.WRITE)
+	if f == null:
+		return ""
+	f.store_string("# bench start_unix=%d end_unix=%d stage=%s run=%d end=%s\n" % [int(started),
+		int(Time.get_unix_time_from_system()), _stage, n, r.get("result", "?")])
+	f.store_string(FileAccess.get_file_as_string(log.path))
+	f.close()
+	return name
