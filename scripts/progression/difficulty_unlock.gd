@@ -53,6 +53,8 @@ static func is_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress
 	var l := list if list else DifficultyList.get_default()
 	if (l and l.all_open) or e.opens_after_level < 0:
 		return true
+	if FullUnlock.difficulty_locked(e.level):
+		return false  # 사야 열림 (전체판)
 	if hero == null:
 		return false
 	var slots := built_slots(owner, progress)
