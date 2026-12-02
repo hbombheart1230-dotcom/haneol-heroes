@@ -252,8 +252,13 @@ func _check_escape(player: Player) -> void:
 	var inside := contains(player.global_position)
 	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))) 			and not _into_block(player):
 		_evaded = true
-		player.register_evade()
+		player.register_evade(is_big_hit())
 	_was_inside = inside
+
+
+## 지금 공격이 큰 한 방인지 (큰 한 방이 걸리는 적의 큰 공격). 피하면 Player.register_evade(true).
+func is_big_hit() -> bool:
+	return hit_damage.is_valid() and BigHit.is_big(data)
 
 
 ## 지금 공격이 영웅에게 줄 피해 (큰 한 방이면 최대 체력 대비, BigHit — 떨어진 자리 BossMark도 같은 값).
@@ -269,10 +274,10 @@ func strike(player: Player) -> Result:
 		return Result.EVADED
 	var inside := contains(player.global_position)
 	if inside and player.is_dashing():
-		player.register_evade()
+		player.register_evade(is_big_hit())
 		return Result.EVADED
 	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()) and not _into_block(player):
-		player.register_evade()
+		player.register_evade(is_big_hit())
 		return Result.EVADED
 	if inside:
 		return Result.HIT if player.apply_hit(damage_for(player)) else Result.MISSED

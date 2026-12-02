@@ -16,6 +16,10 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	for c in s.suite.get_children():
 		s._kept[c] = true
 	var yi := s.hero_override if s.hero_override else ResourceLoader.load(s.hero_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	if OS.get_environment("HH_HERO_HP") != "":  # 탐침 (probe/manchuria-normal만, 합치지 않음): 영웅 최대 체력 덮기
+		yi.max_hp = int(OS.get_environment("HH_HERO_HP"))
+	if OS.get_environment("HH_SWING_GUARD") == "0":  # 탐침: 휘두르는 동안 받는 피해 줄임 끔
+		yi.swing_guard = null
 	s.player = Player.new()
 	var h := Health.new()
 	h.name = "Health"
