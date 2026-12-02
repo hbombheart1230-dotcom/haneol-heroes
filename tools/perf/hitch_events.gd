@@ -8,6 +8,7 @@ extends SceneTree
 ##   F <프레임> <ms> draw <그리기 호출> prim <도형 수> nodes <노드 수> add <새 노드> rem <지운 노드> proc <ms> phys <ms> ev <사건;...>
 ##   사건: L:<경로> = 판 시작 때 없던 자원을 새로 불러옴 (load), S:<셰이더 또는 혼합> = 처음 쓰이는 셰이더·혼합 방식 (짐작: 파이프라인 첫 컴파일)
 ##   EVENT_PHASE <이름> <프레임>: 물결·우두머리 등 장면 표시
+##   --speed=<배>: 한 판을 빨리 (Engine.time_scale; 사건 세기용이라 ms는 의미 없음. 클라우드에서 우두머리까지 닿게 3~4)
 ##   --attr=<호출 수>: 그리기 호출이 그 수 이상인 프레임에서 트리를 멈추고 묶음(위 자식·효과 층·클래스)을 하나씩 숨겨 어느 묶음이 몇 호출을 내는지 ATTR 줄로 (최대 4번)
 ## 분석: python tools/perf/hitch_events_report.py <로그>
 
@@ -33,6 +34,7 @@ func _run() -> void:
 	var hero := StringName(pos[1] if pos.size() > 1 else "yi_sun_sin")
 	var mass_every := _opt(args, "--mass=", 12.0)
 	var attr_thr := int(_opt(args, "--attr=", 0.0))
+	var speed := _opt(args, "--speed=", 1.0)
 	var last_attr := -9999
 	var attr_n := 0
 	var max_sec := _opt(args, "--max=", 420.0)
@@ -68,6 +70,7 @@ func _run() -> void:
 	_snapshot_cache()  # 여기까지 불러온 것은 기준선, 그 뒤 새로 불러오는 것이 '판 안 load'
 	_scan_materials()
 	print("EVENT_PHASE fight_start %d paths %d shaders %d" % [_frame_no, _paths.size(), _seen_shader.size()])
+	Engine.time_scale = speed
 	var tap := 0.0
 	var skill := 0.0
 	var si := 0
