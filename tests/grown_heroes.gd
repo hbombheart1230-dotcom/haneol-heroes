@@ -31,7 +31,13 @@ static func take(suite: Node, hero_id: String, s: int, at: At, stage_id: String 
 		print("[grown-picks] %s seed %d: %s" % [hero_id, s, str(sim.growth.picks)])
 	var h := sim.growth.build.hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 	_share_art(h, hero_id)
-	var out := [h, sim.growth.progress.level]
+	var hp := sim.player.health
+	var ratio := float(hp.current) / maxf(float(hp.max), 1.0)
+	if sim.player.is_dead() or hp.current <= 0:  # 게임에선 물결에서 죽으면 판이 끝나 우두머리전이 없다: 체력 1로 시작해 지는 판을
+		# 우두머리 탓으로 세지 않게 가득 찬 채로 (예전처럼) 재고, 그 사실을 줄로 남긴다 (독립 검토 be41498c).
+		print("[grown-died] %s seed %d at %s: died in waves, boss fight measured from full hp" % [hero_id, s, stage])
+		ratio = 1.0
+	var out := [h, sim.growth.progress.level, ratio]  # 셋째: 그때 체력 비율 (BossSim.start_hp_ratio)
 	sim.free_all()
 	BossSim.reset_globals()
 	_cache[key] = out
