@@ -39,9 +39,24 @@ func test_walks_out_of_slime_after_reaction() -> void:
 	assert_bool(f.escape(p, 0.1)).is_false()
 	assert_bool(f.escape(p, 0.1)).is_true()  # 0.3초 > 0.25초
 	assert_float(p.move_input.x).is_greater(0.9)  # 가장 가까운 밖 = 오른쪽
-	p.global_position = Vector2(200, 0)
-	assert_bool(f.escape(p, 0.1)).is_false()  # 밖이면 반응을 처음부터
+	assert_vector(f.target).is_equal(Vector2(160, 0))  # 가장자리(120) + MARGIN 40
+	p.global_position = Vector2(160, 0)
+	assert_bool(f.escape(p, 0.1)).is_true()  # 나온 뒤 버티기 (곧장 다시 들어가지 않게)
+	assert_vector(p.move_input).is_equal(Vector2.ZERO)
+	assert_bool(f.escape(p, 0.5)).is_true()
+	assert_bool(f.escape(p, 0.1)).is_false()  # 버티기 끝
 	assert_float(f.inside).is_equal(0.0)
+	g.remove_from_group(GroundPatch.GROUP)
+
+
+func test_exit_stays_inside_the_arena() -> void:
+	var g := _patch(Vector2.ZERO, 110.0)
+	var p := _player(Vector2(40, 0))
+	p.arena_rect = Rect2(-300, -300, 400, 600)  # 오른쪽 x 100에서 막힘
+	var f := SimFloor.new()
+	assert_bool(f.escape(p, 0.3)).is_true()
+	assert_float(absf(p.move_input.x)).is_less(0.5)  # 벽 쪽(오른쪽)이 아니라 위·아래로
+	assert_bool(p.arena_rect.has_point(f.target)).is_true()
 	g.remove_from_group(GroundPatch.GROUP)
 
 

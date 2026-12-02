@@ -161,6 +161,8 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 	var tap_t := 0.0
 	var stall := 0.0
 	var ctr := SimCounters.new()  # B6 칸: 제어 시간, 처치 사이 최장
+	floor_bot.reset()
+	var walks0 := floor_bot.walks
 	while _t - t0 < limit and not player.is_dead() and not spawner.boss_spawned_once and not stop_now:
 		_t += DT
 		Engine.time_scale = 1.0
@@ -201,6 +203,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
+	res["floor_walks"] = floor_bot.walks - walks0  # 장판에서 걸어 나간·버틴 틱 (SimFloor)
 	charge.stop(self)
 	res["boss"] = spawner.boss_spawned_once
 	res["lost"] = player.is_dead()
