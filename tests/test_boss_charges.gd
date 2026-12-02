@@ -20,6 +20,10 @@ func before_test() -> void:
 	player.set_physics_process(false)
 
 
+func after_test() -> void:
+	EnemyAttack.active_windups = 0  # 예고 수 (정적) — 끝내지 않은 예고가 다음 시험에 남지 않게
+
+
 func _all_attacks(d: EnemyData) -> Array:
 	var out: Array = []
 	var lists: Array = [d.patterns]
@@ -73,6 +77,16 @@ func test_chained_charge_turns_at_most_the_limit() -> void:
 	player.global_position = Vector2(300, 0)  # 영웅은 오른쪽으로 90° 옮김
 	assert_bool(a.begin_windup(Vector2.ZERO, player)).is_true()
 	assert_float(rad_to_deg(Vector2.DOWN.angle_to(a.aim_dir))).is_equal_approx(-30.0, 0.5)  # 30°만 꺾음
+	a._end_windup()
+	a.state = EnemyAttack.State.READY
+	a.data = first
+	a.last_charge_clipped = true  # 앞 돌진이 벽에 막힘 → 제한 없이 다시 겨눔
+	assert_bool(a.begin_windup(Vector2.ZERO, player)).is_true()
+	a._end_windup()
+	a.state = EnemyAttack.State.READY
+	a._next_pattern(0.0)
+	assert_bool(a.begin_windup(Vector2.ZERO, player)).is_true()
+	assert_vector(a.aim_dir).is_equal_approx(Vector2.RIGHT, Vector2(0.001, 0.001))
 
 
 ## 돌진 끝에서 늘 미끄러진다 (slide_px) — 맞았을 때도.

@@ -59,8 +59,12 @@ static func tick(e: Enemy, delta: float) -> void:
 		s._restore()
 		return
 	var p := e.target as Node2D
-	if p and a.windup_left() > a.data.leap_lock:
-		e.global_position = e.global_position.move_toward(p.global_position, a.data.leap_follow_speed * delta)
+	if a.windup_left() > a.data.leap_lock:  # 따라가는 동안
+		if p and e._stun_left <= 0.0 and not e.is_frozen():  # 기절·멈춤 중엔 그림자도 멈춤 (예고 시간도 멈추니, 독립 검토 40dc9dbb)
+			var next := e.global_position.move_toward(p.global_position, a.data.leap_follow_speed * delta)
+			e.global_position = EnemyActions.charge_stop(e, next) if e.data and e.data.boss_feel else next  # 벽·장애물 앞에서 멈춤
+		a._evaded = false  # 피하기는 멈춘 뒤(leap_lock)부터: 일찍 빠져나가 '피함'이 굳던 것 (독립 검토 40dc9dbb)
+		a._was_inside = false
 	a.target_point = e.global_position  # 내려칠 자리 = 그림자 자리 (예고 고리도 따라감)
 	a.aim_origin = e.global_position
 
@@ -91,9 +95,22 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
 	var r := radius * (0.9 + 0.12 * k)
-	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 (먹 테두리 두 겹)
-		draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, Color(color, color.a * 0.9), 6.0)
-		draw_arc(Vector2.ZERO, r * 0.65, 0.0, TAU, 32, Color(color, color.a * 0.6), 4.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자
-	draw_circle(Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
+	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 — 끊긴 붓 획 셋 (온 고리는 매끈한 원으로 읽힘, 그림 검사 46850370632)
+		for i in 3:
+			var a0 := _t * 0.6 + i * TAU / 3.0 + 0.35 * sin(_t * 1.7 + i)
+			var rr := r * (0.82 + 0.1 * i)
+			var pts := PackedVector2Array()
+			for j in 7:
+				var a := a0 + TAU * 0.22 * j / 6.0
+				pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.55))  # 그림자처럼 납작하게
+			var th := 7.0 - i
+			var col := Color(color, color.a * (0.95 - 0.15 * i))
+			for j in range(1, pts.size()):  # 마디마다 붓 결 그림 (InkPaint.EDGE)
+				var d := pts[j] - pts[j - 1]
+				var w := th * (1.0 - 0.5 * float(j) / pts.size())  # 끝으로 갈수록 가늘게
+				draw_set_transform(pts[j - 1], d.angle(), Vector2.ONE)
+				draw_texture_rect(InkPaint.EDGE, Rect2(-d.length() * 0.12, -w * 0.5, d.length() * 1.24, w), false, col)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

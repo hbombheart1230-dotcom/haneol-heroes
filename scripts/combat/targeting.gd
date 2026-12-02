@@ -9,7 +9,7 @@ static func nearest(nodes: Array, from: Vector2, max_range: float) -> Node2D:
 	var best_d2 := max_range * max_range
 	for n in nodes:
 		var node := n as Node2D
-		if node == null or not is_instance_valid(node):
+		if node == null or not is_instance_valid(node) or (node is Enemy and EnemyLeap.is_hidden(node as Enemy)):  # 숨은 몸(솟기·뛰기)은 겨누지 않음
 			continue
 		var d2 := from.distance_squared_to(node.global_position)
 		if d2 <= best_d2:
@@ -37,7 +37,7 @@ static func assist_dir(nodes: Array, from: Vector2, facing: Vector2, cone_deg: f
 	var best_dot := cos_half
 	for n in nodes:
 		var node := n as Node2D
-		if node == null or not is_instance_valid(node):
+		if node == null or not is_instance_valid(node) or (node is Enemy and EnemyLeap.is_hidden(node as Enemy)):  # 숨은 몸(솟기·뛰기)은 겨누지 않음
 			continue
 		var off := node.global_position - from
 		var d := off.length()
@@ -64,7 +64,7 @@ static func in_arc(nodes: Array, from: Vector2, facing: Vector2, radius: float, 
 	var cos_half := -2.0 if arc_degrees >= 360.0 else cos(deg_to_rad(arc_degrees * 0.5))
 	for n in nodes:
 		var node := n as Node2D
-		if node == null or not is_instance_valid(node):
+		if node == null or not is_instance_valid(node) or (node is Enemy and EnemyLeap.is_hidden(node as Enemy)):  # 숨은 몸(솟기·뛰기)은 겨누지 않음
 			continue
 		var offset := node.global_position - from
 		var d := offset.length()
