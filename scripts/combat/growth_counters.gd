@@ -4,6 +4,9 @@ extends RefCounted
 ## 공격 중이 아닐 때 부른다. 체력·피해·예고 길이는 그대로 — 언제·어디를 치는지만 바뀐다. 켬은 성질 데이터(min_level·normal_from_wave).
 ## 판단은 순수 함수(want_*)로 나눠 시험에서 직접 부른다.
 
+## 끝 자리 내려치기: 긴 내닫기를 본 뒤 이 초 안에 내려앉았을 때만 친다.
+const LANDED_WINDOW := 0.3
+
 
 static func tick(e: Enemy, t: EnemyTraitData) -> void:
 	var p := e.target as Player
@@ -19,13 +22,16 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 		EnemyTraitData.Kind.DASH_END:  # 긴 내닫기가 내려앉은 자리에 바로 내려치기 (예측하지 않음: 내닫기는 겨눔 보정·첫 적에서 멈춤으로 휜다)
 			var c2 := p.get_node_or_null("SkillCaster") as SkillCaster
 			if c2 != null and p.is_dashing() and c2.dash_auto.walk.long_dash:
-				e.set_meta(&"long_dash_seen", true)
+				e.set_meta(&"long_dash_seen", EnemyAttack.now_sec())
 				return
-			if not e.get_meta(&"long_dash_seen", false) or p.is_dashing():
+			if not e.has_meta(&"long_dash_seen") or p.is_dashing():
 				return
+			var seen: float = e.get_meta(&"long_dash_seen")
 			e.remove_meta(&"long_dash_seen")
-			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range):
-				e.attack.begin_windup(e.global_position, p)  # 원은 영웅이 선 자리 (내려치기 기본)
+			if EnemyAttack.now_sec() - seen > LANDED_WINDOW:  # 바빴던 사이 내려앉은 건 늦게 치지 않는다
+				return
+			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range) and e.attack.begin_windup(e.global_position, p):
+				EnemyActions.on_windup(e)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
 		EnemyTraitData.Kind.GUARD_BREAK:
 			var g := p.get_node_or_null("Guard") as PlayerGuard
 			if not e.has_meta(&"base_attack"):  # 원래 공격 (움직임 버릇의 공격일 수도 있다, EnemySetup)

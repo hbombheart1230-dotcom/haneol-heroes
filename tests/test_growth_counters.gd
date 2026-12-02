@@ -56,6 +56,27 @@ func test_late_hold_skips_shots_and_zero_is_old() -> void:
 		assert_float(t).is_less(0.65)
 
 
+## 이어치기 다음 타는 숨 고르지 않는다 (콤보마다 한 박자씩 늘지 않게).
+func test_late_hold_only_first_hit_of_combo() -> void:
+	var p := _hero(Vector2(300, 0))
+	var first := _slam()
+	var second := _slam()
+	first.follow_up = second
+	first.follow_gap = 0.1
+	var a := EnemyAttack.new(first)
+	a.late_hold = 0.3
+	a.begin_windup(Vector2.ZERO, p)
+	var t := 0.0
+	var hits: Array[float] = []
+	while t < 3.0 and hits.size() < 2:
+		t += DT
+		if a.tick(DT, Vector2.ZERO, p) != EnemyAttack.Result.NONE:
+			hits.append(t)
+	assert_int(hits.size()).is_equal(2)
+	assert_float(hits[0]).is_between(0.88, 0.95)  # 첫 타: 0.6 + 0.3
+	assert_float(hits[1] - hits[0]).is_less(first.recovery + first.follow_gap + second.windup + 0.1)  # 둘째 타: 숨 고르기 없음
+
+
 ## 노려 쏘기: 쉬는 중일 때만 남은 쉬는 시간을 줄인다.
 func test_hurry_only_shortens_rest() -> void:
 	var a := EnemyAttack.new(_slam(), 2.0)

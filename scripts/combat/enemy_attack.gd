@@ -84,6 +84,8 @@ var first_shot_free: bool = false
 ## 늦게 치기 (성질 LATE_STRIKE, GrowthCounters가 넣는다): 예고가 다 찬 뒤 이만큼(초) 숨을 고르고 친다. 0 = 바로.
 var late_hold: float = 0.0
 var _holding: bool = false
+## 이번 예고가 이어치기 다음 타인지 (늦게 치기는 첫 타에만).
+var _chain_hit: bool = false
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -120,13 +122,13 @@ func is_shoot() -> bool:
 	return data.kind == EnemyAttackData.Kind.SHOOT
 
 
-## 다음 공격까지 남은 대기(쿨다운·멈춤) 초.
 ## 쉬는 중이면 남은 쉬는 시간을 wait초로 줄인다 (노려 쏘기, GrowthCounters).
 func hurry(wait: float) -> void:
 	if state == State.READY and _cooldown > wait:
 		_cooldown = wait
 
 
+## 다음 공격까지 남은 대기(쿨다운·멈춤) 초.
 func cooldown_left() -> float:
 	return maxf(_cooldown, hold_left)
 
@@ -169,6 +171,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if state != State.READY or player == null:
 		return false
 	state = State.WINDUP
+	_chain_hit = _chained
 	_chained = false
 	first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
 	if guard_next:
@@ -222,7 +225,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			if not is_shoot():
 				_check_escape(player)
 			_timer -= delta
-			if _timer <= 0.0 and late_hold > 0.0 and not _holding and not is_shoot():  # 늦게 치기: 고리가 다 찬 채 한 박자 (끝 번쩍임이 한 번 더)
+			if _timer <= 0.0 and late_hold > 0.0 and not _holding and not _chain_hit and not is_shoot():  # 늦게 치기: 고리가 다 찬 채 한 박자 (끝 번쩍임이 한 번 더)
 				_holding = true
 				_timer = late_hold
 				return Result.NONE
