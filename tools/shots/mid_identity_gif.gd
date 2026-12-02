@@ -1,10 +1,12 @@
 extends SceneTree
 ## 중간·정예 '한 수' 전후 gif (build/plan/boss_identity_options.md). 그 전장 실제 main 장면에 적 하나를 영웅 옆에 세우고
 ## 진짜 두뇌로 싸우게 둔 채 칸을 찍는다 (영웅은 죽지 않게 체력만 크게). frames_to_gif.py가 gif로.
-## godot --path . --resolution 720x1280 -s res://tools/shots/mid_identity_gif.gd -- <전장 id> <영웅 id> <적 .tres> <출력 폴더> [초=7] [tap]
+## godot --path . --resolution 720x1280 -s res://tools/shots/mid_identity_gif.gd -- <전장 id> <영웅 id> <적 .tres> <출력 폴더> [초=12] [tap]
 ## tap: 영웅이 50ms마다 평타 (방패에 막히는 '막힘' 글자를 보이려고). 표시: h = 영웅이 맞음.
 
-const CROP := Vector2i(560, 560)
+const CROP := Vector2i(720, 960)
+## gif 크기를 줄이려 절반으로 줄여 저장.
+const SCALE := 0.5
 
 var _hurt := 0
 
@@ -17,7 +19,7 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var stage := StringName(args[0])
 	var out: String = args[3]
-	var seconds := float(args[4]) if args.size() > 4 else 7.0
+	var seconds := float(args[4]) if args.size() > 4 else 12.0
 	var tap := args.size() > 5 and args[5] == "tap"
 	DirAccess.make_dir_recursive_absolute(out)
 	var main: Node = await ShotStage.open(self, stage, StringName(args[1]))
@@ -27,9 +29,9 @@ func _run() -> void:
 	ShotStage.move_hero(main, spot)
 	player.health.max = 999999
 	player.health.current = 999999
-	player.health.damaged.connect(func(_en: Node, _ty: int, _amount: int, _i: int, _m: float, _a: int) -> void: _hurt += 1)
+	player.hurt.connect(func(_amount: int) -> void: _hurt += 1)
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
-	var e := spawner.spawn_at(load(args[2]), spot + Vector2(160.0 if tap else 360.0, -40.0))
+	var e := spawner.spawn_at(load(args[2]), spot + Vector2(160.0 if tap else 260.0, -60.0))
 	e.target = player
 	var caster := player.get_node("SkillCaster") as SkillCaster
 	var shots: Array[Image] = []
@@ -58,6 +60,7 @@ func _grab() -> Image:
 	var img := root.get_texture().get_image()
 	var c := (img.get_size() / 2 - CROP / 2).clamp(Vector2i.ZERO, img.get_size() - CROP)
 	var r := img.get_region(Rect2i(c, CROP))
+	r.resize(int(CROP.x * SCALE), int(CROP.y * SCALE), Image.INTERPOLATE_BILINEAR)
 	r.convert(Image.FORMAT_RGBA8)
 	return r
 
