@@ -92,7 +92,7 @@ static func report(stage: String) -> void:
 ## HH_TRAIT_FROM=성질id.물결-성질id.물결 (보통 normal_from_wave).
 static func _probe_env(stage: String) -> void:
 	var st := load("res://data/stages/%s.tres" % stage) as StageTheme
-	_scale_damage(st)
+	# _scale_damage(st)  # 데이터 쪽 배율은 안 먹었음 — PlayerHurt.probe_mult로 바꿈
 	if OS.get_environment("HH_BOSS_HP") != "" and st.boss:
 		st.boss.max_hp = int(OS.get_environment("HH_BOSS_HP"))
 	for pair in OS.get_environment("HH_TRAIT_FROM").split("-", false):

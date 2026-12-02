@@ -20,7 +20,13 @@ static func hit(p: Player, amount: int, cause: StringName) -> bool:
 
 
 ## 피해 공통: 무적 + 주변 적 밀어내기 + 연출. cause = 맞은 원인(HitLog). 막기로 막았으면 false (빗나감, 제어 없음).
+## 탐침 (probe/c13-* 가지만, 합치지 않음): 큰 한 방(최대 체력 25% 이상)이 아닌 피해에 곱함. 1이면 그대로.
+static var probe_mult: float = float(OS.get_environment("HH_ENEMY_DMG")) if OS.get_environment("HH_ENEMY_DMG") != "" else 1.0
+
+
 static func take(p: Player, amount: int, cause: StringName) -> bool:
+	if probe_mult != 1.0 and amount < p.health.max * 0.25:
+		amount = roundi(amount * probe_mult)
 	if p.swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
 		amount = maxi(roundi(amount * p.hero.swing_guard.damage_taken_mult), 1)
 	amount = p.brace.apply(amount)
