@@ -12,8 +12,8 @@ on:
         required: false
         default: ""
       script:
-        description: "촬영 스크립트, 예: res://tools/shots/burst_strip.gd (tools/ 아래 .gd만)"
-        required: true
+        description: "촬영 스크립트, 예: res://tools/shots/burst_strip.gd (tools/ 아래 .gd만). check_paths만 쓸 땐 비움"
+        required: false
       args:
         description: "스크립트 인자 (공백으로 나눔, {OUT}=출력 폴더). 예: yi_sun_sin counter 0 {OUT}/a.png"
         required: false
@@ -38,6 +38,26 @@ on:
         description: "true면 촬영 로그(hitch_events.gd)를 분석해 판 안 load·셰이더 첫 사용·노드 churn·draw call 상한을 시험처럼 검사 (넘으면 실패)"
         type: boolean
         default: false
+      check:
+        description: "찍힌 그림을 Claude가 검사 (돈이 든다: 장당 약 0.01~0.05달러, run 0.5·달 15달러 상한)"
+        type: boolean
+        default: false
+      check_dry:
+        description: "검사를 연습으로 (API 호출 없음, 돈 0 — 흐름 확인용)"
+        type: boolean
+        default: false
+      check_paths:
+        description: "촬영 없이 ref 안에 이미 있는 그림만 검사 (공백으로 나눈 경로, 글자·숫자·_ . / - 만)"
+        required: false
+        default: ""
+      check_compare:
+        description: "전후 비교 그림이면 true (차이가 안 보이면 걸림)"
+        type: boolean
+        default: false
+      check_note:
+        description: "검사에 줄 한 줄 설명 (예: 기술 효과 전후)"
+        required: false
+        default: ""
       timeout_min:
         description: "촬영 제한 시간(분)"
         required: false
@@ -61,6 +81,7 @@ env:
 
 jobs:
   capture:
+    if: github.event_name == 'push' || inputs.check_paths == ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -177,3 +198,92 @@ jobs:
         run: |
           [ "${rc:-1}" = "0" ] || { echo "촬영 실패 (종료코드 ${rc:-?})"; exit 1; }
           [ "${hitch_rc:-0}" = "0" ] || { echo "끊김 사건 시험 실패 (상한 넘음)"; exit 1; }
+
+  # 검사: 스크립트는 이 워크플로의 커밋 것만 쓴다 (촬영하는 ref 코드가 키·쓰기 토큰에 닿지 않게).
+  check:
+    needs: capture
+    if: >-
+      always() && github.event_name == 'workflow_dispatch' &&
+      ((inputs.check && needs.capture.result == 'success') || inputs.check_paths != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write  # 장부 가지(ops/api-ledger)에 한 줄 더하기
+    env:
+      PATHS_IN: ${{ inputs.check_paths }}
+      NOTE_IN: ${{ inputs.check_note }}
+      COMPARE_IN: ${{ inputs.check_compare }}
+      DRY_IN: ${{ inputs.check_dry }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 입력 검사
+        shell: bash
+        run: |
+          python3 -c '
+          import os,re,sys
+          for p in os.environ["PATHS_IN"].split():
+              if not re.fullmatch(r"[A-Za-z0-9_./-]+", p) or ".." in p or p.startswith("/"): sys.exit("경로 거절: "+repr(p))'
+      - if: env.PATHS_IN != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          path: _ref
+          persist-credentials: false
+      - if: env.PATHS_IN == ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: capture
+          path: _shots
+      - name: 도구
+        run: pip install -q anthropic pillow
+      - name: 장부 읽기 (이번 달 누계)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q _ledger && cd _ledger
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin ops/api-ledger; then git checkout -q -b ops/api-ledger FETCH_HEAD
+          else git checkout -q --orphan ops/api-ledger; echo "date_utc,run_id,usd,images,who" > ledger.csv; fi
+          month=$(date -u +%Y-%m)
+          spent=$(awk -F, -v m="$month" 'index($1,m)==1{s+=$3} END{printf "%.6f", s}' ledger.csv)
+          echo "SPENT_MONTH=$spent" >> "$GITHUB_ENV"; echo "이번 달 누계 \$$spent"
+      - name: 그림 검사
+        shell: bash
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          mkdir -p check_out
+          targets=()
+          if [ -n "$PATHS_IN" ]; then for p in $PATHS_IN; do targets+=("_ref/$p"); done
+          else targets=(_shots); fi
+          extra=(); if [ "$COMPARE_IN" = "true" ]; then extra+=(--compare); fi
+          if [ "$DRY_IN" = "true" ]; then extra+=(--dry-run); fi
+          python3 tools/ci/image_check.py "${targets[@]}" --out check_out --spent-month "$SPENT_MONTH" --note "$NOTE_IN" "${extra[@]}"
+          cat check_out/image_check.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 장부에 적기
+        if: always()
+        shell: bash
+        run: |
+          [ -f check_out/cost.txt ] || exit 0
+          read -r usd n < check_out/cost.txt
+          [ "$n" = "0" ] && exit 0
+          cd _ledger
+          git config user.name "image-check"; git config user.email "image-check@users.noreply.github.com"
+          line="$(date -u +%Y-%m-%dT%H:%M:%SZ),${GITHUB_RUN_ID},${usd},${n},${GITHUB_ACTOR}"
+          for t in 1 2 3 4 5; do
+            if git fetch -q origin ops/api-ledger; then git reset -q --hard FETCH_HEAD; fi
+            echo "$line" >> ledger.csv
+            git add ledger.csv && git commit -qm "ledger: ${GITHUB_RUN_ID}"
+            git push -q origin ops/api-ledger && exit 0
+            sleep $((t * 5))
+          done
+          echo "장부 적기 실패"; exit 1
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image_check
+          path: check_out/
+          retention-days: 14
