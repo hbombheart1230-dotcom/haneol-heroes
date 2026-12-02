@@ -54,13 +54,17 @@ def main():
         print("프레임이 너무 적다")
         return 2
     loads = Counter()
+    background = Counter()
     shaders = Counter()
     by_phase = defaultdict(lambda: Counter())
     for f in frames:
         ph = phase_of(phases, f["i"])
         for e in f["ev"]:
             kind, _, name = e.partition(":")
-            (loads if kind == "L" else shaders)[name] += 1
+            if kind == "B":
+                background[name] += 1
+            else:
+                (loads if kind == "L" else shaders)[name] += 1
             by_phase[ph][kind] += 1
     print("\n## 판 안 불러오기 (load) — 목표 0: %d종" % len(loads))
     for k, v in loads.most_common(30):

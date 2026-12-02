@@ -6,7 +6,7 @@ extends SceneTree
 ## 결과 줄 (싸우기 시작한 뒤만 판 안 사건으로 센다):
 ##   HERO <영웅 id> STAGE <무대 id>
 ##   F <프레임> <ms> draw <그리기 호출> prim <도형 수> nodes <노드 수> add <새 노드> rem <지운 노드> proc <ms> phys <ms> ev <사건;...>
-##   사건: L:<경로> = 판 시작 때 없던 자원을 새로 불러옴 (load), S:<셰이더 또는 혼합> = 처음 쓰이는 셰이더·혼합 방식 (짐작: 파이프라인 첫 컴파일)
+##   사건: L:<경로> = 판 시작 때 없던 자원을 새로 불러옴 (load), B:<경로> = 뒤(스레드)에서 미리 읽은 것 (멈칫 아님, 상한에 안 센다), S:<셰이더 또는 혼합> = 처음 쓰이는 셰이더·혼합 방식 (짐작: 파이프라인 첫 컴파일)
 ##   EVENT_PHASE <이름> <프레임>: 물결·우두머리 등 장면 표시
 ##   --speed=<배>: 한 판을 빨리 (Engine.time_scale; 사건 세기용이라 ms는 의미 없음. 클라우드에서 우두머리까지 닿게 3~4)
 ##   --attr=<호출 수>: 그리기 호출이 그 수 이상인 프레임에서 트리를 멈추고 묶음(위 자식·효과 층·클래스)을 하나씩 숨겨 어느 묶음이 몇 호출을 내는지 ATTR 줄로 (최대 4번)
@@ -73,6 +73,7 @@ func _run() -> void:
 	Engine.time_scale = speed
 	var hops: Array = main.find_children("*", "Node", false, false).filter(func(n: Node) -> bool: return n is ZoneHop)
 	var zh: ZoneHop = hops.front() if not hops.is_empty() else null
+	_zh = zh
 	var zstate := -1
 	var await_t := 0.0
 	var dashed := false
@@ -147,6 +148,7 @@ func _run() -> void:
 
 
 var _frame_no := 0
+var _zh: ZoneHop
 const CLASSES := ["CPUParticles2D", "GPUParticles2D", "Line2D", "Polygon2D", "Label", "Sprite2D", "AnimatedSprite2D", "MeshInstance2D", "TextureRect", "Control"]
 
 
@@ -223,7 +225,8 @@ func _events() -> Array[String]:
 	var still: Array[String] = []
 	for p in _paths:
 		if ResourceLoader.has_cached(p):
-			out.append("L:" + p)
+			var bg: bool = (_zh != null and _zh.preload_tex.pending().has(p)) or EnemySprite3D.warmed().has(p)
+			out.append(("B:" if bg else "L:") + p)
 		else:
 			still.append(p)
 	if out.size() > 0:
