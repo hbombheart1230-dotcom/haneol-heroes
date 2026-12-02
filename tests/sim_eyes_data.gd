@@ -23,4 +23,6 @@ static func get_default() -> SimEyesData:
 		_cached = load(PATH) as SimEyesData
 		if _cached and OS.get_environment("HH_EYES") != "":
 			_cached.on = OS.get_environment("HH_EYES") == "1"
+		if _cached and OS.get_environment("HH_EYES_BODY") != "":  # 몸짓 알아챌 확률 덮기 (민감도 재기)
+			_cached.body_notice = float(OS.get_environment("HH_EYES_BODY"))
 	return _cached
