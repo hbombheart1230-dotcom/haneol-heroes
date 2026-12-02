@@ -42,6 +42,9 @@ func _run() -> void:
 		if tap and Time.get_ticks_msec() >= tap_next:
 			tap_next += 50
 			caster.combo_tap()
+		player.health.current = player.health.max  # 죽어 끝나는 화면 없이
+		if "progress" in main and main.progress:
+			main.progress.xp = 0  # 강화 고르기 창이 끼지 않게
 		await RenderingServer.frame_post_draw
 		shots.append(_grab())
 		lines.append("%d %s" % [Time.get_ticks_msec() - t0, "h" if _hurt > 0 else ""])
