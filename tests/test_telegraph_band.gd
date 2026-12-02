@@ -34,3 +34,27 @@ func test_fill_triangulates() -> void:
 	var pts := TelegraphPaint._band_pts(170.0, 25.0, 18.0)
 	pts.remove_at(pts.size() - 1)
 	assert_int(Geometry2D.triangulate_polygon(pts).size()).is_greater(0)
+
+
+## 부채도 같은 규칙: 판정 경계에서 BAND_WOBBLE px 안, 꼭짓점 셋 그대로, 닫혔고 삼각형으로 나뉜다 (좁은 부채 포함).
+func test_cone_edge_stays_within_the_judgement() -> void:
+	for dims in [[190.0, 0.87], [60.0, 0.15], [320.0, 1.57], [24.0, 0.5], [150.0, 2.4], [120.0, 3.0], [150.0, PI]]:
+		var r: float = dims[0]
+		var half: float = dims[1]
+		var pts := TelegraphPaint._cone_pts(r, half, 18.0)
+		var slack := TelegraphPaint.BAND_WOBBLE + 0.01
+		var full := TelegraphPaint._sector(Vector2.ZERO, 0.0, half, r)
+		full.append(Vector2.ZERO)
+		for p in pts:
+			var best := INF
+			for i in full.size() - 1:
+				best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, full[i], full[i + 1])))
+			assert_float(best).is_less_equal(slack)
+		for corner in [Vector2.ZERO, Vector2.from_angle(-half) * r, Vector2.from_angle(half) * r]:
+			var near := false
+			for p in pts:
+				near = near or p.distance_to(corner) < 0.01
+			assert_bool(near).override_failure_message("꼭짓점 %s 없음 (r=%s)" % [corner, r]).is_true()
+		var open := pts.duplicate()
+		open.remove_at(open.size() - 1)
+		assert_int(Geometry2D.triangulate_polygon(open).size()).override_failure_message("삼각분할 실패 r=%s half=%s" % [r, half]).is_greater(0)

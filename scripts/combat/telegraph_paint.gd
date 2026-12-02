@@ -3,7 +3,7 @@ extends RefCounted
 ## 적 근접 예고 영역 그리기 (EnemyArt.telegraph_part가 부른다): 원(SLAM·SHOCKWAVE)·부채(CONE)·띠(CHARGE·PULL·THRUST).
 ## 그림새는 TelegraphStyleData.look — (가) 지금 / (바) 먹 붓 테 + 먹 번짐 (테·채움 인주 비율은 값).
 ## 붓 테: 판정 경계를 따라 짧은 붓 획(InkPaint.EDGE 그림)을 이어 긋되 굵기가 들쭉날쭉하고 군데군데 끊긴다 (마른 붓).
-## 그 아래 한지색 밑획(어두운 바닥), 위에 가는 속심 — 속심이 가장 또렷한 선이고 판정 경계 위다 (보이는 가장자리 = 맞는 가장자리, 띠는 BAND_WOBBLE px 안에서 출렁).
+## 그 아래 한지색 밑획(어두운 바닥), 위에 가는 속심 — 속심이 가장 또렷한 선이고 판정 경계 위다 (보이는 가장자리 = 맞는 가장자리, 띠·부채는 BAND_WOBBLE px 안에서 출렁).
 ## 모양·크기는 공격 데이터 그대로. c는 적과 같은 좌표계. 채움(FILL)은 바닥, 테(RIM)는 TelegraphRim 층 (z 22).
 
 const SQUASH := 0.6  # 원 예고는 바닥 원근으로 납작 (Ink.blob·Ink.ring과 같게)
@@ -117,12 +117,9 @@ static func _fill(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, ang
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
-		var pts: PackedVector2Array
-		if kind == Rim.CONE:
-			pts = _sector(Vector2.ZERO, 0.0, b, a)
-		else:
-			pts = _band_pts(a, b, TelegraphStyleData.default().seg_px)
-			pts.remove_at(pts.size() - 1)  # 닫는 점은 첫 점과 같다 (채움 삼각분할용)
+		var step := TelegraphStyleData.default().seg_px
+		var pts := _cone_pts(a, b, step) if kind == Rim.CONE else _band_pts(a, b, step)
+		pts.remove_at(pts.size() - 1)  # 닫는 점은 첫 점과 같다 (채움 삼각분할용)
 		e = [pts, _grain_uvs(pts)]
 		_cache[key] = e
 	c.draw_set_transform(at, angle, scale)
@@ -141,9 +138,7 @@ static func _rim_pts(kind: Rim, a: float, b: float, s: TelegraphStyleData) -> Pa
 				pts.append(Vector2(cos(t), sin(t) * SQUASH) * a)
 			return pts
 		Rim.CONE:
-			var full := _sector(Vector2.ZERO, 0.0, b, a)
-			full.append(Vector2.ZERO)
-			return _dense(full, s.seg_px)
+			return _cone_pts(a, b, s.seg_px)
 		_:
 			return _band_pts(a, b, s.seg_px)
 
@@ -166,6 +161,30 @@ static func _band_pts(a: float, b: float, step: float) -> PackedVector2Array:
 				p.y += w
 			else:  # 두 끝: 앞뒤로
 				p.x += w
+		out.append(p)
+	return out
+
+
+## 부채의 붓 가장자리: 띠와 같은 출렁임. 두 옆변은 옆으로, 호는 안팎으로. 꼭짓점 셋은 판정 그대로.
+## 꼭지 가까이는 두 옆변이 서로 넘지 않게 출렁임을 줄인다.
+static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2Array:
+	var full := _sector(Vector2.ZERO, 0.0, half, radius)
+	full.append(Vector2.ZERO)
+	var base := _dense(full, step * 0.75)
+	var spread := absf(sin(half))  # 두 옆변이 벌어진 정도 (온 바퀴면 0 = 옆변은 곧게)
+	var amp := minf(BAND_WOBBLE, radius * 0.12)
+	var out := PackedVector2Array()
+	for i in base.size():
+		var p := base[i]
+		var d := p.length()
+		var side := absf(absf(p.angle()) - half) < 0.001
+		var corner := d < 0.01 or (side and d > radius - 0.01)
+		if not corner:
+			var w := (_wave(i, radius + 3.0, 1.35) - 0.5) * 2.0
+			if side:
+				p += p.orthogonal() / d * w * minf(amp, d * spread * 0.5)
+			else:
+				p += p / d * w * amp
 		out.append(p)
 	return out
 
