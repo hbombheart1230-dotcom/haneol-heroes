@@ -161,11 +161,18 @@ func test_boss_defers_big_tell_while_others_tell() -> void:
 	u.attack.state = EnemyAttack.State.READY
 	assert_bool(u.attack.begin_windup(u.global_position, player)).is_true()
 	assert_bool(BossHush.defer(b)).is_true()  # 미룸
-	_t += 0.3
-	assert_bool(BossHush.defer(b)).is_true()
-	_t += 0.25
+	for i in 5:  # 매 틱 확인 (0.06초 간격)
+		_t += 0.06
+		assert_bool(BossHush.defer(b)).is_true()
+	for i in 5:
+		_t += 0.06
+		BossHush.defer(b)
 	assert_bool(BossHush.defer(b)).is_false()  # 0.5초 넘음 → 그냥 시작
+	_t += 1.0  # 한동안 다른 문이 닫혀 확인이 끊김 → 다시 열리면 새로 0.5초까지 미룬다
+	assert_bool(BossHush.defer(b)).is_true()
 	u.attack.cancel()
+	_t += 0.06
+	assert_bool(BossHush.defer(b)).is_false()  # 다른 예고가 먼저 끝나면 바로 시작
 	EnemyAttack.clock = Callable()
 
 
