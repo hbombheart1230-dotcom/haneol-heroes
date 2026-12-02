@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"hansan_hell_flank"
+kind = 2
+label = "에돌기"
+hell_only = true
+flank_range = 160.0
+flank_deg = 40.0

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"manchuria_hell_scatter"
+kind = 0
+label = "흩어짐"
+hell_only = true
+trigger_radius = 220.0
+retreat_mix = 0.8
+split_side = 0.6
