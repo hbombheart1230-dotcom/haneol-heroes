@@ -3,7 +3,6 @@ extends SceneTree
 ## 칸 = 수명 흐름 (나옴 → 절정 → 사라짐), 같은 그림·같은 시각. 프레임마다 찍어 gif도 만든다 (가장자리 흐름이 보이게).
 ## godot --path . --resolution 1280x560 -s res://tools/shots/decal_layer_shot.gd -- <그림 SkillVfxData .tres> <출력 폴더> [칸 수=6]
 
-const TILE := 200.0
 const FLOOR := Color(0.13, 0.42, 0.47)  # 한산 바다 바닥 톤 (짐작값, 비교용)
 
 
@@ -19,8 +18,10 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var bg := ColorRect.new()
 	bg.color = FLOOR
-	bg.size = Vector2(1280, 560)
+	var vis := root.get_visible_rect().size  # 프로젝트 화면 늘이기 때문에 창 크기와 다르다
+	bg.size = vis
 	root.add_child(bg)
+	var tile := vis.x / n
 	var noise := NoiseTexture2D.new()
 	noise.noise = FastNoiseLite.new()
 	noise.seamless = true
@@ -35,8 +36,8 @@ func _run() -> void:
 			var s := Sprite2D.new()
 			s.texture = d.decal
 			s.material = mat
-			s.position = Vector2(110 + c * TILE, 140 + row * 280)
-			s.scale = Vector2.ONE * (TILE * 1.25 / maxf(d.decal.get_width(), 1.0))
+			s.position = Vector2(tile * (c + 0.5), vis.y * (0.27 + 0.48 * row))
+			s.scale = Vector2.ONE * (tile * 0.95 / maxf(d.decal.get_width(), 1.0))
 			root.add_child(s)
 			sprites.append(s)
 	var frames := 48
