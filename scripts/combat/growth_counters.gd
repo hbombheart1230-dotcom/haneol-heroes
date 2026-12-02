@@ -16,12 +16,16 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			var c := p.get_node_or_null("SkillCaster") as SkillCaster
 			if c and c.is_charging():
 				e.attack.hurry(t.punish_wait)
-		EnemyTraitData.Kind.DASH_END:
+		EnemyTraitData.Kind.DASH_END:  # 긴 내닫기가 내려앉은 자리에 바로 내려치기 (예측하지 않음: 내닫기는 겨눔 보정·첫 적에서 멈춤으로 휜다)
 			var c2 := p.get_node_or_null("SkillCaster") as SkillCaster
-			var long_dash := c2 != null and p.is_dashing() and c2.dash_auto.walk.long_dash
-			var end := p.dash_start_position() + p.get_dash_direction() * PlayerDash.reach_now(p)
-			if want_dash_end(e.attack, long_dash, e.global_position, end, t.dash_end_range) and e.attack.begin_windup(e.global_position, p):
-				e.attack.target_point = end  # 내려치기 원은 도착 자리에
+			if c2 != null and p.is_dashing() and c2.dash_auto.walk.long_dash:
+				e.set_meta(&"long_dash_seen", true)
+				return
+			if not e.get_meta(&"long_dash_seen", false) or p.is_dashing():
+				return
+			e.remove_meta(&"long_dash_seen")
+			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range):
+				e.attack.begin_windup(e.global_position, p)  # 원은 영웅이 선 자리 (내려치기 기본)
 		EnemyTraitData.Kind.GUARD_BREAK:
 			var g := p.get_node_or_null("Guard") as PlayerGuard
 			if not e.has_meta(&"base_attack"):  # 원래 공격 (움직임 버릇의 공격일 수도 있다, EnemySetup)
@@ -31,7 +35,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 				e.attack.data = d
 
 
-## 끝 자리 내려치기를 지금 걸지: 긴 내닫기 중, 쉬는 중이 아님, 자기 공격이 내려치기, 도착 자리가 range 안.
+## 끝 자리 내려치기를 지금 걸지: 긴 내닫기가 막 끝남, 쉬는 중이 아님, 자기 공격이 내려치기, 내려앉은 자리가 range 안.
 static func want_dash_end(a: EnemyAttack, long_dash: bool, at: Vector2, end: Vector2, range_px: float) -> bool:
 	return long_dash and a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 \
 		and a.data.kind == EnemyAttackData.Kind.SLAM and end.distance_to(at) <= range_px
