@@ -36,9 +36,26 @@ class CasterTicker extends Node:
 		caster.queue_redraw()
 
 
-## 묶음 (감싼 스크립트가 덮는다): stage, seeds, miss, speed. 빈 칸은 env·기본값.
+## 묶음 (감싼 스크립트가 덮는다): stage, difficulty, learned, portrait, seeds, miss, speed. 빈 칸은 env (아래 _env_plan).
 func plan() -> Dictionary:
-	return {}
+	return _env_plan()
+
+
+## 환경으로 묶음 (클라우드 hh_env, 쉼표 대신 _): HH_AP_STAGE, HH_AP_DIFFICULTY (normal·hard·hell), HH_AP_LEARNED=1, HH_AP_PORTRAIT=1,
+## HH_AP_SEEDS, HH_AP_SEED_BASE + HH_AP_SEED_N (base + 7k), HH_AP_MISS, HH_AP_SPEED.
+func _env_plan() -> Dictionary:
+	var d := {}
+	if OS.get_environment("HH_AP_DIFFICULTY") != "":
+		d["difficulty"] = OS.get_environment("HH_AP_DIFFICULTY")
+	if OS.get_environment("HH_AP_LEARNED") != "":
+		d["learned"] = OS.get_environment("HH_AP_LEARNED") == "1"
+	if OS.get_environment("HH_AP_PORTRAIT") == "1":
+		d["portrait"] = true
+	if OS.get_environment("HH_AP_SEED_BASE") != "":
+		var base := int(OS.get_environment("HH_AP_SEED_BASE"))
+		var n := int(OS.get_environment("HH_AP_SEED_N")) if OS.get_environment("HH_AP_SEED_N") != "" else 12
+		d["seeds"] = range(n).map(func(k: int) -> int: return base + 7 * k)
+	return d
 
 
 func _initialize() -> void:
