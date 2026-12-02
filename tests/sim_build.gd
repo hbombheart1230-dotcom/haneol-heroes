@@ -26,6 +26,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.player.add_child(h)
 	s.player.hero = yi
 	s.suite.add_child(s.player)
+	SimWorld.attach_camera(s.player)  # 게임처럼 영웅을 따라가는 카메라 (화면 밖 공격 막기·등장 자리·탄 화면 끝, 시뮬 점검 2026-12-02)
 	s.player.global_position = Vector2.ZERO
 	s.player.set_physics_process(false)
 	s.atk = AutoAttack.new()

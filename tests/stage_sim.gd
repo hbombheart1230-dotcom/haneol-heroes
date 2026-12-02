@@ -61,6 +61,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 	spawner.arena_rect = Arena.new().rect if not st.background_rect.has_area() else st.background_rect.grow(-st.prop_inset)
 	spawner.walk_area = st.walk_area  # 게임과 같은 걸을 수 있는 곳 (StageApply)
 	player.walk_area = st.walk_area
+	SimWorld.frame_camera(player, st)  # 무대 확대·지도 끝 (게임 Arena.clamp_camera)
 	spawner.elite_data = st.elite
 	spawner.boss_data = st.boss
 	spawner.max_alive = st.waves.max_alive

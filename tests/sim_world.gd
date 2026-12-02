@@ -87,12 +87,46 @@ static func body_r(e: Enemy) -> float:
 	return c.radius * absf(cs.global_scale.x) if c else e.body_radius * e.size_mult
 
 
+## 게임 main.tscn의 Player/Camera2D 흉내 (시뮬 점검 2026-12-02): 게임은 카메라로 '화면 안'을 판단한다 — 우두머리·중간은 화면 밖에서
+## 공격을 시작 못 함 (BossStaging.on_screen), 물결 등장 자리를 세로 화면에 맞춤 (SpawnPlace.fit_view), 탄이 화면 끝까지 (ScreenCull).
+## 카메라가 없던 시뮬은 이 셋이 모두 꺼져 있었다. 부드러움은 끔 (틱마다 딱 붙음), 기본 확대는 무대 값 1.09.
+const CAM_ZOOM := 1.09
+
+
+static func attach_camera(p: Player) -> void:
+	if OLD or p == null:
+		return
+	var cam := Camera2D.new()
+	cam.name = "Camera2D"
+	cam.zoom = Vector2.ONE * CAM_ZOOM
+	p.add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+
+
+## 무대 확대와 지도 끝 (게임 Arena.clamp_camera: 지도 그림이 있으면 그 사각형, 시뮬은 background_rect).
+static func frame_camera(p: Player, st: StageTheme) -> void:
+	var cam := p.get_node_or_null("Camera2D") as Camera2D if p else null
+	if cam == null or st == null:
+		return
+	cam.zoom = Vector2.ONE * (st.camera_zoom if st.camera_zoom > 0.0 else CAM_ZOOM)
+	if st.background_rect.has_area():
+		cam.limit_left = int(st.background_rect.position.x)
+		cam.limit_top = int(st.background_rect.position.y)
+		cam.limit_right = int(st.background_rect.end.x)
+		cam.limit_bottom = int(st.background_rect.end.y)
+	cam.force_update_scroll()
+
+
 ## 프레임 끝 흉내 (시뮬 점검 2026-12-02, 판 루프가 틱 맨 끝에 부른다 — 틱 중간이면 그 틱의 적 목록에 지운 노드가 남는다): 손으로 굴리는 판은 프레임이 끝나지 않아 queue_free된 적·벽·장판이 남아 있었다
 ## (자동 공격이 유령을 겨눔, 세울 수 상한에 유령이 셈, 시체 몸이 다른 적을 막음). 게임처럼 틱 끝에 지운다. 트윈(돌진 내딛기 0.15초 등)도
 ## 프레임 끝에 한 걸음 — 예전엔 돌지 않아 돌진하는 적이 제자리에서 '돌진 중'으로 남았다.
 static func flush(s: BossSim) -> void:
 	if OLD or not is_instance_valid(s.spawner):
 		return
+	var cam := s.player.get_node_or_null("Camera2D") as Camera2D if is_instance_valid(s.player) else null
+	if cam:
+		cam.force_update_scroll()  # 한 프레임 안이라 카메라가 스스로 안 따라온다 (다음 틱의 화면)
 	for c in s.spawner.get_children():
 		if c.is_queued_for_deletion():
 			c.free()
