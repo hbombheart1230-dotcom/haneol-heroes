@@ -305,3 +305,23 @@ func test_chain_with_big_hit_holds_from_first_part() -> void:
 	assert_bool(BossHush.holds(t, off)).is_false()
 	b.attack.cancel()
 	assert_bool(BossHush.holds(t)).is_false()
+
+
+## 연속기 단계 사이 쉼(준비 + 이어치기 중)은 chain_gap_max초까지만 멈춘다 (화면 밖에서 다음 단계를 못 시작해도 풀림, 독립 검토).
+func test_chain_gap_hold_is_capped() -> void:
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	var big: EnemyAttackData = null
+	for p: EnemyAttackData in b.attack.patterns:
+		if p and BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
+			big = p
+			break
+	b.attack.data = big
+	b.attack.state = EnemyAttack.State.READY
+	b.attack._chained = true  # 앞 단계를 치고 다음(큰 한 방)을 기다리는 중
+	b.attack._since_strike = 0.5
+	var t := _other(TRASH)
+	assert_bool(BossHush.holds(t)).is_true()
+	b.attack._since_strike = 2.5  # 한참 못 시작함 (화면 밖 등)
+	assert_bool(BossHush.holds(t)).is_false()
+	b.attack._chained = false
