@@ -1,0 +1,104 @@
+class_name BossHush
+extends RefCounted
+## 우두머리 큰 한 방 동안 다른 적은 새 공격을 시작하지 않는다 (BossHushData). EnemySetup이 우두머리 아닌 적의
+## EnemyAttack.hush_hold에 걸고, 무리 일제 사격(FormationBrain.why_not)·북 박자(DrumVolley)도 같은 것을 본다.
+
+const DATA := preload("res://data/combat/boss_hush.tres")
+const HUSHED := &"boss_hushed"
+const DEFER_FROM := &"boss_defer_from"
+const DEFER_LAST := &"boss_defer_last"
+## 미루기 확인이 이보다 오래 끊겼으면 (다른 문이 닫혀 있었음) 미룬 시간을 새로 잰다 (독립 검토 063e9b57).
+const DEFER_GAP := 0.1
+
+
+## EnemyAttack.hush_hold가 부른다: 멈춰야 하면 참. 멈췄다 풀리는 순간엔 release_spread 안에서 흩어진 시간만큼 더 쉰다
+## (풀린 적이 한 프레임에 몰려 시작하지 않게). 흩음은 적 씨앗 + 물리 프레임으로 정해져 시뮬이 실행마다 같다.
+static func gate(e: Enemy, data: BossHushData = DATA) -> bool:
+	if holds(e, data):
+		e.set_meta(HUSHED, true)
+		return true
+	if not e.has_meta(HUSHED):
+		return false
+	e.remove_meta(HUSHED)
+	if data.release_spread <= 0.0 or e.attack == null:
+		return false
+	var k := float(posmod(hash([e._seed_id(), Engine.get_physics_frames()]), 1000)) / 1000.0
+	e.attack.hold(data.release_spread * k)
+	return k > 0.0
+
+
+## 적 e가 지금 새 공격을 시작하면 안 되는가.
+static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
+	if data == null or not data.enabled or not is_instance_valid(e) or e.data == null or e.data.is_boss:
+		return false
+	if not data.include_trash and e.data.boss_feel == null and not e.data.is_elite:
+		return false
+	for n in e.get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+		var b := n as Enemy
+		if b == null or b == e or not b.data or not b.data.is_boss or b.health == null or b.health.is_dead():
+			continue
+		if data.radius > 0.0 and b.global_position.distance_to(e.global_position) > data.radius:
+			continue
+		if big_tell(b, data):
+			return true
+	return false
+
+
+## 우두머리 b가 큰 한 방을 겨누는 중인가 (또는 친 뒤 tail초 안).
+static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
+	var a := b.attack
+	if a == null or a.data == null or not BigHit.is_big(a.data) or not BigHit.applies_to(b):
+		return false
+	if a.state == EnemyAttack.State.WINDUP:
+		return true
+	return data.tail > 0.0 and a.state != EnemyAttack.State.READY and a.since_strike() < data.tail
+
+
+## 우두머리 b가 지금 큰 한 방 예고를 미뤄야 하나 (안 '가', EnemyAttack.big_defer가 부른다). 다른 적 예고가 떠 있고
+## 미룬 지 defer_max초가 안 됐으면 참. 예고가 없어지거나 시간이 다 되면 거짓 (그냥 시작).
+static func defer(b: Enemy, data: BossHushData = DATA) -> bool:
+	if data == null or not data.enabled or data.defer_max <= 0.0 or not is_instance_valid(b) or b.attack == null 			or not BigHit.is_big(b.attack.data) or not BigHit.applies_to(b):
+		return false
+	var now := EnemyAttack.now_sec()
+	var from: float = b.get_meta(DEFER_FROM, -INF)
+	var last: float = b.get_meta(DEFER_LAST, -INF)
+	b.set_meta(DEFER_LAST, now)
+	if not others_telling(b, data):
+		b.remove_meta(DEFER_FROM)
+		return false
+	if from == -INF or now - last > DEFER_GAP:  # 처음이거나 매 틱 이어 부른 게 아니면 (그사이 다른 문이 닫혀 있었음) 새로 잰다
+		from = now
+		b.set_meta(DEFER_FROM, from)
+	return now - from < data.defer_max  # 다 되면 이어지는 동안은 계속 거짓 (그냥 시작)
+
+
+## b 말고 다른 적이 지금 예고 중인가 (범위 radius, 0이면 전장 전체).
+static func others_telling(b: Enemy, data: BossHushData = DATA) -> bool:
+	var host := b.get_parent()
+	if host == null:
+		return false
+	for n in host.get_children():
+		var e := n as Enemy
+		if e == null or e == b or e.attack == null or e.attack.state != EnemyAttack.State.WINDUP or e.health == null or e.health.is_dead():
+			continue
+		if data.radius > 0.0 and e.global_position.distance_to(b.global_position) > data.radius:
+			continue
+		if data.defer_screen_margin >= 0.0 and not _seen(host as EnemySpawner, e, data.defer_screen_margin):
+			continue
+		return true
+	return false
+
+
+## 예고가 화면 안(가장자리 밖 margin까지)에 보이나: 적 몸이나 예고 자리 둘 중 하나라도. 카메라를 모르면 참.
+static func _seen(sp: EnemySpawner, e: Enemy, margin: float) -> bool:
+	if sp == null or not sp.is_inside_tree() or not is_instance_valid(sp.target):
+		return true
+	var half := sp.view_half()
+	if half == Vector2.INF or half == Vector2.ZERO:
+		return true
+	var c: Vector2 = (sp.target as Node2D).global_position
+	for p: Vector2 in [e.global_position, e.attack.target_point]:
+		var off := (p - c).abs()
+		if off.x <= half.x + margin and off.y <= half.y + margin:
+			return true
+	return false

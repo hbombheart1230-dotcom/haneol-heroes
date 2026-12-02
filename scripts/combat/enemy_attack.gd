@@ -56,6 +56,10 @@ var start_check: Callable
 ## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
 ## 이어치기 다음 타(_chained)는 붙잡지 않는다: 박자 한 번에 묶음 전체 (철포 대장 3연발, 메인 결정 2026-12-01).
 var beat_hold: Callable
+## 참이면 새 예고를 시작하지 않는다 (우두머리 큰 한 방 동안, BossHush). 이어치기 다음 타는 붙잡지 않는다 (이미 시작한 묶음).
+var hush_hold: Callable
+## 참이면 큰 한 방 예고를 잠깐 미룬다 (우두머리: 다른 적 예고가 떠 있는 동안 최대 BossHushData.defer_max, BossHush.defer).
+var big_defer: Callable
 ## 비어 있지 않으면 (공격 데이터, 영웅) → 줄 피해 (큰 한 방 BigHit, EnemySetup이 우두머리·중간 우두머리·정예에 건다).
 var hit_damage: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
@@ -207,7 +211,8 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
 					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
-					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())):
+					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
+					and (_chained or not hush_hold.is_valid() or not bool(hush_hold.call())) 					and (_chained or not big_defer.is_valid() or not bool(big_defer.call())):
 				begin_windup(self_pos, player)
 		State.WINDUP:
 			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
