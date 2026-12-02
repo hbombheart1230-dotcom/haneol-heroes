@@ -50,8 +50,8 @@ func _attack(kind: EnemyAttackData.Kind, dmg: int) -> EnemyAttackData:
 func test_data_bands() -> void:
 	var d := load("res://data/combat/big_hit.tres") as BigHitData
 	assert_int(d.min_damage).is_equal(20)
-	var lo := [0.3, 0.45, 0.65]
-	var hi := [0.4, 0.55, 0.8]
+	var lo := [0.25, 0.45, 0.65]  # 보통 30~40% → 25~33% (12-03 시험판 13 보통 맞추기, 세로·씨앗 24 miss50)
+	var hi := [0.33, 0.55, 0.8]
 	assert_int(d.frac_low_by_level.size()).is_equal(3)
 	for i in 3:
 		assert_float(d.frac_low_by_level[i]).is_equal_approx(lo[i], 0.001)
@@ -62,7 +62,7 @@ func test_big_boss_attack_by_difficulty() -> void:
 	var low := _attack(EnemyAttackData.Kind.CHARGE, 20)
 	var top := _attack(EnemyAttackData.Kind.SLAM, 32)
 	var e := _boss(0)
-	for row in [[0, 30, 40], [1, 45, 55], [2, 65, 80]]:
+	for row in [[0, 25, 33], [1, 45, 55], [2, 65, 80]]:  # 체력 100 영웅 (보통 25~33%, 12-03)
 		sp.difficulty_mode = row[0]  # 맞는 순간 생성기 난이도를 읽는다
 		assert_int(BigHit.damage(e, low, player)).override_failure_message("mode %d low" % row[0]).is_equal(row[1])
 		assert_int(BigHit.damage(e, top, player)).override_failure_message("mode %d top" % row[0]).is_equal(row[2])
@@ -82,8 +82,8 @@ func test_small_attacks_shots_and_soldiers_stay() -> void:
 
 func test_scales_with_the_hero_max_hp() -> void:
 	var e := _boss(0)
-	player.health.max = 161  # 광개토
-	assert_int(BigHit.damage(e, _attack(EnemyAttackData.Kind.CHARGE, 20), player)).is_equal(roundi(161 * 0.3))
+	player.health.max = 161  # 큰 체력 예시
+	assert_int(BigHit.damage(e, _attack(EnemyAttackData.Kind.CHARGE, 20), player)).is_equal(roundi(161 * BigHit.DATA.frac_low_by_level[0]))
 
 
 func test_strike_and_marks_use_the_big_hit() -> void:
@@ -104,4 +104,4 @@ func test_tier_scaling_does_not_cross_the_threshold() -> void:
 	assert_int(small.damage).is_greater_equal(20)  # 배율 뒤엔 문턱 위
 	assert_int(BigHit.damage(e, small, player)).is_equal(small.damage)  # 그래도 작은 공격
 	var big := curve._scaled_attack(_attack(EnemyAttackData.Kind.CHARGE, 20), 3)
-	assert_int(BigHit.damage(e, big, player)).is_equal(30)  # 띠 바닥 그대로 (배율 전 20)
+	assert_int(BigHit.damage(e, big, player)).is_equal(maxi(big.damage, roundi(player.health.max * BigHit.DATA.frac_low_by_level[0])))  # 띠 바닥 (배율 전 20) — 데이터 피해보다 약해지지는 않음
