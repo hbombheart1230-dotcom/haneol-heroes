@@ -41,8 +41,8 @@ class Info extends Control:
 				if screen.state_of(i) == CampaignProgress.State.LOCKED or screen.state_of(i) == CampaignProgress.State.COMING:
 					continue
 				var c := screen.card_rect(i)
-				draw_rect(Rect2(c.position.x + 10, c.position.y + 126, c.size.x - 170, 30), UiStyle.LACQUER)  # 부제 가리기 (시안만)
-				UiStyle.text(self, UiStyle.BODY_FONT, Vector2(c.position.x + 28, c.position.y + 148), CARD[diff], 19,
+				draw_rect(Rect2(c.position.x + 206, c.position.y + 126, c.size.x - 206 - 150, 30), UiStyle.LACQUER)  # 부제 가리기 (시안만)
+				UiStyle.text(self, UiStyle.BODY_FONT, Vector2(c.position.x + 214, c.position.y + 148), CARD[diff], 19,
 					Color(UiStyle.GOLD, 0.9), -1, Color(0, 0, 0, 0.6), 3)
 
 
