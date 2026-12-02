@@ -91,3 +91,4 @@ func test_wired_into_strike_and_skill() -> void:
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/auto_attack.gd").contains("FaceTarget.on_strike(player, _swing_dir, d)")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/skills/skill_flow.gd").contains("FaceTarget.on_skill(")).is_true()
 	assert_bool(FileAccess.get_file_as_string("res://scripts/player/player_view.gd").contains("FaceTarget.turn(")).is_true()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/player/player_view_3d.gd").contains("rig.set_facing(_shown_facing")).is_true()  # 3D 영웅도 (검토 084dec3d)
