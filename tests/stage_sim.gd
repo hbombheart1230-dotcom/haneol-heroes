@@ -29,9 +29,6 @@ var dash_attack := false
 ## 내닫기만 마구 쓰는 봇 (dash_attack과 함께): 가득 찰 때를 기다리지 않고 하나라도 있으면 내닫는다 (걷는 틈이 거의 없음).
 var dash_spam := false
 var dash_attack_range := Vector2(130.0, 320.0)
-## 탕약 항아리 (SimJars, 기본 HH_JARS=1일 때만): 게임엔 있고 예전 시뮬엔 없던 회복.
-var use_jars: bool = SimJars.ON
-var jars: BreakableField
 
 
 static func hero_of(st: StageTheme) -> String:
@@ -73,8 +70,6 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.obstacles = obstacles
 		hazards.level = level  # 지옥 장치 박자 (게임 StageApply._wire_hazards의 hz.level, 시뮬 점검 2026-12-02: 전엔 늘 0)
 		hazards.setup(st.hazards)
-	if use_jars:
-		jars = SimJars.attach(self)
 
 
 func free_all() -> void:
@@ -84,8 +79,6 @@ func free_all() -> void:
 		obstacles.free()
 	if is_instance_valid(hazards):
 		hazards.free()
-	if is_instance_valid(jars):
-		jars.free()
 	super.free_all()
 
 
@@ -135,7 +128,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		var near := _nearest(list)
 		var evading := _dodge(list)
 		var hz := false if evading else _dodge_hazard()
-		if not evading and not hz and not SimJars.steer(jars, player):
+		if not evading and not hz:
 			_approach(near)
 			_dash_attack(near)
 		var charging := charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
@@ -154,7 +147,6 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 			c.set_physics_process(false)
 			c._physics_process(DT)
 		_tick_hazards(res)
-		SimJars.tick(jars, DT)
 		spawner.tick(DT)
 		var alive := spawner.alive_count() + spawner._warnings
 		res["max_alive"] = maxi(res["max_alive"], alive)
@@ -181,20 +173,10 @@ func _tick_extra(res: Dictionary) -> void:
 		if not res.has(k):
 			res[k] = 0
 	_tick_hazards(res)
-	SimJars.tick(jars, DT)
 
 
 func _extra_dodge() -> bool:
 	return _dodge_hazard()
-
-
-## 우두머리전에서도 다쳤으면 탕약부터 (SimJars). 예고 피하기가 먼저.
-func _steer(bot: Bot, list: Array) -> void:
-	if bot == Bot.DODGE and _dodge(list):
-		return
-	if bot != Bot.IDLE and SimJars.steer(jars, player):
-		return
-	super._steer(bot, list)
 
 
 ## 무대 장치를 한 틀 굴리고 포격 결과를 센다.
@@ -243,7 +225,7 @@ func _dodge_hazard() -> bool:
 
 ## world(시험 노드)에 새로 붙은 기술 효과 (판 노드·영웅 탄 빼고, 지운 것 빼고).
 func _effects() -> Array:
-	var own := [player, spawner, caster, obstacles, jars]  # 항아리는 SimJars.tick이 따로
+	var own := [player, spawner, caster, obstacles]
 	return suite.get_children().filter(func(c: Node) -> bool:
 		return not _before.has(c) and not own.has(c) and not (c is Projectile) and not c.is_queued_for_deletion() \
 			and c.has_method("_physics_process"))

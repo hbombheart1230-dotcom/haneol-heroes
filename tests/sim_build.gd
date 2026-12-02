@@ -54,10 +54,6 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.difficulty_mode = maxi(s.level, 0)
 	s.spawner.difficulty_level = s.smarts()
 	s.spawner.mid_traits = MidBossTraits.for_level(s.smarts())
-	# 중간 우두머리 무리·광폭 부르기도 영웅 체력 배율 (게임 StageApply.difficulty는 단계 0에서도 elite_scaler를 건다).
-	# 시뮬 점검 2026-12-02: 전엔 RunSim.veteran(단계 >0)에서만 걸려, 보통·어려움·지옥 사다리 칸 모두 무리가 원본 체력이었다.
-	var hero := yi
-	s.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return BossHpScale.for_hero(e, hero)
 	if boss_data:
 		boss_data = BossDraw.apply(boss_data, sd, -1, s.smarts(), s.level)  # 보통은 그대로 (뽑기 0)
 		boss_data = with_frenzy(boss_data, OS.get_environment("HH_FRENZY"))
