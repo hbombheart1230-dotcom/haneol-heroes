@@ -49,7 +49,7 @@ func _probe(hero: String, ms: int) -> void:
 		print("[tut-ev] %s ms=%d t=%.2f %s step=%s dashing=%s ready=%s,%s dist=%.0f" % [hero, ms, (Time.get_ticks_msec() - t0) / 1000.0, what,
 			step.event if step else &"-", main.player.is_dashing(), sc.is_ready(SkillCaster.Slot.TAP), sc.is_ready(SkillCaster.Slot.DASH),
 			main.player.global_position.distance_to(main.tutorial_director.sparring.enemy.global_position) if main.tutorial_director.sparring.enemy and is_instance_valid(main.tutorial_director.sparring.enemy) else -1.0])
-	sc.skill_started.connect(func(slot: int, _d: SkillDef) -> void: ev.call("started %d" % slot))
+	sc.skill_started.connect(func(slot: int, d: SkillDef) -> void: ev.call("started %d %s burst=%s dur=%s lv=%d runs=%s" % [slot, d.get_script().resource_path.get_file(), str(d.get("burst_damage")), str(d.get("duration")), d.vfx_level, str(main.build.picked if "picked" in main.build else [])]))
 	sc.skill_cast.connect(func(slot: int, _h: int) -> void: ev.call("cast %d" % slot))
 	run.advanced.connect(func(i: int) -> void: ev.call("advanced %d" % i))
 	main.player.dash_started.connect(func(_v: Vector2) -> void: ev.call("dash_start"))
@@ -73,21 +73,3 @@ func test_shin_saimdang_0(timeout := 280000) -> void:
 	await _probe("shin_saimdang", 0)
 
 
-func test_shin_saimdang_80(timeout := 280000) -> void:
-	await _probe("shin_saimdang", 80)
-
-
-func test_shin_saimdang_160(timeout := 280000) -> void:
-	await _probe("shin_saimdang", 160)
-
-
-func test_shin_saimdang_260(timeout := 280000) -> void:
-	await _probe("shin_saimdang", 260)
-
-
-func test_yi_sun_sin_160(timeout := 280000) -> void:
-	await _probe("yi_sun_sin", 160)
-
-
-func test_yi_sun_sin_260(timeout := 280000) -> void:
-	await _probe("yi_sun_sin", 260)
