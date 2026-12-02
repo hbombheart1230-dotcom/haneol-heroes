@@ -21,6 +21,13 @@ var _was_dash := false
 var _hp := -1
 var bog := 0.0
 var walls := 0
+## 죽음 기록 (메인 2026-12-02 후속 ①: 같은 씨앗에서 게임·시뮬의 죽는 순간을 나란히): 맞을 때마다 [초, 물결, 피해, 까닭, 남은 체력, 친 적].
+## 까닭 = Player.hit_log.last (attack·arrow·mark·lane·contact), 친 적 = 이번 틱에 공격을 끝낸(예고→회복) 가장 가까운 적의 id·종류.
+var now := 0.0
+var wave := ""
+var hits: Array = []
+var _p: Player
+var _strikers: Array = []
 
 
 static func on_screen(at: Vector2, center: Vector2) -> bool:
@@ -31,12 +38,19 @@ static func on_screen(at: Vector2, center: Vector2) -> bool:
 func tick(list: Array, p: Player) -> void:
 	if p == null or not is_instance_valid(p):
 		return
+	if _p != p:
+		_p = p
+		p.hurt.connect(_on_hurt)
+	now += 1.0 / 60.0
+	_strikers.clear()
 	if _last.size() > 4000:
 		_last.clear()
 	for e: Enemy in list:
 		if not is_instance_valid(e) or e.attack == null:
 			continue
 		var st: int = e.attack.state
+		if st == EnemyAttack.State.RECOVER and int(_last.get(e, -1)) == EnemyAttack.State.WINDUP:
+			_strikers.append(e)
 		if st == EnemyAttack.State.WINDUP and int(_last.get(e, -1)) != EnemyAttack.State.WINDUP:
 			windups += 1
 			if not on_screen(e.global_position, p.global_position):
@@ -60,6 +74,43 @@ func tick(list: Array, p: Player) -> void:
 	if _hp >= 0 and hp < _hp:
 		taken += _hp - hp
 	_hp = hp
+
+
+## 맞음 하나 (Player.hurt). 공격 상태 갱신은 적 틱 안이라 이번 틱 앞 상태로 친 적을 찾는다 (가장 가까운 것).
+func _on_hurt(amount: int) -> void:
+	var who := "-"
+	var best := INF
+	var pos := _p.global_position
+	for e in _strikers + _p.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := e as Enemy
+		if en == null or not is_instance_valid(en) or en.is_queued_for_deletion() or en.data == null:
+			continue
+		var d := en.global_position.distance_to(pos) + (0.0 if _strikers.has(en) else 1000.0)  # 이번 틱에 친 적을 먼저
+		if d < best:
+			best = d
+			who = "%s:%s" % [en.data.id, EnemyAttackData.Kind.find_key(en.attack.data.kind) if en.attack and en.attack.data else "-"]
+	hits.append([snappedf(now, 0.1), wave, amount, String(_p.hit_log.last) if _p.hit_log else "?", _p.health.current, who])
+	if hits.size() > 400:
+		hits.pop_front()
+
+
+## 죽음 줄: 마지막 n번 맞음 (죽지 않았으면 빈 줄).
+func death_line(kind: String, stage: String, miss: float, s: int, n: int = 8) -> String:
+	if _p == null or not is_instance_valid(_p) or not _p.is_dead():
+		return ""
+	var tail: PackedStringArray = []
+	for h in hits.slice(maxi(hits.size() - n, 0)):
+		tail.append("%.1fs %s -%d %s hp%d %s" % h)
+	return "[vs-death] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, " | ".join(tail)]
+
+
+## 물결별 맞음 (까닭별 피해 합): [vs-hits] 줄.
+func hits_line(kind: String, stage: String, miss: float, s: int) -> String:
+	var by := {}
+	for h in hits:
+		var k := "%s %s" % [h[1], h[3]]
+		by[k] = int(by.get(k, 0)) + int(h[2])
+	return "[vs-hits] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, str(by)]
 
 
 ## 결과 한 줄 ([vs-game] / [vs-sim]): 같은 모양이라 tools/sim/vs_compare.py가 나란히 읽는다.
