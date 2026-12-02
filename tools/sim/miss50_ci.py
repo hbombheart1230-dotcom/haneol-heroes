@@ -1,7 +1,7 @@
 """miss50 with confidence interval from [miss-run] lines.
 usage: python miss50_ci.py <label>=<dir>[,<dir>...] ...
 Reads every tag_lines.txt / log under the dirs, collects (miss, win) per run, dedups by (stage, miss, seed).
-Fits logistic win ~ miss (Newton), miss50 = -a/b; 90% CI by bootstrap (2000) over runs. Also per-point Wilson 90%.
+Fits logistic win ~ miss (Newton), miss50 = -a/b; 90% CI by bootstrap (500) over seeds (a seed keeps all its points: same seed runs are alike). Also per-point Wilson 90%.
 """
 import glob, math, os, random, re, sys
 
@@ -16,7 +16,10 @@ def collect(dirs):
                 m = LINE.search(ln)
                 if m:
                     seen[(m[1], int(m[2]), int(m[3]))] = m[4] == "WIN"
-    return [(k[1] / 100.0, w) for k, w in seen.items()]
+    by_seed = {}
+    for k, w in seen.items():
+        by_seed.setdefault((k[0], k[2]), []).append((k[1] / 100.0, w))
+    return by_seed
 
 
 def fit(data):
@@ -57,12 +60,14 @@ def wilson(k, n, z=1.645):
 
 for arg in sys.argv[1:]:
     label, ds = arg.split("=", 1)
-    data = collect(ds.split(","))
-    if not data:
+    by_seed = collect(ds.split(","))
+    if not by_seed:
         print(label, "no runs"); continue
+    groups = list(by_seed.values())
+    data = [r for g in groups for r in g]
     est = m50(data)
     random.seed(1)
-    bs = sorted(v for v in (m50([random.choice(data) for _ in data]) for _ in range(2000)) if not math.isnan(v))
+    bs = sorted(v for v in (m50([r for _ in groups for r in random.choice(groups)]) for _ in range(500)) if not math.isnan(v))
     lo, hi = bs[int(0.05 * len(bs))], bs[int(0.95 * len(bs)) - 1]
     pts = {}
     for x, y in data:
