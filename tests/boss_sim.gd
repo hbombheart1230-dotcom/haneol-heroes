@@ -276,7 +276,11 @@ func _tick_extra(_res: Dictionary) -> void:
 
 
 func _extra_dodge() -> bool:
-	return false
+	return floor_bot.escape(player, DT)  # 보이는 지속 장판에서 걸어 나가기 (SimFloor)
+
+
+## 봇의 장판 눈 (SimFloor, HH_FLOOR_ESCAPE=0이면 끔).
+var floor_bot := SimFloor.new()
 
 
 ## 매 틱 재기 (RunSim이 덮어써 잡몹 경직·공격 시작을 센다). 기본은 아무것도 안 한다.
