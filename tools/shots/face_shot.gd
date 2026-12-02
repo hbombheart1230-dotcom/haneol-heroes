@@ -26,16 +26,24 @@ func _run() -> void:
 	var main: Node = await ShotStage.open(self, StringName(args[2]), StringName(args[1]))
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
-	for i in 400:
+	for i in 400:  # 첫 적이 나올 때까지
 		await process_frame
-		var e0 := _nearest(player)
-		if e0 and e0.global_position.distance_to(player.global_position) < 200.0:
+		if _nearest(player):
 			break
-	for e in root.get_tree().get_nodes_in_group(Enemy.GROUP):  # 오래 맞게 (찍는 동안 안 죽게)
+	# 적 셋을 영웅 오른쪽 가까이 붙여 세운다 (움직이지 않음, 오래 맞음): 영웅이 위아래·왼쪽으로 걸으며 오른쪽을 친다
+	var k := 0
+	for e in root.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := e as Enemy
-		en.health.max = 99999
-		en.health.current = 99999
-	var plan := [[Vector2(1, 0), 0.9], [Vector2(-1, 0), 1.2], [Vector2(1, 0.2), 0.9], [Vector2(0, 1), 0.7], [Vector2(0, -1), 0.7], [Vector2.ZERO, 0.6]]
+		if k < 3:
+			en.global_position = player.global_position + Vector2(95, -70 + 70 * k)
+			en.set_physics_process(false)
+			en.health.max = 99999
+			en.health.current = 99999
+		else:
+			en.queue_free()
+		k += 1
+	await process_frame
+	var plan := [[Vector2(0, 1), 0.6], [Vector2(0, -1), 1.0], [Vector2(0, 1), 0.6], [Vector2(-1, 0), 0.5], [Vector2(1, 0), 0.5], [Vector2(0, -1), 0.6], [Vector2.ZERO, 0.5]]
 	var n := 0
 	for seg in plan:
 		var t := 0.0
