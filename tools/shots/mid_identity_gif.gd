@@ -31,7 +31,7 @@ func _run() -> void:
 	player.health.current = 999999
 	player.hurt.connect(func(_amount: int) -> void: _hurt += 1)
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
-	var e := spawner.spawn_at(load(args[2]), spot + Vector2(160.0 if tap else 260.0, -60.0))
+	var e := spawner.spawn_at(load(args[2]), spot + (Vector2(160.0, -40.0) if tap else Vector2(40.0, -300.0)))
 	e.target = player
 	var caster := player.get_node("SkillCaster") as SkillCaster
 	if main.progress and main.progress.config:  # 강화 고르기 창이 끼지 않게 (이 판 사본만)
