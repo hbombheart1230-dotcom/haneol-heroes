@@ -26,6 +26,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.player.add_child(h)
 	s.player.hero = yi
 	s.suite.add_child(s.player)
+	SimWorld.attach_camera(s.player)  # 게임처럼 영웅을 따라가는 카메라 (화면 밖 공격 막기·등장 자리·탄 화면 끝, 시뮬 점검 2026-12-02)
 	s.player.global_position = Vector2.ZERO
 	if s.hero_override:  # 판 안에서 자란 영웅 (GrownHeroes): 게임처럼 막기 마디(RunBuild.begin → PlayerGuard)와 물결에서 깎인 체력 — 시뮬 맞추기 #6
 		PlayerGuard.attach(s.player)

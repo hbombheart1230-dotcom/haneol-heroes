@@ -39,6 +39,8 @@ func test_vs_sim_report(timeout := 3600000) -> void:
 			var jars: Variant = sim.get(&"jars")  # test/sim-match의 항아리 (없으면 null)
 			if jars is BreakableField:
 				(jars as BreakableField).potion_taken.connect(func(_p: Vector2, _n: int) -> void: pots[0] += 1)
+			if s == _list("HH_AP_SEEDS", [11])[0] and m == _list("HH_AP_MISS", [0.0])[0]:
+				print("[vs-%s] view half %s (게임 세로 폰 360/1.09 × 640/1.09 = 330 × 587)" % [kind, str(SpawnPlace.view_half(sim.spawner))])
 			var r := sim.run_full(float(m))
 			var out := {"result": "WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), "total": r["total"],
 				"boss_at": r["wave_time"] if float(r["boss_time"]) > 0.0 or r["won"] else -1.0, "boss": r["boss_time"],
