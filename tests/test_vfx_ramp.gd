@@ -75,8 +75,8 @@ func test_yi_skill_art_uses_the_yi_ramp_with_option_c() -> void:  # 사용자 �
 		assert_object((load(p) as SkillVfxData).ramp).override_failure_message(p).is_same(yi)
 
 
-func test_saimdang_and_enemy_art_have_no_ramp_yet() -> void:
-	for p in ["res://data/vfx/skill/shin_saimdang_canvas.tres", "res://data/vfx/enemy_muzzle.tres",
+func test_enemy_and_stage_art_have_no_ramp() -> void:
+	for p in ["res://data/vfx/enemy_muzzle.tres",
 			"res://data/vfx/stage/cannon_muzzle.tres", "res://data/vfx/stage/fire_burst.tres"]:
 		assert_bool(ResourceLoader.exists(p)).override_failure_message(p).is_true()
 		assert_object((load(p) as SkillVfxData).ramp).override_failure_message(p).is_null()
@@ -92,8 +92,8 @@ func test_ramped_art_packs_ramp_flag() -> void:
 	assert_float(d.ink_color(1.0, 1.0).g).is_greater_equal(0.5)
 
 
-func test_gwanggaeto_and_sejong_art_use_their_own_ramp() -> void:  # 사용자 결정 2026-12-02: 광개토·세종 띠 켬 (안 다)
-	for pair in [["gwanggaeto", "gw"], ["sejong", "sj"]]:
+func test_each_hero_art_uses_its_own_ramp() -> void:  # 사용자 결정 2026-12-02: 광개토·세종 띠 켬 (안 다)
+	for pair in [["gwanggaeto", "gw"], ["sejong", "sj"], ["shin_saimdang", "sa"]]:  # 사임당 띠 켬 2026-12-02
 		var r := load("res://data/vfx/ramp/%s.tres" % pair[0]) as VfxRamp
 		assert_float(r.shape_glow).is_greater(0.0)
 		var n := 0
