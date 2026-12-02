@@ -12,7 +12,7 @@ const DEFER_GAP := 0.1
 
 
 ## EnemyAttack.hush_hold가 부른다: 멈춰야 하면 참. 멈췄다 풀리는 순간엔 release_spread 안에서 흩어진 시간만큼 더 쉰다
-## (풀린 적이 한 프레임에 몰려 시작하지 않게). 흩음은 적 씨앗 + 물리 프레임으로 정해져 시뮬이 실행마다 같다.
+## (풀린 적이 한 프레임에 몰려 시작하지 않게). 흩음은 적 씨앗 + 판 시계(EnemyAttack.now_sec, 시뮬은 시뮬 시간)로 정해져 시뮬이 실행마다 같다 (엔진 프레임 수는 시뮬에서 벽시계를 따라 흔들림).
 static func gate(e: Enemy, data: BossHushData = DATA) -> bool:
 	if holds(e, data):
 		e.set_meta(HUSHED, true)
@@ -22,9 +22,40 @@ static func gate(e: Enemy, data: BossHushData = DATA) -> bool:
 	e.remove_meta(HUSHED)
 	if data.release_spread <= 0.0 or e.attack == null:
 		return false
-	var k := float(posmod(hash([e._seed_id(), Engine.get_physics_frames()]), 1000)) / 1000.0
+	var k := float(posmod(hash([e._seed_id(), roundi(EnemyAttack.now_sec() * 60.0)]), 1000)) / 1000.0
 	e.attack.hold(data.release_spread * k)
 	return k > 0.0
+
+
+## 멈춘 적이 서서 기다릴 거리 (영웅까지, px). 멈추지 않았거나 keep_off 0이면 0.
+## 공격 닿는 거리 안쪽으로 잡아 풀리면 바로 칠 수 있다. 접촉 감지 원은 영웅 ContactSensor (없으면 SENSOR_R).
+static func keep_dist(e: Enemy, data: BossHushData = DATA) -> float:
+	if data == null or data.keep_off <= 0.0 or not e.has_meta(HUSHED) or not holds(e, data):
+		return 0.0
+	var d := _sensor_r(e.target as Player) + _body_r(e) + data.keep_off
+	if e.attack and e.attack.data:
+		d = minf(d, e.attack.data.trigger_range - 4.0)
+	return d
+
+
+const SENSOR_R := 30.0
+
+
+static func _sensor_r(p: Player) -> float:
+	if p == null or p.contact_sensor == null:
+		return SENSOR_R
+	for c in p.contact_sensor.get_children():
+		var cs := c as CollisionShape2D
+		if cs and cs.shape is CircleShape2D:
+			return (cs.shape as CircleShape2D).radius * absf(cs.global_scale.x)
+	return SENSOR_R
+
+
+static func _body_r(e: Enemy) -> float:
+	var cs := e.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if cs and cs.shape is CircleShape2D:
+		return (cs.shape as CircleShape2D).radius * absf(cs.global_scale.x)
+	return e.body_radius * e.size_mult
 
 
 ## 적 e가 지금 새 공격을 시작하면 안 되는가.

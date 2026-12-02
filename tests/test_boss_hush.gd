@@ -215,3 +215,21 @@ func test_off_screen_tell_does_not_defer() -> void:
 	far.attack.cancel()
 	near.attack.cancel()
 	cam.queue_free()
+
+
+## 멈춘 근접 적은 닿지 않는 거리에서 기다리고 (keep_off), 큰 한 방이 끝나면 그 거리가 0으로 풀린다.
+func test_hushed_melee_waits_outside_contact() -> void:
+	var b := _boss_with(true)
+	var t := _other(TRASH)
+	t.global_position = player.global_position + Vector2(30, 0)  # 붙어 있음
+	assert_bool(BossHush.gate(t)).is_true()
+	var d := BossHush.keep_dist(t)
+	assert_float(d).is_greater(BossHush.SENSOR_R)
+	assert_float(d).is_less(t.attack.data.trigger_range)  # 풀리면 바로 칠 수 있는 거리
+	var dir := EnemySteer.chase(t, [])
+	assert_float(dir.dot(player.global_position - t.global_position)).is_less(0.0)  # 물러선다
+	b.attack.cancel()
+	assert_float(BossHush.keep_dist(t)).is_equal(0.0)
+	var off := BossHushData.new()
+	off.keep_off = 0.0
+	assert_float(BossHush.keep_dist(t, off)).is_equal(0.0)
