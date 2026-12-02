@@ -3,7 +3,7 @@ extends SceneTree
 ## 변형마다 잡몹을 같은 자리에 새로 두고 같은 씨앗으로 쏜다 → 게임 시각으로 칸을 맞춰 나란히 gif (tools/shots/variants_gif.py).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/vfx_variants.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.04] [날 프레임 폴더]
 ## 날 프레임 폴더를 주면 변형별 프레임은 거기에, 출력 폴더에는 나란히 한 장(a_sheet.png, 네 순간 × 세 변형)만 남기고
-## 나란히 프레임(<날 폴더>/cmp, gif용)을 만든다 — 클라우드 그림 검사가 이 둘만 보게.
+## 나란히 프레임(<출력>/cmp, gif용)을 만든다 — 클라우드 그림 검사가 이 둘만 보게.
 
 const CROP := Rect2i(60, 300, 600, 640)
 ## 영웅마다 기술 그림 파일 이름 앞머리 (data/vfx/skill/<긴>*.tres, data/vfx/stage_look/<짧은>_*.tres).
@@ -31,7 +31,7 @@ func _run() -> void:
 	var seconds := float(args[3])
 	var out := args[4]
 	var scale := float(args[5]) if args.size() > 5 else 0.04
-	var raw := args[6] if args.size() > 6 else out
+	var raw := args[6] if args.size() > 6 else out  # 예: user://vv (클라우드 그림 검사가 날 프레임을 안 보게)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	GameSettings.title_seen = true
 	GameSettings.intro_seen = true
@@ -128,12 +128,12 @@ func _hero_art(hero: String) -> Array[SkillVfxData]:
 	return outl
 
 
-## 세 변형을 게임 시각으로 맞춰 나란히: <raw>/cmp/f_###.png (+times.txt) 과 <out>/a_sheet.png (네 순간).
+## 세 변형을 게임 시각으로 맞춰 나란히: <out>/cmp/f_###.png (+times.txt, gif용) 과 <out>/a_sheet.png (네 순간).
 func _compose(raw: String, out: String, times: Dictionary) -> void:
 	var end := 1 << 30
 	for v in VARIANTS:
 		end = mini(end, int((times[v] as PackedStringArray)[-1]))
-	DirAccess.make_dir_recursive_absolute(raw + "/cmp")
+	DirAccess.make_dir_recursive_absolute(out + "/cmp")
 	var lines: PackedStringArray = []
 	var rows: Array[Image] = []
 	var i := 0
@@ -152,12 +152,12 @@ func _compose(raw: String, out: String, times: Dictionary) -> void:
 				f.convert(Image.FORMAT_RGB8)
 				f.resize(TILE.x, TILE.y)
 				img.blit_rect(f, Rect2i(Vector2i.ZERO, TILE), Vector2i(j * (TILE.x + 8), 0))
-		img.save_png("%s/cmp/f_%03d.png" % [raw, i])
+		img.save_png("%s/cmp/f_%03d.png" % [out, i])
 		lines.append("%d" % t)
 		if i % 3 == 1 and rows.size() < 4:
 			rows.append(img)
 		i += 1
-	FileAccess.open(raw + "/cmp/times.txt", FileAccess.WRITE).store_string("
+	FileAccess.open(out + "/cmp/times.txt", FileAccess.WRITE).store_string("
 ".join(lines) + "
 ")
 	if rows.is_empty():
