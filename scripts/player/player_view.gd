@@ -286,7 +286,7 @@ static func lunge_curve(t: float, out: float, back: float) -> float:
 	return clampf(1.0 - (t - out) / maxf(back, 0.001), 0.0, 1.0)
 
 
-## 피격 표시 (R3): 맞은 순간 붉게, 무적 동안 깜빡임 (대시 중에는 대시 색 그대로).
+## 피격 표시 (R3): 맞은 순간 흰 번쩍임, 무적 동안 깜빡임 (대시 중에는 대시 색 그대로).
 func hurt_tint(tint: Color) -> Color:
 	if player.hurt_time_left() <= 0.0 or player.is_dashing() or player.is_dead():
 		return tint
