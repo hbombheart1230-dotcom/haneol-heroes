@@ -38,7 +38,7 @@ static func draw(e: Enemy) -> void:
 				var x := (k - 1) * r * 0.55
 				var top := -r * (1.7 + 0.25 * float((k + int(seed)) % 2))
 				Ink.stroke(e, Vector2(x, r * 0.55), Vector2(x, top - r * 0.08), r * 0.58, Ink.INK)  # 먹 테두리 (흙바닥에서 보이게)
-				Ink.stroke(e, Vector2(x, r * 0.5), Vector2(x, top), r * 0.36, wood.lightened(0.25).darkened(0.12 * k))
+				Ink.stroke(e, Vector2(x, r * 0.5), Vector2(x, top), r * 0.36, wood if e.flash_left() > 0.0 else wood.lightened(0.25).darkened(0.12 * k))
 			Ink.stroke(e, Vector2(-r * 0.9, -r * 0.6), Vector2(r * 0.9, -r * 0.5), r * 0.22, Ink.INK)  # 가로 묶음
 		&"archer":
 			Ink.blob(e, Vector2(0, -r * 0.3), r * 0.85, body, seed, 0.2, 1.1)
