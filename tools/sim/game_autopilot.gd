@@ -198,15 +198,21 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
 		r["boss_at"] = snappedf(m.state.elapsed, 0.1)
 	if zh and zh.state != ZoneHop.State.FIGHT:  # 구역 넘기: 난간 자리로 걸어가 그쪽으로 내닫는다 (시뮬엔 없는 단계)
-		if zh.state == ZoneHop.State.AWAIT and list.is_empty():
+		if zh.state == ZoneHop.State.AWAIT:  # 물결은 이미 깸 (남은 건 세운 것·깃발뿐일 수 있어 적 수는 안 본다)
+			# 난간 자리가 걸을 곳 밖(경계 너머)일 수 있다 → 넘기 판정 거리(exit_reach)의 80% 안이면 내닫고, 3초 넘게 못 넘었으면 그냥 그쪽으로 내닫는다
+			# (첫 판: 160px 안까지 걸어가려다 경계에 막혀 600초 끊김 — 초충도 9판·경복궁 2판, 46819044602).
+			r["_await"] = float(r.get("_await", 0.0)) + dt
 			var p := bot.player.global_position
 			var ex: Vector2 = zh.plan.nearest_exit(p)
 			var dir: Vector2 = zh._exit_dir(p)
-			if ex == Vector2.INF or p.distance_to(ex) < 160.0:
-				bot.player.request_dash(dir)
+			var reach: float = zh.plan.zone().exit_reach if zh.plan.zone() else 480.0
+			if ex == Vector2.INF or p.distance_to(ex) < reach * 0.8 or float(r["_await"]) > 3.0:
+				if not bot.player.is_dashing():
+					bot.player.request_dash(dir)
 			else:
 				bot.player.set_move_input(dir)
 			return
+	r["_await"] = 0.0
 	var boss: Enemy = null
 	for e: Enemy in list:
 		if e.data and e.data.is_boss:
