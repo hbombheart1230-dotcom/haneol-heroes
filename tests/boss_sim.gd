@@ -167,6 +167,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	var stun_gap := 0.0  # 이번 간격 동안 보스가 휘청인 시간 (막힘에서 뺀다)
 	var t0 := _t
 	var ctr := SimCounters.new()  # B6 칸: 제어 시간·멈춤 최장
+	floor_bot.reset()
+	var walks0 := floor_bot.walks
 	while _t - t0 < limit and not player.is_dead() and is_instance_valid(boss) and not boss.health.is_dead():
 		_t += DT
 		var t := _t - t0
@@ -174,8 +176,9 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		for c in spawner.get_children():  # 새로 나온 부하·예고·화살도 손으로 굴린다
 			c.set_physics_process(false)
 		var list := enemies()
-		var hz := bot != Bot.IDLE and _extra_dodge()  # 무대 장치(포격 줄)부터 비킨다 (StageSim)
-		if bot != Bot.IDLE and not hz:
+		var dodged := bot == Bot.DODGE and _dodge(list)  # 예고 피하는 내닫기가 먼저 (장판에서 걷는 중에도)
+		var hz := bot != Bot.IDLE and not dodged and _extra_dodge()  # 무대 장치(포격 줄)·보이는 장판 (StageSim, SimFloor)
+		if bot != Bot.IDLE and not hz and not dodged:
 			_steer(bot, list)
 		var charging := bot != Bot.IDLE and charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 모으는 동안은 탭 안 함
 		player._physics_process(DT)
@@ -241,6 +244,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
+	res["floor_walks"] = floor_bot.walks - walks0  # 장판에서 걸어 나간·버틴 틱 (SimFloor)
 	charge.stop(self)  # 쥔 모으기를 판 밖으로 가져가지 않는다
 	res["lost"] = player.is_dead()
 	res["won"] = (not is_instance_valid(boss) or boss.health.is_dead()) and _next_alive() == null
@@ -276,7 +280,11 @@ func _tick_extra(_res: Dictionary) -> void:
 
 
 func _extra_dodge() -> bool:
-	return false
+	return floor_bot.escape(player, DT)  # 보이는 지속 장판에서 걸어 나가기 (SimFloor)
+
+
+## 봇의 장판 눈 (SimFloor, HH_FLOOR_ESCAPE=0이면 끔).
+var floor_bot := SimFloor.new()
 
 
 ## 매 틱 재기 (RunSim이 덮어써 잡몹 경직·공격 시작을 센다). 기본은 아무것도 안 한다.
