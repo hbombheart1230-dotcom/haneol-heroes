@@ -5,13 +5,14 @@ extends RefCounted
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	var d := e.attack.data
+	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
-		var extra := d.miss_overshoot if r != EnemyAttack.Result.HIT else 0.0
+		var extra := (d.miss_overshoot if r != EnemyAttack.Result.HIT else 0.0) + d.slide_px  # 끝에서 늘 미끄러짐 (경복궁 추장)
 		var end := e.attack.charge_end() + e.attack.aim_dir * extra
-		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
+		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end, d.charge_time)
 	if d.spawn_on_strike:
 		plant(e, d)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
@@ -34,6 +35,7 @@ static func on_windup(e: Enemy) -> void:
 		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
+	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
 
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
