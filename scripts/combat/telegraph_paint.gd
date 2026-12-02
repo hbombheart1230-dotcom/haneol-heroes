@@ -200,13 +200,16 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 
 
 ## 마른 붓 테 묶음: pts(판정 경계를 따라 촘촘한 점)를 짧은 붓 획으로. 끊김·굵기는 자리마다 고정 (프레임마다 같은 모양).
-## [삼각형 번호, 점, 색, 그림 좌표, 속심 점, 속심 색, 속심 굵기].
+## [삼각형 번호, 점, 색, 그림 좌표, 속심 점, 속심 색, 속심 굵기]. 겹: 종이 밑획(라: halo_*) → 인주 띠(라) → 먹 획.
 static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float) -> Array:
 	var w := s.brush_width * (s.flash_width_mult if flash else 1.0)
 	var col := Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.flash_alpha if flash else s.brush_alpha)
 	# 어두운 바닥: 한지색 밑획·속심을 키워 먹 선을 띄운다
 	var under := Color(Ink.PAPER, s.dark_under_alpha if dark else s.under_alpha)
 	var extra := s.dark_under_extra if dark else s.under_extra
+	if s.halo_alpha > 0.0:  # 라: 바닥과 상관없이 넓고 진한 종이 테 (기술 효과 위에서도 먹 선이 뜬다)
+		under = Color(Ink.PAPER, maxf(under.a, s.halo_alpha))
+		extra = maxf(extra, s.halo_extra)
 	var gaps := s.gap_rate * (0.3 if flash else 1.0)  # 짙어질 땐 끊김도 줄어든다
 	var runs: Array = []  # 끊기지 않은 토막 묶음 [시작, 끝] (점 번호)
 	var start := -1
@@ -227,6 +230,10 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	var bi := PackedInt32Array()
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + extra, under, s, seed)
+	if s.seal_band_width > 0.0:  # 라: 종이 테와 먹 획 사이 인주 띠
+		var seal := Color(s.seal_bright, minf(s.seal_band_alpha * (1.3 if flash else 1.0), 1.0))
+		for r in runs:
+			_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + s.seal_band_width, seal, s, seed)
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
 	return [bi, bp, bc, bu, pts, Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha),
