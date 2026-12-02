@@ -86,6 +86,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.player = player
 		hazards.spawner = spawner
 		hazards.obstacles = obstacles
+		hazards.level = level  # 지옥 장치 박자 (게임 StageApply._wire_hazards의 hz.level, 시뮬 점검 2026-12-02: 전엔 늘 0)
 		hazards.setup(st.hazards)
 	if use_zones:
 		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset)

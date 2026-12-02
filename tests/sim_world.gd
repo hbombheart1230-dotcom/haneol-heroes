@@ -52,7 +52,7 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 			if dv:
 				dv.tick(BossSim.DT)
 			key = ("boss_" if e == s.boss else "minion_") + str(kind)
-		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime:  # 함께 터질 표시·세운 것 수명도 판 틱으로
+		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime or c is GroundPatch:  # 함께 터질 표시·세운 것 수명·바닥 장판(느려짐)도 판 틱으로
 			c._physics_process(BossSim.DT)
 		elif c is EnemyArrow:
 			if (c as EnemyArrow).step(BossSim.DT):
@@ -66,9 +66,32 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 	var touch := 0
 	for e in (list if s.contact else []):
 		if is_instance_valid(e) and not e.health.is_dead() \
-				and e.global_position.distance_to(player.global_position) <= BossSim.SENSOR + e.body_radius * e.size_mult:
+				and e.global_position.distance_to(player.global_position) <= BossSim.SENSOR + body_r(e):
 			touch = maxi(touch, ContactRule.damage(e))  # 게임과 같은 접촉 규칙 (대장은 공격 중에만)
 	var hp := player.health.current
 	player.apply_contact_damage(0.0, touch)
 	if player.health.current < hp:
 		res["by"]["contact"] = int(res["by"].get("contact", 0)) + hp - player.health.current
+	flush(s)
+
+
+## 게임의 접촉 감지: 영웅 ContactSensor(30) 원이 적 몸 충돌 원(enemy.tscn CollisionShape2D, 늘 16 — 크기 배율은 그림만 키운다)과 겹침.
+## 시뮬 점검 2026-12-02: 전엔 body_radius × size_mult (대장 38 → 접촉 68px, 게임 46px)라 시뮬이 더 많이 맞았다.
+static func body_r(e: Enemy) -> float:
+	var cs := e.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	var c := cs.shape as CircleShape2D if cs else null
+	return c.radius * absf(cs.global_scale.x) if c else e.body_radius * e.size_mult
+
+
+## 프레임 끝 흉내 (시뮬 점검 2026-12-02): 손으로 굴리는 판은 프레임이 끝나지 않아 queue_free된 적·벽·장판이 남아 있었다
+## (자동 공격이 유령을 겨눔, 세울 수 상한에 유령이 셈, 시체 몸이 다른 적을 막음). 게임처럼 틱 끝에 지운다. 트윈(돌진 내딛기 0.15초 등)도
+## 프레임 끝에 한 걸음 — 예전엔 돌지 않아 돌진하는 적이 제자리에서 '돌진 중'으로 남았다.
+static func flush(s: BossSim) -> void:
+	if not is_instance_valid(s.spawner):
+		return
+	for c in s.spawner.get_children():
+		if c.is_queued_for_deletion():
+			c.free()
+	for tw in s.suite.get_tree().get_processed_tweens():
+		if tw.is_valid() and tw.is_running():
+			tw.custom_step(BossSim.DT)
