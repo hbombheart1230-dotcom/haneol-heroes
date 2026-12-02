@@ -27,13 +27,15 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
 static func on_windup(e: Enemy) -> void:
-	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.difficulty_level)  # ② 가: 종류별 예고 소리
+	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
 	if own != &"" and Feedback.instance:
 		Feedback.instance.play(own, 0.06)
 	else:
 		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
+	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
+		e.data.voice.say(e, &"windup")
 
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
