@@ -5,11 +5,11 @@ extends SceneTree
 ## 날 프레임 폴더를 주면 변형별 프레임은 거기에, 출력 폴더에는 나란히 한 장(a_sheet.png, 네 순간 × 세 변형)만 남기고
 ## 나란히 프레임(<출력>/cmp, gif용)을 만든다 — 클라우드 그림 검사가 이 둘만 보게.
 
-const CROP := Rect2i(60, 300, 600, 640)
+const CROP := Rect2i(0, 240, 720, 800)  # 효과 둘레의 적·바닥까지 (그림 검사: 장면 없는 효과 정지 그림 걸림)
 ## 영웅마다 기술 그림 파일 이름 앞머리 (data/vfx/skill/<긴>*.tres, data/vfx/stage_look/<짧은>_*.tres).
 const PREFIX := {"yi_sun_sin": ["yi_sun_sin_", "yi_"], "gwanggaeto": ["gwanggaeto_", "gw_"], "sejong": ["sejong_", "sj_"],
 	"shin_saimdang": ["shin_saimdang_", "sa_"]}
-const TILE := Vector2i(300, 320)
+const TILE := Vector2i(300, 333)
 const VARIANTS := ["now", "b", "c"]
 
 var main: Node
