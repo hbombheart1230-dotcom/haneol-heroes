@@ -131,6 +131,7 @@ static func _scale_damage(st: StageTheme) -> void:
 			seen[e] = true
 			e.contact_damage = roundi(e.contact_damage * k)
 			_scale_res(e, k, seen)
+	print("[dmg-scale] %s x%.2f: %d enemies, %d attacks scaled" % [st.id, k, list.size(), seen.keys().filter(func(x: Object) -> bool: return x is EnemyAttackData).size()])
 
 
 static func _scale_res(r: Object, k: float, seen: Dictionary) -> void:
