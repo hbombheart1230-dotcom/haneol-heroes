@@ -48,8 +48,10 @@ func _draw() -> void:
 	var k := 0.5 + 0.5 * sin(_t * TAU * hz)
 	for i in 3:  # 바깥으로 옅어지는 먹 번짐 세 겹
 		var r := radius * (0.7 + 0.18 * i) * (0.92 + 0.08 * k) * (1.0 + 0.8 * _flare_left / _flare_total)
-		draw_circle(Vector2.ZERO, r, Color(color, color.a * (0.55 - 0.15 * i) * (0.8 + 0.2 * k)))
+		InkPaint.wash(self, Vector2.ZERO, r * 1.12, Color(color, color.a * (0.62 - 0.15 * i) * (0.8 + 0.2 * k)))  # 먹 번짐 세 겹
 	if ring_color.a > 0.0:  # 금빛 고리: 박자에 맞춰 밝아졌다 옅어지고, 외침 동안 크게
 		var rr := ring_radius * (1.0 + 0.5 * _flare_left / _flare_total) * (0.96 + 0.06 * k)
-		draw_arc(Vector2.ZERO, rr + ring_width, 0.0, TAU, 48, Color(ring_color, ring_color.a * 0.25 * (0.6 + 0.4 * k)), ring_width * 2.0)
-		draw_arc(Vector2.ZERO, rr, 0.0, TAU, 48, Color(ring_color, ring_color.a * (0.6 + 0.4 * k)), ring_width)
+		var lit := Color(ring_color, ring_color.a * (0.6 + 0.4 * k))
+		InkPaint.ring(self, Vector2.ZERO, rr + ring_width * 2.0, Color(ring_color, lit.a * 0.4))  # 번지는 바깥 획
+		for j in 3:  # 가는 붓 고리를 살짝 어긋나게 겹쳐 두꺼운 금빛 획
+			InkPaint.ring(self, Vector2(j - 1, 1 - j) * 1.2, rr + ring_width * 0.35 * j, lit)
