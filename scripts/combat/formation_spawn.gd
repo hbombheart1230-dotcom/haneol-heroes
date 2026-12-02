@@ -29,12 +29,15 @@ static func spawn(sp: EnemySpawner, d: FormationData) -> FormationBrain:
 		var at: Variant = free_point(sp, b.slot_point(i))  # 바위·가림막 속 자리면 그 자리 가까이 빈 곳 (모양 유지)
 		if at == null:  # 둘레가 다 막혔다: 이 구성원은 내지 않는다 (바위 속에 서지 않게; 대형은 빈자리로 센다)
 			b.skip()
+			FormTally.skipped += 1  # 탐침
 			continue
 		sp.warn_spawn(d.member, at, false, i * sp.group_spread, func(e: Enemy) -> void: b.join(e, slot))
 		placed += 1
+		FormTally.placed += 1  # 탐침
 	if placed == 0:  # 한 명도 못 세웠으면 대형이 아니다 (부른 쪽이 '나옴'으로 세지 않게, Codex 2026-12-01)
 		sp.formations.erase(b)
 		return null
+	FormTally.brains += 1  # 탐침
 	return b
 
 

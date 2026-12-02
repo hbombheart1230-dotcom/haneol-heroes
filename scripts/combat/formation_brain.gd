@@ -46,6 +46,7 @@ func _init(d: FormationData, sp: EnemySpawner, p_anchor: Vector2, p_facing: Vect
 
 ## 구성원 하나가 나왔다 (생성기 warn_spawn의 configure).
 func join(e: Enemy, slot: int) -> void:
+	FormTally.joined += 1  # 탐침
 	if _done or slot < 0 or slot >= members.size():
 		return  # 대형이 이미 깨졌다 (먼저 온 사람이 다 쓰러짐): 늦게 온 사람은 보통 적처럼 혼자 싸운다
 	members[slot] = e

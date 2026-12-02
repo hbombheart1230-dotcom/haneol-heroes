@@ -82,6 +82,8 @@ func next_spawn(alive: int, cap: int) -> Array:
 		_budget -= 1
 	_stagger = data.spawn_stagger
 	spawned_in_wave += 1
+	if _queue[0] is FormationData:
+		FormTally.popped += 1  # 탐침
 	return [_queue.pop_front()]
 
 
@@ -121,6 +123,7 @@ func wave_cap(cap: int) -> int:
 
 
 func _start(i: int) -> void:
+	FormTally.start_wave(i, data.waves[i].formations_at(smarts).size() if i < data.waves.size() else 0, _queue.filter(func(x: Variant) -> bool: return x is FormationData).size())  # 탐침
 	spawned_in_wave = 0
 	if i >= data.waves.size():
 		phase = Phase.BOSS_WAIT
