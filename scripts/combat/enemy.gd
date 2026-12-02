@@ -24,8 +24,13 @@ var ai_seed: int = -1
 var target: Node2D
 ## 이 판의 난이도 단계 (스포너가 넣는다): 켜진 성질(EnemyData.active_traits)을 가른다. 0 = 보통.
 var difficulty_level: int = 0
-## 고른 난이도 (0 보통·1 어려움·2 지옥, 스포너가 넣는다): 지옥 전용 성질(EnemyTraitData.hell_only)만 본다.
-var difficulty_mode: int = 0
+## 고른 난이도 (0 보통·1 어려움·2 지옥, 스포너가 넣는다): 지옥 전용 성질(EnemyTraitData.hell_only)과 예고 보이기(TellShowData)를 본다.
+## 예고 보이기는 똑똑함 단계(difficulty_level = 지도 걸음 + 난이도 덤)가 아니라 고른 난이도로 (검토 3af79dbd).
+var difficulty_mode: int = 0:
+	set(v):
+		difficulty_mode = v
+		if attack:
+			attack.tell_level = v  # 첫 예고부터 그 난이도의 예고 보이기 (검토 aacdbaf5)
 ## 나온 물결 번호 (1부터, 스포너가 넣는다): 보통 후반 성질(EnemyTraitData.normal_from_wave)을 가른다. 0 = 모름.
 var wave_number: int = 0
 @onready var health: Health = $Health
@@ -162,8 +167,10 @@ func _melee_context() -> void:
 		brain.ready_in = attack.cooldown_left() if attack else 0.0
 		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
 	if attack:
+		attack.tell_level = difficulty_mode
 		var light := plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)  # 가벼운 근접 잡몹 (앞질러 조준·접근 중 공격 준비 대상)
-		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light
+		var ts := TellShowData.get_default()
+		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light and not (ts.no_lead_aim and ts.no_floor(difficulty_mode))  # ① 가에선 앞질러 겨누지 않음
 		attack.lead_k = AI.lead_aim_k if on else 0.0
 		attack.walkup_slam = AI.walkup_slam
 		attack.walkup_bonus = AI.walkup_bonus if EnemyAIData.on(AI.walkup_level, difficulty_level) and light else 0.0
@@ -319,6 +326,8 @@ func _exit_tree() -> void:
 
 
 func _on_died(_entity: Node) -> void:
+	if data and data.voice:  # 우두머리 기합: 쓰러짐
+		data.voice.say(self, &"death")
 	if attack:
 		attack.cancel()
 	if brain:

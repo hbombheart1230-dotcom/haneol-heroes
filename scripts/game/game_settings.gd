@@ -81,6 +81,8 @@ static var stage_picked: bool = false
 static var hero_stages: Dictionary = {}
 ## 영웅마다 이긴 전장 수 (hero_id → 수). 난이도 단계 (DifficultyCurve).
 static var hero_clears: Dictionary = {}
+## 지난 판에 진 영웅 id들 (DefeatLesson: 다음 판 맨 처음 강화 패 한 장). 예전 저장엔 없음 = 빈 목록.
+static var lesson_heroes: PackedStringArray = PackedStringArray()
 ## 이긴 무대 id들 (옛 저장·기록용. 전장 열기는 영웅별 hero_cleared).
 static var cleared_stages: PackedStringArray = PackedStringArray()
 ## 다음 판 전 흐름에서 전장 목록(StageSelect)을 연다 (입장·영웅 고르기·결과 "전장 목록"·판 중 "전장 나가기" 뒤). 저장 안 함.
@@ -141,6 +143,7 @@ static func load_settings(path: String = "") -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
 		return
+	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)
 	skill_button_enabled = bool(cfg.get_value(SECTION, "skill_button_enabled", skill_button_enabled))
 	sfx_volume = clampf(float(cfg.get_value("sound", "sfx_volume", sfx_volume)), 0.0, 1.0)
 	music_volume = clampf(float(cfg.get_value("sound", "music_volume", music_volume)), 0.0, 1.0)
@@ -164,6 +167,7 @@ static func load_settings(path: String = "") -> void:
 	seen_stories = PackedStringArray(cfg.get_value("game", "seen_stories", seen_stories))
 	cleared_stages = PackedStringArray(cfg.get_value("game", "cleared_stages", cleared_stages))
 	hero_clears = cfg.get_value("game", "hero_clears", hero_clears)
+	lesson_heroes = PackedStringArray(cfg.get_value("game", "lesson_heroes", lesson_heroes))
 	hero_cleared = cfg.get_value("game", "hero_cleared", hero_cleared)
 	level_cleared = cfg.get_value("game", "level_cleared", level_cleared)
 	stage_records = cfg.get_value("game", "stage_records", stage_records)
@@ -198,6 +202,7 @@ static func save_settings(path: String = "") -> Error:
 		path = settings_path
 	var cfg := ConfigFile.new()
 	cfg.load(path)  # 다른 항목 보존 (없으면 무시)
+	SaveMigration.migrate(cfg, true)  # 버전 칸·쓴 판을 적는다 (더 새 저장이면 버전은 그대로 둠)
 	cfg.set_value(SECTION, "skill_button_enabled", skill_button_enabled)
 	cfg.set_value("sound", "sfx_volume", sfx_volume)
 	cfg.set_value("sound", "music_volume", music_volume)
@@ -220,6 +225,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "seen_stories", seen_stories)
 	cfg.set_value("game", "cleared_stages", cleared_stages)
 	cfg.set_value("game", "hero_clears", hero_clears)
+	cfg.set_value("game", "lesson_heroes", lesson_heroes)
 	cfg.set_value("game", "hero_cleared", hero_cleared)
 	cfg.set_value("game", "level_cleared", level_cleared)
 	cfg.set_value("game", "stage_records", stage_records)

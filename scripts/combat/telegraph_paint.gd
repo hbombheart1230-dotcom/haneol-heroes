@@ -3,7 +3,7 @@ extends RefCounted
 ## 적 근접 예고 영역 그리기 (EnemyArt.telegraph_part가 부른다): 원(SLAM·SHOCKWAVE)·부채(CONE)·띠(CHARGE·PULL·THRUST).
 ## 그림새는 TelegraphStyleData.look — (가) 지금 / (바) 먹 붓 테 + 먹 번짐 (테·채움 인주 비율은 값).
 ## 붓 테: 판정 경계를 따라 짧은 붓 획(InkPaint.EDGE 그림)을 이어 긋되 굵기가 들쭉날쭉하고 군데군데 끊긴다 (마른 붓).
-## 그 아래 한지색 밑획(어두운 바닥), 위에 가는 속심 — 속심이 가장 또렷한 선이고 정확히 판정 경계 위다 (보이는 가장자리 = 맞는 가장자리).
+## 그 아래 한지색 밑획(어두운 바닥), 위에 가는 속심 — 속심이 가장 또렷한 선이고 판정 경계 위다 (보이는 가장자리 = 맞는 가장자리, 띠·부채는 BAND_WOBBLE px 안에서 출렁).
 ## 모양·크기는 공격 데이터 그대로. c는 적과 같은 좌표계. 채움(FILL)은 바닥, 테(RIM)는 TelegraphRim 층 (z 22).
 
 const SQUASH := 0.6  # 원 예고는 바닥 원근으로 납작 (Ink.blob·Ink.ring과 같게)
@@ -41,7 +41,7 @@ static func cone(c: CanvasItem, origin: Vector2, a0: float, half: float, radius:
 		if fill:
 			c.draw_colored_polygon(full, _now_fill(s, k, flash))
 		if rim:
-			full.append(origin)
+			full.append(full[0])
 			c.draw_polyline(full, _now_edge(s, flash), 4.0)
 		return
 	if fill:  # 한지색 밑칠 전체 + 적 쪽(원점)에서 번지는 먹 = 같은 모양을 줄여 그림
@@ -117,8 +117,9 @@ static func _fill(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, ang
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
-		var pts := _sector(Vector2.ZERO, 0.0, b, a) if kind == Rim.CONE \
-			else PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b)])
+		var step := TelegraphStyleData.default().seg_px
+		var pts := _cone_pts(a, b, step) if kind == Rim.CONE else _band_pts(a, b, step)
+		pts.remove_at(pts.size() - 1)  # 닫는 점은 첫 점과 같다 (채움 삼각분할용)
 		e = [pts, _grain_uvs(pts)]
 		_cache[key] = e
 	c.draw_set_transform(at, angle, scale)
@@ -137,21 +138,78 @@ static func _rim_pts(kind: Rim, a: float, b: float, s: TelegraphStyleData) -> Pa
 				pts.append(Vector2(cos(t), sin(t) * SQUASH) * a)
 			return pts
 		Rim.CONE:
-			var full := _sector(Vector2.ZERO, 0.0, b, a)
-			full.append(Vector2.ZERO)
-			return _dense(full, s.seg_px)
+			return _cone_pts(a, b, s.seg_px)
 		_:
-			return _dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), s.seg_px)
+			return _band_pts(a, b, s.seg_px)
+
+
+## 띠의 붓 가장자리: 곧은 네모 대신 손으로 그은 듯 살짝 출렁인다 (채움·테·속심이 같은 점을 쓴다).
+## 출렁임은 min(BAND_WOBBLE, 반폭×0.12)px 안이라 판정 경계에서 그 이상 벗어나지 않는다. 모서리는 그대로.
+const BAND_WOBBLE := 3.5
+
+
+static func _band_pts(a: float, b: float, step: float) -> PackedVector2Array:
+	var base := _dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), step * 0.75)
+	var amp := minf(BAND_WOBBLE, b * 0.12)
+	var out := PackedVector2Array()
+	for i in base.size():
+		var p := base[i]
+		var corner := (is_equal_approx(p.x, 0.0) or is_equal_approx(p.x, a)) and is_equal_approx(absf(p.y), b)
+		if not corner:
+			var w := (_wave(i, b + 3.0, 1.35) - 0.5) * 2.0 * amp
+			if is_equal_approx(absf(p.y), b):  # 긴 두 변: 위아래로
+				p.y += w
+			else:  # 두 끝: 앞뒤로
+				p.x += w
+		out.append(p)
+	return out
+
+
+## 부채의 붓 가장자리: 띠와 같은 출렁임. 두 옆변은 옆으로, 호는 안팎으로. 꼭짓점 셋은 판정 그대로.
+## 꼭지 가까이는 두 옆변이 서로 넘지 않게 출렁임을 줄인다.
+## 온 바퀴(회전 베기)는 옆변 없이 둥근 테만 — 겹친 옆변이 있으면 채움 삼각분할이 실패하고 살 하나가 그어진다.
+static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2Array:
+	var ring := half > PI - 0.01
+	var base: PackedVector2Array
+	if ring:  # 판정 원 위에 바로 촘촘히 (부채의 16마디를 그대로 쓰면 마디 가운데가 몇 px 안으로 들어간다)
+		var n := maxi(24, int(TAU * radius / (step * 0.75)))
+		for i in n + 1:
+			base.append(Vector2.from_angle(TAU * i / n) * radius)
+	else:
+		var full := _sector(Vector2.ZERO, 0.0, half, radius)
+		full.append(Vector2.ZERO)
+		base = _dense(full, step * 0.75)
+	var spread := absf(sin(half))  # 두 옆변이 벌어진 정도 (온 바퀴면 0 = 옆변은 곧게)
+	var amp := minf(BAND_WOBBLE, radius * 0.12)
+	var out := PackedVector2Array()
+	for i in base.size():
+		var p := base[i]
+		var d := p.length()
+		var side := not ring and absf(absf(p.angle()) - half) < 0.001
+		var corner := d < 0.01 or (side and d > radius - 0.01)
+		if not corner:
+			var w := (_wave(i, radius + 3.0, 1.35) - 0.5) * 2.0
+			if side:
+				p += p.orthogonal() / d * w * minf(amp, d * spread * 0.5)
+			else:
+				p += p / d * w * amp
+		out.append(p)
+	if ring:
+		out[out.size() - 1] = out[0]  # 이음새
+	return out
 
 
 ## 마른 붓 테 묶음: pts(판정 경계를 따라 촘촘한 점)를 짧은 붓 획으로. 끊김·굵기는 자리마다 고정 (프레임마다 같은 모양).
-## [삼각형 번호, 점, 색, 그림 좌표, 속심 점, 속심 색, 속심 굵기].
+## [삼각형 번호, 점, 색, 그림 좌표, 속심 점, 속심 색, 속심 굵기]. 겹: 종이 밑획(라: halo_*) → 인주 띠(라) → 먹 획.
 static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float) -> Array:
 	var w := s.brush_width * (s.flash_width_mult if flash else 1.0)
 	var col := Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.flash_alpha if flash else s.brush_alpha)
 	# 어두운 바닥: 한지색 밑획·속심을 키워 먹 선을 띄운다
 	var under := Color(Ink.PAPER, s.dark_under_alpha if dark else s.under_alpha)
 	var extra := s.dark_under_extra if dark else s.under_extra
+	if s.halo_alpha > 0.0:  # 라: 바닥과 상관없이 넓고 진한 종이 테 (기술 효과 위에서도 먹 선이 뜬다)
+		under = Color(Ink.PAPER, maxf(under.a, s.halo_alpha))
+		extra = maxf(extra, s.halo_extra)
 	var gaps := s.gap_rate * (0.3 if flash else 1.0)  # 짙어질 땐 끊김도 줄어든다
 	var runs: Array = []  # 끊기지 않은 토막 묶음 [시작, 끝] (점 번호)
 	var start := -1
@@ -172,6 +230,10 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	var bi := PackedInt32Array()
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + extra, under, s, seed)
+	if s.seal_band_width > 0.0:  # 라: 종이 테와 먹 획 사이 인주 띠
+		var seal := Color(s.seal_bright, minf(s.seal_band_alpha * (1.3 if flash else 1.0), 1.0))
+		for r in runs:
+			_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + s.seal_band_width, seal, s, seed)
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
 	return [bi, bp, bc, bu, pts, Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha),
@@ -253,8 +315,14 @@ static func _now_edge(s: TelegraphStyleData, flash: bool) -> Color:
 	return Color(s.seal_bright.lightened(0.45), 1.0) if flash else Color(s.seal_bright, 0.85)
 
 
+## 온 바퀴(회전 베기 360°)는 꼭지 없는 원: 겹친 옆변이 있으면 채움 삼각분할이 실패해 안 그려진다.
 static func _sector(origin: Vector2, a0: float, half: float, radius: float) -> PackedVector2Array:
-	var pts := PackedVector2Array([origin])
+	var pts := PackedVector2Array()
+	if half > PI - 0.01:
+		for i in 64:
+			pts.append(origin + Vector2.from_angle(a0 + TAU * i / 64.0) * radius)
+		return pts
+	pts.append(origin)
 	for i in 17:
 		pts.append(origin + Vector2.from_angle(a0 - half + 2.0 * half * i / 16.0) * radius)
 	return pts

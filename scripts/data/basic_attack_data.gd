@@ -91,6 +91,15 @@ extends Resource
 @export var throw_face_time: float = 0.0
 ## 그동안 걷기 속도 배율 (1 = 그대로).
 @export var throw_move_mult: float = 1.0
+@export_group("적 보기 (모든 영웅, FaceTarget)")
+## 근접 한 타마다 몸을 휘두르는 쪽(겨눈 적)으로 두는 시간 (초, 0이면 끔 = 몸은 걷는 쪽). 2026-12-02 사용자 "세종처럼 몹을 보게".
+@export var strike_face_time: float = 0.0
+## 기술을 쓴 뒤 몸을 겨눈 쪽(모으기)·가장 가까운 적 쪽으로 두는 시간 (초, 0이면 끔).
+@export var skill_face_time: float = 0.0
+## 기술 뒤 몸을 돌릴 적을 찾는 거리 (px).
+@export var face_range: float = 420.0
+## 그림이 돌아가는 빠르기 (도/초, 0이면 바로). 걷는 쪽과 치는 쪽이 다를 때 홱홱 돌지 않게. 내닫기 중엔 바로.
+@export var face_turn_speed: float = 0.0
 ## 걷는 중에도 던지는 동작을 그린다 (끄면 예전처럼 서 있을 때만).
 @export var throw_while_moving: bool = false
 @export var ranged_damage: int = 10

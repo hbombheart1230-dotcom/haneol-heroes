@@ -65,6 +65,16 @@ static var floor_luma: float = 1.0
 @export var stamp_flash_alpha: float = 0.95
 @export var stamp_flash_scale: float = 1.3
 
+@export_group("기술 위 또렷함 (라, 2026-12-02)")
+## 붓 테를 '밝은 종이 테 + 진한 먹 심' 두 겹으로: 기술 효과(밝은 물마루·금빛·어두운 먹) 어느 위에서도 테가 읽히게.
+## 0이면 지금 그대로 (밑획은 under_*/dark_under_*). 모두 같은 삼각형 묶음 안이라 그리기 호출은 늘지 않는다.
+## 종이 테 진하기 (바닥 밝기와 상관없이), 먹 획보다 넓은 몫(px).
+@export_range(0.0, 1.0) var halo_alpha: float = 0.0
+@export var halo_extra: float = 0.0
+## 종이 테와 먹 획 사이 인주 띠 (먹 획보다 넓은 몫 px, 0 = 없음)와 진하기 — 채움이 기술 그림 밑에 깔려도 예고 빨강이 테에 남게.
+@export var seal_band_width: float = 0.0
+@export_range(0.0, 1.0) var seal_band_alpha: float = 0.6
+
 @export_group("치기 직전 (먹 선 짙어짐)")
 ## 붓 획 굵기 배율, 진하기.
 @export var flash_width_mult: float = 1.5

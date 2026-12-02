@@ -40,6 +40,7 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 	if chip > pct:
 		InkPaint.fill_part(c, r, chip, CHIP)
 	InkPaint.fill_part(c, r, pct, fill)
+	_frenzy(c, r, b, pct, fill)
 	var phases: Array = b.data.phases if b.data else []
 	for ph in phases:
 		var x := r.position.x + r.size.x * (ph as BossPhaseData).hp_frac
@@ -55,11 +56,12 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 			c.draw_circle(p, PIP_R, TICK)
 		else:
 			c.draw_arc(p, PIP_R - 1.0, 0.0, TAU, 16, Color(TICK, 0.7), 2.0)
+	var name_w := r.size.x - (130.0 if BossFrenzy.on(b) else 0.0)  # 광폭 중엔 오른쪽에 '광폭' 자리를 비운다
 	var name_text := b.data.display_name if b.data and b.data.display_name != "" else "우두머리"
 	var more := _others_alive(b)
 	if more > 0:  # 같이 나온 중간 우두머리가 더 있다: "이름 외 2"
 		name_text = WaveBannerData.default().more_format % [name_text, more]
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y - 16), name_text, BossBanner.fit_px(name_text, 46, r.size.x), EnemyNameTag.BOSS_COLOR, r.size.x,
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y - 16), name_text, BossBanner.fit_px(name_text, 46, name_w), EnemyNameTag.BOSS_COLOR, name_w,
 		Color(0, 0, 0, 0.95), 10)
 
 
@@ -81,3 +83,41 @@ static func _gold_trim(c: CanvasItem, r: Rect2) -> void:
 	for x in [r.position.x - 4.0, r.end.x + 4.0]:
 		c.draw_colored_polygon(PackedVector2Array([Vector2(x, r.get_center().y - 9.0), Vector2(x + 7.0, r.get_center().y),
 			Vector2(x, r.get_center().y + 9.0), Vector2(x - 7.0, r.get_center().y)]), TICK)
+
+
+## 광폭 (BossFrenzyData 또렷이, 사용자 시험판 11 "보스 피통에도 표시를 확실하게"): 문턱 눈금(금빛, 켜지면 옅게),
+## 광폭 중엔 막대 테두리 금빛 맥박 + 이름 오른쪽 '광폭', 채우기 직후엔 채워진 몫을 밝게. 빨강 없음.
+static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) -> void:
+	var d := BossFrenzy.data_of(b)
+	if d == null:
+		return
+	var on := BossFrenzy.on(b)
+	var x := r.position.x + r.size.x * d.hp_frac
+	var mark := Color(d.bar_mark_color, 0.4 if on else 1.0)
+	c.draw_line(Vector2(x, r.position.y - 12), Vector2(x, r.end.y + 12), Color(0, 0, 0, 0.85), 11.0)
+	c.draw_line(Vector2(x, r.position.y - 12), Vector2(x, r.end.y + 12), mark, 6.0)
+	c.draw_colored_polygon(PackedVector2Array([Vector2(x, r.position.y - 24), Vector2(x + 8, r.position.y - 14),
+		Vector2(x, r.position.y - 4), Vector2(x - 8, r.position.y - 14)]), mark)  # 눈금 위 마름모 (단계 눈금과 다르게)
+	if not on:
+		return
+	var now := EnemyAttack.now_sec()
+	var k := 0.5 + 0.5 * sin(now * TAU * d.bar_glow_hz)
+	var glow := r.grow(PAD + 3.0)
+	c.draw_rect(glow.grow(d.bar_glow_width), Color(d.bar_glow_color, 0.25 * k), false, d.bar_glow_width * 2.0)  # 번지는 빛
+	c.draw_rect(glow, Color(d.bar_glow_color, 0.55 + 0.45 * k), false, d.bar_glow_width)
+	if d.label != "":
+		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.end.x - 120.0, r.position.y - 16), d.label, 46,
+			Color(d.bar_glow_color, 0.75 + 0.25 * k), 120.0, Color(0, 0, 0, 0.95), 10)
+	if b.has_meta(BossFrenzyRoar.REFILL):
+		var rf: Dictionary = b.get_meta(BossFrenzyRoar.REFILL)
+		var age := float(rf["age"])
+		var from := float(rf["from"])
+		if age >= 0.0 and age < d.roar_banner_time and d.label != "":  # 큰 '광폭' 붓 글씨: 막대 아래 가운데, 튀어나왔다 옅어진다
+			var t := age / d.roar_banner_time
+			var px := int(d.roar_label_size * (1.0 + 0.25 * maxf(0.0, 1.0 - t * 5.0)))
+			UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.end.y + 40.0 + px * 0.8), d.label, px,
+				Color(d.bar_glow_color, 1.0 - maxf(0.0, t - 0.6) / 0.4), r.size.x, Color(0, 0, 0, 0.95), 14)
+		if age >= 0.0 and age < d.refill_show_time and pct > from:
+			var a := 1.0 - age / d.refill_show_time
+			InkPaint.fill_part(c, r, pct, Color(d.refill_color, 0.6 + 0.4 * a))  # 채워진 몫이 밝게 빛나다 가라앉는다
+			InkPaint.fill_part(c, r, from, fill)

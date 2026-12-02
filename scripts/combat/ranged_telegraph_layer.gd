@@ -62,5 +62,7 @@ func _draw() -> void:
 	for c in get_parent().get_children():
 		if c is Enemy and _aiming(c):
 			var e := c as Enemy
+			if not TellShowData.get_default().floor_visible(e.attack, e.attack.tell_level):  # 난이도별 예고 보이기 (가·다)
+				continue
 			RangedTelegraph.paint(e, _b, to_local(e.global_position), e.attack.windup_ratio(), e.attack.is_flashing(flash_t), active)
 	_b.flush(self)

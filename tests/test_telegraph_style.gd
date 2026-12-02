@@ -64,3 +64,28 @@ func test_every_look_draws_all_shapes() -> void:
 		await get_tree().process_frame
 		assert_int(_drawn).is_greater(before)
 	node.queue_free()
+
+
+## 라 (2026-12-02, 기술 4단계에 묻히는 예고): 붓 테가 '넓은 종이 테 → 인주 띠 → 먹 획' 세 겹, 모두 한 삼각형 묶음 (그리기 호출 그대로).
+func test_two_tone_rim_is_on_and_stays_one_batch() -> void:
+	var s := TelegraphStyleData.default()
+	assert_float(s.halo_alpha).is_greater(0.5)
+	assert_float(s.seal_band_width).is_greater(0.0)
+	var pts := TelegraphPaint._rim_pts(TelegraphPaint.Rim.CIRCLE, 120.0, 0.0, s)
+	var on := TelegraphPaint._brush(pts, s, false, false, 3.0)
+	var keep := [s.halo_alpha, s.seal_band_width]
+	s.halo_alpha = 0.0
+	s.seal_band_width = 0.0
+	var off := TelegraphPaint._brush(pts, s, false, false, 3.0)
+	s.halo_alpha = keep[0]
+	s.seal_band_width = keep[1]
+	TelegraphPaint.clear_cache()
+	assert_int((on[1] as PackedVector2Array).size()).is_equal((off[1] as PackedVector2Array).size() * 3 / 2)  # 세 겹 = 두 겹의 1.5배 점
+	var cols: PackedColorArray = on[2]
+	var has_seal := false
+	var has_halo := false
+	for c in cols:
+		has_seal = has_seal or c.is_equal_approx(Color(s.seal_bright, s.seal_band_alpha))
+		has_halo = has_halo or (c.is_equal_approx(Color(Ink.PAPER, c.a)) and c.a >= s.halo_alpha - 0.001)
+	assert_bool(has_seal).is_true()  # 빨강은 적 예고 인주색 그대로
+	assert_bool(has_halo).is_true()

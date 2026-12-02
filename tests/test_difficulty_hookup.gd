@@ -43,6 +43,7 @@ func after_test() -> void:
 func _main(id: StringName) -> Node:
 	GameSettings.difficulty_id = id
 	GameSettings.hero_id = &"gwanggaeto"  # 기본 판(default_run) 전장 만주의 주인: 다른 영웅이면 원정(사다리 덤 +1)이 된다
+	GameSettings.stage_picked = false  # 앞 시험이 강제 전장(stage_picked)을 남기면 원정으로 잡혀 단계가 +1 된다 (조각 순서에 따라 실패하던 것)
 	# 어려움·지옥은 전장의 보통·어려움 칸을 다 깨야 열린다 (DifficultyUnlock): 광개토 캠페인을 두 단계 다 깬 것으로
 	GameSettings.level_cleared = {}
 	var gw: HeroData = load("res://data/heroes/gwanggaeto.tres")

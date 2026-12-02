@@ -6,6 +6,10 @@ extends Node2D
 var color: Color
 var radius: float = 60.0
 var hz: float = 1.6
+## 몸 둘레 금빛 고리 (광폭 동안 계속, 사용자 시험판 11 "하나도 안 보여"): 색(알파 0이면 없음)·두께·반지름.
+var ring_color: Color = Color(0, 0, 0, 0)
+var ring_width: float = 6.0
+var ring_radius: float = 40.0
 var _t := 0.0
 ## 외침 동안 크게 번졌다 가라앉음 (BossFrenzyRoar.start → flare).
 var _flare_left := 0.0
@@ -13,13 +17,16 @@ var _flare_total := 1.0
 
 
 static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
-	if d.aura_color.a <= 0.0:
+	if d.aura_color.a <= 0.0 and d.ring_color.a <= 0.0:
 		return null
 	var a := BossFrenzyAura.new()
 	a.name = "BossFrenzyAura"
 	a.color = d.aura_color
 	a.radius = e.body_radius * e.size_mult * d.aura_scale
 	a.hz = d.aura_pulse_hz
+	a.ring_color = d.ring_color
+	a.ring_width = d.ring_width
+	a.ring_radius = e.body_radius * e.size_mult * d.ring_scale
 	e.add_child(a)
 	e.move_child(a, 0)  # 몸 그림(자식들)보다 먼저 그린다 = 뒤에 깔린다 (z는 그대로: 바닥보다 위)
 	return a
@@ -42,3 +49,7 @@ func _draw() -> void:
 	for i in 3:  # 바깥으로 옅어지는 먹 번짐 세 겹
 		var r := radius * (0.7 + 0.18 * i) * (0.92 + 0.08 * k) * (1.0 + 0.8 * _flare_left / _flare_total)
 		draw_circle(Vector2.ZERO, r, Color(color, color.a * (0.55 - 0.15 * i) * (0.8 + 0.2 * k)))
+	if ring_color.a > 0.0:  # 금빛 고리: 박자에 맞춰 밝아졌다 옅어지고, 외침 동안 크게
+		var rr := ring_radius * (1.0 + 0.5 * _flare_left / _flare_total) * (0.96 + 0.06 * k)
+		draw_arc(Vector2.ZERO, rr + ring_width, 0.0, TAU, 48, Color(ring_color, ring_color.a * 0.25 * (0.6 + 0.4 * k)), ring_width * 2.0)
+		draw_arc(Vector2.ZERO, rr, 0.0, TAU, 48, Color(ring_color, ring_color.a * (0.6 + 0.4 * k)), ring_width)

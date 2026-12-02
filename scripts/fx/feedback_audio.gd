@@ -102,3 +102,18 @@ static func start_music(f: Feedback, stream: AudioStream) -> void:
 		music.play()
 	else:
 		music.play.call_deferred()  # 방금 만들어 아직 트리에 붙기 전
+
+
+## 음악을 db만큼 낮췄다가 (t_in초) hold초 머문 뒤 t_out초에 되돌린다. 곡 전환(_music_tween) 중이면 그대로 둔다 (전환이 이겨야 한다).
+static func duck_music(f: Feedback, db: float, t_in: float, hold: float, t_out: float) -> void:
+	var music := Feedback._music
+	if music == null or db <= 0.0 or not music.playing or not music.is_inside_tree():
+		return
+	if Feedback._music_tween != null and Feedback._music_tween.is_valid():
+		return
+	var tw := music.create_tween()
+	tw.set_ignore_time_scale(true)  # 타격 멈춤·느린 시간에 늘어나지 않게 (실제 시간)
+	tw.tween_property(music, "volume_db", f.music_volume_db - db, maxf(t_in, 0.01))
+	tw.tween_interval(maxf(hold, 0.0))
+	tw.tween_property(music, "volume_db", f.music_volume_db, maxf(t_out, 0.01))
+	Feedback._music_tween = tw  # 곡 전환이 오면 이것을 끊고 (play_music) 소리를 되돌린다
