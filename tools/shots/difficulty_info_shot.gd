@@ -27,7 +27,7 @@ class Info extends Control:
 			var lines: Array = BOX[diff]
 			var h := 46.0 + 34.0 * (lines.size() - 1) + 14.0
 			var r := Rect2(24, screen.card_rect(0).position.y - 14 - h, vp.x - 48, h)  # 전장 패 위 (제목 자리를 잠깐 덮음, 패는 안 가림)
-			UiStyle.panel(self, r, Color(UiStyle.LACQUER, 0.97), UiStyle.GOLD)
+			UiStyle.panel(self, r, UiStyle.LACQUER, UiStyle.GOLD)
 			UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x + 22, r.position.y + 38), lines[0], 28, UiStyle.GOLD, -1)
 			for i in range(1, lines.size()):
 				UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x + 22, r.position.y + 38 + 34.0 * i), "· " + lines[i], 22,
