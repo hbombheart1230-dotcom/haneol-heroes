@@ -48,6 +48,7 @@ func _run() -> void:
 	node_removed.connect(func(_n: Node) -> void: _rems += 1)
 	for i in 10:
 		await process_frame
+		_scan_materials()  # 예열(begin_run)은 몇 프레임 뒤에 돌고 층은 두 프레임만 산다
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
 	var caster := player.get_node("SkillCaster") as SkillCaster
