@@ -210,7 +210,7 @@ func _draw() -> void:
 		var a := 1.0 - _age / lifetime * 0.5
 		for i in 3:  # 붓 초승달 그림 셋 (선 호 없음): 앞이 크고 진하게
 			var r := 22.0 - i * 6.0
-			InkPaint.stamp(self, InkPaint.CRESCENT, Vector2(-i * 10.0, 0), 0.0, Vector2(r * 1.9, r * 2.0),
+			InkPaint.stamp(self, InkPaint.CRESCENT, Vector2(-i * 10.0, 0), 0.0, Vector2(r * 2.0 * 1.88, r * 2.0),  # 그림 비율 그대로 (256×136, 검토 8f1c1cbf)
 				Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)))
 		return
 	Ink.stroke(self, Vector2(-20, 0), Vector2(18, 0), 8.0, Ink.INDIGO)

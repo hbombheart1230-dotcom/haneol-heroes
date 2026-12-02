@@ -185,7 +185,7 @@ func _draw_rings() -> void:
 		var exact: bool = r.get("exact", false)
 		ink.draw_set_transform(r["pos"], 0.0, Vector2(1.0, 1.0 if exact else feel.flourish_ring_squash))
 		var rad := float(r["r"]) * (1.0 if exact else 0.5 + k)  # 붓 고리 그림 (선 고리 없음)
-		ink.draw_texture_rect(InkPaint.BRUSH_RING, Rect2(-rad, -rad, rad * 2.0, rad * 2.0), false, Color(Ink.GOLD, 1.0 - k))
+		ink.draw_texture_rect(InkPaint.RING, Rect2(-rad, -rad, rad * 2.0, rad * 2.0), false, Color(Ink.GOLD, 1.0 - k))  # 가는 붓 고리 (brush_ring은 띠가 반지름의 40%라 원판처럼 보임, 검토 8f1c1cbf)
 	ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
