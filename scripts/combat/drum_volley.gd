@@ -86,10 +86,14 @@ func strike() -> int:
 			continue
 		var reach := o.global_position.distance_to(p.global_position) <= o.attack.data.trigger_range
 		if reach:
+			if BossHush.holds(o):
+				continue  # 우두머리 큰 한 방 동안 (BossHushData)
 			if not o.attack.begin_windup(o.global_position, p):
 				continue  # 이미 치는 중
 		elif on_beat:
 			continue  # 박자 맞춰 쏘는 정예는 닿지 않으면 뛰어들지 않는다 (다음 박자에)
+		elif BossHush.holds(o):
+			continue  # 멈춘 적은 뛰어들지도 않는다 (몸이 닿아 접촉 피해, 독립 검토)
 		else:
 			o.apply_knockback((p.global_position - o.global_position).normalized() * data.pounce_impulse)
 		_ring(o.global_position, data.joiner_ring, data.final_color)
