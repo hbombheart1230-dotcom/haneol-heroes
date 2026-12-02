@@ -48,6 +48,7 @@ min_gap = 0.15
 [resource]
 script = ExtResource("1_look")
 pick = 1
+bolt_alpha = 0.35
 base_radius = 80.0
 a = Array[ExtResource("2_acc")]([SubResource("a1"), SubResource("a2")])
 b = Array[ExtResource("2_acc")]([SubResource("b1"), SubResource("b2")])

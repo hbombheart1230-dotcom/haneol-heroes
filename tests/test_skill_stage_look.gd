@@ -116,3 +116,24 @@ func test_play_without_feedback_is_safe() -> void:
 	StageLookFx.play(v, Vector2.ZERO, Vector2.ZERO, 99, 100.0)
 	Feedback.vfx_burst(v, Vector2.ZERO, Vector2.ZERO, 99, 100.0)
 	assert_bool(true).is_true()
+
+
+func test_gwanggaeto_dims_old_bolts_only_from_stage_4_and_only_when_picked() -> void:
+	var look := _look("gwanggaeto").duplicate() as SkillStageLook
+	assert_float(look.bolt_alpha).is_less(1.0)
+	assert_float(look.bolt_alpha_at(3)).is_equal(1.0)
+	assert_float(look.bolt_alpha_at(4)).is_equal(look.bolt_alpha)
+	look.pick = SkillStageLook.Pick.OFF
+	assert_float(look.bolt_alpha_at(4)).is_equal(1.0)
+	for hero in ["yi_sun_sin", "sejong", "shin_saimdang"]:  # 다른 영웅은 그대로
+		assert_float(_look(hero).bolt_alpha_at(4)).is_equal(1.0)
+
+
+func test_fx_layer_bolt_keeps_the_dim_alpha() -> void:
+	var fx := FxLayer.new()
+	fx.add_bolt(Vector2.ZERO, Vector2(0, 100), 10.0, 0.3, Color.GOLD, 4, 10.0, 0.35)
+	fx.add_bolt(Vector2.ZERO, Vector2(0, 100), 10.0, 0.3, Color.GOLD)
+	var recs: Array = fx.get("_fx")
+	assert_float(float(recs[0]["a"])).is_equal_approx(0.35, 0.001)
+	assert_float(float(recs[1]["a"])).is_equal(1.0)
+	fx.free()
