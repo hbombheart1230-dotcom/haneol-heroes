@@ -14,6 +14,8 @@ const WANT := &"frenzy_elites_want"
 const SUMMONED := &"frenzy_summoned_elite"
 ## 채우기 시작 {from: 그때 체력 비율, age: 지난 판 시간(초, tick이 늘린다 — 멈춤·느린 시간에 줄지 않게)} — 체력 막대가 채워지는 몫을 refill_show_time초 밝게 보인다.
 const REFILL := &"frenzy_refill"
+## 체력 문턱 중간 우두머리 더 (mid_next_by_level)를 이미 불렀는지.
+const MID_NEXT := &"frenzy_mid_next"
 
 
 static func roaring(e: Enemy) -> bool:
@@ -86,6 +88,11 @@ static func tick(e: Enemy, delta: float) -> void:
 	var called: int = e.get_meta(CALLED, -1)
 	if called >= 1 and called < int(e.get_meta(WANT, 0)) and e.health.percent() <= d.elite_next_hp:
 		_call_elite(e, d)
+	if called >= 0 and not d.mid_next_by_level.is_empty() and not e.has_meta(MID_NEXT) and e.health.percent() <= d.mid_next_hp:
+		e.set_meta(MID_NEXT, true)  # 외침 뒤 체력 문턱에서 중간 우두머리 더 (한 번)
+		var sp := e.get_parent() as EnemySpawner
+		if sp:
+			queue_mids(e, d.mid_next_by_level[clampi(sp.difficulty_mode, 0, d.mid_next_by_level.size() - 1)])
 
 
 ## 정예 하나를 공용 부르기 줄에 (BossCalls·광폭 부르기와 같은 줄, 차례에 다시 본다).
@@ -128,7 +135,14 @@ static func _call_mids(e: Enemy, d: BossFrenzyData) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	if sp == null or d.mid_by_level.is_empty():
 		return
-	var n := d.mid_by_level[clampi(sp.difficulty_mode, 0, d.mid_by_level.size() - 1)]
+	queue_mids(e, d.mid_by_level[clampi(sp.difficulty_mode, 0, d.mid_by_level.size() - 1)])
+
+
+## 그 전장의 중간 우두머리 n을 공용 부르기 줄에 (광폭 외침·체력 문턱·단계 넘김이 함께 쓴다).
+static func queue_mids(e: Enemy, n: int) -> void:
+	var sp := e.get_parent() as EnemySpawner if e else null
+	if sp == null or n <= 0:
+		return
 	var pool := mid_pool(sp)
 	if pool.is_empty():
 		return

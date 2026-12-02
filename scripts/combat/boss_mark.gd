@@ -137,6 +137,9 @@ static func marks_for(e: Enemy) -> BossMarkData:
 		return null
 	if a.data.marks:
 		return a.data.marks
+	var extra: Dictionary = e.get_meta(StageKnobs.EXTRA_MARKS, {})  # 표시 얹기 성질 (StageKnobs): 공격 꼴 → 표시
+	if extra.has(int(a.data.kind)):
+		return extra[int(a.data.kind)]
 	var feel := e.data.boss_feel if e.data else null
 	if feel and feel.lane_flanks and (a.data.kind == EnemyAttackData.Kind.CHARGE or a.data.kind == EnemyAttackData.Kind.THRUST):
 		return feel.lane_flanks

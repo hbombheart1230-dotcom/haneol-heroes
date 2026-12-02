@@ -46,6 +46,8 @@ const LATE := {
 	"waegun_heavy": "hansan_shield", "chaser": "manchuria_drive",
 	"jurchen_soldier": "gyeongbok_outer_ring", "cc_mouse": "chochungdo_burrow",
 	"cc_beetle": "chochungdo_roll_shell",  # 초충도는 6물결부터 하나 더 (사용자 2026-12-01 안 초1: 서툰 봇이 다 깨서)
+	# 영웅 성장 맞서기 (메인 2026-12-02, 사용자 '추천대로'): 쉬운 전장(만주·초충도)만 보통 물결 5부터 하나씩, 적 하나에 하나까지.
+	"heavy": "growth_dash_end_normal", "cc_grasshopper": "growth_punish_charge_normal",
 }
 
 
