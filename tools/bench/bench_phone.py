@@ -159,6 +159,7 @@ def run(a) -> None:
     (out / "logcat.txt").write_text(log, encoding="utf-8")
     names = pull(adb, BENCH_PKG, "files/bench", out)
     adb.run("shell", "am", "force-stop", BENCH_PKG, check=False)
+    names = [x for x in names if not x.endswith("_frames.csv")]
     print(f"{len(names)}/{total}판 꺼냄 → {out}")
     report_dir(out, out / "report.md")
 
@@ -243,7 +244,7 @@ def report(logs: dict, heat: list) -> str:
 
 
 def report_dir(folder: Path, md: Path) -> None:
-    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv")) if p.name != "heat.csv"}
+    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv")) if p.name != "heat.csv" and not p.name.endswith("_frames.csv")}
     text = report(logs, read_heat(folder / "heat.csv"))
     md.parent.mkdir(parents=True, exist_ok=True)
     md.write_text(text, encoding="utf-8")
