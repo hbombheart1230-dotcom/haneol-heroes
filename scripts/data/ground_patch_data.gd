@@ -13,3 +13,8 @@ extends Resource
 @export var alpha: float = 0.32
 ## 사라질 때 옅어지는 시간(초).
 @export var fade: float = 0.6
+
+## 독 장판: 밟고 있는 동안 hurt_every초마다 영웅 최대 체력 × hurt_frac 피해 (0이면 느려짐만). 풀불 화상처럼
+## 피격 무적·밀쳐내기 없이 (서 있으면 계속 닳는다). 내닫기 중엔 안 걸림. 사용자 2026-12-02 "독은 풀고" (초충도 어려움·지옥).
+@export var hurt_frac: float = 0.0
+@export var hurt_every: float = 0.5

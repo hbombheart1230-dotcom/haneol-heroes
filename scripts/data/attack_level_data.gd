@@ -17,6 +17,8 @@ extends Resource
 @export var charge_time_by_level: PackedFloat32Array = PackedFloat32Array()
 @export var follow_gap_by_level: PackedFloat32Array = PackedFloat32Array()
 @export var recovery_by_level: PackedFloat32Array = PackedFloat32Array()
+## 막아 두기 벽 쌍을 이만큼 더 (경복궁 무게추). 동시 상한(path_wall_cap)도 그만큼 같이 오른다.
+@export var wall_pairs_add_by_level: PackedInt32Array = PackedInt32Array()
 ## 난이도별로 바꿔 까는 장판 (독·불 바닥). 칸이 null이거나 없으면 원래 patch 그대로.
 @export var patch_by_level: Array[GroundPatchData] = []
 

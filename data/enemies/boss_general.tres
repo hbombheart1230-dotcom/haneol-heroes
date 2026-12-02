@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/manchuria_pool.tres" id="draw_pool"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
 script = ExtResource("2_attack")
@@ -204,6 +205,12 @@ bypass_cap = true
 pull_time = 0.3
 push_distance = 200.0
 
+[sub_resource type="Resource" id="Ride_level"]
+script = ExtResource("lvl")
+length_by_level = PackedFloat32Array(1, 1.27, 1.53)
+push_by_level = PackedFloat32Array(1, 1.19, 1.38)
+charge_time_by_level = PackedFloat32Array(1, 1, 0.8)
+
 [sub_resource type="Resource" id="Gu_ride1"]
 script = ExtResource("2_attack")
 kind = 4
@@ -219,6 +226,7 @@ damage = 20
 cooldown = 1.8
 recovery = 1.0
 bypass_cap = true
+level_up = SubResource("Ride_level")
 
 [sub_resource type="Resource" id="Gu_ride2"]
 script = ExtResource("2_attack")
@@ -239,6 +247,7 @@ damage = 20
 cooldown = 2.0
 recovery = 1.0
 bypass_cap = true
+level_up = SubResource("Ride_level")
 
 [sub_resource type="Resource" id="Gu_lunge"]
 script = ExtResource("2_attack")
@@ -256,6 +265,7 @@ damage = 20
 cooldown = 1.8
 recovery = 0.3
 bypass_cap = true
+level_up = SubResource("Ride_level")
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")

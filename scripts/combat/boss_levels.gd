@@ -67,6 +67,10 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary) -> EnemyAt
 		c.recovery = a.recovery * AttackLevelData.at(u.recovery_by_level, level)
 		if a.follow_up:
 			c.follow_gap = maxf(a.follow_gap * AttackLevelData.at(u.follow_gap_by_level, level), MIN_FOLLOW_GAP)
+		if not u.wall_pairs_add_by_level.is_empty():
+			var add := u.wall_pairs_add_by_level[mini(level, u.wall_pairs_add_by_level.size() - 1)]
+			c.path_wall_count = a.path_wall_count + add
+			c.path_wall_cap = a.path_wall_cap + add * 2
 		if level < u.patch_by_level.size() and u.patch_by_level[level]:
 			c.patch = u.patch_by_level[level]
 	c.follow_up = _attack(a.follow_up, level, done)
