@@ -1,6 +1,6 @@
 extends SceneTree
 ## 영웅 성장 맞서기 넷 전후 gif (GrowthCounters, 적은 어려움 단계로 둠): 한산 순신, 모드마다 적과 영웅 행동을 고정해 찍는다. frames_to_gif 형식 (f_000.png + times.txt).
-## godot --path . --resolution 720x1280 -s res://tools/shots/growth_counter_gif.gd -- <late|charge|dashend|guard> <출력 폴더> [초=12]
+## godot --path . --resolution 720x1280 -s res://tools/shots/growth_counter_gif.gd -- <late|charge|dashend|guard|sync|kite|surround> <출력 폴더> [초=12]
 ## late = 정예 내려치기 (영웅 가만히), charge = 철포병 둘 + 영웅이 계속 기 모음, dashend = 정예 + 영웅이 2초마다 긴 내닫기,
 ## guard = 병사 셋 + 영웅 막기 고리 셋. 표시: h = 영웅이 맞음, g = 막기 고리가 깨짐, w = 적 예고 시작, d = 긴 내닫기 시작.
 ## 끝에 "GROWTH_GIF mode=… hurt=… guard_broken=… draw_calls_avg=…" (그림 비용 전후 비교용).
@@ -51,6 +51,15 @@ func _run() -> void:
 		"charge":
 			for i in 2:
 				foes.append(spawner.spawn_at(load(GUNNER), spot + Vector2(-200 + 400 * i, -300)))
+		"sync":  # 맞춰 덤비기: 병사 넷이 둘레에서
+			for i in 4:
+				foes.append(spawner.spawn_at(load(SOLDIER), spot + Vector2.UP.rotated(deg_to_rad(-80.0 + 53.0 * i)) * 230.0))
+		"kite":  # 물러나며 쏘기: 철포병 둘이 가까이
+			for i in 2:
+				foes.append(spawner.spawn_at(load(GUNNER), spot + Vector2(-160 + 320 * i, -180)))
+		"surround":  # 에워싸기: 병사 넷이 모두 오른쪽 멀리에서
+			for i in 4:
+				foes.append(spawner.spawn_at(load(SOLDIER), spot + Vector2(520, -120 + 80 * i)))
 		"guard":
 			for i in 3:
 				foes.append(spawner.spawn_at(load(SOLDIER), spot + Vector2.UP.rotated(deg_to_rad(-50.0 + 50.0 * i)) * 280.0))
