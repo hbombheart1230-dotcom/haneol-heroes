@@ -21,6 +21,11 @@ var use_hazards: bool = false
 ## 장치 예고 줄 안에 서 있으면 위아래로 비킨다 (끄면 줄을 무시하고 싸운다 = 가장 많이 맞는 쪽).
 var dodge_hazards: bool = true
 var hazards: StageHazards
+## 탕약 항아리 (게임 StageApply: StageTheme.breakable → BreakableField, 2026-12-02 시뮬 맞추기 #2). 봇은 항아리를 일부러 찾지 않는다:
+## 싸우다 근접 부채꼴·내닫기에 걸린 것만 깨고, 떨어진 탕약은 밟으면 마신다 (사람이 찾아 깨는 몫은 빠짐 = 하한). 끄면 예전처럼 없음.
+var use_jars: bool = true
+var breakables: BreakableField
+var jar_healed := 0
 ## 판 안 성장을 켠다 (게임처럼, 기본). RunSim.setup_run은 제 grow 인자로 덮는다.
 var grow: bool = true
 ## 판 안 성장 (레벨·패·기술 성장, tests/run_growth.gd). null이면 성장 없이.
@@ -79,6 +84,17 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.spawner = spawner
 		hazards.obstacles = obstacles
 		hazards.setup(st.hazards)
+	jar_healed = 0
+	if use_jars and st.breakable:
+		breakables = BreakableField.new()
+		breakables.player = player
+		breakables.auto_attack = atk  # _ready에서 근접 휘두름을 잇는다 (붙이기 전에)
+		breakables.obstacles = obstacles
+		suite.add_child(breakables)
+		breakables.set_physics_process(false)  # _tick_hazards가 판 시각으로 굴린다
+		breakables.potion_taken.connect(func(_p: Vector2, healed: int) -> void: jar_healed += healed)
+		var rect := Arena.new().rect if not st.background_rect.has_area() else st.background_rect
+		breakables.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)  # 게임: arena.rect.grow(-max(prop_inset, 160))
 	if grow:
 		growth = RunGrowth.new()
 		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
@@ -93,6 +109,8 @@ func free_all() -> void:
 		obstacles.free()
 	if is_instance_valid(hazards):
 		hazards.free()
+	if is_instance_valid(breakables):
+		breakables.free()
 	super.free_all()
 
 
@@ -195,6 +213,9 @@ func _extra_dodge() -> bool:
 
 ## 무대 장치를 한 틀 굴리고 포격 결과를 센다.
 func _tick_hazards(res: Dictionary) -> void:
+	if is_instance_valid(breakables):
+		breakables.tick(DT)
+		res["jar_healed"] = jar_healed  # 보고: 탕약으로 채운 체력 합
 	if hazards == null:
 		return
 	for hz in hazards.get_children():
@@ -239,7 +260,7 @@ func _dodge_hazard() -> bool:
 
 ## world(시험 노드)에 새로 붙은 기술 효과 (판 노드·영웅 탄 빼고, 지운 것 빼고).
 func _effects() -> Array:
-	var own := [player, spawner, caster, obstacles]
+	var own := [player, spawner, caster, obstacles, breakables]
 	return suite.get_children().filter(func(c: Node) -> bool:
 		return not _before.has(c) and not own.has(c) and not (c is Projectile) and not c.is_queued_for_deletion() \
 			and c.has_method("_physics_process"))
