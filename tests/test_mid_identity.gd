@@ -97,3 +97,34 @@ func test_old_shield_unchanged() -> void:
 	var atk := EnemyAttack.new(EnemyAttackData.new())
 	atk.state = EnemyAttack.State.WINDUP
 	assert_bool(b.guarded(atk, Vector2.RIGHT, Vector2.RIGHT)).is_true()
+
+
+static func _has(list: Array[EnemyAttackData], pred: Callable) -> bool:
+	for a in list:
+		var x := a
+		while x:
+			if pred.call(x):
+				return true
+			x = x.follow_up
+	return false
+
+
+## 정예 넷: 한산 뱃전 뛰어들기(뛰어오름), 만주 꺾는 돌진 두 번, 경복궁 문지기 방패, 초충도 굴착 솟기(땅에 숨음). 첫 단계부터 보인다.
+func test_elites_each_have_own_move() -> void:
+	var wa := load("res://data/enemies/waegun_elite.tres") as EnemyData
+	var kh := load("res://data/enemies/elite_warrior.tres") as EnemyData
+	var ju := load("res://data/enemies/jurchen_elite.tres") as EnemyData
+	var cc := load("res://data/enemies/cc_mantis.tres") as EnemyData
+	var jump := func(a: EnemyAttackData) -> bool: return a.leap and a.leap_style == EnemyAttackData.LeapStyle.JUMP
+	var burrow := func(a: EnemyAttackData) -> bool: return a.leap and a.leap_style == EnemyAttackData.LeapStyle.BURROW
+	var turn := func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CHARGE and a.chain_turn_max_deg > 0.0
+	assert_bool(_has(wa.patterns, jump)).is_true()
+	assert_bool(_has(cc.patterns, burrow)).is_true()
+	assert_bool(_has(kh.patterns, turn)).is_true()
+	assert_float(ju.behaviour.front_guard_deg).is_greater(0.0)
+	for d: EnemyData in [kh, ju, cc]:
+		assert_bool(_has(d.patterns, jump)).is_false()
+	for d: EnemyData in [wa, kh, ju]:
+		assert_bool(_has(d.patterns, burrow)).is_false()
+	for d: EnemyData in [wa, ju, cc]:
+		assert_bool(_has(d.patterns, turn)).is_false()
