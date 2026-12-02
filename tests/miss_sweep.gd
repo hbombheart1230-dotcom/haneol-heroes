@@ -50,6 +50,8 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 			str(r.get("died_in", "")), str(r.get("death", "")), str(r.get("killer_big", "")), str(r.get("frenzy_at", "")), str(r.get("big", []))])
 		if str(r["died_in"]) != "":
 			died.append(str(r["died_in"]))
+	print("[eyes-delay] %s miss %.0f%%: %s" % [stage, miss * 100.0, str(SimDodge.delayed)])  # 탐침
+	SimDodge.delayed.clear()
 	if not rates.has(stage):
 		rates[stage] = {}
 	rates[stage][miss] = float(wins) / maxf(seeds().size(), 1)

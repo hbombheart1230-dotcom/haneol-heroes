@@ -20,6 +20,8 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 		if sim._missed[a] or a.windup_left() > BossSim.REACT or not (sees(a, p) or in_marks):
 			continue
 		if LEARNED and not in_marks and not noticed(sim, a):  # 보이는 것만 (표시 BossMark는 늘 그려짐)
+			var key := "%s %s %.2f" % [e.data.id, EnemyAttackData.Kind.find_key(a.data.kind), a._windup_total]  # 탐침: 늦춘 예고
+			delayed[key] = int(delayed.get(key, 0)) + 1
 			continue
 		var dir := side(a.aim_dir, p - a.aim_origin) if a.is_shoot() else escape_dir(a, p)
 		if LEARNED and not a.is_shoot():
@@ -34,6 +36,8 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 static var LEARNED: bool = OS.get_environment("HH_LEARNED") == "1"
 ## 예고마다 알아챈 시각 (판 시계 sim._t). INF = 못 알아챔 (몸짓만인데 굴림 실패, 또는 아직 안 보임).
 static var _seen_at := {}
+## 탐침: 눈 때문에 피하기를 미룬 틱 수 (적 id 종류 예고길이 → 수).
+static var delayed := {}
 
 
 ## 배우는 봇이 이 예고를 알아챘나 (SimEyesData): min(바닥 예고가 켜진 때 + 반응, 예고 시작 + 반응 + 몸짓 몫 — 몸짓은 확률
