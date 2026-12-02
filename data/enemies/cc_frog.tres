@@ -146,8 +146,8 @@ recovery = 1.4
 bypass_cap = true
 leap = true
 leap_style = 1
-leap_lock = 0.4
-leap_follow_speed = 360.0
+leap_lock = 0.3
+leap_follow_speed = 420.0
 
 [sub_resource type="Resource" id="Fr_slam"]
 script = ExtResource("2_attack")
