@@ -69,6 +69,7 @@ func _ready() -> void:
 		fx.add_child(decals)
 		skill_vfx = SkillVfx.new(feel)
 		fx.add_child(skill_vfx)
+		SkillArtLayer.setup(self)
 	FeedbackAudio.setup(self)  # 효과음 재생기·합성 소리·음악 재생기
 	if player:
 		player.dash_started.connect(func(_d: Vector2) -> void: play(&"dash"))

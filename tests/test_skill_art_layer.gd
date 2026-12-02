@@ -1,0 +1,74 @@
+extends GdUnitTestSuite
+## 기술 그림은 적·영웅 아래 층 (SkillArtLayer, 시험판 12 "스킬 효과 때문에 적이 안 보여"):
+## 그림·입자·그림 탄·웅덩이는 절대 z 0에서 FxLayer 자리(적보다 앞 순서)에, 판정 고리·베인 자국 층은 FxLayer z 그대로.
+
+const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
+
+
+func after_test() -> void:
+	Feedback.instance = null
+
+
+## main과 같은 순서: 무대 → FxLayer(z 5) → 적 자리.
+func _world(under: bool) -> Dictionary:
+	var world: Node2D = auto_free(Node2D.new())
+	add_child(world)
+	world.add_child(Node2D.new())  # 무대 자리
+	var f: Feedback = Feedback.new()
+	f.feel = CombatFeelData.new()
+	f.feel.skill_art_under = under
+	f.camera = Camera2D.new()
+	world.add_child(f.camera)
+	f.fx = FxLayer.new()
+	f.fx.z_index = 5
+	world.add_child(f.fx)
+	var enemies := Node2D.new()
+	world.add_child(enemies)
+	f.sfx_enabled = false
+	world.add_child(f)
+	return {"world": world, "f": f, "enemies": enemies}
+
+
+func test_art_layers_drop_below_units_and_ink_stays_on_top() -> void:
+	var f: Feedback = _world(true)["f"]
+	for n: CanvasItem in [f.decals, f.skill_vfx]:
+		assert_bool(n.z_as_relative).is_false()
+		assert_int(n.z_index).is_equal(0)
+	var ink := f.decals.pieces.ink_node()
+	assert_bool(ink.z_as_relative).is_false()
+	assert_int(ink.z_index).is_equal(5)
+
+
+func test_off_keeps_old_layers() -> void:
+	var f: Feedback = _world(false)["f"]
+	assert_bool(f.decals.z_as_relative).is_true()
+	assert_int(f.decals.z_index).is_equal(0)  # FxLayer(5) 위 그대로
+
+
+func test_art_projectile_moves_before_enemies_plain_one_stays() -> void:
+	var w := _world(true)
+	var world: Node2D = w["world"]
+	var f: Feedback = w["f"]
+	var art: Projectile = PROJECTILE_SCENE.instantiate()
+	art.art = PlaceholderTexture2D.new()
+	world.add_child(art)
+	SkillArtLayer.place(art, f.fx)
+	assert_int(art.get_index()).is_equal(f.fx.get_index() + 1)
+	assert_int(art.get_index()).is_less((w["enemies"] as Node).get_index())
+	assert_bool(art.z_as_relative).is_false()
+	assert_int(art.z_index).is_equal(0)
+	var plain: Projectile = PROJECTILE_SCENE.instantiate()
+	world.add_child(plain)
+	var at := plain.get_index()
+	SkillArtLayer.place(plain, f.fx)
+	assert_int(plain.get_index()).is_equal(at)
+	assert_bool(plain.z_as_relative).is_true()
+
+
+func test_damage_zone_moves_under() -> void:
+	var w := _world(true)
+	var world: Node2D = w["world"]
+	var z := DamageZone.new()
+	world.add_child(z)
+	SkillArtLayer.place(z, (w["f"] as Feedback).fx)
+	assert_int(z.get_index()).is_less((w["enemies"] as Node).get_index())
