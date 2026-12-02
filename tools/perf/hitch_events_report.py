@@ -71,8 +71,7 @@ def main():
     ms = sorted(f["ms"] for f in frames)
     med = ms[len(ms) // 2]
     slow = [f for f in frames if f["ts"] < 0.9]  # 의도된 멈춤·느려짐 (GameTime: 큰 타격·마무리·한 박자)
-    print("
-## 의도된 시간 느려짐/멈춤 (Engine.time_scale<0.9): %d프레임 — 끊김 수에서 뺀다" % len(slow))
+    print("\n## 의도된 시간 느려짐/멈춤 (Engine.time_scale<0.9): %d프레임 — 끊김 수에서 뺀다" % len(slow))
     spikes = [f for f in frames if f["ms"] > max(3 * med, 25) and f["ts"] >= 0.9]
     print("\n## 튄 프레임 (ms > max(중앙값×3, 25)): %d개, 중앙값 %.1f ms (ms는 기기마다 다름 — PC에서만 읽는다)" % (len(spikes), med))
     cause = Counter()
