@@ -70,3 +70,11 @@ func test_spawn_takes_the_warmed_model_without_reading_disk() -> void:
 	assert_object(m).is_not_null()
 	m.free()
 	assert_float(ms).override_failure_message("모델 만들기 %.1fms (읽기 없이 만들기만이면 수 ms)" % ms).is_less(20.0)
+
+
+func test_warm_also_holds_the_rig_script() -> void:
+	if not EnemySprite3D.Switch.enabled():
+		return
+	EnemySprite3D.warm([load(COMMANDER)])
+	var rig := load(EnemySprite3D.RIG_SCRIPT)
+	assert_bool(EnemySprite3D._keep.has(rig)).override_failure_message("리그 스크립트를 판 시작에 쥐어 첫 3D 적이 생길 때 디스크를 읽지 않게 (Codex 5251b784)").is_true()

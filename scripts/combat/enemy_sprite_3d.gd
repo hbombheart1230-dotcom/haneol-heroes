@@ -37,6 +37,7 @@ static func warm(list: Array) -> void:
 					paths.append(l.model_path)
 		if not paths.is_empty():
 			_keep.append(load(SHADER))
+			_keep.append(load(RIG_SCRIPT))  # 리그 스크립트도: attach_data가 첫 3D 적이 생길 때 읽던 것 (Codex 5251b784)
 	var have := _pre.pending()
 	if have.size() == paths.size() and paths.all(func(p: String) -> bool: return have.has(p)):
 		return  # 같은 무대를 다시 (main._ready 뒤 begin_run): 읽어 둔 것을 그대로 (다시 읽지 않게, 독립 검토)
