@@ -61,6 +61,8 @@ static func roots(hero: HeroData, stage: StageTheme) -> Array:
 static func lazy_paths() -> PackedStringArray:
 	var out := PackedStringArray()
 	for c in ProjectSettings.get_global_class_list():
+		if not String(c["path"]).begins_with("res://scripts/"):  # 애드온·도구 스크립트를 새로 컴파일하지 않게 (내보낼 때 빠지는 것도)
+			continue
 		var sc := load(String(c["path"])) as Script
 		if sc == null:
 			continue

@@ -47,6 +47,12 @@ def main():
         print("프레임 줄 없음")
         return 2
     print(hero, "| 프레임", len(frames))
+    if not any(l.startswith("END ") for l in open(path, encoding="utf-8", errors="replace")):
+        print("END 줄 없음: 촬영이 중간에 끊겼다 (충돌·시간 초과)")
+        return 2
+    if len(frames) <= 6:
+        print("프레임이 너무 적다")
+        return 2
     loads = Counter()
     shaders = Counter()
     by_phase = defaultdict(lambda: Counter())

@@ -119,6 +119,7 @@ func _run() -> void:
 			last_attr = _frame_no
 			attr_n += 1
 			await _attribute(dnow)
+			last = Time.get_ticks_usec()  # 멈춰 가른 시간이 다음 프레임 ms에 섞이지 않게
 		if boss_t > 0.0 and _now() - boss_t > 45.0:
 			break
 	print("END frames %d" % _frame_no)
