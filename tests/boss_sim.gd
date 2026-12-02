@@ -68,14 +68,16 @@ func smarts() -> int:
 var charge := SimCharge.new()
 ## DODGE가 놓치는 예고 비율 (0 = 다 피함, SLOPPY_MISS = 서툰 사람). 예고마다 한 번 정한다.
 var miss_rate := 0.0
-## 서툰 사람이 놓치는 예고 비율 — 모든 서툰 봇 시험이 이 값을 쓴다. 사용자 2026-12-01: 0.3 → 0.2
-## ("서툰 봇이 사람보다 너무 서툴렀다", 새 보통 기준 '물결 1~4 통과'는 그대로).
-const SLOPPY_MISS := 0.2
+## 서툰 사람이 놓치는 예고 비율 — 모든 서툰 봇 시험이 이 값을 쓴다. 0.3 → 0.2 (2026-12-01, 성장 없는 봇이라 너무 서툴렀다)
+## → 0.3 (2026-12-02, 기본 봇이 성장 + 잘하는 봇이 되어 '잘하지만 가끔 놓치는 사람').
+const SLOPPY_MISS := 0.3  # 2026-12-02 기본 균형 봇 (메인 OK): 잘하지만 가끔 놓치는 사람. 그 전에는 0.2
 var _missed := {}
 ## 영웅 데이터 경로, 붙는 거리(px), 탭을 시작하는 보스 거리(px). 원거리 영웅은 멀리 선다 (use_hero).
 var hero_path := YI_PATH
 ## 있으면 hero_path 대신 이 영웅 데이터 (판 안에서 성장한 영웅 사본, tests/grown_heroes.gd).
 var hero_override: HeroData
+## HH_PAIRS=0이면 짝패를 끈 판 (짝패 켬/끔 miss50 비교, 2026-12-02 메인).
+static var PAIRS_OFF: bool = OS.get_environment("HH_PAIRS") == "0"
 ## 판 시작 체력 비율 (성장한 영웅 사본이 물결에서 깎인 채 우두머리·중간 우두머리에 들어가는 것, GrownHeroes가 준다). 1 = 가득.
 var start_hp_ratio := 1.0
 ## [sim-screen] 줄을 프로세스에 한 번만.
@@ -114,6 +116,8 @@ static func reset_globals() -> void:
 func setup(boss_data: EnemyData, s: int, boss_at: Vector2 = Vector2(0, -300)) -> void:
 	reset_globals()
 	SynergyState.level = maxi(level, 0)  # 짝패 여는 난이도 (게임 StageApply와 같게)
+	if PAIRS_OFF:  # 측정용 (measure/pairs-miss50): 짝패를 끈 판 — 모든 짝은 min_level 0부터라 -1이면 아무것도 안 켜진다
+		SynergyState.level = -1
 	SimWorld.use_screen(suite.get_tree())  # 세로 폰 화면 (판 프레임 전에)
 	await suite.get_tree().physics_frame
 	SimBuild.build(self, boss_data, s, boss_at)  # 판 시각 시계·영웅·생성기·우두머리
@@ -159,7 +163,7 @@ func enemies() -> Array:
 ## limit초 동안 (또는 승패까지) 굴린다.
 func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	var res := {"time": 0.0, "won": false, "lost": false, "damage": 0, "by": {}, "boss_hp": 0, "phase": 0,
-		"windups": [], "strikes": [], "struck": [], "hits": {}, "boss_stun": 0.0, "boss_windup": 0.0,
+		"windups": [], "strikes": [], "struck": [], "hits": {}, "boss_stun": 0.0, "stun_count": 0, "cut_count": 0, "boss_windup": 0.0,
 		"boss_recover": 0.0, "boss_idle": 0.0, "dist": 0.0, "gaps": [], "gaps_free": [], "max_minions": 0, "max_threats": 0}
 	var tap_t := 0.0
 	var boss_state := EnemyAttack.State.READY
@@ -177,7 +181,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		var hz := bot != Bot.IDLE and _extra_dodge()  # 무대 장치(포격 줄)부터 비킨다 (StageSim)
 		if bot != Bot.IDLE and not hz:
 			_steer(bot, list)
-		var charging := bot != Bot.IDLE and charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 모으는 동안은 탭 안 함
+		var charging := bot != Bot.IDLE and (SimSkilled.tick(caster) or charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger()))  # 모으는 동안은 탭 안 함
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
@@ -221,8 +225,13 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			stun_gap = 0.0
 			res["strikes"].append(boss.attack.data.kind)
 			res["struck"].append(boss.attack.data)
+		if boss_state == EnemyAttack.State.WINDUP and st == EnemyAttack.State.READY:
+			res["cut_count"] += 1  # 예고가 끊김 (기절·휘청·밀려남 등으로 치지 못하고 처음으로)
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
+		if boss.is_stunned() and not bool(res.get("_was_stun", false)):
+			res["stun_count"] += 1  # 묶임(기절·휘청·멈춤) 시작 횟수
+		res["_was_stun"] = boss.is_stunned()
 		if boss.is_stunned():
 			res["boss_stun"] += DT
 			stun_gap += DT

@@ -31,6 +31,8 @@ var use_zones: bool = true
 var zone_hop: SimZoneHop
 ## 판 안 성장을 켠다 (게임처럼, 기본). RunSim.setup_run은 제 grow 인자로 덮는다.
 var grow: bool = true
+## HH_SIM_HERO=<영웅 id>면 그 영웅으로 (비면 전장 주인, StageTheme.hero_hint).
+static var HERO_ID: String = OS.get_environment("HH_SIM_HERO")
 ## 판 안 성장 (레벨·패·기술 성장, tests/run_growth.gd). null이면 성장 없이.
 var growth: RunGrowth
 ## 판을 꾸리기 전부터 있던 시험 노드 (그 뒤에 world에 붙은 탄·기술 효과만 손으로 굴린다).
@@ -39,7 +41,7 @@ var _before: Array = []
 var stop_now := false
 ## 내닫는 봇 (걷기 이득 재기, tests/test_walk_dash_sim.gd): 내닫기가 가득 차 있고 가장 가까운 적이 이 거리 안이면
 ## 그쪽으로 내닫아 친다 (하나는 피하기용으로 남긴다). false = 걷는 봇 (피할 때만 내닫음, 예전 그대로).
-var dash_attack := false
+var dash_attack: bool = SimSkilled.on  # 잘하는 봇(기본)이면 처음부터 켬. 시험이 바꾸면 그대로
 ## 내닫기만 마구 쓰는 봇 (dash_attack과 함께): 가득 찰 때를 기다리지 않고 하나라도 있으면 내닫는다 (걷는 틈이 거의 없음).
 var dash_spam := false
 var dash_attack_range := Vector2(130.0, 320.0)
@@ -61,7 +63,10 @@ static func map_step_of(st: StageTheme) -> int:
 func setup_stage(st: StageTheme, s: int) -> void:
 	stage = st
 	var h: Array = HEROES.get(st.hero_hint, HEROES["순신"])
-	use_hero(hero_of(st), h[1], h[2])
+	for v: Array in HEROES.values():  # HH_SIM_HERO=<영웅 id>: 전장 주인 대신 (측정용, 짝패 켬/끔 네 영웅 × 네 전장)
+		if v[0] == HERO_ID:
+			h = v
+	use_hero("res://data/heroes/%s.tres" % h[0], h[1], h[2])
 	map_step = map_step_of(st)  # 게임 StageApply와 같은 지도 차례 (똑똑함 덤)
 	var hd: HeroData = hero_override if hero_override else load(hero_path) as HeroData
 	expedition = expedition or is_away(hd, st.id)  # 원정 덤 (보통 똑똑함 +1, SmartsLadder) — 시뮬 맞추기 #5
@@ -173,7 +178,8 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		if not evading and not hz:
 			_approach(near)
 			_dash_attack(near)
-		var charging := charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
+		var countered := SimSkilled.tick(caster)  # 잘하는 봇: 피한 뒤 반격
+		var charging := countered or charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
