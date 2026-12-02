@@ -6,7 +6,7 @@ and the per-seed result pairs (same seed is not the same run: RNG order differs,
 """
 import glob, math, os, re, sys
 
-LINE = re.compile(r"\[vs-(game|sim)\] (\S+) miss (\d+)% seed (\d+): (\w+) total ([\d.]+), boss_at (-?[\d.]+), boss ([\d.]+), "
+LINE = re.compile(r"\[vs-(game|sim|simold)\] (\S+) miss (\d+)% seed (\d+): (\w+) total ([\d.]+), boss_at (-?[\d.]+), boss ([\d.]+), "
                   r"hp (\d+)/(\d+), taken (\d+), level (\d+), potions (\d+), hops (\d+), windups (\d+), offscreen (\d+), dashes (\d+)(?:, bog ([\d.]+), walls (\d+))?")
 
 
@@ -49,7 +49,7 @@ def mean(xs):
 keys = sorted({(k[1], k[2]) for k in rows})
 for stage, miss in keys:
     print("== %s miss %d%%" % (stage, miss))
-    for kind in ("game", "sim"):
+    for kind in ("game", "sim", "simold"):
         rs = [v for k, v in rows.items() if k[0] == kind and k[1] == stage and k[2] == miss]
         if not rs:
             print("  %-4s: no runs" % kind)
