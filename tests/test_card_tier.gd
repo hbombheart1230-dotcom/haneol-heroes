@@ -44,17 +44,13 @@ func test_pairs_open_from_normal() -> void:
 
 
 func test_threshold_still_gates_below_it() -> void:
-	var pool := YI.upgrade_pool
-	var saved: Array[int] = []
-	for s in pool.synergies:  # 짝은 바깥 .tres라 함께 쓰는 자원: 바꾼 문턱을 끝에 되돌린다
-		saved.append(s.min_level)
+	var pool: UpgradePool = YI.upgrade_pool.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
+	for s in pool.synergies:
 		s.min_level = 1  # 문턱을 다시 올리면 (어려움부터)
 	SynergyState.level = 0
 	_assert_open(pool, _wet(pool), false)
 	SynergyState.level = 1
 	_assert_open(pool, _wet(pool), true)
-	for i in pool.synergies.size():
-		pool.synergies[i].min_level = saved[i]
 
 
 func _wet(pool: UpgradePool) -> SynergyDef:
