@@ -302,10 +302,10 @@ func damage_mult() -> float:
 	return _damage_mult
 
 
-func _charge_to(end: Vector2) -> void:
+func _charge_to(end: Vector2, seconds: float = 0.15) -> void:
 	_stop_charge()
 	_charge_tw = create_tween()
-	_charge_tw.tween_property(self, "global_position", end, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_charge_tw.tween_property(self, "global_position", end, maxf(seconds, 0.01)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _stop_charge() -> void:

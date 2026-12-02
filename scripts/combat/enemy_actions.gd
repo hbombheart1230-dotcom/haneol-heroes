@@ -9,9 +9,9 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
-		var extra := d.miss_overshoot if r != EnemyAttack.Result.HIT else 0.0
+		var extra := (d.miss_overshoot if r != EnemyAttack.Result.HIT else 0.0) + d.slide_px  # 끝에서 늘 미끄러짐 (경복궁 추장)
 		var end := e.attack.charge_end() + e.attack.aim_dir * extra
-		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
+		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end, d.charge_time)
 	if d.spawn_on_strike:
 		plant(e, d)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)

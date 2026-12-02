@@ -76,6 +76,12 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 돌진이 빗나가면 이만큼(px) 더 미끄러지고, 경직이 miss_recovery초로 길어진다 (여진 기병).
 @export var miss_overshoot: float = 0.0
 @export var miss_recovery: float = 0.0
+## 돌진 움직임 (우두머리마다 다르게, 사용자 시험판 11 "돌진도 보스마다 특색을 주자, 다 너무 비슷해" — boss_identity_options.md §2):
+## 돌진에 걸리는 시간(초, 길수록 미끄러지듯), 맞든 빗나가든 끝에서 더 미끄러지는 거리(px, 벽·장애물 앞에서 멈춤),
+## 이어치기 다음 돌진이 앞 돌진 방향에서 영웅 쪽으로 꺾을 수 있는 최대 각도(도, 0 = 제한 없이 다시 겨눔).
+@export var charge_time: float = 0.15
+@export var slide_px: float = 0.0
+@export var chain_turn_max_deg: float = 0.0
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0
 @export var pull_time: float = 0.25
