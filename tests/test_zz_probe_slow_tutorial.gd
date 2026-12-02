@@ -33,9 +33,7 @@ func _main(hero: StringName) -> Node:
 	return main
 
 
-func test_probe_slow_frames(hero: String, ms: int, test_parameters := [
-		["shin_saimdang", 0], ["shin_saimdang", 80], ["shin_saimdang", 160], ["shin_saimdang", 260],
-		["yi_sun_sin", 160], ["yi_sun_sin", 260]], timeout := 280000) -> void:
+func _probe(hero: String, ms: int) -> void:
 	var slow: Slow = auto_free(Slow.new())
 	slow.ms = ms
 	add_child(slow)
@@ -57,3 +55,27 @@ func test_probe_slow_frames(hero: String, ms: int, test_parameters := [
 	GameSettings.skill_button_enabled = false
 	GameSettings.save_settings()
 	await get_tree().process_frame
+
+
+func test_shin_saimdang_0(timeout := 280000) -> void:
+	await _probe("shin_saimdang", 0)
+
+
+func test_shin_saimdang_80(timeout := 280000) -> void:
+	await _probe("shin_saimdang", 80)
+
+
+func test_shin_saimdang_160(timeout := 280000) -> void:
+	await _probe("shin_saimdang", 160)
+
+
+func test_shin_saimdang_260(timeout := 280000) -> void:
+	await _probe("shin_saimdang", 260)
+
+
+func test_yi_sun_sin_160(timeout := 280000) -> void:
+	await _probe("yi_sun_sin", 160)
+
+
+func test_yi_sun_sin_260(timeout := 280000) -> void:
+	await _probe("yi_sun_sin", 260)
