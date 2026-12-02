@@ -73,7 +73,7 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 				and e.global_position.distance_to(player.global_position) <= BossSim.SENSOR + body_r(e):
 			var cd := ContactRule.damage(e)
 			if cd > touch:
-				_toucher = "%s|%s|%s" % [e.data.resource_path.get_file().get_basename() if e.data else "?", "H" if e.has_meta(BossHush.HUSHED) else "-", str(e.attack.state) if e.attack else "x"]
+				_toucher = "%s|%s|%s" % [e.data.resource_path.get_file().get_basename() if e.data else "?", "H" if e.has_meta(&"boss_hushed") else "-", str(e.attack.state) if e.attack else "x"]
 			touch = maxi(touch, cd)  # 게임과 같은 접촉 규칙 (대장은 공격 중에만)
 	var hp := player.health.current
 	player.apply_contact_damage(0.0, touch)
