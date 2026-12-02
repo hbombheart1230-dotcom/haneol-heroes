@@ -94,8 +94,8 @@ static func _ellipse_wash(c: CanvasItem, center: Vector2, radius: float, col: Co
 static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angle: float, s: TelegraphStyleData, flash: bool,
 		seed: float) -> void:
 	var dark := s.dark_floor()
-	var key := Vector4i(kind * 1000000 + roundi(a) * 1000 + roundi(b * 100.0), int(flash) + 2 * int(dark), roundi(s.rim_tint * 1000.0),
-		roundi(seed))
+	var look := (roundi(s.rim_tint * 1000.0) * 4 + int(flash) + 2 * int(dark)) * 4 + kind  # 0 이상 (채움 키는 음수)
+	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), look)
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
@@ -112,7 +112,7 @@ static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angl
 
 ## 채움 한 겹: 제자리 모양(부채·띠, 번짐 결 그림 좌표 포함)을 묶음에서 꺼내 at·angle·scale로 그린다 (그리기 호출 하나).
 static func _fill(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angle: float, scale: Vector2, col: Color) -> void:
-	var key := Vector4i(kind * 1000000 + roundi(a) * 1000 + roundi(b * 100.0), -1, 0, 0)
+	var key := Vector4i(roundi(a), roundi(b * 100.0), 0, -1 - kind)  # 크기는 칸을 따로 (한 수로 더하면 서로 겹친다)
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
