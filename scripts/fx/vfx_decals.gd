@@ -31,6 +31,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	mat.set_shader_parameter("dissolve_from", feel.decal_dissolve_from)
 	mat.set_shader_parameter("edge_ink", feel.decal_edge_ink)
 	mat.set_shader_parameter("noise_uv", feel.decal_noise_uv)
+	mat.set_shader_parameter("ramp_tex", VfxRamp.atlas())  # 영웅 색 띠 (SkillVfxData.ramp가 있는 그림만)
 	material = mat
 	_glow = Node2D.new()
 	_glow.show_behind_parent = true

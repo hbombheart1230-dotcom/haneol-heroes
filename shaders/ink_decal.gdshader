@@ -1,8 +1,8 @@
 shader_type canvas_item;
 // 그려진 기술 이펙트: 수명(정점 색 알파)이 줄면 잡음 모양대로 먹이 번지듯 사라지고, 사라지는 가장자리는 먹색.
 // 떠 있는 동안 그림 속이 움직인다 (디아블로 3식: 잡음을 흘려 UV를 흔듦 = 일렁임, 수명에 따라 가운데가 감김 = 흐름).
-// 정점 색 채널: r = 밝기 (강화 단계), g = 일렁임 세기 (0~1), b = 감김 (라디안 / 4), a = 남은 수명.
-// 셋 다 0이면 예전과 같은 정지 그림 (g = b = 0).
+// 정점 색 채널 (VfxRamp.pack이 싣는다): r = 밝기 (강화 단계), g = 일렁임 ×0.5 (+0.5면 영웅 색 띠 켬),
+// b = (색 띠 줄 + 감김/4 ×0.99) / 4, a = 남은 수명. g = b = 0이면 예전과 같은 정지 그림.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear;
 uniform vec4 ink : source_color = vec4(0.09, 0.09, 0.11, 1.0);
@@ -22,6 +22,10 @@ uniform bool tinted = false;
 // 겹 (시험, 기본 끔 — 사용자 OK 전): 한 장 그림에 빛 심·바깥 그라데이션·흐르는 가장자리를 셰이더로 (그리기 호출 그대로).
 // 디아블로 3 잡음 곱·롤 '가운데 밝게, 가장자리 중간 톤' (build/plan/skill_vfx_benchmark.md).
 uniform bool layered = false;
+// 영웅 색 띠 한 장 (VfxRamp.atlas: 줄마다 영웅 하나). 정점 색 g ≥ 0.5인 그림만 쓴다.
+uniform sampler2D ramp_tex : filter_linear, repeat_disable;
+uniform float ramp_mix = 0.8;    // 그림 색을 띠 색으로 바꾸는 몫 (붓 결은 밝기로 남는다)
+uniform float ramp_cool = 0.35;  // 수명이 줄수록 띠를 어두운 쪽으로 미는 몫 (빛이 식는다)
 uniform float core_gain = 1.6;   // 밝은 곳을 더 밝게 (빛 심), 수명 앞쪽일수록 세게
 uniform float rim_dark = 0.6;   // 그림 바깥쪽일수록 rim_tint로 (바깥 그라데이션)
 uniform vec4 rim_tint : source_color = vec4(0.05, 0.16, 0.26, 1.0);  // 가장자리가 물드는 색 (순신 시험: 깊은 바다)
@@ -36,8 +40,10 @@ void vertex() {
 
 void fragment() {
 	vec2 uv = UV;
-	float twist = tinted ? 0.0 : vcol.b * 4.0;
-	float flick = tinted ? 0.0 : vcol.g;
+	bool ramped = !tinted && vcol.g >= 0.5;
+	float row = tinted ? 0.0 : floor(vcol.b * 4.0 + 0.001);
+	float twist = tinted ? 0.0 : fract(vcol.b * 4.0 + 0.001) * 4.0;
+	float flick = tinted ? 0.0 : (ramped ? vcol.g - 0.5 : vcol.g) * 2.0;
 	if (twist > 0.0) {
 		// 감김: 가운데일수록 많이 돌아 (수명이 줄수록 더) 소용돌이처럼 흘러 들어간다.
 		vec2 c = uv - vec2(0.5);
@@ -61,7 +67,7 @@ void fragment() {
 	vec3 tint = tinted ? vcol.rgb : vec3(vcol.r);
 	vec3 col = mix(t.rgb * tint, ink.rgb, burn * edge_ink);
 	float alpha = t.a * keep;
-	if (layered && !tinted) {
+	if ((layered || ramped) && !tinted) {
 		// 그림 모양 안쪽 정도 (둘레 네 점의 알파 평균): 안쪽 = 빛 심, 바깥 = 바다색으로 물들고 흐르며 갉아짐. 고리·띠 모양에도 맞는다.
 		float o = 0.022;
 		float inner = (texture(TEXTURE, uv + vec2(o, 0.0)).a + texture(TEXTURE, uv - vec2(o, 0.0)).a
@@ -69,6 +75,11 @@ void fragment() {
 		inner = smoothstep(0.35, 0.95, inner * t.a);
 		float lum = dot(t.rgb, vec3(0.299, 0.587, 0.114));
 		float life_a = clamp(vcol.a, 0.0, 1.0);
+		if (ramped) {  // 그라데이션 맵: 밝기로 띠 색을 찾고, 수명이 줄수록 어두운 쪽으로 (식는 빛)
+			float x = clamp(lum - ramp_cool * (1.0 - life_a), 0.01, 0.99);
+			vec3 rc = texture(ramp_tex, vec2(x, (row + 0.5) / 4.0)).rgb * vec3(vcol.r);
+			col = mix(mix(col, rc, ramp_mix), ink.rgb, burn * edge_ink);  // 사라지는 먹 가장자리는 다시 먹색
+		}
 		float hot = smoothstep(0.5, 0.95, lum) * inner;
 		col += col * hot * core_gain * (0.4 + 0.6 * life_a);
 		col = mix(col, col * rim_tint.rgb * 2.2, rim_dark * (1.0 - inner));
