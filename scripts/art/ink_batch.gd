@@ -62,17 +62,17 @@ func quad(pts: PackedVector2Array, color: Color) -> void:
 const SEGMENTS := 24
 
 
-func circle(center: Vector2, radius: float, color: Color) -> void:
+func circle(center: Vector2, radius: float, color: Color, segments: int = SEGMENTS) -> void:
 	if radius <= 0.0:
 		return
 	var c := points.size()
 	points.append(center)
 	colors.append(color)
-	for k in SEGMENTS:
-		points.append(center + Vector2.from_angle(TAU * k / SEGMENTS) * radius)
+	for k in segments:
+		points.append(center + Vector2.from_angle(TAU * k / segments) * radius)
 		colors.append(color)
-	for k in SEGMENTS:
-		indices.append_array(PackedInt32Array([c, c + 1 + k, c + 1 + (k + 1) % SEGMENTS]))
+	for k in segments:
+		indices.append_array(PackedInt32Array([c, c + 1 + k, c + 1 + (k + 1) % segments]))
 
 
 ## 굵기 width 곧은 선 (draw_line과 같다: 양끝 그대로의 사각형).

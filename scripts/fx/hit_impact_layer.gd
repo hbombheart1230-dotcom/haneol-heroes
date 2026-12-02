@@ -7,6 +7,7 @@ extends Node2D
 enum Style { INK, WATER, THUNDER, GOLD, PETAL }
 const BOLT_PTS := 6  ## 번개 줄기 점 수 (마디 다섯)
 const SPARK := 0  ## _step 값: 칼끝 불꽃 (충격이 아님)
+const GLOW_SEGMENTS := 64  ## 빛 번짐 원은 크므로 draw_circle과 같은 64각 (둘레 선이 달라 보이지 않게)
 
 var data: HitImpactData
 var _pos := PackedVector2Array()
@@ -138,7 +139,7 @@ func _draw_glow() -> void:
 		var k := clampf(_t[i] / maxf(data.duration * data.core_share, 0.001), 0.0, 1.0)
 		if k < 1.0:
 			var r := HitImpactData.at_f(data.core_radius, _step[i], 24.0) * data.glow_mult
-			_glow_b.circle(_pos[i], r * (0.7 + 0.3 * k), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k)))
+			_glow_b.circle(_pos[i], r * (0.7 + 0.3 * k), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k)), GLOW_SEGMENTS)
 	_glow_b.flush(_glow)
 
 

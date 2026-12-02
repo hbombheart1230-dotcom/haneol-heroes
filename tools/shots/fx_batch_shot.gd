@@ -1,7 +1,7 @@
 extends SceneTree
 ## 타격 효과 층·효과 층의 그리는 법을 바꿀 때 전후 모양 비교: 같은 난수·같은 시각으로 두 층만 어두운/밝은 바탕에 그려 png 한 장.
 ## (게임 판 촬영은 판마다 장면이 달라 픽셀로 비교할 수 없다.) 두 가지에서 같은 파일로 돌려 픽셀 차이를 본다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/fx_batch_shot.gd -- <출력 png>
+## godot --path . --resolution 720x1280 -s res://tools/shots/fx_batch_shot.gd -- <출력 폴더>  (f_000.png… + times.txt)
 ## 칸: 윗줄부터 영웅 모양 다섯(먹·물·번개·금·꽃) × 타 1·2·3·불꽃, 아랫쪽은 겹친 충격 떼와 효과 층(획 → 띠 → 고리, 튐, 숫자).
 
 
@@ -53,13 +53,23 @@ func _run() -> void:
 	for l in layers:
 		l.set_process(false)
 	fx.set_process(false)
-	for l in layers:
-		l._process(0.04)
-	fx._process(0.1)
-	for i in 4:
+	DirAccess.make_dir_recursive_absolute(out)
+	var times: PackedStringArray = []
+	for frame in 12:  # 0.02초씩: 첫 장 0.02초 … 끝 장 0.24초
+		for l in layers:
+			l._process(0.02)
+		fx._process(0.02 if frame > 0 else 0.06)
 		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(out)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("%s/f_%03d.png" % [out, frame])
+		times.append(str(frame * 20))
+		if frame == 1:  # 0.04초: 모두 떠 있는 때의 호출 수
+			_report(layers, fx)
+	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
+	f.store_string("\n".join(times) + "\n")
+	quit()
+
+
+func _report(layers: Array[HitImpactLayer], fx: FxLayer) -> void:
 	print("[fxshot] draws=%d impacts=%d records=%d" % [int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		layers.reduce(func(n: int, l: HitImpactLayer) -> int: return n + l.active_count(), 0), fx.record_count()])
-	quit()
