@@ -121,7 +121,6 @@ func test_view_clamp_pulls_last_star_when_not_on_target() -> void:
 
 ## (가장자리에 한 점으로 몰리지 않음). 세종 데이터는 끔 (2026-12-02 다시: 줄이면 별이 우두머리 위로 몰려 부르기 몫이 큼 —
 ## 화면 밖 별은 버림 view_drop_outside, 이 시험은 모양 지키기 길만 본다).
-## 크기 1.0, 화면 밖 별만 가장자리로).
 func test_view_pull_keeps_shape_in_narrow_portrait_box() -> void:
 	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
 	assert_bool(sk.view_keep_shape).is_false()
