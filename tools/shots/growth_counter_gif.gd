@@ -2,7 +2,7 @@ extends SceneTree
 ## (탐침) 영웅 성장 맞서기 넷 전후 gif: 한산 순신, 모드마다 적과 영웅 행동을 고정해 찍는다. frames_to_gif 형식 (f_000.png + times.txt).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/growth_counter_gif.gd -- <late|charge|dashend|guard> <출력 폴더> [초=12]
 ## late = 정예 내려치기 (영웅 가만히), charge = 철포병 둘 + 영웅이 계속 기 모음, dashend = 정예 + 영웅이 2초마다 긴 내닫기,
-## guard = 병사 셋 + 영웅 막기 고리 셋. 표시: h = 영웅이 맞음, g = 막기 고리가 깨짐, w = 적 예고 시작.
+## guard = 병사 셋 + 영웅 막기 고리 셋. 표시: h = 영웅이 맞음, g = 막기 고리가 깨짐, w = 적 예고 시작, d = 긴 내닫기 시작.
 ## 끝에 "GROWTH_GIF mode=… hurt=… guard_broken=… draw_calls_avg=…" (그림 비용 전후 비교용).
 
 const CROP := Vector2i(720, 960)
@@ -42,8 +42,10 @@ func _run() -> void:
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	var foes: Array[Enemy] = []
 	match mode:
-		"late", "dashend":
+		"late":
 			foes.append(spawner.spawn_at(load(ELITE), spot + Vector2(0, -240)))
+		"dashend":
+			foes.append(spawner.spawn_at(load(ELITE), spot + Vector2(0, -200)))
 		"charge":
 			for i in 2:
 				foes.append(spawner.spawn_at(load(GUNNER), spot + Vector2(-200 + 400 * i, -300)))
@@ -74,14 +76,17 @@ func _run() -> void:
 	var dash_next := t0 + 1500
 	var dash_side := 1.0
 	var was_busy := false
+	var dashed := false
 	while Time.get_ticks_msec() - t0 < int(seconds * 1000.0):
 		player.health.current = player.health.max
 		if mode == "dashend" and Time.get_ticks_msec() >= dash_next:
-			dash_next += 2000
+			dash_next += 2500
+			player.global_position = spot  # 늘 같은 자리에서 내닫는다
 			caster.dash_auto.walk.stacks = maxi(caster.dash_auto.walk.stacks, 1)
 			caster.dash_auto.walk.k = 1.0
-			player.request_dash(Vector2(dash_side, 0.3).normalized())
+			player.request_dash(Vector2(dash_side, 0.0))
 			dash_side = -dash_side
+			dashed = true
 		elif mode != "dashend":
 			player.global_position = spot
 		await RenderingServer.frame_post_draw
@@ -96,7 +101,8 @@ func _run() -> void:
 			guard_broken += guard_last - guard.left
 		if guard:
 			guard_last = guard.left
-		lines.append("%d %s%s%s" % [Time.get_ticks_msec() - t0, "h" if _hurt > 0 else "", g, "w" if busy and not was_busy else ""])
+		lines.append("%d %s%s%s%s" % [Time.get_ticks_msec() - t0, "h" if _hurt > 0 else "", g, "w" if busy and not was_busy else "", "d" if dashed else ""])
+		dashed = false
 		was_busy = busy
 		_hurt = 0
 		await process_frame
