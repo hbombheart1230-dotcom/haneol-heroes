@@ -65,6 +65,12 @@ func _run() -> void:
 			(load(path) as SkillVfxData).ramp = rp
 	if OS.get_environment("HH_VFX_LAYERED") == "1" and Feedback.instance and Feedback.instance.decals:
 		(Feedback.instance.decals.material as ShaderMaterial).set_shader_parameter("layered", true)
+	spawner.active = false  # 판마다 같은 장면: 물결이 세운 적을 치우고 난수를 고정한 뒤 둘레에 8마리
+	for c in spawner.get_children():
+		if c is Enemy:
+			c.free()
+	seed(7)
+	VfxRng.seed_for_test(7)
 	_ring(8)
 	for i in 30:
 		await physics_frame
