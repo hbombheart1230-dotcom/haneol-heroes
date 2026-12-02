@@ -45,9 +45,9 @@ func _run() -> void:
 	match mode:
 		"late":
 			foes.append(spawner.spawn_at(load(ELITE), spot + Vector2(0, -240)))
-		"dashend":  # 시험 장면: 서 있는 중갑 (걸어오지 않음), 영웅은 같은 자리에서 3초마다 오른쪽으로 긴 내닫기
-			var reach := PlayerDash.reach_with(player, caster.dash_auto.walk.data.dash_mult, 1.0)  # 긴 내닫기 끝 (오른쪽)
-			foes.append(spawner.spawn_at(load(HEAVY), spot + Vector2(reach, -260)))  # 끝 자리에서 260 위: 제 사거리 밖, 끝 자리 내려치기 거리 안
+		"dashend":  # 시험 장면: 서 있는 중갑 (걸어오지 않음), 영웅은 같은 자리에서 3초마다 왼쪽으로 긴 내닫기
+			var reach := PlayerDash.reach_with(player, caster.dash_auto.walk.data.dash_mult, 1.0)  # 긴 내닫기 끝 (왼쪽)
+			foes.append(spawner.spawn_at(load(HEAVY), spot + Vector2(-reach, -260)))  # 끝 자리(왼쪽, 넓은 갑판)에서 260 위: 제 사거리 밖, 끝 자리 내려치기 거리 안
 		"charge":
 			for i in 2:
 				foes.append(spawner.spawn_at(load(GUNNER), spot + Vector2(-200 + 400 * i, -300)))
@@ -91,7 +91,7 @@ func _run() -> void:
 			player.global_position = spot  # 늘 같은 자리에서 내닫는다
 			caster.dash_auto.walk.stacks = maxi(caster.dash_auto.walk.stacks, 1)
 			caster.dash_auto.walk.k = 1.0
-			player.request_dash(Vector2.RIGHT)
+			player.request_dash(Vector2.LEFT)
 			dashed = true
 		elif mode != "dashend":
 			player.global_position = spot
