@@ -10,7 +10,7 @@
 script = ExtResource("mark")
 shape = 0
 place = 0
-count = 2
+count = 3
 spread = 175.0
 radius = 75.0
 

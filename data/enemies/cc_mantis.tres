@@ -81,8 +81,8 @@ recovery = 1.1
 bypass_cap = true
 leap = true
 leap_style = 1
-leap_lock = 0.4
-leap_follow_speed = 320.0
+leap_lock = 0.3
+leap_follow_speed = 360.0
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

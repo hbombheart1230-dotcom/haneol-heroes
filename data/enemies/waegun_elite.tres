@@ -80,7 +80,7 @@ recovery = 1.1
 bypass_cap = true
 leap = true
 leap_style = 0
-leap_lock = 0.35
+leap_lock = 0.5
 leap_follow_speed = 340.0
 
 [sub_resource type="Resource" id="Phase_summon"]

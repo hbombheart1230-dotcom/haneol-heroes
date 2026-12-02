@@ -6,5 +6,5 @@
 script = ExtResource("1_beh")
 uses_token = false
 front_guard_deg = 120.0
-front_guard_mult = 0.4
+front_guard_mult = 0.6
 guard_opens_on_attack = true
