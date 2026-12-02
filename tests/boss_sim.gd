@@ -49,6 +49,18 @@ var map_step := 0
 var expedition := false
 
 
+## 원정 (게임 RunPick.is_expedition): 영웅 캠페인에 이 전장이 없다 (다른 영웅의 전장). 2026-12-02 시뮬 맞추기 #5.
+static func is_away(hero: HeroData, stage_id: StringName) -> bool:
+	return hero != null and hero.campaign != null and not hero.campaign.has(stage_id)
+
+
+## 게임처럼 그 전장의 지도 칸·원정을 넣는다 (setup 전에). 보스·중간 우두머리만 따로 세우는 시험용.
+func on_stage(stage_id: String, hero: HeroData) -> void:
+	var st := load("res://data/stages/%s.tres" % stage_id) as StageTheme
+	map_step = StageSim.map_step_of(st) if st else 0
+	expedition = expedition or is_away(hero, StringName(stage_id))
+
+
 func smarts() -> int:
 	var l := SmartsLadder.get_default()
 	return l.smarts(level, map_step, expedition) if l else level

@@ -86,6 +86,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 		h = h.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 		h.kit.tap.set("damage", 0)
 		sim.hero_override = h
+	sim.on_stage(BOSS_STAGE[boss], h)  # 그 전장의 지도 칸·원정 덤 (게임과 같게, 시뮬 맞추기 #5)
 	await sim.setup(boss_for(BOSSES[boss], h, tier), s)
 	sim.miss_rate = miss
 	sim.use_charge = OS.get_environment("HH_USE_CHARGE") == "1"  # 보고용: 모으기도 쿨타임마다 쓴다

@@ -121,6 +121,8 @@ func _trio(group: Array, hero: String, c: Array, s: int, miss: float, stage_id: 
 	var sim := BossSim.new(self)
 	sim.use_hero("res://data/heroes/%s.tres" % hero, c[0], c[1])
 	sim.hero_override = h
+	if stage_id != "":
+		sim.on_stage(stage_id, h)  # 그 전장의 지도 칸·원정 덤 (게임과 같게, 시뮬 맞추기 #5)
 	var scaled: Array = group.map(func(d: EnemyData) -> EnemyData: return BossHpScale.for_hero(ChaseSwitch.patch(ResourceLoader.load(d.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData), h))  # 보고용 전·후
 	await sim.setup(scaled[0], s)
 	for i in range(1, scaled.size()):
