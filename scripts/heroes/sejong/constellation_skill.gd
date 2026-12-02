@@ -19,6 +19,7 @@ extends SkillDef
 @export_range(0.0, 1.0) var view_min_scale: float = 0.4
 ## true면 화면 상자 밖 별은 당기지 않고 버린다 (가장자리에 붙인 별이 세로 화면에서 우두머리 위로 몰려 부르기 몫이 커지던 것,
 ## 메인 결정 2026-12-02). 겨눈 마지막 별(keep_last)은 그대로, 다 버려지면 세종에 가장 가까운 별 하나를 가장자리에 남긴다.
+## 마지막 별이 버려지면 다 모은 큰 별도 없다 (부르기는 겨눈 적이 없어 마지막 별이 화면 밖일 수 있다).
 @export var view_drop_outside: bool = false
 @export var line_width: float = 50.0
 @export var damage: int = 30
@@ -110,7 +111,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			dir = to.normalized()
 			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
 	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45)  # 가운데 별은 가까워도 reach의 0.45 이상
-	var run := StarChainRun.new(self, ctx, in_view(ctx, pts, far > 0.0), _is_full(charge), charge)
+	var last := pts[pts.size() - 1]
+	var shown := in_view(ctx, pts, far > 0.0)
+	# 버림: 큰 별(다 모은 마지막 별)이 화면 밖이라 버려졌으면 큰 별도 없다 (남은 별에 옮겨 박지 않음 — 부르기에서 우두머리 위로 몰림)
+	var core := not view_drop_outside or shown[shown.size() - 1] == last
+	var run := StarChainRun.new(self, ctx, shown, _is_full(charge) and core, charge)
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
 
