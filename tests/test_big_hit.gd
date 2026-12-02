@@ -50,8 +50,8 @@ func _attack(kind: EnemyAttackData.Kind, dmg: int) -> EnemyAttackData:
 func test_data_bands() -> void:
 	var d := load("res://data/combat/big_hit.tres") as BigHitData
 	assert_int(d.min_damage).is_equal(20)
-	var lo := [0.3, 0.45, 0.65]
-	var hi := [0.4, 0.55, 0.8]
+	var lo := [0.25, 0.45, 0.65]  # 보통 30~40% → 25~33% (12-03 시험판 13 보통 맞추기, 세로·씨앗 24 miss50)
+	var hi := [0.33, 0.55, 0.8]
 	assert_int(d.frac_low_by_level.size()).is_equal(3)
 	for i in 3:
 		assert_float(d.frac_low_by_level[i]).is_equal_approx(lo[i], 0.001)
@@ -82,8 +82,8 @@ func test_small_attacks_shots_and_soldiers_stay() -> void:
 
 func test_scales_with_the_hero_max_hp() -> void:
 	var e := _boss(0)
-	player.health.max = 161  # 광개토
-	assert_int(BigHit.damage(e, _attack(EnemyAttackData.Kind.CHARGE, 20), player)).is_equal(roundi(161 * 0.3))
+	player.health.max = 161  # 큰 체력 예시
+	assert_int(BigHit.damage(e, _attack(EnemyAttackData.Kind.CHARGE, 20), player)).is_equal(roundi(161 * BigHit.DATA.frac_low_by_level[0]))
 
 
 func test_strike_and_marks_use_the_big_hit() -> void:
