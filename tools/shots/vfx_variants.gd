@@ -5,11 +5,11 @@ extends SceneTree
 ## 날 프레임 폴더를 주면 변형별 프레임은 거기에, 출력 폴더에는 나란히 한 장(a_sheet.png, 네 순간 × 세 변형)만 남기고
 ## 나란히 프레임(<출력>/cmp, gif용)을 만든다 — 클라우드 그림 검사가 이 둘만 보게.
 
-const CROP := Rect2i(0, 240, 720, 800)  # 효과 둘레의 적·바닥까지 (그림 검사: 장면 없는 효과 정지 그림 걸림)
+const CROP := Rect2i(0, 0, 720, 1280)  # 화면 전체 (그림 검사: 장면 없는 효과 정지 그림 걸림)
 ## 영웅마다 기술 그림 파일 이름 앞머리 (data/vfx/skill/<긴>*.tres, data/vfx/stage_look/<짧은>_*.tres).
 const PREFIX := {"yi_sun_sin": ["yi_sun_sin_", "yi_"], "gwanggaeto": ["gwanggaeto_", "gw_"], "sejong": ["sejong_", "sj_"],
 	"shin_saimdang": ["shin_saimdang_", "sa_"]}
-const TILE := Vector2i(300, 333)
+const TILE := Vector2i(270, 480)
 const VARIANTS := ["now", "b", "c"]
 
 var main: Node
@@ -79,6 +79,7 @@ func _run() -> void:
 		player.global_position = home
 		await physics_frame
 		_ring(8)
+		_ring(20, 320.0)  # 바깥 둘레 (4단계 효과가 안쪽 적을 덮어도 싸움 장면이 보이게)
 		for i in 40:
 			await physics_frame
 		var def := caster.def_of(slot)
@@ -170,7 +171,7 @@ func _compose(raw: String, out: String, times: Dictionary) -> void:
 
 
 ## 영웅 둘레 n마리 (살아 있는 적이 n보다 적으면 채운다, 체력 넉넉히).
-func _ring(n: int) -> void:
+func _ring(n: int, radius: float = 170.0) -> void:
 	var alive := 0
 	for c in spawner.get_children():
 		if c is Enemy and not (c as Enemy).health.is_dead():
@@ -178,7 +179,7 @@ func _ring(n: int) -> void:
 	var st: StageTheme = load("res://data/stages/%s.tres" % GameSettings.stage_id)
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
 	for i in maxi(n - alive, 0):
-		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(TAU * i / n) * 170.0)
+		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(TAU * i / n) * radius)
 		if e:
 			e.speed_mult = 0.0
 			e.health.max = 99999
