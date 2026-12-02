@@ -50,6 +50,10 @@ extends Resource
 @export var summon_cue: float = 0.5
 ## 부하 최대(max_minions)에 함께 나온 다른 중간 우두머리(무리)도 세는지. 끄면 부른 부하만 센다 (셋 싸움에서도 부하가 다 나온다).
 @export var cap_counts_group: bool = true
+## 이 우두머리가 전장 우두머리(spawn_boss)로 살아 있는 동안 장면의 적 동시 최대 (우두머리·깃발 빼고, 나타나는 중인 자리 포함).
+## 넘는 등장(부하·광폭 부르기·광폭 정예·대형)은 버린다 (BossLiveCap). 0 = 끔. 메인 결정 2026-12-02: 긴 판에 광폭 부르기가 쌓여
+## 17~21까지 서던 것 — 시험 MINION_CAP(16)과 같은 값, 그리기 양에도 좋다. 중간 우두머리(spawn_elite)에는 쓰지 않는다.
+@export var live_cap: int = 16
 
 @export_group("중간 보스")
 ## 단계가 바뀔 때 강화 고르기를 연다 (중간 보스는 끔: 강화는 물결 끝 숨 고르기에서).

@@ -39,7 +39,7 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 
 ## 예고 뒤 등장 (물결·보스 부하·대형). 예고 중에도 화면 최대에 센다. extra: 예고를 이만큼(초) 더 길게 (group_spread).
 static func warn(sp: EnemySpawner, d: EnemyData, at: Vector2, elite: bool = false, extra: float = 0.0, configure: Callable = Callable()) -> void:
-	if d == null:
+	if d == null or BossLiveCap.full(sp):  # 우두머리전 상한이면 예고도 띄우지 않는다
 		return
 	var w := SpawnWarning.new()
 	w.time = (sp.waves.data.warn_time if sp.waves else 0.6) + maxf(extra, 0.0)
