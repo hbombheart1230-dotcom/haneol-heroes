@@ -73,8 +73,29 @@ func _run() -> void:
 	await _sample(roar, 1.2)
 	var after: Array = []
 	await _sample(after, 2.0)
+	# 같은 장면에서 새 그림만 껐다 켜기 (A-B-A): 광폭 금빛 고리·막대 테두리·'광폭' 글의 몫만 가른다
+	var aura := e.get_node_or_null(^"BossFrenzyAura") as BossFrenzyAura if is_instance_valid(e) else null
+	var ring_a := aura.ring_color.a if aura else 0.0
+	var glow_w := f.bar_glow_width if f else 0.0
+	var label := f.label if f else ""
+	if aura:
+		aura.ring_color.a = 0.0
+	if f:
+		f.bar_glow_width = 0.0
+		f.label = ""
+	var plain: Array = []
+	await _sample(plain, 1.5)
+	if aura:
+		aura.ring_color.a = ring_a
+	if f:
+		f.bar_glow_width = glow_w
+		f.label = label
+	var again: Array = []
+	await _sample(again, 1.5)
 	_report("before", before)
 	_report("roar", roar)
 	_report("after", after)
+	_report("after_plain", plain)
+	_report("after_again", again)
 	print("FRENZYDRAW frenzy_on %s" % str(BossFrenzy.on(e)) if is_instance_valid(e) else "FRENZYDRAW frenzy_on -")
 	quit()

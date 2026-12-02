@@ -103,8 +103,9 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 	var now := EnemyAttack.now_sec()
 	var k := 0.5 + 0.5 * sin(now * TAU * d.bar_glow_hz)
 	var glow := r.grow(PAD + 3.0)
-	c.draw_rect(glow.grow(d.bar_glow_width), Color(d.bar_glow_color, 0.25 * k), false, d.bar_glow_width * 2.0)  # 번지는 빛
-	c.draw_rect(glow, Color(d.bar_glow_color, 0.55 + 0.45 * k), false, d.bar_glow_width)
+	if d.bar_glow_width > 0.0:  # 0이면 테두리 없음
+		c.draw_rect(glow.grow(d.bar_glow_width), Color(d.bar_glow_color, 0.25 * k), false, d.bar_glow_width * 2.0)  # 번지는 빛
+		c.draw_rect(glow, Color(d.bar_glow_color, 0.55 + 0.45 * k), false, d.bar_glow_width)
 	if d.label != "":
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.end.x - 120.0, r.position.y - 16), d.label, 46,
 			Color(d.bar_glow_color, 0.75 + 0.25 * k), 120.0, Color(0, 0, 0, 0.95), 10)
