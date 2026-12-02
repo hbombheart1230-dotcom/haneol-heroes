@@ -16,7 +16,12 @@ func after_test() -> void:
 
 
 func _hero(id: String) -> HeroData:
-	return ResourceLoader.load("res://data/heroes/%s.tres" % id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	var h := ResourceLoader.load("res://data/heroes/%s.tres" % id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	if OS.get_environment("HH_NO_VIEW_CLAMP") == "1" and h.kit:  # 탐침 (probe/summon-view만): 별을 화면 안으로 당기지 않음
+		for sk in [h.kit.tap, h.kit.dash, h.kit.charge, h.kit.counter]:
+			if sk and "aim_view_margin" in sk:
+				sk.aim_view_margin = -1.0
+	return h
 
 
 ## [우두머리 체력 중 깎은 비율, 주인 영웅 id]
