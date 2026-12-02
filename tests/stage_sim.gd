@@ -161,6 +161,8 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 	var tap_t := 0.0
 	var stall := 0.0
 	var ctr := SimCounters.new()  # B6 칸: 제어 시간, 처치 사이 최장
+	floor_bot.reset()
+	var walks0 := floor_bot.walks
 	while _t - t0 < limit and not player.is_dead() and not spawner.boss_spawned_once and not stop_now:
 		_t += DT
 		Engine.time_scale = 1.0
@@ -201,6 +203,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts
+	res["floor_walks"] = floor_bot.walks - walks0  # 장판에서 걸어 나간·버틴 틱 (SimFloor)
 	charge.stop(self)
 	res["boss"] = spawner.boss_spawned_once
 	res["lost"] = player.is_dead()
@@ -260,16 +263,17 @@ func _standing_danger() -> bool:
 
 ## 예고 중인 줄 안이면 가까운 쪽(위·아래)으로 비킨다.
 func _dodge_hazard() -> bool:
-	if hazards == null or not dodge_hazards:
+	if not dodge_hazards:  # 장치를 무시하는 봇 (가장 많이 맞는 쪽 비교, test_hazard_sim)
 		return false
-	for lane in hazards.get_children():
-		var ls := lane as LaneStrike
-		if ls and ls.clock.warning() and ls.row >= 0:
-			var r := ls.data.rows[ls.row]
-			if LanePlan.in_lane(r, ls.data.half_width + 30.0, player.global_position, player.body_radius):
-				player.set_move_input(LanePlan.push_dir(r.x, player.global_position))
-				return true
-	return false
+	if hazards:
+		for lane in hazards.get_children():
+			var ls := lane as LaneStrike
+			if ls and ls.clock.warning() and ls.row >= 0:
+				var r := ls.data.rows[ls.row]
+				if LanePlan.in_lane(r, ls.data.half_width + 30.0, player.global_position, player.body_radius):
+					player.set_move_input(LanePlan.push_dir(r.x, player.global_position))
+					return true
+	return floor_bot.escape(player, DT)  # 보이는 지속 장판(끈끈이 침·타는 칸)에서 걸어 나가기 (SimFloor)
 
 
 ## world(시험 노드)에 새로 붙은 기술 효과 (판 노드·영웅 탄 빼고, 지운 것 빼고).
