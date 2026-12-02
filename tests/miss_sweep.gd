@@ -40,17 +40,19 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 	var wins := 0
 	var died: Array = []
 	var taken := 0
-	for s in LadderRun.ALL_SEEDS.slice(seed_from, seed_from + seed_count):
+	for s in seeds():
 		var r: Dictionary = await LadderRun.run(suite, s, miss, level, OS.get_environment("HH_SWEEP_AWAY") == "1", 0, false)
 		wins += 1 if r["won"] else 0
 		taken += LadderRun.taken(r)
 		print("[miss-run] %s miss %.0f%% seed %d: %s total %.0fs, boss %.0fs, mem %.0f MB" % [stage, miss * 100.0, s,  # 한산 종료 143 추적
 			"WIN" if r["won"] else "LOSE", float(r.get("total", 0.0)), float(r.get("boss_time", 0.0)), OS.get_static_memory_usage() / 1048576.0])
+		print("[frenzy-run] %s miss %.0f%% seed %d: died %s death %s killer_big %s frenzy_at %s big %s" % [stage, miss * 100.0, s,  # 탐침
+			str(r.get("died_in", "")), str(r.get("death", "")), str(r.get("killer_big", "")), str(r.get("frenzy_at", "")), str(r.get("big", []))])
 		if str(r["died_in"]) != "":
 			died.append(str(r["died_in"]))
 	if not rates.has(stage):
 		rates[stage] = {}
-	rates[stage][miss] = float(wins) / seed_count
+	rates[stage][miss] = float(wins) / maxf(seeds().size(), 1)
 	print("[miss-sweep] %s %s miss %.0f%%: wins %d/%d, taken avg %d, died %s" % [stage, LEVEL_NAMES[level], miss * 100.0, wins,
 		seed_count, taken / seed_count, str(died)])
 
@@ -93,3 +95,13 @@ static func _probe_env(stage: String) -> void:
 	for pair in OS.get_environment("HH_TRAIT_FROM").split("-", false):
 		var kv := pair.split(".")
 		(load("res://data/enemies/traits/%s.tres" % kv[0]) as EnemyTraitData).normal_from_wave = int(kv[1])
+
+
+## 씨앗 목록: HH_SWEEP_SEED_BASE가 있으면 base + 7k (k = seed_from..), 없으면 LadderRun.ALL_SEEDS 조각 (탐침: 판 수 늘리기).
+static func seeds() -> Array:
+	if OS.get_environment("HH_SWEEP_SEED_BASE") == "":
+		return LadderRun.ALL_SEEDS.slice(seed_from, seed_from + seed_count)
+	var out: Array = []
+	for k in range(seed_from, seed_from + seed_count):
+		out.append(int(OS.get_environment("HH_SWEEP_SEED_BASE")) + 7 * k)
+	return out

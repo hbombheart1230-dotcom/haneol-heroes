@@ -54,6 +54,7 @@ static func run(suite: GdUnitTestSuite, s: int, miss: float, level: int, away: b
 		sim.player.health.max = maxi(roundi(old * HeroGrowth.load_default().hp_mult(growth)), 1)
 		sim.player.health.current = sim.player.health.max
 		sim._hp_prev = sim.player.health.current
+	SweepCfg.report(sim, STAGE)  # 탐침: 이 판에 실제로 켜진 것 (프로세스마다 한 번)
 	var r := sim.run_full(miss)
 	r["smarts"] = sim.smarts()
 	r["tier"] = tier

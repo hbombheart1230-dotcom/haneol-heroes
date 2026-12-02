@@ -176,6 +176,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			spawner.call_queue.tick(DT)
 		_sample(list)
 		_tick_extra(res)
+		FrenzyProbe.tick(boss, list, res)  # 탐침
 		if not res.has("frenzy_at") and is_instance_valid(boss) and BossFrenzy.on(boss):  # 광폭이 켜진 시각 (광폭 전·광폭 구간 띠)
 			res["frenzy_at"] = snappedf(t, 0.01)
 		ctr.tick_hero(player, DT)
@@ -220,6 +221,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		res["max_minions"] = maxi(res["max_minions"], minions)
 		res["minion_sum"] = float(res.get("minion_sum", 0.0)) + maxi(minions, 0) * DT  # 평균 부하 수 (주기 소환 비교)
 		res["max_threats"] = maxi(res["max_threats"], EnemyAttack.active_windups)
+	FrenzyProbe.finish(boss, enemies(), res, player.is_dead())  # 탐침
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts

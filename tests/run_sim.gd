@@ -186,6 +186,9 @@ func run_full(miss: float = 0.0) -> Dictionary:
 			out["boss_stun"] = float(b.get("boss_stun", 0.0)) / maxf(b["time"], 0.1)  # 우두머리 무력화(휘청·기절) 몫
 			out["boss_stun_count"] = int(b.get("stun_count", 0))
 			out["boss_cut_count"] = int(b.get("cut_count", 0))
+			for k in ["big", "death", "killer_big", "frenzy_at"]:  # 탐침
+				if b.has(k):
+					out[k] = b[k]
 			out["won"] = b["won"]
 			out["lost"] = b["lost"]
 			for k in b["by"]:  # 받은 피해 까닭 (물결 + 우두머리, 키: arrow·contact·minion_<종류>·boss_<종류>)
