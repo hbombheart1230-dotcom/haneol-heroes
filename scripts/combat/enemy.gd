@@ -228,6 +228,7 @@ func last_hit_dir() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	EnemyLeap.tick(self, delta)  # 솟기·뛰기: 숨은 몸(그림자)이 영웅을 따라감, 예고가 끝나면 원래대로
 	if _freeze_left > 0.0:
 		EnemyHalt.tick_freeze(self, delta)  # 멈춤 떨림
 		return
@@ -302,10 +303,10 @@ func damage_mult() -> float:
 	return _damage_mult
 
 
-func _charge_to(end: Vector2) -> void:
+func _charge_to(end: Vector2, seconds: float = 0.15) -> void:
 	_stop_charge()
 	_charge_tw = create_tween()
-	_charge_tw.tween_property(self, "global_position", end, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_charge_tw.tween_property(self, "global_position", end, maxf(seconds, 0.01)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _stop_charge() -> void:
@@ -344,6 +345,8 @@ func _draw() -> void:
 	if has_meta(EnemyDeathPose.META):
 		return  # 쓰러진 몸: 이름표·막대·예고 없이 그림만
 	EnemyArt.draw(self)
+	if EnemyLeap.is_hidden(self):
+		return  # 숨은 몸: 이름·막대도 안 그림
 	EnemyNameTag.draw(self)  # 네임드 이름·변종 이름
 	EnemyStatusArt.draw(self, _slow_left > 0.0, _stun_left > 0.0, 1.0 - _slow_factor, _slow_left / maxf(_slow_total, 0.01))  # 느려짐·기절 고리, 갑옷·경직 막대
 

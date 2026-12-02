@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/chochungdo_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_slime.tres" id="10_slime"]
+[ext_resource type="Resource" path="res://data/enemies/patch/cc_mud.tres" id="mud"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
@@ -29,6 +30,8 @@ bypass_cap = true
 [sub_resource type="Resource" id="Fr_tongue_follow"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -44,6 +47,8 @@ pull_time = 0.3
 [sub_resource type="Resource" id="Fr_tongue_second"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.8
@@ -59,6 +64,8 @@ pull_time = 0.3
 [sub_resource type="Resource" id="Fr_tongue2"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -77,6 +84,8 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Fr_tongue2_far"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -96,6 +105,8 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Fr_tongue_far"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -122,6 +133,22 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 
+[sub_resource type="Resource" id="Fr_burrow"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 700.0
+windup = 1.6
+radius = 140.0
+damage = 25
+cooldown = 2.4
+recovery = 1.4
+bypass_cap = true
+leap = true
+leap_style = 1
+leap_lock = 0.4
+leap_follow_speed = 360.0
+
 [sub_resource type="Resource" id="Fr_slam"]
 script = ExtResource("2_attack")
 kind = 0
@@ -137,6 +164,8 @@ bypass_cap = true
 [sub_resource type="Resource" id="Fr_tongue_combo"]
 script = ExtResource("2_attack")
 kind = 5
+patch = ExtResource("mud")
+patch_at_mouth = true
 anim = &"attack"
 trigger_range = 460.0
 windup = 0.9
@@ -209,7 +238,7 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue_combo"), SubResource("Fr_cone"), SubResource("Fr_slam"), SubResource("Fr_tongue2_far"), SubResource("Fr_spit")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue_combo"), SubResource("Fr_cone"), SubResource("Fr_slam"), SubResource("Fr_tongue2_far"), SubResource("Fr_spit"), SubResource("Fr_burrow")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_mouse"), ExtResource("6_hopper")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -219,7 +248,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue2"), SubResource("Fr_slam_combo"), SubResource("Fr_cone"), SubResource("Fr_tongue_far"), SubResource("Fr_spit_combo")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_tongue2"), SubResource("Fr_slam_combo"), SubResource("Fr_cone"), SubResource("Fr_tongue_far"), SubResource("Fr_spit_combo"), SubResource("Fr_burrow")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_mouse"), ExtResource("5_mouse"), ExtResource("6_hopper")])
 invuln_time = 1.8
@@ -251,7 +280,7 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.15
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_hell_cone"), SubResource("Fr_tongue2"), SubResource("Fr_tongue_far"), SubResource("Fr_spit")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_hell_cone"), SubResource("Fr_tongue2"), SubResource("Fr_tongue_far"), SubResource("Fr_spit"), SubResource("Fr_burrow")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -292,7 +321,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_slam"), SubResource("Fr_tongue_far"), SubResource("Fr_spit")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_slam"), SubResource("Fr_tongue_far"), SubResource("Fr_spit"), SubResource("Fr_burrow")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {

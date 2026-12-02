@@ -3,8 +3,8 @@ extends GdUnitTestSuite
 ## (BossMarkData FLANKS, BossFeelData.lane_flanks). 예고 길이는 그대로, 남은 길(줄 앞쪽 비낀 곳·뒤·몸 뚫기)은 늘 하나 이상.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const LANE_BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres",
-	"res://data/enemies/jurchen_chieftain.tres"]
+## 경복궁 여진 추장은 피해 띠 대신 길 양옆 벽 (막아 두기, 사용자 고른 안 — tests/test_boss_binds.gd).
+const LANE_BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres"]
 const HERO_DASH := [200.0, 220.0, 240.0, 260.0]  # 광개토·세종·사임당·순신
 
 
