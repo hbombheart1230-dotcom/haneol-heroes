@@ -22,9 +22,10 @@ uniform bool tinted = false;
 // 겹 (시험, 기본 끔 — 사용자 OK 전): 한 장 그림에 빛 심·바깥 그라데이션·흐르는 가장자리를 셰이더로 (그리기 호출 그대로).
 // 디아블로 3 잡음 곱·롤 '가운데 밝게, 가장자리 중간 톤' (build/plan/skill_vfx_benchmark.md).
 uniform bool layered = false;
-uniform float core_gain = 0.9;   // 밝은 곳을 더 밝게 (빛 심), 수명 앞쪽일수록 세게
-uniform float rim_dark = 0.45;   // 가운데에서 멀수록 어둡게 (바깥 그라데이션)
-uniform float flow_cut = 0.55;   // 반투명 가장자리를 흐르는 잡음으로 갉아냄 (일렁이는 가장자리)
+uniform float core_gain = 1.6;   // 밝은 곳을 더 밝게 (빛 심), 수명 앞쪽일수록 세게
+uniform float rim_dark = 0.6;
+uniform vec4 rim_tint : source_color = vec4(0.05, 0.16, 0.26, 1.0);  // 가장자리가 물드는 색 (순신 시험: 깊은 바다)   // 가운데에서 멀수록 어둡게 (바깥 그라데이션)
+uniform float flow_cut = 0.85;   // 반투명 가장자리를 흐르는 잡음으로 갉아냄 (일렁이는 가장자리)
 uniform vec2 flow_speed = vec2(0.18, -0.13);
 
 varying vec4 vcol;
@@ -66,7 +67,7 @@ void fragment() {
 		float life_a = clamp(vcol.a, 0.0, 1.0);
 		float hot = smoothstep(0.55, 0.95, lum) * (1.0 - smoothstep(0.1, 0.45, r));
 		col += col * hot * core_gain * (0.4 + 0.6 * life_a);
-		col *= mix(1.0, 1.0 - rim_dark, smoothstep(0.2, 0.5, r));
+		col = mix(col, col * rim_tint.rgb * 2.2, rim_dark * smoothstep(0.18, 0.5, r));
 		float f = texture(noise_tex, UV * 2.1 + TIME * flow_speed).r * texture(noise_tex, UV * 4.2 - TIME * flow_speed * 1.7).r * 2.0;
 		alpha *= smoothstep(f * flow_cut, f * flow_cut + 0.22, t.a);
 	}
