@@ -1,7 +1,7 @@
 extends SceneTree
 ## 스토어 "한 판 6~7분" 장: 우두머리를 불러 쓰러뜨리되 판 시각을 6분 반으로 맞춰 결과 화면(걸린 시간이 6:32)을 찍는다.
 ## 판을 실제로 6분 뛰지 않고 시각만 맞춘다 (출시 직전 최신 화면으로 다시 찍을 때 쓴다).
-## godot --path . --resolution 1080x1920 -s res://tools/shots/store_result_shot.gd -- <출력 폴더> [무대 id] [영웅 id] [시각 초] [경지]
+## godot --path . --resolution 1080x1920 -s res://tools/shots/store_result_shot.gd -- <출력 폴더> [무대 id] [영웅 id] [시각 초] [처치 수] [경지]
 
 var main: Node
 
@@ -35,6 +35,9 @@ func _run() -> void:
 		sc.pick(0)
 		await _wait(0.3)
 	main.state.elapsed = seconds
+	main.state.kills = int(a[4]) if a.size() > 4 else 286  # 6~7분 판에 맞는 처치 수와 경지 (꾸민 값: 다시 찍을 때 실제 판 값으로 맞춘다)
+	if main.get("progress"):
+		main.progress.level = int(a[5]) if a.size() > 5 else 18
 	boss.health.kill()
 	for s in [3.0, 5.0, 7.0, 9.0]:  # 결과 화면은 마무리 연출 뒤에 뜬다
 		await _wait(2.0 if s > 3.0 else 3.0)
