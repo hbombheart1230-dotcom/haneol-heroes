@@ -128,3 +128,20 @@ func test_elites_each_have_own_move() -> void:
 		assert_bool(_has(d.patterns, burrow)).is_false()
 	for d: EnemyData in [wa, ju, cc]:
 		assert_bool(_has(d.patterns, turn)).is_false()
+
+
+## 뛰며 쏘기: 영웅 쪽이 아니라 옆으로, 뛸 때마다 좌우가 바뀐다 (거리 유지).
+func test_captain_hops_around_not_in() -> void:
+	var beh := (load(HOPPER) as EnemyData).behaviour
+	assert_bool(beh.hop_around).is_true()
+	var b := EnemyBrain.new(EnemyAIData.new(), beh, 0, false)
+	var sides: Array[float] = []
+	var prev := Vector2.ZERO
+	for i in 400:
+		var v := b.tick_hop(0.016, Vector2.RIGHT, false)
+		if v != Vector2.ZERO and prev == Vector2.ZERO:  # 새 뛰기 시작
+			assert_float(absf(v.normalized().x)).is_less(sin(deg_to_rad(beh.hop_swerve_deg)) + 0.01)  # 다가오는 성분 작음
+			sides.append(signf(v.y))
+		prev = v
+	assert_int(sides.size()).is_greater_equal(2)
+	assert_float(sides[0]).is_not_equal(sides[1])

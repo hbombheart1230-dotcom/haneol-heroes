@@ -123,7 +123,11 @@ func tick_hop(delta: float, dir: Vector2, busy: bool) -> Vector2:
 		_hop_cd = beh.hop_interval
 		_hop_left = beh.hop_time
 		var swerve := deg_to_rad(randf_range(-beh.hop_swerve_deg, beh.hop_swerve_deg))
-		_hop_vel = dir.rotated(swerve) * beh.hop_distance / maxf(beh.hop_time, 0.01)
+		var base := dir
+		if beh.hop_around:  # 옆으로, 뛸 때마다 반대쪽 (거리 유지 고리를 깨지 않게)
+			_strafe_side = -_strafe_side
+			base = dir.orthogonal() * _strafe_side
+		_hop_vel = base.rotated(swerve) * beh.hop_distance / maxf(beh.hop_time, 0.01)
 		return _hop_vel
 	return Vector2.ZERO
 
