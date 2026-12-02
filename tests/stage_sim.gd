@@ -74,6 +74,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 	spawner.arena_rect = Arena.new().rect if not st.background_rect.has_area() else st.background_rect.grow(-st.prop_inset)
 	spawner.walk_area = st.walk_area  # 게임과 같은 걸을 수 있는 곳 (StageApply)
 	player.walk_area = st.walk_area
+	SimWorld.frame_camera(player, st)  # 무대 확대·지도 끝 (게임 Arena.clamp_camera)
 	var hero: HeroData = player.hero  # 정예·무리 체력 배율 (게임 StageApply: elite_data·elite_scaler에 BossHpScale.for_hero, 2026-12-02 시뮬 맞추기 #4)
 	spawner.elite_data = BossHpScale.for_hero(st.elite, hero) if st.elite else null
 	spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return BossHpScale.for_hero(e, hero)
@@ -86,6 +87,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.player = player
 		hazards.spawner = spawner
 		hazards.obstacles = obstacles
+		hazards.level = level  # 지옥 장치 박자 (게임 StageApply._wire_hazards의 hz.level, 시뮬 점검 2026-12-02: 전엔 늘 0)
 		hazards.setup(st.hazards)
 	if use_zones:
 		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset)
@@ -195,6 +197,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		ctr.tick_hero(player, DT)
 		ctr.tick_kills(_spawned - spawner.alive_count(), DT)
 		_count_walk(res)
+		SimWorld.flush(self)  # 프레임 끝: 지운 노드·트윈 (SimWorld.flush)
 	res["time"] = snappedf(_t - t0, 0.1)
 	ctr.write(res)
 	res["charges"] = charge.casts

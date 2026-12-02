@@ -100,7 +100,7 @@ func _update_sprite(delta: float) -> void:
 	var hold := DashLook.pose_frame(player, _sheet)
 	if hold >= 0:
 		seek = frame_time(cur, hold)  # 내닫기 자세: 구운 칸과 같은 시각에 멈춤 (speed_scale 0)
-	rig.set_facing(player.facing, delta)
+	rig.set_facing(_shown_facing if _shown_facing.length_squared() > 0.0001 else player.facing, delta)  # 칠 때 적 보기 (FaceTarget, 부모가 돌린 그림 방향)
 	rig.play_body(cur, restart, seek, _sprite.speed_scale)
 	_update_upper(delta, cur)
 	if _blend:  # 2D 겹침 그림(AnimBlend)은 끈다: 3D가 진짜로 섞고, 찍어 둔 칸이 살아 있는 화면이라 겹쳐 보인다
