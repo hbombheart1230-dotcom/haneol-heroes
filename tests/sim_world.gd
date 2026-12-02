@@ -5,6 +5,7 @@ extends RefCounted
 
 ## 견주기용 (시뮬 점검 2026-12-02): HH_SIM_OLD=1이면 점검 전 시뮬 그대로 (카메라 없음). 다른 고침의 끄기는 test/sim-audit-vs에.
 static var OLD: bool = OS.get_environment("HH_SIM_OLD") == "1"
+static var _toucher: String = ""
 
 
 ## 기술 박자 타격 한 틱 (WaveRake): 손으로 굴리는 동안 물리 틱이 돌지 않아, 예전엔 첫 타 뒤 타들이 시뮬에서 빠졌다.
@@ -70,11 +71,16 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 	for e in (list if s.contact else []):
 		if is_instance_valid(e) and not e.health.is_dead() \
 				and e.global_position.distance_to(player.global_position) <= BossSim.SENSOR + body_r(e):
-			touch = maxi(touch, ContactRule.damage(e))  # 게임과 같은 접촉 규칙 (대장은 공격 중에만)
+			var cd := ContactRule.damage(e)
+			if cd > touch:
+				_toucher = "%s|%s|%s" % [e.data.resource_path.get_file().get_basename() if e.data else "?", "H" if e.has_meta(BossHush.HUSHED) else "-", str(e.attack.state) if e.attack else "x"]
+			touch = maxi(touch, cd)  # 게임과 같은 접촉 규칙 (대장은 공격 중에만)
 	var hp := player.health.current
 	player.apply_contact_damage(0.0, touch)
 	if player.health.current < hp:
 		res["by"]["contact"] = int(res["by"].get("contact", 0)) + hp - player.health.current
+		var tk := "touch:" + _toucher
+		res["by"][tk] = int(res["by"].get(tk, 0)) + hp - player.health.current
 
 
 ## 게임의 접촉 감지: 영웅 ContactSensor(30) 원이 적 몸 충돌 원(enemy.tscn CollisionShape2D, 늘 16 — 크기 배율은 그림만 키운다)과 겹침.
