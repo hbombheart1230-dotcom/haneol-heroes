@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="BossHushData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_hush_data.gd" id="1_hush"]
+
+[resource]
+script = ExtResource("1_hush")
+release_spread = 1.2
