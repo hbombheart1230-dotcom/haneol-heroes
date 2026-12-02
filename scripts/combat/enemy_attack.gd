@@ -81,6 +81,12 @@ var walkup_slam: bool = false
 var walkup_px: float = 0.0
 ## 나온 뒤 첫 예고는 일제 사격 박자를 기다리지 않는다 (EnemyAIData.volley_first_free). 한 번 쓰면 꺼진다.
 var first_shot_free: bool = false
+## 탐침 (합치지 말 것): 예고가 어떻게 끝났나 세기.
+static var probe := {}
+
+
+static func _note(k: String) -> void:
+	probe[k] = int(probe.get(k, 0)) + 1
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -211,6 +217,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			_timer -= delta
 			if _timer <= 0.0:
 				var r := Result.FIRED if is_shoot() else strike(player)
+				_note(str(Result.keys()[r]).to_lower() + ("_walk" if walkup_px > 0.0 else ""))
 				_end_windup()
 				state = State.RECOVER
 				_timer = data.recovery
@@ -320,6 +327,7 @@ func can_interrupt() -> bool:
 
 ## 잡몹이 맞아 예고가 끊김 (B1): 예고를 버리고 cooldown초 쉬고, 다음 rearm초 동안은 끊기지 않는다.
 func interrupt(cooldown: float, rearm: float, p_guard_next: bool = false) -> void:
+	_note("interrupt" + ("_walk" if walkup_px > 0.0 else ""))
 	cancel()
 	_cooldown = maxf(_cooldown, cooldown)
 	_armor_left = rearm

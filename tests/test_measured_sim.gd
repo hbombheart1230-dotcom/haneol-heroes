@@ -178,7 +178,9 @@ func test_sim_is_deterministic() -> void:
 
 ## 물결 1 (상한 3: 병사 둘 + 조총): 가만히 있으면 지고, 탭 연타가 더 빨리·덜 맞고 잡는다.
 func test_wave1_standing_loses_and_tapping_does_better() -> void:
+	EnemyAttack.probe.clear()
 	var idle : Array = await _avg([SOLDIER, SOLDIER, GUNNER], false, "after, wave 1 standing")
+	print("[probe] standing ", EnemyAttack.probe)
 	var tap : Array = await _avg([SOLDIER, SOLDIER, GUNNER], true, "after, wave 1 tapping")
 	assert_bool(idle[3]).override_failure_message("standing still should lose within %ds" % LIMIT).is_true()
 	assert_float(tap[1]).is_greater(idle[1] * 1.1)  # 초당 처치 10% 이상 많다
