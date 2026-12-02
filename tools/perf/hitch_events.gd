@@ -101,11 +101,11 @@ func _run() -> void:
 					killed += 1
 			print("EVENT_PHASE masskill %d n %d" % [_frame_no, killed])
 		var ev: Array[String] = _events()
-		print("F %d %.1f draw %d prim %d nodes %d add %d rem %d proc %.1f phys %.1f ev %s" % [_frame_no, ms,
+		print("F %d %.1f draw %d prim %d nodes %d add %d rem %d proc %.1f phys %.1f ts %.2f ev %s" % [_frame_no, ms,
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
 			int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), _adds, _rems,
-			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Engine.time_scale,
 			";".join(ev) if not ev.is_empty() else "-"])
 		_adds = 0
 		_rems = 0
