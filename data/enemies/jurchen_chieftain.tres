@@ -9,10 +9,10 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="7_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="8_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
+[ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok_pool.tres" id="draw_pool"]
 
-[ext_resource type="Resource" path="res://data/enemies/gyeongbok_palisade.tres" id="path_wall"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
 kind = 0
@@ -28,11 +28,6 @@ bypass_cap = true
 [sub_resource type="Resource" id="Ju_charge"]
 script = ExtResource("2_attack")
 kind = 4
-charge_time = 0.28
-slide_px = 120.0
-path_walls = ExtResource("path_wall")
-path_wall_count = 3
-path_wall_life = 3.0
 anim = &"run"
 trigger_range = 380.0
 windup = 0.85
@@ -60,11 +55,6 @@ bypass_cap = true
 [sub_resource type="Resource" id="Ju_charge_combo"]
 script = ExtResource("2_attack")
 kind = 4
-charge_time = 0.28
-slide_px = 120.0
-path_walls = ExtResource("path_wall")
-path_wall_count = 3
-path_wall_life = 3.0
 anim = &"run"
 trigger_range = 380.0
 windup = 0.85
@@ -80,11 +70,6 @@ follow_gap = 0.45
 [sub_resource type="Resource" id="Ju_back"]
 script = ExtResource("2_attack")
 kind = 4
-charge_time = 0.28
-slide_px = 120.0
-path_walls = ExtResource("path_wall")
-path_wall_count = 3
-path_wall_life = 3.0
 anim = &"run"
 trigger_range = 460.0
 windup = 0.8
@@ -101,11 +86,6 @@ chain_repeat = true
 [sub_resource type="Resource" id="Ju_there_back"]
 script = ExtResource("2_attack")
 kind = 4
-charge_time = 0.28
-slide_px = 120.0
-path_walls = ExtResource("path_wall")
-path_wall_count = 3
-path_wall_life = 3.0
 anim = &"run"
 trigger_range = 460.0
 windup = 0.85
@@ -122,11 +102,6 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Ju_far_back"]
 script = ExtResource("2_attack")
 kind = 4
-charge_time = 0.28
-slide_px = 120.0
-path_walls = ExtResource("path_wall")
-path_wall_count = 3
-path_wall_life = 3.0
 anim = &"run"
 trigger_range = 620.0
 windup = 0.9
@@ -144,11 +119,6 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Ju_far_single"]
 script = ExtResource("2_attack")
 kind = 4
-charge_time = 0.28
-slide_px = 120.0
-path_walls = ExtResource("path_wall")
-path_wall_count = 3
-path_wall_life = 3.0
 anim = &"run"
 trigger_range = 620.0
 windup = 0.9
@@ -238,11 +208,6 @@ pull_time = 0.3
 [sub_resource type="Resource" id="Ju_lunge"]
 script = ExtResource("2_attack")
 kind = 4
-charge_time = 0.28
-slide_px = 120.0
-path_walls = ExtResource("path_wall")
-path_wall_count = 3
-path_wall_life = 3.0
 anim = &"run"
 trigger_range = 200.0
 windup = 0.8
@@ -306,6 +271,7 @@ stagger_immune = 8.0
 script = ExtResource("8_feel")
 smarts_follow = SubResource("Ju_ring_outer")
 frenzy = ExtResource("frenzy")
+lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75
