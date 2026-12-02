@@ -20,6 +20,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 		yi.max_hp = int(OS.get_environment("HH_HERO_HP"))
 	if OS.get_environment("HH_SWING_GUARD") == "0":  # 탐침: 휘두르는 동안 받는 피해 줄임 끔
 		yi.swing_guard = null
+	SimBuild.probe_kit(yi)
 	s.player = Player.new()
 	var h := Health.new()
 	h.name = "Health"
@@ -116,3 +117,24 @@ static func stage_of(boss: EnemyData) -> StageTheme:
 		if st and st.boss and st.boss.id == boss.id:
 			return st
 	return null
+
+
+## 탐침 (probe/c13-*만, 합치지 않음): HH_NO_HEAL=1 기술 회복(heal) 0 · HH_SKILL_RANGE=k 기술 범위 칸 k배 · HH_ZERO_SKILL=tap|dash|charge|counter 그 기술 피해 0.
+static func probe_kit(h: HeroData) -> void:
+	if h == null or h.kit == null:
+		return
+	var k := float(OS.get_environment("HH_SKILL_RANGE")) if OS.get_environment("HH_SKILL_RANGE") != "" else 1.0
+	for slot in ["tap", "dash", "charge", "counter"]:
+		var sk: Resource = h.kit.get(slot)
+		if sk == null:
+			continue
+		if OS.get_environment("HH_NO_HEAL") == "1" and "heal" in sk:
+			sk.set("heal", 0)
+		if k != 1.0:
+			for prop in ["radius", "width", "length", "max_radius", "reach", "splash_radius", "critter_size"]:
+				if prop in sk and (sk.get(prop) is float or sk.get(prop) is int):
+					sk.set(prop, sk.get(prop) * k)
+		if OS.get_environment("HH_ZERO_SKILL") == slot:
+			for prop in ["damage", "damage_per_hit", "min_damage", "max_damage", "burst_damage"]:
+				if prop in sk:
+					sk.set(prop, 0)
