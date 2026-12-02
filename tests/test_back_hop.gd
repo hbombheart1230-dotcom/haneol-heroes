@@ -41,11 +41,12 @@ func test_hop_only_while_dashing_back() -> void:
 	assert_float(BackHop.height(p)).is_equal(0.0)
 	p.dash_kind = DashDirection.Kind.BACK
 	p._dash_tk = 1.0
-	p._dash_time_left = p.dash_duration * 0.5  # 한가운데 = 가장 높이
+	p._since_dash_start = BackHop.total(p) * 0.5  # 한가운데 = 가장 높이 (내닫기 + 끝에 더 떠 있는 시간)
 	assert_float(BackHop.height(p)).is_equal_approx(p.hero.dash_dir.back_hop_height, 0.01)
+	assert_float(BackHop.total(p)).is_greater(p.dash_duration)  # 내닫기보다 길게 떠 있다 내려앉음
 	var y := BackHop.lift(view, p, 0.0)
 	assert_float(view.position.y).is_equal_approx(-y, 0.01)
-	p._dash_time_left = 0.0  # 끝: 제자리로
+	p._since_dash_start = BackHop.total(p) + 0.01  # 끝: 제자리로
 	y = BackHop.lift(view, p, y)
 	assert_float(y).is_equal(0.0)
 	assert_float(view.position.y).is_equal_approx(0.0, 0.01)
@@ -56,7 +57,8 @@ func test_3d_anim_only_when_rig_has_it() -> void:
 	var rig := FakeRig.new()
 	assert_str(BackHop.anim_3d(p, rig)).is_empty()
 	p.dash_kind = DashDirection.Kind.BACK
-	p._dash_time_left = 0.05
+	p._since_dash_start = 0.05
 	assert_str(BackHop.anim_3d(p, rig)).is_equal("backstep")
+	assert_float(BackHop.clip_time(p)).is_greater(0.0)
 	rig.anims = []
 	assert_str(BackHop.anim_3d(p, rig)).is_empty()

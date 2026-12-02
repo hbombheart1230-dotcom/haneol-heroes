@@ -9,15 +9,26 @@ static func _data(p: Player) -> DashDirData:
 	return p.hero.dash_dir if p and p.hero else null
 
 
-## 지금 뒤로 내닫는 중인지.
+## 뛰는 전체 시간 (내닫기 + 끝에 더 떠 있는 시간).
+static func total(p: Player) -> float:
+	var d := _data(p)
+	return p.dash_duration * p._dash_tk + (d.back_hop_tail if d else 0.0)
+
+
+## 지금 뒤로 훌쩍 뛰는 중인지 (뒤로 내닫기 시작 뒤 total초 안).
 static func active(p: Player) -> bool:
-	return p != null and p.is_dashing() and p.dash_kind == DashDirection.Kind.BACK
+	return p != null and p.dash_kind == DashDirection.Kind.BACK and p._since_dash_start < total(p) 		and not p.is_dead()
 
 
-## 내닫기 진행 0~1.
+## 뛰는 진행 0~1.
 static func progress(p: Player) -> float:
-	var total := p.dash_duration * p._dash_tk
-	return clampf(1.0 - p._dash_time_left / maxf(total, 0.0001), 0.0, 1.0)
+	return clampf(p._since_dash_start / maxf(total(p), 0.0001), 0.0, 1.0)
+
+
+## 3D 동작을 훑을 시각 (초).
+static func clip_time(p: Player) -> float:
+	var d := _data(p)
+	return progress(p) * (d.back_anim_span if d else 0.5)
 
 
 ## 띄울 높이 (px, 0이면 땅).
