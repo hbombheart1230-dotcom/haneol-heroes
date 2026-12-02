@@ -65,7 +65,7 @@ func break_beat(pos: Vector2, dir: Vector2, tree: SceneTree) -> void:
 		fb.add_trauma(data.break_trauma, dir)
 	fb.haptic(data.break_haptic_ms, data.break_haptic_amp)
 	if data.break_zoom_punch != 1.0:
-		_punch(fb, data.break_zoom_punch, 0.04, 0.22)
+		_punch(fb, data.break_zoom_punch * data.air_zoom, 0.04, 0.22, data.air_zoom)  # 뛰기 공중 줌을 끊지 않게 (검토 0ff7b6d7)
 	if data.break_stop > 0.0 and tree and (fb.player == null or SkillCaster.hit_stop_on_for(tree, fb.player)):  # 멈춤 끔(설정·시뮬)이면 안 멈춤
 		GameTime.stop(tree, data.break_stop, data.break_stop_scale, 0.0, true)  # 이름 붙은 순간 (묶지 않음)
 
@@ -99,7 +99,8 @@ func land(pos: Vector2, dir: Vector2, tree: SceneTree) -> void:
 
 
 ## 착지 줌 펀치: 확 당겼다가 기준으로 (실제 시간, 멈춤 중에도).
-func _punch(fb: Feedback, mult: float, t_in: float, t_back: float) -> void:
+## back: 돌아올 배율 (1 = 기준, 부수는 한 박자는 공중 줌 air_zoom으로 돌아와 뛰는 내내 그 줌을 지킨다).
+func _punch(fb: Feedback, mult: float, t_in: float, t_back: float, back: float = 1.0) -> void:
 	if fb.camera == null:
 		return
 	var base: Vector2 = fb.camera.get_meta(&"base_zoom", fb.camera.zoom)
@@ -109,7 +110,7 @@ func _punch(fb: Feedback, mult: float, t_in: float, t_back: float) -> void:
 		old.kill()
 	var tw := fb.camera.create_tween().set_ignore_time_scale(true)
 	tw.tween_property(fb.camera, "zoom", base * mult, maxf(t_in, 0.01)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(fb.camera, "zoom", base, maxf(t_back, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(fb.camera, "zoom", base * back, maxf(t_back, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	fb.camera.set_meta(&"zoom_tween", tw)
 
 

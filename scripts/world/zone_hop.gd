@@ -176,9 +176,9 @@ func _hop() -> void:
 	if run > 0.01:  # 난간 자리로 달려간다 (도움닫기)
 		_tween.tween_method(func(t: float) -> void: p.global_position = start.lerp(from, t), 0.0, 1.0, run)
 	_tween.tween_callback(func() -> void:
-		_fx.takeoff(from, exit)
+		_fx.takeoff(from, exit)  # 난간에서 발 구를 때: 갑판 먼지·먹 튐·발 구름·바람 소리 (ZoneHopFxData)
 		_smash_gate(from, exit)
-		_fx.break_beat(from, exit, get_tree()))  # 부수는 한 박자: 큰 정지·떨림·소리 (ZoneHopFxData.break_*)  # 난간에서 발 구를 때: 갑판 먼지·먹 튐·발 구름·바람 소리 (ZoneHopFxData)
+		_fx.break_beat(from, exit, get_tree()))  # 부수는 한 박자: 큰 정지·떨림·소리 (ZoneHopFxData.break_*)
 	_tween.tween_method(func(t: float) -> void:
 		p.global_position = from.lerp(to, t)
 		if art:
