@@ -42,6 +42,7 @@ func _boss(d: EnemyData = COMMANDER, at: Vector2 = Vector2(0, -150)) -> Enemy:
 	var b := sp.spawn_boss()
 	b.global_position = at
 	b.set_physics_process(false)
+	b.attack.big_defer = Callable()  # 큰 한 방 앞 쉼(BossHush pre_hush·미루기)은 test_boss_hush가 본다: 여기는 이어치기·대기 규칙만
 	return b
 
 
