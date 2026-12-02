@@ -81,7 +81,19 @@ func next_spawn(alive: int, cap: int) -> Array:
 			return []
 		_budget -= 1
 	_stagger = data.spawn_stagger
+	spawned_in_wave += 1
 	return [_queue.pop_front()]
+
+
+## 이번 물결에서 내보낸 수 (대형·정예 포함). 첫 무리 = first_count까지 (SpawnEntry: 솟아오름).
+var spawned_in_wave: int = 0
+
+
+## 방금 내보낸 적이 이번 물결 첫 무리인지.
+func in_first_group() -> bool:
+	if index < 0 or index >= data.waves.size():
+		return true
+	return spawned_in_wave <= maxi(data.waves[index].first_count, 1)
 
 
 ## 이번 물결의 중간 우두머리 무리 (비면 무대 정예 하나).
@@ -109,6 +121,7 @@ func wave_cap(cap: int) -> int:
 
 
 func _start(i: int) -> void:
+	spawned_in_wave = 0
 	if i >= data.waves.size():
 		phase = Phase.BOSS_WAIT
 		_timer = data.boss_delay

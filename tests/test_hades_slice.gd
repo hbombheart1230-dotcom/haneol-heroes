@@ -75,6 +75,8 @@ func test_spawner_warns_then_spawns_on_screen() -> void:
 	add_child(sp)
 	sp.set_physics_process(false)
 	var s := _wave_set([3], 3)
+	s.waves[0].first_rise = false  # 예고 뒤 등장 길 (첫 무리 솟아오름은 아래 시험, 사용자 안 '다' 2026-12-02)
+	s.waves[0].rest_walk_in = false  # 화면 밖 걸어 들어옴도 끔 (둘 다 끄면 예전 그대로)
 	sp.set_waves(s)
 	assert_bool(sp.horde_enabled).is_false()
 	for i in ceili(0.6 / DT):  # 첫 숨 고르기 0.5초 + 한 프레임
@@ -89,6 +91,31 @@ func test_spawner_warns_then_spawns_on_screen() -> void:
 	assert_int(sp.alive_count()).is_equal(3)
 	assert_bool(sp.can_offer()).is_false()  # 싸움 중엔 강화를 쌓아 둔다
 	assert_float(sp.xp_mult()).is_equal(s.xp_mult)
+
+
+## 기본(first_rise): 첫 무리는 예고 없이 그 자리에서 바로 솟아오른다 — 둘레 거리 그대로, 솟는 동안은 솟는 중 표시.
+func test_spawner_first_group_rises_on_screen() -> void:
+	var target := Node2D.new()
+	add_child(auto_free(target))
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = target
+	sp.max_alive = 8
+	add_child(sp)
+	sp.set_physics_process(false)
+	var s := _wave_set([3], 3)
+	assert_bool(s.waves[0].first_rise).is_true()
+	sp.set_waves(s)
+	for i in ceili(0.6 / DT):
+		sp.tick(DT)
+	assert_int(sp.alive_count()).is_equal(3)
+	assert_int(sp._warnings).is_equal(0)
+	for c in sp.get_children():
+		if c is Enemy:
+			var d := (c as Node2D).global_position.distance_to(target.global_position)
+			assert_float(d).is_between(s.spawn_min - 1.0, s.spawn_max + 1.0)
+			assert_bool(SpawnEntry.rising(c as Enemy)).is_true()
+	assert_bool(sp.can_offer()).is_false()
 
 
 func test_slice_look_is_hansan_only_and_waves_everywhere() -> void:
