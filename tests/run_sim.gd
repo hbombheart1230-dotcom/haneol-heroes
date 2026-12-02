@@ -74,6 +74,8 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: Variant = null) -
 	_hp_prev = player.health.current
 	spawner.boss_data = BossDraw.apply(BossHpScale.for_hero(stage_copy.boss, player.hero), s, -1, smarts(), level)  # 게임 StageApply 차례 (보통은 그대로)
 	spawner.elite_data = BossHpScale.for_hero(stage_copy.elite, player.hero)
+	var h := player.hero  # 게임 StageApply처럼 단계 0에서도 중간 우두머리 무리·광폭 부르기에 영웅 체력 배율 (점검 세션 2026-12-02: 빠져 있었음)
+	spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return BossHpScale.for_hero(e, h)
 	_alive_t = 0.0
 	_dis_t = 0.0
 	_starts = 0
