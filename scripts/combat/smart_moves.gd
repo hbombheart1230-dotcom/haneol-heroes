@@ -60,5 +60,5 @@ static func surround_dir(pos: Vector2, hero: Vector2, seed_id: int, slots: int, 
 	if pos.distance_to(hero) > radius:
 		dir = (hero + Vector2.from_angle(slot_ang) * radius - pos).normalized()
 	else:
-		dir = (pos - hero).normalized().orthogonal() * signf(diff)  # 둘레를 돈다 (제 칸 쪽으로)
+		dir = -(pos - hero).normalized().orthogonal() * signf(diff)  # 둘레를 돈다 (제 칸 쪽으로: 각이 느는 쪽 = -orthogonal)
 	return dir * chase.length()
