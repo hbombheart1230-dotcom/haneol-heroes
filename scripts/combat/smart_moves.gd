@@ -14,10 +14,8 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 	match t.kind:
 		EnemyTraitData.Kind.KITE:
 			e.attack.kite_extra = t.kite if e.attack.is_shoot() else 0.0
-		EnemyTraitData.Kind.LEAD_SHOT:
-			var ts := TellShowData.get_default()
-			var off := ts.no_lead_aim and ts.no_floor(e.difficulty_mode)  # 가에선 앞질러 겨누지 않음 (근접 앞질러 조준과 같은 규칙)
-			e.attack.shot_lead_k = 0.0 if off else t.shot_lead_k
+		EnemyTraitData.Kind.LEAD_SHOT:  # 가(바닥 예고 없음)에서도 켬: 사격 예고 줄은 가에서도 보인다 (keep_shoot, 검토 12-03)
+			e.attack.shot_lead_k = t.shot_lead_k
 			e.attack.shot_lead_max = t.shot_lead_max
 		EnemyTraitData.Kind.SYNC:
 			var a := e.attack

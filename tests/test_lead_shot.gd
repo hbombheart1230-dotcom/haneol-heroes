@@ -8,6 +8,7 @@ const OTHERS := ["jurchen_archer", "cc_grasshopper", "waegun_gunner", "jurchen_b
 
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
+	BossSim.reset_globals()
 
 
 func _shot() -> EnemyAttackData:
@@ -56,6 +57,33 @@ func test_melee_ignores_shot_lead() -> void:
 	a.shot_lead_max = 150.0
 	a.begin_windup(Vector2.ZERO, _hero(Vector2(0, -100), Vector2(342, 0)))
 	assert_vector(a.target_point).is_equal(Vector2(0, -100))
+
+
+func _spawned(id: String, level: int, wave: int, mode: int = 0) -> Enemy:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	sp.target = p
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	sp.difficulty_level = level
+	sp.difficulty_mode = mode
+	var e := sp.spawn_at(load("res://data/enemies/%s.tres" % id), Vector2(0, -300))
+	e.wave_number = wave
+	EnemyTraits.adjust(e, Vector2.ZERO)  # 성질이 공격에 앞질러 쏘기를 건다 (실제 길)
+	return e
+
+
+func test_traits_set_lead_on_spawned_enemies() -> void:
+	assert_float(_spawned("archer", 0, 1).attack.shot_lead_k).is_equal(0.5)  # 만주 보통 1물결
+	assert_float(_spawned("jurchen_archer", 0, 6).attack.shot_lead_k).is_equal(0.0)  # 다른 전장 보통: 그대로
+	assert_float(_spawned("jurchen_archer", 3, 1, 2).attack.shot_lead_k).is_equal(0.5)  # 지옥(가 예고)에서도 켬: 사격 줄은 보인다
 
 
 func _lead(d: EnemyData, level: int, wave: int) -> bool:

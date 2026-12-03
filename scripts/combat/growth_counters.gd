@@ -30,6 +30,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			e.remove_meta(&"long_dash_seen")
 			if EnemyAttack.now_sec() - seen > LANDED_WINDOW:  # 바빴던 사이 내려앉은 건 늦게 치지 않는다
 				return
+			e.attack.shot_lead_k = 0.0  # 끝 자리는 그 자리 그대로 (내닫기 끝 미끄럼으로 앞질러 겨누지 않게, 다음 틱 성질이 되돌림)
 			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range) and e.attack.begin_windup(e.global_position, p):
 				EnemyActions.on_windup(e)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
 		EnemyTraitData.Kind.GUARD_BREAK:
