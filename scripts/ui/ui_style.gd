@@ -15,6 +15,8 @@ const GOLD := Color(0.86, 0.68, 0.32)
 const GOLD_DIM := Color(0.62, 0.48, 0.24)
 const PAPER := Color(0.95, 0.91, 0.82)
 const INK := Color(0.09, 0.09, 0.11)
+## 전투 화면의 도장 바탕·맞음 번쩍: 먹빛 (붉은 인주 SEAL은 적 위험·전투 밖 낙관만, 2026-12-03).
+const SEAL_INK := Color(0.14, 0.11, 0.09)
 const SEAL := Color(0.75, 0.14, 0.1)
 
 

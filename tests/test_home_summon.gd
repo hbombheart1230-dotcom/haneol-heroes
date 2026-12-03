@@ -269,3 +269,12 @@ func test_summon_skill_is_the_final_stage() -> void:
 			assert_float(float(d.get(r.entry.major_property))).is_greater(float(r.base_skill().get(r.entry.major_property)))
 		assert_object(r.base_skill()).is_not_same(d)  # 주인 영웅 원본 데이터는 그대로
 		assert_int(r.base_skill().vfx_level).is_equal(0)
+
+
+## 전투 화면 도장에는 붉은 인주를 쓰지 않는다 (붉은색은 적 위험 전용).
+func test_battle_seals_are_ink_not_red() -> void:
+	assert_float(UiStyle.SEAL_INK.r).is_less(0.2)
+	for path in ["res://scripts/ui/hero_badge.gd", "res://scripts/ui/home_summon_button.gd"]:
+		var src := FileAccess.get_file_as_string(path)
+		for red in ["0.66, 0.12, 0.1", "0.9, 0.1, 0.05", "UiStyle.SEAL,", "Ink.SEAL"]:
+			assert_bool(src.contains(red)).override_failure_message("%s에 붉은색: %s" % [path, red]).is_false()
