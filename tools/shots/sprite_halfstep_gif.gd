@@ -16,15 +16,19 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	Engine.max_physics_steps_per_frame = 1  # 그림 한 장 = 물리 한 걸음 (느린 러너에서도 걸러 찍지 않게)
 	await process_frame
-	var bg := ColorRect.new()
-	bg.color = Color(0.8, 0.74, 0.62)
+	var bg := TextureRect.new()  # 실제 전장 바닥 (장면 없이 몸만 뜨면 그림 검사에 걸림)
+	bg.texture = load("res://assets/backgrounds/hansan_1592.png") as Texture2D
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.size = Vector2(720, 1280)
 	root.add_child(bg)
 	for side in 2:
 		var label := Label.new()
 		label.text = "전: 매 걸음" if side == 0 else "후: 두 걸음"
 		label.add_theme_font_size_override("font_size", 40)
-		label.add_theme_color_override("font_color", Color.BLACK)
+		label.add_theme_color_override("font_color", Color.WHITE)
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 10)
 		label.position = Vector2(80 + 360 * side, 40)
 		root.add_child(label)
 	var pairs: Array = []  # [적, 두 걸음?, 줄, 과녁]
@@ -79,7 +83,7 @@ func _run() -> void:
 			else:
 				EnemySprite.update(e, e.attack.is_busy())
 		for n in root.get_children():  # 예고 줄 따위 따로 선 그림 층은 끈다 (몸 그림만 견준다)
-			if n is CanvasItem and not (n is Enemy or n is ColorRect or n is Label):
+			if n is CanvasItem and not (n is Enemy or n is TextureRect or n is Label):
 				(n as CanvasItem).visible = false
 		for p in pairs:
 			for c in (p[0] as Enemy).get_children():
