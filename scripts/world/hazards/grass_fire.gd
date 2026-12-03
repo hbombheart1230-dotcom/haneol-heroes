@@ -23,6 +23,7 @@ var _t: float = 0.0
 var _wet: Array[Node2D] = []
 var _pace := RedrawPace.new()
 var _still_key := Vector3i(1 << 30, 0, -1)
+var _was_active := true
 
 
 func _init(d: FireData) -> void:
@@ -107,15 +108,20 @@ func _physics_process(delta: float) -> void:
 		_tick_t -= data.tick
 		_burn_units()
 	# 불꽃 일렁임은 초당 20번. 떨어지는 불씨(예고)와 화면이 크게 옮겨 간 때는 바로 (붙고 꺼지는 순간은 _ignite·_douse가)
-	var view_key := Vector2i(host.view_rect().position / 40.0) if host else Vector2i.ZERO
-	if grid.burning > 0 or ember >= 0:  # 움직이는 것(불꽃·연기·불씨)이 있을 때만 초당 20번
+	var view_key := Vector2i((host.view_rect().position / 40.0).floor()) if host else Vector2i.ZERO
+	var active := grid.burning > 0 or ember >= 0
+	if active:  # 움직이는 것(불꽃·연기·불씨)이 있을 때만 초당 20번
 		if _pace.due(delta, view_key, ember >= 0):
 			queue_redraw()
+	elif _was_active:  # 방금 멈춤 (불씨가 빈 칸에 떨어짐·불이 다 탐): 남은 예고·불꽃을 지운다 (검토)
+		_still_key = Vector3i(view_key.x, view_key.y, grid.version)
+		queue_redraw()
 	else:  # 마른 풀·재뿐: 그림이 그대로라 칸 상태나 보이는 곳이 바뀔 때만 (2026-12-03 한가한 틀: 만주 3.4ms)
 		var key := Vector3i(view_key.x, view_key.y, grid.version)
 		if key != _still_key:
 			_still_key = key
 			queue_redraw()
+	_was_active = active
 
 
 func _pick_ember() -> int:
