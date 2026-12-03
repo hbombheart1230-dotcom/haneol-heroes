@@ -43,17 +43,29 @@ func test_vs_sim_report(timeout := 3600000) -> void:
 	var kinds: Array = [false, true] if OS.get_environment("HH_VS_BOTH") == "1" else [SimWorld.OLD]  # HH_VS_BOTH=1: 점검 후·전 시뮬을 한 번에 ([vs-sim]·[vs-simold])
 	for old: bool in kinds:
 		SimWorld.OLD = old
-		await _all(st, stage, "simold" if old else "sim")
+		for hero in (OS.get_environment("HH_AP_HERO").split("-", false) if OS.get_environment("HH_AP_HERO") != "" else PackedStringArray([""])):
+			await _all(st, stage, "simold" if old else "sim", hero)  # HH_AP_HERO = 영웅 id, 여럿이면 - 로 (빈 칸 = 전장 주인)
 	SimWorld.OLD = OS.get_environment("HH_SIM_OLD") == "1"
 	get_tree().root.size = old_size
 	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") == "1"  # 다른 sim에 배우는 봇이 남지 않게
 	assert_bool(true).is_true()
 
 
-func _all(st: StageTheme, stage: String, kind: String) -> void:
+## 씨앗: HH_AP_SEED_BASE + HH_AP_SEED_N (base + 7k, autopilot과 같은 식) 또는 HH_AP_SEEDS.
+func _seeds() -> Array:
+	if OS.get_environment("HH_AP_SEED_BASE") != "":
+		var base := int(OS.get_environment("HH_AP_SEED_BASE"))
+		var n := int(OS.get_environment("HH_AP_SEED_N")) if OS.get_environment("HH_AP_SEED_N") != "" else 12
+		return range(n).map(func(k: int) -> float: return float(base + 7 * k))
+	return _list("HH_AP_SEEDS", [11, 23, 37])
+
+
+func _all(st: StageTheme, stage_id: String, kind: String, hero: String = "") -> void:
+	var stage := "%s/%s" % [stage_id, StageSim.hero_entry(st, hero)[0]]  # 줄의 전장 칸에 영웅도 (autopilot과 같게)
 	for m in _list("HH_AP_MISS", [0.0, 0.2]):
-		for s in _list("HH_AP_SEEDS", [11, 23, 37]):
+		for s in _seeds():
 			var sim := VsRunSim.new(self)
+			sim.hero_pick = hero
 			sim.use_hazards = true
 			sim.level = maxi(["normal", "hard", "hell"].find(OS.get_environment("HH_AP_DIFFICULTY")), 0) if OS.get_environment("HH_AP_DIFFICULTY") != "" 				else int(OS.get_environment("HH_AP_LEVEL"))  # 0 보통·1 어려움·2 지옥 (autopilot difficulty와 맞춘다)
 			await sim.setup_run(st, int(s), [], true)
@@ -61,7 +73,7 @@ func _all(st: StageTheme, stage: String, kind: String) -> void:
 			var jars: Variant = sim.get(&"jars")  # test/sim-match의 항아리 (없으면 null)
 			if jars is BreakableField:
 				(jars as BreakableField).potion_taken.connect(func(_p: Vector2, _n: int) -> void: pots[0] += 1)
-			if s == _list("HH_AP_SEEDS", [11])[0] and m == _list("HH_AP_MISS", [0.0])[0]:
+			if s == _seeds()[0] and m == _list("HH_AP_MISS", [0.0])[0]:
 				print("[vs-%s] view half %s (게임 세로 폰 360/1.09 × 640/1.09 = 330 × 587)" % [kind, str(SpawnPlace.view_half(sim.spawner))])
 			var r := sim.run_full(float(m))
 			var out := {"result": "WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), "total": r["total"],

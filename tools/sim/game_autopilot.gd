@@ -94,18 +94,19 @@ func _run() -> void:
 	var seeds: Array = plan().get("seeds", _list("HH_AP_SEEDS", [11, 23, 37]))
 	var misses: Array = plan().get("miss", _list("HH_AP_MISS", [0.0, 0.2]))
 	var st := load("res://data/stages/%s.tres" % _stage) as StageTheme
-	var hero := StageSim.hero_of(st)
+	var hero := StageSim.hero_of(st, str(plan().get("hero", OS.get_environment("HH_AP_HERO"))))  # HH_AP_HERO = 영웅 id (빈 칸 = 전장 주인)
+	var lab := "%s/%s" % [_stage, hero.get_file().get_basename()]  # 줄의 전장 칸에 영웅도 (vs_compare가 칸별로 나눔)
 	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
 		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
 	for m in misses:
 		for s in seeds:
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
-			print(VsTally.line("game", _stage, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 			var ty: VsTally = r.get("_tally")
 			if ty:
-				print(ty.hits_line("game", _stage, float(m), int(s)))
-				var dl := ty.death_line("game", _stage, float(m), int(s))
+				print(ty.hits_line("game", lab, float(m), int(s)))
+				var dl := ty.death_line("game", lab, float(m), int(s))
 				if dl != "":
 					print(dl)
 	print("[vs-game] done")
@@ -173,7 +174,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		tc.process_mode = Node.PROCESS_MODE_DISABLED
 	var bot := StageSim.new(m)  # 판단만 빌린다 (setup 없이 게임 노드를 꽂는다)
 	bot.stage = st
-	var h: Array = StageSim.HEROES.get(st.hero_hint, StageSim.HEROES["순신"])
+	var h: Array = StageSim.hero_entry(st, hero_path.get_file().get_basename())
 	bot.use_hero(hero_path, h[1], h[2])
 	bot.player = p
 	bot.caster = caster
