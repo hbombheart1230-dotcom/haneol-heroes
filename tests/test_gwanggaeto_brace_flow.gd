@@ -14,6 +14,10 @@ var enemies: Array = []
 
 
 func before_test() -> void:
+	Engine.max_fps = 1000  # probe
+	for i in 10:
+		await get_tree().process_frame
+	print('[probe] process delta ', get_process_delta_time(), ' physics ', Engine.is_in_physics_frame())
 	BossSim.reset_globals()
 	DashStyleRunner.clock = func() -> float: return 100.0
 	enemies = []
@@ -28,6 +32,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Engine.max_fps = 0  # probe
 	for c in get_children():
 		if c is Projectile or c is DamageZone or c is WaveRake:
 			remove_child(c)
@@ -46,6 +51,13 @@ func _enemy_at(pos: Vector2) -> Enemy:
 	e.health.current = 9999
 	enemies.append(e)
 	return e
+
+
+## 손으로 _physics_process를 돌리기 전에 await: move_and_slide는 물리 프레임 밖에서는 화면 프레임 간격을 쓴다.
+## 그러면 영웅이 간 거리가 앞 스위트·러너 빠르기에 따라 달라져 적에게 못 닿는다 (전체 묶음에서만 실패하던 까닭).
+func _in_physics_frame() -> void:
+	await get_tree().physics_frame
+	assert_bool(Engine.is_in_physics_frame()).is_true()
 
 
 func _caster() -> SkillCaster:
@@ -77,6 +89,7 @@ func test_real_auto_cast_pulls_toward_the_dash_path_and_braces() -> void:
 	caster.skill_started.connect(func(s: SkillCaster.Slot, _d: SkillDef) -> void: casts.append(s))
 	_enemy_at(Vector2(120, 0))  # 내닫는 길 위: 닿으면 벽력돌파가 저절로
 	var side := _enemy_at(Vector2(60, 150))  # 길 옆 (끌기 반경 안, 판정 폭 밖)
+	await _in_physics_frame()
 	player.request_dash(Vector2.RIGHT)
 	for i in 30:
 		player._physics_process(DT)
