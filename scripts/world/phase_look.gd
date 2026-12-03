@@ -15,15 +15,19 @@ static func apply(sp: Node, look: StageLook, fade: float) -> void:
 	if arena == null or arena.map == null:
 		return
 	var m := arena.map.material as ShaderMaterial
-	if m == null or fade <= 0.0:
+	if m == null:  # 색 입힘이 꺼진 무대: 새로 입힌다
 		arena.map.grade(look.value_mult, look.saturation, look)
 		return
-	var tw := arena.create_tween().set_parallel(true)
-	for p in FLOATS:
-		tw.tween_method(func(v: float) -> void: m.set_shader_parameter(p, v), float(m.get_shader_parameter(p)), float(look.get(p)), fade)
-	for p in COLORS:
+	var tw := arena.create_tween().set_parallel(true) if fade > 0.0 else null
+	for p in FLOATS + COLORS:  # 같은 재질에 값만 (바닥 결 detail_texture 등 다른 값은 그대로)
+		var to: Variant = look.get(p)
 		var from: Variant = m.get_shader_parameter(p)
-		tw.tween_method(func(v: Color) -> void: m.set_shader_parameter(p, v), from if from is Color else Color.WHITE, look.get(p) as Color, fade)
+		if tw == null or from == null or typeof(from) != typeof(to):  # 처음 입히는 값(look 없이 입힌 지도)은 바로
+			m.set_shader_parameter(p, to)
+		elif to is Color:
+			tw.tween_method(func(v: Color) -> void: m.set_shader_parameter(p, v), from, to, fade)
+		else:
+			tw.tween_method(func(v: float) -> void: m.set_shader_parameter(p, v), float(from), float(to), fade)
 
 
 ## 시험·보고용: 지금 지도에 입힌 값 (없으면 빈 사전).

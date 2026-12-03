@@ -183,8 +183,8 @@ kind = 0
 anim = &"shout"
 trigger_range = 600.0
 windup = 0.9
-radius = 0.0
-damage = 0
+radius = 70.0
+damage = 10
 cooldown = 3.4
 recovery = 0.4
 bypass_cap = true
@@ -195,6 +195,7 @@ spawn_gap = 170.0
 spawn_arc = 160.0
 follow_up = SubResource("S_slam_after")
 follow_gap = 0.4
+tip_event = &"boss_wall"
 draw_tags = PackedStringArray("control", "wall")
 
 [sub_resource type="Resource" id="S_planks3"]
@@ -203,8 +204,8 @@ kind = 0
 anim = &"shout"
 trigger_range = 600.0
 windup = 0.9
-radius = 0.0
-damage = 0
+radius = 70.0
+damage = 10
 cooldown = 3.4
 recovery = 0.4
 bypass_cap = true
@@ -215,6 +216,7 @@ spawn_gap = 170.0
 spawn_arc = 160.0
 follow_up = SubResource("S_slam_cut")
 follow_gap = 0.4
+tip_event = &"boss_wall"
 draw_tags = PackedStringArray("control", "wall")
 
 [sub_resource type="Resource" id="S_ambush"]
@@ -304,8 +306,8 @@ kind = 0
 anim = &"shout"
 trigger_range = 600.0
 windup = 1.0
-radius = 0.0
-damage = 0
+radius = 70.0
+damage = 10
 cooldown = 3.4
 recovery = 0.4
 bypass_cap = true
@@ -313,9 +315,10 @@ spawn_on_strike = ExtResource("8_plank_long")
 spawn_cap = 6
 spawn_count = 6
 spawn_gap = 260.0
-spawn_arc = 300.0
+spawn_arc = 240.0
 follow_up = SubResource("S_ch3a")
 follow_gap = 0.4
+tip_event = &"boss_wall"
 draw_tags = PackedStringArray("control", "wall")
 
 [sub_resource type="Resource" id="Phase_2"]

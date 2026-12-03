@@ -45,6 +45,7 @@ func test_every_shot_moves_while_aiming_and_recovers_fast() -> void:
 		assert_float(a.projectile_speed).is_between(650.0, 900.0)
 
 
+## 스스로 고르는 사격: 붙으면 안 쏘고, 쏜 뒤 이어치기가 있다 (조총 → 베기, 3연사 → 돌진, 거짓 물러나기 → 복병).
 func test_free_shots_never_fire_up_close_and_are_followed_up() -> void:
 	var d := load(BOSS) as EnemyData
 	var lists: Array = [d.patterns]
@@ -63,6 +64,8 @@ func test_one_fair_control_the_plank_wall() -> void:
 	assert_int(controls.size()).is_greater_equal(1)
 	for c: EnemyAttackData in controls:
 		assert_bool("wall" in c.draw_tags).is_true()
+		assert_float(c.radius).is_greater(0.0)  # 설 자리 예고 원 (빈 외침만이 아님)
+		assert_str(String(c.tip_event)).is_equal("boss_wall")
 		assert_float(c.windup).is_greater_equal(0.8)
 		assert_float(c.root_time).is_equal(0.0)  # 묶지 않는다: 길만 막는다
 		assert_str(c.draw_name).is_empty()
@@ -126,8 +129,8 @@ func test_hell_ring_leaves_one_gap_toward_the_boss() -> void:
 	var planks := sp.get_children().filter(func(c: Node) -> bool: return c is Enemy and (c as Enemy).data.id == &"noryang_burning_plank")
 	assert_int(planks.size()).is_equal(6)
 	var to_boss := (e.global_position - p.global_position).normalized()
-	for pk: Enemy in planks:  # 보스 쪽 30° 안에는 널판이 없다 (빠져나갈 길)
-		assert_float((pk.global_position - p.global_position).normalized().dot(to_boss)).is_less(cos(deg_to_rad(30.0)))
+	for pk: Enemy in planks:  # 보스 쪽 50° 안에는 널판이 없다 (빠져나갈 길 — 다른 틈보다 넓다)
+		assert_float((pk.global_position - p.global_position).normalized().dot(to_boss)).is_less(cos(deg_to_rad(50.0)))
 	assert_object(ring.follow_up).is_not_null()  # 고리 → 돌진 3연
 
 
