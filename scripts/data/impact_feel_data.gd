@@ -76,6 +76,9 @@ extends Resource
 @export_group("피해 숫자 (B6)")
 @export var number_time: float = 0.9
 @export var number_rise: float = 60.0
+## 떠오르는 데 걸리는 초 (빨리 머리 위로 올라가 머문다, 2026-12-03 "효과가 적을 덮는 시간": 사임당 화폭 조이기 숫자가 몸 위에
+## 0.35~0.5초 머묾). 0이면 예전처럼 사는 동안 내내 천천히. 쌓이는 숫자는 더해져도 떠오름이 처음부터 다시 시작하지 않는다.
+@export var number_rise_time: float = 0.0
 @export var number_size: int = 26
 @export var number_size_big: int = 42
 @export var number_size_heavy: int = 50
