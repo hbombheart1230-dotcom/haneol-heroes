@@ -22,7 +22,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_out = OS.get_cmdline_user_args()[0]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
-	await _scene(_trash, ["trash_walk", "trash_attack"])
+	await _scene(_trash, ["trash_walk", "trash_attack"], 0.45)  # 공격 예고가 뜨기 전
 	await _scene(_mids, ["mids_walk", "mids_attack"], 3.4)  # 정예 출현 알림 뒤
 	await _scene(_boss, ["boss_walk", "boss_attack"], 2.4)
 	quit()
@@ -69,7 +69,7 @@ func _at(angle: float, dist: float) -> Vector2:
 
 func _trash() -> void:
 	for i in 12:
-		_spawner.spawn_at(_data(TRASH[i % 3]), _at(TAU * i / 12.0 - PI / 2.0, 250.0 + 45.0 * (i % 2)))
+		_spawner.spawn_at(_data(TRASH[i % 3]), _at(TAU * i / 12.0 - PI / 2.0, 300.0 + 55.0 * (i % 2)))
 
 
 func _mids() -> void:
