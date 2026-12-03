@@ -49,7 +49,7 @@ lines = PackedStringArray("장군, 그대 이름도 이 글자로 적어 두겠�
 script = ExtResource("2_entry")
 guest_id = &"gwanggaeto"
 owner_id = &"sejong"
-lines = PackedStringArray("대왕이여, 글자도 하나의 창이 된다오.", "그 창, 내 천둥과 겨뤄 보자.", "함께 쓴 싸움이니 잊히지 않으리라.")
+lines = PackedStringArray("대왕이여, 글자도 하나의 창이 된다오.", "그 창, 내 천둥과 겨뤄 보자.", "함께 쓴 싸움이니 길이 남으리라.")
 
 [sub_resource type="Resource" id="p8"]
 script = ExtResource("2_entry")

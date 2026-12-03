@@ -163,7 +163,7 @@ id = &"myeongnyang_1597"
 year_label = "1597년"
 title = "명량"
 ; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 울돌목 물살에서 열두 척으로 맞선 명량 대첩
-subtitle = "잊힌 울돌목 물살이 깨어난다"
+subtitle = "한얼이 {hero_reul} 울돌목에 불렀다"
 victory_line = "물살이 다시 우리 편이 되었다"
 music = ExtResource("2_music")
 hero_hint = "순신"

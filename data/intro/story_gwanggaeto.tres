@@ -31,7 +31,7 @@ pan = Vector2(0.02, 0)
 script = ExtResource("2_slide")
 image = ExtResource("s3")
 tint = Color(1, 1, 1, 1)
-lines = PackedStringArray("한얼의 천둥이", "잠든 왕의 혼을 깨운다.")
+lines = PackedStringArray("한얼의 천둥이", "왕을 다시 불렀다.")
 duration = 7.5
 pan = Vector2(0, -0.02)
 

@@ -36,7 +36,7 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 		20, Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, r.position.y + 112), title if title != "" else "· · ·", 50, col, -1)
 	if st and st.subtitle != "":
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), st.subtitle.split("\n")[0], 19,
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), st.entry_line(player.display_name if player else owner.display_name).split("\n")[0], 19,
 			Color(UiStyle.PAPER, 0.75 if lit else 0.35), -1, Color(0, 0, 0, 0.6), 3)
 	var rec := record_line(player, slot.id)
 	if rec != "":

@@ -63,7 +63,7 @@ func test_every_hero_has_all_six_lines() -> void:
 		assert_int(l.lines.size()).is_equal(HeroLines.Case.size())
 		for c in HeroLines.Case.values():
 			assert_str(l.line(c)).is_not_empty()
-	assert_str(HeroLines.for_hero(&"yi_sun_sin").line(HeroLines.Case.ENTER_OWN)).is_equal("이 바다를 잊게 두지 않겠다")
+	assert_str(HeroLines.for_hero(&"yi_sun_sin").line(HeroLines.Case.ENTER_OWN)).is_equal("한얼과 함께 바다로 돌아왔다")
 	assert_str(HeroLines.for_hero(&"shin_saimdang").line(HeroLines.Case.SUMMON)).is_equal("매화여, 피어나라!")
 
 
@@ -73,7 +73,7 @@ func test_enter_waits_for_stage_title_then_own_line() -> void:
 	v.step(1.0)
 	assert_str(v.text).is_empty()  # 무대 시작 문구가 떠 있는 동안은 기다린다
 	_after_title(v)
-	assert_str(v.text).is_equal("이 바다를 잊게 두지 않겠다")
+	assert_str(v.text).is_equal("한얼과 함께 바다로 돌아왔다")
 	v.step(v.show_time + 0.1)
 	assert_float(v.alpha()).is_equal(0.0)  # 2초쯤 떴다 흐려짐
 
