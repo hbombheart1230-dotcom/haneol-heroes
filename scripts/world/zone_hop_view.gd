@@ -17,6 +17,7 @@ var _text := ""
 var _feel: ZoneHopFeel
 var _t := 0.0
 var _screen: ScreenPart
+var _pace := RedrawPace.new()
 
 
 func _ready() -> void:
@@ -32,6 +33,9 @@ func _ready() -> void:
 
 ## rail: 넘어가는 난간 자리 (있으면 꺾쇠를 그 자리에, 없으면 영웅에서 dir 쪽 arrow_dist).
 func show_arrow(on: bool, at: Vector2, dir: Vector2, text: String, feel: ZoneHopFeel, rail: Vector2 = Vector2.INF) -> void:
+	var nd := dir.normalized() if dir != Vector2.ZERO else Vector2.UP
+	if on == _on and at == _at and rail == _rail and nd == _dir and text == _text and feel == _feel:
+		return  # 그대로면 다시 그리지 않는다 (매 물리 걸음 불림; 꺼진 동안 빈 그리기, 2026-12-03 배경 움직임 최소)
 	_on = on
 	_at = at
 	_rail = rail
@@ -50,7 +54,7 @@ func title(s: String, secs: float) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _on:
+	if _on and _pace.due(delta):  # 꺾쇠 깜빡임은 초당 20번 (영웅이 움직이면 show_arrow가 바로 다시 그린다)
 		queue_redraw()
 	if _screen.title_left > 0.0:
 		_screen.title_left = maxf(_screen.title_left - delta, 0.0)
