@@ -1,6 +1,6 @@
 class_name SmartMoves
 extends RefCounted
-## 어려움·지옥 손잡이 셋 (EnemyTraitData SYNC·KITE·SURROUND, build/plan/hard_hell_plan.md 1장). EnemyTraits.adjust가 공격 중이 아닐 때 부른다.
+## 어려움·지옥 손잡이 (EnemyTraitData SYNC·KITE·SURROUND·FAN_SHOT, build/plan/hard_hell_plan.md 1장). EnemyTraits.adjust가 공격 중이 아닐 때 부른다.
 ## 수치는 그대로 — 언제 겨누고 어디로 걷는지만. 켬은 성질 데이터(min_level·hell_only)로, 붙이지 않으면 꺼짐 (기본).
 
 ## 에워싸기: 제 칸 방향에서 이만큼(도) 안이면 제 쪽에 온 것으로.
@@ -14,6 +14,9 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 	match t.kind:
 		EnemyTraitData.Kind.KITE:
 			e.attack.kite_extra = t.kite if e.attack.is_shoot() else 0.0
+		EnemyTraitData.Kind.FAN_SHOT:
+			e.attack.fan_count = t.fan_count
+			e.attack.fan_deg = t.fan_deg
 		EnemyTraitData.Kind.SYNC:
 			var a := e.attack
 			if e.formation or not can_sync(a, e.global_position.distance_to(p.global_position)):
@@ -28,6 +31,18 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 					if e.attack.begin_windup(e.global_position, p):
 						EnemyActions.on_windup(e)  # 예고 소리 (tick 밖에서 시작)
 					return
+
+
+## 사격 방향들: 부채 화살이 켜졌고 이어 쏘기 마지막 발(뒤에 사격이 없음 — 성질이 사격 아닌 꼬리를 달아도)이면 aim에서 ±deg로 count발, 아니면 aim 하나.
+static func shot_dirs(a: EnemyAttack) -> Array[Vector2]:
+	var out: Array[Vector2] = [a.aim_dir]
+	var nxt := a.data.follow_up if a.data else null
+	if a.fan_count <= 1 or not a.is_shoot() or (nxt != null and nxt.kind == EnemyAttackData.Kind.SHOOT):
+		return out
+	out.clear()
+	for i in a.fan_count:
+		out.append(a.aim_dir.rotated(deg_to_rad(lerpf(-a.fan_deg, a.fan_deg, float(i) / float(a.fan_count - 1)))))
+	return out
 
 
 ## 맞춰 덤비기를 걸 수 있는지: 쉬는 중이 아님, 사거리 안, 동시 예고 상한 아래 (읽힘 지킴이).
