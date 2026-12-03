@@ -24,6 +24,8 @@ extends Resource
 ## 1이면 이어치기가 없는 그 공격 끝에 같은 공격을 한 번 더 이어 붙인다 (다시 겨눔, 틈 repeat_gap초 — 지옥 일제 사격 두 번).
 @export var repeat_by_level: PackedInt32Array = PackedInt32Array()
 @export var repeat_gap: float = 0.5
+## 난이도별로 그 공격에 함께 깔 표시 (BossMarkData, 칸이 null이거나 없으면 원래 marks 그대로 — 초충도 침 세 덩이).
+@export var marks_by_level: Array[BossMarkData] = []
 ## 난이도별로 바꿔 까는 장판 (독·불 바닥). 칸이 null이거나 없으면 원래 patch 그대로.
 @export var patch_by_level: Array[GroundPatchData] = []
 
