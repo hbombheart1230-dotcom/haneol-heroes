@@ -1,7 +1,7 @@
 extends SceneTree
 ## 가장자리 둑·앞 가림 전장별 정지 그림 + 그리기 호출 (2026-12-04, 1장 네 전장): 첫 구역에서 영웅을 (x, y)에 세우고
 ## 90틀 동안 그리기 호출 평균·최대를 찍은 뒤 한 장 저장. 새 기능을 직접 부르지 않아 전·후 가지에서 같은 스크립트로 찍는다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/edge_stage_shot.gd -- <무대 id> <x> <y> <출력 png>
+## godot --path . --resolution 720x1280 -s res://tools/shots/edge_stage_shot.gd -- <무대 id> <x> <y> <출력 png> [구역 번호]
 
 
 func _initialize() -> void:
@@ -38,6 +38,9 @@ func _run() -> void:
 	paused = false
 	spawner.active = false
 	player.grant_invulnerability(9999.0)
+	if args.size() > 4:  # 다른 구역 겉모습으로 (배경·소품·막는 것·둑·가림)
+		var st := load("res://data/stages/%s.tres" % args[0]) as StageTheme
+		ZoneLook.apply(main.get_node("Arena") as Arena, st.zones[int(args[4])], st)
 	player.global_position = Vector2(float(args[1]), float(args[2]))
 	for i in 30:
 		await process_frame
