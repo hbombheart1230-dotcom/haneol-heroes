@@ -140,6 +140,8 @@ func test_story_off_skips_prologue_and_hero_story() -> void:
 	GameSettings.opening_seen = true
 	GameSettings.hero_picked = false
 	GameSettings.hero_id = &""  # 마지막 영웅 없음 → 영웅 고르기
+	DifficultyUnlock.mark(&"yi_sun_sin", 0, &"hansan_1592")  # 탐침: 앞 스위트가 남긴 이긴 기록
+	print("[probe] all_open=", GameSettings.heroes_all_open, " pending=", GameSettings.hero_unlock_pending)
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
@@ -151,6 +153,7 @@ func test_story_off_skips_prologue_and_hero_story() -> void:
 	title.handle_touch(0, b, false)
 	assert_bool(main.story_intro.is_open()).is_false()
 	var sel: HeroSelect = main.hero_select
+	print("[probe] reveal_id=", sel.reveal_id, " progress=", sel.reveal_progress())
 	var c := sel.slot_rect(0).get_center()
 	sel.handle_touch(0, c, true)
 	sel.handle_touch(0, c, false)
