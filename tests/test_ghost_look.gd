@@ -83,5 +83,7 @@ func test_ghost_fire_frames_match_the_formula() -> void:
 		assert_vector(pts[1 + GhostFire.RING + k * 6 + 1]).is_equal_approx(tip, Vector2.ONE * 0.05)
 	assert_int(GhostFire.frame_of(theta + GhostFire.CYCLE)).is_equal(GhostFire.frame_of(theta))
 	var again := gf.build_mesh([[foot, r, Color.WHITE, 0.0], [foot, r, Color.RED, 0.0], [foot, r, Color.WHITE, 0.0]], 0.0)
-	assert_int((again[2] as PackedInt32Array).max()).is_equal((again[0] as PackedVector2Array).size() - 1)
+	var order := (again[2] as PackedInt32Array).duplicate()
+	order.sort()
+	assert_int(order[order.size() - 1]).is_equal((again[0] as PackedVector2Array).size() - 1)
 
