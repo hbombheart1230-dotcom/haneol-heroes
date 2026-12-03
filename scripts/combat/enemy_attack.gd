@@ -85,6 +85,8 @@ var lead_min_windup: float = 0.0
 ## 접근 중 공격 준비 (EnemyAIData.walkup_*): 사거리 밖 이만큼(px)까지 걸으며 예고를 시작할 수 있다. 0 = 끔.
 var walkup_bonus: float = 0.0
 var walkup_slam: bool = false
+## 내려치기 뛰어들기 대상 (졸병 SLAM, Enemy._melee_context가 넣는다 — EnemySteer.slam_leap).
+var slam_leap: bool = false
 ## 이번 예고 동안 다가갈 거리(px): 예고 시간 동안 같은 속도로 걷는다 (EnemySteer.busy).
 var walkup_px: float = 0.0
 ## 나온 뒤 첫 예고는 일제 사격 박자를 기다리지 않는다 (EnemyAIData.volley_first_free). 한 번 쓰면 꺼진다.

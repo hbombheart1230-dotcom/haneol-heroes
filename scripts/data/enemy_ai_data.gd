@@ -149,6 +149,13 @@ extends Resource
 ## 사거리(trigger_range) = 찌르기 길이(length)인 졸병은 도착하면 영웅이 정확히 끝에 서서 조금만 밀려도 빗나갔다
 ## (test_measured_sim 탐침 2026-12-02: 걸어서 친 52번 중 35번 빗나감, 29번이 예고 바로 밖). 0 = 예전.
 @export var walkup_depth: float = 30.0
+## 내려치기 뛰어들기 (사용자 2026-12-03 안 '가'): 땅 내려치기(SLAM) 졸병은 예고 끝 slam_leap_time초 동안 겨눈 원 가장자리로 뛰어들어
+## 맞는 순간 몸이 원 가장자리(반지름 + slam_leap_gap)에 온다 — 예전엔 170px 밖 제자리에서 휘둘러 '닿기도 전에 맞는' 것처럼 보였다.
+## 숫자(피해·반지름·예고 길이)는 그대로. 영웅 지금 자리에서 slam_leap_keep px 안으로는 안 들어가 밀지 않는다. 벽·소품에 막히면 거기서 휘두름.
+@export var slam_leap: bool = true
+@export var slam_leap_time: float = 0.3
+@export var slam_leap_gap: float = 8.0
+@export var slam_leap_keep: float = 60.0
 
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
