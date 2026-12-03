@@ -39,6 +39,7 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/sejong.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/sejong.tres" id="select_aura"]
+[ext_resource type="Resource" path="res://data/vfx/sejong_splash.tres" id="vfx_splash"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 melee_interval = 0.7
@@ -63,6 +64,9 @@ ranged_damage = 12
 ranged_speed = 1600.0
 ranged_lifetime = 0.4
 ranged_knockback = 120.0
+ranged_splash_radius = 60.0
+ranged_splash_mult = 0.5
+ranged_splash_vfx = ExtResource("vfx_splash")
 glyph_px = 110
 proj_trail_color = Color(1, 0.8, 0.3, 0.5)
 proj_trail_len = 70.0
@@ -200,7 +204,7 @@ ranged_taps = true
 tap = SubResource("Skill_tap")
 finisher_recover = 0.35
 dash_auto = true
-dash_auto_cone_deg = 90.0
+dash_auto_cone_deg = 360.0
 dash_auto_needs_touch = false
 dash = SubResource("Skill_dash")
 charge = SubResource("Skill_charge")

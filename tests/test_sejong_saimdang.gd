@@ -79,7 +79,7 @@ func test_both_heroes_are_complete_and_playable() -> void:
 		assert_bool(h.playable).is_true()
 		assert_object(h.kit.tap).is_not_null()
 		assert_object(h.kit.counter).is_not_null()
-		assert_int(h.upgrade_pool.upgrades.size()).is_equal(14)
+		assert_int(h.upgrade_pool.upgrades.size()).is_equal(15 if h == SJ else 14)  # 세종: 번지는 글자 (2026-12-03)
 		assert_int(h.major_pool.upgrades.size()).is_equal(4)
 	var b := RunBuild.new()
 	for h in [SJ, SA]:
