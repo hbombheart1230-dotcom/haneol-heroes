@@ -192,7 +192,7 @@ func label_rects() -> Array[Rect2]:
 	for m in list.marks:
 		var sz := label_size(m)
 		if m.kind == CoachMarkData.Kind.HUD:
-			out.append(CoachTargets.label_rect(holes[hi], vp, sz.x, sz.y) if hi < holes.size() and holes[hi].size != Vector2.ZERO else Rect2())
+			out.append(CoachTargets.label_rect(holes[hi], vp, sz.x, sz.y, m.label_drop) if hi < holes.size() and holes[hi].size != Vector2.ZERO else Rect2())
 			hi += 1
 		else:
 			var f := finger_pos(m.finger_at)

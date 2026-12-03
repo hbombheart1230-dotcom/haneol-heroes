@@ -36,10 +36,20 @@ func test_data_is_short_korean_without_numbers_or_red() -> void:
 		for bad in ["1번", "2번", "3번", "4번", "첫째", "둘째", "셋째", "넷째"]:  # 순서 번호로 부르지 않는다
 			assert_bool(all.contains(bad)).override_failure_message("번호 표현: " + all).is_false()
 		if m.kind == CoachMarkData.Kind.HUD:
-			assert_bool([&"hero_badge", &"skills"].has(m.target)).is_true()
+			assert_bool([&"hero_badge", &"skills", &"settings"].has(m.target)).is_true()
 		else:
 			assert_float(m.finger_at.x).is_between(0.0, 1.0)
 			assert_float(m.finger_at.y).is_between(0.0, 1.0)
+
+
+func test_settings_gear_is_marked_last_where_the_button_is_drawn() -> void:
+	assert_str(String(LIST.marks[-1].target)).is_equal("settings")
+	for vp in SIZES:
+		var gear: SettingsButton = auto_free(SettingsButton.new())
+		gear.size = vp
+		var hole := CoachTargets.rect_of(&"settings", vp, false, Vector2.ZERO, 0.0)
+		assert_vector(hole.get_center()).is_equal_approx(gear.center(), Vector2.ONE * 0.5)
+		assert_float(hole.size.x).is_equal_approx(gear.radius * SettingsButton.ART_SCALE, 0.5)
 
 
 func test_dim_rects_cover_everything_except_the_holes() -> void:

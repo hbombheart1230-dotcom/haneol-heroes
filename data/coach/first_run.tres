@@ -40,7 +40,15 @@ target = &"skills"
 title = "기술"
 sub = "오른쪽 아래, 쓸 수 있으면 밝아집니다"
 
+[sub_resource type="Resource" id="settings"]
+script = ExtResource("2_mark")
+kind = 0
+target = &"settings"
+title = "설정"
+sub = "소리·진동·기술 단추"
+label_drop = 44.0
+
 [resource]
 script = ExtResource("1_list")
-marks = Array[ExtResource("2_mark")]([SubResource("badge"), SubResource("walk"), SubResource("tap"), SubResource("flick"), SubResource("skills")])
+marks = Array[ExtResource("2_mark")]([SubResource("badge"), SubResource("walk"), SubResource("tap"), SubResource("flick"), SubResource("skills"), SubResource("settings")])
 footer = "화면을 누르면 시작합니다"

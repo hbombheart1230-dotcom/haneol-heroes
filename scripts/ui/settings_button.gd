@@ -6,6 +6,8 @@ extends Control
 @export var radius: float = 34.0
 
 const GEAR := preload("res://assets/ui/icons/settings_gear.png")
+## 톱니 그림 한 변 = 누름 반지름의 이 배.
+const ART_SCALE := 2.5
 
 var _press_index := -1
 
@@ -16,7 +18,11 @@ func _ready() -> void:
 
 
 func center() -> Vector2:
-	var vp := size if size.x > 0.0 else get_viewport_rect().size
+	return center_in(size if size.x > 0.0 else get_viewport_rect().size)
+
+
+## 화면 크기에서의 톱니 가운데 (화면 안내가 같은 값으로 밝힌다).
+static func center_in(vp: Vector2) -> Vector2:
 	return Vector2(vp.x - 52.0, 112.0)
 
 
@@ -63,7 +69,7 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var c := center()
 	var pressed := _press_index != -1
-	var s := radius * 2.5
+	var s := radius * ART_SCALE
 	draw_set_transform(c, deg_to_rad(20.0) if pressed else 0.0, Vector2.ONE)
 	draw_texture_rect(GEAR, Rect2(-s * 0.5, -s * 0.5, s, s), false,
 		Color(0.7, 0.62, 0.55) if pressed else Color.WHITE)
