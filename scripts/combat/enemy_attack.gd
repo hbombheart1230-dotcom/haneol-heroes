@@ -82,6 +82,9 @@ var lead_k: float = 0.0
 var lead_max: float = 0.0
 ## 이 예고 길이(초)보다 짧은 공격에는 앞질러 조준을 걸지 않는다 (0 = 모두, EnemyAIData.lead_aim_min_windup).
 var lead_min_windup: float = 0.0
+## 앞질러 쏘기 (성질 LEAD_SHOT, SmartMoves가 정한다): 사격 예고 줄을 영웅이 가던 쪽 앞에. 0이면 지금 자리.
+var shot_lead_k: float = 0.0
+var shot_lead_max: float = 0.0
 ## 접근 중 공격 준비 (EnemyAIData.walkup_*): 사거리 밖 이만큼(px)까지 걸으며 예고를 시작할 수 있다. 0 = 끔.
 var walkup_bonus: float = 0.0
 var walkup_slam: bool = false
@@ -202,6 +205,8 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	target_point = player.global_position
 	if lead_k > 0.0 and not is_shoot() and w >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리, 실제 예고 길이로)
 		target_point += (player.velocity * w * lead_k).limit_length(lead_max)
+	elif shot_lead_k > 0.0 and is_shoot():
+		target_point += SmartMoves.shot_lead(player.velocity, w, self_pos.distance_to(target_point), data.projectile_speed, shot_lead_k, shot_lead_max)
 	aim_origin = self_pos
 	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
 	if walkup_px > 0.0 and ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)

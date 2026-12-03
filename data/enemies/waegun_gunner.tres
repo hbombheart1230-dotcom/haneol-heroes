@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_punish_charge.tres" id="g_growth_punish_charge"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
 [sub_resource type="Resource" id="Attack_shoot"]
 script = ExtResource("2_attack")
 kind = 1
@@ -29,7 +30,7 @@ shot_look = ExtResource("ball")
 
 [resource]
 script = ExtResource("1_enemy")
-traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge")])
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge"), ExtResource("g_lead_shot")])
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_gunner"
