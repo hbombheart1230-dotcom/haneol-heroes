@@ -14,6 +14,10 @@ var enemies: Array = []
 
 
 func before_test() -> void:
+	Engine.max_fps = 1000  # probe
+	for i in 10:
+		await get_tree().process_frame
+	print('[probe] process delta ', get_process_delta_time(), ' physics ', Engine.is_in_physics_frame())
 	BossSim.reset_globals()
 	DashStyleRunner.clock = func() -> float: return 100.0
 	enemies = []
@@ -28,6 +32,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Engine.max_fps = 0  # probe
 	for c in get_children():
 		if c is Projectile or c is DamageZone or c is WaveRake:
 			remove_child(c)

@@ -16,6 +16,10 @@ var casts: Array = []
 
 
 func before_test() -> void:
+	Engine.max_fps = 1000  # probe
+	for i in 10:
+		await get_tree().process_frame
+	print('[probe] process delta ', get_process_delta_time(), ' physics ', Engine.is_in_physics_frame())
 	BossSim.reset_globals()
 	# 도착 효과 간격은 DashStyleRunner.clock (비면 실제 시간)으로 잰다: 실제 시간이면 판마다 갈리니 고정 시계
 	DashStyleRunner.clock = func() -> float: return 100.0
@@ -44,6 +48,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	Engine.max_fps = 0  # probe
 	for c in get_children():
 		if c is Projectile or c is DamageZone or c is WaveRake:
 			remove_child(c)
