@@ -75,6 +75,33 @@ extends SkillDef
 @export var core_stop: float = 0.06
 @export var core_vfx_gain: int = 2
 @export var core_sfx: Array[StringName] = [&"gugak_jing", &"gugak_big"]
+@export_group("별비 (사용자 2026-12-03: 유성과 다르게 — 작은 별 여러 개가 위에서 수직으로)")
+## 별마다 하나 떨어지던 유성 대신 작은 별 여럿이 그 별의 터짐 반경 안에 나눠 떨어지고 닿은 자리마다 작은 별빛.
+## 그림일 뿐: 피해·반경·타수·맞는 때는 그대로 (별 자리에서 fall_delay초에 한 번). rain_counts가 비면 예전 유성.
+## 별 수·긴 변(px)은 성장 단계(SkillGrowthData 0~4)마다.
+@export var rain_art: Texture2D
+@export var rain_counts: PackedInt32Array = PackedInt32Array()
+@export var rain_sizes: PackedFloat32Array = PackedFloat32Array()
+@export var rain_color: Color = Color(1, 0.86, 0.45, 1)
+## 떨어지기 시작하는 높이(px, 바로 위), 흩어지는 반경(터짐 반경 배), 가장 이른 닿음(fall_delay 배, 1 = 다 같이 닿음).
+@export var rain_height: float = 460.0
+@export var rain_scatter: float = 0.8
+@export var rain_early: float = 0.55
+## 별 머리가 그림 가운데에서 아래로 떨어진 몫 (긴 변 배): 머리가 닿는 자리에 오게 그림을 이만큼 올려 떨어뜨린다.
+@export var rain_head_k: float = 0.37
+## 작은 별이 닿을 때 별빛 (크기는 그림 데이터).
+@export var rain_land_vfx: SkillVfxData
+## 별비일 때 별자리 별 하나(피해 자리)의 터짐: 비면 shower_vfx. 큰 가시 별 그림(유성 터짐과 같은 모양) 대신 작은 별가루 (큰 별은 shower_vfx 그대로).
+@export var rain_hit_vfx: SkillVfxData
+
+
+## 지금 성장 단계의 별비 별 수·크기 (없으면 0).
+func rain_count() -> int:
+	return rain_counts[clampi(SkillGrowthData.get_default().stage_of(vfx_level), 0, rain_counts.size() - 1)] if not rain_counts.is_empty() else 0
+
+
+func rain_size() -> float:
+	return rain_sizes[clampi(SkillGrowthData.get_default().stage_of(vfx_level), 0, rain_sizes.size() - 1)] if not rain_sizes.is_empty() else 0.0
 
 
 ## 모은 만큼 별 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_stars).
