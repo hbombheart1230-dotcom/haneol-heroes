@@ -22,6 +22,7 @@ var _spent_frame: int = -1
 ## 이 노드의 틀 번호 (시뮬은 한 엔진 틀 안에서 손으로 굴려 Engine 틀 번호가 안 바뀐다).
 var _frame: int = 0
 var _t: float = 0.0
+var _pace := RedrawPace.new()
 
 
 func _init(d: GrassData) -> void:
@@ -67,7 +68,10 @@ func _physics_process(delta: float) -> void:
 	var view := p.get_node_or_null("PlayerView") as CanvasItem
 	if view:
 		view.modulate.a = data.hidden_alpha if state.hidden() else 1.0
-	queue_redraw()
+	# 풀잎 흔들림은 초당 20번. 화면이 크게 옮겨 간 때·숨고 나오는 순간은 바로
+	var moved := Vector2i(host.view_rect().position / 40.0)
+	if _pace.due(delta, [moved, state.hidden()]):
+		queue_redraw()
 
 
 func _fool(en: Enemy, p: Player) -> void:
