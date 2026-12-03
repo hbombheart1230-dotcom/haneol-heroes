@@ -157,31 +157,49 @@ func test_push_return_want() -> void:
 	assert_bool(PushReturn.want(elite, ro, a, 420.0, 0.3, true, 0)).is_false()
 
 
-## 삿갓 낭인 한 틱: 밀린 졸병이 멈추면 영웅 자리로 예고를 건다 (예고 0.8초 이상), 낭인이 기절이면 안 한다.
+## 삿갓 낭인 한 틱: 해룡참 밀침(420)에 밀린 졸병이 멈추면 영웅 자리로 예고를 건다 (예고 0.8초 이상), 낭인이 기절이면 안 한다.
 func test_push_return_tick_starts_windup() -> void:
 	var ro := _spawn(RONIN, Vector2.ZERO)
 	var s := _spawn(SOLDIER, Vector2(120, 0))
-	player.global_position = Vector2(-150, 0)
-	s.apply_knockback(Vector2(600, 0))  # 큰 밀침 (적 넉백 배율이 곱해진 빠르기로 적힌다)
-	var pushed: float = s.get_meta(PushReturn.PUSHED, 0.0)
-	assert_float(pushed).is_greater(0.0)
-	if pushed < ro.data.aura.push_return_min_speed:  # 졸병 배율로 문턱 아래면 문턱을 맞춰 판단만 본다
-		s.set_meta(PushReturn.PUSHED, ro.data.aura.push_return_min_speed)
+	player.global_position = Vector2(-20, 0)
+	var haeryong: float = (player.hero.kit.tap as SkillDef).get("knockback")
+	s.apply_knockback(Vector2(haeryong, 0))  # 진짜 기술 밀침 (적 넉백 배율이 곱해진 빠르기로 적힌다)
+	assert_float(float(s.get_meta(PushReturn.PUSHED, 0.0))).is_greater_equal(ro.data.aura.push_return_min_speed)
 	PushReturn.tick(ro, ro.data.aura)
 	assert_int(s.attack.state).is_equal(EnemyAttack.State.READY)  # 아직 날아가는 중
 	s.knockback = Vector2.ZERO
 	ro.stun(1.0)
 	PushReturn.tick(ro, ro.data.aura)
 	assert_int(s.attack.state).is_equal(EnemyAttack.State.READY)  # 낭인 기절: 멎음
-	s.apply_knockback(Vector2(600, 0))
-	s.set_meta(PushReturn.PUSHED, maxf(float(s.get_meta(PushReturn.PUSHED)), ro.data.aura.push_return_min_speed))
-	s.knockback = Vector2.ZERO
 	ro._stun_left = 0.0
+	s.apply_knockback(Vector2(haeryong, 0))
+	s.knockback = Vector2.ZERO
 	PushReturn.tick(ro, ro.data.aura)
 	assert_int(s.attack.state).is_equal(EnemyAttack.State.WINDUP)
 	assert_float(s.attack.target_point.distance_to(player.global_position)).is_less(1.0)
 	assert_float(s.attack._windup_total).is_greater_equal(ro.data.aura.push_return_windup - 0.001)
 	s.attack.cancel()
+	PushReturn.tick(ro, ro.data.aura)  # 공격이 끝나 준비로 돌아오면 되돌아오는 중 표시가 지워져 상한을 먹지 않는다
+	assert_bool(s.has_meta(PushReturn.RETURNING)).is_false()
+
+
+## 너무 멀리 밀려 제 찌르기가 닿지 않으면 되돌아오지 않는다.
+func test_push_return_skips_out_of_reach() -> void:
+	var ro := _spawn(RONIN, Vector2.ZERO)
+	var s := _spawn(SOLDIER, Vector2(200, 0))
+	player.global_position = Vector2(-200, 0)  # 400px: 졸병 찌르기 170 + 여유 60 밖
+	s.apply_knockback(Vector2(600, 0))
+	s.knockback = Vector2.ZERO
+	PushReturn.tick(ro, ro.data.aura)
+	assert_int(s.attack.state).is_equal(EnemyAttack.State.READY)
+
+
+## 셋째 칼도 터뜨리기에 든다: 터뜨리기 예고 시작(셋째 뒤 follow_gap)이 칼이 쏠 거리까지 날아가는 시간보다 늦다.
+func test_third_blade_lands_before_burst_arms() -> void:
+	var sh := load(SHADOW) as EnemyData
+	var shots := _chain(sh.patterns[0])
+	var third := shots[2] as EnemyAttackData
+	assert_float(third.follow_gap).is_greater_equal(third.trigger_range / third.projectile_speed)
 
 
 ## 어려움+ 뽑기 묶음: 보통(단계 0·1)은 그대로, 단계 2(어려움 1칸)에서 하나·3부터 둘. 제어는 낭인 묶음에만 (무리 셋 합쳐 1).

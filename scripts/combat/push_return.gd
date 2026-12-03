@@ -34,10 +34,13 @@ static func tick(owner: Enemy, a: EnemyAuraData) -> void:
 	var now := EnemyAttack.now_sec()
 	var list := owner.get_tree().get_nodes_in_group(Enemy.GROUP)
 	var busy := 0
-	for n in list:
+	for n in list:  # 되돌아오는 중인 졸병 수 (그 공격이 끝나 준비로 돌아오면 표시를 지운다)
 		var o := n as Enemy
-		if o and o.has_meta(RETURNING) and o.attack and o.attack.state != EnemyAttack.State.READY:
-			busy += 1
+		if o and o.has_meta(RETURNING):
+			if o.attack and o.attack.state != EnemyAttack.State.READY and not o.health.is_dead():
+				busy += 1
+			else:
+				o.remove_meta(RETURNING)
 	for n in list:
 		var o := n as Enemy
 		if o == null or o == owner or not o.has_meta(PUSHED) or o.knockback.length() > LANDED_SPEED:
@@ -45,9 +48,10 @@ static func tick(owner: Enemy, a: EnemyAuraData) -> void:
 		var speed: float = o.get_meta(PUSHED)
 		var at: float = o.get_meta(PUSHED_AT, 0.0)
 		o.remove_meta(PUSHED)
-		o.remove_meta(RETURNING)
 		if not want(o, owner, a, speed, now - at, float(o.get_meta(NEXT, 0.0)) <= now, busy):
 			continue
+		if o.global_position.distance_to(p.global_position) > o.attack.data.trigger_range + a.push_return_reach_slack:
+			continue  # 너무 멀리 밀림: 닿지 않는 찌르기는 걸지 않는다
 		if o.attack.begin_windup(o.global_position, p):
 			o.attack.stretch_windup(a.push_return_windup)
 			EnemyActions.on_windup(o)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)

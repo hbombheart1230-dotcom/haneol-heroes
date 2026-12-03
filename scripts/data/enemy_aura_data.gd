@@ -20,3 +20,5 @@ extends Resource
 @export var push_return_cap: int = 2
 @export var push_return_cooldown: float = 3.0
 @export var push_return_windup: float = 0.8
+## 되돌아올 졸병은 영웅이 제 공격 닿는 거리(trigger_range) + 이만큼(px) 안일 때만 (멀리 밀려 닿지 않는 찌르기는 걸지 않는다).
+@export var push_return_reach_slack: float = 60.0
