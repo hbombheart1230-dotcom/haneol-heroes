@@ -21,6 +21,7 @@ var embers: int = 0
 var _tick_t: float = 0.0
 var _t: float = 0.0
 var _wet: Array[Node2D] = []
+var _pace := RedrawPace.new()
 
 
 func _init(d: FireData) -> void:
@@ -104,7 +105,9 @@ func _physics_process(delta: float) -> void:
 	if _tick_t >= data.tick:
 		_tick_t -= data.tick
 		_burn_units()
-	queue_redraw()
+	# 불꽃 일렁임은 초당 20번. 떨어지는 불씨(예고)와 화면이 크게 옮겨 간 때는 바로 (붙고 꺼지는 순간은 _ignite·_douse가)
+	if _pace.due(delta, Vector2i(host.view_rect().position / 40.0) if host else null, ember >= 0):
+		queue_redraw()
 
 
 func _pick_ember() -> int:
@@ -155,7 +158,7 @@ var _batch := InkBatch.new()
 
 
 func _draw() -> void:
-	var view := host.view_rect().grow(data.cell) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
+	var view := host.view_rect().grow(data.cell + 40.0) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
 	var c := data.cell
 	for i in grid.size():
 		var p := grid.at[i] + _jitter(i, c * 0.22)  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게
