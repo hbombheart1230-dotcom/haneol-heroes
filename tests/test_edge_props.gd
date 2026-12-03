@@ -57,6 +57,10 @@ func test_no_pockets_narrower_than_hero() -> void:
 		var a := list[i]
 		for g in [a.x - a.z - r.position.x, r.end.x - a.x - a.z, a.y - a.z - r.position.y, r.end.y - a.y - a.z]:
 			assert_bool(g <= 0.0 or g >= d).override_failure_message("벽 주머니 %s 틈 %.0f" % [a, g]).is_true()
+			# 쐐기: 벽을 넘는 원은 가운데가 영웅 걷는 줄보다 밖 (15도 넘게 비스듬히 부딪혀 안쪽으로 미끄러지게).
+			# 수박(-742,888)만 예외 — 그림이 벽에서 380px라 가운데를 밖에 두면 들어서는 자리(-769,700)를 덮는다.
+			if g <= 0.0 and not is_equal_approx(a.x, -742.0):
+				assert_float(g + a.z).override_failure_message("벽 쐐기 %s" % a).is_less_equal(HERO_R - (a.z + HERO_R) * sin(deg_to_rad(15.0)))
 		for j in range(i + 1, list.size()):
 			var b := list[j]
 			var gap := Vector2(a.x, a.y).distance_to(Vector2(b.x, b.y)) - a.z - b.z
