@@ -59,7 +59,8 @@ func _calm(main: Node) -> void:
 	for e in get_nodes_in_group(Enemy.GROUP):
 		if is_instance_valid(e):
 			(e as Node).queue_free()
-	main.player.health.current = main.player.health.max
+	if main.player and main.player.health:
+		main.player.health.current = main.player.health.max
 	var seal := main.get("seal_choice") as SealChoice
 	if seal and seal.is_open():
 		seal.pick(0)
