@@ -23,6 +23,11 @@ var respawns: PackedFloat32Array = PackedFloat32Array()
 var potions: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var _t: float = 0.0
+## 항아리·약사발이 바뀔 때마다 1씩 (그때만 다시 그린다), 약사발이 있을 때만 초당 20번 (흔들림·김·깜빡임).
+## 2026-12-03 사용자 '끊김 부르는 배경 움직임은 최소로': 예전엔 매 물리 걸음 다시 그렸고 항아리 고리도 반짝였다.
+var _version: int = 0
+var _drawn: int = -1
+var _pace := RedrawPace.new()
 
 
 func _ready() -> void:
@@ -38,6 +43,7 @@ func setup(d: BreakableData, r: Rect2, seed_value: int = 0) -> void:
 	jars = PackedVector2Array()
 	respawns = PackedFloat32Array()
 	potions.clear()
+	_version += 1
 	if d:
 		for i in d.count:
 			_place()
@@ -70,6 +76,7 @@ func _place() -> void:
 		avoid.append(player.global_position)
 	var blocked := func(p: Vector2) -> bool: return obstacles != null and obstacles.blocks(p, data.radius)
 	jars.append(pick_spot(rng, area, avoid, data.min_gap, data.clear_radius, blocked))
+	_version += 1
 
 
 func _physics_process(delta: float) -> void:
@@ -95,7 +102,10 @@ func tick(delta: float) -> void:
 			_drink(i)
 		elif potions[i].age >= data.potion_lifetime:
 			potions.remove_at(i)
-	queue_redraw()
+			_version += 1
+	if _version != _drawn or (not potions.is_empty() and _pace.due(delta)):
+		_drawn = _version
+		queue_redraw()
 
 
 func _on_melee_swung(direction: Vector2, _hits: int) -> void:
@@ -112,6 +122,7 @@ func _on_melee_swung(direction: Vector2, _hits: int) -> void:
 func break_at(i: int) -> void:
 	var p := jars[i]
 	jars.remove_at(i)
+	_version += 1
 	respawns.append(data.respawn_time)
 	var dropped := rng.randf() < data.drop_chance
 	if dropped:
@@ -129,6 +140,7 @@ func break_at(i: int) -> void:
 func _drink(i: int) -> void:
 	var p: Vector2 = potions[i].pos
 	potions.remove_at(i)
+	_version += 1
 	var healed := 0
 	if player and player.health:
 		healed = ceili(player.health.max * data.heal_fraction)
@@ -149,7 +161,7 @@ func _draw() -> void:
 	if data.texture:
 		var ts := data.texture.get_size()
 		var size := Vector2(ts.x / ts.y * data.display_height, data.display_height)
-		var glint := 0.6 + 0.3 * sin(_t * 3.0)
+		var glint := 0.75  # 깰 수 있는 물건 고리: 반짝임 없이 그대로 (움직임 최소)
 		for p in jars:  # 발밑 금빛 먹 고리: 깰 수 있는 물건 표시
 			draw_set_transform(p, 0.0, Vector2(1.0, 0.4))
 			InkPaint.ring(self, Vector2.ZERO, data.radius * 1.2, Color(Ink.GOLD, glint))

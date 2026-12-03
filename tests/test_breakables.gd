@@ -99,3 +99,14 @@ func test_every_stage_has_breakable_with_art() -> void:
 		assert_object(st.breakable).is_not_null()
 		assert_object(st.breakable.texture).is_not_null()
 		assert_bool(st.prop_textures.has(st.breakable.texture)).is_false()  # 장식 소품과 섞이지 않게
+
+
+## 배경 움직임 최소 (2026-12-03): 항아리·약사발이 바뀔 때만 판 번호가 오르고, 그대로면 오르지 않는다.
+func test_version_moves_only_when_jars_or_potions_change() -> void:
+	field.setup(data, Rect2(-700, -1200, 1400, 2400), 3)
+	var v := field._version
+	field.tick(0.016)
+	field.tick(0.016)
+	assert_int(field._version).is_equal(v)  # 아무것도 안 바뀜
+	field.break_at(0)
+	assert_int(field._version).is_greater(v)
