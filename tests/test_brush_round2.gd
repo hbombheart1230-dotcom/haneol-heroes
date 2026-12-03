@@ -79,3 +79,21 @@ func test_flipped_bolt_stays_centred_on_the_strand() -> void:
 			assert_float(lo + hi).override_failure_message("h %s layer %d" % [h, q]).is_equal_approx(0.0, 0.01)
 		assert_bool(layer._bolt.uvs[4].y > layer._bolt.uvs[7].y).is_equal(h < 0.0)  # 뒤집힘은 그림 좌표로
 	layer._bolt.clear()
+
+
+## 아틀라스 칸(AtlasTexture)은 draw_texture_rect로 그리는 입자(part_art)에만: 그림(decal)은 조각 그리기가 텍스처 RID에 0~1 UV를 써서
+## 칸이 아니라 아틀라스 전체가 그려진다 (vfx_pieces_draw.gd). 걸음 먼지·연기는 같은 아틀라스라 입자끼리 묶인다.
+func test_atlas_regions_only_feed_particles() -> void:
+	var found := 0
+	for dir_path in ["res://data/vfx/", "res://data/vfx/skill/", "res://data/vfx/stage/", "res://data/vfx/step/"]:
+		for fn in DirAccess.get_files_at(dir_path):
+			if not fn.ends_with(".tres"):
+				continue
+			var d := load(dir_path + fn) as SkillVfxData
+			if d == null:
+				continue
+			assert_bool(d.decal is AtlasTexture).override_failure_message(dir_path + fn + ": decal이 아틀라스 칸").is_false()
+			for t in d.part_art:
+				if t is AtlasTexture:
+					found += 1
+	assert_int(found).is_greater_equal(7)  # 걸음 먼지 넷·연기·넘어가기 둘

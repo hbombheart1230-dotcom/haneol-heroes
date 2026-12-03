@@ -1,39 +1,18 @@
-[gd_resource type="Resource" script_class="VfxBrushParts" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="VfxBrushParts" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/vfx_brush_parts.gd" id="1_s"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_parts_atlas.png" id="t_atlas"]
-
-[sub_resource type="AtlasTexture" id="a_dot"]
-atlas = ExtResource("t_atlas")
-region = Rect2(264, 780, 128, 128)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="a_splat"]
-atlas = ExtResource("t_atlas")
-region = Rect2(520, 520, 256, 256)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="a_shard"]
-atlas = ExtResource("t_atlas")
-region = Rect2(4, 520, 512, 66)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="a_petal"]
-atlas = ExtResource("t_atlas")
-region = Rect2(4, 780, 256, 136)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="a_star"]
-atlas = ExtResource("t_atlas")
-region = Rect2(4, 4, 512, 512)
-filter_clip = true
+[ext_resource type="Texture2D" path="res://data/vfx/atlas/brush_dot.tres" id="a_dot"]
+[ext_resource type="Texture2D" path="res://data/vfx/atlas/brush_splat.tres" id="a_splat"]
+[ext_resource type="Texture2D" path="res://data/vfx/atlas/brush_line.tres" id="a_shard"]
+[ext_resource type="Texture2D" path="res://data/vfx/atlas/brush_crescent.tres" id="a_petal"]
+[ext_resource type="Texture2D" path="res://data/vfx/atlas/star_burst.tres" id="a_star"]
 
 [resource]
 script = ExtResource("1_s")
-dot = SubResource("a_dot")
-splat = SubResource("a_splat")
-shard = SubResource("a_shard")
-petal = SubResource("a_petal")
-star = SubResource("a_star")
-glow = SubResource("a_splat")
+dot = ExtResource("a_dot")
+splat = ExtResource("a_splat")
+shard = ExtResource("a_shard")
+petal = ExtResource("a_petal")
+star = ExtResource("a_star")
+glow = ExtResource("a_splat")
 lift = 1.25

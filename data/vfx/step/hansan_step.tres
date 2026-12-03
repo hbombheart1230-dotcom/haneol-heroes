@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SkillVfxData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="2_brush"]
+[ext_resource type="Texture2D" path="res://data/vfx/atlas/brush_splat.tres" id="2_brush"]
 
 [resource]
 script = ExtResource("1_vfx")
