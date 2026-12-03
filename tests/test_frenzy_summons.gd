@@ -235,6 +235,19 @@ func test_alive_cap_stops_runaway_calls() -> void:
 	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)  # 찼으면 쉼
 	assert_int(FrenzySummons.extra_alive(e, sp)).is_less_equal(7)
 	f.formation_chance = 1.0
-	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)  # 대형도 안 들어감
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)  # 찼으면 대형 뽑기도 없이 쉼
 	f.alive_cap = 0
 	assert_int(FrenzySummons.call_once(e, sp, f)).is_greater(0)  # 0 = 상한 없음
+
+
+## 대형은 구성원이 다 들어갈 때만 (반쪽 대형 없음): 자리가 하나뿐이면 대형을 세우지 않는다 (검토 12-04).
+func test_formation_needs_room_for_all_members() -> void:
+	var e := _boss(BOSSES[0])
+	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
+	f.formation_chance = 1.0
+	f.alive_cap = 1
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)
+	assert_int(sp.formations.size()).is_equal(0)
+	f.alive_cap = 0
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_greater(1)  # 상한이 없으면 같은 뽑기에 대형이 선다
+	assert_int(sp.formations.size()).is_equal(1)
