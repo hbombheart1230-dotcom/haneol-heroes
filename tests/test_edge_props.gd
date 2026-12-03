@@ -46,6 +46,22 @@ func test_field_entry_is_clear_of_blockers() -> void:  # 들어서는 자리가 
 		assert_float(st.zones[0].entry.distance_to(Vector2(c.x, c.y))).is_greater(c.z + HERO_R)
 
 
+## 주머니 없음 (난이도 탐침 ㉮·㉯): 원과 원, 원과 테두리 사이 틈은 겹치거나(붙음) 영웅 지름보다 넓다 — 영웅·들쥐가 끼어 머물 틈이 없게.
+func test_no_pockets_narrower_than_hero() -> void:
+	var st := load(ST) as StageTheme
+	var r := Rect2(-870, -1370, 1740, 2740)  # 수박밭 걷는 영역
+	var d := HERO_R * 2.0
+	var list := st.map_blockers
+	for i in list.size():
+		var a := list[i]
+		for g in [a.x - a.z - r.position.x, r.end.x - a.x - a.z, a.y - a.z - r.position.y, r.end.y - a.y - a.z]:
+			assert_bool(g <= 0.0 or g >= d).override_failure_message("벽 주머니 %s 틈 %.0f" % [a, g]).is_true()
+		for j in range(i + 1, list.size()):
+			var b := list[j]
+			var gap := Vector2(a.x, a.y).distance_to(Vector2(b.x, b.y)) - a.z - b.z
+			assert_bool(gap < 0.0 or gap >= d).override_failure_message("원 사이 주머니 %s %s 틈 %.0f" % [a, b, gap]).is_true()
+
+
 func test_blockers_sit_on_prop_bases_not_leaves() -> void:
 	var st := load(ST) as StageTheme
 	for c in st.map_blockers:  # 잎·꽃을 덮던 큰 원(200)은 밑동·바위 크기로
