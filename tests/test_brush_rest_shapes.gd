@@ -35,6 +35,16 @@ func test_draw_parts_have_no_plain_shapes() -> void:
 	_no_prims(_between("res://scripts/ui/boss_bar_drawer.gd", "static func _frenzy(", "var now :="), "frenzy marks")
 	_no_prims(_between("res://scripts/ui/boss_bar_drawer.gd", "static func _brush_frame(", "\nstatic func "), "frame helper")
 	_no_prims(_between("res://scripts/ui/boss_bar_drawer.gd", "var glow := r.grow", "if d.label"), "frenzy glow")
+	# 2026-12-03 남은 전투 화면 도형 (primitive_shapes_combat_2026-12-03.md): 과녁 표시·우두머리 발밑 고리·죽음 덩어리·글자 탄 바탕·탄 심.
+	_no_prims(_between("res://scripts/combat/enemy_art.gd", "static func _slam_mark(", "
+## "), "slam mark")
+	_no_prims(_between("res://scripts/combat/boss_ink.gd", "static func draw_ring(", "
+## "), "boss foot ring")
+	_no_prims(_between("res://scripts/fx/death_fx.gd", "Bit.BLOB:", "Bit.FLASH:"), "death blob")
+	_no_prims(FileAccess.get_file_as_string("res://scripts/fx/glyph_backer.gd"), "glyph backer")
+	_no_prims(_between("res://scripts/combat/projectile.gd", "Ink.stroke(self, Vector2(-20, 0)", "
+
+"), "projectile core")
 
 
 ## 그리는 중 오류 없이 돈다.

@@ -102,15 +102,20 @@ func _role(roles: Dictionary, enemy_id: StringName) -> String:
 
 
 ## 역할별 값은 한산 왜군과 같다 (근접 잡몹 체력만 무대 영웅 평타에 맞춤, 아래): 피해 15/20/25 급, 대기, 체력, 잡몹 경직 0.3초 + 맞으면 대기 다시.
+## 피해만은 전장마다 바탕 배율 하나를 허용 (1.0~1.5): 사용자 12-01 '전장(지도)마다 적 수치가 오르는 건 허용 (Hades 바이옴처럼)'.
+## 그 배율은 잡몹 셋(근접·원거리·중갑)의 공격·접촉 피해에 같게 걸리고, 큰 한 방 문턱(20) 이상인 대장 공격은 그대로 (큰 한 방 크기는 체력 비율).
 func test_role_values_match_hansan() -> void:
-	var keys := {"melee": ["contact_damage", "stagger_time", "hit_resets_attack"],
+	var keys := {"melee": ["stagger_time", "hit_resets_attack"],
 		"ranged": ["max_hp", "stagger_time", "hit_resets_attack"],
-		"heavy": ["max_hp", "contact_damage", "super_armor"], "captain": ["max_hp", "contact_damage", "is_elite"],
-		"elite": ["contact_damage", "is_elite"]}  # 체력은 무대마다 다르다 (한산은 무리 셋, 영웅 배율·궁합)  # 처치 점수는 3물결 합으로 (한산은 무리 셋의 합, 위 시험)
+		"heavy": ["max_hp", "super_armor"], "captain": ["max_hp", "is_elite"],
+		"elite": ["is_elite"]}  # 체력은 무대마다 다르다 (한산은 무리 셋, 영웅 배율·궁합)  # 처치 점수는 3물결 합으로 (한산은 무리 셋의 합, 위 시험)
 	for id in STAGES.slice(1):
+		var r := float(_enemy(ROLES[id]["melee"]).attack.damage) / _enemy(ROLES["hansan_1592"]["melee"]).attack.damage  # 이 전장 바탕 배율
+		assert_float(r).override_failure_message("%s 피해 배율 %.2f" % [id, r]).is_between(1.0, 1.5)
 		for role in keys:
 			var mine := _enemy(ROLES[id][role])
 			var base := _enemy(ROLES["hansan_1592"][role])
+			assert_int(mine.contact_damage).override_failure_message("%s.contact_damage" % mine.id).is_equal(roundi(base.contact_damage * r))
 			for k in keys[role]:
 				if role == "heavy" and k == "super_armor" and id == "chochungdo":
 					continue  # 쇠똥벌레는 넘어지는 벌레 (버릇: 슈퍼아머 없음)
@@ -118,7 +123,8 @@ func test_role_values_match_hansan() -> void:
 			if role == "elite":  # 중간 보스: 공격은 무대마다 다르다 (tests/test_mid_boss.gd가 규칙을 본다)
 				continue
 			assert_float(mine.attack.cooldown).override_failure_message(String(mine.id)).is_equal(base.attack.cooldown)
-			assert_int(mine.attack.damage).override_failure_message(String(mine.id)).is_equal(base.attack.damage)
+			var want := base.attack.damage if base.attack.damage >= BigHit.DATA.min_damage and role == "captain" else roundi(base.attack.damage * r)
+			assert_int(mine.attack.damage).override_failure_message(String(mine.id)).is_equal(want)
 			assert_float(mine.attack.windup).is_greater_equal(Enemy.ai_data().min_windup)
 			assert_float(mine.rim_color.a).override_failure_message(String(mine.id)).is_greater(0.0)  # 테두리 빛
 			assert_float(mine.ghost_body_alpha).is_equal(1.0)  # 불투명 몸
