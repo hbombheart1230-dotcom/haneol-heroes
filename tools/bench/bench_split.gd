@@ -4,8 +4,9 @@ extends RefCounted
 ## 방법: 시각 표시를 이어 찍어, 앞 표시부터 지금까지를 한 칸에 더한다 (칸끼리 겹치지 않는다).
 ##  - SceneTree.physics_frame / process_frame, RenderingServer.frame_pre_draw / frame_post_draw
 ##  - 감시 노드 셋 (우선순위 499·599·900): 노드를 '그 밖 < 적·전투(500) < 효과·투사체(600)' 차례로 돌게 해 사이를 잰다
-##  - 모든 CanvasItem의 draw 신호: 앞 표시부터 그 그리기가 끝날 때까지 = 그 스크립트의 _draw
-## 한계: 묶음의 첫 _draw에는 그 앞의 미뤄 둔 호출이 섞인다. 우선순위를 바꾸므로 게임과 도는 차례가 조금 다르다.
+##  - 모든 CanvasItem의 draw 신호. 4.7은 신호를 _draw보다 **먼저** 낸다(2026-12-03 시험): 신호부터 다음 표시까지가 그 항목 몫.
+##    그래서 내 연결을 다른 draw 연결(신호로 그리는 층)보다 앞에 둔다. 묶음 끝은 첫 신호 때 걸어 둔 미룬 호출이 닫는다.
+## 한계: 엔진 Control(글 칸 등)의 자체 그리기는 신호 앞이라 앞 항목에 섞인다. 우선순위를 바꾸므로 도는 차례가 조금 다르다.
 
 const COLS := "t_s,ms,alive,died,spawned,boss,steps,ph_other,ph_combat,ph_shot,ph_server,pr_other,pr_combat,pr_fx,flush," \
 	+ "draw_combat,draw_fx,draw_ui,draw_world,draw_hero,render,rest,rcpu,rgpu,draws,objects,prims,nodes,fx_rec,impacts,kill_rec"
@@ -22,6 +23,7 @@ var _last := 0
 var _bucket: Dictionary = {}
 var _steps := 0
 var _in := ""  # 지금 구간: "phys" | "proc" | "flush" | "render" | "rest"
+var _open: Array = []  # 지금 그리는 항목 [이름, 칸] (비면 그리는 중 아님)
 var _frame_draw: Dictionary = {}  # 이 프레임의 스크립트별 [us, 횟수]
 var _by: Dictionary = {}  # 스크립트 → [몰릴 때 us, 횟수, 그 밖 us, 횟수]
 var _crowd_frames := 0
@@ -70,9 +72,17 @@ func reset() -> void:
 	_last = Time.get_ticks_usec()
 
 
+## 앞 표시부터 지금까지를 한 칸에. 그리는 항목이 열려 있으면 그 시간은 그 항목 몫이고 항목을 닫는다.
 func _mark(phase: String) -> void:
 	var now := Time.get_ticks_usec()
-	_bucket[phase] = int(_bucket.get(phase, 0)) + now - _last
+	var us := now - _last
+	if not _open.is_empty():
+		phase = _open[1]
+		var f: Array = _frame_draw.get_or_add(_open[0], [0, 0])
+		f[0] += us
+		f[1] += 1
+		_open = []
+	_bucket[phase] = int(_bucket.get(phase, 0)) + us
 	_last = now
 
 
@@ -159,7 +169,16 @@ func _on_node_added(n: Node) -> void:
 			n.process_physics_priority = PRIO_COMBAT
 	if n is CanvasItem:
 		var key := _key(n)
-		(n as CanvasItem).draw.connect(_on_draw.bind(key[0], key[1]))
+		_connect_first(n as CanvasItem, _on_draw.bind(key[0], key[1]))
+
+
+static func _connect_first(item: CanvasItem, mine: Callable) -> void:
+	var others := item.draw.get_connections()
+	for c in others:
+		item.draw.disconnect(c["callable"])
+	item.draw.connect(mine)
+	for c in others:
+		item.draw.connect(c["callable"], c["flags"])
 
 
 ## [표에 쓸 이름, 칸]. 스크립트가 없는 노드는 가까운 부모 스크립트 이름을 빌린다.
@@ -184,13 +203,16 @@ static func _key(n: Node) -> Array:
 
 
 func _on_draw(key: String, phase: String) -> void:
-	var now := Time.get_ticks_usec()
-	var us := now - _last
-	_bucket[phase] = int(_bucket.get(phase, 0)) + us
-	_last = now
-	var f: Array = _frame_draw.get_or_add(key, [0, 0])
-	f[0] += us
-	f[1] += 1
+	var first := _open.is_empty()
+	_mark(_tail())  # 앞 항목이 있으면 그 몫, 없으면(묶음 첫 항목) 지금 구간 몫
+	if first:
+		_close_draw.call_deferred()  # 이미 걸린 다시 그리기 뒤에 돈다 = 묶음 끝
+	_open = [key, phase]
+
+
+func _close_draw() -> void:
+	if not _open.is_empty():
+		_mark(_tail())
 
 
 func write(frames_path: String, head: String) -> void:
