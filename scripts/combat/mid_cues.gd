@@ -28,7 +28,7 @@ static func tick(e: Enemy, beh: EnemyBehaviourData, p: Player, now: float) -> vo
 	if beh.miss_answer:  # 기마: 빗나간 돌진 뒤
 		MidAnswers._cue(e, beh.miss_answer, float(e.get_meta(MISSED_AT, -1.0)), now, 1.0, 0.0, &"missed")
 	if beh.unslow_answer:  # 털가죽 궁수: 느려짐·멈춤이 풀리는 순간
-		var slowed := e._slow_left > 0.0 or e.is_frozen()
+		var slowed := e._slow_left > 0.0  # 영웅이 건 느려짐만 (맞을 때 멈칫(hit-stop 멈춤)은 빼고 — 독립 검토)
 		if bool(e.get_meta(SLOWED, false)) and not slowed:
 			e.set_meta(UNSLOW_AT, now)
 		e.set_meta(SLOWED, slowed)
@@ -38,8 +38,9 @@ static func tick(e: Enemy, beh: EnemyBehaviourData, p: Player, now: float) -> vo
 		var shown := c != null and c.finisher_cue.shown
 		if shown and e.global_position.distance_to(p.global_position) <= PlayerReach.now(p) + e.body_radius + beh.finisher_range:
 			e.set_meta(FIN_ARMED, now)
-		elif not shown and now - float(e.get_meta(FIN_ARMED, -9.0)) < 0.5:
-			e.set_meta(FIN_AT, now)
+		var cast_at := float(p.get_meta(HeroCues.FIN_CAST_AT, -9.0))
+		if cast_at >= float(e.get_meta(FIN_ARMED, 99999.0)) - 0.5 and now - cast_at < 0.5:  # 고리를 본 뒤 마무리가 정말 나감
+			e.set_meta(FIN_AT, cast_at)
 			e.remove_meta(FIN_ARMED)
 		MidAnswers._cue(e, beh.finisher_answer, float(e.get_meta(FIN_AT, -1.0)), now, 1.0, beh.finisher_gap, &"finisher")
 	if beh.wall_answer:  # 창 개구리: 벽에 등 댐
@@ -47,6 +48,8 @@ static func tick(e: Enemy, beh: EnemyBehaviourData, p: Player, now: float) -> vo
 		if w.size() == 2:
 			e.set_meta(WALL_DIR, w[1])
 			MidAnswers._cue(e, beh.wall_answer, float(w[0]), now, 99.0, beh.wall_gap, &"wall")
+			if e.attack.data == beh.wall_answer:
+				p.set_meta(WALL_SINCE, now)  # 뛴 뒤 다시 잰다
 
 
 ## 영웅이 radius 안에 머문 시작 시각 (영웅 메타, 벗어나면 새로 잼).
@@ -88,7 +91,7 @@ static func nearest_edge(poly: PackedVector2Array, pos: Vector2) -> Vector2:
 ## 빗나간 돌진 (EnemyActions.on_attack_result): 빗나감 경직을 줄이고 시각을 적는다.
 static func on_charge_missed(e: Enemy) -> void:
 	var beh := e.brain.beh if e.brain else null
-	if beh == null or beh.miss_answer == null or e.attack.data == beh.miss_answer:
-		return
+	if beh == null or beh.miss_answer == null or e.attack.data == beh.miss_answer or e.attack._chain_hit:
+		return  # 이어치기 다음 돌진은 그대로 (빗나감 빈틈 유지)
 	e.set_meta(MISSED_AT, EnemyAttack.now_sec())
-	e.attack._timer = minf(e.attack._timer, 0.1)
+	e.attack._timer = minf(e.attack._timer, e.attack.data.charge_time + 0.15)  # 미끄러짐이 끝난 뒤

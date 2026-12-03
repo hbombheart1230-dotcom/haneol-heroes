@@ -64,6 +64,8 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 	var ctx := c._context()
 	ctx.skill = d
 	HeroCues.note_cast(player, d)  # 큰 기술(counter_tags "big") 쓴 시각 (신라 창 장)
+	if slot == SkillCaster.Slot.TAP:
+		HeroCues.note_finisher(player)  # 4타 마무리 (초충도2 갑옷 사마귀)
 	ctx.finisher_bite = c.finisher_bite if slot == SkillCaster.Slot.TAP else null
 	if slot == SkillCaster.Slot.CHARGE:
 		ctx.aim_dir = c.aim.aim_dir()

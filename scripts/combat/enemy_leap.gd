@@ -19,6 +19,10 @@ var _was_damageable := true
 var _t := 0.0
 
 
+## 있으면 그림자가 영웅 대신 이 자리로 간다 (EnemyAttackData.land_behind — on_windup이 넣고, 몸이 나타나면 지움).
+const LEAP_GOAL := &"leap_goal"
+
+
 static func of(e: Enemy) -> EnemyLeap:
 	return e.get_node_or_null(NodePath(String(NODE))) as EnemyLeap if e else null
 
@@ -61,7 +65,8 @@ static func tick(e: Enemy, delta: float) -> void:
 	var p := e.target as Node2D
 	if a.windup_left() > a.data.leap_lock:  # 따라가는 동안
 		if p and e._stun_left <= 0.0 and not e.is_frozen():  # 기절·멈춤 중엔 그림자도 멈춤 (예고 시간도 멈추니, 독립 검토 40dc9dbb)
-			var next := e.global_position.move_toward(p.global_position, a.data.leap_follow_speed * delta)
+			var goal: Vector2 = e.get_meta(LEAP_GOAL) if e.has_meta(LEAP_GOAL) else p.global_position  # 정해 둔 착지 자리 (창 개구리: 영웅 뒤)
+			var next := e.global_position.move_toward(goal, a.data.leap_follow_speed * delta)
 			e.global_position = EnemyActions.charge_stop(e, next) if e.data and e.data.boss_feel else next  # 벽·장애물 앞에서 멈춤
 		a._evaded = false  # 피하기는 멈춘 뒤(leap_lock)부터: 일찍 빠져나가 '피함'이 굳던 것 (독립 검토 40dc9dbb)
 		a._was_inside = false
@@ -77,6 +82,8 @@ static func land(e: Enemy) -> void:
 
 
 func _restore() -> void:
+	if is_instance_valid(enemy):
+		enemy.remove_meta(LEAP_GOAL)
 	for c in _hidden:
 		if is_instance_valid(c):
 			c.visible = true

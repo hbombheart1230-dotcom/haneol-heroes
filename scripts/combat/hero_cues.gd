@@ -55,3 +55,12 @@ static func attached(e: Enemy) -> Array:
 		return [-1.0, 0.0]
 	var first := float(e.get_meta(ATTACH_FIRST, now))
 	return [first, now - first]
+
+
+## 4타 마무리(탭 기술)를 쓴 시각 (SkillFlow.cast). 마무리 고리가 그냥 사라진 것(연타 끊김·내닫기)과 가른다.
+const FIN_CAST_AT := &"hero_finisher_cast_at"
+
+
+static func note_finisher(p: Player) -> void:
+	if p and not p.has_meta(&"ally_hero"):
+		p.set_meta(FIN_CAST_AT, EnemyAttack.now_sec())

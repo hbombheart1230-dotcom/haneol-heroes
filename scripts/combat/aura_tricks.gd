@@ -72,12 +72,13 @@ static func _eat(e: Enemy, a: EnemyAuraData, now: float) -> void:
 	var t: Array = e.get_meta(TONGUE, [])
 	if not t.is_empty():
 		e.queue_redraw()
+		if not is_instance_valid(t[0]):  # 벌레가 먼저 사라짐
+			e.remove_meta(TONGUE)
+			return
 		var bug := t[0] as Node2D
 		if now - float(t[1]) >= a.eat_windup:
-			if is_instance_valid(bug) and bug.global_position.distance_to(e.global_position) <= a.radius * 1.2:
+			if bug.global_position.distance_to(e.global_position) <= a.radius * 1.2:
 				bug.queue_free()
-			e.remove_meta(TONGUE)
-		elif not is_instance_valid(bug):
 			e.remove_meta(TONGUE)
 		return
 	if now < float(e.get_meta(EAT_NEXT, 0.0)) or e.is_stunned() or e.is_frozen():
@@ -106,3 +107,15 @@ static func draw(e: Enemy, a: EnemyAuraData) -> void:
 		var to := e.to_local((t[0] as Node2D).global_position) * k
 		if to.length() > 2.0:  # 혀: 붓 꼬리 획 (분홍빛 먹, 빨강 인주 아님)
 			InkPaint.tail(e, Vector2.ZERO, to.normalized(), to.length(), 7.0, Color(0.55, 0.25, 0.3, 0.85))
+
+
+## 몰이꾼이 쓰러지면 흩어 둔 아군 간격을 되돌린다 (Enemy._on_died, 독립 검토).
+static func on_owner_died(e: Enemy) -> void:
+	var a := e.data.aura if e.data else null
+	if a == null or a.spread_px <= 0.0 or not e.is_inside_tree():
+		return
+	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o and o.has_meta(SPREAD_BASE):
+			o.separation_radius = float(o.get_meta(SPREAD_BASE))
+			o.remove_meta(SPREAD_BASE)

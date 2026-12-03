@@ -71,7 +71,7 @@ follow_up = SubResource("Shot_1")
 follow_gap = 0.3
 curtain_px = 140.0
 curtain_radius = 140.0
-curtain_life = 4.0
+curtain_life = 3.0
 
 [resource]
 script = ExtResource("1_enemy")

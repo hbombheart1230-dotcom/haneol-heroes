@@ -9,6 +9,8 @@ var life: float = 4.0
 var erased: int = 0
 var _age: float = 0.0
 var _shots: Array = []
+## 처음 본 순간 장막 안이던 탄 (안에서 쏜 것은 지우지 않는다: 장막 곁 원거리 영웅이 아무것도 못 맞히던 것 — 독립 검토).
+var _born_inside := {}
 
 
 static func spawn(parent: Node, at: Vector2, p_radius: float, p_life: float) -> RainCurtain:
@@ -25,7 +27,7 @@ static func spawn(parent: Node, at: Vector2, p_radius: float, p_life: float) -> 
 
 func _ready() -> void:
 	get_tree().node_added.connect(_on_added)
-	for n in get_tree().root.find_children("*", "Area2D", true, false):  # 이미 날고 있는 것
+	for n in get_parent().get_children():  # 이미 날고 있는 것 (탄은 적·장막과 같은 판 노드 아래)
 		_on_added(n)
 
 
@@ -42,10 +44,14 @@ func _on_added(n: Node) -> void:
 func _physics_process(delta: float) -> void:
 	_age += delta
 	for i in range(_shots.size() - 1, -1, -1):
-		var s := _shots[i] as Node2D
-		if not is_instance_valid(s) or s.is_queued_for_deletion():
+		if not is_instance_valid(_shots[i]) or (_shots[i] as Node).is_queued_for_deletion():
 			_shots.remove_at(i)
-		elif s.global_position.distance_to(global_position) <= radius:
+			continue
+		var s := _shots[i] as Node2D
+		if not _born_inside.has(s):
+			_born_inside[s] = s.global_position.distance_to(global_position) <= radius
+		elif not bool(_born_inside[s]) and s.global_position.distance_to(global_position) <= radius:
+			_born_inside.erase(s)
 			s.queue_free()
 			erased += 1
 			_shots.remove_at(i)

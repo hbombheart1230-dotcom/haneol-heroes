@@ -149,6 +149,12 @@ func test_frog_leaps_behind_wall_hugger() -> void:
 	assert_bool(_step(e, 1.5)).is_true()
 	assert_bool(e.attack.data.land_behind).is_true()
 	assert_float(e.attack.target_point.y).is_greater(60.0)  # 영웅(30)보다 벽 쪽
+	assert_float(e.attack.target_point.y).is_less_equal(100.0)  # 걸을 수 있는 곳 안
+	for i in 40:  # 그림자가 그 자리로 미끄러지고, 예고 자리도 따라간다 (되돌아가지 않음)
+		t_now += DT
+		e._physics_process(DT)
+	assert_float(e.global_position.y).is_greater(30.0)
+	assert_float(e.attack.target_point.distance_to(e.global_position)).is_less(1.0)
 	e.attack.cancel()
 
 
@@ -191,11 +197,21 @@ func test_rain_curtain_erases_shots() -> void:
 	outside.set_physics_process(false)
 	add_child(inside)
 	add_child(outside)
-	inside.global_position = Vector2(50, 0)
+	inside.global_position = Vector2(300, 0)  # 밖에서 날아와
 	outside.global_position = Vector2(400, 0)
+	c._physics_process(DT)
+	inside.global_position = Vector2(50, 0)  # 장막에 든다
 	c._physics_process(DT)
 	assert_bool(inside.is_queued_for_deletion()).is_true()
 	assert_bool(outside.is_queued_for_deletion()).is_false()
+	var born: Projectile = Projectile.new()  # 장막 안에서 쏜 것은 지우지 않는다
+	born.set_physics_process(false)
+	add_child(born)
+	born.global_position = Vector2(20, 0)
+	c._physics_process(DT)
+	c._physics_process(DT)
+	assert_bool(born.is_queued_for_deletion()).is_false()
+	born.free()
 	c._physics_process(4.1)
 	assert_bool(c.is_queued_for_deletion()).is_true()
 	outside.free()

@@ -58,9 +58,11 @@ static func _cue(e: Enemy, d: EnemyAttackData, cue_at: float, now: float, fresh:
 	var next_k := StringName("mid_answer_%s_next" % key)
 	if cue_at < 0.0 or cue_at <= float(e.get_meta(seen_k, -1.0)):
 		return
-	if now - cue_at > fresh or now < float(e.get_meta(next_k, 0.0)):
+	if now - cue_at > fresh:
 		e.set_meta(seen_k, cue_at)
 		return
+	if now < float(e.get_meta(next_k, 0.0)):
+		return  # 쉬는 간격 안: 이 계기는 남겨 두고 기다린다 (오래 머문 영웅에게 다시 쏘게 — 독립 검토)
 	if e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining() and e.attack.hold_left <= READY_LEAD:
 		e.attack.hurry(READY_LEAD)  # 멈춤(등장·큰 한 방 비켜 주기) 중엔 당기지 않는다
 	if ready(e.attack) and swap(e, d, now):

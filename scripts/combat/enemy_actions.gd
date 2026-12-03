@@ -42,7 +42,11 @@ static func on_windup(e: Enemy) -> void:
 		e.set_meta(MidAnswers.RAN, true)
 	if e.attack.data.land_behind and e.has_meta(MidCues.WALL_DIR) and e.target is Player:  # 영웅 뒤 벽 쪽에 내려앉음 (창 개구리)
 		var beh := e.brain.beh if e.brain else null
-		e.attack.target_point = (e.target as Player).global_position + (e.get_meta(MidCues.WALL_DIR) as Vector2) * (beh.wall_land_px if beh else 70.0)
+		var hp := e.target as Player
+		var goal := hp.global_position + (e.get_meta(MidCues.WALL_DIR) as Vector2) * (beh.wall_land_px if beh else 70.0)
+		goal = WalkArea.clamp_point(hp.walk_area, goal) if hp.walk_area.size() >= 3 else goal  # 걸을 수 있는 곳 안
+		e.set_meta(EnemyLeap.LEAP_GOAL, goal)  # 그림자가 그 자리로 미끄러진다 (EnemyLeap.tick이 예고 자리를 그림자에 맞춤)
+		e.attack.target_point = goal
 	if e.attack.data.strike_at_self or e.attack.data.aim_frac < 1.0:  # 제 발밑·제 자리와 영웅 사이를 친다 (표시·추·판정·세우기 모두 이 자리)
 		var k := 0.0 if e.attack.data.strike_at_self else e.attack.data.aim_frac
 		e.attack.target_point = e.global_position.lerp(e.attack.target_point, k)
