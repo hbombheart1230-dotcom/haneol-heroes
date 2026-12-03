@@ -172,7 +172,22 @@ func _process(delta: float) -> void:
 		if float(f["t"]) >= float(f["dur"]):
 			_fx.remove_at(i)
 	_shown = true
-	queue_redraw()
+	# 다 떠올라 머무는 숫자만 남았으면(옅어지기만) 초당 20번, 수가 바뀌면 바로 (2026-12-03 한가한 틀)
+	if not _only_resting_numbers() or _pace.due(delta, _fx.size()):
+		queue_redraw()
+
+
+var _pace := RedrawPace.new()
+
+
+func _only_resting_numbers() -> bool:
+	var rise := Feedback.feel_data().impact_data().number_rise_time
+	if rise <= 0.0:
+		return false  # 떠오름이 판 내내면 늘 움직인다
+	for f in _fx:
+		if f["kind"] != "number" or not f.has("rt") or float(f["rt"]) < rise or float(f["t"]) < 0.1:
+			return false  # 0.1: 쌓일 때 톡 튀는 동안
+	return true
 
 
 ## 겹: 모양(고리·획·띠·낙하·번개)은 만든 차례 그대로 (밑칠 → 위 그림: 내닫기 먹 밑칠, 별자리 점) → 타격 튐 → 숫자·글자.

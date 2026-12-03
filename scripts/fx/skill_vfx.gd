@@ -59,8 +59,15 @@ func burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level:
 
 
 func _process(delta: float) -> void:
+	# 그릴 것이 없으면 다시 그리지 않는다 (비운 뒤 한 번만 지움, FxLayer와 같이) — 2026-12-03 한가한 틀 측정
+	var was := _shown
 	step(delta)
-	queue_redraw()
+	_shown = not _parts.is_empty()
+	if _shown or was:
+		queue_redraw()
+
+
+var _shown := false
 
 
 ## 시간 진행 (테스트에서 직접 부른다). 제자리에서 지운다.
@@ -82,6 +89,8 @@ func step(delta: float) -> void:
 
 
 func _draw() -> void:
+	var lift := VfxTextures.parts()  # 붓 밝기 표·모양 그림은 그리기마다 한 번 (조각마다 부르던 것)
+	var brushes: Dictionary = {}
 	for p in _parts:
 		var d: SkillVfxData = p["data"]
 		var k := float(p["t"]) / float(p["life"])
@@ -110,9 +119,12 @@ func _draw() -> void:
 			var h := s * tex.get_height() / maxf(tex.get_width(), 1.0)
 			draw_texture_rect(tex, Rect2(-s * 0.5, -h * 0.5, s, h), false, col if d.part_tint else Color(1, 1, 1, col.a))
 		else:  # 붓 그림 조각을 color로 물들여 (코드 도형 대신, VfxBrushParts)
-			var bt := VfxTextures.brush(d.shape)
+			var bt: Texture2D = brushes.get(d.shape)
+			if bt == null:
+				bt = VfxTextures.brush(d.shape)
+				brushes[d.shape] = bt
 			var bh := s * bt.get_height() / maxf(bt.get_width(), 1.0)
-			draw_texture_rect(bt, Rect2(-s * 0.5, -bh * 0.5, s, bh), false, _lift(col))
+			draw_texture_rect(bt, Rect2(-s * 0.5, -bh * 0.5, s, bh), false, lift.lifted(col) if lift else col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

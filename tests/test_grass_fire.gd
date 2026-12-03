@@ -151,3 +151,24 @@ func test_ember_warns_then_ignites() -> void:
 		f._physics_process(DT)
 	assert_int(f.embers).is_equal(1)
 	assert_int(f.grid.count(FireGrid.State.BURNING)).is_greater(0)
+
+
+## 타는 칸 수·상태 판 번호 (2026-12-03 한가한 틀: 불이 없으면 그림이 그대로라 상태가 바뀔 때만 다시 그린다).
+func test_burning_count_and_version_follow_every_state_change() -> void:
+	var g := FireGrid.new(_line_fire())
+	var v := g.version
+	g.ignite(g.at[0], 1.0)
+	assert_int(g.burning).is_equal(g.count(FireGrid.State.BURNING))
+	assert_int(g.version).is_greater(v)
+	for i in 400:  # 번지고 타 버리고 다시 자라는 동안 늘 맞는다
+		v = g.version
+		var before := g.state.duplicate()
+		g.step(0.05)
+		assert_int(g.burning).is_equal(g.count(FireGrid.State.BURNING))
+		if g.state != before:
+			assert_int(g.version).is_greater(v)
+		else:
+			assert_int(g.version).is_equal(v)
+	g.ignite(g.at[1], 1.0)
+	g.douse(g.at[1], 500.0)
+	assert_int(g.burning).is_equal(0)
