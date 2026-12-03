@@ -1,9 +1,9 @@
 extends GdUnitTestSuite
-## 내려치기 뛰어들기 (사용자 2026-12-03 안 '가', EnemyAIData.slam_leap): 땅 내려치기 졸병은 예고 끝에 겨눈 원 가장자리로 뛰어들어
-## 맞는 순간 몸이 원 가장자리에 온다. 숫자(피해·반지름·예고)는 그대로, 영웅을 밀지 않음, 정예·우두머리는 그대로.
+## 내려치기 뛰어들기 (사용자 2026-12-03 안 '가', EnemyAIData.slam_leap): 땅 내려치기 졸병은 예고 끝 slam_leap_time초 동안 겨눈 원
+## 가장자리로 뛰어들어 맞는 순간 몸이 원 가장자리에 온다. 숫자(피해·반지름·예고)는 그대로, 영웅을 밀지 않음.
+## 진짜 게임 확인은 tools/shots/slam_leap_gif.gd (들쥐 친 순간 영웅까지 187 → 104px, 2026-12-03).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const SOLDIER := "res://data/enemies/jurchen_soldier.tres"  # 땅 내려치기 졸병 (왜군 졸병은 찌르기)
 const MOUSE := "res://data/enemies/cc_mouse.tres"
 const DT := 1.0 / 60.0
 
@@ -13,8 +13,6 @@ var sp: EnemySpawner
 
 func before_test() -> void:
 	BossSim.reset_globals()
-	var t := [0.0]
-	EnemyAttack.clock = func() -> float: return t[0]
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -33,63 +31,65 @@ func after_test() -> void:
 	BossSim.reset_globals()
 
 
-func _grunt(path: String, at: Vector2) -> Enemy:
-	var e := sp.spawn_at(load(path) as EnemyData, at)
+## 들쥐를 겨눔 중으로 세운다: 원 중심 = 영웅 자리, 남은 예고 = left초.
+func _winding(at: Vector2, left: float) -> Enemy:
+	var e := sp.spawn_at(load(MOUSE) as EnemyData, at)
 	e.set_physics_process(false)
 	e.global_position = at
-	if e.has_meta(SpawnEntry.RISE_META):
-		e.remove_meta(SpawnEntry.RISE_META)  # 솟아오르기 없이 바로 (시험)
+	var a := e.attack
+	a.slam_leap = true
+	a.state = EnemyAttack.State.WINDUP
+	a.target_point = player.global_position
+	a._timer = left
+	a._windup_total = a.data.windup
 	return e
 
 
-## 예고가 끝날 때까지 손으로 굴린다. 반환: 친 순간 (적 자리, 겨눈 원 중심).
-func _until_strike(e: Enemy) -> Array:
-	var center := Vector2.INF
-	for i in 240:
-		var was := e.attack.state
-		e._physics_process(DT)
-		if e.attack.state == EnemyAttack.State.WINDUP:
-			center = e.attack.target_point
-		if was == EnemyAttack.State.WINDUP and e.attack.state != EnemyAttack.State.WINDUP:
-			return [e.global_position, center]
-	return [e.global_position, center]
+## 남은 예고 동안 손으로 걸린다 (속도 × DT). 반환: 친 순간 자리.
+func _leap(e: Enemy) -> Vector2:
+	var p := e.global_position
+	var a := e.attack
+	while a._timer > 0.0:
+		e.global_position = p
+		p += EnemySteer.slam_leap(e, a) * DT
+		a._timer -= DT
+	return p
 
 
-## 170px 밖에서 시작해도 맞는 순간 몸이 원 가장자리 (반지름 + gap) 근처에 온다. 예고 원 자리·반지름은 그대로.
+## 170px 밖에서 뛰기 시작해도 맞는 순간 몸이 원 가장자리 (반지름 + gap)에 온다.
 func test_lands_at_circle_edge() -> void:
-	for path in [SOLDIER, MOUSE]:
-		player.global_position = Vector2.ZERO
-		var e := _grunt(path, Vector2(0, -165))
-		var r := _until_strike(e)
-		var ai := Enemy.AI
-		assert_bool(e.attack.slam_leap).override_failure_message(path).is_true()
-		assert_vector(r[1]).override_failure_message("%s 원 중심은 영웅 자리" % path).is_equal_approx(Vector2.ZERO, Vector2(1, 1))
-		var d: float = (r[0] as Vector2).distance_to(r[1])
-		assert_float(d).override_failure_message("%s 친 순간 원 중심까지 %.0f" % [path, d]) \
-			.is_between(e.attack.data.radius + ai.slam_leap_gap - 12.0, e.attack.data.radius + ai.slam_leap_gap + 12.0)
-		e.free()
+	player.global_position = Vector2.ZERO
+	var e := _winding(Vector2(0, -170), Enemy.AI.slam_leap_time)
+	var end := _leap(e)
+	var want := e.attack.data.radius + Enemy.AI.slam_leap_gap
+	assert_float(end.distance_to(Vector2.ZERO)).is_equal_approx(want, 4.0)
+	e.free()
 
 
-## 영웅 쪽으로 다가와 있어도 영웅 지금 자리에서 slam_leap_keep 안으로는 안 들어간다 (밀지 않음).
+## 이미 원 가장자리 안이면 서 있음 (더 들어가지 않음).
+func test_stays_when_already_close() -> void:
+	player.global_position = Vector2.ZERO
+	var e := _winding(Vector2(0, -70), 0.2)
+	assert_vector(EnemySteer.slam_leap(e, e.attack)).is_equal(Vector2.ZERO)
+	e.free()
+
+
+## 영웅이 원 가장자리 쪽으로 걸어 나와 있어도 영웅 지금 자리에서 slam_leap_keep 안으로는 안 들어간다 (밀지 않음).
 func test_does_not_crowd_hero() -> void:
 	player.global_position = Vector2.ZERO
-	var e := _grunt(SOLDIER, Vector2(0, -165))
-	for i in 180:  # 첫 쿨타임이 지나 예고를 시작할 때까지
-		e._physics_process(DT)
-		e.global_position = Vector2(0, -165)
-		if e.attack.state == EnemyAttack.State.WINDUP:
-			break
-	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
-	player.global_position = Vector2(0, -110)  # 영웅이 원 가장자리 쪽으로 걸어 나옴
-	var r := _until_strike(e)
-	assert_float((r[0] as Vector2).distance_to(player.global_position)).is_greater_equal(Enemy.AI.slam_leap_keep - 6.0)
+	var e := _winding(Vector2(0, -170), Enemy.AI.slam_leap_time)
+	player.global_position = Vector2(0, -110)  # 원 중심(옛 자리)은 그대로
+	var end := _leap(e)
+	assert_float(end.distance_to(player.global_position)).is_greater_equal(Enemy.AI.slam_leap_keep - 2.0)
 	e.free()
 
 
-## 정예·우두머리의 내려치기는 뛰어들지 않는다 (제 예고 규칙 그대로).
-func test_elites_do_not_leap() -> void:
-	player.global_position = Vector2.ZERO
-	var e := _grunt("res://data/enemies/waegun_elite.tres", Vector2(0, -150))
-	e._physics_process(DT)
-	assert_bool(e.attack.slam_leap).is_false()
-	e.free()
+## 대상: 땅 내려치기 졸병만 — 정예·우두머리, 찌르기(왜군 졸병)는 아님. 값은 데이터에.
+func test_targets_and_data() -> void:
+	var ai := load("res://data/enemies/enemy_ai.tres") as EnemyAIData
+	assert_bool(ai.slam_leap).is_true()
+	assert_float(ai.slam_leap_time).is_less(0.6)  # 예고(0.6초)의 끝 몫만
+	var src := FileAccess.get_file_as_string("res://scripts/combat/enemy.gd")
+	assert_bool(src.contains("attack.data.kind == EnemyAttackData.Kind.SLAM and plain_melee()")).is_true()
+	assert_bool(src.contains("not (data and (data.is_elite or data.is_boss))")).is_true()
+	assert_int(int((load("res://data/enemies/waegun_soldier.tres") as EnemyData).attack.kind)).is_equal(EnemyAttackData.Kind.THRUST)
