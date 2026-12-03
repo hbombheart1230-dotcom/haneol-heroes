@@ -64,3 +64,24 @@ func test_ghost_fire_builds_one_triangle_list() -> void:
 	var many := gf.build_mesh([[Vector2.ZERO, 20.0, Color.WHITE, 0.0], [Vector2(50, 0), 30.0, Color.WHITE, 1.0]], 0.3)
 	assert_int((many[2] as PackedInt32Array).size()).is_equal(per_tris * 3 * 2)
 	assert_int((many[2] as PackedInt32Array)[per_tris * 3]).is_equal(per_pts)  # 둘째 불 번호는 이어진다
+
+
+## 미리 만든 칸을 옮겨 붙여도 예전 계산(발 + 반지름 × 모양)과 같은 자리: 칸에 딱 맞는 때의 혀 끝을 식으로 확인.
+func test_ghost_fire_frames_match_the_formula() -> void:
+	var gf: GhostFire = auto_free(GhostFire.new())
+	var foot := Vector2(30, -40)
+	var r := 22.0
+	var theta := GhostFire.CYCLE * 17 / GhostFire.FRAMES
+	var mesh := gf.build_mesh([[foot, r, Color.WHITE, theta]], 0.0)
+	var pts := mesh[0] as PackedVector2Array
+	assert_vector(pts[0]).is_equal_approx(foot, Vector2.ONE * 0.01)
+	for k in gf.tongues:
+		var u := (float(k) / (gf.tongues - 1)) * 2.0 - 1.0
+		var h := r * gf.height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 - absf(u) * 0.45)
+		var base := foot + Vector2(u * r * 0.85, 0)
+		var tip := base + Vector2(sin(theta * 0.6 + k) * r * gf.width * 0.8, -h)
+		assert_vector(pts[1 + GhostFire.RING + k * 6 + 1]).is_equal_approx(tip, Vector2.ONE * 0.05)
+	assert_int(GhostFire.frame_of(theta + GhostFire.CYCLE)).is_equal(GhostFire.frame_of(theta))
+	var again := gf.build_mesh([[foot, r, Color.WHITE, 0.0], [foot, r, Color.RED, 0.0], [foot, r, Color.WHITE, 0.0]], 0.0)
+	assert_int((again[2] as PackedInt32Array).max()).is_equal((again[0] as PackedVector2Array).size() - 1)
+

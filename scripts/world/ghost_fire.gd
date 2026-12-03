@@ -43,43 +43,87 @@ func _draw() -> void:
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), mesh[2], mesh[0], mesh[1])
 
 
+## 한 마리 불의 모양을 반지름 1로 미리 만들어 둔 칸들. 일렁임 한 바퀴(빠르기 1과 0.6이 같이 돌아오는 10π)를 FRAMES칸으로.
+## 마리마다 점을 GDScript로 계산하던 것(S20 몰릴 때 마리당 혀 다섯 × 삼각형 둘)을 칸 하나를 옮겨 붙이는 것으로.
+const FRAMES := 128
+const CYCLE := 10.0 * PI
+var _shape: Array[PackedVector2Array] = []
+var _made: Array = []  # 칸을 만든 값 [tongues, height, width]
+var _tints: Dictionary = {}  # 군대 색 → 한 마리 점 색
+var _order := PackedInt32Array()  # 마리 차례대로 이어 붙인 삼각형 번호 (늘 앞에서부터 잘라 씀)
+
+
 ## 빛무리(타원 부채꼴) + 불꽃 혀(바깥·안쪽 삼각형)를 점·색·번호 배열로 [PackedVector2Array, PackedColorArray, PackedInt32Array].
 ## 예전 draw_circle·draw_colored_polygon과 같은 모양·색 (타원은 RING 조각). 순수 계산 (시험용).
 func build_mesh(list: Array, t: float) -> Array:
+	_prepare()
 	var pts := PackedVector2Array()
 	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
 	for f in list:
 		var foot: Vector2 = f[0]
 		var r: float = f[1]
-		var col: Color = f[2]
-		var phase: float = f[3]
-		var glow := Color(col, 0.28 * col.a)
-		var c0 := pts.size()
-		pts.append(foot)
-		cols.append(glow)
-		for i in RING:
-			pts.append(foot + Vector2.from_angle(TAU * i / RING) * r * 1.35 * Vector2(1.0, 0.38))
-			cols.append(glow)
-		for i in RING:
-			idx.append_array([c0, c0 + 1 + i, c0 + 1 + (i + 1) % RING])
-		for k in tongues:
-			var u := (float(k) / maxf(tongues - 1, 1)) * 2.0 - 1.0  # -1 ~ 1
-			var flick := 0.65 + 0.35 * sin(t * speed + phase + k * 1.7)
-			var h := r * height * flick * (1.0 - absf(u) * 0.45)
-			var w := r * width
-			var base := foot + Vector2(u * r * 0.85, 0)
-			var sway := sin(t * speed * 0.6 + phase + k) * w * 0.8
-			var tip := base + Vector2(sway, -h)
-			_tri(pts, cols, idx, [base - Vector2(w, 0), tip, base + Vector2(w, 0)], Color(col, 0.5 * col.a))
-			_tri(pts, cols, idx, [base - Vector2(w * 0.45, 0), base.lerp(tip, 0.7), base + Vector2(w * 0.45, 0)],
-				Color(col.lightened(0.4), 0.55 * col.a))
-	return [pts, cols, idx]
+		pts.append_array(Transform2D(Vector2(r, 0), Vector2(0, r), foot) * _shape[frame_of(t * speed + float(f[3]))])
+		cols.append_array(_tint(f[2]))
+	var per := (RING + tongues * 2) * 3
+	_grow_order(list.size())
+	return [pts, cols, _order.slice(0, list.size() * per)]
 
 
-static func _tri(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, v: Array, c: Color) -> void:
-	var n := pts.size()
-	for p in v:
-		pts.append(p)
-		cols.append(c)
-	idx.append_array([n, n + 1, n + 2])
+static func frame_of(theta: float) -> int:
+	return int(fposmod(theta, CYCLE) / CYCLE * FRAMES) % FRAMES
+
+
+func _prepare() -> void:
+	var key := [tongues, height, width]
+	if key == _made:
+		return
+	_made = key
+	_shape.clear()
+	_tints.clear()
+	_order.clear()
+	for i in FRAMES:
+		_shape.append(unit_shape(CYCLE * i / FRAMES))
+
+
+## 반지름 1, 발 (0, 0)인 불 한 칸: 빛무리 가운데·둘레 RING점, 혀마다 바깥 셋·안쪽 셋.
+func unit_shape(theta: float) -> PackedVector2Array:
+	var pts := PackedVector2Array([Vector2.ZERO])
+	for i in RING:
+		pts.append(Vector2.from_angle(TAU * i / RING) * 1.35 * Vector2(1.0, 0.38))
+	for k in tongues:
+		var u := (float(k) / maxf(tongues - 1, 1)) * 2.0 - 1.0  # -1 ~ 1
+		var flick := 0.65 + 0.35 * sin(theta + k * 1.7)
+		var h := height * flick * (1.0 - absf(u) * 0.45)
+		var w := width
+		var base := Vector2(u * 0.85, 0)
+		var sway := sin(theta * 0.6 + k) * w * 0.8
+		var tip := base + Vector2(sway, -h)
+		pts.append_array(PackedVector2Array([base - Vector2(w, 0), tip, base + Vector2(w, 0),
+			base - Vector2(w * 0.45, 0), base.lerp(tip, 0.7), base + Vector2(w * 0.45, 0)]))
+	return pts
+
+
+func _tint(col: Color) -> PackedColorArray:
+	if _tints.has(col):
+		return _tints[col]
+	var cols := PackedColorArray()
+	for i in RING + 1:
+		cols.append(Color(col, 0.28 * col.a))
+	for k in tongues:
+		for j in 3:
+			cols.append(Color(col, 0.5 * col.a))
+		for j in 3:
+			cols.append(Color(col.lightened(0.4), 0.55 * col.a))
+	_tints[col] = cols
+	return cols
+
+
+func _grow_order(n: int) -> void:
+	var per_pts := 1 + RING + tongues * 6
+	var per := (RING + tongues * 2) * 3
+	for m in range(_order.size() / per, n):
+		var c0 := m * per_pts
+		for i in RING:
+			_order.append_array(PackedInt32Array([c0, c0 + 1 + i, c0 + 1 + (i + 1) % RING]))
+		for v in tongues * 6:
+			_order.append(c0 + 1 + RING + v)
