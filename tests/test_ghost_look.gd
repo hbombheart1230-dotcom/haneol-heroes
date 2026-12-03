@@ -72,7 +72,7 @@ func test_ghost_fire_frames_match_the_formula() -> void:
 	var foot := Vector2(30, -40)
 	var r := 22.0
 	var theta := GhostFire.CYCLE * 17 / GhostFire.FRAMES
-	var mesh := gf.build_mesh([[foot, r, Color.WHITE, theta]], 0.0)
+	var mesh := gf.build_mesh([[foot, r, Color.WHITE, theta + 0.001]], 0.0)  # 칸 경계에서 살짝 안쪽 (반올림)
 	var pts := mesh[0] as PackedVector2Array
 	assert_vector(pts[0]).is_equal_approx(foot, Vector2.ONE * 0.01)
 	for k in gf.tongues:
@@ -81,7 +81,7 @@ func test_ghost_fire_frames_match_the_formula() -> void:
 		var base := foot + Vector2(u * r * 0.85, 0)
 		var tip := base + Vector2(sin(theta * 0.6 + k) * r * gf.width * 0.8, -h)
 		assert_vector(pts[1 + GhostFire.RING + k * 6 + 1]).is_equal_approx(tip, Vector2.ONE * 0.05)
-	assert_int(GhostFire.frame_of(theta + GhostFire.CYCLE)).is_equal(GhostFire.frame_of(theta))
+	assert_int(GhostFire.frame_of(theta + GhostFire.CYCLE + 0.001)).is_equal(17)
 	var again := gf.build_mesh([[foot, r, Color.WHITE, 0.0], [foot, r, Color.RED, 0.0], [foot, r, Color.WHITE, 0.0]], 0.0)
 	var order := (again[2] as PackedInt32Array).duplicate()
 	order.sort()
