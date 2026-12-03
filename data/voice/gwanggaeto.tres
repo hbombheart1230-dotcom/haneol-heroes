@@ -7,4 +7,4 @@
 [resource]
 script = ExtResource("1_v")
 lines = {&"dash": &"v_gw_dash", &"finisher": &"v_gw_finisher", &"skill": &"v_gw_skill"}
-gaps = {&"dash": 0.5, &"skill": 0.6, &"finisher": 0.4}
+gaps = {&"dash": 0.9, &"skill": 0.6, &"finisher": 0.4}

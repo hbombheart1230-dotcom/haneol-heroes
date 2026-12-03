@@ -16,7 +16,10 @@ func test_every_line_is_in_the_bank() -> void:
 		var v := (load("res://data/heroes/%s.tres" % id) as HeroData).voice
 		assert_object(v).override_failure_message(id).is_not_null()
 		for use in [&"dash", &"finisher", &"skill"]:
-			assert_bool(bank.has(StringName(v.lines.get(use, &"")))).override_failure_message("%s %s" % [id, use]).is_true()
+			var kind := StringName(v.lines.get(use, &""))
+			assert_bool(bank.has(kind)).override_failure_message("%s %s" % [id, use]).is_true()
+			assert_int((bank.sounds.get(kind, []) as Array).size()).override_failure_message("%s %s 돌림" % [id, use]).is_greater_equal(2)  # 2026-12-03 젊은 기합: 쓰임당 여럿 돌림
+		assert_float(float(v.gaps.get(&"dash", 0.0))).override_failure_message("%s 내닫기 간격" % id).is_between(0.8, 1.0)
 		for use in [&"hurt", &"death"]:  # 2026-12-03 끔: 비명처럼 들림 (사용자)
 			assert_bool(v.lines.has(use)).override_failure_message("%s %s off" % [id, use]).is_false()
 		for use in v.lines:
