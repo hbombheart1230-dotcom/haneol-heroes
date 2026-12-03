@@ -112,6 +112,8 @@ func _case(hero: String, slot_name: String, level: int, seconds: float, out: Str
 		_show(hidden)
 		paused = false
 		var frac := _covered(a, b, cimg)
+		if OS.get_environment("HH_DRAW_SPLIT") == "1":
+			await _split()
 		if frac >= 0.5:
 			half_s += dt
 		if frac > 0.0:
@@ -122,6 +124,12 @@ func _case(hero: String, slot_name: String, level: int, seconds: float, out: Str
 		await process_frame
 		t += dt
 	Engine.time_scale = 1.0
+	if not _split_sum.is_empty():
+		var keys := _split_sum.keys()
+		keys.sort()
+		for key in keys:
+			print("[split] %s %s %d %s %.1f" % [hero, slot_name, LEVELS.find(level) + 1, key, float(_split_sum[key]) / maxf(n, 1.0)])
+		_split_sum.clear()
 	print("[cover] %s %s %d half_s %.2f any_s %.2f peak %.2f draws %.1f frames %d" % [hero, slot_name,
 		LEVELS.find(level) + 1, half_s, any_s, peak, draws / maxf(n, 1.0), n])
 	var f := FileAccess.open("%s/%s_%s_%d.csv" % [out, hero, slot_name, LEVELS.find(level) + 1], FileAccess.WRITE)
@@ -225,3 +233,46 @@ func _ring(n: int) -> void:
 
 static func _d(p: Color, q: Color) -> float:
 	return (absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b)) / 3.0
+
+
+## HH_DRAW_SPLIT=1: 프레임마다 효과 층(FxLayer 자식 하나씩·FxLayer 자체·main의 그 밖 효과 노드)을 하나씩 숨겨 줄어든 그리기 호출을 더한다.
+var _split_sum := {}
+
+
+func _draw_now() -> int:
+	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+
+
+func _split() -> void:
+	paused = true
+	await RenderingServer.frame_post_draw
+	var base := _draw_now()
+	var items: Array = []
+	var fb := Feedback.instance
+	if fb and fb.fx:
+		for c in fb.fx.get_children():
+			if c is CanvasItem:
+				items.append(c)
+	for c in main.get_children():
+		if c is CanvasItem and not KEEP.has(String(c.name)) and (fb == null or c != fb.fx):
+			items.append(c)
+	var kids := 0
+	for it: CanvasItem in items:
+		if not it.visible:
+			continue
+		it.visible = false
+		await RenderingServer.frame_post_draw
+		var d := base - _draw_now()
+		it.visible = true
+		var key := String(it.get_script().get_global_name()) if it.get_script() else String(it.name)
+		if key == "":
+			key = String(it.name)
+		_split_sum[key] = int(_split_sum.get(key, 0)) + d
+		if fb and it.get_parent() == fb.fx:
+			kids += d
+	if fb and fb.fx:
+		fb.fx.visible = false
+		await RenderingServer.frame_post_draw
+		_split_sum["FxLayer(self)"] = int(_split_sum.get("FxLayer(self)", 0)) + (base - _draw_now()) - kids
+		fb.fx.visible = true
+	paused = false
