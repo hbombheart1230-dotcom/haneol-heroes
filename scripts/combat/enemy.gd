@@ -282,11 +282,13 @@ func _physics_process(delta: float) -> void:
 		_update_damage_mult()
 	if not busy:
 		chase = EnemyTraits.adjust(self, chase)  # 난이도가 켠 성질 (흩어짐·방패막이), 없으면 그대로
+	var want := chase  # 장애물 따라 돌기 전 가려던 쪽 (EnemyUnstick: 돌린 뒤는 옆걸음이라 '다가가려 함'으로 안 보인다, 검토)
 	if _detour_left > 0.0:
 		_detour_left -= delta
 		chase = Obstacles.steer_around(chase, _detour_normal, _detour_side)
 	if (reaction and reaction.is_staggered()) or launch.active():
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
+		want = Vector2.ZERO
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:
 		EnemySprite.tick(self, busy)
@@ -294,7 +296,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
 	EnemySteer.note_obstacle(self)
-	unstick.tick(self, delta, chase)
+	unstick.tick(self, delta, want)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
 		queue_redraw()

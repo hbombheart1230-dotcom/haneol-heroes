@@ -99,3 +99,19 @@ func test_mid_boss_retreat_and_attack_are_left_alone() -> void:
 	busy.attack.state = EnemyAttack.State.WINDUP
 	_stuck_ticks(busy, Vector2(-busy.move_speed, 0))
 	assert_int(busy.unstick.moved).is_equal(0)
+
+
+## 진짜 물리로: 막는 원 둘이 벽이 되고 걷는 곳(walk_area)이 위아래를 막은 주머니에 든 들쥐 — 영웅 쪽으로 밀다가
+## 장애물 따라 돌기(옆걸음)로 바뀌어도 '다가가려 함'으로 세어 솟는다 (검토 12-04: 돌린 뒤 속도로 재면 영영 안 셈).
+func test_pocketed_mouse_in_real_physics_rises() -> void:
+	var ob: Obstacles = auto_free(Obstacles.new())
+	add_child(ob)
+	ob.build(PackedVector3Array([Vector3(500, -120, 150), Vector3(500, 120, 150)]))
+	sp.walk_area = PackedVector2Array([Vector2(-900, -250), Vector2(900, -250), Vector2(900, 250), Vector2(-900, 250)])
+	var e := sp.spawn_at(load(MOUSE) as EnemyData, Vector2(760, 0))
+	e.target = player
+	for i in 360:
+		await get_tree().physics_frame
+		if e.unstick.moved > 0:
+			break
+	assert_int(e.unstick.moved).is_greater_equal(1)
