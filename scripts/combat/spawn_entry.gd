@@ -107,6 +107,8 @@ class RiseDelay extends Node:
 	var _t := 0.0
 
 	func _physics_process(delta: float) -> void:
+		if _t >= time:  # 이미 불렀다 (지우기는 프레임 끝이라 그 사이에 또 불려도 한 번만)
+			return
 		_t += delta
 		if _t >= time:
 			set_physics_process(false)
