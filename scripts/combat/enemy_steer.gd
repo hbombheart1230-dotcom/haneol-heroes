@@ -68,3 +68,20 @@ static func note_obstacle(e: Enemy) -> void:
 			e._detour_normal = col.get_normal()
 			e._detour_left = 0.4
 			return
+
+
+## 모든 적 목록 (물리 걸음마다 한 번만 만든다: 적마다 걸음마다 새 배열을 만들던 것, 2026-12-03 한가한 틀).
+## 같은 걸음이라도 무리 수가 바뀌면(생성·지움) 새로 — 시뮬처럼 한 틀에 여러 걸음을 손으로 돌려도 맞게.
+static var _peers: Array[Node] = []
+static var _peers_frame := -1
+static var _peers_count := -1
+
+
+static func peers(tree: SceneTree) -> Array[Node]:
+	var f := Engine.get_physics_frames()
+	var n := tree.get_node_count_in_group(Enemy.GROUP)
+	if f != _peers_frame or n != _peers_count:
+		_peers = tree.get_nodes_in_group(Enemy.GROUP)
+		_peers_frame = f
+		_peers_count = n
+	return _peers
