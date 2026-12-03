@@ -174,11 +174,12 @@ func _draw() -> void:
 		if b["kind"] == "mark":
 			var k := float(b["t"]) / float(b["life"])
 			_ib.splash(b["pos"], float(b["r"]), Color(Ink.INK, _b.mark_alpha * (1.0 - k)), float(b["seed"]))
-	for c in _corpses:  # 그림자를 먼저 모두, 그림은 그림 한 장마다 한 번에 (시체마다 두 번 그리던 것)
+	for c in _corpses:  # 그림자(켰으면)를 먼저 모두, 그림은 그림 한 장마다 한 번에 (시체마다 두 번 그리던 것)
 		var f: CorpseFlight = c["flight"]
 		var t := float(c["t"])
 		var g := f.ground(t)
-		_ib.blob(g, _b.corpse_shadow * (1.0 - f.lift(t) / maxf(f.height * 2.0, 1.0)), Color(Ink.INK, 0.18), 1.3, 0.08, 0.4)  # Ink.shadow와 같다
+		if _b.corpse_shadow > 0.0:  # 기본 0: 코드로 그린 납작 점은 전투 화면 기본 도형 금지 (2026-12-03)
+			_ib.blob(g, _b.corpse_shadow * (1.0 - f.lift(t) / maxf(f.height * 2.0, 1.0)), Color(Ink.INK, 0.18), 1.3, 0.08, 0.4)
 		var col: Color = c["tint"]
 		col.a = 1.0 - _b.corpse_fade * f.progress(t)
 		_corpse_quad(c["tex"], g + (c["offset"] as Vector2) * float(c["scale"]) + Vector2(0, -f.lift(t)), f.angle(t), float(c["scale"]), col)
