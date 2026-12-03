@@ -45,6 +45,12 @@ static func shot_lead(vel: Vector2, windup: float, dist: float, speed: float, k:
 ## 사격 방향들: 부채 화살이 켜졌고 이어 쏘기 마지막 발(뒤에 사격이 없음 — 성질이 사격 아닌 꼬리를 달아도)이면 aim에서 ±deg로 count발, 아니면 aim 하나.
 static func shot_dirs(a: EnemyAttack) -> Array[Vector2]:
 	var out: Array[Vector2] = [a.aim_dir]
+	if a.data and a.data.shot_count > 1 and a.is_shoot():  # 데이터로 정한 여러 발 (우두머리): 이어 쏘기여도 늘 부채
+		out.clear()
+		var half := a.data.shot_spread * (a.data.shot_count - 1) * 0.5
+		for i in a.data.shot_count:
+			out.append(a.aim_dir.rotated(deg_to_rad(lerpf(-half, half, float(i) / float(a.data.shot_count - 1)))))
+		return out
 	var nxt := a.data.follow_up if a.data else null
 	if a.fan_count <= 1 or not a.is_shoot() or (nxt != null and nxt.kind == EnemyAttackData.Kind.SHOOT):
 		return out
