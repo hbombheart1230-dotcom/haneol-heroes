@@ -10,6 +10,14 @@ extends Resource
 @export_multiline var subtitle: String = ""  # 들어갈 때 한 줄 (시작 띠·전장 패)
 ## 이겼을 때 한 줄 (결과 화면, 비면 안 그린다).
 @export var victory_line: String = ""
+## subtitle 속 이 자리는 싸우는 영웅 이름 + 을/를로 바뀐다 (원정이면 원정 간 영웅).
+const HERO_SLOT := "{hero_reul}"
+
+
+## 화면에 쓸 들어갈 때 줄. 영웅 이름이 없으면 "영웅을".
+func entry_line(hero_name: String) -> String:
+	var n := hero_name if hero_name != "" else "영웅"
+	return subtitle.replace(HERO_SLOT, n + Josa.reul(n))
 ## 무대 노래 (구간 넘나들기: 1절 평소 → 후렴 보스 → 후주 승리, 전주는 메뉴·이야기). 있으면 아래 곡들 대신 쓴다.
 @export var song: StageSong
 ## 무대 배경 음악 (반복). song이 없을 때만.
