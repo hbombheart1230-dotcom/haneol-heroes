@@ -8,7 +8,7 @@ func after_test() -> void:
 
 
 func test_new_brush_art_is_in_assets() -> void:
-	for tex: Texture2D in [InkPaint.DOT, InkPaint.BOLT, InkPaint.ARROW_HEAD, InkPaint.STROKE, InkPaint.RING]:
+	for tex: Texture2D in [InkPaint.DOT, InkPaint.BOLT, InkPaint.ARROW_HEAD, InkPaint.STROKE, InkPaint.RING, InkPaint.RING_SMALL]:
 		assert_object(tex).is_not_null()
 		assert_str(tex.resource_path).starts_with("res://assets/vfx/")
 

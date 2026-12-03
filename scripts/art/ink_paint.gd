@@ -19,6 +19,7 @@ const CRESCENT := preload("res://assets/vfx/brush_crescent.png")  # 오른쪽으
 const BRUSH_RING := preload("res://assets/vfx/brush_ring.png")
 const DOT := preload("res://assets/vfx/brush_dot.png")  # 먹 방울 하나 (맞음 심·방울·튐, 원 대신)
 const BOLT := preload("res://assets/vfx/brush_bolt.png")  # 붓 번개 마디 (왼→오른, 양끝이 가운데 높이)
+const RING_SMALL := preload("res://assets/vfx/brush_ring_small.png")  # 작게(~60px) 그려도 붓으로 읽히는 굵은 원상 (맞음 고리)
 const ARROW_HEAD := preload("res://assets/vfx/brush_arrow.png")  # 두 획 붓 화살촉 (오른쪽이 끝)
 const UNDER_GROW := 2.5  # bar 밑칠이 막대 양옆으로 나가는 폭 = pad × 이 값 (그림 전체에서 가장 멀리 나간다)
 

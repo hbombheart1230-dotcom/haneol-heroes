@@ -124,7 +124,7 @@ func _draw() -> void:
 	_streak.flush(self, InkPaint.STREAK)
 	_wave.flush(self, InkPaint.WAVE)
 	_bolt.flush(self, InkPaint.BOLT)
-	_ring.flush(self, InkPaint.RING)
+	_ring.flush(self, InkPaint.RING_SMALL)  # 작은 고리는 굵은 원상 (큰 원상을 줄이면 결이 사라져 매끈한 원처럼 읽힘, 그림 검사 12-03)
 	_dot.flush(self, InkPaint.DOT)
 
 
@@ -197,8 +197,9 @@ func _draw_one(i: int) -> void:
 	# 고리 (먹 + 영웅색)와 밝은 심
 	var ring_r := core * (1.0 + (data.ring_mult - 1.0) * k)
 	if not _lite:
-		_ring.stamp(Transform2D.IDENTITY, _around(p, ring_r + 1.0), Color(data.ink_color, 0.5 * fade))  # 붓 고리: 먹 테 위에 영웅색
-		_ring.stamp(Transform2D.IDENTITY, _around(p, ring_r), Color(col, 0.75 * fade))
+		var rx := Transform2D(_seed[i], p)  # 충격마다 돌려 붓 시작 자리가 같은 데 몰리지 않게
+		_ring.stamp(rx, _around(Vector2.ZERO, ring_r + 1.0), Color(data.ink_color, 0.5 * fade))  # 붓 고리: 먹 테 위에 영웅색
+		_ring.stamp(rx, _around(Vector2.ZERO, ring_r), Color(col, 0.75 * fade))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
 	if ck < 1.0:
 		_put_dot(p, core * (1.0 - 0.6 * ck) * lite_k, Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck), _seed[i])
