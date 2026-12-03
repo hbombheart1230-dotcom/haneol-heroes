@@ -30,8 +30,8 @@ script = ExtResource("2_mark")
 kind = 1
 title = "튕기면 내닫기"
 sub = "빠르게 튕기면 내닫습니다"
-finger_at = Vector2(0.7, 0.58)
-arrow_to = Vector2(0.83, 0.5)
+finger_at = Vector2(0.7, 0.52)
+arrow_to = Vector2(0.83, 0.44)
 
 [sub_resource type="Resource" id="skills"]
 script = ExtResource("2_mark")

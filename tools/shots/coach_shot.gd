@@ -1,6 +1,6 @@
 extends SceneTree
 ## 화면 안내(처음 한 번, CoachScreen)가 열린 실제 판을 찍는다 (이순신, 한산).
-## godot --path . --resolution 720x1280 -s res://tools/shots/coach_shot.gd -- <출력.png> [높이]
+## godot --path . --resolution 720x1280 -s res://tools/shots/coach_shot.gd -- <출력.png> [높이] [button=기술 단추 켬]
 ## 설정은 따로 된 파일에 써서 실제 설정을 건드리지 않는다.
 
 
@@ -11,6 +11,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var height := int(a[1]) if a.size() > 1 else 1600
+	var button := a.size() > 2 and a[2] == "button"
 	GameSettings.settings_path = "user://coach_shot_settings.cfg"
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
@@ -20,7 +21,7 @@ func _run() -> void:
 	GameSettings.tutorial_done = false
 	GameSettings.tutorial_seen_heroes = PackedStringArray()
 	GameSettings.coach_seen = false
-	GameSettings.skill_button_enabled = false
+	GameSettings.skill_button_enabled = button
 	GameSettings.save_settings()
 	var sv := SubViewport.new()
 	sv.size = Vector2i(720, height)

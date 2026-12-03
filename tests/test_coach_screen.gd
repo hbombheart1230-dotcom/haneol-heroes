@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 ## 조작 안내 화면(코치마크): 데이터, 밝힐 자리·어두운 칸 계산, 세 화면 크기, 닫힘·재개, 첫 실행에서만 열림.
 
 const LIST := preload("res://data/coach/first_run.tres")
-## S20 · 폴드 접힘 · 폴드 펼침 (720 폭 기준 확장 가상 화면).
-const SIZES := [Vector2(720, 1600), Vector2(720, 1845), Vector2(1365, 1280)]
+## 16:9 · S20 · 폴드 접힘 · 폴드 펼침 (720 폭 기준 확장 가상 화면). 16:9가 가장 낮아 이름표가 기술 단추에 닿기 쉽다.
+const SIZES := [Vector2(720, 1280), Vector2(720, 1600), Vector2(720, 1845), Vector2(1365, 1280)]
 
 var _saved_paused := false
 var _saved_seen := false
