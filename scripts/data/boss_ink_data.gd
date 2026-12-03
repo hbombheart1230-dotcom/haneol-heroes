@@ -24,6 +24,12 @@ extends Resource
 @export var mid_ring_alpha: float = 0.42
 @export var mid_ring_width: float = 3.5
 
+@export_group("졸병 (2026-12-03 사용자 OK: 기술 효과 속에서도 적이 떠 보이게)")
+## 모든 일반 적의 얇은 먹 윤곽 (같은 셰이더 갈래, 그리기 호출 그대로 — 적 화소마다 주변 8점 더 읽음). 0이면 끔.
+## 영웅에는 없다 (영웅과 구분). 망령 빛 테두리는 그 바깥에 그대로.
+@export var grunt_outline_px: float = 0.0
+@export var grunt_outline_alpha: float = 0.0
+
 @export_group("대비색 (전장 바닥 보색)")
 ## 사용자 0.4.3 "대비색": 우두머리·중간 우두머리의 테두리빛을 전장의 대비색(StageTheme.boss_contrast_color)
 ## 쪽으로 이만큼 바꾸고, 바깥 번짐·몸 채도·밝기를 조금 올린다. 일반 적은 그대로. 대비색 알파 0이면 끔.
@@ -53,7 +59,7 @@ func outline(tier: int) -> Vector2:
 	match tier:
 		2: return Vector2(boss_outline_px, boss_outline_alpha)
 		1: return Vector2(mid_outline_px, mid_outline_alpha)
-	return Vector2.ZERO
+	return Vector2(grunt_outline_px, grunt_outline_alpha)
 
 
 ## tier → {mix, width_add, halo, sat, lift}. 0이면 빈 사전 (대비 없음).

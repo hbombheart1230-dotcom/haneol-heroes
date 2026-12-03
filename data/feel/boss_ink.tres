@@ -5,13 +5,13 @@
 [resource]
 script = ExtResource("1_bink")
 outline_color = Color(0.07, 0.06, 0.07, 1)
-boss_outline_px = 0.0
-boss_outline_alpha = 0.0
+boss_outline_px = 1.5
+boss_outline_alpha = 0.75
 boss_ring_scale = 1.2
 boss_ring_alpha = 0.6
 boss_ring_width = 5.0
-mid_outline_px = 0.0
-mid_outline_alpha = 0.0
+mid_outline_px = 1.5
+mid_outline_alpha = 0.75
 mid_ring_scale = 1.15
 mid_ring_alpha = 0.42
 mid_ring_width = 3.5
@@ -27,3 +27,5 @@ boss_contrast_sat = 1.25
 mid_contrast_sat = 1.12
 boss_contrast_lift = 0.04
 mid_contrast_lift = 0.02
+grunt_outline_px = 1.5
+grunt_outline_alpha = 0.75
