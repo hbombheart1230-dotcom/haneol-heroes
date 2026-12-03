@@ -38,12 +38,17 @@ func _run() -> void:
 		if e is Enemy:
 			e.queue_free()
 	player.grant_invulnerability(9999.0)
+	var hp := player.get_node("Health")
+	hp.max = 99999
+	hp.current = 99999
 	player.global_position = Vector2(float(args[1]), float(args[2]))
 	for i in 30:
 		await process_frame
+		_calm(spawner, hp)
 	var dc: Array[int] = []
 	for i in 90:
 		await process_frame
+		_calm(spawner, hp)
 		dc.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	var sum := 0
 	for v in dc:
@@ -52,3 +57,11 @@ func _run() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(args[3])
 	quit()
+
+
+## 적을 치우고 체력을 채운다 (쓰러짐 화면이 그림·그리기 호출을 덮지 않게).
+func _calm(spawner: Node, hp: Node) -> void:
+	for e in spawner.get_children():
+		if e is Enemy:
+			e.queue_free()
+	hp.current = 99999
