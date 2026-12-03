@@ -126,6 +126,8 @@ var _batch := InkBatch.new()
 
 
 func _draw() -> void:
+	if _blade_from.size() != data.patches.size() + 1:
+		_cache_blades()
 	var view := host.view_rect().grow(200.0) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
 	var hero := host.player.global_position if host and host.player else Vector2.INF
 	for i in data.patches.size():
@@ -134,14 +136,38 @@ func _draw() -> void:
 		if not view.intersects(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)):
 			continue
 		_batch.blob(c, r, Color(data.grass_color, 0.22), i, 0.18, 0.62)
-		var n := int(data.blades_per_100 * r / 100.0 * r / 100.0 * 3.0)
 		var stir := 1.0 if hero.distance_to(c) <= r + 30.0 else 0.25
+		var speed := 3.0 + stir * 4.0
+		var amp := 3.0 + 7.0 * stir
+		for j in range(_blade_from[i], _blade_from[i + 1]):  # 뿌리·높이·색은 미리 계산해 둔 값, 흔들림만 그릴 때
+			var k := _blade_k[j]
+			var base := _blade_base[j]
+			var tip := _blade_tip[j]
+			tip.x += sin(_t * speed + k) * amp
+			_batch.stroke(base, base + tip, 7.0, data.grass_light if k % 3 == 0 else data.grass_color)
+	_batch.flush(self)  # 한 번에 (InkBatch: 풀잎마다 그리기 호출이던 것)
+
+
+## 풀잎마다 뿌리 자리·흔들림 뺀 끝 자리 (덩이 번호·풀잎 번호로만 정해진다; 그릴 때마다 sqrt·sin·cos를 다시 하던 것, 값 그대로).
+var _blade_from := PackedInt32Array()
+var _blade_k := PackedInt32Array()
+var _blade_base := PackedVector2Array()
+var _blade_tip := PackedVector2Array()
+
+
+func _cache_blades() -> void:
+	_blade_from = PackedInt32Array([0])
+	_blade_k.clear()
+	_blade_base.clear()
+	_blade_tip.clear()
+	for i in data.patches.size():
+		var c := Vector2(data.patches[i].x, data.patches[i].y)
+		var r := data.patches[i].z
+		var n := int(data.blades_per_100 * r / 100.0 * r / 100.0 * 3.0)
 		for k in n:
 			var a := k * 2.39996 + i
 			var d := sqrt(float(k) / n) * r * 0.92
-			var base := c + Vector2(cos(a) * d, sin(a) * d * 0.62)
-			var sway := sin(_t * (3.0 + stir * 4.0) + k) * (3.0 + 7.0 * stir)
-			var h := 38.0 + 22.0 * absf(sin(k * 1.7 + i))
-			var col := data.grass_light if k % 3 == 0 else data.grass_color
-			_batch.stroke(base, base + Vector2(sway + sin(k * 3.1) * 8.0, -h), 7.0, col)
-	_batch.flush(self)  # 한 번에 (InkBatch: 풀잎마다 그리기 호출이던 것)
+			_blade_k.append(k)
+			_blade_base.append(c + Vector2(cos(a) * d, sin(a) * d * 0.62))
+			_blade_tip.append(Vector2(sin(k * 3.1) * 8.0, -(38.0 + 22.0 * absf(sin(k * 1.7 + i)))))
+		_blade_from.append(_blade_k.size())
