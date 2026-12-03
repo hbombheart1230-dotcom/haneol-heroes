@@ -235,11 +235,15 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			if last_strike >= 0.0:
 				res["gaps"].append(snappedf(t - last_strike, 0.01))
 				res["gaps_free"].append(snappedf(t - last_strike - stun_gap, 0.01))
+				if t - last_strike - stun_gap > 6.0:  # 탐침: 긴 간격의 상대
+					print("[stall-probe] t %.1f gap %.2f free %.2f rb %s aim %s boss %s dist %.0f trig %.0f state-prev %d" % [t, t - last_strike, t - last_strike - stun_gap, rb.data.id, aim.data.id if is_instance_valid(aim) else "-", boss.data.id, player.global_position.distance_to(rb.global_position), rb.attack.data.trigger_range, boss_state])
 		if st == EnemyAttack.State.RECOVER and boss_state == EnemyAttack.State.WINDUP:
 			last_strike = t
 			stun_gap = 0.0
 			res["strikes"].append(rb.attack.data.kind)
 			res["struck"].append(rb.attack.data)
+		if int(t * 2.0) != int((t - DT) * 2.0) and OS.get_environment("HH_STALL_TRACE") == "1":  # 탐침: 0.5초마다
+			print("[stall-trace] t %.1f rb %s st %d dist %.0f trig %.0f stun %s since %.1f" % [t, rb.data.id, st, player.global_position.distance_to(rb.global_position), rb.attack.data.trigger_range if rb.attack else -1.0, rb.is_stunned(), t - last_strike])
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
 		if rb.is_stunned():
