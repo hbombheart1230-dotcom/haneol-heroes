@@ -8,6 +8,9 @@ var tier: HeroFlinchTier
 ## 밀리는 쪽 (맞은 곳의 반대, 단위 벡터).
 var dir: Vector2 = Vector2.ZERO
 var t: float = INF
+## 밀림: 영웅 공격 반동(Player.apply_recoil)과 따로 더하는 칸 (휘두를 때 반동이 밀림을 지우지 않게). PlayerMove.step이 더한다.
+var knock_vel: Vector2 = Vector2.ZERO
+var knock_left: float = 0.0
 
 
 func _init(d: HeroFlinchData = null) -> void:
@@ -24,6 +27,21 @@ func start(amount: int, max_hp: int, push: Vector2) -> HeroFlinchTier:
 	dir = push.normalized() if push != Vector2.ZERO else Vector2.DOWN
 	t = 0.0
 	return tier
+
+
+## 이번 틱 밀림 속도 (PlayerMove.step, 걷기에 더함).
+func knock_step(delta: float) -> Vector2:
+	if knock_left <= 0.0 or delta <= 0.0:
+		return Vector2.ZERO
+	var v := knock_vel * (minf(delta, knock_left) / delta)
+	knock_left = maxf(knock_left - delta, 0.0)
+	return v
+
+
+## 밀림을 지운다: 적 제어(끌기·밀치기·묶기)가 걸렸을 때 (EnemyActions.control)·멈출 때 (Player.halt).
+func stop_knock() -> void:
+	knock_left = 0.0
+	knock_vel = Vector2.ZERO
 
 
 func tick(delta: float) -> void:
@@ -85,15 +103,17 @@ static func push_dir(at: Vector2, from: Vector2, enemies: Array, facing: Vector2
 	return -facing.normalized() if facing != Vector2.ZERO else Vector2.DOWN
 
 
-## 맞은 순간 (PlayerHurt.take): 자세 시작 + 밀림 (끌리는 중·내닫는 중에는 빼고) + 타격음 + 큰 한 방 먹 방울.
+## 맞은 순간 (PlayerHurt.take): 자세 시작 + 밀림 (끌리는 중·내닫는 중에는 빼고, 이 맞음이 건 제어가 있으면 control이 지운다) + 타격음 + 큰 한 방 먹 방울.
 static func react(p: Player, amount: int, from: Vector2) -> void:
 	var f := p.flinch
-	var enemies: Array = p.get_tree().get_nodes_in_group(Enemy.GROUP) if p.is_inside_tree() and not from.is_finite() else []
+	var known := from.is_finite() and from.distance_squared_to(p.global_position) > 1.0  # 내려찍기 한가운데면 모름
+	var enemies: Array = p.get_tree().get_nodes_in_group(Enemy.GROUP) if p.is_inside_tree() and not known else []
 	var tr := f.start(amount, p.health.max if p.health else 0, push_dir(p.global_position, from, enemies, p.facing, f.data.source_radius))
 	if tr == null:
 		return
 	if tr.knock_px > 0.0 and not p.cc_guard.pulling() and not p.is_dashing() and not p.is_dead():
-		p.apply_recoil(f.dir * tr.knock_px, tr.knock_time)
+		f.knock_left = maxf(tr.knock_time, 0.001)
+		f.knock_vel = f.dir * tr.knock_px / f.knock_left
 	var fb := Feedback.instance
 	if fb == null:
 		return

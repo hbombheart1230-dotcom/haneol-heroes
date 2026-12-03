@@ -52,12 +52,15 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	var dir := to_me.normalized() if to_me.length_squared() > 0.01 else Vector2.UP
 	if d.kind == EnemyAttackData.Kind.PULL and d.pull_distance > 0.0:
 		var dist := minf(d.pull_distance, maxf(to_me.length() - e.body_radius - p.body_radius, 0.0))
-		p.apply_control(e, dir * dist, d.pull_time)
+		if p.apply_control(e, dir * dist, d.pull_time):
+			p.flinch.stop_knock()  # 맞아 밀림이 끌기를 깎지 않게 (끌기가 이긴다)
 	elif d.push_distance > 0.0:
 		if p.apply_control(e, -dir * d.push_distance, d.pull_time):
+			p.flinch.stop_knock()  # 밀치기 거리 그대로 (더 밀려 벽에 박히지 않게)
 			BossBinds.wall_slam(e, d, p)  # 만주 밀어내기: 벽에 꽝 → 묶임
 	if d.root_time > 0.0:  # 쇠사슬 올가미: 걷기만 멈춤, 내닫기로 풀림
 		p.cc_guard.root(e, d.root_time, Feedback.feel_data().cc_guard_time)
+		p.flinch.stop_knock()
 
 
 ## 예고 자리(target_point)에 적을 세운다 (깃발 꽂기). 같은 적이 spawn_cap 이상 살아 있으면 세우지 않는다.

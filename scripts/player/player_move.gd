@@ -24,6 +24,7 @@ static func step(p: Player, delta: float) -> Vector2:
 	if p._recoil_left > 0.0:
 		v_move += p._recoil_vel * (minf(delta, p._recoil_left) / delta if delta > 0.0 else 0.0)
 		p._recoil_left = maxf(p._recoil_left - delta, 0.0)
+	v_move += p.flinch.knock_step(delta)  # 맞아 밀림 (HeroFlinch, 반동과 따로)
 	v_move += p.cc_guard.pull_step(delta)  # 혀 끌기·밀치기
 	if p._glide_left > 0.0:
 		v_move += p._glide_vel * (p._glide_left / p.dash_glide_time)

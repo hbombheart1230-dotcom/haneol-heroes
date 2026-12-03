@@ -84,5 +84,5 @@ static func _flinch(v: PlayerView, delta: float) -> void:
 	if f.pose_k() <= 0.0:
 		return
 	v._sprite.rotation += f.tilt()
-	v._sprite.position += f.offset()
+	v._sprite.position = v._sprite.position.rotated(f.tilt()) + f.offset()  # 발(원점)을 축으로 (MoveBody와 같이)
 	v._sprite.scale *= f.squash()

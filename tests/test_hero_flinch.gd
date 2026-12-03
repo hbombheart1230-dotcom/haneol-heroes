@@ -41,8 +41,8 @@ func test_push_dir_away_from_source() -> void:
 
 func test_hit_knocks_back_without_locking_input() -> void:
 	assert_bool(player.apply_hit(5, &"attack", player.global_position + Vector2(-40, 0))).is_true()
-	assert_float(player._recoil_left).is_greater(0.0)
-	assert_float(player._recoil_vel.x).is_greater(0.0)  # 맞은 곳 반대 (오른쪽)으로
+	assert_float(player.flinch.knock_left).is_greater(0.0)
+	assert_float(player.flinch.knock_vel.x).is_greater(0.0)  # 맞은 곳 반대 (오른쪽)으로
 	assert_bool(player.walk_locked).is_false()
 	player.set_move_input(Vector2.LEFT)
 	var v := player.compute_velocity(1.0 / 60.0)
@@ -52,12 +52,12 @@ func test_hit_knocks_back_without_locking_input() -> void:
 
 func test_big_hit_is_bigger() -> void:
 	player.apply_hit(5, &"attack", Vector2(-40, 0))
-	var small_v := player._recoil_vel.length() * player._recoil_left
+	var small_v := player.flinch.knock_vel.length() * player.flinch.knock_left
 	var small_tilt := absf(player.flinch.tilt())
 	player._hurt_cd = 0.0
 	player.apply_hit(30, &"attack", Vector2(-40, 0))
 	assert_bool(player.flinch.is_big()).is_true()
-	assert_float(player._recoil_vel.length() * player._recoil_left).is_greater(small_v * 2.0)
+	assert_float(player.flinch.knock_vel.length() * player.flinch.knock_left).is_greater(small_v * 2.0)
 	assert_float(absf(player.flinch.tilt())).is_greater(small_tilt)
 
 
@@ -77,5 +77,34 @@ func test_pose_and_flash_fade() -> void:
 func test_no_knock_while_pulled() -> void:
 	player.cc_guard.pull(Vector2(100, 0), 0.3)
 	player.apply_hit(30, &"attack", Vector2(-40, 0))
-	assert_float(player._recoil_left).is_equal(0.0)
+	assert_float(player.flinch.knock_left).is_equal(0.0)
 	assert_float(player.flinch.pose_k()).is_greater(0.0)  # 자세는 그대로
+
+
+func test_own_recoil_does_not_erase_knock() -> void:
+	player.apply_hit(30, &"attack", Vector2(-40, 0))
+	player.apply_recoil(Vector2(-20, 0), 0.1)  # 영웅 휘두름 반동
+	assert_float(player.flinch.knock_left).is_greater(0.0)
+	player.halt()
+	assert_float(player.flinch.knock_left).is_equal(0.0)
+
+
+## 끌기 공격: 맞음(apply_hit)이 밀림을 걸어도 바로 뒤 제어(EnemyActions.control)가 지워 끌기만 남는다.
+func test_pull_hit_cancels_knock() -> void:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e: Enemy = sp.spawn_at(preload("res://data/enemies/waegun_gunner.tres"), Vector2(300, 0))
+	e.set_physics_process(false)
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.PULL
+	d.pull_distance = 200.0
+	d.pull_time = 0.3
+	player.apply_hit(30, &"attack", e.global_position)
+	assert_float(player.flinch.knock_left).is_greater(0.0)
+	EnemyActions.control(e, d, player)
+	assert_float(player.flinch.knock_left).is_equal(0.0)
+	assert_bool(player.cc_guard.pulling()).is_true()
