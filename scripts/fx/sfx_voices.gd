@@ -8,6 +8,10 @@ extends RefCounted
 var kinds: Array[StringName] = []
 var prios: Array[int] = []
 var starts: Array[float] = []
+## 이번 프레임에 새로 시작한 소리 (admit·note): 프레임 번호, 합, 종류별.
+var _frame := -1
+var _frame_total := 0
+var _frame_kinds := {}
 
 
 func _init(count: int) -> void:
@@ -18,6 +22,25 @@ func _init(count: int) -> void:
 		kinds[i] = &""
 		prios[i] = 0
 		starts[i] = -INF
+
+
+## 이 프레임에 kind를 하나 더 시작해도 되나 (상한 0 = 없음). prio가 keep_prio 이상이면 늘 된다.
+func admit(kind: StringName, prio: int, frame: int, max_same: int, max_total: int, keep_prio: int) -> bool:
+	if frame != _frame:
+		_frame = frame
+		_frame_total = 0
+		_frame_kinds.clear()
+	if prio >= keep_prio:
+		return true
+	if max_total > 0 and _frame_total >= max_total:
+		return false
+	return max_same <= 0 or int(_frame_kinds.get(kind, 0)) < max_same
+
+
+## 시작한 소리를 이번 프레임 수에 넣는다 (admit 뒤, 재생기를 잡았을 때).
+func note(kind: StringName) -> void:
+	_frame_total += 1
+	_frame_kinds[kind] = int(_frame_kinds.get(kind, 0)) + 1
 
 
 ## playing[i]: i번 재생기가 지금 울리는 중인지. 반환: 쓸 재생기 번호 (-1이면 내지 않음).
