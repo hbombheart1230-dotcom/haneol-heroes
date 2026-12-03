@@ -216,6 +216,8 @@ func _strike() -> void:
 		player.register_evade()
 		return
 	hit = player.apply_hit(damage)
+	if data.pull_to_line > 0.0:  # 그림 폭 접기 (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
+		BossFold.pull(self)
 
 
 func _draw() -> void:

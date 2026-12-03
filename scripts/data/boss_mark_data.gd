@@ -28,3 +28,8 @@ enum Place { AROUND, ACROSS, FLANKS }
 @export var flank_gap: float = 0.0
 ## 주 공격이 친 뒤 이만큼(초) 늦게 터진다 (0 = 같이). 빠질 길 막기는 0.15: 주 공격을 내닫기 무적으로 넘긴 뒤 옆 띠에 내려앉으면 맞는다.
 @export var strike_delay: float = 0.0
+@export_group("그림 폭 접기 (BossFold, 묵포도도)")
+## 0보다 크면 띠(BAND)가 칠 때 띠 안 영웅을 띠 가운데 선 쪽으로 이만큼(px)까지 끌어온다 (제어: 버팀 CcGuard 규칙 그대로, 내닫기 중이면 회피).
+@export var pull_to_line: float = 0.0
+## 끌려가는 시간(초).
+@export var fold_time: float = 0.2
