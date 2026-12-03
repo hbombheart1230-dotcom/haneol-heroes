@@ -194,6 +194,13 @@ func test_walk_signals_from_the_hero_reach_the_tip_in_a_real_run() -> void:
 	await get_tree().process_frame
 	var tip: FirstTimeTip = FirstTimeTip.instance
 	assert_object(tip).is_not_null()
+	# 두 띠는 화면 전체 크기여야 한다 (0이면 안내 글이 왼쪽 맨 위에 잘려 나온다)
+	var hud := tip.get_parent() as Control
+	assert_float(hud.size.x).is_greater(0.0)
+	assert_vector(tip.size).is_equal(hud.size)
+	var banners := hud.get_children().filter(func(c: Node) -> bool: return c is SynergyBanner)
+	assert_int(banners.size()).is_equal(1)
+	assert_vector((banners[0] as SynergyBanner).size).is_equal(hud.size)
 	var sc := main.player.get_node("SkillCaster") as SkillCaster
 	sc.dash_auto.walk.filled.emit()
 	await get_tree().process_frame
