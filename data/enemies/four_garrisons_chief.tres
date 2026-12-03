@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/four_garrisons_hound.tres" id="6_hound"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
@@ -224,11 +223,44 @@ follow_up = SubResource("F_whirl_charge_cut")
 follow_gap = 0.4
 draw_tags = PackedStringArray("summon")
 
+[sub_resource type="Resource" id="F_far"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+
+[sub_resource type="Resource" id="F_far_cut"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+follow_up = SubResource("F_cut")
+follow_gap = 0.35
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds_slam"), SubResource("F_whirl_charge")])
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
+patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds_slam"), SubResource("F_whirl_charge"), SubResource("F_far")])
 invuln_time = 1.8
 seal_label = "몰아라!"
 stagger_gauge_mult = 1.5
@@ -237,9 +269,8 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("F_whirl_charge_cut"), SubResource("F_bow_a"), SubResource("F_hounds_slam"), SubResource("F_cut"), SubResource("F_leap_slam")])
+patterns = Array[ExtResource("2_attack")]([SubResource("F_whirl_charge_cut"), SubResource("F_bow_a"), SubResource("F_hounds_slam"), SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_far_cut")])
 cooldown_mult = 0.75
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
 invuln_time = 1.8
 seal_label = "치고 빠져라!"
 stagger_gauge_mult = 1.5
@@ -249,7 +280,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.15
-patterns = Array[ExtResource("2_attack")]([SubResource("F_hounds_hell"), SubResource("F_bow_a"), SubResource("F_cut"), SubResource("F_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("F_hounds_hell"), SubResource("F_bow_a"), SubResource("F_cut"), SubResource("F_charge"), SubResource("F_far_cut")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "온 부락이 나선다!"
@@ -291,7 +322,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds"), SubResource("F_whirl")])
+patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds"), SubResource("F_whirl"), SubResource("F_far")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {

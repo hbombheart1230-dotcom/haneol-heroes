@@ -214,11 +214,44 @@ follow_up = SubResource("T_snare_hell")
 follow_gap = 0.4
 draw_tags = PackedStringArray("summon")
 
+[sub_resource type="Resource" id="T_far"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"charge"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+
+[sub_resource type="Resource" id="T_far_cut"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"charge"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+follow_up = SubResource("T_sweep")
+follow_gap = 0.35
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("T_slam"), SubResource("T_sweep_charge"), SubResource("T_charge"), SubResource("T_ambush"), SubResource("T_snare"), SubResource("T_jar")])
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
+patterns = Array[ExtResource("2_attack")]([SubResource("T_slam"), SubResource("T_sweep_charge"), SubResource("T_charge"), SubResource("T_ambush"), SubResource("T_snare"), SubResource("T_jar"), SubResource("T_far")])
 invuln_time = 1.8
 seal_label = "불을 질러라!"
 stagger_gauge_mult = 1.5
@@ -227,9 +260,8 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("T_ambush3"), SubResource("T_jar_charge"), SubResource("T_snare"), SubResource("T_sweep_charge"), SubResource("T_slam")])
+patterns = Array[ExtResource("2_attack")]([SubResource("T_ambush3"), SubResource("T_jar_charge"), SubResource("T_snare"), SubResource("T_sweep_charge"), SubResource("T_slam"), SubResource("T_far_cut")])
 cooldown_mult = 0.75
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
 invuln_time = 1.8
 seal_label = "숲으로 끌어들여라!"
 stagger_gauge_mult = 1.5
@@ -239,7 +271,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.15
-patterns = Array[ExtResource("2_attack")]([SubResource("T_ambush_hell"), SubResource("T_jar_charge"), SubResource("T_sweep_charge"), SubResource("T_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("T_ambush_hell"), SubResource("T_jar_charge"), SubResource("T_sweep_charge"), SubResource("T_charge"), SubResource("T_far_cut")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "비바람 속으로!"
@@ -283,7 +315,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("T_slam"), SubResource("T_sweep"), SubResource("T_charge"), SubResource("T_ambush"), SubResource("T_snare")])
+patterns = Array[ExtResource("2_attack")]([SubResource("T_slam"), SubResource("T_sweep"), SubResource("T_charge"), SubResource("T_ambush"), SubResource("T_snare"), SubResource("T_far")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {
