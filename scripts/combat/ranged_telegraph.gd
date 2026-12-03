@@ -71,20 +71,59 @@ static func _line(b: InkBatch, d: RangedTelegraphData, seed: float, gaps: float,
 	var span := pitch * MAX_SEGS
 	var dir := (z - a) / len
 	var nrm := dir.orthogonal()
-	var cols := PackedColorArray([col, col, col, col])
+	# 사수 여럿이면 여기가 프레임당 수 ms: 마디마다 배열을 새로 만들지 않고 획 하나치를 한 번에 채우고,
+	# 이어지는 마디의 굵기는 앞 마디 끝 것을 그대로 쓴다 (그림은 같다).
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	pts.resize(n * 4)
+	uvs.resize(n * 4)
+	idx.resize(n * 6)
+	var wide := w * d.brush_width_mult
+	var base := b.points.size()
+	var q := 0
+	var h1 := 0.0
+	var h1_of := -1  # h1이 어느 마디 끝(번호)의 값인지
 	for j in n:
 		if gaps > 0.0 and TelegraphPaint._wave(j, seed + 31.0, 0.33) < gaps:
 			continue
 		var s0 := j * pitch
 		var s1 := minf((j + 1) * pitch, len)
-		var h0 := _half(w * d.brush_width_mult, s0 / len, j, seed, st)
-		var h1 := _half(w * d.brush_width_mult, s1 / len, j + 1, seed, st)
+		var h0 := h1 if h1_of == j else _half(wide, s0 / len, j, seed, st)
+		h1 = _half(wide, s1 / len, j + 1, seed, st)
+		h1_of = j + 1
 		var p0 := a + dir * s0
 		var p1 := a + dir * s1
 		var u0 := s0 / span
 		var u1 := s1 / span
-		b.tex_quad(PackedVector2Array([p0 - nrm * h0, p1 - nrm * h1, p1 + nrm * h1, p0 + nrm * h0]), cols,
-			PackedVector2Array([Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, 1), Vector2(u0, 1)]))
+		var v := q * 4
+		pts[v] = p0 - nrm * h0
+		pts[v + 1] = p1 - nrm * h1
+		pts[v + 2] = p1 + nrm * h1
+		pts[v + 3] = p0 + nrm * h0
+		uvs[v] = Vector2(u0, 0)
+		uvs[v + 1] = Vector2(u1, 0)
+		uvs[v + 2] = Vector2(u1, 1)
+		uvs[v + 3] = Vector2(u0, 1)
+		var t := q * 6
+		var f := base + v
+		idx[t] = f
+		idx[t + 1] = f + 1
+		idx[t + 2] = f + 2
+		idx[t + 3] = f
+		idx[t + 4] = f + 2
+		idx[t + 5] = f + 3
+		q += 1
+	pts.resize(q * 4)
+	uvs.resize(q * 4)
+	idx.resize(q * 6)
+	var cols := PackedColorArray()
+	cols.resize(q * 4)
+	cols.fill(col)
+	b.points.append_array(pts)
+	b.uvs.append_array(uvs)
+	b.colors.append_array(cols)
+	b.indices.append_array(idx)
 
 
 ## 마디 굵기의 반: 붓을 대고 떼는 끝은 가늘게, 가운데는 출렁 (TelegraphPaint._ribbon과 같은 식).
