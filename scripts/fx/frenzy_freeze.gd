@@ -27,12 +27,17 @@ var _shown: Array = []
 
 ## 광폭 외침 시작 (BossFrenzy._roar): 게임 장면이고 아직 멈춰 있지 않으면 멈춤 연출. 걸었으면 그 노드.
 static func start(e: Enemy, d: BossFrenzyData) -> FrenzyFreeze:
-	if EnemyAttack.clock.is_valid() or GameTime.clock.is_valid():  # 시뮬·시험 시계
+	if sim_clock():
 		return null
 	var fb := Feedback.instance
 	if fb == null or not is_instance_valid(fb) or not fb.is_inside_tree():
 		return null
 	return begin(e, d, fb.get_parent(), fb.camera)
+
+
+## 시뮬·시험 시계가 걸려 있나 (판 시각으로 도는 판에는 실제 멈춤을 걸지 않는다).
+static func sim_clock() -> bool:
+	return EnemyAttack.clock.is_valid() or GameTime.clock.is_valid()
 
 
 ## 멈춤을 건다 (start의 거름 없이 — 시험이 직접 부른다). parent가 사라지면(판 다시 시작) 연출도 같이 사라진다.
@@ -121,7 +126,7 @@ static func screen_open(tree: SceneTree) -> bool:
 	return false
 
 
-## 풀기: 그림·카메라를 되돌리고 판을 다시 돌린 뒤 쉬는 적은 resume_guard초 새 공격을 시작하지 않는다.
+## 풀기: 그림·카메라를 되돌리고 판을 다시 돌린 뒤 손 입력을 비우고, 적은 resume_guard초 새 공격을 시작하지 않는다.
 func finish() -> void:
 	if _done:
 		return
@@ -130,9 +135,10 @@ func finish() -> void:
 	if is_inside_tree():
 		var tree := get_tree()
 		tree.paused = false
+		tree.call_group(TouchController.GROUP, &"cancel_all")  # 멈춘 동안 뗀 손가락은 안 들어왔다: 옛 이동·누름을 버린다 (설정 화면 닫힘과 같게, 독립 검토)
 		for n in tree.get_nodes_in_group(Enemy.GROUP):
 			var en := n as Enemy
-			if en and en.attack and en.attack.state == EnemyAttack.State.READY:
+			if en and en.attack:  # 쉬는 적도 회복 중(이어치기 사이)인 적도: 풀린 뒤 resume_guard초 안엔 새 공격을 시작하지 않는다 (독립 검토)
 				en.attack.hold(data.resume_guard)
 	if current == self:
 		current = null

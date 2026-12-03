@@ -78,7 +78,13 @@ func test_freeze_pauses_zooms_then_resumes_with_guard() -> void:
 	f._process(d.freeze_time * 0.5)
 	assert_bool(get_tree().paused).is_true()
 	e.attack.hold_left = 0.0
+	var tc: TouchController = auto_free(TouchController.new())
+	tc.player = player
+	add_child(tc)
+	tc.set_physics_process(false)
+	player.set_move_input(Vector2.RIGHT)  # 멈추기 전부터 밀던 엄지 (멈춘 동안 뗀 것은 안 들어온다)
 	f._process(d.freeze_time * 0.6)
+	assert_vector(player.move_input).is_equal(Vector2.ZERO)  # 풀리며 손 입력을 비운다
 	assert_bool(get_tree().paused).is_false()
 	assert_float(cam.zoom.x).is_equal_approx(1.0, 0.001)  # 원래 시야
 	assert_vector(cam.offset).is_equal(Vector2.ZERO)
@@ -109,7 +115,11 @@ func test_no_freeze_when_already_paused_or_in_sim() -> void:
 	get_tree().paused = true
 	assert_object(FrenzyFreeze.begin(e, _short(), self, cam)).is_null()
 	get_tree().paused = false
+	assert_bool(FrenzyFreeze.sim_clock()).is_false()
 	EnemyAttack.clock = func() -> float: return 0.0
-	assert_object(FrenzyFreeze.start(e, _short())).is_null()  # 시뮬 시계: 걸지 않는다
+	assert_bool(FrenzyFreeze.sim_clock()).is_true()  # 시뮬 시계: start가 걸지 않는다
 	EnemyAttack.clock = Callable()
+	GameTime.clock = func() -> int: return 0
+	assert_bool(FrenzyFreeze.sim_clock()).is_true()
+	GameTime.clock = Callable()
 	assert_bool(get_tree().paused).is_false()
