@@ -36,9 +36,26 @@ class CasterTicker extends Node:
 		caster.queue_redraw()
 
 
-## 묶음 (감싼 스크립트가 덮는다): stage, seeds, miss, speed. 빈 칸은 env·기본값.
+## 묶음 (감싼 스크립트가 덮는다): stage, difficulty, learned, portrait, seeds, miss, speed. 빈 칸은 env (아래 _env_plan).
 func plan() -> Dictionary:
-	return {}
+	return _env_plan()
+
+
+## 환경으로 묶음 (클라우드 hh_env, 쉼표 대신 _): HH_AP_STAGE, HH_AP_DIFFICULTY (normal·hard·hell), HH_AP_LEARNED=1, HH_AP_PORTRAIT=1,
+## HH_AP_SEEDS, HH_AP_SEED_BASE + HH_AP_SEED_N (base + 7k), HH_AP_MISS, HH_AP_SPEED.
+func _env_plan() -> Dictionary:
+	var d := {}
+	if OS.get_environment("HH_AP_DIFFICULTY") != "":
+		d["difficulty"] = OS.get_environment("HH_AP_DIFFICULTY")
+	if OS.get_environment("HH_AP_LEARNED") != "":
+		d["learned"] = OS.get_environment("HH_AP_LEARNED") == "1"
+	if OS.get_environment("HH_AP_PORTRAIT") == "1":
+		d["portrait"] = true
+	if OS.get_environment("HH_AP_SEED_BASE") != "":
+		var base := int(OS.get_environment("HH_AP_SEED_BASE"))
+		var n := int(OS.get_environment("HH_AP_SEED_N")) if OS.get_environment("HH_AP_SEED_N") != "" else 12
+		d["seeds"] = range(n).map(func(k: int) -> int: return base + 7 * k)
+	return d
 
 
 func _initialize() -> void:
@@ -47,6 +64,8 @@ func _initialize() -> void:
 	_stage = str(pl.get("stage", OS.get_environment("HH_AP_STAGE") if OS.get_environment("HH_AP_STAGE") != "" else _stage))
 	if OS.get_environment("HH_AP_LIMIT") != "":
 		_limit = float(OS.get_environment("HH_AP_LIMIT"))
+	if bool(pl.get("portrait", false)):
+		root.size = Vector2i(720, 1280)  # 세로 폰 (headless 기본 창은 정사각이라 보이는 세계가 587×587 — 폰은 330×587)
 	Engine.physics_ticks_per_second = 60 * K
 	Engine.max_physics_steps_per_frame = 8 * K
 	Engine.max_fps = 0
@@ -75,20 +94,33 @@ func _run() -> void:
 	var seeds: Array = plan().get("seeds", _list("HH_AP_SEEDS", [11, 23, 37]))
 	var misses: Array = plan().get("miss", _list("HH_AP_MISS", [0.0, 0.2]))
 	var st := load("res://data/stages/%s.tres" % _stage) as StageTheme
-	var hero := StageSim.hero_of(st)
-	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
-		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
-	for m in misses:
-		for s in seeds:
-			var t0 := Time.get_ticks_msec()
-			var r: Dictionary = await _one(st, hero, int(s), float(m))
-			print(VsTally.line("game", _stage, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	var picks := str(plan().get("hero", OS.get_environment("HH_AP_HERO"))).split("-", false)  # HH_AP_HERO = 영웅 id, 여럿이면 - 로 (빈 칸 = 전장 주인)
+	for pick in (picks if not picks.is_empty() else PackedStringArray([""])):
+		await _hero_runs(st, StageSim.hero_of(st, pick), seeds, misses)
 	print("[vs-game] done")
 	if current_scene:  # 장면을 먼저 내리고 끝낸다 (그대로 quit하면 끝날 때 double free로 종료 코드가 0이 아님)
 		current_scene.queue_free()
 	_clocks()
 	await _wait(5)
 	quit(0)
+
+
+func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
+	var lab := "%s/%s" % [_stage, hero.get_file().get_basename()]  # 줄의 전장 칸에 영웅도 (vs_compare가 칸별로 나눔)
+	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
+		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
+	for m in misses:
+		for s in seeds:
+			var t0 := Time.get_ticks_msec()
+			var r: Dictionary = await _one(st, hero, int(s), float(m))
+			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			var ty: VsTally = r.get("_tally")
+			if ty:
+				print(ty.hits_line("game", lab, float(m), int(s)))
+				print(ty.waves_line("game", lab, float(m), int(s)))
+				var dl := ty.death_line("game", lab, float(m), int(s))
+				if dl != "":
+					print(dl)
 
 
 func _settings(hero_path: String) -> void:
@@ -130,6 +162,11 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		r["result"] = "NOSTART"
 		return r
 	m.spawner.rng.seed = s
+	if bool(plan().get("portrait", false)):
+		root.size = Vector2i(720, 1280)  # 장면을 연 뒤에 (처음 _initialize에서 건 것은 headless 창이 정사각으로 되돌렸다 — 46833625400)
+		await _wait(2)
+	if s == int(plan().get("seeds", [s])[0]):
+		print("[vs-game] view half %s (세로 폰 330×587)" % str(SpawnPlace.view_half(m.spawner)))
 	var p: Player = m.player
 	var caster := p.get_node("SkillCaster") as SkillCaster
 	caster.set_physics_process(false)
@@ -143,7 +180,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		tc.process_mode = Node.PROCESS_MODE_DISABLED
 	var bot := StageSim.new(m)  # 판단만 빌린다 (setup 없이 게임 노드를 꽂는다)
 	bot.stage = st
-	var h: Array = StageSim.HEROES.get(st.hero_hint, StageSim.HEROES["순신"])
+	var h: Array = StageSim.hero_entry(st, hero_path.get_file().get_basename())
 	bot.use_hero(hero_path, h[1], h[2])
 	bot.player = p
 	bot.caster = caster
@@ -183,6 +220,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if r["result"] == "LOSE":
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
 	tally.write(r)
+	r["_tally"] = tally
 	GameTime.set_base(1.0)
 	return r
 
@@ -194,6 +232,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var dt := 1.0 / 60.0
 	bot._t = _wall_ms() / 1000.0  # 4번 제스처 시각 = 기술 틱 시각 (CasterTicker)
 	var list := bot.enemies()
+	var w: WaveRunner = m.spawner.waves
+	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
 	tally.tick(list, bot.player)
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
 		r["boss_at"] = snappedf(m.state.elapsed, 0.1)
