@@ -210,6 +210,6 @@ background_path = "res://assets/backgrounds/chochungdo.png"
 background_rect = Rect2(-933, -1400, 1867, 2800)
 prop_inset = 300.0
 walk_area = PackedVector2Array(-870, -1370, 870, -1370, 870, 1370, -870, 1370)
-map_blockers = PackedVector3Array(-714, -760, 55, -386, -990, 95, 955, -770, 200, -955, -65, 200, 610, 60, 40, 952, 75, 192, -742, 888, 165, -470, 1070, 40, -925, 1160, 117, 961, 1150, 216, 635, 1458, 186)
+map_blockers = PackedVector3Array(-714, -760, 55, -386, -990, 95, 934, -770, 179, -934, -65, 179, 610, 60, 40, 932, 75, 172, -742, 888, 165, -470, 1070, 40, -911, 1160, 103, 939, 1150, 194, 635, 1427, 155)
 solid_props = PackedStringArray("screen_cockscomb", "screen_cucumber", "screen_eggplant", "screen_poppy", "screen_watermelon", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")
