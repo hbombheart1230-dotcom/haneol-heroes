@@ -23,6 +23,7 @@ var _spent_frame: int = -1
 var _frame: int = 0
 var _t: float = 0.0
 var _pace := RedrawPace.new()
+var _still_key: Array = []
 
 
 func _init(d: GrassData) -> void:
@@ -68,9 +69,16 @@ func _physics_process(delta: float) -> void:
 	var view := p.get_node_or_null("PlayerView") as CanvasItem
 	if view:
 		view.modulate.a = data.hidden_alpha if state.hidden() else 1.0
-	# 풀잎 흔들림은 초당 20번. 화면이 크게 옮겨 간 때·숨고 나오는 순간은 바로
-	var moved := Vector2i(host.view_rect().position / 40.0)
-	if _pace.due(delta, [moved, state.hidden()]):
+	# 풀잎은 영웅이 곁에 있는 덩이만 흔들린다 (초당 20번). 곁에 없으면 멈춘 그림이라 화면이 옮겨 가거나
+	# 숨고 나오는 순간만 다시 그린다 (2026-12-03 사용자 '끊김 부르는 배경 움직임은 최소로')
+	var moved := Vector2i((host.view_rect().position / 40.0).floor())
+	var near := near_patch(p.global_position)
+	var key := [moved, state.hidden(), near]
+	if near >= 0:
+		if _pace.due(delta, key):
+			queue_redraw()
+	elif key != _still_key:
+		_still_key = key
 		queue_redraw()
 
 
@@ -136,9 +144,9 @@ func _draw() -> void:
 		if not view.intersects(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)):
 			continue
 		_batch.blob(c, r, Color(data.grass_color, 0.22), i, 0.18, 0.62)
-		var stir := 1.0 if hero.distance_to(c) <= r + 30.0 else 0.25
+		var stir := 1.0 if hero.distance_to(c) <= r + 30.0 else 0.0  # 곁에 없는 덩이는 멈춤 (예전 0.25: 살랑임)
 		var speed := 3.0 + stir * 4.0
-		var amp := 3.0 + 7.0 * stir
+		var amp := 10.0 * stir
 		for j in range(_blade_from[i], _blade_from[i + 1]):  # 뿌리·높이·색은 미리 계산해 둔 값, 흔들림만 그릴 때
 			var k := _blade_k[j]
 			var base := _blade_base[j]
@@ -171,3 +179,12 @@ func _cache_blades() -> void:
 			_blade_base.append(c + Vector2(cos(a) * d, sin(a) * d * 0.62))
 			_blade_tip.append(Vector2(sin(k * 3.1) * 8.0, -(38.0 + 22.0 * absf(sin(k * 1.7 + i)))))
 		_blade_from.append(_blade_k.size())
+
+
+## 영웅이 곁에 있는(덩이 반지름 + 30 안) 덩이 번호, 없으면 -1 (그 덩이만 풀잎이 흔들린다).
+func near_patch(hero: Vector2) -> int:
+	for i in data.patches.size():
+		var pt := data.patches[i]
+		if hero.distance_to(Vector2(pt.x, pt.y)) <= pt.z + 30.0:
+			return i
+	return -1

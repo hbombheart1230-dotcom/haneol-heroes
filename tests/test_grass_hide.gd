@@ -137,3 +137,12 @@ func test_cached_blades_match_the_old_formula() -> void:
 		var j := g._blade_from[i] + k
 		assert_vector(g._blade_base[j]).is_equal_approx(c + Vector2(cos(a) * dd, sin(a) * dd * 0.62), Vector2.ONE * 0.01)
 		assert_float(g._blade_tip[j].y).is_equal_approx(-(38.0 + 22.0 * absf(sin(k * 1.7 + i))), 0.01)
+
+
+## 곁에 있는 덩이만 흔들린다 (2026-12-03 배경 움직임 최소): 덩이 반지름 + 30 안이면 그 번호, 멀면 -1.
+func test_near_patch_is_only_the_one_beside_the_hero() -> void:
+	var g := _setup()
+	var pt := g.data.patches[0]
+	assert_int(g.near_patch(Vector2(pt.x, pt.y))).is_equal(0)
+	assert_int(g.near_patch(Vector2(pt.x, pt.y) + Vector2(pt.z + 29.0, 0))).is_equal(0)
+	assert_int(g.near_patch(Vector2(1e6, 1e6))).is_equal(-1)
