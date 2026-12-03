@@ -3,6 +3,10 @@ extends GdUnitTestSuite
 ## (BossFeelData.smarts_follow_2), 소환 (BossFrenzyData.mid_next_by_level, BossFeelData.phase_mids_by_mode). 모두 기본 꺼짐.
 
 
+## 물러나며 쏘기(hard_kite)를 붙인 쏘는 적 (거란 궁수는 제 뒷걸음 0.7이 이미 있음).
+const KITERS := ["jurchen_archer", "cc_grasshopper", "khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain"]
+
+
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
 
@@ -86,7 +90,13 @@ func test_shipped_defaults_are_off() -> void:
 		if d == null:
 			continue
 		for t in d.traits:
+			if t.kind == EnemyTraitData.Kind.KITE and KITERS.has(f.get_basename()):  # 원거리 견제 ④ (메인 2026-12-03): 쏘는 적에 어려움부터
+				assert_int(t.min_level).override_failure_message(f).is_greater_equal(2)
+				continue
 			assert_bool(t.kind in [EnemyTraitData.Kind.SYNC, EnemyTraitData.Kind.KITE, EnemyTraitData.Kind.SURROUND]).override_failure_message(f).is_false()
+	for id: String in KITERS:  # 붙인 곳은 빠짐없이
+		var k := (load("res://data/enemies/%s.tres" % id) as EnemyData).active_traits(2, 1).filter(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.KITE)
+		assert_int(k.size()).override_failure_message(id).is_equal(1)
 		if d.boss_feel:
 			assert_object(d.boss_feel.smarts_follow_2).override_failure_message(f).is_null()
 			assert_bool(d.boss_feel.phase_mids_by_mode.is_empty()).override_failure_message(f).is_true()
