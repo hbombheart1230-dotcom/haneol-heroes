@@ -55,7 +55,7 @@ func test_kurushima_normal_beside_hansan() -> void:
 				assert_bool(r["won"]).override_failure_message("%s did not win" % label).is_true()
 				assert_int(r["phase"]).is_equal(2)
 				assert_array(FightRhythm.problems(r, label, 9.0)).is_empty()
-				assert_int(r["max_minions"]).is_less_equal(BAL.MINION_CAP)
+				assert_int(r["max_minions"]).override_failure_message("%s minions %d" % [label, r["max_minions"]]).is_less_equal(BAL.MINION_CAP)
 				times.append(r["time"])
 				took += int(r["damage"])
 				stun = maxf(stun, FightRhythm.stun_ratio(r))
