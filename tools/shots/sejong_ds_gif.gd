@@ -3,8 +3,8 @@ extends SceneTree
 ## 전 = 원뿔 90 · 번짐 0, 후 = 원뿔 360 · 번짐 데이터 그대로. 적 무리 위쪽, 1.4초 평타 → 아래(적 반대쪽)로 내닫기.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/sejong_ds_gif.gd -- <출력 폴더> [시간 배율=0.3] [날 프레임 폴더]
 
-const CROP := Rect2i(0, 160, 720, 1120)
-const TILE := Vector2i(330, 513)
+const CROP := Rect2i(0, 200, 720, 900)
+const TILE := Vector2i(360, 450)
 const VARIANTS := ["before", "after"]
 const CLUMP := [Vector2(0, 0), Vector2(-55, 20), Vector2(55, 25), Vector2(-25, -45), Vector2(30, -50), Vector2(0, 55)]
 
@@ -63,7 +63,7 @@ func _run() -> void:
 		player.grant_invulnerability(9999.0)
 		for i in 30:
 			await physics_frame
-		var at := home + Vector2(0, -380)
+		var at := home + Vector2(-140, -300)
 		var st: StageTheme = load("res://data/stages/gyeongbokgung_1433.tres")
 		var d: EnemyData = st.waves.waves[0].enemies[0]
 		for off in CLUMP:
@@ -80,12 +80,16 @@ func _run() -> void:
 		var i := 0
 		var dashed := false
 		var peak := 0
+		var peak_atk := 0
 		while t < 2.6:
 			if not dashed and t >= 1.4:
 				dashed = true
-				player.request_dash(Vector2.DOWN)  # 적 무리 반대쪽으로
+				player.request_dash(Vector2(1, 1).normalized())  # 적 무리 반대쪽(오른쪽 아래)으로
 			await RenderingServer.frame_post_draw
-			peak = maxi(peak, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+			var dc := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+			peak = maxi(peak, dc)
+			if not dashed:
+				peak_atk = maxi(peak_atk, dc)  # 평타만 (번짐 몫)
 			var img := root.get_texture().get_image()
 			var vk := img.get_width() / 720.0
 			img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(
@@ -99,7 +103,7 @@ func _run() -> void:
 		for c in spawner.get_children():
 			if c is Enemy:
 				hurt += 400 - (c as Enemy).health.current
-		print("SJDS %s draw_peak=%d clump_damage=%d" % [v, peak, hurt])
+		print("SJDS %s draw_peak_attack=%d draw_peak_all=%d clump_damage=%d" % [v, peak_atk, peak, hurt])
 		times[v] = lines
 		for k in 90:
 			await process_frame
@@ -133,7 +137,7 @@ func _compose(raw: String, out: String, times: Dictionary) -> void:
 				img.blit_rect(f, Rect2i(Vector2i.ZERO, TILE), Vector2i(j * (TILE.x + 8), 0))
 		img.save_png("%s/cmp/f_%03d.png" % [out, i])
 		lines.append("%d" % t)
-		if t in [800, 1200, 1700, 2100] and rows.size() < 4:
+		if t in [600, 1000, 1640, 1920] and rows.size() < 4:
 			rows.append(img)
 		i += 1
 	FileAccess.open(out + "/cmp/times.txt", FileAccess.WRITE).store_string("\n".join(lines) + "\n")
