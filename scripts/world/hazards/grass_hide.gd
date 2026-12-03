@@ -36,6 +36,16 @@ func _ready() -> void:
 	queue_redraw()
 
 
+## 풀릴 때 (무대 장치를 새로 깔 때): 속아 있던 적의 겨냥을 영웅에게 돌린다. 남은 적이 풀린 미끼를 겨눈 채면
+## `target as Player`에서 출시 엔진이 죽는다 (2026-12-03 독립 검토: 닿는 길은 못 찾았지만 같은 꼴).
+func _exit_tree() -> void:
+	var p: Variant = host.player if host else null
+	for en in _fooled:
+		if is_instance_valid(en) and en.target == _decoy:
+			en.target = p if is_instance_valid(p) else null
+	_fooled.clear()
+
+
 func report() -> Dictionary:
 	return {"grass_hides": hides, "grass_lost_aims": lost_aims, "grass_ambushes": ambushes, "grass_ambush_damage": ambush_damage}
 

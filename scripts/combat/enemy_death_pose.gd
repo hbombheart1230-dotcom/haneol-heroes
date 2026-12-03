@@ -74,7 +74,7 @@ static func total_time(d: EnemyData) -> float:
 
 
 static func of(e: Enemy) -> EnemyDeathPose:
-	return e.get_meta(META) as EnemyDeathPose if e and is_instance_valid(e) and e.has_meta(META) else null
+	return MetaRef.live(e, META) as EnemyDeathPose
 
 
 ## 진행: 0 → 1 = 쓰러짐, 그 뒤 누워 있기, 사라짐 (순수 계산, 시험용).

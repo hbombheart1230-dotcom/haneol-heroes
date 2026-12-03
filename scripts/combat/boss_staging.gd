@@ -64,7 +64,10 @@ func group() -> Array:
 
 
 static func of(e: Enemy) -> BossStaging:
-	return e.get_meta(META) as BossStaging if e and is_instance_valid(e) and e.has_meta(META) else null  # get_meta(기본값)는 없으면 오류를 찍는다
+	if e == null or not is_instance_valid(e) or not e.has_meta(META):  # get_meta(기본값)는 없으면 오류를 찍는다
+		return null
+	var raw: Variant = e.get_meta(META)  # 스스로 사라진 뒤일 수 있다: 풀린 객체를 as로 바꾸면 출시 엔진이 죽는다
+	return raw if is_instance_valid(raw) else null
 
 
 ## 보스 처치 뒤 승리 (done). 연출이 있는 보스면 finale_time 뒤, 없으면 바로.

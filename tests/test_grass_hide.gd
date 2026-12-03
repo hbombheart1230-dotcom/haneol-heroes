@@ -116,3 +116,16 @@ func test_first_hit_after_leaving_is_an_ambush_and_only_once() -> void:
 	e.health.damage(20)
 	assert_int(e.health.current).is_equal(999 - 50)
 	assert_int(g.ambushes).is_equal(1)
+
+
+## 풀숲을 새로 깔며 풀릴 때: 속아 있던 적의 겨냥이 영웅에게 돌아온다 (풀린 미끼를 겨눈 채 남으면 출시 엔진이 죽는 꼴).
+func test_freed_grass_gives_the_aim_back() -> void:
+	var g := _setup()
+	var p := g.host.player
+	var far := _enemy(_grass_center() + Vector2(400, 0), p)
+	p.global_position = _grass_center()
+	g._physics_process(DT)
+	assert_object(far.target).is_not_same(p)
+	g.free()
+	assert_bool(is_instance_valid(far.target)).is_true()
+	assert_object(far.target).is_same(p)
