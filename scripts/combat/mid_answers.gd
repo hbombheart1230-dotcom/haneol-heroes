@@ -1,6 +1,6 @@
 class_name MidAnswers
 extends RefCounted
-## 노량 중간 우두머리 맞서기 (EnemyBehaviourData 노량 칸, noryang_mid_moves.md). 수치는 그대로 — 언제·어디를 치는지만.
+## 중간 우두머리 맞서기 (EnemyBehaviourData 노량·광개토 2·3장 칸, noryang_mid_moves.md·gwanggaeto_2_3_mid_moves.md). 수치는 그대로 — 언제·어디를 치는지만.
 ## 그림자 닌자 '물길 따라 던지기': 영웅이 줄 기술(counter_tags "line")을 쓰면 다음 공격 대신 그 줄을 따라 띠 (marks PATH).
 ## 무쇠 무사 '소용돌이 밟기': 영웅이 남긴 머무는 영역(counter_tags "linger") 안에 오래 있으면 그 자리 발 구르기.
 ## 다음 공격만 바꿔 두고 예고는 공격 자신이 건다 (모든 문을 거침). 끝나면 chain_restart로 묶음 처음, 끊기면 원래 공격으로. 판단은 순수 함수(want_*)로 나눠 시험에서 직접 부른다.
@@ -43,6 +43,28 @@ static func tick(e: Enemy, delta: float) -> void:
 		if want_stomp(t, now, beh, float(e.get_meta(NEXT_STOMP, 0.0)), ready(e.attack)) and swap(e, beh.zone_stomp, now):
 			e.set_meta(NEXT_STOMP, now + beh.zone_stomp_gap)
 			e.set_meta(IN_ZONE, 0.0)
+	if beh.pulled_answer:  # 요동 돌격 기병: 끌기에 든 뒤
+		_cue(e, beh.pulled_answer, HeroCues.pulled_at(e), now, beh.pulled_fresh, beh.pulled_gap, &"pulled")
+	if beh.big_answer:  # 신라 창 장: 큰 기술 쓴 뒤
+		_cue(e, beh.big_answer, HeroCues.big_at(p), now, beh.big_fresh, beh.big_gap, &"big")
+	if beh.ally_answer and now >= float(e.get_meta(&"mid_answer_ally_next", 0.0)) and ready(e.attack) 			and HeroCues.ally_present(e.get_tree()) and swap(e, beh.ally_answer, now):  # 요동 성벽 명궁: 동료가 있는 동안
+		e.set_meta(&"mid_answer_ally_next", now + beh.ally_gap)
+
+
+## 시각 계기(cue_at)에 답한다: 새 계기를 fresh초 안에 보면 쉬는 시간을 당기고 다음 공격을 d로 (gap초에 한 번).
+static func _cue(e: Enemy, d: EnemyAttackData, cue_at: float, now: float, fresh: float, gap: float, key: StringName) -> void:
+	var seen_k := StringName("mid_answer_%s_seen" % key)
+	var next_k := StringName("mid_answer_%s_next" % key)
+	if cue_at < 0.0 or cue_at <= float(e.get_meta(seen_k, -1.0)):
+		return
+	if now - cue_at > fresh or now < float(e.get_meta(next_k, 0.0)):
+		e.set_meta(seen_k, cue_at)
+		return
+	if e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining():
+		e.attack.hurry(READY_LEAD)
+	if ready(e.attack) and swap(e, d, now):
+		e.set_meta(seen_k, cue_at)
+		e.set_meta(next_k, now + gap)
 
 
 ## 다음 공격을 바꿀 수 있나: 준비 상태, 이어치기 중 아님, 쉬는 시간이 거의 끝 (READY_LEAD초 안). 예고는 공격 자신이
@@ -71,9 +93,9 @@ static func in_zone(e: Enemy) -> bool:
 	return false
 
 
-## 다음 공격을 d로 바꾼다 (묶음이 있는 적만: 끝나면 chain_restart로 처음으로). 바꾸기 전 공격은 메타에 둔다.
+## 다음 공격을 d로 바꾼다 (d는 chain_restart: 끝나면 묶음 처음, 묶음이 없으면 처음 공격으로). 바꾸기 전 공격은 메타에 둔다.
 static func swap(e: Enemy, d: EnemyAttackData, now: float) -> bool:
-	if e.attack.patterns.is_empty() or e.attack.data == d:
+	if e.attack.data == d or not d.chain_restart:  # 끝나면 묶음 처음(없으면 처음 공격)으로 돌아갈 수 있는 공격만
 		return false
 	e.set_meta(BEFORE, e.attack.data)
 	e.set_meta(SWAPPED_AT, now)
@@ -84,8 +106,10 @@ static func swap(e: Enemy, d: EnemyAttackData, now: float) -> bool:
 
 ## 바꾼 공격이 끊겼거나(기절·휘청 cancel은 data를 되돌리지 않는다) 오래 못 나갔으면 원래 공격으로 되돌린다.
 static func _restore_if_dropped(e: Enemy, beh: EnemyBehaviourData, now: float) -> void:
+	if beh == null:
+		beh = EnemyBehaviourData.new()  # 행동 칸 없는 적 (뿔나팔수): 깨우기 공격만 본다
 	var d := e.attack.data
-	if d == null or (d != beh.line_answer and d != beh.zone_stomp) or not e.has_meta(BEFORE):
+	if d == null or not e.has_meta(BEFORE) or not (d in [beh.line_answer, beh.zone_stomp, beh.pulled_answer, beh.ally_answer, beh.big_answer] 			or (e.data and e.data.aura and d == e.data.aura.wake_attack)):
 		return
 	if e.attack.state == EnemyAttack.State.WINDUP:
 		return

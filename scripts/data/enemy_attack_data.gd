@@ -53,6 +53,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var chain_restart: bool = false
 ## 켜면 예고 자리가 영웅이 아니라 제 발밑 (노량 무쇠 무사 '소용돌이 밟기', EnemyActions.on_windup이 예고 시작 때 옮긴다).
 @export var strike_at_self: bool = false
+## 1보다 작으면 예고 자리를 제 자리→영웅 사이 이 비율 자리로 (신라 궁수 장 나무 방패: 0.45 = 둘 사이). on_windup이 옮긴다.
+@export var aim_frac: float = 1.0
+## 1보다 작으면 이 공격이 칠 때 제 오라(aura) 안 아군의 남은 기절을 이 배율로 (요동 뿔나팔수 '깨우기', 피해 없음).
+@export var wake_stun_mult: float = 1.0
 
 @export_group("소리·이펙트 (타격감 2차 E1)")
 ## 예고 시작·타격(발사) 순간 소리 (SoundBank 종류). 비우면 EnemyAIData.attack_sfx의 종류별 기본값.

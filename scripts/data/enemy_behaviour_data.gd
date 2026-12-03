@@ -35,6 +35,20 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var zone_stomp: EnemyAttackData
 @export var zone_stomp_after: float = 0.3
 @export var zone_stomp_gap: float = 4.0
+@export_group("광개토 2·3장 맞서기 (MidAnswers)")
+## 요동 돌격 기병 '끌려도 박차고 나가기': 영웅의 끌기 기술(counter_tags "gather") 판정에 든 뒤 pulled_fresh초 안이면
+## 쉬는 시간을 당겨 다음 공격을 이것(돌진)으로. pulled_gap초에 한 번.
+@export var pulled_answer: EnemyAttackData
+@export var pulled_gap: float = 6.0
+@export var pulled_fresh: float = 1.0
+## 요동 성벽 명궁 '동료 싸우는 동안 저격': 원정 동료(AllyHero)가 판에 있으면 다음 공격을 이것(영웅을 지나는 띠). ally_gap초에 한 번.
+@export var ally_answer: EnemyAttackData
+@export var ally_gap: float = 4.0
+## 신라 창 장 '큰 기술 빈틈 찌르기': 영웅이 큰 기술(counter_tags "big")을 쓴 뒤 big_fresh초 안이면 쉬는 시간을 당겨
+## 다음 공격을 이것(긴 찌르기)으로. big_gap초에 한 번.
+@export var big_answer: EnemyAttackData
+@export var big_gap: float = 5.0
+@export var big_fresh: float = 1.5
 
 @export_group("방패 (정면 막기)")
 ## 0보다 크면 플레이어가 이 각도(도) 앞쪽에 있을 때 받는 피해를 front_guard_mult배로 (왜군 방패 무사).
@@ -59,3 +73,8 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var ambush_range: float = 260.0
 @export var ambush_alpha: float = 0.22
 @export var ambush_speed_mult: float = 0.4
+
+
+## MidAnswers가 볼 칸이 하나라도 있는가 (Enemy가 틱마다 묻는다).
+func has_answers() -> bool:
+	return line_answer != null or zone_stomp != null or pulled_answer != null or ally_answer != null or big_answer != null

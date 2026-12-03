@@ -59,7 +59,7 @@ func test_hero_tags_match_table() -> void:
 		var kit := (load("res://data/heroes/%s.tres" % h) as HeroData).kit
 		for slot in ["tap", "dash", "charge", "counter"]:
 			var want: Array = TABLE[h].get(slot, [])
-			var got := Array(_def(kit, slot).counter_tags)
+			var got := Array(_def(kit, slot).counter_tags).filter(func(t: String) -> bool: return t == "line" or t == "linger")  # 노량 태그만
 			got.sort()
 			want = want.duplicate()
 			want.sort()

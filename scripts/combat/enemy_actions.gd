@@ -19,6 +19,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		BossBinds.raise_walls(e, d)  # 경복궁 막아 두기: 지나간 길 양옆 목책
 	if d.spawn_on_strike:
 		plant(e, d)
+	if d.wake_stun_mult < 1.0:  # 요동 뿔나팔수: 오라 안 아군 기절을 줄인다
+		EnemyAura.wake(e, d.wake_stun_mult)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
 		CritterSwat.swat(e, e.attack.contains)
 	CritterSwat.shake(e)  # 공격마다 몸 둘레 풀벌레 털기 (사격 포함)
@@ -34,8 +36,9 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 static func on_windup(e: Enemy) -> void:
 	if e.has_meta(MidAnswers.BEFORE):  # 바꿔 둔 공격이 예고까지 갔다 (끊기면 원래 공격으로, MidAnswers)
 		e.set_meta(MidAnswers.RAN, true)
-	if e.attack.data.strike_at_self:  # 제 발밑을 친다 (표시·추·판정 모두 이 자리)
-		e.attack.target_point = e.global_position
+	if e.attack.data.strike_at_self or e.attack.data.aim_frac < 1.0:  # 제 발밑·제 자리와 영웅 사이를 친다 (표시·추·판정·세우기 모두 이 자리)
+		var k := 0.0 if e.attack.data.strike_at_self else e.attack.data.aim_frac
+		e.attack.target_point = e.global_position.lerp(e.attack.target_point, k)
 		e.attack.aim_origin = e.global_position
 		e.attack.walkup_px = 0.0
 	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)

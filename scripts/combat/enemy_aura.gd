@@ -20,10 +20,46 @@ static func tick(e: Enemy) -> void:
 		PushReturn.tick(e, a)
 	if a.dry_marks:
 		dry_around(e, a.radius)
+	if a.wake_attack:
+		_tick_wake(e, a)
 	if a.field_slow_mult < 1.0 and e.target is Player:
 		var p := e.target as Player
 		if not p.is_dashing() and p.global_position.distance_to(e.global_position) <= a.radius:
 			p.slow_for(HOLD, a.field_slow_mult)
+
+
+## 뿔나팔 깨우기: 둘레 안 기절한 아군이 wake_min 이상이면 다음 공격을 깨우기 외침으로 (공격 자신의 문을 거쳐 건다).
+static func _tick_wake(e: Enemy, a: EnemyAuraData) -> void:
+	var now := EnemyAttack.now_sec()
+	MidAnswers._restore_if_dropped(e, null, now)
+	if e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.data == a.wake_attack:
+		e.queue_redraw()  # 퍼지는 먹 고리
+		return
+	if e.attack == null or e.is_stunned() or e.is_frozen() or now < float(e.get_meta(&"wake_next", 0.0)) or not MidAnswers.ready(e.attack):
+		return
+	if stunned_allies(e, a.radius) >= a.wake_min and MidAnswers.swap(e, a.wake_attack, now):
+		e.set_meta(&"wake_next", now + a.wake_gap)
+
+
+## 둘레 안 기절한 아군 수 (자신 빼고).
+static func stunned_allies(e: Enemy, radius: float) -> int:
+	var n := 0
+	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := o as Enemy
+		if en and en != e and not en.health.is_dead() and en.is_stunned() and en.global_position.distance_to(e.global_position) <= radius:
+			n += 1
+	return n
+
+
+## 깨우기 외침이 칠 때: 둘레 안 아군의 남은 기절을 mult배로 (얼어붙음·넘어짐은 그대로).
+static func wake(e: Enemy, mult: float) -> void:
+	var a := e.data.aura if e.data else null
+	if a == null:
+		return
+	for o in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := o as Enemy
+		if en and en != e and en._stun_left > 0.0 and en.global_position.distance_to(e.global_position) <= a.radius:
+			en._stun_left *= mult
 
 
 ## 등불 말리기: 둘레 안 적(자신 포함)의 짝패 표식(SynergyMark "syn_*")·느려짐을 지금 말린다. 기절·얼어붙음은 그대로.
@@ -48,6 +84,9 @@ static func draw(e: Enemy) -> void:
 	if a and a.dry_marks:  # 등불 빛: 옅은 금빛 번짐 + 붓 고리 (빨강·주황 아님, 피해·느려짐 없음)
 		InkPaint.wash(e, Vector2.ZERO, a.radius, a.light_color)
 		InkPaint.ring(e, Vector2.ZERO, a.radius, Color(a.light_color, a.light_color.a * 2.5))
+	if a and a.wake_attack and e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.data == a.wake_attack:
+		var k := e.attack.windup_ratio()  # 뿔나팔: 먹 고리가 둘레까지 퍼진다 (빨강 아님, 피해 없음)
+		InkPaint.ring(e, Vector2.ZERO, a.radius * (0.25 + 0.75 * k), Color(Ink.INK, 0.25 + 0.35 * k))
 	if a == null or a.field_slow_mult >= 1.0:
 		return
 	var st := InkUiStyle.default()  # 둘레(반지름)는 그대로, 겉모습만 먹 번짐 + 붓 고리

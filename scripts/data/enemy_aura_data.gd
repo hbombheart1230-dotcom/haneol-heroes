@@ -27,3 +27,16 @@ extends Resource
 ## 짝패를 모아 '적시고 → 크게' 잇는 성장에 맞선다 (noryang_mid_moves.md). 빛은 light_color 번짐 + 붓 고리 (피해·느려짐 없음).
 @export var dry_marks: bool = false
 @export var light_color: Color = Color(0.95, 0.88, 0.62, 0.16)
+@export_group("뿔나팔 깨우기 (요동 뿔나팔수)")
+## 비어 있지 않으면: 둘레 안에 기절한 아군이 wake_min 이상이면 이 공격(외침, 피해 0, wake_stun_mult)으로 바꿔 둔다. wake_gap초에 한 번.
+@export var wake_attack: EnemyAttackData
+@export var wake_min: int = 2
+@export var wake_gap: float = 5.0
+@export_group("넋 일으키기 (신라 무당)")
+## 켜면 둘레 안에서 쓰러진 졸병 자리에 먹 소용돌이(ReviveSwirl)가 revive_time초 돌고 같은 졸병이 한 번 다시 선다.
+## 영웅이 밟으면(revive_step_radius) 꺼진다. 동시 revive_live, 이 오라 한 판 합계 revive_cap까지 (무리 셋 판 길이 맞춤).
+@export var revive: bool = false
+@export var revive_time: float = 1.0
+@export var revive_live: int = 4
+@export var revive_cap: int = 8
+@export var revive_step_radius: float = 40.0
