@@ -13,7 +13,8 @@ func test_field_exits_are_clear_of_blockers() -> void:
 
 
 ## ㉮ 구역 넘기 길: 오른쪽 끝을 따라 난간(872,724)으로 곧장 걸으면 끝 바위에 끼지 않고 내려간다
-## (끝에 닿은 바위는 원 가운데를 테두리 밖에 둬, 부딪히면 안쪽으로 미끄러져 돈다 — 원 두 개면 사이 홈에 낌).
+## (끝에 닿은 바위는 원 가운데를 테두리 밖 45px에 둬, 부딪히면 안쪽으로 미끄러져 돈다 — 원 두 개면 사이 홈에 끼고,
+## 영웅 몸(떠 있는 움직임)은 15도 안으로 정면에 부딪히면 미끄러지지 않고 선다).
 func test_walk_down_right_edge_reaches_exit() -> void:
 	var st := load(ST) as StageTheme
 	var obs: Obstacles = auto_free(Obstacles.new())
@@ -21,7 +22,7 @@ func test_walk_down_right_edge_reaches_exit() -> void:
 	obs.build(st.map_blockers)
 	var body: CharacterBody2D = auto_free(CharacterBody2D.new())
 	body.collision_mask = Obstacles.LAYER
-	body.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	body.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING  # main.tscn 영웅과 같게 (wall_min_slide_angle 15도 기본)
 	var shape := CollisionShape2D.new()
 	shape.shape = CircleShape2D.new()
 	(shape.shape as CircleShape2D).radius = HERO_R
