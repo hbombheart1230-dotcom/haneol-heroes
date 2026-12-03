@@ -85,7 +85,10 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	sp.walk_area = area
 	sp.boss_point = z.boss_at if z.has_boss_at else Vector2.INF
 	if sim.obstacles:
-		sim.obstacles.build((st.map_blockers if z.background_path == "" else z.blockers).duplicate())
+		var list := (st.map_blockers if z.background_path == "" else z.blockers).duplicate()
+		if StageSim.BODY and z.props:
+			list.append_array(StageSim.prop_blockers(st))  # 탐침: 소품 막힘 (게임 ZoneLook)
+		sim.obstacles.build(list)
 	if clear_shots:  # 게임 ZoneHop._apply처럼 아래 전체(재귀): 적 화살은 생성기 밑에 붙는다 (enemy_actions.gd)
 		for n in sim.suite.find_children("*", "Node2D", true, false):
 			if n is Projectile or n is EnemyArrow:

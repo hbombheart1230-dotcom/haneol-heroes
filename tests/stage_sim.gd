@@ -47,6 +47,16 @@ var dash_attack_range := Vector2(130.0, 320.0)
 var hero_pick := ""
 
 
+## 탐침 (probe/sim-body, HH_SIM_BODY=1): 영웅 몸 충돌 + 소품 막힘 — 크기 재기용 (sim_parity_12-03 #3·#4).
+static var BODY: bool = OS.get_environment("HH_SIM_BODY") == "1"
+
+
+## 게임 Arena와 같은 소품 자리 (StageProps.scatter, 씨앗 고정)의 막는 원.
+static func prop_blockers(st: StageTheme) -> PackedVector3Array:
+	var rect: Rect2 = Arena.new().rect if not st.background_rect.has_area() else st.background_rect
+	return Obstacles.from_props(StageProps.scatter(st, rect.grow(-st.prop_inset)), st)
+
+
 static func hero_of(st: StageTheme, pick: String = "") -> String:
 	return "res://data/heroes/%s.tres" % hero_entry(st, pick)[0]
 
@@ -79,7 +89,7 @@ func setup_stage(st: StageTheme, s: int) -> void:
 	await setup(null, s)
 	obstacles = Obstacles.new()
 	suite.add_child(obstacles)
-	obstacles.build(st.map_blockers)
+	obstacles.build(st.map_blockers + (prop_blockers(st) if BODY else PackedVector3Array()))  # 탐침: 소품 막힘 (게임 Arena)
 	spawner.blocked_check = obstacles.blocks
 	spawner.arena_rect = Arena.new().rect if not st.background_rect.has_area() else st.background_rect.grow(-st.prop_inset)
 	spawner.walk_area = st.walk_area  # 게임과 같은 걸을 수 있는 곳 (StageApply)
