@@ -21,4 +21,8 @@ extends Resource
 ## 발치 그림자 띠: 테두리 안쪽 폭·진하기 (먹 덩어리를 겹쳐 번지게).
 @export var shadow_width: float = 70.0
 @export var shadow_color: Color = Color(0.16, 0.12, 0.07, 0.16)
+## 포기를 테두리 안팎으로 흩는 폭 (px) — 곧은 줄로 보이지 않게.
+@export var jitter: float = 0.0
+## 포기를 건너뛸 확률 (0~1) — 지도 한가운데를 지나는 테두리(2·3장 걷는 영역 끝)가 울타리처럼 이어 보이지 않게.
+@export_range(0.0, 1.0) var skip_chance: float = 0.0
 @export var seed: int = 3
