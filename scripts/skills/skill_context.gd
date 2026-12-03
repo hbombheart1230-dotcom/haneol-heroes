@@ -234,6 +234,7 @@ func add_to_world(node: Node2D, at: Vector2) -> void:
 	var parent := world if world else player.get_parent()
 	parent.add_child(node)
 	node.global_position = at
+	SkillArtLayer.place(node, fx)  # 바닥 웅덩이는 적 아래 층
 
 
 ## 투사체 생성. configure는 트리에 들어가기 전(_ready 전)에 호출된다.
@@ -248,6 +249,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	p.global_position = player.global_position
 	var parent := world if world else player.get_parent()
 	parent.add_child(p)
+	SkillArtLayer.place(p, fx)  # 그림 탄(해일검기 물결 등)은 적 아래 층
 	return p
 
 

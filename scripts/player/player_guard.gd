@@ -98,11 +98,9 @@ func _draw() -> void:
 	var foot := Vector2(0, player.body_radius * 0.5)
 	for i in left:
 		var rr := r + i * RING_GAP + sin(_t * 3.0 + i) * 1.5
-		# 붓 고리 그림 (선 고리 없음): ink_ring은 가늘어(반지름의 6%) 두 겹으로 예전 굵기(먹 5 + 빛 3)를 맞춘다 (검토 8f1c1cbf)
-		for g in 2:
-			InkPaint.ring(self, foot, rr + WIDTH * 0.5 + 2.0 + g * 2.0, GLOW)
-		for g in 2:
-			InkPaint.ring(self, foot, rr + WIDTH * 0.5 - g * 2.0, COLOR)
+		# 붓 고리 그림 (선 고리 없음): ink_ring은 거친 원상(띠가 반지름의 약 16%, 2026-12-03)이라 한 겹씩으로 예전 굵기
+		InkPaint.ring(self, foot, rr + WIDTH * 0.5 + 3.0, GLOW)
+		InkPaint.ring(self, foot, rr + WIDTH * 0.5, COLOR)
 	if _break_t >= 0.0:
 		var k := _break_t / BREAK_TIME
 		var br := r + left * RING_GAP

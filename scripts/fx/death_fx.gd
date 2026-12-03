@@ -257,7 +257,7 @@ func _draw() -> void:
 			Bit.GLYPH:
 				glyphs.append(i)
 			Bit.BLOB:
-				_plain.circle(_b_pos[i], s * 0.35 * (1.0 - 0.4 * k), c)
+				_plain.blob(_b_pos[i], s * 0.35 * (1.0 - 0.4 * k), c, float(i), 0.18)  # 붓 먹 덩어리 (원 대신)
 			Bit.FLASH:  # 부드러운 빛 덩이 (평평한 원판이 아니게) + 가는 흰 심
 				var r := s * (0.8 + 0.7 * k)
 				_quad(VfxTextures.get_texture(SkillVfxData.Shape.DOT), _b_pos[i], Vector2(r, r), 0.0, Vector2(1.0, 1.25),

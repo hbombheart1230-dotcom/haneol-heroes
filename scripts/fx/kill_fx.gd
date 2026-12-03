@@ -55,7 +55,7 @@ func drops(pos: Vector2, dir: Vector2, n: int, color: Color = Ink.INK) -> void:
 	for i in n:
 		var v := base.rotated(VfxRng.range_f(-_b.drop_spread, _b.drop_spread)) * _rand(_b.drop_speed)
 		_drops.append({"pos": pos + Vector2(0, -_b.drop_lift), "vel": v, "t": 0.0, "life": _rand(_b.drop_life),
-			"r": _rand(_b.drop_radius), "color": color})
+			"r": _rand(_b.drop_radius), "color": color, "seed": VfxRng.f() * 10.0})
 	while _drops.size() > maxi(feel.max_drops, 0):
 		_drops.pop_front()
 
@@ -191,7 +191,7 @@ func _draw() -> void:
 	for d in _drops:
 		var k := float(d["t"]) / float(d["life"])
 		var col: Color = d["color"]
-		_ib.circle(d["pos"], float(d["r"]) * (1.0 - _b.drop_shrink * k), Color(col, _b.drop_alpha * (1.0 - k)))
+		_ib.blob(d["pos"], float(d["r"]) * (1.0 - _b.drop_shrink * k), Color(col, _b.drop_alpha * (1.0 - k)), float(d["seed"]), 0.18)  # 붓 먹 방울 (원 대신)
 	for b in _bits:
 		var k := float(b["t"]) / float(b["life"])
 		match b["kind"]:
