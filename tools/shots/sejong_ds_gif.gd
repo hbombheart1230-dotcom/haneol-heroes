@@ -70,6 +70,7 @@ func _run() -> void:
 			var e := spawner.spawn_at(d, at + off)
 			if e:
 				e.speed_mult = 0.0
+				e.set_physics_process(false)  # 공격도 안 함 (반격·회피가 끼어 전후가 흐려지지 않게)
 				e.health.max = 400
 				e.health.current = 400
 		caster.reset_cooldown(SkillCaster.Slot.DASH)
