@@ -6,7 +6,7 @@ import glob, itertools, math, pathlib, re, sys
 
 D = 44.0
 HERO_R = 22.0
-SLIDE = math.sin(math.radians(22.0))  # 15도 문턱에 여유 (딱 15도면 서기도 함)
+SLIDE = math.sin(math.radians(16.0))  # 15도 문턱에 1도 여유 (22도는 원이 커져 시뮬 띠가 흔들림)
 R = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 DEFAULT = [(-900, -1400), (900, -1400), (900, 1400), (-900, 1400)]
 
