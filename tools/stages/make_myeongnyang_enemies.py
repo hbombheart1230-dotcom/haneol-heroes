@@ -21,6 +21,8 @@ ENEMIES = [
     ("myeong_shadow", "waegun_gunner_captain", "왜군 망령 쌍칼 무사", "6"),
     ("myeong_ronin", "waegun_drummer", "왜군 망령 삿갓 낭인", "41"),
 ]
+# 구운 그림이 검게 뭉치는 적은 몸을 밝힌다 (게임 화면 확인 2026-12-04)
+BODY_LIFT = {"myeong_inferno": "0.14", "myeong_skull_ninja": "0.14"}
 SHEET_LINE = r'(\[ext_resource type="Resource")(?: uid="uid://\w+")? path="res://assets/sprites/\w+/\w+\.tres" id="3_sheet"'
 
 
@@ -39,6 +41,9 @@ def make(new, base, name, model):
     note = "; 명량: 수치·동작은 %s 그대로, %s. tools/stages/make_myeongnyang_enemies.py\n" % (base, look)
     text, n = re.subn(r'^display_name = ".*"$', lambda _m: note + 'display_name = "%s"' % name, text, flags=re.M)
     assert n == 1, base
+    if new in BODY_LIFT:
+        text, n = re.subn(r"^body_lift = .*$", "body_lift = " + BODY_LIFT[new], text, flags=re.M)
+        assert n == 1, new
     io.open("data/enemies/%s.tres" % new, "w", encoding="utf-8", newline="\n").write(text)
 
 

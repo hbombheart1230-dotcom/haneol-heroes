@@ -2,6 +2,7 @@ extends SceneTree
 ## 명량 적 확인 장면: 실제 main 장면에 명량 무대를 입혀 졸개 · 중간 우두머리 셋 · 우두머리를 세우고 찍는다.
 ## 우두머리 그림은 데이터에 아직 안 이어져 있어(타격감 세션 몫) 여기서만 구운 그림을 갈아 끼운다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/myeong_enemies_shot.gd -- <출력 폴더>
+## HH_NOLOOK=1: 바닥 색 입힘(StageLook)을 끄고 찍는다.
 
 const STAGE := "res://data/stages/myeongnyang_1597.tres"
 const BOSS_SHEET := "res://assets/sprites/myeong_kurushima/myeong_kurushima.tres"
@@ -34,7 +35,11 @@ func _scene(place: Callable, names: Array, lead: float = 0.9) -> void:
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	var stages: Array[StageTheme] = []
 	stages.assign(_main.get("stages"))
-	stages.append(load(STAGE) as StageTheme)
+	var st := load(STAGE) as StageTheme
+	if OS.get_environment("HH_NOLOOK") != "":  # 비교: 한산에서 빌린 색 입힘 없이
+		st = st.duplicate() as StageTheme
+		st.look = null
+	stages.append(st)
 	_main.set("stages", stages)
 	root.add_child(_main)
 	for i in 10:
