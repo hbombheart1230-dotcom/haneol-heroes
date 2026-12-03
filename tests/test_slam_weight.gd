@@ -157,3 +157,29 @@ func test_plain_slam_without_weight_keeps_the_stamp() -> void:
 	player.global_position = Vector2(0, 200)
 	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
 	assert_object(SlamWeight.spawn(e)).is_null()
+
+
+## 추가 먼저 사라진 뒤(예고 끊김) 같은 적이 치거나 다시 예고해도 풀린 객체를 건드리지 않는다
+## (2026-12-03 S20 출시 엔진 SIGSEGV; 디버그 시험에서는 "freed object" 오류가 실패로 잡힌다).
+func test_gone_weight_is_never_touched() -> void:
+	var e := _boss_windup()
+	for step in ["land", "spawn"]:
+		var w := SlamWeight.spawn(e)
+		assert_object(w).is_not_null()
+		w.free()
+		assert_bool(e.has_meta(SlamWeight.META)).is_true()
+		if step == "land":
+			SlamWeight.land(e)
+			assert_bool(e.has_meta(SlamWeight.META)).is_false()
+		else:
+			var again := SlamWeight.spawn(e)
+			assert_object(again).is_not_null()
+			assert_bool(is_instance_valid(again)).is_true()
+
+
+func test_gone_boss_staging_reads_as_none() -> void:
+	var e: Enemy = sp.spawn_at(GYEONG, Vector2.ZERO)
+	var s := BossStaging.attach(sp, e)
+	assert_object(BossStaging.of(e)).is_same(s)
+	s.free()
+	assert_object(BossStaging.of(e)).is_null()
