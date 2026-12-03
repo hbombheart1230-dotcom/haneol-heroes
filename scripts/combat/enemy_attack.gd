@@ -85,6 +85,9 @@ var lead_min_windup: float = 0.0
 ## 앞질러 쏘기 (성질 LEAD_SHOT, SmartMoves가 정한다): 사격 예고 줄을 영웅이 가던 쪽 앞에. 0이면 지금 자리.
 var shot_lead_k: float = 0.0
 var shot_lead_max: float = 0.0
+## 부채 화살 (성질 FAN_SHOT, SmartMoves가 정한다): 이어 쏘기 마지막 발을 fan_count발 ±fan_deg도로 (SmartMoves.shot_dirs). 1이면 한 발.
+var fan_count: int = 1
+var fan_deg: float = 0.0
 ## 접근 중 공격 준비 (EnemyAIData.walkup_*): 사거리 밖 이만큼(px)까지 걸으며 예고를 시작할 수 있다. 0 = 끔.
 var walkup_bonus: float = 0.0
 var walkup_slam: bool = false

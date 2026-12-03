@@ -18,6 +18,7 @@ enum Kind {
 	CHAIN_EXTRA,  ## 이어치기 한 고리 더 (정예·중간): 자기 이어치기(둘 이상) 끝에 jab 공격을 단다 (같은 꼴도) — 첫 몇 타만 피하고 받아치는 버릇에 맞섬.
 	MARKS,  ## 표시 얹기 (정예·중갑): marks_kind 꼴 공격의 예고 때 marks 표시를 함께 깐다 (예: 돌진 + 화살 비) — 옆 내닫기 피하기에 맞섬.
 	LEAD_SHOT = 12,  ## 앞질러 쏘기 (쏘는 적): 화살 예고 줄을 영웅이 가던 쪽 앞에 긋는다 — 옆걸음만으로 화살 피하기에 맞섬.
+	FAN_SHOT = 13,  ## 부채 화살 (활 대장): 이어 쏘기 마지막 발(홑발이면 그 발)을 여러 발 부채꼴로 — 옆 내닫기·옆걸음으로 빠질 길에 맞섬.
 }
 
 @export var id: StringName = &""
@@ -71,6 +72,9 @@ enum Kind {
 ## 앞질러 쏘기: 영웅 속도 × (예고 + 날아갈 시간) × shot_lead_k 만큼 앞에 겨눈다, 최대 shot_lead_max px (예고 줄도 그 자리).
 @export var shot_lead_k: float = 0.5
 @export var shot_lead_max: float = 150.0
+## 부채 화살: 마지막 발을 fan_count발, 가운데 줄에서 ±fan_deg도로 고르게 (예고 줄도 그만큼, 동시 예고 상한은 한 묶음).
+@export var fan_count: int = 3
+@export var fan_deg: float = 15.0
 ## 에워싸기: 영웅 둘레 칸 수와 그 고리 반지름(px). 영웅이 이보다 멀면 제 칸 쪽으로 돌아 들어온다.
 @export var surround_slots: int = 4
 @export var surround_radius: float = 200.0

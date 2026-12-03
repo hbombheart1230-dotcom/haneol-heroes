@@ -63,7 +63,10 @@ static func sees(a: EnemyAttack, p: Vector2) -> bool:
 		return false
 	if a.is_shoot():
 		var off := p - a.aim_origin
-		return absf(off.dot(a.aim_dir.orthogonal())) < 50.0 and off.dot(a.aim_dir) > 0.0
+		for d in SmartMoves.shot_dirs(a):  # 부채 화살이면 줄마다 (사람은 줄을 다 본다)
+			if absf(off.dot(d.orthogonal())) < 50.0 and off.dot(d) > 0.0:
+				return true
+		return false
 	return a.contains(p)
 
 
