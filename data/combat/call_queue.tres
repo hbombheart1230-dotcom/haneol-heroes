@@ -6,3 +6,4 @@
 script = ExtResource("1_q")
 burst_max = 2
 burst_gap = 1.5
+formation_alone = true
