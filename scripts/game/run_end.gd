@@ -48,7 +48,9 @@ static func press(main: Node, action: StringName) -> bool:
 				GameSettings.stage_id = main.run_config.stage.id
 				GameSettings.stage_picked = true
 			GameSettings.want_stage_list = false
+			GameSettings.replay_start = true  # 다시 하기로 시작한 판: 첫 물결 전에 패를 고른다 (RunConfig.replay_picks)
 		&"list":
+			GameSettings.replay_start = false
 			GameSettings.back_to_stage_list()
 		_:
 			return false

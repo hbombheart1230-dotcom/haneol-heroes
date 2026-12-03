@@ -66,22 +66,34 @@ static func offer_next(m: Node) -> void:
 		var pool := build.hero.upgrade_pool
 		var choices: Array[UpgradeDef] = []  # 빈 배열 리터럴은 타입이 없어 삼항식에 쓰면 오류
 		if pool:
-			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool: return UpgradeEffect.useful(build, u))  # 상한에 닿은 헛된 패는 빼고
+			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
+				return UpgradeEffect.useful(build, u) and not build.card_capped(u, 1))  # 상한에 닿은 헛된 패, 한 장만 더해도 난이도 맨 위 단계를 넘기는 패는 빼고
 		if not choices.is_empty():
 			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return
 		progress.pending = 0
 
 
-## 지난 판의 가르침 (DefeatLesson): 판 맨 처음 강화 패 한 장. 조작 안내의 연습 패와 같은 길 (적립 한 장 → 숨 고르기처럼 고름).
-static func offer_lesson(m: Node) -> void:
-	if not m.state.is_playing() or m.seal_choice == null or m.is_choosing():  # 다른 패 화면이 떠 있으면 건너뜀 (그 화면에 한 줄을 붙이지 않게)
+## 판 맨 처음 강화 패: 지난 판의 가르침 (DefeatLesson) 한 장 + 다시 하기 덤 extra장 (RunConfig.replay_picks).
+## 조작 안내의 연습 패와 같은 길 (적립 → 숨 고르기처럼 고름). 한 화면에 한 장씩, 고르면 다음 화면 (on_upgrade_chosen → offer_next).
+static func offer_lesson(m: Node, lesson: bool = true, extra: int = 0) -> void:
+	var n := (1 if lesson else 0) + maxi(extra, 0)
+	if n <= 0 or not m.state.is_playing() or m.seal_choice == null or m.is_choosing():  # 다른 패 화면이 떠 있으면 건너뜀 (그 화면에 한 줄을 붙이지 않게)
 		return
-	m.progress.pending += 1
-	if one_pick(m):  # 물결 모드: 적립 한 장을 숨 고르기처럼 (물결 없는 판은 pending 그대로 offer_next가 연다)
-		m.break_picks = maxi(m.break_picks, m.levels.plan_break(false) if m.levels else 1)
+	if one_pick(m):  # 물결 모드: 숨 고르기처럼 한 장씩 n번 (레벨 적립은 건드리지 않는다)
+		if m.levels:
+			var p0: int = m.progress.pending
+			m.levels.plan_break(false)  # 숨 고르기와 같은 준비 (막기 다시 채움 등)
+			m.progress.pending = p0
+			var g: Array[int] = []
+			for i in n:
+				g.append(1)  # 판 맨 처음 패는 한 단계씩 (합치지 않고 화면을 n번)
+			m.levels.gains = g
+		m.break_picks = maxi(m.break_picks, n)
+	else:
+		m.progress.pending += n  # 물결 없는 판: 대기 n개를 offer_next가 연다
 	offer_next(m)
-	if m.is_choosing() and m.seal_choice.cards:  # 이번에 연 화면에만 (아무것도 안 열렸으면 다음 평소 패에 한 줄이 남지 않게)
+	if lesson and m.is_choosing() and m.seal_choice.cards:  # 이번에 연 첫 화면에만 (아무것도 안 열렸으면 다음 평소 패에 한 줄이 남지 않게)
 		m.seal_choice.cards.headline = DefeatLesson.HEADLINE
 
 
@@ -100,6 +112,8 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 		else:
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1  # 카드는 숨 고르기 계획 때 이미 썼다
 		for i in mini(gain, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
+			if build.card_capped(u, 1):  # 합친 고르기도 난이도 맨 위 단계 문턱 앞에서 멈춘다 (보통 3단계까지)
+				break
 			build.apply(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		m.levels.consume()

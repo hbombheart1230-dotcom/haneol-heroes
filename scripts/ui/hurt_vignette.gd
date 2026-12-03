@@ -1,6 +1,6 @@
 class_name HurtVignette
 extends Control
-## 영웅이 맞으면 화면 가장자리가 잠깐 붉게 (R3). 실제 시간으로 줄어든다 (타격 멈춤·슬로에 늘어지지 않게).
+## 영웅이 맞으면 화면 가장자리가 잠깐 물든다 (R3, 색은 먹빛: vignette_ink). 실제 시간으로 줄어든다 (타격 멈춤·슬로에 늘어지지 않게).
 ## 수치는 CombatFeelData.reaction (vignette_*).
 
 @export var player: Player

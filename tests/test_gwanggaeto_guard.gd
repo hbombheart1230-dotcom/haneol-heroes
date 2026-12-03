@@ -28,7 +28,7 @@ func _player(h: HeroData) -> Array:
 
 func test_data() -> void:
 	assert_int(GW.max_hp).is_equal(120)
-	assert_float(GW.swing_guard.damage_taken_mult).is_equal_approx(0.7, 0.001)
+	assert_float(GW.swing_guard.damage_taken_mult).is_equal_approx(0.85, 0.001)  # 0.7 → 0.85 (2026-12-03: 버팀 끔 탐침 miss50 만주 34→21·한산 31→27, 절반만 덜어냄)
 	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
 		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).swing_guard).override_failure_message(id).is_null()
 
@@ -47,7 +47,7 @@ func test_less_damage_only_while_swinging() -> void:
 	assert_bool(p.swing_guarded()).is_true()
 	var before := p.health.current
 	p.apply_hit(20)
-	assert_int(before - p.health.current).is_equal(14)
+	assert_int(before - p.health.current).is_equal(roundi(20 * GW.swing_guard.damage_taken_mult))  # 0.85 → 17
 	a.busy_for(0.0)
 	a._since_strike = 0.05  # 칼이 막 닿은 뒤 (tail 안)
 	assert_bool(p.swing_guarded()).is_true()

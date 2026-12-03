@@ -1,5 +1,5 @@
 extends SceneTree
-## 쓰러짐 → 다시 하기 뒤 경지 오름 패 화면이 뜨는지, 실제 흐름 그대로 (시험판 11 사용자: "패 고르는 화면 자체가 안 떴어. 순신, 보통").
+## 쓰러짐 → 다시 하기 뒤 (가르침 패 + 다시 하기 패, 그다음) 경지 오름 패 화면이 뜨는지, 실제 흐름 그대로 (시험판 11 사용자: "패 고르는 화면 자체가 안 떴어. 순신, 보통").
 ## 진짜 main.tscn: 전장 목록에서 전장 패를 눌러 판 시작 → 적을 잡아 경지 오름·숨 고르기 → 패 화면이 저절로 뜸 → 패를 눌러 고름 →
 ## 체력이 다해 쓰러짐 → 결과 화면 "다시 하기" 단추를 누름 → 같은 것을 다시. 판마다 "[retry-flow]" 줄.
 ## 영웅은 맞지 않게만 해 두고 (피해 0), 싸움·경지·숨 고르기는 게임이 스스로 한다. 시계는 프레임 시계 (--fixed-fps 60으로 빨리).
@@ -144,7 +144,15 @@ func _run() -> void:
 		await _wait(40)
 		n.seal_choice.pick(0)
 		await _wait(10)
-		_say(not n.is_choosing(), "run 2: 가르침 패는 한 장")
+	# 다시 하기로 시작한 판: 이어서 replay_picks장을 한 화면씩 (2026-12-03 "맨 처음부터 고르게")
+	for i in n.run_config.replay_picks:
+		_say(n.is_choosing() and n.state.kills == 0, "run 2: 다시 하기 패 %d (첫 물결 전, 이어서)" % (i + 1))
+		if not n.is_choosing():
+			break
+		await _wait(40)
+		n.seal_choice.pick(0)
+		await _wait(10)
+	_say(not n.is_choosing(), "run 2: 판 맨 처음 패는 가르침(진 판 뒤) + 다시 하기 %d장" % n.run_config.replay_picks)
 	await _play_until_cards("run 2")
 	print("DRIVE DONE fails=%d" % _fails)
 	quit(1 if _fails > 0 else 0)

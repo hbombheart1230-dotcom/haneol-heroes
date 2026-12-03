@@ -87,6 +87,8 @@ static var lesson_heroes: PackedStringArray = PackedStringArray()
 static var cleared_stages: PackedStringArray = PackedStringArray()
 ## 다음 판 전 흐름에서 전장 목록(StageSelect)을 연다 (입장·영웅 고르기·결과 "전장 목록"·판 중 "전장 나가기" 뒤). 저장 안 함.
 static var want_stage_list: bool = false
+## 결과 화면 "다시 하기"를 눌러 다음 판을 시작하는 중 (저장 안 함, Main.begin_run이 읽고 끈다): 첫 물결 전에 패를 고른다.
+static var replay_start: bool = false
 ## 전장 기록 ("hero_id/stage_id" → {"level": 가장 높이 오른 경지, "time": 가장 빨리 이긴 초 (0 = 아직 못 이김)}).
 static var stage_records: Dictionary = {}
 ## 영웅마다 이긴 무대 (hero_id → PackedStringArray). 전장 목록의 이김·열림 (CampaignProgress).

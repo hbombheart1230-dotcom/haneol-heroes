@@ -10,6 +10,7 @@ script = ExtResource("1_run")
 xp_base = 5
 xp_growth = 4
 choice_count = 3
+replay_picks = 1
 boss_time = 150.0
 ramp_time = 120.0
 survive_time = 0.0

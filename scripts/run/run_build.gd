@@ -103,6 +103,19 @@ static func cards_of(sk: SkillDef) -> int:
 	return int(sk.get_meta(&"cards", 0))
 
 
+## 이 패를 steps번 고르면 건드린 기술이 이번 난이도 맨 위 단계를 넘는 문턱에 닿는지 (SkillGrowthData.card_blocked).
+## 세지 않는 큰 변형은 해당 없음.
+func card_capped(u: UpgradeDef, steps: int) -> bool:
+	var g := SkillGrowthData.get_default()
+	if u == null or not (u.max_stacks > 1 or g.count_major_cards):
+		return false
+	for m in u.mods:
+		var sk := target_of(m.target) as SkillDef
+		if sk and g.card_blocked(cards_of(sk), maxi(steps, 1)):
+			return true
+	return false
+
+
 func _set_raw(sk: SkillDef, raw: int) -> void:
 	sk.set_meta(&"raw_vfx", raw)
 	sk.vfx_level = SkillGrowthData.get_default().gated(raw, cards_of(sk))
