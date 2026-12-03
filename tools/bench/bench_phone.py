@@ -24,6 +24,7 @@ BENCH_PKG = "com.haneol.heroes.bench"
 GAME_PKG = "com.haneol.heroes"
 APK = ROOT / "build" / "bench" / "hh-bench.apk"
 COLS = "t_s ms wave boss alive spawned died draws fx impacts kill_fx node_add node_del physics_steps time_scale choosing paused".split()
+EXTRA = ("_frames.csv", "_split.csv", "_drawby.csv")  # 판 기록이 아닌 덧붙임 파일
 LOAD_S = 2.0  # 판 시작 뒤 이 안의 느린 프레임은 '판 시작'으로 따로 센다
 
 
@@ -48,8 +49,23 @@ def patch_presets(text: str) -> str:
     return head + sep + tail
 
 
+def release_engine(text: str, template: str) -> str:
+    """출시 엔진(android_release.apk)을 디버그 내보내기 자리에: 속도는 출시 빌드, 앱은 debuggable이라 run-as로 기록을 꺼낸다."""
+    head, sep, tail = text.partition("[preset.1]")
+    head, n = re.subn(r'custom_template/debug="[^"]*"', 'custom_template/debug="%s"' % template, head)
+    if n != 1:
+        raise SystemExit("custom_template/debug 줄이 없음")
+    return head + sep + tail
+
+
 def build(a) -> None:
-    files = {ROOT / "project.godot": patch_project, ROOT / "export_presets.cfg": patch_presets}
+    presets = patch_presets
+    if a.release_template:
+        t = Path(a.release_template).resolve()
+        if not t.is_file():
+            raise SystemExit(f"{t} 없음")
+        presets = lambda text: release_engine(patch_presets(text), t.as_posix())
+    files = {ROOT / "project.godot": patch_project, ROOT / "export_presets.cfg": presets}
     # 지난 build가 중간에 죽어 바꾼 채 남은 것을 '원본'으로 삼지 않게
     if subprocess.run(["git", "-C", str(ROOT), "diff", "--quiet", "HEAD", "--", *map(str, files)]).returncode != 0:
         raise SystemExit("project.godot·export_presets.cfg에 바꾼 것이 있음: git diff로 확인하고 되돌린 뒤 다시")
@@ -159,6 +175,7 @@ def run(a) -> None:
     (out / "logcat.txt").write_text(log, encoding="utf-8")
     names = pull(adb, BENCH_PKG, "files/bench", out)
     adb.run("shell", "am", "force-stop", BENCH_PKG, check=False)
+    names = [x for x in names if not x.endswith(EXTRA)]
     print(f"{len(names)}/{total}판 꺼냄 → {out}")
     report_dir(out, out / "report.md")
 
@@ -243,7 +260,7 @@ def report(logs: dict, heat: list) -> str:
 
 
 def report_dir(folder: Path, md: Path) -> None:
-    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv")) if p.name != "heat.csv"}
+    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv")) if p.name != "heat.csv" and not p.name.endswith(EXTRA)}
     text = report(logs, read_heat(folder / "heat.csv"))
     md.parent.mkdir(parents=True, exist_ok=True)
     md.write_text(text, encoding="utf-8")
@@ -256,6 +273,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--godot", required=True)
+    b.add_argument("--release-template", help="출시 엔진으로 잴 때: android_release.apk 자리")
     r = sub.add_parser("run")
     r.add_argument("--stages", default="hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo")
     r.add_argument("--difficulty", default="normal", choices=["normal", "hard", "hell"])
