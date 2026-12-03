@@ -90,3 +90,30 @@ func test_spawner_ticks_its_queue() -> void:
 			return true)
 	sp.tick(q.data.burst_gap + 0.01)
 	assert_int(ran[0]).is_equal(3)
+
+
+## 대형을 세운 일 뒤에는 한 박자 쉰다 (두 대형이 한 순간에 서지 않게); 무리끼리는 그대로 둘까지. 끄면 예전대로.
+func test_formation_closes_the_moment() -> void:
+	for alone in [true, false]:
+		var q := _q(2, 1.5)
+		q.data.formation_alone = alone
+		var ran := [0]
+		var form := func() -> bool:
+			ran[0] += 1
+			q.formation_stood()
+			return true
+		q.push(form)
+		q.push(form)
+		assert_int(ran[0]).is_equal(1 if alone else 2)
+		q.tick(1.0)
+		assert_int(ran[0]).is_equal(1 if alone else 2)
+		q.tick(0.6)
+		assert_int(ran[0]).is_equal(2)
+	var q2 := _q(2, 1.5)
+	q2.formation_stood()  # 줄 밖에서 알린 것은 다음 일에 남지 않는다
+	var n := [0]
+	for i in 2:
+		q2.push(func() -> bool:
+			n[0] += 1
+			return true)
+	assert_int(n[0]).is_equal(2)

@@ -11,6 +11,7 @@ var _jobs: Array[Callable] = []
 var _cool := 0.0
 var _in_burst := 0
 var _since := INF
+var _formed := false  # 지금 도는 일이 대형을 세웠다
 
 
 func _init(p_data: CallQueueData = null) -> void:
@@ -31,6 +32,11 @@ func push(job: Callable) -> void:
 		_flush()
 
 
+## 줄의 일이 대형을 세웠다고 알린다: 이 순간은 여기서 닫는다 (CallQueueData.formation_alone).
+func formation_stood() -> void:
+	_formed = data.formation_alone
+
+
 func pending() -> int:
 	return _jobs.size()
 
@@ -45,6 +51,7 @@ func tick(delta: float) -> void:
 func _flush() -> void:
 	while not _jobs.is_empty() and _can_run():
 		var job: Callable = _jobs[0]
+		_formed = false  # 줄 밖에서 알린 것은 버린다
 		if job.is_valid() and not bool(job.call()):
 			return
 		_jobs.pop_front()
@@ -65,6 +72,6 @@ func _count() -> void:
 		_in_burst = 0
 	_since = 0.0
 	_in_burst += 1
-	if _in_burst >= maxi(data.burst_max, 1):
+	if _formed or _in_burst >= maxi(data.burst_max, 1):
 		_cool = data.burst_gap
 		_in_burst = 0

@@ -61,7 +61,7 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 			state.shouted = true
 			BossChaseDash.interrupt(who)  # 부르는 외침: 따라붙는 내닫기는 그만둔다
 			_shout(ws, who)
-		CallQueue.of(sp).push(func() -> bool: return _spawn_now(sp, ws, caller, state))  # 한 순간 2묶음까지, 나머지는 줄 (CallQueue)
+		CallQueue.of(sp).push(func() -> bool: return _spawn_now(sp, ws, caller, state))  # 대형은 한 순간 하나, 나머지는 줄 (CallQueue)
 	elif left > 1:
 		sp.formation_counts["retry"] += 1
 		sp.get_tree().create_timer(ws.call_retry, false).timeout.connect(func() -> void: _try(sp, ws, caller, state, left - 1))
@@ -81,6 +81,8 @@ static func _spawn_now(sp: EnemySpawner, ws: WaveSetData, caller: Callable, stat
 	if who.phase_invuln > 0.0 or sp.finale_playing() or _choosing(sp):
 		return false
 	var b := FormationSpawn.spawn(sp, ws.call_formation)
+	if b:
+		CallQueue.of(sp).formation_stood()
 	sp.formation_counts[state.get("kind", "boss") if b else "dropped"] += 1
 	if b and is_instance_valid(sp.target):
 		CallEdge.flash(sp, b.anchor - sp.target.global_position)  # 들어오는 쪽 가장자리 붉은 인주
