@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PropOccluderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/prop_occluder_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://s7ii51ktsyjam" path="res://assets/backgrounds/chochungdo_occluder_mask.png" id="2_mask"]
+
+[resource]
+script = ExtResource("1_data")
+mask = ExtResource("2_mask")
+boxes = PackedVector4Array(-933, -1400, -495, -726, -495, -1099, -277, -890, 152, -1400, 934, -826, 671, -899, 934, -643, -933, -653, -459, -133, -933, -188, -669, 58, 462, -634, 934, 104, 671, -33, 934, 186, -933, 496, -149, 1079, 343, 468, 934, 1198, 516, 988, 934, 1400)
