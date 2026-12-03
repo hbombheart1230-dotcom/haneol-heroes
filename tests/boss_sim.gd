@@ -35,6 +35,8 @@ var spawner: EnemySpawner
 var boss: Enemy
 ## 함께 싸우는 다른 우두머리 (중간 우두머리 무리). boss가 쓰러지면 다음 살아 있는 하나가 boss가 되고, 모두 쓰러지면 이김.
 var group: Array = []
+## 봇이 쫓고 치는 상대 (무리 싸움에서 가까운 살아 있는 하나, _pick_aim). 박자 재기(막힘·예고)는 그대로 boss로 잰다.
+var aim: Enemy
 ## 시뮬 시간(초)과 나온 적 수 (ai_seed).
 var _t: float = 0.0
 var _spawned: int = 0
@@ -167,6 +169,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	var boss_state := EnemyAttack.State.READY
 	var last_strike := -1.0
 	var stun_gap := 0.0  # 이번 간격 동안 보스가 휘청인 시간 (막힘에서 뺀다)
+	var rhythm_of: Enemy = boss  # 지금 박자를 재는 상대 (아래 rb)
 	var t0 := _t
 	var ctr := SimCounters.new()  # B6 칸: 제어 시간·멈춤 최장
 	floor_bot.reset()
@@ -178,6 +181,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		for c in spawner.get_children():  # 새로 나온 부하·예고·화살도 손으로 굴린다
 			c.set_physics_process(false)
 		var list := enemies()
+		aim = _pick_aim()
 		var dodged := bot == Bot.DODGE and _dodge(list)  # 예고 피하는 내닫기가 먼저 (장판에서 걷는 중에도)
 		var hz := bot != Bot.IDLE and not dodged and _extra_dodge()  # 무대 장치(포격 줄)·보이는 장판 (StageSim, SimFloor)
 		if bot != Bot.IDLE and not hz and not dodged:
@@ -187,11 +191,11 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		caster.tick(DT, _t)
 		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
 		tap_t -= DT
-		if bot != Bot.IDLE and not charging and tap_t <= 0.0 and player.global_position.distance_to(boss.global_position) <= tap_range:
+		if bot != Bot.IDLE and not charging and tap_t <= 0.0 and player.global_position.distance_to(aim.global_position) <= tap_range:
 			tap_t = TAP_GAP
 			caster.combo_tap()
-		if use_charge and bot != Bot.IDLE and caster.is_ready(SkillCaster.Slot.CHARGE) 				and player.global_position.distance_to(boss.global_position) <= tap_range:
-			player.facing = (boss.global_position - player.global_position).normalized()
+		if use_charge and bot != Bot.IDLE and caster.is_ready(SkillCaster.Slot.CHARGE) 				and player.global_position.distance_to(aim.global_position) <= tap_range:
+			player.facing = (aim.global_position - player.global_position).normalized()
 			caster.cast(SkillCaster.Slot.CHARGE, 1.0)
 		atk.tick(DT, list)
 		_tick_shots(list)
@@ -215,20 +219,28 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			boss_state = EnemyAttack.State.READY
 			last_strike = t  # 넘긴 순간부터 새 우두머리의 간격 (앞 우두머리의 마지막 타부터 재면 죽음·넘김이 막힘으로 잡힌다 — 한산 셋 광개토 씨앗 11, 탐침 2026-12-02)
 			stun_gap = 0.0
-		var st := boss.attack.state if boss.attack else EnemyAttack.State.READY
+		var rb := boss  # 박자를 재는 상대: 혼자면 boss, 무리면 봇이 맞붙은 aim (멀리 있는 이끄는 우두머리가 안 치는 건 막힘이 아니다 — 세종 셋 씨앗 23 9~12초, 2026-12-03)
+		if not group.is_empty() and is_instance_valid(aim) and not aim.health.is_dead():
+			rb = aim
+		if rb != rhythm_of:  # 상대를 바꾼 순간부터 새 간격 (우두머리 넘김과 같게)
+			rhythm_of = rb
+			boss_state = EnemyAttack.State.READY
+			last_strike = t
+			stun_gap = 0.0
+		var st := rb.attack.state if rb.attack else EnemyAttack.State.READY
 		if st == EnemyAttack.State.WINDUP and boss_state != EnemyAttack.State.WINDUP:
-			res["windups"].append([snappedf(t, 0.01), boss.attack.data.kind])
+			res["windups"].append([snappedf(t, 0.01), rb.attack.data.kind])
 			if last_strike >= 0.0:
 				res["gaps"].append(snappedf(t - last_strike, 0.01))
 				res["gaps_free"].append(snappedf(t - last_strike - stun_gap, 0.01))
 		if st == EnemyAttack.State.RECOVER and boss_state == EnemyAttack.State.WINDUP:
 			last_strike = t
 			stun_gap = 0.0
-			res["strikes"].append(boss.attack.data.kind)
-			res["struck"].append(boss.attack.data)
+			res["strikes"].append(rb.attack.data.kind)
+			res["struck"].append(rb.attack.data)
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
-		if boss.is_stunned():
+		if rb.is_stunned():
 			res["boss_stun"] += DT
 			stun_gap += DT
 		elif st == EnemyAttack.State.WINDUP:
@@ -304,8 +316,9 @@ func _steer(bot: Bot, list: Array) -> void:
 	var p := player.global_position
 	if bot == Bot.DODGE and _dodge(list):
 		return
-	var to_boss := boss.global_position - p
-	var busy := boss.attack != null and boss.attack.state == EnemyAttack.State.WINDUP and not bool(_missed.get(boss.attack, false))  # 못 본 예고는 없는 셈
+	var tgt := aim if is_instance_valid(aim) else boss
+	var to_boss := tgt.global_position - p
+	var busy := tgt.attack != null and tgt.attack.state == EnemyAttack.State.WINDUP and not bool(_missed.get(tgt.attack, false))  # 못 본 예고는 없는 셈
 	if bot == Bot.DODGE and busy:
 		player.set_move_input(Vector2.ZERO)  # 예고 중엔 그 자리에서 계속 치다가 끝 무렵 대시 (위)
 	elif to_boss.length() > want:
@@ -330,6 +343,25 @@ static func line(name: String, r: Dictionary) -> String:
 	return "[boss-sim] %s: %s in %.1fs, damage %d, boss hp %d, phase %d, minions max %d, by %s, gaps %s" % [
 		name, "WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["boss_hp"],
 		r["phase"], r["max_minions"], str(r["by"]), str(r["gaps"].slice(0, 12))]
+
+
+## 쫓을 상대: 혼자 싸우면 boss. 무리면 살아 있는 우두머리 중 가장 가까운 하나 — 사람은 눈앞의 적을 친다.
+## 예전엔 무리 차례(이끄는 우두머리 → 명궁 → …)대로만 쫓고 그 하나가 닿을 때만 쳐서, 물러나며 쏘는 명궁을 판 끝까지 쫓다가
+## 곁의 뿔나팔·무당은 안 치고 120초에 끊겼다 (경복궁·만주 셋, 탐침 probe/trio-trace 2026-12-03). 지금 상대보다 0.75배 넘게 가까울 때만 바꿔 흔들리지 않게.
+func _pick_aim() -> Enemy:
+	if group.is_empty():
+		return boss
+	var p := player.global_position
+	var best: Enemy = aim if is_instance_valid(aim) and not aim.health.is_dead() else null
+	var best_d := p.distance_to(best.global_position) * AIM_SWITCH if best else INF
+	for e in [boss] + group:
+		if is_instance_valid(e) and not (e as Enemy).health.is_dead() and p.distance_to((e as Enemy).global_position) < best_d:
+			best = e
+			best_d = p.distance_to(best.global_position)
+	return best if best else boss
+
+
+const AIM_SWITCH := 0.75
 
 
 ## 무리 가운데 아직 살아 있는 다음 우두머리 (없으면 null).
