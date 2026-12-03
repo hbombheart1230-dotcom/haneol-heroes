@@ -37,14 +37,24 @@ static func problems(d: EnemyData) -> Array[String]:
 	var free: Array = d.patterns.duplicate()
 	for ph in d.phases:
 		free.append_array(ph.patterns)
-	for a: EnemyAttackData in free:  # 스스로 고르는 원거리 (쏘기·외쳐 부르는 표시): 멀 때만 + 이어치기
+	if d.boss_feel and d.boss_feel.extra_phase:
+		free.append_array(d.boss_feel.extra_phase.patterns)
+	# 스스로 고르는 원거리 (바탕·단계·지옥 단계의 쏘기·외쳐 부르는 표시): 멀 때만 + 이어치기.
+	# 뽑기 묶음 기술은 보지 않는다 (다른 전장 묶음 표시 기술과 같은 규칙 — 뽑기는 처음 쓸 때 예고 +0.3초).
+	for a: EnemyAttackData in free:
 		var ranged := a.kind == EnemyAttackData.Kind.SHOOT or (a.marks != null and "multi" in a.draw_tags)
 		if ranged and (a.min_range < 280.0 or a.follow_up == null):
 			out.append("free ranged %s: min_range %.0f, follow %s" % [a.kind, a.min_range, a.follow_up != null])
 	var controls := all.filter(func(a: EnemyAttackData) -> bool: return "control" in a.draw_tags)
-	var kinds := {}
+	var kinds := {}  # 제어 꼴 (당기기·밀기·묶기·막기 tags): 한 판에 하나
 	for c: EnemyAttackData in controls:
-		kinds[c.kind] = true
+		var has_kind := false
+		for t in ["pull", "push", "root", "wall"]:
+			if t in c.draw_tags:
+				kinds[t] = true
+				has_kind = true
+		if not has_kind:
+			out.append("control without a kind tag")
 		if c.windup < 0.8:
 			out.append("control windup %.2f" % c.windup)
 		if c.draw_name != "":
