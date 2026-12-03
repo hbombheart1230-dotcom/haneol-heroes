@@ -113,7 +113,7 @@ func can_start(pos: Vector2) -> bool:
 ## 보스가 화면 안(가장자리에서 onscreen_margin 안쪽)인지. 카메라가 없으면(테스트) 늘 true.
 func on_screen(pos: Vector2) -> bool:
 	var half := spawner.view_half() if spawner and spawner.is_inside_tree() else Vector2.INF
-	var p := spawner.target if spawner else null
+	var p := MetaRef.valid(spawner.target if spawner else null) as Node2D
 	if half == Vector2.INF or p == null:
 		return true
 	var off := (pos - p.global_position).abs()
@@ -127,7 +127,7 @@ func on_phase(ph: BossPhaseData) -> void:
 	if feel.phase_anim != &"":
 		EnemySprite.show_pose(boss, feel.phase_anim, feel.transition_hold)  # 군령 외침
 	boss.phase_invuln = maxf(boss.phase_invuln, ph.invuln_time)
-	var p := spawner.target as Player
+	var p := MetaRef.valid(spawner.target) as Player
 	if p:
 		p.grant_invulnerability(feel.transition_hold)
 	if feel.phase_pick:
@@ -141,7 +141,7 @@ func summon(list: Array) -> void:
 		return
 	var room := feel.max_minions - minion_count()
 	var n := mini(list.size(), maxi(room, 0))
-	var p := spawner.target
+	var p := MetaRef.valid(spawner.target) as Node2D
 	var back := (boss.global_position - p.global_position).normalized() if p else Vector2.UP
 	if back == Vector2.ZERO:
 		back = Vector2.UP
@@ -185,7 +185,7 @@ func _physics_process(delta: float) -> void:
 ## final = false(중간 보스)면 생성기를 멈추지 않고, 나타나는 중인 자리만 지운다. 승리 연출도 없다 (부하 정리·무적·물결 붙잡기만).
 func play_finale(done: Callable, final: bool = true) -> void:
 	_events.clear()
-	var p := spawner.target as Player
+	var p := MetaRef.valid(spawner.target) as Player
 	if p:
 		p.grant_invulnerability(feel.finale_time + (1.0 if final else 0.0))
 	if final:

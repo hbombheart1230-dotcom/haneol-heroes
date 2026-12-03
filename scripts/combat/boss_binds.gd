@@ -81,6 +81,6 @@ static func raise_walls(e: Enemy, d: EnemyAttackData) -> void:
 static func patch_point(e: Enemy, d: EnemyAttackData) -> Vector2:
 	if not d.patch_at_mouth:
 		return e.attack.target_point
-	var p := e.target as Node2D
+	var p := MetaRef.valid(e.target) as Node2D
 	var dir := (p.global_position - e.global_position).normalized() if p else Vector2.DOWN
 	return e.global_position + dir * (e.body_radius * e.size_mult + 50.0)

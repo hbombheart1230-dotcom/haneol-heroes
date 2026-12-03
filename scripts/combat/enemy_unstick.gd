@@ -19,7 +19,7 @@ func tick(e: Enemy, delta: float, wanted: Vector2) -> void:
 	var ai := Enemy.ai_data()
 	if ai.unstick_secs <= 0.0 or CritterSwat.is_boss_tier(e):
 		return
-	var tgt := e.target as Node2D
+	var tgt := MetaRef.valid(e.target) as Node2D
 	var here := e.global_position
 	if not _pressing(e, tgt, here, wanted, ai):
 		_reset(here)
@@ -38,7 +38,7 @@ func tick(e: Enemy, delta: float, wanted: Vector2) -> void:
 
 ## 영웅 쪽으로 다가가려는 중인지.
 static func _pressing(e: Enemy, tgt: Node2D, here: Vector2, wanted: Vector2, ai: EnemyAIData) -> bool:
-	if tgt == null or not is_instance_valid(tgt) or e.formation != null:
+	if tgt == null or e.formation != null:
 		return false
 	if e.attack and e.attack.is_busy():  # 예고·경직 중 옮기면 겨눈 쪽·칠 자리가 옛 자리에 남는다
 		return false

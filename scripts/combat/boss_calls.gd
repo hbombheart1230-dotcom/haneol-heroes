@@ -112,7 +112,8 @@ static func _mid_alive(sp: EnemySpawner) -> Enemy:
 
 
 static func _player_down(sp: EnemySpawner) -> bool:
-	return sp.target == null or not is_instance_valid(sp.target) or (sp.target is Player and (sp.target as Player).is_dead())
+	var t := MetaRef.valid(sp.target)
+	return t == null or (t is Player and (t as Player).is_dead())
 
 
 static func _choosing(sp: EnemySpawner) -> bool:
