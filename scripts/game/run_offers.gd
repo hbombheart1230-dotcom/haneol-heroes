@@ -66,7 +66,8 @@ static func offer_next(m: Node) -> void:
 		var pool := build.hero.upgrade_pool
 		var choices: Array[UpgradeDef] = []  # 빈 배열 리터럴은 타입이 없어 삼항식에 쓰면 오류
 		if pool:
-			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool: return UpgradeEffect.useful(build, u))  # 상한에 닿은 헛된 패는 빼고
+			choices = pool.roll(m.rng, progress.stacks, count, func(u: UpgradeDef) -> bool:
+				return UpgradeEffect.useful(build, u) and not build.card_capped(u, 1))  # 상한에 닿은 헛된 패, 한 장만 더해도 난이도 맨 위 단계를 넘기는 패는 빼고
 		if not choices.is_empty():
 			seal.open(choices, player.global_position, false, progress.stacks, pick_gain(m, false))
 			return
@@ -111,6 +112,8 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 		else:
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1  # 카드는 숨 고르기 계획 때 이미 썼다
 		for i in mini(gain, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계
+			if build.card_capped(u, 1):  # 합친 고르기도 난이도 맨 위 단계 문턱 앞에서 멈춘다 (보통 3단계까지)
+				break
 			build.apply(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		m.levels.consume()

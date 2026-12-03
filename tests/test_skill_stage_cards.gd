@@ -5,6 +5,10 @@ extends GdUnitTestSuite
 const HERO := "res://data/heroes/yi_sun_sin.tres"
 
 
+func before_test() -> void:
+	SkillGrowthData.mode = -1  # 난이도 상한 없이 (앞 시험이 판을 돌려 보통을 남겼을 수 있음)
+
+
 func after_test() -> void:
 	SkillGrowthData.top_open = false
 
