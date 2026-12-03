@@ -169,11 +169,24 @@ func _corpse_quad(tex: Texture2D, center: Vector2, angle: float, scale: float, c
 	b.tex_quad(pts, PackedColorArray([col, col, col, col]), uvs)
 
 
+## 먹 자국·방울은 붓 그림 한 장(네 점)씩: 점 백여 개짜리 모양을 매 틀 GDScript로 만들던 것 (S20 몰릴 때 2.5ms, 2026-12-03).
+const MARK_K := 1.15  ## 튐 그림 반 폭 = 자국 반지름 × 이 값 (예전 덩어리 + 방울 여섯이 닿던 크기)
+const DOT_K := 1.12  ## 먹 방울 그림은 판의 약 89%를 채운다
+var _marks := InkBatch.new()
+var _dots := InkBatch.new()
+
+
+static func _stamp(into: InkBatch, at: Vector2, half: float, turn: float, color: Color) -> void:
+	if half > 0.0:
+		into.stamp(Transform2D(turn, at), Rect2(-half, -half, half * 2.0, half * 2.0), color)
+
+
 func _draw() -> void:
 	for b in _bits:
 		if b["kind"] == "mark":
 			var k := float(b["t"]) / float(b["life"])
-			_ib.splash(b["pos"], float(b["r"]), Color(Ink.INK, _b.mark_alpha * (1.0 - k)), float(b["seed"]))
+			_stamp(_marks, b["pos"], float(b["r"]) * MARK_K, float(b["seed"]), Color(Ink.INK, _b.mark_alpha * (1.0 - k)))
+	_marks.flush(self, InkPaint.SPLAT)  # 자국이 맨 밑
 	for c in _corpses:  # 그림자(켰으면)를 먼저 모두, 그림은 그림 한 장마다 한 번에 (시체마다 두 번 그리던 것)
 		var f: CorpseFlight = c["flight"]
 		var t := float(c["t"])
@@ -184,14 +197,15 @@ func _draw() -> void:
 		col.a = 1.0 - _b.corpse_fade * f.progress(t)
 		_corpse_quad(c["tex"], g + (c["offset"] as Vector2) * float(c["scale"]) + Vector2(0, -f.lift(t)), f.angle(t), float(c["scale"]), col)
 	if not _corpses.is_empty():
-		_ib.flush(self)  # 자국·그림자가 시체 밑에
+		_ib.flush(self)  # 그림자가 시체 밑에
 		for tex: Texture2D in _corpse_batches:
 			(_corpse_batches[tex] as InkBatch).flush(self, tex)
 		_corpse_batches.clear()  # 다음 프레임의 묶음 차례 = 지금 시체들이 처음 나온 차례 (먼저 죽은 쪽이 밑)
 	for d in _drops:
 		var k := float(d["t"]) / float(d["life"])
 		var col: Color = d["color"]
-		_ib.blob(d["pos"], float(d["r"]) * (1.0 - _b.drop_shrink * k), Color(col, _b.drop_alpha * (1.0 - k)), float(d["seed"]), 0.18)  # 붓 먹 방울 (원 대신)
+		_stamp(_dots, d["pos"], float(d["r"]) * (1.0 - _b.drop_shrink * k) * DOT_K, float(d["seed"]), Color(col, _b.drop_alpha * (1.0 - k)))  # 붓 먹 방울
+	_dots.flush(self, InkPaint.DOT)
 	for b in _bits:
 		var k := float(b["t"]) / float(b["life"])
 		match b["kind"]:
