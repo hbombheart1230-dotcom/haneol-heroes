@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_ranged")
+glyph_paper = Color(0.96, 0.92, 0.8, 0.45)
