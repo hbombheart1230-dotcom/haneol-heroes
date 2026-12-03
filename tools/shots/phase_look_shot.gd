@@ -49,6 +49,11 @@ func _run() -> void:
 	for p in BossRuleCheck.all_attacks(boss.data):
 		if p.resource_scene_unique_id == skill_id:
 			atk = p
+	if atk == null:  # 난이도 배율(DifficultyCurve)이 데이터를 복사하면 하위 리소스 id가 사라진다: 여러 자리 표시 기술 첫째로
+		for p in BossRuleCheck.all_attacks(boss.data):
+			if p.marks != null and "multi" in p.draw_tags:
+				atk = p
+				break
 	if atk == null:
 		print("[look-shot] no attack ", skill_id)
 		quit(1)
