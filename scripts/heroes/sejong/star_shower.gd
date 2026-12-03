@@ -8,6 +8,8 @@ var skill: ConstellationSkill
 var ctx: SkillContext
 ## 떨어질 것들: {at, left, core, i, fx(FxLayer 그림 기록)}.
 var _falls: Array[Dictionary] = []
+## 별비 작은 별 닿음 (그림만): {at, left}.
+var _drops: Array[Dictionary] = []
 var _struck := {}
 ## 모은 만큼 유성 반경 배율 (shower_min_radius_mult ~ 1).
 var radius_mult := 1.0
@@ -32,22 +34,43 @@ func add_core(at: Vector2) -> void:
 func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 	var scale := skill.core_fall_scale if core else 1.0
 	var rec := {}
-	if ctx.fx and skill.fall_art:  # 하늘에서 내려오는 그림 (떨어지는 시간 = 기다리는 시간)
+	var recs: Array[Dictionary] = []
+	var n := skill.rain_count()
+	if ctx.fx and skill.rain_art and n > 0:  # 별비: 작은 별 여럿이 위에서 수직으로, 터짐 반경 안에 나눠 (그림만)
+		if core:  # 큰 별도 수직으로 크게 (유성처럼 비스듬히 날아오지 않게)
+			var cs := skill.rain_size() * scale
+			var head := at - Vector2(0, cs * skill.rain_head_k)  # 별 머리가 at에 닿게
+			rec = ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height * scale), head, delay, cs, 90.0, skill.rain_color)
+		else:
+			var spread := skill.splash_radius * radius_mult * skill.rain_scatter
+			for k in n:
+				var off := Vector2.from_angle(VfxRng.f() * TAU) * spread * sqrt(VfxRng.f()) * Vector2(1.0, 0.6)  # 바닥 원근
+				var d := delay * VfxRng.range_f(clampf(skill.rain_early, 0.0, 1.0), 1.0)  # 맞는 때보다 늦지 않게 (끝남을 미루지 않음)
+				var to := at + off
+				var sz := skill.rain_size() * VfxRng.range_f(0.8, 1.15)
+				var head := to - Vector2(0, sz * skill.rain_head_k)  # 별 머리가 to에 닿게
+				recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color))
+				_drops.append({"at": to, "left": d})
+	elif ctx.fx and skill.fall_art:  # 하늘에서 내려오는 그림 (떨어지는 시간 = 기다리는 시간)
 		rec = ctx.fx.add_fall(skill.fall_art, at + skill.fall_from * scale, at, delay, skill.fall_size * scale, skill.fall_angle_deg)
-	_falls.append({"at": at, "left": delay, "core": core, "i": i, "fx": rec})
+	if not rec.is_empty():
+		recs.append(rec)
+	_falls.append({"at": at, "left": delay, "core": core, "i": i, "fx": recs})
 
 
 func done() -> bool:
-	return _falls.is_empty()
+	return _falls.is_empty() and _drops.is_empty()
 
 
 ## 떨어질 것을 모두 지운다, 하늘의 그림도 (구역 넘기·쓰러짐).
 func cancel() -> void:
 	if ctx.fx and is_instance_valid(ctx.fx):
 		for f in _falls:
-			if not (f["fx"] as Dictionary).is_empty():
-				ctx.fx.drop(f["fx"])
+			for r: Dictionary in f["fx"]:
+				if not r.is_empty():
+					ctx.fx.drop(r)
 	_falls.clear()
+	_drops.clear()
 
 
 ## 큰 별이 남아 있는지 (시험용).
@@ -61,6 +84,12 @@ func tick(delta: float) -> int:
 	if ctx.player == null or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 		cancel()  # 영웅이 쓰러지면 남은 유성은 치지 않는다
 		return 0
+	for dp in _drops.duplicate():  # 작은 별 닿은 자리마다 별빛 (그림만, 피해 없음)
+		dp["left"] = float(dp["left"]) - delta
+		if float(dp["left"]) <= 0.0:
+			if skill.rain_land_vfx:
+				Feedback.vfx_burst(skill.rain_land_vfx, dp["at"], Vector2.UP, skill.vfx_level)
+			_drops.erase(dp)
 	for f in _falls.duplicate():
 		f["left"] = float(f["left"]) - delta
 		if float(f["left"]) <= 0.0:
@@ -81,8 +110,9 @@ func _land(at: Vector2, core: bool, i: int) -> int:
 			n += 1
 			if not core:
 				_struck[id] = true
-	if skill.shower_vfx:
-		Feedback.vfx_burst(skill.shower_vfx, at, Vector2.DOWN, skill.vfx_level + (skill.core_vfx_gain if core else 0), r + skill.star_burst_edge_px, r)
+	var burst := skill.rain_hit_vfx if skill.rain_hit_vfx and not core and skill.rain_count() > 0 else skill.shower_vfx
+	if burst:
+		Feedback.vfx_burst(burst, at, Vector2.DOWN, skill.vfx_level + (skill.core_vfx_gain if core else 0), r + skill.star_burst_edge_px, r)
 	if skill.shower_ring_time > 0.0 and ctx.fx and is_instance_valid(ctx.fx):
 		ctx.fx.add_ring(at, r, skill.shower_ring_time * (1.5 if core else 1.0), skill.shower_ring_color)
 	if Feedback.instance:
