@@ -186,9 +186,11 @@ func test_first_run_opens_it_once_and_replay_brings_it_back() -> void:
 	assert_object(main.coach_screen).is_not_null()
 	assert_bool(main.coach_screen.is_open()).is_true()  # 처음이라 열림
 	assert_bool(GameSettings.coach_seen).is_true()
+	assert_float(main.tutorial_overlay.modulate.a).is_equal(0.0)  # 아래 안내 띠는 감춤
 	main.coach_screen.handle_touch(0, Vector2.ZERO, true)
 	main.coach_screen.handle_touch(0, Vector2.ZERO, false)
 	assert_bool(main.coach_screen.is_open()).is_false()
+	assert_float(main.tutorial_overlay.modulate.a).is_equal(1.0)
 	main.queue_free()
 	await get_tree().process_frame
 	# 두 번째 판은 열리지 않는다
