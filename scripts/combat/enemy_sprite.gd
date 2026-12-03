@@ -27,6 +27,27 @@ static func setup(e: Enemy) -> AnimatedSprite2D:
 	return s
 
 
+## 물리 걸음마다 Enemy가 부른다. 걷고 서 있는 잡몹은 두 걸음에 한 번만 동작·방향을 고른다 (S20 몰릴 때 적 물리의
+## 약 3할이 여기, 2026-12-03). 그림 재생은 AnimatedSprite2D가 스스로 하므로 그대로 흐른다.
+static func tick(e: Enemy, busy: bool) -> void:
+	var now := lively(e, busy)
+	var due := now or e.sprite_lively  # 맞음·공격이 끝난 걸음도 한 번 더 (자세가 남지 않게)
+	e.sprite_lively = now
+	if due or (Engine.get_physics_frames() + e.get_instance_id()) % 2 == 0:
+		update(e, busy)
+
+
+## 매 걸음 골라야 하는 때: 정예·중간·우두머리·변종·3D 몸, 그리고 잡몹이라도 공격·맞음 반응·날아감·뛰기·정해진 자세 중.
+static func lively(e: Enemy, busy: bool) -> bool:
+	if e.data.is_elite or e.affix != null or CritterSwat.is_boss_tier(e) or EnemySprite3D.rig_of(e) != null:
+		return true
+	if busy or (e.attack != null and e.attack.state != EnemyAttack.State.READY):
+		return true
+	if e.flash_left() > 0.0 or (e.launch != null and e.launch.active()) or (e.reaction != null and e.reaction.is_moving()):
+		return true
+	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose")
+
+
 ## 상태 → 애니메이션 (맞는 동작 > 공격 중 > 이동 > 대기), 방향은 대상 쪽.
 static func update(e: Enemy, busy: bool) -> void:
 	var sheet := e.data.sprite_sheet
@@ -135,17 +156,26 @@ static func pose(e: Enemy, shake_px: float) -> void:
 		e.launch.drop_lift()  # 끌려 뜬 채 기절하지 않게 (Codex b61bcce3)
 	var r := e.reaction
 	var sq := r.squash_mult() if r else Vector2.ONE
-	e.sprite.scale = Vector2.ONE * base_scale(e) * sq
-	e.sprite.rotation = r.tilt() if r else 0.0
+	var size := Vector2.ONE * base_scale(e) * sq
+	var turn := r.tilt() if r else 0.0
 	if r and e.launch and e.launch.active() and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
-		e.sprite.rotation += r.launch_spin(e.launch.progress(), e.launch.dir().x)
+		turn += r.launch_spin(e.launch.progress(), e.launch.dir().x)
 	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
-		e.sprite.rotation = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg)
+		turn = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg)
 	var off := e.data.sprite_offset * e.size_mult
 	off.y *= sq.y  # 발(원점)은 제자리에 두고 몸만 눌린다
 	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0)
-	e.sprite.position = off + (r.lean_offset() if r else Vector2.ZERO) + Vector2(shake_px + windup_shake(e), -lift)
-	e.sprite.modulate = flash_color(e)
+	var at := off + (r.lean_offset() if r else Vector2.ZERO) + Vector2(shake_px + windup_shake(e), -lift)
+	var col := flash_color(e)
+	# 같은 값은 다시 쓰지 않는다 (쓸 때마다 변환·그리기 알림)
+	if e.sprite.scale != size:
+		e.sprite.scale = size
+	if e.sprite.rotation != turn:
+		e.sprite.rotation = turn
+	if e.sprite.position != at:
+		e.sprite.position = at
+	if e.sprite.modulate != col:
+		e.sprite.modulate = col
 
 
 ## 피격 번쩍임 > 곧 친다는 번쩍임 > 원래 색. 매복 중이면 흐릿하게.

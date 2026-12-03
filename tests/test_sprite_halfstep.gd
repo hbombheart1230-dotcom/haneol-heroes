@@ -1,0 +1,59 @@
+extends GdUnitTestSuite
+## 걷고 서 있는 잡몹의 동작·방향 고르기는 두 물리 걸음에 한 번 (2026-12-03). 맞음·공격·정예는 매 걸음.
+
+
+func _enemy(id: String) -> Enemy:
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = load("res://data/enemies/%s.tres" % id) as EnemyData
+	add_child(e)
+	return e
+
+
+func test_plain_walker_is_not_lively_and_hit_makes_it_so() -> void:
+	var e := _enemy("jurchen_soldier")
+	assert_bool(EnemySprite.lively(e, false)).is_false()
+	assert_bool(EnemySprite.lively(e, true)).is_true()  # 공격 자세
+	e.reaction.on_hit(5, 40, Vector2.RIGHT)
+	assert_bool(e.reaction.is_moving()).is_true()
+	assert_bool(EnemySprite.lively(e, false)).is_true()
+	for i in 120:
+		e.reaction.tick(1.0 / 60.0)
+	assert_bool(EnemySprite.lively(e, false)).is_false()
+	EnemySprite.show_pose(e, &"idle", 5.0)
+	assert_bool(EnemySprite.lively(e, false)).is_true()
+
+
+func test_elite_is_always_lively() -> void:
+	var found := false
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		var d := load("res://data/enemies/" + f.trim_suffix(".remap")) as EnemyData
+		if d and d.is_elite and not d.is_boss and d.sprite_sheet:
+			assert_bool(EnemySprite.lively(_enemy(f.get_basename()), false)).is_true()
+			found = true
+			break
+	assert_bool(found).is_true()
+
+
+func test_walker_updates_every_other_step_and_once_more_after_a_hit() -> void:
+	var e := _enemy("jurchen_soldier")
+	e.set_physics_process(false)
+	e.velocity = Vector2.ZERO
+	var run_name := e.sprite.animation
+	var picked := 0
+	for i in 4:  # 같은 걸음 안에서 번호만 보는 것이 아니라 걸음마다
+		await get_tree().physics_frame
+		e.sprite.play(e.sprite.sprite_frames.get_animation_names()[0])
+		var before := e.sprite.animation
+		e.velocity = Vector2(100, 0)
+		EnemySprite.tick(e, false)
+		picked += int(e.sprite.animation != before)
+	assert_int(picked).is_equal(2)
+	e.sprite_lively = true
+	for i in 2:  # 반응이 끝난 바로 그 걸음은 번호와 상관없이 한 번 고른다
+		await get_tree().physics_frame
+	e.sprite_lively = true
+	var first := e.sprite.sprite_frames.get_animation_names()[0]
+	e.sprite.play(first)
+	EnemySprite.tick(e, false)
+	assert_str(String(e.sprite.animation)).starts_with("run")
+	assert_bool(e.sprite_lively).is_false()
