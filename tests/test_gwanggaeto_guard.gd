@@ -46,7 +46,7 @@ func test_less_damage_only_while_swinging() -> void:
 	assert_bool(p.swing_guarded()).is_true()
 	var before := p.health.current
 	p.apply_hit(20)
-	assert_int(before - p.health.current).is_equal(14)
+	assert_int(before - p.health.current).is_equal(roundi(20 * GW.swing_guard.damage_taken_mult))  # 0.85 → 17
 	a.busy_for(0.0)
 	a._since_strike = 0.05  # 칼이 막 닿은 뒤 (tail 안)
 	assert_bool(p.swing_guarded()).is_true()
