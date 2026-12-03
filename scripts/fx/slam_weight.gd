@@ -28,8 +28,8 @@ static func spawn(e: Enemy) -> SlamWeight:
 	var sp := e.get_parent()
 	if sp == null:
 		return null
-	var old := e.get_meta(META) as SlamWeight if e.has_meta(META) else null
-	if is_instance_valid(old) and old.landed < 0.0:
+	var old := _held(e)
+	if old != null and old.landed < 0.0:
 		old.queue_free()  # 앞 예고가 남긴 것 (끊김 처리 전 다시 예고)
 	var w := SlamWeight.new()
 	w.enemy = e
@@ -44,13 +44,20 @@ static func spawn(e: Enemy) -> SlamWeight:
 	return w
 
 
+## e에 걸어 둔 추 (이미 사라졌으면 null). 풀린 객체를 as로 바꾸면 출시 엔진은 앱이 죽는다 (2026-12-03 S20 SIGSEGV,
+## 디버그 엔진은 오류 줄만): 유효한지 먼저 보고 쓴다.
+static func _held(e: Enemy) -> SlamWeight:
+	var raw: Variant = e.get_meta(META) if e.has_meta(META) else null
+	return raw if is_instance_valid(raw) else null
+
+
 ## 치는 순간 (EnemyActions.on_attack_result): 쿵.
 static func land(e: Enemy) -> void:
 	if e == null or not e.has_meta(META):
 		return
-	var w := e.get_meta(META) as SlamWeight
+	var w := _held(e)
 	e.remove_meta(META)
-	if is_instance_valid(w) and w.landed < 0.0:
+	if w != null and w.landed < 0.0:
 		w._land()
 
 
