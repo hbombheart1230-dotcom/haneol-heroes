@@ -178,3 +178,4 @@ func test_broken_drum_lets_captain_fire_alone() -> void:
 	dv.strike()
 	assert_bool(dv.broken).is_false()
 	assert_bool(bool(cap.attack.beat_hold.call())).override_failure_message("다시 끝까지 쳤으면 박자를 기다림").is_true()
+	cap.attack.cancel()  # strike()가 건 겨눔을 거둔다 (예고 노드가 남지 않게)
