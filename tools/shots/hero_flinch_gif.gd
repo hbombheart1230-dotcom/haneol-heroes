@@ -21,7 +21,7 @@ func _run() -> void:
 	GameSettings.intro_seen = true
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.stage_picked = true
-	GameSettings.stage_id = StringName(a[2] if a.size() > 2 else "hansan_1592")
+	GameSettings.stage_id = StringName(a[2] if a.size() > 2 else "chochungdo")
 	GameSettings.hero_id = StringName(a[3] if a.size() > 3 else "yi_sun_sin")
 	GameSettings.tutorial_done = true
 	GameSettings.tutorial_enabled = false
