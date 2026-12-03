@@ -72,3 +72,10 @@ func test_damage_zone_moves_under() -> void:
 	world.add_child(z)
 	SkillArtLayer.place(z, (w["f"] as Feedback).fx)
 	assert_int(z.get_index()).is_less((w["enemies"] as Node).get_index())
+
+
+## 기술이 여럿을 한꺼번에 맞힐 때 충격 그림이 적 떼를 덮지 않게: 붐빔 기준이 작고 간단한 심은 작게 (빛 번짐 없음).
+func test_shipped_hit_impacts_simplify_early_in_crowds() -> void:
+	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
+	assert_int(d.crowd_full).is_less_equal(3)
+	assert_float(d.crowd_core).is_less(1.0)

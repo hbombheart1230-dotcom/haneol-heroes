@@ -48,8 +48,11 @@ extends Resource
 ## 동시에 그리는 최대 수 (넘으면 가장 오래된 것을 덮어쓴다).
 @export var max_active: int = 24
 ## 한 번에 이만큼 넘게 떠 있으면 가장 최근 crowd_full개만 온전히 그리고, 더 오래된 것은 줄기 crowd_streaks개·먹 테·방울·고리 없이 (적 28마리 한꺼번에: 그리기 호출 급증 → 끊김).
-@export var crowd_full: int = 8
+## 3 (시험판 12 "스킬 효과 때문에 적이 안 보여"): 기술이 적 여럿을 한꺼번에 맞히면 3타급 물결 줄기 아홉 가닥이 맞은 적마다 떠 적 떼를 덮었다.
+@export var crowd_full: int = 3
 @export var crowd_streaks: int = 1
+## 간단히 그리는 충격의 밝은 심 크기 배율 (빛 번짐 원은 그리지 않는다): 흰 심이 겹쳐 적 떼를 하얗게 덮지 않게.
+@export var crowd_core: float = 0.5
 ## 몸 접점 높이: 적 sprite_offset의 이 비율만큼 위 (가슴께).
 @export var body_height_ratio: float = 0.6
 

@@ -137,7 +137,7 @@ func _draw_glow() -> void:
 		if _t[i] < 0.0 or _step[i] == SPARK:
 			continue
 		var k := clampf(_t[i] / maxf(data.duration * data.core_share, 0.001), 0.0, 1.0)
-		if k < 1.0:
+		if k < 1.0 and not _is_crowded(i):  # 붐비면 빛 번짐 없이 (흰 원이 겹쳐 적 떼를 덮지 않게)
 			var r := HitImpactData.at_f(data.core_radius, _step[i], 24.0) * data.glow_mult
 			_glow_b.circle(_pos[i], r * (0.7 + 0.3 * k), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k)), GLOW_SEGMENTS)
 	_glow_b.flush(_glow)
@@ -204,7 +204,7 @@ func _draw_one(i: int) -> void:
 		_ring.stamp(Transform2D.IDENTITY, _around(p, ring_r), Color(col, 0.75 * fade))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
 	if ck < 1.0:
-		_core.circle(p, core * (1.0 - 0.6 * ck), Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck))
+		_core.circle(p, core * (1.0 - 0.6 * ck) * (data.crowd_core if _lite else 1.0), Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck))
 
 
 static func _around(center: Vector2, radius: float) -> Rect2:
