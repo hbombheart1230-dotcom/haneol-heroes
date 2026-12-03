@@ -52,13 +52,15 @@ func _run() -> void:
 		draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		n += 1
 		var drops := Feedback.instance.kill_fx.drop_count() if Feedback.instance and Feedback.instance.kill_fx else 0
-		if Time.get_ticks_msec() - t0 > 600 and drops > most:
-			most = drops
+		var backers := main.find_children("*", "GlyphBacker", true, false).size()
+		var score := backers * 10 + drops  # 글자 탄 바탕이 보이는 순간 먼저
+		if Time.get_ticks_msec() - t0 > 600 and score > most:
+			most = score
 			shot = _grab()
 		await process_frame
 	if shot:
 		shot.save_png(out)
-	print("BRUSH_SHAPES drops=%d draw_calls_avg=%.1f" % [most, draws / maxf(n, 1)])
+	print("BRUSH_SHAPES score=%d draw_calls_avg=%.1f" % [most, draws / maxf(n, 1)])
 	quit()
 
 
