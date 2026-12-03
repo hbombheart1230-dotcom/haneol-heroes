@@ -26,21 +26,18 @@ func _run() -> void:
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
-	for i in 200:
+	var spawner := main.get_node("EnemySpawner") as EnemySpawner
+	var player := main.get_node("Player") as Player
+	var hp := player.get_node("Health")
+	for i in 200:  # 처음부터 적을 치우고 체력을 채운다 (첫 물결에 쓰러지면 쓰러짐 화면이 덮는다)
 		await process_frame
+		hp.max = 99999
+		_calm(spawner, hp)
 	if main.is_choosing():
 		main.seal_choice.pick(0)
 	paused = false
-	var spawner := main.get_node("EnemySpawner") as EnemySpawner
-	var player := main.get_node("Player") as Player
 	spawner.active = false
-	for e in spawner.get_children():
-		if e is Enemy:
-			e.queue_free()
 	player.grant_invulnerability(9999.0)
-	var hp := player.get_node("Health")
-	hp.max = 99999
-	hp.current = 99999
 	player.global_position = Vector2(float(args[1]), float(args[2]))
 	for i in 30:
 		await process_frame
