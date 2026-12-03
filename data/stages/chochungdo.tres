@@ -132,7 +132,7 @@ waves = 2
 exit_dir = Vector2(1, 0)
 entry = Vector2(-769, 700)
 prompt = "양귀비 꽃밭으로 내닫기"
-exits = PackedVector2Array(872, 930, 872, 724)
+exits = PackedVector2Array(872, 880, 872, 724)
 
 [sub_resource type="Resource" id="Zone_poppy"]
 script = ExtResource("z_script")
@@ -210,6 +210,6 @@ background_path = "res://assets/backgrounds/chochungdo.png"
 background_rect = Rect2(-933, -1400, 1867, 2800)
 prop_inset = 300.0
 walk_area = PackedVector2Array(-870, -1370, 870, -1370, 870, 1370, -870, 1370)
-map_blockers = PackedVector3Array(-714, -760, 55, -386, -990, 95, 915, -770, 160, -915, -65, 160, 610, 60, 40, 915, 75, 155, -742, 888, 165, -470, 1070, 40, -915, 1160, 110, 915, 1150, 170, 635, 1420, 170)
+map_blockers = PackedVector3Array(-714, -760, 55, -386, -990, 95, 955, -770, 200, -955, -65, 200, 610, 60, 40, 952, 75, 192, -742, 888, 165, -470, 1070, 40, -925, 1160, 117, 961, 1150, 216, 635, 1458, 186)
 solid_props = PackedStringArray("screen_cockscomb", "screen_cucumber", "screen_eggplant", "screen_poppy", "screen_watermelon", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")
