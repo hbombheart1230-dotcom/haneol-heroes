@@ -161,6 +161,16 @@ extends Resource
 @export var slam_leap_speed_mult: float = 3.0
 
 
+## 갇힘 풀기 (EnemyUnstick, 초충도 들쥐 2026-12-04): 영웅 쪽으로 가려는데(걷기 빠르기 절반 넘게) unstick_secs초 동안
+## 순 이동이 unstick_min_net px 안이고 영웅에게서 unstick_far px 넘게 떨어져 있으면, 영웅 둘레 등장 자리에 unstick_rise초 동안 다시 솟는다.
+## 막는 원과 벽 사이 주머니(영웅은 못 들어가는 틈)에 남아 물결이 안 끝나던 것. 0 = 끔. 우두머리·중간 우두머리·대형·공격 중은 빼고 (BossChaseDash가 따로).
+@export var unstick_secs: float = 3.0
+@export var unstick_min_net: float = 48.0
+@export var unstick_far: float = 160.0
+@export var unstick_rise: float = 0.5
+## 가려는 방향이 영웅 쪽과 이만큼(코사인) 넘게 맞아야 센다: 물러나는 궁수·둘레 옆걸음은 세지 않음.
+@export_range(-1.0, 1.0) var unstick_toward: float = 0.5
+
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
 static func on(gate: int, level: int) -> bool:
 	return gate >= 0 and level >= gate
