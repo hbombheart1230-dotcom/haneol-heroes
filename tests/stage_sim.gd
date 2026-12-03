@@ -313,7 +313,8 @@ func _approach(e: Enemy) -> void:
 		return
 	var to := e.global_position - player.global_position
 	if to.length() > want:
-		player.set_move_input(to.normalized())
+		player.set_move_input(SimChase.move_dir(self, e, want))  # 물러나는 상대는 앞을 겨눠 안쪽에서 (SimChase, 무리 셋 명수·명궁)
+		SimChase.maybe_dash(self, e, want)
 	else:
 		player.set_move_input(Vector2.ZERO)
 		player.facing = to.normalized()
