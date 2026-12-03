@@ -30,7 +30,7 @@ static func setup(e: Enemy) -> AnimatedSprite2D:
 ## 물리 걸음마다 Enemy가 부른다. 잡몹은 두 걸음에 한 번만 동작·방향을 고른다 (S20 몰릴 때 적 물리의 약 3할이 여기,
 ## 2026-12-03). 그림 재생은 AnimatedSprite2D가 스스로 하므로 그대로 흐른다. 공격 상태가 바뀐 걸음(예고 시작·침·되돌림)과
 ## 맞음 반응·날아감·맞기 직전은 바로.
-const SNAP_WINDUP := 0.25  ## 예고가 이만큼(초) 남으면 매 걸음 (번쩍임·떨림)
+const SNAP_WINDUP := 0.25  ## 예고가 이만큼(초) 남으면 매 걸음. 난이도의 번쩍임·떨림이 더 일찍이면 그때부터
 
 
 static func tick(e: Enemy, busy: bool) -> void:
@@ -49,8 +49,10 @@ static func lively(e: Enemy) -> bool:
 		return true
 	if e.flash_left() > 0.0 or (e.launch != null and e.launch.active()) or (e.reaction != null and e.reaction.is_moving()):
 		return true
-	if e.attack != null and e.attack.state == EnemyAttack.State.WINDUP and e.attack.windup_left() <= SNAP_WINDUP:
-		return true
+	if e.attack != null and e.attack.state == EnemyAttack.State.WINDUP:
+		var tell := TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)
+		if e.attack.windup_left() <= maxf(SNAP_WINDUP, tell + e.get_physics_process_delta_time()):
+			return true
 	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose")
 
 
