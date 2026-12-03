@@ -10,6 +10,16 @@ func test_draws_at_20hz_when_nothing_changes() -> void:
 	assert_int(n).is_between(38, 42)
 
 
+func test_20hz_in_real_time_during_slow_motion() -> void:
+	var p := RedrawPace.new(20.0)
+	Engine.time_scale = 0.25
+	var n := 0
+	for i in 120:  # 느려진 60틀 2초: delta도 4분의 1
+		n += int(p.due(0.25 / 60.0, 7))
+	Engine.time_scale = 1.0
+	assert_int(n).is_between(38, 42)
+
+
 func test_change_and_force_draw_at_once() -> void:
 	var p := RedrawPace.new(20.0)
 	assert_bool(p.due(1.0 / 60.0, [10, 1])).is_true()  # 처음

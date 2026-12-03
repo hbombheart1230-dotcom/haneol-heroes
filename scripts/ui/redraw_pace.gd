@@ -13,9 +13,9 @@ func _init(hz: float = 20.0) -> void:
 	period = 1.0 / maxf(hz, 1.0)
 
 
-## 이번 틀에 다시 그려야 하면 true.
+## 이번 틀에 다시 그려야 하면 true. delta는 느려진 시간이어도 된다: 간격은 실제 시간으로 잰다 (멈칫·느린 장면에도 초당 hz번).
 func due(delta: float, key: Variant = null, force: bool = false) -> bool:
-	_wait -= delta
+	_wait -= delta / maxf(Engine.time_scale, 0.01)
 	var changed: bool = typeof(key) != typeof(_key) or key != _key
 	_key = key
 	if not (force or changed or _wait <= 0.00001):

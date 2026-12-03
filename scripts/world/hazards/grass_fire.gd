@@ -158,7 +158,7 @@ var _batch := InkBatch.new()
 
 
 func _draw() -> void:
-	var view := host.view_rect().grow(data.cell) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
+	var view := host.view_rect().grow(data.cell + 40.0) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
 	var c := data.cell
 	for i in grid.size():
 		var p := grid.at[i] + _jitter(i, c * 0.22)  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게
