@@ -120,7 +120,11 @@ func _draw() -> void:
 			var a := TAU * (float(i) + 0.35 * sin(_seed + i * 2.1)) / data.cracks
 			var dir := Vector2(cos(a), sin(a) * data.shadow_squash)
 			var len := radius * data.crack_length * (0.7 + 0.3 * absf(sin(_seed * 0.7 + i))) * grow
+			InkPaint.tail(self, dir * radius * 0.25, dir, len, data.crack_width + data.crack_halo_px, Color(data.halo, data.halo.a * fade))  # 밝은 테 (벽돌·흙 바닥에서도 읽히게)
 			InkPaint.tail(self, dir * radius * 0.25, dir, len, data.crack_width, Color(Ink.INK, data.crack_alpha * fade))
+		var puff := clampf(landed / maxf(data.hold + data.fade, 0.01), 0.0, 1.0)  # 쿵 먼지: 밝은 붓 튐이 퍼지며 옅어진다
+		InkPaint.stamp(self, InkPaint.SPLAT, Vector2.ZERO, _seed, Vector2(2.0, 2.0 * data.shadow_squash) * radius * lerpf(0.8, 1.3, puff),
+			Color(data.halo, data.dust_alpha * (1.0 - puff)))
 
 
 func _draw_top() -> void:
@@ -138,21 +142,18 @@ func _draw_top() -> void:
 	draw_weight(_top, base, s, sq, fade, data, _seed)
 
 
-## 쇳덩이 추 한 개 (밑동이 base, 크기 s): 아래가 넓은 종 모양 몸 + 밑동 띠 + 비친 빛 + 위 고리 + 사슬. 모두 붓 그림.
+## 쇳덩이 추 한 개 (밑동이 base, 크기 s): 아래가 넓은 종 모양 몸 위에 붓 획(털이 갈라진 brush_stroke)으로 윤곽·무거운 밑동·쇠 띠·
+## 비친 빛을 긋고, 먹 번짐으로 쇠 얼룩, 위 고리 + 사슬. 매끈한 도형으로 읽히지 않게 (그림 검사 47009611719).
 static func draw_weight(c: CanvasItem, base: Vector2, s: float, sq: float, fade: float, d: SlamWeightData, seed: float) -> void:
 	var hgt := s * 1.05 * sq
 	var pts := PackedVector2Array()
-	var n := 14
-	for i in n:  # 종 모양 윤곽: 밑은 넓고 둥글게, 위는 좁게 (가장자리 붓 떨림)
+	var n := 12
+	for i in n:  # 종 모양 윤곽: 밑은 넓고 위는 좁게 (가장자리 붓 떨림)
 		var t := float(i) / (n - 1)
-		var w := lerpf(s * 0.95, s * 0.42, pow(t, 0.8))
-		var j := 1.0 + 0.05 * sin(seed + i * 1.7)
-		pts.append(base + Vector2(w * j, -hgt * t))
+		pts.append(base + Vector2(_half(s, t) * (1.0 + 0.06 * sin(seed + i * 1.7)), -hgt * t))
 	for i in n:
 		var t := 1.0 - float(i) / (n - 1)
-		var w := lerpf(s * 0.95, s * 0.42, pow(t, 0.8))
-		var j := 1.0 + 0.05 * sin(seed * 1.3 + i * 2.3)
-		pts.append(base + Vector2(-w * j, -hgt * t))
+		pts.append(base + Vector2(-_half(s, t) * (1.0 + 0.06 * sin(seed * 1.3 + i * 2.3)), -hgt * t))
 	if d.halo.a > 0.0:  # 밝은 종이 테: 몸보다 halo_px 큰 같은 윤곽 (어두운 바닥에서 윤곽이 읽히게)
 		var mid := base + Vector2(0, -hgt * 0.45)
 		var ring := PackedVector2Array()
@@ -160,17 +161,25 @@ static func draw_weight(c: CanvasItem, base: Vector2, s: float, sq: float, fade:
 			ring.append(q + (q - mid).normalized() * d.halo_px)
 		c.draw_colored_polygon(ring, Color(d.halo, d.halo.a * fade))
 	c.draw_colored_polygon(pts, Color(d.iron, d.iron.a * fade))
-	Ink.blob(c, base + Vector2(0, -s * 0.06), s * 0.95, Color(d.iron_dark, d.iron_dark.a * fade), seed, 0.08, 0.22)  # 무거운 밑동
-	Ink.stroke(c, base + Vector2(-s * 0.85, -hgt * 0.32), base + Vector2(s * 0.85, -hgt * 0.32), s * 0.16, Color(d.iron_dark, 0.8 * fade))  # 쇠 띠
-	Ink.stroke(c, base + Vector2(-s * 0.52, -hgt * 0.2), base + Vector2(-s * 0.3, -hgt * 0.85), s * 0.14, Color(d.iron_light, d.iron_light.a * fade))  # 비친 빛
+	InkPaint.stamp(c, InkPaint.WASH, base + Vector2(s * 0.15, -hgt * 0.3), 0.4, Vector2(s * 1.5, hgt * 0.8), Color(d.iron_dark, 0.55 * fade))  # 쇠 얼룩
+	var ink := Color(d.iron_dark, fade)
+	var w0 := s * d.outline
+	InkPaint.along(c, InkPaint.STROKE, base + Vector2(-_half(s, 0.0), 0), base + Vector2(-_half(s, 1.0), -hgt), w0, ink, 0.06)  # 왼 윤곽
+	InkPaint.along(c, InkPaint.STROKE, base + Vector2(_half(s, 1.0), -hgt), base + Vector2(_half(s, 0.0), 0), w0, ink, 0.06)  # 오른 윤곽
+	InkPaint.along(c, InkPaint.STROKE, base + Vector2(-_half(s, 0.0) * 1.05, -s * 0.04), base + Vector2(_half(s, 0.0) * 1.05, -s * 0.04), s * 0.34, ink, 0.04)  # 무거운 밑동
+	InkPaint.along(c, InkPaint.STROKE, base + Vector2(_half(s, 0.42), -hgt * 0.42), base + Vector2(-_half(s, 0.42), -hgt * 0.42), s * 0.16, Color(d.iron_dark, 0.85 * fade))  # 쇠 띠
+	InkPaint.along(c, InkPaint.STROKE, base + Vector2(-s * 0.5, -hgt * 0.18), base + Vector2(-s * 0.26, -hgt * 0.86), s * 0.15, Color(d.iron_light, d.iron_light.a * fade))  # 비친 빛
 	var top := base + Vector2(0, -hgt)
-	InkPaint.arc(c, top + Vector2(0, -s * 0.2), s * 0.22, 0.0, TAU, d.link_width * 1.2, Color(d.chain, fade), 8)  # 위 고리 (마디 8 — 그리기 호출 줄임)
+	InkPaint.arc(c, top + Vector2(0, -s * 0.2), s * 0.22, 0.0, TAU, d.link_width * 1.2, Color(d.chain, fade), 6)  # 위 고리 (마디 6 — 그리기 호출 줄임)
 	var step := d.chain_length / maxi(d.chain_links, 1)
-	for i in d.chain_links:  # 사슬: 세로·가로로 번갈아 놓인 고리 (위로 갈수록 옅게 — 하늘에서 내려오는 줄)
+	for i in d.chain_links:  # 사슬: 굵고 가는 고리가 번갈아 (위로 갈수록 옅게 — 하늘에서 내려오는 줄)
 		var at := top + Vector2(0, -s * 0.42 - step * (i + 0.5))
 		var a := Color(d.chain, fade * (1.0 - float(i) / (d.chain_links + 1)))
-		Ink.stroke(c, at + Vector2(0, -step * 0.55), at + Vector2(0, step * 0.55), d.link_width + d.halo_px, Color(d.halo, d.halo.a * a.a))  # 사슬 뒤 밝은 테
-		if i % 2 == 0:
-			Ink.blob(c, at, d.link_width * 0.95, a, seed + i, 0.06, 1.8)  # 세로 고리
-		else:
-			Ink.stroke(c, at + Vector2(0, -step * 0.45), at + Vector2(0, step * 0.45), d.link_width, a)
+		var lw := d.link_width * (1.5 if i % 2 == 0 else 0.9)
+		InkPaint.along(c, InkPaint.STROKE, at + Vector2(0, step * 0.5), at + Vector2(0, -step * 0.5), lw + d.halo_px, Color(d.halo, d.halo.a * a.a))  # 사슬 뒤 밝은 테
+		InkPaint.along(c, InkPaint.STROKE, at + Vector2(0, step * 0.5), at + Vector2(0, -step * 0.5), lw, a)
+
+
+## 종 모양 반폭 (t = 0 밑동 → 1 꼭대기).
+static func _half(s: float, t: float) -> float:
+	return lerpf(s * 0.95, s * 0.42, pow(t, 0.8))

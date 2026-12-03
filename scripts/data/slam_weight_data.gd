@@ -11,10 +11,10 @@ extends Resource
 ## 나타날 때 높이(px, 화면 위쪽).
 @export var height: float = 560.0
 ## 추 크기 = 예고 원 반지름 × 이 배율.
-@export var size_scale: float = 0.78
+@export var size_scale: float = 1.0
 ## 사슬 길이(px, 추 위로) · 고리 수 · 고리 굵기(px).
 @export var chain_length: float = 300.0
-@export var chain_links: int = 6
+@export var chain_links: int = 4
 @export var link_width: float = 9.0
 @export_group("그림자")
 ## 그림자 반지름 (원 반지름 × 처음 → 닿을 때)과 진하기 (처음 → 닿을 때).
@@ -23,13 +23,15 @@ extends Resource
 @export var shadow_squash: float = 0.45
 @export_group("색")
 ## 쇳덩이 (먹빛 쇠), 띠·밑동 어둠, 비친 빛, 사슬. 붉은색은 예고 전용이라 쓰지 않는다.
-@export var iron: Color = Color(0.34, 0.34, 0.38)
+@export var iron: Color = Color(0.44, 0.44, 0.47)
 @export var iron_dark: Color = Color(0.1, 0.1, 0.12)
 @export var iron_light: Color = Color(0.85, 0.83, 0.78, 0.75)
 @export var chain: Color = Color(0.5, 0.5, 0.55)
 ## 몸·사슬 둘레 밝은 종이 테 (어두운 바닥에서도 쇳덩이 윤곽이 읽히게, 알파 0이면 없음)와 테 두께(px).
-@export var halo: Color = Color(0.95, 0.92, 0.84, 0.55)
+@export var halo: Color = Color(0.95, 0.92, 0.84, 0.7)
 @export var halo_px: float = 5.0
+## 몸 윤곽 붓 획 굵기 (추 크기 × 배).
+@export var outline: float = 0.24
 @export_group("쿵")
 ## 닿은 뒤 남는 시간·사라지는 시간(초), 닿는 순간 눌림(세로 배율)과 그 시간.
 @export var hold: float = 0.25
@@ -39,9 +41,12 @@ extends Resource
 ## 땅 갈라짐 획 수·길이(원 반지름 × 배)·굵기(px)·진하기, 갈라짐이 다 뻗는 시간.
 @export var cracks: int = 6
 @export var crack_length: float = 1.05
-@export var crack_width: float = 9.0
+@export var crack_width: float = 12.0
 @export var crack_alpha: float = 0.8
 @export var crack_grow: float = 0.08
+## 갈라짐 밑 밝은 테 (px, 갈라짐보다 넓게)와 쿵 먼지 붓 튐 진하기 (halo 색, 0이면 없음).
+@export var crack_halo_px: float = 8.0
+@export var dust_alpha: float = 0.8
 ## 돌먼지 (SkillVfxData, 비면 없음)와 화면 흔들림 (Feedback.add_trauma).
 @export var dust: SkillVfxData
 @export var trauma: float = 0.32
