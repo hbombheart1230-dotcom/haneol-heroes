@@ -38,6 +38,9 @@ var wave_number: int = 0
 var _flash: float = 0.0
 var sprite_lively: bool = true  # 처음 걸음은 늘 고른다. 지난 걸음에 그림을 매 걸음 골라야 했나 (EnemySprite.tick)
 var sprite_state: int = 0  # 그림을 마지막으로 고른 때의 공격 상태
+var sprite_anim := ""  # 마지막으로 고른 동작·방향과 그 그림 이름 (EnemySprite.update: 같으면 이름을 다시 만들지 않음)
+var sprite_dir := -1
+var sprite_name: StringName = &""
 ## 구워진 스프라이트 (data.sprite_sheet가 있을 때).
 var sprite: AnimatedSprite2D
 ## 예고 공격 (data.attack이 있을 때만).
@@ -157,6 +160,7 @@ func _ready() -> void:
 	add_child(rim)
 	EnemySetup.apply(self)  # 데이터로 수치·체력·예고 공격·움직임 판단·그림·맞는 반응·무게 등급
 	add_to_group(GROUP)
+	EnemySteer.roster += 1  # 같이 쓰는 적 목록을 새로 (EnemySteer.peers)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 
@@ -268,7 +272,7 @@ func _physics_process(delta: float) -> void:
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
 	_melee_context()
-	var chase := EnemySteer.busy(self) if busy else compute_velocity(get_tree().get_nodes_in_group(GROUP))
+	var chase := EnemySteer.busy(self) if busy else compute_velocity(EnemySteer.peers(get_tree()))
 	if brain:
 		brain.tick_sweep(delta)
 		var hop := brain.tick_hop(delta, formation.hop_dir(self) if formation else EnemySteer.dir_to_target(self), busy)
@@ -324,6 +328,7 @@ func is_charging() -> bool:
 
 
 func _exit_tree() -> void:
+	EnemySteer.roster += 1  # 나무에서 빠짐 = 무리에서도 빠짐
 	if attack:
 		attack.cancel()
 	if brain:
@@ -338,6 +343,7 @@ func _on_died(_entity: Node) -> void:
 	if brain:
 		brain.forget()
 	remove_from_group(GROUP)
+	EnemySteer.roster += 1
 	remove_from_group(BOSS_GROUP)
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
 	var posed := EnemyDeathPose.begin(self)  # 죽는 동작이 있으면 몸이 쓰러졌다 사라진다 (없으면 바로 날아감)

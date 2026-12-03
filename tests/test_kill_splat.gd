@@ -19,3 +19,22 @@ func test_drop_cap() -> void:
 	var k: KillFx = auto_free(KillFx.new(feel))
 	k.drops(Vector2.ZERO, Vector2.UP, 200)
 	assert_int(k.drop_count()).is_equal(72)
+
+
+## 바닥 자국만 남으면 초당 20번만 다시 그린다 (2026-12-03 한가한 틀): 시체·방울·다른 조각이 있으면 매 틀.
+func test_only_marks_left_is_paced() -> void:
+	var k: KillFx = auto_free(KillFx.new())
+	assert_bool(k._only_marks()).is_true()  # 빈 것도 (그릴 것이 없으면 _shown이 막는다)
+	k._bits.append({"kind": "mark", "pos": Vector2.ZERO, "t": 0.0, "life": 5.0, "r": 10.0, "seed": 1.0})
+	assert_bool(k._only_marks()).is_true()
+	k._bits.append({"kind": "smoke", "pos": Vector2.ZERO, "t": 0.0, "life": 1.0, "r": 10.0, "seed": 1.0})
+	assert_bool(k._only_marks()).is_false()
+
+
+func test_resting_numbers_are_paced_but_rising_ones_are_not() -> void:
+	var fx: FxLayer = auto_free(FxLayer.new())
+	var rise := Feedback.feel_data().impact_data().number_rise_time
+	fx._fx.append({"kind": "number", "t": 0.5, "rt": rise + 0.1, "dur": 1.0})
+	assert_bool(fx._only_resting_numbers()).is_equal(rise > 0.0)
+	fx._fx.append({"kind": "number", "t": 0.01, "rt": 0.01, "dur": 1.0})  # 막 떠오르는 숫자
+	assert_bool(fx._only_resting_numbers()).is_false()

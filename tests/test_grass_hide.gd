@@ -116,3 +116,24 @@ func test_first_hit_after_leaving_is_an_ambush_and_only_once() -> void:
 	e.health.damage(20)
 	assert_int(e.health.current).is_equal(999 - 50)
 	assert_int(g.ambushes).is_equal(1)
+
+
+## 미리 계산해 둔 풀잎 (2026-12-03 한가한 틀): 덩이마다 풀잎 수·뿌리·높이가 예전 식 그대로.
+func test_cached_blades_match_the_old_formula() -> void:
+	var g := _setup()
+	g._cache_blades()
+	var d := g.data
+	assert_int(g._blade_from.size()).is_equal(d.patches.size() + 1)
+	for i in d.patches.size():
+		var c := Vector2(d.patches[i].x, d.patches[i].y)
+		var r := d.patches[i].z
+		var n := int(d.blades_per_100 * r / 100.0 * r / 100.0 * 3.0)
+		assert_int(g._blade_from[i + 1] - g._blade_from[i]).is_equal(n)
+		if n < 3:
+			continue
+		var k := 2
+		var a := k * 2.39996 + i
+		var dd := sqrt(float(k) / n) * r * 0.92
+		var j := g._blade_from[i] + k
+		assert_vector(g._blade_base[j]).is_equal_approx(c + Vector2(cos(a) * dd, sin(a) * dd * 0.62), Vector2.ONE * 0.01)
+		assert_float(g._blade_tip[j].y).is_equal_approx(-(38.0 + 22.0 * absf(sin(k * 1.7 + i))), 0.01)

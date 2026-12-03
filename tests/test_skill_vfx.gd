@@ -139,3 +139,20 @@ func test_feel_tres_holds_vfx_numbers() -> void:
 	var d: CombatFeelData = load("res://data/feel/combat_feel.tres")
 	assert_int(d.max_vfx_particles).is_greater(0)
 	assert_float(d.bolt_glow_width).is_greater(d.bolt_body_width)
+
+
+## 빈 층은 쉰다 (2026-12-03 한가한 틀): 조각이 없으면 _process가 다시 그리지 않고, 생기면 그리고, 다 사라진 틀에 한 번 지운다.
+func test_empty_layer_stops_redrawing_after_one_clear() -> void:
+	var v: SkillVfx = auto_free(SkillVfx.new())
+	v._process(0.016)
+	assert_bool(v._shown).is_false()
+	v.burst(_vfx(SkillVfxData.Shape.DOT, 3), Vector2.ZERO)
+	v._process(0.016)
+	assert_bool(v._shown).is_true()
+	v._process(60.0)  # 모두 수명이 다함 → 이 틀에 지우고
+	assert_bool(v._shown).is_false()
+	var k: KillFx = auto_free(KillFx.new())
+	k._process(0.016)
+	assert_bool(k._shown).is_false()
+	var d: DeathFx = auto_free(DeathFx.new())
+	assert_bool(d._alive()).is_false()
