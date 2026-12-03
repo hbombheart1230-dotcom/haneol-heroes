@@ -23,7 +23,6 @@ const CHECKED := [
 
 func test_no_cast_on_stored_nodes() -> void:
 	var meta := RegEx.create_from_string(r"get_meta\([^()]*\)[^\n]*?\bas\s+(\w+)")
-	var stored := RegEx.create_from_string(r"(?:\]|\.get\([^()]*\))\)?\s+as\s+(\w+)")
 	var left := {}
 	for c in CHECKED:
 		left["%s|%s" % [c[0], c[1]]] = c[2]
@@ -40,8 +39,6 @@ func test_no_cast_on_stored_nodes() -> void:
 				if _can_be_freed(m.get_string(1)):
 					bad.append("%s:%d 메타에서 꺼내 as %s → MetaRef.live 먼저" % [short, n, m.get_string(1)])
 			var held := _held_casts(code, members)
-			for m in stored.search_all(code):
-				held.append(m.get_string(1))
 			for type in held:
 				if not _can_be_freed(type) or meta.search(code):
 					continue
@@ -75,11 +72,14 @@ func test_the_check_sees_through_parentheses() -> void:
 	for code in ["var c := ((e.target)) as Node2D", "var c := ( e.target ) as Node2D", "var s := (sprite) as Node2D",
 			"var s := ((self.sprite)) as Node2D", "var p := (main.player if main else null) as Player",
 			"var p := (null if over else target) as Player", "var p := (a if c else (b if d else e.target)) as Player",
-			"((e.target) as Player).die()"]:
+			"((e.target) as Player).die()", "var n := ((arr[0])) as Node2D", "var n := (arr[0] if c else null) as Enemy",
+			"var n := (d[\"k\"] if c else null) as Node", "var n := d.get(Vector2i(x, y)) as Node", "var n := e.get_meta(StringName(k)) as Enemy",
+			"var n := left[i] as Enemy"]:
 		assert_int(_held_casts(code, members).size()).override_failure_message(code).is_equal(1)
 	for code in ["var c := (MetaRef.valid(e.target)) as Node2D", "var p := MetaRef.valid(main.player if main else null) as Player",
 			"var p := (e.get_parent()) as EnemySpawner", "var p := (n if e.target else null) as Enemy",
-			"var p := get_node(String(e.name)) as Node2D"]:
+			"var p := get_node(String(e.name)) as Node2D",
+			"var a := [1, 2] as Array"]:
 		assert_int(_held_casts(code, members).size()).override_failure_message(code).is_equal(0)
 
 
@@ -159,10 +159,16 @@ func _held_casts(code: String, members: PackedStringArray) -> Array[String]:
 ## `as` 앞 글의 끝 식이 저장해 둔 값인가. 괄호는 벗겨 들어가고, 함수 부름의 결과는 아니다.
 func _is_held(before: String, members: PackedStringArray) -> bool:
 	var text := before.strip_edges(false, true)
+	if text.ends_with("]"):  # 배열·사전에서 꺼낸 것 (배열 글 자체는 아니다)
+		var at_open := _open_pair(text, "[", "]")
+		return at_open > 0 and _ends_value(text[at_open - 1])
 	if text.ends_with(")"):
-		var open := _open_paren(text)
-		if open < 0 or (open > 0 and RegEx.create_from_string(r"[\w\)\]]").search(text[open - 1]) != null):
+		var open := _open_pair(text, "(", ")")
+		if open < 0:
 			return false
+		if open > 0 and _ends_value(text[open - 1]):  # 함수 부름: .get()·get_meta()만 담아 둔 값
+			var name := text.substr(0, open)
+			return name.ends_with(".get") or name.ends_with("get_meta")
 		return _is_any_held(text.substr(open + 1, text.length() - open - 2), members)
 	var tail := RegEx.create_from_string(r"(?<!\w)[a-z_]\w*$").search(text)
 	if tail == null:
@@ -176,7 +182,7 @@ func _is_held(before: String, members: PackedStringArray) -> bool:
 ## 괄호 안: `a if c else b`면 값이 되는 a·b만 본다.
 func _is_any_held(inner: String, members: PackedStringArray) -> bool:
 	var text := inner.strip_edges()
-	if text.ends_with(")") and _open_paren(text) == 0:  # 통째로 한 겹 더 싼 것
+	if text.ends_with(")") and _open_pair(text, "(", ")") == 0:  # 통째로 한 겹 더 싼 것
 		return _is_any_held(text.substr(1, text.length() - 2), members)
 	var pick := RegEx.create_from_string(r"^(.*?)\s+if\s+.*?\s+else\s+(.*)$").search(text)
 	if pick:
@@ -184,13 +190,18 @@ func _is_any_held(inner: String, members: PackedStringArray) -> bool:
 	return _is_held(inner, members)
 
 
-## 글 끝의 ')'와 짝인 '(' 자리 (없으면 -1: 여러 줄).
-func _open_paren(text: String) -> int:
+## 값이 끝나는 글자인가 (그 뒤의 괄호는 부름·꺼내기).
+func _ends_value(c: String) -> bool:
+	return RegEx.create_from_string(r"[\w\)\]]").search(c) != null
+
+
+## 글 끝의 닫는 괄호와 짝인 여는 괄호 자리 (없으면 -1: 여러 줄).
+func _open_pair(text: String, opening: String, closing: String) -> int:
 	var depth := 0
 	for i in range(text.length() - 1, -1, -1):
-		if text[i] == ")":
+		if text[i] == closing:
 			depth += 1
-		elif text[i] == "(":
+		elif text[i] == opening:
 			depth -= 1
 			if depth == 0:
 				return i
