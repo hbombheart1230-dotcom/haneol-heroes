@@ -21,6 +21,8 @@ func after_test() -> void:
 
 ## 결정적 시뮬레이션: 무대 주인 영웅이 피하며 치면 (영웅 배율 받은 체력) 15~25초 안에 잡고 (등장 대기·소환 포함),
 ## 막힘 없이, 같은 공격 연속 없이. 보통 실행은 씨앗 하나, HH_SLOW=1이면 셋.
+## 셋 무리를 이끄는 우두머리 (지금 넷 다)도 혼자 싸움으로 잰다: 이기고, 막힘·묶임 없이, 같은 공격 연속 없이. 체력은 셋 싸움 기준이라
+## 길이(혼자 29~60초+, 2026-12-03)는 기록만 — 셋 길이는 test_hansan_trio_fight. 예전엔 무리 안이면 건너뛰어 아무것도 안 쟀다.
 func test_mid_boss_fight_length() -> void:
 	var seeds := [11, 23, 37] if OS.get_environment("HH_SLOW") == "1" else [11]
 	var grouped: Array = []  # 무리로 싸우는 중간 우두머리 (한산 셋)는 따로 test_hansan_trio_fight
@@ -29,8 +31,7 @@ func test_mid_boss_fight_length() -> void:
 			for e: EnemyData in w.elite_group:
 				grouped.append(e.resource_path)
 	for path in MIDS:
-		if grouped.has(path):
-			continue
+		var lead := grouped.has(path)  # 셋 무리를 이끄는 우두머리: 길이 띠 없이 리듬·이김만
 		var c: Array = MIDS[path]
 		var hp := "res://data/heroes/%s.tres" % c[0]
 		var total := 0.0
@@ -43,21 +44,26 @@ func test_mid_boss_fight_length() -> void:
 			var hero: HeroData = grown[0]
 			var d := ChaseSwitch.patch(ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData)  # 보고용 전·후
 			await sim.setup(BossHpScale.for_hero(d, hero), s)
-			var r := sim.run(BossSim.Bot.DODGE, 60.0)
-			print(BossSim.line("mid-boss %s %s (level %d) seed %d" % [d.id, c[0], grown[1], s], r))
+			var r := sim.run(BossSim.Bot.DODGE, LEAD_LIMIT if lead else 60.0)
+			print(BossSim.line("mid-boss %s %s (level %d) seed %d%s" % [d.id, c[0], grown[1], s, " lead-alone" if lead else ""], r))
 			sim.free_all()
-			_check_fight(r, String(d.id))
+			_check_fight(r, String(d.id), not lead)
 			total += r["time"]
 		var mean: float = total / seeds.size()
 		print("[boss-sim] mid-boss %s mean %.1fs" % [path.get_file(), mean])
-		if seeds.size() > 1:  # 목표 길이는 씨앗 셋 평균 (보통 실행은 한 판이라 한 판 범위만)
+		if seeds.size() > 1 and not lead:  # 목표 길이는 씨앗 셋 평균 (보통 실행은 한 판이라 한 판 범위만)
 			assert_float(mean).override_failure_message("%s mean %.1fs" % [path, mean]).is_between(15.0, 25.0)
 
 
-func _check_fight(r: Dictionary, label: String) -> void:
+## 셋 무리를 이끄는 우두머리 혼자 싸움 한도 (셋 기준 체력이라 혼자 오래 걸림, 사임당 사마귀 60초에 체력 111~259 남음).
+const LEAD_LIMIT := 120.0
+
+
+func _check_fight(r: Dictionary, label: String, timed: bool = true) -> void:
 	assert_bool(r["won"]).override_failure_message(label).is_true()
 	assert_int(r["phase"]).is_equal(2)
-	assert_float(r["time"]).override_failure_message("%s %.1fs" % [label, r["time"]]).is_between(10.0, 32.0)  # 고른 패마다 흔들림 (평균은 위에서 15~25)
+	if timed:
+		assert_float(r["time"]).override_failure_message("%s %.1fs" % [label, r["time"]]).is_between(10.0, 32.0)  # 고른 패마다 흔들림 (평균은 위에서 15~25)
 	print("[boss-sim] mid-boss rhythm %s: stun %.0f%%, lock %.1fs" % [label, FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r)])
 	assert_array(FightRhythm.problems(r, label, 6.0)).is_empty()  # 막힘 6초 (휘청 뺀 간격) · 묶임 · 휘청 비율 (FightRhythm)
 	var w: Array = r["struck"]
