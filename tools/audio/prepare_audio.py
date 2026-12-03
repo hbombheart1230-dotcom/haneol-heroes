@@ -20,6 +20,8 @@ import soundfile as sf
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SFX_RATE = 32000
+## 2026-12-03 wav로 바꿀 때 줄여 담고 data/audio/sfx_bank.tres volume_db를 그만큼 올린 종류: 다시 만들 때도 같은 비율.
+BANK_RAISED = {"confirm_kill": 0.8306, "e_heavy": 0.9135, "w_heavy": 0.8322}
 MUSIC_RATE = 22050
 
 ## 종류 → [(원본 경로 패턴, 최대 길이 초, 음량 배율[, 재생 속도])]. 재생 속도 < 1이면 낮고 묵직하게.
@@ -113,7 +115,7 @@ def main(src: str, only: list) -> None:
             speed = item[3] if len(item) > 3 else 1.0
             dest = os.path.join(out, f"{kind}_{i + 1}.wav")
             m = slow(load_mono(find(src, pat), SFX_RATE), speed)
-            sf.write(dest, shape(m, SFX_RATE, max_s, gain), SFX_RATE, subtype="PCM_16")
+            sf.write(dest, shape(m, SFX_RATE, max_s, gain * BANK_RAISED.get(kind, 1.0)), SFX_RATE, subtype="PCM_16")
             total += os.path.getsize(dest)
     if only:
         print(f"total {total // 1024} KiB")

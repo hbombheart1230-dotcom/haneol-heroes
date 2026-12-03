@@ -17,17 +17,20 @@ func test_frame_cap_per_kind_and_total() -> void:
 	var v := SfxVoices.new(12)
 	for kind in [&"a", &"a"]:
 		assert_bool(v.admit(kind, 1, 10, 2, 5, 2)).is_true()
-		v.note(kind)
+		v.note(kind, 1, 2)
 	assert_bool(v.admit(&"a", 1, 10, 2, 5, 2)).is_false()  # 같은 소리 둘까지
 	for kind in [&"b", &"c", &"d"]:
 		assert_bool(v.admit(kind, 1, 10, 2, 5, 2)).is_true()
-		v.note(kind)
+		v.note(kind, 1, 2)
 	assert_bool(v.admit(&"e", 1, 10, 2, 5, 2)).is_false()  # 모두 다섯까지
 	assert_bool(v.admit(&"die", 2, 10, 2, 5, 2)).is_true()  # 중요한 소리는 늘
 	assert_bool(v.admit(&"a", 1, 11, 2, 5, 2)).is_true()  # 다음 프레임은 새로
+	for i in 5:
+		v.note(&"die", 2, 2)  # 중요한 소리는 세지 않는다
+	assert_bool(v.admit(&"w", 1, 11, 2, 5, 2)).is_true()
 	for i in 20:
 		assert_bool(v.admit(&"a", 0, 12, 0, 0, 9)).is_true()  # 0 = 제한 없음
-		v.note(&"a")
+		v.note(&"a", 0, 9)
 
 
 func test_feedback_skips_extra_layers_but_keeps_important_ones() -> void:
@@ -35,14 +38,14 @@ func test_feedback_skips_extra_layers_but_keeps_important_ones() -> void:
 	fb.bank = BANK
 	add_child(fb)
 	await get_tree().process_frame
-	for kind in [&"hit", &"mat_water", &"mat_blade", &"w_sword", &"thud", &"mat_ink", &"die"]:
+	for kind in [&"hit", &"mat_water", &"mat_blade", &"w_sword", &"mat_fire", &"thud", &"mat_ink", &"die"]:
 		fb.play(kind, 0.0)
 	var playing: Array[StringName] = []
 	for i in fb._voices.kinds.size():
 		if fb._voices.kinds[i] != &"":
 			playing.append(fb._voices.kinds[i])
 	assert_array(playing).contains([&"hit", &"die", &"thud"])
-	assert_array(playing).not_contains([&"mat_ink"])  # 여섯째 겹(우선 낮음)은 건너뜀
+	assert_array(playing).not_contains([&"mat_ink"])  # 겹 소리 여섯째는 건너뜀
 	assert_int(BANK.frame_max_total).is_equal(5)
 
 

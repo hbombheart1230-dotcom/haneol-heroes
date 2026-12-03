@@ -12,7 +12,7 @@ extends Resource
 ## 종류별 동시에 울릴 수 있는 최대 수 (없거나 0이면 제한 없음).
 @export var max_voices: Dictionary = {}
 ## 한 프레임에 새로 시작하는 소리 상한 (SfxVoices.admit, 죽음·몰이 프레임에 겹쳐 터지는 것). 0 = 제한 없음.
-## 같은 종류 / 모두 합쳐 / 우선순위가 이 값 이상이면 상한과 상관없이 낸다 (예고·처치·피격·목소리).
+## 같은 종류 / 겹 소리 합 / 우선순위가 이 값 이상이면 상한과 상관없이 내고 세지도 않는다 (예고·처치·피격·목소리).
 @export var frame_max_same: int = 2
 @export var frame_max_total: int = 5
 @export var frame_keep_prio: int = 2

@@ -43,7 +43,8 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	var i := f._voices.pick(kind, bank.prio(kind) if bank else 1, bank.max_of(kind) if bank else 0, now, f._playing)
 	if i < 0:
 		return  # 더 중요한 소리로 꽉 참
-	f._voices.note(kind)
+	if bank:
+		f._voices.note(kind, bank.prio(kind), bank.frame_keep_prio)
 	f._last_played[kind] = now
 	var p := f._players[i]
 	if bank and bank.has(kind):

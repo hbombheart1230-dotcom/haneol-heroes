@@ -31,14 +31,16 @@ func admit(kind: StringName, prio: int, frame: int, max_same: int, max_total: in
 		_frame_total = 0
 		_frame_kinds.clear()
 	if prio >= keep_prio:
-		return true
+		return true  # 중요한 소리는 늘 내고 합에도 넣지 않는다 (확인음 뒤의 무기 소리가 밀려나지 않게)
 	if max_total > 0 and _frame_total >= max_total:
 		return false
 	return max_same <= 0 or int(_frame_kinds.get(kind, 0)) < max_same
 
 
-## 시작한 소리를 이번 프레임 수에 넣는다 (admit 뒤, 재생기를 잡았을 때).
-func note(kind: StringName) -> void:
+## 시작한 소리를 이번 프레임 수에 넣는다 (admit 뒤, 재생기를 잡았을 때). 겹 소리(prio < keep_prio)만 센다.
+func note(kind: StringName, prio: int, keep_prio: int) -> void:
+	if prio >= keep_prio:
+		return
 	_frame_total += 1
 	_frame_kinds[kind] = int(_frame_kinds.get(kind, 0)) + 1
 

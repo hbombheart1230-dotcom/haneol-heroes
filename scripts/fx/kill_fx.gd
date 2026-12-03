@@ -186,6 +186,7 @@ func _draw() -> void:
 		_ib.flush(self)  # 자국·그림자가 시체 밑에
 		for tex: Texture2D in _corpse_batches:
 			(_corpse_batches[tex] as InkBatch).flush(self, tex)
+		_corpse_batches.clear()  # 다음 프레임의 묶음 차례 = 지금 시체들이 처음 나온 차례 (먼저 죽은 쪽이 밑)
 	for d in _drops:
 		var k := float(d["t"]) / float(d["life"])
 		var col: Color = d["color"]
