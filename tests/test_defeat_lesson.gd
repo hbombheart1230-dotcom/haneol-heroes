@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 지난 판의 가르침 (DefeatLesson, 사용자 결정 2026-12-01): 지면 그 영웅의 다음 판 맨 처음에 강화 패 한 장,
-## 쌓이지 않음, 이기면 사라짐, 조작 안내 판에서 진 것도 셈(2026-12-03), 주기는 안내 판 밖에서, 저장에 남음 (예전 저장은 빈 목록).
+## 쌓이지 않음, 이기면 사라짐, 조작 안내 판은 빼고 (사용자 2026-12-03 다시 확인), 저장에 남음 (예전 저장은 빈 목록).
 ## 진짜 main.tscn에서 첫 물결 전에 패 화면이 뜬다. 다시 하기로 시작한 판은 이어서 RunConfig.replay_picks장 더 (한 화면씩).
 
 
@@ -19,27 +19,26 @@ func after_test() -> void:
 
 
 func test_loss_marks_once_and_win_clears() -> void:
-	DefeatLesson.record(&"yi_sun_sin", false)
-	DefeatLesson.record(&"yi_sun_sin", false)  # 여러 번 져도 한 장
+	DefeatLesson.record(&"yi_sun_sin", false, false)
+	DefeatLesson.record(&"yi_sun_sin", false, false)  # 여러 번 져도 한 장
 	assert_array(Array(GameSettings.lesson_heroes)).is_equal(["yi_sun_sin"])
-	DefeatLesson.record(&"yi_sun_sin", true)
+	DefeatLesson.record(&"yi_sun_sin", true, false)
 	assert_array(Array(GameSettings.lesson_heroes)).is_empty()
 
 
 func test_take_gives_one_card_then_nothing() -> void:
-	DefeatLesson.record(&"sejong", false)
+	DefeatLesson.record(&"sejong", false, false)
 	assert_bool(DefeatLesson.take(&"yi_sun_sin", false)).is_false()  # 다른 영웅은 받지 않는다
 	assert_bool(DefeatLesson.take(&"sejong", false)).is_true()
 	assert_bool(DefeatLesson.take(&"sejong", false)).is_false()
 
 
-func test_tutorial_run_loss_counts_but_is_given_outside_the_tutorial() -> void:
-	DefeatLesson.record(&"yi_sun_sin", false)  # 조작 안내 판에서 져도 센다 (사용자 2026-12-03 "왜 첫 판에는 안 나와?")
-	assert_array(Array(GameSettings.lesson_heroes)).is_equal(["yi_sun_sin"])
-	assert_bool(DefeatLesson.take(&"yi_sun_sin", true)).is_false()  # 안내가 도는 판에서는 주지 않고
-	assert_array(Array(GameSettings.lesson_heroes)).is_equal(["yi_sun_sin"])  # 다음 판에 받는다
-	assert_bool(DefeatLesson.take(&"yi_sun_sin", false)).is_true()
-	assert_bool(FileAccess.get_file_as_string("res://scripts/game/run_end.gd").contains("DefeatLesson.record(hero.id, won)")).is_true()
+func test_tutorial_run_neither_marks_nor_takes() -> void:
+	DefeatLesson.record(&"yi_sun_sin", false, true)
+	assert_array(Array(GameSettings.lesson_heroes)).is_empty()
+	DefeatLesson.record(&"yi_sun_sin", false, false)
+	assert_bool(DefeatLesson.take(&"yi_sun_sin", true)).is_false()
+	assert_array(Array(GameSettings.lesson_heroes)).is_equal(["yi_sun_sin"])  # 안내 판 다음 판에 받는다
 
 
 func test_saved_and_old_save_is_empty() -> void:

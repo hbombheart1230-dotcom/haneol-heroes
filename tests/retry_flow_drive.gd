@@ -136,9 +136,9 @@ func _run() -> void:
 		quit(1)
 		return
 	_state("run 2 start")
-	# 지난 판의 가르침: 진 다음 판은 첫 물결 전에 패 한 장 (조작 안내 판에서 진 것도 센다, 2026-12-03)
+	# 지난 판의 가르침: 진 다음 판은 첫 물결 전에 패 한 장 (조작 안내 판에서 진 것은 빼고)
 	var lesson: bool = n.is_choosing() and n.seal_choice.cards.headline == DefeatLesson.HEADLINE
-	_say(lesson, "run 2: 지난 판의 가르침 패 %s (조작 안내 판 %s)" % ["뜸" if lesson else "안 뜸", tut])
+	_say(lesson != tut, "run 2: 지난 판의 가르침 패 %s (조작 안내 판 %s)" % ["뜸" if lesson else "안 뜸", tut])
 	if lesson:
 		_say(n.state.kills == 0, "run 2: 가르침 패는 첫 물결 전")
 		await _wait(40)
@@ -152,7 +152,7 @@ func _run() -> void:
 		await _wait(40)
 		n.seal_choice.pick(0)
 		await _wait(10)
-	_say(not n.is_choosing(), "run 2: 판 맨 처음 패는 가르침 1 + 다시 하기 %d장" % n.run_config.replay_picks)
+	_say(not n.is_choosing(), "run 2: 판 맨 처음 패는 가르침(진 판 뒤) + 다시 하기 %d장" % n.run_config.replay_picks)
 	await _play_until_cards("run 2")
 	print("DRIVE DONE fails=%d" % _fails)
 	quit(1 if _fails > 0 else 0)

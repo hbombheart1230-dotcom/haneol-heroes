@@ -15,7 +15,7 @@ static func record(main: Node, won: bool) -> void:
 	var level: int = main.progress.level if main.progress else 0
 	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
 	apply(hero, st.id, level, won, main.state.elapsed, difficulty)
-	DefeatLesson.record(hero.id, won)  # 지면 다음 판 맨 처음 패 한 장 (조작 안내 판에서 진 것도 센다)
+	DefeatLesson.record(hero.id, won, main.tutorial_director != null)  # 지면 다음 판 맨 처음 패 한 장 (조작 안내 판은 빼고)
 	GameSettings.save_settings()
 
 
