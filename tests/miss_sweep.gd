@@ -39,7 +39,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 	var wins := 0
 	var died: Array = []
 	var taken := 0
-	for s in LadderRun.ALL_SEEDS.slice(seed_from, seed_from + seed_count):
+	for s in seeds():
 		var r: Dictionary = await LadderRun.run(suite, s, miss, level, false, 0, false)
 		wins += 1 if r["won"] else 0
 		taken += LadderRun.taken(r)
@@ -49,7 +49,7 @@ static func point(suite: GdUnitTestSuite, stage: String, miss: float) -> void:
 			died.append(str(r["died_in"]))
 	if not rates.has(stage):
 		rates[stage] = {}
-	rates[stage][miss] = float(wins) / seed_count
+	rates[stage][miss] = float(wins) / maxf(seeds().size(), 1)
 	print("[miss-sweep] %s %s miss %.0f%%: wins %d/%d, taken avg %d, died %s" % [stage, LEVEL_NAMES[level], miss * 100.0, wins,
 		seed_count, taken / seed_count, str(died)])
 
@@ -81,3 +81,13 @@ static func report(stage: String) -> void:
 		curve.append("%.0f:%.0f%%" % [p * 100.0, float(got.get(p, 0.0)) * 100.0])
 	print("[miss50] %s %s: %s | curve %s | seeds %d from %d, %s bot%s, grow %s" % [stage, LEVEL_NAMES[level], threshold(POINTS, wr)["text"],
 		", ".join(curve), seed_count, seed_from, "skilled" if SimSkilled.on else "plain", " learned" if learned else "", str(LadderRun.GROW)])
+
+
+## 씨앗 목록: HH_SWEEP_SEED_BASE가 있으면 base + 7k (k = seed_from..), 없으면 LadderRun.ALL_SEEDS 조각 (판 수 늘리기).
+static func seeds() -> Array:
+	if OS.get_environment("HH_SWEEP_SEED_BASE") == "":
+		return LadderRun.ALL_SEEDS.slice(seed_from, seed_from + seed_count)
+	var out: Array = []
+	for k in range(seed_from, seed_from + seed_count):
+		out.append(int(OS.get_environment("HH_SWEEP_SEED_BASE")) + 7 * k)
+	return out

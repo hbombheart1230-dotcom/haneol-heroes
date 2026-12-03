@@ -61,7 +61,10 @@ static func map_step_of(st: StageTheme) -> int:
 func setup_stage(st: StageTheme, s: int) -> void:
 	stage = st
 	var h: Array = HEROES.get(st.hero_hint, HEROES["순신"])
-	use_hero(hero_of(st), h[1], h[2])
+	for k in HEROES:  # 측정 (probe/c13-16): HH_SWEEP_HERO=영웅 id면 그 영웅으로 (원정 덤은 is_away가 붙인다)
+		if HEROES[k][0] == OS.get_environment("HH_SWEEP_HERO"):
+			h = HEROES[k]
+	use_hero("res://data/heroes/%s.tres" % h[0], h[1], h[2])
 	map_step = map_step_of(st)  # 게임 StageApply와 같은 지도 차례 (똑똑함 덤)
 	var hd: HeroData = hero_override if hero_override else load(hero_path) as HeroData
 	expedition = expedition or is_away(hd, st.id)  # 원정 덤 (보통 똑똑함 +1, SmartsLadder) — 시뮬 맞추기 #5
