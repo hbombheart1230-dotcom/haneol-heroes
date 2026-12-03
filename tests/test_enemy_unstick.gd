@@ -1,0 +1,80 @@
+extends GdUnitTestSuite
+## 갇힘 풀기 (EnemyUnstick): 영웅이 못 닿는 주머니·구석에 낀 적은 영웅 둘레에 다시 솟는다 (초충도 들쥐, 12-04).
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const MOUSE := "res://data/enemies/cc_mouse.tres"
+const BOSS := "res://data/enemies/waegun_commander.tres"
+
+var sp: EnemySpawner
+var player: Player
+
+
+func before_test() -> void:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector2.ZERO
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+func _enemy(path: String, at: Vector2) -> Enemy:
+	var e := sp.spawn_at(load(path) as EnemyData, at)
+	e.set_physics_process(false)
+	return e
+
+
+## 가려는데 제자리 3초 → 영웅 둘레(등장 거리 안)로 옮겨 솟는다.
+func test_wedged_enemy_rises_near_hero() -> void:
+	var e := _enemy(MOUSE, Vector2(860, -400))
+	var want := Vector2(-e.move_speed, 0)
+	var ai := Enemy.ai_data()
+	var steps := int(ceil(ai.unstick_secs / 0.1)) + 1
+	for i in steps:
+		e.unstick.tick(e, 0.1, want)
+	assert_int(e.unstick.moved).is_equal(0)  # 장애물에 안 닿음 = 무리에 막힘: 그대로
+	for i in steps:
+		e._detour_left = 0.4  # 막는 원에 부딪힘 (EnemySteer.note_obstacle)
+		e.unstick.tick(e, 0.1, want)
+	assert_int(e.unstick.moved).is_equal(1)
+	assert_float(e.global_position.length()).is_less_equal(420.0 * 1.5 + 1.0)
+	assert_bool(SpawnEntry.rising(e)).is_true()
+
+
+## 움직이고 있거나, 가려 하지 않거나(서서 쏘기·대형 대기), 영웅 곁이면 그대로.
+func test_moving_idle_or_close_enemy_stays() -> void:
+	var ai := Enemy.ai_data()
+	var steps := int(ceil(ai.unstick_secs / 0.1)) + 5
+	var walker := _enemy(MOUSE, Vector2(860, -400))
+	for i in steps:
+		walker.global_position += Vector2(-30, 0)  # 0.1초에 30px씩 다가감
+		walker.unstick.tick(walker, 0.1, Vector2(-walker.move_speed, 0))
+	assert_int(walker.unstick.moved).is_equal(0)
+	var idle := _enemy(MOUSE, Vector2(860, 400))
+	for i in steps:
+		idle.unstick.tick(idle, 0.1, Vector2.ZERO)
+	assert_int(idle.unstick.moved).is_equal(0)
+	var close := _enemy(MOUSE, Vector2(100, 0))
+	for i in steps:
+		close.unstick.tick(close, 0.1, Vector2(-close.move_speed, 0))
+	assert_int(close.unstick.moved).is_equal(0)
+
+
+func test_boss_is_left_to_chase_dash() -> void:
+	var b := _enemy(BOSS, Vector2(860, -400))
+	var steps := int(ceil(Enemy.ai_data().unstick_secs / 0.1)) + 5
+	for i in steps:
+		b.unstick.tick(b, 0.1, Vector2(-b.move_speed, 0))
+	assert_int(b.unstick.moved).is_equal(0)
