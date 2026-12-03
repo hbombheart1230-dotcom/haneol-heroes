@@ -56,7 +56,7 @@ func _reset(here: Vector2) -> void:
 	_touched = false
 
 
-## 영웅 둘레 등장 자리로 옮겨 솟게 한다. 생성기 밖 적(시험 등)은 그대로.
+## 영웅 둘레 등장 자리로 옮겨 솟게 한다. 생성기 밖 적(시험 등)은 그대로. 생성기 난수는 쓴 뒤 되돌린다 (다른 등장은 옮김이 없을 때와 같다).
 func relocate(e: Enemy, around: Vector2, rise: float) -> void:
 	var sp := e.get_parent() as EnemySpawner
 	if sp == null:
@@ -66,7 +66,9 @@ func relocate(e: Enemy, around: Vector2, rise: float) -> void:
 	if sp.waves and sp.waves.data:
 		dmin = sp.waves.data.spawn_min
 		dmax = sp.waves.data.spawn_max
+	var keep := sp.rng.state  # 생성기 난수 차례를 쓰지 않는다: 옮김 한 번이 뒤 등장 자리를 모두 바꿔 판이 통째로 갈리지 않게 (cover_sim 12-04)
 	e.global_position = sp.near_point(around, dmin, dmax)
+	sp.rng.state = keep
 	e.knockback = Vector2.ZERO
 	moved += 1
 	SpawnEntry.begin_rise(e, rise)
