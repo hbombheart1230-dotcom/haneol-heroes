@@ -313,6 +313,19 @@ func _stall_check(m: Node, zh: ZoneHop, st: Dictionary, s: int, miss: float) -> 
 	print("[vs-stall] %s: t %.1f wave w%d phase %s queue %d budget %d warnings %d alive %d spawned %d | hero %s hp %d dashing %s | %s" % [tag, now, wi + 1,
 		WaveRunner.Phase.keys()[w.phase] if w else "?", w._queue.size() if w else -1, w._budget if w else -1, sp._warnings, sp.alive_count(),
 		w.spawned_in_wave if w else -1, str(p.global_position.round()), p.health.current, str(p.is_dashing()), hz])
+	var arena := m.get_node_or_null("Arena") as Arena
+	var circ: PackedVector3Array = arena.obstacles.circles if arena and arena.obstacles else PackedVector3Array()
+	var spots: Array = [p.global_position]
+	for c in sp.get_children():
+		if c is Enemy:
+			spots.append((c as Enemy).global_position)
+	for at: Vector2 in spots:
+		var near: Array = []
+		for c in circ:
+			var d := at.distance_to(Vector2(c.x, c.y))
+			if d < 450.0:
+				near.append("(%d,%d r%d d%d)" % [roundi(c.x), roundi(c.y), roundi(c.z), roundi(d)])
+		print("[vs-stall-ob] %s: near %s: %d circles %s" % [tag, str(at.round()), near.size(), " ".join(near)])
 	var half: Vector2 = SpawnPlace.view_half(sp)
 	var cam: Vector2 = p.global_position
 	var vp := m.get_viewport()
