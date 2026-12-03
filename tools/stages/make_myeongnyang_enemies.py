@@ -1,0 +1,38 @@
+"""명량 중간 우두머리·졸개 적 .tres 만들기: 한산 적을 본으로 id·이름만 바꾼 임시 판.
+
+다시 돌려도 된다: 바탕 가지가 바뀌어 한산 적 수치·성질이 달라지면 이 도구로 다시 만든다.
+(받은 모델을 구워 그림을 바꾼 뒤에는 SHEETS에 새 그림 자리를 적고 돌린다.)
+우두머리(data/enemies/myeongnyang_kurushima.tres)는 만들지 않는다.
+
+쓰기: python tools/stages/make_myeongnyang_enemies.py
+"""
+import io
+import re
+
+# (새 id, 본, 화면 이름, 받은 모델 번호)
+ENEMIES = [
+    ("myeong_ashigaru", "waegun_soldier", "왜군 망령 창병", "56"),
+    ("myeong_skull_ninja", "waegun_soldier", "왜군 망령 해골 자객", "38"),
+    ("myeong_dark_ninja", "waegun_soldier", "왜군 망령 검은 자객", "39"),
+    ("myeong_inferno", "waegun_elite", "왜군 망령 화염 무사", "5"),
+    ("myeong_shadow", "waegun_gunner_captain", "왜군 망령 쌍칼 무사", "6"),
+    ("myeong_ronin", "waegun_drummer", "왜군 망령 삿갓 낭인", "41"),
+]
+
+
+def make(new, base, name, model):
+    text = io.open("data/enemies/%s.tres" % base, encoding="utf-8").read()
+    text = re.sub(r'(\[gd_resource[^\]]*?) uid="uid://\w+"', r"\1", text)
+    old_id = 'id = &"%s"' % base
+    assert old_id in text, base
+    text = text.replace(old_id, 'id = &"%s"' % new, 1)
+    note = "; 명량 임시: 수치·동작·그림은 %s 그대로 (받은 모델 %s을 굽기 전). tools/stages/make_myeongnyang_enemies.py\n" % (base, model)
+    text, n = re.subn(r'^display_name = ".*"$', lambda _m: note + 'display_name = "%s"' % name, text, flags=re.M)
+    assert n == 1, base
+    io.open("data/enemies/%s.tres" % new, "w", encoding="utf-8", newline="\n").write(text)
+
+
+if __name__ == "__main__":
+    for row in ENEMIES:
+        make(*row)
+    print("ok", len(ENEMIES))
