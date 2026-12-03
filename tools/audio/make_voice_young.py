@@ -1,6 +1,7 @@
 """젊은 기합을 게임에: young_all.json (쓰임 → [src, start, end, semi, max] × 3) → assets/audio/voice/<쓰임>_<n>.ogg + .import,
 sfx_bank.tres의 v_<쓰임> 하나를 셋으로, 옛 ogg(내닫기·4타·기술) 지움. 인자: 저장소 경로, picks json (tools/audio/voice_young.json).
-2026-12-03 한 번 돌린 기록 — 다시 고르면 ogg만 새로 쓰도록 고쳐 쓴다 (이미 셋으로 바뀐 sfx_bank에는 assert가 걸린다).
+2026-12-03 처음엔 sfx_bank·.import까지 바꿈. 다시 고를 때(같은 날, 사용자 "B C A": 내닫기 밝은 숨·4타 목소리 실림·기술 힘주기)는
+이미 있는 .import·sfx_bank는 그대로 두고 ogg만 새로 쓴다 (쓰임당 개수가 같을 때).
 원본 묶음은 깃 밖 build/grunt_src/p20_voicebosch_effort · p23_female_gruntwork (README 외부 자산)."""
 import hashlib, json, pathlib, random, re, sys
 import numpy as np, librosa, soundfile as sf, scipy.signal as ss
@@ -63,8 +64,13 @@ for use, takes in PICKS.items():
         name = f"{use}_{n}.ogg"
         res = f"res://assets/audio/voice/{name}"
         sf.write(VO / name, render(src, start, end, semi, mx), SR, format="OGG", subtype="VORBIS")
-        (VO / (name + ".import")).write_text(IMPORT.format(uid=uid(), name=name, md5=hashlib.md5(res.encode()).hexdigest(), res=res), encoding="utf-8", newline="\n")
         ids.append(f"{kind}_{n}")
+        if (VO / (name + ".import")).exists():
+            continue
+        (VO / (name + ".import")).write_text(IMPORT.format(uid=uid(), name=name, md5=hashlib.md5(res.encode()).hexdigest(), res=res), encoding="utf-8", newline="\n")
+    if f'id="{kind}_1"' in bank:
+        assert f'&"{kind}": [' + ", ".join(f'ExtResource("{i}")' for i in ids) + "]" in bank, kind
+        continue
     old = f'[ext_resource type="AudioStream" path="res://assets/audio/voice/{use}.ogg" id="{kind}"]'
     assert old in bank, old
     bank = bank.replace(old, "\n".join(f'[ext_resource type="AudioStream" path="res://assets/audio/voice/{use}_{n}.ogg" id="{kind}_{n}"]' for n in range(1, len(takes) + 1)))
