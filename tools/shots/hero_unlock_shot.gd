@@ -17,15 +17,17 @@ func _run() -> void:
 	GameSettings.hero_unlock_seen = PackedStringArray()
 	GameSettings.hero_cleared = {}
 	GameSettings.level_cleared = {}
-	var m: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()  # 영웅·무대 목록만 (나무에 붙이지 않음)
-	var heroes: Array = m.heroes
-	var stages: Array = m.stages
+	var heroes: Array = []
 	var list: Array[HeroData] = []
-	for h in heroes:
+	for id in HeroUnlock.rules().order:
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		heroes.append(h)
 		list.append(h)
+	var stages: Array = []
 	var sel := HeroSelect.new()
-	sel.size = Vector2(root.size)
+	sel.size = Vector2(720, 1280)
 	root.add_child(sel)
+	await process_frame  # _ready(숨김)가 먼저 돌게
 	sel.open(list, HeroUnlock.locks(heroes, stages))
 	await _wait(0.6)
 	await _shot("unlock_1_fresh")
@@ -37,7 +39,6 @@ func _run() -> void:
 	await _shot("unlock_2_reveal")
 	await _wait(1.2)
 	await _shot("unlock_3_opened")
-	m.free()
 	quit()
 
 
