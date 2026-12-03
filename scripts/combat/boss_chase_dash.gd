@@ -44,9 +44,7 @@ static func attach(e: Enemy, sp: EnemySpawner, d: ChaseDashData) -> BossChaseDas
 
 ## 내닫는 중이면 이번 프레임 속도, 아니면 Vector2.INF (EnemySteer.chase가 걷기로).
 static func velocity_of(e: Enemy) -> Vector2:
-	if not e.has_meta(META):
-		return Vector2.INF
-	var c := e.get_meta(META) as BossChaseDash
+	var c := MetaRef.live(e, META) as BossChaseDash
 	if c == null or c.state != State.DASH:
 		return Vector2.INF
 	var v := c.data.speed * e.speed_scale()
@@ -100,9 +98,7 @@ func allowed() -> bool:
 
 ## 대형 부르기 등 다른 연출이 시작될 때: 예고·내닫기를 그만둔다 (없으면 아무것도 안 함).
 static func interrupt(e: Enemy) -> void:
-	if e == null or not is_instance_valid(e) or not e.has_meta(META):
-		return
-	var c := e.get_meta(META) as BossChaseDash
+	var c := MetaRef.live(e, META) as BossChaseDash
 	if c and c.busy():
 		c._stop()
 
