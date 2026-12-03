@@ -9,6 +9,9 @@ var data: DrumVolleyData
 var drummer: Enemy
 var _wait := 0.0
 var _beat := 0  # 이번 묶음에서 친 박자 수 (0 = 쉬는 중)
+## 북이 끊겼다 (북잡이 휘청·얼음): 다음 마지막 박자까지는 박자 맞춰 쏘는 정예를 붙잡지 않는다 — 끊긴 북을 기다리느라
+## 철포 대장이 solo_after(8초)까지 서 있던 것 (한산 셋 세종 막힘 9.55초, 2026-12-03 탐침). 북을 끊으면 대장은 혼자 쏜다.
+var broken := false
 
 
 static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
@@ -24,6 +27,7 @@ static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
 
 ## e 둘레(그 북의 radius 안)에서 살아 있는 북잡이가 북을 치고 있는지 (EnemyData.fire_on_beat).
 ## 박자를 놓쳐 마지막으로 친 뒤 solo_after초가 지났으면 그 북은 붙잡지 않는다 (혼자 쏨 — 박자에 맞춰 쏘는 모습은 그대로, 놓쳤을 때만 받침).
+## 북이 끊겼거나(broken — 북잡이가 휘청·얼음이면 쉬는 동안이라도, 다음 마지막 박자까지) 북잡이가 지금 휘청·얼음이어도 붙잡지 않는다.
 static func drumming_near(e: Enemy) -> bool:
 	if e == null or not e.is_inside_tree():
 		return false
@@ -32,6 +36,7 @@ static func drumming_near(e: Enemy) -> bool:
 		var v := n as DrumVolley
 		if v and v.data and is_instance_valid(v.drummer) and not v.drummer.health.is_dead() \
 				and v.drummer.global_position.distance_to(e.global_position) <= v.data.radius \
+				and not v.broken and not v.drummer.is_stunned() and not v.drummer.is_frozen() \
 				and not (v.data.solo_after > 0.0 and since >= v.data.solo_after):
 			return true
 	return false
@@ -47,6 +52,7 @@ func tick(delta: float) -> int:
 		return 0
 	if drummer.is_stunned() or drummer.is_frozen():
 		_beat = 0  # 끊기면 처음부터 (반쯤 친 박자로 덤비지 않게)
+		broken = true  # 다음 마지막 박자까지 박자 정예는 혼자 쏜다
 		_wait = maxf(_wait, data.beat_gap)
 		return 0
 	_wait -= delta
@@ -69,6 +75,7 @@ func tick(delta: float) -> int:
 
 ## 마지막 박자: 둘레 잡몹이 함께 덤빈다. 덤빈 몹 수.
 func strike() -> int:
+	broken = false  # 북이 다시 끝까지 쳤다: 다음부터 박자 정예는 다시 박자를 기다린다
 	var p := drummer.target as Player
 	if p == null or p.is_dead():
 		return 0
