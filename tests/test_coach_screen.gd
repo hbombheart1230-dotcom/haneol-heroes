@@ -2,8 +2,8 @@ extends GdUnitTestSuite
 ## 조작 안내 화면(코치마크): 데이터, 밝힐 자리·어두운 칸 계산, 세 화면 크기, 닫힘·재개, 첫 실행에서만 열림.
 
 const LIST := preload("res://data/coach/first_run.tres")
-## 16:9 · S20 · 폴드 접힘 · 폴드 펼침 (720 폭 기준 확장 가상 화면). 16:9가 가장 낮아 이름표가 기술 단추에 닿기 쉽다.
-const SIZES := [Vector2(720, 1280), Vector2(720, 1600), Vector2(720, 1845), Vector2(1365, 1280)]
+## 16:9 · S20 · Fold 7 겉·안 · 폴드 접힘 · 폴드 펼침 (720 폭 기준 확장 가상 화면). 16:9가 가장 낮아 이름표가 기술 단추에 닿기 쉽다.
+const SIZES := [Vector2(720, 1280), Vector2(720, 1600), Vector2(720, 1680), Vector2(1153, 1280), Vector2(720, 1845), Vector2(1365, 1280)]
 
 var _saved_paused := false
 var _saved_seen := false
@@ -91,6 +91,12 @@ func test_holes_labels_and_footer_stay_inside_every_screen_and_do_not_overlap() 
 				assert_bool(screen.encloses(rects[i])).override_failure_message("%s: 이름표 %d가 화면 밖 %s" % [tag, i, rects[i]]).is_true()
 				for j in range(i + 1, rects.size()):
 					assert_bool(rects[i].intersects(rects[j])).override_failure_message("%s: 이름표 %d·%d 겹침" % [tag, i, j]).is_false()
+			# 이름표가 손가락 동그라미(반지름 40 + 맥박 6 + 선 반)를 가리지 않는다
+			for m in LIST.marks.filter(func(c: CoachMarkData) -> bool: return c.kind == CoachMarkData.Kind.GESTURE):
+				var f := s.finger_pos(m.finger_at)
+				for r in rects:
+					var near := f.clamp(r.position, r.end).distance_to(f)
+					assert_bool(near >= 49.0).override_failure_message("%s: 이름표가 '%s' 손가락을 가림" % [tag, m.title]).is_true()
 			var foot := s.footer_rect()
 			assert_bool(screen.encloses(foot)).override_failure_message("%s: 아래 글이 화면 밖" % tag).is_true()
 			for r in rects:

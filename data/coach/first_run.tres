@@ -23,7 +23,7 @@ script = ExtResource("2_mark")
 kind = 1
 title = "톡 → 치기"
 sub = "제자리에서 톡톡톡"
-finger_at = Vector2(0.22, 0.49)
+finger_at = Vector2(0.22, 0.41)
 
 [sub_resource type="Resource" id="flick"]
 script = ExtResource("2_mark")
