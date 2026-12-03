@@ -1,11 +1,11 @@
-"""명량 중간 우두머리·졸개 적 .tres 만들기: 한산 적을 본으로 id·이름만 바꾼 임시 판.
+"""명량 중간 우두머리·졸개 적 .tres 만들기: 한산 적을 본으로 id·이름·그림만 바꾼 판.
 
 다시 돌려도 된다: 바탕 가지가 바뀌어 한산 적 수치·성질이 달라지면 이 도구로 다시 만든다.
-(받은 모델을 구워 그림을 바꾼 뒤에는 SHEETS에 새 그림 자리를 적고 돌린다.)
+구운 그림(assets/sprites/<id>, tools/bake/jobs/<id>.json)이 있으면 그 그림을 쓴다.
 우두머리(data/enemies/myeongnyang_kurushima.tres)는 만들지 않는다.
 
 쓰기: python tools/stages/make_myeongnyang_enemies.py [--force]
-  --force 는 있는 파일을 본에서 다시 덮는다: 그 파일에 따로 얹은 공격·행동·그림은 사라진다.
+  --force 는 있는 파일을 본에서 다시 덮는다: 그 파일에 따로 얹은 공격·행동은 사라진다.
 """
 import io
 import os
@@ -21,6 +21,7 @@ ENEMIES = [
     ("myeong_shadow", "waegun_gunner_captain", "왜군 망령 쌍칼 무사", "6"),
     ("myeong_ronin", "waegun_drummer", "왜군 망령 삿갓 낭인", "41"),
 ]
+SHEET_LINE = r'(\[ext_resource type="Resource")(?: uid="uid://\w+")? path="res://assets/sprites/\w+/\w+\.tres" id="3_sheet"'
 
 
 def make(new, base, name, model):
@@ -29,7 +30,13 @@ def make(new, base, name, model):
     old_id = 'id = &"%s"' % base
     assert old_id in text, base
     text = text.replace(old_id, 'id = &"%s"' % new, 1)
-    note = "; 명량 임시: 수치·동작·그림은 %s 그대로 (받은 모델 %s을 굽기 전). tools/stages/make_myeongnyang_enemies.py\n" % (base, model)
+    look = "그림은 %s 임시 (받은 모델 %s을 굽기 전)" % (base, model)
+    if os.path.exists("assets/sprites/%s/%s.tres" % (new, new)):
+        sheet = 'path="res://assets/sprites/%s/%s.tres" id="3_sheet"' % (new, new)
+        text, n = re.subn(SHEET_LINE, lambda m: "%s %s" % (m.group(1), sheet), text)
+        assert n == 1, base
+        look = "그림은 받은 모델 %s을 구운 것 (tools/bake/jobs)" % model
+    note = "; 명량: 수치·동작은 %s 그대로, %s. tools/stages/make_myeongnyang_enemies.py\n" % (base, look)
     text, n = re.subn(r'^display_name = ".*"$', lambda _m: note + 'display_name = "%s"' % name, text, flags=re.M)
     assert n == 1, base
     io.open("data/enemies/%s.tres" % new, "w", encoding="utf-8", newline="\n").write(text)

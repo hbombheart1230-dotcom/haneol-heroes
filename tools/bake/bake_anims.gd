@@ -41,7 +41,7 @@ static func name_matches(anim_name: String, cand: String) -> bool:
 
 
 ## 동작이 다른 .glb에 따로 있으면 (웹에서 동작별로 받은 파일) 같은 뼈대로 보고 가져와 붙인다.
-static func import_anim(ap: AnimationPlayer, from_path: String, src: String, key: String) -> String:
+static func import_anim(ap: AnimationPlayer, from_path: String, src: String, key: String, aim: bool = false) -> String:
 	if from_path.get_extension() in ["res", "tres"]:  # 다른 뼈대에서 이 뼈대로 옮겨 둔 동작 (tools/live3d/retarget_clip.gd)
 		if not ap.has_animation_library(&"ext"):
 			ap.add_animation_library(&"ext", AnimationLibrary.new())
@@ -62,8 +62,26 @@ static func import_anim(ap: AnimationPlayer, from_path: String, src: String, key
 		if not ap.has_animation_library(&"ext"):
 			ap.add_animation_library(&"ext", AnimationLibrary.new())
 		var anim := oap.get_animation(found).duplicate(true) as Animation
-		ClipRetarget.apply(anim, ap, other)  # 다른 뼈대 파일(웹 SmartRigArmature)의 동작
+		if aim:  # 뼈 축·기본 자세가 다른 뼈대: 방향을 맞춰 옮긴다 (tools/live3d/retarget_clip.gd)
+			anim = _aimed(anim, ap, other, oap)
+		else:
+			ClipRetarget.apply(anim, ap, other)  # 다른 뼈대 파일(웹 SmartRigArmature)의 동작
 		ap.get_animation_library(&"ext").add_animation(key, anim)
 		result = "ext/" + key
 	other.free()
 	return result
+
+
+## 원본 장면의 뼈대 동작을 이 모델 뼈대에 방향까지 맞춰 새로 만든다.
+static func _aimed(anim: Animation, ap: AnimationPlayer, other: Node, oap: AnimationPlayer) -> Animation:
+	var re: GDScript = load("res://tools/live3d/retarget_clip.gd")
+	var root := ap.get_node(ap.root_node)
+	var dst := root.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var src := other.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var src_root := oap.get_node(oap.root_node)
+	var out: Animation = re.retarget(anim, String(src_root.get_path_to(src)), src, re._model_xf(src_root, src),
+		dst, re._model_xf(root, dst), 30.0, true)
+	var skel := String(root.get_path_to(dst))
+	for i in out.get_track_count():
+		out.track_set_path(i, NodePath(skel + ":" + out.track_get_path(i).get_concatenated_subnames()))
+	return out

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/waegun_elite/waegun_elite.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/myeong_inferno/myeong_inferno.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="6_gunner"]
@@ -130,7 +130,7 @@ preferred_range = 0.0
 knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
-; 명량 임시: 수치·동작·그림은 waegun_elite 그대로 (받은 모델 5을 굽기 전). tools/stages/make_myeongnyang_enemies.py
+; 명량: 수치·동작은 waegun_elite 그대로, 그림은 받은 모델 5을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
 display_name = "왜군 망령 화염 무사"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.45

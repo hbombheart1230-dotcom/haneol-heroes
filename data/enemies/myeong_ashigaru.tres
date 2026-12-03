@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/waegun_soldier/waegun_soldier.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/myeong_ashigaru/myeong_ashigaru.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/weight/light.tres" id="hit_weight"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hansan_scatter.tres" id="trait_hansan_scatter"]
@@ -24,7 +24,7 @@ script = ExtResource("1_enemy")
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_ashigaru"
-; 명량 임시: 수치·동작·그림은 waegun_soldier 그대로 (받은 모델 56을 굽기 전). tools/stages/make_myeongnyang_enemies.py
+; 명량: 수치·동작은 waegun_soldier 그대로, 그림은 받은 모델 56을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
 display_name = "왜군 망령 창병"
 stagger_time = 0.3
 hit_resets_attack = true
