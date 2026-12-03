@@ -77,6 +77,8 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary) -> EnemyAt
 			c.path_wall_cap = a.path_wall_cap + add * 2
 		if level < u.patch_by_level.size() and u.patch_by_level[level]:
 			c.patch = u.patch_by_level[level]
+		if level < u.marks_by_level.size() and u.marks_by_level[level]:
+			c.marks = u.marks_by_level[level]
 		if not u.shots_add_by_level.is_empty():
 			c.shot_count = a.shot_count + u.shots_add_by_level[mini(level, u.shots_add_by_level.size() - 1)]
 	c.follow_up = _attack(a.follow_up, level, done)
