@@ -114,7 +114,8 @@ func test_speed_and_distance_caps() -> void:
 	var e := _winding(Vector2(0, -170), 1.0 / 60.0)
 	assert_float(EnemySteer.slam_leap(e, e.attack).length()).is_less_equal(e.move_speed * Enemy.AI.slam_leap_speed_mult + 0.01)
 	e.attack._timer = Enemy.AI.slam_leap_time
+	e.remove_meta(EnemySteer.LEAP_FROM)  # 새 예고처럼
 	e.global_position = Vector2(0, -400)
 	var end := _leap(e)
-	assert_float(end.distance_to(Vector2(0, -400))).is_less_equal(Enemy.AI.slam_leap_max_px + 1.0)
+	assert_float(end.distance_to(Vector2(0, -400))).is_between(Enemy.AI.slam_leap_max_px - 20.0, Enemy.AI.slam_leap_max_px + 1.0)  # 뛰긴 뛰되 상한까지
 	e.free()
