@@ -104,7 +104,7 @@ func _stage_trio(id: String, group: Array) -> void:
 					continue
 				assert_bool(r["won"]).override_failure_message("trio %s seed %d" % [hero, s]).is_true()
 				assert_float(r["time"]).override_failure_message("trio %s %.1fs" % [hero, r["time"]]).is_between(15.0, 120.0)
-				assert_int(r["max_threats"]).is_less_equal(EnemyAttack.max_concurrent)
+				assert_int(r["max_threats"]).override_failure_message("trio %s %s seed %d threats %d" % [id, hero, s, r["max_threats"]]).is_less_equal(EnemyAttack.max_concurrent)
 				print("[boss-sim] trio rhythm %s %s seed %d: stun %.0f%%, lock %.1fs, free %.1fs" % [id, hero, s, FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r), 0.0 if r["gaps_free"].is_empty() else float(r["gaps_free"].max())])
 				assert_array(FightRhythm.problems(r, "trio %s %s seed %d" % [id, hero, s], TRIO_FREE_MAX)).is_empty()
 				total += r["time"]
