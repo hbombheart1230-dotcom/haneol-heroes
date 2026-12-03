@@ -11,6 +11,8 @@ static func apply(e: Enemy) -> void:
 		e.move_speed = data.move_speed
 		e.contact_damage = data.contact_damage
 		e.body_radius = data.body_radius
+		if data.blocks_hero:
+			e.collision_layer |= 16  # 장애물 층: 영웅 몸(mask 16)이 막힌다 (목책, 독립 검토: 막아 두기인데 영웅이 지나가던 것)
 		e.size_mult *= Enemy.ai_data().boss_size_mult if data.is_boss else (Enemy.ai_data().mid_boss_size_mult if data.boss_feel else 1.0)  # 우두머리 크게
 		e.move_speed *= e.speed_mult * (e.affix.speed_mult if e.affix else 1.0)
 		e.health.max = maxi(roundi(data.max_hp * e.hp_mult * (e.affix.hp_mult if e.affix else 1.0)), 1)
@@ -37,13 +39,22 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 	var pats: Array[EnemyAttackData] = beh.patterns if beh and not beh.patterns.is_empty() else data.patterns
 	var atk: EnemyAttackData = beh.attack if beh and beh.attack else data.attack
 	if not pats.is_empty():
-		e.attack = EnemyAttack.new(pats[0], 1.0)
+		var shoots := pats[0].kind == EnemyAttackData.Kind.SHOOT  # 원거리 대장: 나오자마자 (값 EnemyAIData.ranged_first_wait_*)
+		e.attack = EnemyAttack.new(pats[0], EnemyAttack.first_wait(e.ai_seed, Enemy.AI, true) if shoots else 1.0)
 		e.attack.set_patterns(pats)
 	elif atk:
 		# 첫 공격 시점을 흩어 놓아 한꺼번에 예고하지 않게 한다.
-		e.attack = EnemyAttack.new(atk, EnemyAttack.first_wait(e.ai_seed))
+		e.attack = EnemyAttack.new(atk, EnemyAttack.first_wait(e.ai_seed, Enemy.AI, atk.kind == EnemyAttackData.Kind.SHOOT))
+		e.attack.first_shot_free = Enemy.AI.volley_first_free and atk.volley
 	if e.attack:
 		e.attack.ai = Enemy.AI
+		e.attack.tell_level = e.difficulty_mode  # 고른 난이도의 예고 보이기 (스포너가 _ready 전에 넣는다, 첫 예고부터)
+	if e.attack and BigHit.applies_to(e):  # 큰 한 방: 예고 있는 큰 공격은 영웅 최대 체력 대비 (BigHitData)
+		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return BigHit.damage(e, d, p)
+	if e.attack and data.is_boss:  # 다른 적 예고가 떠 있으면 큰 한 방 예고를 잠깐 미룸 (BossHushData.defer_max, 안 '가')
+		e.attack.big_defer = func() -> bool: return BossHush.defer(e)
+	if e.attack and not data.is_boss:  # 우두머리 큰 한 방 동안 새 공격 멈춤 (BossHushData)
+		e.attack.hush_hold = func() -> bool: return BossHush.gate(e)
 	if e.attack and data.fire_on_beat:  # 북잡이가 치는 동안은 마지막 박자에만 (DrumVolley.strike가 겨눔을 시작)
 		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
 	if data.drum_volley and e.get_node_or_null("DrumVolley") == null:

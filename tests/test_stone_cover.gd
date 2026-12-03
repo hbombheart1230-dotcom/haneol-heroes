@@ -152,3 +152,27 @@ func test_how_often_a_straight_shot_is_blocked_in_gyeongbok() -> void:
 		near_n, n])
 	assert_float(share).is_less(0.15)  # 원정 순신: 해일검기가 드물게만 막힌다 (재 보니 마당 전체 약 5%, 엄폐 곁 약 12%)
 	assert_float(near_share).is_greater(0.08)  # 엄폐 곁에서는 숨을 만큼은 막는다
+
+
+## 깨진 그림이 없는 품계석: 돌 조각은 붓 그림(rubble_art)으로 깔렸다가 rubble_fade초 뒤 사라진다 (사용자 시험판 12: 회색 덩어리가 판 내내 남던 것).
+func test_rubble_fades_and_does_not_stay() -> void:
+	for d: CoverData in [COVER, load("res://data/stages/hazards/gyeongbok_cover_terrace.tres") as CoverData]:
+		assert_object(d.rubble_art).is_not_null()
+		assert_float(d.rubble_fade).is_greater(0.0)
+	var c := StoneCover.new(COVER)
+	var i := -1
+	for j in COVER.pieces.size():
+		var k := int(COVER.pieces[j].z)
+		if k >= COVER.broken.size() or COVER.broken[k] == null:
+			i = j
+			break
+	assert_int(i).is_greater_equal(0)  # 깨진 그림이 없는 종류가 있다 (품계석)
+	for n in COVER.max_hits:
+		c._hit(i, c.state.at[i])
+	assert_bool(c.state.is_broken(i)).is_true()
+	assert_bool(c._broke_age.has(i)).is_true()  # 막 깨짐: 조각이 깔린다
+	c._age_rubble(COVER.rubble_fade * 0.5)
+	assert_bool(c._broke_age.has(i)).is_true()
+	c._age_rubble(COVER.rubble_fade * 0.6)
+	assert_bool(c._broke_age.has(i)).is_false()  # 다 흐려져 지워짐 (쌓이지 않는다)
+	c.free()

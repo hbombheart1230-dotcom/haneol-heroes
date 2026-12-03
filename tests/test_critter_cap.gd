@@ -145,7 +145,7 @@ func test_flinch_elite_only_on_the_last_bite() -> void:
 
 ## 피해만 주는 물기: 피해·게이지는 그대로, 멈춤(freeze)은 없다.
 func test_soft_hit_damages_without_freezing() -> void:
-	var e := _foe("res://data/enemies/cc_frog.tres")
+	var e := _foe("res://data/enemies/cc_mantis_captain.tres")  # 정예 (우두머리는 맞을 때 멈춤이 아예 없다)
 	var hp := e.health.current
 	e.soft_hit = true
 	e.health.damage(10)
@@ -195,6 +195,35 @@ func test_boss_tier_bites_are_scaled() -> void:
 	assert_int(c.bite_damage(trash)).is_equal(d.damage)
 	c.boss_scale = 1.0
 	assert_int(c.bite_damage(boss)).is_equal(d.damage)
+
+
+## 모든 물기 ×0.5 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려"): 잡몹·물결 정예도 반, 우두머리급은 반 × 반.
+## 정수 피해라 남는 소수를 넘겨 평균이 정확히 배율.
+func test_all_bites_halved() -> void:
+	var d := HERO.kit.tap as CritterSkill
+	assert_float(d.bite_scale).is_equal(0.5)
+	var c := _critter(4, 99.0, [])
+	c.damage = d.damage
+	c.boss_scale = d.boss_bite_scale
+	c.bite_scale = d.bite_scale
+	var trash := _foe("res://data/enemies/waegun_soldier.tres")
+	var sum := 0
+	for i in 10:
+		sum += c.bite_damage(trash)
+	assert_int(sum).is_equal(roundi(10 * d.damage * 0.5))
+	var boss := _foe("res://data/enemies/boss_general.tres")
+	var on_boss := 0
+	for i in 20:
+		on_boss += c.bite_damage(boss)
+	assert_int(on_boss).is_equal(roundi(20 * d.damage * 0.25))
+	var trash2 := _foe("res://data/enemies/waegun_soldier.tres")
+	var c3 := _critter(4, 99.0, [])
+	c3.damage = d.damage
+	c3.bite_scale = d.bite_scale
+	var mixed := 0
+	for i in 10:  # 매번 다른 잡몹을 물어도 평균이 정확히 반 (대상이 바뀌어도 남는 소수를 이어 감)
+		mixed += c3.bite_damage(trash if i % 2 == 0 else trash2)
+	assert_int(mixed).is_equal(roundi(10 * d.damage * 0.5))
 
 
 ## 데이터가 풀벌레 하나하나에 넘어간다.

@@ -32,6 +32,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
+	GameSettings.save_settings(GameSettings.test_path())  # 시험 설정 파일에도 (main.tscn이 열 때 파일에서 다시 읽는다)
 	GameSettings.want_stage_list = false
 	for c in get_children():
 		if c is DamageZone or c is Projectile:
@@ -97,8 +99,8 @@ func test_stun_freezes_enemy_and_cancels_windup() -> void:
 func test_boss_resists_stun() -> void:
 	var b := _enemy_at(Vector2(100, 0), BOSS)
 	b.stun(1.0)
-	assert_float(b._stun_left).is_equal_approx(1.0 * BOSS.stun_scale, 0.001)
-	assert_float(BOSS.stun_scale).is_less(1.0)
+	assert_float(b._stun_left).is_equal_approx(1.0 * Enemy.ai_data().boss_cc_scale, 0.001)  # 우두머리 기절은 boss_cc_scale (업계 기준 2026-12-01)
+	assert_float(Enemy.ai_data().boss_cc_scale).is_less(1.0)
 
 
 # --- 돌격 밀치기 ---

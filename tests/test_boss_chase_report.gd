@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 따라붙는 내닫기 + 걷기 올림 (0.4.3) 전·후 보고: 피하는 봇은 늘 보스에게 붙어 있어 판 시뮬에선 내닫기가 안 나온다.
 ## 그래서 영웅이 멀어진 장면을 따로 잰다 (BossSim, 결정적, 성장 안 한 순신 걷기 305).
-##   멀리 섬: 영웅이 1000 떨어져 가만히 있을 때 우두머리가 260 안으로 들어오기까지 걸린 시간·받은 피해.
+##   멀리 섬: 영웅이 1000 떨어져 가만히 있을 때 우두머리가 260 안으로 들어오거나 영웅을 겨눈 공격 예고를 시작하기까지 (_engaged) 걸린 시간·받은 피해.
 ##   물러남: 500에서 영웅이 계속 뒤로 걸을 때 5초 뒤 거리 (예전엔 영영 못 따라옴).
 ## 전 = 내닫기 끔 + 이전 걷기 속도 (ChaseSwitch.set_old), 후 = 지금 데이터. 결과는 [boss-chase] 줄.
 
@@ -29,8 +29,13 @@ func _sim(id: String, old: bool) -> BossSim:
 	return sim
 
 
+## 영웅을 gap만큼 떼어 놓고, 몸풀기 싸움에서 남은 공격(예고·회복)은 지운다: 장면은 따라붙기만 잰다.
+## (지우지 않으면 몸풀기 6초가 어떻게 흘렀는지에 따라 우두머리가 예고 끝에서 시작해 활쏘기를 잇느라 안 다가온다 —
+## 2026-12-01 '맞을 때 멈춤 0'으로 몸풀기가 달라져 대장군이 그렇게 됨, 따라붙기 동작 자체는 같음.)
 func _place(sim: BossSim, gap: float) -> void:
 	sim.player.global_position = sim.boss.global_position + Vector2(0, gap)
+	if sim.boss.attack:
+		sim.boss.attack.cancel()
 
 
 ## [닿기까지 초 (못 오면 -1), 받은 피해, 내닫기 횟수]
@@ -44,12 +49,21 @@ func _far(id: String, old: bool) -> Array:
 	while t < 10.0 and not sim.player.is_dead() and is_instance_valid(sim.boss):
 		sim.run(BossSim.Bot.IDLE, STEP)
 		t += STEP
-		if sim.player.global_position.distance_to(sim.boss.global_position) <= NEAR:
+		if _engaged(sim):
 			reached = t
 			break
 	var out := [reached, hp - sim.player.health.current, _dashes(sim)]
 	sim.free_all()
 	return out
+
+
+## 우두머리가 붙었다: NEAR 안으로 들어오거나, 영웅을 겨눈 공격 예고를 시작했다 (활 쏘는 우두머리는 활 거리에서 멈춰 쏜다 —
+## 2026-12-02 대장군: 몸풀기 6초가 어떻게 흘렀는지(긴 내닫기 들어옴)에 따라 다음 공격이 칼이면 260 안으로, 활이면 330~530에서
+## 쏘아 '못 붙음'으로 잘못 셌다. 따라붙는 내닫기로 330까지 온 것은 같다 — 탐침 probe/chase-far).
+static func _engaged(sim: BossSim) -> bool:
+	if sim.player.global_position.distance_to(sim.boss.global_position) <= NEAR:
+		return true
+	return sim.boss.attack != null and sim.boss.attack.state == EnemyAttack.State.WINDUP
 
 
 ## [5초 뒤 거리, 내닫기 횟수]

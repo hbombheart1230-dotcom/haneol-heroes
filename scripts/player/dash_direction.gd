@@ -111,8 +111,8 @@ static func end(p: Player) -> void:
 	var d := p.hero.dash_dir if p.hero else null
 	if d == null or p.dash_struck.is_empty():
 		return
-	for i in d.strike_extra_charge:
-		p.dash.try_consume()
+	for i in d.strike_extra_charge:  # 노란 칸부터, 남은 것이 파란 칸뿐이면 받지 않는다 (메인 결정 2026-12-01)
+		p.dash.try_consume_spare()
 	if d.strike_end_lag > 0.0:
 		p.slow_for(d.strike_end_lag, d.strike_end_mult)
 

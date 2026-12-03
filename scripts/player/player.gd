@@ -9,6 +9,10 @@ signal dash_ended
 signal evaded
 ## 실제로 피해를 받았을 때 (붉은 가장자리 등).
 signal hurt(amount: int)
+## 지금 열린 반격이 큰 한 방 대상 공격을 피해 열렸나 (register_evade가 켜고, 반격 시간이 닫히거나 매화가 채우면 꺼진다). 반격(사임당 매화)은 그 회피가 연 반격 시간 안에만 나가므로 이것만 보면 된다
+## (시간으로 재면 회피 느린 시간·멈춤 동안 실제 시간이 흘러 반격 시간보다 먼저 끝났다 — 독립 검토 cec53764).
+var last_evade_big: bool = false
+var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
 
 ## 지정하면 _ready에서 아래 수치를 이 데이터로 덮어쓴다.
 @export var hero: HeroData
@@ -38,6 +42,9 @@ var _swing_mult: float = 1.0
 ## 남은 시간 동안 facing을 걷는 쪽으로 바꾸지 않는다 (ThrowHold.face: 던지는 순간 몸을 탄 쪽으로).
 var _face_hold: float = 0.0
 var facing: Vector2 = Vector2.DOWN
+## 그림만 보는 쪽 (FaceTarget: 칠 때 적 쪽). look_hold초 동안 PlayerView가 facing 대신 이쪽을 그린다 — 판정·겨눔·내닫기는 facing 그대로.
+var look_dir: Vector2 = Vector2.ZERO
+var look_hold: float = 0.0
 var dash: DashCharges
 ## health_hitbox_hurtbox 애드온의 Health. 씬에서 자식 "Health"로 둔다.
 var health: Health
@@ -116,20 +123,7 @@ func change_hero(h: HeroData) -> void:
 
 
 func apply_hero(h: HeroData) -> void:
-	hero = h
-	dash_runner = DashStyleRunner.new(h.dash_style) if h.dash_style else null
-	move_speed = h.move_speed
-	move_accel_time = h.move_accel_time
-	move_decel_time = h.move_decel_time
-	dash_distance = h.dash_distance
-	dash_duration = h.dash_duration
-	max_dash_charges = h.max_dash_charges
-	dash_recharge_time = h.dash_recharge_time
-	hurt_invuln_time = h.hurt_invuln_time
-	evade_invuln_time = h.evade_invuln_time
-	if health:
-		health.max = h.max_hp
-		health.current = h.max_hp
+	PlayerStats.apply(self, h)
 
 
 ## 대시 돌격: 경로 옆 적을 대시 방향의 옆으로 밀쳐 낸다. 밀친 적 수를 돌려준다.
@@ -139,23 +133,7 @@ func shove_enemies(list: Array) -> int:
 
 ## 성장으로 hero 수치가 바뀐 뒤 다시 읽는다 (체력은 늘어난 만큼 회복, 대시 충전은 늘어난 만큼 채움).
 func refresh_stats(old_max_hp: int) -> void:
-	if hero == null:
-		return
-	move_speed = hero.move_speed
-	dash_distance = hero.dash_distance
-	dash_duration = hero.dash_duration
-	hurt_invuln_time = hero.hurt_invuln_time
-	evade_invuln_time = hero.evade_invuln_time
-	dash_recharge_time = hero.dash_recharge_time
-	dash.recharge_time = maxf(hero.dash_recharge_time, 0.01)
-	if hero.max_dash_charges != max_dash_charges:
-		var diff := hero.max_dash_charges - max_dash_charges
-		max_dash_charges = maxi(hero.max_dash_charges, 1)
-		dash.max_charges = max_dash_charges
-		dash.charges = clampi(dash.charges + maxi(diff, 0), 0, max_dash_charges)
-	if health and hero.max_hp != old_max_hp:
-		health.max = hero.max_hp
-		health.current = clampi(health.current + maxi(hero.max_hp - old_max_hp, 0), 1, health.max)
+	PlayerStats.refresh(self, old_max_hp)
 
 
 ## 적 제어(당기기·밀치기)로 offset(px)만큼 seconds초 밀린다. 버팀 중 다른 적이면 안 걸리고 false (CcGuard).
@@ -181,16 +159,9 @@ func apply_recoil(offset: Vector2, seconds: float = -1.0) -> void:
 	_recoil_left = t
 
 
-## 이번 프레임 걷기 속도: 목표 속도로 가속·감속 (영웅별 무게감).
+## 이번 프레임 걷기 속도: 목표 속도로 가속·감속 (영웅별 무게감, PlayerMove).
 func _walk_velocity(delta: float) -> Vector2:
-	var want := Vector2.ZERO if walk_locked else move_input * move_speed
-	var speeding_up := want.length() >= _walk_vel.length() - 0.01
-	var t := move_accel_time if speeding_up else move_decel_time
-	if t <= 0.0:
-		_walk_vel = want
-	else:
-		_walk_vel = _walk_vel.move_toward(want, move_speed / t * delta)
-	return _walk_vel
+	return PlayerMove.walk(self, delta)
 
 
 func walk_velocity() -> Vector2:
@@ -230,36 +201,18 @@ func is_dead() -> bool:
 
 ## 접촉 피해 처리. amount는 이번 프레임 닿아 있는 적들 중 최대 피해량(없으면 0).
 ## 반환: 실제로 피해를 받았으면 true.
-func apply_contact_damage(delta: float, amount: int) -> bool:
-	_hurt_cd = maxf(_hurt_cd - delta, 0.0)
-	if amount <= 0 or health == null or is_dead() or is_invulnerable():
-		return false
-	return _take_hit(amount)
+func apply_contact_damage(delta: float, amount: int, cause: StringName = &"contact") -> bool:
+	return PlayerHurt.contact(self, delta, amount, cause)
 
 
-## 피해 공통: 무적(피해 비례) + 주변 적 밀어내기(숨 돌릴 틈) + 연출. 막기로 막았으면 false (맞음 아님 → 빗나감, 제어 없음).
-func _take_hit(amount: int) -> bool:
-	if swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
-		amount = maxi(roundi(amount * hero.swing_guard.damage_taken_mult), 1)
-	amount = brace.apply(amount)
-	if PlayerGuard.block(self):  # 막기 (판 안 패): 한 번 막고 깨진다
-		return false
-	health.damage(amount)
-	var react := Feedback.feel_data().reaction_data()
-	_hurt_total = HurtResponse.invuln_for(amount, health.max, hurt_invuln_time, react)
-	_hurt_cd = _hurt_total
-	if is_inside_tree() and not is_dead():
-		HurtResponse.breathe(global_position, get_tree().get_nodes_in_group(Enemy.GROUP), react)
-	Feedback.player_hurt()
-	hurt.emit(amount)
-	return true
+## 피해 공통: 무적 + 주변 적 밀어내기 + 연출. cause = 맞은 원인(HitLog). 막기로 막았으면 false (빗나감, 제어 없음).
+func _take_hit(amount: int, cause: StringName = &"attack") -> bool:
+	return PlayerHurt.take(self, amount, cause)
 
 
 ## 적 공격 타격. 무적이면 무시. 반환: 실제로 피해를 받았으면 true.
-func apply_hit(amount: int) -> bool:
-	if amount <= 0 or health == null or is_dead() or is_invulnerable():
-		return false
-	return _take_hit(amount)
+func apply_hit(amount: int, cause: StringName = &"attack") -> bool:
+	return PlayerHurt.hit(self, amount, cause)
 
 
 ## within초 안에 시작한 대시가 원(center, radius) 안에서 출발했으면 true (원 밖으로 빠져나간 회피).
@@ -276,11 +229,11 @@ func dashed_within(within: float) -> bool:
 	return _since_dash_start <= within
 
 
-## 회피 성공: 즉시 무적 + evaded 신호 (반격 시간 시작).
-func register_evade() -> void:
+## 회피 성공: 즉시 무적 + evaded 신호 (반격 시간 시작). big = 큰 한 방 대상 공격을 피함 (사임당 매화 회복이 본다).
+func register_evade(big: bool = false) -> void:
+	last_evade_big = last_evade_big or big  # 같은 내닫기에서 화살·작은 공격을 함께 피해도 지우지 않는다 (반격 시간이 끝나면 SkillFlow가 지움, 독립 검토 8cd7cd3f)
 	grant_invulnerability(evade_invuln_time)
 	evaded.emit()
-
 
 func _touching_damage() -> int:
 	if contact_sensor == null:
@@ -333,19 +286,10 @@ func compute_velocity(delta: float) -> Vector2:
 	since_strike += delta
 	_skill_invuln = maxf(_skill_invuln - delta, 0.0)
 	_face_hold = maxf(_face_hold - delta, 0.0)
+	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)
 	if not is_dashing():
-		_since_dash_end += delta
-		var v_move := (Vector2.ZERO if cc_guard.rooted() else _walk_velocity(delta)) * (_swing_mult if _swing_left > 0.0 else 1.0)  # 묶이면 걷기만 멈춤
-		_swing_left = maxf(_swing_left - delta, 0.0)
-		if _recoil_left > 0.0:
-			v_move += _recoil_vel * (minf(delta, _recoil_left) / delta if delta > 0.0 else 0.0)
-			_recoil_left = maxf(_recoil_left - delta, 0.0)
-		v_move += cc_guard.pull_step(delta)  # 혀 끌기·밀치기
-		if _glide_left > 0.0:
-			v_move += _glide_vel * (_glide_left / dash_glide_time)
-			_glide_left = maxf(_glide_left - delta, 0.0)
-		return v_move
+		return PlayerMove.step(self, delta)  # 걷기·느려짐·반동·끌림·미끄러짐
 	cc_guard.free_root()  # 내닫기로 묶기가 풀린다
 	return PlayerDash.step(self, delta)
 

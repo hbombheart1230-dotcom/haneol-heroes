@@ -5,3 +5,8 @@
 [resource]
 script = ExtResource("1")
 look = 1
+brush_alpha = 1.0
+halo_alpha = 0.85
+halo_extra = 12.0
+seal_band_width = 7.0
+seal_band_alpha = 0.6

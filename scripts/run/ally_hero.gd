@@ -144,7 +144,8 @@ static func _scaled(r: Resource, mult: float) -> Resource:
 			continue
 		var v: Variant = c.get(n)
 		if typeof(v) == TYPE_INT:
-			c.set(n, maxi(roundi(v * mult), 1))
+			if int(v) > 0:  # 0 = 꺼진 효과는 그대로 (TapCombo.scaled_def와 같은 규칙)
+				c.set(n, maxi(roundi(v * mult), 1))
 		elif typeof(v) == TYPE_FLOAT:
 			c.set(n, v * mult)
 	return c

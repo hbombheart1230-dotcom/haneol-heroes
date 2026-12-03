@@ -26,7 +26,7 @@ extends Resource
 @export var spawn_jitter: Vector2 = Vector2(16.0, 30.0)
 ## 날아가는 시체가 끝에서 옅어지는 정도와 그림자 반지름(px).
 @export var corpse_fade: float = 0.4
-@export var corpse_shadow: float = 18.0
+@export var corpse_shadow: float = 0.0
 ## 정예·보스는 조각·방울 수가 이 배수.
 @export var finisher_scale: int = 2
 @export var paper_count: int = 6

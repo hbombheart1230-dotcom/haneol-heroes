@@ -5,6 +5,9 @@ extends RefCounted
 
 
 static func draw(e: Enemy) -> void:
+	if EnemyLeap.is_hidden(e):  # 솟기·뛰기로 숨은 몸: 예고만 (그림자는 EnemyLeap이 그림)
+		_telegraph(e)
+		return
 	EnemyAura.draw(e)  # 먹물 장판은 맨 아래
 	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * e.size_mult * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
 	_telegraph(e)
@@ -32,6 +35,13 @@ static func draw(e: Enemy) -> void:
 		e.draw_colored_polygon(PackedVector2Array([Vector2(2, -r * 2.6), Vector2(r * 1.6, -r * 2.2), Vector2(2, -r * 1.7)]), Ink.SEAL)
 		return
 	match id:
+		&"gyeongbok_palisade":  # 목책: 붓으로 그은 짙은 나무 말뚝 셋 (데이터 색을 먹 쪽으로). 창병 자리 그림(붉은 두건)이 벽에 붙던 것
+			# 획 셋 = 벽 하나당 그리기 호출이 예전 창병 그림과 같다 (테두리·묶음 획을 더하면 호출 두 배, 클라우드 실측)
+			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.55)
+			for k in 3:
+				var x := (k - 1) * r * 0.55
+				var top := -r * (1.7 + 0.25 * float((k + int(seed)) % 2))
+				Ink.stroke(e, Vector2(x, r * 0.5), Vector2(x, top), r * 0.42, wood)
 		&"archer":
 			Ink.blob(e, Vector2(0, -r * 0.3), r * 0.85, body, seed, 0.2, 1.1)
 			var bow := Vector2(0, -r * 0.4) + to_target * r * 0.9
@@ -64,8 +74,8 @@ static func _opening(e: Enemy) -> void:
 		return
 	var top := Vector2(0, -e.body_radius * 2.4)
 	var spin := -Time.get_ticks_msec() * 0.006
-	e.draw_arc(top, e.body_radius * 0.55, spin, spin + PI * 1.5, 12, Color(Ink.PAPER, 0.95), 4.0)
-	e.draw_arc(top, e.body_radius * 0.55, spin, spin + PI * 1.5, 12, Color(Ink.INK, 0.6), 1.5)
+	InkPaint.arc(e, top, e.body_radius * 0.55, spin, spin + PI * 1.5, 8.0, Color(Ink.INK, 0.55), 7)  # 붓 소용돌이: 먹 밑 + 흰 획
+	InkPaint.arc(e, top, e.body_radius * 0.55, spin, spin + PI * 1.5, 5.0, Color(Ink.PAPER, 0.95), 7)
 
 
 ## 예고 그리는 부분: 채움(바닥, 적 노드)과 테두리(기술 효과 위 층, TelegraphRim). 색 규칙 B (사용자 2026-11-24).
@@ -83,6 +93,11 @@ static func _telegraph(e: Enemy) -> void:
 static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.WINDUP:
+		return
+	var ts := TellShowData.get_default()
+	if not ts.floor_visible(a, a.tell_level):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
+		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark and a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0:  # 반지름 0 = 부르기 (떨어지는 것 없음)
+			_slam_mark(c, e.to_local(a.target_point), ts.slam_mark_radius, a.windup_ratio())  # ④ 떨어질 자리 작은 표시
 		return
 	var k := a.windup_ratio()
 	# 공통 예고 규칙: 채움이 진해지고 (fill), 테두리는 처음부터 (edge), 맞기 직전엔 번쩍. 그림새는 TelegraphStyleData (TelegraphPaint).
@@ -103,4 +118,12 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		EnemyAttackData.Kind.SHOCKWAVE:
 			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리
-			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0)
+			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0, a.data.drop_weight == null)
+
+
+## ④ 가: 영웅 자리에 떨어지는 공격의 과녁 점 — 한지색 테 + 먹 점 (빨강 아님), 예고가 차오를수록 짙게.
+static func _slam_mark(c: CanvasItem, at: Vector2, r: float, k: float) -> void:
+	InkPaint.wash(c, at, r * 1.25, Color(0.97, 0.93, 0.82, 0.35 + 0.35 * k))  # 붓 그림만 (원판·선 원 없음, 2026-12-03)
+	var dot := r * (0.45 + 0.35 * k) * 2.5
+	InkPaint.stamp(c, InkPaint.DOT, at, 0.0, Vector2(dot, dot), Color(0.08, 0.07, 0.08, 0.55 + 0.4 * k))
+	InkPaint.ring(c, at, r * 1.25, Color(0.08, 0.07, 0.08, 0.8))

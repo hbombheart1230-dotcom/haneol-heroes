@@ -21,6 +21,14 @@ static var _cached: RangedTelegraphData
 @export var shadow_alpha: float = 0.5
 @export var core_width: float = 1.6
 @export var core_alpha: float = 0.6
+## 붓 획 그림 (비면 예전처럼 도형으로 그은 획): 근접 예고 붓 테와 같은 마른 붓 토막 (ink_edge, 굵기 출렁임·토막 길이는
+## TelegraphStyleData brush_jitter·seg_px). 그림 높이에 획이 다 차지 않아 띠를 획 굵기 × brush_width_mult로.
+## 끊김 = TelegraphStyleData.gap_rate × brush_gap_mult (밝은 속심은 끊지 않는다 — 맞는 줄은 끝까지 이어 보인다).
+@export var brush_art: Texture2D
+@export var brush_width_mult: float = 1.8
+@export_range(0.0, 1.0) var brush_gap_mult: float = 0.6
+## 붓 토막 간격(px, 사수 쪽부터 고정). 사거리 650 기준 약 23토막.
+@export var brush_seg_px: float = 28.0
 @export_group("그어짐·팽팽 (모양 1)")
 ## 예고의 앞 이만큼(0~1) 동안 그어진다. 이 비율부터 팽팽해져 이 굵기(px)로.
 @export_range(0.1, 1.0) var draw_part: float = 0.55

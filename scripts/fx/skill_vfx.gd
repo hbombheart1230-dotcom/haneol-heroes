@@ -4,6 +4,9 @@ extends Node2D
 ## 모양은 SkillVfxData, 개수 상한·수묵 셰이더 세기는 CombatFeelData("기술 이펙트").
 
 const SHADER := preload("res://shaders/ink_vfx.gdshader")
+## 글자 입자 그림 (구운 자모). 비면 예전처럼 draw_string.
+const GLYPH_STRIP_PATH := "res://data/vfx/glyph_strip.tres"
+static var _strip: GlyphStripData
 
 var feel: CombatFeelData
 ## {data, pos, vel, t, life, size, rot, spin, glyph}
@@ -23,6 +26,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	mat.set_shader_parameter("edge_ink", feel.vfx_edge_ink)
 	mat.set_shader_parameter("noise_scale", feel.vfx_noise_scale)
 	material = mat
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 구운 글자 칸(밉맵)을 1/2~1/4로 줄여 그려도 매끈 (밉맵 없는 그림은 그대로)
 
 
 func count() -> int:
@@ -55,8 +59,15 @@ func burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level:
 
 
 func _process(delta: float) -> void:
+	# 그릴 것이 없으면 다시 그리지 않는다 (비운 뒤 한 번만 지움, FxLayer와 같이) — 2026-12-03 한가한 틀 측정
+	var was := _shown
 	step(delta)
-	queue_redraw()
+	_shown = not _parts.is_empty()
+	if _shown or was:
+		queue_redraw()
+
+
+var _shown := false
 
 
 ## 시간 진행 (테스트에서 직접 부른다). 제자리에서 지운다.
@@ -78,6 +89,8 @@ func step(delta: float) -> void:
 
 
 func _draw() -> void:
+	var lift := VfxTextures.parts()  # 붓 밝기 표·모양 그림은 그리기마다 한 번 (조각마다 부르던 것)
+	var brushes: Dictionary = {}
 	for p in _parts:
 		var d: SkillVfxData = p["data"]
 		var k := float(p["t"]) / float(p["life"])
@@ -92,13 +105,36 @@ func _draw() -> void:
 			scale = Vector2(d.stretch, 1.0)
 		draw_set_transform(p["pos"], rot, scale)
 		if d.shape == SkillVfxData.Shape.GLYPH and p["glyph"] != "":
-			var fs := int(maxf(s, 8.0))
-			draw_string(UiStyle.TITLE_FONT, Vector2(-s * 0.5, s * 0.35), p["glyph"], HORIZONTAL_ALIGNMENT_LEFT,
-				-1, fs, col)
-		elif p["tex"] != null:  # 부품 그림 조각 (색은 그림 그대로, 투명도만 따라감)
+			var st := strip()
+			var reg := st.region(p["glyph"]) if st else Rect2()
+			if reg.size.x > 0.0:  # 구운 글자 칸 (같은 글꼴·자리, 한 장이라 묶임)
+				var c := s * st.cell_k
+				draw_texture_rect_region(st.tex, Rect2(-c * 0.5, -c * 0.5, c, c), reg, col)
+			else:
+				var fs := int(maxf(s, 8.0))
+				draw_string(UiStyle.TITLE_FONT, Vector2(-s * 0.5, s * 0.35), p["glyph"], HORIZONTAL_ALIGNMENT_LEFT,
+					-1, fs, col)
+		elif p["tex"] != null:  # 부품 그림 조각 (색은 그림 그대로 투명도만 따라감, part_tint면 color로 물들임)
 			var tex: Texture2D = p["tex"]
 			var h := s * tex.get_height() / maxf(tex.get_width(), 1.0)
-			draw_texture_rect(tex, Rect2(-s * 0.5, -h * 0.5, s, h), false, Color(1, 1, 1, col.a))
-		else:
-			draw_texture_rect(VfxTextures.get_texture(d.shape), Rect2(Vector2(-s, -s) * 0.5, Vector2(s, s)), false, col)
+			draw_texture_rect(tex, Rect2(-s * 0.5, -h * 0.5, s, h), false, col if d.part_tint else Color(1, 1, 1, col.a))
+		else:  # 붓 그림 조각을 color로 물들여 (코드 도형 대신, VfxBrushParts)
+			var bt: Texture2D = brushes.get(d.shape)
+			if bt == null:
+				bt = VfxTextures.brush(d.shape)
+				brushes[d.shape] = bt
+			var bh := s * bt.get_height() / maxf(bt.get_width(), 1.0)
+			draw_texture_rect(bt, Rect2(-s * 0.5, -bh * 0.5, s, bh), false, lift.lifted(col) if lift else col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 붓 입자 밝기 올림 (VfxBrushParts.lift; 표가 없으면 그대로).
+static func _lift(col: Color) -> Color:
+	var p := VfxTextures.parts()
+	return p.lifted(col) if p else col
+
+
+static func strip() -> GlyphStripData:
+	if _strip == null and ResourceLoader.exists(GLYPH_STRIP_PATH):
+		_strip = load(GLYPH_STRIP_PATH) as GlyphStripData
+	return _strip

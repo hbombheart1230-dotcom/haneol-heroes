@@ -1,6 +1,6 @@
 class_name SettingsScreen
 extends Control
-## 설정 화면 (톱니 단추로 연다): 효과음·음악 크기(밀대), 타격 진동·이야기·스킬 단추(켬/끔), 닫기, 전장 나가기(판 중)·끝내기(판 전).
+## 설정 화면 (톱니 단추로 연다): 효과음·음악 크기(밀대), 타격 진동·이야기·스킬 단추·처음 만나면 알림(켬/끔), 닫기, 전장 나가기(판 중)·끝내기(판 전).
 ## 바뀌면 바로 저장하고 changed를 알린다. 열려 있는 동안 게임은 멈춘다 (닫으면 원래대로).
 ## 나가기는 한 번 더 묻고 exit_confirmed(exit_mode)를 알린다. 무엇을 할지는 StartFlow가 정한다
 ## (판 중: 전장 목록으로, 첫 화면·이야기·영웅·전장 고르기: 앱 끝내기). opened 때 exit_mode를 정해 둔다.
@@ -10,10 +10,10 @@ signal closed
 signal opened
 signal exit_confirmed(mode: StringName)
 
-const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"enemy_hp", &"combo_text", &"stats", &"haptic_pattern", &"tutorial"]
+const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"enemy_hp", &"combo_text", &"stats", &"haptic_pattern", &"tutorial", &"tips"]
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
-	&"skill_button": "기술 단추", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"haptic_pattern": "진동 무늬 (시험)", &"tutorial": "조작 안내"}
-const ROW_STEP := 84.0  # 줄 11개가 720×1280 안에 (92면 넘침)
+	&"skill_button": "기술 단추", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"haptic_pattern": "진동 무늬 (시험)", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림"}
+const ROW_STEP := 76.0  # 줄 12개가 720×1280 안에 (84면 넘침)
 ## 켬/끔 대신 여러 값을 도는 줄과 그 글자 (진동 무늬: 지금 그대로 · 가 · 나).
 const CYCLES := {&"haptic_pattern": ["지금", "가", "나"]}
 ## 진동 무늬를 바꾸면 바로 느껴 보는 상황 (HapticBook id).
@@ -33,9 +33,12 @@ var _press_index := -1
 var _confirming := false
 ## "만든 이들" (출처·저작권 고지): 맨 아래 단추로 연다. 열려 있는 동안 입력은 그쪽이 받는다.
 var credits: CreditsScreen
+## "기록 보내기" 단추 글 (못 보내면 다음에 열 때까지 까닭을 보인다).
+var _share_text := FrameLogShare.LABEL
 
 
 func _ready() -> void:
+	add_to_group(FrenzyFreeze.SCREENS)  # 광폭 멈춤이 이 화면이 열린 동안엔 풀지 않게
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	credits = CreditsScreen.new()
@@ -51,6 +54,7 @@ func open() -> void:
 	_drag_row = &""
 	_press_index = -1
 	_confirming = false
+	_share_text = FrameLogShare.LABEL
 	credits.close()
 	show()
 	opened.emit()
@@ -97,7 +101,7 @@ func panel_rect() -> Rect2:
 
 func row_rect(i: int) -> Rect2:
 	var p := panel_rect()
-	return Rect2(p.position.x + 32.0, p.position.y + 150.0 + i * ROW_STEP, p.size.x - 64.0, ROW_STEP - 12.0)
+	return Rect2(p.position.x + 32.0, p.position.y + 150.0 + i * ROW_STEP, p.size.x - 64.0, ROW_STEP - 6.0)
 
 
 ## 밀대가 놓인 줄 영역 (줄 오른쪽 60%).
@@ -120,6 +124,12 @@ func close_rect() -> Rect2:
 func credits_rect() -> Rect2:
 	var p := panel_rect()
 	return Rect2(p.get_center().x - 160.0, p.end.y - 56.0, 320.0, 46.0)
+
+
+## "만든 이들" 오른쪽 작은 "기록 보내기" (디버그 빌드만, FrameLogShare).
+func share_rect() -> Rect2:
+	var p := panel_rect()
+	return Rect2(p.end.x - 138.0, p.end.y - 56.0, 126.0, 46.0)
 
 
 func exit_rect() -> Rect2:
@@ -163,6 +173,7 @@ func value_of(row: StringName) -> Variant:
 		&"combo_text": return GameSettings.combo_text
 		&"stats": return GameSettings.show_stats
 		&"haptic_pattern": return GameSettings.haptic_pattern
+		&"tips": return GameSettings.tips_enabled
 		&"tutorial": return GameSettings.tutorial_enabled and not GameSettings.tutorial_seen(GameSettings.hero_id)  # 켬 = 지금 고른 영웅의 안내가 다음 판에 뜬다 (이미 봤으면 꺼진 것으로 보임)
 	return null
 
@@ -183,6 +194,7 @@ func set_value(row: StringName, v: Variant) -> void:
 		&"haptic_pattern":
 			GameSettings.haptic_pattern = posmod(int(v), GameSettings.HAPTIC_PATTERNS)
 			HapticPlayer.play(null, HapticPlayer.chosen(HAPTIC_PREVIEW))  # 바로 한 번 느껴 본다 (지금이면 없음)
+		&"tips": GameSettings.tips_enabled = bool(v)  # 끄면 처음 만난 것 알림 띠가 안 뜬다 (본 목록은 그대로)
 		&"tutorial":
 			GameSettings.tutorial_enabled = bool(v)
 			if bool(v):
@@ -225,6 +237,11 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		return
 	if credits_rect().has_point(pos):
 		credits.open()
+		return
+	if FrameLogShare.available() and share_rect().has_point(pos):
+		var why := FrameLogShare.send()
+		_share_text = why if why != "" else FrameLogShare.LABEL
+		queue_redraw()
 		return
 	if exit_rect().has_point(pos):
 		_confirming = true
@@ -292,6 +309,8 @@ func _draw() -> void:
 	UiStyle.button(self, close_rect(), "닫기", 40)
 	UiStyle.button(self, exit_rect(), _exit_text(0), 40)
 	UiStyle.button(self, credits_rect(), "만든 이들", 26)  # 출처 표시·저작권 고지
+	if FrameLogShare.available():
+		UiStyle.button(self, share_rect(), _share_text, 20)
 	if _confirming:
 		_draw_confirm()
 

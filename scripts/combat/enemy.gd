@@ -24,13 +24,23 @@ var ai_seed: int = -1
 var target: Node2D
 ## 이 판의 난이도 단계 (스포너가 넣는다): 켜진 성질(EnemyData.active_traits)을 가른다. 0 = 보통.
 var difficulty_level: int = 0
-## 고른 난이도 (0 보통·1 어려움·2 지옥, 스포너가 넣는다): 지옥 전용 성질(EnemyTraitData.hell_only)만 본다.
-var difficulty_mode: int = 0
+## 고른 난이도 (0 보통·1 어려움·2 지옥, 스포너가 넣는다): 지옥 전용 성질(EnemyTraitData.hell_only)과 예고 보이기(TellShowData)를 본다.
+## 예고 보이기는 똑똑함 단계(difficulty_level = 지도 걸음 + 난이도 덤)가 아니라 고른 난이도로 (검토 3af79dbd).
+var difficulty_mode: int = 0:
+	set(v):
+		difficulty_mode = v
+		if attack:
+			attack.tell_level = v  # 첫 예고부터 그 난이도의 예고 보이기 (검토 aacdbaf5)
 ## 나온 물결 번호 (1부터, 스포너가 넣는다): 보통 후반 성질(EnemyTraitData.normal_from_wave)을 가른다. 0 = 모름.
 var wave_number: int = 0
 @onready var health: Health = $Health
 
 var _flash: float = 0.0
+var sprite_lively: bool = true  # 처음 걸음은 늘 고른다. 지난 걸음에 그림을 매 걸음 골라야 했나 (EnemySprite.tick)
+var sprite_state: int = 0  # 그림을 마지막으로 고른 때의 공격 상태
+var sprite_anim := ""  # 마지막으로 고른 동작·방향과 그 그림 이름 (EnemySprite.update: 같으면 이름을 다시 만들지 않음)
+var sprite_dir := -1
+var sprite_name: StringName = &""
 ## 구워진 스프라이트 (data.sprite_sheet가 있을 때).
 var sprite: AnimatedSprite2D
 ## 예고 공격 (data.attack이 있을 때만).
@@ -53,6 +63,9 @@ var _boost_left: float = 0.0
 var _freeze_left: float = 0.0
 var _freeze_total: float = 0.0
 var _bite_px: float = 0.0
+## 멈추지 않는 떨림 (우두머리 예고 중 맞음, EnemyHalt.keeps_going): 남은 시간·처음 길이.
+var _shake_left: float = 0.0
+var _shake_total: float = 0.0
 ## 맞는 반응 (맞는 동작·잡몹 경직·그림 움찔·흰 번쩍임).
 var reaction: HitReaction
 ## 무게 등급 (정예 갑옷·보스 경직 게이지).
@@ -147,6 +160,7 @@ func _ready() -> void:
 	add_child(rim)
 	EnemySetup.apply(self)  # 데이터로 수치·체력·예고 공격·움직임 판단·그림·맞는 반응·무게 등급
 	add_to_group(GROUP)
+	EnemySteer.roster += 1  # 같이 쓰는 적 목록을 새로 (EnemySteer.peers)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 
@@ -159,10 +173,14 @@ func _melee_context() -> void:
 		brain.ready_in = attack.cooldown_left() if attack else 0.0
 		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
 	if attack:
+		attack.tell_level = difficulty_mode
 		var light := plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)  # 가벼운 근접 잡몹 (앞질러 조준·접근 중 공격 준비 대상)
-		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light
+		var ts := TellShowData.get_default()
+		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light and not (ts.no_lead_aim and ts.no_floor(difficulty_mode))  # ① 가에선 앞질러 겨누지 않음
 		attack.lead_k = AI.lead_aim_k if on else 0.0
 		attack.walkup_slam = AI.walkup_slam
+		attack.slam_leap = AI.slam_leap and attack.data.kind == EnemyAttackData.Kind.SLAM and plain_melee() \
+			and not (data and (data.is_elite or data.is_boss))  # 내려치기 졸병: 예고 끝에 원 가장자리로 뛰어듦 (EnemySteer.slam_leap)
 		attack.walkup_bonus = AI.walkup_bonus if EnemyAIData.on(AI.walkup_level, difficulty_level) and light else 0.0
 		attack.lead_max = AI.lead_aim_max
 		attack.lead_min_windup = AI.lead_aim_min_windup
@@ -180,6 +198,14 @@ func compute_velocity(neighbors: Array) -> Vector2:
 
 ## 맞은 적만 seconds초 멈추고 떨린다 (Smash식 개별 히트스톱). 더 긴 쪽 유지.
 func freeze(seconds: float) -> void:
+	if EnemyHalt.keeps_going(self):  # 우두머리 예고 중: 멈추지 않고 떨림만
+		EnemyHalt.shake(self, seconds)
+		return
+	var k := EnemyHalt.freeze_scale(self)  # 우두머리 0 (떨림만), 중간 우두머리 짧게
+	if k <= 0.0:
+		EnemyHalt.shake(self, seconds)
+		return
+	seconds *= k
 	if seconds > _freeze_left:
 		_freeze_total = seconds
 	_freeze_left = maxf(_freeze_left, seconds)
@@ -189,7 +215,16 @@ func freeze(seconds: float) -> void:
 ## 한산 seed 11 접촉 패배) px만큼 고르게 떨다가, 풀리면 넉백·날리기가 이어진다.
 func bite(seconds: float, px: float) -> void:
 	freeze(seconds)
-	_bite_px = px
+	if _freeze_left > 0.0:
+		_bite_px = px
+
+
+## 기술이 거는 붙잡기 (광개토 내려앉기 등): 잡몹은 멈춤 그대로, 우두머리급은 기절 규칙으로 (EnemyStatus: 짧게·점점 짧게·휘청 게이지).
+func hold(seconds: float) -> void:
+	if CritterSwat.is_boss_tier(self) or (data and data.is_elite):
+		EnemyStatus.stun(self, seconds)
+	else:
+		freeze(seconds)
 
 
 func is_frozen() -> bool:
@@ -201,10 +236,14 @@ func last_hit_dir() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	if SpawnEntry.tick_rise(self, delta):  # 솟아오르는 중: 움직이지도 치지도 않음 (SpawnEntry)
+		return
+	EnemyLeap.tick(self, delta)  # 솟기·뛰기: 숨은 몸(그림자)이 영웅을 따라감, 예고가 끝나면 원래대로
 	if _freeze_left > 0.0:
 		EnemyHalt.tick_freeze(self, delta)  # 멈춤 떨림
 		return
 	var busy := false
+	_shake_left = maxf(_shake_left - delta, 0.0)
 	_slow_left = maxf(_slow_left - delta, 0.0)
 	_boost_left = maxf(_boost_left - delta, 0.0)
 	phase_invuln = maxf(phase_invuln - delta, 0.0)
@@ -221,6 +260,7 @@ func _physics_process(delta: float) -> void:
 		_stun_left = maxf(_stun_left - delta, 0.0)
 		EnemyHalt.drift(self, delta)
 		return
+	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
 		var r := attack.tick(delta, global_position, target as Player)
@@ -234,7 +274,7 @@ func _physics_process(delta: float) -> void:
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
 	_melee_context()
-	var chase := EnemySteer.busy(self) if busy else compute_velocity(get_tree().get_nodes_in_group(GROUP))
+	var chase := EnemySteer.busy(self) if busy else compute_velocity(EnemySteer.peers(get_tree()))
 	if brain:
 		brain.tick_sweep(delta)
 		var hop := brain.tick_hop(delta, formation.hop_dir(self) if formation else EnemySteer.dir_to_target(self), busy)
@@ -250,7 +290,7 @@ func _physics_process(delta: float) -> void:
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:
-		EnemySprite.update(self, busy)
+		EnemySprite.tick(self, busy)
 	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * delta + 1.0)
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
@@ -273,10 +313,10 @@ func damage_mult() -> float:
 	return _damage_mult
 
 
-func _charge_to(end: Vector2) -> void:
+func _charge_to(end: Vector2, seconds: float = 0.15) -> void:
 	_stop_charge()
 	_charge_tw = create_tween()
-	_charge_tw.tween_property(self, "global_position", end, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_charge_tw.tween_property(self, "global_position", end, maxf(seconds, 0.01)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _stop_charge() -> void:
@@ -290,6 +330,7 @@ func is_charging() -> bool:
 
 
 func _exit_tree() -> void:
+	EnemySteer.roster += 1  # 나무에서 빠짐 = 무리에서도 빠짐
 	if attack:
 		attack.cancel()
 	if brain:
@@ -297,11 +338,14 @@ func _exit_tree() -> void:
 
 
 func _on_died(_entity: Node) -> void:
+	if data and data.voice:  # 우두머리 기합: 쓰러짐
+		data.voice.say(self, &"death")
 	if attack:
 		attack.cancel()
 	if brain:
 		brain.forget()
 	remove_from_group(GROUP)
+	EnemySteer.roster += 1
 	remove_from_group(BOSS_GROUP)
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
 	var posed := EnemyDeathPose.begin(self)  # 죽는 동작이 있으면 몸이 쓰러졌다 사라진다 (없으면 바로 날아감)
@@ -315,6 +359,8 @@ func _draw() -> void:
 	if has_meta(EnemyDeathPose.META):
 		return  # 쓰러진 몸: 이름표·막대·예고 없이 그림만
 	EnemyArt.draw(self)
+	if EnemyLeap.is_hidden(self):
+		return  # 숨은 몸: 이름·막대도 안 그림
 	EnemyNameTag.draw(self)  # 네임드 이름·변종 이름
 	EnemyStatusArt.draw(self, _slow_left > 0.0, _stun_left > 0.0, 1.0 - _slow_factor, _slow_left / maxf(_slow_total, 0.01))  # 느려짐·기절 고리, 갑옷·경직 막대
 

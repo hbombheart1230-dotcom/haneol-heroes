@@ -8,7 +8,7 @@ script = ExtResource("2_entry")
 hero_id = &"yi_sun_sin"
 major_property = &"extra_waves"
 major_value = 2.0
-damage_scale = 1.16
+damage_scale = 0.93
 
 [sub_resource type="Resource" id="e_gw"]
 script = ExtResource("2_entry")
@@ -22,12 +22,12 @@ script = ExtResource("2_entry")
 hero_id = &"sejong"
 major_property = &"star_burst_radius"
 major_value = 70.0
-damage_scale = 4.05
+damage_scale = 3.0
 
 [sub_resource type="Resource" id="e_ss"]
 script = ExtResource("2_entry")
 hero_id = &"shin_saimdang"
-damage_scale = 8.3
+damage_scale = 6.15
 
 [resource]
 script = ExtResource("1_data")

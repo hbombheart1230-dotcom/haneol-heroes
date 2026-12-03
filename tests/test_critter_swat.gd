@@ -43,6 +43,7 @@ func test_data_value() -> void:
 	var d := HERO.kit.tap as CritterSkill
 	assert_int(d.boss_swat_max).is_equal(3)
 	assert_int(d.boss_shake_max).is_equal(2)
+	assert_float(d.boss_shake_every).is_equal(1.5)
 	assert_object(d.swat_vfx).is_not_null()
 
 
@@ -156,6 +157,60 @@ func test_cast_passes_swat_max() -> void:
 	for c in get_tree().get_nodes_in_group(CritterSkill.GROUP):
 		assert_int((c as SummonCritter).swat_max).is_equal(3)
 		assert_int((c as SummonCritter).shake_max).is_equal(2)
+		assert_float((c as SummonCritter).shake_every).is_equal(1.5)
 		assert_object((c as SummonCritter).swat_vfx).is_not_null()
 		n += 1
 	assert_int(n).is_greater(0)
+
+
+## 공격과 상관없는 털기 (사용자 "못 털어 낸다"): 몸에 붙은 지 shake_every초 지나면 털고, 다시 그만큼 기다린다. 다 떨어지면 시계를 새로 잰다.
+func test_tick_shakes_after_every_seconds_on_body() -> void:
+	var boss := _foe("res://data/enemies/waegun_commander.tres")
+	boss.global_position = Vector2.ZERO
+	var r := boss.body_radius * boss.size_mult
+	var near := _critters(4, Vector2(r * 0.3, 0), 3)
+	for c: SummonCritter in near:
+		c.shake_max = 2
+		c.shake_every = 1.5
+	_t[0] = 10.0
+	assert_int(CritterSwat.tick(boss)).is_equal(0)  # 처음 붙은 때
+	_t[0] = 11.4
+	assert_int(CritterSwat.tick(boss)).is_equal(0)
+	_t[0] = 11.5
+	assert_int(CritterSwat.tick(boss)).is_equal(2)
+	_t[0] = 12.0
+	assert_int(CritterSwat.tick(boss)).is_equal(0)  # 다시 1.5초
+	_t[0] = 13.0
+	assert_int(CritterSwat.tick(boss)).is_equal(2)
+	for c in get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		c.free()
+	_t[0] = 20.0
+	assert_int(CritterSwat.tick(boss)).is_equal(0)  # 없음 → 시계 지움
+	var again := _critters(2, Vector2(r * 0.3, 0), 3)
+	for c: SummonCritter in again:
+		c.shake_max = 2
+		c.shake_every = 1.5
+	_t[0] = 21.0
+	assert_int(CritterSwat.tick(boss)).is_equal(0)  # 새로 붙은 때부터
+	_t[0] = 22.6
+	assert_int(CritterSwat.tick(boss)).is_equal(2)
+
+
+## 졸병·shake_every 0인 풀벌레·몸 밖 풀벌레는 시간 털기 없음.
+func test_tick_only_boss_tier_with_interval() -> void:
+	var trash := _foe("res://data/enemies/waegun_soldier.tres")
+	var boss := _foe("res://data/enemies/waegun_commander.tres")
+	trash.global_position = Vector2.ZERO
+	boss.global_position = Vector2(2000, 0)
+	var r := boss.body_radius * boss.size_mult
+	var on_trash := _critters(2, Vector2.ZERO, 3)
+	for c: SummonCritter in on_trash:
+		c.shake_max = 2
+		c.shake_every = 1.5
+	var no_interval := _critters(2, Vector2(2000 + r * 0.3, 0), 3)
+	for c: SummonCritter in no_interval:
+		c.shake_max = 2
+	for t in [0.0, 2.0, 4.0]:
+		_t[0] = t
+		assert_int(CritterSwat.tick(trash)).is_equal(0)
+		assert_int(CritterSwat.tick(boss)).is_equal(0)

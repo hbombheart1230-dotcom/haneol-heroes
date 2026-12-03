@@ -11,7 +11,7 @@ const DISTS := [200.0, 260.0]
 
 
 func after_test() -> void:
-	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") == "1"
+	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") != "0"
 	BossSim.reset_globals()
 
 
@@ -47,6 +47,7 @@ func _one(path: String, flanks: bool, learned: bool, dist: float, s: int) -> int
 		sim._t += DT
 		var list := sim.enemies()
 		SimDodge.dodge(sim, list)
+		sim.dash_frame = sim.player.is_dashing()  # 마지막 내닫기 틀도 접촉 무적 (sim_parity #7)
 		sim.player._physics_process(DT)
 		sim._tick_world(list, res)
 		if sim.boss.attack.state == EnemyAttack.State.RECOVER:

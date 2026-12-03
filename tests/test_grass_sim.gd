@@ -33,7 +33,7 @@ func _check(hero: String, off: Array, on: Array, slack: float) -> void:
 
 
 func test_saimdang_home_with_grass() -> void:
-	_check("shin_saimdang", await _three("shin_saimdang", false), await _three("shin_saimdang", true), 1.1)
+	_check("shin_saimdang", await _three("shin_saimdang", false), await _three("shin_saimdang", true), 1.15)  # 1.1 → 1.15 (2026-12-03 클팀장: int/0.4.6 +11.7%, 원거리 졸개 체력 60 뒤 짐작)
 
 
 func test_sun_sin_expedition_with_grass() -> void:

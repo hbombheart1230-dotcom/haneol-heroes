@@ -1,0 +1,141 @@
+extends SceneTree
+## 기술 하나를 느리게(시간 배율) 프레임마다 찍는다 → <폴더>/f_000.png… + times.txt (게임 시각 ms) → frames_to_gif.py.
+## 장면은 growth_shot과 같다 (실제 main, 영웅 둘레 잡몹 8, 무적). 효과 겹 비교: HH_VFX_LAYERED=1 = 그림 셰이더 겹 켬 (시험),
+## HH_GIF_WIDE=1 = 화면 넓게 자름. HH_GRUNT_INK=1|2 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
+## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
+## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
+## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
+
+const CROP := Rect2i(60, 300, 600, 640)
+const YI_ART := ["res://data/vfx/skill/yi_sun_sin_haeryong.tres", "res://data/vfx/skill/yi_sun_sin_counter.tres",
+	"res://data/vfx/skill/yi_sun_sin_pado.tres", "res://data/vfx/skill/yi_sun_sin_pado_burst.tres",
+	"res://data/vfx/stage_look/yi_water_pillar.tres", "res://data/vfx/stage_look/yi_sea_dragon.tres"]
+
+var main: Node
+var player: Player
+var caster: SkillCaster
+var spawner: EnemySpawner
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var hero := args[0]
+	var slot := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE,
+		"counter": SkillCaster.Slot.COUNTER}[args[1]] as SkillCaster.Slot
+	var level := int(args[2])
+	var seconds := float(args[3])
+	var out := args[4]
+	var scale := float(args[5]) if args.size() > 5 else 0.25
+	DirAccess.make_dir_recursive_absolute(out)
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
+	GameSettings.title_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.stage_picked = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_picked = true
+	GameSettings.opening_seen = true
+	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
+	GameSettings.hero_id = StringName(hero)
+	GameSettings.stage_id = {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433",
+		"shin_saimdang": &"chochungdo"}[hero]
+	GameSettings.tutorial_enabled = false
+	GameSettings.story_enabled = false
+	GameSettings.enemy_hp_bars = false
+	GameSettings.save_settings()
+	SkillGrowthData.top_open = true  # 9 = 4단계 (판에서는 많이 깬 영웅만 열림)
+	if OS.get_environment("HH_SKILL_ART_OVER") == "1":
+		(load("res://data/feel/combat_feel.tres") as CombatFeelData).skill_art_under = false
+		var hi := load("res://data/feel/hit_impact.tres") as HitImpactData
+		hi.crowd_full = 8
+		hi.crowd_scale = 1.0
+		VfxTextures._parts = VfxBrushParts.new()  # 붓 그림 칸 비움 = 예전 코드 도형
+	if OS.get_environment("HH_OLD_RING") == "1":  # 범위 고리 예전 그림·퍼짐 (CombatFeelData.fx_ring_* 비움, 그리기 호출 가르기)
+		var cf := load("res://data/feel/combat_feel.tres") as CombatFeelData
+		cf.fx_ring_art = null
+		cf.fx_ring_size = 2.3
+		cf.fx_ring_grow = 0.0
+	var gi := {"0": Vector2(0.0, 0.0), "1": Vector2(1.5, 0.75), "2": Vector2(2.0, 0.9)}.get(OS.get_environment("HH_GRUNT_INK"), Vector2(-1, -1)) as Vector2
+	if gi.x >= 0.0:  # 졸병 먹 윤곽 견본 1 = 1.5px·0.75, 2 = 2px·0.9 (BossInkData.grunt_outline_* 덮어씀, 0 = 끔; 클라우드 입력은 숫자만)
+		BossInk.data().grunt_outline_px = gi.x
+		BossInk.data().grunt_outline_alpha = gi.y
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 200:
+		await process_frame
+		var p := main.get_node_or_null("Player") as Player
+		if p:
+			p.grant_invulnerability(9999.0)  # 느린 클라우드 러너: 기다리는 동안 죽지 않게
+	spawner = main.get_node("EnemySpawner") as EnemySpawner
+	player = main.get_node("Player") as Player
+	caster = player.get_node("SkillCaster") as SkillCaster
+	if spawner.waves:
+		spawner.waves.phase = WaveRunner.Phase.BOSS
+	player.grant_invulnerability(9999.0)
+	SkillGrowthData.top_open = true
+	if OS.get_environment("HH_VFX_RAMP") != "":  # 안 나 시험: 그 영웅 그림들에 색 띠를 단다 (데이터 파일은 그대로)
+		var rp := load("res://data/vfx/ramp/%s.tres" % hero) as VfxRamp
+		for path in YI_ART:
+			(load(path) as SkillVfxData).ramp = rp
+	if OS.get_environment("HH_VFX_LAYERED") == "1" and Feedback.instance and Feedback.instance.decals:
+		(Feedback.instance.decals.material as ShaderMaterial).set_shader_parameter("layered", true)
+	spawner.active = false  # 판마다 같은 장면: 물결이 세운 적을 치우고 난수를 고정한 뒤 둘레에 8마리
+	for c in spawner.get_children():
+		if c is Enemy:
+			c.free()
+	seed(7)
+	VfxRng.seed_for_test(7)
+	_ring(8)
+	for i in 30:
+		await physics_frame
+	var def := caster.def_of(slot)
+	def.vfx_level = level
+	player.facing = Vector2.UP
+	caster.aim.active = true
+	caster.aim.dir = Vector2.UP
+	caster.reset_cooldown(slot)
+	Engine.time_scale = scale
+	caster.cast(slot, 1.0)
+	var t := 0.0
+	var lines: PackedStringArray = []
+	var i := 0
+	var draws := 0.0
+	var peak := 0
+	while t < seconds:
+		await RenderingServer.frame_post_draw
+		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		draws += dc
+		peak = maxi(peak, dc)
+		var img := root.get_texture().get_image()
+		var vk := img.get_width() / 720.0
+		var crop := CROP if OS.get_environment("HH_GIF_WIDE") != "1" else Rect2i(0, 160, 720, 900)  # 넓게: 멀리 떨어지는 그림까지
+		img.get_region(Rect2i(Vector2i(Vector2(crop.position) * vk), Vector2i(Vector2(crop.size) * vk))).save_png(
+			"%s/f_%03d.png" % [out, i])
+		lines.append("%d" % roundi(t * 1000.0))
+		i += 1
+		await process_frame
+		t += root.get_process_delta_time()
+	Engine.time_scale = 1.0
+	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
+	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
+	f.store_string("\n".join(lines) + "\n")
+	quit()
+
+
+## 영웅 둘레 n마리 (살아 있는 적이 n보다 적으면 채운다, 체력 넉넉히).
+func _ring(n: int) -> void:
+	var alive := 0
+	for c in spawner.get_children():
+		if c is Enemy and not (c as Enemy).health.is_dead():
+			alive += 1
+	var st: StageTheme = load("res://data/stages/%s.tres" % GameSettings.stage_id)
+	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
+	for i in maxi(n - alive, 0):
+		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(TAU * i / n) * 170.0)
+		if e:
+			e.speed_mult = 0.0
+			e.health.max = 99999
+			e.health.current = 99999

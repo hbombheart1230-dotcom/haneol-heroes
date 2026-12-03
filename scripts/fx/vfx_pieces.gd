@@ -219,9 +219,12 @@ func _draw_hand(h: Dictionary, stroke: Texture2D) -> void:
 
 
 func _draw_glow() -> void:
-	var dot := VfxTextures.get_texture(SkillVfxData.Shape.DOT)
-	var star := VfxTextures.get_texture(SkillVfxData.Shape.STAR)
-	var shard := VfxTextures.get_texture(SkillVfxData.Shape.SHARD)
+	var dot := VfxTextures.brush_glow()  # 바닥 빛·번쩍·반짝임·모이는 기운: 코드 도형 대신 붓 그림 (VfxBrushParts)
+	var star := VfxTextures.brush(SkillVfxData.Shape.STAR)
+	var shard := VfxTextures.brush(SkillVfxData.Shape.SHARD)
+	for st in _sets:  # 안 다: 조각이 모인 그림 모양대로 번지는 빛 (조각 그림과 같은 각도·크기, 먼저 한꺼번에)
+		_shape_glow(st)
+	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for st in _sets:  # 바닥 빛 (조각이 모이는 만큼) + 다 모인 순간 번쩍
 		var d: SkillVfxData = st["data"]
 		var t := float(st["t"])
@@ -254,6 +257,29 @@ func _draw_glow() -> void:
 		var s := float(q["size"]) * (1.0 - 0.5 * k)
 		var c: Color = q["color"]
 		_glow.draw_set_transform(p, (to - from).angle(), Vector2(1.0 + 2.0 * k, 0.5))
-		_glow.draw_texture_rect(shard, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
+		var sh := s * shard.get_height() / maxf(shard.get_width(), 1.0)  # 그림 비율대로 (곧은 획은 가늘다, 검토)
+		_glow.draw_texture_rect(shard, Rect2(-s * 0.5, -sh * 0.5, s, sh), false,
 			Color(c, c.a * minf(k * 3.0, 1.0)))
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 안 다 모양 빛 한 장: VfxPiecesDraw.draw_set과 같은 각도(rot, 모이며 도는 몫 포함)·크기(grow)로, 화면 덮기 빛(flash 몫) 따라.
+func _shape_glow(st: Dictionary) -> void:
+	var d: SkillVfxData = st["data"]
+	if d.ramp == null or d.ramp.shape_glow <= 0.0 or d.piece_mode == SkillVfxData.PieceMode.SCROLL:
+		return
+	var t := float(st["t"])
+	var tex := d.decal_at(t)
+	if tex == null:
+		return
+	var k := t / float(st["life"])
+	var all_in := clampf(t / maxf(d.piece_sweep + stage.piece_settle, 0.001), 0.0, 1.0)
+	var rot := float(st["rot"]) - d.piece_dir * d.piece_spin_in * pow(1.0 - all_in, 3.0)
+	var size := float(st["size"]) * lerpf(1.0, float(st["grow"]), 1.0 - pow(1.0 - k, 2.0)) * 1.08
+	var gathered := clampf(t / maxf(d.piece_sweep, 0.001), 0.0, 1.0)
+	var light := clampf(float(st["flash"]) / maxf(d.piece_flash, 0.001), 0.0, 1.0) if d.piece_flash > 0.0 else 1.0
+	var a := minf(d.ramp.shape_glow * gathered * (1.0 - k) * light, 1.0)
+	if a <= 0.0:
+		return
+	_glow.draw_set_transform(st["pos"], rot, Vector2.ONE)
+	_glow.draw_texture_rect(tex, Rect2(-Vector2.ONE * size * 0.5, Vector2.ONE * size), false, Color(d.ramp.shape_glow_color, a))

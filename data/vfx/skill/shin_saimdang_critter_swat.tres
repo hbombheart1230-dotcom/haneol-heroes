@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/shin_saimdang.tres" id="ramp_sa"]
 
 [resource]
 script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sa")
 gold_ring = false
 shape = 2
 count = 6

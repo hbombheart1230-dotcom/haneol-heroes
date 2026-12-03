@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_a"]
+
+[sub_resource type="Resource" id="Ride3"]
+script = ExtResource("2_a")
+kind = 4
+anim = &"run"
+trigger_range = 300.0
+windup = 0.8
+length = 300.0
+width = 90.0
+miss_overshoot = 40.0
+miss_recovery = 1.3
+damage = 20
+cooldown = 1.6
+recovery = 0.9
+bypass_cap = true
+
+[resource]
+script = ExtResource("1_t")
+id = &"manchuria_third_ride"
+kind = 10
+label = "세 번째 말 돌진"
+min_level = 2
+normal_from_wave = 3
+jab = SubResource("Ride3")

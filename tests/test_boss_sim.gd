@@ -19,6 +19,7 @@ func _trials(name: String, bot: BossSim.Bot, contact: bool = true, miss: float =
 		if bot == BossSim.Bot.DODGE:  # 피하며 치는 판: 물결을 성장과 함께 거쳐 온 순신 (보스 체력은 성장 기준, tests/grown_heroes.gd)
 			var grown: Array = await GrownHeroes.take(self, "yi_sun_sin", s, GrownHeroes.At.BOSS)
 			sim.hero_override = grown[0]
+			sim.start_hp_ratio = grown[2]  # 물결에서 깎인 채 (게임처럼, 시뮬 맞추기 #6)
 			boss = BossHpScale.for_hero(boss, grown[0])
 		await sim.setup(boss, s)
 		sim.contact = contact
@@ -48,7 +49,9 @@ func test_dodging_and_punishing_wins() -> void:
 	var rs: Array = await _trials("dodge", BossSim.Bot.DODGE)
 	assert_int(_count(rs, "won")).is_equal(SEEDS.size())
 	for r: Dictionary in rs:
-		assert_float(r["time"]).is_between(20.0, 75.0)  # 성장한 순신: 씨앗마다 고른 패가 달라 흔들림 (광폭 채우기 +35%p 뒤 실측 62~75초 — 사용자 결정 2026-12-01, 평균 목표는 test_boss_balance_sim)
+		# 성장한 순신: 씨앗마다 고른 패가 달라 흔들림. 사용자 결정 2026-12-02 (11번 '가'): 무력화·큰 한 방 뒤 길어진 우두머리전을 받아들여
+		# test_boss_balance_sim의 한 판 띠와 같게 (배우는 봇·짝패 보통부터 실측 73~100초). 평균 목표는 test_boss_balance_sim.
+		assert_float(r["time"]).is_between(35.0, 130.0)  # = test_boss_balance_sim SEED_MIN~SEED_MAX
 		var w: Array = r["struck"]  # 끊긴 예고(경직)는 다시 낼 수 있다: 실제로 친 차례만 본다
 		for i in range(1, w.size()):
 			var prev: EnemyAttackData = w[i - 1]

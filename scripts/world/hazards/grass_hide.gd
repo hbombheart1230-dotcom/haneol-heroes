@@ -22,6 +22,8 @@ var _spent_frame: int = -1
 ## 이 노드의 틀 번호 (시뮬은 한 엔진 틀 안에서 손으로 굴려 Engine 틀 번호가 안 바뀐다).
 var _frame: int = 0
 var _t: float = 0.0
+var _pace := RedrawPace.new()
+var _still_key: Array = []
 
 
 func _init(d: GrassData) -> void:
@@ -33,6 +35,16 @@ func _ready() -> void:
 	_decoy = Node2D.new()
 	add_child(_decoy)
 	queue_redraw()
+
+
+## 풀릴 때 (무대 장치를 새로 깔 때): 속아 있던 적의 겨냥을 영웅에게 돌린다. 남은 적이 풀린 미끼를 겨눈 채면
+## `target as Player`에서 출시 엔진이 죽는다 (2026-12-03 독립 검토: 닿는 길은 못 찾았지만 같은 꼴).
+func _exit_tree() -> void:
+	var p: Variant = host.player if host else null
+	for en in _fooled:
+		if is_instance_valid(en) and en.target == _decoy:
+			en.target = p if is_instance_valid(p) else null
+	_fooled.clear()
 
 
 func report() -> Dictionary:
@@ -67,7 +79,18 @@ func _physics_process(delta: float) -> void:
 	var view := p.get_node_or_null("PlayerView") as CanvasItem
 	if view:
 		view.modulate.a = data.hidden_alpha if state.hidden() else 1.0
-	queue_redraw()
+	# 풀잎은 영웅이 곁에 있는 덩이만 흔들린다 (초당 20번). 곁에 없으면 멈춘 그림이라 화면이 옮겨 가거나
+	# 숨고 나오는 순간만 다시 그린다 (2026-12-03 사용자 '끊김 부르는 배경 움직임은 최소로')
+	var moved := Vector2i((host.view_rect().position / 40.0).floor())
+	var near := near_patch(p.global_position)
+	var key := [moved, state.hidden(), near]
+	if near >= 0:
+		_still_key = []  # 벗어나는 첫 틀은 늘 다시 그려 멈춘 자세로 (검토)
+		if _pace.due(delta, key):
+			queue_redraw()
+	elif key != _still_key:
+		_still_key = key
+		queue_redraw()
 
 
 func _fool(en: Enemy, p: Player) -> void:
@@ -122,6 +145,8 @@ var _batch := InkBatch.new()
 
 
 func _draw() -> void:
+	if _blade_from.size() != data.patches.size() + 1:
+		_cache_blades()
 	var view := host.view_rect().grow(200.0) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
 	var hero := host.player.global_position if host and host.player else Vector2.INF
 	for i in data.patches.size():
@@ -130,14 +155,47 @@ func _draw() -> void:
 		if not view.intersects(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)):
 			continue
 		_batch.blob(c, r, Color(data.grass_color, 0.22), i, 0.18, 0.62)
+		var stir := 1.0 if hero.distance_to(c) <= r + 30.0 else 0.0  # 곁에 없는 덩이는 멈춤 (예전 0.25: 살랑임)
+		var speed := 3.0 + stir * 4.0
+		var amp := 10.0 * stir
+		for j in range(_blade_from[i], _blade_from[i + 1]):  # 뿌리·높이·색은 미리 계산해 둔 값, 흔들림만 그릴 때
+			var k := _blade_k[j]
+			var base := _blade_base[j]
+			var tip := _blade_tip[j]
+			tip.x += sin(_t * speed + k) * amp
+			_batch.stroke(base, base + tip, 7.0, data.grass_light if k % 3 == 0 else data.grass_color)
+	_batch.flush(self)  # 한 번에 (InkBatch: 풀잎마다 그리기 호출이던 것)
+
+
+## 풀잎마다 뿌리 자리·흔들림 뺀 끝 자리 (덩이 번호·풀잎 번호로만 정해진다; 그릴 때마다 sqrt·sin·cos를 다시 하던 것, 값 그대로).
+var _blade_from := PackedInt32Array()
+var _blade_k := PackedInt32Array()
+var _blade_base := PackedVector2Array()
+var _blade_tip := PackedVector2Array()
+
+
+func _cache_blades() -> void:
+	_blade_from = PackedInt32Array([0])
+	_blade_k.clear()
+	_blade_base.clear()
+	_blade_tip.clear()
+	for i in data.patches.size():
+		var c := Vector2(data.patches[i].x, data.patches[i].y)
+		var r := data.patches[i].z
 		var n := int(data.blades_per_100 * r / 100.0 * r / 100.0 * 3.0)
-		var stir := 1.0 if hero.distance_to(c) <= r + 30.0 else 0.25
 		for k in n:
 			var a := k * 2.39996 + i
 			var d := sqrt(float(k) / n) * r * 0.92
-			var base := c + Vector2(cos(a) * d, sin(a) * d * 0.62)
-			var sway := sin(_t * (3.0 + stir * 4.0) + k) * (3.0 + 7.0 * stir)
-			var h := 38.0 + 22.0 * absf(sin(k * 1.7 + i))
-			var col := data.grass_light if k % 3 == 0 else data.grass_color
-			_batch.stroke(base, base + Vector2(sway + sin(k * 3.1) * 8.0, -h), 7.0, col)
-	_batch.flush(self)  # 한 번에 (InkBatch: 풀잎마다 그리기 호출이던 것)
+			_blade_k.append(k)
+			_blade_base.append(c + Vector2(cos(a) * d, sin(a) * d * 0.62))
+			_blade_tip.append(Vector2(sin(k * 3.1) * 8.0, -(38.0 + 22.0 * absf(sin(k * 1.7 + i)))))
+		_blade_from.append(_blade_k.size())
+
+
+## 영웅이 곁에 있는(덩이 반지름 + 30 안) 덩이 번호, 없으면 -1 (그 덩이만 풀잎이 흔들린다).
+func near_patch(hero: Vector2) -> int:
+	for i in data.patches.size():
+		var pt := data.patches[i]
+		if hero.distance_to(Vector2(pt.x, pt.y)) <= pt.z + 30.0:
+			return i
+	return -1

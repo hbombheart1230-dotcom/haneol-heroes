@@ -115,6 +115,7 @@ spawn_stagger = 0.06
 xp_mult = 1.3
 call_formation = ExtResource("f_form")
 call_label = "궁수 원진!"
+rise_rim = Color(0.96, 0.86, 0.6, 0.85)
 
 [sub_resource type="Resource" id="Zone_gate"]
 script = ExtResource("z_script")

@@ -21,8 +21,15 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	h.name = "Health"
 	s.player.add_child(h)
 	s.player.hero = yi
+	if yi.sprite_sheet:  # 칼 닿는 시각 (게임은 PlayerView._install_contact가 붙임 — 시뮬엔 PlayerView가 없어 0.125초 대신 0.15초에 맞았다, sim_parity #6)
+		s.player.contact = SheetContact.new(yi.sprite_sheet, yi.blade_bite.clip_contact if yi.blade_bite else {})
 	s.suite.add_child(s.player)
+	SimWorld.attach_camera(s.player)  # 게임처럼 영웅을 따라가는 카메라 (화면 밖 공격 막기·등장 자리·탄 화면 끝, 시뮬 점검 2026-12-02)
 	s.player.global_position = Vector2.ZERO
+	if s.hero_override:  # 판 안에서 자란 영웅 (GrownHeroes): 게임처럼 막기 마디(RunBuild.begin → PlayerGuard)와 물결에서 깎인 체력 — 시뮬 맞추기 #6
+		PlayerGuard.attach(s.player)
+		if s.start_hp_ratio < 1.0:
+			h.current = maxi(1, roundi(h.max * s.start_hp_ratio))
 	s.player.set_physics_process(false)
 	s.atk = AutoAttack.new()
 	s.atk.name = "AutoAttack"
@@ -48,6 +55,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.horde_enabled = false
 	s.spawner.rng.seed = sd
 	s.spawner.child_entered_tree.connect(s._on_spawned)  # _ready 전에 버릇 씨앗
+	s.spawner.enemy_killed.connect(split_now.bind(s.spawner))  # 분열 조각 (게임은 call_deferred — 한 프레임 안에서 도는 시뮬엔 안 나왔다)
 	s.suite.add_child(s.spawner)
 	s.spawner.set_physics_process(false)
 	s.spawner.difficulty_mode = maxi(s.level, 0)
@@ -55,6 +63,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.mid_traits = MidBossTraits.for_level(s.smarts())
 	if boss_data:
 		boss_data = BossDraw.apply(boss_data, sd, -1, s.smarts(), s.level)  # 보통은 그대로 (뽑기 0)
+		boss_data = BossLevels.apply(boss_data, maxi(s.level, 0))  # 간판 기술 난이도판 (게임 StageApply와 같게)
 		boss_data = with_frenzy(boss_data, OS.get_environment("HH_FRENZY"))
 		if OS.get_environment("HH_FLANKS") == "0" and boss_data.boss_feel and boss_data.boss_feel.lane_flanks:  # 빠질 길 막기 끄고 견주기
 			boss_data = boss_data.duplicate() as EnemyData
@@ -68,8 +77,19 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 		var st := stage_of(boss_data)
 		if st:
 			s.spawner.set_meta(FrenzySummons.POOL, st.waves)
-			s.spawner.elite_data = st.elite  # 광폭 채우기 뒤 부르는 그 전장 정예 (난이도 성질은 spawn_elite가 mid_traits로)
+			s.spawner.elite_data = BossHpScale.for_hero(st.elite, yi) if st.elite else null  # 광폭 채우기 뒤 부르는 그 전장 정예 (난이도 성질은 spawn_elite가 mid_traits로)
+			s.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return BossHpScale.for_hero(e, yi)  # 게임 StageApply처럼 영웅 배율 (시뮬 맞추기 #4)
 	s.boss.global_position = boss_at
+
+
+## 분열 변종 조각을 바로 만든다 (EnemySpawner._on_killed와 같은 조건·자리, 시뮬 점검 2026-12-02). 게임은 한 프레임 뒤.
+## 생성기가 미뤄 둔 부름은 판 노드를 지운 뒤라 버려진다 (같은 프로세스의 다음 프레임에 생성기가 없음).
+static func split_now(en: Enemy, sp: EnemySpawner) -> void:
+	var over := not sp.active or (sp.target is Player and (sp.target as Player).is_dead())
+	if over or en.affix == null or en.affix.split_count <= 0:
+		return
+	for i in en.affix.split_count:
+		sp._split_later(en.data, en.global_position + Vector2.from_angle(TAU * i / en.affix.split_count) * en.body_radius * 2.0, en.affix)
 
 
 ## 광폭 안 견주기 (HH_FRENZY=a|b → data/combat/boss_frenzy_<안>.tres, c = boss_frenzy.tres (고른 안), none이면 끔): 사본에만 건다. 비면 데이터 그대로.

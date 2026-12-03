@@ -121,7 +121,9 @@ func test_upgrade_step_drops_practice_seals_and_picking_one_advances() -> void:
 	assert_str(String(run.current().event)).is_equal("upgrade")
 	main.tutorial_director.tick(2.0)  # 반격이 끝난 뒤 패는 enter_delay(1.5초) 뒤에
 	assert_bool(main.seal_choice.is_open()).is_true()  # 연습 카드가 나왔다
+	assert_bool(main.tutorial_overlay.visible).is_false()  # 안내 띠는 패 밑에 겹치지 않게 숨는다
 	main.seal_choice.pick(0)
+	assert_bool(main.tutorial_overlay.visible).is_true()  # 고르면 돌아와 마무리 글
 	assert_bool(run.is_done()).is_true()  # 하나 고르면 끝 (마지막 단계)
 	run.skip()
 	main.queue_free()

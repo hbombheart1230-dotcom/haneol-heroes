@@ -24,7 +24,7 @@ static func attach(hud: Control) -> SynergyBanner:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)  # 트리 안에서 앵커만 바꾸면 크기가 0으로 남는다
 	add_to_group(SealChoice.BATTLE_TEXT)  # 패 고르기 화면 동안 숨김
 
 

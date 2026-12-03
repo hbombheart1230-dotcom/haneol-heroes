@@ -33,17 +33,23 @@ var target: Enemy
 static var _claims: Dictionary = {}
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (CritterSkill.boss_bite_scale).
 var boss_scale: float = 1.0
+## 모든 물기 피해 배율 (CritterSkill.bite_scale, 남는 소수는 다음 물기로 넘김 — 우두머리급이면 boss_scale과 곱한다).
+var bite_scale: float = 1.0
 ## 우두머리급의 한 방이 지울 수 있는 풀벌레 수 (CritterSkill.boss_swat_max, 0 = 맞아도 안 사라짐). CritterSwat이 읽는다.
 var swat_max: int = 0
 ## 우두머리급이 공격할 때마다 몸 둘레에서 털어 낼 수 (CritterSkill.boss_shake_max)와 몸 반경 밖 여유(px).
 var shake_max: int = 0
 var shake_margin: float = 40.0
+## 공격과 상관없이 우두머리급이 몸을 터는 간격(초, 0 = 끔, CritterSkill.boss_shake_every). CritterSwat.tick이 읽는다.
+var shake_every: float = 0.0
 ## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐).
 var swat_vfx: SkillVfxData
 ## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
 var _scale_carry: float = 0.0
 ## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01).
 var _carry_id: int = 0
+## 잡몹·물결 정예에게 남은 소수 (대상과 상관없이 이어 감).
+var _trash_carry: float = 0.0
 var hits: int = 0
 var _age: float = 0.0
 var _cd: float = 0.0
@@ -65,17 +71,25 @@ func soft_bite(t: Enemy) -> bool:
 
 ## 이 적을 물 때 피해: 우두머리(is_boss)나 중간 우두머리(boss_feel이 있는 정예 — 스포너가 박자·연출을 붙이는 쪽)면 boss_scale배
 ## (남은 소수는 다음 물기로 넘겨 평균이 정확히 배율, 최소 1). 물결 안 정예(boss_feel 없음)·잡몹은 그대로 (사용자 2026-12-01).
+## 모든 적에게 bite_scale배를 먼저 곱한다 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → ×0.5).
 func bite_damage(t: Enemy) -> int:
-	if boss_scale >= 1.0 or t == null or t.data == null or not (t.data.is_boss or t.data.boss_feel != null):
+	var boss := t != null and t.data != null and (t.data.is_boss or t.data.boss_feel != null)
+	var scale := bite_scale * (boss_scale if boss and boss_scale < 1.0 else 1.0)
+	if scale >= 1.0 or t == null:
 		return damage
-	var id := t.get_instance_id()
-	if id != _carry_id:
-		_carry_id = id
-		_scale_carry = 0.0
-	_scale_carry += damage * boss_scale
-	var n := floori(_scale_carry + 0.0001)
-	_scale_carry -= n
-	return maxi(1, n)
+	if boss:  # 우두머리급: 그 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01) — 다른 적이면 0부터
+		var id := t.get_instance_id()
+		if id != _carry_id:
+			_carry_id = id
+			_scale_carry = 0.0
+		_scale_carry += damage * scale
+		var nb := floori(_scale_carry + 0.0001)
+		_scale_carry -= nb
+		return maxi(1, nb)
+	_trash_carry += damage * scale  # 잡몹·물결 정예: 대상이 바뀌어도 이어 간다 (매번 바꿔 물면 내림만 되어 ×0.4가 되던 것, 독립 검토 8cd7cd3f)
+	var nt := floori(_trash_carry + 0.0001)
+	_trash_carry -= nt
+	return maxi(1, nt)
 
 
 ## 이번 물기가 마지막인지 (횟수를 다 쓰거나, 안전 상한 전 마지막 간격).

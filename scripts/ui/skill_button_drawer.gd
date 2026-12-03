@@ -91,6 +91,7 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 ## 기술 얼굴: 아이콘이 있으면 아이콘(쿨타임은 위에서부터 어둡게 덮음), 없으면 색 원 + 부채꼴.
 static func _draw_face(canvas: CanvasItem, def: SkillDef, base: Color, center: Vector2, r: float,
 		can_use: bool, cooldown: float) -> void:
+	_draw_synergy_glow(canvas, def, center, r)
 	if def and def.icon:
 		var rect := Rect2(center - Vector2(r, r), Vector2(r, r) * 2.0)
 		canvas.draw_texture_rect(def.icon, rect, false, Color(1, 1, 1, 1.0 if can_use else 0.55))
@@ -109,3 +110,17 @@ static func _draw_cooldown(canvas: CanvasItem, center: Vector2, r: float, ratio:
 	for i in steps + 1:
 		pts.append(center + Vector2.from_angle(-PI / 2 + TAU * ratio * float(i) / steps) * r)
 	canvas.draw_colored_polygon(pts, Color(0, 0, 0, 0.45))
+
+
+## 짝패 단추 빛남 (SynergyMark.glow_button, 기본 꺼짐): 이 기술이 세게 들어갈 표식 있는 적이 있는 동안 둘레가 숨 쉬듯 빛난다.
+static func _draw_synergy_glow(canvas: CanvasItem, def: SkillDef, center: Vector2, r: float) -> void:
+	if def == null or not SynergyMarkLayer.any_marked(def.id):
+		return
+	var col := Color(0.95, 0.97, 1.0, 0.85)
+	for s in SynergyState.active:
+		var m := s.effect as SynergyMark
+		if m and m.glow_button and m.bonus_skill == def.id:
+			col = m.glow_color
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 7.0)
+	canvas.draw_circle(center, r * (1.35 + 0.1 * pulse), Color(col, col.a * (0.18 + 0.14 * pulse)))
+	canvas.draw_arc(center, r * (1.18 + 0.08 * pulse), 0.0, TAU, 40, col, 3.0, true)

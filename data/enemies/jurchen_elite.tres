@@ -8,9 +8,13 @@
 [ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="6_ranged"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 
 [sub_resource type="Resource" id="El_slam_follow"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
 trigger_range = 340.0
@@ -38,6 +42,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="El_slam"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
 trigger_range = 340.0
@@ -104,6 +109,7 @@ chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 id = &"jurchen_elite"
 max_hp = 1800
 xp = 20

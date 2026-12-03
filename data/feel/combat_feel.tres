@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/feel/impact_feel.tres" id="4_impact"]
 [ext_resource type="Resource" path="res://data/feel/hit_impact.tres" id="h_hit_impact"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_ring.png" id="b_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_ring.png" id="t_fxring"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="b_stroke"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="b_splat"]
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_pool.png" id="b_pool"]
@@ -27,7 +28,7 @@ mark_radius_finisher = 48.0
 mark_alpha = 0.45
 spawn_jitter = Vector2(16, 30)
 corpse_fade = 0.4
-corpse_shadow = 18.0
+corpse_shadow = 0.0
 finisher_scale = 2
 paper_count = 6
 paper_speed_x = 160.0
@@ -66,13 +67,14 @@ heavy_flinch_scale = 0.4
 flash_white = 0.85
 flash_white_tail = 0.45
 hero_flash_time = 0.1
-hero_flash_color = Color(1.5, 0.45, 0.4, 1)
+hero_flash_color = Color(1.6, 1.6, 1.6, 1)
 hero_hit_anim_time = 0.25
 blink_hz = 12.0
 blink_alpha = 0.4
 vignette_time = 0.35
 vignette_alpha = 0.55
 vignette_color = Color(0.6, 0.02, 0.02, 1)
+vignette_ink = true
 breathe_radius = 90.0
 breathe_impulse = 240.0
 invuln_min_ratio = 0.67
@@ -98,7 +100,7 @@ launch_spins = 1.0
 max_corpses = 12
 mark_time = 2.0
 kill_drops = 30
-max_drops = 110
+max_drops = 72
 kill_trauma = 0.0
 kill_kick_px = 0.0
 kill_freeze = 0.07
@@ -128,6 +130,10 @@ bolt_thin = 0.5
 max_decals = 24
 max_strips = 12
 ring_art = ExtResource("b_ring")
+fx_ring_art = ExtResource("t_fxring")
+fx_ring_size = 2.0
+fx_ring_grow = 0.12
+fx_ring_outline_scale = 1.03
 stroke_art = ExtResource("b_stroke")
 splat_art = ExtResource("b_splat")
 pool_art = ExtResource("b_pool")

@@ -178,6 +178,44 @@ func test_ranged_projectile_pushes_enemy() -> void:
 	assert_float(e.knockback.y).is_greater(0.0)
 
 
+## 세종 탄 번짐 (사용자 시험판 12 2026-12-03 "기본 공격에 스플레시"): 맞은 적 둘레 반경 안 다른 적만 일부 피해, 밖·맞은 적은 그대로.
+func test_ranged_splash_hits_only_neighbours() -> void:
+	var hit := _enemy(SOLDIER, Vector2(60, 0))
+	var near := _enemy(SOLDIER, Vector2(110, 0))
+	var far := _enemy(SOLDIER, Vector2(260, 0))
+	var hp := [hit.health.current, near.health.current, far.health.current]
+	var pr: Projectile = PROJ.instantiate()
+	pr.splash_radius = 60.0
+	pr.splash_damage = 6
+	add_child(pr)
+	assert_int(pr.splash(hit)).is_equal(1)
+	assert_int(hit.health.current).is_equal(hp[0])
+	assert_int(near.health.current).is_equal(hp[1] - 6)
+	assert_int(far.health.current).is_equal(hp[2])
+	pr.splash_radius = 0.0  # 끄면 아무도
+	assert_int(pr.splash(hit)).is_equal(0)
+	pr.splash_radius = 60.0  # 실제 맞는 길 (HitBox2D → _on_action_applied → splash, 시뮬도 이 길)
+	pr._on_action_applied(hit.get_node("HurtBox2D") as HurtBox2D)
+	assert_int(near.health.current).is_equal(hp[1] - 12)
+	assert_int(far.health.current).is_equal(hp[2])
+
+
+## 세종 데이터: 작은 번짐 (피해 절반, 그림은 붓 별빛) + 반경 키우는 강화 패. 다른 셋은 번짐 없음.
+func test_only_sejong_shots_splash() -> void:
+	var sj: HeroData = load("res://data/heroes/sejong.tres")
+	assert_float(sj.attack.ranged_splash_radius).is_between(40.0, 90.0)
+	assert_float(sj.attack.ranged_splash_mult).is_between(0.3, 0.6)
+	assert_object(sj.attack.ranged_splash_vfx).is_not_null()
+	assert_object(sj.attack.ranged_splash_vfx.decal).is_not_null()
+	var found := false
+	for u in sj.upgrade_pool.upgrades:
+		for m in u.mods:
+			found = found or (m.target == &"attack" and m.property == &"ranged_splash_radius")
+	assert_bool(found).is_true()
+	for id in ["gwanggaeto", "shin_saimdang", "yi_sun_sin"]:
+		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).attack.ranged_splash_radius).override_failure_message(id).is_equal(0.0)
+
+
 func test_hero_data_has_feel_numbers() -> void:
 	for id in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:
 		var h: HeroData = load("res://data/heroes/%s.tres" % id)

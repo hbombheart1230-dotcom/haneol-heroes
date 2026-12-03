@@ -35,6 +35,7 @@ static func attach(hud: Control, touch: TouchController = null) -> CoachScreen:
 
 
 func _ready() -> void:
+	add_to_group(FrenzyFreeze.SCREENS)  # 광폭 멈춤이 이 화면이 열린 동안엔 풀지 않게
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -192,7 +193,7 @@ func label_rects() -> Array[Rect2]:
 	for m in list.marks:
 		var sz := label_size(m)
 		if m.kind == CoachMarkData.Kind.HUD:
-			out.append(CoachTargets.label_rect(holes[hi], vp, sz.x, sz.y) if hi < holes.size() and holes[hi].size != Vector2.ZERO else Rect2())
+			out.append(CoachTargets.label_rect(holes[hi], vp, sz.x, sz.y, m.label_drop) if hi < holes.size() and holes[hi].size != Vector2.ZERO else Rect2())
 			hi += 1
 		else:
 			var f := finger_pos(m.finger_at)

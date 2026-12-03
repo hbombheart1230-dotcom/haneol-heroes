@@ -146,6 +146,21 @@ func begin_run() -> void:
 			GameSettings.coach_seen = true
 			GameSettings.save_settings()
 			coach_screen.open()
+			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
+				tutorial_overlay.modulate.a = 0.0
+				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
+	var lesson := DefeatLesson.take(hero_id, tutorial_director != null)  # 지난 판에 졌다: 첫 물결 전에 패 한 장
+	var replay := GameSettings.replay_start and tutorial_director == null  # 다시 하기로 시작: 이어서 패를 더 고른다
+	GameSettings.replay_start = false
+	var extra: int = maxi(run_config.replay_picks, 0) if replay and run_config else 0
+	if lesson:
+		GameSettings.save_settings()
+	if lesson or extra > 0:
+		_offer_lesson.call_deferred(lesson, extra)  # 장면이 다 선 뒤
+
+
+func _offer_lesson(lesson: bool, extra: int) -> void:
+	RunOffers.offer_lesson(self, lesson, extra)
 
 
 func _on_settings_changed() -> void:
@@ -205,13 +220,13 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if waiting_pick:
 		return
+	if not state.is_playing():
+		_end_time += delta  # 조작 안내 판에서 쓰러져도 결과 화면이 누름을 받게 (안내가 도는 중이면 예전엔 여기까지 안 와 먹통)
+		return
 	if tutorial_director and tutorial_director.running():
 		tutorial_director.tick(delta)
 		return
-	if state.is_playing():
-		state.tick(delta)
-	else:
-		_end_time += delta
+	state.tick(delta)
 
 
 ## 음악 (RunMusic): 영웅 노래 구간 넘나들기·메뉴 곡·승패 곡. 곡 칸은 장면에서 정한다.

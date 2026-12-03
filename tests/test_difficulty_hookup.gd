@@ -43,6 +43,7 @@ func after_test() -> void:
 func _main(id: StringName) -> Node:
 	GameSettings.difficulty_id = id
 	GameSettings.hero_id = &"gwanggaeto"  # 기본 판(default_run) 전장 만주의 주인: 다른 영웅이면 원정(사다리 덤 +1)이 된다
+	GameSettings.stage_picked = false  # 앞 시험이 강제 전장(stage_picked)을 남기면 원정으로 잡혀 단계가 +1 된다 (조각 순서에 따라 실패하던 것)
 	# 어려움·지옥은 전장의 보통·어려움 칸을 다 깨야 열린다 (DifficultyUnlock): 광개토 캠페인을 두 단계 다 깬 것으로
 	GameSettings.level_cleared = {}
 	var gw: HeroData = load("res://data/heroes/gwanggaeto.tres")
@@ -59,10 +60,12 @@ func test_traits_are_off_at_normal_and_on_from_hard() -> void:
 	for id in STAGE_ENEMIES:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_array(e.active_traits(0)).override_failure_message(id).is_empty()
-		for lv in [1, 2]:
-			var list := e.active_traits(lv)
-			assert_int(list.size()).override_failure_message(id).is_equal(1)
-			assert_str(String(list[0].id)).is_equal(STAGE_ENEMIES[id])
+		var one := e.active_traits(1)
+		assert_int(one.size()).override_failure_message(id).is_equal(1)
+		assert_str(String(one[0].id)).is_equal(STAGE_ENEMIES[id])
+		var ids := e.active_traits(2).map(func(t: EnemyTraitData) -> String: return String(t.id))
+		assert_bool(ids.has(STAGE_ENEMIES[id])).override_failure_message(id).is_true()  # 어려움(2)부터는 영웅 성장 맞서기가 하나 더 (test_growth_counters)
+		assert_int(ids.size()).override_failure_message(id).is_less_equal(2)
 
 
 func test_mid_boss_trait_count_follows_level() -> void:
@@ -99,7 +102,7 @@ func test_hell_run_turns_everything_on() -> void:
 	var e := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2.ZERO)
 	assert_int(e.difficulty_level).is_equal(s)
 	assert_int(e.difficulty_mode).is_equal(2)
-	assert_int(e.data.active_traits(e.difficulty_level).size()).is_equal(1)
+	assert_int(e.data.active_traits(e.difficulty_level).size()).is_equal(2)  # 흩어짐 + 잔매 (영웅 성장 맞서기)
 	var t := sp.spawn_one()  # 때맞춰 나오는 졸병 길에도 단계가 간다
 	assert_object(t).is_not_null()
 	assert_int(t.difficulty_level).is_equal(s)

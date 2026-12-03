@@ -44,9 +44,7 @@ static func attach(e: Enemy, sp: EnemySpawner, d: ChaseDashData) -> BossChaseDas
 
 ## 내닫는 중이면 이번 프레임 속도, 아니면 Vector2.INF (EnemySteer.chase가 걷기로).
 static func velocity_of(e: Enemy) -> Vector2:
-	if not e.has_meta(META):
-		return Vector2.INF
-	var c := e.get_meta(META) as BossChaseDash
+	var c := MetaRef.live(e, META) as BossChaseDash
 	if c == null or c.state != State.DASH:
 		return Vector2.INF
 	var v := c.data.speed * e.speed_scale()
@@ -100,9 +98,7 @@ func allowed() -> bool:
 
 ## 대형 부르기 등 다른 연출이 시작될 때: 예고·내닫기를 그만둔다 (없으면 아무것도 안 함).
 static func interrupt(e: Enemy) -> void:
-	if e == null or not is_instance_valid(e) or not e.has_meta(META):
-		return
-	var c := e.get_meta(META) as BossChaseDash
+	var c := MetaRef.live(e, META) as BossChaseDash
 	if c and c.busy():
 		c._stop()
 
@@ -180,7 +176,7 @@ func _contact() -> void:
 		return
 	var p := _player()
 	if p and p.global_position.distance_to(boss.global_position) <= boss.body_radius * boss.size_mult + p.body_radius:
-		_hit_done = p.apply_contact_damage(0.0, data.contact_damage)
+		_hit_done = p.apply_contact_damage(0.0, data.contact_damage, &"attack")
 
 
 func _dist() -> float:
@@ -201,4 +197,5 @@ func _draw() -> void:
 	var flash := _timer <= Enemy.ai_data().strike_flash_time
 	draw_set_transform(Vector2.ZERO, -boss.global_rotation, Vector2.ONE)
 	modulate.a = data.band_alpha
-	TelegraphPaint.band(self, Vector2.ZERO, dir * travel, dir.orthogonal() * data.band_half_width, k, flash, true, true)
+	TelegraphPaint.band(self, Vector2.ZERO, dir * travel, dir.orthogonal() * data.band_half_width, k, flash, true, true,
+		false)  # 피해 없는 쫓기 돌진: 인주 띠 없이 (빨강은 피해 있는 예고만)

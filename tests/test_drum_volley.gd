@@ -158,3 +158,24 @@ func test_one_beat_releases_the_whole_captain_burst() -> void:
 		prev = cap.attack.state
 	assert_bool(bool(cap.attack.beat_hold.call())).is_true()  # 북잡이는 그대로 곁에
 	assert_int(windups).is_equal(3)  # 2·3발도 이어서, 그 뒤는 다음 박자까지 기다림
+
+
+## 북이 끊기면 (북잡이 휘청) 철포 대장은 북을 기다리지 않고 혼자 쏜다 — 다음 마지막 박자 뒤엔 다시 박자 (2026-12-03: 끊긴 북을
+## 기다리느라 solo_after 8초까지 서 있었다, 한산 셋 세종 막힘 9.55초).
+func test_broken_drum_lets_captain_fire_alone() -> void:
+	var cap := sp.spawn_at(load("res://data/enemies/waegun_gunner_captain.tres") as EnemyData, Vector2(0, -300))
+	cap.set_physics_process(false)
+	var drum := sp.spawn_at(load(DRUMMER) as EnemyData, Vector2(200, -300))
+	drum.set_physics_process(false)
+	var dv := drum.get_node("DrumVolley") as DrumVolley
+	assert_bool(bool(cap.attack.beat_hold.call())).is_true()
+	drum._stun_left = 1.0  # 휘청 (stun()은 저항·연출 노드까지 — 여기선 상태만)
+	assert_bool(bool(cap.attack.beat_hold.call())).override_failure_message("휘청인 북잡이는 안 붙잡음").is_false()
+	dv.tick(0.05)
+	drum._stun_left = 0.0
+	assert_bool(dv.broken).is_true()
+	assert_bool(bool(cap.attack.beat_hold.call())).override_failure_message("끊긴 북: 다음 마지막 박자까지 혼자").is_false()
+	dv.strike()
+	assert_bool(dv.broken).is_false()
+	assert_bool(bool(cap.attack.beat_hold.call())).override_failure_message("다시 끝까지 쳤으면 박자를 기다림").is_true()
+	cap.attack.cancel()  # strike()가 건 겨눔을 거둔다 (예고 노드가 남지 않게)

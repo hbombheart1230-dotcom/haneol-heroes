@@ -9,6 +9,9 @@ const PATH := "res://data/combat/call_queue.tres"
 @export var burst_max: int = 2
 ## 그 뒤 묶음 사이 간격(초).
 @export var burst_gap: float = 1.5
+## 대형은 한 순간에 하나: 대형이 선 뒤에는 burst_gap 쉬고 다음 묶음 (2026-12-03 S20: 두 대형 16명이 한꺼번에 서서
+## 경복궁 우두머리 끝에 30명, 50ms 프레임이 몰림. 수는 그대로, 위 '한 순간 2묶음'을 대형에서만 좁힘).
+@export var formation_alone: bool = true
 
 
 static func get_default() -> CallQueueData:

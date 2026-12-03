@@ -144,13 +144,18 @@ func test_yi_auto_dash_skill_is_damped() -> void:
 	assert_int(e.health.max - e.health.current).is_less(full.hit_count * full.damage_per_hit)
 
 
-## 네 영웅 모두 내닫는 쪽 90도 안의 적에만 (사용자 결정 2026-11-25 "적 쪽으로 내달을 때만"; 광개토가 먼저:
+## 근접 셋은 내닫는 쪽 90도 안의 적에만 (사용자 결정 2026-11-25 "적 쪽으로 내달을 때만"; 광개토가 먼저:
 ## test_cover_sim 경복궁 가림막 뒤에서 피하는 내닫기가 벽력돌파를 써 버려 받은 피해 0.86 → 0.51).
+## 세종은 어느 쪽으로 내달아도 (360도, 사용자 시험판 12 2026-12-03 "대쉬가 어느 방향이어도 내닫기 톡이 나가야"):
+## 원거리라 적에게서 빠지는 내닫기가 대부분이고, 유성은 겨눈 적 자리에 떨어진다 (skills_at_target).
 func test_every_hero_auto_only_toward_enemies() -> void:
-	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:
 		var kit := (load("res://data/heroes/%s.tres" % id) as HeroData).kit
 		assert_bool(kit.dash_auto).override_failure_message(id).is_true()
 		assert_float(kit.dash_auto_cone_deg).override_failure_message(id).is_equal_approx(90.0, 0.001)
+	var sj := (load("res://data/heroes/sejong.tres") as HeroData).kit
+	assert_bool(sj.dash_auto).is_true()
+	assert_float(sj.dash_auto_cone_deg).is_equal_approx(360.0, 0.001)
 
 
 ## 한 틱 걸음이 속도 × delta보다 길어도 (내닫기 첫 박차기) 지나친 적을 놓치지 않는다: 지난 틱 자리(첫 틱은 내닫기 시작 자리)부터 본다.
@@ -173,8 +178,11 @@ func test_sejong_fires_toward_enemy_without_touch() -> void:
 	var far := _enemy_at(Vector2(300, 0))  # 내닫기(260px)로 닿지 않는 거리
 	player.request_dash(Vector2.RIGHT)
 	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_same(far)
-	player.request_dash(Vector2.LEFT)  # 반대쪽으로 내달으면 없음
-	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_null()
+	player.request_dash(Vector2.LEFT)  # 반대쪽으로 내달아도 나간다 (세종 360도, 2026-12-03)
+	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_same(far)
+	player.request_dash(Vector2.UP)  # 옆으로도
+	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_same(far)
+	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, 90.0)).is_null()  # 90도였으면 없음
 	far.global_position = Vector2(sj.dash_auto_ahead_range + 50.0, 0)
 	player.request_dash(Vector2.RIGHT)  # 사거리 밖이면 없음
 	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_null()

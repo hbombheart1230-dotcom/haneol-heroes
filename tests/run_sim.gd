@@ -13,8 +13,6 @@ extends StageSim
 static var legacy_reach := false
 const REACH_IDS := ["chaser", "jurchen_soldier", "cc_mouse"]
 var _alive_t := 0.0
-## 판 안 성장 (레벨·패·기술 성장, tests/run_growth.gd). null이면 성장 없이.
-var growth: RunGrowth
 ## 물결별 받은 피해 ("w1"… "boss")와 그때 체력.
 var _by_wave := {}
 var _hp_prev := 0
@@ -40,7 +38,7 @@ var _crowd_n := 0
 
 
 ## 무대 꾸리기 (await 필요). caps가 비어 있지 않으면 물결별 상한을 바꾼다 (예: [8, 11, 14]).
-func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> void:
+func setup_run(st: StageTheme, s: int, caps: Array = [], p_grow: bool = false) -> void:
 	var stage_copy := st
 	if not caps.is_empty():
 		stage_copy = st.duplicate() as StageTheme
@@ -59,13 +57,12 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> 
 			for e: EnemyData in w.enemies:
 				if REACH_IDS.has(String(e.id)) and e.attack:
 					e.attack.trigger_range = 130.0
+	grow = p_grow  # 판 안 성장 (StageSim.setup_stage가 켠다)
 	await setup_stage(stage_copy, s)
-	if grow:
-		growth = RunGrowth.new()
-		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
 	_by_wave.clear()
 	_hp_prev = player.health.current
 	spawner.boss_data = BossDraw.apply(BossHpScale.for_hero(stage_copy.boss, player.hero), s, -1, smarts(), level)  # 게임 StageApply 차례 (보통은 그대로)
+	spawner.boss_data = BossLevels.apply(spawner.boss_data, maxi(level, 0))  # 간판 기술 난이도판 (게임 StageApply와 같게)
 	spawner.elite_data = BossHpScale.for_hero(stage_copy.elite, player.hero)
 	_alive_t = 0.0
 	_dis_t = 0.0
@@ -83,11 +80,6 @@ func setup_run(st: StageTheme, s: int, caps: Array = [], grow: bool = false) -> 
 	_crowd_n = 0
 
 
-## 무대를 비우고 성장 판의 시계 고리를 푼다 (RunGrowth.end).
-func free_all() -> void:
-	if growth:
-		growth.end()
-	super.free_all()
 
 
 ## 많이 깬 영웅: 판 밖 성장 n (GrowthApply, 깬 전장 n개)과 난이도 단계 tier를 건다 (게임의 StageApply.difficulty와 같은 배율).

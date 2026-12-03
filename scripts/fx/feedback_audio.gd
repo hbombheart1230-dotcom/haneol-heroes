@@ -35,11 +35,16 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(f._last_played.get(kind, -INF)) < min_gap:
 		return
+	if bank and not f._voices.admit(kind, bank.prio(kind), Engine.get_process_frames(), bank.frame_max_same,
+			bank.frame_max_total, bank.frame_keep_prio):
+		return  # 이 프레임에 이미 많이 시작함: 건너뜀
 	for k in f._players.size():  # 미리 만든 배열을 채워 쓴다 (소리마다 새 배열을 만들지 않게)
 		f._playing[k] = f._players[k].playing
 	var i := f._voices.pick(kind, bank.prio(kind) if bank else 1, bank.max_of(kind) if bank else 0, now, f._playing)
 	if i < 0:
 		return  # 더 중요한 소리로 꽉 참
+	if bank:
+		f._voices.note(kind, bank.prio(kind), bank.frame_keep_prio)
 	f._last_played[kind] = now
 	var p := f._players[i]
 	if bank and bank.has(kind):
@@ -102,3 +107,18 @@ static func start_music(f: Feedback, stream: AudioStream) -> void:
 		music.play()
 	else:
 		music.play.call_deferred()  # 방금 만들어 아직 트리에 붙기 전
+
+
+## 음악을 db만큼 낮췄다가 (t_in초) hold초 머문 뒤 t_out초에 되돌린다. 곡 전환(_music_tween) 중이면 그대로 둔다 (전환이 이겨야 한다).
+static func duck_music(f: Feedback, db: float, t_in: float, hold: float, t_out: float) -> void:
+	var music := Feedback._music
+	if music == null or db <= 0.0 or not music.playing or not music.is_inside_tree():
+		return
+	if Feedback._music_tween != null and Feedback._music_tween.is_valid():
+		return
+	var tw := music.create_tween()
+	tw.set_ignore_time_scale(true)  # 타격 멈춤·느린 시간에 늘어나지 않게 (실제 시간)
+	tw.tween_property(music, "volume_db", f.music_volume_db - db, maxf(t_in, 0.01))
+	tw.tween_interval(maxf(hold, 0.0))
+	tw.tween_property(music, "volume_db", f.music_volume_db, maxf(t_out, 0.01))
+	Feedback._music_tween = tw  # 곡 전환이 오면 이것을 끊고 (play_music) 소리를 되돌린다

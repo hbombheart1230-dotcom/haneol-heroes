@@ -80,18 +80,27 @@ func blinks() -> bool:
 	return hit_flash_style == 0 or hit_flash_style == 3
 
 @export_group("영웅 피격")
-## 맞은 순간 붉은 번쩍임 시간(초)과 색 (스프라이트 modulate).
+## 맞은 순간 흰 번쩍임 시간(초)과 색 (스프라이트 modulate).
 @export var hero_flash_time: float = 0.1
-@export var hero_flash_color: Color = Color(1.5, 0.45, 0.4)
+@export var hero_flash_color: Color = Color(1.6, 1.6, 1.6)  # 흰 번쩍 (2026-12-02 사용자: 빨강은 적 예고 전용)
 ## 맞는 동작을 보여 주는 시간(초).
 @export var hero_hit_anim_time: float = 0.25
 ## 무적 동안 깜빡임: 초당 켜고 끄기 횟수와 꺼질 때 투명도.
 @export var blink_hz: float = 12.0
 @export var blink_alpha: float = 0.4
-## 화면 가장자리 붉은 빛: 시간(초)·진하기·색.
+## 맞을 때 화면 가장자리 빛: 시간(초)·진하기·색.
 @export var vignette_time: float = 0.35
 @export var vignette_alpha: float = 0.55
 @export var vignette_color: Color = Color(0.6, 0.02, 0.02)
+## 가장자리 색 칸 (2026-12-02 사용자 결정): false = 빨강(vignette_color), true = 먹빛(vignette_ink_color, combat_feel.tres가 지금 이쪽).
+## 빨강은 적 예고 전용이라는 색 규칙과 맞추려면 먹빛 (시안 build/plan/big_hit_options.gif).
+@export var vignette_ink: bool = false
+@export var vignette_ink_color: Color = Color(0.05, 0.04, 0.05)
+
+
+## 지금 고른 가장자리 색.
+func edge_color() -> Color:
+	return vignette_ink_color if vignette_ink else vignette_color
 
 @export_group("숨 돌릴 틈")
 ## 맞으면 이 반경(px, 영웅 중심) 안 적을 바깥으로 민다. 가까울수록 세게 (가장자리에서 절반).

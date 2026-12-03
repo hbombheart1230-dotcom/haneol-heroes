@@ -8,6 +8,15 @@ enum Kind {
 	SCATTER,  ## 흩어짐 (졸병): 영웅 발밑에 4타 마무리 고리가 뜨면 갈라져 물러난다.
 	SHIELD_FRONT,  ## 방패막이 (중갑): 철포병이 겨누는 동안 그 앞으로 나와 선다.
 	FLANK,  ## 에돌기 (졸병·들쥐): 멀 땐 옆으로 비껴 다가와 한쪽에서만 몰리지 않는다.
+	LATE_STRIKE,  ## 늦게 치기 (정예): 예고가 다 찬 뒤 한 박자 숨 고르고 친다 — 빨라진 칼·충전으로 고리 차자마자 받아치는 버릇에 맞섬.
+	PUNISH_CHARGE,  ## 노려 쏘기 (쏘는 졸병): 영웅이 기를 모으면 쉬는 시간을 줄여 바로 겨눈다 — 서서 모으기에 맞섬.
+	DASH_END,  ## 끝 자리 내려치기 (중갑): 긴 내닫기가 내려앉으면 그 자리에 바로 내려치기 예고 (멀어도) — 긴 내닫기로 파고들어 서 있기에 맞섬.
+	GUARD_BREAK,  ## 잔매 (졸병): 영웅에게 막기 고리가 있으면 짧은 두 번 찌르기로 바꿔 친다 — 막기 고리 개수에 맞섬.
+	SYNC,  ## 맞춰 덤비기 (졸병): 곁의 같은 성질 졸병이 겨누기 시작하면 쉬는 중이 아닌 한 같은 박자에 겨눈다 — 하나씩 끊어 치는 속도에 맞섬.
+	KITE,  ## 물러나며 쏘기 (쏘는 졸병): 겨누는 동안 뒷걸음 — 붙어서 넓게 치는 범위에 맞섬.
+	SURROUND,  ## 에워싸기 (졸병): 영웅 둘레를 몇 칸으로 나눠 제 칸으로 돌아 들어온다 — 한 방향 범위·내닫기 빠져나가기에 맞섬.
+	CHAIN_EXTRA,  ## 이어치기 한 고리 더 (정예·중간): 자기 이어치기(둘 이상) 끝에 jab 공격을 단다 (같은 꼴도) — 첫 몇 타만 피하고 받아치는 버릇에 맞섬.
+	MARKS,  ## 표시 얹기 (정예·중갑): marks_kind 꼴 공격의 예고 때 marks 표시를 함께 깐다 (예: 돌진 + 화살 비) — 옆 내닫기 피하기에 맞섬.
 }
 
 @export var id: StringName = &""
@@ -43,3 +52,25 @@ enum Kind {
 @export var flank_range: float = 160.0
 ## 비껴가는 각도(도). 마리마다 ±로 갈린다.
 @export var flank_deg: float = 35.0
+@export_group("성장 맞서기 (GrowthCounters)")
+## 늦게 치기: 다 찬 뒤 숨 고르는 시간(초).
+@export var late_hold: float = 0.3
+## 노려 쏘기: 영웅이 모으는 동안 남은 쉬는 시간을 이 초로 줄인다.
+@export var punish_wait: float = 0.25
+## 끝 자리 내려치기: 긴 내닫기가 내려앉은 자리가 이 거리(px) 안이고 쉬는 중이 아니면 그 자리에 예고 (자기 공격이 내려치기일 때만).
+@export var dash_end_range: float = 420.0
+## 잔매: 영웅에게 막기 고리가 있을 때 쓰는 공격 (이어치기로 두 번). 고리가 없으면 원래 공격으로 돌아간다.
+@export var jab: EnemyAttackData
+@export_group("어려움·지옥 손잡이 (SmartMoves)")
+## 맞춰 덤비기: 이 거리(px) 안 같은 성질 졸병이 겨누기 시작한 지 sync_window초 안이면 같이 겨눈다 (사거리 안이고 쉬는 중이 아닐 때).
+@export var sync_radius: float = 260.0
+@export var sync_window: float = 0.2
+## 물러나며 쏘기: 겨누는 동안 걷기 빠르기 배율로 뒷걸음 (EnemyAttack.kite_extra).
+@export var kite: float = 0.5
+## 에워싸기: 영웅 둘레 칸 수와 그 고리 반지름(px). 영웅이 이보다 멀면 제 칸 쪽으로 돌아 들어온다.
+@export var surround_slots: int = 4
+@export var surround_radius: float = 200.0
+@export_group("전장 손잡이 (StageKnobs)")
+## 표시 얹기: 깔 표시와 그 표시를 얹을 공격 꼴 (EnemyAttackData.Kind 번호, 4 = 돌진). 이어치기 한 고리 더는 위 jab을 쓴다.
+@export var marks: BossMarkData
+@export var marks_kind: int = 4

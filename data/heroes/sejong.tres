@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/sejong.tres" id="charge_steps"]
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
@@ -22,6 +23,9 @@
 [ext_resource type="Resource" path="res://data/vfx/sejong_impact.tres" id="vfx_impact"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_jeongeum.tres" id="vs_jeongeum"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_meteor.tres" id="vs_meteor"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_rain.png" id="t_star_rain"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_land.tres" id="vs_rain_land"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_hit.tres" id="vs_rain_hit"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="vs_constellation"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_shower.tres" id="vs_star_shower"]
 [ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="vs_sundial"]
@@ -38,6 +42,7 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/sejong.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/sejong.tres" id="select_aura"]
+[ext_resource type="Resource" path="res://data/vfx/sejong_splash.tres" id="vfx_splash"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 melee_interval = 0.7
@@ -54,12 +59,17 @@ ranged_range = 600.0
 manual_aim_far = 1100.0
 aim_back_penalty = 1.5
 throw_face_time = 0.3
+skill_face_time = 0.3
+face_turn_speed = 900.0
 throw_move_mult = 0.75
 throw_while_moving = true
 ranged_damage = 12
 ranged_speed = 1600.0
 ranged_lifetime = 0.4
 ranged_knockback = 120.0
+ranged_splash_radius = 60.0
+ranged_splash_mult = 0.5
+ranged_splash_vfx = ExtResource("vfx_splash")
 glyph_px = 110
 proj_trail_color = Color(1, 0.8, 0.3, 0.5)
 proj_trail_len = 70.0
@@ -153,6 +163,16 @@ core_shake = 0.45
 core_stop = 0.06
 core_vfx_gain = 2
 core_sfx = Array[StringName]([&"gugak_jing", &"gugak_big"])
+rain_art = ExtResource("t_star_rain")
+rain_counts = PackedInt32Array(2, 3, 4, 5, 6)
+rain_sizes = PackedFloat32Array(120, 130, 140, 155, 170)
+rain_color = Color(1, 0.92, 0.55, 1)
+rain_height = 300.0
+rain_scatter = 0.8
+rain_early = 0.55
+rain_head_k = 0.37
+rain_land_vfx = ExtResource("vs_rain_land")
+rain_hit_vfx = ExtResource("vs_rain_hit")
 aim_assist_deg = 80.0
 aim_assist_range = 600.0
 aim_fallback_nearest = true
@@ -166,6 +186,9 @@ reach = 525.0
 spread_degrees = 100.0
 aim_body_reach = 1.0
 aim_view_margin = 70.0
+view_keep_shape = false
+view_drop_outside = true
+view_min_scale = 0.4
 line_width = 62.0
 cast_lead = 0.12
 
@@ -194,7 +217,7 @@ ranged_taps = true
 tap = SubResource("Skill_tap")
 finisher_recover = 0.35
 dash_auto = true
-dash_auto_cone_deg = 90.0
+dash_auto_cone_deg = 360.0
 dash_auto_needs_touch = false
 dash = SubResource("Skill_dash")
 charge = SubResource("Skill_charge")
@@ -209,6 +232,7 @@ full_charge_time = 1.1
 
 [resource]
 script = ExtResource("1_hero")
+voice = ExtResource("vo_voice")
 id = &"sejong"
 impact_style = 3
 story = ExtResource("story")

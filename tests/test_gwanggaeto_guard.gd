@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## 광개토 = 맞으면서 밀고 들어가는 장수 (사용자 2026-11-25): 연타·4타를 휘두르는 동안 받는 피해 −30%, 맞아도 휘두르는 그림이
-## 끊기지 않음, 체력 +15% (140 → 161). 값은 HeroData.swing_guard (SwingGuardData). 다른 영웅은 없음.
+## 끊기지 않음. 체력 140 → 161 (11-25) → 120 (12-03 사용자 결정 120~130, 다른 영웅 90~100보다 단단함은 남김 — 만주 보통이 쉬웠던 주몫).
+## 값은 HeroData.swing_guard (SwingGuardData). 다른 영웅은 없음.
 
 const GW := preload("res://data/heroes/gwanggaeto.tres")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
@@ -26,8 +27,8 @@ func _player(h: HeroData) -> Array:
 
 
 func test_data() -> void:
-	assert_int(GW.max_hp).is_equal(161)
-	assert_float(GW.swing_guard.damage_taken_mult).is_equal_approx(0.7, 0.001)
+	assert_int(GW.max_hp).is_equal(110)  # 120 → 110 (2026-12-03 클팀장: 시험판 14, 버팀 끔 + 110)
+	assert_float(GW.swing_guard.damage_taken_mult).is_equal_approx(1.0, 0.001)  # 0.7 → 0.85 → 1.0 (2026-12-03 시험판 14: 피해 버팀 끔, 휘두르는 그림 안 끊김(keep_pose)은 남김 — miss50 시뮬 한산 33·만주 34·경복궁 26·초충도 33)
 	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
 		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).swing_guard).override_failure_message(id).is_null()
 
@@ -46,7 +47,7 @@ func test_less_damage_only_while_swinging() -> void:
 	assert_bool(p.swing_guarded()).is_true()
 	var before := p.health.current
 	p.apply_hit(20)
-	assert_int(before - p.health.current).is_equal(14)
+	assert_int(before - p.health.current).is_equal(roundi(20 * GW.swing_guard.damage_taken_mult))  # 1.0 → 20 (버팀 끔)
 	a.busy_for(0.0)
 	a._since_strike = 0.05  # 칼이 막 닿은 뒤 (tail 안)
 	assert_bool(p.swing_guarded()).is_true()

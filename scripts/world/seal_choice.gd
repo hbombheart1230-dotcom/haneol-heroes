@@ -27,6 +27,7 @@ var _hidden: Array[CanvasItem] = []
 
 
 func _ready() -> void:
+	add_to_group(FrenzyFreeze.SCREENS)  # 광폭 멈춤이 이 화면이 열린 동안엔 풀지 않게
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var layer := CanvasLayer.new()
 	layer.layer = card_layer

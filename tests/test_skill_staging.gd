@@ -166,6 +166,28 @@ func test_constellation_stars_land_one_by_one() -> void:
 	assert_int(first.health.current).is_equal(1000 - s.damage)  # 같은 적은 한 번만
 
 
+## 타 나눔 노드(WaveRake)가 별자리 도중 먼저 풀려도 (구역 넘기·적 정리) 남은 별은 오류 없이 바로 친다
+## (2026-12-03 cover_probe: ConstellationSkill.link "previously freed" SCRIPT ERROR).
+func test_constellation_survives_freed_rake() -> void:
+	var h: HeroData = SJ.duplicate()
+	h.kit = SJ.kit.duplicate()
+	h.kit.skills_at_target = false
+	player.hero = h
+	var s: ConstellationSkill = SJ.kit.charge.duplicate()
+	s.shower = false
+	ctx.skill = s
+	var pts := s.star_points(Vector2.ZERO, Vector2.RIGHT, s.star_count(1.0))
+	var last := _enemy_at(pts[pts.size() - 1].lerp(pts[pts.size() - 2], 0.5))
+	var run := s.cast(ctx, 1.0)
+	_run_beats(run, 0.05)
+	for n in get_children():
+		if n is WaveRake:
+			n.free()  # 먼저 풀림
+	_run(run, 2.0)
+	assert_bool(run.finished).is_true()
+	assert_int(last.health.current).is_less(1000)  # 남은 별도 쳤다
+
+
 # --- 그림 연출 ---
 
 func _piece_data() -> SkillVfxData:

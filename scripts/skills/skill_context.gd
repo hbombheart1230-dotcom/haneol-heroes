@@ -146,7 +146,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	var v := skill.vfx_impact
 	if v.has_bolt() and fx:
 		fx.add_bolt(pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time, v.bolt_color, v.bolt_segments,
-			v.bolt_jitter)
+			v.bolt_jitter, _bolt_alpha(v))
 	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
 		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
 	Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
@@ -212,9 +212,16 @@ func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -
 		return
 	var v := skill.vfx_impact if skill else null
 	if v and v.has_bolt():
-		fx.add_bolt(a, b, width, duration, v.bolt_color, v.bolt_segments, v.bolt_jitter)
+		fx.add_bolt(a, b, width, duration, v.bolt_color, v.bolt_segments, v.bolt_jitter, _bolt_alpha(v))
 	else:
 		fx.add_slash(a, b, width, duration, color)
+
+
+## 번개 줄기 진하기: 기술 모습 단계 모양(SkillStageLook.bolt_alpha)이 그 단계에서 흐리게 하면 낮춘다 (보통 1).
+func _bolt_alpha(v: SkillVfxData) -> float:
+	if v.stage_look == null or skill == null:
+		return 1.0
+	return v.stage_look.bolt_alpha_at(SkillGrowthData.get_default().stage_of(skill.vfx_level))
 
 
 ## 화면 흔들림 (Feedback이 없으면 아무 일도 안 함).
@@ -227,6 +234,7 @@ func add_to_world(node: Node2D, at: Vector2) -> void:
 	var parent := world if world else player.get_parent()
 	parent.add_child(node)
 	node.global_position = at
+	SkillArtLayer.place(node, fx)  # 바닥 웅덩이는 적 아래 층
 
 
 ## 투사체 생성. configure는 트리에 들어가기 전(_ready 전)에 호출된다.
@@ -241,6 +249,7 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 	p.global_position = player.global_position
 	var parent := world if world else player.get_parent()
 	parent.add_child(p)
+	SkillArtLayer.place(p, fx)  # 그림 탄(해일검기 물결 등)은 적 아래 층
 	return p
 
 

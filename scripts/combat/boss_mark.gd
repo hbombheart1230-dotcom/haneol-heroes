@@ -9,6 +9,8 @@ var data: BossMarkData
 ## 이 표시를 놓은 적 (그 적의 예고가 이어지는 동안만 남는다).
 var source: Enemy
 var damage: int = 0
+## 큰 한 방 표시인지 (주인 공격이 큰 한 방, 피하면 Player.register_evade(true)).
+var big: bool = false
 var player: Player
 ## 띠 방향 (BAND, 긴 쪽).
 var dir: Vector2 = Vector2.RIGHT
@@ -53,7 +55,8 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		var m := BossMark.new()
 		m.data = d
 		m.source = e
-		m.damage = a.data.damage
+		m.damage = a.damage_for(e.target as Player)  # 큰 한 방 (BigHit)
+		m.big = a.is_big_hit()
 		m.player = e.target as Player
 		m.dir = aim if along else aim.orthogonal()
 		m.length = blen
@@ -134,6 +137,9 @@ static func marks_for(e: Enemy) -> BossMarkData:
 		return null
 	if a.data.marks:
 		return a.data.marks
+	var extra: Dictionary = e.get_meta(StageKnobs.EXTRA_MARKS, {})  # 표시 얹기 성질 (StageKnobs): 공격 꼴 → 표시
+	if extra.has(int(a.data.kind)):
+		return extra[int(a.data.kind)]
 	var feel := e.data.boss_feel if e.data else null
 	if feel and feel.lane_flanks and (a.data.kind == EnemyAttackData.Kind.CHARGE or a.data.kind == EnemyAttackData.Kind.THRUST):
 		return feel.lane_flanks
@@ -167,7 +173,7 @@ static func fire(e: Enemy) -> void:
 
 
 ## 주인이 살아 있고, 기절·얼어붙음이 아니고, 그 예고가 아직 이어지는가.
-## 보스는 stun_scale로 기절해도 예고가 끊기지 않고 멈췄다 이어지므로 기절을 따로 본다 (Codex 3529f635).
+## 보스는 기절(EnemyAIData.boss_cc_scale)해도 예고가 끊기지 않고 멈췄다 이어지므로 기절을 따로 본다 (Codex 3529f635).
 func owner_ok() -> bool:
 	return is_instance_valid(source) and not source.health.is_dead() and not source.is_stunned() 		and not source.is_frozen() and source.attack != null and source.attack.state == EnemyAttack.State.WINDUP
 
@@ -198,7 +204,7 @@ func _check_escape() -> void:
 	var inside := contains(player.global_position)
 	if _was_inside and not inside and (player.is_dashing() or player.dashed_within(EnemyAttack.escape_window)):
 		_evaded = true
-		player.register_evade()
+		player.register_evade(big)
 	_was_inside = inside
 
 
@@ -213,9 +219,9 @@ func _strike() -> void:
 	if not contains(player.global_position):
 		return
 	if player.is_dashing():
-		player.register_evade()
+		player.register_evade(big)
 		return
-	hit = player.apply_hit(damage)
+	hit = player.apply_hit(damage, &"mark")
 
 
 func _draw() -> void:
