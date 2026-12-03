@@ -46,10 +46,12 @@ func test_wedged_enemy_rises_near_hero() -> void:
 	for i in steps:
 		e.unstick.tick(e, 0.1, want)
 	assert_int(e.unstick.moved).is_equal(0)  # 장애물에 안 닿음 = 무리에 막힘: 그대로
+	var rng_before := sp.rng.state
 	for i in steps:
 		e._detour_left = 0.4  # 막는 원에 부딪힘 (EnemySteer.note_obstacle)
 		e.unstick.tick(e, 0.1, want)
 	assert_int(e.unstick.moved).is_equal(1)
+	assert_int(sp.rng.state).is_equal(rng_before)  # 생성기 난수 차례를 쓰지 않는다 (뒤 등장 자리가 그대로)
 	assert_float(e.global_position.length()).is_less_equal(420.0 * 1.5 + 1.0)
 	assert_bool(SpawnEntry.rising(e)).is_true()
 
