@@ -15,7 +15,7 @@ static func record(main: Node, won: bool) -> void:
 	var level: int = main.progress.level if main.progress else 0
 	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
 	apply(hero, st.id, level, won, main.state.elapsed, difficulty)
-	DefeatLesson.record(hero.id, won, main.tutorial_director != null)  # 지면 다음 판 맨 처음 패 한 장 (조작 안내 판은 빼고)
+	DefeatLesson.record(hero.id, won)  # 지면 다음 판 맨 처음 패 한 장 (조작 안내 판에서 진 것도 센다)
 	GameSettings.save_settings()
 
 
@@ -48,7 +48,9 @@ static func press(main: Node, action: StringName) -> bool:
 				GameSettings.stage_id = main.run_config.stage.id
 				GameSettings.stage_picked = true
 			GameSettings.want_stage_list = false
+			GameSettings.replay_start = true  # 다시 하기로 시작한 판: 첫 물결 전에 패를 고른다 (RunConfig.replay_picks)
 		&"list":
+			GameSettings.replay_start = false
 			GameSettings.back_to_stage_list()
 		_:
 			return false

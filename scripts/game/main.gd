@@ -146,13 +146,18 @@ func begin_run() -> void:
 			GameSettings.coach_seen = true
 			GameSettings.save_settings()
 			coach_screen.open()
-	if DefeatLesson.take(hero_id, tutorial_director != null):  # 지난 판에 졌다: 첫 물결 전에 패 한 장 (장면이 다 선 뒤)
+	var lesson := DefeatLesson.take(hero_id, tutorial_director != null)  # 지난 판에 졌다: 첫 물결 전에 패 한 장
+	var replay := GameSettings.replay_start and tutorial_director == null  # 다시 하기로 시작: 이어서 패를 더 고른다
+	GameSettings.replay_start = false
+	var extra: int = maxi(run_config.replay_picks, 0) if replay and run_config else 0
+	if lesson:
 		GameSettings.save_settings()
-		_offer_lesson.call_deferred()
+	if lesson or extra > 0:
+		_offer_lesson.call_deferred(lesson, extra)  # 장면이 다 선 뒤
 
 
-func _offer_lesson() -> void:
-	RunOffers.offer_lesson(self)
+func _offer_lesson(lesson: bool, extra: int) -> void:
+	RunOffers.offer_lesson(self, lesson, extra)
 
 
 func _on_settings_changed() -> void:
