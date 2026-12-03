@@ -22,6 +22,7 @@ var _tick_t: float = 0.0
 var _t: float = 0.0
 var _wet: Array[Node2D] = []
 var _pace := RedrawPace.new()
+var _still_key := Vector3i(1 << 30, 0, -1)
 
 
 func _init(d: FireData) -> void:
@@ -106,8 +107,15 @@ func _physics_process(delta: float) -> void:
 		_tick_t -= data.tick
 		_burn_units()
 	# 불꽃 일렁임은 초당 20번. 떨어지는 불씨(예고)와 화면이 크게 옮겨 간 때는 바로 (붙고 꺼지는 순간은 _ignite·_douse가)
-	if _pace.due(delta, Vector2i(host.view_rect().position / 40.0) if host else null, ember >= 0):
-		queue_redraw()
+	var view_key := Vector2i(host.view_rect().position / 40.0) if host else Vector2i.ZERO
+	if grid.burning > 0 or ember >= 0:  # 움직이는 것(불꽃·연기·불씨)이 있을 때만 초당 20번
+		if _pace.due(delta, view_key, ember >= 0):
+			queue_redraw()
+	else:  # 마른 풀·재뿐: 그림이 그대로라 칸 상태나 보이는 곳이 바뀔 때만 (2026-12-03 한가한 틀: 만주 3.4ms)
+		var key := Vector3i(view_key.x, view_key.y, grid.version)
+		if key != _still_key:
+			_still_key = key
+			queue_redraw()
 
 
 func _pick_ember() -> int:
@@ -160,8 +168,10 @@ var _batch := InkBatch.new()
 func _draw() -> void:
 	var view := host.view_rect().grow(data.cell + 40.0) if host else Rect2(-1e6, -1e6, 2e6, 2e6)
 	var c := data.cell
+	if _jit.size() != grid.size():
+		_cache_cells(c)
 	for i in grid.size():
-		var p := grid.at[i] + _jitter(i, c * 0.22)  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게
+		var p := grid.at[i] + _jit[i]  # 칸마다 조금씩 비틀어 줄 맞춘 격자로 안 보이게 (미리 계산해 둔 값)
 		if not view.has_point(p):
 			continue
 		match grid.state[i]:
@@ -185,10 +195,28 @@ static func _jitter(i: int, amount: float) -> Vector2:
 	return Vector2(sin(i * 12.9898) * 43758.5453, sin(i * 78.233) * 12543.123).posmod(1.0) * 2.0 * amount - Vector2.ONE * amount
 
 
-func _draw_dry(p: Vector2, c: float, i: int) -> void:
+func _draw_dry(p: Vector2, _c: float, i: int) -> void:
 	for k in 4:
-		var base := p + Vector2((k - 1.5) * c * 0.24 + sin(i * 2.1 + k) * 8.0, cos(i * 1.3 + k) * c * 0.22)
-		_batch.stroke(base, base + Vector2(-8.0 + k * 5.0, -c * (0.34 + 0.08 * sin(i + k))), 6.0, data.dry_color)
+		var base := p + _dry_base[i * 4 + k]
+		_batch.stroke(base, base + _dry_tip[i * 4 + k], 6.0, data.dry_color)
+
+
+## 칸 번호로만 정해지는 비틀기·마른 풀잎 자리 (그릴 때마다 sin/cos를 다시 하던 것, 값 그대로).
+var _jit := PackedVector2Array()
+var _dry_base := PackedVector2Array()
+var _dry_tip := PackedVector2Array()
+
+
+func _cache_cells(c: float) -> void:
+	var n := grid.size()
+	_jit.resize(n)
+	_dry_base.resize(n * 4)
+	_dry_tip.resize(n * 4)
+	for i in n:
+		_jit[i] = _jitter(i, c * 0.22)
+		for k in 4:
+			_dry_base[i * 4 + k] = Vector2((k - 1.5) * c * 0.24 + sin(i * 2.1 + k) * 8.0, cos(i * 1.3 + k) * c * 0.22)
+			_dry_tip[i * 4 + k] = Vector2(-8.0 + k * 5.0, -c * (0.34 + 0.08 * sin(i + k)))
 
 
 func _draw_flames(p: Vector2, c: float, i: int) -> void:
