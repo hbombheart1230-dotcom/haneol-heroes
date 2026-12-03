@@ -64,6 +64,9 @@ func test_mid_boss_trio_calls_up_to_mid_calls_while_others_remain() -> void:
 	for i in trio.size():
 		(trio[i] as Enemy).health.current = 0
 		BossCalls.on_killed(trio[i], sp)
+	assert_int(sp.formations.size()).is_equal(1)  # 대형은 한 순간에 하나
+	sp.call_queue.tick(CallQueueData.get_default().burst_gap + 0.01)
+	# 간격 때문에 밀린 둘째는 셋이 다 쓰러진 뒤에도 선다 (수는 그대로)
 	assert_int(sp.formations.size()).is_equal(mini(sp.waves.data.mid_calls, 2))  # mid_calls까지 (마지막은 남은 셋이 없어 안 부름)
 
 
@@ -210,14 +213,17 @@ func test_queued_call_waits_out_phase_invuln() -> void:
 	var sp := _spawner("hansan_1592")
 	var boss := _enemy(sp, st.boss)
 	boss.health.current = roundi(boss.health.max * 0.09)
-	BossCalls.on_damaged(boss)  # 40·25·10% 한꺼번에: 1 + 1 + 2 = 넷, 둘 바로
-	assert_int(sp.formations.size()).is_equal(2)
+	BossCalls.on_damaged(boss)  # 40·25·10% 한꺼번에: 1 + 1 + 2 = 넷, 대형 하나만 바로
+	assert_int(sp.formations.size()).is_equal(1)
 	boss.phase_invuln = 10.0  # 줄 차례가 오기 전에 단계 전환
 	sp.call_queue.tick(CallQueueData.get_default().burst_gap + 0.01)
-	assert_int(sp.formations.size()).is_equal(2)  # 무적 중: 미룸
-	assert_int(sp.call_queue.pending()).is_equal(2)
+	assert_int(sp.formations.size()).is_equal(1)  # 무적 중: 미룸
+	assert_int(sp.call_queue.pending()).is_equal(3)
 	boss.phase_invuln = 0.0
 	sp.call_queue.tick(0.01)
+	assert_int(sp.formations.size()).is_equal(2)
+	for i in 2:
+		sp.call_queue.tick(CallQueueData.get_default().burst_gap + 0.01)
 	assert_int(sp.formations.size()).is_equal(4)
 	assert_int(sp.formation_counts["dropped"]).is_equal(0)
 

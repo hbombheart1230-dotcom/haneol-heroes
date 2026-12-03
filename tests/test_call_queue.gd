@@ -105,6 +105,7 @@ func test_formation_closes_the_moment() -> void:
 		q.push(form)
 		q.push(form)
 		assert_int(ran[0]).is_equal(1 if alone else 2)
+		assert_bool(q.resting_for_formation()).is_equal(alone)
 		q.tick(1.0)
 		assert_int(ran[0]).is_equal(1 if alone else 2)
 		q.tick(0.6)

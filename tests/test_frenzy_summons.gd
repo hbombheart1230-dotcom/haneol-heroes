@@ -63,6 +63,7 @@ func test_nothing_before_frenzy_then_at_once_and_every_n_seconds() -> void:
 	assert_float(float(e.get_meta(FrenzySummons.TIMER))).is_equal_approx(f.summon_every, 0.02)
 	FrenzySummons.tick(e, sp, f.summon_every * 0.5)
 	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(first)  # 아직
+	sp.call_queue.tick(CallQueueData.get_default().burst_gap + 0.01)  # 첫 부르기가 대형이면 줄이 쉰다 (생성기 tick이 굴린다)
 	FrenzySummons.tick(e, sp, f.summon_every * 0.6)
 	assert_int(FrenzySummons.extra_alive(e, sp)).is_greater(first)  # 다음 부르기
 
@@ -70,7 +71,8 @@ func test_nothing_before_frenzy_then_at_once_and_every_n_seconds() -> void:
 ## 공용 부르기 줄 (메인 결정): 한 순간 burst_max(2) 묶음까지 바로, 나머지는 줄 — burst_gap 뒤 차례. 화면 전체 상한은 없다.
 func test_shares_the_call_queue_burst() -> void:
 	var e := _boss(BOSSES[0])
-	var f := BossFrenzy.data_of(e)
+	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
+	f.formation_chance = 0.0  # 무리만: 대형은 한 순간에 하나라 따로 (test_call_queue)
 	var q := CallQueueData.get_default()
 	BossFrenzy.check(e, 0.2)
 	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
