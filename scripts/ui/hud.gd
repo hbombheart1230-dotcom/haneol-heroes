@@ -27,6 +27,7 @@ var _wave_flash: float = 0.0
 var _wave_clock: float = 0.0
 var _wave_flash_at: int = -1
 var _wave_banner := WaveBanner.new()
+var _pace := RedrawPace.new()
 const STAGE_TITLE_TIME := 3.2
 ## 보스 막대의 방금 깎인 자국 (비율): CHIP_DELAY초 뒤 CHIP_SPEED/초로 따라 내려간다.
 var _boss_chip: float = 1.0
@@ -47,7 +48,27 @@ func _process(delta: float) -> void:
 	_wave_banner.tick(delta, banner_blocked, hold_stage_title)
 	badge.player = player
 	badge.tick(delta)
-	queue_redraw()
+	if _pace.due(delta, _redraw_key(), _animating()):
+		queue_redraw()
+
+
+## 바뀌면 바로 다시 그리는 값 (체력·내닫기 칸·처치 수·낼 기술·판 상태·우두머리 체력과 전환 무적).
+func _redraw_key() -> Array:
+	var sc := controller.skill_caster if controller else null
+	var b := _boss()
+	return [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, player.health.current if player and player.health else 0, player.dash.charges if player and player.dash else 0,
+		state.kills if state else 0, state.is_playing() if state else false, sc.preview_slot() if sc else -1,
+		controller.skill_button_enabled if controller else false]
+
+
+## 매 틀 움직여야 하는 연출 중 (물결 알림·무대 이름·맞음 흔들림·경지 오름·반격 알림·기 모으기·판 끝·멈춤).
+func _animating() -> bool:
+	if _wave_banner.is_showing() or _wave_flash > 0.0 or badge.hurt_t > 0.0 or badge.level_t > 0.0 or badge.card_pulse > 0.0 or badge.big.lost_end() >= 0.0:
+		return true
+	if stage_title_alpha() > 0.0 or (state and not state.is_playing()) or (is_inside_tree() and get_tree().paused):
+		return true
+	var sc := controller.skill_caster if controller else null
+	return sc != null and (sc.counter_time_left() > 0.0 or (sc.input and sc.input.state == SkillInput.State.CHARGING))
 
 
 func _tick_boss_chip(delta: float) -> void:
