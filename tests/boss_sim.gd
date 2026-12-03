@@ -169,6 +169,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	var boss_state := EnemyAttack.State.READY
 	var last_strike := -1.0
 	var stun_gap := 0.0  # 이번 간격 동안 보스가 휘청인 시간 (막힘에서 뺀다)
+	var rhythm_of: Enemy = boss  # 지금 박자를 재는 상대 (아래 rb)
 	var t0 := _t
 	var ctr := SimCounters.new()  # B6 칸: 제어 시간·멈춤 최장
 	floor_bot.reset()
@@ -218,20 +219,28 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			boss_state = EnemyAttack.State.READY
 			last_strike = t  # 넘긴 순간부터 새 우두머리의 간격 (앞 우두머리의 마지막 타부터 재면 죽음·넘김이 막힘으로 잡힌다 — 한산 셋 광개토 씨앗 11, 탐침 2026-12-02)
 			stun_gap = 0.0
-		var st := boss.attack.state if boss.attack else EnemyAttack.State.READY
+		var rb := boss  # 박자를 재는 상대: 혼자면 boss, 무리면 봇이 맞붙은 aim (멀리 있는 이끄는 우두머리가 안 치는 건 막힘이 아니다 — 세종 셋 씨앗 23 9~12초, 2026-12-03)
+		if not group.is_empty() and is_instance_valid(aim) and not aim.health.is_dead():
+			rb = aim
+		if rb != rhythm_of:  # 상대를 바꾼 순간부터 새 간격 (우두머리 넘김과 같게)
+			rhythm_of = rb
+			boss_state = EnemyAttack.State.READY
+			last_strike = t
+			stun_gap = 0.0
+		var st := rb.attack.state if rb.attack else EnemyAttack.State.READY
 		if st == EnemyAttack.State.WINDUP and boss_state != EnemyAttack.State.WINDUP:
-			res["windups"].append([snappedf(t, 0.01), boss.attack.data.kind])
+			res["windups"].append([snappedf(t, 0.01), rb.attack.data.kind])
 			if last_strike >= 0.0:
 				res["gaps"].append(snappedf(t - last_strike, 0.01))
 				res["gaps_free"].append(snappedf(t - last_strike - stun_gap, 0.01))
 		if st == EnemyAttack.State.RECOVER and boss_state == EnemyAttack.State.WINDUP:
 			last_strike = t
 			stun_gap = 0.0
-			res["strikes"].append(boss.attack.data.kind)
-			res["struck"].append(boss.attack.data)
+			res["strikes"].append(rb.attack.data.kind)
+			res["struck"].append(rb.attack.data)
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
-		if boss.is_stunned():
+		if rb.is_stunned():
 			res["boss_stun"] += DT
 			stun_gap += DT
 		elif st == EnemyAttack.State.WINDUP:
