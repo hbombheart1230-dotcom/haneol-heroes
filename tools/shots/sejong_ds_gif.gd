@@ -3,7 +3,7 @@ extends SceneTree
 ## 전 = 원뿔 90 · 번짐 0, 후 = 원뿔 360 · 번짐 데이터 그대로. 적 무리 위쪽, 1.4초 평타 → 아래(적 반대쪽)로 내닫기.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/sejong_ds_gif.gd -- <출력 폴더> [시간 배율=0.3] [날 프레임 폴더]
 
-const CROP := Rect2i(0, 200, 720, 900)
+const CROP := Rect2i(0, 160, 720, 900)
 const TILE := Vector2i(360, 450)
 const VARIANTS := ["before", "after"]
 const CLUMP := [Vector2(0, 0), Vector2(-55, 20), Vector2(55, 25), Vector2(-25, -45), Vector2(30, -50), Vector2(0, 55)]
@@ -63,7 +63,7 @@ func _run() -> void:
 		player.grant_invulnerability(9999.0)
 		for i in 30:
 			await physics_frame
-		var at := home + Vector2(-140, -300)
+		var at := home + Vector2(-130, -250)
 		var st: StageTheme = load("res://data/stages/gyeongbokgung_1433.tres")
 		var d: EnemyData = st.waves.waves[0].enemies[0]
 		for off in CLUMP:
@@ -74,6 +74,13 @@ func _run() -> void:
 				e.health.max = 400
 				e.health.current = 400
 		caster.reset_cooldown(SkillCaster.Slot.DASH)
+		var cam := root.get_viewport().get_camera_2d()
+		if cam:  # 카메라 고정 (내닫으면 따라가 적 무리·유성이 화면 밖으로 나가지 않게)
+			var cg := cam.global_position
+			cam.top_level = true
+			cam.global_position = cg
+			cam.set_process(false)
+			cam.set_physics_process(false)
 		VfxRng.seed_for_test(7)
 		Engine.time_scale = scale
 		var t := 0.0
@@ -100,6 +107,10 @@ func _run() -> void:
 			await process_frame
 			t += root.get_process_delta_time()
 		Engine.time_scale = 1.0
+		if cam:
+			cam.top_level = false
+			cam.set_process(true)
+			cam.set_physics_process(true)
 		var hurt := 0
 		for c in spawner.get_children():
 			if c is Enemy:
@@ -138,7 +149,7 @@ func _compose(raw: String, out: String, times: Dictionary) -> void:
 				img.blit_rect(f, Rect2i(Vector2i.ZERO, TILE), Vector2i(j * (TILE.x + 8), 0))
 		img.save_png("%s/cmp/f_%03d.png" % [out, i])
 		lines.append("%d" % t)
-		if t in [600, 1000, 1640, 1920] and rows.size() < 4:
+		if t in [600, 1000, 1680, 1800] and rows.size() < 4:
 			rows.append(img)
 		i += 1
 	FileAccess.open(out + "/cmp/times.txt", FileAccess.WRITE).store_string("\n".join(lines) + "\n")
