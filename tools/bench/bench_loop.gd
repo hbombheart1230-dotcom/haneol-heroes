@@ -46,7 +46,8 @@ func _run() -> void:
 	var miss := float(_cfg["miss"])
 	var n := 0
 	_frames = BenchFrames.new(self)
-	print("[bench] start %s" % str(_cfg))
+	FrameLog.force = true  # 출시 엔진에서도 판 기록을 남긴다 (두 판을 같은 방법으로)
+	print("[bench] start %s debug_build=%s" % [str(_cfg), OS.is_debug_build()])
 	for round_i in maxi(int(_cfg["runs"]), 1):
 		for stage in stages:
 			var st := load("res://data/stages/%s.tres" % stage) as StageTheme
