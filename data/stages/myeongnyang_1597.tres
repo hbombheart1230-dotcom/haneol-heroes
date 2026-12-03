@@ -37,6 +37,8 @@
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/myeongnyang_1597.tres" id="bank"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -183,5 +185,7 @@ background_rect = Rect2(-1130, -1841, 2258, 3386)
 prop_inset = 300.0
 walk_area = PackedVector2Array(105, -1753, 347, -1753, 414, -1334, 568, -1114, 634, -959, 810, -805, 855, -607, 921, -298, 855, 143, 744, 363, 678, 804, 568, 1091, 105, 1223, -468, 1201, -689, 1025, -711, 760, -777, 540, -843, 99, -865, -298, -865, -607, -711, -805, -557, -959, -248, -1114, 17, -1246, 105, -1466)
 map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("jar", "crate")
 step_fx = ExtResource("step_fx")

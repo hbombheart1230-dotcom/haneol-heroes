@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+resource_name = "불타는 판옥선: 갑판이라 풀 없이 그을음 그림자 (짙은 숯빛, 넓게)"
+blades = 0
+shadow_width = 84.0
+shadow_color = Color(0.07, 0.04, 0.03, 0.3)
+seed = 23

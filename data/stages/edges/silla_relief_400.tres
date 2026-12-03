@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+resource_name = "봄 들판 진지: 새 풀 (밝은 연두, 끝이 가볍게)"
+blades = 5
+blade_min = 40.0
+blade_max = 80.0
+lean = 0.3
+back_color = Color(0.27, 0.42, 0.18, 0.85)
+front_color = Color(0.58, 0.7, 0.3, 0.8)
+shadow_color = Color(0.12, 0.16, 0.08, 0.14)
+seed = 25

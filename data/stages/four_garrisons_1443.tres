@@ -46,6 +46,8 @@
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/four_garrisons_1443.tres" id="bank"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -194,5 +196,7 @@ background_rect = Rect2(-1130, -1841, 2258, 3386)
 prop_inset = 260.0
 walk_area = PackedVector2Array(-72, -1488, 105, -1488, 237, -1268, 502, -1114, 678, -871, 810, -518, 855, -77, 855, 363, 722, 760, 590, 1003, 281, 1223, -248, 1223, -601, 1025, -755, 694, -799, 253, -843, -166, -799, -518, -711, -805, -557, -1114, -292, -1312)
 map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("brazier", "cannon", "mast_sail", "crates_arrows", "shields")
 step_fx = ExtResource("step_fx")
