@@ -82,7 +82,7 @@ func _on_breather(_slow: bool) -> void:
 		if majors.is_empty():
 			major_pending = 0
 			break
-		var m: UpgradeDef = majors[0]
+		var m: UpgradeDef = SimSkilled.pick(majors, build)
 		build.apply(m)
 		progress.stacks[m.id] = int(progress.stacks.get(m.id, 0)) + 1
 		picks.append("*" + String(m.id))
@@ -91,7 +91,7 @@ func _on_breather(_slow: bool) -> void:
 		var choices: Array[UpgradeDef] = pool.roll(rng, progress.stacks, count, func(x: UpgradeDef) -> bool: return UpgradeEffect.useful(build, x) and not build.card_capped(x, 1)) if pool else []  # main과 같게 (난이도 맨 위 단계 넘는 패 빼기)
 		if choices.is_empty():
 			break
-		var u: UpgradeDef = choices[0]
+		var u: UpgradeDef = SimSkilled.pick(choices, build)
 		build.apply(u)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		for i in mini(g, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계 (main과 같은 식)
