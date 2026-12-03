@@ -77,9 +77,23 @@ func step(delta: float) -> void:
 		i -= 1
 
 
+## 그리는 차례: 모양(붓 그림)마다 한 번씩 돌아 같은 그림끼리 붙여 그린다 — 점·별·불똥이 섞여 번갈면 그림이 바뀔 때마다
+## 그리기 호출 (성좌진 +4, 2026-12-03 cover_probe). 입자끼리 겹 차례는 의미가 없다. 부품 그림(part_art)은 마지막에 만든 차례로.
+const _PASSES := [SkillVfxData.Shape.DOT, SkillVfxData.Shape.SPLAT, SkillVfxData.Shape.SHARD, SkillVfxData.Shape.PETAL,
+	SkillVfxData.Shape.STAR, SkillVfxData.Shape.GLYPH, -1]
+
+
 func _draw() -> void:
+	for pass_shape in _PASSES:
+		_draw_pass(pass_shape)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_pass(pass_shape: int) -> void:
 	for p in _parts:
 		var d: SkillVfxData = p["data"]
+		if (pass_shape == -1) != (p["tex"] != null) or (pass_shape != -1 and d.shape != pass_shape):
+			continue
 		var k := float(p["t"]) / float(p["life"])
 		var s := float(p["size"]) * lerpf(1.0, d.size_end, k)
 		var col := d.color.lerp(d.color_end, k)
@@ -103,7 +117,6 @@ func _draw() -> void:
 			var bt := VfxTextures.brush(d.shape)
 			var bh := s * bt.get_height() / maxf(bt.get_width(), 1.0)
 			draw_texture_rect(bt, Rect2(-s * 0.5, -bh * 0.5, s, bh), false, _lift(col))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## 붓 입자 밝기 올림 (VfxBrushParts.lift; 표가 없으면 그대로).
