@@ -16,6 +16,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	for c in s.suite.get_children():
 		s._kept[c] = true
 	var yi := s.hero_override if s.hero_override else ResourceLoader.load(s.hero_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	SimBuild.probe_hero(yi)  # 탐침 (probe/c13-16h만, 합치지 않음)
 	s.player = Player.new()
 	var h := Health.new()
 	h.name = "Health"
@@ -113,3 +114,26 @@ static func stage_of(boss: EnemyData) -> StageTheme:
 		if st and st.boss and st.boss.id == boss.id:
 			return st
 	return null
+
+
+## 탐침 (probe/c13-16h만): HH_HERO_HP=체력 · HH_SWING_GUARD=0 휘두를 때 버팀 끔 · HH_NO_HEAL=1 기술 회복 0 · HH_SKILL_RANGE=k 기술 범위 칸 k배.
+static func probe_hero(h: HeroData) -> void:
+	if h == null:
+		return
+	if OS.get_environment("HH_HERO_HP") != "":
+		h.max_hp = int(OS.get_environment("HH_HERO_HP"))
+	if OS.get_environment("HH_SWING_GUARD") == "0":
+		h.swing_guard = null
+	if h.kit == null:
+		return
+	var k := float(OS.get_environment("HH_SKILL_RANGE")) if OS.get_environment("HH_SKILL_RANGE") != "" else 1.0
+	for slot in ["tap", "dash", "charge", "counter"]:
+		var sk: Resource = h.kit.get(slot)
+		if sk == null:
+			continue
+		if OS.get_environment("HH_NO_HEAL") == "1" and "heal" in sk:
+			sk.set("heal", 0)
+		if k != 1.0:
+			for prop in ["radius", "width", "length", "max_radius", "reach", "splash_radius", "critter_size"]:
+				if prop in sk and (sk.get(prop) is float or sk.get(prop) is int):
+					sk.set(prop, sk.get(prop) * k)
