@@ -114,12 +114,14 @@ func test_rise_later_counts_and_rises_on_physics_ticks() -> void:
 	var w := WaveData.new()
 	sp.active = true
 	var before := sp.alive_count()
+	var warns := sp._warnings
+	var old_waits := sp.get_children().filter(func(c: Node) -> bool: return c is SpawnEntry.RiseDelay)
 	SpawnEntry.rise_later(sp, SOLDIER, Vector2(150, 0), false, w, 0.3)
-	assert_int(sp._warnings).is_equal(1)
-	var waits := sp.get_children().filter(func(c: Node) -> bool: return c is SpawnEntry.RiseDelay)
+	assert_int(sp._warnings).is_equal(warns + 1)  # 기다리는 동안 화면 최대에 센다
+	var waits := sp.get_children().filter(func(c: Node) -> bool: return c is SpawnEntry.RiseDelay and not old_waits.has(c))
 	assert_int(waits.size()).is_equal(1)
-	for i in int(0.35 / DT):
+	for i in int(0.35 / DT):  # 물리 틱만 (SceneTree 타이머 없이)
 		if is_instance_valid(waits[0]):
 			(waits[0] as SpawnEntry.RiseDelay)._physics_process(DT)
-	assert_int(sp._warnings).is_equal(0)
+	assert_int(sp._warnings).is_equal(warns)
 	assert_int(sp.alive_count()).is_equal(before + 1)
