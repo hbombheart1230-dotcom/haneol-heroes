@@ -69,8 +69,12 @@ func _check_fight(r: Dictionary, label: String, timed: bool = true) -> void:
 	var w: Array = r["struck"]
 	for i in range(1, w.size()):
 		var prev: EnemyAttackData = w[i - 1]
-		if prev.follow_up != w[i]:
-			assert_int(int((w[i] as EnemyAttackData).kind)).is_not_equal(int(prev.kind))
+		if prev.follow_up != w[i]:  # 같은 꼴 연달아 아님 — 뛰어들기·솟기(leap)는 내려치기와 다른 수로 본다 (그림자가 따라와 내 자리에 떨어짐)
+			assert_int(_shape(w[i] as EnemyAttackData)).override_failure_message("%s same shape twice" % label).is_not_equal(_shape(prev))
+
+
+static func _shape(a: EnemyAttackData) -> int:
+	return int(a.kind) * 10 + (1 + int(a.leap_style) if a.leap else 0)
 
 
 ## 한산 3물결 중간 우두머리 무리 (돌격·조총 3연사·북잡이): 네 영웅 (3물결까지 성장한 사본) 모두 이기고, 셋 다 잡는 데
