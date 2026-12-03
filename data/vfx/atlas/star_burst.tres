@@ -1,8 +1,0 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3 uid="uid://bf8olqglcldtk"]
-
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_parts_atlas.png" id="t_atlas"]
-
-[resource]
-atlas = ExtResource("t_atlas")
-region = Rect2(4, 4, 512, 512)
-filter_clip = true
