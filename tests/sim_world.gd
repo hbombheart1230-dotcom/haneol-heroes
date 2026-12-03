@@ -42,6 +42,9 @@ static func tick_shots(s: BossSim, list: Array) -> void:
 ## 적·예고·화살 한 틱. 받은 피해를 공격 종류별로 센다.
 static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 	var player := s.player
+	for d in s.suite.get_tree().get_nodes_in_group(TickDelay.GROUP):  # '몇 초 뒤 한 번' (순신 겹물결·만주 벽꽝 묶음 — 게임은 물리 틱, sim_parity #2·#5)
+		if is_instance_valid(d) and not d.is_queued_for_deletion():
+			(d as TickDelay).tick(BossSim.DT)
 	for c in s.spawner.get_children():
 		if c.is_queued_for_deletion():  # 손으로 굴리는 동안은 프레임이 끝나지 않아 지운 노드가 남아 있다
 			continue
@@ -71,6 +74,8 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 		if is_instance_valid(e) and not e.health.is_dead() \
 				and e.global_position.distance_to(player.global_position) <= BossSim.SENSOR + body_r(e):
 			touch = maxi(touch, ContactRule.damage(e))  # 게임과 같은 접촉 규칙 (대장은 공격 중에만)
+	if s.dash_frame and not OLD:
+		touch = 0  # 게임: 내닫는 틀은 마지막 틀까지 접촉 0 (영웅 틱 뒤에 재서 마지막 틀을 놓쳤다, sim_parity #7)
 	var hp := player.health.current
 	player.apply_contact_damage(0.0, touch)
 	if player.health.current < hp:

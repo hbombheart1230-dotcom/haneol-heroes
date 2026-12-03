@@ -47,6 +47,7 @@ func run_horde(bot: HordeBot, limit: float = 60.0) -> Dictionary:
 			else:
 				_walk_to(near, 70.0)
 		var struck_before := _struck()
+		dash_frame = player.is_dashing()  # 마지막 내닫기 틀도 접촉 무적 (게임 player.gd와 같게, sim_parity #7)
 		player._physics_process(DT)
 		res["strikes"] += maxi(_struck() - struck_before, 0)
 		caster.tick(DT, _t)

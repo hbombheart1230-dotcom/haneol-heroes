@@ -13,7 +13,7 @@ static func wall_slam(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		return
 	var from := p.global_position
 	var want := d.push_distance
-	p.get_tree().create_timer(d.pull_time + 0.05, false).timeout.connect(func() -> void:
+	TickDelay.after(p, d.pull_time + 0.05, func() -> void:  # 물리 틱으로 (SceneTree 타이머는 시뮬에서 안 돎, sim_parity #5)
 		if not is_instance_valid(p) or p.is_dead():
 			return
 		if p.global_position.distance_to(from) < want * 0.6:  # 벽에 막혀 덜 밀림
