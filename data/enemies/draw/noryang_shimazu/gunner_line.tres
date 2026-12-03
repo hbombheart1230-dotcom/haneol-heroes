@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="2_gunner"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"shout"
+trigger_range = 600.0
+windup = 0.9
+radius = 0.0
+bypass_cap = true
+damage = 0
+cooldown = 4.0
+recovery = 0.4
+spawn_on_strike = ExtResource("2_gunner")
+spawn_cap = 3
+spawn_count = 3
+spawn_gap = 150.0
+draw_name = "철포대 줄 세우기"
+draw_tags = PackedStringArray("summon")

@@ -32,6 +32,12 @@ static func draw(e: Enemy) -> void:
 		e.draw_colored_polygon(PackedVector2Array([Vector2(2, -r * 2.6), Vector2(r * 1.6, -r * 2.2), Vector2(2, -r * 1.7)]), Ink.SEAL)
 		return
 	match id:
+		&"noryang_burning_plank":  # 불붙은 널판 (노량 시마즈 막기): 붓 획 그림 둘 + 번진 불씨 둘 (빨강 아님 — 붉은 인주는 예고 전용)
+			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.35)
+			_brush(e, InkPaint.STREAK, Vector2(-r * 1.0, -r * 0.1), Vector2(r * 1.0, -r * 0.95), r * 0.55, wood)
+			_brush(e, InkPaint.STREAK, Vector2(r * 1.0, r * 0.35), Vector2(-r * 0.9, -r * 0.15), r * 0.5, wood)
+			_brush(e, InkPaint.WASH, Vector2(r * 0.15, -r * 1.05), Vector2(r * 0.6, -r * 1.05), r * 0.45, Color(1.0, 0.62, 0.25, 0.85))
+			_brush(e, InkPaint.WASH, Vector2(-r * 0.6, -r * 0.4), Vector2(-r * 0.25, -r * 0.4), r * 0.35, Color(1.0, 0.72, 0.35, 0.75))
 		&"archer":
 			Ink.blob(e, Vector2(0, -r * 0.3), r * 0.85, body, seed, 0.2, 1.1)
 			var bow := Vector2(0, -r * 0.4) + to_target * r * 0.9
@@ -104,3 +110,11 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리
 			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0)
+
+
+## 붓 그림 한 장을 a→b로 늘여 그린다 (기본 도형 대신, 불붙은 널판).
+static func _brush(e: Enemy, tex: Texture2D, a: Vector2, b: Vector2, thick: float, c: Color) -> void:
+	var d := b - a
+	e.draw_set_transform(a, d.angle(), Vector2.ONE)
+	e.draw_texture_rect(tex, Rect2(0.0, -thick * 0.5, d.length(), thick), false, c)
+	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
