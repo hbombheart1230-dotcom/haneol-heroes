@@ -336,7 +336,6 @@ static func line(name: String, r: Dictionary) -> String:
 		r["phase"], r["max_minions"], str(r["by"]), str(r["gaps"].slice(0, 12))]
 
 
-## 무리 가운데 아직 살아 있는 다음 우두머리 (없으면 null).
 ## 쫓을 상대: 혼자 싸우면 boss. 무리면 살아 있는 우두머리 중 가장 가까운 하나 — 사람은 눈앞의 적을 친다.
 ## 예전엔 무리 차례(이끄는 우두머리 → 명궁 → …)대로만 쫓고 그 하나가 닿을 때만 쳐서, 물러나며 쏘는 명궁을 판 끝까지 쫓다가
 ## 곁의 뿔나팔·무당은 안 치고 120초에 끊겼다 (경복궁·만주 셋, 탐침 probe/trio-trace 2026-12-03). 지금 상대보다 0.75배 넘게 가까울 때만 바꿔 흔들리지 않게.
@@ -356,6 +355,7 @@ func _pick_aim() -> Enemy:
 const AIM_SWITCH := 0.75
 
 
+## 무리 가운데 아직 살아 있는 다음 우두머리 (없으면 null).
 func _next_alive() -> Enemy:
 	for e in group:
 		if is_instance_valid(e) and not (e as Enemy).health.is_dead():
