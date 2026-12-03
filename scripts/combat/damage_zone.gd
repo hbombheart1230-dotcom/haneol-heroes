@@ -19,6 +19,15 @@ var _age: float = 0.0
 var _next: float = 0.0
 
 
+## 영웅이 남긴 머무는 영역 무리 (기술 counter_tags "linger"만, 노량 무쇠 무사 '소용돌이 밟기'가 읽는다).
+const GROUP := &"hero_linger_zones"
+
+
+func _ready() -> void:
+	if ctx and ctx.skill and "linger" in ctx.skill.counter_tags:
+		add_to_group(GROUP)
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
 	_next -= delta

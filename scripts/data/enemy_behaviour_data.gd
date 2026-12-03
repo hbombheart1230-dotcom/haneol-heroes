@@ -24,6 +24,18 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var keep_outside_reach: float = 0.0
 @export var keep_outside_lead: float = 0.3
 
+@export_group("노량 맞서기 (MidAnswers)")
+## 그림자 닌자 '물길 따라 던지기': 영웅이 줄 기술(counter_tags "line")을 쓰면 다음 공격 대신 이 공격 (marks PATH 띠)을 한 번.
+## line_answer_gap초에 한 번, 줄을 본 뒤 line_answer_fresh초 안일 때만.
+@export var line_answer: EnemyAttackData
+@export var line_answer_gap: float = 5.0
+@export var line_answer_fresh: float = 2.0
+## 무쇠 무사 '소용돌이 밟기': 영웅이 남긴 머무는 영역(DamageZone, counter_tags "linger") 안에 zone_stomp_after초 넘게 있으면
+## 그 자리 발 구르기 (zone_stomp, 자기 발밑 SLAM). zone_stomp_gap초에 한 번.
+@export var zone_stomp: EnemyAttackData
+@export var zone_stomp_after: float = 0.3
+@export var zone_stomp_gap: float = 4.0
+
 @export_group("방패 (정면 막기)")
 ## 0보다 크면 플레이어가 이 각도(도) 앞쪽에 있을 때 받는 피해를 front_guard_mult배로 (왜군 방패 무사).
 @export var front_guard_deg: float = 0.0

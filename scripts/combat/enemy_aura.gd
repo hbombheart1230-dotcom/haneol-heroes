@@ -18,15 +18,36 @@ static func tick(e: Enemy) -> void:
 				o.boost(a.ally_speed_mult, HOLD)
 	if a.push_return:
 		PushReturn.tick(e, a)
+	if a.dry_marks:
+		dry_around(e, a.radius)
 	if a.field_slow_mult < 1.0 and e.target is Player:
 		var p := e.target as Player
 		if not p.is_dashing() and p.global_position.distance_to(e.global_position) <= a.radius:
 			p.slow_for(HOLD, a.field_slow_mult)
 
 
+## 등불 말리기: 둘레 안 적(자신 포함)의 짝패 표식(SynergyMark "syn_*")·느려짐을 지금 말린다. 기절·얼어붙음은 그대로.
+static func dry_around(e: Enemy, radius: float) -> void:
+	if e.is_stunned() or e.is_frozen():
+		return
+	var now := SynergyMark.now()
+	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o == null or o.health.is_dead() or o.global_position.distance_to(e.global_position) > radius:
+			continue
+		for k in o.get_meta_list():
+			var s := String(k)
+			if s.begins_with("syn_") and not s.ends_with("_told") and float(o.get_meta(k)) > now:
+				o.set_meta(k, now)
+		o._slow_left = 0.0
+
+
 ## 장판 그림: 반지름 radius 먹물 얼룩 + 테두리 (장판이 있을 때만).
 static func draw(e: Enemy) -> void:
 	var a := e.data.aura if e.data else null
+	if a and a.dry_marks:  # 등불 빛: 옅은 금빛 번짐 + 붓 고리 (빨강·주황 아님, 피해·느려짐 없음)
+		InkPaint.wash(e, Vector2.ZERO, a.radius, a.light_color)
+		InkPaint.ring(e, Vector2.ZERO, a.radius, Color(a.light_color, a.light_color.a * 2.5))
 	if a == null or a.field_slow_mult >= 1.0:
 		return
 	var st := InkUiStyle.default()  # 둘레(반지름)는 그대로, 겉모습만 먹 번짐 + 붓 고리

@@ -22,3 +22,8 @@ extends Resource
 @export var push_return_windup: float = 0.8
 ## 되돌아올 졸병은 영웅이 제 공격 닿는 거리(trigger_range) + 이만큼(px) 안일 때만 (멀리 밀려 닿지 않는 찌르기는 걸지 않는다).
 @export var push_return_reach_slack: float = 60.0
+@export_group("등불 말리기 (노량 등불 무사)")
+## 켜면 둘레(빛) 안 적(자신 포함)의 짝패·상태 표식(SynergyMark "syn_*" 메타·느려짐)을 바로 말린다. 기절·얼어붙음은 그대로.
+## 짝패를 모아 '적시고 → 크게' 잇는 성장에 맞선다 (noryang_mid_moves.md). 빛은 light_color 번짐 + 붓 고리 (피해·느려짐 없음).
+@export var dry_marks: bool = false
+@export var light_color: Color = Color(0.95, 0.88, 0.62, 0.16)

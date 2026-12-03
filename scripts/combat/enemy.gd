@@ -260,6 +260,8 @@ func _physics_process(delta: float) -> void:
 		EnemyHalt.drift(self, delta)
 		return
 	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
+	if brain and brain.beh and (brain.beh.line_answer or brain.beh.zone_stomp):
+		MidAnswers.tick(self, delta)  # 노량 중간: 줄 기술 길에 띠·남는 영역에서 발 구르기
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
 		var r := attack.tick(delta, global_position, target as Player)

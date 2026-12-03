@@ -89,6 +89,7 @@ melee_hit_sfx = &"w_sword"
 heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_haeryong"]
 script = ExtResource("4_haeryong")
+counter_tags = PackedStringArray("linger")
 growth = true
 launch_px = 110.0
 id = &"haeryong"
@@ -113,6 +114,7 @@ hero_over_fx = true
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")
+counter_tags = PackedStringArray("line")
 growth = true
 id = &"pado"
 display_name = "파도격"

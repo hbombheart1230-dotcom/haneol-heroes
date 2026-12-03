@@ -35,6 +35,9 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_elite.tres" id="e_waegun_elite"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_captain.tres" id="e_waegun_captain"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_shimazu.tres" id="e_shimazu"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_ironclad.tres" id="e_ironclad"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_ninja.tres" id="e_ninja"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_lantern.tres" id="e_lantern"]
 [ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
 [ext_resource type="Resource" path="res://data/songs/v05_noryang_1598.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
@@ -72,7 +75,7 @@ first_count = 6
 max_alive = 8
 elite_last = true
 elite_when_left = 2
-elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_elite"), ExtResource("e_gunner_captain"), ExtResource("e_drummer")])
+elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_ironclad"), ExtResource("e_ninja"), ExtResource("e_lantern")])
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")
@@ -172,7 +175,7 @@ song = ExtResource("song")
 spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_gunner"), ExtResource("e_waegun_heavy")])
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
-elite = ExtResource("e_waegun_elite")
+elite = ExtResource("e_ironclad")
 boss = ExtResource("e_shimazu")
 card_art = ExtResource("p_geobukseon")
 floor_base = Color(0.490, 0.459, 0.429, 1)
