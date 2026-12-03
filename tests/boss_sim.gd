@@ -244,6 +244,13 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			res["struck"].append(rb.attack.data)
 		if int(t * 2.0) != int((t - DT) * 2.0) and OS.get_environment("HH_STALL_TRACE") == "1":  # 탐침: 0.5초마다
 			print("[stall-trace] t %.1f rb %s st %d dist %.0f trig %.0f stun %s since %.1f" % [t, rb.data.id, st, player.global_position.distance_to(rb.global_position), rb.attack.data.trigger_range if rb.attack else -1.0, rb.is_stunned(), t - last_strike])
+			var ga: EnemyAttack = rb.attack
+			if ga and ga.state == EnemyAttack.State.READY:
+				var pos := rb.global_position
+				print("[stall-why] t %.1f %s cd %.2f hold %.2f walkup %.0f start %s beat %s hush %s big %s cap %d/%d bypass %s volley %s chained %s data %s" % [t, rb.data.id, ga._cooldown, ga.hold_left, ga._walkup(),
+					str(ga.start_check.call(pos)) if ga.start_check.is_valid() else "-", str(ga.beat_hold.call()) if ga.beat_hold.is_valid() else "-",
+					str(ga.hush_hold.call()) if ga.hush_hold.is_valid() else "-", str(ga.big_defer.call()) if ga.big_defer.is_valid() else "-",
+					EnemyAttack.active_windups, ga.max_concurrent, ga.data.bypass_cap, ga.data.volley, ga._chained, ga.data.resource_path.get_file() + ":" + str(ga.data.kind)])
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
 		if rb.is_stunned():
