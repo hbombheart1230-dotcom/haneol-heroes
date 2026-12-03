@@ -121,9 +121,9 @@ static func _chains(a: EnemyAttackData) -> bool:
 
 
 static func _chase(e: Enemy, d: BossFrenzyData) -> void:
-	if d.chase_cooldown_mult == 1.0 or not e.has_meta(BossChaseDash.META):
+	if d.chase_cooldown_mult == 1.0:
 		return
-	var c := e.get_meta(BossChaseDash.META) as BossChaseDash
+	var c := MetaRef.live(e, BossChaseDash.META) as BossChaseDash
 	if c and c.data:
 		var cd := c.data.duplicate() as ChaseDashData
 		cd.cooldown *= d.chase_cooldown_mult

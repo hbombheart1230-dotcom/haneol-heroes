@@ -157,3 +157,49 @@ func test_plain_slam_without_weight_keeps_the_stamp() -> void:
 	player.global_position = Vector2(0, 200)
 	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
 	assert_object(SlamWeight.spawn(e)).is_null()
+
+
+## 풀린 추를 쥔 메타 (시험판 13 PC 디버그 'Trying to cast a freed object' 24번, 폰 SIGSEGV 후보):
+## 추가 먼저 풀려도 다음 예고·치기가 풀린 것을 바꾸지 않고, 메타는 지워진다.
+func test_weight_freed_first() -> void:
+	var e := _boss_windup()
+	SlamWeight.spawn(e)
+	var w := _weight()
+	assert_object(w).is_not_null()
+	w.free()  # 추만 먼저 (판 정리·구역 넘기기)
+	assert_bool(e.has_meta(SlamWeight.META)).is_false()  # 풀릴 때 메타를 지웠다
+	e.set_meta(SlamWeight.META, Node2D.new())  # 지우지 못하고 남은 경우도
+	var stale: Node2D = e.get_meta(SlamWeight.META)
+	stale.free()
+	assert_object(SlamWeight.held(e)).is_null()
+	assert_bool(e.has_meta(SlamWeight.META)).is_false()
+	e.set_meta(SlamWeight.META, Node2D.new())
+	(e.get_meta(SlamWeight.META) as Node2D).free()
+	SlamWeight.land(e)  # 오류 없이 넘어간다
+	e.set_meta(SlamWeight.META, Node2D.new())
+	(e.get_meta(SlamWeight.META) as Node2D).free()
+	assert_object(SlamWeight.spawn(e)).is_not_null()  # 새로 만든다
+
+
+## 주인이 먼저 풀림 (죽어 사라짐): 추는 조용히 사라지고 풀릴 때 주인을 건드리지 않는다.
+func test_owner_freed_first() -> void:
+	var e := _boss_windup()
+	SlamWeight.spawn(e)
+	var w := _weight()
+	e.free()
+	w._process(0.016)
+	assert_float(w._gone).is_greater_equal(0.0)
+	SlamWeight.land(e)  # 풀린 주인으로 불려도 넘어간다
+	w.free()
+
+
+## 같은 규칙의 다른 메타 노드 (MetaRef): 풀린 것은 null + 메타 지움.
+func test_meta_ref_live() -> void:
+	var holder: Node2D = auto_free(Node2D.new())
+	var n := Node2D.new()
+	holder.set_meta(&"x", n)
+	assert_object(MetaRef.live(holder, &"x")).is_same(n)
+	n.free()
+	assert_object(MetaRef.live(holder, &"x")).is_null()
+	assert_bool(holder.has_meta(&"x")).is_false()
+	assert_object(MetaRef.live(null, &"x")).is_null()

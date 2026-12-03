@@ -28,8 +28,8 @@ static func spawn(e: Enemy) -> SlamWeight:
 	var sp := e.get_parent()
 	if sp == null:
 		return null
-	var old := e.get_meta(META) as SlamWeight if e.has_meta(META) else null
-	if is_instance_valid(old) and old.landed < 0.0:
+	var old := held(e)
+	if old and old.landed < 0.0:
 		old.queue_free()  # 앞 예고가 남긴 것 (끊김 처리 전 다시 예고)
 	var w := SlamWeight.new()
 	w.enemy = e
@@ -45,13 +45,21 @@ static func spawn(e: Enemy) -> SlamWeight:
 
 
 ## 치는 순간 (EnemyActions.on_attack_result): 쿵.
-static func land(e: Enemy) -> void:
-	if e == null or not e.has_meta(META):
+static func land(o: Variant) -> void:  # 형 없음: 풀린 주인으로 불려도 인자 형 검사에서 멈추지 않게 (Object 형도 풀린 것은 거절)
+	if not is_instance_valid(o) or not o is Enemy:
 		return
-	var w := e.get_meta(META) as SlamWeight
-	e.remove_meta(META)
-	if is_instance_valid(w) and w.landed < 0.0:
+	var e := o as Enemy
+	var w := held(e)
+	if e.has_meta(META):
+		e.remove_meta(META)
+	if w and w.landed < 0.0:
 		w._land()
+
+
+## 적이 쥔 추 (없거나 이미 풀렸으면 null, 풀린 것은 메타에서 지운다). 풀린 것을 `as`로 바꾸면 오류·폰에서 멈춤 (시험판 13, 메인 12-03):
+## MetaRef.live가 먼저 거른다.
+static func held(e: Enemy) -> SlamWeight:
+	return MetaRef.live(e, META) as SlamWeight
 
 
 func _ready() -> void:
@@ -59,6 +67,14 @@ func _ready() -> void:
 	_top.z_index = data.top_z
 	_top.draw.connect(_draw_top)
 	add_child(_top)
+
+
+## 풀릴 때: 주인이 아직 이 추를 쥐고 있으면 메타를 지운다 (주인이 먼저 풀렸으면 건드리지 않음).
+func _exit_tree() -> void:
+	if is_instance_valid(enemy) and enemy.has_meta(META):
+		var v: Variant = enemy.get_meta(META)
+		if not is_instance_valid(v) or v == self:
+			enemy.remove_meta(META)
 
 
 func _land() -> void:
