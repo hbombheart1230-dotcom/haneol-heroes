@@ -36,12 +36,13 @@ static func rise_later(sp: EnemySpawner, d: EnemyData, at: Vector2, elite: bool,
 		rise(sp, d, at, elite, w)
 		return
 	sp._warnings += 1
-	sp.get_tree().create_timer(delay, false).timeout.connect(func() -> void:
-		if not is_instance_valid(sp):
-			return
+	var wait := RiseDelay.new()  # 물리 틱으로 세는 기다림 (SceneTree 타이머는 판 시각을 손으로 굴리는 시뮬에서 안 돌아 물결이 안 끝났다, 12-03)
+	wait.time = delay
+	wait.done = func() -> void:
 		sp._warnings = maxi(sp._warnings - 1, 0)
 		if sp.active:
-			rise(sp, d, at, elite, w))
+			rise(sp, d, at, elite, w)
+	sp.add_child(wait)
 
 
 ## 적 하나를 솟게 한다 (시험·다른 길에서도). 솟는 동안 Enemy._physics_process가 tick_rise에서 멈춘다
@@ -97,6 +98,21 @@ static func walk_in_point(sp: EnemySpawner, center: Vector2, w: WaveData, ws: Wa
 		if half.x >= INF or absf(off.x) > half.x or absf(off.y) > half.y:
 			return p
 	return Vector2.INF  # 어디도 화면 밖이 아님: 부르는 쪽이 예고 뒤 등장으로
+
+
+## rise_later의 기다림: time초 뒤 done 한 번 (그림 없음). 생성기 아래 노드라 생성기가 사라지면 함께 사라진다.
+class RiseDelay extends Node:
+	var time := 0.0
+	var done: Callable
+	var _t := 0.0
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		if _t >= time:
+			set_physics_process(false)
+			if done.is_valid():
+				done.call()
+			queue_free()
 
 
 ## 솟는 자리 먹 번짐 (몸 밑, 솟는 동안 퍼졌다가 옅어짐). 그림 한 장.
