@@ -166,6 +166,11 @@ func is_staggered() -> bool:
 	return stagger_left > 0.0
 
 
+## 그림이 아직 반응 중 (넘어짐·맞는 동작·눌림·젖힘): 매 걸음 다시 골라야 한다.
+func is_moving() -> bool:
+	return down_left > 0.0 or anim_left > 0.0 or _age < maxf(data.squash_time, lean_time())
+
+
 func shows_hit_anim() -> bool:
 	return anim_left > 0.0
 
