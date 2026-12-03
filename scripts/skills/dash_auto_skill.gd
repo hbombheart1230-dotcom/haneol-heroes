@@ -144,7 +144,7 @@ static func ahead(p: Player, list: Array, range_px: float, cone_deg: float) -> E
 			continue
 		var off := en.global_position - p.global_position
 		var d := off.length()
-		if d <= best_d and (d < 1.0 or absf(dir.angle_to(off)) <= half):
+		if d <= best_d and (cone_deg >= 360.0 or d < 1.0 or absf(dir.angle_to(off)) <= half):  # 360 = 어느 쪽이든 (바로 뒤 π는 float32라 half보다 살짝 큼)
 			best_d = d
 			best = en
 	return best
