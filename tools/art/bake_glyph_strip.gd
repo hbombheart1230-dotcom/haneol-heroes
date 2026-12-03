@@ -34,6 +34,13 @@ func _run() -> void:
 	for k in 4:
 		await process_frame
 	await RenderingServer.frame_post_draw
-	sv.get_texture().get_image().save_png(out)
+	var img := sv.get_texture().get_image()
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():  # 투명 바탕에 그리면 반투명 가장자리 rgb = 알파(곱해진 색) → 흰색으로 되돌림 (게임은 곧은 알파로 씀, 검토)
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0:
+				img.set_pixel(x, y, Color(1, 1, 1, c.a))
+	img.save_png(out)
 	print("GLYPH strip %s cell %d cols %d rows %d" % [out, cell, COLS, rows])
 	quit()
