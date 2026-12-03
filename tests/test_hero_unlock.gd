@@ -9,7 +9,7 @@ var _saved := []
 
 func before_test() -> void:
 	_saved = [GameSettings.heroes_all_open, GameSettings.hero_unlock_seen, GameSettings.hero_cleared,
-		GameSettings.level_cleared, GameSettings.hero_id]
+		GameSettings.level_cleared, GameSettings.hero_id, GameSettings.hero_unlock_pending]
 	GameSettings.heroes_all_open = false
 	GameSettings.hero_unlock_seen = PackedStringArray()
 	GameSettings.hero_cleared = {}
@@ -27,6 +27,7 @@ func after_test() -> void:
 	GameSettings.hero_cleared = _saved[2]
 	GameSettings.level_cleared = _saved[3]
 	GameSettings.hero_id = _saved[4]
+	GameSettings.hero_unlock_pending = _saved[5]
 	HeroUnlock.rules_override = null
 
 
