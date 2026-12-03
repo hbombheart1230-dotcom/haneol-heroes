@@ -2,10 +2,17 @@ class_name HeroSelect
 extends Control
 ## 판 시작 전 영웅 고르기 (하데스 참고): 옻칠 판에 영웅 전신 일러스트 카드 2×2.
 ## 카드 위에서 눌렀다 같은 카드에서 떼면 선택. 아직 못 쓰는 영웅(playable = false)은 "준비 중".
+## 순서대로 열기 (HeroUnlock): 잠긴 영웅은 먹 실루엣 + 여는 조건 한 줄, 새로 열린 영웅은 처음 한 번 실루엣에서 색이 차오른다.
 
 signal picked(hero: HeroData)
 
 var heroes: Array[HeroData] = []
+## 잠긴 영웅 id → 카드 한 줄 ("순신으로 한산도를 깨면 열립니다"). 비면 다 열림.
+var locks: Dictionary = {}
+## 열림 연출 중인 영웅 id (&"" = 없음)와 진행 초. 연출 중에는 고르지 않는다.
+var reveal_id: StringName = &""
+var _reveal_t: float = 0.0
+const UNLOCK := preload("res://data/progression/hero_unlock_order.tres")
 ## 고를 수 없는 카드를 누르면 잠깐 띄우는 안내.
 var notice: String = ""
 var _notice_left: float = 0.0
@@ -24,8 +31,11 @@ func _ready() -> void:
 	hide()
 
 
-func open(list: Array[HeroData]) -> void:
+func open(list: Array[HeroData], p_locks: Dictionary = {}, p_reveal: StringName = &"") -> void:
 	heroes = list
+	locks = p_locks
+	reveal_id = p_reveal
+	_reveal_t = 0.0
 	_press_index = -1
 	_press_slot = -1
 	_pick_slot = -1
@@ -37,6 +47,16 @@ func open(list: Array[HeroData]) -> void:
 
 func is_open() -> bool:
 	return visible
+
+
+## 고를 수 있는 영웅 (준비 중도 잠김도 아님).
+func usable(h: HeroData) -> bool:
+	return h.playable and not locks.has(String(h.id))
+
+
+## 열림 연출 진행 0~1 (연출이 없으면 -1).
+func reveal_progress() -> float:
+	return clampf(_reveal_t / maxf(UNLOCK.reveal_time, 0.001), 0.0, 1.0) if reveal_id != &"" else -1.0
 
 
 func _vp() -> Vector2:
@@ -64,13 +84,13 @@ func slot_at(pos: Vector2) -> int:
 
 ## 터치 처리 (테스트에서 직접 부른다). 고르면 true.
 func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
-	if not visible or _pick_slot >= 0:
+	if not visible or _pick_slot >= 0 or (reveal_id != &"" and reveal_progress() < 1.0):
 		return false
 	if pressed:
 		_press_index = index
 		_press_slot = slot_at(pos)
-		if _press_slot >= 0:  # 카드를 누르면 그 영웅의 무기 소리 (준비 중 영웅은 단추 소리)
-			_sound(touch_sound_of(heroes[_press_slot]))
+		if _press_slot >= 0:  # 카드를 누르면 그 영웅의 무기 소리 (준비 중·잠긴 영웅은 단추 소리)
+			_sound(touch_sound_of(heroes[_press_slot]) if usable(heroes[_press_slot]) else FEEL.touch_sound)
 		return false
 	if index != _press_index:
 		return false
@@ -83,6 +103,10 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	var h := heroes[slot]
 	if not h.playable:
 		notice = "%s · 준비 중" % h.display_name
+		_notice_left = 1.6
+		return false
+	if locks.has(String(h.id)):
+		notice = String(locks[String(h.id)])
 		_notice_left = 1.6
 		return false
 	for k in FEEL.pick_sounds:  # 기운 터지는 소리 (징 + 큰 국악 소리)
@@ -113,6 +137,8 @@ func _process(delta: float) -> void:
 	if visible:
 		_t += delta
 		_notice_left = maxf(_notice_left - delta, 0.0)
+		if reveal_id != &"":
+			_reveal_t += delta
 		if _pick_slot >= 0:
 			_pick_time += delta
 			if _pick_time >= FEEL.pick_time:
@@ -138,6 +164,12 @@ func _draw() -> void:
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 52), vp.x * 0.3)
 	for i in heroes.size():
 		_draw_card(i)
+	var rp := reveal_progress()
+	if rp >= 0.0 and rp < 1.0:  # 새로 열린 영웅: 고르는 연출의 기운이 그 카드에서 한 번 터진다
+		for i in heroes.size():
+			if heroes[i].id == reveal_id:
+				var rr := slot_rect(i)
+				HeroSelectFx.draw_burst(self, rr.get_center(), rr.size.x * FEEL.burst_reach, heroes[i].select_aura, rp, FEEL.burst_count)
 	var pp := pick_progress()
 	if pp >= 0.0:
 		var h := heroes[_pick_slot]
@@ -156,11 +188,13 @@ func _draw_card(i: int) -> void:
 	var h := heroes[i]
 	var r := slot_rect(i)
 	var pressed := _press_slot == i
-	UiStyle.panel(self, r, UiStyle.LACQUER_RED if pressed else UiStyle.LACQUER, UiStyle.GOLD if h.playable else UiStyle.GOLD_DIM)
+	var open := usable(h)
+	var lit := _lit(h)  # 0 = 먹 실루엣, 1 = 제 색 (열림 연출 중이면 그 사이)
+	UiStyle.panel(self, r, UiStyle.LACQUER_RED if pressed else UiStyle.LACQUER, UiStyle.GOLD if open else UiStyle.GOLD_DIM)
 	draw_rect(Rect2(r.position + Vector2(8, 8), Vector2(r.size.x - 16, 6)), h.body_color)
 	var pp := pick_progress()
 	var chosen := pp >= 0.0 and i == _pick_slot
-	if h.playable:
+	if open and lit >= 1.0:
 		HeroSelectFx.draw_aura(self, r, h.select_aura, _t + float(i) * 1.7, 1.0, FEEL)
 	if h.card_art:
 		var inner := r.grow(-14.0)
@@ -168,22 +202,36 @@ func _draw_card(i: int) -> void:
 		var art := h.select_art if (chosen and h.select_art and pp > 0.5) else h.card_art  # 고른 뒤 그림 (채워진 영웅만)
 		var tex_size := art.get_size()
 		var k := minf(inner.size.x / tex_size.x, inner.size.y / tex_size.y)
-		var grow := HeroSelectFx.breath_scale(_t, float(i), FEEL) if h.playable else 1.0
+		var grow := HeroSelectFx.breath_scale(_t, float(i), FEEL) if open else 1.0
 		if chosen:
 			grow *= lerpf(1.0, FEEL.zoom, smoothstep(0.0, 0.55, pp))  # 앞으로 다가온다
 		var draw_size := tex_size * k * grow
-		var at := Vector2(inner.get_center().x - draw_size.x * 0.5, inner.end.y - draw_size.y + (3.0 * sin(_t * 1.6 + i) if h.playable else 0.0))
+		var at := Vector2(inner.get_center().x - draw_size.x * 0.5, inner.end.y - draw_size.y + (3.0 * sin(_t * 1.6 + i) if open else 0.0))
 		var dim := 1.0 - (FEEL.others_dim * smoothstep(0.0, 0.4, pp) if pp >= 0.0 and not chosen else 0.0)
 		var tint := Color(dim, dim, dim) if h.playable else Color(0.35, 0.33, 0.33)
+		if h.playable and lit < 1.0:  # 잠김: 같은 그림을 먹빛으로 (새 그림 없이 색만)
+			var k0 := UNLOCK.silhouette
+			tint = Color(dim, dim, dim).lerp(Color(k0, k0 * 0.95, k0 * 0.9), 1.0 - lit)
 		draw_texture_rect(art, Rect2(at, draw_size), false, tint)
 	if chosen:
 		HeroSelectFx.draw_aura(self, r, h.select_aura, _t * 2.0, 1.0, FEEL)
 	var name_y := r.end.y - 44.0
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, name_y), h.display_name, 46,
-		UiStyle.GOLD if h.playable else UiStyle.GOLD_DIM, r.size.x)
+		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
 	var tag := h.tagline.split("\n")[0] if h.playable else "준비 중"
+	if locks.has(String(h.id)):
+		tag = String(locks[String(h.id)])
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, name_y + 30), tag, 20, Color(UiStyle.PAPER, 0.85),
 		r.size.x, Color(0, 0, 0, 0.6), 4)
+
+
+## 카드 밝기: 잠김 0, 열림 1, 열림 연출 중이면 차오름.
+func _lit(h: HeroData) -> float:
+	if locks.has(String(h.id)):
+		return 0.0
+	if h.id == reveal_id:
+		return smoothstep(0.15, 1.0, reveal_progress())
+	return 1.0
 
 
 ## 효과음 (Feedback이 없으면 조용히: 시험). 버스 SFX라 설정의 효과음 크기를 따른다.
