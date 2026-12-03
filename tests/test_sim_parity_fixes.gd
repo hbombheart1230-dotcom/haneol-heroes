@@ -18,7 +18,7 @@ func test_sim_hero_has_sheet_contact() -> void:
 	var bite := sim.player.hero.blade_bite
 	if bite and bite.enabled:
 		var d := AttackTiming.melee_delay_for(sim.atk)
-		assert_float(d).override_failure_message("칼 닿는 시각 %.3f" % d).is_less(bite.contact_max)
+		assert_float(d).override_failure_message("칼 닿는 시각 %.3f (접점 없이 시트로 재면 0.15)" % d).is_less(0.14)
 	sim.free_all()
 
 
@@ -37,3 +37,14 @@ func test_no_contact_on_dash_frame() -> void:
 	SimWorld.tick_world(sim, [e], {"by": {}})
 	assert_int(sim.player.health.current).override_failure_message("내닫지 않으면 맞음").is_less(hp)
 	sim.free_all()
+
+
+## #7 차례: 내닫는 중인지는 영웅 틱 **전에** 잰다 (뒤에 재면 마지막 틀이 거짓 — 고친 버그). 모든 손 루프.
+func test_dash_frame_sampled_before_player_tick() -> void:
+	for path in ["res://tests/boss_sim.gd", "res://tests/stage_sim.gd", "res://tests/horde_sim.gd", "res://tests/test_lane_flanks_sim.gd"]:
+		var src := FileAccess.get_file_as_string(path)
+		var tick := src.find("player._physics_process(DT)")
+		var mark := src.rfind("dash_frame = ", tick)
+		assert_bool(tick > 0 and mark > 0 and mark < tick).override_failure_message(path).is_true()
+		assert_bool(src.substr(mark, tick - mark).count("
+") <= 1).override_failure_message("%s: 영웅 틱 바로 앞에서" % path).is_true()

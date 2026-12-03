@@ -14,10 +14,10 @@ var _t := 0.0
 
 ## parent 아래에 붙여 time초 뒤 fn을 한 번 부른다. parent가 트리 밖이면 아무것도 안 하고 null.
 static func after(parent: Node, time_sec: float, fn: Callable) -> TickDelay:
-	if parent == null or not parent.is_inside_tree():
+	if parent == null or not is_instance_valid(parent) or not parent.is_inside_tree():
 		return null
 	var d := TickDelay.new()
-	d.time = time_sec
+	d.time = maxf(time_sec, 0.0001)  # 0초도 다음 틱에 한 번 (create_timer(0)처럼)
 	d.done = fn
 	d.add_to_group(GROUP)
 	parent.add_child(d)
