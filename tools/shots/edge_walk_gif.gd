@@ -5,7 +5,8 @@ extends SceneTree
 ## godot --path . --resolution 720x1280 --fixed-fps 15 -s res://tools/shots/edge_walk_gif.gd -- <출력 폴더>
 
 const STEP := 1.0 / 15.0
-## (시작 자리, [(목표, 초)...]): 목표를 향해 걷는다 (걸음 입력, 손가락 대신 set_move_input).
+## (시작 자리, [(목표, 초)...]): 목표를 향해 걷는다 (엄지 끌기 — 걸음 입력은 TouchController가 틀마다 덮어쓴다).
+const STICK := Vector2(360, 1000)
 const START := Vector2(560, -560)
 const LEGS := [[Vector2(820, -560), 0.9], [Vector2(820, -120), 1.6], [Vector2(560, -120), 1.0], [Vector2(869, -32), 1.2],
 	[Vector2(872, 724), 3.2]]
@@ -53,12 +54,16 @@ func _run() -> void:
 	var now := 0.0
 	var n := 0
 	var seg_end := 0.0
+	var finger := STICK
+	_touch(STICK, true)
 	for leg in LEGS:
 		seg_end += leg[1]
 		var goal: Vector2 = leg[0]
 		while now < seg_end:
 			var to := goal - player.global_position
-			player.set_move_input(to.normalized() if to.length() > 12.0 else Vector2.ZERO)
+			var want := STICK + (to.normalized() * 110.0 if to.length() > 12.0 else Vector2.ZERO)
+			finger = finger.move_toward(want, 45.0)  # 한 틀에 45px 넘게 밀면 튕기기 내닫기로 읽힌다
+			_drag(finger)
 			await process_frame
 			now += STEP
 			await RenderingServer.frame_post_draw
@@ -69,5 +74,21 @@ func _run() -> void:
 			n += 1
 		print("[edge-walk] leg to %s ends at %s" % [goal, player.global_position])
 	FileAccess.open(args[0] + "/times.txt", FileAccess.WRITE).store_string("\n".join(times))
+	_touch(finger, false)
 	print("[edge-walk] frames %d" % n)
 	quit()
+
+
+func _touch(at: Vector2, is_down: bool) -> void:
+	var ev := InputEventScreenTouch.new()
+	ev.index = 0
+	ev.position = at
+	ev.pressed = is_down
+	root.push_input(ev, true)
+
+
+func _drag(at: Vector2) -> void:
+	var ev := InputEventScreenDrag.new()
+	ev.index = 0
+	ev.position = at
+	root.push_input(ev, true)
