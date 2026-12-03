@@ -4,7 +4,7 @@
 구운 그림(assets/sprites/<id>, tools/bake/jobs/<id>.json)이 있으면 그 그림을 쓴다.
 우두머리(data/enemies/myeongnyang_kurushima.tres)는 만들지 않는다.
 
-쓰기: python tools/stages/make_myeongnyang_enemies.py [--force]
+쓰기: python tools/stages/make_myeongnyang_enemies.py [--force] [<id> ...]   (id를 적으면 그것만)
   --force 는 있는 파일을 본에서 다시 덮는다: 그 파일에 따로 얹은 공격·행동은 사라진다.
 """
 import io
@@ -52,8 +52,13 @@ def make(new, base, name, model):
 
 if __name__ == "__main__":
     force = "--force" in sys.argv[1:]
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    unknown = set(only) - {row[0] for row in ENEMIES}
+    assert not unknown, "모르는 id: %s" % ", ".join(sorted(unknown))
     made = 0
     for row in ENEMIES:
+        if only and row[0] not in only:
+            continue
         # 이미 있는 파일은 손으로 얹은 것(중간 우두머리의 공격·행동)이 있을 수 있어 덮지 않는다
         if os.path.exists("data/enemies/%s.tres" % row[0]) and not force:
             print("건너뜀 (이미 있음, 덮으려면 --force):", row[0])
