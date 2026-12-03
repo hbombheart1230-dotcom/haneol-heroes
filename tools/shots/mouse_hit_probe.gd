@@ -7,10 +7,11 @@ extends SceneTree
 ## 끝에 "MOUSE_HIT ..." 줄들: 예고 시작·맞음 시각, 그때 들쥐↔영웅 거리, 맞는 원 중심↔영웅 거리, 피해·까닭.
 
 const MOUSE := "res://data/enemies/cc_mouse.tres"
-const CROP := Vector2i(360, 420)
+const CROP := Vector2i(520, 420)
 
 var _main: Node
 var _overlay: Overlay
+var _focus := Vector2.ZERO
 
 
 class Overlay extends Node2D:
@@ -85,6 +86,7 @@ func _run() -> void:
 	while Time.get_ticks_msec() - t0 < 8000 and is_instance_valid(mouse):
 		player.global_position = spot
 		player.set_move_input(Vector2.ZERO)
+		_focus = (player.global_position + mouse.global_position) * 0.5 + Vector2(0, -40)
 		await RenderingServer.frame_post_draw
 		var now := (Time.get_ticks_msec() - t0) / 1000.0
 		var a := mouse.attack
@@ -111,7 +113,10 @@ func _run() -> void:
 
 func _grab() -> Image:
 	var img := root.get_texture().get_image()
-	var c := (img.get_size() / 2 - CROP / 2).clamp(Vector2i.ZERO, img.get_size() - CROP)
+	var px := Vector2(img.get_size()) / root.get_visible_rect().size
+	var mid := _focus
+	var scr := (root.get_canvas_transform() * mid) * px  # 영웅과 들쥐 사이를 가운데로
+	var c := (Vector2i(scr) - CROP / 2).clamp(Vector2i.ZERO, img.get_size() - CROP)
 	var r := img.get_region(Rect2i(c, CROP))
 	r.convert(Image.FORMAT_RGBA8)
 	return r
