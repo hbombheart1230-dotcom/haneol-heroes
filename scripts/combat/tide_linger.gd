@@ -32,9 +32,10 @@ static func spawn(parent: Node, m: BossMark) -> TideLinger:
 	return t
 
 
-func contains(p: Vector2) -> bool:
+## margin: 몸 반지름만큼 넓혀 본다 (몸이 반쯤 걸쳐도 물살 안).
+func contains(p: Vector2, margin: float = 0.0) -> bool:
 	var off := p - global_position
-	return absf(off.dot(dir)) <= length * 0.5 and absf(off.dot(dir.orthogonal())) <= width * 0.5
+	return absf(off.dot(dir)) <= length * 0.5 + margin and absf(off.dot(dir.orthogonal())) <= width * 0.5 + margin
 
 
 func _physics_process(delta: float) -> void:
@@ -42,7 +43,7 @@ func _physics_process(delta: float) -> void:
 	if left <= 0.0:
 		queue_free()
 		return
-	if reel_time > 0.0 and is_instance_valid(source) and contains(source.global_position):
+	if reel_time > 0.0 and is_instance_valid(source) and contains(source.global_position, source.body_radius * 0.5):
 		reeled = BossReel.reel(source, reel_time)
 		queue_free()
 		return

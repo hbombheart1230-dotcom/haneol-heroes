@@ -52,7 +52,7 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 			if dv:
 				dv.tick(BossSim.DT)
 			key = ("boss_" if e == s.boss else "minion_") + str(kind)
-		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime:  # 함께 터질 표시·세운 것 수명도 판 틱으로
+		elif c is SpawnWarning or c is BossStaging or c is BossMark or c is Lifetime or c is TideLinger:  # 함께 터질 표시·세운 것 수명도 판 틱으로
 			c._physics_process(BossSim.DT)
 		elif c is EnemyArrow:
 			if (c as EnemyArrow).step(BossSim.DT):

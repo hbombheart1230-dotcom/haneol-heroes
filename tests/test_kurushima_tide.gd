@@ -106,3 +106,27 @@ func test_reel_skips_dead_boss() -> void:
 	var e: Enemy = r[0]
 	e.health.kill()
 	assert_bool(BossReel.reel(e, 1.0)).is_false()
+
+
+func test_reel_waits_out_the_phase_change() -> void:
+	var r := DrawRig.make(self, BOSS, ANY, 300.0)
+	var e: Enemy = r[0]
+	e.phase_invuln = 1.0
+	assert_bool(BossReel.reel(e, 1.0)).is_false()
+	e.phase_invuln = 0.0
+	assert_bool(BossReel.reel(e, 1.0)).is_true()
+
+
+func test_flag_broken_after_the_boss_is_gone_is_quiet() -> void:
+	var r := DrawRig.make(self, BOSS, ANY, 300.0)
+	var e: Enemy = r[0]
+	var sp: EnemySpawner = r[2]
+	var flag_atk: EnemyAttackData = (load(BOSS) as EnemyData).boss_feel.extra_phase.patterns.filter(
+		func(a: EnemyAttackData) -> bool: return a.spawn_on_strike != null)[0]
+	e.attack.begin_windup(e.global_position, r[1])
+	EnemyActions.plant(e, flag_atk)
+	var flag: Enemy = sp.get_children().filter(func(c: Node) -> bool: return c is Enemy and (c as Enemy).data.id == &"kurushima_flag")[0]
+	sp.remove_child(e)
+	e.free()
+	flag.health.kill()  # 오류 없이 지나간다
+	assert_bool(flag.health.is_dead()).is_true()
