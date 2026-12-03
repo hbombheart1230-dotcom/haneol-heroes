@@ -249,7 +249,7 @@ func _bolt_piece(from: Vector2, to: Vector2, h: float, col: Color, ink: Color, f
 
 ## 줄기 가운데(y 0)에 걸친 높이 hh 사각형, sg < 0이면 그림만 위아래 뒤집음 (InkBatch.stamp: 음수 크기는 자리 그대로, 검토).
 static func _flip_rect(x: float, w: float, hh: float, sg: float) -> Rect2:
-	return Rect2(x, -hh * 0.5, w, hh) if sg >= 0.0 else Rect2(x, hh * 0.5, w, -hh)
+	return Rect2(x, -hh * 0.5, w, hh if sg >= 0.0 else -hh)
 
 
 ## 먹 방울 하나 (원 대신). seed로 돌려 같은 모양이 줄지어 보이지 않게.
