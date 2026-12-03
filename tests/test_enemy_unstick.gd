@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const MOUSE := "res://data/enemies/cc_mouse.tres"
 const BOSS := "res://data/enemies/waegun_commander.tres"
+const MID_BOSS := "res://data/enemies/cc_hopper_captain.tres"
 
 var sp: EnemySpawner
 var player: Player
@@ -78,3 +79,23 @@ func test_boss_is_left_to_chase_dash() -> void:
 	for i in steps:
 		b.unstick.tick(b, 0.1, Vector2(-b.move_speed, 0))
 	assert_int(b.unstick.moved).is_equal(0)
+
+
+func _stuck_ticks(e: Enemy, want: Vector2) -> void:
+	for i in int(ceil(Enemy.ai_data().unstick_secs / 0.1)) + 5:
+		e._detour_left = 0.4
+		e.unstick.tick(e, 0.1, want)
+
+
+## 검토 12-04: 중간 우두머리, 물러나는 적(영웅 반대쪽으로 가려 함), 공격 중(예고)인 적은 옮기지 않는다.
+func test_mid_boss_retreat_and_attack_are_left_alone() -> void:
+	var mid := _enemy(MID_BOSS, Vector2(860, -400))
+	_stuck_ticks(mid, Vector2(-mid.move_speed, 0))
+	assert_int(mid.unstick.moved).is_equal(0)
+	var back := _enemy(MOUSE, Vector2(240, 0))
+	_stuck_ticks(back, Vector2(back.move_speed, 0))  # 영웅(0,0) 반대쪽
+	assert_int(back.unstick.moved).is_equal(0)
+	var busy := _enemy(MOUSE, Vector2(860, 400))
+	busy.attack.state = EnemyAttack.State.WINDUP
+	_stuck_ticks(busy, Vector2(-busy.move_speed, 0))
+	assert_int(busy.unstick.moved).is_equal(0)
