@@ -152,8 +152,8 @@ class RiseBloom extends Node2D:
 		var a := 0.8 * (1.0 - clampf((t - rise) / maxf(life - rise, 0.001), 0.0, 1.0))
 		var s := feel.spawn_warn_size * (0.4 + 0.6 * k)
 		draw_set_transform(Vector2.ZERO, _spin + t * 0.5, Vector2(1.0, 0.5))
-		if rim.a > 0.0:  # 같은 먹 그림을 조금 크게, 밝은 색으로 먼저 (어두운 바닥에서 테두리가 보이게)
-			var r := s * 1.18
-			draw_texture_rect(tex, Rect2(-r * 0.5, -r * 0.5, r, r), false, Color(rim.r, rim.g, rim.b, rim.a * a))
+		if rim.a > 0.0 and feel.ring_art:  # 밝은 붓 고리를 먼저 (먹 번짐 그림은 검어서 색을 입혀도 밝아지지 않는다)
+			var r := s * 1.1
+			draw_texture_rect(feel.ring_art, Rect2(-r * 0.5, -r * 0.5, r, r), false, Color(rim.r, rim.g, rim.b, rim.a * a))
 		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(0.06, 0.05, 0.07, a))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
