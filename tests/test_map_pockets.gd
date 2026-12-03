@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## 벽 옆 주머니·쐐기 막기 (2026-12-04, 난이도 탐침 ㉮·㉯ — 초충도 수박밭에서 영웅이 벽과 원 사이에 갇히고 들쥐가 머묾).
 ## 모든 무대·구역의 막는 원을 걷는 영역 테두리와 서로에 대해 본다 (tools/audit/pocket_scan.py와 같은 규칙):
 ## - 주머니: 원-벽·원-원 틈이 0보다 크고 영웅 지름(44)보다 좁음 → 끼어 머문다. 하나도 두지 않는다.
+## (지금 있는 것은 KNOWN 목록 — 새로 생기는 것만 막는다)
 ## - 쐐기: 벽을 넘는 원의 가운데가 영웅이 벽 따라 걷는 줄보다 충분히 밖이 아님 → 벽 따라 오면 벽 쪽으로 밀리거나
 ##   15도 안 정면 충돌이라 미끄러지지 않고 선다 (영웅 몸 wall_min_slide_angle, 여유 두고 22도). 큰 소품이 모서리에 박힌 아래 몇 곳만
 ##   그림 때문에 남김 (가운데를 벽 밖으로 빼면 원이 소품보다 훨씬 커지거나 들어서는 자리를 덮음) — 끼임 풀기(corner-unstick)가 안전망.
@@ -10,17 +11,15 @@ const HERO_R := 22.0
 ## 영웅 가운데는 테두리 위까지 온다 (WalkArea.clamp_point) — 벽 따라 오다 원에 부딪히는 각이 15도 안이면 미끄러지지 않고 선다.
 ## 딱 15도 언저리도 섰다 (수박밭 끝 바위 가운데 벽 밖 45, 시험 test_edge_props) → 22도로 여유.
 const SLIDE_DEG := 22.0
-## 남긴 쐐기 (무대 id, 원 가운데).
-const ALLOWED_WEDGES := [
-	["chochungdo", Vector2(-742, 888)],  # 수박: 그림이 벽에서 380px, 가운데를 빼면 들어서는 자리(-769,700)를 덮음
-	["hansan_1592", Vector2(-21, -1268)],  # 뱃머리 가운데 짐
-	["hansan_1592", Vector2(-865, 915)],  # 왼쪽 상자 더미
-	["hansan_1592", Vector2(-682, 1151)],  # 왼쪽 아래 항아리
-	["manchuria_395", Vector2(-695, -1275)],  # 모서리 큰 바위들
-	["manchuria_395", Vector2(799, -1213)],
-	["manchuria_395", Vector2(799, 1110)],
-	["manchuria_395", Vector2(342, 1276)],
-]
+## 지금 있는 주머니·쐐기에 걸린 원 (전장 id → 원 가운데). 2026-12-04 메인 결정 B: 초충도만 고치고 한산·만주·경복궁은 그대로 둠
+## (원 옮김이 보통 후반 시뮬 띠를 흔들어서) — 난이도 탐침에서 실제로 끼이는 곳만 그때 고친다. 여기 없는 원이 걸리면 실패 (새 주머니 막기).
+## 초충도 수박(-742,888): 그림이 벽에서 380px, 가운데를 빼면 들어서는 자리(-769,700)를 덮음.
+const KNOWN := {
+	"chochungdo": [Vector2(-742, 888)],
+	"gyeongbokgung_1433": [Vector2(-1125, -147), Vector2(-1022, -419), Vector2(-655, -1477), Vector2(745, 1348), Vector2(1079, 1091)],
+	"hansan_1592": [Vector2(-865, 915), Vector2(-848, -749), Vector2(-682, 1151), Vector2(-678, -1113), Vector2(-618, -1030), Vector2(-491, -1168), Vector2(-486, 1301), Vector2(-21, -1268), Vector2(513, -1179), Vector2(623, 1268), Vector2(634, -992), Vector2(806, -749), Vector2(833, 1070), Vector2(888, -485)],
+	"manchuria_395": [Vector2(-923, -736), Vector2(-881, 820), Vector2(-695, -1275), Vector2(-363, -1400), Vector2(342, 1276), Vector2(457, -1134), Vector2(799, -1213), Vector2(799, 1110), Vector2(892, -570), Vector2(892, 436)],
+}
 
 
 func test_no_pockets_or_new_wedges_in_any_stage() -> void:
@@ -107,7 +106,7 @@ static func problems(id: String, where: String, poly: PackedVector2Array, circle
 		if not Geometry2D.is_point_in_polygon(p, poly):
 			d = -d  # 가운데가 테두리 밖
 		var gap := d - c.z
-		if gap > 0.0 and gap < HERO_R * 2.0:
+		if gap > 0.0 and gap < HERO_R * 2.0 and not _allowed(id, p):
 			out.append("%s %s 벽 주머니 %s 틈 %.0f" % [id, where, c, gap])
 		elif gap <= 0.0 and -d < (c.z + HERO_R) * slide and not _allowed(id, p):
 			out.append("%s %s 벽 쐐기 %s: 가운데를 벽 밖 %.0f 넘게 빼거나 벽에서 44 넘게 떼기" % [id, where, c, (c.z + HERO_R) * slide])
@@ -116,13 +115,13 @@ static func problems(id: String, where: String, poly: PackedVector2Array, circle
 			var a := circles[i]
 			var b := circles[j]
 			var g := Vector2(a.x, a.y).distance_to(Vector2(b.x, b.y)) - a.z - b.z
-			if g >= 0.0 and g < HERO_R * 2.0:
+			if g >= 0.0 and g < HERO_R * 2.0 and not (_allowed(id, Vector2(a.x, a.y)) and _allowed(id, Vector2(b.x, b.y))):
 				out.append("%s %s 원 사이 주머니 %s %s 틈 %.0f" % [id, where, a, b, g])
 	return out
 
 
 static func _allowed(id: String, p: Vector2) -> bool:
-	for w in ALLOWED_WEDGES:
-		if w[0] == id and (w[1] as Vector2).distance_to(p) < 1.0:
+	for k in KNOWN.get(id, []):
+		if (k as Vector2).distance_to(p) < 1.0:
 			return true
 	return false
