@@ -51,8 +51,8 @@ extends Resource
 ## 3 (시험판 12 "스킬 효과 때문에 적이 안 보여"): 기술이 적 여럿을 한꺼번에 맞히면 3타급 물결 줄기 아홉 가닥이 맞은 적마다 떠 적 떼를 덮었다.
 @export var crowd_full: int = 3
 @export var crowd_streaks: int = 1
-## 간단히 그리는 충격의 밝은 심 크기 배율 (빛 번짐 원은 그리지 않는다): 흰 심이 겹쳐 적 떼를 하얗게 덮지 않게.
-@export var crowd_core: float = 0.5
+## 간단히 그리는 충격의 크기 배율 (밝은 심·줄기 길이·굵기; 빛 번짐 원은 그리지 않는다): 맞은 적마다 큰 물결 줄기·흰 심이 떠 적 떼를 덮지 않게.
+@export var crowd_scale: float = 0.5
 ## 몸 접점 높이: 적 sprite_offset의 이 비율만큼 위 (가슴께).
 @export var body_height_ratio: float = 0.6
 

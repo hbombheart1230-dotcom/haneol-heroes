@@ -78,4 +78,4 @@ func test_damage_zone_moves_under() -> void:
 func test_shipped_hit_impacts_simplify_early_in_crowds() -> void:
 	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
 	assert_int(d.crowd_full).is_less_equal(3)
-	assert_float(d.crowd_core).is_less(1.0)
+	assert_float(d.crowd_scale).is_less(1.0)

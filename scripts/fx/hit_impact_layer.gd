@@ -161,12 +161,13 @@ func _draw_one(i: int) -> void:
 	var style := _style[i]  # 영웅별 모양은 1·2타부터 (3타는 같은 모양이 더 굵고 크다)
 	var n := HitImpactData.at_i(data.streak_count, s, 5)
 	_lite = _is_crowded(i)  # 한 번에 많이 맞을 때 오래된 충격은 간단히 (그리기 호출 급증 상한, 2026-12-02)
+	var lite_k := data.crowd_scale if _lite else 1.0  # 붐비면 줄기도 작게
 	if _lite:
 		n = mini(n, data.crowd_streaks)
 	if style == Style.THUNDER:  # 번개는 이어진 줄기 한두 가닥 (3타 셋)
 		n = mini(n, 3 if s >= 3 else 2)
-	var length := HitImpactData.at_f(data.streak_length, s, 40.0) * (0.55 + 0.45 * sqrt(k))
-	var w := data.streak_width * (1.0 - k) * (1.3 if style == Style.GOLD else 1.0)
+	var length := HitImpactData.at_f(data.streak_length, s, 40.0) * (0.55 + 0.45 * sqrt(k)) * lite_k
+	var w := data.streak_width * (1.0 - k) * (1.3 if style == Style.GOLD else 1.0) * lite_k
 	var spread := deg_to_rad(data.streak_spread_deg)
 	var fade := 1.0 - k
 	var col := _stroke_color(style, _color[i])
@@ -204,7 +205,7 @@ func _draw_one(i: int) -> void:
 		_ring.stamp(Transform2D.IDENTITY, _around(p, ring_r), Color(col, 0.75 * fade))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
 	if ck < 1.0:
-		_core.circle(p, core * (1.0 - 0.6 * ck) * (data.crowd_core if _lite else 1.0), Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck))
+		_core.circle(p, core * (1.0 - 0.6 * ck) * lite_k, Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck))
 
 
 static func _around(center: Vector2, radius: float) -> Rect2:

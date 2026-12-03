@@ -51,7 +51,7 @@ func _run() -> void:
 		(load("res://data/feel/combat_feel.tres") as CombatFeelData).skill_art_under = false
 		var hi := load("res://data/feel/hit_impact.tres") as HitImpactData
 		hi.crowd_full = 8
-		hi.crowd_core = 1.0
+		hi.crowd_scale = 1.0
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 200:
