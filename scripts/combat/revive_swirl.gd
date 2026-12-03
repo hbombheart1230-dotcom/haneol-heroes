@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if _t >= time:
 		var sp := get_parent() as EnemySpawner
-		if sp:
+		if sp and sp.active and not (player and is_instance_valid(player) and player.is_dead()):  # 판이 끝났으면 안 일어섬
 			var e := sp.spawn_at(data, global_position)
 			if e:
 				e.set_meta(REVIVED, true)

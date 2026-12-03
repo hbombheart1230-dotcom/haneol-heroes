@@ -82,3 +82,13 @@ func test_captains_restart_volley() -> void:
 		while a.follow_up:
 			a = a.follow_up
 		assert_bool(a.chain_restart).override_failure_message(id).is_true()
+
+
+## 묶음이 여럿이면 (어려움+ 뽑기로 늘어남) 사슬 끝에서 다음 것으로 — 늘 처음으로만 돌면 뽑은 기술이 안 나온다 (독립 검토 88207363).
+func test_restart_with_drawn_patterns_moves_on() -> void:
+	var first := _atk(0.9)
+	first.follow_up = _atk(0.55, true)
+	var drawn := _atk(0.7)
+	var a := EnemyAttack.new(first)
+	a.set_patterns([first, drawn])
+	assert_array(_order(a, 8.0).slice(0, 4)).is_equal([0.9, 0.55, 0.7, 0.9])

@@ -224,3 +224,20 @@ func test_data_and_pools() -> void:
 		while a.follow_up:
 			a = a.follow_up
 		assert_bool(a.chain_restart).override_failure_message(id).is_true()
+
+
+## 무리로 함께 (무당 북이 살아 있으면 궁수 장 예고는 북 박자가 건다 — DrumVolley): 방패는 그래도 둘 사이에 선다.
+func test_archer_shields_between_on_drum_beat() -> void:
+	var sh := _spawn("silla_shaman", Vector2(300, -300))
+	var e := _spawn("silla_archer", Vector2(0, -400))
+	player.global_position = Vector2(0, 0)
+	_ready_now(e)
+	var t := 0.0
+	while t < 10.0 and e.attack.state != EnemyAttack.State.WINDUP:
+		sh._physics_process(DT)
+		e._physics_process(DT)
+		t += DT
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_object(e.attack.data.spawn_on_strike).is_not_null()
+	assert_float(e.attack.target_point.y).is_between(-260.0, -140.0)
+	e.attack.cancel()

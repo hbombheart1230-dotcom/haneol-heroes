@@ -60,8 +60,8 @@ static func _cue(e: Enemy, d: EnemyAttackData, cue_at: float, now: float, fresh:
 	if now - cue_at > fresh or now < float(e.get_meta(next_k, 0.0)):
 		e.set_meta(seen_k, cue_at)
 		return
-	if e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining():
-		e.attack.hurry(READY_LEAD)
+	if e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining() and e.attack.hold_left <= READY_LEAD:
+		e.attack.hurry(READY_LEAD)  # 멈춤(등장·큰 한 방 비켜 주기) 중엔 당기지 않는다
 	if ready(e.attack) and swap(e, d, now):
 		e.set_meta(seen_k, cue_at)
 		e.set_meta(next_k, now + gap)
@@ -106,13 +106,20 @@ static func swap(e: Enemy, d: EnemyAttackData, now: float) -> bool:
 
 ## 바꾼 공격이 끊겼거나(기절·휘청 cancel은 data를 되돌리지 않는다) 오래 못 나갔으면 원래 공격으로 되돌린다.
 static func _restore_if_dropped(e: Enemy, beh: EnemyBehaviourData, now: float) -> void:
-	if beh == null:
-		beh = EnemyBehaviourData.new()  # 행동 칸 없는 적 (뿔나팔수): 깨우기 공격만 본다
+	if e.attack == null or not e.has_meta(BEFORE):
+		return
 	var d := e.attack.data
-	if d == null or not e.has_meta(BEFORE) or not (d in [beh.line_answer, beh.zone_stomp, beh.pulled_answer, beh.ally_answer, beh.big_answer] 			or (e.data and e.data.aura and d == e.data.aura.wake_attack)):
+	if d == null or not _is_answer(d, beh, e):
 		return
 	if e.attack.state == EnemyAttack.State.WINDUP:
 		return
 	if e.attack.state == EnemyAttack.State.READY and (bool(e.get_meta(RAN, false)) or now - float(e.get_meta(SWAPPED_AT, now)) > DROP_AFTER):
 		e.attack.data = e.get_meta(BEFORE)
 		e.remove_meta(BEFORE)
+
+
+## d가 바꿔 끼운 답 공격인가 (행동 칸 다섯 + 뿔나팔 깨우기). beh는 없을 수 있다 (뿔나팔수).
+static func _is_answer(d: EnemyAttackData, beh: EnemyBehaviourData, e: Enemy) -> bool:
+	if beh and (d == beh.line_answer or d == beh.zone_stomp or d == beh.pulled_answer or d == beh.ally_answer or d == beh.big_answer):
+		return true
+	return e.data != null and e.data.aura != null and d == e.data.aura.wake_attack

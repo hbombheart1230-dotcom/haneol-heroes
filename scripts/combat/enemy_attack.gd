@@ -295,10 +295,9 @@ func _next_pattern(dist: float, chain: bool = true) -> void:
 	_chained = chain and data.follow_up != null
 	if _chained:
 		data = data.follow_up
-	elif _restart_chain:  # 사슬 끝: 묶음 처음으로 (EnemyAttackData.chain_restart)
+	elif _restart_chain:  # 사슬 끝: 묶음 처음(여럿이면 다음 것)으로 (EnemyAttackData.chain_restart)
 		_restart_chain = false
-		_pattern_index = 0
-		data = patterns[0] if not patterns.is_empty() else (root_data if root_data else data)
+		data = ChainRestart.next(self, dist)
 	elif pick_by_range and not patterns.is_empty():
 		data = BossPatternPicker.pick(patterns, last_kind, dist, randf())
 	elif patterns.size() > 1:
