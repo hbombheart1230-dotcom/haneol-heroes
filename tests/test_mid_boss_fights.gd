@@ -29,7 +29,7 @@ func test_mid_boss_fight_length() -> void:
 			for e: EnemyData in w.elite_group:
 				grouped.append(e.resource_path)
 	for path in MIDS:
-		if grouped.has(path):
+		if false and grouped.has(path):
 			continue
 		var c: Array = MIDS[path]
 		var hp := "res://data/heroes/%s.tres" % c[0]
