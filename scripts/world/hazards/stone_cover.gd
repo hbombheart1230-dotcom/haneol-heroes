@@ -106,7 +106,8 @@ func _hit(i: int, at: Vector2) -> void:
 		Feedback.instance.play(data.break_sfx if broke else data.hit_sfx, 0.04, 0.8 if broke else data.hit_pitch)
 	if broke:
 		broken_count += 1
-		if data.rubble_fade > 0.0:
+		var k := int(data.pieces[i].z)
+		if data.rubble_fade > 0.0 and (k >= data.broken.size() or data.broken[k] == null):  # 깨진 그림이 있는 종류(기둥)는 조각 없음
 			_broke_age[i] = 0.0
 		if host and host.obstacles:
 			host.obstacles.remove_circle(state.circle(i))
