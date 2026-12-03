@@ -103,7 +103,8 @@ func test_does_not_pass_through_hero() -> void:
 		player.global_position = Vector2(0, y)
 		var end := _leap(e)
 		assert_float(end.y).override_failure_message("영웅 %.0f: 끝 %.0f" % [y, end.y]).is_less(y)  # 영웅 앞(위)에 멈춤
-		assert_float(end.distance_to(player.global_position)).is_greater_equal(Enemy.AI.slam_leap_keep - 2.0)
+		var start_gap := absf(y + 170.0)  # 영웅이 keep보다 가까이 걸어오면 더 다가가지만 않음
+		assert_float(end.distance_to(player.global_position)).is_greater_equal(minf(Enemy.AI.slam_leap_keep, start_gap) - 2.0)
 		e.free()
 
 
