@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FireData" format=3]
+
+; 불붙은 배 조각 (0.5 뼈대, 재사용만): 만주 불(FireGrid) 재사용 — 자리는 좌초 대장선 구역 걸을 곳 안에서 자동으로 정함 (화면에서 보고 다듬을 것).
+[ext_resource type="Script" path="res://scripts/data/fire_data.gd" id="1_fire"]
+[ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="2_burn"]
+[ext_resource type="Resource" path="res://data/vfx/stage/steam_puff.tres" id="3_steam"]
+
+[resource]
+script = ExtResource("1_fire")
+period_mult_by_level = PackedFloat32Array(1, 1, 0.7)
+min_rest = 1.0
+first_delay = 8.0
+period = 16.0
+warn_time = 1.5
+enemy_damage = 8
+hero_damage = 2
+patches = PackedVector3Array(-92, -347, 230, 468, 3, 230, -232, 143, 230, -582, 423, 230, 468, 493, 230)
+burn_vfx = ExtResource("2_burn")
+steam_vfx = ExtResource("3_steam")

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GrassData" format=3]
+
+; 넝쿨 그늘 (0.5 뼈대, 재사용만): 초충도 풀 숨기를 넝쿨 그늘로 재사용 (먹 번짐 장판은 뺌) — 자리는 늙은 포도 줄기 구역 걸을 곳 안에서 자동으로 정함 (화면에서 보고 다듬을 것).
+[ext_resource type="Script" path="res://scripts/data/grass_data.gd" id="1_grass"]
+
+[resource]
+script = ExtResource("1_grass")
+patches = PackedVector3Array(-215, -233, 165, 205, -233, 165, 695, -233, 165, -75, 187, 165, -425, 467, 165)

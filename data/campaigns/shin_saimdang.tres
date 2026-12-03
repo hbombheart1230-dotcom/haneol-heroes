@@ -11,13 +11,13 @@ year_label = ""
 
 [sub_resource type="Resource" id="slot_1"]
 script = ExtResource("1_slot")
-id = &"shin_saimdang_2"
+id = &"chochungdo2_garden"
 title = ""
 year_label = ""
 
 [sub_resource type="Resource" id="slot_2"]
 script = ExtResource("1_slot")
-id = &"shin_saimdang_3"
+id = &"mukpodo_garden"
 title = ""
 year_label = ""
 
