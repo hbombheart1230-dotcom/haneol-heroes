@@ -1,0 +1,68 @@
+extends GdUnitTestSuite
+## 명량 구루시마 보통 우두머리전 시뮬 (tests/boss_sim.gd, 결정적) — 한산 수군 장수와 같은 판(한산 무대 성장·한산 지도)에서 나란히.
+## 명량 전장 데이터가 아직 int에 없어 한산 무대를 자리표시로 쓴다 (순신 2는 한산 다음 전장). 결과는 [kurushima-sim] 줄 (보고용).
+## 지켜야 하는 것만 단언: 피하는 봇이 이기고, 두 번 전환하고, 막힘·같은 공격 연속·부하 폭주가 없다 (test_boss_balance_sim 규칙).
+## HH_SEEDS=n이면 씨앗 n개 (기본 1), HH_SLOW=1이면 서툰 봇(예고 30% 놓침)도.
+
+const BAL := preload("res://tests/test_boss_balance_sim.gd")
+const BOSSES := {"kurushima": "res://data/enemies/myeong_kurushima.tres", "hansan": "res://data/enemies/waegun_commander.tres"}
+const STAGE := "hansan_1592"
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+func _seeds() -> Array:
+	var n := maxi(int(OS.get_environment("HH_SEEDS")), 1)
+	var out := []
+	for i in n:
+		out.append(11 + i * 12)
+	return out
+
+
+func _run(boss: String, hero: String, s: int, miss: float) -> Dictionary:
+	var c: Array = BAL.HEROES[hero]
+	var grown: Array = await GrownHeroes.take(self, hero, s, GrownHeroes.At.BOSS, STAGE)
+	var sim := BossSim.new(self)
+	sim.use_hero("res://data/heroes/%s.tres" % hero, c[0], c[1])
+	sim.hero_override = grown[0]
+	sim.start_hp_ratio = grown[2]
+	sim.on_stage(STAGE, grown[0])
+	await sim.setup(BAL.boss_for(BOSSES[boss], grown[0]), s)
+	sim.miss_rate = miss
+	var r := sim.run(BossSim.Bot.DODGE, 200.0)
+	sim.free_all()
+	return r
+
+
+func test_kurushima_normal_beside_hansan() -> void:
+	var slow := OS.get_environment("HH_SLOW") == "1"
+	var only := OS.get_environment("HH_ONLY_HERO")
+	for hero in BAL.HEROES:
+		if only != "" and hero != only:
+			continue
+		for boss in BOSSES:
+			var times: Array[float] = []
+			var took := 0
+			var sloppy := 0
+			var stun := 0.0
+			for s in _seeds():
+				var r: Dictionary = await _run(boss, hero, s, 0.0)
+				var label := "%s vs %s seed %d" % [hero, boss, s]
+				assert_bool(r["won"]).override_failure_message("%s did not win" % label).is_true()
+				assert_int(r["phase"]).is_equal(2)
+				assert_array(FightRhythm.problems(r, label, 9.0)).is_empty()
+				assert_int(r["max_minions"]).is_less_equal(BAL.MINION_CAP)
+				times.append(r["time"])
+				took += int(r["damage"])
+				stun = maxf(stun, FightRhythm.stun_ratio(r))
+				if slow:
+					var sl: Dictionary = await _run(boss, hero, s, BossSim.SLOPPY_MISS)
+					sloppy += 1 if sl["won"] else 0
+			var mean := 0.0
+			for x in times:
+				mean += x
+			mean /= times.size()
+			print("[kurushima-sim] %-14s %-10s dodge mean %5.1fs (%4.1f~%4.1f) took %4d stun %3.0f%% sloppy %d/%d" % [hero, boss,
+				mean, times.min(), times.max(), took, stun * 100.0, sloppy, _seeds().size() if slow else 0])

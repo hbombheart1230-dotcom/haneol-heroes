@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="2_vfx"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 1.0
+radius = 120.0
+bypass_cap = true
+damage = 25
+cooldown = 3.4
+recovery = 0.6
+min_range = 320.0
+fire_vfx = ExtResource("2_vfx")
+leap = true
+leap_lock = 0.35
+leap_follow_speed = 380.0
+draw_name = "뱃머리 뛰어들기"
+draw_tags = PackedStringArray("leap")

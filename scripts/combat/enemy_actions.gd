@@ -84,6 +84,9 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 			FirstTimeTip.notify(d.tip_event)
 		if w and d.spawn_on_strike.lifetime > 0.0:
 			Lifetime.attach(sp, w, d.spawn_on_strike.lifetime)
+		if w and d.spawn_on_strike.break_reels_owner > 0.0:  # 명량 대장기: 부서지면 세운 우두머리가 휘청
+			var t := d.spawn_on_strike.break_reels_owner
+			w.killed.connect(func(_w: Enemy) -> void: BossReel.reel(e, t))
 
 
 ## 돌진 끝을 벽·장애물·전장 끝 앞에서 멈춘다 (보스: 돌진이 벽을 뚫고 지나가지 않게). 길을 CHARGE_STEP px씩 짚는다.
