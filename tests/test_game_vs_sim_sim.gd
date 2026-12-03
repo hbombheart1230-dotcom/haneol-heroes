@@ -83,6 +83,7 @@ func _all(st: StageTheme, stage_id: String, kind: String, hero: String = "") -> 
 			sim.tally.write(out)
 			print(VsTally.line(kind, stage, float(m), int(s), out) + " | picks %s" % ", ".join(r["picks"]))
 			print(sim.tally.hits_line(kind, stage, float(m), int(s)))
+			print(sim.tally.waves_line(kind, stage, float(m), int(s)))
 			var dl := sim.tally.death_line(kind, stage, float(m), int(s))
 			if dl != "":
 				print(dl)
