@@ -257,7 +257,8 @@ func _draw_glow() -> void:
 		var s := float(q["size"]) * (1.0 - 0.5 * k)
 		var c: Color = q["color"]
 		_glow.draw_set_transform(p, (to - from).angle(), Vector2(1.0 + 2.0 * k, 0.5))
-		_glow.draw_texture_rect(shard, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
+		var sh := s * shard.get_height() / maxf(shard.get_width(), 1.0)  # 그림 비율대로 (곧은 획은 가늘다, 검토)
+		_glow.draw_texture_rect(shard, Rect2(-s * 0.5, -sh * 0.5, s, sh), false,
 			Color(c, c.a * minf(k * 3.0, 1.0)))
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

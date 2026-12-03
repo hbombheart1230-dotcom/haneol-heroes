@@ -41,7 +41,7 @@ func draw(canvas: CanvasItem, length: float, width: float, c: float, d: ChargeMa
 	InkPaint.along(canvas, InkPaint.STREAK, from, to, width * 1.6, Color(d.aim_fill, d.aim_fill.a * a))
 	InkPaint.along(canvas, InkPaint.STROKE, from, to, maxf(d.aim_head * 0.9, d.aim_line_width * 4.0), ink)
 	var head := d.aim_head * 1.6
-	InkPaint.stamp(canvas, InkPaint.ARROW_HEAD, to + dir * head * 0.3, dir.angle(), Vector2(head, head), ink)
+	InkPaint.stamp(canvas, InkPaint.ARROW_HEAD, to + dir * head * 0.1, dir.angle(), Vector2(head, head), ink)
 
 
 ## 바닥 먹 원 (자리를 잡는 기술: 낙뢰·화폭): center(영웅 발밑 기준)에 반경 r. c = 충전 0~1.

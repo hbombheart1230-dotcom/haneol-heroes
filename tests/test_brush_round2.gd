@@ -49,3 +49,18 @@ func test_brush_particles_are_lifted_by_data() -> void:
 	assert_float(c.a).is_equal(0.5)
 	assert_float(VfxBrushParts.new().lifted(Color(0.6, 0.4, 0.2)).r).is_equal_approx(0.6, 0.001)  # 기본 1 = 그대로
 	assert_str(p.dot.resource_path).is_equal(InkPaint.DOT.resource_path)
+
+
+## 뒤집힌 번개 마디(h < 0)도 줄기 가운데(y 0)에 걸린다 (음수 크기는 자리 그대로, 검토: 홀수 가닥이 옆으로 밀리던 것).
+func test_flipped_bolt_stays_centred_on_the_strand() -> void:
+	var layer: HitImpactLayer = auto_free(HitImpactLayer.new())
+	for h in [20.0, -20.0]:
+		layer._bolt.clear()
+		layer._bolt_piece(Vector2.ZERO, Vector2(100, 0), h, Color.WHITE, Color.BLACK, 1.0)
+		var pts := layer._bolt.points
+		for q in [4, 8]:  # 금빛 겹·심 겹 (먹 테는 0~3)
+			var lo := minf(minf(pts[q].y, pts[q + 1].y), minf(pts[q + 2].y, pts[q + 3].y))
+			var hi := maxf(maxf(pts[q].y, pts[q + 1].y), maxf(pts[q + 2].y, pts[q + 3].y))
+			assert_float(lo + hi).override_failure_message("h %s layer %d" % [h, q]).is_equal_approx(0.0, 0.01)
+		assert_bool(layer._bolt.uvs[4].y > layer._bolt.uvs[7].y).is_equal(h < 0.0)  # 뒤집힘은 그림 좌표로
+	layer._bolt.clear()

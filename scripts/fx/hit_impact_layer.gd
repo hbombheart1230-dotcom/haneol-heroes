@@ -7,7 +7,7 @@ extends Node2D
 enum Style { INK, WATER, THUNDER, GOLD, PETAL }
 const SPARK := 0  ## _step 값: 칼끝 불꽃 (충격이 아님)
 ## 원 대신 붓 그림 (2026-12-03 Codex 2차, 그림 검사 '기본 도형'): 심·방울·튐 = 먹 방울, 빛 번짐 = 먹 번짐, 번개 = 붓 번개 마디.
-const DOT_K := 1.25  ## 먹 방울 그림은 판의 약 80%를 채우므로 반지름 r 원과 같은 크기가 되게 넓힌다
+const DOT_K := 1.12  ## 먹 방울 그림은 판의 약 89%를 채우므로 반지름 r 원과 같은 크기가 되게 넓힌다
 
 var data: HitImpactData
 var _pos := PackedVector2Array()
@@ -219,8 +219,8 @@ func _brush(from: Vector2, to: Vector2, thick: float, col: Color, ink: Color, fa
 	var xf := Transform2D((to - from).angle(), from)
 	var sg := -1.0 if flip else 1.0
 	if not _lite:  # 먹 테는 붐비면 생략
-		into.stamp(xf, Rect2(-ob * 0.5, -(thick + ob) * 0.5 * sg, len + ob, (thick + ob) * sg), ink)
-	into.stamp(xf, Rect2(0.0, -thick * 0.5 * sg, len, thick * sg), Color(col, minf(fade * 1.5, 1.0)))
+		into.stamp(xf, _flip_rect(-ob * 0.5, len + ob, thick + ob, sg), ink)
+	into.stamp(xf, _flip_rect(0.0, len, thick, sg), Color(col, minf(fade * 1.5, 1.0)))
 
 
 ## 번개 줄기: 붓 번개 마디 그림 한 장을 from→to로 (꺾임은 그림 안에), 얇은 먹 테 → 금빛 → 흰노랑 심. 3타는 곁가지 하나.
@@ -240,9 +240,16 @@ func _bolt_piece(from: Vector2, to: Vector2, h: float, col: Color, ink: Color, f
 		return
 	var xf := Transform2D((to - from).angle(), from)
 	var ob := data.outline * 2.0
-	_bolt.stamp(xf, Rect2(-ob * 0.5, -(h + ob * signf(h)) * 0.5, len + ob, h + ob * signf(h)), ink)
-	_bolt.stamp(xf, Rect2(0.0, -h * 0.5, len, h), Color(data.gold_color, minf(fade * 1.5, 1.0)))
-	_bolt.stamp(xf, Rect2(0.0, -h * 0.25, len, h * 0.5), Color(col, minf(fade * 1.5, 1.0) * 0.8))
+	var sg := signf(h)
+	var a := absf(h)
+	_bolt.stamp(xf, _flip_rect(-ob * 0.5, len + ob, a + ob, sg), ink)
+	_bolt.stamp(xf, _flip_rect(0.0, len, a, sg), Color(data.gold_color, minf(fade * 1.5, 1.0)))
+	_bolt.stamp(xf, _flip_rect(0.0, len, a * 0.5, sg), Color(col, minf(fade * 1.5, 1.0) * 0.8))
+
+
+## 줄기 가운데(y 0)에 걸친 높이 hh 사각형, sg < 0이면 그림만 위아래 뒤집음 (InkBatch.stamp: 음수 크기는 자리 그대로, 검토).
+static func _flip_rect(x: float, w: float, hh: float, sg: float) -> Rect2:
+	return Rect2(x, -hh * 0.5, w, hh) if sg >= 0.0 else Rect2(x, hh * 0.5, w, -hh)
 
 
 ## 먹 방울 하나 (원 대신). seed로 돌려 같은 모양이 줄지어 보이지 않게.
