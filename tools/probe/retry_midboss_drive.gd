@@ -78,6 +78,15 @@ func _chase(m: Node, i: int) -> void:
 		p.global_position = best.global_position - to.normalized() * 80.0
 
 
+## 구역 끝 물결을 깨고 화살을 기다리면 (ZoneHop AWAIT) 바로 넘긴다 (봇은 난간 쪽으로 내닫지 않는다).
+func _hop_if_waiting(m: Node) -> void:
+	for c in m.get_children():
+		var z := c as ZoneHop
+		if z and z.state == ZoneHop.State.AWAIT and not m.is_choosing():
+			print("[retry-mid] zone hop from %d" % z.plan.current)
+			z._hop()
+
+
 ## 판 1: 패를 고르며 물결을 깨다가 중간 우두머리가 1초 살아 있으면 멈춘다. 고른 패 수를 돌려준다.
 func _play_to_mid(tag: String) -> int:
 	var m := current_scene
@@ -94,6 +103,7 @@ func _play_to_mid(tag: String) -> int:
 			picks += 1
 			await _wait(10)
 			continue
+		_hop_if_waiting(m)
 		seen = seen + 1 if _mid_alive(self) else 0
 		if seen >= 60:
 			_state(tag + " mid boss up")
