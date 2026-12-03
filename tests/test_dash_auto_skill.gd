@@ -89,6 +89,7 @@ func test_dash_through_enemy_casts_second_skill_by_itself() -> void:
 	for i in 30:
 		player._physics_process(DT)
 		caster.tick(DT, 0.06 + DT * (i + 1))
+	print('[probe-dash_auto_skill] proc ', get_process_delta_time(), ' scale ', Engine.time_scale, ' phys ', Engine.is_in_physics_frame(), ' pos ', player.global_position, ' dashing ', player.is_dashing())
 	assert_array(casts).is_equal([SkillCaster.Slot.DASH])  # 닿는 순간 한 번
 	assert_bool(player.is_invulnerable() or not player.is_dashing()).is_true()
 
@@ -137,6 +138,7 @@ func test_yi_auto_dash_skill_is_damped() -> void:
 		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).kit.dash_auto_damage_mult).is_equal(1.0)
 	var e := _enemy_at(Vector2(120, 0))
 	_flick_right()
+	print('[probe-dash_auto_skill] proc ', get_process_delta_time(), ' scale ', Engine.time_scale, ' phys ', Engine.is_in_physics_frame(), ' pos ', player.global_position, ' dashing ', player.is_dashing())
 	assert_array(casts).is_equal([SkillCaster.Slot.DASH])
 	for i in 60:
 		caster.tick(DT, 1.0 + DT * i)

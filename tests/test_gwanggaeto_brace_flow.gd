@@ -83,6 +83,7 @@ func test_real_auto_cast_pulls_toward_the_dash_path_and_braces() -> void:
 		caster.tick(DT, DT * (i + 1))
 		if not casts.is_empty():
 			break
+	print('[probe-gwanggaeto_brace_flow] proc ', get_process_delta_time(), ' scale ', Engine.time_scale, ' phys ', Engine.is_in_physics_frame(), ' pos ', player.global_position, ' dashing ', player.is_dashing())
 	assert_array(casts).is_equal([SkillCaster.Slot.DASH])
 	assert_bool(player.brace.active()).is_true()
 	assert_bool(side.launch.active()).is_true()  # 길 쪽으로 끌리는 중
