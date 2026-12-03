@@ -94,8 +94,15 @@ func _rand(range_v: Vector2) -> float:
 
 
 func _process(delta: float) -> void:
+	# 그릴 것이 없으면 다시 그리지 않는다 (비운 뒤 한 번만 지움, FxLayer와 같이) — 2026-12-03 한가한 틀 측정
+	var was := _shown
 	step(delta)
-	queue_redraw()
+	_shown = record_count() > 0
+	if _shown or was:
+		queue_redraw()
+
+
+var _shown := false
 
 
 ## 지금 있는 시체·방울·조각 수 (FrameLog).
