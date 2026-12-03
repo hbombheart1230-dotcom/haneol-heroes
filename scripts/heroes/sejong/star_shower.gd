@@ -45,7 +45,7 @@ func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 			var spread := skill.splash_radius * radius_mult * skill.rain_scatter
 			for k in n:
 				var off := Vector2.from_angle(VfxRng.f() * TAU) * spread * sqrt(VfxRng.f()) * Vector2(1.0, 0.6)  # 바닥 원근
-				var d := delay * VfxRng.range_f(skill.rain_early, 1.0)
+				var d := delay * VfxRng.range_f(clampf(skill.rain_early, 0.0, 1.0), 1.0)  # 맞는 때보다 늦지 않게 (끝남을 미루지 않음)
 				var to := at + off
 				var sz := skill.rain_size() * VfxRng.range_f(0.8, 1.15)
 				var head := to - Vector2(0, sz * skill.rain_head_k)  # 별 머리가 to에 닿게

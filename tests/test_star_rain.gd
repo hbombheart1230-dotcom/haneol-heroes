@@ -40,7 +40,6 @@ func test_rain_is_on_and_grows_by_stage() -> void:
 		assert_float(sk.rain_size()).is_greater_equal(last_size)
 		last = sk.rain_count()
 		last_size = sk.rain_size()
-	sk.vfx_level = 9
 	sk.vfx_level = 0
 	assert_int(last).is_greater(sk.rain_count())  # 4단계가 처음보다 많다
 	assert_float(last_size).is_greater(sk.rain_size())

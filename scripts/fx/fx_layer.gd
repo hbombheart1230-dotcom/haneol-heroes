@@ -16,6 +16,10 @@ const STACK_GROW_MAX := 1.6
 const MAX_FX := 256
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 별비처럼 크게 그린 그림을 작게 떨어뜨려도 매끈 (밉맵 없는 그림은 그대로)
+
+
 ## countdown: 사는 내내 천천히 퍼진다 (떨어질 때까지 남은 시간을 보여 주는 예고 고리, 세종 유성). 아니면 fx_ring_grow초에 다 퍼짐.
 func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countdown: bool = false) -> void:
 	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU,
