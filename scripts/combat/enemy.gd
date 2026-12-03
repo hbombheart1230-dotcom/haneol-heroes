@@ -228,6 +228,8 @@ func last_hit_dir() -> Vector2:
 
 
 func _physics_process(delta: float) -> void:
+	EnemyProf.start()
+	EnemyProf.seen(self)
 	if SpawnEntry.tick_rise(self, delta):  # 솟아오르는 중: 움직이지도 치지도 않음 (SpawnEntry)
 		return
 	EnemyLeap.tick(self, delta)  # 솟기·뛰기: 숨은 몸(그림자)이 영웅을 따라감, 예고가 끝나면 원래대로
@@ -248,11 +250,13 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()  # 깨진 갑옷이 다시 차는 막대 (그 밖엔 맞을 때만 다시 그린다)
 	if data and data.aura:
 		EnemyAura.tick(self)  # 깃발·북잡이: 둘레 아군 빠르게, 먹물 장판
+	EnemyProf.mark("01_leap_timers_aura")
 	if _stun_left > 0.0 or (reaction and reaction.is_down()):  # 기절·넘어짐 (B8)
 		_stun_left = maxf(_stun_left - delta, 0.0)
 		EnemyHalt.drift(self, delta)
 		return
 	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
+	EnemyProf.mark("02_stun_swat")
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
 		var r := attack.tick(delta, global_position, target as Player)
@@ -265,28 +269,40 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
+	EnemyProf.mark("03_attack_tick")
 	_melee_context()
+	EnemyProf.mark("04_melee_context")
 	var chase := EnemySteer.busy(self) if busy else compute_velocity(get_tree().get_nodes_in_group(GROUP))
+	EnemyProf.mark("05_group_and_steer")
 	if brain:
 		brain.tick_sweep(delta)
 		var hop := brain.tick_hop(delta, formation.hop_dir(self) if formation else EnemySteer.dir_to_target(self), busy)
 		if hop != Vector2.ZERO:
 			chase = hop
 		_update_damage_mult()
+	EnemyProf.mark("06_brain")
 	if not busy:
 		chase = EnemyTraits.adjust(self, chase)  # 난이도가 켠 성질 (흩어짐·방패막이), 없으면 그대로
+	EnemyProf.mark("07_traits")
 	if _detour_left > 0.0:
 		_detour_left -= delta
 		chase = Obstacles.steer_around(chase, _detour_normal, _detour_side)
 	if (reaction and reaction.is_staggered()) or launch.active():
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
 	velocity = chase + knockback + launch.tick(delta)
+	EnemyProf.mark("08_detour_velocity")
 	if sprite:
 		EnemySprite.update(self, busy)
+	EnemyProf.mark("09_sprite_anim")
 	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * delta + 1.0)
+	EnemyProf.mark("10_knockback")
 	move_and_slide()
+	EnemyProf.mark("11_move_and_slide")
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
+	EnemyProf.mark("12_walk_area")
 	EnemySteer.note_obstacle(self)
+	EnemyProf.mark("13_note_obstacle")
+	EnemyProf.report(get_tree().get_node_count_in_group(GROUP))
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
 		queue_redraw()
