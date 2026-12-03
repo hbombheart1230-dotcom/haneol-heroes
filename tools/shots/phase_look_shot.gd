@@ -56,7 +56,7 @@ func _run() -> void:
 			atk = p
 	if atk == null:  # 난이도 배율(DifficultyCurve)이 데이터를 복사하면 하위 리소스 id가 사라진다: 여러 자리 표시 기술 첫째로
 		for p in BossRuleCheck.all_attacks(boss.data):
-			if p.marks != null and "multi" in p.draw_tags:
+			if p.marks != null and (skill_id if skill_id == "control" else "multi") in p.draw_tags:  # 기술 자리에 control을 주면 제어 표시
 				atk = p
 				break
 	if atk == null:
@@ -64,16 +64,18 @@ func _run() -> void:
 		quit(1)
 		return
 	await _wait(4.0)
-	for k in 2:
+	for k in 2:  # 같은 기술·같은 때(예고 0.7)에 한 장씩: 앞은 지금 바닥, 뒤는 보정 바닥
 		if k == 1:
 			PhaseLook.apply(sp, look, 0.0)
+		boss.attack.cancel()
 		boss.global_position = player.global_position + Vector2(0, -dist)
 		boss.attack.set_patterns([atk])
+		boss.attack.hold_left = 0.0
 		await _until(func() -> bool: return boss.attack.state == EnemyAttack.State.WINDUP and boss.attack.data == atk, 8.0)
 		await _wait(atk.windup * 0.7)
 		await _shot("%s_%s" % [String(stage), "before" if k == 0 else "after"])
 		await _until(func() -> bool: return boss.attack.state != EnemyAttack.State.WINDUP, 3.0)
-		await _wait(1.5)
+		await _wait(2.5)
 	print("[look-shot] done")
 	quit()
 

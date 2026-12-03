@@ -6,13 +6,13 @@
 
 [resource]
 script = ExtResource("1_look")
-value_mult = 0.84
+value_mult = 0.9
 saturation = 0.0
-contrast = 1.3
+contrast = 1.2
 pivot = 0.5
 shadow_tint = Color(0.08, 0.08, 0.1, 1)
 light_tint = Color(0.92, 0.92, 0.9, 1)
-tint_mix = 0.3
+tint_mix = 0.15
 tint_split = 0.3
 hero_light_color = Color(1, 0.9, 0.65, 0)
 hero_light_radius = 130.0
