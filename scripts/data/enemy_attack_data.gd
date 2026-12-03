@@ -67,6 +67,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var projectile_to_edge: bool = true
 ## 화살 판정 반지름(px).
 @export var projectile_radius: float = 14.0
+## 데이터로 정한 여러 발 (우두머리 원거리 견제, build/plan/boss_ranged_12-03.md — 한산 조총 부채 일제 사격): 1보다 크면 늘 이만큼
+## 부채꼴로 (가운데가 겨눈 쪽, 이웃 탄 사이 shot_spread도). 성질 부채 화살(FAN_SHOT)보다 먼저 (SmartMoves.shot_dirs).
+@export var shot_count: int = 1
+@export var shot_spread: float = 12.0
 
 @export_group("군대별 동작")
 ## 사격 예고 중에도 뒤로 물러나며 쏜다 (비려 기마 궁수, 파르티아식). 물러나는 속도 배율 (0 = 멈춰서 쏨).

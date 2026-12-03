@@ -82,6 +82,9 @@ var lead_k: float = 0.0
 var lead_max: float = 0.0
 ## 이 예고 길이(초)보다 짧은 공격에는 앞질러 조준을 걸지 않는다 (0 = 모두, EnemyAIData.lead_aim_min_windup).
 var lead_min_windup: float = 0.0
+## 부채 화살 (성질 FAN_SHOT, SmartMoves가 정한다): 이어 쏘기 마지막 발을 fan_count발 ±fan_deg도로 (SmartMoves.shot_dirs). 1이면 한 발.
+var fan_count: int = 1
+var fan_deg: float = 0.0
 ## 접근 중 공격 준비 (EnemyAIData.walkup_*): 사거리 밖 이만큼(px)까지 걸으며 예고를 시작할 수 있다. 0 = 끔.
 var walkup_bonus: float = 0.0
 var walkup_slam: bool = false
