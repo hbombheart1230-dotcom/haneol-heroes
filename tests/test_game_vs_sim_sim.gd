@@ -47,7 +47,7 @@ func test_vs_sim_report(timeout := 3600000) -> void:
 			await _all(st, stage, "simold" if old else "sim", hero)  # HH_AP_HERO = 영웅 id, 여럿이면 - 로 (빈 칸 = 전장 주인)
 	SimWorld.OLD = OS.get_environment("HH_SIM_OLD") == "1"
 	get_tree().root.size = old_size
-	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") == "1"  # 다른 sim에 배우는 봇이 남지 않게
+	SimDodge.LEARNED = OS.get_environment("HH_LEARNED") != "0"  # 기본값 그대로 (sim_dodge.gd: != "0"); 다른 sim에 배우는 봇이 남지 않게
 	assert_bool(true).is_true()
 
 
