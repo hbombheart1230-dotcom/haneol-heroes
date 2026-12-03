@@ -67,9 +67,11 @@ func test_freeze_pauses_zooms_then_resumes_with_guard() -> void:
 	cam.zoom = Vector2.ONE
 	for i in 3:
 		await get_tree().process_frame  # 무거운 첫 프레임(우두머리 읽기)의 긴 시간을 멈춤이 먹지 않게
+	e._flash = 0.2  # 문턱을 넘긴 한 대의 번쩍임
 	var f := FrenzyFreeze.begin(e, d, self, cam)
 	assert_object(f).is_not_null()
 	assert_bool(get_tree().paused).is_true()
+	assert_float(e.sprite.modulate.a).is_less(EnemySprite.FLASH_BASE - 0.5)  # 멈춘 내내 번쩍인 채 남지 않는다
 	assert_int(e.sprite.process_mode).is_equal(Node.PROCESS_MODE_ALWAYS)  # 우두머리 그림만 돈다
 	assert_object(FrenzyFreeze.begin(e, d, self, cam)).is_null()  # 겹쳐 걸지 않는다
 	f.set_process(false)  # 멈춤 시계는 손으로 (헤드리스 프레임 시간이 고르지 않다), 카메라 트윈은 그대로 돈다

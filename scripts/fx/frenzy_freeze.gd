@@ -72,8 +72,10 @@ func _show_boss() -> void:
 	var feel := boss.data.boss_feel if boss.data else null
 	if feel and feel.phase_anim != &"":
 		EnemySprite.show_pose(boss, feel.phase_anim, data.freeze_time + data.heal_time)
+	boss._flash = 0.0  # 문턱을 넘긴 한 대의 피격 번쩍임: 몸의 물리가 멈춰 안 빠지니 지운다 (안 지우면 멈춘 내내 크림색 덩어리, 캡처 47000267602)
 	if boss.sprite:
 		EnemySprite.update(boss, false)
+		EnemySprite.pose(boss, 0.0)
 	for n: Node in [boss.sprite, EnemySprite3D.rig_of(boss)]:
 		if n:
 			_shown.append([n, n.process_mode])
