@@ -18,7 +18,7 @@ const SLIDE_DEG := 16.0
 const KNOWN := {
 	"chochungdo": [Vector2(-742, 888)],
 	"gyeongbokgung_1433": [Vector2(-1125, -147), Vector2(-1022, -419), Vector2(-655, -1477), Vector2(745, 1348), Vector2(1079, 1091)],
-	"hansan_1592": [Vector2(-865, 915), Vector2(-848, -749), Vector2(-682, 1151), Vector2(-678, -1113), Vector2(-618, -1030), Vector2(-491, -1168), Vector2(-486, 1301), Vector2(-21, -1268), Vector2(513, -1179), Vector2(623, 1268), Vector2(634, -992), Vector2(806, -749), Vector2(833, 1070), Vector2(888, -485)],
+	"hansan_1592": [Vector2(-865, 915), Vector2(-848, -749), Vector2(-682, 1151), Vector2(-678, -1113), Vector2(-618, -1030), Vector2(-491, -1168), Vector2(-486, 1301), Vector2(-21, -1268), Vector2(513, -1179), Vector2(623, 1268), Vector2(634, -992), Vector2(806, -749), Vector2(833, 1070), Vector2(888, -485), Vector2(543, -1132), Vector2(574, -1086), Vector2(604, -1039), Vector2(-586, -1064), Vector2(-554, -1099), Vector2(-523, -1134), Vector2(-819, 974), Vector2(-774, 1033), Vector2(-728, 1092)],  # 뒤 아홉: 맞닿은 원 셋 쌍 사이 이음 원 (2026-12-04, 홈 없애기)
 	"manchuria_395": [Vector2(-923, -736), Vector2(-881, 820), Vector2(-695, -1275), Vector2(-363, -1400), Vector2(342, 1276), Vector2(457, -1134), Vector2(799, -1213), Vector2(799, 1110), Vector2(892, -570), Vector2(892, 436)],
 }
 
