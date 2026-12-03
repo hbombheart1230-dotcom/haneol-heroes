@@ -18,7 +18,8 @@ func _run() -> void:
 	root.add_child(sv)
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	sv.add_child(main)
-	for i in 240:  # 전장 이름 띠가 빠지고 부르기 단추가 서는 시간
+	for i in 150:  # 전장 이름 띠가 빠지는 시간 (적은 바로 치우고 영웅은 쓰러지지 않게)
+		_calm(main)
 		await process_frame
 	var seal := main.get("seal_choice") as SealChoice
 	if seal and seal.is_open():
@@ -27,9 +28,12 @@ func _run() -> void:
 	main.progress.level = 3
 	main.progress.pending = 2
 	var button: HomeSummonButton = main.hud.summon_button
+	if button and not button.rules.active():
+		button.begin()
 	if button:
 		button.rules.charges = maxi(button.rules.charges, 1)
 	for i in 20:
+		_calm(main)
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var calm := sv.get_texture().get_image()
@@ -45,3 +49,15 @@ func _run() -> void:
 	sheet.blit_rect(hurt, Rect2i(0, 0, 720, 1280), Vector2i(728, 0))
 	sheet.save_png(out)
 	quit()
+
+
+func _calm(main: Node) -> void:
+	main.spawner.active = false
+	if main.spawner.waves:
+		main.spawner.waves.phase = WaveRunner.Phase.BOSS  # 물결이 끼어들지 않게
+	for e in get_nodes_in_group(Enemy.GROUP):
+		e.queue_free()
+	main.player.health.current = main.player.health.max
+	var seal := main.get("seal_choice") as SealChoice
+	if seal and seal.is_open():
+		seal.pick(0)
