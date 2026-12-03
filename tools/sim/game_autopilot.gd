@@ -202,7 +202,11 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
 	physics_frame.connect(step)
+	var stall := {"wave": -9, "since": 0.0, "dumped": false}
+	var stuck := StuckProbe.new("%s/%s miss %d%% seed %d" % [_stage, hero_path.get_file().get_basename(), roundi(miss * 100.0), s])
 	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
+		_stall_check(m, zh, stall, s, miss)
+		stuck.check(m)
 		if m.is_choosing():
 			m.seal_choice.pick(0)  # 첫 장 (시뮬 RunGrowth와 같음)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
@@ -284,3 +288,61 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 ## 잘하는 봇 반격 한 틱 (SimSkilled.tick, 없는 가지면 false).
 func _skill_tick(c: SkillCaster) -> bool:
 	return _skilled != null and bool(_skilled.call("tick", c))
+
+
+## 탐침 (probe/c14*-ap만, 2026-12-03 물결 2 멈춤): 한 물결이 150초 넘게 안 끝나면 그 순간을 한 번 찍는다 ([vs-stall]).
+## 물결·구역 넘기 상태, 영웅·난간 자리, 남은 적(종류·자리·체력·화면 안·죽는 중), 솟을 차례(SpawnWarning·RiseDelay).
+func _stall_check(m: Node, zh: ZoneHop, st: Dictionary, s: int, miss: float) -> void:
+	var w: WaveRunner = m.spawner.waves
+	var wi: int = w.index if w else -1
+	var now: float = m.state.elapsed
+	if wi != int(st["wave"]):
+		st["wave"] = wi
+		st["since"] = now
+		st["dumped"] = false
+		return
+	if bool(st["dumped"]) or now - float(st["since"]) < 150.0:
+		return
+	st["dumped"] = true
+	var sp: EnemySpawner = m.spawner
+	var p: Player = m.player
+	var tag := "%s miss %d%% seed %d" % [_stage, roundi(miss * 100.0), s]
+	var hz := ""
+	if zh:
+		var ex: Vector2 = zh.plan.nearest_exit(p.global_position)
+		hz = "zone %d state %s cleared %s ends %s exit %s dist %.0f" % [zh.plan.current, ZoneHop.State.keys()[zh.state], str(zh._zone_cleared()),
+			str(zh.plan.ends_zone(wi)), str(ex.round()), p.global_position.distance_to(ex) if ex != Vector2.INF else -1.0]
+	print("[vs-stall] %s: t %.1f wave w%d phase %s queue %d budget %d warnings %d alive %d spawned %d | hero %s hp %d dashing %s | %s" % [tag, now, wi + 1,
+		WaveRunner.Phase.keys()[w.phase] if w else "?", w._queue.size() if w else -1, w._budget if w else -1, sp._warnings, sp.alive_count(),
+		w.spawned_in_wave if w else -1, str(p.global_position.round()), p.health.current, str(p.is_dashing()), hz])
+	var arena := m.get_node_or_null("Arena") as Arena
+	var circ: PackedVector3Array = arena.obstacles.circles if arena and arena.obstacles else PackedVector3Array()
+	var spots: Array = [p.global_position]
+	for c in sp.get_children():
+		if c is Enemy:
+			spots.append((c as Enemy).global_position)
+	for at: Vector2 in spots:
+		var near: Array = []
+		for c in circ:
+			var d := at.distance_to(Vector2(c.x, c.y))
+			if d < 450.0:
+				near.append("(%d,%d r%d d%d)" % [roundi(c.x), roundi(c.y), roundi(c.z), roundi(d)])
+		print("[vs-stall-ob] %s: near %s: %d circles %s" % [tag, str(at.round()), near.size(), " ".join(near)])
+	var half: Vector2 = SpawnPlace.view_half(sp)
+	var cam: Vector2 = p.global_position
+	var vp := m.get_viewport()
+	if vp and vp.get_camera_2d():
+		cam = vp.get_camera_2d().get_screen_center_position()
+	for c in sp.get_children():
+		if c is Enemy:
+			var e := c as Enemy
+			var d := e.global_position - cam
+			var on := absf(d.x) <= half.x and absf(d.y) <= half.y
+			print("[vs-stall-e] %s: %s pos %s hp %s on_screen %s dying %s queued_free %s visible %s proc %s phys %s elite %s formation %d" % [tag,
+				e.data.id if e.data else e.name, str(e.global_position.round()), str(e.health.current) if e.get("health") else "?", str(on),
+				str(EnemyDeathPose.of(e) != null), str(e.is_queued_for_deletion()), str(e.visible), str(e.process_mode), str(e.is_physics_processing()),
+				str(e.affix != null), e.formation_slot])
+		elif c is SpawnWarning or c is SpawnEntry.RiseDelay:
+			print("[vs-stall-w] %s: %s %s %s" % [tag, c.get_class(), c.get_script().resource_path.get_file() if c.get_script() else "", str(c.get("time")) + "/" + str(c.get("_t"))])
+		else:
+			print("[vs-stall-o] %s: child %s (%s)" % [tag, c.name, c.get_class()])
