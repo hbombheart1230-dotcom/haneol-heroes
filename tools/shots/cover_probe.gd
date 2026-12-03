@@ -129,8 +129,24 @@ func _case(hero: String, slot_name: String, level: int, seconds: float, out: Str
 
 
 ## main의 효과 노드(바닥·적·영웅·덮개 돌·UI 층 밖)를 숨기고 숨긴 것을 돌려준다.
+## HH_COVER_GROUP: impact = 맞음 충격 층만, fx = FxLayer(충격 층 포함)만, ink = 기술 먹 겹(고리·자국)만 숨겨 누가 덮는지 가른다.
 func _hide_fx() -> Array[CanvasItem]:
 	var out: Array[CanvasItem] = []
+	var g := OS.get_environment("HH_COVER_GROUP")
+	if g != "":
+		var fb := Feedback.instance
+		var one: CanvasItem = null
+		match g:
+			"impact":
+				one = HitImpact._layer if is_instance_valid(HitImpact._layer) else null
+			"fx":
+				one = fb.fx if fb else null
+			"ink":
+				one = fb.decals.pieces.ink_node() if fb and fb.decals else null
+		if one and one.visible:
+			one.visible = false
+			out.append(one)
+		return out
 	for c in main.get_children():
 		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(String(c.name)):
 			(c as CanvasItem).visible = false
