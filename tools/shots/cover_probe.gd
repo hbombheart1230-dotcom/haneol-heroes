@@ -48,6 +48,11 @@ func _run() -> void:
 	GameSettings.enemy_hp_bars = false
 	GameSettings.save_settings()
 	SkillGrowthData.top_open = true
+	if OS.get_environment("HH_DRAW_SPLIT") == "2":  # 범위 고리 예전 그림·퍼짐으로 (고리가 그리기 호출을 늘리는지 가름)
+		var cf := load("res://data/feel/combat_feel.tres") as CombatFeelData
+		cf.fx_ring_art = null
+		cf.fx_ring_size = 2.3
+		cf.fx_ring_grow = 0.0
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 200:
@@ -112,7 +117,7 @@ func _case(hero: String, slot_name: String, level: int, seconds: float, out: Str
 		_show(hidden)
 		paused = false
 		var frac := _covered(a, b, cimg)
-		if OS.get_environment("HH_DRAW_SPLIT") == "1":
+		if OS.get_environment("HH_DRAW_SPLIT") != "":
 			await _split()
 		if frac >= 0.5:
 			half_s += dt
