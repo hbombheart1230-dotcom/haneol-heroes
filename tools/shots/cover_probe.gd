@@ -79,7 +79,7 @@ func _case(hero: String, slot_name: String, level: int, seconds: float, out: Str
 	await process_frame
 	seed(7)
 	VfxRng.seed_for_test(7)
-	_ring(8)
+	_ring(int(OS.get_environment("HH_COVER_N")) if OS.get_environment("HH_COVER_N") != "" else 8)  # 몰린 장면: HH_COVER_N=20
 	for i in 30:
 		await physics_frame
 	for i in 60:  # 앞 기술의 남은 효과가 사라지게
