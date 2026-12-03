@@ -36,10 +36,12 @@ func draw(canvas: CanvasItem, length: float, width: float, c: float, d: ChargeMa
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
 	var from := dir * d.aim_start
 	var to := dir * maxf(length, d.aim_start + 1.0)
-	# 붓 그림만 (네모 띠·곧은 선·세모 촉 없음): 옅은 먹 번짐 띠 + 끝이 뾰족한 붓 획 (붓끝이 겨눈 쪽)
+	# 붓 그림만 (네모 띠·곧은 선·세모 촉 없음): 옅은 먹 번짐 띠 + 곧은 붓 획 + 끝에 두 획 붓 화살촉 (2026-12-03 Codex 2차)
+	var ink := Color(d.aim_ink, d.aim_ink.a * a)
 	InkPaint.along(canvas, InkPaint.STREAK, from, to, width * 1.6, Color(d.aim_fill, d.aim_fill.a * a))
-	InkPaint.along(canvas, InkPaint.STROKE, from, to + dir * d.aim_head, maxf(d.aim_head * 1.6, d.aim_line_width * 6.0),
-		Color(d.aim_ink, d.aim_ink.a * a))
+	InkPaint.along(canvas, InkPaint.STROKE, from, to, maxf(d.aim_head * 0.9, d.aim_line_width * 4.0), ink)
+	var head := d.aim_head * 1.6
+	InkPaint.stamp(canvas, InkPaint.ARROW_HEAD, to + dir * head * 0.3, dir.angle(), Vector2(head, head), ink)
 
 
 ## 바닥 먹 원 (자리를 잡는 기술: 낙뢰·화폭): center(영웅 발밑 기준)에 반경 r. c = 충전 0~1.

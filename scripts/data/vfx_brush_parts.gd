@@ -11,6 +11,14 @@ extends Resource
 @export var star: Texture2D  ## 반짝임
 ## 기술 바닥 빛·다 모인 순간 번쩍 (VfxPieces·VfxDecals 더하기 층): 매끈한 원 대신 가장자리가 고르지 않은 붓 번짐.
 @export var glow: Texture2D
+## 물들인 붓 입자 밝기 올림 (붓 그림이 순백이 아니라 회색이라 물들이면 데이터 색보다 15~30% 어둡다, 2026-12-03 검토).
+## 1 = 그대로. rgb에 곱한다 (1을 넘는 색은 그림의 밝은 데서 잘린다).
+@export_range(1.0, 2.0) var lift: float = 1.0
+
+
+## col을 lift만큼 밝힌 색 (투명도는 그대로).
+func lifted(col: Color) -> Color:
+	return Color(col.r * lift, col.g * lift, col.b * lift, col.a)
 
 
 func for_shape(shape: SkillVfxData.Shape) -> Texture2D:

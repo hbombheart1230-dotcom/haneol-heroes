@@ -13,10 +13,13 @@ const TAIL := preload("res://assets/vfx/ink_tail.png")
 const STREAK := preload("res://assets/vfx/ink_streak.png")
 const WAVE := preload("res://assets/vfx/ink_wave.png")
 const EDGE := preload("res://assets/vfx/ink_edge.png")
-const STROKE := preload("res://assets/vfx/brush_stroke.png")  # 왼쪽이 갈라진 털, 오른쪽이 뾰족한 붓끝
+const STROKE := preload("res://assets/vfx/brush_line.png")  # 곧은 한 획: 왼쪽이 갈라진 털, 오른쪽이 뾰족한 붓끝 (2026-12-03 Codex 2차)
 const SPLAT := preload("res://assets/vfx/brush_splat.png")
 const CRESCENT := preload("res://assets/vfx/brush_crescent.png")  # 오른쪽으로 부푼 초승달 + 왼쪽 물보라
 const BRUSH_RING := preload("res://assets/vfx/brush_ring.png")
+const DOT := preload("res://assets/vfx/brush_dot.png")  # 먹 방울 하나 (맞음 심·방울·튐, 원 대신)
+const BOLT := preload("res://assets/vfx/brush_bolt.png")  # 붓 번개 마디 (왼→오른, 양끝이 가운데 높이)
+const ARROW_HEAD := preload("res://assets/vfx/brush_arrow.png")  # 두 획 붓 화살촉 (오른쪽이 끝)
 const UNDER_GROW := 2.5  # bar 밑칠이 막대 양옆으로 나가는 폭 = pad × 이 값 (그림 전체에서 가장 멀리 나간다)
 
 

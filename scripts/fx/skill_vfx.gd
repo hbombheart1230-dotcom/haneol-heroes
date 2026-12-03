@@ -102,5 +102,5 @@ func _draw() -> void:
 		else:  # 붓 그림 조각을 color로 물들여 (코드 도형 대신, VfxBrushParts)
 			var bt := VfxTextures.brush(d.shape)
 			var bh := s * bt.get_height() / maxf(bt.get_width(), 1.0)
-			draw_texture_rect(bt, Rect2(-s * 0.5, -bh * 0.5, s, bh), false, col)
+			draw_texture_rect(bt, Rect2(-s * 0.5, -bh * 0.5, s, bh), false, VfxTextures.parts().lifted(col))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
