@@ -2,11 +2,12 @@ extends SceneTree
 ## 노량 시마즈 그리기 비용 (규칙 12-02: 전후 그리기 호출·도형 수). 한산 무대(명량 자리표시)에 우두머리를 세우고 영웅(무적)이
 ## 300px 둘레를 천천히 돌게 해 기술을 다 쓰게 한 뒤, 10초 동안 프레임마다 잰다.
 ## 전 = 한산 수군 장수 (v05 뼈대 자리표시), 후 = 시마즈. 단계: 0 바탕 · 3 셋째 국면 · hell 지옥 단계 + 뽑기 둘.
-## godot --path . --resolution 330x587 -s res://tools/perf/shimazu_cost.gd -- <out(무시)> <hansan|shimazu|yodong|silla> <0|3|hell>
+## godot --path . --resolution 330x587 -s res://tools/perf/shimazu_cost.gd -- <out(무시)> <hansan|shimazu|yodong|silla|tsushima|four> <0|3|hell>
 ## 결과 줄: KCOST <우두머리> <단계> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> planks <n>
 
 const PATHS := {"hansan": "res://data/enemies/waegun_commander.tres", "shimazu": "res://data/enemies/noryang_shimazu.tres",
-	"yodong": "res://data/enemies/yodong_murongxi.tres", "silla": "res://data/enemies/silla_relief_chief.tres"}
+	"yodong": "res://data/enemies/yodong_murongxi.tres", "silla": "res://data/enemies/silla_relief_chief.tres",
+	"tsushima": "res://data/enemies/tsushima_pirate_chief.tres", "four": "res://data/enemies/four_garrisons_chief.tres"}
 
 
 func _initialize() -> void:

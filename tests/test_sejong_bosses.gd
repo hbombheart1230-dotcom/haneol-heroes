@@ -66,9 +66,14 @@ func test_pirate_powder_jar_only_far_then_melee() -> void:
 	assert_object(jar).is_not_null()
 	assert_object(jar.marks).is_null()
 	assert_bool("multi" in jar.draw_tags).is_false()
-	assert_object(jar.follow_up).is_not_null()
+	assert_int(jar.follow_up.kind).is_equal(EnemyAttackData.Kind.CONE)  # 쓸기 (근접)
 	assert_bool(d.phases[0].patterns.has(jar)).is_true()  # 2국면부터
 	assert_bool(d.patterns.has(jar)).is_false()
+	var later := false  # 3국면: 화약 단지 → 돌진 (먼 영웅에게 쓰는 공격도 이어치기, 3단계 규칙 나)
+	for a: EnemyAttackData in d.phases[1].patterns:
+		if a.kind == EnemyAttackData.Kind.SLAM and a.min_range >= 280.0 and a.follow_up and a.follow_up.kind == EnemyAttackData.Kind.CHARGE:
+			later = true
+	assert_bool(later).is_true()
 
 
 ## 1419년: 조총(소리 e_gun)도 장판도 없다 (나뭇잎 그림자 가독성).
