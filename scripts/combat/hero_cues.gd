@@ -31,3 +31,27 @@ static func pulled_at(e: Enemy) -> float:
 ## 원정 동료 영웅이 판에 있는가.
 static func ally_present(tree: SceneTree) -> bool:
 	return tree != null and tree.get_node_count_in_group(AllyHero.GROUP) > 0
+
+
+## 적에 붙는 지속 기술(counter_tags "attach": 세종 정음진 고리·사임당 풀벌레)이 이 적에 붙어 있다 (매 틱 부름).
+## 0.3초 넘게 끊기면 새로 붙은 것으로 본다.
+const ATTACH_FIRST := &"hero_attach_first"
+const ATTACH_LAST := &"hero_attach_last"
+
+
+static func note_attach(en: Enemy, d: SkillDef) -> void:
+	if en == null or not is_instance_valid(en) or d == null or not ("attach" in d.counter_tags):
+		return
+	var now := EnemyAttack.now_sec()
+	if now - float(en.get_meta(ATTACH_LAST, -9.0)) > 0.3:
+		en.set_meta(ATTACH_FIRST, now)
+	en.set_meta(ATTACH_LAST, now)
+
+
+## [처음 붙은 시각, 붙어 있은 초] (안 붙어 있으면 [-1, 0]).
+static func attached(e: Enemy) -> Array:
+	var now := EnemyAttack.now_sec()
+	if now - float(e.get_meta(ATTACH_LAST, -9.0)) > 0.3:
+		return [-1.0, 0.0]
+	var first := float(e.get_meta(ATTACH_FIRST, now))
+	return [first, now - first]

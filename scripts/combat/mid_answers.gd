@@ -47,6 +47,7 @@ static func tick(e: Enemy, delta: float) -> void:
 		_cue(e, beh.pulled_answer, HeroCues.pulled_at(e), now, beh.pulled_fresh, beh.pulled_gap, &"pulled")
 	if beh.big_answer:  # 신라 창 장: 큰 기술 쓴 뒤
 		_cue(e, beh.big_answer, HeroCues.big_at(p), now, beh.big_fresh, beh.big_gap, &"big")
+	MidCues.tick(e, beh, p, now)  # 세종·사임당 2·3장 계기
 	if beh.ally_answer and now >= float(e.get_meta(&"mid_answer_ally_next", 0.0)) and ready(e.attack) 			and HeroCues.ally_present(e.get_tree()) and swap(e, beh.ally_answer, now):  # 요동 성벽 명궁: 동료가 있는 동안
 		e.set_meta(&"mid_answer_ally_next", now + beh.ally_gap)
 
@@ -120,6 +121,8 @@ static func _restore_if_dropped(e: Enemy, beh: EnemyBehaviourData, now: float) -
 
 ## d가 바꿔 끼운 답 공격인가 (행동 칸 다섯 + 뿔나팔 깨우기). beh는 없을 수 있다 (뿔나팔수).
 static func _is_answer(d: EnemyAttackData, beh: EnemyBehaviourData, e: Enemy) -> bool:
-	if beh and (d == beh.line_answer or d == beh.zone_stomp or d == beh.pulled_answer or d == beh.ally_answer or d == beh.big_answer):
+	if beh and (d == beh.line_answer or d == beh.zone_stomp or d == beh.pulled_answer or d == beh.ally_answer or d == beh.big_answer \
+			or d == beh.attached_answer or d == beh.camp_answer or d == beh.miss_answer or d == beh.unslow_answer \
+			or d == beh.finisher_answer or d == beh.wall_answer):
 		return true
 	return e.data != null and e.data.aura != null and d == e.data.aura.wake_attack

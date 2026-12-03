@@ -22,6 +22,8 @@ static func tick(e: Enemy) -> void:
 		dry_around(e, a.radius)
 	if a.wake_attack:
 		_tick_wake(e, a)
+	if a.veil_beyond > 0.0 or a.eat_summons_min > 0 or a.spread_px > 0.0 or a.dodge_counter:
+		AuraTricks.tick(e, a)
 	if a.field_slow_mult < 1.0 and e.target is Player:
 		var p := e.target as Player
 		if not p.is_dashing() and p.global_position.distance_to(e.global_position) <= a.radius:
@@ -84,6 +86,8 @@ static func draw(e: Enemy) -> void:
 	if a and a.dry_marks:  # 등불 빛: 옅은 금빛 번짐 + 붓 고리 (빨강·주황 아님, 피해·느려짐 없음)
 		InkPaint.wash(e, Vector2.ZERO, a.radius, a.light_color)
 		InkPaint.ring(e, Vector2.ZERO, a.radius, Color(a.light_color, a.light_color.a * 2.5))
+	if a and (a.veil_beyond > 0.0 or a.eat_summons_min > 0):
+		AuraTricks.draw(e, a)
 	if a and a.wake_attack and e.attack and e.attack.state == EnemyAttack.State.WINDUP and e.attack.data == a.wake_attack:
 		var k := e.attack.windup_ratio()  # 뿔나팔: 먹 고리가 둘레까지 퍼진다 (빨강 아님, 피해 없음)
 		InkPaint.ring(e, Vector2.ZERO, a.radius * (0.25 + 0.75 * k), Color(Ink.INK, 0.25 + 0.35 * k))

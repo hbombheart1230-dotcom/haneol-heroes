@@ -57,6 +57,12 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var aim_frac: float = 1.0
 ## 1보다 작으면 이 공격이 칠 때 제 오라(aura) 안 아군의 남은 기절을 이 배율로 (요동 뿔나팔수 '깨우기', 피해 없음).
 @export var wake_stun_mult: float = 1.0
+## 0보다 크면 칠 때 제 자리에서 영웅 쪽 이만큼(px)에 먹비 장막(RainCurtain: 반경 curtain_radius, curtain_life초)을 친다 (묵포도도 비 개구리).
+@export var curtain_px: float = 0.0
+@export var curtain_radius: float = 140.0
+@export var curtain_life: float = 4.0
+## 켜면 예고 자리를 영웅 뒤 벽 쪽(MidCues.WALL_DIR × wall_land_px)으로 (초충도2 창 개구리 뛰어들기).
+@export var land_behind: bool = false
 
 @export_group("소리·이펙트 (타격감 2차 E1)")
 ## 예고 시작·타격(발사) 순간 소리 (SoundBank 종류). 비우면 EnemyAIData.attack_sfx의 종류별 기본값.

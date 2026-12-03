@@ -154,7 +154,7 @@ full_release_haptic_amp = 0.9
 
 [sub_resource type="Resource" id="Skill_haeil"]
 script = ExtResource("6_haeil")
-counter_tags = PackedStringArray("big")
+counter_tags = PackedStringArray("big", "shot")
 growth = true
 id = &"haeil"
 display_name = "해일검기"

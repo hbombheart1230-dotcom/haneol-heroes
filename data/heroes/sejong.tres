@@ -84,7 +84,7 @@ melee_hit_sfx = &"w_scroll"
 heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
-counter_tags = PackedStringArray("auto")
+counter_tags = PackedStringArray("auto", "attach")
 growth = true
 launch_px = 100.0
 sfx = &"magic"

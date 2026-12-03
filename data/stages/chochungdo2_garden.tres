@@ -48,6 +48,9 @@
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/stages/zones/chochungdo_hop_feel.tres" id="hop_feel"]
 [ext_resource type="Resource" path="res://data/vfx/step/chochung_step_fx.tres" id="step_fx"]
+[ext_resource type="Resource" path="res://data/enemies/cc2_mantis.tres" id="e_cc2_mantis"]
+[ext_resource type="Resource" path="res://data/enemies/cc2_frog.tres" id="e_cc2_frog"]
+[ext_resource type="Resource" path="res://data/enemies/cc2_toad.tres" id="e_cc2_toad"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -74,7 +77,7 @@ first_count = 6
 max_alive = 8
 elite_last = true
 elite_when_left = 2
-elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mantis"), ExtResource("e_hopper_captain"), ExtResource("e_beetle_drummer")])
+elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_mantis"), ExtResource("e_cc2_frog"), ExtResource("e_cc2_toad")])
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")
@@ -185,7 +188,7 @@ song = ExtResource("song")
 spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_grasshopper"), ExtResource("e_cc_beetle")])
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
-elite = ExtResource("e_cc_mantis")
+elite = ExtResource("e_cc2_mantis")
 waves = SubResource("Waves")
 boss_contrast_color = Color(0.36, 0.26, 0.8, 1)
 zones = Array[ExtResource("z_script")]([SubResource("Zone_field"), SubResource("Zone_poppy"), SubResource("Zone_pond")])

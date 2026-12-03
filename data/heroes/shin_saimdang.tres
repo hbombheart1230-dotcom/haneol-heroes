@@ -80,7 +80,7 @@ melee_hit_sfx = &"w_brush"
 heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
-counter_tags = PackedStringArray("auto")
+counter_tags = PackedStringArray("auto", "attach", "summon")
 growth = true
 sfx = &"magic"
 icon = ExtResource("i_critters")

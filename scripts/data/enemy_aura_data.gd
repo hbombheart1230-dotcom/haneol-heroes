@@ -40,3 +40,17 @@ extends Resource
 @export var revive_live: int = 4
 @export var revive_cap: int = 8
 @export var revive_step_radius: float = 40.0
+@export_group("세종·사임당 2·3장 (AuraTricks)")
+## 대마도 모래바람: 0보다 크면 둘레 안 아군은 영웅에게서 이만큼(px)보다 멀 때 겨눔·자동 겨눔 대상이 안 된다 (날아가는 것은 맞음).
+## 둘레를 걸어 나오면 0.25초 안에 풀린다. 둘레는 veil_color 번짐 + 붓 고리로 또렷이 (빨강 아님).
+@export var veil_beyond: float = 0.0
+@export var veil_color: Color = Color(0.86, 0.76, 0.55, 0.18)
+## 초충도2 두꺼비: 0보다 크면 둘레 안 영웅 소환수(풀벌레·나비)가 이 수 이상이면 혀로 하나 낚아챔 (예고 eat_windup초, eat_gap초에 한 번).
+@export var eat_summons_min: int = 0
+@export var eat_windup: float = 0.8
+@export var eat_gap: float = 3.0
+## 4군 6진 몰이꾼: 0보다 크면 둘레 안 아군은 영웅 300 안에서 서로 이만큼(px) 떨어진다 (번짐 평타에 둘 넘게 들기 어렵게).
+@export var spread_px: float = 0.0
+## 묵포도도 도적 다람쥐: 영웅 반격이 열리면 둘레 안 아군(자신 포함)이 반격 반경 밖으로 한 번 뛴다 (dodge_gap초에 한 번).
+@export var dodge_counter: bool = false
+@export var dodge_gap: float = 8.0

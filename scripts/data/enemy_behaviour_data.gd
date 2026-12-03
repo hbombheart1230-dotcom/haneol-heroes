@@ -49,6 +49,34 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var big_answer: EnemyAttackData
 @export var big_gap: float = 5.0
 @export var big_fresh: float = 1.5
+@export_group("세종·사임당 2·3장 맞서기 (MidCues)")
+## 대마도 녹슨 낭인: 영웅의 붙는 기술(attach)이 attached_for초 넘게 붙어 있으면 다음 공격을 이것(돌진)으로.
+@export var attached_answer: EnemyAttackData
+@export var attached_for: float = 0.5
+@export var attached_gap: float = 6.0
+## 대마도 신호 쇠뇌: 영웅이 camp_radius 안에 camp_after초 넘게 머물면 그 자리에 이것(둘레 원).
+@export var camp_answer: EnemyAttackData
+@export var camp_radius: float = 120.0
+@export var camp_after: float = 2.5
+@export var camp_gap: float = 5.0
+## 4군 6진 기마: 돌진이 빗나가면 빗나감 경직 대신 곧 이것(되돌아 돌진).
+@export var miss_answer: EnemyAttackData
+## 4군 6진 털가죽 궁수: 영웅이 건 느려짐·멈춤이 풀리는 순간 쉬는 시간을 당겨 이것.
+@export var unslow_answer: EnemyAttackData
+@export var unslow_gap: float = 6.0
+## 초충도2 갑옷 사마귀: 영웅 4타 마무리 고리가 떴을 때 손 닿는 거리 + finisher_range 안이었고 마무리가 나가면 이것.
+@export var finisher_answer: EnemyAttackData
+@export var finisher_range: float = 120.0
+@export var finisher_gap: float = 5.0
+## 초충도2 창 개구리: 영웅이 걸을 수 있는 곳 가장자리 wall_px 안에 wall_after초 넘게 있으면 영웅 뒤(벽 쪽)로 이것(뛰어들기).
+@export var wall_answer: EnemyAttackData
+@export var wall_px: float = 120.0
+@export var wall_after: float = 1.5
+@export var wall_gap: float = 6.0
+@export var wall_land_px: float = 70.0
+## 묵포도도 괴물: 쉬는 동안 영웅과 지킬 아군(무리의 부르는 이·원거리) 사이에 선다 (막는 판정·피해 줄이기 없음).
+@export var guard_ally: bool = false
+@export var guard_frac: float = 0.45
 
 @export_group("방패 (정면 막기)")
 ## 0보다 크면 플레이어가 이 각도(도) 앞쪽에 있을 때 받는 피해를 front_guard_mult배로 (왜군 방패 무사).
@@ -77,4 +105,4 @@ enum Style { CHASE, HOP, AMBUSH }
 
 ## MidAnswers가 볼 칸이 하나라도 있는가 (Enemy가 틱마다 묻는다).
 func has_answers() -> bool:
-	return line_answer != null or zone_stomp != null or pulled_answer != null or ally_answer != null or big_answer != null
+	return line_answer != null or zone_stomp != null or pulled_answer != null or ally_answer != null or big_answer != null 		or attached_answer != null or camp_answer != null or miss_answer != null or unslow_answer != null 		or finisher_answer != null or wall_answer != null
