@@ -28,6 +28,7 @@ strike_sfx = &"e_gun"
 fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
+chain_restart = true
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")

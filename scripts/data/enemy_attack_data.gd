@@ -48,9 +48,11 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var follow_gap: float = 0.3
 ## 같은 공격을 일부러 잇는 이어치기 (격노 3연 돌진, 3연사): 다시 겨눈다. 시험의 "이어치기 종류 다름" 규칙에서 뺀다.
 @export var chain_repeat: bool = false
-## 켜면 이 고리가 끝난 뒤 묶음 처음(patterns[0])으로 돌아간다 (패턴이 하나뿐인 사슬은 끝 고리에 머물기 때문 —
-## 명량 쌍칼 무사: 칼 셋 → 터뜨리기 → 다시 칼 셋).
+## 켜면 이 고리를 지난 사슬이 끝나면 묶음 처음(patterns[0], 없으면 처음 공격)으로 돌아간다. 패턴이 하나뿐인 사슬은
+## 끝 고리에 머물러 그 고리만 되풀이하기 때문 (1장 3연발 대장: 첫 묶음 뒤 셋째 발 0.55초만). 뒤에 고리가 덧붙어도(StageKnobs) 사슬 끝에서 돈다.
 @export var chain_restart: bool = false
+## 켜면 예고 자리가 영웅이 아니라 제 발밑 (노량 무쇠 무사 '소용돌이 밟기', EnemyActions.on_windup이 예고 시작 때 옮긴다).
+@export var strike_at_self: bool = false
 
 @export_group("소리·이펙트 (타격감 2차 E1)")
 ## 예고 시작·타격(발사) 순간 소리 (SoundBank 종류). 비우면 EnemyAIData.attack_sfx의 종류별 기본값.

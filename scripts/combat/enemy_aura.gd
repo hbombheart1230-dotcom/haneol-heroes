@@ -37,7 +37,7 @@ static func dry_around(e: Enemy, radius: float) -> void:
 			continue
 		for k in o.get_meta_list():
 			var s := String(k)
-			if s.begins_with("syn_") and not s.ends_with("_told") and float(o.get_meta(k)) > now:
+			if s.begins_with("syn_") and not s.ends_with("_told") and s != "syn_ink_trap" and float(o.get_meta(k)) > now:  # 먹 덫은 표식이 아니라 쉬는 시간
 				o.set_meta(k, now)
 		o._slow_left = 0.0
 

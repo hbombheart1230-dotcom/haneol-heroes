@@ -24,6 +24,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 chain_restart = true
+strike_at_self = true
 
 [sub_resource type="Resource" id="Beh_zone"]
 script = ExtResource("beh_script")

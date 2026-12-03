@@ -115,18 +115,29 @@ func test_want_pure() -> void:
 	assert_bool(MidAnswers.want_stomp(0.35, 10.0, ib, 0.0, false)).is_false()
 
 
-## 그림자 닌자: 줄 기술을 보면 다음 공격 대신 그 줄을 따라 띠 예고 (0.9초), 끝나면 묶음 처음으로.
+## 실제 틱을 돌려 예고가 걸릴 때까지 (공격 자신이 모든 문을 거쳐 건다).
+func _run_until_windup(e: Enemy, seconds: float) -> bool:
+	var t := 0.0
+	while t < seconds:
+		e._physics_process(1.0 / 60.0)
+		if e.attack.state == EnemyAttack.State.WINDUP:
+			return true
+		t += 1.0 / 60.0
+	return false
+
+
+## 그림자 닌자: 영웅이 가까이(쏘는 거리 안) 있어도 쉬는 시간 끝에 줄을 따라 띠 예고 (0.9초)를 먼저 건다.
+## 끊기면 원래 3연발로 돌아간다 (같은 줄에 두 번 답하지 않음).
 func test_ninja_lays_band_on_line() -> void:
-	var e := _spawn(NINJA, Vector2(0, -400))
-	e.attack.set("_cooldown", 0.0)
+	var e := _spawn(NINJA, Vector2(0, -300))
+	player.global_position = Vector2(0, 0)  # 쏘는 거리 480 안
+	e.attack.set("_cooldown", 1.0)
 	e.attack.hold_left = 0.0
-	player.global_position = Vector2(200, 0)
+	var shot := e.attack.data
 	HeroLine.note(player, _def(player.hero.kit, "dash"), Vector2(-200, 0), Vector2(200, 0))
-	MidAnswers.tick(e, 1.0 / 60.0)
-	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_bool(_run_until_windup(e, 2.0)).is_true()
 	assert_int(e.attack.data.marks.place).is_equal(BossMarkData.Place.PATH)
 	assert_float(e.attack.data.windup).is_greater_equal(0.8)
-	assert_bool(e.attack.data.chain_restart).is_true()
 	var band: BossMark = null
 	for c in sp.get_children():
 		if c is BossMark:
@@ -135,18 +146,23 @@ func test_ninja_lays_band_on_line() -> void:
 	assert_bool(band.contains(Vector2(0, 0))).is_true()  # 줄 가운데
 	assert_bool(band.contains(Vector2(-260, 0))).is_true()  # 앞뒤로 늘인 끝
 	assert_bool(band.contains(Vector2(0, 120))).is_false()  # 줄 옆은 아님
+	e.attack.cancel()  # 기절·휘청으로 끊김
+	MidAnswers.tick(e, 1.0 / 60.0)
+	assert_object(e.attack.data).is_same(shot)  # 원래 공격으로
+	e.attack.set("_cooldown", 0.0)
+	assert_bool(_run_until_windup(e, 2.0)).is_true()
+	assert_int(e.attack.data.kind).is_equal(EnemyAttackData.Kind.SHOOT)  # 같은 줄엔 다시 답하지 않음
 	e.attack.cancel()
-	MidAnswers.tick(e, 1.0 / 60.0)  # 같은 줄에 두 번 답하지 않는다
-	assert_int(e.attack.state).is_not_equal(EnemyAttack.State.WINDUP)
 
 
-## 무쇠 무사: 남는 영역 안에 0.3초 넘게 있으면 제 발밑 발 구르기. 영역이 없으면 안 한다.
+## 무쇠 무사: 남는 영역 안에 0.3초 넘게 있으면 제 발밑 발 구르기 (영역 없으면 안 함).
 func test_ironclad_stomps_in_zone() -> void:
 	var e := _spawn(IRONCLAD, Vector2(0, -300))
+	player.global_position = Vector2(0, 1200)  # 제 공격 거리 밖
 	e.attack.set("_cooldown", 0.0)
 	e.attack.hold_left = 0.0
-	MidAnswers.tick(e, 0.5)
-	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)  # 영역 없음
+	e.move_speed = 0.0
+	assert_bool(_run_until_windup(e, 0.6)).is_false()  # 영역 없음
 	var ctx := SkillContext.new()
 	ctx.skill = _def(player.hero.kit, "tap")  # 해룡참 (linger)
 	var z := DamageZone.new()
@@ -155,12 +171,10 @@ func test_ironclad_stomps_in_zone() -> void:
 	z.duration = 5.0
 	add_child(z)
 	z.set_physics_process(false)
-	z.global_position = Vector2(0, -280)
-	MidAnswers.tick(e, 0.2)
-	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)  # 아직 0.2초
-	MidAnswers.tick(e, 0.2)
-	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
-	assert_vector(e.attack.target_point).is_equal(e.global_position)
+	z.global_position = e.global_position + Vector2(20, 0)
+	assert_bool(_run_until_windup(e, 1.0)).is_true()
+	assert_bool(e.attack.data.strike_at_self).is_true()
+	assert_float(e.attack.target_point.distance_to(e.global_position)).is_less(1.0)
 	assert_float(e.attack.data.radius).is_equal(140.0)
 	e.attack.cancel()
 	z.free()

@@ -20,6 +20,7 @@ chain_repeat = true
 projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
+chain_restart = true
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")
