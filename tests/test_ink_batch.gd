@@ -87,3 +87,30 @@ func test_splash_is_blob_plus_six_drops_and_tex_quad_keeps_uvs() -> void:
 	add_child(host)
 	b.flush(host, PlaceholderTexture2D.new())
 	assert_int(b.uvs.size()).is_equal(0)
+
+
+## 미리 계산해 둔 단위 덩어리(2026-12-03): 점은 Ink.blob 식 그대로, 같은 (seed, rough, squash)는 다시 계산하지 않는다.
+func test_cached_blob_points_match_the_ink_blob_formula() -> void:
+	var b := InkBatch.new()
+	var center := Vector2(40, -12)
+	for pass_i in 2:  # 두 번째는 저장해 둔 모양
+		b.clear()
+		b.blob(center, 33.0, Color.GREEN, 7.0, 0.3, 0.55)
+		assert_vector(b.points[0]).is_equal(center)
+		for i in 18:
+			var a := TAU * i / 18
+			var wobble := 1.0 + 0.3 * (sin(a * 3.0 + 7.0) * 0.6 + sin(a * 7.0 + 7.0 * 2.3) * 0.4)
+			var want := center + Vector2(cos(a), sin(a) * 0.55) * 33.0 * wobble
+			assert_vector(b.points[1 + i]).is_equal_approx(want, Vector2.ONE * 0.001)
+		assert_int(b.colors.size()).is_equal(19)
+		assert_int(b.indices[3 * 17 + 2]).is_equal(1)  # 마지막 삼각형이 첫 점으로 닫힌다
+
+
+func test_shapes_after_others_keep_their_own_index_offsets() -> void:
+	var b := InkBatch.new()
+	b.stroke(Vector2.ZERO, Vector2(0, 9), 2.0, Color.RED)
+	b.circle(Vector2(3, 3), 2.0, Color.RED, 6)
+	assert_array(Array(b.indices.slice(0, 6))).is_equal([0, 1, 2, 0, 2, 3])
+	assert_array(Array(b.indices.slice(6, 9))).is_equal([4, 5, 6])
+	assert_int(b.indices[6 + 5 * 3 + 2]).is_equal(5)  # 원 마지막 삼각형은 둘레 첫 점(5)으로
+	assert_int(b.colors.size()).is_equal(4 + 7)
