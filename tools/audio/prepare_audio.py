@@ -1,4 +1,6 @@
-"""CC0 효과음·음악을 게임용으로 다듬는다: 잘라내기, 끝 부드럽게, 크기 맞추기, 모노 OGG로 작게.
+"""CC0 효과음·음악을 게임용으로 다듬는다: 잘라내기, 끝 부드럽게, 크기 맞추기, 효과음은 모노 16비트 WAV, 음악은 모노 OGG.
+효과음이 WAV인 것은 ogg가 play()마다 머리말을 풀어 약 1ms 걸려서 (2026-12-03 죽음 프레임 끊김). 새 파일은 .import의
+compress/mode=0(무압축)으로 맞춘다 (기본값 QOA).
 
   python tools/audio/prepare_audio.py <원본 폴더> [종류 ...]
 종류를 주면 그 효과음만 다시 만든다 (음악은 건너뜀). 예: ... <폴더> hurt
@@ -7,7 +9,7 @@
   RPG Sound Pack/** (artisticdude), asianoriental1_0.ogg (Asianoriental1)
   hits/hit*.mp3.flac (Independent.nu, 37 hits/punches)
   rpg80/*.ogg (rubberduck, 80 CC0 RPG SFX), scifi/*.ogg (rubberduck, 50 CC0 Sci-Fi SFX)
-결과: assets/audio/sfx/<종류>_<번호>.ogg, assets/audio/music/<이름>.ogg
+결과: assets/audio/sfx/<종류>_<번호>.wav, assets/audio/music/<이름>.ogg
 """
 import glob
 import os
@@ -18,6 +20,8 @@ import soundfile as sf
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SFX_RATE = 32000
+## 2026-12-03 wav로 바꿀 때 줄여 담고 data/audio/sfx_bank.tres volume_db를 그만큼 올린 종류: 다시 만들 때도 같은 비율.
+BANK_RAISED = {"confirm_kill": 0.8306, "e_heavy": 0.9135, "w_heavy": 0.8322}
 MUSIC_RATE = 22050
 
 ## 종류 → [(원본 경로 패턴, 최대 길이 초, 음량 배율[, 재생 속도])]. 재생 속도 < 1이면 낮고 묵직하게.
@@ -109,9 +113,9 @@ def main(src: str, only: list) -> None:
         for i, item in enumerate(items):
             pat, max_s, gain = item[:3]
             speed = item[3] if len(item) > 3 else 1.0
-            dest = os.path.join(out, f"{kind}_{i + 1}.ogg")
+            dest = os.path.join(out, f"{kind}_{i + 1}.wav")
             m = slow(load_mono(find(src, pat), SFX_RATE), speed)
-            sf.write(dest, shape(m, SFX_RATE, max_s, gain), SFX_RATE, format="OGG", subtype="VORBIS")
+            sf.write(dest, shape(m, SFX_RATE, max_s, gain * BANK_RAISED.get(kind, 1.0)), SFX_RATE, subtype="PCM_16")
             total += os.path.getsize(dest)
     if only:
         print(f"total {total // 1024} KiB")

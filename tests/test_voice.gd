@@ -15,13 +15,22 @@ func test_every_line_is_in_the_bank() -> void:
 	for id in HEROES:
 		var v := (load("res://data/heroes/%s.tres" % id) as HeroData).voice
 		assert_object(v).override_failure_message(id).is_not_null()
-		for use in [&"dash", &"finisher", &"skill", &"hurt", &"death"]:
-			assert_bool(bank.has(StringName(v.lines.get(use, &"")))).override_failure_message("%s %s" % [id, use]).is_true()
+		for use in [&"dash", &"finisher", &"skill"]:
+			var kind := StringName(v.lines.get(use, &""))
+			assert_bool(bank.has(kind)).override_failure_message("%s %s" % [id, use]).is_true()
+			assert_int((bank.sounds.get(kind, []) as Array).size()).override_failure_message("%s %s 돌림" % [id, use]).is_greater_equal(2)  # 2026-12-03 젊은 기합: 쓰임당 여럿 돌림
+		assert_float(float(v.gaps.get(&"dash", 0.0))).override_failure_message("%s 내닫기 간격" % id).is_between(0.8, 1.0)
+		for use in [&"hurt", &"death"]:  # 2026-12-03 끔: 비명처럼 들림 (사용자)
+			assert_bool(v.lines.has(use)).override_failure_message("%s %s off" % [id, use]).is_false()
+		for use in v.lines:
+			assert_float(bank.db(StringName(v.lines[use]))).override_failure_message("%s %s" % [id, use]).is_equal(-15.0)
 	for id in BOSSES:
 		var v := (load("res://data/enemies/%s.tres" % id) as EnemyData).voice
 		assert_object(v).override_failure_message(id).is_not_null()
-		for use in [&"windup", &"frenzy", &"death"]:
-			assert_bool(bank.has(StringName(v.lines.get(use, &"")))).override_failure_message("%s %s" % [id, use]).is_true()
+		assert_bool(bank.has(StringName(v.lines.get(&"windup", &"")))).override_failure_message("%s windup" % id).is_true()
+		assert_float(bank.db(&"v_boss_windup")).is_equal(-10.0)
+		for use in [&"frenzy", &"death"]:  # 2026-12-03 끔: 트롤 울음·괴물 소리 ("오크 같다", 사용자)
+			assert_bool(v.lines.has(use)).override_failure_message("%s %s off" % [id, use]).is_false()
 	assert_object((load("res://data/enemies/waegun_soldier.tres") as EnemyData).voice).is_null()  # 잡몹은 조용히
 
 
@@ -32,12 +41,14 @@ func test_gaps_keep_it_from_getting_noisy() -> void:
 	var who: Node = auto_free(Node.new())
 	add_child(who)
 	var v := (load("res://data/heroes/gwanggaeto.tres") as HeroData).voice
-	assert_bool(v.say(who, &"hurt", f)).is_true()
-	assert_bool(v.say(who, &"hurt", f)).is_false()  # 같은 쓰임 간격 안
+	assert_bool(v.say(who, &"skill", f)).is_true()
+	assert_bool(v.say(who, &"skill", f)).is_false()  # 같은 쓰임 간격 안
 	assert_bool(v.say(who, &"dash", f)).is_false()  # 다른 쓰임도 공통 간격(any_gap) 안이면
 	who.set_meta(VoiceData.META, {})
 	assert_bool(v.say(who, &"dash", f)).is_true()
 	assert_bool(v.say(who, &"nothing", f)).is_false()  # 없는 쓰임
+	who.set_meta(VoiceData.META, {})
+	assert_bool(v.say(who, &"hurt", f)).is_false()  # 끈 쓰임 (맞음)
 
 
 func test_wired_only_in_the_real_run_and_by_chosen_difficulty() -> void:

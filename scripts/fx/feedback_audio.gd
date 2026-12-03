@@ -35,11 +35,16 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(f._last_played.get(kind, -INF)) < min_gap:
 		return
+	if bank and not f._voices.admit(kind, bank.prio(kind), Engine.get_process_frames(), bank.frame_max_same,
+			bank.frame_max_total, bank.frame_keep_prio):
+		return  # 이 프레임에 이미 많이 시작함: 건너뜀
 	for k in f._players.size():  # 미리 만든 배열을 채워 쓴다 (소리마다 새 배열을 만들지 않게)
 		f._playing[k] = f._players[k].playing
 	var i := f._voices.pick(kind, bank.prio(kind) if bank else 1, bank.max_of(kind) if bank else 0, now, f._playing)
 	if i < 0:
 		return  # 더 중요한 소리로 꽉 참
+	if bank:
+		f._voices.note(kind, bank.prio(kind), bank.frame_keep_prio)
 	f._last_played[kind] = now
 	var p := f._players[i]
 	if bank and bank.has(kind):
