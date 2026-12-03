@@ -273,7 +273,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 				_recover_total = _timer
 				_cooldown = data.follow_gap if data.follow_up else data.cooldown
 				_since_strike = 0.0
-				last_kind = int(data.kind)
+				last_kind = BossPatternPicker.shape_of(data)
 				return r
 		State.RECOVER:
 			_timer -= delta
