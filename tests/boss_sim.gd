@@ -181,7 +181,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		for c in spawner.get_children():  # 새로 나온 부하·예고·화살도 손으로 굴린다
 			c.set_physics_process(false)
 		var list := enemies()
-		aim = _pick_aim()
+		aim = _pick_aim(list)
 		var dodged := bot == Bot.DODGE and _dodge(list)  # 예고 피하는 내닫기가 먼저 (장판에서 걷는 중에도)
 		var hz := bot != Bot.IDLE and not dodged and _extra_dodge()  # 무대 장치(포격 줄)·보이는 장판 (StageSim, SimFloor)
 		if bot != Bot.IDLE and not hz and not dodged:
@@ -348,7 +348,10 @@ static func line(name: String, r: Dictionary) -> String:
 ## 쫓을 상대: 혼자 싸우면 boss. 무리면 살아 있는 우두머리 중 가장 가까운 하나 — 사람은 눈앞의 적을 친다.
 ## 예전엔 무리 차례(이끄는 우두머리 → 명궁 → …)대로만 쫓고 그 하나가 닿을 때만 쳐서, 물러나며 쏘는 명궁을 판 끝까지 쫓다가
 ## 곁의 뿔나팔·무당은 안 치고 120초에 끊겼다 (경복궁·만주 셋, 탐침 probe/trio-trace 2026-12-03). 지금 상대보다 0.75배 넘게 가까울 때만 바꿔 흔들리지 않게.
-func _pick_aim() -> Enemy:
+func _pick_aim(list: Array = []) -> Enemy:
+	if SimTarget.ON:  # 모든 판 같은 고르기 (SimTarget): 혼자면 우두머리를 우선 두고 닿는 부하도 침, 무리면 우두머리 셋 안에서
+		var t := SimTarget.pick(self, ([boss] + group) if not group.is_empty() else list, aim, null if not group.is_empty() else boss)
+		return t if t else boss
 	if group.is_empty():
 		return boss
 	var p := player.global_position
