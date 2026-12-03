@@ -30,10 +30,13 @@ LOAD_S = 2.0  # 판 시작 뒤 이 안의 느린 프레임은 '판 시작'으로
 
 # ---- 측정용 APK ----
 
+LOOP = "BenchLoop"  # 측정용 앱의 main_loop_type (build --loop)
+
+
 def patch_project(text: str) -> str:
     if "run/main_loop_type=" in text:
         raise SystemExit("project.godot에 main_loop_type이 이미 있음")
-    return text.replace('run/main_scene=', 'run/main_loop_type="BenchLoop"\nrun/main_scene=', 1)
+    return text.replace('run/main_scene=', 'run/main_loop_type="%s"\nrun/main_scene=' % LOOP, 1)
 
 
 def patch_presets(text: str) -> str:
@@ -59,6 +62,8 @@ def release_engine(text: str, template: str) -> str:
 
 
 def build(a) -> None:
+    global LOOP
+    LOOP = a.loop
     presets = patch_presets
     if a.release_template:
         t = Path(a.release_template).resolve()
@@ -273,6 +278,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
     b.add_argument("--godot", required=True)
+    b.add_argument("--loop", default="BenchLoop")
     b.add_argument("--release-template", help="출시 엔진으로 잴 때: android_release.apk 자리")
     r = sub.add_parser("run")
     r.add_argument("--stages", default="hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo")
