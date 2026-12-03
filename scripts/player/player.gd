@@ -266,7 +266,10 @@ func set_move_input(v: Vector2) -> void:
 ## 방향이 0이면 현재 이동 방향, 그것도 없으면 바라보는 방향으로 대시한다.
 ## 반환: 대시가 시작되면 true.
 func request_dash(direction: Vector2 = Vector2.ZERO) -> bool:
-	return PlayerDash.request(self, direction)
+	if not PlayerDash.request(self, direction):
+		return false
+	flinch.stop_knock()  # 내닫으면 남은 맞아 밀림은 버린다 (내닫기 뒤에 밀리지 않게)
+	return true
 
 
 ## 이번 물리 프레임의 속도를 계산하고 대시·충전 타이머를 진행한다.
