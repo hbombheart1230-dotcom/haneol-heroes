@@ -233,5 +233,5 @@ func test_every_intro_line_fits_the_screen() -> void:
 
 func test_common_intro_says_why_phantoms_rose() -> void:
 	var s3: IntroSlide = INTRO.slides[2]
-	assert_str(" ".join(s3.lines)).contains("영웅들을 잊어 갈 때마다").contains("한얼의 빛이 얇아지고")
-	assert_str(" ".join((INTRO.slides[3] as IntroSlide).lines)).contains("혼을 깨워 그 틈을 막게 했다")
+	assert_str(" ".join(s3.lines)).contains("땅이 갈라지고").contains("망령이 깨어났다")
+	assert_str(" ".join((INTRO.slides[3] as IntroSlide).lines)).contains("한얼이 영웅들을 불러 망령에 맞서게 했다")

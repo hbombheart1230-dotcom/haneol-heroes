@@ -28,7 +28,7 @@ func test_lines_have_no_loanwords_ordinals_or_the_admirals_death() -> void:
 	for id in IDS:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		for line in [st.subtitle, st.victory_line]:
-			for bad in ["보스", "레벨", "스테이지", "1번", "2번", "3번", "4번"]:
+			for bad in ["잊", "혼이", "보스", "레벨", "스테이지", "1번", "2번", "3번", "4번"]:
 				assert_bool(line.contains(bad)).override_failure_message("%s: '%s'에 '%s'" % [id, line, bad]).is_false()
 	var nor := load("res://data/stages/noryang_1598.tres") as StageTheme
 	for line in [nor.subtitle, nor.victory_line]:

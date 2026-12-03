@@ -40,7 +40,7 @@ pan = Vector2(0, -0.02)
 script = ExtResource("2_slide")
 image = ExtResource("s4")
 tint = Color(1, 1, 1, 1)
-lines = PackedStringArray("한얼이 잠든 임금의 혼을 깨운다.", "그가 만든 글자가 빛이 되어 떠오른다.")
+lines = PackedStringArray("한얼이 임금을 불렀다.", "그가 만든 글자가 빛이 되어 떠오른다.")
 duration = 7.5
 pan = Vector2(0.02, 0)
 
