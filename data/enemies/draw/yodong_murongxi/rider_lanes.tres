@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="3_vfx"]
+
+[sub_resource type="Resource" id="Lane"]
+script = ExtResource("2_mark")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 100.0
+vfx = ExtResource("3_vfx")
+
+[sub_resource type="Resource" id="Lane_c"]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"shout"
+trigger_range = 700.0
+windup = 0.7
+radius = 0.0
+bypass_cap = true
+damage = 18
+cooldown = 3.6
+recovery = 0.4
+marks = SubResource("Lane")
+draw_tags = PackedStringArray("lane")
+
+[sub_resource type="Resource" id="Lane_b"]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"shout"
+trigger_range = 700.0
+windup = 0.7
+radius = 0.0
+bypass_cap = true
+damage = 18
+cooldown = 3.6
+recovery = 0.2
+marks = SubResource("Lane")
+follow_up = SubResource("Lane_c")
+follow_gap = 0.3
+draw_tags = PackedStringArray("lane")
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"shout"
+trigger_range = 700.0
+windup = 0.9
+radius = 0.0
+bypass_cap = true
+damage = 18
+cooldown = 3.6
+recovery = 0.2
+marks = SubResource("Lane")
+follow_up = SubResource("Lane_b")
+follow_gap = 0.3
+draw_name = "선비 철기 연달아 돌진"
+draw_tags = PackedStringArray("lane")

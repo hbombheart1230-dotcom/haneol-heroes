@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+
+; 요동 지옥 국면 "목저성 눈보라" (BossPhaseData.look): 성벽 위 보정(yodong_wall)에서 바닥 색 입힘 값만 차갑고 밝게 — 그리기 호출 그대로.
+
+[resource]
+script = ExtResource("1_look")
+value_mult = 1.0
+saturation = 0.6
+contrast = 1.15
+pivot = 0.3
+shadow_tint = Color(0.1, 0.14, 0.22, 1)
+light_tint = Color(0.86, 0.93, 1, 1)
+tint_mix = 0.4
+tint_split = 0.3
+hero_light_color = Color(1, 0.9, 0.7, 0.28)
+hero_light_radius = 130.0
