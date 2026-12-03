@@ -11,7 +11,7 @@ extends Resource
 @export var lean_px: float = 6.0
 @export var tilt_deg: float = 7.0
 @export var squash: Vector2 = Vector2(1.08, 0.92)
-## 몸 위에 덮는 한지색 실루엣 번쩍 시간(초).
+## 몸 위에 덮는 한지색 실루엣 번쩍 시간(초, 게임 시간 — 큰 한 방 멈춤(BigHitFeelData.stop_time) 동안은 늘어난다).
 @export var flash_time: float = 0.06
 ## 타격음 (소리 묶음 이름, 비면 없음)과 높낮이.
 @export var sfx: StringName = &"thud"
