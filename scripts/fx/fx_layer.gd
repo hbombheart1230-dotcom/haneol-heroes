@@ -255,9 +255,12 @@ func _draw_record(f: Dictionary) -> void:
 			var p: Vector2 = (f["a"] as Vector2).lerp(f["b"], k * k)
 			var s := float(f["size"]) / maxf(maxf(tex.get_width(), tex.get_height()), 1.0)
 			var sz := Vector2(tex.get_width(), tex.get_height()) * s
-			draw_set_transform(p, float(f["rot"]), Vector2.ONE)
-			draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false, f["color"])
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if absf(float(f["rot"])) < 0.001:  # 수직 별비: 변환 없이 (변환 명령이 끼면 묶음이 끊긴다, 성좌진 별비 +10)
+				draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, f["color"])
+			else:
+				draw_set_transform(p, float(f["rot"]), Vector2.ONE)
+				draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false, f["color"])
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"bolt":  # 꺾인 번개: 넓은 빛 + 흰 심지
 			var pts: PackedVector2Array = f["pts"]
 			var st := Feedback.feel_data()
