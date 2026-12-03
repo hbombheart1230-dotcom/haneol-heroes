@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_g")
-damage_taken_mult = 0.7
+damage_taken_mult = 0.85
 tail = 0.15
 keep_pose = true
