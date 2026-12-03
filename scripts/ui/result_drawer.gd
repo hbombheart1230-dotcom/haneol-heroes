@@ -37,6 +37,9 @@ static func draw(hud: Hud) -> void:
 	if victory and hud.stage:
 		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
+	if victory and hud.unlock_line != "":  # 순서대로 열기: 다음 영웅이 열렸다 (HeroUnlock)
+		UiStyle.text(hud, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 300), hud.unlock_line, 34, UiStyle.GOLD, w,
+			Color(0, 0, 0, 0.7), 4)
 	if hud.perf and hud.show_touch_debug and GameSettings.show_stats:
 		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 30), hud.perf.summary(), 18,
 			Color(1, 1, 0.6, 0.8), w, Color(0, 0, 0, 0.6), 3)

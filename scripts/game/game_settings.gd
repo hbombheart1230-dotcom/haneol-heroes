@@ -96,6 +96,14 @@ static var stage_records: Dictionary = {}
 static var hero_cleared: Dictionary = {}
 ## 난이도별로 이긴 무대 ("hero_id/난이도 단계" → PackedStringArray 무대 id). 어려움·지옥 열림이 읽는다 (DifficultyUnlock).
 static var level_cleared: Dictionary = {}
+## 영웅 순서 열기가 끝났다 (넷 다 열림, HeroUnlock). 한 번 켜지면 다시 잠기지 않는다.
+## 이 값이 없는 저장에서 영웅을 고른 적이 있으면(hero_id) 켠다: 0.4.5 이전 테스터는 다 열린 채 (사용자 2026-12-03).
+## 저장 파일이 아예 없으면(새로 깐 앱) 끈다 (load_settings). 기본값이 켬인 것은 저장을 안 읽는 시험·도구가 예전처럼 네 영웅을 쓰게.
+static var heroes_all_open: bool = true
+## 영웅 고르기에서 열림 연출(실루엣 → 색)을 본 영웅 id들.
+static var hero_unlock_seen: PackedStringArray = PackedStringArray()
+## 판에서 막 열려 영웅 고르기에서 아직 연출을 안 한 영웅 id (넷째 영웅이 열리면 규칙이 닫혀도 연출은 남게). 비면 없음.
+static var hero_unlock_pending: String = ""
 
 
 ## 판 중 "전장 나가기"·결과 "전장 목록": 판을 버리고 그 영웅의 전장 목록으로 (첫 화면·영웅 고르기는 건너뜀).
@@ -144,6 +152,7 @@ static func load_settings(path: String = "") -> void:
 		path = settings_path
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
+		heroes_all_open = false  # 처음 깐 앱: 순신부터 차례로 연다 (HeroUnlock)
 		return
 	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)
 	skill_button_enabled = bool(cfg.get_value(SECTION, "skill_button_enabled", skill_button_enabled))
@@ -173,6 +182,9 @@ static func load_settings(path: String = "") -> void:
 	hero_cleared = cfg.get_value("game", "hero_cleared", hero_cleared)
 	level_cleared = cfg.get_value("game", "level_cleared", level_cleared)
 	stage_records = cfg.get_value("game", "stage_records", stage_records)
+	heroes_all_open = bool(cfg.get_value("game", "heroes_all_open", String(cfg.get_value("game", "hero_id", "")) != ""))
+	hero_unlock_seen = PackedStringArray(cfg.get_value("game", "hero_unlock_seen", hero_unlock_seen))
+	hero_unlock_pending = String(cfg.get_value("game", "hero_unlock_pending", ""))
 
 
 static func tutorial_seen(hero: StringName) -> bool:
@@ -231,6 +243,9 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "hero_cleared", hero_cleared)
 	cfg.set_value("game", "level_cleared", level_cleared)
 	cfg.set_value("game", "stage_records", stage_records)
+	cfg.set_value("game", "heroes_all_open", heroes_all_open)
+	cfg.set_value("game", "hero_unlock_seen", hero_unlock_seen)
+	cfg.set_value("game", "hero_unlock_pending", hero_unlock_pending)
 	return cfg.save(path)
 
 

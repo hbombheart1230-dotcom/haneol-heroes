@@ -1,0 +1,153 @@
+class_name HeroUnlock
+extends RefCounted
+## 영웅 순서대로 열기 판정 (순수 로직, 규칙은 data/progression/hero_unlock_order.tres — HeroUnlockOrder).
+## 열림: 규칙 꺼짐 · 넷 다 열린 저장(GameSettings.heroes_all_open) · 전체판 구매 · 순서 첫 영웅 ·
+##        바로 앞 영웅이 자기 첫 전장(need_slot)을 보통(need_level)으로 이김 (DifficultyUnlock.cleared_at).
+## 넷이 다 열리는 순간 heroes_all_open을 켠다 (저장은 부른 쪽) — 그 뒤로는 기록과 상관없이 열림.
+
+const RULES_PATH := "res://data/progression/hero_unlock_order.tres"
+const PURCHASE_PATH := "res://scripts/progression/full_unlock.gd"  # 전체판 구매 (feat/full-unlock, 들어오면 자동으로 이어짐)
+
+static var _rules: HeroUnlockOrder
+## 시험에서 규칙을 바꿔 끼운다 (null이면 파일 규칙).
+static var rules_override: HeroUnlockOrder = null
+
+
+static func rules() -> HeroUnlockOrder:
+	if rules_override:
+		return rules_override
+	if _rules == null:
+		_rules = load(RULES_PATH)
+	return _rules
+
+
+static func bought() -> bool:
+	if not ResourceLoader.exists(PURCHASE_PATH):
+		return false
+	var s: Script = load(PURCHASE_PATH)
+	if s == null or not s.get_script_method_list().any(func(m: Dictionary) -> bool: return m.get("name", "") == "owned"):
+		return false
+	return bool(s.call("owned"))
+
+
+## 순서 규칙이 아직 걸려 있나 (꺼짐·다 열림·구매면 false).
+static func enforcing() -> bool:
+	var r := rules()
+	return r != null and r.enabled and not GameSettings.heroes_all_open and not bought()
+
+
+static func is_open(hero: HeroData, heroes: Array) -> bool:
+	if hero == null or not enforcing():
+		return true
+	var order := rules().order
+	var i := order.find(hero.id)
+	if i <= 0:  # 첫 영웅, 또는 순서에 없는 영웅 (새로 더한 영웅이 실수로 영영 잠기지 않게)
+		return true
+	var prev := _by_id(heroes, order[i - 1])
+	if prev == null or prev.campaign == null:
+		return true
+	var ids := prev.campaign.ids()
+	var need := rules().need_slot
+	if need >= ids.size():
+		return true
+	return DifficultyUnlock.cleared_at(prev.id, rules().need_level).has(String(ids[need]))
+
+
+## 고를 수 있는 영웅만 (원정 목록·전장 고르기의 영웅 바꾸기).
+static func open_heroes(heroes: Array) -> Array[HeroData]:
+	var out: Array[HeroData] = []
+	for h in heroes:
+		if h is HeroData and is_open(h, heroes):
+			out.append(h)
+	return out
+
+
+## 잠긴 영웅 id → 그 카드 한 줄 ("순신으로 한산도를 깨면 열립니다"). 영웅 고르기가 받는다.
+static func locks(heroes: Array, stages: Array) -> Dictionary:
+	var out := {}
+	if not enforcing():
+		return out
+	var order := rules().order
+	for h in heroes:
+		var hd := h as HeroData
+		if hd == null or is_open(hd, heroes):
+			continue
+		var prev := _by_id(heroes, order[order.find(hd.id) - 1])
+		var sid: StringName = prev.campaign.ids()[rules().need_slot]
+		out[String(hd.id)] = rules().lock_format.format({
+			"hero": prev.display_name + Josa.ro(prev.display_name),
+			"stage": _stage_title(prev, sid, stages) + Josa.reul(_stage_title(prev, sid, stages))})
+	return out
+
+
+## 열린 영웅 id들 (전·후를 견줘 이번 판에 새로 열린 영웅을 찾는다).
+static func open_ids(heroes: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	for h in open_heroes(heroes):
+		out.append(String(h.id))
+	return out
+
+
+## 판 끝 기록 뒤: before(open_ids)와 견줘 새로 열린 영웅. 넷이 다 열렸으면 heroes_all_open을 켠다. 없으면 null.
+static func after_record(before: PackedStringArray, heroes: Array) -> HeroData:
+	if not enforcing():
+		return null
+	var fresh: HeroData = null
+	var all := true
+	for h in heroes:
+		var hd := h as HeroData
+		if hd == null or not hd.playable:
+			continue
+		var open := is_open(hd, heroes)
+		all = all and open
+		if open and not before.has(String(hd.id)) and fresh == null:
+			fresh = hd
+	if fresh:
+		GameSettings.hero_unlock_pending = String(fresh.id)  # 규칙이 아래에서 닫혀도 고르기 화면 연출은 한 번 (검토: 넷째 세종)
+	if all:
+		GameSettings.heroes_all_open = true
+	return fresh
+
+
+## 결과 화면 한 줄 ("한얼이 광개토를 불렀습니다").
+static func call_line(hero: HeroData) -> String:
+	if hero == null:
+		return ""
+	return rules().call_format.format({"hero": hero.display_name + Josa.reul(hero.display_name)})
+
+
+## 영웅 고르기에서 열림 연출을 아직 안 본, 열린 영웅 (순서 첫 영웅은 빼고). 없으면 &"".
+static func pending_reveal(heroes: Array) -> StringName:
+	var p := GameSettings.hero_unlock_pending
+	if p != "" and not GameSettings.hero_unlock_seen.has(p) and _by_id(heroes, StringName(p)) != null:
+		return StringName(p)
+	if not enforcing():  # 다 연 옛 저장은 연출 없음 (본 기록이 비어 있어도)
+		return &""
+	var order := rules().order
+	for i in range(1, order.size()):
+		var h := _by_id(heroes, order[i])
+		if h and is_open(h, heroes) and not GameSettings.hero_unlock_seen.has(String(h.id)):
+			return h.id
+	return &""
+
+
+static func _by_id(heroes: Array, id: StringName) -> HeroData:
+	for h in heroes:
+		if h is HeroData and (h as HeroData).id == id:
+			return h
+	return null
+
+
+static func _stage_title(hero: HeroData, id: StringName, stages: Array) -> String:
+	for sl in hero.campaign.slots:
+		if sl.id == id and sl.title != "":
+			return sl.title
+	for st in stages:
+		if st is StageTheme and (st as StageTheme).id == id and (st as StageTheme).title != "":
+			return (st as StageTheme).title
+	var path := "res://data/stages/%s.tres" % id  # 무대 목록을 안 받았으면 (도구·시험) 파일에서
+	if ResourceLoader.exists(path):
+		var t := load(path) as StageTheme
+		if t and t.title != "":
+			return t.title
+	return String(id)

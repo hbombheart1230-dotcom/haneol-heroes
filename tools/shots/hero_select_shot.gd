@@ -2,7 +2,7 @@ extends SceneTree
 ## 영웅 고르기 화면 캡처: 서 있는 화면 두 장 + 영웅마다 고르는 연출 네 장면.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/hero_select_shot.gd -- <출력 폴더>
 
-const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
+const HEROES := ["yi_sun_sin", "gwanggaeto", "shin_saimdang", "sejong"]  # 여는 순서 (HeroUnlockOrder)
 
 
 func _initialize() -> void:
