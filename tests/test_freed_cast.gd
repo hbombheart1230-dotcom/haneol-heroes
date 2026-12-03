@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## 풀렸을 수 있는 객체를 `as`로 바꾸지 않기 (정적 검사). 출시 엔진 4.7.2는 풀린 객체를 `as`로 바꾸면 SIGSEGV로 죽는다
 ## (2026-12-03 S20, PC 최소 시험 3/3). 디버그 엔진·시험은 오류 줄만 내서 놓치기 쉽다.
+## 이 검사가 보는 것은 get_meta·배열·사전·.get()에서 꺼낸 값을 같은 줄에서 바로 as로 바꾸는 꼴만이다 (멤버 값, front()·pop_back(),
+## 다음 줄에서 바꾸는 꼴은 못 잡는다: 담아 둔 노드는 늘 유효 확인 먼저).
 ## 메타·배열·사전에 담아 둔 노드는 Variant로 받아 is_instance_valid를 먼저 본다 (MetaRef.live).
 ## WeakRef.get_ref()는 풀리면 null이라 괜찮다. Resource·RefCounted는 담아 두면 풀리지 않아 괜찮다.
 
@@ -9,17 +11,18 @@ const CHECKED := [
 	["scripts/art/live3d/live3d_library.gd", "[0] as Skeleton3D", 1],
 	["scripts/combat/formation_brain.gd", "(left[i] as Enemy)", 1],
 	["scripts/combat/formation_brain.gd", "(_aiming[0] as Enemy)", 1],
-	["scripts/combat/formation_rout.gd", "as Enemy", 4],
+	["scripts/combat/formation_rout.gd", "as Enemy", 5],
 	["scripts/combat/spawn_waves.gd", "sp.target.get(\"health\") as Health", 1],
 	["scripts/fx/frenzy_freeze.gd", "(p[0] as Node)", 1],
 	["scripts/heroes/shin_saimdang/critter_skill.gd", "(mine[i] as SummonCritter)", 1],
 	["scripts/ui/hud.gd", "bosses[0] as Enemy", 1],
+	["scripts/world/zone_hop.gd", "main.get(\"player\") as Player", 1],
 ]
 
 
 func test_no_cast_on_stored_nodes() -> void:
-	var meta := RegEx.create_from_string("get_meta\([^()]*\)[^\n]*?\bas\s+(\w+)")
-	var stored := RegEx.create_from_string("(?:\]|\.get\([^()]*\))\)?\s+as\s+(\w+)")
+	var meta := RegEx.create_from_string(r"get_meta\([^()]*\)[^\n]*?\bas\s+(\w+)")
+	var stored := RegEx.create_from_string(r"(?:\]|\.get\([^()]*\))\)?\s+as\s+(\w+)")
 	var left := {}
 	for c in CHECKED:
 		left["%s|%s" % [c[0], c[1]]] = c[2]
@@ -44,6 +47,9 @@ func test_no_cast_on_stored_nodes() -> void:
 						break
 				if not ok:
 					bad.append("%s:%d 배열·사전에서 꺼내 as %s → is_instance_valid 먼저 (확인했으면 CHECKED에)" % [short, n, m.get_string(1)])
+	for key: String in left:  # 쓰이지 않는 허용 줄은 지운다 (자리가 바뀌면 새 곳이 숨어들지 않게)
+		if left[key] != 0:
+			bad.append("CHECKED가 남음: %s (%d)" % [key, left[key]])
 	assert_array(bad).is_empty()
 
 
