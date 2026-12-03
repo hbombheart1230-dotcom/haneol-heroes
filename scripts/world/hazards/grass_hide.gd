@@ -75,6 +75,7 @@ func _physics_process(delta: float) -> void:
 	var near := near_patch(p.global_position)
 	var key := [moved, state.hidden(), near]
 	if near >= 0:
+		_still_key = []  # 벗어나는 첫 틀은 늘 다시 그려 멈춘 자세로 (검토)
 		if _pace.due(delta, key):
 			queue_redraw()
 	elif key != _still_key:
