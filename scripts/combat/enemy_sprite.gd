@@ -27,23 +27,29 @@ static func setup(e: Enemy) -> AnimatedSprite2D:
 	return s
 
 
-## 물리 걸음마다 Enemy가 부른다. 걷고 서 있는 잡몹은 두 걸음에 한 번만 동작·방향을 고른다 (S20 몰릴 때 적 물리의
-## 약 3할이 여기, 2026-12-03). 그림 재생은 AnimatedSprite2D가 스스로 하므로 그대로 흐른다.
+## 물리 걸음마다 Enemy가 부른다. 잡몹은 두 걸음에 한 번만 동작·방향을 고른다 (S20 몰릴 때 적 물리의 약 3할이 여기,
+## 2026-12-03). 그림 재생은 AnimatedSprite2D가 스스로 하므로 그대로 흐른다. 공격 상태가 바뀐 걸음(예고 시작·침·되돌림)과
+## 맞음 반응·날아감·맞기 직전은 바로.
+const SNAP_WINDUP := 0.25  ## 예고가 이만큼(초) 남으면 매 걸음 (번쩍임·떨림)
+
+
 static func tick(e: Enemy, busy: bool) -> void:
-	var now := lively(e, busy)
-	var due := now or e.sprite_lively  # 맞음·공격이 끝난 걸음도 한 번 더 (자세가 남지 않게)
+	var now := lively(e)
+	var state := e.attack.state if e.attack else EnemyAttack.State.READY
+	var due := now or e.sprite_lively or state != e.sprite_state  # 반응이 끝난 걸음도 한 번 더 (자세가 남지 않게)
 	e.sprite_lively = now
 	if due or (Engine.get_physics_frames() + e.get_instance_id()) % 2 == 0:
+		e.sprite_state = state
 		update(e, busy)
 
 
-## 매 걸음 골라야 하는 때: 정예·중간·우두머리·변종·3D 몸, 그리고 잡몹이라도 공격·맞음 반응·날아감·뛰기·정해진 자세 중.
-static func lively(e: Enemy, busy: bool) -> bool:
+## 매 걸음 골라야 하는 때: 정예·중간·우두머리·변종·3D 몸, 그리고 잡몹이라도 맞음 반응·날아감·뛰기·정해진 자세·맞기 직전.
+static func lively(e: Enemy) -> bool:
 	if e.data.is_elite or e.affix != null or CritterSwat.is_boss_tier(e) or EnemySprite3D.rig_of(e) != null:
 		return true
-	if busy or (e.attack != null and e.attack.state != EnemyAttack.State.READY):
-		return true
 	if e.flash_left() > 0.0 or (e.launch != null and e.launch.active()) or (e.reaction != null and e.reaction.is_moving()):
+		return true
+	if e.attack != null and e.attack.state == EnemyAttack.State.WINDUP and e.attack.windup_left() <= SNAP_WINDUP:
 		return true
 	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose")
 
