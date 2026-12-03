@@ -59,6 +59,7 @@ static func tick(v: PlayerView, delta: float) -> void:
 	var lean := v._slide_dir * h.stop_slide_px * sin(PI * (1.0 - v._slide_left / maxf(h.stop_slide_time, 0.001))) 		if v._slide_left > 0.0 else Vector2.ZERO
 	v._sprite.position = Vector2(h.sprite_offset.x, h.sprite_offset.y * sq.y) + lean
 	_move_body(v, h, delta)
+	_flinch(v, delta)
 	if v._lunge != Vector2.ZERO or v._lunge_now != Vector2.ZERO:  # 내딛기 0인 타에서도 남은 위치는 돌아온다
 		v._lunge_t += delta
 		if v.is_moving():
@@ -74,3 +75,14 @@ static func tick(v: PlayerView, delta: float) -> void:
 	v._sprite.position += v.player.bite.jitter()  # 칼이 박혀 멈춘 동안 잔떨림 (2D·3D 같은 _sprite)
 	if v._land_hold_left > 0.0:
 		v._sprite.speed_scale = 0.0
+
+
+## 맞은 움찔 (HeroFlinch): 밀리는 쪽으로 젖힘·기울기·찌그러짐. 그림만.
+static func _flinch(v: PlayerView, delta: float) -> void:
+	var f := v.player.flinch
+	f.tick(delta)
+	if f.pose_k() <= 0.0:
+		return
+	v._sprite.rotation += f.tilt()
+	v._sprite.position += f.offset()
+	v._sprite.scale *= f.squash()

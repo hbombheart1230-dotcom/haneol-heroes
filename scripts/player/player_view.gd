@@ -101,6 +101,7 @@ func _setup_sprite(h: HeroData) -> void:
 	add_child(EvadeRim.new(player, _sprite))  # 회피 무적 금빛 테두리 (스프라이트 뒤)
 	add_child(DashLookFx.new(player, _sprite))  # 피하는 내닫기 잔상·치는 내닫기 칼 궤적 (DashLookData)
 	add_child(_sprite)
+	add_child(HeroHitFlash.new(player, _sprite))  # 맞은 순간 한지색 실루엣 (스프라이트 위)
 	var attack := player.get_node_or_null("AutoAttack") as AutoAttack
 	_attack = attack
 	if attack:

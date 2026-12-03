@@ -93,6 +93,8 @@ var contact: HeroContact
 var bite := BladeBite.new()
 ## 제어 뒤 버팀 (CcGuard): 당기기·밀치기 뒤 다른 적의 제어가 바로 겹치지 않게.
 var cc_guard := CcGuard.new()
+## 맞는 반응 (밀림·움찔·번쩍, HeroFlinchData).
+var flinch := HeroFlinch.new()
 ## 대시 방향 나누기 (DashDirection): 이번 대시 종류, 돌진 타격을 하는지, 이번 대시에 이미 친 적.
 var dash_kind: int = 0
 var dash_strikes: bool = false
@@ -206,13 +208,14 @@ func apply_contact_damage(delta: float, amount: int, cause: StringName = &"conta
 
 
 ## 피해 공통: 무적 + 주변 적 밀어내기 + 연출. cause = 맞은 원인(HitLog). 막기로 막았으면 false (빗나감, 제어 없음).
-func _take_hit(amount: int, cause: StringName = &"attack") -> bool:
-	return PlayerHurt.take(self, amount, cause)
+## from = 맞은 곳 (모르면 Vector2.INF: 가장 가까운 적 쪽으로 본다, HeroFlinch).
+func _take_hit(amount: int, cause: StringName = &"attack", from: Vector2 = Vector2.INF) -> bool:
+	return PlayerHurt.take(self, amount, cause, from)
 
 
 ## 적 공격 타격. 무적이면 무시. 반환: 실제로 피해를 받았으면 true.
-func apply_hit(amount: int, cause: StringName = &"attack") -> bool:
-	return PlayerHurt.hit(self, amount, cause)
+func apply_hit(amount: int, cause: StringName = &"attack", from: Vector2 = Vector2.INF) -> bool:
+	return PlayerHurt.hit(self, amount, cause, from)
 
 
 ## within초 안에 시작한 대시가 원(center, radius) 안에서 출발했으면 true (원 밖으로 빠져나간 회피).

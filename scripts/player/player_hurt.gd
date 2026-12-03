@@ -13,14 +13,14 @@ static func contact(p: Player, delta: float, amount: int, cause: StringName) -> 
 
 
 ## 적 공격 타격. 무적이면 무시.
-static func hit(p: Player, amount: int, cause: StringName) -> bool:
+static func hit(p: Player, amount: int, cause: StringName, from: Vector2 = Vector2.INF) -> bool:
 	if amount <= 0 or p.health == null or p.is_dead() or p.is_invulnerable():
 		return false
-	return p._take_hit(amount, cause)
+	return p._take_hit(amount, cause, from)
 
 
 ## 피해 공통: 무적 + 주변 적 밀어내기 + 연출. cause = 맞은 원인(HitLog). 막기로 막았으면 false (빗나감, 제어 없음).
-static func take(p: Player, amount: int, cause: StringName) -> bool:
+static func take(p: Player, amount: int, cause: StringName, from: Vector2 = Vector2.INF) -> bool:
 	if p.swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
 		amount = maxi(roundi(amount * p.hero.swing_guard.damage_taken_mult), 1)
 	amount = p.brace.apply(amount)
@@ -33,6 +33,7 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 	p._hurt_cd = p._hurt_total
 	if p.is_inside_tree() and not p.is_dead():
 		HurtResponse.breathe(p.global_position, p.get_tree().get_nodes_in_group(Enemy.GROUP), react)
+	HeroFlinch.react(p, amount, from)  # 밀림·움찔·번쩍·타격음 (HeroFlinchData)
 	Feedback.player_hurt()
 	p.hurt.emit(amount)
 	return true

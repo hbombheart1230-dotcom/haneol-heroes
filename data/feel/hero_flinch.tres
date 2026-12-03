@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="HeroFlinchData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_flinch_data.gd" id="1_fd"]
+[ext_resource type="Script" path="res://scripts/data/hero_flinch_tier.gd" id="2_ft"]
+
+[sub_resource type="Resource" id="Small"]
+script = ExtResource("2_ft")
+knock_px = 16.0
+knock_time = 0.08
+pose_time = 0.12
+lean_px = 6.0
+tilt_deg = 7.0
+squash = Vector2(1.08, 0.92)
+flash_time = 0.06
+sfx = &"thud"
+sfx_pitch = 1.15
+drops = 0
+
+[sub_resource type="Resource" id="Big"]
+script = ExtResource("2_ft")
+knock_px = 70.0
+knock_time = 0.18
+pose_time = 0.3
+lean_px = 14.0
+tilt_deg = 16.0
+squash = Vector2(1.16, 0.84)
+flash_time = 0.1
+sfx = &"thud"
+sfx_pitch = 0.8
+sfx_extra = &"gugak_buk"
+drops = 6
+
+[resource]
+script = ExtResource("1_fd")
+small = SubResource("Small")
+big = SubResource("Big")

@@ -30,7 +30,7 @@ static func strike(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 		player.register_evade(a.is_big_hit())
 		return EnemyAttack.Result.EVADED
 	if inside:
-		return EnemyAttack.Result.HIT if player.apply_hit(a.damage_for(player)) else EnemyAttack.Result.MISSED
+		return EnemyAttack.Result.HIT if player.apply_hit(a.damage_for(player), &"attack", a.target_point if a.data.kind == EnemyAttackData.Kind.SLAM else a.aim_origin) else EnemyAttack.Result.MISSED
 	return EnemyAttack.Result.MISSED
 
 
