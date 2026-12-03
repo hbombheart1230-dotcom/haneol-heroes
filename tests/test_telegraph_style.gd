@@ -80,7 +80,8 @@ func test_two_tone_rim_is_on_and_stays_one_batch() -> void:
 	s.halo_alpha = keep[0]
 	s.seal_band_width = keep[1]
 	TelegraphPaint.clear_cache()
-	assert_int((on[1] as PackedVector2Array).size()).is_equal((off[1] as PackedVector2Array).size() * 3 / 2)  # 세 겹 = 두 겹의 1.5배 점
+	var core_n := pts.size() * 2  # 속심 붓 획 (끊김 없이 한 바퀴, 2026-12-03)은 두 쪽 다 같은 수
+	assert_int((on[1] as PackedVector2Array).size() - core_n).is_equal(((off[1] as PackedVector2Array).size() - core_n) * 3 / 2)  # 세 겹 = 두 겹의 1.5배 점
 	var cols: PackedColorArray = on[2]
 	var has_seal := false
 	var has_halo := false
@@ -142,3 +143,27 @@ func test_inward_sign_for_wide_cones() -> void:
 		var d := (pts[i + 1] - pts[i - 1]).normalized()
 		var toward := pts[i] + d.orthogonal() * sign * 5.0
 		assert_float(toward.length()).override_failure_message("half %.2f" % half).is_less(pts[i].length())
+
+
+## 판정 경계 속심은 매끈한 꺾은선(draw_polyline) 대신 같은 묶음의 붓 획 (2026-12-03 그림 검사 '매끈한 원'): 마지막 겹이 한지색 속심.
+func test_core_line_is_a_brush_stroke_in_the_batch() -> void:
+	var s := TelegraphStyleData.default()
+	var pts := TelegraphPaint._rim_pts(TelegraphPaint.Rim.CIRCLE, 120.0, 0.0, s)
+	var e := TelegraphPaint._brush(pts, s, false, false, 3.0)
+	assert_int(e.size()).is_equal(4)  # 삼각형 묶음만 (꺾은선 점·색·굵기 없음)
+	var cols: PackedColorArray = e[2]
+	assert_bool(cols[cols.size() - 1].is_equal_approx(Color(Ink.PAPER, s.core_alpha))).is_true()
+	var src := FileAccess.get_file_as_string("res://scripts/combat/telegraph_paint.gd")
+	assert_bool(src.contains("c.draw_polyline(e[")).is_false()
+	# 속심 = 마지막 2×점 수 꼭짓점: 쌍의 가운데가 판정 경계 점 그대로, 이음매에서도 가늘어지지 않음 (검토: 끝 가늘어짐·그림 끝 열)
+	var bp: PackedVector2Array = e[1]
+	var bu: PackedVector2Array = e[3]
+	var base := bp.size() - pts.size() * 2
+	var min_w := s.core_width * TelegraphPaint.CORE_BRUSH_K * (1.0 - s.brush_jitter * 0.5) - 0.01
+	for j in pts.size():
+		var a := bp[base + j * 2]
+		var b := bp[base + j * 2 + 1]
+		assert_vector((a + b) * 0.5).is_equal_approx(pts[j], Vector2(0.01, 0.01))
+		assert_float(a.distance_to(b)).override_failure_message("core thin at %d" % j).is_greater_equal(min_w)
+		assert_float(bu[base + j * 2].x).is_between(0.25, 0.65)
+	TelegraphPaint.clear_cache()

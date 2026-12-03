@@ -15,8 +15,10 @@
 
 [ext_resource type="Resource" path="res://data/enemies/gyeongbok_palisade.tres" id="path_wall"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
 trigger_range = 340.0
@@ -55,6 +57,7 @@ level_up = SubResource("Wall_level")
 
 [sub_resource type="Resource" id="Ju_slam"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
 trigger_range = 340.0
@@ -204,6 +207,7 @@ follow_gap = 0.35
 
 [sub_resource type="Resource" id="Ju_hook_slam"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
 trigger_range = 320.0
