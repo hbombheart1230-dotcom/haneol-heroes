@@ -3,7 +3,6 @@ extends Resource
 ## 기술·내닫기 입자와 기술 빛 번짐에 쓰는 붓 그림 (전투 화면 기본 도형 금지, 2026-12-02 규칙).
 ## SkillVfxData.shape의 코드 텍스처(VfxTextures: 부드러운 점·별·꽃잎·불똥·덩어리) 대신 이 그림을 color로 물들여 그린다.
 ## 흰(밝은) 붓 그림이어야 물들인 색이 그대로 나온다. 비운 칸은 예전 코드 텍스처.
-## 그림은 아틀라스 한 장(assets/vfx/brush_parts_atlas.png, tools/art/pack_brush_atlas.py)의 칸 (AtlasTexture): 입자가 섞여도 그리기 호출 하나.
 
 @export var dot: Texture2D  ## 물방울·불똥 점
 @export var splat: Texture2D  ## 먹·물 덩어리

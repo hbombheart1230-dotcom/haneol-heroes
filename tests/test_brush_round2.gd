@@ -48,22 +48,7 @@ func test_brush_particles_are_lifted_by_data() -> void:
 	assert_float(c.r).is_equal_approx(0.6 * p.lift, 0.001)
 	assert_float(c.a).is_equal(0.5)
 	assert_float(VfxBrushParts.new().lifted(Color(0.6, 0.4, 0.2)).r).is_equal_approx(0.6, 0.001)  # 기본 1 = 그대로
-	assert_vector((p.dot as AtlasTexture).region.size).is_equal(InkPaint.DOT.get_size())  # 같은 먹 방울 (아틀라스 칸)
-
-
-## 붓 입자 그림은 모두 한 아틀라스의 칸, 원본 해상도 그대로 (2026-12-03: 그림마다 따로면 섞일 때 호출이 그림 수만큼).
-func test_brush_parts_share_one_atlas_at_full_size() -> void:
-	var p := VfxTextures.parts()
-	var atlas: Texture2D = (p.dot as AtlasTexture).atlas
-	var src := {"dot": "brush_dot", "splat": "brush_splat", "shard": "brush_line", "petal": "brush_crescent", "star": "star_burst"}
-	for k: String in src:
-		var t := p.get(k) as AtlasTexture
-		assert_object(t).override_failure_message(k).is_not_null()
-		assert_object(t.atlas).override_failure_message(k).is_same(atlas)
-		assert_bool(t.filter_clip).override_failure_message(k + ": 이웃 칸 번짐").is_true()
-		var orig := load("res://assets/vfx/%s.png" % src[k]) as Texture2D
-		assert_vector(t.region.size).override_failure_message(k).is_equal(orig.get_size())
-	assert_object((p.glow as AtlasTexture).atlas).is_same(atlas)
+	assert_str(p.dot.resource_path).is_equal(InkPaint.DOT.resource_path)
 
 
 ## 뒤집힌 번개 마디(h < 0)도 줄기 가운데(y 0)에 걸린다 (음수 크기는 자리 그대로, 검토: 홀수 가닥이 옆으로 밀리던 것).

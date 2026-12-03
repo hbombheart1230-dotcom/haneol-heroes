@@ -85,10 +85,10 @@ func test_shipped_hit_impacts_simplify_early_in_crowds() -> void:
 func test_skill_particles_and_glow_use_brush_art() -> void:
 	for shape in [SkillVfxData.Shape.DOT, SkillVfxData.Shape.SPLAT, SkillVfxData.Shape.SHARD, SkillVfxData.Shape.PETAL,
 			SkillVfxData.Shape.STAR]:
-		var t := VfxTextures.brush(shape) as AtlasTexture  # 붓 그림 아틀라스 한 장의 칸 (그리기 호출 하나로 묶임)
-		assert_object(t).override_failure_message("shape %d" % shape).is_not_null()
-		assert_str(t.atlas.resource_path).override_failure_message("shape %d" % shape).starts_with("res://assets/vfx/")
-	assert_str((VfxTextures.brush_glow() as AtlasTexture).atlas.resource_path).starts_with("res://assets/vfx/")
+		var t := VfxTextures.brush(shape)
+		assert_object(t).is_not_null()
+		assert_str(t.resource_path).override_failure_message("shape %d" % shape).starts_with("res://assets/vfx/")
+	assert_str(VfxTextures.brush_glow().resource_path).starts_with("res://assets/vfx/")
 	assert_object(VfxTextures.brush(SkillVfxData.Shape.GLYPH)).is_same(VfxTextures.get_texture(SkillVfxData.Shape.GLYPH))
 
 
