@@ -22,22 +22,31 @@ func _run() -> void:
 	_out = OS.get_cmdline_user_args()[0]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	await _scene(_trash, ["trash_walk", "trash_attack"])
-	await _scene(_mids, ["mids_walk", "mids_attack"])
-	await _scene(_boss, ["boss_walk", "boss_attack"])
+	await _scene(_mids, ["mids_walk", "mids_attack"], 3.4)  # 정예 출현 알림 뒤
+	await _scene(_boss, ["boss_walk", "boss_attack"], 2.4)
 	quit()
 
 
 ## 장면을 새로 열고 적을 세운 뒤 걷는 때와 붙은 뒤 두 번 찍는다.
-func _scene(place: Callable, names: Array) -> void:
-	_main = await ShotStage.open(self)
-	StageApply.stage(_main, load(STAGE) as StageTheme)
+func _scene(place: Callable, names: Array, lead: float = 0.9) -> void:
+	# 명량은 아직 main 장면의 무대 목록에 없다: 붙이기 전에 목록에 넣고 처음부터 명량 판으로 연다
+	ShotStage.skip_menus(&"myeongnyang_1597")
+	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var stages: Array[StageTheme] = []
+	stages.assign(_main.get("stages"))
+	stages.append(load(STAGE) as StageTheme)
+	_main.set("stages", stages)
+	root.add_child(_main)
+	for i in 10:
+		await process_frame
+	print("[myeong-shot] stage=", _main.call("run_stage_id"))
 	_spawner = _main.get_node("EnemySpawner") as EnemySpawner
 	_spawner.active = false
 	_player = _main.get_node("Player") as Player
 	_player.grant_invulnerability(999.0)
-	await _wait(3.2)
+	await _wait(4.5)  # 첫 물결 알림이 지나간 뒤
 	place.call()
-	await _wait(0.9)
+	await _wait(lead)
 	_save(names[0])
 	await _wait(1.3)
 	_save(names[1])
@@ -60,7 +69,7 @@ func _trash() -> void:
 
 func _mids() -> void:
 	for i in 3:
-		_spawner.spawn_elite(_at(TAU * i / 3.0 - PI / 2.0, 260.0), _data(MIDS[i]))
+		_spawner.spawn_elite(_at(PI * (0.5 + 2.0 * i / 3.0) + PI, 230.0), _data(MIDS[i]))
 
 
 func _boss() -> void:
