@@ -14,16 +14,21 @@ static var ON: bool = OS.get_environment("HH_TARGET") != "0"
 
 
 ## list: 고를 수 있는 살아 있는 적. cur: 지금 상대 (null 가능). prefer: 우선 상대 (우두머리 판의 우두머리, 없으면 null).
-static func pick(sim: BossSim, list: Array, cur: Enemy, prefer: Enemy = null) -> Enemy:
+## cur·prefer는 Variant: 지난 틱에 쓰러져 풀린 적이 그대로 들어와도 (형 있는 인자는 풀린 것을 거절해 시뮬이 멈춘다, 검토) 버린다.
+static func pick(sim: BossSim, list: Array, cur: Variant, prefer: Variant = null) -> Enemy:
 	var p := sim.player.global_position
 	var reach := sim.tap_range
 	var alive := func(e: Variant) -> bool: return e != null and is_instance_valid(e) and not (e as Enemy).health.is_dead()
+	if not alive.call(cur):
+		cur = null
+	if not alive.call(prefer):
+		prefer = null
 	# ① 닿는 거리 안
-	if alive.call(cur) and p.distance_to(cur.global_position) <= reach:
+	if cur and _fights(cur) and p.distance_to(cur.global_position) <= reach:
 		return cur
-	if alive.call(prefer) and p.distance_to(prefer.global_position) <= reach:
+	if prefer and p.distance_to(prefer.global_position) <= reach:
 		return prefer
-	var near := _nearest(list, p, func(e: Enemy) -> bool: return p.distance_to(e.global_position) <= reach)
+	var near := _nearest(list, p, func(e: Enemy) -> bool: return _fights(e) and p.distance_to(e.global_position) <= reach)
 	if near:
 		return near
 	# ② 겨누는 원거리 적
@@ -33,12 +38,19 @@ static func pick(sim: BossSim, list: Array, cur: Enemy, prefer: Enemy = null) ->
 	if shooter:
 		return shooter
 	# ③ 우선 상대, 없으면 가장 가까운 것 (흔들림 막기)
-	if alive.call(prefer):
+	if prefer:
 		return prefer
-	var best := _nearest(list, p, func(_e: Enemy) -> bool: return true)
-	if alive.call(cur) and best and p.distance_to(best.global_position) >= p.distance_to(cur.global_position) * SWITCH:
+	var best := _nearest(list, p, _fights)
+	if best == null:
+		best = _nearest(list, p, func(_e: Enemy) -> bool: return true)  # 서 있는 것만 남으면 그것이라도
+	if cur and best and p.distance_to(best.global_position) >= p.distance_to(cur.global_position) * SWITCH:
 		return cur
 	return best
+
+
+## 고를 만한 적: 서 있는 것(깃발·목책·대나무 방패 — move_speed 0)은 다른 적이 있으면 뒤로 (검토: 우두머리 판에서 깃발에 붙어 있던 것).
+static func _fights(e: Enemy) -> bool:
+	return e.data == null or e.data.move_speed > 0.0
 
 
 static func _nearest(list: Array, p: Vector2, ok: Callable) -> Enemy:

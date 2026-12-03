@@ -79,15 +79,42 @@ func test_offscreen_tell_needs_body_roll() -> void:
 	await sim.setup(load("res://data/enemies/boss_general.tres") as EnemyData, 11, Vector2(0, -300))
 	var far := _spawn(sim, SOLDIER, Vector2(3000, 0))
 	var near := _spawn(sim, SOLDIER, Vector2(150, 0))
-	for e: Enemy in [far, near]:
+	SimWorld.flush(sim)  # 카메라 자리 (화면 안 판단)
+	for e: Enemy in [far, near]:  # 예고 시작 틱: 화면에 보이는지 적음 (SimDodge.dodge가 틱마다 하는 것)
 		e.attack.state = EnemyAttack.State.WINDUP
 		e.attack._windup_total = 1.0
+		e.attack._timer = 1.0
+		SimDodge._track_shown(sim, e.attack, e)
+	sim._t += 0.8
+	for e: Enemy in [far, near]:
 		e.attack._timer = 0.2  # 0.8초 지남
-	SimWorld.flush(sim)  # 카메라 자리 (화면 안 판단)
 	assert_bool(SimDodge.noticed(sim, far.attack, far)).override_failure_message("화면 밖 + 몸짓 굴림 실패 → 못 봄").is_false()
 	assert_bool(SimDodge.noticed(sim, near.attack, near)).override_failure_message("화면 안 → 시작 + 0.25초 지남").is_true()
 	for e: Enemy in [far, near]:
 		e.attack.state = EnemyAttack.State.READY
 	eyes.on = keep[0]
 	eyes.body_notice = keep[1]
+	sim.free_all()
+
+
+## 지난 틱에 쓰러져 풀린 적이 지금 상대로 들어와도 멈추지 않는다 (검토: 형 있는 인자가 풀린 것을 거절해 판이 멈췄다).
+func test_freed_current_target_is_dropped() -> void:
+	var sim := _sim()
+	await sim.setup(load("res://data/enemies/boss_general.tres") as EnemyData, 11, Vector2(0, -600))
+	var m := _spawn(sim, SOLDIER, Vector2(100, 0))
+	var gone := _spawn(sim, SOLDIER, Vector2(50, 0))
+	gone.free()
+	assert_object(SimTarget.pick(sim, [m], gone, sim.boss)).is_same(m)
+	sim.free_all()
+
+
+## 서 있는 것(깃발·목책)은 다른 적이 있으면 고르지 않는다.
+func test_skips_stationary_when_others() -> void:
+	var sim := _sim()
+	await sim.setup(load("res://data/enemies/boss_general.tres") as EnemyData, 11, Vector2(0, -2000))
+	var flag := _spawn(sim, "res://data/enemies/waegun_flag.tres", Vector2(60, 0))
+	var m := _spawn(sim, SOLDIER, Vector2(150, 0))
+	assert_float(flag.data.move_speed).is_equal(0.0)
+	assert_object(SimTarget.pick(sim, [flag, m], null)).is_same(m)
+	assert_object(SimTarget.pick(sim, [flag], null)).override_failure_message("그것만 남으면 그것").is_same(flag)
 	sim.free_all()

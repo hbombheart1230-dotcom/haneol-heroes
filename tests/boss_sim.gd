@@ -98,6 +98,8 @@ func _init(p_suite: Node) -> void:
 
 ## 전역 상태 비우기 (판 앞뒤, after_test).
 static func reset_globals() -> void:
+	SimDodge._seen_at.clear()  # 눈 기록 (판마다 새로)
+	SimDodge._shown_at.clear()
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 	GameTime.clock = Callable()
@@ -224,7 +226,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			rb = aim
 		if rb != rhythm_of:  # 상대를 바꾼 순간부터 새 간격 (우두머리 넘김과 같게)
 			rhythm_of = rb
-			boss_state = EnemyAttack.State.READY
+			boss_state = rb.attack.state if rb.attack else EnemyAttack.State.READY  # 예고 중인 상대로 바꿔도 0초 간격을 새로 적지 않게 (검토)
 			last_strike = t
 			stun_gap = 0.0
 		var st := rb.attack.state if rb.attack else EnemyAttack.State.READY
@@ -318,7 +320,7 @@ func _steer(bot: Bot, list: Array) -> void:
 		return
 	var tgt := aim if is_instance_valid(aim) else boss
 	var to_boss := tgt.global_position - p
-	var busy := tgt.attack != null and tgt.attack.state == EnemyAttack.State.WINDUP and not bool(_missed.get(tgt.attack, false))  # 못 본 예고는 없는 셈
+	var busy := tgt.attack != null and tgt.attack.state == EnemyAttack.State.WINDUP and not bool(_missed.get(tgt.attack, false)) 		and to_boss.length() <= tap_range  # 못 본 예고는 없는 셈. 닿지 않는 상대(겨누는 궁수 등)면 서 있지 말고 붙는다 (검토)
 	if bot == Bot.DODGE and busy:
 		player.set_move_input(Vector2.ZERO)  # 예고 중엔 그 자리에서 계속 치다가 끝 무렵 대시 (위)
 	elif to_boss.length() > want:
