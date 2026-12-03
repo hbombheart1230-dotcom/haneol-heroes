@@ -39,7 +39,8 @@ func _run() -> void:
 	var calm := sv.get_texture().get_image()
 	print("[battle_red] summon=%s" % (button != null and button.shown()))
 	main.player.health.current -= 15
-	for i in 4:
+	Engine.time_scale = 0.05  # 느린 촬영 기계에서 번쩍임이 지나가 버리지 않게
+	for i in 3:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var hurt := sv.get_texture().get_image()
@@ -56,7 +57,8 @@ func _calm(main: Node) -> void:
 	if main.spawner.waves:
 		main.spawner.waves.phase = WaveRunner.Phase.BOSS  # 물결이 끼어들지 않게
 	for e in get_nodes_in_group(Enemy.GROUP):
-		e.queue_free()
+		if is_instance_valid(e):
+			(e as Node).queue_free()
 	main.player.health.current = main.player.health.max
 	var seal := main.get("seal_choice") as SealChoice
 	if seal and seal.is_open():
