@@ -25,6 +25,11 @@ func _run() -> void:
 	GameSettings.want_stage_list = false
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
+	var stages: Array[StageTheme] = []
+	stages.assign(main.get("stages"))
+	if not stages.any(func(s: StageTheme) -> bool: return s.id == StringName(args[0])):  # 2·3장은 아직 main 무대 목록 밖
+		stages.append(load("res://data/stages/%s.tres" % args[0]) as StageTheme)
+		main.set("stages", stages)
 	root.add_child(main)
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
