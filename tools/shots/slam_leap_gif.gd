@@ -1,12 +1,12 @@
 extends SceneTree
 ## 내려치기 뛰어들기 전후 움짤 (사용자 2026-12-03 안 '가'): 영웅은 가만히, 졸병 하나가 다가와 내려친다 (진짜 main.tscn, 겹침 그림 없음).
 ## godot --path . -s res://tools/shots/slam_leap_gif.gd -- <mouse|soldier> <out_dir>
-## mouse = 초충도·사임당·수박 들쥐, soldier = 한산·순신·왜군 졸병. 프레임 f_000.png…와 times.txt ("ms 공격상태").
+## mouse = 초충도·사임당·수박 들쥐, soldier = 경복궁·세종·여진 졸병 (왜군 졸병은 찌르기라 해당 없음). 프레임 f_000.png…와 times.txt ("ms 공격상태").
 ## 끝에 "SLAM_LEAP kind=… strike_dist=…" (친 순간 졸병↔영웅 거리, 여러 번이면 모두).
 
 const CASES := {
 	"mouse": [&"chochungdo", &"shin_saimdang", "res://data/enemies/cc_mouse.tres"],
-	"soldier": [&"hansan_1592", &"yi_sun_sin", "res://data/enemies/waegun_soldier.tres"],
+	"soldier": [&"gyeongbokgung_1433", &"sejong", "res://data/enemies/jurchen_soldier.tres"],
 }
 const CROP := Vector2i(520, 560)
 
