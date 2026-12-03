@@ -3,9 +3,10 @@ extends GdUnitTestSuite
 
 
 func _enemy(id: String) -> Enemy:
-	var e: Enemy = auto_free(Enemy.new())
+	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
 	e.data = load("res://data/enemies/%s.tres" % id) as EnemyData
-	add_child(e)
+	add_child(auto_free(e))
+	e.set_physics_process(false)
 	return e
 
 
