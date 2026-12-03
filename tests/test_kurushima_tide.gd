@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 명량 3국면 "물살이 돌아선다" (TideLinger)와 지옥 "대장기" (EnemyData.break_reels_owner): 둘 다 우두머리를 휘청이게 한다 (BossReel).
 
-const BOSS := "res://data/enemies/myeong_kurushima.tres"
+const BOSS := "res://data/enemies/myeongnyang_kurushima.tres"
 const ANY := "res://data/enemies/draw/myeongnyang/sekibune.tres"
 
 

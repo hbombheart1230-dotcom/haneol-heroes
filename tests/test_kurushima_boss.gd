@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 한산 v4 교훈 "쏠 때 서 있는 과녁": 모든 사격(이어치기 안까지)은 겨누며 움직이고(kite > 0) 회복이 짧다(≤ 0.4).
 ## 보통은 고정(뽑기 0), 제어는 닻줄 올가미 하나(예고 ≥ 0.8, 묶기 ≤ 1, 내닫기로 풀림), 어려움+ 뽑기 넷은 바탕과 금지 짝이 없다.
 
-const BOSS := "res://data/enemies/myeong_kurushima.tres"
+const BOSS := "res://data/enemies/myeongnyang_kurushima.tres"
 const POOL := "res://data/enemies/draw/myeongnyang_pool.tres"
 const DIR := "res://data/enemies/draw/myeongnyang/%s.tres"
 ## 쏠 때 서 있지 않음 (R1·R2): 겨누는 동안 뒷걸음, 쏜 뒤 회복 상한.

@@ -1,14 +1,15 @@
 [gd_resource type="Resource" script_class="LaneStrikeData" format=3]
 
-; 울돌목 물살 띠 (0.5 뼈대, 재사용만): 한산 함포(LaneStrike)를 물살 띠로 재사용: 그림·소리는 나중에 물살로 — 자리는 바닷가 진지 구역 걸을 곳 안에서 자동으로 정함 (화면에서 보고 다듬을 것).
+; 울돌목 물살 띠 (한산 함포 LaneStrike 틀): 그림은 물보라(sea_splash), 소리는 물 + 북. 구루시마 "울돌목 물살"(우두머리 외침 띠)과 같은 물보라.
 [ext_resource type="Script" path="res://scripts/data/lane_strike_data.gd" id="1_lane"]
-[ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="2_muzzle"]
-[ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="3_splinter"]
+[ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="2_splash"]
 
 [resource]
 script = ExtResource("1_lane")
 period_mult_by_level = PackedFloat32Array(1, 1, 0.7)
 min_rest = 1.0
 rows = PackedVector3Array(19, -1217, 435, -700, -741, 764, -803, -265, 856, -766, 211, 760, -672, 687, 635)
-muzzle_vfx = ExtResource("2_muzzle")
-splinter_vfx = ExtResource("3_splinter")
+muzzle_vfx = ExtResource("2_splash")
+splinter_vfx = ExtResource("2_splash")
+strike_sfx = &"mat_water"
+strike_pitch = 0.8

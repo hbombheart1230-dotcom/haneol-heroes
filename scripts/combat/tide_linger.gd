@@ -54,5 +54,15 @@ func _draw() -> void:
 	var c := Color(color, color.a * minf(k * 3.0, 1.0))  # 끝 1/3에서 옅어진다
 	var h := dir * length * 0.5
 	var side := dir.orthogonal() * width * 0.22
-	InkPaint.along(self, InkPaint.WAVE, -h + side, h + side, width * 0.5, c)
-	InkPaint.along(self, InkPaint.WAVE, h - side, -h - side, width * 0.5, c)
+	_wave(-h + side, h + side, width * 0.5, c)
+	_wave(h - side, -h - side, width * 0.5, c)
+
+
+## 붓 물결 그림 한 장을 a→b로 늘여 (두께 thick).
+func _wave(a: Vector2, b: Vector2, thick: float, c: Color) -> void:
+	var d := b - a
+	if c.a <= 0.0 or d.length() < 0.5:
+		return
+	draw_set_transform(a, d.angle(), Vector2.ONE)
+	draw_texture_rect(InkPaint.WAVE, Rect2(0.0, -thick * 0.5, d.length(), thick), false, c)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

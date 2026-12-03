@@ -5,7 +5,7 @@ extends SceneTree
 ## godot --path . --resolution 330x587 -s res://tools/perf/kurushima_cost.gd -- <out(무시)> <hansan|kurushima> <0|3|hell>
 ## 결과 줄: KCOST <우두머리> <단계> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> lingers <n>
 
-const PATHS := {"hansan": "res://data/enemies/waegun_commander.tres", "kurushima": "res://data/enemies/myeong_kurushima.tres"}
+const PATHS := {"hansan": "res://data/enemies/waegun_commander.tres", "kurushima": "res://data/enemies/myeongnyang_kurushima.tres"}
 
 
 func _initialize() -> void:
