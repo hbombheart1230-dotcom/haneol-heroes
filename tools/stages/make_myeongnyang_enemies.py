@@ -23,6 +23,7 @@ ENEMIES = [
 ]
 # 구운 그림이 검게 뭉치는 적은 몸을 밝힌다 (게임 화면 확인 2026-12-04)
 BODY_LIFT = {"myeong_inferno": "0.14", "myeong_skull_ninja": "0.14"}
+BODY_CONTRAST = "1.4"  # 밝히기만 하면 뿌옇게 떠서 대비를 함께 올린다
 SHEET_LINE = r'(\[ext_resource type="Resource")(?: uid="uid://\w+")? path="res://assets/sprites/\w+/\w+\.tres" id="3_sheet"'
 
 
@@ -43,6 +44,8 @@ def make(new, base, name, model):
     assert n == 1, base
     if new in BODY_LIFT:
         text, n = re.subn(r"^body_lift = .*$", "body_lift = " + BODY_LIFT[new], text, flags=re.M)
+        assert n == 1, new
+        text, n = re.subn(r"^body_contrast = .*$", "body_contrast = " + BODY_CONTRAST, text, flags=re.M)
         assert n == 1, new
     io.open("data/enemies/%s.tres" % new, "w", encoding="utf-8", newline="\n").write(text)
 
