@@ -76,9 +76,10 @@ func test_normal_late_waves_turn_on_exactly_one_trait_per_stage() -> void:
 	assert_dict(seen).is_equal(want)
 
 
-## 앞질러 쏘기(LEAD_SHOT)는 물결 규칙 밖 (메인 2026-12-03, 사용자 '광개토는 견제가 없다'): 만주 쏘는 적은 보통 1물결부터. 따로 시험 (test_lead_shot).
+## 원거리 견제 성질(Kind 12번부터: 앞질러 쏘기·부채 화살)은 물결 규칙 밖 (메인 2026-12-03, 사용자 '광개토는 견제가 없다').
+## 켜는 물결은 저마다 시험이 따로 본다 (test_lead_shot·test_bow_fan).
 static func _no_lead(list: Array[EnemyTraitData]) -> Array[EnemyTraitData]:
-	return list.filter(func(t: EnemyTraitData) -> bool: return t.kind != EnemyTraitData.Kind.LEAD_SHOT)
+	return list.filter(func(t: EnemyTraitData) -> bool: return int(t.kind) < 12)
 
 
 func test_hard_and_hell_unchanged_by_late_field() -> void:
