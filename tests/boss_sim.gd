@@ -100,6 +100,8 @@ func _init(p_suite: Node) -> void:
 
 ## 전역 상태 비우기 (판 앞뒤, after_test).
 static func reset_globals() -> void:
+	SimDodge._seen_at.clear()  # 눈 기록 (판마다 새로)
+	SimDodge._shown_at.clear()
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 	GameTime.clock = Callable()
@@ -183,7 +185,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		for c in spawner.get_children():  # 새로 나온 부하·예고·화살도 손으로 굴린다
 			c.set_physics_process(false)
 		var list := enemies()
-		aim = _pick_aim()
+		aim = _pick_aim(list)
 		var dodged := bot == Bot.DODGE and _dodge(list)  # 예고 피하는 내닫기가 먼저 (장판에서 걷는 중에도)
 		var hz := bot != Bot.IDLE and not dodged and _extra_dodge()  # 무대 장치(포격 줄)·보이는 장판 (StageSim, SimFloor)
 		if bot != Bot.IDLE and not hz and not dodged:
@@ -227,7 +229,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			rb = aim
 		if rb != rhythm_of:  # 상대를 바꾼 순간부터 새 간격 (우두머리 넘김과 같게)
 			rhythm_of = rb
-			boss_state = EnemyAttack.State.READY
+			boss_state = rb.attack.state if rb.attack else EnemyAttack.State.READY  # 예고 중인 상대로 바꿔도 0초 간격을 새로 적지 않게 (검토)
 			last_strike = t
 			stun_gap = 0.0
 		var st := rb.attack.state if rb.attack else EnemyAttack.State.READY
@@ -321,7 +323,7 @@ func _steer(bot: Bot, list: Array) -> void:
 		return
 	var tgt := aim if is_instance_valid(aim) else boss
 	var to_boss := tgt.global_position - p
-	var busy := tgt.attack != null and tgt.attack.state == EnemyAttack.State.WINDUP and not bool(_missed.get(tgt.attack, false))  # 못 본 예고는 없는 셈
+	var busy := tgt.attack != null and tgt.attack.state == EnemyAttack.State.WINDUP and not bool(_missed.get(tgt.attack, false)) 		and to_boss.length() <= tap_range  # 못 본 예고는 없는 셈. 닿지 않는 상대(겨누는 궁수 등)면 서 있지 말고 붙는다 (검토)
 	if bot == Bot.DODGE and busy:
 		player.set_move_input(Vector2.ZERO)  # 예고 중엔 그 자리에서 계속 치다가 끝 무렵 대시 (위)
 	elif to_boss.length() > want:
@@ -351,7 +353,10 @@ static func line(name: String, r: Dictionary) -> String:
 ## 쫓을 상대: 혼자 싸우면 boss. 무리면 살아 있는 우두머리 중 가장 가까운 하나 — 사람은 눈앞의 적을 친다.
 ## 예전엔 무리 차례(이끄는 우두머리 → 명궁 → …)대로만 쫓고 그 하나가 닿을 때만 쳐서, 물러나며 쏘는 명궁을 판 끝까지 쫓다가
 ## 곁의 뿔나팔·무당은 안 치고 120초에 끊겼다 (경복궁·만주 셋, 탐침 probe/trio-trace 2026-12-03). 지금 상대보다 0.75배 넘게 가까울 때만 바꿔 흔들리지 않게.
-func _pick_aim() -> Enemy:
+func _pick_aim(list: Array = []) -> Enemy:
+	if SimTarget.ON:  # 모든 판 같은 고르기 (SimTarget): 혼자면 우두머리를 우선 두고 닿는 부하도 침, 무리면 우두머리 셋 안에서
+		var t := SimTarget.pick(self, ([boss] + group) if not group.is_empty() else list, aim, null if not group.is_empty() else boss)
+		return t if t else boss
 	if group.is_empty():
 		return boss
 	var p := player.global_position

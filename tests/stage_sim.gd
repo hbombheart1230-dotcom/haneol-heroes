@@ -45,6 +45,8 @@ var dash_spam := false
 var dash_attack_range := Vector2(130.0, 320.0)
 ## 전장 주인 말고 이 영웅으로 (영웅 id, 빈 칸 = 주인). setup_stage 전에 정한다.
 var hero_pick := ""
+## 물결 판에서 지금 쫓는 적 (SimTarget 흔들림 막기).
+var _aim: Enemy
 
 
 static func hero_of(st: StageTheme, pick: String = "") -> String:
@@ -179,7 +181,8 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 		for c in spawner.get_children():
 			c.set_physics_process(false)
 		var list := enemies()
-		var near := _nearest(list)
+		var near := SimTarget.pick(self, list, _aim) if SimTarget.ON else _nearest(list)  # 모든 판 같은 고르기 (SimTarget)
+		_aim = near
 		var evading := _dodge(list)
 		var hz := false if evading else _dodge_hazard()
 		if not evading and not hz:

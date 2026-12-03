@@ -261,13 +261,15 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var charging := false
 	if boss:
 		bot.boss = boss
+		bot.aim = bot._pick_aim(list)  # 모든 판 같은 고르기 (SimTarget, 시뮬 BossSim.run과 같게)
 		var hz := bot._extra_dodge()
 		if not hz:
 			bot._steer(BossSim.Bot.DODGE, list)
 		charging = _skill_tick(bot.caster) or bot.charge.tick(bot, list, miss > 0.0, dt, hz or bot._standing_danger())
-		target = boss
+		target = bot.aim if is_instance_valid(bot.aim) else boss
 	else:
-		var near := bot._nearest(list)
+		var near: Enemy = SimTarget.pick(bot, list, bot._aim) if SimTarget.ON else bot._nearest(list)  # 시뮬 StageSim과 같게
+		bot._aim = near
 		var evading := bot._dodge(list)
 		var hz := false if evading else bot._dodge_hazard()
 		if not evading and not hz:
