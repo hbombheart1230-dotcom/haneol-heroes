@@ -111,8 +111,8 @@ func test_phases_tide_turns_and_hell_flag_breaks_the_boss() -> void:
 			assert_object(a.spawn_on_strike).is_null()
 
 
-func test_look_is_its_own_file_for_the_baked_model_later() -> void:
+func test_look_is_the_baked_kurushima_model() -> void:
 	var d := load(BOSS) as EnemyData
-	assert_str(d.sprite_sheet.resource_path).is_equal("res://assets/sprites/kurushima/kurushima.tres")
+	assert_str(d.sprite_sheet.resource_path).is_equal("res://assets/sprites/myeong_kurushima/myeong_kurushima.tres")
 	for a in all_attacks(d):  # 지금 그림(왜군 수군 장수 자리표시)에 있는 동작만
 		assert_bool(a.anim in d.sprite_sheet.anim_names).override_failure_message("anim %s" % a.anim).is_true()
