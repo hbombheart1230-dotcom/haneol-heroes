@@ -27,13 +27,17 @@ func _run() -> void:
 	for e in get_nodes_in_group(&"enemies"):
 		(e as Node).queue_free()
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
-	for i in 20:
+	var t_wait := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t_wait < 3500:  # 물결 알림 띠가 지나가게
+		player.global_position = spot
 		await process_frame
-	var cap := spawner.spawn_at(load(CAPTAIN), spot + Vector2(150, -260))
+	for e in get_nodes_in_group(&"enemies"):
+		(e as Node).queue_free()
+	var cap := spawner.spawn_at(load(CAPTAIN), spot + Vector2(110, -190))
 	if cap and cap.attack:
 		cap.attack.hold(30.0)  # 서 있기만 (먹 고리만 보이게)
 	for i in 5:
-		var e := spawner.spawn_at(load(SOLDIER), spot + Vector2(-120 + 60 * i, -150))
+		var e := spawner.spawn_at(load(SOLDIER), spot + Vector2(-110 + 45 * i, -100))
 		if e and e.attack:
 			e.attack.hold(30.0)
 	spawner.process_mode = Node.PROCESS_MODE_DISABLED
@@ -60,7 +64,8 @@ func _run() -> void:
 
 func _grab() -> Image:
 	var img := root.get_texture().get_image()
-	var c := (img.get_size() / 2 - CROP / 2).clamp(Vector2i.ZERO, img.get_size() - CROP)
+	var px := Vector2(img.get_size()) / root.get_visible_rect().size
+	var c := (img.get_size() / 2 - CROP / 2 - Vector2i(0, roundi(110.0 * px.y))).clamp(Vector2i.ZERO, img.get_size() - CROP)  # 영웅과 적 사이
 	var r := img.get_region(Rect2i(c, CROP))
 	r.resize(int(CROP.x * SCALE), int(CROP.y * SCALE), Image.INTERPOLATE_BILINEAR)
 	r.convert(Image.FORMAT_RGBA8)
