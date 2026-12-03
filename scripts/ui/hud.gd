@@ -18,6 +18,8 @@ var progress: RunProgress
 var badge := HeroBadge.new()
 ## 판 시작 때 띄우는 무대 이름 (연도 · 전장).
 var stage: StageTheme
+## 결과 화면에 띄울 영웅 열림 한 줄 ("한얼이 광개토를 불렀습니다", RunEnd.record가 넣는다). 비면 없음.
+var unlock_line: String = ""
 ## 같이 싸우기 단추 (쓰러짐 화면 안내가 읽는다, MainWiring이 붙인다).
 var summon_button: HomeSummonButton
 ## 물결 진행 표시: 적 내보내는 쪽 (물결 모드일 때만 그린다).

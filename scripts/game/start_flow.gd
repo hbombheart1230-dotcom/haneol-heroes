@@ -47,7 +47,11 @@ func next() -> void:
 	elif main.playable_heroes().size() > 1 and not GameSettings.hero_picked and main.hero_select:
 		_hold()
 		main.hero_select.picked.connect(_on_hero_picked, CONNECT_ONE_SHOT)
-		main.hero_select.open(main.heroes)
+		var reveal := HeroUnlock.pending_reveal(main.heroes)  # 새로 열린 영웅: 이 화면에서 한 번 색이 차오른다
+		main.hero_select.open(main.heroes, HeroUnlock.locks(main.heroes, main.stages), reveal)
+		if reveal != &"":
+			GameSettings.hero_unlock_seen.append(String(reveal))
+			GameSettings.save_settings()
 	elif main.story_intro and pending_hero_story():
 		hero_story_pending = false
 		_hold()
@@ -58,7 +62,7 @@ func next() -> void:
 		var sel: StageSelect = main.stage_select
 		sel.stage_picked.connect(_on_stage_picked, CONNECT_ONE_SHOT)
 		sel.change_hero.connect(_on_change_hero, CONNECT_ONE_SHOT)
-		sel.open(player.hero, CampaignProgress.new(main.stages, GameSettings.hero_cleared), main.playable_heroes())
+		sel.open(player.hero, CampaignProgress.new(main.stages, GameSettings.hero_cleared), HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
 	else:
 		main.begin_run()
 
@@ -108,7 +112,8 @@ func _on_opening_finished() -> void:
 func _on_title_entered() -> void:
 	Feedback.ui()
 	GameSettings.title_seen = true
-	if main.hero_by_id(GameSettings.hero_id):  # 앱을 다시 켰으면 마지막 영웅의 전장 목록부터 (영웅 고르기 건너뜀)
+	var last: HeroData = main.hero_by_id(GameSettings.hero_id)
+	if last and HeroUnlock.is_open(last, main.heroes):  # 앱을 다시 켰으면 마지막 영웅의 전장 목록부터 (영웅 고르기 건너뜀)
 		GameSettings.hero_picked = true
 	GameSettings.want_stage_list = true
 	prologue_pending = GameSettings.story_enabled and GameSettings.should_show_story(GameSettings.intro_seen)
