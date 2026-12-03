@@ -6,8 +6,8 @@ import make_myeongnyang_enemies as base
 
 base.STAGE_NAME = "노량"
 base.TOOL = "tools/stages/make_noryang_enemies.py"
-# 검은 옷 셋은 불타는 갑판에서 뭉쳐 보여 몸을 밝힌다
-base.BODY_LIFT = {"noryang_assassin": "0.14", "noryang_ironclad": "0.14", "noryang_ninja": "0.14"}
+# 검은 옷 셋은 노량 갑판에서 뭉쳐 보여 몸을 밝힌다 (자객은 한 가지 검정이라 많이 밝히면 회색 덩이가 되어 조금만)
+base.BODY_LIFT = {"noryang_assassin": "0.05", "noryang_ironclad": "0.14", "noryang_ninja": "0.14"}
 base.ENEMIES = [
     ("noryang_ashigaru", "waegun_soldier", "왜군 망령 갑주 보병", "69"),
     ("noryang_assassin", "waegun_soldier", "왜군 망령 붉은 자객", "40"),
