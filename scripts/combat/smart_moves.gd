@@ -33,10 +33,11 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 					return
 
 
-## 사격 방향들: 부채 화살이 켜졌고 이어 쏘기 마지막 발(follow_up 없음)이면 aim에서 ±deg로 count발, 아니면 aim 하나.
+## 사격 방향들: 부채 화살이 켜졌고 이어 쏘기 마지막 발(뒤에 사격이 없음 — 성질이 사격 아닌 꼬리를 달아도)이면 aim에서 ±deg로 count발, 아니면 aim 하나.
 static func shot_dirs(a: EnemyAttack) -> Array[Vector2]:
 	var out: Array[Vector2] = [a.aim_dir]
-	if a.fan_count <= 1 or not a.is_shoot() or a.data.follow_up != null:
+	var nxt := a.data.follow_up if a.data else null
+	if a.fan_count <= 1 or not a.is_shoot() or (nxt != null and nxt.kind == EnemyAttackData.Kind.SHOOT):
 		return out
 	out.clear()
 	for i in a.fan_count:

@@ -52,6 +52,12 @@ func test_fan_only_on_last_shot() -> void:
 	assert_float(rad_to_deg(dirs[0].angle())).is_equal_approx(-15.0, 0.01)
 	assert_float(rad_to_deg(dirs[1].angle())).is_equal_approx(0.0, 0.01)
 	assert_float(rad_to_deg(dirs[2].angle())).is_equal_approx(15.0, 0.01)
+	var tail := EnemyAttackData.new()  # 성질이 사격 아닌 꼬리를 달아도 (중간 성질·이어치기 한 고리 더) 마지막 사격은 부채
+	tail.kind = EnemyAttackData.Kind.THRUST
+	var last := first.follow_up.follow_up.duplicate() as EnemyAttackData
+	last.follow_up = tail
+	a.data = last
+	assert_int(SmartMoves.shot_dirs(a).size()).is_equal(3)
 	a.fan_count = 1
 	assert_int(SmartMoves.shot_dirs(a).size()).is_equal(1)  # 꺼짐 (기본)
 	var melee := EnemyAttackData.new()
@@ -91,6 +97,23 @@ func test_normal_early_waves_stay_single() -> void:
 	e.wave_number = 3
 	EnemyTraits.adjust(e, Vector2.ZERO)
 	assert_int(e.attack.fan_count).is_equal(1)
+
+
+func test_sim_bot_sees_side_lines() -> void:
+	var d := _chain(1)
+	d.windup = 0.7
+	d.trigger_range = 600.0
+	var a := EnemyAttack.new(d)
+	a.fan_count = 3
+	a.fan_deg = 15.0
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.global_position = Vector2(300, 0)
+	a.begin_windup(Vector2.ZERO, p)
+	var side_pt := Vector2.from_angle(deg_to_rad(15.0)) * 300.0  # 옆 줄 위 (가운데서 ~78px)
+	assert_bool(SimDodge.sees(a, side_pt)).is_true()
+	a.fan_count = 1
+	assert_bool(SimDodge.sees(a, side_pt)).is_false()
 
 
 func _fan(d: EnemyData, level: int, wave: int) -> bool:
