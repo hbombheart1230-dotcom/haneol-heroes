@@ -214,4 +214,4 @@ func _draw() -> void:
 				Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)))
 		return
 	Ink.stroke(self, Vector2(-20, 0), Vector2(18, 0), 8.0, Ink.INDIGO)
-	draw_line(Vector2(-8, 0), Vector2(14, 0), Ink.WATER, 2.0)
+	Ink.stroke(self, Vector2(-8, 0), Vector2(14, 0), 2.0, Ink.WATER)  # 붓 획 심 (선 대신)

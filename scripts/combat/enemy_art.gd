@@ -123,6 +123,6 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 
 ## ④ 가: 영웅 자리에 떨어지는 공격의 과녁 점 — 한지색 테 + 먹 점 (빨강 아님), 예고가 차오를수록 짙게.
 static func _slam_mark(c: CanvasItem, at: Vector2, r: float, k: float) -> void:
-	c.draw_circle(at, r * 1.25, Color(0.97, 0.93, 0.82, 0.35 + 0.35 * k))
-	c.draw_circle(at, r * (0.45 + 0.35 * k), Color(0.08, 0.07, 0.08, 0.55 + 0.4 * k))
-	c.draw_arc(at, r * 1.25, 0.0, TAU, 24, Color(0.08, 0.07, 0.08, 0.8), 2.0, true)
+	InkPaint.wash(c, at, r * 1.35, Color(0.97, 0.93, 0.82, 0.35 + 0.35 * k))  # 붓 번짐 한지 바탕 (기본 도형 대신, 2026-12-03)
+	Ink.blob(c, at, r * (0.45 + 0.35 * k), Color(0.08, 0.07, 0.08, 0.55 + 0.4 * k), 2.0, 0.16)  # 붓으로 찍은 먹 점
+	Ink.ring(c, at, r * 1.25, 2.0, Color(0.08, 0.07, 0.08, 0.8), 1.0, 1.3)

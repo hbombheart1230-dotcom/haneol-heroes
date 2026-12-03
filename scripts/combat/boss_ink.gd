@@ -78,5 +78,5 @@ static func draw_ring(e: Enemy, center: Vector2, shadow_r: float) -> void:
 	var r := data().ring(tier(e.data))
 	var c := data().outline_color
 	e.draw_set_transform(center, 0.0, Vector2(1.0, SQUASH))  # 그림자(Ink.weight_shadow)와 같은 납작한 바닥 원
-	e.draw_arc(Vector2.ZERO, shadow_r * r.x, 0.0, TAU, 48, Color(c, a), r.z, true)
+	InkPaint.ring(e, Vector2.ZERO, shadow_r * r.x, Color(c, a))  # 붓 고리 그림 (기본 도형 호 대신, 2026-12-03)
 	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
