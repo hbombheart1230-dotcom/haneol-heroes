@@ -160,6 +160,7 @@ func _ready() -> void:
 	add_child(rim)
 	EnemySetup.apply(self)  # 데이터로 수치·체력·예고 공격·움직임 판단·그림·맞는 반응·무게 등급
 	add_to_group(GROUP)
+	EnemySteer.roster += 1  # 같이 쓰는 적 목록을 새로 (EnemySteer.peers)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 
@@ -327,6 +328,7 @@ func is_charging() -> bool:
 
 
 func _exit_tree() -> void:
+	EnemySteer.roster += 1  # 나무에서 빠짐 = 무리에서도 빠짐
 	if attack:
 		attack.cancel()
 	if brain:
@@ -341,6 +343,7 @@ func _on_died(_entity: Node) -> void:
 	if brain:
 		brain.forget()
 	remove_from_group(GROUP)
+	EnemySteer.roster += 1
 	remove_from_group(BOSS_GROUP)
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
 	var posed := EnemyDeathPose.begin(self)  # 죽는 동작이 있으면 몸이 쓰러졌다 사라진다 (없으면 바로 날아감)

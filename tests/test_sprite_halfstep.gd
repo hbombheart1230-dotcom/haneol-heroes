@@ -112,3 +112,16 @@ func test_peers_list_is_shared_and_refreshed_when_the_crowd_changes() -> void:
 	var l2 := EnemySteer.peers(get_tree())
 	assert_bool(l2.has(b)).is_true()
 	assert_int(l2.size()).is_equal(get_tree().get_nodes_in_group(Enemy.GROUP).size())
+
+
+## 검토: 같은 걸음에 하나가 죽고 하나가 나와 수가 같아도 목록은 새로 (시뮬은 한 틀에 여러 걸음).
+func test_peers_refresh_when_one_dies_and_another_spawns_in_the_same_step() -> void:
+	var a := _enemy("jurchen_soldier")
+	var l1 := EnemySteer.peers(get_tree())
+	assert_bool(l1.has(a)).is_true()
+	a.remove_from_group(Enemy.GROUP)
+	EnemySteer.roster += 1  # Enemy가 죽을 때 하는 것
+	var c := _enemy("jurchen_soldier")
+	var l2 := EnemySteer.peers(get_tree())
+	assert_bool(l2.has(c)).is_true()
+	assert_bool(l2.has(a)).is_false()
