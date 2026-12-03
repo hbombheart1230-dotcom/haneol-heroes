@@ -53,4 +53,4 @@ func draw(c: SkillCaster) -> void:
 		for i in maxi(data.layers, 1):
 			c.draw_texture_rect(tex, Rect2(at - Vector2(s, s * 0.5) * 0.5, Vector2(s, s * 0.5)), false, Color(col, a))
 	else:
-		c.draw_arc(at, s * 0.5, 0.0, TAU, 48, Color(col, a), 3.0)
+		InkPaint.ring(c, at, s * 0.5, Color(col, a))  # 그림 없을 때도 붓 고리

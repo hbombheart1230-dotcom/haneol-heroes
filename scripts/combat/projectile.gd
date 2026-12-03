@@ -11,6 +11,10 @@ extends HitBox2D
 @export var damage: int = 10
 ## 적중 시 진행 방향으로 미는 힘 (0이면 없음).
 @export var knockback: float = 0.0
+## 번짐: 맞은 적 둘레 splash_radius(px) 안 다른 적에게 splash_damage (0이면 없음, RangedShot이 BasicAttackData에서 채운다).
+@export var splash_radius: float = 0.0
+@export var splash_damage: int = 0
+@export var splash_vfx: SkillVfxData
 ## true면 적중 후에도 사라지지 않고 계속 관통한다.
 @export var pierce: bool = false
 ## 크기 배율 (충돌 영역과 그림 모두).
@@ -114,11 +118,32 @@ func _on_action_applied(hurt_box: HurtBox2D) -> void:
 	hits += 1
 	if knockback > 0.0 and hurt_box and hurt_box.get_parent() is Enemy:
 		(hurt_box.get_parent() as Enemy).apply_knockback(direction * knockback)
+	if hurt_box and hurt_box.get_parent() is Enemy:
+		splash(hurt_box.get_parent() as Enemy)
 	if pierce:
 		return
 	ignore_collisions = true
 	set_deferred("monitoring", false)
 	queue_free()
+
+
+## 번짐: 맞은 적 둘레 splash_radius 안 다른 살아 있는 적에게 splash_damage, 맞은 자리에 붓 별빛 한 번. 맞힌 적 수.
+func splash(hit_en: Enemy) -> int:
+	if splash_radius <= 0.0 or splash_damage <= 0 or not is_inside_tree() or not is_instance_valid(hit_en):
+		return 0
+	var at := hit_en.global_position
+	var n := 0
+	for e in get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := e as Enemy
+		if en == null or en == hit_en or not is_instance_valid(en) or en.is_queued_for_deletion():
+			continue
+		var h := en.get_node_or_null("Health") as Health
+		if h == null or not h.is_alive() or en.global_position.distance_to(at) > splash_radius:
+			continue
+		h.damage(splash_damage)
+		n += 1
+	Feedback.vfx_burst(splash_vfx, at, direction, 0, splash_radius)
+	return n
 
 
 ## 판정 캡슐 (이 노드 좌표, size_scale 전): [앞뒤 선분 시작, 끝, 반지름].
@@ -214,4 +239,4 @@ func _draw() -> void:
 				Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)))
 		return
 	Ink.stroke(self, Vector2(-20, 0), Vector2(18, 0), 8.0, Ink.INDIGO)
-	draw_line(Vector2(-8, 0), Vector2(14, 0), Ink.WATER, 2.0)
+	Ink.stroke(self, Vector2(-8, 0), Vector2(14, 0), 2.5, Ink.WATER)  # 가는 물빛 획 (곧은 선 대신 붓)

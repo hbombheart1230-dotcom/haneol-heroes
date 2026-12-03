@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+[gd_resource type="Resource" script_class="SkillVfxData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="2_brush"]
 
 [resource]
 script = ExtResource("1_vfx")
@@ -9,11 +10,13 @@ aim = 2
 spread_deg = 60.0
 damping = 4.0
 gravity = -40.0
-size_end = 3.2
-color = Color(0.6, 0.53, 0.43, 0.9)
+size_end = 2.2
+color = Color(0.6, 0.53, 0.43, 0.6)
 color_end = Color(0.5, 0.45, 0.37, 0)
 count = 6
 speed = Vector2(25, 60)
 spawn_radius = 4.0
 life = Vector2(0.45, 0.7)
 size = Vector2(14, 16)
+part_art = Array[Texture2D]([ExtResource("2_brush")])
+part_tint = true

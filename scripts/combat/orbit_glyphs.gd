@@ -83,7 +83,7 @@ func _draw() -> void:
 		draw_texture_rect(art, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(1, 1, 1, art_alpha * fade * grow))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(UiStyle.GOLD, 0.25 * fade), 2.0)
+		InkPaint.ring(self, Vector2.ZERO, radius, Color(UiStyle.GOLD, 0.25 * fade))  # 그림 없을 때도 붓 고리
 	var n := maxi(glyphs.length(), 1)
 	var blot := Feedback.feel_data().splat_art
 	for i in n:

@@ -55,7 +55,7 @@ func drops(pos: Vector2, dir: Vector2, n: int, color: Color = Ink.INK) -> void:
 	for i in n:
 		var v := base.rotated(VfxRng.range_f(-_b.drop_spread, _b.drop_spread)) * _rand(_b.drop_speed)
 		_drops.append({"pos": pos + Vector2(0, -_b.drop_lift), "vel": v, "t": 0.0, "life": _rand(_b.drop_life),
-			"r": _rand(_b.drop_radius), "color": color})
+			"r": _rand(_b.drop_radius), "color": color, "seed": VfxRng.f() * 10.0})
 	while _drops.size() > maxi(feel.max_drops, 0):
 		_drops.pop_front()
 
@@ -138,32 +138,74 @@ func step(delta: float) -> void:
 		i -= 1
 
 
-## 단색 도형(먹 자국·그림자·방울·연기·종이)을 모아 한 번에 (InkBatch). 그림(시체)·선(종이 테·고리) 앞에서 비워 차례 그대로.
+## 단색 도형(먹 자국·그림자·방울·연기·종이)을 모아 한 번에 (InkBatch). 그림(시체)·선(고리) 앞에서 비워 층 차례 그대로.
 var _ib := InkBatch.new()
+## 시체 그림 묶음: 바탕 그림(AtlasTexture면 그 atlas) → InkBatch.
+var _corpse_batches: Dictionary = {}
+
+
+## draw_set_transform(center, angle, scale) + draw_texture(tex, -크기/2)와 같은 네 점을 바탕 그림의 묶음에.
+func _corpse_quad(tex: Texture2D, center: Vector2, angle: float, scale: float, col: Color) -> void:
+	var base := tex
+	var src := Rect2(Vector2.ZERO, tex.get_size())
+	var at := -tex.get_size() * 0.5
+	var size := tex.get_size()
+	var atlas := tex as AtlasTexture
+	if atlas and atlas.atlas:
+		base = atlas.atlas
+		src = atlas.region
+		at += atlas.margin.position
+		size = atlas.region.size
+	var full := base.get_size()
+	var pts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+		pts.append(center + ((at + corner * size) * scale).rotated(angle))
+		uvs.append((src.position + corner * src.size) / full)
+	var b: InkBatch = _corpse_batches.get(base)
+	if b == null:
+		b = InkBatch.new()
+		_corpse_batches[base] = b
+	b.tex_quad(pts, PackedColorArray([col, col, col, col]), uvs)
+
+
+## 먹 자국·방울은 붓 그림 한 장(네 점)씩: 점 백여 개짜리 모양을 매 틀 GDScript로 만들던 것 (S20 몰릴 때 2.5ms, 2026-12-03).
+const MARK_K := 1.15  ## 튐 그림 반 폭 = 자국 반지름 × 이 값 (예전 덩어리 + 방울 여섯이 닿던 크기)
+const DOT_K := 1.12  ## 먹 방울 그림은 판의 약 89%를 채운다
+var _marks := InkBatch.new()
+var _dots := InkBatch.new()
+
+
+static func _stamp(into: InkBatch, at: Vector2, half: float, turn: float, color: Color) -> void:
+	if half > 0.0:
+		into.stamp(Transform2D(turn, at), Rect2(-half, -half, half * 2.0, half * 2.0), color)
 
 
 func _draw() -> void:
 	for b in _bits:
 		if b["kind"] == "mark":
 			var k := float(b["t"]) / float(b["life"])
-			_ib.splash(b["pos"], float(b["r"]), Color(Ink.INK, _b.mark_alpha * (1.0 - k)), float(b["seed"]))
-	for c in _corpses:
+			_stamp(_marks, b["pos"], float(b["r"]) * MARK_K, float(b["seed"]), Color(Ink.INK, _b.mark_alpha * (1.0 - k)))
+	_marks.flush(self, InkPaint.SPLAT)  # 자국이 맨 밑
+	for c in _corpses:  # 그림자(켰으면)를 먼저 모두, 그림은 그림 한 장마다 한 번에 (시체마다 두 번 그리던 것)
 		var f: CorpseFlight = c["flight"]
 		var t := float(c["t"])
-		var tex: Texture2D = c["tex"]
 		var g := f.ground(t)
-		_ib.blob(g, _b.corpse_shadow * (1.0 - f.lift(t) / maxf(f.height * 2.0, 1.0)), Color(Ink.INK, 0.18), 1.3, 0.08, 0.4)  # Ink.shadow와 같다
-		_ib.flush(self)  # 그림 (시체) 앞
-		var center := g + (c["offset"] as Vector2) * float(c["scale"]) + Vector2(0, -f.lift(t))
+		if _b.corpse_shadow > 0.0:  # 기본 0: 코드로 그린 납작 점은 전투 화면 기본 도형 금지 (2026-12-03)
+			_ib.blob(g, _b.corpse_shadow * (1.0 - f.lift(t) / maxf(f.height * 2.0, 1.0)), Color(Ink.INK, 0.18), 1.3, 0.08, 0.4)
 		var col: Color = c["tint"]
 		col.a = 1.0 - _b.corpse_fade * f.progress(t)
-		draw_set_transform(center, f.angle(t), Vector2.ONE * float(c["scale"]))
-		draw_texture(tex, -tex.get_size() * 0.5, col)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_corpse_quad(c["tex"], g + (c["offset"] as Vector2) * float(c["scale"]) + Vector2(0, -f.lift(t)), f.angle(t), float(c["scale"]), col)
+	if not _corpses.is_empty():
+		_ib.flush(self)  # 그림자가 시체 밑에
+		for tex: Texture2D in _corpse_batches:
+			(_corpse_batches[tex] as InkBatch).flush(self, tex)
+		_corpse_batches.clear()  # 다음 프레임의 묶음 차례 = 지금 시체들이 처음 나온 차례 (먼저 죽은 쪽이 밑)
 	for d in _drops:
 		var k := float(d["t"]) / float(d["life"])
 		var col: Color = d["color"]
-		_ib.circle(d["pos"], float(d["r"]) * (1.0 - _b.drop_shrink * k), Color(col, _b.drop_alpha * (1.0 - k)))
+		_stamp(_dots, d["pos"], float(d["r"]) * (1.0 - _b.drop_shrink * k) * DOT_K, float(d["seed"]), Color(col, _b.drop_alpha * (1.0 - k)))  # 붓 먹 방울
+	_dots.flush(self, InkPaint.DOT)
 	for b in _bits:
 		var k := float(b["t"]) / float(b["life"])
 		match b["kind"]:

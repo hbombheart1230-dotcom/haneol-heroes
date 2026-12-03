@@ -118,11 +118,12 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		EnemyAttackData.Kind.SHOCKWAVE:
 			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리
-			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0)
+			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0, a.data.drop_weight == null)
 
 
 ## ④ 가: 영웅 자리에 떨어지는 공격의 과녁 점 — 한지색 테 + 먹 점 (빨강 아님), 예고가 차오를수록 짙게.
 static func _slam_mark(c: CanvasItem, at: Vector2, r: float, k: float) -> void:
-	c.draw_circle(at, r * 1.25, Color(0.97, 0.93, 0.82, 0.35 + 0.35 * k))
-	c.draw_circle(at, r * (0.45 + 0.35 * k), Color(0.08, 0.07, 0.08, 0.55 + 0.4 * k))
-	c.draw_arc(at, r * 1.25, 0.0, TAU, 24, Color(0.08, 0.07, 0.08, 0.8), 2.0, true)
+	InkPaint.wash(c, at, r * 1.25, Color(0.97, 0.93, 0.82, 0.35 + 0.35 * k))  # 붓 그림만 (원판·선 원 없음, 2026-12-03)
+	var dot := r * (0.45 + 0.35 * k) * 2.5
+	InkPaint.stamp(c, InkPaint.DOT, at, 0.0, Vector2(dot, dot), Color(0.08, 0.07, 0.08, 0.55 + 0.4 * k))
+	InkPaint.ring(c, at, r * 1.25, Color(0.08, 0.07, 0.08, 0.8))

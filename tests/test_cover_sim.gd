@@ -61,7 +61,8 @@ func _line(name: String, rs: Array) -> String:
 
 
 const RING_SHARE_MAX := 0.85
-const RING_TIME_MULT := 1.3
+## 2026-12-03 메인: spawn-entry 걸어 들어오기로 둥근 진 시간 소폭 증가 수용
+const RING_TIME_MULT := 1.35  # 1.3 → 1.35 (12-03): 등장 걸어 들어오기(spawn-entry)로 두 판 다 ~17초 길어져 비 1.297 → 1.312 (광개토, 경계)
 
 
 ## 대형이 있는 실제 판 (엄폐 켬, 완벽히 피하는 봇): plain = 같은 영웅의 대형 뺀 엄폐 판 (시간 비교), home = 주인 영웅.

@@ -94,6 +94,11 @@ extends Resource
 @export var combo_hold_time: float = 0.35
 ## 기술 그림 위에 그리는 시전 동작(SkillDef.hero_over_fx)의 영웅 z: FxLayer(5) 위, 보상 그림(7) 아래.
 @export var cast_over_fx_z: int = 6
+## 기술 그림을 적·영웅 아래 층에 (시험판 12 사용자: "스킬 효과 때문에 적이 안 보여", SkillArtLayer).
+## 켜면 큰 그림(물결 탄·그림 조각·빛 번짐·바닥 자국·물보라 입자)이 절대 z skill_art_z에서 적·영웅보다 먼저 그려진다.
+## 판정 고리·바늘·베인 자국·피해 숫자·접점 섬광은 그대로 위. 끄면 예전처럼 모두 FxLayer(5) 위.
+@export var skill_art_under: bool = true
+@export var skill_art_z: int = 0
 ## 연계 흐름 (사용자: "연계가 뚝뚝 끊어지는것"): 동작이 바뀔 때 앞 그림을 겹쳐 흐리게 지우는 시간(초)·처음 진하기,
 ## 타 사이에 내딛은 그림 위치를 유지할지 (예전: 타마다 제자리로 돌아왔다 다시 나가 덜컥거림).
 @export var anim_blend_time: float = 0.08
@@ -122,6 +127,14 @@ extends Resource
 ## 붓 효과 그림의 먹 외곽선 (같은 그림을 조금 크게·먹색으로 먼저 깐다). 0이면 끔.
 @export var fx_ink_outline: float = 0.55
 @export var fx_ink_outline_scale: float = 1.12
+## 범위 고리(FxLayer.add_ring) 그림·그리는 크기(반지름 배)·다 퍼지는 초 (2026-12-03 "효과가 적을 덮는 시간"): 비면 ring_art·2.3·
+## 사는 내내 천천히 퍼짐. 넓은 물결 고리(brush_ring, 띠가 반지름의 40%)가 화폭 안 적 위를 0.3~0.5초 지나가던 것 →
+## 가는 붓 원상을 범위 끝에 두고 처음 fx_ring_grow초에 다 퍼진 뒤 그 자리에서 옅어진다.
+@export var fx_ring_art: Texture2D
+@export var fx_ring_size: float = 2.3
+@export var fx_ring_grow: float = 0.0
+## 가는 원상의 먹 외곽선 배율 (넓은 물결 고리용 fx_ink_outline_scale 1.12면 가는 고리 바깥에 두 번째 먹 고리가 생김, 검토).
+@export var fx_ring_outline_scale: float = 1.03
 ## 적 발밑 먹 그림자 (무게감): 몸 반지름 배율, 보통·큰 적 진하기, 큰 적 기준 반지름(px, 몸 × 크기 배율).
 @export var enemy_shadow_scale: float = 1.1
 @export var enemy_shadow_alpha: float = 0.26

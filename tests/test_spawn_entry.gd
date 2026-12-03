@@ -106,3 +106,22 @@ func test_damage_is_zero_while_rising_and_invuln_ends_with_rise() -> void:
 	assert_float(e.phase_invuln).is_equal(0.0)
 	e.health.damage(5)
 	assert_int(e.health.current).is_less(hp)
+
+
+## 중간 우두머리 무리의 늦은 솟아오름은 물리 틱으로 센다 (SceneTree 타이머는 판 시각을 손으로 굴리는 시뮬에서 안 돌아
+## 3물결 뒤 물결이 안 끝났다 — test_stage_sim 420초, 12-03): 기다리는 동안 화면 최대에 세고, 물리 틱만으로 솟는다.
+func test_rise_later_counts_and_rises_on_physics_ticks() -> void:
+	var w := WaveData.new()
+	sp.active = true
+	var before := sp.alive_count()
+	var warns := sp._warnings
+	var old_waits := sp.get_children().filter(func(c: Node) -> bool: return c is SpawnEntry.RiseDelay)
+	SpawnEntry.rise_later(sp, SOLDIER, Vector2(150, 0), false, w, 0.3)
+	assert_int(sp._warnings).is_equal(warns + 1)  # 기다리는 동안 화면 최대에 센다
+	var waits := sp.get_children().filter(func(c: Node) -> bool: return c is SpawnEntry.RiseDelay and not old_waits.has(c))
+	assert_int(waits.size()).is_equal(1)
+	for i in int(0.35 / DT):  # 물리 틱만 (SceneTree 타이머 없이)
+		if is_instance_valid(waits[0]):
+			(waits[0] as SpawnEntry.RiseDelay)._physics_process(DT)
+	assert_int(sp._warnings).is_equal(warns)
+	assert_int(sp.alive_count()).is_equal(before + 1)

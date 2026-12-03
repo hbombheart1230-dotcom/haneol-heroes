@@ -54,6 +54,7 @@ static func _roar(e: Enemy, d: BossFrenzyData) -> void:
 		e.data.voice.say(e, &"frenzy")
 	var sp := e.get_parent() as EnemySpawner
 	BossFrenzyRoar.start(e, d, sp.difficulty_level if sp else 0)
+	FrenzyFreeze.start(e, d)  # 판 전체 멈춤 + 우두머리로 확대 (시험판 12, 게임 장면에서만)
 
 
 ## 매 프레임 (BossStaging._physics_process): 켜질 때 예고·회복 중이라 미룬 갈아 끼우기를 READY가 되면 한다.

@@ -31,6 +31,14 @@ extends StageHazardData
 @export var crack_color: Color = Color(0.1, 0.09, 0.08, 0.85)
 @export var crack_width: float = 4.0
 
+@export_group("깨진 그림이 없는 종류 (품계석)")
+## 바닥에 흩어진 돌 조각을 이 붓 그림으로 (rubble_color로 물들임). 비면 조각 없음.
+## 사용자 시험판 12: 깨진 품계석 자리에 단색 회색 덩어리(코드 Ink.blob)가 판 내내 남던 것.
+@export var rubble_art: Texture2D
+@export var rubble_color: Color = Color(0.62, 0.6, 0.56, 0.8)
+## 깨진 뒤 이 초 동안 흐려지며 사라진다 (쌓이지 않게). 0이면 바로 없음.
+@export var rubble_fade: float = 4.0
+
 
 func make() -> Node2D:
 	return StoneCover.new(self)

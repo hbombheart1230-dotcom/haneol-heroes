@@ -13,7 +13,7 @@ var skill_names: Dictionary = {}
 const SKILL_NAME_PX := 36
 const SKILL_NAME_GAP := 36.0
 var waves: bool = false
-## 모아 치기 단계에서 비출 기술 단추 자리 (기술 단추를 켠 판만: 화면 좌표 Rect2, 비면 안 비춘다). TutorialDirector가 정한다.
+## 기술 단추 자리 (모아 치기 단계에서 비추고, 띠가 비킨다. 기술 단추를 켠 판만: 화면 좌표 Rect2, 비면 안 비춘다). TutorialDirector가 정한다.
 var charge_spot: Callable = Callable()
 var _t: float = 0.0
 var _finish_left: float = 0.0
@@ -22,6 +22,7 @@ var _press_index := -1
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(SealChoice.BATTLE_TEXT)  # 패 고르기 화면 동안 숨김 (패와 "고르세요" 글이 띠를 덮었다)
 	hide()
 
 
@@ -44,9 +45,12 @@ func _vp() -> Vector2:
 func banner_rect() -> Rect2:
 	var vp := _vp()
 	var s := run.current() if run else null
-	if s and (s.banner_top or spot_rect(s.event).size != Vector2.ZERO):  # 건너뛰기 단추와 왼쪽 위 영웅 묶음(HeroBadge) 아래 (기술 단추를 비출 때도: 아래 띠가 비춘 단추를 덮지 않게)
+	var low := Rect2(16.0, vp.y - 470.0, vp.x - 32.0, 210.0)  # 아래쪽 (무대 제목은 안내가 끝난 뒤에 나온다)
+	# 기술 단추를 켠 판: 아래 띠가 단추를 덮으면 어느 단계든 위로 올린다 (비춤 고리 몫 18)
+	var button: Rect2 = charge_spot.call() if charge_spot.is_valid() else Rect2()
+	if (s and s.banner_top) or (button.size != Vector2.ZERO and low.intersects(button.grow(18.0))):  # 위: 건너뛰기 단추와 왼쪽 위 영웅 묶음(HeroBadge) 아래
 		return Rect2(16.0, maxf(skip_rect().end.y + 20.0, HeroBadge.BOTTOM + 16.0), vp.x - 32.0, 210.0)
-	return Rect2(16.0, vp.y - 470.0, vp.x - 32.0, 210.0)  # 아래쪽 (무대 제목은 안내가 끝난 뒤에 나온다)
+	return low
 
 
 ## 위쪽 가운데 (HUD (다): 왼쪽 위는 영웅 묶음, 오른쪽 위는 톱니 단추·시계, 위 가운데는 우두머리 띠 자리인데

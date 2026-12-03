@@ -27,6 +27,7 @@ kinds = {
 &"melee_damage": &"strong",
 &"move_speed": &"swift",
 &"radius": &"wide",
+&"ranged_splash_radius": &"wide",
 &"ranged_damage": &"strong",
 &"slow_factor": &"slow",
 &"slow_time": &"long",
@@ -66,7 +67,7 @@ kind_colors = {
 &"slow": Color(0.3, 0.36, 0.7, 1),
 &"strong": Color(0.86, 0.5, 0.14, 1),
 &"swift": Color(0.14, 0.6, 0.62, 1),
-&"tough": Color(0.66, 0.36, 0.5, 1),
+&"tough": Color(0.72, 0.7, 0.64, 1),
 &"wide": Color(0.24, 0.6, 0.3, 1)
 }
 major_word = "큰 변형"
@@ -95,6 +96,7 @@ labels = {
 &"melee_damage": "베기 피해",
 &"move_speed": "이동 속도",
 &"radius": "범위",
+&"ranged_splash_radius": "번짐 범위",
 &"ranged_damage": "날림 피해",
 &"slow_factor": "적 빠르기",
 &"slow_time": "느려짐",

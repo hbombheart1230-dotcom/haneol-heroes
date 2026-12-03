@@ -6,6 +6,7 @@ extends RefCounted
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	var d := e.attack.data
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
+	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
@@ -40,6 +41,7 @@ static func on_windup(e: Enemy) -> void:
 		BossMark.spawn(e)
 	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
 	BossBinds.tell(e)  # 경복궁 막아 두기: 벽 설 자리 먹 그림자
+	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 

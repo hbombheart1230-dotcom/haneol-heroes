@@ -4,9 +4,11 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/cc_mantis/cc_mantis.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/cc_ambush.tres" id="beh"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 
 [sub_resource type="Resource" id="Attack_elite_slam"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 trigger_range = 160.0
 windup = 1.0

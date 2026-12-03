@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SlamWeightData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/slam_weight_data.gd" id="1_sw"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_dust"]
+
+[resource]
+script = ExtResource("1_sw")
+dust = ExtResource("2_dust")

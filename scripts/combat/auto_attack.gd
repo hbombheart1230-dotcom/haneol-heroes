@@ -323,4 +323,4 @@ func _draw() -> void:
 		var r := sd.melee_range * ComboSteps.at(sd.step_range_mults, chain_step, 1.0)
 		SwingCrescent.draw(self, art, a, r, half, flip, col, alpha, chain_step, Feedback.feel_data())
 		return
-	draw_arc(Vector2.ZERO, stats().melee_range * 0.85, a - half, a + half, 20, Color(col, col.a * alpha), 10.0)
+	InkPaint.arc(self, Vector2.ZERO, stats().melee_range * 0.85, a - half, a + half, 10.0, Color(col, col.a * alpha))  # 그림 없을 때도 붓 호

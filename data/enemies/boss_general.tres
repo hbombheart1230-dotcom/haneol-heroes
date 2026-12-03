@@ -16,9 +16,11 @@
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot_normal.tres" id="g_lead_shot_normal"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
 trigger_range = 300.0
@@ -45,6 +47,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="Gu_chop"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
 trigger_range = 300.0

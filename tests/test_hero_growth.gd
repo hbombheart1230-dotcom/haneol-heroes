@@ -94,6 +94,7 @@ func test_apply_raises_hp_skill_start_and_damage() -> void:
 ## 맨 위 단계는 열린 판에서만: 닫혀 있으면 성장 0 판의 단계(0~3)·크기(최대 1.3)가 예전 그대로.
 func test_top_skill_stage_only_when_open() -> void:
 	var s := SkillGrowthData.get_default()
+	SkillGrowthData.mode = -1  # 난이도 상한 없이 (보통 3단계 상한은 test_normal_skill_cap)
 	SkillGrowthData.top_open = false
 	assert_int(s.stage_of(20)).is_equal(3)
 	assert_float(s.size_at(20)).is_equal_approx(1.3, 0.0001)

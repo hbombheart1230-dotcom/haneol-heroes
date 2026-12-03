@@ -52,7 +52,9 @@ func test_required_notices_are_all_on_screen() -> void:
 			"국립문화유산연구원", "무용총 수렵도", "공공누리 제1유형",
 			"Health, HitBoxes, HurtBoxes and HitScans", "Copyright (c) 2023 David Clutter",
 			"Permission is hereby granted, free of charge",
-			"This game uses Godot Engine", "Godot Engine contributors", "The FreeType Project"]:
+			"This game uses Godot Engine", "Godot Engine contributors", "The FreeType Project",
+			"VoiceBosch", "EFFORT SOUNDS (Male) - Audio Pack", "PlumpDev", "Female Gruntwork - 1", "CC BY-SA 4.0",
+			"https://creativecommons.org/licenses/by-sa/4.0/", "음높이 조절"]:  # 기합 소리 (2026-12-03, CC BY-SA 4.0)
 		assert_bool(t.contains(must)).override_failure_message("없음: " + must).is_true()
 	assert_int(t.count("공공누리 제1유형")).is_greater_equal(3)
 
@@ -69,7 +71,7 @@ func test_engine_notice_carries_every_third_party_license() -> void:
 
 func test_data_is_one_line_per_asset() -> void:
 	var d := CreditsData.load_default()
-	assert_int(d.required.size()).is_equal(4)
+	assert_int(d.required.size()).is_equal(6)
 	assert_int(d.licenses.size()).is_equal(1)
 	assert_bool(d.thanks.size() > 0).is_true()
 
