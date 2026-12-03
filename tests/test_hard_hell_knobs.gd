@@ -94,14 +94,14 @@ func test_shipped_defaults_are_off() -> void:
 				assert_int(t.min_level).override_failure_message(f).is_greater_equal(2)
 				continue
 			assert_bool(t.kind in [EnemyTraitData.Kind.SYNC, EnemyTraitData.Kind.KITE, EnemyTraitData.Kind.SURROUND]).override_failure_message(f).is_false()
-	for id: String in KITERS:  # 붙인 곳은 빠짐없이
-		var k := (load("res://data/enemies/%s.tres" % id) as EnemyData).active_traits(2, 1).filter(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.KITE)
-		assert_int(k.size()).override_failure_message(id).is_equal(1)
 		if d.boss_feel:
 			assert_object(d.boss_feel.smarts_follow_2).override_failure_message(f).is_null()
 			assert_bool(d.boss_feel.phase_mids_by_mode.is_empty()).override_failure_message(f).is_true()
 			if d.boss_feel.frenzy:
 				assert_bool(d.boss_feel.frenzy.mid_next_by_level.is_empty()).override_failure_message(f).is_true()
+	for id: String in KITERS:  # 붙인 곳은 빠짐없이
+		var k := (load("res://data/enemies/%s.tres" % id) as EnemyData).active_traits(2, 1).filter(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.KITE)
+		assert_int(k.size()).override_failure_message(id).is_equal(1)
 	for tname in ["hard_sync", "hard_kite", "hard_surround"]:
 		var t := load("res://data/enemies/traits/%s.tres" % tname) as EnemyTraitData
 		assert_int(t.min_level).is_equal(2)  # 붙이면 어려움부터

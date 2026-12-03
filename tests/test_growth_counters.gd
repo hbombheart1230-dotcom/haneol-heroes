@@ -151,3 +151,29 @@ func test_shipped_switches() -> void:
 		assert_int(on.size()).override_failure_message(id).is_equal(1)
 		assert_bool(d2.active_traits(1, 6).any(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.DASH_END)).override_failure_message(id).is_false()
 		assert_bool(d2.active_traits(0, 6).any(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.DASH_END)).override_failure_message(id).is_false()
+
+
+## 끝 자리 겨누기(사격)는 틱 밖에서 시작해도 대형 박자·시작 조건·동시 예고 상한을 지킨다 (검토 12-03).
+func test_dash_end_shot_respects_gates() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = p
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e := sp.spawn_at(load("res://data/enemies/archer.tres"), Vector2(0, -300))
+	assert_bool(GrowthCounters.shot_gates_open(e)).is_true()
+	EnemyAttack.active_windups = EnemyAttack.max_concurrent
+	assert_bool(GrowthCounters.shot_gates_open(e)).is_false()  # 동시 예고 상한
+	EnemyAttack.active_windups = 0
+	e.attack.start_check = func(_at: Vector2) -> bool: return false
+	assert_bool(GrowthCounters.shot_gates_open(e)).is_false()  # 대형·시작 조건이 막음
+	e.attack.start_check = Callable()
+	e.attack.hush_hold = func() -> bool: return true
+	assert_bool(GrowthCounters.shot_gates_open(e)).is_false()  # 우두머리 큰 한 방 숨죽임

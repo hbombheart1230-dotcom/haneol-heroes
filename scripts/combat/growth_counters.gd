@@ -30,6 +30,8 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			e.remove_meta(&"long_dash_seen")
 			if EnemyAttack.now_sec() - seen > LANDED_WINDOW:  # 바빴던 사이 내려앉은 건 늦게 치지 않는다
 				return
+			if e.attack.is_shoot() and not shot_gates_open(e):  # 끝 자리 겨누기도 대형 박자·시작 조건·우두머리 큰 한 방·동시 예고 상한은 지킨다 (검토 12-03)
+				return
 			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range, t.dash_end_shoot) and e.attack.begin_windup(e.global_position, p):
 				EnemyActions.on_windup(e)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
 		EnemyTraitData.Kind.GUARD_BREAK:
@@ -45,6 +47,12 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 static func want_dash_end(a: EnemyAttack, long_dash: bool, at: Vector2, end: Vector2, range_px: float, shoot: bool = false) -> bool:
 	return long_dash and a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 \
 		and (a.data.kind == EnemyAttackData.Kind.SLAM or (shoot and a.is_shoot())) and end.distance_to(at) <= range_px
+
+
+## 사격을 틱 밖에서 시작해도 되는지: 대형 구성원 아님(줄 박자대로), 시작 조건·북 박자·우두머리 큰 한 방 숨죽임이 막지 않음, 동시 예고 상한 아래.
+static func shot_gates_open(e: Enemy) -> bool:
+	var a := e.attack
+	return e.formation == null and EnemyAttack.active_windups < EnemyAttack.max_concurrent 		and (not a.start_check.is_valid() or bool(a.start_check.call(e.global_position))) 		and (not a.beat_hold.is_valid() or not bool(a.beat_hold.call())) 		and (not a.hush_hold.is_valid() or not bool(a.hush_hold.call()))
 
 
 ## 잔매로 바꿀 공격 (바꿀 것 없으면 null): 쉬는 중이고 이어치기 중이 아닐 때만, 고리가 있으면 jab, 없으면 원래 공격.
