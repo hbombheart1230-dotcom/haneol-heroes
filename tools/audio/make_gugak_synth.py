@@ -2,11 +2,11 @@
 
   python tools/audio/make_gugak_synth.py [종류 ...]   (종류를 주면 그것만, 예: gugak_bang)
 결과: assets/audio/sfx/
-  gugak_buk_<n>.ogg   북 (낮은 가죽 울림: 음높이가 떨어지는 사인 + 짧은 잡음 "둥")
-  gugak_jing_<n>.ogg  징 (비조화 배음, 느린 감쇠, 살짝 올라가는 "웅")
-  gugak_pyeon_<n>.ogg 편경 (돌 경쇠: 높은 비조화 배음, 맑게 짧게)
-  gugak_gaya_<n>.ogg  가야금 (카플러스-스트롱 뜯음 + 뒤에 농현 떨림)
-  gugak_bang_<n>.ogg  방울 (작은 놋방울 여러 개를 흔든 "찰랑": 높은 비조화 배음이 짧게 몇 번)
+  gugak_buk_<n>.wav   북 (낮은 가죽 울림: 음높이가 떨어지는 사인 + 짧은 잡음 "둥")
+  gugak_jing_<n>.wav  징 (비조화 배음, 느린 감쇠, 살짝 올라가는 "웅")
+  gugak_pyeon_<n>.wav 편경 (돌 경쇠: 높은 비조화 배음, 맑게 짧게)
+  gugak_gaya_<n>.wav  가야금 (카플러스-스트롱 뜯음 + 뒤에 농현 떨림)
+  gugak_bang_<n>.wav  방울 (작은 놋방울 여러 개를 흔든 "찰랑": 높은 비조화 배음이 짧게 몇 번)
 녹음된 국악기(공유마당 장구·꽹과리)는 tools/audio/cut_gugak.py. 이건 그 녹음이 없는 악기를 채우는 임시 소리다.
 """
 import os
@@ -120,8 +120,8 @@ def main() -> None:
         if only and kind not in only:
             continue
         for n, make in enumerate(makers, 1):
-            path = os.path.join(OUT, f"{kind}_{n}.ogg")
-            sf.write(path, finish(make(), GAIN[kind]), RATE, format="OGG", subtype="VORBIS")
+            path = os.path.join(OUT, f"{kind}_{n}.wav")
+            sf.write(path, finish(make(), GAIN[kind]), RATE, subtype="PCM_16")
             print(path)
 
 

@@ -1,0 +1,14 @@
+{
+"yi_dash": [["p20_voicebosch_effort/22._effort_grunt_male.wav", 0.0, 0.3, 1, 0.2], ["p20_voicebosch_effort/12._effort_grunt_male.wav", 0.0, 0.3, 2, 0.18], ["p20_voicebosch_effort/22._effort_grunt_male.wav", 0.0, 0.3, 2, 0.16]],
+"yi_finisher": [["p20_voicebosch_effort/30._effort_grunt_male.wav", 0.0, 0.45, 3, 0.3], ["p20_voicebosch_effort/23._effort_grunt_male.wav", 0.05, 0.6, 3, 0.3], ["p20_voicebosch_effort/19._effort_grunt_male.wav", 0.0, 0.93, 1, 0.3]],
+"yi_skill": [["p20_voicebosch_effort/18._effort_grunt_male.wav", 0.0, 0.86, 3, 0.35], ["p20_voicebosch_effort/23._effort_grunt_male.wav", 0.05, 0.6, 2, 0.35], ["p20_voicebosch_effort/15._effort_grunt_male.wav", 0.05, 1.14, 3, 0.35]],
+"gw_dash": [["p20_voicebosch_effort/01._effort_grunt_male.wav", 0.0, 0.3, 2, 0.18], ["p20_voicebosch_effort/09._effort_grunt_male.wav", 0.0, 0.3, 2, 0.18], ["p20_voicebosch_effort/21._effort_grunt_male.wav", 0.0, 0.32, 2, 0.18]],
+"gw_finisher": [["p20_voicebosch_effort/18._effort_grunt_male.wav", 0.0, 0.86, 0, 0.3], ["p20_voicebosch_effort/19._effort_grunt_male.wav", 0.0, 0.93, 0, 0.3], ["p20_voicebosch_effort/22._effort_grunt_male.wav", 0.0, 0.3, 1, 0.22]],
+"gw_skill": [["p20_voicebosch_effort/32._effort_grunt_male.wav", 0.0, 0.54, 2, 0.35], ["p20_voicebosch_effort/31._effort_grunt_male.wav", 0.0, 0.45, 2, 0.35], ["p20_voicebosch_effort/38._effort_grunt_male.wav", 0.0, 0.47, 2, 0.35]],
+"sj_dash": [["p20_voicebosch_effort/02._effort_grunt_male.wav", 0.0, 0.3, 3, 0.18], ["p20_voicebosch_effort/24._effort_grunt_male.wav", 0.0, 0.35, 0, 0.18], ["p20_voicebosch_effort/12._effort_grunt_male.wav", 0.0, 0.3, 3, 0.16]],
+"sj_finisher": [["p20_voicebosch_effort/30._effort_grunt_male.wav", 0.0, 0.45, 2, 0.28], ["p20_voicebosch_effort/13._effort_grunt_male.wav", 0.0, 0.63, 3, 0.28], ["p20_voicebosch_effort/16._effort_grunt_male.wav", 0.05, 0.62, 3, 0.28]],
+"sj_skill": [["p20_voicebosch_effort/21._effort_grunt_male.wav", 0.0, 0.32, 3, 0.3], ["p20_voicebosch_effort/26._effort_grunt_male.wav", 0.0, 0.59, 3, 0.3], ["p20_voicebosch_effort/27._effort_grunt_male.wav", 0.05, 0.74, 3, 0.3]],
+"sa_dash": [["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 33.9, 34.15, 1, 0.18], ["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 32.78, 33.0, 1, 0.16], ["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 35.33, 35.56, 1, 0.17]],
+"sa_finisher": [["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 29.42, 29.72, 1, 0.22], ["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 30.91, 31.19, 0, 0.22], ["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 31.53, 31.83, 1, 0.22]],
+"sa_skill": [["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 34.75, 35.02, 2, 0.22], ["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 35.91, 36.18, 1, 0.22], ["p23_female_gruntwork/FEMALE_Gruntwork_1.mp3", 36.62, 36.94, 1, 0.24]]
+}
