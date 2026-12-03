@@ -64,6 +64,7 @@ static func free_point(sp: EnemySpawner, p: Vector2) -> Variant:
 
 
 static func tick_all(sp: EnemySpawner, delta: float) -> void:
+	FormTally.tick_members(sp, delta)  # 탐침
 	for b: FormationBrain in sp.formations:
 		b.tick(delta)
 	sp.formations = sp.formations.filter(func(b: FormationBrain) -> bool: return not b.is_over())
