@@ -39,3 +39,22 @@ func test_hansan_volley_levels() -> void:
 	assert_bool(v2.chain_repeat).is_true()
 	assert_int(_volley(HANSAN, 1).shot_count).is_equal(3)  # 원본 그대로
 	assert_object(_volley(HANSAN, 1).follow_up).is_null()
+
+
+## 경복궁 여진 추장: 붙으면(250px 안) 물러나며 활 — 보통 한 발, 어려움 두 발(다시 겨눔), 지옥 단계는 두 발 + 사슬 끌기.
+func test_gyeong_kite_shot() -> void:
+	var g: EnemyData = load("res://data/enemies/jurchen_chieftain.tres")
+	assert_object(_volley(g, 0)).is_null()
+	for ph in 2:  # 2·3단계
+		var v := _volley(g, ph + 1)
+		assert_object(v).is_not_null()
+		assert_float(v.kite_while_aiming).is_greater(0.0)  # 겨누는 동안 물러남
+		assert_float(v.trigger_range).is_less_equal(260.0)  # 붙었을 때만
+		assert_object(v.follow_up).is_null()
+	assert_object(_volley(BossLevels.apply(g, 1), 1).follow_up).is_not_null()  # 어려움: 한 번 더
+	var hell: EnemyAttackData = null  # 지옥 단계 (15%, BossFeelData.extra_phase — 지옥에서만 붙음)
+	for a: EnemyAttackData in g.boss_feel.extra_phase.patterns:
+		if a.kind == EnemyAttackData.Kind.SHOOT:
+			hell = a
+	assert_int(hell.follow_up.kind).is_equal(EnemyAttackData.Kind.SHOOT)
+	assert_int(hell.follow_up.follow_up.kind).is_equal(EnemyAttackData.Kind.PULL)  # 물러난 끝에서 사슬 끌기
