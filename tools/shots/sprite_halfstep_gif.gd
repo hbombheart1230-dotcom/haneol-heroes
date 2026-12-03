@@ -78,6 +78,13 @@ func _run() -> void:
 				EnemySprite.tick(e, e.attack.is_busy())
 			else:
 				EnemySprite.update(e, e.attack.is_busy())
+		for n in root.get_children():  # 예고 줄 따위 따로 선 그림 층은 끈다 (몸 그림만 견준다)
+			if n is CanvasItem and not (n is Enemy or n is ColorRect or n is Label):
+				(n as CanvasItem).visible = false
+		for p in pairs:
+			for c in (p[0] as Enemy).get_children():
+				if c is CanvasItem and c != (p[0] as Enemy).sprite:
+					(c as CanvasItem).visible = false
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
