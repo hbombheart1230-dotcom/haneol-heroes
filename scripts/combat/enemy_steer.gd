@@ -26,7 +26,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		dir = e.brain.steer(dir, to_target.length())
 		speed_k = e.brain.speed_k
 		if e.brain.sweep_left <= 0.0 and Enemy.AI.stand_off_band > 0.0:
-			var stop: float = e.body_radius * e.size_mult + ((e.target as Player).body_radius if e.target is Player else 22.0) \
+			var stop: float = e.body_radius * e.size_mult + ((MetaRef.valid(e.target) as Player).body_radius if MetaRef.valid(e.target) is Player else 22.0) \
 				+ Enemy.AI.stand_off_margin + (e.data.reach_px if e.data else 0.0)
 			stop = maxf(stop, BossHush.keep_dist(e))  # 우두머리 큰 한 방 동안 멈춘 적: 닿지 않는 거리에서 기다림
 			dir = EnemyBrain.stand_off(dir, to_target.normalized(), to_target.length(), stop, Enemy.AI.stand_off_band)
@@ -74,8 +74,8 @@ static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:
 		from = [e.global_position, a.target_point]
 		e.set_meta(LEAP_FROM, from)
 	step = minf(step, maxf(ai.slam_leap_max_px - (from[0] as Vector2).distance_to(e.global_position), 0.0))  # 한 번 뛰기 합이 이만큼 (먼 내려치기는 거기서 휘두름)
-	var p := e.target as Node2D
-	if p and is_instance_valid(p):  # 뛰는 줄 위·곁의 영웅에게 keep 안으로 들어가지 않는다 (가운데 서 있어도 뚫고 지나가지 않게, 검토)
+	var p := MetaRef.valid(e.target) as Node2D
+	if p:  # 뛰는 줄 위·곁의 영웅에게 keep 안으로 들어가지 않는다 (가운데 서 있어도 뚫고 지나가지 않게, 검토)
 		var rel := p.global_position - e.global_position
 		var along := rel.dot(dir)
 		var side := absf(rel.cross(dir))

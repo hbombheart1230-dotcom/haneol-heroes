@@ -185,8 +185,8 @@ func _dist() -> float:
 
 
 func _player() -> Player:
-	var t: Node = boss.target if is_instance_valid(boss) else null
-	return t as Player if t is Player and is_instance_valid(t) else null
+	var t := MetaRef.valid(boss.target if is_instance_valid(boss) else null)
+	return t as Player
 
 
 ## 예고: 발밑에서 갈 끝까지 좁은 띠가 차오른다 (TelegraphPaint.band, 피해 돌진 띠보다 좁고 옅게).

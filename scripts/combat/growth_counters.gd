@@ -9,7 +9,7 @@ const LANDED_WINDOW := 0.3
 
 
 static func tick(e: Enemy, t: EnemyTraitData) -> void:
-	var p := e.target as Player
+	var p := MetaRef.valid(e.target) as Player
 	if e.attack == null or p == null or not is_instance_valid(p) or p.is_dead():
 		return
 	match t.kind:

@@ -168,11 +168,11 @@ func _ready() -> void:
 
 ## 근접 똑똑하게 (EnemyAIData ㉮㉯㉰): 난이도·남은 쿨다운·영웅 속도를 두뇌·공격에 알린다.
 func _melee_context() -> void:
-	var p := target as Player
+	var p := MetaRef.valid(target) as Player
 	if brain:
 		brain.level = difficulty_level
 		brain.ready_in = attack.cooldown_left() if attack else 0.0
-		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
+		brain.hero_vel = p.velocity if p else Vector2.ZERO
 	if attack:
 		attack.tell_level = difficulty_mode
 		var light := plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)  # 가벼운 근접 잡몹 (앞질러 조준·접근 중 공격 준비 대상)
@@ -264,7 +264,7 @@ func _physics_process(delta: float) -> void:
 	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
-		var r := attack.tick(delta, global_position, target as Player)
+		var r := attack.tick(delta, global_position, MetaRef.valid(target) as Player)
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark)
 		if r != EnemyAttack.Result.NONE:
