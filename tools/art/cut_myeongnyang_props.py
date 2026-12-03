@@ -8,6 +8,7 @@ import os
 from PIL import Image, ImageDraw, ImageFilter
 
 OUT = "assets/props/myeongnyang"
+MAP = "assets/concept/stages/maps/myeongnyang_%s.png"  # 다른 전장 도구가 OUT·MAP·PROPS를 바꿔 쓴다
 SIDE = 220  # 긴 변 (지도에 그려진 같은 물건과 화면 크기가 비슷하게)
 SS = 4  # 윤곽 부드럽게: 이 배로 키워 그린 뒤 줄인다
 IMPORT = ('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n'
@@ -37,7 +38,7 @@ PROPS = {
 
 def cut(name: str) -> tuple:
     stage, box, outline, hole = PROPS[name]
-    src = Image.open("assets/concept/stages/maps/myeongnyang_%s.png" % stage).convert("RGB").crop(box)
+    src = Image.open(MAP % stage).convert("RGB").crop(box)
     k = max(src.size) / 500.0 * SS
     mask = Image.new("L", (src.width * SS, src.height * SS), 0)
     draw = ImageDraw.Draw(mask)

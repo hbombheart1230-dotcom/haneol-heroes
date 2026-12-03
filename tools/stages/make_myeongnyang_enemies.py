@@ -24,6 +24,8 @@ ENEMIES = [
 # 구운 그림이 검게 뭉치는 적은 몸을 밝힌다 (게임 화면 확인 2026-12-04)
 BODY_LIFT = {"myeong_inferno": "0.14", "myeong_skull_ninja": "0.14"}
 BODY_CONTRAST = "1.4"  # 밝히기만 하면 뿌옇게 떠서 대비를 함께 올린다
+STAGE_NAME = "명량"  # 다른 전장 도구가 바꿔 쓴다 (make_noryang_enemies.py)
+TOOL = "tools/stages/make_myeongnyang_enemies.py"
 SHEET_LINE = r'(\[ext_resource type="Resource")(?: uid="uid://\w+")? path="res://assets/sprites/\w+/\w+\.tres" id="3_sheet"'
 
 
@@ -39,7 +41,7 @@ def make(new, base, name, model):
         text, n = re.subn(SHEET_LINE, lambda m: "%s %s" % (m.group(1), sheet), text)
         assert n == 1, base
         look = "그림은 받은 모델 %s을 구운 것 (tools/bake/jobs)" % model
-    note = "; 명량: 수치·동작은 %s 그대로, %s. tools/stages/make_myeongnyang_enemies.py\n" % (base, look)
+    note = "; %s: 수치·동작은 %s 그대로, %s. %s\n" % (STAGE_NAME, base, look, TOOL)
     text, n = re.subn(r'^display_name = ".*"$', lambda _m: note + 'display_name = "%s"' % name, text, flags=re.M)
     assert n == 1, base
     if new in BODY_LIFT:
@@ -50,7 +52,7 @@ def make(new, base, name, model):
     io.open("data/enemies/%s.tres" % new, "w", encoding="utf-8", newline="\n").write(text)
 
 
-if __name__ == "__main__":
+def main():
     force = "--force" in sys.argv[1:]
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
     unknown = set(only) - {row[0] for row in ENEMIES}
@@ -66,3 +68,7 @@ if __name__ == "__main__":
         make(*row)
         made += 1
     print("ok", made)
+
+
+if __name__ == "__main__":
+    main()

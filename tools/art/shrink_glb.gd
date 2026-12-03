@@ -4,19 +4,20 @@ extends SceneTree
 ##
 ## 쓰기: godot --headless --path . -s res://tools/art/shrink_glb.gd -- --in=<파일> --out=<파일> [--tris=60000] [--tex=1024]
 ##       [--cut=0.048]  (발밑 받침 떼기: 키의 이 비율보다 아래 면을 버림)
+##       [--grass=0.15] (받침 위 풀 떼기: 키의 이 비율보다 아래는 두 다리 둘레만 남김)
 
 
 func _initialize() -> void:
-	var opt := {"tris": "60000", "tex": "1024", "cut": "0"}
+	var opt := {"tris": "60000", "tex": "1024", "cut": "0", "grass": "0"}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		if kv.size() == 2:
 			opt[kv[0]] = kv[1]
-	var err := shrink(opt["in"], opt["out"], int(opt["tris"]), int(opt["tex"]), float(opt["cut"]))
+	var err := shrink(opt["in"], opt["out"], int(opt["tris"]), int(opt["tex"]), float(opt["cut"]), float(opt["grass"]))
 	quit(0 if err == OK else 1)
 
 
-func shrink(src: String, dst: String, tris: int, tex: int, cut: float) -> Error:
+func shrink(src: String, dst: String, tris: int, tex: int, cut: float, grass: float = 0.0) -> Error:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var err := doc.append_from_file(src, state)
@@ -33,7 +34,10 @@ func shrink(src: String, dst: String, tris: int, tex: int, cut: float) -> Error:
 	var arrays := mi.mesh.surface_get_arrays(0)
 	var before := (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 	var picked := _pick(arrays, tris)
-	arrays[Mesh.ARRAY_INDEX] = _cut_bottom(arrays[Mesh.ARRAY_VERTEX], picked, cut)
+	var kept := _cut_bottom(arrays[Mesh.ARRAY_VERTEX], picked, cut)
+	if grass > 0.0:
+		kept = _cut_around_legs(arrays[Mesh.ARRAY_VERTEX], kept, grass)
+	arrays[Mesh.ARRAY_INDEX] = kept
 	_compact(arrays)
 	var small := ArrayMesh.new()
 	small.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -66,6 +70,42 @@ func _cut_bottom(verts: PackedVector3Array, idx: PackedInt32Array, cut: float) -
 	for t in range(0, idx.size(), 3):
 		if (verts[idx[t]].y + verts[idx[t + 1]].y + verts[idx[t + 2]].y) / 3.0 >= line:
 			kept.append_array(idx.slice(t, t + 3))
+	return kept
+
+
+## 받침 위 풀 떼기: 낮은 곳(키의 under 비율 아래)은 두 다리 둘레만 남긴다 (색으로는 풀이 다 안 걸러진다).
+## 다리 자리 = 바로 위 띠(키의 4%)의 꼭짓점을 좌우 둘로 나눈 가운데. 발은 앞으로 뻗으므로 반지름은 키의 9%.
+func _cut_around_legs(verts: PackedVector3Array, idx: PackedInt32Array, under: float) -> PackedInt32Array:
+	var lo := INF
+	var hi := -INF
+	for v in verts:
+		lo = minf(lo, v.y)
+		hi = maxf(hi, v.y)
+	var line := lo + (hi - lo) * under
+	var shins: Array[Vector2] = []
+	var mid := 0.0
+	for v in verts:
+		if v.y >= line and v.y < line + (hi - lo) * 0.04:
+			shins.append(Vector2(v.x, v.z))
+			mid += v.x
+	if shins.is_empty():
+		return idx
+	mid /= shins.size()
+	var feet := [Vector2.ZERO, Vector2.ZERO]
+	var count := [0, 0]
+	for p in shins:
+		var side := 0 if p.x < mid else 1
+		feet[side] += p
+		count[side] += 1
+	for side in 2:
+		feet[side] /= maxi(count[side], 1)
+	var reach := (hi - lo) * 0.09
+	var kept := PackedInt32Array()
+	for i in range(0, idx.size(), 3):
+		var c := (verts[idx[i]] + verts[idx[i + 1]] + verts[idx[i + 2]]) / 3.0
+		var at := Vector2(c.x, c.z)
+		if c.y >= line or at.distance_to(feet[0]) <= reach or at.distance_to(feet[1]) <= reach:
+			kept.append_array(idx.slice(i, i + 3))
 	return kept
 
 
