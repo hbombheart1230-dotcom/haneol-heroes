@@ -61,7 +61,9 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 			state.shouted = true
 			BossChaseDash.interrupt(who)  # 부르는 외침: 따라붙는 내닫기는 그만둔다
 			_shout(ws, who)
-		CallQueue.of(sp).push(func() -> bool: return _spawn_now(sp, ws, caller, state))  # 대형은 한 순간 하나, 나머지는 줄 (CallQueue)
+		var q := CallQueue.of(sp)
+		var held := q.resting_for_formation()  # 대형 간격 때문에 밀린 묶음은 기다리는 사이 부른 이가 쓰러져도 선다 (수는 그대로)
+		q.push(func() -> bool: return _spawn_now(sp, ws, caller, state, held))  # 대형은 한 순간 하나, 나머지는 줄 (CallQueue)
 	elif left > 1:
 		sp.formation_counts["retry"] += 1
 		sp.get_tree().create_timer(ws.call_retry, false).timeout.connect(func() -> void: _try(sp, ws, caller, state, left - 1))
@@ -71,14 +73,14 @@ static func _try(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dic
 
 ## 줄 차례가 온 묶음: 부른 이·판·구역이 그대로면 세운다 (아니면 버림). 단계 전환 무적·처치 연출·강화 고르기 중이면
 ## 차례를 미룬다 (false, 줄 앞에 그대로 — Codex 2026-12-01). 반환: 끝났으면(섰거나 버림) true.
-static func _spawn_now(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dictionary) -> bool:
+static func _spawn_now(sp: EnemySpawner, ws: WaveSetData, caller: Callable, state: Dictionary, held: bool = false) -> bool:
 	if not is_instance_valid(sp) or not sp.is_inside_tree():
 		return true
 	var who: Enemy = caller.call()
-	if who == null or not sp.active or _player_down(sp) or sp.zone_gen != int(state.get("gen", sp.zone_gen)):
+	if (who == null and not held) or not sp.active or _player_down(sp) or sp.zone_gen != int(state.get("gen", sp.zone_gen)):
 		sp.formation_counts["dropped"] += 1
 		return true
-	if who.phase_invuln > 0.0 or sp.finale_playing() or _choosing(sp):
+	if (who != null and who.phase_invuln > 0.0) or sp.finale_playing() or _choosing(sp):
 		return false
 	var b := FormationSpawn.spawn(sp, ws.call_formation)
 	if b:
