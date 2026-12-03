@@ -56,6 +56,9 @@ static func busy(e: Enemy) -> Vector2:
 
 ## 내려치기 뛰어들기 (EnemyAIData.slam_leap): 남은 예고 동안 겨눈 원 가장자리(반지름 + gap)에 닿을 속도. 이미 그 안이면 서 있음.
 ## 영웅 지금 자리에서 slam_leap_keep 안으로는 안 들어간다 (영웅을 밀지 않게). 막히면 move_and_slide가 거기 세운다.
+const LEAP_FROM := &"slam_leap_from"
+
+
 static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:
 	var ai := Enemy.AI
 	var to := a.target_point - e.global_position
@@ -64,7 +67,11 @@ static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:
 	if d < 1.0 or step <= 0.0:
 		return Vector2.ZERO
 	var dir := to / d
-	step = minf(step, ai.slam_leap_max_px)  # 먼 데서 시작한 내려치기(딱정벌레 내닫기 끝 등)는 그만큼만 뛰고 거기서 휘두름
+	var from: Array = e.get_meta(LEAP_FROM, [])
+	if from.size() != 2 or from[1] != a.target_point:  # 이번 예고의 뛰기 시작 자리 (예고마다 겨눈 자리가 새로)
+		from = [e.global_position, a.target_point]
+		e.set_meta(LEAP_FROM, from)
+	step = minf(step, maxf(ai.slam_leap_max_px - (from[0] as Vector2).distance_to(e.global_position), 0.0))  # 한 번 뛰기 합이 이만큼 (먼 내려치기는 거기서 휘두름)
 	var p := e.target as Node2D
 	if p and is_instance_valid(p):  # 뛰는 줄 위·곁의 영웅에게 keep 안으로 들어가지 않는다 (가운데 서 있어도 뚫고 지나가지 않게, 검토)
 		var rel := p.global_position - e.global_position
