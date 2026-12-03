@@ -219,8 +219,10 @@ func _draw_record(f: Dictionary) -> void:
 	var c: Color = f["color"]
 	match f["kind"]:
 		"ring":  # 범위·예고: 붓으로 그린 고리 그림을 기술 색으로 (그림이 없으면 먹선)
-			var r := float(f["r"]) * (0.35 + 0.65 * k)
-			if not _tex_draw(feel.ring_art, f["pos"], r * 2.3, float(f.get("seed", 0.0)) + k, Color(c, 1.0 - k)):
+			var gk := k if feel.fx_ring_grow <= 0.0 else 1.0 - pow(1.0 - clampf(float(f["t"]) / feel.fx_ring_grow, 0.0, 1.0), 2.0)
+			var r := float(f["r"]) * (0.35 + 0.65 * gk)  # 처음 fx_ring_grow초에 다 퍼지고 그 자리에서 옅어짐
+			var art := feel.fx_ring_art if feel.fx_ring_art else feel.ring_art
+			if not _tex_draw(art, f["pos"], r * feel.fx_ring_size, float(f.get("seed", 0.0)) + k, Color(c, 1.0 - k)):
 				Ink.ring(self, f["pos"], r, 16.0 * (1.0 - k) + 3.0, Color(c.darkened(0.35), (1.0 - k) * 0.85))
 		"slash":  # 붓 획 검기
 			var a2: Vector2 = f["a"]
