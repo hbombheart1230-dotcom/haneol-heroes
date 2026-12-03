@@ -9,6 +9,9 @@ extends Resource
 @export var core_radius: PackedFloat32Array = PackedFloat32Array([34.0, 44.0, 60.0])
 ## 영웅색 고리 반지름 = 심 × 이 값, 두께.
 @export var ring_mult: float = 1.9
+## 붓 고리 먹 테·영웅색 진하기 (거친 원상의 끊김이 보이게; 예전 0.5·0.75는 옅어 매끈한 원처럼 읽힘, 그림 검사 2026-12-03).
+@export_range(0.0, 1.0) var ring_ink_alpha: float = 0.75
+@export_range(0.0, 1.0) var ring_color_alpha: float = 0.9
 @export var ring_width: float = 5.0
 ## 튐 줄기 수·길이·두께 (먹 외곽선은 두께 + outline).
 @export var streak_count: PackedInt32Array = PackedInt32Array([3, 3, 9])
