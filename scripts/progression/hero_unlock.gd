@@ -145,4 +145,9 @@ static func _stage_title(hero: HeroData, id: StringName, stages: Array) -> Strin
 	for st in stages:
 		if st is StageTheme and (st as StageTheme).id == id and (st as StageTheme).title != "":
 			return (st as StageTheme).title
+	var path := "res://data/stages/%s.tres" % id  # 무대 목록을 안 받았으면 (도구·시험) 파일에서
+	if ResourceLoader.exists(path):
+		var t := load(path) as StageTheme
+		if t and t.title != "":
+			return t.title
 	return String(id)

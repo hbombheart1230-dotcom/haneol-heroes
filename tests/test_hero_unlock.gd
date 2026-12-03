@@ -91,6 +91,7 @@ func test_lock_lines_use_previous_hero_and_first_stage() -> void:
 	assert_bool(String(l["shin_saimdang"]).begins_with("광개토로 ")).is_true()
 	assert_bool(String(l["sejong"]).begins_with("사임당으로 ")).is_true()
 	assert_bool(l.has("yi_sun_sin")).is_false()
+	assert_str(String(HeroUnlock.locks(heroes, [])["gwanggaeto"])).is_equal("순신으로 한산도를 깨면 열립니다")  # 무대 목록 없이도 이름
 
 
 func test_josa() -> void:
