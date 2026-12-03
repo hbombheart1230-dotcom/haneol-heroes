@@ -61,7 +61,10 @@ static func call_once(_boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
 	var live_form := sp.formations.any(func(b: FormationBrain) -> bool: return not b.is_over())
 	if not forms.is_empty() and not live_form and sp.rng.randf() < d.formation_chance:
 		var f: FormationData = forms[sp.rng.randi() % forms.size()]
-		return f.count if FormationSpawn.spawn(sp, f) else 0
+		if FormationSpawn.spawn(sp, f) == null:
+			return 0
+		CallQueue.of(sp).formation_stood()
+		return f.count
 	if trash.is_empty() or sp.target == null:
 		return 0
 	var n := sp.rng.randi_range(d.swarm_min, d.swarm_max)
