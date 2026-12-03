@@ -89,8 +89,6 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.obstacles = obstacles
 		hazards.level = level  # 지옥 장치 박자 (게임 StageApply._wire_hazards의 hz.level, 시뮬 점검 2026-12-02: 전엔 늘 0)
 		hazards.setup(st.hazards)
-	if use_zones:
-		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset)
 	jar_healed = 0
 	if use_jars and st.breakable:
 		jars = BreakableField.new()
@@ -102,6 +100,8 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		jars.potion_taken.connect(func(_p: Vector2, healed: int) -> void: jar_healed += healed)
 		var rect := Arena.new().rect if not st.background_rect.has_area() else st.background_rect
 		jars.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)  # 게임: arena.rect.grow(-max(prop_inset, 160))
+	if use_zones:
+		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset, 물건은 그 앞에 무대 걸을 곳으로 놓고 첫 구역에서 refit — 게임 순서)
 	if grow:
 		growth = RunGrowth.new()
 		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)

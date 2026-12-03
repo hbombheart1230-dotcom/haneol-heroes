@@ -86,6 +86,8 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	sp.boss_point = z.boss_at if z.has_boss_at else Vector2.INF
 	if sim.obstacles:
 		sim.obstacles.build((st.map_blockers if z.background_path == "" else z.blockers).duplicate())
+	if sim.jars:  # 깨는 물건·탕약을 새 구역 걸을 수 있는 곳으로 (게임 ZoneHop._apply → BreakableField.refit)
+		sim.jars.refit()
 	if clear_shots:  # 게임 ZoneHop._apply처럼 아래 전체(재귀): 적 화살은 생성기 밑에 붙는다 (enemy_actions.gd)
 		for n in sim.suite.find_children("*", "Node2D", true, false):
 			if n is Projectile or n is EnemyArrow:

@@ -83,3 +83,20 @@ func test_all_stage_zones_drop_reachable() -> void:
 					.is_less(d.pickup_radius)
 			field.potions.clear()
 			field.setup(d, st.background_rect.grow(-maxf(st.prop_inset, 160.0)), st.seed + zi + 1)
+
+
+## 막는 것(Obstacles 원) 안의 물건: 구역을 넘으면 다시 놓고, 거기서 떨어진 탕약은 원 밖으로.
+func test_obstacles_push_out() -> void:
+	var ob: Obstacles = auto_free(Obstacles.new())
+	add_child(ob)
+	ob.build(PackedVector3Array([Vector3(0, 0, 150)]))
+	field.obstacles = ob
+	player.walk_area = PackedVector2Array([Vector2(-600, -600), Vector2(600, -600), Vector2(600, 600), Vector2(-600, 600)])
+	field.setup(_data(), Rect2(-600, -600, 1200, 1200), 4)
+	field.jars.append(Vector2(30, 40))  # 원 안 (새 구역에서 막는 것이 된 자리)
+	field.break_at(field.jars.size() - 1)
+	assert_bool(ob.blocks(field.potions[-1].pos)).is_false()
+	field.jars.append(Vector2(-20, 10))
+	field.refit()
+	for p in field.jars:
+		assert_bool(ob.blocks(p, field.data.radius)).override_failure_message(str(p)).is_false()
