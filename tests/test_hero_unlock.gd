@@ -168,6 +168,29 @@ func test_reveal_once_and_blocks_picking_meanwhile() -> void:
 	assert_str(String(HeroUnlock.pending_reveal(heroes))).is_equal("")
 
 
+## 넷째(세종)가 열리면 규칙이 닫히지만 연출은 한 번 남는다 (독립 검토).
+func test_last_hero_reveal_survives_rule_closing() -> void:
+	GameSettings.hero_unlock_pending = ""
+	for id in ["yi_sun_sin", "gwanggaeto"]:
+		_win_first(id)
+	GameSettings.hero_unlock_seen = PackedStringArray(["gwanggaeto", "shin_saimdang"])
+	var before := HeroUnlock.open_ids(heroes)
+	_win_first("shin_saimdang")
+	var called := HeroUnlock.after_record(before, heroes)
+	assert_str(String(called.id)).is_equal("sejong")
+	assert_bool(GameSettings.heroes_all_open).is_true()
+	assert_str(String(HeroUnlock.pending_reveal(heroes))).is_equal("sejong")
+	GameSettings.hero_unlock_seen.append("sejong")
+	assert_str(String(HeroUnlock.pending_reveal(heroes))).is_equal("")
+	GameSettings.hero_unlock_pending = ""
+
+
+func test_old_all_open_save_gets_no_reveal() -> void:
+	GameSettings.heroes_all_open = true
+	GameSettings.hero_unlock_pending = ""
+	assert_str(String(HeroUnlock.pending_reveal(heroes))).is_equal("")
+
+
 func test_expedition_list_drops_locked_heroes() -> void:
 	var open := HeroUnlock.open_heroes(heroes)
 	assert_int(open.size()).is_equal(1)

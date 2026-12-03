@@ -102,6 +102,8 @@ static func after_record(before: PackedStringArray, heroes: Array) -> HeroData:
 		all = all and open
 		if open and not before.has(String(hd.id)) and fresh == null:
 			fresh = hd
+	if fresh:
+		GameSettings.hero_unlock_pending = String(fresh.id)  # 규칙이 아래에서 닫혀도 고르기 화면 연출은 한 번 (검토: 넷째 세종)
 	if all:
 		GameSettings.heroes_all_open = true
 	return fresh
@@ -116,7 +118,10 @@ static func call_line(hero: HeroData) -> String:
 
 ## 영웅 고르기에서 열림 연출을 아직 안 본, 열린 영웅 (순서 첫 영웅은 빼고). 없으면 &"".
 static func pending_reveal(heroes: Array) -> StringName:
-	if not enforcing():
+	var p := GameSettings.hero_unlock_pending
+	if p != "" and not GameSettings.hero_unlock_seen.has(p) and _by_id(heroes, StringName(p)) != null:
+		return StringName(p)
+	if not enforcing():  # 다 연 옛 저장은 연출 없음 (본 기록이 비어 있어도)
 		return &""
 	var order := rules().order
 	for i in range(1, order.size()):

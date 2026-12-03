@@ -51,6 +51,7 @@ func next() -> void:
 		main.hero_select.open(main.heroes, HeroUnlock.locks(main.heroes, main.stages), reveal)
 		if reveal != &"":
 			GameSettings.hero_unlock_seen.append(String(reveal))
+			GameSettings.hero_unlock_pending = ""
 			GameSettings.save_settings()
 	elif main.story_intro and pending_hero_story():
 		hero_story_pending = false

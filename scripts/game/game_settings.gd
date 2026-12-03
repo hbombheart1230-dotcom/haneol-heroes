@@ -102,6 +102,8 @@ static var level_cleared: Dictionary = {}
 static var heroes_all_open: bool = true
 ## 영웅 고르기에서 열림 연출(실루엣 → 색)을 본 영웅 id들.
 static var hero_unlock_seen: PackedStringArray = PackedStringArray()
+## 판에서 막 열려 영웅 고르기에서 아직 연출을 안 한 영웅 id (넷째 영웅이 열리면 규칙이 닫혀도 연출은 남게). 비면 없음.
+static var hero_unlock_pending: String = ""
 
 
 ## 판 중 "전장 나가기"·결과 "전장 목록": 판을 버리고 그 영웅의 전장 목록으로 (첫 화면·영웅 고르기는 건너뜀).
@@ -182,6 +184,7 @@ static func load_settings(path: String = "") -> void:
 	stage_records = cfg.get_value("game", "stage_records", stage_records)
 	heroes_all_open = bool(cfg.get_value("game", "heroes_all_open", String(cfg.get_value("game", "hero_id", "")) != ""))
 	hero_unlock_seen = PackedStringArray(cfg.get_value("game", "hero_unlock_seen", hero_unlock_seen))
+	hero_unlock_pending = String(cfg.get_value("game", "hero_unlock_pending", ""))
 
 
 static func tutorial_seen(hero: StringName) -> bool:
@@ -242,6 +245,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "stage_records", stage_records)
 	cfg.set_value("game", "heroes_all_open", heroes_all_open)
 	cfg.set_value("game", "hero_unlock_seen", hero_unlock_seen)
+	cfg.set_value("game", "hero_unlock_pending", hero_unlock_pending)
 	return cfg.save(path)
 
 
