@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="Back"]
+script = ExtResource("1_atk")
+kind = 3
+anim = &"attack"
+trigger_range = 200.0
+windup = 0.85
+radius = 200.0
+angle_degrees = 120.0
+damage = 15
+cooldown = 3.2
+recovery = 0.6
+bypass_cap = true
+
+[resource]
+script = ExtResource("1_atk")
+kind = 3
+anim = &"attack"
+trigger_range = 200.0
+windup = 0.85
+radius = 200.0
+angle_degrees = 120.0
+damage = 15
+cooldown = 3.2
+recovery = 0.35
+bypass_cap = true
+follow_up = SubResource("Back")
+follow_gap = 0.35
+draw_name = "불 베기 되돌이"
+draw_tags = PackedStringArray("combo")

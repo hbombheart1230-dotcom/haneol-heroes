@@ -85,6 +85,8 @@ var mid_traits: MidBossTraits
 ## 판의 난이도 단계 (StageApply가 넣는다): 나오는 적에게 넘겨 성질을 가른다. 0 = 보통.
 ## 고른 난이도 (0 보통·1 어려움·2 지옥): 지옥 전용 성질만 본다 (EnemyTraitData.hell_only).
 var difficulty_mode: int = 0
+## 판 씨앗 (BossDraw.seed_of, StageApply가 넣는다): 중간 우두머리 뽑기 묶음(boss_feel.draw_pool)도 우두머리처럼 판마다 고정.
+var draw_seed: int = 0
 var difficulty_level: int = 0:
 	set(v):
 		difficulty_level = v
@@ -155,6 +157,8 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null) -> Enemy:
 	var ed := d if d else elite_data
 	var traits: Array[MidBossTraitData] = []  # 어려움 이상: 중간 우두머리 성질 (MidBossTraits, 보통은 없음)
 	if ed and ed.boss_feel:  # 중간 보스: 변종 없이, 박자·연출 (BossStaging)
+		if ed.boss_feel.draw_pool and not ed.is_boss:  # 어려움부터 뽑기 기술 (보통은 그대로, 명량 중간 셋 — myeongnyang_mid_moves.md §3)
+			ed = BossDraw.apply(ed, draw_seed ^ hash(String(ed.id)), -1, difficulty_level, difficulty_mode)
 		if mid_traits:
 			traits = mid_traits.pick_for(ed)
 		var m := spawn_at(MidBossTraits.apply(ed, traits), at)

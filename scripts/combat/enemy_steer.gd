@@ -29,6 +29,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 			var stop: float = e.body_radius * e.size_mult + ((e.target as Player).body_radius if e.target is Player else 22.0) \
 				+ Enemy.AI.stand_off_margin + (e.data.reach_px if e.data else 0.0)
 			stop = maxf(stop, BossHush.keep_dist(e))  # 우두머리 큰 한 방 동안 멈춘 적: 닿지 않는 거리에서 기다림
+			stop = maxf(stop, outside_reach(e))  # 손 밖에서 드나들기 (명량 화염 무사)
 			dir = EnemyBrain.stand_off(dir, to_target.normalized(), to_target.length(), stop, Enemy.AI.stand_off_band)
 	var push := Vector2.ZERO
 	for n in neighbors:
@@ -42,6 +43,14 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		if d > 0.001 and d < e.separation_radius:
 			push += off / d * (1.0 - d / e.separation_radius)
 	return (dir + push * e.separation_strength).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k
+
+
+## 손 밖에서 드나들기: 쉬는 동안 머물 거리 (영웅 중심에서). 꺼져 있거나 공격이 곧이면 0.
+static func outside_reach(e: Enemy) -> float:
+	var beh := e.brain.beh if e.brain else null
+	if beh == null or beh.keep_outside_reach <= 0.0 or e.brain.ready_in <= beh.keep_outside_lead or not (e.target is Player):
+		return 0.0
+	return PlayerReach.now(e.target as Player) + e.body_radius * e.size_mult + beh.keep_outside_reach
 
 
 ## 공격 중 움직임 (물러나며 쏘기만, 나머지는 제자리).

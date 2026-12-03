@@ -10,3 +10,13 @@ extends Resource
 @export var field_slow_mult: float = 1.0
 ## 장판 그림 (먹물 둥근 얼룩) 진하기. 화면을 가리지 않게 옅게.
 @export var field_alpha: float = 0.22
+@export_group("되밀려 오기 (PushReturn)")
+## 켜면 둘레 안 졸병이 영웅에게 크게 밀렸다가 멈추면 그때 영웅 자리로 제 공격을 한 번 건다 (명량 삿갓 낭인 "물살 타라" —
+## 밀침에 맞서는 적, myeongnyang_mid_moves.md). 정예·우두머리는 안 한다.
+@export var push_return: bool = false
+## 이 빠르기(px/s, 밀린 순간 넉백) 이상 밀린 것만 (평타 작은 밀림은 빼고 해룡참 420·반격 520 같은 큰 밀침).
+@export var push_return_min_speed: float = 300.0
+## 한 번에 되돌아오는 졸병 수 상한, 같은 졸병이 다시 하기까지(초), 되돌아오는 공격의 예고 최소(초).
+@export var push_return_cap: int = 2
+@export var push_return_cooldown: float = 3.0
+@export var push_return_windup: float = 0.8

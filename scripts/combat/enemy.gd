@@ -117,6 +117,7 @@ func _seed_id() -> int:
 func apply_knockback(impulse: Vector2) -> void:
 	knockback += impulse * (react.knock_mult if react else 1.0) * (data.knockback_scale if data else 1.0) * (poise.knockback_mult() if poise else 1.0) \
 		* (data.hit_weight.knockback_mult if data and data.hit_weight else 1.0)
+	PushReturn.note(self)  # 크게 밀렸으면 적어 둔다 (명량 삿갓 낭인 '되밀려 오기')
 
 
 ## 밀쳐내기 (영웅 숨 돌릴 틈): 넉백 + 잡몹은 잠깐 경직 (쫓아오며 넉백을 지우지 않게).

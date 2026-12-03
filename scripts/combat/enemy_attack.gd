@@ -138,6 +138,13 @@ func hurry(wait: float) -> void:
 		_cooldown = wait
 
 
+## 지금 예고를 적어도 min_s초로 늘린다 (되밀려 오기 PushReturn: 졸병 찌르기도 중간 우두머리 규칙 0.8초 이상).
+func stretch_windup(min_s: float) -> void:
+	if state == State.WINDUP and _timer < min_s:
+		_windup_total += min_s - _timer
+		_timer = min_s
+
+
 ## 다음 공격까지 남은 대기(쿨다운·멈춤) 초.
 func cooldown_left() -> float:
 	return maxf(_cooldown, hold_left)

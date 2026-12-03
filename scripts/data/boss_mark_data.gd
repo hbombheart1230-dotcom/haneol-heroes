@@ -5,8 +5,9 @@ extends Resource
 
 enum Shape { CIRCLE, BAND }
 ## 표시를 놓는 법: AROUND = 예고 자리 둘레 고리에 count개 (첫 각도는 씨앗), ACROSS = 예고 자리를 지나 보스→영웅에 가로인 띠,
+## STUCK = 그 적이 꽂아 둔 칼 자리마다 (StuckBlade, 명량 쌍칼 무사 — 꽂힌 게 없으면 아무 표시도 없다).
 ## FLANKS = 줄 공격(돌진·찌르기) 양옆에 줄과 나란한 띠 둘 (빠질 길 막기, 사용자 결정 2026-12-01): 남은 길은 줄을 따라 앞뒤·몸 뚫기.
-enum Place { AROUND, ACROSS, FLANKS }
+enum Place { AROUND, ACROSS, FLANKS, STUCK }
 
 @export var shape: Shape = Shape.CIRCLE
 @export var place: Place = Place.AROUND

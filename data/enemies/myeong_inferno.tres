@@ -9,6 +9,13 @@
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
+[ext_resource type="Resource" path="res://data/enemies/draw/myeong_inferno_pool.tres" id="draw_pool"]
+
+[sub_resource type="Resource" id="Beh_outside"]
+script = ExtResource("beh_script")
+keep_outside_reach = 40.0
+keep_outside_lead = 0.3
 
 [sub_resource type="Resource" id="El_charge_follow"]
 script = ExtResource("2_attack")
@@ -106,6 +113,7 @@ finale_flash_alpha = 0.35
 finale_flash_time = 0.8
 finale_subtitle = "정예 격파"
 chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
@@ -121,6 +129,7 @@ color = Color(0.45, 0.28, 0.6, 1)
 patterns = Array[ExtResource("2_attack")]([SubResource("El_slam"), SubResource("El_charge")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_summon"), SubResource("Phase_rage")])
 boss_feel = SubResource("Mid_feel")
+behaviour = SubResource("Beh_outside")
 boss_hp_by_hero = {
 "gwanggaeto": 0.8,
 "shin_saimdang": 1.1,

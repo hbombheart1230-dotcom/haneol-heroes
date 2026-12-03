@@ -121,6 +121,8 @@ static func fire_arrow(e: Enemy) -> void:
 	a.shooter = e
 	a.volley_key = VolleyBeat.key_for(e)
 	a.visual_scale = e.data.shot_scale if e.data else 1.0
+	if d.stick_on_miss and e.target is Player:  # 쏠 때 영웅 자리에서 꽂힌다
+		a.stick_at = tip.distance_to((e.target as Player).global_position)
 	e.get_parent().add_child(a)
 	if d.fire_vfx:
 		Feedback.vfx_burst(d.fire_vfx, tip, e.attack.aim_dir)

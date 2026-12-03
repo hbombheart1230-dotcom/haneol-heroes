@@ -18,6 +18,12 @@ enum Style { CHASE, HOP, AMBUSH }
 ## 한산 철포 대장 '북 박자 3연발 + 자리 옮기기' (build/plan/boss_identity_options.md).
 @export var shift_after_volley: float = 0.0
 
+@export_group("손 밖에서 드나들기")
+## 0보다 크면 공격이 쉬는 동안(다음 공격까지 keep_outside_lead초 넘게 남음) 영웅의 지금 손 닿는 거리(PlayerReach) + 이만큼(px)
+## 바깥에 머문다. 공격이 준비되면 보통처럼 다가와 친다. 명량 화염 무사 — 범위 성장에 맞서는 적 (myeongnyang_mid_moves.md).
+@export var keep_outside_reach: float = 0.0
+@export var keep_outside_lead: float = 0.3
+
 @export_group("방패 (정면 막기)")
 ## 0보다 크면 플레이어가 이 각도(도) 앞쪽에 있을 때 받는 피해를 front_guard_mult배로 (왜군 방패 무사).
 @export var front_guard_deg: float = 0.0
