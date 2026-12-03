@@ -45,6 +45,8 @@
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/stages/zones/chochungdo_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/stages/occluders/chochungdo.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/chochungdo.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/vfx/step/chochung_step_fx.tres" id="step_fx"]
 
 [sub_resource type="Resource" id="Wave_1"]
@@ -132,7 +134,7 @@ waves = 2
 exit_dir = Vector2(1, 0)
 entry = Vector2(-769, 700)
 prompt = "양귀비 꽃밭으로 내닫기"
-exits = PackedVector2Array(872, 1143, 872, 724)
+exits = PackedVector2Array(872, 930, 872, 724)
 
 [sub_resource type="Resource" id="Zone_poppy"]
 script = ExtResource("z_script")
@@ -210,6 +212,8 @@ background_path = "res://assets/backgrounds/chochungdo.png"
 background_rect = Rect2(-933, -1400, 1867, 2800)
 prop_inset = 300.0
 walk_area = PackedVector2Array(-870, -1370, 870, -1370, 870, 1370, -870, 1370)
-map_blockers = PackedVector3Array(-732, -1035, 201, -386, -990, 100, 671, -1035, 201, 817, -762, 128, -769, -306, 164, -824, -51, 128, 708, -270, 201, 817, 86, 109, -742, 888, 191, -477, 1025, 128, 653, 970, 146, 836, 1153, 146, 635, 1298, 109, -824, 1153, 109)
+map_blockers = PackedVector3Array(-714, -760, 55, -386, -990, 95, 915, -770, 160, -915, -65, 160, 610, 60, 40, 915, 75, 155, -742, 888, 165, -470, 1070, 40, -915, 1160, 110, 915, 1150, 170, 635, 1420, 170)
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("screen_cockscomb", "screen_cucumber", "screen_eggplant", "screen_poppy", "screen_watermelon", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")
