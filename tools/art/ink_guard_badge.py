@@ -2,12 +2,13 @@
 금테 안쪽 원판만 칠한다 (원판 = "가장자리 바로 안은 진홍, 바로 밖은 금색"인 원을 찾아서).
 """
 import io
+import os
 import subprocess
 
 import numpy as np
 from PIL import Image
 
-ROOT = r"C:\Haneol-Heroes\.claude\worktrees\tipsize"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 INK = np.array([34, 27, 22], float)
 CREAM = np.array([255, 240, 220], float)
 ANG = np.linspace(0, 2 * np.pi, 180, endpoint=False)
