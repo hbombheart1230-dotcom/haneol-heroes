@@ -17,7 +17,6 @@ const CHECKED := [
 	["scripts/fx/frenzy_freeze.gd", "(p[0] as Node)", 1],
 	["scripts/heroes/shin_saimdang/critter_skill.gd", "(mine[i] as SummonCritter)", 1],
 	["scripts/ui/hud.gd", "bosses[0] as Enemy", 1],
-	["scripts/world/zone_hop.gd", "main.get(\"player\") as Player", 1],
 ]
 
 

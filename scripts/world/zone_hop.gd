@@ -309,4 +309,4 @@ func _freeze_input(on: bool) -> void:
 
 
 func _player() -> Player:
-	return main.get("player") as Player if main else null
+	return MetaRef.valid(main.get("player") if main else null) as Player
