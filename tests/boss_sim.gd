@@ -103,6 +103,7 @@ static func reset_globals() -> void:
 	SimDodge._seen_at.clear()  # 눈 기록 (판마다 새로)
 	SimDodge._shown_at.clear()
 	EnemyAttack.active_windups = 0
+	WindupReserve.clear()
 	EnemyAttack.clock = Callable()
 	GameTime.clock = Callable()
 	DashStyleRunner.clock = Callable()
