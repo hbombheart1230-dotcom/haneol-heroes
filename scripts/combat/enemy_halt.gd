@@ -61,4 +61,5 @@ static func drift(e: Enemy, delta: float) -> void:
 	e._flash = maxf(e._flash - delta, 0.0)
 	if e.sprite:
 		EnemySprite.update(e, false)
+		e.sprite_lively = true  # 풀린 첫 걸음에 공격 자세로 바로 돌아가게
 	e.queue_redraw()

@@ -36,6 +36,8 @@ var wave_number: int = 0
 @onready var health: Health = $Health
 
 var _flash: float = 0.0
+var sprite_lively: bool = true  # 처음 걸음은 늘 고른다. 지난 걸음에 그림을 매 걸음 골라야 했나 (EnemySprite.tick)
+var sprite_state: int = 0  # 그림을 마지막으로 고른 때의 공격 상태
 ## 구워진 스프라이트 (data.sprite_sheet가 있을 때).
 var sprite: AnimatedSprite2D
 ## 예고 공격 (data.attack이 있을 때만).
@@ -282,7 +284,7 @@ func _physics_process(delta: float) -> void:
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:
-		EnemySprite.update(self, busy)
+		EnemySprite.tick(self, busy)
 	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * delta + 1.0)
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
