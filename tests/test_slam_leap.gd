@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 맞는 순간 몸이 원 가장자리에 온다. 숫자(피해·반지름·예고)는 그대로, 영웅을 밀지 않음, 정예·우두머리는 그대로.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const SOLDIER := "res://data/enemies/waegun_soldier.tres"
+const SOLDIER := "res://data/enemies/jurchen_soldier.tres"  # 땅 내려치기 졸병 (왜군 졸병은 찌르기)
 const MOUSE := "res://data/enemies/cc_mouse.tres"
 const DT := 1.0 / 60.0
 
@@ -37,6 +37,8 @@ func _grunt(path: String, at: Vector2) -> Enemy:
 	var e := sp.spawn_at(load(path) as EnemyData, at)
 	e.set_physics_process(false)
 	e.global_position = at
+	if e.has_meta(SpawnEntry.RISE_META):
+		e.remove_meta(SpawnEntry.RISE_META)  # 솟아오르기 없이 바로 (시험)
 	return e
 
 
@@ -72,8 +74,11 @@ func test_lands_at_circle_edge() -> void:
 func test_does_not_crowd_hero() -> void:
 	player.global_position = Vector2.ZERO
 	var e := _grunt(SOLDIER, Vector2(0, -165))
-	for i in 3:
+	for i in 180:  # 첫 쿨타임이 지나 예고를 시작할 때까지
 		e._physics_process(DT)
+		e.global_position = Vector2(0, -165)
+		if e.attack.state == EnemyAttack.State.WINDUP:
+			break
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
 	player.global_position = Vector2(0, -110)  # 영웅이 원 가장자리 쪽으로 걸어 나옴
 	var r := _until_strike(e)
