@@ -22,6 +22,7 @@ var _press_index := -1
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(SealChoice.BATTLE_TEXT)  # 패 고르기 화면 동안 숨김 (패와 "고르세요" 글이 띠를 덮었다)
 	hide()
 
 
