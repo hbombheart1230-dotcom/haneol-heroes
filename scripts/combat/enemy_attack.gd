@@ -244,7 +244,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
 					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
-					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
+					and (data.bypass_cap or data.volley or active_windups + WindupReserve.slots() < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
 					and (_chained or not hush_hold.is_valid() or not bool(hush_hold.call())) 					and (_chained or not big_defer.is_valid() or not bool(big_defer.call())):
 				begin_windup(self_pos, player)
 		State.WINDUP:

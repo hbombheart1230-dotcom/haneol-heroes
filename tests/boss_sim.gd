@@ -101,6 +101,7 @@ func _init(p_suite: Node) -> void:
 ## 전역 상태 비우기 (판 앞뒤, after_test).
 static func reset_globals() -> void:
 	EnemyAttack.active_windups = 0
+	WindupReserve.clear()
 	EnemyAttack.clock = Callable()
 	GameTime.clock = Callable()
 	DashStyleRunner.clock = Callable()
