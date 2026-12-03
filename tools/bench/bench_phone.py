@@ -24,6 +24,7 @@ BENCH_PKG = "com.haneol.heroes.bench"
 GAME_PKG = "com.haneol.heroes"
 APK = ROOT / "build" / "bench" / "hh-bench.apk"
 COLS = "t_s ms wave boss alive spawned died draws fx impacts kill_fx node_add node_del physics_steps time_scale choosing paused".split()
+EXTRA = ("_frames.csv", "_split.csv", "_drawby.csv")  # 판 기록이 아닌 덧붙임 파일
 LOAD_S = 2.0  # 판 시작 뒤 이 안의 느린 프레임은 '판 시작'으로 따로 센다
 
 
@@ -159,7 +160,7 @@ def run(a) -> None:
     (out / "logcat.txt").write_text(log, encoding="utf-8")
     names = pull(adb, BENCH_PKG, "files/bench", out)
     adb.run("shell", "am", "force-stop", BENCH_PKG, check=False)
-    names = [x for x in names if not x.endswith("_frames.csv")]
+    names = [x for x in names if not x.endswith(EXTRA)]
     print(f"{len(names)}/{total}판 꺼냄 → {out}")
     report_dir(out, out / "report.md")
 
@@ -244,7 +245,7 @@ def report(logs: dict, heat: list) -> str:
 
 
 def report_dir(folder: Path, md: Path) -> None:
-    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv")) if p.name != "heat.csv" and not p.name.endswith("_frames.csv")}
+    logs = {p.name: parse_log(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.csv")) if p.name != "heat.csv" and not p.name.endswith(EXTRA)}
     text = report(logs, read_heat(folder / "heat.csv"))
     md.parent.mkdir(parents=True, exist_ok=True)
     md.write_text(text, encoding="utf-8")

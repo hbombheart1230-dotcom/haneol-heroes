@@ -7,6 +7,7 @@ extends RefCounted
 const COLS := "t_s,ms,wave,boss,alive,spawned,died,draws,skill,since_skill,hop,time_scale"
 
 var rows := PackedStringArray()
+var split: BenchSplit  # 시간 나눠 재기
 var _tree: SceneTree
 var _last_usec := 0
 var _t := 0.0
@@ -20,12 +21,14 @@ var _zone: ZoneHop
 
 func _init(tree: SceneTree) -> void:
 	_tree = tree
+	split = BenchSplit.new(tree)
 	tree.process_frame.connect(_tick)
 	tree.node_added.connect(_on_node_added)
 
 
 func reset() -> void:
 	rows.clear()
+	split.reset()
 	_last_usec = 0
 	_t = 0.0
 	_spawned = 0
@@ -43,6 +46,7 @@ func _tick() -> void:
 		_last_usec = 0
 		_spawned = 0
 		_died = 0
+		split.cut(false, 0.0, 0.0, 0, 0, 0, false)
 		return
 	_bind(m)
 	var now := Time.get_ticks_usec()
@@ -55,6 +59,9 @@ func _tick() -> void:
 			int(not _tree.get_nodes_in_group(Enemy.BOSS_GROUP).is_empty()), sp.alive_count(), _spawned, _died,
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), _skill, minf(_since_skill, 999.0),
 			int(_zone != null and _zone.state != ZoneHop.State.FIGHT), Engine.time_scale])
+	var sp2: EnemySpawner = m.spawner
+	split.cut(_last_usec > 0, _t, (now - _last_usec) / 1000.0, sp2.alive_count(), _died, _spawned,
+		not _tree.get_nodes_in_group(Enemy.BOSS_GROUP).is_empty())
 	_last_usec = now
 	_spawned = 0
 	_died = 0
@@ -96,3 +103,4 @@ func write(path: String, head: String) -> void:
 		DisplayServer.window_get_size().x, DisplayServer.window_get_size().y, OS.get_model_name().replace(" ", "_"), COLS])
 	f.store_string("\n".join(rows) + "\n")
 	f.close()
+	split.write(path, head)
