@@ -209,7 +209,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		else:
 			res["boss_idle"] += DT
 		res["dist"] += player.global_position.distance_to(boss.global_position) * DT
-		var minions := list.filter(func(e: Enemy) -> bool: return not (e.data.aura and e.data.move_speed <= 0.0)).size() - 1  # 깃발은 부하가 아니다
+		# 깃발·세운 벽(움직이지 않고 수명이 있는 것: 대나무 방패·목책·노량 널판)은 부하가 아니다 — 지형으로 읽힘 (2026-12-04, 시마즈 널판이 6개까지 서서)
+		var minions := list.filter(func(e: Enemy) -> bool: return not (e.data.move_speed <= 0.0 and (e.data.aura or e.data.lifetime > 0.0))).size() - 1
 		res["max_minions"] = maxi(res["max_minions"], minions)
 		res["minion_sum"] = float(res.get("minion_sum", 0.0)) + maxi(minions, 0) * DT  # 평균 부하 수 (주기 소환 비교)
 		res["max_threats"] = maxi(res["max_threats"], EnemyAttack.active_windups)
