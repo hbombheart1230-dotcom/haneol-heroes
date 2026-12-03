@@ -13,20 +13,29 @@ static func apply(v: PlayerView, delta: float, feel: CombatFeelData) -> void:
 	elif v.player.is_dashing():
 		tint = ds.body_tint if ds else Color(0.75, 0.9, 1.0)
 		tint.a = ds.body_alpha if ds else 1.0  # 광개토 번개 순간이동·사임당 먹으로 흩어짐
-	v._sprite.modulate = v.hurt_tint(tint)
+	var mod := v.hurt_tint(tint)
+	if v._sprite.modulate != mod:  # 같은 값은 다시 쓰지 않는다 (쓸 때마다 그리기 알림, 2026-12-03 한가한 틀)
+		v._sprite.modulate = mod
 	var cur := v.current_anim()
-	v.z_index = feel.cast_over_fx_z if v._over_fx and cur == v._oneshot and v._oneshot_left > 0.0 else 0
-	v._sprite.speed_scale = v.run_anim_speed() if cur == "run" else (feel.idle_anim_speed if cur == "idle" 		else (v._oneshot_speed if cur == v._oneshot else 1.0))
+	var z := feel.cast_over_fx_z if v._over_fx and cur == v._oneshot and v._oneshot_left > 0.0 else 0
+	if v.z_index != z:
+		v.z_index = z
+	var speed := v.run_anim_speed() if cur == "run" else (feel.idle_anim_speed if cur == "idle" 		else (v._oneshot_speed if cur == v._oneshot else 1.0))
+	var frame := -1
 	if v._posing and v._oneshot_left <= 0.0:  # 모으는 자세: 첫 칸에 멈춤
-		v._sprite.frame = 0
-		v._sprite.speed_scale = 0.0
+		frame = 0
+		speed = 0.0
 	var hold := DashLook.pose_frame(v.player, v._sheet)  # 내닫기 자세: 내지르기·낮추기 한 칸을 붙잡는다
 	if hold >= 0:
-		v._sprite.frame = mini(hold, v._sprite.sprite_frames.get_frame_count(v._sprite.animation) - 1)
-		v._sprite.speed_scale = 0.0
-	if v._hitstop_left > 0.0 and v.current_anim() == v._oneshot:
-		v._sprite.speed_scale = 0.0
-	elif v.player.bite.releasing() and v.current_anim() == v._oneshot:  # 풀리면서 잠깐 빠르게 (멈춘 만큼 되찾기)
-		v._sprite.speed_scale *= v.player.bite.anim_speed()
+		frame = mini(hold, v._sprite.sprite_frames.get_frame_count(v._sprite.animation) - 1)
+		speed = 0.0
+	if v._hitstop_left > 0.0 and cur == v._oneshot:
+		speed = 0.0
+	elif v.player.bite.releasing() and cur == v._oneshot:  # 풀리면서 잠깐 빠르게 (멈춘 만큼 되찾기)
+		speed *= v.player.bite.anim_speed()
+	if frame >= 0:
+		v._sprite.frame = frame
+	if v._sprite.speed_scale != speed:
+		v._sprite.speed_scale = speed
 	if v.player.hero:
 		PlayerPose.tick(v, delta)

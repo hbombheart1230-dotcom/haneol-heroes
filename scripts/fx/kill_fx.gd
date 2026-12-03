@@ -94,8 +94,27 @@ func _rand(range_v: Vector2) -> float:
 
 
 func _process(delta: float) -> void:
+	# 그릴 것이 없으면 다시 그리지 않는다 (비운 뒤 한 번만 지움, FxLayer와 같이) — 2026-12-03 한가한 틀 측정
+	var was := _shown
 	step(delta)
-	queue_redraw()
+	_shown = record_count() > 0
+	# 바닥 먹 자국만 남았으면(제자리에서 옅어지기만) 초당 20번, 수가 바뀌면 바로 (RedrawPace)
+	if (_shown and not _only_marks()) or (was and not _shown) or (_shown and _pace.due(delta, record_count())):
+		queue_redraw()
+
+
+var _shown := false
+var _pace := RedrawPace.new()
+
+
+## 시체·방울 없이 바닥 자국만 남았나.
+func _only_marks() -> bool:
+	if not _corpses.is_empty() or not _drops.is_empty():
+		return false
+	for b in _bits:
+		if b["kind"] != "mark":
+			return false
+	return true
 
 
 ## 지금 있는 시체·방울·조각 수 (FrameLog).
