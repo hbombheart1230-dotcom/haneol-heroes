@@ -4,7 +4,7 @@
 원본 (공공누리 제1유형, (재)전주정보문화산업진흥원, 공유마당 — README 외부 자산 표):
   janggu.mp3   = 전통악기_장구_치다_보통속도_Ver.1_MKH418_ST_192 (wrtSn=13287485)
   kkwaenggwari.mp3 = 전통악기_꽹과리_치다_연주_MKH418_ST_192 (wrtSn=13287481)
-결과: assets/audio/sfx/gugak_big_<n>.ogg (꽹과리, 큰 타격), gugak_kill_<n>.ogg (장구 "덩", 정예·보스 처치)
+결과: assets/audio/sfx/gugak_big_<n>.wav (꽹과리, 큰 타격), gugak_kill_<n>.wav (장구 "덩", 정예·보스 처치)
 타는 소리 시작점(온셋)을 찾아 앞뒤가 비어 있는 센 타를 고르고, 끝을 부드럽게 줄인 뒤 크기를 맞춘다.
 """
 import os
@@ -80,9 +80,9 @@ def main(src: str) -> None:
         chosen = pick(x, count, length, gap)
         for n, s in enumerate(chosen, 1):
             seg = shape(x[s:s + int(length * RATE)], gain)
-            out = os.path.join(out_dir, f"{kind}_{n}.ogg")
-            sf.write(out, seg, RATE, format="OGG", subtype="VORBIS")
-            print(f"{kind}_{n}.ogg  from {name} @ {s / RATE:.2f}s  {len(seg) / RATE:.2f}s")
+            out = os.path.join(out_dir, f"{kind}_{n}.wav")
+            sf.write(out, seg, RATE, subtype="PCM_16")
+            print(f"{kind}_{n}.wav  from {name} @ {s / RATE:.2f}s  {len(seg) / RATE:.2f}s")
 
 
 if __name__ == "__main__":
