@@ -171,12 +171,17 @@ func _process(delta: float) -> void:
 
 ## 겹: 모양(고리·획·띠·낙하·번개)은 만든 차례 그대로 (밑칠 → 위 그림: 내닫기 먹 밑칠, 별자리 점) → 타격 튐 → 숫자·글자.
 ## 튐과 숫자는 따로 모아야 그리기 호출이 묶인다 (번갈면 하나마다 호출). 숫자는 테두리를 모두 그린 뒤 글씨.
+## 고리도 모양 겹 맨 뒤에 따로 (별자리처럼 획·획·고리가 번갈면 그림이 바뀔 때마다 호출: 성좌진 +6, 2026-12-03 cover_probe).
 static func layer_of(kind: String) -> int:
-	return 2 if kind == "number" else (1 if kind == "spark" else 0)
+	if kind == "number":
+		return 3
+	if kind == "spark":
+		return 2
+	return 1 if kind == "ring" else 0
 
 
 func _draw() -> void:
-	for layer in 2:
+	for layer in 3:
 		for f in _fx:
 			if layer_of(f["kind"]) == layer:
 				_draw_record(f)
