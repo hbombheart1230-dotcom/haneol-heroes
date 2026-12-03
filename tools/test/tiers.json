@@ -43,6 +43,7 @@
   "test_hero_difficulty_sim",
   "test_hero_dps_probe",
   "test_gwanggaeto_bosses_sim",
+  "test_sejong_bosses_sim",
   "test_hero_growth",
   "test_shimazu_sim",
   "test_ladder_hard_sim",

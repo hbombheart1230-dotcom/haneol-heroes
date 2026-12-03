@@ -1,0 +1,151 @@
+extends GdUnitTestSuite
+## 세종 2장 대마도 왜구 두목 · 3장 4군 6진 여진 추장 (feat/sejong-bosses-v05, 설계 sejong_bosses_12-04.md, 메인 결정 12-04).
+## 공통 규칙은 BossRuleCheck (쏠 때 서 있지 않음·제어 하나·보통 고정·묶음 금지 짝). 여기는 두 우두머리만의 약속.
+
+const TSUSHIMA := "res://data/enemies/tsushima_pirate_chief.tres"
+const FOUR := "res://data/enemies/four_garrisons_chief.tres"
+const HOUND := "res://data/enemies/four_garrisons_hound.tres"
+const ANY_T := "res://data/enemies/draw/tsushima_chief/stair_leap.tres"
+const ANY_F := "res://data/enemies/draw/four_garrisons_chief/tower_leap.tres"
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+func _find(d: EnemyData, pred: Callable) -> EnemyAttackData:
+	for a in BossRuleCheck.all_attacks(d):
+		if pred.call(a):
+			return a
+	return null
+
+
+func test_both_bosses_follow_the_common_rules() -> void:
+	for path in [TSUSHIMA, FOUR]:
+		assert_array(BossRuleCheck.problems(load(path) as EnemyData)).override_failure_message(path).is_empty()
+
+
+## 두목 제어: 쇠사슬 묶기 (THRUST, 1초 이하) → 큰 칼 내려찍기. 내려찍기 예고가 묶기보다 길어 끊지 않아도 맞기 전에 풀린다.
+func test_pirate_chain_roots_then_slams_after_the_root_ends() -> void:
+	var d := load(TSUSHIMA) as EnemyData
+	var c := _find(d, func(a: EnemyAttackData) -> bool: return "control" in a.draw_tags)
+	assert_int(c.kind).is_equal(EnemyAttackData.Kind.THRUST)
+	assert_bool("root" in c.draw_tags).is_true()
+	assert_float(c.root_time).is_between(0.1, 1.0)
+	assert_int(c.follow_up.kind).is_equal(EnemyAttackData.Kind.SLAM)
+	assert_float(c.follow_up.windup).is_greater(c.root_time)
+	assert_bool(d.patterns.has(c)).is_true()  # 보통에도 (사용자 "제어 1개 이상, 보통 고정")
+
+
+## 장치 숲 매복: 영웅 뒤 호에 세운다 (보스 쪽은 빈틈), 3국면은 셋.
+func test_pirate_ambush_stands_behind_the_hero() -> void:
+	var d := load(TSUSHIMA) as EnemyData
+	var amb := _find(d, func(a: EnemyAttackData) -> bool: return "summon" in a.draw_tags and a.spawn_count == 2)
+	assert_float(amb.spawn_arc).is_between(1.0, 180.0)
+	var three := _find(d, func(a: EnemyAttackData) -> bool: return "summon" in a.draw_tags and a.spawn_count == 3)
+	assert_bool(d.phases[1].patterns.has(three)).is_true()
+	var r := DrawRig.make(self, TSUSHIMA, ANY_T, 400.0)
+	var e: Enemy = r[0]
+	var p: Player = r[1]
+	var sp: EnemySpawner = r[2]
+	e.attack.begin_windup(e.global_position, p)
+	EnemyActions.plant(e, amb)
+	var to_boss := (e.global_position - p.global_position).normalized()
+	var made := 0
+	for c in sp.get_children():
+		if c is Enemy and c != e:
+			made += 1
+			assert_float(((c as Enemy).global_position - p.global_position).dot(to_boss)).is_less(0.0)  # 영웅 뒤
+	assert_int(made).is_equal(2)
+
+
+## 2국면 화약 단지: 원 하나, 멀 때만, 끝에 근접 이어치기 (던지는 원거리 R3·R4). 바탕 묶기와 금지 짝(multi)이 아니다.
+func test_pirate_powder_jar_only_far_then_melee() -> void:
+	var d := load(TSUSHIMA) as EnemyData
+	var jar := _find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SLAM and a.min_range >= 280.0 and a.windup <= 1.0)
+	assert_object(jar).is_not_null()
+	assert_object(jar.marks).is_null()
+	assert_bool("multi" in jar.draw_tags).is_false()
+	assert_object(jar.follow_up).is_not_null()
+	assert_bool(d.phases[0].patterns.has(jar)).is_true()  # 2국면부터
+	assert_bool(d.patterns.has(jar)).is_false()
+
+
+## 1419년: 조총(소리 e_gun)도 장판도 없다 (나뭇잎 그림자 가독성).
+func test_pirate_has_no_guns_and_no_ground_patches() -> void:
+	for a in BossRuleCheck.all_attacks(load(TSUSHIMA) as EnemyData):
+		assert_str(String(a.strike_sfx)).is_not_equal("e_gun")
+		assert_object(a.patch).is_null()
+
+
+func test_pirate_hell_is_the_storm() -> void:
+	var hell := (load(TSUSHIMA) as EnemyData).boss_feel.extra_phase
+	assert_object(hell.look).is_not_null()
+	assert_bool(hell.look.light_tint.b >= hell.look.light_tint.r).is_true()  # 젖은 잿빛 (붉지 않음)
+
+
+## 추장 제어: 쌍칼 회오리 밀기, 2국면부터 그 줄로 돌진 이어치기 (예고 시작 때 다시 겨눔 = 밀린 자리로).
+func test_chief_whirl_pushes_then_charges_from_phase_two() -> void:
+	var d := load(FOUR) as EnemyData
+	var base := _find(d, func(a: EnemyAttackData) -> bool: return "control" in a.draw_tags and d.patterns.has(a))
+	assert_int(base.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)
+	assert_float(base.push_distance).is_greater(0.0)
+	assert_object(base.follow_up).is_null()  # 1국면은 배우는 틈
+	var later := false
+	for a: EnemyAttackData in d.phases[0].patterns:
+		if "control" in a.draw_tags and a.follow_up and a.follow_up.kind == EnemyAttackData.Kind.CHARGE:
+			later = true
+	assert_bool(later).is_true()
+
+
+## 장치 사냥개 풀기: 영웅 양옆에 개 둘, 개는 여진 전사보다 세지 않다 (수치 올리기 없음).
+func test_chief_hounds_flank_the_hero_and_stay_weak() -> void:
+	var d := load(FOUR) as EnemyData
+	var dogs := _find(d, func(a: EnemyAttackData) -> bool: return "summon" in a.draw_tags and d.patterns.has(a))
+	assert_str(String(dogs.spawn_on_strike.resource_path)).is_equal(HOUND)
+	var hound := load(HOUND) as EnemyData
+	var soldier := load("res://data/enemies/jurchen_soldier.tres") as EnemyData
+	assert_int(hound.max_hp).is_less_equal(soldier.max_hp)
+	assert_float(hound.move_speed).is_less_equal(soldier.move_speed)
+	var r := DrawRig.make(self, FOUR, ANY_F, 400.0)
+	var e: Enemy = r[0]
+	var p: Player = r[1]
+	var sp: EnemySpawner = r[2]
+	e.attack.begin_windup(e.global_position, p)
+	EnemyActions.plant(e, dogs)
+	var side := (e.global_position - p.global_position).normalized().orthogonal()
+	var sides := []
+	for c in sp.get_children():
+		if c is Enemy and c != e:
+			sides.append(((c as Enemy).global_position - p.global_position).dot(side))
+	assert_int(sides.size()).is_equal(2)
+	assert_bool(sides[0] * sides[1] < 0.0).is_true()  # 양옆에 하나씩
+
+
+## 3국면 물러나며 활 두 발 → 돌진 (파저강에서 흩어져 달아남).
+func test_chief_third_phase_shoots_while_backing_off_then_charges() -> void:
+	var d := load(FOUR) as EnemyData
+	var bow := _find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SHOOT and a.min_range >= 280.0)
+	assert_bool(d.phases[1].patterns.has(bow)).is_true()
+	assert_bool(d.patterns.has(bow) or d.phases[0].patterns.has(bow)).is_false()
+	var last := bow
+	while last.follow_up and last.follow_up.kind == EnemyAttackData.Kind.SHOOT:
+		last = last.follow_up
+	assert_int(last.follow_up.kind).is_equal(EnemyAttackData.Kind.CHARGE)
+
+
+func test_pools_are_korean_and_swap_out_clashing_skills() -> void:
+	var latin := RegEx.create_from_string("[A-Za-z]")
+	for path in [TSUSHIMA, FOUR]:
+		var pool := (load(path) as EnemyData).boss_feel.draw_pool
+		assert_int(pool.skills.size()).is_equal(4)
+		for s in pool.skills:
+			assert_object(latin.search(s.draw_name)).is_null()
+			assert_bool("control" in s.draw_tags or "summon" in s.draw_tags or "wall" in s.draw_tags).is_false()
+	for s in (load(TSUSHIMA) as EnemyData).boss_feel.draw_pool.skills:
+		assert_bool("multi" in s.draw_tags or "field" in s.draw_tags).override_failure_message(s.draw_name).is_false()  # 바탕 root와 금지 짝
+
+
+func test_looks_are_their_own_files() -> void:
+	assert_str((load(TSUSHIMA) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/tsushima_chief/tsushima_chief.tres")
+	assert_str((load(FOUR) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/four_garrisons_chief/four_garrisons_chief.tres")

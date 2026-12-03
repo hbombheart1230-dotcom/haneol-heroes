@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+; 4군 6진 사냥개 (사용자 결정 "사냥개 넣기", 모델 늑대 색인 115~118 받기 전 자리표시): 여진 추장이 영웅 양옆에 푼다.
+; 작고 빠르고 약하다 — 체력·빠르기는 여진 전사(24·221)를 넘지 않는다 (수치 올리기 없음). 그림은 여진 전사를 작게.
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://assets/sprites/jurchen_soldier/jurchen_soldier.tres" id="3_sheet"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/gyeongbok_outer_ring.tres" id="trait_outer_ring"]
+
+[sub_resource type="Resource" id="Attack_bite"]
+script = ExtResource("2_attack")
+trigger_range = 150.0
+windup = 0.6
+radius = 70.0
+damage = 12
+cooldown = 1.8
+recovery = 0.3
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"four_garrisons_hound"
+display_name = "사냥개"
+stagger_time = 0.3
+hit_resets_attack = true
+max_hp = 20
+xp = 1
+move_speed = 221.0
+contact_damage = 0
+body_radius = 17.0
+color = Color(0.55, 0.45, 0.35, 1)
+attack = SubResource("Attack_bite")
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.0
+sprite_offset = Vector2(0, -47)
+rim_color = Color(0.45, 1, 0.92, 0.9)
+rim_width = 3.0
+body_lift = 0.0
+body_contrast = 1.05
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+ghost_color = Color(0.58, 0.78, 0.85, 0.5)
+ghost_fire_scale = 1.0
+; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐): 둘레로 에돌아 붙음
+traits = Array[ExtResource("trait_script")]([ExtResource("trait_outer_ring")])

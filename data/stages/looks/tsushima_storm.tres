@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+
+; 대마도 지옥 국면 "불길 속 매복" (BossPhaseData.look): 7월 비바람 (기록: 대마도주가 태풍철을 들어 물러가기를 청함 — 연출만).
+; 바닥 색 입힘 값만 어둡고 젖은 잿빛으로 — 그리기 호출 그대로. 붉은빛 없음 (붉은 인주는 예고 전용).
+
+[resource]
+script = ExtResource("1_look")
+value_mult = 0.88
+saturation = 0.55
+contrast = 1.12
+pivot = 0.3
+shadow_tint = Color(0.08, 0.1, 0.14, 1)
+light_tint = Color(0.78, 0.84, 0.9, 1)
+tint_mix = 0.4
+tint_split = 0.3
+hero_light_color = Color(1, 0.9, 0.7, 0.28)
+hero_light_radius = 130.0
