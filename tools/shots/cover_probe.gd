@@ -99,11 +99,13 @@ func _case(hero: String, slot_name: String, level: int, seconds: float, out: Str
 	var any_s := 0.0
 	var peak := 0.0
 	var draws := 0.0
+	var prims := 0.0
 	var n := 0
 	var csv: PackedStringArray = []
 	while t < seconds:
 		await RenderingServer.frame_post_draw
 		draws += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		prims += RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 		var a := root.get_texture().get_image()
 		var dt := root.get_process_delta_time()
 		paused = true
@@ -135,8 +137,8 @@ func _case(hero: String, slot_name: String, level: int, seconds: float, out: Str
 		for key in keys:
 			print("[split] %s %s %d %s %.1f" % [hero, slot_name, LEVELS.find(level) + 1, key, float(_split_sum[key]) / maxf(n, 1.0)])
 		_split_sum.clear()
-	print("[cover] %s %s %d half_s %.2f any_s %.2f peak %.2f draws %.1f frames %d" % [hero, slot_name,
-		LEVELS.find(level) + 1, half_s, any_s, peak, draws / maxf(n, 1.0), n])
+	print("[cover] %s %s %d half_s %.2f any_s %.2f peak %.2f draws %.1f prims %.0f frames %d" % [hero, slot_name,
+		LEVELS.find(level) + 1, half_s, any_s, peak, draws / maxf(n, 1.0), prims / maxf(n, 1.0), n])
 	var f := FileAccess.open("%s/%s_%s_%d.csv" % [out, hero, slot_name, LEVELS.find(level) + 1], FileAccess.WRITE)
 	f.store_string("\n".join(csv) + "\n")
 
