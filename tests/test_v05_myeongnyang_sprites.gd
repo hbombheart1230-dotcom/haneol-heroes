@@ -19,5 +19,5 @@ func test_each_uses_its_own_sheet_with_the_needed_clips() -> void:
 	for id: String in BASES:
 		var sheet := _enemy(id).sprite_sheet
 		assert_str(sheet.resource_path).override_failure_message(id).contains("/sprites/%s/" % id)
-		for key in ["idle", "run", "attack", "hit", "down"]:
-			assert_bool(sheet.has_anim(StringName(key))).override_failure_message("%s %s" % [id, key]).is_true()
+		for key in _enemy(BASES[id]).sprite_sheet.anim_names:  # 본이 가진 동작 칸 모두
+			assert_bool(sheet.has_anim(key)).override_failure_message("%s %s" % [id, key]).is_true()
