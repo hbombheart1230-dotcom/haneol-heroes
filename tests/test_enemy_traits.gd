@@ -57,7 +57,7 @@ func test_shipped_enemies_run_no_traits_at_normal_before_late_waves() -> void:
 			var e := load("res://data/enemies/" + path) as EnemyData
 			if e:
 				for wave in [0, 1, 2, 3, 4]:
-					assert_array(e.active_traits(0, wave)).override_failure_message("%s wave %d" % [path, wave]).is_empty()
+					assert_array(_no_lead(e.active_traits(0, wave))).override_failure_message("%s wave %d" % [path, wave]).is_empty()
 
 
 func test_normal_late_waves_turn_on_exactly_one_trait_per_stage() -> void:
@@ -67,13 +67,18 @@ func test_normal_late_waves_turn_on_exactly_one_trait_per_stage() -> void:
 			var e := load("res://data/enemies/" + path) as EnemyData
 			if e:
 				for wave in [5, 6]:
-					for t in e.active_traits(0, wave):
+					for t in _no_lead(e.active_traits(0, wave)):
 						seen[String(t.id)] = true
-				assert_int(e.active_traits(0, 5).size()).override_failure_message(path).is_less_equal(1)
+				assert_int(_no_lead(e.active_traits(0, 5)).size()).override_failure_message(path).is_less_equal(1)
 	var want := {}
 	for k in LATE:
 		want[LATE[k]] = true
 	assert_dict(seen).is_equal(want)
+
+
+## 앞질러 쏘기(LEAD_SHOT)는 물결 규칙 밖 (메인 2026-12-03, 사용자 '광개토는 견제가 없다'): 만주 쏘는 적은 보통 1물결부터. 따로 시험 (test_lead_shot).
+static func _no_lead(list: Array[EnemyTraitData]) -> Array[EnemyTraitData]:
+	return list.filter(func(t: EnemyTraitData) -> bool: return t.kind != EnemyTraitData.Kind.LEAD_SHOT)
 
 
 func test_hard_and_hell_unchanged_by_late_field() -> void:

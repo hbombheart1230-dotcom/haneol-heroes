@@ -1,6 +1,6 @@
 class_name SmartMoves
 extends RefCounted
-## 어려움·지옥 손잡이 셋 (EnemyTraitData SYNC·KITE·SURROUND, build/plan/hard_hell_plan.md 1장). EnemyTraits.adjust가 공격 중이 아닐 때 부른다.
+## 어려움·지옥 손잡이 (EnemyTraitData SYNC·KITE·SURROUND·LEAD_SHOT, build/plan/hard_hell_plan.md 1장). EnemyTraits.adjust가 공격 중이 아닐 때 부른다.
 ## 수치는 그대로 — 언제 겨누고 어디로 걷는지만. 켬은 성질 데이터(min_level·hell_only)로, 붙이지 않으면 꺼짐 (기본).
 
 ## 에워싸기: 제 칸 방향에서 이만큼(도) 안이면 제 쪽에 온 것으로.
@@ -14,6 +14,11 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 	match t.kind:
 		EnemyTraitData.Kind.KITE:
 			e.attack.kite_extra = t.kite if e.attack.is_shoot() else 0.0
+		EnemyTraitData.Kind.LEAD_SHOT:
+			var ts := TellShowData.get_default()
+			var off := ts.no_lead_aim and ts.no_floor(e.difficulty_mode)  # 가에선 앞질러 겨누지 않음 (근접 앞질러 조준과 같은 규칙)
+			e.attack.shot_lead_k = 0.0 if off else t.shot_lead_k
+			e.attack.shot_lead_max = t.shot_lead_max
 		EnemyTraitData.Kind.SYNC:
 			var a := e.attack
 			if e.formation or not can_sync(a, e.global_position.distance_to(p.global_position)):
@@ -28,6 +33,12 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 					if e.attack.begin_windup(e.global_position, p):
 						EnemyActions.on_windup(e)  # 예고 소리 (tick 밖에서 시작)
 					return
+
+
+## 앞질러 쏘기 자리 보정: 영웅 속도 × (예고 + 날아갈 시간) × k, 최대 max_px. speed 0이면 날아갈 시간은 0.
+static func shot_lead(vel: Vector2, windup: float, dist: float, speed: float, k: float, max_px: float) -> Vector2:
+	var fly := dist / speed if speed > 0.0 else 0.0
+	return (vel * (windup + fly) * k).limit_length(max_px)
 
 
 ## 맞춰 덤비기를 걸 수 있는지: 쉬는 중이 아님, 사거리 안, 동시 예고 상한 아래 (읽힘 지킴이).

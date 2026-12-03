@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://assets/sprites/jurchen_archer/jurchen_archer.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_punish_charge.tres" id="g_growth_punish_charge"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
 
 [sub_resource type="Resource" id="Attack_shoot"]
 script = ExtResource("2_attack")
@@ -20,7 +21,7 @@ projectile_radius = 14.0
 
 [resource]
 script = ExtResource("1_enemy")
-traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge")])
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge"), ExtResource("g_lead_shot")])
 id = &"jurchen_archer"
 display_name = "여진 망령 궁수"
 stagger_time = 0.3
