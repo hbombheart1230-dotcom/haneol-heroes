@@ -4,10 +4,13 @@
 (받은 모델을 구워 그림을 바꾼 뒤에는 SHEETS에 새 그림 자리를 적고 돌린다.)
 우두머리(data/enemies/myeongnyang_kurushima.tres)는 만들지 않는다.
 
-쓰기: python tools/stages/make_myeongnyang_enemies.py
+쓰기: python tools/stages/make_myeongnyang_enemies.py [--force]
+  --force 는 있는 파일을 본에서 다시 덮는다: 그 파일에 따로 얹은 공격·행동·그림은 사라진다.
 """
 import io
+import os
 import re
+import sys
 
 # (새 id, 본, 화면 이름, 받은 모델 번호)
 ENEMIES = [
@@ -33,6 +36,13 @@ def make(new, base, name, model):
 
 
 if __name__ == "__main__":
+    force = "--force" in sys.argv[1:]
+    made = 0
     for row in ENEMIES:
+        # 이미 있는 파일은 손으로 얹은 것(중간 우두머리의 공격·행동)이 있을 수 있어 덮지 않는다
+        if os.path.exists("data/enemies/%s.tres" % row[0]) and not force:
+            print("건너뜀 (이미 있음, 덮으려면 --force):", row[0])
+            continue
         make(*row)
-    print("ok", len(ENEMIES))
+        made += 1
+    print("ok", made)
