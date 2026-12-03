@@ -53,8 +53,8 @@ func _run() -> void:
 		hi.crowd_full = 8
 		hi.crowd_scale = 1.0
 		VfxTextures._parts = VfxBrushParts.new()  # 붓 그림 칸 비움 = 예전 코드 도형
-	var gi := {"1": Vector2(1.5, 0.75), "2": Vector2(2.0, 0.9)}.get(OS.get_environment("HH_GRUNT_INK"), Vector2.ZERO) as Vector2
-	if gi.x > 0.0:  # 졸병 먹 윤곽 견본 1 = 1.5px·0.75, 2 = 2px·0.9 (BossInkData.grunt_outline_*, 기본 끔; 클라우드 입력은 숫자만)
+	var gi := {"0": Vector2(0.0, 0.0), "1": Vector2(1.5, 0.75), "2": Vector2(2.0, 0.9)}.get(OS.get_environment("HH_GRUNT_INK"), Vector2(-1, -1)) as Vector2
+	if gi.x >= 0.0:  # 졸병 먹 윤곽 견본 1 = 1.5px·0.75, 2 = 2px·0.9 (BossInkData.grunt_outline_* 덮어씀, 0 = 끔; 클라우드 입력은 숫자만)
 		BossInk.data().grunt_outline_px = gi.x
 		BossInk.data().grunt_outline_alpha = gi.y
 	main = load("res://scenes/main.tscn").instantiate()

@@ -53,7 +53,7 @@ func test_outline_is_dark_ink_not_red_seal() -> void:
 func test_baked_and_live_materials_share_the_outline() -> void:
 	var d := BossInk.data()
 	var keep := [d.boss_outline_px, d.boss_outline_alpha, d.mid_outline_px, d.mid_outline_alpha]
-	d.boss_outline_px = 3.0  # 지금은 꺼져(0) 있으니 다시 켰을 때 두 재질에 같이 가는지 본다
+	d.boss_outline_px = 3.0  # 다른 값으로 바꿔도 두 재질에 같이 가는지 본다
 	d.boss_outline_alpha = 0.9
 	d.mid_outline_px = 2.0
 	d.mid_outline_alpha = 0.7
@@ -78,6 +78,7 @@ func _check_materials() -> void:
 	var mid := EnemyLook.material_for(load(MID))
 	assert_float(float(mid.get_shader_parameter("ink_outline_px"))).is_equal(BossInk.data().outline(1).x)
 	var plain := EnemyLook.material_for(load(SOLDIER))
+	assert_object(plain).is_not_null()
 	if plain:  # 일반 적도 얇은 윤곽 (2026-12-03)
 		assert_float(float(plain.get_shader_parameter("ink_outline_alpha"))).is_equal(BossInk.data().outline(0).y)
 

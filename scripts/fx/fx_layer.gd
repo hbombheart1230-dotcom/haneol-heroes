@@ -16,8 +16,10 @@ const STACK_GROW_MAX := 1.6
 const MAX_FX := 256
 
 
-func add_ring(pos: Vector2, radius: float, duration: float, color: Color) -> void:
-	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU})
+## countdown: 사는 내내 천천히 퍼진다 (떨어질 때까지 남은 시간을 보여 주는 예고 고리, 세종 유성). 아니면 fx_ring_grow초에 다 퍼짐.
+func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countdown: bool = false) -> void:
+	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU,
+		"countdown": countdown})
 
 
 func add_slash(from: Vector2, to: Vector2, width: float, duration: float, color: Color) -> void:
@@ -125,13 +127,13 @@ func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mul
 
 
 ## 붓 그림 하나를 가운데 맞춰 돌려 그린다. 그림이 없으면 false (코드 그림으로 대신).
-func _tex_draw(tex: Texture2D, pos: Vector2, size: float, rot: float, col: Color) -> bool:
+func _tex_draw(tex: Texture2D, pos: Vector2, size: float, rot: float, col: Color, outline_scale: float = -1.0) -> bool:
 	if tex == null:
 		return false
 	draw_set_transform(pos, rot, Vector2.ONE)
 	var feel := Feedback.feel_data()
 	if feel.fx_ink_outline > 0.0:  # 먹 외곽선: 같은 그림을 조금 크게 먹색으로 먼저 (밝은 바닥에서 테두리)
-		var o := size * feel.fx_ink_outline_scale
+		var o := size * (outline_scale if outline_scale > 0.0 else feel.fx_ink_outline_scale)
 		draw_texture_rect(tex, Rect2(-o * 0.5, -o * 0.5, o, o), false, Color(Ink.INK, col.a * feel.fx_ink_outline))
 	draw_texture_rect(tex, Rect2(-size * 0.5, -size * 0.5, size, size), false, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -219,10 +221,11 @@ func _draw_record(f: Dictionary) -> void:
 	var c: Color = f["color"]
 	match f["kind"]:
 		"ring":  # 범위·예고: 붓으로 그린 고리 그림을 기술 색으로 (그림이 없으면 먹선)
-			var gk := k if feel.fx_ring_grow <= 0.0 else 1.0 - pow(1.0 - clampf(float(f["t"]) / feel.fx_ring_grow, 0.0, 1.0), 2.0)
+			var gk := k if feel.fx_ring_grow <= 0.0 or f.get("countdown", false) else 1.0 - pow(1.0 - clampf(float(f["t"]) / feel.fx_ring_grow, 0.0, 1.0), 2.0)
 			var r := float(f["r"]) * (0.35 + 0.65 * gk)  # 처음 fx_ring_grow초에 다 퍼지고 그 자리에서 옅어짐
 			var art := feel.fx_ring_art if feel.fx_ring_art else feel.ring_art
-			if not _tex_draw(art, f["pos"], r * feel.fx_ring_size, float(f.get("seed", 0.0)) + k, Color(c, 1.0 - k)):
+			if not _tex_draw(art, f["pos"], r * feel.fx_ring_size, float(f.get("seed", 0.0)) + k, Color(c, 1.0 - k),
+					feel.fx_ring_outline_scale if feel.fx_ring_art else -1.0):
 				Ink.ring(self, f["pos"], r, 16.0 * (1.0 - k) + 3.0, Color(c.darkened(0.35), (1.0 - k) * 0.85))
 		"slash":  # 붓 획 검기
 			var a2: Vector2 = f["a"]

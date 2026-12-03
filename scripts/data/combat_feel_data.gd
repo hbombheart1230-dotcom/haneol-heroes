@@ -133,6 +133,8 @@ extends Resource
 @export var fx_ring_art: Texture2D
 @export var fx_ring_size: float = 2.3
 @export var fx_ring_grow: float = 0.0
+## 가는 원상의 먹 외곽선 배율 (넓은 물결 고리용 fx_ink_outline_scale 1.12면 가는 고리 바깥에 두 번째 먹 고리가 생김, 검토).
+@export var fx_ring_outline_scale: float = 1.03
 ## 적 발밑 먹 그림자 (무게감): 몸 반지름 배율, 보통·큰 적 진하기, 큰 적 기준 반지름(px, 몸 × 크기 배율).
 @export var enemy_shadow_scale: float = 1.1
 @export var enemy_shadow_alpha: float = 0.26

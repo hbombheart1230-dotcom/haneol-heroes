@@ -32,7 +32,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var at := SkillAim.point(ctx) if SkillAim.enabled(ctx) else ctx.player.global_position  # 세종: 겨눈 적 자리에
 	ctx.foretell(at)  # 떨어질 자리로 불기운이 모인다
 	if ctx.fx:
-		ctx.fx.add_ring(at, radius, delay, Color(fx_color, 0.4))  # 떨어질 자리 예고
+		ctx.fx.add_ring(at, radius, delay, Color(fx_color, 0.4), true)  # 떨어질 자리 예고 (떨어질 때까지 퍼짐)
 		ctx.fx.add_fall(fall_art, at + fall_from, at, delay, fall_size, fall_angle_deg)  # 하늘에서 내려오는 유성
 	return StarRun.new(self, ctx, at)
 

@@ -133,6 +133,7 @@ ring_art = ExtResource("b_ring")
 fx_ring_art = ExtResource("t_fxring")
 fx_ring_size = 2.0
 fx_ring_grow = 0.12
+fx_ring_outline_scale = 1.03
 stroke_art = ExtResource("b_stroke")
 splat_art = ExtResource("b_splat")
 pool_art = ExtResource("b_pool")
