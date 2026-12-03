@@ -22,6 +22,8 @@ func test_hansan_volley_from_phase_two() -> void:
 		assert_float(v.min_range).is_greater(0.0)  # 멀 때만 (붙으면 근접 기술)
 		assert_float(v.trigger_range).is_greater(v.min_range)
 		assert_int(v.damage).is_less(BigHitData.new().min_damage)  # 작은 공격 (큰 한 방 아님)
+		assert_float(v.kite_while_aiming).is_greater(0.0)  # 쏘는 동안 서 있는 과녁이 되지 않게 (메인 12-03)
+		assert_float(v.kite_after_shot).is_greater(0.0)
 
 
 func test_hansan_volley_levels() -> void:
