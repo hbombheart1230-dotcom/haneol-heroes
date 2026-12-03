@@ -6,7 +6,7 @@ import glob, itertools, math, pathlib, re, sys
 
 D = 44.0
 HERO_R = 22.0
-SLIDE = math.sin(math.radians(15.0))
+SLIDE = math.sin(math.radians(22.0))  # 15도 문턱에 여유 (딱 15도면 서기도 함)
 R = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 DEFAULT = [(-900, -1400), (900, -1400), (900, 1400), (-900, 1400)]
 
@@ -30,17 +30,21 @@ def inside(p, poly):
     return c
 
 
+def signed_wall(c, poly):  # 가운데에서 테두리까지 (안 +, 밖 -)
+    d = min(seg_dist(c[:2], poly[i], poly[i - 1]) for i in range(len(poly)))
+    return d if inside(c[:2], poly) else -d
+
+
 def pockets(poly, circles):
     out = []
     for c in circles:
-        if inside(c[:2], poly):
-            g = min(seg_dist(c[:2], poly[i], poly[i - 1]) for i in range(len(poly))) - c[2]
-            if 0 < g < D:
-                out.append(f"벽 주머니 {c} 틈 {g:.0f}")
-            elif g <= 0:
-                d = g + c[2]  # 가운데에서 벽까지 (안쪽 +)
-                if d > HERO_R - (c[2] + HERO_R) * SLIDE:
-                    out.append(f"벽 쐐기 {c} 가운데 벽 안 {d:.0f}")
+        d = signed_wall(c, poly)
+        g = d - c[2]
+        if 0 < g < D:
+            out.append(f"벽 주머니 {c} 틈 {g:.0f}")
+        elif g <= 0 and -d < (c[2] + HERO_R) * SLIDE:
+            # 영웅 가운데는 테두리 위까지 온다 (WalkArea.clamp_point) — 벽 따라 오다 부딪히는 각이 SLIDE보다 비스듬해야 미끄러진다
+            out.append(f"벽 쐐기 {c} 가운데 벽 {'안' if d > 0 else '밖'} {abs(d):.0f} (밖 {(c[2] + HERO_R) * SLIDE:.0f} 넘게)")
     for a, b in itertools.combinations(circles, 2):
         g = math.dist(a[:2], b[:2]) - a[2] - b[2]
         if 0 <= g < D:
