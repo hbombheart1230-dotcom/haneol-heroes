@@ -16,6 +16,10 @@ const STACK_GROW_MAX := 1.6
 const MAX_FX := 256
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 별비처럼 크게 그린 그림을 작게 떨어뜨려도 매끈 (밉맵 없는 그림은 그대로)
+
+
 ## countdown: 사는 내내 천천히 퍼진다 (떨어질 때까지 남은 시간을 보여 주는 예고 고리, 세종 유성). 아니면 fx_ring_grow초에 다 퍼짐.
 func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countdown: bool = false) -> void:
 	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU,
@@ -64,11 +68,13 @@ func add_ribbon(pts: PackedVector2Array, width: float, duration: float, color: C
 
 ## 하늘에서 떨어지는 그림 (유성): from → to를 duration초 동안 점점 빠르게. angle_deg = 그림이 원래 날아가는 방향.
 ## 반환: 넣은 기록 (drop으로 지울 수 있다, tex가 없으면 빈 사전).
-func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size: float, angle_deg: float = 0.0) -> Dictionary:
+## size = 그림의 긴 변 (가로세로 비율 그대로). color = 물들임 (흰 그림 + 금빛 = 금빛 별).
+func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size: float, angle_deg: float = 0.0,
+		color: Color = Color.WHITE) -> Dictionary:
 	if tex == null:
 		return {}
 	var rec := {"kind": "fall", "tex": tex, "a": from, "b": to, "t": 0.0, "dur": maxf(duration, 0.01), "size": size,
-		"rot": (to - from).angle() - deg_to_rad(angle_deg), "color": Color.WHITE}
+		"rot": (to - from).angle() - deg_to_rad(angle_deg), "color": color}
 	_fx.append(rec)
 	return rec
 
@@ -171,17 +177,19 @@ func _process(delta: float) -> void:
 
 ## 겹: 모양(고리·획·띠·낙하·번개)은 만든 차례 그대로 (밑칠 → 위 그림: 내닫기 먹 밑칠, 별자리 점) → 타격 튐 → 숫자·글자.
 ## 튐과 숫자는 따로 모아야 그리기 호출이 묶인다 (번갈면 하나마다 호출). 숫자는 테두리를 모두 그린 뒤 글씨.
-## 고리도 모양 겹 맨 뒤에 따로 (별자리처럼 획·획·고리가 번갈면 그림이 바뀔 때마다 호출: 성좌진 +6, 2026-12-03 cover_probe).
+## 떨어지는 그림(별비)도 따로 한 겹 (같은 그림끼리 묶임, 성좌진 별비 2026-12-03). 고리도 모양 겹 맨 뒤에 따로 (별자리처럼 획·획·고리가 번갈면 그림이 바뀔 때마다 호출: 성좌진 +6, 2026-12-03 cover_probe).
 static func layer_of(kind: String) -> int:
 	if kind == "number":
-		return 3
+		return 4
 	if kind == "spark":
+		return 3
+	if kind == "ring":
 		return 2
-	return 1 if kind == "ring" else 0
+	return 1 if kind == "fall" else 0
 
 
 func _draw() -> void:
-	for layer in 3:
+	for layer in 4:
 		for f in _fx:
 			if layer_of(f["kind"]) == layer:
 				_draw_record(f)
@@ -245,10 +253,14 @@ func _draw_record(f: Dictionary) -> void:
 		"fall":  # 떨어지는 유성: 가속하며 내려온다
 			var tex: Texture2D = f["tex"]
 			var p: Vector2 = (f["a"] as Vector2).lerp(f["b"], k * k)
-			var s := float(f["size"])
-			draw_set_transform(p, float(f["rot"]), Vector2.ONE)
-			draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var s := float(f["size"]) / maxf(maxf(tex.get_width(), tex.get_height()), 1.0)
+			var sz := Vector2(tex.get_width(), tex.get_height()) * s
+			if absf(float(f["rot"])) < 0.001:  # 수직 별비: 변환 없이 (변환 명령이 끼면 묶음이 끊긴다, 성좌진 별비 +10)
+				draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, f["color"])
+			else:
+				draw_set_transform(p, float(f["rot"]), Vector2.ONE)
+				draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false, f["color"])
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		"bolt":  # 꺾인 번개: 넓은 빛 + 흰 심지
 			var pts: PackedVector2Array = f["pts"]
 			var st := Feedback.feel_data()

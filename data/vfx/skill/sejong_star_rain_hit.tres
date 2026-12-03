@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillVfxData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sj")
+shape = 1
+count = 9
+aim = 0
+speed = Vector2(90, 240)
+damping = 3.5
+spawn_radius = 24.0
+life = Vector2(0.3, 0.55)
+size = Vector2(10.0, 20.0)
+size_end = 0.2
+spin = 4.0
+color = Color(1, 0.9, 0.55, 1)
+color_end = Color(1, 0.8, 0.35, 0)
+glow = 0.5
+glow_color = Color(1, 0.88, 0.5, 1)
+ground_time = 0.4
+ground_size = 90.0
+ground_color = Color(0.1, 0.08, 0.06, 0.1)
+growth = true
+gold_ring = false
