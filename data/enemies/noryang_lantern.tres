@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="2_aura"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/waegun_drum_soldier/waegun_drum_soldier.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/noryang_lantern/noryang_lantern.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="6_gunner"]
@@ -47,7 +47,7 @@ script = ExtResource("1_enemy")
 drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_lantern"
-; 노량: 수치·동작은 waegun_drummer 그대로, 그림은 waegun_drummer 임시 (받은 모델 37을 굽기 전). tools/stages/make_noryang_enemies.py
+; 노량: 수치·동작은 waegun_drummer 그대로, 그림은 받은 모델 37을 구운 것 (tools/bake/jobs). tools/stages/make_noryang_enemies.py
 display_name = "왜군 망령 등불 무사"
 max_hp = 1000
 xp = 5

@@ -108,7 +108,8 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	if job.has("tighten"):  # 팔다리에서 먼 도포·칼집은 몸통에 (rigid보다 먼저: 손에 묶을 무기는 다시 손으로)
 		print("tighten verts: ", SkinTighten.apply(model, job["tighten"]))
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
-		print("rigid weapon verts: ", RigidWeapon.apply(model, job["rigid"]))
+		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
+			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
 	if job.has("prop"):  # 뼈에 붙이는 소품 (북)
 		BoneProp.apply(model, job["prop"])
 	if job.has("recolor"):

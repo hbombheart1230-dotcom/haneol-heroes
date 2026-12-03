@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 노량 졸개·중간 우두머리와 총병 대형: 뼈대의 한산 적 자리에 노량 적을 끼움. 수치는 한산 본 그대로, 그림은 굽기 전 임시.
+## 노량 졸개·중간 우두머리와 총병 대형: 뼈대의 한산 적 자리에 노량 적을 끼움. 수치는 한산 본 그대로, 그림은 test_v05_noryang_sprites.
 
 const STAGE := preload("res://data/stages/noryang_1598.tres")
 const BASES := {
