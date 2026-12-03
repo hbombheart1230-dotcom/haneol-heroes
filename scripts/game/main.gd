@@ -146,7 +146,7 @@ func begin_run() -> void:
 			GameSettings.coach_seen = true
 			GameSettings.save_settings()
 			coach_screen.open()
-			if tutorial_overlay:  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
+			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
 				tutorial_overlay.modulate.a = 0.0
 				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
 	if DefeatLesson.take(hero_id, tutorial_director != null):  # 지난 판에 졌다: 첫 물결 전에 패 한 장 (장면이 다 선 뒤)
