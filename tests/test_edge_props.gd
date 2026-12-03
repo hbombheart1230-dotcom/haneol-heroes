@@ -12,8 +12,8 @@ func test_field_exits_are_clear_of_blockers() -> void:
 			assert_float(e.distance_to(Vector2(c.x, c.y))).is_greater(c.z + HERO_R)
 
 
-## ㉮ 구역 넘기 길: 오른쪽 끝(869,-32)에서 난간(872,724)으로 곧장 걸으면 끝 바위에 끼지 않고 내려간다
-## (끝에 닿은 바위는 원 가운데를 테두리 밖에 둔 원을 더해, 미끄러지면 안쪽으로 돈다).
+## ㉮ 구역 넘기 길: 오른쪽 끝을 따라 난간(872,724)으로 곧장 걸으면 끝 바위에 끼지 않고 내려간다
+## (끝에 닿은 바위는 원 가운데를 테두리 밖에 둬, 부딪히면 안쪽으로 미끄러져 돈다 — 원 두 개면 사이 홈에 낌).
 func test_walk_down_right_edge_reaches_exit() -> void:
 	var st := load(ST) as StageTheme
 	var obs: Obstacles = auto_free(Obstacles.new())
@@ -27,7 +27,7 @@ func test_walk_down_right_edge_reaches_exit() -> void:
 	(shape.shape as CircleShape2D).radius = HERO_R
 	body.add_child(shape)
 	add_child(body)
-	body.global_position = Vector2(869, -32)
+	body.global_position = Vector2(869, -260)
 	await get_tree().physics_frame
 	var goal := Vector2(872, 724)
 	for i in 360:  # 6초, 초당 330px
@@ -38,6 +38,12 @@ func test_walk_down_right_edge_reaches_exit() -> void:
 		if body.global_position.distance_to(goal) < 60.0:
 			break
 	assert_float(body.global_position.distance_to(goal)).is_less(60.0)
+
+
+func test_field_entry_is_clear_of_blockers() -> void:  # 들어서는 자리가 수박 원에 박혀 있었다 (예전 191)
+	var st := load(ST) as StageTheme
+	for c in st.map_blockers:
+		assert_float(st.zones[0].entry.distance_to(Vector2(c.x, c.y))).is_greater(c.z + HERO_R)
 
 
 func test_blockers_sit_on_prop_bases_not_leaves() -> void:
