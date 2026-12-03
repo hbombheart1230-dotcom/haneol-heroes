@@ -22,6 +22,5 @@ func _draw() -> void:
 	var r := px * 0.5 * data.glyph_paper_scale
 	if tail > 0.0:  # 먹 꼬리: 뒤로 갈수록 가늘게
 		Ink.stroke(self, Vector2(-tail - r * 0.5, 0.0), Vector2(-r * 0.3, 0.0), px * data.glyph_tail_width, data.glyph_rim)
-	var dot := VfxTextures.get_texture(SkillVfxData.Shape.DOT)
-	draw_texture_rect(dot, Rect2(-r * 1.05, -r * 1.05, r * 2.1, r * 2.1), false, data.glyph_paper)
+	InkPaint.wash(self, Vector2.ZERO, r * 1.05, data.glyph_paper)  # 붓 번짐 한지 바탕 (코드 점 그림 대신, 2026-12-03)
 	Ink.ring(self, Vector2.ZERO, r * 0.92, data.glyph_rim_width, data.glyph_rim, 1.0)  # 붓으로 그은 먹 테두리 (둥글게)

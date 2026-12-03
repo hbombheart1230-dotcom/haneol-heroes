@@ -1,6 +1,8 @@
 extends SceneTree
 ## 기술 하나를 느리게(시간 배율) 프레임마다 찍는다 → <폴더>/f_000.png… + times.txt (게임 시각 ms) → frames_to_gif.py.
 ## 장면은 growth_shot과 같다 (실제 main, 영웅 둘레 잡몹 8, 무적). 효과 겹 비교: HH_VFX_LAYERED=1 = 그림 셰이더 겹 켬 (시험),
+## HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
+## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
 
@@ -45,6 +47,12 @@ func _run() -> void:
 	GameSettings.enemy_hp_bars = false
 	GameSettings.save_settings()
 	SkillGrowthData.top_open = true  # 9 = 4단계 (판에서는 많이 깬 영웅만 열림)
+	if OS.get_environment("HH_SKILL_ART_OVER") == "1":
+		(load("res://data/feel/combat_feel.tres") as CombatFeelData).skill_art_under = false
+		var hi := load("res://data/feel/hit_impact.tres") as HitImpactData
+		hi.crowd_full = 8
+		hi.crowd_scale = 1.0
+		VfxTextures._parts = VfxBrushParts.new()  # 붓 그림 칸 비움 = 예전 코드 도형
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 200:
@@ -85,8 +93,13 @@ func _run() -> void:
 	var t := 0.0
 	var lines: PackedStringArray = []
 	var i := 0
+	var draws := 0.0
+	var peak := 0
 	while t < seconds:
 		await RenderingServer.frame_post_draw
+		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		draws += dc
+		peak = maxi(peak, dc)
 		var img := root.get_texture().get_image()
 		var vk := img.get_width() / 720.0
 		img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(
@@ -96,6 +109,7 @@ func _run() -> void:
 		await process_frame
 		t += root.get_process_delta_time()
 	Engine.time_scale = 1.0
+	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
 	quit()

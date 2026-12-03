@@ -94,6 +94,11 @@ extends Resource
 @export var combo_hold_time: float = 0.35
 ## 기술 그림 위에 그리는 시전 동작(SkillDef.hero_over_fx)의 영웅 z: FxLayer(5) 위, 보상 그림(7) 아래.
 @export var cast_over_fx_z: int = 6
+## 기술 그림을 적·영웅 아래 층에 (시험판 12 사용자: "스킬 효과 때문에 적이 안 보여", SkillArtLayer).
+## 켜면 큰 그림(물결 탄·그림 조각·빛 번짐·바닥 자국·물보라 입자)이 절대 z skill_art_z에서 적·영웅보다 먼저 그려진다.
+## 판정 고리·바늘·베인 자국·피해 숫자·접점 섬광은 그대로 위. 끄면 예전처럼 모두 FxLayer(5) 위.
+@export var skill_art_under: bool = true
+@export var skill_art_z: int = 0
 ## 연계 흐름 (사용자: "연계가 뚝뚝 끊어지는것"): 동작이 바뀔 때 앞 그림을 겹쳐 흐리게 지우는 시간(초)·처음 진하기,
 ## 타 사이에 내딛은 그림 위치를 유지할지 (예전: 타마다 제자리로 돌아왔다 다시 나가 덜컥거림).
 @export var anim_blend_time: float = 0.08

@@ -220,7 +220,8 @@ def make_ring() -> None:
     inner = outer - thick
     a = smooth(outer - r, 0.012) * smooth(r - inner, 0.012)
     dry = 1.0 - 0.45 * np.clip(noise2(n, 9.0), 0, 1) * (0.5 + 0.5 * np.sin(ang + 0.6))
-    save(np.dstack([np.ones((n, n, 3)), a * dry]), "ink_ring.png")
+    # ink_ring.png는 2026-12-03부터 Codex 붓 원상 (build/plan/codex_image_log.md) — 덮어쓰지 않는다
+    # save(np.dstack([np.ones((n, n, 3)), a * dry]), "ink_ring.png")
 
 
 if __name__ == "__main__":

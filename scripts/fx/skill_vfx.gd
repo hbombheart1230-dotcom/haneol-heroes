@@ -95,10 +95,18 @@ func _draw() -> void:
 			var fs := int(maxf(s, 8.0))
 			draw_string(UiStyle.TITLE_FONT, Vector2(-s * 0.5, s * 0.35), p["glyph"], HORIZONTAL_ALIGNMENT_LEFT,
 				-1, fs, col)
-		elif p["tex"] != null:  # 부품 그림 조각 (색은 그림 그대로, 투명도만 따라감)
+		elif p["tex"] != null:  # 부품 그림 조각 (색은 그림 그대로 투명도만 따라감, part_tint면 color로 물들임)
 			var tex: Texture2D = p["tex"]
 			var h := s * tex.get_height() / maxf(tex.get_width(), 1.0)
-			draw_texture_rect(tex, Rect2(-s * 0.5, -h * 0.5, s, h), false, Color(1, 1, 1, col.a))
-		else:
-			draw_texture_rect(VfxTextures.get_texture(d.shape), Rect2(Vector2(-s, -s) * 0.5, Vector2(s, s)), false, col)
+			draw_texture_rect(tex, Rect2(-s * 0.5, -h * 0.5, s, h), false, col if d.part_tint else Color(1, 1, 1, col.a))
+		else:  # 붓 그림 조각을 color로 물들여 (코드 도형 대신, VfxBrushParts)
+			var bt := VfxTextures.brush(d.shape)
+			var bh := s * bt.get_height() / maxf(bt.get_width(), 1.0)
+			draw_texture_rect(bt, Rect2(-s * 0.5, -bh * 0.5, s, bh), false, _lift(col))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 붓 입자 밝기 올림 (VfxBrushParts.lift; 표가 없으면 그대로).
+static func _lift(col: Color) -> Color:
+	var p := VfxTextures.parts()
+	return p.lifted(col) if p else col
