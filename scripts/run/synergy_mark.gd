@@ -30,8 +30,10 @@ extends SynergyEffect
 @export var glow_color: Color = Color(0.95, 0.97, 1.0, 0.85)
 
 
+## 짝패 시계: 적 공격과 같은 시계 (게임은 실제 시각 그대로, 시뮬·자동 조작은 판 시각). 예전엔 늘 실제 벽시계라
+## 시뮬에선 표식이 판 내내, ×4 자동 조작에선 4배 길게 남았다 (sim_parity_12-03 2절 #1).
 static func now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return EnemyAttack.now_sec()
 
 
 func _key() -> StringName:
