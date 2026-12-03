@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/cc_grasshopper/cc_grasshopper.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/feel/chochung_mid_group_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/cc_captain_hop.tres" id="hop"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -58,6 +59,7 @@ kite_while_aiming = 0.5
 [resource]
 script = ExtResource("1_enemy")
 id = &"cc_hopper_captain"
+behaviour = ExtResource("hop")
 display_name = "방아깨비 명궁"
 max_hp = 1200
 xp = 3
