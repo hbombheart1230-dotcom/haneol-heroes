@@ -42,6 +42,8 @@ var _t: float = 0.0
 var _spawned: int = 0
 ## false면 접촉 피해를 세지 않는다 (예고 공격만의 박자를 볼 때).
 var contact := true
+## 이번 틀에 영웅이 내닫는 중이었나 (영웅 틱 전에 잼): 게임은 내닫기 마지막 틀까지 접촉 피해 0 (player.gd dash_frame, sim_parity #7).
+var dash_frame := false
 ## 난이도 단계 (0 보통·1 어려움·2 지옥, B6): 게임 StageApply와 같은 길 — 생성기 difficulty_level(잡몹 성질),
 ## 중간 우두머리 성질(MidBossTraits.for_level), 우두머리 뽑기(BossDraw.apply, 판 씨앗으로 고정). setup 전에 정한다.
 var level := 0
@@ -187,6 +189,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		if bot != Bot.IDLE and not hz and not dodged:
 			_steer(bot, list)
 		var charging := bot != Bot.IDLE and charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 모으는 동안은 탭 안 함
+		dash_frame = player.is_dashing()  # 마지막 내닫기 틀도 접촉 무적 (게임 player.gd와 같게)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다

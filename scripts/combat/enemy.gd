@@ -48,6 +48,7 @@ var attack: EnemyAttack
 ## 넉백 속도 (매 프레임 감쇠).
 var knockback: Vector2 = Vector2.ZERO
 var launch := EnemyLaunch.new()  # 큰 기술의 크게 날리기 (정해진 곡선)
+var unstick := EnemyUnstick.new()  # 영웅이 못 닿는 주머니·구석에 갇히면 영웅 가까이 다시 솟음
 var _stun_left: float = 0.0
 ## 장애물 돌아가기: 남은 시간, 부딪힌 면의 법선, 정면일 때 도는 쪽 (적마다 고정).
 var _detour_left: float = 0.0
@@ -293,6 +294,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
 	EnemySteer.note_obstacle(self)
+	unstick.tick(self, delta, chase)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
 		queue_redraw()
