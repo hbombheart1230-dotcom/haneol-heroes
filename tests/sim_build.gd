@@ -124,6 +124,10 @@ static func probe_hero(h: HeroData) -> void:
 		h.max_hp = int(OS.get_environment("HH_HERO_HP"))
 	if OS.get_environment("HH_SWING_GUARD") == "0":
 		h.swing_guard = null
+	if OS.get_environment("HH_SWING_GUARD_MULT") != "":  # 휘두를 때 받는 피해 배율 (없던 영웅이면 새로 붙임)
+		var g := h.swing_guard.duplicate() as SwingGuardData if h.swing_guard else SwingGuardData.new()
+		g.damage_taken_mult = float(OS.get_environment("HH_SWING_GUARD_MULT"))
+		h.swing_guard = g
 	if h.kit == null:
 		return
 	var k := float(OS.get_environment("HH_SKILL_RANGE")) if OS.get_environment("HH_SKILL_RANGE") != "" else 1.0
