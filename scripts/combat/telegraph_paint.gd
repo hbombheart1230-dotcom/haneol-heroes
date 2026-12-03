@@ -9,7 +9,7 @@ extends RefCounted
 const SQUASH := 0.6  # 원 예고는 바닥 원근으로 납작 (Ink.blob·Ink.ring과 같게)
 ## 번짐 결 채움: 먹 번짐 사각 그림의 가운데만 쓴다 (가장자리 흐림 없이 결만).
 const GRAIN_UV := Rect2(0.08, 0.2, 0.84, 0.6)
-## 붓 테 모양 묶음 (테 모양 하나 = 삼각형 묶음 + 속심 점): 예고마다 매 프레임 다시 만들면 스크립트 시간이 크다
+## 붓 테 모양 묶음 (테 모양 하나 = 삼각형 묶음, 속심 붓 획 포함): 예고마다 매 프레임 다시 만들면 스크립트 시간이 크다
 ## (예고 하나 약 0.3ms, 2026-11-26 test_telegraph_cost). 모양(종류·크기)·번쩍임·어두운 바닥·테 인주가 같으면 다시 쓴다.
 ## 모양은 제자리(원점·0도)로 만들어 두고 draw_set_transform으로 옮겨 그린다.
 const CACHE_MAX := 256
@@ -92,7 +92,7 @@ static func _ellipse_wash(c: CanvasItem, center: Vector2, radius: float, col: Co
 
 
 ## 붓 테 하나를 at·angle에 그린다 (묶음은 _cache에서, 없으면 만든다). a·b: 원 = 반지름·- / 부채 = 반지름·반각 / 띠 = 길이·반폭.
-## 그리기 호출: 붓 획 묶음 하나 + 속심 하나.
+## 그리기 호출: 붓 획 묶음 하나 (속심도 같은 묶음, 2026-12-03).
 static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angle: float, s: TelegraphStyleData, flash: bool,
 		seed: float, harm: bool = true) -> void:
 	var dark := s.dark_floor()
@@ -201,7 +201,7 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 
 
 ## 마른 붓 테 묶음: pts(판정 경계를 따라 촘촘한 점)를 짧은 붓 획으로. 끊김·굵기는 자리마다 고정 (프레임마다 같은 모양).
-## [삼각형 번호, 점, 색, 그림 좌표, 속심 점, 속심 색, 속심 굵기]. 겹: 종이 밑획(라: halo_*) → 인주 띠(라) → 먹 획.
+## [삼각형 번호, 점, 색, 그림 좌표]. 겹: 종이 밑획(라: halo_*) → 인주 띠(라) → 먹 획 → 속심 (판정 경계 위 끊김 없는 가는 붓 획).
 static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float, harm: bool = true) -> Array:
 	var w := s.brush_width * (s.flash_width_mult if flash else 1.0)
 	var col := Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.flash_alpha if flash else s.brush_alpha)
@@ -241,7 +241,8 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
 	# 판정 경계 속심: 매끈한 꺾은선 대신 끊김 없는 가는 붓 획 (같은 묶음 → 그리기 호출 하나 줄어듦, 2026-12-03 그림 검사 '매끈한 원')
 	var core := Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha)
-	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, (s.dark_core_width if dark else s.core_width) * CORE_BRUSH_K, core, s, seed + 5.0)
+	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, (s.dark_core_width if dark else s.core_width) * CORE_BRUSH_K, core, s, seed + 5.0,
+		0.0, true)
 	return [bi, bp, bc, bu]
 
 
@@ -283,7 +284,8 @@ static func _stamp(c: CanvasItem, at: Vector2, s: TelegraphStyleData, k: float, 
 ## 붓 한 획: pts[i0..i1]을 따라 이어진 띠 (굵기는 획을 따라 출렁, 양 끝은 가늘게), 붓 획 그림(InkPaint.EDGE)을 길이로 늘여 입힌다.
 ## 그리지 않고 묶음(bp 점·bc 색·bu 그림 좌표·bi 삼각형 번호)에 보탠다: 마디마다 왼쪽·오른쪽 점 둘, 이웃 마디와 사각형 = 삼각형 둘.
 static func _ribbon(bp: PackedVector2Array, bc: PackedColorArray, bu: PackedVector2Array, bi: PackedInt32Array,
-		pts: PackedVector2Array, i0: int, i1: int, w: float, col: Color, s: TelegraphStyleData, seed: float, shift: float = 0.0) -> void:
+		pts: PackedVector2Array, i0: int, i1: int, w: float, col: Color, s: TelegraphStyleData, seed: float, shift: float = 0.0,
+		core := false) -> void:
 	var n := i1 - i0 + 1
 	if n < 2:
 		return
@@ -293,15 +295,16 @@ static func _ribbon(bp: PackedVector2Array, bc: PackedColorArray, bu: PackedVect
 		var d := (pts[mini(i + 1, i1)] - pts[maxi(i - 1, i0)]).normalized()
 		var nrm := d.orthogonal()
 		var t := float(j) / float(n - 1)
-		var taper := minf(1.0, minf(t, 1.0 - t) * 4.0 + 0.25)  # 붓을 대고 떼는 끝
+		var taper := 1.0 if core else minf(1.0, minf(t, 1.0 - t) * 4.0 + 0.25)  # 붓을 대고 떼는 끝 (속심은 끊김 없이 고르게)
 		var th := w * taper * (1.0 - s.brush_jitter * 0.5 + s.brush_jitter * _wave(i, seed, 0.5)) * 0.5
 		var mid := pts[i] + nrm * shift  # shift: 띠 가운데를 점에서 수직으로 민 거리 (+ = nrm 쪽)
 		bp.append(mid + nrm * th)
 		bp.append(mid - nrm * th)
 		bc.append(col)
 		bc.append(col)
-		bu.append(Vector2(t, 0.0))
-		bu.append(Vector2(t, 1.0))
+		var u := 0.3 + 0.3 * _wave(i, seed, 0.21) if core else t  # 속심: 그림 가운데 진한 결만 오가게 (끝 열은 거의 비어 이음매에서 사라짐, 검토)
+		bu.append(Vector2(u, 0.0))
+		bu.append(Vector2(u, 1.0))
 		if j > 0:
 			var q := base + (j - 1) * 2  # 앞 마디 왼쪽·오른쪽 = q, q+1 / 이 마디 = q+2, q+3
 			bi.append_array(PackedInt32Array([q, q + 2, q + 3, q, q + 3, q + 1]))
