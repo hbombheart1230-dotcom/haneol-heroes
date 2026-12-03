@@ -25,6 +25,8 @@ var walls := 0
 ## 까닭 = Player.hit_log.last (attack·arrow·mark·lane·contact), 친 적 = 이번 틱에 공격을 끝낸(예고→회복) 가장 가까운 적의 id·종류.
 var now := 0.0
 var wave := ""
+## 물결 이름 → 처음 보인 시각 (초). [vs-waves] 줄.
+var wave_at := {}
 var hits: Array = []
 var _p: Player
 var _strikers: Array = []
@@ -42,6 +44,8 @@ func tick(list: Array, p: Player) -> void:
 		_p = p
 		p.hurt.connect(_on_hurt)
 	now += 1.0 / 60.0
+	if wave != "" and not wave_at.has(wave):
+		wave_at[wave] = snappedf(now, 0.1)  # 물결이 처음 보인 시각 (물결별 시간, sim_parity_12-03)
 	_strikers.clear()
 	if _last.size() > 4000:
 		_last.clear()
@@ -111,6 +115,14 @@ func hits_line(kind: String, stage: String, miss: float, s: int) -> String:
 		var k := "%s %s" % [h[1], h[3]]
 		by[k] = int(by.get(k, 0)) + int(h[2])
 	return "[vs-hits] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, str(by)]
+
+
+## 물결이 시작된 시각: [vs-waves] 줄 (게임·시뮬 같은 식).
+func waves_line(kind: String, stage: String, miss: float, s: int) -> String:
+	var parts: Array = []
+	for k in wave_at:
+		parts.append("%s %.1f" % [k, float(wave_at[k])])
+	return "[vs-waves] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, ", ".join(parts)]
 
 
 ## 결과 한 줄 ([vs-game] / [vs-sim]): 같은 모양이라 tools/sim/vs_compare.py가 나란히 읽는다.

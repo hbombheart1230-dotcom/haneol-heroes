@@ -94,7 +94,18 @@ func _run() -> void:
 	var seeds: Array = plan().get("seeds", _list("HH_AP_SEEDS", [11, 23, 37]))
 	var misses: Array = plan().get("miss", _list("HH_AP_MISS", [0.0, 0.2]))
 	var st := load("res://data/stages/%s.tres" % _stage) as StageTheme
-	var hero := StageSim.hero_of(st, str(plan().get("hero", OS.get_environment("HH_AP_HERO"))))  # HH_AP_HERO = 영웅 id (빈 칸 = 전장 주인)
+	var picks := str(plan().get("hero", OS.get_environment("HH_AP_HERO"))).split("-", false)  # HH_AP_HERO = 영웅 id, 여럿이면 - 로 (빈 칸 = 전장 주인)
+	for pick in (picks if not picks.is_empty() else PackedStringArray([""])):
+		await _hero_runs(st, StageSim.hero_of(st, pick), seeds, misses)
+	print("[vs-game] done")
+	if current_scene:  # 장면을 먼저 내리고 끝낸다 (그대로 quit하면 끝날 때 double free로 종료 코드가 0이 아님)
+		current_scene.queue_free()
+	_clocks()
+	await _wait(5)
+	quit(0)
+
+
+func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
 	var lab := "%s/%s" % [_stage, hero.get_file().get_basename()]  # 줄의 전장 칸에 영웅도 (vs_compare가 칸별로 나눔)
 	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
 		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
@@ -106,15 +117,10 @@ func _run() -> void:
 			var ty: VsTally = r.get("_tally")
 			if ty:
 				print(ty.hits_line("game", lab, float(m), int(s)))
+				print(ty.waves_line("game", lab, float(m), int(s)))
 				var dl := ty.death_line("game", lab, float(m), int(s))
 				if dl != "":
 					print(dl)
-	print("[vs-game] done")
-	if current_scene:  # 장면을 먼저 내리고 끝낸다 (그대로 quit하면 끝날 때 double free로 종료 코드가 0이 아님)
-		current_scene.queue_free()
-	_clocks()
-	await _wait(5)
-	quit(0)
 
 
 func _settings(hero_path: String) -> void:
