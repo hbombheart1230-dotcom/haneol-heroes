@@ -49,7 +49,7 @@ func _run() -> void:
 		var busy := t >= 2.0 and t < 3.2
 		for p in pairs:
 			var e: Enemy = p[0]
-			var home := Vector2(180 + 360 * int(p[1]), 340 + 360 * int(p[2]))
+			var home := Vector2(180 + 360 * int(p[1]), 420 + 340 * int(p[2]))  # 위 글자와 겹치지 않게
 			var around := Vector2.from_angle((2.0 if busy else t) * 2.4) * Vector2(80, 60)
 			var at := home + around
 			e.velocity = Vector2.ZERO if busy else Vector2.from_angle(t * 2.4 + PI * 0.5) * 140.0
