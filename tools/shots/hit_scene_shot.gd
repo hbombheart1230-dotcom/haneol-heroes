@@ -17,8 +17,12 @@ func _run() -> void:
 	var hero := args[0]
 	var age := float(args[2]) if args.size() > 2 else 0.06
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
-	for k in ["title_seen", "intro_seen", "stage_picked", "tutorial_done", "hero_picked", "opening_seen"]:
-		GameSettings.set(k, true)
+	GameSettings.title_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.stage_picked = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_picked = true
+	GameSettings.opening_seen = true
 	GameSettings.seen_stories = PackedStringArray(STAGE.keys())
 	GameSettings.hero_id = StringName(hero)
 	GameSettings.stage_id = STAGE[hero]
@@ -40,7 +44,8 @@ func _run() -> void:
 	spawner.active = false
 	for c in spawner.get_children():
 		if c is Enemy:
-			c.free()
+			c.queue_free()
+	await process_frame
 	seed(7)
 	VfxRng.seed_for_test(7)
 	var st: StageTheme = load("res://data/stages/%s.tres" % GameSettings.stage_id)
@@ -59,6 +64,10 @@ func _run() -> void:
 	var col := hd.attack.swing_color
 	col.a = 1.0
 	var layer := HitImpact.layer()
+	if layer == null:
+		push_error("hit_scene_shot: 충격 층 없음")
+		quit(1)
+		return
 	for i in foes.size():
 		var e := foes[i]
 		var at := HitImpact.contact_point(e, player.global_position)
