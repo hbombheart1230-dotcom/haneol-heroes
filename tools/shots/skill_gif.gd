@@ -1,7 +1,7 @@
 extends SceneTree
 ## 기술 하나를 느리게(시간 배율) 프레임마다 찍는다 → <폴더>/f_000.png… + times.txt (게임 시각 ms) → frames_to_gif.py.
 ## 장면은 growth_shot과 같다 (실제 main, 영웅 둘레 잡몹 8, 무적). 효과 겹 비교: HH_VFX_LAYERED=1 = 그림 셰이더 겹 켬 (시험),
-## HH_GRUNT_INK=1.5,0.75 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
+## HH_GRUNT_INK=1.5:0.75 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
 ## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
@@ -53,8 +53,8 @@ func _run() -> void:
 		hi.crowd_full = 8
 		hi.crowd_scale = 1.0
 		VfxTextures._parts = VfxBrushParts.new()  # 붓 그림 칸 비움 = 예전 코드 도형
-	if OS.get_environment("HH_GRUNT_INK") != "":  # 졸병 먹 윤곽 견본 "px,진하기" (BossInkData.grunt_outline_*, 기본 끔)
-		var gi := OS.get_environment("HH_GRUNT_INK").split(",")
+	if OS.get_environment("HH_GRUNT_INK") != "":  # 졸병 먹 윤곽 견본 "px:진하기" (BossInkData.grunt_outline_*, 기본 끔)
+		var gi := OS.get_environment("HH_GRUNT_INK").replace(",", ":").split(":")
 		BossInk.data().grunt_outline_px = float(gi[0])
 		BossInk.data().grunt_outline_alpha = float(gi[1])
 	main = load("res://scenes/main.tscn").instantiate()

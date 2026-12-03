@@ -88,7 +88,7 @@ func add_number(pos: Vector2, amount: int, style: int = 0) -> void:
 	var col := d.number_color_heavy if style == 2 else (d.number_color_big if style == 1 else d.number_color)
 	var size := d.number_size_heavy if style == 2 else (d.number_size_big if style == 1 else d.number_size)
 	_fx.append({"kind": "number", "pos": pos + Vector2(VfxRng.range_f(-10, 10), 0), "text": str(amount), "size": size,
-		"t": 0.0, "dur": d.number_time, "color": col})
+		"t": 0.0, "rt": 0.0, "dur": d.number_time, "color": col})
 
 
 ## 같은 열쇠의 숫자에 더한다 (살아 있으면). 반환: 더했으면 true.
@@ -159,6 +159,8 @@ func _process(delta: float) -> void:
 	for i in range(_fx.size() - 1, -1, -1):  # 거꾸로 돌며 제자리에서 지우기
 		var f: Dictionary = _fx[i]
 		f["t"] = float(f["t"]) + delta
+		if f.has("rt"):
+			f["rt"] = float(f["rt"]) + delta
 		if float(f["t"]) >= float(f["dur"]):
 			_fx.remove_at(i)
 	_shown = true
@@ -186,7 +188,7 @@ func _draw() -> void:
 func _draw_number(f: Dictionary, outline: bool) -> void:
 	var im := Feedback.feel_data().impact_data()
 	var k := float(f["t"]) / float(f["dur"])
-	var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * k - 30.0)
+	var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * rise_k(f, im) - 30.0)
 	var fs := int(f["size"])
 	var scaled := f.has("key")  # 쌓이는 숫자: 타마다 커지고, 막 더해진 순간 톡 튄다 (늘려 그림)
 	if scaled:
@@ -201,6 +203,14 @@ func _draw_number(f: Dictionary, outline: bool) -> void:
 		draw_string(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color(f["color"] as Color, 1.0 - k))
 	if scaled:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 숫자 떠오름 0~1: number_rise_time이 있으면 그 초 안에 빨리(감속) 올라 머문다 (쌓여도 다시 내려오지 않음, rt는 안 되돌림).
+static func rise_k(f: Dictionary, im: ImpactFeelData) -> float:
+	if im.number_rise_time <= 0.0 or not f.has("rt"):
+		return float(f["t"]) / float(f["dur"])
+	var x := clampf(float(f["rt"]) / im.number_rise_time, 0.0, 1.0)
+	return 1.0 - (1.0 - x) * (1.0 - x)
 
 
 func _draw_record(f: Dictionary) -> void:
