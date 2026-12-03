@@ -65,6 +65,7 @@ func _run() -> void:
 		if c:
 			c.process_mode = Node.PROCESS_MODE_DISABLED
 	var mouse := spawner.spawn_at(load(MOUSE), spot + Vector2(320, -60))
+	mouse.process_mode = Node.PROCESS_MODE_PAUSABLE  # 생성기는 멈췄어도 (새 적 안 나오게) 들쥐는 움직인다
 	_overlay = Overlay.new()
 	_overlay.mouse = mouse
 	_overlay.player = player
