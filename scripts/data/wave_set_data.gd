@@ -34,6 +34,11 @@ extends Resource
 ## 물결을 깰 때마다 최대 체력의 이 비율만큼 회복 (테스터 의견 0.4.3, 난이도와 무관하게 같은 값): 0 = 꺼짐. 중간 우두머리 물결이면 elite_clear_heal이 더해진다.
 @export_range(0.0, 1.0, 0.01) var wave_clear_heal: float = 0.1
 
+@export_group("솟아오르기 그림")
+## 첫 무리 솟는 자리 먹 번짐 밑에 까는 밝은 테 색 (SpawnEntry.RiseBloom). 알파 0 = 없음 (먹이 바닥에 잘 보이는 전장).
+## 경복궁처럼 바닥이 어두운 갈색이면 검은 먹이 묻힌다 (시험판 13 사용자 "경복궁에서 솟아오르는 게 안 보였다").
+@export var rise_rim: Color = Color(0, 0, 0, 0)
+
 @export_group("우두머리 부르기")
 ## 우두머리·중간 우두머리가 부르는 그 전장의 원거리 대형 (비면 부르지 않음). 사용자 0.4.3 "보스전에서 왕창 부르는 거, 중간 보스도 몇 번".
 @export var call_formation: FormationData

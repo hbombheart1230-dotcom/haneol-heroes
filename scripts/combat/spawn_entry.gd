@@ -24,6 +24,8 @@ static func rise(sp: EnemySpawner, d: EnemyData, at: Vector2, elite: bool, w: Wa
 	var b := RiseBloom.new()
 	b.life = w.rise_time + 0.5
 	b.rise = w.rise_time
+	if sp.waves and sp.waves.data:
+		b.rim = sp.waves.data.rise_rim
 	b.position = at - sp.global_position
 	sp.add_child(b)
 	sp.move_child(b, 0)  # 바닥 위, 적 몸 아래
@@ -122,6 +124,7 @@ class RiseBloom extends Node2D:
 	var t := 0.0
 	var life := 0.95
 	var rise := 0.45
+	var rim := Color(0, 0, 0, 0)  # 밑에 까는 밝은 테 (WaveSetData.rise_rim), 알파 0이면 안 그림
 	var _spin := 0.0
 
 	func _ready() -> void:
@@ -149,5 +152,8 @@ class RiseBloom extends Node2D:
 		var a := 0.8 * (1.0 - clampf((t - rise) / maxf(life - rise, 0.001), 0.0, 1.0))
 		var s := feel.spawn_warn_size * (0.4 + 0.6 * k)
 		draw_set_transform(Vector2.ZERO, _spin + t * 0.5, Vector2(1.0, 0.5))
+		if rim.a > 0.0:  # 같은 먹 그림을 조금 크게, 밝은 색으로 먼저 (어두운 바닥에서 테두리가 보이게)
+			var r := s * 1.18
+			draw_texture_rect(tex, Rect2(-r * 0.5, -r * 0.5, r, r), false, Color(rim.r, rim.g, rim.b, rim.a * a))
 		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(0.06, 0.05, 0.07, a))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

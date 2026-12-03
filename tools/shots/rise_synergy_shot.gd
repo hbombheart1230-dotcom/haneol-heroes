@@ -45,11 +45,11 @@ func _run() -> void:
 		if n is SpawnEntry.RiseBloom:
 			bloom.append(n)
 		elif n is Enemy:
-			n.ready.connect(func() -> void:
-				if SpawnEntry.rising(n):
+			(func() -> void:  # 솟기 표시는 만든 다음에 붙으므로 한 박자 뒤에 센다
+				if is_instance_valid(n) and SpawnEntry.rising(n):
 					risen += 1
 				else:
-					walked += 1, CONNECT_ONE_SHOT))
+					walked += 1).call_deferred())
 	for i in 10:
 		await process_frame
 	player.grant_invulnerability(999.0)
