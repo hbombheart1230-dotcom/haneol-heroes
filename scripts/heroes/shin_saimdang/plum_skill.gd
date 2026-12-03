@@ -20,6 +20,13 @@ extends SkillDef
 @export var beat_last_weight: float = 1.5
 @export var petal_travel: float = 0.12
 @export var beat_sfx: StringName = &"mat_brush"
+@export_group("범위 고리 바퀴살 (range_rings, 사용자: 없으면 허전 — 붓 획으로)")
+## 가운데서 뻗는 붓 획 수·굵기(px, 꽃잎 붓 획 그림이 보이게)·길이(반경 배, 최소~1)·방향 흔들림(도) — 곧은 바퀴살이 아니라 손으로 친 획.
+@export var spoke_count: int = 10
+@export var spoke_width: float = 10.0
+@export var spoke_len_min: float = 1.0
+@export var spoke_jitter_deg: float = 0.0
+
 @export_group("큰 변형 · 꽃비")
 ## 0보다 크면 이 시간(초) 동안 꽃잎이 남아 계속 피해.
 @export var petal_time: float = 0.0
@@ -72,7 +79,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
-		for i in 10:
-			var d := Vector2.from_angle(TAU * i / 10.0)
-			ctx.fx.add_slash(center + d * 30.0, center + d * radius, 10.0, 0.35, fx_color)
+		for i in spoke_count:
+			var d := Vector2.from_angle(TAU * i / spoke_count + deg_to_rad(VfxRng.range_f(-spoke_jitter_deg, spoke_jitter_deg)))
+			var len := radius * VfxRng.range_f(minf(spoke_len_min, 1.0), 1.0)
+			ctx.fx.add_slash(center + d * 30.0, center + d * len, spoke_width, 0.35, fx_color)
 	return SkillRun.instant(hits)  # 멈춤은 꽃잎이 다 닿은 뒤 한 번 (SkillMultiHit.finale)

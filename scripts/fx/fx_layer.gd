@@ -16,8 +16,10 @@ const STACK_GROW_MAX := 1.6
 const MAX_FX := 256
 
 
-func add_ring(pos: Vector2, radius: float, duration: float, color: Color) -> void:
-	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU})
+## countdown: 사는 내내 천천히 퍼진다 (떨어질 때까지 남은 시간을 보여 주는 예고 고리, 세종 유성). 아니면 fx_ring_grow초에 다 퍼짐.
+func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countdown: bool = false) -> void:
+	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU,
+		"countdown": countdown})
 
 
 func add_slash(from: Vector2, to: Vector2, width: float, duration: float, color: Color) -> void:
@@ -88,7 +90,7 @@ func add_number(pos: Vector2, amount: int, style: int = 0) -> void:
 	var col := d.number_color_heavy if style == 2 else (d.number_color_big if style == 1 else d.number_color)
 	var size := d.number_size_heavy if style == 2 else (d.number_size_big if style == 1 else d.number_size)
 	_fx.append({"kind": "number", "pos": pos + Vector2(VfxRng.range_f(-10, 10), 0), "text": str(amount), "size": size,
-		"t": 0.0, "dur": d.number_time, "color": col})
+		"t": 0.0, "rt": 0.0, "dur": d.number_time, "color": col})
 
 
 ## 같은 열쇠의 숫자에 더한다 (살아 있으면). 반환: 더했으면 true.
@@ -125,13 +127,13 @@ func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mul
 
 
 ## 붓 그림 하나를 가운데 맞춰 돌려 그린다. 그림이 없으면 false (코드 그림으로 대신).
-func _tex_draw(tex: Texture2D, pos: Vector2, size: float, rot: float, col: Color) -> bool:
+func _tex_draw(tex: Texture2D, pos: Vector2, size: float, rot: float, col: Color, outline_scale: float = -1.0) -> bool:
 	if tex == null:
 		return false
 	draw_set_transform(pos, rot, Vector2.ONE)
 	var feel := Feedback.feel_data()
 	if feel.fx_ink_outline > 0.0:  # 먹 외곽선: 같은 그림을 조금 크게 먹색으로 먼저 (밝은 바닥에서 테두리)
-		var o := size * feel.fx_ink_outline_scale
+		var o := size * (outline_scale if outline_scale > 0.0 else feel.fx_ink_outline_scale)
 		draw_texture_rect(tex, Rect2(-o * 0.5, -o * 0.5, o, o), false, Color(Ink.INK, col.a * feel.fx_ink_outline))
 	draw_texture_rect(tex, Rect2(-size * 0.5, -size * 0.5, size, size), false, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -159,6 +161,8 @@ func _process(delta: float) -> void:
 	for i in range(_fx.size() - 1, -1, -1):  # 거꾸로 돌며 제자리에서 지우기
 		var f: Dictionary = _fx[i]
 		f["t"] = float(f["t"]) + delta
+		if f.has("rt"):
+			f["rt"] = float(f["rt"]) + delta
 		if float(f["t"]) >= float(f["dur"]):
 			_fx.remove_at(i)
 	_shown = true
@@ -167,12 +171,17 @@ func _process(delta: float) -> void:
 
 ## 겹: 모양(고리·획·띠·낙하·번개)은 만든 차례 그대로 (밑칠 → 위 그림: 내닫기 먹 밑칠, 별자리 점) → 타격 튐 → 숫자·글자.
 ## 튐과 숫자는 따로 모아야 그리기 호출이 묶인다 (번갈면 하나마다 호출). 숫자는 테두리를 모두 그린 뒤 글씨.
+## 고리도 모양 겹 맨 뒤에 따로 (별자리처럼 획·획·고리가 번갈면 그림이 바뀔 때마다 호출: 성좌진 +6, 2026-12-03 cover_probe).
 static func layer_of(kind: String) -> int:
-	return 2 if kind == "number" else (1 if kind == "spark" else 0)
+	if kind == "number":
+		return 3
+	if kind == "spark":
+		return 2
+	return 1 if kind == "ring" else 0
 
 
 func _draw() -> void:
-	for layer in 2:
+	for layer in 3:
 		for f in _fx:
 			if layer_of(f["kind"]) == layer:
 				_draw_record(f)
@@ -186,7 +195,7 @@ func _draw() -> void:
 func _draw_number(f: Dictionary, outline: bool) -> void:
 	var im := Feedback.feel_data().impact_data()
 	var k := float(f["t"]) / float(f["dur"])
-	var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * k - 30.0)
+	var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * rise_k(f, im) - 30.0)
 	var fs := int(f["size"])
 	var scaled := f.has("key")  # 쌓이는 숫자: 타마다 커지고, 막 더해진 순간 톡 튄다 (늘려 그림)
 	if scaled:
@@ -203,14 +212,25 @@ func _draw_number(f: Dictionary, outline: bool) -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## 숫자 떠오름 0~1: number_rise_time이 있으면 그 초 안에 빨리(감속) 올라 머문다 (쌓여도 다시 내려오지 않음, rt는 안 되돌림).
+static func rise_k(f: Dictionary, im: ImpactFeelData) -> float:
+	if im.number_rise_time <= 0.0 or not f.has("rt"):
+		return float(f["t"]) / float(f["dur"])
+	var x := clampf(float(f["rt"]) / im.number_rise_time, 0.0, 1.0)
+	return 1.0 - (1.0 - x) * (1.0 - x)
+
+
 func _draw_record(f: Dictionary) -> void:
 	var feel := Feedback.feel_data()
 	var k := float(f["t"]) / float(f["dur"])
 	var c: Color = f["color"]
 	match f["kind"]:
 		"ring":  # 범위·예고: 붓으로 그린 고리 그림을 기술 색으로 (그림이 없으면 먹선)
-			var r := float(f["r"]) * (0.35 + 0.65 * k)
-			if not _tex_draw(feel.ring_art, f["pos"], r * 2.3, float(f.get("seed", 0.0)) + k, Color(c, 1.0 - k)):
+			var gk := k if feel.fx_ring_grow <= 0.0 or f.get("countdown", false) else 1.0 - pow(1.0 - clampf(float(f["t"]) / feel.fx_ring_grow, 0.0, 1.0), 2.0)
+			var r := float(f["r"]) * (0.35 + 0.65 * gk)  # 처음 fx_ring_grow초에 다 퍼지고 그 자리에서 옅어짐
+			var art := feel.fx_ring_art if feel.fx_ring_art else feel.ring_art
+			if not _tex_draw(art, f["pos"], r * feel.fx_ring_size, float(f.get("seed", 0.0)) + k, Color(c, 1.0 - k),
+					feel.fx_ring_outline_scale if feel.fx_ring_art else -1.0):
 				Ink.ring(self, f["pos"], r, 16.0 * (1.0 - k) + 3.0, Color(c.darkened(0.35), (1.0 - k) * 0.85))
 		"slash":  # 붓 획 검기
 			var a2: Vector2 = f["a"]

@@ -4,6 +4,9 @@ extends Node2D
 ## 모양은 SkillVfxData, 개수 상한·수묵 셰이더 세기는 CombatFeelData("기술 이펙트").
 
 const SHADER := preload("res://shaders/ink_vfx.gdshader")
+## 글자 입자 그림 (구운 자모). 비면 예전처럼 draw_string.
+const GLYPH_STRIP_PATH := "res://data/vfx/glyph_strip.tres"
+static var _strip: GlyphStripData
 
 var feel: CombatFeelData
 ## {data, pos, vel, t, life, size, rot, spin, glyph}
@@ -23,6 +26,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	mat.set_shader_parameter("edge_ink", feel.vfx_edge_ink)
 	mat.set_shader_parameter("noise_scale", feel.vfx_noise_scale)
 	material = mat
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 구운 글자 칸(밉맵)을 1/2~1/4로 줄여 그려도 매끈 (밉맵 없는 그림은 그대로)
 
 
 func count() -> int:
@@ -92,9 +96,15 @@ func _draw() -> void:
 			scale = Vector2(d.stretch, 1.0)
 		draw_set_transform(p["pos"], rot, scale)
 		if d.shape == SkillVfxData.Shape.GLYPH and p["glyph"] != "":
-			var fs := int(maxf(s, 8.0))
-			draw_string(UiStyle.TITLE_FONT, Vector2(-s * 0.5, s * 0.35), p["glyph"], HORIZONTAL_ALIGNMENT_LEFT,
-				-1, fs, col)
+			var st := strip()
+			var reg := st.region(p["glyph"]) if st else Rect2()
+			if reg.size.x > 0.0:  # 구운 글자 칸 (같은 글꼴·자리, 한 장이라 묶임)
+				var c := s * st.cell_k
+				draw_texture_rect_region(st.tex, Rect2(-c * 0.5, -c * 0.5, c, c), reg, col)
+			else:
+				var fs := int(maxf(s, 8.0))
+				draw_string(UiStyle.TITLE_FONT, Vector2(-s * 0.5, s * 0.35), p["glyph"], HORIZONTAL_ALIGNMENT_LEFT,
+					-1, fs, col)
 		elif p["tex"] != null:  # 부품 그림 조각 (색은 그림 그대로 투명도만 따라감, part_tint면 color로 물들임)
 			var tex: Texture2D = p["tex"]
 			var h := s * tex.get_height() / maxf(tex.get_width(), 1.0)
@@ -110,3 +120,9 @@ func _draw() -> void:
 static func _lift(col: Color) -> Color:
 	var p := VfxTextures.parts()
 	return p.lifted(col) if p else col
+
+
+static func strip() -> GlyphStripData:
+	if _strip == null and ResourceLoader.exists(GLYPH_STRIP_PATH):
+		_strip = load(GLYPH_STRIP_PATH) as GlyphStripData
+	return _strip

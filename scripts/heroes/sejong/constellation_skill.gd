@@ -251,6 +251,8 @@ class StarChainRun extends SkillRun:
 			if next >= pts.size():
 				finished = shower == null or shower.done()
 				break
+			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
+				rake = null
 			hits += skill.link(ctx, prev, pts[next], struck, rake)
 			if shower:
 				shower.add_star(pts[next], next)
