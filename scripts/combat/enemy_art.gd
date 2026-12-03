@@ -118,7 +118,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		EnemyAttackData.Kind.SHOCKWAVE:
 			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리
-			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0)
+			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0, a.data.drop_weight == null)
 
 
 ## ④ 가: 영웅 자리에 떨어지는 공격의 과녁 점 — 한지색 테 + 먹 점 (빨강 아님), 예고가 차오를수록 짙게.

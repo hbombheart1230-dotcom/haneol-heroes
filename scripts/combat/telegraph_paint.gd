@@ -17,7 +17,7 @@ enum Rim { CIRCLE, CONE, BAND }
 static var _cache := {}
 
 
-static func circle(c: CanvasItem, center: Vector2, radius: float, k: float, flash: bool, fill: bool, rim: bool, seed: float) -> void:
+static func circle(c: CanvasItem, center: Vector2, radius: float, k: float, flash: bool, fill: bool, rim: bool, seed: float, stamp := true) -> void:
 	var s := TelegraphStyleData.default()
 	if s.look == TelegraphStyleData.NOW:
 		if fill:
@@ -30,7 +30,8 @@ static func circle(c: CanvasItem, center: Vector2, radius: float, k: float, flas
 		_ellipse_wash(c, center, radius * _bleed(s, k), Color(s.fill_color(), _ink_alpha(s, k)))  # 가운데서 번진다
 	if rim:
 		_rim(c, Rim.CIRCLE, radius, 0.0, center, 0.0, s, flash, seed)
-		_stamp(c, center + Vector2(cos(-0.8), sin(-0.8) * SQUASH) * radius, s, k, flash)
+		if stamp:  # 떨어지는 추(SlamWeight)가 있으면 낙관 대신 추가 친다
+			_stamp(c, center + Vector2(cos(-0.8), sin(-0.8) * SQUASH) * radius, s, k, flash)
 
 
 ## 부채: origin에서 aim 방향 a0, 반각 half, 반지름 radius.
