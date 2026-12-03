@@ -41,7 +41,11 @@ func _draw() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = data.seed
-	var pts := edge_points(outline, data.tuft_spacing)
+	var pts: Array = []
+	for p in edge_points(outline, data.tuft_spacing):  # 건너뛰기·안팎 흩기 (같은 씨앗이라 늘 같은 모양)
+		if rng.randf() < data.skip_chance:
+			continue
+		pts.append([(p[0] as Vector2) + (p[1] as Vector2) * rng.randf_range(-data.jitter, data.jitter), p[1]])
 	for p in pts:  # 발치 그림자: 안쪽으로 납작한 먹 덩어리를 겹친다
 		var at: Vector2 = p[0] - (p[1] as Vector2) * data.shadow_width * 0.35
 		_batch.blob(at, data.shadow_width * 0.6, data.shadow_color, rng.randf() * 50.0, 0.25, 0.55)
