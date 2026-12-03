@@ -54,6 +54,7 @@ func _run() -> void:
 	var now := 0.0
 	var n := 0
 	var seg_end := 0.0
+	var dc: Array[int] = []  # 틀마다 그리기 호출 (전후 비용 비교)
 	var finger := STICK
 	_touch(STICK, true)
 	for leg in LEGS:
@@ -71,11 +72,16 @@ func _run() -> void:
 			img.resize(img.get_width() / 2, img.get_height() / 2)
 			img.save_png(args[0] + "/f_%03d.png" % n)
 			times.append("%d" % int(now * 1000.0))
+			dc.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 			n += 1
 		print("[edge-walk] leg to %s ends at %s" % [goal, player.global_position])
 	FileAccess.open(args[0] + "/times.txt", FileAccess.WRITE).store_string("\n".join(times))
 	_touch(finger, false)
-	print("[edge-walk] frames %d" % n)
+	var sum := 0
+	for v in dc:
+		sum += v
+	print("[edge-walk] frames %d draw_calls avg %.1f max %d" % [n, float(sum) / maxi(dc.size(), 1), dc.max() if dc.size() else 0])
+	print("[edge-walk-dc] ", dc)
 	quit()
 
 
