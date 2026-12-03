@@ -110,7 +110,7 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 	else:
 		c.draw_circle(ctr, R, hero.body_color if hero else Color(0.3, 0.3, 0.3))
 	if hurt_t > 0.0:
-		c.draw_circle(ctr, R, Color(0.9, 0.1, 0.05, 0.5 * hurt_t / 0.45))
+		c.draw_circle(ctr, R, Color(UiStyle.SEAL_INK, 0.6 * hurt_t / 0.45))  # 맞음: 먹빛 번쩍
 	if level_t > LEVEL_TIME - 0.45:
 		var f := (level_t - (LEVEL_TIME - 0.45)) / 0.45  # 경지 오름: 얼굴은 가리지 않고 테두리만 금빛으로 번쩍
 		c.draw_arc(ctr, R + 6.0, 0.0, TAU, 48, Color(1, 0.95, 0.7, f), 6.0 + 10.0 * f)
@@ -121,7 +121,7 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 		var s := ctr + Vector2(R * 0.72, R * 0.72)
 		var rr := 19.0 * pop
 		c.draw_circle(s, rr + 2.5, UiStyle.GOLD)
-		c.draw_circle(s, rr, Color(0.66, 0.12, 0.1))
+		c.draw_circle(s, rr, UiStyle.SEAL_INK)
 		UiStyle.text(c, UiStyle.TITLE_FONT, s + Vector2(-rr, rr * 0.45), str(progress.level), int(24 * pop), Ink.PAPER,
 			rr * 2.0, Color(0, 0, 0, 0.0), 0)
 
@@ -143,7 +143,7 @@ func _draw_cards(c: CanvasItem, at: Vector2) -> void:
 	var card := Rect2(at + Vector2(2, -6.0 * card_pulse), Vector2(20, 26))
 	c.draw_rect(card.grow(2.0), UiStyle.GOLD if n > 0 else Color(UiStyle.GOLD_DIM, 0.6))
 	c.draw_rect(card, Color(Ink.PAPER, 1.0 if n > 0 else 0.5))
-	c.draw_rect(Rect2(card.position + Vector2(4, 5), Vector2(12, 11)), Color(0.66, 0.12, 0.1, 0.8 if n > 0 else 0.3))
+	c.draw_rect(Rect2(card.position + Vector2(4, 5), Vector2(12, 11)), Color(UiStyle.SEAL_INK, 0.9 if n > 0 else 0.35))
 	UiStyle.text(c, UiStyle.TITLE_FONT, at + Vector2(30, 22), "× %d" % n, 24,
 		UiStyle.GOLD if n > 0 else Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.8), 5)
 

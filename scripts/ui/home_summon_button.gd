@@ -240,7 +240,7 @@ func _draw() -> void:
 		draw_arc(c, (r + HomeSummonData.RIM) * s, -PI * 0.5, -PI * 0.5 + TAU * rules.fill(), 48, UiStyle.GOLD, 4.0)
 	var st := c + Vector2(r * 0.72, r * 0.72) * s  # 남은 횟수 도장
 	draw_circle(st, 17.0, UiStyle.GOLD if ok else UiStyle.GOLD_DIM)
-	draw_circle(st, 14.5, Color(0.66, 0.12, 0.1) if ok else Color(0.3, 0.25, 0.22))
+	draw_circle(st, 14.5, UiStyle.SEAL_INK if ok else Color(0.3, 0.25, 0.22))
 	UiStyle.text(self, UiStyle.TITLE_FONT, st + Vector2(-14.5, 8.0), str(rules.charges), 22, Ink.PAPER, 29.0,
 		Color(0, 0, 0, 0.0), 0)
 	var ty := c.y - r - HomeSummonData.RIM - data.text_gap  # 단추 위, 오른쪽 끝 맞춤 (오른쪽 기술 줄 위)

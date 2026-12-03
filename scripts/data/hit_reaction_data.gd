@@ -88,11 +88,11 @@ func blinks() -> bool:
 ## 무적 동안 깜빡임: 초당 켜고 끄기 횟수와 꺼질 때 투명도.
 @export var blink_hz: float = 12.0
 @export var blink_alpha: float = 0.4
-## 화면 가장자리 붉은 빛: 시간(초)·진하기·색.
+## 맞을 때 화면 가장자리 빛: 시간(초)·진하기·색.
 @export var vignette_time: float = 0.35
 @export var vignette_alpha: float = 0.55
 @export var vignette_color: Color = Color(0.6, 0.02, 0.02)
-## 가장자리 색 칸 (2026-12-02, 아침에 사용자가 고름): false = 빨강(vignette_color, 지금), true = 먹빛(vignette_ink_color).
+## 가장자리 색 칸 (2026-12-02 사용자 결정): false = 빨강(vignette_color), true = 먹빛(vignette_ink_color, combat_feel.tres가 지금 이쪽).
 ## 빨강은 적 예고 전용이라는 색 규칙과 맞추려면 먹빛 (시안 build/plan/big_hit_options.gif).
 @export var vignette_ink: bool = false
 @export var vignette_ink_color: Color = Color(0.05, 0.04, 0.05)
