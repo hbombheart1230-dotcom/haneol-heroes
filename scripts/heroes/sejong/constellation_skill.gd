@@ -91,6 +91,8 @@ extends SkillDef
 @export var rain_head_k: float = 0.37
 ## 작은 별이 닿을 때 별빛 (크기는 그림 데이터).
 @export var rain_land_vfx: SkillVfxData
+## 별비일 때 별자리 별 하나(피해 자리)의 터짐: 비면 shower_vfx. 큰 가시 별 그림(유성 터짐과 같은 모양) 대신 작은 별가루 (큰 별은 shower_vfx 그대로).
+@export var rain_hit_vfx: SkillVfxData
 
 
 ## 지금 성장 단계의 별비 별 수·크기 (없으면 0).
