@@ -327,7 +327,8 @@ func _steer(bot: Bot, list: Array) -> void:
 	if bot == Bot.DODGE and busy:
 		player.set_move_input(Vector2.ZERO)  # 예고 중엔 그 자리에서 계속 치다가 끝 무렵 대시 (위)
 	elif to_boss.length() > want:
-		player.set_move_input(to_boss.normalized())
+		player.set_move_input(SimChase.move_dir(self, tgt, want))  # 물러나는 상대는 앞을 겨눠 안쪽에서 (SimChase)
+		SimChase.maybe_dash(self, tgt, want)
 	else:
 		player.set_move_input(Vector2.ZERO)
 		player.facing = to_boss.normalized()
