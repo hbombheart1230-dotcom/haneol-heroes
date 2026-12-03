@@ -108,7 +108,6 @@ static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angl
 	if not (e[0] as PackedInt32Array).is_empty():
 		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), e[0], e[1], e[2], e[3], PackedInt32Array(),
 			PackedFloat32Array(), InkPaint.EDGE.get_rid())
-	c.draw_polyline(e[4], e[5], e[6])  # 판정 경계: 가장 또렷한 선
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -240,8 +239,14 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 			_ribbon(bp, bc, bu, bi, pts, r[0], r[1], bw, seal, s, seed, shift)
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
-	return [bi, bp, bc, bu, pts, Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha),
-		s.dark_core_width if dark else s.core_width]
+	# 판정 경계 속심: 매끈한 꺾은선 대신 끊김 없는 가는 붓 획 (같은 묶음 → 그리기 호출 하나 줄어듦, 2026-12-03 그림 검사 '매끈한 원')
+	var core := Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha)
+	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, (s.dark_core_width if dark else s.core_width) * CORE_BRUSH_K, core, s, seed + 5.0)
+	return [bi, bp, bc, bu]
+
+
+## 속심 붓 획 굵기 = core_width × 이 값 (붓 그림은 가장자리가 옅어 예전 선과 같은 굵기로 보이려면 더 넓게).
+const CORE_BRUSH_K := 2.0
 
 
 ## 붓 굵기 출렁임의 가장 큰 반폭 비율 (_ribbon: (1 − j/2 + j) / 2, brush_jitter 1 기준 0.75).
