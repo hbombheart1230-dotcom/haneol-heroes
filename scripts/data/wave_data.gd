@@ -37,15 +37,3 @@ func formations_at(s: int) -> Array:
 		if s >= from:
 			out.append([smarts_formations[k], smarts_formation_after[k] if k < smarts_formation_after.size() else 0])
 	return out
-
-@export_group("나타나는 모습 (2026-12-02 사용자 안 '다', SpawnEntry)")
-## 첫 무리(first_count)·중간 우두머리 무리: 먹이 번진 자리에서 솟아오름 (끄면 예전처럼 예고 박자 뒤 그냥 생김).
-@export var first_rise: bool = true
-## 솟는 시간(초): 이 동안 움직이지도 치지도 맞지도 않는다.
-@export var rise_time: float = 0.45
-## 이어 나오는 잡몹: 화면 바로 밖에서 생겨 걸어 들어옴 (끄면 예전처럼 화면 안).
-@export var rest_walk_in: bool = true
-## 화면 끝에서 얼마나 밖(px)에서 생기나.
-@export var walk_in_margin: float = 60.0
-## 카메라가 없을 때(시뮬) 영웅에게서 생기는 거리(px).
-@export var walk_in_dist: float = 700.0
