@@ -82,3 +82,46 @@ func test_attack_start_is_picked_at_once() -> void:
 		e.velocity = Vector2.ZERO
 		EnemySprite.tick(e, true)
 		assert_int(e.sprite_state).is_equal(EnemyAttack.State.RECOVER)
+
+
+## 그림 이름은 동작·방향이 바뀔 때만 새로 만들고, 다른 곳이 그림을 바꿔 두면 다시 튼다 (2026-12-03 한가한 틀).
+func test_sprite_name_is_cached_and_replayed_if_changed_elsewhere() -> void:
+	var e := _enemy("jurchen_soldier")
+	EnemySprite.update(e, false)
+	var first := e.sprite_name
+	assert_str(String(e.sprite.animation)).is_equal(String(first))
+	EnemySprite.update(e, false)
+	assert_bool(e.sprite_name == first).is_true()
+	var other: StringName = &""
+	for a in e.sprite.sprite_frames.get_animation_names():
+		if a != first:
+			other = a
+			break
+	e.sprite.play(other)
+	EnemySprite.update(e, false)
+	assert_str(String(e.sprite.animation)).is_equal(String(first))
+
+
+## 걸음마다 한 번 만든 적 목록을 같이 쓴다; 같은 걸음이라도 적이 늘면 새로.
+func test_peers_list_is_shared_and_refreshed_when_the_crowd_changes() -> void:
+	var a := _enemy("jurchen_soldier")
+	var l1 := EnemySteer.peers(get_tree())
+	assert_bool(l1.has(a)).is_true()
+	assert_bool(EnemySteer.peers(get_tree()) == l1).is_true()
+	var b := _enemy("jurchen_soldier")
+	var l2 := EnemySteer.peers(get_tree())
+	assert_bool(l2.has(b)).is_true()
+	assert_int(l2.size()).is_equal(get_tree().get_nodes_in_group(Enemy.GROUP).size())
+
+
+## 검토: 같은 걸음에 하나가 죽고 하나가 나와 수가 같아도 목록은 새로 (시뮬은 한 틀에 여러 걸음).
+func test_peers_refresh_when_one_dies_and_another_spawns_in_the_same_step() -> void:
+	var a := _enemy("jurchen_soldier")
+	var l1 := EnemySteer.peers(get_tree())
+	assert_bool(l1.has(a)).is_true()
+	a.remove_from_group(Enemy.GROUP)
+	EnemySteer.roster += 1  # Enemy가 죽을 때 하는 것
+	var c := _enemy("jurchen_soldier")
+	var l2 := EnemySteer.peers(get_tree())
+	assert_bool(l2.has(c)).is_true()
+	assert_bool(l2.has(a)).is_false()

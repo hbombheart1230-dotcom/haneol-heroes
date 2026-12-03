@@ -83,9 +83,13 @@ static func update(e: Enemy, busy: bool) -> void:
 		face = a.aim_dir
 	elif e.target and is_instance_valid(e.target):
 		face = e.target.global_position - e.global_position
-	var name_dir := StringName("%s_%d" % [anim, sheet.dir_index(face)])
-	if e.sprite.animation != name_dir:
-		e.sprite.play(name_dir)
+	var dir := sheet.dir_index(face)
+	if anim != e.sprite_anim or dir != e.sprite_dir:  # 이름은 동작·방향이 바뀔 때만 새로 만든다 (걸음마다 글자 만들기, 2026-12-03)
+		e.sprite_anim = anim
+		e.sprite_dir = dir
+		e.sprite_name = StringName("%s_%d" % [anim, dir])
+	if e.sprite.animation != e.sprite_name:
+		e.sprite.play(e.sprite_name)
 	e.sprite.speed_scale = 1.0
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)

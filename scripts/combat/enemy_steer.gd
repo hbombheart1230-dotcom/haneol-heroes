@@ -32,8 +32,10 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 			dir = EnemyBrain.stand_off(dir, to_target.normalized(), to_target.length(), stop, Enemy.AI.stand_off_band)
 	var push := Vector2.ZERO
 	for n in neighbors:
+		if not is_instance_valid(n):  # 같이 쓰는 목록: 지워진 적은 형 바꾸기 전에 건너뜀
+			continue
 		var other := n as Node2D
-		if other == null or other == e or not is_instance_valid(other):
+		if other == null or other == e:
 			continue
 		var off := e.global_position - other.global_position
 		var d := off.length()
@@ -68,3 +70,21 @@ static func note_obstacle(e: Enemy) -> void:
 			e._detour_normal = col.get_normal()
 			e._detour_left = 0.4
 			return
+
+
+## 모든 적 목록 (무리가 바뀔 때만 새로 만든다: 적마다 걸음마다 새 배열을 만들던 것, 2026-12-03 한가한 틀).
+## roster는 Enemy가 무리에 들고(add_to_group)·죽고(remove_from_group)·나무에서 빠질 때 올린다 — 시뮬처럼 한 틀에 여러 걸음을
+## 손으로 돌려도, 죽은 자리에 새 적이 나와 수가 같아도 맞게 (검토). 다른 나무(시험)면 새로.
+static var roster := 0
+static var _peers: Array[Node] = []
+static var _peers_roster := -1
+static var _peers_tree: SceneTree
+
+
+static func peers(tree: SceneTree) -> Array[Node]:
+	var n := tree.get_node_count_in_group(Enemy.GROUP)  # 적 스크립트 밖에서 무리를 바꾼 것(시험)도 잡게
+	if roster != _peers_roster or tree != _peers_tree or n != _peers.size():
+		_peers = tree.get_nodes_in_group(Enemy.GROUP)
+		_peers_roster = roster
+		_peers_tree = tree
+	return _peers

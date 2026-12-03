@@ -173,8 +173,26 @@ func _mark(pos: Vector2, tex: Texture2D, size: float, grow: float, slide: float,
 
 
 func _process(delta: float) -> void:
+	# 그릴 것이 없으면 다시 그리지 않는다 (비운 뒤 한 번만 지움, FxLayer와 같이) — 2026-12-03 한가한 틀 측정
+	var was := _shown
 	step(delta)
-	queue_redraw()
+	_shown = _alive()
+	if _shown or was:
+		queue_redraw()
+
+
+var _shown := false
+
+
+## 남은 조각·자국이 있나.
+func _alive() -> bool:
+	for v in _b_t:
+		if v >= 0.0:
+			return true
+	for v in _m_t:
+		if v >= 0.0:
+			return true
+	return false
 
 
 func step(delta: float) -> void:

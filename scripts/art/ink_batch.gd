@@ -21,6 +21,7 @@ func clear() -> void:
 
 
 ## Ink.stroke와 같은 네 점 (a, 35% 지점 ± 굵기) 붓 획.
+## (2026-12-03 한가한 틀 측정: 획마다 임시 Packed 배열 둘을 만들던 것 → 바로 넣기. 점·차례 그대로)
 func stroke(a: Vector2, b: Vector2, width: float, color: Color) -> void:
 	var d := b - a
 	if d.length_squared() < 0.01:
@@ -28,38 +29,89 @@ func stroke(a: Vector2, b: Vector2, width: float, color: Color) -> void:
 	var n := d.orthogonal().normalized() * width * 0.5
 	var mid := a + d * 0.35
 	var i := points.size()
-	points.append_array(PackedVector2Array([a, mid + n, b, mid - n * 0.7]))
-	for k in 4:
-		colors.append(color)
-	indices.append_array(PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3]))
+	points.append(a)
+	points.append(mid + n)
+	points.append(b)
+	points.append(mid - n * 0.7)
+	_colors(color, 4)
+	_quad_indices(i)
 
 
 ## Ink.blob와 같은 18점 덩어리 (가운데에서 부채꼴로).
+## 단위 모양(흔들림 포함)은 (seed, rough, squash)마다 한 번만 계산해 둔다 — 들불·풀숲은 seed가 칸 번호라 늘 같다.
 func blob(center: Vector2, radius: float, color: Color, seed: float = 0.0, rough: float = 0.12, squash: float = 1.0) -> void:
 	var c := points.size()
 	points.append(center)
-	colors.append(color)
-	var n := 18
-	for i in n:
-		var a := TAU * i / n
+	points.append_array(Transform2D(Vector2(radius, 0.0), Vector2(0.0, radius), center) * _blob_unit(seed, rough, squash))
+	_colors(color, BLOB_N + 1)
+	_fan_indices(c, BLOB_N)
+
+
+const BLOB_N := 18
+const _CACHE_MAX := 4096
+static var _blob_cache: Dictionary = {}
+
+
+## 반지름 1, 가운데 0인 덩어리 둘레 18점 (Ink.blob와 같은 식).
+static func _blob_unit(seed: float, rough: float, squash: float) -> PackedVector2Array:
+	var key := Vector3(seed, rough, squash)
+	var got: Variant = _blob_cache.get(key)
+	if got != null:
+		return got
+	var out := PackedVector2Array()
+	out.resize(BLOB_N)
+	for i in BLOB_N:
+		var a := TAU * i / BLOB_N
 		var wobble := 1.0 + rough * (sin(a * 3.0 + seed) * 0.6 + sin(a * 7.0 + seed * 2.3) * 0.4)
-		points.append(center + Vector2(cos(a), sin(a) * squash) * radius * wobble)
-		colors.append(color)
+		out[i] = Vector2(cos(a), sin(a) * squash) * wobble
+	if _blob_cache.size() >= _CACHE_MAX:  # 처치 자국처럼 seed가 제멋대로인 것이 쌓이지 않게
+		_blob_cache.clear()
+	_blob_cache[key] = out
+	return out
+
+
+## count개 같은 색.
+func _colors(color: Color, count: int) -> void:
+	var k := colors.size()
+	colors.resize(k + count)
+	for j in count:
+		colors[k + j] = color
+
+
+## 네 점(i..i+3) 사각형: 0-1-2, 0-2-3.
+func _quad_indices(i: int) -> void:
+	var k := indices.size()
+	indices.resize(k + 6)
+	indices[k] = i
+	indices[k + 1] = i + 1
+	indices[k + 2] = i + 2
+	indices[k + 3] = i
+	indices[k + 4] = i + 2
+	indices[k + 5] = i + 3
+
+
+## 가운데 c와 둘레 n점의 부채꼴 삼각형.
+func _fan_indices(c: int, n: int) -> void:
+	var k := indices.size()
+	indices.resize(k + n * 3)
 	for i in n:
-		indices.append_array(PackedInt32Array([c, c + 1 + i, c + 1 + (i + 1) % n]))
+		indices[k] = c
+		indices[k + 1] = c + 1 + i
+		indices[k + 2] = c + 1 + (i + 1) % n
+		k += 3
 
 
 ## 네 점 사각형 (draw_colored_polygon(네 점)과 같다: 0-1-2, 0-2-3).
 func quad(pts: PackedVector2Array, color: Color) -> void:
 	var i := points.size()
 	points.append_array(pts)
-	for k in 4:
-		colors.append(color)
-	indices.append_array(PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3]))
+	_colors(color, 4)
+	_quad_indices(i)
 
 
-## 채운 원 (draw_circle과 같은 모양: 작은 원은 SEGMENTS각형이면 눈으로 같다).
+## 채운 원 (draw_circle과 같은 모양: 작은 원은 SEGMENTS각형이면 눈으로 같다). 단위 원은 각 수마다 한 번만.
 const SEGMENTS := 24
+static var _circle_cache: Dictionary = {}
 
 
 func circle(center: Vector2, radius: float, color: Color, segments: int = SEGMENTS) -> void:
@@ -67,12 +119,21 @@ func circle(center: Vector2, radius: float, color: Color, segments: int = SEGMEN
 		return
 	var c := points.size()
 	points.append(center)
-	colors.append(color)
+	points.append_array(Transform2D(Vector2(radius, 0.0), Vector2(0.0, radius), center) * _circle_unit(segments))
+	_colors(color, segments + 1)
+	_fan_indices(c, segments)
+
+
+static func _circle_unit(segments: int) -> PackedVector2Array:
+	var got: Variant = _circle_cache.get(segments)
+	if got != null:
+		return got
+	var out := PackedVector2Array()
+	out.resize(segments)
 	for k in segments:
-		points.append(center + Vector2.from_angle(TAU * k / segments) * radius)
-		colors.append(color)
-	for k in segments:
-		indices.append_array(PackedInt32Array([c, c + 1 + k, c + 1 + (k + 1) % segments]))
+		out[k] = Vector2.from_angle(TAU * k / segments)
+	_circle_cache[segments] = out
+	return out
 
 
 ## 굵기 width 곧은 선 (draw_line과 같다: 양끝 그대로의 사각형).
@@ -99,7 +160,7 @@ func tex_quad(pts: PackedVector2Array, cols: PackedColorArray, quad_uvs: PackedV
 	points.append_array(pts)
 	colors.append_array(cols)
 	uvs.append_array(quad_uvs)
-	indices.append_array(PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3]))
+	_quad_indices(i)
 
 
 ## 그림 한 장을 xf 자리의 rect에 (draw_set_transform + draw_texture_rect와 같다: 음수 크기는 엔진처럼 자리는 두고 그림만 뒤집음).
@@ -117,14 +178,8 @@ func stamp(xf: Transform2D, rect: Rect2, color: Color) -> void:
 	uvs.append(Vector2(1.0 - u0, v0))
 	uvs.append(Vector2(1.0 - u0, 1.0 - v0))
 	uvs.append(Vector2(u0, 1.0 - v0))
-	for k in 4:
-		colors.append(color)
-	indices.append(i)
-	indices.append(i + 1)
-	indices.append(i + 2)
-	indices.append(i)
-	indices.append(i + 2)
-	indices.append(i + 3)
+	_colors(color, 4)
+	_quad_indices(i)
 
 
 ## 모은 것을 canvas에 한 번에 그리고 비운다 (_draw 안에서 부른다).

@@ -9,6 +9,9 @@ var at := PackedVector2Array()
 var state := PackedInt32Array()
 ## 불: 붙은 뒤 흐른 시간, 재: 재가 된 뒤 흐른 시간.
 var age := PackedFloat32Array()
+## 칸 상태가 바뀔 때마다 1씩 (그림이 다시 그릴 때를 알게, 2026-12-03 한가한 틀). 타는 칸 수.
+var version := 0
+var burning := 0
 var _index := {}
 var _near: Array[PackedInt32Array] = []
 
@@ -72,6 +75,8 @@ func ignite(p: Vector2, r: float) -> int:
 			state[i] = State.BURNING
 			age[i] = 0.0
 			n += 1
+	burning += n
+	version += int(n > 0)
 	return n
 
 
@@ -82,8 +87,10 @@ func douse(p: Vector2, r: float) -> int:
 		if state[i] != State.ASH and at[i].distance_to(p) <= r + data.cell * 0.5:
 			if state[i] == State.BURNING:
 				n += 1
+				burning -= 1
 			state[i] = State.ASH
 			age[i] = 0.0
+			version += 1
 	return n
 
 
@@ -102,14 +109,19 @@ func step(dt: float) -> PackedInt32Array:
 				if age[i] >= data.burn_time:
 					state[i] = State.ASH
 					age[i] = 0.0
+					burning -= 1
+					version += 1
 			State.ASH:
 				age[i] += dt
 				if age[i] >= data.regrow_time:
 					state[i] = State.DRY
 					age[i] = 0.0
+					version += 1
 	for j in spread:
 		state[j] = State.BURNING
 		age[j] = 0.0
+	burning += spread.size()
+	version += int(not spread.is_empty())
 	return spread
 
 
