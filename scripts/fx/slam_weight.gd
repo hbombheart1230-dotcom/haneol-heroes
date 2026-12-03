@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 			or enemy.attack.state != EnemyAttack.State.WINDUP:
 		_gone = 0.0  # 예고가 끊겼다 (기절·죽음·잠잠이): 내려오지 않고 사라진다
 	else:
-		_k = enemy.attack.windup_ratio()
+		_k = enemy.attack.strike_progress()  # 늦게 치기 한 박자까지 (예고가 다 차고 추가 먼저 닿지 않게, 독립 검토)
 		_seen = TellShowData.get_default().floor_visible(enemy.attack, enemy.attack.tell_level)
 	queue_redraw()
 	_top.queue_redraw()

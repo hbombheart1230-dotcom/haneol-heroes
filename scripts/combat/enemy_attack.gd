@@ -169,6 +169,16 @@ func is_flashing(flash_time: float) -> bool:
 	return windup_left() <= flash_time
 
 
+## 0~1 실제로 칠 때까지의 진행 (늦게 치기 한 박자 포함): 예고가 다 차도 한 박자 남았으면 1이 아니다 (떨어지는 추, SlamWeight).
+func strike_progress() -> float:
+	if state != State.WINDUP:
+		return 0.0
+	var extra := late_hold if late_hold > 0.0 and not _chain_hit and not is_shoot() else 0.0
+	var total := _windup_total + extra
+	var left := _timer if _holding else _timer + extra
+	return clampf(1.0 - left / maxf(total, 0.001), 0.0, 1.0)
+
+
 ## 0~1 예고 진행률 (예고 중이 아니면 0).
 func windup_ratio() -> float:
 	if state == State.WINDUP and _holding:

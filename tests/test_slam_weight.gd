@@ -103,6 +103,23 @@ func test_weight_falls_and_lands_on_the_strike() -> void:
 	assert_bool(w.is_queued_for_deletion()).is_true()
 
 
+## 늦게 치기 (정예 버릇 LATE_STRIKE): 예고가 다 차도 한 박자 남았으면 추는 아직 공중 — 실제로 칠 때 닿는다 (독립 검토).
+func test_late_hold_keeps_the_weight_up() -> void:
+	var e := _boss_windup()
+	e.attack.late_hold = 0.3
+	SlamWeight.spawn(e)
+	var w := _weight()
+	e.attack.tick(e.attack.windup_left() + 0.01, e.global_position, player)  # 예고가 다 참 → 한 박자 붙잡음
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_float(e.attack.windup_ratio()).is_equal(1.0)
+	w._process(0.0)
+	assert_float(w.fall_height()).is_greater(0.0)  # 아직 닿지 않음
+	e.attack.tick(0.2, e.global_position, player)
+	w._process(0.0)
+	assert_float(w.fall_height()).is_greater(0.0)
+	assert_float(w.fall_height()).is_less(w.data.height * 0.5)  # 거의 다 내려옴
+
+
 func test_cancelled_windup_drops_nothing() -> void:
 	var e := _boss_windup()
 	SlamWeight.spawn(e)
@@ -124,10 +141,11 @@ func test_hidden_floor_hides_the_fall() -> void:
 	SlamWeight.spawn(e)
 	var w := _weight()
 	w._process(0.016)
-	assert_bool(w._seen).is_false()
+	var seen_before := w._seen
 	SlamWeight.land(e)
+	ts.mode_by_level = keep  # 공유 기본값은 확인 전에 되돌린다 (실패해도 다른 시험에 남지 않게)
+	assert_bool(seen_before).is_false()
 	assert_bool(w._seen).is_true()
-	ts.mode_by_level = keep
 
 
 func test_plain_slam_without_weight_keeps_the_stamp() -> void:
