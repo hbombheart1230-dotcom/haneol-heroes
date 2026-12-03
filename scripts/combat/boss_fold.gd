@@ -16,7 +16,7 @@ static func pull(m: BossMark) -> bool:
 	var move := -signf(off) * minf(absf(off), m.data.pull_to_line)
 	if absf(move) < 1.0:
 		return false
-	return p.apply_control(m.source, across * move, m.data.fold_time)
+	return p.apply_control(m.source if is_instance_valid(m.source) else null, across * move, m.data.fold_time)
 
 
 ## 시험용: 띠 안 자리 pos가 접히면 갈 곳 (끌기 상한까지).

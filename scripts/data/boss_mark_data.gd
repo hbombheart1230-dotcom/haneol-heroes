@@ -33,3 +33,5 @@ enum Place { AROUND, ACROSS, FLANKS }
 @export var pull_to_line: float = 0.0
 ## 끌려가는 시간(초).
 @export var fold_time: float = 0.2
+## ACROSS 띠의 가운데(접힌 선)를 예고 자리(영웅)에서 보스 쪽으로 이만큼(px) 옮긴다 (0이면 영웅 자리). 접기는 영웅이 띠 바깥쪽에 걸리게 해 선으로 끌려오게.
+@export var across_offset: float = 0.0

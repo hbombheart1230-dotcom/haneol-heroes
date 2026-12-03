@@ -45,7 +45,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		spots.append(mid + side)
 		spots.append(mid - side)
 	elif d.place == BossMarkData.Place.ACROSS:
-		spots.append(at)
+		spots.append(at - aim * d.across_offset)  # 접기: 접힌 선(띠 가운데)을 영웅보다 보스 쪽에
 	else:
 		for i in d.count:  # 예고 자리 둘레에 고르게 (보스 쪽 반대부터 비껴서: 첫 자리가 보스와 영웅 사이를 막지 않게)
 			spots.append(at + Vector2.from_angle(aim.angle() + TAU * (i + 0.5) / maxi(d.count, 1)) * d.spread)
@@ -216,7 +216,7 @@ func _strike() -> void:
 		player.register_evade()
 		return
 	hit = player.apply_hit(damage)
-	if data.pull_to_line > 0.0:  # 그림 폭 접기 (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
+	if hit and data.pull_to_line > 0.0:  # 그림 폭 접기 (맞았을 때만 — 막기·무적이면 끌지 않음, 제어 규칙) (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
 		BossFold.pull(self)
 
 

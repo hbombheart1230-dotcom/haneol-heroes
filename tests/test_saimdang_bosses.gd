@@ -37,28 +37,49 @@ func test_mantis_stance_then_grab_then_claw() -> void:
 	assert_object(_find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SHOOT)).is_null()  # 쏘지 않는다
 
 
-func test_squirrel_fold_pulls_a_hero_inside_the_band_to_the_crease() -> void:
-	var d := load(SQUIRREL) as EnemyData
-	var fold := _find(d, func(a: EnemyAttackData) -> bool: return a.marks != null and a.marks.pull_to_line > 0.0)
-	assert_object(fold).is_not_null()
-	assert_bool("control" in fold.draw_tags).is_true()
-	assert_float(fold.windup).is_greater_equal(0.8)
+func _fold() -> EnemyAttackData:
+	return _find(load(SQUIRREL) as EnemyData, func(a: EnemyAttackData) -> bool: return a.marks != null and a.marks.pull_to_line > 0.0)
+
+
+## 접기 하나로 실제 놓기 길(BossMark.spawn)을 탄다: [보스, 영웅, 표시].
+func _fold_rig() -> Array:
 	var r := DrawRig.make(self, SQUIRREL, ANY, 300.0)
 	var e: Enemy = r[0]
 	var p: Player = r[1]
-	var m := BossMark.new()
-	m.data = fold.marks
-	m.source = e
-	m.player = p
-	m.dir = Vector2.RIGHT  # 가로 띠, 폭 방향은 위아래
-	(r[2] as Node).add_child(m)
-	m.global_position = p.global_position + Vector2(0, -50)  # 영웅은 접힌 선보다 50px 아래 (띠 안)
+	e.attack.data = _fold()
+	e.attack.begin_windup(e.global_position, p)
+	var marks := BossMark.spawn(e)
+	return [e, p, marks[0] if marks.size() == 1 else null]
+
+
+func test_squirrel_fold_pulls_a_hero_inside_the_band_to_the_crease() -> void:
+	var fold := _fold()
+	assert_object(fold).is_not_null()
+	assert_bool("control" in fold.draw_tags).is_true()
+	assert_float(fold.windup).is_greater_equal(0.8)
+	assert_float(fold.marks.across_offset).is_between(1.0, fold.marks.band_width * 0.5 - 1.0)  # 접힌 선은 보스 쪽, 영웅은 띠 안
+	var r := _fold_rig()
+	var e: Enemy = r[0]
+	var p: Player = r[1]
+	var m: BossMark = r[2]
+	assert_object(m).is_not_null()
+	var to_boss := (e.global_position - p.global_position).normalized()
+	assert_float((m.global_position - p.global_position).dot(to_boss)).is_equal_approx(fold.marks.across_offset, 1.0)
 	assert_bool(m.contains(p.global_position)).is_true()
-	var to := BossFold.folded_to(m, p.global_position)
-	assert_float(to.y).is_equal_approx(m.global_position.y, 0.5)
-	assert_bool(BossFold.pull(m)).is_true()
-	m.global_position = p.global_position + Vector2(0, -200)  # 띠 밖이면 끌지 않는다
-	assert_bool(BossFold.pull(m)).is_false()
+	m._strike()
+	assert_bool(m.hit).is_true()
+	assert_bool(p.cc_guard.pulling()).is_true()  # 맞으면 접힌 선(보스 쪽)으로 끌린다
+	assert_float(p.cc_guard._pull_vel.normalized().dot(to_boss)).is_greater(0.9)
+
+
+func test_fold_does_not_pull_when_the_hit_does_not_land() -> void:
+	var r := _fold_rig()
+	var p: Player = r[1]
+	var m: BossMark = r[2]
+	p.grant_invulnerability(5.0)  # 무적이면 피해도 끌림도 없다 (제어는 맞았을 때만)
+	m._strike()
+	assert_bool(m.hit).is_false()
+	assert_bool(p.cc_guard.pulling()).is_false()
 
 
 func test_squirrel_hides_acorns_that_go_off_late() -> void:

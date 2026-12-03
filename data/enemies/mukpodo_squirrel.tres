@@ -35,9 +35,10 @@ shape = 1
 place = 1
 count = 1
 band_length = 1500.0
-band_width = 140.0
-pull_to_line = 70.0
-fold_time = 0.2
+band_width = 220.0
+pull_to_line = 110.0
+fold_time = 0.25
+across_offset = 70.0
 
 [sub_resource type="Resource" id="Q_claw"]
 script = ExtResource("2_attack")
