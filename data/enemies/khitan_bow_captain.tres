@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot_normal.tres" id="g_lead_shot_normal"]
 [ext_resource type="Resource" path="res://data/enemies/traits/bow_fan.tres" id="g_bow_fan"]
+[ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -60,7 +61,7 @@ kite_while_aiming = 0.5
 
 [resource]
 script = ExtResource("1_enemy")
-traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal"), ExtResource("g_bow_fan")])
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal"), ExtResource("g_bow_fan"), ExtResource("g_hard_kite")])
 id = &"khitan_bow_captain"
 display_name = "거란 망령 명궁"
 max_hp = 1000

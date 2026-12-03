@@ -61,6 +61,8 @@ enum Kind {
 @export var punish_wait: float = 0.25
 ## 끝 자리 내려치기: 긴 내닫기가 내려앉은 자리가 이 거리(px) 안이고 쉬는 중이 아니면 그 자리에 예고 (자기 공격이 내려치기일 때만).
 @export var dash_end_range: float = 420.0
+## 끝 자리 겨누기: 켜면 사격도 내려앉은 자리로 바로 겨눈다 (궁수, 메인 2026-12-03 원거리 견제 ④). 끄면 내려치기만.
+@export var dash_end_shoot: bool = false
 ## 잔매: 영웅에게 막기 고리가 있을 때 쓰는 공격 (이어치기로 두 번). 고리가 없으면 원래 공격으로 돌아간다.
 @export var jab: EnemyAttackData
 @export_group("어려움·지옥 손잡이 (SmartMoves)")
