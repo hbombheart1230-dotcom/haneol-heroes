@@ -4,6 +4,8 @@ extends RefCounted
 ## 모양마다 한 번만 만들어 공유한다.
 
 const SIZE := 64
+## 붓 그림 표 (FxWarmup.lazy_paths가 *_PATH 상수를 읽어 전투 전에 미리 읽고 쥔다: 첫 입자에서 load 끊김 없게).
+const BRUSH_PATH := "res://data/vfx/brush_parts.tres"
 
 static var _cache: Dictionary = {}
 ## 기술·내닫기 입자·기술 빛 번짐의 붓 그림 (brush, brush_glow). 다른 쓰임(죽음 조각·글자 바탕 등)은 get_texture 그대로.
@@ -12,7 +14,7 @@ static var _parts: VfxBrushParts
 
 static func parts() -> VfxBrushParts:
 	if _parts == null:
-		_parts = load("res://data/vfx/brush_parts.tres") as VfxBrushParts
+		_parts = load(BRUSH_PATH) as VfxBrushParts
 	return _parts
 
 

@@ -90,3 +90,8 @@ func test_skill_particles_and_glow_use_brush_art() -> void:
 		assert_str(t.resource_path).override_failure_message("shape %d" % shape).starts_with("res://assets/vfx/")
 	assert_str(VfxTextures.brush_glow().resource_path).starts_with("res://assets/vfx/")
 	assert_object(VfxTextures.brush(SkillVfxData.Shape.GLYPH)).is_same(VfxTextures.get_texture(SkillVfxData.Shape.GLYPH))
+
+
+## 붓 그림 표는 전투 전 미리 읽기에 들어간다 (첫 입자에서 load 끊김 없게).
+func test_brush_parts_are_warmed_up() -> void:
+	assert_bool(FxWarmup.lazy_paths().has(VfxTextures.BRUSH_PATH)).is_true()
