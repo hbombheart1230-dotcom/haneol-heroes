@@ -13,6 +13,8 @@ var blocked_hero: int = 0
 var broken_count: int = 0
 
 var _shots: Array[Node2D] = []
+## 깨진 뒤 지난 초 (번호 → 초): 깨진 그림이 없는 종류의 돌 조각이 흐려지는 시계.
+var _broke_age := {}
 var _basic := {}
 
 
@@ -53,7 +55,8 @@ func _on_node_added(n: Node) -> void:
 		_shots.append(n)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_age_rubble(delta)
 	for j in range(_shots.size() - 1, -1, -1):
 		var s := _shots[j]
 		if not is_instance_valid(s) or s.is_queued_for_deletion() or not s.is_inside_tree():
@@ -75,6 +78,17 @@ func _physics_process(_delta: float) -> void:
 		s.queue_free()
 
 
+## 깨진 돌 조각 시계: 다 흐려진 것은 지운다 (그릴 것이 남았을 때만 다시 그린다).
+func _age_rubble(delta: float) -> void:
+	if _broke_age.is_empty():
+		return
+	for i in _broke_age.keys():
+		_broke_age[i] = float(_broke_age[i]) + delta
+		if float(_broke_age[i]) >= data.rubble_fade:
+			_broke_age.erase(i)
+	queue_redraw()
+
+
 ## 센 것 (시뮬 결과에 더한다).
 func report() -> Dictionary:
 	return {"cover_blocked_enemy": blocked_enemy, "cover_blocked_hero": blocked_hero, "cover_broken": broken_count}
@@ -92,6 +106,8 @@ func _hit(i: int, at: Vector2) -> void:
 		Feedback.instance.play(data.break_sfx if broke else data.hit_sfx, 0.04, 0.8 if broke else data.hit_pitch)
 	if broke:
 		broken_count += 1
+		if data.rubble_fade > 0.0:
+			_broke_age[i] = 0.0
 		if host and host.obstacles:
 			host.obstacles.remove_circle(state.circle(i))
 		Feedback.shake(data.shake_on_break)
@@ -109,18 +125,23 @@ func _draw() -> void:
 		if tex:
 			var w := h * tex.get_width() / maxf(tex.get_height(), 1.0)
 			draw_texture_rect(tex, Rect2(foot - Vector2(w * 0.5, h), Vector2(w, h)), false)
-		elif broke:
-			_draw_rubble(foot, state.radius[i], i)
+		elif broke and _broke_age.has(i):
+			_draw_rubble(foot, state.radius[i], i, float(_broke_age[i]) / maxf(data.rubble_fade, 0.01))
 		if not broke:
 			_draw_cracks(foot, h, state.hits[i], i)
 
 
-## 깨진 그림이 없는 종류: 바닥에 흩어진 돌 조각 (먹 얼룩 몇 개).
-func _draw_rubble(foot: Vector2, r: float, seed_i: int) -> void:
-	Ink.shadow(self, foot, r * 0.9)
+## 깨진 그림이 없는 종류: 바닥에 흩어진 돌 조각 (붓 그림 rubble_art를 돌 색으로), k = 0~1 흐려짐.
+func _draw_rubble(foot: Vector2, r: float, seed_i: int, k: float) -> void:
+	if data.rubble_art == null:
+		return
+	var col := Color(data.rubble_color, data.rubble_color.a * (1.0 - k * k))
 	for c in 5:
 		var off := Vector2.from_angle(seed_i * 1.7 + c * 1.26) * r * (0.25 + 0.12 * c)
-		Ink.blob(self, foot + Vector2(off.x, off.y * 0.5 - 6.0), r * (0.32 - 0.03 * c), Color(0.62, 0.6, 0.56), seed_i + c)
+		var s := r * (0.8 - 0.08 * c)
+		draw_set_transform(foot + Vector2(off.x, off.y * 0.5 - 6.0), seed_i * 0.9 + c * 2.1, Vector2(1.0, 0.6))
+		draw_texture_rect(data.rubble_art, Rect2(-s * 0.5, -s * 0.5, s, s), false, col)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## 맞은 수만큼 먹선 금 (엄폐마다 모양이 다르게 번호로 비튼다).
