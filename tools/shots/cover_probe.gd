@@ -129,7 +129,8 @@ func _case(hero: String, slot_name: String, level: int, seconds: float, out: Str
 
 
 ## main의 효과 노드(바닥·적·영웅·덮개 돌·UI 층 밖)를 숨기고 숨긴 것을 돌려준다.
-## HH_COVER_GROUP: impact = 맞음 충격 층만, fx = FxLayer(충격 층 포함)만, ink = 기술 먹 겹(고리·자국)만 숨겨 누가 덮는지 가른다.
+## HH_COVER_GROUP: impact = 맞음 충격 층만, fx = FxLayer(자식 층 모두)만, fxself = FxLayer 자체 그림(숫자·고리)만,
+## art = 적 아래 기술 그림만, ink = 기술 먹 겹(고리·자국)만 숨겨 누가 덮는지 가른다.
 func _hide_fx() -> Array[CanvasItem]:
 	var out: Array[CanvasItem] = []
 	var g := OS.get_environment("HH_COVER_GROUP")
@@ -143,6 +144,17 @@ func _hide_fx() -> Array[CanvasItem]:
 				one = fb.fx if fb else null
 			"ink":
 				one = fb.decals.pieces.ink_node() if fb and fb.decals else null
+			"fxself":  # FxLayer가 직접 그리는 것만 (피해 숫자·고리·베기·번개·글자), 자식 층은 그대로
+				if fb and fb.fx:
+					fb.fx.self_modulate.a = 0.0
+					_self_hidden = fb.fx
+				return out
+			"art":  # 적 아래로 내린 기술 그림 (비치는 망령 몸 너머로 보이는 것)
+				for n: CanvasItem in [fb.decals, fb.skill_vfx]:
+					if n and n.visible:
+						n.visible = false
+						out.append(n)
+				return out
 		if one and one.visible:
 			one.visible = false
 			out.append(one)
@@ -154,7 +166,13 @@ func _hide_fx() -> Array[CanvasItem]:
 	return out
 
 
+var _self_hidden: CanvasItem
+
+
 func _show(items: Array[CanvasItem]) -> void:
+	if is_instance_valid(_self_hidden):
+		_self_hidden.self_modulate.a = 1.0
+		_self_hidden = null
 	for c in items:
 		if is_instance_valid(c):
 			c.visible = true
