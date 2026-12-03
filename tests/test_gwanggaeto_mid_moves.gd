@@ -241,3 +241,23 @@ func test_archer_shields_between_on_drum_beat() -> void:
 	assert_object(e.attack.data.spawn_on_strike).is_not_null()
 	assert_float(e.attack.target_point.y).is_between(-260.0, -140.0)
 	e.attack.cancel()
+
+
+## 요동 성벽 명궁: 보통 기본에 성벽 화살 비 (3연발과 번갈아) — 광개토 본인 판엔 동료 저격이 안 보여서 (메인 결정).
+func test_wall_archer_alternates_arrow_rain() -> void:
+	var d := load("res://data/enemies/yodong_archer.tres") as EnemyData
+	assert_int(d.patterns.size()).is_equal(2)
+	assert_int((d.patterns[1] as EnemyAttackData).marks.count).is_equal(3)
+	var a := EnemyAttack.new(d.patterns[0])
+	a.set_patterns(d.patterns)
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	p.global_position = Vector2(5000, 0)
+	var kinds := []
+	var t := 0.0
+	while t < 14.0 and kinds.size() < 5:
+		if a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 and a.begin_windup(Vector2.ZERO, p):
+			kinds.append(a.data.marks != null)
+		a.tick(DT, Vector2.ZERO, p)
+		t += DT
+	assert_array(kinds).is_equal([false, false, false, true, false])

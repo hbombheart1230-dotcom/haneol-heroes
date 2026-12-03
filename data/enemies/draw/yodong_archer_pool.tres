@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
-[ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/wall_arrow_rain.tres" id="s0"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/fire_arrow_lane.tres" id="s0"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/wall_far_shot.tres" id="s1"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/curved_cut.tres" id="s2"]
 

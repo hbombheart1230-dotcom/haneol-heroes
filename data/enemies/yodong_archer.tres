@@ -12,6 +12,27 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
 
+[sub_resource type="Resource" id="Rain_marks"]
+script = ExtResource("mark_script")
+shape = 0
+place = 0
+count = 3
+spread = 175.0
+radius = 75.0
+
+[sub_resource type="Resource" id="Wall_rain"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 600.0
+windup = 1.0
+radius = 75.0
+damage = 18
+cooldown = 2.2
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Rain_marks")
+
 [sub_resource type="Resource" id="Snipe_band"]
 script = ExtResource("mark_script")
 shape = 1
@@ -107,6 +128,7 @@ script = ExtResource("1_enemy")
 fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"yodong_archer"
+; 보통 기본에 성벽 화살 비 (3연발과 번갈아, 메인 결정 — 광개토 본인 판엔 동료 저격이 안 보여서).
 ; 광개토 2·3장 임시: 수치·동작·그림은 waegun_gunner_captain 그대로 (모델 59, 굽기 전). tools/stages/make_gwanggaeto_mids.py
 display_name = "후연 망령 성벽 명궁"
 max_hp = 1000
@@ -116,7 +138,7 @@ contact_damage = 0
 body_radius = 26.0
 reach_px = 20.0
 color = Color(0.35, 0.75, 0.4, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("Shot_1")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Shot_1"), SubResource("Wall_rain")])
 preferred_range = 320.0
 knockback_scale = 0.15
 stun_scale = 0.5
