@@ -77,5 +77,14 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary) -> EnemyAt
 			c.path_wall_cap = a.path_wall_cap + add * 2
 		if level < u.patch_by_level.size() and u.patch_by_level[level]:
 			c.patch = u.patch_by_level[level]
+		if not u.shots_add_by_level.is_empty():
+			c.shot_count = a.shot_count + u.shots_add_by_level[mini(level, u.shots_add_by_level.size() - 1)]
 	c.follow_up = _attack(a.follow_up, level, done)
+	if u and a.follow_up == null and not u.repeat_by_level.is_empty() and u.repeat_by_level[mini(level, u.repeat_by_level.size() - 1)] > 0:
+		var again := c.duplicate() as EnemyAttackData  # 같은 공격 한 번 더 (다시 겨눔, BossFrenzy 이어 붙이기와 같은 식)
+		again.follow_up = null
+		again.level_up = null
+		c.follow_up = again
+		c.follow_gap = maxf(u.repeat_gap, MIN_FOLLOW_GAP)
+		c.chain_repeat = true
 	return c
