@@ -219,9 +219,9 @@ func _draw_hand(h: Dictionary, stroke: Texture2D) -> void:
 
 
 func _draw_glow() -> void:
-	var dot := VfxTextures.get_texture(SkillVfxData.Shape.DOT)
-	var star := VfxTextures.get_texture(SkillVfxData.Shape.STAR)
-	var shard := VfxTextures.get_texture(SkillVfxData.Shape.SHARD)
+	var dot := VfxTextures.brush_glow()  # 바닥 빛·번쩍·반짝임·모이는 기운: 코드 도형 대신 붓 그림 (VfxBrushParts)
+	var star := VfxTextures.brush(SkillVfxData.Shape.STAR)
+	var shard := VfxTextures.brush(SkillVfxData.Shape.SHARD)
 	for st in _sets:  # 안 다: 조각이 모인 그림 모양대로 번지는 빛 (조각 그림과 같은 각도·크기, 먼저 한꺼번에)
 		_shape_glow(st)
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

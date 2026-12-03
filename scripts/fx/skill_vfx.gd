@@ -99,6 +99,8 @@ func _draw() -> void:
 			var tex: Texture2D = p["tex"]
 			var h := s * tex.get_height() / maxf(tex.get_width(), 1.0)
 			draw_texture_rect(tex, Rect2(-s * 0.5, -h * 0.5, s, h), false, col if d.part_tint else Color(1, 1, 1, col.a))
-		else:
-			draw_texture_rect(VfxTextures.get_texture(d.shape), Rect2(Vector2(-s, -s) * 0.5, Vector2(s, s)), false, col)
+		else:  # 붓 그림 조각을 color로 물들여 (코드 도형 대신, VfxBrushParts)
+			var bt := VfxTextures.brush(d.shape)
+			var bh := s * bt.get_height() / maxf(bt.get_width(), 1.0)
+			draw_texture_rect(bt, Rect2(-s * 0.5, -bh * 0.5, s, bh), false, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

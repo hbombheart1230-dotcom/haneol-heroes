@@ -79,3 +79,14 @@ func test_shipped_hit_impacts_simplify_early_in_crowds() -> void:
 	var d := load("res://data/feel/hit_impact.tres") as HitImpactData
 	assert_int(d.crowd_full).is_less_equal(3)
 	assert_float(d.crowd_scale).is_less(1.0)
+
+
+## 기술·내닫기 입자와 기술 빛 번짐은 코드 도형(부드러운 점·별·꽃잎·불똥·덩어리) 대신 붓 그림 (VfxBrushParts).
+func test_skill_particles_and_glow_use_brush_art() -> void:
+	for shape in [SkillVfxData.Shape.DOT, SkillVfxData.Shape.SPLAT, SkillVfxData.Shape.SHARD, SkillVfxData.Shape.PETAL,
+			SkillVfxData.Shape.STAR]:
+		var t := VfxTextures.brush(shape)
+		assert_object(t).is_not_null()
+		assert_str(t.resource_path).override_failure_message("shape %d" % shape).starts_with("res://assets/vfx/")
+	assert_str(VfxTextures.brush_glow().resource_path).starts_with("res://assets/vfx/")
+	assert_object(VfxTextures.brush(SkillVfxData.Shape.GLYPH)).is_same(VfxTextures.get_texture(SkillVfxData.Shape.GLYPH))

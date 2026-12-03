@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="VfxBrushParts" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vfx_brush_parts.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="t_splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="t_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="t_cres"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_burst.png" id="t_star"]
+
+[resource]
+script = ExtResource("1_s")
+dot = ExtResource("t_splat")
+splat = ExtResource("t_splat")
+shard = ExtResource("t_stroke")
+petal = ExtResource("t_cres")
+star = ExtResource("t_star")
+glow = ExtResource("t_splat")
