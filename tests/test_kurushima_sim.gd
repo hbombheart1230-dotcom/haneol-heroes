@@ -49,6 +49,7 @@ func test_kurushima_normal_beside_hansan() -> void:
 			var took := 0
 			var sloppy := 0
 			var stun := 0.0
+			var free_max := 0.0  # 휘청 뺀 가장 긴 공격 간격 (막힘 기준 9.0까지 여유 보기)
 			for s in _seeds():
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
 				var label := "%s vs %s seed %d" % [hero, boss, s]
@@ -59,6 +60,8 @@ func test_kurushima_normal_beside_hansan() -> void:
 				times.append(r["time"])
 				took += int(r["damage"])
 				stun = maxf(stun, FightRhythm.stun_ratio(r))
+				for g in r.get("gaps_free", []):
+					free_max = maxf(free_max, float(g))
 				if slow:
 					var sl: Dictionary = await _run(boss, hero, s, BossSim.SLOPPY_MISS)
 					sloppy += 1 if sl["won"] else 0
@@ -66,5 +69,5 @@ func test_kurushima_normal_beside_hansan() -> void:
 			for x in times:
 				mean += x
 			mean /= times.size()
-			print("[kurushima-sim] %-14s %-10s dodge mean %5.1fs (%4.1f~%4.1f) took %4d stun %3.0f%% sloppy %d/%d" % [hero, boss,
-				mean, times.min(), times.max(), took, stun * 100.0, sloppy, _seeds().size() if slow else 0])
+			print("[kurushima-sim] %-14s %-10s dodge mean %5.1fs (%4.1f~%4.1f) took %4d stun %3.0f%% free gap max %4.1fs sloppy %d/%d" % [hero, boss,
+				mean, times.min(), times.max(), took, stun * 100.0, free_max, sloppy, _seeds().size() if slow else 0])
