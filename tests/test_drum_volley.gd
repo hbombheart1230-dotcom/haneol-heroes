@@ -169,7 +169,7 @@ func test_broken_drum_lets_captain_fire_alone() -> void:
 	drum.set_physics_process(false)
 	var dv := drum.get_node("DrumVolley") as DrumVolley
 	assert_bool(bool(cap.attack.beat_hold.call())).is_true()
-	drum.stun(1.0)
+	drum._stun_left = 1.0  # 휘청 (stun()은 저항·연출 노드까지 — 여기선 상태만)
 	assert_bool(bool(cap.attack.beat_hold.call())).override_failure_message("휘청인 북잡이는 안 붙잡음").is_false()
 	dv.tick(0.05)
 	drum._stun_left = 0.0
