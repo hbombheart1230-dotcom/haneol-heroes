@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="2_weight"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"shout"
+trigger_range = 700.0
+windup = 1.4
+radius = 150.0
+bypass_cap = true
+damage = 25
+cooldown = 3.4
+recovery = 0.4
+min_range = 320.0
+drop_weight = ExtResource("2_weight")
+draw_name = "화포 한 방"
+draw_tags = PackedStringArray("heavy")

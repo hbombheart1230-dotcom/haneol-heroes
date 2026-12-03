@@ -60,6 +60,8 @@ extends Resource
 @export var aura: EnemyAuraData
 ## 0보다 크면 나온 뒤 이만큼(초) 지나 조용히 사라진다 (우두머리가 세운 방패벽, EnemyActions.plant).
 @export var lifetime: float = 0.0
+## 0보다 크면, 우두머리가 세운 이것(EnemyActions.plant)이 부서질 때 세운 우두머리가 이만큼(초) 휘청 (명량 지옥 대장기: "기세가 꺾였다").
+@export var break_reels_owner: float = 0.0
 ## 성질 (난이도가 켠다): 비면 지금 그대로. 어느 난이도에 무엇을 쓸지는 active_traits()가 고른다 (난이도 틀 자리).
 @export var traits: Array[EnemyTraitData] = []
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.

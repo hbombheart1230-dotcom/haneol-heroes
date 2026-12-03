@@ -204,6 +204,8 @@ func _check_escape() -> void:
 
 func _strike() -> void:
 	struck = true
+	if data.linger > 0.0 and data.shape == BossMarkData.Shape.BAND and get_parent():  # 돌아선 물살: 띠 자리에 남는다
+		TideLinger.spawn(get_parent(), self)
 	if data.vfx:
 		Feedback.vfx_burst(data.vfx, global_position, dir)
 	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
