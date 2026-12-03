@@ -27,6 +27,7 @@ static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
 
 ## e 둘레(그 북의 radius 안)에서 살아 있는 북잡이가 북을 치고 있는지 (EnemyData.fire_on_beat).
 ## 박자를 놓쳐 마지막으로 친 뒤 solo_after초가 지났으면 그 북은 붙잡지 않는다 (혼자 쏨 — 박자에 맞춰 쏘는 모습은 그대로, 놓쳤을 때만 받침).
+## 북이 끊겼거나(broken — 북잡이가 휘청·얼음이면 쉬는 동안이라도, 다음 마지막 박자까지) 북잡이가 지금 휘청·얼음이어도 붙잡지 않는다.
 static func drumming_near(e: Enemy) -> bool:
 	if e == null or not e.is_inside_tree():
 		return false
