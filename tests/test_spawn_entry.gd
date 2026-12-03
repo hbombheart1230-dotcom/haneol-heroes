@@ -125,3 +125,29 @@ func test_rise_later_counts_and_rises_on_physics_ticks() -> void:
 			(waits[0] as SpawnEntry.RiseDelay)._physics_process(DT)
 	assert_int(sp._warnings).is_equal(warns)
 	assert_int(sp.alive_count()).is_equal(before + 1)
+
+
+## 솟는 자리 밝은 테 (시험판 13 "경복궁에서 솟아오르는 게 안 보였다"): 무대 값이 먹 번짐에 닿고, 기본은 없음. 경복궁만 켬.
+func test_rise_rim_from_stage_data() -> void:
+	var set := WaveSetData.new()
+	var w := WaveData.new()
+	w.enemies = [SOLDIER]
+	set.waves = [w]
+	assert_float(set.rise_rim.a).is_equal(0.0)  # 기본: 다른 전장은 그대로
+	set.rise_rim = Color(0.96, 0.86, 0.6, 0.85)
+	sp.waves = WaveRunner.new(set, 0.0)
+	SpawnEntry.rise(sp, SOLDIER, Vector2(150, 0), false, w)
+	var blooms := sp.get_children().filter(func(n: Node) -> bool: return n is SpawnEntry.RiseBloom)
+	assert_int(blooms.size()).is_equal(1)
+	assert_that((blooms[0] as SpawnEntry.RiseBloom).rim).is_equal(set.rise_rim)
+	var gb := load("res://data/stages/gyeongbokgung_1433.tres") as StageTheme
+	assert_float(gb.waves.rise_rim.a).is_greater(0.5)
+	for id in ["hansan_1592", "manchuria_395", "chochungdo"]:
+		assert_float((load("res://data/stages/%s.tres" % id) as StageTheme).waves.rise_rim.a).is_equal(0.0)
+
+
+## 세종 별빛 글자 표식은 성좌진 금빛·경복궁 갈색과 다른 푸른빛 흰색 (시험판 13 "짝패가 안 보였다").
+func test_starlit_mark_is_cool_white() -> void:
+	var m := (load("res://data/upgrades/synergies/sejong_starlit.tres") as SynergyDef).effect as SynergyMark
+	for c in [m.color, m.drip_color, m.splash_color, m.glow_color]:
+		assert_float((c as Color).b).is_greater_equal((c as Color).r)  # 노란빛(빨강>파랑)이 아님
