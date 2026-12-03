@@ -28,6 +28,7 @@ recovery = 1.0
 bypass_cap = true
 chain_repeat = true
 marks = SubResource("Stuck_marks")
+chain_restart = true
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")

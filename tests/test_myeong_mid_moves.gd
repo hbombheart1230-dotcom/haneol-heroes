@@ -227,3 +227,22 @@ func test_mid_draw_pools() -> void:
 				controls += 1
 				assert_float(s.root_time).is_less_equal(1.0)
 	assert_int(controls).is_equal(1)
+
+
+## 쌍칼 무사 사슬: 칼 셋 → 터뜨리기 → 다시 칼 셋 (패턴 하나인 사슬이 끝 고리에 머물러 빈 터뜨리기만 되풀이하던 것, chain_restart).
+func test_shadow_volley_restarts_after_burst() -> void:
+	player.global_position = Vector2(0, 0)
+	var e := _spawn(SHADOW, Vector2(0, -350))
+	e.set_physics_process(true)
+	var kinds: Array = []
+	var st := -1
+	for i in 60 * 9:
+		await get_tree().physics_frame
+		if e.attack.state != st:
+			st = e.attack.state
+			if st == EnemyAttack.State.WINDUP:
+				kinds.append(int(e.attack.data.kind))
+	var burst := kinds.find(int(EnemyAttackData.Kind.SLAM))
+	assert_int(burst).is_equal(3)  # 칼 셋 뒤 터뜨리기
+	assert_int(kinds.size()).is_greater(4)
+	assert_int(kinds[4]).is_equal(int(EnemyAttackData.Kind.SHOOT))  # 그다음 다시 칼
