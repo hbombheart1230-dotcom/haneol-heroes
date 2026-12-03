@@ -93,3 +93,27 @@ func test_targets_and_data() -> void:
 	assert_bool(src.contains("attack.data.kind == EnemyAttackData.Kind.SLAM and plain_melee()")).is_true()
 	assert_bool(src.contains("not (data and (data.is_elite or data.is_boss))")).is_true()
 	assert_int(int((load("res://data/enemies/waegun_soldier.tres") as EnemyData).attack.kind)).is_equal(EnemyAttackData.Kind.THRUST)
+
+
+## 영웅이 뛰는 줄 한가운데(졸병과 원 가장자리 사이)로 나와 있어도 뚫고 지나가지 않는다 (검토: 끝 자리만 재면 지나쳤다).
+func test_does_not_pass_through_hero() -> void:
+	for y in [-130.0, -150.0]:
+		player.global_position = Vector2.ZERO
+		var e := _winding(Vector2(0, -170), Enemy.AI.slam_leap_time)
+		player.global_position = Vector2(0, y)
+		var end := _leap(e)
+		assert_float(end.y).override_failure_message("영웅 %.0f: 끝 %.0f" % [y, end.y]).is_less(y)  # 영웅 앞(위)에 멈춤
+		assert_float(end.distance_to(player.global_position)).is_greater_equal(Enemy.AI.slam_leap_keep - 2.0)
+		e.free()
+
+
+## 밀려나 남은 예고가 거의 없어도 한 틀에 날아오지 않는다 (걷기 속도 × slam_leap_speed_mult), 먼 데서 시작해도 slam_leap_max_px만.
+func test_speed_and_distance_caps() -> void:
+	player.global_position = Vector2.ZERO
+	var e := _winding(Vector2(0, -170), 1.0 / 60.0)
+	assert_float(EnemySteer.slam_leap(e, e.attack).length()).is_less_equal(e.move_speed * Enemy.AI.slam_leap_speed_mult + 0.01)
+	e.attack._timer = Enemy.AI.slam_leap_time
+	e.global_position = Vector2(0, -400)
+	var end := _leap(e)
+	assert_float(end.distance_to(Vector2(0, -400))).is_less_equal(Enemy.AI.slam_leap_max_px + 1.0)
+	e.free()

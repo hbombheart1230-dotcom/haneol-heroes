@@ -64,13 +64,18 @@ static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:
 	if d < 1.0 or step <= 0.0:
 		return Vector2.ZERO
 	var dir := to / d
+	step = minf(step, ai.slam_leap_max_px)  # 먼 데서 시작한 내려치기(딱정벌레 내닫기 끝 등)는 그만큼만 뛰고 거기서 휘두름
 	var p := e.target as Node2D
-	if p and is_instance_valid(p):
-		var end := e.global_position + dir * step
-		var near := end.distance_to(p.global_position)
-		if near < ai.slam_leap_keep:  # 영웅이 원 가장자리 쪽으로 와 있으면 그 앞에서 멈춤
-			step = maxf(step - (ai.slam_leap_keep - near), 0.0)
-	return dir * step / maxf(a.windup_left(), 1.0 / 60.0)
+	if p and is_instance_valid(p):  # 뛰는 줄 위·곁의 영웅에게 keep 안으로 들어가지 않는다 (가운데 서 있어도 뚫고 지나가지 않게, 검토)
+		var rel := p.global_position - e.global_position
+		var along := rel.dot(dir)
+		var side := absf(rel.cross(dir))
+		if along > 0.0 and side < ai.slam_leap_keep:
+			step = minf(step, maxf(along - sqrt(ai.slam_leap_keep * ai.slam_leap_keep - side * side), 0.0))
+	if step <= 0.0:
+		return Vector2.ZERO
+	var speed := minf(step / maxf(a.windup_left(), 1.0 / 60.0), e.move_speed * ai.slam_leap_speed_mult)  # 밀려났다 돌아와도 한 틀에 날아오지 않게 (못 닿으면 그 자리에서 휘두름)
+	return dir * speed
 
 
 static func dir_to_target(e: Enemy) -> Vector2:

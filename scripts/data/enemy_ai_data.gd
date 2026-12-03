@@ -156,6 +156,9 @@ extends Resource
 @export var slam_leap_time: float = 0.3
 @export var slam_leap_gap: float = 8.0
 @export var slam_leap_keep: float = 60.0
+## 한 번에 뛰는 거리 상한(px)과 속도 상한(걷기 속도 배): 먼 데서 시작한 내려치기·밀려난 뒤 순간이동처럼 보이지 않게 (검토).
+@export var slam_leap_max_px: float = 120.0
+@export var slam_leap_speed_mult: float = 3.0
 
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).

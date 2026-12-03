@@ -173,7 +173,8 @@ func _melee_context() -> void:
 		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light and not (ts.no_lead_aim and ts.no_floor(difficulty_mode))  # ① 가에선 앞질러 겨누지 않음
 		attack.lead_k = AI.lead_aim_k if on else 0.0
 		attack.walkup_slam = AI.walkup_slam
-		attack.slam_leap = AI.slam_leap and attack.data.kind == EnemyAttackData.Kind.SLAM and plain_melee() 			and not (data and (data.is_elite or data.is_boss))  # 내려치기 졸병: 예고 끝에 원 가장자리로 뛰어듦 (EnemySteer.slam_leap)
+		attack.slam_leap = AI.slam_leap and attack.data.kind == EnemyAttackData.Kind.SLAM and plain_melee() \
+			and not (data and (data.is_elite or data.is_boss))  # 내려치기 졸병: 예고 끝에 원 가장자리로 뛰어듦 (EnemySteer.slam_leap)
 		attack.walkup_bonus = AI.walkup_bonus if EnemyAIData.on(AI.walkup_level, difficulty_level) and light else 0.0
 		attack.lead_max = AI.lead_aim_max
 		attack.lead_min_windup = AI.lead_aim_min_windup
