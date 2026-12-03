@@ -64,3 +64,24 @@ func test_hand_mode_does_not_light_anything() -> void:
 func test_spot_rect_is_empty_without_a_callable() -> void:
 	var ov: TutorialOverlay = auto_free(TutorialOverlay.new())
 	assert_bool(ov.spot_rect(&"skill_charge").size == Vector2.ZERO).is_true()
+
+
+## 16:9 · S20 · Fold 7 겉·안 · 폴드 펼침: 어느 단계에서도 아래 띠가 기술 단추(켬)·기술 표시(끔)를 덮지 않는다.
+func test_banner_never_covers_the_skill_area_on_any_step_or_screen() -> void:
+	for vp: Vector2 in [Vector2(720, 1280), Vector2(720, 1600), Vector2(720, 1680), Vector2(1153, 1280), Vector2(1365, 1280)]:
+		for on in [true, false]:
+			var ov: TutorialOverlay = auto_free(TutorialOverlay.new())
+			add_child(ov)
+			ov.size = vp
+			var button := Rect2(vp - Vector2(170, 300) - Vector2.ONE * 110.0, Vector2.ONE * 220.0)
+			ov.charge_spot = func() -> Rect2: return button if on else Rect2()
+			ov.run = TutorialProgress.new(load("res://data/tutorial/controls.tres") as TutorialData)
+			var area := button.grow(18.0) if on else SkillButtonDrawer.status_rect(vp)
+			var steps := 0
+			while not ov.run.is_done() and steps < 20:
+				var b := ov.banner_rect()
+				assert_bool(b.intersects(area)).override_failure_message("%s 단추=%s %s: 띠 %s가 기술 자리 %s를 덮음" % [vp, on, ov.run.current().event, b, area]).is_false()
+				assert_bool(b.intersects(ov.skip_rect())).is_false()
+				ov.run.pass_step()
+				steps += 1
+			assert_int(steps).is_greater(3)

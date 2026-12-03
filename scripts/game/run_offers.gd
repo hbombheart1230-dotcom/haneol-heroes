@@ -73,15 +73,26 @@ static func offer_next(m: Node) -> void:
 		progress.pending = 0
 
 
-## 지난 판의 가르침 (DefeatLesson): 판 맨 처음 강화 패 한 장. 조작 안내의 연습 패와 같은 길 (적립 한 장 → 숨 고르기처럼 고름).
-static func offer_lesson(m: Node) -> void:
-	if not m.state.is_playing() or m.seal_choice == null or m.is_choosing():  # 다른 패 화면이 떠 있으면 건너뜀 (그 화면에 한 줄을 붙이지 않게)
+## 판 맨 처음 강화 패: 지난 판의 가르침 (DefeatLesson) 한 장 + 다시 하기 덤 extra장 (RunConfig.replay_picks).
+## 조작 안내의 연습 패와 같은 길 (적립 → 숨 고르기처럼 고름). 한 화면에 한 장씩, 고르면 다음 화면 (on_upgrade_chosen → offer_next).
+static func offer_lesson(m: Node, lesson: bool = true, extra: int = 0) -> void:
+	var n := (1 if lesson else 0) + maxi(extra, 0)
+	if n <= 0 or not m.state.is_playing() or m.seal_choice == null or m.is_choosing():  # 다른 패 화면이 떠 있으면 건너뜀 (그 화면에 한 줄을 붙이지 않게)
 		return
-	m.progress.pending += 1
-	if one_pick(m):  # 물결 모드: 적립 한 장을 숨 고르기처럼 (물결 없는 판은 pending 그대로 offer_next가 연다)
-		m.break_picks = maxi(m.break_picks, m.levels.plan_break(false) if m.levels else 1)
+	if one_pick(m):  # 물결 모드: 숨 고르기처럼 한 장씩 n번 (레벨 적립은 건드리지 않는다)
+		if m.levels:
+			var p0: int = m.progress.pending
+			m.levels.plan_break(false)  # 숨 고르기와 같은 준비 (막기 다시 채움 등)
+			m.progress.pending = p0
+			var g: Array[int] = []
+			for i in n:
+				g.append(1)  # 판 맨 처음 패는 한 단계씩 (합치지 않고 화면을 n번)
+			m.levels.gains = g
+		m.break_picks = maxi(m.break_picks, n)
+	else:
+		m.progress.pending += n  # 물결 없는 판: 대기 n개를 offer_next가 연다
 	offer_next(m)
-	if m.is_choosing() and m.seal_choice.cards:  # 이번에 연 화면에만 (아무것도 안 열렸으면 다음 평소 패에 한 줄이 남지 않게)
+	if lesson and m.is_choosing() and m.seal_choice.cards:  # 이번에 연 첫 화면에만 (아무것도 안 열렸으면 다음 평소 패에 한 줄이 남지 않게)
 		m.seal_choice.cards.headline = DefeatLesson.HEADLINE
 
 
