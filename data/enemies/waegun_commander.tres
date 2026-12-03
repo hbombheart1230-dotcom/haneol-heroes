@@ -19,6 +19,8 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy_muzzle.tres" id="v_muzzle"]
 [ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="v_smoke"]
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="v_ball"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -365,6 +367,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot")])
 voice = ExtResource("vo_voice")
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_commander"

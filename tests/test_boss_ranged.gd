@@ -98,3 +98,15 @@ func test_mark_lays_patch() -> void:
 			laid += 1
 			assert_vector((c as Node2D).global_position).is_equal(Vector2(120, 40))
 	assert_int(laid).is_equal(1)
+
+
+## 앞질러 겨누기 (스킬 세션 성질 LEAD_SHOT): 한산·경복궁 우두머리는 어려움부터 (min_level 2) 쏘기를 영웅 가는 쪽 앞에.
+func test_lead_from_hard() -> void:
+	for p in ["res://data/enemies/waegun_commander.tres", "res://data/enemies/jurchen_chieftain.tres"]:
+		var lead: EnemyTraitData = null
+		for t: EnemyTraitData in (load(p) as EnemyData).traits:
+			if t.kind == EnemyTraitData.Kind.LEAD_SHOT:
+				lead = t
+		assert_object(lead).override_failure_message(p).is_not_null()
+		assert_int(lead.min_level).is_equal(2)  # 어려움부터 (보통은 그대로)
+		assert_int(lead.normal_from_wave).is_equal(0)

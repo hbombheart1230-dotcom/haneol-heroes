@@ -15,6 +15,8 @@
 
 [ext_resource type="Resource" path="res://data/enemies/gyeongbok_palisade.tres" id="path_wall"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
 kind = 0
@@ -409,6 +411,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot")])
 voice = ExtResource("vo_voice")
 id = &"jurchen_chieftain"
 display_name = "여진 망령 추장"
