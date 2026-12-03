@@ -77,6 +77,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export_group("군대별 동작")
 ## 사격 예고 중에도 뒤로 물러나며 쏜다 (비려 기마 궁수, 파르티아식). 물러나는 속도 배율 (0 = 멈춰서 쏨).
 @export var kite_while_aiming: float = 0.0
+## 쏜 뒤 경직(RECOVER) 동안에도 물러난다 (우두머리 원거리 견제: 쏘고 선 과녁이 되지 않게). 물러나는 속도 배율 (0 = 제자리).
+@export var kite_after_shot: float = 0.0
 ## 일제 사격: 같은 박자(EnemyAIData.volley_interval)에만 조준을 시작해 여럿이 함께 쏜다 (왜군 철포).
 @export var volley: bool = false
 ## 돌진이 빗나가면 이만큼(px) 더 미끄러지고, 경직이 miss_recovery초로 길어진다 (여진 기병).
