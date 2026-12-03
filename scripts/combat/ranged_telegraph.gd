@@ -32,7 +32,6 @@ static func paint(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool, cro
 	var wm := v.crowd_width_mult if busy else 1.0
 	var am := v.crowd_alpha_mult if busy else 1.0
 	var sm := v.crowd_shadow_mult if busy else 1.0
-	var dir := a.aim_dir
 	var full := a.data.projectile_range
 	var len := full
 	if d.style == 1:  # 처음 draw_part 동안 쏘는 쪽에서 과녁 쪽으로 그어진다 (예고 시간은 그대로)
@@ -41,18 +40,19 @@ static func paint(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool, cro
 	if d.style == 1 and k >= d.tense_from:  # 팽팽: 더 가늘고 곧게
 		w = d.tense_width
 	w *= wm
-	var end := dir * len
 	var shadow := Color(Ink.INK, d.shadow_alpha * sm)
 	var seal := TelegraphStyleData.default().seal()  # 그림새에 따라 쨍한/탁한 인주 (근접 예고와 한 식구)
 	var main := Color(seal.lightened(0.45), 1.0) if flash else Color(seal, lerpf(d.alpha_from, d.alpha_to, k) * am)
 	var seed := float(e.get_instance_id() % 997)  # 사수마다 끊김 자리가 다르게, 프레임마다는 같게
 	var gaps := TelegraphStyleData.default().gap_rate * d.brush_gap_mult * (0.3 if flash else 1.0)
-	if d.style == 2:  # 실제 맞는 폭: 과녁 쪽 끝 가까이에만 옅게 (끝이 가늘어지는 획 모양 그대로)
-		_line(b, d, seed, gaps, at + dir * full * (1.0 - d.hit_tail), at + dir * full, a.data.projectile_radius * 2.0,
-			Color(seal, d.hit_alpha * k * am))
-	_line(b, d, seed, gaps, at + dir * 4.0, at + end + dir * 4.0, w + d.shadow_extra * sm, shadow)
-	_line(b, d, seed, gaps, at, at + end, w, main)
-	_line(b, d, seed, 0.0, at, at + end, d.core_width * wm, Color(Ink.PAPER, d.core_alpha * am * (1.5 if flash else 1.0)))
+	for dir in a.data.shot_dirs(a.aim_dir):  # 여러 발이면 탄마다 한 줄 (같은 묶음 — 그리기 호출은 그대로)
+		var end := dir * len
+		if d.style == 2:  # 실제 맞는 폭: 과녁 쪽 끝 가까이에만 옅게 (끝이 가늘어지는 획 모양 그대로)
+			_line(b, d, seed, gaps, at + dir * full * (1.0 - d.hit_tail), at + dir * full, a.data.projectile_radius * 2.0,
+				Color(seal, d.hit_alpha * k * am))
+		_line(b, d, seed, gaps, at + dir * 4.0, at + end + dir * 4.0, w + d.shadow_extra * sm, shadow)
+		_line(b, d, seed, gaps, at, at + end, w, main)
+		_line(b, d, seed, 0.0, at, at + end, d.core_width * wm, Color(Ink.PAPER, d.core_alpha * am * (1.5 if flash else 1.0)))
 
 
 ## 획 하나: 그림이 있으면 a→z 마른 붓 토막 띠 (근접 붓 테 TelegraphPaint._ribbon과 같은 출렁임·끝 가늘어짐, gaps 비율만큼 끊김),

@@ -67,6 +67,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var projectile_to_edge: bool = true
 ## 화살 판정 반지름(px).
 @export var projectile_radius: float = 14.0
+## 한 번에 쏘는 탄 수 (부채꼴, 가운데가 겨눈 쪽)와 이웃 탄 사이 각도(도). 1이면 예전처럼 한 발 (우두머리 원거리 견제,
+## build/plan/boss_ranged_12-03.md — 한산 조총 부채 일제 사격 등). 조준선도 탄마다 그린다.
+@export var shot_count: int = 1
+@export var shot_spread: float = 12.0
 
 @export_group("군대별 동작")
 ## 사격 예고 중에도 뒤로 물러나며 쏜다 (비려 기마 궁수, 파르티아식). 물러나는 속도 배율 (0 = 멈춰서 쏨).
@@ -139,3 +143,12 @@ enum LeapStyle { JUMP, BURROW }
 
 ## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
 @export var level_up: AttackLevelData
+
+
+## 쏘는 방향들 (aim = 겨눈 쪽): shot_count발을 shot_spread도 간격 부채로, 가운데가 aim. 한 발이면 [aim].
+func shot_dirs(aim: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var n := maxi(shot_count, 1)
+	for i in n:
+		out.append(aim.rotated(deg_to_rad(shot_spread * (float(i) - (n - 1) * 0.5))))
+	return out
