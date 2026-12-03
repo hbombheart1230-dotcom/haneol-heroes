@@ -48,10 +48,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 
 ## 겹물결: delay초 뒤 같은 자리를 다시 벤다 (그때 반경 안 적, 넉백 없이 작은 밀기).
 func _again(ctx: SkillContext, center: Vector2, delay: float) -> void:
-	var tree := ctx.player.get_tree() if ctx.player and ctx.player.is_inside_tree() else null
-	if tree == null:
+	if ctx.player == null:
 		return
-	tree.create_timer(delay, false).timeout.connect(func() -> void:
+	TickDelay.after(ctx.player, delay, func() -> void:  # 물리 틱으로 (SceneTree 타이머는 시뮬에서 안 돎, sim_parity #2)
 		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
 			return
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
