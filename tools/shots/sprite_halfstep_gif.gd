@@ -38,6 +38,7 @@ func _run() -> void:
 			e.set_physics_process(false)
 			e.target = goal
 			e.scale = Vector2.ONE * 1.8
+			e.self_modulate.a = 0.0  # 예고 줄·체력 띠(적의 _draw)는 비교에서 뺀다: 몸 그림만
 			pairs.append([e, side == 1, row, goal])
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
