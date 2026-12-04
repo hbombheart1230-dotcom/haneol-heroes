@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://assets/sprites/mukpodo_squirrel/mukpodo_squirrel.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/draw/mukpodo_squirrel_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/stages/looks/mukpodo_ink.tres" id="look_hell"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 
 [sub_resource type="Resource" id="Grapes"]
 script = ExtResource("9_mark")
@@ -40,7 +42,7 @@ pull_to_line = 110.0
 fold_time = 0.25
 across_offset = 70.0
 
-[sub_resource type="Resource" id="Q_claw"]
+[sub_resource type="Resource" id="Q_claw_read_follow"]
 script = ExtResource("2_attack")
 kind = 3
 anim = &"attack"
@@ -54,6 +56,26 @@ recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 
+[sub_resource type="Resource" id="Q_claw_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("Q_claw_read_follow"), SubResource("Q_claw_read_follow")])
+follow_by_level_gap = 0.4
+
+[sub_resource type="Resource" id="Q_claw"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+level_up = SubResource("Q_claw_read_level")
+
 [sub_resource type="Resource" id="Q_pounce"]
 script = ExtResource("2_attack")
 kind = 0
@@ -66,6 +88,7 @@ cooldown = 1.7
 recovery = 1.1
 bypass_cap = true
 strike_sfx = &"e_heavy"
+resource_name = "read_far"
 
 [sub_resource type="Resource" id="Q_tail"]
 script = ExtResource("2_attack")
@@ -304,8 +327,25 @@ chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("Q_pounce")
+
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit")])
 hit_weight = ExtResource("hit_weight")
 id = &"mukpodo_squirrel"
 display_name = "큰 다람쥐"

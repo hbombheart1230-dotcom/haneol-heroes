@@ -16,6 +16,27 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang_pool.tres" id="draw_pool"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
 [ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="v_splash"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+
+[sub_resource type="Resource" id="K_cone_read_follow"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+trigger_range = 220.0
+windup = 0.85
+radius = 240.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="K_cone_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("K_cone_read_follow"), SubResource("K_cone_read_follow")])
+follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="K_cone"]
 script = ExtResource("2_attack")
@@ -30,6 +51,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+level_up = SubResource("K_cone_read_level")
 
 [sub_resource type="Resource" id="K_charge"]
 script = ExtResource("2_attack")
@@ -97,6 +119,7 @@ root_time = 0.8
 follow_up = SubResource("K_bow_end")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
+resource_name = "read_far"
 
 [sub_resource type="Resource" id="Tide"]
 script = ExtResource("9_mark")
@@ -302,8 +325,25 @@ chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("K_snare")
+
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit")])
 hit_weight = ExtResource("hit_weight")
 id = &"myeongnyang_kurushima"
 display_name = "구루시마 미치후사"
