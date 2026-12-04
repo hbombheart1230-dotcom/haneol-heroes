@@ -24,6 +24,7 @@ enum Kind {
 	BLOCK_PATH = 16,  ## 길막기 (방패병, 어려움 = 영웅 읽기): 영웅이 걷는 쪽 앞자리로 가서 막아선다 (ReadMoves) — 내닫기로 빠져나가는 길을 막음.
 	DASH_PUNISH = 20,  ## (번호 고정: 다른 가지의 LEAD_SHOT 12·FAN_SHOT 13과 안 겹치게) 내닫기 직후 노리기 (우두머리, 어려움): 영웅 내닫기가 끝나면 쉬는 시간을 punish_wait초로 줄여 곧바로 겨눈다 — 내닫기 재충전 틈 (BossReads).
 	HABIT = 21,  ## 버릇 읽기 (우두머리, 어려움): 영웅이 오래 붙어 있으면 habit_near_attack, 오래 멀리 있으면 habit_far_attack으로 다음 공격을 바꾼다 (BossReads).
+	LOW_HP_PRESS = 22,  ## 약점 노리기 (우두머리, 지옥 = 함께 싸우기): 영웅 체력이 low_hp_frac 아래면 쉬는 시간을 punish_wait초로 줄여 몰아붙인다 (low_hp_every초에 한 번, BossReads). 예고·피해는 그대로.
 }
 
 @export var id: StringName = &""
@@ -123,3 +124,6 @@ enum Kind {
 @export var dash_window: float = 0.6
 ## 한 번 바꾼 뒤 이 초 동안은 다시 읽지 않는다.
 @export var habit_cooldown: float = 8.0
+## 약점 노리기: 영웅 체력 비율이 이보다 낮으면 (0~1), low_hp_every초에 한 번 쉬는 시간을 punish_wait로.
+@export var low_hp_frac: float = 0.35
+@export var low_hp_every: float = 4.0

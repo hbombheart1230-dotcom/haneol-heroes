@@ -4,6 +4,7 @@ extends RefCounted
 ## 예고 길이·피해·체력은 그대로 — 언제·무엇을 치는지만 바뀐다. EnemyTraits.adjust가 켜진 성질마다 부른다.
 ##  - DASH_PUNISH 내닫기 직후 노리기: 영웅 내닫기가 끝나면 남은 쉬는 시간을 punish_wait초로 줄인다 (재충전 틈).
 ##  - HABIT 버릇 읽기: 오래 붙어 있으면 habit_near_attack(밀어내기), 오래 멀면 habit_far_attack(끌어오기)으로 다음 공격을 바꾼다.
+##  - LOW_HP_PRESS 약점 노리기 (지옥): 영웅 체력이 low_hp_frac 아래면 low_hp_every초에 한 번 남은 쉬는 시간을 punish_wait초로.
 ## 판단은 순수 함수(want_*)로 나눠 시험에서 직접 부른다.
 
 
@@ -19,6 +20,12 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			if want_dash_punish(p.is_dashing(), p.dashed_within(t.dash_window), now0 - last > t.dash_window, e.attack):
 				e.attack.hurry(t.punish_wait)
 				e.set_meta(&"read_punished", now0)
+		EnemyTraitData.Kind.LOW_HP_PRESS:
+			var hp := p.health
+			var now1 := EnemyAttack.now_sec()
+			if hp and want_low_hp_press(float(hp.current) / maxf(float(hp.max), 1.0), t.low_hp_frac, now1 - float(e.get_meta(&"read_low", -INF)) >= t.low_hp_every, e.attack):
+				e.attack.hurry(t.punish_wait)
+				e.set_meta(&"read_low", now1)
 		EnemyTraitData.Kind.HABIT:
 			var now := EnemyAttack.now_sec()
 			if now - float(e.get_meta(&"read_seen", now)) > SEEN_GAP:  # 바빴던 사이는 못 봤다 — 이어진 시간을 처음부터
@@ -77,6 +84,11 @@ static func _since(e: Enemy, key: StringName, on: bool, now: float) -> float:
 ## 내닫기가 막 끝났고(지금 아님, 시작한 지 dash_window초 안) 이번 내닫기를 아직 안 노렸고 쉬는 중이며 이어치기 차례가 아니면 노린다.
 static func want_dash_punish(dashing: bool, recent: bool, fresh: bool, a: EnemyAttack) -> bool:
 	return not dashing and recent and fresh and a.state == EnemyAttack.State.READY and not a.is_chaining()
+
+
+## 영웅 체력 비율이 문턱 아래이고, 지난 몰아붙이기에서 충분히 지났고, 쉬는 중·이어치기 차례가 아니면 몰아붙인다.
+static func want_low_hp_press(ratio: float, frac: float, ready: bool, a: EnemyAttack) -> bool:
+	return ratio < frac and ready and a.state == EnemyAttack.State.READY and not a.is_chaining()
 
 
 ## 버릇 읽기로 바꿀 공격 (없으면 null): 쉬는 중·이어치기 아님·읽기 쿨 끝, 붙은 시간/먼 시간이 넘었을 때. 붙음이 먼저.

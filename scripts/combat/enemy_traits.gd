@@ -65,7 +65,7 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 				GrowthCounters.tick(e, t)  # 영웅 성장에 맞서는 버릇 (움직임은 그대로)
 			EnemyTraitData.Kind.SYNC, EnemyTraitData.Kind.KITE, EnemyTraitData.Kind.LEAD_SHOT, EnemyTraitData.Kind.FAN_SHOT:
 				SmartMoves.tick(e, t)
-			EnemyTraitData.Kind.DASH_PUNISH, EnemyTraitData.Kind.HABIT:
+			EnemyTraitData.Kind.DASH_PUNISH, EnemyTraitData.Kind.HABIT, EnemyTraitData.Kind.LOW_HP_PRESS:
 				BossReads.tick(e, t)  # 우두머리 읽는 수 (어려움부터, min_mode)
 			EnemyTraitData.Kind.CHAIN_EXTRA, EnemyTraitData.Kind.MARKS:
 				StageKnobs.tick(e, t)

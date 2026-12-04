@@ -124,3 +124,13 @@ func test_follow_only_when_evaded() -> void:
 	a._next_pattern(100.0)
 	assert_object(a.data).is_same(f)
 	assert_bool(a.is_chaining()).is_true()
+
+
+## 약점 노리기 (LOW_HP_PRESS, 지옥): 영웅 체력이 문턱 아래·몰아붙일 차례·쉬는 중일 때만.
+func test_want_low_hp_press() -> void:
+	var a := EnemyAttack.new(EnemyAttackData.new())
+	assert_bool(BossReads.want_low_hp_press(0.3, 0.35, true, a)).is_true()
+	assert_bool(BossReads.want_low_hp_press(0.4, 0.35, true, a)).is_false()  # 아직 넉넉
+	assert_bool(BossReads.want_low_hp_press(0.3, 0.35, false, a)).is_false()  # 방금 몰아붙임
+	a.state = EnemyAttack.State.WINDUP
+	assert_bool(BossReads.want_low_hp_press(0.3, 0.35, true, a)).is_false()  # 겨누는 중
