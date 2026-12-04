@@ -34,7 +34,7 @@ const STAGE_TITLE_TIME := 3.2
 var boss_bar: BossBarView
 
 
-## Hud 그림을 다시 그리는 까닭별로 나눈 층 (HudLayer). 그리는 차례는 전과 같다: 영웅 묶음·글 → 내닫기·기술 단추 → 물결 줄·무대 이름·알림 띠 → 결과.
+## Hud 그림을 다시 그리는 까닭별로 나눈 층 (HudLayer). 그리는 차례는 전과 같다: 영웅 묶음 → 내닫기·기술 단추 → 처치·시간 글 → 물결 줄·무대 이름·알림 띠 → 결과.
 ## 한 연출(경지 오름·물결 알림·무대 이름·반격 등)이 매 틀 돌 때 그 층만 매 틀 다시 그린다.
 var layers: Array[HudLayer] = []
 
@@ -46,10 +46,12 @@ func _ready() -> void:
 	add_child(boss_bar)
 	layers = [HudLayer.make("Badge", _paint_badge, _badge_key, _badge_busy),
 		HudLayer.make("Controls", _paint_controls, _controls_key, _controls_busy),
+		HudLayer.make("Status", _paint_status, _status_key, _always_busy),
 		HudLayer.make("Waves", _paint_waves, _waves_key, _waves_busy),
 		HudLayer.make("Top", _paint_top, _top_key, _always_busy)]
-	for l in layers:
-		add_child(l)
+	for i in layers.size():
+		layers[i].phase = float(i) / layers.size()
+		add_child(layers[i])
 
 
 func _process(delta: float) -> void:
@@ -68,6 +70,10 @@ func _playing() -> bool:
 
 func _badge_key() -> Array:
 	return [player.health.current if player and player.health else 0, state.kills if state else 0, _playing()]
+
+
+func _status_key() -> Array:
+	return [state.kills if state else 0, _playing()]
 
 
 func _controls_key() -> Array:
@@ -155,12 +161,15 @@ func boss() -> Enemy:
 	return b if b and is_instance_valid(b) and not b.health.is_dead() else null
 
 
-## 영웅 묶음 + 처치·시간 글 (전에는 그 사이에 내닫기·기술 단추를 그렸다: 서로 겹치지 않는다).
 func _paint_badge(c: CanvasItem) -> void:
 	if player:
 		badge.player = player
 		badge.progress = progress
 		badge.draw(c, state.kills if state else 0)
+
+
+## 처치·시간 글: 기술 단추(반격 때 화면 가장자리 띠)보다 위 — 전과 같은 차례.
+func _paint_status(c: CanvasItem) -> void:
 	if state:
 		_draw_status(c)
 
