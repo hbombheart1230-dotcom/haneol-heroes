@@ -85,9 +85,7 @@ func _run() -> void:
 					l.left -= 0.1
 					if l.left <= 0.0 and is_instance_valid(l.target):
 						l.target.queue_free()
-		FileAccess.open(dir.path_join("times.txt"), FileAccess.WRITE).store_string("
-".join(times) + "
-")
+		FileAccess.open(dir.path_join("times.txt"), FileAccess.WRITE).store_string(String.chr(10).join(times) + String.chr(10))
 		quit()
 		return
 	await _frames(30, hold)  # 0.5초: 섰을 때
