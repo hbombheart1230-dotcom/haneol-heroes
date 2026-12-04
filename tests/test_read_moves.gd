@@ -78,8 +78,15 @@ func test_dive_takes_charge_and_slam_default_stays() -> void:
 	var d := EnemyAttackData.new()
 	d.kind = EnemyAttackData.Kind.CHARGE
 	var a := EnemyAttack.new(d)
-	assert_bool(GrowthCounters.want_dash_end(a, true, Vector2.ZERO, Vector2(200, 0), DIVE.dash_end_range, DIVE.dash_end_kinds)).is_true()
+	assert_bool(GrowthCounters.want_dash_end(a, true, Vector2.ZERO, Vector2(200, 0), 420.0, PackedInt32Array([0, 4]))).is_true()  # 꼴 목록에 돌진이 있으면
 	assert_bool(GrowthCounters.want_dash_end(a, true, Vector2.ZERO, Vector2(200, 0), 420.0)).is_false()  # 기본 꼴(내려치기)만이면 돌진은 안 됨
+	var cap := load("res://data/enemies/cc_mantis_captain.tres") as EnemyData  # 내리꽂기 = 사마귀 무사의 하나뿐인 공격(내려치기)이 꼴 목록에 듦
+	assert_bool(DIVE.dash_end_kinds.has(int(cap.attack.kind))).is_true()
+
+
+func test_wall_slots_fill_a_line() -> void:
+	var slots := [0, 1, 2, 3, 4].map(func(r: int) -> int: return ReadMoves.slot_of_rank(r))
+	assert_array(slots).is_equal([0, 1, -1, 2, -2])
 
 
 func test_levels_hard_reads_hell_together() -> void:
@@ -112,6 +119,7 @@ func test_stage_traits_point_at_their_own_grunts() -> void:
 
 
 func test_spawner_hands_stage_traits_to_its_grunts_only() -> void:
+	var keep := [GameSettings.difficulty_id, GameSettings.hero_id, GameSettings.stage_picked]
 	GameSettings.difficulty_id = &"normal"
 	GameSettings.hero_id = &"gwanggaeto"
 	GameSettings.stage_picked = false
@@ -128,6 +136,9 @@ func test_spawner_hands_stage_traits_to_its_grunts_only() -> void:
 	assert_array(heavy.stage_traits).is_empty()
 	StageApply.stage(m, load("res://data/stages/hansan_1592.tres"))
 	assert_array(sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(-80, 0)).stage_traits).is_empty()  # 한산은 그대로
+	GameSettings.difficulty_id = keep[0]
+	GameSettings.hero_id = keep[1]
+	GameSettings.stage_picked = keep[2]
 
 
 func _has(list: Array[EnemyTraitData], id: StringName) -> bool:

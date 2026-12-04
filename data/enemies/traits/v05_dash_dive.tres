@@ -10,4 +10,4 @@ kind = 5
 label = "내리꽂기"
 min_level = 2
 dash_end_range = 420.0
-dash_end_kinds = PackedInt32Array(0, 4)
+dash_end_kinds = PackedInt32Array(0)

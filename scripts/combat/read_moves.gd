@@ -72,3 +72,20 @@ static func avoid(e: Enemy, chase: Vector2, t: EnemyTraitData) -> Vector2:
 	var side := 1.0 if e._seed_id() % 2 == 0 else -1.0
 	var danger := func(at: Vector2) -> bool: return StepGuard.danger_at(list, at, 0.0) or BossMark._armed_at(list, at)
 	return avoid_dir(chase, e.global_position, t.avoid_look, t.avoid_turn_deg, side, danger)
+
+
+## 방패 벽 칸: 같은 아군을 지키는 같은 종류 졸병 사이 차례(인스턴스 id 순) → 0, +1, -1, +2, -2 … (겹치지 않고 한 줄).
+static func slot_of_rank(rank: int) -> int:
+	return 0 if rank <= 0 else (rank + 1) / 2 * (1 if rank % 2 == 1 else -1)
+
+
+static func wall_slot(e: Enemy, ally: Node2D, t: EnemyTraitData) -> int:
+	var rank := 0
+	var me := e.get_instance_id()
+	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o == null or o == e or o.data == null or o.data.id != e.data.id or o.health.is_dead():
+			continue
+		if o.get_instance_id() < me and o.global_position.distance_to(ally.global_position) <= t.ally_radius:
+			rank += 1
+	return slot_of_rank(rank)

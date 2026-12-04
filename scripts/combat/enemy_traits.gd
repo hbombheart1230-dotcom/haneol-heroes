@@ -77,7 +77,7 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 				var ally := _aiming_ally(e, t)
 				if ally:
 					var goal := shield_goal(ally.global_position, e.target.global_position, t.gap)
-					goal += wall_offset(ally.global_position, e.target.global_position, t.wall_spread, posmod(e._seed_id(), 3) - 1)
+					goal += wall_offset(ally.global_position, e.target.global_position, t.wall_spread, ReadMoves.wall_slot(e, ally, t) if t.wall_spread > 0.0 else 0)
 					out = shield_velocity(e.global_position, goal, e.data.move_speed, t.hold_radius)
 	return out
 
