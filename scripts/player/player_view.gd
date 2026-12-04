@@ -78,10 +78,15 @@ func refresh() -> void:
 		_setup_sprite(h)
 		return
 	_sheet = h.sprite_sheet
-	_sprite.sprite_frames = _sheet.build_sprite_frames()
+	_sprite.sprite_frames = _frames_for(h)
 	_sprite.scale = Vector2.ONE * h.sprite_scale
 	_sprite.position = h.sprite_offset
 	_install_contact(h)
+
+
+## 영웅 몸 그림 칸들. 3D 영웅(PlayerView3D)은 구운 그림을 읽지 않는 칸으로 덮어쓴다 (2D 시트 그림이 GPU에 오르지 않게).
+func _frames_for(h: HeroData) -> SpriteFrames:
+	return h.sprite_sheet.build_sprite_frames()
 
 
 ## 2D 구운 그림의 접점 시각 (HeroContact): 시트 맞닿는 칸 ÷ fps, 데이터 덮어쓰기.
@@ -93,7 +98,7 @@ func _setup_sprite(h: HeroData) -> void:
 	_sheet = h.sprite_sheet
 	_install_contact(h)
 	_sprite = AnimatedSprite2D.new()
-	_sprite.sprite_frames = _sheet.build_sprite_frames()
+	_sprite.sprite_frames = _frames_for(h)
 	_sprite.scale = Vector2.ONE * h.sprite_scale
 	_sprite.position = h.sprite_offset
 	_blend = AnimBlend.new()

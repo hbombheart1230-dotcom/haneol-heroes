@@ -131,6 +131,7 @@ func begin_run() -> void:
 	_apply_difficulty()
 	StageApply.stage(self, stage_by_id(run_stage_id()))
 	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()))  # 효과 첫 사용 멈칫을 판 시작 때 미리
+	SheetPreload.stage(stage_by_id(run_stage_id()))  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
 	_begin_build()
 	levels.begin()
 	GameSettings.want_stage_list = false  # 판이 시작됐다 (다시 켜거나 판이 끝나야 다시 목록)

@@ -91,14 +91,24 @@ func _baked_frame(live: Texture2D) -> Texture2D:
 	var d := DashLook.data(player)
 	if sheet == null or d == null:
 		return null
-	var anim := String(d.evade_anim) if sheet.has_anim(String(d.evade_anim)) else "run"
-	var anim_key := StringName("%s_%d" % [anim, sheet.dir_index(player.facing)])
-	var sf := sheet.shared_sprite_frames()
-	if not sf.has_animation(anim_key):
+	var anim := _anim(sheet, d)
+	var at := sheet.frame_texture(anim, sheet.dir_index(player.facing), clampi(d.evade_frame, 0, sheet.frame_count(anim) - 1))  # 그 동작 그림만 읽는다
+	if at == null:
 		return null
-	var at := sf.get_frame_texture(anim_key, clampi(d.evade_frame, 0, sf.get_frame_count(anim_key) - 1))
 	_baked_scale = live.get_size().x / maxf(at.get_size().x, 1.0)
 	return at
+
+
+static func _anim(sheet: SpriteSheetSet, d: DashLookData) -> String:
+	return String(d.evade_anim) if sheet.has_anim(String(d.evade_anim)) else "run"
+
+
+## 잔상에 쓰는 구운 동작 그림을 미리 읽는다 (처음 내닫을 때 읽느라 끊기지 않게, 그 동작 하나만).
+func _ready() -> void:
+	var sheet := player.hero.sprite_sheet if player and player.hero else null
+	var d := DashLook.data(player) if player else null
+	if sheet and d:
+		sheet.texture(sheet.anim_names.find(_anim(sheet, d)))
 
 
 func live_count() -> int:
