@@ -74,10 +74,10 @@ static func offer_next(m: Node) -> void:
 		progress.pending = 0
 
 
-## 판 맨 처음 강화 패: 지난 판의 가르침 (DefeatLesson) 한 장 + 다시 하기 덤 extra장 (RunConfig.replay_picks).
+## 판 맨 처음 강화 패: 지난 판의 가르침 (DefeatLesson, 물음에서 고른 lesson장) + 다시 하기 덤 extra장 (RunConfig.replay_picks).
 ## 조작 안내의 연습 패와 같은 길 (적립 → 숨 고르기처럼 고름). 한 화면에 한 장씩, 고르면 다음 화면 (on_upgrade_chosen → offer_next).
-static func offer_lesson(m: Node, lesson: bool = true, extra: int = 0) -> void:
-	var n := (1 if lesson else 0) + maxi(extra, 0)
+static func offer_lesson(m: Node, lesson: int = 1, extra: int = 0) -> void:
+	var n := maxi(lesson, 0) + maxi(extra, 0)
 	if n <= 0 or not m.state.is_playing() or m.seal_choice == null or m.is_choosing():  # 다른 패 화면이 떠 있으면 건너뜀 (그 화면에 한 줄을 붙이지 않게)
 		return
 	if one_pick(m):  # 물결 모드: 숨 고르기처럼 한 장씩 n번 (레벨 적립은 건드리지 않는다)
@@ -93,8 +93,31 @@ static func offer_lesson(m: Node, lesson: bool = true, extra: int = 0) -> void:
 	else:
 		m.progress.pending += n  # 물결 없는 판: 대기 n개를 offer_next가 연다
 	offer_next(m)
-	if lesson and m.is_choosing() and m.seal_choice.cards:  # 이번에 연 첫 화면에만 (아무것도 안 열렸으면 다음 평소 패에 한 줄이 남지 않게)
+	if lesson > 0 and m.is_choosing() and m.seal_choice.cards:  # 이번에 연 첫 화면에만 (아무것도 안 열렸으면 다음 평소 패에 한 줄이 남지 않게)
 		m.seal_choice.cards.headline = DefeatLesson.HEADLINE
+
+
+## 판 시작 (2026-12-04 사용자 "시작할 때 먼저 패를 받으시겠습니까? 몇 장 받을지도 고르게"): 받을 수 있는 패(max_n, 연패 수)가 있으면
+## 물음 한 장 (LessonAsk: '받지 않기'·'1장'…'max_n장'). 고른 수만큼 패 화면, 이어서 다시 하기 덤. 받을 것이 없으면 묻지 않는다.
+static func ask_lesson(m: Node, max_n: int, extra: int) -> void:
+	if max_n <= 0:
+		offer_lesson(m, 0, extra)
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 6  # 패 화면(5) 위
+	m.add_child(layer)
+	var ask := LessonAsk.new()
+	layer.add_child(ask)
+	m.lesson_ask = ask
+	ask.answered.connect(func(k: int) -> void: on_lesson_answer(m, k, extra), CONNECT_ONE_SHOT)
+	ask.open(max_n)
+
+
+static func on_lesson_answer(m: Node, k: int, extra: int) -> void:
+	m.lesson_skipped = k <= 0  # 안 받고 이기면 기록만 (DefeatLesson.record)
+	Feedback.ui()
+	if m.state.is_playing():
+		offer_lesson(m, k, extra)
 
 
 static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:

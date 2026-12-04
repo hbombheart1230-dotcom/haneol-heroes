@@ -12,6 +12,7 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	LessonAsk.auto_take_all = true  # 진 뒤 판 시작 물음: 시뮬은 늘 다 받기 (2026-12-04)
 	create_timer(280.0, true, false, true).timeout.connect(func() -> void:
 		print("FAIL watchdog 280s")
 		quit(2))

@@ -54,6 +54,10 @@ var rng := RandomNumberGenerator.new()
 var major_pending: int = 0
 ## 물결 모드: 이번 숨 고르기에 남은 고르기 횟수 (한 번만 고른다).
 var break_picks: int = 0
+## 지난 판의 가르침 (DefeatLesson): 이 판의 key, 판 시작 물음(LessonAsk), 안 받았는지.
+var lesson_key: String = ""
+var lesson_ask: LessonAsk
+var lesson_skipped: bool = false
 var _end_time: float = 0.0
 ## 영웅 고르기 화면이 떠 있어 판이 아직 시작되지 않음.
 var waiting_pick: bool = false
@@ -149,18 +153,18 @@ func begin_run() -> void:
 			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
 				tutorial_overlay.modulate.a = 0.0
 				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
-	var lesson := DefeatLesson.take(hero_id, tutorial_director != null)  # 지난 판에 졌다: 첫 물결 전에 패 한 장
+	var st_id: StringName = run_config.stage.id if run_config and run_config.stage else &""
+	lesson_key = DefeatLesson.key(hero_id, st_id, run_config.difficulty_level if run_config else 0)
+	var lesson := DefeatLesson.cards(lesson_key, tutorial_director != null, run_config.lesson_cards if run_config else PackedInt32Array())  # 연패 수만큼 (상한), 첫 물결 전
 	var replay := GameSettings.replay_start and tutorial_director == null  # 다시 하기로 시작: 이어서 패를 더 고른다
 	GameSettings.replay_start = false
 	var extra: int = maxi(run_config.replay_picks, 0) if replay and run_config else 0
-	if lesson:
-		GameSettings.save_settings()
-	if lesson or extra > 0:
+	if lesson > 0 or extra > 0:
 		_offer_lesson.call_deferred(lesson, extra)  # 장면이 다 선 뒤
 
 
-func _offer_lesson(lesson: bool, extra: int) -> void:
-	RunOffers.offer_lesson(self, lesson, extra)
+func _offer_lesson(lesson: int, extra: int) -> void:
+	RunOffers.ask_lesson(self, lesson, extra)  # 받을 패가 있으면 먼저 묻는다 (받지 않기·1~n장)
 
 
 func _on_settings_changed() -> void:

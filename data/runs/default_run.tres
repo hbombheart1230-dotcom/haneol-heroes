@@ -11,6 +11,7 @@ xp_base = 5
 xp_growth = 4
 choice_count = 3
 replay_picks = 1
+lesson_cards = PackedInt32Array(1, 2, 3)
 boss_time = 150.0
 ramp_time = 120.0
 survive_time = 0.0
