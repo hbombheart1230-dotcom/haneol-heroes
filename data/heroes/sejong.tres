@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/skills/skill_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/sejong.png" id="card_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/heroes/sejong_chosen.png" id="select_art"]
 [ext_resource type="Resource" path="res://data/upgrades/sejong.tres" id="9_upgrades"]
 [ext_resource type="Resource" path="res://data/upgrades/sejong_major.tres" id="10_major"]
 [ext_resource type="Resource" path="res://assets/sprites/sejong/sejong.tres" id="8_sheet"]
@@ -240,6 +241,7 @@ home_stage = &"gyeongbokgung_1433"
 campaign = ExtResource("campaign")
 display_name = "세종"
 card_art = ExtResource("card_art")
+select_art = ExtResource("select_art")
 select_aura = ExtResource("select_aura")
 portrait = ExtResource("portrait")
 tagline = "천문의 지배자\n문자와 별의 마법"
