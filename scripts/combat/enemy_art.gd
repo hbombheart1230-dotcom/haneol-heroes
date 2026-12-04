@@ -42,6 +42,12 @@ static func draw(e: Enemy) -> void:
 				var x := (k - 1) * r * 0.55
 				var top := -r * (1.7 + 0.25 * float((k + int(seed)) % 2))
 				Ink.stroke(e, Vector2(x, r * 0.5), Vector2(x, top), r * 0.42, wood)
+		&"silla_boss_shield":  # 왜 장수 큰 나무 방패 (보스 앞 방패벽): 키 큰 널 셋 + 가로대, 붓 그림만. 궁수 장 방패(작음)와 크기·높이로 구분
+			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.3)
+			for k in 3:
+				var x := (k - 1) * r * 0.5
+				_brush(e, InkPaint.STREAK, Vector2(x, r * 0.6), Vector2(x, -r * 2.3), r * 0.55, wood)
+			_brush(e, InkPaint.STREAK, Vector2(-r * 0.95, -r * 1.1), Vector2(r * 0.95, -r * 1.25), r * 0.3, wood.lerp(Ink.INK, 0.4))
 		&"noryang_burning_plank":  # 불붙은 널판 (노량 시마즈 막기): 붓 획 그림 둘 + 번진 불씨 둘 (빨강 아님 — 붉은 인주는 예고 전용)
 			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.35)
 			_brush(e, InkPaint.STREAK, Vector2(-r * 1.0, -r * 0.1), Vector2(r * 1.0, -r * 0.95), r * 0.55, wood)
