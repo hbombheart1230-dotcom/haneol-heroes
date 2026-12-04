@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="6_gunner"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
-[ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
+[ext_resource type="Resource" path="res://data/combat/boss_frenzy_pressure.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_burning_plank.tres" id="8_plank"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_burning_plank_long.tres" id="8_plank_long"]
@@ -74,6 +74,8 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("S_slam")
 follow_gap = 0.35
+follow_min_level = 1
+solo_recovery = 1.0
 
 [sub_resource type="Resource" id="S_gun"]
 script = ExtResource("2_attack")
@@ -176,6 +178,8 @@ bypass_cap = true
 strike_sfx = &"e_heavy"
 follow_up = SubResource("S_cut")
 follow_gap = 0.35
+follow_min_level = 1
+solo_recovery = 1.0
 
 [sub_resource type="Resource" id="S_planks"]
 script = ExtResource("2_attack")
