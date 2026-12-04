@@ -19,6 +19,7 @@ var _record := false
 var _last := 0
 var _t := 0.0
 var _ev := PackedStringArray()
+var _slots := 4
 
 
 func _initialize() -> void:
@@ -26,7 +27,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var cfg := {"tag": "bossfight", "stage": "gyeongbokgung_1433", "seed": "23", "reps": "1"}
+	var cfg := {"tag": "bossfight", "stage": "gyeongbokgung_1433", "seed": "23", "reps": "1", "slots": "4"}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=")
 		if kv.size() == 2:
@@ -38,6 +39,7 @@ func _run() -> void:
 	GameSettings.settings_path = "user://bench_scene_settings.cfg"
 	_split = BenchSplit.new(self)
 	process_frame.connect(_tick)
+	_slots = clampi(int(cfg["slots"]), 1, 4)  # 2면 톡·내닫기만 (기 모으기·반격은 HUD를 매 틀 다시 그리게 한다)
 	for rep in int(cfg["reps"]):
 		for st in String(cfg["stage"]).split(",", false):
 			for sd in String(cfg["seed"]).split(",", false):
@@ -73,7 +75,7 @@ func _one(dir: String, rep: int, stage: StringName, seed_n: int) -> void:
 		await process_frame
 		f += 1
 		if caster and f % CAST_F == 0:
-			caster.cast(BenchScenes.SLOTS[i_cast % 4], 1.0)
+			caster.cast(BenchScenes.SLOTS[i_cast % _slots], 1.0)
 			i_cast += 1
 		if f % HIT_F == 0 and _boss.phase_invuln <= 0.0:
 			_boss.health.damage(ceili(_boss.health.max * STEP))
