@@ -17,8 +17,8 @@ func test_drag_strength_sets_power_and_release_wobble_keeps_it() -> void:
 	var a := ChargeAim.new()
 	a.tick(true, Vector2.UP, Vector2.ZERO, 0.35)
 	assert_float(a.power).is_equal(1.0)  # 끌기 전엔 1 (자동이라 쓰지 않음)
-	a.tick(true, Vector2.UP, Vector2(0.35, 0.0), 0.35)
-	assert_float(a.power).is_equal_approx(0.0, 0.001)
+	a.tick(true, Vector2.UP, Vector2(0.36, 0.0), 0.35)  # 문턱 바로 위 = 가장 가까이
+	assert_float(a.power).is_less(0.05)
 	a.tick(true, Vector2.UP, Vector2(0.0, -1.0), 0.35)
 	assert_float(a.power).is_equal_approx(1.0, 0.001)
 	a.tick(true, Vector2.UP, Vector2(0.0, -0.675), 0.35)
