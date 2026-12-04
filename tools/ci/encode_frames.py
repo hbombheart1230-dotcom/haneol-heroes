@@ -5,7 +5,8 @@
 
 - 묶음 = f_<숫자 3자리 이상>.png가 8장 넘게 있는 폴더 (frames_to_gif.py와 같은 약속). 다른 이름의 그림은 건드리지 않는다.
 - 간격은 그 폴더 times.txt("ms 표시")가 장수와 맞으면 그대로, 아니면 초당 30장. --slow 배만큼 느리게.
-- <촬영 폴더>/<폴더 이름>.mp4, 같은 이름 gif가 없으면 폭 360 gif도. 만들기에 실패하면 원본을 그대로 둔다 (종료코드 1).
+- <촬영 폴더>/<폴더 이름>.mp4, 같은 이름 gif가 없으면 폭 360 gif도.
+- --keep이 아니면 frames_to_gif.py가 원본 크기로 만든 같은 이름 gif(폭 360)와 띠 png(높이 320)도 줄인다. 만들기에 실패하면 원본을 그대로 둔다 (종료코드 1).
 """
 import argparse
 import os
@@ -15,8 +16,10 @@ import subprocess
 import sys
 import tempfile
 
-from PIL import Image
+from PIL import Image, ImageSequence
 
+Image.MAX_IMAGE_PIXELS = None  # 우리가 CI에서 만든 긴 띠 (폭 수만 px)
+STRIP_H = 320
 FRAME = re.compile(r"f_(\d{3,})\.png")
 MIN_FRAMES = 8
 GIF_W = 360
@@ -66,6 +69,28 @@ def gif(folder, frames, durs, out):
     images[0].save(out, save_all=True, append_images=images[1:], duration=[max(int(d * 1000), 20) for d in durs], loop=0)
 
 
+def shrink_gif(path):
+    with Image.open(path) as src:
+        if src.width <= GIF_W:
+            return
+        size = (GIF_W, round(src.height * GIF_W / src.width))
+        images, durs = [], []
+        for f in ImageSequence.Iterator(src):
+            durs.append(f.info.get("duration", 33))
+            images.append(f.convert("RGB").resize(size, Image.LANCZOS))
+    images[0].save(path, save_all=True, append_images=images[1:], duration=durs, loop=0)
+
+
+def shrink_strip(path):
+    if not os.path.exists(path):
+        return
+    with Image.open(path) as src:
+        if src.height <= STRIP_H:
+            return
+        small = src.convert("RGB").resize((round(src.width * STRIP_H / src.height), STRIP_H), Image.LANCZOS)
+    small.save(path, optimize=True)
+
+
 def encode(root, raw_dir, keep, slow):
     done, failed = [], []
     for folder, frames in sequences(root):
@@ -82,6 +107,8 @@ def encode(root, raw_dir, keep, slow):
             continue
         done.append("%s: 프레임 %d장 -> %s.mp4 · %s.gif" % (rel, len(frames), name, name))
         if not keep:
+            shrink_gif(base + ".gif")
+            shrink_strip(base + ".png")
             dest = os.path.join(raw_dir, name)
             os.makedirs(dest, exist_ok=True)
             for f in frames:
