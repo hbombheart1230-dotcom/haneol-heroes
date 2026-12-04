@@ -19,6 +19,8 @@ var obstacles: Obstacles:
 var _field: ReachField
 var _version: int = -1
 var _area := PackedVector2Array()
+## 걸을 곳 새로 넣은 차례 (EnemySpawner.walk_area_version): 배열을 견주지 않고 수만 (적마다 매 틱 불림, pocket-trim).
+var _area_version: int = -1
 ## 일꾼 스레드에서 만드는 칸 지도 (ReachField.build: 한 장 PC 디버그 55~70ms, S20 출시 120~200ms — 구역을 넘은 뒤
 ## 첫 등장 틀에 만들면 그만큼 끊겼다, 끊김 12-04). 막는 원·걸을 곳이 바뀐 틀 끝에 시작해 가림(~1초) 동안 끝난다.
 var _task: int = -1
@@ -36,14 +38,15 @@ func _init(sp: EnemySpawner) -> void:
 func field() -> ReachField:
 	if obstacles == null or not is_instance_valid(obstacles) or spawner == null:
 		return null
-	if _field == null or _version != obstacles.version or _area != spawner.walk_area:
+	if _field == null or _version != obstacles.version or _area_version != spawner.walk_area_version:  # 수만 견줌 (적마다 매 틱 불림)
 		if _try_edit():
 			return _field
-		var key := [obstacles.version, spawner.walk_area]
+		var key := [obstacles.version, spawner.walk_area_version]
 		var ready := _task >= 0 and _task_key == key
 		_finish_task()
 		_version = obstacles.version
 		_area = spawner.walk_area.duplicate()
+		_area_version = spawner.walk_area_version
 		var got: ReachField = _box[0] if ready and not _box.is_empty() else null
 		_field = got if got else ReachField.build(obstacles.circles, _area, spawner.arena_rect, Enemy.ai_data().pocket_hero_r)
 		_box = []
@@ -62,8 +65,8 @@ func prepare() -> void:
 	_soon = false
 	if obstacles == null or not is_instance_valid(obstacles) or spawner == null:
 		return
-	var key := [obstacles.version, spawner.walk_area]
-	if (_field != null and _version == key[0] and _area == key[1]) or (_task >= 0 and _task_key == key):
+	var key := [obstacles.version, spawner.walk_area_version]
+	if (_field != null and _version == key[0] and _area_version == key[1]) or (_task >= 0 and _task_key == key):
 		return
 	if _try_edit():
 		return
@@ -81,7 +84,7 @@ static func _build_into(box: Array, circles: PackedVector3Array, area: PackedVec
 
 ## 걸을 곳은 그대로이고 막는 원만 빠졌으면(엄폐 기둥 깨짐) 지도를 그 둘레만 고친다 (ReachFieldEdit, 다시 만든 것과 같은 답). 고쳤으면 true.
 func _try_edit() -> bool:
-	if _field == null or _area != spawner.walk_area:
+	if _field == null or _area_version != spawner.walk_area_version:
 		return false
 	var now := obstacles.circles
 	var old := _field._circles
@@ -161,9 +164,14 @@ func clear_line(a: Vector2, b: Vector2) -> bool:
 	if obstacles == null or not is_instance_valid(obstacles):
 		return true
 	var k := Enemy.ai_data().shot_cover_frac
+	var lo := a.min(b)
+	var hi := a.max(b)
 	for c in obstacles.circles:
+		var r := c.z * k
+		if c.x + r < lo.x or c.x - r > hi.x or c.y + r < lo.y or c.y - r > hi.y:  # 선분을 싼 네모에서 r 넘게 떨어지면 닿을 수 없다 (같은 답, 사수마다 매 틱이라)
+			continue
 		var o := Vector2(c.x, c.y)
-		if Geometry2D.get_closest_point_to_segment(o, a, b).distance_to(o) < c.z * k:
+		if Geometry2D.get_closest_point_to_segment(o, a, b).distance_to(o) < r:
 			return false
 	return true
 
