@@ -49,6 +49,23 @@ func test_chain_once_repeats_melee_only() -> void:
 	assert_object((out[1] as EnemyAttackData).follow_up).is_null()
 
 
+
+## 보통은 '압박과 박자'만 (사용자 확정 12-04): chain_min_mode 1이면 보통엔 이어치기 없음, 어려움부터. 보통 쿨타임은 cooldown_mult_normal.
+func test_chain_and_normal_gap_by_mode() -> void:
+	var d := B.duplicate() as BossFrenzyData
+	d.chain_min_mode = 1
+	d.cooldown_mult = 1.0
+	d.cooldown_mult_normal = 0.7
+	var melee := _attack(EnemyAttackData.Kind.CHARGE, 0.9, 2.0, 1.0)
+	var normal: EnemyAttackData = BossFrenzy.tune([melee], d, 0)[0]
+	assert_object(normal.follow_up).is_null()
+	assert_float(normal.cooldown).is_equal_approx(1.4, 0.001)  # 2.0 × 0.7
+	var hard: EnemyAttackData = BossFrenzy.tune([melee], d, 1)[0]
+	assert_object(hard.follow_up).is_not_null()
+	assert_float(hard.cooldown).is_equal_approx(2.0, 0.001)  # 어려움은 cooldown_mult
+	var old: EnemyAttackData = BossFrenzy.tune([melee], B)[0]  # 난이도를 안 주면 예전 그대로 (이어치기)
+	assert_object(old.follow_up).is_not_null()
+
 func test_existing_combo_is_tuned_not_lengthened() -> void:
 	var first := _attack(EnemyAttackData.Kind.SLAM, 0.8, 2.0, 0.3)
 	first.follow_up = _attack(EnemyAttackData.Kind.CONE, 0.8, 2.0, 1.4)
