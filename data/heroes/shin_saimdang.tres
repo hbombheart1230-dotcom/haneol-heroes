@@ -24,6 +24,8 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_critter.tres" id="vs_critter"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_ink_bleed.tres" id="vs_ink_bleed"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_canvas.tres" id="vs_canvas"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_canvas_beat.tres" id="vs_canvas_beat"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_canvas_final.tres" id="vs_canvas_final"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_plum.tres" id="vs_plum"]
 [ext_resource type="Resource" path="res://data/heroes/dash/shin_saimdang.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_ink.png" id="proj_art"]
@@ -149,6 +151,17 @@ charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
 cast_lead = 0.12
+squeeze_hits = 4
+squeeze_accel = 0.8
+squeeze_last_weight = 4.0
+beat_vfx = ExtResource("vs_canvas_beat")
+beat_stop = 0.03
+beat_shake = 0.1
+final_vfx = ExtResource("vs_canvas_final")
+final_stop = 0.1
+final_shake = 0.35
+final_push = 140.0
+final_sfx = Array[StringName]([&"gugak_buk", &"gugak_jing"])
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("s3")

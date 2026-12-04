@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillVfxData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" uid="uid://do4llta8glppk" path="res://assets/vfx/brush_ring.png" id="2_ring"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/shin_saimdang.tres" id="ramp_sa"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sa")
+count = 0
+decal = ExtResource("2_ring")
+decal_size = 440.0
+decal_grow = 0.82
+decal_time = 0.26
+decal_fade_in = 0.02
+decal_spin = 0.0
+art_fill = 0.98
+growth = true
+gold_ring = false

@@ -14,6 +14,20 @@ extends SkillDef
 @export var squeeze_hits: int = 5
 @export var squeeze_start: float = 0.12
 @export var squeeze_accel: float = 0.75
+## 마지막 타의 피해 비중 (앞 타는 1씩; WaveRake.plan).
+@export var squeeze_last_weight: float = 2.5
+@export_group("가두고 연타 (2026-12-04 사용자 B: \"가둬놓고 씨게 뚜까 패던가\")")
+## 박자마다 (적이 아니라 화폭 하나에 한 번): 화폭 전체 먹 맥박 그림·짧은 멈춤·흔들림. 마지막 박자는 final_*.
+## 박자 그림은 적·영웅 아래 층 (SkillArtLayer). 비면 박자 연출 없이 예전처럼 타만.
+@export var beat_vfx: SkillVfxData
+@export var beat_stop: float = 0.0
+@export var beat_shake: float = 0.0
+## 마지막 큰 한 방: 먹 터짐 그림·멈춤·흔들림·국악 소리, 가둔 적을 바깥으로 이만큼(px) 튕김 (넉백 면역 배율 그대로).
+@export var final_vfx: SkillVfxData
+@export var final_stop: float = 0.0
+@export var final_shake: float = 0.0
+@export var final_push: float = 0.0
+@export var final_sfx: Array[StringName] = []
 @export_group("모으며 조준 (끌면)")
 ## 모으는 동안 끌면 화폭 가운데를 그 방향으로 이만큼(px) 옮긴다 (끌지 않으면 영웅 자리).
 @export var steer_offset: float = 200.0
@@ -56,7 +70,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		ctx.fx.add_ring(center, r * 0.97, delay + 0.3, Color(Ink.INK, 0.6))
 	var squeezed := squeeze_hits > 1 and not trapped.is_empty()
 	if squeezed:
-		_squeeze(ctx, trapped, center)
+		_squeeze(ctx, trapped, center, r)
 	var run := TrapRun.new(self, ctx, trapped, center, r)
 	run.squeezed = squeezed
 	return run
@@ -70,14 +84,36 @@ func squeeze_gap() -> float:
 	return span / float(n - 1) if is_equal_approx(a, 1.0) else span * (1.0 - a) / (1.0 - pow(a, n - 1))
 
 
-func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2) -> void:
+func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float) -> void:
 	var rake := WaveRake.standalone(ctx, center, squeeze_gap())
 	rake.accel = squeeze_accel
 	rake.sfx = &"mat_ink"
+	var beats := beat_vfx != null or final_vfx != null
+	rake.heavy_ticks = beats  # 박자마다 묵직한 한 타 충격 (톡톡 대신)
+	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	var dmg := roundi(damage * damage_mult)
 	for en in trapped:
-		var pl := WaveRake.plan(dmg, squeeze_hits, 2.5, 0.0, 0.0)
-		rake.schedule(en, squeeze_start, pl[0], pl[1], (center - en.global_position).normalized())
+		var pl := WaveRake.plan(dmg, squeeze_hits, squeeze_last_weight, final_push, 0.0)  # 밀침은 마지막 타에만
+		var out := en.global_position - center
+		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
+	if beats:
+		var t := squeeze_start
+		var gap := squeeze_gap()
+		for k in squeeze_hits:
+			var last := k == squeeze_hits - 1
+			rake.schedule_fx(t, _beat.bind(ctx, center, r, last))
+			t += gap
+			gap *= squeeze_accel
+
+
+## 한 박자 (화폭 하나에 한 번): 먹 맥박·멈춤·흔들림, 마지막은 터짐·큰 멈춤·국악.
+func _beat(ctx: SkillContext, center: Vector2, r: float, last: bool) -> void:
+	Feedback.vfx_burst(final_vfx if last else beat_vfx, center, Vector2.ZERO, vfx_level, r)
+	ctx.hit_stop(final_stop if last else beat_stop)
+	ctx.shake(final_shake if last else beat_shake)
+	if last and Feedback.instance:
+		for k in final_sfx:
+			Feedback.instance.play(k, 0.05)
 
 
 class TrapRun extends SkillRun:
@@ -107,6 +143,9 @@ class TrapRun extends SkillRun:
 				elif is_instance_valid(en) and ctx.hit(en, roundi(skill.damage * skill.damage_mult)):
 					hits += 1
 			Feedback.impact_haptic()  # 그림은 펼칠 때 이미 나왔다 (다시 펼치지 않음)
+			if squeezed and skill.final_vfx:  # 마지막 박자가 이미 터짐·멈춤·흔들림을 냈다
+				finished = true
+				return finished
 			if ctx.fx and skill.range_rings:
 				ctx.fx.add_ring(center, r, 0.3, Color(1, 1, 1))
 			ctx.shake(0.25)
