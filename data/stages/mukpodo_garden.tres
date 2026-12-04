@@ -46,7 +46,7 @@
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
-[ext_resource type="Resource" path="res://data/stages/zones/chochungdo_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/stages/zones/mukpodo_garden_hop_feel.tres" id="hop_feel"]
 [ext_resource type="Resource" path="res://data/vfx/step/chochung_step_fx.tres" id="step_fx"]
 
 [sub_resource type="Resource" id="Wave_1"]
