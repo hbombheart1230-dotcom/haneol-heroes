@@ -49,6 +49,15 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		BossInk.apply(m, d)  # 우두머리·중간 우두머리 먹 테두리 (3D와 같은 값)
 		if body:  # BossInk가 채도를 넣은 뒤에 (일반 적은 1로 되돌린다), 둘 중 큰 쪽
 			m.set_shader_parameter("body_sat", maxf(float(m.get_shader_parameter("body_sat")), body.saturation))
+		_override(m, d)
 		apply_flash_style(m)
 		_cache[key] = m
 	return _cache[key]
+
+
+## 적 자료가 정한 값 (EnemyData.*_override, 음수면 그대로): 등급·전장 기본값 위에 마지막으로.
+static func _override(m: ShaderMaterial, d: EnemyData) -> void:
+	for pair in [["ink_outline_px", d.ink_px_override], ["ink_outline_alpha", d.ink_alpha_override],
+			["halo_alpha", d.halo_override], ["body_sat", d.sat_override]]:
+		if float(pair[1]) >= 0.0:
+			m.set_shader_parameter(pair[0], pair[1])

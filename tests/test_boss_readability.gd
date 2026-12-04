@@ -1,0 +1,22 @@
+extends GdUnitTestSuite
+## 구루시마·시마즈: 몸이 허옇게 뜨던 것 대신 원래 색 + 옅은 먹 그림자 한 겹 (EnemyData *_override).
+
+const BOSSES := ["myeongnyang_kurushima", "noryang_shimazu"]
+
+
+func _material(id: String) -> ShaderMaterial:
+	return EnemyLook.material_for(load("res://data/enemies/%s.tres" % id) as EnemyData)
+
+
+func test_two_bosses_wear_an_ink_shadow_without_haze() -> void:
+	for id in BOSSES:
+		var m := _material(id)
+		assert_float(float(m.get_shader_parameter("ink_outline_px"))).override_failure_message(id).is_equal(7.0)
+		assert_float(float(m.get_shader_parameter("halo_alpha"))).override_failure_message(id).is_equal(0.0)
+		assert_float(float(m.get_shader_parameter("body_sat"))).override_failure_message(id).is_equal(1.0)
+
+
+func test_other_enemies_keep_the_defaults() -> void:
+	var d := load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	assert_float(d.ink_px_override).is_less(0.0)
+	assert_float(d.halo_override).is_less(0.0)
