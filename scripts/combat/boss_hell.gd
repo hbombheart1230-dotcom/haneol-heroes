@@ -65,7 +65,7 @@ static func windup_tick(e: Enemy) -> void:
 			return
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
 		if ang != 0.0 and _turn(e, a, ang, p):
-			e.set_meta(&"hell_turn_flash", EnemyAttack.now_sec() + t.turn_flash)
+			e.set_meta(&"hell_turn_flash", a.age + t.turn_flash)  # 게임 시간 (공격 틱 delta 누적)
 		return
 
 
@@ -98,7 +98,7 @@ static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> bool:
 
 ## 방향 틀기 직후 번쩍이는 중인지 (EnemyArt가 예고 번쩍임에 더한다).
 static func turn_flashing(e: Enemy) -> bool:
-	return e.has_meta(&"hell_turn_flash") and EnemyAttack.now_sec() < float(e.get_meta(&"hell_turn_flash"))
+	return e.attack != null and e.has_meta(&"hell_turn_flash") and e.attack.age < float(e.get_meta(&"hell_turn_flash"))
 
 
 static func _rotate(a: EnemyAttack, marks: Array, pivot: Vector2, ang: float) -> void:

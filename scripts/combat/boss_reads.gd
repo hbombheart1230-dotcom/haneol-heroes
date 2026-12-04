@@ -14,13 +14,13 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 	match t.kind:
 		EnemyTraitData.Kind.DASH_PUNISH:
 			# 성질은 쉬는 중에만 불린다 (Enemy: 바쁠 땐 안 봄) — 끝난 순간을 못 볼 수 있어 '막 끝남'을 시간으로 잰다 (독립 검토)
-			var now0 := EnemyAttack.now_sec()
+			var now0 := e.attack.age  # 게임 시간 (공격 틱의 delta 누적: 타격 멈춤·느린 시간엔 느리게, 기절 땐 멈춤 — Codex 16: 실제 시각이면 연출 동안에도 흘렀다)
 			var last: float = e.get_meta(&"read_punished", -INF)
 			if want_dash_punish(p.is_dashing(), p.dashed_within(t.dash_window), now0 - last > t.dash_window, e.attack):
 				e.attack.hurry(t.punish_wait)
 				e.set_meta(&"read_punished", now0)
 		EnemyTraitData.Kind.HABIT:
-			var now := EnemyAttack.now_sec()
+			var now := e.attack.age  # 게임 시간 (위와 같음)
 			if now - float(e.get_meta(&"read_seen", now)) > SEEN_GAP:  # 바빴던 사이는 못 봤다 — 이어진 시간을 처음부터
 				e.remove_meta(&"read_near")
 				e.remove_meta(&"read_far")
