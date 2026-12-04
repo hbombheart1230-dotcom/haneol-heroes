@@ -13,7 +13,7 @@ extends SceneTree
 
 const OUT := "user://bench_pc"
 const DEFAULTS := {"tag": "run", "out": "", "stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo",
-	"scenes": "crowd,boss", "seeds": "23,41,7", "reps": "1"}
+	"scenes": "crowd,boss", "seeds": "23,41,7", "reps": "1", "prof": "0"}
 const SETUP_F := 240  # --fixed-fps 60 기준 4초
 const RECORD_F := 420  # 7초
 const CAST_F := 54  # 0.9초
@@ -112,12 +112,18 @@ func _one(dir: String, n: int, stage: StringName, scene: String, seed_n: int) ->
 		if not called and now >= SETUP_F:
 			called = true
 			_record = true
+			if _cfg["prof"] == "1" and EngineDebugger.is_active():  # -d 로 띄웠을 때: 재는 7초 동안만 스크립트 프로파일러 (끝나면 ACCUMULATED 표)
+				print("[prof] on %s %s %d" % [stage, scene, seed_n])
+				EngineDebugger.profiler_enable("scripts", true)
 			if is_instance_valid(boss):
 				var who: WeakRef = weakref(boss)
 				BossCalls.call_out(sp, sp.waves.data, 2, func() -> Enemy: return who.get_ref() as Enemy)
 			else:
 				_ring(sp, trash, player.global_position, 12, 380.0)
 	_record = false
+	if _cfg["prof"] == "1" and EngineDebugger.is_active():
+		EngineDebugger.profiler_enable("scripts", false)
+		print("[prof] off frames=%d" % _ms.size())
 	var head := "stage=%s scene=%s run=%d seed=%d max_alive=%d" % [stage, scene, n, seed_n, _max_alive]
 	_split.write(dir.path_join("%02d_%s_%s_s%d_frames.csv" % [n, stage, scene, seed_n]), head)
 	print("[bench] %s %s" % [head, _summary()])
