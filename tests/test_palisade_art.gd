@@ -5,10 +5,19 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 var sp: EnemySpawner
+var player: Player
 
 
 func before_test() -> void:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector2(0, 600)
 	sp = auto_free(EnemySpawner.new())
+	sp.target = player
 	sp.enemy_scene = ENEMY_SCENE
 	sp.horde_enabled = false
 	add_child(sp)
