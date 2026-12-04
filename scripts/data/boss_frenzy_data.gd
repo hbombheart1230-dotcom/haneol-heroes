@@ -10,6 +10,8 @@ extends Resource
 ## 쿨타임 × (공격 사이 간격), 회복 × (치고 난 뒤 틈). 줄여도 쿨타임은 gap_min, 조합 끝 회복은 end_recovery_min 밑으로 안
 ## (원래 그보다 짧으면 그대로) — 우두머리 리듬 규칙(test_boss_rhythm: 때릴 틈)을 광폭에서도 아주 깨지 않게.
 @export var cooldown_mult: float = 1.0
+## 보통(고른 난이도 0) 쿨타임 × (음수면 cooldown_mult 그대로). 보통 긴장감은 '압박과 박자'로만 (build/plan/boss_difficulty_tools_12-04.md).
+@export var cooldown_mult_normal: float = -1.0
 @export var gap_min: float = 1.2
 @export var recovery_mult: float = 1.0
 @export var end_recovery_min: float = 0.9
@@ -19,6 +21,8 @@ extends Resource
 @export_group("이어치기")
 ## 켜면 따라치기가 없는 근접 공격에 같은 공격을 한 번 더 이어 붙인다 (chain_gap초 뒤). 쏘기·부르기 공격은 그대로.
 @export var chain_once: bool = false
+## 이어치기는 '영웅을 읽는 수'라 이 난이도(0 보통·1 어려움·2 지옥) 이상에서만 (사용자 확정 12-04: 보통에 쓰지 않음).
+@export var chain_min_mode: int = 0
 @export var chain_gap: float = 0.3
 @export_group("따라붙기")
 ## 따라붙는 내닫기(ChaseDashData) 쿨타임 ×.
