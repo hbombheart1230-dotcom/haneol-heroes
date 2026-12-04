@@ -185,20 +185,12 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_settings(hero_path)
 	_clocks()
 	seed(s)
-	_spawned = 0
-	_game_seed = s
-	BossDraw._rng = RandomNumberGenerator.new()  # 우두머리 기술 뽑기 (어려움+): 프로세스마다 섞던 것을 판 씨앗으로
-	BossDraw._rng.seed = s
 	# main.tscn의 stages에 없는 전장(2·3장)은 RunPick이 영웅의 1장으로 되돌린다 — 고른 전장을 목록에 넣고 띄운다 (시험 판만)
 	var node := (load(MAIN) as PackedScene).instantiate()
 	if "stages" in node and not node.stages.has(st):
 		node.stages.append(st)
 	change_scene_to_node(node)
-	var guard := 0
-	while current_scene != node and guard < 600:  # 장면이 바뀐 뒤 첫 틱부터 센다
-		guard += 1
-		await physics_frame
-	await _ticks(3)
+	await _wait(3)
 	var m: Node = current_scene
 	var r := {"result": "?", "total": 0.0, "boss_at": -1.0, "boss": 0.0, "potions": 0, "hops": 0, "died": ""}
 	if m == null or m.player == null or m.state == null:
@@ -209,6 +201,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		push_error("[vs-stage] asked %s ran %s" % [st.id, ran])
 		r["result"] = "WRONGSTAGE"
 		return r
+	m.spawner.rng.seed = s
 	if bool(plan().get("portrait", false)):
 		root.size = Vector2i(720, 1280)  # 장면을 연 뒤에 (처음 _initialize에서 건 것은 headless 창이 정사각으로 되돌렸다 — 46833625400)
 		await _ticks(2)
