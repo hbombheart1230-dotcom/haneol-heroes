@@ -156,6 +156,6 @@ func test_feint_springs_ambushers_on_both_sides_of_the_chase() -> void:
 
 func test_look_is_its_own_file_and_anims_exist() -> void:
 	var d := load(BOSS) as EnemyData
-	assert_str(d.sprite_sheet.resource_path).is_equal("res://assets/sprites/shimazu/shimazu.tres")
+	assert_str(d.sprite_sheet.resource_path).is_equal("res://assets/sprites/noryang_shimazu/noryang_shimazu.tres")
 	for a in all_attacks(d):
 		assert_bool(a.anim in d.sprite_sheet.anim_names).override_failure_message("anim %s" % a.anim).is_true()
