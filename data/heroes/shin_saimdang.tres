@@ -161,6 +161,7 @@ charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
 cast_lead = 0.12
+delay = 0.84
 squeeze_hits = 4
 squeeze_accel = 0.8
 squeeze_last_weight = 4.0
