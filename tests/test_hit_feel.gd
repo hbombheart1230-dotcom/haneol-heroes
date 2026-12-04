@@ -129,7 +129,9 @@ func test_kill_launches_corpse_without_camera_kick() -> void:
 	var f := _feedback()
 	var p: Player = auto_free(Player.new())
 	add_child(p)
-	var e := _enemy(SOLDIER)
+	var flies := SOLDIER.duplicate() as EnemyData  # 날아가는 시체는 쓰러지는 자세를 남기지 않는 적의 것
+	flies.death_hold = 0.0
+	var e := _enemy(flies)
 	e.target = p
 	e.health.damage(9999)
 	assert_int(f.kill_fx.corpse_count()).is_equal(1)
