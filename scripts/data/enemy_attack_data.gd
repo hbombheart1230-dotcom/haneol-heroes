@@ -96,7 +96,7 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var path_wall_cap: int = 8
 @export var path_wall_tell: Color = Color(0.06, 0.05, 0.07, 0.5)
 ## 가리개 (어려움+, boss_difficulty_tools "영웅 읽기"): 돌진이 끝날 때 영웅이 path_wall_screen_min px보다 멀리 있으면 (원거리 영웅)
-## 우두머리–영웅 사이(영웅 쪽 path_wall_screen_at 비율)에 가로로 이 수만큼 더 세운다 (난이도 difficulty_mode마다: 보통·어려움·지옥, 끝 값이 그 위).
+## 우두머리–영웅 사이(영웅 쪽 path_wall_screen_at 비율)에 가로로 이 수만큼 더 세운다 (똑똑함 단계 difficulty_level마다 — 뽑기와 같은 칸: 보통·어려움·지옥, 끝 값이 그 위).
 ## 간격 path_wall_screen_gap px (사이로 지나갈 틈은 남김). 전체 수 path_wall_cap 안. 비면 없음.
 @export var path_wall_screen_by_level: PackedInt32Array = PackedInt32Array()
 @export var path_wall_screen_min: float = 300.0

@@ -88,9 +88,9 @@ func test_screen_only_on_hard_and_only_for_a_far_hero() -> void:
 	assert_object(d).is_not_null()
 	assert_int(d.path_wall_screen_by_level[0]).is_equal(0)  # 보통은 그대로
 	player.global_position = Vector2(0, 500)
-	boss.difficulty_mode = 0
+	boss.difficulty_level = 0
 	assert_array(BossBinds.screen_spots(boss, d, Vector2.ZERO)).is_empty()  # 보통: 없음
-	boss.difficulty_mode = 1
+	boss.difficulty_level = 1
 	var got := BossBinds.screen_spots(boss, d, Vector2.ZERO)
 	assert_int(got.size()).is_equal(2)
 	for at: Vector2 in got:
