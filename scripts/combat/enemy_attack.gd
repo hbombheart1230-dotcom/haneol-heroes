@@ -43,6 +43,8 @@ var _since_strike: float = 0.0
 static var clock: Callable
 ## 이번 예고에서 이미 회피 처리됐는지 (타격 때 다시 처리하지 않음).
 var _evaded: bool = false
+## 이번 타가 맞아서 '피했을 때만 이어 치기'를 건너뛴다 (EnemyAttackData.follow_if_evaded).
+var _skip_follow: bool = false
 var _was_inside: bool = false
 ## 끊긴 뒤 다음 예고가 끊기지 않는 남은 시간 (B1).
 var _armor_left: float = 0.0
@@ -119,6 +121,7 @@ func set_patterns(p_patterns: Array) -> void:
 	patterns = p_patterns
 	_pattern_index = 0
 	_chained = false
+	_skip_follow = false
 	if not patterns.is_empty():
 		data = patterns[0]
 		if pick_by_range:
@@ -266,7 +269,8 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 				if r != Result.HIT and data.miss_recovery > 0.0:  # 빗나간 돌진: 크게 미끄러져 빈틈
 					_timer = data.miss_recovery
 				_recover_total = _timer
-				_cooldown = data.follow_gap if data.follow_up else data.cooldown
+				_skip_follow = data.follow_if_evaded and r == Result.HIT  # 피한 자리 이어 치기는 맞았으면 없음 (어려움 읽는 수)
+				_cooldown = data.follow_gap if data.follow_up and not _skip_follow else data.cooldown
 				_since_strike = 0.0
 				last_kind = int(data.kind)
 				return r
@@ -280,7 +284,8 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 
 ## 다음 공격: 이어치기가 있으면 그것(chain), 아니면 고르기(보스) 또는 차례.
 func _next_pattern(dist: float, chain: bool = true) -> void:
-	_chained = chain and data.follow_up != null
+	_chained = chain and data.follow_up != null and not _skip_follow
+	_skip_follow = false
 	if _chained:
 		data = data.follow_up
 	elif pick_by_range and not patterns.is_empty():

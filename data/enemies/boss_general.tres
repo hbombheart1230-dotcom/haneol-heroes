@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/manchuria_pool.tres" id="draw_pool"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
@@ -43,6 +44,25 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 
+[sub_resource type="Resource" id="Gu_chop_read_follow"]
+script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
+kind = 0
+anim = &"attack"
+trigger_range = 300.0
+windup = 0.95
+radius = 110.0
+damage = 25
+cooldown = 2.0
+recovery = 1.3
+bypass_cap = true
+kite_while_aiming = 0.8
+
+[sub_resource type="Resource" id="Gu_chop_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("Gu_chop_read_follow"), SubResource("Gu_chop_read_follow")])
+follow_by_level_gap = 0.4
+
 [sub_resource type="Resource" id="Gu_chop"]
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
@@ -56,6 +76,7 @@ cooldown = 1.7
 recovery = 1.1
 bypass_cap = true
 kite_while_aiming = 0.8
+level_up = SubResource("Gu_chop_read_level")
 
 [sub_resource type="Resource" id="Gu_sweep_combo"]
 script = ExtResource("2_attack")
@@ -197,6 +218,7 @@ push_distance = 200.0
 
 [sub_resource type="Resource" id="Gu_shove"]
 script = ExtResource("2_attack")
+resource_name = "read_push"
 kind = 2
 anim = &"attack2"
 trigger_range = 200.0
@@ -340,6 +362,23 @@ chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_near = 180.0
+habit_near_attack = SubResource("Gu_shove")
+
 [resource]
 script = ExtResource("1_enemy")
 voice = ExtResource("vo_voice")
@@ -377,3 +416,4 @@ army_tint = Color(1, 1, 1, 1)
 tint_mix = 0.0
 ghost_color = Color(0.85, 0.7, 0.45, 0.5)
 ghost_fire_scale = 1.6
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit")])

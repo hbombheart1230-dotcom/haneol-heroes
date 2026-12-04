@@ -78,4 +78,9 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary) -> EnemyAt
 		if level < u.patch_by_level.size() and u.patch_by_level[level]:
 			c.patch = u.patch_by_level[level]
 	c.follow_up = _attack(a.follow_up, level, done)
+	if u and a.follow_up == null and level < u.follow_by_level.size() and u.follow_by_level[level]:
+		c.follow_up = _attack(u.follow_by_level[level], level, done)
+		c.follow_gap = maxf(u.follow_by_level_gap, MIN_FOLLOW_GAP)
+		c.follow_if_evaded = true
+		c.chain_repeat = c.follow_up.kind == c.kind  # 같은 꼴은 일부러 잇는 다시 겨눔 (리듬 규칙 '종류 다름'에서 뺌, 격노가 또 잇지 않게)
 	return c

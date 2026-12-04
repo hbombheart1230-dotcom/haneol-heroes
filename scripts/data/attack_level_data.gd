@@ -19,6 +19,10 @@ extends Resource
 @export var recovery_by_level: PackedFloat32Array = PackedFloat32Array()
 ## 막아 두기 벽 쌍을 이만큼 더 (경복궁 무게추). 동시 상한(path_wall_cap)도 그만큼 같이 오른다.
 @export var wall_pairs_add_by_level: PackedInt32Array = PackedInt32Array()
+## 난이도별로 이어 치기 (칸이 null이거나 없으면 없음): 이어치기 없는 공격에만, 첫 타를 피했을 때만 둘째 타가 피한 자리를 다시 겨눈다
+## (EnemyAttackData.follow_if_evaded — 어려움 읽는 수 '이어 치기'). 틈 follow_by_level_gap초 (BossLevels가 규칙 0.3초 아래로 안 내림).
+@export var follow_by_level: Array[EnemyAttackData] = []
+@export var follow_by_level_gap: float = 0.4
 ## 난이도별로 바꿔 까는 장판 (독·불 바닥). 칸이 null이거나 없으면 원래 patch 그대로.
 @export var patch_by_level: Array[GroundPatchData] = []
 
