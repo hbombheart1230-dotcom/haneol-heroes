@@ -52,18 +52,18 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 ## 손 밖에서 드나들기: 쉬는 동안 머물 거리 (영웅 중심에서). 꺼져 있거나 공격이 곧이면 0.
 static func outside_reach(e: Enemy) -> float:
 	var beh := e.brain.beh if e.brain else null
-	if beh == null or beh.keep_outside_reach <= 0.0 or e.brain.ready_in <= beh.keep_outside_lead or not (e.target is Player):
+	if beh == null or beh.keep_outside_reach <= 0.0 or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
 		return 0.0
-	return PlayerReach.now(e.target as Player) + e.body_radius * e.size_mult + beh.keep_outside_reach
+	return PlayerReach.now(MetaRef.valid(e.target) as Player) + e.body_radius * e.size_mult + beh.keep_outside_reach
 
 
 ## 덩치로 막아서기: 쉬는 동안 영웅과 지킬 아군(무리의 다른 중간 우두머리 중 영웅에게 가장 가까운 것) 사이 guard_frac 자리.
 ## 꺼져 있거나 공격이 곧이거나 지킬 아군이 없으면 INF.
 static func guard_goal(e: Enemy) -> Vector2:
 	var beh := e.brain.beh if e.brain else null
-	if beh == null or not beh.guard_ally or e.brain.ready_in <= beh.keep_outside_lead or not (e.target is Player):
+	if beh == null or not beh.guard_ally or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
 		return Vector2.INF
-	var p := (e.target as Player).global_position
+	var p := (MetaRef.valid(e.target) as Player).global_position
 	var best: Enemy = null
 	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy

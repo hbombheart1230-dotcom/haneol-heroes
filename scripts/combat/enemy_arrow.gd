@@ -63,7 +63,7 @@ func step(delta: float) -> bool:
 			on_hit()
 			return true
 	if stick_at > 0.0 and traveled >= stick_at:
-		StuckBlade.plant(shooter as Enemy if is_instance_valid(shooter) else null, global_position, direction, get_parent())
+		StuckBlade.plant(MetaRef.valid(shooter) as Enemy, global_position, direction, get_parent())
 		return true
 	return ScreenCull.done(self, global_position, traveled, max_range, to_edge)
 

@@ -12,6 +12,9 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 [ext_resource type="Resource" path="res://data/enemies/draw/myeong_inferno_pool.tres" id="draw_pool"]
 
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
+[ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [sub_resource type="Resource" id="Beh_outside"]
 script = ExtResource("beh_script")
 keep_outside_reach = 40.0
@@ -34,6 +37,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="El_slam"]
 script = ExtResource("2_attack")
+drop_weight = ExtResource("sw_weight")
 kind = 0
 anim = &"attack"
 trigger_range = 200.0
@@ -117,6 +121,7 @@ draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_inferno"
 max_hp = 1800

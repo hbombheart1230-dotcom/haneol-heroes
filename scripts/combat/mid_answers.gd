@@ -23,7 +23,7 @@ const DROP_AFTER := 1.5
 
 static func tick(e: Enemy, delta: float) -> void:
 	var beh := e.brain.beh if e.brain else null
-	var p := e.target as Player
+	var p := MetaRef.valid(e.target) as Player
 	if beh == null or e.attack == null or p == null or not is_instance_valid(p) or p.is_dead() or e.health.is_dead():
 		return
 	var now := EnemyAttack.now_sec()

@@ -28,7 +28,7 @@ static func note(e: Enemy) -> void:
 
 ## 오라 주인이 매 틱: 둘레 안 졸병 중 크게 밀렸다 멈춘 것을 상한까지 되돌려 보낸다.
 static func tick(owner: Enemy, a: EnemyAuraData) -> void:
-	var p := owner.target as Player
+	var p := MetaRef.valid(owner.target) as Player
 	if p == null or not is_instance_valid(p) or p.is_dead() or owner.is_stunned() or owner.is_frozen():
 		return
 	var now := EnemyAttack.now_sec()
@@ -53,7 +53,7 @@ static func tick(owner: Enemy, a: EnemyAuraData) -> void:
 		if o.global_position.distance_to(p.global_position) > o.attack.data.trigger_range + a.push_return_reach_slack:
 			continue  # 너무 멀리 밀림: 닿지 않는 찌르기는 걸지 않는다
 		if o.attack.begin_windup(o.global_position, p):
-			o.attack.stretch_windup(a.push_return_windup)
+			stretch(o.attack, a.push_return_windup)
 			EnemyActions.on_windup(o)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
 			o.set_meta(NEXT, now + a.push_return_cooldown)
 			o.set_meta(RETURNING, true)
@@ -68,3 +68,10 @@ static func want(o: Enemy, owner: Enemy, a: EnemyAuraData, speed: float, since: 
 		return false
 	return speed >= a.push_return_min_speed and since <= STALE and cool_ok and busy < a.push_return_cap \
 		and o.global_position.distance_to(owner.global_position) <= a.radius
+
+
+## 지금 예고를 적어도 min_s초로 늘린다 (졸병 찌르기도 중간 우두머리 규칙 0.8초 이상). EnemyAttack이 400줄을 넘지 않게 여기 둔다.
+static func stretch(a: EnemyAttack, min_s: float) -> void:
+	if a.state == EnemyAttack.State.WINDUP and a._timer < min_s:
+		a._windup_total += min_s - a._timer
+		a._timer = min_s

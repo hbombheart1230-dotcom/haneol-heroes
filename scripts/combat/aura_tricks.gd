@@ -13,7 +13,7 @@ const DODGE_NEXT := &"aura_dodge_next"
 
 static func tick(e: Enemy, a: EnemyAuraData) -> void:
 	var now := EnemyAttack.now_sec()
-	var p := e.target as Player
+	var p := MetaRef.valid(e.target) as Player
 	var allies := _allies(e, a.radius)
 	if a.veil_beyond > 0.0:
 		for o: Enemy in allies:
@@ -75,7 +75,7 @@ static func _eat(e: Enemy, a: EnemyAuraData, now: float) -> void:
 		if not is_instance_valid(t[0]):  # 벌레가 먼저 사라짐
 			e.remove_meta(TONGUE)
 			return
-		var bug := t[0] as Node2D
+		var bug := MetaRef.valid(t[0]) as Node2D
 		if now - float(t[1]) >= a.eat_windup:
 			if bug.global_position.distance_to(e.global_position) <= a.radius * 1.2:
 				bug.queue_free()
@@ -104,7 +104,7 @@ static func draw(e: Enemy, a: EnemyAuraData) -> void:
 	var t: Array = e.get_meta(TONGUE, [])
 	if not t.is_empty() and is_instance_valid(t[0]):
 		var k := clampf((EnemyAttack.now_sec() - float(t[1])) / maxf(a.eat_windup, 0.01), 0.0, 1.0)
-		var to := e.to_local((t[0] as Node2D).global_position) * k
+		var to := e.to_local((MetaRef.valid(t[0]) as Node2D).global_position) * k
 		if to.length() > 2.0:  # 혀: 붓 꼬리 획 (분홍빛 먹, 빨강 인주 아님)
 			InkPaint.tail(e, Vector2.ZERO, to.normalized(), to.length(), 7.0, Color(0.55, 0.25, 0.3, 0.85))
 

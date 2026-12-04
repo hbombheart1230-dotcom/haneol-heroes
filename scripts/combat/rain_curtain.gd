@@ -44,10 +44,10 @@ func _on_added(n: Node) -> void:
 func _physics_process(delta: float) -> void:
 	_age += delta
 	for i in range(_shots.size() - 1, -1, -1):
-		if not is_instance_valid(_shots[i]) or (_shots[i] as Node).is_queued_for_deletion():
+		if not is_instance_valid(_shots[i]) or (MetaRef.valid(_shots[i]) as Node).is_queued_for_deletion():
 			_shots.remove_at(i)
 			continue
-		var s := _shots[i] as Node2D
+		var s := MetaRef.valid(_shots[i]) as Node2D
 		if not _born_inside.has(s):
 			_born_inside[s] = s.global_position.distance_to(global_position) <= radius
 		elif not bool(_born_inside[s]) and s.global_position.distance_to(global_position) <= radius:

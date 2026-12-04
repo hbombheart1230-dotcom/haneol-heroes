@@ -40,9 +40,9 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 static func on_windup(e: Enemy) -> void:
 	if e.has_meta(MidAnswers.BEFORE):  # 바꿔 둔 공격이 예고까지 갔다 (끊기면 원래 공격으로, MidAnswers)
 		e.set_meta(MidAnswers.RAN, true)
-	if e.attack.data.land_behind and e.has_meta(MidCues.WALL_DIR) and e.target is Player:  # 영웅 뒤 벽 쪽에 내려앉음 (창 개구리)
+	if e.attack.data.land_behind and e.has_meta(MidCues.WALL_DIR) and MetaRef.valid(e.target) is Player:  # 영웅 뒤 벽 쪽에 내려앉음 (창 개구리)
 		var beh := e.brain.beh if e.brain else null
-		var hp := e.target as Player
+		var hp := MetaRef.valid(e.target) as Player
 		var goal := hp.global_position + (e.get_meta(MidCues.WALL_DIR) as Vector2) * (beh.wall_land_px if beh else 70.0)
 		goal = WalkArea.clamp_point(hp.walk_area, goal) if hp.walk_area.size() >= 3 else goal  # 걸을 수 있는 곳 안
 		e.set_meta(EnemyLeap.LEAP_GOAL, goal)  # 그림자가 그 자리로 미끄러진다 (EnemyLeap.tick이 예고 자리를 그림자에 맞춤)
@@ -141,8 +141,8 @@ static func fire_arrow(e: Enemy) -> void:
 	a.shooter = e
 	a.volley_key = VolleyBeat.key_for(e)
 	a.visual_scale = e.data.shot_scale if e.data else 1.0
-	if d.stick_on_miss and e.target is Player:  # 쏠 때 영웅 자리에서 꽂힌다
-		a.stick_at = tip.distance_to((e.target as Player).global_position)
+	if d.stick_on_miss and MetaRef.valid(e.target) is Player:  # 쏠 때 영웅 자리에서 꽂힌다
+		a.stick_at = tip.distance_to((MetaRef.valid(e.target) as Player).global_position)
 	e.get_parent().add_child(a)
 	if d.fire_vfx:
 		Feedback.vfx_burst(d.fire_vfx, tip, e.attack.aim_dir)

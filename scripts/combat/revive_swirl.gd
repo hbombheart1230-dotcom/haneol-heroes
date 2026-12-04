@@ -33,7 +33,7 @@ static func on_died(dead: Enemy) -> void:
 		var s := ReviveSwirl.new()
 		s.owner_e = o
 		s.data = dead.data
-		s.player = o.target as Player
+		s.player = MetaRef.valid(o.target) as Player
 		s.time = a.revive_time
 		s.step = a.revive_step_radius
 		s.add_to_group(GROUP)
