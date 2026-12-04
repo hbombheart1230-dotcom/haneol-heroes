@@ -99,3 +99,74 @@ func test_constellation_bigger_longer_thicker_art_only() -> void:
 	assert_float(s.fall_delay).is_equal_approx(0.16, 0.001)  # 맞는 때 그대로
 	assert_float(s.line_core).is_greater(6.0)
 	assert_float(s.line_width).is_equal_approx(62.0, 0.001)  # 판정 폭 그대로
+
+
+## v3 (사용자 2026-12-04 "딜은 그대로 두고 범위·시간·속도로", 영웅마다 자기 축): 한 타 피해 그대로, 1초 타 수 순서 순신 > 세종 ≈ 사임당 > 광개토.
+func test_v3_rhythm_keeps_damage_and_order() -> void:
+	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var gw: HeroData = load(GW)
+	var sj: HeroData = load("res://data/heroes/sejong.tres")
+	var sa: HeroData = load("res://data/heroes/shin_saimdang.tres")
+	assert_int(gw.attack.melee_damage).is_equal(21)
+	assert_int(sj.attack.ranged_damage).is_equal(12)
+	assert_int(sa.attack.melee_damage).is_equal(11)
+	var per_sec := func(interval: float, m: PackedFloat32Array) -> float: return 3.0 / (interval * (m[0] + m[1] + m[2]))
+	var y: float = per_sec.call(yi.attack.melee_interval, yi.attack.step_gap_mults)
+	var g: float = per_sec.call(gw.attack.melee_interval, gw.attack.step_gap_mults)
+	var s: float = per_sec.call(sj.attack.ranged_interval, sj.attack.step_gap_mults)
+	var a: float = per_sec.call(sa.attack.melee_interval, sa.attack.step_gap_mults)
+	assert_float(y).is_greater(s)
+	assert_float(s).is_greater_equal(a - 0.5)
+	assert_float(a).is_greater(g)
+
+
+func test_hard_hit_only_on_hard_enemies_and_gwanggaeto() -> void:
+	var gw: HeroData = load(GW)
+	assert_object(gw.hard_hit).is_not_null()
+	assert_float(gw.hard_hit.mid_freeze_scale).is_greater(0.5)
+	assert_object((load("res://data/heroes/shin_saimdang.tres") as HeroData).hard_hit).is_null()
+	var e: Enemy = auto_free(load("res://scenes/enemy.tscn").instantiate())
+	e.data = load("res://data/enemies/waegun_soldier.tres")
+	assert_bool(HardHit.is_hard(e)).is_false()
+	e.data = load("res://data/enemies/waegun_elite.tres")
+	assert_bool(HardHit.is_hard(e)).is_true()
+	assert_float(HardHit.mid_freeze_of(null)).is_equal(-1.0)
+
+
+func test_sejong_ring_then_forks_outside() -> void:
+	var sj: HeroData = load("res://data/heroes/sejong.tres")
+	var d := sj.attack.duplicate() as BasicAttackData
+	d.ranged_splash_fork_gap = 0.0
+	assert_float(d.ranged_splash_ring).is_greater(0.0)
+	var mk := func(pos: Vector2) -> Enemy:
+		var en: Enemy = load("res://scenes/enemy.tscn").instantiate()
+		en.data = load("res://data/enemies/jurchen_soldier.tres")
+		add_child(auto_free(en))
+		en.set_physics_process(false)
+		en.global_position = pos
+		return en
+	var hit: Enemy = mk.call(Vector2.ZERO)
+	var r1: Enemy = mk.call(Vector2(30, 0))
+	var r2: Enemy = mk.call(Vector2(-35, 10))
+	var f1: Enemy = mk.call(Vector2(100, 0))
+	var f2: Enemy = mk.call(Vector2(0, 110))
+	var hp := [r1.health.current, r2.health.current, f1.health.current, f2.health.current]
+	var pr: Projectile = load("res://scenes/projectile.tscn").instantiate()
+	pr.splash_radius = d.ranged_splash_radius
+	pr.splash_damage = 6
+	pr.splash_fork = d
+	add_child(auto_free(pr))
+	assert_int(pr.splash(hit)).is_equal(4)  # 둘레 둘 + 갈래 둘 (둘레 적은 갈래가 다시 안 때림)
+	assert_int(r1.health.current).is_equal(hp[0] - 6)
+	assert_int(r2.health.current).is_equal(hp[1] - 6)
+	assert_int(f1.health.current).is_equal(hp[2] - 6)
+	assert_int(f2.health.current).is_equal(hp[3] - 6)
+
+
+func test_saimdang_heavy_pool_slow_only() -> void:
+	var sa: HeroData = load("res://data/heroes/shin_saimdang.tres")
+	assert_float(sa.attack.heavy_pool_time).is_greater(0.0)
+	assert_float(sa.attack.heavy_pool_slow).is_less(1.0)
+	assert_float(sa.attack.heavy_launch_px).is_less_equal(70.0)
+	var bare := BasicAttackData.new()
+	assert_bool(MeleeStrike.ink_pool(auto_free(AutoAttack.new()), Vector2.ZERO, bare)).is_false()

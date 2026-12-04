@@ -88,6 +88,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true) -> bool:
 	elif stop and not defer_stop and hit_stop_enabled and player and player.is_inside_tree():
 		SkillHitStop.request(player.get_tree(), dmg)
 	if stop and player:  # 한 번에 끊어 치는 명중: 닿는 자리 섬광·튐 줄기 + 퍽 소리 (평타와 같은 한 타 충격)
+		HardHit.on_hit(player, en, player.global_position)  # 단단한 적: 묵직함 (영웅 데이터, 피해 그대로)
 		HitImpact.on_enemy(en, player.global_position, HitImpact.data().skill_step, spark_color())
 		if not _thud_done:  # 퍽 소리·진동은 발동 한 번에 한 번 (기술 소리 층과 겹쳐 한꺼번에 울리지 않게)
 			_thud_done = true

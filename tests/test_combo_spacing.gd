@@ -13,8 +13,10 @@ const OLD_MULTS := [0.55, 0.6, 1.0]
 ## 한 타 13 → 10 (자동 평타 초당 피해 그대로, 고정 틱 탭 초당 피해 54.7 → 52.6). 4타 값(쿨타임·동작)은 4타 세션 몫.
 const HEROES := {
 	"yi_sun_sin": [0.55, 12, [0.25, 0.25, 0.25], 1.35],
-	"gwanggaeto": [0.8, 22, [0.45, 0.50, 0.70], 1.05],
-	"shin_saimdang": [0.6, 10, [0.40, 0.42, 0.60], 1.05],
+	# 2026-12-04 v3 (사용자 "딜은 그대로 두고 범위·시간·속도로", 영웅마다 자기 축): 광개토 평타 간격 0.76→0.70 (+8%),
+	# 사임당 0.66→0.60·1타 앞 배율 0.909→0.8 (+16%) — 한 타 피해 그대로, 박자만 빠르게.
+	"gwanggaeto": [0.8, 22, [0.414, 0.461, 0.645], 1.10],
+	"shin_saimdang": [0.6, 10, [0.364, 0.382, 0.48], 1.20],
 }
 
 
@@ -59,9 +61,10 @@ func test_melee_gaps_match_plan_and_dps_holds() -> void:
 func test_sejong_glyph_taps_even_out_same_round() -> void:
 	var d := (load("res://data/heroes/sejong.tres") as HeroData).attack
 	var gaps := _gaps(d.ranged_interval, Array(d.step_gap_mults))
-	assert_float(gaps[0]).is_equal_approx(0.36, 0.01)
-	assert_float(gaps[1]).is_equal_approx(0.40, 0.01)
-	assert_float(gaps[2]).is_equal_approx(0.42, 0.01)
+	# 2026-12-04 v3 (세종 '범위' 축): 탄 간격 0.55→0.50 — 한 발 피해 그대로, 박자 약간 빠르게 (+10%).
+	assert_float(gaps[0]).is_equal_approx(0.33, 0.01)
+	assert_float(gaps[1]).is_equal_approx(0.36, 0.01)
+	assert_float(gaps[2]).is_equal_approx(0.38, 0.01)
 	assert_float(d.ranged_knockback).is_equal(120.0)
-	assert_float(d.ranged_damage / d.ranged_interval).is_equal_approx(12.0 / 0.55, 0.5)  # 초당 피해 그대로
+	assert_float(d.ranged_damage / d.ranged_interval).is_equal_approx(12.0 / 0.50, 0.5)
 	assert_float(_sum(gaps)).is_equal_approx(_sum(_gaps(d.ranged_interval, OLD_MULTS)), 0.02)
