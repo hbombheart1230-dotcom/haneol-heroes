@@ -58,8 +58,6 @@ signal wave_announce(index: int, elite: bool)
 signal wave_healed(amount: int)
 var _announced: int = -1
 
-## 전장의 졸병 그림 갈아입히기 (StageTheme.enemy_skins).
-var skins: Array[EnemySkin] = []
 ## 물결 모드 (무대 데이터 StageTheme.waves). null이면 시간 따라 계속 나오는 지금 방식.
 var waves: WaveRunner
 ## 예고 중인 등장 자리 수 (화면 최대에 센다).
@@ -194,7 +192,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	if extra and alive_count() >= max_alive + Enemy.ai_data().horde_extra_alive:
 		return null
 	var e := enemy_scene.instantiate() as Enemy
-	e.data = EnemySkin.dress(d, skins)
+	e.data = d
 	e.target = target
 	e.difficulty_level = difficulty_level
 	e.difficulty_mode = difficulty_mode
