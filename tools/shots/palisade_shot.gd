@@ -56,14 +56,35 @@ func _run() -> void:
 				w.health.current = 99999
 	if a.size() > 2 and a[2] == "gif":  # 프레임 폴더 (f_000.png… + times.txt, capture.yml gif_dir): 서기부터 사라질 때까지 0.1초마다
 		player.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅이 자동으로 쳐서 목책(체력 90)을 부수지 않게 — 그림만 본다
+		# 그림 저장이 느려 물리가 따라잡으면 수명이 몇 장 만에 끝난다: 수명·그림 시계를 손으로 0.1초씩 민다
+		var clocks: Array = []
+		for c in sp.get_children():
+			if c is Lifetime:
+				(c as Lifetime).set_physics_process(false)
+				clocks.append(c)
+		await process_frame
+		var arts: Array = []
+		for c in sp.get_children():
+			if c is Enemy and c.has_node(^"PalisadeArt"):
+				var pa: Node = c.get_node(^"PalisadeArt")
+				pa.set_process(false)
+				arts.append(pa)
 		var dir := out.path_join(tag)
 		DirAccess.make_dir_recursive_absolute(dir)
 		var times := PackedStringArray()
-		for i in int((life + 0.3) * 10.0):
+		for i in int((life + 0.2) * 10.0):
+			for pa: Node in arts:
+				if is_instance_valid(pa):
+					pa.call(&"_process", 0.1)
+			await process_frame
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(dir.path_join("f_%03d.png" % i))
 			times.append("%d 0" % (i * 100))
-			await _frames(6, hold)
+			for l: Lifetime in clocks:
+				if is_instance_valid(l):
+					l.left -= 0.1
+					if l.left <= 0.0 and is_instance_valid(l.target):
+						l.target.queue_free()
 		FileAccess.open(dir.path_join("times.txt"), FileAccess.WRITE).store_string("
 ".join(times) + "
 ")
