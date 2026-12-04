@@ -1,0 +1,133 @@
+{
+  "name": "noryang_gunner",
+  "model": "res://assets/models/meshy/noryang_gunner/web.glb",
+  "ortho_size": 2.2,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true,
+      "start": 0.0,
+      "end": 1.6,
+      "aim": true
+    },
+    {
+      "key": "run",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "frames": 8,
+      "fps": 8.0,
+      "loop": true,
+      "aim": true
+    },
+    {
+      "key": "attack",
+      "src": "Side_Shot",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_gunner/animated_extra1.glb",
+      "start": 0.9,
+      "end": 2.7,
+      "strike": 2.4,
+      "yaw": 180,
+      "level": {
+        "bone": "RightHand",
+        "from": [
+          -0.34,
+          0.86,
+          0.45
+        ],
+        "to": [
+          -0.43,
+          0.71,
+          0.76
+        ]
+      },
+      "aim": true
+    },
+    {
+      "key": "hit",
+      "src": "Hit_Reaction",
+      "from": "res://assets/models/meshy/waegun_soldier/animated.glb",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "times": [
+        0.15,
+        0.35,
+        0.6
+      ],
+      "aim": true
+    },
+    {
+      "key": "down",
+      "src": "Dead",
+      "from": "res://assets/models/meshy/myeong_skull_ninja/web.glb",
+      "frames": 8,
+      "fps": 10.0,
+      "loop": false,
+      "times": [
+        0.31,
+        1.56,
+        1.72,
+        1.87,
+        1.95,
+        2.03,
+        2.34,
+        2.97
+      ],
+      "aim": true
+    },
+    {
+      "key": "fly",
+      "src": "Dead",
+      "from": "res://assets/models/meshy/myeong_skull_ninja/web.glb",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "yaw": 180,
+      "start": 1.5,
+      "end": 2.0,
+      "aim": true
+    },
+    {
+      "key": "death",
+      "src": "Dead",
+      "from": "res://assets/models/meshy/myeong_skull_ninja/web.glb",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "start": 1.4,
+      "end": 2.5,
+      "aim": true
+    }
+  ],
+  "rigid": {
+    "bone": "RightHand",
+    "boxes": [
+      [
+        -0.34,
+        0.86,
+        0.45,
+        -0.43,
+        0.71,
+        0.76,
+        0.065
+      ]
+    ]
+  }
+}

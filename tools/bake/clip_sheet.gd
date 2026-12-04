@@ -31,7 +31,7 @@ func _run() -> void:
 	var ap := _setup(job)
 	var src: String = args.get("src", anim["src"])
 	var file: String = args.get("file", anim.get("from", ""))
-	var name := import_anim(ap, file, src, anim["key"]) if file != "" else find_anim(ap, src)
+	var name := import_anim(ap, file, src, anim["key"], anim.get("aim", false)) if file != "" else find_anim(ap, src)
 	var a: Animation = ap.get_animation(name)
 	var n := int(args.get("samples", "16"))
 	var d := int(args.get("dir", "1"))
