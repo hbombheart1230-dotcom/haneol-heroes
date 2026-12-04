@@ -118,6 +118,7 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			if ty:
 				print(ty.hits_line("game", lab, float(m), int(s)))
 				print(ty.waves_line("game", lab, float(m), int(s)))
+				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
 				var bl := ty.boss_line("game", lab, float(m), int(s))
 				if bl != "":
 					print(bl)
@@ -222,6 +223,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		await process_frame
 	physics_frame.disconnect(step)
 	bot.charge.stop(bot)
+	if int(r.get("kills60", -1)) < 0:
+		r["kills60"] = m.state.kills  # 1분 전에 끝난 판
 	r["total"] = snappedf(m.state.elapsed, 0.1)
 	r["result"] = "WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT")
 	if r["boss_at"] >= 0.0:
@@ -247,6 +250,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var w: WaveRunner = m.spawner.waves
 	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
 	tally.tick(list, bot.player)
+	if int(r.get("kills60", -1)) < 0 and m.state.elapsed >= 60.0:  # 첫 1분 처치 수 (스킬 세션 2026-12-04 영웅 박자 전/후)
+		r["kills60"] = m.state.kills
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
 		r["boss_at"] = snappedf(m.state.elapsed, 0.1)
 	if zh and zh.state != ZoneHop.State.FIGHT:  # 구역 넘기: 난간 자리로 걸어가 그쪽으로 내닫는다 (시뮬엔 없는 단계)
