@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+
+; 2026-12-04 명량 바닥 색 (밝은 나무색에 붉은 우두머리·예고가 묻혀 서늘하고 어둡게). 빛 웅덩이는 없음(그리기 안 늘림).
+[resource]
+script = ExtResource("1_look")
+value_mult = 0.82
+saturation = 0.65
+contrast = 1.35
+pivot = 0.26
+shadow_tint = Color(0.05, 0.09, 0.14, 1)
+light_tint = Color(0.62, 0.7, 0.78, 1)
+tint_mix = 0.45
+tint_split = 0.3
+hero_light_color = Color(1, 0.75, 0.4, 0.3)
+hero_light_radius = 130.0

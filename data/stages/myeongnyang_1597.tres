@@ -2,7 +2,7 @@
 
 ; 0.5 명량 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래·물살 그림과 소리가 오면 바꾼다.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 1 (DifficultyCurve tier).
-; 바닥 색 입힘(look) 없음 (2026-12-04): 한산 것을 빌리면 흙 지도가 푸른 바다처럼 보였다. 명량 색은 필요해지면 새로.
+; 바닥 색 입힘: 구역마다 data/stages/looks/myeongnyang_* (2026-12-04)
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_gunner_line"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
@@ -40,6 +40,9 @@
 [ext_resource type="Resource" path="res://data/stages/zones/myeongnyang_1597_hop_feel.tres" id="hop_feel"]
 [ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/myeongnyang_1597.tres" id="bank"]
+[ext_resource type="Resource" path="res://data/stages/looks/myeongnyang_shore.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/myeongnyang_wreck.tres" id="look_wreck"]
+[ext_resource type="Resource" path="res://data/stages/looks/myeongnyang_flagship.tres" id="look_flag"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -123,6 +126,7 @@ exits = PackedVector2Array(259, -1643)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
+look = ExtResource("look_wreck")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
 title = "난파선"
 waves = 2
@@ -135,6 +139,7 @@ exits = PackedVector2Array(414, -1114)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
+look = ExtResource("look_flag")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
 title = "대장선"
 waves = 2
@@ -170,6 +175,7 @@ floor_stain = Color(0.25, 0.18, 0.12, 1)
 vignette = 0.4
 camera_zoom = 1.09
 waves = SubResource("Waves")
+look = ExtResource("look")
 boss_contrast_color = Color(1, 0.82, 0.4, 1)
 zones = Array[ExtResource("z_script")]([SubResource("Zone_own"), SubResource("Zone_enemy"), SubResource("Zone_flag")])
 grass_per_mpx = 0.0
