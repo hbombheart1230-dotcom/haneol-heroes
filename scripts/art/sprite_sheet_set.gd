@@ -11,6 +11,13 @@ extends Resource
 ## 그림 파일 경로 (동작 순서). 그림은 처음 쓸 때 읽는다 (texture): 영웅 데이터·다른 전장 적 데이터를 읽어도
 ## 그 그림이 GPU에 오르지 않게 (14.1 한 판에 2.4GB 중 영웅 2D 시트 956MB, 끊김 12-04). 판 시작 때는 그 전장 적만 미리 읽는다 (SheetPreload).
 @export var texture_paths: PackedStringArray = PackedStringArray()
+## 빈 여백을 빼고 빽빽하게 담은 시트 (tools/art/pack_sheets.py): 동작마다 [x, y, w, h, ox, oy] × (방향 × 프레임) —
+## 담긴 그림 자리와 원래 칸 안 자리. 비면 격자 시트. 칸은 AtlasTexture region + margin으로 원래 크기 그대로 되살린다.
+@export var packed_regions: Array[PackedInt32Array] = []
+## 담은 시트의 동작마다 원래 칸 크기(px) (담으면 그림 높이로 칸을 알 수 없다).
+@export var cell_sizes: PackedInt32Array = PackedInt32Array()
+## 담을 때 조각 둘레에 둔 빈 여유(px): 이 시트를 쓰는 적의 테두리 셰이더가 닿는 거리 이상 (SheetPack.reach, 시험이 지킨다).
+@export var packed_pad: int = 0
 @export var frame_counts: PackedInt32Array = PackedInt32Array()
 @export var fps: PackedFloat32Array = PackedFloat32Array()
 @export var loops: Array[bool] = []
@@ -54,11 +61,7 @@ func frame_texture(anim: String, dir: int, frame: int) -> AtlasTexture:
 		return null
 	var key := Vector3i(i, dir, frame)
 	if not _frames.has(key):
-		var at := AtlasTexture.new()
-		at.atlas = texture(i)
-		var cell := cell_size(i)
-		at.region = Rect2(frame * cell, dir * cell, cell, cell)
-		_frames[key] = at
+		_frames[key] = _cell_texture(i, dir, frame)
 	return _frames[key]
 
 
@@ -119,6 +122,8 @@ func tip(anim: String, dir: int, frame: int) -> Vector2:
 ## 동작 i의 칸 크기(px, 그림 높이로 재므로 그림을 읽는다 — 그림을 그릴 때만 부른다). 보통 frame_size, 칼끝이 잘리는 큰 동작(뛰어넘기)만 더 큰 칸으로 구워 시트 높이로 읽는다
 ## (그림 밀도는 같게 굽는다: 칸만 크고 캐릭터 크기는 그대로).
 func cell_size(i: int) -> int:
+	if i >= 0 and i < cell_sizes.size() and cell_sizes[i] > 0:
+		return cell_sizes[i]
 	var tex := texture(i) if i >= 0 and i < texture_count() else null
 	if tex == null or directions <= 0:
 		return frame_size
@@ -135,13 +140,29 @@ func build_sprite_frames() -> SpriteFrames:
 			sf.add_animation(name)
 			sf.set_animation_speed(name, fps[i])
 			sf.set_animation_loop(name, loops[i])
-			var cell := cell_size(i)
 			for f in frame_counts[i]:
-				var at := AtlasTexture.new()
-				at.atlas = texture(i)
-				at.region = Rect2(f * cell, d * cell, cell, cell)
-				sf.add_frame(name, at)
+				sf.add_frame(name, _cell_texture(i, d, f))
 	return sf
+
+
+## 동작 i, 방향 d, 프레임 f 칸 그림: 격자 시트면 그 칸, 담은 시트면 담긴 자리 + 둘레 여백(margin)으로 원래 칸 크기·자리 그대로.
+func _cell_texture(i: int, d: int, f: int) -> AtlasTexture:
+	var at := AtlasTexture.new()
+	at.atlas = texture(i)
+	var cell := cell_size(i)
+	if is_packed(i):
+		var k := (d * frame_counts[i] + f) * 6
+		var r := packed_regions[i]
+		at.region = Rect2(r[k], r[k + 1], r[k + 2], r[k + 3])
+		at.margin = Rect2(r[k + 4], r[k + 5], cell - r[k + 2], cell - r[k + 3])
+	else:
+		at.region = Rect2(f * cell, d * cell, cell, cell)
+	return at
+
+
+## 동작 i가 빽빽하게 담긴 시트인지.
+func is_packed(i: int = 0) -> bool:
+	return i >= 0 and i < packed_regions.size() and not packed_regions[i].is_empty()
 
 
 ## 화면 방향 벡터 → 방향 번호 (0 = 오른쪽, 시계 방향).

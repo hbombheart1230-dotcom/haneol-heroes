@@ -26,6 +26,9 @@ func test_every_clip_has_a_texture_of_its_size() -> void:
 		for i in s.anim_names.size():
 			var why := "%s %s" % [id, s.anim_names[i]]
 			assert_object(s.texture(i)).override_failure_message(why).is_not_null()
+			if s.is_packed(i):  # 빽빽하게 담은 시트: 칸 그림이 원래 칸 크기 (test_packed_sheets)
+				assert_that(s.frame_texture(s.anim_names[i], 0, 0).get_size()).override_failure_message(why).is_equal(Vector2.ONE * s.cell_size(i))
+				continue
 			assert_int(s.texture(i).get_width()).override_failure_message(why).is_equal(s.cell_size(i) * s.frame_counts[i])
 			assert_int(s.texture(i).get_height()).override_failure_message(why).is_equal(s.cell_size(i) * s.directions)
 
