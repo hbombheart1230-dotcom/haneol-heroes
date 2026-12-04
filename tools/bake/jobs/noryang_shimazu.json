@@ -127,14 +127,14 @@
   "recolor": {
     "stops": [
       "#08080b",
-      "#24212b",
-      "#d9a640",
-      "#f4e3a8"
+      "#1f1c26",
+      "#8f6a24",
+      "#c9a85e"
     ],
     "mix": 1.0,
-    "gain": 1.7,
-    "contrast": 1.2,
-    "roughness": 0.35,
-    "specular": 0.6
+    "gain": 1.5,
+    "contrast": 1.1,
+    "roughness": 0.6,
+    "specular": 0.25
   }
 }
