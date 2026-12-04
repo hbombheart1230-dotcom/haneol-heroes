@@ -79,7 +79,8 @@ static func behind(foot: Vector2, box: Rect2, base: float, d: PropOccluderData) 
 func _physics_process(delta: float) -> void:
 	if player == null or not is_instance_valid(player):
 		var main := get_parent().get_parent() if get_parent() else null
-		player = main.get("player") as Node2D if main and "player" in main else null
+		var p: Variant = main.get("player") if main and "player" in main else null  # 풀린 것을 as로 바꾸지 않게 (test_freed_cast)
+		player = p if is_instance_valid(p) and p is Node2D else null
 		if player == null:
 			return
 	var foot := player.global_position
