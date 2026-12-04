@@ -54,6 +54,7 @@ static func _roar(e: Enemy, d: BossFrenzyData) -> void:
 		e.data.voice.say(e, &"frenzy")
 	var sp := e.get_parent() as EnemySpawner
 	BossFrenzyRoar.start(e, d, sp.difficulty_level if sp else 0)
+	FrenzyCry.start(e, d)  # 졸개 따라 외침·포효 몸짓·공격 사이 외침 시계 (게임 장면에서만, 멈춤보다 먼저: 멈춤이 첫 자세를 그릴 때 몸짓이 들어가게)
 	FrenzyFreeze.start(e, d)  # 판 전체 멈춤 + 우두머리로 확대 (시험판 12, 게임 장면에서만)
 
 
