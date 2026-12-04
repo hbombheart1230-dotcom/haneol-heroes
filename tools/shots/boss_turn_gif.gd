@@ -57,7 +57,6 @@ func _run() -> void:
 		cam.global_position = (home + Vector2(300, 40)) * 0.5
 		cam.zoom *= 0.8
 	Engine.time_scale = 1.0 / SLOW
-	EnemyAttack.clock = func() -> float: return Time.get_ticks_msec() / (1000.0 * SLOW)  # 번쩍임 같은 시계도 게임 시간으로
 	var before := e.attack.aim_dir
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
