@@ -142,6 +142,8 @@ jobs:
           nshards=$(python3 -c 'import json,sys; print(len(json.loads(sys.argv[1])))' "$shard_env")
           if [ "$nshards" != "1" ] && [ -n "$(echo "$only" | tr -d ', ')" ]; then
             echo "::error::seed_shards는 측정용: only를 비우고 sims(또는 none)·scripts만"; exit 1; fi
+          if [ "$nshards" != "1" ] && [ -z "$(echo "$SIMS_IN" | tr -d ', ')" ]; then  # 비우면 sim 전부 × 작업 수가 된다
+            echo "::error::seed_shards를 쓸 땐 sims에 이름을 적거나 none"; exit 1; fi
           echo "shard_env=$shard_env" >> "$GITHUB_OUTPUT"
           echo "nshards=$nshards" >> "$GITHUB_OUTPUT"
           echo "shards=$(python3 -c 'import json,sys; print(json.dumps(list(range(int(sys.argv[1])))))' "$nshards")" >> "$GITHUB_OUTPUT"
@@ -366,8 +368,11 @@ jobs:
         shell: bash
         env:
           SHARD_ENV: ${{ needs.prepare.outputs.shard_env }}
+          SUITES: ${{ needs.prepare.outputs.matrix }}
+          SCRIPTS: ${{ needs.prepare.outputs.scripts }}
         run: |
-          rc=0; python3 _ci/tools/test/ci_seeds.py merge --in _a --out merged --shard-env "$SHARD_ENV" > summary.txt || rc=$?
+          expect=$(python3 -c 'import json,os; print(" ".join(["gdunit-"+x for x in json.loads(os.environ["SUITES"])] + (["gdunit-scripts"] if os.environ["SCRIPTS"] else [])))')
+          rc=0; python3 _ci/tools/test/ci_seeds.py merge --in _a --out merged --shard-env "$SHARD_ENV" --expect $expect > summary.txt || rc=$?
           {
             echo "### 씨앗 모음"; echo '```'; cat summary.txt; echo '```'
             for f in merged/*.txt; do [ -f "$f" ] || continue

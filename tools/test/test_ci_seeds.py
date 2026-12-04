@@ -20,7 +20,10 @@ class Plan(unittest.TestCase):
     def test_lists(self):
         self.assertEqual(cs.plan("HH_AP_SEEDS=11_23_37", 2), ["HH_AP_SEEDS=11_23", "HH_AP_SEEDS=37"])
         self.assertEqual(cs.plan("HH_SEEDS=11_23_37", 2), ["HH_SEEDS=11,23", "HH_SEEDS=37"])
-        self.assertEqual(cs.plan("HH_SEEDS=11_23", 1), ["HH_SEEDS=11,23"])
+
+    def test_one_shard_does_not_touch_the_env(self):
+        self.assertEqual(cs.plan("HH_SEEDS=11_23", 1), [""])
+        self.assertEqual(cs.plan("HH_AP_SEED_BASE=1 HH_AP_SEED_N=abc", 1), [""])
 
     def test_one_shard_adds_nothing(self):
         self.assertEqual(cs.plan("", 1), [""])
@@ -62,6 +65,13 @@ class Merge(unittest.TestCase):
         problems, _ = self.run_merge({"gdunit-x-s0": ["[a] s seed 9: WIN"]}, self.ENV)
         self.assertTrue(any("산출물이 없는" in p for p in problems))
         self.assertTrue(any("줄이 없는 씨앗: 10" in p for p in problems))
+
+    def test_suite_with_no_artifact_at_all_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = os.path.join(tmp, "gdunit-x-s0")
+            os.makedirs(d)
+            problems, _ = cs.merge(tmp, os.path.join(tmp, "out"), ["HH_AP_SEEDS=9"], ["gdunit-x", "gdunit-y"])
+            self.assertIn("gdunit-y — 산출물이 하나도 없다", problems)
 
     def test_nothing_to_merge_fails(self):
         self.assertEqual(self.run_merge({"other": []}, self.ENV)[0], ["모을 산출물이 없다"])

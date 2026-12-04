@@ -55,9 +55,9 @@ def plan(env_text, shards):
     """작업마다 덧씌울 환경 문자열 목록. 씨앗이 작업 수보다 적으면 작업을 줄인다."""
     if not 1 <= shards <= MAX_SHARDS:
         raise ValueError("seed_shards는 1~%d" % MAX_SHARDS)
-    name, seeds = seeds_of(parse_env(env_text))
     if shards == 1:
-        return [override(name, seeds) if name == "HH_SEEDS" else ""]
+        return [""]  # 전과 똑같이: 씨앗 환경을 읽지도 고치지도 않는다
+    name, seeds = seeds_of(parse_env(env_text))
     if not seeds:
         raise ValueError("나눌 씨앗이 없다: hh_env에 HH_AP_SEED_BASE(+HH_AP_SEED_N) 또는 HH_AP_SEEDS=a_b_c / HH_SEEDS=a_b_c")
     if len(set(seeds)) != len(seeds):
@@ -96,7 +96,7 @@ def merge_group(per_shard, wanted):
     return sorted((x for v in per_shard.values() for x in v), key=natural), problems[:20]
 
 
-def merge(src, out, shard_env):
+def merge(src, out, shard_env, expect=()):
     """src 아래 산출물 폴더 '<묶음>-s<k>'를 묶음마다 모은다. 문제 목록과 요약 줄을 돌려준다."""
     groups = {}
     for d in sorted(os.listdir(src)):
@@ -108,6 +108,7 @@ def merge(src, out, shard_env):
     problems, summary = [], []
     if not groups:
         problems.append("모을 산출물이 없다")
+    problems += ["%s — 산출물이 하나도 없다" % g for g in expect if g not in groups]
     for name, per_shard in groups.items():
         lines, bad = merge_group(per_shard, wanted)
         lost = [str(k) for k in range(len(shard_env)) if k not in per_shard]
@@ -130,6 +131,7 @@ def main():
     m.add_argument("--in", dest="src", required=True)
     m.add_argument("--out", required=True)
     m.add_argument("--shard-env", required=True)
+    m.add_argument("--expect", nargs="*", default=[], help="있어야 하는 묶음 이름 (작업이 통째로 빠진 것 잡기)")
     a = ap.parse_args()
     if a.cmd == "plan":
         try:
@@ -137,7 +139,7 @@ def main():
         except ValueError as e:
             sys.exit(str(e))
         return
-    problems, summary = merge(a.src, a.out, json.loads(a.shard_env))
+    problems, summary = merge(a.src, a.out, json.loads(a.shard_env), a.expect)
     print("\n".join(summary + ["문제: " + x for x in problems]))
     sys.exit(1 if problems else 0)
 
