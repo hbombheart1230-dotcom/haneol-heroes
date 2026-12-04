@@ -51,6 +51,7 @@ func test_gyeong_kite_shot() -> void:
 		var v := _volley(g, ph + 1)
 		assert_object(v).is_not_null()
 		assert_float(v.kite_while_aiming).is_greater(0.0)  # 겨누는 동안 물러남
+		assert_float(v.kite_after_shot).is_greater(0.0)  # 쏜 뒤 경직에도 물러남 (한산 v5와 같은 박자 — 보통은 압박만)
 		assert_float(v.trigger_range).is_less_equal(260.0)  # 붙었을 때만
 		assert_object(v.follow_up).is_null()
 	assert_object(_volley(BossLevels.apply(g, 1), 1).follow_up).is_not_null()  # 어려움: 한 번 더
@@ -60,6 +61,7 @@ func test_gyeong_kite_shot() -> void:
 			hell = a
 	assert_int(hell.follow_up.kind).is_equal(EnemyAttackData.Kind.SHOOT)
 	assert_int(hell.follow_up.follow_up.kind).is_equal(EnemyAttackData.Kind.PULL)  # 물러난 끝에서 사슬 끌기
+	assert_float(hell.kite_after_shot).is_greater(0.0)
 
 
 ## 초충도 개구리 장군: 침 뱉기 — 보통은 한 덩이(그대로), 어려움·지옥은 세 덩이(영웅 자리 + 둘레 둘), 떨어진 자리마다 끈끈이.

@@ -294,6 +294,7 @@ projectile_speed = 700.0
 projectile_range = 640.0
 projectile_radius = 14.0
 kite_while_aiming = 2.2
+kite_after_shot = 1.4
 level_up = SubResource("Kite_level")
 
 [sub_resource type="Resource" id="Ju_kite_hook"]
@@ -325,6 +326,7 @@ projectile_speed = 700.0
 projectile_range = 640.0
 projectile_radius = 14.0
 kite_while_aiming = 2.2
+kite_after_shot = 1.4
 follow_up = SubResource("Ju_kite_hook")
 follow_gap = 0.35
 
@@ -342,6 +344,7 @@ projectile_speed = 700.0
 projectile_range = 640.0
 projectile_radius = 14.0
 kite_while_aiming = 2.2
+kite_after_shot = 1.4
 chain_repeat = true
 follow_up = SubResource("Ju_kite_shot2")
 follow_gap = 0.35
