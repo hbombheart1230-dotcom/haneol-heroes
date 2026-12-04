@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+; 대마도 왜구 두목 어려움+ 뽑기 (설계 sejong_bosses_12-04.md 2장): 바탕이 매복(summon) + 사슬(control, root)이라
+; 여러 원(root+multi)·장판(root+field)·다른 제어·둘째 부르기는 넣지 않았다. 보통은 뽑지 않는다.
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
+[ext_resource type="Resource" path="res://data/enemies/draw/tsushima_chief/boulder_roll.tres" id="s0"]
+[ext_resource type="Resource" path="res://data/enemies/draw/tsushima_chief/bow_volley.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/enemies/draw/tsushima_chief/stair_leap.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/enemies/draw/tsushima_chief/pirate_charges.tres" id="s3"]
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("6_atk")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2"), ExtResource("s3")])
+draws_by_level = PackedInt32Array(0, 1, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control", "wall+pull", "root+multi", "field+field", "root+field", "wall+lane", "wall+push")
+first_windup_extra = 0.3
