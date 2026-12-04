@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+; 신라 구원 왜 방패병 '길막이' (2026-12-04, 설계 노트 shield_block_and_shield_grunt.md): 수치는 왜군 망령 무사(waegun_heavy) 그대로, 몸만 넓게(30→40)·덜 밀림(0.3→0.2).
+; 공격은 내려치기 대신 짧은 방패 밀치기(같은 피해·예고, 맞으면 70px 밀림). 그림은 임시로 무사 그림 — 방패 든 그림으로 다시 구우면 바꿈.
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://assets/sprites/waegun_heavy/waegun_heavy.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/silla_shieldman.tres" id="beh"]
+[ext_resource type="Resource" path="res://data/enemies/weight/heavy.tres" id="hit_weight"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/v05_block_path.tres" id="t_block_path"]
+[ext_resource type="Resource" path="res://data/enemies/traits/v05_shield_wall.tres" id="t_shield_wall"]
+
+[sub_resource type="Resource" id="Attack_shove"]
+script = ExtResource("2_attack")
+kind = 0
+trigger_range = 160.0
+windup = 1.0
+radius = 120.0
+damage = 20
+cooldown = 2.2
+recovery = 0.6
+push_distance = 70.0
+pull_time = 0.15
+
+[resource]
+script = ExtResource("1_enemy")
+death_hold = 0.6
+hit_weight = ExtResource("hit_weight")
+id = &"silla_shieldman"
+display_name = "왜군 망령 방패병"
+max_hp = 140
+xp = 4
+move_speed = 143.0
+contact_damage = 0
+body_radius = 40.0
+color = Color(0.45, 0.28, 0.6, 1)
+attack = SubResource("Attack_shove")
+preferred_range = 0.0
+knockback_scale = 0.2
+super_armor = true
+stun_scale = 0.8
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.45
+sprite_offset = Vector2(0, -60)
+launch_scale = 0.6
+rim_color = Color(1, 0.72, 0.3, 0.9)
+rim_width = 3.0
+body_lift = 0.0
+body_contrast = 1.05
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+behaviour = ExtResource("beh")
+ghost_color = Color(0.78, 0.48, 0.7, 0.5)
+ghost_fire_scale = 1.25
+reach_px = 15.0
+; 어려움: 길막기(영웅이 걷는 쪽 앞), 지옥: 방패 벽(겨누는 조총수 앞 한 줄, 지옥 전용)
+traits = Array[ExtResource("trait_script")]([ExtResource("t_block_path"), ExtResource("t_shield_wall")])

@@ -81,6 +81,8 @@ static func update(e: Enemy, busy: bool) -> void:
 	var face := Vector2.DOWN
 	if busy and a:
 		face = a.aim_dir
+	elif e.has_meta(ShieldBlock.FACE) and ShieldGrunt.active(e):
+		face = e.get_meta(ShieldBlock.FACE)  # 방패병: 그림도 막는 앞면 쪽 (천천히 도는 것이 보여야 돌아가 칠 수 있다)
 	elif e.target and is_instance_valid(e.target):
 		face = e.target.global_position - e.global_position
 	var dir := sheet.dir_index(face)

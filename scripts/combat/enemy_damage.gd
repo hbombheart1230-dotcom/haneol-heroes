@@ -35,7 +35,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 static func update_mult(e: Enemy) -> void:
 	if e.brain == null:
 		return
-	var facing := e.attack.aim_dir if e.attack and e.attack.is_busy() else EnemySteer.dir_to_target(e)
+	var facing := ShieldBlock.facing(e, e.attack.aim_dir if e.attack and e.attack.is_busy() else EnemySteer.dir_to_target(e))  # 세운 방패는 고정 앞면
 	e._bonus = EnemyHits.bonus_flags(e)
 	var m := e.brain.damage_mult(e.attack, facing, EnemySteer.dir_to_target(e), e.affix.damage_taken_mult if e.affix else 1.0) \
 		* HitBonus.mult(e._bonus, EnemyHits.impact()) * HeroGrowth.run_damage_mult * (0.0 if e.phase_invuln > 0.0 else 1.0)  # 영웅 성장 피해 배율

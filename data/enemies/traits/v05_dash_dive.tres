@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"v05_dash_dive"
+for_ids = PackedStringArray("cc_mantis_captain")
+kind = 5
+label = "내리꽂기"
+min_level = 2
+dash_end_range = 420.0
+dash_end_kinds = PackedInt32Array(0)

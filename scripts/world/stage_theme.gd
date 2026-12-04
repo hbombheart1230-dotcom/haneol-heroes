@@ -58,6 +58,8 @@ func entry_line(hero_name: String) -> String:
 @export var unlock_times: PackedFloat32Array = PackedFloat32Array()
 @export var elite: EnemyData
 @export var boss: EnemyData
+## 이 전장에서만 졸병에 더 붙이는 성질 (EnemyTraitData.for_ids로 적을 고름): 1장 졸병을 빌려 쓰는 전장의 물결 3 정예 수 (뒤잡기·장치 피하기 등).
+@export var grunt_traits: Array[EnemyTraitData] = []
 ## 고르기 화면 카드 그림 (없으면 첫 소품).
 @export var card_art: Texture2D
 ## 이 무대의 주인공 (고르기 화면 표시용).

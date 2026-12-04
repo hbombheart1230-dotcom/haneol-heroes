@@ -9,7 +9,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="smoke"]
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
-[ext_resource type="Resource" path="res://data/enemies/hansan_bamboo_shield.tres" id="shield"]
+[ext_resource type="Resource" path="res://data/enemies/silla_wood_shield.tres" id="shield"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")

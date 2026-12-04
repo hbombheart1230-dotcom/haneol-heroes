@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"v05_hazard_avoid"
+for_ids = PackedStringArray("waegun_soldier")
+kind = 13
+label = "장치 피하기"
+min_level = 2
+hell_only = true
