@@ -38,6 +38,7 @@
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
 [ext_resource type="Resource" path="res://data/stages/zones/noryang_1598_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/stages/noryang_clarity.tres" id="clarity"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -153,6 +154,7 @@ script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"noryang_1598"
+enemy_clarity = ExtResource("clarity")
 year_label = "1598년"
 title = "노량"
 ; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 밤바다에서 왜군을 끝까지 막은 노량 해전

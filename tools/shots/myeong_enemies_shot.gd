@@ -97,6 +97,8 @@ func _wait(sec: float) -> void:
 
 
 func _save(name: String) -> void:
+	print("[myeong-shot] %s draws=%d prims=%d" % [name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	var path := "%s/%s.png" % [_out, name]
 	root.get_texture().get_image().save_png(path)
 	print("[myeong-shot] ", path)
