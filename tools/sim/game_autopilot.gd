@@ -157,12 +157,21 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_settings(hero_path)
 	_clocks()
 	seed(s)
-	change_scene_to_file(MAIN)
+	# main.tscn의 stages에 없는 전장(2·3장)은 RunPick이 영웅의 1장으로 되돌린다 — 고른 전장을 목록에 넣고 띄운다 (시험 판만)
+	var node := (load(MAIN) as PackedScene).instantiate()
+	if "stages" in node and not node.stages.has(st):
+		node.stages.append(st)
+	change_scene_to_node(node)
 	await _wait(3)
 	var m: Node = current_scene
 	var r := {"result": "?", "total": 0.0, "boss_at": -1.0, "boss": 0.0, "potions": 0, "hops": 0, "died": ""}
 	if m == null or m.player == null or m.state == null:
 		r["result"] = "NOSTART"
+		return r
+	var ran: StringName = m.run_config.stage.id if m.run_config and m.run_config.stage else &""
+	if ran != st.id:
+		push_error("[vs-stage] asked %s ran %s" % [st.id, ran])
+		r["result"] = "WRONGSTAGE"
 		return r
 	m.spawner.rng.seed = s
 	if bool(plan().get("portrait", false)):
