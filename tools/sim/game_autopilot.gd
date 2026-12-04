@@ -72,6 +72,8 @@ func _initialize() -> void:
 	Engine.max_physics_steps_per_frame = 8 * K
 	Engine.max_fps = 0
 	node_added.connect(_on_node_added)
+	var fixed := OS.get_cmdline_args().find("--fixed-fps") >= 0
+	print("[vs-det] fixed-fps %s (같은 씨앗 = 같은 판은 --fixed-fps %d일 때만: 타이머·트윈·_process가 그리기 프레임 시간을 쓴다; 클라우드는 hh_env HH_FIXED_FPS=%d)" % ["on" if fixed else "OFF", 60 * K, 60 * K])
 	_run()
 
 
