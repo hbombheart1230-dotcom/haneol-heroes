@@ -23,7 +23,7 @@ func test_every_line_is_in_the_bank() -> void:
 		for use in [&"hurt", &"death"]:  # 2026-12-03 끔: 비명처럼 들림 (사용자)
 			assert_bool(v.lines.has(use)).override_failure_message("%s %s off" % [id, use]).is_false()
 		for use in v.lines:
-			assert_float(bank.db(StringName(v.lines[use]))).override_failure_message("%s %s" % [id, use]).is_equal(-15.0)
+			assert_float(bank.db(StringName(v.lines[use]))).override_failure_message("%s %s" % [id, use]).is_equal(-3.0)  # 2026-12-04 -15 → -3: 폰에서 안 들림 (맞음 소리와 비슷하게)
 	for id in BOSSES:
 		var v := (load("res://data/enemies/%s.tres" % id) as EnemyData).voice
 		assert_object(v).override_failure_message(id).is_not_null()
