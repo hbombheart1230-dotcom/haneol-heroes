@@ -13,6 +13,9 @@ extends Resource
 @export var back_arc_deg: float = 120.0
 @export var back_label: String = "뒤치기!"
 @export var back_color: Color = Color(0.3, 0.42, 0.85)
+## 정면 방패에 막힌 타의 글자와 색 (EnemyBehaviourData.front_guard_deg, 먹빛 — 붉은 인주는 적 예고 전용).
+@export var guard_label: String = "막힘"
+@export var guard_color: Color = Color(0.78, 0.76, 0.7)
 ## 반격·뒤치기가 겹쳐도 이 배율을 넘지 않는다 (1.5 × 1.25 = 1.875 → 1.75, 한 방에 판이 기울지 않게).
 @export var bonus_mult_cap: float = 1.75
 ## 글자는 화면 전체에서 이 간격(초)보다 자주 띄우지 않는다 (보스 예고 중 연타로 글자가 쌓이지 않게).

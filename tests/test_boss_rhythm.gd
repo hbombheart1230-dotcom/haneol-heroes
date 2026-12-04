@@ -75,6 +75,12 @@ func test_picker_never_repeats_last_kind_and_prefers_in_range() -> void:
 	assert_object(BossPatternPicker.pick(list, EnemyAttackData.Kind.SHOCKWAVE, 300.0, 0.0)).is_same(charge)  # 닿는 것만
 	assert_object(BossPatternPicker.pick(list, EnemyAttackData.Kind.CHARGE, 900.0, 0.0)).is_same(shock)  # 다 멀면 가장 긴 것
 	assert_object(BossPatternPicker.pick([cone], EnemyAttackData.Kind.CONE, 100.0, 0.0)).is_same(cone)  # 하나뿐이면 그것
+	var slam := _atk(EnemyAttackData.Kind.SLAM, 220.0)  # 뛰어들기는 같은 내려치기 종류라도 다른 수 (1장 정예 [내려치기, 뛰어들기])
+	var leap := _atk(EnemyAttackData.Kind.SLAM, 220.0)
+	leap.leap = true
+	for roll in [0.0, 0.5, 0.99]:
+		assert_object(BossPatternPicker.pick([slam, leap], BossPatternPicker.shape_of(slam), 100.0, roll)).is_same(leap)
+		assert_object(BossPatternPicker.pick([slam, leap], BossPatternPicker.shape_of(leap), 100.0, roll)).is_same(slam)
 
 
 ## --- 데이터: 예고·틈·조합 ---
