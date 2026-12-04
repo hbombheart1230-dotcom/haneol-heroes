@@ -36,7 +36,7 @@ func state(hero: HeroData, i: int) -> State:
 		return State.COMING
 	if has_cleared(hero, id):
 		return State.CLEARED
-	if i == 0 or has_cleared(hero, slots[i - 1].id):
+	if i == 0 or has_cleared(hero, slots[i - 1].id) or DifficultyList.get_default().all_open:  # 미리보기 판(개발용 all_open): 전장도 다 열림
 		return State.OPEN
 	return State.LOCKED
 
