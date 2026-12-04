@@ -17,6 +17,10 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 		return
 	var a := e.attack
 	var key := strike_key(a)
+	if a.state != EnemyAttack.State.WINDUP and e.has_meta(&"hell_decided"):  # 예고가 끝났다(쳤든 끊겼든) — 다음 예고는 새로 정한다 (독립 검토 A)
+		e.remove_meta(&"hell_decided")
+		e.set_meta(&"hell_turn_armed", false)
+		a.late_hold = 0.0
 	match t.kind:
 		EnemyTraitData.Kind.ESCORT_PIN:
 			if a.state == EnemyAttack.State.READY and not a.is_chaining() and e.get_meta(&"hell_pin", -1.0) != key 					and pinned(e.global_position, p.global_position, _escorts(e), t):
@@ -32,13 +36,14 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 ## 예고 중 (Enemy: 우두머리가 바쁠 때). 첫 프레임에 실제로 겨누는 공격을 보고 늦춤·틀기 차례를 정하고, 틀기는 turn_at에서 한 번.
 static func windup_tick(e: Enemy) -> void:
 	var a := e.attack
-	if a == null or a.state != EnemyAttack.State.WINDUP or e.data == null:
+	if a == null or a.state != EnemyAttack.State.WINDUP or e.data == null or e.difficulty_mode < 2:  # 지옥 수는 min_mode 2 — 아래 난이도는 매 프레임 일 없이
 		return
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or not is_instance_valid(p):
 		return
 	var list := e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode)
-	if _once(e, &"hell_windup", strike_key(a)):  # 이 예고 처음 (이어치기 둘째 타·사격은 늦추지도 꺾지도 않아 세지 않는다)
+	if not e.has_meta(&"hell_decided"):  # 이 예고 처음 (쉬는 중 tick이 지운다; 이어치기 둘째 타·사격은 늦추지도 꺾지도 않아 세지 않는다)
+		e.set_meta(&"hell_decided", true)
 		var own := a.data != null and not a._chain_hit and not a.is_shoot()
 		for t in list:
 			if t.kind == EnemyTraitData.Kind.FEINT_LATE:
@@ -53,7 +58,7 @@ static func windup_tick(e: Enemy) -> void:
 		if t.kind != EnemyTraitData.Kind.FEINT_TURN or a.windup_ratio() < t.turn_at:
 			continue
 		e.set_meta(&"hell_turn_armed", false)
-		if a._evaded:  # 이미 대시로 빠져나갔다 — 따라가 꺾어도 칠 수 없는 줄을 보이지 않게
+		if a._evaded or a._chain_hit or a.is_shoot() or not t.turn_kinds.has(int(a.data.kind)):  # 빠져나간 예고·이어 둘째 타·사격·다른 꼴은 안 꺾음
 			return
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
 		if ang != 0.0:
@@ -67,9 +72,9 @@ static func _count(e: Enemy, meta: StringName) -> int:
 	return n
 
 
-## 걸어 들어간 출발점(예고 시작 때 몸 자리)을 축으로 줄·겨눈 점·함께 깐 표시를 돌린다. 빠질 길이 없어지면 되돌린다.
+## 지금 몸 자리를 축으로 줄·겨눈 점·함께 깐 표시를 돌린다 (남은 걸음도 새 방향으로 걸어 줄 시작에 닿는다). 빠질 길이 없어지면 되돌린다.
 static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> void:
-	var pivot := a.aim_origin - a.aim_dir * a.walkup_px
+	var pivot := e.global_position
 	var marks: Array = []
 	var sp := e.get_parent() as EnemySpawner
 	if e.get_parent():
