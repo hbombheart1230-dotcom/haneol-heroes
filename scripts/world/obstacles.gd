@@ -8,6 +8,8 @@ const GROUP := &"obstacle"
 
 ## 지금 놓인 원들 (x, y, 반지름) — 테스트·다른 배치(물건 놓기)가 피할 때 쓴다.
 var circles: PackedVector3Array = PackedVector3Array()
+## build마다 하나씩 (PocketGuard가 칸 지도를 다시 만들 때를 안다).
+var version: int = 0
 
 
 func build(list: PackedVector3Array) -> void:
@@ -15,6 +17,7 @@ func build(list: PackedVector3Array) -> void:
 		remove_child(c)
 		c.queue_free()
 	circles = list
+	version += 1
 	for c in list:
 		var body := StaticBody2D.new()
 		body.collision_layer = LAYER
