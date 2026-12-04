@@ -72,7 +72,7 @@ func _hold(e: Enemy) -> void:
 ## 자리의 전장 좌표 (걸을 수 있는 곳 안).
 func slot_point(slot: int) -> Vector2:
 	var off := _offsets[slot] if slot < _offsets.size() else Vector2.ZERO
-	return spawner.bounded(anchor + off) if spawner else anchor + off
+	return spawner.pockets.out(spawner.bounded(anchor + off)) if spawner else anchor + off  # 자리가 주머니면 가까운 열린 곳 (한산 짐 상자 너머 총수)
 
 
 func alive() -> Array:
