@@ -202,6 +202,14 @@ static func _jitter(i: int, amount: float) -> Vector2:
 
 
 func _draw_dry(p: Vector2, _c: float, i: int) -> void:
+	if data.dry_embers:  # 갑판: 짧은 재 부스러기 둘 (풀잎 넷보다 싸다), 세 칸에 하나는 불씨 한 점
+		for k in 2:
+			var flake := p + _dry_base[i * 4 + k * 2]
+			_batch.stroke(flake, flake + Vector2(9.0 - k * 16.0, 3.0), 4.0, data.dry_color)
+		if i % 3 == 0:
+			var spark := p + _dry_base[i * 4 + 1]
+			_batch.stroke(spark, spark + Vector2(1.0, -5.0), 4.0, Color(data.ember_color, 0.7))
+		return
 	for k in 4:
 		var base := p + _dry_base[i * 4 + k]
 		_batch.stroke(base, base + _dry_tip[i * 4 + k], 6.0, data.dry_color)

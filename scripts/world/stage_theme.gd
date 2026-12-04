@@ -63,6 +63,9 @@ func entry_line(hero_name: String) -> String:
 ## 이 무대의 주인공 (고르기 화면 표시용).
 @export var hero_hint: String = ""
 
+## 어두운 바닥 전장: 망령 효과를 약하게·적 색을 맑게 (비우면 그대로).
+@export var enemy_clarity: EnemyClarity
+
 @export_group("바닥")
 @export var floor_base: Color = Color(0.92, 0.88, 0.79)
 @export var floor_stain: Color = Color(0.09, 0.09, 0.11)
