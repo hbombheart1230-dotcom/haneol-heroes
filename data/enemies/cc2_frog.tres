@@ -85,6 +85,9 @@ kite_while_aiming = 0.5
 
 [resource]
 script = ExtResource("1_enemy")
+move_read_from = 1
+move_ally_from = 2
+move_rhythm = 8.0
 id = &"cc2_frog"
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 cc_hopper_captain 그대로 (모델 91, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
 display_name = "그림 속 창 개구리"

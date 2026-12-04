@@ -91,7 +91,7 @@ static func nearest_edge(poly: PackedVector2Array, pos: Vector2) -> Vector2:
 ## 빗나간 돌진 (EnemyActions.on_attack_result): 빗나감 경직을 줄이고 시각을 적는다.
 static func on_charge_missed(e: Enemy) -> void:
 	var beh := e.brain.beh if e.brain else null
-	if beh == null or beh.miss_answer == null or e.attack.data == beh.miss_answer or e.attack._chain_hit:
-		return  # 이어치기 다음 돌진은 그대로 (빗나감 빈틈 유지)
+	if beh == null or beh.miss_answer == null or e.attack.data == beh.miss_answer or e.attack._chain_hit or not MoveTier.reads(e):
+		return  # 보통은 빗나감을 안 봄 (박자 되돌아 달리기만, MoveTier)  # 이어치기 다음 돌진은 그대로 (빗나감 빈틈 유지)
 	e.set_meta(MISSED_AT, EnemyAttack.now_sec())
 	e.attack._timer = minf(e.attack._timer, e.attack.data.charge_time + 0.15)  # 미끄러짐이 끝난 뒤

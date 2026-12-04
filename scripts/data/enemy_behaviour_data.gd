@@ -23,6 +23,8 @@ enum Style { CHASE, HOP, AMBUSH }
 ## 바깥에 머문다. 공격이 준비되면 보통처럼 다가와 친다. 명량 화염 무사 — 범위 성장에 맞서는 적 (myeongnyang_mid_moves.md).
 @export var keep_outside_reach: float = 0.0
 @export var keep_outside_lead: float = 0.3
+## 보통(MoveTier 영웅 안 보는 단계): 영웅 손 길이 대신 이 거리(px, 영웅 중심에서)를 손 길이로 본다.
+@export var keep_outside_fixed: float = 140.0
 
 @export_group("노량 맞서기 (MidAnswers)")
 ## 그림자 닌자 '물길 따라 던지기': 영웅이 줄 기술(counter_tags "line")을 쓰면 다음 공격 대신 이 공격 (marks PATH 띠)을 한 번.

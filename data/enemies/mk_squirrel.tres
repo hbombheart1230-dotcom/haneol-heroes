@@ -44,6 +44,9 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+move_read_from = 1
+move_ally_from = 2
+move_rhythm = 8.0
 id = &"mk_squirrel"
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 cc_beetle_drummer 그대로 (모델 빈 자리, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
 display_name = "먹 그림 도적 다람쥐"

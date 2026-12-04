@@ -22,6 +22,7 @@ func before_test() -> void:
 	sp.enemy_scene = ENEMY_SCENE
 	sp.target = player
 	sp.horde_enabled = false
+	sp.difficulty_mode = 2  # 지옥: 영웅 읽기·아군과 합 모두 켜짐 (보통 압박 판은 test_move_tier)
 	add_child(sp)
 	sp.set_physics_process(false)
 

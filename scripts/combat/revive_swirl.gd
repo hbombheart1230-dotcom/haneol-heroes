@@ -24,7 +24,7 @@ static func on_died(dead: Enemy) -> void:
 	for n in dead.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy
 		var a := o.data.aura if o and o.data else null
-		if a == null or not a.revive or o == dead or o.health.is_dead() or o.is_stunned() or o.is_frozen():
+		if a == null or not a.revive or o == dead or o.health.is_dead() or o.is_stunned() or o.is_frozen() or not MoveTier.allies(o):  # 넋 일으키기 = 아군과 합 (지옥부터)
 			continue
 		if o.global_position.distance_to(dead.global_position) > a.radius or int(o.get_meta(COUNT, 0)) >= a.revive_cap:
 			continue

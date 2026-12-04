@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 ; 4군 6진 방패병 '길막이' (2026-12-04, silla_shieldman과 같은 행동·수치 — 왜군 망령 무사 수치, 이 전장 물결도 아직 왜군 무사를 빌려 씀).
-; 그림은 임시로 북방 중갑 시트 — 북방 방패 든 그림(KayKit 둥근 방패 묶기 또는 Meshy 68)이 오면 바꿈.
+; 그림은 왜군 동작 세션이 KayKit 둥근 방패를 묶어 구운 북방 방패병 시트 (4군 6진 shield_north·요동 shield_biryeo, 무너짐 동작 포함).
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/jurchen_heavy/jurchen_heavy.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/shield_north/shield_north.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/silla_shieldman.tres" id="beh"]
 [ext_resource type="Resource" path="res://data/enemies/weight/heavy.tres" id="hit_weight"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
@@ -26,6 +26,7 @@ pull_time = 0.15
 
 [resource]
 script = ExtResource("1_enemy")
+move_read_from = 1
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"fg_shieldman"

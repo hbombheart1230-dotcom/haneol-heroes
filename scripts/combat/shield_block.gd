@@ -48,7 +48,7 @@ static func on_hit(e: Enemy, now: float, heavy: bool = false) -> void:
 	var beh := e.data.behaviour
 	var by := owner_of(e)
 	if blocking(e):
-		if by and by.attack and beh.block_riposte_gap > 0.0 and now - float(e.get_meta(RIPOSTE_AT, -99.0)) >= beh.block_riposte_gap:
+		if by and by.attack and MoveTier.reads(by) and beh.block_riposte_gap > 0.0 and now - float(e.get_meta(RIPOSTE_AT, -99.0)) >= beh.block_riposte_gap:
 			e.set_meta(RIPOSTE_AT, now)
 			by.attack.hurry(0.0)  # 쉬는 중이면 바로 겨눔 (예고는 원래 그대로)
 		return

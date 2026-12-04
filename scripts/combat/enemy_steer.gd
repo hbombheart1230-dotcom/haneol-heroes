@@ -54,15 +54,16 @@ static func outside_reach(e: Enemy) -> float:
 	var beh := e.brain.beh if e.brain else null
 	if beh == null or beh.keep_outside_reach <= 0.0 or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
 		return 0.0
-	return PlayerReach.now(MetaRef.valid(e.target) as Player) + e.body_radius * e.size_mult + beh.keep_outside_reach
+	var reach := PlayerReach.now(MetaRef.valid(e.target) as Player) if MoveTier.reads(e) else beh.keep_outside_fixed  # 보통: 영웅 손 길이를 안 보고 늘 같은 거리
+	return reach + e.body_radius * e.size_mult + beh.keep_outside_reach
 
 
 ## 덩치로 막아서기: 쉬는 동안 영웅과 지킬 아군(무리의 다른 중간 우두머리 중 영웅에게 가장 가까운 것) 사이 guard_frac 자리.
 ## 꺼져 있거나 공격이 곧이거나 지킬 아군이 없으면 INF.
 static func guard_goal(e: Enemy) -> Vector2:
 	var beh := e.brain.beh if e.brain else null
-	if beh == null or not beh.guard_ally or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
-		return Vector2.INF
+	if beh == null or not beh.guard_ally or not MoveTier.allies(e) or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
+		return Vector2.INF  # 덩치로 막아서기 = 아군과 합 (지옥부터)
 	var p := (MetaRef.valid(e.target) as Player).global_position
 	var best: Enemy = null
 	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):

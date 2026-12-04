@@ -99,6 +99,9 @@ stick_on_miss = true
 
 [resource]
 script = ExtResource("1_enemy")
+move_read_from = 1
+move_ally_from = 2
+move_rhythm = 8.0
 fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_shadow"
