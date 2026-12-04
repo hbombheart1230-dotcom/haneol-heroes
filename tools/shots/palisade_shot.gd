@@ -51,6 +51,9 @@ func _run() -> void:
 		var w := sp.spawn_at(wall, player.global_position + off)
 		if w:
 			Lifetime.attach(sp, w, life)
+			if a.size() > 2 and a[2] == "gif":  # 영웅 공격·기술에 부서지지 않게 (그림만 본다: 서기부터 무너지기까지)
+				w.health.max = 99999
+				w.health.current = 99999
 	if a.size() > 2 and a[2] == "gif":  # 프레임 폴더 (f_000.png… + times.txt, capture.yml gif_dir): 서기부터 사라질 때까지 0.1초마다
 		player.process_mode = Node.PROCESS_MODE_DISABLED  # 영웅이 자동으로 쳐서 목책(체력 90)을 부수지 않게 — 그림만 본다
 		var dir := out.path_join(tag)
