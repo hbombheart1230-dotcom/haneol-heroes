@@ -49,6 +49,8 @@ var sprite: AnimatedSprite2D
 var attack: EnemyAttack
 ## 넉백 속도 (매 프레임 감쇠).
 var knockback: Vector2 = Vector2.ZERO
+## 얼음 위 지난 틱 쫓는 속도 (IceSlide).
+var _ice_chase: Vector2 = Vector2.ZERO
 var launch := EnemyLaunch.new()  # 큰 기술의 크게 날리기 (정해진 곡선)
 var unstick := EnemyUnstick.new()  # 영웅이 못 닿는 주머니·구석에 갇히면 영웅 가까이 다시 솟음
 var _stun_left: float = 0.0
@@ -263,6 +265,7 @@ func _physics_process(delta: float) -> void:
 	if _stun_left > 0.0 or (reaction and reaction.is_down()):  # 기절·넘어짐 (B8)
 		_stun_left = maxf(_stun_left - delta, 0.0)
 		EnemyHalt.drift(self, delta)
+		_ice_chase = Vector2.ZERO  # 깨어나면 멈춘 데서 (얼음)
 		return
 	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
 	if brain and brain.beh and brain.beh.has_answers():
@@ -297,10 +300,14 @@ func _physics_process(delta: float) -> void:
 	if (reaction and reaction.is_staggered()) or launch.active():
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
 		want = Vector2.ZERO
+	var ice := IceSlide.floor_of(self)  # 얼음 구역 (ZoneData.ice): 적만 미끄러짐, 없으면 그대로
+	var own := busy or (brain and brain.is_hopping()) or (reaction and reaction.is_staggered()) or launch.active()  # 공격·뛰기·경직·날아감은 제 속도 그대로 (검토 edf16d86)
+	chase = IceSlide.chase(ice, _ice_chase, chase, data.move_speed if data else 0.0, delta, own)
+	_ice_chase = chase
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:
 		EnemySprite.tick(self, busy)
-	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * delta + 1.0)
+	knockback = knockback.move_toward(Vector2.ZERO, knockback.length() * knockback_damping * (react.knock_damping_mult if react else 1.0) * IceSlide.knock_damping(ice) * delta + 1.0)
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
 	EnemySteer.note_obstacle(self)

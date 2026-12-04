@@ -35,6 +35,8 @@ var walk_area: PackedVector2Array = PackedVector2Array()
 var boss_spawned_once: bool = false
 ## 우두머리가 나올 자리 (INF면 영웅 둘레 아무 데나). 구역 건너뛰기(ZoneHop)가 마지막 배에서 정한다.
 var boss_point: Vector2 = Vector2.INF
+## 지금 구역의 얼음 바닥 (ZoneData.ice, ZoneHop이 넣는다): 여기서 나온 적이 미끄러진다. null = 얼음 없음.
+var ice: IceFloorData
 ## 정예와 등장 시각(초, 오름차순). 시각마다 한 마리.
 @export var elite_data: EnemyData
 @export var elite_times: PackedFloat32Array = PackedFloat32Array()

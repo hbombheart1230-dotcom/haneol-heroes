@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="StageTheme" format=3]
 
-; 0.5 요동 후연 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래가 오면 바꾼다 (계획: 만주 적 재사용 + 몽골풍 새 잡몹, 뿔나팔수). 구역 1 얼음 위 윤곽 처방은 아직.
+; 0.5 요동 후연 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래가 오면 바꾼다 (계획: 만주 적 재사용 + 몽골풍 새 잡몹, 뿔나팔수). 구역 1 얼음 위 윤곽 처방은 아직. 구역 1은 적만 미끄러지는 얼음(ice) — 바닥 그림은 아직 모래, 얼음 그림 필요.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 2 (DifficultyCurve tier).
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_gunner_line"]
@@ -45,6 +45,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/hansan/geobukseon.png" id="p_geobukseon"]
 
 [ext_resource type="Resource" path="res://data/stages/looks/yodong_ice.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/yodong_ice_floor.tres" id="ice_floor"]
 [ext_resource type="Resource" path="res://data/stages/looks/yodong_wall.tres" id="look_seki"]
 [ext_resource type="Resource" path="res://data/stages/looks/yodong_wall.tres" id="look_atak"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
@@ -127,6 +128,7 @@ call_label = "철포대, 쏴라!"
 [sub_resource type="Resource" id="Zone_own"]
 script = ExtResource("z_script")
 title = "얼어붙은 요하"
+ice = ExtResource("ice_floor")
 waves = 2
 wash = Color(0.1, 0.18, 0.4, 0.16)
 entry = Vector2(-1, 1113)
