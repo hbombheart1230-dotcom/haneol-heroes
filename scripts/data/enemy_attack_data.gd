@@ -48,6 +48,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var follow_gap: float = 0.3
 ## 같은 공격을 일부러 잇는 이어치기 (격노 3연 돌진, 3연사): 다시 겨눈다. 시험의 "이어치기 종류 다름" 규칙에서 뺀다.
 @export var chain_repeat: bool = false
+## 이어치기를 이 난이도 단계(0 보통·1 어려움·2 지옥)부터만 (0 = 늘). 아래 단계에선 BossLevels가 사본에서 이어치기를 떼고
+## 회복을 solo_recovery 이상으로 (규칙 build/plan/boss_difficulty_tools_12-04.md: 이어치기는 어려움 수단, 보통은 두 공격 사이 틈 — 노량 시마즈 12-05).
+@export var follow_min_level: int = 0
+@export var solo_recovery: float = 1.0
 ## 켜면 이 고리를 지난 사슬이 끝나면 묶음 처음(patterns[0], 없으면 처음 공격)으로 돌아간다. 패턴이 하나뿐인 사슬은
 ## 끝 고리에 머물러 그 고리만 되풀이하기 때문 (1장 3연발 대장: 첫 묶음 뒤 셋째 발 0.55초만). 뒤에 고리가 덧붙어도(StageKnobs) 사슬 끝에서 돈다.
 @export var chain_restart: bool = false
