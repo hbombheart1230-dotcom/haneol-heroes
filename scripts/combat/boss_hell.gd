@@ -10,17 +10,13 @@ extends RefCounted
 ## 판단은 순수 함수(want_* / turn_angle / pinned)로 나눠 시험에서 직접 부른다. 한 공격에 한 번만 — '지난 타격 시각'(strike_key)으로 센다.
 
 
-## 쉬는 중 (EnemyTraits.adjust → 켜진 성질마다). 늦춤·틀기는 예고 때(windup_tick) 정한다.
+## 쉬는 중 (EnemyTraits.adjust → 켜진 성질마다). 늦춤·틀기는 예고 시작 때(on_windup) 정한다.
 static func tick(e: Enemy, t: EnemyTraitData) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if e.attack == null or p == null or not is_instance_valid(p) or p.is_dead():
 		return
 	var a := e.attack
 	var key := strike_key(a)
-	if a.state != EnemyAttack.State.WINDUP and e.has_meta(&"hell_decided"):  # 예고가 끝났다(쳤든 끊겼든) — 다음 예고는 새로 정한다 (독립 검토 A)
-		e.remove_meta(&"hell_decided")
-		e.set_meta(&"hell_turn_armed", false)
-		a.late_hold = 0.0
 	match t.kind:
 		EnemyTraitData.Kind.ESCORT_PIN:
 			if a.state == EnemyAttack.State.READY and not a.is_chaining() and e.get_meta(&"hell_pin", -1.0) != key 					and pinned(e.global_position, p.global_position, _escorts(e), t):
@@ -33,25 +29,32 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 				a.hurry(a.cooldown_left() * t.low_rest_mult)
 
 
-## 예고 중 (Enemy: 우두머리가 바쁠 때). 첫 프레임에 실제로 겨누는 공격을 보고 늦춤·틀기 차례를 정하고, 틀기는 turn_at에서 한 번.
+## 예고 시작 (Enemy: 준비 → 예고로 바뀐 그 틱, 휘청·기절로 끊긴 뒤 다시 겨눌 때도). 실제로 겨누는 공격을 보고 늦춤·틀기 차례를 새로 정한다
+## (독립 검토: 쉬는 틱에서 지우면 기절 뒤 첫 틱에 바로 다시 겨눌 때 옛 결정이 남았다). 이어치기 둘째 타·사격은 늦추지도 꺾지도 않아 세지 않는다.
+static func on_windup(e: Enemy) -> void:
+	var a := e.attack
+	if a == null or e.data == null or e.difficulty_mode < 2:  # 지옥 수는 min_mode 2
+		return
+	e.set_meta(&"hell_turn_armed", false)
+	var own := a.data != null and not a._chain_hit and not a.is_shoot()
+	for t in e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode):
+		if t.kind == EnemyTraitData.Kind.FEINT_LATE:
+			var hit := own and t.feint_kinds.has(int(a.data.kind))  # 그 꼴만 센다 (다른 꼴이 차례를 먹지 않게)
+			a.late_hold = t.feint_hold if hit and want_feint(a, t, _count(e, &"hell_feint_n")) else 0.0
+		elif t.kind == EnemyTraitData.Kind.FEINT_TURN:
+			var line := own and t.turn_kinds.has(int(a.data.kind))
+			e.set_meta(&"hell_turn_armed", line and _count(e, &"hell_turn_n") % maxi(t.turn_every, 1) == 0)
+
+
+## 예고 중 (Enemy: 우두머리가 바쁠 때). 방향 틀기만 — 시작 때 차례로 정한 예고가 turn_at만큼 차면 한 번.
 static func windup_tick(e: Enemy) -> void:
 	var a := e.attack
-	if a == null or a.state != EnemyAttack.State.WINDUP or e.data == null or e.difficulty_mode < 2:  # 지옥 수는 min_mode 2 — 아래 난이도는 매 프레임 일 없이
+	if a == null or a.state != EnemyAttack.State.WINDUP or e.data == null or e.difficulty_mode < 2 			or not bool(e.get_meta(&"hell_turn_armed", false)):  # 아래 난이도·차례 아님은 매 프레임 일 없이
 		return
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or not is_instance_valid(p):
 		return
 	var list := e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode)
-	if not e.has_meta(&"hell_decided"):  # 이 예고 처음 (쉬는 중 tick이 지운다; 이어치기 둘째 타·사격은 늦추지도 꺾지도 않아 세지 않는다)
-		e.set_meta(&"hell_decided", true)
-		var own := a.data != null and not a._chain_hit and not a.is_shoot()
-		for t in list:
-			if t.kind == EnemyTraitData.Kind.FEINT_LATE:
-				var hit := own and t.feint_kinds.has(int(a.data.kind))  # 그 꼴만 센다 (독립 검토: 다른 꼴이 차례를 먹지 않게)
-				a.late_hold = t.feint_hold if hit and want_feint(a, t, _count(e, &"hell_feint_n")) else 0.0
-			elif t.kind == EnemyTraitData.Kind.FEINT_TURN:
-				var line := own and t.turn_kinds.has(int(a.data.kind))
-				e.set_meta(&"hell_turn_armed", line and _count(e, &"hell_turn_n") % maxi(t.turn_every, 1) == 0)
 	if not bool(e.get_meta(&"hell_turn_armed", false)):
 		return
 	for t in list:
