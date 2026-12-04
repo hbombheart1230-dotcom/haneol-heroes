@@ -3,7 +3,7 @@ extends RefCounted
 ## 광폭 중 부르기 (BossFrenzyData.summon_*, 사용자 시험판 9 "광폭 때 몹 막 불러, 대형도 막 불러, 정하지 말고"):
 ## 광폭에 들어가는 순간과 그 뒤 summon_every초마다 무대 물결(WaveSetData)에서 잡몹 무리나 원거리 대형을 무작위로 부른다.
 ## 부르기 한 번 = 공용 부르기 줄(CallQueue)의 묶음 하나: 우두머리 대형 부르기와 같은 줄이라 한 순간 burst_max 묶음까지,
-## 나머지는 burst_gap마다 (메인 결정 2026-12-01). 폭주만 BossFrenzyData.alive_cap이 막는다 (12-04). 차례가 오면 우두머리·판·구역을 다시 본다 (BossCalls와 같은 규칙).
+## 나머지는 burst_gap마다 (메인 결정 2026-12-01, 화면 전체 상한은 없음). 차례가 오면 우두머리·판·구역을 다시 본다 (BossCalls와 같은 규칙).
 ## 뽑기는 생성기 난수(sp.rng)라 시뮬은 씨앗대로. 모두 먹 번짐 예고 뒤 (warn_spawn·FormationSpawn).
 ## BossStaging._physics_process가 매 프레임 tick (우두머리 넷 모두 BossStaging이 있다).
 
@@ -45,12 +45,9 @@ static func _turn(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData, gen: int) ->
 
 
 ## 한 번 부르기 (지금 바로). 부른 적 수(대형이면 구성원 수)를 돌려준다 (시험).
-static func call_once(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
+static func call_once(_boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
 	var waves := pool_of(sp)
 	if waves == null:
-		return 0
-	var room := room_left(boss, sp, d)
-	if room <= 0:
 		return 0
 	var forms: Array = []
 	var trash: Array = []
@@ -64,13 +61,13 @@ static func call_once(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
 	var live_form := sp.formations.any(func(b: FormationBrain) -> bool: return not b.is_over())
 	if not forms.is_empty() and not live_form and sp.rng.randf() < d.formation_chance:
 		var f: FormationData = forms[sp.rng.randi() % forms.size()]
-		if f.count > room or FormationSpawn.spawn(sp, f) == null:  # 대형은 다 들어갈 때만 (반쪽 대형은 없다)
+		if FormationSpawn.spawn(sp, f) == null:
 			return 0
 		CallQueue.of(sp).formation_stood()
 		return f.count
 	if trash.is_empty() or sp.target == null:
 		return 0
-	var n := mini(sp.rng.randi_range(d.swarm_min, d.swarm_max), room)
+	var n := sp.rng.randi_range(d.swarm_min, d.swarm_max)
 	var hero := sp.target.global_position
 	var ang := sp.rng.randf() * TAU
 	var hazards: Array = sp.get_tree().get_nodes_in_group(StepGuard.GROUP) if sp.is_inside_tree() else []
@@ -100,14 +97,7 @@ static func _spot(sp: EnemySpawner, hero: Vector2, ang: float, d: BossFrenzyData
 	return null
 
 
-## 이번 부르기에 남은 자리 (BossFrenzyData.alive_cap, 0이면 상한 없음 = 아주 큰 수).
-static func room_left(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData) -> int:
-	if d.alive_cap <= 0:
-		return 1 << 30
-	return d.alive_cap - extra_alive(boss, sp)
-
-
-## 우두머리 말고 살아 있는 적 + 나타나는 중인 자리 (alive_cap·시험·보고용).
+## 우두머리 말고 살아 있는 적 + 나타나는 중인 자리 (시험·보고용 — 상한은 없다, 공용 줄이 박자를 나눈다).
 static func extra_alive(boss: Enemy, sp: EnemySpawner) -> int:
 	var n := sp.alive_count() + sp._warnings
 	if is_instance_valid(boss) and not boss.health.is_dead():
