@@ -141,6 +141,7 @@ func _save(name: String) -> void:
 	await process_frame
 	await process_frame
 	root.get_texture().get_image().save_png("%s/%s.png" % [_out, name])
+	print("[read] %s draws=%d" % [name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 	var hidden: Array[CanvasItem] = []
 	var kinds := {}
 	for n in get_nodes_in_group(Enemy.GROUP):
