@@ -100,6 +100,14 @@ RIGID = {
 TIGHTEN = ("myeong_ashigaru", "myeong_dark_ninja", "myeong_ronin", "myeong_shadow")
 
 
+## 자동 뼈대가 다리 살을 손에 묶은 몸 (SkinTighten "to_legs", m)
+TO_LEGS = {"myeong_ashigaru": 0.12, "myeong_dark_ninja": 0.1}
+## 걷기 8칸 재생 속도: 이동 속도에 맞춤 (221→14, 150→11, 140→10, 120→9; 2026-12-04 걷기 미끄러짐). 노량도 여기.
+RUN_FPS = {"myeong_ashigaru": 14.0, "myeong_skull_ninja": 14.0, "myeong_dark_ninja": 14.0, "myeong_inferno": 11.0,
+           "myeong_shadow": 10.0, "myeong_ronin": 9.0, "noryang_ashigaru": 14.0, "noryang_assassin": 14.0,
+           "noryang_gunner": 11.0, "noryang_ironclad": 11.0, "noryang_ninja": 10.0, "noryang_lantern": 9.0}
+
+
 def main(table=None, rigid=RIGID, tighten=TIGHTEN, extra=None):
     for name, (like, anims) in (table or jobs()).items():
         base = json.load(io.open("tools/bake/jobs/%s.json" % like, encoding="utf-8"))
@@ -110,9 +118,14 @@ def main(table=None, rigid=RIGID, tighten=TIGHTEN, extra=None):
                 del a["from"]  # 자기 파일의 동작은 그대로
             elif "from" in a:
                 a["aim"] = True  # 뼈 축·기본 자세가 달라 방향을 맞춰 옮긴다
+        for a in anims:
+            if a["key"] == "run":
+                a["fps"] = RUN_FPS.get(name, a["fps"])
         job["anims"] = anims
         if name in tighten:
             job["tighten"] = {"arm": 0.14, "leg": 0.18}
+            if name in TO_LEGS:
+                job["tighten"]["to_legs"] = TO_LEGS[name]
         if name in rigid:
             job["rigid"] = rigid[name]
         job.update((extra or {}).get(name, {}))

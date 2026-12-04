@@ -28,7 +28,7 @@
       "src": "Walk_Fight_Forward",
       "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
       "frames": 8,
-      "fps": 8.0,
+      "fps": 14.0,
       "loop": true,
       "aim": true
     },
@@ -111,6 +111,7 @@
   ],
   "tighten": {
     "arm": 0.14,
-    "leg": 0.18
+    "leg": 0.18,
+    "to_legs": 0.1
   }
 }
