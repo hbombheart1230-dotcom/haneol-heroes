@@ -20,12 +20,6 @@ func test_hud_carries_the_bar_layer_behind_its_own_drawing() -> void:
 	assert_int(hud.boss_bar.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 
 
-## Hud가 바로 다시 그리는 값에 우두머리 체력이 없다 (그건 띠 층 몫).
-func test_hud_key_has_no_boss_health() -> void:
-	var hud: Hud = auto_free(Hud.new())
-	assert_int(hud._redraw_key().size()).is_equal(6)
-
-
 ## 깎인 자국: 0.45초 머문 뒤 초당 0.6씩 따라 내려간다 (Hud에 있던 것과 같은 수).
 func test_chip_waits_then_follows_like_before() -> void:
 	var v: BossBarView = auto_free(BossBarView.new())

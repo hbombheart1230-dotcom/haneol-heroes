@@ -4,44 +4,46 @@ extends RefCounted
 ## 단추 둘: "다시 하기" (같은 전장), "전장 목록" (그 영웅의 전장 고르기). 터치 판정은 RunEnd.action_at.
 
 
-static func draw(hud: Hud) -> void:
+## c = 그리는 곳 (Hud의 맨 위 층, 비면 Hud 자신).
+static func draw(hud: Hud, c: CanvasItem = null) -> void:
+	var cv: CanvasItem = c if c else hud
 	var s := hud.size
 	var state := hud.state
-	hud.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.62))
+	cv.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.62))
 	var victory := state.result == GameState.Result.VICTORY
 	var title := ("우두머리 격파" if state.boss_killed else "생존 성공") if victory else "쓰러졌다"
 	var panel := _panel(s)
-	UiStyle.panel(hud, panel, UiStyle.LACQUER, UiStyle.GOLD)
+	UiStyle.panel(cv, panel, UiStyle.LACQUER, UiStyle.GOLD)
 	var cx := panel.position.x
 	var w := panel.size.x
-	UiStyle.text(hud, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, 96,
+	UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, 96,
 		UiStyle.GOLD if victory else Color(0.9, 0.3, 0.25), w)
-	UiStyle.gold_rule(hud, Vector2(panel.get_center().x, panel.position.y + 145), w * 0.34)
+	UiStyle.gold_rule(cv, Vector2(panel.get_center().x, panel.position.y + 145), w * 0.34)
 	var stats := "처치 %d   ·   %d:%02d" % [state.kills, floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
 	if hud.progress:
 		stats = "경지 %d   ·   " % hud.progress.level + stats
-	UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), stats, 30, UiStyle.PAPER, w)
+	UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), stats, 30, UiStyle.PAPER, w)
 	if hud.stage:
-		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
 			"%s · %s" % [hud.stage.year_label, hud.stage.title], 22, Color(UiStyle.PAPER, 0.7), w)
 	if not victory and hud.player:  # 쓰러짐: 가장 많이 맞은 것 한 줄
 		var cause := DefeatHint.cause_line(hud.player.hit_log)
 		if cause != "":
-			UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 292), cause, 24, UiStyle.PAPER, w)
-	UiStyle.button(hud, replay_rect(s), "다시 하기", 36)
-	UiStyle.button(hud, list_rect(s), "전장 목록", 36)
+			UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 292), cause, 24, UiStyle.PAPER, w)
+	UiStyle.button(cv, replay_rect(s), "다시 하기", 36)
+	UiStyle.button(cv, list_rect(s), "전장 목록", 36)
 	if not victory and hud.summon_button:  # 쓰러짐: 같이 싸우기를 안 불렀으면 다시 데려오는 두 줄
 		var lines := hud.summon_button.defeat_lines()
 		for i in lines.size():
-			UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 185 + i * 28), lines[i], 22, Color(UiStyle.GOLD, 0.9), w)
+			UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 185 + i * 28), lines[i], 22, Color(UiStyle.GOLD, 0.9), w)
 	if victory and hud.stage:
-		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
 	if victory and hud.unlock_line != "":  # 순서대로 열기: 다음 영웅이 열렸다 (HeroUnlock)
-		UiStyle.text(hud, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 300), hud.unlock_line, 34, UiStyle.GOLD, w,
+		UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 300), hud.unlock_line, 34, UiStyle.GOLD, w,
 			Color(0, 0, 0, 0.7), 4)
 	if hud.perf and hud.show_touch_debug and GameSettings.show_stats:
-		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 30), hud.perf.summary(), 18,
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 30), hud.perf.summary(), 18,
 			Color(1, 1, 0.6, 0.8), w, Color(0, 0, 0, 0.6), 3)
 
 
