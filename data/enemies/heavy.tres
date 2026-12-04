@@ -19,7 +19,6 @@ recovery = 0.6
 
 [resource]
 script = ExtResource("1_enemy")
-death_hold = 0.6
 id = &"heavy"
 display_name = "거란 망령 중장"
 max_hp = 140

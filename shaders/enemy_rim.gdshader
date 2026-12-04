@@ -58,7 +58,8 @@ void fragment() {
 	vec2 lo = vec2(0.0);
 	vec2 hi = vec2(1.0);
 	if (cell_px > 0.0) {
-		vec2 cell = TEXTURE_PIXEL_SIZE * cell_px;
+		// 큰 칸 동작(쓰러짐·죽음)은 시트 높이 / 8방향이 칸 크기 (SpriteSheetSet.cell_size와 같게)
+		vec2 cell = TEXTURE_PIXEL_SIZE * max(cell_px, 1.0 / (TEXTURE_PIXEL_SIZE.y * 8.0));
 		lo = floor(UV / cell) * cell;
 		hi = lo + cell;
 	}
