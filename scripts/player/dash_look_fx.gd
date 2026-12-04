@@ -91,14 +91,24 @@ func _baked_frame(live: Texture2D) -> Texture2D:
 	var d := DashLook.data(player)
 	if sheet == null or d == null:
 		return null
-	var anim := String(d.evade_anim) if sheet.has_anim(String(d.evade_anim)) else "run"
-	var anim_key := StringName("%s_%d" % [anim, sheet.dir_index(player.facing)])
-	var sf := sheet.shared_sprite_frames()
-	if not sf.has_animation(anim_key):
+	var anim := _anim(sheet, d)
+	var at := sheet.frame_texture(anim, sheet.dir_index(player.facing), clampi(d.evade_frame, 0, sheet.frame_count(anim) - 1))  # 그 동작 그림만 읽는다
+	if at == null:
 		return null
-	var at := sf.get_frame_texture(anim_key, clampi(d.evade_frame, 0, sf.get_frame_count(anim_key) - 1))
 	_baked_scale = live.get_size().x / maxf(at.get_size().x, 1.0)
 	return at
+
+
+static func _anim(sheet: SpriteSheetSet, d: DashLookData) -> String:
+	return String(d.evade_anim) if sheet.has_anim(String(d.evade_anim)) else "run"
+
+
+## 영웅 h의 잔상 구운 동작 그림을 미리 읽는다 (처음 내닫을 때 읽느라 끊기지 않게, 그 동작 하나만).
+## 판 시작(Main.begin_run: 고른 영웅)·같이 싸우기 준비(HomeSummonButton.begin: 불려 올 영웅) 때 부른다.
+static func warm(h: HeroData) -> void:
+	var sheet := h.sprite_sheet if h else null
+	if sheet and h.dash_look:
+		sheet.texture(sheet.anim_names.find(_anim(sheet, h.dash_look)))
 
 
 func live_count() -> int:

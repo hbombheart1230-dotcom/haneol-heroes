@@ -6,7 +6,11 @@ extends Resource
 @export var frame_size: int = 192
 @export var directions: int = 8
 @export var anim_names: PackedStringArray = PackedStringArray()
+## 옛 꼴: 그림을 바로 문다 (시트를 읽으면 그림도 다 올라간다). 손으로 만든 시트·시험용. 비면 texture_paths를 쓴다.
 @export var textures: Array[Texture2D] = []
+## 그림 파일 경로 (동작 순서). 그림은 처음 쓸 때 읽는다 (texture): 영웅 데이터·다른 전장 적 데이터를 읽어도
+## 그 그림이 GPU에 오르지 않게 (14.1 한 판에 2.4GB 중 영웅 2D 시트 956MB, 끊김 12-04). 판 시작 때는 그 전장 적만 미리 읽는다 (SheetPreload).
+@export var texture_paths: PackedStringArray = PackedStringArray()
 @export var frame_counts: PackedInt32Array = PackedInt32Array()
 @export var fps: PackedFloat32Array = PackedFloat32Array()
 @export var loops: Array[bool] = []
@@ -18,6 +22,57 @@ extends Resource
 
 ## 같은 시트는 SpriteFrames를 한 번만 만든다 (적 30마리가 공유).
 static var _cache: Dictionary = {}
+var _loaded: Array[Texture2D] = []
+var _frames := {}
+
+
+## 동작 수 (그림 칸 수).
+func texture_count() -> int:
+	return maxi(textures.size(), texture_paths.size())
+
+
+## 동작 i의 그림. 경로만 있으면 처음 부를 때 읽는다.
+func texture(i: int) -> Texture2D:
+	if i < 0:
+		return null
+	if i < textures.size() and textures[i] != null:
+		return textures[i]
+	if i >= texture_paths.size() or texture_paths[i] == "":
+		return null
+	if _loaded.size() < texture_paths.size():
+		_loaded.resize(texture_paths.size())
+	if _loaded[i] == null:
+		_loaded[i] = load(texture_paths[i]) as Texture2D
+	return _loaded[i]
+
+
+## 한 칸 그림 (build_sprite_frames의 그 칸과 같은 그림·자리). 그 동작 그림만 읽는다 — 3D 영웅의 내닫기 잔상처럼
+## 구운 칸 하나만 쓰는 곳이 시트 전체(영웅은 250MB 안팎)를 올리지 않게.
+func frame_texture(anim: String, dir: int, frame: int) -> AtlasTexture:
+	var i := anim_names.find(anim)
+	if i < 0:
+		return null
+	var key := Vector3i(i, dir, frame)
+	if not _frames.has(key):
+		var at := AtlasTexture.new()
+		at.atlas = texture(i)
+		var cell := cell_size(i)
+		at.region = Rect2(frame * cell, dir * cell, cell, cell)
+		_frames[key] = at
+	return _frames[key]
+
+
+## 읽어 둔 그림·칸을 놓는다 (전장이 바뀔 때 SheetPreload가). 그 칸을 쓰는 적이 남아 있으면 그 적이 다 쓸 때까지 남는다.
+func release() -> void:
+	_loaded.clear()
+	_frames.clear()
+	_cache.erase(resource_path if resource_path != "" else str(get_instance_id()))
+
+
+## 그림을 모두 지금 읽는다 (판 시작 때: 적이 처음 나오는 틀에 읽느라 끊기지 않게).
+func preload_textures() -> void:
+	for i in texture_count():
+		texture(i)
 
 
 func shared_sprite_frames() -> SpriteFrames:
@@ -61,12 +116,13 @@ func tip(anim: String, dir: int, frame: int) -> Vector2:
 	return tips[i][k] if k >= 0 and k < tips[i].size() else Vector2.INF
 
 
-## 동작 i의 칸 크기(px). 보통 frame_size, 칼끝이 잘리는 큰 동작(뛰어넘기)만 더 큰 칸으로 구워 시트 높이로 읽는다
+## 동작 i의 칸 크기(px, 그림 높이로 재므로 그림을 읽는다 — 그림을 그릴 때만 부른다). 보통 frame_size, 칼끝이 잘리는 큰 동작(뛰어넘기)만 더 큰 칸으로 구워 시트 높이로 읽는다
 ## (그림 밀도는 같게 굽는다: 칸만 크고 캐릭터 크기는 그대로).
 func cell_size(i: int) -> int:
-	if i < 0 or i >= textures.size() or textures[i] == null or directions <= 0:
+	var tex := texture(i) if i >= 0 and i < texture_count() else null
+	if tex == null or directions <= 0:
 		return frame_size
-	return maxi(frame_size, textures[i].get_height() / directions)
+	return maxi(frame_size, tex.get_height() / directions)
 
 
 ## "<anim>_<dir>" 이름의 애니메이션들을 가진 SpriteFrames를 만든다.
@@ -82,7 +138,7 @@ func build_sprite_frames() -> SpriteFrames:
 			var cell := cell_size(i)
 			for f in frame_counts[i]:
 				var at := AtlasTexture.new()
-				at.atlas = textures[i]
+				at.atlas = texture(i)
 				at.region = Rect2(f * cell, d * cell, cell, cell)
 				sf.add_frame(name, at)
 	return sf
