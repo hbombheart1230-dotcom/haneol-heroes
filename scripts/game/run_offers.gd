@@ -98,7 +98,7 @@ static func offer_lesson(m: Node, lesson: int = 1, extra: int = 0) -> void:
 
 
 ## 판 시작 (2026-12-04 사용자 "시작할 때 먼저 패를 받으시겠습니까? 몇 장 받을지도 고르게"): 받을 수 있는 패(max_n, 연패 수)가 있으면
-## 물음 한 장 (LessonAsk: '받지 않기'·'1장'…'max_n장'). 고른 수만큼 패 화면, 이어서 다시 하기 덤. 받을 것이 없으면 묻지 않는다.
+## 물음 한 장 (LessonAsk: '받지 않기'·'1장'…'max_n장'). 고른 수만큼만 패 화면 (덤은 main이 물을 때 0). 받을 것이 없으면 묻지 않고 덤만.
 static func ask_lesson(m: Node, max_n: int, extra: int) -> void:
 	if max_n <= 0:
 		offer_lesson(m, 0, extra)

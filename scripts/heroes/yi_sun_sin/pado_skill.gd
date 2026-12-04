@@ -22,6 +22,13 @@ extends SkillDef
 @export var hit_band_k: float = 0.45
 @export var hit_band_gap: float = 16.0
 @export var hit_band_time: float = 0.4
+@export_group("마지막 타 물기둥 (사용자 2026-12-04 숏폼 A)")
+## 연타마다 물결 띠가 이만큼씩 굵어진다 (n번째 타 = 1 + hit_band_grow × n).
+@export var hit_band_grow: float = 0.0
+## 있으면 마지막 타에 물길 끝에서 물기둥 그림이 솟는다 (그림만, 판정 없음) + 흔들림.
+@export var pillar_vfx: SkillVfxData
+@export var pillar_shake: float = 0.0
+@export var pillar_sfx: StringName = &""
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -36,6 +43,18 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var run := PadoRun.new(self, ctx, a, b)
 	run.strike()
 	return run
+
+
+## 마지막 타 물기둥 (pillar_vfx). 반환: 솟았는지 (시험).
+func pillar(ctx: SkillContext, at: Vector2) -> bool:
+	if pillar_vfx == null:
+		return false
+	Feedback.vfx_burst(pillar_vfx, at, Vector2.UP, vfx_level)
+	if pillar_shake > 0.0:
+		ctx.shake(pillar_shake)
+	if pillar_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(pillar_sfx, 0.0)
+	return true
 
 
 ## 연타 진행 상태.
@@ -70,12 +89,14 @@ class PadoRun extends SkillRun:
 			var side := (b - a).orthogonal().normalized() * skill.hit_band_gap * ceilf(n * 0.5) * (1.0 if n % 2 == 0 else -1.0)
 			var tex: Texture2D = skill.vfx_impact.strip if skill.vfx_impact else null
 			if tex:
-				Feedback.vfx_strip(tex, a + side, b + side, skill.width * skill.hit_band_k, skill.hit_band_time, 0.05)
+				Feedback.vfx_strip(tex, a + side, b + side, skill.width * skill.hit_band_k * (1.0 + skill.hit_band_grow * n),
+					skill.hit_band_time, 0.05)
 			else:
 				ctx.fx.add_slash(a + side, b + side, 10.0, 0.18, Color(0.7, 0.95, 1.0))
 		if left <= 0:
 			finished = true
 			ctx.impact(b, b - a)  # 물보라
+			skill.pillar(ctx, b)
 			if skill.end_burst_radius > 0.0:
 				for en in ctx.enemies_in_radius(b, skill.end_burst_radius):
 					ctx.hit(en, skill.end_burst_damage)

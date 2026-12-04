@@ -6,7 +6,7 @@ extends RefCounted
 
 
 ## 맞은 자리 at에서 반경 radius 안 살아 있는 적 중 가까운 순 forks명 (맞은 적 hit·자동 과녁 아닌 적 빼고).
-static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks: int) -> Array[Enemy]:
+static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks: int, min_dist: float = 0.0) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	if tree == null or forks <= 0 or radius <= 0.0:
 		return out
@@ -19,7 +19,7 @@ static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks:
 			continue  # 목책처럼 자동 공격이 고르지 않는 적은 갈래도 안 튄다 (Projectile.splash와 같음; get = 칸 없는 가지에서도 돎)
 		var h := en.get_node_or_null("Health") as Health
 		var d := en.global_position.distance_to(at)
-		if h == null or not h.is_alive() or d > radius:
+		if h == null or not h.is_alive() or d > radius or d <= min_dist:  # min_dist 안 = 둘레 번짐이 이미 맞힘
 			continue
 		cand.append([d, en])
 	cand.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
@@ -29,8 +29,8 @@ static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks:
 
 
 ## 갈래를 차례로 튀긴다 (가까운 적부터, i번째는 gap*(i+1)초 뒤; gap 0이면 바로). 반환: 고른 적 수.
-static func run(tree: SceneTree, hit: Enemy, at: Vector2, d: BasicAttackData, dmg: int, radius: float) -> int:
-	var targets := pick(tree, hit, at, radius, d.ranged_splash_forks)
+static func run(tree: SceneTree, hit: Enemy, at: Vector2, d: BasicAttackData, dmg: int, radius: float, min_dist: float = 0.0) -> int:
+	var targets := pick(tree, hit, at, radius, d.ranged_splash_forks, min_dist)
 	var host: Node = hit.get_parent() if is_instance_valid(hit) and hit.get_parent() else tree.current_scene  # 적 무리 (판 동안 남음)
 	var from := at
 	for i in targets.size():

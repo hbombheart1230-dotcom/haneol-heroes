@@ -58,11 +58,14 @@ func test_tutorial_run_neither_counts_nor_gives() -> void:
 	assert_int(DefeatLesson.cards(YI_K, false, table)).is_equal(1)  # 안내 판 다음 판에 받는다
 
 
-func test_old_save_line_counts_as_one_loss_then_moves_to_the_key() -> void:
+## 예전 저장 줄은 다음 판에 1장만 주고 연패로 잇지 않는다 (사용자 15판 "2번 죽었는데 3장").
+func test_old_save_line_gives_one_card_but_does_not_add_to_the_streak() -> void:
 	GameSettings.lesson_heroes = PackedStringArray(["yi_sun_sin"])  # 예전 저장: 영웅 id만
 	assert_int(DefeatLesson.cards(YI_K, false, table)).is_equal(1)
 	DefeatLesson.record(YI_K, false, false)
-	assert_array(Array(GameSettings.lesson_heroes)).is_equal([YI_K + "=2"])
+	assert_array(Array(GameSettings.lesson_heroes)).is_equal([YI_K + "=1"])
+	DefeatLesson.record(YI_K, false, false)
+	assert_int(DefeatLesson.cards(YI_K, false, table)).is_equal(2)  # 2번 죽으면 2장
 
 
 func test_winning_after_skipping_is_recorded_only() -> void:
@@ -223,27 +226,38 @@ func test_dying_counts_a_loss() -> void:
 	assert_int(DefeatLesson.streak(YI_K)).is_equal(1)
 
 
-## 다시 하기로 시작한 판 (사용자 2026-12-03 "맨 처음부터 고르게 하자"): 가르침 패 뒤 같은 자리에서 replay_picks장을 한 화면씩.
-func test_replay_after_loss_offers_lesson_then_replay_cards_in_turn() -> void:
+## 다시 하기로 시작한 진 판 (사용자 15판 신고 "다시하기 패가 2번 죽었는데 3장"): 물음에서 고른 수 = 받는 장 수, 덤은 안 붙는다.
+func test_replay_after_two_losses_gives_exactly_the_chosen_count() -> void:
+	GameSettings.lesson_heroes = PackedStringArray([YI_K + "=2"])
+	GameSettings.replay_start = true
+	var main := _main()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(GameSettings.replay_start).is_false()  # 한 번만 (다음 판에 남지 않게)
+	assert_int(DefeatLesson.cards(YI_K, false, main.run_config.lesson_cards)).is_equal(2)  # 단추 최대 2장
+	main.lesson_ask.choose(2)
+	await get_tree().process_frame
+	assert_str(main.seal_choice.cards.headline).is_equal(DefeatLesson.HEADLINE)
+	for i in 2:
+		assert_bool(main.is_choosing()).override_failure_message("화면 %d" % i).is_true()
+		assert_int(main.state.kills).is_equal(0)  # 모두 첫 물결 전
+		main.seal_choice.pick(0)
+		await get_tree().process_frame
+	assert_bool(main.is_choosing()).is_false()  # 정확히 2번
+	assert_int(_stacked(main)).is_equal(2)
+	assert_int(main.progress.pending).is_equal(0)  # 경지 적립은 건드리지 않음
+
+
+## 다시 하기로 시작한 진 판에서 '받지 않기': 덤도 없다.
+func test_replay_after_loss_skip_gives_nothing() -> void:
 	GameSettings.lesson_heroes = PackedStringArray([YI_K + "=1"])
 	GameSettings.replay_start = true
 	var main := _main()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var n: int = main.run_config.replay_picks
-	assert_int(n).is_greater_equal(1)
-	assert_bool(GameSettings.replay_start).is_false()  # 한 번만 (다음 판에 남지 않게)
-	main.lesson_ask.choose(1)
+	main.lesson_ask.choose(0)
 	await get_tree().process_frame
-	assert_str(main.seal_choice.cards.headline).is_equal(DefeatLesson.HEADLINE)
-	for i in n + 1:
-		assert_bool(main.is_choosing()).override_failure_message("화면 %d" % i).is_true()
-		assert_int(main.state.kills).is_equal(0)  # 모두 첫 물결 전
-		main.seal_choice.pick(0)
-		await get_tree().process_frame
 	assert_bool(main.is_choosing()).is_false()
-	assert_int(_stacked(main)).is_equal(n + 1)  # 한 장에 한 단계씩
-	assert_int(main.progress.pending).is_equal(0)  # 경지 적립은 건드리지 않음
 
 
 func test_replay_without_loss_offers_only_replay_cards() -> void:

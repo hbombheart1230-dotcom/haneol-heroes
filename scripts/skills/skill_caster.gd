@@ -243,6 +243,11 @@ func cancel_runs() -> void:  # 그만둘 수 있는 기술 진행만 그만둔�
 	runs.cancel()
 
 
+## 기술 밖(평타 3타 먹 웅덩이 등)에서 쓰는 같은 도구.
+func context() -> SkillContext:
+	return _context()
+
+
 func _context() -> SkillContext:
 	var ctx := SkillContext.new()
 	ctx.player = player

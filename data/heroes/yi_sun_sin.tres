@@ -46,6 +46,7 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/yi_sun_sin.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/yi_sun_sin.tres" id="select_aura"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado_pillar.tres" id="vs_pado_pillar"]
 [sub_resource type="Resource" id="Attack_yi"]
 script = ExtResource("2_attack")
 step_in_against_input = -0.3
@@ -131,6 +132,10 @@ vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_pado")
 end_burst_vfx = ExtResource("vs_pado_burst")
+hit_band_grow = 0.35
+pillar_vfx = ExtResource("vs_pado_pillar")
+pillar_shake = 0.2
+pillar_sfx = &"mat_water"
 sfx_layers = Array[StringName]([&"gugak_buk"])
 cast_anim = &"cast_dash"
 range_rings = false

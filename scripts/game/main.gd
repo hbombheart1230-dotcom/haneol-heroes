@@ -161,7 +161,8 @@ func begin_run() -> void:
 	var lesson := DefeatLesson.cards(lesson_key, tutorial_director != null, run_config.lesson_cards if run_config else PackedInt32Array())  # 연패 수만큼 (상한), 첫 물결 전
 	var replay := GameSettings.replay_start and tutorial_director == null  # 다시 하기로 시작: 이어서 패를 더 고른다
 	GameSettings.replay_start = false
-	var extra: int = maxi(run_config.replay_picks, 0) if replay and run_config else 0
+	# 물을 패가 있으면 덤은 없다: 고른 수 = 받는 장 수 (사용자 15판 "2번 죽었는데 3장" — 덤 1장이 따로 붙던 것).
+	var extra: int = maxi(run_config.replay_picks, 0) if replay and run_config and lesson <= 0 else 0
 	if lesson > 0 or extra > 0:
 		_offer_lesson.call_deferred(lesson, extra)  # 장면이 다 선 뒤
 
