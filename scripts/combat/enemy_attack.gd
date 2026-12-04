@@ -89,6 +89,8 @@ var walkup_slam: bool = false
 var slam_leap: bool = false
 ## 이번 예고 동안 다가갈 거리(px): 예고 시간 동안 같은 속도로 걷는다 (EnemySteer.busy).
 var walkup_px: float = 0.0
+## 걷기 시작 때 도착 자리와 영웅 사이 거리 (EnemyWalkup이 굳기 전까지 예고를 이만큼 영웅 앞에 둔다).
+var walkup_stand: float = 0.0
 ## 나온 뒤 첫 예고는 일제 사격 박자를 기다리지 않는다 (EnemyAIData.volley_first_free). 한 번 쓰면 꺼진다.
 var first_shot_free: bool = false
 ## 늦게 치기 (성질 LATE_STRIKE, GrowthCounters가 넣는다): 예고가 다 찬 뒤 이만큼(초) 숨을 고르고 친다. 0 = 바로.
@@ -224,6 +226,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 		var lim := deg_to_rad(data.chain_turn_max_deg)
 		aim_dir = turn_from.rotated(clampf(turn_from.angle_to(aim_dir), -lim, lim))
 	aim_origin += aim_dir * walkup_px  # 걸어 도착할 자리부터 예고가 뜬다
+	walkup_stand = maxf(self_pos.distance_to(player.global_position) - walkup_px, 0.0)
 	_evaded = false
 	_was_inside = contains(player.global_position)
 	return true
@@ -251,6 +254,8 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
 			if is_shoot() or data.kind == EnemyAttackData.Kind.SHOCKWAVE:
 				aim_origin = self_pos
+			if walkup_px > 0.0 and not _holding and ai and _timer > ai.walkup_lock and player and not player.is_dead():
+				EnemyWalkup.track(self, self_pos, player.global_position)  # 걸으며 하는 예고는 굳기 전까지 영웅을 따라간다
 			if not is_shoot():
 				_check_escape(player)
 			_timer -= delta

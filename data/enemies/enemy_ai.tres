@@ -60,6 +60,7 @@ flank_side_min = 0.25
 walkup_level = 0
 walkup_bonus = 70.0
 walkup_slam = false
+walkup_lock = 0.3
 walkup_depth = 30.0
 slam_leap = true
 slam_leap_time = 0.3
