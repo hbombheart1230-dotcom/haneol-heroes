@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_ranged"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
 
 [sub_resource type="Resource" id="El_lunge_follow"]
 script = ExtResource("2_attack")
@@ -61,7 +63,7 @@ trigger_range = 210.0
 windup = 0.85
 radius = 210.0
 angle_degrees = 140.0
-damage = 15
+damage = 19
 cooldown = 1.6
 recovery = 0.35
 bypass_cap = true
@@ -109,6 +111,7 @@ chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 id = &"cc_mantis"
 max_hp = 1500
 xp = 20

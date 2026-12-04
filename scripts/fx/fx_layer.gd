@@ -16,13 +16,24 @@ const STACK_GROW_MAX := 1.6
 const MAX_FX := 256
 
 
-func add_ring(pos: Vector2, radius: float, duration: float, color: Color) -> void:
-	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU})
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 별비처럼 크게 그린 그림을 작게 떨어뜨려도 매끈 (밉맵 없는 그림은 그대로)
+
+
+## countdown: 사는 내내 천천히 퍼진다 (떨어질 때까지 남은 시간을 보여 주는 예고 고리, 세종 유성). 아니면 fx_ring_grow초에 다 퍼짐.
+func add_ring(pos: Vector2, radius: float, duration: float, color: Color, countdown: bool = false) -> void:
+	_fx.append({"kind": "ring", "pos": pos, "r": radius, "t": 0.0, "dur": duration, "color": color, "seed": VfxRng.f() * TAU,
+		"countdown": countdown})
 
 
 func add_slash(from: Vector2, to: Vector2, width: float, duration: float, color: Color) -> void:
 	_make_room()
 	_fx.append({"kind": "slash", "a": from, "b": to, "w": width, "t": 0.0, "dur": duration, "color": color})
+
+
+## 지금 그리고 있는 기록 수 (FrameLog).
+func record_count() -> int:
+	return _fx.size()
 
 
 ## 상한이 찼으면 가장 오래된 기록을 뺀다 (막 생긴 무너짐 붓 획·글이 부하 때 안 보이지 않게).
@@ -38,7 +49,7 @@ func add_spark(pos: Vector2, color: Color = Color(1, 1, 1)) -> void:
 ## 꺾인 번개 줄기 a→b: 마디마다 옆으로 흔든 점을 한 번만 만들어 두고 (그릴 때 배열을 만들지 않음),
 ## 넓고 옅은 빛 + 가는 흰 심지로 그린다.
 func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: Color, segments: int = 6,
-		jitter: float = 26.0) -> void:
+		jitter: float = 26.0, alpha: float = 1.0) -> void:
 	var pts := PackedVector2Array()
 	var n := maxi(segments, 1)
 	var side := (to - from).orthogonal().normalized()
@@ -46,7 +57,7 @@ func add_bolt(from: Vector2, to: Vector2, width: float, duration: float, color: 
 		var k := float(i) / n
 		var off := 0.0 if i == 0 or i == n else VfxRng.range_f(-jitter, jitter)
 		pts.append(from.lerp(to, k) + side * off)
-	_fx.append({"kind": "bolt", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color})
+	_fx.append({"kind": "bolt", "pts": pts, "w": width, "t": 0.0, "dur": duration, "color": color, "a": alpha})
 
 
 ## 굽은 띠 (내닫기 물결 등): 넓고 옅은 빛 + 몸 + 밝은 물마루 선. 바래며 가늘어진다.
@@ -57,11 +68,13 @@ func add_ribbon(pts: PackedVector2Array, width: float, duration: float, color: C
 
 ## 하늘에서 떨어지는 그림 (유성): from → to를 duration초 동안 점점 빠르게. angle_deg = 그림이 원래 날아가는 방향.
 ## 반환: 넣은 기록 (drop으로 지울 수 있다, tex가 없으면 빈 사전).
-func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size: float, angle_deg: float = 0.0) -> Dictionary:
+## size = 그림의 긴 변 (가로세로 비율 그대로). color = 물들임 (흰 그림 + 금빛 = 금빛 별).
+func add_fall(tex: Texture2D, from: Vector2, to: Vector2, duration: float, size: float, angle_deg: float = 0.0,
+		color: Color = Color.WHITE) -> Dictionary:
 	if tex == null:
 		return {}
 	var rec := {"kind": "fall", "tex": tex, "a": from, "b": to, "t": 0.0, "dur": maxf(duration, 0.01), "size": size,
-		"rot": (to - from).angle() - deg_to_rad(angle_deg), "color": Color.WHITE}
+		"rot": (to - from).angle() - deg_to_rad(angle_deg), "color": color}
 	_fx.append(rec)
 	return rec
 
@@ -83,7 +96,7 @@ func add_number(pos: Vector2, amount: int, style: int = 0) -> void:
 	var col := d.number_color_heavy if style == 2 else (d.number_color_big if style == 1 else d.number_color)
 	var size := d.number_size_heavy if style == 2 else (d.number_size_big if style == 1 else d.number_size)
 	_fx.append({"kind": "number", "pos": pos + Vector2(VfxRng.range_f(-10, 10), 0), "text": str(amount), "size": size,
-		"t": 0.0, "dur": d.number_time, "color": col})
+		"t": 0.0, "rt": 0.0, "dur": d.number_time, "color": col})
 
 
 ## 같은 열쇠의 숫자에 더한다 (살아 있으면). 반환: 더했으면 true.
@@ -120,13 +133,13 @@ func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mul
 
 
 ## 붓 그림 하나를 가운데 맞춰 돌려 그린다. 그림이 없으면 false (코드 그림으로 대신).
-func _tex_draw(tex: Texture2D, pos: Vector2, size: float, rot: float, col: Color) -> bool:
+func _tex_draw(tex: Texture2D, pos: Vector2, size: float, rot: float, col: Color, outline_scale: float = -1.0) -> bool:
 	if tex == null:
 		return false
 	draw_set_transform(pos, rot, Vector2.ONE)
 	var feel := Feedback.feel_data()
 	if feel.fx_ink_outline > 0.0:  # 먹 외곽선: 같은 그림을 조금 크게 먹색으로 먼저 (밝은 바닥에서 테두리)
-		var o := size * feel.fx_ink_outline_scale
+		var o := size * (outline_scale if outline_scale > 0.0 else feel.fx_ink_outline_scale)
 		draw_texture_rect(tex, Rect2(-o * 0.5, -o * 0.5, o, o), false, Color(Ink.INK, col.a * feel.fx_ink_outline))
 	draw_texture_rect(tex, Rect2(-size * 0.5, -size * 0.5, size, size), false, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -154,68 +167,131 @@ func _process(delta: float) -> void:
 	for i in range(_fx.size() - 1, -1, -1):  # 거꾸로 돌며 제자리에서 지우기
 		var f: Dictionary = _fx[i]
 		f["t"] = float(f["t"]) + delta
+		if f.has("rt"):
+			f["rt"] = float(f["rt"]) + delta
 		if float(f["t"]) >= float(f["dur"]):
 			_fx.remove_at(i)
 	_shown = true
-	queue_redraw()
+	# 다 떠올라 머무는 숫자만 남았으면(옅어지기만) 초당 20번, 수가 바뀌면 바로 (2026-12-03 한가한 틀)
+	if not _only_resting_numbers() or _pace.due(delta, _fx.size()):
+		queue_redraw()
+
+
+var _pace := RedrawPace.new()
+
+
+func _only_resting_numbers() -> bool:
+	var rise := Feedback.feel_data().impact_data().number_rise_time
+	if rise <= 0.0:
+		return false  # 떠오름이 판 내내면 늘 움직인다
+	for f in _fx:
+		if f["kind"] != "number" or not f.has("rt") or float(f["rt"]) < rise or float(f["t"]) < 0.1:
+			return false  # 0.1: 쌓일 때 톡 튀는 동안
+	return true
+
+
+## 겹: 모양(고리·획·띠·낙하·번개)은 만든 차례 그대로 (밑칠 → 위 그림: 내닫기 먹 밑칠, 별자리 점) → 타격 튐 → 숫자·글자.
+## 튐과 숫자는 따로 모아야 그리기 호출이 묶인다 (번갈면 하나마다 호출). 숫자는 테두리를 모두 그린 뒤 글씨.
+## 떨어지는 그림(별비)도 따로 한 겹 (같은 그림끼리 묶임, 성좌진 별비 2026-12-03). 고리도 모양 겹 맨 뒤에 따로 (별자리처럼 획·획·고리가 번갈면 그림이 바뀔 때마다 호출: 성좌진 +6, 2026-12-03 cover_probe).
+static func layer_of(kind: String) -> int:
+	if kind == "number":
+		return 4
+	if kind == "spark":
+		return 3
+	if kind == "ring":
+		return 2
+	return 1 if kind == "fall" else 0
 
 
 func _draw() -> void:
+	for layer in 4:
+		for f in _fx:
+			if layer_of(f["kind"]) == layer:
+				_draw_record(f)
+	if not numbers_hidden:
+		for outline in [true, false]:
+			for f in _fx:
+				if f["kind"] == "number":
+					_draw_number(f, outline)
+
+
+func _draw_number(f: Dictionary, outline: bool) -> void:
+	var im := Feedback.feel_data().impact_data()
+	var k := float(f["t"]) / float(f["dur"])
+	var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * rise_k(f, im) - 30.0)
+	var fs := int(f["size"])
+	var scaled := f.has("key")  # 쌓이는 숫자: 타마다 커지고, 막 더해진 순간 톡 튄다 (늘려 그림)
+	if scaled:
+		var grow := minf(1.0 + STACK_GROW * (int(f.get("hits", 1)) - 1), STACK_GROW_MAX)
+		grow *= 1.0 + 0.25 * maxf(1.0 - float(f["t"]) / 0.1, 0.0)
+		draw_set_transform(np + Vector2(80, 0), 0.0, Vector2.ONE * grow)
+		np = Vector2(-80, 0)
+	if outline:  # 종이색 테두리 + 먹·인장색 글씨, 떠오르며 흐려짐
+		draw_string_outline(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, 160, fs,
+			im.number_outline, Color(im.number_outline_color, 1.0 - k))
+	else:
+		draw_string(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color(f["color"] as Color, 1.0 - k))
+	if scaled:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 숫자 떠오름 0~1: number_rise_time이 있으면 그 초 안에 빨리(감속) 올라 머문다 (쌓여도 다시 내려오지 않음, rt는 안 되돌림).
+static func rise_k(f: Dictionary, im: ImpactFeelData) -> float:
+	if im.number_rise_time <= 0.0 or not f.has("rt"):
+		return float(f["t"]) / float(f["dur"])
+	var x := clampf(float(f["rt"]) / im.number_rise_time, 0.0, 1.0)
+	return 1.0 - (1.0 - x) * (1.0 - x)
+
+
+func _draw_record(f: Dictionary) -> void:
 	var feel := Feedback.feel_data()
-	for f in _fx:
-		if numbers_hidden and f["kind"] == "number":
-			continue
-		var k := float(f["t"]) / float(f["dur"])
-		var c: Color = f["color"]
-		match f["kind"]:
-			"ring":  # 범위·예고: 붓으로 그린 고리 그림을 기술 색으로 (그림이 없으면 먹선)
-				var r := float(f["r"]) * (0.35 + 0.65 * k)
-				if not _tex_draw(feel.ring_art, f["pos"], r * 2.3, float(f.get("seed", 0.0)) + k, Color(c, 1.0 - k)):
-					Ink.ring(self, f["pos"], r, 16.0 * (1.0 - k) + 3.0, Color(c.darkened(0.35), (1.0 - k) * 0.85))
-			"slash":  # 붓 획 검기
-				var a2: Vector2 = f["a"]
-				var d2: Vector2 = (f["b"] as Vector2) - a2
-				var w2 := float(f["w"]) * (1.0 - k * 0.6) * 2.4
-				if feel.stroke_art:
-					draw_set_transform(a2, d2.angle(), Vector2.ONE)
-					draw_texture_rect(feel.stroke_art, Rect2(0.0, -w2 * 0.5, d2.length(), w2), false, Color(c, 1.0 - k))
-					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-				else:
-					Ink.stroke(self, a2, f["b"], float(f["w"]) * (1.0 - k * 0.6), Color(c.darkened(0.3), 1.0 - k))
-			"fall":  # 떨어지는 유성: 가속하며 내려온다
-				var tex: Texture2D = f["tex"]
-				var p: Vector2 = (f["a"] as Vector2).lerp(f["b"], k * k)
-				var s := float(f["size"])
+	var k := float(f["t"]) / float(f["dur"])
+	var c: Color = f["color"]
+	match f["kind"]:
+		"ring":  # 범위·예고: 붓으로 그린 고리 그림을 기술 색으로 (그림이 없으면 먹선)
+			var gk := k if feel.fx_ring_grow <= 0.0 or f.get("countdown", false) else 1.0 - pow(1.0 - clampf(float(f["t"]) / feel.fx_ring_grow, 0.0, 1.0), 2.0)
+			var r := float(f["r"]) * (0.35 + 0.65 * gk)  # 처음 fx_ring_grow초에 다 퍼지고 그 자리에서 옅어짐
+			var art := feel.fx_ring_art if feel.fx_ring_art else feel.ring_art
+			if not _tex_draw(art, f["pos"], r * feel.fx_ring_size, float(f.get("seed", 0.0)) + k, Color(c, 1.0 - k),
+					feel.fx_ring_outline_scale if feel.fx_ring_art else -1.0):
+				Ink.ring(self, f["pos"], r, 16.0 * (1.0 - k) + 3.0, Color(c.darkened(0.35), (1.0 - k) * 0.85))
+		"slash":  # 붓 획 검기
+			var a2: Vector2 = f["a"]
+			var d2: Vector2 = (f["b"] as Vector2) - a2
+			var w2 := float(f["w"]) * (1.0 - k * 0.6) * 2.4
+			if feel.stroke_art:
+				draw_set_transform(a2, d2.angle(), Vector2.ONE)
+				draw_texture_rect(feel.stroke_art, Rect2(0.0, -w2 * 0.5, d2.length(), w2), false, Color(c, 1.0 - k))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			else:
+				Ink.stroke(self, a2, f["b"], float(f["w"]) * (1.0 - k * 0.6), Color(c.darkened(0.3), 1.0 - k))
+		"fall":  # 떨어지는 유성: 가속하며 내려온다
+			var tex: Texture2D = f["tex"]
+			var p: Vector2 = (f["a"] as Vector2).lerp(f["b"], k * k)
+			var s := float(f["size"]) / maxf(maxf(tex.get_width(), tex.get_height()), 1.0)
+			var sz := Vector2(tex.get_width(), tex.get_height()) * s
+			if absf(float(f["rot"])) < 0.001:  # 수직 별비: 변환 없이 (변환 명령이 끼면 묶음이 끊긴다, 성좌진 별비 +10)
+				draw_texture_rect(tex, Rect2(p - sz * 0.5, sz), false, f["color"])
+			else:
 				draw_set_transform(p, float(f["rot"]), Vector2.ONE)
-				draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false)
+				draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false, f["color"])
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			"bolt":  # 꺾인 번개: 넓은 빛 + 흰 심지
-				var pts: PackedVector2Array = f["pts"]
-				var st := Feedback.feel_data()
-				var w := float(f["w"]) * (1.0 - k * st.bolt_thin)
-				draw_polyline(pts, Color(c, (1.0 - k) * st.bolt_glow_alpha), w * st.bolt_glow_width)
-				draw_polyline(pts, Color(c, 1.0 - k), w * st.bolt_body_width)
-				draw_polyline(pts, Color(1, 1, 1, 1.0 - k), w * st.bolt_core_width)
-			"ribbon":  # 굽은 띠: 빛 · 몸 · 물마루
-				var rp: PackedVector2Array = f["pts"]
-				var rw := float(f["w"]) * (1.0 - k * 0.5)
-				draw_polyline(rp, Color(c, c.a * (1.0 - k) * 0.35), rw, true)
-				draw_polyline(rp, Color(c, c.a * (1.0 - k)), rw * 0.4, true)
-				draw_polyline(rp, Color(c.lightened(0.6), c.a * (1.0 - k)), maxf(rw * 0.1, 1.5), true)
-			"number":  # 피해 숫자·글자: 종이색 테두리 + 먹·인장색 글씨, 떠오르며 흐려짐
-				var im := feel.impact_data()
-				var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * k - 30.0)
-				var fs := int(f["size"])
-				if f.has("key"):  # 쌓이는 숫자: 타마다 커지고, 막 더해진 순간 톡 튄다 (늘려 그림)
-					var grow := minf(1.0 + STACK_GROW * (int(f.get("hits", 1)) - 1), STACK_GROW_MAX)
-					grow *= 1.0 + 0.25 * maxf(1.0 - float(f["t"]) / 0.1, 0.0)
-					draw_set_transform(np + Vector2(80, 0), 0.0, Vector2.ONE * grow)
-					np = Vector2(-80, 0)
-				draw_string_outline(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, 160, fs,
-					im.number_outline, Color(im.number_outline_color, 1.0 - k))
-				draw_string(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color(c, 1.0 - k))
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			"spark":  # 타격 튐: 물보라 붓 그림
-				var p3: Vector2 = f["pos"]
-				if not _tex_draw(feel.splat_art, p3, 36.0 + 30.0 * k, float(f.get("seed", 0.0)), Color(c, (1.0 - k) * 0.9)):
-					Ink.splash(self, p3, 10.0 + 14.0 * k, Color(Ink.INK, (1.0 - k) * 0.8), float(f.get("seed", 0.0)))
+		"bolt":  # 꺾인 번개: 넓은 빛 + 흰 심지
+			var pts: PackedVector2Array = f["pts"]
+			var st := Feedback.feel_data()
+			var w := float(f["w"]) * (1.0 - k * st.bolt_thin)
+			var ba := (1.0 - k) * float(f["a"])  # a = 기술 모습 단계가 흐리게 한 몫 (보통 1)
+			# 붓 그림 마디 (꺾은선 없음): 번진 빛 · 거친 붓 몸 · 흰 붓 심
+			InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_glow_width * 1.6, Color(c, ba * st.bolt_glow_alpha))
+			InkPaint.path(self, InkPaint.EDGE, pts, w * st.bolt_body_width * 2.2, Color(c, ba))
+			InkPaint.path(self, InkPaint.STREAK, pts, w * st.bolt_core_width * 2.4, Color(1, 1, 1, ba))
+		"ribbon":  # 굽은 띠: 빛 · 몸 · 물마루
+			var rp: PackedVector2Array = f["pts"]
+			var rw := float(f["w"]) * (1.0 - k * 0.5)
+			InkPaint.path(self, InkPaint.STREAK, rp, rw * 1.6, Color(c, c.a * (1.0 - k) * 0.35))  # 붓 그림 마디 (꺾은선 없음)
+			InkPaint.path(self, InkPaint.EDGE, rp, rw * 0.8, Color(c, c.a * (1.0 - k)))
+			InkPaint.path(self, InkPaint.STREAK, rp, maxf(rw * 0.25, 4.0), Color(c.lightened(0.6), c.a * (1.0 - k)))
+		"spark":  # 타격 튐: 물보라 붓 그림
+			var p3: Vector2 = f["pos"]
+			if not _tex_draw(feel.splat_art, p3, 36.0 + 30.0 * k, float(f.get("seed", 0.0)), Color(c, (1.0 - k) * 0.9)):
+				Ink.splash(self, p3, 10.0 + 14.0 * k, Color(Ink.INK, (1.0 - k) * 0.8), float(f.get("seed", 0.0)))

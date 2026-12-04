@@ -46,7 +46,7 @@ func _on_level_up(level: int) -> void:
 	b.set_level_vfx(r.vfx_bonus(level))
 	if r.top_stage_level > 0 and level >= r.top_stage_level:
 		SkillGrowthData.top_open = true  # 판 안 경지 15부터 맨 위 단계 (판 시작에 GrowthApply가 다시 정한다)
-	_heal(main.player as Player, r.level_heal)
+	_heal(MetaRef.valid(main.player) as Player, r.level_heal)
 	if Feedback.instance:
 		Feedback.instance.play(&"magic")
 		Feedback.instance.haptic(40, 0.6)
@@ -59,7 +59,8 @@ func plan_break(last: bool) -> int:
 	if r == null:
 		gains = []
 		return 1
-	var guard := (main.player as Node).get_node_or_null(PlayerGuard.NODE_NAME) as PlayerGuard if main.player else null
+	var hero := MetaRef.valid(main.player) as Node
+	var guard := hero.get_node_or_null(PlayerGuard.NODE_NAME) as PlayerGuard if hero else null
 	if guard:
 		guard.refill()  # 막기: 숨 고르기마다 다시 찬다
 	gains = r.plan(main.progress.pending, last)
@@ -82,7 +83,17 @@ func consume() -> void:
 static func _heal(p: Player, ratio: float) -> void:
 	if p == null or p.health == null or ratio <= 0.0 or p.is_dead():
 		return
-	var n := maxi(roundi(p.health.max * ratio), 1)
+	heal_by(p, maxi(roundi(p.health.max * ratio), 1), true)
+
+
+## 영웅 회복 공통 (경지 오름·사임당 매화): Health.heal을 거쳐 (회복 신호·셈이 함께) 초록 숫자로 보인다.
+## always_show = false면 실제로 채운 것이 있을 때만 숫자 (가득 찬 채 자주 쓰는 회복). 반환: 실제로 채운 양.
+static func heal_by(p: Player, n: int, always_show: bool = false) -> int:
+	if p == null or p.health == null or n <= 0 or p.is_dead():
+		return 0
+	var before := p.health.current
 	p.health.heal(n)
-	if Feedback.instance and Feedback.instance.fx:
-		Feedback.instance.fx.add_label(p.global_position + Vector2(0, -90), "+%d" % n, Color(0.45, 0.9, 0.5))
+	var got := p.health.current - before
+	if (always_show or got > 0) and Feedback.instance and Feedback.instance.fx:
+		Feedback.instance.fx.add_label(p.global_position + Vector2(0, -90), "+%d" % (n if always_show else got), Color(0.45, 0.9, 0.5))
+	return got

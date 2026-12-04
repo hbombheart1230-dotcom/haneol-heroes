@@ -91,6 +91,15 @@ extends Resource
 @export var throw_face_time: float = 0.0
 ## 그동안 걷기 속도 배율 (1 = 그대로).
 @export var throw_move_mult: float = 1.0
+@export_group("적 보기 (모든 영웅, FaceTarget)")
+## 근접 한 타마다 몸을 휘두르는 쪽(겨눈 적)으로 두는 시간 (초, 0이면 끔 = 몸은 걷는 쪽). 2026-12-02 사용자 "세종처럼 몹을 보게".
+@export var strike_face_time: float = 0.0
+## 기술을 쓴 뒤 몸을 겨눈 쪽(모으기)·가장 가까운 적 쪽으로 두는 시간 (초, 0이면 끔).
+@export var skill_face_time: float = 0.0
+## 기술 뒤 몸을 돌릴 적을 찾는 거리 (px).
+@export var face_range: float = 420.0
+## 그림이 돌아가는 빠르기 (도/초, 0이면 바로). 걷는 쪽과 치는 쪽이 다를 때 홱홱 돌지 않게. 내닫기 중엔 바로.
+@export var face_turn_speed: float = 0.0
 ## 걷는 중에도 던지는 동작을 그린다 (끄면 예전처럼 서 있을 때만).
 @export var throw_while_moving: bool = false
 @export var ranged_damage: int = 10
@@ -100,6 +109,11 @@ extends Resource
 @export var ranged_to_edge: bool = true
 ## 원거리 적중 시 넉백 (근접의 절반 정도).
 @export var ranged_knockback: float = 0.0
+## 원거리 탄 번짐 (세종, 사용자 시험판 12 "기본 공격에 스플레시"): 맞은 적 둘레 이 반경(px, 적 중심까지) 안 다른 적에게
+## 탄 피해 × ranged_splash_mult. 0이면 없음. 성장은 반경으로 (강화 패 "번지는 글자"). 그림은 ranged_splash_vfx (붓 별빛).
+@export var ranged_splash_radius: float = 0.0
+@export var ranged_splash_mult: float = 0.5
+@export var ranged_splash_vfx: SkillVfxData
 ## 비어 있지 않으면 원거리 투사체를 이 글자들로 차례로 그린다 (세종 문자탄).
 @export var ranged_glyphs: String = ""
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Rain"]
+script = ExtResource("2_m")
+shape = 0
+place = 0
+count = 2
+spread = 175.0
+radius = 75.0
+
+[resource]
+script = ExtResource("1_t")
+id = &"manchuria_slam_rain"
+kind = 11
+label = "내려치기 화살 비"
+min_level = 2
+normal_from_wave = 3
+marks = SubResource("Rain")
+marks_kind = 0

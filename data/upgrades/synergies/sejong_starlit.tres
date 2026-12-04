@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_mark.gd" id="2_mark"]
 
 ; 별빛 글자: star_more + jeong_wide (docs/research/enemy_traits_and_card_pairs.md 2절, 안 가).
+; 표식 색은 푸른빛 흰색: 성좌진 별(금빛)·경복궁 갈색 바닥과 같은 노란빛이면 묻혔다 (시험판 13 사용자 "경복궁에서 짝패가 안 보였다").
 [sub_resource type="Resource" id="Mark_pair"]
 script = ExtResource("2_mark")
 mark_skill = &"constellation"
@@ -13,12 +14,18 @@ mark_label = "별빛"
 bonus_skill = &"jeongeum"
 bonus_mult = 1.5
 bonus_label = "별빛 글자"
-color = Color(1, 0.92, 0.6, 1)
+color = Color(0.8, 0.9, 1, 1)
 ring_radius = 46.0
+show_drips = true
+show_splash = true
+glow_button = true
+drip_color = Color(0.92, 0.96, 1, 0.95)
+splash_color = Color(0.92, 0.96, 1, 1)
+glow_color = Color(0.85, 0.92, 1, 0.9)
 
 [resource]
 script = ExtResource("1_def")
-min_level = 1
+min_level = 0
 id = &"sj_starlit"
 title = "별빛 글자"
 description = "성좌진 별빛에 닿은 적은 3초간 별빛을 띤다.

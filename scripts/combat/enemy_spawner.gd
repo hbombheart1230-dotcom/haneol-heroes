@@ -204,7 +204,8 @@ func _on_killed(en: Enemy) -> void:
 	enemy_killed.emit(en)
 	BossCalls.on_killed(en, self)  # 중간 우두머리 셋 가운데 쓰러지면 대형을 부른다
 	# 분열 변종: 작은 적으로 갈라진다 (변종은 물려받지 않음). 판이 끝났으면(플레이어 사망) 갈라지지 않는다.
-	var over := not active or (target is Player and (target as Player).is_dead())
+	var hero := MetaRef.valid(target) as Player
+	var over := not active or (hero != null and hero.is_dead())
 	if en.affix and en.affix.split_count > 0 and not over:
 		var af := en.affix
 		for i in af.split_count:
@@ -214,7 +215,8 @@ func _on_killed(en: Enemy) -> void:
 
 ## 분열 조각 (한 프레임 뒤). 그사이 판이 끝났으면 만들지 않는다.
 func _split_later(d: EnemyData, at: Vector2, af: EliteAffixData) -> void:
-	if not active or (target is Player and (target as Player).is_dead()):
+	var hero := MetaRef.valid(target) as Player
+	if not active or (hero != null and hero.is_dead()):
 		return
 	spawn_at(d, at, func(s: Enemy) -> void:
 		s.hp_mult = af.split_hp_mult

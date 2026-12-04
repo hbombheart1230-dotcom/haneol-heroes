@@ -8,7 +8,7 @@ const WET := preload("res://data/upgrades/synergies/yi_sun_sin_wet.tres")
 
 
 func before_test() -> void:
-	SynergyState.level = 1  # 짝패는 어려움부터 (SynergyDef.min_level)
+	SynergyState.level = 1  # 어려움 판으로 (짝패는 SynergyDef.min_level부터, 지금 데이터는 보통부터)
 
 
 func after_test() -> void:
@@ -16,6 +16,7 @@ func after_test() -> void:
 	SynergyState.level = 0
 	SkillHitStop.reset()
 	GameTime.reset()
+	EnemyAttack.clock = Callable()
 
 
 func _pick(id: StringName) -> UpgradeDef:
@@ -90,3 +91,22 @@ func test_no_bonus_without_synergy() -> void:
 	_dealt(en, &"pado", 10)
 	assert_bool(WET.effect.marked(en)).is_false()
 	assert_int(_dealt(en, &"haeil", 40)).is_equal(plain)
+
+
+## 짝패 시계는 적 공격 시계를 따른다 (시뮬·자동 조작은 판 시각, 게임은 실제 시각): 표식 4초는 판 시각으로 4초 (sim_parity_12-03 #1).
+func test_mark_clock_follows_game_clock() -> void:
+	var t := [100.0]
+	EnemyAttack.clock = func() -> float: return t[0]
+	assert_float(SynergyMark.now()).is_equal(100.0)
+	var e := auto_free(ENEMY_SCENE.instantiate()) as Enemy
+	var mark := SynergyMark.new()
+	mark.mark_tag = &"clock_test"
+	mark.mark_time = 4.0
+	e.set_meta(mark._key(), SynergyMark.now() + mark.mark_time)
+	assert_bool(mark.marked(e)).is_true()
+	t[0] = 103.9
+	assert_bool(mark.marked(e)).is_true()
+	t[0] = 104.1
+	assert_bool(mark.marked(e)).override_failure_message("판 시각 4초가 지나면 표식이 꺼진다").is_false()
+	EnemyAttack.clock = Callable()
+	assert_float(absf(SynergyMark.now() - Time.get_ticks_msec() / 1000.0)).is_less(0.05)  # 게임: 실제 시각 그대로

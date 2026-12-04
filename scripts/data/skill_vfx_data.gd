@@ -93,6 +93,8 @@ func has_bolt() -> bool:
 @export var max_size_mult: float = 1.4
 ## 켜면 위 단계 값 대신 성장 단계(SkillGrowthData: 기본은 작게, 큰 강화는 크고 화려하게)를 쓴다.
 @export var growth: bool = false
+## 모습 3·4단계에서 둘레에 얹는 그림 (영웅마다 안 가·나, SkillStageLook.pick으로 고름 — 비우거나 OFF면 지금 그대로).
+@export var stage_look: SkillStageLook
 
 
 func _growth() -> SkillGrowthData:
@@ -208,6 +210,8 @@ enum PieceMode { RADIAL, SCROLL }
 @export var flicker: float = 0.0
 ## 사라지는 동안 가운데가 감겨 드는 각도(라디안, 소용돌이 흐름). 0이면 없음. 최대 4.
 @export var twist: float = 0.0
+## 영웅 색 띠 (그라데이션 맵 + 겹). 비우면 지금 그대로 (적·무대 그림).
+@export var ramp: VfxRamp
 
 @export_group("연출 · 판정 크기 맞춤")
 ## true면 기술이 판정 반경을 알려 줄 때 그림 지름을 판정에 맞춘다 (강화로 판정이 커지면 그림도). 강화 단계의 크기 배율은 쓰지 않는다.
@@ -246,6 +250,8 @@ enum PieceMode { RADIAL, SCROLL }
 @export var ground_art: Texture2D
 ## 흩어지는 조각 (물보라 덩어리·돌 조각·꽃잎…). 여러 장이면 번갈아. 비면 shape 모양 입자.
 @export var part_art: Array[Texture2D] = []
+## 켜면 조각 그림을 color로 물들인다 (흰 붓 그림 한 장을 전장마다 다른 색 먼지로, 걸음 먼지). 끄면 그림 색 그대로.
+@export var part_tint: bool = false
 
 
 ## 판정 반경(px)에 맞춘 그림 지름.
@@ -253,9 +259,9 @@ func fitted_size(radius: float) -> float:
 	return 2.0 * radius / maxf(art_fill, 0.1)
 
 
-## 정점 색: r = 밝기, g = 일렁임, b = 감김/4, a = 남은 수명 (shaders/ink_decal.gdshader).
+## 정점 색: r = 밝기, g = 일렁임(+색 띠 켬), b = 감김(+색 띠 줄), a = 남은 수명 (VfxRamp.pack, shaders/ink_decal.gdshader).
 func ink_color(bright: float, life: float) -> Color:
-	return Color(bright, clampf(flicker, 0.0, 1.0), clampf(twist / 4.0, 0.0, 1.0), life)
+	return VfxRamp.pack(bright, flicker, twist, life, ramp)
 
 
 ## t초 때 그릴 그림 (시트가 있으면 그 장, 없으면 decal).

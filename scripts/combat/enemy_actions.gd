@@ -5,13 +5,18 @@ extends RefCounted
 
 static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	var d := e.attack.data
+	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
+	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
-		var extra := d.miss_overshoot if r != EnemyAttack.Result.HIT else 0.0
+		var extra := (d.miss_overshoot if r != EnemyAttack.Result.HIT else 0.0) + d.slide_px  # 끝에서 늘 미끄러짐 (경복궁 추장)
 		var end := e.attack.charge_end() + e.attack.aim_dir * extra
-		e._charge_to(charge_stop(e, end) if e.data and e.data.boss_feel else end)
+		var stop := charge_stop(e, end) if e.data and e.data.boss_feel else end
+		e.attack.last_charge_clipped = stop.distance_to(end) > 1.0  # 벽에 막혔으면 이어 달리는 돌진은 꺾임 제한 없이 다시 겨눈다
+		e._charge_to(stop, d.charge_time)
+		BossBinds.raise_walls(e, d)  # 경복궁 막아 두기: 지나간 길 양옆 목책
 	if d.spawn_on_strike:
 		plant(e, d)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
@@ -20,16 +25,25 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if BossMark.marks_for(e):  # 함께 터질 표시 (화약 단지·불배·화살 비·빠질 길 막기): 이 공격이 칠 때 같이
 		BossMark.fire(e)
 	if d.patch and e.get_parent():
-		GroundPatch.lay(e.get_parent(), d.patch, e.attack.target_point, e.target as Player, e)
-	if r == EnemyAttack.Result.HIT and e.target is Player:
-		control(e, d, e.target as Player)
+		GroundPatch.lay(e.get_parent(), d.patch, BossBinds.patch_point(e, d), MetaRef.valid(e.target) as Player, e)  # 초충도 늪은 입 앞
+	if r == EnemyAttack.Result.HIT and MetaRef.valid(e.target) is Player:
+		control(e, d, MetaRef.valid(e.target) as Player)
 
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
 static func on_windup(e: Enemy) -> void:
-	play_sfx(e.attack.data, true)  # 예고 소리 (E1)
+	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
+	if own != &"" and Feedback.instance:
+		Feedback.instance.play(own, 0.06)
+	else:
+		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
+	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
+	BossBinds.tell(e)  # 경복궁 막아 두기: 벽 설 자리 먹 그림자
+	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
+	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
+		e.data.voice.say(e, &"windup")
 
 
 ## 맞은 영웅 제어: 당기기(PULL)·밀치기(push_distance). 버팀(CcGuard) 중 다른 적이면 안 걸린다.
@@ -40,7 +54,8 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		var dist := minf(d.pull_distance, maxf(to_me.length() - e.body_radius - p.body_radius, 0.0))
 		p.apply_control(e, dir * dist, d.pull_time)
 	elif d.push_distance > 0.0:
-		p.apply_control(e, -dir * d.push_distance, d.pull_time)
+		if p.apply_control(e, -dir * d.push_distance, d.pull_time):
+			BossBinds.wall_slam(e, d, p)  # 만주 밀어내기: 벽에 꽝 → 묶임
 	if d.root_time > 0.0:  # 쇠사슬 올가미: 걷기만 멈춤, 내닫기로 풀림
 		p.cc_guard.root(e, d.root_time, Feedback.feel_data().cc_guard_time)
 
@@ -102,7 +117,7 @@ static func fire_arrow(e: Enemy) -> void:
 	var tip := EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var a := EnemyArrow.new()
 	a.direction = e.attack.aim_dir
-	a.setup(e.target as Player, tip, d)
+	a.setup(MetaRef.valid(e.target) as Player, tip, d)
 	a.shooter = e
 	a.volley_key = VolleyBeat.key_for(e)
 	a.visual_scale = e.data.shot_scale if e.data else 1.0

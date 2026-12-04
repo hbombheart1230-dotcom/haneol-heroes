@@ -9,6 +9,10 @@ extends RefCounted
 ## 가까운 것부터 SummonCritter.shake_max마리까지 더 지운다 — 몸에 붙어 무는 풀벌레는 영웅을 겨눈 범위에 잘 안 들어서.
 ## 한 방 몫(swat)과 따로 센다. 사라질 때 먹물 튀김 (SummonCritter.swatted).
 
+## 공격과 상관없는 몸 털기 (사용자 2026-12-01 "못 털어 낸다"): 우두머리급 몸 둘레에 풀벌레가 shake_every초 넘게 붙어 있으면 털기.
+## 적 instance id → 지난 털기(또는 처음 붙은) 시각 (EnemyAttack.now_sec).
+static var _last_shake: Dictionary = {}
+
 ## 적 instance id(+털기 표시) → [그 한 방의 표지(게임은 물리 프레임, 시뮬은 시계 밀리초), 그 한 방에 지운 수].
 static var _spent: Dictionary = {}
 ## 지운 풀벌레 수 합 (보고용, 시뮬·탐침).
@@ -18,6 +22,7 @@ static var total: int = 0
 ## 정적 상태 비우기 (판 앞뒤·시뮬 BossSim.reset_globals): 한 방 몫과 보고용 합.
 static func reset() -> void:
 	_spent.clear()
+	_last_shake.clear()
 	total = 0
 
 
@@ -31,6 +36,34 @@ static func shake(e: Enemy) -> int:
 		return 0
 	var at := e.global_position
 	var r := e.body_radius * e.size_mult
+	return _take(e, func(c: SummonCritter) -> bool: return c.global_position.distance_to(at) <= r + c.shake_margin, true)
+
+
+## 매 프레임 (Enemy, 기절·멈춤이 아닐 때): 몸 둘레 풀벌레가 shake_every초 동안 붙어 있었으면 털기 (shake). 지운 수.
+static func tick(e: Enemy) -> int:
+	if not is_boss_tier(e) or not e.is_inside_tree():
+		return 0
+	if not e.get_tree().has_group(CritterSkill.GROUP):  # 풀벌레가 다 사라지면 무리 자체가 없다: 시계도 지운다
+		_last_shake.erase(e.get_instance_id())
+		return 0
+	var at := e.global_position
+	var r := e.body_radius * e.size_mult
+	var every := 0.0
+	for n in e.get_tree().get_nodes_in_group(CritterSkill.GROUP):
+		var c := n as SummonCritter
+		if c and not c.is_queued_for_deletion() and c.shake_every > 0.0 and c.global_position.distance_to(at) <= r + c.shake_margin:
+			every = c.shake_every if every <= 0.0 else minf(every, c.shake_every)
+	var id := e.get_instance_id()
+	var now := EnemyAttack.now_sec()
+	if every <= 0.0:
+		_last_shake.erase(id)  # 붙은 풀벌레가 없으면 다음에 처음 붙은 때부터 다시 잰다
+		return 0
+	if not _last_shake.has(id):
+		_last_shake[id] = now
+		return 0
+	if now - float(_last_shake[id]) < every:
+		return 0
+	_last_shake[id] = now
 	return _take(e, func(c: SummonCritter) -> bool: return c.global_position.distance_to(at) <= r + c.shake_margin, true)
 
 

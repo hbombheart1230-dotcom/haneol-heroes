@@ -228,13 +228,13 @@ script = ExtResource("3_mod")
 target = &"counter"
 property = &"heal"
 op = 0
-value = 8.0
+value = 4.0
 
 [sub_resource type="Resource" id="Up_plum_heal"]
 script = ExtResource("2_up")
 id = &"plum_heal"
 title = "매화 · 향기"
-description = "반격 회복 +8"
+description = "반격 회복 +4"
 icon = ExtResource("icon_plum_heal")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2

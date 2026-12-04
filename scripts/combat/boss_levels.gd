@@ -1,0 +1,81 @@
+class_name BossLevels
+extends RefCounted
+## 간판 기술 어려움·지옥판 (AttackLevelData, EnemyAttackData.level_up): 우두머리 데이터 사본의 공격 가운데 level_up이 있는 것만
+## 난이도 배율로 키운다. 보통(0)이거나 키울 공격이 없으면 원본 그대로. 원본 .tres는 건드리지 않는다.
+## StageApply.difficulty가 무작위 기술 뽑기(BossDraw) 뒤, 단계 배율(DifficultyCurve) 전에 부른다.
+
+## 이어치기 실제 틈(회복과 follow_gap 가운데 큰 쪽)의 규칙 아래 끝 (test_boss 설계 규칙 0.3~0.7초).
+const MIN_FOLLOW_GAP := 0.3
+
+
+static func apply(e: EnemyData, level: int) -> EnemyData:
+	if e == null or level <= 0 or not _has_level_up(e):
+		return e
+	var c := e.duplicate() as EnemyData
+	var done := {}
+	if e.attack:
+		c.attack = _attack(e.attack, level, done)
+	var pats: Array[EnemyAttackData] = []
+	for p in e.patterns:
+		pats.append(_attack(p, level, done))
+	c.patterns = pats
+	var phases: Array[BossPhaseData] = []
+	for ph in e.phases:
+		if ph == null:  # BossDraw.apply가 빈 단계를 그대로 넘길 수 있다 (독립 검토)
+			phases.append(null)
+			continue
+		var pc := ph.duplicate() as BossPhaseData
+		var pp: Array[EnemyAttackData] = []
+		for p in ph.patterns:
+			pp.append(_attack(p, level, done))
+		pc.patterns = pp
+		phases.append(pc)
+	c.phases = phases
+	return c
+
+
+static func _has_level_up(e: EnemyData) -> bool:
+	var lists: Array = [e.patterns, [e.attack]]
+	for ph in e.phases:
+		if ph:
+			lists.append(ph.patterns)
+	for l in lists:
+		for a in l:
+			var x: EnemyAttackData = a
+			var seen := 0
+			while x and seen < 8:
+				if x.level_up:
+					return true
+				x = x.follow_up
+				seen += 1
+	return false
+
+
+## 공격 사본 (같은 공격·이어치기는 같은 사본: 데이터 비교가 그대로 맞게).
+static func _attack(a: EnemyAttackData, level: int, done: Dictionary) -> EnemyAttackData:
+	if a == null:
+		return null
+	if done.has(a):
+		return done[a]
+	var c := a.duplicate() as EnemyAttackData
+	done[a] = c
+	var u := a.level_up
+	if u:
+		c.length = a.length * AttackLevelData.at(u.length_by_level, level)
+		c.trigger_range = a.trigger_range * AttackLevelData.at(u.length_by_level, level)
+		c.width = a.width * AttackLevelData.at(u.width_by_level, level)
+		c.radius = a.radius * AttackLevelData.at(u.radius_by_level, level)
+		c.pull_distance = a.pull_distance * AttackLevelData.at(u.pull_by_level, level)
+		c.push_distance = a.push_distance * AttackLevelData.at(u.push_by_level, level)
+		c.charge_time = a.charge_time * AttackLevelData.at(u.charge_time_by_level, level)
+		c.recovery = a.recovery * AttackLevelData.at(u.recovery_by_level, level)
+		if a.follow_up:
+			c.follow_gap = maxf(a.follow_gap * AttackLevelData.at(u.follow_gap_by_level, level), MIN_FOLLOW_GAP)
+		if not u.wall_pairs_add_by_level.is_empty():
+			var add := u.wall_pairs_add_by_level[mini(level, u.wall_pairs_add_by_level.size() - 1)]
+			c.path_wall_count = a.path_wall_count + add
+			c.path_wall_cap = a.path_wall_cap + add * 2
+		if level < u.patch_by_level.size() and u.patch_by_level[level]:
+			c.patch = u.patch_by_level[level]
+	c.follow_up = _attack(a.follow_up, level, done)
+	return c

@@ -139,14 +139,27 @@ func _to_dash(e: Enemy, c: BossChaseDash) -> void:
 	assert_int(c.state).is_equal(BossChaseDash.State.DASH)
 
 
-func test_frozen_boss_or_fallen_hero_stops_the_dash() -> void:
+## 우두머리는 맞아도 멈추지 않으니 (EnemyAIData.boss_freeze_scale 0, 2026-12-01 업계 기준) 타격 멈춤으로는 안 끊기고,
+## 기술 기절(×boss_cc_scale로 짧아도)·휘청 게이지가 찬 휘청·쓰러진 영웅에는 끊긴다 (사용자 OK 업계 기준, 메인 결정).
+func test_stunned_boss_or_fallen_hero_stops_the_dash() -> void:
 	var r := _rig(COMMANDER, 1100.0)
 	var e: Enemy = r[0]
 	var c: BossChaseDash = r[1]
 	_to_dash(e, c)
-	e.freeze(0.5)  # 타격 멈춤: 묶인 채 내닫기 시간이 흐르지 않는다
+	e.freeze(0.5)  # 타격 멈춤: 우두머리는 떨림만, 내닫기는 이어진다
+	c.tick(DT)
+	assert_int(c.state).is_equal(BossChaseDash.State.DASH)
+	e.stun(1.0)
 	c.tick(DT)
 	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+	var r3 := _rig(COMMANDER, 1100.0)  # 휘청 게이지가 차면 (피해로) 휘청 → 내닫기 멈춤
+	var e3: Enemy = r3[0]
+	var c3: BossChaseDash = r3[1]
+	_to_dash(e3, c3)
+	e3.health.damage(int(ceil(e3.poise.gauge_max)) + 1)
+	assert_int(e3.poise.staggers).is_equal(1)
+	c3.tick(DT)
+	assert_int(c3.state).is_equal(BossChaseDash.State.IDLE)
 	var r2 := _rig(COMMANDER, 1100.0)
 	var c2: BossChaseDash = r2[1]
 	var p: Player = r2[2]

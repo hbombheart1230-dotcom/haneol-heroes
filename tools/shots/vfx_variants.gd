@@ -1,0 +1,186 @@
+extends SceneTree
+## 같은 싸움 장면에서 같은 기술을 세 번 (지금 · 안 나 물빛 띠 · 안 다 띠+모양 빛+번쩍) 느리게 찍는다.
+## 변형마다 잡몹을 같은 자리에 새로 두고 같은 씨앗으로 쏜다 → 게임 시각으로 칸을 맞춰 나란히 gif (tools/shots/variants_gif.py).
+## godot --path . --resolution 720x1280 -s res://tools/shots/vfx_variants.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.04] [날 프레임 폴더]
+## 날 프레임 폴더를 주면 변형별 프레임은 거기에, 출력 폴더에는 나란히 한 장(a_sheet.png, 네 순간 × 세 변형)만 남기고
+## 나란히 프레임(<출력>/cmp, gif용)을 만든다 — 클라우드 그림 검사가 이 둘만 보게.
+
+const CROP := Rect2i(0, 0, 720, 1280)  # 화면 전체 (그림 검사: 장면 없는 효과 정지 그림 걸림)
+## 영웅마다 기술 그림 파일 이름 앞머리 (data/vfx/skill/<긴>*.tres, data/vfx/stage_look/<짧은>_*.tres).
+const PREFIX := {"yi_sun_sin": ["yi_sun_sin_", "yi_"], "gwanggaeto": ["gwanggaeto_", "gw_"], "sejong": ["sejong_", "sj_"],
+	"shin_saimdang": ["shin_saimdang_", "sa_"]}
+const TILE := Vector2i(270, 480)
+const VARIANTS := ["now", "b", "c"]
+
+var main: Node
+var player: Player
+var caster: SkillCaster
+var spawner: EnemySpawner
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var hero := args[0]
+	var slot := {"tap": SkillCaster.Slot.TAP, "dash": SkillCaster.Slot.DASH, "charge": SkillCaster.Slot.CHARGE,
+		"counter": SkillCaster.Slot.COUNTER}[args[1]] as SkillCaster.Slot
+	var level := int(args[2])
+	var seconds := float(args[3])
+	var out := args[4]
+	var scale := float(args[5]) if args.size() > 5 else 0.04
+	var raw := args[6] if args.size() > 6 else out  # 예: user://vv (클라우드 그림 검사가 날 프레임을 안 보게)
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
+	GameSettings.title_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.stage_picked = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_picked = true
+	GameSettings.opening_seen = true
+	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
+	GameSettings.hero_id = StringName(hero)
+	GameSettings.stage_id = {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433",
+		"shin_saimdang": &"chochungdo"}[hero]
+	GameSettings.tutorial_enabled = false
+	GameSettings.story_enabled = false
+	GameSettings.enemy_hp_bars = false
+	GameSettings.save_settings()
+	SkillGrowthData.top_open = true  # 9 = 4단계 (판에서는 많이 깬 영웅만 열림)
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 200:
+		await process_frame
+		var p := main.get_node_or_null("Player") as Player
+		if p:
+			p.grant_invulnerability(9999.0)  # 느린 클라우드 러너: 기다리는 동안 죽지 않게
+	spawner = main.get_node("EnemySpawner") as EnemySpawner
+	player = main.get_node("Player") as Player
+	caster = player.get_node("SkillCaster") as SkillCaster
+	if spawner.waves:
+		spawner.waves.phase = WaveRunner.Phase.BOSS
+	player.grant_invulnerability(9999.0)
+	SkillGrowthData.top_open = true
+	var rp := load("res://data/vfx/ramp/%s.tres" % hero) as VfxRamp
+	var mat := Feedback.instance.decals.material as ShaderMaterial
+	var home := player.global_position
+	var art := _hero_art(hero)
+	var times := {}
+	for v in VARIANTS:
+		DirAccess.make_dir_recursive_absolute("%s/%s" % [raw, v])
+		for d in art:
+			d.ramp = null if v == "now" else rp
+		rp.shape_glow = 0.7 if v == "c" else 0.0
+		mat.set_shader_parameter("ramp_flash", 0.55 if v == "c" else 0.0)
+		for c in spawner.get_children():
+			if c is Enemy:
+				c.queue_free()
+		player.global_position = home
+		await physics_frame
+		_ring(8)
+		_ring(20, 320.0)  # 바깥 둘레 (4단계 효과가 안쪽 적을 덮어도 싸움 장면이 보이게)
+		for i in 40:
+			await physics_frame
+		var def := caster.def_of(slot)
+		def.vfx_level = level
+		player.facing = Vector2.UP
+		caster.aim.active = true
+		caster.aim.dir = Vector2.UP
+		caster.reset_cooldown(slot)
+		VfxRng.seed_for_test(7)
+		Engine.time_scale = scale
+		caster.cast(slot, 1.0)
+		var t := 0.0
+		var lines: PackedStringArray = []
+		var i := 0
+		while t < seconds:
+			await RenderingServer.frame_post_draw
+			var img := root.get_texture().get_image()
+			var vk := img.get_width() / 720.0
+			img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(
+				"%s/%s/f_%03d.png" % [raw, v, i])
+			lines.append("%d" % roundi(t * 1000.0))
+			i += 1
+			await process_frame
+			t += root.get_process_delta_time()
+		Engine.time_scale = 1.0
+		FileAccess.open("%s/%s/times.txt" % [raw, v], FileAccess.WRITE).store_string("
+".join(lines) + "
+")
+		times[v] = lines
+		for k in 120:  # 효과가 다 사라지게
+			await process_frame
+	if raw != out:
+		_compose(raw, out, times)
+	quit()
+
+
+## 이 영웅 기술 그림 (앞머리로 모음).
+func _hero_art(hero: String) -> Array[SkillVfxData]:
+	var outl: Array[SkillVfxData] = []
+	for pair in [["res://data/vfx/skill/", PREFIX[hero][0]], ["res://data/vfx/stage_look/", PREFIX[hero][1]]]:
+		for f in DirAccess.get_files_at(pair[0]):
+			var fname := f.trim_suffix(".remap")
+			if fname.begins_with(pair[1]) and fname.ends_with(".tres"):
+				var d := load(pair[0] + fname) as SkillVfxData
+				if d:
+					outl.append(d)
+	return outl
+
+
+## 세 변형을 게임 시각으로 맞춰 나란히: <out>/cmp/f_###.png (+times.txt, gif용) 과 <out>/a_sheet.png (네 순간).
+func _compose(raw: String, out: String, times: Dictionary) -> void:
+	var end := 1 << 30
+	for v in VARIANTS:
+		end = mini(end, int((times[v] as PackedStringArray)[-1]))
+	DirAccess.make_dir_recursive_absolute(out + "/cmp")
+	var lines: PackedStringArray = []
+	var rows: Array[Image] = []
+	var i := 0
+	for t in range(0, end + 1, 40):
+		var img := Image.create(TILE.x * 3 + 16, TILE.y, false, Image.FORMAT_RGB8)
+		img.fill(Color(0.08, 0.08, 0.1))
+		for j in VARIANTS.size():
+			var v: String = VARIANTS[j]
+			var ts: PackedStringArray = times[v]
+			var best := 0
+			for k in ts.size():
+				if absi(int(ts[k]) - t) < absi(int(ts[best]) - t):
+					best = k
+			var f := Image.load_from_file("%s/%s/f_%03d.png" % [raw, v, best])
+			if f:
+				f.convert(Image.FORMAT_RGB8)
+				f.resize(TILE.x, TILE.y)
+				img.blit_rect(f, Rect2i(Vector2i.ZERO, TILE), Vector2i(j * (TILE.x + 8), 0))
+		img.save_png("%s/cmp/f_%03d.png" % [out, i])
+		lines.append("%d" % t)
+		if i % 3 == 1 and rows.size() < 4:
+			rows.append(img)
+		i += 1
+	FileAccess.open(out + "/cmp/times.txt", FileAccess.WRITE).store_string("
+".join(lines) + "
+")
+	if rows.is_empty():
+		return
+	var sheet := Image.create(rows[0].get_width(), (TILE.y + 6) * rows.size(), false, Image.FORMAT_RGB8)
+	sheet.fill(Color.WHITE)
+	for r in rows.size():
+		sheet.blit_rect(rows[r], Rect2i(Vector2i.ZERO, rows[r].get_size()), Vector2i(0, r * (TILE.y + 6)))
+	sheet.save_png(out + "/a_sheet.png")
+
+
+## 영웅 둘레 n마리 (살아 있는 적이 n보다 적으면 채운다, 체력 넉넉히).
+func _ring(n: int, radius: float = 170.0) -> void:
+	var alive := 0
+	for c in spawner.get_children():
+		if c is Enemy and not (c as Enemy).health.is_dead():
+			alive += 1
+	var st: StageTheme = load("res://data/stages/%s.tres" % GameSettings.stage_id)
+	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
+	for i in maxi(n - alive, 0):
+		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(TAU * i / n) * radius)
+		if e:
+			e.speed_mult = 0.0
+			e.health.max = 99999
+			e.health.current = 99999

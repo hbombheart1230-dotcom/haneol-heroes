@@ -11,6 +11,20 @@ static func summon_lines(offered: bool, used: bool, home_name: String) -> Packed
 	return PackedStringArray(["이번엔 %s%s 부르지 못했습니다" % [home_name, object_particle(home_name)], "충전이 차면 초상을 누르세요"])
 
 
+const CAUSE_LABELS := {&"contact": "몸으로 부딪힌 적", &"arrow": "날아온 화살", &"attack": "적의 예고된 공격",
+	&"mark": "우두머리가 깐 예고", &"lane": "함포 띠", &"fire": "불길", &"poison": "독 늪"}
+
+
+## "가장 많이 맞은 것" 한 줄 (한 번도 안 맞았거나 모르는 원인이면 빈 글).
+static func cause_line(log: HitLog) -> String:
+	if log == null or log.total <= 0:
+		return ""
+	var top := log.top()
+	if not CAUSE_LABELS.has(top):
+		return ""
+	return "가장 많이 맞은 것: %s (%d회)" % [CAUSE_LABELS[top], log.counts[top]]
+
+
 ## 목적격 조사: 마지막 글자에 받침이 있으면 을, 없으면 를 (한글이 아니면 를).
 static func object_particle(word: String) -> String:
 	if word == "":

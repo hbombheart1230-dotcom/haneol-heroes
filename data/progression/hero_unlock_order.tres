@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HeroUnlockOrder" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_unlock_order.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enabled = true
+order = Array[StringName]([&"yi_sun_sin", &"gwanggaeto", &"shin_saimdang", &"sejong"])
+need_level = 0
+need_slot = 0
+lock_format = "{hero} {stage} 깨면 열립니다"
+call_format = "한얼이 {hero} 불렀습니다"
+call_sound = &"gugak_jing"
+reveal_time = 1.2
+silhouette = 0.1

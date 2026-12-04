@@ -4,8 +4,18 @@ extends GdUnitTestSuite
 var screen: SettingsScreen
 
 
+## 영웅 순서 열기(HeroUnlock)는 이 스위트의 대상이 아니다: 다 연 상태에서 본다.
+## 빈 설정 파일을 읽는 시험이 heroes_all_open을 꺼 두고, 앞 스위트가 남긴 이긴 기록이 있으면
+## 영웅 고르기가 열림 연출을 하느라 카드를 안 받는다.
+func _open_all_heroes() -> void:
+	GameSettings.heroes_all_open = true
+	GameSettings.hero_unlock_seen = PackedStringArray()
+	GameSettings.hero_unlock_pending = ""
+
+
 func before_test() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
+	_open_all_heroes()
 	GameSettings.tutorial_seen_heroes = PackedStringArray()  # 앞 시험이 남긴 '조작 안내 봤음'(#227)이 있으면 안내 줄이 꺼진 것으로 보여 뒤집기 기대가 어긋난다
 	screen = auto_free(SettingsScreen.new())
 	screen.size = Vector2(720, 1280)
@@ -23,6 +33,8 @@ func after_test() -> void:
 	GameSettings.enemy_hp_bars = true
 	GameSettings.show_stats = true
 	GameSettings.tutorial_enabled = true
+	GameSettings.tips_enabled = true
+	_open_all_heroes()
 	GameSettings.apply_audio()
 	GameSettings.save_settings()
 
@@ -198,3 +210,17 @@ func test_enemy_bars_only_for_hurt_non_boss_when_enabled() -> void:
 	assert_float(bars.bars()[0][1]).is_less(1.0)
 	GameSettings.enemy_hp_bars = false
 	assert_int(bars.bars().size()).is_equal(0)
+
+
+func test_tips_row_toggles_and_persists() -> void:
+	screen.open()
+	GameSettings.tips_enabled = true
+	assert_bool(bool(screen.value_of(&"tips"))).is_true()
+	_tap(screen.row_rect(SettingsScreen.ROWS.find(&"tips")).get_center())
+	assert_bool(GameSettings.tips_enabled).is_false()  # 처음 만나면 알림 끔
+	GameSettings.tips_enabled = true
+	GameSettings.load_settings()
+	assert_bool(GameSettings.tips_enabled).is_false()  # 저장됨
+	_tap(screen.row_rect(SettingsScreen.ROWS.find(&"tips")).get_center())
+	assert_bool(GameSettings.tips_enabled).is_true()
+	assert_str(SettingsScreen.LABELS[&"tips"]).is_equal("처음 만나면 알림")

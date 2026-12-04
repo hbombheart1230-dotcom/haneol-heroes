@@ -15,10 +15,13 @@ bonus_mult = 1.5
 bonus_label = "물먹은 적"
 color = Color(0.55, 0.85, 1, 1)
 ring_radius = 46.0
+show_drips = true
+show_splash = true
+glow_button = true
 
 [resource]
 script = ExtResource("1_def")
-min_level = 1
+min_level = 0
 id = &"yi_wet_tide"
 title = "젖은 바다"
 description = "파도격에 맞은 적은 4초간 젖는다.

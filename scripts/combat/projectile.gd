@@ -11,6 +11,10 @@ extends HitBox2D
 @export var damage: int = 10
 ## 적중 시 진행 방향으로 미는 힘 (0이면 없음).
 @export var knockback: float = 0.0
+## 번짐: 맞은 적 둘레 splash_radius(px) 안 다른 적에게 splash_damage (0이면 없음, RangedShot이 BasicAttackData에서 채운다).
+@export var splash_radius: float = 0.0
+@export var splash_damage: int = 0
+@export var splash_vfx: SkillVfxData
 ## true면 적중 후에도 사라지지 않고 계속 관통한다.
 @export var pierce: bool = false
 ## 크기 배율 (충돌 영역과 그림 모두).
@@ -114,11 +118,32 @@ func _on_action_applied(hurt_box: HurtBox2D) -> void:
 	hits += 1
 	if knockback > 0.0 and hurt_box and hurt_box.get_parent() is Enemy:
 		(hurt_box.get_parent() as Enemy).apply_knockback(direction * knockback)
+	if hurt_box and hurt_box.get_parent() is Enemy:
+		splash(hurt_box.get_parent() as Enemy)
 	if pierce:
 		return
 	ignore_collisions = true
 	set_deferred("monitoring", false)
 	queue_free()
+
+
+## 번짐: 맞은 적 둘레 splash_radius 안 다른 살아 있는 적에게 splash_damage, 맞은 자리에 붓 별빛 한 번. 맞힌 적 수.
+func splash(hit_en: Enemy) -> int:
+	if splash_radius <= 0.0 or splash_damage <= 0 or not is_inside_tree() or not is_instance_valid(hit_en):
+		return 0
+	var at := hit_en.global_position
+	var n := 0
+	for e in get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := e as Enemy
+		if en == null or en == hit_en or not is_instance_valid(en) or en.is_queued_for_deletion():
+			continue
+		var h := en.get_node_or_null("Health") as Health
+		if h == null or not h.is_alive() or en.global_position.distance_to(at) > splash_radius:
+			continue
+		h.damage(splash_damage)
+		n += 1
+	Feedback.vfx_burst(splash_vfx, at, direction, 0, splash_radius)
+	return n
 
 
 ## 판정 캡슐 (이 노드 좌표, size_scale 전): [앞뒤 선분 시작, 끝, 반지름].
@@ -189,15 +214,15 @@ func _draw() -> void:
 			var ph := sin(_age * 19.0 + b * 1.9)
 			draw_set_transform(Vector2(-art_size.x * blade_gap * b, art_size.y * 0.14 * (1.0 if b % 2 else -1.0) * ph),
 				0.0, Vector2(blade_len * (1.0 + 0.1 * ph), lerpf(0.95, 0.7, float(b) / float(blades + 1))))
-			draw_texture_rect(tex, rect, false, Color(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
+			draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
 				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back))
 		draw_set_transform(Vector2.ZERO, 0.0, _surge_scale())
-		draw_texture_rect(tex, rect, false, Color(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a))
+		draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a))
 		if crest_reach > 0.0:  # 앞 물마루: 앞 끝·옆 끝 = 판정 원 + 적 몸 (그림 비율 그대로, 앞 끝에 맞춤)
 			var hh := crest_half()
 			var cw := hh * 2.0 * art_size.x / maxf(art_size.y, 1.0)
 			draw_texture_rect(tex, Rect2(hh - cw, -hh, cw, hh * 2.0), false,
-				Color(1.0, flicker, 0.0, 1.0) if flicker > 0.0 else Color.WHITE)
+				VfxRamp.pack(1.0, flicker, 0.0, 1.0) if flicker > 0.0 else Color.WHITE)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	if glyph != "":
@@ -208,9 +233,10 @@ func _draw() -> void:
 		return
 	if wave_style:
 		var a := 1.0 - _age / lifetime * 0.5
-		for i in 3:
+		for i in 3:  # 붓 초승달 그림 셋 (선 호 없음): 앞이 크고 진하게
 			var r := 22.0 - i * 6.0
-			draw_arc(Vector2(-i * 10.0, 0), r, -PI * 0.55, PI * 0.55, 16, Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)), 7.0 - i)
+			InkPaint.stamp(self, InkPaint.CRESCENT, Vector2(-i * 10.0, 0), 0.0, Vector2(r * 2.0 * 1.88, r * 2.0),  # 그림 비율 그대로 (256×136, 검토 8f1c1cbf)
+				Color(Ink.WATER.darkened(0.2 * i), a * (1.0 - i * 0.25)))
 		return
 	Ink.stroke(self, Vector2(-20, 0), Vector2(18, 0), 8.0, Ink.INDIGO)
-	draw_line(Vector2(-8, 0), Vector2(14, 0), Ink.WATER, 2.0)
+	Ink.stroke(self, Vector2(-8, 0), Vector2(14, 0), 2.5, Ink.WATER)  # 가는 물빛 획 (곧은 선 대신 붓)

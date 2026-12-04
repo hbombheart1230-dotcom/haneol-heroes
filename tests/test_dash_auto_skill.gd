@@ -63,6 +63,13 @@ func _enemy_at(pos: Vector2) -> Enemy:
 	return e
 
 
+## 손으로 _physics_process를 돌리기 전에 await: move_and_slide는 물리 프레임 밖에서는 화면 프레임 간격을 쓴다.
+## 그러면 영웅이 간 거리가 앞 스위트·러너 빠르기에 따라 달라져 적에게 못 닿는다 (전체 묶음에서만 실패하던 까닭).
+func _in_physics_frame() -> void:
+	await get_tree().physics_frame
+	assert_bool(Engine.is_in_physics_frame()).is_true()
+
+
 func _touch(p: Vector2, t: float, pressed: bool) -> void:
 	var e := InputEventScreenTouch.new()
 	e.index = 0
@@ -73,6 +80,7 @@ func _touch(p: Vector2, t: float, pressed: bool) -> void:
 
 ## 오른쪽으로 튕기며 손 떼기 → 내닫기를 frames틱 돌린다.
 func _flick_right(frames: int = 30) -> void:
+	await _in_physics_frame()
 	_touch(Vector2(300, 900), 0.0, true)
 	_touch(Vector2(420, 900), 0.06, false)
 	assert_bool(player.is_dashing()).is_true()
@@ -83,6 +91,7 @@ func _flick_right(frames: int = 30) -> void:
 
 func test_dash_through_enemy_casts_second_skill_by_itself() -> void:
 	_enemy_at(Vector2(120, 0))
+	await _in_physics_frame()
 	_touch(Vector2(300, 900), 0.0, true)
 	_touch(Vector2(420, 900), 0.06, false)
 	assert_array(casts).is_empty()  # 손 떼기는 둘째 기술이 아니다
@@ -95,7 +104,7 @@ func test_dash_through_enemy_casts_second_skill_by_itself() -> void:
 
 func test_dash_into_empty_space_is_just_an_evade() -> void:
 	_enemy_at(Vector2(0, 400))  # 내닫는 길 밖
-	_flick_right()
+	await _flick_right()
 	assert_array(casts).is_empty()
 	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_true()
 
@@ -104,12 +113,12 @@ func test_on_cooldown_only_the_dash() -> void:
 	_enemy_at(Vector2(120, 0))
 	caster.cast(SkillCaster.Slot.DASH)
 	casts.clear()
-	_flick_right()
+	await _flick_right()
 	assert_array(casts).is_empty()
 
 
 func test_tap_during_dash_is_not_the_second_skill() -> void:
-	_flick_right(2)
+	await _flick_right(2)
 	assert_int(caster.preview_slot()).is_equal(SkillCaster.Slot.TAP)
 	assert_bool(caster.try_dash_release()).is_false()
 
@@ -136,7 +145,7 @@ func test_yi_auto_dash_skill_is_damped() -> void:
 	for id in ["gwanggaeto", "sejong", "shin_saimdang"]:
 		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).kit.dash_auto_damage_mult).is_equal(1.0)
 	var e := _enemy_at(Vector2(120, 0))
-	_flick_right()
+	await _flick_right()
 	assert_array(casts).is_equal([SkillCaster.Slot.DASH])
 	for i in 60:
 		caster.tick(DT, 1.0 + DT * i)
@@ -144,13 +153,18 @@ func test_yi_auto_dash_skill_is_damped() -> void:
 	assert_int(e.health.max - e.health.current).is_less(full.hit_count * full.damage_per_hit)
 
 
-## 네 영웅 모두 내닫는 쪽 90도 안의 적에만 (사용자 결정 2026-11-25 "적 쪽으로 내달을 때만"; 광개토가 먼저:
+## 근접 셋은 내닫는 쪽 90도 안의 적에만 (사용자 결정 2026-11-25 "적 쪽으로 내달을 때만"; 광개토가 먼저:
 ## test_cover_sim 경복궁 가림막 뒤에서 피하는 내닫기가 벽력돌파를 써 버려 받은 피해 0.86 → 0.51).
+## 세종은 어느 쪽으로 내달아도 (360도, 사용자 시험판 12 2026-12-03 "대쉬가 어느 방향이어도 내닫기 톡이 나가야"):
+## 원거리라 적에게서 빠지는 내닫기가 대부분이고, 유성은 겨눈 적 자리에 떨어진다 (skills_at_target).
 func test_every_hero_auto_only_toward_enemies() -> void:
-	for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:
 		var kit := (load("res://data/heroes/%s.tres" % id) as HeroData).kit
 		assert_bool(kit.dash_auto).override_failure_message(id).is_true()
 		assert_float(kit.dash_auto_cone_deg).override_failure_message(id).is_equal_approx(90.0, 0.001)
+	var sj := (load("res://data/heroes/sejong.tres") as HeroData).kit
+	assert_bool(sj.dash_auto).is_true()
+	assert_float(sj.dash_auto_cone_deg).is_equal_approx(360.0, 0.001)
 
 
 ## 한 틱 걸음이 속도 × delta보다 길어도 (내닫기 첫 박차기) 지나친 적을 놓치지 않는다: 지난 틱 자리(첫 틱은 내닫기 시작 자리)부터 본다.
@@ -173,8 +187,11 @@ func test_sejong_fires_toward_enemy_without_touch() -> void:
 	var far := _enemy_at(Vector2(300, 0))  # 내닫기(260px)로 닿지 않는 거리
 	player.request_dash(Vector2.RIGHT)
 	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_same(far)
-	player.request_dash(Vector2.LEFT)  # 반대쪽으로 내달으면 없음
-	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_null()
+	player.request_dash(Vector2.LEFT)  # 반대쪽으로 내달아도 나간다 (세종 360도, 2026-12-03)
+	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_same(far)
+	player.request_dash(Vector2.UP)  # 옆으로도
+	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_same(far)
+	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, 90.0)).is_null()  # 90도였으면 없음
 	far.global_position = Vector2(sj.dash_auto_ahead_range + 50.0, 0)
 	player.request_dash(Vector2.RIGHT)  # 사거리 밖이면 없음
 	assert_object(DashAutoSkill.ahead(player, enemies, sj.dash_auto_ahead_range, sj.dash_auto_cone_deg)).is_null()

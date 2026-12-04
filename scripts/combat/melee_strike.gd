@@ -1,0 +1,54 @@
+class_name MeleeStrike
+extends RefCounted
+## 칼이 닿는 순간 (AutoAttack에서 나눔, 파일 400줄 규칙 — build/plan/file_size_review.md P1): 그때 부채꼴 안의 적에게 피해·넉백,
+## 칼이 박히는 멈춤, 대상 잡기. 상태(_swing_dir·_since_strike·chain_step…)와 melee_swung 신호는 AutoAttack에 그대로 (RangedShot과 같은 방식).
+
+
+static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
+	var d := a.stats()
+	a._swing_time = 0.12
+	var heavy := a.is_heavy()  # 연계 마지막: 피해·넉백 배율, 잡몹 넘어짐 (B4·B8)
+	var dmg := roundi(d.melee_damage * (d.heavy_damage_mult if heavy else 1.0))
+	var kb := d.melee_knockback * (d.heavy_knockback_mult if heavy else 1.0) * ComboSteps.at(d.step_knockback_mults, a.chain_step, 1.0)
+	a._since_strike = 0.0
+	var hits := Targeting.in_arc(enemy_list, from, a._swing_dir, d.melee_range * ComboSteps.at(d.step_range_mults, a.chain_step, 1.0),
+		d.melee_arc_degrees * ComboSteps.at(d.step_arc_mults, a.chain_step, 1.0))  # 타별 모양 (3타 좁고 길게)
+	var bite_t := bite(a, hits)  # 휘두름 한 번에 멈춤 한 번 (피해·처치 멈춤보다 먼저 건다)
+	for e in hits:
+		var h := e.get_node_or_null("Health") as Health
+		var en := e as Enemy
+		if en:
+			en.heavy_pending = heavy
+			en.hit_power = HitReaction.Power.HEAVY if heavy else HitReaction.Power.LIGHT
+			en.hit_crowd = hits.size()  # 여럿을 한 번에 베면 경직이 짧다
+		if h:
+			h.damage(dmg)
+		if en:
+			en.heavy_pending = false
+			en.hit_power = HitReaction.Power.LIGHT
+			en.hit_crowd = 1
+			ComboSteps.push(en, from, kb, heavy, d)  # 피격 반응: 툭 밀려남 (타별 배율), 3타 크게 날리기 (있으면)
+			HitImpact.on_enemy(en, from, a.chain_step, d.swing_color)  # 닿는 자리 섬광·튐 줄기 (한 타 충격)
+	if not hits.is_empty():
+		HitImpact.on_swing(a.chain_step)  # 퍽 소리 (타마다 음높이) + 짧은 진동
+		ImpactFx.melee_hit(from + a._swing_dir * d.melee_range * 0.5, a._swing_dir, d, heavy)  # 무기 소리·강타 흔들림
+		if d.melee_recoil > 0.0:  # 칼이 닿은 반동 (Hollow Knight식)
+			a.player.apply_recoil(-a._swing_dir * d.melee_recoil)
+	if bite_t > 0.0:
+		for e in hits:  # 맞은 몹도 같은 길이로 멈추고 떨다가 풀릴 때 밀린다 (피해 멈춤을 덮어씀)
+			if e is Enemy and is_instance_valid(e):
+				(e as Enemy).bite(bite_t, a.player.hero.blade_bite.jitter_px)
+	a.last_heavy = heavy
+	if a.swing_manual and a.player.hero:
+		a.lock.on_contact(a.player.hero.combo_lock, a.player, hits, a._swing_dir)  # 대상 잡기 · 살짝 끌려 붙기
+	a.melee_swung.emit(a._swing_dir, hits.size())
+	a.queue_redraw()
+
+
+## 칼이 박히는 멈춤 (BladeBiteData, 영웅에 있을 때만): 맞은 게 있으면 이번 타 길이로 한 번. 반환: 멈춤(초), 없으면 0.
+static func bite(a: AutoAttack, hits: Array) -> float:
+	var b := a.player.hero.blade_bite if a.player and a.player.hero else null
+	if b == null or not b.enabled or hits.is_empty():
+		return 0.0
+	var t := b.stop_for(a.chain_step)
+	return t if a.player.bite.start(b, t) else 0.0

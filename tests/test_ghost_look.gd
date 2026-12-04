@@ -4,6 +4,11 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 
 
+func after_test() -> void:
+	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
+	GameSettings.save_settings(GameSettings.test_path())  # 시험 설정 파일에도 (main.tscn이 열 때 파일에서 다시 읽는다)
+
+
 func test_each_army_has_its_own_ghost_color_and_insects_have_none() -> void:
 	for id in ["waegun_soldier", "waegun_commander", "jurchen_soldier", "jurchen_chieftain", "chaser", "boss_general"]:
 		var d: EnemyData = load("res://data/enemies/%s.tres" % id)
@@ -59,3 +64,26 @@ func test_ghost_fire_builds_one_triangle_list() -> void:
 	var many := gf.build_mesh([[Vector2.ZERO, 20.0, Color.WHITE, 0.0], [Vector2(50, 0), 30.0, Color.WHITE, 1.0]], 0.3)
 	assert_int((many[2] as PackedInt32Array).size()).is_equal(per_tris * 3 * 2)
 	assert_int((many[2] as PackedInt32Array)[per_tris * 3]).is_equal(per_pts)  # 둘째 불 번호는 이어진다
+
+
+## 미리 만든 칸을 옮겨 붙여도 예전 계산(발 + 반지름 × 모양)과 같은 자리: 칸에 딱 맞는 때의 혀 끝을 식으로 확인.
+func test_ghost_fire_frames_match_the_formula() -> void:
+	var gf: GhostFire = auto_free(GhostFire.new())
+	var foot := Vector2(30, -40)
+	var r := 22.0
+	var theta := GhostFire.CYCLE * 17 / GhostFire.FRAMES
+	var mesh := gf.build_mesh([[foot, r, Color.WHITE, theta + 0.001]], 0.0)  # 칸 경계에서 살짝 안쪽 (반올림)
+	var pts := mesh[0] as PackedVector2Array
+	assert_vector(pts[0]).is_equal_approx(foot, Vector2.ONE * 0.01)
+	for k in gf.tongues:
+		var u := (float(k) / (gf.tongues - 1)) * 2.0 - 1.0
+		var h := r * gf.height * (0.65 + 0.35 * sin(theta + k * 1.7)) * (1.0 - absf(u) * 0.45)
+		var base := foot + Vector2(u * r * 0.85, 0)
+		var tip := base + Vector2(sin(theta * 0.6 + k) * r * gf.width * 0.8, -h)
+		assert_vector(pts[1 + GhostFire.RING + k * 6 + 1]).is_equal_approx(tip, Vector2.ONE * 0.05)
+	assert_int(GhostFire.frame_of(theta + GhostFire.CYCLE + 0.001)).is_equal(17)
+	var again := gf.build_mesh([[foot, r, Color.WHITE, 0.0], [foot, r, Color.RED, 0.0], [foot, r, Color.WHITE, 0.0]], 0.0)
+	var order := (again[2] as PackedInt32Array).duplicate()
+	order.sort()
+	assert_int(order[order.size() - 1]).is_equal((again[0] as PackedVector2Array).size() - 1)
+

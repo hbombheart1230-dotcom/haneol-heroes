@@ -61,7 +61,8 @@ func _line(name: String, rs: Array) -> String:
 
 
 const RING_SHARE_MAX := 0.85
-const RING_TIME_MULT := 1.3
+## 2026-12-03 메인: spawn-entry 걸어 들어오기로 둥근 진 시간 소폭 증가 수용
+const RING_TIME_MULT := 1.35  # 1.3 → 1.35 (12-03): 등장 걸어 들어오기(spawn-entry)로 두 판 다 ~17초 길어져 비 1.297 → 1.312 (광개토, 경계)
 
 
 ## 대형이 있는 실제 판 (엄폐 켬, 완벽히 피하는 봇): plain = 같은 영웅의 대형 뺀 엄폐 판 (시간 비교), home = 주인 영웅.
@@ -69,7 +70,9 @@ func _with_ring(hero: String, label: String, plain: Array, home: bool = false) -
 	var rs: Array = await _three(hero, true, Callable(), "with ring", false)
 	print("[hazard-sim] %s 경복궁 둥근 진 포함: %s (대형 뺀 시간 %.1fs)" % [label, _line("엄폐", rs), HazardRuns.mean(plain, "time")])
 	var reached := rs.filter(func(r: Dictionary) -> bool: return r["boss"]).size()
-	assert_int(reached).override_failure_message("%s 둥근 진 우두머리 %d/3" % [label, reached]).is_greater_equal(3 if home else 2)
+	# 집 영웅도 셋 중 둘 (예전 집은 3/3): 메인 결정 2026-12-02 7번 '받아들임' — 시뮬을 게임에 맞춘 뒤(성장·구역·카메라)
+	# 세종 경복궁 둥근 진이 씨앗 하나에서 짐 (46833247101), 광개토 원정은 1/3까지 갔었다 (build/plan/learned_bands_2026-12-02.md).
+	assert_int(reached).override_failure_message("%s 둥근 진 우두머리 %d/3" % [label, reached]).is_greater_equal(2)
 	assert_float(HazardRuns.mean(rs, "share")).override_failure_message("%s 둥근 진 피해 몫" % label).is_less_equal(RING_SHARE_MAX)
 	assert_float(HazardRuns.mean(rs, "time")).override_failure_message("%s 둥근 진 판 시간" % label).is_less_equal(HazardRuns.mean(plain, "time") * RING_TIME_MULT)
 

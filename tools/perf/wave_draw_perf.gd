@@ -2,6 +2,7 @@ extends SceneTree
 ## 물결별 그리기 호출·동시 적 수 (실제 main 장면, 판 처음부터 우두머리 전까지): 영웅 무적, 가장 가까운 적 쪽으로 걸으며 탭 연타,
 ## 강화는 첫 패. 대형을 늘린 물결이 폰에서 무거워지는지 본다.
 ## godot --path . --resolution 720x1280 -s res://tools/perf/wave_draw_perf.gd -- <무대 id> <영웅 id> [최대 초]
+## 끊김 찾기(2026-12-01): 프레임 간격이 hitch_ms를 넘으면 그 순간 상태(물결·강화 고르기·적 수·단계)를 HITCH 줄로 남긴다 (폰 1.38초 멈춤 원인 찾기).
 ## 결과 줄: WAVEDRAW w<n> secs <초> draws_max <n> draws_avg <n> enemies_max <n> formations_max <n>
 
 var main: Node
@@ -32,8 +33,20 @@ func _run() -> void:
 	player.grant_invulnerability(99999.0)
 	var t0 := Time.get_ticks_msec()
 	var tap := 0.0
+	var last_us := Time.get_ticks_usec()
+	var hitch_ms := 60.0
 	while (Time.get_ticks_msec() - t0) / 1000.0 < secs:
 		await process_frame
+		var now_us := Time.get_ticks_usec()
+		var dt_ms := (now_us - last_us) / 1000.0
+		last_us = now_us
+		if dt_ms > hitch_ms:
+			var wv := spawner.waves
+			var al := 0
+			for c in spawner.get_children():
+				if c is Enemy and not (c as Enemy).health.is_dead():
+					al += 1
+			print("HITCH t=%.1fs dt=%.0fms wave=%s phase=%s seal_open=%s alive=%d warnings=%d" % [(Time.get_ticks_msec() - t0) / 1000.0, dt_ms, str(wv.index + 1) if wv else "-", str(wv.phase) if wv else "-", str(seal != null and seal.is_open()), al, spawner._warnings])
 		if seal and seal.is_open():
 			seal.pick(0)
 			continue

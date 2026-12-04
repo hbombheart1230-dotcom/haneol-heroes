@@ -20,6 +20,8 @@ var glint: float = 0.0
 var level_t: float = 0.0
 var card_pulse: float = 0.0
 var hurt_t: float = 0.0
+## 큰 한 방 맞는 느낌 (BigHitFeelData, 기본 꺼짐): 깎인 몫 남김·흔들림·멈춤.
+var big := BigHitFeel.new()
 var _last_hp: int = -1
 ## 초상 원 (가운데 0 기준 꼭짓점과 UV). 처음 그릴 때 한 번 만든다.
 var _circle_pts := PackedVector2Array()
@@ -48,6 +50,7 @@ func tick(delta: float) -> void:
 	level_t = maxf(level_t - delta, 0.0)
 	card_pulse = maxf(card_pulse - delta, 0.0)
 	hurt_t = maxf(hurt_t - delta, 0.0)
+	big.tick(delta)
 	for p in pops:
 		p[1] -= delta
 	pops = pops.filter(func(p: Array) -> bool: return p[1] > 0.0)
@@ -55,6 +58,7 @@ func tick(delta: float) -> void:
 		var hp := player.health.current
 		if _last_hp >= 0 and hp < _last_hp:
 			hurt_t = 0.45
+			big.on_hp(_last_hp, hp, player.health.max)
 		_last_hp = hp
 
 
@@ -106,7 +110,7 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 	else:
 		c.draw_circle(ctr, R, hero.body_color if hero else Color(0.3, 0.3, 0.3))
 	if hurt_t > 0.0:
-		c.draw_circle(ctr, R, Color(0.9, 0.1, 0.05, 0.5 * hurt_t / 0.45))
+		c.draw_circle(ctr, R, Color(UiStyle.SEAL_INK, 0.6 * hurt_t / 0.45))  # 맞음: 먹빛 번쩍
 	if level_t > LEVEL_TIME - 0.45:
 		var f := (level_t - (LEVEL_TIME - 0.45)) / 0.45  # 경지 오름: 얼굴은 가리지 않고 테두리만 금빛으로 번쩍
 		c.draw_arc(ctr, R + 6.0, 0.0, TAU, 48, Color(1, 0.95, 0.7, f), 6.0 + 10.0 * f)
@@ -117,7 +121,7 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 		var s := ctr + Vector2(R * 0.72, R * 0.72)
 		var rr := 19.0 * pop
 		c.draw_circle(s, rr + 2.5, UiStyle.GOLD)
-		c.draw_circle(s, rr, Color(0.66, 0.12, 0.1))
+		c.draw_circle(s, rr, UiStyle.SEAL_INK)
 		UiStyle.text(c, UiStyle.TITLE_FONT, s + Vector2(-rr, rr * 0.45), str(progress.level), int(24 * pop), Ink.PAPER,
 			rr * 2.0, Color(0, 0, 0, 0.0), 0)
 
@@ -125,10 +129,11 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 func _draw_health(c: CanvasItem, r: Rect2) -> void:
 	if player == null or player.health == null:
 		return
-	# 적 체력 띠와 같은 먹 붓 획 (InkPaint.bar): 한지색 밑칠 + 먹 획 바탕 + 붓끝으로 맺히는 붉은 획. 평평한 사각·금 테두리 없음.
+	# 적 체력 띠와 같은 먹 붓 획 (InkPaint.bar): 한지색 밑칠 + 먹 획 바탕 + 붓끝으로 맺히는 옥빛 획 (빨강은 적 예고 전용).
 	var st := InkUiStyle.default()
-	InkPaint.bar(c, r, player.health.percent(), Color(0.72, 0.13, 0.12) if hurt_t <= 0.0 else Color(1.0, 0.45, 0.3),
+	InkPaint.bar(c, r, player.health.percent(), st.hero_fill if hurt_t <= 0.0 else st.hero_hurt_fill,
 		st.bar_back, 4.0, st.bar_under)
+	big.draw(c, r)  # 큰 한 방: 깎인 몫 (꺼져 있으면 아무것도 안 그림)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x + 6, r.end.y - 2), "%d" % player.health.current, 16,
 		Ink.PAPER, -1, Color(0, 0, 0, 0.8), 3)
 
@@ -138,7 +143,7 @@ func _draw_cards(c: CanvasItem, at: Vector2) -> void:
 	var card := Rect2(at + Vector2(2, -6.0 * card_pulse), Vector2(20, 26))
 	c.draw_rect(card.grow(2.0), UiStyle.GOLD if n > 0 else Color(UiStyle.GOLD_DIM, 0.6))
 	c.draw_rect(card, Color(Ink.PAPER, 1.0 if n > 0 else 0.5))
-	c.draw_rect(Rect2(card.position + Vector2(4, 5), Vector2(12, 11)), Color(0.66, 0.12, 0.1, 0.8 if n > 0 else 0.3))
+	c.draw_rect(Rect2(card.position + Vector2(4, 5), Vector2(12, 11)), Color(UiStyle.SEAL_INK, 0.9 if n > 0 else 0.35))
 	UiStyle.text(c, UiStyle.TITLE_FONT, at + Vector2(30, 22), "× %d" % n, 24,
 		UiStyle.GOLD if n > 0 else Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.8), 5)
 

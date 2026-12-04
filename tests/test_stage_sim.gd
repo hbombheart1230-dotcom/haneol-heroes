@@ -64,6 +64,12 @@ func test_hero_survives_contact_on_most_seeds() -> void:
 ".join(lines)).is_greater_equal(SEEDS.size() - 1)
 
 
+## 한산 대비 길이 위 한도 (없으면 1.35). 초충도 1.6 (메인 결정 2026-12-02, 사용자 사양 긴 내닫기 1.7배 유지): 사임당의 긴 내닫기가
+## 대부분 옆 비키기라 멀리 갔다 돌아와 1~4물결이 느려졌다 (420초 한도 6씨앗 평균 127.6 / 한산 86.4 = 1.48배, 바탕 21a7562a도 1.73배로
+## 이미 넘던 칸). 까닭과 탐침은 StageSim.LIMIT 주석.
+const LENGTH_MAX := {"chochungdo": 1.6}
+
+
 ## 무대 길이·받는 예고 공격 피해가 한산과 비슷하다 (물결만, 보스 전까지, 접촉 피해 빼고).
 func test_stage_length_and_damage_match_hansan(timeout := 1800000) -> void:
 	var base: Array = await _mean("hansan_1592")
@@ -71,19 +77,19 @@ func test_stage_length_and_damage_match_hansan(timeout := 1800000) -> void:
 		var m: Array = await _mean(id)
 		var msg := "%s mean time %.1f (한산 %.1f), damage share %.2f (한산 %.2f)" % [id, m[0], base[0], m[1], base[1]]
 		print("[stage-sim] " + msg)
-		assert_float(m[0]).override_failure_message(msg).is_between(base[0] * 0.65, base[0] * 1.35)  # 영웅 기술 차이 (세종 글자 고리·사임당이 떼를 더 빨리 쓴다)
+		assert_float(m[0]).override_failure_message(msg).is_between(base[0] * 0.65, base[0] * LENGTH_MAX.get(id, 1.35))  # 영웅 기술 차이 (세종 글자 고리·사임당이 떼를 더 빨리 쓴다)
 		assert_float(m[1]).override_failure_message(msg).is_less(0.6)  # 피하며 치면 물결에서 죽지 않는다
 
 
 ## 씨앗 평균 [4물결이 끝난 초 (_wave_time, 정예·중간 보스와 싸운 시간 빼고: 한산만 중간 보스라 잡몹 물결 길이를 비교), 받은 피해 ÷ 영웅 체력].
-## 진 판은 시간 대신 한도(300초).
+## 진 판은 시간 대신 한도(StageSim.LIMIT, 420초 — 까닭은 StageSim.LIMIT).
 func _mean(id: String) -> Array:
 	var hp := float((load(StageSim.hero_of(load("res://data/stages/%s.tres" % id))) as HeroData).max_hp)
 	var t := 0.0
 	var d := 0.0
 	for s in MEAN_SEEDS:
 		var r: Dictionary = await _run(id, s, false)
-		t += _wave_time(r) - maxf(r["mid_time"], 0.0) if r["boss"] else 300.0
+		t += _wave_time(r) - maxf(r["mid_time"], 0.0) if r["boss"] else StageSim.LIMIT
 		d += r["damage"] / hp
 	return [t / MEAN_SEEDS.size(), d / MEAN_SEEDS.size()]
 

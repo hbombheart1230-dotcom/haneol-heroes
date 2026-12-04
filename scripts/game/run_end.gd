@@ -14,7 +14,14 @@ static func record(main: Node, won: bool) -> void:
 		return
 	var level: int = main.progress.level if main.progress else 0
 	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
+	var was_open := HeroUnlock.open_ids(main.heroes)
 	apply(hero, st.id, level, won, main.state.elapsed, difficulty)
+	var called := HeroUnlock.after_record(was_open, main.heroes)  # 순서대로 열기: 이 승리로 다음 영웅이 열렸나
+	if called and main.hud:
+		main.hud.unlock_line = HeroUnlock.call_line(called)
+		if Feedback.instance:
+			Feedback.instance.play(HeroUnlock.rules().call_sound, 0.0)
+	DefeatLesson.record(hero.id, won, main.tutorial_director != null)  # 지면 다음 판 맨 처음 패 한 장 (조작 안내 판은 빼고)
 	GameSettings.save_settings()
 
 
@@ -47,7 +54,9 @@ static func press(main: Node, action: StringName) -> bool:
 				GameSettings.stage_id = main.run_config.stage.id
 				GameSettings.stage_picked = true
 			GameSettings.want_stage_list = false
+			GameSettings.replay_start = true  # 다시 하기로 시작한 판: 첫 물결 전에 패를 고른다 (RunConfig.replay_picks)
 		&"list":
+			GameSettings.replay_start = false
 			GameSettings.back_to_stage_list()
 		_:
 			return false

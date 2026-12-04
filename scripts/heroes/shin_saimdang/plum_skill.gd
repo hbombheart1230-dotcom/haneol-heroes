@@ -6,6 +6,11 @@ extends SkillDef
 @export var radius: float = 260.0
 @export var damage: int = 45
 @export var heal: int = 10
+## 회복 조건 (보통 난이도 6번, 사용자 2026-12-02 — 큰 한 방과 짝: "아픈 걸 피하면 산다"):
+## heal_big_only면 큰 한 방 대상 공격(BigHit.is_big)을 피해 열린 반격의 매화만 채운다 (작은 공격 회피로는 안 채움, Player.last_evade_big).
+## heal_cooldown초에 한 번만 (0 = 매번). 숙련 봇이 회피마다 채워 초충도가 판당 최대 체력의 2배를 채우던 것 (miss50 51% → 30%).
+@export var heal_big_only: bool = false
+@export var heal_cooldown: float = 0.0
 ## 매화 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
 @export_group("박자 (BeatHits, 꽃잎)")
@@ -15,9 +20,33 @@ extends SkillDef
 @export var beat_last_weight: float = 1.5
 @export var petal_travel: float = 0.12
 @export var beat_sfx: StringName = &"mat_brush"
+@export_group("범위 고리 바퀴살 (range_rings, 사용자: 없으면 허전 — 붓 획으로)")
+## 가운데서 뻗는 붓 획 수·굵기(px, 꽃잎 붓 획 그림이 보이게)·길이(반경 배, 최소~1)·방향 흔들림(도) — 곧은 바퀴살이 아니라 손으로 친 획.
+@export var spoke_count: int = 10
+@export var spoke_width: float = 10.0
+@export var spoke_len_min: float = 1.0
+@export var spoke_jitter_deg: float = 0.0
+
 @export_group("큰 변형 · 꽃비")
 ## 0보다 크면 이 시간(초) 동안 꽃잎이 남아 계속 피해.
 @export var petal_time: float = 0.0
+
+## 영웅 메타: 매화가 마지막으로 채운 시각 (쉬는 시간, 영웅마다).
+const HEALED_AT := &"plum_healed_at"
+
+
+## 지금 매화가 채울 수 있나 (큰 한 방 회피 조건·쉬는 시간).
+func _may_heal(p: Player) -> bool:
+	if p == null:
+		return false
+	if heal_big_only and not p.last_evade_big:
+		return false
+	if heal_cooldown > 0.0 and p.has_meta(HEALED_AT):
+		var now := EnemyAttack.now_sec()
+		var at: float = p.get_meta(HEALED_AT)
+		if now >= at and now - at < heal_cooldown:
+			return false
+	return true
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -34,9 +63,10 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, false, beat_sfx,
 			Callable(), func(en: Enemy) -> float: return travel * clampf(en.global_position.distance_to(center) / r, 0.0, 1.0))
 		hits = targets.size()
-	var h := ctx.player.health
-	if h and h.is_alive() and heal > 0:
-		h.current = mini(h.current + heal, h.max)
+	if heal > 0 and _may_heal(ctx.player):  # Health.heal을 거쳐 (회복 신호·숫자 연출·셈이 함께 — 예전엔 current를 직접 올려 빠졌다)
+		RunLevels.heal_by(ctx.player, heal)
+		ctx.player.set_meta(HEALED_AT, EnemyAttack.now_sec())
+		ctx.player.last_evade_big = false  # 큰 회피 한 번에 한 번만
 	if petal_time > 0.0:
 		var z := DamageZone.new()
 		z.ctx = ctx
@@ -49,7 +79,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
-		for i in 10:
-			var d := Vector2.from_angle(TAU * i / 10.0)
-			ctx.fx.add_slash(center + d * 30.0, center + d * radius, 10.0, 0.35, fx_color)
+		for i in spoke_count:
+			var d := Vector2.from_angle(TAU * i / spoke_count + deg_to_rad(VfxRng.range_f(-spoke_jitter_deg, spoke_jitter_deg)))
+			var len := radius * VfxRng.range_f(minf(spoke_len_min, 1.0), 1.0)
+			ctx.fx.add_slash(center + d * 30.0, center + d * len, spoke_width, 0.35, fx_color)
 	return SkillRun.instant(hits)  # 멈춤은 꽃잎이 다 닿은 뒤 한 번 (SkillMultiHit.finale)

@@ -14,9 +14,26 @@ extends SynergyEffect
 @export var color: Color = Color(0.55, 0.85, 1.0)
 @export var ring_radius: float = 46.0
 
+@export_group("보이기 (기본 꺼짐, 2026-12-02 시안 — 아침에 사용자가 고름)")
+## (가) 표식이 남은 동안 적 몸에서 방울·발밑 웅덩이 (SynergyMarkLayer). 색은 표식마다 (젖음은 흰 거품 — 한산 청록 갑판에서 물빛은 묻힌다).
+@export var show_drips: bool = false
+@export var drip_color: Color = Color(0.95, 0.97, 1.0, 0.9)
+@export var drip_count: int = 3
+@export var drip_size: float = 3.5
+@export var drip_speed: float = 1.6
+## (나) 센 타마다 (첫 번만이 아니라) 튀는 방울 + 고리.
+@export var show_splash: bool = false
+@export var splash_color: Color = Color(0.95, 0.97, 1.0, 1.0)
+@export var splash_count: int = 8
+## (다의 셋째) 표식 있는 적이 있는 동안 bonus_skill 단추 둘레가 빛난다 (SkillButtonDrawer) — '지금 그 기술'.
+@export var glow_button: bool = false
+@export var glow_color: Color = Color(0.95, 0.97, 1.0, 0.85)
 
+
+## 짝패 시계: 적 공격과 같은 시계 (게임은 실제 시각 그대로, 시뮬·자동 조작은 판 시각). 예전엔 늘 실제 벽시계라
+## 시뮬에선 표식이 판 내내, ×4 자동 조작에선 4배 길게 남았다 (sim_parity_12-03 2절 #1).
 static func now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return EnemyAttack.now_sec()
 
 
 func _key() -> StringName:
@@ -30,6 +47,10 @@ func marked(en: Enemy) -> bool:
 func mark(ctx: SkillContext, en: Enemy) -> void:
 	var fresh := not marked(en)
 	en.set_meta(_key(), now() + mark_time)
+	if (show_drips or glow_button) and ctx.fx:
+		var layer := SynergyMarkLayer.ensure(ctx.fx)
+		if layer:
+			layer.track(en, self)
 	if fresh:
 		en.set_meta(StringName(String(_key()) + "_told"), false)
 		if ctx.fx:
@@ -44,6 +65,7 @@ func adjust(ctx: SkillContext, en: Enemy, dmg: int) -> int:
 		mark(ctx, en)
 	elif id == bonus_skill and marked(en):
 		_tell(ctx, en)
+		_splash(ctx, en)
 		return roundi(dmg * bonus_mult)
 	return dmg
 
@@ -56,6 +78,7 @@ func on_projectile_hit(ctx: SkillContext, p: Projectile, en: Enemy) -> void:
 	if extra > 0 and en.health.is_alive():
 		en.health.damage(extra)
 		_tell(ctx, en)
+		_splash(ctx, en)
 
 
 func _tell(ctx: SkillContext, en: Enemy) -> void:
@@ -67,3 +90,12 @@ func _tell(ctx: SkillContext, en: Enemy) -> void:
 		ctx.fx.add_ring(en.global_position, ring_radius * 1.6, 0.4, color)
 		if bonus_label != "":
 			ctx.fx.add_label(en.global_position - Vector2(0, 100), bonus_label, color)
+
+
+## (나) 센 타마다 튀는 방울 + 고리 (show_splash, 기본 꺼짐).
+func _splash(ctx: SkillContext, en: Enemy) -> void:
+	if not show_splash or ctx.fx == null or not is_instance_valid(en):
+		return
+	ctx.fx.add_ring(en.global_position, ring_radius * 0.9, 0.3, splash_color)
+	for i in splash_count:
+		ctx.fx.add_spark(en.global_position + Vector2.from_angle(-PI * 0.5 + (i - splash_count * 0.5) * 0.35) * 24.0, splash_color)

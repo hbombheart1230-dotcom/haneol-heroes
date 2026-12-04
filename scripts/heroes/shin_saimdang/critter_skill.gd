@@ -33,6 +33,10 @@ const GROUP := &"hero_critters"
 ## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
 ## 붙는 마리는 그대로라 마릿수·턱 패가 우두머리에게도 같은 비율로 듬 (한 적 상한 안은 패를 무의미하게 해서 버림). 물결 정예·잡몹은 그대로.
 @export var boss_bite_scale: float = 1.0
+## 모든 물기 피해 배율 (1 = 그대로). 사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → 0.5.
+## 기본 피해(damage)가 정수라 ×0.5를 데이터 값으로는 못 맞춰 (5 → 2.5) 남는 소수를 다음 물기로 넘기는 배율로 둔다.
+## 패(마릿수·턱·간격)와 '먹 먹은 풀벌레'(×1.4)는 모두 이 위에 곱해지니 같은 비율로 내려간다.
+@export var bite_scale: float = 1.0
 ## 우두머리·중간 우두머리의 한 방(휘두름·충격파·돌진·장판)이 그 범위의 풀벌레를 이만큼까지 지운다 (0 = 끔).
 ## 사용자 2026-12-01 시험판 9 "대장이 나비를 죽여 줘 — 한 방에 두세 개씩" (CritterSwat).
 @export var boss_swat_max: int = 0
@@ -40,6 +44,10 @@ const GROUP := &"hero_critters"
 ## 사용자 2026-12-01 '가': 몸에 붙어 무는 풀벌레는 영웅을 겨눈 범위에 잘 안 들어서.
 @export var boss_shake_max: int = 0
 @export var boss_shake_margin: float = 40.0
+## 공격과 상관없이 몸 털기 간격(초, 0 = 끔): 우두머리급 몸 둘레에 풀벌레가 있으면 이 간격마다 boss_shake_max마리를 털어 낸다.
+## 사용자 2026-12-01 "우두머리가 풀벌레를 못 털어 낸다": 공격 끝에만 털면 3~4초에 한 번이라 (풀벌레는 초당 1마리 넘게 나옴) 늘 덮여 보였다
+## (탐침: 털린 몫 2~27%). 기절·멈춤 중엔 안 턴다.
+@export var boss_shake_every: float = 0.0
 ## 맞거나 털려 사라질 때 먹물 튀김 (사용자 2026-12-01 '나', 없으면 그냥 사라짐).
 @export var swat_vfx: SkillVfxData
 @export_group("한꺼번에 남는 수")
@@ -91,9 +99,11 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.flinch = flinch
 		c.spread = spread_targets
 		c.boss_scale = boss_bite_scale
+		c.bite_scale = bite_scale
 		c.swat_max = boss_swat_max
 		c.shake_max = boss_shake_max
 		c.shake_margin = boss_shake_margin
+		c.shake_every = boss_shake_every
 		c.swat_vfx = swat_vfx
 		c.damage = damage
 		c.hit_interval = hit_interval

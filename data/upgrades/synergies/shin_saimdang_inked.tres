@@ -15,10 +15,16 @@ bonus_mult = 1.4
 bonus_label = "먹 먹은 적"
 color = Color(0.78, 0.76, 0.86, 1)
 ring_radius = 46.0
+show_drips = true
+show_splash = true
+glow_button = true
+drip_color = Color(0.78, 0.76, 0.86, 1)
+splash_color = Color(0.78, 0.76, 0.86, 1)
+glow_color = Color(0.78, 0.76, 0.86, 1)
 
 [resource]
 script = ExtResource("1_def")
-min_level = 1
+min_level = 0
 id = &"sd_inked"
 title = "먹 먹은 풀벌레"
 description = "발묵 번짐에 닿은 적은 3초간 먹이 묻는다.

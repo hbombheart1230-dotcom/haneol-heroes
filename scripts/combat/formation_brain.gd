@@ -93,7 +93,7 @@ func tick(delta: float) -> void:
 		_done = true
 		broken.emit()
 		return
-	var player := spawner.target if spawner else null
+	var player := MetaRef.valid(spawner.target if spawner else null) as Node2D
 	var arrived := _move_anchor(delta, player)
 	cycle.tick(delta, arrived, ready)
 	if cycle.entered == FormationCycle.Phase.MOVE and player:
@@ -228,4 +228,6 @@ func why_not(e: Enemy) -> String:
 		return "down"
 	if e.reaction and e.reaction.is_staggered():
 		return "staggered"
+	if BossHush.holds(e):
+		return "hush"  # 우두머리 큰 한 방 동안 (BossHushData)
 	return ""

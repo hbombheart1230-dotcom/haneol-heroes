@@ -14,6 +14,10 @@ static var _cached: InkUiStyle
 @export var bar_under: Color = Color(0.9, 0.84, 0.7, 0.26)
 @export var enemy_fill: Color = Color(0.86, 0.2, 0.16)
 @export var elite_fill: Color = Color(0.94, 0.74, 0.28)
+@export_group("영웅 체력 막대")
+## 빨강은 적 예고에만 (2026-12-02 사용자: 맞을 때 빨강을 다른 색으로) — 옥빛, 맞은 직후엔 밝은 옥빛.
+@export var hero_fill: Color = Color(0.27, 0.66, 0.55)
+@export var hero_hurt_fill: Color = Color(0.62, 0.93, 0.82)
 @export_group("내닫기 충전 표시")
 @export var pip_radius: float = 20.0
 @export var pip_ring: Color = Color(0.09, 0.09, 0.11, 0.9)

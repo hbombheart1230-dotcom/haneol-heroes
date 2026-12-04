@@ -4,7 +4,7 @@ extends RefCounted
 ## 회피 성공(회피 반격의 시작점):
 ## - 예고 중 대시로 예고 영역 밖으로 나가는 그 순간 즉시 (무적·반격이 바로 시작, 실기기 피드백)
 ## - 또는 타격 순간 대시 무적으로 영역 안에서 버텼을 때
-## 영역 모양: 원(SLAM: 플레이어 위치 / SHOCKWAVE: 자기 위치), 부채꼴(CONE), 직사각형(CHARGE).
+## 영역 모양·맞힘·회피 판정은 EnemyAttackHit.
 ## patterns가 있으면 공격마다 다음 패턴으로 바꾼다 (보스).
 
 enum State { READY, WINDUP, RECOVER }
@@ -16,6 +16,10 @@ static var max_concurrent: int = 4
 ## 대시로 원에서 빠져나간 것을 회피로 인정하는 시간(초).
 static var escape_window: float = 0.3
 
+## 이 적의 난이도 (Enemy._melee_context가 넣는다): 예고 보이기(TellShowData)가 본다.
+## 마지막 돌진이 벽·장애물에 막혀 짧게 끝났나 (EnemyActions가 넣음, 이어 달리는 돌진의 꺾임 제한을 푼다).
+var last_charge_clipped: bool = false
+var tell_level: int = 0
 var data: EnemyAttackData
 ## 무리 공통 규칙 (일제 사격 박자). 없으면 박자 없이 바로 쏜다.
 var ai: EnemyAIData
@@ -52,6 +56,14 @@ var start_check: Callable
 ## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
 ## 이어치기 다음 타(_chained)는 붙잡지 않는다: 박자 한 번에 묶음 전체 (철포 대장 3연발, 메인 결정 2026-12-01).
 var beat_hold: Callable
+## 참이면 새 예고를 시작하지 않는다 (우두머리 큰 한 방 동안, BossHush). 이어치기 다음 타는 붙잡지 않는다 (이미 시작한 묶음).
+var hush_hold: Callable
+## 이 공격이 틱을 돈 판 시간 합 (초, 멈춤·느린 프레임에도 틱 delta만큼만 감, BossHush 미루기 시계).
+var age: float = 0.0
+## 참이면 큰 한 방 예고를 잠깐 미룬다 (우두머리: 다른 적 예고가 떠 있는 동안 최대 BossHushData.defer_max, BossHush.defer).
+var big_defer: Callable
+## 비어 있지 않으면 (공격 데이터, 영웅) → 줄 피해 (큰 한 방 BigHit, EnemySetup이 우두머리·중간 우두머리·정예에 건다).
+var hit_damage: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
 ## 이어치기 대기 중 (거리 검사 없이 나간다).
@@ -73,8 +85,19 @@ var lead_min_windup: float = 0.0
 ## 접근 중 공격 준비 (EnemyAIData.walkup_*): 사거리 밖 이만큼(px)까지 걸으며 예고를 시작할 수 있다. 0 = 끔.
 var walkup_bonus: float = 0.0
 var walkup_slam: bool = false
+## 내려치기 뛰어들기 대상 (졸병 SLAM, Enemy._melee_context가 넣는다 — EnemySteer.slam_leap).
+var slam_leap: bool = false
 ## 이번 예고 동안 다가갈 거리(px): 예고 시간 동안 같은 속도로 걷는다 (EnemySteer.busy).
 var walkup_px: float = 0.0
+## 나온 뒤 첫 예고는 일제 사격 박자를 기다리지 않는다 (EnemyAIData.volley_first_free). 한 번 쓰면 꺼진다.
+var first_shot_free: bool = false
+## 늦게 치기 (성질 LATE_STRIKE, GrowthCounters가 넣는다): 예고가 다 찬 뒤 이만큼(초) 숨을 고르고 친다. 0 = 바로.
+var late_hold: float = 0.0
+## 물러나며 쏘기 (성질 KITE): 겨누는 동안 이 배율로 뒷걸음 (데이터 kite_while_aiming이 크면 그쪽).
+var kite_extra: float = 0.0
+var _holding: bool = false
+## 이번 예고가 이어치기 다음 타인지 (늦게 치기는 첫 타에만).
+var _chain_hit: bool = false
 
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
@@ -111,6 +134,12 @@ func is_shoot() -> bool:
 	return data.kind == EnemyAttackData.Kind.SHOOT
 
 
+## 쉬는 중이면 남은 쉬는 시간을 wait초로 줄인다 (노려 쏘기, GrowthCounters).
+func hurry(wait: float) -> void:
+	if state == State.READY and _cooldown > wait:
+		_cooldown = wait
+
+
 ## 다음 공격까지 남은 대기(쿨다운·멈춤) 초.
 func cooldown_left() -> float:
 	return maxf(_cooldown, hold_left)
@@ -142,8 +171,20 @@ func is_flashing(flash_time: float) -> bool:
 	return windup_left() <= flash_time
 
 
+## 0~1 실제로 칠 때까지의 진행 (늦게 치기 한 박자 포함): 예고가 다 차도 한 박자 남았으면 1이 아니다 (떨어지는 추, SlamWeight).
+func strike_progress() -> float:
+	if state != State.WINDUP:
+		return 0.0
+	var extra := late_hold if late_hold > 0.0 and not _chain_hit and not is_shoot() else 0.0
+	var total := _windup_total + extra
+	var left := _timer if _holding else _timer + extra
+	return clampf(1.0 - left / maxf(total, 0.001), 0.0, 1.0)
+
+
 ## 0~1 예고 진행률 (예고 중이 아니면 0).
 func windup_ratio() -> float:
+	if state == State.WINDUP and _holding:
+		return 1.0
 	return clampf(1.0 - _timer / maxf(_windup_total, 0.001), 0.0, 1.0) if state == State.WINDUP else 0.0
 
 
@@ -151,13 +192,18 @@ func windup_ratio() -> float:
 func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if state != State.READY or player == null:
 		return false
+	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
+	var turn_from := aim_dir if _chained and data.chain_turn_max_deg > 0.0 and not last_charge_clipped else Vector2.ZERO
 	state = State.WINDUP
+	_chain_hit = _chained
 	_chained = false
+	first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
 	if guard_next:
 		_armor_left = maxf(_armor_left, data.windup + 0.05)
 		guard_next = false
 	active_windups += 1
-	_timer = data.windup
+	var w := TellShowData.get_default().windup_for(data, tell_level)  # 난이도별 예고 보이기 (나: 짧게, 기본은 data.windup 그대로)
+	_timer = w
 	if data.draw_name != "" and first_use.has(data.draw_name):  # 처음 쓰는 뽑기 기술: 외침 + 예고 더 길게
 		_timer += float(first_use[data.draw_name])
 		first_use.erase(data.draw_name)
@@ -166,12 +212,17 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	_windup_total = _timer
 	escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
 	target_point = player.global_position
-	if lead_k > 0.0 and not is_shoot() and data.windup >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리)
-		target_point += (player.velocity * data.windup * lead_k).limit_length(lead_max)
+	if lead_k > 0.0 and not is_shoot() and w >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리, 실제 예고 길이로)
+		target_point += (player.velocity * w * lead_k).limit_length(lead_max)
 	aim_origin = self_pos
 	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
+	if walkup_px > 0.0 and ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)
+		walkup_px += ai.walkup_depth
 	var to_p := target_point - self_pos
 	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
+	if turn_from != Vector2.ZERO:  # 만주 말 돌진: 영웅 쪽으로 chain_turn_max_deg까지만 꺾는다
+		var lim := deg_to_rad(data.chain_turn_max_deg)
+		aim_dir = turn_from.rotated(clampf(turn_from.angle_to(aim_dir), -lim, lim))
 	aim_origin += aim_dir * walkup_px  # 걸어 도착할 자리부터 예고가 뜬다
 	_evaded = false
 	_was_inside = contains(player.global_position)
@@ -182,6 +233,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_since_strike += delta
+	age += delta
 	_armor_left = maxf(_armor_left - delta, 0.0)
 	hold_left = maxf(hold_left - delta, 0.0)
 	if player:
@@ -192,7 +244,8 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
 					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
-					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or EnemyBrain.volley_open(ai, now_sec())):
+					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
+					and (_chained or not hush_hold.is_valid() or not bool(hush_hold.call())) 					and (_chained or not big_defer.is_valid() or not bool(big_defer.call())):
 				begin_windup(self_pos, player)
 		State.WINDUP:
 			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
@@ -201,6 +254,10 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			if not is_shoot():
 				_check_escape(player)
 			_timer -= delta
+			if _timer <= 0.0 and late_hold > 0.0 and not _holding and not _chain_hit and not is_shoot():  # 늦게 치기: 고리가 다 찬 채 한 박자 (끝 번쩍임이 한 번 더)
+				_holding = true
+				_timer = late_hold
+				return Result.NONE
 			if _timer <= 0.0:
 				var r := Result.FIRED if is_shoot() else strike(player)
 				_end_windup()
@@ -233,61 +290,34 @@ func _next_pattern(dist: float, chain: bool = true) -> void:
 		data = patterns[_pattern_index]
 
 
-## 예고 중 원 밖으로 대시해 나가는 순간 바로 회피 처리.
+## 예고 중 원 밖으로 대시해 나가는 순간 바로 회피 처리 (판정은 EnemyAttackHit).
 func _check_escape(player: Player) -> void:
-	if _evaded or player == null or player.is_dead():
-		return
-	var inside := contains(player.global_position)
-	if _was_inside and not inside and (player.is_dashing() or (player.dashed_within(escape_window) and contains(player.dash_start_position()))) 			and not _into_block(player):
-		_evaded = true
-		player.register_evade()
-	_was_inside = inside
+	EnemyAttackHit.check_escape(self, player)
 
 
-## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피.
+## 지금 공격이 큰 한 방인지 (큰 한 방이 걸리는 적의 큰 공격). 피하면 Player.register_evade(true).
+func is_big_hit() -> bool:
+	return hit_damage.is_valid() and BigHit.is_big(data)
+
+
+## 지금 공격이 영웅에게 줄 피해 (큰 한 방이면 최대 체력 대비, BigHit — 떨어진 자리 BossMark도 같은 값).
+func damage_for(player: Player) -> int:
+	return int(hit_damage.call(data, player)) if hit_damage.is_valid() else data.damage
+
+
+## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피 (EnemyAttackHit).
 func strike(player: Player) -> Result:
-	if player == null or player.is_dead():
-		return Result.MISSED
-	if _evaded:
-		return Result.EVADED
-	var inside := contains(player.global_position)
-	if inside and player.is_dashing():
-		player.register_evade()
-		return Result.EVADED
-	if not inside and player.dashed_within(escape_window) and contains(player.dash_start_position()) and not _into_block(player):
-		player.register_evade()
-		return Result.EVADED
-	if inside:
-		return Result.HIT if player.apply_hit(data.damage) else Result.MISSED
-	return Result.MISSED
+	return EnemyAttackHit.strike(self, player)
 
 
-## 이 예고와 함께 깔린 다른 예고(빠질 길 막기 BossMark) 안으로 내닫았는지: 그러면 빠져나간 것이 아니다 (회피·회피 무적 없음).
-## escape_blocked는 표시를 깐 쪽이 넣는다 (BossMark.spawn), 내닫기가 내려앉을 자리로 본다.
+## 빠질 길 막기 표시 안으로 내닫았는지 (EnemyAttackHit.into_block).
 func _into_block(player: Player) -> bool:
-	if not escape_blocked.is_valid():
-		return false
-	var land := player.dash_start_position() + player.get_dash_direction() * PlayerDash.reach_now(player)  # 끝 미끄러짐·뒤로 빠지기 배수까지
-	return bool(escape_blocked.call(land))
+	return EnemyAttackHit.into_block(self, player)
 
 
-## 예고 영역 안인지 (모양별).
+## 예고 영역 안인지 (모양별, EnemyAttackHit.contains).
 func contains(pos: Vector2) -> bool:
-	match data.kind:
-		EnemyAttackData.Kind.SHOCKWAVE:
-			return pos.distance_to(aim_origin) <= data.radius
-		EnemyAttackData.Kind.CONE:
-			var off := pos - aim_origin
-			var d := off.length()
-			if d > data.radius:
-				return false
-			return d < 1.0 or aim_dir.dot(off / d) >= cos(deg_to_rad(data.angle_degrees * 0.5))
-		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.PULL, EnemyAttackData.Kind.THRUST:
-			var off := pos - aim_origin
-			var along := off.dot(aim_dir)
-			var side := absf(off.dot(aim_dir.orthogonal()))
-			return along >= -data.width * 0.5 and along <= data.length and side <= data.width * 0.5
-	return pos.distance_to(target_point) <= data.radius
+	return EnemyAttackHit.contains(self, pos)
 
 
 ## 돌진(CHARGE) 끝 지점.
@@ -308,13 +338,19 @@ func interrupt(cooldown: float, rearm: float, p_guard_next: bool = false) -> voi
 	guard_next = guard_next or p_guard_next
 
 
-## 등장 뒤 첫 공격 대기 (0.3~1.5초 무작위). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
-static func first_wait(seed_id: int) -> float:
+## 등장 뒤 첫 공격 대기 (기본 0.3~1.5초 무작위, 원거리는 EnemyAIData.ranged_first_wait_*). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
+static func first_wait(seed_id: int, ai_data: EnemyAIData = null, shooter: bool = false) -> float:
+	var lo := 0.3
+	var hi := 1.5
+	if shooter and ai_data:  # 원거리는 나오자마자 쏘게 값으로 줄인다 (예고는 그대로 거친다)
+		lo = ai_data.ranged_first_wait_min
+		hi = maxf(ai_data.ranged_first_wait_max, lo)
+	var r := RandomNumberGenerator.new()  # 적 자신의 난수: 전역 줄(randf)을 쓰지 않는다 (게임 로직 난수가 그림·다른 적과 엉키지 않게)
 	if seed_id < 0:
-		return randf_range(0.3, 1.5)
-	var r := RandomNumberGenerator.new()
-	r.seed = seed_id
-	return r.randf_range(0.3, 1.5)
+		r.randomize()  # 씨앗 없는 적 (보통 게임): 제 난수를 섞어서
+	else:
+		r.seed = seed_id
+	return r.randf_range(lo, hi)
 
 
 ## 지금 시각(초): 보통은 실제 시간, 시뮬레이션·테스트는 clock으로 고정 틱 시간을 넣는다.
@@ -342,5 +378,6 @@ func cancel() -> void:
 
 
 func _end_windup() -> void:
+	_holding = false
 	if state == State.WINDUP:
 		active_windups = maxi(active_windups - 1, 0)

@@ -4,13 +4,15 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/cc_grasshopper/cc_grasshopper.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/cc_hop.tres" id="beh"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_punish_charge_normal.tres" id="g_growth_punish_charge_normal"]
 
 [sub_resource type="Resource" id="Attack_shoot"]
 script = ExtResource("2_attack")
 kind = 1
 trigger_range = 420.0
 windup = 0.7
-damage = 12
+damage = 15
 cooldown = 1.6
 recovery = 0.3
 projectile_speed = 700.0
@@ -19,11 +21,12 @@ projectile_radius = 14.0
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge_normal")])
 id = &"cc_grasshopper"
 display_name = "방아깨비 궁수"
 stagger_time = 0.3
 hit_resets_attack = true
-max_hp = 25
+max_hp = 60
 xp = 2
 move_speed = 150.0
 contact_damage = 0

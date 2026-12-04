@@ -11,6 +11,16 @@ extends SkillDef
 @export var aim_body_reach: float = 0.0
 ## 0 이상이면 별들을 화면(카메라에 보이는 곳) 안쪽 이만큼(px) 안으로 당긴다 (넓게 퍼져도 화면 밖으로 나가지 않게). 음수면 안 당김.
 @export var aim_view_margin: float = -1.0
+## 화면 안으로 당길 때 별자리 모양(별 사이 간격)을 지킨다: 별마다 가장자리에 붙이지 않고, 세종 쪽으로 별자리 전체를 같은 비율로 줄인다.
+## false면 예전처럼 별마다 가장자리에 붙임 — 세로 화면에서 별이 우두머리 위로 몰려 부르기 몫이 커지던 것 (사용자 결정 2026-12-02).
+@export var view_keep_shape: bool = false
+## 모양 지키며 줄일 때 가장 작은 비율: 세종이 화면 가장자리(벽 앞)에 서 있어도 별자리가 한 점으로 오그라들지 않게 (검토).
+## 이보다 더 줄여야 하는 별만 예전처럼 가장자리에 붙인다.
+@export_range(0.0, 1.0) var view_min_scale: float = 0.4
+## true면 화면 상자 밖 별은 당기지 않고 버린다 (가장자리에 붙인 별이 세로 화면에서 우두머리 위로 몰려 부르기 몫이 커지던 것,
+## 메인 결정 2026-12-02). 겨눈 마지막 별(keep_last)은 그대로, 다 버려지면 세종에 가장 가까운 별 하나를 가장자리에 남긴다.
+## 마지막 별이 버려지면 다 모은 큰 별도 없다 (부르기는 겨눈 적이 없어 마지막 별이 화면 밖일 수 있다).
+@export var view_drop_outside: bool = false
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
@@ -65,6 +75,33 @@ extends SkillDef
 @export var core_stop: float = 0.06
 @export var core_vfx_gain: int = 2
 @export var core_sfx: Array[StringName] = [&"gugak_jing", &"gugak_big"]
+@export_group("별비 (사용자 2026-12-03: 유성과 다르게 — 작은 별 여러 개가 위에서 수직으로)")
+## 별마다 하나 떨어지던 유성 대신 작은 별 여럿이 그 별의 터짐 반경 안에 나눠 떨어지고 닿은 자리마다 작은 별빛.
+## 그림일 뿐: 피해·반경·타수·맞는 때는 그대로 (별 자리에서 fall_delay초에 한 번). rain_counts가 비면 예전 유성.
+## 별 수·긴 변(px)은 성장 단계(SkillGrowthData 0~4)마다.
+@export var rain_art: Texture2D
+@export var rain_counts: PackedInt32Array = PackedInt32Array()
+@export var rain_sizes: PackedFloat32Array = PackedFloat32Array()
+@export var rain_color: Color = Color(1, 0.86, 0.45, 1)
+## 떨어지기 시작하는 높이(px, 바로 위), 흩어지는 반경(터짐 반경 배), 가장 이른 닿음(fall_delay 배, 1 = 다 같이 닿음).
+@export var rain_height: float = 460.0
+@export var rain_scatter: float = 0.8
+@export var rain_early: float = 0.55
+## 별 머리가 그림 가운데에서 아래로 떨어진 몫 (긴 변 배): 머리가 닿는 자리에 오게 그림을 이만큼 올려 떨어뜨린다.
+@export var rain_head_k: float = 0.37
+## 작은 별이 닿을 때 별빛 (크기는 그림 데이터).
+@export var rain_land_vfx: SkillVfxData
+## 별비일 때 별자리 별 하나(피해 자리)의 터짐: 비면 shower_vfx. 큰 가시 별 그림(유성 터짐과 같은 모양) 대신 작은 별가루 (큰 별은 shower_vfx 그대로).
+@export var rain_hit_vfx: SkillVfxData
+
+
+## 지금 성장 단계의 별비 별 수·크기 (없으면 0).
+func rain_count() -> int:
+	return rain_counts[clampi(SkillGrowthData.get_default().stage_of(vfx_level), 0, rain_counts.size() - 1)] if not rain_counts.is_empty() else 0
+
+
+func rain_size() -> float:
+	return rain_sizes[clampi(SkillGrowthData.get_default().stage_of(vfx_level), 0, rain_sizes.size() - 1)] if not rain_sizes.is_empty() else 0.0
 
 
 ## 모은 만큼 별 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_stars).
@@ -101,7 +138,11 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			dir = to.normalized()
 			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
 	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45)  # 가운데 별은 가까워도 reach의 0.45 이상
-	var run := StarChainRun.new(self, ctx, in_view(ctx, pts, far > 0.0), _is_full(charge), charge)
+	var last := pts[pts.size() - 1]
+	var shown := in_view(ctx, pts, far > 0.0)
+	# 버림: 큰 별(다 모은 마지막 별)이 화면 밖이라 버려졌으면 큰 별도 없다 (남은 별에 옮겨 박지 않음 — 부르기에서 우두머리 위로 몰림)
+	var core := not view_drop_outside or shown[shown.size() - 1] == last
+	var run := StarChainRun.new(self, ctx, shown, _is_full(charge) and core, charge)
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
 
@@ -113,11 +154,45 @@ func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> 
 	var cam := vp.get_camera_2d() if vp else null
 	if aim_view_margin < 0.0 or cam == null:
 		return pts
-	var half := vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin
+	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
 	var c := cam.get_screen_center_position()
-	for i in pts.size() - (1 if keep_last else 0):
-		pts[i] = pts[i].clamp(c - half.maxf(0.0), c + half.maxf(0.0))
+	var n := pts.size() - (1 if keep_last else 0)
+	if view_drop_outside:
+		return drop_outside(pts, n, c - half, c + half)
+	if view_keep_shape:
+		var o := ctx.player.global_position.clamp(c - half, c + half)  # 세종이 상자 밖(벽 앞·카메라 늦음)이어도 상자 안 점을 중심으로
+		var k := maxf(fit_scale(o, pts.slice(0, n), c - half, c + half), view_min_scale)
+		for i in n:
+			pts[i] = o + (pts[i] - o) * k
+	for i in n:  # 남은 것(세종이 화면 가장자리에 있을 때 등)만 가장자리에
+		pts[i] = pts[i].clamp(c - half, c + half)
 	return pts
+
+
+## 앞 n개 중 [lo, hi] 상자 밖 별을 뺀다 (n 뒤 별은 그대로). 앞 n개가 다 빠지면 첫 별을 상자 가장자리로 당겨 하나 남긴다.
+static func drop_outside(pts: PackedVector2Array, n: int, lo: Vector2, hi: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in n:
+		if pts[i] == pts[i].clamp(lo, hi):
+			out.append(pts[i])
+	if out.is_empty() and n > 0:
+		out.append(pts[0].clamp(lo, hi))
+	for i in range(n, pts.size()):
+		out.append(pts[i])
+	return out
+
+
+## origin에서 pts로 뻗은 별자리를 같은 비율 k(0~1)로 줄여 모두 [lo, hi] 상자 안에 들게 하는 가장 큰 k.
+static func fit_scale(origin: Vector2, pts: PackedVector2Array, lo: Vector2, hi: Vector2) -> float:
+	var k := 1.0
+	for p in pts:
+		var v := p - origin
+		for ax in 2:
+			if v[ax] > 0.001:
+				k = minf(k, (hi[ax] - origin[ax]) / v[ax])
+			elif v[ax] < -0.001:
+				k = minf(k, (lo[ax] - origin[ax]) / v[ax])
+	return clampf(k, 0.0, 1.0)
 
 
 func _is_full(charge: float) -> bool:
@@ -203,6 +278,8 @@ class StarChainRun extends SkillRun:
 			if next >= pts.size():
 				finished = shower == null or shower.done()
 				break
+			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
+				rake = null
 			hits += skill.link(ctx, prev, pts[next], struck, rake)
 			if shower:
 				shower.add_star(pts[next], next)

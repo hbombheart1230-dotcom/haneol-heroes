@@ -23,6 +23,11 @@ var respawns: PackedFloat32Array = PackedFloat32Array()
 var potions: Array[Dictionary] = []
 var rng := RandomNumberGenerator.new()
 var _t: float = 0.0
+## 항아리·약사발이 바뀔 때마다 1씩 (그때만 다시 그린다), 약사발이 있을 때만 초당 20번 (흔들림·김·깜빡임).
+## 2026-12-03 사용자 '끊김 부르는 배경 움직임은 최소로': 예전엔 매 물리 걸음 다시 그렸고 항아리 고리도 반짝였다.
+var _version: int = 0
+var _drawn: int = -1
+var _pace := RedrawPace.new()
 
 
 func _ready() -> void:
@@ -38,6 +43,7 @@ func setup(d: BreakableData, r: Rect2, seed_value: int = 0) -> void:
 	jars = PackedVector2Array()
 	respawns = PackedFloat32Array()
 	potions.clear()
+	_version += 1
 	if d:
 		for i in d.count:
 			_place()
@@ -68,8 +74,50 @@ func _place() -> void:
 	var avoid := jars.duplicate()
 	if player:
 		avoid.append(player.global_position)
-	var blocked := func(p: Vector2) -> bool: return obstacles != null and obstacles.blocks(p, data.radius)
-	jars.append(pick_spot(rng, area, avoid, data.min_gap, data.clear_radius, blocked))
+	var poly := walk_poly()
+	var blocked := func(p: Vector2) -> bool:
+		return (obstacles != null and obstacles.blocks(p, data.radius)) or (poly.size() >= 3 and not WalkArea.contains(poly, p))
+	jars.append(walkable(pick_spot(rng, area, avoid, data.min_gap, data.clear_radius, blocked)))
+	_version += 1
+
+
+## 지금 걸을 수 있는 곳 (영웅의 walk_area — 구역을 넘으면 그 구역 것, 비면 영역 사각만).
+func walk_poly() -> PackedVector2Array:
+	return player.walk_area if player else PackedVector2Array()
+
+
+## 걸을 수 있는 곳 안으로 당긴 자리 (물건·탕약이 못 가는 곳에 생기지 않게 — 시험판 13 초충도 2구역 꽃밭 아래 탕약):
+## 다각형 안으로, 막는 것(Obstacles 원) 안이면 원 밖으로 밀고 다시 다각형 안으로.
+func walkable(p: Vector2) -> Vector2:
+	var poly := walk_poly()
+	var q := WalkArea.clamp_point(poly, p) if poly.size() >= 3 else p
+	if obstacles:
+		for c in obstacles.circles:
+			var o := Vector2(c.x, c.y)
+			if q.distance_to(o) < c.z:
+				q = o + ((q - o).normalized() if q.distance_to(o) > 0.5 else Vector2.DOWN) * (c.z + 1.0)
+				if poly.size() >= 3:
+					q = WalkArea.clamp_point(poly, q)
+	return q
+
+
+## 구역을 넘은 뒤 (ZoneHop._apply, 막는 것을 새로 세운 뒤): 새 구역의 걸을 수 없는 곳·막는 것 안에 남은 물건은 다시 놓고, 바닥 탕약은 안으로 당긴다.
+func refit() -> void:
+	if data == null:
+		return
+	var poly := walk_poly()
+	if poly.size() < 3:
+		return
+	var n := 0
+	for i in range(jars.size() - 1, -1, -1):
+		if not WalkArea.contains(poly, jars[i]) or (obstacles != null and obstacles.blocks(jars[i], data.radius)):
+			jars.remove_at(i)
+			n += 1
+	for i in n:
+		_place()
+	for pt in potions:
+		pt.pos = walkable(pt.pos)
+	_version += 1  # 한가한 틀: 다시 그리기는 판 번호로 (queue_redraw 대신)
 
 
 func _physics_process(delta: float) -> void:
@@ -95,7 +143,10 @@ func tick(delta: float) -> void:
 			_drink(i)
 		elif potions[i].age >= data.potion_lifetime:
 			potions.remove_at(i)
-	queue_redraw()
+			_version += 1
+	if _version != _drawn or (not potions.is_empty() and _pace.due(delta)):
+		_drawn = _version
+		queue_redraw()
 
 
 func _on_melee_swung(direction: Vector2, _hits: int) -> void:
@@ -112,12 +163,14 @@ func _on_melee_swung(direction: Vector2, _hits: int) -> void:
 func break_at(i: int) -> void:
 	var p := jars[i]
 	jars.remove_at(i)
+	_version += 1
 	respawns.append(data.respawn_time)
 	var dropped := rng.randf() < data.drop_chance
 	if dropped:
-		potions.append({"pos": p, "age": 0.0})
+		var at := walkable(p)  # 탕약은 걸을 수 있는 곳에 (물건이 가장자리 밖에 걸쳐 있어도)
+		potions.append({"pos": at, "age": 0.0})
 		if reward_fx:
-			reward_fx.land(p, POTION_COLOR)
+			reward_fx.land(at, POTION_COLOR)
 	if fx:
 		fx.add_ring(p, data.radius * 2.0, 0.3, Ink.INK)
 		fx.add_spark(p, Ink.PAPER)
@@ -129,6 +182,7 @@ func break_at(i: int) -> void:
 func _drink(i: int) -> void:
 	var p: Vector2 = potions[i].pos
 	potions.remove_at(i)
+	_version += 1
 	var healed := 0
 	if player and player.health:
 		healed = ceili(player.health.max * data.heal_fraction)
@@ -149,7 +203,7 @@ func _draw() -> void:
 	if data.texture:
 		var ts := data.texture.get_size()
 		var size := Vector2(ts.x / ts.y * data.display_height, data.display_height)
-		var glint := 0.6 + 0.3 * sin(_t * 3.0)
+		var glint := 0.75  # 깰 수 있는 물건 고리: 반짝임 없이 그대로 (움직임 최소)
 		for p in jars:  # 발밑 금빛 먹 고리: 깰 수 있는 물건 표시
 			draw_set_transform(p, 0.0, Vector2(1.0, 0.4))
 			InkPaint.ring(self, Vector2.ZERO, data.radius * 1.2, Color(Ink.GOLD, glint))
@@ -174,12 +228,12 @@ func _draw_potion(p: Vector2, age: float) -> void:
 	var base := Transform2D(0.0, Vector2.ONE * POTION_SCALE, 0.0, p + Vector2(0, sin(_t * 3.0 + p.x) * 4.0))
 	draw_set_transform_matrix(base)
 	var bowl := Color(0.95, 0.94, 0.88)
-	draw_colored_polygon(PackedVector2Array([Vector2(-20, -2), Vector2(20, -2), Vector2(12, 14), Vector2(-12, 14)]), bowl)
-	draw_polyline(PackedVector2Array([Vector2(-20, -2), Vector2(-12, 14), Vector2(12, 14), Vector2(20, -2)]), Ink.INK, 2.0)
+	Ink.blob(self, Vector2(0, 5), 19.0, Ink.INK, 2.0, 0.05, 0.62)  # 사발 몸: 붓으로 찍은 먹 테 위에 흰 덩어리
+	Ink.blob(self, Vector2(0, 4), 17.0, bowl, 2.0, 0.05, 0.62)
 	draw_set_transform_matrix(base * Transform2D(0.0, Vector2(1.0, 0.35), 0.0, Vector2(0, -2)))
-	draw_circle(Vector2.ZERO, 20.0, bowl)
-	draw_circle(Vector2.ZERO, 16.0, Color(0.35, 0.12, 0.06))
-	draw_arc(Vector2.ZERO, 20.0, 0.0, TAU, 24, Ink.INK, 2.0)
+	Ink.blob(self, Vector2.ZERO, 22.5, Ink.INK, 1.0, 0.04)  # 사발 입 먹 테 (고리 그림은 눌리면 너무 가늘다)
+	Ink.blob(self, Vector2.ZERO, 19.5, bowl, 1.0, 0.04)
+	Ink.blob(self, Vector2.ZERO, 15.0, Color(0.35, 0.12, 0.06), 4.0, 0.1)
 	draw_set_transform_matrix(base)
 	for k in 2:
 		var x := -6.0 + k * 12.0

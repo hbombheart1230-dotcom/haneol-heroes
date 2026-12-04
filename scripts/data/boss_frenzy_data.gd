@@ -53,5 +53,49 @@ extends Resource
 ## 둘째부터는 체력이 elite_next_hp 아래로 내려가면 (채운 뒤 다시).
 @export var elite_by_level: PackedInt32Array = PackedInt32Array()
 @export var elite_next_hp: float = 0.3
+## 외침이 끝날 때 정예와 함께 부를 그 전장의 다른 중간 우두머리 수 (물결 elite_group 가운데 정예가 아닌 것, 차례로).
+## 난이도(EnemySpawner.difficulty_mode: 보통·어려움·지옥)마다. 사용자 2026-12-01 "보통: 중간 우두머리 1 + 정예 1"
+## (어려움·지옥 값은 아직 보통과 같게 둔 자리값 — 보통이 잡힌 뒤 정함, build/plan/boss_frenzy_summons_by_level.md. 0으로 두면 보통보다 쉬워진다).
+## 정예 수 elite_by_level은 똑똑함 단계(difficulty_level), 이것은 난이도(difficulty_mode)로 고른다 — 어려움·지옥 때 하나로 맞출 것. 묶음 배열 기본값은 비워 둔다.
+@export var mid_by_level: PackedInt32Array = PackedInt32Array()
+## 외침 뒤 체력이 mid_next_hp 아래로 내려가면 중간 우두머리를 이만큼 더 (난이도 difficulty_mode마다, 한 번). 비면 꺼짐 (기본).
+## 막는 영웅 성장: 개수·범위 (hard_hell_plan 3장 '어려움 체력 50%에서 중간 1 더').
+@export var mid_next_by_level: PackedInt32Array = PackedInt32Array()
+@export var mid_next_hp: float = 0.5
 ## 어려움 이상 (난이도 단계 1+) 광폭 중 부르기 간격 (0이면 summon_every 그대로).
 @export var summon_every_hard: float = 0.0
+@export_group("또렷이 (사용자 시험판 11 \"광폭인지 뭔지 하나도 안 보여. 소리로도 알려 주고 보스 피통에도 표시를 확실하게\")")
+## 외침 소리: 있는 소리를 낮게(roar_pitch배) 한꺼번에 겹친다 (받아 오지 않음). 비면 예전처럼 gugak_kill 하나.
+@export var roar_sfx: Array[StringName] = []
+@export var roar_pitch: float = 0.6
+## 외침 동안 음악을 이만큼(dB) 낮췄다가 (music_duck_in초) music_duck_hold초 머문 뒤 music_duck_out초에 걸쳐 되돌린다. 0이면 끔.
+@export var music_duck_db: float = 0.0
+@export var music_duck_in: float = 0.08
+@export var music_duck_hold: float = 1.0
+@export var music_duck_out: float = 0.8
+## 체력 막대: 광폭 문턱 눈금 색, 광폭 중 막대 테두리 금빛 맥박 (색·두께 px·박자 Hz), 채워지는 몫을 밝게 보이는 시간(초).
+## 빨강은 예고 전용이라 쓰지 않는다.
+@export var bar_mark_color: Color = Color(1.0, 0.78, 0.25)
+@export var bar_glow_color: Color = Color(1.0, 0.8, 0.3)
+@export var bar_glow_width: float = 5.0
+@export var bar_glow_hz: float = 1.6
+@export var refill_show_time: float = 1.6
+## 외침 때 큰 '광폭' 붓 글씨를 화면(체력 막대 아래 가운데)에 이 시간(초) 띄운다 (roar_label_size px). 우두머리 머리 위에 쓰면
+## 우두머리가 화면 위쪽일 때 막대 밑에 가려 안 보였다 (시험판 11 영상). 0이면 예전처럼 우두머리 머리 위.
+@export var roar_banner_time: float = 0.0
+@export var refill_color: Color = Color(1.0, 0.95, 0.7)
+## 광폭 중 몸 둘레 금빛 고리 (먹 기운 위, 알파 0이면 없음): 색·두께 px·반지름(몸 × 배).
+@export var ring_color: Color = Color(1.0, 0.8, 0.3, 0.0)
+@export var ring_width: float = 6.0
+@export var ring_scale: float = 1.35
+@export_group("멈춤 연출 (사용자 시험판 12 \"광폭에서는 다 멈춰야겠어 플레이 멈추고 보스에 줌\")")
+## 광폭 외침이 시작될 때 판 전체를 freeze_time초(실제 시간) 멈춘다 (FrenzyFreeze: 나무 일시정지 — 영웅·적·탄·장판·입력·피해 모두).
+## 그동안 카메라가 우두머리 쪽으로 freeze_pan만큼 옮겨 가며 기준 × freeze_zoom으로 freeze_zoom_in초에 당겼다가, 끝 freeze_zoom_out초에
+## 원래 시야로 돌아온다. 우두머리 그림만 움직여 광폭 자세(phase_anim)를 보인다. 0이면 끔 (시뮬은 판 시각이라 늘 끔).
+@export var freeze_time: float = 1.5
+@export var freeze_zoom: float = 1.35
+@export var freeze_zoom_in: float = 0.3
+@export var freeze_zoom_out: float = 0.35
+@export var freeze_pan: float = 1.0
+## 풀린 직후 resume_guard초 동안은 어느 적도 새 공격을 시작하지 않는다 (쉬는 적에 hold — 풀리자마자 억울하게 맞지 않게).
+@export var resume_guard: float = 0.3

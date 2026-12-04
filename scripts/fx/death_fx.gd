@@ -173,8 +173,26 @@ func _mark(pos: Vector2, tex: Texture2D, size: float, grow: float, slide: float,
 
 
 func _process(delta: float) -> void:
+	# 그릴 것이 없으면 다시 그리지 않는다 (비운 뒤 한 번만 지움, FxLayer와 같이) — 2026-12-03 한가한 틀 측정
+	var was := _shown
 	step(delta)
-	queue_redraw()
+	_shown = _alive()
+	if _shown or was:
+		queue_redraw()
+
+
+var _shown := false
+
+
+## 남은 조각·자국이 있나.
+func _alive() -> bool:
+	for v in _b_t:
+		if v >= 0.0:
+			return true
+	for v in _m_t:
+		if v >= 0.0:
+			return true
+	return false
 
 
 func step(delta: float) -> void:
@@ -257,7 +275,7 @@ func _draw() -> void:
 			Bit.GLYPH:
 				glyphs.append(i)
 			Bit.BLOB:
-				_plain.circle(_b_pos[i], s * 0.35 * (1.0 - 0.4 * k), c)
+				_plain.blob(_b_pos[i], s * 0.35 * (1.0 - 0.4 * k), c, float(i), 0.18)  # 붓 먹 덩어리 (원 대신)
 			Bit.FLASH:  # 부드러운 빛 덩이 (평평한 원판이 아니게) + 가는 흰 심
 				var r := s * (0.8 + 0.7 * k)
 				_quad(VfxTextures.get_texture(SkillVfxData.Shape.DOT), _b_pos[i], Vector2(r, r), 0.0, Vector2(1.0, 1.25),

@@ -193,3 +193,22 @@ func test_summoned_elite_death_does_not_use_mid_calls() -> void:
 	assert_object(elite).is_not_null()
 	BossCalls.on_killed(elite, sp)
 	assert_int(int(sp.get_meta(&"mid_calls", 0))).is_equal(0)
+
+
+## 보통: 외침 끝에 정예 1 + 그 전장의 다른 중간 우두머리 1 (사용자 2026-12-01, BossFrenzyData.mid_by_level).
+## 한산 무리(돌격 정예·철포 대장·북잡이)에서 정예가 아닌 첫째 = 철포 대장. 부른 둘 다 SUMMONED (처치 연출·mid_calls 없음).
+func test_normal_roar_calls_one_mid_boss_with_the_elite() -> void:
+	var e := _boss(0)
+	sp.set_meta(FrenzySummons.POOL, SimBuild.stage_of(e.data).waves)
+	var pool := BossFrenzyRoar.mid_pool(sp)
+	assert_bool(pool.any(func(m: EnemyData) -> bool: return m.id == sp.elite_data.id)).is_false()  # 정예는 빼고
+	assert_str(String(pool[0].id)).is_equal("waegun_gunner_captain")
+	_frenzy(e)
+	_roar_through(e)
+	sp.call_queue.tick(2.0)  # 한 순간 2묶음까지: 둘 다 차례가 온다
+	var called: Array = []
+	for c in sp.get_children():
+		if c is Enemy and c != e and (c as Enemy).has_meta(BossFrenzyRoar.SUMMONED):
+			called.append(String((c as Enemy).data.id))
+	called.sort()
+	assert_array(called).is_equal([String(sp.elite_data.id), "waegun_gunner_captain"])

@@ -123,6 +123,7 @@ func test_clip_windows_match_bake_jobs() -> void:
 		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % id))
 		var want := Live3DHeroData.from_job(job)
 		var extra := _extra_keys(id)  # 따로 구운 동작 (뛰어넘기): 3D 구간은 판 중 쓰는 몫만 (굽기보다 좁다)
+		extra.append_array(_borrowed_keys(d, id))  # 다른 영웅 뼈대의 동작을 빌려 3D로만 (구운 그림 없음, 예: 뒤로 뛰어 빠지기)
 		assert_int(d.clips.size()).is_equal(want.clips.size() + extra.size())
 		for k in extra:
 			assert_bool(d.clip(k).is_empty()).override_failure_message("%s %s missing" % [id, k]).is_false()
@@ -179,6 +180,17 @@ func _view(id: StringName, live: bool, as_id: StringName = &"") -> PlayerView:
 
 
 ## 영웅의 따로 구운 동작 이름 (tools/bake/jobs/<영웅>_*.json, 예: <영웅>_jump.json의 jump_leap).
+## 같은 뼈 이름(24개)을 쓰는 다른 영웅의 동작 파일을 빌려 쓰는 3D 전용 구간: 굽기 일감에 없다. 파일은 있어야 한다.
+func _borrowed_keys(d: Live3DHeroData, id: String) -> Array[String]:
+	var out: Array[String] = []
+	for c in d.clips:
+		var f := String(c.get("file", ""))
+		if f.begins_with("res://assets/live3d/") and not f.begins_with("res://assets/live3d/%s/" % id):
+			assert_bool(ResourceLoader.exists(f)).override_failure_message("%s borrowed %s missing" % [id, f]).is_true()
+			out.append(String(c["key"]))
+	return out
+
+
 func _extra_keys(id: String) -> Array[String]:
 	var out: Array[String] = []
 	for f in DirAccess.get_files_at("res://tools/bake/jobs"):

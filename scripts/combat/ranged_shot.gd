@@ -51,6 +51,9 @@ static func spawn(a: AutoAttack, from: Vector2, dir: Vector2, d: BasicAttackData
 	p.lifetime = d.ranged_lifetime
 	p.to_edge = d.ranged_to_edge
 	p.knockback = d.ranged_knockback
+	p.splash_radius = d.ranged_splash_radius
+	p.splash_damage = maxi(roundi(d.ranged_damage * d.ranged_splash_mult), 1) if d.ranged_splash_radius > 0.0 else 0
+	p.splash_vfx = d.ranged_splash_vfx
 	p.art = d.proj_art
 	p.art_size = d.proj_size
 	p.glyph_px = d.glyph_px
