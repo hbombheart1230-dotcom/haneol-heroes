@@ -56,6 +56,14 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_backstab.tres" id="gt_1"]
+[ext_resource type="Script" path="res://scripts/data/enemy_skin.gd" id="skin_script"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="don_jurchen_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="don_jurchen_archer"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_heavy.tres" id="don_jurchen_heavy"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_elite.tres" id="don_jurchen_elite"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_elite_captain.tres" id="don_jurchen_elite_captain"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_horn.tres" id="don_jurchen_horn"]
+[ext_resource type="Resource" path="res://data/enemies/jurchen_bow_captain.tres" id="don_jurchen_bow_captain"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier")])
@@ -126,7 +134,7 @@ alive_cap_add = 8
 spawn_stagger = 0.06
 xp_mult = 1.3
 call_formation = ExtResource("f_gunner_line")
-call_label = "철포대, 쏴라!"
+call_label = "궁수대, 쏴라!"
 
 [sub_resource type="Resource" id="Zone_own"]
 script = ExtResource("z_script")
@@ -163,6 +171,48 @@ has_boss_at = true
 boss_at = Vector2(-5, -1114)
 look = ExtResource("look_atak")
 
+[sub_resource type="Resource" id="Skin_waegun_soldier"]
+script = ExtResource("skin_script")
+for_id = &"waegun_soldier"
+donor = ExtResource("don_jurchen_soldier")
+display_name = "여진 망령 졸병"
+
+[sub_resource type="Resource" id="Skin_waegun_gunner"]
+script = ExtResource("skin_script")
+for_id = &"waegun_gunner"
+donor = ExtResource("don_jurchen_archer")
+display_name = "여진 망령 궁수"
+
+[sub_resource type="Resource" id="Skin_waegun_heavy"]
+script = ExtResource("skin_script")
+for_id = &"waegun_heavy"
+donor = ExtResource("don_jurchen_heavy")
+display_name = "여진 망령 중장"
+
+[sub_resource type="Resource" id="Skin_waegun_elite"]
+script = ExtResource("skin_script")
+for_id = &"waegun_elite"
+donor = ExtResource("don_jurchen_elite")
+display_name = "여진 망령 백인장"
+
+[sub_resource type="Resource" id="Skin_waegun_captain"]
+script = ExtResource("skin_script")
+for_id = &"waegun_captain"
+donor = ExtResource("don_jurchen_elite_captain")
+display_name = "여진 망령 정예병"
+
+[sub_resource type="Resource" id="Skin_waegun_drummer"]
+script = ExtResource("skin_script")
+for_id = &"waegun_drummer"
+donor = ExtResource("don_jurchen_horn")
+display_name = "여진 망령 북잡이"
+
+[sub_resource type="Resource" id="Skin_waegun_gunner_captain"]
+script = ExtResource("skin_script")
+for_id = &"waegun_gunner_captain"
+donor = ExtResource("don_jurchen_bow_captain")
+display_name = "여진 망령 명궁"
+
 [resource]
 script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
@@ -178,6 +228,7 @@ hero_hint = "세종"
 breakable = ExtResource("b_hansan_1592")
 song = ExtResource("song")
 spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_gunner"), ExtResource("e_waegun_heavy")])
+enemy_skins = Array[ExtResource("skin_script")]([SubResource("Skin_waegun_soldier"), SubResource("Skin_waegun_gunner"), SubResource("Skin_waegun_heavy"), SubResource("Skin_waegun_elite"), SubResource("Skin_waegun_captain"), SubResource("Skin_waegun_drummer"), SubResource("Skin_waegun_gunner_captain")])
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_fg_rider")

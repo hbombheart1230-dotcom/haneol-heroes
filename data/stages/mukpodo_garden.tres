@@ -178,6 +178,7 @@ look = ExtResource("look_pond")
 script = ExtResource("1_theme")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"mukpodo_garden"
+telegraph_line_mult = 1.9
 year_label = "그림 속"
 title = "묵포도도"
 ; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 신사임당이 먹으로 그린 포도 그림

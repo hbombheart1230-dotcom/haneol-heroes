@@ -81,7 +81,7 @@ static func _bleed(s: TelegraphStyleData, k: float) -> float:
 
 
 static func _ink_alpha(s: TelegraphStyleData, k: float) -> float:
-	return lerpf(s.ink_alpha.x, s.ink_alpha.y, clampf(k, 0.0, 1.0))
+	return minf(lerpf(s.ink_alpha.x, s.ink_alpha.y, clampf(k, 0.0, 1.0)) * TelegraphStyleData.stage_fill_mult, 0.9)
 
 
 ## 먹 번짐 원판을 바닥 원근으로 납작하게 (가장자리가 번진 그림, InkPaint.WASH).

@@ -162,6 +162,7 @@ script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"tsushima_1419"
+telegraph_fill_mult = 1.6
 year_label = "1419년"
 title = "대마도 정벌"
 ; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 왜구의 근거지 대마도를 친 세종 때의 정벌
