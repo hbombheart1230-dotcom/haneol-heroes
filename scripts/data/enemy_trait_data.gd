@@ -17,9 +17,13 @@ enum Kind {
 	SURROUND,  ## 에워싸기 (졸병): 영웅 둘레를 몇 칸으로 나눠 제 칸으로 돌아 들어온다 — 한 방향 범위·내닫기 빠져나가기에 맞섬.
 	CHAIN_EXTRA,  ## 이어치기 한 고리 더 (정예·중간): 자기 이어치기(둘 이상) 끝에 jab 공격을 단다 (같은 꼴도) — 첫 몇 타만 피하고 받아치는 버릇에 맞섬.
 	MARKS,  ## 표시 얹기 (정예·중갑): marks_kind 꼴 공격의 예고 때 marks 표시를 함께 깐다 (예: 돌진 + 화살 비) — 옆 내닫기 피하기에 맞섬.
+	BACKSTAB,  ## 뒤잡기 (닌자·졸병, 어려움 = 영웅 읽기): 영웅이 등지고 있으면 곧장 오지 않고 등 뒤 자리로 돌아 붙는다 (ReadMoves).
+	HAZARD_AVOID,  ## 장치 피하기 (졸병, 지옥 = 함께 싸우기): 앞길에 불·포격 줄 같은 무대 장치가 있으면 비껴 돌아온다 — 장치 안에 선 영웅을 장치째 에워쌈 (ReadMoves).
 }
 
 @export var id: StringName = &""
+## 전장 성질(StageTheme.grunt_traits)일 때 이 적 id들에만 붙는다 (여러 전장이 같이 쓰는 졸병을 그 전장에서만). 적 자료에 직접 단 성질은 안 본다.
+@export var for_ids: PackedStringArray = PackedStringArray()
 @export var kind: Kind = Kind.SCATTER
 ## 화면 글 (한국어만).
 @export var label: String = ""
@@ -47,6 +51,8 @@ enum Kind {
 @export var ally_radius: float = 600.0
 ## 자리에 닿았다고 보는 거리 (px): 이 안이면 선 채로 영웅을 본다.
 @export var hold_radius: float = 24.0
+## 0보다 크면 마리마다 자리를 옆으로 이만큼(px)씩 (-1·0·+1칸) 벌려 한 줄로 선다 (방패 벽, 신라 구원 지옥). 0 = 한 자리.
+@export var wall_spread: float = 0.0
 @export_group("에돌기")
 ## 영웅이 이 거리(px)보다 멀면 비껴 다가온다. 가까우면 곧장.
 @export var flank_range: float = 160.0
@@ -59,6 +65,8 @@ enum Kind {
 @export var punish_wait: float = 0.25
 ## 끝 자리 내려치기: 긴 내닫기가 내려앉은 자리가 이 거리(px) 안이고 쉬는 중이 아니면 그 자리에 예고 (자기 공격이 내려치기일 때만).
 @export var dash_end_range: float = 420.0
+## 끝 자리 치기를 걸 자기 공격 꼴 (EnemyAttackData.Kind 번호: 0 내려치기, 4 돌진 = 초충도 2 사마귀 내리꽂기).
+@export var dash_end_kinds: PackedInt32Array = PackedInt32Array([0])
 ## 잔매: 영웅에게 막기 고리가 있을 때 쓰는 공격 (이어치기로 두 번). 고리가 없으면 원래 공격으로 돌아간다.
 @export var jab: EnemyAttackData
 @export_group("어려움·지옥 손잡이 (SmartMoves)")
@@ -74,3 +82,12 @@ enum Kind {
 ## 표시 얹기: 깔 표시와 그 표시를 얹을 공격 꼴 (EnemyAttackData.Kind 번호, 4 = 돌진). 이어치기 한 고리 더는 위 jab을 쓴다.
 @export var marks: BossMarkData
 @export var marks_kind: int = 4
+@export_group("물결 3 정예 수 (ReadMoves)")
+## 뒤잡기: 영웅이 보는 쪽에서 이 각(도)보다 벌어진 쪽에 있으면 '등졌다'고 본다. 영웅이 backstab_range(px) 안일 때만.
+@export var backstab_cone_deg: float = 100.0
+@export var backstab_range: float = 340.0
+## 등 뒤 자리: 영웅 뒤로 이만큼(px). 자리에 닿으면 곧장 영웅에게.
+@export var backstab_gap: float = 70.0
+## 장치 피하기: 이만큼(px) 앞을 보고, 막혔으면 ±avoid_turn_deg씩 (두 번까지) 돌려 본다.
+@export var avoid_look: float = 70.0
+@export var avoid_turn_deg: float = 45.0

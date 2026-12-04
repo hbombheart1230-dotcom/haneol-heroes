@@ -112,8 +112,13 @@ extends Resource
 ## 난이도 단계 level에서 켜진 성질 (min_level 이하). 보통(0)은 성질에 normal_from_wave가 있고 wave(1부터)가 그 이상일 때만, 아니면 빈 목록 = 지금 그대로.
 ## level = 똑똑함 단계 (SmartsLadder), mode = 고른 난이도: 지옥 전용 성질(hell_only)은 mode 2에서만.
 func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyTraitData]:
+	return pick_traits(traits, level, wave, mode)
+
+
+## active_traits와 같은 규칙으로 목록 list에서 고른다 (전장 성질 StageTheme.grunt_traits도 같은 규칙).
+static func pick_traits(list: Array[EnemyTraitData], level: int, wave: int, mode: int) -> Array[EnemyTraitData]:
 	var out: Array[EnemyTraitData] = []
-	for t in traits:
+	for t in list:
 		if t and t.hell_only and mode < 2:
 			continue
 		if t and (t.min_level <= level or (t.normal_from_wave > 0 and wave >= t.normal_from_wave)):

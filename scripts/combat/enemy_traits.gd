@@ -26,6 +26,14 @@ static func shield_goal(ally: Vector2, hero: Vector2, gap: float) -> Vector2:
 	return ally + (to.normalized() * gap if to.length_squared() > 1.0 else Vector2.ZERO)
 
 
+## 방패 벽: 아군→영웅 줄에 직각으로 slot(-1·0·+1)칸 × spread만큼 옆 자리. spread 0이면 그대로 (한산 방패막이).
+static func wall_offset(ally: Vector2, hero: Vector2, spread: float, slot: int) -> Vector2:
+	var to := hero - ally
+	if spread <= 0.0 or to.length_squared() <= 1.0:
+		return Vector2.ZERO
+	return to.normalized().orthogonal() * spread * slot
+
+
 ## 방패막이 속도: 자리로 가고, hold_radius 안이면 멈춘다. speed = 걷는 빠르기(px/s).
 static func shield_velocity(pos: Vector2, goal: Vector2, speed: float, hold_radius: float) -> Vector2:
 	var d := goal - pos
@@ -39,6 +47,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 	if e.data == null:
 		return chase
 	var list := e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode)
+	if not e.stage_traits.is_empty():
+		list.append_array(EnemyData.pick_traits(e.stage_traits, e.difficulty_level, e.wave_number, e.difficulty_mode))
 	if list.is_empty() or e.target == null or not is_instance_valid(e.target):
 		return chase
 	var out := chase
@@ -57,12 +67,18 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 				SmartMoves.tick(e, t)
 			EnemyTraitData.Kind.CHAIN_EXTRA, EnemyTraitData.Kind.MARKS:
 				StageKnobs.tick(e, t)
+			EnemyTraitData.Kind.BACKSTAB:
+				out = ReadMoves.backstab(e, out, t)
+			EnemyTraitData.Kind.HAZARD_AVOID:
+				out = ReadMoves.avoid(e, out, t)
 			EnemyTraitData.Kind.SURROUND:
 				out = SmartMoves.surround(e, out, t)
 			EnemyTraitData.Kind.SHIELD_FRONT:
 				var ally := _aiming_ally(e, t)
 				if ally:
-					out = shield_velocity(e.global_position, shield_goal(ally.global_position, e.target.global_position, t.gap), e.data.move_speed, t.hold_radius)
+					var goal := shield_goal(ally.global_position, e.target.global_position, t.gap)
+					goal += wall_offset(ally.global_position, e.target.global_position, t.wall_spread, posmod(e._seed_id(), 3) - 1)
+					out = shield_velocity(e.global_position, goal, e.data.move_speed, t.hold_radius)
 	return out
 
 
