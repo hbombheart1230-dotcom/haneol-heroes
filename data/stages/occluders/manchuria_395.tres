@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="PropOccluderData" format=3]
-
-[ext_resource type="Script" path="res://scripts/data/prop_occluder_data.gd" id="1_data"]
-[ext_resource type="Texture2D" uid="uid://hxcb45n7wdwl2" path="res://assets/backgrounds/manchuria_395_occluder_mask.png" id="2_mask"]
-
-[resource]
-script = ExtResource("1_data")
-mask = ExtResource("2_mask")
-boxes = PackedVector4Array(-925, -1709, -470, -1210, -535, -1674, -196, -1395, 463, -1605, 1056, -1133, 326, -1423, 644, -1146, 726, -894, 1053, -509, -1066, -921, -758, -685, -1066, -508, -893, -403, 753, -85, 1053, 207, 817, 104, 1036, 467, -1033, 564, -801, 918, -763, 869, -461, 1008, -744, 1066, -484, 1170, -1068, 1054, -735, 1327, 521, 809, 1053, 1190, 162, 1066, 518, 1327, 761, 809, 1053, 1394)

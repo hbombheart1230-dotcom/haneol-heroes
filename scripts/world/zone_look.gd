@@ -31,11 +31,5 @@ static func apply(arena: Arena, z: ZoneData, st: StageTheme, pre: ZonePreload = 
 		if z.props and arena.props:
 			list.append_array(Obstacles.from_props(arena.props.items, st))
 		arena.obstacles.build(list)
-	if arena.occluders and arena.map:  # 무대 지도 구역은 무대 것, 구역 그림이면 구역 것 (둑은 없으면 무대 것)
-		var own := z.background_path == ""
-		if arena.bank:
-			var area := z.walk_area if z.walk_area.size() >= 3 else st.walk_area  # ZoneHop._apply와 같은 걷는 영역
-			arena.bank.setup(z.edge_bank if z.edge_bank else st.edge_bank, area)
-		arena.occluders.setup(st.occluder if own else z.occluder, arena.map, arena.map.texture, arena.map.rect, arena.map.material, items, st)
 	if arena.lights and arena.map:
 		arena.lights.setup(look, arena.map.rect, items, st.prop_textures, st.seed)
