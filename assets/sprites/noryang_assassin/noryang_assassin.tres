@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SpriteSheetSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/sprite_sheet_set.gd" id="1_set"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_assassin/idle.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_assassin/run.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_assassin/attack.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_assassin/hit.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_assassin/down.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_assassin/fly.png" id="t5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_assassin/death.png" id="t6"]
+
+[resource]
+script = ExtResource("1_set")
+frame_size = 160
+directions = 8
+anim_names = PackedStringArray("idle", "run", "attack", "hit", "down", "fly", "death")
+textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3"), ExtResource("t4"), ExtResource("t5"), ExtResource("t6")])
+frame_counts = PackedInt32Array(4, 8, 6, 3, 8, 6, 6)
+fps = PackedFloat32Array(6.0, 8.0, 10.0, 12.0, 10.0, 12.0, 10.0)
+loops = Array[bool]([true, true, false, false, false, false, false])
+strike_frames = PackedInt32Array(-1, -1, 3, -1, -1, -1, -1)
+tips = Array[PackedVector2Array]([PackedVector2Array(), PackedVector2Array(), PackedVector2Array(8.9, -26.1, 3.7, -56.6, 21.1, -53.8, -12.4, -51.9, 9.7, -28.3, 23.1, -13.2, 8.9, -24.5, 33.7, -47.5, 42.0, -38.3, 18.3, -50.2, 16.5, -24.6, 25.9, -1.2, 14.8, -9.5, 44.2, -27.3, 37.9, -19.1, 37.2, -32.2, 24.8, -11.4, 13.2, 50.0, -17.2, 5.1, 26.2, -9.2, -30.6, 18.2, -24.3, 15.3, -8.2, 11.8, -18.4, 16.4, -10.9, -8.6, -19.7, -4.5, -27.1, -9.1, -12.6, -8.1, -15.7, 0.9, -20.1, 2.4, -13.2, -12.7, -42.4, -18.7, -48.9, -28.6, -17.4, -9.3, -17.4, -3.3, -23.3, -8.1, -14.8, -26.2, -44.2, -39.8, -37.9, -46.8, -37.2, -24.7, -24.8, -16.0, -13.2, -23.9, -26.8, -13.9, -26.2, -51.9, -10.8, -56.7, -36.0, -39.7, 2.2, -35.6, 15.8, -25.8), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()])

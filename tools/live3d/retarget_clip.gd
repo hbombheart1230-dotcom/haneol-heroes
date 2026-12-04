@@ -44,13 +44,15 @@ static func _model_xf(root: Node, sk: Node3D) -> Transform3D:
 
 
 static func retarget(anim: Animation, src_path: String, src: Skeleton3D, src_xf: Transform3D,
-		dst: Skeleton3D, dst_xf: Transform3D, fps: float) -> Animation:
+		dst: Skeleton3D, dst_xf: Transform3D, fps: float, aim: bool = false) -> Animation:
 	var out := Animation.new()
 	out.length = anim.length
 	var src_rest := _global_rests(src)
 	var dst_rest := _global_rests(dst)
 	var sq := src_xf.basis.get_rotation_quaternion()
 	var dq := dst_xf.basis.get_rotation_quaternion()
+	var fix := aim_fixes(src, src_rest, sq, dst, dst_rest, dq) if aim else {}  # 목표 뼈 → 기본 자세 방향 맞춤
+	var lift := stand_lift(src, src_rest, src_xf, dst, dst_rest, dst_xf) if aim else 0.0
 	var tracks := {}  # 목표 뼈 → 회전 트랙 번호
 	for b in dst.get_bone_count():
 		if src.find_bone(dst.get_bone_name(b)) >= 0:
@@ -76,12 +78,62 @@ static func retarget(anim: Animation, src_path: String, src: Skeleton3D, src_xf:
 				continue
 			var delta: Quaternion = (sq * pose[sb].basis.get_rotation_quaternion()) \
 				* (sq * src_rest[sb].basis.get_rotation_quaternion()).inverse()  # 모델 공간에서 돈 만큼
-			g[b] = dq.inverse() * delta * dq * dst_rest[b].basis.get_rotation_quaternion()
+			var turn: Quaternion = fix.get(b, Quaternion.IDENTITY)
+			g[b] = dq.inverse() * delta * turn * dq * dst_rest[b].basis.get_rotation_quaternion()
 			out.rotation_track_insert_key(tracks[b], t, (parent_g.inverse() * g[b]).normalized())
 		var move: Vector3 = sq * ((pose[hs] as Transform3D).origin - (src_rest[hs] as Transform3D).origin) * src_xf.basis.get_scale().x  # 모델 공간 이동
-		var local: Vector3 = dq.inverse() * (move * k) / dst_xf.basis.get_scale().x
+		var local: Vector3 = dq.inverse() * (move * k + Vector3.UP * lift) / dst_xf.basis.get_scale().x
 		out.position_track_insert_key(hip_t, t, dst.get_bone_rest(hd).origin + local)
 	return out
+
+
+## 두 뼈대의 기본 자세가 다를 때 (웅크린 채 뼈대를 심은 모델): 뼈마다 "목표가 기본 자세에서 가리키는 방향 → 원본 방향"으로
+## 돌리는 회전 (모델 공간). 자식 쪽 뼈가 없는 끝 뼈(손·머리·발끝)는 부모 것을 물려받는다.
+const AIM_CHILD := {"Hips": "Spine02", "Spine02": "Spine01", "Spine01": "Spine", "Spine": "neck", "neck": "Head",
+	"LeftShoulder": "LeftArm", "LeftArm": "LeftForeArm", "LeftForeArm": "LeftHand",
+	"RightShoulder": "RightArm", "RightArm": "RightForeArm", "RightForeArm": "RightHand",
+	"LeftUpLeg": "LeftLeg", "LeftLeg": "LeftFoot", "LeftFoot": "LeftToeBase",
+	"RightUpLeg": "RightLeg", "RightLeg": "RightFoot", "RightFoot": "RightToeBase"}
+
+
+static func aim_fixes(src: Skeleton3D, src_rest: Array, sq: Quaternion, dst: Skeleton3D, dst_rest: Array,
+		dq: Quaternion) -> Dictionary:
+	var out := {}
+	for b in dst.get_bone_count():
+		var name := dst.get_bone_name(b)
+		var child: String = AIM_CHILD.get(name, "")
+		var dc := dst.find_bone(child) if child != "" else -1
+		var sb := src.find_bone(name)
+		var sc := src.find_bone(child) if child != "" else -1
+		var p := dst.get_bone_parent(b)
+		if name == "Hips" or dc < 0 or sb < 0 or sc < 0:
+			if name != "Hips" and p >= 0 and out.has(p):
+				out[b] = out[p]
+			continue
+		var from: Vector3 = (dq * ((dst_rest[dc] as Transform3D).origin - (dst_rest[b] as Transform3D).origin)).normalized()
+		var to: Vector3 = (sq * ((src_rest[sc] as Transform3D).origin - (src_rest[sb] as Transform3D).origin)).normalized()
+		if from.length() > 0.5 and to.length() > 0.5:
+			out[b] = Quaternion(from, to)
+	return out
+
+
+## 웅크린 기본 자세의 다리를 곧게 펴면 발이 바닥을 뚫는다: 원본이 선 자세의 엉덩이 높이를 다리 길이 비로 옮겼을 때
+## 목표 엉덩이를 올려야 하는 만큼 (모델 공간, m).
+static func stand_lift(src: Skeleton3D, src_rest: Array, src_xf: Transform3D, dst: Skeleton3D, dst_rest: Array,
+		dst_xf: Transform3D) -> float:
+	var at := func(sk: Skeleton3D, rest: Array, xf: Transform3D, bone: String) -> Vector3:
+		return xf * (rest[sk.find_bone(bone)] as Transform3D).origin
+	for bone in ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot"]:
+		if src.find_bone(bone) < 0 or dst.find_bone(bone) < 0:
+			return 0.0
+	var leg := func(sk: Skeleton3D, rest: Array, xf: Transform3D) -> float:
+		var knee: Vector3 = at.call(sk, rest, xf, "LeftLeg")
+		return knee.distance_to(at.call(sk, rest, xf, "LeftUpLeg")) + knee.distance_to(at.call(sk, rest, xf, "LeftFoot"))
+	var ratio: float = leg.call(dst, dst_rest, dst_xf) / maxf(leg.call(src, src_rest, src_xf), 0.0001)
+	var src_stand: float = at.call(src, src_rest, src_xf, "Hips").y - at.call(src, src_rest, src_xf, "LeftFoot").y
+	var dst_hip: float = at.call(dst, dst_rest, dst_xf, "Hips").y
+	var dst_foot: float = at.call(dst, dst_rest, dst_xf, "LeftFoot").y
+	return maxf(dst_foot + src_stand * ratio - dst_hip, 0.0)
 
 
 ## 뼈대가 움직이는 메시의 키 (모델 공간, m).
