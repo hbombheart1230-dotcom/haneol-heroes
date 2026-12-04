@@ -117,7 +117,7 @@ static func _frenzy(c: CanvasItem, r: Rect2, b: Enemy, pct: float, fill: Color) 
 		if age >= 0.0 and age < d.roar_banner_time and d.label != "":  # 큰 '광폭' 붓 글씨: 막대 아래 가운데, 튀어나왔다 옅어진다
 			var t := age / d.roar_banner_time
 			var px := int(d.roar_label_size * (1.0 + 0.25 * maxf(0.0, 1.0 - t * 5.0)))
-			UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.end.y + 40.0 + px * 0.8), d.label, px,
+			SteppedText.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.end.y + 40.0 + px * 0.8), d.label, px,  # 튀어나오는 동안 크기마다 글자 그림을 새로 만들지 않게
 				Color(d.bar_glow_color, 1.0 - maxf(0.0, t - 0.6) / 0.4), r.size.x, Color(0, 0, 0, 0.95), 14)
 		if age >= 0.0 and age < d.refill_show_time and pct > from:
 			var a := 1.0 - age / d.refill_show_time
