@@ -40,7 +40,7 @@ def stop_if_packed(name):
     """빈 여백을 빼고 담은 시트(tools/art/pack_sheets.gd)는 격자가 아니다: 격자로 읽어 덮어쓰면 망가진다. 다시 구운 격자 시트에만 (굽기 → widen → pack)."""
     tres = "assets/sprites/%s/%s.tres" % (name, name)
     if os.path.exists(tres) and "packed_regions" in io.open(tres, encoding="utf-8").read():
-        raise SystemExit("담은 시트라 멈춤: %s — 격자로 다시 구운 뒤 widen_cells, 그다음 pack_sheets" % name)
+        raise SystemExit("담은 시트라 멈춤: %s - 격자로 다시 구운 뒤 widen_cells, 그다음 pack_sheets" % name)
 
 
 def targets(name):
