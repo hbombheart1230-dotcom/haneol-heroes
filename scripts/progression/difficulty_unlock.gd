@@ -8,7 +8,7 @@ extends RefCounted
 ## v05에서 2·3장이 '만든 칸'이 되면 1장만 깨서 연 어려움이 다시 닫혀 보이던 것. 새로 여는 조건은 그대로.
 
 const OPENED := "~opened"  # level_cleared 안: 열린 단계 "영웅|전장 주인|난이도 id" 목록 (무대 id 목록과 같은 꼴이라 저장 옮기기가 그대로 지나간다)
-const LEGACY := "~legacy"  # level_cleared 안: 연 기록 전의 옛 저장 (그때 만든 칸 = 전장 첫 칸)
+const LEGACY := "~legacy"  # level_cleared 안: 연 기록 전의 옛 저장에서 불러올 때 깬 것 "영웅/단계/무대" (그때 만든 칸 = 전장 첫 칸)
 
 
 static func _key(hero_id: StringName, level: int) -> String:
@@ -72,21 +72,35 @@ static func is_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress
 	for id in slots:
 		if not won.has(id):
 			ok = false
-	if not ok and GameSettings.level_cleared.has(LEGACY) and won.has(slots[0]):
-		ok = true  # 옛 저장: 그때는 첫 칸만 만들어져 있었다
+	if not ok and PackedStringArray(GameSettings.level_cleared.get(LEGACY, PackedStringArray())).has(
+			"%s/%d/%s" % [hero.id, e.opens_after_level, slots[0]]):
+		ok = true  # 옛 저장에서 불러올 때 이미 깬 첫 칸: 그때는 첫 칸만 만든 칸이라 열려 있었다 (불러온 뒤 새로 깬 것은 규칙대로)
 	if ok:
 		opened.append(key)
 		GameSettings.level_cleared[OPENED] = opened  # 저장은 부른 쪽 (판 끝·설정 저장 때 함께)
 	return ok
 
 
-## 불러온 저장에 연 기록(OPENED)이 없으면 옛 저장 — 기록이 있는 저장이면 LEGACY를 붙여 둔다. 새 저장(기록 없음)은 그대로.
+## 불러온 저장에 연 기록(OPENED)이 없으면 옛 저장 — 그때 깬 것을 LEGACY에 적어 둔다 (그것만 옛 규칙). 새 저장은 기록 칸만.
 static func mark_legacy(level_cleared: Dictionary, hero_cleared: Dictionary) -> void:
 	if level_cleared.has(OPENED):
 		return
-	if not level_cleared.is_empty() or not hero_cleared.is_empty():
-		level_cleared[LEGACY] = PackedStringArray(["1"])
+	var snap := PackedStringArray()
+	for k in level_cleared.keys():
+		for id in PackedStringArray(level_cleared[k]):
+			snap.append("%s/%s" % [k, id])
+	for h in hero_cleared.keys():
+		for id in PackedStringArray(hero_cleared[h]):
+			snap.append("%s/0/%s" % [h, id])
+	if not snap.is_empty():
+		level_cleared[LEGACY] = snap
 	level_cleared[OPENED] = PackedStringArray()
+
+
+## 연 기록 칸을 늘 둔다 (저장 때·저장 파일이 없을 때): 새로 깐 앱이 다음에 켤 때 옛 저장으로 읽히지 않게.
+static func ensure_opened(level_cleared: Dictionary) -> void:
+	if not level_cleared.has(OPENED):
+		level_cleared[OPENED] = PackedStringArray()
 
 
 ## 고른 id가 이 전장에서 닫혀 있으면 열린 단계 중 가장 높은 것 (없으면 첫 단계).

@@ -153,6 +153,7 @@ static func load_settings(path: String = "") -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
 		heroes_all_open = false  # 처음 깐 앱: 순신부터 차례로 연다 (HeroUnlock)
+		DifficultyUnlock.ensure_opened(level_cleared)  # 새 저장은 옛 저장이 아니다
 		return
 	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)
 	skill_button_enabled = bool(cfg.get_value(SECTION, "skill_button_enabled", skill_button_enabled))
@@ -242,6 +243,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "hero_clears", hero_clears)
 	cfg.set_value("game", "lesson_heroes", lesson_heroes)
 	cfg.set_value("game", "hero_cleared", hero_cleared)
+	DifficultyUnlock.ensure_opened(level_cleared)
 	cfg.set_value("game", "level_cleared", level_cleared)
 	cfg.set_value("game", "stage_records", stage_records)
 	cfg.set_value("game", "heroes_all_open", heroes_all_open)
