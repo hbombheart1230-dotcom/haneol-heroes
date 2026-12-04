@@ -32,7 +32,7 @@ func _wall(life: float) -> Array:
 	return [w, l]
 
 
-func test_rises_stands_then_sinks_without_touching_the_body() -> void:
+func test_rises_stands_then_falls_without_touching_the_body() -> void:
 	var got := _wall(3.0)
 	var w: Enemy = got[0]
 	var l: Lifetime = got[1]
@@ -40,23 +40,27 @@ func test_rises_stands_then_sinks_without_touching_the_body() -> void:
 	assert_object(PalisadeArt.ensure(w)).is_same(a)  # 하나만
 	assert_object(a.life).is_same(l)
 	a.set_process(false)
-	assert_float(a.scale.y).is_less(0.2)  # 땅에서 시작
-	a._process(PalisadeArt.RISE_TIME * 0.5)
-	assert_float(a.scale.y).is_greater(0.5)
+	assert_float(a.scale.y).is_less(0.5)  # 땅에서 시작
+	a._process(PalisadeArt.RISE_TIME * 0.3)
+	assert_object(a._tex).is_same(PalisadeArt.RISE)  # 솟는 그림
 	a._process(PalisadeArt.RISE_TIME)
 	assert_float(a.scale.y).is_equal_approx(1.0, 0.001)  # 섰다
+	assert_object(a._tex).is_same(PalisadeArt.STAND)
 	assert_vector(w.scale).is_equal(Vector2.ONE)  # 몸(충돌)은 그대로
 	l.left = PalisadeArt.SINK_TIME * 0.5
 	a._process(0.016)
-	assert_float(a.scale.y).is_less(0.6)  # 가라앉는다
+	assert_object(a._tex).is_same(PalisadeArt.FALL)  # 무너지는 그림
+	assert_float(a.scale.y).is_less(0.8)
 	assert_float(a.modulate.a).is_less(0.6)
 
 
-func test_no_red_and_draws_in_one_batch() -> void:
-	for c: Color in [PalisadeArt.WOOD, PalisadeArt.WOOD_DARK, PalisadeArt.HALO]:
-		assert_bool(c.r > 0.55 and c.g < 0.3).is_false()  # 붉은색은 예고 전용
+func test_draws_the_codex_pictures_big_enough() -> void:
+	for tex: Texture2D in [PalisadeArt.RISE, PalisadeArt.STAND, PalisadeArt.FALL]:
+		assert_int(tex.get_height()).is_greater(100)
+	assert_float(30.0 * PalisadeArt.HEIGHT).is_greater(90.0)  # 폰에서 말뚝이 또렷하게 (예전 약 55px)
 	var w: Enemy = _wall(3.0)[0]
 	var a := PalisadeArt.ensure(w)
 	a.queue_redraw()
 	await get_tree().process_frame  # 그리다 오류 없이
-	assert_bool(a._batch.indices.is_empty()).is_true()  # 모아 한 번에 내고 비움
+	w.queue_free()
+	assert_object(PalisadeArt.ensure(w)).is_null()  # 지워지는 몸엔 안 붙인다

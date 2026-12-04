@@ -1,7 +1,7 @@
 extends SceneTree
 ## 경복궁 여진 추장 막아 두기 목책 (BossBinds.raise_walls, gyeongbok_palisade): 실제 경복궁 판에 우두머리와 목책 셋을
 ## 돌진 길 양옆처럼 세우고 찍는다 (사용자 "여진 대장 막는 기구물이 아예 안 보임"). 섰을 때(0.5초)와 사라지기 직전 두 장.
-## godot --path . --resolution 720x1280 -s res://tools/shots/palisade_shot.gd -- <출력 폴더> [이름 앞]
+## godot --path . --resolution 720x1280 -s res://tools/shots/palisade_shot.gd -- <출력 폴더> [이름 앞] [gif]
 ## 결과 줄: PALISADE <이름> draws <n> prims <n>
 
 
@@ -51,6 +51,20 @@ func _run() -> void:
 		var w := sp.spawn_at(wall, player.global_position + off)
 		if w:
 			Lifetime.attach(sp, w, life)
+	if a.size() > 2 and a[2] == "gif":  # 프레임 폴더 (f_000.png… + times.txt, capture.yml gif_dir): 서기부터 사라질 때까지 0.1초마다
+		var dir := out.path_join(tag)
+		DirAccess.make_dir_recursive_absolute(dir)
+		var times := PackedStringArray()
+		for i in int((life + 0.3) * 10.0):
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(dir.path_join("f_%03d.png" % i))
+			times.append("%d 0" % (i * 100))
+			await _frames(6, hold)
+		FileAccess.open(dir.path_join("times.txt"), FileAccess.WRITE).store_string("
+".join(times) + "
+")
+		quit()
+		return
 	await _frames(30, hold)  # 0.5초: 섰을 때
 	await _shot(tag + "_up", out)
 	await _frames(int((life - 0.75) * 60.0), hold)  # 사라지기 직전
