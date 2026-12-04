@@ -76,7 +76,10 @@ func _show_boss() -> void:
 	if boss.sprite:
 		EnemySprite.update(boss, false)
 		EnemySprite.pose(boss, 0.0)
-	for n: Node in [boss.sprite, EnemySprite3D.rig_of(boss)]:
+	var aura := boss.get_node_or_null(^"BossFrenzyAura") as BossFrenzyAura
+	if aura:
+		aura.flare(data.freeze_time + data.heal_time)  # 기운도 멈춤 동안 번지고 붓 획이 튄다 — 채우기(heal_time) 동안까지 이어서 가라앉는다
+	for n: Node in [boss.sprite, EnemySprite3D.rig_of(boss), aura]:
 		if n:
 			_shown.append([n, n.process_mode])
 			n.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -113,6 +116,8 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	_left -= delta / maxf(Engine.time_scale, 0.01)  # 히트스톱·느린 시간이 걸려 있어도 실제 시간으로 (트윈은 ignore_time_scale)
+	if is_instance_valid(boss) and boss.sprite and boss.has_meta(FrenzyRoarMotion.META):
+		EnemySprite.pose(boss, 0.0)  # 포효 몸짓 (몸의 물리가 멈춰 스스로 안 고른다)
 	if _left > 0.0 or screen_open(get_tree()):
 		return
 	finish()
