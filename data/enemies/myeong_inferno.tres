@@ -115,12 +115,13 @@ finale_zoom_hold = 0.5
 finale_zoom_out = 0.5
 finale_flash_alpha = 0.35
 finale_flash_time = 0.8
-finale_subtitle = "정예 격파"
+finale_subtitle = "적장 퇴각"
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+defeat_retreat = true
 move_read_from = 1
 move_ally_from = 2
 move_rhythm = 8.0

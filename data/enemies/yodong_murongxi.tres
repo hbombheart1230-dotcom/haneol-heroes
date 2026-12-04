@@ -245,6 +245,7 @@ look_fade = 2.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("M_spin")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
@@ -265,6 +266,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+defeat_retreat = true
 hit_weight = ExtResource("hit_weight")
 id = &"yodong_murongxi"
 display_name = "모용희"
