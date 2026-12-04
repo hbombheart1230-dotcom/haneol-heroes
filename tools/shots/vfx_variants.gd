@@ -10,7 +10,10 @@ const CROP := Rect2i(0, 0, 720, 1280)  # 화면 전체 (그림 검사: 장면 �
 const PREFIX := {"yi_sun_sin": ["yi_sun_sin_", "yi_"], "gwanggaeto": ["gwanggaeto_", "gw_"], "sejong": ["sejong_", "sj_"],
 	"shin_saimdang": ["shin_saimdang_", "sa_"]}
 const TILE := Vector2i(270, 480)
-const VARIANTS := ["now", "b", "c"]
+const ZOOM := 440
+## now = 띠 없음, b = 띠만, c = 띠+모양 빛+번쩍 (안 다), d = c + 모양 빛 아래 먹 번짐 (밝은 바닥), e = d를 더 진하고 넓게.
+## 환경 HH_VV=c-d 처럼 고른다 (기본 now-b-c). 변형마다 가장 많은 그리기 호출을 VVDRAW 줄로 적는다.
+var VARIANTS: PackedStringArray = ["now", "b", "c"]
 
 var main: Node
 var player: Player
@@ -32,6 +35,11 @@ func _run() -> void:
 	var out := args[4]
 	var scale := float(args[5]) if args.size() > 5 else 0.04
 	var raw := args[6] if args.size() > 6 else out  # 예: user://vv (클라우드 그림 검사가 날 프레임을 안 보게)
+	var pair := OS.get_environment("HH_VV") == "pair"  # 한 싸움, 프레임마다 먹 번짐 층 숨김(c)·보임(d) 두 장 — 같은 순간 전후
+	if pair:
+		VARIANTS = ["c", "d"]
+	elif OS.get_environment("HH_VV") != "":
+		VARIANTS = OS.get_environment("HH_VV").split("-")
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
 	GameSettings.title_seen = true
 	GameSettings.intro_seen = true
@@ -67,12 +75,18 @@ func _run() -> void:
 	var home := player.global_position
 	var art := _hero_art(hero)
 	var times := {}
-	for v in VARIANTS:
+	var rim := rp.shape_rim
+	var rim_scale := rp.shape_rim_scale
+	var rims: Array[Node2D] = [Feedback.instance.decals._rim, Feedback.instance.decals.pieces._rim]
+	for v in (["d"] if pair else VARIANTS):
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [raw, v])
+		DirAccess.make_dir_recursive_absolute("%s/c" % raw)
 		for d in art:
 			d.ramp = null if v == "now" else rp
-		rp.shape_glow = 0.7 if v == "c" else 0.0
-		mat.set_shader_parameter("ramp_flash", 0.55 if v == "c" else 0.0)
+		rp.shape_glow = 0.7 if v in ["c", "d", "e"] else 0.0
+		rp.shape_rim = rim if v == "d" else (0.9 if v == "e" else 0.0)  # e = 더 진하고 넓은 먹 번짐 (비교용)
+		rp.shape_rim_scale = 1.3 if v == "e" else rim_scale
+		mat.set_shader_parameter("ramp_flash", 0.55 if v in ["c", "d", "e"] else 0.0)
 		for c in spawner.get_children():
 			if c is Enemy:
 				c.queue_free()
@@ -94,26 +108,43 @@ func _run() -> void:
 		var t := 0.0
 		var lines: PackedStringArray = []
 		var i := 0
+		var peak := 0
+		var peak_off := 0
 		while t < seconds:
 			await RenderingServer.frame_post_draw
-			var img := root.get_texture().get_image()
-			var vk := img.get_width() / 720.0
-			img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(
-				"%s/%s/f_%03d.png" % [raw, v, i])
+			peak = maxi(peak, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+			_save(root.get_texture().get_image(), "%s/%s/f_%03d.png" % [raw, v, i])
+			if pair:  # 같은 순간을 먹 번짐 층만 숨기고 한 번 더 그린다 (게임 시각 그대로)
+				for r in rims:
+					r.visible = false
+				RenderingServer.force_draw(true, 0.0)
+				peak_off = maxi(peak_off, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+				_save(root.get_texture().get_image(), "%s/c/f_%03d.png" % [raw, i])
+				for r in rims:
+					r.visible = true
 			lines.append("%d" % roundi(t * 1000.0))
 			i += 1
 			await process_frame
 			t += root.get_process_delta_time()
 		Engine.time_scale = 1.0
+		print("VVDRAW %s %s peak=%d" % [hero, v, peak])
 		FileAccess.open("%s/%s/times.txt" % [raw, v], FileAccess.WRITE).store_string("
 ".join(lines) + "
 ")
 		times[v] = lines
+		if pair:
+			print("VVDRAW %s c peak=%d (같은 프레임, 먹 번짐 숨김)" % [hero, peak_off])
+			times["c"] = lines
 		for k in 120:  # 효과가 다 사라지게
 			await process_frame
 	if raw != out:
 		_compose(raw, out, times)
 	quit()
+
+
+func _save(img: Image, path: String) -> void:
+	var vk := img.get_width() / 720.0
+	img.get_region(Rect2i(Vector2i(Vector2(CROP.position) * vk), Vector2i(Vector2(CROP.size) * vk))).save_png(path)
 
 
 ## 이 영웅 기술 그림 (앞머리로 모음).
@@ -137,9 +168,10 @@ func _compose(raw: String, out: String, times: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute(out + "/cmp")
 	var lines: PackedStringArray = []
 	var rows: Array[Image] = []
+	var zoom: Array[Image] = []  # 영웅 둘레 원래 크기 (a_zoom.png: 세 순간 × 변형, 작은 칸에서 안 보이는 테두리 확인용)
 	var i := 0
 	for t in range(0, end + 1, 40):
-		var img := Image.create(TILE.x * 3 + 16, TILE.y, false, Image.FORMAT_RGB8)
+		var img := Image.create(TILE.x * VARIANTS.size() + 8 * (VARIANTS.size() - 1), TILE.y, false, Image.FORMAT_RGB8)
 		img.fill(Color(0.08, 0.08, 0.1))
 		for j in VARIANTS.size():
 			var v: String = VARIANTS[j]
@@ -154,6 +186,8 @@ func _compose(raw: String, out: String, times: Dictionary) -> void:
 				f.resize(TILE.x, TILE.y)
 				img.blit_rect(f, Rect2i(Vector2i.ZERO, TILE), Vector2i(j * (TILE.x + 8), 0))
 		img.save_png("%s/cmp/f_%03d.png" % [out, i])
+		if i % 4 == 2 and zoom.size() < 3:
+			zoom.append(_zoom_row(raw, times, t))
 		lines.append("%d" % t)
 		if i % 3 == 1 and rows.size() < 4:
 			rows.append(img)
@@ -168,6 +202,29 @@ func _compose(raw: String, out: String, times: Dictionary) -> void:
 	for r in rows.size():
 		sheet.blit_rect(rows[r], Rect2i(Vector2i.ZERO, rows[r].get_size()), Vector2i(0, r * (TILE.y + 6)))
 	sheet.save_png(out + "/a_sheet.png")
+	var zs := Image.create(zoom[0].get_width(), (ZOOM + 6) * zoom.size(), false, Image.FORMAT_RGB8)
+	zs.fill(Color.WHITE)
+	for r in zoom.size():
+		zs.blit_rect(zoom[r], Rect2i(Vector2i.ZERO, zoom[r].get_size()), Vector2i(0, r * (ZOOM + 6)))
+	zs.save_png(out + "/a_zoom.png")
+
+
+## 게임 시각 t에 가장 가까운 날 프레임에서 화면 가운데 ZOOM 칸을 원래 크기로, 변형마다 나란히.
+func _zoom_row(raw: String, times: Dictionary, t: int) -> Image:
+	var img := Image.create(ZOOM * VARIANTS.size() + 8 * (VARIANTS.size() - 1), ZOOM, false, Image.FORMAT_RGB8)
+	img.fill(Color(0.08, 0.08, 0.1))
+	for j in VARIANTS.size():
+		var ts: PackedStringArray = times[VARIANTS[j]]
+		var best := 0
+		for k in ts.size():
+			if absi(int(ts[k]) - t) < absi(int(ts[best]) - t):
+				best = k
+		var f := Image.load_from_file("%s/%s/f_%03d.png" % [raw, VARIANTS[j], best])
+		if f:
+			f.convert(Image.FORMAT_RGB8)
+			f.resize(720, 1280)
+			img.blit_rect(f, Rect2i(Vector2i(360 - ZOOM / 2, 600 - ZOOM / 2), Vector2i(ZOOM, ZOOM)), Vector2i(j * (ZOOM + 8), 0))
+	return img
 
 
 ## 영웅 둘레 n마리 (살아 있는 적이 n보다 적으면 채운다, 체력 넉넉히).

@@ -117,3 +117,21 @@ func test_ramp_rows_in_range_and_no_red_hue_in_any_ramp() -> void:
 		for c in r.gradient.colors:  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
 			var red := c.s > 0.35 and c.v > 0.25 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)
 			assert_bool(red).override_failure_message("%s %s h=%.0f" % [p, c, c.h * 360.0]).is_false()
+
+
+func test_every_hero_ramp_has_dark_rim_under_shape_glow() -> void:  # 밝은 바닥에서도 모양 빛이 읽히게 (2026-12-02)
+	for p in VfxRamp.ALL:
+		var r := load(p) as VfxRamp
+		assert_float(r.shape_rim).override_failure_message(p).is_greater(0.0)
+		assert_float(r.shape_rim_scale).override_failure_message(p).is_greater(1.08)  # 빛(1.08)보다 커야 빛 둘레가 먹 위
+		assert_float(r.shape_rim_color.v).override_failure_message(p).is_less(0.15)  # 먹 (빨강 아님)
+
+
+func test_rim_layers_sit_under_glow_and_art() -> void:
+	var dec := VfxDecals.new()
+	assert_bool(dec._rim.show_behind_parent).is_true()
+	assert_bool(dec._rim.get_index() < dec._glow.get_index()).is_true()  # 먹 → 빛 → 그림 순
+	assert_object(dec._rim.material).is_null()  # 보통 섞기 (더하기 아님)
+	assert_bool(dec.pieces._rim.show_behind_parent).is_true()
+	assert_object(dec.pieces._rim.material).is_null()
+	dec.free()

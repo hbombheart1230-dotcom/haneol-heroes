@@ -21,6 +21,14 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/v
 @export var shape_glow_color: Color = Color(0.55, 0.95, 1.0)
 ## 안 '다': 띠 그림이 나오는 순간 흰 번쩍 세기 (수명 앞 18%, 0 = 끔). 셰이더 값은 하나라 모든 띠 중 가장 큰 값을 쓴다.
 @export_range(0.0, 1.0) var flash: float = 0.0
+## 밝은 바닥(모래·벽돌·종이)에서도 모양 빛이 읽히게: 그림 모양대로 조금 크게 까는 먹 번짐 (보통 섞기, 0 = 끔).
+## 더하기 빛은 밝은 바닥 위에서 더할 밝기가 없어 사라지므로, 그 아래를 먹으로 눌러 빛이 올라앉을 자리를 만든다
+## (예고 테 안 '라'의 바탕 테와 같은 생각). 어두운 바다 위에서는 거의 안 보인다. 그림 종류당 그리기 +1.
+@export_range(0.0, 1.0) var shape_rim: float = 0.0
+## 먹 번짐 크기 (그림 크기 배율, 모양 빛 1.08보다 커야 빛 둘레가 먹 위에 앉는다).
+@export_range(1.0, 1.6) var shape_rim_scale: float = 1.2
+## 먹 번짐 색 (빨강 금지 — 적 예고 색).
+@export var shape_rim_color: Color = Color(0.04, 0.035, 0.05)
 
 static var _atlas: ImageTexture
 
