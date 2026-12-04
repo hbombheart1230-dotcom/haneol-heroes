@@ -3,7 +3,7 @@ extends SceneTree
 ## godot --path . --resolution 720x1280 -s res://tools/shots/walk_gif.gd -- <출력 폴더> <전장> <적id> ...
 ## 출력: f_000.png…, times.txt (tools/shots/frames_to_gif.py).
 
-const CROP := Rect2i(40, 380, 640, 520)
+const CROP := Rect2i(0, 330, 640, 600)
 
 
 func _initialize() -> void:
@@ -35,13 +35,13 @@ func _run() -> void:
 	for i in range(2, args.size()):
 		var d := load("res://data/enemies/%s.tres" % args[i]) as EnemyData
 		var row := i - 2
-		spawner.spawn_at(d, player.global_position + Vector2(-330.0 - 30.0 * (row % 2), -170.0 + 85.0 * row))
-	await create_timer(0.45).timeout
+		spawner.spawn_at(d, player.global_position + Vector2(-270.0 - 40.0 * (row % 2), -210.0 + 125.0 * row))
+	await create_timer(0.1).timeout
 	Engine.time_scale = 0.2  # 느린 그리기에서도 칸을 촘촘히
 	var t := 0.0
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
-	while t < 1.4 and shots.size() < 60:
+	while t < 0.9 and shots.size() < 60:
 		await RenderingServer.frame_post_draw
 		shots.append(root.get_texture().get_image().get_region(CROP))
 		lines.append("%d " % int(t * 1000.0))
