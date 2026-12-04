@@ -1,7 +1,7 @@
 extends SceneTree
 ## 중간 우두머리 '한 수' 전·후 클립 (2·3장 24수, 메인 2026-12-04): 그 전장 main 장면에 중간 하나(+도우미 졸병)를 세우고
 ## 영웅이 그 수를 부르는 짧은 동작을 하게 둔 채 칸을 찍는다. 전 = 같은 적에서 새 칸을 지운 사본(한산·초충도 본), 후 = 그대로.
-## godot --path . --resolution 720x1280 -s res://tools/shots/mid_moves_clips.gd -- <전장 id> <영웅 id> <적 id,적 id,…> <출력 폴더> [초=8]
+## godot --path . --resolution 720x1280 -s res://tools/shots/mid_moves_clips.gd -- <전장 id> <영웅 id> <적 id+적 id+…> <출력 폴더> [초=8]
 ## 출력: <출력>/<적>_<before|after>/f_000.png … (절반 크기, 두 틀에 한 장). 이어 붙이기·mp4는 tools/shots/mid_moves_compose.py.
 
 const CROP := Vector2i(720, 960)
@@ -33,7 +33,7 @@ func _run() -> void:
 		cfg.levels = null
 		cfg.xp_base = 1000000000
 		main.progress.config = cfg
-	for id in String(a[2]).split(","):
+	for id in String(a[2]).split("+"):
 		for mode in ["before", "after"]:
 			await _clip(id, mode, "%s/%s_%s" % [out, id, mode], seconds)
 	print("MID_CLIPS done")
