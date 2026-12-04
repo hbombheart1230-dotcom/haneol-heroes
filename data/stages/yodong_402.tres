@@ -166,7 +166,7 @@ script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"yodong_402"
-year_label = "402년"
+year_label = "405년"
 title = "요동 후연"
 ; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 후연의 요동 성을 친 광개토대왕의 전장
 subtitle = "말발굽 소리가 다시 울린다"

@@ -362,6 +362,7 @@ look_fade = 2.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("S_cut")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
@@ -382,6 +383,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+defeat_retreat = true
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_shimazu"
 display_name = "시마즈 요시히로"

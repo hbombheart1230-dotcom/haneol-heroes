@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-; 4군 6진 우두머리 여진 추장 (직함 — 이 전장은 두만강 6진 장면이라 압록강 건주위 이만주는 맞지 않고, 상대 실명은 확인 못 함; 메인 결정 12-04).
+; 4군 6진 우두머리 이만주 (실명, 사용자 '추천대로' 12-05 — 1433년 파저강 정벌의 대추장, 기록상 도주라 쓰러뜨릴 때는 물러남; build/plan/boss_real_names_check.md).
 ; 설계 sejong_bosses_12-04.md 3장: 얼굴 = 치고 빠지는 사냥꾼. 제어 = 쌍칼 회오리 밀기 → 그 줄로 돌진. 장치 = 사냥개 풀기.
 ; 그림은 v3 H 굽기 전까지 경복궁 여진 추장 그림 (assets/sprites/four_garrisons_chief, 외침은 attack2 그림을 빌림).
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
@@ -290,6 +290,7 @@ seal_art = ExtResource("art_seal")
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("F_cut")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
@@ -310,9 +311,10 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+defeat_retreat = true
 hit_weight = ExtResource("hit_weight")
 id = &"four_garrisons_chief"
-display_name = "여진 추장"
+display_name = "이만주"
 max_hp = 2300
 xp = 0
 move_speed = 85.0

@@ -355,7 +355,7 @@ func _exit_tree() -> void:
 
 
 func _on_died(_entity: Node) -> void:
-	if data and data.voice:  # 우두머리 기합: 쓰러짐
+	if data and data.voice and not data.defeat_retreat:  # 우두머리 기합: 쓰러짐 (물러나는 장수는 죽는 소리 없음)
 		data.voice.say(self, &"death")
 	if attack:
 		attack.cancel()
@@ -367,7 +367,7 @@ func _on_died(_entity: Node) -> void:
 	ReviveSwirl.on_died(self)  # 신라 무당 둘레면 넋 소용돌이
 	AuraTricks.on_owner_died(self)  # 몰이꾼이면 흩어 둔 간격 되돌림
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
-	var posed := EnemyDeathPose.begin(self)  # 죽는 동작이 있으면 몸이 쓰러졌다 사라진다 (없으면 바로 날아감)
+	var posed := EnemyRetreat.begin(self) or EnemyDeathPose.begin(self)  # 살아남은 장수는 물러나 흩어짐, 죽는 동작이 있으면 쓰러졌다 사라진다
 	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)
 	killed.emit(self)
 	if not posed:
