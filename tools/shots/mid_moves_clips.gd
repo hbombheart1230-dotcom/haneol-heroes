@@ -49,8 +49,10 @@ func _clip(id: String, mode: String, dir: String, seconds: float) -> void:
 	var d := load("res://data/enemies/%s.tres" % id) as EnemyData
 	d = strip(d) if mode == "before" else d.duplicate()
 	d.xp = 0  # 강화 고르기 창이 끼지 않게
-	var e := spawner.spawn_at(d, spot + Vector2(40, -330))
+	var e := spawner.spawn_at(d, spot + Vector2(40, -260))
 	e.target = player
+	e.health.max = 999999  # 정예를 잡아 강화 고르기 창이 뜨지 않게
+	e.health.current = 999999
 	var helpers := _helpers(id, e.global_position)
 	var t0 := Time.get_ticks_msec()
 	var n := 0
@@ -132,9 +134,11 @@ func _act(id: String, e: Enemy, helpers: Array, _t: float) -> float:
 	var to := (e.global_position - player.global_position).normalized()
 	player.facing = to
 	match id:
-		"myeong_inferno", "cc2_mantis":
+		"cc2_mantis":
 			caster.combo_tap()
 			return 0.25
+		"myeong_inferno":  # 영웅은 서 있는다 (평타가 다가가면 거리가 안 보임)
+			return 99.0
 		"myeong_ronin":
 			caster.cast(SkillCaster.Slot.TAP)
 			return 2.0
@@ -206,6 +210,7 @@ func _frame_camera(e: Enemy) -> void:
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	if cam and is_instance_valid(e):
 		cam.offset = (e.global_position - player.global_position) * 0.5
+		cam.zoom = Vector2(0.8, 0.8)  # 조금 넓게 (물러나며 쏘는 적도 보이게)
 
 
 ## 생성기가 꺼진 장면: 다 돈 넋 소용돌이 자리에 같은 졸병을 세운다 (ReviveSwirl과 같은 결과).
