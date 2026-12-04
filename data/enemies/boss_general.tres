@@ -342,6 +342,22 @@ seal_label = "끝장내라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 
+[sub_resource type="Resource" id="Gu_hell_arrow"]
+script = ExtResource("2_attack")
+resource_name = "hell_arrow"
+kind = 1
+anim = &"attack"
+trigger_range = 560.0
+windup = 0.9
+damage = 15
+cooldown = 2.4
+recovery = 0.2
+bypass_cap = true
+min_range = 280.0
+projectile_speed = 780.0
+projectile_range = 700.0
+projectile_radius = 14.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
 smarts_follow = SubResource("Gu_chop_follow")
@@ -362,6 +378,7 @@ phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
+smarts_follow_2 = SubResource("Gu_hell_arrow")
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("g_trait_script")
@@ -380,9 +397,28 @@ min_mode = 1
 habit_near = 180.0
 habit_near_attack = SubResource("Gu_shove")
 
+[sub_resource type="Resource" id="Hell_feint"]
+script = ExtResource("g_trait_script")
+id = &"boss_feint_late"
+kind = 22
+min_mode = 2
+feint_kinds = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="Hell_pin"]
+script = ExtResource("g_trait_script")
+id = &"boss_escort_pin"
+kind = 24
+min_mode = 2
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("g_trait_script")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
+
 [resource]
 script = ExtResource("1_enemy")
-traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal"), SubResource("Read_dash"), SubResource("Read_habit")])
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 voice = ExtResource("vo_voice")
 id = &"boss_general"
 display_name = "거란 망령 부족장"

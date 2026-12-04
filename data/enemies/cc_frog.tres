@@ -365,6 +365,7 @@ phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
+phase_mids_by_mode = PackedInt32Array(0, 0, 1)
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("rd_trait")
@@ -381,6 +382,26 @@ kind = 21
 label = "버릇 읽기"
 min_mode = 1
 habit_far_attack = SubResource("Fr_tongue_far")
+
+[sub_resource type="Resource" id="Hell_feint"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_late"
+kind = 22
+min_mode = 2
+feint_kinds = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="Hell_turn"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_turn"
+kind = 23
+min_mode = 2
+turn_kinds = PackedInt32Array(5)
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("rd_trait")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
@@ -420,4 +441,4 @@ body_contrast = 1.2
 army_tint = Color(1, 1, 1, 1)
 tint_mix = 0.0
 death_style = &"paper"
-traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit")])
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_turn"), SubResource("Hell_low")])
