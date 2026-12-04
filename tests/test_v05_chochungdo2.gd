@@ -22,7 +22,7 @@ func test_boss_is_named_and_maps_exist() -> void:
 	assert_int(STAGE.walk_area.size()).is_greater(5)
 
 
-func test_not_linked_into_the_game_yet() -> void:
+func test_linked_into_the_game() -> void:
 	var main: PackedScene = load("res://scenes/main.tscn")
 	var state := main.get_state()
 	var found := false
@@ -31,7 +31,7 @@ func test_not_linked_into_the_game_yet() -> void:
 			if state.get_node_property_name(i, p) == &"stages":
 				for s in state.get_node_property_value(i, p):
 					found = found or (s is StageTheme and s.id == &"chochungdo2_garden")
-	assert_bool(found).override_failure_message("명량 뼈대가 main 장면의 stages에 이어져 있음").is_false()
+	assert_bool(found).override_failure_message("명량 뼈대가 main 장면의 stages에 이어져 있지 않음 (메인 12-04: 2·3장을 판 장면에 이음)").is_true()
 
 
 func test_v05_music_is_wired() -> void:
