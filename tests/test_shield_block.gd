@@ -103,8 +103,27 @@ func test_back_hit_breaks_and_archer_flinches() -> void:
 	var shield: Enemy = pair[1]
 	player.global_position = Vector2(0, -300)
 	ShieldBlock.on_hit(shield, 10.0)
-	assert_bool(shield.health.is_dead()).is_true()
+	await get_tree().process_frame  # 쓰러뜨리기는 맞는 처리 뒤로 미룸
+	assert_bool(not is_instance_valid(shield) or shield.health.is_dead()).is_true()  # 쓰러져 사라짐
 	assert_bool(archer.is_stunned()).is_true()
+
+
+func test_back_break_through_real_damage_dies_once() -> void:
+	var shield: Enemy = _pair()[1]
+	player.global_position = Vector2(0, -300)
+	var deaths := [0]
+	shield.killed.connect(func(_e: Enemy) -> void: deaths[0] += 1)
+	shield.health.damage(5)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(not is_instance_valid(shield) or shield.health.is_dead()).is_true()  # 쓰러져 사라짐
+	assert_int(deaths[0]).is_equal(1)  # 두 번 쓰러지지 않음 (경험치·처치 수 두 번 X)
+
+
+func test_one_direction_sheet_has_no_missing_facing() -> void:
+	var sheet := (load("res://data/enemies/silla_wood_shield.tres") as EnemyData).sprite_sheet
+	assert_int(sheet.dir_index(Vector2.ZERO)).is_equal(0)
+	assert_int(sheet.dir_index(Vector2.RIGHT)).is_equal(0)
 
 
 func test_other_enemies_untouched() -> void:

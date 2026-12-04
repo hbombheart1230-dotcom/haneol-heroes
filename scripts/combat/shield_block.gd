@@ -51,4 +51,4 @@ static func on_hit(e: Enemy, now: float) -> void:
 	if beh.back_break:
 		if by and beh.back_break_stun > 0.0:
 			by.stun(beh.back_break_stun)
-		e.health.kill()
+		e.health.kill.call_deferred()  # 맞는 중(Health._damage 안)에 죽이면 died가 두 번 난다 (검토 cdaaf8ab)
