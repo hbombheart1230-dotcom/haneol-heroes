@@ -3,10 +3,13 @@
 
   python encode_frames.py <촬영 폴더> --raw-dir <원본 옮길 폴더> [--keep] [--slow 1.0]
 
-- 묶음 = f_<숫자 3자리 이상>.png가 8장 넘게 있는 폴더 (frames_to_gif.py와 같은 약속). 다른 이름의 그림은 건드리지 않는다.
+- 묶음 = times.txt와 f_<숫자 3자리 이상>.png 8장 이상이 함께 있는 폴더 (frames_to_gif.py와 같은 약속).
+  times.txt가 없는 f_ 그림은 정지 그림 모음이라 건드리지 않는다. 다른 이름의 그림은 건드리지 않는다.
 - 간격은 그 폴더 times.txt("ms 표시")가 장수와 맞으면 그대로, 아니면 초당 30장. --slow 배만큼 느리게.
 - <촬영 폴더>/<폴더 이름>.mp4, 같은 이름 gif가 없으면 폭 360 gif도.
 - --keep이 아니면 frames_to_gif.py가 원본 크기로 만든 같은 이름 gif(폭 360)와 띠 png(높이 320)도 줄인다. 만들기에 실패하면 원본을 그대로 둔다 (종료코드 1).
+  python encode_frames.py <받은 폴더> --prune-for-check
+- 그림 검사 앞: 인코딩한 묶음의 낱장(raw로 같이 올린 것)과 띠 png를 지워 gif만 보게 한다 (검사용 사본에서만).
 """
 import argparse
 import os
@@ -30,7 +33,7 @@ def sequences(root):
     out = []
     for d, _, files in os.walk(root):
         frames = sorted((f for f in files if FRAME.fullmatch(f)), key=lambda f: int(FRAME.fullmatch(f).group(1)))
-        if len(frames) >= MIN_FRAMES:
+        if len(frames) >= MIN_FRAMES and "times.txt" in files:
             out.append((d, frames))
     return sorted(out)
 
@@ -91,24 +94,49 @@ def shrink_strip(path):
     small.save(path, optimize=True)
 
 
-def encode(root, raw_dir, keep, slow):
-    done, failed = [], []
+def named(root):
+    """(이름, 폴더, 프레임). a/b와 a_b처럼 이름이 겹치면 뒤에 번호."""
+    used, out = set(), []
     for folder, frames in sequences(root):
         rel = os.path.relpath(folder, root)
-        name = "frames" if rel == "." else rel.replace(os.sep, "_")
+        name = stem = "frames" if rel == "." else rel.replace(os.sep, "_")
+        k = 2
+        while name in used:
+            name, k = "%s_%d" % (stem, k), k + 1
+        used.add(name)
+        out.append((name, folder, frames))
+    return out
+
+
+def prune_for_check(root):
+    for name, folder, frames in named(root):
+        if os.path.exists(os.path.join(root, name + ".mp4")):
+            for f in frames:
+                os.remove(os.path.join(folder, f))
+    for f in os.listdir(root):
+        strip = os.path.join(root, f[:-4] + ".png")
+        if f.endswith(".mp4") and os.path.exists(strip):
+            os.remove(strip)
+
+
+def encode(root, raw_dir, keep, slow):
+    done, failed = [], []
+    for name, folder, frames in named(root):
+        rel = os.path.relpath(folder, root)
         base = os.path.join(root, name)
         try:
             durs = durations(folder, len(frames), slow)
             mp4(folder, frames, durs, base + ".mp4")
             if not os.path.exists(base + ".gif"):
                 gif(folder, frames, durs, base + ".gif")
-        except (OSError, ValueError, subprocess.CalledProcessError) as e:
+            if not keep:
+                shrink_gif(base + ".gif")
+                shrink_strip(base + ".png")
+        except Exception as e:  # 하나가 깨져도 나머지는 만들고, 깨진 것은 원본이 남는다
             failed.append("%s: %s" % (name, e))
             continue
         done.append("%s: 프레임 %d장 -> %s.mp4 · %s.gif" % (rel, len(frames), name, name))
         if not keep:
-            shrink_gif(base + ".gif")
-            shrink_strip(base + ".png")
             dest = os.path.join(raw_dir, name)
             os.makedirs(dest, exist_ok=True)
             for f in frames:
@@ -120,10 +148,16 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("root")
-    ap.add_argument("--raw-dir", required=True)
+    ap.add_argument("--raw-dir")
+    ap.add_argument("--prune-for-check", action="store_true")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--slow", type=float, default=1.0)
     a = ap.parse_args()
+    if a.prune_for_check:
+        prune_for_check(a.root)
+        return
+    if not a.raw_dir:
+        ap.error("--raw-dir가 필요하다")
     done, failed = encode(a.root, a.raw_dir, a.keep, a.slow)
     print("\n".join(done or ["프레임 묶음 없음"]))
     print("\n".join("실패 " + x for x in failed))

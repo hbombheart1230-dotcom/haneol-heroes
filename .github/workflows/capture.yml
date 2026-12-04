@@ -174,6 +174,7 @@ jobs:
           python3 tools/shots/frames_to_gif.py "$d" "$out/$(basename "$d").gif" "$SLOW"
       - name: 인코딩 도구 (이 워크플로 커밋 것)
         if: always()
+        continue-on-error: true  # 인코딩이 깨져도 촬영 결과·검사는 간다 (원본이 그대로 올라감)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
@@ -183,6 +184,7 @@ jobs:
           persist-credentials: false
       - name: 프레임을 mp4·gif로 (원본은 raw일 때만 올림)
         if: always()
+        continue-on-error: true
         shell: bash
         env:
           KEEP: ${{ inputs.raw && '--keep' || '' }}
@@ -281,10 +283,8 @@ jobs:
           targets=()
           if [ -n "$PATHS_IN" ]; then for p in $PATHS_IN; do targets+=("_ref/$p"); done
           else
-            # 인코딩한 것(gif)을 본다: mp4와 같은 이름의 png는 frames_to_gif의 긴 띠라 뺀다, raw 원본 폴더도 뺀다
-            for m in _shots/*.mp4; do [ -f "$m" ] || continue
-              rm -f "${m%.mp4}.png"; d="_shots/$(basename "${m%.mp4}")"; if [ -d "$d" ]; then rm -f "$d"/f_[0-9]*.png; fi
-            done
+            # 인코딩한 것(gif)만 본다: raw로 같이 올린 낱장과 긴 띠는 검사 사본에서 뺀다
+            python3 tools/ci/encode_frames.py _shots --prune-for-check
             targets=(_shots); fi
           extra=(); if [ "$COMPARE_IN" = "true" ]; then extra+=(--compare); fi
           if [ "$DRY_IN" = "true" ]; then extra+=(--dry-run); fi
