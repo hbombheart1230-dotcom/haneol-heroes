@@ -21,7 +21,8 @@ static func record(main: Node, won: bool) -> void:
 		main.hud.unlock_line = HeroUnlock.call_line(called)
 		if Feedback.instance:
 			Feedback.instance.play(HeroUnlock.rules().call_sound, 0.0)
-	DefeatLesson.record(hero.id, won, main.tutorial_director != null)  # 지면 다음 판 맨 처음 패 한 장 (조작 안내 판은 빼고)
+	DefeatLesson.record(DefeatLesson.key(hero.id, st.id, difficulty), won, main.tutorial_director != null,
+		main.lesson_skipped)  # 지면 연패 +1 (다음 판 맨 처음 패), 이기면 0 (조작 안내 판은 빼고)
 	GameSettings.save_settings()
 
 

@@ -1,31 +1,70 @@
 class_name DefeatLesson
 extends RefCounted
-## 지난 판의 가르침 (사용자 결정 2026-12-01, build/plan/progression_design.md 4장): 판에서 지면 그 영웅의 다음 판 맨 처음
-## (첫 물결 전)에 강화 패를 한 번 더 고른다. 다시 하기든 전장 목록에서 새로 시작하든, 전장은 상관없다.
-## 쌓이지 않는다 (여러 번 져도 다음 판에 한 장), 이기면 사라진다, 조작 안내 판은 세지도 주지도 않는다.
-## 진 표시는 GameSettings.lesson_heroes (영웅 id 목록, 저장 — 예전 저장엔 없어 빈 목록).
+## 지난 판의 가르침 (사용자 결정 2026-12-01, build/plan/progression_design.md 4장): 판에서 지면 다음 판 맨 처음
+## (첫 물결 전)에 강화 패를 고른다. 2026-12-04 사용자 "유저가 고르게 — 안 받고 깨고 싶을 수도, 계속 죽으면 몇 장까지":
+## - 연달아 질수록 장 수가 는다 (RunConfig.lesson_cards: 1패 1장, 2연패 2장, 3연패 이상 3장). 이기면 0으로.
+## - 영웅·전장·난이도마다 따로 센다 (key). 받아도 연패 수는 그대로 (다음에 또 지면 하나 더).
+## - 패 화면에 '받지 않고 시작' (SKIP_LABEL): 누르면 남은 판 맨 처음 패를 모두 건너뛰고 바로 시작한다.
+##   안 받고 이긴 key는 GameSettings.lesson_skip_wins에 기록만 (지금 화면엔 안 띄움).
+## - 조작 안내 판은 세지도 주지도 않는다. 시뮬·자동 플레이는 건너뛰기를 누르지 않으니 늘 받는다.
+## 저장: GameSettings.lesson_heroes에 "영웅|전장|난이도=연패 수" 줄 (예전 저장의 영웅 id만 있는 줄 = 그 영웅 어느 전장이든 1패).
+## 시험·도구가 lesson_heroes를 비우면 모두 사라진다 (예전과 같은 손잡이).
 
-## 패 화면 위 한 줄.
+## 패 화면 위 한 줄, 건너뛰기 단추 글.
 const HEADLINE := "지난 판의 가르침"
+const SKIP_LABEL := "받지 않고 시작"
 
 
-## 판 끝: 지면 그 영웅에 진 표시 (이미 있으면 그대로 = 쌓이지 않음), 이기면 지움. 조작 안내 판은 건드리지 않는다.
-static func record(hero: StringName, won: bool, tutorial_run: bool) -> void:
-	if hero == &"" or tutorial_run:
+static func key(hero: StringName, stage: StringName, difficulty: int) -> String:
+	return "%s|%s|%d" % [hero, stage, maxi(difficulty, 0)]
+
+
+## 그 key의 연패 수 (없으면 0).
+static func streak(k: String) -> int:
+	var i := _find(k)
+	return int(GameSettings.lesson_heroes[i].get_slice("=", 1)) if i >= 0 else 0
+
+
+## 판 끝: 지면 연패 +1, 이기면 지움 (안 받고 이겼으면 기록). 조작 안내 판은 건드리지 않는다.
+static func record(k: String, won: bool, tutorial_run: bool, skipped: bool = false) -> void:
+	if k == "" or k.begins_with("|") or tutorial_run:
 		return
-	var i := GameSettings.lesson_heroes.find(String(hero))
-	if won and i >= 0:
+	var s := maxi(streak(k), 1 if _legacy(k) >= 0 else 0)
+	_drop(k)
+	if won:
+		if skipped and s > 0 and not GameSettings.lesson_skip_wins.has(k):
+			GameSettings.lesson_skip_wins.append(k)
+		return
+	GameSettings.lesson_heroes.append("%s=%d" % [k, s + 1])
+
+
+## 판 시작에 줄 패 수: 연패 수에 맞는 table 칸 (넘으면 마지막 칸 = 상한, 비면 1장). 조작 안내 판이면 0 (기록은 남김).
+static func cards(k: String, tutorial_run: bool, table: PackedInt32Array) -> int:
+	if k == "" or tutorial_run:
+		return 0
+	var s := maxi(streak(k), 1 if _legacy(k) >= 0 else 0)
+	if s <= 0:
+		return 0
+	return 1 if table.is_empty() else maxi(table[mini(s, table.size()) - 1], 0)
+
+
+static func _find(k: String) -> int:
+	var head := k + "="
+	for i in GameSettings.lesson_heroes.size():
+		if GameSettings.lesson_heroes[i].begins_with(head):
+			return i
+	return -1
+
+
+## 예전 저장 줄 (영웅 id만): 그 영웅의 key면 1패로 본다.
+static func _legacy(k: String) -> int:
+	return GameSettings.lesson_heroes.find(k.get_slice("|", 0))
+
+
+static func _drop(k: String) -> void:
+	var i := _find(k)
+	if i >= 0:
 		GameSettings.lesson_heroes.remove_at(i)
-	elif not won and i < 0:
-		GameSettings.lesson_heroes.append(String(hero))
-
-
-## 판 시작: 그 영웅에 진 표시가 있으면 지우고 true (패 한 장을 준다). 조작 안내 판이면 주지 않고 표시도 남긴다.
-static func take(hero: StringName, tutorial_run: bool) -> bool:
-	if hero == &"" or tutorial_run:
-		return false
-	var i := GameSettings.lesson_heroes.find(String(hero))
-	if i < 0:
-		return false
-	GameSettings.lesson_heroes.remove_at(i)
-	return true
+	var j := _legacy(k)
+	if j >= 0:
+		GameSettings.lesson_heroes.remove_at(j)

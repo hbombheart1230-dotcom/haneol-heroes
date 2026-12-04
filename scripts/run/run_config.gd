@@ -17,6 +17,9 @@ extends Resource
 ## 결과 화면 "다시 하기"로 시작한 판: 첫 물결 전에 고르는 패 수 (지난 판의 가르침 패 뒤에 한 화면씩 이어서).
 ## 2026-12-03 사용자 "맨 처음부터 고르게 하자".
 @export var replay_picks: int = 1
+## 지난 판의 가르침 패 수 (DefeatLesson.cards): 연패 수 n이면 n번째 칸, 넘으면 마지막 칸 (= 상한).
+## 2026-12-04 사용자 "계속 죽으면 몇 장 정도까지": 1패 1장, 2연패 2장, 3연패 이상 3장.
+@export var lesson_cards: PackedInt32Array = PackedInt32Array([1, 2, 3])
 ## 판 안 레벨 곡선·카드 규칙. 비우면 옛 곡선(xp_base·xp_growth), 레벨업 효과 없음.
 @export var levels: LevelRules
 ## 처치 외 점수(연타 마무리·회피·반격·충전)와 상한. 비우면 처치 점수만.

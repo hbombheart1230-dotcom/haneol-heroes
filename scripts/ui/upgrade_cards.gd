@@ -6,6 +6,8 @@ extends Control
 ## 고르는 규칙·게임 멈춤은 SealChoice가 한다. 여기는 그리기와 누름만.
 
 signal card_picked(index: int)
+## '받지 않고 시작' 단추 (skip_label이 있을 때만, 판 맨 처음 패 화면).
+signal skip_pressed
 
 ## 카드 크기와 사이, 열린 뒤 누름을 받기까지(실제 초).
 @export var card_size: Vector2 = Vector2(212, 452)
@@ -32,6 +34,10 @@ signal card_picked(index: int)
 @export var bottom_pad: float = 14.0
 @export var level_gap: float = 18.0
 @export var max_height_ratio: float = 0.8
+## 건너뛰기 단추 크기·오른쪽 아래 여백 (화면 px, 한 손 엄지 자리), 글자 크기.
+@export var skip_size: Vector2 = Vector2(300, 92)
+@export var skip_margin: Vector2 = Vector2(28, 64)
+@export var skip_px: int = 32
 
 var choices: Array[UpgradeDef] = []
 var major: bool = false
@@ -42,6 +48,8 @@ var gain: int = 1
 var build: RunBuild
 ## 패 화면 위 짧은 한 줄 (예: 지난 판의 가르침). 닫으면 비운다.
 var headline: String = ""
+## 비어 있지 않으면 오른쪽 아래 붓 단추 (DefeatLesson.SKIP_LABEL). 닫으면 비운다.
+var skip_label: String = ""
 var _age: float = 0.0
 var _height: float = 0.0
 var _press_index := -1
@@ -75,6 +83,7 @@ func open(p_choices: Array[UpgradeDef], p_major: bool, p_stacks: Dictionary, p_g
 func close() -> void:
 	choices = []
 	headline = ""
+	skip_label = ""
 	hide()
 
 
@@ -120,7 +129,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	if pressed:
 		if accepting() and _press_index == -1:
 			_press_index = index
-			_press_card = card_at(pos)
+			_press_card = SKIP if on_skip(pos) else card_at(pos)
 			queue_redraw()
 		return true
 	if index != _press_index:
@@ -128,7 +137,9 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	var c := _press_card
 	_press_index = -1
 	_press_card = -1
-	if c >= 0 and card_at(pos) == c:
+	if c == SKIP and on_skip(pos):
+		skip_pressed.emit()
+	elif c >= 0 and card_at(pos) == c:
 		card_picked.emit(c)
 	queue_redraw()
 	return true
@@ -199,6 +210,31 @@ func _draw() -> void:
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
+	if skip_label != "":
+		_draw_skip(k)
+
+
+const SKIP := -2
+
+
+func skip_rect() -> Rect2:
+	var vp := _vp()
+	return Rect2(vp - skip_size - skip_margin, skip_size)
+
+
+func on_skip(pos: Vector2) -> bool:
+	return skip_label != "" and skip_rect().has_point(pos)
+
+
+## 붓 단추: 먹 번짐 바탕 + 아래 붓 획, 한지색 글 (누르는 동안 금빛). 붉은색 없음 (적 예고 전용).
+func _draw_skip(k: float) -> void:
+	var r := skip_rect()
+	var down := _press_card == SKIP
+	InkPaint.wash_rect(self, r.grow(10.0), Color(0.05, 0.05, 0.07, 0.85 * k))
+	var y := r.end.y - 12.0
+	InkPaint.along(self, InkPaint.STROKE, Vector2(r.position.x + 14.0, y), Vector2(r.end.x - 10.0, y), 16.0, Color(UiStyle.GOLD, 0.75 * k))
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + skip_px * 0.36), skip_label,
+		skip_px, Color(UiStyle.GOLD if down else UiStyle.PAPER, k), r.size.x, Color(0, 0, 0, 0.9 * k), 6)
 
 
 ## 이번에 고르면 실제로 오르는 단계 수.
