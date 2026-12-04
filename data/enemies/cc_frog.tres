@@ -20,6 +20,8 @@
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud_hell.tres" id="pmud_hell"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mk_script"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_slime_blob.tres" id="slime_blob"]
+[ext_resource type="Resource" path="res://data/combat/slam_shadow.tres" id="sw_shadow"]
+[ext_resource type="Resource" path="res://data/combat/slam_spit.tres" id="sw_spit"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
@@ -175,6 +177,7 @@ damage = 25
 cooldown = 1.7
 recovery = 1.1
 bypass_cap = true
+drop_weight = ExtResource("sw_shadow")
 
 [sub_resource type="Resource" id="Fr_tongue_combo"]
 script = ExtResource("2_attack")
@@ -209,6 +212,7 @@ recovery = 0.4
 bypass_cap = true
 follow_up = SubResource("Fr_tongue_follow")
 follow_gap = 0.4
+drop_weight = ExtResource("sw_shadow")
 
 [sub_resource type="Resource" id="Spit_marks"]
 script = ExtResource("mk_script")
@@ -236,6 +240,7 @@ recovery = 0.9
 bypass_cap = true
 patch = ExtResource("10_slime")
 level_up = SubResource("Spit_level")
+drop_weight = ExtResource("sw_spit")
 
 [sub_resource type="Resource" id="Fr_spit_cut"]
 script = ExtResource("2_attack")
@@ -265,6 +270,7 @@ patch = ExtResource("10_slime")
 follow_up = SubResource("Fr_spit_cut")
 follow_gap = 0.35
 level_up = SubResource("Spit_level")
+drop_weight = ExtResource("sw_spit")
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")

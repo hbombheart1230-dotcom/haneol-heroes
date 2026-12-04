@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SlamWeightData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/slam_weight_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+; 침 방울 (개구리 침 뱉기, 2026-12-04): 입에서 호를 그리며 날아와 닿으면 초록 튐 (늪은 공격의 patch).
+falls = 2
+drop_color = Color(0.36, 0.52, 0.22, 0.95)
+drop_size = 0.34
+drop_arc = 200.0
+appear_at = 0.3
+shadow_scale = Vector2(0.2, 0.6)
+shadow_alpha = Vector2(0.08, 0.4)
+cracks = 0
+dust_alpha = 0.7
+trauma = 0.06
