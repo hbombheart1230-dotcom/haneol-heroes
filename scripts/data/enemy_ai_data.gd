@@ -175,6 +175,8 @@ extends Resource
 @export var pocket_hero_r: float = 22.0
 @export var pocket_secs: float = 1.5
 @export var shot_screen_margin: float = 24.0
+## 쏘는 선이 막는 원 반지름의 이 비율 안을 지나면 가림 (스치는 정도는 쏜다). 가린 채 제자리 unstick_secs초면 영웅 둘레로 (사수만, 대형 빼고).
+@export var shot_cover_frac: float = 0.8
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
 static func on(gate: int, level: int) -> bool:

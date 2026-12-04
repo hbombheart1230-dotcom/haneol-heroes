@@ -12,6 +12,7 @@ var _from: Vector2 = Vector2.INF
 var _touched: bool = false
 ## 주머니(영웅이 못 닿는 곳, PocketGuard)에 있은 시간 — 다가가려는지와 상관없이 센다 (제자리에서 쏘는 사수, 한산 14.1).
 var _pocket_t: float = 0.0
+var _pocket_from := Vector2.INF
 ## 옮긴 횟수 (시험·탐침).
 var moved: int = 0
 
@@ -40,14 +41,23 @@ func tick(e: Enemy, delta: float, wanted: Vector2) -> void:
 		relocate(e, tgt.global_position, ai.unstick_rise)
 
 
-## 주머니에 pocket_secs 넘게 있으면 옮긴다 (대형은 자리 쪽이 주머니를 피하니 빼고, 공격 중이면 끝난 뒤). 옮겼으면 true.
+## 주머니에 pocket_secs, 또는 (사수가) 영웅까지 막는 원에 가린 채 제자리 unstick_secs 넘게 있으면 옮긴다.
+## 대형은 자리 쪽이 주머니를 피하니 빼고, 공격 중이면 끝난 뒤. 옮겼으면 true.
 func _pocket_tick(e: Enemy, tgt: Node2D, here: Vector2, delta: float, ai: EnemyAIData) -> bool:
 	var sp := e.get_parent() as EnemySpawner
-	if ai.pocket_secs <= 0.0 or sp == null or tgt == null or e.formation != null or not sp.pockets.in_pocket(here):
+	if ai.pocket_secs <= 0.0 or sp == null or tgt == null or e.formation != null:
 		_pocket_t = 0.0
 		return false
+	var pocket := sp.pockets.in_pocket(here)
+	var hidden := not pocket and e.attack != null and e.attack.is_shoot() and not sp.pockets.clear_line(here, tgt.global_position)
+	if not pocket and not hidden:
+		_pocket_t = 0.0
+		return false
+	if _pocket_t == 0.0 or here.distance_to(_pocket_from) >= ai.unstick_min_net:  # 가린 채라도 움직이고 있으면 (물러나며 자리 찾기) 새로 센다
+		_pocket_from = here
+		_pocket_t = 0.0
 	_pocket_t += delta
-	if _pocket_t < ai.pocket_secs or (e.attack and e.attack.is_busy()):
+	if _pocket_t < (ai.pocket_secs if pocket else ai.unstick_secs) or (e.attack and e.attack.is_busy()):
 		return false
 	_pocket_t = 0.0
 	_reset(here)

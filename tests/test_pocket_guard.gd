@@ -41,14 +41,14 @@ func after_test() -> void:
 	BossSim.reset_globals()
 
 
-## 그 자리는 주머니, 갑판 가운데·영웅 자리는 아님. 밖으로 옮긴 자리는 주머니가 아니고 가깝다.
-func test_hansan_crate_pocket_is_found() -> void:
-	assert_bool(sp.pockets.in_pocket(HANSAN_POCKET)).is_true()
+## 그 자리는 영웅까지 궤짝에 가려 쏘지 못한다 (영웅은 비집고 들 수 있는 컵이라 '못 닿는 곳'은 아님). 갑판 가운데에서는 쏜다.
+## 밖으로 옮기는 자리 계산은 주머니가 아니면 그대로.
+func test_hansan_crate_spot_cannot_shoot() -> void:
+	assert_bool(sp.pockets.can_shoot(HANSAN_POCKET)).is_false()
+	assert_bool(sp.pockets.can_shoot(Vector2(0, -700))).is_true()
 	assert_bool(sp.pockets.in_pocket(Vector2.ZERO)).is_false()
 	assert_bool(sp.pockets.in_pocket(player.global_position)).is_false()
-	var out := sp.pockets.out(HANSAN_POCKET)
-	assert_bool(sp.pockets.in_pocket(out)).is_false()
-	assert_float(out.distance_to(HANSAN_POCKET)).is_less(260.0)
+	assert_that(sp.pockets.out(Vector2.ZERO)).is_equal(Vector2.ZERO)
 
 
 ## 모든 무대·구역: 걸을 곳 칸 중 주머니는 조금뿐이고, 구역 들어오는 자리는 주머니가 아니다 (좁지만 영웅이 지나가는 길을 막지 않았는지).
@@ -84,7 +84,7 @@ func test_every_zone_pockets_are_small() -> void:
 				assert_bool(f.in_pocket(z.entry)).override_failure_message("%s zone %d entry %s" % [id, zi, z.entry]).is_false()
 
 
-## 주머니에서는 쏘기 예고를 시작하지 않는다. 주머니 밖이면 시작한다.
+## 가린 자리에서는 쏘기 예고를 시작하지 않는다. 트인 자리면 시작한다.
 func test_no_shot_from_pocket() -> void:
 	var e := sp.spawn_at(load(GUNNER) as EnemyData, HANSAN_POCKET)
 	e.set_physics_process(false)
@@ -94,18 +94,21 @@ func test_no_shot_from_pocket() -> void:
 	assert_bool(e.attack.begin_windup(Vector2(0, -700), player)).is_true()
 
 
-## 제자리에서 쏘던(다가가지 않는) 사수도 주머니에 pocket_secs 있으면 영웅 둘레로 솟는다. 생성기 난수 차례는 그대로.
+## 제자리에서 쏘던(다가가지 않는) 사수가 가린 채 unstick_secs 있으면 영웅 둘레로 솟는다. 생성기 난수 차례는 그대로.
 func test_still_shooter_in_pocket_rises_near_hero() -> void:
 	var e := sp.spawn_at(load(GUNNER) as EnemyData, HANSAN_POCKET)
 	e.set_physics_process(false)
 	e.global_position = HANSAN_POCKET
 	var ai := Enemy.ai_data()
 	var rng_before := sp.rng.state
-	for i in int(ceil(ai.pocket_secs / 0.1)) + 1:
+	for i in int(ceil(ai.unstick_secs / 0.1)) - 2:
+		e.unstick.tick(e, 0.1, Vector2.ZERO)
+	assert_int(e.unstick.moved).is_equal(0)
+	for i in 4:
 		e.unstick.tick(e, 0.1, Vector2.ZERO)
 	assert_int(e.unstick.moved).is_equal(1)
 	assert_int(sp.rng.state).is_equal(rng_before)
-	assert_bool(sp.pockets.in_pocket(e.global_position)).is_false()
+	assert_float(e.global_position.distance_to(player.global_position)).is_less_equal(630.0)  # 영웅 둘레 등장 거리 (넓힌 둘레까지)
 
 
 ## 등장 자리 고르기: 주머니에 떨어지면 밖으로 (돌린 난수 수는 같다 — 뒤 등장 자리가 그대로).
