@@ -51,11 +51,32 @@ func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 				var head := to - Vector2(0, sz * skill.rain_head_k)  # 별 머리가 to에 닿게
 				recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color))
 				_drops.append({"at": to, "left": d})
+			_tail(at, delay, spread, n)
 	elif ctx.fx and skill.fall_art:  # 하늘에서 내려오는 그림 (떨어지는 시간 = 기다리는 시간)
 		rec = ctx.fx.add_fall(skill.fall_art, at + skill.fall_from * scale, at, delay, skill.fall_size * scale, skill.fall_angle_deg)
 	if not rec.is_empty():
 		recs.append(rec)
 	_falls.append({"at": at, "left": delay, "core": core, "i": i, "fx": recs})
+
+
+## 꼬리 별비 (rain_linger > 0): 맞는 때 뒤로 더 내린다. 그림·닿은 별빛만 (끝남·피해에 안 묶임: 틱 지연). 반환: 넣은 수 (시험).
+func _tail(at: Vector2, delay: float, spread: float, n: int) -> int:
+	if skill.rain_linger <= 0.0 or ctx.player == null or not ctx.player.is_inside_tree():
+		return 0
+	var host: Node = ctx.player.get_parent()
+	var m := roundi(n * skill.rain_tail_k)
+	for k in m:
+		var off := Vector2.from_angle(VfxRng.f() * TAU) * spread * sqrt(VfxRng.f()) * Vector2(1.0, 0.6)
+		var d := delay + skill.rain_linger * (float(k + 1) / m) * VfxRng.range_f(0.7, 1.0)
+		var to := at + off
+		var sz := skill.rain_size() * VfxRng.range_f(0.7, 1.0)
+		var head := to - Vector2(0, sz * skill.rain_head_k)
+		ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color)
+		if skill.rain_land_vfx:
+			var v := skill.rain_land_vfx
+			var lv := skill.vfx_level
+			TickDelay.after(host, d, func() -> void: Feedback.vfx_burst(v, to, Vector2.UP, lv))
+	return m
 
 
 func done() -> bool:

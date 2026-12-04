@@ -74,7 +74,7 @@ func test_orbit_glyphs_over_enemies_and_write_ticks() -> void:
 	var o := OrbitGlyphs.new()
 	o.over_z = s.over_z
 	o.glyphs = "ㄱㄴㄷ"
-	o.duration = 2.0
+	o.duration = 100.0
 	add_child(auto_free(o))
 	assert_bool(o.z_as_relative).is_false()
 	assert_int(o.z_index).is_equal(s.over_z)
@@ -89,3 +89,13 @@ func test_pado_pillar_art_only() -> void:
 	assert_int(s.damage_per_hit).is_equal(10)
 	var bare := PadoSkill.new()
 	assert_bool(bare.pillar(SkillContext.new(), Vector2.ZERO)).is_false()
+
+
+## 성좌진 (사용자 2026-12-04): 별 1.4배, 꼬리 별비로 내리는 시간 길게 (맞는 때는 그대로), 별빛 선 굵게.
+func test_constellation_bigger_longer_thicker_art_only() -> void:
+	var s := _skill("res://data/heroes/sejong.tres", &"constellation") as ConstellationSkill
+	assert_float(s.rain_sizes[0]).is_greater_equal(220.0)
+	assert_float(s.rain_linger).is_greater(0.0)
+	assert_float(s.fall_delay).is_equal_approx(0.16, 0.001)  # 맞는 때 그대로
+	assert_float(s.line_core).is_greater(6.0)
+	assert_float(s.line_width).is_equal_approx(62.0, 0.001)  # 판정 폭 그대로
