@@ -115,6 +115,11 @@ extends Resource
 ## 군대 색과 섞는 비율 (0 = 원래 색).
 @export var army_tint: Color = Color(1, 1, 1)
 @export var tint_mix: float = 0.0
+## 우두머리 읽힘 덮어쓰기 (음수 = 등급·전장 기본값): 몸 바깥 먹 그림자 두께(텍스처 px)·진하기, 대비 번짐, 몸 채도.
+@export var ink_px_override: float = -1.0
+@export var ink_alpha_override: float = -1.0
+@export var halo_override: float = -1.0
+@export var sat_override: float = -1.0
 
 
 ## 난이도 단계 level에서 켜진 성질 (min_level 이하). 보통(0)은 성질에 normal_from_wave가 있고 wave(1부터)가 그 이상일 때만, 아니면 빈 목록 = 지금 그대로.
