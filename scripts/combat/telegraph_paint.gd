@@ -56,8 +56,12 @@ static func cone(c: CanvasItem, origin: Vector2, a0: float, half: float, radius:
 
 ## 띠: back → front (가운데 줄), 폭의 반 n (수직 벡터). harm = false(피해 없는 띠, 우두머리 쫓기 돌진)면 인주 띠를 빼고 먹 테만.
 static func band(c: CanvasItem, back: Vector2, front: Vector2, n: Vector2, k: float, flash: bool, fill: bool, rim: bool,
-		harm: bool = true) -> void:
+		harm: bool = true, thin: bool = false) -> void:
 	var s := TelegraphStyleData.default()
+	if thin and s.look != TelegraphStyleData.NOW:  # 겹친 졸병 띠 중 뒤에 칠 것: 채움·낙관 없이 가는 붉은 테
+		if rim:
+			_rim(c, Rim.BAND, back.distance_to(front), n.length(), back, (front - back).angle(), s, false, 7.0, harm, true)
+		return
 	if s.look == TelegraphStyleData.NOW:
 		var full := PackedVector2Array([back + n, front + n, front - n, back - n])
 		if fill:
@@ -94,15 +98,15 @@ static func _ellipse_wash(c: CanvasItem, center: Vector2, radius: float, col: Co
 ## 붓 테 하나를 at·angle에 그린다 (묶음은 _cache에서, 없으면 만든다). a·b: 원 = 반지름·- / 부채 = 반지름·반각 / 띠 = 길이·반폭.
 ## 그리기 호출: 붓 획 묶음 하나 (속심도 같은 묶음, 2026-12-03).
 static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angle: float, s: TelegraphStyleData, flash: bool,
-		seed: float, harm: bool = true) -> void:
+		seed: float, harm: bool = true, thin: bool = false) -> void:
 	var dark := s.dark_floor()
 	var look := ((roundi(s.rim_tint * 1000.0) * 4 + int(flash) + 2 * int(dark)) * 4 + kind) * 2 + int(harm)  # 0 이상 (채움 키는 음수)
-	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), look)
+	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), look * 2 + int(thin))
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
-		e = _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm)
+		e = _thin(_rim_pts(kind, a, b, s), s, seed) if thin else _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm)
 		_cache[key] = e
 	c.draw_set_transform(at, angle, Vector2.ONE)
 	if not (e[0] as PackedInt32Array).is_empty():
@@ -243,6 +247,16 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	var core := Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha)
 	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, (s.dark_core_width if dark else s.core_width) * CORE_BRUSH_K, core, s, seed + 5.0,
 		0.0, true)
+	return [bi, bp, bc, bu]
+
+
+## 가는 테 하나 (겹친 졸병 띠): 인주색 붓 한 겹, 밑획·속심 없이. 묶음 하나.
+static func _thin(pts: PackedVector2Array, s: TelegraphStyleData, seed: float) -> Array:
+	var bp := PackedVector2Array()
+	var bc := PackedColorArray()
+	var bu := PackedVector2Array()
+	var bi := PackedInt32Array()
+	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.brush_width * s.thin_width, Color(s.seal_dull, s.thin_alpha), s, seed, 0.0, true)
 	return [bi, bp, bc, bu]
 
 

@@ -75,6 +75,14 @@ static var floor_luma: float = 1.0
 @export var seal_band_width: float = 0.0
 @export_range(0.0, 1.0) var seal_band_alpha: float = 0.6
 
+@export_group("겹친 졸병 띠 (TelegraphOverlap, 2026-12-04)")
+## 겹친 근접 졸병 띠는 먼저 칠 하나만 채우고 나머지는 가는 붉은 붓 테 (끄면 모두 그대로).
+@export var overlap_thin: bool = true
+## 가는 테 굵기 (brush_width의 몫)·진하기, 가운데 줄이 반폭 합의 이 몫보다 가까우면 겹친 것.
+@export_range(0.1, 1.0) var thin_width: float = 0.4
+@export_range(0.0, 1.0) var thin_alpha: float = 0.85
+@export_range(0.1, 1.0) var overlap_share: float = 0.8
+
 @export_group("치기 직전 (먹 선 짙어짐)")
 ## 붓 획 굵기 배율, 진하기.
 @export var flash_width_mult: float = 1.5
