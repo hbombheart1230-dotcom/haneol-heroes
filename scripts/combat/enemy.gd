@@ -267,6 +267,8 @@ func _physics_process(delta: float) -> void:
 		var r := attack.tick(delta, global_position, MetaRef.valid(target) as Player)
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark)
+			if data and data.is_boss:
+				BossHell.on_windup(self)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만)
 		if r != EnemyAttack.Result.NONE:
 			EnemyActions.on_attack_result(self, r)
 		busy = attack.is_busy()

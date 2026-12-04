@@ -46,6 +46,7 @@ func _run() -> void:
 	e.set_meta(&"hell_turn_n", 1)  # 다음 줄 공격이 둘째 → 이번 예고가 꺾을 차례 (게임에선 두 번에 한 번)
 	e.attack.begin_windup(e.global_position, player)
 	EnemyActions.on_windup(e)
+	BossHell.on_windup(e)  # 게임처럼 예고 시작 때 차례를 정한다
 	var before := e.attack.aim_dir
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
