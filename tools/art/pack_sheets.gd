@@ -6,6 +6,8 @@ extends SceneTree
 ## 픽셀은 잘라 옮기기만 한다. 이미 담은 시트·영웅 시트·어느 적도 안 쓰는 시트는 건너뛴다.
 
 const GAP := 2
+## 담은 넓이가 원래의 이 비율보다 크면 담지 않는다.
+const MIN_GAIN := 0.95
 
 
 func _initialize() -> void:
@@ -38,17 +40,23 @@ static func pack(tres_path: String, pad: int) -> Array:
 	var cells := PackedStringArray()
 	var before := 0
 	var after := 0
+	var outs: Array = []
 	for i in sheet.texture_paths.size():
 		var png: String = sheet.texture_paths[i]
 		var img := Image.load_from_file(ProjectSettings.globalize_path(png))
 		img.convert(Image.FORMAT_RGBA8)
 		var cell := maxi(sheet.frame_size, img.get_height() / sheet.directions)
 		var out := pack_image(img, cell, sheet.directions, sheet.frame_counts[i], pad)
-		(out[0] as Image).save_png(ProjectSettings.globalize_path(png))
+		outs.append([png, out[0]])
 		regions.append("PackedInt32Array(%s)" % ", ".join(Array(out[1]).map(func(v: int) -> String: return str(v))))
 		cells.append(str(cell))
 		before += img.get_width() * img.get_height()
 		after += (out[0] as Image).get_width() * (out[0] as Image).get_height()
+	if after > before * MIN_GAIN:  # 칸을 이미 꽉 채운 시트(큰 우두머리)는 담아도 안 준다: 격자 그대로 (셰이더 칸 막기는 시트 단위라 섞지 않음)
+		print("[pack] 그대로 (줄지 않음 %.0f%%): %s" % [100.0 * after / maxf(before, 1), tres_path])
+		return []
+	for o in outs:
+		(o[1] as Image).save_png(ProjectSettings.globalize_path(o[0]))
 	var line := RegEx.create_from_string("(?m)^texture_paths = .*$").search(text)
 	var nl := "\r\n" if text.contains("\r\n") else "\n"
 	var add := "%spacked_regions = Array[PackedInt32Array]([%s])%scell_sizes = PackedInt32Array(%s)%spacked_pad = %d" % [
@@ -81,7 +89,7 @@ static func pack_image(img: Image, cell: int, dirs: int, frames: int, pad: int) 
 			var fh := r.size.y + res.position.y + res.size.y
 			area += fw * fh
 			widest = maxi(widest, fw)
-	var width := maxi(widest + GAP * 2, int(sqrt(area * 1.15)))
+	var width := _up4(maxi(widest + GAP * 2, int(sqrt(area * 1.15))))  # 4의 배수 (압축 칸 단위에 맞춰 둠, 검토)
 	var order := range(rects.size())
 	order.sort_custom(func(a: int, b: int) -> bool: return _foot(rects[a]).y > _foot(rects[b]).y)
 	var at := {}
@@ -101,19 +109,23 @@ static func pack_image(img: Image, cell: int, dirs: int, frames: int, pad: int) 
 		at[k] = Vector2i(x + res.position.x, y + res.position.y)  # 조각 자리 = 빈자리 안쪽
 		x += foot.x + GAP
 		row_h = maxi(row_h, foot.y)
-	var out := Image.create_empty(width, maxi(y + row_h + GAP, 1), false, Image.FORMAT_RGBA8)
+	var out := Image.create_empty(width, _up4(maxi(y + row_h + GAP, 1)), false, Image.FORMAT_RGBA8)
 	var flat := PackedInt32Array()
 	for k in rects.size():
 		var d: int = rects[k][0]
 		var f: int = rects[k][1]
 		var r: Rect2i = rects[k][2]
-		if not at.has(k):
-			flat.append_array([0, 0, 0, 0, 0, 0])
+		if not at.has(k):  # 빈 칸: 비어 있는 왼쪽 위 1×1 (0×0이면 엔진이 그림 전체로 본다, 검토)
+			flat.append_array([0, 0, 1, 1, 0, 0])
 			continue
 		var p: Vector2i = at[k]
 		out.blit_rect(img, Rect2i(f * cell + r.position.x, d * cell + r.position.y, r.size.x, r.size.y), p)
 		flat.append_array([p.x, p.y, r.size.x, r.size.y, r.position.x, r.position.y])
 	return [out, flat]
+
+
+static func _up4(v: int) -> int:
+	return (v + 3) / 4 * 4
 
 
 ## 조각이 차지하는 크기 (조각 + 둘레 빈자리).

@@ -8,7 +8,9 @@ extends RefCounted
 static func reach(d: EnemyData, affix_add: float) -> int:
 	var o := BossInk.data().outline(BossInk.tier(d))
 	var ink := o.x if o.x > 0.0 and o.y > 0.0 else 0.0
-	return ceili(2.0 * (d.rim_width + affix_add + ink)) + 3  # +3: 끝 칸 + 줄여 그릴 때 엔진이 조각 안쪽 반 칸으로 UV를 묶는 몫 (번짐이 조각 끝에 닿지 않게)
+	var c := BossInk.data().contrast(BossInk.tier(d))  # 우두머리·중간 우두머리 대비색이 테두리를 넓힌다 (BossInk.apply_contrast, 검토 6b14c98c)
+	var wide := float(c.get("width_add", 0.0)) if not c.is_empty() else 0.0
+	return ceili(2.0 * (d.rim_width + affix_add + ink + wide)) + 3  # +3: 끝 칸 + 줄여 그릴 때 엔진이 조각 안쪽 반 칸으로 UV를 묶는 몫 (번짐이 조각 끝에 닿지 않게)
 
 
 ## 시트 경로 → 그 시트를 쓰는 적들 중 가장 먼 닿는 거리 (영웅 시트·쓰는 적이 없는 시트는 없음).
