@@ -29,8 +29,11 @@ func test_every_line_is_in_the_bank() -> void:
 		assert_object(v).override_failure_message(id).is_not_null()
 		assert_bool(bank.has(StringName(v.lines.get(&"windup", &"")))).override_failure_message("%s windup" % id).is_true()
 		assert_float(bank.db(&"v_boss_windup")).is_equal(-10.0)
-		for use in [&"frenzy", &"death"]:  # 2026-12-03 끔: 트롤 울음·괴물 소리 ("오크 같다", 사용자)
-			assert_bool(v.lines.has(use)).override_failure_message("%s %s off" % [id, use]).is_false()
+		assert_bool(v.lines.has(&"death")).override_failure_message("%s death off" % id).is_false()  # 2026-12-03 끔: 괴물 소리 ("오크 같다", 사용자)
+		# 광폭은 2026-12-04 다시 켬 (사용자 "광폭 모션이랑 함성 막 지르는거 넣어줘"): 트롤 울음 대신 사람 외침을 낮춘 함성 (FrenzyCry)
+		for use in [&"frenzy", &"taunt"]:
+			assert_str(String(v.lines.get(use, &""))).override_failure_message("%s %s" % [id, use]).is_not_equal("v_boss_frenzy")
+			assert_bool(bank.has(StringName(v.lines.get(use, &"")))).override_failure_message("%s %s" % [id, use]).is_true()
 	assert_object((load("res://data/enemies/waegun_soldier.tres") as EnemyData).voice).is_null()  # 잡몹은 조용히
 
 
