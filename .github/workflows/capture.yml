@@ -58,6 +58,10 @@ on:
         description: "검사에 줄 한 줄 설명 (예: 기술 효과 전후)"
         required: false
         default: ""
+      raw:
+        description: "true면 프레임 원본(f_000.png …)도 올림. 기본은 mp4·gif만 (원본은 크고 받기 느림)"
+        type: boolean
+        default: false
       timeout_min:
         description: "촬영 제한 시간(분)"
         required: false
@@ -133,7 +137,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libgles2 libxcursor1 libxinerama1 libxi6 libxrandr2 libasound2t64 python3-pil fonts-noto-cjk > /dev/null
+          sudo apt-get install -y -qq xvfb ffmpeg libgl1-mesa-dri libglx-mesa0 libegl1 libgles2 libxcursor1 libxinerama1 libxi6 libxrandr2 libasound2t64 python3-pil fonts-noto-cjk > /dev/null
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .godot
@@ -168,6 +172,24 @@ jobs:
         run: |
           out="$GITHUB_WORKSPACE/cap_out"; d="${GIF_IN//\{OUT\}/$out}"
           python3 tools/shots/frames_to_gif.py "$d" "$out/$(basename "$d").gif" "$SLOW"
+      - name: 인코딩 도구 (이 워크플로 커밋 것)
+        if: always()
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          path: _ci
+          sparse-checkout: tools/ci/encode_frames.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: 프레임을 mp4·gif로 (원본은 raw일 때만 올림)
+        if: always()
+        shell: bash
+        env:
+          KEEP: ${{ inputs.raw && '--keep' || '' }}
+        run: |
+          [ -d cap_out ] || exit 0
+          python3 _ci/tools/ci/encode_frames.py cap_out --raw-dir "$RUNNER_TEMP/raw_frames" $KEEP | tee encode.txt
+          { echo '### 인코딩'; echo '```'; cat encode.txt; du -sh cap_out; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: 끊김 사건 시험 (hitch_gate)
         if: inputs.hitch_gate
         shell: bash
@@ -258,7 +280,12 @@ jobs:
           mkdir -p check_out
           targets=()
           if [ -n "$PATHS_IN" ]; then for p in $PATHS_IN; do targets+=("_ref/$p"); done
-          else targets=(_shots); fi
+          else
+            # 인코딩한 것(gif)을 본다: mp4와 같은 이름의 png는 frames_to_gif의 긴 띠라 뺀다, raw 원본 폴더도 뺀다
+            for m in _shots/*.mp4; do [ -f "$m" ] || continue
+              rm -f "${m%.mp4}.png"; d="_shots/$(basename "${m%.mp4}")"; if [ -d "$d" ]; then rm -f "$d"/f_[0-9]*.png; fi
+            done
+            targets=(_shots); fi
           extra=(); if [ "$COMPARE_IN" = "true" ]; then extra+=(--compare); fi
           if [ "$DRY_IN" = "true" ]; then extra+=(--dry-run); fi
           python3 tools/ci/image_check.py "${targets[@]}" --out check_out --spent-month "$SPENT_MONTH" --note "$NOTE_IN" "${extra[@]}"
