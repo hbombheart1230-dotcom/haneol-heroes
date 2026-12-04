@@ -29,6 +29,7 @@ static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks:
 ## 갈래를 차례로 튀긴다 (가까운 적부터, i번째는 gap*(i+1)초 뒤; gap 0이면 바로). 반환: 고른 적 수.
 static func run(tree: SceneTree, hit: Enemy, at: Vector2, d: BasicAttackData, dmg: int, radius: float) -> int:
 	var targets := pick(tree, hit, at, radius, d.ranged_splash_forks)
+	var host: Node = hit.get_parent() if is_instance_valid(hit) and hit.get_parent() else tree.current_scene  # 적 무리 (판 동안 남음)
 	var from := at
 	for i in targets.size():
 		var to_ref: WeakRef = weakref(targets[i])
@@ -38,7 +39,7 @@ static func run(tree: SceneTree, hit: Enemy, at: Vector2, d: BasicAttackData, dm
 		if d.ranged_splash_fork_gap <= 0.0:
 			fire.call()
 		else:
-			tree.create_timer(d.ranged_splash_fork_gap * (i + 1), false).timeout.connect(fire)
+			TickDelay.after(host, d.ranged_splash_fork_gap * (i + 1), fire)  # 피해라 물리 틱으로 (SceneTree 타이머는 시뮬에서 안 돎)
 		from = targets[i].global_position  # 사슬처럼: 다음 갈래는 앞 적에서 (한 명씩 더 때림이 보이게)
 	return targets.size()
 
