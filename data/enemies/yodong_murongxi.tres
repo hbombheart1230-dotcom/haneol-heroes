@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/yodong_murongxi_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="v_stone"]
 [ext_resource type="Resource" path="res://data/stages/looks/yodong_snow.tres" id="look_snow"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 
 [sub_resource type="Resource" id="Stones2"]
 script = ExtResource("9_mark")
@@ -31,6 +33,24 @@ spread = 175.0
 radius = 75.0
 vfx = ExtResource("v_stone")
 
+[sub_resource type="Resource" id="M_chop_read_follow"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 200.0
+windup = 0.95
+radius = 110.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="M_chop_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("M_chop_read_follow"), SubResource("M_chop_read_follow")])
+follow_by_level_gap = 0.4
+
 [sub_resource type="Resource" id="M_chop"]
 script = ExtResource("2_attack")
 kind = 0
@@ -43,6 +63,7 @@ cooldown = 1.7
 recovery = 1.1
 bypass_cap = true
 strike_sfx = &"e_heavy"
+level_up = SubResource("M_chop_read_level")
 
 [sub_resource type="Resource" id="M_spin"]
 script = ExtResource("2_attack")
@@ -175,6 +196,7 @@ pull_time = 0.3
 follow_up = SubResource("M_chop")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "pull")
+resource_name = "read_far"
 
 [sub_resource type="Resource" id="M_majesty"]
 script = ExtResource("2_attack")
@@ -263,8 +285,61 @@ chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 
+[sub_resource type="Resource" id="M_shove"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+trigger_range = 210.0
+windup = 0.8
+radius = 210.0
+angle_degrees = 360.0
+damage = 20
+cooldown = 2.0
+recovery = 1.4
+bypass_cap = true
+strike_sfx = &"e_swing"
+resource_name = "read_push"
+push_distance = 180.0
+
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("M_hook")
+habit_near_attack = SubResource("M_shove")
+
+[sub_resource type="Resource" id="Hell_feint"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_turn"
+kind = 23
+min_mode = 2
+turn_kinds = PackedInt32Array(4)
+
+[sub_resource type="Resource" id="Hell_pin"]
+script = ExtResource("rd_trait")
+id = &"boss_escort_pin"
+kind = 24
+min_mode = 2
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("rd_trait")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
+
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")
 id = &"yodong_murongxi"
 display_name = "모용희"
