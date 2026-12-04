@@ -151,3 +151,18 @@ func _scripts(dir: String) -> PackedStringArray:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_scripts(dir.path_join(d)))
 	return out
+
+
+func test_hero_notes_take_freed_nodes() -> void:  # 광개토 벼락길 늦은 람다가 풀린 영웅으로 strip을 부르던 것 (통합 run 47250058163)
+	var p := Player.new()
+	var e := Enemy.new()
+	p.free()
+	e.free()
+	var d := SkillDef.new()
+	d.counter_tags = PackedStringArray(["line", "big", "gather", "attach"])
+	HeroLine.note(p, d, Vector2.ZERO, Vector2(100, 0))
+	HeroCues.note_cast(p, d)
+	HeroCues.note_finisher(p)
+	HeroCues.note_pull(e, d)
+	HeroCues.note_attach(e, d)
+	assert_bool(is_instance_valid(p)).is_false()  # 멈추지 않고 여기까지 옴

@@ -9,7 +9,8 @@ const PULLED_AT := &"pulled_by_hero_at"
 
 
 ## 기술을 쓰는 순간 (SkillFlow.cast). 영웅 본인만 (동료 영웅의 기술은 적지 않는다).
-static func note_cast(p: Player, d: SkillDef) -> void:
+static func note_cast(who: Variant, d: SkillDef) -> void:  # 형 없음 (note_*): 늦게 불려 풀린 노드가 와도 멈추지 않게
+	var p := MetaRef.valid(who) as Player
 	if p and d and "big" in d.counter_tags and not p.has_meta(&"ally_hero"):
 		p.set_meta(BIG_AT, EnemyAttack.now_sec())
 
@@ -19,7 +20,8 @@ static func big_at(p: Player) -> float:
 
 
 ## 끌기 판정에 든 적 (실제로 끌렸는지와 상관없이: 무거운 정예는 덜·안 끌려도 '끌려 들어감'으로 본다).
-static func note_pull(en: Enemy, d: SkillDef) -> void:
+static func note_pull(who: Variant, d: SkillDef) -> void:
+	var en := MetaRef.valid(who) as Enemy
 	if en and d and "gather" in d.counter_tags:
 		en.set_meta(PULLED_AT, EnemyAttack.now_sec())
 
@@ -39,8 +41,9 @@ const ATTACH_FIRST := &"hero_attach_first"
 const ATTACH_LAST := &"hero_attach_last"
 
 
-static func note_attach(en: Enemy, d: SkillDef) -> void:
-	if en == null or not is_instance_valid(en) or d == null or not ("attach" in d.counter_tags):
+static func note_attach(who: Variant, d: SkillDef) -> void:
+	var en := MetaRef.valid(who) as Enemy
+	if en == null or d == null or not ("attach" in d.counter_tags):
 		return
 	var now := EnemyAttack.now_sec()
 	if now - float(en.get_meta(ATTACH_LAST, -9.0)) > 0.3:
@@ -61,6 +64,7 @@ static func attached(e: Enemy) -> Array:
 const FIN_CAST_AT := &"hero_finisher_cast_at"
 
 
-static func note_finisher(p: Player) -> void:
+static func note_finisher(who: Variant) -> void:
+	var p := MetaRef.valid(who) as Player
 	if p and not p.has_meta(&"ally_hero"):
 		p.set_meta(FIN_CAST_AT, EnemyAttack.now_sec())

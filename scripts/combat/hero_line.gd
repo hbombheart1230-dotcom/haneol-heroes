@@ -9,7 +9,8 @@ const TAG := "line"
 
 
 ## 태그가 있는 기술이 a→b 줄을 그렸다.
-static func note(p: Player, d: SkillDef, a: Vector2, b: Vector2) -> void:
+static func note(who: Variant, d: SkillDef, a: Vector2, b: Vector2) -> void:  # 형 없음: 늦은 람다(광개토 벼락길)가 풀린 영웅을 넘겨도 인자 검사에서 멈추지 않게
+	var p := MetaRef.valid(who) as Player
 	if p == null or d == null or not (TAG in d.counter_tags) or a.distance_squared_to(b) < 1.0:
 		return
 	p.set_meta(META, [a, b, EnemyAttack.now_sec()])
