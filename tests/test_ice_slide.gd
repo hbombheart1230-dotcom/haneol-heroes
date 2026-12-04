@@ -46,6 +46,8 @@ func test_only_yodong_zone_one_is_ice() -> void:
 	for f in DirAccess.get_files_at("res://data/stages"):
 		if f.ends_with(".tres") and f != "yodong_402.tres":
 			var other := load("res://data/stages/" + f) as StageTheme
+			if other == null:
+				continue  # 전장이 아닌 자료 (noryang_clarity.tres 같은 보정 값)
 			for z: ZoneData in other.zones:
 				assert_object(z.ice).override_failure_message(f).is_null()
 
