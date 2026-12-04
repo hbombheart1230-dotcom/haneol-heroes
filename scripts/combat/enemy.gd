@@ -118,6 +118,7 @@ func _seed_id() -> int:
 func apply_knockback(impulse: Vector2) -> void:
 	knockback += impulse * (react.knock_mult if react else 1.0) * (data.knockback_scale if data else 1.0) * (poise.knockback_mult() if poise else 1.0) \
 		* (data.hit_weight.knockback_mult if data and data.hit_weight else 1.0)
+	PushReturn.note(self)  # 크게 밀렸으면 적어 둔다 (명량 삿갓 낭인 '되밀려 오기')
 
 
 ## 밀쳐내기 (영웅 숨 돌릴 틈): 넉백 + 잡몹은 잠깐 경직 (쫓아오며 넉백을 지우지 않게).
@@ -262,6 +263,8 @@ func _physics_process(delta: float) -> void:
 		EnemyHalt.drift(self, delta)
 		return
 	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
+	if brain and brain.beh and brain.beh.has_answers():
+		MidAnswers.tick(self, delta)  # 노량·요동·신라 중간: 영웅 기술 꼴·동료에 답하는 공격
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
 		var r := attack.tick(delta, global_position, MetaRef.valid(target) as Player)
@@ -351,6 +354,8 @@ func _on_died(_entity: Node) -> void:
 	remove_from_group(GROUP)
 	EnemySteer.roster += 1
 	remove_from_group(BOSS_GROUP)
+	ReviveSwirl.on_died(self)  # 신라 무당 둘레면 넋 소용돌이
+	AuraTricks.on_owner_died(self)  # 몰이꾼이면 흩어 둔 간격 되돌림
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
 	var posed := EnemyDeathPose.begin(self)  # 죽는 동작이 있으면 몸이 쓰러졌다 사라진다 (없으면 바로 날아감)
 	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)

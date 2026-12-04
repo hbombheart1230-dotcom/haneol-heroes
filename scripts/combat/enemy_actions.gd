@@ -17,8 +17,14 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		e.attack.last_charge_clipped = stop.distance_to(end) > 1.0  # 벽에 막혔으면 이어 달리는 돌진은 꺾임 제한 없이 다시 겨눈다
 		e._charge_to(stop, d.charge_time)
 		BossBinds.raise_walls(e, d)  # 경복궁 막아 두기: 지나간 길 양옆 목책
+		if r != EnemyAttack.Result.HIT:
+			MidCues.on_charge_missed(e)  # 4군 6진 기마: 되돌아 달리기
 	if d.spawn_on_strike:
 		plant(e, d)
+	if d.curtain_px > 0.0:  # 묵포도도 비 개구리: 먹비 장막
+		RainCurtain.spawn(e.get_parent(), e.global_position + e.attack.aim_dir * d.curtain_px, d.curtain_radius, d.curtain_life)
+	if d.wake_stun_mult < 1.0:  # 요동 뿔나팔수: 오라 안 아군 기절을 줄인다
+		EnemyAura.wake(e, d.wake_stun_mult)
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
 		CritterSwat.swat(e, e.attack.contains)
 	CritterSwat.shake(e)  # 공격마다 몸 둘레 풀벌레 털기 (사격 포함)
@@ -32,6 +38,20 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
 static func on_windup(e: Enemy) -> void:
+	if e.has_meta(MidAnswers.BEFORE):  # 바꿔 둔 공격이 예고까지 갔다 (끊기면 원래 공격으로, MidAnswers)
+		e.set_meta(MidAnswers.RAN, true)
+	if e.attack.data.land_behind and e.has_meta(MidCues.WALL_DIR) and e.target is Player:  # 영웅 뒤 벽 쪽에 내려앉음 (창 개구리)
+		var beh := e.brain.beh if e.brain else null
+		var hp := e.target as Player
+		var goal := hp.global_position + (e.get_meta(MidCues.WALL_DIR) as Vector2) * (beh.wall_land_px if beh else 70.0)
+		goal = WalkArea.clamp_point(hp.walk_area, goal) if hp.walk_area.size() >= 3 else goal  # 걸을 수 있는 곳 안
+		e.set_meta(EnemyLeap.LEAP_GOAL, goal)  # 그림자가 그 자리로 미끄러진다 (EnemyLeap.tick이 예고 자리를 그림자에 맞춤)
+		e.attack.target_point = goal
+	if e.attack.data.strike_at_self or e.attack.data.aim_frac < 1.0:  # 제 발밑·제 자리와 영웅 사이를 친다 (표시·추·판정·세우기 모두 이 자리)
+		var k := 0.0 if e.attack.data.strike_at_self else e.attack.data.aim_frac
+		e.attack.target_point = e.global_position.lerp(e.attack.target_point, k)
+		e.attack.aim_origin = e.global_position
+		e.attack.walkup_px = 0.0
 	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
 	if own != &"" and Feedback.instance:
 		Feedback.instance.play(own, 0.06)
@@ -121,6 +141,8 @@ static func fire_arrow(e: Enemy) -> void:
 	a.shooter = e
 	a.volley_key = VolleyBeat.key_for(e)
 	a.visual_scale = e.data.shot_scale if e.data else 1.0
+	if d.stick_on_miss and e.target is Player:  # 쏠 때 영웅 자리에서 꽂힌다
+		a.stick_at = tip.distance_to((e.target as Player).global_position)
 	e.get_parent().add_child(a)
 	if d.fire_vfx:
 		Feedback.vfx_burst(d.fire_vfx, tip, e.attack.aim_dir)

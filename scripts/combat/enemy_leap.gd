@@ -19,6 +19,10 @@ var _was_damageable := true
 var _t := 0.0
 
 
+## 있으면 그림자가 영웅 대신 이 자리로 간다 (EnemyAttackData.land_behind — on_windup이 넣고, 몸이 나타나면 지움).
+const LEAP_GOAL := &"leap_goal"
+
+
 static func of(e: Enemy) -> EnemyLeap:
 	return e.get_node_or_null(NodePath(String(NODE))) as EnemyLeap if e else null
 
@@ -61,7 +65,8 @@ static func tick(e: Enemy, delta: float) -> void:
 	var p := MetaRef.valid(e.target) as Node2D
 	if a.windup_left() > a.data.leap_lock:  # 따라가는 동안
 		if p and e._stun_left <= 0.0 and not e.is_frozen():  # 기절·멈춤 중엔 그림자도 멈춤 (예고 시간도 멈추니, 독립 검토 40dc9dbb)
-			var next := e.global_position.move_toward(p.global_position, a.data.leap_follow_speed * delta)
+			var goal: Vector2 = e.get_meta(LEAP_GOAL) if e.has_meta(LEAP_GOAL) else p.global_position  # 정해 둔 착지 자리 (창 개구리: 영웅 뒤)
+			var next := e.global_position.move_toward(goal, a.data.leap_follow_speed * delta)
 			e.global_position = EnemyActions.charge_stop(e, next) if e.data and e.data.boss_feel else next  # 벽·장애물 앞에서 멈춤
 		a._evaded = false  # 피하기는 멈춘 뒤(leap_lock)부터: 일찍 빠져나가 '피함'이 굳던 것 (독립 검토 40dc9dbb)
 		a._was_inside = false
@@ -77,6 +82,8 @@ static func land(e: Enemy) -> void:
 
 
 func _restore() -> void:
+	if is_instance_valid(enemy):
+		enemy.remove_meta(LEAP_GOAL)
 	for c in _hidden:
 		if is_instance_valid(c):
 			c.visible = true
@@ -96,8 +103,21 @@ func _draw() -> void:
 	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
 	var r := radius * (0.9 + 0.12 * k)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
-	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 (붓 호 두 겹)
-		InkPaint.arc(self, Vector2.ZERO, r, 0.0, TAU, 6.0, Color(color, color.a * 0.9))
-		InkPaint.arc(self, Vector2.ZERO, r * 0.65, 0.0, TAU, 4.0, Color(color, color.a * 0.6))
 	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 — 끊긴 붓 획 셋 (온 고리는 매끈한 원으로 읽힘, 그림 검사 46850370632)
+		for i in 3:
+			var a0 := _t * 0.6 + i * TAU / 3.0 + 0.35 * sin(_t * 1.7 + i)
+			var rr := r * (0.82 + 0.1 * i)
+			var pts := PackedVector2Array()
+			for j in 7:
+				var a := a0 + TAU * 0.22 * j / 6.0
+				pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.55))  # 그림자처럼 납작하게
+			var th := 7.0 - i
+			var col := Color(color, color.a * (0.95 - 0.15 * i))
+			for j in range(1, pts.size()):  # 마디마다 붓 결 그림 (InkPaint.EDGE)
+				var d := pts[j] - pts[j - 1]
+				var w := th * (1.0 - 0.5 * float(j) / pts.size())  # 끝으로 갈수록 가늘게
+				draw_set_transform(pts[j - 1], d.angle(), Vector2.ONE)
+				draw_texture_rect(InkPaint.EDGE, Rect2(-d.length() * 0.12, -w * 0.5, d.length() * 1.24, w), false, col)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

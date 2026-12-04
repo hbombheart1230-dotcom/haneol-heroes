@@ -48,6 +48,21 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var follow_gap: float = 0.3
 ## 같은 공격을 일부러 잇는 이어치기 (격노 3연 돌진, 3연사): 다시 겨눈다. 시험의 "이어치기 종류 다름" 규칙에서 뺀다.
 @export var chain_repeat: bool = false
+## 켜면 이 고리를 지난 사슬이 끝나면 묶음 처음(patterns[0], 없으면 처음 공격)으로 돌아간다. 패턴이 하나뿐인 사슬은
+## 끝 고리에 머물러 그 고리만 되풀이하기 때문 (1장 3연발 대장: 첫 묶음 뒤 셋째 발 0.55초만). 뒤에 고리가 덧붙어도(StageKnobs) 사슬 끝에서 돈다.
+@export var chain_restart: bool = false
+## 켜면 예고 자리가 영웅이 아니라 제 발밑 (노량 무쇠 무사 '소용돌이 밟기', EnemyActions.on_windup이 예고 시작 때 옮긴다).
+@export var strike_at_self: bool = false
+## 1보다 작으면 예고 자리를 제 자리→영웅 사이 이 비율 자리로 (신라 궁수 장 나무 방패: 0.45 = 둘 사이). on_windup이 옮긴다.
+@export var aim_frac: float = 1.0
+## 1보다 작으면 이 공격이 칠 때 제 오라(aura) 안 아군의 남은 기절을 이 배율로 (요동 뿔나팔수 '깨우기', 피해 없음).
+@export var wake_stun_mult: float = 1.0
+## 0보다 크면 칠 때 제 자리에서 영웅 쪽 이만큼(px)에 먹비 장막(RainCurtain: 반경 curtain_radius, curtain_life초)을 친다 (묵포도도 비 개구리).
+@export var curtain_px: float = 0.0
+@export var curtain_radius: float = 140.0
+@export var curtain_life: float = 4.0
+## 켜면 예고 자리를 영웅 뒤 벽 쪽(MidCues.WALL_DIR × wall_land_px)으로 (초충도2 창 개구리 뛰어들기).
+@export var land_behind: bool = false
 
 @export_group("소리·이펙트 (타격감 2차 E1)")
 ## 예고 시작·타격(발사) 순간 소리 (SoundBank 종류). 비우면 EnemyAIData.attack_sfx의 종류별 기본값.
@@ -138,6 +153,9 @@ enum LeapStyle { JUMP, BURROW }
 ## SHOOT: 이 탄이 맞으면 영웅을 이 배율로 hit_slow_time초 느리게 (1이면 없음, 버팀 CcGuard 따름. 중간 우두머리 성질 '발 묶는 화살').
 @export var hit_slow: float = 1.0
 @export var hit_slow_time: float = 0.0
+## SHOOT: 빗나간 탄이 쏠 때 영웅이 있던 자리에 꽂혀 남는다 (StuckBlade). 이어치기의 marks(Place.STUCK)가 그 자리들에서 터진다.
+## 명량 쌍칼 무사 '꽂힌 칼 터뜨리기' — 피한 뒤 제자리 반격에 맞서는 적 (myeongnyang_mid_moves.md).
+@export var stick_on_miss: bool = false
 
 ## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
 @export var level_up: AttackLevelData

@@ -9,6 +9,28 @@
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
+[ext_resource type="Resource" path="res://data/enemies/draw/noryang_ironclad_pool.tres" id="draw_pool"]
+
+[sub_resource type="Resource" id="Stomp"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 2000.0
+windup = 0.9
+radius = 140.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+chain_restart = true
+strike_at_self = true
+
+[sub_resource type="Resource" id="Beh_zone"]
+script = ExtResource("beh_script")
+zone_stomp = SubResource("Stomp")
+zone_stomp_after = 0.3
+zone_stomp_gap = 4.0
 
 [sub_resource type="Resource" id="El_charge_follow"]
 script = ExtResource("2_attack")
@@ -106,6 +128,7 @@ finale_flash_alpha = 0.35
 finale_flash_time = 0.8
 finale_subtitle = "정예 격파"
 chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
@@ -121,6 +144,7 @@ color = Color(0.45, 0.28, 0.6, 1)
 patterns = Array[ExtResource("2_attack")]([SubResource("El_slam"), SubResource("El_charge")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_summon"), SubResource("Phase_rage")])
 boss_feel = SubResource("Mid_feel")
+behaviour = SubResource("Beh_zone")
 boss_hp_by_hero = {
 "gwanggaeto": 0.8,
 "shin_saimdang": 1.1,
@@ -130,8 +154,8 @@ preferred_range = 0.0
 knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
-; 노량: 수치·동작은 waegun_elite 그대로, 그림은 받은 모델 52을 구운 것 (tools/bake/jobs). tools/stages/make_noryang_enemies.py
-display_name = "왜군 망령 무쇠 낭인"
+; 노량 임시: 수치·동작·그림은 waegun_elite 그대로 (받은 모델 52을 굽기 전). tools/stages/make_noryang_mids.py
+display_name = "왜군 망령 무쇠 무사"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.45
 shot_scale = 1.3

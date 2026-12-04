@@ -48,6 +48,15 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		spots.append(mid - side)
 	elif d.place == BossMarkData.Place.ACROSS:
 		spots.append(at)
+	elif d.place == BossMarkData.Place.STUCK:
+		spots = StuckBlade.arm(e, a._windup_total)  # 실제 예고 길이 (난이도·처음 쓰기 덤 포함)
+	elif d.place == BossMarkData.Place.PATH:  # 영웅이 방금 친 줄을 따라 (MidAnswers가 적에 넘겨 둔 줄)
+		var ln: Array = e.get_meta(MidAnswers.LINE, [])
+		if ln.size() >= 2:
+			along = true
+			aim = ((ln[1] as Vector2) - (ln[0] as Vector2)).normalized()
+			blen = (ln[0] as Vector2).distance_to(ln[1]) + d.path_pad * 2.0
+			spots.append(((ln[0] as Vector2) + (ln[1] as Vector2)) * 0.5)
 	else:
 		for i in d.count:  # 예고 자리 둘레에 고르게 (보스 쪽 반대부터 비껴서: 첫 자리가 보스와 영웅 사이를 막지 않게)
 			spots.append(at + Vector2.from_angle(aim.angle() + TAU * (i + 0.5) / maxi(d.count, 1)) * d.spread)

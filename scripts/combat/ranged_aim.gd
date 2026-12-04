@@ -38,7 +38,7 @@ static func pick(nodes: Array, from: Vector2, max_range: float, ref: Vector2, pe
 			if h and not h.is_alive():
 				continue
 		var to := node.global_position - from
-		if to.length_squared() > r2:
+		if to.length_squared() > r2 or AuraTricks.hides(node, from):  # 모래바람에 가린 먼 적
 			continue
 		var s := score(to, ref, penalty)
 		if s <= best_s:  # 같으면 뒤의 것 (Targeting.nearest와 같게: 벌점 0이면 예전과 똑같은 적)

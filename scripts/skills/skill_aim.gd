@@ -30,6 +30,8 @@ static func target(ctx: SkillContext, prefer_attacker: bool = false) -> Enemy:
 			continue
 		if en.health and not en.health.is_alive():
 			continue
+		if AuraTricks.hides(en, from):  # 모래바람에 가린 먼 적 (대마도)
+			continue
 		var d2 := from.distance_squared_to(en.global_position)
 		if d2 < best_d2:
 			best_d2 = d2

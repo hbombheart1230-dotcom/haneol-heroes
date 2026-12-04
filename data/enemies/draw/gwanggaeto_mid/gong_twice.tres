@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="Again"]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"run"
+trigger_range = 460.0
+windup = 0.8
+length = 460.0
+width = 110.0
+damage = 20
+cooldown = 3.4
+recovery = 0.9
+bypass_cap = true
+
+[resource]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"run"
+trigger_range = 460.0
+windup = 0.9
+length = 460.0
+width = 110.0
+damage = 20
+cooldown = 3.4
+recovery = 0.3
+bypass_cap = true
+follow_up = SubResource("Again")
+follow_gap = 0.35
+draw_name = "징 울려 두 번 돌진"
+draw_tags = PackedStringArray("charge")

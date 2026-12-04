@@ -5,14 +5,21 @@ extends RefCounted
 ## 닿는 것이 없으면 가장 멀리 닿는 것 (돌진처럼 거리를 좁히는 공격). min_range가 있는 공격은 영웅이 그보다 멀 때만.
 
 
-## list: EnemyAttackData 배열, last_kind: 바로 전 공격 종류 (-1 = 없음), dist: 영웅까지 거리, roll: 0~1 난수.
+## 공격 꼴 열쇠: 종류, 뛰어들기·솟기(leap)는 같은 내려치기 종류라도 다른 수로 (그림자가 따라와 내 자리에 떨어짐).
+## 정예 바탕이 [내려치기, 뛰어들기]뿐일 때 둘 다 같은 종류로 빠져 같은 공격을 연달아 고르던 것 (1장 한 수, test_mid_boss_fights).
+## 뛰지 않는 공격은 종류 번호 그대로 (옛 last_kind와 같음), leap은 100·200을 더한다.
+static func shape_of(a: EnemyAttackData) -> int:
+	return int(a.kind) + (100 * (1 + int(a.leap_style)) if a.leap else 0)
+
+
+## list: EnemyAttackData 배열, last_kind: 바로 전 공격 꼴 (shape_of, -1 = 없음), dist: 영웅까지 거리, roll: 0~1 난수.
 static func pick(list: Array, last_kind: int, dist: float, roll: float) -> EnemyAttackData:
 	if list.is_empty():
 		return null
 	var usable: Array = list.filter(func(a: EnemyAttackData) -> bool: return dist >= a.min_range)  # 멀 때만 쓰는 공격
 	if usable.is_empty():
 		usable = list
-	var pool: Array = usable.filter(func(a: EnemyAttackData) -> bool: return int(a.kind) != last_kind)
+	var pool: Array = usable.filter(func(a: EnemyAttackData) -> bool: return shape_of(a) != last_kind)
 	if pool.is_empty():
 		pool = usable
 	var near: Array = pool.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)

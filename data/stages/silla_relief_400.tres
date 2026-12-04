@@ -35,6 +35,9 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_waegun_heavy"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_elite.tres" id="e_waegun_elite"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_captain.tres" id="e_waegun_captain"]
+[ext_resource type="Resource" path="res://data/enemies/silla_spear.tres" id="e_silla_spear"]
+[ext_resource type="Resource" path="res://data/enemies/silla_archer.tres" id="e_silla_archer"]
+[ext_resource type="Resource" path="res://data/enemies/silla_shaman.tres" id="e_silla_shaman"]
 [ext_resource type="Resource" path="res://data/enemies/silla_relief_chief.tres" id="e_boss_new"]
 [ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
 [ext_resource type="Resource" path="res://data/songs/v05_silla_rescue.tres" id="song"]
@@ -71,7 +74,7 @@ first_count = 6
 max_alive = 8
 elite_last = true
 elite_when_left = 2
-elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_elite"), ExtResource("e_gunner_captain"), ExtResource("e_drummer")])
+elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_silla_spear"), ExtResource("e_silla_archer"), ExtResource("e_silla_shaman")])
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")
@@ -167,7 +170,7 @@ song = ExtResource("song")
 spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_gunner"), ExtResource("e_waegun_heavy")])
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
-elite = ExtResource("e_waegun_elite")
+elite = ExtResource("e_silla_spear")
 boss = ExtResource("e_boss_new")
 card_art = ExtResource("p_geobukseon")
 floor_base = Color(0.490, 0.459, 0.429, 1)

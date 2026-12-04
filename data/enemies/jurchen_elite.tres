@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/gyeongbok_gate_shield.tres" id="shield"]
 
 [sub_resource type="Resource" id="El_slam_follow"]
 script = ExtResource("2_attack")
@@ -111,6 +112,7 @@ chase_dash = ExtResource("chase_dash")
 script = ExtResource("1_enemy")
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 id = &"jurchen_elite"
+behaviour = ExtResource("shield")
 max_hp = 1800
 xp = 20
 move_speed = 150.0

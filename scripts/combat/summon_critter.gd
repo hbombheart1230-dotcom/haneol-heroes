@@ -166,6 +166,8 @@ func _physics_process(delta: float) -> void:
 	var to := goal - global_position
 	var wob := Vector2.from_angle(_age * 9.0 + _wobble) * 40.0
 	global_position += ((to.normalized() * speed) + wob) * delta if to.length() > 6.0 else wob * delta
+	if t and ctx and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius + 12.0:
+		HeroCues.note_attach(t, ctx.skill)  # 붙어 있는 풀벌레 (물기 사이도, 대마도 녹슨 낭인)
 	if t and _cd <= 0.0 and t.global_position.distance_to(global_position) <= touch_radius + t.body_radius:
 		t.soft_hit = soft_bite(t)
 		var bit := ctx.tick_hit(t, bite_damage(t), is_last_bite())

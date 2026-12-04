@@ -26,6 +26,9 @@ var ai: EnemyAIData
 ## 순환할 공격 패턴들 (비어 있으면 data 하나만).
 var patterns: Array = []
 var _pattern_index: int = 0
+## 처음 받은 공격 (묶음이 없는 적의 chain_restart가 돌아갈 곳), 이 사슬에서 chain_restart 고리를 지났는지.
+var root_data: EnemyAttackData
+var _restart_chain: bool = false
 var state: State = State.READY
 var target_point: Vector2 = Vector2.ZERO
 ## 사격(SHOOT) 조준 방향과 출발점.
@@ -102,6 +105,7 @@ var _chain_hit: bool = false
 
 func _init(p_data: EnemyAttackData, initial_cooldown: float = 0.0) -> void:
 	data = p_data
+	root_data = p_data
 	_cooldown = initial_cooldown
 
 
@@ -119,6 +123,7 @@ func set_patterns(p_patterns: Array) -> void:
 	patterns = p_patterns
 	_pattern_index = 0
 	_chained = false
+	_restart_chain = false
 	if not patterns.is_empty():
 		data = patterns[0]
 		if pick_by_range:
@@ -138,6 +143,13 @@ func is_shoot() -> bool:
 func hurry(wait: float) -> void:
 	if state == State.READY and _cooldown > wait:
 		_cooldown = wait
+
+
+## 지금 예고를 적어도 min_s초로 늘린다 (되밀려 오기 PushReturn: 졸병 찌르기도 중간 우두머리 규칙 0.8초 이상).
+func stretch_windup(min_s: float) -> void:
+	if state == State.WINDUP and _timer < min_s:
+		_windup_total += min_s - _timer
+		_timer = min_s
 
 
 ## 다음 공격까지 남은 대기(쿨다운·멈춤) 초.
@@ -268,7 +280,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 				_recover_total = _timer
 				_cooldown = data.follow_gap if data.follow_up else data.cooldown
 				_since_strike = 0.0
-				last_kind = int(data.kind)
+				last_kind = BossPatternPicker.shape_of(data)
 				return r
 		State.RECOVER:
 			_timer -= delta
@@ -280,9 +292,14 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 
 ## 다음 공격: 이어치기가 있으면 그것(chain), 아니면 고르기(보스) 또는 차례.
 func _next_pattern(dist: float, chain: bool = true) -> void:
+	if data.chain_restart:
+		_restart_chain = true
 	_chained = chain and data.follow_up != null
 	if _chained:
 		data = data.follow_up
+	elif _restart_chain:  # 사슬 끝: 묶음 처음(여럿이면 다음 것)으로 (EnemyAttackData.chain_restart)
+		_restart_chain = false
+		data = ChainRestart.next(self, dist)
 	elif pick_by_range and not patterns.is_empty():
 		data = BossPatternPicker.pick(patterns, last_kind, dist, randf())
 	elif patterns.size() > 1:
