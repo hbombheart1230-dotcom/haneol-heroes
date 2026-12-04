@@ -116,7 +116,11 @@ func _helpers(id: String, at: Vector2) -> Array:
 	match id:
 		"myeong_ronin", "noryang_lantern", "yodong_horn", "silla_shaman", "fg_driver", "mk_squirrel":
 			for i in 3:
-				out.append(spawner.spawn_at(soldier, at + Vector2(-110 + 110 * i, 130)))  # 오라 안
+				var h := spawner.spawn_at(soldier, at + Vector2(-110 + 110 * i, 130))  # 오라 안
+				if h:
+					h.health.max = 999999  # 영웅 평타에 바로 쓰러지지 않게 (무당 판은 도구가 쓰러뜨림)
+					h.health.current = 999999
+				out.append(h)
 		"mk_beast":
 			out.append(spawner.spawn_at(load("res://data/enemies/mk_frog.tres") as EnemyData, at + Vector2(-240, -200)))
 		"yodong_archer":
@@ -169,7 +173,7 @@ func _act(id: String, e: Enemy, helpers: Array, _t: float) -> float:
 		"silla_shaman":
 			for h in helpers:
 				if is_instance_valid(h) and not (h as Enemy).health.is_dead():
-					(h as Enemy).health.damage(9999)
+					(h as Enemy).health.damage((h as Enemy).health.max)
 					return 2.0
 			return 99.0
 		"tsushima_ronin":
