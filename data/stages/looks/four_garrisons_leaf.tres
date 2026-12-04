@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_look")
 ; 읽힘 점검 12-04: 검붉은 졸병이 갈색 결 바닥에 묻혀 바닥을 밝고 평평하게
-value_mult = 0.58
+value_mult = 1.6
 saturation = 0.62
 contrast = 0.95
 pivot = 0.3
