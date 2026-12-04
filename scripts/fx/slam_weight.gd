@@ -30,6 +30,8 @@ static func spawn(e: Enemy) -> SlamWeight:
 	var sp := e.get_parent()
 	if sp == null:
 		return null
+	if d.drop_weight.falls == SlamWeightData.Falls.POLE and _planted_full(sp, d):
+		return null  # 깃발이 이미 상한: 깃대가 떨어져도 아무것도 안 선다 (낙관은 어차피 꺼짐, 독립 검토)
 	var old := _held(e)
 	if old != null and old.landed < 0.0:
 		old.queue_free()  # 앞 예고가 남긴 것 (끊김 처리 전 다시 예고)
@@ -45,6 +47,17 @@ static func spawn(e: Enemy) -> SlamWeight:
 	w.global_position = e.attack.target_point
 	e.set_meta(META, w)
 	return w
+
+
+## 이 공격이 세우는 적(spawn_on_strike)이 이미 spawn_cap만큼 살아 있나 (EnemyActions.plant와 같은 셈).
+static func _planted_full(sp: Node, d: EnemyAttackData) -> bool:
+	if d.spawn_on_strike == null:
+		return false
+	var n := 0
+	for c in sp.get_children():
+		if c is Enemy and (c as Enemy).data == d.spawn_on_strike and not (c as Enemy).health.is_dead():
+			n += 1
+	return n >= d.spawn_cap
 
 
 ## e에 걸어 둔 추 (이미 사라졌으면 null). 풀린 객체를 as로 바꾸면 출시 엔진은 앱이 죽는다 (2026-12-03 S20 SIGSEGV,
@@ -95,6 +108,7 @@ func _process(delta: float) -> void:
 		_gone = 0.0  # 예고가 끊겼다 (기절·죽음·잠잠이): 내려오지 않고 사라진다
 	else:
 		_k = enemy.attack.strike_progress()  # 늦게 치기 한 박자까지 (예고가 다 차고 추가 먼저 닿지 않게, 독립 검토)
+		from_global = enemy.global_position + Vector2(0, -enemy.body_radius * enemy.size_mult * 1.3)  # 방울은 지금 입에서 (예고 중 움직여도)
 		if global_position != enemy.attack.target_point:
 			global_position = enemy.attack.target_point  # 영웅을 따라가는 예고 (개구리 땅 파고 덮치기)
 		_seen = TellShowData.get_default().floor_visible(enemy.attack, enemy.attack.tell_level)

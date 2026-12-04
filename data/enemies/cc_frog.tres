@@ -19,7 +19,6 @@
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud.tres" id="pmud"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud_hell.tres" id="pmud_hell"]
 [ext_resource type="Resource" path="res://data/combat/slam_shadow.tres" id="sw_shadow"]
-[ext_resource type="Resource" path="res://data/combat/slam_plain.tres" id="sw_plain"]
 [ext_resource type="Resource" path="res://data/combat/slam_spit.tres" id="sw_spit"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
@@ -164,7 +163,6 @@ leap = true
 leap_style = 1
 leap_lock = 0.4
 leap_follow_speed = 360.0
-drop_weight = ExtResource("sw_plain")
 
 [sub_resource type="Resource" id="Fr_slam"]
 script = ExtResource("2_attack")

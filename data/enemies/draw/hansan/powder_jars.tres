@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="3_vfx"]
-[ext_resource type="Resource" path="res://data/combat/slam_jar.tres" id="sw_drop"]
 
 [sub_resource type="Resource" id="Marks"]
 script = ExtResource("2_mark")
@@ -28,4 +27,3 @@ recovery = 0.4
 marks = SubResource("Marks")
 draw_name = "화약 단지"
 draw_tags = PackedStringArray("multi")
-drop_weight = ExtResource("sw_drop")

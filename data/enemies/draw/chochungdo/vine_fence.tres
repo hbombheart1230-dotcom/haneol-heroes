@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 [ext_resource type="Resource" path="res://data/enemies/cc_vine_post.tres" id="2_post"]
-[ext_resource type="Resource" path="res://data/combat/slam_plain.tres" id="sw_drop"]
 
 [resource]
 script = ExtResource("1_atk")
@@ -22,4 +21,3 @@ spawn_gap = 150.0
 draw_name = "덩굴 울타리"
 draw_tags = PackedStringArray("wall")
 tip_event = &"boss_wall"
-drop_weight = ExtResource("sw_drop")

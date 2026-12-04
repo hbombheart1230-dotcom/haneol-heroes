@@ -45,16 +45,21 @@ func _all(d: EnemyData) -> Array:
 	return out
 
 
-func test_every_circle_slam_of_frog_and_commander_shows_what_falls() -> void:
+func test_seals_are_off_and_body_slams_show_what_falls() -> void:
+	assert_float(TelegraphStyleData.default().stamp_flash_alpha).is_equal(0.0)  # 낙관 모두 끔 (부채꼴·띠까지)
+	var want := {"Fr_slam": SlamWeightData.Falls.SHADOW, "Fr_slam_combo": SlamWeightData.Falls.SHADOW,
+		"Fr_spit": SlamWeightData.Falls.DROP, "Fr_spit_combo": SlamWeightData.Falls.DROP, "Boss_flag": SlamWeightData.Falls.POLE}
+	var seen := {}
 	for path in [FROG, COMMANDER]:
 		for a: EnemyAttackData in _all(load(path) as EnemyData):
-			if a.kind == EnemyAttackData.Kind.SLAM and a.radius > 0.0:
-				assert_object(a.drop_weight).override_failure_message("%s %s 낙관 남음" % [path, a.draw_name]).is_not_null()
+			var id := a.resource_path.get_slice("::", 1)
+			if want.has(id):
+				assert_object(a.drop_weight).override_failure_message(id).is_not_null()
+				assert_int(a.drop_weight.falls).override_failure_message(id).is_equal(want[id])
+				seen[id] = true
+	assert_int(seen.size()).is_equal(want.size())
 	var spit: SlamWeightData = load("res://data/combat/slam_spit.tres")
-	assert_int(spit.falls).is_equal(SlamWeightData.Falls.DROP)
 	assert_bool(spit.drop_color.r > 0.55 and spit.drop_color.g < 0.3).is_false()  # 붉은색은 예고 전용
-	assert_int((load("res://data/combat/slam_pole.tres") as SlamWeightData).falls).is_equal(SlamWeightData.Falls.POLE)
-	assert_int((load("res://data/combat/slam_shadow.tres") as SlamWeightData).falls).is_equal(SlamWeightData.Falls.SHADOW)
 
 
 func _weight() -> SlamWeight:
@@ -77,6 +82,7 @@ func test_spit_drop_flies_from_the_mouth_and_lands_on_the_mark() -> void:
 	var w := _weight()
 	assert_object(w).is_not_null()
 	w._process(0.0)
+	w.set_process(false)  # 손으로 정한 진행이 덮이지 않게 (독립 검토)
 	w._k = 0.65
 	assert_float(w.fall_height()).is_greater(0.0)  # 날아오는 중
 	w._top.queue_redraw()
@@ -101,6 +107,7 @@ func test_pole_and_shadow_draw_without_errors() -> void:
 		var w := _weight()
 		assert_object(w).is_not_null()
 		w._process(0.0)
+		w.set_process(false)
 		w._k = 0.8
 		w._top.queue_redraw()
 		await get_tree().process_frame
