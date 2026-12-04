@@ -36,6 +36,9 @@ static func _frenzy(v: String) -> void:
 	elif v == "fz_f2":
 		f.set("chain_min_mode", 1)
 		f.set("cooldown_mult_normal", 0.7)
+	elif v.begins_with("fz_c"):  # fz_c60 = 이어치기 어려움부터 + 보통 쿨 0.60
+		f.set("chain_min_mode", 1)
+		f.set("cooldown_mult_normal", float(v.substr(4)) / 100.0)
 	print("[vs-variant] frenzy %s chain_min_mode %s cooldown_mult_normal %s" % [v, str(f.get("chain_min_mode")), str(f.get("cooldown_mult_normal"))])
 
 
