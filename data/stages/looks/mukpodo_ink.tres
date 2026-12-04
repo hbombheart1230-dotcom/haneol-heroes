@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+
+; 묵포도도 지옥 국면 "먹이 번진다" (BossPhaseData.look): 흑백 바닥을 한 단계 짙게 — 붉은 예고·적 테두리가 더 또렷 (그림 검사로 확인). 셰이더 값만.
+
+[resource]
+script = ExtResource("1_look")
+value_mult = 0.9
+saturation = 0.0
+contrast = 1.2
+pivot = 0.5
+shadow_tint = Color(0.08, 0.08, 0.1, 1)
+light_tint = Color(0.92, 0.92, 0.9, 1)
+tint_mix = 0.15
+tint_split = 0.3
+hero_light_color = Color(1, 0.9, 0.65, 0)
+hero_light_radius = 130.0

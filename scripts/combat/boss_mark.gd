@@ -47,7 +47,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		spots.append(mid + side)
 		spots.append(mid - side)
 	elif d.place == BossMarkData.Place.ACROSS:
-		spots.append(at)
+		spots.append(at - aim * d.across_offset)  # 접기: 접힌 선(띠 가운데)을 영웅보다 보스 쪽에
 	elif d.place == BossMarkData.Place.STUCK:
 		spots = StuckBlade.arm(e, a._windup_total)  # 실제 예고 길이 (난이도·처음 쓰기 덤 포함)
 	elif d.place == BossMarkData.Place.PATH:  # 영웅이 방금 친 줄을 따라 (MidAnswers가 적에 넘겨 둔 줄)
@@ -233,6 +233,8 @@ func _strike() -> void:
 		player.register_evade(big)
 		return
 	hit = player.apply_hit(damage, &"mark")
+	if hit and data.pull_to_line > 0.0:  # 그림 폭 접기 (맞았을 때만 — 막기·무적이면 끌지 않음, 제어 규칙) (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
+		BossFold.pull(self)
 
 
 func _draw() -> void:

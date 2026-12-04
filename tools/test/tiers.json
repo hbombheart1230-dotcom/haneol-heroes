@@ -45,6 +45,7 @@
   "test_gwanggaeto_bosses_sim",
   "test_hero_growth",
   "test_kurushima_sim",
+  "test_saimdang_bosses_sim",
   "test_shimazu_sim",
   "test_ladder_hard_sim",
   "test_ladder_sim",
