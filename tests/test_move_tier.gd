@@ -125,3 +125,43 @@ func test_shieldman_blocks_dash_only_from_hard() -> void:
 	player.velocity = Vector2(0, -600)
 	ShieldGrunt.tick(e, DT, 5.0)
 	assert_float(player._dash_time_left).is_greater(0.1)  # 보통: 통과
+
+
+func _tick_until(e: Enemy, d: EnemyAttackData, seconds: float, fn: Callable) -> bool:
+	e.attack.set("_cooldown", 0.0)
+	var t := 0.0
+	while t < seconds:
+		fn.call()
+		if e.attack.data == d:
+			return true
+		t += DT
+		_t += DT
+	return false
+
+
+func test_normal_horn_shouts_on_rhythm_hard_on_stun() -> void:
+	var horn := _spawn("yodong_horn", Vector2(0, -300), 0)
+	player.global_position = Vector2.ZERO
+	var w := horn.data.aura.wake_attack
+	assert_bool(_tick_until(horn, w, horn.data.move_rhythm + 1.0, func() -> void: EnemyAura.tick(horn))).is_true()
+	var hard := _spawn("yodong_horn", Vector2(300, -300), 1)
+	assert_bool(_tick_until(hard, w, 3.0, func() -> void: EnemyAura.tick(hard))).is_false()  # 기절 없으면 안 붊
+	for i in 2:
+		var s := _spawn("waegun_soldier", Vector2(300 + 40 * i, -260), 1)
+		s.stun(5.0)
+	assert_bool(_tick_until(hard, w, 1.0, func() -> void: EnemyAura.tick(hard))).is_true()  # 어려움: 기절을 보고 외침
+
+
+func test_normal_frog_wall_leap_gets_a_direction() -> void:
+	var frog := _spawn("cc2_frog", Vector2(0, -300), 0)
+	player.global_position = Vector2.ZERO
+	var d := frog.data.behaviour.wall_answer
+	assert_bool(_tick_until(frog, d, frog.data.move_rhythm + 1.0, func() -> void: MidAnswers.tick(frog, DT))).is_true()
+	assert_bool(frog.has_meta(MidCues.WALL_DIR)).is_true()
+
+
+func test_normal_rider_rides_back_on_rhythm() -> void:
+	var rider := _spawn("fg_rider", Vector2(0, -300), 0)
+	player.global_position = Vector2.ZERO
+	var d := rider.data.behaviour.miss_answer
+	assert_bool(_tick_until(rider, d, rider.data.move_rhythm + 1.0, func() -> void: MidAnswers.tick(rider, DT))).is_true()

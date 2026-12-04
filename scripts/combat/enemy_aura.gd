@@ -39,10 +39,11 @@ static func _tick_wake(e: Enemy, a: EnemyAuraData) -> void:
 		return
 	if e.attack == null or e.is_stunned() or e.is_frozen() or now < float(e.get_meta(&"wake_next", 0.0)) or not MidAnswers.ready(e.attack):
 		return
-	if not MoveTier.allies(e):  # 보통·어려움: 깨우기 없이 박자마다 외침만 (아군과 합은 지옥부터)
+	if not MoveTier.reads(e):  # 보통: 기절을 안 보고 박자마다 외침 (깨우기는 wake()가 지옥부터만)
 		if MoveTier.due(e, now) and MidAnswers.swap(e, a.wake_attack, now):
 			MoveTier.mark(e, now)
 		return
+	# 어려움: 영웅이 아군을 기절시키면 외침 (깨우지는 않음), 지옥: 외침이 깨움 (wake, 아군과 합)
 	if stunned_allies(e, a.radius) >= a.wake_min and MidAnswers.swap(e, a.wake_attack, now):
 		e.set_meta(&"wake_next", now + a.wake_gap)
 
