@@ -22,6 +22,9 @@ static func drop(e: Enemy, now: float, seconds: float) -> void:
 	if seconds > 0.0:
 		e.set_meta(DOWN_UNTIL, maxf(float(e.get_meta(DOWN_UNTIL, -1.0)), now + seconds))
 		e.set_meta(HITS, 0)
+		var sheet := e.data.sprite_sheet if e.data else null
+		if sheet and sheet.has_anim("break"):  # 무너지는 동작(굽힌 그림에 있으면): 내린 동안 그 칸 (EnemySprite.pose_anim)
+			e.set_meta(&"pose", ["break", now + seconds])
 
 
 ## 앞면을 to 쪽으로 rate(도/초)만큼만 돌린 것. cur가 비면 바로 to.

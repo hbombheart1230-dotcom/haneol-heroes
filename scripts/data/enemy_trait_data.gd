@@ -19,6 +19,7 @@ enum Kind {
 	MARKS,  ## 표시 얹기 (정예·중갑): marks_kind 꼴 공격의 예고 때 marks 표시를 함께 깐다 (예: 돌진 + 화살 비) — 옆 내닫기 피하기에 맞섬.
 	BACKSTAB,  ## 뒤잡기 (닌자·졸병, 어려움 = 영웅 읽기): 영웅이 등지고 있으면 곧장 오지 않고 등 뒤 자리로 돌아 붙는다 (ReadMoves).
 	HAZARD_AVOID,  ## 장치 피하기 (졸병, 지옥 = 함께 싸우기): 앞길에 불·포격 줄 같은 무대 장치가 있으면 비껴 돌아온다 — 장치 안에 선 영웅을 장치째 에워쌈 (ReadMoves).
+	BLOCK_PATH,  ## 길막기 (방패병, 어려움 = 영웅 읽기): 영웅이 걷는 쪽 앞자리로 가서 막아선다 (ReadMoves) — 내닫기로 빠져나가는 길을 막음.
 }
 
 @export var id: StringName = &""
@@ -91,3 +92,6 @@ enum Kind {
 ## 장치 피하기: 이만큼(px) 앞을 보고, 막혔으면 ±avoid_turn_deg씩 (두 번까지) 돌려 본다.
 @export var avoid_look: float = 70.0
 @export var avoid_turn_deg: float = 45.0
+## 길막기: 영웅이 걷고 있으면(초당 block_min_speed px 이상) 걷는 쪽으로 block_ahead px 앞자리로 간다.
+@export var block_ahead: float = 110.0
+@export var block_min_speed: float = 40.0

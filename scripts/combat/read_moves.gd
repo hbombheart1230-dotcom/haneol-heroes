@@ -89,3 +89,18 @@ static func wall_slot(e: Enemy, ally: Node2D, t: EnemyTraitData) -> int:
 		if o.get_instance_id() < me and o.global_position.distance_to(ally.global_position) <= t.ally_radius:
 			rank += 1
 	return slot_of_rank(rank)
+
+
+## 길막기 (방패병): 영웅이 걷는 중이면 dir 빠르기 그대로 영웅 앞(걷는 쪽 ahead px) 자리로. 서 있거나 느리면 그대로.
+static func block_path_dir(dir: Vector2, me: Vector2, hero: Vector2, hero_vel: Vector2, t: EnemyTraitData) -> Vector2:
+	if dir == Vector2.ZERO or hero_vel.length() < t.block_min_speed:
+		return dir
+	var to := hero + hero_vel.normalized() * t.block_ahead - me
+	return dir if to.length() < 8.0 else to.normalized() * dir.length()
+
+
+static func block_path(e: Enemy, chase: Vector2, t: EnemyTraitData) -> Vector2:
+	var p := MetaRef.valid(e.target) as Player
+	if p == null or p.is_dead():
+		return chase
+	return block_path_dir(chase, e.global_position, p.global_position, p.velocity, t)

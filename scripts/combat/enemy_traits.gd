@@ -71,6 +71,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 				out = ReadMoves.backstab(e, out, t)
 			EnemyTraitData.Kind.HAZARD_AVOID:
 				out = ReadMoves.avoid(e, out, t)
+			EnemyTraitData.Kind.BLOCK_PATH:
+				out = ReadMoves.block_path(e, out, t)
 			EnemyTraitData.Kind.SURROUND:
 				out = SmartMoves.surround(e, out, t)
 			EnemyTraitData.Kind.SHIELD_FRONT:
