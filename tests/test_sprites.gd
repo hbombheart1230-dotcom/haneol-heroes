@@ -15,6 +15,8 @@ func test_sheets_are_assigned_and_complete() -> void:
 		assert_int(s.texture_count()).is_equal(s.anim_names.size())
 		assert_bool(s.has_anim("idle") and s.has_anim("run") and s.has_anim("attack")).is_true()
 		for i in s.texture_count():
+			if s.is_packed(i):  # 빽빽하게 담은 시트는 격자가 아니다 (test_packed_sheets가 따로 본다)
+				continue
 			var tex := s.texture(i)
 			assert_int(tex.get_width()).is_equal(s.cell_size(i) * s.frame_counts[i])
 			assert_int(tex.get_height()).is_equal(s.cell_size(i) * s.directions)
