@@ -34,7 +34,7 @@ func _first_shot(d: EnemyData, seed_v: int, phase: float) -> Vector2:
 	p.global_position = Vector2(100, 0)
 	_t = phase
 	EnemyAttack.clock = func() -> float: return _t
-	var a := EnemyAttack.new(_attack_of(d), EnemyAttack.first_wait(seed_v, Enemy.AI, true))
+	var a := EnemyAttack.new(_attack_of(d), FirstWait.of(seed_v, Enemy.AI, true))
 	a.ai = Enemy.AI
 	a.first_shot_free = Enemy.AI.volley_first_free
 	var t0 := _t
@@ -131,10 +131,10 @@ func test_first_wait_without_seed_leaves_the_global_random_line_alone() -> void:
 	seed(4242)
 	var expect := randf()
 	seed(4242)
-	var w := EnemyAttack.first_wait(-1, Enemy.AI, false)
+	var w := FirstWait.of(-1, Enemy.AI, false)
 	assert_float(randf()).is_equal(expect)
 	assert_float(w).is_between(0.3, 1.5)
-	var s := EnemyAttack.first_wait(-1, Enemy.AI, true)
+	var s := FirstWait.of(-1, Enemy.AI, true)
 	assert_float(s).is_between(Enemy.AI.ranged_first_wait_min, maxf(Enemy.AI.ranged_first_wait_max, Enemy.AI.ranged_first_wait_min))
-	assert_float(EnemyAttack.first_wait(7, Enemy.AI, false)).is_equal(EnemyAttack.first_wait(7, Enemy.AI, false))  # 씨앗 있으면 늘 같다
+	assert_float(FirstWait.of(7, Enemy.AI, false)).is_equal(FirstWait.of(7, Enemy.AI, false))  # 씨앗 있으면 늘 같다
 	randomize()  # 고정한 전역 씨앗을 뒤 시험에 남기지 않는다

@@ -360,21 +360,6 @@ func interrupt(cooldown: float, rearm: float, p_guard_next: bool = false) -> voi
 	guard_next = guard_next or p_guard_next
 
 
-## 등장 뒤 첫 공격 대기 (기본 0.3~1.5초 무작위, 원거리는 EnemyAIData.ranged_first_wait_*). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
-static func first_wait(seed_id: int, ai_data: EnemyAIData = null, shooter: bool = false) -> float:
-	var lo := 0.3
-	var hi := 1.5
-	if shooter and ai_data:  # 원거리는 나오자마자 쏘게 값으로 줄인다 (예고는 그대로 거친다)
-		lo = ai_data.ranged_first_wait_min
-		hi = maxf(ai_data.ranged_first_wait_max, lo)
-	var r := RandomNumberGenerator.new()  # 적 자신의 난수: 전역 줄(randf)을 쓰지 않는다 (게임 로직 난수가 그림·다른 적과 엉키지 않게)
-	if seed_id < 0:
-		r.randomize()  # 씨앗 없는 적 (보통 게임): 제 난수를 섞어서
-	else:
-		r.seed = seed_id
-	return r.randf_range(lo, hi)
-
-
 ## 지금 시각(초): 보통은 실제 시간, 시뮬레이션·테스트는 clock으로 고정 틱 시간을 넣는다.
 static func now_sec() -> float:
 	return float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0
