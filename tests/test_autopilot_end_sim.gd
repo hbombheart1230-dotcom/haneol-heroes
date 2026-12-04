@@ -24,8 +24,7 @@ func test_hero_down_ends_the_run(timeout := 600000) -> void:
 			OS.set_environment(k, old[k])
 	var log := "".join(out)
 	var run := ""
-	for l in log.split("
-"):
+	for l in log.split("\n"):
 		if l.begins_with("[vs-game] hansan_1592/"):
 			run = l.strip_edges()
 	print(run)
