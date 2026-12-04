@@ -21,6 +21,10 @@ extends SkillDef
 ## 메인 결정 2026-12-02). 겨눈 마지막 별(keep_last)은 그대로, 다 버려지면 세종에 가장 가까운 별 하나를 가장자리에 남긴다.
 ## 마지막 별이 버려지면 다 모은 큰 별도 없다 (부르기는 겨눈 적이 없어 마지막 별이 화면 밖일 수 있다).
 @export var view_drop_outside: bool = false
+## 0보다 크면 끌어 겨눌 때 끝점 거리를 끈 세기(ChargeAim.power 0~1)로 고른다: steer_min_reach~steer_max_reach px
+## (사용자 14.1 "사정거리가 짧아 — 끌어서 조정하게, 결정권을 길게"). 화면 안쪽(aim_view_margin)에서 자른다. 끌지 않으면 예전 자동.
+@export var steer_min_reach: float = 0.0
+@export var steer_max_reach: float = 0.0
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
@@ -114,9 +118,10 @@ func star_count(charge: float) -> int:
 ## 별 위치: 플레이어 앞 부채꼴에 지그재그로 (같은 충전이면 같은 모양).
 ## 별 위치: 플레이어 앞 부채꼴에 지그재그로 (같은 충전이면 같은 모양). far > 0이면 마지막 별까지의 거리 (기본 reach).
 ## body > 0이면 가운데 별들이 닿는 거리의 하한 (마지막 별은 늘 far).
-func star_points(origin: Vector2, facing: Vector2, n: int, far: float = -1.0, body: float = -1.0) -> PackedVector2Array:
+## exact: 가운데 별들도 far까지만 (끌어 고른 거리 그대로, 하한 없음).
+func star_points(origin: Vector2, facing: Vector2, n: int, far: float = -1.0, body: float = -1.0, exact := false) -> PackedVector2Array:
 	var pts := PackedVector2Array()
-	var r := maxf(maxf(far, body), reach * aim_body_reach) if far > 0.0 else reach  # 가운데 별들은 넓게
+	var r := far if exact and far > 0.0 else (maxf(maxf(far, body), reach * aim_body_reach) if far > 0.0 else reach)  # 가운데 별들은 넓게
 	for i in n:
 		var t := float(i + 1) / float(n)
 		var side := (1.0 if i % 2 == 0 else -1.0) * deg_to_rad(spread_degrees) * 0.5 * (0.4 + 0.6 * t)
@@ -137,7 +142,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if to.length() > 1.0:
 			dir = to.normalized()
 			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
-	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45)  # 가운데 별은 가까워도 reach의 0.45 이상
+	var exact := steers_reach() and charge_aim and ctx.aim_steered
+	if exact:  # 끌어 고른 거리 (화면 끝에서 자름)
+		far = minf(steer_far(ctx.aim_power), view_reach(ctx.player, from, dir))
+	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45, exact)  # 가운데 별은 가까워도 reach의 0.45 이상
 	var last := pts[pts.size() - 1]
 	var shown := in_view(ctx, pts, far > 0.0)
 	# 버림: 큰 별(다 모은 마지막 별)이 화면 밖이라 버려졌으면 큰 별도 없다 (남은 별에 옮겨 박지 않음 — 부르기에서 우두머리 위로 몰림)
@@ -292,8 +300,34 @@ class StarChainRun extends SkillRun:
 
 
 ## 조준 표시: 끈 방향으로 지금 충전의 별자리 (영웅 → 별들, 선 폭 = 맞는 폭).
-func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData) -> bool:
+## 거리를 고르면(steer_*) 끈 세기만큼의 길이로 (놓으면 그대로 박히는 자리, 화면 끝에서 자름).
+func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, power: float = 1.0) -> bool:
 	var pts := PackedVector2Array([Vector2.ZERO])
-	pts.append_array(star_points(Vector2.ZERO, dir, star_count(c)))
+	if steers_reach():
+		var at := (canvas as Node2D).global_position if canvas is Node2D else Vector2.ZERO
+		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), minf(steer_far(power), view_reach(canvas, at, dir)), -1.0, true))
+	else:
+		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c)))
 	ChargeAim.draw_polyline_aim(canvas, pts, line_width, c, d)
 	return true
+
+
+func steers_reach() -> bool:
+	return steer_max_reach > 0.0
+
+
+## 끈 세기(0~1) → 끝점 거리.
+func steer_far(power: float) -> float:
+	return lerpf(steer_min_reach, steer_max_reach, clampf(power, 0.0, 1.0))
+
+
+## origin에서 dir로 화면 안쪽(aim_view_margin) 상자 끝까지의 거리 (카메라가 없거나 당기지 않으면 끝 없음).
+func view_reach(node: Node, origin: Vector2, dir: Vector2) -> float:
+	var vp := node.get_viewport() if node and node.is_inside_tree() else null
+	var cam := vp.get_camera_2d() if vp else null
+	if aim_view_margin < 0.0 or cam == null or dir.length_squared() < 0.0001:
+		return INF
+	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
+	var c := cam.get_screen_center_position()
+	var k := fit_scale(origin, PackedVector2Array([origin + dir.normalized() * 100000.0]), c - half, c + half)
+	return maxf(k * 100000.0, 0.0)

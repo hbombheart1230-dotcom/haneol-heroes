@@ -114,6 +114,15 @@ extends Resource
 @export var ranged_splash_radius: float = 0.0
 @export var ranged_splash_mult: float = 0.5
 @export var ranged_splash_vfx: SkillVfxData
+## 0보다 크면 둘레 전부 대신 갈래 (SplashFork, 사용자 14.1 "쪼개져서 한 명씩 더 때린다던가"): 반경 안 가까운 적 이만큼에게
+## 붓 획이 사슬처럼 차례로 (ranged_splash_fork_gap초씩) 튄다. 획 굵기·보이는 시간·색, 닿은 자리 별빛 반경, 글자 소리.
+@export var ranged_splash_forks: int = 0
+@export var ranged_splash_fork_gap: float = 0.07
+@export var ranged_splash_fork_width: float = 9.0
+@export var ranged_splash_fork_time: float = 0.2
+@export var ranged_splash_fork_color: Color = Color(1, 0.88, 0.5, 0.95)
+@export var ranged_splash_fork_mark: float = 34.0
+@export var ranged_splash_fork_sfx: StringName = &""
 ## 비어 있지 않으면 원거리 투사체를 이 글자들로 차례로 그린다 (세종 문자탄).
 @export var ranged_glyphs: String = ""
 

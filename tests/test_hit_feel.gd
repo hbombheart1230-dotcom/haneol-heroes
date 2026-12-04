@@ -203,7 +203,8 @@ func test_ranged_splash_hits_only_neighbours() -> void:
 ## 세종 데이터: 작은 번짐 (피해 절반, 그림은 붓 별빛) + 반경 키우는 강화 패. 다른 셋은 번짐 없음.
 func test_only_sejong_shots_splash() -> void:
 	var sj: HeroData = load("res://data/heroes/sejong.tres")
-	assert_float(sj.attack.ranged_splash_radius).is_between(40.0, 90.0)
+	assert_float(sj.attack.ranged_splash_radius).is_between(100.0, 160.0)  # 14.1 갈래: 둘레 전부 대신 가까운 둘 (SplashFork)
+	assert_int(sj.attack.ranged_splash_forks).is_between(1, 3)
 	assert_float(sj.attack.ranged_splash_mult).is_between(0.3, 0.6)
 	assert_object(sj.attack.ranged_splash_vfx).is_not_null()
 	assert_object(sj.attack.ranged_splash_vfx.decal).is_not_null()

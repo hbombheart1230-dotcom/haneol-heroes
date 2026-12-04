@@ -110,5 +110,6 @@ func aim_width(_c: float) -> float:
 
 ## 충전 조준 표시를 기술 범위 모양으로 (영웅 발밑 기준, dir = 잡은 방향). 그렸으면 true, 아니면 길 띠 (aim_length·aim_width).
 ## 이 기술은 성장 배율이 들어간 사본 (SkillGrowthData.scaled_def)이라 그린 모양 = 판정.
-func draw_aim(_canvas: CanvasItem, _c: float, _dir: Vector2, _d: ChargeMarkerData) -> bool:
+## power = 끈 세기 0~1 (ChargeAim.power, 거리를 고르는 기술만 씀: 세종 성좌진).
+func draw_aim(_canvas: CanvasItem, _c: float, _dir: Vector2, _d: ChargeMarkerData, _power: float = 1.0) -> bool:
 	return false

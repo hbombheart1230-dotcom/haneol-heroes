@@ -211,3 +211,29 @@ func test_counter_blades_rake() -> void:
 			assert_int(r.damages.size()).is_equal(s.blade_rake_hits)
 			n += 1
 	assert_int(n).is_equal(4)
+
+
+## 화폭 가두고 연타 (2026-12-04 B): 박자는 화폭 하나에 squeeze_hits번, 마지막 타만 바깥으로 밀침, 마무리 멈춤은 박자가 직접.
+func test_canvas_beats_pound_then_fling_out() -> void:
+	var ctx := _ctx()
+	var sa: HeroData = load("res://data/heroes/shin_saimdang.tres")
+	var s := (sa.kit.charge as CanvasSkill).duplicate() as CanvasSkill
+	ctx.skill = s
+	assert_object(s.beat_vfx).is_not_null()
+	assert_object(s.final_vfx).is_not_null()
+	assert_float(s.final_push).is_greater(0.0)
+	var e := _enemy(Vector2(100, 0))
+	_enemy(Vector2(-80, 30))
+	s.cast(ctx, 0.0)
+	var rake: WaveRake = null
+	for n in get_children():
+		if n is WaveRake:
+			rake = n
+	assert_object(rake).is_not_null()
+	assert_bool(rake.finale).is_false()
+	assert_bool(rake.heavy_ticks).is_true()
+	assert_int(rake._fx_at.size()).is_equal(s.squeeze_hits)  # 적 둘이어도 박자는 한 벌
+	var i := rake._en.find(e)
+	assert_float(rake._push[i][s.squeeze_hits - 1]).is_equal(s.final_push)
+	assert_float(rake._push[i][0]).is_equal(0.0)
+	assert_float(rake._tdir[i].x).is_greater(0.9)  # 가운데(영웅)에서 바깥으로

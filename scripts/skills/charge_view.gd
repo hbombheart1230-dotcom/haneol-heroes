@@ -48,7 +48,7 @@ static func draw(c: SkillCaster) -> void:
 			return  # 끌지 않으면 예전 자동: 표시 없음
 		if m.waiting():  # 쿨타임이면 조준 길도 흐리게 (마디 점·고리와 같은 배율)
 			md = _dimmed(md)
-		if not scaled(d).draw_aim(c, k, c.aim.dir, md):
+		if not scaled(d).draw_aim(c, k, c.aim.dir, md, c.aim.power):
 			c.aim.draw(c, scaled(d).aim_length(k), aim_width(c, k), k, md)  # 길이도 성장 배율이 든 판정대로
 
 
