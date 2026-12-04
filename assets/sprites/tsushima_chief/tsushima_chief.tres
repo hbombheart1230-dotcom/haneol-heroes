@@ -3,21 +3,13 @@
 ; 대마도 왜구 두목 그림 자리 (색인 232 Ember Warlord 굽기 전까지 한산 장수 그림). 구운 모델로 이 파일만 바꾼다.
 
 [ext_resource type="Script" path="res://scripts/art/sprite_sheet_set.gd" id="1_set"]
-[ext_resource type="Texture2D" path="res://assets/sprites/waegun_commander/idle.png" id="t0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/waegun_commander/run.png" id="t1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/waegun_commander/attack.png" id="t2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/waegun_commander/hit.png" id="t3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/waegun_commander/attack2.png" id="t4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/waegun_commander/charge.png" id="t5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/waegun_commander/slam.png" id="t6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/waegun_commander/shout.png" id="t8"]
 
 [resource]
 script = ExtResource("1_set")
 frame_size = 224
 directions = 8
 anim_names = PackedStringArray("idle", "run", "attack", "hit", "attack2", "charge", "slam", "shout")
-textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3"), ExtResource("t4"), ExtResource("t5"), ExtResource("t6"), ExtResource("t8")])
+texture_paths = PackedStringArray("res://assets/sprites/waegun_commander/idle.png", "res://assets/sprites/waegun_commander/run.png", "res://assets/sprites/waegun_commander/attack.png", "res://assets/sprites/waegun_commander/hit.png", "res://assets/sprites/waegun_commander/attack2.png", "res://assets/sprites/waegun_commander/charge.png", "res://assets/sprites/waegun_commander/slam.png", "res://assets/sprites/waegun_commander/shout.png")
 frame_counts = PackedInt32Array(4, 8, 6, 3, 6, 6, 8, 8)
 fps = PackedFloat32Array(6.0, 5.0, 10.0, 12.0, 10.0, 12.0, 10.0, 8.0)
 loops = Array[bool]([true, true, false, false, false, true, false, false])

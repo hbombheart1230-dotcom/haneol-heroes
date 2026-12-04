@@ -15,6 +15,9 @@ uniform vec4 army_tint : source_color = vec4(1.0);
 uniform float tint_mix = 0.0;
 // 구운 시트 한 칸 크기(px). 이웃 칸(다른 프레임)의 알파를 읽지 않도록 지금 칸 안에서만 본다. 0이면 제한 없음.
 uniform float cell_px = 0.0;
+// 격자 시트면 지금 칸 밖(이웃 프레임)을 읽지 않게 UV로 칸을 막는다. 빽빽하게 담은 시트(SpriteSheetSet.packed_regions)는 조각 둘레가
+// 비어 있어(pack_sheets.gd 여유) 막을 필요가 없고 UV 격자도 없다 → false.
+uniform bool grid_cells = true;
 uniform vec4 ghost_color : source_color = vec4(0.0);
 // 망령 몸 불투명도 (1 = 안 비침), 칸 아래에서 사라지는 비율.
 uniform float ghost_body_alpha = 1.0;
@@ -40,8 +43,12 @@ uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 
 // 노드 modulate (피격 번쩍임 등). fragment의 COLOR는 텍스처가 이미 곱해져 있을 수 있어 vertex에서 따로 받는다.
 varying vec4 node_color;
+// 칸 안 자리 (스프라이트 로컬 px, 칸 가운데가 0: AnimatedSprite2D centered, 자리 옮김은 노드 position으로 한다).
+// 시트 안 칸 위치와 상관없이 같은 값이라 빈 여백을 빼고 빽빽하게 담은 시트에서도 같다 (끊김 12-04).
+varying vec2 cell_v;
 
 void vertex() {
+	cell_v = VERTEX;
 	node_color = COLOR;
 	float fl = step(1.5, COLOR.a);  // 번쩍임은 modulate 알파에 실어 온다 (2 + 양, EnemySprite.FLASH_BASE). 그 동안 알파는 1.
 	flash_v = fl * clamp(COLOR.a - 2.0, 0.0, 1.0);
@@ -57,7 +64,7 @@ void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
 	vec2 lo = vec2(0.0);
 	vec2 hi = vec2(1.0);
-	if (cell_px > 0.0) {
+	if (cell_px > 0.0 && grid_cells) {
 		// 큰 칸 동작(쓰러짐·죽음)은 시트 높이 / 8방향이 칸 크기 (SpriteSheetSet.cell_size와 같게)
 		vec2 cell = TEXTURE_PIXEL_SIZE * max(cell_px, 1.0 / (TEXTURE_PIXEL_SIZE.y * 8.0));
 		lo = floor(UV / cell) * cell;
@@ -112,14 +119,13 @@ void fragment() {
 	body = mix(body, body * army_tint.rgb * 1.25, tint_mix);
 	body = mix(body, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;
-	float h_px = (hi.y - lo.y) / TEXTURE_PIXEL_SIZE.y;  // 지금 칸 높이. 큰 칸 동작은 가운데 cell_px만큼을 몸 칸으로 본다
-	float base_px = cell_px > 0.0 ? cell_px : h_px;
-	float y = clamp(((UV.y - lo.y) / TEXTURE_PIXEL_SIZE.y - (h_px - base_px) * 0.5) / max(base_px, 1.0), 0.0, 1.0);  // 0 위, 1 아래
+	// 칸 안 세로 위치 (0 위, 1 아래): 칸 크기(cell_px)가 있으면 칸 안 자리로 바로 (칸 가운데가 0; 큰 칸 동작도 몸은 가운데 cell_px), 없으면 그림 전체 기준.
+	float y = clamp(cell_px > 0.0 ? (cell_v.y + cell_px * 0.5) / cell_px : (UV.y - lo.y) / max(hi.y - lo.y, 1e-5), 0.0, 1.0);
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, y) * g;  // 발쪽일수록 1
 	body = mix(body, ghost_color.rgb * 1.2, foot * 0.6);
 	float a = tex.a * mix(1.0, ghost_body_alpha, g) * (1.0 - foot * 0.5);
 	vec4 col = vec4(clamp(body, 0.0, 1.0), a) * node_color;
-	float wave = 0.7 + 0.3 * sin(TIME * 5.0 + UV.y * 60.0 + UV.x * 25.0);  // 일렁이는 테두리
+	float wave = 0.7 + 0.3 * sin(TIME * 5.0 + cell_v.y * 0.0469 + cell_v.x * 0.026);  // 일렁이는 테두리: 칸 기준 (시트 1280×960일 때 UV 곱과 같은 간격, 프레임이 바뀌어도 무늬가 튀지 않게)
 	// 망령이면 테두리 색을 망령 색 쪽으로 반쯤 섞고 일렁이게 (진하기는 rim_color 그대로 → 어두운 바닥에서도 보인다)
 	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix);
 	float rim_a = rim_color.a * mix(1.0, wave, g);
