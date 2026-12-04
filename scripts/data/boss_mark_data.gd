@@ -33,3 +33,10 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var strike_delay: float = 0.0
 ## PATH: 줄 앞뒤로 더 늘이는 길이(px).
 @export var path_pad: float = 80.0
+@export_group("남는 물살 (TideLinger, 명량 3국면)")
+## 0보다 크면 띠(BAND)가 터진 뒤 이만큼(초) 물살로 남는다. 영웅에게는 더 피해가 없다 (붓 물결 그림, 붉지 않음).
+@export var linger: float = 0.0
+## 남은 물살에 표시를 놓은 우두머리가 들어오면 이만큼(초) 휘청 (한 번, 그 뒤 물살은 사라짐). "물살이 돌아섰다".
+@export var owner_reel: float = 0.0
+## 남은 물살 그림 색 (물빛, 붉은색 금지 — 붉은 인주는 예고 전용).
+@export var linger_color: Color = Color(0.42, 0.62, 0.72, 0.42)

@@ -66,6 +66,8 @@ extends Resource
 @export var blocks_hero: bool = false
 ## 체력 막대를 그리지 않는다 (목책처럼 적이 아니라 지형으로 읽히는 것, 메인 2026-12-03). 이름표는 정예·우두머리만이라 따로 칸 없음.
 @export var hide_hp_bar: bool = false
+## 0보다 크면, 우두머리가 세운 이것(EnemyActions.plant)이 부서질 때 세운 우두머리가 이만큼(초) 휘청 (명량 지옥 대장기: "기세가 꺾였다").
+@export var break_reels_owner: float = 0.0
 ## 성질 (난이도가 켠다): 비면 지금 그대로. 어느 난이도에 무엇을 쓸지는 active_traits()가 고른다 (난이도 틀 자리).
 @export var traits: Array[EnemyTraitData] = []
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
