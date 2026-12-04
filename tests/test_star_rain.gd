@@ -53,7 +53,8 @@ func test_small_stars_fall_straight_down_inside_the_splash() -> void:
 	var sh := StarShower.new(sk, r[0], 1.0)
 	sh.add_star(Vector2(100, 50), 0)
 	var falls := _falls(fx)
-	assert_int(falls.size()).is_equal(sk.rain_count())
+	var tail := roundi(sk.rain_count() * sk.rain_tail_k) if sk.rain_linger > 0.0 and sk.rain_art else 0  # 꼬리 별비 (2026-12-04)
+	assert_int(falls.size()).is_in([sk.rain_count(), sk.rain_count() + tail])
 	var spread := sk.splash_radius * sh.radius_mult * sk.rain_scatter
 	for f: Dictionary in falls:
 		var a: Vector2 = f["a"]
