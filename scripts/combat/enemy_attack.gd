@@ -105,8 +105,6 @@ var late_hold: float = 0.0
 ## 물러나며 쏘기 (성질 KITE): 겨누는 동안 이 배율로 뒷걸음 (데이터 kite_while_aiming이 크면 그쪽).
 var kite_extra: float = 0.0
 var _holding: bool = false
-## 비어 있지 않으면 (쏘는 자리) → 쏴도 되는지. 사격만 본다 (PocketGuard.shot_ok: 주머니·화면 밖 금지, Enemy가 건다).
-var shot_gate: Callable
 ## 이번 예고가 이어치기 다음 타인지 (늦게 치기는 첫 타에만).
 var _chain_hit: bool = false
 
@@ -204,8 +202,6 @@ func windup_ratio() -> float:
 ## 겨눔(예고) 시작. 준비(READY)일 때만 (대형 FormationBrain은 거리·쿨다운·동시 상한을 보지 않고 모두 같은 순간 부른다).
 func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if state != State.READY or player == null:
-		return false
-	if is_shoot() and shot_gate.is_valid() and not bool(shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격도 여기를 지난다
 		return false
 	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
 	var turn_from := aim_dir if _chained and data.chain_turn_max_deg > 0.0 and not last_charge_clipped else Vector2.ZERO

@@ -69,8 +69,6 @@ var finale_until_ms: int = 0
 var hold_check: Callable
 ## 물결 등장 자리가 막힌 곳(벽·바위 같은 장애물)인지 묻는 함수 (p, 여유) → bool. 비면 검사 없음.
 var blocked_check: Callable
-## 영웅이 못 닿는 주머니 지킴 (등장 자리 옮기기·쏘기 막기, PocketGuard). obstacles는 StageApply가 넣는다.
-var pockets := PocketGuard.new(self)
 ## 막힌 자리면 다시 뽑는 횟수.
 @export var spawn_point_tries: int = 8
 ## 등장 자리 통계 (측정용): 첫 둘레가 다 막혀 넓힌 횟수, 끝까지 막힌 횟수.

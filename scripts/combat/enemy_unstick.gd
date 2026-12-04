@@ -3,16 +3,13 @@ extends RefCounted
 ## 갇힘 풀기 (값: EnemyAIData.unstick_*): 길 찾기 없이 영웅에게 곧장 가는 적이 막는 원과 벽 사이 주머니·판 구석에 끼면
 ## (영웅은 지름이 커서 못 들어가는 틈), 영웅 쪽으로 가려 해도 제자리라 물결이 끝나지 않았다 (초충도 들쥐, 난이도 탐침 12-03).
 ## 가려는데 못 가는 시간이 쌓이면 영웅 둘레 등장 자리(SpawnPlace, 막힌 자리 피함)에 솟아오름(SpawnEntry)으로 옮긴다.
-## 우두머리·중간 우두머리는 빼고 (BossChaseDash·BossStaging이 따로). 주머니(PocketGuard)에 오래 있으면 바로 옮기고 (_pocket_tick), 그 밖엔 영웅 쪽으로 다가가려는 때만 센다 (_pressing):
+## 우두머리·중간 우두머리는 빼고 (BossChaseDash·BossStaging이 따로). 영웅 쪽으로 다가가려는 때만 센다 (_pressing):
 ## 물러나는 궁수·둘레 옆걸음·공격 중(예고·경직)·대형 자리 찾기는 세지 않는다 (검토 12-04).
 ## 그 사이 장애물에 한 번도 안 닿았으면(무리에 밀려 못 가는 바깥 줄) 옮기지 않는다 — 장애물 닿음 = Enemy._detour_left (EnemySteer.note_obstacle).
 
 var _t: float = 0.0
 var _from: Vector2 = Vector2.INF
 var _touched: bool = false
-## 주머니(영웅이 못 닿는 곳, PocketGuard)에 있은 시간 — 다가가려는지와 상관없이 센다 (제자리에서 쏘는 사수, 한산 14.1).
-var _pocket_t: float = 0.0
-var _pocket_from := Vector2.INF
 ## 옮긴 횟수 (시험·탐침).
 var moved: int = 0
 
@@ -24,8 +21,6 @@ func tick(e: Enemy, delta: float, wanted: Vector2) -> void:
 		return
 	var tgt := MetaRef.valid(e.target) as Node2D
 	var here := e.global_position
-	if _pocket_tick(e, tgt, here, delta, ai):
-		return
 	if not _pressing(e, tgt, here, wanted, ai):
 		_reset(here)
 		return
@@ -39,32 +34,6 @@ func tick(e: Enemy, delta: float, wanted: Vector2) -> void:
 	if _t >= ai.unstick_secs and _touched:
 		_reset(here)
 		relocate(e, tgt.global_position, ai.unstick_rise)
-
-
-## 주머니에 pocket_secs, 또는 (사수가) 영웅까지 막는 원에 가린 채 제자리 unstick_secs 넘게 있으면 옮긴다.
-## 대형 구성원도: 상자 뒤에 서 있는 것 자체가 화면에서 이상해 보여 (메인 12-04) 대형에서 빼고 옮긴다. 공격 중이면 끝난 뒤. 옮겼으면 true.
-func _pocket_tick(e: Enemy, tgt: Node2D, here: Vector2, delta: float, ai: EnemyAIData) -> bool:
-	var sp := e.get_parent() as EnemySpawner
-	if ai.pocket_secs <= 0.0 or sp == null or tgt == null:
-		_pocket_t = 0.0
-		return false
-	var pocket := sp.pockets.in_pocket(here)
-	var hidden := not pocket and e.attack != null and e.attack.is_shoot() and not sp.pockets.clear_line(here, tgt.global_position)
-	if not pocket and not hidden:
-		_pocket_t = 0.0
-		return false
-	if _pocket_t == 0.0 or here.distance_to(_pocket_from) >= ai.unstick_min_net:  # 가린 채라도 움직이고 있으면 (물러나며 자리 찾기) 새로 센다
-		_pocket_from = here
-		_pocket_t = 0.0
-	_pocket_t += delta
-	if _pocket_t < (ai.pocket_secs if pocket else ai.unstick_secs) or (e.attack and e.attack.is_busy()):
-		return false
-	_pocket_t = 0.0
-	_reset(here)
-	if e.formation:
-		e.formation.release(e)
-	relocate(e, tgt.global_position, ai.unstick_rise)
-	return true
 
 
 ## 영웅 쪽으로 다가가려는 중인지.

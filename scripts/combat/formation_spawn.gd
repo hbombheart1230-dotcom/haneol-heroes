@@ -51,12 +51,12 @@ static func _live_anchor(sp: EnemySpawner) -> Vector2:
 static func free_point(sp: EnemySpawner, p: Vector2) -> Variant:
 	var at := sp.bounded(p)
 	if not sp.blocked_check.is_valid() or not bool(sp.blocked_check.call(at, sp.spawn_clearance)):
-		return sp.pockets.out(at)  # 주머니면 가까운 열린 곳 (난수 안 씀)
+		return at
 	for ring in range(1, 9):
 		for k in 8:
 			var q := sp.bounded(p + Vector2.from_angle(TAU * k / 8.0) * 30.0 * ring)
 			if not bool(sp.blocked_check.call(q, sp.spawn_clearance)):
-				return sp.pockets.out(q)
+				return q
 	return null
 
 

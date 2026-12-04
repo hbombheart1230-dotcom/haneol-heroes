@@ -32,7 +32,6 @@ static func stage(m, st: StageTheme) -> void:
 			arena.lights.follow(m.get_node_or_null("Player") as Node2D)
 		if m.spawner and arena.obstacles:
 			m.spawner.blocked_check = arena.obstacles.blocks
-			m.spawner.pockets.obstacles = arena.obstacles
 		if arena.hazards:
 			_wire_hazards(m, arena.hazards)
 		if m.breakables:

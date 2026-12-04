@@ -17,7 +17,7 @@ static func near_point(sp: EnemySpawner, center: Vector2, dmin: float, dmax: flo
 			sp.spawn_widened += 1
 		if i == tries * 3 - 1:
 			sp.spawn_stuck += 1
-	return sp.pockets.out(p)  # 영웅이 못 닿는 주머니면 가까운 열린 곳으로 (난수 안 씀)
+	return p
 
 
 ## 화면 안에 들게 줄인 등장 오프셋: 가로·세로를 각각 (보이는 반폭·반높이 − 여유) ÷ dmax 배까지 (줄일 때만).
@@ -44,4 +44,4 @@ static func safe_point(sp: EnemySpawner, at: Vector2, around: Vector2, dmin: flo
 	var p := sp.bounded(at)
 	if sp.blocked_check.is_valid() and bool(sp.blocked_check.call(p, sp.spawn_clearance)):
 		return near_point(sp, around, dmin, dmax)
-	return sp.pockets.out(p)
+	return p
