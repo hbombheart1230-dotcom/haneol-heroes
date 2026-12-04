@@ -18,8 +18,8 @@ var _caster: SkillCaster
 var _out := ""
 var _i := 0
 var _t := 0.0
-var _lines := PackedStringArray()
 var _winding := {}
+var _times: FileAccess
 
 
 func _initialize() -> void:
@@ -32,6 +32,7 @@ func _run() -> void:
 	_out = a[2]
 	var scale := float(a[3]) if a.size() > 3 else 0.06
 	DirAccess.make_dir_recursive_absolute(_out)
+	_times = FileAccess.open(_out + "/times.txt", FileAccess.WRITE)  # 칸마다 바로 적는다 (시간 상한에 끊겨도 영상이 되게)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_preview_%d.cfg" % OS.get_process_id()
 	seed(7)
 	ShotStage.skip_menus(stage, StringName(a[1]))
@@ -92,9 +93,7 @@ func _run() -> void:
 
 	GameTime.set_base(1.0)
 	Engine.time_scale = 1.0
-	var f := FileAccess.open(_out + "/times.txt", FileAccess.WRITE)
-	f.store_string("\n".join(_lines) + "\n")
-	f.close()
+	_times.close()
 	print("[preview] frames %d game_ms %d mid %s boss %s" % [_i, roundi(_t * 1000.0), str(mid.resource_path if mid else "-"),
 		str(st.boss.resource_path if st.boss else "-")])
 	quit()
@@ -115,7 +114,8 @@ func _record(secs: float, tap: bool) -> void:
 		_player.health.current = _player.health.max
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/f_%03d.png" % [_out, _i])
-		_lines.append("%d" % roundi(_t * 1000.0))
+		_times.store_line("%d" % roundi(_t * 1000.0))
+		_times.flush()
 		_i += 1
 		_check_windups()
 		await process_frame
