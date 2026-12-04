@@ -15,6 +15,8 @@ extends HitBox2D
 @export var splash_radius: float = 0.0
 @export var splash_damage: int = 0
 @export var splash_vfx: SkillVfxData
+## 비어 있지 않고 ranged_splash_forks > 0이면 둘레 전부 대신 갈래로 차례로 튄다 (SplashFork, 세종 문자탄).
+var splash_fork: BasicAttackData
 ## true면 적중 후에도 사라지지 않고 계속 관통한다.
 @export var pierce: bool = false
 ## 크기 배율 (충돌 영역과 그림 모두).
@@ -132,6 +134,8 @@ func splash(hit_en: Enemy) -> int:
 	if splash_radius <= 0.0 or splash_damage <= 0 or not is_inside_tree() or not is_instance_valid(hit_en):
 		return 0
 	var at := hit_en.global_position
+	if splash_fork and splash_fork.ranged_splash_forks > 0:
+		return SplashFork.run(get_tree(), hit_en, at, splash_fork, splash_damage, splash_radius)
 	var n := 0
 	for e in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := e as Enemy
