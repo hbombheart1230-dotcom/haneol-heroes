@@ -26,6 +26,7 @@ pull_time = 0.15
 
 [resource]
 script = ExtResource("1_enemy")
+move_read_from = 1
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"fg_shieldman"

@@ -47,7 +47,7 @@ static func tick(e: Enemy, delta: float, now: float) -> void:
 	var to := EnemySteer.dir_to_target(e)
 	if b.turn_rate_deg > 0.0:
 		e.set_meta(ShieldBlock.FACE, turn(e.get_meta(ShieldBlock.FACE, Vector2.ZERO), to, b.turn_rate_deg, delta))
-	if b.blocks_dash:
+	if b.blocks_dash and MoveTier.reads(e):  # 정면 내닫기 막기는 어려움부터 (영웅 탈출 수단, 메인 12-04)
 		_block_dash(e, b, now)
 	if e.attack and e.attack.state != EnemyAttack.State.READY and e.has_meta(&"pose") and String((e.get_meta(&"pose") as Array)[0]) == "break":
 		e.remove_meta(&"pose")  # 방패 내린 채 밀치기를 시작하면 무너짐 동작보다 공격 예고 동작이 먼저

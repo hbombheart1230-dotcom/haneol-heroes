@@ -138,6 +138,9 @@ draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+move_read_from = 1
+move_ally_from = 2
+move_rhythm = 8.0
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 hit_weight = ExtResource("hit_weight")
 id = &"yodong_rider"

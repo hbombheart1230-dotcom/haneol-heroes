@@ -19,13 +19,16 @@ static func tick(e: Enemy, a: EnemyAuraData) -> void:
 		for o: Enemy in allies:
 			o.set_meta(VEIL_UNTIL, now + 0.25)
 			o.set_meta(VEIL_PX, a.veil_beyond)
-	if a.spread_px > 0.0 and p:
+	if a.spread_px > 0.0 and p and MoveTier.allies(e):  # 흩어 몰기 = 아군과 합 (지옥부터)
 		_spread(e, a, allies, p)
 	if a.eat_summons_min > 0:
 		_eat(e, a, now)
 	if a.dodge_counter and p and now >= float(e.get_meta(DODGE_NEXT, 0.0)):
 		var c := p.get_node_or_null("SkillCaster") as SkillCaster
-		if c and c.is_counter_open():
+		var reads := MoveTier.reads(e)  # 보통: 반격 열림을 안 보고 박자마다 비킴 (MoveTier)
+		if c and ((reads and c.is_counter_open()) or (not reads and MoveTier.due(e, now))):
+			if not reads:
+				MoveTier.mark(e, now)
 			var r := PlayerReach.tap_radius(c.def_of(SkillCaster.Slot.COUNTER)) + 40.0
 			for o: Enemy in allies:
 				var to := o.global_position - p.global_position
@@ -81,15 +84,18 @@ static func _eat(e: Enemy, a: EnemyAuraData, now: float) -> void:
 				bug.queue_free()
 			e.remove_meta(TONGUE)
 		return
-	if now < float(e.get_meta(EAT_NEXT, 0.0)) or e.is_stunned() or e.is_frozen():
+	var reads := MoveTier.reads(e)  # 보통: 벌레 수를 안 보고 박자마다 하나 (MoveTier)
+	if now < float(e.get_meta(EAT_NEXT, 0.0)) or e.is_stunned() or e.is_frozen() or (not reads and not MoveTier.due(e, now)):
 		return
 	var near: Array = []
 	for n in e.get_tree().get_nodes_in_group(CritterSkill.GROUP):
 		var b := n as Node2D
 		if b and not b.is_queued_for_deletion() and b.global_position.distance_to(e.global_position) <= a.radius:
 			near.append(b)
-	if near.size() < a.eat_summons_min:
+	if near.size() < (a.eat_summons_min if reads else 1):
 		return
+	if not reads:
+		MoveTier.mark(e, now)
 	near.sort_custom(func(x: Node2D, y: Node2D) -> bool: return x.global_position.distance_squared_to(e.global_position) < y.global_position.distance_squared_to(e.global_position))
 	e.set_meta(TONGUE, [near[0], now])
 	e.set_meta(EAT_NEXT, now + a.eat_gap)

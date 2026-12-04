@@ -45,6 +45,9 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+move_read_from = 1
+move_ally_from = 2
+move_rhythm = 8.0
 drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")
 id = &"fg_driver"

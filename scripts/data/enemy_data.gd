@@ -68,6 +68,12 @@ extends Resource
 @export var hide_hp_bar: bool = false
 ## 성질 (난이도가 켠다): 비면 지금 그대로. 어느 난이도에 무엇을 쓸지는 active_traits()가 고른다 (난이도 틀 자리).
 @export var traits: Array[EnemyTraitData] = []
+## 한 수 단계 (MoveTier, 사용자 2026-12-04 '가': 같은 수를 단계마다 다르게). 고른 난이도(0 보통·1 어려움·2 지옥)가
+## move_read_from 이상이면 영웅 기술·버릇을 보고 맞받아 쓰고(지금 방식), 아래면 move_rhythm초마다 영웅을 안 보고 늘 같은 박자로 쓴다 (0 = 안 씀).
+## 아군과 합(깨우기·넋 일으키기·흩어 몰기·덩치 막아서기)은 move_ally_from 이상에서만. 기본 0·0 = 지금 그대로 (1장 적).
+@export var move_read_from: int = 0
+@export var move_ally_from: int = 0
+@export var move_rhythm: float = 0.0
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
 ## 켜면 북잡이(DrumVolley)가 둘레에서 북을 치는 동안은 스스로 쏘지 않고 마지막 박자에만 겨눈다 (쏘는 때가 북소리로 읽힘).

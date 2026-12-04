@@ -28,6 +28,9 @@ static func tick(e: Enemy, delta: float) -> void:
 		return
 	var now := EnemyAttack.now_sec()
 	_restore_if_dropped(e, beh, now)
+	if not MoveTier.reads(e):  # 보통: 영웅을 안 보고 늘 같은 박자로 (MoveTier)
+		_rhythm(e, beh, p, now)
+		return
 	if beh.line_answer:
 		var ln := HeroLine.last(p)
 		if not ln.is_empty() and float(ln[2]) > float(e.get_meta(SEEN, -1.0)):
@@ -50,6 +53,31 @@ static func tick(e: Enemy, delta: float) -> void:
 	MidCues.tick(e, beh, p, now)  # 세종·사임당 2·3장 계기
 	if beh.ally_answer and now >= float(e.get_meta(&"mid_answer_ally_next", 0.0)) and ready(e.attack) 			and HeroCues.ally_present(e.get_tree()) and swap(e, beh.ally_answer, now):  # 요동 성벽 명궁: 동료가 있는 동안
 		e.set_meta(&"mid_answer_ally_next", now + beh.ally_gap)
+
+
+## 압박 판 (보통): move_rhythm초마다 이 적의 답 공격을 계기 없이 쓴다. 줄·벽 방향처럼 계기가 주던 자리는 영웅 쪽으로 채운다.
+static func _rhythm(e: Enemy, beh: EnemyBehaviourData, p: Player, now: float) -> void:
+	var d := first_answer(beh)
+	if d == null or not MoveTier.due(e, now) or not ready(e.attack):
+		return
+	var to := p.global_position - e.global_position
+	var dir := to.normalized() if to.length_squared() > 1.0 else Vector2.DOWN
+	if d == beh.line_answer:
+		e.set_meta(LINE, [p.global_position - dir * 150.0, p.global_position + dir * 150.0])  # 적→영웅 줄 (영웅의 줄 기술 대신)
+	if d == beh.wall_answer:
+		var edge := MidCues.nearest_edge(p.walk_area, p.global_position)
+		e.set_meta(MidCues.WALL_DIR, (edge - p.global_position).normalized() if edge != Vector2.INF and edge.distance_squared_to(p.global_position) > 1.0 else dir)
+	if swap(e, d, now):
+		MoveTier.mark(e, now)
+
+
+## 행동 칸에 단 답 공격 (하나만 쓰는 중간 우두머리: 처음 찾은 것).
+static func first_answer(beh: EnemyBehaviourData) -> EnemyAttackData:
+	for d in [beh.line_answer, beh.zone_stomp, beh.pulled_answer, beh.ally_answer, beh.big_answer, beh.attached_answer,
+			beh.camp_answer, beh.miss_answer, beh.unslow_answer, beh.finisher_answer, beh.wall_answer]:
+		if d:
+			return d
+	return null
 
 
 ## 시각 계기(cue_at)에 답한다: 새 계기를 fresh초 안에 보면 쉬는 시간을 당기고 다음 공격을 d로 (gap초에 한 번).

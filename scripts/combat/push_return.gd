@@ -75,3 +75,22 @@ static func stretch(a: EnemyAttack, min_s: float) -> void:
 	if a.state == EnemyAttack.State.WINDUP and a._timer < min_s:
 		a._windup_total += min_s - a._timer
 		a._timer = min_s
+
+
+## 보통(MoveTier 영웅 안 보는 단계): 밀림을 안 보고 move_rhythm초마다 둘레 안 졸병 하나가 영웅 자리로 같은 예고를 건다.
+static func rhythm(owner: Enemy, a: EnemyAuraData) -> void:
+	var p := MetaRef.valid(owner.target) as Player
+	var now := EnemyAttack.now_sec()
+	if p == null or p.is_dead() or owner.is_stunned() or owner.is_frozen() or not MoveTier.due(owner, now):
+		return
+	for n in owner.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o == null or o == owner or not want(o, owner, a, a.push_return_min_speed, 0.0, true, 0):
+			continue
+		if o.global_position.distance_to(p.global_position) > o.attack.data.trigger_range + a.push_return_reach_slack:
+			continue
+		if o.attack.begin_windup(o.global_position, p):
+			stretch(o.attack, a.push_return_windup)
+			EnemyActions.on_windup(o)
+			MoveTier.mark(owner, now)
+			return
