@@ -11,9 +11,9 @@ extends Resource
 
 const LOOK: Array[StringName] = [&"color", &"sprite_sheet", &"sprite_tint", &"sprite_scale", &"sprite_offset", &"rim_color",
 	&"rim_width", &"body_lift", &"body_contrast", &"army_tint", &"tint_mix", &"ghost_color"]
-const SHOT: Array[StringName] = [&"shot_look", &"fire_vfx", &"smoke_vfx", &"strike_sfx"]
+const SHOT: Array[StringName] = [&"shot_look", &"fire_vfx", &"smoke_vfx", &"windup_sfx", &"strike_sfx"]
 
-## 바꾼 사본은 (원래 자료, 이 옷)마다 하나: 같은 적을 매번 복사하지 않게.
+## 파일에서 읽은 적 자료의 바꾼 사본은 하나만 (판마다 새로 만든 난이도·성질 사본은 담아 두지 않는다: 계속 쌓인다).
 var _made := {}
 
 
@@ -28,19 +28,53 @@ static func dress(d: EnemyData, skins: Array[EnemySkin]) -> EnemyData:
 
 
 func _wear(d: EnemyData) -> EnemyData:
-	var key := d.get_instance_id()
-	var got: Array = _made.get(key, [])
-	if not got.is_empty() and got[0] == d:
-		return got[1]
+	if _made.has(d):
+		return _made[d]
 	var e := d.duplicate() as EnemyData
 	for p in LOOK:
 		e.set(p, donor.get(p))
 	if display_name != "":
 		e.display_name = display_name
-	if d.attack and donor.attack and d.attack.kind == EnemyAttackData.Kind.SHOOT and donor.attack.kind == EnemyAttackData.Kind.SHOOT:
-		var a := d.attack.duplicate() as EnemyAttackData
-		for p in SHOT:
-			a.set(p, donor.attack.get(p))
-		e.attack = a
-	_made[key] = [d, e]
+	# 쏘는 공격은 어디에 있든 (attack·patterns·behaviour, 이어치기까지) 빌려 온 적의 날아가는 것·소리로 (EnemySetup._attack 순서)
+	var shot := _donor_shot()
+	if shot:
+		e.attack = _reshoot(d.attack, shot)
+		e.patterns = _reshoot_all(d.patterns, shot)
+		if d.behaviour:
+			var b := d.behaviour.duplicate() as EnemyBehaviourData
+			b.attack = _reshoot(d.behaviour.attack, shot)
+			b.patterns = _reshoot_all(d.behaviour.patterns, shot)
+			e.behaviour = b
+	if d.resource_path != "":
+		_made[d] = e
 	return e
+
+
+func _donor_shot() -> EnemyAttackData:
+	var all: Array = [donor.attack]
+	all.append_array(donor.patterns)
+	for a: EnemyAttackData in all:
+		if a and a.kind == EnemyAttackData.Kind.SHOOT:
+			return a
+	return null
+
+
+static func _reshoot(a: EnemyAttackData, shot: EnemyAttackData) -> EnemyAttackData:
+	if a == null:
+		return null
+	var next := _reshoot(a.follow_up, shot)
+	if a.kind != EnemyAttackData.Kind.SHOOT and next == a.follow_up:
+		return a
+	var out := a.duplicate() as EnemyAttackData
+	out.follow_up = next
+	if a.kind == EnemyAttackData.Kind.SHOOT:
+		for p in SHOT:
+			out.set(p, shot.get(p))
+	return out
+
+
+static func _reshoot_all(list: Array[EnemyAttackData], shot: EnemyAttackData) -> Array[EnemyAttackData]:
+	var out: Array[EnemyAttackData] = []
+	for a in list:
+		out.append(_reshoot(a, shot))
+	return out

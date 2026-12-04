@@ -33,14 +33,51 @@ func test_borrowed_stages_dress_every_wa_grunt() -> void:
 				assert_bool(e.sprite_sheet.has_anim(anim)).override_failure_message("%s %s" % [why, anim]).is_true()
 
 
-func test_gunner_shoots_arrows_not_musket_balls_and_source_untouched() -> void:
-	var d := _data("waegun_gunner")
+## EnemySetup이 실제로 쓰는 공격들 (behaviour가 data보다 먼저, patterns와 이어치기까지) 모두.
+func _used_attacks(d: EnemyData) -> Array:
+	var beh := d.behaviour
+	var out: Array = (beh.patterns if beh and not beh.patterns.is_empty() else d.patterns).duplicate()
+	if out.is_empty():
+		var one: EnemyAttackData = beh.attack if beh and beh.attack else d.attack
+		if one:
+			out = [one]
+	var i := 0
+	while i < out.size() and i < 20:
+		if out[i].follow_up and not out.has(out[i].follow_up):
+			out.append(out[i].follow_up)
+		i += 1
+	return out
+
+
+func test_borrowed_shooters_use_no_musket() -> void:
+	for stage in BORROWED:
+		var skins := _stage(stage).enemy_skins
+		for id in ["waegun_gunner", "waegun_gunner_captain"]:
+			var d := _data(id)
+			var before := _used_attacks(d)
+			var after := _used_attacks(EnemySkin.dress(d, skins))
+			assert_int(after.size()).is_equal(before.size())
+			assert_int(after.size()).is_greater(0)
+			for k in after.size():
+				var a: EnemyAttackData = after[k]
+				var why := "%s %s %d" % [stage, id, k]
+				assert_str(String(a.strike_sfx)).override_failure_message(why).is_not_equal("e_gun")
+				assert_str(String(a.windup_sfx)).override_failure_message(why).is_not_equal("e_gun_windup")
+				var ball := a.shot_look.resource_path if a.shot_look else ""
+				assert_str(ball).override_failure_message(why).not_contains("musket")
+				assert_int(a.damage).is_equal(before[k].damage)
+				assert_float(a.windup).is_equal(before[k].windup)
+			var src: String = before[0].shot_look.resource_path  # 원래 자료는 그대로
+			assert_str(src).contains("musket")
+
+
+func test_copies_are_cached_only_for_file_data() -> void:
 	var skins := _stage("yodong_402").enemy_skins
-	var e := EnemySkin.dress(d, skins)
-	assert_object(e.attack.shot_look).is_equal(_data("archer").attack.shot_look)
-	assert_object(d.attack.shot_look).is_not_null()
-	assert_str(d.sprite_sheet.resource_path).contains("waegun_")
-	assert_object(EnemySkin.dress(d, skins)).is_same(e)
+	var d := _data("waegun_soldier")
+	assert_object(EnemySkin.dress(d, skins)).is_same(EnemySkin.dress(d, skins))
+	var temp := d.duplicate() as EnemyData  # 난이도·성질 사본처럼 경로 없는 것
+	var one := EnemySkin.dress(temp, skins)
+	assert_object(EnemySkin.dress(temp, skins)).is_not_same(one)
 
 
 func test_stages_without_skins_keep_the_data() -> void:
