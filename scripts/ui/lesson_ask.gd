@@ -145,7 +145,7 @@ func _draw() -> void:
 	var vp := _vp()
 	var k := clampf(_age / 0.25, 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, dim * k))
-	var y := vp.y * 0.3
+	var y := vp.y * 0.44  # 전장 이름 띠(위 30% 언저리) 아래
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y), DefeatLesson.HEADLINE, 34, Color(UiStyle.PAPER, k), vp.x, Color(0, 0, 0, 0.9 * k), 6)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y + 72), DefeatLesson.QUESTION, 50, Color(UiStyle.GOLD, k), vp.x, Color(0, 0, 0, 0.9 * k), 8)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 128), "연달아 진 만큼, %d장까지" % max_n, 26, Color(UiStyle.PAPER, 0.8 * k), vp.x,
