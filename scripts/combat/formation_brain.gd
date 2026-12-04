@@ -63,6 +63,19 @@ func skip() -> void:
 	_joined += 1
 
 
+## 구성원 하나를 대형에서 뺀다 (상자 뒤에 가려 제자리, EnemyUnstick 2026-12-04): 자리는 비우고, 그 뒤로는 보통 적처럼 혼자 겨눈다.
+func release(e: Enemy) -> void:
+	var i := members.find(e)
+	if i < 0:
+		return
+	members[i] = null
+	_aiming.erase(e)
+	e.formation = null
+	e.formation_slot = -1
+	if e.attack:
+		e.attack.start_check = Callable()
+
+
 ## 혼자 겨누지 않는다 (대형이 같은 순간 시작).
 func _hold(e: Enemy) -> void:
 	if e.attack:

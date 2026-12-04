@@ -42,10 +42,10 @@ func tick(e: Enemy, delta: float, wanted: Vector2) -> void:
 
 
 ## 주머니에 pocket_secs, 또는 (사수가) 영웅까지 막는 원에 가린 채 제자리 unstick_secs 넘게 있으면 옮긴다.
-## 대형은 자리 쪽이 주머니를 피하니 빼고, 공격 중이면 끝난 뒤. 옮겼으면 true.
+## 대형 구성원도: 상자 뒤에 서 있는 것 자체가 화면에서 이상해 보여 (메인 12-04) 대형에서 빼고 옮긴다. 공격 중이면 끝난 뒤. 옮겼으면 true.
 func _pocket_tick(e: Enemy, tgt: Node2D, here: Vector2, delta: float, ai: EnemyAIData) -> bool:
 	var sp := e.get_parent() as EnemySpawner
-	if ai.pocket_secs <= 0.0 or sp == null or tgt == null or e.formation != null:
+	if ai.pocket_secs <= 0.0 or sp == null or tgt == null:
 		_pocket_t = 0.0
 		return false
 	var pocket := sp.pockets.in_pocket(here)
@@ -61,6 +61,8 @@ func _pocket_tick(e: Enemy, tgt: Node2D, here: Vector2, delta: float, ai: EnemyA
 		return false
 	_pocket_t = 0.0
 	_reset(here)
+	if e.formation:
+		e.formation.release(e)
 	relocate(e, tgt.global_position, ai.unstick_rise)
 	return true
 

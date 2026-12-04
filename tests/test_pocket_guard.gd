@@ -117,3 +117,24 @@ func test_spawn_point_leaves_pocket() -> void:
 		sp.rng.seed = s
 		var p := SpawnPlace.near_point(sp, Vector2(560, -1000), 40.0, 160.0)
 		assert_bool(sp.pockets.in_pocket(p)).override_failure_message("seed %d at %s" % [s, p]).is_false()
+
+
+## 대형 총수도 가린 채 제자리 unstick_secs면 대형에서 빠져 영웅 둘레로 솟는다 (상자 뒤에 서 있지 않게). 다시 혼자 겨눌 수 있다.
+func test_hidden_formation_gunner_leaves_and_rises() -> void:
+	var e := sp.spawn_at(load(GUNNER) as EnemyData, HANSAN_POCKET)
+	e.set_physics_process(false)
+	e.global_position = HANSAN_POCKET
+	var fd := FormationData.new()
+	fd.count = 3
+	var f := FormationBrain.new(fd, sp, HANSAN_POCKET, Vector2.DOWN)
+	f.join(e, 1)
+	assert_bool(e.attack.start_check.is_valid()).is_true()
+	var ai := Enemy.ai_data()
+	for i in int(ceil(ai.unstick_secs / 0.1)) + 2:
+		e.unstick.tick(e, 0.1, Vector2.ZERO)
+	assert_int(e.unstick.moved).is_equal(1)
+	assert_object(e.formation).is_null()
+	assert_int(e.formation_slot).is_equal(-1)
+	assert_bool(f.members.has(e)).is_false()
+	assert_bool(e.attack.start_check.is_valid()).is_false()
+
