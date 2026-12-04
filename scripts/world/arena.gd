@@ -17,6 +17,10 @@ var lights: LightPools
 var edge: MapLayer
 var border: Node2D
 var obstacles: Obstacles
+## 큰 소품 앞 가림 (StageTheme.occluder).
+var occluders: PropOccluders
+## 전장 끝 둑 (StageTheme.edge_bank, 지도 위·소품 아래).
+var bank: EdgeBank
 ## 무대 장치 (StageTheme.hazards: 한산 포격선 등). 바닥 위·적 아래.
 var hazards: StageHazards
 ## 화면 가장자리 먹 비네트 (HUD 아래, 무대 vignette가 0이면 숨김).
@@ -43,6 +47,8 @@ func _ready() -> void:
 	edge = MapLayer.new()
 	edge.use_parent_material = false
 	add_child(edge)
+	bank = EdgeBank.new()
+	add_child(bank)
 	lights = LightPools.new()
 	add_child(lights)
 	props = StageProps.new()
@@ -50,6 +56,8 @@ func _ready() -> void:
 	add_child(props)
 	obstacles = Obstacles.new()
 	add_child(obstacles)
+	occluders = PropOccluders.new()
+	add_child(occluders)
 	hazards = StageHazards.new()
 	hazards.obstacles = obstacles
 	add_child(hazards)
@@ -105,6 +113,10 @@ func apply_theme(t: StageTheme) -> void:
 		if props:
 			list.append_array(Obstacles.from_props(props.items, t))
 		obstacles.build(list)
+	if bank:
+		bank.setup(t.edge_bank, t.walk_area)
+	if occluders and map:
+		occluders.setup(t.occluder, map, tex, map.rect, map.material, props.items if props else [], t)
 	if hazards:
 		hazards.setup(t.hazards)
 	queue_redraw()

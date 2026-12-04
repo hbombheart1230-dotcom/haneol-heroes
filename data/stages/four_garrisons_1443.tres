@@ -51,6 +51,8 @@
 [ext_resource type="Resource" path="res://data/enemies/fg_rider.tres" id="e_fg_rider"]
 [ext_resource type="Resource" path="res://data/enemies/fg_archer.tres" id="e_fg_archer"]
 [ext_resource type="Resource" path="res://data/enemies/fg_driver.tres" id="e_fg_driver"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/four_garrisons_1443.tres" id="bank"]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_backstab.tres" id="gt_1"]
@@ -203,5 +205,7 @@ background_rect = Rect2(-1130, -1841, 2258, 3386)
 prop_inset = 260.0
 walk_area = PackedVector2Array(-72, -1488, 105, -1488, 237, -1268, 502, -1114, 678, -871, 810, -518, 855, -77, 855, 363, 722, 760, 590, 1003, 281, 1223, -248, 1223, -601, 1025, -755, 694, -799, 253, -843, -166, -799, -518, -711, -805, -557, -1114, -292, -1312)
 map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("brazier", "cannon", "mast_sail", "crates_arrows", "shields")
 step_fx = ExtResource("step_fx")

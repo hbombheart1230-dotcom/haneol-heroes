@@ -52,6 +52,8 @@
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
 [ext_resource type="Resource" path="res://data/stages/zones/yodong_402_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/yodong_402.tres" id="bank"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -202,5 +204,7 @@ background_rect = Rect2(-1130, -1841, 2258, 3386)
 prop_inset = 260.0
 walk_area = PackedVector2Array(-248, -1334, 105, -1334, 414, -1290, 766, -1202, 855, -1003, 921, -739, 987, -408, 1031, -77, 943, 363, 855, 804, 590, 1091, 105, 1245, -402, 1245, -645, 1091, -733, 804, -821, 363, -865, -77, -909, -408, -843, -739, -689, -1003, -468, -1224)
 map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("brazier", "cannon", "mast_sail", "crates_arrows", "shields")
 step_fx = ExtResource("step_fx")

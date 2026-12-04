@@ -49,6 +49,8 @@
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
 [ext_resource type="Resource" path="res://data/stages/zones/silla_relief_400_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/silla_relief_400.tres" id="bank"]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_shield_wall.tres" id="gt_1"]
@@ -197,5 +199,7 @@ background_rect = Rect2(-1130, -1841, 2258, 3386)
 prop_inset = 260.0
 walk_area = PackedVector2Array(-72, -1576, 127, -1576, 237, -1268, 546, -1047, 722, -739, 810, -298, 855, 143, 921, 584, 810, 870, 634, 1091, 325, 1333, -292, 1333, -468, 1091, -557, 804, -689, 474, -755, 33, -711, -408, -777, -739, -557, -959, -380, -1114, -160, -1356)
 map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("brazier", "cannon", "mast_sail", "crates_arrows", "shields")
 step_fx = ExtResource("step_fx")

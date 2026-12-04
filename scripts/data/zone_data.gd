@@ -43,6 +43,11 @@ extends Resource
 ## 얼음 바닥 (IceFloorData): 이 구역에서 적만 미끄러진다. 비면 얼음 없음.
 ## ⚠ 그림은 아직 — 요동 구역 1 바닥이 모래 그림이라 얼음 바닥 그림(background_path)이 따로 필요하다.
 @export var ice: IceFloorData
+@export_group("가장자리·앞 가림")
+## 구역 그림의 큰 소품 앞 가림 (PropOccluders). 비면 없음 (무대 지도를 쓰는 구역은 무대 것).
+@export var occluder: PropOccluderData
+## 전장 끝 둑 (EdgeBank). 비면 무대 것 (StageTheme.edge_bank).
+@export var edge_bank: EdgeBankData
 
 @export_group("우두머리")
 ## 이 구역에서 우두머리가 나오는 자리를 정하는지 (끄면 영웅 둘레 아무 데나). 한산 대장선은 누각 계단 위.

@@ -51,6 +51,8 @@
 [ext_resource type="Resource" path="res://data/enemies/mk_beast.tres" id="e_mk_beast"]
 [ext_resource type="Resource" path="res://data/enemies/mk_frog.tres" id="e_mk_frog"]
 [ext_resource type="Resource" path="res://data/enemies/mk_squirrel.tres" id="e_mk_squirrel"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/mukpodo_garden.tres" id="bank"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -218,5 +220,7 @@ background_rect = Rect2(-933, -1400, 1867, 2800)
 prop_inset = 300.0
 walk_area = PackedVector2Array(-915, -233, -295, -306, 234, -379, 617, -379, 908, -306, 908, 204, 526, 241, 161, 423, -131, 605, -459, 751, -915, 605)
 map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("screen_cockscomb", "screen_cucumber", "screen_eggplant", "screen_poppy", "screen_watermelon", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")

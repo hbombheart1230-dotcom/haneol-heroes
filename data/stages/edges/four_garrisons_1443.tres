@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+resource_name = "4군6진 자작나무 숲: 짙은 고사리 덤불 (어두운 숲빛, 빽빽하고 크게)"
+tuft_spacing = 18.0
+blades = 6
+blade_min = 52.0
+blade_max = 104.0
+lean = 0.45
+back_color = Color(0.2, 0.2, 0.14, 0.6)
+front_color = Color(0.38, 0.36, 0.24, 0.55)
+shadow_color = Color(0.06, 0.08, 0.05, 0.2)
+jitter = 16.0
+skip_chance = 0.3
+seed = 31

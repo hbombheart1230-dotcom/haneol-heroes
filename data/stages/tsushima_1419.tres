@@ -48,6 +48,8 @@
 [ext_resource type="Resource" path="res://data/enemies/tsushima_ronin.tres" id="e_tsushima_ronin"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_crossbow.tres" id="e_tsushima_crossbow"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_sand.tres" id="e_tsushima_sand"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/tsushima_1419.tres" id="bank"]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_hazard_avoid.tres" id="gt_1"]
@@ -196,5 +198,7 @@ background_rect = Rect2(-1130, -1841, 2258, 3386)
 prop_inset = 260.0
 walk_area = PackedVector2Array(-27, -1753, 193, -1753, 325, -1400, 458, -1180, 590, -1003, 634, -739, 700, -430, 612, -77, 590, 253, 612, 584, 634, 804, 458, 959, 237, 1091, -160, 1179, -468, 1113, -579, 915, -557, 694, -513, 430, -468, 143, -557, -122, -689, -298, -557, -518, -402, -739, -402, -1003, -336, -1180, -204, -1400, -72, -1576)
 map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("brazier", "cannon", "mast_sail", "crates_arrows", "shields")
 step_fx = ExtResource("step_fx")

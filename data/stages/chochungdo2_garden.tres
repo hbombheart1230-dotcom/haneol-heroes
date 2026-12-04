@@ -51,6 +51,8 @@
 [ext_resource type="Resource" path="res://data/enemies/cc2_mantis.tres" id="e_cc2_mantis"]
 [ext_resource type="Resource" path="res://data/enemies/cc2_frog.tres" id="e_cc2_frog"]
 [ext_resource type="Resource" path="res://data/enemies/cc2_toad.tres" id="e_cc2_toad"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/chochungdo2_garden.tres" id="bank"]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_dash_dive.tres" id="gt_1"]
@@ -221,5 +223,7 @@ background_rect = Rect2(-933, -1400, 1867, 2800)
 prop_inset = 300.0
 walk_area = PackedVector2Array(-915, -452, -386, -525, 161, -489, 562, -525, 908, -507, 908, 423, 489, 496, 88, 605, -113, 970, -386, 1243, -605, 1152, -587, 587, -915, 514)
 map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("screen_cockscomb", "screen_cucumber", "screen_eggplant", "screen_poppy", "screen_watermelon", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")

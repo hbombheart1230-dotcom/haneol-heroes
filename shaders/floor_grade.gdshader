@@ -19,6 +19,10 @@ uniform float detail_strength = 0.0;
 uniform vec2 map_px = vec2(1.0);
 uniform float detail_px = 512.0;
 
+// 앞 가림(PropOccluders): 지도와 같은 UV의 흑백 가림 틀 (흰색 = 그림 그대로). 지도 자체는 기본 흰색이라 그대로.
+uniform sampler2D cut_mask : filter_linear, hint_default_white;
+uniform bool use_cut = false;  // 지도 자체는 꺼 둠 (화면 가득 그리는 지도에 텍스처 읽기 하나 더 하지 않게)
+
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 void fragment() {
@@ -34,5 +38,8 @@ void fragment() {
 	vec3 tint = mix(shadow_tint.rgb, light_tint.rgb, smoothstep(tint_split * 0.4, tint_split * 1.8, y2));
 	vec3 toned = tint * (y2 / max(dot(tint, LUMA), 0.02));
 	c.rgb = mix(c.rgb, toned, tint_mix);
+	if (use_cut) {
+		c.a *= texture(cut_mask, UV).r;
+	}
 	COLOR = c;
 }
