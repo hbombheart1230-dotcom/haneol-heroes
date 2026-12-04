@@ -22,7 +22,7 @@ static func bonus_flags(e: Enemy) -> int:
 	var windup := e.attack != null and e.attack.state == EnemyAttack.State.WINDUP
 	var to := EnemySteer.dir_to_target(e)
 	var f := HitBonus.flags(windup, body_facing(e), to, impact().back_arc_deg)
-	if e.brain and e.brain.beh and (e.brain.beh.guard_opens_on_attack or e.brain.beh.hold_facing):  # 문지기·세운 방패: 막힌 타에 '막힘' (받는 배율과 같은 보는 방향)
+	if e.brain and e.brain.beh and (e.brain.beh.guard_opens_on_attack or e.brain.beh.hold_facing or ShieldGrunt.active(e)):  # 문지기·세운 방패: 막힌 타에 '막힘' (받는 배율과 같은 보는 방향)
 		var facing := ShieldBlock.facing(e, e.attack.aim_dir if e.attack and e.attack.is_busy() else to)
 		if e.brain.guarded(e.attack, facing, to):
 			f = (f & ~HitBonus.BACK) | HitBonus.GUARD  # 막힌 타는 뒤치기가 아니다 (밀려 뒷걸음질한 걸음 방향으로 잘못 뜨지 않게)
@@ -49,7 +49,7 @@ static func on_hit(e: Enemy, heavy: bool) -> void:
 	var w := e.data.hit_weight if e.data else null
 	if w and w.down_power >= 0 and e.hit_power >= w.down_power:  # 묵직한 적도 가장 큰 타에는 넘어진다 (HitWeightData.down_power)
 		knock_down(e, true)
-	ShieldBlock.on_hit(e, EnemyAttack.now_sec())  # 세운 방패: 앞이면 세운 이가 되쏨, 뒤면 쓰러짐
+	ShieldBlock.on_hit(e, EnemyAttack.now_sec(), heavy)  # 세운 방패: 앞이면 세운 이가 되쏨, 뒤면 쓰러짐
 
 
 ## 회피 성공 휘청 (반격하는 순간 K1, 메인 결정 2026-12-01): 잡몹만 묶는다.

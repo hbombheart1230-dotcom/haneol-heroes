@@ -15,6 +15,8 @@ static func holds(e: Enemy) -> bool:
 
 ## 받는 배율·'막힘'에 쓰는 앞쪽: 세운 방패면 고정된 앞면, 아니면 fallback.
 static func facing(e: Enemy, fallback: Vector2) -> Vector2:
+	if ShieldGrunt.is_down(e, EnemyAttack.now_sec()):
+		return Vector2.ZERO  # 방패를 내림: 앞면 없음 (막지 않음)
 	return e.get_meta(FACE) if e.has_meta(FACE) else fallback
 
 
@@ -38,7 +40,9 @@ static func blocking(e: Enemy) -> bool:
 
 
 ## 살아 있는 채 맞았을 때 (EnemyHits.on_hit).
-static func on_hit(e: Enemy, now: float) -> void:
+static func on_hit(e: Enemy, now: float, heavy: bool = false) -> void:
+	if ShieldGrunt.active(e):
+		ShieldGrunt.on_hit(e, now, heavy)
 	if not holds(e):
 		return
 	var beh := e.data.behaviour

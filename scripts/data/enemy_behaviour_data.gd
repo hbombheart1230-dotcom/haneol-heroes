@@ -92,6 +92,15 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var back_break_stun: float = 0.0
 ## 0보다 크면 앞면이 막을 때 세운 이(궁수 장)가 쉬는 중이면 바로 겨눈다 — 다시 이만큼(초) 지나야 또 (막고 되쏘기). 예고는 원래 공격 그대로.
 @export var block_riposte_gap: float = 0.0
+## 방패병 '길막이' (ShieldGrunt, 2026-12-04): 0보다 크면 앞면이 초당 이 각도(도)로만 영웅 쪽으로 돈다 (옆·뒤로 돌아가면 열림).
+@export var turn_rate_deg: float = 0.0
+## 앞면으로 이만큼 맞으면 guard_break_time초 방패를 내린다 (0 = 안 무너짐). 무거운 타(영웅 3타째 강타·heavy)는 한 번에 heavy_break_time초.
+@export var guard_break_hits: int = 0
+@export var guard_break_time: float = 3.0
+@export var heavy_break_time: float = 2.0
+## 켜면 앞면에 닿은 내닫기를 멈추고 dash_bounce px 튕겨 낸다 (피해 없음). 긴 내닫기는 방패를 깨고 지나간다 (heavy_break_time).
+@export var blocks_dash: bool = false
+@export var dash_bounce: float = 40.0
 
 @export_group("뛰기 (HOP)")
 @export var hop_interval: float = 1.6

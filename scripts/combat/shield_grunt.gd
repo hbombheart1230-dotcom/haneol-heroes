@@ -1,0 +1,77 @@
+class_name ShieldGrunt
+extends RefCounted
+## 방패병 '길막이' (EnemyBehaviourData turn_rate_deg·guard_break_*·blocks_dash, 2026-12-04 사용자 "길막하는 애들").
+## 앞면은 천천히 돌고(옆·뒤로 돌아가면 열림), 앞으로 여러 번·무겁게 맞으면 방패를 내리고, 앞면에 닿은 내닫기를 멈춘다(긴 내닫기는 깨고 지나감).
+## 앞면 메타는 ShieldBlock.FACE를 같이 쓴다 (받는 배율·'막힘'). 수치(체력·피해)는 그대로. 설계: 노트 shield_block_and_shield_grunt.md.
+
+const DOWN_UNTIL := &"shield_down_until"
+const HITS := &"shield_front_hits"
+const DASH_AT := &"shield_dash_block_at"
+
+
+static func active(e: Enemy) -> bool:
+	var b := e.data.behaviour if e and e.data else null
+	return b != null and (b.turn_rate_deg > 0.0 or b.guard_break_hits > 0 or b.blocks_dash)
+
+
+static func is_down(e: Enemy, now: float) -> bool:
+	return now < float(e.get_meta(DOWN_UNTIL, -1.0))
+
+
+static func drop(e: Enemy, now: float, seconds: float) -> void:
+	if seconds > 0.0:
+		e.set_meta(DOWN_UNTIL, maxf(float(e.get_meta(DOWN_UNTIL, -1.0)), now + seconds))
+		e.set_meta(HITS, 0)
+
+
+## 앞면을 to 쪽으로 rate(도/초)만큼만 돌린 것. cur가 비면 바로 to.
+static func turn(cur: Vector2, to: Vector2, rate_deg: float, delta: float) -> Vector2:
+	if to.length_squared() < 0.0001:
+		return cur
+	if cur.length_squared() < 0.0001 or rate_deg <= 0.0:
+		return to.normalized()
+	var ang := cur.angle_to(to)
+	var step := deg_to_rad(rate_deg) * delta
+	return cur.normalized().rotated(clampf(ang, -step, step))
+
+
+## 매 틀 (Enemy._physics_process, 받는 배율 바꾸기 전에).
+static func tick(e: Enemy, delta: float, now: float) -> void:
+	if not active(e):
+		return
+	var b := e.data.behaviour
+	var to := EnemySteer.dir_to_target(e)
+	if b.turn_rate_deg > 0.0:
+		e.set_meta(ShieldBlock.FACE, turn(e.get_meta(ShieldBlock.FACE, Vector2.ZERO), to, b.turn_rate_deg, delta))
+	if b.blocks_dash:
+		_block_dash(e, b, now)
+
+
+static func _block_dash(e: Enemy, b: EnemyBehaviourData, now: float) -> void:
+	var p := MetaRef.valid(e.target) as Player
+	if p == null or p.is_dead() or not p.is_dashing() or is_down(e, now) or now - float(e.get_meta(DASH_AT, -9.0)) < 0.4:
+		return
+	var off := p.global_position - e.global_position
+	if off.length() > e.body_radius * e.size_mult + p.body_radius + 6.0 or not ShieldBlock.blocking(e):
+		return
+	e.set_meta(DASH_AT, now)
+	var c := p.get_node_or_null("SkillCaster") as SkillCaster
+	if c and c.dash_auto and c.dash_auto.walk.long_dash:  # 긴 내닫기(성장): 방패를 깨고 지나간다
+		drop(e, now, b.heavy_break_time)
+		return
+	DashAutoSkill.stop_long(p)
+	p.apply_control(e, off.normalized() * b.dash_bounce, 0.12)
+
+
+## 살아 있는 채 맞았을 때 (ShieldBlock.on_hit에서). heavy = 영웅 3타째 강타.
+static func on_hit(e: Enemy, now: float, heavy: bool) -> void:
+	var b := e.data.behaviour
+	if b.guard_break_hits <= 0 or is_down(e, now):
+		return
+	if heavy:
+		drop(e, now, b.heavy_break_time)
+	elif ShieldBlock.blocking(e):
+		var n := int(e.get_meta(HITS, 0)) + 1
+		e.set_meta(HITS, n)
+		if n >= b.guard_break_hits:
+			drop(e, now, b.guard_break_time)
