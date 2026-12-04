@@ -52,7 +52,14 @@ func begin() -> void:
 	if rules.begin(main.heroes, hero, main.run_stage_id()):
 		offered = true
 		DashLookFx.warm(rules.home)  # 불려 올 영웅의 내닫기 잔상 그림 (누르는 틀에 읽느라 끊기지 않게)
+		if not _ally_is_3d(rules.home) and rules.home.sprite_sheet:  # 2D로 그려질 영웅이면 시트 전체를 지금 (누르는 틀에 읽으면 끊김, Codex 15.1)
+			rules.home.sprite_sheet.preload_textures()
 		_say_hint(data.hint_text)
+
+
+## 불려 올 영웅이 3D로 그려지는지 (Live3DSwitch가 켜져 있고 그 영웅 3D 자료·모델이 있음). 3D면 구운 칸은 내닫기 잔상 한 장만 쓴다.
+static func _ally_is_3d(h: HeroData) -> bool:
+	return Live3DSwitch.enabled() and (load("res://scripts/player/player_view_3d.gd") as GDScript).call("live_data", h) != null
 
 
 func on_boss() -> void:
