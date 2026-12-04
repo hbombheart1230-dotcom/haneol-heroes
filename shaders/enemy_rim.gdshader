@@ -112,7 +112,9 @@ void fragment() {
 	body = mix(body, body * army_tint.rgb * 1.25, tint_mix);
 	body = mix(body, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;
-	float y = (UV.y - lo.y) / max(hi.y - lo.y, 1e-5);  // 칸 안 세로 위치 (0 위, 1 아래)
+	float h_px = (hi.y - lo.y) / TEXTURE_PIXEL_SIZE.y;  // 지금 칸 높이. 큰 칸 동작은 가운데 cell_px만큼을 몸 칸으로 본다
+	float base_px = cell_px > 0.0 ? cell_px : h_px;
+	float y = clamp(((UV.y - lo.y) / TEXTURE_PIXEL_SIZE.y - (h_px - base_px) * 0.5) / max(base_px, 1.0), 0.0, 1.0);  // 0 위, 1 아래
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, y) * g;  // 발쪽일수록 1
 	body = mix(body, ghost_color.rgb * 1.2, foot * 0.6);
 	float a = tex.a * mix(1.0, ghost_body_alpha, g) * (1.0 - foot * 0.5);
