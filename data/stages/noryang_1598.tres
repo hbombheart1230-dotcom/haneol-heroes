@@ -37,6 +37,7 @@
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
+[ext_resource type="Resource" path="res://data/stages/zones/noryang_1598_hop_feel.tres" id="hop_feel"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -149,6 +150,7 @@ boss_at = Vector2(78, -1114)
 
 [resource]
 script = ExtResource("1_theme")
+zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"noryang_1598"
 year_label = "1598년"
