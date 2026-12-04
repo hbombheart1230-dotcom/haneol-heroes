@@ -250,13 +250,19 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	return [bi, bp, bc, bu]
 
 
-## 가는 테 하나 (겹친 졸병 띠): 인주색 붓 한 겹, 밑획·속심 없이. 묶음 하나.
+## 가는 테 하나 (겹친 졸병 띠): 인주색 마른 붓 토막, 밑획·속심 없이. 묶음 하나.
 static func _thin(pts: PackedVector2Array, s: TelegraphStyleData, seed: float) -> Array:
 	var bp := PackedVector2Array()
 	var bc := PackedColorArray()
 	var bu := PackedVector2Array()
 	var bi := PackedInt32Array()
-	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.brush_width * s.thin_width, Color(s.seal_dull, s.thin_alpha), s, seed, 0.0, true)
+	var col := Color(s.seal_dull, s.thin_alpha)
+	var start := 0
+	for i in pts.size():  # 큰 테처럼 군데군데 끊기는 붓 획 (끝은 가늘게)
+		if i == pts.size() - 1 or _wave(i, seed + 31.0, 0.33) < s.gap_rate:
+			if i > start:
+				_ribbon(bp, bc, bu, bi, pts, start, i, s.brush_width * s.thin_width, col, s, seed)
+			start = i + 1
 	return [bi, bp, bc, bu]
 
 
