@@ -111,6 +111,7 @@ static func reset_globals() -> void:
 	GameTime.reset_all()  # 묶기 설정·멈춤 기록까지 (앞 시험의 Feedback이 남긴 것 없이)
 	Engine.time_scale = 1.0
 	GrowthApply.reset()  # 판 밖 성장 0 기준
+	SimHuman.reset()  # 사람 닮은 봇이 알아챈 때 (예고별)
 	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
 	SynergyState.level = 0  # 짝패 난이도 (setup이 level로 다시 넣는다)
 	SkillGrowthData.mode = -1  # 기술 맨 위 단계 난이도 상한 (setup이 level로 다시 넣는다)
