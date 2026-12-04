@@ -53,6 +53,28 @@
       "from": "res://assets/models/meshy/biryeo_archer/animated_extra2.glb",
       "start": 0.55,
       "end": 6.3
+    },
+    {
+      "key": "fly",
+      "src": "BeHit_FlyUp",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.05,
+      "end": 0.45
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
     }
   ]
 }
