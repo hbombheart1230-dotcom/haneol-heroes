@@ -69,4 +69,5 @@ func _run() -> void:
 					float(sim.m.get("stuns", 0)) / t * 60.0, float(sim.m.get("stun_t", 0.0)) / t * 100.0, stag,
 					float(sim.m.get("wu_halt_t", 0.0)) / maxf(wu, 1)])
 				sim.free_all()
+	BossSim.reset_globals()  # sim.setup이 건 정적 시계 람다를 풀고 끝낸다 (double free, 134)
 	quit(0)
