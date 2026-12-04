@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-enabled = true
+enabled = false
 order = Array[StringName]([&"yi_sun_sin", &"gwanggaeto", &"shin_saimdang", &"sejong"])
 need_level = 0
 need_slot = 0
