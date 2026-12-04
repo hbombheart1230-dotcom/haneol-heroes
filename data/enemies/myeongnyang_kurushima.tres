@@ -296,7 +296,7 @@ seal_art = ExtResource("art_seal")
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
-hp_frac = 0.15
+hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("K_flag"), SubResource("K_snare_hell"), SubResource("K_tide3"), SubResource("K_charge_combo")])
 cooldown_mult = 0.75
 invuln_time = 1.8
@@ -346,6 +346,7 @@ script = ExtResource("rd_trait")
 id = &"boss_feint_late"
 kind = 22
 min_mode = 2
+feint_every = 2
 feint_kinds = PackedInt32Array(0)
 
 [sub_resource type="Resource" id="Hell_pin"]
