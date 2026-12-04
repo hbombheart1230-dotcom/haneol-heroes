@@ -68,13 +68,33 @@ static func raise_walls(e: Enemy, d: EnemyAttackData) -> void:
 	for c in sp.get_children():
 		if c is Enemy and (c as Enemy).data == d.path_walls and not (c as Enemy).health.is_dead():
 			alive += 1
-	for at in wall_spots(e.attack, d, wall_reach(e, d)):
+	var spots := wall_spots(e.attack, d, wall_reach(e, d))
+	spots.append_array(screen_spots(e, d, e.attack.charge_end()))  # 어려움+: 멀리 선 원거리 영웅 앞 가리개
+	for at in spots:
 		if alive >= d.path_wall_cap:
 			break
 		var w := sp.spawn_at(d.path_walls, at)
 		if w:
 			alive += 1
 			Lifetime.attach(sp, w, d.path_wall_life)
+
+
+## 가리개 자리 (path_wall_screen_*): 돌진 끝(from)에서 영웅이 path_wall_screen_min보다 멀면, 둘 사이 영웅 쪽에 가로로 n개.
+## n은 우두머리 똑똑함 단계(difficulty_level — 뽑기 draws_by_level과 같은 칸)로 고른다 (보통 0 — boss_difficulty_tools: 어려움 = 영웅 읽기).
+static func screen_spots(e: Enemy, d: EnemyAttackData, from: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var p := MetaRef.valid(e.target) as Node2D
+	if d.path_wall_screen_by_level.is_empty() or p == null:
+		return out
+	var n := d.path_wall_screen_by_level[clampi(e.difficulty_level, 0, d.path_wall_screen_by_level.size() - 1)]
+	var to := p.global_position - from
+	if n <= 0 or to.length() < d.path_wall_screen_min:
+		return out
+	var mid := from + to * d.path_wall_screen_at
+	var side := to.normalized().orthogonal()
+	for i in n:
+		out.append(mid + side * (float(i) - (n - 1) * 0.5) * d.path_wall_screen_gap)
+	return out
 
 
 ## 늪·장판 자리: patch_at_mouth면 적 입 앞 (영웅 쪽), 아니면 예고 자리.

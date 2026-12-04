@@ -350,8 +350,10 @@ static func line(name: String, r: Dictionary) -> String:
 
 
 ## 부하로 세지 않는 붙박이: 움직이지 않으면서 깃발(aura)이거나 공격이 없는 것 (경복궁 목책 — 6초 뒤 사라지는 벽, 12-04).
+## 깃발·붙박이·세운 벽(경복궁 목책: 움직이지 않고 자동 공격 과녁 아님, 수명 있는 것)은 부하가 아니다 —
+## 2026-12-04 목책을 평타가 안 부수게 하자 오래 서서 부하 상한 16을 넘겨 셈 (v05 시마즈 널판과 같은 까닭, 메인 OK).
 static func _fixture(d: EnemyData) -> bool:
-	return d.move_speed <= 0.0 and (d.aura or (d.attack == null and d.patterns.is_empty()))
+	return d.move_speed <= 0.0 and (d.aura or (d.attack == null and d.patterns.is_empty()) or d.lifetime > 0.0 or d.get("auto_target") == false)
 
 
 ## 쫓을 상대: 혼자 싸우면 boss. 무리면 살아 있는 우두머리 중 가장 가까운 하나 — 사람은 눈앞의 적을 친다.

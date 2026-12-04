@@ -8,6 +8,10 @@ extends GdUnitTestSuite
 
 const ALL_SEEDS := [11, 23, 37]
 static var SEEDS: Array = ALL_SEEDS if OS.get_environment("HH_SLOW") == "1" else [11]
+## HH_SEEDS=n이면 씨앗 n개 (11, 23, 35… — 변화 전후를 넓게 재기, 보고용).
+static var SEED_N: int = int(OS.get_environment("HH_SEEDS"))
+## HH_LEVEL=n이면 난이도 단계 n으로 (0 보통·1 어려움·2 지옥, BossSim.level — 보고용).
+static var LEVEL: int = int(OS.get_environment("HH_LEVEL"))
 static var SLOPPY: bool = OS.get_environment("HH_SLOW") == "1"
 ## HH_ONLY_HERO=<영웅 id>면 그 영웅 줄만 (수치를 맞출 때 빨리 다시 재기).
 static var ONLY: String = OS.get_environment("HH_ONLY_HERO")
@@ -80,6 +84,7 @@ func _run(boss: String, hero: String, s: int, miss: float, tier: int = 0) -> Dic
 	var path := "res://data/heroes/%s.tres" % hero
 	var grown: Array = await GrownHeroes.take(self, hero, s, GrownHeroes.At.BOSS, BOSS_STAGE[boss])  # 그 무대 물결을 거쳐 성장한 영웅
 	var sim := BossSim.new(self)
+	sim.level = LEVEL
 	sim.use_hero(path, c[0], c[1])
 	sim.hero_override = grown[0]
 	sim.start_hp_ratio = grown[2]  # 물결에서 깎인 채 우두머리에 (게임처럼, 시뮬 맞추기 #6)
@@ -136,7 +141,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 			var chase := 0  # 따라붙는 내닫기 횟수 합 (피하기 판)
 			var took := 0  # 피하기 판에서 받은 피해 합
 			var lock_max := 0.0  # 씨앗 중 가장 긴 맨 간격 (휘청 포함)
-			for s in SEEDS:
+			for s in (range(SEED_N).map(func(i: int) -> int: return 11 + 12 * i) if SEED_N > 0 else SEEDS):
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
 				assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
 				assert_int(r["phase"]).is_equal(2)
