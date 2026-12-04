@@ -98,7 +98,8 @@ static func update(e: Enemy, busy: bool) -> void:
 	if e.sprite.animation != e.sprite_name:
 		e.sprite.play(e.sprite_name)
 	e.sprite.speed_scale = 1.0
-	if anim == "run":  # 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게)
+	# 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게). 돌진 공격의 "run"·우두머리는 그대로
+	if anim == "run" and not busy and not e.data.is_boss:
 		e.sprite.speed_scale = walk_rate(e.velocity.length(), e.data.move_speed)
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
