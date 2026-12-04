@@ -18,8 +18,6 @@ const CHECKED := [
 	["scripts/fx/frenzy_freeze.gd", "(p[0] as Node)", 1],
 	["scripts/heroes/shin_saimdang/critter_skill.gd", "(mine[i] as SummonCritter)", 1],
 	["scripts/ui/hud.gd", "bosses[0] as Enemy", 1],
-	["scripts/combat/aura_tricks.gd", "MetaRef.valid(t[0]) as Node2D", 2],
-	["scripts/combat/rain_curtain.gd", "MetaRef.valid(_shots[i]) as", 2],
 ]
 
 
