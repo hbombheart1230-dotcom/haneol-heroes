@@ -57,6 +57,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 				SmartMoves.tick(e, t)
 			EnemyTraitData.Kind.DASH_PUNISH, EnemyTraitData.Kind.HABIT:
 				BossReads.tick(e, t)  # 우두머리 읽는 수 (어려움부터, min_mode)
+			EnemyTraitData.Kind.FEINT_LATE, EnemyTraitData.Kind.FEINT_TURN, EnemyTraitData.Kind.ESCORT_PIN, EnemyTraitData.Kind.LOW_HP_PRESS:
+				BossHell.tick(e, t)  # 우두머리 지옥 수 (min_mode 2)
 			EnemyTraitData.Kind.CHAIN_EXTRA, EnemyTraitData.Kind.MARKS:
 				StageKnobs.tick(e, t)
 			EnemyTraitData.Kind.SURROUND:

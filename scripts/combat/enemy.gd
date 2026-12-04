@@ -272,6 +272,8 @@ func _physics_process(delta: float) -> void:
 		busy = attack.is_busy()
 		if busy:
 			queue_redraw()
+			if data and data.is_boss:
+				BossHell.windup_tick(self)  # 지옥 방향 틀기 (정해 둔 차례만)
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
 	_melee_context()

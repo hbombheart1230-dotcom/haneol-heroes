@@ -21,6 +21,10 @@ enum Kind {
 	FAN_SHOT = 13,  ## 부채 화살 (활 대장): 이어 쏘기 마지막 발(홑발이면 그 발)을 여러 발 부채꼴로 — 옆 내닫기·옆걸음으로 빠질 길에 맞섬.
 	DASH_PUNISH = 20,  ## (번호 고정: 다른 가지의 LEAD_SHOT 12·FAN_SHOT 13과 안 겹치게) 내닫기 직후 노리기 (우두머리, 어려움): 영웅 내닫기가 끝나면 쉬는 시간을 punish_wait초로 줄여 곧바로 겨눈다 — 내닫기 재충전 틈 (BossReads).
 	HABIT = 21,  ## 버릇 읽기 (우두머리, 어려움): 영웅이 오래 붙어 있으면 habit_near_attack, 오래 멀리 있으면 habit_far_attack으로 다음 공격을 바꾼다 (BossReads).
+	FEINT_LATE = 22,  ## 반 박자 늦춤 (우두머리, 지옥): feint_kinds 꼴 공격 feint_every번에 한 번, 고리가 다 찬 채 feint_hold초 머문다 (BossHell).
+	FEINT_TURN = 23,  ## 방향 틀기 (우두머리, 지옥): 줄 공격 예고가 turn_at만큼 찼을 때 영웅 쪽으로 한 번, 최대 turn_max_deg도 꺾는다 (BossHell).
+	ESCORT_PIN = 24,  ## 호위 합 (우두머리, 지옥): 부하가 영웅 뒤에서 퇴로를 막으면 쉬는 시간을 pin_wait초로 줄여 바로 친다 (BossHell).
+	LOW_HP_PRESS = 25,  ## 약점 노리기 (우두머리, 지옥): 영웅 체력이 low_hp_frac 아래면 쉬는 틈·버릇 읽기 쿨을 줄여 몰아붙인다 (BossHell).
 }
 
 @export var id: StringName = &""
@@ -102,3 +106,24 @@ enum Kind {
 @export var dash_window: float = 0.6
 ## 한 번 바꾼 뒤 이 초 동안은 다시 읽지 않는다.
 @export var habit_cooldown: float = 8.0
+@export_group("우두머리 지옥 수 (BossHell)")
+## 반 박자 늦춤: 이 꼴(EnemyAttackData.Kind 번호, 0 내려치기·3 부채·4 돌진·5 끌기·6 찌르기) 공격을 feint_every번에 한 번 feint_hold초 늦게 친다.
+@export var feint_kinds: PackedInt32Array = PackedInt32Array([0])
+@export var feint_every: int = 3
+@export var feint_hold: float = 0.3
+## 방향 틀기: 이 꼴 줄 공격을 turn_every번에 한 번, 예고가 turn_at만큼 찼을 때 영웅 쪽으로 turn_max_deg도까지 꺾는다.
+## 꺾은 뒤 남은 예고가 turn_min_left초 아래면 안 꺾는다 (새 줄이 읽히게). turn_min_deg보다 덜 틀어졌으면 그대로.
+@export var turn_kinds: PackedInt32Array = PackedInt32Array([4])
+@export var turn_every: int = 2
+@export var turn_at: float = 0.5
+@export var turn_max_deg: float = 30.0
+@export var turn_min_deg: float = 8.0
+@export var turn_min_left: float = 0.45
+## 호위 합: 부하가 영웅에게서 pin_back px 안, 우두머리 반대쪽(pin_cos 이상)에 서 있으면 남은 쉬는 시간을 pin_wait초로.
+@export var pin_back: float = 150.0
+@export var pin_cos: float = 0.5
+@export var pin_wait: float = 0.2
+## 약점 노리기: 영웅 체력 비율이 low_hp_frac 아래면 쉬는 시간 × low_rest_mult, 버릇 읽기 쿨 × low_read_mult.
+@export var low_hp_frac: float = 0.35
+@export var low_rest_mult: float = 0.8
+@export var low_read_mult: float = 0.5
