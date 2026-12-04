@@ -243,7 +243,7 @@ func _draw() -> void:
 	if data == null or struck or (_fire_left < 0.0 and not owner_ok()):
 		return
 	var k := 1.0 if _fire_left >= 0.0 else source.attack.windup_ratio()
-	var flash := _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time)
+	var flash := _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(source)  # 지옥 방향 틀기: 줄과 함께 번쩍
 	if data.shape == BossMarkData.Shape.BAND:
 		var h := dir * band_len() * 0.5
 		TelegraphPaint.band(self, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, true, true)
