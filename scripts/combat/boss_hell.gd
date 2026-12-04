@@ -2,14 +2,15 @@ class_name BossHell
 extends RefCounted
 ## 우두머리 '지옥 수' (EnemyTraitData min_mode 2 — build/plan/boss_difficulty_tools_12-04.md "지옥 = 함께 싸운다").
 ## 예고 길이·피해·체력은 그대로 — 언제·어디로 치는지만 바뀐다. 예고는 늘 읽힌다 (늦춤은 고리가 찬 채 번쩍, 틀기는 새 줄이 남은 예고 동안 보임).
-##  - FEINT_LATE 반 박자 늦춤: 쉬는 중에 다음 공격을 정할 때 feint_every번에 한 번 late_hold를 건다 (정예 늦게 치기와 같은 길).
-##  - FEINT_TURN 방향 틀기: 예고 중(windup_tick, Enemy가 우두머리 예고 동안 부름) 한 번 영웅 쪽으로 꺾는다. 함께 깐 표시도 같이 돈다.
-##  - ESCORT_PIN 호위 합: 부하가 영웅 뒤(우두머리 반대쪽)에서 퇴로를 막으면 남은 쉬는 시간을 줄인다.
+##  - FEINT_LATE 반 박자 늦춤: 예고가 시작될 때 그 꼴 공격 feint_every번에 한 번 late_hold를 건다 (정예 늦게 치기와 같은 길).
+##  - FEINT_TURN 방향 틀기: 그 꼴 줄 공격 turn_every번에 한 번, 예고가 turn_at만큼 찼을 때 영웅 쪽으로 꺾는다. 함께 깐 표시도 같이 돈다.
+##    이미 대시로 빠져나간 예고(_evaded)는 안 꺾고, 꺾어서 빠질 길이 없어지면(BossMark.leaves_way) 되돌린다 (독립 검토).
+##  - ESCORT_PIN 호위 합: 걷는 부하가 영웅 뒤(우두머리 반대쪽)에서 퇴로를 막으면 남은 쉬는 시간을 줄인다 (목책 같은 서 있는 것은 셈 안 함).
 ##  - LOW_HP_PRESS 약점 노리기: 영웅 체력이 낮으면 쉬는 틈을 줄이고 버릇 읽기 쿨도 줄인다 (BossReads가 read_cd_mult를 본다).
-## 판단은 순수 함수(want_* / turn_angle)로 나눠 시험에서 직접 부른다. 한 공격에 한 번만 — '지난 타격 시각'(strike_key)으로 센다.
+## 판단은 순수 함수(want_* / turn_angle / pinned)로 나눠 시험에서 직접 부른다. 한 공격에 한 번만 — '지난 타격 시각'(strike_key)으로 센다.
 
 
-## 쉬는 중 (EnemyTraits.adjust → 켜진 성질마다).
+## 쉬는 중 (EnemyTraits.adjust → 켜진 성질마다). 늦춤·틀기는 예고 때(windup_tick) 정한다.
 static func tick(e: Enemy, t: EnemyTraitData) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if e.attack == null or p == null or not is_instance_valid(p) or p.is_dead():
@@ -17,19 +18,8 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 	var a := e.attack
 	var key := strike_key(a)
 	match t.kind:
-		EnemyTraitData.Kind.FEINT_LATE:
-			if _once(e, &"hell_feint", key):
-				var n: int = int(e.get_meta(&"hell_feint_n", 0)) + 1
-				e.set_meta(&"hell_feint_n", n)
-				a.late_hold = t.feint_hold if want_feint(a, t, n) else 0.0
-		EnemyTraitData.Kind.FEINT_TURN:
-			if _once(e, &"hell_turn", key):  # 다음 예고가 꺾을 차례인지 (꼴은 예고 때 본다)
-				var m: int = int(e.get_meta(&"hell_turn_n", 0)) + 1
-				e.set_meta(&"hell_turn_n", m)
-				e.set_meta(&"hell_turn_armed", m % maxi(t.turn_every, 1) == 0)
 		EnemyTraitData.Kind.ESCORT_PIN:
-			if a.state == EnemyAttack.State.READY and not a.is_chaining() and e.get_meta(&"hell_pin", -1.0) != key \
-					and pinned(e.global_position, p.global_position, _escorts(e), t):
+			if a.state == EnemyAttack.State.READY and not a.is_chaining() and e.get_meta(&"hell_pin", -1.0) != key 					and pinned(e.global_position, p.global_position, _escorts(e), t):
 				a.hurry(t.pin_wait)
 				e.set_meta(&"hell_pin", key)
 		EnemyTraitData.Kind.LOW_HP_PRESS:
@@ -39,39 +29,72 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 				a.hurry(a.cooldown_left() * t.low_rest_mult)
 
 
-## 예고 중 (Enemy: 우두머리가 바쁠 때). 방향 틀기만 — 쉬는 중에 이번 차례로 정해 둔 예고가 turn_at만큼 차면 한 번.
+## 예고 중 (Enemy: 우두머리가 바쁠 때). 첫 프레임에 실제로 겨누는 공격을 보고 늦춤·틀기 차례를 정하고, 틀기는 turn_at에서 한 번.
 static func windup_tick(e: Enemy) -> void:
 	var a := e.attack
-	if a == null or a.state != EnemyAttack.State.WINDUP or e.data == null or not bool(e.get_meta(&"hell_turn_armed", false)):
+	if a == null or a.state != EnemyAttack.State.WINDUP or e.data == null:
 		return
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or not is_instance_valid(p):
 		return
-	for t in e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode):
+	var list := e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode)
+	if _once(e, &"hell_windup", strike_key(a)):  # 이 예고 처음 (이어치기 둘째 타·사격은 늦추지도 꺾지도 않아 세지 않는다)
+		var own := a.data != null and not a._chain_hit and not a.is_shoot()
+		for t in list:
+			if t.kind == EnemyTraitData.Kind.FEINT_LATE:
+				var hit := own and t.feint_kinds.has(int(a.data.kind))  # 그 꼴만 센다 (독립 검토: 다른 꼴이 차례를 먹지 않게)
+				a.late_hold = t.feint_hold if hit and want_feint(a, t, _count(e, &"hell_feint_n")) else 0.0
+			elif t.kind == EnemyTraitData.Kind.FEINT_TURN:
+				var line := own and t.turn_kinds.has(int(a.data.kind))
+				e.set_meta(&"hell_turn_armed", line and _count(e, &"hell_turn_n") % maxi(t.turn_every, 1) == 0)
+	if not bool(e.get_meta(&"hell_turn_armed", false)):
+		return
+	for t in list:
 		if t.kind != EnemyTraitData.Kind.FEINT_TURN or a.windup_ratio() < t.turn_at:
 			continue
 		e.set_meta(&"hell_turn_armed", false)
-		if t.turn_kinds.has(int(a.data.kind)) and not a.is_shoot():
-			var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
-			if ang != 0.0:
-				_turn(e, a, ang)
+		if a._evaded:  # 이미 대시로 빠져나갔다 — 따라가 꺾어도 칠 수 없는 줄을 보이지 않게
+			return
+		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
+		if ang != 0.0:
+			_turn(e, a, ang, p)
 		return
 
 
-static func _turn(e: Enemy, a: EnemyAttack, ang: float) -> void:
-	var dist := a.aim_origin.distance_to(a.target_point)
-	a.aim_dir = a.aim_dir.rotated(ang)
-	a.target_point = a.aim_origin + a.aim_dir * dist
-	var parent := e.get_parent()
-	if parent == null:
+static func _count(e: Enemy, meta: StringName) -> int:
+	var n: int = int(e.get_meta(meta, 0)) + 1
+	e.set_meta(meta, n)
+	return n
+
+
+## 걸어 들어간 출발점(예고 시작 때 몸 자리)을 축으로 줄·겨눈 점·함께 깐 표시를 돌린다. 빠질 길이 없어지면 되돌린다.
+static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> void:
+	var pivot := a.aim_origin - a.aim_dir * a.walkup_px
+	var marks: Array = []
+	var sp := e.get_parent() as EnemySpawner
+	if e.get_parent():
+		for c in e.get_parent().get_children():
+			var m := c as BossMark
+			if m and m.source == e and not m.struck:
+				marks.append(m)
+	_rotate(a, marks, pivot, ang)
+	if not marks.is_empty() and not BossMark.leaves_way(a, marks, p, sp):
+		_rotate(a, marks, pivot, -ang)  # 벽·가장자리·다른 예고 때문에 꺾인 줄과 띠 사이에 빠질 곳이 없음
 		return
-	for c in parent.get_children():  # 함께 깐 표시(줄 양옆 띠)도 같은 점을 축으로 돈다
-		var m := c as BossMark
-		if m and m.source == e:
-			m.global_position = a.aim_origin + (m.global_position - a.aim_origin).rotated(ang)
-			m.dir = m.dir.rotated(ang)
-			m.queue_redraw()
+	a._was_inside = a.contains(p.global_position)  # 꺾인 줄 기준으로 다시 (빠져나감 판정)
+	for m: BossMark in marks:
+		m._was_inside = m.contains(p.global_position)
 	e.queue_redraw()
+
+
+static func _rotate(a: EnemyAttack, marks: Array, pivot: Vector2, ang: float) -> void:
+	a.aim_dir = a.aim_dir.rotated(ang)
+	a.aim_origin = pivot + (a.aim_origin - pivot).rotated(ang)
+	a.target_point = pivot + (a.target_point - pivot).rotated(ang)
+	for m: BossMark in marks:
+		m.global_position = pivot + (m.global_position - pivot).rotated(ang)
+		m.dir = m.dir.rotated(ang)
+		m.queue_redraw()
 
 
 ## 지난 타격 시각 (age − 타격 뒤 흐른 시간: 둘 다 같은 틱에 늘어 한 타격 동안 그대로).
@@ -93,12 +116,12 @@ static func _escorts(e: Enemy) -> Array[Vector2]:
 		return out
 	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var o := n as Enemy
-		if o and o != e and not (o.data and o.data.is_boss):
+		if o and o != e and o.data and not o.data.is_boss and o.data.move_speed > 0.0:  # 걷는 부하만 (목책·불배 같은 서 있는 것 빼고)
 			out.append(o.global_position)
 	return out
 
 
-## n번째 다음 공격이 늦출 차례이고 꼴이 맞으면 (이어치기 둘째 타·사격은 EnemyAttack이 늦추지 않는다).
+## n번째 그 꼴 공격이 늦출 차례이면 (꼴이 다르면 거짓).
 static func want_feint(a: EnemyAttack, t: EnemyTraitData, n: int) -> bool:
 	return a.data != null and t.feint_kinds.has(int(a.data.kind)) and n % maxi(t.feint_every, 1) == 0
 
