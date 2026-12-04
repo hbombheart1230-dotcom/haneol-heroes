@@ -42,6 +42,12 @@ static func draw(e: Enemy) -> void:
 				var x := (k - 1) * r * 0.55
 				var top := -r * (1.7 + 0.25 * float((k + int(seed)) % 2))
 				Ink.stroke(e, Vector2(x, r * 0.5), Vector2(x, top), r * 0.42, wood)
+		&"noryang_burning_plank":  # 불붙은 널판 (노량 시마즈 막기): 붓 획 그림 둘 + 번진 불씨 둘 (빨강 아님 — 붉은 인주는 예고 전용)
+			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.35)
+			_brush(e, InkPaint.STREAK, Vector2(-r * 1.0, -r * 0.1), Vector2(r * 1.0, -r * 0.95), r * 0.55, wood)
+			_brush(e, InkPaint.STREAK, Vector2(r * 1.0, r * 0.35), Vector2(-r * 0.9, -r * 0.15), r * 0.5, wood)
+			_brush(e, InkPaint.WASH, Vector2(r * 0.15, -r * 1.05), Vector2(r * 0.6, -r * 1.05), r * 0.45, Color(1.0, 0.62, 0.25, 0.85))
+			_brush(e, InkPaint.WASH, Vector2(-r * 0.6, -r * 0.4), Vector2(-r * 0.25, -r * 0.4), r * 0.35, Color(1.0, 0.72, 0.35, 0.75))
 		&"archer":
 			Ink.blob(e, Vector2(0, -r * 0.3), r * 0.85, body, seed, 0.2, 1.1)
 			var bow := Vector2(0, -r * 0.4) + to_target * r * 0.9
@@ -127,3 +133,11 @@ static func _slam_mark(c: CanvasItem, at: Vector2, r: float, k: float) -> void:
 	var dot := r * (0.45 + 0.35 * k) * 2.5
 	InkPaint.stamp(c, InkPaint.DOT, at, 0.0, Vector2(dot, dot), Color(0.08, 0.07, 0.08, 0.55 + 0.4 * k))
 	InkPaint.ring(c, at, r * 1.25, Color(0.08, 0.07, 0.08, 0.8))
+
+
+## 붓 그림 한 장을 a→b로 늘여 그린다 (기본 도형 대신, 불붙은 널판).
+static func _brush(e: Enemy, tex: Texture2D, a: Vector2, b: Vector2, thick: float, c: Color) -> void:
+	var d := b - a
+	e.draw_set_transform(a, d.angle(), Vector2.ONE)
+	e.draw_texture_rect(tex, Rect2(0.0, -thick * 0.5, d.length(), thick), false, c)
+	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
