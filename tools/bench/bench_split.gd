@@ -25,6 +25,7 @@ var _steps := 0
 var _in := ""  # 지금 구간: "phys" | "proc" | "flush" | "render" | "rest"
 var _open: Array = []  # 지금 그리는 항목 [이름, 칸] (비면 그리는 중 아님)
 var _frame_draw: Dictionary = {}  # 이 프레임의 스크립트별 [us, 횟수]
+var last_frame_draw: Dictionary = {}  # 바로 앞 cut 프레임의 _frame_draw (끊긴 프레임 들여다보기용)
 var _by: Dictionary = {}  # 스크립트 → [몰릴 때 us, 횟수, 그 밖 us, 횟수]
 var _crowd_frames := 0
 var _calm_frames := 0
@@ -148,7 +149,8 @@ func cut(record: bool, t: float, ms: float, alive: int, died: int, spawned: int,
 			var total: Array = _by.get_or_add(key, [0, 0, 0, 0])
 			total[at] += _frame_draw[key][0]
 			total[at + 1] += _frame_draw[key][1]
-	_frame_draw.clear()
+	last_frame_draw = _frame_draw
+	_frame_draw = {}
 	_bucket.clear()
 	_steps = 0
 	_last = Time.get_ticks_usec()  # 줄을 만드는 시간은 어느 칸에도 넣지 않는다

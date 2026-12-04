@@ -10,6 +10,7 @@ const MAX_F := 60 * 40
 const CAST_F := 54
 const HIT_F := 30
 const STEP := 0.025
+const SPIKE_MS := 8.0
 
 var _split: BenchSplit
 var _main: Node
@@ -102,4 +103,11 @@ func _tick() -> void:
 		var b := _boss if is_instance_valid(_boss) else null
 		_ev.append("%d,%d,%d" % [b.phase_index if b else -1, int(b.phase_invuln > 0.0) if b else 0, sp.alive_count() if sp else 0])
 	_split.cut(rec, _t + 2.01, ms, sp.alive_count() if sp else 0, 0, 0, true)
+	if rec and ms > SPIKE_MS:  # 끊긴 프레임: 그 프레임에 그린 항목 상위 다섯
+		var items: Array = _split.last_frame_draw.keys()
+		items.sort_custom(func(a: String, b: String) -> bool: return _split.last_frame_draw[a][0] > _split.last_frame_draw[b][0])
+		var top := PackedStringArray()
+		for k: String in items.slice(0, 5):
+			top.append("%s=%.1f" % [k, _split.last_frame_draw[k][0] / 1000.0])
+		print("[spike] f=%d ms=%.1f %s" % [_ev.size(), ms, " ".join(top)])
 	_last = now

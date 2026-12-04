@@ -27,7 +27,7 @@ func _initialize() -> void:
 	var code := OS.execute(OS.get_executable_path(), cmd, out, true)
 	for o in out:
 		for line in String(o).split("\n"):
-			if line.begins_with("[bench]") or line.contains("SCRIPT ERROR"):
+			if line.begins_with("[bench]") or line.begins_with("[spike]") or line.contains("SCRIPT ERROR"):
 				print(line)
 	print("[spawn] exit %d" % code)
 	quit(code)
