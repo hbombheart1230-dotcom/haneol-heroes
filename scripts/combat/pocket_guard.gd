@@ -37,6 +37,8 @@ func field() -> ReachField:
 	if obstacles == null or not is_instance_valid(obstacles) or spawner == null:
 		return null
 	if _field == null or _version != obstacles.version or _area != spawner.walk_area:
+		if _try_edit():
+			return _field
 		var key := [obstacles.version, spawner.walk_area]
 		var ready := _task >= 0 and _task_key == key
 		_finish_task()
@@ -63,6 +65,8 @@ func prepare() -> void:
 	var key := [obstacles.version, spawner.walk_area]
 	if (_field != null and _version == key[0] and _area == key[1]) or (_task >= 0 and _task_key == key):
 		return
+	if _try_edit():
+		return
 	_finish_task()
 	_task_key = key
 	_box = [null]
@@ -73,6 +77,33 @@ func prepare() -> void:
 ## 일꾼 스레드에서: 칸 지도를 만들어 box[0]에 (자료는 모두 복사본, 씬 나무·물리 서버를 건드리지 않는다).
 static func _build_into(box: Array, circles: PackedVector3Array, area: PackedVector2Array, rect: Rect2, hero_r: float) -> void:
 	box[0] = ReachField.build(circles, area, rect, hero_r)
+
+
+## 걸을 곳은 그대로이고 막는 원만 빠졌으면(엄폐 기둥 깨짐) 지도를 그 둘레만 고친다 (ReachFieldEdit, 다시 만든 것과 같은 답). 고쳤으면 true.
+func _try_edit() -> bool:
+	if _field == null or _area != spawner.walk_area:
+		return false
+	var now := obstacles.circles
+	var old := _field._circles
+	if now.size() >= old.size():
+		return false
+	var removed := PackedVector3Array()
+	var j := 0
+	for x in old:
+		if j < now.size() and now[j].is_equal_approx(x):
+			j += 1
+		else:
+			removed.append(x)
+	if j != now.size():
+		return false
+	var g := _field
+	for c in removed:
+		g = ReachFieldEdit.without(g, c)
+		if g == null:
+			return false
+	_field = g
+	_version = obstacles.version
+	return true
 
 
 ## 돌던 만들기를 끝까지 기다린다 (결과는 _box에 남는다).
