@@ -39,6 +39,12 @@ extends Resource
 ## 장치 자리는 전장 좌표라 구역 그림이 바뀌면 걸을 곳 밖(난간·목책·연못)에 놓일 수 있다 → 구역마다 자리를 따로.
 @export var hazards: Array[StageHazardData] = []
 
+@export_group("가장자리·앞 가림")
+## 구역 그림의 큰 소품 앞 가림 (PropOccluders). 비면 없음 (무대 지도를 쓰는 구역은 무대 것).
+@export var occluder: PropOccluderData
+## 전장 끝 둑 (EdgeBank). 비면 무대 것 (StageTheme.edge_bank).
+@export var edge_bank: EdgeBankData
+
 @export_group("우두머리")
 ## 이 구역에서 우두머리가 나오는 자리를 정하는지 (끄면 영웅 둘레 아무 데나). 한산 대장선은 누각 계단 위.
 @export var has_boss_at: bool = false

@@ -32,6 +32,10 @@ extends Resource
 @export var walk_area: PackedVector2Array = PackedVector2Array()
 ## 흩뿌린 소품 중 막히는 것 (그림 파일 이름, 확장자 없이). 발밑에 원 충돌.
 @export var solid_props: PackedStringArray = PackedStringArray()
+## 큰 소품 앞 가림 (영웅이 뒤에 서면 소품이 덮는다, PropOccluders). 비면 없음.
+@export var occluder: PropOccluderData
+## 전장 끝 풀숲 둑 + 발치 그림자 (EdgeBank, 걷는 영역 테두리를 따라). 비면 없음.
+@export var edge_bank: EdgeBankData
 
 @export_group("부서지는 물건")
 ## 깨면 탕약(체력 회복)이 나오는 물건. 비우면 없음.

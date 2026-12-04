@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+blades = 0
+shadow_width = 60.0
+shadow_color = Color(0.1, 0.09, 0.08, 0.2)
+seed = 11
