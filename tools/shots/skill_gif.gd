@@ -137,7 +137,7 @@ func _ring(n: int) -> void:
 	for i in maxi(n - alive, 0):
 		var at := player.global_position + Vector2.from_angle(TAU * i / n) * 170.0
 		if OS.get_environment("HH_GIF_SPREAD") == "1":  # 앞쪽에 90px 간격으로 흩어 세움 (평타 갈래가 옆 적으로 튀는 게 보이게), 멈춰 둠
-			at = player.global_position + Vector2((i % 4 - 1.5) * 95.0, -330.0 - (i / 4) * 100.0)
+			at = player.global_position + Vector2((i % 4 - 1.5) * 95.0, -210.0 - (i / 4) * 95.0)
 		var e := spawner.spawn_at(d, at)
 		if e and OS.get_environment("HH_GIF_SPREAD") == "1":
 			e.set_physics_process(false)
