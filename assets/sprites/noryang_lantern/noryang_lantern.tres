@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SpriteSheetSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/sprite_sheet_set.gd" id="1_set"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_lantern/idle.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_lantern/run.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_lantern/attack.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_lantern/hit.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_lantern/down.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/noryang_lantern/death.png" id="t5"]
+
+[resource]
+script = ExtResource("1_set")
+frame_size = 160
+directions = 8
+anim_names = PackedStringArray("idle", "run", "attack", "hit", "down", "death")
+textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3"), ExtResource("t4"), ExtResource("t5")])
+frame_counts = PackedInt32Array(4, 8, 6, 3, 8, 6)
+fps = PackedFloat32Array(6.0, 8.0, 10.0, 12.0, 10.0, 10.0)
+loops = Array[bool]([true, true, false, false, false, false])
+strike_frames = PackedInt32Array(-1, -1, 3, -1, -1, -1)
+tips = Array[PackedVector2Array]([PackedVector2Array(), PackedVector2Array(), PackedVector2Array(9.8, -22.7, 8.4, -54.7, 26.5, -51.1, -11.0, -48.5, 20.6, -19.8, 29.0, -2.6, 15.0, -17.6, 37.3, -43.3, 45.9, -32.8, 19.2, -46.3, 16.2, -15.2, 23.0, 10.6, 15.3, -9.3, 43.3, -16.3, 35.9, -2.9, 37.2, -22.4, 20.4, 2.8, 1.4, 80.0, -27.8, 15.5, -23.5, 20.6, -21.8, 12.9, -18.2, 15.1, -27.0, 25.1, -25.3, 14.3, -12.8, -4.6, -12.4, -3.8, -25.5, -8.8, -15.0, -4.7, -17.6, 4.2, -28.0, -1.0, -15.0, -9.7, -40.7, -17.2, -46.8, -27.5, -20.9, -7.9, -19.7, -2.3, -21.3, -13.1, -15.3, -23.0, -43.3, -36.2, -35.9, -47.0, -37.2, -24.8, -20.4, -7.3, -1.4, -29.5, -26.5, -10.8, -24.8, -50.7, -7.5, -55.5, -33.5, -37.9, 17.5, -35.1, 27.9, -19.3), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()])

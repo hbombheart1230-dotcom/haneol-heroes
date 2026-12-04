@@ -41,3 +41,14 @@ func test_capsule_follows_a_slanted_shaft() -> void:
 	assert_bool(RigidWeapon.inside(Vector3(0.0, 1.0, 0.0), cap)).is_false()  # 10cm 옆 = 소매
 	assert_bool(RigidWeapon.inside(Vector3(0.0, 2.2, 0.2), cap)).is_false()  # 끝을 넘음
 	assert_bool(RigidWeapon.inside(Vector3(0.0, 1.0, 0.1), [[-1, -1, -1, 1, 1, 1]])).is_true()  # 상자는 그대로
+
+
+## 겨누는 것의 끝을 앞쪽으로: 부모·뼈가 어떻게 돌아 있어도 돌린 뒤의 겨눈 쪽이 want가 된다.
+func test_level_weapon_turns_the_aim_forward() -> void:
+	var parent := Basis(Vector3(1, 1, 0).normalized(), 0.7)
+	var bone := parent * Basis(Vector3(0, 1, 1).normalized(), -1.1)
+	var dir := Vector3(0.2, -0.9, 0.4).normalized()
+	var want := Vector3(1, 0, 0)
+	var q := LevelWeapon.local_rotation(parent, bone, dir, want)
+	var after := parent * Basis(q)
+	assert_vector(after * (bone.inverse() * dir)).is_equal_approx(want, Vector3.ONE * 0.001)
