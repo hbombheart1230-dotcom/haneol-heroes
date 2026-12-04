@@ -11,6 +11,7 @@ const Anims := preload("res://tools/bake/bake_anims.gd")
 ## 명령줄 인자 --only=<name>이면 그 하나만 굽는다.
 var _vp: SubViewport
 var _pivot: Node3D
+var _shield: Node3D  # 방패병 방패 (ShieldProp, 몸 앞에 똑바로)
 ## "style": "ink"이면 3D 렌더를 수묵 후처리 셰이더로 한 번 더 그린 화면 (없으면 null).
 var _post: SubViewport
 var _skel: Skeleton3D
@@ -110,6 +111,11 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
 		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
 			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	_shield = null
+	if job.has("shield"):
+		_shield = ShieldProp.make(job["shield"])
+		world.add_child(_shield)
+		model.visible = not job["shield"].get("hide_model", false)  # 방패만 찍기 (세워 두는 방패)
 	if job.has("prop"):  # 뼈에 붙이는 소품 (북)
 		BoneProp.apply(model, job["prop"])
 	if job.has("recolor"):
@@ -184,6 +190,8 @@ func _make_post(job: Dictionary) -> SubViewport:
 
 func _bake(job: Dictionary) -> void:
 	var ap := _setup(job)
+	if _shield:  # 방패 자리는 뼈의 세계 좌표가 필요: 장면에 든 뒤부터
+		await process_frame
 	var FRAME: int = int(job["frame"])
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
@@ -217,6 +225,8 @@ func _bake(job: Dictionary) -> void:
 				_lock_root(job)
 				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
 					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
+				if _shield:
+					ShieldProp.place(_shield, _skel, job["shield"], String(anim.get("shield", "hold")), float(f) / maxi(frames - 1, 1), _face)
 				await RenderingServer.frame_post_draw
 				await RenderingServer.frame_post_draw
 				if _post:

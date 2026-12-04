@@ -1,0 +1,32 @@
+{
+  "name": "silla_wood_shield_kk",
+  "model": "res://assets/models/meshy/jurchen_soldier/animated.glb",
+  "ortho_size": 1.7,
+  "frame": 192,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 1,
+      "fps": 6.0,
+      "loop": true
+    }
+  ],
+  "shield": {
+    "scene": "res://assets/models/kaykit/Knight.glb",
+    "node": "Rectangle_Shield",
+    "color": "#8c5f36",
+    "height": 1.2,
+    "forward": 0.0,
+    "bone": "Spine",
+    "hide_model": true
+  }
+}
