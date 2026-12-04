@@ -10,6 +10,8 @@ const GROUP := &"obstacle"
 var circles: PackedVector3Array = PackedVector3Array()
 ## build마다 하나씩 (PocketGuard가 칸 지도를 다시 만들 때를 안다).
 var version: int = 0
+## 원을 다시 지은 뒤 (PocketGuard가 칸 지도를 일꾼 스레드에서 미리 만든다).
+signal rebuilt
 
 
 func build(list: PackedVector3Array) -> void:
@@ -18,6 +20,7 @@ func build(list: PackedVector3Array) -> void:
 		c.queue_free()
 	circles = list
 	version += 1
+	rebuilt.emit()
 	for c in list:
 		var body := StaticBody2D.new()
 		body.collision_layer = LAYER
