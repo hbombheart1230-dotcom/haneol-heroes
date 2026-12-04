@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 비려·여진 졸병도 왜군처럼 날아감·죽음 동작이 있고, 1장 졸병은 쓰러지는 자세를 남긴다 (EnemyData.death_hold).
+## 비려·여진 졸병도 왜군처럼 날아감·죽음 동작이 있다. 1장 졸병은 처치 때 그대로 날아간다 (death_hold 없음).
 
 const LIGHT := ["biryeo_soldier", "biryeo_archer", "jurchen_soldier", "jurchen_archer"]
 const OTHERS := ["biryeo_heavy", "jurchen_heavy", "biryeo_elite", "jurchen_elite"]
@@ -24,11 +24,19 @@ func test_every_clip_has_a_texture_of_its_size() -> void:
 		for i in s.anim_names.size():
 			var why := "%s %s" % [id, s.anim_names[i]]
 			assert_object(s.textures[i]).override_failure_message(why).is_not_null()
-			assert_int(s.textures[i].get_width()).override_failure_message(why).is_equal(s.frame_size * s.frame_counts[i])
-			assert_int(s.textures[i].get_height()).override_failure_message(why).is_equal(s.frame_size * s.directions)
+			assert_int(s.textures[i].get_width()).override_failure_message(why).is_equal(s.cell_size(i) * s.frame_counts[i])
+			assert_int(s.textures[i].get_height()).override_failure_message(why).is_equal(s.cell_size(i) * s.directions)
 
 
-func test_first_chapter_grunts_keep_the_fallen_pose() -> void:
+func test_first_chapter_grunts_still_fly_when_killed() -> void:  # 사용자: 처치 때 날아가는 맛 유지
 	for id in GRUNTS:
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
-		assert_float(d.death_hold).override_failure_message(id).is_equal(0.6)
+		assert_float(d.death_hold).override_failure_message(id).is_less_equal(0.0)
+		assert_object(d.boss_feel).override_failure_message(id).is_null()
+
+
+func test_wide_cells_keep_their_size_per_clip() -> void:
+	for id in LIGHT + OTHERS:
+		var s := _sheet(id)
+		for i in s.anim_names.size():
+			assert_int(s.cell_size(i)).override_failure_message("%s %s" % [id, s.anim_names[i]]).is_greater_equal(s.frame_size)

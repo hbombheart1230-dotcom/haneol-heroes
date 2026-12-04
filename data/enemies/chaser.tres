@@ -18,7 +18,6 @@ recovery = 0.3
 
 [resource]
 script = ExtResource("1_enemy")
-death_hold = 0.6
 id = &"chaser"
 display_name = "거란 망령 졸병"
 stagger_time = 0.3

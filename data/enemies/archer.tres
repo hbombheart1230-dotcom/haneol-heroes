@@ -21,7 +21,6 @@ projectile_radius = 14.0
 
 [resource]
 script = ExtResource("1_enemy")
-death_hold = 0.6
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge")])
 id = &"archer"
 display_name = "거란 망령 궁수"
