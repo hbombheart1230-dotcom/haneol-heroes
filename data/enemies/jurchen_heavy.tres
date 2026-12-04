@@ -20,6 +20,7 @@ recovery = 0.6
 
 [resource]
 script = ExtResource("1_enemy")
+death_hold = 0.6
 id = &"jurchen_heavy"
 display_name = "여진 망령 장사"
 max_hp = 140
