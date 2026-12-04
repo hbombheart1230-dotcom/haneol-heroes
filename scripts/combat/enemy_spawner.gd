@@ -35,6 +35,8 @@ var walk_area: PackedVector2Array = PackedVector2Array()
 var boss_spawned_once: bool = false
 ## 우두머리가 나올 자리 (INF면 영웅 둘레 아무 데나). 구역 건너뛰기(ZoneHop)가 마지막 배에서 정한다.
 var boss_point: Vector2 = Vector2.INF
+## 지금 구역의 얼음 바닥 (ZoneData.ice, ZoneHop이 넣는다): 여기서 나온 적이 미끄러진다. null = 얼음 없음.
+var ice: IceFloorData
 ## 정예와 등장 시각(초, 오름차순). 시각마다 한 마리.
 @export var elite_data: EnemyData
 @export var elite_times: PackedFloat32Array = PackedFloat32Array()
@@ -84,9 +86,13 @@ var view_margin: float = -1.0
 var data_scaler: Callable
 ## 중간 우두머리 성질 (어려움 이상, 난이도 틀이 넣는다). null이면 보통 그대로.
 var mid_traits: MidBossTraits
+## 전장 성질 (StageTheme.grunt_traits): 나오는 적마다 for_ids에 든 것만 붙인다 (ReadMoves.for_id).
+var stage_traits: Array[EnemyTraitData] = []
 ## 판의 난이도 단계 (StageApply가 넣는다): 나오는 적에게 넘겨 성질을 가른다. 0 = 보통.
 ## 고른 난이도 (0 보통·1 어려움·2 지옥): 지옥 전용 성질만 본다 (EnemyTraitData.hell_only).
 var difficulty_mode: int = 0
+## 판 씨앗 (BossDraw.seed_of, StageApply가 넣는다): 중간 우두머리 뽑기 묶음(boss_feel.draw_pool)도 우두머리처럼 판마다 고정.
+var draw_seed: int = 0
 var difficulty_level: int = 0:
 	set(v):
 		difficulty_level = v
@@ -157,6 +163,8 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null) -> Enemy:
 	var ed := d if d else elite_data
 	var traits: Array[MidBossTraitData] = []  # 어려움 이상: 중간 우두머리 성질 (MidBossTraits, 보통은 없음)
 	if ed and ed.boss_feel:  # 중간 보스: 변종 없이, 박자·연출 (BossStaging)
+		if ed.boss_feel.draw_pool and not ed.is_boss:  # 어려움부터 뽑기 기술 (보통은 그대로, 명량 중간 셋 — myeongnyang_mid_moves.md §3)
+			ed = BossDraw.apply(ed, draw_seed ^ hash(String(ed.id)), -1, difficulty_level, difficulty_mode)
 		if mid_traits:
 			traits = mid_traits.pick_for(ed)
 		var m := spawn_at(MidBossTraits.apply(ed, traits), at)
@@ -191,6 +199,7 @@ func spawn_at(d: EnemyData, at: Vector2, configure: Callable = Callable(), extra
 	e.difficulty_level = difficulty_level
 	e.difficulty_mode = difficulty_mode
 	e.wave_number = waves.index + 1 if waves else 0
+	e.stage_traits = ReadMoves.for_id(stage_traits, d.id)
 	var p := pick_spawn_position(target.global_position) if at == Vector2.INF else at
 	p = bounded(p)
 	e.position = p - global_position

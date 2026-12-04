@@ -21,6 +21,7 @@ func after_test() -> void:
 	GameSettings.lesson_skip_wins = PackedStringArray()
 	GameSettings.replay_start = false
 	GameSettings.hero_clears = {}
+	GameSettings.hero_cleared = {}
 	GameSettings.save_settings(GameSettings.test_path())  # 파일에 남은 진 표시가 다음 시험 main.tscn에 읽히지 않게
 	GameSettings.hero_stages = {}
 
@@ -103,6 +104,7 @@ func _main() -> Node:
 	GameSettings.stage_picked = false
 	GameSettings.hero_stages = {}
 	GameSettings.hero_clears = {}
+	GameSettings.hero_cleared = {}  # 앞 시험이 남긴 깬 전장이면 2장(명량)부터 시작한다
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(auto_free(main))

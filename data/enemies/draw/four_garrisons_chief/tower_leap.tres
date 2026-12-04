@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+; 4군 6진 어려움+ 뽑기: 망루에서 뛰어내리기 — 멀리 선 영웅에게만 (min_range 320), 긴 예고 1.4 = 큰 틈. 뛰는 몸(leap)은 0.4.6 칸이라 합친 뒤.
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 1.4
+radius = 150.0
+bypass_cap = true
+damage = 25
+cooldown = 3.4
+recovery = 0.6
+min_range = 320.0
+strike_sfx = &"e_heavy"
+draw_name = "망루에서 뛰어내리기"
+draw_tags = PackedStringArray("heavy")

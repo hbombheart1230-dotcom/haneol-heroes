@@ -39,6 +39,10 @@ extends Resource
 ## 장치 자리는 전장 좌표라 구역 그림이 바뀌면 걸을 곳 밖(난간·목책·연못)에 놓일 수 있다 → 구역마다 자리를 따로.
 @export var hazards: Array[StageHazardData] = []
 
+@export_group("바닥")
+## 얼음 바닥 (IceFloorData): 이 구역에서 적만 미끄러진다. 비면 얼음 없음.
+## ⚠ 그림은 아직 — 요동 구역 1 바닥이 모래 그림이라 얼음 바닥 그림(background_path)이 따로 필요하다.
+@export var ice: IceFloorData
 @export_group("가장자리·앞 가림")
 ## 구역 그림의 큰 소품 앞 가림 (PropOccluders). 비면 없음 (무대 지도를 쓰는 구역은 무대 것).
 @export var occluder: PropOccluderData

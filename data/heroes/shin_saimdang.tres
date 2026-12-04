@@ -83,6 +83,7 @@ melee_hit_sfx = &"w_brush"
 heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
+counter_tags = PackedStringArray("auto", "attach", "summon")
 growth = true
 sfx = &"magic"
 icon = ExtResource("i_critters")
@@ -117,6 +118,7 @@ cast_lead = -1.0
 
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
+counter_tags = PackedStringArray("line", "linger")
 growth = true
 sfx = &"magic"
 icon = ExtResource("i_ink_bleed")
@@ -135,6 +137,7 @@ cast_lead = 0.06
 
 [sub_resource type="Resource" id="Skill_charge"]
 script = ExtResource("s2")
+counter_tags = PackedStringArray("big")
 growth = true
 sfx = &"magic"
 icon = ExtResource("i_canvas")
@@ -166,6 +169,7 @@ final_sfx = Array[StringName]([&"gugak_buk", &"gugak_jing"])
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("s3")
+counter_tags = PackedStringArray("linger", "big")
 growth = true
 icon = ExtResource("i_plum")
 id = &"plum"

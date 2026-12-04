@@ -101,6 +101,7 @@ cast_lead = 0.1
 
 [sub_resource type="Resource" id="Skill_trail"]
 script = ExtResource("5_trail")
+counter_tags = PackedStringArray("line", "linger", "gather")
 growth = true
 icon = ExtResource("i_thunder_trail")
 id = &"thunder_trail"
@@ -140,6 +141,7 @@ cast_lead = 0.06
 
 [sub_resource type="Resource" id="Skill_bolt"]
 script = ExtResource("6_bolt")
+counter_tags = PackedStringArray("auto", "big")
 growth = true
 icon = ExtResource("i_lightning")
 id = &"lightning"
@@ -165,6 +167,7 @@ cast_lead = 0.12
 
 [sub_resource type="Resource" id="Skill_conq"]
 script = ExtResource("7_conq")
+counter_tags = PackedStringArray("linger", "big")
 growth = true
 launch_px = 120.0
 icon = ExtResource("i_conqueror")

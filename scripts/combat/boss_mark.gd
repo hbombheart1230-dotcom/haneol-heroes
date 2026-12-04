@@ -47,7 +47,16 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		spots.append(mid + side)
 		spots.append(mid - side)
 	elif d.place == BossMarkData.Place.ACROSS:
-		spots.append(at)
+		spots.append(at - aim * d.across_offset)  # 접기: 접힌 선(띠 가운데)을 영웅보다 보스 쪽에
+	elif d.place == BossMarkData.Place.STUCK:
+		spots = StuckBlade.arm(e, a._windup_total)  # 실제 예고 길이 (난이도·처음 쓰기 덤 포함)
+	elif d.place == BossMarkData.Place.PATH:  # 영웅이 방금 친 줄을 따라 (MidAnswers가 적에 넘겨 둔 줄)
+		var ln: Array = e.get_meta(MidAnswers.LINE, [])
+		if ln.size() >= 2:
+			along = true
+			aim = ((ln[1] as Vector2) - (ln[0] as Vector2)).normalized()
+			blen = (ln[0] as Vector2).distance_to(ln[1]) + d.path_pad * 2.0
+			spots.append(((ln[0] as Vector2) + (ln[1] as Vector2)) * 0.5)
 	else:
 		for i in d.count:  # 예고 자리 둘레에 고르게 (보스 쪽 반대부터 비껴서: 첫 자리가 보스와 영웅 사이를 막지 않게)
 			spots.append(at + Vector2.from_angle(aim.angle() + TAU * (i + 0.5) / maxi(d.count, 1)) * d.spread)
@@ -210,6 +219,8 @@ func _check_escape() -> void:
 
 func _strike() -> void:
 	struck = true
+	if data.linger > 0.0 and data.shape == BossMarkData.Shape.BAND and get_parent():  # 돌아선 물살: 띠 자리에 남는다
+		TideLinger.spawn(get_parent(), self)
 	if data.vfx:
 		Feedback.vfx_burst(data.vfx, global_position, dir)
 	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
@@ -224,6 +235,8 @@ func _strike() -> void:
 		player.register_evade(big)
 		return
 	hit = player.apply_hit(damage, &"mark")
+	if hit and data.pull_to_line > 0.0:  # 그림 폭 접기 (맞았을 때만 — 막기·무적이면 끌지 않음, 제어 규칙) (묵포도도 다람쥐): 띠 안 영웅을 가운데 접힌 선으로
+		BossFold.pull(self)
 
 
 func _draw() -> void:

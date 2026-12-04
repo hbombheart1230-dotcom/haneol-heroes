@@ -25,6 +25,8 @@ extends StageHazardData
 @export var ember_radius: float = 110.0
 @export_group("그림·소리")
 @export var dry_color: Color = Color(0.78, 0.62, 0.3, 0.85)
+## 켜면 마른 칸을 풀잎 대신 재 부스러기와 드문 불씨로 그린다 (풀이 없는 갑판: 노량 불붙은 배 조각). dry_color가 재 색.
+@export var dry_embers: bool = false
 @export var ash_color: Color = Color(0.12, 0.1, 0.09, 0.45)
 @export var flame_color: Color = Color(1.0, 0.55, 0.15, 0.9)
 @export var flame_core: Color = Color(1.0, 0.9, 0.55, 0.95)

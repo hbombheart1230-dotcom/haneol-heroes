@@ -1,0 +1,201 @@
+[gd_resource type="Resource" script_class="StageTheme" format=3]
+
+; 0.5 노량 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래·갯벌 진흙 장판이 오면 바꾼다. 밤+주황 가독성 처방(옅은 푸른 색판)은 아직.
+; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 2 (DifficultyCurve tier).
+[ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
+[ext_resource type="Resource" path="res://data/formations/noryang_gunner_line.tres" id="f_gunner_line"]
+[ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
+[ext_resource type="Resource" path="res://data/formations/noryang_gunner_line_w1.tres" id="f_w1"]
+[ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
+[ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+[ext_resource type="Resource" path="res://data/stages/hazards/noryang_fire_1.tres" id="hz_1"]
+[ext_resource type="Resource" path="res://data/stages/hazards/noryang_fire_2.tres" id="hz_2"]
+[ext_resource type="Resource" path="res://data/stages/hazards/noryang_fire_3.tres" id="hz_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/v05/noryang_1598/verse.ogg" id="2_music"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="e_waegun_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_waegun_heavy"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_captain.tres" id="e_waegun_captain"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_shimazu.tres" id="e_shimazu"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_ashigaru.tres" id="e_ashigaru"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_assassin.tres" id="e_assassin"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_gunner.tres" id="e_gunner"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_ironclad.tres" id="e_ironclad"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_ninja.tres" id="e_ninja"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_lantern.tres" id="e_lantern"]
+[ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
+[ext_resource type="Resource" path="res://data/songs/v05_noryang_1598.tres" id="song"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
+[ext_resource type="Texture2D" path="res://assets/props/noryang/rope_coil.png" id="n_rope_coil"]
+[ext_resource type="Texture2D" path="res://assets/props/noryang/jar.png" id="n_jar"]
+[ext_resource type="Texture2D" path="res://assets/props/noryang/crate.png" id="n_crate"]
+[ext_resource type="Texture2D" path="res://assets/props/noryang/drum.png" id="n_drum"]
+[ext_resource type="Texture2D" path="res://assets/props/hansan/geobukseon.png" id="p_geobukseon"]
+
+[ext_resource type="Resource" path="res://data/stages/looks/noryang_night.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/noryang_night.tres" id="look_seki"]
+[ext_resource type="Resource" path="res://data/stages/looks/noryang_night.tres" id="look_atak"]
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
+[ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
+[ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
+[ext_resource type="Resource" path="res://data/stages/zones/noryang_1598_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/stages/noryang_clarity.tres" id="clarity"]
+[ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/noryang_1598.tres" id="bank"]
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier")])
+first_count = 8
+max_alive = 8
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_w1")])
+formation_after = PackedInt32Array(999)
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier")])
+first_count = 10
+max_alive = 10
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(8, 26)
+
+[sub_resource type="Resource" id="Wave_3"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_assassin")])
+first_count = 6
+max_alive = 8
+elite_last = true
+elite_when_left = 2
+elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_ironclad"), ExtResource("e_ninja"), ExtResource("e_lantern")])
+
+[sub_resource type="Resource" id="Wave_4"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_captain")])
+first_count = 14
+max_alive = 14
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line"), ExtResource("f_gunner_line"), ExtResource("f_gunner_line")])
+formation_after = PackedInt32Array(8, 26, 44)
+
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+smarts_formation_after = PackedInt32Array(20)
+smarts_formation_from = PackedInt32Array(2)
+[sub_resource type="Resource" id="Wave_5"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy")])
+first_count = 14
+max_alive = 14
+elite_last = false
+
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+smarts_formation_after = PackedInt32Array(12)
+smarts_formation_from = PackedInt32Array(2)
+[sub_resource type="Resource" id="Wave_6"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_captain")])
+first_count = 14
+max_alive = 14
+elite_last = false
+
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_gunner_line")])
+smarts_formation_after = PackedInt32Array(12)
+smarts_formation_from = PackedInt32Array(2)
+[sub_resource type="Resource" id="Waves"]
+script = ExtResource("w_set")
+waves = Array[ExtResource("w_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5"), SubResource("Wave_6")])
+max_alive = 14
+next_when_left = 2
+refill_each = true
+melee_count_mult = 1.5
+alive_cap_add = 8
+spawn_stagger = 0.06
+xp_mult = 1.3
+call_formation = ExtResource("f_gunner_line")
+call_label = "철포대, 쏴라!"
+
+[sub_resource type="Resource" id="Zone_own"]
+script = ExtResource("z_script")
+title = "불타는 판옥선"
+waves = 2
+wash = Color(0.2, 0.34, 0.62, 0.14)
+entry = Vector2(-1, 870)
+prompt = "갯벌로 내닫기"
+exits = PackedVector2Array(17, -1180)
+
+[sub_resource type="Resource" id="Zone_enemy"]
+script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
+title = "갯벌"
+waves = 2
+wash = Color(0.2, 0.34, 0.62, 0.12)
+walk_area = PackedVector2Array(-248, -1510, 303, -1510, 414, -1180, 524, -915, 700, -607, 744, -166, 855, 143, 899, 474, 766, 804, 590, 1025, -27, 1113, -557, 1025, -799, 804, -865, 474, -998, 143, -887, -166, -843, -430, -733, -651, -623, -959, -402, -1268)
+entry = Vector2(-1, 981)
+prompt = "좌초한 대장선으로 내닫기"
+background_path = "res://assets/backgrounds/noryang_mudflat.png"
+props = false
+look = ExtResource("look_seki")
+exits = PackedVector2Array(17, -1554)
+
+[sub_resource type="Resource" id="Zone_flag"]
+script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
+title = "좌초 대장선"
+waves = 2
+wash = Color(0.22, 0.32, 0.6, 0.14)
+walk_area = PackedVector2Array(-623, -871, -160, -871, -160, -1047, 303, -1047, 303, -871, 700, -739, 855, -474, 921, -77, 855, 363, 744, 628, 546, 782, 281, 804, 17, 892, 17, 1400, -270, 1400, -248, 892, -468, 804, -755, 782, -909, 540, -932, 143, -887, -254, -799, -562)
+entry = Vector2(-127, 1333)
+background_path = "res://assets/backgrounds/noryang_stranded_flagship.png"
+props = false
+look = ExtResource("look_atak")
+has_boss_at = true
+boss_at = Vector2(78, -1114)
+
+[resource]
+script = ExtResource("1_theme")
+zone_hop = ExtResource("hop_feel")
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
+id = &"noryang_1598"
+enemy_clarity = ExtResource("clarity")
+year_label = "1598년"
+title = "노량"
+; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 밤바다에서 왜군을 끝까지 막은 노량 해전
+subtitle = "밤바다에 마지막 불씨가 일었다"
+victory_line = "새벽 바다가 잠잠해졌다"
+music = ExtResource("2_music")
+hero_hint = "순신"
+breakable = ExtResource("b_hansan_1592")
+song = ExtResource("song")
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_gunner"), ExtResource("e_waegun_heavy")])
+spawn_weights = PackedFloat32Array(6, 2, 1)
+unlock_times = PackedFloat32Array(0, 10, 20)
+elite = ExtResource("e_ironclad")
+boss = ExtResource("e_shimazu")
+card_art = ExtResource("p_geobukseon")
+floor_base = Color(0.490, 0.459, 0.429, 1)
+floor_stain = Color(0.25, 0.18, 0.12, 1)
+vignette = 0.4
+look = ExtResource("look")
+camera_zoom = 1.09
+waves = SubResource("Waves")
+boss_contrast_color = Color(1, 0.82, 0.4, 1)
+zones = Array[ExtResource("z_script")]([SubResource("Zone_own"), SubResource("Zone_enemy"), SubResource("Zone_flag")])
+grass_per_mpx = 0.0
+grass_color = Color(0.2, 0.16, 0.12, 0.0)
+rock_per_mpx = 0.0
+rock_color = Color(0.3, 0.26, 0.22, 0.5)
+clear_radius = 260.0
+seed = 6559
+prop_textures = Array[Texture2D]([ExtResource("n_rope_coil"), ExtResource("n_jar"), ExtResource("n_crate"), ExtResource("n_drum")])
+picture_props_per_mpx = 1.4
+prop_scale_min = 0.45
+prop_scale_max = 0.65
+background_path = "res://assets/backgrounds/noryang_burning_deck.png"
+background_rect = Rect2(-1130, -1841, 2258, 3386)
+prop_inset = 300.0
+walk_area = PackedVector2Array(-623, -1136, 590, -1136, 700, -915, 810, -695, 921, -298, 987, 143, 987, 540, 855, 892, 414, 1003, -380, 1003, -843, 870, -954, 540, -976, 143, -932, -298, -865, -695, -777, -959)
+map_blockers = PackedVector3Array()
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
+solid_props = PackedStringArray("jar", "crate", "drum")
+step_fx = ExtResource("step_fx")

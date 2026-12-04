@@ -181,7 +181,7 @@ func _draw_stage_title() -> void:
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y - 46), stage.year_label, 30, Color(UiStyle.PAPER, a), size.x)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y + 30), stage.title, 84, Color(UiStyle.GOLD, a), size.x)
 	UiStyle.gold_rule(self, Vector2(size.x * 0.5, y + 50), size.x * 0.22, a)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 82), stage.subtitle, 22, Color(UiStyle.PAPER, 0.9 * a), size.x,
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 82), stage.entry_line(player.hero.display_name if player and player.hero else ""), 22, Color(UiStyle.PAPER, 0.9 * a), size.x,
 		Color(0, 0, 0, 0.6 * a), 4)
 
 

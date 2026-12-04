@@ -5,8 +5,11 @@ extends Resource
 
 enum Shape { CIRCLE, BAND }
 ## 표시를 놓는 법: AROUND = 예고 자리 둘레 고리에 count개 (첫 각도는 씨앗), ACROSS = 예고 자리를 지나 보스→영웅에 가로인 띠,
+## PATH = 영웅이 방금 친 줄 기술의 줄을 따라 띠 하나 (HeroLine, 노량 그림자 닌자 — 줄이 없으면 아무 표시도 없다).
+## 길이 = 줄 길이 + 앞뒤 path_pad, 폭 band_width.
+## STUCK = 그 적이 꽂아 둔 칼 자리마다 (StuckBlade, 명량 쌍칼 무사 — 꽂힌 게 없으면 아무 표시도 없다).
 ## FLANKS = 줄 공격(돌진·찌르기) 양옆에 줄과 나란한 띠 둘 (빠질 길 막기, 사용자 결정 2026-12-01): 남은 길은 줄을 따라 앞뒤·몸 뚫기.
-enum Place { AROUND, ACROSS, FLANKS }
+enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 
 @export var shape: Shape = Shape.CIRCLE
 @export var place: Place = Place.AROUND
@@ -30,3 +33,19 @@ enum Place { AROUND, ACROSS, FLANKS }
 @export var flank_gap: float = 0.0
 ## 주 공격이 친 뒤 이만큼(초) 늦게 터진다 (0 = 같이). 빠질 길 막기는 0.15: 주 공격을 내닫기 무적으로 넘긴 뒤 옆 띠에 내려앉으면 맞는다.
 @export var strike_delay: float = 0.0
+## PATH: 줄 앞뒤로 더 늘이는 길이(px).
+@export var path_pad: float = 80.0
+@export_group("남는 물살 (TideLinger, 명량 3국면)")
+## 0보다 크면 띠(BAND)가 터진 뒤 이만큼(초) 물살로 남는다. 영웅에게는 더 피해가 없다 (붓 물결 그림, 붉지 않음).
+@export var linger: float = 0.0
+## 남은 물살에 표시를 놓은 우두머리가 들어오면 이만큼(초) 휘청 (한 번, 그 뒤 물살은 사라짐). "물살이 돌아섰다".
+@export var owner_reel: float = 0.0
+## 남은 물살 그림 색 (물빛, 붉은색 금지 — 붉은 인주는 예고 전용).
+@export var linger_color: Color = Color(0.42, 0.62, 0.72, 0.42)
+@export_group("그림 폭 접기 (BossFold, 묵포도도)")
+## 0보다 크면 띠(BAND)가 칠 때 띠 안 영웅을 띠 가운데 선 쪽으로 이만큼(px)까지 끌어온다 (제어: 버팀 CcGuard 규칙 그대로, 내닫기 중이면 회피).
+@export var pull_to_line: float = 0.0
+## 끌려가는 시간(초).
+@export var fold_time: float = 0.2
+## ACROSS 띠의 가운데(접힌 선)를 예고 자리(영웅)에서 보스 쪽으로 이만큼(px) 옮긴다 (0이면 영웅 자리). 접기는 영웅이 띠 바깥쪽에 걸리게 해 선으로 끌려오게.
+@export var across_offset: float = 0.0

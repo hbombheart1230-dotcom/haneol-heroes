@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/main.gd" id="0_main"]
 [ext_resource type="Resource" path="res://data/audio/sfx_bank.tres" id="39_bank"]
@@ -27,6 +27,14 @@
 [ext_resource type="Resource" path="res://data/stages/gyeongbokgung_1433.tres" id="42_st2"]
 [ext_resource type="Resource" path="res://data/stages/chochungdo.tres" id="43_st3"]
 [ext_resource type="Resource" path="res://data/stages/hansan_1592.tres" id="44_st4"]
+[ext_resource type="Resource" path="res://data/stages/myeongnyang_1597.tres" id="st_v05_1"]
+[ext_resource type="Resource" path="res://data/stages/noryang_1598.tres" id="st_v05_2"]
+[ext_resource type="Resource" path="res://data/stages/yodong_402.tres" id="st_v05_3"]
+[ext_resource type="Resource" path="res://data/stages/silla_relief_400.tres" id="st_v05_4"]
+[ext_resource type="Resource" path="res://data/stages/tsushima_1419.tres" id="st_v05_5"]
+[ext_resource type="Resource" path="res://data/stages/four_garrisons_1443.tres" id="st_v05_6"]
+[ext_resource type="Resource" path="res://data/stages/chochungdo2_garden.tres" id="st_v05_7"]
+[ext_resource type="Resource" path="res://data/stages/mukpodo_garden.tres" id="st_v05_8"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="45_stage_theme"]
 [ext_resource type="Resource" path="res://data/heroes/sejong.tres" id="37_sejong"]
 [ext_resource type="Resource" path="res://data/heroes/shin_saimdang.tres" id="38_saimdang"]
@@ -76,7 +84,7 @@ heroes = Array[ExtResource("35_herodata")]([ExtResource("12_hero"), ExtResource(
 hero_select = NodePath("HUD/HeroSelect")
 stage_select = NodePath("HUD/StageSelect")
 title_screen = NodePath("HUD/TitleScreen")
-stages = Array[ExtResource("45_stage_theme")]([ExtResource("41_st1"), ExtResource("42_st2"), ExtResource("43_st3"), ExtResource("44_st4")])
+stages = Array[ExtResource("45_stage_theme")]([ExtResource("41_st1"), ExtResource("42_st2"), ExtResource("43_st3"), ExtResource("44_st4"), ExtResource("st_v05_1"), ExtResource("st_v05_2"), ExtResource("st_v05_3"), ExtResource("st_v05_4"), ExtResource("st_v05_5"), ExtResource("st_v05_6"), ExtResource("st_v05_7"), ExtResource("st_v05_8")])
 breakables = NodePath("Breakables")
 story_intro = NodePath("HUD/StoryIntro")
 settings = NodePath("HUD/SettingsScreen")

@@ -7,7 +7,17 @@ extends Resource
 ## 시작 문구 윗줄 (예: "395년") / 아랫줄 (예: "만주 벌판").
 @export var year_label: String = ""
 @export var title: String = ""
-@export_multiline var subtitle: String = ""
+@export_multiline var subtitle: String = ""  # 들어갈 때 한 줄 (시작 띠·전장 패)
+## 이겼을 때 한 줄 (결과 화면, 비면 안 그린다).
+@export var victory_line: String = ""
+## subtitle 속 이 자리는 싸우는 영웅 이름 + 을/를로 바뀐다 (원정이면 원정 간 영웅).
+const HERO_SLOT := "{hero_reul}"
+
+
+## 화면에 쓸 들어갈 때 줄. 영웅 이름이 없으면 "영웅을".
+func entry_line(hero_name: String) -> String:
+	var n := hero_name if hero_name != "" else "영웅"
+	return subtitle.replace(HERO_SLOT, n + Josa.reul(n))
 ## 무대 노래 (구간 넘나들기: 1절 평소 → 후렴 보스 → 후주 승리, 전주는 메뉴·이야기). 있으면 아래 곡들 대신 쓴다.
 @export var song: StageSong
 ## 무대 배경 음악 (반복). song이 없을 때만.
@@ -52,10 +62,18 @@ extends Resource
 @export var unlock_times: PackedFloat32Array = PackedFloat32Array()
 @export var elite: EnemyData
 @export var boss: EnemyData
+## 이 전장에서만 졸병에 더 붙이는 성질 (EnemyTraitData.for_ids로 적을 고름): 1장 졸병을 빌려 쓰는 전장의 물결 3 정예 수 (뒤잡기·장치 피하기 등).
+@export var grunt_traits: Array[EnemyTraitData] = []
 ## 고르기 화면 카드 그림 (없으면 첫 소품).
 @export var card_art: Texture2D
 ## 이 무대의 주인공 (고르기 화면 표시용).
 @export var hero_hint: String = ""
+
+## 어두운 바닥 전장: 망령 효과를 약하게·적 색을 맑게 (비우면 그대로).
+@export var enemy_clarity: EnemyClarity
+## 예고가 바닥에 묻히는 전장: 근접 예고 채움 진하기·원거리 조준 획 굵기 배율 (1 = 그대로).
+@export var telegraph_fill_mult: float = 1.0
+@export var telegraph_line_mult: float = 1.0
 
 @export_group("바닥")
 @export var floor_base: Color = Color(0.92, 0.88, 0.79)

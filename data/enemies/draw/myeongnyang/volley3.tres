@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="Shot_c"]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 640.0
+windup = 0.8
+damage = 12
+cooldown = 2.4
+recovery = 0.4
+bypass_cap = true
+min_range = 280.0
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.2
+strike_sfx = &"e_bow"
+
+[sub_resource type="Resource" id="Shot_b"]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 640.0
+windup = 0.8
+damage = 12
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 280.0
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.2
+strike_sfx = &"e_bow"
+follow_up = SubResource("Shot_c")
+follow_gap = 0.3
+
+[resource]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 640.0
+windup = 0.9
+damage = 12
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 280.0
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.2
+strike_sfx = &"e_bow"
+follow_up = SubResource("Shot_b")
+follow_gap = 0.3
+draw_name = "물러나며 세 발"
+draw_tags = PackedStringArray("ranged")

@@ -18,6 +18,9 @@ const BRUSH_WASH := 1
 static var _cached: TelegraphStyleData
 ## 지금 무대 바닥 밝기 (0~1, Arena.apply_theme이 StageTheme.floor_base로 정한다).
 static var floor_luma: float = 1.0
+## 지금 무대의 예고 채움 진하기·조준 획 굵기 배율 (StageTheme.telegraph_*_mult, Arena가 알려 준다).
+static var stage_fill_mult: float = 1.0
+static var stage_line_mult: float = 1.0
 
 @export_range(0, 1) var look: int = BRUSH_WASH
 ## (가)의 쨍한 인주 (Ink.SEAL과 같게). (바)의 탁한 인주 (배어남·채움·낙관·사격 조준선·포격 줄).
@@ -74,6 +77,14 @@ static var floor_luma: float = 1.0
 ## 종이 테와 먹 획 사이 인주 띠 (먹 획보다 넓은 몫 px, 0 = 없음)와 진하기 — 채움이 기술 그림 밑에 깔려도 예고 빨강이 테에 남게.
 @export var seal_band_width: float = 0.0
 @export_range(0.0, 1.0) var seal_band_alpha: float = 0.6
+
+@export_group("겹친 졸병 띠 (TelegraphOverlap, 2026-12-04)")
+## 겹친 근접 졸병 띠는 먼저 칠 하나만 채우고 나머지는 가는 붉은 붓 테 (끄면 모두 그대로).
+@export var overlap_thin: bool = true
+## 가는 테 굵기 (brush_width의 몫)·진하기, 가운데 줄이 반폭 합의 이 몫보다 가까우면 겹친 것.
+@export_range(0.1, 1.0) var thin_width: float = 0.55
+@export_range(0.0, 1.0) var thin_alpha: float = 0.95
+@export_range(0.1, 1.0) var overlap_share: float = 0.8
 
 @export_group("치기 직전 (먹 선 짙어짐)")
 ## 붓 획 굵기 배율, 진하기.

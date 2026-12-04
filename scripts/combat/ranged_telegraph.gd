@@ -44,6 +44,7 @@ static func _paint_one(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool
 	var w := lerpf(d.width_from, d.width_to, k)
 	if d.style == 1 and k >= d.tense_from:  # 팽팽: 더 가늘고 곧게
 		w = d.tense_width
+	wm *= TelegraphStyleData.stage_line_mult  # 가는 획이 묻히는 전장
 	w *= wm
 	var end := dir * len
 	var shadow := Color(Ink.INK, d.shadow_alpha * sm)

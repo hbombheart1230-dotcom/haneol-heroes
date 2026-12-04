@@ -1,0 +1,345 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
+[ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="5_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_gunner"]
+[ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
+[ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
+[ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
+[ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
+[ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
+[ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
+[ext_resource type="Resource" path="res://assets/sprites/mukpodo_squirrel/mukpodo_squirrel.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/draw/mukpodo_squirrel_pool.tres" id="draw_pool"]
+[ext_resource type="Resource" path="res://data/stages/looks/mukpodo_ink.tres" id="look_hell"]
+
+[sub_resource type="Resource" id="Grapes"]
+script = ExtResource("9_mark")
+count = 3
+spread = 175.0
+radius = 75.0
+
+[sub_resource type="Resource" id="Acorns"]
+script = ExtResource("9_mark")
+count = 3
+spread = 200.0
+radius = 70.0
+strike_delay = 1.2
+
+[sub_resource type="Resource" id="Fold"]
+script = ExtResource("9_mark")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 220.0
+pull_to_line = 110.0
+fold_time = 0.25
+across_offset = 70.0
+
+[sub_resource type="Resource" id="Q_claw"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="Q_pounce"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 260.0
+windup = 0.95
+radius = 120.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="Q_tail"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+trigger_range = 210.0
+windup = 0.8
+radius = 210.0
+angle_degrees = 360.0
+damage = 20
+cooldown = 2.0
+recovery = 1.4
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="Q_pounce_tail"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 260.0
+windup = 0.95
+radius = 120.0
+damage = 25
+cooldown = 1.7
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_heavy"
+follow_up = SubResource("Q_tail")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Q_pounce_claw"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 260.0
+windup = 0.95
+radius = 120.0
+damage = 25
+cooldown = 1.7
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_heavy"
+follow_up = SubResource("Q_claw")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Q_acorn"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack"
+trigger_range = 600.0
+windup = 0.9
+damage = 12
+cooldown = 2.0
+recovery = 0.4
+bypass_cap = true
+min_range = 280.0
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.0
+strike_sfx = &"e_bow"
+follow_up = SubResource("Q_tail")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Q_acorn3"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack"
+trigger_range = 600.0
+windup = 0.9
+damage = 12
+cooldown = 2.0
+recovery = 0.4
+bypass_cap = true
+min_range = 280.0
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.0
+strike_sfx = &"e_bow"
+follow_up = SubResource("Q_pounce")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Q_grapes"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 1.0
+radius = 0.0
+damage = 18
+cooldown = 3.2
+recovery = 0.4
+bypass_cap = true
+min_range = 280.0
+marks = SubResource("Grapes")
+follow_up = SubResource("Q_pounce")
+follow_gap = 0.4
+draw_tags = PackedStringArray("multi")
+
+[sub_resource type="Resource" id="Q_grapes3"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 1.0
+radius = 0.0
+damage = 18
+cooldown = 3.2
+recovery = 0.4
+bypass_cap = true
+min_range = 280.0
+marks = SubResource("Grapes")
+follow_up = SubResource("Q_pounce_claw")
+follow_gap = 0.4
+draw_tags = PackedStringArray("multi")
+
+[sub_resource type="Resource" id="Q_hide"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 0.9
+radius = 0.0
+damage = 18
+cooldown = 3.6
+recovery = 0.4
+bypass_cap = true
+min_range = 280.0
+marks = SubResource("Acorns")
+follow_up = SubResource("Q_claw")
+follow_gap = 0.4
+draw_tags = PackedStringArray("multi")
+
+[sub_resource type="Resource" id="Q_fold"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 0.9
+radius = 0.0
+damage = 10
+cooldown = 3.2
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Fold")
+follow_up = SubResource("Q_pounce")
+follow_gap = 0.45
+draw_tags = PackedStringArray("control", "pull")
+
+[sub_resource type="Resource" id="Q_fold_b"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 0.8
+radius = 0.0
+damage = 10
+cooldown = 3.2
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Fold")
+follow_up = SubResource("Q_tail")
+follow_gap = 0.4
+draw_tags = PackedStringArray("control", "pull")
+
+[sub_resource type="Resource" id="Q_fold2"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 0.9
+radius = 0.0
+damage = 10
+cooldown = 3.2
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Fold")
+follow_up = SubResource("Q_fold_b")
+follow_gap = 0.4
+draw_tags = PackedStringArray("control", "pull")
+
+[sub_resource type="Resource" id="Phase_2"]
+script = ExtResource("4_phase")
+hp_frac = 0.66
+patterns = Array[ExtResource("2_attack")]([SubResource("Q_claw"), SubResource("Q_pounce_tail"), SubResource("Q_acorn"), SubResource("Q_grapes"), SubResource("Q_fold"), SubResource("Q_hide")])
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
+invuln_time = 1.8
+seal_label = "알은 다 내 것이다!"
+stagger_gauge_mult = 1.5
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Phase_3"]
+script = ExtResource("4_phase")
+hp_frac = 0.33
+patterns = Array[ExtResource("2_attack")]([SubResource("Q_grapes3"), SubResource("Q_acorn3"), SubResource("Q_pounce_tail"), SubResource("Q_fold"), SubResource("Q_claw")])
+cooldown_mult = 0.75
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
+invuln_time = 1.8
+seal_label = "줄기를 탄다"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Phase_hell"]
+script = ExtResource("4_phase")
+hp_frac = 0.15
+patterns = Array[ExtResource("2_attack")]([SubResource("Q_fold2"), SubResource("Q_grapes3"), SubResource("Q_acorn3"), SubResource("Q_pounce_tail")])
+cooldown_mult = 0.75
+invuln_time = 1.8
+seal_label = "먹이 번진다"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_seal")
+look = ExtResource("look_hell")
+look_fade = 2.0
+
+[sub_resource type="Resource" id="Boss_feel"]
+script = ExtResource("7_feel")
+smarts_follow = SubResource("Q_claw")
+frenzy = ExtResource("frenzy")
+lane_flanks = ExtResource("flanks")
+finale_time = 3.9
+finale_slow_time = 1.65
+finale_slow_back = 0.75
+finale_zoom_in = 0.35
+finale_zoom_hold = 1.65
+finale_zoom_out = 1.2
+finale_flash_time = 2.1
+summon_every = 20.0
+phase_anim = &"attack2"
+summon_first = 8.0
+cap_counts_group = false
+chase_speed = 170.0
+chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
+extra_phase = SubResource("Phase_hell")
+
+[resource]
+script = ExtResource("1_enemy")
+hit_weight = ExtResource("hit_weight")
+id = &"mukpodo_squirrel"
+display_name = "큰 다람쥐"
+max_hp = 2160
+xp = 0
+move_speed = 85.0
+contact_damage = 0
+body_radius = 46.0
+reach_px = 26.0
+color = Color(0.3, 0.28, 0.27, 1)
+knockback_scale = 0.1
+stun_scale = 0.3
+patterns = Array[ExtResource("2_attack")]([SubResource("Q_claw"), SubResource("Q_pounce"), SubResource("Q_tail"), SubResource("Q_acorn"), SubResource("Q_grapes"), SubResource("Q_fold")])
+phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
+is_boss = true
+boss_hp_by_hero = {
+"gwanggaeto": 0.99,
+"sejong": 1.33,
+"shin_saimdang": 1.75,
+"yi_sun_sin": 1.62
+}
+boss_feel = SubResource("Boss_feel")
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.4
+shot_scale = 1.6
+sprite_offset = Vector2(0, -81)
+launch_scale = 0.4
+rim_color = Color(0.06, 0.05, 0.07, 0.95)
+rim_halo = 0.8
+rim_width = 5.0
+body_lift = 0.05
+body_contrast = 1.2
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+ghost_color = Color(0.78, 0.48, 0.7, 0.5)
+ghost_fire_scale = 1.6
+death_style = &"paper"

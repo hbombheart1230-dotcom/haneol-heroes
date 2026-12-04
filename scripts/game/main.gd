@@ -113,6 +113,9 @@ func _notification(what: int) -> void:
 		settings.back()
 	elif what == NOTIFICATION_EXIT_TREE:
 		GrowthApply.reset()
+		EnemyLook.clarity = null  # 어두운 전장의 또렷하게 값이 Main 밖(시험)으로 새지 않게
+		TelegraphStyleData.stage_fill_mult = 1.0
+		TelegraphStyleData.stage_line_mult = 1.0
 
 
 ## 판 전 화면 순서 (StartFlow). 화면이 다 끝나면 begin_run.

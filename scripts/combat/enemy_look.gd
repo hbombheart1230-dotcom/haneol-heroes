@@ -7,6 +7,10 @@ const SHADER := preload("res://shaders/enemy_rim.gdshader")
 static var _cache: Dictionary = {}
 
 
+## 지금 전장의 적 또렷하게 값 (Arena.apply_theme가 넣는다, 없으면 그대로). 이 뒤에 만드는 적 재질·도깨비불에.
+static var clarity: EnemyClarity
+
+
 ## 맞은 순간 몸 색·테두리 색 (HitReactionData.hit_flash_style, 모든 적이 같다 → 재질 하나에 고정값).
 static func apply_flash_style(m: ShaderMaterial) -> void:
 	var rd := Feedback.feel_data().reaction_data()
@@ -23,22 +27,38 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		key += "+" + String(affix.id)
 	if BossInk.tier(d) > 0:
 		key += "@" + BossInk.stage_color.to_html()  # 우두머리 대비색은 전장마다 (같은 적이 다른 전장에도 나온다)
+	var c := clarity
+	if c:
+		key += "~%d" % c.get_instance_id()  # 어두운 전장의 또렷하게 값도 전장마다
 	if not _cache.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = SHADER
 		m.set_shader_parameter("rim_color", affix.rim_color if affix else d.rim_color)
 		m.set_shader_parameter("rim_width", d.rim_width + (affix.rim_width_add if affix else 0.0))
-		m.set_shader_parameter("body_lift", d.body_lift)
-		m.set_shader_parameter("body_contrast", d.body_contrast)
+		var body := c if c and not d.is_boss else null  # 우두머리 몸 색은 그대로 (BossInk가 따로 또렷하게, 금빛이 번지지 않게)
+		m.set_shader_parameter("body_lift", d.body_lift + (body.lift_add if body else 0.0))
+		m.set_shader_parameter("body_contrast", d.body_contrast * (body.contrast_mult if body else 1.0))
 		m.set_shader_parameter("army_tint", d.army_tint)
 		m.set_shader_parameter("tint_mix", d.tint_mix)
 		m.set_shader_parameter("cell_px", float(d.sprite_sheet.frame_size) if d.sprite_sheet else 0.0)
-		m.set_shader_parameter("ghost_color", d.ghost_color)
+		m.set_shader_parameter("grid_cells", not (d.sprite_sheet and d.sprite_sheet.is_packed()))  # 담은 시트는 UV 격자가 없다
+		m.set_shader_parameter("ghost_color", c.ghost(d.ghost_color) if c else d.ghost_color)
 		m.set_shader_parameter("ghost_body_alpha", d.ghost_body_alpha)
 		m.set_shader_parameter("ghost_fade", d.ghost_fade)
-		m.set_shader_parameter("halo_alpha", d.rim_halo)
+		m.set_shader_parameter("halo_alpha", d.rim_halo * (c.halo_scale if c else 1.0))
 		m.set_shader_parameter("ghost_rim_mix", d.ghost_rim_mix)
 		BossInk.apply(m, d)  # 우두머리·중간 우두머리 먹 테두리 (3D와 같은 값)
+		if body:  # BossInk가 채도를 넣은 뒤에 (일반 적은 1로 되돌린다), 둘 중 큰 쪽
+			m.set_shader_parameter("body_sat", maxf(float(m.get_shader_parameter("body_sat")), body.saturation))
+		_override(m, d)
 		apply_flash_style(m)
 		_cache[key] = m
 	return _cache[key]
+
+
+## 적 자료가 정한 값 (EnemyData.*_override, 음수면 그대로): 등급·전장 기본값 위에 마지막으로.
+static func _override(m: ShaderMaterial, d: EnemyData) -> void:
+	for pair in [["ink_outline_px", d.ink_px_override], ["ink_outline_alpha", d.ink_alpha_override],
+			["halo_alpha", d.halo_override], ["body_sat", d.sat_override]]:
+		if float(pair[1]) >= 0.0:
+			m.set_shader_parameter(pair[0], pair[1])

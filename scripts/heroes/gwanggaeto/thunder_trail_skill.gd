@@ -76,6 +76,7 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 	var n := 0
 	if gather_radius > 0.0:
 		for en in BeatHits.alive(ctx.enemies_near_segment(a, b, gather_radius)):
+			HeroCues.note_pull(en, ctx.skill)  # 끌기 판정에 듦 (요동 돌격 기병, 끌리지 않는 정예도)
 			var to := Geometry2D.get_closest_point_to_segment(en.global_position, a, b) - en.global_position
 			if to.length() < 1.0:
 				continue

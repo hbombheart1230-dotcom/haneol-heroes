@@ -47,6 +47,8 @@ func glyph_positions() -> PackedVector2Array:
 
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(follow) and follow is Enemy and ctx:
+		HeroCues.note_attach(MetaRef.valid(follow) as Enemy, ctx.skill)  # 붙은 고리 (대마도 녹슨 낭인)
 	_age += delta
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position
