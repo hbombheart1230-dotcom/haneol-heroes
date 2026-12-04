@@ -72,6 +72,9 @@ func test_shared_follow_up_stays_one_copy() -> void:
 		for a in l:
 			if (a as EnemyAttackData).follow_up:
 				orig[(a as EnemyAttackData).follow_up.get_instance_id()] = true
+			var u := (a as EnemyAttackData).level_up  # 어려움 읽는 수: 피한 자리 이어 치기 (follow_by_level, 홑 공격에 하나 더)
+			if u and (a as EnemyAttackData).follow_up == null and u.follow_by_level.size() > 2 and u.follow_by_level[2]:
+				orig[u.follow_by_level[2].get_instance_id()] = true
 	assert_int(seen.size()).is_equal(orig.size())
 
 
