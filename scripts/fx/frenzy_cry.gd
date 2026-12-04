@@ -26,7 +26,7 @@ static func start(e: Enemy, d: BossFrenzyData) -> void:
 	FrenzyRoarMotion.start(e, d)
 	follow(e, d, d.cry_max, d.cry_delay)
 	if d.taunt_every.x > 0.0:
-		e.set_meta(TAUNT, d.heal_time + randf_range(d.taunt_every.x, maxf(d.taunt_every.y, d.taunt_every.x)))
+		e.set_meta(TAUNT, d.heal_time + VfxRng.range_f(d.taunt_every.x, maxf(d.taunt_every.y, d.taunt_every.x)))
 
 
 ## 둘레 졸개 가운데 가까운 n마리가 delay초(실제 시간) 사이 하나씩 cry_sfx로 외친다. 부른 수.
@@ -37,7 +37,7 @@ static func follow(e: Enemy, d: BossFrenzyData, n: int, delay: Vector2) -> int:
 	var near := followers(e, d.cry_radius, n)
 	var tree := e.get_tree()
 	for m: Enemy in near:
-		var t := randf_range(delay.x, maxf(delay.y, delay.x))
+		var t := VfxRng.range_f(delay.x, maxf(delay.y, delay.x))
 		tree.create_timer(t, true, false, true).timeout.connect(_cry.bind(m.get_instance_id(), d))  # id로: 그사이 죽어 풀려도 타입 오류 없이
 	return near.size()
 
@@ -65,7 +65,7 @@ static func _cry(id: int, d: BossFrenzyData) -> void:
 	var m := instance_from_id(id) as Enemy
 	if fb == null or m == null or m.health == null or m.health.is_dead():
 		return
-	fb.play(d.cry_sfx, 0.0, randf_range(d.cry_pitch.x, maxf(d.cry_pitch.y, d.cry_pitch.x)))
+	fb.play(d.cry_sfx, 0.0, VfxRng.range_f(d.cry_pitch.x, maxf(d.cry_pitch.y, d.cry_pitch.x)))
 
 
 ## 매 프레임 (BossStaging): 광폭 중 쉬는 때(READY) 시계가 다 되면 짧게 외치고 졸개 taunt_follow마리가 받는다.
@@ -81,6 +81,6 @@ static func tick(e: Enemy, delta: float) -> void:
 			or e.is_stunned() or (e.reaction and e.reaction.is_down()):  # 기절·넘어짐 중엔 외치지 않는다
 		e.set_meta(TAUNT, left)
 		return
-	e.set_meta(TAUNT, randf_range(d.taunt_every.x, maxf(d.taunt_every.y, d.taunt_every.x)))
+	e.set_meta(TAUNT, VfxRng.range_f(d.taunt_every.x, maxf(d.taunt_every.y, d.taunt_every.x)))
 	if e.data.voice and e.data.voice.say(e, &"taunt"):
 		follow(e, d, d.taunt_follow, Vector2(0.25, 0.6))
