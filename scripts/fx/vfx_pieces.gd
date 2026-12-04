@@ -23,8 +23,6 @@ var _marks: Array[Dictionary] = []
 ## 모이는 기운 {from, to, size, color, t, life}
 var _gather: Array[Dictionary] = []
 var _glow: Node2D
-## 모양 빛 아래 먹 번짐 (VfxRamp.shape_rim, 조각 그림 아래).
-var _rim: Node2D
 ## 색을 입히는 붓 그림 층 (베인 자국·바늘·금빛 고리): 같은 수묵 셰이더의 tinted 판.
 var _ink: Node2D
 ## 조각 묶음 그리기와 그 버퍼 (VfxPiecesDraw, 한 번 만들어 채워 쓴다).
@@ -35,10 +33,6 @@ func _init(p_stage: SkillStageFeel = null) -> void:
 	stage = p_stage if p_stage else SkillStageFeel.get_default()
 	use_parent_material = true
 	_drawer = VfxPiecesDraw.new(stage.piece_arc_steps)
-	_rim = Node2D.new()
-	_rim.show_behind_parent = true
-	_rim.draw.connect(_draw_rim)
-	add_child(_rim)
 	_glow = Node2D.new()
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -151,7 +145,6 @@ func _process(delta: float) -> void:
 	step(delta)
 	queue_redraw()
 	_glow.queue_redraw()
-	_rim.queue_redraw()
 	_ink.queue_redraw()
 
 
@@ -270,14 +263,14 @@ func _draw_glow() -> void:
 	_glow.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 안 다 모양 빛 한 장: VfxPiecesDraw.draw_set과 같은 각도(rot, 모이며 도는 몫 포함)·크기(grow)로, 화면 덮기 빛(flash 몫) 따라.
-func _draw_rim() -> void:
+## 조각 묶음의 먹 번짐을 node에 그린다: VfxDecals의 먹 층(모든 기술 그림 아래)에 — 이 노드 아래에 두면 앞서 그린 큰 자국·띠를 덮는다.
+func draw_rim(node: Node2D) -> void:
 	for st in _sets:
-		_shape_glow(st, _rim, true)
-	_rim.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		_shape_glow(st, node, true)
 
 
-## 안 다 모양 빛(rim = false, 더하기 층) 또는 그 아래 먹 번짐(rim = true, VfxRamp.shape_rim).
+## 안 다 모양 빛 한 장(rim = false, 더하기 층) 또는 그 아래 먹 번짐(rim = true, VfxRamp.shape_rim): VfxPiecesDraw.draw_set과 같은
+## 각도(rot, 모이며 도는 몫 포함)·크기(grow)로. 빛만 화면 덮기 빛(flash 몫)을 따른다.
 func _shape_glow(st: Dictionary, node: Node2D, rim: bool) -> void:
 	var d: SkillVfxData = st["data"]
 	if d.ramp == null or d.piece_mode == SkillVfxData.PieceMode.SCROLL:

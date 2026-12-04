@@ -132,6 +132,6 @@ func test_rim_layers_sit_under_glow_and_art() -> void:
 	assert_bool(dec._rim.show_behind_parent).is_true()
 	assert_bool(dec._rim.get_index() < dec._glow.get_index()).is_true()  # 먹 → 빛 → 그림 순
 	assert_object(dec._rim.material).is_null()  # 보통 섞기 (더하기 아님)
-	assert_bool(dec.pieces._rim.show_behind_parent).is_true()
-	assert_object(dec.pieces._rim.material).is_null()
+	assert_bool(dec._rim.get_index() < dec.pieces.get_index()).is_true()  # 조각 묶음 먹도 이 층 → 조각·자국 그림을 덮지 않음
+	assert_bool(dec.pieces.has_method("draw_rim")).is_true()
 	dec.free()

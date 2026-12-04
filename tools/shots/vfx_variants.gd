@@ -77,7 +77,7 @@ func _run() -> void:
 	var times := {}
 	var rim := rp.shape_rim
 	var rim_scale := rp.shape_rim_scale
-	var rims: Array[Node2D] = [Feedback.instance.decals._rim, Feedback.instance.decals.pieces._rim]
+	var rims: Array[Node2D] = [Feedback.instance.decals._rim]
 	for v in (["d"] if pair else VARIANTS):
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [raw, v])
 		DirAccess.make_dir_recursive_absolute("%s/c" % raw)

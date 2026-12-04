@@ -254,6 +254,8 @@ func _draw_shape(node: Node2D, rim: bool) -> void:
 
 func _draw_rim() -> void:
 	_draw_shape(_rim, true)
+	pieces.draw_rim(_rim)  # 조각 묶음 것도 여기: 모든 먹 번짐이 모든 기술 그림 아래
+	_rim.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_glow() -> void:
