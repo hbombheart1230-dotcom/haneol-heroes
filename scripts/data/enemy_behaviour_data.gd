@@ -85,6 +85,13 @@ enum Style { CHASE, HOP, AMBUSH }
 ## 켜면 자기가 공격하는 동안(예고·휘두름·회복)은 방패를 내린다: 막는 건 걸어올 때만, 칠 때 받아치거나 빗나간 뒤 등을 친다.
 ## 경복궁 정예 '문지기 방패' (build/plan/boss_identity_options.md). 막힌 타에는 '막힘' 글자 (HitBonus.GUARD).
 @export var guard_opens_on_attack: bool = false
+## 세우는 방패 (ShieldBlock, 신라 구원 궁수 장 2026-12-04): 켜면 앞면이 세워질 때 영웅 쪽으로 고정된다 (영웅을 따라 돌지 않음).
+## 막힌 타에 '막힘' 글자. 뒤(앞면 밖)에서 맞으면 back_break면 한 방에 쓰러지고, 세운 이는 back_break_stun초 멈칫.
+@export var hold_facing: bool = false
+@export var back_break: bool = false
+@export var back_break_stun: float = 0.0
+## 0보다 크면 앞면이 막을 때 세운 이(궁수 장)가 쉬는 중이면 바로 겨눈다 — 다시 이만큼(초) 지나야 또 (막고 되쏘기). 예고는 원래 공격 그대로.
+@export var block_riposte_gap: float = 0.0
 
 @export_group("뛰기 (HOP)")
 @export var hop_interval: float = 1.6

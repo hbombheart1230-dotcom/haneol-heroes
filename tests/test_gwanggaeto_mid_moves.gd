@@ -150,7 +150,7 @@ func test_archer_plants_shields_between() -> void:
 		t += DT
 	var shields := 0
 	for c in sp.get_children():
-		if c is Enemy and (c as Enemy).data.id == &"hansan_bamboo_shield":
+		if c is Enemy and (c as Enemy).data.id == &"silla_wood_shield":
 			shields += 1
 			assert_float((c as Enemy).global_position.y).is_between(-260.0, -140.0)
 	assert_int(shields).is_equal(2)
