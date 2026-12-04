@@ -60,13 +60,13 @@ static func is_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress
 		return true
 	if hero == null:
 		return false
+	var slots := built_slots(owner, progress)
+	if slots.is_empty():
+		return false  # 만든 칸이 없는 전장은 닫힘 (연 기록보다 먼저)
 	var key := "%s|%s|%s" % [hero.id, owner.id if owner else &"", e.id]
 	var opened := PackedStringArray(GameSettings.level_cleared.get(OPENED, PackedStringArray()))
 	if opened.has(key):
 		return true
-	var slots := built_slots(owner, progress)
-	if slots.is_empty():
-		return false
 	var won := cleared_at(hero.id, e.opens_after_level)
 	var ok := true
 	for id in slots:
