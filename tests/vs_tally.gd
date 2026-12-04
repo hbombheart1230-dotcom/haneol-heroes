@@ -30,6 +30,14 @@ var wave_at := {}
 var hits: Array = []
 var _p: Player
 var _strikers: Array = []
+## 우두머리전 긴장감 (난이도 2026-12-04, 사용자 '보스 긴장감'): 우두머리 물결 동안 영웅을 겨눈 예고 수(threats, 봇이 맞을 것으로 보는 것 — SimDodge.sees),
+## 그중 우두머리 것(boss_threats), 맞은 수·피해, 우두머리전 시작 체력과 가장 낮았던 체력(비율). [vs-boss] 줄.
+var b_threats := 0
+var b_boss_threats := 0
+var b_hits := 0
+var b_taken := 0
+var b_start_hp := -1.0
+var b_min_hp := 2.0
 
 
 static func on_screen(at: Vector2, center: Vector2) -> bool:
@@ -57,6 +65,10 @@ func tick(list: Array, p: Player) -> void:
 			_strikers.append(e)
 		if st == EnemyAttack.State.WINDUP and int(_last.get(e, -1)) != EnemyAttack.State.WINDUP:
 			windups += 1
+			if wave == "boss" and SimDodge.sees(e.attack, p.global_position):
+				b_threats += 1
+				if e.data and e.data.is_boss:
+					b_boss_threats += 1
 			if not on_screen(e.global_position, p.global_position):
 				offscreen += 1
 		_last[e] = st
@@ -77,7 +89,15 @@ func tick(list: Array, p: Player) -> void:
 	var hp := p.health.current
 	if _hp >= 0 and hp < _hp:
 		taken += _hp - hp
+		if wave == "boss":
+			b_hits += 1
+			b_taken += _hp - hp
 	_hp = hp
+	if wave == "boss":
+		var ratio := float(hp) / maxf(float(p.health.max), 1.0)
+		if b_start_hp < 0.0:
+			b_start_hp = ratio
+		b_min_hp = minf(b_min_hp, ratio)
 
 
 ## 맞음 하나 (Player.hurt). 공격 상태 갱신은 적 틱 안이라 이번 틱 앞 상태로 친 적을 찾는다 (가장 가까운 것).
@@ -115,6 +135,14 @@ func hits_line(kind: String, stage: String, miss: float, s: int) -> String:
 		var k := "%s %s" % [h[1], h[3]]
 		by[k] = int(by.get(k, 0)) + int(h[2])
 	return "[vs-hits] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, str(by)]
+
+
+## 우두머리전 한 줄: 겨눈 예고·그중 우두머리 것·맞은 수·피해·시작/최저 체력 비율. 우두머리까지 못 갔으면 빈 줄.
+func boss_line(kind: String, stage: String, miss: float, s: int) -> String:
+	if b_start_hp < 0.0:
+		return ""
+	return "[vs-boss] %s %s miss %d%% seed %d: threats %d, boss_threats %d, hits %d, taken %d, start_hp %.2f, min_hp %.2f" % [kind, stage,
+		roundi(miss * 100.0), s, b_threats, b_boss_threats, b_hits, b_taken, b_start_hp, b_min_hp]
 
 
 ## 물결이 시작된 시각: [vs-waves] 줄 (게임·시뮬 같은 식).
