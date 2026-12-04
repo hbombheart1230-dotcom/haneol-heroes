@@ -414,7 +414,7 @@ follow_gap = 0.35
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
-hp_frac = 0.15
+hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("Ju_hell_ring"), SubResource("Ju_there_back"), SubResource("Ju_far_single"), SubResource("Ju_hook"), SubResource("Ju_kite_hell")])
 cooldown_mult = 0.75
 invuln_time = 1.8
@@ -465,6 +465,7 @@ script = ExtResource("lt_trait_script")
 id = &"boss_feint_late"
 kind = 22
 min_mode = 2
+feint_every = 2
 feint_kinds = PackedInt32Array(0)
 
 [sub_resource type="Resource" id="Hell_turn"]
@@ -472,6 +473,7 @@ script = ExtResource("lt_trait_script")
 id = &"boss_feint_turn"
 kind = 23
 min_mode = 2
+turn_every = 1
 turn_kinds = PackedInt32Array(4)
 
 [sub_resource type="Resource" id="Hell_pin"]
