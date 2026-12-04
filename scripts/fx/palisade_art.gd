@@ -1,8 +1,9 @@
 class_name PalisadeArt
 extends Node2D
 ## 경복궁 목책 그림 (gyeongbok_palisade, BossBinds.raise_walls — 사용자 "여진 대장 막는 기구물이 아예 안 보임" → "목책 완전 구려,
-## 코덱스한테 그려오라고 해" → 후보 '가'): 예전엔 몸 위에 먹 쪽으로 섞은 가는 말뚝 셋만 그려 어두운 궁 바닥에 묻혔다.
-## 이제 옅은 나무 + 먹 외곽 그림 세 장(솟는 중·서 있음·무너지는 중, assets/props/gyeongbok/palisade_*.png, Codex 그림)으로:
+## 코덱스한테 그려오라고 해" → 후보 '나' 껍질 통나무, "좀 수묵 처리해서 배경과 어우러지게"): 예전엔 몸 위에 먹 쪽으로 섞은
+## 가는 말뚝 셋만 그려 어두운 궁 바닥에 묻혔다. 이제 수묵 처리한 통나무 그림 세 장(솟는 중·서 있음·무너지는 중,
+## assets/props/gyeongbok/palisade_*.png, Codex 그림 + tools/art/ink_prop.py)으로:
 ## 땅에서 솟는 그림으로 올라와(RISE_TIME) 서 있는 그림으로 바뀌고, 수명이 다하기 전 무너지는 그림으로 바뀌어 가라앉으며 사라진다(SINK_TIME).
 ## 그림만 움직인다 (몸·충돌은 그대로 — 판 결과에 안 닿음). 처음 그릴 때 EnemyArt가 붙인다. 그림이 바뀔 때만 다시 그린다 (판 동안 세 번).
 
