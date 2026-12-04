@@ -132,25 +132,60 @@ func _run() -> void:
 
 
 func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
-	var lab := "%s/%s" % [_stage, hero.get_file().get_basename()]  # 줄의 전장 칸에 영웅도 (vs_compare가 칸별로 나눔)
+	var variants := str(OS.get_environment("HH_AP_VARIANTS")).split("-", false)  # 측정 가지만: 같은 러너에서 씨앗마다 번갈아 (on·off·rhythm·heavy·midstop)
+	if variants.is_empty():
+		variants = PackedStringArray([""])
 	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
 		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
 	for m in misses:
 		for s in seeds:
-			var t0 := Time.get_ticks_msec()
-			var r: Dictionary = await _one(st, hero, int(s), float(m))
-			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
-			var ty: VsTally = r.get("_tally")
-			if ty:
-				print(ty.hits_line("game", lab, float(m), int(s)))
-				print(ty.waves_line("game", lab, float(m), int(s)))
-				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
-				var bl := ty.boss_line("game", lab, float(m), int(s))
-				if bl != "":
-					print(bl)
-				var dl := ty.death_line("game", lab, float(m), int(s))
-				if dl != "":
-					print(dl)
+			for v in variants:
+				_variant(hero, v)
+				var lab := "%s%s/%s" % [_stage, ("~" + v) if v != "" else "", hero.get_file().get_basename()]
+				var t0 := Time.get_ticks_msec()
+				var r: Dictionary = await _one(st, hero, int(s), float(m))
+				print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+				var ty: VsTally = r.get("_tally")
+				if ty:
+					print(ty.hits_line("game", lab, float(m), int(s)))
+					print(ty.waves_line("game", lab, float(m), int(s)))
+					print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
+					var bl := ty.boss_line("game", lab, float(m), int(s))
+					if bl != "":
+						print(bl)
+					var dl := ty.death_line("game", lab, float(m), int(s))
+					if dl != "":
+						print(dl)
+
+
+## 광개토 손맛 v3 몫 빼기 (측정 가지 probe/gw-v3-parts-ap만, 메인 12-05): 캐시된 영웅 자원을 판마다 고친다 (판 시작에 deep 복사됨).
+## on = v3 그대로 · off = v3 전 (평타 0.76, 묵직함 없음) · rhythm = 평타만 0.76 · heavy = 멈춤·밀침 0 · midstop = 중간 우두머리 멈춤 공용 값.
+var _sf_base := {}
+
+
+func _variant(hero_path: String, v: String) -> void:
+	if v == "":
+		return
+	var h := load(hero_path) as HeroData
+	if _sf_base.is_empty():
+		_sf_base = {"interval": h.attack.melee_interval, "hard": h.hard_hit}
+	var hh: HardHitData = _sf_base["hard"]
+	h.attack.melee_interval = _sf_base["interval"]
+	h.hard_hit = hh
+	if v == "off" or v == "rhythm":
+		h.attack.melee_interval = 0.76  # v3 전 값 (ee925234: 0.76→0.70)
+	if v == "off":
+		h.hard_hit = null
+	elif hh and v == "heavy":
+		var c := hh.duplicate() as HardHitData
+		c.stop = 0.0
+		c.push_px = 0.0
+		h.hard_hit = c
+	elif hh and v == "midstop":
+		var c2 := hh.duplicate() as HardHitData
+		c2.mid_freeze_scale = -1.0
+		h.hard_hit = c2
+	print("[vs-variant] %s interval %.2f hard_hit %s" % [v, h.attack.melee_interval, "none" if h.hard_hit == null else "stop %.2f push %.0f mid %.1f" % [h.hard_hit.stop, h.hard_hit.push_px, h.hard_hit.mid_freeze_scale]])
 
 
 func _settings(hero_path: String) -> void:
