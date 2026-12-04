@@ -1,0 +1,42 @@
+{
+  "name": "shimazu_navy",
+  "model": "res://assets/models/meshy/noryang_shimazu/web.glb",
+  "ortho_size": 2.6,
+  "frame": 224,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    }
+  ],
+  "tighten": {
+    "arm": 0.14,
+    "leg": 0.18
+  },
+  "recolor": {
+    "stops": [
+      "#121c36",
+      "#3a5a98",
+      "#a8802c",
+      "#e4c878"
+    ],
+    "mix": 1.0,
+    "gain": 1.75,
+    "contrast": 1.1,
+    "roughness": 0.6,
+    "specular": 0.25
+  }
+}
