@@ -106,6 +106,19 @@ func test_turn_angle() -> void:
 	assert_float(BossHell.turn_angle(right, Vector2(100, 100), 0.3, t)).is_equal(0.0)  # 남은 예고가 짧으면 안 꺾음 (읽히게)
 
 
+## 꺾기는 걸어 들어간 출발점을 축으로: 줄 시작이 몸이 걷는 길 위에 남는다 (독립 검토 6).
+func test_turn_pivots_on_start() -> void:
+	var a := EnemyAttack.new(EnemyAttackData.new())
+	a.aim_dir = Vector2.RIGHT
+	a.walkup_px = 100.0
+	a.aim_origin = Vector2(100, 0)
+	a.target_point = Vector2(400, 0)
+	BossHell._rotate(a, [], a.aim_origin - a.aim_dir * a.walkup_px, deg_to_rad(30.0))
+	assert_vector(a.aim_origin - a.aim_dir * a.walkup_px).is_equal_approx(Vector2.ZERO, Vector2(0.01, 0.01))
+	assert_float(a.aim_dir.angle()).is_equal_approx(deg_to_rad(30.0), 0.001)
+	assert_vector(a.target_point).is_equal_approx(Vector2.from_angle(deg_to_rad(30.0)) * 400.0, Vector2(0.01, 0.01))
+
+
 func test_pinned() -> void:
 	var t := EnemyTraitData.new()
 	var boss := Vector2(0, 0)
