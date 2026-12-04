@@ -120,6 +120,8 @@ func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyT
 	for t in traits:
 		if t and t.hell_only and mode < 2:
 			continue
+		if t and mode < t.min_mode:
+			continue
 		if t and (t.min_level <= level or (t.normal_from_wave > 0 and wave >= t.normal_from_wave)):
 			out.append(t)
 	return out
