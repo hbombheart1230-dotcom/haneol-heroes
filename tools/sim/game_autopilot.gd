@@ -18,6 +18,8 @@ const MAIN := "res://scenes/main.tscn"
 var K := 4
 var _stage := "hansan_1592"
 var _limit := 600.0
+var _spawned := 0
+var _game_seed := 0
 ## 잘하는 봇 (probe 가지의 tests/sim_skilled.gd, 없으면 null): 반격 열리면 반격 — 시뮬 루프와 같게.
 var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exists("res://tests/sim_skilled.gd") else null
 
@@ -30,7 +32,7 @@ class CasterTicker extends Node:
 	func _physics_process(delta: float) -> void:
 		if caster == null or not is_instance_valid(caster):
 			return
-		caster.tick(delta, Time.get_ticks_usec() / 1_000_000.0 * k)
+		caster.tick(delta, Engine.get_physics_frames() / 60.0)  # 틱 시계 (= 실제 초 × K, 기계가 바빠도 같은 판)
 		ChargeView.tick(caster, delta)
 		caster.finisher_cue.tick(caster, delta)
 		caster.queue_redraw()
@@ -69,6 +71,7 @@ func _initialize() -> void:
 	Engine.physics_ticks_per_second = 60 * K
 	Engine.max_physics_steps_per_frame = 8 * K
 	Engine.max_fps = 0
+	node_added.connect(_on_node_added)
 	_run()
 
 
@@ -79,13 +82,31 @@ func _list(name: String, fallback: Array) -> Array:
 	return Array(v.split("_", false)).map(func(x: String) -> float: return float(x))
 
 
+## 판마다 같게 (결정 모드, 시험 판만 — 게임 코드는 그대로): 적 버릇 씨앗 = 나온 차례 (시뮬 BossSim._on_spawned와 같음,
+## 없으면 FirstWait가 섞고 EnemyBrain이 인스턴스 id를 씀), 생성기 난수 = 판 씨앗 (_ready 전에, 첫 등장보다 먼저).
+func _on_node_added(n: Node) -> void:
+	if n is Enemy and (n as Enemy).ai_seed < 0:
+		_spawned += 1
+		(n as Enemy).ai_seed = _spawned
+	elif n is EnemySpawner:
+		(n as EnemySpawner).rng.seed = _game_seed
+
+
+## 물리 틱 n개 (그리기 프레임은 기계마다 틱 수가 달라 판 시작이 흔들린다).
+func _ticks(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
 func _wait(n: int) -> void:
 	for i in n:
 		await process_frame
 
 
+## 게임 시계 = 물리 틱 수 (틱 하나 = 게임 1/60초 = 실제 1/(60K)초). 예전엔 '실제 시각 × K'라 클라우드 기계가 바쁘면
+## 히트스톱·적 공격 시각·기술 제스처가 판마다 달라졌다 (같은 씨앗 12판 중 3판이 갈림, 끊김 세션 12-04). 기계가 따라오면 둘은 같다.
 func _wall_ms() -> int:
-	return Time.get_ticks_msec() * K
+	return int(Engine.get_physics_frames() * 1000 / 60)
 
 
 func _run() -> void:
@@ -158,12 +179,20 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_settings(hero_path)
 	_clocks()
 	seed(s)
+	_spawned = 0
+	_game_seed = s
+	BossDraw._rng = RandomNumberGenerator.new()  # 우두머리 기술 뽑기 (어려움+): 프로세스마다 섞던 것을 판 씨앗으로
+	BossDraw._rng.seed = s
 	# main.tscn의 stages에 없는 전장(2·3장)은 RunPick이 영웅의 1장으로 되돌린다 — 고른 전장을 목록에 넣고 띄운다 (시험 판만)
 	var node := (load(MAIN) as PackedScene).instantiate()
 	if "stages" in node and not node.stages.has(st):
 		node.stages.append(st)
 	change_scene_to_node(node)
-	await _wait(3)
+	var guard := 0
+	while current_scene != node and guard < 600:  # 장면이 바뀐 뒤 첫 틱부터 센다
+		guard += 1
+		await physics_frame
+	await _ticks(3)
 	var m: Node = current_scene
 	var r := {"result": "?", "total": 0.0, "boss_at": -1.0, "boss": 0.0, "potions": 0, "hops": 0, "died": ""}
 	if m == null or m.player == null or m.state == null:
@@ -174,10 +203,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		push_error("[vs-stage] asked %s ran %s" % [st.id, ran])
 		r["result"] = "WRONGSTAGE"
 		return r
-	m.spawner.rng.seed = s
 	if bool(plan().get("portrait", false)):
 		root.size = Vector2i(720, 1280)  # 장면을 연 뒤에 (처음 _initialize에서 건 것은 headless 창이 정사각으로 되돌렸다 — 46833625400)
-		await _wait(2)
+		await _ticks(2)
 	if s == int(plan().get("seeds", [s])[0]):
 		print("[vs-game] view half %s (세로 폰 330×587)" % str(SpawnPlace.view_half(m.spawner)))
 	var p: Player = m.player
@@ -220,7 +248,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 			m.seal_choice.pick(0)  # 첫 장 (시뮬 RunGrowth와 같음)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
 			GameTime.set_base(K)
-		await process_frame
+		await physics_frame  # 고르기·끝 판정도 틱마다 (그리기 프레임마다면 기계 따라 틱 수가 다름)
 	physics_frame.disconnect(step)
 	bot.charge.stop(bot)
 	if int(r.get("kills60", -1)) < 0:
