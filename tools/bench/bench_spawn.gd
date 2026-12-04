@@ -21,13 +21,16 @@ func _initialize() -> void:
 		return
 	var cmd := PackedStringArray(["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"),
 		"-s", "res://tools/bench/%s.gd" % run, "--"])
+	if rest.has("prof=1"):  # 스크립트 프로파일러는 지역 디버거(-d)가 있어야 돈다. 표는 godot.log에 (ACCUMULATED)
+		cmd.insert(0, "-d")
 	cmd.append_array(rest)
 	print("[spawn] %s" % " ".join(cmd))
+	var prof := rest.has("prof=1")
 	var out: Array = []
 	var code := OS.execute(OS.get_executable_path(), cmd, out, true)
 	for o in out:
 		for line in String(o).split("\n"):
-			if line.begins_with("[bench]") or line.begins_with("[spike]") or line.contains("SCRIPT ERROR"):
+			if prof or line.begins_with("[bench]") or line.begins_with("[spike]") or line.contains("SCRIPT ERROR"):
 				print(line)
 	print("[spawn] exit %d" % code)
 	quit(code)
