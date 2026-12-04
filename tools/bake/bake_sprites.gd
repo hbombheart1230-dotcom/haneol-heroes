@@ -60,8 +60,8 @@ static func name_matches(anim_name: String, cand: String) -> bool:
 	return Anims.name_matches(anim_name, cand)
 
 
-static func import_anim(ap: AnimationPlayer, from_path: String, src: String, key: String) -> String:
-	return Anims.import_anim(ap, from_path, src, key)
+static func import_anim(ap: AnimationPlayer, from_path: String, src: String, key: String, aim: bool = false) -> String:
+	return Anims.import_anim(ap, from_path, src, key, aim)
 
 
 func _setup(job: Dictionary) -> AnimationPlayer:
@@ -105,8 +105,11 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	world.add_child(_pivot)
 	var model: Node3D = (load(job["model"]) as PackedScene).instantiate()
 	_pivot.add_child(model)
+	if job.has("tighten"):  # 팔다리에서 먼 도포·칼집은 몸통에 (rigid보다 먼저: 손에 묶을 무기는 다시 손으로)
+		print("tighten verts: ", SkinTighten.apply(model, job["tighten"]))
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
-		print("rigid weapon verts: ", RigidWeapon.apply(model, job["rigid"]))
+		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
+			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
 	if job.has("prop"):  # 뼈에 붙이는 소품 (북)
 		BoneProp.apply(model, job["prop"])
 	if job.has("recolor"):
@@ -133,6 +136,7 @@ static func _recolor(model: Node, cfg: Dictionary) -> void:
 				mat.set_shader_parameter("c%d" % k, Color(stops[k]))
 			mat.set_shader_parameter("mix_amount", float(cfg.get("mix", 0.85)))
 			mat.set_shader_parameter("contrast", float(cfg.get("contrast", 1.25)))
+			mat.set_shader_parameter("gain", float(cfg.get("gain", 1.0)))
 			mat.set_shader_parameter("roughness_v", float(cfg.get("roughness", 0.55)))
 			mat.set_shader_parameter("specular_v", float(cfg.get("specular", 0.45)))
 			m.set_surface_override_material(i, mat)
@@ -191,7 +195,7 @@ func _bake(job: Dictionary) -> void:
 		var sheet := Image.create(FRAME * frames, FRAME * DIRS, false, Image.FORMAT_RGBA8)
 		var src := ""
 		if anim.has("from"):
-			src = import_anim(ap, anim["from"], anim["src"], anim["key"])
+			src = import_anim(ap, anim["from"], anim["src"], anim["key"], anim.get("aim", false))
 		else:
 			src = find_anim(ap, anim["src"])
 		if src == "":
@@ -211,6 +215,8 @@ func _bake(job: Dictionary) -> void:
 				ap.seek(minf(t, a.length), true)
 				ap.pause()
 				_lock_root(job)
+				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
+					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
 				await RenderingServer.frame_post_draw
 				await RenderingServer.frame_post_draw
 				if _post:
