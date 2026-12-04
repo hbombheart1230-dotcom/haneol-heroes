@@ -17,6 +17,8 @@ var defer_stop: bool = false
 var aim_dir: Vector2 = Vector2.ZERO
 ## 모으는 동안 끌어서 잡았는지 (끌지 않았으면 자동인 기술은 예전처럼, SkillDef.charge_aim_auto).
 var aim_steered: bool = false
+## 끈 세기 0~1 (ChargeAim.power): 거리를 고르는 기술(세종 성좌진)이 끝점 거리로.
+var aim_power: float = 1.0
 var _thud_done: bool = false
 ## 계속 치는 기술의 첫 닿음 진동을 냈는지 (first_tick_buzz; _thud_done과 따로 → 마지막 닿음 hit()의 퍽·진동이 남는다).
 var _tick_buzz_done: bool = false

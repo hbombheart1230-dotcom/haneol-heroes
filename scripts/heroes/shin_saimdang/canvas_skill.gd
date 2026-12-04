@@ -154,6 +154,6 @@ class TrapRun extends SkillRun:
 
 
 ## 조준 표시: 끈 방향 steer_offset 자리에 지금 충전의 화폭 반경 원.
-func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData) -> bool:
+func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _power: float = 1.0) -> bool:
 	ChargeAim.draw_circle_aim(canvas, dir * steer_offset, radius_for(c) + aim_edge_px, c, d)
 	return true
