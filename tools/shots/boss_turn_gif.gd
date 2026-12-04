@@ -1,7 +1,10 @@
 extends SceneTree
 ## 지옥 방향 틀기 (BossHell FEINT_TURN) 확인 그림: 우두머리 돌진 예고 중 영웅이 옆으로 비키면 예고가 반쯤 찼을 때 한 번 꺾이고,
 ## 꺾인 새 줄이 남은 예고 동안 보이는지. 프레임(f_000.png…) + times.txt → frames_to_gif.py.
+## 화면은 우두머리와 영웅 사이에 고정, 시간은 SLOW배 느리게 (클라우드 렌더가 느려 꺾이는 순간을 여러 칸에 담으려고 — times.txt는 실제 시각이라 gif도 느리게 돈다).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/boss_turn_gif.gd -- <out 폴더> [무대 id] [영웅 id]
+
+const SLOW := 4.0
 
 
 func _initialize() -> void:
@@ -47,14 +50,22 @@ func _run() -> void:
 	e.attack.begin_windup(e.global_position, player)
 	EnemyActions.on_windup(e)
 	BossHell.on_windup(e)  # 게임처럼 예고 시작 때 차례를 정한다
+	var cam := player.get_node_or_null("Camera2D") as Camera2D
+	if cam:  # 화면 고정 (영웅을 따라가면 꺾임이 화면 흔들림에 묻힌다)
+		cam.position_smoothing_enabled = false
+		cam.top_level = true
+		cam.global_position = (home + Vector2(300, 40)) * 0.5
+		cam.zoom *= 0.8
+	Engine.time_scale = 1.0 / SLOW
+	EnemyAttack.clock = func() -> float: return Time.get_ticks_msec() / (1000.0 * SLOW)  # 번쩍임 같은 시계도 게임 시간으로
 	var before := e.attack.aim_dir
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()
 	var stepped := false
-	while Time.get_ticks_msec() - t0 < 2600:
+	while Time.get_ticks_msec() - t0 < 1500.0 * SLOW:
 		await RenderingServer.frame_post_draw
-		if not stepped and Time.get_ticks_msec() - t0 > 150:
+		if not stepped and Time.get_ticks_msec() - t0 > 150.0 * SLOW:
 			stepped = true
 			hero = Vector2(300, 40)  # 예고 초반에 옆으로 비킴 → 반쯤에 꺾여 따라옴
 		player.global_position = hero
