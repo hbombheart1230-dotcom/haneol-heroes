@@ -49,7 +49,8 @@ func test_kill_beat_respects_hit_stop_off_for_caster_beside_hero() -> void:
 
 func _kill_one(f: Feedback) -> void:
 	var e: Enemy = ENEMY_SCENE.instantiate()
-	e.data = SOLDIER
+	e.data = SOLDIER.duplicate()
+	e.data.death_hold = 0.0  # 날아가는 시체(상한 시험)가 생기게
 	add_child(auto_free(e))
 	e.target = f.player
 	e.health.damage(9999)

@@ -52,14 +52,6 @@
 [ext_resource type="Resource" path="res://data/stages/zones/yodong_402_hop_feel.tres" id="hop_feel"]
 [ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/yodong_402.tres" id="bank"]
-[ext_resource type="Script" path="res://scripts/data/enemy_skin.gd" id="skin_script"]
-[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="don_chaser"]
-[ext_resource type="Resource" path="res://data/enemies/archer.tres" id="don_archer"]
-[ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="don_heavy"]
-[ext_resource type="Resource" path="res://data/enemies/elite_warrior.tres" id="don_elite_warrior"]
-[ext_resource type="Resource" path="res://data/enemies/elite_warrior_captain.tres" id="don_elite_warrior_captain"]
-[ext_resource type="Resource" path="res://data/enemies/khitan_shaman.tres" id="don_khitan_shaman"]
-[ext_resource type="Resource" path="res://data/enemies/khitan_bow_captain.tres" id="don_khitan_bow_captain"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -168,48 +160,6 @@ props = false
 look = ExtResource("look_atak")
 has_boss_at = true
 boss_at = Vector2(6, -1202)
-
-[sub_resource type="Resource" id="Skin_waegun_soldier"]
-script = ExtResource("skin_script")
-for_id = &"waegun_soldier"
-donor = ExtResource("don_chaser")
-display_name = "후연 망령 졸병"
-
-[sub_resource type="Resource" id="Skin_waegun_gunner"]
-script = ExtResource("skin_script")
-for_id = &"waegun_gunner"
-donor = ExtResource("don_archer")
-display_name = "후연 망령 궁수"
-
-[sub_resource type="Resource" id="Skin_waegun_heavy"]
-script = ExtResource("skin_script")
-for_id = &"waegun_heavy"
-donor = ExtResource("don_heavy")
-display_name = "후연 망령 중장"
-
-[sub_resource type="Resource" id="Skin_waegun_elite"]
-script = ExtResource("skin_script")
-for_id = &"waegun_elite"
-donor = ExtResource("don_elite_warrior")
-display_name = "후연 망령 백인장"
-
-[sub_resource type="Resource" id="Skin_waegun_captain"]
-script = ExtResource("skin_script")
-for_id = &"waegun_captain"
-donor = ExtResource("don_elite_warrior_captain")
-display_name = "후연 망령 정예병"
-
-[sub_resource type="Resource" id="Skin_waegun_drummer"]
-script = ExtResource("skin_script")
-for_id = &"waegun_drummer"
-donor = ExtResource("don_khitan_shaman")
-display_name = "후연 망령 북잡이"
-
-[sub_resource type="Resource" id="Skin_waegun_gunner_captain"]
-script = ExtResource("skin_script")
-for_id = &"waegun_gunner_captain"
-donor = ExtResource("don_khitan_bow_captain")
-display_name = "후연 망령 명궁"
 
 [resource]
 script = ExtResource("1_theme")
