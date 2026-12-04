@@ -1,7 +1,7 @@
 extends SceneTree
 ## 기술 하나를 느리게(시간 배율) 프레임마다 찍는다 → <폴더>/f_000.png… + times.txt (게임 시각 ms) → frames_to_gif.py.
 ## 장면은 growth_shot과 같다 (실제 main, 영웅 둘레 잡몹 8, 무적). 효과 겹 비교: HH_VFX_LAYERED=1 = 그림 셰이더 겹 켬 (시험),
-## HH_GIF_WIDE=1 = 화면 넓게 자름. HH_GIF_NO_CAST=1 = 기술 없이 평타만 (칸 인자는 그대로 둠). HH_GRUNT_INK=1|2 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
+## HH_GIF_WIDE=1 = 화면 넓게 자름. HH_GIF_NO_CAST=1 = 기술 없이 평타만 (칸 인자는 그대로 둠). HH_GIF_SPREAD=1 = 적을 앞쪽에 흩어 멈춰 세움. HH_GRUNT_INK=1|2 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
 ## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
@@ -135,7 +135,12 @@ func _ring(n: int) -> void:
 	var st: StageTheme = load("res://data/stages/%s.tres" % GameSettings.stage_id)
 	var d: EnemyData = st.waves.waves[0].enemies[0] if st.waves else st.spawn_table[0]
 	for i in maxi(n - alive, 0):
-		var e := spawner.spawn_at(d, player.global_position + Vector2.from_angle(TAU * i / n) * 170.0)
+		var at := player.global_position + Vector2.from_angle(TAU * i / n) * 170.0
+		if OS.get_environment("HH_GIF_SPREAD") == "1":  # 앞쪽에 90px 간격으로 흩어 세움 (평타 갈래가 옆 적으로 튀는 게 보이게), 멈춰 둠
+			at = player.global_position + Vector2((i % 4 - 1.5) * 95.0, -330.0 - (i / 4) * 100.0)
+		var e := spawner.spawn_at(d, at)
+		if e and OS.get_environment("HH_GIF_SPREAD") == "1":
+			e.set_physics_process(false)
 		if e:
 			e.speed_mult = 0.0
 			e.health.max = 99999
