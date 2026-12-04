@@ -1,0 +1,223 @@
+extends SceneTree
+## 중간 우두머리 '한 수' 전·후 클립 (2·3장 24수, 메인 2026-12-04): 그 전장 main 장면에 중간 하나(+도우미 졸병)를 세우고
+## 영웅이 그 수를 부르는 짧은 동작을 하게 둔 채 칸을 찍는다. 전 = 같은 적에서 새 칸을 지운 사본(한산·초충도 본), 후 = 그대로.
+## godot --path . --resolution 720x1280 -s res://tools/shots/mid_moves_clips.gd -- <전장 id> <영웅 id> <적 id,적 id,…> <출력 폴더> [초=8]
+## 출력: <출력>/<적>_<before|after>/f_000.png … (절반 크기, 두 틀에 한 장). 이어 붙이기·mp4는 tools/shots/mid_moves_compose.py.
+
+const CROP := Vector2i(720, 960)
+const SCALE := 0.5
+
+var main: Node
+var player: Player
+var spawner: EnemySpawner
+var caster: SkillCaster
+var spot: Vector2
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	var out: String = a[3]
+	var seconds := float(a[4]) if a.size() > 4 else 8.0
+	main = await ShotStage.open(self, StringName(a[0]), StringName(a[1]))
+	await _wait(6.0)  # 물결 알림 띠가 지나간 뒤
+	player = main.get_node("Player") as Player
+	spawner = main.get_node("EnemySpawner") as EnemySpawner
+	caster = player.get_node("SkillCaster") as SkillCaster
+	spot = ShotStage.brazier_spot(main)
+	if main.progress and main.progress.config:  # 강화 고르기 창이 끼지 않게
+		var cfg := main.progress.config.duplicate() as RunConfig
+		cfg.levels = null
+		cfg.xp_base = 1000000000
+		main.progress.config = cfg
+	for id in String(a[2]).split(","):
+		for mode in ["before", "after"]:
+			await _clip(id, mode, "%s/%s_%s" % [out, id, mode], seconds)
+	print("MID_CLIPS done")
+	quit()
+
+
+func _clip(id: String, mode: String, dir: String, seconds: float) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	_clear()
+	ShotStage.move_hero(main, spot)
+	player.health.max = 999999
+	player.health.current = 999999
+	var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+	if mode == "before":
+		d = strip(d)
+	var e := spawner.spawn_at(d, spot + Vector2(40, -330))
+	e.target = player
+	var helpers := _helpers(id, e.global_position)
+	var t0 := Time.get_ticks_msec()
+	var n := 0
+	var k := 0
+	var next_act := 0.6
+	while Time.get_ticks_msec() - t0 < int(seconds * 1000.0):
+		var t := (Time.get_ticks_msec() - t0) / 1000.0
+		player.health.current = player.health.max
+		if t >= next_act:
+			next_act = t + _act(id, e, helpers, t)
+		_react(id, e)
+		spawner.active = id == "silla_shaman" and not get_nodes_in_group(ReviveSwirl.GROUP).is_empty()  # 넋 일으키기만 (그 틀에)
+		await RenderingServer.frame_post_draw
+		if k % 2 == 0:
+			_grab().save_png("%s/f_%03d.png" % [dir, n])
+			n += 1
+		k += 1
+		await process_frame
+	spawner.active = false
+	print("MID_CLIP %s %s frames=%d" % [id, mode, n])
+
+
+## 전 사본: 새 칸을 지운다 (행동 답·오라 수·칼 꽂기·장막·방패 세우기·되돌아오기 등).
+static func strip(src: EnemyData) -> EnemyData:
+	var d := src.duplicate(true) as EnemyData
+	if d.behaviour:
+		var b := d.behaviour.duplicate() as EnemyBehaviourData
+		for f in ["line_answer", "zone_stomp", "pulled_answer", "ally_answer", "big_answer", "attached_answer", "camp_answer",
+				"miss_answer", "unslow_answer", "finisher_answer", "wall_answer"]:
+			b.set(f, null)
+		b.keep_outside_reach = 0.0
+		b.guard_ally = false
+		d.behaviour = b
+	if d.aura:
+		var au := d.aura.duplicate() as EnemyAuraData
+		au.push_return = false
+		au.dry_marks = false
+		au.wake_attack = null
+		au.revive = false
+		au.veil_beyond = 0.0
+		au.eat_summons_min = 0
+		au.spread_px = 0.0
+		au.dodge_counter = false
+		d.aura = au
+	for p in d.patterns:
+		var a := p as EnemyAttackData
+		while a:
+			a.stick_on_miss = false
+			a.curtain_px = 0.0
+			if a.spawn_on_strike and a.spawn_on_strike.id == &"hansan_bamboo_shield":
+				a.spawn_on_strike = null
+			a = a.follow_up
+	return d
+
+
+## 도우미 (그 수가 보이게): 졸병·지킬 아군.
+func _helpers(id: String, at: Vector2) -> Array:
+	var out: Array = []
+	var soldier := load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	match id:
+		"myeong_ronin", "noryang_lantern", "yodong_horn", "silla_shaman", "fg_driver", "mk_squirrel":
+			for i in 3:
+				out.append(spawner.spawn_at(soldier, at + Vector2(-110 + 110 * i, 130)))  # 오라 안
+		"mk_beast":
+			out.append(spawner.spawn_at(load("res://data/enemies/mk_frog.tres") as EnemyData, at + Vector2(-240, -200)))
+		"yodong_archer":
+			var ally := Node2D.new()
+			ally.add_to_group(AllyHero.GROUP)
+			main.add_child(ally)
+			out.append(ally)
+	return out
+
+
+## 영웅의 짧은 동작 (그 수의 계기). 반환: 다음 동작까지 초.
+func _act(id: String, e: Enemy, helpers: Array, _t: float) -> float:
+	if not is_instance_valid(e):
+		return 99.0
+	var to := (e.global_position - player.global_position).normalized()
+	player.facing = to
+	match id:
+		"myeong_inferno", "cc2_mantis":
+			caster.combo_tap()
+			return 0.25
+		"myeong_ronin":
+			caster.cast(SkillCaster.Slot.TAP)
+			return 2.0
+		"noryang_ironclad":
+			var tap := caster.def_of(SkillCaster.Slot.TAP)
+			if tap and "whirl_time" in tap and float(tap.get("whirl_time")) <= 0.0:
+				tap.set("whirl_time", 2.5)
+			ShotStage.move_hero(main, e.global_position + Vector2(0, 60))
+			caster.cast(SkillCaster.Slot.TAP)
+			return 3.0
+		"noryang_ninja", "yodong_rider":
+			caster.cast(SkillCaster.Slot.DASH)
+			return 2.5
+		"noryang_lantern":
+			var wet := load("res://data/upgrades/synergies/yi_sun_sin_wet.tres") as SynergyDef
+			for h in helpers:
+				if is_instance_valid(h) and wet and wet.effect and wet.effect.has_method("mark"):
+					wet.effect.mark(caster._context(), h)
+			return 1.2
+		"yodong_horn":
+			for h in helpers:
+				if is_instance_valid(h):
+					(h as Enemy).stun(2.5)
+			return 4.0
+		"silla_spear":
+			caster.cast(SkillCaster.Slot.COUNTER)
+			return 3.5
+		"silla_shaman":
+			for h in helpers:
+				if is_instance_valid(h) and not (h as Enemy).health.is_dead():
+					(h as Enemy).health.damage(9999)
+					return 2.0
+			return 99.0
+		"tsushima_ronin":
+			caster.cast(SkillCaster.Slot.TAP)
+			return 3.0
+		"tsushima_sand", "mk_frog":
+			caster.combo_tap()
+			return 0.4
+		"fg_archer":
+			e.slow(0.5, 1.5)
+			return 3.0
+		"cc2_toad":
+			caster.cast(SkillCaster.Slot.TAP)
+			return 3.0
+		"cc2_frog":
+			var edge := MidCues.nearest_edge(player.walk_area, player.global_position)
+			if edge != Vector2.INF:
+				ShotStage.move_hero(main, player.global_position.lerp(edge, 0.85))
+			return 99.0
+		"mk_squirrel":
+			player.register_evade()
+			caster.cast(SkillCaster.Slot.COUNTER)
+			return 3.5
+	return 99.0
+
+
+## 매 틀 반응 (예고를 보고 옆으로 피하기 — 쌍칼·기마).
+func _react(id: String, e: Enemy) -> void:
+	if not is_instance_valid(e) or e.attack == null:
+		return
+	if (id == "myeong_shadow" or id == "fg_rider") and e.attack.state == EnemyAttack.State.WINDUP and e.attack.windup_left() < 0.2 \
+			and not player.is_dashing():
+		player.request_dash((e.global_position - player.global_position).normalized().orthogonal())
+
+
+func _clear() -> void:
+	for c in spawner.get_children():
+		if c is Enemy or c is BossMark or c is StuckBlade or c is RainCurtain or c is ReviveSwirl:
+			c.queue_free()
+	for n in get_nodes_in_group(AllyHero.GROUP):
+		n.queue_free()
+
+
+func _grab() -> Image:
+	var img := root.get_texture().get_image()
+	var c := (img.get_size() / 2 - CROP / 2).clamp(Vector2i.ZERO, img.get_size() - CROP)
+	var r := img.get_region(Rect2i(c, CROP))
+	r.resize(int(CROP.x * SCALE), int(CROP.y * SCALE), Image.INTERPOLATE_BILINEAR)
+	r.convert(Image.FORMAT_RGBA8)
+	return r
+
+
+func _wait(sec: float) -> void:
+	var end := Time.get_ticks_msec() + int(sec * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await process_frame
