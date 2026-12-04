@@ -148,7 +148,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	var v := skill.vfx_impact
 	if v.has_bolt() and fx:
 		fx.add_bolt(pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time, v.bolt_color, v.bolt_segments,
-			v.bolt_jitter, _bolt_alpha(v))
+			v.bolt_jitter, _bolt_alpha(v), v.ink_shadow, v.ink_shadow_width)
 	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
 		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
 	Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
@@ -214,7 +214,8 @@ func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -
 		return
 	var v := skill.vfx_impact if skill else null
 	if v and v.has_bolt():
-		fx.add_bolt(a, b, width, duration, v.bolt_color, v.bolt_segments, v.bolt_jitter, _bolt_alpha(v))
+		fx.add_bolt(a, b, width, duration, v.bolt_color, v.bolt_segments, v.bolt_jitter, _bolt_alpha(v), v.ink_shadow,
+			v.ink_shadow_width)
 	else:
 		fx.add_slash(a, b, width, duration, color)
 

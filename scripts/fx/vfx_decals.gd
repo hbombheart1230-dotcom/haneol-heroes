@@ -17,6 +17,8 @@ var _glow: Node2D
 ## 조각 등장·바늘·눈금·베인 자국·모이는 기운 (같은 수묵 셰이더), 바닥 자국 (적 아래).
 var pieces: VfxPieces
 var ground: VfxGround
+## 그림·띠 밑 먹 그림자 (SkillVfxData.ink_shadow, 부모 뒤).
+var ink_shadow: VfxInkShadow
 
 
 func _init(p_feel: CombatFeelData = null) -> void:
@@ -34,6 +36,8 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	mat.set_shader_parameter("ramp_tex", VfxRamp.atlas())  # 영웅 색 띠 (SkillVfxData.ramp가 있는 그림만)
 	mat.set_shader_parameter("ramp_flash", VfxRamp.flash_strength())  # 안 다: 띠 그림이 나올 때 번쩍
 	material = mat
+	ink_shadow = VfxInkShadow.new()  # 빛 번짐(_glow)보다 먼저 붙여 그 밑에 (둘 다 부모 뒤)
+	add_child(ink_shadow)
 	_glow = Node2D.new()
 	_glow.show_behind_parent = true
 	var add := CanvasItemMaterial.new()
@@ -80,6 +84,9 @@ func strip_for(d: SkillVfxData, a: Vector2, b: Vector2, level: int = 0, width: f
 	if d and (d.strip or d.strip_sheet):
 		strip(d.strip_at(0.0), a, b, width if width > 0.0 else d.strip_width, d.strip_time, d.strip_reveal,
 			1.0 if width > 0.0 else d.size_mult(level), d.bright_for(level), d)
+		if d.has_ink_shadow():  # 띠 밑 먹 그림자 (같은 모양)
+			var w := (width if width > 0.0 else d.strip_width * d.size_mult(level)) * d.ink_shadow_size
+			ink_shadow.add_strip(d.strip_at(0.0), a, b, w, d.ink_shadow, d.strip_time)
 
 
 ## 그림 터뜨리기. level = 기술 강화 단계 (클수록 크고 밝고 겹이 많다).
@@ -98,6 +105,9 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	var size := float(pl["size"])
 	var bright := d.bright_for(level)
 	ground.mark(d, pos, level, float(pl["ground_k"]))
+	if d.has_ink_shadow():  # 그림 밑 먹 그림자 (같은 모양, 조금 크게; 조각 그림이면 다 모인 모양 한 장)
+		ink_shadow.add(d.decal_at(0.0), pos, base_rot, size * d.ink_shadow_size, d.ink_shadow,
+			d.decal_time * float(pl["time"]), float(pl["grow"]))
 	if d.piece_count > 0:  # 조각으로 펼침 (한 장 통째 대신)
 		if band_radius > 0.0 and size > 0.0:
 			pl["band_k"] = d.fitted_size(band_radius) / size
