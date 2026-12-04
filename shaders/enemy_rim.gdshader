@@ -15,6 +15,9 @@ uniform vec4 army_tint : source_color = vec4(1.0);
 uniform float tint_mix = 0.0;
 // 구운 시트 한 칸 크기(px). 이웃 칸(다른 프레임)의 알파를 읽지 않도록 지금 칸 안에서만 본다. 0이면 제한 없음.
 uniform float cell_px = 0.0;
+// 격자 시트면 지금 칸 밖(이웃 프레임)을 읽지 않게 UV로 칸을 막는다. 빽빽하게 담은 시트(SpriteSheetSet.packed_regions)는 조각 둘레가
+// 비어 있어(pack_sheets.gd 여유) 막을 필요가 없고 UV 격자도 없다 → false.
+uniform bool grid_cells = true;
 uniform vec4 ghost_color : source_color = vec4(0.0);
 // 망령 몸 불투명도 (1 = 안 비침), 칸 아래에서 사라지는 비율.
 uniform float ghost_body_alpha = 1.0;
@@ -61,7 +64,7 @@ void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
 	vec2 lo = vec2(0.0);
 	vec2 hi = vec2(1.0);
-	if (cell_px > 0.0) {
+	if (cell_px > 0.0 && grid_cells) {
 		// 큰 칸 동작(쓰러짐·죽음)은 시트 높이 / 8방향이 칸 크기 (SpriteSheetSet.cell_size와 같게)
 		vec2 cell = TEXTURE_PIXEL_SIZE * max(cell_px, 1.0 / (TEXTURE_PIXEL_SIZE.y * 8.0));
 		lo = floor(UV / cell) * cell;
