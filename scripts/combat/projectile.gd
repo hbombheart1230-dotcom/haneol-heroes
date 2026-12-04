@@ -17,6 +17,8 @@ extends HitBox2D
 @export var splash_vfx: SkillVfxData
 ## true면 적중 후에도 사라지지 않고 계속 관통한다.
 @export var pierce: bool = false
+## 영웅 평타 탄 (RangedShot.spawn이 켬): 평타를 막는 적(EnemyData.blocks_basic_shots, 목책)에 닿으면 피해 없이 사라진다.
+var basic := false
 ## 크기 배율 (충돌 영역과 그림 모두).
 @export var size_scale: float = 1.0
 ## true면 해일검기 물결 모양으로 그린다.
@@ -114,6 +116,21 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
+## 맞기 전에 (HitBox2D가 피해를 넣기 전): 평타 탄이 엄폐 적(목책)에 닿으면 피해 없이 막힌다 — 맞은 몸만 번쩍, 둔탁한 소리.
+func _on_area_entered(area: Area2D) -> void:
+	if basic and not ignore_collisions and area is HurtBox2D:
+		var en := area.get_parent() as Enemy
+		if en and en.data and en.data.blocks_basic_shots:
+			ignore_collisions = true
+			set_deferred("monitoring", false)
+			en._flash = 0.08
+			if Feedback.instance:
+				Feedback.instance.play(&"mat_blunt", 0.05, 1.3)
+			queue_free()
+			return
+	super(area)
+
+
 func _on_action_applied(hurt_box: HurtBox2D) -> void:
 	hits += 1
 	if knockback > 0.0 and hurt_box and hurt_box.get_parent() is Enemy:
@@ -135,8 +152,8 @@ func splash(hit_en: Enemy) -> int:
 	var n := 0
 	for e in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := e as Enemy
-		if en == null or en == hit_en or not is_instance_valid(en) or en.is_queued_for_deletion():
-			continue
+		if en == null or en == hit_en or not is_instance_valid(en) or en.is_queued_for_deletion() or (en.data and not en.data.auto_target):
+			continue  # 목책처럼 자동 공격이 고르지 않는 적은 번짐도 안 맞는다
 		var h := en.get_node_or_null("Health") as Health
 		if h == null or not h.is_alive() or en.global_position.distance_to(at) > splash_radius:
 			continue
