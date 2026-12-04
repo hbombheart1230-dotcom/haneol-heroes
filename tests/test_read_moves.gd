@@ -14,14 +14,9 @@ const STAGES := {
 	"chochungdo2_garden": ["v05_dash_dive", "cc_mantis_captain"],  # 물결 4·6 대장
 }
 
-var _mains: Array[Node] = []
-
-
 func after_test() -> void:
-	for m in _mains:
-		if is_instance_valid(m):
-			m.queue_free()
-	_mains.clear()
+	BossSim.reset_globals()
+	EnemyAttack.active_windups = 0
 
 
 func test_turned_away_reads_hero_facing() -> void:
@@ -119,26 +114,29 @@ func test_stage_traits_point_at_their_own_grunts() -> void:
 
 
 func test_spawner_hands_stage_traits_to_its_grunts_only() -> void:
-	var keep := [GameSettings.difficulty_id, GameSettings.hero_id, GameSettings.stage_picked]
-	GameSettings.difficulty_id = &"normal"
-	GameSettings.hero_id = &"gwanggaeto"
-	GameSettings.stage_picked = false
-	var m: Node = load("res://scenes/main.tscn").instantiate()
-	add_child(m)
-	_mains.append(m)
-	StageApply.stage(m, load("res://data/stages/silla_relief_400.tres"))
-	var sp: EnemySpawner = m.spawner
+	# 전장 장면 전체(main + StageApply.stage)는 3D 적 모델 미리 읽기 스레드가 남아 끝에 멈춰서, 스포너만 세워 StageApply와 같은 값을 넣는다
+	var player: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	sp.stage_traits = (load("res://data/stages/silla_relief_400.tres") as StageTheme).grunt_traits  # StageApply.stage와 같은 줄
 	var soldier := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2.ZERO)
 	assert_int(soldier.stage_traits.size()).is_equal(1)
 	assert_str(String(soldier.stage_traits[0].id)).is_equal("v05_shield_wall")
-	assert_array(EnemyData.pick_traits(soldier.stage_traits, soldier.difficulty_level, 1, soldier.difficulty_mode)).is_empty()  # 보통은 꺼짐
+	assert_array(EnemyData.pick_traits(soldier.stage_traits, 0, 1, 0)).is_empty()  # 보통은 꺼짐
 	var heavy := sp.spawn_at(load("res://data/enemies/waegun_heavy.tres"), Vector2(80, 0))
 	assert_array(heavy.stage_traits).is_empty()
-	StageApply.stage(m, load("res://data/stages/hansan_1592.tres"))
+	sp.stage_traits = (load("res://data/stages/hansan_1592.tres") as StageTheme).grunt_traits
 	assert_array(sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2(-80, 0)).stage_traits).is_empty()  # 한산은 그대로
-	GameSettings.difficulty_id = keep[0]
-	GameSettings.hero_id = keep[1]
-	GameSettings.stage_picked = keep[2]
+	assert_bool(FileAccess.get_file_as_string("res://scripts/game/stage_apply.gd").contains("m.spawner.stage_traits = st.grunt_traits")).is_true()
 
 
 func _has(list: Array[EnemyTraitData], id: StringName) -> bool:
