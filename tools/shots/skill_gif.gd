@@ -1,7 +1,7 @@
 extends SceneTree
 ## 기술 하나를 느리게(시간 배율) 프레임마다 찍는다 → <폴더>/f_000.png… + times.txt (게임 시각 ms) → frames_to_gif.py.
 ## 장면은 growth_shot과 같다 (실제 main, 영웅 둘레 잡몹 8, 무적). 효과 겹 비교: HH_VFX_LAYERED=1 = 그림 셰이더 겹 켬 (시험),
-## HH_GIF_WIDE=1 = 화면 넓게 자름. HH_GIF_NO_CAST=1 = 기술 없이 평타만 (칸 인자는 그대로 둠). HH_GIF_SPREAD=1 = 적을 앞쪽에 흩어 멈춰 세움. HH_GRUNT_INK=1|2 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
+## HH_GIF_WIDE=1 = 화면 넓게 자름. HH_GIF_FULL=1 = 화면 전체 (광고용). HH_GIF_NO_CAST=1 = 기술 없이 평타만 (칸 인자는 그대로 둠). HH_GIF_SPREAD=1 = 적을 앞쪽에 흩어 멈춰 세움. HH_GRUNT_INK=1|2 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
 ## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
@@ -113,6 +113,8 @@ func _run() -> void:
 		var img := root.get_texture().get_image()
 		var vk := img.get_width() / 720.0
 		var crop := CROP if OS.get_environment("HH_GIF_WIDE") != "1" else Rect2i(0, 160, 720, 900)  # 넓게: 멀리 떨어지는 그림까지
+		if OS.get_environment("HH_GIF_FULL") == "1":  # 광고용: 세로 화면 전체
+			crop = Rect2i(0, 0, 720, 1280)
 		img.get_region(Rect2i(Vector2i(Vector2(crop.position) * vk), Vector2i(Vector2(crop.size) * vk))).save_png(
 			"%s/f_%03d.png" % [out, i])
 		lines.append("%d" % roundi(t * 1000.0))
