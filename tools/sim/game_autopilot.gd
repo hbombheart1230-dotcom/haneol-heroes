@@ -144,7 +144,6 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			if ty:
 				print(ty.hits_line("game", lab, float(m), int(s)))
 				print(ty.waves_line("game", lab, float(m), int(s)))
-				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
 				var bl := ty.boss_line("game", lab, float(m), int(s))
 				if bl != "":
 					print(bl)
