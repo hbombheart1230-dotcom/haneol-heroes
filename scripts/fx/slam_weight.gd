@@ -170,7 +170,7 @@ func _draw_top() -> void:
 			draw_weight(_top, base, s, sq, fade, data, _seed)
 		SlamWeightData.Falls.DROP:  # 입·손에서 호를 그리며 날아와 닿는다 (닿으면 바닥 튐이 대신)
 			if landed < 0.0:
-				var t := 1.0 - h / maxf(data.height, 1.0)
+				var t := sqrt(clampf(1.0 - h / maxf(data.height, 1.0), 0.0, 1.0))  # 고른 빠르기로 호를 따라 (떨어짐의 t²를 풀어서 — 입 앞에 오래 머물지 않게)
 				var at := (from_global - global_position).lerp(Vector2.ZERO, t) + Vector2(0, -data.drop_arc * 4.0 * t * (1.0 - t))
 				SlamDropArt.drop(_top, at, radius * data.drop_size, data.drop_color, data.halo, fade, _seed)
 		SlamWeightData.Falls.POLE:  # 깃대가 꽂힌다 (닿으면 꽂힌 깃발 적이 대신)
