@@ -167,11 +167,30 @@ func _variant(hero_path: String, v: String) -> void:
 	if v == "":
 		return
 	var h := load(hero_path) as HeroData
-	if _sf_base.is_empty():
-		_sf_base = {"interval": h.attack.melee_interval, "hard": h.hard_hit}
-	var hh: HardHitData = _sf_base["hard"]
-	h.attack.melee_interval = _sf_base["interval"]
-	h.hard_hit = hh
+	if not _sf_base.has(hero_path):
+		_sf_base[hero_path] = {"interval": h.attack.melee_interval, "hard": h.hard_hit, "launch": h.attack.heavy_launch_px,
+			"pool": h.attack.heavy_pool_time, "gaps": h.attack.step_gap_mults.duplicate(),
+			"delay": h.kit.charge.get("delay") if h.kit and h.kit.charge else null}
+	var b: Dictionary = _sf_base[hero_path]
+	h.attack.melee_interval = b["interval"]
+	h.hard_hit = b["hard"]
+	h.attack.heavy_launch_px = b["launch"]
+	h.attack.heavy_pool_time = b["pool"]
+	h.attack.step_gap_mults = b["gaps"].duplicate()
+	if b["delay"] != null:
+		h.kit.charge.set("delay", b["delay"])
+	if h.id == &"shin_saimdang":
+		if v == "off":  # v3 전 (af133082): 3타 날림 110, 먹 웅덩이 없음, 1타 앞 0.909, 화폭 박자 = 스크립트 기본값
+			h.attack.heavy_launch_px = 110.0
+			h.attack.heavy_pool_time = 0.0
+			var g := h.attack.step_gap_mults.duplicate()
+			g[0] = 0.909
+			h.attack.step_gap_mults = g
+			h.kit.charge.set("delay", h.kit.charge.get_script().get_property_default_value("delay"))
+		print("[vs-variant] %s %s launch %.0f pool %.1f gap0 %.3f delay %s" % [h.id, v, h.attack.heavy_launch_px, h.attack.heavy_pool_time,
+			h.attack.step_gap_mults[0], str(h.kit.charge.get("delay"))])
+		return
+	var hh: HardHitData = b["hard"]
 	if v == "off" or v == "rhythm":
 		h.attack.melee_interval = 0.76  # v3 전 값 (ee925234: 0.76→0.70)
 	if v == "off":
@@ -185,7 +204,7 @@ func _variant(hero_path: String, v: String) -> void:
 		var c2 := hh.duplicate() as HardHitData
 		c2.mid_freeze_scale = -1.0
 		h.hard_hit = c2
-	print("[vs-variant] %s interval %.2f hard_hit %s" % [v, h.attack.melee_interval, "none" if h.hard_hit == null else "stop %.2f push %.0f mid %.1f" % [h.hard_hit.stop, h.hard_hit.push_px, h.hard_hit.mid_freeze_scale]])
+	print("[vs-variant] %s %s interval %.2f hard_hit %s" % [h.id, v, h.attack.melee_interval, "none" if h.hard_hit == null else "stop %.2f push %.0f mid %.1f" % [h.hard_hit.stop, h.hard_hit.push_px, h.hard_hit.mid_freeze_scale]])
 
 
 func _settings(hero_path: String) -> void:
