@@ -21,6 +21,8 @@ var use_hazards: bool = false
 ## 장치 예고 줄 안에 서 있으면 위아래로 비킨다 (끄면 줄을 무시하고 싸운다 = 가장 많이 맞는 쪽).
 var dodge_hazards: bool = true
 var hazards: StageHazards
+## 장치마다 마지막으로 센 것 (장치 id → report). 구역을 넘으면 장치가 새로 깔려 앞 구역 것도 합에 남게.
+var _hz_reports := {}
 ## 탕약 항아리 (게임 StageApply: StageTheme.breakable → BreakableField, 2026-12-02 시뮬 맞추기 #2). 봇은 항아리를 일부러 찾지 않는다:
 ## 싸우다 근접 부채꼴·내닫기에 걸린 것만 깨고, 떨어진 탕약은 밟으면 마신다 (사람이 찾아 깨는 몫은 빠짐 = 하한). 끄면 예전처럼 없음.
 var use_jars: bool = true
@@ -251,7 +253,8 @@ func _tick_hazards(res: Dictionary) -> void:
 		if not (hz is LaneStrike):
 			hz._physics_process(DT)
 			if hz.has_method("report"):
-				res.merge(hz.report(), true)  # 장치마다 센 것 (엄폐: 막은 수·깨진 수 …)
+				_hz_reports[hz.get_instance_id()] = hz.report()  # 장치마다 센 것 (엄폐: 막은 수·깨진 수 …)
+				_sum_hazard_reports(res)
 			continue
 		var lane := hz as LaneStrike
 		var before := lane.strikes
@@ -260,6 +263,15 @@ func _tick_hazards(res: Dictionary) -> void:
 			res["hz_strikes"] += 1
 			res["hz_enemy_hits"] += lane.last_enemy_hits
 			res["hz_hero_hits"] += 1 if lane.last_hero_hit else 0
+
+
+## 판 전체(모든 구역의 장치) 합.
+func _sum_hazard_reports(res: Dictionary) -> void:
+	var total := {}
+	for r: Dictionary in _hz_reports.values():
+		for k in r:
+			total[k] = total.get(k, 0) + r[k]
+	res.merge(total, true)
 
 
 ## 영웅이 지금 밟으면 다치는 장치 위인지 (풀불 GrassFire.step_danger_at): 모으기를 놓고 걸어서 벗어나게 (SimCharge).
