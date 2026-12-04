@@ -352,7 +352,7 @@ func _on_died(_entity: Node) -> void:
 	EnemySteer.roster += 1
 	remove_from_group(BOSS_GROUP)
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
-	var posed := EnemyDeathPose.begin(self)  # 죽는 동작이 있으면 몸이 쓰러졌다 사라진다 (없으면 바로 날아감)
+	var posed := EnemyRetreat.begin(self) or EnemyDeathPose.begin(self)  # 살아남은 장수는 물러나 흩어짐, 죽는 동작이 있으면 쓰러졌다 사라진다
 	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)
 	killed.emit(self)
 	if not posed:

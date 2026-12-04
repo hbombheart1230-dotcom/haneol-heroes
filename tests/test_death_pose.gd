@@ -150,6 +150,9 @@ func _commander(live: bool) -> Enemy:
 	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, live)
 	var e: Enemy = ENEMY_SCENE.instantiate()
 	e.data = _load(COMMANDER)
+	if e.data.defeat_retreat:  # 와키자카(실명, 12-05)는 물러나 흩어짐 — 여기선 3D 리그 쓰러짐 틀을 보려고 끈 사본 (물러남은 test_enemy_retreat)
+		e.data = e.data.duplicate() as EnemyData
+		e.data.defeat_retreat = false
 	add_child(auto_free(e))
 	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, was)
 	e.set_physics_process(false)

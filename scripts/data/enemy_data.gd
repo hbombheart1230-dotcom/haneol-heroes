@@ -35,6 +35,11 @@ extends Resource
 ## 쓰러지는 죽음 (EnemyDeathPose): 죽는 동작("death" 클립·시트)이 있으면 처치부터 사라지기 시작까지(초, 판 시각).
 ## 음수 = 처치 연출(boss_feel.finale_time) 안에 다 사라지게 맞춤 (연출이 없으면 쓰지 않음). 0 = 쓰지 않고 바로 날아간다.
 @export var death_hold: float = -1.0
+## 기록상 살아남은 장수 (와키자카·시마즈·이만주·모용희·도도, 사용자 12-05): 쓰러뜨리면 죽는 동작 대신 등을 돌려
+## retreat_time초 동안 retreat_px만큼 물러나며 먹 안개로 옅어진다 (EnemyRetreat). 처치 띠·결과 화면은 '적장 퇴각'.
+@export var defeat_retreat: bool = false
+@export var retreat_time: float = 1.0
+@export var retreat_px: float = 140.0
 ## 그 가운데 다 쓰러진 뒤 누워 있는 시간(초). 나머지 시간에 죽는 동작이 끝까지 돈다.
 @export var death_rest: float = 0.45
 ## 누운 몸이 죽음 모양(연기·종이 + 먹 자국)과 함께 옅어져 사라지는 시간(초).

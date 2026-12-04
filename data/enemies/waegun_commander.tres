@@ -351,6 +351,7 @@ seal_art = ExtResource("art_boss_phase_seal_1")
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("Boss_shock_follow")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
@@ -371,6 +372,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+defeat_retreat = true
 traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot")])
 voice = ExtResource("vo_voice")
 hit_weight = ExtResource("hit_weight")
