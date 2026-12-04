@@ -46,11 +46,14 @@ func test_retreat_moves_away_fades_and_leaves_count() -> void:
 	assert_bool(e.has_meta(EnemyDeathPose.META)).is_true()
 	assert_int(sp.alive_count()).is_less(before)  # 물러나는 몸은 살아 있는 수에서 빠진다
 	var start := e.global_position
-	await get_tree().create_timer(0.08).timeout
-	if is_instance_valid(e):
-		assert_float(e.global_position.y).is_less(start.y)  # 영웅(아래) 반대쪽(위)으로
-		assert_float(e.sprite.modulate.a).is_less(1.0)
-	await get_tree().create_timer(0.3).timeout
+	var r := e.get_meta(EnemyDeathPose.META) as EnemyRetreat
+	r._start_ms -= 80  # 시각을 앞당겨 진행 (처치 멈칫이 실제 시각을 붙잡아도 같게)
+	r._process(0.0)
+	assert_float(e.global_position.y).is_less(start.y)  # 영웅(아래) 반대쪽(위)으로
+	assert_float(e.sprite.modulate.a).is_less(1.0)
+	r._start_ms -= 1000
+	r._process(0.0)
+	await get_tree().process_frame
 	assert_bool(is_instance_valid(e)).is_false()  # 다 옅어지면 사라짐
 
 
@@ -59,3 +62,20 @@ func test_wakizaka_retreats_with_retreat_banner() -> void:
 	assert_str(d.display_name).is_equal("와키자카 야스하루")
 	assert_bool(d.defeat_retreat).is_true()
 	assert_str(d.boss_feel.finale_subtitle).is_equal("적장 퇴각")
+
+
+func test_3d_commander_turns_away_and_runs() -> void:
+	var was: Variant = ProjectSettings.get_setting(EnemySprite3D.Switch.SETTING, true)
+	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, true)
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load("res://data/enemies/waegun_commander.tres")
+	e.target = player
+	add_child(auto_free(e))
+	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, was)
+	e.set_physics_process(false)
+	player.global_position = e.global_position + Vector2(0, 200)  # 영웅은 아래
+	var rig := EnemySprite3D.rig_of(e)
+	if rig == null:
+		return  # 3D 꺼진 환경
+	assert_bool(EnemyRetreat.begin(e)).is_true()
+	assert_str(rig.body_anim()).is_equal("run")

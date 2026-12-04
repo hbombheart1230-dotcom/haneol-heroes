@@ -52,6 +52,11 @@ func _still(e: Enemy) -> void:
 	if e.sprite and sheet and sheet.has_anim("run") and EnemySprite3D.rig_of(e) == null:  # 등을 돌려 달아나는 쪽 (영웅 반대; 3D 몸은 지금 자세 그대로)
 		e.sprite.play(StringName("run_%d" % sheet.dir_index(_away)))
 		e.sprite.speed_scale = 1.0
+	var rig := EnemySprite3D.rig_of(e)
+	if rig:  # 3D 몸: 물리가 꺼져 EnemySprite3D.sync가 안 돈다 → 여기서 등을 돌려 달리게 (검토 ef15f1a6)
+		rig.set_facing(_away, 100.0)
+		rig.set_upper("", false, false, 1.0, 100.0)
+		rig.play_body("run", true, 0.0, 1.0)
 	if e.sprite:
 		e.sprite.rotation = 0.0
 		e.sprite.modulate = Color.WHITE
