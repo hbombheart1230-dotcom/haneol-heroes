@@ -31,7 +31,7 @@ static func run(tree: SceneTree, hit: Enemy, at: Vector2, d: BasicAttackData, dm
 	var targets := pick(tree, hit, at, radius, d.ranged_splash_forks)
 	var from := at
 	for i in targets.size():
-		var to_ref := weakref(targets[i])
+		var to_ref: WeakRef = weakref(targets[i])
 		var src := from
 		var k := i
 		var fire := func() -> void: _strike(to_ref, src, d, dmg, k)
