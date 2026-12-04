@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 const LIGHT := ["biryeo_soldier", "biryeo_archer", "jurchen_soldier", "jurchen_archer"]
 const OTHERS := ["biryeo_heavy", "jurchen_heavy", "biryeo_elite", "jurchen_elite"]
 const GRUNTS := ["chaser", "archer", "heavy", "jurchen_soldier", "jurchen_archer", "jurchen_heavy"]
+const MIDS := ["elite_warrior", "jurchen_elite", "jurchen_bow_captain", "jurchen_horn", "khitan_bow_captain",
+	"khitan_shaman"]
 
 
 func _sheet(id: String) -> SpriteSheetSet:
@@ -40,3 +42,9 @@ func test_wide_cells_keep_their_size_per_clip() -> void:
 		var s := _sheet(id)
 		for i in s.anim_names.size():
 			assert_int(s.cell_size(i)).override_failure_message("%s %s" % [id, s.anim_names[i]]).is_greater_equal(s.frame_size)
+
+
+func test_first_chapter_mids_still_fly_too() -> void:  # 시트에 죽음 동작이 생겨도 처치 모습은 그대로
+	for id in MIDS:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_float(d.death_hold).override_failure_message(id).is_equal(0.0)

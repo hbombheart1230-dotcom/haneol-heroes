@@ -57,6 +57,7 @@ kite_while_aiming = 0.5
 
 [resource]
 script = ExtResource("1_enemy")
+death_hold = 0.0
 id = &"jurchen_bow_captain"
 display_name = "여진 망령 명궁"
 max_hp = 1200
