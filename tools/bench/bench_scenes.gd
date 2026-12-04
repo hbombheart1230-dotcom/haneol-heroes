@@ -125,14 +125,7 @@ func _one(dir: String, n: int, stage: StringName, scene: String, seed_n: int) ->
 
 
 static func _hero_of(stage: StringName) -> StringName:
-	match stage:
-		&"manchuria_395": return &"gwanggaeto"
-		&"gyeongbokgung_1433": return &"sejong"
-		&"chochungdo": return &"shin_saimdang"
-	var st := load("res://data/stages/%s.tres" % stage) as StageTheme
-	if st and "hero" in st and st.get("hero") != null and String(st.get("hero")) != "":
-		return StringName(st.get("hero"))
-	return &"yi_sun_sin"
+	return StringName(StageSim.hero_entry(load("res://data/stages/%s.tres" % stage) as StageTheme)[0])
 
 
 static func _trash(sp: EnemySpawner) -> Array:
