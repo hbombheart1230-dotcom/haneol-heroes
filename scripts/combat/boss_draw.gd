@@ -112,7 +112,8 @@ static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0, mode:
 		picks = pick(feel.draw_pool, n if n >= 0 else draws_for(feel.draw_pool, level), seed, base_attacks(boss))
 	var extra := feel.extra_phase if feel.extra_phase and (mode if mode >= 0 else level) >= feel.extra_phase_from else null
 	var follow := feel.smarts_follow if feel.smarts_follow and level >= feel.smarts_follow_from else null
-	var follow2 := feel.smarts_follow_2 if feel.smarts_follow_2 and level >= feel.smarts_follow_2_from else null
+	# 둘째 고리는 지옥만 (난이도를 알면): 똑똑함 칸은 보통에서도 3까지 올라 읽는 수가 새던 것 (boss_difficulty_tools_12-04)
+	var follow2 := feel.smarts_follow_2 if feel.smarts_follow_2 and level >= feel.smarts_follow_2_from and (mode < 0 or mode >= 2) else null
 	if picks.is_empty() and extra == null and follow == null and follow2 == null:
 		return boss
 	var c := boss.duplicate() as EnemyData
