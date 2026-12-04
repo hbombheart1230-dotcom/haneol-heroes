@@ -253,7 +253,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		else:
 			res["boss_idle"] += DT
 		res["dist"] += player.global_position.distance_to(boss.global_position) * DT
-		var minions := list.filter(func(e: Enemy) -> bool: return not (e.data.move_speed <= 0.0 and (e.data.aura or e.data.lifetime > 0.0 or not e.data.auto_target))).size() - 1  # 깃발은 부하가 아니다. 세운 벽(경복궁 목책: 움직이지 않고 자동 공격 과녁 아님)도 지형이라 빼다 — 2026-12-04 목책을 평타가 안 부수게 하자 오래 서서 부하 상한 16을 넘겨 셈 (v05 시마즈 널판과 같은 까닭, 메인 OK)
+		var minions := list.filter(func(e: Enemy) -> bool: return not (e.data.move_speed <= 0.0 and (e.data.aura or e.data.lifetime > 0.0 or e.data.get("auto_target") == false))).size() - 1  # 깃발은 부하가 아니다. 세운 벽(경복궁 목책: 움직이지 않고 자동 공격 과녁 아님)도 지형이라 빼다 — 2026-12-04 목책을 평타가 안 부수게 하자 오래 서서 부하 상한 16을 넘겨 셈 (v05 시마즈 널판과 같은 까닭, 메인 OK)
 		res["max_minions"] = maxi(res["max_minions"], minions)
 		res["minion_sum"] = float(res.get("minion_sum", 0.0)) + maxi(minions, 0) * DT  # 평균 부하 수 (주기 소환 비교)
 		res["max_threats"] = maxi(res["max_threats"], EnemyAttack.active_windups)
