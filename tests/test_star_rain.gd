@@ -63,7 +63,8 @@ func test_small_stars_fall_straight_down_inside_the_splash() -> void:
 		assert_float(b.y - a.y).is_equal_approx(sk.rain_height, 0.01)
 		var head := b + Vector2(0, float(f["size"]) * sk.rain_head_k)  # 그림은 머리가 닿게 올려 떨어짐
 		assert_float(head.distance_to(Vector2(100, 50))).is_less_equal(spread + 0.01)
-		assert_float(float(f["dur"])).is_less_equal(sk.fall_delay + 0.001)  # 맞는 때보다 늦게 닿지 않음
+		var late := sk.rain_linger if falls.find(f) >= sk.rain_count() else 0.0  # 꼬리 별비는 맞는 때 뒤 rain_linger초 안 (그림만)
+		assert_float(float(f["dur"])).is_less_equal(sk.fall_delay + late + 0.001)  # 피해 별비는 맞는 때보다 늦게 닿지 않음
 		var c: Color = f["color"]
 		assert_float(c.r - maxf(c.g, c.b)).is_less(0.3)  # 금빛 (붉은 인주 아님)
 		assert_float(c.g).is_greater(0.6)
