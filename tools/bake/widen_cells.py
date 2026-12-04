@@ -36,7 +36,15 @@ def clipped(png, cell):
     return sum(1 for b in boxes(png, cell) if b and (b[0] <= 0 or b[1] <= 0 or b[2] >= cell or b[3] >= cell))
 
 
+def stop_if_packed(name):
+    """빈 여백을 빼고 담은 시트(tools/art/pack_sheets.gd)는 격자가 아니다: 격자로 읽어 덮어쓰면 망가진다. 다시 구운 격자 시트에만 (굽기 → widen → pack)."""
+    tres = "assets/sprites/%s/%s.tres" % (name, name)
+    if os.path.exists(tres) and "packed_regions" in io.open(tres, encoding="utf-8").read():
+        raise SystemExit("담은 시트라 멈춤: %s — 격자로 다시 구운 뒤 widen_cells, 그다음 pack_sheets" % name)
+
+
 def targets(name):
+    stop_if_packed(name)
     out = []
     for key in KEYS:
         png = "assets/sprites/%s/%s.png" % (name, key)
@@ -71,6 +79,7 @@ def crop():
         tmp = name + "_wide"
         if not os.path.exists("tools/bake/jobs/%s.json" % tmp):
             continue
+        stop_if_packed(name)
         for anim in load(tmp)["anims"]:
             key = anim["key"]
             src = "assets/sprites/%s/%s.png" % (tmp, key)
