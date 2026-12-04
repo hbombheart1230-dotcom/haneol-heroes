@@ -140,6 +140,8 @@ enum Kind {
 @export var turn_max_deg: float = 30.0
 @export var turn_min_deg: float = 8.0
 @export var turn_min_left: float = 0.45
+## 꺾이는 순간 줄이 이만큼(초) 번쩍인다 (붓 예고의 번쩍임 그대로 — 꺾임을 알아보게, 메인 12-05 '가').
+@export var turn_flash: float = 0.12
 ## 호위 합: 부하가 영웅에게서 pin_back px 안, 우두머리 반대쪽(pin_cos 이상)에 서 있으면 남은 쉬는 시간을 pin_wait초로.
 @export var pin_back: float = 150.0
 @export var pin_cos: float = 0.5
