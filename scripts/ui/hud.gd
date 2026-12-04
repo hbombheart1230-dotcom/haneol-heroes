@@ -31,19 +31,18 @@ var _wave_flash_at: int = -1
 var _wave_banner := WaveBanner.new()
 var _pace := RedrawPace.new()
 const STAGE_TITLE_TIME := 3.2
-## 보스 막대의 방금 깎인 자국 (비율): CHIP_DELAY초 뒤 CHIP_SPEED/초로 따라 내려간다.
-var _boss_chip: float = 1.0
-var _chip_wait: float = 0.0
-const CHIP_DELAY := 0.45
-const CHIP_SPEED := 0.6
+## 우두머리 체력 띠는 따로 그리는 층 (체력이 바뀔 때 Hud 전체를 다시 그리지 않게).
+var boss_bar: BossBarView
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	boss_bar = BossBarView.new()
+	boss_bar.hud = self
+	add_child(boss_bar)
 
 
 func _process(delta: float) -> void:
-	_tick_boss_chip(delta)
 	_tick_wave_track(delta)
 	# 패 고르기·멈춤 동안은 띠를 그리지 않으니 시간도 세지 않는다 (안 보인 채 지나가지 않게)
 	var banner_blocked := stage_title_alpha() > 0.0 or FxLayer.numbers_hidden or get_tree().paused
@@ -54,13 +53,17 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-## 바뀌면 바로 다시 그리는 값 (체력·내닫기 칸·처치 수·낼 기술·판 상태·우두머리 체력과 전환 무적).
+## 바뀌면 바로 다시 그리는 값 (체력·내닫기 칸·처치 수·낼 기술·판 상태). 우두머리 체력은 BossBarView가 따로.
 func _redraw_key() -> Array:
 	var sc := controller.skill_caster if controller else null
-	var b := _boss()
-	return [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, player.health.current if player and player.health else 0, player.dash.charges if player and player.dash else 0,
+	return [player.health.current if player and player.health else 0, player.dash.charges if player and player.dash else 0,
 		state.kills if state else 0, state.is_playing() if state else false, sc.preview_slot() if sc else -1,
 		controller.skill_button_enabled if controller else false]
+
+
+## 매 틀 다시 그리는 연출 중이면 true (BossBarView도 이때는 매 틀).
+func animating() -> bool:
+	return _animating()
 
 
 ## 매 틀 움직여야 하는 연출 중 (물결 알림·무대 이름·맞음 흔들림·경지 오름·반격 알림·기 모으기·판 끝·멈춤).
@@ -71,18 +74,6 @@ func _animating() -> bool:
 		return true
 	var sc := controller.skill_caster if controller else null
 	return sc != null and (sc.counter_time_left() > 0.0 or (sc.input and sc.input.state == SkillInput.State.CHARGING))
-
-
-func _tick_boss_chip(delta: float) -> void:
-	var b := _boss()
-	var pct := b.health.percent() if b else 1.0
-	if _boss_chip <= pct:
-		_boss_chip = pct
-		_chip_wait = CHIP_DELAY
-	elif _chip_wait > 0.0:
-		_chip_wait -= delta
-	else:
-		_boss_chip = move_toward(_boss_chip, pct, CHIP_SPEED * delta)
 
 
 ## 물결이 곧 시작됨 (EnemySpawner.wave_announce): 크게 알리고, 위쪽 점도 그 점에서 번진다.
@@ -121,7 +112,8 @@ func _draw_wave_track() -> void:
 		cx, _wave_flash, _wave_flash_at, _wave_clock)
 
 
-func _boss() -> Enemy:
+## 살아 있는 첫 우두머리 (없으면 null).
+func boss() -> Enemy:
 	var bosses: Array = get_tree().get_nodes_in_group(Enemy.BOSS_GROUP) if is_inside_tree() else []
 	var b := bosses[0] as Enemy if not bosses.is_empty() else null
 	return b if b and is_instance_valid(b) and not b.health.is_dead() else null
@@ -137,7 +129,6 @@ func _draw() -> void:
 		SkillButtonDrawer.draw(self, controller, get_theme_default_font())
 	if state:
 		_draw_status()
-		_draw_boss_bar()
 		_draw_wave_track()
 		_draw_stage_title()
 		if not FxLayer.numbers_hidden:  # 패 고르기 화면 동안 숨김 (SealChoice.BATTLE_TEXT 와 같은 때)
@@ -194,13 +185,6 @@ func _draw_status() -> void:
 		_ink_text(font, Vector2(16, 200), "처치 %d" % state.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
 	# 위쪽 가운데는 우두머리 띠 자리: 시간은 톱니 단추 아래
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(size.x - 112, 196), t, 34, UiStyle.PAPER, 120, Color(0, 0, 0, 0.85), 6)
-
-
-## 보스 체력 막대 (보스가 살아 있을 때 화면 위).
-func _draw_boss_bar() -> void:
-	var b := _boss()
-	if b:
-		BossBarDrawer.draw(self, b, _boss_chip, size.x, BossBarDrawer.TOP_FREE.y, BossBarDrawer.TOP_FREE.x, boss_bar_right)  # 단계 눈금·자국·전환 무적
 
 
 ## 내닫기 충전: 먹 붓 고리 칸 (영웅 체력 띠와 같은 먹·금). 찬 칸 = 금빛 번짐이 속을 채움,
