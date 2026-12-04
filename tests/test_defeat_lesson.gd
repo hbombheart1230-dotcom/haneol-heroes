@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## 이기면 0, 영웅·전장·난이도마다 따로, 판 시작 물음('받지 않기'·1~n장, 안 받고 이기면 기록만), 시뮬은 늘 다 받기.
 ## 진짜 main.tscn에서 첫 물결 전에 패 화면이 뜬다. 다시 하기로 시작한 판은 이어서 RunConfig.replay_picks장 더 (한 화면씩).
 
-const TABLE := PackedInt32Array([1, 2, 3])
+var table := PackedInt32Array([1, 2, 3])
 const YI_K := "yi_sun_sin|hansan_1592|0"
 
 
@@ -28,15 +28,15 @@ func after_test() -> void:
 func test_streak_grows_to_the_cap_and_win_resets() -> void:
 	var k := DefeatLesson.key(&"yi_sun_sin", &"hansan_1592", 0)
 	assert_str(k).is_equal(YI_K)
-	assert_int(DefeatLesson.cards(k, false, TABLE)).is_equal(0)
+	assert_int(DefeatLesson.cards(k, false, table)).is_equal(0)
 	for n in [1, 2, 3, 3, 3]:  # 1패 1장, 2연패 2장, 3연패 이상 3장
 		DefeatLesson.record(k, false, false)
-		assert_int(DefeatLesson.cards(k, false, TABLE)).override_failure_message("연패 %d" % DefeatLesson.streak(k)).is_equal(n)
+		assert_int(DefeatLesson.cards(k, false, table)).override_failure_message("연패 %d" % DefeatLesson.streak(k)).is_equal(n)
 	assert_int(DefeatLesson.streak(k)).is_equal(5)
-	assert_int(DefeatLesson.cards(k, false, TABLE)).is_equal(3)  # 받아도 줄지 않음 (다음 판에도 같은 수)
+	assert_int(DefeatLesson.cards(k, false, table)).is_equal(3)  # 받아도 줄지 않음 (다음 판에도 같은 수)
 	DefeatLesson.record(k, true, false)
 	assert_int(DefeatLesson.streak(k)).is_equal(0)
-	assert_int(DefeatLesson.cards(k, false, TABLE)).is_equal(0)
+	assert_int(DefeatLesson.cards(k, false, table)).is_equal(0)
 	assert_array(Array(GameSettings.lesson_heroes)).is_empty()
 
 
@@ -44,23 +44,23 @@ func test_counted_per_hero_stage_and_difficulty() -> void:
 	var a := DefeatLesson.key(&"sejong", &"gyeongbokgung_1433", 0)
 	DefeatLesson.record(a, false, false)
 	DefeatLesson.record(a, false, false)
-	assert_int(DefeatLesson.cards(DefeatLesson.key(&"sejong", &"gyeongbokgung_1433", 1), false, TABLE)).is_equal(0)  # 어려움은 따로
-	assert_int(DefeatLesson.cards(DefeatLesson.key(&"sejong", &"chochungdo", 0), false, TABLE)).is_equal(0)  # 다른 전장
-	assert_int(DefeatLesson.cards(DefeatLesson.key(&"yi_sun_sin", &"gyeongbokgung_1433", 0), false, TABLE)).is_equal(0)  # 다른 영웅
-	assert_int(DefeatLesson.cards(a, false, TABLE)).is_equal(2)
+	assert_int(DefeatLesson.cards(DefeatLesson.key(&"sejong", &"gyeongbokgung_1433", 1), false, table)).is_equal(0)  # 어려움은 따로
+	assert_int(DefeatLesson.cards(DefeatLesson.key(&"sejong", &"chochungdo", 0), false, table)).is_equal(0)  # 다른 전장
+	assert_int(DefeatLesson.cards(DefeatLesson.key(&"yi_sun_sin", &"gyeongbokgung_1433", 0), false, table)).is_equal(0)  # 다른 영웅
+	assert_int(DefeatLesson.cards(a, false, table)).is_equal(2)
 
 
 func test_tutorial_run_neither_counts_nor_gives() -> void:
 	DefeatLesson.record(YI_K, false, true)
 	assert_int(DefeatLesson.streak(YI_K)).is_equal(0)
 	DefeatLesson.record(YI_K, false, false)
-	assert_int(DefeatLesson.cards(YI_K, true, TABLE)).is_equal(0)
-	assert_int(DefeatLesson.cards(YI_K, false, TABLE)).is_equal(1)  # 안내 판 다음 판에 받는다
+	assert_int(DefeatLesson.cards(YI_K, true, table)).is_equal(0)
+	assert_int(DefeatLesson.cards(YI_K, false, table)).is_equal(1)  # 안내 판 다음 판에 받는다
 
 
 func test_old_save_line_counts_as_one_loss_then_moves_to_the_key() -> void:
 	GameSettings.lesson_heroes = PackedStringArray(["yi_sun_sin"])  # 예전 저장: 영웅 id만
-	assert_int(DefeatLesson.cards(YI_K, false, TABLE)).is_equal(1)
+	assert_int(DefeatLesson.cards(YI_K, false, table)).is_equal(1)
 	DefeatLesson.record(YI_K, false, false)
 	assert_array(Array(GameSettings.lesson_heroes)).is_equal([YI_K + "=2"])
 
