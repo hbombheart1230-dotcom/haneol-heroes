@@ -25,14 +25,18 @@ static func art() -> Texture2D:
 
 ## 예고 획을 b에 모은다. at = 그릴 층에서 사수 자리, crowd = 지금 한꺼번에 예고 중인 사수 수 (VolleyFeelData 붐빔 모양).
 static func paint(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool, crowd: int) -> void:
+	var busy := crowd >= VolleyFeelData.default().crowd_from
+	for dir in SmartMoves.shot_dirs(e.attack):  # 부채 화살: 발마다 한 줄 (한 묶음이라 그리기 호출 그대로)
+		_paint_one(e, b, at, k, flash, busy, dir)
+
+
+static func _paint_one(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool, busy: bool, dir: Vector2) -> void:
 	var a := e.attack
 	var d := RangedTelegraphData.default()
 	var v := VolleyFeelData.default()
-	var busy := crowd >= v.crowd_from
 	var wm := v.crowd_width_mult if busy else 1.0
 	var am := v.crowd_alpha_mult if busy else 1.0
 	var sm := v.crowd_shadow_mult if busy else 1.0
-	var dir := a.aim_dir
 	var full := a.data.projectile_range
 	var len := full
 	if d.style == 1:  # 처음 draw_part 동안 쏘는 쪽에서 과녁 쪽으로 그어진다 (예고 시간은 그대로)

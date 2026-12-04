@@ -16,6 +16,11 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/hansan_pool.tres" id="draw_pool"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Resource" path="res://data/vfx/enemy_muzzle.tres" id="v_muzzle"]
+[ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="v_smoke"]
+[ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="v_ball"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -265,10 +270,39 @@ min_range = 320.0
 follow_up = SubResource("Boss_shock_follow")
 follow_gap = 0.4
 
+[sub_resource type="Resource" id="Volley_level"]
+script = ExtResource("lvl")
+shots_add_by_level = PackedInt32Array(0, 2, 2)
+repeat_by_level = PackedInt32Array(0, 0, 1)
+
+[sub_resource type="Resource" id="Boss_volley"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack"
+trigger_range = 600.0
+windup = 0.8
+damage = 12
+cooldown = 4.0
+recovery = 0.9
+bypass_cap = true
+min_range = 260.0
+kite_while_aiming = 1.4
+kite_after_shot = 1.4
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+shot_count = 3
+shot_spread = 13.0
+strike_sfx = &"e_gun"
+fire_vfx = ExtResource("v_muzzle")
+smoke_vfx = ExtResource("v_smoke")
+shot_look = ExtResource("v_ball")
+level_up = SubResource("Volley_level")
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge"), SubResource("Boss_hook_combo")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge"), SubResource("Boss_hook_combo"), SubResource("Boss_volley")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
 seal_label = "진격!"
@@ -278,7 +312,7 @@ seal_art = ExtResource("art_boss_phase_seal_1")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge_combo"), SubResource("Boss_hook_combo")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge_combo"), SubResource("Boss_hook_combo"), SubResource("Boss_volley")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
@@ -305,7 +339,7 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.15
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_hell_cone"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_hook")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_hell_cone"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_hook"), SubResource("Boss_volley")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "끝장내라!"
@@ -335,6 +369,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot")])
 voice = ExtResource("vo_voice")
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_commander"

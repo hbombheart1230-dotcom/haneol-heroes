@@ -94,6 +94,8 @@ func busy_dir(attack: EnemyAttack, dir: Vector2) -> Vector2:
 	var kite := maxf(attack.data.kite_while_aiming, attack.kite_extra if attack.is_shoot() else 0.0) if attack else 0.0
 	if attack and attack.state == EnemyAttack.State.WINDUP and kite > 0.0:
 		return -dir * kite
+	if attack and attack.state == EnemyAttack.State.RECOVER and attack.is_shoot() and attack.data.kite_after_shot > 0.0:
+		return -dir * attack.data.kite_after_shot
 	return Vector2.ZERO
 
 
