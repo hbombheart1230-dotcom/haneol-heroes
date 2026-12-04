@@ -340,6 +340,7 @@ id = &"boss_habit"
 kind = 21
 label = "버릇 읽기"
 min_mode = 1
+habit_cooldown = 12.0
 habit_far_attack = SubResource("T_snare")
 
 [sub_resource type="Resource" id="Hell_feint"]

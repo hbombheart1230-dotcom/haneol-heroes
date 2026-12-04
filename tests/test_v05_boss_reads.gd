@@ -47,7 +47,7 @@ func test_hard_and_hell_read_the_hero() -> void:
 	for id in BOSSES:
 		var e := _d(id)
 		for mode in [1, 2]:
-			var ts := e.active_traits(0, 0, mode)
+			var ts := e.active_traits(2, 1, mode)
 			assert_array(_ids(ts)).override_failure_message("%s %d" % [id, mode]).contains([&"boss_dash_punish", &"boss_habit"])
 			for t in ts:
 				if t.kind == EnemyTraitData.Kind.HABIT:
@@ -80,8 +80,8 @@ func test_hell_moves_only_on_hell() -> void:
 	var turn := ["yodong_murongxi", "tsushima_pirate_chief"]
 	for id in BOSSES:
 		var e := _d(id)
-		var hard := _ids(e.active_traits(0, 0, 1))
-		var hell := _ids(e.active_traits(0, 0, 2))
+		var hard := _ids(e.active_traits(2, 1, 1))
+		var hell := _ids(e.active_traits(2, 1, 2))
 		var feint := &"boss_feint_turn" if turn.has(id) else &"boss_feint_late"
 		for k in [feint, &"boss_escort_pin", &"boss_low_hp_press"]:
 			assert_bool(hard.has(k)).override_failure_message("%s 어려움에 %s" % [id, k]).is_false()
