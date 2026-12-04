@@ -46,15 +46,22 @@ func _run() -> void:
 	if e.attack:
 		e.attack.hold_left = 9.0
 	await _frames(60, hold)
+	e.set_physics_process(false)  # 우두머리 스스로 다른 공격을 고르지 않게: 이 공격의 예고만 손으로 굴린다
+	e.attack.cancel()
 	e.attack.hold_left = 0.0
 	e.attack.data = atk
-	e.attack.begin_windup(e.global_position, player)
+	var ok := e.attack.begin_windup(e.global_position, player)
+	print("SLAMDROP windup %s %s" % [sub_id, ok])
 	EnemyActions.on_windup(e)
+	var step := func() -> void:
+		hold.call()
+		e.attack.tick(1.0 / 60.0, e.global_position, player)
+		e.queue_redraw()
 	var total := atk.windup
 	var waited := 0.0
 	for k: float in ks:
 		var n := int(maxf(total * k - waited, 0.0) * 60.0)
-		await _frames(n, hold)
+		await _frames(n, step)
 		waited += n / 60.0
 		await RenderingServer.frame_post_draw
 		var name := "%s_%d" % [tag, int(k * 100)]
