@@ -38,6 +38,8 @@ def main() -> None:
 	tres = root / hero / (hero + ".tres")
 	src_tres = root / src / (src + ".tres")
 	text = tres.read_text(encoding="utf-8")
+	if "packed_regions = " in text:
+		raise SystemExit("빽빽하게 담은 시트에는 칸을 덧붙일 수 없음: 전체를 다시 굽고(bake.py --no-pack) 합친 뒤 담는다 (bake.py --pack)")
 	if '"%s"' % key in _field(text, "anim_names"):
 		raise SystemExit("이미 있음: " + key)
 	if src_tres.exists():
