@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" path="res://scripts/data/voice_data.gd" id="1_v"]
 
+; 2026-12-04 광폭 함성(frenzy)·공격 사이 외침(taunt): yelling 묶음을 낮춘 외침 (트롤 울음 대신, tools/audio/make_frenzy_cry.py).
 ; 기합 소리 (CC0 OpenGameArt, build/plan/grunt/SOURCES.md · README 외부 자산). 2026-12-02 사용자 OK.
 
 [resource]
 script = ExtResource("1_v")
-lines = {&"windup": &"v_boss_windup"}
-gaps = {&"windup": 4.0}
+lines = {&"windup": &"v_boss_windup", &"frenzy": &"v_boss_cry", &"taunt": &"v_boss_taunt"}
+gaps = {&"windup": 4.0, &"frenzy": 5.0, &"taunt": 3.0}

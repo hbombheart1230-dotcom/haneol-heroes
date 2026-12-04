@@ -14,6 +14,10 @@ var _t := 0.0
 ## 외침 동안 크게 번졌다 가라앉음 (BossFrenzyRoar.start → flare).
 var _flare_left := 0.0
 var _flare_total := 1.0
+## 외침 동안 바깥으로 튀는 붓 획 (BossFrenzyData.burst_*): 수·먹색·금색 (번갈아). 0이면 없음.
+var burst: int = 0
+var burst_ink: Color
+var burst_gold: Color
 
 
 static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
@@ -27,6 +31,9 @@ static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
 	a.ring_color = d.ring_color
 	a.ring_width = d.ring_width
 	a.ring_radius = e.body_radius * e.size_mult * d.ring_scale
+	a.burst = d.burst_strokes
+	a.burst_ink = d.burst_color
+	a.burst_gold = d.burst_gold
 	e.add_child(a)
 	e.move_child(a, 0)  # 몸 그림(자식들)보다 먼저 그린다 = 뒤에 깔린다 (z는 그대로: 바닥보다 위)
 	return a
@@ -49,6 +56,15 @@ func _draw() -> void:
 	for i in 3:  # 바깥으로 옅어지는 먹 번짐 세 겹
 		var r := radius * (0.7 + 0.18 * i) * (0.92 + 0.08 * k) * (1.0 + 0.8 * _flare_left / _flare_total)
 		InkPaint.wash(self, Vector2.ZERO, r * 1.12, Color(color, color.a * (0.62 - 0.15 * i) * (0.8 + 0.2 * k)))  # 먹 번짐 세 겹
+	if burst > 0 and _flare_left > 0.0:  # 외침: 붓 획이 몸에서 바깥으로 튀어 나가며 옅어진다 (같은 그림 한 장을 연달아 — 한 묶음으로 그린다)
+		var p := 1.0 - _flare_left / _flare_total
+		for i in burst:
+			var ang := TAU * (i + 0.37 * (i % 3)) / burst - PI * 0.5
+			var reach := radius * (0.45 + 0.75 * ease(p, 0.35))
+			var length := radius * (0.55 - 0.25 * p) * (0.8 + 0.4 * ((i * 7) % 5) / 4.0)
+			var col := burst_gold if i % 3 == 0 else burst_ink
+			InkPaint.stamp(self, InkPaint.STROKE, Vector2.from_angle(ang) * reach, ang,
+				Vector2(length, length * 0.22), Color(col, col.a * (1.0 - p)))
 	if ring_color.a > 0.0:  # 금빛 고리: 박자에 맞춰 밝아졌다 옅어지고, 외침 동안 크게
 		var rr := ring_radius * (1.0 + 0.5 * _flare_left / _flare_total) * (0.96 + 0.06 * k)
 		var lit := Color(ring_color, ring_color.a * (0.6 + 0.4 * k))

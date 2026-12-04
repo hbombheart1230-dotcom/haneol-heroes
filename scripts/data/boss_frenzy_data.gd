@@ -99,3 +99,30 @@ extends Resource
 @export var freeze_pan: float = 1.0
 ## 풀린 직후 resume_guard초 동안은 어느 적도 새 공격을 시작하지 않는다 (쉬는 적에 hold — 풀리자마자 억울하게 맞지 않게).
 @export var resume_guard: float = 0.3
+@export_group("함성·몸짓 (사용자 2026-12-04 \"광폭 모션이랑 함성 막 지르는거 넣어줘\")")
+## 우두머리 함성은 EnemyData.voice의 'frenzy' 쓰임 (BossFrenzy._roar). 그 뒤 둘레 cry_radius px 안 졸개 가운데 가까운 cry_max마리가
+## cry_delay초(실제 시간 — 멈춤 연출 중에도) 사이 무작위로 하나씩 cry_sfx로 따라 외친다. 동시에 나는 수는 소리 묶음 max_voices가 막는다.
+## cry_sfx가 비면 따라 외치기 없음. 말소리 없이 외침만 (사용자).
+@export var cry_sfx: StringName = &""
+@export var cry_max: int = 4
+@export var cry_radius: float = 900.0
+@export var cry_delay: Vector2 = Vector2(0.35, 0.9)
+## 졸개 외침 음높이 무작위 폭 (배율, 목소리가 다 같게 들리지 않게).
+@export var cry_pitch: Vector2 = Vector2(0.92, 1.08)
+## 광폭 동안 공격 사이(쉬는 때) taunt_every초(무작위 폭)마다 한 번 우두머리 'taunt' 쓰임 + 졸개 taunt_follow마리 따라 (cry_sfx).
+## x가 0이면 끔.
+@export var taunt_every: Vector2 = Vector2.ZERO
+@export var taunt_follow: int = 1
+## 포효 몸짓 (그림만, 판정 그대로): motion_time초(실제 시간) 동안 영웅 반대쪽으로 lean_deg도 젖히고 rise만큼 커지며
+## tremble_px로 떤다. 앞 motion_in초에 젖히고 끝 motion_out초에 돌아온다. motion_time 0이면 끔.
+@export var motion_time: float = 0.0
+@export var motion_in: float = 0.15
+@export var motion_out: float = 0.3
+@export var lean_deg: float = 12.0
+@export var rise: float = 0.1
+@export var tremble_px: float = 3.0
+@export var tremble_hz: float = 18.0
+## 외침 때 기운에서 바깥으로 튀는 붓 획 수·색 (BossFrenzyAura, 먹·금 — 붉은색은 예고 전용). 0이면 없음.
+@export var burst_strokes: int = 0
+@export var burst_color: Color = Color(0.08, 0.06, 0.05, 0.85)
+@export var burst_gold: Color = Color(1.0, 0.82, 0.35, 0.8)
