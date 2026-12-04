@@ -78,6 +78,7 @@ func _run() -> void:
 func _full(out: String, e: Enemy, player: Player, gap: float) -> void:
 	var scale := float(OS.get_environment("HH_GIF_SCALE")) if OS.get_environment("HH_GIF_SCALE") != "" else 0.25
 	var secs := float(OS.get_environment("HH_GIF_SECS")) if OS.get_environment("HH_GIF_SECS") != "" else 4.5
+	GameTime.set_base(scale)  # 멈춤이 끝나며 time_scale을 base로 되돌린다
 	Engine.time_scale = scale
 	var lines := PackedStringArray()
 	var t := 0.0
@@ -90,6 +91,7 @@ func _full(out: String, e: Enemy, player: Player, gap: float) -> void:
 		i += 1
 		await process_frame
 		t += root.get_process_delta_time()
+	GameTime.set_base(1.0)
 	Engine.time_scale = 1.0
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
 	fl.store_string("\n".join(lines) + "\n")
