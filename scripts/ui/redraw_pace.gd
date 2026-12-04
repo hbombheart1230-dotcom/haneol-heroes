@@ -14,6 +14,11 @@ func _init(hz: float = 20.0) -> void:
 
 
 ## 이번 틀에 다시 그려야 하면 true. delta는 느려진 시간이어도 된다: 간격은 실제 시간으로 잰다 (멈칫·느린 장면에도 초당 hz번).
+## 다음 간격 그리기를 sec초 미룬다 (층 여럿의 초당 hz번이 같은 틀에 겹치지 않게 처음에 한 번).
+func delay(sec: float) -> void:
+	_wait += sec
+
+
 func due(delta: float, key: Variant = null, force: bool = false) -> bool:
 	_wait -= delta / maxf(Engine.time_scale, 0.01)
 	var changed: bool = typeof(key) != typeof(_key) or key != _key

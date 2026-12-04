@@ -11,6 +11,9 @@ var key: Callable
 ## 매 틀 다시 그릴 연출 중: func() -> bool
 var busy: Callable
 var _pace := RedrawPace.new()
+## 초당 20번 그리기를 간격의 이 비율(0~1)만큼 늦춘다: Hud 층들이 같은 틀에 한꺼번에 다시 그리지 않게 (보이는 간격은 그대로).
+var phase: float = 0.0
+var _phased := false
 
 
 static func make(layer_name: String, paint_fn: Callable, key_fn: Callable, busy_fn: Callable) -> HudLayer:
@@ -31,6 +34,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _pace.due(delta, key.call(), busy.call()):
 		queue_redraw()
+		if not _phased:
+			_phased = true
+			_pace.delay(_pace.period * phase)
 
 
 func _draw() -> void:
