@@ -25,12 +25,12 @@ static func forget() -> void:
 	_quiet = {}
 
 
-## 근접 졸병 (우두머리·중간·정예 아님)의 띠 예고인지.
+## 근접 졸병 (우두머리·중간·정예·갑옷 중장 아님)의 띠 예고인지. 중장의 큰 돌진은 늘 또렷하게.
 static func eligible(e: Enemy) -> bool:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.WINDUP or e.data == null or e.is_queued_for_deletion():
 		return false
-	if e.data.is_boss or e.data.is_elite or e.data.boss_feel != null:
+	if e.data.is_boss or e.data.is_elite or e.data.boss_feel != null or e.data.super_armor:
 		return false
 	var k := a.data.kind
 	return k == EnemyAttackData.Kind.CHARGE or k == EnemyAttackData.Kind.PULL or k == EnemyAttackData.Kind.THRUST
