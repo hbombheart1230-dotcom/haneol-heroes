@@ -5,7 +5,7 @@ extends RefCounted
 ## 대상 고르기(pick)는 순수 계산이라 따로 시험한다. 튀는 순간 적이 사라졌으면 그 갈래는 건너뛴다.
 
 
-## 맞은 자리 at에서 반경 radius 안 살아 있는 적 중 가까운 순 forks명 (맞은 적 hit 빼고).
+## 맞은 자리 at에서 반경 radius 안 살아 있는 적 중 가까운 순 forks명 (맞은 적 hit·자동 과녁 아닌 적 빼고).
 static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks: int) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	if tree == null or forks <= 0 or radius <= 0.0:
@@ -15,6 +15,8 @@ static func pick(tree: SceneTree, hit: Enemy, at: Vector2, radius: float, forks:
 		var en := e as Enemy
 		if en == null or en == hit or not is_instance_valid(en) or en.is_queued_for_deletion():
 			continue
+		if en.data and en.data.get("auto_target") == false:
+			continue  # 목책처럼 자동 공격이 고르지 않는 적은 갈래도 안 튄다 (Projectile.splash와 같음; get = 칸 없는 가지에서도 돎)
 		var h := en.get_node_or_null("Health") as Health
 		var d := en.global_position.distance_to(at)
 		if h == null or not h.is_alive() or d > radius:
