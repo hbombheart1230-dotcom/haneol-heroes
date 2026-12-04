@@ -97,6 +97,7 @@ func _run() -> void:
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
 	caster.reset_cooldown(slot)
+	GameTime.set_base(scale)  # 멈춤(히트스톱)이 끝나며 Engine.time_scale을 base로 되돌린다
 	Engine.time_scale = scale
 	if OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
 		caster.cast(slot, 1.0)
@@ -121,6 +122,7 @@ func _run() -> void:
 		i += 1
 		await process_frame
 		t += root.get_process_delta_time()
+	GameTime.set_base(1.0)
 	Engine.time_scale = 1.0
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
