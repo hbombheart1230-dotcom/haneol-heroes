@@ -37,7 +37,7 @@ func _run() -> void:
 	sp.active = true
 	sp.boss_data = load(boss_path)
 	var e := sp.spawn_boss()
-	var atk := _find(e.data, sub_id.get_slice(",", 0))
+	var atk := _find(e.data, sub_id.replace("+", ",").get_slice(",", 0))
 	var home := player.global_position + Vector2(0, -300)
 	var hold := func() -> void:
 		if is_instance_valid(e):
@@ -53,24 +53,24 @@ func _run() -> void:
 		if r != EnemyAttack.Result.NONE:
 			EnemyActions.on_attack_result(e, r)  # 치는 순간: 추·방울 닿음, 깃발 서기
 		e.queue_redraw()
-	if a.size() > 6 and a[6] == "gif":  # 프레임 폴더 (f_000.png… + times.txt): sub_id를 쉼표로 여럿 — 차례로 예고부터 닿은 뒤까지
+	if a.size() > 6 and a[6] == "gif":  # 프레임 폴더 (f_000.png… + times.txt): sub_id를 + 로 여럿 (capture 입력은 쉼표를 받지 않는다) — 차례로 예고부터 닿은 뒤까지
 		var dir := out.path_join(tag)
 		DirAccess.make_dir_recursive_absolute(dir)
 		var times := PackedStringArray()
 		var i := 0
-		for id in sub_id.split(","):
+		for id in sub_id.replace("+", ",").split(","):
 			var at := _find(e.data, id)
 			e.attack.cancel()
 			e.attack.hold_left = 0.0
 			e.attack.data = at
 			print("SLAMDROP windup %s %s" % [id, e.attack.begin_windup(e.global_position, player)])
 			EnemyActions.on_windup(e)
-			for f in int((at.windup + 1.0) * 20.0):  # 0.05초마다
+			for f in int((at.windup + 1.0) * 10.0):  # 0.1초마다 (그림 검사가 앞 12장만 보니 짧게)
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png(dir.path_join("f_%03d.png" % i))
-				times.append("%d 0" % (i * 50))
+				times.append("%d 0" % (i * 100))
 				i += 1
-				await _frames(3, step)
+				await _frames(6, step)
 		FileAccess.open(dir.path_join("times.txt"), FileAccess.WRITE).store_string("
 ".join(times) + "
 ")
