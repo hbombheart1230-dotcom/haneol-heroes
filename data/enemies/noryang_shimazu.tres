@@ -74,6 +74,8 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("S_slam")
 follow_gap = 0.35
+follow_min_level = 1
+solo_recovery = 1.0
 
 [sub_resource type="Resource" id="S_gun"]
 script = ExtResource("2_attack")
@@ -176,6 +178,8 @@ bypass_cap = true
 strike_sfx = &"e_heavy"
 follow_up = SubResource("S_cut")
 follow_gap = 0.35
+follow_min_level = 1
+solo_recovery = 1.0
 
 [sub_resource type="Resource" id="S_planks"]
 script = ExtResource("2_attack")
