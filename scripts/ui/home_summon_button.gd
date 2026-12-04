@@ -58,9 +58,8 @@ func begin() -> void:
 
 
 ## 불려 올 영웅이 3D로 그려지는지 (Live3DSwitch가 켜져 있고 그 영웅 3D 자료·모델이 있음). 3D면 구운 칸은 내닫기 잔상 한 장만 쓴다.
-## autoload 이름(Live3DSwitch)을 직접 쓰지 않는다: -s 실행(자동 조작)은 autoload 등록 전에 컴파일해 판 연결이 통째로 끊겼다 (2026-12-04).
 static func _ally_is_3d(h: HeroData) -> bool:
-	return (load("res://scripts/art/live3d/live3d_switch.gd") as GDScript).call("enabled") and (load("res://scripts/player/player_view_3d.gd") as GDScript).call("live_data", h) != null
+	return Live3DSwitch.enabled() and (load("res://scripts/player/player_view_3d.gd") as GDScript).call("live_data", h) != null
 
 
 func on_boss() -> void:
