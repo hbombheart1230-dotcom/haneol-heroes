@@ -92,6 +92,7 @@ func test_no_shot_from_pocket() -> void:
 	assert_bool(e.attack.is_shoot()).is_true()
 	assert_bool(e.attack.begin_windup(HANSAN_POCKET, player)).is_false()
 	assert_bool(e.attack.begin_windup(Vector2(0, -700), player)).is_true()
+	e.attack.cancel()  # 시작한 예고를 끝내 둔다 (남은 예고가 판 밖 노드를 남겨 orphan 1개로 잡혔다)
 
 
 ## 제자리에서 쏘던(다가가지 않는) 사수가 가린 채 unstick_secs 있으면 영웅 둘레로 솟는다. 생성기 난수 차례는 그대로.
