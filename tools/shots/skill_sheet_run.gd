@@ -26,10 +26,11 @@ func _initialize() -> void:
 		var slot: String = j[1]
 		var level: int = j[2]
 		var dir := "%s/%s_%s_%d" % [out, hero, slot, level]
-		OS.set_environment("HH_GIF_NO_CAST", "1" if slot == "attack" else "0")
+		var plain := slot == "attack" or slot == "attacknear"  # attacknear = 둘레 적에게 평타만 (근접 영웅)
+		OS.set_environment("HH_GIF_NO_CAST", "1" if plain else "0")
 		OS.set_environment("HH_GIF_SPREAD", "1" if slot == "attack" else "0")
-		var cast_slot := "tap" if slot == "attack" else slot
-		var secs := "2.4" if slot == "attack" else "2.0"
+		var cast_slot := "tap" if plain else slot
+		var secs := "2.4" if plain else "2.0"
 		var lines: Array = []
 		var a := PackedStringArray(["--path", ".", "--rendering-driver", "opengl3", "--resolution", "720x1280",
 			"-s", "res://tools/shots/skill_gif.gd", "--", hero, cast_slot, str(level), secs, dir, "0.5"])
