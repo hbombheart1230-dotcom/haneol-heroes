@@ -71,6 +71,7 @@ func test_front_stops_a_dash() -> void:
 	e.set_meta(ShieldBlock.FACE, Vector2.DOWN)
 	player.global_position = Vector2(0, 0)
 	player._dash_time_left = 0.2
+	player.velocity = Vector2(0, -600)  # 방패 쪽으로
 	ShieldGrunt.tick(e, 1.0 / 60.0, 5.0)
 	assert_float(player._dash_time_left).is_less(0.001)  # 막힘: 다음 걸음에 내닫기 끝 (DashAutoSkill.stop_long과 같게, 피해 없음)
 	assert_int(player.health.current).is_equal(100)
@@ -105,3 +106,21 @@ func test_silla_waves_put_shields_in_4_to_6_only() -> void:
 	for w: WaveData in st.waves.waves:
 		counts.append(w.enemies.filter(func(e: EnemyData) -> bool: return e.id == &"silla_shieldman").size())
 	assert_array(counts).is_equal([0, 0, 0, 2, 4, 2])
+
+
+func test_dash_away_is_not_blocked() -> void:
+	var e := _man(Vector2(0, -50))
+	e.set_meta(ShieldBlock.FACE, Vector2.DOWN)
+	player.global_position = Vector2(0, 0)
+	player._dash_time_left = 0.2
+	player.velocity = Vector2(600, 0)  # 옆으로 빠짐
+	ShieldGrunt.tick(e, 1.0 / 60.0, 5.0)
+	assert_float(player._dash_time_left).is_greater(0.1)
+
+
+func test_scattered_hits_do_not_add_up() -> void:
+	var e := _man(Vector2(0, -100))
+	e.set_meta(ShieldBlock.FACE, Vector2.DOWN)
+	for i in 5:
+		ShieldBlock.on_hit(e, 10.0 + i * 5.0)  # 5초 간격
+	assert_bool(ShieldGrunt.is_down(e, 31.0)).is_false()

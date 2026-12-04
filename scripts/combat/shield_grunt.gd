@@ -7,6 +7,7 @@ extends RefCounted
 const DOWN_UNTIL := &"shield_down_until"
 const HITS := &"shield_front_hits"
 const DASH_AT := &"shield_dash_block_at"
+const LAST_HIT := &"shield_last_front_hit"
 
 
 static func active(e: Enemy) -> bool:
@@ -48,6 +49,8 @@ static func tick(e: Enemy, delta: float, now: float) -> void:
 		e.set_meta(ShieldBlock.FACE, turn(e.get_meta(ShieldBlock.FACE, Vector2.ZERO), to, b.turn_rate_deg, delta))
 	if b.blocks_dash:
 		_block_dash(e, b, now)
+	if e.attack and e.attack.state != EnemyAttack.State.READY and e.has_meta(&"pose") and String((e.get_meta(&"pose") as Array)[0]) == "break":
+		e.remove_meta(&"pose")  # 방패 내린 채 밀치기를 시작하면 무너짐 동작보다 공격 예고 동작이 먼저
 
 
 static func _block_dash(e: Enemy, b: EnemyBehaviourData, now: float) -> void:
@@ -56,6 +59,8 @@ static func _block_dash(e: Enemy, b: EnemyBehaviourData, now: float) -> void:
 		return
 	var off := p.global_position - e.global_position
 	if off.length() > e.body_radius * e.size_mult + p.body_radius + 6.0 or not ShieldBlock.blocking(e):
+		return
+	if p.velocity.dot(-off) <= 0.0:  # 방패 쪽으로 내닫을 때만 (붙어 있다가 옆·뒤로 빠지는 내닫기는 그대로, 검토 104425b7)
 		return
 	e.set_meta(DASH_AT, now)
 	var c := p.get_node_or_null("SkillCaster") as SkillCaster
@@ -74,6 +79,9 @@ static func on_hit(e: Enemy, now: float, heavy: bool) -> void:
 	if heavy:
 		drop(e, now, b.heavy_break_time)
 	elif ShieldBlock.blocking(e):
+		if now - float(e.get_meta(LAST_HIT, -99.0)) > b.guard_break_time:
+			e.set_meta(HITS, 0)  # 한동안 안 맞았으면 처음부터 (띄엄띄엄 맞은 것까지 쌓이지 않게)
+		e.set_meta(LAST_HIT, now)
 		var n := int(e.get_meta(HITS, 0)) + 1
 		e.set_meta(HITS, n)
 		if n >= b.guard_break_hits:
