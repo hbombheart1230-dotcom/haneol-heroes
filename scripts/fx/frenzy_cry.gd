@@ -38,7 +38,7 @@ static func follow(e: Enemy, d: BossFrenzyData, n: int, delay: Vector2) -> int:
 	var tree := e.get_tree()
 	for m: Enemy in near:
 		var t := randf_range(delay.x, maxf(delay.y, delay.x))
-		tree.create_timer(t, true, false, true).timeout.connect(_cry.bind(m, d))
+		tree.create_timer(t, true, false, true).timeout.connect(_cry.bind(m.get_instance_id(), d))  # id로: 그사이 죽어 풀려도 타입 오류 없이
 	return near.size()
 
 
@@ -60,9 +60,10 @@ static func followers(e: Enemy, radius: float, n: int) -> Array[Enemy]:
 	return out
 
 
-static func _cry(m: Enemy, d: BossFrenzyData) -> void:
+static func _cry(id: int, d: BossFrenzyData) -> void:
 	var fb := live()
-	if fb == null or not is_instance_valid(m) or m.health == null or m.health.is_dead():
+	var m := instance_from_id(id) as Enemy
+	if fb == null or m == null or m.health == null or m.health.is_dead():
 		return
 	fb.play(d.cry_sfx, 0.0, randf_range(d.cry_pitch.x, maxf(d.cry_pitch.y, d.cry_pitch.x)))
 
@@ -76,7 +77,8 @@ static func tick(e: Enemy, delta: float) -> void:
 		return
 	var left := float(e.get_meta(TAUNT)) - delta
 	var d := BossFrenzy.data_of(e)
-	if left > 0.0 or d == null or e.attack == null or e.attack.state != EnemyAttack.State.READY or BossFrenzyRoar.roaring(e):
+	if left > 0.0 or d == null or e.attack == null or e.attack.state != EnemyAttack.State.READY or BossFrenzyRoar.roaring(e) \
+			or e.is_stunned() or (e.reaction and e.reaction.is_down()):  # 기절·넘어짐 중엔 외치지 않는다
 		e.set_meta(TAUNT, left)
 		return
 	e.set_meta(TAUNT, randf_range(d.taunt_every.x, maxf(d.taunt_every.y, d.taunt_every.x)))

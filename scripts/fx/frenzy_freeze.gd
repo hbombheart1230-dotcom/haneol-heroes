@@ -78,7 +78,7 @@ func _show_boss() -> void:
 		EnemySprite.pose(boss, 0.0)
 	var aura := boss.get_node_or_null(^"BossFrenzyAura") as BossFrenzyAura
 	if aura:
-		aura.flare(data.freeze_time)  # 기운도 멈춤 동안 번지고 붓 획이 튄다 (멈춘 동안 그대로 굳어 있지 않게)
+		aura.flare(data.freeze_time + data.heal_time)  # 기운도 멈춤 동안 번지고 붓 획이 튄다 — 채우기(heal_time) 동안까지 이어서 가라앉는다
 	for n: Node in [boss.sprite, EnemySprite3D.rig_of(boss), aura]:
 		if n:
 			_shown.append([n, n.process_mode])
