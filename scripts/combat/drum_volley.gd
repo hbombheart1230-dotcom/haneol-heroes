@@ -97,6 +97,7 @@ func strike() -> int:
 				continue  # 우두머리 큰 한 방 동안 (BossHushData)
 			if not o.attack.begin_windup(o.global_position, p):
 				continue  # 이미 치는 중
+			EnemyActions.on_windup(o)  # 예고 소리·함께 터질 표시·예고 자리 옮기기 (tick 밖에서 시작해 Enemy가 못 본다 — 독립 검토 88207363)
 		elif on_beat:
 			continue  # 박자 맞춰 쏘는 정예는 닿지 않으면 뛰어들지 않는다 (다음 박자에)
 		elif BossHush.holds(o):
