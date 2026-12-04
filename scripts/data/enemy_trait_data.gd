@@ -136,7 +136,7 @@ enum Kind {
 ## 꺾은 뒤 남은 예고가 turn_min_left초 아래면 안 꺾는다 (새 줄이 읽히게). turn_min_deg보다 덜 틀어졌으면 그대로.
 @export var turn_kinds: PackedInt32Array = PackedInt32Array([4])
 @export var turn_every: int = 2
-@export var turn_at: float = 0.5
+@export var turn_at: float = 0.35  # 0.9초 돌진이면 꺾인 뒤 0.58초 남음 (0.5는 남은 예고 0.45 경계에 걸려 거의 안 꺾였다)
 @export var turn_max_deg: float = 30.0
 @export var turn_min_deg: float = 8.0
 @export var turn_min_left: float = 0.45
