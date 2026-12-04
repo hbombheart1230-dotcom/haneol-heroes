@@ -33,7 +33,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 				now - far_since if far_since >= 0.0 else 0.0, now >= next_ok)
 			if d:
 				e.attack.data = _live(e.data, d)
-				e.set_meta(&"read_next", now + t.habit_cooldown)
+				e.set_meta(&"read_next", now + t.habit_cooldown * float(e.get_meta(&"read_cd_mult", 1.0)))  # 약점 노리기면 짧게 (BossHell)
 				e.remove_meta(&"read_near")
 				e.remove_meta(&"read_far")
 

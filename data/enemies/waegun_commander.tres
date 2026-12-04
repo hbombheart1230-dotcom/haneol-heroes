@@ -392,6 +392,7 @@ chase_speed = 170.0
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
+phase_mids_by_mode = PackedInt32Array(0, 0, 1)
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("lt_trait_script")
@@ -409,10 +410,29 @@ label = "버릇 읽기"
 min_mode = 1
 habit_far_attack = SubResource("Boss_hook")
 
+[sub_resource type="Resource" id="Hell_turn"]
+script = ExtResource("lt_trait_script")
+id = &"boss_feint_turn"
+kind = 23
+min_mode = 2
+turn_kinds = PackedInt32Array(4)
+
+[sub_resource type="Resource" id="Hell_pin"]
+script = ExtResource("lt_trait_script")
+id = &"boss_escort_pin"
+kind = 24
+min_mode = 2
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("lt_trait_script")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
+
 [resource]
 script = ExtResource("1_enemy")
 defeat_retreat = true
-traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit")])
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_turn"), SubResource("Hell_pin"), SubResource("Hell_low")])
 voice = ExtResource("vo_voice")
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_commander"
