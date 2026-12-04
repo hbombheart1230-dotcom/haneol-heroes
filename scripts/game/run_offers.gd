@@ -8,6 +8,7 @@ extends RefCounted
 static func on_enemy_killed(m: Node, e: Enemy) -> void:
 	m.state.add_kill()
 	if e.data and e.data.is_boss:
+		m.state.boss_retreated = e.data.defeat_retreat
 		BossStaging.finish(e, func() -> void: HeroVictory.play(m, m.player, m.state.boss_defeated))  # 처치 연출 → 영웅 승리 동작 → 승리
 	if e.data == null or not m.state.is_playing():
 		return
