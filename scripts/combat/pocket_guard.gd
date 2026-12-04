@@ -11,7 +11,7 @@ var spawner: EnemySpawner
 var obstacles: Obstacles
 var _field: ReachField
 var _version: int = -1
-var _area := PackedVector2Array()
+var _area_version: int = -1
 
 
 func _init(sp: EnemySpawner) -> void:
@@ -22,10 +22,10 @@ func _init(sp: EnemySpawner) -> void:
 func field() -> ReachField:
 	if obstacles == null or not is_instance_valid(obstacles) or spawner == null:
 		return null
-	if _field == null or _version != obstacles.version or _area != spawner.walk_area:
+	if _field == null or _version != obstacles.version or _area_version != spawner.walk_area_version:  # 수만 견줌 (적마다 매 틱 불림)
 		_version = obstacles.version
-		_area = spawner.walk_area.duplicate()
-		_field = ReachField.build(obstacles.circles, _area, spawner.arena_rect, Enemy.ai_data().pocket_hero_r)
+		_area_version = spawner.walk_area_version
+		_field = ReachField.build(obstacles.circles, spawner.walk_area.duplicate(), spawner.arena_rect, Enemy.ai_data().pocket_hero_r)
 	return _field
 
 
@@ -72,9 +72,14 @@ func clear_line(a: Vector2, b: Vector2) -> bool:
 	if obstacles == null or not is_instance_valid(obstacles):
 		return true
 	var k := Enemy.ai_data().shot_cover_frac
+	var lo := a.min(b)
+	var hi := a.max(b)
 	for c in obstacles.circles:
+		var r := c.z * k
+		if c.x + r < lo.x or c.x - r > hi.x or c.y + r < lo.y or c.y - r > hi.y:  # 선분을 싼 네모에서 r 넘게 떨어지면 닿을 수 없다 (같은 답, 사수마다 매 틱이라)
+			continue
 		var o := Vector2(c.x, c.y)
-		if Geometry2D.get_closest_point_to_segment(o, a, b).distance_to(o) < c.z * k:
+		if Geometry2D.get_closest_point_to_segment(o, a, b).distance_to(o) < r:
 			return false
 	return true
 

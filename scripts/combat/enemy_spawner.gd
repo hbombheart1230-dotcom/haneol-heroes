@@ -19,7 +19,13 @@ signal boss_spawned(boss: Enemy)
 ## 생성 가능 영역 (월드 좌표). 크기 0이면 제한 없음.
 @export var arena_rect: Rect2 = Rect2()
 ## 걸을 수 있는 곳 (StageTheme.walk_area): 등장 자리와 적 이동을 이 안에 (WalkArea). 비면 arena_rect만.
-var walk_area: PackedVector2Array = PackedVector2Array()
+var walk_area: PackedVector2Array = PackedVector2Array():
+	set(v):
+		walk_area = v
+		walk_area_version += 1
+## walk_area를 새로 넣을 때마다 하나씩 (PocketGuard가 칸 지도를 다시 만들 때를 안다: 적마다 매 틱 배열을 견주지 않게).
+## walk_area는 통째로만 바꾼다 (StageApply·ZoneHop). 안을 고쳐 쓰면 이 수가 안 늘어 PocketGuard가 모른다.
+var walk_area_version: int = 0
 ## 한꺼번에 부르는 무리(중간 우두머리 셋)·우두머리 부하를 하나씩 이만큼(초) 늦춰 만든다: 큰 적 여럿을 한 프레임에 만들면 폰에서 멈칫한다
 ## (2026-11-26 사용자 폴드 7 "몹이 갑자기 많이 확 뜰 때" 끊김, PC 측정: 셋 등장 프레임 3마리). 나오는 수·때는 그대로 (0.1초 안).
 @export var group_spread: float = 0.05
