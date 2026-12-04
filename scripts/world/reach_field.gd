@@ -13,11 +13,6 @@ var _w: int = 0
 var _h: int = 0
 var _main := PackedByteArray()  # 1 = 영웅 가운데가 설 수 있는 가장 큰 덩어리
 var _reach := PackedByteArray()  # 1 = 닿는 곳 (덩어리 + 몸 반지름)
-## 원 하나가 빠졌을 때 고쳐 쓰는 데 (ReachFieldEdit.without): 원을 지운 뒤 빈 칸, 만든 재료.
-var _free := PackedByteArray()
-var _circles := PackedVector3Array()
-var _poly := PackedVector2Array()
-var _hero_r: float = 0.0
 
 
 ## circles = 막는 원 (x, y, 반지름), poly = 걸을 곳 (비면 rect), hero_r = 영웅 몸 반지름.
@@ -47,17 +42,8 @@ static func build(circles: PackedVector3Array, poly: PackedVector2Array, rect: R
 				if f._center(i, j).distance_to(Vector2(c.x, c.y)) < r:
 					free[j * f._w + i] = 0
 	f._main = _largest(free, f._w, f._h)
-	f._reach = _grow(f._main, f._w, f._h, grow_steps(hero_r))
-	f._free = free
-	f._circles = circles.duplicate()
-	f._poly = poly.duplicate()
-	f._hero_r = hero_r
+	f._reach = _grow(f._main, f._w, f._h, int(ceil(hero_r / CELL)) + 1)
 	return f
-
-
-## 덩어리를 넓히는 칸 수 (몸 반지름 + 한 칸).
-static func grow_steps(hero_r: float) -> int:
-	return int(ceil(hero_r / CELL)) + 1
 
 
 ## p가 주머니 안인지 (걸을 곳 안인데 영웅이 닿지 못하는 곳). 칸이 없으면 false.
@@ -96,70 +82,50 @@ func _cell(p: Vector2) -> Vector2i:
 	return Vector2i(floori((p.x - _origin.x) / CELL), floori((p.y - _origin.y) / CELL))
 
 
-## 이어진 덩어리(4방향) 중 가장 큰 것만 1. (같은 크기면 먼저 찾은 것.) 칸 하나마다 이웃 배열을 새로 만들지 않고
-## 묶음 배열 더미로 훑는다 — 구역 넘기·엄폐 기둥이 설 때마다 다시 만들어 폰에서 끊겼다 (끊김 12-04). 답은 전과 같다.
+## 이어진 덩어리(4방향) 중 가장 큰 것만 1.
 static func _largest(free: PackedByteArray, w: int, h: int) -> PackedByteArray:
-	var n := w * h
 	var label := PackedInt32Array()
-	label.resize(n)
+	label.resize(w * h)
 	label.fill(0)
-	var stack := PackedInt32Array()
-	stack.resize(n)
 	var best_id := 0
 	var best_n := 0
 	var id := 0
-	for s in n:
+	for s in w * h:
 		if free[s] == 0 or label[s] != 0:
 			continue
 		id += 1
-		var cnt := 0
-		var top := 1
-		stack[0] = s
+		var n := 0
+		var q := [s]
 		label[s] = id
-		while top > 0:
-			top -= 1
-			var k := stack[top]
-			cnt += 1
-			var x := k % w
-			if x > 0 and free[k - 1] == 1 and label[k - 1] == 0:
-				label[k - 1] = id
-				stack[top] = k - 1
-				top += 1
-			if x < w - 1 and free[k + 1] == 1 and label[k + 1] == 0:
-				label[k + 1] = id
-				stack[top] = k + 1
-				top += 1
-			if k >= w and free[k - w] == 1 and label[k - w] == 0:
-				label[k - w] = id
-				stack[top] = k - w
-				top += 1
-			if k + w < n and free[k + w] == 1 and label[k + w] == 0:
-				label[k + w] = id
-				stack[top] = k + w
-				top += 1
-		if cnt > best_n:
-			best_n = cnt
+		while not q.is_empty():
+			var k: int = q.pop_back()
+			n += 1
+			for nb in [k - 1, k + 1, k - w, k + w]:
+				if nb < 0 or nb >= w * h or (absi(k - nb) == 1 and nb / w != k / w):
+					continue
+				if free[nb] == 1 and label[nb] == 0:
+					label[nb] = id
+					q.append(nb)
+		if n > best_n:
+			best_n = n
 			best_id = id
 	var out := PackedByteArray()
-	out.resize(n)
-	out.fill(0)
-	if best_id > 0:
-		for s in n:
-			if label[s] == best_id:
-				out[s] = 1
+	out.resize(w * h)
+	for s in w * h:
+		out[s] = 1 if best_id > 0 and label[s] == best_id else 0
 	return out
 
 
-## 덩어리를 steps칸(8방향) 넓힌다. 첫 걸음은 가장자리 칸(이웃에 빈 칸이 있는 칸)에서만 — 속 칸은 넓혀도 바뀌는 것이 없다. 답은 전과 같다.
+## 덩어리를 steps칸(8방향) 넓힌다.
 static func _grow(src: PackedByteArray, w: int, h: int, steps: int) -> PackedByteArray:
 	var out := src.duplicate()
-	var front := PackedInt32Array()
+	var front: Array = []
 	for s in w * h:
-		if src[s] == 1 and _has_empty_neighbor(src, w, h, s):
+		if src[s] == 1:
 			front.append(s)
 	for _step in steps:
-		var next := PackedInt32Array()
-		for k in front:
+		var next: Array = []
+		for k: int in front:
 			var x := k % w
 			var y := k / w
 			for dy in range(-1, 2):
@@ -174,15 +140,3 @@ static func _grow(src: PackedByteArray, w: int, h: int, steps: int) -> PackedByt
 						next.append(nb)
 		front = next
 	return out
-
-
-static func _has_empty_neighbor(src: PackedByteArray, w: int, h: int, s: int) -> bool:
-	var x := s % w
-	var y := s / w
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
-			var nx := x + dx
-			var ny := y + dy
-			if nx >= 0 and ny >= 0 and nx < w and ny < h and src[ny * w + nx] == 0:
-				return true
-	return false

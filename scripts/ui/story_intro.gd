@@ -20,9 +20,6 @@ func _ready() -> void:
 
 
 func open(d: IntroData = null) -> void:
-	for s in (d.slides if d else []):  # 장면 그림을 지금 다 읽는다 (그림은 처음 쓸 때 읽으므로, 넘어가는 장면마다 끊기지 않게)
-		if s:
-			s.image
 	if d:
 		data = d
 	var durs := PackedFloat32Array()
