@@ -2,7 +2,7 @@
 
 쓰기: python tools/shots/mid_moves_compose.py <clips 폴더> <전장 이름> <적 id,적 id,…> <출력 mp4> [<출력 gif>]
 - 적마다 전(왼쪽)·후(오른쪽) 나란히, 위에 수 이름·전/후 띠. 적 셋을 차례로 잇는다.
-- mp4는 imageio-ffmpeg (12fps), gif는 그림 검사용으로 작게 (세 칸에 하나, 절반 크기).
+- mp4는 imageio-ffmpeg (6fps — 촬영이 초당 약 5장), gif는 그림 검사용으로 작게 (세 칸에 하나, 절반 크기).
 """
 import sys
 from pathlib import Path
@@ -55,7 +55,7 @@ def main() -> int:
         return 1
     w, h = seq[0].size
     w2, h2 = w - w % 16, h - h % 16  # mp4는 16 배수
-    with imageio.get_writer(mp4, fps=12, codec="libx264", quality=7, macro_block_size=16) as wr:
+    with imageio.get_writer(mp4, fps=6, codec="libx264", quality=7, macro_block_size=16) as wr:
         for im in seq:
             wr.append_data(__import__("numpy").asarray(im.crop((0, 0, w2, h2))))
     if gif:

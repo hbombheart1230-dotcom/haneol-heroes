@@ -4,7 +4,7 @@ extends SceneTree
 ## godot --path . --resolution 720x1280 -s res://tools/shots/mid_moves_clips.gd -- <전장 id> <영웅 id> <적 id+적 id+…> <출력 폴더> [초=8]
 ## 출력: <출력>/<적>_<before|after>/f_000.png … (절반 크기, 두 틀에 한 장). 이어 붙이기·mp4는 tools/shots/mid_moves_compose.py.
 
-const CROP := Vector2i(720, 960)
+const CROP := Vector2i(720, 1280)
 const SCALE := 0.5
 
 var main: Node
@@ -47,8 +47,8 @@ func _clip(id: String, mode: String, dir: String, seconds: float) -> void:
 	player.health.max = 999999
 	player.health.current = 999999
 	var d := load("res://data/enemies/%s.tres" % id) as EnemyData
-	if mode == "before":
-		d = strip(d)
+	d = strip(d) if mode == "before" else d.duplicate()
+	d.xp = 0  # 강화 고르기 창이 끼지 않게
 	var e := spawner.spawn_at(d, spot + Vector2(40, -330))
 	e.target = player
 	var helpers := _helpers(id, e.global_position)
@@ -62,14 +62,14 @@ func _clip(id: String, mode: String, dir: String, seconds: float) -> void:
 		if t >= next_act:
 			next_act = t + _act(id, e, helpers, t)
 		_react(id, e)
-		spawner.active = id == "silla_shaman" and not get_nodes_in_group(ReviveSwirl.GROUP).is_empty()  # 넋 일으키기만 (그 틀에)
+		_finish_swirls()  # 넋 일으키기 (생성기가 꺼진 촬영 장면이라 끝만 대신)
+		_frame_camera(e)
 		await RenderingServer.frame_post_draw
 		if k % 2 == 0:
 			_grab().save_png("%s/f_%03d.png" % [dir, n])
 			n += 1
 		k += 1
 		await process_frame
-	spawner.active = false
 	print("MID_CLIP %s %s frames=%d" % [id, mode, n])
 
 
@@ -109,7 +109,8 @@ static func strip(src: EnemyData) -> EnemyData:
 ## 도우미 (그 수가 보이게): 졸병·지킬 아군.
 func _helpers(id: String, at: Vector2) -> Array:
 	var out: Array = []
-	var soldier := load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	var soldier := (load("res://data/enemies/waegun_soldier.tres") as EnemyData).duplicate() as EnemyData
+	soldier.xp = 0
 	match id:
 		"myeong_ronin", "noryang_lantern", "yodong_horn", "silla_shaman", "fg_driver", "mk_squirrel":
 			for i in 3:
@@ -198,6 +199,24 @@ func _react(id: String, e: Enemy) -> void:
 	if (id == "myeong_shadow" or id == "fg_rider") and e.attack.state == EnemyAttack.State.WINDUP and e.attack.windup_left() < 0.2 \
 			and not player.is_dashing():
 		player.request_dash((e.global_position - player.global_position).normalized().orthogonal())
+
+
+## 카메라를 영웅과 적 사이로 (둘 다 보이게).
+func _frame_camera(e: Enemy) -> void:
+	var cam := player.get_node_or_null("Camera2D") as Camera2D
+	if cam and is_instance_valid(e):
+		cam.offset = (e.global_position - player.global_position) * 0.5
+
+
+## 생성기가 꺼진 장면: 다 돈 넋 소용돌이 자리에 같은 졸병을 세운다 (ReviveSwirl과 같은 결과).
+func _finish_swirls() -> void:
+	for n in get_nodes_in_group(ReviveSwirl.GROUP):
+		var s := n as ReviveSwirl
+		if s and not s.is_queued_for_deletion() and s._t >= s.time - 0.05:
+			var r := spawner.spawn_at(s.data, s.global_position)
+			if r:
+				r.set_meta(ReviveSwirl.REVIVED, true)
+			s.queue_free()
 
 
 func _clear() -> void:
