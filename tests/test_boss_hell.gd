@@ -106,7 +106,7 @@ func test_turn_angle() -> void:
 	assert_float(BossHell.turn_angle(right, Vector2(100, 100), 0.3, t)).is_equal(0.0)  # 남은 예고가 짧으면 안 꺾음 (읽히게)
 
 
-## 꺾기는 걸어 들어간 출발점을 축으로: 줄 시작이 몸이 걷는 길 위에 남는다 (독립 검토 6).
+## 꺾기 축 둘레로 줄·겨눈 점이 함께 돈다 (게임에선 축 = 지금 몸 자리, 남은 걸음이 새 줄 시작에 닿게).
 func test_turn_pivots_on_start() -> void:
 	var a := EnemyAttack.new(EnemyAttackData.new())
 	a.aim_dir = Vector2.RIGHT
