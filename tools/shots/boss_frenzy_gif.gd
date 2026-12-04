@@ -54,6 +54,9 @@ func _run() -> void:
 	var shots: Array[Image] = []
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()
+	if OS.get_environment("HH_GIF_FULL") == "1":  # 광고용: 화면 전체, 느리게(0.25배) 찍고 칸마다 게임 시각
+		await _full(out, e, player, gap)
+		return
 	while Time.get_ticks_msec() - t0 < 4500:
 		await RenderingServer.frame_post_draw
 		player.global_position = Vector2(0, gap * 0.5)  # 영웅은 제자리 (맞아도 무적)
@@ -68,4 +71,26 @@ func _run() -> void:
 	fl.store_string("\n".join(lines))
 	fl.close()
 	print("[frenzy-gif] %s frames %d frenzy %s" % ["on" if on else "off", shots.size(), str(BossFrenzy.on(e)) if is_instance_valid(e) else "-"])
+	quit()
+
+
+## 광고용 (HH_GIF_FULL=1): 720x1280 그대로, 시간 0.25배로 4.5 게임 초를 칸마다 바로 저장. times.txt = 게임 시각 ms.
+func _full(out: String, e: Enemy, player: Player, gap: float) -> void:
+	Engine.time_scale = 0.25
+	var lines := PackedStringArray()
+	var t := 0.0
+	var i := 0
+	while t < 4.5:
+		await RenderingServer.frame_post_draw
+		player.global_position = Vector2(0, gap * 0.5)
+		root.get_texture().get_image().save_png("%s/f_%03d.png" % [out, i])
+		lines.append("%d" % roundi(t * 1000.0))
+		i += 1
+		await process_frame
+		t += root.get_process_delta_time()
+	Engine.time_scale = 1.0
+	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
+	fl.store_string("\n".join(lines) + "\n")
+	fl.close()
+	print("[frenzy-gif] full frames %d frenzy %s" % [i, str(BossFrenzy.on(e)) if is_instance_valid(e) else "-"])
 	quit()
