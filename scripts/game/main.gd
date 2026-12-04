@@ -132,6 +132,7 @@ func begin_run() -> void:
 	StageApply.stage(self, stage_by_id(run_stage_id()))
 	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()))  # 효과 첫 사용 멈칫을 판 시작 때 미리
 	SheetPreload.stage(stage_by_id(run_stage_id()))  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
+	DashLookFx.warm(player.hero if player else null)  # 고른 영웅의 내닫기 잔상 그림 (3D 영웅은 구운 그림을 이것만 쓴다)
 	_begin_build()
 	levels.begin()
 	GameSettings.want_stage_list = false  # 판이 시작됐다 (다시 켜거나 판이 끝나야 다시 목록)
@@ -146,6 +147,7 @@ func begin_run() -> void:
 		GameSettings.mark_tutorial_seen(hero_id)  # 이 영웅 안내는 뜬 것으로 친다 (도중에 나가도 다음 판에 처음부터 되풀이하지 않는다)
 		GameSettings.save_settings()
 		tutorial_director = TutorialDirector.new(self)
+		SheetPreload.preload_from(shown)  # 연습 상대 그림 (전장 자료 밖이라 판 시작 미리 읽기에 없다)
 		tutorial_director.start(shown)
 		if coach_screen and not GameSettings.coach_seen and shown == tutorial:  # 처음 한 번(전체 튜토리얼일 때만 — 두 번째 영웅부터 줄인 안내엔 안 뜬다) 조작 안내 화면 (누르면 닫히고 이어진다)
 			GameSettings.coach_seen = true

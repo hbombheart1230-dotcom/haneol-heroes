@@ -65,3 +65,34 @@ func test_old_style_textures_still_work() -> void:
 	assert_int(s.texture_count()).is_equal(1)
 	assert_object(s.texture(0)).is_same(s.textures[0])
 	assert_int(s.build_sprite_frames().get_frame_count(&"idle_7")).is_equal(1)
+
+
+## 전장이 바뀌면 지난 전장에만 있던 시트는 그림을 놓고, 이번 전장 시트는 읽어 둔다.
+func test_stage_change_releases_previous_stage_sheets() -> void:
+	var hansan := load(HANSAN) as StageTheme
+	var manchuria := load("res://data/stages/manchuria_395.tres") as StageTheme
+	SheetPreload.stage(hansan)
+	var waegun := SheetPreload.collect(hansan)[0]
+	assert_bool(waegun._loaded.is_empty()).is_false()
+	SheetPreload.stage(manchuria)
+	assert_bool(waegun._loaded.is_empty()).is_true()
+	for s: SpriteSheetSet in SheetPreload.collect(manchuria):
+		assert_int(s._loaded.size()).is_equal(s.texture_paths.size())
+	SheetPreload.stage(null)  # 다른 시험에 남기지 않게
+
+
+## 영웅 내닫기 잔상 그림은 그 동작 하나만 읽는다 (시트 전체가 아니라).
+func test_warm_dash_loads_only_the_dash_anim() -> void:
+	var h := (load("res://data/heroes/sejong.tres") as HeroData).duplicate() as HeroData
+	h.sprite_sheet = (h.sprite_sheet.duplicate() as SpriteSheetSet)
+	DashLookFx.warm(h)
+	var n := 0
+	for t in h.sprite_sheet._loaded:
+		n += int(t != null)
+	assert_int(n).is_equal(1 if h.dash_look else 0)
+
+
+## 조작 안내 연습 상대 그림은 안내 자료에서 닿는다 (판 시작 미리 읽기는 전장 자료만 본다).
+func test_tutorial_practice_sheets_are_reachable() -> void:
+	var tut := load("res://data/tutorial/controls.tres") as Resource
+	assert_int(SheetPreload.collect(tut).size()).is_greater(0)

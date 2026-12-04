@@ -5,9 +5,25 @@ extends RefCounted
 ## 물결·우두머리·정예·부르기 대형·소환·중간 우두머리 등 어디에 걸려 있든 (새 칸이 생겨도 따로 적지 않게). 끊김 12-04.
 
 
-## st에서 닿는 시트를 모두 미리 읽는다. 읽은 시트 수.
+## 지난 판 전장에서 미리 읽은 시트 (전장이 바뀌면 이번 전장에 없는 것은 그림을 놓는다: 판을 거듭해도 쌓이지 않게).
+static var _live: Array[SpriteSheetSet] = []
+
+
+## st에서 닿는 시트를 모두 미리 읽고, 지난 전장에만 있던 시트의 그림은 놓는다. 읽은 시트 수.
 static func stage(st: StageTheme) -> int:
-	var sheets := collect(st)
+	var sheets := collect(st) if st else ([] as Array[SpriteSheetSet])
+	for old: SpriteSheetSet in _live:
+		if not sheets.has(old):
+			old.release()
+	_live = sheets
+	for s: SpriteSheetSet in sheets:
+		s.preload_textures()
+	return sheets.size()
+
+
+## root(조작 안내 자료 등)에서 닿는 시트를 미리 읽는다 (놓지 않는다). 읽은 시트 수.
+static func preload_from(root: Resource) -> int:
+	var sheets := collect(root) if root else ([] as Array[SpriteSheetSet])
 	for s: SpriteSheetSet in sheets:
 		s.preload_textures()
 	return sheets.size()

@@ -62,6 +62,13 @@ func frame_texture(anim: String, dir: int, frame: int) -> AtlasTexture:
 	return _frames[key]
 
 
+## 읽어 둔 그림·칸을 놓는다 (전장이 바뀔 때 SheetPreload가). 그 칸을 쓰는 적이 남아 있으면 그 적이 다 쓸 때까지 남는다.
+func release() -> void:
+	_loaded.clear()
+	_frames.clear()
+	_cache.erase(resource_path if resource_path != "" else str(get_instance_id()))
+
+
 ## 그림을 모두 지금 읽는다 (판 시작 때: 적이 처음 나오는 틀에 읽느라 끊기지 않게).
 func preload_textures() -> void:
 	for i in texture_count():

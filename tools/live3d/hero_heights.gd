@@ -18,7 +18,7 @@ func _run() -> void:
 		var hero: HeroData = load("res://data/heroes/%s.tres" % id)
 		var sheet := hero.sprite_sheet
 		var i := sheet.anim_names.find("idle")
-		var img := (sheet.textures[i] as Texture2D).get_image()
+		var img := sheet.texture(i).get_image()
 		if img.is_compressed():
 			img.decompress()
 		var cell := img.get_region(Rect2i(0, 2 * sheet.frame_size, sheet.frame_size, sheet.frame_size))

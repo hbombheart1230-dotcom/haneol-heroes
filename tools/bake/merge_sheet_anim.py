@@ -53,13 +53,8 @@ def main() -> None:
 	imp = root / src / (key + ".png.import")
 	if imp.exists():
 		imp.unlink()
-	n = len(re.findall(r'id="t\d+"', text))
-	rid = "t%d" % n
-	ext = '[ext_resource type="Texture2D" path="res://assets/sprites/%s/%s.png" id="%s"]' % (hero, key, rid)
-	last = re.findall(r"^\[ext_resource .*$", text, re.M)[-1]
-	text = text.replace(last, last + "\n" + ext, 1)
 	text = _append(text, "anim_names", '"%s"' % key)
-	text = _append(text, "textures", 'ExtResource("%s")' % rid)
+	text = _append(text, "texture_paths", '"res://assets/sprites/%s/%s.png"' % (hero, key))  # 그림은 경로로 (SpriteSheetSet.texture가 처음 쓸 때 읽는다)
 	text = _append(text, "frame_counts", str(frames))
 	text = _append(text, "fps", rate)
 	text = _append(text, "loops", "false")
