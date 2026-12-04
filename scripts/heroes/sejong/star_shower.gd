@@ -59,11 +59,11 @@ func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 	_falls.append({"at": at, "left": delay, "core": core, "i": i, "fx": recs})
 
 
-## 꼬리 별비 (rain_linger > 0): 맞는 때 뒤로 더 내린다. 그림·닿은 별빛만 (끝남·피해에 안 묶임: 틱 지연). 반환: 넣은 수 (시험).
 ## 꼬리 별빛 예약 (그만두면 지움).
 var _tail_timers: Array[Node] = []
 
 
+## 꼬리 별비 (rain_linger > 0): 맞는 때 뒤로 더 내린다. 그림·닿은 별빛만 (끝남·피해에 안 묶임: 틱 지연). 반환: 넣은 수 (시험).
 func _tail(at: Vector2, delay: float, spread: float, n: int, recs: Array[Dictionary]) -> int:
 	if skill.rain_linger <= 0.0 or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0

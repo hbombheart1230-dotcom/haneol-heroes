@@ -170,3 +170,19 @@ func test_saimdang_heavy_pool_slow_only() -> void:
 	assert_float(sa.attack.heavy_launch_px).is_less_equal(70.0)
 	var bare := BasicAttackData.new()
 	assert_bool(MeleeStrike.ink_pool(auto_free(AutoAttack.new()), Vector2.ZERO, bare)).is_false()
+
+
+## 묵직함 간격: gap 안 한 번, 시계가 뒤로 가면(새 판·다음 시뮬 씨앗) 새로 셈 (검토: 정적 _last_ms가 씨앗 사이로 넘어오던 것).
+func test_hard_hit_gap_once_and_resets_on_new_clock() -> void:
+	HardHit.reset()
+	assert_bool(HardHit.fires(1000, 0.25)).is_true()
+	assert_bool(HardHit.fires(1100, 0.25)).is_false()
+	assert_bool(HardHit.fires(1260, 0.25)).is_true()
+	assert_bool(HardHit.fires(40, 0.25)).is_true()  # 새 판 (시계 0부터)
+	HardHit.reset()
+	assert_bool(HardHit.fires(0, 0.25)).is_true()
+	var src := FileAccess.get_file_as_string("res://tests/boss_sim.gd")
+	assert_bool(src.contains("HardHit.reset()")).is_true()  # 시뮬 전역 비우기에 들어 있음
+	var hh := FileAccess.get_file_as_string("res://scripts/combat/hard_hit.gd")
+	assert_bool(hh.contains("launch.active()")).is_true()  # 큰 기술의 크게 날리기를 덮지 않음
+	HardHit.reset()
