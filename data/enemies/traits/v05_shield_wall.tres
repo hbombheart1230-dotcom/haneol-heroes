@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1_t")
 id = &"v05_shield_wall"
-for_ids = PackedStringArray("waegun_soldier")
+for_ids = PackedStringArray("waegun_soldier", "chaser")
 kind = 1
 label = "방패 벽"
 min_level = 2
 hell_only = true
-ally_ids = PackedStringArray("waegun_gunner", "waegun_gunner_captain")
+ally_ids = PackedStringArray("waegun_gunner", "waegun_gunner_captain", "archer", "jurchen_archer")
 gap = 90.0
 ally_radius = 600.0
 hold_radius = 24.0

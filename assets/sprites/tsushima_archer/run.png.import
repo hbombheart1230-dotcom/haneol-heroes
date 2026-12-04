@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dap57hupc15c2"
-path="res://.godot/imported/down.png-32d1cec0554207b3b32bd351081f8aae.ctex"
+uid="uid://by2emaiw7sma5"
+path="res://.godot/imported/run.png-bb5790b54acbe01a81ae1d8beaeddabb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/shield_north/down.png"
-dest_files=["res://.godot/imported/down.png-32d1cec0554207b3b32bd351081f8aae.ctex"]
+source_file="res://assets/sprites/tsushima_archer/run.png"
+dest_files=["res://.godot/imported/run.png-bb5790b54acbe01a81ae1d8beaeddabb.ctex"]
 
 [params]
 
