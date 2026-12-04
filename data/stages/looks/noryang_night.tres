@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1_look")
-value_mult = 0.82
+value_mult = 0.62
 saturation = 0.62
 contrast = 1.35
 pivot = 0.28
