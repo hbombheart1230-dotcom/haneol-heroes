@@ -4,15 +4,16 @@ extends RefCounted
 ## (첫 물결 전)에 강화 패를 고른다. 2026-12-04 사용자 "유저가 고르게 — 안 받고 깨고 싶을 수도, 계속 죽으면 몇 장까지":
 ## - 연달아 질수록 장 수가 는다 (RunConfig.lesson_cards: 1패 1장, 2연패 2장, 3연패 이상 3장). 이기면 0으로.
 ## - 영웅·전장·난이도마다 따로 센다 (key). 받아도 연패 수는 그대로 (다음에 또 지면 하나 더).
-## - 패 화면에 '받지 않고 시작' (SKIP_LABEL): 누르면 남은 판 맨 처음 패를 모두 건너뛰고 바로 시작한다.
+## - 판 시작 전에 묻는다 (LessonAsk, 사용자 "패를 받으시겠습니까? 몇 장 받을지도"): '받지 않기'·'1장'…'받을 수 있는 수장'.
 ##   안 받고 이긴 key는 GameSettings.lesson_skip_wins에 기록만 (지금 화면엔 안 띄움).
-## - 조작 안내 판은 세지도 주지도 않는다. 시뮬·자동 플레이는 건너뛰기를 누르지 않으니 늘 받는다.
+## - 조작 안내 판은 세지도 주지도 않는다. 시뮬·자동 플레이는 늘 다 받는다 (LessonAsk.auto_take_all).
 ## 저장: GameSettings.lesson_heroes에 "영웅|전장|난이도=연패 수" 줄 (예전 저장의 영웅 id만 있는 줄 = 그 영웅 어느 전장이든 1패).
 ## 시험·도구가 lesson_heroes를 비우면 모두 사라진다 (예전과 같은 손잡이).
 
-## 패 화면 위 한 줄, 건너뛰기 단추 글.
+## 패 화면·물음 위 한 줄, 물음, 안 받기 단추 글.
 const HEADLINE := "지난 판의 가르침"
-const SKIP_LABEL := "받지 않고 시작"
+const QUESTION := "패를 받으시겠습니까?"
+const NO_LABEL := "받지 않기"
 
 
 static func key(hero: StringName, stage: StringName, difficulty: int) -> String:

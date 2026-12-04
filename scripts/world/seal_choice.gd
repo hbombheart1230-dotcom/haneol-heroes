@@ -5,8 +5,6 @@ extends Node2D
 ## 큰 변형(정예 처치 보상)은 금빛 카드. 고르면 영웅 자리에서 터짐 + 강화 이름이 떠오른다 (RewardFx).
 
 signal chosen(upgrade: UpgradeDef, major: bool)
-## 맨 처음 패 화면의 '받지 않고 시작' (UpgradeCards.skip_label이 있을 때만).
-signal skipped
 
 ## 패 화면이 떠 있는 동안 숨기는 전투 글자 무리 (연타 글씨·영웅 대사·물결 알림 등이 _ready에서 들어온다).
 ## 피해 숫자는 FxLayer.numbers_hidden으로.
@@ -37,7 +35,6 @@ func _ready() -> void:
 	cards = UpgradeCards.new()
 	layer.add_child(cards)
 	cards.card_picked.connect(pick)
-	cards.skip_pressed.connect(func() -> void: skipped.emit())
 
 
 func is_open() -> bool:

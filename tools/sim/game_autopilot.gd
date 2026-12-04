@@ -139,6 +139,7 @@ func _settings(hero_path: String) -> void:
 	GameSettings.tutorial_done = true
 	GameSettings.coach_seen = true
 	GameSettings.lesson_heroes = PackedStringArray()
+	LessonAsk.auto_take_all = true  # 진 뒤 물음: 자동 플레이는 늘 다 받기 (측정 그대로)
 	GameSettings.save_settings()
 
 

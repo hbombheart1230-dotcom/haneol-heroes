@@ -11,7 +11,6 @@ static func connect_run(m: Node) -> void:
 	var hud: Hud = m.hud
 	if m.seal_choice:
 		m.seal_choice.chosen.connect(Callable(m, &"_on_upgrade_chosen"))
-		m.seal_choice.skipped.connect(func() -> void: RunOffers.on_lesson_skipped(m))
 	m.state = GameState.new(m.survive_time)
 	m.state.ended.connect(Callable(m, &"_on_ended"))
 	FrameLog.attach(m)  # 느린 프레임 기록 (디버그 빌드만)

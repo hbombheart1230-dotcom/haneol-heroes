@@ -74,9 +74,8 @@ static func offer_next(m: Node) -> void:
 		progress.pending = 0
 
 
-## 판 맨 처음 강화 패: 지난 판의 가르침 (DefeatLesson, 연패 수만큼 lesson장) + 다시 하기 덤 extra장 (RunConfig.replay_picks).
+## 판 맨 처음 강화 패: 지난 판의 가르침 (DefeatLesson, 물음에서 고른 lesson장) + 다시 하기 덤 extra장 (RunConfig.replay_picks).
 ## 조작 안내의 연습 패와 같은 길 (적립 → 숨 고르기처럼 고름). 한 화면에 한 장씩, 고르면 다음 화면 (on_upgrade_chosen → offer_next).
-## 이 화면들엔 '받지 않고 시작' 단추 (on_lesson_skipped). 맨 처음 패 화면만 (lesson_left), 큰 변형·숨 고르기 패엔 없음.
 static func offer_lesson(m: Node, lesson: int = 1, extra: int = 0) -> void:
 	var n := maxi(lesson, 0) + maxi(extra, 0)
 	if n <= 0 or not m.state.is_playing() or m.seal_choice == null or m.is_choosing():  # 다른 패 화면이 떠 있으면 건너뜀 (그 화면에 한 줄을 붙이지 않게)
@@ -93,38 +92,32 @@ static func offer_lesson(m: Node, lesson: int = 1, extra: int = 0) -> void:
 		m.break_picks = maxi(m.break_picks, n)
 	else:
 		m.progress.pending += n  # 물결 없는 판: 대기 n개를 offer_next가 연다
-	m.lesson_left = n
 	offer_next(m)
 	if lesson > 0 and m.is_choosing() and m.seal_choice.cards:  # 이번에 연 첫 화면에만 (아무것도 안 열렸으면 다음 평소 패에 한 줄이 남지 않게)
 		m.seal_choice.cards.headline = DefeatLesson.HEADLINE
-	_lesson_skip_button(m)
 
 
-## 맨 처음 패 화면이 떠 있으면 건너뛰기 단추를 단다 (닫으면 UpgradeCards.close가 지운다).
-static func _lesson_skip_button(m: Node) -> void:
-	if m.lesson_left > 0 and m.is_choosing() and m.seal_choice.cards:
-		m.seal_choice.cards.skip_label = DefeatLesson.SKIP_LABEL
-	elif m.lesson_left > 0 and not m.is_choosing():
-		m.lesson_left = 0  # 열 패가 없었다
-
-
-## '받지 않고 시작': 남은 맨 처음 패를 모두 버리고 바로 시작 (적립·경지는 건드리지 않음). 이긴 기록에 남긴다.
-static func on_lesson_skipped(m: Node) -> void:
-	if m.lesson_left <= 0:
+## 판 시작 (2026-12-04 사용자 "시작할 때 먼저 패를 받으시겠습니까? 몇 장 받을지도 고르게"): 받을 수 있는 패(max_n, 연패 수)가 있으면
+## 물음 한 장 (LessonAsk: '받지 않기'·'1장'…'max_n장'). 고른 수만큼 패 화면, 이어서 다시 하기 덤. 받을 것이 없으면 묻지 않는다.
+static func ask_lesson(m: Node, max_n: int, extra: int) -> void:
+	if max_n <= 0:
+		offer_lesson(m, 0, extra)
 		return
-	var left: int = m.lesson_left
-	m.lesson_left = 0
-	m.lesson_skipped = true
-	if one_pick(m):
-		m.break_picks = maxi(m.break_picks - left, 0)
-		if m.levels:
-			m.levels.gains = []
-	else:
-		m.progress.pending = maxi(m.progress.pending - left, 0)
+	var layer := CanvasLayer.new()
+	layer.layer = 6  # 패 화면(5) 위
+	m.add_child(layer)
+	var ask := LessonAsk.new()
+	layer.add_child(ask)
+	m.lesson_ask = ask
+	ask.answered.connect(func(k: int) -> void: on_lesson_answer(m, k, extra), CONNECT_ONE_SHOT)
+	ask.open(max_n)
+
+
+static func on_lesson_answer(m: Node, k: int, extra: int) -> void:
+	m.lesson_skipped = k <= 0  # 안 받고 이기면 기록만 (DefeatLesson.record)
 	Feedback.ui()
-	m.seal_choice.close()
 	if m.state.is_playing():
-		offer_next(m)  # 맨 처음 패 말고 남은 것이 있으면 (보통 없음)
+		offer_lesson(m, k, extra)
 
 
 static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
@@ -148,8 +141,5 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		m.levels.consume()
 	m.break_picks = maxi(m.break_picks - 1, 0)
-	if not major and m.lesson_left > 0:
-		m.lesson_left -= 1
 	if m.state.is_playing():
 		offer_next(m)
-		_lesson_skip_button(m)

@@ -54,9 +54,9 @@ var rng := RandomNumberGenerator.new()
 var major_pending: int = 0
 ## 물결 모드: 이번 숨 고르기에 남은 고르기 횟수 (한 번만 고른다).
 var break_picks: int = 0
-## 지난 판의 가르침 (DefeatLesson): 이 판의 key, 맨 처음 패 화면이 남은 수(건너뛰기 단추를 다는 동안), 건너뛰었는지.
+## 지난 판의 가르침 (DefeatLesson): 이 판의 key, 판 시작 물음(LessonAsk), 안 받았는지.
 var lesson_key: String = ""
-var lesson_left: int = 0
+var lesson_ask: LessonAsk
 var lesson_skipped: bool = false
 var _end_time: float = 0.0
 ## 영웅 고르기 화면이 떠 있어 판이 아직 시작되지 않음.
@@ -164,7 +164,7 @@ func begin_run() -> void:
 
 
 func _offer_lesson(lesson: int, extra: int) -> void:
-	RunOffers.offer_lesson(self, lesson, extra)
+	RunOffers.ask_lesson(self, lesson, extra)  # 받을 패가 있으면 먼저 묻는다 (받지 않기·1~n장)
 
 
 func _on_settings_changed() -> void:

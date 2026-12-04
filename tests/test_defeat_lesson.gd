@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 지난 판의 가르침 (DefeatLesson): 지면 다음 판 맨 처음에 강화 패, 조작 안내 판은 빼고, 저장에 남음.
 ## 2026-12-04 사용자 "유저가 고르게 — 안 받고 깨고 싶을 수도, 계속 죽으면 몇 장까지": 연패 수만큼 (1·2·3장, 상한),
-## 이기면 0, 영웅·전장·난이도마다 따로, '받지 않고 시작' 단추로 건너뜀 (안 받고 이기면 기록만).
+## 이기면 0, 영웅·전장·난이도마다 따로, 판 시작 물음('받지 않기'·1~n장, 안 받고 이기면 기록만), 시뮬은 늘 다 받기.
 ## 진짜 main.tscn에서 첫 물결 전에 패 화면이 뜬다. 다시 하기로 시작한 판은 이어서 RunConfig.replay_picks장 더 (한 화면씩).
 
 const TABLE := PackedInt32Array([1, 2, 3])
@@ -14,6 +14,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	LessonAsk.auto_take_all = false
 	get_tree().paused = false
 	GameTime.reset()
 	GameSettings.lesson_heroes = PackedStringArray()
@@ -115,46 +116,52 @@ func _stacked(main: Node) -> int:
 	return total
 
 
-func test_run_after_loss_opens_lesson_card_with_skip_button() -> void:
+func test_run_after_loss_asks_first_then_opens_the_chosen_cards() -> void:
 	GameSettings.lesson_heroes = PackedStringArray([YI_K + "=1"])
 	var main := _main()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_str(main.lesson_key).is_equal(YI_K)
+	assert_object(main.lesson_ask).is_not_null()
+	assert_bool(main.lesson_ask.is_open()).is_true()  # 먼저 묻는다
+	assert_int(main.lesson_ask.max_n).is_equal(1)
+	assert_bool(main.is_choosing()).is_false()
+	assert_bool(get_tree().paused).is_true()
+	main.lesson_ask.choose(1)
+	await get_tree().process_frame
 	assert_bool(main.is_choosing()).is_true()
 	assert_str(main.seal_choice.cards.headline).is_equal(DefeatLesson.HEADLINE)
-	assert_str(main.seal_choice.cards.skip_label).is_equal(DefeatLesson.SKIP_LABEL)
 	assert_int(main.state.kills).is_equal(0)  # 첫 물결 전
 	var u: UpgradeDef = main.seal_choice.choices[0]
 	main.seal_choice.pick(0)
 	assert_int(int(main.progress.stacks.get(u.id, 0))).is_equal(1)
-	assert_bool(main.is_choosing()).is_false()  # 1패 = 한 장
-	assert_str(main.seal_choice.cards.skip_label).is_equal("")
+	assert_bool(main.is_choosing()).is_false()  # 고른 한 장
+	assert_bool(main.lesson_skipped).is_false()
 	assert_int(DefeatLesson.streak(YI_K)).is_equal(1)  # 받아도 연패 수는 그대로 (이기면 0)
 
 
-func test_three_losses_give_three_screens_each_skippable() -> void:
+func test_three_losses_can_take_two_of_three() -> void:
 	GameSettings.lesson_heroes = PackedStringArray([YI_K + "=4"])  # 상한 3
 	var main := _main()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	for i in 3:
+	assert_int(main.lesson_ask.max_n).is_equal(3)
+	main.lesson_ask.choose(2)
+	await get_tree().process_frame
+	for i in 2:
 		assert_bool(main.is_choosing()).override_failure_message("화면 %d" % i).is_true()
-		assert_str(main.seal_choice.cards.skip_label).is_equal(DefeatLesson.SKIP_LABEL)
 		main.seal_choice.pick(0)
 		await get_tree().process_frame
 	assert_bool(main.is_choosing()).is_false()
-	assert_int(_stacked(main)).is_equal(3)
+	assert_int(_stacked(main)).is_equal(2)
 
 
-func test_skip_starts_right_away_without_cards() -> void:
+func test_no_thanks_starts_right_away() -> void:
 	GameSettings.lesson_heroes = PackedStringArray([YI_K + "=2"])
-	GameSettings.replay_start = true  # 다시 하기 덤까지 모두 건너뜀
 	var main := _main()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_bool(main.is_choosing()).is_true()
-	main.seal_choice.cards.skip_pressed.emit()
+	main.lesson_ask.choose(0)
 	await get_tree().process_frame
 	assert_bool(main.is_choosing()).is_false()
 	assert_bool(get_tree().paused).is_false()
@@ -164,28 +171,41 @@ func test_skip_starts_right_away_without_cards() -> void:
 	assert_int(main.break_picks).is_equal(0)
 
 
-func test_skip_button_press_and_release_on_it() -> void:
-	var c: UpgradeCards = auto_free(UpgradeCards.new())
-	add_child(c)
-	c.size = Vector2(720, 1280)
-	var u := UpgradeDef.new()
-	u.title = "시험"
-	var one: Array[UpgradeDef] = [u]
-	c.open(one, false, {})
-	c.skip_label = DefeatLesson.SKIP_LABEL
-	c.step(1.0)
-	var hits := [0]
-	c.skip_pressed.connect(func() -> void: hits[0] += 1)
-	var r := c.skip_rect()
-	assert_float(r.position.x).is_greater(360.0)  # 오른쪽 아래 (한 손 엄지 자리)
-	assert_float(r.position.y).is_greater(900.0)
-	c.handle_touch(0, r.get_center(), true)
-	c.handle_touch(0, r.get_center(), false)
-	assert_int(hits[0]).is_equal(1)
-	c.skip_label = ""
-	c.handle_touch(0, r.get_center(), true)
-	c.handle_touch(0, r.get_center(), false)
-	assert_int(hits[0]).is_equal(1)  # 단추가 없으면 그 자리는 그냥 빈 곳
+func test_ask_buttons_sit_bottom_right_and_only_up_to_max() -> void:
+	var a: LessonAsk = auto_free(LessonAsk.new())
+	add_child(a)
+	a.size = Vector2(720, 1280)
+	var got := [-1]
+	a.answered.connect(func(k: int) -> void: got[0] = k)
+	a.open(2)
+	a.step(1.0)
+	assert_str(a.label_of(0)).is_equal(DefeatLesson.NO_LABEL)
+	assert_str(a.label_of(2)).is_equal("2장")
+	for i in 3:
+		var r := a.button_rect(i)
+		assert_float(r.position.x).is_greater(360.0)  # 오른쪽 (한 손 엄지 자리)
+		assert_float(r.position.y).is_greater(640.0)  # 아래 절반
+	assert_float(a.button_rect(2).position.y).is_greater(a.button_rect(0).position.y)  # 세로로, 많이 받기가 맨 아래
+	assert_int(a.button_at(a.button_rect(2).get_center() - Vector2(0, 3.0 * 200.0))).is_equal(-1)  # 3장 자리엔 단추 없음
+	var c := a.button_rect(1).get_center()
+	a.handle_touch(0, c, true)
+	a.handle_touch(0, c, false)
+	assert_int(got[0]).is_equal(1)
+	assert_bool(a.is_open()).is_false()
+	get_tree().paused = false
+
+
+func test_bots_always_take_all() -> void:
+	LessonAsk.auto_take_all = true
+	var a: LessonAsk = auto_free(LessonAsk.new())
+	add_child(a)
+	var got := [-1]
+	a.answered.connect(func(k: int) -> void: got[0] = k)
+	a.open(3)
+	await get_tree().process_frame
+	LessonAsk.auto_take_all = false
+	assert_int(got[0]).is_equal(3)
+	assert_bool(a.is_open()).is_false()
 
 
 func test_run_without_loss_has_no_card() -> void:
@@ -213,6 +233,8 @@ func test_replay_after_loss_offers_lesson_then_replay_cards_in_turn() -> void:
 	var n: int = main.run_config.replay_picks
 	assert_int(n).is_greater_equal(1)
 	assert_bool(GameSettings.replay_start).is_false()  # 한 번만 (다음 판에 남지 않게)
+	main.lesson_ask.choose(1)
+	await get_tree().process_frame
 	assert_str(main.seal_choice.cards.headline).is_equal(DefeatLesson.HEADLINE)
 	for i in n + 1:
 		assert_bool(main.is_choosing()).override_failure_message("화면 %d" % i).is_true()
