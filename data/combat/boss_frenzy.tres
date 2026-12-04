@@ -24,6 +24,7 @@ formation_chance = 0.35
 swarm_min = 3
 swarm_max = 5
 swarm_dist = Vector2(300, 440)
+alive_cap = 10
 heal_frac = 0.35
 heal_time = 1.2
 roar_label_size = 104

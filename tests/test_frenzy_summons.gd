@@ -26,8 +26,14 @@ func before_test() -> void:
 	sp.set_physics_process(false)
 
 
+var _cap_restore: Dictionary = {}  # 이 시험이 잠깐 끈 공유 데이터 alive_cap (데이터 → 원래 값)
+
+
 func after_test() -> void:
 	BossSim.reset_globals()
+	for f: BossFrenzyData in _cap_restore:
+		f.alive_cap = _cap_restore[f]
+	_cap_restore.clear()
 
 
 func _boss(path: String) -> Enemy:
@@ -53,6 +59,8 @@ func test_every_boss_calls_from_its_stage() -> void:
 func test_nothing_before_frenzy_then_at_once_and_every_n_seconds() -> void:
 	var e := _boss(BOSSES[0])
 	var f := BossFrenzy.data_of(e)
+	_cap_restore[f] = f.alive_cap
+	f.alive_cap = 0  # 박자만 본다 (상한은 test_alive_cap_stops_runaway_calls)
 	FrenzySummons.tick(e, sp, 0.1)
 	assert_int(FrenzySummons.extra_alive(e, sp)).is_equal(0)  # 광폭 전엔 없음
 	BossFrenzy.check(e, 0.2)
@@ -209,3 +217,37 @@ func test_no_spots_in_stage_hazards() -> void:
 	e.phase_invuln = 0.0  # 광폭 채우기 외침의 무적이 끝난 셈 (부르기는 무적 동안 줄에서 기다린다)
 	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)
 	dz.remove_from_group(StepGuard.GROUP)
+
+
+## 폭주만 막는 상한 (BossFrenzyData.alive_cap, 12-04 우두머리 판 부하 16 넘침 17~23): 차 있으면 쉬고, 무리는 남은 자리만큼만,
+## 대형은 다 들어갈 때만. 네 우두머리가 같은 광폭 데이터를 쓴다.
+func test_alive_cap_stops_runaway_calls() -> void:
+	for path: String in BOSSES:
+		assert_int(((load(path) as EnemyData).boss_feel.frenzy as BossFrenzyData).alive_cap).override_failure_message(path).is_greater(0)
+	var e := _boss(BOSSES[0])
+	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
+	f.formation_chance = 0.0
+	f.swarm_min = 5
+	f.swarm_max = 5
+	f.alive_cap = 7
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(5)
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(2)  # 남은 자리만큼
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)  # 찼으면 쉼
+	assert_int(FrenzySummons.extra_alive(e, sp)).is_less_equal(7)
+	f.formation_chance = 1.0
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)  # 찼으면 대형 뽑기도 없이 쉼
+	f.alive_cap = 0
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_greater(0)  # 0 = 상한 없음
+
+
+## 대형은 구성원이 다 들어갈 때만 (반쪽 대형 없음): 자리가 하나뿐이면 대형을 세우지 않는다 (검토 12-04).
+func test_formation_needs_room_for_all_members() -> void:
+	var e := _boss(BOSSES[0])
+	var f := BossFrenzy.data_of(e).duplicate() as BossFrenzyData
+	f.formation_chance = 1.0
+	f.alive_cap = 1
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_equal(0)
+	assert_int(sp.formations.size()).is_equal(0)
+	f.alive_cap = 0
+	assert_int(FrenzySummons.call_once(e, sp, f)).is_greater(1)  # 상한이 없으면 같은 뽑기에 대형이 선다
+	assert_int(sp.formations.size()).is_equal(1)
