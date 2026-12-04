@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/hansan_pool.tres" id="draw_pool"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Resource" path="res://data/combat/slam_pole.tres" id="sw_pole"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -127,6 +128,7 @@ recovery = 1.0
 bypass_cap = true
 spawn_on_strike = ExtResource("8_flag")
 spawn_cap = 2
+drop_weight = ExtResource("sw_pole")
 
 [sub_resource type="Resource" id="Boss_far_charge"]
 script = ExtResource("2_attack")

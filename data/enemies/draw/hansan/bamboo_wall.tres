@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
 [ext_resource type="Resource" path="res://data/enemies/hansan_bamboo_shield.tres" id="2_shield"]
+[ext_resource type="Resource" path="res://data/combat/slam_plain.tres" id="sw_drop"]
 
 [resource]
 script = ExtResource("1_atk")
@@ -21,3 +22,4 @@ spawn_gap = 200.0
 draw_name = "대나무 방패벽"
 draw_tags = PackedStringArray("wall")
 tip_event = &"boss_wall"
+drop_weight = ExtResource("sw_drop")

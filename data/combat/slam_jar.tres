@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SlamWeightData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/slam_weight_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+; 화약 단지 (수군 장수 뽑기 화약 단지, 2026-12-04): 손에서 던진 단지가 호를 그리며 떨어진다 (먹빛 질그릇).
+falls = 2
+drop_color = Color(0.27, 0.21, 0.16, 0.95)
+drop_size = 0.36
+drop_arc = 260.0
+appear_at = 0.3
+cracks = 3
+trauma = 0.16

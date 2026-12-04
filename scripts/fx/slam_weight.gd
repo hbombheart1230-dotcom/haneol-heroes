@@ -18,6 +18,8 @@ var _k := 0.0
 var _seen := false
 var _seed := 0.0
 var _top: Node2D
+## 방울(DROP)이 날아오기 시작하는 자리 (적 입·손, 예고 시작 때).
+var from_global := Vector2.ZERO
 
 
 ## 예고 시작 (EnemyActions.on_windup): 그 공격에 추가 있으면 예고 자리에 하나.
@@ -37,6 +39,7 @@ static func spawn(e: Enemy) -> SlamWeight:
 	w.data = d.drop_weight
 	w.radius = d.radius
 	w._seed = float(e.get_instance_id() % 97)
+	w.from_global = e.global_position + Vector2(0, -e.body_radius * e.size_mult * 1.3)
 	sp.add_child(w)
 	sp.move_child(w, 0)  # 바닥 쪽 (적 몸 아래)
 	w.global_position = e.attack.target_point
@@ -92,6 +95,8 @@ func _process(delta: float) -> void:
 		_gone = 0.0  # 예고가 끊겼다 (기절·죽음·잠잠이): 내려오지 않고 사라진다
 	else:
 		_k = enemy.attack.strike_progress()  # 늦게 치기 한 박자까지 (예고가 다 차고 추가 먼저 닿지 않게, 독립 검토)
+		if global_position != enemy.attack.target_point:
+			global_position = enemy.attack.target_point  # 영웅을 따라가는 예고 (개구리 땅 파고 덮치기)
 		_seen = TellShowData.get_default().floor_visible(enemy.attack, enemy.attack.tell_level)
 	queue_redraw()
 	_top.queue_redraw()
@@ -131,7 +136,7 @@ func _draw() -> void:
 			InkPaint.tail(self, dir * radius * 0.25, dir, len, data.crack_width, Color(Ink.INK, data.crack_alpha * fade))
 		var puff := clampf(landed / maxf(data.hold + data.fade, 0.01), 0.0, 1.0)  # 쿵 먼지: 밝은 붓 튐이 퍼지며 옅어진다
 		InkPaint.stamp(self, InkPaint.SPLAT, Vector2.ZERO, _seed, Vector2(2.0, 2.0 * data.shadow_squash) * radius * lerpf(0.8, 1.3, puff),
-			Color(data.halo, data.dust_alpha * (1.0 - puff)))
+			Color(data.drop_color if data.falls == SlamWeightData.Falls.DROP else data.halo, data.dust_alpha * (1.0 - puff)))  # 방울은 제 색으로 튄다
 
 
 func _draw_top() -> void:
@@ -146,7 +151,17 @@ func _draw_top() -> void:
 	if landed >= 0.0 and landed < data.squash_time:
 		sq = lerpf(data.squash, 1.0, landed / data.squash_time)  # 닿는 순간 눌렸다 돌아온다
 	var base := Vector2(0, -h)
-	draw_weight(_top, base, s, sq, fade, data, _seed)
+	match data.falls:
+		SlamWeightData.Falls.IRON:
+			draw_weight(_top, base, s, sq, fade, data, _seed)
+		SlamWeightData.Falls.DROP:  # 입·손에서 호를 그리며 날아와 닿는다 (닿으면 바닥 튐이 대신)
+			if landed < 0.0:
+				var t := 1.0 - h / maxf(data.height, 1.0)
+				var at := (from_global - global_position).lerp(Vector2.ZERO, t) + Vector2(0, -data.drop_arc * 4.0 * t * (1.0 - t))
+				SlamDropArt.drop(_top, at, radius * data.drop_size, data.drop_color, data.halo, fade, _seed)
+		SlamWeightData.Falls.POLE:  # 깃대가 꽂힌다 (닿으면 꽂힌 깃발 적이 대신)
+			if landed < 0.0:
+				SlamDropArt.pole(_top, base, radius * data.pole_length, data.drop_color, data.halo, fade)
 
 
 ## 쇳덩이 추 한 개 (밑동이 base, 크기 s): 아래가 넓은 종 모양 몸 위에 붓 획(털이 갈라진 brush_stroke)으로 윤곽·무거운 밑동·쇠 띠·

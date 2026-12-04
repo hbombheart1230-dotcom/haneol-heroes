@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyAttackData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/combat/slam_plain.tres" id="sw_drop"]
 
 [resource]
 script = ExtResource("1_atk")
@@ -16,3 +17,4 @@ recovery = 0.6
 root_time = 0.8
 draw_name = "오이 덩굴 감기"
 draw_tags = PackedStringArray("control", "root")
+drop_weight = ExtResource("sw_drop")

@@ -5,6 +5,16 @@ extends Resource
 ## 하늘에서 내려와 치는 순간 바닥에 닿는다 → 쿵(땅 갈라짐·돌먼지·흔들림). 예고 시간·위력·보이기 규칙(난이도별 바닥 보이기)은 그대로 —
 ## 바닥 예고가 안 보이는 동안(지옥 몸 예고만, 어려움 마지막 앞)은 그림자·추도 안 보인다. 모두 붓 그림 (기본 도형 금지).
 
+## 무엇이 떨어지나 (사용자 2026-12-04 개구리 '빨간 낙인' — "떨어지는 것 보여 주기", 낙관은 이 데이터가 있으면 꺼진다):
+## IRON 사슬 쇳덩이 추 · SHADOW 그림자만 (몸이 덮치는 기술, 그림자 진하기 0이면 낙관만 끔) · DROP 적 입·손에서 날아오는 붓 방울(침·단지)
+## · POLE 꽂히는 깃대.
+enum Falls { IRON, SHADOW, DROP, POLE }
+@export var falls: Falls = Falls.IRON
+## DROP: 방울 색·크기(원 반지름 × 배)·날아오는 호 높이(px). POLE: 깃대 색은 drop_color, 길이 = 원 반지름 × pole_length.
+@export var drop_color: Color = Color(0.36, 0.52, 0.22, 0.95)
+@export var drop_size: float = 0.32
+@export var drop_arc: float = 220.0
+@export var pole_length: float = 1.6
 @export_group("떨어짐")
 ## 추가 나타나는 예고 진행 비율 (0~1, 그 뒤 끝까지 점점 빠르게 떨어져 치는 순간 닿는다).
 @export_range(0.0, 0.95) var appear_at: float = 0.45
