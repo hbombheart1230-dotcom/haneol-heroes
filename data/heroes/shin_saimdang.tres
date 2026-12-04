@@ -44,12 +44,17 @@
 [ext_resource type="Resource" path="res://data/ui/select_auras/shin_saimdang.tres" id="select_aura"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_critter_swat.tres" id="vfx_swat"]
 
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_ink_bloom.tres" id="vs_ink_bloom"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_ink_bloom_end.tres" id="vs_ink_bloom_end"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 melee_interval = 0.66
 melee_range = 230.0
 melee_damage = 11
-heavy_launch_px = 110.0
+heavy_launch_px = 60.0
+heavy_pool_time = 1.2
+heavy_pool_radius = 150.0
+heavy_pool_slow = 0.7
 use_ranged = false
 strike_face_time = 0.3
 skill_face_time = 0.3
@@ -59,7 +64,7 @@ step_arc_mults = PackedFloat32Array(1.0, 0.4, 3.3)
 step_range_mults = PackedFloat32Array(1.0, 1.13, 1.0)
 step_in_px = PackedFloat32Array(4, 8, 0)
 lunge_px = PackedFloat32Array(8, 12, 6)
-step_gap_mults = PackedFloat32Array(0.909, 0.606, 0.636)
+step_gap_mults = PackedFloat32Array(0.7, 0.606, 0.636)
 melee_knockback = 100.0
 swing_color = Color(0.62, 0.2, 0.7, 0.95)
 melee_recoil = 3.0
@@ -128,6 +133,13 @@ fx_color = Color(0.25, 0.22, 0.3, 1)
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_ink_bleed")
+bloom_vfx = ExtResource("vs_ink_bloom")
+bloom_count = 4
+bloom_gap = 0.06
+bloom_sfx = &"mat_ink"
+end_bloom_vfx = ExtResource("vs_ink_bloom_end")
+end_bloom_shake = 0.15
+end_bloom_sfx = &"mat_brush"
 sfx_layers = Array[StringName]([&"gugak_gaya"])
 cast_anim = &"cast_dash"
 range_rings = false
@@ -152,6 +164,7 @@ charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
 cast_lead = 0.12
+delay = 0.84
 squeeze_hits = 4
 squeeze_accel = 0.8
 squeeze_last_weight = 4.0

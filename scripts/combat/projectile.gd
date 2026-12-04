@@ -151,19 +151,25 @@ func splash(hit_en: Enemy) -> int:
 	if splash_radius <= 0.0 or splash_damage <= 0 or not is_inside_tree() or not is_instance_valid(hit_en):
 		return 0
 	var at := hit_en.global_position
-	if splash_fork and splash_fork.ranged_splash_forks > 0:
-		return SplashFork.run(get_tree(), hit_en, at, splash_fork, splash_damage, splash_radius)
+	var ring := splash_radius
+	var forked := splash_fork != null and splash_fork.ranged_splash_forks > 0
+	if forked:
+		if splash_fork.ranged_splash_ring <= 0.0:
+			return SplashFork.run(get_tree(), hit_en, at, splash_fork, splash_damage, splash_radius)
+		ring = splash_fork.ranged_splash_ring  # 둘레 전부 + 그 밖 갈래 (사용자 2026-12-04 v3 세종 '범위')
 	var n := 0
 	for e in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := e as Enemy
 		if en == null or en == hit_en or not is_instance_valid(en) or en.is_queued_for_deletion() or (en.data and not en.data.auto_target):
 			continue  # 목책처럼 자동 공격이 고르지 않는 적은 번짐도 안 맞는다
 		var h := en.get_node_or_null("Health") as Health
-		if h == null or not h.is_alive() or en.global_position.distance_to(at) > splash_radius:
+		if h == null or not h.is_alive() or en.global_position.distance_to(at) > ring:
 			continue
 		h.damage(splash_damage)
 		n += 1
-	Feedback.vfx_burst(splash_vfx, at, direction, 0, splash_radius)
+	Feedback.vfx_burst(splash_vfx, at, direction, 0, ring)
+	if forked:
+		n += SplashFork.run(get_tree(), hit_en, at, splash_fork, splash_damage, splash_radius, ring)
 	return n
 
 

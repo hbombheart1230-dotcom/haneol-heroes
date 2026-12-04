@@ -7,7 +7,7 @@ extends RefCounted
 ## - 판 시작 전에 묻는다 (LessonAsk, 사용자 "패를 받으시겠습니까? 몇 장 받을지도"): '받지 않기'·'1장'…'받을 수 있는 수장'.
 ##   안 받고 이긴 key는 GameSettings.lesson_skip_wins에 기록만 (지금 화면엔 안 띄움).
 ## - 조작 안내 판은 세지도 주지도 않는다. 시뮬·자동 플레이는 늘 다 받는다 (LessonAsk.auto_take_all).
-## 저장: GameSettings.lesson_heroes에 "영웅|전장|난이도=연패 수" 줄 (예전 저장의 영웅 id만 있는 줄 = 그 영웅 어느 전장이든 1패).
+## 저장: GameSettings.lesson_heroes에 "영웅|전장|난이도=연패 수" 줄 (예전 저장의 영웅 id만 있는 줄 = 다음 판에 1장만 주고, 연패로 잇지 않음).
 ## 시험·도구가 lesson_heroes를 비우면 모두 사라진다 (예전과 같은 손잡이).
 
 ## 패 화면·물음 위 한 줄, 물음, 안 받기 단추 글.
@@ -30,7 +30,9 @@ static func streak(k: String) -> int:
 static func record(k: String, won: bool, tutorial_run: bool, skipped: bool = false) -> void:
 	if k == "" or k.begins_with("|") or tutorial_run:
 		return
-	var s := maxi(streak(k), 1 if _legacy(k) >= 0 else 0)
+	# 예전 저장 줄(영웅 id만, 어느 전장·난이도의 패인지 모름)은 이어 세지 않고 지운다 — 연패 = 이 전장·난이도에서 죽은 수
+	# (사용자 15판 "2번 죽었는데 3장": 14에서 남은 1패가 15의 연패에 더해져 하나 많던 것).
+	var s := streak(k)
 	_drop(k)
 	if won:
 		if skipped and s > 0 and not GameSettings.lesson_skip_wins.has(k):

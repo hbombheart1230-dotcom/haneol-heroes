@@ -50,6 +50,18 @@ extends SkillDef
 @export var land_hold: float = 0.0
 @export var land_ring: float = 0.0
 @export var land_stop: float = 0.0
+@export_group("내닫는 순간 먹 번개 (사용자 2026-12-04 숏폼 A)")
+## 0보다 크면 내닫는 순간 길을 따라 먹 번개를 바로 긋는다 (천둥은 그대로 한 박자 뒤): 첫 1초가 비지 않게,
+## 금 모래 바닥에서도 읽히게 검은 먹 몸 + 보라 번짐 테두리. 그림만 (판정·피해 없음).
+@export var dash_ink_width: float = 0.0
+@export var dash_ink_time: float = 0.5
+@export var dash_ink_color: Color = Color(0.08, 0.06, 0.14, 0.95)
+@export var dash_ink_edge: Color = Color(0.5, 0.36, 0.85, 0.55)
+@export var dash_ink_edge_width: float = 1.7
+@export var dash_ink_segments: int = 9
+@export var dash_ink_jitter: float = 24.0
+@export var dash_ink_shake: float = 0.0
+@export var dash_ink_sfx: StringName = &""
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -60,6 +72,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	ctx.foretell((a + b) * 0.5)  # 예고: 길 가운데로 번개 기운이 모인다
 	if ctx.fx:
 		ctx.fx.add_slash(a, b, width * 0.15, delay, Color(fx_color, 0.5))  # 예고: 옅은 번개 길
+	ink_line(ctx, a, b)
 	var pulled: Array = []
 	gather(ctx, a, b, pulled)
 	var run := TrailRun.new(self, ctx, a, b)
@@ -69,6 +82,19 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		run.land_left = f.big_push_hold + f.big_push_time  # 끌림이 다 끝날 때
 		run.left = maxf(run.land_left, 0.0)
 	return run
+
+
+## 내닫는 순간 먹 번개 (dash_ink_width > 0). 반환: 그었는지 (시험).
+func ink_line(ctx: SkillContext, a: Vector2, b: Vector2) -> bool:
+	if dash_ink_width <= 0.0 or ctx.fx == null:
+		return false
+	ctx.fx.add_bolt(a, b, dash_ink_width, dash_ink_time, dash_ink_color, dash_ink_segments, dash_ink_jitter, 1.0,
+		dash_ink_edge, dash_ink_edge_width)
+	if dash_ink_shake > 0.0:
+		ctx.shake(dash_ink_shake)
+	if dash_ink_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(dash_ink_sfx, 0.0)
+	return true
 
 
 ## 끌어모으기 + 단단해짐. 끈 적 수를 돌려준다 (시험).
