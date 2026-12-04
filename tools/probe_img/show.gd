@@ -4,5 +4,5 @@ extends SceneTree
 
 func _initialize() -> void:
 	var img := Image.load_from_file("res://tools/probe_img/sheet.png")
-	img.save_png(OS.get_cmdline_user_args()[0] + "/rim_before_after.png")
+	img.save_png(OS.get_cmdline_user_args()[0] + "/shield_sheet.png")
 	quit()
