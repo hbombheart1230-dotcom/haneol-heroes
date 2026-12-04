@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var hero := args[0]
 	var out := args[1]
 	DirAccess.make_dir_recursive_absolute(out)
-	var log := FileAccess.open(out + "/draws.txt", FileAccess.WRITE)
+	var report := FileAccess.open(out + "/draws.txt", FileAccess.WRITE)
 	for level in [0, 9]:
 		for slot: String in SLOTS:
 			var dir := "%s/%s_%s_%d" % [out, hero, slot, level]
@@ -28,7 +28,7 @@ func _initialize() -> void:
 				for row in l.split("\n"):
 					if row.begins_with("SKILL draws"):
 						draws = row
-			log.store_line("%s %s %d rc=%d %s" % [hero, slot, level, rc, draws])
-			log.flush()
-	log.close()
+			report.store_line("%s %s %d rc=%d %s" % [hero, slot, level, rc, draws])
+			report.flush()
+	report.close()
 	quit()
