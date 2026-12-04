@@ -31,6 +31,8 @@ var difficulty_mode: int = 0:
 		difficulty_mode = v
 		if attack:
 			attack.tell_level = v  # 첫 예고부터 그 난이도의 예고 보이기 (검토 aacdbaf5)
+## 이 전장이 이 적에게 더 붙인 성질 (StageTheme.grunt_traits 중 for_ids에 든 것, 스포너가 넣는다). 켬 규칙은 active_traits와 같다.
+var stage_traits: Array[EnemyTraitData] = []
 ## 나온 물결 번호 (1부터, 스포너가 넣는다): 보통 후반 성질(EnemyTraitData.normal_from_wave)을 가른다. 0 = 모름.
 var wave_number: int = 0
 @onready var health: Health = $Health

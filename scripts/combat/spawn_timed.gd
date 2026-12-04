@@ -56,6 +56,7 @@ static func spawn_one(sp: EnemySpawner) -> Enemy:
 	e.difficulty_level = sp.difficulty_level
 	e.difficulty_mode = sp.difficulty_mode
 	e.wave_number = sp.waves.index + 1 if sp.waves else 0
+	e.stage_traits = ReadMoves.for_id(sp.stage_traits, e.data.id) if e.data else e.stage_traits
 	e.target = sp.target
 	e.position = sp.pick_spawn_position(sp.target.global_position) - sp.global_position
 	e.killed.connect(func(en: Enemy) -> void: sp.enemy_killed.emit(en))

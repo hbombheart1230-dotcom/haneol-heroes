@@ -52,6 +52,8 @@
 [ext_resource type="Resource" path="res://data/enemies/cc2_frog.tres" id="e_cc2_frog"]
 [ext_resource type="Resource" path="res://data/enemies/cc2_toad.tres" id="e_cc2_toad"]
 
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/v05_dash_dive.tres" id="gt_1"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse")])
@@ -189,6 +191,7 @@ spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResou
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_cc2_mantis")
+grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1")])
 waves = SubResource("Waves")
 boss_contrast_color = Color(0.36, 0.26, 0.8, 1)
 zones = Array[ExtResource("z_script")]([SubResource("Zone_field"), SubResource("Zone_poppy"), SubResource("Zone_pond")])

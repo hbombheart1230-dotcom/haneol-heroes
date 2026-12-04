@@ -30,7 +30,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			e.remove_meta(&"long_dash_seen")
 			if EnemyAttack.now_sec() - seen > LANDED_WINDOW:  # 바빴던 사이 내려앉은 건 늦게 치지 않는다
 				return
-			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range) and e.attack.begin_windup(e.global_position, p):
+			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range, t.dash_end_kinds) and e.attack.begin_windup(e.global_position, p):
 				EnemyActions.on_windup(e)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
 		EnemyTraitData.Kind.GUARD_BREAK:
 			var g := p.get_node_or_null("Guard") as PlayerGuard
@@ -42,9 +42,9 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 
 
 ## 끝 자리 내려치기를 지금 걸지: 긴 내닫기가 막 끝남, 쉬는 중이 아님, 자기 공격이 내려치기, 내려앉은 자리가 range 안.
-static func want_dash_end(a: EnemyAttack, long_dash: bool, at: Vector2, end: Vector2, range_px: float) -> bool:
+static func want_dash_end(a: EnemyAttack, long_dash: bool, at: Vector2, end: Vector2, range_px: float, kinds: PackedInt32Array = PackedInt32Array([0])) -> bool:
 	return long_dash and a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 \
-		and a.data.kind == EnemyAttackData.Kind.SLAM and end.distance_to(at) <= range_px
+		and kinds.has(int(a.data.kind)) and end.distance_to(at) <= range_px
 
 
 ## 잔매로 바꿀 공격 (바꿀 것 없으면 null): 쉬는 중이고 이어치기 중이 아닐 때만, 고리가 있으면 jab, 없으면 원래 공격.
