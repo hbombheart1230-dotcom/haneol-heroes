@@ -8,10 +8,11 @@ extends SceneTree
 ## --fixed-fps 60로 돌린다: 프레임마다 게임 시간이 1/60초씩 가므로 판끼리 같은 장면이 되고, 쉬는 시간 없이 돌아
 ## 프레임 길이 = 그 프레임의 CPU 일이다 (헤드리스라 그리기 제출은 없음: 스크립트·물리·_draw 기록만).
 ## 실행: godot --headless --fixed-fps 60 --path . -s res://tools/bench/bench_scenes.gd -- tag=base stages=a,b scenes=crowd,boss seeds=23,41 reps=1
+## 클라우드(capture.yml): args에 out={OUT}/이름, 목록은 + 로 (stages=a+b).
 ## 끝에 [bench] 줄마다 p50/p95/p99와 스크립트 합(ms)을 찍는다. 표는 tools/bench/bench_scenes_report.py.
 
 const OUT := "user://bench_pc"
-const DEFAULTS := {"tag": "run", "stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo",
+const DEFAULTS := {"tag": "run", "out": "", "stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo",
 	"scenes": "crowd,boss", "seeds": "23,41,7", "reps": "1"}
 const SETUP_F := 240  # --fixed-fps 60 기준 4초
 const RECORD_F := 420  # 7초
@@ -34,7 +35,7 @@ static func parse(args: PackedStringArray) -> Dictionary:
 	for a in args:
 		var kv := a.split("=")
 		if kv.size() == 2 and out.has(kv[0]):
-			out[kv[0]] = kv[1]
+			out[kv[0]] = kv[1].replace("+", ",")  # 클라우드 capture.yml 인자에는 쉼표를 못 써서 +로도
 	return out
 
 
@@ -46,7 +47,7 @@ func _initialize() -> void:
 func _run() -> void:
 	for i in 10:
 		await process_frame
-	var dir := OUT.path_join(_cfg["tag"])
+	var dir: String = _cfg["out"] if _cfg["out"] != "" else OUT.path_join(_cfg["tag"])
 	DirAccess.make_dir_recursive_absolute(dir)
 	for old in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(old))
