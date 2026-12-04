@@ -124,3 +124,18 @@ func test_scattered_hits_do_not_add_up() -> void:
 	for i in 5:
 		ShieldBlock.on_hit(e, 10.0 + i * 5.0)  # 5초 간격
 	assert_bool(ShieldGrunt.is_down(e, 31.0)).is_false()
+
+
+func test_northern_copies_match_and_sit_in_4_to_6() -> void:
+	var silla := load("res://data/enemies/silla_shieldman.tres") as EnemyData
+	for pair in [["four_garrisons_1443", "fg_shieldman"], ["yodong_402", "yodong_shieldman"]]:
+		var d := load("res://data/enemies/%s.tres" % pair[1]) as EnemyData
+		assert_int(d.max_hp).override_failure_message(pair[1]).is_equal(silla.max_hp)
+		assert_object(d.behaviour).is_same(silla.behaviour)
+		assert_int(d.traits.size()).is_equal(silla.traits.size())
+		assert_object(d.sprite_sheet).is_not_same(silla.sprite_sheet)  # 북방 그림 (임시 중갑)
+		var st := load("res://data/stages/%s.tres" % pair[0]) as StageTheme
+		var counts := []
+		for w: WaveData in st.waves.waves:
+			counts.append(w.enemies.filter(func(e: EnemyData) -> bool: return e.id == StringName(pair[1])).size())
+		assert_array(counts).override_failure_message(pair[0]).is_equal([0, 0, 0, 2, 4, 2])
