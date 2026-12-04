@@ -170,6 +170,13 @@ extends Resource
 @export var unstick_rise: float = 0.5
 ## 가려는 방향이 영웅 쪽과 이만큼(코사인) 넘게 맞아야 센다: 물러나는 궁수·둘레 옆걸음은 세지 않음.
 @export_range(-1.0, 1.0) var unstick_toward: float = 0.5
+## 주머니 (PocketGuard·ReachField, 한산 짐 상자 너머 총수 2026-12-04): 영웅 몸 반지름 (main.tscn 몸 원 22),
+## 주머니에 이만큼(초) 있으면 대형이 아닌 적은 영웅 둘레로 다시 솟는다 (0 = 끔), 쏘는 자리는 보이는 화면 가장자리 밖 이만큼(px)까지 (음수 = 화면 검사 끔).
+@export var pocket_hero_r: float = 22.0
+@export var pocket_secs: float = 1.5
+@export var shot_screen_margin: float = 24.0
+## 쏘는 선이 막는 원 반지름의 이 비율 안을 지나면 가림 (스치는 정도는 쏜다). 가린 채 제자리 unstick_secs초면 영웅 둘레로 (사수만, 대형 빼고).
+@export var shot_cover_frac: float = 0.8
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
 static func on(gate: int, level: int) -> bool:

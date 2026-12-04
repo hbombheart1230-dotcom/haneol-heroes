@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_t")
 id = &"v05_block_path"
-kind = 14
+kind = 16
 label = "길막기"
 min_level = 2
 block_ahead = 110.0

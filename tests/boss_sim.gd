@@ -101,6 +101,7 @@ func _init(p_suite: Node) -> void:
 ## 전역 상태 비우기 (판 앞뒤, after_test).
 static func reset_globals() -> void:
 	EnemyAttack.active_windups = 0
+	WindupReserve.clear()
 	EnemyAttack.clock = Callable()
 	GameTime.clock = Callable()
 	DashStyleRunner.clock = Callable()
@@ -110,6 +111,7 @@ static func reset_globals() -> void:
 	GameTime.reset_all()  # 묶기 설정·멈춤 기록까지 (앞 시험의 Feedback이 남긴 것 없이)
 	Engine.time_scale = 1.0
 	GrowthApply.reset()  # 판 밖 성장 0 기준
+	SimHuman.reset()  # 사람 닮은 봇이 알아챈 때 (예고별)
 	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
 	SynergyState.level = 0  # 짝패 난이도 (setup이 level로 다시 넣는다)
 	SkillGrowthData.mode = -1  # 기술 맨 위 단계 난이도 상한 (setup이 level로 다시 넣는다)
@@ -253,8 +255,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		else:
 			res["boss_idle"] += DT
 		res["dist"] += player.global_position.distance_to(boss.global_position) * DT
-		# 깃발·세운 벽(움직이지 않고 수명이 있는 것: 대나무 방패·목책·노량 널판)은 부하가 아니다 — 지형으로 읽힘 (2026-12-04, 시마즈 널판이 6개까지 서서)
-		var minions := list.filter(func(e: Enemy) -> bool: return not (e.data.move_speed <= 0.0 and (e.data.aura or e.data.lifetime > 0.0))).size() - 1
+		var minions := list.filter(func(e: Enemy) -> bool: return not _fixture(e.data)).size() - 1  # 깃발·목책은 부하가 아니다
 		res["max_minions"] = maxi(res["max_minions"], minions)
 		res["minion_sum"] = float(res.get("minion_sum", 0.0)) + maxi(minions, 0) * DT  # 평균 부하 수 (주기 소환 비교)
 		res["max_threats"] = maxi(res["max_threats"], EnemyAttack.active_windups)
@@ -347,6 +348,13 @@ static func line(name: String, r: Dictionary) -> String:
 	return "[boss-sim] %s: %s in %.1fs, damage %d, boss hp %d, phase %d, minions max %d, by %s, gaps %s" % [
 		name, "WIN" if r["won"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["boss_hp"],
 		r["phase"], r["max_minions"], str(r["by"]), str(r["gaps"].slice(0, 12))]
+
+
+## 부하로 세지 않는 붙박이: 움직이지 않으면서 깃발(aura)이거나 공격이 없는 것 (경복궁 목책 — 6초 뒤 사라지는 벽, 12-04).
+## 깃발·붙박이·세운 벽(경복궁 목책: 움직이지 않고 자동 공격 과녁 아님, 수명 있는 것)은 부하가 아니다 —
+## 2026-12-04 목책을 평타가 안 부수게 하자 오래 서서 부하 상한 16을 넘겨 셈 (v05 시마즈 널판과 같은 까닭, 메인 OK).
+static func _fixture(d: EnemyData) -> bool:
+	return d.move_speed <= 0.0 and (d.aura or (d.attack == null and d.patterns.is_empty()) or d.lifetime > 0.0 or d.get("auto_target") == false)
 
 
 ## 쫓을 상대: 혼자 싸우면 boss. 무리면 살아 있는 우두머리 중 가장 가까운 하나 — 사람은 눈앞의 적을 친다.

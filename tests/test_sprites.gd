@@ -12,10 +12,10 @@ func test_sheets_are_assigned_and_complete() -> void:
 		var s := sheet as SpriteSheetSet
 		assert_object(s).is_not_null()
 		assert_int(s.directions).is_equal(8)
-		assert_int(s.textures.size()).is_equal(s.anim_names.size())
+		assert_int(s.texture_count()).is_equal(s.anim_names.size())
 		assert_bool(s.has_anim("idle") and s.has_anim("run") and s.has_anim("attack")).is_true()
-		for i in s.textures.size():
-			var tex := s.textures[i]
+		for i in s.texture_count():
+			var tex := s.texture(i)
 			assert_int(tex.get_width()).is_equal(s.cell_size(i) * s.frame_counts[i])
 			assert_int(tex.get_height()).is_equal(s.cell_size(i) * s.directions)
 

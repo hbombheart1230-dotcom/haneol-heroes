@@ -54,6 +54,10 @@ var rng := RandomNumberGenerator.new()
 var major_pending: int = 0
 ## 물결 모드: 이번 숨 고르기에 남은 고르기 횟수 (한 번만 고른다).
 var break_picks: int = 0
+## 지난 판의 가르침 (DefeatLesson): 이 판의 key, 판 시작 물음(LessonAsk), 안 받았는지.
+var lesson_key: String = ""
+var lesson_ask: LessonAsk
+var lesson_skipped: bool = false
 var _end_time: float = 0.0
 ## 영웅 고르기 화면이 떠 있어 판이 아직 시작되지 않음.
 var waiting_pick: bool = false
@@ -130,6 +134,8 @@ func begin_run() -> void:
 	_apply_difficulty()
 	StageApply.stage(self, stage_by_id(run_stage_id()))
 	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()))  # 효과 첫 사용 멈칫을 판 시작 때 미리
+	SheetPreload.stage(stage_by_id(run_stage_id()))  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
+	DashLookFx.warm(player.hero if player else null)  # 고른 영웅의 내닫기 잔상 그림 (3D 영웅은 구운 그림을 이것만 쓴다)
 	_begin_build()
 	levels.begin()
 	GameSettings.want_stage_list = false  # 판이 시작됐다 (다시 켜거나 판이 끝나야 다시 목록)
@@ -144,6 +150,7 @@ func begin_run() -> void:
 		GameSettings.mark_tutorial_seen(hero_id)  # 이 영웅 안내는 뜬 것으로 친다 (도중에 나가도 다음 판에 처음부터 되풀이하지 않는다)
 		GameSettings.save_settings()
 		tutorial_director = TutorialDirector.new(self)
+		SheetPreload.preload_from(shown)  # 연습 상대 그림 (전장 자료 밖이라 판 시작 미리 읽기에 없다)
 		tutorial_director.start(shown)
 		if coach_screen and not GameSettings.coach_seen and shown == tutorial:  # 처음 한 번(전체 튜토리얼일 때만 — 두 번째 영웅부터 줄인 안내엔 안 뜬다) 조작 안내 화면 (누르면 닫히고 이어진다)
 			GameSettings.coach_seen = true
@@ -152,18 +159,18 @@ func begin_run() -> void:
 			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
 				tutorial_overlay.modulate.a = 0.0
 				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
-	var lesson := DefeatLesson.take(hero_id, tutorial_director != null)  # 지난 판에 졌다: 첫 물결 전에 패 한 장
+	var st_id: StringName = run_config.stage.id if run_config and run_config.stage else &""
+	lesson_key = DefeatLesson.key(hero_id, st_id, run_config.difficulty_level if run_config else 0)
+	var lesson := DefeatLesson.cards(lesson_key, tutorial_director != null, run_config.lesson_cards if run_config else PackedInt32Array())  # 연패 수만큼 (상한), 첫 물결 전
 	var replay := GameSettings.replay_start and tutorial_director == null  # 다시 하기로 시작: 이어서 패를 더 고른다
 	GameSettings.replay_start = false
 	var extra: int = maxi(run_config.replay_picks, 0) if replay and run_config else 0
-	if lesson:
-		GameSettings.save_settings()
-	if lesson or extra > 0:
+	if lesson > 0 or extra > 0:
 		_offer_lesson.call_deferred(lesson, extra)  # 장면이 다 선 뒤
 
 
-func _offer_lesson(lesson: bool, extra: int) -> void:
-	RunOffers.offer_lesson(self, lesson, extra)
+func _offer_lesson(lesson: int, extra: int) -> void:
+	RunOffers.ask_lesson(self, lesson, extra)  # 받을 패가 있으면 먼저 묻는다 (받지 않기·1~n장)
 
 
 func _on_settings_changed() -> void:

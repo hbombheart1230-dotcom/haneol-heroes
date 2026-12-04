@@ -11,14 +11,20 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 		var a: EnemyAttack = e.attack
 		if a == null or a.state != EnemyAttack.State.WINDUP:
 			sim._missed.erase(a)
+			SimHuman.forget(a)
 			continue
+		if SimHuman.ON and not sim._missed.has(a) and not SimHuman.visible(sim, e):
+			continue  # 사람 닮은 봇: 화면 밖 예고는 아직 못 봄 (보이면 그때 처음 봄)
 		if not sim._missed.has(a):
-			sim._missed[a] = randf() < sim.miss_rate
+			sim._missed[a] = SimHuman.first_look(sim, a, list) if SimHuman.ON else randf() < sim.miss_rate
 		var marks := _marks_of(sim, e) if LEARNED else []
-		if sim._missed[a] or a.windup_left() > BossSim.REACT or not (sees(a, p) or _in_marks(marks, p)):
+		var react := SimHuman.react_at(a) if SimHuman.ON else BossSim.REACT
+		if sim._missed[a] or a.windup_left() > react or not (sees(a, p) or _in_marks(marks, p)):
 			continue
 		var dir := side(a.aim_dir, p - a.aim_origin) if a.is_shoot() else escape_dir(a, p)
-		if LEARNED and not a.is_shoot():
+		if SimHuman.ON:
+			dir = SimHuman.aim(dir)  # 한 방향 + 오차 (24방향 훑기 없음)
+		elif LEARNED and not a.is_shoot():
 			dir = clear_dir(a, marks, p, dir, sim.player.dash_distance)
 		sim.player.request_dash(dir)
 		return true
@@ -63,7 +69,10 @@ static func sees(a: EnemyAttack, p: Vector2) -> bool:
 		return false
 	if a.is_shoot():
 		var off := p - a.aim_origin
-		return absf(off.dot(a.aim_dir.orthogonal())) < 50.0 and off.dot(a.aim_dir) > 0.0
+		for d in SmartMoves.shot_dirs(a):  # 부채 화살이면 줄마다 (사람은 줄을 다 본다)
+			if absf(off.dot(d.orthogonal())) < 50.0 and off.dot(d) > 0.0:
+				return true
+		return false
 	return a.contains(p)
 
 

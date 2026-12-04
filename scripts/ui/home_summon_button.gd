@@ -51,6 +51,7 @@ func begin() -> void:
 	var hero: HeroData = main.player.hero if main.player else null
 	if rules.begin(main.heroes, hero, main.run_stage_id()):
 		offered = true
+		DashLookFx.warm(rules.home)  # 불려 올 영웅의 내닫기 잔상 그림 (누르는 틀에 읽느라 끊기지 않게)
 		_say_hint(data.hint_text)
 
 

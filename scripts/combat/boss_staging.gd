@@ -167,7 +167,12 @@ func _physics_process(delta: float) -> void:
 		BossFrenzy.tick(boss)  # 광폭이 켜질 때 예고·회복 중이었으면 READY에서 공격 목록 갈아 끼우기
 		FrenzySummons.tick(boss, spawner, delta)  # 광폭 중 무작위 무리·대형 (BossFrenzyData.summon_every)
 		BossFrenzyRoar.tick(boss, delta)  # 광폭 채우기 외침·정예 부르기
+		FrenzyCry.tick(boss, delta)  # 광폭 중 공격 사이 가끔 외침 (소리만, 게임 장면에서만)
 	_tick_rhythm(delta)
+	if is_instance_valid(boss) and boss.data and not boss.data.is_boss:  # 중간 우두머리 무리: 졸병에게서 예고 자리를 비워 둔다
+		WindupReserve.note(self, WindupReserve.for_group([boss] + group(), feel.group_windup_cap))
+	else:
+		WindupReserve.note(self, 0)
 	if chase and is_instance_valid(chase):
 		chase.tick(delta)
 	var i := 0

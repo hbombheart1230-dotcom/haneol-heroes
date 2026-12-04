@@ -56,5 +56,5 @@ static func _glyphs(c: CanvasItem, r: Rect2, k: float, f: ZoneHopFeel, t: float)
 		var far := r.size.length() * 0.45 * (1.0 - k) + 60.0
 		var at := mid + Vector2.from_angle(ang) * far
 		var px := int(f.glyph_px * (0.6 + 0.6 * k))
-		var w := font.get_string_size(f.glyph_set[i], HORIZONTAL_ALIGNMENT_CENTER, -1, px).x
-		c.draw_string(font, at - Vector2(w * 0.5, -px * 0.35), f.glyph_set[i], HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(f.cover_edge_color, f.cover_edge_color.a * k))
+		var w := SteppedText.width(font, f.glyph_set[i], px)  # 크기가 매 틀 바뀌므로 8px 단위로 그리고 줄임 (SteppedText)
+		SteppedText.string(c, font, at - Vector2(w * 0.5, -px * 0.35), f.glyph_set[i], px, Color(f.cover_edge_color, f.cover_edge_color.a * k))

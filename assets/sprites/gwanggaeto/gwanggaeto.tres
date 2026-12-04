@@ -1,28 +1,13 @@
 [gd_resource type="Resource" script_class="SpriteSheetSet" format=3]
 
 [ext_resource type="Script" path="res://scripts/art/sprite_sheet_set.gd" id="1_set"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/idle.png" id="t0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/run.png" id="t1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/dash.png" id="t2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/attack.png" id="t3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/hit.png" id="t4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/death.png" id="t5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/attack2.png" id="t6"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/attack3.png" id="t7"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/throw.png" id="t8"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/cast_tap.png" id="t9"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/cast_dash.png" id="t10"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/cast_charge.png" id="t11"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/cast_counter.png" id="t12"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/victory.png" id="t13"]
-[ext_resource type="Texture2D" path="res://assets/sprites/gwanggaeto/jump_leap.png" id="t14"]
 
 [resource]
 script = ExtResource("1_set")
 frame_size = 256
 directions = 8
 anim_names = PackedStringArray("idle", "run", "dash", "attack", "hit", "death", "attack2", "attack3", "throw", "cast_tap", "cast_dash", "cast_charge", "cast_counter", "victory", "jump_leap")
-textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("t2"), ExtResource("t3"), ExtResource("t4"), ExtResource("t5"), ExtResource("t6"), ExtResource("t7"), ExtResource("t8"), ExtResource("t9"), ExtResource("t10"), ExtResource("t11"), ExtResource("t12"), ExtResource("t13"), ExtResource("t14")])
+texture_paths = PackedStringArray("res://assets/sprites/gwanggaeto/idle.png", "res://assets/sprites/gwanggaeto/run.png", "res://assets/sprites/gwanggaeto/dash.png", "res://assets/sprites/gwanggaeto/attack.png", "res://assets/sprites/gwanggaeto/hit.png", "res://assets/sprites/gwanggaeto/death.png", "res://assets/sprites/gwanggaeto/attack2.png", "res://assets/sprites/gwanggaeto/attack3.png", "res://assets/sprites/gwanggaeto/throw.png", "res://assets/sprites/gwanggaeto/cast_tap.png", "res://assets/sprites/gwanggaeto/cast_dash.png", "res://assets/sprites/gwanggaeto/cast_charge.png", "res://assets/sprites/gwanggaeto/cast_counter.png", "res://assets/sprites/gwanggaeto/victory.png", "res://assets/sprites/gwanggaeto/jump_leap.png")
 frame_counts = PackedInt32Array(8, 8, 6, 6, 4, 6, 6, 6, 6, 7, 6, 8, 8, 8, 12)
 fps = PackedFloat32Array(8.0, 14.0, 20.0, 16.0, 12.0, 10.0, 16.0, 16.0, 16.0, 18.0, 18.0, 16.0, 16.0, 8.0, 12.0)
 loops = Array[bool]([true, true, false, false, false, false, false, false, false, false, false, false, false, false, false])

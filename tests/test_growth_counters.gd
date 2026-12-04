@@ -102,6 +102,11 @@ func test_want_dash_end() -> void:
 	var th := _slam()
 	th.kind = EnemyAttackData.Kind.THRUST
 	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(th), true, Vector2.ZERO, Vector2(300, 0), 420.0)).is_false()
+	var sh := _slam()
+	sh.kind = EnemyAttackData.Kind.SHOOT
+	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(sh), true, Vector2.ZERO, Vector2(300, 0), 420.0)).is_false()  # 사격은 꺼짐이 기본
+	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(sh), true, Vector2.ZERO, Vector2(300, 0), 420.0, PackedInt32Array([0]), true)).is_true()  # 끝 자리 겨누기 (궁수)
+	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(th), true, Vector2.ZERO, Vector2(300, 0), 420.0, PackedInt32Array([0]), true)).is_false()  # 찌르기는 그대로
 
 
 ## 잔매: 고리가 있으면 두 번 찌르기, 없으면 원래 공격. 이어치기 중·예고 중엔 안 바꾼다. 남의 공격은 안 건드린다.
@@ -140,3 +145,35 @@ func test_shipped_switches() -> void:
 			assert_bool(d.active_traits(0, 4).any(func(t: EnemyTraitData) -> bool: return t.kind == kind)).is_false()
 	normal_on.sort()
 	assert_array(normal_on).is_equal(["cc_grasshopper", "heavy"])
+	for id: String in ["archer", "jurchen_archer", "cc_grasshopper"]:  # 끝 자리 겨누기 (원거리 견제 ④, 메인 2026-12-03): 궁수에 어려움부터
+		var d2 := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var on := d2.active_traits(2, 1).filter(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.DASH_END and t.dash_end_shoot)
+		assert_int(on.size()).override_failure_message(id).is_equal(1)
+		assert_bool(d2.active_traits(1, 6).any(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.DASH_END)).override_failure_message(id).is_false()
+		assert_bool(d2.active_traits(0, 6).any(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.DASH_END)).override_failure_message(id).is_false()
+
+
+## 끝 자리 겨누기(사격)는 틱 밖에서 시작해도 대형 박자·시작 조건·동시 예고 상한을 지킨다 (검토 12-03).
+func test_dash_end_shot_respects_gates() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = load("res://scenes/enemy.tscn")
+	sp.target = p
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e := sp.spawn_at(load("res://data/enemies/archer.tres"), Vector2(0, -300))
+	assert_bool(GrowthCounters.shot_gates_open(e)).is_true()
+	EnemyAttack.active_windups = EnemyAttack.max_concurrent
+	assert_bool(GrowthCounters.shot_gates_open(e)).is_false()  # 동시 예고 상한
+	EnemyAttack.active_windups = 0
+	e.attack.start_check = func(_at: Vector2) -> bool: return false
+	assert_bool(GrowthCounters.shot_gates_open(e)).is_false()  # 대형·시작 조건이 막음
+	e.attack.start_check = Callable()
+	e.attack.hush_hold = func() -> bool: return true
+	assert_bool(GrowthCounters.shot_gates_open(e)).is_false()  # 우두머리 큰 한 방 숨죽임

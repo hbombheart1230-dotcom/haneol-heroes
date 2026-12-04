@@ -269,6 +269,7 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	if main.spawner:
 		main.spawner.zone_gen += 1  # 넘기기 전 구역의 대기 부르기는 버린다 (BossCalls)
 		main.spawner.walk_area = area
+		main.spawner.pockets.prepare_soon()  # 새 구역 주머니 지도를 가림 동안 일꾼 스레드에서 (첫 등장 틀에 만들면 끊김)
 		main.spawner.boss_point = z.boss_at if z.has_boss_at else Vector2.INF  # 우두머리 자리 (한산 대장선 누각 계단 위)
 		main.spawner.ice = z.ice  # 얼음 바닥 (요동 구역 1): 적만 미끄러짐
 	if clear_shots:

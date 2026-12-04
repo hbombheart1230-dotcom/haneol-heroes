@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/skills/skill_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/shin_saimdang.png" id="card_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/heroes/shin_saimdang_chosen.png" id="select_art"]
 [ext_resource type="Resource" path="res://data/upgrades/shin_saimdang.tres" id="9_upgrades"]
 [ext_resource type="Resource" path="res://data/upgrades/shin_saimdang_major.tres" id="10_major"]
 [ext_resource type="Resource" path="res://assets/sprites/shin_saimdang/shin_saimdang.tres" id="8_sheet"]
@@ -24,6 +25,8 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_critter.tres" id="vs_critter"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_ink_bleed.tres" id="vs_ink_bleed"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_canvas.tres" id="vs_canvas"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_canvas_beat.tres" id="vs_canvas_beat"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_canvas_final.tres" id="vs_canvas_final"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_plum.tres" id="vs_plum"]
 [ext_resource type="Resource" path="res://data/heroes/dash/shin_saimdang.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_ink.png" id="proj_art"]
@@ -152,6 +155,17 @@ charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
 cast_lead = 0.12
+squeeze_hits = 4
+squeeze_accel = 0.8
+squeeze_last_weight = 4.0
+beat_vfx = ExtResource("vs_canvas_beat")
+beat_stop = 0.03
+beat_shake = 0.1
+final_vfx = ExtResource("vs_canvas_final")
+final_stop = 0.1
+final_shake = 0.35
+final_push = 140.0
+final_sfx = Array[StringName]([&"gugak_buk", &"gugak_jing"])
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("s3")
@@ -204,6 +218,7 @@ home_stage = &"chochungdo"
 campaign = ExtResource("campaign")
 display_name = "사임당"
 card_art = ExtResource("card_art")
+select_art = ExtResource("select_art")
 select_aura = ExtResource("select_aura")
 portrait = ExtResource("portrait")
 tagline = "수묵의 술사\n그림 속 생명을 깨운다"

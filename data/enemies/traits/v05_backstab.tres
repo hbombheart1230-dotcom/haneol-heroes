@@ -6,6 +6,6 @@
 script = ExtResource("1_t")
 id = &"v05_backstab"
 for_ids = PackedStringArray("waegun_soldier", "jurchen_soldier")
-kind = 12
+kind = 14
 label = "뒤잡기"
 min_level = 2

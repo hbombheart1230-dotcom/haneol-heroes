@@ -77,13 +77,35 @@ static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
 ## 우두머리 b가 큰 한 방을 겨누는 중인가 (또는 친 뒤 tail초 안).
 static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
 	var a := b.attack
-	if a == null or a.data == null or not BigHit.is_big(a.data) or not BigHit.applies_to(b):
+	if a == null or a.data == null or not BigHit.applies_to(b):
 		return false
-	if a.state == EnemyAttack.State.WINDUP:
+	if not BigHit.is_big(a.data):
+		# 연속기 사슬 뒤에 큰 한 방이 있으면 첫 단계부터 끝까지 (단계 사이 쉼 포함) 멈춘다: 이어치기는 미루기·pre_hush를 건너뛰어
+		# 앞 단계 동안 시작한 주변 예고가 큰 한 방과 겹치던 것 (광폭 뒤 겹침 20건 중 14건, 메인 2026-12-02 경우 기록)
+		return data.hush_whole_chain and chain_has_big(a.data) and (a.state != EnemyAttack.State.READY or _chain_gap(a, data))
+	if a.state == EnemyAttack.State.WINDUP or (data.hush_whole_chain and a.state == EnemyAttack.State.READY and _chain_gap(a, data)):
 		return true
 	if a.state == EnemyAttack.State.READY and b.has_meta(DEFER_FROM) 			and a.age - float(b.get_meta(DEFER_LAST, -INF)) <= data.defer_gap:
 		return true  # 큰 한 방 직전 (pre_hush·미루는 중): 주변 새 공격을 먼저 멈춘다
 	return data.tail > 0.0 and a.state != EnemyAttack.State.READY and a.since_strike() < data.tail
+
+
+## 이어치기 단계 사이 쉼 (준비 상태로 다음 단계를 기다림): chain_gap_max초까지만 (친 뒤부터). 우두머리가 화면 밖에 있거나
+## 내닫기 중이면 다음 단계가 시작되지 않아 주변이 끝없이 멈추던 것을 막는다 (독립 검토).
+static func _chain_gap(a: EnemyAttack, data: BossHushData) -> bool:
+	return a.is_chaining() and a.since_strike() < data.chain_gap_max
+
+
+## 공격 d의 이어치기 사슬 뒤쪽에 큰 한 방이 있나 (d 자신은 빼고, 사슬이 돌아도 끝나게 8단계까지).
+static func chain_has_big(d: EnemyAttackData) -> bool:
+	var f := d.follow_up if d else null
+	for i in 8:
+		if f == null:
+			return false
+		if BigHit.is_big(f):
+			return true
+		f = f.follow_up
+	return false
 
 
 ## 우두머리 b가 지금 큰 한 방 예고를 미뤄야 하나 (EnemyAttack.big_defer가 부른다, 모든 다른 문이 열렸을 때만).

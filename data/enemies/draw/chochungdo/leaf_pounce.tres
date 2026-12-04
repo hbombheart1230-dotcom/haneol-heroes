@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyAttackData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/combat/slam_shadow.tres" id="sw_drop"]
 
 [resource]
 script = ExtResource("1_atk")
@@ -16,3 +17,4 @@ recovery = 1.2
 min_range = 160.0
 draw_name = "연잎 뛰어 덮치기"
 draw_tags = PackedStringArray("slam")
+drop_weight = ExtResource("sw_drop")

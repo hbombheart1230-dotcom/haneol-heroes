@@ -31,3 +31,7 @@ extends Resource
 @export var pre_hush: float = 0.0
 ## 미루기·pre_hush 확인이 이 시간(우두머리 틱 시간, 초)보다 오래 끊기면 (그사이 다른 문이 닫혀 있었음) 처음부터 다시 잰다.
 @export var defer_gap: float = 0.1
+## 우두머리 연속기 사슬 뒤에 큰 한 방이 있으면 첫 단계부터 멈춘다 (이어치기 큰 한 방은 미루기·pre_hush를 건너뛰므로). 거짓이면 큰 한 방 예고 동안만.
+@export var hush_whole_chain: bool = true
+## 연속기 단계 사이 쉼에서 멈춤은 앞 단계를 친 뒤 이만큼(초)까지만 (회복 최대 1.3 + 이어치기 틈 0.35에 여유). 화면 밖에서 다음 단계를 못 시작해도 풀린다.
+@export var chain_gap_max: float = 2.0

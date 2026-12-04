@@ -84,6 +84,20 @@ func test_kite_while_aiming_backs_off() -> void:
 	assert_vector(b.busy_dir(atk, Vector2.RIGHT)).is_equal(Vector2(-0.7, 0))
 
 
+## 쏜 뒤 경직 동안 물러남 (우두머리 원거리 견제): 쏘는 공격만, 0이면 제자리.
+func test_kite_after_shot_backs_off_in_recovery() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SHOOT
+	var atk := EnemyAttack.new(d)
+	atk.state = EnemyAttack.State.RECOVER
+	var b := EnemyBrain.new(EnemyAIData.new(), null, 1, false)
+	assert_vector(b.busy_dir(atk, Vector2.RIGHT)).is_equal(Vector2.ZERO)
+	d.kite_after_shot = 1.4
+	assert_vector(b.busy_dir(atk, Vector2.RIGHT)).is_equal(Vector2(-1.4, 0))
+	d.kind = EnemyAttackData.Kind.SLAM
+	assert_vector(b.busy_dir(atk, Vector2.RIGHT)).is_equal(Vector2.ZERO)
+
+
 func test_hop_arcs_and_lands() -> void:
 	var beh := EnemyBehaviourData.new()
 	beh.style = EnemyBehaviourData.Style.HOP

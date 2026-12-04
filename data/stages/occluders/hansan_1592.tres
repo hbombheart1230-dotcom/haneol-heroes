@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PropOccluderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/prop_occluder_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://gorrgx55pih70" path="res://assets/backgrounds/hansan_1592_occluder_mask.png" id="2_mask"]
+
+[resource]
+script = ExtResource("1_data")
+mask = ExtResource("2_mask")
+boxes = PackedVector4Array(-50, -1627, 93, -1224, -632, -1246, -392, -1075, 387, -1343, 640, -1080, 541, -1080, 730, -968, -909, -783, -778, -697, -1018, -518, -875, -424, -1075, -199, -924, -90, -1090, 174, -964, 284, -1130, 571, -1012, 665, 747, -792, 867, -708, 833, -516, 944, -430, 905, -199, 1025, -108, 949, 167, 1094, 266, 993, 573, 1120, 659, -984, 809, -681, 1124, -808, 1018, -452, 1218, -660, 1020, -320, 1404, 674, 833, 975, 1232, 325, 837, 920, 1484)

@@ -121,6 +121,6 @@ func _nearest_unstruck(ctx: SkillContext, from: Vector2, struck: Dictionary) -> 
 
 
 ## 조준 표시: 끈 방향 steer_reach 자리에 반경 steer_radius 원 (벼락이 떨어질 곳).
-func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData) -> bool:
+func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, _power: float = 1.0) -> bool:
 	ChargeAim.draw_circle_aim(canvas, dir * steer_reach, steer_radius + aim_edge_px, c, d)
 	return true

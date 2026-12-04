@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/manchuria_pool.tres" id="draw_pool"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot_normal.tres" id="g_lead_shot_normal"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
@@ -342,10 +344,11 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal")])
 voice = ExtResource("vo_voice")
 id = &"boss_general"
 display_name = "거란 망령 부족장"
-max_hp = 1872
+max_hp = 2300
 xp = 0
 move_speed = 85.0
 contact_damage = 0

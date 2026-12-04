@@ -6,7 +6,7 @@
 script = ExtResource("1_t")
 id = &"v05_hazard_avoid"
 for_ids = PackedStringArray("waegun_soldier")
-kind = 13
+kind = 15
 label = "장치 피하기"
 min_level = 2
 hell_only = true

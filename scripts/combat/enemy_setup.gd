@@ -40,15 +40,16 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 	var atk: EnemyAttackData = beh.attack if beh and beh.attack else data.attack
 	if not pats.is_empty():
 		var shoots := pats[0].kind == EnemyAttackData.Kind.SHOOT  # 원거리 대장: 나오자마자 (값 EnemyAIData.ranged_first_wait_*)
-		e.attack = EnemyAttack.new(pats[0], EnemyAttack.first_wait(e.ai_seed, Enemy.AI, true) if shoots else 1.0)
+		e.attack = EnemyAttack.new(pats[0], FirstWait.of(e.ai_seed, Enemy.AI, true) if shoots else 1.0)
 		e.attack.set_patterns(pats)
 	elif atk:
 		# 첫 공격 시점을 흩어 놓아 한꺼번에 예고하지 않게 한다.
-		e.attack = EnemyAttack.new(atk, EnemyAttack.first_wait(e.ai_seed, Enemy.AI, atk.kind == EnemyAttackData.Kind.SHOOT))
+		e.attack = EnemyAttack.new(atk, FirstWait.of(e.ai_seed, Enemy.AI, atk.kind == EnemyAttackData.Kind.SHOOT))
 		e.attack.first_shot_free = Enemy.AI.volley_first_free and atk.volley
 	if e.attack:
 		e.attack.ai = Enemy.AI
 		e.attack.tell_level = e.difficulty_mode  # 고른 난이도의 예고 보이기 (스포너가 _ready 전에 넣는다, 첫 예고부터)
+		e.attack.shot_gate = PocketGuard.shot_ok.bind(e)  # 주머니·화면 밖에서는 쏘지 않음 (우두머리급은 shot_ok가 통과)
 	if e.attack and BigHit.applies_to(e):  # 큰 한 방: 예고 있는 큰 공격은 영웅 최대 체력 대비 (BigHitData)
 		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return BigHit.damage(e, d, p)
 	if e.attack and data.is_boss:  # 다른 적 예고가 떠 있으면 큰 한 방 예고를 잠깐 미룸 (BossHushData.defer_max, 안 '가')

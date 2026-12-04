@@ -2,7 +2,8 @@ extends GdUnitTestSuite
 ## 풀렸을 수 있는 객체를 `as`로 바꾸지 않기 (정적 검사). 출시 엔진 4.7.2는 풀린 객체를 `as`로 바꾸면 SIGSEGV로 죽는다
 ## (2026-12-03 S20, PC 최소 시험 3/3). 디버그 엔진·시험은 오류 줄만 내서 놓치기 쉽다.
 ## 이 검사가 보는 것: get_meta·배열·사전·.get()에서 꺼낸 값, 저장해 둔 속성(`x.prop as T`)·그 파일 멤버(`target as T`)를 같은 줄에서
-## 바로 as로 바꾸는 꼴 (front()·pop_back(), 다른 변수에 담았다가 다음 줄에서 바꾸는 꼴, 부모 스크립트 멤버는 target만 잡는다).
+## 바로 as로 바꾸는 꼴. 부모 스크립트에게 물려받은 멤버, 괄호를 몇 겹 낀 꼴·`a if c else x.y`도 잡는다.
+## 못 잡는 것: front()·pop_back(), 다른 변수에 담았다가 다음 줄에서 바꾸는 꼴, 여러 줄에 걸친 괄호, 안쪽 클래스 멤버.
 ## 저장해 둔 속성·멤버는 MetaRef.valid(값) as T로.
 ## 메타·배열·사전에 담아 둔 노드는 Variant로 받아 is_instance_valid를 먼저 본다 (MetaRef.live).
 ## WeakRef.get_ref()는 풀리면 null이라 괜찮다. Resource·RefCounted는 담아 두면 풀리지 않아 괜찮다.
@@ -24,7 +25,6 @@ const CHECKED := [
 
 func test_no_cast_on_stored_nodes() -> void:
 	var meta := RegEx.create_from_string(r"get_meta\([^()]*\)[^\n]*?\bas\s+(\w+)")
-	var stored := RegEx.create_from_string(r"(?:\]|\.get\([^()]*\))\)?\s+as\s+(\w+)")
 	var left := {}
 	for c in CHECKED:
 		left["%s|%s" % [c[0], c[1]]] = c[2]
@@ -33,7 +33,7 @@ func test_no_cast_on_stored_nodes() -> void:
 		var short := path.trim_prefix("res://")
 		var n := 0
 		var text := FileAccess.get_file_as_string(path)
-		var members := _members(text)
+		var members := _all_members(path)
 		for line in text.split("\n"):
 			n += 1
 			var code := line.get_slice("#", 0)
@@ -41,8 +41,6 @@ func test_no_cast_on_stored_nodes() -> void:
 				if _can_be_freed(m.get_string(1)):
 					bad.append("%s:%d 메타에서 꺼내 as %s → MetaRef.live 먼저" % [short, n, m.get_string(1)])
 			var held := _held_casts(code, members)
-			for m in stored.search_all(code):
-				held.append(m.get_string(1))
 			for type in held:
 				if not _can_be_freed(type) or meta.search(code):
 					continue
@@ -62,13 +60,39 @@ func test_no_cast_on_stored_nodes() -> void:
 
 func test_the_check_sees_property_and_member_casts() -> void:
 	var members := _members("var target: Node2D\n@onready var health: Health = $Health\n\tvar local := 1\n")
-	assert_array(Array(members)).contains_exactly_in_any_order(["target", "health"])
+	assert_array(Array(members)).contains_exactly_in_any_order(["target", "health", "owner"])
 	for code in ["var tgt := e.target as Node2D", "var p := target as Player", "f(delta, target as Player)",
 			"(sp.target as Player).is_dead()", "var c := (e.target) as Node2D", "var h := health as Health", "x.a.sprite as Node2D"]:
 		assert_int(_held_casts(code, members).size()).override_failure_message(code).is_equal(1)
 	for code in ["var tgt := MetaRef.valid(e.target) as Node2D", "var m := n as Enemy", "var p := e.get_parent() as EnemySpawner",
 			"var h := local as Health"]:
 		assert_int(_held_casts(code, members).size()).override_failure_message(code).is_equal(0)
+
+
+func test_the_check_sees_through_parentheses() -> void:
+	var members := _members("var sprite: AnimatedSprite2D\n")
+	for code in ["var c := ((e.target)) as Node2D", "var c := ( e.target ) as Node2D", "var s := (sprite) as Node2D",
+			"var s := ((self.sprite)) as Node2D", "var p := (main.player if main else null) as Player",
+			"var p := (null if over else target) as Player", "var p := (a if c else (b if d else e.target)) as Player",
+			"((e.target) as Player).die()", "var n := ((arr[0])) as Node2D", "var n := (arr[0] if c else null) as Enemy",
+			"var n := (d[\"k\"] if c else null) as Node", "var n := d.get(Vector2i(x, y)) as Node", "var n := e.get_meta(StringName(k)) as Enemy",
+			"var n := left[i] as Enemy"]:
+		assert_int(_held_casts(code, members).size()).override_failure_message(code).is_equal(1)
+	for code in ["var c := (MetaRef.valid(e.target)) as Node2D", "var p := MetaRef.valid(main.player if main else null) as Player",
+			"var p := (e.get_parent()) as EnemySpawner", "var p := (n if e.target else null) as Enemy",
+			"var p := get_node(String(e.name)) as Node2D",
+			"var a := [1, 2] as Array"]:
+		assert_int(_held_casts(code, members).size()).override_failure_message(code).is_equal(0)
+
+
+## 자식 스크립트에서 부모의 멤버를 바로 as 하는 것도 잡는다.
+func test_the_check_knows_inherited_members() -> void:
+	var path := "res://scripts/player/player_view_3d.gd"
+	assert_bool(_members(FileAccess.get_file_as_string(path)).has("player")).is_false()
+	var members := _all_members(path)
+	assert_bool(members.has("player")).is_true()
+	assert_bool(members.has("owner")).is_true()
+	assert_int(_held_casts("var p := player as Player", members).size()).is_equal(1)
 
 
 ## 풀린 노드를 도우미에 넘기면 null (오류 없이).
@@ -102,28 +126,88 @@ func test_the_check_knows_which_classes_can_be_freed() -> void:
 		assert_bool(_can_be_freed(name)).override_failure_message(name).is_false()
 
 
-## 파일 맨 앞 들여쓰기의 var 이름 (+ 부모에게 물려받는 일이 잦은 target).
+## 파일 맨 앞 들여쓰기의 var 이름 (+ 늘 담아 둔 값으로 보는 target·엔진 속성 owner).
 func _members(text: String) -> PackedStringArray:
 	var re := RegEx.create_from_string(r"(?m)^(?:@\w+(?:\([^)\n]*\))?\s+)*(?:static\s+)?var\s+(\w+)")
 	var out := PackedStringArray()
 	for m in re.search_all(text):
 		out.append(m.get_string(1))
-	if not out.has("target"):
-		out.append("target")
+	for always in ["target", "owner"]:
+		if not out.has(always):
+			out.append(always)
+	return out
+
+
+## 그 파일과 부모 스크립트들의 멤버.
+func _all_members(path: String) -> PackedStringArray:
+	var out := _members(FileAccess.get_file_as_string(path))
+	var base := (load(path) as Script).get_base_script()
+	while base:
+		out.append_array(_members(FileAccess.get_file_as_string(base.resource_path)))
+		base = base.get_base_script()
 	return out
 
 
 ## 한 줄에서 저장된 속성·멤버를 바로 as 하는 곳의 형 이름들.
 func _held_casts(code: String, members: PackedStringArray) -> Array[String]:
-	var prop := RegEx.create_from_string(r"(?:[\w\)\]]\.[a-z_]\w*|(?<!\w)\((?:\w+\.)+[a-z_]\w*\))\s+as\s+(\w+)")
-	var bare := RegEx.create_from_string(r"(?<![\w.])([a-z_]\w*)\s+as\s+([A-Z]\w*)")
+	var cast := RegEx.create_from_string(r"\s+as\s+(\w+)")
 	var out: Array[String] = []
-	for m in prop.search_all(code):
-		out.append(m.get_string(1))
-	for m in bare.search_all(code):
-		if members.has(m.get_string(1)):
-			out.append(m.get_string(2))
+	for m in cast.search_all(code):
+		if _is_held(code.substr(0, m.get_start()), members):
+			out.append(m.get_string(1))
 	return out
+
+
+## `as` 앞 글의 끝 식이 저장해 둔 값인가. 괄호는 벗겨 들어가고, 함수 부름의 결과는 아니다.
+func _is_held(before: String, members: PackedStringArray) -> bool:
+	var text := before.strip_edges(false, true)
+	if text.ends_with("]"):  # 배열·사전에서 꺼낸 것 (배열 글 자체는 아니다)
+		var at_open := _open_pair(text, "[", "]")
+		return at_open > 0 and _ends_value(text[at_open - 1])
+	if text.ends_with(")"):
+		var open := _open_pair(text, "(", ")")
+		if open < 0:
+			return false
+		if open > 0 and _ends_value(text[open - 1]):  # 함수 부름: .get()·get_meta()만 담아 둔 값
+			var name := text.substr(0, open)
+			return name.ends_with(".get") or name.ends_with("get_meta")
+		return _is_any_held(text.substr(open + 1, text.length() - open - 2), members)
+	var tail := RegEx.create_from_string(r"(?<!\w)[a-z_]\w*$").search(text)
+	if tail == null:
+		return false
+	var at := tail.get_start()
+	if at >= 2 and text[at - 1] == ".":  # x.prop
+		return RegEx.create_from_string(r"[\w\)\]]").search(text[at - 2]) != null
+	return members.has(tail.get_string())
+
+
+## 괄호 안: `a if c else b`면 값이 되는 a·b만 본다.
+func _is_any_held(inner: String, members: PackedStringArray) -> bool:
+	var text := inner.strip_edges()
+	if text.ends_with(")") and _open_pair(text, "(", ")") == 0:  # 통째로 한 겹 더 싼 것
+		return _is_any_held(text.substr(1, text.length() - 2), members)
+	var pick := RegEx.create_from_string(r"^(.*?)\s+if\s+.*?\s+else\s+(.*)$").search(text)
+	if pick:
+		return _is_any_held(pick.get_string(1), members) or _is_any_held(pick.get_string(2), members)
+	return _is_held(inner, members)
+
+
+## 값이 끝나는 글자인가 (그 뒤의 괄호는 부름·꺼내기).
+func _ends_value(c: String) -> bool:
+	return RegEx.create_from_string(r"[\w\)\]]").search(c) != null
+
+
+## 글 끝의 닫는 괄호와 짝인 여는 괄호 자리 (없으면 -1: 여러 줄).
+func _open_pair(text: String, opening: String, closing: String) -> int:
+	var depth := 0
+	for i in range(text.length() - 1, -1, -1):
+		if text[i] == closing:
+			depth += 1
+		elif text[i] == opening:
+			depth -= 1
+			if depth == 0:
+				return i
+	return -1
 
 
 ## 노드처럼 따로 풀리는 객체인가 (RefCounted·값 형은 아님).

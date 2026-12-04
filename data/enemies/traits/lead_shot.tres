@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"lead_shot"
+kind = 12
+label = "앞질러 쏘기"
+min_level = 2
+shot_lead_k = 0.5
+shot_lead_max = 150.0

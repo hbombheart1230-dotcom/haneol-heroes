@@ -35,13 +35,17 @@ extends Resource
 ## 0보다 크면 광폭에 들어가는 순간과 그 뒤 summon_every초마다 무대 물결에서 무작위로 부른다 (FrenzySummons):
 ## formation_chance 확률로 원거리 대형 하나(살아 있는 대형이 없을 때만), 아니면 잡몹 무리 swarm_min~swarm_max마리.
 ## 어떤 무리·대형·자리도 고정하지 않고 뽑는다 (생성기 난수 — 시뮬은 씨앗대로). 모두 먹 번짐 예고 뒤 나온다 (warn_spawn).
-## 화면 전체 상한은 없다: 부르기 한 번이 공용 부르기 줄(CallQueue)의 묶음 하나 — 우두머리 대형 부르기와 한 순간 burst_max까지 나눠 쓴다.
+## 화면 전체 상한은 alive_cap (폭주만): 부르기 한 번이 공용 부르기 줄(CallQueue)의 묶음 하나 — 우두머리 대형 부르기와 한 순간 burst_max까지 나눠 쓴다.
 @export var summon_every: float = 0.0
 @export var formation_chance: float = 0.35
 @export var swarm_min: int = 3
 @export var swarm_max: int = 5
 ## 무리는 영웅에게서 이 거리 띠(px) 무작위 각도에 (벽·바위 밖 safe_point).
 @export var swarm_dist: Vector2 = Vector2(300, 440)
+## 우두머리 말고 살아 있는 적(나타나는 중 포함, FrenzySummons.extra_alive)이 이만큼 차 있으면 이번 부르기는 쉰다.
+## 무리는 남은 자리만큼만, 대형은 구성원이 다 들어갈 때만 (0 = 상한 없음). 폭주만 잡는다 — 메인 결정 우두머리 판 부하 16
+## (test_boss_balance_sim MINION_CAP)에서 광폭 정예·중간 우두머리·우두머리 주기 부르기·중간 우두머리 부르기 몫을 남긴 값.
+@export var alive_cap: int = 0
 @export_group("광폭 채우기 (시험판 10 \"광폭하고 피통 채워, 중간 보스도 소환하고\")")
 ## 광폭이 시작될 때 (공격 목록을 갈아 끼우는 순간) 외침 heal_time초: 그동안 무적(phase_invuln — 막대가 금빛으로 맥박)이고
 ## 기절·휘청이 걸리지 않으며, 체력을 최대의 heal_frac만큼 고르게 다시 채운다 (25% → 60%). 0이면 채우지 않음.
@@ -99,3 +103,30 @@ extends Resource
 @export var freeze_pan: float = 1.0
 ## 풀린 직후 resume_guard초 동안은 어느 적도 새 공격을 시작하지 않는다 (쉬는 적에 hold — 풀리자마자 억울하게 맞지 않게).
 @export var resume_guard: float = 0.3
+@export_group("함성·몸짓 (사용자 2026-12-04 \"광폭 모션이랑 함성 막 지르는거 넣어줘\")")
+## 우두머리 함성은 EnemyData.voice의 'frenzy' 쓰임 (BossFrenzy._roar). 그 뒤 둘레 cry_radius px 안 졸개 가운데 가까운 cry_max마리가
+## cry_delay초(실제 시간 — 멈춤 연출 중에도) 사이 무작위로 하나씩 cry_sfx로 따라 외친다. 동시에 나는 수는 소리 묶음 max_voices가 막는다.
+## cry_sfx가 비면 따라 외치기 없음. 말소리 없이 외침만 (사용자).
+@export var cry_sfx: StringName = &""
+@export var cry_max: int = 4
+@export var cry_radius: float = 900.0
+@export var cry_delay: Vector2 = Vector2(0.35, 0.9)
+## 졸개 외침 음높이 무작위 폭 (배율, 목소리가 다 같게 들리지 않게).
+@export var cry_pitch: Vector2 = Vector2(0.92, 1.08)
+## 광폭 동안 공격 사이(쉬는 때) taunt_every초(무작위 폭)마다 한 번 우두머리 'taunt' 쓰임 + 졸개 taunt_follow마리 따라 (cry_sfx).
+## x가 0이면 끔.
+@export var taunt_every: Vector2 = Vector2.ZERO
+@export var taunt_follow: int = 1
+## 포효 몸짓 (그림만, 판정 그대로): motion_time초(실제 시간) 동안 영웅 반대쪽으로 lean_deg도 젖히고 rise만큼 커지며
+## tremble_px로 떤다. 앞 motion_in초에 젖히고 끝 motion_out초에 돌아온다. motion_time 0이면 끔.
+@export var motion_time: float = 0.0
+@export var motion_in: float = 0.15
+@export var motion_out: float = 0.3
+@export var lean_deg: float = 12.0
+@export var rise: float = 0.1
+@export var tremble_px: float = 3.0
+@export var tremble_hz: float = 18.0
+## 외침 때 기운에서 바깥으로 튀는 붓 획 수·색 (BossFrenzyAura, 먹·금 — 붉은색은 예고 전용). 0이면 없음.
+@export var burst_strokes: int = 0
+@export var burst_color: Color = Color(0.08, 0.06, 0.05, 0.85)
+@export var burst_gold: Color = Color(1.0, 0.82, 0.35, 0.8)

@@ -32,18 +32,31 @@ func refresh() -> void:
 		_attach_live(player.hero)
 
 
+## 3D 모델이 있는 영웅이면 그 자료 (없으면 null: 구운 그림 그대로).
+static func live_data(h: HeroData) -> Live3DHeroData:
+	var path := data_path(h.id)
+	if not ResourceLoader.exists(path):
+		return null
+	var d := load(path) as Live3DHeroData
+	return d if d and ResourceLoader.exists(d.model_path) else null  # 모델이 없는 PC·APK: 구운 그림 그대로
+
+
+## 3D 영웅은 구운 칸을 쓰지 않는다 (_attach_live가 3D 화면 칸으로 바꾼다): 구운 그림을 읽지 않는 같은 이름 칸만.
+func _frames_for(h: HeroData) -> SpriteFrames:
+	if live_data(h) != null:
+		return single_frames(h.sprite_sheet, null)
+	return super(h)
+
+
 func _attach_live(h: HeroData) -> void:
 	if rig:
 		rig.queue_free()
 		rig = null
 		_sprite.material = null  # 3D가 없는 영웅으로 바뀌면 구운 그림에 수묵 셰이더가 남지 않게
 	live = null
-	var path := data_path(h.id)
-	if not ResourceLoader.exists(path):
+	var d := live_data(h)
+	if d == null:
 		return
-	var d := load(path) as Live3DHeroData
-	if d == null or not ResourceLoader.exists(d.model_path):
-		return  # 모델이 없는 PC·APK: 구운 그림 그대로
 	live = d
 	rig = (load(RIG_SCRIPT) as GDScript).new()
 	rig.name = "Live3DRig"

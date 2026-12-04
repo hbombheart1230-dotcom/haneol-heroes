@@ -96,9 +96,12 @@ func busy_dir(attack: EnemyAttack, dir: Vector2) -> Vector2:
 	if attack and attack.state == EnemyAttack.State.WINDUP and kite > 0.0:
 		_shifting = false
 		return -dir * kite
-	var shift := shift_dir(attack, dir)
+	var back := Vector2.ZERO  # 쏜 뒤 물러나기 (kite_after_shot, 경복궁 추장 v6)
+	if attack and attack.state == EnemyAttack.State.RECOVER and attack.is_shoot() and attack.data.kite_after_shot > 0.0:
+		back = -dir * attack.data.kite_after_shot
+	var shift := shift_dir(attack, dir)  # 쏜 뒤 옆걸음 (shift_after_volley, 15)
 	_shifting = shift != Vector2.ZERO
-	return shift
+	return shift + back  # 둘 다 켜지면 비스듬히 뒤로 (옆걸음 좌우 바꾸기는 그대로)
 
 
 ## 쏜 뒤 자리 옮기기 (shift_after_volley): 묶음 끝 한 발의 회복 동안 옆으로. 새 묶음마다 좌우를 바꾼다.

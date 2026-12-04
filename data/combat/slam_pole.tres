@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SlamWeightData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/slam_weight_data.gd" id="1_sw"]
+
+[resource]
+script = ExtResource("1_sw")
+; 깃대 (수군 장수 깃발 꽂기, 2026-12-04): 하늘에서 깃대가 떨어져 꽂힌다 (닿으면 깃발 적이 대신 선다).
+falls = 3
+drop_color = Color(0.3, 0.22, 0.14, 1)
+pole_length = 1.5
+appear_at = 0.5
+cracks = 3
+trauma = 0.14

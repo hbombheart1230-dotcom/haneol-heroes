@@ -8,6 +8,9 @@ var dir: Vector2 = Vector2.ZERO
 var active: bool = false
 ## 모으는 동안 한 번이라도 끌었는지 (끌지 않으면 자동인 기술은 지금처럼: SkillDef.charge_aim_auto).
 var steered: bool = false
+## 끈 세기 0~1: 마지막으로 min_input 이상 끈 크기를 min_input~1 사이로 (거리를 고르는 기술만 씀: 세종 성좌진).
+## 손을 뗄 때의 작은 움직임(min_input 아래)은 바꾸지 않는다. 끌기 전엔 1.
+var power: float = 1.0
 
 
 ## 매 물리 프레임. charging = 살아서 모으는 중.
@@ -18,10 +21,12 @@ func tick(charging: bool, facing: Vector2, move: Vector2, min_input: float) -> v
 	if not active:
 		active = true
 		steered = false
+		power = 1.0
 		dir = facing.normalized() if facing.length_squared() > 0.0001 else Vector2.DOWN
 	if move.length() >= min_input and move.length_squared() > 0.0001:
 		dir = move.normalized()
 		steered = true
+		power = clampf(inverse_lerp(min_input, 1.0, move.length()), 0.0, 1.0) if min_input < 1.0 else 1.0
 
 
 ## 모으는 중 잡힌 방향 (모으지 않으면 ZERO).

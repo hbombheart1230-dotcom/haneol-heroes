@@ -85,6 +85,12 @@ var lead_k: float = 0.0
 var lead_max: float = 0.0
 ## 이 예고 길이(초)보다 짧은 공격에는 앞질러 조준을 걸지 않는다 (0 = 모두, EnemyAIData.lead_aim_min_windup).
 var lead_min_windup: float = 0.0
+## 앞질러 쏘기 (성질 LEAD_SHOT, SmartMoves가 정한다): 사격 예고 줄을 영웅이 가던 쪽 앞에. 0이면 지금 자리.
+var shot_lead_k: float = 0.0
+var shot_lead_max: float = 0.0
+## 부채 화살 (성질 FAN_SHOT, SmartMoves가 정한다): 이어 쏘기 마지막 발을 fan_count발 ±fan_deg도로 (SmartMoves.shot_dirs). 1이면 한 발.
+var fan_count: int = 1
+var fan_deg: float = 0.0
 ## 접근 중 공격 준비 (EnemyAIData.walkup_*): 사거리 밖 이만큼(px)까지 걸으며 예고를 시작할 수 있다. 0 = 끔.
 var walkup_bonus: float = 0.0
 var walkup_slam: bool = false
@@ -99,6 +105,8 @@ var late_hold: float = 0.0
 ## 물러나며 쏘기 (성질 KITE): 겨누는 동안 이 배율로 뒷걸음 (데이터 kite_while_aiming이 크면 그쪽).
 var kite_extra: float = 0.0
 var _holding: bool = false
+## 비어 있지 않으면 (쏘는 자리) → 쏴도 되는지. 사격만 본다 (PocketGuard.shot_ok: 주머니·화면 밖 금지, Enemy가 건다).
+var shot_gate: Callable
 ## 이번 예고가 이어치기 다음 타인지 (늦게 치기는 첫 타에만).
 var _chain_hit: bool = false
 
@@ -197,6 +205,8 @@ func windup_ratio() -> float:
 func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if state != State.READY or player == null:
 		return false
+	if is_shoot() and shot_gate.is_valid() and not bool(shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격도 여기를 지난다
+		return false
 	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
 	var turn_from := aim_dir if _chained and data.chain_turn_max_deg > 0.0 and not last_charge_clipped else Vector2.ZERO
 	state = State.WINDUP
@@ -219,6 +229,8 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	target_point = player.global_position
 	if lead_k > 0.0 and not is_shoot() and w >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리, 실제 예고 길이로)
 		target_point += (player.velocity * w * lead_k).limit_length(lead_max)
+	elif shot_lead_k > 0.0 and is_shoot():
+		target_point += SmartMoves.shot_lead(player.velocity, w, self_pos.distance_to(target_point), data.projectile_speed, shot_lead_k, shot_lead_max)
 	aim_origin = self_pos
 	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
 	if walkup_px > 0.0 and ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)
@@ -249,7 +261,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
 					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
-					and (data.bypass_cap or data.volley or active_windups < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
+					and (data.bypass_cap or data.volley or active_windups + WindupReserve.slots() < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
 					and (_chained or not hush_hold.is_valid() or not bool(hush_hold.call())) 					and (_chained or not big_defer.is_valid() or not bool(big_defer.call())):
 				begin_windup(self_pos, player)
 		State.WINDUP:
@@ -346,21 +358,6 @@ func interrupt(cooldown: float, rearm: float, p_guard_next: bool = false) -> voi
 	_cooldown = maxf(_cooldown, cooldown)
 	_armor_left = rearm
 	guard_next = guard_next or p_guard_next
-
-
-## 등장 뒤 첫 공격 대기 (기본 0.3~1.5초 무작위, 원거리는 EnemyAIData.ranged_first_wait_*). seed_id가 0 이상이면 그 씨앗으로 (헤드리스 시뮬레이션이 실행마다 같게).
-static func first_wait(seed_id: int, ai_data: EnemyAIData = null, shooter: bool = false) -> float:
-	var lo := 0.3
-	var hi := 1.5
-	if shooter and ai_data:  # 원거리는 나오자마자 쏘게 값으로 줄인다 (예고는 그대로 거친다)
-		lo = ai_data.ranged_first_wait_min
-		hi = maxf(ai_data.ranged_first_wait_max, lo)
-	var r := RandomNumberGenerator.new()  # 적 자신의 난수: 전역 줄(randf)을 쓰지 않는다 (게임 로직 난수가 그림·다른 적과 엉키지 않게)
-	if seed_id < 0:
-		r.randomize()  # 씨앗 없는 적 (보통 게임): 제 난수를 섞어서
-	else:
-		r.seed = seed_id
-	return r.randf_range(lo, hi)
 
 
 ## 지금 시각(초): 보통은 실제 시간, 시뮬레이션·테스트는 clock으로 고정 틱 시간을 넣는다.

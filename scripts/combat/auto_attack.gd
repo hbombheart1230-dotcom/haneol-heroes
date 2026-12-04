@@ -78,7 +78,13 @@ func stats() -> BasicAttackData:
 
 
 func enemies() -> Array:
-	return get_tree().get_nodes_in_group(Enemy.GROUP) if is_inside_tree() else []
+	if not is_inside_tree():
+		return []
+	var all := get_tree().get_nodes_in_group(Enemy.GROUP)
+	for n in all:  # 자동 공격이 고르지 않는 적(목책)이 있을 때만 새 배열 (보통은 그대로)
+		if n is Enemy and (n as Enemy).data and not (n as Enemy).data.auto_target:
+			return all.filter(func(x: Node) -> bool: return not (x is Enemy and (x as Enemy).data and not (x as Enemy).data.auto_target))
+	return all
 
 
 ## 공격 타이머 진행. 테스트에서 적 목록을 직접 넣을 수 있다.
