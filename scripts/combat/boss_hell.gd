@@ -64,8 +64,8 @@ static func windup_tick(e: Enemy) -> void:
 		if a._evaded or a._chain_hit or a.is_shoot() or not t.turn_kinds.has(int(a.data.kind)):  # 빠져나간 예고·이어 둘째 타·사격·다른 꼴은 안 꺾음
 			return
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
-		if ang != 0.0:
-			_turn(e, a, ang, p)
+		if ang != 0.0 and _turn(e, a, ang, p):
+			e.set_meta(&"hell_turn_flash", EnemyAttack.now_sec() + t.turn_flash)
 		return
 
 
@@ -76,7 +76,7 @@ static func _count(e: Enemy, meta: StringName) -> int:
 
 
 ## 지금 몸 자리를 축으로 줄·겨눈 점·함께 깐 표시를 돌린다 (남은 걸음도 새 방향으로 걸어 줄 시작에 닿는다). 빠질 길이 없어지면 되돌린다.
-static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> void:
+static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> bool:
 	var pivot := e.global_position
 	var marks: Array = []
 	var sp := e.get_parent() as EnemySpawner
@@ -88,11 +88,17 @@ static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> void:
 	_rotate(a, marks, pivot, ang)
 	if not marks.is_empty() and not BossMark.leaves_way(a, marks, p, sp):
 		_rotate(a, marks, pivot, -ang)  # 벽·가장자리·다른 예고 때문에 꺾인 줄과 띠 사이에 빠질 곳이 없음
-		return
+		return false
 	a._was_inside = a.contains(p.global_position)  # 꺾인 줄 기준으로 다시 (빠져나감 판정)
 	for m: BossMark in marks:
 		m._was_inside = m.contains(p.global_position)
 	e.queue_redraw()
+	return true
+
+
+## 방향 틀기 직후 번쩍이는 중인지 (EnemyArt가 예고 번쩍임에 더한다).
+static func turn_flashing(e: Enemy) -> bool:
+	return e.has_meta(&"hell_turn_flash") and EnemyAttack.now_sec() < float(e.get_meta(&"hell_turn_flash"))
 
 
 static func _rotate(a: EnemyAttack, marks: Array, pivot: Vector2, ang: float) -> void:

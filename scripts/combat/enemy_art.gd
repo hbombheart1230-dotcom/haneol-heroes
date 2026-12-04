@@ -111,7 +111,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		return
 	var k := a.windup_ratio()
 	# 공통 예고 규칙: 채움이 진해지고 (fill), 테두리는 처음부터 (edge), 맞기 직전엔 번쩍. 그림새는 TelegraphStyleData (TelegraphPaint).
-	var flash := a.is_flashing(Enemy.ai_data().strike_flash_time)
+	var flash := a.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(e)  # 지옥 방향 틀기: 꺾인 순간 한 번
 	var do_fill := part & FILL != 0
 	var do_rim := part & RIM != 0
 	var origin := e.to_local(a.aim_origin)
