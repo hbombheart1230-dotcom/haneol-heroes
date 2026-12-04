@@ -23,7 +23,8 @@ var _area := PackedVector2Array()
 ## 첫 등장 틀에 만들면 그만큼 끊겼다, 끊김 12-04). 막는 원·걸을 곳이 바뀐 틀 끝에 시작해 가림(~1초) 동안 끝난다.
 var _task: int = -1
 var _task_key: Array = []
-var _pending: ReachField
+## 일꾼이 결과를 넣는 칸 [ReachField] (자기 자신을 붙잡지 않게 따로: 일꾼 쪽에서 이 물건이 지워지는 일이 없게, 검토 ea948504).
+var _box: Array = []
 var _soon: bool = false
 
 
@@ -41,8 +42,9 @@ func field() -> ReachField:
 		_finish_task()
 		_version = obstacles.version
 		_area = spawner.walk_area.duplicate()
-		_field = _pending if ready and _pending else ReachField.build(obstacles.circles, _area, spawner.arena_rect, Enemy.ai_data().pocket_hero_r)
-		_pending = null
+		var got: ReachField = _box[0] if ready and not _box.is_empty() else null
+		_field = got if got else ReachField.build(obstacles.circles, _area, spawner.arena_rect, Enemy.ai_data().pocket_hero_r)
+		_box = []
 	return _field
 
 
@@ -63,15 +65,17 @@ func prepare() -> void:
 		return
 	_finish_task()
 	_task_key = key
-	_task = WorkerThreadPool.add_task(_build.bind(obstacles.circles.duplicate(), spawner.walk_area.duplicate(),
+	_box = [null]
+	_task = WorkerThreadPool.add_task(PocketGuard._build_into.bind(_box, obstacles.circles.duplicate(), spawner.walk_area.duplicate(),
 		spawner.arena_rect, Enemy.ai_data().pocket_hero_r))
 
 
-func _build(circles: PackedVector3Array, area: PackedVector2Array, rect: Rect2, hero_r: float) -> void:
-	_pending = ReachField.build(circles, area, rect, hero_r)
+## 일꾼 스레드에서: 칸 지도를 만들어 box[0]에 (자료는 모두 복사본, 씬 나무·물리 서버를 건드리지 않는다).
+static func _build_into(box: Array, circles: PackedVector3Array, area: PackedVector2Array, rect: Rect2, hero_r: float) -> void:
+	box[0] = ReachField.build(circles, area, rect, hero_r)
 
 
-## 돌던 만들기를 끝까지 기다린다 (결과는 _pending에 남는다).
+## 돌던 만들기를 끝까지 기다린다 (결과는 _box에 남는다).
 func _finish_task() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
