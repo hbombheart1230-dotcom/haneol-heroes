@@ -86,7 +86,7 @@ func test_enemy_dies_and_emits_killed() -> void:
 	e.killed.connect(func(en: Enemy) -> void: killed.append(en))
 	e.health.damage(e.health.max)
 	assert_int(killed.size()).is_equal(1)
-	assert_bool(e.is_queued_for_deletion()).is_true()
+	assert_bool(e.is_queued_for_deletion() or EnemyDeathPose.of(e) != null).is_true()  # 바로 없어지거나 쓰러지는 자세로
 	assert_bool(e.is_in_group(Enemy.GROUP)).is_false()
 
 
