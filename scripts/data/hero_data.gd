@@ -89,6 +89,8 @@ extends Resource
 @export var blade_bite: BladeBiteData
 ## 연타 중 처음 때린 몹에 붙기 (ComboLockData). 비면 꺼짐.
 @export var combo_lock: ComboLockData
+## 단단한 적을 큰 타로 맞힐 때 묵직함 (HardHitData, 비면 꺼짐). 지금은 광개토만 (사용자 2026-12-04 v3 '무게').
+@export var hard_hit: HardHitData
 
 @export_group("전투")
 ## 기합 소리 (VoiceData, 대사 없음). 비면 없음.

@@ -95,6 +95,17 @@ func has_bolt() -> bool:
 @export var growth: bool = false
 ## 모습 3·4단계에서 둘레에 얹는 그림 (영웅마다 안 가·나, SkillStageLook.pick으로 고름 — 비우거나 OFF면 지금 그대로).
 @export var stage_look: SkillStageLook
+@export_group("먹 그림자 (밝은 바닥에서 금빛이 묻히지 않게)")
+## 알파 > 0이면 이 그림의 번개 줄기·그림·띠 밑에 같은 모양 먹 그림자를 깐다 (적 아래, VfxGround).
+## 사용자 2026-12-04 숏폼 점수 "광개토 금 효과가 금 모래에 묻힌다" → 광개토 네 기술 (A안).
+@export var ink_shadow: Color = Color(0, 0, 0, 0)
+## 번개 줄기 그림자 굵기 (줄기 몸 대비 배), 그림·띠 그림자 크기 (그림 대비 배).
+@export var ink_shadow_width: float = 1.8
+@export var ink_shadow_size: float = 1.12
+
+
+func has_ink_shadow() -> bool:
+	return ink_shadow.a > 0.0
 
 
 func _growth() -> SkillGrowthData:

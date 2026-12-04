@@ -25,6 +25,14 @@ var glyph_stagger: float = 0.07
 var glyph_write: float = 0.16
 var draw_in: float = 0.3
 
+## 숏폼 A (사용자 2026-12-04 "정음진 고리가 적 밑에 깔려 안 보인다"): 0 이상이면 이 절대 z로 적 위에 그린다,
+## 글자 크기 배율, 글자가 하나씩 박힐 때 소리 (비면 없음, 글자마다 write_pitch_step씩 오른다).
+var over_z: int = -1
+var glyph_scale: float = 1.0
+var write_sfx: StringName = &""
+var write_pitch_step: float = 0.06
+var _written: int = 0
+
 ## 따라가는 적(가운데)도 hit_interval마다 친다. 두 겹 고리의 바깥 고리는 끈다 (피해가 두 배가 되지 않게).
 var hit_core: bool = true
 
@@ -46,8 +54,15 @@ func glyph_positions() -> PackedVector2Array:
 	return out
 
 
+func _ready() -> void:
+	if over_z >= 0:
+		z_as_relative = false
+		z_index = over_z
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
+	_write_sounds()
 	if follow and is_instance_valid(follow):
 		global_position = follow.global_position
 	if ctx:
@@ -74,6 +89,16 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## 글자가 써지기 시작할 때마다 '탁' (write_sfx). 반환: 지금까지 낸 수 (시험).
+func _write_sounds() -> int:
+	var n := maxi(glyphs.length(), 1)
+	while _written < n and write_progress(_age, _written, glyph_stagger, glyph_write) > 0.0:
+		if write_sfx != &"" and Feedback.instance:
+			Feedback.instance.play(write_sfx, 0.0, 1.0 + write_pitch_step * _written)
+		_written += 1
+	return _written
+
+
 func _draw() -> void:
 	var fade := clampf((duration - _age) / 0.4, 0.0, 1.0)
 	var grow := 1.0 - pow(1.0 - clampf(_age / maxf(draw_in, 0.01), 0.0, 1.0), 3.0)
@@ -92,11 +117,11 @@ func _draw() -> void:
 			continue
 		var p := Vector2.from_angle(_age * spin_speed + TAU * i / n) * radius
 		if blot and w < 1.0:  # 붓이 찍히는 먹 자국 (써지는 동안만)
-			var bs := 70.0 * (0.5 + w)
+			var bs := 70.0 * (0.5 + w) * glyph_scale
 			draw_texture_rect(blot, Rect2(p - Vector2.ONE * bs * 0.5, Vector2.ONE * bs), false,
 				Color(0.08, 0.06, 0.04, 0.7 * (1.0 - w)))
 		# 써지며 줄어드는 크기는 늘려 그린다 (글꼴은 GLYPH_PX 하나: 프레임마다 새 크기 글자 그림을 만들지 않게, FxWarmup)
-		draw_set_transform(p, 0.0, Vector2.ONE * lerpf(1.7, 1.0, 1.0 - pow(1.0 - w, 3.0)))
+		draw_set_transform(p, 0.0, Vector2.ONE * lerpf(1.7, 1.0, 1.0 - pow(1.0 - w, 3.0)) * glyph_scale)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-GLYPH_PX * 0.48, GLYPH_PX * 0.35), glyphs[i], GLYPH_PX,
 			Color(UiStyle.GOLD, fade * minf(w * 1.6, 1.0)), GLYPH_PX * 0.96, Color(0, 0, 0, 0.7 * fade * w), 5)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -38,6 +38,18 @@
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/gwanggaeto.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/gwanggaeto.tres" id="select_aura"]
+[ext_resource type="Script" path="res://scripts/data/hard_hit_data.gd" id="hh_script"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_hard_hit.tres" id="vs_hard_hit"]
+[sub_resource type="Resource" id="HardHit_gw"]
+script = ExtResource("hh_script")
+stop = 0.04
+stop_scale = 0.05
+gap = 0.25
+push_px = 40.0
+vfx = ExtResource("vs_hard_hit")
+sfx = &"w_heavy"
+mid_freeze_scale = 0.8
+
 [sub_resource type="Resource" id="Attack_gw"]
 script = ExtResource("2_attack")
 step_in_px = PackedFloat32Array(32, 40, 52)
@@ -46,7 +58,7 @@ finisher_step_in_px = 46.0
 step_in_no_target_mult = 0.35
 step_in_against_input = -0.3
 lunge_px = PackedFloat32Array(26, 31, 39)
-melee_interval = 0.76
+melee_interval = 0.7
 melee_range = 175.0
 melee_arc_degrees = 100.0
 melee_damage = 21
@@ -129,6 +141,10 @@ land_gap = 0.0
 land_hold = 0.22
 land_ring = 110.0
 land_stop = 0.06
+dash_ink_width = 16.0
+dash_ink_time = 0.55
+dash_ink_shake = 0.12
+dash_ink_sfx = &"mat_lightning"
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_thunder_trail")
@@ -204,6 +220,7 @@ full_charge_time = 1.1
 
 [resource]
 script = ExtResource("1_hero")
+hard_hit = SubResource("HardHit_gw")
 voice = ExtResource("vo_voice")
 id = &"gwanggaeto"
 impact_style = 2
