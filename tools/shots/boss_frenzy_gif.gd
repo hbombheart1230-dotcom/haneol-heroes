@@ -74,13 +74,15 @@ func _run() -> void:
 	quit()
 
 
-## 광고용 (HH_GIF_FULL=1): 720x1280 그대로, 시간 0.25배로 4.5 게임 초를 칸마다 바로 저장. times.txt = 게임 시각 ms.
+## 광고용 (HH_GIF_FULL=1): 720x1280 그대로, 시간 HH_GIF_SCALE배(0.25)로 HH_GIF_SECS(4.5) 게임 초를 칸마다 바로 저장. times.txt = 게임 시각 ms.
 func _full(out: String, e: Enemy, player: Player, gap: float) -> void:
-	Engine.time_scale = 0.25
+	var scale := float(OS.get_environment("HH_GIF_SCALE")) if OS.get_environment("HH_GIF_SCALE") != "" else 0.25
+	var secs := float(OS.get_environment("HH_GIF_SECS")) if OS.get_environment("HH_GIF_SECS") != "" else 4.5
+	Engine.time_scale = scale
 	var lines := PackedStringArray()
 	var t := 0.0
 	var i := 0
-	while t < 4.5:
+	while t < secs:
 		await RenderingServer.frame_post_draw
 		player.global_position = Vector2(0, gap * 0.5)
 		root.get_texture().get_image().save_png("%s/f_%03d.png" % [out, i])
