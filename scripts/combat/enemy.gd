@@ -355,7 +355,7 @@ func _exit_tree() -> void:
 
 
 func _on_died(_entity: Node) -> void:
-	if data and data.voice:  # 우두머리 기합: 쓰러짐
+	if data and data.voice and not data.defeat_retreat:  # 우두머리 기합: 쓰러짐 (물러나는 장수는 죽는 소리 없음)
 		data.voice.say(self, &"death")
 	if attack:
 		attack.cancel()
