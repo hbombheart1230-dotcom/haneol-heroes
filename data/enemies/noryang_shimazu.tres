@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="6_gunner"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
-[ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
+[ext_resource type="Resource" path="res://data/combat/boss_frenzy_pressure.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_burning_plank.tres" id="8_plank"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_burning_plank_long.tres" id="8_plank_long"]
@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/noryang_shimazu_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/stages/looks/noryang_dawn.tres" id="look_dawn"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 
 [sub_resource type="Resource" id="S_slam"]
 script = ExtResource("2_attack")
@@ -58,6 +60,12 @@ damage = 20
 cooldown = 2.0
 recovery = 0.3
 bypass_cap = true
+resource_name = "read_far"
+
+[sub_resource type="Resource" id="S_cut_combo_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("S_slam"), null])
+follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="S_cut_combo"]
 script = ExtResource("2_attack")
@@ -74,6 +82,9 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("S_slam")
 follow_gap = 0.35
+follow_min_level = 2
+solo_recovery = 1.0
+level_up = SubResource("S_cut_combo_read_level")
 
 [sub_resource type="Resource" id="S_gun"]
 script = ExtResource("2_attack")
@@ -162,6 +173,11 @@ recovery = 1.1
 bypass_cap = true
 strike_sfx = &"e_heavy"
 
+[sub_resource type="Resource" id="S_slam_cut_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("S_cut"), null])
+follow_by_level_gap = 0.4
+
 [sub_resource type="Resource" id="S_slam_cut"]
 script = ExtResource("2_attack")
 kind = 0
@@ -176,6 +192,9 @@ bypass_cap = true
 strike_sfx = &"e_heavy"
 follow_up = SubResource("S_cut")
 follow_gap = 0.35
+follow_min_level = 2
+solo_recovery = 1.0
+level_up = SubResource("S_slam_cut_read_level")
 
 [sub_resource type="Resource" id="S_planks"]
 script = ExtResource("2_attack")
@@ -376,8 +395,25 @@ chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("S_charge")
+
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit")])
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_shimazu"
 display_name = "시마즈 요시히로"
