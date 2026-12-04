@@ -9,8 +9,9 @@ import make_myeong_jobs as base
 GUNNER = base.M + "waegun_gunner/animated_extra1.glb"
 GRIP, MUZZLE = [-0.34, 0.86, 0.45], [-0.43, 0.71, 0.76]  # 조총 무사의 총 (기본 자세, 모델 점 그림에서 읽음)
 ## 시마즈: 검은 옻칠 갑옷에 금 장식 (붉은 구루시마와 구분, 가문 문장은 넣지 않는다). 밝기 4단: 어둠·붉은 옻칠 → 검정, 밝은 판 → 금.
-EXTRA = {"noryang_shimazu": {"recolor": {"stops": ["#08080b", "#24212b", "#d9a640", "#f4e3a8"],
-                                         "mix": 1.0, "gain": 1.7, "contrast": 1.2, "roughness": 0.35, "specular": 0.6}}}
+## 우두머리 설정이 대비·채도를 더 올리므로 금은 어두운 놋빛으로 둔다 (밝게 하면 게임에서 노랗게 번진다).
+EXTRA = {"noryang_shimazu": {"recolor": {"stops": ["#08080b", "#1f1c26", "#8f6a24", "#c9a85e"],
+                                         "mix": 1.0, "gain": 1.5, "contrast": 1.1, "roughness": 0.6, "specular": 0.25}}}
 
 
 def jobs():
