@@ -34,6 +34,11 @@ func _open(stage: StringName, hero: StringName, zone: int) -> void:
 	GameSettings.hero_stages = {hero: stage}
 	GameSettings.save_settings()
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	var stages: Array[StageTheme] = []  # 2·3장은 아직 main 장면의 전장 목록에 없다: 붙이기 전에 넣는다
+	stages.assign(_main.get("stages"))
+	if HeroRoute.index_of(stages, stage) < 0:
+		stages.append(load("res://data/stages/%s.tres" % stage) as StageTheme)
+		_main.set("stages", stages)
 	root.add_child(_main)
 	for i in 10:
 		await process_frame
