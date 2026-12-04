@@ -118,6 +118,10 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			if ty:
 				print(ty.hits_line("game", lab, float(m), int(s)))
 				print(ty.waves_line("game", lab, float(m), int(s)))
+				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
+				var bl := ty.boss_line("game", lab, float(m), int(s))
+				if bl != "":
+					print(bl)
 				var dl := ty.death_line("game", lab, float(m), int(s))
 				if dl != "":
 					print(dl)
@@ -155,12 +159,21 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_settings(hero_path)
 	_clocks()
 	seed(s)
-	change_scene_to_file(MAIN)
+	# main.tscn의 stages에 없는 전장(2·3장)은 RunPick이 영웅의 1장으로 되돌린다 — 고른 전장을 목록에 넣고 띄운다 (시험 판만)
+	var node := (load(MAIN) as PackedScene).instantiate()
+	if "stages" in node and not node.stages.has(st):
+		node.stages.append(st)
+	change_scene_to_node(node)
 	await _wait(3)
 	var m: Node = current_scene
 	var r := {"result": "?", "total": 0.0, "boss_at": -1.0, "boss": 0.0, "potions": 0, "hops": 0, "died": ""}
 	if m == null or m.player == null or m.state == null:
 		r["result"] = "NOSTART"
+		return r
+	var ran: StringName = m.run_config.stage.id if m.run_config and m.run_config.stage else &""
+	if ran != st.id:
+		push_error("[vs-stage] asked %s ran %s" % [st.id, ran])
+		r["result"] = "WRONGSTAGE"
 		return r
 	m.spawner.rng.seed = s
 	if bool(plan().get("portrait", false)):
@@ -211,6 +224,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		await process_frame
 	physics_frame.disconnect(step)
 	bot.charge.stop(bot)
+	if int(r.get("kills60", -1)) < 0:
+		r["kills60"] = m.state.kills  # 1분 전에 끝난 판
 	r["total"] = snappedf(m.state.elapsed, 0.1)
 	r["result"] = "WIN" if m.state.result == GameState.Result.VICTORY else ("LOSE" if m.state.result == GameState.Result.DEFEAT else "TIMEOUT")
 	if r["boss_at"] >= 0.0:
@@ -236,6 +251,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var w: WaveRunner = m.spawner.waves
 	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
 	tally.tick(list, bot.player)
+	if int(r.get("kills60", -1)) < 0 and m.state.elapsed >= 60.0:  # 첫 1분 처치 수 (스킬 세션 2026-12-04 영웅 박자 전/후)
+		r["kills60"] = m.state.kills
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
 		r["boss_at"] = snappedf(m.state.elapsed, 0.1)
 	if zh and zh.state != ZoneHop.State.FIGHT:  # 구역 넘기: 난간 자리로 걸어가 그쪽으로 내닫는다 (시뮬엔 없는 단계)
