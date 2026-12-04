@@ -143,6 +143,8 @@ static func pick_traits(list: Array[EnemyTraitData], level: int, wave: int, mode
 	for t in list:
 		if t and t.hell_only and mode < 2:
 			continue
+		if t and mode < t.min_mode:
+			continue
 		if t and (t.min_level <= level or (t.normal_from_wave > 0 and wave >= t.normal_from_wave)):
 			out.append(t)
 	return out
