@@ -100,7 +100,7 @@ RIGID = {
 TIGHTEN = ("myeong_ashigaru", "myeong_dark_ninja", "myeong_ronin", "myeong_shadow")
 
 
-def main(table=None, rigid=RIGID, tighten=TIGHTEN):
+def main(table=None, rigid=RIGID, tighten=TIGHTEN, extra=None):
     for name, (like, anims) in (table or jobs()).items():
         base = json.load(io.open("tools/bake/jobs/%s.json" % like, encoding="utf-8"))
         job = {"name": name, "model": M + name + "/web.glb"}
@@ -115,6 +115,7 @@ def main(table=None, rigid=RIGID, tighten=TIGHTEN):
             job["tighten"] = {"arm": 0.14, "leg": 0.18}
         if name in rigid:
             job["rigid"] = rigid[name]
+        job.update((extra or {}).get(name, {}))
         io.open("tools/bake/jobs/%s.json" % name, "w", encoding="utf-8", newline="\n").write(
             json.dumps(job, ensure_ascii=False, indent=2) + "\n")
         print(name, [a["key"] for a in anims])

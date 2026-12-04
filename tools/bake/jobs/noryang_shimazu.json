@@ -123,5 +123,18 @@
   "tighten": {
     "arm": 0.14,
     "leg": 0.18
+  },
+  "recolor": {
+    "stops": [
+      "#08080b",
+      "#24212b",
+      "#d9a640",
+      "#f4e3a8"
+    ],
+    "mix": 1.0,
+    "gain": 1.7,
+    "contrast": 1.2,
+    "roughness": 0.35,
+    "specular": 0.6
   }
 }

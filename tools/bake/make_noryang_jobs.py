@@ -7,6 +7,10 @@
 import make_myeong_jobs as base
 
 GUNNER = base.M + "waegun_gunner/animated_extra1.glb"
+GRIP, MUZZLE = [-0.34, 0.86, 0.45], [-0.43, 0.71, 0.76]  # 조총 무사의 총 (기본 자세, 모델 점 그림에서 읽음)
+## 시마즈: 검은 옻칠 갑옷에 금 장식 (붉은 구루시마와 구분, 가문 문장은 넣지 않는다). 밝기 4단: 어둠·붉은 옻칠 → 검정, 밝은 판 → 금.
+EXTRA = {"noryang_shimazu": {"recolor": {"stops": ["#08080b", "#24212b", "#d9a640", "#f4e3a8"],
+                                         "mix": 1.0, "gain": 1.7, "contrast": 1.2, "roughness": 0.35, "specular": 0.6}}}
 
 
 def jobs():
@@ -14,6 +18,7 @@ def jobs():
     for n in ("noryang_ashigaru", "noryang_assassin"):
         out[n] = ("waegun_soldier", base.trash())
     shot = base.borrowed(base.elite_job("waegun_gunner"), "attack", GUNNER)
+    shot["level"] = {"bone": "RightHand", "from": GRIP, "to": MUZZLE}  # 옮긴 동작은 총구가 바닥을 본다
     out["noryang_gunner"] = ("waegun_gunner", [
         base.idle(), base.run(), shot, base.hit(), base.down(), base.fly(), base.death()])
     myeong = base.jobs()
@@ -34,9 +39,10 @@ RIGID = {
         ]},
         {"bone": "RightHand", "boxes": [[-0.39, 0.64, -0.19, -0.435, 0.19, 0.33, 0.075]]},
     ],
+    "noryang_gunner": {"bone": "RightHand", "boxes": [GRIP + MUZZLE + [0.065]]},
 }
 ## 긴 도포·옷자락·칼집이 팔다리에 묶여 늘어나는 모델.
 TIGHTEN = ("noryang_ashigaru", "noryang_ironclad", "noryang_ninja", "noryang_lantern", "noryang_shimazu")
 
 if __name__ == "__main__":
-    base.main(jobs(), RIGID, TIGHTEN)
+    base.main(jobs(), RIGID, TIGHTEN, EXTRA)

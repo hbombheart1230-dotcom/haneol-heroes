@@ -136,6 +136,7 @@ static func _recolor(model: Node, cfg: Dictionary) -> void:
 				mat.set_shader_parameter("c%d" % k, Color(stops[k]))
 			mat.set_shader_parameter("mix_amount", float(cfg.get("mix", 0.85)))
 			mat.set_shader_parameter("contrast", float(cfg.get("contrast", 1.25)))
+			mat.set_shader_parameter("gain", float(cfg.get("gain", 1.0)))
 			mat.set_shader_parameter("roughness_v", float(cfg.get("roughness", 0.55)))
 			mat.set_shader_parameter("specular_v", float(cfg.get("specular", 0.45)))
 			m.set_surface_override_material(i, mat)
@@ -214,6 +215,8 @@ func _bake(job: Dictionary) -> void:
 				ap.seek(minf(t, a.length), true)
 				ap.pause()
 				_lock_root(job)
+				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
+					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
 				await RenderingServer.frame_post_draw
 				await RenderingServer.frame_post_draw
 				if _post:

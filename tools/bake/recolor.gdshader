@@ -8,6 +8,7 @@ uniform vec4 c2 : source_color = vec4(0.66, 0.52, 0.29, 1.0);
 uniform vec4 c3 : source_color = vec4(0.91, 0.86, 0.75, 1.0);
 uniform float mix_amount = 0.85;
 uniform float contrast = 1.25;
+uniform float gain = 1.0; // 어두운 텍스처는 밝기를 먼저 키워 밝은 단까지 닿게
 uniform float roughness_v = 0.55;
 uniform float specular_v = 0.45;
 
@@ -22,7 +23,7 @@ void fragment() {
 	if (t.a < 0.4) {
 		discard;
 	}
-	float l = dot(t.rgb, vec3(0.299, 0.587, 0.114));
+	float l = dot(t.rgb, vec3(0.299, 0.587, 0.114)) * gain;
 	l = clamp((l - 0.5) * contrast + 0.5, 0.0, 1.0);
 	ALBEDO = mix(t.rgb, ramp(l), mix_amount);
 	ROUGHNESS = roughness_v;
