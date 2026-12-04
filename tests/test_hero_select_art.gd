@@ -12,11 +12,14 @@ func test_every_hero_has_select_art_same_size_as_card() -> void:
 
 
 func test_select_art_feet_on_bottom_row() -> void:
-	for id in HEROES:
-		var img := (load("res://data/heroes/%s.tres" % id) as HeroData).select_art.get_image()
-		var y := img.get_height() - 1
-		var solid := 0
+	for id in HEROES:  # 발끝 줄이 서 있는 카드와 1px 안 (고르면 발이 튀지 않게, 메인 2026-12-04)
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		assert_int(absi(_feet_row(h.select_art.get_image()) - _feet_row(h.card_art.get_image()))).override_failure_message("%s 발끝이 카드와 다름" % id).is_less_equal(1)
+
+
+func _feet_row(img: Image) -> int:
+	for y in range(img.get_height() - 1, -1, -1):
 		for x in img.get_width():
 			if img.get_pixel(x, y).a > 0.5:
-				solid += 1
-		assert_int(solid).override_failure_message("%s 맨 아래 줄이 비었음 (발끝이 떠 있음)" % id).is_greater(0)
+				return y
+	return -1
