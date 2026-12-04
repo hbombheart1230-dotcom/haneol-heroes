@@ -167,10 +167,10 @@ func _foe(path: String) -> Enemy:
 ## 우두머리·중간 우두머리만 덜 문다 (사용자 2026-12-01 '나' 안 0.5): 우두머리(is_boss)·중간 우두머리(boss_feel)는 반, 물결 정예·잡몹은 그대로.
 func test_boss_tier_bites_are_scaled() -> void:
 	var d := HERO.kit.tap as CritterSkill
-	assert_float(d.boss_bite_scale).is_equal(0.5)
+	assert_float(d.boss_bite_scale).is_equal(1.0)  # 사용자 15판: 모든 물기 ×0.5와 겹쳐 0.25가 되던 것 → 데이터는 끔 (장치는 남김)
 	var c := _critter(4, 99.0, [])
 	c.damage = d.damage
-	c.boss_scale = d.boss_bite_scale
+	c.boss_scale = 0.5
 	var boss := _foe("res://data/enemies/boss_general.tres")
 	var mid := _foe("res://data/enemies/waegun_elite.tres")
 	var wave_elite := _foe("res://data/enemies/cc_mantis_captain.tres")
@@ -185,7 +185,7 @@ func test_boss_tier_bites_are_scaled() -> void:
 	# 남은 소수는 그 적에게만: 우두머리를 한 번 문 뒤 중간 우두머리로 옮기면 0부터 (한 적 기준 평균이 정확히 반)
 	var c2 := _critter(4, 99.0, [])
 	c2.damage = d.damage
-	c2.boss_scale = d.boss_bite_scale
+	c2.boss_scale = 0.5
 	c2.bite_damage(boss)
 	var on_mid := 0
 	for i in 10:
@@ -197,7 +197,8 @@ func test_boss_tier_bites_are_scaled() -> void:
 	assert_int(c.bite_damage(boss)).is_equal(d.damage)
 
 
-## 모든 물기 ×0.5 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려"): 잡몹·물결 정예도 반, 우두머리급은 반 × 반.
+## 모든 물기 ×0.5 (사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려"): 잡몹·물결 정예·우두머리급 모두 반
+## (사용자 15판 "잘못 계산해서 0.25가 들어갔다" — 우두머리급 반 × 반을 끔).
 ## 정수 피해라 남는 소수를 넘겨 평균이 정확히 배율.
 func test_all_bites_halved() -> void:
 	var d := HERO.kit.tap as CritterSkill
@@ -215,7 +216,7 @@ func test_all_bites_halved() -> void:
 	var on_boss := 0
 	for i in 20:
 		on_boss += c.bite_damage(boss)
-	assert_int(on_boss).is_equal(roundi(20 * d.damage * 0.25))
+	assert_int(on_boss).is_equal(roundi(20 * d.damage * 0.5))
 	var trash2 := _foe("res://data/enemies/waegun_soldier.tres")
 	var c3 := _critter(4, 99.0, [])
 	c3.damage = d.damage
