@@ -4,6 +4,7 @@ extends RefCounted
 ## 판 시작에 영웅은 deep 복사, 전장은 그대로 쓰므로 판 앞에 고치면 그 판에만 걸린다 (다음 판 앞에 원래대로 되돌림).
 ## 측정 전용 (게임 값 파일은 안 바꿈). HH_AP_VARIANTS = a-b-c (빈 칸 = 하나도 안 바꿈).
 ##   영웅: on (그대로) · off (손맛 v3 전) · rhythm · heavy · midstop (광개토 몫 빼기)
+##   광폭: fz_now · fz_f2 (보통 광폭 이어치기·쿨타임)
 ##   전장: base (그대로) · form2 (4물결 떼 대형 3→2) · cap12 (4물결 동시 수 14→12) — 묵포도 4물결 덜어 내기 안
 
 static var _hero_base := {}
@@ -20,6 +21,22 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	_frenzy(v)
+
+
+## 광폭 보통 (메인 12-05 f2 확인): fz_now = 이어치기 모든 난이도·보통 쿨 0.85 (지금 게임), fz_f2 = 이어치기 어려움부터·보통 쿨 0.7.
+## 그 밖 칸은 이 빌드의 boss_frenzy.tres 값 그대로.
+static func _frenzy(v: String) -> void:
+	if not v.begins_with("fz_"):
+		return
+	var f: Resource = load("res://data/combat/boss_frenzy.tres")
+	if v == "fz_now":
+		f.set("chain_min_mode", 0)
+		f.set("cooldown_mult_normal", -1.0)
+	elif v == "fz_f2":
+		f.set("chain_min_mode", 1)
+		f.set("cooldown_mult_normal", 0.7)
+	print("[vs-variant] frenzy %s chain_min_mode %s cooldown_mult_normal %s" % [v, str(f.get("chain_min_mode")), str(f.get("cooldown_mult_normal"))])
 
 
 static func _stage(st: StageTheme, v: String) -> void:
