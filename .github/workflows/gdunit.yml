@@ -297,6 +297,7 @@ jobs:
           for x in $SCRIPTS; do
             i=$((i+1)); log="$out/$i.txt"
             if [ "${x#check:}" != "$x" ]; then args=(--check-only -s "${x#check:}"); else args=(-s "$x"); fi
+            if [ -n "${HH_FIXED_FPS:-}" ]; then args=(--fixed-fps "$HH_FIXED_FPS" "${args[@]}"); fi  # 결정 모드: 실제 시각과 안 맞춤 → 같은 씨앗 같은 판 (자동 조작은 60×속도)
             start=$(date +%s)
             rc=0; timeout -k 30s 40m "$GODOT_BIN" --headless --path . "${args[@]}" > "$log" 2>&1 || rc=$?
             errs=$(grep -c "SCRIPT ERROR\|Parse Error" "$log" || true)
