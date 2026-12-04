@@ -15,7 +15,7 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 			sp.wave_announce.emit(nxt, WaveTrack.kinds(waves.data)[nxt] == WaveTrack.Kind.ELITE)
 	match waves.tick(delta, sp.alive_count() + sp._warnings + (1 if sp.finale_playing() else 0), hold):
 		WaveRunner.Event.CLEARED:
-			var healed := WaveBreath.on_cleared(waves, sp.target.get("health") as Health if sp.target else null)
+			var healed := WaveBreath.on_cleared(waves, MetaRef.valid(sp.target.get("health") if is_instance_valid(sp.target) else null) as Health)
 			if healed > 0:
 				sp.wave_healed.emit(healed)
 			sp.breather.emit(true)

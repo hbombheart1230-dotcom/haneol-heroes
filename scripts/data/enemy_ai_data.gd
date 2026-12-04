@@ -149,7 +149,27 @@ extends Resource
 ## 사거리(trigger_range) = 찌르기 길이(length)인 졸병은 도착하면 영웅이 정확히 끝에 서서 조금만 밀려도 빗나갔다
 ## (test_measured_sim 탐침 2026-12-02: 걸어서 친 52번 중 35번 빗나감, 29번이 예고 바로 밖). 0 = 예전.
 @export var walkup_depth: float = 30.0
+## 내려치기 뛰어들기 (사용자 2026-12-03 안 '가'): 땅 내려치기(SLAM) 졸병은 예고 끝 slam_leap_time초 동안 겨눈 원 가장자리로 뛰어들어
+## 맞는 순간 몸이 원 가장자리(반지름 + slam_leap_gap)에 온다 — 예전엔 170px 밖 제자리에서 휘둘러 '닿기도 전에 맞는' 것처럼 보였다.
+## 숫자(피해·반지름·예고 길이)는 그대로. 영웅 지금 자리에서 slam_leap_keep px 안으로는 안 들어가 밀지 않는다. 벽·소품에 막히면 거기서 휘두름.
+@export var slam_leap: bool = true
+@export var slam_leap_time: float = 0.3
+@export var slam_leap_gap: float = 8.0
+@export var slam_leap_keep: float = 60.0
+## 한 번에 뛰는 거리 상한(px)과 속도 상한(걷기 속도 배): 먼 데서 시작한 내려치기·밀려난 뒤 순간이동처럼 보이지 않게 (검토).
+@export var slam_leap_max_px: float = 120.0
+@export var slam_leap_speed_mult: float = 3.0
 
+
+## 갇힘 풀기 (EnemyUnstick, 초충도 들쥐 2026-12-04): 영웅 쪽으로 가려는데(걷기 빠르기 절반 넘게) unstick_secs초 동안
+## 순 이동이 unstick_min_net px 안이고 영웅에게서 unstick_far px 넘게 떨어져 있으면, 영웅 둘레 등장 자리에 unstick_rise초 동안 다시 솟는다.
+## 막는 원과 벽 사이 주머니(영웅은 못 들어가는 틈)에 남아 물결이 안 끝나던 것. 0 = 끔. 우두머리·중간 우두머리·대형·공격 중은 빼고 (BossChaseDash가 따로).
+@export var unstick_secs: float = 3.0
+@export var unstick_min_net: float = 48.0
+@export var unstick_far: float = 160.0
+@export var unstick_rise: float = 0.5
+## 가려는 방향이 영웅 쪽과 이만큼(코사인) 넘게 맞아야 센다: 물러나는 궁수·둘레 옆걸음은 세지 않음.
+@export_range(-1.0, 1.0) var unstick_toward: float = 0.5
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
 static func on(gate: int, level: int) -> bool:

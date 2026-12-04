@@ -58,7 +58,7 @@ static func tick(e: Enemy, delta: float) -> void:
 	if a == null or a.state != EnemyAttack.State.WINDUP or e.health == null or e.health.is_dead():
 		s._restore()
 		return
-	var p := e.target as Node2D
+	var p := MetaRef.valid(e.target) as Node2D
 	if a.windup_left() > a.data.leap_lock:  # 따라가는 동안
 		if p and e._stun_left <= 0.0 and not e.is_frozen():  # 기절·멈춤 중엔 그림자도 멈춤 (예고 시간도 멈추니, 독립 검토 40dc9dbb)
 			var next := e.global_position.move_toward(p.global_position, a.data.leap_follow_speed * delta)

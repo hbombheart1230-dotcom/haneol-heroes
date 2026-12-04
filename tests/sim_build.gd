@@ -21,6 +21,8 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	h.name = "Health"
 	s.player.add_child(h)
 	s.player.hero = yi
+	if yi.sprite_sheet:  # 칼 닿는 시각 (게임은 PlayerView._install_contact가 붙임 — 시뮬엔 PlayerView가 없어 0.125초 대신 0.15초에 맞았다, sim_parity #6)
+		s.player.contact = SheetContact.new(yi.sprite_sheet, yi.blade_bite.clip_contact if yi.blade_bite else {})
 	s.suite.add_child(s.player)
 	SimWorld.attach_camera(s.player)  # 게임처럼 영웅을 따라가는 카메라 (화면 밖 공격 막기·등장 자리·탄 화면 끝, 시뮬 점검 2026-12-02)
 	s.player.global_position = Vector2.ZERO

@@ -262,6 +262,8 @@ func _apply(z: ZoneData, clear_shots: bool) -> void:
 	var p := _player()
 	if p:
 		p.walk_area = area
+	if main.get("breakables"):  # 깨는 물건·탕약: 새 구역 걸을 수 있는 곳 안으로 (시험판 13 초충도 2구역)
+		(MetaRef.valid(main.breakables) as BreakableField).refit()
 	if main.spawner:
 		main.spawner.zone_gen += 1  # 넘기기 전 구역의 대기 부르기는 버린다 (BossCalls)
 		main.spawner.walk_area = area
@@ -307,4 +309,4 @@ func _freeze_input(on: bool) -> void:
 
 
 func _player() -> Player:
-	return main.get("player") as Player if main else null
+	return MetaRef.valid(main.get("player") if main else null) as Player

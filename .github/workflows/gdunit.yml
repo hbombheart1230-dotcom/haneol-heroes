@@ -289,7 +289,9 @@ jobs:
         shell: bash
         env:
           SCRIPTS: ${{ needs.prepare.outputs.scripts }}
+          HH_ENV_LIST: ${{ needs.prepare.outputs.hh_env }}
         run: |
+          for kv in $HH_ENV_LIST; do export "$kv"; echo "env $kv"; done  # 덤 스크립트도 HH_ 환경을 받는다 (진짜 게임 자동 조작 tools/sim/game_autopilot.gd)
           "$GODOT_BIN" --headless --path . --import > /dev/null 2>&1 || { echo "--import 실패"; exit 1; }
           out="$RUNNER_TEMP/scripts"; mkdir -p "$out"; fail=0; i=0
           for x in $SCRIPTS; do

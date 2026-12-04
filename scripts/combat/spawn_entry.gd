@@ -59,8 +59,8 @@ static func begin_rise(e: Enemy, secs: float) -> void:
 	e.modulate = Color(0.2, 0.2, 0.25, 0.0)
 	var tw := e.create_tween().set_parallel(true)
 	tw.tween_property(e, "modulate", base, secs).set_ease(Tween.EASE_OUT)
-	var art := e.sprite as Node2D
-	if art and is_instance_valid(art):
+	var art := MetaRef.valid(e.sprite) as Node2D
+	if art:
 		var s0 := art.scale
 		art.scale = Vector2(s0.x, s0.y * 0.3)
 		tw.tween_property(art, "scale", s0, secs).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

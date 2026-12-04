@@ -1,6 +1,6 @@
 class_name SmartMoves
 extends RefCounted
-## 어려움·지옥 손잡이 셋 (EnemyTraitData SYNC·KITE·SURROUND, build/plan/hard_hell_plan.md 1장). EnemyTraits.adjust가 공격 중이 아닐 때 부른다.
+## 어려움·지옥 손잡이 (EnemyTraitData SYNC·KITE·SURROUND·LEAD_SHOT·FAN_SHOT, build/plan/hard_hell_plan.md 1장). EnemyTraits.adjust가 공격 중이 아닐 때 부른다.
 ## 수치는 그대로 — 언제 겨누고 어디로 걷는지만. 켬은 성질 데이터(min_level·hell_only)로, 붙이지 않으면 꺼짐 (기본).
 
 ## 에워싸기: 제 칸 방향에서 이만큼(도) 안이면 제 쪽에 온 것으로.
@@ -8,12 +8,18 @@ const SLOT_ARC := 25.0
 
 
 static func tick(e: Enemy, t: EnemyTraitData) -> void:
-	var p := e.target as Player
+	var p := MetaRef.valid(e.target) as Player
 	if e.attack == null or p == null or not is_instance_valid(p) or p.is_dead():
 		return
 	match t.kind:
 		EnemyTraitData.Kind.KITE:
 			e.attack.kite_extra = t.kite if e.attack.is_shoot() else 0.0
+		EnemyTraitData.Kind.LEAD_SHOT:  # 가(바닥 예고 없음)에서도 켬: 사격 예고 줄은 가에서도 보인다 (keep_shoot, 검토 12-03)
+			e.attack.shot_lead_k = t.shot_lead_k
+			e.attack.shot_lead_max = t.shot_lead_max
+		EnemyTraitData.Kind.FAN_SHOT:
+			e.attack.fan_count = t.fan_count
+			e.attack.fan_deg = t.fan_deg
 		EnemyTraitData.Kind.SYNC:
 			var a := e.attack
 			if e.formation or not can_sync(a, e.global_position.distance_to(p.global_position)):
@@ -28,6 +34,30 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 					if e.attack.begin_windup(e.global_position, p):
 						EnemyActions.on_windup(e)  # 예고 소리 (tick 밖에서 시작)
 					return
+
+
+## 앞질러 쏘기 자리 보정: 영웅 속도 × (예고 + 날아갈 시간) × k, 최대 max_px. speed 0이면 날아갈 시간은 0.
+static func shot_lead(vel: Vector2, windup: float, dist: float, speed: float, k: float, max_px: float) -> Vector2:
+	var fly := dist / speed if speed > 0.0 else 0.0
+	return (vel * (windup + fly) * k).limit_length(max_px)
+
+
+## 사격 방향들: 부채 화살이 켜졌고 이어 쏘기 마지막 발(뒤에 사격이 없음 — 성질이 사격 아닌 꼬리를 달아도)이면 aim에서 ±deg로 count발, 아니면 aim 하나.
+static func shot_dirs(a: EnemyAttack) -> Array[Vector2]:
+	var out: Array[Vector2] = [a.aim_dir]
+	if a.data and a.data.shot_count > 1 and a.is_shoot():  # 데이터로 정한 여러 발 (우두머리): 이어 쏘기여도 늘 부채
+		out.clear()
+		var half := a.data.shot_spread * (a.data.shot_count - 1) * 0.5
+		for i in a.data.shot_count:
+			out.append(a.aim_dir.rotated(deg_to_rad(lerpf(-half, half, float(i) / float(a.data.shot_count - 1)))))
+		return out
+	var nxt := a.data.follow_up if a.data else null
+	if a.fan_count <= 1 or not a.is_shoot() or (nxt != null and nxt.kind == EnemyAttackData.Kind.SHOOT):
+		return out
+	out.clear()
+	for i in a.fan_count:
+		out.append(a.aim_dir.rotated(deg_to_rad(lerpf(-a.fan_deg, a.fan_deg, float(i) / float(a.fan_count - 1)))))
+	return out
 
 
 ## 맞춰 덤비기를 걸 수 있는지: 쉬는 중이 아님, 사거리 안, 동시 예고 상한 아래 (읽힘 지킴이).

@@ -26,7 +26,7 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		dir = e.brain.steer(dir, to_target.length())
 		speed_k = e.brain.speed_k
 		if e.brain.sweep_left <= 0.0 and Enemy.AI.stand_off_band > 0.0:
-			var stop: float = e.body_radius * e.size_mult + ((e.target as Player).body_radius if e.target is Player else 22.0) \
+			var stop: float = e.body_radius * e.size_mult + ((MetaRef.valid(e.target) as Player).body_radius if MetaRef.valid(e.target) is Player else 22.0) \
 				+ Enemy.AI.stand_off_margin + (e.data.reach_px if e.data else 0.0)
 			stop = maxf(stop, BossHush.keep_dist(e))  # 우두머리 큰 한 방 동안 멈춘 적: 닿지 않는 거리에서 기다림
 			dir = EnemyBrain.stand_off(dir, to_target.normalized(), to_target.length(), stop, Enemy.AI.stand_off_band)
@@ -49,9 +49,42 @@ static func busy(e: Enemy) -> Vector2:
 	if e.brain == null:
 		return Vector2.ZERO
 	var a := e.attack
+	if a and a.state == EnemyAttack.State.WINDUP and a.slam_leap and a.windup_left() <= Enemy.AI.slam_leap_time:
+		return slam_leap(e, a)
 	if a and a.state == EnemyAttack.State.WINDUP and a.walkup_px > 0.0:  # 접근 중 공격 준비: 예고 동안 도착 자리로 걷는다
 		return a.aim_dir * a.walkup_px / maxf(a.data.windup, 0.1)
 	return e.brain.busy_dir(e.attack, dir_to_target(e)) * e.move_speed * e.speed_scale()
+
+
+## 내려치기 뛰어들기 (EnemyAIData.slam_leap): 남은 예고 동안 겨눈 원 가장자리(반지름 + gap)에 닿을 속도. 이미 그 안이면 서 있음.
+## 영웅 지금 자리에서 slam_leap_keep 안으로는 안 들어간다 (영웅을 밀지 않게). 막히면 move_and_slide가 거기 세운다.
+const LEAP_FROM := &"slam_leap_from"
+
+
+static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:
+	var ai := Enemy.AI
+	var to := a.target_point - e.global_position
+	var d := to.length()
+	var step := d - (a.data.radius + ai.slam_leap_gap)
+	if d < 1.0 or step <= 0.0:
+		return Vector2.ZERO
+	var dir := to / d
+	var from: Array = e.get_meta(LEAP_FROM, [])
+	if from.size() != 2 or from[1] != a.target_point:  # 이번 예고의 뛰기 시작 자리 (예고마다 겨눈 자리가 새로)
+		from = [e.global_position, a.target_point]
+		e.set_meta(LEAP_FROM, from)
+	step = minf(step, maxf(ai.slam_leap_max_px - (from[0] as Vector2).distance_to(e.global_position), 0.0))  # 한 번 뛰기 합이 이만큼 (먼 내려치기는 거기서 휘두름)
+	var p := MetaRef.valid(e.target) as Node2D
+	if p:  # 뛰는 줄 위·곁의 영웅에게 keep 안으로 들어가지 않는다 (가운데 서 있어도 뚫고 지나가지 않게, 검토)
+		var rel := p.global_position - e.global_position
+		var along := rel.dot(dir)
+		var side := absf(rel.cross(dir))
+		if along > 0.0 and side < ai.slam_leap_keep:
+			step = minf(step, maxf(along - sqrt(ai.slam_leap_keep * ai.slam_leap_keep - side * side), 0.0))
+	if step <= 0.0:
+		return Vector2.ZERO
+	var speed := minf(step / maxf(a.windup_left(), 1.0 / 60.0), e.move_speed * ai.slam_leap_speed_mult)  # 밀려났다 돌아와도 한 틀에 날아오지 않게 (못 닿으면 그 자리에서 휘두름)
+	return dir * speed
 
 
 static func dir_to_target(e: Enemy) -> Vector2:

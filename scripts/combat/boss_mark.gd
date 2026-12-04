@@ -55,9 +55,9 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		var m := BossMark.new()
 		m.data = d
 		m.source = e
-		m.damage = a.damage_for(e.target as Player)  # 큰 한 방 (BigHit)
+		m.damage = a.damage_for(MetaRef.valid(e.target) as Player)  # 큰 한 방 (BigHit)
 		m.big = a.is_big_hit()
-		m.player = e.target as Player
+		m.player = MetaRef.valid(e.target) as Player
 		m.dir = aim if along else aim.orthogonal()
 		m.length = blen
 		m._seed = p.x * 0.013 + p.y * 0.007
@@ -66,7 +66,7 @@ static func spawn(e: Enemy) -> Array[BossMark]:
 		m.global_position = p
 		m._was_inside = m.player != null and m.contains(m.player.global_position)
 		out.append(m)
-	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, e.target as Player, parent as EnemySpawner):
+	if d.place == BossMarkData.Place.FLANKS and not leaves_way(a, out, MetaRef.valid(e.target) as Player, parent as EnemySpawner):
 		for m in out:  # 벽·가장자리·바위 때문에 빠질 길이 하나도 없으면 띠를 깔지 않는다 (줄 공격만, Codex 9bacc8ea)
 			m.struck = true
 			m.queue_free()
@@ -214,6 +214,8 @@ func _strike() -> void:
 		Feedback.vfx_burst(data.vfx, global_position, dir)
 	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
 		CritterSwat.swat(source, contains)
+	if data.patch and get_parent():  # 떨어진 자리 장판 (초충도 침 덩이). 주인 = 이 표시 (우두머리 장판 상한 cap을 서로 빼앗지 않게)
+		GroundPatch.lay(get_parent(), data.patch, global_position, player, self)
 	if _evaded or player == null or not is_instance_valid(player) or player.is_dead():
 		return
 	if not contains(player.global_position):

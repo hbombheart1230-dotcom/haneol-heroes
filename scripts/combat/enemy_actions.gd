@@ -25,9 +25,9 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if BossMark.marks_for(e):  # 함께 터질 표시 (화약 단지·불배·화살 비·빠질 길 막기): 이 공격이 칠 때 같이
 		BossMark.fire(e)
 	if d.patch and e.get_parent():
-		GroundPatch.lay(e.get_parent(), d.patch, BossBinds.patch_point(e, d), e.target as Player, e)  # 초충도 늪은 입 앞
-	if r == EnemyAttack.Result.HIT and e.target is Player:
-		control(e, d, e.target as Player)
+		GroundPatch.lay(e.get_parent(), d.patch, BossBinds.patch_point(e, d), MetaRef.valid(e.target) as Player, e)  # 초충도 늪은 입 앞
+	if r == EnemyAttack.Result.HIT and MetaRef.valid(e.target) is Player:
+		control(e, d, MetaRef.valid(e.target) as Player)
 
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
@@ -115,13 +115,14 @@ static func charge_stop(e: Enemy, end: Vector2) -> Vector2:
 static func fire_arrow(e: Enemy) -> void:
 	var d := e.attack.data
 	var tip := EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
-	var a := EnemyArrow.new()
-	a.direction = e.attack.aim_dir
-	a.setup(e.target as Player, tip, d)
-	a.shooter = e
-	a.volley_key = VolleyBeat.key_for(e)
-	a.visual_scale = e.data.shot_scale if e.data else 1.0
-	e.get_parent().add_child(a)
+	for dir in SmartMoves.shot_dirs(e.attack):  # 부채 화살이면 마지막 발이 여러 발 (예고 줄도 같은 방향들)
+		var a := EnemyArrow.new()
+		a.direction = dir
+		a.setup(MetaRef.valid(e.target) as Player, tip, d)
+		a.shooter = e
+		a.volley_key = VolleyBeat.key_for(e)
+		a.visual_scale = e.data.shot_scale if e.data else 1.0
+		e.get_parent().add_child(a)
 	if d.fire_vfx:
 		Feedback.vfx_burst(d.fire_vfx, tip, e.attack.aim_dir)
 	if d.smoke_vfx:  # 흰 화약 연기 (일제 사격이면 횡대 앞 연기 줄)

@@ -15,6 +15,8 @@
 
 [ext_resource type="Resource" path="res://data/enemies/gyeongbok_palisade.tres" id="path_wall"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
@@ -273,10 +275,84 @@ recovery = 1.0
 bypass_cap = true
 level_up = SubResource("Wall_level")
 
+[sub_resource type="Resource" id="Kite_level"]
+script = ExtResource("lvl")
+repeat_by_level = PackedInt32Array(0, 1, 1)
+repeat_gap = 0.35
+
+[sub_resource type="Resource" id="Ju_kite_shot"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack2"
+trigger_range = 250.0
+windup = 0.9
+damage = 12
+cooldown = 2.2
+recovery = 0.9
+bypass_cap = true
+projectile_speed = 700.0
+projectile_range = 640.0
+projectile_radius = 14.0
+kite_while_aiming = 2.2
+kite_after_shot = 1.4
+level_up = SubResource("Kite_level")
+
+[sub_resource type="Resource" id="Ju_kite_hook"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack2"
+trigger_range = 540.0
+windup = 0.9
+length = 540.0
+width = 70.0
+damage = 12
+cooldown = 2.2
+recovery = 1.0
+bypass_cap = true
+pull_distance = 240.0
+pull_time = 0.3
+
+[sub_resource type="Resource" id="Ju_kite_shot2"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack2"
+trigger_range = 250.0
+windup = 0.8
+damage = 12
+cooldown = 2.2
+recovery = 0.6
+bypass_cap = true
+projectile_speed = 700.0
+projectile_range = 640.0
+projectile_radius = 14.0
+kite_while_aiming = 2.2
+kite_after_shot = 1.4
+follow_up = SubResource("Ju_kite_hook")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Ju_kite_hell"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack2"
+trigger_range = 250.0
+windup = 0.9
+damage = 12
+cooldown = 2.2
+recovery = 0.6
+bypass_cap = true
+projectile_speed = 700.0
+projectile_range = 640.0
+projectile_radius = 14.0
+kite_while_aiming = 2.2
+kite_after_shot = 1.4
+chain_repeat = true
+follow_up = SubResource("Ju_kite_shot2")
+follow_gap = 0.35
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge_combo"), SubResource("Ju_slam"), SubResource("Ju_ring2"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo"), SubResource("Ju_lunge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_charge_combo"), SubResource("Ju_slam"), SubResource("Ju_ring2"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo"), SubResource("Ju_lunge"), SubResource("Ju_kite_shot")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_archer")])
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -286,7 +362,7 @@ stagger_gauge_mult = 1.5
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_there_back"), SubResource("Ju_ring2"), SubResource("Ju_slam"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo"), SubResource("Ju_lunge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_there_back"), SubResource("Ju_ring2"), SubResource("Ju_slam"), SubResource("Ju_far_back"), SubResource("Ju_hook_combo"), SubResource("Ju_lunge"), SubResource("Ju_kite_shot")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_archer")])
 invuln_time = 1.8
@@ -312,7 +388,7 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.15
-patterns = Array[ExtResource("2_attack")]([SubResource("Ju_hell_ring"), SubResource("Ju_there_back"), SubResource("Ju_far_single"), SubResource("Ju_hook")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Ju_hell_ring"), SubResource("Ju_there_back"), SubResource("Ju_far_single"), SubResource("Ju_hook"), SubResource("Ju_kite_hell")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -342,6 +418,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot")])
 voice = ExtResource("vo_voice")
 id = &"jurchen_chieftain"
 display_name = "여진 망령 추장"

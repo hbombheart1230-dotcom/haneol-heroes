@@ -61,6 +61,8 @@ func test_shared_follow_up_stays_one_copy() -> void:
 	for l in lists:
 		for a in l:
 			var x: EnemyAttackData = a
+			if x.follow_up and x.chain_repeat and x.level_up and not x.level_up.repeat_by_level.is_empty():
+				continue  # 지옥 '한 번 더'(repeat_by_level)가 새로 이은 것은 원본에 없다 (한산 일제 사격, test_boss_ranged가 본다)
 			if x.follow_up:
 				var key := x.follow_up.resource_path if x.follow_up.resource_path != "" else str(x.follow_up.get_instance_id())
 				seen[key] = true

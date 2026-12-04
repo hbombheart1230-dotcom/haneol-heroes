@@ -48,6 +48,7 @@ var attack: EnemyAttack
 ## 넉백 속도 (매 프레임 감쇠).
 var knockback: Vector2 = Vector2.ZERO
 var launch := EnemyLaunch.new()  # 큰 기술의 크게 날리기 (정해진 곡선)
+var unstick := EnemyUnstick.new()  # 영웅이 못 닿는 주머니·구석에 갇히면 영웅 가까이 다시 솟음
 var _stun_left: float = 0.0
 ## 장애물 돌아가기: 남은 시간, 부딪힌 면의 법선, 정면일 때 도는 쪽 (적마다 고정).
 var _detour_left: float = 0.0
@@ -167,11 +168,11 @@ func _ready() -> void:
 
 ## 근접 똑똑하게 (EnemyAIData ㉮㉯㉰): 난이도·남은 쿨다운·영웅 속도를 두뇌·공격에 알린다.
 func _melee_context() -> void:
-	var p := target as Player
+	var p := MetaRef.valid(target) as Player
 	if brain:
 		brain.level = difficulty_level
 		brain.ready_in = attack.cooldown_left() if attack else 0.0
-		brain.hero_vel = p.velocity if p and is_instance_valid(p) else Vector2.ZERO
+		brain.hero_vel = p.velocity if p else Vector2.ZERO
 	if attack:
 		attack.tell_level = difficulty_mode
 		var light := plain_melee() and (data == null or data.max_hp <= AI.lead_aim_max_hp)  # 가벼운 근접 잡몹 (앞질러 조준·접근 중 공격 준비 대상)
@@ -179,6 +180,8 @@ func _melee_context() -> void:
 		var on := EnemyAIData.on(AI.lead_aim_level, difficulty_level) and light and not (ts.no_lead_aim and ts.no_floor(difficulty_mode))  # ① 가에선 앞질러 겨누지 않음
 		attack.lead_k = AI.lead_aim_k if on else 0.0
 		attack.walkup_slam = AI.walkup_slam
+		attack.slam_leap = AI.slam_leap and attack.data.kind == EnemyAttackData.Kind.SLAM and plain_melee() \
+			and not (data and (data.is_elite or data.is_boss))  # 내려치기 졸병: 예고 끝에 원 가장자리로 뛰어듦 (EnemySteer.slam_leap)
 		attack.walkup_bonus = AI.walkup_bonus if EnemyAIData.on(AI.walkup_level, difficulty_level) and light else 0.0
 		attack.lead_max = AI.lead_aim_max
 		attack.lead_min_windup = AI.lead_aim_min_windup
@@ -261,7 +264,7 @@ func _physics_process(delta: float) -> void:
 	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
-		var r := attack.tick(delta, global_position, target as Player)
+		var r := attack.tick(delta, global_position, MetaRef.valid(target) as Player)
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark)
 		if r != EnemyAttack.Result.NONE:
@@ -281,11 +284,13 @@ func _physics_process(delta: float) -> void:
 		_update_damage_mult()
 	if not busy:
 		chase = EnemyTraits.adjust(self, chase)  # 난이도가 켠 성질 (흩어짐·방패막이), 없으면 그대로
+	var want := chase  # 장애물 따라 돌기 전 가려던 쪽 (EnemyUnstick: 돌린 뒤는 옆걸음이라 '다가가려 함'으로 안 보인다, 검토)
 	if _detour_left > 0.0:
 		_detour_left -= delta
 		chase = Obstacles.steer_around(chase, _detour_normal, _detour_side)
 	if (reaction and reaction.is_staggered()) or launch.active():
 		chase = Vector2.ZERO  # 잡몹 경직·날아가는 중: 밀림만 (공격 예고는 그대로 흘러 공격권을 붙잡지 않는다)
+		want = Vector2.ZERO
 	velocity = chase + knockback + launch.tick(delta)
 	if sprite:
 		EnemySprite.tick(self, busy)
@@ -293,6 +298,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	WalkArea.keep_enemy(self)  # 밀려나도 걸을 수 있는 곳 안
 	EnemySteer.note_obstacle(self)
+	unstick.tick(self, delta, want)
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta, 0.0)
 		queue_redraw()

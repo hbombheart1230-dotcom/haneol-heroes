@@ -31,7 +31,7 @@ static func gate(e: Enemy, data: BossHushData = DATA) -> bool:
 static func keep_dist(e: Enemy, data: BossHushData = DATA) -> float:
 	if data == null or data.keep_off <= 0.0 or not e.has_meta(HUSHED) or not holds(e, data):
 		return 0.0
-	var d := _sensor_r(e.target as Player) + _body_r(e) + data.keep_off
+	var d := _sensor_r(MetaRef.valid(e.target) as Player) + _body_r(e) + data.keep_off
 	if e.attack and e.attack.data:
 		d = minf(d, e.attack.data.trigger_range - data.keep_inside)
 	return d
@@ -133,7 +133,7 @@ static func _seen(sp: EnemySpawner, e: Enemy, margin: float) -> bool:
 	var half := sp.view_half()
 	if half == Vector2.INF or half == Vector2.ZERO:
 		return true
-	var c: Vector2 = (sp.target as Node2D).global_position
+	var c: Vector2 = (MetaRef.valid(sp.target) as Node2D).global_position
 	for p: Vector2 in [e.global_position, e.attack.target_point]:
 		var off := (p - c).abs()
 		if off.x <= half.x + margin and off.y <= half.y + margin:

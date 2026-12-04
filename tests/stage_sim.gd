@@ -43,10 +43,20 @@ var dash_attack := false
 ## 내닫기만 마구 쓰는 봇 (dash_attack과 함께): 가득 찰 때를 기다리지 않고 하나라도 있으면 내닫는다 (걷는 틈이 거의 없음).
 var dash_spam := false
 var dash_attack_range := Vector2(130.0, 320.0)
+## 전장 주인 말고 이 영웅으로 (영웅 id, 빈 칸 = 주인). setup_stage 전에 정한다.
+var hero_pick := ""
 
 
-static func hero_of(st: StageTheme) -> String:
-	return "res://data/heroes/%s.tres" % HEROES.get(st.hero_hint, HEROES["순신"])[0]
+static func hero_of(st: StageTheme, pick: String = "") -> String:
+	return "res://data/heroes/%s.tres" % hero_entry(st, pick)[0]
+
+
+## [영웅 id, 붙는 거리, 탭 거리]. pick(영웅 id)이 있으면 그 영웅 (다른 전장 원정 견주기, build/plan/sim_parity_12-03.md), 없으면 전장 주인.
+static func hero_entry(st: StageTheme, pick: String = "") -> Array:
+	for v: Array in HEROES.values():
+		if v[0] == pick:
+			return v
+	return HEROES.get(st.hero_hint, HEROES["순신"])
 
 
 ## 전장의 지도 차례 (RunPick.step_of, 영웅 넷의 캠페인에서).
@@ -60,8 +70,8 @@ static func map_step_of(st: StageTheme) -> int:
 ## 물리 프레임 하나를 기다린 뒤 판을 꾸린다 (await 필요). 이어서 run_waves를 await 없이 부른다.
 func setup_stage(st: StageTheme, s: int) -> void:
 	stage = st
-	var h: Array = HEROES.get(st.hero_hint, HEROES["순신"])
-	use_hero(hero_of(st), h[1], h[2])
+	var h: Array = hero_entry(st, hero_pick)
+	use_hero(hero_of(st, hero_pick), h[1], h[2])
 	map_step = map_step_of(st)  # 게임 StageApply와 같은 지도 차례 (똑똑함 덤)
 	var hd: HeroData = hero_override if hero_override else load(hero_path) as HeroData
 	expedition = expedition or is_away(hd, st.id)  # 원정 덤 (보통 똑똑함 +1, SmartsLadder) — 시뮬 맞추기 #5
@@ -89,8 +99,6 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		hazards.obstacles = obstacles
 		hazards.level = level  # 지옥 장치 박자 (게임 StageApply._wire_hazards의 hz.level, 시뮬 점검 2026-12-02: 전엔 늘 0)
 		hazards.setup(st.hazards)
-	if use_zones:
-		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset)
 	jar_healed = 0
 	if use_jars and st.breakable:
 		jars = BreakableField.new()
@@ -102,6 +110,8 @@ func setup_stage(st: StageTheme, s: int) -> void:
 		jars.potion_taken.connect(func(_p: Vector2, healed: int) -> void: jar_healed += healed)
 		var rect := Arena.new().rect if not st.background_rect.has_area() else st.background_rect
 		jars.setup(st.breakable, rect.grow(-maxf(st.prop_inset, 160.0)), st.seed)  # 게임: arena.rect.grow(-max(prop_inset, 160))
+	if use_zones:
+		zone_hop = SimZoneHop.attach(self, st)  # 장치·막는 것도 첫 구역 것으로 (게임 ZoneHop._reset, 물건은 그 앞에 무대 걸을 곳으로 놓고 첫 구역에서 refit — 게임 순서)
 	if grow:
 		growth = RunGrowth.new()
 		growth.begin(player, caster, atk, spawner, s, func() -> float: return _t)
@@ -176,6 +186,7 @@ func run_waves(limit: float = LIMIT) -> Dictionary:
 			_approach(near)
 			_dash_attack(near)
 		var charging := charge.tick(self, list, miss_rate > 0.0, DT, hz or _standing_danger())  # 4번 기 모으기 (SimCharge, 기본 켬 — HH_CHARGE_AI=0이면 끔)
+		dash_frame = player.is_dashing()  # 마지막 내닫기 틀도 접촉 무적 (게임 player.gd와 같게)
 		player._physics_process(DT)
 		caster.tick(DT, _t)
 		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다

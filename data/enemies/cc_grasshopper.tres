@@ -6,6 +6,9 @@
 [ext_resource type="Resource" path="res://data/enemies/behaviour/cc_hop.tres" id="beh"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_punish_charge_normal.tres" id="g_growth_punish_charge_normal"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_dash_end_shot.tres" id="g_growth_dash_end_shot"]
+[ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
 
 [sub_resource type="Resource" id="Attack_shoot"]
 script = ExtResource("2_attack")
@@ -21,7 +24,7 @@ projectile_radius = 14.0
 
 [resource]
 script = ExtResource("1_enemy")
-traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge_normal")])
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge_normal"), ExtResource("g_lead_shot"), ExtResource("g_growth_dash_end_shot"), ExtResource("g_hard_kite")])
 id = &"cc_grasshopper"
 display_name = "방아깨비 궁수"
 stagger_time = 0.3

@@ -13,7 +13,7 @@ static func wall_slam(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 		return
 	var from := p.global_position
 	var want := d.push_distance
-	p.get_tree().create_timer(d.pull_time + 0.05, false).timeout.connect(func() -> void:
+	TickDelay.after(p, d.pull_time + 0.05, func() -> void:  # 물리 틱으로 (SceneTree 타이머는 시뮬에서 안 돎, sim_parity #5)
 		if not is_instance_valid(p) or p.is_dead():
 			return
 		if p.global_position.distance_to(from) < want * 0.6:  # 벽에 막혀 덜 밀림
@@ -81,6 +81,6 @@ static func raise_walls(e: Enemy, d: EnemyAttackData) -> void:
 static func patch_point(e: Enemy, d: EnemyAttackData) -> Vector2:
 	if not d.patch_at_mouth:
 		return e.attack.target_point
-	var p := e.target as Node2D
+	var p := MetaRef.valid(e.target) as Node2D
 	var dir := (p.global_position - e.global_position).normalized() if p else Vector2.DOWN
 	return e.global_position + dir * (e.body_radius * e.size_mult + 50.0)

@@ -1,0 +1,68 @@
+extends GdUnitTestSuite
+## 싸움 코드에 SceneTree 타이머·실제 벽시계를 새로 쓰면 잡는다 (메인 채택 규칙, build/plan/sim_parity_12-03.md 4절).
+## 시뮬은 판 시각을 손으로 굴려 SceneTree 타이머가 판 동안 안 돌고, 실제 시각은 판 시각과 다르게 흐른다 — 같은 일이 세 번 났다
+## (중간 우두머리 늦은 솟아오름, 순신 겹물결, 만주 벽꽝 묶음) + 짝패 시계. 대신 쓸 것: TickDelay.after (몇 초 뒤 한 번),
+## EnemyAttack.now_sec() / GameTime (시계), 틱으로 센 시간.
+## 그림·소리·UI(scripts/fx·scripts/ui)는 판 결과에 안 닿아 그대로 둔다. 그 밖은 아래 목록만 (까닭 적음).
+
+const PATTERNS := ["create_timer(", "Time.get_ticks"]
+const FREE_DIRS := ["res://scripts/fx/", "res://scripts/ui/"]
+## 판 결과에 안 닿거나, 시계 자체이거나, 알고 두는 것 (sim_parity_gaps_12-03 표 번호).
+const ALLOWED := {
+	"res://scripts/combat/boss_calls.gd": "대형 부르기 다시 시도 (#9, 드묾 — 알고 둠)",
+	"res://scripts/combat/boss_staging.gd": "처치 연출 끝 (연출, 시뮬은 판이 끝남)",
+	"res://scripts/combat/enemy_art.gd": "그림 흔들림",
+	"res://scripts/combat/enemy_sprite.gd": "그림",
+	"res://scripts/combat/enemy_status_art.gd": "그림",
+	"res://scripts/combat/enemy_attack.gd": "시계 자체 (clock이 비면 실제 시각)",
+	"res://scripts/data/voice_data.gd": "소리",
+	"res://scripts/game/frame_log.gd": "기록",
+	"res://scripts/game/game_time.gd": "시계 자체 (clock이 비면 실제 시각)",
+	"res://scripts/input/touch_controller.gd": "입력 (사람 손가락 시각)",
+	"res://scripts/player/dash_style_runner.gd": "시계 자체 (clock이 비면 실제 시각)",
+	"res://scripts/skills/charge_view.gd": "그림",
+	"res://scripts/skills/finisher_bite.gd": "마무리 멈춤 풀기 (시뮬은 멈춤 끔)",
+	"res://scripts/skills/skill_caster.gd": "기술 제스처 시각 (#10, 자동 조작은 '실제 × K'로 바꿈)",
+	"res://scripts/skills/skill_hit_stop.gd": "멈춤 풀기 (시뮬은 멈춤 끔)",
+}
+
+
+func test_fight_code_has_no_new_wall_clock() -> void:
+	var bad: Array = []
+	for path in _scripts("res://scripts/"):
+		if ALLOWED.has(path) or FREE_DIRS.any(func(d: String) -> bool: return path.begins_with(d)):
+			continue
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			var code := line.split("#", true, 1)[0]
+			for p in PATTERNS:
+				if code.contains(p):
+					bad.append("%s: %s" % [path, line.strip_edges()])
+	assert_array(bad).override_failure_message("싸움 코드에 SceneTree 타이머·실제 시각 — TickDelay.after / EnemyAttack.now_sec()를 쓰거나, 판 결과에 안 닿으면 ALLOWED에 까닭과 함께:\n%s" % "\n".join(bad)).is_empty()
+
+
+## 목록이 낡지 않게: 목록에 있는데 더는 안 쓰는 파일은 빼라고 알린다.
+func test_allowed_list_is_current() -> void:
+	var stale: Array = []
+	for path: String in ALLOWED:
+		var src := FileAccess.get_file_as_string(path)
+		var used := false
+		for line in src.split("\n"):
+			var code := line.split("#", true, 1)[0]
+			for p in PATTERNS:
+				used = used or code.contains(p)
+		if not used:
+			stale.append(path)
+	assert_array(stale).override_failure_message("더는 안 쓰니 ALLOWED에서 빼기: %s" % str(stale)).is_empty()
+
+
+func _scripts(dir: String) -> Array:
+	var out: Array = []
+	var d := DirAccess.open(dir)
+	if d == null:
+		return out
+	for f in d.get_files():
+		if f.ends_with(".gd"):
+			out.append(dir + f)
+	for sub in d.get_directories():
+		out.append_array(_scripts(dir + sub + "/"))
+	return out

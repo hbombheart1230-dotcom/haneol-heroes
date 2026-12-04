@@ -74,9 +74,50 @@ func _place() -> void:
 	var avoid := jars.duplicate()
 	if player:
 		avoid.append(player.global_position)
-	var blocked := func(p: Vector2) -> bool: return obstacles != null and obstacles.blocks(p, data.radius)
-	jars.append(pick_spot(rng, area, avoid, data.min_gap, data.clear_radius, blocked))
+	var poly := walk_poly()
+	var blocked := func(p: Vector2) -> bool:
+		return (obstacles != null and obstacles.blocks(p, data.radius)) or (poly.size() >= 3 and not WalkArea.contains(poly, p))
+	jars.append(walkable(pick_spot(rng, area, avoid, data.min_gap, data.clear_radius, blocked)))
 	_version += 1
+
+
+## 지금 걸을 수 있는 곳 (영웅의 walk_area — 구역을 넘으면 그 구역 것, 비면 영역 사각만).
+func walk_poly() -> PackedVector2Array:
+	return player.walk_area if player else PackedVector2Array()
+
+
+## 걸을 수 있는 곳 안으로 당긴 자리 (물건·탕약이 못 가는 곳에 생기지 않게 — 시험판 13 초충도 2구역 꽃밭 아래 탕약):
+## 다각형 안으로, 막는 것(Obstacles 원) 안이면 원 밖으로 밀고 다시 다각형 안으로.
+func walkable(p: Vector2) -> Vector2:
+	var poly := walk_poly()
+	var q := WalkArea.clamp_point(poly, p) if poly.size() >= 3 else p
+	if obstacles:
+		for c in obstacles.circles:
+			var o := Vector2(c.x, c.y)
+			if q.distance_to(o) < c.z:
+				q = o + ((q - o).normalized() if q.distance_to(o) > 0.5 else Vector2.DOWN) * (c.z + 1.0)
+				if poly.size() >= 3:
+					q = WalkArea.clamp_point(poly, q)
+	return q
+
+
+## 구역을 넘은 뒤 (ZoneHop._apply, 막는 것을 새로 세운 뒤): 새 구역의 걸을 수 없는 곳·막는 것 안에 남은 물건은 다시 놓고, 바닥 탕약은 안으로 당긴다.
+func refit() -> void:
+	if data == null:
+		return
+	var poly := walk_poly()
+	if poly.size() < 3:
+		return
+	var n := 0
+	for i in range(jars.size() - 1, -1, -1):
+		if not WalkArea.contains(poly, jars[i]) or (obstacles != null and obstacles.blocks(jars[i], data.radius)):
+			jars.remove_at(i)
+			n += 1
+	for i in n:
+		_place()
+	for pt in potions:
+		pt.pos = walkable(pt.pos)
+	_version += 1  # 한가한 틀: 다시 그리기는 판 번호로 (queue_redraw 대신)
 
 
 func _physics_process(delta: float) -> void:
@@ -126,9 +167,10 @@ func break_at(i: int) -> void:
 	respawns.append(data.respawn_time)
 	var dropped := rng.randf() < data.drop_chance
 	if dropped:
-		potions.append({"pos": p, "age": 0.0})
+		var at := walkable(p)  # 탕약은 걸을 수 있는 곳에 (물건이 가장자리 밖에 걸쳐 있어도)
+		potions.append({"pos": at, "age": 0.0})
 		if reward_fx:
-			reward_fx.land(p, POTION_COLOR)
+			reward_fx.land(at, POTION_COLOR)
 	if fx:
 		fx.add_ring(p, data.radius * 2.0, 0.3, Ink.INK)
 		fx.add_spark(p, Ink.PAPER)

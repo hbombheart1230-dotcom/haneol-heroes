@@ -16,8 +16,8 @@ static func tick(e: Enemy) -> void:
 			var o := n as Enemy
 			if o and o != e and not o.health.is_dead() and o.global_position.distance_to(e.global_position) <= a.radius:
 				o.boost(a.ally_speed_mult, HOLD)
-	if a.field_slow_mult < 1.0 and e.target is Player:
-		var p := e.target as Player
+	if a.field_slow_mult < 1.0 and MetaRef.valid(e.target) is Player:
+		var p := MetaRef.valid(e.target) as Player
 		if not p.is_dashing() and p.global_position.distance_to(e.global_position) <= a.radius:
 			p.slow_for(HOLD, a.field_slow_mult)
 

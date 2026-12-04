@@ -76,7 +76,7 @@ func tick(delta: float) -> int:
 ## 마지막 박자: 둘레 잡몹이 함께 덤빈다. 덤빈 몹 수.
 func strike() -> int:
 	broken = false  # 북이 다시 끝까지 쳤다: 다음부터 박자 정예는 다시 박자를 기다린다
-	var p := drummer.target as Player
+	var p := MetaRef.valid(drummer.target) as Player
 	if p == null or p.is_dead():
 		return 0
 	var n := 0
