@@ -43,6 +43,7 @@ static func stage(m, st: StageTheme) -> void:
 		m.spawner.unlock_times = st.unlock_times
 	if m.spawner:
 		m.spawner.stage_traits = st.grunt_traits  # 전장 성질 (빈 목록이면 지금 그대로)
+		m.spawner.skins = st.enemy_skins
 	if m.spawner and st.elite:
 		m.spawner.elite_data = BossHpScale.for_hero(st.elite, _hero(m))  # 중간 보스면 영웅 배율
 	if m.spawner and st.boss:

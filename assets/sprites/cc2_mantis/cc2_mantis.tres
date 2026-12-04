@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="SpriteSheetSet" format=3]
 
 [ext_resource type="Script" path="res://scripts/art/sprite_sheet_set.gd" id="1_set"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cc_frog/idle.png" id="t0"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cc_frog/run.png" id="t1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cc_frog/attack.png" id="t2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cc_frog/hit.png" id="t3"]
-[ext_resource type="Texture2D" path="res://assets/sprites/cc_frog/attack2.png" id="t4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cc2_mantis/idle.png" id="t0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cc2_mantis/run.png" id="t1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cc2_mantis/attack.png" id="t2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cc2_mantis/hit.png" id="t3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/cc2_mantis/attack2.png" id="t4"]
 
 [resource]
 script = ExtResource("1_set")
@@ -16,3 +16,5 @@ textures = Array[Texture2D]([ExtResource("t0"), ExtResource("t1"), ExtResource("
 frame_counts = PackedInt32Array(4, 6, 6, 3, 6)
 fps = PackedFloat32Array(6.0, 10.0, 10.0, 12.0, 10.0)
 loops = Array[bool]([true, true, false, false, false])
+strike_frames = PackedInt32Array(-1, -1, -1, -1, -1)
+tips = Array[PackedVector2Array]([PackedVector2Array(), PackedVector2Array(), PackedVector2Array(45.6, 7.7, -21.6, 12.2, 46.6, -16.7, 20.1, -12.7, 36.3, 13.9, 45.6, 7.7, 56.2, 45.3, -37.6, -2.2, 40.4, 1.9, -32.6, -18.8, 42.9, 46.9, 56.2, 45.3, -18.4, -4.3, -31.8, -8.7, 20.9, 54.3, -54.0, -44.1, -32.0, 47.8, -18.4, -4.3, -15.9, -9.2, -13.3, -25.1, -64.2, 50.8, -33.4, -69.9, -52.8, -0.6, -15.9, -9.2, -34.6, -14.1, 20.6, -25.2, -45.6, 7.9, 7.9, -76.3, -28.3, -23.8, -34.6, -14.1, 11.9, -11.6, 30.8, -14.8, -35.2, -7.7, 42.1, -64.7, -24.8, -46.2, 11.9, -11.6, 18.4, -7.1, 31.8, -11.3, -20.9, -40.1, 54.0, -42.0, 32.0, -19.8, 18.4, -7.1, 30.6, -5.8, 34.8, -0.6, 28.9, -38.8, 32.5, -18.7, 38.2, -0.8, 30.6, -5.8), PackedVector2Array(), PackedVector2Array(-46.5, 7.9, 75.3, 10.4, 52.2, -36.2, -39.7, 7.5, -33.9, -9.4, -46.1, 7.7, -47.6, -15.0, 48.5, 52.5, 68.9, -10.1, -71.3, -19.3, -23.3, -22.5, -47.6, -15.1, -20.9, -22.3, -55.6, 25.9, 59.3, 20.7, -62.2, -49.5, -2.6, 67.2, -21.3, -21.5, 0.8, -22.2, -109.9, -3.9, -14.4, 56.5, -16.6, -71.1, 20.5, -25.2, -0.6, -22.2, 40.5, -16.6, -83.3, -55.1, -39.2, 33.6, 26.7, -65.7, 30.9, -12.5, 39.1, -17.3, 32.1, -2.9, -23.5, -82.5, -64.6, 10.0, 61.8, -44.5, 17.2, -2.9, 32.1, -3.6, 20.9, -6.4, 55.6, -65.6, -59.3, -26.3, 62.2, -7.8, 2.6, -61.1, 21.3, -5.1, 35.4, -7.8, 92.7, -30.6, 18.7, -61.7, 33.0, 3.2, -20.5, 3.3, 35.1, -7.7)])
