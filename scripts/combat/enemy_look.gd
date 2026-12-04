@@ -35,8 +35,9 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		m.shader = SHADER
 		m.set_shader_parameter("rim_color", affix.rim_color if affix else d.rim_color)
 		m.set_shader_parameter("rim_width", d.rim_width + (affix.rim_width_add if affix else 0.0))
-		m.set_shader_parameter("body_lift", d.body_lift + (c.lift_add if c else 0.0))
-		m.set_shader_parameter("body_contrast", d.body_contrast * (c.contrast_mult if c else 1.0))
+		var body := c if c and not d.is_boss else null  # 우두머리 몸 색은 그대로 (BossInk가 따로 또렷하게, 금빛이 번지지 않게)
+		m.set_shader_parameter("body_lift", d.body_lift + (body.lift_add if body else 0.0))
+		m.set_shader_parameter("body_contrast", d.body_contrast * (body.contrast_mult if body else 1.0))
 		m.set_shader_parameter("army_tint", d.army_tint)
 		m.set_shader_parameter("tint_mix", d.tint_mix)
 		m.set_shader_parameter("cell_px", float(d.sprite_sheet.frame_size) if d.sprite_sheet else 0.0)
@@ -46,8 +47,8 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		m.set_shader_parameter("halo_alpha", d.rim_halo * (c.halo_scale if c else 1.0))
 		m.set_shader_parameter("ghost_rim_mix", d.ghost_rim_mix)
 		BossInk.apply(m, d)  # 우두머리·중간 우두머리 먹 테두리 (3D와 같은 값)
-		if c:  # BossInk가 채도를 넣은 뒤에 (일반 적은 1로 되돌린다), 둘 중 큰 쪽
-			m.set_shader_parameter("body_sat", maxf(float(m.get_shader_parameter("body_sat")), c.saturation))
+		if body:  # BossInk가 채도를 넣은 뒤에 (일반 적은 1로 되돌린다), 둘 중 큰 쪽
+			m.set_shader_parameter("body_sat", maxf(float(m.get_shader_parameter("body_sat")), body.saturation))
 		apply_flash_style(m)
 		_cache[key] = m
 	return _cache[key]

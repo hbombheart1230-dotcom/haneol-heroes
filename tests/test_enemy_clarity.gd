@@ -31,6 +31,27 @@ func test_material_is_clearer_with_it_and_unchanged_without() -> void:
 	assert_object(EnemyLook.material_for(ENEMY, null)).is_same(plain)
 
 
+## 우두머리 몸 색은 그대로 (망령만 약해진다). 발밑 도깨비불은 전장 배율만큼 옅어진다.
+func test_boss_body_is_untouched_and_fire_is_fainter() -> void:
+	var boss := load("res://data/enemies/noryang_shimazu.tres") as EnemyData
+	EnemyLook.clarity = null
+	var plain := EnemyLook.material_for(boss, null)
+	EnemyLook.clarity = NORYANG.enemy_clarity
+	var clear := EnemyLook.material_for(boss, null)
+	for key in ["body_lift", "body_contrast", "body_sat"]:
+		assert_float(clear.get_shader_parameter(key)).override_failure_message(key).is_equal_approx(plain.get_shader_parameter(key), 0.001)
+	var e := (load("res://scenes/enemy.tscn") as PackedScene).instantiate() as Enemy
+	e.data = ENEMY
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	var fire := GhostFire.new()
+	add_child(auto_free(fire))
+	var faint: float = (fire.fires()[0][2] as Color).a
+	assert_float(faint).is_equal_approx(ENEMY.ghost_color.a * NORYANG.enemy_clarity.fire_scale, 0.001)
+	EnemyLook.clarity = null
+	assert_float((fire.fires()[0][2] as Color).a).is_equal_approx(ENEMY.ghost_color.a, 0.001)
+
+
 func test_arena_sets_it_from_the_stage() -> void:
 	var arena := Arena.new()
 	add_child(auto_free(arena))

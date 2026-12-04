@@ -10,6 +10,7 @@ extends Resource
 @export var halo_scale: float = 1.0
 ## 발밑 도깨비불 진하기 배율 (0이면 안 그린다).
 @export var fire_scale: float = 1.0
+## 아래 셋은 우두머리에는 안 입힌다.
 ## 몸 밝기에 더하는 값, 대비에 곱하는 값, 채도 (우두머리·중간 우두머리는 BossInk 값과 둘 중 큰 쪽).
 @export var lift_add: float = 0.0
 @export var contrast_mult: float = 1.0
