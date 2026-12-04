@@ -41,6 +41,10 @@ def north_anims(like):
     return got + [base.down(), base.death()]
 
 
+## 방패병은 안 넘어진다(슈퍼아머): 쓰는 세 시트엔 넘어짐(down)을 굽지 않는다 (a3fc1648, test_shield_art NO_DOWN). 안 쓰는 69판은 그대로.
+NO_DOWN = ("shield_wa_56", "shield_north", "shield_biryeo")
+
+
 def main():
     table = {
         "shield_wa_56": ("myeong_ashigaru", WA),
@@ -55,7 +59,7 @@ def main():
         for a in anims:
             if a.get("from", "").endswith("myeong_skull_ninja/web.glb"):
                 a["aim"] = True
-        job["anims"] = body(anims)
+        job["anims"] = [a for a in body(anims) if not (a["key"] == "down" and name in NO_DOWN)]
         job["shield"] = shield_cfg
         if like == "noryang_ashigaru":  # 왼손 언월도 자리에 방패: 언월도는 지운다
             job["rigid"] = [dict(r, hide=True, hide_bone="Spine", hide_point=[0.0, 1.0, -0.15]) if r["bone"] == "LeftHand" else r

@@ -62,26 +62,6 @@
       "loop": false
     },
     {
-      "key": "down",
-      "src": "Dead",
-      "from": "res://assets/models/meshy/myeong_skull_ninja/web.glb",
-      "frames": 8,
-      "fps": 10.0,
-      "loop": false,
-      "times": [
-        0.31,
-        1.56,
-        1.72,
-        1.87,
-        1.95,
-        2.03,
-        2.34,
-        2.97
-      ],
-      "aim": true,
-      "shield": "down"
-    },
-    {
       "key": "death",
       "src": "Dead",
       "from": "res://assets/models/meshy/myeong_skull_ninja/web.glb",

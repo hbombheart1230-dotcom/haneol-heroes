@@ -28,7 +28,7 @@
       "src": "Walk_Fight_Forward",
       "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
       "frames": 8,
-      "fps": 8.0,
+      "fps": 14.0,
       "loop": true,
       "aim": true
     },
@@ -89,26 +89,6 @@
       "aim": true
     },
     {
-      "key": "down",
-      "src": "Dead",
-      "from": "res://assets/models/meshy/myeong_skull_ninja/web.glb",
-      "frames": 8,
-      "fps": 10.0,
-      "loop": false,
-      "times": [
-        0.31,
-        1.56,
-        1.72,
-        1.87,
-        1.95,
-        2.03,
-        2.34,
-        2.97
-      ],
-      "aim": true,
-      "shield": "down"
-    },
-    {
       "key": "death",
       "src": "Dead",
       "from": "res://assets/models/meshy/myeong_skull_ninja/web.glb",
@@ -124,7 +104,8 @@
   ],
   "tighten": {
     "arm": 0.14,
-    "leg": 0.18
+    "leg": 0.18,
+    "to_legs": 0.12
   },
   "rigid": {
     "bone": "RightHand",
