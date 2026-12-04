@@ -96,6 +96,30 @@ func test_depth_is_kept() -> void:
 	assert_vector(a.aim_origin).is_equal(origin)
 
 
+## 따라가는 동안 멀리 벗어난 것은 피함으로 세지 않는다 (다시 따라붙어 친 예고가 '피함'이 되던 것, 검토).
+func test_no_evade_while_chasing() -> void:
+	var p := _hero(Vector2(230, 0))
+	var a := _start(p)
+	a.tick(0.016, Vector2.ZERO, p)
+	p.global_position = Vector2(900, 0)
+	a.tick(0.016, Vector2.ZERO, p)
+	assert_bool(a._evaded).is_false()
+	p.global_position = Vector2(230, 0)
+	a.tick(0.016, Vector2.ZERO, p)
+	assert_bool(a.contains(p.global_position)).is_true()
+
+
+## 앞질러 겨누는 적은 따라가면서도 영웅이 가는 쪽 앞을 겨눈다.
+func test_lead_is_kept_while_chasing() -> void:
+	var p := _hero(Vector2(230, 0))
+	var a := _start(p)
+	a.lead_k = 1.0
+	a.lead_max = 200.0
+	p.velocity = Vector2(0, 100)
+	a.tick(0.016, Vector2.ZERO, p)
+	assert_float(a.target_point.y).is_greater(30.0)
+
+
 ## 기본 데이터: 치기 0.3초 전에 굳는다.
 func test_default_lock_in_data() -> void:
 	var ai := load("res://data/enemies/enemy_ai.tres") as EnemyAIData

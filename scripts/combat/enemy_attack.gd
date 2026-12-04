@@ -254,9 +254,11 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
 			if is_shoot() or data.kind == EnemyAttackData.Kind.SHOCKWAVE:
 				aim_origin = self_pos
-			if walkup_px > 0.0 and not _holding and ai and _timer > ai.walkup_lock and player and not player.is_dead():
-				EnemyWalkup.track(self, self_pos, player.global_position)  # 걸으며 하는 예고는 굳기 전까지 영웅을 따라간다
-			if not is_shoot():
+			var chasing := walkup_px > 0.0 and not _holding and ai != null and _timer > ai.walkup_lock and player != null and not player.is_dead()
+			if chasing:  # 걸으며 하는 예고는 굳기 전까지 영웅을 따라간다
+				EnemyWalkup.track(self, self_pos, player.global_position, player.velocity)
+				_was_inside = contains(player.global_position)  # 피함은 굳은 뒤부터 (따라오는 예고를 벗어난 것은 세지 않는다)
+			if not is_shoot() and not chasing:
 				_check_escape(player)
 			_timer -= delta
 			if _timer <= 0.0 and late_hold > 0.0 and not _holding and not _chain_hit and not is_shoot():  # 늦게 치기: 고리가 다 찬 채 한 박자 (끝 번쩍임이 한 번 더)
