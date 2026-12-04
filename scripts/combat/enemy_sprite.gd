@@ -56,6 +56,11 @@ static func lively(e: Enemy) -> bool:
 	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose")
 
 
+## 걷기 재생 배율: 제 이동 속도면 1, 느리면 느리게 (너무 느리거나 빠르지 않게 0.4~1.3).
+static func walk_rate(speed: float, full: float) -> float:
+	return clampf(speed / maxf(full, 1.0), 0.4, 1.3)
+
+
 ## 상태 → 애니메이션 (맞는 동작 > 공격 중 > 이동 > 대기), 방향은 대상 쪽.
 static func update(e: Enemy, busy: bool) -> void:
 	var sheet := e.data.sprite_sheet
@@ -93,6 +98,8 @@ static func update(e: Enemy, busy: bool) -> void:
 	if e.sprite.animation != e.sprite_name:
 		e.sprite.play(e.sprite_name)
 	e.sprite.speed_scale = 1.0
+	if anim == "run":  # 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게)
+		e.sprite.speed_scale = walk_rate(e.velocity.length(), e.data.move_speed)
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0

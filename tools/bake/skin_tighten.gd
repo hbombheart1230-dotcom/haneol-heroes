@@ -3,6 +3,7 @@ extends RefCounted
 ## 긴 도포·망토·칼집이 팔다리 뼈에 묶여 동작 때 판자처럼 늘어나는 것 막기 (굽기 전에 모델에 적용).
 ## 팔·다리(손가락 포함) 뼈에 묶인 꼭짓점이 그 뼈 마디에서 정한 거리보다 멀면, 그 몫을 가장 가까운 몸통 마디로 옮긴다.
 ## 굽기 설정: "tighten": {"arm": 0.16, "leg": 0.2}  (m, 메시 좌표)
+## "to_legs": m — 자동 뼈대가 다리 살을 손에 묶은 몸(2026-12-04, 걷기가 미끄러져 보임): 다리 마디에서 m 안이면 몸통 대신 다리로.
 
 const ARMS := ["LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm", "RightHand"]
 const LEGS := ["LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"]
@@ -75,7 +76,7 @@ static func _move(verts: PackedVector3Array, bones: PackedInt32Array, weights: P
 	var torso: Array = []  # [묶음 번호, 마디]
 	for i in binds.size():
 		var seg: Dictionary = binds[i]
-		if not seg.is_empty() and seg["torso"] and seg["name"] in TORSO:
+		if not seg.is_empty() and ((seg["torso"] and seg["name"] in TORSO) or (float(cfg.get("to_legs", 0.0)) > 0.0 and seg["name"] in LEGS)):
 			torso.append([i, seg])
 	if torso.is_empty():
 		return 0
@@ -94,6 +95,8 @@ static func _move(verts: PackedVector3Array, bones: PackedInt32Array, weights: P
 			var near := INF
 			for t: Array in torso:
 				var d := _dist(verts[v], t[1])
+				if t[1]["name"] in LEGS and d > float(cfg.get("to_legs", 0.0)):  # 다리 가까이(그 거리 안)만 다리로
+					continue
 				if d < near:
 					near = d
 					best = t[0]
