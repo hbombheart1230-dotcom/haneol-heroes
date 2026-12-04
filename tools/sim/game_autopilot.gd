@@ -98,10 +98,12 @@ func _run() -> void:
 	for pick in (picks if not picks.is_empty() else PackedStringArray([""])):
 		await _hero_runs(st, StageSim.hero_of(st, pick), seeds, misses)
 	print("[vs-game] done")
-	if current_scene:  # 장면을 먼저 내리고 끝낸다 (그대로 quit하면 끝날 때 double free로 종료 코드가 0이 아님)
+	if current_scene:  # 장면을 먼저 내리고 끝낸다
 		current_scene.queue_free()
-	_clocks()
 	await _wait(5)
+	# 게임의 정적 시계에 남은 이 스크립트의 람다를 풀고 끝낸다. 남긴 채 quit하면 스크립트가 먼저 내려간 뒤 람다가 풀려
+	# double free (종료코드 134, 2026-12-04 탐침: 판 없이 람다 하나만 남겨도 같다). -s 스크립트는 모두 같다.
+	BossSim.reset_globals()
 	quit(0)
 
 

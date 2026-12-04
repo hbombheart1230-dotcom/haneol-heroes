@@ -87,6 +87,7 @@ func _run() -> void:
 	for src in by:
 		print("[stop-sum] %s from %s: %d times, stalled %.2fs" % [hero, src, by[src][0], by[src][1]])
 	print("[stop-total] %s %.0fs merge %.2f keep %.3f: %d stops (%d merged away), stalled %.2fs (%.1f%%), chained %d" % [hero, secs, GameTime.merge_gap_ms / 1000.0, GameTime.merge_keep_s, GameTime.trace.size() - skipped, skipped, stalled, stalled / secs * 100.0, chained])
+	GameTime.clock = Callable()  # 정적 변수에 람다를 남긴 채 끝내면 double free (134)
 	quit()
 
 

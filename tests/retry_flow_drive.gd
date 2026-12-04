@@ -15,9 +15,15 @@ func _initialize() -> void:
 	LessonAsk.auto_take_all = true  # 진 뒤 판 시작 물음: 시뮬은 늘 다 받기 (2026-12-04)
 	create_timer(280.0, true, false, true).timeout.connect(func() -> void:
 		print("FAIL watchdog 280s")
-		quit(2))
+		_quit(2))
 	GameTime.clock = func() -> int: return int(Engine.get_process_frames() * 1000 / 60)
 	_run()
+
+
+## 정적 시계의 람다를 풀고 끝낸다 (남긴 채 quit하면 double free, 종료코드 134).
+func _quit(code: int) -> void:
+	GameTime.clock = Callable()
+	quit(code)
 
 
 func _say(ok: bool, what: String) -> void:
@@ -134,7 +140,7 @@ func _run() -> void:
 	_say(n != null and n.get_instance_id() != id0, "다시 하기로 새 판")
 	if n == null or n.get_instance_id() == id0:
 		print("DRIVE DONE fails=%d" % _fails)
-		quit(1)
+		_quit(1)
 		return
 	_state("run 2 start")
 	# 지난 판의 가르침: 진 다음 판은 첫 물결 전에 패 한 장 (조작 안내 판에서 진 것은 빼고)
@@ -156,4 +162,4 @@ func _run() -> void:
 	_say(not n.is_choosing(), "run 2: 판 맨 처음 패는 가르침(진 판 뒤) + 다시 하기 %d장" % n.run_config.replay_picks)
 	await _play_until_cards("run 2")
 	print("DRIVE DONE fails=%d" % _fails)
-	quit(1 if _fails > 0 else 0)
+	_quit(1 if _fails > 0 else 0)
