@@ -363,7 +363,7 @@ follow_gap = 0.35
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
-hp_frac = 0.15
+hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("Boss_hell_cone"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_hook"), SubResource("Boss_volley")])
 cooldown_mult = 0.75
 invuln_time = 1.8
@@ -414,6 +414,7 @@ script = ExtResource("lt_trait_script")
 id = &"boss_feint_turn"
 kind = 23
 min_mode = 2
+turn_every = 1
 turn_kinds = PackedInt32Array(4)
 
 [sub_resource type="Resource" id="Hell_pin"]
