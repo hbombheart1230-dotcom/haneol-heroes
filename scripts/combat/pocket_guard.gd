@@ -7,11 +7,24 @@ extends RefCounted
 ## 막는 원(Obstacles.version)이나 걸을 곳(walk_area, 구역 넘기)이 바뀌면 다시 만든다. 난수를 쓰지 않는다.
 
 var spawner: EnemySpawner
-## 막는 원 (StageApply가 넣는다). 없으면 주머니 검사 없음.
-var obstacles: Obstacles
+## 막는 원 (StageApply가 넣는다). 없으면 주머니 검사 없음. 원을 다시 지으면(구역 넘기·엄폐 기둥 섬·깨짐) 칸 지도를 미리 만든다.
+var obstacles: Obstacles:
+	set(v):
+		if obstacles and is_instance_valid(obstacles) and obstacles.rebuilt.is_connected(prepare_soon):
+			obstacles.rebuilt.disconnect(prepare_soon)
+		obstacles = v
+		if v:
+			v.rebuilt.connect(prepare_soon)
+		prepare_soon()
 var _field: ReachField
 var _version: int = -1
 var _area := PackedVector2Array()
+## 일꾼 스레드에서 만드는 칸 지도 (ReachField.build: 한 장 PC 디버그 55~70ms, S20 출시 120~200ms — 구역을 넘은 뒤
+## 첫 등장 틀에 만들면 그만큼 끊겼다, 끊김 12-04). 막는 원·걸을 곳이 바뀐 틀 끝에 시작해 가림(~1초) 동안 끝난다.
+var _task: int = -1
+var _task_key: Array = []
+var _pending: ReachField
+var _soon: bool = false
 
 
 func _init(sp: EnemySpawner) -> void:
@@ -23,10 +36,51 @@ func field() -> ReachField:
 	if obstacles == null or not is_instance_valid(obstacles) or spawner == null:
 		return null
 	if _field == null or _version != obstacles.version or _area != spawner.walk_area:
+		var key := [obstacles.version, spawner.walk_area]
+		var ready := _task >= 0 and _task_key == key
+		_finish_task()
 		_version = obstacles.version
 		_area = spawner.walk_area.duplicate()
-		_field = ReachField.build(obstacles.circles, _area, spawner.arena_rect, Enemy.ai_data().pocket_hero_r)
+		_field = _pending if ready and _pending else ReachField.build(obstacles.circles, _area, spawner.arena_rect, Enemy.ai_data().pocket_hero_r)
+		_pending = null
 	return _field
+
+
+## 이 틀 끝에 칸 지도 만들기를 건다 (같은 틀에 원·걸을 곳이 여러 번 바뀌어도 한 번).
+func prepare_soon() -> void:
+	if not _soon:
+		_soon = true
+		prepare.call_deferred()
+
+
+## 지금 막는 원·걸을 곳의 칸 지도를 일꾼 스레드에서 만들기 시작한다 (이미 맞으면 아무것도 안 함). 결과는 field()가 받는다.
+func prepare() -> void:
+	_soon = false
+	if obstacles == null or not is_instance_valid(obstacles) or spawner == null:
+		return
+	var key := [obstacles.version, spawner.walk_area]
+	if (_field != null and _version == key[0] and _area == key[1]) or (_task >= 0 and _task_key == key):
+		return
+	_finish_task()
+	_task_key = key
+	_task = WorkerThreadPool.add_task(_build.bind(obstacles.circles.duplicate(), spawner.walk_area.duplicate(),
+		spawner.arena_rect, Enemy.ai_data().pocket_hero_r))
+
+
+func _build(circles: PackedVector3Array, area: PackedVector2Array, rect: Rect2, hero_r: float) -> void:
+	_pending = ReachField.build(circles, area, rect, hero_r)
+
+
+## 돌던 만들기를 끝까지 기다린다 (결과는 _pending에 남는다).
+func _finish_task() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _task >= 0:  # 지워지기 전 (여기서는 자기 함수를 부를 수 없다)
+		WorkerThreadPool.wait_for_task_completion(_task)
 
 
 func in_pocket(p: Vector2) -> bool:
