@@ -51,7 +51,7 @@ func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 				var head := to - Vector2(0, sz * skill.rain_head_k)  # 별 머리가 to에 닿게
 				recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color))
 				_drops.append({"at": to, "left": d})
-			_tail(at, delay, spread, n)
+			_tail(at, delay, spread, n, recs)
 	elif ctx.fx and skill.fall_art:  # 하늘에서 내려오는 그림 (떨어지는 시간 = 기다리는 시간)
 		rec = ctx.fx.add_fall(skill.fall_art, at + skill.fall_from * scale, at, delay, skill.fall_size * scale, skill.fall_angle_deg)
 	if not rec.is_empty():
@@ -60,7 +60,11 @@ func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 
 
 ## 꼬리 별비 (rain_linger > 0): 맞는 때 뒤로 더 내린다. 그림·닿은 별빛만 (끝남·피해에 안 묶임: 틱 지연). 반환: 넣은 수 (시험).
-func _tail(at: Vector2, delay: float, spread: float, n: int) -> int:
+## 꼬리 별빛 예약 (그만두면 지움).
+var _tail_timers: Array[Node] = []
+
+
+func _tail(at: Vector2, delay: float, spread: float, n: int, recs: Array[Dictionary]) -> int:
 	if skill.rain_linger <= 0.0 or ctx.player == null or not ctx.player.is_inside_tree():
 		return 0
 	var host: Node = ctx.player.get_parent()
@@ -71,11 +75,13 @@ func _tail(at: Vector2, delay: float, spread: float, n: int) -> int:
 		var to := at + off
 		var sz := skill.rain_size() * VfxRng.range_f(0.7, 1.0)
 		var head := to - Vector2(0, sz * skill.rain_head_k)
-		ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color)
+		recs.append(ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height), head, d, sz, 90.0, skill.rain_color))  # 그만두면 같이 지움
 		if skill.rain_land_vfx:
 			var v := skill.rain_land_vfx
 			var lv := skill.vfx_level
-			TickDelay.after(host, d, func() -> void: Feedback.vfx_burst(v, to, Vector2.UP, lv))
+			var td := TickDelay.after(host, d, func() -> void: Feedback.vfx_burst(v, to, Vector2.UP, lv))
+			if td:
+				_tail_timers.append(td)
 	return m
 
 
@@ -92,6 +98,10 @@ func cancel() -> void:
 					ctx.fx.drop(r)
 	_falls.clear()
 	_drops.clear()
+	for t in _tail_timers:
+		if is_instance_valid(t):
+			t.queue_free()
+	_tail_timers.clear()
 
 
 ## 큰 별이 남아 있는지 (시험용).
