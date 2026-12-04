@@ -55,6 +55,7 @@ func _run() -> void:
 	_split = BenchSplit.new(self)  # 장면보다 먼저
 	process_frame.connect(_tick)
 	print("[bench] start %s debug_build=%s" % [str(_cfg), OS.is_debug_build()])
+	print("[bench] calib=%.2f" % calib_ms())
 	var n := 0
 	for rep in int(_cfg["reps"]):
 		for stage in String(_cfg["stages"]).split(",", false):
@@ -123,6 +124,25 @@ func _one(dir: String, n: int, stage: StringName, scene: String, seed_n: int) ->
 	_main.queue_free()
 	for i in 30:
 		await process_frame
+
+
+## 기계 빠르기 재기: 같은 GDScript 일(벡터 셈·배열·사전)을 다섯 번 돌린 가장 짧은 ms. 클라우드 러너마다 속도가 달라(1.7배까지)
+## 판끼리 프레임을 견줄 때 이 값으로 나눈다. 판(가지)이 달라도 이 함수가 같으면 같은 일이다.
+static func calib_ms() -> float:
+	var best := INF
+	for r in 5:
+		var t := Time.get_ticks_usec()
+		var acc := Vector2.ZERO
+		var arr: Array = []
+		var d := {}
+		for i in 60000:
+			var v := Vector2.from_angle(i * 0.01) * float(i % 97)
+			acc += v.normalized() * v.length()
+			arr.append(v)
+			d[i % 512] = acc.x
+		arr.clear()
+		best = minf(best, (Time.get_ticks_usec() - t) / 1000.0)
+	return best
 
 
 static func _hero_of(stage: StringName) -> StringName:
