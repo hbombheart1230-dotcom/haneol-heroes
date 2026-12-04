@@ -8,9 +8,9 @@ const WALL := preload("res://data/enemies/traits/v05_shield_wall.tres")
 const DIVE := preload("res://data/enemies/traits/v05_dash_dive.tres")
 ## 전장 → (전장 성질 id, 붙는 적 id)
 const STAGES := {
-	"four_garrisons_1443": ["v05_backstab", "waegun_soldier"],
+	"four_garrisons_1443": ["v05_backstab", "jurchen_soldier"],
 	"tsushima_1419": ["v05_hazard_avoid", "waegun_soldier"],
-	"silla_relief_400": ["v05_shield_wall", "waegun_soldier"],
+	"silla_relief_400": ["v05_shield_wall", "chaser"],
 	"chochungdo2_garden": ["v05_dash_dive", "cc_mantis_captain"],  # 물결 4·6 대장
 }
 
@@ -128,7 +128,7 @@ func test_spawner_hands_stage_traits_to_its_grunts_only() -> void:
 	add_child(sp)
 	sp.set_physics_process(false)
 	sp.stage_traits = (load("res://data/stages/silla_relief_400.tres") as StageTheme).grunt_traits  # StageApply.stage와 같은 줄
-	var soldier := sp.spawn_at(load("res://data/enemies/waegun_soldier.tres"), Vector2.ZERO)
+	var soldier := sp.spawn_at(load("res://data/enemies/chaser.tres"), Vector2.ZERO)  # 신라 구원 졸병 = 만주 거란 졸병
 	assert_int(soldier.stage_traits.size()).is_equal(1)
 	assert_str(String(soldier.stage_traits[0].id)).is_equal("v05_shield_wall")
 	assert_array(EnemyData.pick_traits(soldier.stage_traits, 0, 1, 0)).is_empty()  # 보통은 꺼짐

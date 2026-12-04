@@ -139,4 +139,5 @@ func test_northern_copies_match_and_sit_in_4_to_6() -> void:
 		var counts := []
 		for w: WaveData in st.waves.waves:
 			counts.append(w.enemies.filter(func(e: EnemyData) -> bool: return e.id == StringName(pair[1])).size())
-		assert_array(counts).override_failure_message(pair[0]).is_equal([0, 0, 0, 2, 4, 2])
+		var want := [0, 0, 0, 2, 2, 2] if pair[0] == "yodong_402" else [0, 0, 0, 2, 4, 2]  # 요동 5물결은 신라 왜 방패병 둘과 섞음 (3장 = 1·2장 적)
+		assert_array(counts).override_failure_message(pair[0]).is_equal(want)
