@@ -54,6 +54,7 @@ func test_chain_of_removals_matches_a_full_rebuild() -> void:
 			var next := ReachFieldEdit.without(g, c)
 			g = next if next else ReachField.build(circles, st.walk_area, RECT, r)
 		var want := ReachField.build(circles, st.walk_area, RECT, r)
+		assert_that(g._main).override_failure_message(st.resource_path).is_equal(want._main)
 		assert_that(g._reach).override_failure_message(st.resource_path).is_equal(want._reach)
 
 

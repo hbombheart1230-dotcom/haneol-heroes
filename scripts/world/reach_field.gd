@@ -102,6 +102,7 @@ static func _largest(free: PackedByteArray, w: int, h: int) -> PackedByteArray:
 	var n := w * h
 	var label := PackedInt32Array()
 	label.resize(n)
+	label.fill(0)
 	var stack := PackedInt32Array()
 	stack.resize(n)
 	var best_id := 0
@@ -141,6 +142,7 @@ static func _largest(free: PackedByteArray, w: int, h: int) -> PackedByteArray:
 			best_id = id
 	var out := PackedByteArray()
 	out.resize(n)
+	out.fill(0)
 	if best_id > 0:
 		for s in n:
 			if label[s] == best_id:

@@ -14,7 +14,7 @@ func test_largest_and_grow_match_the_old_ones_on_random_masks() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	for t in 40:
-		var w := rng.randi_range(1, 60)
+		var w := rng.randi_range(2, 60)  # 폭 1은 예전 셈이 위아래 이웃을 빠뜨렸다 (게임 지도는 폭 2 이상)
 		var h := rng.randi_range(1, 60)
 		var m := _mask(rng, w, h, rng.randf_range(0.2, 0.9))
 		var a := ReachField._largest(m, w, h)
