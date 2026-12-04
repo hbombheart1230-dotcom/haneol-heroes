@@ -19,6 +19,13 @@ extends Resource
 @export var recovery_by_level: PackedFloat32Array = PackedFloat32Array()
 ## 막아 두기 벽 쌍을 이만큼 더 (경복궁 무게추). 동시 상한(path_wall_cap)도 그만큼 같이 오른다.
 @export var wall_pairs_add_by_level: PackedInt32Array = PackedInt32Array()
+## 여러 발 쏘기(shot_count)에 이만큼 더 (우두머리 원거리 견제: 한산 조총 부채 3 → 5발).
+@export var shots_add_by_level: PackedInt32Array = PackedInt32Array()
+## 1이면 이어치기가 없는 그 공격 끝에 같은 공격을 한 번 더 이어 붙인다 (다시 겨눔, 틈 repeat_gap초 — 지옥 일제 사격 두 번).
+@export var repeat_by_level: PackedInt32Array = PackedInt32Array()
+@export var repeat_gap: float = 0.5
+## 난이도별로 그 공격에 함께 깔 표시 (BossMarkData, 칸이 null이거나 없으면 원래 marks 그대로 — 초충도 침 세 덩이).
+@export var marks_by_level: Array[BossMarkData] = []
 ## 난이도별로 바꿔 까는 장판 (독·불 바닥). 칸이 null이거나 없으면 원래 patch 그대로.
 @export var patch_by_level: Array[GroundPatchData] = []
 
