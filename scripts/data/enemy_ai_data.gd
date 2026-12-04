@@ -177,6 +177,9 @@ extends Resource
 @export var shot_screen_margin: float = 24.0
 ## 쏘는 선이 막는 원 반지름의 이 비율 안을 지나면 가림 (스치는 정도는 쏜다). 가린 채 제자리 unstick_secs초면 영웅 둘레로 (사수만, 대형 빼고).
 @export var shot_cover_frac: float = 0.8
+## 주머니·가림 검사를 적마다 이 간격(초)에 한 번 (적마다 어긋나게 시작, 사이 시간은 더해서 센다). 0 = 매 틱.
+## 적마다 매 틱 돌던 검사가 15 c1 적 물리 늘어난 몫의 대부분 (끊김 12-04). 0.1초 = 60틀에서 6틱에 한 번 (pocket_secs 1.5·unstick_secs 3에 견주어 작은 눈금).
+@export var pocket_check_secs: float = 0.1
 
 ## 이 난이도 단계에서 켜졌는지 (gate -1 = 끔).
 static func on(gate: int, level: int) -> bool:

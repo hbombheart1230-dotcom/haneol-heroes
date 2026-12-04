@@ -52,3 +52,23 @@ func test_clear_line_matches_checking_every_circle() -> void:
 		blocked += int(not want)
 		assert_bool(sp.pockets.clear_line(a, b)).is_equal(want)
 	assert_int(blocked).is_greater(100)  # 가린 선도 충분히 견줬다
+
+
+## 60틀에서는 0.1초(6틱)에 한 번만 검사하고, 처음 차례는 자리에 따라 어긋난다. 사이 시간은 모아서 넘긴다.
+func test_pocket_check_runs_every_tenth_second_staggered() -> void:
+	var ai := Enemy.ai_data()
+	var firsts := {}
+	for x in [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]:
+		var u := EnemyUnstick.new()
+		var due := []
+		var total := 0.0
+		for f in 60:
+			if u._pocket_due(Vector2(x, 0), 1.0 / 60.0, ai):
+				due.append(f)
+				total += u._take_pocket_dt()
+		assert_int(due.size()).is_between(9, 11)
+		for i in range(1, due.size()):
+			assert_int(due[i] - due[i - 1]).is_equal(6)
+		assert_float(total + u._pocket_dt).is_equal_approx(1.0, 0.0001)  # 시간은 하나도 버리지 않는다
+		firsts[due[0]] = true
+	assert_int(firsts.size()).is_greater(1)  # 적마다 다른 틱에

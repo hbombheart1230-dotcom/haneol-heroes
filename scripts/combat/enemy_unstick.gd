@@ -13,6 +13,9 @@ var _touched: bool = false
 ## 주머니(영웅이 못 닿는 곳, PocketGuard)에 있은 시간 — 다가가려는지와 상관없이 센다 (제자리에서 쏘는 사수, 한산 14.1).
 var _pocket_t: float = 0.0
 var _pocket_from := Vector2.INF
+## 주머니 검사 차례 (EnemyAIData.pocket_check_secs마다): 지난 검사 뒤 흐른 시간, 처음 한 번만 앞당기는 몫 (적마다 어긋나게, 셈에는 안 들어감).
+var _pocket_dt: float = 0.0
+var _pocket_head: float = -1.0
 ## 옮긴 횟수 (시험·탐침).
 var moved: int = 0
 
@@ -24,7 +27,7 @@ func tick(e: Enemy, delta: float, wanted: Vector2) -> void:
 		return
 	var tgt := MetaRef.valid(e.target) as Node2D
 	var here := e.global_position
-	if _pocket_tick(e, tgt, here, delta, ai):
+	if _pocket_due(here, delta, ai) and _pocket_tick(e, tgt, here, _take_pocket_dt(), ai):
 		return
 	if not _pressing(e, tgt, here, wanted, ai):
 		_reset(here)
@@ -65,6 +68,26 @@ func _pocket_tick(e: Enemy, tgt: Node2D, here: Vector2, delta: float, ai: EnemyA
 		e.formation.release(e)
 	relocate(e, tgt.global_position, ai.unstick_rise)
 	return true
+
+
+## 이번 틱에 주머니 검사를 할 차례인지. 처음 차례는 첫 자리로 정해 적마다 어긋난다 (같은 씨앗이면 같다, 난수 안 씀).
+func _pocket_due(here: Vector2, delta: float, ai: EnemyAIData) -> bool:
+	_pocket_dt += delta
+	var every := ai.pocket_check_secs
+	if every <= 0.0:
+		return true
+	if _pocket_head < 0.0:
+		_pocket_head = every * float(absi(floori(here.x) * 7 + floori(here.y) * 13) % 6) / 6.0
+	if _pocket_dt + _pocket_head < every - 0.00001:
+		return false
+	_pocket_head = 0.0
+	return true
+
+
+func _take_pocket_dt() -> float:
+	var dt := _pocket_dt
+	_pocket_dt = 0.0
+	return dt
 
 
 ## 영웅 쪽으로 다가가려는 중인지.
