@@ -35,13 +35,11 @@ static func draw(e: Enemy) -> void:
 		e.draw_colored_polygon(PackedVector2Array([Vector2(2, -r * 2.6), Vector2(r * 1.6, -r * 2.2), Vector2(2, -r * 1.7)]), Ink.SEAL)
 		return
 	match id:
-		&"gyeongbok_palisade":  # 목책: 붓으로 그은 짙은 나무 말뚝 셋 (데이터 색을 먹 쪽으로). 창병 자리 그림(붉은 두건)이 벽에 붙던 것
-			# 획 셋 = 벽 하나당 그리기 호출이 예전 창병 그림과 같다 (테두리·묶음 획을 더하면 호출 두 배, 클라우드 실측)
-			var wood := Color(1, 1, 1) if e.flash_left() > 0.0 else e.data.color.lerp(Ink.INK, 0.55)
-			for k in 3:
-				var x := (k - 1) * r * 0.55
-				var top := -r * (1.7 + 0.25 * float((k + int(seed)) % 2))
-				Ink.stroke(e, Vector2(x, r * 0.5), Vector2(x, top), r * 0.42, wood)
+		&"gyeongbok_palisade":  # 목책: 그림은 PalisadeArt (종이 테 + 붓 말뚝 셋·가로대 둘, 솟고 가라앉음, 그리기 호출 하나).
+			# 예전 여기서 그리던 먹 쪽 가는 말뚝 셋은 어두운 궁 바닥에 묻혔다 (사용자 2026-12-04 "아예 안 보임")
+			if not e.has_meta(PalisadeArt.NAME):
+				e.set_meta(PalisadeArt.NAME, true)
+				PalisadeArt.ensure.call_deferred(e)  # 그리는 중엔 자식을 달지 않는다
 		&"archer":
 			Ink.blob(e, Vector2(0, -r * 0.3), r * 0.85, body, seed, 0.2, 1.1)
 			var bow := Vector2(0, -r * 0.4) + to_target * r * 0.9
