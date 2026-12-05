@@ -61,7 +61,7 @@ static func windup_tick(e: Enemy) -> void:
 		if t.kind != EnemyTraitData.Kind.FEINT_TURN or a.windup_ratio() < t.turn_at:
 			continue
 		e.set_meta(&"hell_turn_armed", false)
-		if a._evaded or a._windup_total < t.turn_min_total:  # 빠져나간 예고, 짧은 예고(난이도 예고 줄이기 뒤 포함)는 안 꺾음 — 꼴·이어 둘째 타·사격은 on_windup이 이미 거름
+		if not may_turn(a, t):
 			return
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
 		if ang != 0.0 and _turn(e, a, ang, p):
@@ -142,6 +142,12 @@ static func _escorts(e: Enemy) -> Array[Vector2]:
 		if o and o != e and o.data and not o.data.is_boss and o.data.move_speed > 0.0:  # 걷는 부하만 (목책·불배 같은 서 있는 것 빼고)
 			out.append(o.global_position)
 	return out
+
+
+## 꺾어도 되는 예고인가: 빠져나간 예고·짧은 예고(전체 < turn_min_total, 난이도 예고 줄이기 뒤 포함)·이어 둘째 타·사격·다른 꼴은 안 꺾음.
+## 꼴 검사는 on_windup과 겹치지만 일부러 다시 (차례 표가 남은 채 다른 길로 예고가 열려도 안전하게, 통합 검토).
+static func may_turn(a: EnemyAttack, t: EnemyTraitData) -> bool:
+	return a.data != null and not a._evaded and a._windup_total >= t.turn_min_total and not a._chain_hit and not a.is_shoot() 		and t.turn_kinds.has(int(a.data.kind))
 
 
 ## n번째 그 꼴 공격이 늦출 차례이면 (꼴이 다르면 거짓).

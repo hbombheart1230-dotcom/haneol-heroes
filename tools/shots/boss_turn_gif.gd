@@ -54,8 +54,7 @@ func _run() -> void:
 	e.attack.state = EnemyAttack.State.READY
 	e.set_meta(&"hell_turn_n", 1)  # 다음 줄 공격이 둘째 → 이번 예고가 꺾을 차례 (게임에선 두 번에 한 번)
 	e.attack.begin_windup(e.global_position, player)
-	EnemyActions.on_windup(e)
-	BossHell.on_windup(e)  # 게임처럼 예고 시작 때 차례를 정한다
+	EnemyActions.on_windup(e)  # 게임처럼 예고 시작 처리 (지옥 늦춤·틀기 차례도 여기서)
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	if cam:  # 화면 고정 (영웅을 따라가면 꺾임이 화면 흔들림에 묻힌다)
 		cam.position_smoothing_enabled = false
