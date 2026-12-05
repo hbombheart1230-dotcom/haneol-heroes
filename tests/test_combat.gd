@@ -280,8 +280,11 @@ func test_main_scene_spawns_and_ends_on_player_death() -> void:
 	var player := main.get_node("Player") as Player
 	player.health.kill()
 	await get_tree().physics_frame
-	assert_int(main.state.result).is_equal(GameState.Result.DEFEAT)
+	assert_int(main.state.result).is_equal(GameState.Result.DEFEAT)  # 판은 쓰러진 순간 끝
+	# 멈춤·결과 판은 쓰러지는 한 박자(DeathBeat, 16.1 사용자 안 '다') 뒤 — 예전엔 바로 멈췄다
+	await get_tree().create_timer(DeathBeatData.get_default().slow_time + 0.4, true, false, true).timeout
 	assert_bool(get_tree().paused).is_true()
+	assert_bool(main.hud.result_hold).is_false()
 	get_tree().paused = false
 	main.queue_free()
 
