@@ -5,6 +5,9 @@ extends RefCounted
 ## 영웅 색 띠(ramp)가 있는 기술 그림만. 크기·수·판정은 그대로, 같은 층이라 그리기 호출은 그 층 하나.
 ## 조각으로 모이는 그림(piece_count > 0)은 조각마다 같은 부채꼴을 단색으로 (piece): 나온 조각에만 붙어 혼자 남는 덩어리가 없다.
 
+## 꾸밈 수명 = 그림 수명 × 이 값: 그림이 옅어지는 동안 꾸밈만 남아 먹·갈색 덩어리로 보이지 않게 (먼저 끝난다).
+const LIFE_K := 0.6
+
 static var _p := PackedVector2Array()
 static var _c := PackedColorArray()
 static var _ni := PackedInt32Array()
@@ -23,6 +26,7 @@ static func burst(shadow: VfxInkShadow, d: SkillVfxData, pos: Vector2, rot: floa
 			LookTier.fresh_pieces_until(d.ramp, g.fresh_rim_time)
 		return
 	var tex := d.decal_at(0.0)
+	life *= LIFE_K
 	var fi := maxf(d.decal_fade_in, 0.05)  # 그림이 나타나는 만큼 꾸밈도 옅게 시작
 	if t >= LookTier.BLEED_FROM:
 		shadow.add(tex, pos, rot, size * g.bleed_size, Color(g.bleed_color, g.bleed_alpha), life, grow, fi, true)
@@ -43,6 +47,7 @@ static func strip(shadow: VfxInkShadow, d: SkillVfxData, a: Vector2, b: Vector2,
 	if shadow == null or g == null or t <= 0:
 		return
 	var tex := d.strip_at(0.0)
+	life *= LIFE_K
 	if t >= LookTier.BLEED_FROM:
 		shadow.add_strip(tex, a, b, w * g.bleed_size, Color(g.bleed_color, g.bleed_alpha), life, true)
 	if t >= LookTier.TAIL_FROM:
