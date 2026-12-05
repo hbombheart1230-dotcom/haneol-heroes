@@ -105,22 +105,31 @@ static func _hell_probe(st: StageTheme, v: String) -> void:
 		if st and st.waves and st.waves.waves.size() >= 3:
 			var w3: WaveData = st.waves.waves[2]
 			_hl_base["w3"] = {"wave": w3, "group": w3.elite_group.duplicate(), "alive": w3.max_alive, "set_alive": st.waves.max_alive}
+	var dm := _hl_num(v, "d", 1.3 if v == "hl_dmg" else 1.0)
+	var hm := _hl_num(v, "h", 1.3 if v == "hl_hp" else 1.0)
 	for k in _hl_base:
 		if k is EnemyData:
 			var b: Dictionary = _hl_base[k]
-			(k as EnemyData).max_hp = roundi(b["hp"] * (1.3 if v == "hl_hp" and b["boss"] else 1.0))
-			(k as EnemyData).contact_damage = roundi(b["contact"] * (1.3 if v == "hl_dmg" else 1.0))
+			(k as EnemyData).max_hp = roundi(b["hp"] * (hm if b["boss"] else 1.0))
+			(k as EnemyData).contact_damage = roundi(b["contact"] * dm)
 		elif k is EnemyAttackData:
-			(k as EnemyAttackData).damage = roundi(int(_hl_base[k]) * (1.3 if v == "hl_dmg" else 1.0))
+			(k as EnemyAttackData).damage = roundi(int(_hl_base[k]) * dm)
+	print("[vs-variant] hell %s dmg x%.2f boss_hp x%.2f" % [v, dm, hm])
 	if _hl_base.has("w3"):
 		var b3: Dictionary = _hl_base["w3"]
 		var w: WaveData = b3["wave"]
 		w.elite_group = b3["group"].duplicate()
 		w.max_alive = b3["alive"]
-		if v == "hl_w3" and not w.elite_group.is_empty():
+		if (v == "hl_w3" or v.ends_with("w3")) and not w.elite_group.is_empty():
 			w.elite_group.append(w.elite_group[0])
 			w.max_alive = (b3["alive"] if b3["alive"] > 0 else b3["set_alive"]) + 4
 		print("[vs-variant] hell %s w3 elites %d alive %d" % [v, w.elite_group.size(), w.max_alive])
+
+
+## 이름 안 배율 읽기: hl_d15h13 → d 1.5, h 1.3 (두 자리 = ×0.1). 없으면 기본값.
+static func _hl_num(v: String, key: String, def: float) -> float:
+	var m := RegEx.create_from_string(key + "([0-9][0-9])").search(v.substr(3))
+	return int(m.get_string(1)) / 10.0 if m else def
 
 
 ## 자료 안의 공격(EnemyAttackData)을 모두 찾아 원래 피해를 적어 둔다 (패턴·단계·이어치기·하위 자원).
