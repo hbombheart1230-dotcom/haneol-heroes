@@ -48,6 +48,8 @@ ARMY_LOOK = {
 RIM_WIDTH = (3.0, 5.0)
 LOOK_KEYS = ("rim_color", "rim_width", "body_lift", "body_contrast", "army_tint", "tint_mix", "death_style")
 NL = "\n"
+## 이름별 덮어쓰기 (읽힘 측정으로 정한 값 — 다시 만들어도 남게): (테두리 두께, 몸 밝기, 대비).
+LOOK_OVERRIDE = {"waegun_commander": (10.0, 0.03, 1.05)}
 
 
 def army_of(name: str) -> str:
@@ -61,7 +63,8 @@ def apply_look(t: str, name: str, role: str) -> str:
         t = re.sub(NL + k + r" = [^" + NL + "]*", "", t)
     rim, lift, contrast, tint, mix, death = ARMY_LOOK[army_of(name)]
     width = RIM_WIDTH[1] if role in ("elite", "boss") else RIM_WIDTH[0]
-    look = [f"rim_color = {rim}", f"rim_width = {width}", f"body_lift = {lift}", f"body_contrast = {contrast}",
+    width, lift, contrast = LOOK_OVERRIDE.get(name, (width, lift, contrast))
+    look = [f"rim_color = {rim}",f"rim_width = {width}", f"body_lift = {lift}", f"body_contrast = {contrast}",
             f"army_tint = {tint}", f"tint_mix = {mix}"]
     if death != "smoke":
         look.append(f'death_style = &"{death}"')
