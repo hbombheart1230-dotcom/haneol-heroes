@@ -39,17 +39,22 @@ func _run() -> void:
 			if e.attack:
 				e.attack.hold_left = 9.0
 		player.global_position = hero
+	var turn: EnemyTraitData = null
+	for t in e.data.traits:
+		if t.kind == EnemyTraitData.Kind.FEINT_TURN:
+			turn = t
+	if OS.get_environment("HH_TURN_NOSTAMP") == "1":  # 그리기 비용 '전': 도장 없이
+		turn.turn_stamp = 0.0
 	var pick: EnemyAttackData = null
-	for p: EnemyAttackData in e.attack.patterns:  # 홑 돌진 (이어치기 없는 것)
-		if p.kind == EnemyAttackData.Kind.CHARGE and p.follow_up == null:
+	for p: EnemyAttackData in e.attack.patterns:  # 그 우두머리가 꺾는 꼴의 홑 공격 (이어치기 없는 것: 한산·경복궁 돌진, 초충도 혀)
+		if turn.turn_kinds.has(int(p.kind)) and p.follow_up == null and p.windup >= turn.turn_min_total:
 			pick = p
 	e.attack.hold_left = 0.0
 	e.attack.data = pick
 	e.attack.state = EnemyAttack.State.READY
 	e.set_meta(&"hell_turn_n", 1)  # 다음 줄 공격이 둘째 → 이번 예고가 꺾을 차례 (게임에선 두 번에 한 번)
 	e.attack.begin_windup(e.global_position, player)
-	EnemyActions.on_windup(e)
-	BossHell.on_windup(e)  # 게임처럼 예고 시작 때 차례를 정한다
+	EnemyActions.on_windup(e)  # 게임처럼 예고 시작 처리 (지옥 늦춤·틀기 차례도 여기서)
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	if cam:  # 화면 고정 (영웅을 따라가면 꺾임이 화면 흔들림에 묻힌다)
 		cam.position_smoothing_enabled = false
@@ -62,12 +67,18 @@ func _run() -> void:
 	var lines := PackedStringArray()
 	var t0 := Time.get_ticks_msec()
 	var stepped := false
+	var turned_age := -1.0
+	var draws: Array[int] = []
 	while Time.get_ticks_msec() - t0 < 1500.0 * SLOW:
 		await RenderingServer.frame_post_draw
 		if not stepped and Time.get_ticks_msec() - t0 > 150.0 * SLOW:
 			stepped = true
 			hero = Vector2(300, 40)  # 예고 초반에 옆으로 비킴 → 반쯤에 꺾여 따라옴
 		player.global_position = hero
+		if is_instance_valid(e) and turned_age < 0.0 and absf(before.angle_to(e.attack.aim_dir)) > 0.01:
+			turned_age = e.attack.age
+		if is_instance_valid(e) and turned_age >= 0.0 and e.attack.age < turned_age + 0.25:  # 꺾인 뒤 도장 동안 그리기 호출
+			draws.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		if is_instance_valid(e) and e.attack.state == EnemyAttack.State.READY:
 			e.attack.hold_left = 9.0  # 한 번만
 		var img := root.get_texture().get_image()
@@ -79,5 +90,10 @@ func _run() -> void:
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
 	fl.store_string("\n".join(lines))
 	fl.close()
+	var avg := 0.0
+	for d in draws:
+		avg += d
+	print("[turn-cost] %s stamp %s frames %d draws_avg %.1f draws_max %d" % [stage, OS.get_environment("HH_TURN_NOSTAMP") != "1", draws.size(),
+		avg / maxf(draws.size(), 1), draws.max() if not draws.is_empty() else 0])
 	print("[turn-gif] %s turned %.1f deg frames %d" % [stage, rad_to_deg(before.angle_to(e.attack.aim_dir)) if is_instance_valid(e) else 0.0, shots.size()])
 	quit()
