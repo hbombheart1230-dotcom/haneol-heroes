@@ -122,8 +122,8 @@ func _draw_portrait(c: CanvasItem, ctr: Vector2) -> void:
 		var rr := 19.0 * pop
 		c.draw_circle(s, rr + 2.5, UiStyle.GOLD)
 		c.draw_circle(s, rr, UiStyle.SEAL_INK)
-		UiStyle.text(c, UiStyle.TITLE_FONT, s + Vector2(-rr, rr * 0.45), str(progress.level), int(24 * pop), Ink.PAPER,
-			rr * 2.0, Color(0, 0, 0, 0.0), 0)
+		SteppedText.text(c, UiStyle.TITLE_FONT, s + Vector2(-rr, rr * 0.45), str(progress.level), int(24 * pop), Ink.PAPER,
+			rr * 2.0, Color(0, 0, 0, 0.0), 0)  # 튀는 동안 크기마다 글자판을 새로 만들지 않게 (폰 멈칫, 끊김 12-05)
 
 
 func _draw_health(c: CanvasItem, r: Rect2) -> void:
@@ -148,12 +148,39 @@ func _draw_cards(c: CanvasItem, at: Vector2) -> void:
 		UiStyle.GOLD if n > 0 else Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.8), 5)
 
 
+## 판 시작 예열(FxWarmupLayer)이 미리 그릴 글자: [글꼴, 글, px, 테두리 px]. 경지 도장 수·"경지 오름"이 튀며 닿는 단위 크기 모두와
+## 아래 안내 줄 (처음 경지가 오를 때 글자판을 새로 만들어 올리느라 폰이 멈칫했다 — S20 한산 첫 경지 오름, 끊김 12-05).
+static func warm_texts() -> Array:
+	var out: Array = []
+	for px in _stepped(24, 1.35):
+		out.append([UiStyle.TITLE_FONT, "0123456789", px, 0])
+	for px in _stepped(48, 1.25):
+		out.append([UiStyle.TITLE_FONT, "경지 오름", px, 7])
+	out.append([UiStyle.BODY_FONT, "패 +1 · 다음 숨 고르기에서 고른다", 22, 4])
+	var pops := " ".join(PackedStringArray(LABELS.values())) + " +0123456789"
+	out.append([UiStyle.BODY_FONT, pops, 22, 4])  # 행동 점수 ("연타 +3")
+	out.append([UiStyle.BODY_FONT, "처치 0123456789", 20, 4])
+	out.append([UiStyle.TITLE_FONT, "× 0123456789", 24, 5])  # 패 수
+	out.append([UiStyle.BODY_FONT, "0123456789", 16, 3])  # 체력 수
+	return out
+
+
+## base px를 1~top배로 튀길 때 SteppedText가 쓰는 크기들.
+static func _stepped(base: int, top: float) -> Array:
+	var out: Array = []
+	for px in range(base, int(base * top) + 1):
+		var b := SteppedText.base_px(px)
+		if not out.has(b):
+			out.append(b)
+	return out
+
+
 ## 묶음 아래 붓글씨 "경지 오름" + "패 +1 · 다음 숨 고르기에서 고른다" (싸움 한가운데를 가리지 않게 구석 가까이).
 func _draw_level_up(c: CanvasItem, at: Vector2) -> void:
 	var t := LEVEL_TIME - level_t
 	var a := clampf(t / 0.12, 0.0, 1.0) * clampf(level_t / 0.35, 0.0, 1.0)
 	var s := 1.0 + 0.25 * maxf(1.0 - t / 0.18, 0.0)
-	UiStyle.text(c, UiStyle.TITLE_FONT, at, "경지 오름", int(48 * s), Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.9 * a), 7)
+	SteppedText.text(c, UiStyle.TITLE_FONT, at, "경지 오름", int(48 * s), Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.9 * a), 7)
 	UiStyle.text(c, UiStyle.BODY_FONT, at + Vector2(4, 30), "패 +1 · 다음 숨 고르기에서 고른다", 22, Color(UiStyle.PAPER, a), -1,
 		Color(0, 0, 0, 0.8 * a), 4)
 

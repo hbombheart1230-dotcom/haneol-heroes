@@ -1,0 +1,52 @@
+class_name TextWarm
+extends RefCounted
+## 판 시작 글자 예열 목록 (FxWarmupLayer가 그린다): 싸우는 중 처음 나오는 글자를 그 글꼴·크기·테두리로 [글꼴, 글, px, 테두리 px].
+## 글꼴은 크기·테두리마다 글자판(텍스처)을 만들고, 새 글자마다 그려 넣어 다시 올린다 — 싸우는 중 처음이면 폰(S20)이 그 틀에
+## 10~20ms(새 크기면 더) 멈칫했다 (강화 받음 글·우두머리 이름·안내 띠·승리 도장, 끊김 12-05). 글은 데이터에서 모은다.
+
+
+## hero·stage가 없으면 늘 나오는 HUD 글자만. view_w = 화면 폭 (우두머리 이름이 폭에 맞춰 줄어드는 크기, 0이면 줄임 없음).
+static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float = 0.0) -> Array:
+	var im := Feedback.feel_data().impact_data()
+	var out: Array = HeroBadge.warm_texts() + ComboCounter.warm_texts(load(ComboCounter.DATA_PATH) as ComboTextData) + WaveBanner.warm_texts()
+	for px in [im.number_size, im.number_size_big, im.number_size_heavy]:  # 피해 숫자 (FxLayer: 테두리 + 글씨)
+		out.append([UiStyle.TITLE_FONT, "0123456789", px, im.number_outline])
+	for bonus in [HitBonus.COUNTER, HitBonus.BACK, HitBonus.GUARD]:  # 반격·뒤치기 글자 (FxLayer.add_label → 숫자와 같은 그리기)
+		out.append([UiStyle.TITLE_FONT, String(HitBonus.label(bonus, im)[0]), im.label_size, im.number_outline])
+	out.append([UiStyle.BODY_FONT, "0123456789:", 34, 6])  # 시계 (Hud)
+	out += RewardFx.warm_texts(hero)
+	out += BossBanner.warm_texts(bosses(stage), view_w)
+	out += FirstTimeTip.warm_texts()
+	var fin := FinaleStamp.DATA
+	out.append([UiStyle.TITLE_FONT, fin.text, fin.font_px, 18])  # 승리 도장 (FinaleStamp._draw)
+	return out
+
+
+## stage에서 닿는, 우두머리 띠가 뜨는 적들: 우두머리(is_boss)와 boss_feel이 있는 중간 우두머리·정예 무리
+## (BossBanner가 elite_spawned로도 띄운다). 전장 자료를 따라 내려간다: 우두머리·물결 표·정예 무리 어디든.
+static func bosses(stage: StageTheme) -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	if stage == null:
+		return out
+	var seen := {}
+	var todo: Array = [stage]
+	while not todo.is_empty():
+		var v: Variant = todo.pop_back()
+		if v is Array:
+			todo.append_array(v)
+			continue
+		if v is Dictionary:
+			todo.append_array((v as Dictionary).values())
+			continue
+		if not (v is Resource) or v is Texture or v is PackedScene or v is Script or v is Mesh or v is AudioStream:
+			continue
+		var id := (v as Object).get_instance_id()
+		if seen.has(id):
+			continue
+		seen[id] = true
+		if v is EnemyData and ((v as EnemyData).is_boss or (v as EnemyData).boss_feel != null):
+			out.append(v as EnemyData)
+		for p in (v as Object).get_property_list():
+			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY or p["type"] == TYPE_DICTIONARY):
+				todo.append((v as Object).get(p["name"]))
+	return out
