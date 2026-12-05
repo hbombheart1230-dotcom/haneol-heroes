@@ -14,7 +14,7 @@ extends SkillDef
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
 @export_group("숏폼 연출 (사용자 2026-12-05 해시계 A+C, 그림·소리만)")
-## A: 눈금마다 떠오르는 글자 (차례대로, 비면 끔), 판 반경 대비 자리, 색·크기·남는 시간 배율.
+## A: 눈금마다 떠오르는 글자 (차례대로, 비면 끔 — 게임 붓 글꼴에 한자가 없어 한글 읽기로, 검토), 판 반경 대비 자리, 색·크기·남는 시간 배율.
 @export var zodiac: String = ""
 @export var zodiac_reach: float = 0.78
 @export var zodiac_color: Color = Color(1.0, 0.82, 0.35, 1.0)
@@ -29,7 +29,7 @@ extends SkillDef
 @export var mark_color: Color = Color(0.1, 0.08, 0.12, 0.85)
 @export var edge_art: Texture2D
 @export var edge_time: float = 0.0
-@export var edge_alpha: float = 0.55
+@export var edge_color: Color = Color(0.06, 0.05, 0.08, 0.7)
 @export var edge_thick: float = 70.0
 @export var release_sfx: StringName = &""
 @export var release_pitch: float = 1.6

@@ -2,13 +2,12 @@ class_name SundialFx
 extends Node2D
 ## 해시계 멈춤 숏폼 연출 (사용자 2026-12-05 해시계 A+C, 그림·소리만 — 판정·피해·느려짐은 SundialSkill 그대로):
 ## A. 그림자 바늘이 눈금을 지날 때마다 그 눈금 자리에 금빛 십이지 글자가 떠올랐다 사라진다 (FxLayer 글자).
-## C. 느려진 적마다 머리 위에 먹 시계 바늘이 천천히 돌고, 화면 가장자리에 먹이 1초 번졌다 걷히며, 끝날 때 '째깍'.
+## C. 느려진 적마다 머리 위에 금빛 시계 바늘이 천천히 돌고, 화면 가장자리에 먹이 1초 번졌다 걷히며, 끝날 때 '째깍'.
 
 var skill: SundialSkill
 var _marks: Array[WeakRef] = []
 var _age: float = 0.0
 var _life: float = 1.0
-var _edge: Node2D
 var _ticked: bool = false
 
 
@@ -41,13 +40,6 @@ static func start(ctx: SkillContext, s: SundialSkill, center: Vector2, targets: 
 	ctx.add_to_world(n, center)
 	n.z_as_relative = false
 	n.z_index = 5  # 적 위 (FxLayer와 같은 층)
-	if s.edge_time > 0.0 and s.edge_art:
-		var layer := CanvasLayer.new()
-		layer.layer = 4  # HUD 아래
-		n.add_child(layer)
-		n._edge = Node2D.new()
-		n._edge.draw.connect(n._draw_edge)
-		layer.add_child(n._edge)
 	return n
 
 
@@ -61,11 +53,10 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	queue_redraw()
-	if _edge:
-		_edge.queue_redraw()
 
 
 func _draw() -> void:
+	_draw_edge()
 	var art := skill.mark_art
 	if art == null or _age >= skill.mark_time:
 		return
@@ -82,21 +73,26 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 화면 가장자리 먹 번짐 (붓 띠 그림 네 줄): 번졌다 걷힌다.
+## 화면 가장자리 먹 번짐 (붓 띠 그림 네 줄): 번졌다 걷힌다. 세계 좌표로 지금 보이는 화면 가장자리에 그려
+## HUD(기술 단추·체력)보다 아래에 깔린다 (검토: CanvasLayer 4는 HUD 위를 덮었다).
 func _draw_edge() -> void:
 	var tex := skill.edge_art
 	if tex == null or _age >= skill.edge_time:
 		return
 	var k := _age / maxf(skill.edge_time, 0.001)
-	var a := sin(k * PI) * skill.edge_alpha
-	var vp := _edge.get_viewport_rect().size
-	var t := skill.edge_thick
-	var c := Color(0.06, 0.05, 0.08, a)
-	_edge.draw_texture_rect(tex, Rect2(0.0, 0.0, vp.x, t), false, c)
-	_edge.draw_set_transform(vp, PI, Vector2.ONE)
-	_edge.draw_texture_rect(tex, Rect2(0.0, 0.0, vp.x, t), false, c)
-	_edge.draw_set_transform(Vector2(0.0, vp.y), -PI * 0.5, Vector2.ONE)
-	_edge.draw_texture_rect(tex, Rect2(0.0, 0.0, vp.y, t), false, c)
-	_edge.draw_set_transform(Vector2(vp.x, 0.0), PI * 0.5, Vector2.ONE)
-	_edge.draw_texture_rect(tex, Rect2(0.0, 0.0, vp.y, t), false, c)
-	_edge.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var c := Color(skill.edge_color, skill.edge_color.a * sin(k * PI))
+	var inv := get_viewport().get_canvas_transform().affine_inverse()
+	var vp := get_viewport_rect().size
+	var tl := to_local(inv * Vector2.ZERO)
+	var br := to_local(inv * vp)
+	var sz := br - tl
+	var t := skill.edge_thick * absf(sz.x) / maxf(vp.x, 1.0)  # 줌이 바뀌어도 화면에서 같은 두께
+	draw_set_transform(tl, 0.0, Vector2.ONE)
+	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.x, t), false, c)
+	draw_set_transform(br, PI, Vector2.ONE)
+	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.x, t), false, c)
+	draw_set_transform(Vector2(tl.x, br.y), -PI * 0.5, Vector2.ONE)
+	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.y, t), false, c)
+	draw_set_transform(Vector2(br.x, tl.y), PI * 0.5, Vector2.ONE)
+	draw_texture_rect(tex, Rect2(0.0, 0.0, sz.y, t), false, c)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
