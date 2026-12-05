@@ -62,7 +62,13 @@ func _line(name: String, rs: Array) -> String:
 
 const RING_SHARE_MAX := 0.85
 ## 2026-12-03 메인: spawn-entry 걸어 들어오기로 둥근 진 시간 소폭 증가 수용
-const RING_TIME_MULT := 1.35  # 1.3 → 1.35 (12-03): 등장 걸어 들어오기(spawn-entry)로 두 판 다 ~17초 길어져 비 1.297 → 1.312 (광개토, 경계)
+## 비율(둥근 진 판 ÷ 대형 뺀 판)은 이제 참고 줄로만 찍는다 (2026-12-05 메인): 영웅이 빨라지면 분모가 줄어 진을 깨는 시간이 그대로여도
+## 선을 넘는다. 손맛 v3 (사임당 박자↑) 씨앗 11·23·37 — 16 전 af133082: 둥근 진 268.6초 / 대형 뺀 216.8초 = ×1.24,
+## v3 cdf19f71: 272.9초 / 200.5초 = ×1.36 (진 시간은 그대로, 분모만 줄어 1.35 실패). 씨앗마다 둥근 진 판은 ±50초 흔들린다.
+const RING_TIME_MULT := 1.35  # 참고 (예전 선: 1.3 → 1.35 12-03, spawn-entry로 광개토 비 1.297 → 1.312)
+## 둥근 진 판 평균 시간 상한(초, 영웅마다): 16 전 af133082 측정 × 약 1.12 (씨앗 흔들림 여유). 광개토 183.1 · 사임당 268.6 · 세종 160.7 · 순신 246.2.
+## 통과시키려 늘리지 않는다 — 넘으면 진을 깨는 시간이 실제로 늘어난 것.
+const RING_TIME_MAX := {"gwanggaeto": 205.0, "shin_saimdang": 300.0, "sejong": 180.0, "yi_sun_sin": 275.0}
 
 
 ## 대형이 있는 실제 판 (엄폐 켬, 완벽히 피하는 봇): plain = 같은 영웅의 대형 뺀 엄폐 판 (시간 비교), home = 주인 영웅.
@@ -74,7 +80,9 @@ func _with_ring(hero: String, label: String, plain: Array, home: bool = false) -
 	# 세종 경복궁 둥근 진이 씨앗 하나에서 짐 (46833247101), 광개토 원정은 1/3까지 갔었다 (build/plan/learned_bands_2026-12-02.md).
 	assert_int(reached).override_failure_message("%s 둥근 진 우두머리 %d/3" % [label, reached]).is_greater_equal(2)
 	assert_float(HazardRuns.mean(rs, "share")).override_failure_message("%s 둥근 진 피해 몫" % label).is_less_equal(RING_SHARE_MAX)
-	assert_float(HazardRuns.mean(rs, "time")).override_failure_message("%s 둥근 진 판 시간" % label).is_less_equal(HazardRuns.mean(plain, "time") * RING_TIME_MULT)
+	var ratio := HazardRuns.mean(rs, "time") / maxf(HazardRuns.mean(plain, "time"), 1.0)
+	print("[hazard-sim] %s 둥근 진 시간 비 ×%.2f (참고, 예전 선 ×%.2f)" % [label, ratio, RING_TIME_MULT])
+	assert_float(HazardRuns.mean(rs, "time")).override_failure_message("%s 둥근 진 판 시간" % label).is_less_equal(float(RING_TIME_MAX.get(hero, 300.0)))
 
 
 func test_sejong_home_with_cover() -> void:
