@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"hell_myeong_sync"
+for_ids = PackedStringArray("myeong_ashigaru", "waegun_soldier")
+kind = 7
+label = "맞춰 덤비기"
+min_level = 2
+hell_only = true
+min_wave = 4
+sync_radius = 260.0
+sync_window = 0.2

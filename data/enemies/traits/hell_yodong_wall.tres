@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"hell_yodong_wall"
+for_ids = PackedStringArray("yodong_shieldman")
+kind = 1
+label = "방패 벽"
+min_level = 2
+hell_only = true
+min_wave = 4
+ally_ids = PackedStringArray("archer", "yodong_archer")
+gap = 90.0
+ally_radius = 600.0
+hold_radius = 24.0
+wall_spread = 46.0
