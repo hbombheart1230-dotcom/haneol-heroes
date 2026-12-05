@@ -3,6 +3,12 @@ extends RefCounted
 ## 기술 모습 성장(LookTier)의 그림 꾸밈: 기술 그림 밑 같은 모양 먹 그림자 층(VfxInkShadow)에 더 얹는다.
 ## 붓 번짐 (크게 깐 먹) → 먹 꼬리 (뒤로 민 먹) → 가장자리 금선 (조금 크게 깐 금) 순서로 (뒤에 넣은 것이 위).
 ## 영웅 색 띠(ramp)가 있는 기술 그림만. 크기·수·판정은 그대로, 같은 층이라 그리기 호출은 그 층 하나.
+## 조각으로 모이는 그림(piece_count > 0)은 조각마다 같은 부채꼴을 단색으로 (piece): 나온 조각에만 붙어 혼자 남는 덩어리가 없다.
+
+static var _p := PackedVector2Array()
+static var _c := PackedColorArray()
+static var _ni := PackedInt32Array()
+static var _nf := PackedFloat32Array()
 
 
 ## 그림 한 장 (VfxDecals.burst): size = 그림 지름, life·grow = 그림과 같이.
@@ -42,3 +48,35 @@ static func strip(shadow: VfxInkShadow, d: SkillVfxData, a: Vector2, b: Vector2,
 		shadow.add_strip(tex, a, b, w * g.rim_size, Color(g.rim_color, g.rim_alpha), life)
 	if g.fresh_rim_time > 0.0 and LookTier.take_fresh(d.ramp):
 		shadow.add_strip(tex, a, b, w * g.rim_size * 1.06, Color(g.rim_color, g.fresh_rim_alpha), g.fresh_rim_time)
+
+
+## 조각 하나 (VfxPiecesDraw): 같은 부채꼴(fan·pts·uvs)을 조각 가운데 기준으로 키우거나(번짐·금선) 쓸어 가는 쪽 반대로 밀어(꼬리)
+## 단색으로 item(VfxPieces.decor, 조각 뒤)에 그린다. 진하기는 그 조각의 진하기(cols 알파 = 수명·나옴·가장자리)를 따른다.
+## 반환: 그린 겹 수 (시험).
+static func piece(item: RID, d: SkillVfxData, fan: PackedInt32Array, pts: PackedVector2Array, cols: PackedColorArray,
+		uvs: PackedVector2Array, center: Vector2, tex: Texture2D, sweep: Vector2) -> int:
+	var g := LookTier.growth_for(d.ramp) if d else null
+	var t := LookTier.tier_for(d.ramp) if d else 0
+	if g == null or t < LookTier.TAIL_FROM or tex == null or pts.size() < 3:
+		return 0
+	var radius := center.distance_to(pts[1])
+	var n := 1
+	if t >= LookTier.BLEED_FROM:
+		n += 1
+		_emit(item, fan, pts, cols, uvs, center, g.bleed_size, Vector2.ZERO, Color(g.bleed_color, g.bleed_alpha), tex)
+	_emit(item, fan, pts, cols, uvs, center, 1.0, -sweep.normalized() * radius * g.tail_offset,
+		Color(g.tail_color, g.tail_alpha), tex)
+	if t >= LookTier.LAYER_FROM and g.rim_alpha > 0.0:
+		n += 1
+		_emit(item, fan, pts, cols, uvs, center, g.rim_size, Vector2.ZERO, Color(g.rim_color, g.rim_alpha), tex)
+	return n
+
+
+static func _emit(item: RID, fan: PackedInt32Array, pts: PackedVector2Array, cols: PackedColorArray, uvs: PackedVector2Array,
+		center: Vector2, scale: float, off: Vector2, col: Color, tex: Texture2D) -> void:
+	_p.resize(pts.size())
+	_c.resize(pts.size())
+	for j in pts.size():
+		_p[j] = center + (pts[j] - center) * scale + off
+		_c[j] = Color(col.r, col.g, col.b, col.a * cols[j].a)
+	RenderingServer.canvas_item_add_triangle_array(item, fan, _p, _c, uvs, _ni, _nf, tex.get_rid())

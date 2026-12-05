@@ -27,6 +27,8 @@ var _glow: Node2D
 var _ink: Node2D
 ## 조각 묶음 그리기와 그 버퍼 (VfxPiecesDraw, 한 번 만들어 채워 쓴다).
 var _drawer: VfxPiecesDraw
+## 기술 모습 성장 조각 꾸밈 (LookDecor.piece: 먹 번짐·꼬리·금선): 조각 뒤, 셰이더 없는 단색. 꾸밈이 없으면 비어 있다.
+var decor: Node2D
 
 
 func _init(p_stage: SkillStageFeel = null) -> void:
@@ -42,6 +44,9 @@ func _init(p_stage: SkillStageFeel = null) -> void:
 	_ink = Node2D.new()
 	_ink.draw.connect(_draw_ink)
 	add_child(_ink)
+	decor = Node2D.new()
+	decor.show_behind_parent = true
+	add_child(decor)
 
 
 func set_ink_material(m: Material) -> void:
@@ -175,6 +180,7 @@ static func piece_progress(t: float, i: int, n: int, sweep: float, settle: float
 
 
 func _draw() -> void:
+	RenderingServer.canvas_item_clear(decor.get_canvas_item())  # 조각 꾸밈은 조각과 같은 틀에 다시 채운다
 	for st in _sets:
 		_drawer.draw_set(self, st)  # 조각·띠·두루마리 (VfxPiecesDraw)
 

@@ -89,6 +89,15 @@ func test_decor_adds_layers_by_tier_and_keeps_tier_zero_untouched() -> void:
 	var pieces: VfxInkShadow = auto_free(VfxInkShadow.new())
 	LookDecor.burst(pieces, d, Vector2.ZERO, 0.0, 200.0, Vector2.RIGHT, 0.5, 1.2)
 	assert_int(pieces.count()).is_equal(0)
+	var item := RenderingServer.canvas_item_create()  # 조각 꾸밈 (VfxPieces.decor): 2 꼬리 · 3 +번짐 · 4 +금선
+	var fan := PackedInt32Array([0, 1, 2])
+	var pts := PackedVector2Array([Vector2.ZERO, Vector2(100, 0), Vector2(0, 100)])
+	var cols := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE])
+	var uvs := PackedVector2Array([Vector2(0.5, 0.5), Vector2(1, 0.5), Vector2(0.5, 1)])
+	for t2 in 5:
+		LookTier.force(d.ramp.row, t2, yi.look_growth)
+		assert_int(LookDecor.piece(item, d, fan, pts, cols, uvs, Vector2.ZERO, d.decal, Vector2.UP)).override_failure_message("piece %d" % t2).is_equal(want[t2])
+	RenderingServer.free_rid(item)
 	var plain := SkillVfxData.new()  # 영웅 색 띠 없는 그림 (적·무대): 그대로
 	plain.decal = d.decal
 	var none: VfxInkShadow = auto_free(VfxInkShadow.new())
