@@ -31,6 +31,11 @@ extends Resource
 ## 스프라이트 표시 배율과 발 위치 보정(px).
 @export var sprite_scale: float = 0.75
 @export var sprite_offset: Vector2 = Vector2(0, -30)
+## 늘 켜진 얇은 몸 테두리 (EvadeRim이 회피 금테가 꺼져 있을 때 그린다): 붉은 옷 영웅이 붉은 적 예고와 섞이지 않게
+## (사용자 2026-12-05 세종 '가'). 알파 0이면 없음. 굵기(px)는 방향마다 jitter만큼 들쭉날쭉 (마른 붓 결, 0 = 고른 테).
+@export var idle_rim_color: Color = Color(1.0, 0.82, 0.35, 0.0)
+@export var idle_rim_px: float = 1.6
+@export_range(0.0, 1.0) var idle_rim_jitter: float = 0.5
 
 @export_group("능력치")
 @export var max_hp: int = 100
@@ -89,6 +94,8 @@ extends Resource
 @export var blade_bite: BladeBiteData
 ## 연타 중 처음 때린 몹에 붙기 (ComboLockData). 비면 꺼짐.
 @export var combo_lock: ComboLockData
+## 단단한 적을 큰 타로 맞힐 때 묵직함 (HardHitData, 비면 꺼짐). 지금은 광개토만 (사용자 2026-12-04 v3 '무게').
+@export var hard_hit: HardHitData
 
 @export_group("전투")
 ## 기합 소리 (VoiceData, 대사 없음). 비면 없음.

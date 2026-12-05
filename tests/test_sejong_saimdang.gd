@@ -185,7 +185,7 @@ func test_canvas_traps_then_damages() -> void:
 	var run := s.cast(ctx, 0.0)
 	assert_bool(e.is_stunned()).is_true()
 	assert_bool(far.is_stunned()).is_false()
-	for i in 45:
+	for i in ceili((s.delay + 0.15) / DT):  # 마지막 쾅까지 (delay, 2026-12-04 0.6→0.84)
 		run.tick(DT)
 		for n in get_children():  # 조이는 타 (WaveRake)
 			if n is WaveRake:

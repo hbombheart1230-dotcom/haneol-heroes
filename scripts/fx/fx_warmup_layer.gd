@@ -14,6 +14,8 @@ const ALPHA := 0.012
 var textures: Array = []
 ## 기술 이름 (컷인 글씨).
 var words: PackedStringArray = PackedStringArray()
+## 미리 그릴 글자 [글꼴, 글, px, 테두리 px] (글꼴은 크기·테두리마다 글자판을 따로 만든다: 싸우는 중 처음 그리면 폰이 멈칫).
+var texts: Array = []
 ## 몇 프레임 그리고 사라질지.
 var frames: int = 2
 var _left: int = 0
@@ -71,3 +73,6 @@ func _draw_set(n: Node2D) -> void:
 	if n.material == null and not words.is_empty():  # 기술 이름: 컷인과 같은 크기·테두리로 (글꼴 크기마다 글자 그림을 만든다)
 		var st := SkillStageFeel.get_default()
 		SkillCutin.draw_name(n, Vector2(-40, 0), " ".join(words), st.cutin_font_px if st else 84, 0.05, Color.WHITE)
+	if n.material == null:
+		for t: Array in texts:
+			UiStyle.text(n, t[0], Vector2(-40, 0), t[1], t[2], Color.WHITE, -1.0, Color.BLACK, t[3])

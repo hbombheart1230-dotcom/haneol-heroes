@@ -65,6 +65,8 @@ func refresh() -> void:
 	if player == null or player.hero == null:
 		return
 	var h := player.hero
+	if _sheet and _sheet != h.sprite_sheet:  # 영웅이 바뀌었다: 앞 영웅 시트 그림을 놓는다 (한 판에 영웅을 여러 번 바꿔도 쌓이지 않게, Codex 15.1 ③)
+		_sheet.release()
 	if h.sprite_sheet == null or h.sprite_sheet.anim_names.is_empty():
 		if _sprite:
 			_sprite.queue_free()

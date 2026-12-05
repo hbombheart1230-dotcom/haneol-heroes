@@ -8,7 +8,9 @@ extends Control
 static var instance: FirstTimeTip
 
 @export var fade_time: float = 0.4
-@export var font_px: int = 30
+## 기본 글 크기 (예열이 장면 없이 읽는다: 내보낸 앱엔 스크립트 기본값 읽기가 없다).
+const FONT_PX := 30
+@export var font_px: int = FONT_PX
 ## 띠 세로 자리 (화면 높이 비율)와 높이 (px). 위 시계·처치 수, 짝 띠(0.2), 물결 띠(0.36)와 안 겹치고 아래 오른쪽 기술 단추도 안 가린다.
 @export var y_ratio: float = 0.28
 @export var band_height: float = 116.0
@@ -18,6 +20,18 @@ var list: TipList
 var current: TipData
 var _left := 0.0
 var _queue: Array[TipData] = []
+
+
+## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 모든 안내 글 (띠에 뜨는 크기·테두리, _draw와 같게).
+static func warm_texts() -> Array:
+	var tl := TipList.get_default()
+	var all := PackedStringArray()
+	if tl:
+		for t: TipData in tl.tips:
+			if t:
+				all.append(t.text.replace("\n", " "))
+	var px := FONT_PX
+	return [[UiStyle.BODY_FONT, " ".join(all), px, 5]] if not all.is_empty() else []
 
 
 static func attach(hud: Control, blocked_check: Callable = Callable()) -> FirstTimeTip:

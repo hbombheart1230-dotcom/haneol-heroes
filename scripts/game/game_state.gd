@@ -11,6 +11,8 @@ var survive_time: float = 60.0
 var elapsed: float = 0.0
 var kills: int = 0
 var boss_killed: bool = false
+## 우두머리가 기록상 살아남은 장수라 물러났다 (EnemyData.defeat_retreat): 결과 화면 '적장 퇴각'.
+var boss_retreated: bool = false
 var result: Result = Result.PLAYING
 
 

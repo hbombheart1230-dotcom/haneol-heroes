@@ -96,3 +96,21 @@ func test_warm_dash_loads_only_the_dash_anim() -> void:
 func test_tutorial_practice_sheets_are_reachable() -> void:
 	var tut := load("res://data/tutorial/controls.tres") as Resource
 	assert_int(SheetPreload.collect(tut).size()).is_greater(0)
+
+
+## 영웅을 바꾸면 앞 영웅 시트 그림을 놓는다 (한 판에 여러 번 바꿔도 쌓이지 않게).
+func test_hero_change_releases_previous_hero_sheet() -> void:
+	var a := (load("res://data/heroes/sejong.tres") as HeroData).duplicate() as HeroData
+	a.sprite_sheet = a.sprite_sheet.duplicate() as SpriteSheetSet
+	var b := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).duplicate() as HeroData
+	b.sprite_sheet = b.sprite_sheet.duplicate() as SpriteSheetSet
+	var p: Player = auto_free(Player.new())
+	p.hero = a
+	var view: PlayerView = auto_free(PlayerView.new())
+	view.player = p
+	view._sheet = a.sprite_sheet
+	a.sprite_sheet.texture(0)
+	assert_bool(a.sprite_sheet._loaded.is_empty()).is_false()
+	p.hero = b
+	view.refresh()
+	assert_bool(a.sprite_sheet._loaded.is_empty()).is_true()

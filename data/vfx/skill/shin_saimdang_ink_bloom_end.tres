@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkillVfxData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" uid="uid://dwkgkkmww7del" path="res://assets/vfx/spawn_ink_bloom.png" id="2_bloom"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/shin_saimdang.tres" id="ramp_sa"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sa")
+shape = 4
+count = 8
+aim = 0
+speed = Vector2(160, 380)
+damping = 4.0
+spawn_radius = 30.0
+life = Vector2(0.3, 0.55)
+size = Vector2(14.0, 26.0)
+size_end = 0.4
+spin = 3.0
+color = Color(0.22, 0.16, 0.3, 1)
+color_end = Color(0.45, 0.32, 0.55, 0)
+decal = ExtResource("2_bloom")
+decal_size = 320.0
+decal_grow = 1.4
+decal_time = 0.6
+decal_fade_in = 0.02
+art_fill = 0.9
+growth = true
+gold_ring = false

@@ -29,60 +29,93 @@ var _wave_flash: float = 0.0
 var _wave_clock: float = 0.0
 var _wave_flash_at: int = -1
 var _wave_banner := WaveBanner.new()
-var _pace := RedrawPace.new()
 const STAGE_TITLE_TIME := 3.2
-## 보스 막대의 방금 깎인 자국 (비율): CHIP_DELAY초 뒤 CHIP_SPEED/초로 따라 내려간다.
-var _boss_chip: float = 1.0
-var _chip_wait: float = 0.0
-const CHIP_DELAY := 0.45
-const CHIP_SPEED := 0.6
+## 우두머리 체력 띠는 따로 그리는 층 (체력이 바뀔 때 Hud 전체를 다시 그리지 않게).
+var boss_bar: BossBarView
+
+
+## Hud 그림을 다시 그리는 까닭별로 나눈 층 (HudLayer). 그리는 차례는 전과 같다: 영웅 묶음 → 내닫기·기술 단추 → 처치·시간 글 → 물결 줄·무대 이름·알림 띠 → 결과.
+## 한 연출(경지 오름·물결 알림·무대 이름·반격 등)이 매 틀 돌 때 그 층만 매 틀 다시 그린다.
+var layers: Array[HudLayer] = []
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	boss_bar = BossBarView.new()
+	boss_bar.hud = self
+	add_child(boss_bar)
+	layers = [HudLayer.make("Badge", _paint_badge, _badge_key, _badge_busy),
+		HudLayer.make("Controls", _paint_controls, _controls_key, _controls_busy),
+		HudLayer.make("Status", _paint_status, _status_key, _always_busy),
+		HudLayer.make("Waves", _paint_waves, _waves_key, _waves_busy),
+		HudLayer.make("Top", _paint_top, _top_key, _always_busy)]
+	for i in layers.size():
+		layers[i].phase = float(i) / layers.size()
+		add_child(layers[i])
 
 
 func _process(delta: float) -> void:
-	_tick_boss_chip(delta)
 	_tick_wave_track(delta)
 	# 패 고르기·멈춤 동안은 띠를 그리지 않으니 시간도 세지 않는다 (안 보인 채 지나가지 않게)
 	var banner_blocked := stage_title_alpha() > 0.0 or FxLayer.numbers_hidden or get_tree().paused
 	_wave_banner.tick(delta, banner_blocked, hold_stage_title)
 	badge.player = player
 	badge.tick(delta)
-	if _pace.due(delta, _redraw_key(), _animating()):
-		queue_redraw()
 
 
-## 바뀌면 바로 다시 그리는 값 (체력·내닫기 칸·처치 수·낼 기술·판 상태·우두머리 체력과 전환 무적).
-func _redraw_key() -> Array:
+## 바뀌면 바로 다시 그리는 값 (층마다 그 층이 그리는 것만). 우두머리 체력은 BossBarView가 따로.
+func _playing() -> bool:
+	return state.is_playing() if state else false
+
+
+func _badge_key() -> Array:
+	return [player.health.current if player and player.health else 0, state.kills if state else 0, _playing()]
+
+
+func _status_key() -> Array:
+	return [state.kills if state else 0, _playing()]
+
+
+func _controls_key() -> Array:
 	var sc := controller.skill_caster if controller else null
-	var b := _boss()
-	return [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, player.health.current if player and player.health else 0, player.dash.charges if player and player.dash else 0,
-		state.kills if state else 0, state.is_playing() if state else false, sc.preview_slot() if sc else -1,
-		controller.skill_button_enabled if controller else false]
+	return [player.dash.charges if player and player.dash else 0, sc.preview_slot() if sc else -1,
+		controller.skill_button_enabled if controller else false, _playing()]
+
+
+func _waves_key() -> Variant:
+	return _playing()
+
+
+func _top_key() -> Variant:
+	return _playing()
+
+
+## 모든 층이 매 틀 다시 그리는 때: 판 끝(결과 화면)·멈춤.
+func _always_busy() -> bool:
+	return (state and not state.is_playing()) or (is_inside_tree() and get_tree().paused)
+
+
+func _badge_busy() -> bool:
+	return badge.hurt_t > 0.0 or badge.level_t > 0.0 or badge.card_pulse > 0.0 or badge.big.lost_end() >= 0.0 or _always_busy()
+
+
+func _controls_busy() -> bool:
+	var sc := controller.skill_caster if controller else null
+	return _always_busy() or (sc != null and (sc.counter_time_left() > 0.0 or (sc.input and sc.input.state == SkillInput.State.CHARGING)))
+
+
+func _waves_busy() -> bool:
+	return _wave_banner.is_showing() or _wave_flash > 0.0 or stage_title_alpha() > 0.0 or _always_busy()
+
+
+## 어느 층이든 매 틀 다시 그리는 연출 중이면 true (BossBarView도 이때는 매 틀: 전에 Hud 하나였을 때와 같게).
+func animating() -> bool:
+	return _animating()
 
 
 ## 매 틀 움직여야 하는 연출 중 (물결 알림·무대 이름·맞음 흔들림·경지 오름·반격 알림·기 모으기·판 끝·멈춤).
 func _animating() -> bool:
-	if _wave_banner.is_showing() or _wave_flash > 0.0 or badge.hurt_t > 0.0 or badge.level_t > 0.0 or badge.card_pulse > 0.0 or badge.big.lost_end() >= 0.0:
-		return true
-	if stage_title_alpha() > 0.0 or (state and not state.is_playing()) or (is_inside_tree() and get_tree().paused):
-		return true
-	var sc := controller.skill_caster if controller else null
-	return sc != null and (sc.counter_time_left() > 0.0 or (sc.input and sc.input.state == SkillInput.State.CHARGING))
-
-
-func _tick_boss_chip(delta: float) -> void:
-	var b := _boss()
-	var pct := b.health.percent() if b else 1.0
-	if _boss_chip <= pct:
-		_boss_chip = pct
-		_chip_wait = CHIP_DELAY
-	elif _chip_wait > 0.0:
-		_chip_wait -= delta
-	else:
-		_boss_chip = move_toward(_boss_chip, pct, CHIP_SPEED * delta)
+	return _badge_busy() or _controls_busy() or _waves_busy()
 
 
 ## 물결이 곧 시작됨 (EnemySpawner.wave_announce): 크게 알리고, 위쪽 점도 그 점에서 번진다.
@@ -112,40 +145,55 @@ func wave_track_visible() -> bool:
 	return _wave_runner() != null and not hold_stage_title and state != null and state.is_playing()
 
 
-func _draw_wave_track() -> void:
+func _draw_wave_track(c: CanvasItem) -> void:
 	if not wave_track_visible():
 		return
 	var runner := _wave_runner()
 	var cx := (BossBarDrawer.TOP_FREE.x + size.x - 70.0) * 0.5  # 우두머리 막대와 같은 가운데
-	WaveTrackDrawer.draw(self, WaveTrack.kinds(runner.data), WaveTrack.states(runner), WaveTrack.shown_number(runner),
+	WaveTrackDrawer.draw(c, WaveTrack.kinds(runner.data), WaveTrack.states(runner), WaveTrack.shown_number(runner),
 		cx, _wave_flash, _wave_flash_at, _wave_clock)
 
 
-func _boss() -> Enemy:
+## 살아 있는 첫 우두머리 (없으면 null).
+func boss() -> Enemy:
 	var bosses: Array = get_tree().get_nodes_in_group(Enemy.BOSS_GROUP) if is_inside_tree() else []
 	var b := bosses[0] as Enemy if not bosses.is_empty() else null
 	return b if b and is_instance_valid(b) and not b.health.is_dead() else null
 
 
-func _draw() -> void:
+func _paint_badge(c: CanvasItem) -> void:
 	if player:
 		badge.player = player
 		badge.progress = progress
-		badge.draw(self, state.kills if state else 0)
-		_draw_dash_pips()
-	if controller and controller.skill_caster:
-		SkillButtonDrawer.draw(self, controller, get_theme_default_font())
+		badge.draw(c, state.kills if state else 0)
+
+
+## 처치·시간 글: 기술 단추(반격 때 화면 가장자리 띠)보다 위 — 전과 같은 차례.
+func _paint_status(c: CanvasItem) -> void:
 	if state:
-		_draw_status()
-		_draw_boss_bar()
-		_draw_wave_track()
-		_draw_stage_title()
+		_draw_status(c)
+
+
+func _paint_controls(c: CanvasItem) -> void:
+	if player:
+		_draw_dash_pips(c)
+	if controller and controller.skill_caster:
+		SkillButtonDrawer.draw(c, controller, get_theme_default_font())
+
+
+func _paint_waves(c: CanvasItem) -> void:
+	if state:
+		_draw_wave_track(c)
+		_draw_stage_title(c)
 		if not FxLayer.numbers_hidden:  # 패 고르기 화면 동안 숨김 (SealChoice.BATTLE_TEXT 와 같은 때)
-			_wave_banner.draw(self, size)
+			_wave_banner.draw(c, size)
+
+
+func _paint_top(c: CanvasItem) -> void:
 	if show_touch_debug and GameSettings.show_stats and controller:
-		_draw_touch_debug()
+		_draw_touch_debug(c)
 	if state and not state.is_playing():
-		_draw_result()
+		ResultDrawer.draw(self, c)
 
 
 ## 조작 안내 중에는 무대 문구를 띄우지 않는다 (시간이 멈춰 있어 안 사라지고 연습 상대를 가린다). 끝나면 처음부터.
@@ -169,43 +217,36 @@ func stage_title_alpha() -> float:
 	return clampf(STAGE_TITLE_TIME - state.elapsed, 0.0, 1.0)
 
 
-func _draw_stage_title() -> void:
+func _draw_stage_title(c: CanvasItem) -> void:
 	var a := stage_title_alpha()
 	if a <= 0.0:
 		return
 	var y := size.y * 0.3
 	var band := Rect2(0, y - 92, size.x, 190)
-	draw_rect(band, Color(UiStyle.LACQUER, 0.8 * a))
-	draw_line(band.position, Vector2(band.end.x, band.position.y), Color(UiStyle.GOLD, a), 2.0)
-	draw_line(Vector2(0, band.end.y), band.end, Color(UiStyle.GOLD, a), 2.0)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y - 46), stage.year_label, 30, Color(UiStyle.PAPER, a), size.x)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y + 30), stage.title, 84, Color(UiStyle.GOLD, a), size.x)
-	UiStyle.gold_rule(self, Vector2(size.x * 0.5, y + 50), size.x * 0.22, a)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 82), stage.subtitle, 22, Color(UiStyle.PAPER, 0.9 * a), size.x,
+	c.draw_rect(band, Color(UiStyle.LACQUER, 0.8 * a))
+	c.draw_line(band.position, Vector2(band.end.x, band.position.y), Color(UiStyle.GOLD, a), 2.0)
+	c.draw_line(Vector2(0, band.end.y), band.end, Color(UiStyle.GOLD, a), 2.0)
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y - 46), stage.year_label, 30, Color(UiStyle.PAPER, a), size.x)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(0, y + 30), stage.title, 84, Color(UiStyle.GOLD, a), size.x)
+	UiStyle.gold_rule(c, Vector2(size.x * 0.5, y + 50), size.x * 0.22, a)
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y + 82), stage.subtitle, 22, Color(UiStyle.PAPER, 0.9 * a), size.x,
 		Color(0, 0, 0, 0.6 * a), 4)
 
 
-func _draw_status() -> void:
+func _draw_status(c: CanvasItem) -> void:
 	var font := get_theme_default_font()
 	var t := "%d" % ceili(state.time_left())
 	if state.survive_time <= 0.0:  # 런: 지난 시간 (분:초)
 		t = "%d:%02d" % [floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
 	if progress == null:
-		_ink_text(font, Vector2(16, 200), "처치 %d" % state.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
+		_ink_text(c, font, Vector2(16, 200), "처치 %d" % state.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
 	# 위쪽 가운데는 우두머리 띠 자리: 시간은 톱니 단추 아래
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(size.x - 112, 196), t, 34, UiStyle.PAPER, 120, Color(0, 0, 0, 0.85), 6)
-
-
-## 보스 체력 막대 (보스가 살아 있을 때 화면 위).
-func _draw_boss_bar() -> void:
-	var b := _boss()
-	if b:
-		BossBarDrawer.draw(self, b, _boss_chip, size.x, BossBarDrawer.TOP_FREE.y, BossBarDrawer.TOP_FREE.x, boss_bar_right)  # 단계 눈금·자국·전환 무적
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(size.x - 112, 196), t, 34, UiStyle.PAPER, 120, Color(0, 0, 0, 0.85), 6)
 
 
 ## 내닫기 충전: 먹 붓 고리 칸 (영웅 체력 띠와 같은 먹·금). 찬 칸 = 금빛 번짐이 속을 채움,
 ## 차는 중 = 고리를 따라 금빛 호가 도는 빈 칸, 빈 칸 = 옅은 먹 고리만.
-func _draw_dash_pips() -> void:
+func _draw_dash_pips(cv: CanvasItem) -> void:
 	var d := player.dash
 	var st := InkUiStyle.default()
 	var origin := Vector2(48, size.y - 64)
@@ -213,39 +254,35 @@ func _draw_dash_pips() -> void:
 		var c := origin + Vector2(i * 56, 0)
 		var r := st.pip_radius
 		if i < d.charges:
-			InkPaint.wash(self, c, r * st.pip_fill_scale, st.pip_gold)
-			InkPaint.ring(self, c, r, st.pip_ring)
-			draw_arc(c, r * 0.9, 0.0, TAU, 24, Color(st.pip_gold, 0.9), 2.0)  # 찼다: 금 테두리가 한 바퀴 닫힘
+			InkPaint.wash(cv, c, r * st.pip_fill_scale, st.pip_gold)
+			InkPaint.ring(cv, c, r, st.pip_ring)
+			cv.draw_arc(c, r * 0.9, 0.0, TAU, 24, Color(st.pip_gold, 0.9), 2.0)  # 찼다: 금 테두리가 한 바퀴 닫힘
 		else:
-			InkPaint.ring(self, c, r, st.pip_empty)
+			InkPaint.ring(cv, c, r, st.pip_empty)
 			if i == d.charges:
-				draw_arc(c, r * 0.9, -PI / 2, -PI / 2 + TAU * d.get_recharge_ratio(), 24, Color(st.pip_gold, 0.85), 4.0)
+				cv.draw_arc(c, r * 0.9, -PI / 2, -PI / 2 + TAU * d.get_recharge_ratio(), 24, Color(st.pip_gold, 0.85), 4.0)
 	var sc := player.get_node_or_null("SkillCaster") as SkillCaster
-	WalkBandDrawer.draw(self, origin, d.max_charges, d.charges, 56.0, st.pip_radius, sc.dash_auto.walk if sc and sc.dash_auto else null)  # 고리·파란 칸: 걸음 기운 (긴 내닫기)
+	WalkBandDrawer.draw(cv, origin, d.max_charges, d.charges, 56.0, st.pip_radius, sc.dash_auto.walk if sc and sc.dash_auto else null)  # 고리·파란 칸: 걸음 기운 (긴 내닫기)
 
 
-func _draw_result() -> void:
-	ResultDrawer.draw(self)
-
-
-func _draw_touch_debug() -> void:
+func _draw_touch_debug(c: CanvasItem) -> void:
 	var t := controller.touch_input
 	if t.is_active():
-		draw_arc(t.get_anchor(), t.full_speed_radius, 0, TAU, 32, Color(Ink.INK, 0.12), 2.0)
-		draw_circle(t.get_anchor(), 6, Color(Ink.INK, 0.25))
-		draw_circle(t.get_current(), 10, Color(Ink.INK, 0.3))
+		c.draw_arc(t.get_anchor(), t.full_speed_radius, 0, TAU, 32, Color(Ink.INK, 0.12), 2.0)
+		c.draw_circle(t.get_anchor(), 6, Color(Ink.INK, 0.25))
+		c.draw_circle(t.get_current(), 10, Color(Ink.INK, 0.3))
 	var font := get_theme_default_font()
 	var enemies := get_tree().get_nodes_in_group(Enemy.GROUP).size()
 	var info := "초당 %d장 · 적 %d" % [Engine.get_frames_per_second(), enemies]
 	if controller.dash_note != "":
-		_ink_text(font, Vector2(16, size.y - 140), controller.dash_note, HORIZONTAL_ALIGNMENT_LEFT, size.x - 32, 20)
-	_ink_text(font, Vector2(16, size.y - 110), info, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+		_ink_text(c, font, Vector2(16, size.y - 140), controller.dash_note, HORIZONTAL_ALIGNMENT_LEFT, size.x - 32, 20)
+	_ink_text(c, font, Vector2(16, size.y - 110), info, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
 
 
 ## 한지 바탕 위 글자: 먹색 + 종이색 테두리.
-func _ink_text(font: Font, pos: Vector2, text: String, align: HorizontalAlignment, width: float, size_px: int) -> void:
-	draw_string_outline(font, pos, text, align, width, size_px, 5, Color(Ink.PAPER, 0.9))
-	draw_string(font, pos, text, align, width, size_px, Color(Ink.INK, 0.9))
+func _ink_text(c: CanvasItem, font: Font, pos: Vector2, text: String, align: HorizontalAlignment, width: float, size_px: int) -> void:
+	c.draw_string_outline(font, pos, text, align, width, size_px, 5, Color(Ink.PAPER, 0.9))
+	c.draw_string(font, pos, text, align, width, size_px, Color(Ink.INK, 0.9))
 
 
 ## 경지가 오른 순간 (RunProgress.leveled_up): 고리·도장 번쩍 + "경지 오름" + "패 +1". 싸움은 멈추지 않는다.

@@ -73,6 +73,7 @@ marks = SubResource("Rain")
 [resource]
 script = ExtResource("1_enemy")
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal"), ExtResource("g_bow_fan"), ExtResource("g_hard_kite")])
+death_hold = 0.0
 id = &"khitan_bow_captain"
 display_name = "거란 망령 명궁"
 max_hp = 1000

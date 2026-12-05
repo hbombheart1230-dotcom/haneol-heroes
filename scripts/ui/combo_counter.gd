@@ -128,6 +128,26 @@ func _process(delta: float) -> void:
 
 
 ## 글자 크기 (px): 타마다 커지다 size_max에서 멈춤, 마무리 동안은 finish_size.
+## 판 시작 예열(FxWarmupLayer)이 미리 그릴 글자: [글꼴, 글, px, 테두리 px]. 타 수 글씨가 닿는 크기 모두 (크기마다 글자판을 새로 만든다).
+static func warm_texts(d: ComboTextData) -> Array:
+	var out: Array = []
+	if d == null:
+		return out
+	var chars := "0123456789" + (d.label_format % 0).replace("0", "")
+	var sizes: Array = [d.finish_size]
+	var n := 1
+	while true:
+		var px := size_for(n, false, d)
+		if not sizes.has(px):
+			sizes.append(px)
+		if px >= d.size_max or d.size_step <= 0:
+			break
+		n += 1
+	for px in sizes:
+		out.append([FONT, chars, px, d.outline_px])
+	return out
+
+
 static func size_for(n: int, finishing_now: bool, d: ComboTextData) -> int:
 	if finishing_now:
 		return d.finish_size

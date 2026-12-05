@@ -267,11 +267,15 @@ func _physics_process(delta: float) -> void:
 		var r := attack.tick(delta, global_position, MetaRef.valid(target) as Player)
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark)
+			if data and data.is_boss:
+				BossHell.on_windup(self)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만)
 		if r != EnemyAttack.Result.NONE:
 			EnemyActions.on_attack_result(self, r)
 		busy = attack.is_busy()
 		if busy:
 			queue_redraw()
+			if data and data.is_boss:
+				BossHell.windup_tick(self)  # 지옥 방향 틀기 (정해 둔 차례만)
 			if brain:
 				brain.revealed = true  # 숨은 채로 치지 않는다 (예고는 늘 보이게, Codex de7556d)
 	_melee_context()
@@ -342,7 +346,7 @@ func _exit_tree() -> void:
 
 
 func _on_died(_entity: Node) -> void:
-	if data and data.voice:  # 우두머리 기합: 쓰러짐
+	if data and data.voice and not data.defeat_retreat:  # 우두머리 기합: 쓰러짐 (물러나는 장수는 죽는 소리 없음)
 		data.voice.say(self, &"death")
 	if attack:
 		attack.cancel()
@@ -352,7 +356,7 @@ func _on_died(_entity: Node) -> void:
 	EnemySteer.roster += 1
 	remove_from_group(BOSS_GROUP)
 	launch.drop_lift()  # 끌려 뜬 채 죽으면 내려앉는다 (쓰러지는 몸이 허공에 남지 않게, Codex e4ada372)
-	var posed := EnemyDeathPose.begin(self)  # 죽는 동작이 있으면 몸이 쓰러졌다 사라진다 (없으면 바로 날아감)
+	var posed := EnemyRetreat.begin(self) or EnemyDeathPose.begin(self)  # 살아남은 장수는 물러나 흩어짐, 죽는 동작이 있으면 쓰러졌다 사라진다
 	Feedback.enemy_died(self, _last_hit_dir, _last_damage, posed)
 	killed.emit(self)
 	if not posed:

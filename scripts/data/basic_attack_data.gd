@@ -33,6 +33,12 @@ extends Resource
 @export var heavy_knockback_mult: float = 2.0
 ## 0보다 크면 3타 강타는 넉백 대신 이만큼(px) 크게 날린다 (사임당 중거리 3타 원 붓질). 0이면 넉백·넘어짐.
 @export var heavy_launch_px: float = 0.0
+## 0보다 크면 3타 강타가 맞힌 순간 영웅 자리에 먹 웅덩이 (반경 heavy_pool_radius, 이 초 동안 느려짐 heavy_pool_slow배, 피해 없음).
+## 사용자 2026-12-04 v3 사임당 '시간·영역 — 그려 두면 알아서 쓸린다'. 피해 숫자는 그대로.
+@export var heavy_pool_time: float = 0.0
+@export var heavy_pool_radius: float = 150.0
+@export var heavy_pool_slow: float = 0.7
+@export var heavy_pool_color: Color = Color(0.25, 0.2, 0.32, 1)
 ## 타별 넉백 배율 (1타부터, 3타 강타는 heavy_knockback_mult와 곱). 1·2타를 "툭 밀리고 멈춤"으로 (약 35px).
 @export var step_knockback_mults: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0])
 
@@ -117,6 +123,9 @@ extends Resource
 ## 0보다 크면 둘레 전부 대신 갈래 (SplashFork, 사용자 14.1 "쪼개져서 한 명씩 더 때린다던가"): 반경 안 가까운 적 이만큼에게
 ## 붓 획이 사슬처럼 차례로 (ranged_splash_fork_gap초씩) 튄다. 획 굵기·보이는 시간·색, 닿은 자리 별빛 반경, 글자 소리.
 @export var ranged_splash_forks: int = 0
+## 갈래가 있을 때 0보다 크면: 맞은 적 둘레 이 반경(px) 안은 전부 번짐 (14 방식), 그 밖 ranged_splash_radius 안 가까운 적에게 갈래
+## (사용자 2026-12-04 v3 세종 '범위 — 멀리서 한꺼번에 쓸어냄'). 0이면 갈래만.
+@export var ranged_splash_ring: float = 0.0
 @export var ranged_splash_fork_gap: float = 0.07
 @export var ranged_splash_fork_width: float = 9.0
 @export var ranged_splash_fork_time: float = 0.2

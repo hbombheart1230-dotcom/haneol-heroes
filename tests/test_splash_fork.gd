@@ -36,6 +36,7 @@ func test_forks_hit_one_by_one_not_everyone() -> void:
 	var sj: HeroData = load("res://data/heroes/sejong.tres")
 	var d := sj.attack.duplicate() as BasicAttackData
 	d.ranged_splash_fork_gap = 0.0  # 바로 (차례는 pick 순서)
+	d.ranged_splash_ring = 0.0  # 갈래만 (둘레 번짐은 test_shortform_a)
 	var hit := _enemy(Vector2(0, 0))
 	var a := _enemy(Vector2(40, 0))
 	var b := _enemy(Vector2(80, 0))
@@ -57,6 +58,7 @@ func test_late_fork_skips_freed_enemy() -> void:
 	var sj: HeroData = load("res://data/heroes/sejong.tres")
 	var d := sj.attack.duplicate() as BasicAttackData
 	d.ranged_splash_fork_gap = 0.05
+	d.ranged_splash_ring = 0.0
 	var hit := _enemy(Vector2(0, 0))
 	var a := _enemy(Vector2(40, 0))
 	assert_int(SplashFork.run(get_tree(), hit, Vector2.ZERO, d, 5, 130.0)).is_equal(1)
@@ -72,6 +74,7 @@ func test_fork_skips_non_auto_target() -> void:
 	var sj: HeroData = load("res://data/heroes/sejong.tres")
 	var d := sj.attack.duplicate() as BasicAttackData
 	d.ranged_splash_fork_gap = 0.0
+	d.ranged_splash_ring = 0.0
 	var hit := _enemy(Vector2(0, 0))
 	var wall := _enemy(Vector2(30, 0))
 	var wd := SOLDIER.duplicate() as EnemyData

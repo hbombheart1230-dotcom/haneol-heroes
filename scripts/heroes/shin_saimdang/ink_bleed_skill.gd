@@ -11,6 +11,16 @@ extends SkillDef
 @export_group("큰 변형 · 먹구름")
 ## 0보다 크면 번진 먹이 끝날 때 한 번 터진다 (피해).
 @export var burst_damage: int = 0
+@export_group("먹 꽃 번짐 (사용자 2026-12-04 숏폼 A)")
+## 있으면 지나간 길을 따라 먹 꽃 그림이 bloom_count개 차례로(bloom_gap초씩) 번지고, 길 끝에서 end_bloom_vfx가 크게 터진다.
+## 그림·소리만 (판정·피해는 그대로 웅덩이).
+@export var bloom_vfx: SkillVfxData
+@export var bloom_count: int = 4
+@export var bloom_gap: float = 0.06
+@export var bloom_sfx: StringName = &""
+@export var end_bloom_vfx: SkillVfxData
+@export var end_bloom_shake: float = 0.0
+@export var end_bloom_sfx: StringName = &""
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -30,9 +40,34 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.slow_factor = slow_factor
 		z.color = fx_color
 		ctx.add_to_world(z, a.lerp(b, float(i) / steps))
+	blooms(ctx, a, b)
 	if burst_damage > 0:
 		return BurstRun.new(self, ctx, a, b)
 	return SkillRun.instant(0)
+
+
+## 길 a→b를 따라 먹 꽃이 차례로 번진다 (꼬리에서 머리로), 끝에서 크게. 반환: 예약한 그림 수 (시험).
+func blooms(ctx: SkillContext, a: Vector2, b: Vector2) -> int:
+	if bloom_vfx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return 0
+	var host: Node = ctx.player.get_parent()  # 판 동안 남는 무대 (틱 시계: 멈춤·느려짐과 같이)
+	var n := maxi(bloom_count, 1)
+	var lv := vfx_level
+	for i in n:
+		var at := a.lerp(b, (i + 0.5) / n)
+		var k := i
+		TickDelay.after(host, bloom_gap * i, func() -> void:
+			Feedback.vfx_burst(bloom_vfx, at, b - a, lv)
+			if bloom_sfx != &"" and Feedback.instance:
+				Feedback.instance.play(bloom_sfx, 0.0, 1.0 + 0.06 * k))
+	if end_bloom_vfx:
+		var t_end := bloom_gap * n
+		TickDelay.after(host, t_end, func() -> void:
+			Feedback.vfx_burst(end_bloom_vfx, b, b - a, lv)
+			Feedback.shake(end_bloom_shake)
+			if end_bloom_sfx != &"" and Feedback.instance:
+				Feedback.instance.play(end_bloom_sfx, 0.0))
+	return n + (1 if end_bloom_vfx else 0)
 
 
 class BurstRun extends SkillRun:

@@ -14,8 +14,11 @@ extends Control
 @export var vignette_alpha: float = 0.8
 @export var vignette_color: Color = Color(0.28, 0.02, 0.02)
 @export var world_tint: Color = Color(0.74, 0.56, 0.56)
-@export var subtitle: String = "적장 출현"
-@export var name_px: int = 78
+## 기본 부제·이름 크기 (예열이 장면 없이 읽는다: 내보낸 앱엔 스크립트 기본값 읽기가 없다).
+const SUBTITLE := "적장 출현"
+const NAME_PX := 78
+@export var subtitle: String = SUBTITLE
+@export var name_px: int = NAME_PX
 
 var boss: Enemy
 var mood: float = 0.0
@@ -190,6 +193,27 @@ func _draw_banner(vp: Vector2) -> void:
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, i * d.group_line_gap), lines[i], fit,
 			Color(EnemyNameTag.BOSS_COLOR, a), vp.x, Color(0, 0, 0, 0.9 * a), 10)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 부제(등장 32·격파 40)와 우두머리 이름을
+## 한 줄(name_px)·무리(group_name_px) 크기로 — 폭에 맞춰 줄어드는 크기(fit_px)까지 _draw_banner와 같게. view_w 0이면 줄임 없음.
+static func warm_texts(bosses: Array[EnemyData], view_w: float) -> Array:
+	var d := WaveBannerData.default()
+	var px := NAME_PX
+	var subs := PackedStringArray([SUBTITLE, BossFeelData.new().finale_subtitle])
+	var names := PackedStringArray()
+	for b in bosses:
+		if b.display_name != "" and not names.has(b.display_name):
+			names.append(b.display_name)
+		if b.boss_feel:  # 우두머리별 등장·격파 부제
+			subs.append(b.boss_feel.intro_subtitle)
+			subs.append(b.boss_feel.finale_subtitle)
+	var out: Array = [[UiStyle.BODY_FONT, " ".join(subs), 32, 6], [UiStyle.BODY_FONT, " ".join(subs), 40, 6]]
+	for n in names:
+		for base in [px, d.group_name_px]:
+			var fit: int = fit_px(n, base, view_w - d.group_side_margin * 2.0) if view_w > 0.0 else base
+			out.append([UiStyle.TITLE_FONT, n, fit, 10])
+	return out
 
 
 ## 한 줄이 max_w 안에 들게 줄인 글자 크기 (붓글씨 제목 글꼴 기준; 긴 이름이 세로 화면 폭에서 잘리지 않게).

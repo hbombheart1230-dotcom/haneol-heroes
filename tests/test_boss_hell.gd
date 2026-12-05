@@ -1,0 +1,154 @@
+extends GdUnitTestSuite
+## 우두머리 '지옥 수' (BossHell, build/plan/boss_difficulty_tools_12-04.md "지옥 = 함께 싸운다"): 반 박자 늦춤·방향 틀기·호위 합·약점 노리기,
+## 둘째 고리(smarts_follow_2)·단계 넘김 중간 부르기(phase_mids_by_mode). 보통·어려움 판은 그대로여야 한다.
+
+const BOSSES := ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog"]
+const HELL_IDS := [&"boss_feint_late", &"boss_feint_turn", &"boss_escort_pin", &"boss_low_hp_press"]
+
+
+func _d(id: String) -> EnemyData:
+	return ResourceLoader.load("res://data/enemies/%s.tres" % id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
+
+
+func _hell_ids(e: EnemyData, level: int, mode: int) -> Array:
+	return e.active_traits(level, 9, mode).map(func(t: EnemyTraitData) -> StringName: return t.id).filter(func(i: StringName) -> bool: return i in HELL_IDS)
+
+
+## 보통·어려움: 지옥 수가 하나도 안 켜진다 (사다리 칸이 올라도), 중간 부르기도 지옥 칸만.
+func test_below_hell_untouched() -> void:
+	for id: String in BOSSES:
+		var e := _d(id)
+		for mode in [0, 1]:
+			for level in [0, 1, 2, 3, 5]:
+				assert_array(_hell_ids(e, level, mode)).override_failure_message("%s %d/%d" % [id, mode, level]).is_empty()
+		var pm := e.boss_feel.phase_mids_by_mode
+		assert_bool(pm.is_empty() or (pm[0] == 0 and pm[1] == 0)).is_true()
+
+
+## 지옥: 우두머리마다 수 3~4개 (지옥 성질 + 둘째 고리 + 중간 부르기).
+func test_hell_three_or_four_each() -> void:
+	for id: String in BOSSES:
+		var e := _d(id)
+		var n := _hell_ids(e, 3, 2).size()
+		var pm := e.boss_feel.phase_mids_by_mode
+		if pm.size() > 2 and pm[2] > 0:
+			n += 1
+		if e.boss_feel.smarts_follow_2:
+			n += 1
+		assert_int(n).override_failure_message(id).is_between(3, 4)
+
+
+## 둘째 고리는 난이도가 지옥일 때만 (똑똑함 칸 3은 보통에서도 나온다).
+func test_follow2_only_in_hell() -> void:
+	var e := _d("boss_general")
+	var f2 := e.boss_feel.smarts_follow_2
+	assert_object(f2).is_not_null()
+	assert_str(f2.resource_name).is_equal("hell_arrow")
+	assert_bool(_has(BossDraw.apply(e, 3, 0, 3, 0), f2)).is_false()
+	assert_bool(_has(BossDraw.apply(e, 3, 0, 3, 1), f2)).is_false()
+	assert_bool(_has(BossDraw.apply(e, 3, 0, 3, 2), f2)).is_true()
+
+
+func _has(d: EnemyData, ref: EnemyAttackData) -> bool:
+	var lists: Array = [d.patterns]
+	for ph in d.phases:
+		if ph:
+			lists.append((ph as BossPhaseData).patterns)
+	for l in lists:
+		for a: EnemyAttackData in l:
+			var x := a
+			var k := 0
+			while x and k < 12:
+				if x == ref or x.resource_name == ref.resource_name:  # 붙은 사본은 이름으로
+					return true
+				x = x.follow_up
+				k += 1
+	return false
+
+
+func test_want_feint() -> void:
+	var t := EnemyTraitData.new()
+	t.feint_kinds = PackedInt32Array([0])
+	t.feint_every = 3
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	var a := EnemyAttack.new(d)
+	assert_bool(BossHell.want_feint(a, t, 1)).is_false()
+	assert_bool(BossHell.want_feint(a, t, 3)).is_true()
+	d.kind = EnemyAttackData.Kind.CHARGE
+	assert_bool(BossHell.want_feint(a, t, 3)).is_false()  # 꼴이 다르면 안 늦춤
+
+
+## 반 박자 늦춤: 예고 고리가 다 찬 뒤에도 한 박자 더 예고(번쩍임) 상태로 머물다 친다.
+func test_feint_hold_keeps_the_tell() -> void:
+	var d := EnemyAttackData.new()
+	d.windup = 0.9
+	d.trigger_range = 999.0
+	var a := EnemyAttack.new(d)
+	a.late_hold = 0.3
+	var p: Player = auto_free(Player.new())
+	a.begin_windup(Vector2.ZERO, p)
+	for i in 60:  # 1.0초: 고리는 다 찼다
+		a.tick(1.0 / 60.0, Vector2(9999, 0), null)
+	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_float(a.windup_ratio()).is_equal(1.0)
+	for i in 20:
+		a.tick(1.0 / 60.0, Vector2(9999, 0), null)
+	assert_int(a.state).is_not_equal(EnemyAttack.State.WINDUP)
+
+
+func test_turn_angle() -> void:
+	var t := EnemyTraitData.new()
+	var right := Vector2.RIGHT
+	assert_float(BossHell.turn_angle(right, Vector2(100, 100), 0.6, t)).is_equal_approx(deg_to_rad(30.0), 0.001)  # 45° → 30°까지
+	assert_float(BossHell.turn_angle(right, Vector2(100, -20), 0.6, t)).is_equal_approx(Vector2(100, -20).angle(), 0.001)
+	assert_float(BossHell.turn_angle(right, Vector2(100, 5), 0.6, t)).is_equal(0.0)  # 조금 틀어짐은 그대로
+	assert_float(BossHell.turn_angle(right, Vector2(100, 100), 0.3, t)).is_equal(0.0)  # 남은 예고가 짧으면 안 꺾음 (읽히게)
+
+
+## 꺾기 축 둘레로 줄·겨눈 점이 함께 돈다 (게임에선 축 = 지금 몸 자리, 남은 걸음이 새 줄 시작에 닿게).
+func test_turn_pivots_on_start() -> void:
+	var a := EnemyAttack.new(EnemyAttackData.new())
+	a.aim_dir = Vector2.RIGHT
+	a.walkup_px = 100.0
+	a.aim_origin = Vector2(100, 0)
+	a.target_point = Vector2(400, 0)
+	BossHell._rotate(a, [], a.aim_origin - a.aim_dir * a.walkup_px, deg_to_rad(30.0))
+	assert_vector(a.aim_origin - a.aim_dir * a.walkup_px).is_equal_approx(Vector2.ZERO, Vector2(0.01, 0.01))
+	assert_float(a.aim_dir.angle()).is_equal_approx(deg_to_rad(30.0), 0.001)
+	assert_vector(a.target_point).is_equal_approx(Vector2.from_angle(deg_to_rad(30.0)) * 400.0, Vector2(0.01, 0.01))
+
+
+func test_pinned() -> void:
+	var t := EnemyTraitData.new()
+	var boss := Vector2(0, 0)
+	var hero := Vector2(300, 0)
+	assert_bool(BossHell.pinned(boss, hero, [Vector2(420, 10)] as Array[Vector2], t)).is_true()  # 영웅 뒤
+	assert_bool(BossHell.pinned(boss, hero, [Vector2(200, 0)] as Array[Vector2], t)).is_false()  # 우두머리 쪽
+	assert_bool(BossHell.pinned(boss, hero, [Vector2(300, 140)] as Array[Vector2], t)).is_false()  # 옆
+	assert_bool(BossHell.pinned(boss, hero, [Vector2(600, 0)] as Array[Vector2], t)).is_false()  # 멂
+
+
+func test_low_hp() -> void:
+	var t := EnemyTraitData.new()
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	h.current = roundi(h.max * 0.5)
+	assert_bool(BossHell.low_hp(p, t)).is_false()
+	h.current = roundi(h.max * 0.3)
+	assert_bool(BossHell.low_hp(p, t)).is_true()
+
+
+## 한 타격 동안 열쇠가 그대로라 '한 공격에 한 번'만 센다.
+func test_strike_key_steady() -> void:
+	var d := EnemyAttackData.new()
+	d.cooldown = 2.0
+	var a := EnemyAttack.new(d, 2.0)
+	var k := BossHell.strike_key(a)
+	for i in 30:
+		a.tick(1.0 / 60.0, Vector2.ZERO, null)
+	assert_float(BossHell.strike_key(a)).is_equal(k)
