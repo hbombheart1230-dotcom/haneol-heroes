@@ -7,6 +7,8 @@ extends Node2D
 const SHADER := preload("res://shaders/silhouette.gdshader")
 const DIRS: Array[Vector2] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1),
 	Vector2(0.707, 0.707), Vector2(-0.707, 0.707), Vector2(0.707, -0.707), Vector2(-0.707, -0.707)]
+## 늘 켜진 테두리(HeroData.idle_rim_*)의 방향별 굵기 덜어 내기 (0~1, 마른 붓처럼 고르지 않게, 고정 무늬라 깜빡이지 않음).
+const BRUSH: Array[float] = [0.0, 0.7, 0.35, 0.9, 0.15, 0.55, 0.8, 0.3]
 
 var player: Player
 var sprite: AnimatedSprite2D
@@ -73,17 +75,30 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## 늘 켜진 테두리 색 (영웅 자료, 알파 0이면 없음).
+func idle_color() -> Color:
+	return player.hero.idle_rim_color if player and player.hero else Color(0, 0, 0, 0)
+
+
 func _draw() -> void:
 	var k := strength()
-	if k <= 0.0 or sprite == null or sprite.sprite_frames == null or not sprite.visible:
+	var idle := idle_color()
+	if (k <= 0.0 and idle.a <= 0.0) or sprite == null or sprite.sprite_frames == null or not sprite.visible:
 		return
 	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	if tex == null:
 		return
 	var size := tex.get_size()
+	var at := sprite.position + sprite.offset - (size * 0.5 if sprite.centered else Vector2.ZERO) * sprite.scale
+	if k <= 0.0:  # 회피 금테가 꺼져 있으면 얇은 늘 테두리 (굵기는 방향마다 BRUSH만큼 덜어 냄)
+		for i in DIRS.size():
+			var w := player.hero.idle_rim_px * (1.0 - player.hero.idle_rim_jitter * BRUSH[i])
+			draw_set_transform(at + DIRS[i] * w, 0.0, sprite.scale)
+			draw_texture(tex, Vector2.ZERO, idle)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var base := rim_color(k)
 	var col := Color(base, base.a * k)
-	var at := sprite.position + sprite.offset - (size * 0.5 if sprite.centered else Vector2.ZERO) * sprite.scale
 	for d in DIRS:  # 영웅 그림은 8방향 시트라 뒤집지 않는다 (flip_h 안 씀)
 		draw_set_transform(at + d * data.width_px, 0.0, sprite.scale)
 		draw_texture(tex, Vector2.ZERO, col)
