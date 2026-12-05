@@ -52,6 +52,7 @@ static func on_windup(e: Enemy) -> void:
 		e.attack.target_point = e.global_position.lerp(e.attack.target_point, k)
 		e.attack.aim_origin = e.global_position
 		e.attack.walkup_px = 0.0
+	MidTeam.on_windup(e)  # 지옥 정예·중간 합: 둘째 예고는 피할 쪽으로 (위 자리 맞춤 뒤, 표시·뛰기 앞)
 	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
 	if own != &"" and Feedback.instance:
 		Feedback.instance.play(own, 0.06)
