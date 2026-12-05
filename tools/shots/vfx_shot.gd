@@ -38,6 +38,7 @@ func _run() -> void:
 	decals.ink_shadow.set_process(false)  # 그림 밑 먹 그림자(기술 모습 성장 꾸밈 포함)도 같은 시각으로
 	decals.set_process(false)  # 시간은 아래에서 직접 (창 띄우는 첫 프레임이 길어 다 사라지지 않게)
 	parts.set_process(false)
+	decals.pieces.set_process(false)  # 조각 그림·4단계 표지(빛 점, 수명 0.5초)도 같은 시각으로 (창 띄우는 동안 다 사라지던 것)
 	var skills := [hero.kit.tap, hero.kit.dash, hero.kit.charge, hero.kit.counter]
 	if args[1] == "dash" and hero.dash_style:  # 회피: 출발 → 자취 → 도착 (아래로 내려가며)
 		var ds := hero.dash_style
@@ -83,10 +84,12 @@ func _run() -> void:
 	decals.step(t)
 	decals.ink_shadow.step(t)
 	parts.step(t)
+	decals.pieces._process(t)
 	for f in 30:  # 잡음 텍스처(스레드 생성)·셰이더가 준비될 때까지
 		decals.queue_redraw()
 		decals.ink_shadow.queue_redraw()
 		decals._glow.queue_redraw()
+		decals.pieces._process(0.0)  # 다시 그리기만
 		parts.queue_redraw()
 		fx.queue_redraw()
 		await process_frame
@@ -103,6 +106,7 @@ func _run() -> void:
 			decals.ink_shadow.step(dt)
 			parts.step(dt)
 			fx._process(dt)  # 번개 줄기도 같은 시각으로
+			decals.pieces._process(dt)
 			for q in [decals, decals.ink_shadow, decals._glow, parts, fx]:
 				(q as CanvasItem).queue_redraw()
 			await process_frame
