@@ -14,6 +14,9 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 	for bonus in [HitBonus.COUNTER, HitBonus.BACK, HitBonus.GUARD]:  # 반격·뒤치기 글자 (FxLayer.add_label → 숫자와 같은 그리기)
 		out.append([UiStyle.TITLE_FONT, String(HitBonus.label(bonus, im)[0]), im.label_size, im.number_outline])
 	out.append([UiStyle.BODY_FONT, "0123456789:", 34, 6])  # 시계 (Hud)
+	var rout := FormationRout.DATA  # 대형 무너뜨림 글자 (FxLayer.add_label, 크기 따로)
+	if rout.label != "":
+		out.append([UiStyle.TITLE_FONT, rout.label, rout.label_size, im.number_outline])
 	out += RewardFx.warm_texts(hero)
 	out += DeathFx.warm_texts(hero)  # 세종 글자 조각
 	if stage:
