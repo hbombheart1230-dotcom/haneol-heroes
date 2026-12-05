@@ -20,6 +20,19 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	if v.begins_with("sk4_"):  # 세종·사임당 4타 안 가: sk4_off = 97dfefe1 값 (쿨 있음·밀어내기 100·글자 30 고정·고리 제한 없음·물기 범위 없음), sk4_on = 가지 그대로
+		var h := load(hero_path) as HeroData
+		var tap: Resource = h.kit.tap
+		if not _wave_base.has("sk4:" + hero_path):
+			_wave_base["sk4:" + hero_path] = {"free": h.kit.combo_finisher_free, "launch": tap.get("launch_px"), "glyph": tap.get("glyph_hit_radius"), "rings": tap.get("max_rings"), "bite": tap.get("bite_radius")}
+		var b: Dictionary = _wave_base["sk4:" + hero_path]
+		var off := v == "sk4_off"
+		h.kit.combo_finisher_free = false if off else b["free"]
+		for k in [["launch_px", "launch", 100.0], ["glyph_hit_radius", "glyph", 30.0], ["max_rings", "rings", 0], ["bite_radius", "bite", 0.0]]:
+			if b[k[1]] != null:
+				tap.set(k[0], k[2] if off else b[k[1]])
+		JeongeumSkill.raw_glyph = 30.0 if off else -1.0
+		print("[vs-variant] skill4 %s %s free %s launch %s glyph %s rings %s bite %s" % [v, h.id, str(h.kit.combo_finisher_free), str(tap.get("launch_px")), str(tap.get("glyph_hit_radius")), str(tap.get("max_rings")), str(tap.get("bite_radius"))])
 
 
 static func _stage(st: StageTheme, v: String) -> void:
