@@ -20,6 +20,8 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	if v.begins_with("hl_"):
+		_hell_probe(st, v)
 
 
 static func _stage(st: StageTheme, v: String) -> void:
@@ -83,3 +85,58 @@ static func _hero(h: HeroData, hero_path: String, v: String) -> void:
 		var c2: Resource = hh.duplicate()
 		c2.set("mid_freeze_scale", -1.0)
 		h.set("hard_hit", c2)
+
+
+## 지옥 방향 탐침 (메인 12-07 아침 선택지, 측정 전용): hl_base 그대로 · hl_dmg 정예·중간·우두머리 피해 ×1.3 · hl_w3 3물결 정예 +1·동시 +4 · hl_hp 우두머리 체력 ×1.3.
+## 캐시된 적 자료(EnemyData·공격)를 판마다 고친다 (우두머리 체력 배율 BossHpScale은 원본에서 복사하므로 원본을 고치면 걸림). 다음 판 앞에 원래대로.
+static var _hl_base := {}
+
+
+static func _hell_probe(st: StageTheme, v: String) -> void:
+	if _hl_base.is_empty():
+		for f in DirAccess.get_files_at("res://data/enemies"):
+			if not f.ends_with(".tres"):
+				continue
+			var d := load("res://data/enemies/" + f) as EnemyData
+			if d == null or not (d.is_elite or d.is_boss):
+				continue
+			_hl_base[d] = {"hp": d.max_hp, "contact": d.contact_damage, "boss": d.is_boss}
+			_collect_attacks(d, {})
+		if st and st.waves and st.waves.waves.size() >= 3:
+			var w3: WaveData = st.waves.waves[2]
+			_hl_base["w3"] = {"wave": w3, "group": w3.elite_group.duplicate(), "alive": w3.max_alive, "set_alive": st.waves.max_alive}
+	for k in _hl_base:
+		if k is EnemyData:
+			var b: Dictionary = _hl_base[k]
+			(k as EnemyData).max_hp = roundi(b["hp"] * (1.3 if v == "hl_hp" and b["boss"] else 1.0))
+			(k as EnemyData).contact_damage = roundi(b["contact"] * (1.3 if v == "hl_dmg" else 1.0))
+		elif k is EnemyAttackData:
+			(k as EnemyAttackData).damage = roundi(int(_hl_base[k]) * (1.3 if v == "hl_dmg" else 1.0))
+	if _hl_base.has("w3"):
+		var b3: Dictionary = _hl_base["w3"]
+		var w: WaveData = b3["wave"]
+		w.elite_group = b3["group"].duplicate()
+		w.max_alive = b3["alive"]
+		if v == "hl_w3" and not w.elite_group.is_empty():
+			w.elite_group.append(w.elite_group[0])
+			w.max_alive = (b3["alive"] if b3["alive"] > 0 else b3["set_alive"]) + 4
+		print("[vs-variant] hell %s w3 elites %d alive %d" % [v, w.elite_group.size(), w.max_alive])
+
+
+## 자료 안의 공격(EnemyAttackData)을 모두 찾아 원래 피해를 적어 둔다 (패턴·단계·이어치기·하위 자원).
+static func _collect_attacks(r: Resource, seen: Dictionary) -> void:
+	if r == null or seen.has(r):
+		return
+	seen[r] = true
+	if r is EnemyAttackData and not _hl_base.has(r):
+		_hl_base[r] = (r as EnemyAttackData).damage
+	for prop in r.get_property_list():
+		if not (int(prop["usage"]) & PROPERTY_USAGE_STORAGE):
+			continue
+		var val = r.get(prop["name"])
+		if val is Resource:
+			_collect_attacks(val, seen)
+		elif val is Array:
+			for x in val:
+				if x is Resource:
+					_collect_attacks(x, seen)
