@@ -41,9 +41,6 @@ SONGS = [
     ("alt_chochungdo", "chochungdo_jeongseon_v2.mp3", "boss/chochungdo_v2.mp3", "2전장용: 초충도 첫 판에서 안 쓴 정선아리랑 판"),
 ]
 
-## 1절 마디를 사람이 정한 곡 (자동 고르기 대신). 1전장이 두 판을 이어 재생할 때 다른 판 1절이 너무 짧지 않게 (60초 이상, 메인 12-07).
-VERSE_BARS = {"alt_hansan": (4, 40), "alt_gyeongbok": (31, 67), "alt_chochungdo": (40, 80)}
-
 
 def bars_of(x: np.ndarray, sr: int) -> tuple:
     """(박자, 마디 시작 시각들 + 곡 끝, 마디별 에너지). 박자가 75 미만이면 반박으로 읽은 것으로 보고 박 격자를 두 배로 촘촘히 (한 마디 = 실제 4박)."""
@@ -131,11 +128,6 @@ def main() -> None:
     ap.add_argument("--only", default="")
     a = ap.parse_args()
     src = os.path.abspath(a.src)
-    table_path = os.path.join(ROOT, "docs/music_v05_table.json")
-    old_rows = []
-    if a.only and os.path.exists(table_path):  # --only: 고르지 않은 곡의 줄은 그대로 둔다
-        with open(table_path, encoding="utf-8") as f:
-            old_rows = json.load(f)
     table = []
     for sid, body, boss, note in SONGS:
         if a.only and sid not in a.only.split(","):
@@ -146,8 +138,6 @@ def main() -> None:
             tempo, starts, rms = bars_of(x, sr)
             n = len(starts) - 1
             plan = plan_sections(n, rms) if kind == "body" else {"boss": plan_boss(n, rms)}
-            if kind == "body" and sid in VERSE_BARS:
-                plan["verse"] = VERSE_BARS[sid]
             row[kind] = {"source": rel, "tempo": round(tempo, 1), "bars": n, "seconds": round(len(x) / sr, 1)}
             for name, (b0, b1) in plan.items():
                 t0, t1 = starts[b0], starts[min(b1, n)]
@@ -160,10 +150,7 @@ def main() -> None:
                                          "lufs_before": round(before, 1), "lufs_after": round(after, 1), "peak_limited": limited}
                 print(f"{sid} {name}: bars {b0}-{b1} ({t1 - t0:.1f}s) {before:.1f} -> {after:.1f} LUFS{' (peak limited)' if limited else ''}")
         table.append(row)
-    if old_rows:
-        done = {r["id"]: r for r in table}
-        table = [done.pop(r["id"], r) for r in old_rows] + list(done.values())
-    with open(table_path, "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(ROOT, "docs/music_v05_table.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(table, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
