@@ -52,6 +52,7 @@
 [ext_resource type="Resource" path="res://data/stages/zones/yodong_402_hop_feel.tres" id="hop_feel"]
 [ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/yodong_402.tres" id="bank"]
+[ext_resource type="Resource" path="res://data/stages/yodong_clarity.tres" id="clarity"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -166,6 +167,7 @@ script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"yodong_402"
+enemy_clarity = ExtResource("clarity")
 year_label = "402년"
 title = "요동 후연"
 ; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 후연의 요동 성을 친 광개토대왕의 전장
