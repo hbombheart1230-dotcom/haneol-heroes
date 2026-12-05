@@ -127,6 +127,7 @@ chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")
+team_play = true
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 id = &"cc_mantis"
 max_hp = 1500

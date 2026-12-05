@@ -75,6 +75,7 @@ curtain_life = 3.0
 
 [resource]
 script = ExtResource("1_enemy")
+team_play = true
 move_read_from = 1
 move_ally_from = 2
 move_rhythm = 8.0

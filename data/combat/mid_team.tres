@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MidTeamData" format=3]
+
+; 지옥 '함께 싸우기' 정예·중간 합 수치 (MidTeam, 메인 12-05 '가'). 노트 hell_mid_team_plan_2026-12-05.md.
+[ext_resource type="Script" path="res://scripts/data/mid_team_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+delay = 0.4
+side_px = 140.0
+partner_range = 600.0
+pair_gap = 4.0
+cue_window = 1.2
+escape_reach = 180.0
+escape_dirs = 8
+hero_radius = 22.0

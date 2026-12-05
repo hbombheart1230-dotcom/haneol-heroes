@@ -44,6 +44,7 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+team_play = true
 drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_drummer"
