@@ -5,8 +5,12 @@ extends Node2D
 
 ## 글자 글꼴 크기(px). 써지는 동안 크게 찍히는 것은 늘려 그린다.
 const GLYPH_PX := 46
+## 겹침 상한을 셀 때 쓰는 무리 (JeongeumSkill.max_rings).
+const GROUP := &"hero_glyph_rings"
 
 var ctx: SkillContext
+## 부른 영웅 (겹침 상한을 영웅마다 센다).
+var owner_node: Node
 var follow: Node2D
 var glyphs: String = "ㄱㄴㄷㅁㅅㅇ"
 var radius: float = 110.0
@@ -39,6 +43,10 @@ var hit_core: bool = true
 var hits: int = 0
 var _age: float = 0.0
 var _last_hit: Dictionary = {}
+
+
+func age() -> float:
+	return _age
 
 
 ## 글자 i가 써진 정도 (0 = 아직, 1 = 다 씀). 순수 계산.

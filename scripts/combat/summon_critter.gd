@@ -44,6 +44,8 @@ var shake_margin: float = 40.0
 var shake_every: float = 0.0
 ## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐).
 var swat_vfx: SkillVfxData
+## 0보다 크면 물 때 문 적 둘레 이 반경 안 다른 적도 같은 한 입 (CritterSkill.bite_radius).
+var bite_radius: float = 0.0
 ## 숏폼 '풀벌레 A' (사용자 2026-12-05): 날 때 뒤로 옅은 먹 꼬리 (점 trail_points개, trail_gap초마다), 물 때마다 먹 꽃 (bite_vfx).
 var trail_points: int = 0
 var trail_gap: float = 0.05
@@ -182,6 +184,7 @@ func _physics_process(delta: float) -> void:
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
+			_bite_area(t)
 			ctx.impact(t.global_position)  # 문 자리에 매화 꽃잎
 			if bite_vfx:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
@@ -190,6 +193,21 @@ func _physics_process(delta: float) -> void:
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
 	queue_redraw()
+
+
+## 범위로 물기: 문 적 둘레 bite_radius 안 다른 살아 있는 적에게 같은 한 입 (가벼운 물기, 마지막 크게는 문 적만). 반환: 더 문 수 (시험).
+func _bite_area(t: Enemy) -> int:
+	if bite_radius <= 0.0 or ctx == null or not is_instance_valid(t):
+		return 0
+	var n := 0
+	for en in ctx.enemies_in_radius(t.global_position, bite_radius):
+		if en == t or not en.health.is_alive():
+			continue
+		en.soft_hit = soft_bite(en)
+		if ctx.tick_hit(en, bite_damage(en), false):
+			n += 1
+		en.soft_hit = false
+	return n
 
 
 ## 먹 꼬리 점 (전역 좌표, 오래된 것부터). 그림만.
