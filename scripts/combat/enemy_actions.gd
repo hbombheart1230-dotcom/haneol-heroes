@@ -62,6 +62,8 @@ static func on_windup(e: Enemy) -> void:
 	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
 	BossBinds.tell(e)  # 경복궁 막아 두기: 벽 설 자리 먹 그림자
 	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
+	if e.data and e.data.is_boss:
+		BossHell.on_windup(e)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만; 예고를 여는 모든 길이 여기를 지난다 — 통합 검토)
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 

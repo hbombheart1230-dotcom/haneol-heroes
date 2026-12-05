@@ -2,14 +2,7 @@ class_name IntroSlide
 extends Resource
 ## 이야기 인트로의 한 장면: 그림 한 장 + 위쪽 연도 글 + 아래에서 하나씩 떠오르는 줄들.
 
-## 그림 파일 경로: 이야기 화면에서 처음 쓸 때 읽는다 (영웅 자료를 읽어도 네 영웅 이야기 그림 ~120MB가 GPU에 오르지 않게, 끊김 12-04).
-@export var image_path: String = ""
-## 그림. 비어 있으면 image_path를 처음 읽을 때 읽는다 (옛 자료처럼 그림을 바로 물어도 된다).
-@export var image: Texture2D:
-	get:
-		if image == null and image_path != "":
-			image = load(image_path) as Texture2D
-		return image
+@export var image: Texture2D
 ## 그림에 덧칠할 색 (망령 장면을 어둡게·푸르게 등). 흰색이면 그대로.
 @export var tint: Color = Color.WHITE
 ## 위쪽 붓글씨 (예: "서기 395년"). 비우면 없음.

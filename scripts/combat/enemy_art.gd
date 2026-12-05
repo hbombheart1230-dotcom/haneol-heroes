@@ -111,7 +111,7 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 		return
 	var k := a.windup_ratio()
 	# 공통 예고 규칙: 채움이 진해지고 (fill), 테두리는 처음부터 (edge), 맞기 직전엔 번쩍. 그림새는 TelegraphStyleData (TelegraphPaint).
-	var flash := a.is_flashing(Enemy.ai_data().strike_flash_time)
+	var flash := a.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(e)  # 지옥 방향 틀기: 꺾인 순간 한 번
 	var do_fill := part & FILL != 0
 	var do_rim := part & RIM != 0
 	var origin := e.to_local(a.aim_origin)
@@ -125,6 +125,9 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 			var d := a.aim_dir
 			TelegraphPaint.band(c, origin - d * a.data.width * 0.5, origin + d * a.data.length, d.orthogonal() * a.data.width * 0.5,
 				k, flash, do_fill, do_rim, true, not flash and TelegraphOverlap.quiet(e))  # 겹친 졸병 띠는 하나만 채움
+			var ts_k := BossHell.turn_stamp_scale(e) if do_rim else 0.0
+			if ts_k > 0.0:  # 지옥 방향 틀기: 꺾인 줄 앞 끝에 큰 도장
+				TelegraphPaint.turn_stamp(c, origin + d * a.data.length, ts_k)
 		EnemyAttackData.Kind.SHOCKWAVE:
 			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리

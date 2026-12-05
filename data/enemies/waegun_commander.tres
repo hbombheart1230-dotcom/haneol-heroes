@@ -63,6 +63,27 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 
+[sub_resource type="Resource" id="Boss_charge_read_follow"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"charge"
+trigger_range = 400.0
+windup = 0.8
+length = 460.0
+width = 110.0
+miss_overshoot = 60.0
+miss_recovery = 1.8
+damage = 20
+cooldown = 2.0
+recovery = 1.6
+bypass_cap = true
+chain_repeat = true
+
+[sub_resource type="Resource" id="Boss_charge_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("Boss_charge_read_follow"), SubResource("Boss_charge_read_follow")])
+follow_by_level_gap = 0.4
+
 [sub_resource type="Resource" id="Boss_charge"]
 script = ExtResource("2_attack")
 kind = 4
@@ -77,6 +98,7 @@ damage = 25
 cooldown = 1.8
 recovery = 1.1
 bypass_cap = true
+level_up = SubResource("Boss_charge_read_level")
 
 [sub_resource type="Resource" id="Boss_shockwave"]
 script = ExtResource("2_attack")
@@ -239,6 +261,7 @@ level_up = SubResource("Hook_level")
 
 [sub_resource type="Resource" id="Boss_hook"]
 script = ExtResource("2_attack")
+resource_name = "read_pull"
 kind = 5
 anim = &"attack"
 trigger_range = 480.0
@@ -340,7 +363,7 @@ follow_gap = 0.35
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
-hp_frac = 0.15
+hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("Boss_hell_cone"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_hook"), SubResource("Boss_volley")])
 cooldown_mult = 0.75
 invuln_time = 1.8
@@ -369,11 +392,48 @@ chase_speed = 170.0
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
+phase_mids_by_mode = PackedInt32Array(0, 0, 1)
+
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("lt_trait_script")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("lt_trait_script")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("Boss_hook")
+
+[sub_resource type="Resource" id="Hell_turn"]
+script = ExtResource("lt_trait_script")
+id = &"boss_feint_turn"
+kind = 23
+min_mode = 2
+turn_every = 1
+turn_kinds = PackedInt32Array(4)
+
+[sub_resource type="Resource" id="Hell_pin"]
+script = ExtResource("lt_trait_script")
+id = &"boss_escort_pin"
+kind = 24
+min_mode = 2
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("lt_trait_script")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
 defeat_retreat = true
-traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot")])
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_turn"), SubResource("Hell_pin"), SubResource("Hell_low")])
 voice = ExtResource("vo_voice")
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_commander"
