@@ -68,6 +68,7 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 		ctx.aim_dir = c.aim.aim_dir()
 		ctx.aim_steered = c.aim.active and c.aim.steered
 		ctx.aim_power = c.aim.power
+		ctx.aim_reach_chosen = ctx.aim_steered
 		c.last_charge = charge
 	if d.vfx_cast:
 		Feedback.vfx_burst(d.vfx_cast, d.cast_point(ctx), player.facing, d.vfx_level)  # 세종 정음진은 겨눈 적 자리
