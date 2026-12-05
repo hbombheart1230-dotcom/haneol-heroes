@@ -15,6 +15,8 @@ var sprite: AnimatedSprite2D
 var data: EvadeRimData
 var _total: float = 0.0
 var _t: float = 0.0
+var _last_k: float = 0.0
+var _sig: Array = [null]
 
 
 func _init(p: Player = null, s: AnimatedSprite2D = null) -> void:
@@ -72,7 +74,19 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	_t += delta
-	queue_redraw()
+	if needs_redraw():
+		queue_redraw()
+
+
+## 다시 그릴지: 금테가 켜져 있거나 막 꺼진 틀, 또는 영웅 그림 칸·자리·크기가 바뀐 틀만 (늘 테두리는 칸이 그대로면 그대로 둔다.
+## 3D 화면 그림은 같은 텍스처를 가리키므로 다시 그리지 않아도 새 그림이 나온다).
+func needs_redraw() -> bool:
+	var k := strength()
+	var sig: Array = [sprite.animation, sprite.frame, sprite.position, sprite.offset, sprite.scale, sprite.visible] if sprite else []
+	var need := k > 0.0 or _last_k > 0.0 or sig != _sig
+	_last_k = k
+	_sig = sig
+	return need
 
 
 ## 늘 켜진 테두리 색 (영웅 자료, 알파 0이면 없음).
