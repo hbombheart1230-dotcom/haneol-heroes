@@ -41,7 +41,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		a = b - ctx.player.facing * min_length
 	ctx.strip(a, b)  # 길을 따라 먹 번짐 띠
 	var steps := maxi(roundi(a.distance_to(b) / width), 1)
-	var fin := {"stopped": false}  # 웅덩이 여럿이 같은 순간 지면 멈춤·흔들림은 한 번
+	var fin := {"stopped": false, "shook": false, "hit": {}}  # 웅덩이 여럿이 같은 순간 지면: 멈춤·흔들림 한 번, 적마다 마무리 한 번
 	for i in steps + 1:  # 길을 따라 먹 웅덩이 여러 개
 		var z := DamageZone.new()
 		z.ctx = ctx
@@ -71,15 +71,21 @@ func _finale(z: DamageZone, ctx: SkillContext, fin: Dictionary) -> int:
 		return 0
 	var at := z.global_position
 	if finale_damage > 0:
+		var done: Dictionary = fin["hit"]
 		for en in ctx.enemies_in_radius(at, z.cur_radius()):
-			if en.health.is_alive() and ctx.hit(en, finale_damage, false):
+			var id := en.get_instance_id()
+			if done.has(id) or not en.health.is_alive():
+				continue  # 넓어진 웅덩이가 겹쳐도 마무리는 적마다 한 번 (검토: 끝 반경에서 길 90%가 두 웅덩이 안)
+			done[id] = true
+			if ctx.hit(en, finale_damage, false):
 				n += 1
 	if finale_vfx:
 		Feedback.vfx_burst(finale_vfx, at, Vector2.ZERO, vfx_level, z.cur_radius())
-	if not bool(fin["stopped"]):
+	if n > 0 and not bool(fin["stopped"]) and finale_stop > 0.0:  # 실제로 맞힌 웅덩이에서 한 번 (검토: 빈 꼬리 웅덩이가 먼저 써 버리던 것)
 		fin["stopped"] = true
-		if n > 0 and finale_stop > 0.0:
-			ctx.hit_stop(finale_stop)
+		ctx.hit_stop(finale_stop)
+	if not bool(fin["shook"]):
+		fin["shook"] = true
 		if finale_shake > 0.0:
 			ctx.shake(finale_shake)
 		if finale_sfx != &"" and Feedback.instance:

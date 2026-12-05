@@ -40,7 +40,7 @@ func _physics_process(delta: float) -> void:
 	if _next <= 0.0 and ctx:
 		_next += interval
 		ticks += 1
-		var last := _age + interval > duration  # 다음 틱 전에 사라진다 = 마지막 타 (크게 한 번)
+		var last := _age + interval > duration and not on_end.is_valid()  # 다음 틱 전에 사라진다 = 마지막 타 (크게 한 번). 마무리(on_end)가 있으면 그쪽이 큰 한 번
 		var sf := cur_slow()
 		for en in ctx.enemies_in_radius(global_position, cur_radius()):
 			if not en.health.is_alive():

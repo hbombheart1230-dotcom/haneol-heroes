@@ -50,3 +50,14 @@ func test_finale_art_is_brush_and_not_red() -> void:
 	assert_object(s.finale_vfx).is_not_null()
 	assert_object(s.finale_vfx.decal).is_not_null()
 	assert_float(s.finale_vfx.color.r - maxf(s.finale_vfx.color.g, s.finale_vfx.color.b)).is_less(0.3)
+
+
+## 검토 반영: 마무리가 있으면 마지막 틱은 '큰 한 번'이 아니다 (멈춤 두 번 방지), 마무리는 적마다 한 번, 멈춤은 맞힌 웅덩이에서.
+func test_review_fixes_in_source() -> void:
+	var dz := FileAccess.get_file_as_string("res://scripts/combat/damage_zone.gd")
+	assert_bool(dz.contains("not on_end.is_valid()")).is_true()
+	var ib := FileAccess.get_file_as_string("res://scripts/heroes/shin_saimdang/ink_bleed_skill.gd")
+	assert_bool(ib.contains("done.has(id)")).is_true()
+	assert_bool(ib.contains("n > 0 and not bool(fin[\"stopped\"])")).is_true()
+	var s := _skill()
+	assert_float(s.width * s.grow_to).is_less(s.width)  # 끝 반경 < 웅덩이 간격 (겹침 줄임)
