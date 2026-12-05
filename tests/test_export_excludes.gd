@@ -87,8 +87,7 @@ func test_docs_are_excluded_and_unused() -> void:
 ## 공통곡 4판(assets/audio/music/common/)은 아직 어디에도 안 붙어 내보내기에서 뺐다 (2026-12-05). 붙이면 제외 목록에서 지운다.
 func test_common_songs_are_excluded_and_unused() -> void:
 	var n := 0
-	for line in FileAccess.get_file_as_string(PRESETS).split("
-"):
+	for line in FileAccess.get_file_as_string(PRESETS).split("\n"):
 		if line.begins_with("exclude_filter="):
 			n += 1
 			assert_str(line).contains("assets/audio/music/common/*")
