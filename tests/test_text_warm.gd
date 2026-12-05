@@ -94,3 +94,10 @@ func test_zone_cover_glyph_sizes_are_warmed() -> void:
 		var px := int(f.glyph_px * (0.6 + 0.6 * (i / 39.0)))
 		assert_bool(_has(list, f.glyph_set[0], SteppedText.base_px(px), 0)).override_failure_message("가림 %d px 빠짐" % px).is_true()
 	assert_array(ZoneHopCover.warm_texts((load(STAGE) as StageTheme).zone_hop)).is_empty()  # 한산: 붓 닦기 가림
+
+
+## 대형 무너뜨림 글자 ("멀리 꿰뚫음", add_label 크기 따로)도 숫자와 같은 테두리로.
+func test_formation_rout_label_is_warmed() -> void:
+	var list := FxWarmup.warm_texts(null, null, 0.0)
+	var d := FormationRout.DATA
+	assert_bool(_has(list, d.label, d.label_size, Feedback.feel_data().impact_data().number_outline)).is_true()
