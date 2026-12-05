@@ -371,15 +371,15 @@
    },
    "verse": {
     "bars": [
-     64,
-     88
+     4,
+     40
     ],
     "seconds": [
-     124.11,
-     170.5
+     8.13,
+     77.69
     ],
-    "length": 46.4,
-    "lufs_before": -13.9,
+    "length": 69.6,
+    "lufs_before": -17.1,
     "lufs_after": -15.0,
     "peak_limited": false
    },
@@ -547,15 +547,15 @@
    },
    "verse": {
     "bars": [
-     72,
-     88
+     31,
+     67
     ],
     "seconds": [
-     137.37,
-     167.56
+     59.35,
+     127.87
     ],
-    "length": 30.2,
-    "lufs_before": -12.8,
+    "length": 68.5,
+    "lufs_before": -15.1,
     "lufs_after": -15.0,
     "peak_limited": false
    },
@@ -635,15 +635,15 @@
    },
    "verse": {
     "bars": [
-     32,
-     64
+     40,
+     80
     ],
     "seconds": [
-     58.37,
-     116.54
+     72.93,
+     145.71
     ],
-    "length": 58.2,
-    "lufs_before": -14.8,
+    "length": 72.8,
+    "lufs_before": -13.9,
     "lufs_after": -15.0,
     "peak_limited": false
    },
