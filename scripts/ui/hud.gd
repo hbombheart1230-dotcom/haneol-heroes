@@ -20,6 +20,8 @@ var badge := HeroBadge.new()
 var stage: StageTheme
 ## 결과 화면에 띄울 영웅 열림 한 줄 ("한얼이 광개토를 불렀습니다", RunEnd.record가 넣는다). 비면 없음.
 var unlock_line: String = ""
+## 쓰러지는 한 박자(DeathBeat) 동안 결과 판을 숨긴다 (판은 이미 끝났다).
+var result_hold := false
 ## 같이 싸우기 단추 (쓰러짐 화면 안내가 읽는다, MainWiring이 붙인다).
 var summon_button: HomeSummonButton
 ## 물결 진행 표시: 적 내보내는 쪽 (물결 모드일 때만 그린다).
@@ -144,7 +146,7 @@ func _draw() -> void:
 			_wave_banner.draw(self, size)
 	if show_touch_debug and GameSettings.show_stats and controller:
 		_draw_touch_debug()
-	if state and not state.is_playing():
+	if state and not state.is_playing() and not result_hold:
 		_draw_result()
 
 

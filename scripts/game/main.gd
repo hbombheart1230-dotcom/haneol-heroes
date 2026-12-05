@@ -279,13 +279,29 @@ func _on_ended(result: GameState.Result) -> void:
 	print("[HH perf] %s · %.1fs" % [perf.summary(), state.elapsed])
 	if spawner:
 		spawner.active = false
+	if hud and hud.result_hold:  # 쓰러지는 한 박자 (DeathBeat): 멈춤·결과 판은 release_result에서
+		return
+	_freeze_result()
+
+
+## 결과 화면으로 멈춘다: 번짐·확대를 걷고 나무를 멈춘다.
+func _freeze_result() -> void:
 	ImpactFx.clear_flash(Feedback.instance)  # 멈춘 결과 화면에 걷히던 번짐이 남지 않게
 	ZoneHopFx.clear_zoom(Feedback.instance)  # 착지·마무리 줌이 결과 화면에 남지 않게
 	get_tree().paused = true
 
 
+## 쓰러지는 한 박자가 끝남 (DeathBeat): 결과 판을 보이고 멈춘다.
+func release_result() -> void:
+	if hud:
+		hud.result_hold = false
+		hud.queue_redraw()
+	_end_time = 0.0  # 결과 판이 보인 때부터 다시 하기 누름 지연
+	_freeze_result()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if state.is_playing() or _end_time < restart_delay:
+	if state.is_playing() or _end_time < restart_delay or (hud and hud.result_hold):
 		return
 	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
 		RunEnd.press(self, RunEnd.action_at(get_viewport().get_visible_rect().size, (event as InputEventScreenTouch).position))

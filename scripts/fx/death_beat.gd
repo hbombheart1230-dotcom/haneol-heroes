@@ -2,21 +2,26 @@ class_name DeathBeat
 extends Node2D
 ## 영웅이 쓰러지는 순간 (16.1 "죽는 게 너무 연결이 안 돼", DeathBeatData): 예전엔 체력 0 그 프레임에 멈추고 결과창이었다.
 ## 이제 slow_time초(실제 시간) 동안 느린 시간 + 영웅 쪽으로 살짝 확대 + 쓰러지는 자세(PlayerView 'death') + 마지막 한 방 자리에
-## 한지빛 붓 고리가 번지고, 그다음 결과창 (GameState.player_died). Feedback이 없으면(시뮬·시험) 예전처럼 바로 끝낸다.
+## 한지빛 붓 고리가 번지고, 그다음 결과창. 판(GameState)은 쓰러진 순간 바로 끝나고 결과 판·멈춤만 늦춘다. Feedback·결과 판이 없으면(시뮬·시험) 예전 그대로.
 ## 고리는 이 노드 하나가 그린다 (wash + ring, 그리기 2번 — 쓰러지는 동안만).
 
 var data: DeathBeatData
 var _age := 0.0
 
 
-## 쓰러짐 시작. 판이 이미 끝났으면 아무것도 안 한다.
+## 쓰러짐 시작. 판은 지금 바로 진 것으로 끝낸다 (GameState.player_died — 자동 조작·승리 판정·강화 고르기는 예전 그대로,
+## 독립 검토 12-05: 한 박자 동안 '진행 중'이면 승리로 뒤집히거나 강화 고르기가 열렸다). 한 박자는 보이는 것만: 결과 판·멈춤을 늦춘다.
 static func start(main: Node, state: GameState, player: Player) -> void:
 	if state == null or not state.is_playing():
 		return
 	var d := DeathBeatData.get_default()
 	var fb := Feedback.instance
-	if fb == null or not fb.is_inside_tree() or player == null or not player.is_inside_tree() or d.slow_time <= 0.0:
-		state.player_died()
+	var hud: Hud = main.get(&"hud") if main else null
+	var beat := fb != null and fb.is_inside_tree() and hud != null and main.has_method(&"release_result") 		and player != null and player.is_inside_tree() and d.slow_time > 0.0
+	if beat:
+		hud.result_hold = true
+	state.player_died()
+	if not beat:
 		return
 	var tree := main.get_tree()
 	GameTime.stop(tree, d.slow_time, d.slow_scale, 0.0, true)
@@ -28,8 +33,9 @@ static func start(main: Node, state: GameState, player: Player) -> void:
 	player.get_parent().add_child(mark)
 	if d.flash_alpha > 0.0:
 		ImpactFx.flash(fb, d.mark_color, d.flash_alpha, 0.0, d.flash_fade, ImpactFx.FLASH_FINALE)
-	tree.create_timer(d.slow_time, false, false, true).timeout.connect(func() -> void:
-		state.player_died()  # 이미 끝났으면(같은 순간 승리 등) GameState가 무시한다
+	tree.create_timer(d.slow_time, true, false, true).timeout.connect(func() -> void:
+		if is_instance_valid(main):
+			main.call(&"release_result")
 		if is_instance_valid(mark):
 			mark.queue_free())
 
