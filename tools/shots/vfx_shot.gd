@@ -1,6 +1,6 @@
 extends SceneTree
 ## 영웅 하나의 기술 이펙트를 무대 그림 위에 늘어놓고 찍는다 (전후 비교용).
-## HH_LOOK_TIER=0~4 = 기술 모습 성장 단계 덮어쓰기.
+## HH_LOOK_TIER=0~4 = 기술 모습 성장 단계 덮어쓰기. HH_SHOT_SEQ=n = 그 뒤 n칸 더 (out 폴더/f, gif).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/vfx_shot.gd -- <영웅 id> <before|after> <출력 png> [기술 칸 0~3]
 ## before = 영웅 공통 입자만 (이전 방식), after = 기술별 그림. 기술 칸을 주면 그 기술 하나: 위 = 강화 0단계, 아래 = 최대 단계.
 
@@ -16,6 +16,8 @@ func _run() -> void:
 	await process_frame  # 루트가 준비된 뒤에 노드를 붙여야 set_process(false)가 남는다
 	var args := OS.get_cmdline_user_args()
 	var hero: HeroData = load("res://data/heroes/%s.tres" % args[0])
+	seed(7)  # 같은 그림 자리·각도 (0단계·4단계 나란히 같은 장면)
+	VfxRng.seed_for_test(7)
 	var lt := OS.get_environment("HH_LOOK_TIER")
 	if lt != "" and hero.look_growth:  # 기술 모습 성장 단계 덮어쓰기 0~4 (LookTier, 0단계·4단계 나란히)
 		LookTier.force(hero.look_growth.ramp.row, int(lt), hero.look_growth)
@@ -85,4 +87,24 @@ func _run() -> void:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(args[2])
+	var seq := int(OS.get_environment("HH_SHOT_SEQ"))  # n > 0: 그 뒤로 1/30초씩 n칸 더 → <out 폴더>/f/f_000.png + times.txt (gif)
+	if seq > 0:
+		var dir := args[2].get_base_dir() + "/f"
+		DirAccess.make_dir_recursive_absolute(dir)
+		var lines := PackedStringArray()
+		for k in seq:
+			var dt := 1.0 / 30.0
+			decals.step(dt)
+			decals.ink_shadow.step(dt)
+			parts.step(dt)
+			for q in [decals, decals.ink_shadow, decals._glow, parts, fx]:
+				(q as CanvasItem).queue_redraw()
+			await process_frame
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("%s/f_%03d.png" % [dir, k])
+			lines.append("%d" % roundi((t + dt * (k + 1)) * 1000.0))
+		var f := FileAccess.open(dir + "/times.txt", FileAccess.WRITE)
+		f.store_string("
+".join(lines) + "
+")
 	quit()
