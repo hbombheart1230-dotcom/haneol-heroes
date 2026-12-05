@@ -71,6 +71,8 @@ const GROUP := &"hero_critters"
 @export var trail_slow_radius: float = 0.0
 @export var trail_slow: float = 0.85
 @export var trail_slow_time: float = 0.4
+## 꼬리 점 사이가 이 거리(px)보다 짧으면 머무는 중 (느림 안 걸음).
+@export var trail_fly_min: float = 8.0
 @export var boss_bite_slow: float = 1.0
 @export var boss_bite_slow_time: float = 0.5
 @export_group("숏폼 연출 (사용자 2026-12-05 풀벌레 A+C, 그림만)")
@@ -143,6 +145,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.trail_slow_radius = trail_slow_radius
 		c.trail_slow = trail_slow
 		c.trail_slow_time = trail_slow_time
+		c.trail_fly_min = trail_fly_min
 		c.boss_bite_slow = boss_bite_slow
 		c.boss_bite_slow_time = boss_bite_slow_time
 		c.boss_soft = boss_soft

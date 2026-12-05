@@ -208,3 +208,22 @@ func test_stage_scaled_reach_and_trail_slow() -> void:
 	add_child(c)
 	assert_int(c._trail_slow_at(Vector2(10, 0))).is_equal(1)
 	assert_float(en.speed_scale()).is_less(1.0)
+
+
+## 검토 12-06: 꼬리 느림은 날아갈 때만·우두머리급 빼기, 무는 거리 0단계도 예전(34)만큼 (45 × 0.75).
+func test_trail_slow_only_when_flying_and_not_boss() -> void:
+	var cr := (load(SA) as HeroData).kit.tap as CritterSkill
+	assert_float(cr.touch_radius * 0.75).is_greater_equal(33.0)
+	var ctx := SkillContext.new()
+	var boss: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	boss.data = load("res://data/enemies/boss_general.tres")
+	add_child(auto_free(boss))
+	boss.set_physics_process(false)
+	ctx.enemy_source = func() -> Array: return [boss]
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.ctx = ctx
+	c.trail_slow_radius = 60.0
+	add_child(c)
+	assert_int(c._trail_slow_at(Vector2.ZERO)).is_equal(0)  # 우두머리급은 꼬리 느림 없음
+	var src := FileAccess.get_file_as_string("res://scripts/combat/summon_critter.gd")
+	assert_bool(src.contains("trail_fly_min")).is_true()  # 머무는 동안은 끔

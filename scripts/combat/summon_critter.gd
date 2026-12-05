@@ -50,6 +50,8 @@ var bite_radius: float = 0.0
 var trail_slow_radius: float = 0.0
 var trail_slow: float = 0.85
 var trail_slow_time: float = 0.4
+## 꼬리 점 사이가 이 거리(px)보다 짧으면 머무는 중으로 보고 느림을 걸지 않는다.
+var trail_fly_min: float = 8.0
 var boss_bite_slow: float = 1.0
 var boss_bite_slow_time: float = 0.5
 ## 숏폼 '풀벌레 A' (사용자 2026-12-05): 날 때 뒤로 옅은 먹 꼬리 (점 trail_points개, trail_gap초마다), 물 때마다 먹 꽃 (bite_vfx).
@@ -215,7 +217,7 @@ func _trail_slow_at(at: Vector2) -> int:
 		return 0
 	var n := 0
 	for en in ctx.enemies_in_radius(at, trail_slow_radius):
-		if en.health.is_alive():
+		if en.health.is_alive() and not CritterSwat.is_boss_tier(en):  # 우두머리급은 물 때 느림만 (꼬리로 늘 느려지지 않게)
 			en.slow(trail_slow, trail_slow_time)
 			n += 1
 	return n
@@ -244,7 +246,8 @@ func _trail_step(delta: float) -> void:
 	if _trail_t >= trail_gap:
 		_trail_t = 0.0
 		_trail.append(global_position)
-		_trail_slow_at(global_position)
+		if _trail.size() < 2 or _trail[_trail.size() - 2].distance_to(global_position) >= trail_fly_min:
+			_trail_slow_at(global_position)  # 날아갈 때만 (물고 머무는 동안은 끔: 같은 적이 계속 느려지던 것, 검토 12-06)
 		while _trail.size() > trail_points:
 			_trail.remove_at(0)
 
