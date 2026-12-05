@@ -90,8 +90,11 @@ func _run() -> void:
 	quit()
 
 
-## 쏘는 적 keep 말고 모든 적을 치운다.
+## 쏘는 적 keep 말고 모든 적을 화면 밖에 세워 둔다 (지우면 물결이 끝나 구역을 넘어간다).
 func _clear(keep: Node) -> void:
+	var p := main.get_node("Player") as Node2D
 	for n in root.get_tree().get_nodes_in_group(Enemy.GROUP):
 		if n != keep and is_instance_valid(n) and not (n as Node).is_queued_for_deletion():
-			(n as Node).queue_free()
+			var en := n as Enemy
+			en.set_physics_process(false)
+			en.global_position = p.global_position + Vector2(2000, 2000)
