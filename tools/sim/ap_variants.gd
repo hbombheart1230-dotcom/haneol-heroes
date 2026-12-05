@@ -20,6 +20,16 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	if v.begins_with("hw_") and st:  # 지옥 '함께 싸우기': hw_off = 전장 성질에서 hell_* 뺌 (그 밖 성질은 그대로), hw_on = 가지 그대로
+		if not _wave_base.has("gt:" + st.resource_path):
+			_wave_base["gt:" + st.resource_path] = st.grunt_traits.duplicate()
+		var all: Array[EnemyTraitData] = _wave_base["gt:" + st.resource_path]
+		var keep: Array[EnemyTraitData] = []
+		for t in all:
+			if v == "hw_on" or not String(t.id).begins_with("hell_"):
+				keep.append(t)
+		st.grunt_traits = keep
+		print("[vs-variant] hell_waves %s traits %s" % [v, str(keep.map(func(t: EnemyTraitData) -> String: return String(t.id)))])
 
 
 static func _stage(st: StageTheme, v: String) -> void:
