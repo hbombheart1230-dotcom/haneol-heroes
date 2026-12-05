@@ -162,3 +162,21 @@ func test_fresh_rim_reaches_piece_art() -> void:
 		Vector2.ZERO, d.decal, Vector2.UP)
 	RenderingServer.free_rid(item)
 	assert_int(n).is_equal(2)  # 2단계 꼬리 + 금빛 테
+
+
+## 번개 줄기 (광개토 낙뢰·뇌진격 등): 1 색 → 짙은 띠 쪽, 2 영웅 먹 그림자, 3 그림자 굵게. 0단계는 그대로.
+func test_bolt_style_by_tier() -> void:
+	var gw := _hero("gwanggaeto")
+	var v := SkillVfxData.new()
+	v.ramp = gw.look_growth.ramp
+	v.bolt_color = Color(1, 0.9, 0.5, 1)
+	LookTier.force(v.ramp.row, 0, gw.look_growth)
+	var s0 := LookDecor.bolt_style(v)
+	assert_that(s0[0]).is_equal(v.bolt_color)
+	assert_float((s0[1] as Color).a).is_equal(0.0)
+	LookTier.force(v.ramp.row, 1, gw.look_growth)
+	assert_bool((LookDecor.bolt_style(v)[0] as Color).is_equal_approx(v.bolt_color)).is_false()
+	LookTier.force(v.ramp.row, 2, gw.look_growth)
+	assert_float((LookDecor.bolt_style(v)[1] as Color).a).is_equal_approx(gw.look_growth.tail_alpha, 0.001)
+	LookTier.force(v.ramp.row, 3, gw.look_growth)
+	assert_float(float(LookDecor.bolt_style(v)[2])).is_greater(v.ink_shadow_width)

@@ -92,3 +92,22 @@ static func _emit(item: RID, fan: PackedInt32Array, pts: PackedVector2Array, col
 		_p[j] = center + (pts[j] - center) * scale + off
 		_c[j] = Color(col.r, col.g, col.b, col.a * cols[j].a)
 	RenderingServer.canvas_item_add_triangle_array(item, fan, _p, _c, uvs, _ni, _nf, tex.get_rid())
+
+
+## 번개 줄기 (SkillContext.impact·bolt → FxLayer.add_bolt): 단계마다 [줄기 색, 먹 그림자 색, 그림자 굵기 배율].
+## 1 물듦: 줄기 색을 짙은 띠 쪽으로 · 2 먹 꼬리: 영웅 먹 그림자 (원래 그림자가 더 짙으면 그대로) · 3 붓 번짐: 그림자 굵게.
+static func bolt_style(v: SkillVfxData) -> Array:
+	var col := v.bolt_color
+	var sh := v.ink_shadow
+	var shw := v.ink_shadow_width
+	var g := LookTier.growth_for(v.ramp)
+	var t := LookTier.tier_for(v.ramp)
+	if g == null or t <= 0:
+		return [col, sh, shw]
+	if v.ramp.deep:
+		col = Color(col.lerp(v.ramp.deep.sample(0.85), 0.35), col.a)
+	if t >= LookTier.TAIL_FROM and sh.a < g.tail_alpha:
+		sh = Color(g.tail_color, g.tail_alpha)
+	if t >= LookTier.BLEED_FROM:
+		shw *= g.bleed_size + 0.4
+	return [col, sh, shw]
