@@ -22,6 +22,7 @@ hurt_gold_depth = 0.16
 low_gold_inset = 0.1
 slow_time = 0.7
 slow_scale = 0.2
+fall_speed = 1.2
 zoom = 1.12
 zoom_in = 0.18
 mark_color = Color(0.96, 0.84, 0.55, 1)

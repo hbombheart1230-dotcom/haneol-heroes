@@ -43,6 +43,8 @@ static var _cached: DeathBeatData
 ## 느린 시간 길이(실제 초)와 배율. 0이면 예전처럼 바로 결과창.
 @export var slow_time: float = 0.7
 @export var slow_scale: float = 0.2
+## 영웅 쓰러지는 동작 빠르기 (실제 시간 기준 배율 — 느린 시간이어도 이 빠르기로 쓰러져 한 박자 안에 다 보인다).
+@export var fall_speed: float = 1.2
 ## 카메라 확대 배율과 들어가는 시간(실제 초).
 @export var zoom: float = 1.12
 @export var zoom_in: float = 0.18
