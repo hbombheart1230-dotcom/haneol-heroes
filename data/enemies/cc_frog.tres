@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_slime.tres" id="10_slime"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_mud.tres" id="mud"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud.tres" id="pmud"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_poison_mud_hell.tres" id="pmud_hell"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mk_script"]
@@ -120,6 +121,7 @@ level_up = SubResource("Mud_level")
 
 [sub_resource type="Resource" id="Fr_tongue_far"]
 script = ExtResource("2_attack")
+resource_name = "read_pull"
 kind = 5
 patch = ExtResource("mud")
 patch_at_mouth = true
@@ -166,6 +168,24 @@ leap_style = 1
 leap_lock = 0.4
 leap_follow_speed = 360.0
 
+[sub_resource type="Resource" id="Fr_slam_read_follow"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 420.0
+windup = 0.9
+radius = 100.0
+damage = 12
+cooldown = 1.6
+recovery = 0.9
+bypass_cap = true
+patch = ExtResource("10_slime")
+
+[sub_resource type="Resource" id="Fr_slam_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("Fr_slam_read_follow"), SubResource("Fr_slam_read_follow")])
+follow_by_level_gap = 0.4
+
 [sub_resource type="Resource" id="Fr_slam"]
 script = ExtResource("2_attack")
 kind = 0
@@ -178,6 +198,7 @@ cooldown = 1.7
 recovery = 1.1
 bypass_cap = true
 drop_weight = ExtResource("sw_shadow")
+level_up = SubResource("Fr_slam_read_level")
 
 [sub_resource type="Resource" id="Fr_tongue_combo"]
 script = ExtResource("2_attack")
@@ -344,6 +365,43 @@ phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
+phase_mids_by_mode = PackedInt32Array(0, 0, 1)
+
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("Fr_tongue_far")
+
+[sub_resource type="Resource" id="Hell_feint"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_late"
+kind = 22
+min_mode = 2
+feint_kinds = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="Hell_turn"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_turn"
+kind = 23
+min_mode = 2
+turn_kinds = PackedInt32Array(5)
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("rd_trait")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
@@ -383,3 +441,4 @@ body_contrast = 1.2
 army_tint = Color(1, 1, 1, 1)
 tint_mix = 0.0
 death_style = &"paper"
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_turn"), SubResource("Hell_low")])

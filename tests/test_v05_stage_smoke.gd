@@ -6,6 +6,10 @@ extends GdUnitTestSuite
 const STAGES := ["myeongnyang_1597", "noryang_1598", "yodong_402", "silla_relief_400", "tsushima_1419",
 	"four_garrisons_1443", "chochungdo2_garden", "mukpodo_garden"]
 const SEEDS := [11, 23, 37]
+## 우두머리전 한도(초). 여기선 성장 안 한 영웅이라 v05 우두머리 시뮬(성장한 영웅, 200초)보다 느리다 — 기본 150초는
+## 초충도2 사마귀가 바탕(f1614edb)부터 세 씨앗 모두, 노량은 보통 이어치기 뗀 뒤(12-05) 씨앗 37이 147.9초 → 넘음.
+## 멈춤 점검이라 균형은 안 보므로 우두머리 시뮬과 같은 200초.
+const BOSS_LIMIT := 200.0
 ## 주인 영웅별 [hero 파일, 붙는 거리, 탭 거리] (StageSim.HEROES와 같은 값).
 var _rows: PackedStringArray = []
 var _problems: PackedStringArray = []
@@ -74,7 +78,7 @@ func test_boss_fight_runs_to_an_end(timeout := 900000) -> void:
 			sim.use_hero("res://data/heroes/%s.tres" % h[0], h[1], h[2])
 			var hero := ResourceLoader.load("res://data/heroes/%s.tres" % h[0], "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
 			await sim.setup(BossHpScale.for_hero(st.boss, hero), s)
-			var r := sim.run(BossSim.Bot.DODGE)
+			var r := sim.run(BossSim.Bot.DODGE, BOSS_LIMIT)
 			print("[v05-smoke] boss ", BossSim.line("%s seed %d" % [id, s], r))
 			sim.free_all()
 			if not (r["won"] or r["lost"]):
