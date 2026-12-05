@@ -1,8 +1,7 @@
 extends SceneTree
-## 수치 관리표 묶기 (tools/stats_table/README.md): parts/*.json (판마다 하나) → stats.json + 혼자 열리는 index.html.
+## 수치 관리표 묶기 (tools/stats_table/README.md): parts/*.json (판마다 하나) → stats.json + 그것을 읽는 index.html.
 ## 쓰는 법: godot --headless --path <아무 판> --script <이 파일> -- parts=<폴더> tpl=<viewer.html> out=<폴더>
 
-const MARK := "/*__STATS__*/null"
 
 
 func _init() -> void:
@@ -32,12 +31,13 @@ func _init() -> void:
 	var text := JSON.stringify(all, "", false)
 	var out_dir: String = a.get("out", parts_dir.get_base_dir())
 	_write(out_dir + "/stats.json", text)
+	# 페이지는 데이터를 안에 넣지 않고 같은 폴더 stats.json을 fetch로 읽는다 (게시할 때 files로 함께 올림).
 	var tpl := FileAccess.get_file_as_string(a.get("tpl", ""))
-	if not tpl.contains(MARK):
-		push_error("stats_table: template mark missing")
+	if tpl.is_empty():
+		push_error("stats_table: template missing")
 		quit(1)
 		return
-	_write(out_dir + "/index.html", tpl.replace(MARK, text.replace("</", "<\\/")))
+	_write(out_dir + "/index.html", tpl)
 	print("stats_table: bundled %s → %s/index.html" % [order, out_dir])
 	quit(0)
 
