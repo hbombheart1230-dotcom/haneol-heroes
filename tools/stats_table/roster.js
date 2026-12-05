@@ -18,7 +18,11 @@ const ename=p=>{const o=V.res[p]||{};return o.display_name||o.id||base(p)};
 const tally=list=>{const c={};list.forEach(e=>{if(e&&e._ref)c[e._ref]=(c[e._ref]||0)+1});return Object.entries(c).map(([p,k])=>`${esc(ename(p))}×${k}`).join(", ")};
 const fmt=f=>`${esc(ename(f.member&&f.member._ref))}×${f.count} <span class="k">${f.shape||""}</span>`;
 // 규칙: 그 전장보다 뒤 장의 적이면 어긋남, 다른 영웅(시대) 줄의 적이면 확인.
-function ruleOf(p,sid){const home=homeOf(p);if(!home)return {cls:"",why:"본디 전장 모름"};const hc=chapOf(home),sc=chapOf(sid);const ho=ownerOf(home),so=ownerOf(sid);
+// 사용자가 허용한 예외 (전장 id, 적 파일 앞머리, 까닭) — 표에선 '허용된 예외'로 보이고 어긋남 목록에서 빠진다.
+const ALLOWED=[["tsushima_1419",["waegun_"],"허용된 예외: 대마도 한산 왜군 = 같은 '왜' (사용자 12-06)"],
+["silla_relief_400",["tsushima_archer"],"허용된 예외: 신라 구원 부르기 대형 왜 궁수 빌림 (제 왜 궁수는 정예, 사용자 12-06)"]];
+function ruleOf(p,sid){const b=base(p),ok=ALLOWED.find(([s,pre])=>s===sid&&pre.some(x=>b.startsWith(x)));if(ok)return {cls:"allow",why:ok[2]};
+const home=homeOf(p);if(!home)return {cls:"",why:"본디 전장 모름"};const hc=chapOf(home),sc=chapOf(sid);const ho=ownerOf(home),so=ownerOf(sid);
 if(home===sid)return {cls:"own",why:"제 전장"};if(hc>sc)return {cls:"bad",why:`${hc}장 적이 ${sc}장에`};
 if(ho&&so&&ho.h.id!==so.h.id)return {cls:"warn",why:`다른 시대: ${ho.h.display_name} 줄(${stageById(home).title}) 적`};return {cls:"mix",why:`${hc}장 적 섞임`}}
 function hz(z){const b=[z._class.replace("Data","")];if(z.hero_damage!=null)b.push(`영웅 피해 ${z.hero_damage}`);if(z.period)b.push(`${z.period}초마다`);if(z.burn_time)b.push(`불 ${z.burn_time}초`);if(z.slow_mult)b.push(`느림 ×${z.slow_mult}`);return b.join(" · ")}
@@ -47,12 +51,12 @@ const all=new Set();sids.forEach(s=>{Object.keys(counts[s].c).forEach(p=>all.add
 const ens=[...all].filter(p=>V.res[p]&&V.res[p]._class==="EnemyData").sort((a,b)=>{const ha=homeOf(a),hb=homeOf(b);return (chapOf(ha)-chapOf(hb))||sids.indexOf(ha)-sids.indexOf(hb)||a.localeCompare(b)});
 const bad=[];let h=`<div class="wrap"><table class="mx"><thead><tr><th class="t">적</th><th>본디</th>${sids.map(s=>`<th>${chapOf(s)}장<br>${esc(stageById(s).title)}</th>`).join("")}</tr></thead><tbody>`;
 for(const p of ens){const home=homeOf(p),e=V.res[p];h+=`<tr><td class="t">${esc(ename(p))}${e.is_boss?" 👑":e.is_elite?" ◆":""}<div class="k">${base(p)}</div></td><td class="t">${home?`${chapOf(home)}장 ${esc(stageById(home).title)}`:"?"}</td>`;
-for(const s of sids){const n1=counts[s].c[p],n2=counts[s].smart[p];if(n1==null&&n2==null){h+="<td></td>";continue}const rl=ruleOf(p,s);if(rl.cls==="bad"||rl.cls==="warn")bad.push({p,s,rl});
+for(const s of sids){const n1=counts[s].c[p],n2=counts[s].smart[p];if(n1==null&&n2==null){h+="<td></td>";continue}const rl=ruleOf(p,s);if(rl.cls==="bad"||rl.cls==="warn"||rl.cls==="allow")bad.push({p,s,rl});
 h+=`<td class="${rl.cls}" title="${esc(rl.why)}">${n1?n1:n1===0?"•":""}${n2?`<span class="k">+${n2}</span>`:""}</td>`}h+="</tr>"}
-h+="</tbody></table></div>";const list=bad.length?`<ul>${bad.map(b=>`<li class="${b.rl.cls==="bad"?"b":"w"}">${esc(stageById(b.s).title)} (${chapOf(b.s)}장): ${esc(ename(b.p))} — ${esc(b.rl.why)}</li>`).join("")}</ul>`:"<p>어긋난 칸 없음.</p>";
+h+="</tbody></table></div>";const list=bad.length?`<ul>${bad.map(b=>`<li class="${b.rl.cls==="bad"?"b":b.rl.cls==="allow"?"k":"w"}">${esc(stageById(b.s).title)} (${chapOf(b.s)}장): ${esc(ename(b.p))} — ${esc(b.rl.why)}</li>`).join("")}</ul>`:"<p>어긋난 칸 없음.</p>";
 return {h,list,bad}}
 // 우두머리 부르기 외침·대형이 시대와 맞나: 철포·조총은 1543년(전래) 전 전장에 있으면 어긋남, 부르는 대형 적은 위 규칙과 같게.
 function callChecks(){const out=[];for(const [,ids] of CHAPTERS)for(const sid of ids){const r=stageRow(sid);if(!r||!r.cf)continue;const y=parseInt(r.st.year_label)||0,lab=r.ws.call_label||"";
 if(/철포|조총/.test(lab)&&y&&y<1543)out.push({cls:"b",t:`${r.st.title} (${y}년): 우두머리 부르기 외침 «${lab}» — 철포·조총 전래(1543) 전`});
-const p=r.cf.member&&r.cf.member._ref,rl=p?ruleOf(p,sid):null;if(rl&&(rl.cls==="bad"||rl.cls==="warn"))out.push({cls:rl.cls==="bad"?"b":"w",t:`${r.st.title}: 부르는 대형 ${ename(p)}×${r.cf.count} — ${rl.why}`})}
+const p=r.cf.member&&r.cf.member._ref,rl=p?ruleOf(p,sid):null;if(rl&&(rl.cls==="bad"||rl.cls==="warn"||rl.cls==="allow"))out.push({cls:rl.cls==="bad"?"b":rl.cls==="allow"?"k":"w",t:`${r.st.title}: 부르는 대형 ${ename(p)}×${r.cf.count} — ${rl.why}`})}
 return out}
