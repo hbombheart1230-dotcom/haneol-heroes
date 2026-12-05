@@ -21,6 +21,9 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 	if v.begins_with("mg"):  # 명량 보통 구루시마 공격 사이 틈 짝 (mgb 그대로 · mg80 쿨 ×0.8 · mg65 ×0.65)
 		_gap(v)
 		return
+	if v.begins_with("t"):  # 지옥 합 짝 (toff 합 끔 · tb 합 그대로 · tboss 우두머리와 그 판 모든 적도 합)
+		_team(st, v)
+		return
 	if v.begins_with("h"):  # 지옥 우두머리 수 짝 (hb 그대로 · hpin 호위 합 넓게 · hlow 약점 노리기 일찍 · hall 둘 다)
 		_hell(v)
 		return
@@ -151,3 +154,39 @@ static func _gap(v: String) -> void:
 			_gap_base[a] = a.cooldown
 		a.cooldown = float(_gap_base[a]) * m
 	print("[vs-variant] gap %s attacks %d mult %.2f" % [v, all.size(), m])
+
+
+static var _team_base := {}
+
+
+static func _team(st: StageTheme, v: String) -> void:
+	MidTeam.enabled = v != "toff"
+	var all: Array[EnemyData] = []
+	if st and st.waves:
+		for w: WaveData in st.waves.waves:
+			for e in w.enemies + w.elite_group:
+				if e and not all.has(e):
+					all.append(e)
+			for f in w.formations:
+				if f and f.member and not all.has(f.member):
+					all.append(f.member)
+	for path in HELL_BOSSES:
+		var b := load(path) as EnemyData
+		all.append(b)
+		for ph in b.phases:
+			if ph:
+				for e in ph.summon:
+					if e and not all.has(e):
+						all.append(e)
+		var x: BossPhaseData = b.boss_feel.extra_phase if b.boss_feel else null
+		if x:
+			for e in x.summon:
+				if e and not all.has(e):
+					all.append(e)
+	var n := 0
+	for e in all:
+		if not _team_base.has(e):
+			_team_base[e] = e.team_play
+		e.team_play = true if v == "tboss" else bool(_team_base[e])
+		n += int(e.team_play)
+	print("[vs-variant] team %s enabled %s team_play %d/%d" % [v, MidTeam.enabled, n, all.size()])
