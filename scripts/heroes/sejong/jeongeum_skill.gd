@@ -13,6 +13,11 @@ extends SkillDef
 @export var ring_art: Texture2D
 ## 펼치는 순간 고리 안에 적이 있으면 짧은 멈춤(초, 0이면 없음; 세종 0.04 — 사용자 "펼칠 때 한 방" 2026-11-26).
 @export var open_stop: float = 0.0
+@export_group("4타 마무리로 자주 (사용자 2026-12-06 안 가)")
+## 글자 하나의 판정 반경(px, 성장 단계 크기 배율을 받음): 띠 폭 = 2 × (이 값 + 적 몸). 30 → 넓히면 띠에 머무는 적이 는다.
+@export var glyph_hit_radius: float = 30.0
+## 0보다 크면 이 영웅의 글자 고리가 한꺼번에 이만큼까지 (넘으면 오래된 것부터 지움): 4타가 연타 끝마다 나와도 겹쳐 쌓이지 않게.
+@export var max_rings: int = 0
 @export_group("큰 변형 · 두 겹 고리")
 ## 0보다 크면 이 반경으로 바깥 고리가 하나 더 (반대로 돈다).
 @export var outer_radius: float = 0.0
@@ -30,6 +35,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		for en in ctx.enemies_in_radius(center, radius):
 			if en != foe:
 				ComboSteps.push_out(en, center, launch_px, 0.0)
+	if max_rings > 0:
+		_trim(ctx, max_rings - (2 if outer_radius > 0.0 else 1))
 	_ring(ctx, radius, 3.2, center, follow)
 	if outer_radius > 0.0:  # 바깥 고리는 가운데 적을 따로 치지 않는다 (두 겹이어도 가운데 적은 한 번씩)
 		_ring(ctx, outer_radius, -2.4, center, follow).hit_core = false
@@ -59,5 +66,19 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.hit_interval = hit_interval
 	o.spin_speed = spin
 	o.art = ring_art
+	o.glyph_radius = glyph_hit_radius
+	o.owner_node = ctx.player
+	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)
 	return o
+
+
+## 이 영웅의 글자 고리를 keep개만 남기고 오래된 것부터 지운다 (4타마다 고리가 겹쳐 쌓이지 않게).
+func _trim(ctx: SkillContext, keep: int) -> void:
+	if ctx.player == null or not ctx.player.is_inside_tree():
+		return
+	var mine: Array = ctx.player.get_tree().get_nodes_in_group(OrbitGlyphs.GROUP).filter(func(n: Node) -> bool:
+		return n is OrbitGlyphs and (n as OrbitGlyphs).owner_node == ctx.player and not n.is_queued_for_deletion())
+	mine.sort_custom(func(a: OrbitGlyphs, b: OrbitGlyphs) -> bool: return a.age() > b.age())
+	for i in maxi(mine.size() - maxi(keep, 0), 0):
+		(mine[i] as OrbitGlyphs).queue_free()

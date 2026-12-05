@@ -60,6 +60,9 @@ const GROUP := &"hero_critters"
 ## 빠른 붓으로 간격이 줄면 상한도 같이 준다. 상한에 닿아 헛된 패는 후보에서 빠진다 (UpgradeEffect.useful).
 ## 무는 횟수로 끝나게 바꾸며 (2026-11-26) 기본은 끔: 켜면 안전 상한도 다음 마무리 간격 − lifetime_margin까지.
 @export var cap_lifetime: bool = false
+@export_group("범위로 물기 (사용자 2026-12-06 안 가, 영역 축)")
+## 0보다 크면 물 때마다 문 적 둘레 이 반경(px, 성장 단계 크기 배율을 받음) 안 다른 적도 같은 한 입 (피해 숫자 그대로).
+@export var bite_radius: float = 0.0
 @export_group("숏폼 연출 (사용자 2026-12-05 풀벌레 A+C, 그림만)")
 ## A: 위에서 아래로 그려지며 나옴(초), 날 때 먹 꼬리 (점 수·굵기·색), 물 때마다 먹 꽃.
 @export var reveal_time: float = 0.0
@@ -125,6 +128,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.color = fx_color
 		c.art = grasshopper_art if c.kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art
 		c.art_size = critter_size
+		c.bite_radius = bite_radius
 		c.reveal_time = reveal_time
 		c.trail_points = trail_points
 		c.trail_width = trail_width
