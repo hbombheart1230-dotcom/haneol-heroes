@@ -98,7 +98,7 @@ func _ready() -> void:
 	_apply_difficulty()  # 저장된 영웅으로 바꾼 뒤: 난이도 열림은 영웅마다 (DifficultyUnlock)
 	if spawner and run_config:
 		spawner.elite_times = run_config.elite_times
-	StageApply.stage(self, run_config.stage if run_config else null)
+	StageApply.stage(self, run_config.stage if run_config else null, false)  # 3D 모델 미리 읽기는 begin_run (고른 무대)에서만
 	MainWiring.connect_run(self)  # 판 상태(GameState)를 만들고 강화·판 끝·쓰러짐·생성기·HUD 신호를 잇는다
 	_start_flow()
 
