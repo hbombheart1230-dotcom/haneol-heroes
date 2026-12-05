@@ -40,6 +40,8 @@ func _run() -> void:
 	GameSettings.save_settings()
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
+	await process_frame
+	(main.get_node("Player") as Player).grant_invulnerability(9999.0)  # tmp: 판 시작 직후부터 무적
 	for i in 200:
 		await process_frame
 	spawner = main.get_node("EnemySpawner") as EnemySpawner
