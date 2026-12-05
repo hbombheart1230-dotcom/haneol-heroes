@@ -8,10 +8,19 @@ extends RefCounted
 ## 꾸밈 수명 = 그림 수명 × 이 값: 그림이 옅어지는 동안 꾸밈만 남아 먹·갈색 덩어리로 보이지 않게 (먼저 끝난다).
 const LIFE_K := 0.6
 
-static var _p := PackedVector2Array()
-static var _c := PackedColorArray()
 static var _ni := PackedInt32Array()
 static var _nf := PackedFloat32Array()
+## 조각 꾸밈 모음: 겹(번짐·꼬리·금선·첫 금빛)마다 한 그림 묶음의 조각을 다 모았다가 flush에서 한 번에 그린다
+## (조각마다 따로 그리면 조각 수 × 겹 수만큼 그리기 호출이 늘었다: 4단계 사임당 +13).
+const LAYERS := 4
+static var _bp: Array = [PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
+static var _bc: Array = [PackedColorArray(), PackedColorArray(), PackedColorArray(), PackedColorArray()]
+static var _bu: Array = [PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
+static var _bi: Array = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+static var _fp := PackedVector2Array()
+static var _fc := PackedColorArray()
+static var _fu := PackedVector2Array()
+static var _fi := PackedInt32Array()
 
 
 ## 그림 한 장 (VfxDecals.burst): size = 그림 지름, life·grow = 그림과 같이.
@@ -60,38 +69,68 @@ static func strip(shadow: VfxInkShadow, d: SkillVfxData, a: Vector2, b: Vector2,
 
 
 ## 조각 하나 (VfxPiecesDraw): 같은 부채꼴(fan·pts·uvs)을 조각 가운데 기준으로 키우거나(번짐·금선) 쓸어 가는 쪽 반대로 밀어(꼬리)
-## 단색으로 item(VfxPieces.decor, 조각 뒤)에 그린다. 진하기는 그 조각의 진하기(cols 알파 = 수명·나옴·가장자리)를 따른다.
-## 반환: 그린 겹 수 (시험).
-static func piece(item: RID, d: SkillVfxData, fan: PackedInt32Array, pts: PackedVector2Array, cols: PackedColorArray,
-		uvs: PackedVector2Array, center: Vector2, tex: Texture2D, sweep: Vector2) -> int:
+## 단색으로 모은다 (그리기는 flush). 진하기는 그 조각의 진하기(cols 알파 = 수명·나옴·가장자리)를 따른다. 반환: 모은 겹 수 (시험).
+static func piece(d: SkillVfxData, fan: PackedInt32Array, pts: PackedVector2Array, cols: PackedColorArray,
+		uvs: PackedVector2Array, center: Vector2, sweep: Vector2) -> int:
 	var g := LookTier.growth_for(d.ramp) if d else null
 	var t := LookTier.tier_for(d.ramp) if d else 0
-	if g == null or t < LookTier.TAIL_FROM or tex == null or pts.size() < 3:
+	if g == null or t < LookTier.TAIL_FROM or pts.size() < 3:
 		return 0
 	var radius := center.distance_to(pts[1])
 	var n := 1
 	if t >= LookTier.BLEED_FROM:
 		n += 1
-		_emit(item, fan, pts, cols, uvs, center, g.bleed_size, Vector2.ZERO, Color(g.bleed_color, g.bleed_alpha), tex)
-	_emit(item, fan, pts, cols, uvs, center, 1.0, -sweep.normalized() * radius * g.tail_offset,
-		Color(g.tail_color, g.tail_alpha), tex)
+		_add(0, fan, pts, cols, uvs, center, g.bleed_size, Vector2.ZERO, Color(g.bleed_color, g.bleed_alpha))
+	_add(1, fan, pts, cols, uvs, center, 1.0, -sweep.normalized() * radius * g.tail_offset, Color(g.tail_color, g.tail_alpha))
 	if t >= LookTier.LAYER_FROM and g.rim_alpha > 0.0:
 		n += 1
-		_emit(item, fan, pts, cols, uvs, center, g.rim_size, Vector2.ZERO, Color(g.rim_color, g.rim_alpha), tex)
+		_add(2, fan, pts, cols, uvs, center, g.rim_size, Vector2.ZERO, Color(g.rim_color, g.rim_alpha))
 	if LookTier.pieces_fresh(d.ramp):  # 단계가 오른 다음 판 첫 기술: 조각 둘레 금빛 테
 		n += 1
-		_emit(item, fan, pts, cols, uvs, center, g.rim_size * 1.06, Vector2.ZERO, Color(g.rim_color, g.fresh_rim_alpha), tex)
+		_add(3, fan, pts, cols, uvs, center, g.rim_size * 1.06, Vector2.ZERO, Color(g.rim_color, g.fresh_rim_alpha))
 	return n
 
 
-static func _emit(item: RID, fan: PackedInt32Array, pts: PackedVector2Array, cols: PackedColorArray, uvs: PackedVector2Array,
-		center: Vector2, scale: float, off: Vector2, col: Color, tex: Texture2D) -> void:
-	_p.resize(pts.size())
-	_c.resize(pts.size())
+static func _add(layer: int, fan: PackedInt32Array, pts: PackedVector2Array, cols: PackedColorArray, uvs: PackedVector2Array,
+		center: Vector2, scale: float, off: Vector2, col: Color) -> void:
+	var bp: PackedVector2Array = _bp[layer]
+	var bc: PackedColorArray = _bc[layer]
+	var bu: PackedVector2Array = _bu[layer]
+	var bi: PackedInt32Array = _bi[layer]
+	var base := bp.size()
 	for j in pts.size():
-		_p[j] = center + (pts[j] - center) * scale + off
-		_c[j] = Color(col.r, col.g, col.b, col.a * cols[j].a)
-	RenderingServer.canvas_item_add_triangle_array(item, fan, _p, _c, uvs, _ni, _nf, tex.get_rid())
+		bp.append(center + (pts[j] - center) * scale + off)
+		bc.append(Color(col.r, col.g, col.b, col.a * cols[j].a))
+		bu.append(uvs[j])
+	for k in fan:
+		bi.append(base + k)
+	_bp[layer] = bp
+	_bc[layer] = bc
+	_bu[layer] = bu
+	_bi[layer] = bi
+
+
+## 모은 조각 꾸밈을 item(VfxPieces.decor, 조각 뒤)에 한 번에 (번짐 → 꼬리 → 금선 → 첫 금빛 순서). 반환: 그린 삼각형 수.
+static func flush(item: RID, tex: Texture2D) -> int:
+	_fp.resize(0)
+	_fc.resize(0)
+	_fu.resize(0)
+	_fi.resize(0)
+	for layer in LAYERS:
+		var base := _fp.size()
+		_fp.append_array(_bp[layer])
+		_fc.append_array(_bc[layer])
+		_fu.append_array(_bu[layer])
+		for k in (_bi[layer] as PackedInt32Array):
+			_fi.append(base + k)
+		_bp[layer] = PackedVector2Array()  # 묶음 배열은 값 복사라 새로 비운 것을 넣는다
+		_bc[layer] = PackedColorArray()
+		_bu[layer] = PackedVector2Array()
+		_bi[layer] = PackedInt32Array()
+	if _fi.is_empty() or tex == null:
+		return 0
+	RenderingServer.canvas_item_add_triangle_array(item, _fi, _fp, _fc, _fu, _ni, _nf, tex.get_rid())
+	return _fi.size() / 3
 
 
 ## 번개 줄기 (SkillContext.impact·bolt → FxLayer.add_bolt): 단계마다 [줄기 색, 먹 그림자 색, 그림자 굵기 배율].

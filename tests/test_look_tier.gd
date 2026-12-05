@@ -96,7 +96,8 @@ func test_decor_adds_layers_by_tier_and_keeps_tier_zero_untouched() -> void:
 	var uvs := PackedVector2Array([Vector2(0.5, 0.5), Vector2(1, 0.5), Vector2(0.5, 1)])
 	for t2 in 5:
 		LookTier.force(d.ramp.row, t2, yi.look_growth)
-		assert_int(LookDecor.piece(item, d, fan, pts, cols, uvs, Vector2.ZERO, d.decal, Vector2.UP)).override_failure_message("piece %d" % t2).is_equal(want[t2])
+		assert_int(LookDecor.piece(d, fan, pts, cols, uvs, Vector2.ZERO, Vector2.UP)).override_failure_message("piece %d" % t2).is_equal(want[t2])
+		assert_int(LookDecor.flush(item, d.decal)).override_failure_message("flush %d" % t2).is_equal(want[t2])  # 겹마다 삼각형 하나, 한 번에
 	RenderingServer.free_rid(item)
 	var plain := SkillVfxData.new()  # 영웅 색 띠 없는 그림 (적·무대): 그대로
 	plain.decal = d.decal
@@ -157,9 +158,10 @@ func test_fresh_rim_reaches_piece_art() -> void:
 	assert_int(sh.count()).is_equal(0)  # 한 장 꾸밈은 없고
 	assert_bool(LookTier.pieces_fresh(d.ramp)).is_true()  # 조각에 금빛 테
 	var item := RenderingServer.canvas_item_create()
-	var n := LookDecor.piece(item, d, PackedInt32Array([0, 1, 2]), PackedVector2Array([Vector2.ZERO, Vector2(100, 0), Vector2(0, 100)]),
+	var n := LookDecor.piece(d, PackedInt32Array([0, 1, 2]), PackedVector2Array([Vector2.ZERO, Vector2(100, 0), Vector2(0, 100)]),
 		PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]), PackedVector2Array([Vector2(0.5, 0.5), Vector2(1, 0.5), Vector2(0.5, 1)]),
-		Vector2.ZERO, d.decal, Vector2.UP)
+		Vector2.ZERO, Vector2.UP)
+	assert_int(LookDecor.flush(item, d.decal)).is_equal(2)
 	RenderingServer.free_rid(item)
 	assert_int(n).is_equal(2)  # 2단계 꼬리 + 금빛 테
 

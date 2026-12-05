@@ -85,12 +85,12 @@ func draw_set(v: VfxPieces, st: Dictionary) -> void:
 			_cols[j + 1] = Color(col.r, col.g, col.b, col.a * edge)
 		var bk := float(st["band_k"])
 		if d.band_inner_uv <= 0.0:  # 기술 모습 성장 꾸밈 (가운데가 빈 고리 띠는 가운데까지 먹이 차서 뺀다)
-			LookDecor.piece(v.decor.get_canvas_item(), d, _fan, _pts, _cols, _uvs, center + shift, tex,
-				mid.rotated(d.piece_dir * PI * 0.5))
+			LookDecor.piece(d, _fan, _pts, _cols, _uvs, center + shift, mid.rotated(d.piece_dir * PI * 0.5))
 		if d.band_inner_uv > 0.0 and bk < 0.999:  # 키운 그림의 띠를 예전 두께로 (안쪽 테를 바깥 테 쪽으로 당긴다)
 			_draw_band(v, center + shift, radius * grow, (radius - d.band_inner_uv * size) * bk * grow, d.band_inner_uv, rot, tex)
 			continue
 		RenderingServer.canvas_item_add_triangle_array(v.get_canvas_item(), _fan, _pts, _cols, _uvs, _none_i, _none_f, tex.get_rid())
+	LookDecor.flush(v.decor.get_canvas_item(), tex)  # 기술 모습 성장 조각 꾸밈: 이 묶음 한 번에
 
 
 ## 띠 두께 고정 조각 (BandFan): 바깥 테는 _pts 그대로, 안쪽 테는 thick(px) 안쪽에 uv 띠 안쪽 끝.
