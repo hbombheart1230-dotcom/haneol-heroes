@@ -1,0 +1,100 @@
+extends GdUnitTestSuite
+## 숏폼 연출 (사용자 2026-12-05): 풀벌레 A+C (그려지며 태어남·먹 꼬리·물 때 먹 꽃 + 무리 날아오름), 해시계 A+C (십이지 글자 + 먹 시계 바늘·가장자리 번짐·째깍).
+## 그림·소리만이라 판정·피해 숫자는 그대로인지, 무리 연출이 쌓이지 않는지 본다.
+
+const SA := "res://data/heroes/shin_saimdang.tres"
+const SJ := "res://data/heroes/sejong.tres"
+
+
+func after_test() -> void:
+	CritterSwarm.reset()
+
+
+func test_critter_numbers_unchanged_and_fx_on() -> void:
+	var s := (load(SA) as HeroData).kit.tap as CritterSkill
+	assert_int(s.damage).is_equal(5)
+	assert_int(s.bites).is_equal(4)
+	assert_float(s.reveal_time).is_greater(0.0)
+	assert_int(s.trail_points).is_greater(0)
+	assert_object(s.bite_vfx).is_not_null()
+	assert_int(s.swarm_extra).is_between(2, 6)
+	assert_float(s.swarm_time).is_less_equal(0.5)  # 4타가 자주 나와도 짧게
+	assert_int(s.swarm_max_alive).is_equal(1)
+
+
+func test_swarm_capped_and_frees() -> void:
+	var s := (load(SA) as HeroData).kit.tap as CritterSkill
+	var host := Node2D.new()
+	add_child(auto_free(host))
+	var a := CritterSwarm.spawn(host, Vector2.ZERO, s.butterfly_art, 4, 0.2, 100.0, 60.0, null, 1)
+	assert_object(a).is_not_null()
+	assert_int(CritterSwarm.alive()).is_equal(1)
+	assert_object(CritterSwarm.spawn(host, Vector2.ZERO, s.butterfly_art, 4, 0.2, 100.0, 60.0, null, 1)).is_null()  # 상한
+	for i in 30:
+		if is_instance_valid(a):
+			a._process(1.0 / 60.0)
+	await await_idle_frame()
+	assert_int(CritterSwarm.alive()).is_equal(0)
+
+
+func test_critter_trail_is_bounded() -> void:
+	var c := SummonCritter.new()
+	c.trail_points = 5
+	c.trail_gap = 0.0
+	add_child(auto_free(c))
+	for i in 40:
+		c.global_position = Vector2(i * 3.0, 0)
+		c._trail_step(1.0 / 60.0)
+	assert_int(c._trail.size()).is_equal(5)
+
+
+func test_sundial_numbers_unchanged_and_twelve_glyphs() -> void:
+	var s := (load(SJ) as HeroData).kit.counter as SundialSkill
+	assert_int(s.damage).is_equal(30)
+	assert_float(s.slow_factor).is_equal_approx(0.3, 0.001)
+	assert_int(s.zodiac.length()).is_equal(s.vfx_impact.tick_count)  # 눈금마다 한 글자
+	assert_object(s.mark_art).is_not_null()
+	assert_object(s.edge_art).is_not_null()
+	assert_float(s.edge_time).is_less_equal(1.0)
+	assert_float(s.mark_color.r - maxf(s.mark_color.g, s.mark_color.b)).is_less(0.3)  # 금빛 (빨강 아님)
+
+
+func test_sundial_fx_runs_and_ends() -> void:
+	var s := (load(SJ) as HeroData).kit.counter as SundialSkill
+	var n := SundialFx.new()
+	n.skill = s
+	n._life = maxf(s.mark_time, s.edge_time)
+	add_child(n)
+	for i in ceili(n._life * 60.0) + 2:
+		if is_instance_valid(n):
+			n._process(1.0 / 60.0)
+	await await_idle_frame()
+	assert_bool(is_instance_valid(n)).is_false()
+
+
+## 실제 길: SundialFx.start가 SweepRun 눈금에 글자를 엮어, 눈금마다 한 글자 (0번은 생성자에서 이미 지남), 원래 눈금 콜백도 그대로.
+func test_sundial_glyphs_follow_sweep_ticks() -> void:
+	var s := (load(SJ) as HeroData).kit.counter as SundialSkill
+	var player: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	var ctx := SkillContext.new()
+	ctx.player = player
+	ctx.fx = fx
+	ctx.world = self
+	var ticks := s.vfx_impact.tick_count
+	var seen := [0]
+	var run := SweepRun.new(func(_en: Enemy) -> bool: return false, Vector2.ZERO, [] as Array[Enemy], 0.0, 1.0, 0.42, ticks,
+		func(_i: int) -> void: seen[0] += 1, Callable())
+	var n := SundialFx.start(ctx, s, Vector2.ZERO, [] as Array[Enemy], run)
+	assert_object(n).is_not_null()
+	run.tick(1.0)
+	assert_int(fx.record_count()).is_equal(ticks)  # 눈금마다 글자 하나
+	assert_int(seen[0]).is_equal(ticks)  # 원래 눈금 콜백(번쩍임)도 모두 불림
+	assert_bool(s.zodiac.unicode_at(0) >= 0xAC00 and s.zodiac.unicode_at(0) <= 0xD7A3).is_true()  # 한글 (붓 글꼴에 있는 글자)
+	if is_instance_valid(n):
+		n.free()

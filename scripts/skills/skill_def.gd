@@ -2,6 +2,8 @@ class_name SkillDef
 extends Resource
 ## 기술 하나의 데이터 + 발동 로직 (영웅별 기술은 이 클래스를 상속).
 ## 수치는 .tres에서 조정한다. 런타임 상태(쿨타임 등)는 여기 두지 않는다 (공유 리소스).
+## 싸우는 중 글자를 띄우는 기술은 `func warm_texts(im: ImpactFeelData) -> Array`([글꼴, 글, px, 테두리 px] 목록)를 두면
+## 판 시작 예열(TextWarm.skill_texts)이 모아 미리 그린다 (첫 사용 때 글자판 새로 만들기 멈칫 없게). 이 모양을 지킬 것.
 
 @export var id: StringName = &""
 @export var display_name: String = ""
