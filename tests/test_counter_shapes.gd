@@ -113,3 +113,22 @@ func test_saimdang_plum_leaves_slow_field_without_damage() -> void:
 	assert_float(z.duration).is_equal(2.5)
 	assert_float(z.slow_factor).is_equal_approx(0.8, 0.001)
 	assert_object(z.art).is_not_null()
+
+
+func _set_mult(e: Enemy, m: float) -> void:  # EnemyDamage.update_mult와 같은 길 (배율 = 체력 보정)
+	e._damage_mult = m
+	var mod := HealthModifier.new(0, m)
+	e.health.modifiers[HealthActionType.Enum.NONE] = mod
+	e.health.modifiers[HealthActionType.Enum.KINETIC] = mod
+
+
+func test_yi_later_cuts_keep_cast_time_multiplier() -> void:
+	var s := YI.kit.counter as CounterSlashSkill
+	var e := _enemy_at(Vector2(200, 0))
+	_set_mult(e, 1.5)  # 누른 순간 반격 배율
+	s.cast(ctx, 0.0)
+	assert_int(_lost(e)).is_equal(30)
+	_set_mult(e, 1.0)  # 첫 벰에 공격이 끊겨 배율이 사라져도
+	for i in 30:
+		await get_tree().physics_frame
+	assert_int(_lost(e)).is_equal(90)  # 60 × 1.5 그대로

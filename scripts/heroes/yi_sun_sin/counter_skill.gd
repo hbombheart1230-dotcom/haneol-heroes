@@ -10,7 +10,6 @@ extends SkillDef
 @export var launch_px: float = 0.0
 ## 고리 그림(vfx_impact)·X자 칼자국의 끝 = 칼이 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참과 같음.
 @export var ring_edge_px: float = 20.0
-## 히트스톱 길이(실시간 초).
 @export_group("좁고 빠르게 여러 번 (사용자 2026-12-07 ⑤ 순신 속도 축)")
 ## 0보다 크면 원 대신 막 공격한 적 쪽(없으면 가장 가까운 적, 그것도 없으면 바라보는 쪽, cone_dir) 이 각도(도) 부채를 cuts번 cut_gap초 간격으로 벤다 (피해 합 그대로 나눔, 날림은 마지막 벰에).
 @export var cone_deg: float = 0.0
@@ -59,10 +58,13 @@ func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 	var dir := cone_dir(ctx, center)
 	var each := damage / cuts
 	var first := 0
+	var mults := {}  # 누른 순간 배율 (반격·처벌 배율이 첫 벰에 끊겨도 나머지 벰이 그대로 받게 — BeatHits keep_cast_mult와 같음)
+	for en in ctx.enemies_in_radius(center, radius):
+		mults[en.get_instance_id()] = en._damage_mult
 	for k in cuts:
 		var last := k == cuts - 1
 		var dmg := damage - each * (cuts - 1) if last else each
-		var cut := func() -> int: return _cut(ctx, center, dir, dmg, last, k)
+		var cut := func() -> int: return _cut(ctx, center, dir, dmg, last, k, mults)
 		if k == 0:
 			first = cut.call()
 		elif ctx.player.is_inside_tree():
@@ -82,7 +84,7 @@ func cone_dir(ctx: SkillContext, center: Vector2) -> Vector2:
 
 
 ## 부채 한 번: 칼끝 반경 안·부채 안 적을 베고 붓 칼자국 (번갈아 좌우로 비스듬히).
-func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool, k: int) -> int:
+func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool, k: int, mults: Dictionary) -> int:
 	var n := 0
 	var half := deg_to_rad(cone_deg) * 0.5
 	for en in ctx.enemies_in_radius(center, radius):
@@ -90,7 +92,11 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 			continue
 		if last:
 			ComboSteps.push_out(en, center, launch_px, knockback)
-		if ctx.hit(en, dmg, k == 0 or last):  # 멈춤은 첫 벰·마지막 벰만 (가운데는 흘려 다다닥)
+		var amount := dmg
+		var m0: float = mults.get(en.get_instance_id(), 0.0)
+		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:
+			amount = roundi(dmg * m0 / en._damage_mult)
+		if ctx.hit(en, amount, k == 0 or last):  # 멈춤은 첫 벰·마지막 벰만 (가운데는 흘려 다다닥)
 			n += 1
 	if is_instance_valid(ctx.fx):
 		var side := 0.5 if k % 2 == 0 else -0.5
