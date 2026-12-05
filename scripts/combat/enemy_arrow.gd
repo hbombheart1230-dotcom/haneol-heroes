@@ -55,7 +55,7 @@ func step(delta: float) -> bool:
 		if target.is_dashing():
 			if not evaded:
 				evaded = true
-				target.register_evade(false, true)  # 원거리 회피: 반격 시간·둘레 휘청 없음 (사용자 2026-12-05 '다')
+				target.register_evade(false, ArrowDeflect.get_default().enabled)  # 측정 가지만: 끄면 예전처럼 반격 열림 (짝 비교)
 				ArrowDeflect.spawn(self)  # 대신 그 탄이 붓 획으로 쏜 적에게 되날아간다
 				return true
 		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage, &"arrow"):
