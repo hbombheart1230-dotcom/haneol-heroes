@@ -77,7 +77,7 @@ func test_colors_are_never_red_ink() -> void:
 	var d := HeroHpViewData.get_default()
 	for c in [d.edge_color, d.fill]:
 		assert_bool(c.r > c.g * 1.6 and c.r > 0.4).override_failure_message(str(c)).is_false()
-	assert_float(d.edge_color.r).is_less(0.2)  # 먹색
+	assert_float(d.edge_color.g).is_greater(0.6)  # 한지 금빛 (16.1 안 '다': 먹색은 어두운 바닥에서 안 보였다)
 
 
 func test_main_scene_has_both_pieces_wired_to_the_player() -> void:

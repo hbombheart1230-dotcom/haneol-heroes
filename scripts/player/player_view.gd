@@ -116,6 +116,8 @@ func _setup_sprite(h: HeroData) -> void:
 		attack.ranged_windup.connect(_on_ranged_windup)  # 던지는 동작
 	if not player.dash_ended.is_connected(on_land):
 		player.dash_ended.connect(on_land)
+	if not player.light_hurt.is_connected(_on_light_hurt):
+		player.light_hurt.connect(_on_light_hurt)
 	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
 	_caster = caster
 	if caster:
@@ -300,7 +302,17 @@ static func lunge_curve(t: float, out: float, back: float) -> float:
 
 
 ## 피격 표시 (R3): 맞은 순간 흰 번쩍임, 무적 동안 깜빡임 (대시 중에는 대시 색 그대로).
+## 가벼운 맞음 번쩍이 끝나는 실제 시각(ms) (PlayerHurt.light, DeathBeatData.light_flash_time).
+var _light_until_ms: int = 0
+
+
+func _on_light_hurt(_amount: int) -> void:
+	_light_until_ms = Time.get_ticks_msec() + int(DeathBeatData.get_default().light_flash_time * 1000.0)
+
+
 func hurt_tint(tint: Color) -> Color:
+	if Time.get_ticks_msec() < _light_until_ms and not player.is_dashing() and not player.is_dead():
+		return DeathBeatData.get_default().light_flash_color
 	if player.hurt_time_left() <= 0.0 or player.is_dashing() or player.is_dead():
 		return tint
 	var d := Feedback.feel_data().reaction_data()

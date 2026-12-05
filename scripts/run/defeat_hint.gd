@@ -25,6 +25,13 @@ static func cause_line(log: HitLog) -> String:
 	return "가장 많이 맞은 것: %s (%d회)" % [CAUSE_LABELS[top], log.counts[top]]
 
 
+## "마지막 한 방" 한 줄 (쓰러뜨린 원인, 16.1 "죽는 게 연결이 안 돼"). 모르는 원인이면 빈 글.
+static func final_line(log: HitLog) -> String:
+	if log == null or not CAUSE_LABELS.has(log.final_cause):
+		return ""
+	return "마지막 한 방: %s" % CAUSE_LABELS[log.final_cause]
+
+
 ## 목적격 조사: 마지막 글자에 받침이 있으면 을, 없으면 를 (한글이 아니면 를).
 static func object_particle(word: String) -> String:
 	if word == "":

@@ -9,6 +9,8 @@ signal dash_ended
 signal evaded
 ## 실제로 피해를 받았을 때 (붉은 가장자리 등).
 signal hurt(amount: int)
+## 가벼운 맞음 (불길·독 늪, PlayerHurt.light): 무적·밀쳐내기 없는 바닥 지속 피해의 알림용.
+signal light_hurt(amount: int)
 ## 지금 열린 반격이 큰 한 방 대상 공격을 피해 열렸나 (register_evade가 켜고, 반격 시간이 닫히거나 매화가 채우면 꺼진다). 반격(사임당 매화)은 그 회피가 연 반격 시간 안에만 나가므로 이것만 보면 된다
 ## (시간으로 재면 회피 느린 시간·멈춤 동안 실제 시간이 흘러 반격 시간보다 먼저 끝났다 — 독립 검토 cec53764).
 var last_evade_big: bool = false

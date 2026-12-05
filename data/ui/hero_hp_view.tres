@@ -18,5 +18,5 @@ breath_period = 2.2
 edge_alpha_min = 0.2
 edge_alpha_max = 0.6
 edge_depth = 0.3
-edge_color = Color(0.03, 0.03, 0.05, 1)
+edge_color = Color(0.96, 0.82, 0.5, 1)
 edge_ease = 0.5
