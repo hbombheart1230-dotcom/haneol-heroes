@@ -91,3 +91,16 @@ func test_warm_also_holds_the_clip_files() -> void:
 		var f := String((c as Dictionary).get("file", ""))
 		if f != "":
 			assert_bool(EnemySprite3D._keep.has(load(f))).override_failure_message("동작 파일 %s를 판 시작에 쥔다" % f).is_true()
+
+
+## 같은 무대로 다시 부르면 쥐고 있던 설정·동작 파일이 같은 것 그대로 (한 번 풀렸다 디스크에서 다시 읽지 않음 — S20 판 시작마다 ~0.66초였다).
+func test_warm_again_keeps_the_same_loaded_resources() -> void:
+	if not EnemySprite3D.Switch.enabled():
+		return
+	var d := load(COMMANDER) as EnemyData
+	EnemySprite3D.warm([d])
+	var before := EnemySprite3D._keep.map(func(r: Variant) -> int: return (r as Object).get_instance_id())
+	assert_int(before.size()).is_greater(0)
+	EnemySprite3D.warm([d])
+	var after := EnemySprite3D._keep.map(func(r: Variant) -> int: return (r as Object).get_instance_id())
+	assert_array(after).is_equal(before)
