@@ -42,6 +42,7 @@ seal_label = "뿔나팔을 불어라!"
 
 [resource]
 script = ExtResource("1_enemy")
+team_play = true
 id = &"jurchen_horn"
 display_name = "여진 망령 뿔나팔수"
 max_hp = 1200

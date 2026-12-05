@@ -63,6 +63,7 @@ kite_while_aiming = 0.5
 
 [resource]
 script = ExtResource("1_enemy")
+team_play = true
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot"), ExtResource("g_bow_fan"), ExtResource("g_hard_kite")])
 id = &"cc_hopper_captain"
 behaviour = ExtResource("hop")

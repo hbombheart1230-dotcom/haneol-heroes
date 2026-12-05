@@ -42,6 +42,7 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+team_play = true
 id = &"cc_beetle_drummer"
 display_name = "쇠똥벌레 북잡이"
 max_hp = 1200

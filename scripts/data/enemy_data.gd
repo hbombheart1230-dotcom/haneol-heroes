@@ -72,6 +72,8 @@ extends Resource
 @export var hide_hp_bar: bool = false
 ## 성질 (난이도가 켠다): 비면 지금 그대로. 어느 난이도에 무엇을 쓸지는 active_traits()가 고른다 (난이도 틀 자리).
 @export var traits: Array[EnemyTraitData] = []
+## 지옥 '함께 싸우기' 무리 합 (MidTeam, 메인 12-05): 같은 합 적이 예고를 걸면 반 박자 늦게 피할 쪽에 예고. 지옥(고른 난이도 2)만.
+@export var team_play: bool = false
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
 ## 켜면 북잡이(DrumVolley)가 둘레에서 북을 치는 동안은 스스로 쏘지 않고 마지막 박자에만 겨눈다 (쏘는 때가 북소리로 읽힘).

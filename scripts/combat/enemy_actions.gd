@@ -32,6 +32,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
 static func on_windup(e: Enemy) -> void:
+	MidTeam.on_windup(e)  # 지옥 정예·중간 합: 둘째 예고는 피할 쪽으로 (자리를 먼저 정해야 표시·뛰기가 그 자리로)
 	var own := TellShowData.get_default().windup_sfx_for(e.attack.data, e.attack.tell_level)  # ② 가: 종류별 예고 소리 (고른 난이도로, 똑똑함 단계 아님)
 	if own != &"" and Feedback.instance:
 		Feedback.instance.play(own, 0.06)

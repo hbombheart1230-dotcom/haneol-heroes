@@ -42,6 +42,7 @@ seal_label = "늪을 불러라!"
 
 [resource]
 script = ExtResource("1_enemy")
+team_play = true
 id = &"khitan_shaman"
 display_name = "거란 망령 무당"
 max_hp = 1000
