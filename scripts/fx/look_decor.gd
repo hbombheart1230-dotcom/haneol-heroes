@@ -15,8 +15,9 @@ static func burst(shadow: VfxInkShadow, d: SkillVfxData, pos: Vector2, rot: floa
 	var tex := d.decal_at(0.0)
 	if t >= LookTier.BLEED_FROM:
 		shadow.add(tex, pos, rot, size * g.bleed_size, Color(g.bleed_color, g.bleed_alpha), life, grow)
-	if t >= LookTier.TAIL_FROM and dir.length_squared() > 0.0001:
-		shadow.add(tex, pos - dir.normalized() * size * g.tail_offset, rot, size * g.tail_size,
+	if t >= LookTier.TAIL_FROM:  # 방향 없는 그림은 그림이 놓인 각도 쪽으로 (붓이 지나간 결)
+		var back := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.from_angle(rot)
+		shadow.add(tex, pos - back * size * g.tail_offset, rot, size * g.tail_size,
 			Color(g.tail_color, g.tail_alpha), life * 0.8, grow)
 	if t >= LookTier.LAYER_FROM and g.rim_alpha > 0.0:
 		shadow.add(tex, pos, rot, size * g.rim_size, Color(g.rim_color, g.rim_alpha), life, grow)
