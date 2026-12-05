@@ -31,7 +31,6 @@
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="e_archer"]
 [ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="e_heavy"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_shieldman.tres" id="e_shieldman"]
-[ext_resource type="Resource" path="res://data/enemies/silla_shieldman.tres" id="e_silla_shieldman"]
 [ext_resource type="Resource" path="res://data/enemies/elite_warrior_captain.tres" id="e_warrior_captain"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_rider.tres" id="e_yodong_rider"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_archer.tres" id="e_yodong_archer"]
@@ -95,7 +94,7 @@ smarts_formation_after = PackedInt32Array(13)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_silla_shieldman"), ExtResource("e_silla_shieldman")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_shieldman")])
 first_count = 14
 max_alive = 14
 elite_last = false
