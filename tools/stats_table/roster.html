@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>적 배치표</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#1d1b18;--mute:#6d675e;--line:#ddd6ca;--card:#fff;--acc:#8a2b1f;--soft:#f0ebe2;--own:#e6efe2;--mix:#eef0f7;--warn:#fbecc9;--bad:#f6d3cc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--fg:#ece8e1;--mute:#a39d93;--line:#34313a;--card:#1f1e23;--acc:#e08a6d;--soft:#26252b;--own:#22322a;--mix:#262b3a;--warn:#43381d;--bad:#4a2620}}
+:root[data-theme="dark"]{--bg:#17161a;--fg:#ece8e1;--mute:#a39d93;--line:#34313a;--card:#1f1e23;--acc:#e08a6d;--soft:#26252b;--own:#22322a;--mix:#262b3a;--warn:#43381d;--bad:#4a2620}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,"Malgun Gothic",sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0}.meta,.k{color:var(--mute);font-size:12px}
+main{padding:8px 16px 60px}h2{font-size:17px;margin:26px 0 6px}h3{font-size:14px;margin:16px 0 4px}p.note{color:var(--mute);font-size:12px;margin:4px 0}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:6px 0}
+table{border-collapse:collapse;width:max-content;min-width:100%}th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+th{background:var(--soft);font-weight:600;text-align:center}td.t,th.t{text-align:left;white-space:normal;max-width:320px}
+table.mx td{text-align:center;min-width:44px}td.own{background:var(--own)}td.mix{background:var(--mix)}td.warn{background:var(--warn);font-weight:600}td.bad{background:var(--bad);font-weight:700}
+.b{color:var(--acc);font-weight:600}.w{font-weight:600}.chip{display:inline-block;padding:0 6px;margin:1px;border-radius:9px;background:var(--soft);font-size:12px}
+details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.legend span{display:inline-block;padding:0 8px;margin-right:4px;border-radius:4px}
+</style></head><body>
+<header><h1>적 배치표</h1><div class="meta" id="meta"></div></header>
+<main id="main"><p class="k">불러오는 중…</p></main>
+<script src="calc.js"></script>
+<script src="roster.js"></script>
+<script>
+function render(){V=S.versions.v05||S.versions[S.order[S.order.length-1]];const m=V.meta;
+document.getElementById("meta").textContent=`2·3장 판 ${m.ref} · ${m.sha.slice(0,8)} · ${m.date} — 1장 넷도 이 판의 값 (1장 정본은 test 판)`;
+const mx=matrix();let o=`<h2>1. 장 × 전장</h2><p class="note">동시 = 화면 동시 상한 + 우두머리 구역 덤. 우두머리 체력은 데이터 원본 (지도 칸·영웅 배율 전). 호위·부르기 = 우두머리 체력이 그만큼 남으면 부르는 대형 + 우두머리 부하.</p>`+overview();
+o+=`<h3>전장마다 물결 · 난이도</h3>`+CHAPTERS.flatMap(([,ids])=>ids).map(stageRow).filter(Boolean).map(waveDetail).join("");
+o+=`<h2>2. 적 × 전장</h2><p class="note">칸 숫자 = 그 전장에서 나오는 수 (물결 적 + 정예 무리 + 대형 인원 + 우두머리·부르기), <span class="k">+n</span> = 어려움부터 더해지는 대형 인원, • = 우두머리 기술 등으로만 나옴. 본디 = 적 파일 앞머리로 정한 원래 전장 (roster.js HOME_PREFIX).
+규칙: 2장엔 1장 적이, 3장엔 1·2장 적이 섞여도 되지만 같은 시대(같은 영웅 줄)일 때만.</p><p class="legend k"><span style="background:var(--own)">제 전장</span><span style="background:var(--mix)">앞 장 적 섞임 (규칙 안)</span><span style="background:var(--warn)">다른 시대 줄 — 확인</span><span style="background:var(--bad)">뒤 장 적이 앞 장에 — 어긋남</span> 👑 우두머리 ◆ 정예</p>`+mx.h;
+o+=`<h3>규칙에 걸린 칸</h3>`+mx.list+`<h3>우두머리 부르기 (외침·대형)</h3>`+((c=>c.length?`<ul>${c.map(x=>`<li class="${x.cls}">${esc(x.t)}</li>`).join("")}</ul>`:"<p>어긋난 곳 없음.</p>")(callChecks()));
+o+=`<h2>3. 난이도별로 켜지는 것</h2><p class="note">위 '전장마다' 접힌 칸 안에 전장별로: 똑똑함 s = 지도 칸 + 난이도 덤 (보통 0·어려움 2·지옥 3). s가 대형의 문턱(s≥)을 넘으면 그 물결에 대형이 더해지고, 성질은 켜짐 단계(min_level) ≤ s일 때, 🔥 = 지옥에서만. 적 그림 썸네일은 아직 없음 (데이터 뽑기에서 그림을 빼서 — 이름만).</p>`;
+document.getElementById("main").innerHTML=o}
+fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(s=>{S=s;render()})
+.catch(e=>{document.getElementById("main").innerHTML=`<p class="b">stats.json을 못 읽음 (${esc(e.message)}). 같은 폴더에 stats.json·calc.js·roster.js가 있어야 함.</p>`});
+</script></body></html>

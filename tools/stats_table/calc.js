@@ -59,3 +59,7 @@ return {s,one,fx,area,ev,evt,N,Nt,gk,solo,crowd:solo!=null?solo*N:null,
 stun:s.stun_time?`${s.stun_time}초${s.boss_stun_mult!=null&&s.boss_stun_mult!==1?` (우두머리 ×${s.boss_stun_mult})`:""}`:"",slow:s.slow_factor?`×${s.slow_factor}${s.slow_time?` ${s.slow_time}초`:""}`:"",
 push:[s.knockback&&!Array.isArray(s.knockback)?`밀침 ${s.knockback}`:"",s.launch_px?`띄움 ${s.launch_px}`:"",s.final_push?`막타 밀침 ${s.final_push}`:"",s.whirl_pull?`끌어당김 ${s.whirl_pull}`:""].filter(Boolean).join(", ")}}
 function cardsFor(h,slot){const out=[];for(const pool of [R(h.upgrade_pool),R(h.major_pool)]){for(const u of RL(pool&&pool.upgrades)){if(RL(u.mods).some(m=>m.target===slot))out.push(u.title+(pool===R(h.major_pool)?" ★":""))}}return out}
+const MODES=["보통","어려움","지옥"];
+// 전장(또는 아무 리소스) 아래에서 닿는 적 파일들 (다른 적을 거쳐 가지는 않음).
+function stageEnemies(st){const found=new Set(),seen=new Set();(function walk(o,d){if(!o||d>8||typeof o!="object")return;if(o._ref){const p=o._ref;if(/\/data\/enemies\/[^/]+\.tres$/.test(p)){found.add(p);return}if(seen.has(p))return;seen.add(p);return walk(V.res[p],d+1)}
+for(const v of Array.isArray(o)?o:Object.values(o))walk(v,d+1)})(st,0);return found}

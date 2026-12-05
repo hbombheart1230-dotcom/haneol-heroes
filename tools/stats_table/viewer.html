@@ -31,7 +31,7 @@ details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.chip{display:inlin
 let S;
 let V,ver,tab="hero",heroOn=new Set();
 const TABS=[["hero","영웅"],["skill","기술"],["enemy","적"],["diff","난이도"],["stage","전장"],["band","측정 띠"]];
-const MODES=["보통","어려움","지옥"],CH1=["hansan_1592","manchuria_395","gyeongbokgung_1433","chochungdo"];
+const CH1=["hansan_1592","manchuria_395","gyeongbokgung_1433","chochungdo"];
 // ── 영웅
 function heroTab(){const rows=heroes().map(h=>{const a=R(h.attack)||{},k=R(h.kit)||{};const L=a.chain_len||3,g=a.step_gap_mults||[];
 const mel=a.use_melee!==false,iv=mel?a.melee_interval:a.ranged_interval;let cyc=0;for(let i=0;i<L;i++)cyc+=iv*(g[i]??1);
@@ -55,8 +55,6 @@ for(const [rl,fn] of rowsDef)out+=`<tr><td class="t"><b>${rl}</b></td>`+infos.ma
 out+="</tbody></table></div><details><summary>모든 수치 보기</summary>"+infos.map(x=>`<div data-hero="${x.h.id}"><b>${esc(x.h.display_name)} · ${esc(nm(x.i&&x.i.s))}</b> <span class="k">${x.i?Object.entries(x.i.s).filter(([k,v])=>typeof v=="number"||typeof v=="boolean").map(([k,v])=>`${k}=${v}`).join(", "):""}</span></div>`).join("")+"</details>"}
 return out}
 // ── 적
-function stageEnemies(st){const found=new Set(),seen=new Set();(function walk(o,d){if(!o||d>8||typeof o!="object")return;if(o._ref){const p=o._ref;if(/\/data\/enemies\/[^/]+\.tres$/.test(p)){found.add(p);return}if(seen.has(p))return;seen.add(p);return walk(V.res[p],d+1)}
-for(const v of Array.isArray(o)?o:Object.values(o))walk(v,d+1)})(st,0);return found}
 function appear(){const m={};for(const p of V.roots.stages){const st=V.res[p];for(const e of stageEnemies(st))(m[e]=m[e]||[]).push(st.title||st.id)}return m}
 function atk(a){if(!a)return"";return `${a.kind} 피해 ${a.damage} 예고 ${n(a.windup)}초 다시 ${n(a.cooldown)}초${a.trigger_range?` 거리 ${a.trigger_range}`:""}${a.draw_name?` «${esc(a.draw_name)}»`:""}`}
 function enemyTab(){const ap=appear();const rows=V.roots.enemies.map(p=>Object.assign({_p:p},V.res[p])).filter(e=>e._class==="EnemyData");
