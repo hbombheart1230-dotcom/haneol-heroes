@@ -38,6 +38,13 @@ static var _cached: RangedTelegraphData
 ## 끝 가까이 드러내는 길이 비율, 진하기 (예고가 차오를수록).
 @export_range(0.05, 0.6) var hit_tail: float = 0.22
 @export var hit_alpha: float = 0.35
+## 맞는 폭 띠 (사용자 16.1 '예고에 그냥 맞아 죽음', 메인 12-05 가): 조준선 전체에 실제 판정 폭((탄 반지름 + band_hero_radius) × 2)
+## 옅은 띠를 깐다 — 가는 선 '옆'에 서도 맞던 것이 보이게. 진하기는 예고가 차오를수록 band_alpha까지. 0이면 끔.
+@export var band_alpha: float = 0.2
+## 영웅 몸 판정 반지름 (EnemyArrow.player_radius와 같은 값).
+@export var band_hero_radius: float = 22.0
+## 밝은 바닥 전장의 조준선 먹 그림자 배율 (StageTheme.ranged_shadow_mult를 StageApply가 판마다 넣는다, 기본 1).
+static var floor_shadow_mult: float = 1.0
 
 
 static func default() -> RangedTelegraphData:
