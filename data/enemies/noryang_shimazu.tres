@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://data/enemies/draw/noryang_shimazu_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/stages/looks/noryang_dawn.tres" id="look_dawn"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 
 [sub_resource type="Resource" id="S_slam"]
 script = ExtResource("2_attack")
@@ -58,6 +60,12 @@ damage = 20
 cooldown = 2.0
 recovery = 0.3
 bypass_cap = true
+resource_name = "read_far"
+
+[sub_resource type="Resource" id="S_cut_combo_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("S_slam"), null])
+follow_by_level_gap = 0.4
 
 [sub_resource type="Resource" id="S_cut_combo"]
 script = ExtResource("2_attack")
@@ -74,8 +82,9 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("S_slam")
 follow_gap = 0.35
-follow_min_level = 1
+follow_min_level = 2
 solo_recovery = 1.0
+level_up = SubResource("S_cut_combo_read_level")
 
 [sub_resource type="Resource" id="S_gun"]
 script = ExtResource("2_attack")
@@ -164,6 +173,11 @@ recovery = 1.1
 bypass_cap = true
 strike_sfx = &"e_heavy"
 
+[sub_resource type="Resource" id="S_slam_cut_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("S_cut"), null])
+follow_by_level_gap = 0.4
+
 [sub_resource type="Resource" id="S_slam_cut"]
 script = ExtResource("2_attack")
 kind = 0
@@ -178,8 +192,9 @@ bypass_cap = true
 strike_sfx = &"e_heavy"
 follow_up = SubResource("S_cut")
 follow_gap = 0.35
-follow_min_level = 1
+follow_min_level = 2
 solo_recovery = 1.0
+level_up = SubResource("S_slam_cut_read_level")
 
 [sub_resource type="Resource" id="S_planks"]
 script = ExtResource("2_attack")
@@ -349,7 +364,7 @@ seal_art = ExtResource("art_seal")
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
-hp_frac = 0.15
+hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("S_ring"), SubResource("S_gun3"), SubResource("S_cut_combo"), SubResource("S_feint")])
 cooldown_mult = 0.75
 invuln_time = 1.8
@@ -381,8 +396,45 @@ chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("S_charge")
+
+[sub_resource type="Resource" id="Hell_feint"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_late"
+kind = 22
+min_mode = 2
+feint_every = 2
+feint_kinds = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="Hell_pin"]
+script = ExtResource("rd_trait")
+id = &"boss_escort_pin"
+kind = 24
+min_mode = 2
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("rd_trait")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
+
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 defeat_retreat = true
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_shimazu"

@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://assets/sprites/four_garrisons_chief/four_garrisons_chief.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/draw/four_garrisons_chief_pool.tres" id="draw_pool"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 
 [sub_resource type="Resource" id="F_cut"]
 script = ExtResource("2_attack")
@@ -91,6 +93,7 @@ pull_time = 0.3
 push_distance = 220.0
 strike_sfx = &"e_swing"
 draw_tags = PackedStringArray("control", "push")
+resource_name = "read_near"
 
 [sub_resource type="Resource" id="F_whirl_charge"]
 script = ExtResource("2_attack")
@@ -223,6 +226,27 @@ follow_up = SubResource("F_whirl_charge_cut")
 follow_gap = 0.4
 draw_tags = PackedStringArray("summon")
 
+[sub_resource type="Resource" id="F_far_read_follow"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+
+[sub_resource type="Resource" id="F_far_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("F_far_read_follow"), SubResource("F_far_read_follow")])
+follow_by_level_gap = 0.4
+
 [sub_resource type="Resource" id="F_far"]
 script = ExtResource("2_attack")
 kind = 4
@@ -238,6 +262,8 @@ cooldown = 2.4
 recovery = 0.3
 bypass_cap = true
 min_range = 320.0
+level_up = SubResource("F_far_read_level")
+resource_name = "read_far"
 
 [sub_resource type="Resource" id="F_far_cut"]
 script = ExtResource("2_attack")
@@ -279,7 +305,7 @@ seal_art = ExtResource("art_seal")
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
-hp_frac = 0.15
+hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("F_hounds_hell"), SubResource("F_bow_a"), SubResource("F_cut"), SubResource("F_charge"), SubResource("F_far_cut")])
 cooldown_mult = 0.75
 invuln_time = 1.8
@@ -309,8 +335,46 @@ chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
 
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("F_far")
+habit_near_attack = SubResource("F_whirl")
+
+[sub_resource type="Resource" id="Hell_feint"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_late"
+kind = 22
+min_mode = 2
+feint_every = 2
+feint_kinds = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="Hell_pin"]
+script = ExtResource("rd_trait")
+id = &"boss_escort_pin"
+kind = 24
+min_mode = 2
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("rd_trait")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
+
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 defeat_retreat = true
 hit_weight = ExtResource("hit_weight")
 id = &"four_garrisons_chief"
