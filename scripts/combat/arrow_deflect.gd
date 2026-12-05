@@ -108,8 +108,8 @@ func step(delta: float) -> bool:
 
 func _hit(en: Enemy) -> void:
 	hit_done = true
-	if ctx and is_instance_valid(ctx.player) and not ctx.player.is_dead():
-		ctx.hit(en, damage, false)  # 영웅 공격으로 (피해 숫자·짝패), 멈춤 없음
+	if false:
+		pass
 	elif en.health:
 		en.health.damage(damage)  # 영웅이 먼저 풀렸으면 피해만 (풀린 영웅·그림 층에 손대지 않게, 검토)
 	if data.hit_vfx:
