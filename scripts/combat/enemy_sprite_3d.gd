@@ -22,6 +22,9 @@ const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 static var _pre := ZonePreload.new()
 ## 3D 설정(.tres)과 3D 적 셰이더도 판 내내 쥔다: 캐시는 약한 참조라 놓으면 우두머리가 나오는 순간 다시 디스크에서 읽는다.
 static var _keep: Array = []
+## 앞 무대에서 쥐던 것 (한 번 더 쥔다): main._ready가 기본 무대로, 곧바로 begin_run이 고른 무대로 부르는 다시 하기에서
+## 고른 무대 것이 그 사이에 풀렸다 디스크에서 다시 읽히지 않게.
+static var _keep_prev: Array = []
 
 
 ## 판 시작 (StageApply): 이 적들 가운데 3D가 준비된 것의 모델을 뒤에서 읽기 시작한다.
@@ -44,6 +47,7 @@ static func warm(list: Array) -> void:
 		if not paths.is_empty():
 			keep.append(load(SHADER))
 			keep.append(load(RIG_SCRIPT))  # 리그 스크립트도: attach_data가 첫 3D 적이 생길 때 읽던 것 (Codex 5251b784)
+	_keep_prev = _keep
 	_keep = keep
 	var have := _pre.pending()
 	if have.size() == paths.size() and paths.all(func(p: String) -> bool: return have.has(p)):

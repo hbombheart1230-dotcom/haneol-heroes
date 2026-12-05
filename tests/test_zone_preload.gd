@@ -55,4 +55,10 @@ func test_clear_collects_in_flight_requests() -> void:
 	pre.request(path)
 	pre.clear()
 	assert_array(pre.pending()).is_empty()
+	# 비울 때 기다리지 않는다 (끊김 12-05): 읽는 중이면 놓을 목록(_drain)에 두었다가 다 읽히면 받는다 — 결국 남는 부탁이 없어야 한다
+	for i in 600:
+		ZonePreload.drain()
+		if not ZonePreload._drain.has(path):
+			break
+		await get_tree().process_frame
 	assert_int(ResourceLoader.load_threaded_get_status(path)).is_equal(ResourceLoader.THREAD_LOAD_INVALID_RESOURCE)
