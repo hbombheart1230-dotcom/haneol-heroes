@@ -15,6 +15,7 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 		out.append([UiStyle.TITLE_FONT, String(HitBonus.label(bonus, im)[0]), im.label_size, im.number_outline])
 	out.append([UiStyle.BODY_FONT, "0123456789:", 34, 6])  # 시계 (Hud)
 	out += RewardFx.warm_texts(hero)
+	out += DeathFx.warm_texts(hero)  # 세종 글자 조각
 	out += BossBanner.warm_texts(bosses(stage), view_w)
 	out += FirstTimeTip.warm_texts()
 	var fin := FinaleStamp.DATA

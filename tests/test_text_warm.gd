@@ -61,3 +61,18 @@ func test_mid_boss_group_is_warmed() -> void:
 	var fit := BossBanner.fit_px(m.display_name, d.group_name_px, 330.0 - d.group_side_margin * 2.0)
 	assert_bool(_has(list, m.display_name, fit, 10)).is_true()
 	assert_bool(_has(list, m.boss_feel.intro_subtitle, 32, 6)).is_true()
+
+
+## 세종 글자 조각: 조각이 닿는 모든 크기(보통·큰 처치)를 8px 단위로 올린 크기마다 자모 전부가 예열에 (테두리는 그 크기 기준).
+## 글자 조각이 없는 영웅(순신)은 넣지 않는다.
+func test_death_glyph_sizes_are_warmed_for_sejong_only() -> void:
+	var d := DeathStyleData.get_default()
+	var sejong := load("res://data/heroes/sejong.tres") as HeroData
+	var list := DeathFx.warm_texts(sejong)
+	for big in [false, true]:
+		var k := d.size_k(big)
+		for px in range(int(DeathFx.GLYPH_PX.x * k), int(DeathFx.GLYPH_PX.y * k) + 1):
+			var b := SteppedText.base_px(px)
+			assert_bool(_has(list, d.glyphs, b, maxi(roundi(b / 9.0), 2))).override_failure_message("글자 조각 %d px 빠짐" % b).is_true()
+	assert_int(list.size()).is_less_equal(6)
+	assert_array(DeathFx.warm_texts(load(HERO) as HeroData)).is_empty()
