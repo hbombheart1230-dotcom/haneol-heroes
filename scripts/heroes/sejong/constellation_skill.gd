@@ -29,6 +29,8 @@ extends SkillDef
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
 ## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음.
+## line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
+@export var line_core: float = 6.0
 @export var line_edge_px: float = 20.0
 @export var band_alpha: float = 0.35
 ## 별 하나가 박히는 간격(초, 연출: 별이 차례로 이어진다).
@@ -97,6 +99,10 @@ extends SkillDef
 @export var rain_land_vfx: SkillVfxData
 ## 별비일 때 별자리 별 하나(피해 자리)의 터짐: 비면 shower_vfx. 큰 가시 별 그림(유성 터짐과 같은 모양) 대신 작은 별가루 (큰 별은 shower_vfx 그대로).
 @export var rain_hit_vfx: SkillVfxData
+## 사용자 2026-12-04 "내리는 시간 늘려": 맞는 때(fall_delay)는 그대로, 그 뒤 rain_linger초 동안 꼬리 별비가 더 내린다
+## (별마다 rain_tail_k × 별비 수, 그림·닿은 별빛만 — 피해·끝남은 그대로).
+@export var rain_linger: float = 0.0
+@export var rain_tail_k: float = 1.0
 
 
 ## 지금 성장 단계의 별비 별 수·크기 (없으면 0).
@@ -232,7 +238,7 @@ func link(ctx: SkillContext, prev: Vector2, p: Vector2, struck: Dictionary, rake
 	if ctx.fx:
 		if band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (fx_layer.gd "slash")
 			ctx.fx.add_slash(prev, p, (line_width + line_edge_px * 2.0) / 2.4, 0.5, Color(fx_color, band_alpha))
-		ctx.fx.add_slash(prev, p, 6.0, 0.5, fx_color)
+		ctx.fx.add_slash(prev, p, line_core, 0.5, fx_color)
 		ctx.fx.add_ring(p, 18.0, 0.5, Color(1, 1, 1))
 	return hits
 

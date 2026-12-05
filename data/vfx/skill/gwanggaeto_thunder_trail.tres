@@ -37,3 +37,6 @@ gather_color = Color(1, 0.95, 0.6, 0.9)
 flicker = 0.8
 growth = true
 gold_ring = false
+ink_shadow = Color(0.07, 0.05, 0.1, 0.5)
+ink_shadow_width = 1.8
+ink_shadow_size = 1.12

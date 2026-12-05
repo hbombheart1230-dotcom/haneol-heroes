@@ -13,6 +13,13 @@ extends SkillDef
 @export var ring_art: Texture2D
 ## 펼치는 순간 고리 안에 적이 있으면 짧은 멈춤(초, 0이면 없음; 세종 0.04 — 사용자 "펼칠 때 한 방" 2026-11-26).
 @export var open_stop: float = 0.0
+@export_group("적 위로 (사용자 2026-12-04 숏폼 A)")
+## 0 이상이면 글자 고리를 이 절대 z(FxLayer와 같은 5 권장)로 적 위에 그린다. -1이면 예전처럼 무대 순서.
+@export var over_z: int = -1
+## 글자 크기 배율, 글자가 하나씩 박힐 때 소리와 글자마다 오르는 음높이.
+@export var glyph_scale: float = 1.0
+@export var write_sfx: StringName = &""
+@export var write_pitch_step: float = 0.06
 @export_group("큰 변형 · 두 겹 고리")
 ## 0보다 크면 이 반경으로 바깥 고리가 하나 더 (반대로 돈다).
 @export var outer_radius: float = 0.0
@@ -59,5 +66,9 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.hit_interval = hit_interval
 	o.spin_speed = spin
 	o.art = ring_art
+	o.over_z = over_z
+	o.glyph_scale = glyph_scale
+	o.write_sfx = write_sfx if spin > 0.0 else &""  # 바깥 고리는 소리 없이 (두 번 울리지 않게)
+	o.write_pitch_step = write_pitch_step
 	ctx.add_to_world(o, at)
 	return o

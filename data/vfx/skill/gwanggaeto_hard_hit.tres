@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SkillVfxData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto.tres" id="ramp_gw"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_gw")
+shape = 3
+count = 6
+aim = 1
+spread_deg = 90.0
+speed = Vector2(220, 480)
+damping = 6.0
+spawn_radius = 10.0
+life = Vector2(0.2, 0.35)
+size = Vector2(16, 28)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.4
+color = Color(1, 0.75, 0.25, 1)
+color_end = Color(0.3, 0.2, 0.4, 0)
+decal = ExtResource("2_tex")
+decal_size = 170.0
+decal_grow = 1.3
+decal_time = 0.35
+decal_fade_in = 0.02
+decal_align = true
+gold_ring = false
+ink_shadow = Color(0.07, 0.05, 0.1, 0.55)
+ink_shadow_width = 1.8
+ink_shadow_size = 1.12
