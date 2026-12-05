@@ -18,6 +18,9 @@ static func list() -> PackedStringArray:
 static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 	if v == "":
 		return
+	if v.begins_with("h"):  # 지옥 우두머리 수 짝 (hb 그대로 · hpin 호위 합 넓게 · hlow 약점 노리기 일찍 · hall 둘 다)
+		_hell(v)
+		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
 
@@ -83,3 +86,28 @@ static func _hero(h: HeroData, hero_path: String, v: String) -> void:
 		var c2: Resource = hh.duplicate()
 		c2.set("mid_freeze_scale", -1.0)
 		h.set("hard_hit", c2)
+
+
+const HELL_BOSSES := ["res://data/enemies/myeongnyang_kurushima.tres", "res://data/enemies/noryang_shimazu.tres",
+	"res://data/enemies/yodong_murongxi.tres", "res://data/enemies/tsushima_pirate_chief.tres"]
+static var _hell_base := {}
+
+
+static func _hell(v: String) -> void:
+	for path in HELL_BOSSES:
+		var e := load(path) as EnemyData
+		if not _hell_base.has(path):
+			var tb := []
+			for t in e.traits:
+				tb.append([t.pin_back, t.pin_cos, t.pin_wait, t.low_hp_frac, t.low_rest_mult])
+			_hell_base[path] = {"t": tb}
+		var b: Dictionary = _hell_base[path]
+		for i in e.traits.size():
+			var t: EnemyTraitData = e.traits[i]
+			var x: Array = b["t"][i]
+			t.pin_back = x[0]; t.pin_cos = x[1]; t.pin_wait = x[2]; t.low_hp_frac = x[3]; t.low_rest_mult = x[4]
+			if v in ["hpin", "hall"]:
+				t.pin_back = 240.0; t.pin_cos = 0.0; t.pin_wait = 0.1
+			if v in ["hlow", "hall"]:
+				t.low_hp_frac = 0.5; t.low_rest_mult = 0.5
+	print("[vs-variant] hell %s" % v)
