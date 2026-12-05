@@ -71,18 +71,19 @@ static func difficulty(m, st: StageTheme) -> void:
 		table.append(m.difficulty.scaled(e, tier))
 	m.spawner.spawn_table = table
 	var elite: EnemyData = st.elite if st.elite else m.spawner.elite_data
-	m.spawner.elite_data = m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier)  # 중간 보스면 영웅 배율 × 단계
+	var hs := DifficultyStats.for_stage(maxi(BossDraw.level_of(m), 0), st.id)  # 지옥 수치 손잡이 (정예·우두머리만, 보통·어려움 없음)
+	m.spawner.elite_data = DifficultyStats.scaled(m.difficulty.scaled(BossHpScale.for_hero(elite, _hero(m)) if st.elite else elite, tier), hs)  # 중간 보스면 영웅 배율 × 단계
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
 		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
 		boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
-	m.spawner.boss_data = m.difficulty.scaled(boss, tier)  # 영웅 배율 × 단계
+	m.spawner.boss_data = DifficultyStats.scaled(m.difficulty.scaled(boss, tier), hs)  # 영웅 배율 × 단계 × 지옥 손잡이
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
 	m.spawner.interval_min = m._base_spawn["min"] * m.difficulty.interval(tier)
 	m.spawner.max_alive = (st.waves.max_alive if st.waves else m._base_spawn["alive"]) + m.difficulty.alive_add(tier)
-	m.spawner.data_scaler = func(e: EnemyData) -> EnemyData: return m.difficulty.scaled(e, tier)
-	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier)
+	m.spawner.data_scaler = func(e: EnemyData) -> EnemyData: return DifficultyStats.scaled(m.difficulty.scaled(e, tier), hs)
+	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return DifficultyStats.scaled(m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier), hs)
 
 
 ## 똑똑함 단계(SmartsLadder: 고른 난이도 + 지도 덤)를 스포너에 넘긴다: 적 성질(Enemy.difficulty_level).
