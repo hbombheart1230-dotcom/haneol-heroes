@@ -45,6 +45,8 @@ func _run() -> void:
 			turn = t
 	if OS.get_environment("HH_TURN_NOSTAMP") == "1":  # 그리기 비용 '전': 도장 없이
 		turn.turn_stamp = 0.0
+	if OS.get_environment("HH_TURN_STAMP_SCALE") != "":  # 확인용: 도장 크기 덮어쓰기
+		turn.turn_stamp_scale = float(OS.get_environment("HH_TURN_STAMP_SCALE"))
 	var pick: EnemyAttackData = null
 	for p: EnemyAttackData in e.attack.patterns:  # 그 우두머리가 꺾는 꼴의 홑 공격 (이어치기 없는 것: 한산·경복궁 돌진, 초충도 혀)
 		if turn.turn_kinds.has(int(p.kind)) and p.follow_up == null and p.windup >= turn.turn_min_total:
@@ -77,6 +79,7 @@ func _run() -> void:
 		player.global_position = hero
 		if is_instance_valid(e) and turned_age < 0.0 and absf(before.angle_to(e.attack.aim_dir)) > 0.01:
 			turned_age = e.attack.age
+			print("[turn-dbg] turned at age %.3f stamp_k %.2f ahead %.1f rim_node %s tell_level %d" % [turned_age, BossHell.turn_stamp_scale(e), BossHell.turn_stamp_ahead(e), e.has_node(^"TelegraphRim"), e.attack.tell_level])
 		if is_instance_valid(e) and turned_age >= 0.0 and e.attack.age < turned_age + 0.25:  # 꺾인 뒤 도장 동안 그리기 호출
 			draws.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		if is_instance_valid(e) and e.attack.state == EnemyAttack.State.READY:
