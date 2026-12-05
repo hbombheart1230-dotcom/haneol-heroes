@@ -2,7 +2,7 @@ extends SceneTree
 ## 맞음·죽음 연결 장면 (16.1 안 '다')의 그리기 비용과 확인 gif: 만주 벌판 광개토, 체력 25%에서 2초 동안 불길처럼 0.5초마다 가벼운 피해
 ## (PlayerHurt.light가 있으면 그것, 없으면 예전처럼 health.damage — 고치기 전 가지에서도 같은 장면), 그다음 남은 체력을 한 번에 깎아 쓰러뜨리고
 ## 1.4초(실제)를 본다. 단계마다 그리기 호출 평균·최대를 낸다. 출력 폴더를 주면 3프레임마다 f_NNN.png + times.txt (capture.yml gif_dir).
-## godot --path . --resolution 720x1280 -s res://tools/perf/death_cost.gd -- [출력 폴더]
+## godot --path . --resolution 720x1280 -s res://tools/perf/death_cost.gd -- [출력 폴더] [무대] [영웅]  (쓰러진 뒤는 매 프레임)
 ## 결과 줄: DEATHCOST burn draws_avg <n> draws_max <n> | death draws_avg <n> draws_max <n> | ended_after_s <초>
 
 var _out := ""
@@ -18,11 +18,13 @@ func _initialize() -> void:
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	_out = a[0] if a.size() > 0 else ""
+	var stage := StringName(a[1] if a.size() > 1 else "manchuria_395")
+	var hero := StringName(a[2] if a.size() > 2 else "gwanggaeto")
 	if _out != "":
 		DirAccess.make_dir_recursive_absolute(_out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
-	var main: Node = await ShotStage.open(self, &"manchuria_395", &"gwanggaeto")
+	var main: Node = await ShotStage.open(self, stage, hero)
 	for i in 90:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -56,7 +58,7 @@ func _run() -> void:
 		if ended_ms < 0 and state and not state.is_playing():
 			ended_ms = Time.get_ticks_msec()
 		_note(death)
-		_frame(120 + k)
+		_frame(120 + k, true)
 		k += 1
 	if _out != "":
 		FileAccess.open(_out + "/times.txt", FileAccess.WRITE).store_string("\n".join(_times))
@@ -72,8 +74,8 @@ func _note(acc: Array) -> void:
 	acc[1] = maxi(acc[1], d)
 
 
-func _frame(i: int) -> void:
-	if _out == "" or i % 3 != 0:
+func _frame(i: int, every: bool = false) -> void:
+	if _out == "" or (not every and i % 3 != 0):
 		return
 	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_out, _n])
 	_times.append(str(Time.get_ticks_msec() - _t0))  # ms (capture.yml encode_frames: 정수)
