@@ -27,6 +27,7 @@ func next() -> void:
 		_hold()  # 오프닝 영상 (소리 없음): 입장 곡(한얼 아리랑)이 처음부터 흐르고 입장 화면까지 이어진다
 		main.menu_music()
 		main.opening_video.finished.connect(_on_opening_finished, CONNECT_ONE_SHOT)
+		main._wait("open_video")
 		main.opening_video.open()
 		return
 	if not _ready_to_run():
@@ -38,16 +39,19 @@ func next() -> void:
 	if main.title_screen and not GameSettings.title_seen:
 		_hold()
 		main.title_screen.entered.connect(_on_title_entered, CONNECT_ONE_SHOT)
+		main._wait("open_title")
 		main.title_screen.open()
 	elif prologue_pending and main.story_intro and prologue:
 		prologue_pending = false
 		_hold()
 		main.story_intro.finished.connect(_on_prologue_finished, CONNECT_ONE_SHOT)
+		main._wait("open_prologue")
 		main.story_intro.open(prologue)
 	elif main.playable_heroes().size() > 1 and not GameSettings.hero_picked and main.hero_select:
 		_hold()
 		main.hero_select.picked.connect(_on_hero_picked, CONNECT_ONE_SHOT)
 		var reveal := HeroUnlock.pending_reveal(main.heroes)  # 새로 열린 영웅: 이 화면에서 한 번 색이 차오른다
+		main._wait("open_hero_select")
 		main.hero_select.open(main.heroes, HeroUnlock.locks(main.heroes, main.stages), reveal)
 		if reveal != &"":
 			GameSettings.hero_unlock_seen.append(String(reveal))
@@ -57,12 +61,14 @@ func next() -> void:
 		hero_story_pending = false
 		_hold()
 		main.story_intro.finished.connect(_on_hero_story_finished.bind(player.hero.id), CONNECT_ONE_SHOT)
+		main._wait("open_hero_story")
 		main.story_intro.open(player.hero.story)
 	elif wants_stage_list():
 		_hold()
 		var sel: StageSelect = main.stage_select
 		sel.stage_picked.connect(_on_stage_picked, CONNECT_ONE_SHOT)
 		sel.change_hero.connect(_on_change_hero, CONNECT_ONE_SHOT)
+		main._wait("open_stage_list")
 		sel.open(player.hero, CampaignProgress.new(main.stages, GameSettings.hero_cleared), HeroUnlock.open_heroes(main.playable_heroes()))  # 잠긴 영웅의 전장은 원정에 없음
 	else:
 		main.begin_run()

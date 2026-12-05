@@ -63,7 +63,29 @@ var _end_time: float = 0.0
 var waiting_pick: bool = false
 
 
+## 임시 탐침: 기다리는 시간 (합치지 말 것). Time.get_ticks_msec = 엔진 시작부터.
+var _w_run := 0
+var _w_seen := {}
+var _w_first := true
+var _w_end := false
+func _wait(tag: String) -> void:
+	print("[wait] %s %d" % [tag, Time.get_ticks_msec()])
+
+
+func _w_added(n: Node) -> void:
+	var sc: Script = n.get_script()
+	var f := sc.resource_path.get_file() if sc else ""
+	if f in ["title_screen.gd", "stage_select.gd", "result_drawer.gd", "hero_select.gd", "home_screen.gd", "story_player.gd"] and not _w_seen.has(f):
+		_w_seen[f] = true
+		_wait("added " + f)
+	if _w_run > 0 and n.scene_file_path == "res://scenes/enemy.tscn":
+		_wait("first_enemy (run %d)" % _w_run)
+		_w_run = -_w_run
+
+
 func _ready() -> void:
+	_wait("main_ready_start")
+	get_tree().node_added.connect(_w_added)
 	# 결과 화면에서 재시작 입력을 받으려면 Main은 일시정지 중에도 돌아야 한다.
 	# 게임 오브젝트는 일시정지되도록 명시한다 (INHERIT면 Main의 ALWAYS를 물려받음).
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -131,6 +153,8 @@ func _apply_difficulty() -> void:
 
 ## 이번 판 시작: 무대 적용, 성장 준비, 멈춤 풀기, 무대 곡.
 func begin_run() -> void:
+	_wait("begin_run")
+	_w_run = absi(_w_run) + 1
 	_apply_difficulty()
 	StageApply.stage(self, stage_by_id(run_stage_id()))
 	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()))  # 효과 첫 사용 멈칫을 판 시작 때 미리
@@ -221,6 +245,15 @@ func _begin_build() -> void:
 
 ## 렌더 프레임 기준 성능 기록 (플레이 중에만).
 func _process(delta: float) -> void:
+	if _w_first:
+		_w_first = false
+		_wait("first_process")
+	if _w_end:
+		for r in find_children("*", "ResultDrawer", true, false):
+			if (r as CanvasItem).is_visible_in_tree():
+				_wait("result_visible")
+				_w_end = false
+				break
 	if waiting_pick:
 		return
 	if state.is_playing() and not is_choosing():  # 느린 시간 동안은 프레임 시간이 왜곡돼 제외
@@ -266,6 +299,9 @@ func stage_music(kind: StringName) -> AudioStream:
 
 
 func _on_ended(result: GameState.Result) -> void:
+	_wait("run_ended")
+	_w_end = true
+	_w_seen.erase("result_drawer.gd")
 	music_cue(&"victory" if result == GameState.Result.VICTORY else &"defeat")
 	_end_time = 0.0
 	RunEnd.record(self, result == GameState.Result.VICTORY)  # 이긴 전장·난이도 단계·경지·시간 기록
