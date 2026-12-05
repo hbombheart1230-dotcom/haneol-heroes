@@ -82,6 +82,8 @@ func apply_kit(k: SkillKit) -> void:
 
 ## 회피 성공 (Player.evaded). 반격 시간을 연다.
 func on_evade() -> void:
+	if player and player.last_evade_ranged:
+		return  # 원거리 회피는 튕겨내기만 (ArrowDeflect) — 반격 시간·휘청은 근접 회피에만 (사용자 2026-12-05 '다')
 	if kit and kit.counter:
 		_counter_left = kit.counter_window
 	var pd := ParryFeelData.get_default()  # 회피 성공 둘레 적 휘청 (전투 쪽이라 시뮬에도 들어감, 연출은 ParryFx)
