@@ -20,6 +20,18 @@ var _left := 0.0
 var _queue: Array[TipData] = []
 
 
+## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 모든 안내 글 (띠에 뜨는 크기·테두리, _draw와 같게).
+static func warm_texts() -> Array:
+	var tl := TipList.get_default()
+	var all := PackedStringArray()
+	if tl:
+		for t: TipData in tl.tips:
+			if t:
+				all.append(t.text.replace("\n", " "))
+	var px := int((load("res://scripts/ui/first_time_tip.gd") as Script).get_property_default_value("font_px"))
+	return [[UiStyle.BODY_FONT, " ".join(all), px, 5]] if not all.is_empty() else []
+
+
 static func attach(hud: Control, blocked_check: Callable = Callable()) -> FirstTimeTip:
 	var t := FirstTimeTip.new()
 	t.blocked = blocked_check
