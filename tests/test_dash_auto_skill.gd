@@ -137,11 +137,11 @@ func test_all_four_heroes_use_dash_auto() -> void:
 		assert_bool((load("res://data/heroes/%s.tres" % id) as HeroData).kit.dash_auto).override_failure_message(id).is_true()
 
 
-## 순신만 (메인 결정 ②): 저절로 나간 파도격은 0.5배, 쿨타임 4.5초 — 내닫기만 마구 해도 떼거리에서 연타보다 빠르지 않게
+## 순신만 (메인 결정 ②): 저절로 나간 파도격은 0.5배, 쿨타임 4.5초 (12-07 ④A에서 2.5초) — 내닫기만 마구 해도 떼거리에서 연타보다 빠르지 않게
 ## (test_dash_direction 잡몹 떼 기준, #166·#167을 합친 int/next-h에서 다시 맞춤: 0.8·3.5는 n6 s1에서 7.2초 vs 9.6초). 다른 영웅은 피해 그대로.
 func test_yi_auto_dash_skill_is_damped() -> void:
 	assert_float(HERO.kit.dash_auto_damage_mult).is_equal_approx(0.5, 0.001)
-	assert_float(HERO.kit.dash.cooldown).is_equal_approx(4.5, 0.001)
+	assert_float(HERO.kit.dash.cooldown).is_equal_approx(2.5, 0.001)  # 사용자 2026-12-07 ④A: 4.5 → 2.5 (속도 축)
 	for id in ["gwanggaeto", "sejong", "shin_saimdang"]:
 		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).kit.dash_auto_damage_mult).is_equal(1.0)
 	var e := _enemy_at(Vector2(120, 0))
