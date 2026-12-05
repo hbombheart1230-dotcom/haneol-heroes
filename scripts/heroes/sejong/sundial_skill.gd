@@ -20,6 +20,14 @@ extends SkillDef
 @export var zodiac_color: Color = Color(1.0, 0.82, 0.35, 1.0)
 @export var zodiac_size: int = -1
 @export var zodiac_dur: float = 1.0
+
+
+## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 눈금 글자(FxLayer.add_label → 숫자와 같은 그리기, 크기 없으면 label_size).
+## 첫 해시계 때 이 크기의 글자판을 새로 만들어 올리지 않게 (폰 멈칫, 끊김 12-06).
+func warm_texts(im: ImpactFeelData) -> Array:
+	if zodiac == "":
+		return []
+	return [[UiStyle.TITLE_FONT, zodiac, zodiac_size if zodiac_size > 0 else im.label_size, im.number_outline]]
 ## C: 느려진 적 머리 위 금빛 시계 바늘 (그림·남는 시간·크기·높이·도는 빠르기·색), 화면 가장자리 먹 번짐, 끝 '째깍'.
 @export var mark_art: Texture2D
 @export var mark_time: float = 0.0
