@@ -6,6 +6,16 @@ extends GdUnitTestSuite
 var player: Player
 
 
+## 결과 판을 늦출 수 있는 main 흉내 (hud + release_result만).
+class FakeMain extends Node:
+	var hud: Hud
+	var released := 0
+
+	func release_result() -> void:
+		released += 1
+		hud.result_hold = false
+
+
 func before_test() -> void:
 	player = auto_free(Player.new())
 	var h := Health.new()
@@ -60,6 +70,26 @@ func test_death_beat_without_feedback_ends_at_once() -> void:
 	DeathBeat.start(self, st, player)
 	Feedback.instance = saved
 	assert_bool(st.is_playing()).is_false()  # 시뮬·자동 조작 판정은 예전 그대로
+
+
+## 한 박자가 있어도 판은 그 순간 진 것으로 끝난다 (자동 조작·승리 판정 그대로, 독립 검토 12-05) — 결과 판만 늦춘다.
+func test_death_beat_ends_the_run_now_and_holds_only_the_card() -> void:
+	var fb: Feedback = auto_free(Feedback.new())
+	add_child(fb)
+	var main: FakeMain = auto_free(FakeMain.new())
+	main.hud = auto_free(Hud.new())
+	add_child(main)
+	var st := GameState.new()
+	DeathBeat.start(main, st, player)
+	assert_bool(st.is_playing()).is_false()
+	assert_int(st.result).is_equal(GameState.Result.DEFEAT)
+	assert_bool(main.hud.result_hold).is_true()  # 결과 판은 아직
+	st.boss_defeated()  # 한 박자 동안 우두머리가 쓰러져도 승리로 뒤집히지 않는다
+	assert_int(st.result).is_equal(GameState.Result.DEFEAT)
+	await get_tree().create_timer(DeathBeatData.get_default().slow_time + 0.3, true, false, true).timeout
+	assert_int(main.released).is_equal(1)
+	assert_bool(main.hud.result_hold).is_false()
+	GameTime.reset()
 
 
 func test_colors_are_not_red_and_beat_is_short() -> void:
