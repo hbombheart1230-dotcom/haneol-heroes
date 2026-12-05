@@ -32,6 +32,8 @@ static func is_hard(en: Enemy) -> bool:
 ## 탄 피해 → 되날아가는 피해 (쏜 적이 단단하면 elite_mult배, 적어도 1).
 static func damage_for(arrow_damage: int, shooter: Variant, d: ArrowDeflectData) -> int:
 	var en: Enemy = MetaRef.valid(shooter) as Enemy
+	if en != null and en.data != null and en.data.is_boss:
+		return roundi(arrow_damage * d.boss_mult)  # 0이면 피해 없이 획만
 	var k := d.elite_mult if is_hard(en) else 1.0
 	return maxi(roundi(arrow_damage * k), 1)
 
@@ -108,7 +110,9 @@ func step(delta: float) -> bool:
 
 func _hit(en: Enemy) -> void:
 	hit_done = true
-	if ctx and is_instance_valid(ctx.player) and not ctx.player.is_dead():
+	if damage <= 0:
+		pass  # 우두머리 탄 (boss_mult 0): 맞은 자리 그림·소리만
+	elif ctx and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 		ctx.hit(en, damage, false)  # 영웅 공격으로 (피해 숫자·짝패), 멈춤 없음
 	elif en.health:
 		en.health.damage(damage)  # 영웅이 먼저 풀렸으면 피해만 (풀린 영웅·그림 층에 손대지 않게, 검토)
