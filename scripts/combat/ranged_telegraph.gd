@@ -56,7 +56,7 @@ static func _paint_one(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool
 		_line(b, d, seed, gaps, at + dir * full * (1.0 - d.hit_tail), at + dir * full, a.data.projectile_radius * 2.0,
 			Color(seal, d.hit_alpha * k * am))
 	if d.band_alpha > 0.0:  # 실제 맞는 폭 띠 (가는 선 옆도 맞는다 — 같은 묶음이라 그리기 호출 그대로)
-		_line(b, d, seed, 0.0, at, at + end, (a.data.projectile_radius + d.band_hero_radius) * 2.0, Color(seal, d.band_alpha * k * am))
+		_line(b, d, seed, 0.0, at, at + end, (a.data.projectile_radius + d.band_hero_radius) * 2.0, Color(seal, d.band_alpha * k * am), true)
 	_line(b, d, seed, gaps, at + dir * 4.0, at + end + dir * 4.0, w + d.shadow_extra * sm * fm, shadow)
 	_line(b, d, seed, gaps, at, at + end, w, main)
 	_line(b, d, seed, 0.0, at, at + end, d.core_width * wm, Color(Ink.PAPER, d.core_alpha * am * (1.5 if flash else 1.0)))
@@ -65,7 +65,7 @@ static func _paint_one(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool
 ## 획 하나: 그림이 있으면 a→z 마른 붓 토막 띠 (근접 붓 테 TelegraphPaint._ribbon과 같은 출렁임·끝 가늘어짐, gaps 비율만큼 끊김),
 ## 없으면 예전 도형 획. 토막은 사수 쪽에서 brush_seg_px 간격으로 고정 (그어지며 길어져도 끊김 자리가 그대로, 검토 2bab6fbd),
 ## 많아야 MAX_SEGS개 (사수 여럿이 함께 겨눠도 스크립트 시간이 작게). 그림 가로 좌표는 사수에서의 거리 / (간격 × MAX_SEGS).
-static func _line(b: InkBatch, d: RangedTelegraphData, seed: float, gaps: float, a: Vector2, z: Vector2, w: float, col: Color) -> void:
+static func _line(b: InkBatch, d: RangedTelegraphData, seed: float, gaps: float, a: Vector2, z: Vector2, w: float, col: Color, steady := false) -> void:
 	if d.brush_art == null:
 		b.stroke(a, z, w, col)
 		return
@@ -96,8 +96,8 @@ static func _line(b: InkBatch, d: RangedTelegraphData, seed: float, gaps: float,
 			continue
 		var s0 := j * pitch
 		var s1 := minf((j + 1) * pitch, len)
-		var h0 := h1 if h1_of == j else _half(wide, s0 / len, j, seed, st)
-		h1 = _half(wide, s1 / len, j + 1, seed, st)
+		var h0 := wide * 0.5 if steady else (h1 if h1_of == j else _half(wide, s0 / len, j, seed, st))  # steady: 출렁·끝 가늘어짐 없이 (맞는 폭 띠)
+		h1 = wide * 0.5 if steady else _half(wide, s1 / len, j + 1, seed, st)
 		h1_of = j + 1
 		var p0 := a + dir * s0
 		var p1 := a + dir * s1

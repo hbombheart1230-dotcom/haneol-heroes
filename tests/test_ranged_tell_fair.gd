@@ -77,3 +77,12 @@ func test_light_floor_shadow() -> void:
 	var st := load("res://data/stages/chochungdo.tres") as StageTheme
 	assert_float(st.ranged_shadow_mult).is_greater(1.0)
 	assert_float((load("res://data/stages/hansan_1592.tres") as StageTheme).ranged_shadow_mult).is_equal(1.0)
+
+
+func test_band_width_is_steady_along_the_line() -> void:
+	var d := RangedTelegraphData.default()
+	var b := InkBatch.new()
+	RangedTelegraph._line(b, d, 7.0, 0.0, Vector2.ZERO, Vector2(650, 0), 72.0, Color.WHITE, true)
+	var want := 72.0 * (d.brush_width_mult if d.brush_art else 1.0)
+	for i in range(0, b.points.size(), 4):  # 마디마다 위아래 폭이 같다 (가까운 쪽도 가늘어지지 않음)
+		assert_float(absf(b.points[i + 3].y - b.points[i].y)).is_equal_approx(want, 0.01)

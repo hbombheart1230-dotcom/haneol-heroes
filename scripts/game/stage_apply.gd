@@ -6,11 +6,11 @@ extends RefCounted
 
 ## 무대 바꾸기: 바닥·소품, 적 구성. 고르기 화면과 시작 때 부른다.
 static func stage(m, st: StageTheme) -> void:
+	RangedTelegraphData.floor_shadow_mult = st.ranged_shadow_mult if st else 1.0  # 밝은 바닥은 조준선 그림자 진하게 (없으면 되돌림)
 	if st == null:
 		return
 	if m.run_config:
 		m.run_config.stage = st
-	RangedTelegraphData.floor_shadow_mult = st.ranged_shadow_mult  # 밝은 바닥은 조준선 그림자 진하게
 	BossDraw.new_seed(m)  # 우두머리 무작위 기술: 판마다 새로 뽑고 그 판엔 고정
 	if m.player:  # 걸을 수 있는 곳 (배 갑판 안·지붕 밖 등, WalkArea)
 		m.player.walk_area = st.walk_area
