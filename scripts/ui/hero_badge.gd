@@ -157,6 +157,11 @@ static func warm_texts() -> Array:
 	for px in _stepped(48, 1.25):
 		out.append([UiStyle.TITLE_FONT, "경지 오름", px, 7])
 	out.append([UiStyle.BODY_FONT, "패 +1 · 다음 숨 고르기에서 고른다", 22, 4])
+	var pops := " ".join(PackedStringArray(LABELS.values())) + " +0123456789"
+	out.append([UiStyle.BODY_FONT, pops, 22, 4])  # 행동 점수 ("연타 +3")
+	out.append([UiStyle.BODY_FONT, "처치 0123456789", 20, 4])
+	out.append([UiStyle.TITLE_FONT, "× 0123456789", 24, 5])  # 패 수
+	out.append([UiStyle.BODY_FONT, "0123456789", 16, 3])  # 체력 수
 	return out
 
 

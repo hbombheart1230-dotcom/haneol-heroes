@@ -27,6 +27,23 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 탕약 "+수·체력 회복"과 hero의 강화 패 이름·첫 줄
+## (도장을 고르면 pickup으로 떠오르는 글 — 그 크기·테두리, _draw와 같게).
+static func warm_texts(hero: HeroData) -> Array:
+	var px := int((load("res://scripts/fx/reward_fx.gd") as Script).get_property_default_value("text_px"))
+	var titles := PackedStringArray(["+0123456789"])
+	var subs := PackedStringArray(["체력 회복"])
+	if hero:
+		for pool: UpgradePool in [hero.upgrade_pool, hero.major_pool]:
+			if pool == null:
+				continue
+			for u: UpgradeDef in pool.upgrades:
+				if u:
+					titles.append(u.title)
+					subs.append(u.description.split("\n")[0])
+	return [[UiStyle.TITLE_FONT, " ".join(titles), px, 8], [UiStyle.BODY_FONT, " ".join(subs), int(px * 0.55), 6]]
+
+
 ## 먹었다: pos에서 터지고 title(크게)·sub(작게)가 떠오른다.
 func pickup(pos: Vector2, color: Color, title: String, sub: String = "", sfx: StringName = &"_") -> void:
 	sound(reward_sfx if sfx == &"_" else sfx)
