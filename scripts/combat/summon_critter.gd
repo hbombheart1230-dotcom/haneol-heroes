@@ -44,6 +44,16 @@ var shake_margin: float = 40.0
 var shake_every: float = 0.0
 ## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐).
 var swat_vfx: SkillVfxData
+## 숏폼 '풀벌레 A' (사용자 2026-12-05): 날 때 뒤로 옅은 먹 꼬리 (점 trail_points개, trail_gap초마다), 물 때마다 먹 꽃 (bite_vfx).
+var trail_points: int = 0
+var trail_gap: float = 0.05
+var trail_width: float = 14.0
+var trail_color: Color = Color(0.12, 0.09, 0.14, 0.45)
+var bite_vfx: SkillVfxData
+## 0보다 크면 이 시간(초) 동안 그림이 위에서 아래로 붓질하듯 그려져 나온다 (풀벌레 A '그려지며 태어남').
+var reveal_time: float = 0.0
+var _trail := PackedVector2Array()
+var _trail_t: float = 0.0
 ## 배율을 곱하고 남은 소수 (다음 물기에 넘김): 5 × 0.5 = 2.5를 반올림하면 늘 3(×0.6)이라, 2·3을 번갈아 평균이 정확히 배율이 되게.
 var _scale_carry: float = 0.0
 ## 남은 소수가 쌓인 적 (instance id): 다른 적을 물면 0부터 — 한 적에게 준 피해의 평균이 정확히 배율 (Codex 2026-12-01).
@@ -173,10 +183,25 @@ func _physics_process(delta: float) -> void:
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
 			ctx.impact(t.global_position)  # 문 자리에 매화 꽃잎
+			if bite_vfx:
+				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
 		_cd = hit_interval
+	_trail_step(delta)
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
 	queue_redraw()
+
+
+## 먹 꼬리 점 (전역 좌표, 오래된 것부터). 그림만.
+func _trail_step(delta: float) -> void:
+	if trail_points <= 0:
+		return
+	_trail_t += delta
+	if _trail_t >= trail_gap:
+		_trail_t = 0.0
+		_trail.append(global_position)
+		while _trail.size() > trail_points:
+			_trail.remove_at(0)
 
 
 ## 붓으로 그려지듯 등장: 부위 j가 그려진 정도 (몸통 → 날개·다리 차례). 순수 계산.
@@ -189,6 +214,12 @@ func _draw() -> void:
 	var flap := sin(_age * 22.0)
 	var petal := VfxTextures.get_texture(SkillVfxData.Shape.PETAL)
 	var blot := Feedback.feel_data().splat_art
+	if _trail.size() >= 2:  # 먹 꼬리 (붓 그림 마디, 꼬리 쪽이 옅다)
+		var pts := PackedVector2Array()
+		for q in _trail:
+			pts.append(to_local(q))
+		pts.append(Vector2.ZERO)
+		InkPaint.path(self, InkPaint.STREAK, pts, trail_width, Color(trail_color, trail_color.a * a))
 	if blot and _age < 0.45:  # 화폭에서 붓이 찍히는 먹 자국
 		var bk := _age / 0.45
 		var bs := 90.0 * (0.6 + 0.6 * bk)
@@ -197,9 +228,19 @@ func _draw() -> void:
 		var pa := part_progress(_age, 0, 0.0, 0.3)
 		var sq := Vector2(0.55 + 0.45 * absf(flap), 1.0) if kind == Kind.BUTTERFLY else Vector2(1.0, 0.85 + 0.15 * absf(flap))
 		var h := art_size * art.get_height() / maxf(art.get_width(), 1.0)
-		draw_set_transform(Vector2.ZERO, 0.0, sq * lerpf(0.4, 1.0, pa))
-		draw_texture_rect(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h), false, Color(1, 1, 1, a * pa))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if reveal_time > 0.0 and _age < reveal_time:  # 위에서 아래로 그려지는 중: 그려진 만큼만 + 붓 끝 먹 획
+			var k := clampf(_age / reveal_time, 0.0, 1.0)
+			var src := Rect2(0.0, 0.0, art.get_width(), art.get_height() * k)
+			draw_set_transform(Vector2.ZERO, 0.0, sq)
+			draw_texture_rect_region(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h * k), src, Color(1, 1, 1, a))
+			var stroke := Feedback.feel_data().stroke_art
+			if stroke:
+				draw_texture_rect(stroke, Rect2(-art_size * 0.6, -h * 0.5 + h * k - 6.0, art_size * 1.2, 12.0), false, Color(0.1, 0.08, 0.12, 0.7))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			draw_set_transform(Vector2.ZERO, 0.0, sq * lerpf(0.4, 1.0, pa))
+			draw_texture_rect(art, Rect2(-art_size * 0.5, -h * 0.5, art_size, h), false, Color(1, 1, 1, a * pa))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif kind == Kind.BUTTERFLY:  # 꽃잎 날개 두 쌍이 팔랑인다 (윗날개 → 아랫날개 순으로 그려진다)
 		for side in [-1.0, 1.0]:
 			var p0 := part_progress(_age, 0 if side < 0.0 else 1)

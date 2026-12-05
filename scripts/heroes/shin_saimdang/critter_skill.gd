@@ -60,6 +60,20 @@ const GROUP := &"hero_critters"
 ## 빠른 붓으로 간격이 줄면 상한도 같이 준다. 상한에 닿아 헛된 패는 후보에서 빠진다 (UpgradeEffect.useful).
 ## 무는 횟수로 끝나게 바꾸며 (2026-11-26) 기본은 끔: 켜면 안전 상한도 다음 마무리 간격 − lifetime_margin까지.
 @export var cap_lifetime: bool = false
+@export_group("숏폼 연출 (사용자 2026-12-05 풀벌레 A+C, 그림만)")
+## A: 위에서 아래로 그려지며 나옴(초), 날 때 먹 꼬리 (점 수·굵기·색), 물 때마다 먹 꽃.
+@export var reveal_time: float = 0.0
+@export var trail_points: int = 0
+@export var trail_width: float = 14.0
+@export var trail_color: Color = Color(0.12, 0.09, 0.14, 0.45)
+@export var bite_vfx: SkillVfxData
+## C: 부르는 순간 나비 그림 swarm_extra마리가 원을 그리며 퍼졌다가 swarm_time초에 꽃잎으로 흩어짐 (판정 없음).
+## 4타가 자주 나와도 한꺼번에 swarm_max_alive무리까지만.
+@export var swarm_extra: int = 0
+@export var swarm_time: float = 0.5
+@export var swarm_radius: float = 140.0
+@export var swarm_petal_vfx: SkillVfxData
+@export var swarm_max_alive: int = 1
 @export var lifetime_margin: float = 0.3
 @export var lifetime_floor: float = 1.0
 
@@ -111,10 +125,18 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.color = fx_color
 		c.art = grasshopper_art if c.kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art
 		c.art_size = critter_size
+		c.reveal_time = reveal_time
+		c.trail_points = trail_points
+		c.trail_width = trail_width
+		c.trail_color = trail_color
+		c.bite_vfx = bite_vfx
 		c.add_to_group(GROUP)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
+	if swarm_extra > 0:
+		CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_extra, swarm_time,
+			swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
 	return SkillRun.instant(0)
 
 

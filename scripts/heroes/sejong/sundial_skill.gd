@@ -13,6 +13,26 @@ extends SkillDef
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
+@export_group("숏폼 연출 (사용자 2026-12-05 해시계 A+C, 그림·소리만)")
+## A: 눈금마다 떠오르는 글자 (차례대로, 비면 끔 — 게임 붓 글꼴에 한자가 없어 한글 읽기로, 검토), 판 반경 대비 자리, 색·크기·남는 시간 배율.
+@export var zodiac: String = ""
+@export var zodiac_reach: float = 0.78
+@export var zodiac_color: Color = Color(1.0, 0.82, 0.35, 1.0)
+@export var zodiac_size: int = -1
+@export var zodiac_dur: float = 1.0
+## C: 느려진 적 머리 위 금빛 시계 바늘 (그림·남는 시간·크기·높이·도는 빠르기·색), 화면 가장자리 먹 번짐, 끝 '째깍'.
+@export var mark_art: Texture2D
+@export var mark_time: float = 0.0
+@export var mark_size: float = 46.0
+@export var mark_lift: float = 70.0
+@export var mark_spin: float = 2.5
+@export var mark_color: Color = Color(0.1, 0.08, 0.12, 0.85)
+@export var edge_art: Texture2D
+@export var edge_time: float = 0.0
+@export var edge_color: Color = Color(0.06, 0.05, 0.08, 0.7)
+@export var edge_thick: float = 70.0
+@export var release_sfx: StringName = &""
+@export var release_pitch: float = 1.6
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -29,4 +49,6 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.6, fx_color)
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
-	return ctx.sweep(center, targets, func(en: Enemy) -> bool: return ctx.hit(en, damage))
+	var run := ctx.sweep(center, targets, func(en: Enemy) -> bool: return ctx.hit(en, damage))
+	SundialFx.start(ctx, self, center, targets, run)
+	return run
