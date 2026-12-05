@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 
 ## 물러나며 쏘기(hard_kite)를 붙인 쏘는 적 (거란 궁수는 제 뒷걸음 0.7이 이미 있음).
+const HELL_BOSSES := ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog"]
 const KITERS := ["jurchen_archer", "cc_grasshopper", "khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain"]
 
 
@@ -94,7 +95,10 @@ func test_shipped_defaults_are_off() -> void:
 				assert_int(t.min_level).override_failure_message(f).is_greater_equal(2)
 				continue
 			assert_bool(t.kind in [EnemyTraitData.Kind.SYNC, EnemyTraitData.Kind.KITE, EnemyTraitData.Kind.SURROUND]).override_failure_message(f).is_false()
-		if d.boss_feel:
+		if d.boss_feel and HELL_BOSSES.has(f.get_basename()):  # 1장 우두머리 지옥 수 (메인 12-05): 둘째 고리·단계 넘김 중간 부르기는 지옥 칸만
+			var pm := d.boss_feel.phase_mids_by_mode
+			assert_bool(pm.size() < 2 or (pm[0] == 0 and pm[1] == 0)).override_failure_message(f).is_true()
+		elif d.boss_feel:
 			assert_object(d.boss_feel.smarts_follow_2).override_failure_message(f).is_null()
 			assert_bool(d.boss_feel.phase_mids_by_mode.is_empty()).override_failure_message(f).is_true()
 			if d.boss_feel.frenzy:
