@@ -92,6 +92,9 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.WINDUP:
 		return
+	var ts_k := BossHell.turn_stamp_scale(e) if part & RIM != 0 else 0.0
+	if ts_k > 0.0:  # 지옥 방향 틀기: 몸 앞 새 방향에 짧은 도장 — 바닥 예고가 아니라 '돌아섰다' 몸짓 신호라 바닥 없는 판에도 (메인 12-05 '나')
+		TelegraphPaint.turn_stamp(c, e.to_local(e.global_position + a.aim_dir * BossHell.turn_stamp_ahead(e)), ts_k)
 	var ts := TellShowData.get_default()
 	if not ts.floor_visible(a, a.tell_level):  # 난이도별 예고 보이기 (가·다, 기본은 늘 보임)
 		if part & RIM != 0 and ts.no_floor(a.tell_level) and ts.slam_mark and a.data.kind == EnemyAttackData.Kind.SLAM and a.data.radius > 0.0:  # 반지름 0 = 부르기 (떨어지는 것 없음)
@@ -113,9 +116,6 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 			var d := a.aim_dir
 			TelegraphPaint.band(c, origin - d * a.data.width * 0.5, origin + d * a.data.length, d.orthogonal() * a.data.width * 0.5,
 				k, flash, do_fill, do_rim)
-			var ts_k := BossHell.turn_stamp_scale(e) if do_rim else 0.0
-			if ts_k > 0.0:  # 지옥 방향 틀기: 꺾인 줄 앞 끝에 큰 도장
-				TelegraphPaint.turn_stamp(c, origin + d * a.data.length, ts_k)
 		EnemyAttackData.Kind.SHOCKWAVE:
 			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리

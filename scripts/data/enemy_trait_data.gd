@@ -123,9 +123,11 @@ enum Kind {
 @export var turn_min_total: float = 0.8
 ## 꺾이는 순간 줄이 이만큼(초) 번쩍인다 (붓 예고의 번쩍임 그대로 — 꺾임을 알아보게, 메인 12-05 '가').
 @export var turn_flash: float = 0.12
-## 꺾인 줄 앞 끝에 붓 도장을 이만큼(초) 크게(turn_stamp_scale배) 찍는다 — 공용 '맞기 직전' 번쩍(채움·테두리 밝게)과 모양이 다른 꺾임 신호 (메인 12-05 '가').
+## 꺾이면 우두머리 몸 앞(몸 반지름 + turn_stamp_ahead px, 새 방향)에 붓 도장을 이만큼(초) 크게(turn_stamp_scale배) 찍는다 —
+## 바닥 예고가 아니라 '돌아섰다' 몸짓 신호라 지옥 바닥 없는 판에도 보인다. 공용 '맞기 직전' 번쩍과 모양이 다르다 (메인 12-05 '나').
 @export var turn_stamp: float = 0.25
 @export var turn_stamp_scale: float = 2.4
+@export var turn_stamp_ahead: float = 50.0
 ## 호위 합: 부하가 영웅에게서 pin_back px 안, 우두머리 반대쪽(pin_cos 이상)에 서 있으면 남은 쉬는 시간을 pin_wait초로.
 @export var pin_back: float = 150.0
 @export var pin_cos: float = 0.5
