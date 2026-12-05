@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한얼 수치표</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#1d1b18;--mute:#6d675e;--line:#ddd6ca;--card:#fff;--acc:#8a2b1f;--soft:#f0ebe2;--hi:#fff3c4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--fg:#ece8e1;--mute:#a39d93;--line:#34313a;--card:#1f1e23;--acc:#e08a6d;--soft:#26252b;--hi:#4a3f18}}
+:root[data-theme="dark"]{--bg:#17161a;--fg:#ece8e1;--mute:#a39d93;--line:#34313a;--card:#1f1e23;--acc:#e08a6d;--soft:#26252b;--hi:#4a3f18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,"Malgun Gothic",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+h1{font-size:18px;margin:0 8px 0 0;display:inline}.meta{color:var(--mute);font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:4px 10px;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}input[type=search]{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);min-width:160px}
+main{padding:12px 16px 60px}section{display:none}section.on{display:block}
+h2{font-size:16px;margin:18px 0 6px}h3{font-size:14px;margin:14px 0 4px}p.note{color:var(--mute);font-size:12px;margin:4px 0}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:6px 0}
+table{border-collapse:collapse;width:max-content;min-width:100%}th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+th{position:sticky;top:0;background:var(--soft);cursor:pointer;font-weight:600;text-align:center}td.t,th.t{text-align:left;white-space:normal;max-width:340px}
+tr:hover td{background:var(--soft)}.k{color:var(--mute);font-size:11px}.f{color:var(--mute);font-size:11px;font-style:italic}
+details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.chip{display:inline-block;padding:0 6px;margin:1px;border-radius:9px;background:var(--soft);font-size:12px}
+.hidden{display:none!important}.bad{color:var(--acc);font-weight:600}
+</style></head><body>
+<header><h1>한얼 수치표</h1><span class="meta" id="meta"></span>
+<div class="bar" id="vers"></div>
+<div class="bar" id="tabs"></div>
+<div class="bar"><input type="search" id="q" placeholder="찾기 (이름·값)"><span id="heroes"></span>
+<label class="meta"><input type="checkbox" id="ch1"> 이 판의 1장 전장도</label></div></header>
+<main id="main"></main>
+<script>
+const S=/*__STATS__*/null;
+let V,ver,tab="hero",heroOn=new Set();
+const TABS=[["hero","영웅"],["skill","기술"],["enemy","적"],["diff","난이도"],["stage","전장"],["band","측정 띠"]];
+const SLOTS=[["tap","1번 4타"],["dash","2번 내닫기 뒤"],["counter","3번 반격"],["charge","4번 모아 쓰기"]];
+const MODES=["보통","어려움","지옥"],CH1=["hansan_1592","manchuria_395","gyeongbokgung_1433","chochungdo"];
+const R=x=>x&&x._ref?V.res[x._ref]:x, RL=a=>(a||[]).map(R).filter(Boolean);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n=(v,d=2)=>v==null||v===""?"":typeof v=="number"?String(+v.toFixed(d)):esc(v);
+const base=p=>p.split("/").pop().replace(".tres","");
+const nm=o=>o?(o.display_name||o.title||o.label||o.id||""):"";
+const enemyName=p=>{const o=V.res[p];return (o&&(o.display_name||o.id))||base(p)};
+// 표 하나: cols=[[머리, row=>값, {t:글자칸,f:식 설명}]], rows=[{...,_hero}]
+function table(cols,rows,opt={}){let h='<div class="wrap"><table><thead><tr>'+cols.map(c=>`<th class="${c[2]&&c[2].t?"t":""}" title="${esc(c[2]&&c[2].f||"")}">${c[0]}</th>`).join("")+"</tr></thead><tbody>";
+for(const r of rows){h+=`<tr${r._hero?` data-hero="${r._hero}"`:""}>`+cols.map(c=>{let v=c[1](r);const raw=Array.isArray(v)?v[1]:v;const txt=Array.isArray(v)?v[0]:(typeof v=="number"?n(v):(v??""));
+return `<td class="${c[2]&&c[2].t?"t":""}" data-v="${esc(typeof raw=="number"?raw:String(raw).replace(/<[^>]+>/g,""))}">${txt}</td>`}).join("")+"</tr>"}
+return h+"</tbody></table></div>"}
+const heroes=()=>V.roots.heroes.map(p=>Object.assign({_p:p},V.res[p])).filter(h=>h.playable!==false);
+const growth=()=>V.res[V.roots.growth[0]]||{size:[0.75,0.88,1,1.3,1.45],max_stage_by_mode:[3,4,4],card_gate:[0,0,0,3,4]};
+const res=cls=>Object.entries(V.res).filter(([p,o])=>o._class===cls);
+// ── 영웅
+function heroTab(){const rows=heroes().map(h=>{const a=R(h.attack)||{},k=R(h.kit)||{};const L=a.chain_len||3,g=a.step_gap_mults||[];
+let cyc=0;for(let i=0;i<L;i++)cyc+=a.melee_interval*(g[i]??1);const hps=L/cyc,dps=a.melee_damage*(L-1+(a.heavy_damage_mult||1))/cyc;
+return Object.assign(h,{_hero:h.id,_a:a,_k:k,_hps:hps,_dps:dps,_cyc:cyc})});
+return `<h2>영웅 기본 수치</h2><p class="note">평타 1초 타수 = 연타 수 ÷ Σ(간격 × 타별 간격 배율). 1초 피해 = 피해 × (연타 수 − 1 + 막타 배율) ÷ 같은 합. 내닫기 1칸 다시 차는 시간 = 충전.</p>`+
+table([["영웅",h=>h.display_name,{t:1}],["체력",h=>h.max_hp],["이동",h=>h.move_speed],["평타 거리",h=>h._a.melee_range],["각도°",h=>h._a.melee_arc_degrees],["피해",h=>h._a.melee_damage],
+["간격(초)",h=>h._a.melee_interval],["연타",h=>`${h._a.chain_len}타 ×${n(h._a.heavy_damage_mult)}`],["타별 간격 배율",h=>(h._a.step_gap_mults||[]).map(x=>n(x)).join(" · ")],
+["1초 타수",h=>[n(h._hps),h._hps],{f:"연타 수 ÷ Σ(간격×배율)"}],["평타 1초 피해",h=>[n(h._dps,1),h._dps]],["쏘기",h=>h._a.use_ranged?`${h._a.ranged_damage} / ${n(h._a.ranged_interval)}초 / ${h._a.ranged_range}`:"—"],
+["내닫기 거리",h=>h.dash_distance],["칸",h=>h.max_dash_charges],["충전(초)",h=>h.dash_recharge_time],["내닫기 시간",h=>h.dash_duration],["회피 무적",h=>h.evade_invuln_time],["맞은 뒤 무적",h=>h.hurt_invuln_time],
+["반격 창",h=>h._k.counter_window],["내닫기 잇기 창",h=>h._k.dash_link_window],["막타 배율(1번)",h=>h._k.combo_finisher_mult],["우두머리 체력×",h=>h.boss_hp_mult],["중간 우두머리 체력×",h=>h.mid_boss_hp_mult<0?"—":h.mid_boss_hp_mult],["막기",h=>h.guard_charges]],rows)}
+// ── 기술: 종류별 한 번 피해(적 하나) 어림 [값, 식]
+const SPEC={
+HaeryongSkill:s=>[s.damage*s.beats,`${s.damage}×${s.beats}베기`],QuakeSkill:s=>[s.damage,`${s.damage} (${s.beats}타로 나눔)`],
+ThunderTrailSkill:s=>[s.damage+(s.field_time?s.field_damage*s.field_time:0),`${s.damage} (${s.beats}타로 나눔)`],ConquerorSkill:s=>[s.damage,`${s.damage} (${s.beats}타로 나눔)`],
+LightningSkill:s=>[s.damage,`벼락 하나 ${s.damage}, 벼락 ${s.min_bolts}~${s.max_bolts}개 (모은 만큼)`],JeongeumSkill:s=>[s.damage*Math.floor(s.duration/s.hit_interval),`${s.damage}×${Math.floor(s.duration/s.hit_interval)}틱 (${s.duration}초÷${s.hit_interval})`],
+MeteorSkill:s=>[s.damage,`${s.damage} (${s.beats}타로 나눔)`],SundialSkill:s=>[s.damage,`${s.damage} + 느림`],
+ConstellationSkill:s=>[s.damage,`별 하나 ${s.damage} (${s.twinkle_hits}타로 나눔), 별 ${s.min_stars}~${s.max_stars}개, 가운데 ×${s.core_damage_mult}`],
+CritterSkill:s=>[s.damage*s.bites*s.count,`${s.damage}×${s.bites}물기×${s.count}마리`],InkBleedSkill:s=>[s.damage*Math.floor(s.duration/s.interval),`${s.damage}×${Math.floor(s.duration/s.interval)}틱 (${s.duration}초÷${s.interval})`],
+PlumBlossomSkill:s=>[s.damage,`${s.damage} (${s.beats}타로 나눔)`],CanvasSkill:s=>[s.damage,`${s.damage} (${s.squeeze_hits}타로 나눔)`],
+PadoSkill:s=>[s.hit_count*s.damage_per_hit,`${s.damage_per_hit}×${s.hit_count}타`],CounterSlashSkill:s=>[s.damage,`${s.damage}`],
+HaeilSkill:s=>[s.max_damage,`${s.min_damage}~${s.max_damage} (모은 만큼), 다 모으면 ×${(R(s.charge_scaling)||{}).full_bonus??1}`]};
+const AREA=["radius","outer_radius","max_radius","width","length","line_width","splash_radius","search_radius","reach","critter_size","fall_size","star_burst_radius","end_burst_radius"];
+const HITS=["beats","hit_count","twinkle_hits","squeeze_hits","bites","count","rake_hits"];
+function skillInfo(s){if(!s)return null;const sp=SPEC[s._class];let one=null,fx="",sum=0;
+if(sp){[one,fx]=sp(s)}else{one=s.damage??s.damage_per_hit??null;fx="(이 종류는 식 없음: damage 값)"}
+const area=AREA.filter(k=>typeof s[k]=="number"&&s[k]>0).map(k=>[k,s[k]]);const cd=s.cooldown||0;
+const solo=one!=null&&cd>0?one/cd:null;const crowdN=area.length||s.rake_max_targets?5:1;
+return {s,one,fx,area,cd,solo,crowd:solo!=null?solo*crowdN:null,crowdN,
+stun:s.stun_time?`${s.stun_time}초${s.boss_stun_mult!=null&&s.boss_stun_mult!==1?` (우두머리 ×${s.boss_stun_mult})`:""}`:"",slow:s.slow_factor?`×${s.slow_factor}${s.slow_time?` ${s.slow_time}초`:""}`:"",
+push:[s.knockback&&!Array.isArray(s.knockback)?`밀침 ${s.knockback}`:"",s.launch_px?`띄움 ${s.launch_px}`:"",s.final_push?`막타 밀침 ${s.final_push}`:"",s.whirl_pull?`끌어당김 ${s.whirl_pull}`:""].filter(Boolean).join(", ")}}
+function cardsFor(h,slot){const out=[];for(const pool of [R(h.upgrade_pool),R(h.major_pool)]){for(const u of RL(pool&&pool.upgrades)){if(RL(u.mods).some(m=>m.target===slot))out.push(u.title+(pool===R(h.major_pool)?" ★":""))}}return out}
+function skillTab(){const hs=heroes(),G=growth();let out=`<h2>기술 — 영웅끼리 같은 칸 나란히</h2><p class="note">한 번 피해 = 적 하나가 한 번 시전에 받는 피해 어림 (종류별 식은 칸에 적음). 혼자 1초 = 한 번 피해 ÷ 다시 쓰기. 무리 1초 = 혼자 1초 × 5 (범위 기술만, 5명 맞는다고 가정; 아니면 ×1). 범위 단계 = 기본값 × 성장 판정 크기 [${G.size.join(", ")}] (단계 0~4). 보통은 ${G.max_stage_by_mode[0]}단계까지, 어려움 ${G.max_stage_by_mode[1]}, 지옥 ${G.max_stage_by_mode[2]}. 반격·4번의 다시 쓰기 0 = 쿨 없음 (반격 창·모으기로 묶임). ★ = 큰 변형 패.</p>`;
+for(const [slot,label] of SLOTS){const infos=hs.map(h=>({h,i:skillInfo(R((R(h.kit)||{})[slot]))}));
+const rowsDef=[["이름",x=>esc(nm(x.i.s))],["종류",x=>`<span class="k">${x.i.s._class}</span>`],["다시 쓰기(초)",x=>n(x.i.cd)],["한 번 피해",x=>`${n(x.i.one,1)}<div class="f">${esc(x.i.fx)}</div>`],
+["범위 (기본)",x=>x.i.area.map(([k,v])=>`${k} ${n(v)}`).join("<br>")],
+["범위 단계 0~4",x=>x.i.s.growth&&x.i.area.length?G.size.map((m,j)=>`<span class="${j>G.max_stage_by_mode[0]?"k":""}">${n(x.i.area[0][1]*m,0)}</span>`).join(" · ")+`<div class="f">${x.i.area[0][0]}</div>`:(x.i.s.growth?"":"성장 없음")],
+["기절",x=>x.i.stun],["느림",x=>x.i.slow],["밀침·띄움",x=>x.i.push],["혼자 1초 피해",x=>n(x.i.solo,1),{f:"한 번 피해 ÷ 다시 쓰기"}],["무리 1초 피해",x=>x.i.crowd!=null?`${n(x.i.crowd,1)} <span class="k">×${x.i.crowdN}</span>`:""],
+["패",x=>cardsFor(x.h,slot).map(t=>`<span class="chip">${esc(t)}</span>`).join(" ")]];
+out+=`<h3>${label}</h3><div class="wrap"><table><thead><tr><th class="t"></th>`+infos.map(x=>`<th data-hero="${x.h.id}">${esc(x.h.display_name)}</th>`).join("")+"</tr></thead><tbody>";
+for(const [rl,fn] of rowsDef)out+=`<tr><td class="t"><b>${rl}</b></td>`+infos.map(x=>`<td class="t" data-hero="${x.h.id}">${x.i?fn(x):"—"}</td>`).join("")+"</tr>";
+out+="</tbody></table></div><details><summary>모든 수치 보기</summary>"+infos.map(x=>`<div data-hero="${x.h.id}"><b>${esc(x.h.display_name)} · ${esc(nm(x.i&&x.i.s))}</b> <span class="k">${x.i?Object.entries(x.i.s).filter(([k,v])=>typeof v=="number"||typeof v=="boolean").map(([k,v])=>`${k}=${v}`).join(", "):""}</span></div>`).join("")+"</details>"}
+return out}
+// ── 적
+function stageEnemies(st){const found=new Set(),seen=new Set();(function walk(o,d){if(!o||d>8||typeof o!="object")return;if(o._ref){const p=o._ref;if(/\/data\/enemies\/[^/]+\.tres$/.test(p)){found.add(p);return}if(seen.has(p))return;seen.add(p);return walk(V.res[p],d+1)}
+for(const v of Array.isArray(o)?o:Object.values(o))walk(v,d+1)})(st,0);return found}
+function appear(){const m={};for(const p of V.roots.stages){const st=V.res[p];for(const e of stageEnemies(st))(m[e]=m[e]||[]).push(st.title||st.id)}return m}
+function atk(a){if(!a)return"";return `${a.kind} 피해 ${a.damage} 예고 ${n(a.windup)}초 다시 ${n(a.cooldown)}초${a.trigger_range?` 거리 ${a.trigger_range}`:""}${a.draw_name?` «${esc(a.draw_name)}»`:""}`}
+function enemyTab(){const ap=appear();const rows=V.roots.enemies.map(p=>Object.assign({_p:p},V.res[p])).filter(e=>e._class==="EnemyData");
+return `<h2>적 종류별</h2><p class="note">값은 데이터 원본 (지도 칸 0). 지도 칸이 오르면 체력·피해·속도에 난이도 탭의 곡선 배율. 예고 = windup.</p>`+
+table([["이름",e=>`${esc(e.display_name||e.id)}<div class="k">${base(e._p)}</div>`,{t:1}],["구분",e=>e.is_boss?"우두머리":e.is_elite?"정예":"잡몹"],["체력",e=>e.max_hp],["몸 피해",e=>e.contact_damage],["속도",e=>e.move_speed],
+["공격",e=>atk(R(e.attack)),{t:1}],["예고(초)",e=>{const a=R(e.attack);return a?a.windup:""}],["패턴",e=>RL(e.patterns).map(atk).join("<br>"),{t:1}],["단계",e=>(e.phases||[]).length||""],
+["성질",e=>RL(e.traits).map(t=>`<span class="chip">${esc(t.label||t.id)} ≥${t.min_level}${t.hell_only?" 지옥":""}</span>`).join(""),{t:1}],["행동",e=>{const b=R(e.behaviour);return b?`<span class="k">${b._class}</span>`:""}],
+["나오는 전장",e=>(ap[e._p]||[]).join(", "),{t:1}]],rows)}
+// ── 난이도
+function diffTab(){const L=V.res["res://data/difficulty/smarts_ladder.tres"]||{},C=V.res["res://data/difficulty/curve.tres"]||{},G=growth();
+const ds=RL((V.res["res://data/difficulty/list.tres"]||{}).entries);const bonus=l=>(L.difficulty_smarts||[0])[Math.min(l,(L.difficulty_smarts||[0]).length-1)]||0;
+let o=`<h2>난이도 단계</h2>`+table([["난이도",d=>d.title,{t:1}],["단계",d=>d.level],["설명",d=>esc(d.summary),{t:1}],["열림",d=>d.opens_after_level<0?"처음부터":`${MODES[d.opens_after_level]} 깬 뒤`],
+["똑똑함 덤",d=>bonus(d.level)],["기술 단계 상한",d=>(G.max_stage_by_mode||[])[d.level]],["판정 크기 상한",d=>"×"+n(G.size[(G.max_stage_by_mode||[])[d.level]])]],ds);
+o+=`<p class="note">똑똑함 단계 s = 지도 칸(0·1·2) + 난이도 덤 [${(L.difficulty_smarts||[]).join(", ")}] + 원정 덤 ${L.expedition_smarts} (보통에서만). 적 수치 단계 = 지도 칸 + 원정 ${L.expedition_tier}. 난이도는 수치를 올리지 않는다.</p>`;
+o+=`<h3>지도 칸 × 난이도 → 똑똑함 s</h3>`+table([["지도 칸",r=>r.step],...MODES.map((m,l)=>[m,r=>r.step+bonus(l)]),["원정 (보통)",r=>r.step+L.expedition_smarts]],[0,1,2].map(step=>({step})));
+o+=`<h3>적 수치 곡선 (지도 칸 = 수치 단계)</h3>`+table([["단계",r=>r.t],["체력×",r=>(C.hp_mult||[])[r.t]],["피해×",r=>(C.damage_mult||[])[r.t]],["속도×",r=>(C.speed_mult||[])[r.t]],["나오는 간격×",r=>(C.interval_mult||[])[r.t]],["동시 적 +",r=>(C.max_alive_add||[])[r.t]]],(C.hp_mult||[]).map((_,t)=>({t})));
+o+=`<h3>기술 성장 단계</h3>`+table([["단계",r=>r.i],["판정 크기×",r=>G.size[r.i]],["패 문턱(장)",r=>(G.card_gate||[])[r.i]],["vfx_level부터",r=>(G.stage_from||[])[r.i]],["열리는 난이도",r=>MODES.filter((m,l)=>(G.max_stage_by_mode||[])[l]>=r.i).join("·")]],G.size.map((_,i)=>({i})));
+o+=`<p class="note">패 규칙: 그 난이도 상한 위 단계의 패 문턱(card_gate)에 닿는 패는 그 난이도에 나오지 않는다. 맨 위 ${G.gated_stages}단계는 많이 깬 영웅 판(경지 15)에서만.</p>`;
+const tr=V.roots.traits.map(p=>Object.assign({_p:p},V.res[p])).filter(t=>t._class==="EnemyTraitData");
+o+=`<h3>잡몹 성질 (s ≥ 켜짐 단계일 때)</h3>`+table([["성질",t=>esc(t.label||t.id),{t:1}],["종류",t=>t.kind],["켜짐 s",t=>t.min_level],["지옥만",t=>t.hell_only?"예":""],["보통 물결부터",t=>t.normal_from_wave||""],["대상",t=>(t.for_ids||[]).join(", "),{t:1}],["파일",t=>`<span class="k">${base(t._p)}</span>`]],tr);
+const mp=res("MidBossTraitPool")[0];if(mp){const P=mp[1];o+=`<h3>중간 우두머리 성질</h3><p class="note">s마다 붙는 수 [${(P.count_by_level||[]).join(", ")}] · 근접 ${RL(P.melee).map(nm).join(", ")} · 원거리 ${RL(P.ranged).map(nm).join(", ")} · 부르기 ${RL(P.summoner).map(nm).join(", ")}</p>`}
+o+=`<h3>우두머리별 난이도 수단</h3>`+table([["우두머리",b=>esc(b.display_name||b.id),{t:1}],["뽑기 수 (s별)",b=>{const p=R((R(b.boss_feel)||{}).draw_pool);return p?(p.draws_by_level||[]).join(" · "):""}],["뽑기 묶음",b=>{const p=R((R(b.boss_feel)||{}).draw_pool);return p?RL(p.skills).map(a=>a.draw_name||a.kind).join(", "):""},{t:1}],
+["단계 하나 더",b=>{const f=R(b.boss_feel)||{};return f.extra_phase?`${MODES[f.extra_phase_from]||f.extra_phase_from}부터`:""}],["따라치기",b=>{const f=R(b.boss_feel)||{};return [f.smarts_follow?`s≥${f.smarts_follow_from}`:"",f.smarts_follow_2?`s≥${f.smarts_follow_2_from}`:""].filter(Boolean).join(", ")}],
+["중간 이어치기(난이도별)",b=>((R(b.boss_feel)||{}).phase_mids_by_mode||[]).join(" · ")]],V.roots.enemies.map(p=>V.res[p]).filter(e=>e.is_boss||R(e.boss_feel)));
+o+=`<h3>그 밖에 단계·난이도로 갈리는 데이터 값</h3><p class="note">이름에 by_level·by_mode·_from·min_level·hell_only가 들어간 값 중 비지 않은 것 전부 (자동 수집).</p>`;
+const misc=[];for(const [p,ob] of Object.entries(V.res))(function walk(x,path){if(!x||typeof x!="object"||x._ref)return;for(const [k,v] of Object.entries(x)){if(/by_level|by_mode|_from$|min_level|hell_only/.test(k)&&v!=null&&v!==false&&v!==0&&!(Array.isArray(v)&&!v.length)&&!(k.endsWith("_from")&&(k.slice(0,-5) in x)&&!x[k.slice(0,-5)])&&k!=="stage_from"&&k!=="smarts_formation_from"&&k!=="difficulty_smarts")misc.push({p,c:x._class,k,v,path});else if(typeof v=="object")walk(v,path+"."+k)}})(ob,"");
+return o+table([["파일",r=>`<span class="k">${esc(r.p.replace("res://data/",""))}${esc(r.path)}</span>`,{t:1}],["형",r=>r.c],["값 이름",r=>r.k],["값",r=>esc(JSON.stringify(r.v))]],misc)}
+// ── 전장
+function owner(id){for(const h of heroes()){const sl=RL((R(h.campaign)||{}).slots);const i=sl.findIndex(s=>s.id===id);if(i>=0)return {h,step:i}}return null}
+function hazardText(z){const c=z._class;const bits=[c.replace("Data","")];if(z.hero_damage!=null)bits.push(`영웅 피해 ${z.hero_damage}`);if(z.period)bits.push(`간격 ${z.period}초`);if(z.warn_time)bits.push(`예고 ${z.warn_time}`);
+if(z.burn_time)bits.push(`불 ${z.burn_time}초 틱 ${z.tick}`);if(z.hurt_frac)bits.push(`체력 ${n(z.hurt_frac*100)}%/${z.hurt_every}초`);if(z.slow_mult)bits.push(`느림 ×${z.slow_mult}`);if((z.period_mult_by_level||[]).length)bits.push(`난이도별 간격× ${z.period_mult_by_level.join("·")}`);return bits.join(" · ")}
+function stageTab(){const show=document.getElementById("ch1").checked||ver==="ch1";const L=V.res["res://data/difficulty/smarts_ladder.tres"]||{},C=V.res["res://data/difficulty/curve.tres"]||{},G=growth(),mp=(res("MidBossTraitPool")[0]||[])[1]||{};
+const sts=V.roots.stages.map(p=>Object.assign({_p:p},V.res[p])).filter(s=>s._class==="StageTheme").filter(s=>show||!CH1.includes(s.id));
+const rows=sts.map(s=>{const ws=R(s.waves)||{},zs=RL(s.zones),hz=[...RL(s.hazards),...zs.flatMap(z=>RL(z.hazards))],ow=owner(s.id),boss=R(s.boss),mids=new Set();
+RL(ws.waves).forEach(w=>RL(w.elite_group).forEach(e=>mids.add(nm(e))));if(R(s.elite))mids.add(nm(R(s.elite)));return Object.assign(s,{_ws:ws,_zs:zs,_hz:hz,_ow:ow,_boss:boss,_mids:[...mids],_hero:ow&&ow.h.id})});
+let o=`<h2>전장</h2><p class="note">${ver==="ch1"?"":"1장 전장은 1장 판(test/16.1)에서 보는 것이 정본. "}지도 칸 = 주인 영웅 길(campaign)의 몇 번째. 우두머리 체력 = 데이터 값 × 지도 칸 체력 배율 (영웅별 우두머리 체력 배율은 영웅 탭).</p>`;
+o+=table([["시대",s=>esc(s.year_label)],["전장",s=>`${esc(s.title)}<div class="k">${s.id}</div>`,{t:1}],["영웅·칸",s=>s._ow?`${s._ow.h.display_name} ${s._ow.step}`:"<span class='k'>길에 없음</span>"],["구역",s=>s._zs.length],["물결",s=>RL(s._ws.waves).length],["동시 적",s=>`${s._ws.max_alive}${s._ws.alive_cap_add?` +${s._ws.alive_cap_add}`:""}`],
+["중간 우두머리",s=>esc(s._mids.join(", ")),{t:1}],["우두머리",s=>esc(nm(s._boss)),{t:1}],["우두머리 체력",s=>{if(!s._boss)return"";const t=s._ow?s._ow.step:0;const m=(C.hp_mult||[1])[Math.min(t,(C.hp_mult||[1]).length-1)];return [`${s._boss.max_hp}${m!==1?` → ${Math.round(s._boss.max_hp*m)}`:""}`,s._boss.max_hp*m]}],
+["단계",s=>s._boss?(s._boss.phases||[]).length:""],["바닥 위험",s=>{const c={};s._hz.forEach(z=>{const t=hazardText(z);c[t]=(c[t]||0)+1});return Object.entries(c).map(([t,k])=>`<span class="chip">${esc(t)}${k>1?` (구역 ${k}곳)`:""}</span>`).join("")},{t:1}]],rows);
+for(const s of rows){const step=s._ow?s._ow.step:0,bf=R((s._boss||{}).boss_feel)||{},dp=R(bf.draw_pool);
+o+=`<details data-hero="${s._hero||""}"><summary>${esc(s.title)} — 물결·난이도 자세히</summary>`;
+o+=table([["물결",w=>w.i+1],["적 구성",w=>{const c={};RL(w.enemies).forEach(e=>{const k=nm(e);c[k]=(c[k]||0)+1});return Object.entries(c).map(([k,v])=>`${esc(k)}×${v}`).join(", ")},{t:1}],["처음 나옴",w=>w.first_count],["동시",w=>w.max_alive||""],
+["정예·중간 우두머리",w=>RL(w.elite_group).map(nm).join(", ")+(w.elite_when_left>=0?` (남은 ${w.elite_when_left})`:"")+(w.elite_last?" 마지막":""),{t:1}],["대형",w=>RL(w.formations).length||""],["똑똑함 대형 s≥",w=>(w.smarts_formation_from||[]).join(", ")]],RL(s._ws.waves).map((w,i)=>Object.assign({i},w)));
+o+=table([["난이도",r=>r.m],["똑똑함 s",r=>r.s],["우두머리 뽑기",r=>dp?(dp.draws_by_level||[])[Math.min(r.s,(dp.draws_by_level||[1]).length-1)]:""],["중간 우두머리 성질 수",r=>(mp.count_by_level||[])[Math.min(r.s,(mp.count_by_level||[1]).length-1)]],
+["우두머리 단계 하나 더",r=>bf.extra_phase&&r.l>=bf.extra_phase_from?"예":""],["따라치기",r=>bf.smarts_follow&&r.s>=bf.smarts_follow_from?"예":""],["장치 간격×",r=>s._hz.map(z=>{const a=z.period_mult_by_level||[];return a.length?a[Math.min(r.l,a.length-1)]:1}).join(" · ")],
+["기술 단계 상한",r=>(G.max_stage_by_mode||[])[r.l]],["잡몹 성질 켜짐",r=>{const tl=[...RL(s.grunt_traits),...new Set([...stageEnemies(s)].flatMap(p=>RL((V.res[p]||{}).traits)))];return [...new Set(tl.filter(t=>!(t.hell_only&&r.l<2)&&t.min_level<=r.s).map(t=>t.label||t.id))].join(", ")},{t:1}]],
+MODES.map((m,l)=>({m,l,s:step+((L.difficulty_smarts||[0])[l]||0)})));o+="</details>"}return o}
+function bandTab(){return `<h2>측정 띠 (사람 닮은 봇)</h2><p class="note">기계로 읽을 수 있는 봇 결과가 아직 없어 빈칸. 최신 손 기록: 노트 폴더 <code>v05_normal_bands_2026-12-05.md</code> (miss50, 보통, 세로). 봇이 JSON을 남기게 되면 이 칸을 채운다.</p>`+
+table([["전장",s=>esc(s.title),{t:1}],...MODES.map(m=>[m,()=>""])],V.roots.stages.map(p=>V.res[p]).filter(s=>s&&s._class==="StageTheme"))}
+// ── 틀
+function render(){V=S.versions[ver];const m=V.meta;document.getElementById("meta").textContent=`${m.ref} · ${m.sha.slice(0,8)} · ${m.date} · 뽑은 때 ${m.extracted} UTC`;
+document.getElementById("vers").innerHTML="판: "+S.order.map(k=>`<button class="${k===ver?"on":""}" onclick="ver='${k}';render()">${k==="ch1"?"1장":k==="v05"?"2·3장":k} <span class="k">${S.versions[k].meta.ref.replace("origin/","")}</span></button>`).join("");
+document.getElementById("tabs").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';render()">${l}</button>`).join("");
+const hs=heroes();if(!heroOn.size)hs.forEach(h=>heroOn.add(h.id));document.getElementById("heroes").innerHTML=hs.map(h=>`<button class="${heroOn.has(h.id)?"on":""}" onclick="heroOn.has('${h.id}')?heroOn.delete('${h.id}'):heroOn.add('${h.id}');filter();this.classList.toggle('on')">${esc(h.display_name)}</button>`).join("");
+const f={hero:heroTab,skill:skillTab,enemy:enemyTab,diff:diffTab,stage:stageTab,band:bandTab}[tab];let html;try{html=f()}catch(e){html=`<p class="bad">표를 그리다 막힘: ${esc(e.message)}</p>`}
+document.getElementById("main").innerHTML=`<section class="on">${html}</section>`;filter()}
+function filter(){const q=document.getElementById("q").value.trim().toLowerCase();
+document.querySelectorAll("[data-hero]").forEach(e=>e.classList.toggle("hidden",!!e.dataset.hero&&!heroOn.has(e.dataset.hero)));
+document.querySelectorAll("tbody tr").forEach(r=>{if(r.dataset.hero&&!heroOn.has(r.dataset.hero))return;r.classList.toggle("hidden",!!q&&!r.textContent.toLowerCase().includes(q)&&!r.closest("table").querySelector("tr td.t b"))})}
+document.addEventListener("click",e=>{const th=e.target.closest("th");if(!th||!th.closest("thead"))return;const tb=th.closest("table").tBodies[0],i=[...th.parentNode.children].indexOf(th),dir=th.dataset.d==="1"?-1:1;th.dataset.d=dir===1?"1":"0";
+[...tb.rows].sort((a,b)=>{const x=a.cells[i].dataset.v,y=b.cells[i].dataset.v,nx=parseFloat(x),ny=parseFloat(y);return (isNaN(nx)||isNaN(ny)?String(x).localeCompare(y,"ko"):nx-ny)*dir}).forEach(r=>tb.appendChild(r))});
+document.getElementById("q").addEventListener("input",filter);document.getElementById("ch1").addEventListener("change",render);
+ver=S.order.includes("v05")?"v05":S.order[0];render();
+</script></body></html>

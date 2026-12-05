@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# 수치 관리표 다시 뽑기 (tools/stats_table/README.md).
+#   bash tools/stats_table/make.sh                      # 기본: 1장 = test/16.1, 2·3장 = feat/v05-all
+#   bash tools/stats_table/make.sh "이름=가지" ...       # 판을 직접 고르기 (예: "0.4.7=origin/int/0.4.7")
+# 판마다 .claude/worktrees/stats-src-<이름>에 읽기 전용 checkout을 두고 (없으면 만들고, 있으면 그 가지 끝으로 옮김)
+# Godot 헤드리스로 data/ 리소스를 load해 build/stats_table/parts/<이름>.json → stats.json + index.html.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REPO="$(cd "$HERE/../.." && pwd)"
+COMMON="$(cd "$REPO" && cd "$(git rev-parse --git-common-dir)/.." && pwd)"
+OUT="$REPO/build/stats_table"
+GODOT="${GODOT:-$(ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/GodotEngine*/Godot_v*_console.exe 2>/dev/null | head -1)}"
+[ -x "$GODOT" ] || { echo "Godot를 못 찾음: GODOT=<console exe 경로> 로 알려 주세요" >&2; exit 1; }
+if [ $# -eq 0 ]; then set -- "ch1=origin/test/16.1" "v05=origin/feat/v05-all"; fi
+git -C "$REPO" fetch -q origin || true
+mkdir -p "$OUT/parts"
+for pair in "$@"; do
+  key="${pair%%=*}"; ref="${pair#*=}"
+  src="$COMMON/.claude/worktrees/stats-src-$key"
+  sha="$(git -C "$REPO" rev-parse "$ref^{commit}")"
+  if [ -d "$src" ]; then
+    git -C "$src" checkout -q --detach "$sha"
+  else
+    git -C "$COMMON" worktree add -q --detach "$src" "$sha"
+  fi
+  date="$(git -C "$src" log -1 --format=%cs HEAD)"
+  # 처음 checkout이면 가져오기(import)가 먼저 돈다 (몇 분). 다음부터는 바뀐 것만.
+  [ -d "$src/.godot" ] || "$GODOT" --headless --path "$src" --import >/dev/null 2>&1 || true
+  "$GODOT" --headless --path "$src" --script "$HERE/extract.gd" -- \
+    "out=$OUT/parts/$key.json" "label=$key" "ref=$ref" "sha=$sha" "date=$date" 2>&1 | grep -E "stats_table|SCRIPT ERROR|Parse Error" || true
+done
+"$GODOT" --headless --path "$src" --script "$HERE/bundle.gd" -- "parts=$OUT/parts" "tpl=$HERE/viewer.html" "out=$OUT" 2>&1 | grep -E "stats_table|ERROR" || true
+echo "→ $OUT/index.html"
