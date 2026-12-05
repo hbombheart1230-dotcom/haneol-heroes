@@ -136,7 +136,16 @@ static func _gap(v: String) -> void:
 		all.append(a)
 		if a.follow_up:
 			stack.append(a.follow_up)
-	var m := 0.8 if v == "mg80" else (0.65 if v == "mg65" else 1.0)
+	var m := 0.8 if v in ["mg80", "mgcs"] else (0.65 if v == "mg65" else 1.0)
+	var f := e.boss_feel
+	if not _gap_base.has(f):
+		_gap_base[f] = [f.chase_speed, f.summon_every, f.summon_first, f.chase_dash.trigger_dist, f.chase_dash.cooldown]
+	var fb: Array = _gap_base[f]
+	f.chase_speed = fb[0]; f.summon_every = fb[1]; f.summon_first = fb[2]; f.chase_dash.trigger_dist = fb[3]; f.chase_dash.cooldown = fb[4]
+	if v in ["mgc", "mgcs"]:  # 더 붙어서 쫓기
+		f.chase_speed = 230.0; f.chase_dash.trigger_dist = 480.0; f.chase_dash.cooldown = 1.8
+	if v in ["mgs", "mgcs"]:  # 부하 부르기 잦게
+		f.summon_every = 12.0; f.summon_first = 5.0
 	for a in all:
 		if not _gap_base.has(a):
 			_gap_base[a] = a.cooldown
