@@ -10,7 +10,13 @@ static func pulse(ms: int = 30, amplitude: float = 0.5) -> bool:
 	if not GameSettings.haptics_enabled or ms <= 0:
 		return false
 	last = [ms, amplitude]
+	var t0 := Time.get_ticks_usec()
 	Input.vibrate_handheld(ms, clampf(amplitude, 0.0, 1.0))
+	var dt := Time.get_ticks_usec() - t0
+	if dt > 3000:
+		print("[haptic-slow] %.1fms (ms=%d amp=%.2f) at %d" % [dt / 1000.0, ms, amplitude, Time.get_ticks_msec()])
+	elif OS.has_feature("android"):
+		print("[haptic] %.2fms" % [dt / 1000.0])
 	return true
 
 
