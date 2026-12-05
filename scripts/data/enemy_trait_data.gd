@@ -127,6 +127,7 @@ enum Kind {
 ## 바닥 예고가 아니라 '돌아섰다' 몸짓 신호라 지옥 바닥 없는 판에도 보인다. 공용 '맞기 직전' 번쩍과 모양이 다르다 (메인 12-05 '나').
 @export var turn_stamp: float = 0.25
 @export var turn_stamp_scale: float = 4.0
+@export var turn_stamp_alpha: float = 0.95  # 예고 끝 도장 진하기(stamp_flash_alpha)는 출시 그림새에서 0이라 따로
 @export var turn_stamp_ahead: float = 130.0  # 몸 반지름 46 + 130: 우두머리 그림(1.35배) 밖 — 50이면 몸 그림 밑에 묻혔다 (내 눈 확인)
 ## 호위 합: 부하가 영웅에게서 pin_back px 안, 우두머리 반대쪽(pin_cos 이상)에 서 있으면 남은 쉬는 시간을 pin_wait초로.
 @export var pin_back: float = 150.0

@@ -67,6 +67,7 @@ static func windup_tick(e: Enemy) -> void:
 		if ang != 0.0 and _turn(e, a, ang, p):
 			e.set_meta(&"hell_turn_flash", a.age + t.turn_flash)  # 게임 시간 (공격 틱 delta 누적)
 			e.set_meta(&"hell_turn_stamp", Vector3(a.age + t.turn_stamp, t.turn_stamp_scale, e.body_radius * e.size_mult + t.turn_stamp_ahead))  # 끝 시각, 크기, 몸 앞 거리
+			e.set_meta(&"hell_turn_stamp_alpha", t.turn_stamp_alpha)
 		return
 
 
@@ -103,6 +104,11 @@ static func turn_stamp_scale(e: Enemy) -> float:
 		return 0.0
 	var v: Vector3 = e.get_meta(&"hell_turn_stamp")
 	return v.y if e.attack.age < v.x else 0.0
+
+
+## 방향 틀기 도장 진하기 (EnemyTraitData.turn_stamp_alpha).
+static func turn_stamp_alpha(e: Enemy) -> float:
+	return float(e.get_meta(&"hell_turn_stamp_alpha", 0.95))
 
 
 ## 방향 틀기 도장을 찍을 몸 앞 거리(px, 몸 반지름 + turn_stamp_ahead).
