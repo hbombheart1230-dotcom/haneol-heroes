@@ -310,6 +310,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+rim_halo = 1.0
 hit_weight = ExtResource("hit_weight")
 id = &"four_garrisons_chief"
 display_name = "여진 추장"
@@ -338,8 +339,8 @@ shot_scale = 1.6
 sprite_offset = Vector2(0, -64)
 launch_scale = 0.4
 rim_color = Color(0.45, 1, 0.92, 0.9)
-rim_width = 5.0
-body_lift = 0.0
+rim_width = 9.0
+body_lift = -0.05
 body_contrast = 1.2
 army_tint = Color(1, 1, 1, 1)
 tint_mix = 0.0

@@ -382,6 +382,7 @@ extra_phase = SubResource("Phase_hell")
 
 [resource]
 script = ExtResource("1_enemy")
+rim_halo = 1.0
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_shimazu"
 display_name = "시마즈 요시히로"
@@ -410,8 +411,8 @@ shot_scale = 1.6
 sprite_offset = Vector2(0, -65)
 launch_scale = 0.4
 rim_color = Color(1, 0.76, 0.28, 1)
-rim_width = 7.0
-body_lift = -0.04
+rim_width = 10.0
+body_lift = 0.02
 body_contrast = 1.0
 army_tint = Color(1, 1, 1, 1)
 tint_mix = 0.0
