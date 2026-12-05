@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_d")
-enabled = true
+enabled = false
 speed = 1100.0
 fade_time = 0.25
 hit_radius = 36.0
