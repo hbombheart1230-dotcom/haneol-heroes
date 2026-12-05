@@ -36,10 +36,12 @@ func test_one_song_stages_repeat_that_whole_song() -> void:
 		var song := load("res://data/songs/%s.tres" % id) as StageSong
 		assert_int(song.stage_takes.size()).is_equal(1)
 		assert_int(song.boss_takes.size()).is_equal(1)
-		var list := song.interactive().get_clip_stream(1) as AudioStreamPlaylist
-		assert_int(list.stream_count).is_equal(2)  # 같은 곡 두 칸: 끝 → 처음도 겹친다
-		assert_str(list.get_list_stream(0).resource_path).is_empty()
-		assert_float(list.get_list_stream(0).get_length()).is_equal_approx(song.stage_takes[0].get_length(), 0.01)
+		for pair in [[1, song.stage_takes[0]], [4, song.boss_takes[0]]]:
+			var list := song.interactive().get_clip_stream(pair[0]) as AudioStreamPlaylist
+			assert_int(list.stream_count).is_equal(2)  # 같은 곡 두 칸: 끝 → 처음도 겹친다
+			assert_float(list.fade_time).is_greater(0.5)
+			assert_str(list.get_list_stream(0).resource_path).is_empty()
+			assert_float(list.get_list_stream(1).get_length()).is_equal_approx((pair[1] as AudioStream).get_length(), 0.01)
 
 
 func test_song_without_takes_keeps_section_loop() -> void:
