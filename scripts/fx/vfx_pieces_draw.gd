@@ -84,8 +84,8 @@ func draw_set(v: VfxPieces, st: Dictionary) -> void:
 			var edge := clampf(minf(s + f, 1.0 + f - s) / f, 0.0, 1.0)
 			_cols[j + 1] = Color(col.r, col.g, col.b, col.a * edge)
 		var bk := float(st["band_k"])
-		if d.band_inner_uv <= 0.0:  # 기술 모습 성장 꾸밈 (가운데가 빈 고리 띠는 가운데까지 먹이 차서 뺀다)
-			LookDecor.piece(d, _fan, _pts, _cols, _uvs, center + shift, mid.rotated(d.piece_dir * PI * 0.5))
+		# 기술 모습 성장 꾸밈: 같은 그림·uv라 고리 그림의 빈 가운데는 꾸밈도 비어 있다 (덩어리 없음)
+		LookDecor.piece(d, _fan, _pts, _cols, _uvs, center + shift, mid.rotated(d.piece_dir * PI * 0.5))
 		if d.band_inner_uv > 0.0 and bk < 0.999:  # 키운 그림의 띠를 예전 두께로 (안쪽 테를 바깥 테 쪽으로 당긴다)
 			_draw_band(v, center + shift, radius * grow, (radius - d.band_inner_uv * size) * bk * grow, d.band_inner_uv, rot, tex)
 			continue
