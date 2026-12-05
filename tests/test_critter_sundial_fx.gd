@@ -142,3 +142,21 @@ func test_area_bite_hits_neighbours() -> void:
 	assert_int(c._bite_area(t)).is_equal(1)
 	assert_int(near.health.current).is_less(hp[0])
 	assert_int(far.health.current).is_equal(hp[1])
+
+
+## 사용자 2026-12-06 "보스에 너무 강해서 (몰아 패고 경직)": 4타가 연타마다 나와도 우두머리급은 풀벌레 물기·정음진 글자에 멈칫하지 않는다.
+func test_boss_tier_never_flinches_from_skill4() -> void:
+	assert_bool(((load(SA) as HeroData).kit.tap as CritterSkill).boss_soft).is_true()
+	assert_bool(((load(SJ) as HeroData).kit.tap as JeongeumSkill).boss_soft).is_true()
+	var boss: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	boss.data = load("res://data/enemies/boss_general.tres")
+	add_child(auto_free(boss))
+	boss.set_physics_process(false)
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.flinch = 2
+	c.bites = 4
+	c.hits = 3  # 마지막 큰 물기 차례
+	c.boss_soft = true
+	assert_bool(c.soft_bite(boss)).is_true()
+	c.boss_soft = false
+	assert_bool(c.soft_bite(boss)).is_false()  # 예전: 마지막 물기는 멈칫
