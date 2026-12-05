@@ -186,3 +186,25 @@ func test_area_bite_skips_boss_tier() -> void:
 	var hp := boss.health.current
 	assert_int(c._bite_area(t)).is_equal(0)
 	assert_int(boss.health.current).is_equal(hp)
+
+
+## 사용자 2026-12-06 ①: 단계로 안 크던 판정이 단계를 받음 (무는 거리·지나간 자리 느림·끌기 반경), 우두머리는 멈칫 대신 느림.
+func test_stage_scaled_reach_and_trail_slow() -> void:
+	var g := SkillGrowthData.get_default()
+	for p in ["touch_radius", "trail_slow_radius", "gather_radius", "bite_radius", "glyph_hit_radius"]:
+		assert_bool(g.hit_props.has(p)).override_failure_message(p).is_true()
+	var cr := (load(SA) as HeroData).kit.tap as CritterSkill
+	assert_float(cr.trail_slow_radius).is_greater(0.0)
+	assert_float(cr.boss_bite_slow).is_less(1.0)
+	var ctx := SkillContext.new()
+	var en: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	en.data = load("res://data/enemies/chaser.tres")
+	add_child(auto_free(en))
+	en.set_physics_process(false)
+	ctx.enemy_source = func() -> Array: return [en]
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.ctx = ctx
+	c.trail_slow_radius = 40.0
+	add_child(c)
+	assert_int(c._trail_slow_at(Vector2(10, 0))).is_equal(1)
+	assert_float(en.speed_scale()).is_less(1.0)

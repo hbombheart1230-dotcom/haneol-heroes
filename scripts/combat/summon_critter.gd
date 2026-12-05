@@ -46,6 +46,12 @@ var shake_every: float = 0.0
 var swat_vfx: SkillVfxData
 ## 0보다 크면 물 때 문 적 둘레 이 반경 안 다른 적도 같은 한 입 (CritterSkill.bite_radius).
 var bite_radius: float = 0.0
+## 지나간 자리 느림 (꼬리 점을 찍을 때 그 자리 반경 안 적), 우두머리급은 물 때 멈칫 대신 느림 (CritterSkill).
+var trail_slow_radius: float = 0.0
+var trail_slow: float = 0.85
+var trail_slow_time: float = 0.4
+var boss_bite_slow: float = 1.0
+var boss_bite_slow_time: float = 0.5
 ## 숏폼 '풀벌레 A' (사용자 2026-12-05): 날 때 뒤로 옅은 먹 꼬리 (점 trail_points개, trail_gap초마다), 물 때마다 먹 꽃 (bite_vfx).
 var trail_points: int = 0
 var trail_gap: float = 0.05
@@ -190,6 +196,8 @@ func _physics_process(delta: float) -> void:
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
+			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
+				t.slow(boss_bite_slow, boss_bite_slow_time)  # 우두머리급: 멈칫 대신 느림
 			_bite_area(t)
 			ctx.impact(t.global_position)  # 문 자리에 매화 꽃잎
 			if bite_vfx:
@@ -199,6 +207,18 @@ func _physics_process(delta: float) -> void:
 	if _age >= lifetime or (bites > 0 and hits >= bites):
 		queue_free()
 	queue_redraw()
+
+
+## 지나간 자리 느림: 이 자리 반경 안 살아 있는 적을 잠깐 느리게 (피해 없음). 반환: 느리게 한 수 (시험).
+func _trail_slow_at(at: Vector2) -> int:
+	if trail_slow_radius <= 0.0 or trail_slow >= 1.0 or ctx == null:
+		return 0
+	var n := 0
+	for en in ctx.enemies_in_radius(at, trail_slow_radius):
+		if en.health.is_alive():
+			en.slow(trail_slow, trail_slow_time)
+			n += 1
+	return n
 
 
 ## 범위로 물기: 문 적 둘레 bite_radius 안 다른 살아 있는 적(우두머리급 빼고)에게 같은 한 입 (가벼운 물기, 마지막 크게는 문 적만). 반환: 더 문 수 (시험).
@@ -224,6 +244,7 @@ func _trail_step(delta: float) -> void:
 	if _trail_t >= trail_gap:
 		_trail_t = 0.0
 		_trail.append(global_position)
+		_trail_slow_at(global_position)
 		while _trail.size() > trail_points:
 			_trail.remove_at(0)
 
