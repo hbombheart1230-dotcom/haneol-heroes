@@ -432,6 +432,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+rim_halo = 1.0
 defeat_retreat = true
 traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_turn"), SubResource("Hell_pin"), SubResource("Hell_low")])
 voice = ExtResource("vo_voice")
@@ -464,8 +465,8 @@ sprite_offset = Vector2(0, -65)
 launch_scale = 0.4
 rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 5.0
-body_lift = 0.0
-body_contrast = 1.2
+body_lift = 0.03
+body_contrast = 1.05
 army_tint = Color(1, 1, 1, 1)
 tint_mix = 0.0
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
