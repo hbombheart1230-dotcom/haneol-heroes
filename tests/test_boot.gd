@@ -119,4 +119,3 @@ func test_menu_music_continues_after_adoption() -> void:
 	f.queue_free()
 	b.queue_free()
 	Feedback._music = old
-
