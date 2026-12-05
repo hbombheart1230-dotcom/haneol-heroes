@@ -19,8 +19,7 @@ const tally=list=>{const c={};list.forEach(e=>{if(e&&e._ref)c[e._ref]=(c[e._ref]
 const fmt=f=>`${esc(ename(f.member&&f.member._ref))}×${f.count} <span class="k">${f.shape||""}</span>`;
 // 규칙: 그 전장보다 뒤 장의 적이면 어긋남, 다른 영웅(시대) 줄의 적이면 확인.
 // 사용자가 허용한 예외 (전장 id, 적 파일 앞머리, 까닭) — 표에선 '허용된 예외'로 보이고 어긋남 목록에서 빠진다.
-const ALLOWED=[["tsushima_1419",["waegun_"],"허용된 예외: 대마도 한산 왜군 = 같은 '왜' (사용자 12-06)"],
-["silla_relief_400",["tsushima_archer"],"허용된 예외: 신라 구원 부르기 대형 왜 궁수 빌림 (제 왜 궁수는 정예, 사용자 12-06)"]];
+const ALLOWED=[["tsushima_1419",["waegun_"],"허용된 예외: 대마도 한산 왜군 = 같은 '왜' (사용자 12-06)"]];
 function ruleOf(p,sid){const b=base(p),ok=ALLOWED.find(([s,pre])=>s===sid&&pre.some(x=>b.startsWith(x)));if(ok)return {cls:"allow",why:ok[2]};
 const home=homeOf(p);if(!home)return {cls:"",why:"본디 전장 모름"};const hc=chapOf(home),sc=chapOf(sid);const ho=ownerOf(home),so=ownerOf(sid);
 if(home===sid)return {cls:"own",why:"제 전장"};if(hc>sc)return {cls:"bad",why:`${hc}장 적이 ${sc}장에`};
