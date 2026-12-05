@@ -20,6 +20,9 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	if v.begins_with("ad_"):  # 원거리 튕겨내기: ad_on = 가지 그대로, ad_off = 예전 (되날림 없음 + 원거리 회피도 반격 열림)
+		ArrowDeflect.get_default().enabled = v == "ad_on"
+		print("[vs-variant] deflect %s enabled %s" % [v, str(ArrowDeflect.get_default().enabled)])
 
 
 static func _stage(st: StageTheme, v: String) -> void:
