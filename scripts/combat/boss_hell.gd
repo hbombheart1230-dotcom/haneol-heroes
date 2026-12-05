@@ -61,7 +61,7 @@ static func windup_tick(e: Enemy) -> void:
 		if t.kind != EnemyTraitData.Kind.FEINT_TURN or a.windup_ratio() < t.turn_at:
 			continue
 		e.set_meta(&"hell_turn_armed", false)
-		if a._evaded or a._chain_hit or a.is_shoot() or not t.turn_kinds.has(int(a.data.kind)):  # 빠져나간 예고·이어 둘째 타·사격·다른 꼴은 안 꺾음
+		if a._evaded or a._windup_total < t.turn_min_total:  # 빠져나간 예고, 짧은 예고(난이도 예고 줄이기 뒤 포함)는 안 꺾음 — 꼴·이어 둘째 타·사격은 on_windup이 이미 거름
 			return
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
 		if ang != 0.0 and _turn(e, a, ang, p):
