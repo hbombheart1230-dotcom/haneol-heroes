@@ -53,6 +53,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_backstab.tres" id="gt_1"]
+[ext_resource type="Resource" path="res://data/stages/four_clarity.tres" id="clarity"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier"), ExtResource("e_jurchen_soldier")])
@@ -165,6 +166,7 @@ script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"four_garrisons_1443"
+enemy_clarity = ExtResource("clarity")
 year_label = "1443년"
 title = "4군 6진"
 ; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 두만강과 압록강 가에 진을 세운 세종 때의 국경 개척
