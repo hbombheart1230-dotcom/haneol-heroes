@@ -66,6 +66,7 @@ static func windup_tick(e: Enemy) -> void:
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
 		if ang != 0.0 and _turn(e, a, ang, p):
 			e.set_meta(&"hell_turn_flash", a.age + t.turn_flash)  # 게임 시간 (공격 틱 delta 누적)
+			e.set_meta(&"hell_turn_stamp", Vector2(a.age + t.turn_stamp, t.turn_stamp_scale))  # 끝 시각, 크기
 		return
 
 
@@ -94,6 +95,14 @@ static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> bool:
 		m._was_inside = m.contains(p.global_position)
 	e.queue_redraw()
 	return true
+
+
+## 방향 틀기 도장 크기 (0 = 지금 안 찍음): 꺾인 뒤 turn_stamp초 동안 EnemyArt가 줄 앞 끝에 찍는다.
+static func turn_stamp_scale(e: Enemy) -> float:
+	if e.attack == null or not e.has_meta(&"hell_turn_stamp"):
+		return 0.0
+	var v: Vector2 = e.get_meta(&"hell_turn_stamp")
+	return v.y if e.attack.age < v.x else 0.0
 
 
 ## 방향 틀기 직후 번쩍이는 중인지 (EnemyArt가 예고 번쩍임에 더한다).

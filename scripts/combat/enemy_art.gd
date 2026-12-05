@@ -113,6 +113,9 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 			var d := a.aim_dir
 			TelegraphPaint.band(c, origin - d * a.data.width * 0.5, origin + d * a.data.length, d.orthogonal() * a.data.width * 0.5,
 				k, flash, do_fill, do_rim)
+			var ts_k := BossHell.turn_stamp_scale(e) if do_rim else 0.0
+			if ts_k > 0.0:  # 지옥 방향 틀기: 꺾인 줄 앞 끝에 큰 도장
+				TelegraphPaint.turn_stamp(c, origin + d * a.data.length, ts_k)
 		EnemyAttackData.Kind.SHOCKWAVE:
 			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리

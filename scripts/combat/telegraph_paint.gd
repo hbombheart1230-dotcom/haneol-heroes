@@ -76,6 +76,16 @@ static func band(c: CanvasItem, back: Vector2, front: Vector2, n: Vector2, k: fl
 		_stamp(c, front, s, k, flash)
 
 
+## 지옥 방향 틀기 도장 (BossHell): 꺾인 줄 앞 끝에 예고 끝 도장을 scale배로 한 번 — 맞기 직전 번쩍(채움·테두리 밝게)과 모양이 다르다.
+static func turn_stamp(c: CanvasItem, at: Vector2, scale: float) -> void:
+	var s := TelegraphStyleData.default()
+	var px := s.stamp_px * scale
+	c.draw_set_transform(at, 0.18, Vector2.ONE)
+	Ink.blob(c, Vector2.ZERO, px * 0.62, Color(s.seal_dull, s.stamp_flash_alpha), 3.0, 0.14)
+	Ink.stroke(c, Vector2(-px * 0.28, 0.0), Vector2(px * 0.28, 0.0), px * 0.2, Color(Ink.PAPER, s.stamp_flash_alpha * 0.55))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 static func _bleed(s: TelegraphStyleData, k: float) -> float:
 	return lerpf(s.bleed_start, 1.0, clampf(k, 0.0, 1.0))
 
