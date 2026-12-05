@@ -18,6 +18,7 @@ ul{margin:4px 0 4px 18px;padding:0}li{margin:3px 0}.card{border:1px solid var(--
 <header><h1>영웅 비교 분석</h1><div class="meta" id="meta"></div></header>
 <main id="main"><p class="k">불러오는 중…</p></main>
 <script src="calc.js"></script>
+<script src="growth.js"></script>
 <script>
 // 표의 숫자는 모두 stats.json(1장 판)에서 계산 — 식은 calc.js·아래 함수. [추정] = 가정이 들어간 값.
 const BASE="ch1",COUNTER_EVERY=6,GRADE=["하","중","상"];
@@ -31,7 +32,7 @@ else{const sp=a.ranged_splash_radius||0;crowd+=d*(1+(a.ranged_splash_mult||0)*DE
 return {one:sum,ev:cyc,solo:sum/cyc,crowd:crowd/cyc,boss:sum/cyc,reach:mel?a.melee_range:a.ranged_range,
 fx:mel?`${a.melee_damage}×${L-1} + ${n(a.melee_damage*(a.heavy_damage_mult||1),1)} 막타, 부채꼴 ${a.melee_range}px·${a.melee_arc_degrees}° (타별 ×${(a.step_arc_mults||[]).join("/")})`:`쏘기 ${a.ranged_damage}×${L}, ${a.ranged_range}px, 번짐 ${a.ranged_splash_radius}px ×${a.ranged_splash_mult} [추정 넓이]`}}
 // 기술 하나를 비교 칸으로: 반격은 회피 성공 6초에 한 번 [추정], 4번은 쿨 + 다 모으는 시간.
-function slotRow(h,slot,free){const i=skillInfo(h,slot,free);if(!i)return null;const k=R(h.kit)||{},s=i.s,A=ai();let ev=i.ev,evt=i.evt;
+function slotRow(h,slot,free,stage){const i=skillInfo(h,slot,free,stage);if(!i)return null;const k=R(h.kit)||{},s=i.s,A=ai();let ev=i.ev,evt=i.evt;
 if(slot==="counter"){ev=COUNTER_EVERY;evt=`회피 성공 ${COUNTER_EVERY}초에 한 번 [추정]`}
 if(slot==="charge"){ev=(s.cooldown||0)+(k.full_charge_time||1);evt=`쿨 ${s.cooldown} + 다 모으기 ${k.full_charge_time}초`}
 let bossOne=i.one,bossNote="";if(s._class==="CritterSkill"){const b=s.boss_bite_scale??1;bossOne=i.one*b;bossNote=`우두머리 물기 ×${b} (실효 ×${n((s.bite_scale??1)*b)}), 우두머리가 벌레를 털어 냄`}
@@ -87,7 +88,7 @@ o+=`<h3>1번 4타 — 세종·사임당을 '연타 끝마다'로 바꾸면 (스�
 ["혼자 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.solo,1)} → ${n(r.sl.tap.solo,1)}`],["무리 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.crowd,1)} → ${n(r.sl.tap.crowd,1)}`],["우두머리 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.boss,1)} → ${n(r.sl.tap.boss,1)}`]],after);
 o+=`<h2>2. 4번 모아 쓰기 — 모은 만큼 무엇이 커지나</h2><p class="note">"조금·반·거의·다" = 모은 비율 1/6·1/2·5/6·1 (괄호는 그만큼 누른 시간, 누르기 시작 문턱 0.2초 뒤부터 [추정]). 계단식은 3마디: 1/3 전은 최소, 다 모으면 맨 끝.</p>`+heroes().map(chargeStages).join("");
 o+=`<h2>3. 축 점수</h2><p class="note">넷 중 상대 점수: 가장 낮은 값~가장 높은 값을 셋으로 나눠 위 상·가운데 중·아래 하 (넷이 20% 안에 모이면 모두 중). 생존 = 실질 HP × (1 + 초당 내닫기 무적 몫) + 반격 회복×10 [추정 가중]. 조작 난도는 손 점수 [추정].</p>`+axesTable(rows,A);
-o+=document.getElementById("analysis").innerHTML;document.getElementById("main").innerHTML=o}
+o+=growthSection();o+=document.getElementById("analysis").innerHTML;document.getElementById("main").innerHTML=o}
 fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(s=>{S=s;render()})
 .catch(e=>{document.getElementById("main").innerHTML=`<p class="b">stats.json을 못 읽음 (${esc(e.message)}). 같은 폴더에 stats.json·calc.js가 있어야 함.</p>`});
 </script>

@@ -4,7 +4,7 @@ extends SceneTree
 
 
 
-const COPY := ["calc.js", "compare.html"]
+const COPY := ["calc.js", "growth.js", "compare.html"]
 
 
 func _init() -> void:

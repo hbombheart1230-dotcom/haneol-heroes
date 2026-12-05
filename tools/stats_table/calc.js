@@ -50,9 +50,9 @@ const iv=a.use_melee===false?a.ranged_interval:a.melee_interval,g=a.step_gap_mul
 loop+=(k.finisher_after_strike||0)+Math.max(k.finisher_recover??0,0);const lt=`한 바퀴 ${n(loop)}초 = Σ(${a.use_melee===false?"쏘기":"평타"} 간격 ${iv}×타별 배율) + ${k.finisher_after_strike} + 마무리 ${k.finisher_recover}`;
 if(free??k.combo_finisher_free)return [loop,`연타 끝마다 (쿨 없음). ${lt}`];const c=s.cooldown*(k.combo_finisher_cd_ratio??1);
 return [Math.max(c,loop),`4타 뒤 쿨 ${s.cooldown}×${k.combo_finisher_cd_ratio} = ${n(c)}초 (${lt})`]}
-function skillInfo(h,slot,free){const k=R(h.kit)||{},s=R(k[slot]);if(!s)return null;const four=slot==="tap"&&k.tap_combo,auto=slot==="dash"&&k.dash_auto,m=four?(k.combo_finisher_mult??1):auto?(k.dash_auto_damage_mult??1):1;
+function skillInfo(h,slot,free,stage){const k=R(h.kit)||{},s=R(k[slot]);if(!s)return null;const four=slot==="tap"&&k.tap_combo,auto=slot==="dash"&&k.dash_auto,m=four?(k.combo_finisher_mult??1):auto?(k.dash_auto_damage_mult??1):1;
 const sp=SPEC[s._class];let one=null,fx="";if(sp){[one,fx]=sp(s,m)}else{one=rd(s.damage??s.damage_per_hit??0,m);fx="(이 종류는 식 없음: damage 값)"}
-if(four)fx=`4타 ×${m}: `+fx;if(auto&&m!==1)fx=`내닫아 치기 ×${m}: `+fx;const G=growth(),gk=s.growth?G.size[G.max_stage_by_mode[0]]:1;
+if(four)fx=`4타 ×${m}: `+fx;if(auto&&m!==1)fx=`내닫아 치기 ×${m}: `+fx;const G=growth(),gk=s.growth?G.size[stage??G.max_stage_by_mode[0]]:1;
 const area=AREA.filter(x=>typeof s[x]=="number"&&s[x]>0).map(x=>[x,s[x]]);const [ev,evt]=every(h,slot,s,free);const [N,Nt]=crowdOf(s,gk);
 const solo=one!=null&&ev>0?one/ev:null;
 return {s,one,fx,area,ev,evt,N,Nt,gk,solo,crowd:solo!=null?solo*N:null,
