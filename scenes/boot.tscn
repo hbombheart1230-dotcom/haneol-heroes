@@ -1,13 +1,15 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/boot.gd" id="1_boot"]
 [ext_resource type="Script" path="res://scripts/ui/opening_video.gd" id="2_opening"]
 [ext_resource type="VideoStream" path="res://assets/video/opening.ogv" id="3_video"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/menu/title.ogg" id="4_title_music"]
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="5_title"]
 
-[node name="Boot" type="Node" node_paths=PackedStringArray("opening")]
+[node name="Boot" type="Node" node_paths=PackedStringArray("opening", "title")]
 script = ExtResource("1_boot")
 opening = NodePath("Layer/OpeningVideo")
+title = NodePath("Layer/TitleScreen")
 menu_track = ExtResource("4_title_music")
 
 [node name="Layer" type="CanvasLayer" parent="."]
@@ -31,3 +33,13 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_opening")
 stream = ExtResource("3_video")
+
+[node name="TitleScreen" type="Control" parent="Layer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_title")

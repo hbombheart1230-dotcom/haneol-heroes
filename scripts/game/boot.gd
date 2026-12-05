@@ -13,6 +13,9 @@ const MUSIC_NAME := &"HanulMusic"
 signal switched(scene: PackedScene)
 
 @export var opening: OpeningVideo
+## 영상이 끝나면 본 장면 것과 같은 입장 화면을 여기서 먼저 띄운다: 본 장면이 첫 틀을 그리는 동안(S20 1~2초) 화면에 남는 것이
+## 검은 화면이 아니라 같은 입장 화면이 되게. 누름은 받지 않는다 (본 장면의 입장 화면이 이어 받음).
+@export var title: TitleScreen
 ## 본 장면의 Main.menu_track과 같은 곡 (영상과 함께 시작해 입장 화면까지 이어진다).
 @export var menu_track: AudioStream
 ## Feedback.music_volume_db와 같은 값 (시험이 맞춰 본다).
@@ -22,13 +25,20 @@ signal switched(scene: PackedScene)
 ## 시험용: false면 장면을 바꾸지 않고 switched만 낸다 (시험 실행기 장면을 건드리지 않게).
 @export var change_scene: bool = true
 
+## 입장 곡 재생기 (트리 루트, 본 장면 Feedback이 넘겨받음).
+var music: AudioStreamPlayer
 var _video_done := false
 var _played_video := false
 var _switched := false
+## 입장 화면을 띄운 뒤 넘어가기까지 남은 틀 (그 틀이 화면에 나간 뒤 넘어간다).
+var _title_frames := -1
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if get_tree().get_script() != null and get_tree().current_scene == self:  # 벤치·도구(자기 MainLoop)가 첫 장면으로 띄운 경우: 장면은 그쪽이 직접 만든다 — 아무것도 안 함
+		set_process(false)
+		return
 	GameSettings.load_settings()  # 소리 크기(apply_audio)·저장 — 본 장면도 예전처럼 다시 읽는다 (같은 값)
 	ResourceLoader.load_threaded_request(main_scene)
 	if opening and opening.stream and not GameSettings.opening_seen and not GameSettings.title_seen:
@@ -43,6 +53,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _switched or not _video_done:
 		return
+	if _title_frames > 0:
+		_title_frames -= 1
+		return
 	match ResourceLoader.load_threaded_get_status(main_scene):
 		ResourceLoader.THREAD_LOAD_LOADED:
 			_switch(ResourceLoader.load_threaded_get(main_scene) as PackedScene)
@@ -53,6 +66,10 @@ func _process(_delta: float) -> void:
 ## 영상이 끝났거나 건너뛰었다. 본 장면이 다 읽혔으면 바로, 아니면 읽히는 대로 (그동안 boot.tscn의 검은 바탕 — 영상 바탕과 같은 색).
 func _on_video_finished() -> void:
 	_video_done = true
+	if title:
+		title.open()
+		title.set_process_input(false)  # 누름은 본 장면의 입장 화면이 받는다
+		_title_frames = 2
 
 
 func _switch(scene: PackedScene) -> void:
@@ -70,8 +87,8 @@ func _switch(scene: PackedScene) -> void:
 func _start_music() -> void:
 	if menu_track == null:
 		return
-	var music := get_tree().root.get_node_or_null(NodePath(MUSIC_NAME)) as AudioStreamPlayer
-	if music == null:
+	music = get_tree().root.get_node_or_null(NodePath(MUSIC_NAME)) as AudioStreamPlayer
+	if music == null or music.is_queued_for_deletion():
 		music = AudioStreamPlayer.new()
 		music.name = MUSIC_NAME
 		music.bus = &"Music"

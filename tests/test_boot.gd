@@ -51,13 +51,16 @@ func test_video_then_switch_marks_opening_seen() -> void:
 	var seen: Array = []
 	b.switched.connect(func(s: PackedScene) -> void: seen.append(s))
 	await await_millis(200)
-	var music := get_tree().root.get_node_or_null(^"HanulMusic") as AudioStreamPlayer
+	var music: AudioStreamPlayer = b.music
 	assert_object(music).is_not_null()
+	assert_object(get_tree().root.get_node_or_null(^"HanulMusic")).is_same(music)
 	assert_object(music.stream).is_same(b.menu_track)
 	assert_bool(b.opening.is_open()).is_true()
 	await await_millis(600)
 	assert_array(seen).is_empty()  # 영상이 끝나기 전에는 넘어가지 않는다 (다 읽혔어도)
 	b.opening.finish()  # 건너뛰기와 같은 길
+	assert_bool(b.title.is_open()).is_true()  # 본 장면이 첫 틀을 그리는 동안 화면에 남는 것 = 같은 입장 화면 (검은 화면 아님)
+	assert_bool(b.title.is_processing_input()).is_false()  # 누름은 본 장면의 입장 화면이 받는다
 	for i in 60:
 		if not seen.is_empty():
 			break
@@ -84,18 +87,36 @@ func test_no_video_switches_when_loaded() -> void:
 ## 본 장면의 Feedback은 앱 시작 장면이 틀어 둔 재생기를 넘겨받는다 (새로 만들면 입장 곡이 처음부터 다시 나온다).
 func test_feedback_adopts_boot_music_player() -> void:
 	var old := Feedback._music
+	var p := get_tree().root.get_node_or_null(^"HanulMusic") as AudioStreamPlayer
+	if p == null:  # 앞 스위트가 만든 재생기가 없으면 앱 시작 장면처럼 하나 만든다 (이름 겹침 없이)
+		p = AudioStreamPlayer.new()
+		p.name = "HanulMusic"
+		get_tree().root.add_child(p)
 	Feedback._music = null
-	var p := AudioStreamPlayer.new()
-	p.name = "HanulMusic"
-	var existing := get_tree().root.get_node_or_null(^"HanulMusic")
-	if existing:
-		existing.name = "HanulMusicOld"
-	get_tree().root.add_child(p)
 	var f := Feedback.new()
 	add_child(f)
 	assert_object(Feedback._music).is_same(p)
 	f.queue_free()
-	p.queue_free()
-	if existing:
-		existing.name = "HanulMusic"
+	Feedback._music = old if old != null and is_instance_valid(old) else p
+
+
+## 본 장면이 넘겨받은 뒤 입장 곡 요청(RunMusic.menu → play_music(menu_track, 0.8))은 같은 재생기에서 그대로 이어진다 (처음부터 다시 안 나옴).
+func test_menu_music_continues_after_adoption() -> void:
+	var b := _boot(true)
+	await await_millis(300)
+	var music: AudioStreamPlayer = b.music
+	var old := Feedback._music
+	Feedback._music = null
+	var f := Feedback.new()
+	add_child(f)
+	assert_object(Feedback._music).is_same(music)
+	var before := music.get_playback_position()
+	f.play_music(b.menu_track, 0.8)
+	await await_millis(100)
+	assert_bool(music.playing).is_true()
+	assert_object(music.stream).is_same(b.menu_track)
+	assert_float(music.get_playback_position()).is_greater_equal(before)  # 처음(0)으로 돌아가지 않음
+	f.queue_free()
+	b.queue_free()
 	Feedback._music = old
+
