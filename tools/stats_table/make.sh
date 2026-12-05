@@ -24,8 +24,9 @@ for pair in "$@"; do
     git -C "$COMMON" worktree add -q --detach "$src" "$sha"
   fi
   date="$(git -C "$src" log -1 --format=%cs HEAD)"
-  # 처음 checkout이면 가져오기(import)가 먼저 돈다 (몇 분). 다음부터는 바뀐 것만.
-  [ -d "$src/.godot" ] || "$GODOT" --headless --path "$src" --import >/dev/null 2>&1 || true
+  # 가져오기(import)는 늘 먼저: 처음 checkout이면 몇 분, 다음부터는 바뀐 것만 (가지 끝이 옮겨 가면 새 class_name을
+  # 클래스 목록에 넣어야 한다 — 빼먹으면 'Identifier not declared'로 기술 스크립트가 안 읽혀 표가 빈다, 12-06 test/17).
+  "$GODOT" --headless --path "$src" --import >/dev/null 2>&1 || true
   "$GODOT" --headless --path "$src" --script "$HERE/extract.gd" -- \
     "out=$OUT/parts/$key.json" "label=$key" "ref=$ref" "sha=$sha" "date=$date" 2>&1 | grep -E "stats_table|SCRIPT ERROR|Parse Error" || true
 done
