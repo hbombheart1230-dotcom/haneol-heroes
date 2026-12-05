@@ -76,3 +76,13 @@ func test_death_glyph_sizes_are_warmed_for_sejong_only() -> void:
 			assert_bool(_has(list, d.glyphs, b, maxi(roundi(b / 9.0), 2))).override_failure_message("글자 조각 %d px 빠짐" % b).is_true()
 	assert_int(list.size()).is_less_equal(6)
 	assert_array(DeathFx.warm_texts(load(HERO) as HeroData)).is_empty()
+
+
+## 구역 넘기 글자 가림(경복궁): 가림 글자가 차오르며 닿는 단위 크기마다 테두리 없이. 글자 가림이 아닌 전장은 없음.
+func test_zone_cover_glyph_sizes_are_warmed() -> void:
+	var f := (load("res://data/stages/gyeongbokgung_1433.tres") as StageTheme).zone_hop
+	var list := ZoneHopCover.warm_texts(f)
+	for i in 40:
+		var px := int(f.glyph_px * (0.6 + 0.6 * (i / 39.0)))
+		assert_bool(_has(list, f.glyph_set[0], SteppedText.base_px(px), 0)).override_failure_message("가림 %d px 빠짐" % px).is_true()
+	assert_array(ZoneHopCover.warm_texts((load(STAGE) as StageTheme).zone_hop)).is_empty()  # 한산: 붓 닦기 가림
