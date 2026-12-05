@@ -19,6 +19,12 @@ enum Kind {
 	MARKS,  ## 표시 얹기 (정예·중갑): marks_kind 꼴 공격의 예고 때 marks 표시를 함께 깐다 (예: 돌진 + 화살 비) — 옆 내닫기 피하기에 맞섬.
 	LEAD_SHOT = 12,  ## 앞질러 쏘기 (쏘는 적): 화살 예고 줄을 영웅이 가던 쪽 앞에 긋는다 — 옆걸음만으로 화살 피하기에 맞섬.
 	FAN_SHOT = 13,  ## 부채 화살 (활 대장): 이어 쏘기 마지막 발(홑발이면 그 발)을 여러 발 부채꼴로 — 옆 내닫기·옆걸음으로 빠질 길에 맞섬.
+	DASH_PUNISH = 20,  ## (번호 고정: 다른 가지의 LEAD_SHOT 12·FAN_SHOT 13과 안 겹치게) 내닫기 직후 노리기 (우두머리, 어려움): 영웅 내닫기가 끝나면 쉬는 시간을 punish_wait초로 줄여 곧바로 겨눈다 — 내닫기 재충전 틈 (BossReads).
+	HABIT = 21,  ## 버릇 읽기 (우두머리, 어려움): 영웅이 오래 붙어 있으면 habit_near_attack, 오래 멀리 있으면 habit_far_attack으로 다음 공격을 바꾼다 (BossReads).
+	FEINT_LATE = 22,  ## 반 박자 늦춤 (우두머리, 지옥): feint_kinds 꼴 공격 feint_every번에 한 번, 고리가 다 찬 채 feint_hold초 머문다 (BossHell).
+	FEINT_TURN = 23,  ## 방향 틀기 (우두머리, 지옥): 줄 공격 예고가 turn_at만큼 찼을 때 영웅 쪽으로 한 번, 최대 turn_max_deg도 꺾는다 (BossHell).
+	ESCORT_PIN = 24,  ## 호위 합 (우두머리, 지옥): 부하가 영웅 뒤에서 퇴로를 막으면 쉬는 시간을 pin_wait초로 줄여 바로 친다 (BossHell).
+	LOW_HP_PRESS = 25,  ## 약점 노리기 (우두머리, 지옥): 영웅 체력이 low_hp_frac 아래면 쉬는 틈·버릇 읽기 쿨을 줄여 몰아붙인다 (BossHell).
 }
 
 @export var id: StringName = &""
@@ -30,6 +36,9 @@ enum Kind {
 @export_range(1, 6) var min_level: int = 1
 ## 켜면 지옥(고른 난이도 2)에서만 (똑똑함 단계와 함께 본다; 사다리의 '지옥 전용 성질').
 @export var hell_only: bool = false
+## 고른 난이도(0 보통·1 어려움·2 지옥)가 이 값 이상일 때만 (똑똑함 단계와 함께 본다). 우두머리 '읽는 수'는 1 — 보통 판은 사다리 칸·원정 덤이 올라도 그대로
+## (build/plan/boss_difficulty_tools_12-04.md: 보통은 압박과 박자만, 영웅 읽기는 어려움부터).
+@export_range(0, 2) var min_mode: int = 0
 ## 0보다 크면 보통(0)에서도 이 물결(1부터 셈)부터 켜진다 (보통 후반이 너무 쉬워서, 사용자 결정 2026-11-30: 전장마다 1개). 0 = 보통은 안 켬.
 ## 수치(체력·피해·속도·적 수)는 안 건드리고 움직임만 바뀐다. 어려움·지옥은 min_level대로 전 물결.
 @export_range(0, 6) var normal_from_wave: int = 0
@@ -84,3 +93,39 @@ enum Kind {
 ## 표시 얹기: 깔 표시와 그 표시를 얹을 공격 꼴 (EnemyAttackData.Kind 번호, 4 = 돌진). 이어치기 한 고리 더는 위 jab을 쓴다.
 @export var marks: BossMarkData
 @export var marks_kind: int = 4
+@export_group("우두머리 읽는 수 (BossReads)")
+## 버릇 읽기: 영웅이 habit_near px 안에 habit_near_secs초 넘게 있으면 habit_near_attack (붙는 영웅 밀어내기).
+@export var habit_near: float = 220.0
+@export var habit_near_secs: float = 2.5
+@export var habit_near_attack: EnemyAttackData
+## 영웅이 habit_far px 밖에 habit_far_secs초 넘게 있으면 habit_far_attack (먼 영웅 끌어오기).
+@export var habit_far: float = 380.0
+@export var habit_far_secs: float = 3.0
+@export var habit_far_attack: EnemyAttackData
+## 내닫기 직후 노리기: 내닫기를 시작한 지 이 초 안에 끝났으면 '막 끝남' (내닫기 하나에 한 번만).
+@export var dash_window: float = 0.6
+## 한 번 바꾼 뒤 이 초 동안은 다시 읽지 않는다.
+@export var habit_cooldown: float = 8.0
+@export_group("우두머리 지옥 수 (BossHell)")
+## 반 박자 늦춤: 이 꼴(EnemyAttackData.Kind 번호, 0 내려치기·3 부채·4 돌진·5 끌기·6 찌르기) 공격을 feint_every번에 한 번 feint_hold초 늦게 친다.
+@export var feint_kinds: PackedInt32Array = PackedInt32Array([0])
+@export var feint_every: int = 3
+@export var feint_hold: float = 0.3
+## 방향 틀기: 이 꼴 줄 공격을 turn_every번에 한 번, 예고가 turn_at만큼 찼을 때 영웅 쪽으로 turn_max_deg도까지 꺾는다.
+## 꺾은 뒤 남은 예고가 turn_min_left초 아래면 안 꺾는다 (새 줄이 읽히게). turn_min_deg보다 덜 틀어졌으면 그대로.
+@export var turn_kinds: PackedInt32Array = PackedInt32Array([4])
+@export var turn_every: int = 2
+@export var turn_at: float = 0.35  # 0.9초 돌진이면 꺾인 뒤 0.58초 남음 (0.5는 남은 예고 0.45 경계에 걸려 거의 안 꺾였다)
+@export var turn_max_deg: float = 30.0
+@export var turn_min_deg: float = 8.0
+@export var turn_min_left: float = 0.45
+## 꺾이는 순간 줄이 이만큼(초) 번쩍인다 (붓 예고의 번쩍임 그대로 — 꺾임을 알아보게, 메인 12-05 '가').
+@export var turn_flash: float = 0.12
+## 호위 합: 부하가 영웅에게서 pin_back px 안, 우두머리 반대쪽(pin_cos 이상)에 서 있으면 남은 쉬는 시간을 pin_wait초로.
+@export var pin_back: float = 150.0
+@export var pin_cos: float = 0.5
+@export var pin_wait: float = 0.2
+## 약점 노리기: 영웅 체력 비율이 low_hp_frac 아래면 쉬는 시간 × low_rest_mult, 버릇 읽기 쿨 × low_read_mult.
+@export var low_hp_frac: float = 0.35
+@export var low_rest_mult: float = 0.8
+@export var low_read_mult: float = 0.5
