@@ -41,6 +41,9 @@
 [ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/myeongnyang_1597.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/stages/looks/myeongnyang_flagship.tres" id="look_flag"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/hell_myeong_sync.tres" id="gh_1"]
+[ext_resource type="Resource" path="res://data/enemies/traits/hell_myeong_surround.tres" id="gh_2"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -149,6 +152,7 @@ boss_at = Vector2(-1, -1114)
 
 [resource]
 script = ExtResource("1_theme")
+grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gh_1"), ExtResource("gh_2")])
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"myeongnyang_1597"

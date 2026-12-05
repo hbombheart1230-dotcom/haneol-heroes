@@ -103,12 +103,13 @@ func test_levels_hard_reads_hell_together() -> void:
 func test_stage_traits_point_at_their_own_grunts() -> void:
 	for sid: String in STAGES:
 		var st := load("res://data/stages/%s.tres" % sid) as StageTheme
-		var ids := st.grunt_traits.map(func(t: EnemyTraitData) -> String: return String(t.id))
+		var reads := _reads(st)  # 지옥 '함께 싸우기'(hell_*)는 아래 시험이 따로
+		var ids := reads.map(func(t: EnemyTraitData) -> String: return String(t.id))
 		assert_array(ids).override_failure_message(sid).is_equal([STAGES[sid][0]])
 		var text := FileAccess.get_file_as_string("res://data/stages/%s.tres" % sid)
 		assert_bool(text.contains("res://data/enemies/%s.tres" % STAGES[sid][1])).override_failure_message(sid).is_true()  # 그 전장에 나오는 적
-		assert_int(ReadMoves.for_id(st.grunt_traits, StringName(STAGES[sid][1])).size()).is_equal(1)
-		assert_int(ReadMoves.for_id(st.grunt_traits, &"waegun_heavy").size()).is_equal(0)
+		assert_int(ReadMoves.for_id(reads, StringName(STAGES[sid][1])).size()).is_equal(1)
+		assert_int(ReadMoves.for_id(reads, &"waegun_heavy").size()).is_equal(0)
 	for sid in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:  # 1장은 그대로
 		assert_array((load("res://data/stages/%s.tres" % sid) as StageTheme).grunt_traits).override_failure_message(sid).is_empty()
 
@@ -141,3 +142,39 @@ func test_spawner_hands_stage_traits_to_its_grunts_only() -> void:
 
 func _has(list: Array[EnemyTraitData], id: StringName) -> bool:
 	return list.any(func(t: EnemyTraitData) -> bool: return t.id == id)
+
+
+static func _reads(st: StageTheme) -> Array[EnemyTraitData]:
+	var out: Array[EnemyTraitData] = []
+	for t in st.grunt_traits:
+		if t and not String(t.id).begins_with("hell_"):
+			out.append(t)
+	return out
+
+
+## 지옥 물결 '함께 싸우기' (메인 12-05): 지옥 전용·4물결부터, 그 전장에 나오는 적에게만.
+const HELL := {
+	"myeongnyang_1597": ["hell_myeong_sync", "hell_myeong_surround"],
+	"tsushima_1419": ["hell_tsushima_wall", "hell_tsushima_surround"],
+	"four_garrisons_1443": ["hell_fg_wall", "hell_fg_surround"],
+	"yodong_402": ["hell_yodong_wall", "hell_yodong_sync"],
+}
+
+
+func test_hell_together_traits_are_hell_only_from_wave_4() -> void:
+	for sid: String in HELL:
+		var st := load("res://data/stages/%s.tres" % sid) as StageTheme
+		var text := FileAccess.get_file_as_string("res://data/stages/%s.tres" % sid)
+		var got := []
+		for t: EnemyTraitData in st.grunt_traits:
+			if String(t.id).begins_with("hell_"):
+				got.append(String(t.id))
+				assert_bool(t.hell_only).override_failure_message(String(t.id)).is_true()
+				assert_int(t.min_wave).override_failure_message(String(t.id)).is_equal(4)
+				assert_int(t.normal_from_wave).is_equal(0)
+				for id in t.for_ids:
+					assert_bool(text.contains("res://data/enemies/%s.tres" % id)).override_failure_message("%s %s" % [sid, id]).is_true()
+				assert_int(EnemyData.pick_traits(Array[EnemyTraitData]([t]), 6, 3, 2).size()).is_equal(0)  # 3물결 벽은 그대로
+				assert_int(EnemyData.pick_traits(Array[EnemyTraitData]([t]), 6, 6, 1).size()).is_equal(0)  # 어려움은 안 켬
+				assert_int(EnemyData.pick_traits(Array[EnemyTraitData]([t]), 2, 4, 2).size()).is_equal(1)
+		assert_array(got).override_failure_message(sid).is_equal(HELL[sid])

@@ -89,6 +89,20 @@ func test_hard_and_hell_unchanged_by_late_field() -> void:
 	assert_int(d.active_traits(2, 3).size()).is_equal(1)
 
 
+## min_wave (메인 12-05 지옥 '함께 싸우기'): 이 물결부터만, 지옥 전용과 같이 — 3물결 정예 벽은 그대로.
+func test_min_wave_gates_by_wave_and_keeps_hell_only() -> void:
+	var t := SCATTER.duplicate() as EnemyTraitData
+	t.min_level = 2
+	t.hell_only = true
+	t.min_wave = 4
+	var list: Array[EnemyTraitData] = [t]
+	assert_int(EnemyData.pick_traits(list, 2, 3, 2).size()).is_equal(0)  # 3물결: 아직
+	assert_int(EnemyData.pick_traits(list, 2, 4, 2).size()).is_equal(1)  # 4물결 지옥
+	assert_int(EnemyData.pick_traits(list, 2, 6, 1).size()).is_equal(0)  # 어려움은 지옥 전용이라 안 켬
+	t.min_wave = 0
+	assert_int(EnemyData.pick_traits(list, 2, 1, 2).size()).is_equal(1)  # 0 = 전 물결 (예전 그대로)
+
+
 func test_trait_data_labels_are_korean() -> void:
 	for t in [SCATTER, SHIELD]:
 		assert_bool(t.label != "").is_true()

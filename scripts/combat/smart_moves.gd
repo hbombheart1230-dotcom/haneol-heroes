@@ -28,7 +28,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 				return  # 시작 조건·북 박자는 평소처럼 지킨다
 			for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
 				var o := n as Enemy
-				if o == null or o == e or o.attack == null or o.data == null or not o.data.traits.has(t):
+				if o == null or o == e or o.attack == null or o.data == null or not (o.data.traits.has(t) or o.stage_traits.has(t)):  # 전장 성질(stage_traits)도 짝
 					continue
 				if o.global_position.distance_to(e.global_position) <= t.sync_radius and just_started(o.attack, t.sync_window):
 					if e.attack.begin_windup(e.global_position, p):
