@@ -125,6 +125,7 @@ swarm_radius = 140.0
 swarm_petal_vfx = ExtResource("vs_critter_hit")
 swarm_max_alive = 1
 bite_radius = 50.0
+boss_soft = true
 
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")

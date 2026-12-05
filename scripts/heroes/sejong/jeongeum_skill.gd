@@ -18,6 +18,8 @@ extends SkillDef
 @export var glyph_hit_radius: float = 30.0
 ## 0보다 크면 이 영웅의 글자 고리가 한꺼번에 이만큼까지 (넘으면 오래된 것부터 지움): 4타가 연타 끝마다 나와도 겹쳐 쌓이지 않게.
 @export var max_rings: int = 0
+## 켜면 우두머리·중간 우두머리는 글자에 맞아도 멈칫·경직 없이 피해만 (사용자 2026-12-06 "몰아 패고 경직시키고").
+@export var boss_soft: bool = false
 @export_group("큰 변형 · 두 겹 고리")
 ## 0보다 크면 이 반경으로 바깥 고리가 하나 더 (반대로 돈다).
 @export var outer_radius: float = 0.0
@@ -67,6 +69,7 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 	o.spin_speed = spin
 	o.art = ring_art
 	o.glyph_radius = glyph_hit_radius
+	o.boss_soft = boss_soft
 	o.owner_node = ctx.player
 	o.add_to_group(OrbitGlyphs.GROUP)
 	ctx.add_to_world(o, at)

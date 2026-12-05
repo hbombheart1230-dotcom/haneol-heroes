@@ -72,8 +72,14 @@ func age() -> float:
 	return _age
 
 
+## 켜면 우두머리급은 어떤 물기에도 멈칫하지 않는다 (마지막 큰 물기 포함, 4타가 연타마다 나와 우두머리를 묶지 않게).
+var boss_soft: bool = false
+
+
 ## 이번 물기가 피해만 주는지 (적이 멈칫하지 않음, flinch).
 func soft_bite(t: Enemy) -> bool:
+	if boss_soft and CritterSwat.is_boss_tier(t):
+		return true
 	if flinch == 0 or is_last_bite():
 		return false
 	if flinch == 1:
