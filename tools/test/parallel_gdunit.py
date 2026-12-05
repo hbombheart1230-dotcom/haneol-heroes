@@ -18,7 +18,7 @@
 - 요약: 조각별 걸린 시간, 전체 시험·실패 수, 스위트별 시간 상위, 실패 목록, 결정적 시뮬 줄([boss-sim] 등) 수.
   --update-times를 주면 시간표를 이번 값으로 고친다 (실패가 없고 전체일 때).
 - 실패로 친다 (Codex e1fc19a7): 고른 스위트가 없음·조각 수 1 미만, --import 실패, 조각이 --shard-timeout-minutes를 넘김
-  (그 조각의 Godot 나무를 끝내고 "시간 넘김"), 조각의 시험 수가 0.
+  (그 조각의 Godot 나무를 끝내고 "시간 넘김"), 조각의 시험 수가 0, 부탁한 스위트가 결과에 없음.
 """
 import argparse, collections, json, os, re, signal, subprocess, sys, time
 
@@ -90,6 +90,11 @@ def parse(log):
     for m in SIM_LINE.finditer(txt):
         lines.append(m.group(0).strip())
     return n, suite, failed, lines
+
+
+def missing_suites(requested, found):
+    """부탁했는데 결과 줄이 하나도 없는 스위트 (로드·구문 실패로 gdUnit이 빼면 나머지만으로 '통과'가 됐다)."""
+    return ["%s 결과 없음 (로드 실패로 빠짐? 로그에서 이 이름을 볼 것)" % s for s in requested if s not in found]
 
 
 def run_all(a, bins, lock):
@@ -188,6 +193,8 @@ def main():
             failed.append("조각 %d 시간 넘김" % s["i"])
         elif n == 0:
             failed.append("조각 %d 시험 0개 (Godot가 시험 전에 멈춤?)" % s["i"])
+        else:
+            failed += missing_suites(bins[s["i"]][1], st)
         sim_lines += ln
         for k, v in st.items():
             suite_t[k] += v
