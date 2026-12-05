@@ -70,3 +70,31 @@ func test_sundial_fx_runs_and_ends() -> void:
 			n._process(1.0 / 60.0)
 	await await_idle_frame()
 	assert_bool(is_instance_valid(n)).is_false()
+
+
+## 실제 길: SundialFx.start가 SweepRun 눈금에 글자를 엮어, 눈금마다 한 글자 (0번은 생성자에서 이미 지남), 원래 눈금 콜백도 그대로.
+func test_sundial_glyphs_follow_sweep_ticks() -> void:
+	var s := (load(SJ) as HeroData).kit.counter as SundialSkill
+	var player: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	var fx: FxLayer = auto_free(FxLayer.new())
+	add_child(fx)
+	var ctx := SkillContext.new()
+	ctx.player = player
+	ctx.fx = fx
+	ctx.world = self
+	var ticks := s.vfx_impact.tick_count
+	var seen := [0]
+	var run := SweepRun.new(func(_en: Enemy) -> bool: return false, Vector2.ZERO, [] as Array[Enemy], 0.0, 1.0, 0.42, ticks,
+		func(_i: int) -> void: seen[0] += 1, Callable())
+	var n := SundialFx.start(ctx, s, Vector2.ZERO, [] as Array[Enemy], run)
+	assert_object(n).is_not_null()
+	run.tick(1.0)
+	assert_int(fx.record_count()).is_equal(ticks)  # 눈금마다 글자 하나
+	assert_int(seen[0]).is_equal(ticks)  # 원래 눈금 콜백(번쩍임)도 모두 불림
+	assert_bool(s.zodiac.unicode_at(0) >= 0xAC00 and s.zodiac.unicode_at(0) <= 0xD7A3).is_true()  # 한글 (붓 글꼴에 있는 글자)
+	if is_instance_valid(n):
+		n.free()
