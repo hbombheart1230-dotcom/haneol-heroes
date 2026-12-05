@@ -10,6 +10,7 @@ static func stage(m, st: StageTheme) -> void:
 		return
 	if m.run_config:
 		m.run_config.stage = st
+	RangedTelegraphData.floor_shadow_mult = st.ranged_shadow_mult  # 밝은 바닥은 조준선 그림자 진하게
 	BossDraw.new_seed(m)  # 우두머리 무작위 기술: 판마다 새로 뽑고 그 판엔 고정
 	if m.player:  # 걸을 수 있는 곳 (배 갑판 안·지붕 밖 등, WalkArea)
 		m.player.walk_area = st.walk_area

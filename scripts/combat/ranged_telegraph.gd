@@ -46,7 +46,8 @@ static func _paint_one(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool
 		w = d.tense_width
 	w *= wm
 	var end := dir * len
-	var shadow := Color(Ink.INK, d.shadow_alpha * sm)
+	var fm := RangedTelegraphData.floor_shadow_mult  # 밝은 바닥(초충도)은 먹 그림자를 진하게 (라)
+	var shadow := Color(Ink.INK, minf(d.shadow_alpha * sm * fm, 1.0))
 	var seal := TelegraphStyleData.default().seal()  # 그림새에 따라 쨍한/탁한 인주 (근접 예고와 한 식구)
 	var main := Color(seal.lightened(0.45), 1.0) if flash else Color(seal, lerpf(d.alpha_from, d.alpha_to, k) * am)
 	var seed := float(e.get_instance_id() % 997)  # 사수마다 끊김 자리가 다르게, 프레임마다는 같게
@@ -54,7 +55,9 @@ static func _paint_one(e: Enemy, b: InkBatch, at: Vector2, k: float, flash: bool
 	if d.style == 2:  # 실제 맞는 폭: 과녁 쪽 끝 가까이에만 옅게 (끝이 가늘어지는 획 모양 그대로)
 		_line(b, d, seed, gaps, at + dir * full * (1.0 - d.hit_tail), at + dir * full, a.data.projectile_radius * 2.0,
 			Color(seal, d.hit_alpha * k * am))
-	_line(b, d, seed, gaps, at + dir * 4.0, at + end + dir * 4.0, w + d.shadow_extra * sm, shadow)
+	if d.band_alpha > 0.0:  # 실제 맞는 폭 띠 (가는 선 옆도 맞는다 — 같은 묶음이라 그리기 호출 그대로)
+		_line(b, d, seed, 0.0, at, at + end, (a.data.projectile_radius + d.band_hero_radius) * 2.0, Color(seal, d.band_alpha * k * am))
+	_line(b, d, seed, gaps, at + dir * 4.0, at + end + dir * 4.0, w + d.shadow_extra * sm * fm, shadow)
 	_line(b, d, seed, gaps, at, at + end, w, main)
 	_line(b, d, seed, 0.0, at, at + end, d.core_width * wm, Color(Ink.PAPER, d.core_alpha * am * (1.5 if flash else 1.0)))
 
