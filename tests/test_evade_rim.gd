@@ -72,3 +72,18 @@ func test_tutorial_counter_says_one_second_invulnerable() -> void:
 		if s.event == &"skill_dash":
 			assert_str(String(s.hero_hints.get("yi_sun_sin", ""))).contains("뒤로 빠지기")
 	assert_bool(found).is_true()
+
+
+## 세종만 늘 켜진 얇은 금빛 테두리 (붉은 곤룡포 ↔ 붉은 적 예고, 사용자 2026-12-05 '가'): 회피 금테보다 얇고 옅다, 다른 영웅은 없음.
+func test_idle_rim_only_sejong_and_thinner_than_evade() -> void:
+	var sejong := load("res://data/heroes/sejong.tres") as HeroData
+	assert_float(sejong.idle_rim_color.a).is_greater(0.0)
+	var evade := load(EvadeRimData.PATH) as EvadeRimData
+	assert_float(sejong.idle_rim_px).is_less(evade.width_px)
+	assert_float(sejong.idle_rim_color.a).is_less(evade.color.a)
+	assert_bool(sejong.idle_rim_color.r > sejong.idle_rim_color.b + 0.3).is_true()  # 금빛 (붉은 인주 아님: 초록이 높다)
+	assert_float(sejong.idle_rim_color.g).is_greater(0.7)
+	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:
+		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).idle_rim_color.a).override_failure_message(id).is_equal(0.0)
+	var p := _player()
+	assert_float(_rim(p).idle_color().a).is_equal(0.0)  # 순신: 없음
