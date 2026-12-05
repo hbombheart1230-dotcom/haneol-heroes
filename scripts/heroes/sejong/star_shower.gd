@@ -31,6 +31,25 @@ func add_core(at: Vector2) -> void:
 	_queue(at, skill.fall_delay + skill.core_delay, true, 0)
 
 
+## '거의' 마디의 작은 큰 별 (그림·소리만, 피해 없음): 마지막 별 위로 scale 크기로 떨어져 별빛과 첫 큰 별 소리.
+func add_core_visual(at: Vector2, scale: float) -> void:
+	if ctx.fx == null or skill.rain_art == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return
+	var d := skill.fall_delay + skill.core_delay
+	var cs := skill.rain_size() * skill.core_fall_scale * scale
+	var head := at - Vector2(0, cs * skill.rain_head_k)
+	ctx.fx.add_fall(skill.rain_art, head - Vector2(0, skill.rain_height * skill.core_fall_scale * scale), head, d, cs, 90.0, skill.rain_color)
+	var v := skill.shower_vfx
+	var lv := skill.vfx_level
+	var r := skill.splash_radius * skill.core_radius_mult * scale
+	var sfx := skill.core_sfx[0] if not skill.core_sfx.is_empty() else &""
+	_tail_timers.append(TickDelay.after(ctx.player.get_parent(), d, func() -> void:
+		if v:
+			Feedback.vfx_burst(v, at, Vector2.DOWN, lv, r)
+		if sfx != &"" and Feedback.instance:
+			Feedback.instance.play(sfx, 0.0, 1.2)))
+
+
 func _queue(at: Vector2, delay: float, core: bool, i: int) -> void:
 	var scale := skill.core_fall_scale if core else 1.0
 	var rec := {}
