@@ -3,6 +3,7 @@
 ; 0.5 대마도 정벌 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래가 오면 바꾼다. 구역 3 나뭇잎 그림자와 예고 장판 대비는 아직.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 1 (DifficultyCurve tier).
 ; 바닥 색 입힘(look) 없음 (2026-12-04): 땅 전장이라 한산의 바다 색을 빌리지 않는다.
+; 구역 1 소품 (2026-12-07 그림 점검): 한산 배 소품(조선 깃발·대포·돛대) → 명량 바닷가 소품 (왜구 포구, 크기·밀도도 명량 그대로). 데이터만.
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/tsushima_archer_line.tres" id="f_gunner_line"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
@@ -13,21 +14,11 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_3.tres" id="hz_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_gyeongbok/verse.ogg" id="2_music"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/banner_blue.png" id="p_banner_blue"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner_dragon"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/banner_phoenix.png" id="p_banner_phoenix"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/brazier.png" id="p_brazier"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/cannon.png" id="p_cannon"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/cannonballs.png" id="p_cannonballs"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/crates_arrows.png" id="p_crates_arrows"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/deck_arrows.png" id="p_deck_arrows"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/deck_hatch.png" id="p_deck_hatch"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/mast_sail.png" id="p_mast_sail"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/oar.png" id="p_oar"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/oar_broken.png" id="p_oar_broken"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/planks.png" id="p_planks"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/rope.png" id="p_rope"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/shields.png" id="p_shields"]
+[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/rope_coil.png" id="q_rope_coil"]
+[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/jar.png" id="q_jar"]
+[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/crate.png" id="q_crate"]
+[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/oar.png" id="q_oar"]
+[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/oar_broken.png" id="q_oar_broken"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="e_waegun_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_archer.tres" id="e_wako_archer"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_waegun_heavy"]
@@ -189,14 +180,16 @@ rock_per_mpx = 0.0
 rock_color = Color(0.3, 0.26, 0.22, 0.5)
 clear_radius = 260.0
 seed = 6559
-prop_textures = Array[Texture2D]([ExtResource("p_banner_blue"), ExtResource("p_banner_dragon"), ExtResource("p_banner_phoenix"), ExtResource("p_brazier"), ExtResource("p_cannon"), ExtResource("p_cannonballs"), ExtResource("p_crates_arrows"), ExtResource("p_deck_arrows"), ExtResource("p_deck_hatch"), ExtResource("p_mast_sail"), ExtResource("p_oar"), ExtResource("p_oar_broken"), ExtResource("p_planks"), ExtResource("p_rope"), ExtResource("p_shields")])
-picture_props_per_mpx = 2.0
+prop_textures = Array[Texture2D]([ExtResource("q_rope_coil"), ExtResource("q_jar"), ExtResource("q_crate"), ExtResource("q_oar"), ExtResource("q_oar_broken")])
+prop_scale_min = 0.45
+prop_scale_max = 0.65
+picture_props_per_mpx = 1.4
 background_path = "res://assets/backgrounds/tsushima_cove.png"
 background_rect = Rect2(-1130, -1841, 2258, 3386)
-prop_inset = 260.0
+prop_inset = 300.0
 walk_area = PackedVector2Array(-27, -1753, 193, -1753, 325, -1400, 458, -1180, 590, -1003, 634, -739, 700, -430, 612, -77, 590, 253, 612, 584, 634, 804, 458, 959, 237, 1091, -160, 1179, -468, 1113, -579, 915, -557, 694, -513, 430, -468, 143, -557, -122, -689, -298, -557, -518, -402, -739, -402, -1003, -336, -1180, -204, -1400, -72, -1576)
 map_blockers = PackedVector3Array()
 occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
-solid_props = PackedStringArray("brazier", "cannon", "mast_sail", "crates_arrows", "shields")
+solid_props = PackedStringArray("jar", "crate")
 step_fx = ExtResource("step_fx")
