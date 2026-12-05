@@ -22,7 +22,8 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 	return out
 
 
-## stage에서 닿는 우두머리(is_boss)들 (전장 자료를 따라 내려간다: 우두머리·중간 우두머리·물결 표 어디든).
+## stage에서 닿는, 우두머리 띠가 뜨는 적들: 우두머리(is_boss)와 boss_feel이 있는 중간 우두머리·정예 무리
+## (BossBanner가 elite_spawned로도 띄운다). 전장 자료를 따라 내려간다: 우두머리·물결 표·정예 무리 어디든.
 static func bosses(stage: StageTheme) -> Array[EnemyData]:
 	var out: Array[EnemyData] = []
 	if stage == null:
@@ -43,7 +44,7 @@ static func bosses(stage: StageTheme) -> Array[EnemyData]:
 		if seen.has(id):
 			continue
 		seen[id] = true
-		if v is EnemyData and (v as EnemyData).is_boss:
+		if v is EnemyData and ((v as EnemyData).is_boss or (v as EnemyData).boss_feel != null):
 			out.append(v as EnemyData)
 		for p in (v as Object).get_property_list():
 			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY or p["type"] == TYPE_DICTIONARY):

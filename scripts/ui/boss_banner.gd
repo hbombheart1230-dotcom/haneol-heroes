@@ -14,8 +14,11 @@ extends Control
 @export var vignette_alpha: float = 0.8
 @export var vignette_color: Color = Color(0.28, 0.02, 0.02)
 @export var world_tint: Color = Color(0.74, 0.56, 0.56)
-@export var subtitle: String = "적장 출현"
-@export var name_px: int = 78
+## 기본 부제·이름 크기 (예열이 장면 없이 읽는다: 내보낸 앱엔 스크립트 기본값 읽기가 없다).
+const SUBTITLE := "적장 출현"
+const NAME_PX := 78
+@export var subtitle: String = SUBTITLE
+@export var name_px: int = NAME_PX
 
 var boss: Enemy
 var mood: float = 0.0
@@ -196,9 +199,8 @@ func _draw_banner(vp: Vector2) -> void:
 ## 한 줄(name_px)·무리(group_name_px) 크기로 — 폭에 맞춰 줄어드는 크기(fit_px)까지 _draw_banner와 같게. view_w 0이면 줄임 없음.
 static func warm_texts(bosses: Array[EnemyData], view_w: float) -> Array:
 	var d := WaveBannerData.default()
-	var me := load("res://scripts/ui/boss_banner.gd") as Script
-	var px := int(me.get_property_default_value("name_px"))
-	var subs := PackedStringArray([str(me.get_property_default_value("subtitle")), BossFeelData.new().finale_subtitle])
+	var px := NAME_PX
+	var subs := PackedStringArray([SUBTITLE, BossFeelData.new().finale_subtitle])
 	var names := PackedStringArray()
 	for b in bosses:
 		if b.display_name != "" and not names.has(b.display_name):
