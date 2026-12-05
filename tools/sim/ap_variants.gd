@@ -16,6 +16,10 @@ static func list() -> PackedStringArray:
 
 
 static func apply(hero_path: String, st: StageTheme, v: String) -> void:
+	if v.begins_with("team_"):  # 지옥 정예·중간 합 (MidTeam): team_on = 그대로, team_off = 끔 — 영웅·전장은 안 건드림
+		MidTeam.enabled = v == "team_on"
+		print("[vs-variant] mid_team %s" % v)
+		return
 	if v == "":
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
