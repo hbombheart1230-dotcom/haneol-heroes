@@ -13,6 +13,8 @@ extends Resource
 ## 보통(고른 난이도 0) 쿨타임 × (음수면 cooldown_mult 그대로). 보통 긴장감은 '압박과 박자'로만 (build/plan/boss_difficulty_tools_12-04.md).
 @export var cooldown_mult_normal: float = -1.0
 @export var gap_min: float = 1.2
+## 보통 쿨타임 바닥 (음수면 gap_min 그대로). 보통은 이어치기 없이 '박자'로만 긴장 (메인 12-05).
+@export var gap_min_normal: float = -1.0
 @export var recovery_mult: float = 1.0
 @export var end_recovery_min: float = 0.9
 ## 예고 × . 짧아져도 windup_min초 밑으로는 줄이지 않는다 (우두머리 예고는 이미 0.8초 바닥 — 읽히는 길이).

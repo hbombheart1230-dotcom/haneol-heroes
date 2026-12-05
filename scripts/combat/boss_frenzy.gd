@@ -84,26 +84,27 @@ static func phase_swapped(e: Enemy) -> void:
 
 
 ## 공격 목록 사본: 쿨타임·회복·예고를 줄이고 (예고는 windup_min까지), chain_once면 근접 공격에 같은 공격 한 번 더.
-## mode = 고른 난이도 (Enemy.difficulty_mode): 이어치기는 chain_min_mode 이상만, 보통 쿨타임은 cooldown_mult_normal.
+## mode = 고른 난이도 (Enemy.difficulty_mode): 이어치기는 chain_min_mode 이상만, 보통 쿨타임은 cooldown_mult_normal·바닥 gap_min_normal.
 static func tune(list: Array, d: BossFrenzyData, mode: int = 2) -> Array:
 	var out: Array = []
 	var cd := d.cooldown_mult_normal if mode <= 0 and d.cooldown_mult_normal >= 0.0 else d.cooldown_mult
+	var gap := d.gap_min_normal if mode <= 0 and d.gap_min_normal >= 0.0 else d.gap_min
 	for p in list:
-		out.append(_tuned(p as EnemyAttackData, d, d.chain_once and mode >= d.chain_min_mode, cd))
+		out.append(_tuned(p as EnemyAttackData, d, d.chain_once and mode >= d.chain_min_mode, cd, gap))
 	return out
 
 
-static func _tuned(src: EnemyAttackData, d: BossFrenzyData, chain: bool, cd_mult: float = -1.0) -> EnemyAttackData:
+static func _tuned(src: EnemyAttackData, d: BossFrenzyData, chain: bool, cd_mult: float = -1.0, gap: float = -1.0) -> EnemyAttackData:
 	if src == null:
 		return null
 	var a := src.duplicate() as EnemyAttackData
-	a.cooldown = _floor(src.cooldown, d.cooldown_mult if cd_mult < 0.0 else cd_mult, d.gap_min)
+	a.cooldown = _floor(src.cooldown, d.cooldown_mult if cd_mult < 0.0 else cd_mult, d.gap_min if gap < 0.0 else gap)
 	a.windup = _floor(src.windup, d.windup_mult, d.windup_min)
 	if a.follow_up:
-		a.follow_up = _tuned(a.follow_up, d, false, cd_mult)
+		a.follow_up = _tuned(a.follow_up, d, false, cd_mult, gap)
 		a.recovery *= d.recovery_mult  # 조합 가운데 (끝 틈은 마지막 공격이 지킨다)
 	elif chain and _chains(src):
-		a.follow_up = _tuned(src, d, false, cd_mult)  # 같은 공격 한 번 더 (다시 겨눔)
+		a.follow_up = _tuned(src, d, false, cd_mult, gap)  # 같은 공격 한 번 더 (다시 겨눔)
 		a.follow_gap = d.chain_gap
 		a.chain_repeat = true
 		a.recovery *= d.recovery_mult
