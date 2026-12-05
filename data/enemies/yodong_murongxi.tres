@@ -65,6 +65,25 @@ bypass_cap = true
 strike_sfx = &"e_heavy"
 level_up = SubResource("M_chop_read_level")
 
+[sub_resource type="Resource" id="M_spin_read_follow"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+trigger_range = 210.0
+windup = 0.8
+radius = 210.0
+angle_degrees = 360.0
+damage = 20
+cooldown = 2.0
+recovery = 1.4
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="M_spin_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("M_spin_read_follow"), SubResource("M_spin_read_follow")])
+follow_by_level_gap = 0.4
+
 [sub_resource type="Resource" id="M_spin"]
 script = ExtResource("2_attack")
 kind = 3
@@ -78,6 +97,7 @@ cooldown = 2.0
 recovery = 1.4
 bypass_cap = true
 strike_sfx = &"e_swing"
+level_up = SubResource("M_spin_read_level")
 
 [sub_resource type="Resource" id="M_charge"]
 script = ExtResource("2_attack")
