@@ -44,6 +44,8 @@
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/sejong.tres" id="select_aura"]
 [ext_resource type="Resource" path="res://data/vfx/sejong_splash.tres" id="vfx_splash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/sundial_hand.png" id="t_sundial_hand"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_edge.png" id="t_ink_edge"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 melee_interval = 0.7
@@ -206,6 +208,13 @@ growth = true
 icon = ExtResource("i_sundial")
 id = &"sundial"
 display_name = "해시계 멈춤"
+zodiac = "子丑寅卯辰巳午未申酉戌亥"
+zodiac_size = 40
+mark_art = ExtResource("t_sundial_hand")
+mark_time = 2.0
+edge_art = ExtResource("t_ink_edge")
+edge_time = 1.0
+release_sfx = &"mat_glyph"
 cooldown = 0.0
 color = Color(0.82, 0.6, 0.2, 1)
 fx_color = Color(1, 0.8, 0.4, 1)
