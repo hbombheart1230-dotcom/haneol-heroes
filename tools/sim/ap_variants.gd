@@ -43,40 +43,43 @@ static func _stage(st: StageTheme, v: String) -> void:
 
 
 static func _hero(h: HeroData, hero_path: String, v: String) -> void:
+	# 이름으로 읽고 쓴다 (hard_hit·heavy_pool_time은 손맛 v3 가지에만 있음 — 없는 빌드에서도 컴파일되게).
+	var a: Resource = h.attack
+	var ch: Resource = h.kit.charge if h.kit else null
 	if not _hero_base.has(hero_path):
-		_hero_base[hero_path] = {"interval": h.attack.melee_interval, "hard": h.hard_hit, "launch": h.attack.heavy_launch_px,
-			"pool": h.attack.heavy_pool_time, "gaps": h.attack.step_gap_mults.duplicate(),
-			"delay": h.kit.charge.get("delay") if h.kit and h.kit.charge else null}
+		_hero_base[hero_path] = {"interval": a.get("melee_interval"), "hard": h.get("hard_hit"), "launch": a.get("heavy_launch_px"),
+			"pool": a.get("heavy_pool_time"), "gaps": a.get("step_gap_mults"), "delay": ch.get("delay") if ch else null}
 	var b: Dictionary = _hero_base[hero_path]
-	h.attack.melee_interval = b["interval"]
-	h.hard_hit = b["hard"]
-	h.attack.heavy_launch_px = b["launch"]
-	h.attack.heavy_pool_time = b["pool"]
-	h.attack.step_gap_mults = b["gaps"].duplicate()
-	if b["delay"] != null:
-		h.kit.charge.set("delay", b["delay"])
+	for k in [["melee_interval", "interval"], ["heavy_launch_px", "launch"], ["heavy_pool_time", "pool"], ["step_gap_mults", "gaps"]]:
+		if b[k[1]] != null:
+			a.set(k[0], b[k[1]].duplicate() if b[k[1]] is PackedFloat32Array else b[k[1]])
+	if "hard_hit" in h:
+		h.set("hard_hit", b["hard"])
+	if ch and b["delay"] != null:
+		ch.set("delay", b["delay"])
 	if v not in ["off", "rhythm", "heavy", "midstop"]:
 		return
 	if h.id == &"shin_saimdang":
 		if v == "off":  # v3 전 (af133082): 3타 날림 110, 먹 웅덩이 없음, 1타 앞 0.909, 화폭 박자 = 스크립트 기본값
-			h.attack.heavy_launch_px = 110.0
-			h.attack.heavy_pool_time = 0.0
-			var g := h.attack.step_gap_mults.duplicate()
+			a.set("heavy_launch_px", 110.0)
+			a.set("heavy_pool_time", 0.0)
+			var g: PackedFloat32Array = (a.get("step_gap_mults") as PackedFloat32Array).duplicate()
 			g[0] = 0.909
-			h.attack.step_gap_mults = g
-			h.kit.charge.set("delay", h.kit.charge.get_script().get_property_default_value("delay"))
+			a.set("step_gap_mults", g)
+			if ch:
+				ch.set("delay", ch.get_script().get_property_default_value("delay"))
 		return
-	var hh: HardHitData = b["hard"]
+	var hh: Resource = b["hard"]
 	if v == "off" or v == "rhythm":
-		h.attack.melee_interval = 0.76  # v3 전 값 (ee925234: 0.76→0.70)
+		a.set("melee_interval", 0.76)  # v3 전 값 (ee925234: 0.76→0.70)
 	if v == "off":
-		h.hard_hit = null
+		h.set("hard_hit", null)
 	elif hh and v == "heavy":
-		var c := hh.duplicate() as HardHitData
-		c.stop = 0.0
-		c.push_px = 0.0
-		h.hard_hit = c
+		var c: Resource = hh.duplicate()
+		c.set("stop", 0.0)
+		c.set("push_px", 0.0)
+		h.set("hard_hit", c)
 	elif hh and v == "midstop":
-		var c2 := hh.duplicate() as HardHitData
-		c2.mid_freeze_scale = -1.0
-		h.hard_hit = c2
+		var c2: Resource = hh.duplicate()
+		c2.set("mid_freeze_scale", -1.0)
+		h.set("hard_hit", c2)
