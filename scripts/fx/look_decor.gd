@@ -13,10 +13,17 @@ static var _nf := PackedFloat32Array()
 ## 조각 꾸밈 모음: 겹(번짐·꼬리·금선·첫 금빛)마다 한 그림 묶음의 조각을 다 모았다가 flush에서 한 번에 그린다
 ## (조각마다 따로 그리면 조각 수 × 겹 수만큼 그리기 호출이 늘었다: 4단계 사임당 +13).
 const LAYERS := 4
-static var _bp: Array = [PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
-static var _bc: Array = [PackedColorArray(), PackedColorArray(), PackedColorArray(), PackedColorArray()]
-static var _bu: Array = [PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()]
-static var _bi: Array = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+
+
+## 겹 하나의 모음 (객체라 제자리에서 늘고 비운다: 값 복사 없이).
+class Layer:
+	var p := PackedVector2Array()
+	var c := PackedColorArray()
+	var u := PackedVector2Array()
+	var i := PackedInt32Array()
+
+
+static var _layers: Array[Layer] = [Layer.new(), Layer.new(), Layer.new(), Layer.new()]
 static var _fp := PackedVector2Array()
 static var _fc := PackedColorArray()
 static var _fu := PackedVector2Array()
@@ -93,21 +100,14 @@ static func piece(d: SkillVfxData, fan: PackedInt32Array, pts: PackedVector2Arra
 
 static func _add(layer: int, fan: PackedInt32Array, pts: PackedVector2Array, cols: PackedColorArray, uvs: PackedVector2Array,
 		center: Vector2, scale: float, off: Vector2, col: Color) -> void:
-	var bp: PackedVector2Array = _bp[layer]
-	var bc: PackedColorArray = _bc[layer]
-	var bu: PackedVector2Array = _bu[layer]
-	var bi: PackedInt32Array = _bi[layer]
-	var base := bp.size()
+	var l := _layers[layer]
+	var base := l.p.size()
 	for j in pts.size():
-		bp.append(center + (pts[j] - center) * scale + off)
-		bc.append(Color(col.r, col.g, col.b, col.a * cols[j].a))
-		bu.append(uvs[j])
+		l.p.append(center + (pts[j] - center) * scale + off)
+		l.c.append(Color(col.r, col.g, col.b, col.a * cols[j].a))
+		l.u.append(uvs[j])
 	for k in fan:
-		bi.append(base + k)
-	_bp[layer] = bp
-	_bc[layer] = bc
-	_bu[layer] = bu
-	_bi[layer] = bi
+		l.i.append(base + k)
 
 
 ## 모은 조각 꾸밈을 item(VfxPieces.decor, 조각 뒤)에 한 번에 (번짐 → 꼬리 → 금선 → 첫 금빛 순서). 반환: 그린 삼각형 수.
@@ -116,21 +116,21 @@ static func flush(item: RID, tex: Texture2D) -> int:
 	_fc.resize(0)
 	_fu.resize(0)
 	_fi.resize(0)
-	for layer in LAYERS:
+	for l in _layers:
 		var base := _fp.size()
-		_fp.append_array(_bp[layer])
-		_fc.append_array(_bc[layer])
-		_fu.append_array(_bu[layer])
-		for k in (_bi[layer] as PackedInt32Array):
+		_fp.append_array(l.p)
+		_fc.append_array(l.c)
+		_fu.append_array(l.u)
+		for k in l.i:
 			_fi.append(base + k)
-		_bp[layer] = PackedVector2Array()  # 묶음 배열은 값 복사라 새로 비운 것을 넣는다
-		_bc[layer] = PackedColorArray()
-		_bu[layer] = PackedVector2Array()
-		_bi[layer] = PackedInt32Array()
+		l.p.resize(0)
+		l.c.resize(0)
+		l.u.resize(0)
+		l.i.resize(0)
 	if _fi.is_empty() or tex == null:
 		return 0
 	RenderingServer.canvas_item_add_triangle_array(item, _fi, _fp, _fc, _fu, _ni, _nf, tex.get_rid())
-	return _fi.size() / 3
+	return int(_fi.size() / 3.0)
 
 
 ## 번개 줄기 (SkillContext.impact·bolt → FxLayer.add_bolt): 단계마다 [줄기 색, 먹 그림자 색, 그림자 굵기 배율].

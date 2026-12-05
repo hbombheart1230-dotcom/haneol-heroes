@@ -58,7 +58,8 @@ func _run() -> void:
 			decals.burst(v1, p1, Vector2.RIGHT, row * 6)
 			parts.burst(v1, p1, Vector2.RIGHT, row * 6)
 			if v1.has_bolt():
-				fx.add_bolt(p1 + Vector2(0, -300), p1, v1.bolt_width, 1.0, v1.bolt_color, v1.bolt_segments, v1.bolt_jitter)
+				var bs1 := LookDecor.bolt_style(v1)  # 기술 모습 성장 단계 색·먹 그림자 (게임과 같게)
+				fx.add_bolt(p1 + Vector2(0, -300), p1, v1.bolt_width, 1.0, bs1[0], v1.bolt_segments, v1.bolt_jitter, 1.0, bs1[1], bs1[2])
 		skills = []
 	for i in skills.size():
 		var d: SkillDef = skills[i]
@@ -73,7 +74,8 @@ func _run() -> void:
 			decals.burst(v, pos, Vector2.RIGHT, level)
 			parts.burst(v, pos, Vector2.RIGHT, level)
 			if v.has_bolt():
-				fx.add_bolt(pos + Vector2(0, -300), pos, v.bolt_width, 1.0, v.bolt_color, v.bolt_segments, v.bolt_jitter)
+				var bs := LookDecor.bolt_style(v)  # 기술 모습 성장 단계 색·먹 그림자 (게임과 같게)
+				fx.add_bolt(pos + Vector2(0, -300), pos, v.bolt_width, 1.0, bs[0], v.bolt_segments, v.bolt_jitter, 1.0, bs[1], bs[2])
 	var t := float(args[4]) if args.size() > 4 else 0.12
 	decals.step(t)
 	decals.ink_shadow.step(t)
@@ -97,6 +99,7 @@ func _run() -> void:
 			decals.step(dt)
 			decals.ink_shadow.step(dt)
 			parts.step(dt)
+			fx._process(dt)  # 번개 줄기도 같은 시각으로
 			for q in [decals, decals.ink_shadow, decals._glow, parts, fx]:
 				(q as CanvasItem).queue_redraw()
 			await process_frame
@@ -104,7 +107,5 @@ func _run() -> void:
 			root.get_texture().get_image().save_png("%s/f_%03d.png" % [dir, k])
 			lines.append("%d" % roundi((t + dt * (k + 1)) * 1000.0))
 		var f := FileAccess.open(dir + "/times.txt", FileAccess.WRITE)
-		f.store_string("
-".join(lines) + "
-")
+		f.store_string("\n".join(lines) + "\n")
 	quit()
