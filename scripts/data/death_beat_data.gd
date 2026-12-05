@@ -36,8 +36,8 @@ static var _cached: DeathBeatData
 ## 맞음 가장자리 깊이 (화면 짧은 쪽 비율): 먹빛·금빛.
 @export var hurt_dark_depth: float = 0.28
 @export var hurt_gold_depth: float = 0.16
-## 낮은 체력 금빛 띠를 안쪽으로 들이는 폭 (화면 짧은 쪽 비율).
-@export var low_gold_inset: float = 0.05
+## 낮은 체력 금빛 띠가 가장 짙은 깊이 (화면 짧은 쪽 비율, 가장자리 깊이 edge_depth 안). 곧은 경계 없이 양쪽으로 옅어진다.
+@export var low_gold_inset: float = 0.1
 
 @export_group("쓰러지는 순간")
 ## 느린 시간 길이(실제 초)와 배율. 0이면 예전처럼 바로 결과창.
