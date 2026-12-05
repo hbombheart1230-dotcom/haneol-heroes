@@ -3,7 +3,10 @@ extends SceneTree
 ## 튕겨낸 붓 획이 쏜 적에게 되날아가는 장면을 f_000.png + times.txt로 (frames_to_gif). 찍는 동안 그리기 호출 평균·최대를 "DEFLECT draws"로.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/deflect_gif.gd -- <출력 폴더> <무대 id> <영웅 id> <적 .tres> [시간 배율=0.5]
 
-const CROP := Rect2i(60, 260, 600, 700)
+const CROP := Rect2i(0, 220, 720, 840)
+## 시작 간판이 사라질 때까지 기다리는 물리 틱, 쏘는 적과의 거리(px).
+const SETTLE := 300
+const GAP := 300.0
 var main: Node
 
 
@@ -35,8 +38,11 @@ func _run() -> void:
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	for i in SETTLE:  # 판 시작 간판이 사라지게
+		await physics_frame
+		_clear(null)
 	var d := load(a[3]) as EnemyData
-	var e := sp.spawn_at(d, player.global_position + Vector2(0, -380), Callable(), true)
+	var e := sp.spawn_at(d, player.global_position + Vector2(0, -GAP), Callable(), true)
 	var arrows: Array = []
 	e.get_parent().child_entered_tree.connect(func(n: Node) -> void:
 		if n is EnemyArrow:
@@ -50,13 +56,14 @@ func _run() -> void:
 	for f in 1500:
 		await physics_frame
 		if e and is_instance_valid(e):
-			e.global_position = player.global_position + Vector2(0, -380)
+			e.global_position = player.global_position + Vector2(0, -GAP)
+		_clear(e)  # 물결 적은 치워 튕겨내기만 보이게
 		if not dashed:
 			for ar in arrows:
 				if is_instance_valid(ar) and (ar as Node2D).global_position.distance_to(player.global_position) < 110.0:
 					player.request_dash(Vector2.RIGHT)
 					dashed = true
-					left = 70
+					left = 90
 					break
 		if left >= 0:
 			if left % 2 == 0:
@@ -81,3 +88,10 @@ func _run() -> void:
 		mx = maxf(mx, x)
 	print("DEFLECT draws %.1f max %.0f frames %d dashed %s" % [sum / maxf(draws.size(), 1.0), mx, shots.size(), dashed])
 	quit()
+
+
+## 쏘는 적 keep 말고 모든 적을 치운다.
+func _clear(keep: Node) -> void:
+	for n in root.get_tree().get_nodes_in_group(Enemy.GROUP):
+		if n != keep and is_instance_valid(n) and not (n as Node).is_queued_for_deletion():
+			(n as Node).queue_free()
