@@ -176,7 +176,7 @@ func test_canvas_squeeze_speeds_up_and_lands_at_delay() -> void:
 	var e := _enemy(Vector2(100, 0))
 	var times: Array = []
 	e.health.damaged.connect(func(_a, _b, _c, _d, _e, _f) -> void: times.append(0.0))
-	var run := s.cast(ctx, 0.0)
+	var run := s.cast(ctx, 1.0)  # 다 모음: 박자 넷 (조금 모으면 둘이라 조여지는지 못 봄, 2026-12-06 ②)
 	var t := 0.0
 	for i in 60:
 		t += DT
@@ -187,7 +187,7 @@ func test_canvas_squeeze_speeds_up_and_lands_at_delay() -> void:
 				(n as WaveRake)._physics_process(DT)
 		for k in range(before, times.size()):
 			times[k] = t
-	assert_int(times.size()).is_equal(s.hits_for(0.0))  # 모은 만큼 박자 (2026-12-06 ②)
+	assert_int(times.size()).is_equal(s.hits_for(1.0))  # 모은 만큼 박자 (2026-12-06 ②)
 	assert_int(9999 - e.health.current).is_equal(s.damage)
 	assert_float(float(times[times.size() - 1])).is_equal_approx(s.delay, DT * 2.5)
 	var g0 := float(times[1]) - float(times[0])
