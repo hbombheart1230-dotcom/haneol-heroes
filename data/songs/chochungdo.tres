@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="StageSong" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/stage_song.gd" id="1_song"]
+[ext_resource type="Resource" path="res://data/songs/v05_alt_chochungdo.tres" id="alt"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/chochungdo/intro.ogg" id="intro"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/chochungdo/verse.ogg" id="verse"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/chochungdo/chorus.ogg" id="chorus"]
@@ -21,3 +22,4 @@ boss = ExtResource("boss")
 boss_bpm = 161.5
 instrumental_stage = ExtResource("vo_stage")
 instrumental_boss = ExtResource("vo_boss")
+alt_take = ExtResource("alt")

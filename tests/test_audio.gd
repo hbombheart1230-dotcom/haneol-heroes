@@ -18,7 +18,11 @@ func test_bank_covers_every_synth_kind_plus_magic_and_ui() -> void:
 func test_stage_music_loops() -> void:
 	# 무대 음악은 노래(구간 넘나들기)의 본편: 판 중에 반복된다. music(대체 곡)은 그 무대 노래의 본편 파일.
 	assert_object(STAGE.song).is_not_null()
-	assert_bool((STAGE.song.interactive().get_clip_stream(1) as AudioStreamOggVorbis).loop).is_true()
+	var verse := STAGE.song.interactive().get_clip_stream(1)
+	if verse is AudioStreamPlaylist:  # 1장: 두 판을 잇는 반복 재생 목록 (test_song_two_takes)
+		assert_bool((verse as AudioStreamPlaylist).loop).is_true()
+	else:
+		assert_bool((verse as AudioStreamOggVorbis).loop).is_true()
 	assert_str(STAGE.music.resource_path).is_equal(STAGE.song.verse.resource_path)
 
 

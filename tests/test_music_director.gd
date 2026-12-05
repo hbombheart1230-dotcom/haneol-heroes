@@ -27,12 +27,16 @@ func test_interactive_stream_has_named_clips_and_bar_transitions() -> void:
 	assert_int(s.get_transition_from_time(AudioStreamInteractive.CLIP_ANY, 2)).is_equal(
 		AudioStreamInteractive.TRANSITION_FROM_TIME_NEXT_BAR)
 	assert_bool(s.has_transition(AudioStreamInteractive.CLIP_ANY, 0)).is_true()  # → 전주 (바로)
-	var verse := s.get_clip_stream(1) as AudioStreamOggVorbis
+	var verse := s.get_clip_stream(1) as AudioStreamPlaylist  # 1장: 두 판 잇기 (test_song_two_takes)
+	var first := verse.get_list_stream(0) as AudioStreamOggVorbis
+	var chorus := s.get_clip_stream(2) as AudioStreamOggVorbis
 	var outro := s.get_clip_stream(3) as AudioStreamOggVorbis
 	assert_bool(verse.loop).is_true()
+	assert_bool(chorus.loop).is_true()
 	assert_bool(outro.loop).is_false()
-	assert_float(verse.bpm).is_equal(SONG.bpm)
-	assert_int(verse.bar_beats).is_equal(SONG.bar_beats)
+	assert_float(first.bpm).is_equal(SONG.bpm)
+	assert_float(chorus.bpm).is_equal(SONG.bpm)
+	assert_int(chorus.bar_beats).is_equal(SONG.bar_beats)
 	assert_bool((SONG.verse as AudioStreamOggVorbis).loop).is_false()  # 원본 파일 리소스는 그대로
 
 
@@ -151,9 +155,9 @@ func test_every_stage_has_a_boss_version_with_its_own_tempo() -> void:
 		var s := song.interactive()
 		assert_int(s.get_transition_from_time(AudioStreamInteractive.CLIP_ANY, 4)).is_equal(
 			AudioStreamInteractive.TRANSITION_FROM_TIME_IMMEDIATE)  # 마디를 기다리지 않고 바로
-		var boss := s.get_clip_stream(4) as AudioStreamOggVorbis
+		var boss := s.get_clip_stream(4) as AudioStreamPlaylist  # 1장: 두 판의 우두머리를 잇는다
 		assert_bool(boss.loop).is_true()
-		assert_float(boss.bpm).is_equal(song.boss_bpm)
+		assert_float(boss.get_bpm()).is_equal(song.boss_bpm)  # 목록의 빠르기 = 첫 판 (보스로 겹치는 길이)
 		assert_str(String(RunMusic.section_for(&"boss", song))).is_equal("boss")
 
 

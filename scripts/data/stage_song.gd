@@ -25,6 +25,9 @@ const SECTIONS: Array[StringName] = [&"intro", &"verse", &"chorus", &"outro", &"
 @export var bar_beats: int = 4
 ## 구간이 바뀔 때 겹쳐 넘어가는 박 수.
 @export var fade_beats: float = 1.0
+## 이어 틀 다른 판 (1장: 같은 무대의 안 쓴 아리랑 판, data/songs/v05_alt_*). 있으면 평소(1절)는 이 노래 1절 → 다른 판 1절,
+## 우두머리는 이 노래 우두머리 → 다른 판 우두머리를 번갈아 끝없이 잇는다 (AudioStreamPlaylist). 전주·후렴·후주는 이 노래 것.
+@export var alt_take: StageSong
 
 var _built: AudioStreamInteractive
 var _loops: Dictionary = {}
@@ -48,15 +51,15 @@ func section_stream(name: StringName) -> AudioStream:
 
 
 ## 구간 넘나드는 스트림 (한 번 만들어 재사용). 1절·후렴·전주는 반복, 후주는 한 번.
+## 두 판을 잇는 클립(재생 목록)은 마디 박 수가 없어 그 구간에서 나갈 때는 마디를 기다리지 않고 바로 겹친다.
 func interactive() -> AudioStreamInteractive:
 	if _built:
 		return _built
 	var s := AudioStreamInteractive.new()
 	s.clip_count = SECTIONS.size()
 	for i in SECTIONS.size():
-		var src := section_stream(SECTIONS[i])
 		s.set_clip_name(i, SECTIONS[i])
-		s.set_clip_stream(i, _timed(src, SECTIONS[i] != &"outro", boss_bpm if SECTIONS[i] == &"boss" else bpm))
+		s.set_clip_stream(i, _clip(SECTIONS[i]))
 	s.initial_clip = 1
 	# 어디서든 → 후렴·후주·1절: 다음 마디 끝에서 겹쳐 넘어간다 (보스 등장·승리·다시 시작).
 	for to in [1, 2, 3]:
@@ -70,6 +73,34 @@ func interactive() -> AudioStreamInteractive:
 		AudioStreamInteractive.TRANSITION_TO_TIME_START, AudioStreamInteractive.FADE_CROSS, fade_beats)
 	_built = s
 	return s
+
+
+## 구간 하나의 클립. 1절·우두머리는 다른 판이 있으면 두 판을 잇는 반복 재생 목록.
+func _clip(name: StringName) -> AudioStream:
+	var tempo := boss_bpm if name == &"boss" else bpm
+	var src := section_stream(name)
+	var alt := alt_take.section_stream(name) if alt_take and (name == &"verse" or name == &"boss") else null
+	if src == null or alt == null:
+		return _timed(src, name != &"outro", tempo)
+	var list := AudioStreamPlaylist.new()
+	list.loop = true
+	list.stream_count = 2
+	list.set_list_stream(0, _chained(src, tempo))
+	list.set_list_stream(1, _chained(alt, alt_take.boss_bpm if name == &"boss" else alt_take.bpm))
+	return list
+
+
+## 재생 목록 안의 한 판: 반복 없이 파일 끝까지 (beat_count 0 → 목록이 파일 길이로 다음 판에 넘긴다, 빈틈·잘림 없음).
+## 빠르기는 남겨 둔다 (목록의 빠르기 = 첫 판 → 구간 전환 겹침 길이).
+func _chained(src: AudioStream, tempo: float) -> AudioStream:
+	var c := src.duplicate() as AudioStream
+	if c is AudioStreamOggVorbis:
+		var o := c as AudioStreamOggVorbis
+		o.bpm = tempo
+		o.bar_beats = bar_beats
+		o.beat_count = 0
+		o.loop = false
+	return c
 
 
 ## 박자 정보를 단 사본 (원본 파일 리소스는 건드리지 않는다).
