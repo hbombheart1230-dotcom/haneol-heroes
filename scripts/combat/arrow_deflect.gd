@@ -32,7 +32,7 @@ static func is_hard(en: Enemy) -> bool:
 ## 탄 피해 → 되날아가는 피해 (쏜 적이 단단하면 elite_mult배, 적어도 1).
 static func damage_for(arrow_damage: int, shooter: Variant, d: ArrowDeflectData) -> int:
 	var en: Enemy = MetaRef.valid(shooter) as Enemy
-	var k := d.elite_mult if is_hard(en) else 1.0
+	var k := (d.elite_mult if is_hard(en) else 1.0) * 0.5  # probe
 	return maxi(roundi(arrow_damage * k), 1)
 
 
