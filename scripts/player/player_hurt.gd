@@ -26,8 +26,8 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 	amount = p.brace.apply(amount)
 	if PlayerGuard.block(p):  # 막기 (판 안 패): 한 번 막고 깨진다
 		return false
+	p.hit_log.note(cause)  # 깎기 전에 (쓰러지는 신호가 마지막 원인을 보게)
 	p.health.damage(amount)
-	p.hit_log.note(cause)
 	var react := Feedback.feel_data().reaction_data()
 	p._hurt_total = HurtResponse.invuln_for(amount, p.health.max, p.hurt_invuln_time, react)
 	p._hurt_cd = p._hurt_total
@@ -35,4 +35,17 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 		HurtResponse.breathe(p.global_position, p.get_tree().get_nodes_in_group(Enemy.GROUP), react)
 	Feedback.player_hurt()
 	p.hurt.emit(amount)
+	return true
+
+
+## 가벼운 맞음 (불길·독 늪 같은 바닥 지속 피해 — 16.1 "맞은지도 모르겠는데 죽어"): 무적·밀쳐내기·숨 돌릴 틈은 없이
+## (불 속에 서서 무적이 되지 않게) 알림만 — 짧은 번쩍·지글 소리·짧은 진동·옅은 가장자리 (DeathBeatData 가벼운 맞음).
+## 원인은 세지 않고 마지막 원인만 남긴다 (세기는 부르는 쪽이 HitLog.note로 따로).
+static func light(p: Player, amount: int, cause: StringName) -> bool:
+	if amount <= 0 or p.health == null or p.is_dead() or p.is_invulnerable():
+		return false
+	p.hit_log.mark(cause)
+	p.health.damage(amount)
+	Feedback.player_light_hurt()
+	p.light_hurt.emit(amount)
 	return true

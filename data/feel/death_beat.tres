@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="DeathBeatData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/death_beat_data.gd" id="1_db"]
+
+[resource]
+script = ExtResource("1_db")
+light_flash_time = 0.08
+light_flash_color = Color(1.35, 1.25, 1.1, 1)
+light_vignette_mult = 0.45
+light_sfx = &"mat_fire"
+light_sfx_gap = 0.25
+light_sfx_pitch = 1.15
+light_haptic_ms = 12
+light_haptic_amp = 0.35
+heartbeat_below = 0.3
+heartbeat_sfx = &"gugak_buk"
+heartbeat_pitch = 0.55
+edge_dark = Color(0.04, 0.035, 0.05, 1)
+edge_dark_mult = 0.85
+hurt_dark_depth = 0.28
+hurt_gold_depth = 0.16
+low_gold_inset = 0.1
+slow_time = 0.7
+slow_scale = 0.2
+fall_speed = 1.2
+zoom = 1.12
+zoom_in = 0.18
+mark_color = Color(0.96, 0.84, 0.55, 1)
+mark_radius = Vector2(40, 120)
+mark_alpha = 0.85
+flash_alpha = 0.22
+flash_fade = 0.5

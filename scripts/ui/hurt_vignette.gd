@@ -6,6 +6,8 @@ extends Control
 @export var player: Player
 
 var _left: float = 0.0
+## 이번 물듦의 진하기 배율 (가벼운 맞음은 DeathBeatData.light_vignette_mult).
+var _mult: float = 1.0
 
 
 func _ready() -> void:
@@ -13,9 +15,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	if player:
 		player.hurt.connect(func(_a: int) -> void: flash())
+		player.light_hurt.connect(func(_a: int) -> void: flash(DeathBeatData.get_default().light_vignette_mult))
 
 
-func flash() -> void:
+func flash(mult: float = 1.0) -> void:
+	if _left > 0.0 and _mult > mult:  # 진한 물듦이 걸려 있으면 가벼운 것이 덮지 않는다
+		return
+	_mult = mult
 	_left = Feedback.feel_data().reaction_data().vignette_time
 	queue_redraw()
 
@@ -25,7 +31,7 @@ func strength() -> float:
 	var d := Feedback.feel_data().reaction_data()
 	if _left <= 0.0 or d.vignette_time <= 0.0:
 		return 0.0
-	return d.vignette_alpha * _left / d.vignette_time
+	return d.vignette_alpha * _mult * _left / d.vignette_time
 
 
 func step(real_delta: float) -> void:
@@ -44,4 +50,6 @@ func _draw() -> void:
 	if a <= 0.0:
 		return
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
-	BossBanner.draw_edge_glow(self, vp, Feedback.feel_data().reaction_data().edge_color(), a, 0.28)
+	var db := DeathBeatData.get_default()  # 두 겹: 바깥 먹빛(밝은 바닥) + 안쪽 금빛(어두운 바닥)
+	BossBanner.draw_edge_glow(self, vp, db.edge_dark, a * db.edge_dark_mult, db.hurt_dark_depth)
+	BossBanner.draw_edge_glow(self, vp, Feedback.feel_data().reaction_data().edge_color(), a, db.hurt_gold_depth)

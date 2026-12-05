@@ -6,12 +6,20 @@ extends RefCounted
 var counts: Dictionary = {}
 var total := 0
 var last: StringName = &""
+## 마지막으로 체력을 깎은 원인 (세지 않는 불길 틱 포함, 쓰러짐 화면 '마지막 한 방' 줄용).
+var final_cause: StringName = &""
 
 
 func note(cause: StringName) -> void:
 	counts[cause] = int(counts.get(cause, 0)) + 1
 	total += 1
 	last = cause
+	final_cause = cause
+
+
+## 세지는 않고 마지막 원인만 (불길은 0.5초마다 데지만 1초에 한 번만 센다).
+func mark(cause: StringName) -> void:
+	final_cause = cause
 
 
 ## 가장 많이 맞은 원인 (같으면 마지막에 맞은 원인이 앞선다). 한 번도 안 맞았으면 빈 이름.

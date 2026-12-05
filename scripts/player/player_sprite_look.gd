@@ -33,6 +33,8 @@ static func apply(v: PlayerView, delta: float, feel: CombatFeelData) -> void:
 		speed = 0.0
 	elif v.player.bite.releasing() and cur == v._oneshot:  # 풀리면서 잠깐 빠르게 (멈춘 만큼 되찾기)
 		speed *= v.player.bite.anim_speed()
+	if cur == "death":  # 쓰러지는 한 박자(DeathBeat) 동안 세상은 느려도 영웅은 제 빠르기로 쓰러진다 (16.1 안 '다')
+		speed = DeathBeatData.get_default().fall_speed / maxf(Engine.time_scale, 0.05)
 	if frame >= 0:
 		v._sprite.frame = frame
 	if v._sprite.speed_scale != speed:

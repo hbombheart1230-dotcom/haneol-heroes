@@ -92,8 +92,8 @@ func blinks() -> bool:
 @export var vignette_time: float = 0.35
 @export var vignette_alpha: float = 0.55
 @export var vignette_color: Color = Color(0.6, 0.02, 0.02)
-## 가장자리 색 칸 (2026-12-02 사용자 결정): false = 빨강(vignette_color), true = 먹빛(vignette_ink_color, combat_feel.tres가 지금 이쪽).
-## 빨강은 적 예고 전용이라는 색 규칙과 맞추려면 먹빛 (시안 build/plan/big_hit_options.gif).
+## 가장자리 색 칸: false = vignette_color, true = 먹빛(vignette_ink_color). 빨강은 적 예고 전용 색 규칙.
+## 16.1 "맞은지도 모르겠는데 죽어" (2026-12-05 안 '다'): 먹빛은 어두운 바닥에서 안 보여 combat_feel.tres는 false + 한지 금빛 vignette_color.
 @export var vignette_ink: bool = false
 @export var vignette_ink_color: Color = Color(0.05, 0.04, 0.05)
 

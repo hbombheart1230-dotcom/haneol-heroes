@@ -306,6 +306,14 @@ static func ui() -> void:
 		instance.play(&"ui", 0.0)
 
 
+## 가벼운 맞음 (불길·독 늪, PlayerHurt.light): 흔들림 없이 작은 소리·짧은 진동만 (DeathBeatData).
+static func player_light_hurt() -> void:
+	if instance:
+		var d := DeathBeatData.get_default()
+		instance.play(d.light_sfx, d.light_sfx_gap, d.light_sfx_pitch)
+		HapticPlayer.cue(instance, &"burn", d.light_haptic_ms, d.light_haptic_amp)
+
+
 static func player_hurt() -> void:
 	if instance:
 		instance.play(&"hurt", 0.0)
