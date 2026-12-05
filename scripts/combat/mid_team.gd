@@ -9,6 +9,8 @@ const CUE := &"mid_team_cue"
 const NEXT := &"mid_team_next"
 ## 측정용 끄개 (같은 러너 짝 비교: ApVariants team_off). 게임에선 늘 켬.
 static var enabled := true
+## 판 전체에서 다음 합을 부를 수 있는 시각 — 한 번에 한 짝(둘)만 (이어치기 둘째 발이 또 짝을 불러 셋이 맞물리던 것, 검토 09c16187).
+static var _next_call := 0.0
 
 
 ## 지옥 무리 합을 쓰는 적인가.
@@ -31,10 +33,13 @@ static func on_windup(e: Enemy) -> void:
 		if now - float(cue[0]) <= d.cue_window:
 			_retarget(e, p, cue[1] as Array, d)
 		return
+	if e.attack.is_chaining() or now < _next_call:  # 이어치기 다음 발·다른 짝이 도는 중엔 부르지 않는다
+		return
 	var partner := _partner(e, p, d, now)
 	if partner == null:
 		return
-	partner.set_meta(CUE, [now, region_of(e)])
+	_next_call = now + d.pair_gap
+	partner.set_meta(CUE, [now, region_of(e) if modeled(e.attack) else []])
 	partner.set_meta(NEXT, now + d.pair_gap)
 	partner.attack.hurry(d.delay)
 
@@ -62,6 +67,8 @@ static func _retarget(e: Enemy, p: Player, first: Array, d: MidTeamData) -> void
 		to = p.global_position - e.global_position
 	var side := to.normalized().orthogonal()
 	var lead := 1.0 if p.velocity.dot(side) >= 0.0 else -1.0
+	if first.is_empty() or not movable(e.attack):
+		return  # 첫 예고를 다 그리지 못하는 꼴(뛰기·표식·부채)이거나 둘째가 못 옮기는 꼴이면 박자만 맞춘다
 	for s in [lead, -lead]:
 		var spot: Vector2 = p.global_position + side * s * d.side_px
 		var mine := region_at(e, spot)
@@ -79,6 +86,16 @@ static func _aim(e: Enemy, spot: Vector2) -> void:
 	if dir.length_squared() > 1.0:
 		a.aim_dir = dir.normalized()
 	a.target_point = spot
+
+
+## 둘째 자리를 옮겨도 맞는 곳이 따라 옮겨지는 공격: 뛰기(그림자가 영웅을 따라감)·표식(화살 비 등 따로 깔림)·부채 화살은 빼고.
+static func movable(a: EnemyAttack) -> bool:
+	return modeled(a) and a.data.kind in [EnemyAttackData.Kind.SLAM, EnemyAttackData.Kind.SHOOT, EnemyAttackData.Kind.CHARGE]
+
+
+## 영역 하나로 다 그려지는 공격인가 (빠질 길 확인이 믿을 만한가).
+static func modeled(a: EnemyAttack) -> bool:
+	return a != null and a.data != null and not a.data.leap and a.data.marks == null and a.fan_count <= 1
 
 
 ## 지금 예고 영역 [꼴, 기준점, 방향, 반지름(또는 길이), 반폭·반각]. 꼴: 0 원, 1 부채꼴, 2 띠.
@@ -107,8 +124,8 @@ static func _region(a: EnemyAttack, self_pos: Vector2, target: Vector2, dir: Vec
 			return [1, self_pos, dir, dd.radius, deg_to_rad(dd.angle_degrees * 0.5)]
 		EnemyAttackData.Kind.SHOOT:
 			return [2, a.aim_origin, dir, dd.projectile_range, dd.projectile_radius]
-		EnemyAttackData.Kind.CHARGE:
-			return [2, a.aim_origin, dir, dd.length, dd.radius]
+		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.PULL, EnemyAttackData.Kind.THRUST:
+			return [2, a.aim_origin, dir, dd.length, dd.width * 0.5]  # EnemyAttackHit과 같은 띠 (길이·폭)
 	return [0, target, dir, dd.radius, 0.0]
 
 

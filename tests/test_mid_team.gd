@@ -23,6 +23,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	MidTeam._next_call = 0.0
 	BossSim.reset_globals()
 	EnemyAttack.active_windups = 0
 
@@ -95,3 +96,40 @@ func test_trios_have_team_play() -> void:
 			"jurchen_elite", "jurchen_bow_captain", "jurchen_horn", "cc_mantis", "cc_hopper_captain", "cc_beetle_drummer"]:
 		assert_bool((load("res://data/enemies/%s.tres" % id) as EnemyData).team_play).override_failure_message(id).is_true()
 	assert_bool((load("res://data/enemies/waegun_soldier.tres") as EnemyData).team_play).is_false()
+
+
+func test_one_pair_at_a_time_and_no_chain_calls() -> void:
+	player.global_position = Vector2.ZERO
+	var a := _spawn("waegun_elite", Vector2(0, -150), 2)
+	var b := _spawn("waegun_gunner_captain", Vector2(200, -300), 2)
+	var c := _spawn("jurchen_bow_captain", Vector2(-200, -300), 2)
+	a.attack.set("_cooldown", 0.0)
+	a.attack.begin_windup(a.global_position, player)
+	EnemyActions.on_windup(a)
+	var called := int(b.has_meta(MidTeam.CUE)) + int(c.has_meta(MidTeam.CUE))
+	assert_int(called).is_equal(1)
+	b.remove_meta(MidTeam.CUE)
+	c.remove_meta(MidTeam.CUE)
+	c.attack.set("_cooldown", 0.0)
+	c.attack.begin_windup(c.global_position, player)
+	EnemyActions.on_windup(c)  # 4초 안 = 다른 짝 못 부름
+	assert_bool(b.has_meta(MidTeam.CUE) or a.has_meta(MidTeam.CUE)).is_false()
+	a.attack.cancel()
+	c.attack.cancel()
+
+
+func test_unmodeled_attacks_only_keep_timing() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	d.leap = true
+	assert_bool(MidTeam.movable(EnemyAttack.new(d))).is_false()  # 뛰기: 그림자가 영웅을 따라가 옮겨도 소용없음
+	var d2 := EnemyAttackData.new()
+	d2.kind = EnemyAttackData.Kind.THRUST
+	d2.length = 280.0
+	d2.width = 70.0
+	var t := EnemyAttack.new(d2)
+	t.aim_origin = Vector2.ZERO
+	t.aim_dir = Vector2.RIGHT
+	var reg := MidTeam._region(t, Vector2.ZERO, Vector2(100, 0), Vector2.RIGHT)
+	assert_bool(MidTeam.inside(reg, Vector2(250, 0), 0.0)).is_true()  # 찌르기는 띠
+	assert_bool(MidTeam.inside(reg, Vector2(250, 60), 0.0)).is_false()
