@@ -49,7 +49,7 @@ RIM_WIDTH = (3.0, 5.0)
 LOOK_KEYS = ("rim_color", "rim_width", "body_lift", "body_contrast", "army_tint", "tint_mix", "death_style")
 NL = "\n"
 ## 이름별 덮어쓰기 (읽힘 측정으로 정한 값 — 다시 만들어도 남게): (테두리 두께, 몸 밝기, 대비).
-LOOK_OVERRIDE = {"waegun_commander": (10.0, 0.03, 1.05)}
+LOOK_OVERRIDE = {"waegun_commander": (5.0, 0.03, 1.05)}
 
 
 def army_of(name: str) -> str:
