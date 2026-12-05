@@ -108,6 +108,7 @@ static func reset_globals() -> void:
 	AttackTokens.clear()
 	VolleyBeat.reset()  # 일제 사격 명중 수 (같은 프로세스의 앞 싸움이 넘어오지 않게)
 	SkillHitStop.reset()
+	CritterSwarm.reset()  # 풀벌레 무리 연출 수 (앞 판이 넘어오지 않게)
 	GameTime.reset_all()  # 묶기 설정·멈춤 기록까지 (앞 시험의 Feedback이 남긴 것 없이)
 	Engine.time_scale = 1.0
 	GrowthApply.reset()  # 판 밖 성장 0 기준
