@@ -1,0 +1,42 @@
+class_name LookDecor
+extends RefCounted
+## 기술 모습 성장(LookTier)의 그림 꾸밈: 기술 그림 밑 같은 모양 먹 그림자 층(VfxInkShadow)에 더 얹는다.
+## 붓 번짐 (크게 깐 먹) → 먹 꼬리 (뒤로 민 먹) → 가장자리 금선 (조금 크게 깐 금) 순서로 (뒤에 넣은 것이 위).
+## 영웅 색 띠(ramp)가 있는 기술 그림만. 크기·수·판정은 그대로, 같은 층이라 그리기 호출은 그 층 하나.
+
+
+## 그림 한 장 (VfxDecals.burst): size = 그림 지름, life·grow = 그림과 같이.
+static func burst(shadow: VfxInkShadow, d: SkillVfxData, pos: Vector2, rot: float, size: float, dir: Vector2,
+		life: float, grow: float) -> void:
+	var g := LookTier.growth_for(d.ramp) if d else null
+	var t := LookTier.tier_for(d.ramp) if d else 0
+	if shadow == null or g == null or t <= 0:
+		return
+	var tex := d.decal_at(0.0)
+	if t >= LookTier.BLEED_FROM:
+		shadow.add(tex, pos, rot, size * g.bleed_size, Color(g.bleed_color, g.bleed_alpha), life, grow)
+	if t >= LookTier.TAIL_FROM and dir.length_squared() > 0.0001:
+		shadow.add(tex, pos - dir.normalized() * size * g.tail_offset, rot, size * g.tail_size,
+			Color(g.tail_color, g.tail_alpha), life * 0.8, grow)
+	if t >= LookTier.LAYER_FROM and g.rim_alpha > 0.0:
+		shadow.add(tex, pos, rot, size * g.rim_size, Color(g.rim_color, g.rim_alpha), life, grow)
+	if g.fresh_rim_time > 0.0 and LookTier.take_fresh(d.ramp):
+		shadow.add(tex, pos, rot, size * g.rim_size * 1.03, Color(g.rim_color, g.fresh_rim_alpha), g.fresh_rim_time)
+
+
+## 띠 하나 a→b (VfxDecals.strip_for): w = 띠 폭.
+static func strip(shadow: VfxInkShadow, d: SkillVfxData, a: Vector2, b: Vector2, w: float, life: float) -> void:
+	var g := LookTier.growth_for(d.ramp) if d else null
+	var t := LookTier.tier_for(d.ramp) if d else 0
+	if shadow == null or g == null or t <= 0:
+		return
+	var tex := d.strip_at(0.0)
+	if t >= LookTier.BLEED_FROM:
+		shadow.add_strip(tex, a, b, w * g.bleed_size, Color(g.bleed_color, g.bleed_alpha), life)
+	if t >= LookTier.TAIL_FROM:
+		var back := (b - a).normalized() * w * g.tail_offset * 2.0  # 띠는 나아가는 쪽이 a→b
+		shadow.add_strip(tex, a - back, b - back, w * g.tail_size, Color(g.tail_color, g.tail_alpha), life * 0.8)
+	if t >= LookTier.LAYER_FROM and g.rim_alpha > 0.0:
+		shadow.add_strip(tex, a, b, w * g.rim_size, Color(g.rim_color, g.rim_alpha), life)
+	if g.fresh_rim_time > 0.0 and LookTier.take_fresh(d.ramp):
+		shadow.add_strip(tex, a, b, w * g.rim_size * 1.06, Color(g.rim_color, g.fresh_rim_alpha), g.fresh_rim_time)

@@ -6,9 +6,15 @@
 offsets = PackedFloat32Array(0, 0.3, 0.55, 0.8, 1)
 colors = PackedColorArray(0.05, 0.03, 0.07, 1, 0.28, 0.12, 0.38, 1, 0.74, 0.46, 0.74, 1, 0.42, 0.8, 0.68, 1, 0.9, 0.98, 0.94, 1)
 
+[sub_resource type="Gradient" id="deep"]
+offsets = PackedFloat32Array(0, 0.3, 0.55, 0.8, 1)
+colors = PackedColorArray(0.04, 0.02, 0.06, 1, 0.24, 0.08, 0.34, 1, 0.62, 0.36, 0.7, 1, 0.36, 0.72, 0.62, 1, 0.8, 0.88, 0.84, 1)
+
 [resource]
 script = ExtResource("1_ramp")
 gradient = SubResource("g")
+; 기술 모습 성장 1단계 물듦부터 (2026-12-06): 가운데를 깊게, 밝은 끝 L* 88 안팎 (흰 덩어리·붉은 띠 아님)
+deep = SubResource("deep")
 row = 3
 shape_glow = 0.7
 flash = 0.55

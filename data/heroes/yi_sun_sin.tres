@@ -47,6 +47,7 @@
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/yi_sun_sin.tres" id="select_aura"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado_pillar.tres" id="vs_pado_pillar"]
+[ext_resource type="Resource" path="res://data/heroes/look/yi_sun_sin.tres" id="look_growth"]
 [sub_resource type="Resource" id="Attack_yi"]
 script = ExtResource("2_attack")
 step_in_against_input = -0.3
@@ -250,6 +251,7 @@ body_color = Color(0.13, 0.27, 0.55, 1)
 sprite_sheet = ExtResource("8_sheet")
 sprite_scale = 0.76
 sprite_offset = Vector2(0, -61)
+look_growth = ExtResource("look_growth")
 max_hp = 100
 move_speed = 393.0
 move_accel_time = 0.025

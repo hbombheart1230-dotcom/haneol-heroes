@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HeroLookGrowth" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_look_growth.gd" id="1_look"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="2_ramp"]
+
+; 기술 모습 성장 (사용자 2026-12-06 '가', build 노트 skill_look_growth_12-07): 순신 물: 쪽빛 먹 꼬리·물빛 번짐·징. 힘·크기·판정 그대로.
+[resource]
+script = ExtResource("1_look")
+ramp = ExtResource("2_ramp")
+tail_color = Color(0.03, 0.1, 0.18, 1)
+bleed_color = Color(0.04, 0.1, 0.16, 1)
+sfx_layer = &"gugak_jing"
+sfx_pitch = 1.15

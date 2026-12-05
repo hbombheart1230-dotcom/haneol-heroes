@@ -1,0 +1,116 @@
+extends GdUnitTestSuite
+## 기술 모습 성장 (사용자 2026-12-06 '가'): 첫 깸 수 = 단계 (최대 4), 결만 바뀐다 (색 띠·먹 꼬리·붓 번짐·소리 겹).
+
+const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
+const SOUNDS := "res://data/audio/sfx_bank.tres"
+
+var _level_cleared: Dictionary
+var _hero_cleared: Dictionary
+
+
+func before_test() -> void:
+	_level_cleared = GameSettings.level_cleared.duplicate(true)
+	_hero_cleared = GameSettings.hero_cleared.duplicate(true)
+	GameSettings.level_cleared = {}
+	GameSettings.hero_cleared = {}
+	LookTier.reset()
+	LookTier.fresh_hero = &""
+
+
+func after_test() -> void:
+	GameSettings.level_cleared = _level_cleared
+	GameSettings.hero_cleared = _hero_cleared
+	LookTier.reset()
+	LookTier.fresh_hero = &""
+
+
+func _hero(id: String) -> HeroData:
+	return load("res://data/heroes/%s.tres" % id) as HeroData
+
+
+func test_tier_counts_first_clears_per_stage_and_difficulty_capped_at_four() -> void:
+	assert_int(LookTier.of(&"yi_sun_sin")).is_equal(0)
+	DifficultyUnlock.mark(&"yi_sun_sin", 0, &"hansan_1592")
+	assert_int(LookTier.of(&"yi_sun_sin")).is_equal(1)
+	DifficultyUnlock.mark(&"yi_sun_sin", 0, &"hansan_1592")  # 같은 전장·난이도 다시: 그대로
+	assert_int(LookTier.of(&"yi_sun_sin")).is_equal(1)
+	DifficultyUnlock.mark(&"yi_sun_sin", 1, &"hansan_1592")  # 같은 전장 어려움: +1
+	assert_int(LookTier.of(&"yi_sun_sin")).is_equal(2)
+	for st in [&"myeongnyang_1597", &"noryang_1598"]:
+		DifficultyUnlock.mark(&"yi_sun_sin", 0, st)
+	DifficultyUnlock.mark(&"yi_sun_sin", 2, &"hansan_1592")
+	assert_int(LookTier.first_clears(&"yi_sun_sin")).is_equal(5)
+	assert_int(LookTier.of(&"yi_sun_sin")).is_equal(LookTier.MAX)
+	assert_int(LookTier.of(&"sejong")).is_equal(0)  # 영웅마다 따로
+
+
+func test_rise_line_only_when_tier_goes_up() -> void:
+	var yi := _hero("yi_sun_sin")
+	var before := LookTier.of(yi.id)
+	assert_str(LookTier.rise_line(yi, before)).is_empty()
+	DifficultyUnlock.mark(yi.id, 0, &"hansan_1592")
+	var line := LookTier.rise_line(yi, before)
+	assert_str(line).contains("1단계")
+	assert_str(line).contains("물듦")
+	assert_str(String(LookTier.fresh_hero)).is_equal("yi_sun_sin")
+	before = LookTier.of(yi.id)
+	assert_str(LookTier.rise_line(yi, before)).is_empty()  # 그대로면 한 줄 없음
+
+
+func test_refresh_sets_deep_ramp_row_and_fresh_first_cast_once() -> void:
+	var heroes: Array = HEROES.map(func(id: String) -> HeroData: return _hero(id))
+	DifficultyUnlock.mark(&"sejong", 0, &"gyeongbokgung_1433")
+	LookTier.fresh_hero = &"sejong"
+	LookTier.refresh(heroes, heroes[2])
+	var sj := (heroes[2] as HeroData).look_growth.ramp
+	assert_int(VfxRamp.deep_rows[sj.row]).is_equal(1)
+	assert_int(VfxRamp.deep_rows[(heroes[0] as HeroData).look_growth.ramp.row]).is_equal(0)
+	assert_int(VfxRamp.atlas_row(sj)).is_equal(sj.row * 2 + 1)
+	assert_str(String(LookTier.fresh_hero)).is_empty()  # 판 시작에 넘겨받음
+	assert_bool(LookTier.take_fresh(sj)).is_true()
+	assert_bool(LookTier.take_fresh(sj)).is_false()  # 한 판에 한 번
+
+
+func test_decor_adds_layers_by_tier_and_keeps_tier_zero_untouched() -> void:
+	var yi := _hero("yi_sun_sin")
+	var d := SkillVfxData.new()
+	d.ramp = yi.look_growth.ramp
+	d.decal = PlaceholderTexture2D.new()
+	var want := [0, 0, 1, 2, 3]  # 0·1단계 꾸밈 없음 (1은 색 띠만) · 2 꼬리 · 3 +번짐 · 4 +금선
+	for t in 5:
+		var sh: VfxInkShadow = auto_free(VfxInkShadow.new())
+		LookTier.force(d.ramp.row, t, yi.look_growth)
+		LookDecor.burst(sh, d, Vector2.ZERO, 0.0, 200.0, Vector2.RIGHT, 0.5, 1.2)
+		assert_int(sh.count()).override_failure_message("tier %d" % t).is_equal(want[t])
+	var still: VfxInkShadow = auto_free(VfxInkShadow.new())
+	LookDecor.burst(still, d, Vector2.ZERO, 0.0, 200.0, Vector2.ZERO, 0.5, 1.2)  # 방향 없는 그림: 꼬리 없음
+	assert_int(still.count()).is_equal(2)
+	var plain := SkillVfxData.new()  # 영웅 색 띠 없는 그림 (적·무대): 그대로
+	plain.decal = d.decal
+	var none: VfxInkShadow = auto_free(VfxInkShadow.new())
+	LookDecor.burst(none, plain, Vector2.ZERO, 0.0, 200.0, Vector2.RIGHT, 0.5, 1.2)
+	assert_int(none.count()).is_equal(0)
+
+
+func test_every_hero_has_growth_with_own_ramp_and_a_real_sound() -> void:
+	var bank := load(SOUNDS)
+	var rows := {}
+	for id in HEROES:
+		var g := _hero(id).look_growth
+		assert_object(g).override_failure_message(id).is_not_null()
+		assert_object(g.ramp).override_failure_message(id).is_not_null()
+		assert_object(g.ramp.deep).override_failure_message(id).is_not_null()
+		assert_bool(rows.has(g.ramp.row)).override_failure_message(id).is_false()
+		rows[g.ramp.row] = true
+		assert_bool((bank.get("sounds") as Dictionary).has(g.sfx_layer)).override_failure_message(id).is_true()
+
+
+## 색 기준 (color_benchmark_12-04): 물듦 띠의 밝은 끝은 흰 덩어리가 아니고 (명도 상한), 먹 꼬리·번짐은 어둡다.
+func test_deep_ramps_and_ink_follow_color_rules() -> void:
+	for id in HEROES:
+		var g := _hero(id).look_growth
+		var top := g.ramp.deep.colors[g.ramp.deep.colors.size() - 1]
+		assert_float(top.get_luminance()).override_failure_message(id).is_less_equal(0.88)
+		assert_float(g.tail_color.get_luminance()).override_failure_message(id).is_less(0.15)
+		assert_float(g.bleed_color.get_luminance()).override_failure_message(id).is_less(0.15)
+		assert_bool(g.rim_color.g > 0.7 and g.rim_color.r > 0.9).override_failure_message(id).is_true()  # 금빛 (인주 아님)

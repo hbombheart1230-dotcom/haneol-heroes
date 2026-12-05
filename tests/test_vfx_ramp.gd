@@ -5,21 +5,24 @@ extends GdUnitTestSuite
 ## shaders/ink_decal.gdshader의 풀기와 같은 식.
 func _unpack(c: Color) -> Dictionary:
 	var ramped := c.g >= 0.5
-	return {"ramped": ramped, "row": floori(c.b * 4.0 + 0.001), "twist": fposmod(c.b * 4.0 + 0.001, 1.0) * 4.0,
+	return {"ramped": ramped, "row": floori(c.b * VfxRamp.ROWS + 0.001), "twist": fposmod(c.b * VfxRamp.ROWS + 0.001, 1.0) * 4.0,
 		"flick": (c.g - 0.5 if ramped else c.g) * 2.0}
 
 
 func test_pack_round_trips_flicker_twist_row_and_flag() -> void:
 	var r := VfxRamp.new()
-	for row in 4:
-		r.row = row
-		for fl in [0.0, 0.3, 1.0]:
-			for tw in [0.0, 1.2, 3.9]:
-				var u := _unpack(VfxRamp.pack(1.2, fl, tw, 0.7, r))
-				assert_bool(u["ramped"]).is_true()
-				assert_int(u["row"]).is_equal(row)
-				assert_float(u["flick"]).is_equal_approx(fl, 0.003)
-				assert_float(u["twist"]).is_equal_approx(tw * 0.99, 0.01)
+	for deep in [0, 1]:  # 기술 모습 성장 물듦(LookTier): 영웅 줄 ×2 + 짙은 띠
+		for row in 4:
+			r.row = row
+			VfxRamp.deep_rows[row] = deep
+			for fl in [0.0, 0.3, 1.0]:
+				for tw in [0.0, 1.2, 3.9]:
+					var u := _unpack(VfxRamp.pack(1.2, fl, tw, 0.7, r))
+					assert_bool(u["ramped"]).is_true()
+					assert_int(u["row"]).is_equal(row * 2 + deep)
+					assert_float(u["flick"]).is_equal_approx(fl, 0.003)
+					assert_float(u["twist"]).is_equal_approx(tw * 0.99, 0.01)
+	VfxRamp.deep_rows = PackedInt32Array([0, 0, 0, 0])
 
 
 func test_no_ramp_keeps_old_meaning() -> void:
@@ -49,9 +52,10 @@ func test_atlas_holds_each_hero_row() -> void:
 		assert_bool(rows.has(r.row)).override_failure_message("row %d twice" % r.row).is_false()
 		rows[r.row] = true
 		var img := tex.get_image()
-		var dark := img.get_pixel(0, r.row)
-		var light := img.get_pixel(VfxRamp.ATLAS_W - 1, r.row)
-		assert_float(light.get_luminance()).is_greater(dark.get_luminance())
+		for y in [r.row * 2, r.row * 2 + 1]:  # 기본 띠·물듦 짙은 띠
+			var dark := img.get_pixel(0, y)
+			var light := img.get_pixel(VfxRamp.ATLAS_W - 1, y)
+			assert_float(light.get_luminance()).is_greater(dark.get_luminance())
 
 
 func test_yi_ramp_has_no_red() -> void:
@@ -113,7 +117,7 @@ func test_each_hero_art_uses_its_own_ramp() -> void:  # 사용자 결정 2026-12
 func test_ramp_rows_in_range_and_no_red_hue_in_any_ramp() -> void:
 	for p in VfxRamp.ALL:
 		var r := load(p) as VfxRamp
-		assert_int(r.row).override_failure_message(p).is_between(0, VfxRamp.ROWS - 1)
-		for c in r.gradient.colors:  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
+		assert_int(r.row).override_failure_message(p).is_between(0, VfxRamp.HEROES - 1)
+		for c in r.gradient.colors + (r.deep.colors if r.deep else PackedColorArray()):  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
 			var red := c.s > 0.35 and c.v > 0.25 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)
 			assert_bool(red).override_failure_message("%s %s h=%.0f" % [p, c, c.h * 360.0]).is_false()

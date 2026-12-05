@@ -44,6 +44,7 @@
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/sejong.tres" id="select_aura"]
 [ext_resource type="Resource" path="res://data/vfx/sejong_splash.tres" id="vfx_splash"]
+[ext_resource type="Resource" path="res://data/heroes/look/sejong.tres" id="look_growth"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 melee_interval = 0.7
@@ -265,6 +266,7 @@ body_color = Color(0.72, 0.15, 0.12, 1)
 sprite_sheet = ExtResource("8_sheet")
 sprite_scale = 0.87
 sprite_offset = Vector2(0, -59)
+look_growth = ExtResource("look_growth")
 idle_rim_color = Color(1, 0.84, 0.4, 0.7)
 idle_rim_px = 3.0
 idle_rim_jitter = 0.5

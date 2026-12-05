@@ -15,7 +15,14 @@ static func record(main: Node, won: bool) -> void:
 	var level: int = main.progress.level if main.progress else 0
 	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
 	var was_open := HeroUnlock.open_ids(main.heroes)
+	var look_before := LookTier.of(hero.id)
 	apply(hero, st.id, level, won, main.state.elapsed, difficulty)
+	var look := LookTier.rise_line(hero, look_before) if won else ""
+	if look != "" and main.hud:  # 기술 모습이 올랐다: 결과 한 줄 + 그 영웅 소리 한 번
+		main.hud.look_line = look
+		main.hud.look_at_ms = Time.get_ticks_msec()
+		if Feedback.instance and hero.look_growth.sfx_layer != &"":
+			Feedback.instance.play(hero.look_growth.sfx_layer, 0.0, hero.look_growth.sfx_pitch)
 	var called := HeroUnlock.after_record(was_open, main.heroes)  # 순서대로 열기: 이 승리로 다음 영웅이 열렸나
 	if called and main.hud:
 		main.hud.unlock_line = HeroUnlock.call_line(called)
