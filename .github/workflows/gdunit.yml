@@ -111,6 +111,10 @@ jobs:
           for x in (sys.argv[1]+","+sys.argv[2]).replace(" ",",").split(","):
               if x and not re.fullmatch(r"test_[A-Za-z0-9_]+", x):
                   sys.exit("스위트 이름 거절: "+repr(x))' "$only" "$sims"
+          # 적은 이름이 이 ref에 없으면 실패 (없는 이름은 조용히 빠지고 나머지만 돌아 '통과'로 보였다). 비운 sims의 전체 목록은 보지 않는다.
+          asked="$only"; [ -n "$(echo "$SIMS_IN" | tr -d ', ')" ] && [ "$sims" != "" ] && asked="$asked,$sims"
+          for x in $(echo "$asked" | tr ',' ' '); do
+            [ -f "tests/$x.gd" ] || { echo "::error::이 ref에 없는 시험: $x (tests/$x.gd)"; exit 1; }; done
           # 덤 스크립트: tools/ 아래 .gd만 (그 밖은 거절)
           scripts=$(python3 -c '
           import re,sys
@@ -152,6 +156,13 @@ jobs:
           # 행렬: 비시뮬 묶음 "@nonsim"(only가 있으면) + sim 스위트마다 하나
           m=$(python3 -c 'import json,sys; o,s=sys.argv[1:]; print(json.dumps((["@nonsim"] if o.strip(", ") else []) + [x.strip() for x in s.split(",") if x.strip()]))' "$only" "$sims")
           echo "matrix=$m" >> "$GITHUB_OUTPUT"
+          # 시험도 덤 스크립트도 없으면 모두 건너뛰고 '통과'로 보인다 → 실패. 비시뮬이 빠진 것은 알린다.
+          if [ "$m" = "[]" ] && [ -z "$scripts" ]; then
+            echo "::error::0 tests ran — only 비었음? (only에 비시뮬 스위트 이름, sims에 sim 이름, 또는 scripts를 적을 것)"
+            echo "### 0 tests ran — only 비었음?" >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          if [ -z "$(echo "$only" | tr -d ', ')" ]; then
+            echo "::warning::only가 비어 비시뮬 시험은 돌지 않는다"
+            echo "> **비시뮬 시험 0개** — only가 비었다. 이 실행의 통과는 비시뮬 통과가 아니다." >> "$GITHUB_STEP_SUMMARY"; fi
           echo "only=$(echo "$only" | tr ',' ' ' | xargs)" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           # 같은 부탁 묶음 이름 (짧은 해시): ref·only·sims·seeds6·hh_env·scripts

@@ -23,7 +23,7 @@ gh workflow run gdunit.yml --ref int/0.4.4 -f ref=6b99d26c -f only=test_korean_w
 | 입력 | 뜻 |
 |---|---|
 | `ref` | 시험할 가지나 SHA. 비우면 `--ref`의 가지 |
-| `only` | 비시뮬 스위트, 쉼표로. **정확한 이름** |
+| `only` | 비시뮬 스위트, 쉼표로. **정확한 이름**. 비우면 비시뮬은 안 돈다. 시험도 scripts도 없으면 실패(`0 tests ran`), 없는 이름을 적어도 실패 |
 | `sims` | sim 스위트, 쉼표로. 하나당 러너 하나. **비우면 `tools/test/tiers.json`의 sim 전부**, `none`이면 sim 없음 |
 | `scripts` | 덤 스크립트, 쉼표로. `res://tools/....gd`는 `-s`로 돌리고(탐침), `check:res://tools/....gd`는 `--check-only`(구문 확인). tools/ 밖은 거절. 출력 끝 40줄이 요약에 |
 | `hh_env` | 시험용 환경 변수, 쉼표로. `HH_`로 시작하는 이름만, 값은 글자·숫자·`._-`만 (예: `HH_CHARGE_AI=1`) |
