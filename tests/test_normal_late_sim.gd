@@ -108,4 +108,7 @@ func _band(id: String) -> void:
 		if OFF:
 			print(_line("%s seed %d sloppy off" % [id, s], await _run(id, s, SLOPPY, false)))
 	print("[normal-late] %s sloppy losses %d/%d (band %d-%d)" % [id, losses, SEEDS.size(), LOSS_MIN, LOSS_MAX])
-	assert_int(losses).override_failure_message("%s: 서툰 봇 패 %d/6 (띠 %d~%d)" % [id, losses, LOSS_MIN, LOSS_MAX]).is_between(LOSS_MIN, LOSS_MAX)
+	# 판을 막지 않는 경고 (클팀장 12-05: 6씨앗은 흔들림이 커서 — 초충도 0/6 vs 3/6, 사람 봇 36씨앗 짝은 차이 없음 p 0.53).
+	# 난이도 판단은 사람 봇 36씨앗 짝이 정본 (sim seed count 규칙). 띠 밖이면 로그에 경고만 남긴다.
+	if losses < LOSS_MIN or losses > LOSS_MAX:
+		print("[normal-late] 경고 %s 서툰 봇 패 %d/6 (띠 %d~%d 밖, 판은 안 막음)" % [id, losses, LOSS_MIN, LOSS_MAX])
