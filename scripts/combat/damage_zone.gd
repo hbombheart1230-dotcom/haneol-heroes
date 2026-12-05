@@ -13,6 +13,8 @@ var color: Color = Color(0.35, 0.75, 1.0)
 var pull: float = 0.0
 ## 1 미만이면 영역 안 적을 이 배율의 속도로 느리게 (발묵).
 var slow_factor: float = 1.0
+## 있으면 공통 웅덩이(pool_art) 대신 이 붓 그림 (사임당 매화 꽃자리 = 꽃잎 그림).
+var art: Texture2D
 
 var ticks: int = 0
 var _age: float = 0.0
@@ -42,11 +44,11 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var k := clampf(1.0 - _age / maxf(duration, 0.001), 0.0, 1.0)
-	var art := Feedback.feel_data().pool_art
-	if art:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)
+	var tex: Texture2D = art if art else Feedback.feel_data().pool_art
+	if tex:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)
 		var s := radius * 2.2
 		draw_set_transform(Vector2.ZERO, _age * 0.8, Vector2.ONE)
-		draw_texture_rect(art, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, 0.8 * k))
+		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, 0.8 * k))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	var spin := _age * 6.0
