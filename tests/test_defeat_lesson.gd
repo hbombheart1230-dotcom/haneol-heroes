@@ -22,6 +22,7 @@ func after_test() -> void:
 	GameSettings.replay_start = false
 	GameSettings.hero_clears = {}
 	GameSettings.hero_cleared = {}
+	GameSettings.cleared_stages = PackedStringArray()
 	GameSettings.save_settings(GameSettings.test_path())  # 파일에 남은 진 표시가 다음 시험 main.tscn에 읽히지 않게
 	GameSettings.hero_stages = {}
 
@@ -105,6 +106,7 @@ func _main() -> Node:
 	GameSettings.hero_stages = {}
 	GameSettings.hero_clears = {}
 	GameSettings.hero_cleared = {}  # 앞 시험이 남긴 깬 전장이면 2장(명량)부터 시작한다
+	GameSettings.cleared_stages = PackedStringArray()  # 옛 저장 꼴 기록도 불러올 때 영웅 기록으로 옮겨진다 (CampaignProgress.migrate)
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(auto_free(main))
