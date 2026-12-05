@@ -7,12 +7,16 @@ extends Node2D
 const SHADER := preload("res://shaders/silhouette.gdshader")
 const DIRS: Array[Vector2] = [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1),
 	Vector2(0.707, 0.707), Vector2(-0.707, 0.707), Vector2(0.707, -0.707), Vector2(-0.707, -0.707)]
+## 늘 켜진 테두리(HeroData.idle_rim_*)의 방향별 굵기 덜어 내기 (0~1, 마른 붓처럼 고르지 않게, 고정 무늬라 깜빡이지 않음).
+const BRUSH: Array[float] = [0.0, 0.7, 0.35, 0.9, 0.15, 0.55, 0.8, 0.3]
 
 var player: Player
 var sprite: AnimatedSprite2D
 var data: EvadeRimData
 var _total: float = 0.0
 var _t: float = 0.0
+var _last_k: float = 0.0
+var _sig: Array = [null]
 
 
 func _init(p: Player = null, s: AnimatedSprite2D = null) -> void:
@@ -70,20 +74,45 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	_t += delta
-	queue_redraw()
+	if needs_redraw():
+		queue_redraw()
+
+
+## 다시 그릴지: 금테가 켜져 있거나 막 꺼진 틀, 또는 영웅 그림 칸·자리·크기가 바뀐 틀만 (늘 테두리는 칸이 그대로면 그대로 둔다.
+## 3D 화면 그림은 같은 텍스처를 가리키므로 다시 그리지 않아도 새 그림이 나온다).
+func needs_redraw() -> bool:
+	var k := strength()
+	var sig: Array = [sprite.animation, sprite.frame, sprite.position, sprite.offset, sprite.scale, sprite.visible] if sprite else []
+	var need := k > 0.0 or _last_k > 0.0 or sig != _sig
+	_last_k = k
+	_sig = sig
+	return need
+
+
+## 늘 켜진 테두리 색 (영웅 자료, 알파 0이면 없음).
+func idle_color() -> Color:
+	return player.hero.idle_rim_color if player and player.hero else Color(0, 0, 0, 0)
 
 
 func _draw() -> void:
 	var k := strength()
-	if k <= 0.0 or sprite == null or sprite.sprite_frames == null or not sprite.visible:
+	var idle := idle_color()
+	if (k <= 0.0 and idle.a <= 0.0) or sprite == null or sprite.sprite_frames == null or not sprite.visible:
 		return
 	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	if tex == null:
 		return
 	var size := tex.get_size()
+	var at := sprite.position + sprite.offset - (size * 0.5 if sprite.centered else Vector2.ZERO) * sprite.scale
+	if k <= 0.0:  # 회피 금테가 꺼져 있으면 얇은 늘 테두리 (굵기는 방향마다 BRUSH만큼 덜어 냄)
+		for i in DIRS.size():
+			var w := player.hero.idle_rim_px * (1.0 - player.hero.idle_rim_jitter * BRUSH[i])
+			draw_set_transform(at + DIRS[i] * w, 0.0, sprite.scale)
+			draw_texture(tex, Vector2.ZERO, idle)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var base := rim_color(k)
 	var col := Color(base, base.a * k)
-	var at := sprite.position + sprite.offset - (size * 0.5 if sprite.centered else Vector2.ZERO) * sprite.scale
 	for d in DIRS:  # 영웅 그림은 8방향 시트라 뒤집지 않는다 (flip_h 안 씀)
 		draw_set_transform(at + d * data.width_px, 0.0, sprite.scale)
 		draw_texture(tex, Vector2.ZERO, col)
