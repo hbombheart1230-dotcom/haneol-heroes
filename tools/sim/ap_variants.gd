@@ -20,6 +20,17 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	if v.begins_with("ib_"):  # 사임당 발묵 넓게 번짐: ib_off = 전 (이 필드들 스크립트 기본값), ib_on = 가지 그대로
+		var sk: Resource = (load(hero_path) as HeroData).kit.dash
+		var props := ["damage", "slow_factor", "grow_from", "grow_to", "slow_start", "finale_damage", "finale_vfx", "finale_stop", "finale_shake", "finale_sfx"]
+		if not _wave_base.has("ib"):
+			var keep := {}
+			for k in props:
+				keep[k] = sk.get(k)
+			_wave_base["ib"] = keep
+		for k in props:
+			sk.set(k, _wave_base["ib"][k] if v == "ib_on" else sk.get_script().get_property_default_value(k))
+		print("[vs-variant] inkbleed %s damage %s slow %s grow %s→%s finale %s" % [v, str(sk.get("damage")), str(sk.get("slow_factor")), str(sk.get("grow_from")), str(sk.get("grow_to")), str(sk.get("finale_damage"))])
 
 
 static func _stage(st: StageTheme, v: String) -> void:
