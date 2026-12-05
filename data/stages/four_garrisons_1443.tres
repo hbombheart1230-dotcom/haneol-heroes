@@ -40,7 +40,7 @@
 
 [ext_resource type="Resource" path="res://data/stages/looks/four_garrisons_leaf.tres" id="look"]
 [ext_resource type="Resource" path="res://data/stages/looks/four_garrisons_leaf.tres" id="look_seki"]
-[ext_resource type="Resource" path="res://data/stages/looks/four_garrisons_leaf.tres" id="look_atak"]
+[ext_resource type="Resource" path="res://data/stages/looks/four_garrisons_village.tres" id="look_atak"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
 [ext_resource type="Resource" path="res://data/vfx/step/hansan_step_fx.tres" id="step_fx"]
