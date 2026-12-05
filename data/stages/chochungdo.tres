@@ -189,6 +189,7 @@ boss_contrast_color = Color(0.36, 0.26, 0.8, 1)
 zones = Array[ExtResource("z_script")]([SubResource("Zone_field"), SubResource("Zone_poppy"), SubResource("Zone_pond")])
 zone_hop = ExtResource("hop_feel")
 boss = ExtResource("e_cc_frog")
+ranged_shadow_mult = 1.8
 card_art = ExtResource("p_watermelon")
 floor_base = Color(0.884, 0.746, 0.563, 1)
 floor_stain = Color(0.55, 0.5, 0.42, 1)

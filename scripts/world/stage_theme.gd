@@ -52,6 +52,8 @@ extends Resource
 @export var unlock_times: PackedFloat32Array = PackedFloat32Array()
 @export var elite: EnemyData
 @export var boss: EnemyData
+## 원거리 조준선 먹 그림자 배율 (밝은 바닥 전장만 1보다 크게, RangedTelegraphData.floor_shadow_mult).
+@export var ranged_shadow_mult: float = 1.0
 ## 고르기 화면 카드 그림 (없으면 첫 소품).
 @export var card_art: Texture2D
 ## 이 무대의 주인공 (고르기 화면 표시용).

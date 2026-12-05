@@ -263,6 +263,8 @@ func _physics_process(delta: float) -> void:
 		return
 	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
 	if attack:
+		if brain and brain.is_hopping() and attack.state == EnemyAttack.State.READY:
+			attack.hold(0.05)  # 뛰는 중엔 겨누지 않는다 — 예고 선이 몸 따라 옆으로 미끄러지던 것 (방아깨비, 16.1)
 		var was_ready := attack.state == EnemyAttack.State.READY
 		var r := attack.tick(delta, global_position, MetaRef.valid(target) as Player)
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:

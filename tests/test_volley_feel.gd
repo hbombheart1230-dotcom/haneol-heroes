@@ -76,11 +76,15 @@ func test_crowd_look_thins_lines() -> void:
 	e.attack.aim_dir = Vector2.RIGHT
 	v.crowd_from = 6
 	v.crowd_width_mult = 0.5
+	var d := RangedTelegraphData.default()
+	var band := d.band_alpha
+	d.band_alpha = 0.0  # 맞는 폭 띠는 붐벼도 실제 폭 그대로 (가늘어지는 건 조준선만)
 	var thin := InkBatch.new()
 	RangedTelegraph.paint(e, thin, Vector2.ZERO, 0.5, false, 8)
 	var full := InkBatch.new()
 	RangedTelegraph.paint(e, full, Vector2.ZERO, 0.5, false, 1)
 	assert_float(_span(thin)).is_less(_span(full))
+	d.band_alpha = band
 	v.crowd_width_mult = keep[0]
 	v.crowd_from = keep[1]
 
