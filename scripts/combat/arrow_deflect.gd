@@ -5,6 +5,8 @@ extends Node2D
 
 const DATA_PATH := "res://data/combat/arrow_deflect.tres"
 static var _data: ArrowDeflectData
+## 묶음 열쇠 → 되날린 수 (volley_cap).
+static var _volley: Dictionary = {}
 
 var data: ArrowDeflectData
 var ctx: SkillContext
@@ -34,6 +36,24 @@ static func damage_for(arrow_damage: int, shooter: Variant, d: ArrowDeflectData)
 	return maxi(roundi(arrow_damage * k), 1)
 
 
+## 묶음 상한 안이면 하나 세고 true ("" 열쇠·상한 0이면 늘 true). 순수 계산이라 시험에서 직접 부른다.
+static func volley_ok(key: String, cap: int) -> bool:
+	if key == "" or cap <= 0:
+		return true
+	var n := int(_volley.get(key, 0))
+	if n >= cap:
+		return false
+	if _volley.size() > 64:  # 오래된 묶음은 버린다 (열쇠가 끝없이 쌓이지 않게)
+		_volley.clear()
+	_volley[key] = n + 1
+	return true
+
+
+## 판이 바뀔 때 (시험·시뮬).
+static func reset() -> void:
+	_volley.clear()
+
+
 ## 화살 자리에서 쏜 적에게 튕겨낸다. 반환: 만든 노드 (꺼졌거나 쏜 적·영웅이 없으면 null).
 static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	var d := get_default()
@@ -41,7 +61,7 @@ static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	if d == null or not d.enabled or en == null or arrow.target == null or not arrow.get_parent():
 		return null
 	var c := arrow.target.get_node_or_null("SkillCaster") as SkillCaster
-	if c == null:
+	if c == null or not volley_ok(arrow.volley_key, d.volley_cap):
 		return null
 	var n := ArrowDeflect.new()
 	n.data = d
@@ -88,8 +108,10 @@ func step(delta: float) -> bool:
 
 func _hit(en: Enemy) -> void:
 	hit_done = true
-	if ctx:
+	if ctx and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 		ctx.hit(en, damage, false)  # 영웅 공격으로 (피해 숫자·짝패), 멈춤 없음
+	elif en.health:
+		en.health.damage(damage)  # 영웅이 먼저 풀렸으면 피해만 (풀린 영웅·그림 층에 손대지 않게, 검토)
 	if data.hit_vfx:
 		Feedback.vfx_burst(data.hit_vfx, en.global_position, dir, 0)
 	if data.hit_sfx != &"" and Feedback.instance:

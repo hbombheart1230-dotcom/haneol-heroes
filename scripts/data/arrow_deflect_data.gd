@@ -12,6 +12,8 @@ extends Resource
 @export var hit_radius: float = 36.0
 @export var max_time: float = 1.2
 @export var elite_mult: float = 0.5
+## 일제 사격·부채꼴 한 묶음(VolleyBeat 열쇠)에서 되날릴 수 있는 탄 수 (0 = 상한 없음). 영웅이 맞는 쪽 상한(max_hero_hits)과 맞춤.
+@export var volley_cap: int = 2
 ## 붓 획 그림 (비면 CombatFeelData.stroke_art): 길이·굵기(px)·색, 밑 먹 그림자 색·굵기 배.
 @export var stroke: Texture2D
 @export var length: float = 90.0

@@ -116,3 +116,18 @@ func test_deflect_art_is_not_red() -> void:
 	var d := ArrowDeflect.get_default()
 	assert_float(d.color.r - maxf(d.color.g, d.color.b)).is_less(0.3)
 	assert_float(d.shadow.r).is_less(0.2)
+
+
+## 일제 사격 한 묶음에서는 volley_cap발까지만 되날린다 (검토: 5발을 한 번에 피하면 5발 다 되날아가 잡몹이 녹던 것).
+func test_volley_cap() -> void:
+	ArrowDeflect.reset()
+	var cap := ArrowDeflect.get_default().volley_cap
+	assert_int(cap).is_greater(0)
+	for i in cap:
+		assert_bool(ArrowDeflect.volley_ok("v1", cap)).is_true()
+	assert_bool(ArrowDeflect.volley_ok("v1", cap)).is_false()
+	assert_bool(ArrowDeflect.volley_ok("v2", cap)).is_true()
+	assert_bool(ArrowDeflect.volley_ok("", cap)).is_true()
+	ArrowDeflect.reset()
+	var src := FileAccess.get_file_as_string("res://tests/sim_world.gd")
+	assert_bool(src.contains("ArrowDeflect")).is_true()  # 손으로 굴리는 시뮬도 튕겨낸 탄을 굴린다
