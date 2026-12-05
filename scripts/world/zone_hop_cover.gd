@@ -45,6 +45,22 @@ static func _rough(u: float, f: ZoneHopFeel) -> float:
 	return (sin(u * 31.0) * 0.5 + sin(u * 13.0 + 1.3) * 0.5) * f.wipe_rough
 
 
+## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 글자 가림(GLYPHS)인 전장이면 가림 글자를
+## 가림이 차오르며 닿는 단위 크기(glyph_px × 0.6~1.2 → SteppedText 8px 단위)마다, 테두리 없이 (_glyphs와 같게).
+## 구역을 넘는 그 틀에 크기 열 개를 한꺼번에 처음 그렸다 (PC 경복궁 97s, 끊김 12-05).
+static func warm_texts(f: ZoneHopFeel) -> Array:
+	var out: Array = []
+	if f == null or f.cover_style != ZoneHopFeel.CoverStyle.GLYPHS or f.glyph_set.is_empty():
+		return out
+	var seen := {}
+	for px in range(int(f.glyph_px * 0.6), int(f.glyph_px * 1.2) + 1):
+		var b := SteppedText.base_px(px)
+		if not seen.has(b):
+			seen[b] = true
+			out.append([UiStyle.TITLE_FONT, "".join(f.glyph_set), b, 0])
+	return out
+
+
 ## 글자 봉인 풀림: 바탕이 어두워지며 글자가 사방에서 가운데로 모이고, 가림이 꽉 차면 환하게 풀린다 (k 1 근처 글자 크게).
 static func _glyphs(c: CanvasItem, r: Rect2, k: float, f: ZoneHopFeel, t: float) -> void:
 	c.draw_rect(r, Color(f.cover_color, f.cover_color.a * k))
