@@ -1,10 +1,9 @@
 [gd_resource type="Resource" script_class="FormationData" format=3]
 
-; 신라 구원(400) 우두머리 부르기 대형: 만주 거란 궁수 활 대형(manchuria_khitan_arc)과 같은 모양·수, 사람만 왜 궁수로 (사용자 12-06 추천대로).
-; 신라 구원 제 왜 궁수(silla_archer)는 정예(체력 1000)라 대형에 못 써서, v05의 왜 계열 궁수 중 시대가 덜 어긋나는 왜구 궁수(대마도 1419)를 빌림.
+; 신라 구원(400) 우두머리 부르기 대형: 만주 거란 궁수 활 대형(manchuria_khitan_arc)과 같은 모양·수, 사람만 왜 궁수로 (사용자 12-06 추천대로). 사람은 부르기 전용 silla_call_archer (거란 궁수 수치 그대로, 그림만 왜구 궁수).
 
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="1_form"]
-[ext_resource type="Resource" path="res://data/enemies/tsushima_archer.tres" id="2_member"]
+[ext_resource type="Resource" path="res://data/enemies/silla_call_archer.tres" id="2_member"]
 
 [resource]
 script = ExtResource("1_form")
