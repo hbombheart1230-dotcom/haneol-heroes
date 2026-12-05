@@ -8,7 +8,9 @@ extends Node2D
 @export var burst_time: float = 0.8
 @export var text_time: float = 1.5
 @export var rays: int = 12
-@export var text_px: int = 44
+## 기본 글 크기 (예열이 장면 없이 읽는다: 내보낸 앱엔 스크립트 기본값 읽기가 없다).
+const TEXT_PX := 44
+@export var text_px: int = TEXT_PX
 @export var burst_radius: float = 170.0
 ## 떨어질 때: 빛기둥 높이·폭, 시간.
 @export var pillar_height: float = 420.0
@@ -30,7 +32,7 @@ func _ready() -> void:
 ## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 탕약 "+수·체력 회복"과 hero의 강화 패 이름·첫 줄
 ## (도장을 고르면 pickup으로 떠오르는 글 — 그 크기·테두리, _draw와 같게).
 static func warm_texts(hero: HeroData) -> Array:
-	var px := int((load("res://scripts/fx/reward_fx.gd") as Script).get_property_default_value("text_px"))
+	var px := TEXT_PX
 	var titles := PackedStringArray(["+0123456789"])
 	var subs := PackedStringArray(["체력 회복"])
 	if hero:

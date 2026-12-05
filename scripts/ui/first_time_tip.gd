@@ -8,7 +8,9 @@ extends Control
 static var instance: FirstTimeTip
 
 @export var fade_time: float = 0.4
-@export var font_px: int = 30
+## 기본 글 크기 (예열이 장면 없이 읽는다: 내보낸 앱엔 스크립트 기본값 읽기가 없다).
+const FONT_PX := 30
+@export var font_px: int = FONT_PX
 ## 띠 세로 자리 (화면 높이 비율)와 높이 (px). 위 시계·처치 수, 짝 띠(0.2), 물결 띠(0.36)와 안 겹치고 아래 오른쪽 기술 단추도 안 가린다.
 @export var y_ratio: float = 0.28
 @export var band_height: float = 116.0
@@ -28,7 +30,7 @@ static func warm_texts() -> Array:
 		for t: TipData in tl.tips:
 			if t:
 				all.append(t.text.replace("\n", " "))
-	var px := int((load("res://scripts/ui/first_time_tip.gd") as Script).get_property_default_value("font_px"))
+	var px := FONT_PX
 	return [[UiStyle.BODY_FONT, " ".join(all), px, 5]] if not all.is_empty() else []
 
 
