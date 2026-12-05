@@ -35,11 +35,22 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme) -> Dictionary:
 		var layer := FxWarmupLayer.new()
 		layer.textures = found["textures"]
 		layer.words = found["words"]
+		layer.texts = warm_texts()
 		parent.add_child(layer)
 	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	last_counts = "%s textures %d vfx %d sheets %d words %d" % [hero.id if hero else &"-", found["textures"].size(),
 		found["vfx"].size(), found["sheets"].size(), found["words"].size()]
 	return found
+
+
+## 싸우는 중 처음 나오는 글자 (경지 오름·타 수·물결 제목·피해 숫자): FxWarmupLayer가 같은 글꼴·크기·테두리로 미리 그린다.
+## 글꼴은 크기·테두리마다 글자판(텍스처)을 만들고 새 글자마다 다시 올린다 — 싸우는 중이면 폰(S20)이 그 틀에 멈칫했다 (끊김 12-05).
+static func warm_texts() -> Array:
+	var im := Feedback.feel_data().impact_data()
+	var out: Array = HeroBadge.warm_texts() + ComboCounter.warm_texts(load(ComboCounter.DATA_PATH) as ComboTextData) + WaveBanner.warm_texts()
+	for px in [im.number_size, im.number_size_big, im.number_size_heavy]:  # 피해 숫자 (FxLayer: 테두리 + 글씨)
+		out.append([UiStyle.TITLE_FONT, "0123456789", px, im.number_outline])
+	return out
 
 
 ## 따라 내려갈 시작점: 영웅, 무대 적(물결·표·정예·보스), 늦게 불러오는 효과 설정들.
