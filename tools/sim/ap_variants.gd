@@ -17,7 +17,14 @@ static func list() -> PackedStringArray:
 
 static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 	if v.begins_with("team_"):  # 지옥 정예·중간 합 (MidTeam): team_on = 그대로, team_off = 끔 — 영웅·전장은 안 건드림
-		MidTeam.enabled = v == "team_on"
+		MidTeam.enabled = v != "team_off"
+		var md := MidTeamData.get_default()  # team_strong = 더 촘촘한 합 (반 박자 0.25, 옆 100px, 짝 4→2.5초, 900px 안)
+		var strong := v == "team_strong"
+		md.delay = 0.25 if strong else 0.4
+		md.side_px = 100.0 if strong else 140.0
+		md.pair_gap = 2.5 if strong else 4.0
+		md.partner_range = 900.0 if strong else 600.0
+		md.cue_window = 1.6 if strong else 1.2
 		print("[vs-variant] mid_team %s" % v)
 		return
 	if v == "":
