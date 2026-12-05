@@ -18,6 +18,8 @@ static func setup(f: Feedback) -> void:
 		p.process_mode = Node.PROCESS_MODE_ALWAYS  # 인트로·영웅 고르기(일시정지 중)에도 단추 소리
 		f.add_child(p)
 		f._players.append(p)
+	if Feedback._music == null or not is_instance_valid(Feedback._music):  # 앱 시작 장면(boot.gd)이 입장 곡을 틀어 둔 재생기면 넘겨받는다 (곡이 끊기지 않게)
+		Feedback._music = f.get_tree().root.get_node_or_null(^"HanulMusic") as AudioStreamPlayer
 	if Feedback._music == null or not is_instance_valid(Feedback._music):
 		Feedback._music = AudioStreamPlayer.new()
 		Feedback._music.name = "HanulMusic"
