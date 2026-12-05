@@ -19,6 +19,9 @@ var aim_dir: Vector2 = Vector2.ZERO
 var aim_steered: bool = false
 ## 끈 세기 0~1 (ChargeAim.power): 거리를 고르는 기술(세종 성좌진)이 끝점 거리로.
 var aim_power: float = 1.0
+## 손가락으로 끌어 거리까지 골랐는지 (SkillFlow 모으기만). 부르기(HomeSummonCast)는 방향만 잡아 aim_steered는 켜도 이건 끈다
+## — 켜 두면 성좌진이 끈 세기 1(820px)로 화면 끝까지 뻗어 우두머리 위로 몰렸다 (부르기 18.8%, 14.1 e870a96f부터).
+var aim_reach_chosen: bool = false
 var _thud_done: bool = false
 ## 계속 치는 기술의 첫 닿음 진동을 냈는지 (first_tick_buzz; _thud_done과 따로 → 마지막 닿음 hit()의 퍽·진동이 남는다).
 var _tick_buzz_done: bool = false

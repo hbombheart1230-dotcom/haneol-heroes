@@ -148,7 +148,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		if to.length() > 1.0:
 			dir = to.normalized()
 			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
-	var exact := steers_reach() and charge_aim and ctx.aim_steered
+	var exact := steers_reach() and charge_aim and ctx.aim_steered and ctx.aim_reach_chosen  # 부르기는 거리를 고르지 않음
 	if exact:  # 끌어 고른 거리 (화면 끝에서 자름)
 		far = minf(steer_far(ctx.aim_power), view_reach(ctx.player, from, dir))
 	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45, exact)  # 가운데 별은 가까워도 reach의 0.45 이상

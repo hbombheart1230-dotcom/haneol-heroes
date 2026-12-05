@@ -34,3 +34,12 @@ func test_exact_points_end_at_the_chosen_spot() -> void:
 		assert_float(pts[pts.size() - 1].length()).is_equal_approx(far, 0.01)
 		for p in pts:
 			assert_float(p.length()).is_less_equal(far + 0.01)  # 가까이 고르면 가운데 별도 그 안
+
+
+## 부르기는 방향만 잡는다 (aim_steered) — 거리 고르기(aim_reach_chosen)는 손가락으로 끈 모으기만 (부르기 18.8%, 14.1 e870a96f).
+func test_summon_steering_does_not_choose_reach() -> void:
+	var ctx := SkillContext.new()
+	assert_bool(ctx.aim_reach_chosen).is_false()
+	var src := FileAccess.get_file_as_string("res://scripts/skills/home_summon_cast.gd")
+	assert_bool(src.contains("aim_reach_chosen = true")).is_false()
+	assert_bool(FileAccess.get_file_as_string("res://scripts/skills/skill_flow.gd").contains("ctx.aim_reach_chosen = ctx.aim_steered")).is_true()
