@@ -1,0 +1,83 @@
+extends SceneTree
+## 원거리 회피 = 튕겨내기 gif (ArrowDeflect, 2026-12-05): 적 하나를 영웅 위에 세워 쏘게 하고, 탄이 가까이 오면 옆으로 내닫는다.
+## 튕겨낸 붓 획이 쏜 적에게 되날아가는 장면을 f_000.png + times.txt로 (frames_to_gif). 찍는 동안 그리기 호출 평균·최대를 "DEFLECT draws"로.
+## godot --path . --resolution 720x1280 -s res://tools/shots/deflect_gif.gd -- <출력 폴더> <무대 id> <영웅 id> <적 .tres> [시간 배율=0.5]
+
+const CROP := Rect2i(60, 260, 600, 700)
+var main: Node
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	var out := a[0]
+	var scale := float(a[4]) if a.size() > 4 else 0.5
+	DirAccess.make_dir_recursive_absolute(out)
+	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
+	GameSettings.title_seen = true
+	GameSettings.intro_seen = true
+	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
+	GameSettings.stage_picked = true
+	GameSettings.stage_id = StringName(a[1])
+	GameSettings.hero_id = StringName(a[2])
+	GameSettings.tutorial_done = true
+	GameSettings.tutorial_enabled = false
+	GameSettings.hero_picked = true
+	GameSettings.opening_seen = true
+	GameSettings.story_enabled = false
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 10:
+		await process_frame
+	var player := main.get_node("Player") as Player
+	player.grant_invulnerability(9999.0)
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	var d := load(a[3]) as EnemyData
+	var e := sp.spawn_at(d, player.global_position + Vector2(0, -380), Callable(), true)
+	var arrows: Array = []
+	e.get_parent().child_entered_tree.connect(func(n: Node) -> void:
+		if n is EnemyArrow:
+			arrows.append(n))
+	var shots: Array[Image] = []
+	var times := PackedInt32Array()
+	var draws: Array[float] = []
+	var dashed := false
+	var left := -1
+	Engine.time_scale = scale
+	for f in 1500:
+		await physics_frame
+		if e and is_instance_valid(e):
+			e.global_position = player.global_position + Vector2(0, -380)
+		if not dashed:
+			for ar in arrows:
+				if is_instance_valid(ar) and (ar as Node2D).global_position.distance_to(player.global_position) < 110.0:
+					player.request_dash(Vector2.RIGHT)
+					dashed = true
+					left = 70
+					break
+		if left >= 0:
+			if left % 2 == 0:
+				await process_frame
+				shots.append(root.get_texture().get_image().get_region(CROP))
+				times.append(GameTime.now_ms())
+				draws.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+			left -= 1
+			if left < 0:
+				break
+	Engine.time_scale = 1.0
+	var t0 := times[0] if not times.is_empty() else 0
+	var ft := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
+	for i in shots.size():
+		shots[i].save_png("%s/f_%03d.png" % [out, i])
+		ft.store_line(str(times[i] - t0))
+	ft.close()
+	var mx := 0.0
+	var sum := 0.0
+	for x in draws:
+		sum += x
+		mx = maxf(mx, x)
+	print("DEFLECT draws %.1f max %.0f frames %d dashed %s" % [sum / maxf(draws.size(), 1.0), mx, shots.size(), dashed])
+	quit()
