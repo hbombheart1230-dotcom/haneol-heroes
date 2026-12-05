@@ -54,7 +54,7 @@ func test_hero_push_table() -> void:
 	var gw: HeroData = load("res://data/heroes/gwanggaeto.tres")
 	assert_float((gw.kit.tap as QuakeSkill).launch_px).is_between(100.0, 130.0)
 	var sj: HeroData = load("res://data/heroes/sejong.tres")
-	assert_float((sj.kit.tap as JeongeumSkill).launch_px).is_between(80.0, 130.0)
+	assert_float((sj.kit.tap as JeongeumSkill).launch_px).is_equal(0.0)  # 2026-12-06 안 가: 밀지 않아 적이 글자 띠 안에 머묾
 	var sa: HeroData = load("res://data/heroes/shin_saimdang.tres")
 	assert_float(sa.attack.heavy_launch_px).is_between(50.0, 130.0)  # 2026-12-04 v3: 110→60 (다시 걸어가는 답답함)
 	var small := yi.attack.melee_knockback * ComboSteps.at(yi.attack.step_knockback_mults, 1, 1.0) / 8.0

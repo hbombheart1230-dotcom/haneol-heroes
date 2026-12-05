@@ -5,8 +5,14 @@ extends Node2D
 
 ## 글자 글꼴 크기(px). 써지는 동안 크게 찍히는 것은 늘려 그린다.
 const GLYPH_PX := 46
+## 겹침 상한을 셀 때 쓰는 무리 (JeongeumSkill.max_rings).
+const GROUP := &"hero_glyph_rings"
 
 var ctx: SkillContext
+## 부른 영웅 (겹침 상한을 영웅마다 센다).
+var owner_node: Node
+## 켜면 우두머리급(우두머리·중간 우두머리)은 글자에 맞아도 멈칫·경직 없이 피해만 (4타가 연타마다 나와 우두머리를 묶지 않게).
+var boss_soft: bool = false
 var follow: Node2D
 var glyphs: String = "ㄱㄴㄷㅁㅅㅇ"
 var radius: float = 110.0
@@ -39,6 +45,21 @@ var hit_core: bool = true
 var hits: int = 0
 var _age: float = 0.0
 var _last_hit: Dictionary = {}
+
+
+## 한 번 맞힘 (마지막 한 바퀴는 크게). 우두머리급이고 boss_soft면 피해만 (멈칫·경직·큰 멈춤 없음).
+func _hit(en: Enemy, now: float) -> bool:
+	var last := now + hit_interval > duration
+	if boss_soft and CritterSwat.is_boss_tier(en):
+		en.soft_hit = true
+		var ok := ctx.tick_hit(en, damage, false)
+		en.soft_hit = false
+		return ok
+	return ctx.tick_hit(en, damage, last)
+
+
+func age() -> float:
+	return _age
 
 
 ## 글자 i가 써진 정도 (0 = 아직, 1 = 다 씀). 순수 계산.
@@ -75,14 +96,14 @@ func _physics_process(delta: float) -> void:
 				if now - float(_last_hit.get(id, -INF)) < hit_interval:
 					continue
 				_last_hit[id] = now
-				if ctx.tick_hit(en, damage, now + hit_interval > duration):  # 마지막 한 바퀴는 크게
+				if _hit(en, now):
 					hits += 1
 		var core: Enemy = follow as Enemy if follow and is_instance_valid(follow) else null  # 적에게 씌운 고리 (세종 SkillAim): 가운데 그 적도 같은 간격으로 맞는다
 		if hit_core and core and core.health and core.health.is_alive():
 			var cid := core.get_instance_id()
 			if now - float(_last_hit.get(cid, -INF)) >= hit_interval:
 				_last_hit[cid] = now
-				if ctx.tick_hit(core, damage, now + hit_interval > duration):  # 글자와 같은 연속 타격감 (마지막은 크게)
+				if _hit(core, now):  # 글자와 같은 연속 타격감 (마지막은 크게)
 					hits += 1
 	if _age >= duration:
 		queue_free()

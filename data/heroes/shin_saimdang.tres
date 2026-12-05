@@ -129,6 +129,14 @@ swarm_time = 0.5
 swarm_radius = 140.0
 swarm_petal_vfx = ExtResource("vs_critter_hit")
 swarm_max_alive = 1
+bite_radius = 50.0
+boss_soft = true
+touch_radius = 45.0
+trail_slow_radius = 40.0
+trail_slow = 0.85
+trail_slow_time = 0.4
+boss_bite_slow = 0.85
+boss_bite_slow_time = 0.5
 
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
@@ -232,6 +240,7 @@ dash_auto_cone_deg = 90.0
 dash = SubResource("Skill_dash")
 charge = SubResource("Skill_charge")
 counter = SubResource("Skill_counter")
+combo_finisher_free = true
 counter_window = 1.0
 dash_link_window = 0.45
 hold_threshold = 0.2

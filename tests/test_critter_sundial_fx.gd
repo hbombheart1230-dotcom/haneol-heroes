@@ -98,3 +98,132 @@ func test_sundial_glyphs_follow_sweep_ticks() -> void:
 	assert_bool(s.zodiac.unicode_at(0) >= 0xAC00 and s.zodiac.unicode_at(0) <= 0xD7A3).is_true()  # 한글 (붓 글꼴에 있는 글자)
 	if is_instance_valid(n):
 		n.free()
+
+
+## 4타 안 가 (사용자 2026-12-06): 세종·사임당도 연타 끝마다, 피해 숫자 그대로, 겹침 상한.
+func test_skill4_free_rules() -> void:
+	var sj := load(SJ) as HeroData
+	var sa := load(SA) as HeroData
+	assert_bool(sj.kit.combo_finisher_free).is_true()
+	assert_bool(sa.kit.combo_finisher_free).is_true()
+	var jg := sj.kit.tap as JeongeumSkill
+	assert_int(jg.damage).is_equal(10)
+	assert_float(jg.launch_px).is_equal(0.0)
+	assert_float(jg.glyph_hit_radius).is_greater(30.0)
+	assert_int(jg.max_rings).is_between(1, 3)
+	var cr := sa.kit.tap as CritterSkill
+	assert_int(cr.damage).is_equal(5)
+	assert_float(cr.bite_radius).is_greater(0.0)
+	var g := SkillGrowthData.get_default()
+	assert_bool(g.hit_props.has("bite_radius") and g.hit_props.has("glyph_hit_radius")).is_true()  # 단계 판정 크기 ×1.3을 받음
+
+
+func test_area_bite_hits_neighbours() -> void:
+	var ctx := SkillContext.new()
+	var enemies: Array = []
+	var mk := func(pos: Vector2) -> Enemy:
+		var e: Enemy = load("res://scenes/enemy.tscn").instantiate()
+		e.data = load("res://data/enemies/chaser.tres")
+		add_child(auto_free(e))
+		e.set_physics_process(false)
+		e.global_position = pos
+		enemies.append(e)
+		return e
+	var t: Enemy = mk.call(Vector2.ZERO)
+	var near: Enemy = mk.call(Vector2(30, 0))
+	var far: Enemy = mk.call(Vector2(300, 0))
+	ctx.enemy_source = func() -> Array: return enemies
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.ctx = ctx
+	c.damage = 4
+	c.bite_radius = 50.0
+	add_child(c)
+	var hp := [near.health.current, far.health.current]
+	assert_int(c._bite_area(t)).is_equal(1)
+	assert_int(near.health.current).is_less(hp[0])
+	assert_int(far.health.current).is_equal(hp[1])
+
+
+## 사용자 2026-12-06 "보스에 너무 강해서 (몰아 패고 경직)": 4타가 연타마다 나와도 우두머리급은 풀벌레 물기·정음진 글자에 멈칫하지 않는다.
+func test_boss_tier_never_flinches_from_skill4() -> void:
+	assert_bool(((load(SA) as HeroData).kit.tap as CritterSkill).boss_soft).is_true()
+	assert_bool(((load(SJ) as HeroData).kit.tap as JeongeumSkill).boss_soft).is_true()
+	var boss: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	boss.data = load("res://data/enemies/boss_general.tres")
+	add_child(auto_free(boss))
+	boss.set_physics_process(false)
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.flinch = 2
+	c.bites = 4
+	c.hits = 3  # 마지막 큰 물기 차례
+	c.boss_soft = true
+	assert_bool(c.soft_bite(boss)).is_true()
+	c.boss_soft = false
+	assert_bool(c.soft_bite(boss)).is_false()  # 예전: 마지막 물기는 멈칫
+
+
+## 범위 물기는 우두머리급을 빼고 (검토: 털기를 피해 우두머리를 같이 무는 길).
+func test_area_bite_skips_boss_tier() -> void:
+	var ctx := SkillContext.new()
+	var enemies: Array = []
+	var t: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	t.data = load("res://data/enemies/chaser.tres")
+	add_child(auto_free(t))
+	t.set_physics_process(false)
+	var boss: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	boss.data = load("res://data/enemies/boss_general.tres")
+	add_child(auto_free(boss))
+	boss.set_physics_process(false)
+	boss.global_position = Vector2(20, 0)
+	enemies.append(t)
+	enemies.append(boss)
+	ctx.enemy_source = func() -> Array: return enemies
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.ctx = ctx
+	c.damage = 4
+	c.bite_radius = 50.0
+	add_child(c)
+	var hp := boss.health.current
+	assert_int(c._bite_area(t)).is_equal(0)
+	assert_int(boss.health.current).is_equal(hp)
+
+
+## 사용자 2026-12-06 ①: 단계로 안 크던 판정이 단계를 받음 (무는 거리·지나간 자리 느림·끌기 반경), 우두머리는 멈칫 대신 느림.
+func test_stage_scaled_reach_and_trail_slow() -> void:
+	var g := SkillGrowthData.get_default()
+	for p in ["touch_radius", "trail_slow_radius", "gather_radius", "bite_radius", "glyph_hit_radius"]:
+		assert_bool(g.hit_props.has(p)).override_failure_message(p).is_true()
+	var cr := (load(SA) as HeroData).kit.tap as CritterSkill
+	assert_float(cr.trail_slow_radius).is_greater(0.0)
+	assert_float(cr.boss_bite_slow).is_less(1.0)
+	var ctx := SkillContext.new()
+	var en: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	en.data = load("res://data/enemies/chaser.tres")
+	add_child(auto_free(en))
+	en.set_physics_process(false)
+	ctx.enemy_source = func() -> Array: return [en]
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.ctx = ctx
+	c.trail_slow_radius = 40.0
+	add_child(c)
+	assert_int(c._trail_slow_at(Vector2(10, 0))).is_equal(1)
+	assert_float(en.speed_scale()).is_less(1.0)
+
+
+## 검토 12-06: 꼬리 느림은 날아갈 때만·우두머리급 빼기, 무는 거리 0단계도 예전(34)만큼 (45 × 0.75).
+func test_trail_slow_only_when_flying_and_not_boss() -> void:
+	var cr := (load(SA) as HeroData).kit.tap as CritterSkill
+	assert_float(cr.touch_radius * 0.75).is_greater_equal(33.0)
+	var ctx := SkillContext.new()
+	var boss: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	boss.data = load("res://data/enemies/boss_general.tres")
+	add_child(auto_free(boss))
+	boss.set_physics_process(false)
+	ctx.enemy_source = func() -> Array: return [boss]
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.ctx = ctx
+	c.trail_slow_radius = 60.0
+	add_child(c)
+	assert_int(c._trail_slow_at(Vector2.ZERO)).is_equal(0)  # 우두머리급은 꼬리 느림 없음
+	var src := FileAccess.get_file_as_string("res://scripts/combat/summon_critter.gd")
+	assert_bool(src.contains("trail_fly_min")).is_true()  # 머무는 동안은 끔

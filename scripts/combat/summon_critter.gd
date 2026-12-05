@@ -44,6 +44,16 @@ var shake_margin: float = 40.0
 var shake_every: float = 0.0
 ## 털리거나 맞아 사라질 때 먹물 튀김 (CritterSkill.swat_vfx, 없으면 그냥 사라짐).
 var swat_vfx: SkillVfxData
+## 0보다 크면 물 때 문 적 둘레 이 반경 안 다른 적도 같은 한 입 (CritterSkill.bite_radius).
+var bite_radius: float = 0.0
+## 지나간 자리 느림 (꼬리 점을 찍을 때 그 자리 반경 안 적), 우두머리급은 물 때 멈칫 대신 느림 (CritterSkill).
+var trail_slow_radius: float = 0.0
+var trail_slow: float = 0.85
+var trail_slow_time: float = 0.4
+## 꼬리 점 사이가 이 거리(px)보다 짧으면 머무는 중으로 보고 느림을 걸지 않는다.
+var trail_fly_min: float = 8.0
+var boss_bite_slow: float = 1.0
+var boss_bite_slow_time: float = 0.5
 ## 숏폼 '풀벌레 A' (사용자 2026-12-05): 날 때 뒤로 옅은 먹 꼬리 (점 trail_points개, trail_gap초마다), 물 때마다 먹 꽃 (bite_vfx).
 var trail_points: int = 0
 var trail_gap: float = 0.05
@@ -70,8 +80,14 @@ func age() -> float:
 	return _age
 
 
+## 켜면 우두머리급은 어떤 물기에도 멈칫하지 않는다 (마지막 큰 물기 포함, 4타가 연타마다 나와 우두머리를 묶지 않게).
+var boss_soft: bool = false
+
+
 ## 이번 물기가 피해만 주는지 (적이 멈칫하지 않음, flinch).
 func soft_bite(t: Enemy) -> bool:
+	if boss_soft and CritterSwat.is_boss_tier(t):
+		return true
 	if flinch == 0 or is_last_bite():
 		return false
 	if flinch == 1:
@@ -182,6 +198,9 @@ func _physics_process(delta: float) -> void:
 		t.soft_hit = false
 		if bit:  # 사라지기 전 마지막 물기는 크게
 			hits += 1
+			if boss_bite_slow < 1.0 and boss_soft and CritterSwat.is_boss_tier(t):
+				t.slow(boss_bite_slow, boss_bite_slow_time)  # 우두머리급: 멈칫 대신 느림
+			_bite_area(t)
 			ctx.impact(t.global_position)  # 문 자리에 매화 꽃잎
 			if bite_vfx:
 				Feedback.vfx_burst(bite_vfx, t.global_position, t.global_position - global_position, 0)  # 작은 먹 꽃
@@ -192,6 +211,33 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## 지나간 자리 느림: 이 자리 반경 안 살아 있는 적을 잠깐 느리게 (피해 없음). 반환: 느리게 한 수 (시험).
+func _trail_slow_at(at: Vector2) -> int:
+	if trail_slow_radius <= 0.0 or trail_slow >= 1.0 or ctx == null:
+		return 0
+	var n := 0
+	for en in ctx.enemies_in_radius(at, trail_slow_radius):
+		if en.health.is_alive() and not CritterSwat.is_boss_tier(en):  # 우두머리급은 물 때 느림만 (꼬리로 늘 느려지지 않게)
+			en.slow(trail_slow, trail_slow_time)
+			n += 1
+	return n
+
+
+## 범위로 물기: 문 적 둘레 bite_radius 안 다른 살아 있는 적(우두머리급 빼고)에게 같은 한 입 (가벼운 물기, 마지막 크게는 문 적만). 반환: 더 문 수 (시험).
+func _bite_area(t: Enemy) -> int:
+	if bite_radius <= 0.0 or ctx == null or not is_instance_valid(t):
+		return 0
+	var n := 0
+	for en in ctx.enemies_in_radius(t.global_position, bite_radius):
+		if en == t or not en.health.is_alive() or CritterSwat.is_boss_tier(en):
+			continue  # 우두머리급은 범위 물기에서 뺀다: 옆 잡몹을 문 풀벌레가 털기를 피해 우두머리를 같이 물던 것 (검토, 사용자 '보스에 너무 강함')
+		en.soft_hit = soft_bite(en)
+		if ctx.tick_hit(en, bite_damage(en), false):
+			n += 1
+		en.soft_hit = false
+	return n
+
+
 ## 먹 꼬리 점 (전역 좌표, 오래된 것부터). 그림만.
 func _trail_step(delta: float) -> void:
 	if trail_points <= 0:
@@ -200,6 +246,8 @@ func _trail_step(delta: float) -> void:
 	if _trail_t >= trail_gap:
 		_trail_t = 0.0
 		_trail.append(global_position)
+		if _trail.size() < 2 or _trail[_trail.size() - 2].distance_to(global_position) >= trail_fly_min:
+			_trail_slow_at(global_position)  # 날아갈 때만 (물고 머무는 동안은 끔: 같은 적이 계속 느려지던 것, 검토 12-06)
 		while _trail.size() > trail_points:
 			_trail.remove_at(0)
 

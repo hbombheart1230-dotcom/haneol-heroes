@@ -5,8 +5,9 @@ extends GdUnitTestSuite
 
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const DT := 1.0 / 60.0
-const FREE := ["yi_sun_sin", "gwanggaeto"]
-const KEPT := ["sejong", "shin_saimdang"]
+## 2026-12-06 사용자 안 가: 세종·사임당도 연타 끝마다 (네 영웅 다 쿨 없음). 쿨타임을 따르는 규칙 자체는 kit 사본에서 끄고 본다 (":kept").
+const FREE := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
+const KEPT := ["sejong:kept", "shin_saimdang:kept"]
 
 var player: Player
 var caster: SkillCaster
@@ -22,7 +23,8 @@ func after_test() -> void:
 
 
 func _setup(id: String) -> void:
-	var hero: HeroData = load("res://data/heroes/%s.tres" % id)
+	var kept := id.ends_with(":kept")
+	var hero: HeroData = load("res://data/heroes/%s.tres" % id.get_slice(":", 0))
 	casts = []
 	now = 0.0
 	player = auto_free(Player.new())
@@ -45,6 +47,9 @@ func _setup(id: String) -> void:
 	caster = auto_free(SkillCaster.new())
 	caster.player = player
 	caster.kit = hero.kit
+	if kept:  # 쿨타임을 따르는 규칙 (예전 세종·사임당)
+		caster.kit = hero.kit.duplicate()
+		caster.kit.combo_finisher_free = false
 	caster.projectile_scene = PROJECTILE_SCENE
 	caster.world = self
 	caster.enemy_source = func() -> Array: return []
@@ -119,7 +124,7 @@ func test_kept_heroes_still_wait_for_the_cooldown() -> void:
 
 ## 준비 표시 조건이 실제 결과와 같다: 쿨타임을 따르는 영웅이 쿨타임 중이면 준비가 아니다.
 func test_armed_is_false_while_a_kept_hero_waits() -> void:
-	_setup("sejong")
+	_setup("sejong:kept")
 	_taps(3)
 	caster._cd[SkillCaster.Slot.TAP] = 5.0
 	assert_bool(TapChain.finisher_armed(caster)).is_false()

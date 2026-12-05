@@ -60,6 +60,21 @@ const GROUP := &"hero_critters"
 ## 빠른 붓으로 간격이 줄면 상한도 같이 준다. 상한에 닿아 헛된 패는 후보에서 빠진다 (UpgradeEffect.useful).
 ## 무는 횟수로 끝나게 바꾸며 (2026-11-26) 기본은 끔: 켜면 안전 상한도 다음 마무리 간격 − lifetime_margin까지.
 @export var cap_lifetime: bool = false
+@export_group("범위로 물기 (사용자 2026-12-06 안 가, 영역 축)")
+## 0보다 크면 물 때마다 문 적 둘레 이 반경(px, 성장 단계 크기 배율을 받음) 안 다른 적도 같은 한 입 (피해 숫자 그대로).
+@export var bite_radius: float = 0.0
+## 켜면 우두머리·중간 우두머리는 어떤 물기에도 멈칫하지 않는다 (사용자 2026-12-06 "보스에 너무 강해서 — 몰아 패고 경직시키고").
+@export var boss_soft: bool = false
+## 단계로 크는 판정 (사용자 2026-12-06 ①): 무는 거리(px, 몸까지), 지나간 자리 느림 (반경·배율·시간, 반경 0이면 끔),
+## 우두머리급은 멈칫 대신 물 때마다 느림 (배율·시간, 1이면 끔). 피해 숫자 그대로.
+@export var touch_radius: float = 34.0
+@export var trail_slow_radius: float = 0.0
+@export var trail_slow: float = 0.85
+@export var trail_slow_time: float = 0.4
+## 꼬리 점 사이가 이 거리(px)보다 짧으면 머무는 중 (느림 안 걸음).
+@export var trail_fly_min: float = 8.0
+@export var boss_bite_slow: float = 1.0
+@export var boss_bite_slow_time: float = 0.5
 @export_group("숏폼 연출 (사용자 2026-12-05 풀벌레 A+C, 그림만)")
 ## A: 위에서 아래로 그려지며 나옴(초), 날 때 먹 꼬리 (점 수·굵기·색), 물 때마다 먹 꽃.
 @export var reveal_time: float = 0.0
@@ -125,6 +140,15 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		c.color = fx_color
 		c.art = grasshopper_art if c.kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art
 		c.art_size = critter_size
+		c.bite_radius = bite_radius
+		c.touch_radius = touch_radius
+		c.trail_slow_radius = trail_slow_radius
+		c.trail_slow = trail_slow
+		c.trail_slow_time = trail_slow_time
+		c.trail_fly_min = trail_fly_min
+		c.boss_bite_slow = boss_bite_slow
+		c.boss_bite_slow_time = boss_bite_slow_time
+		c.boss_soft = boss_soft
 		c.reveal_time = reveal_time
 		c.trail_points = trail_points
 		c.trail_width = trail_width
