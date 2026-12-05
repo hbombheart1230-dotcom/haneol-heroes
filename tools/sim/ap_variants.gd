@@ -20,6 +20,25 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	if v.begins_with("cf_"):  # 4번 모은 맛: cf_off = 새 칸들을 스크립트 기본값 (5660e64a 동작), cf_on = 가지 그대로
+		var h := load(hero_path) as HeroData
+		var props := ["last_radius_mult", "last_gap", "last_shake", "last_sfx", "last_vfx_gain", "spread_by_stage", "spacing_by_stage", "near_core_scale", "hits_by_stage", "mark_by_stage", "mark_slow"]
+		for sk in [h.kit.tap, h.kit.dash, h.kit.charge, h.kit.counter]:
+			if sk == null:
+				continue
+			var key := "cf:" + hero_path + ":" + str(sk.get_instance_id())
+			if not _wave_base.has(key):
+				var keep := {}
+				for k in props:
+					if k in sk:
+						keep[k] = sk.get(k)
+				_wave_base[key] = keep
+			var base: Dictionary = _wave_base[key]
+			for k in base:
+				var val = base[k] if v == "cf_on" else sk.get_script().get_property_default_value(k)
+				sk.set(k, val.duplicate() if val is PackedFloat32Array or val is PackedInt32Array else val)
+			if not base.is_empty():
+				print("[vs-variant] charge %s %s %s" % [v, h.id, str(base.keys().map(func(k): return "%s=%s" % [k, str(sk.get(k))]))])
 
 
 static func _stage(st: StageTheme, v: String) -> void:
