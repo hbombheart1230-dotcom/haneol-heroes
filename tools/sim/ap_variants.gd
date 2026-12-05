@@ -26,8 +26,14 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		var all: Array[EnemyTraitData] = _wave_base["gt:" + st.resource_path]
 		var keep: Array[EnemyTraitData] = []
 		for t in all:
-			if v == "hw_on" or not String(t.id).begins_with("hell_"):
+			if not String(t.id).begins_with("hell_"):
 				keep.append(t)
+			elif v == "hw_on":
+				keep.append(t)
+			elif v == "hw_w3" or v == "hw_all":  # 같은 성질, 3물결부터 / 전 물결 (지옥 전용 그대로)
+				var c := t.duplicate() as EnemyTraitData
+				c.min_wave = 3 if v == "hw_w3" else 0
+				keep.append(c)
 		st.grunt_traits = keep
 		print("[vs-variant] hell_waves %s traits %s" % [v, str(keep.map(func(t: EnemyTraitData) -> String: return String(t.id)))])
 
