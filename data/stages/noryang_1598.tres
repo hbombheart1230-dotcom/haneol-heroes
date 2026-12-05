@@ -180,6 +180,7 @@ vignette = 0.4
 look = ExtResource("look")
 camera_zoom = 1.09
 waves = SubResource("Waves")
+telegraph_fill_mult = 1.3
 boss_contrast_color = Color(1, 0.82, 0.4, 1)
 zones = Array[ExtResource("z_script")]([SubResource("Zone_own"), SubResource("Zone_enemy"), SubResource("Zone_flag")])
 grass_per_mpx = 0.0

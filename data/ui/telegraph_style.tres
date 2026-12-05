@@ -5,10 +5,15 @@
 [resource]
 script = ExtResource("1")
 look = 1
+; 2026-12-05 색 점검(fx_color_check_12-05): 채움이 바닥 밝기를 안 바꿔 서늘한 바닥에선 회색 네모·갈색 바닥에선 안 보임 → 인주 채도↑·한지 밑칠↑(채움을 밝게)·테 인주 0.4 (11-26 "테 쨍함"으로 0.45 상한)
+seal_dull = Color(0.72, 0.16, 0.12, 1)
+rim_tint = 0.4
+fill_tint = 0.85
+paper_under_alpha = 0.28
 brush_alpha = 1.0
 halo_alpha = 0.85
 halo_extra = 12.0
 seal_band_width = 7.0
-seal_band_alpha = 0.6
+seal_band_alpha = 0.75
 ; 2026-12-04 낙관(빨간 도장) 끔: 사용자 "뭔지 모르겠다" — 치기 직전 신호는 예고 테두리 짙어짐으로 통일 (원 내려찍기는 떨어지는 것이 대신)
 stamp_flash_alpha = 0.0
