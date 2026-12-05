@@ -9,6 +9,15 @@ var _pending: bool = false
 var _age: float = -1.0  ## 보이는 중이면 0~show_time, 아니면 -1
 
 
+## 판 시작 예열(FxWarmupLayer)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 모든 물결 제목(한 줄로)과 중간 우두머리 줄.
+static func warm_texts() -> Array:
+	var d := WaveBannerData.default()
+	var titles := PackedStringArray()
+	for i in d.ordinals.size():
+		titles.append(d.title_for(i))
+	return [[UiStyle.TITLE_FONT, " ".join(titles), d.title_size, 6], [UiStyle.BODY_FONT, d.elite_note, d.note_size, 4]]
+
+
 ## 알림 요청. elite면 중간 우두머리 줄을 붙인다.
 func request(index: int, elite: bool) -> void:
 	var d := WaveBannerData.default()
