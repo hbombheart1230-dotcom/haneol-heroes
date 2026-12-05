@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EnemyClarity" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_clarity.gd" id="1_clarity"]
+
+[resource]
+script = ExtResource("1_clarity")
+ghost_scale = 0.6
+halo_scale = 0.3
+contrast_mult = 1.2
