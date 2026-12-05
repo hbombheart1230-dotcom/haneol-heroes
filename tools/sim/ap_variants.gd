@@ -21,6 +21,9 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 	if v.begins_with("mg"):  # 명량 보통 구루시마 공격 사이 틈 짝 (mgb 그대로 · mg80 쿨 ×0.8 · mg65 ×0.65)
 		_gap(v)
 		return
+	if v.begins_with("s"):  # 지옥 우두머리 리듬 부르기 짝 (sb 그대로 · s66 부르기 간격 ×0.66 · s50 ×0.5) — 지옥 측정에서만 씀
+		_summon(v)
+		return
 	if v.begins_with("t"):  # 지옥 합 짝 (toff 합 끔 · tb 합 그대로 · tboss 우두머리와 그 판 모든 적도 합)
 		_team(st, v)
 		return
@@ -192,3 +195,18 @@ static func _team(st: StageTheme, v: String) -> void:
 		e.team_play = true if v == "tboss" else bool(_team_base[e])
 		n += int(e.team_play)
 	print("[vs-variant] team %s enabled %s team_play %d/%d" % [v, MidTeam.enabled, n, all.size()])
+
+
+static var _summon_base := {}
+
+
+static func _summon(v: String) -> void:
+	var m := 0.66 if v == "s66" else (0.5 if v == "s50" else 1.0)
+	for path in HELL_BOSSES:
+		var f := (load(path) as EnemyData).boss_feel
+		if not _summon_base.has(f):
+			_summon_base[f] = [f.summon_every, f.summon_first]
+		var b: Array = _summon_base[f]
+		f.summon_every = float(b[0]) * m
+		f.summon_first = float(b[1]) * m if float(b[1]) > 0.0 else float(b[1])
+	print("[vs-variant] summon %s mult %.2f" % [v, m])
