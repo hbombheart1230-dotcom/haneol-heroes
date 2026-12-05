@@ -133,3 +133,16 @@ func test_unmodeled_attacks_only_keep_timing() -> void:
 	var reg := MidTeam._region(t, Vector2.ZERO, Vector2(100, 0), Vector2.RIGHT)
 	assert_bool(MidTeam.inside(reg, Vector2(250, 0), 0.0)).is_true()  # 찌르기는 띠
 	assert_bool(MidTeam.inside(reg, Vector2(250, 60), 0.0)).is_false()
+
+
+func test_unmodeled_first_keeps_aim_without_error() -> void:  # 첫 예고를 다 못 그리면 (빈 영역) 둘째는 박자만, 겨눔 그대로 (통합 12-06)
+	player.global_position = Vector2.ZERO
+	var second := _spawn("waegun_gunner_captain", Vector2(200, -300), 2)
+	second.set_meta(MidTeam.CUE, [EnemyAttack.now_sec(), []])
+	second.attack.set("_cooldown", 0.0)
+	assert_bool(second.attack.begin_windup(second.global_position, player)).is_true()
+	var before: Vector2 = second.attack.target_point
+	EnemyActions.on_windup(second)
+	assert_bool(second.has_meta(MidTeam.CUE)).is_false()
+	assert_vector(second.attack.target_point).is_equal(before)
+	second.attack.cancel()
