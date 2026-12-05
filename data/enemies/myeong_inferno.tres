@@ -121,6 +121,7 @@ draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+team_play = true
 defeat_retreat = true
 move_read_from = 1
 move_ally_from = 2

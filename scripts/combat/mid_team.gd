@@ -95,7 +95,7 @@ static func movable(a: EnemyAttack) -> bool:
 
 ## 영역 하나로 다 그려지는 공격인가 (빠질 길 확인이 믿을 만한가).
 static func modeled(a: EnemyAttack) -> bool:
-	return a != null and a.data != null and not a.data.leap and a.data.marks == null and a.fan_count <= 1
+	return a != null and a.data != null and not a.data.leap and a.data.marks == null and a.fan_count <= 1 		and not a.data.land_behind and not a.data.strike_at_self and a.data.aim_frac >= 1.0  # v05: 제 자리·벽 뒤·사이를 치는 공격은 그대로
 
 
 ## 지금 예고 영역 [꼴, 기준점, 방향, 반지름(또는 길이), 반폭·반각]. 꼴: 0 원, 1 부채꼴, 2 띠.
