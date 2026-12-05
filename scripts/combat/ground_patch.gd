@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 			_hurt_wait = data.hurt_every
 			hurt_ticks += 1
 			player.hit_log.note(&"poison")
-			player.health.damage(maxi(roundi(player.health.max * data.hurt_frac), 1))  # 풀불 화상처럼 무적·밀쳐내기 없이
+			PlayerHurt.light(player, maxi(roundi(player.health.max * data.hurt_frac), 1), &"poison")  # 풀불 화상처럼 무적·밀쳐내기 없이 알림만 (16.1)
 	queue_redraw()
 
 

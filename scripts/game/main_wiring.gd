@@ -22,7 +22,7 @@ static func connect_run(m: Node) -> void:
 		FirstTimeTip.attach(hud, func() -> bool: return m.tutorial_director != null and m.tutorial_director.running())  # 처음 한 번 뜨는 안내 띠
 		_connect_tips(m)
 	if player and player.health:
-		player.health.died.connect(func(_e: Node) -> void: m.state.player_died())
+		player.health.died.connect(func(_e: Node) -> void: DeathBeat.start(m, m.state, player))  # 쓰러지는 순간 한 박자 뒤 결과창 (16.1)
 	if spawner:
 		spawner.enemy_killed.connect(Callable(m, &"_on_enemy_killed"))
 		spawner.boss_spawned.connect(func(_b: Enemy) -> void: m.music_cue(&"boss"))

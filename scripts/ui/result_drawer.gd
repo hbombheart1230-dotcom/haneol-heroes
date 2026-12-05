@@ -24,10 +24,12 @@ static func draw(hud: Hud) -> void:
 	if hud.stage:
 		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
 			"%s · %s" % [hud.stage.year_label, hud.stage.title], 22, Color(UiStyle.PAPER, 0.7), w)
-	if not victory and hud.player:  # 쓰러짐: 가장 많이 맞은 것 한 줄
-		var cause := DefeatHint.cause_line(hud.player.hit_log)
-		if cause != "":
-			UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 292), cause, 24, UiStyle.PAPER, w)
+	if not victory and hud.player:  # 쓰러짐: 마지막 한 방 (16.1 안 '다') + 가장 많이 맞은 것
+		var y := panel.position.y + 292
+		for line in [DefeatHint.final_line(hud.player.hit_log), DefeatHint.cause_line(hud.player.hit_log)]:
+			if line != "":
+				UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, y), line, 24, UiStyle.PAPER, w)
+				y += 36
 	UiStyle.button(hud, replay_rect(s), "다시 하기", 36)
 	UiStyle.button(hud, list_rect(s), "전장 목록", 36)
 	if not victory and hud.summon_button:  # 쓰러짐: 같이 싸우기를 안 불렀으면 다시 데려오는 두 줄

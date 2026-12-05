@@ -1,7 +1,7 @@
 class_name HeroHpViewData
 extends Resource
 ## 영웅 체력이 잘 보이게 하는 두 가지 (사용자 "제일 중요", 0.4.3): 발밑 작은 띠와 체력이 낮을 때 화면 가장자리 어두워짐.
-## 값은 모두 데이터. 붉은 인주는 적 위험 전용이라 영웅 쪽은 옥색·먹색만 쓴다.
+## 값은 모두 데이터. 붉은 인주는 적 위험 전용이라 영웅 쪽은 옥색·먹색·한지 금빛만 쓴다 (가장자리는 16.1부터 한지 금빛: 어두운 바닥에서 먹빛이 안 보였다).
 
 const PATH := "res://data/ui/hero_hp_view.tres"
 static var _cached: HeroHpViewData

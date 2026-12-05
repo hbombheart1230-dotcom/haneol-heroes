@@ -28,8 +28,11 @@ func test_chosen_values_are_on() -> void:
 	assert_bool(bh.slow).is_false()
 	assert_bool(BigHitFeel.new().on_hp(100, 10, 100)).is_true()
 	var rd := Feedback.feel_data().reaction_data()
-	assert_bool(rd.vignette_ink).is_true()
-	assert_that(rd.edge_color()).is_equal(rd.vignette_ink_color)
+	# 16.1 사용자 안 '다' (2026-12-05): 먹빛 가장자리는 어두운 바닥에서 안 보여 한지 금빛으로 — 여전히 빨강은 아님.
+	assert_bool(rd.vignette_ink).is_false()
+	var ec := rd.edge_color()
+	assert_that(ec).is_equal(rd.vignette_color)
+	assert_bool(ec.r > ec.g * 1.6 and ec.r > 0.4).override_failure_message(str(ec)).is_false()
 	for f in MARKS:
 		var m := (load("res://data/upgrades/synergies/%s.tres" % f) as SynergyDef).effect as SynergyMark
 		assert_bool(m.show_drips and m.show_splash and m.glow_button).override_failure_message(f).is_true()

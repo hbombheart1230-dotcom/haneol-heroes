@@ -10,6 +10,8 @@ var view := HpViewState.new()
 var _tex: ImageTexture
 var _tex_key := Vector3.ZERO  # 화면 너비·높이·깊이: 달라질 때만 다시 만든다
 var _last_a: float = 0.0
+## 다음 심장 소리까지 남은 실제 초 (DeathBeatData.heartbeat_below 아래일 때만 센다).
+var _beat_left: float = 0.0
 
 
 func _ready() -> void:
@@ -31,6 +33,7 @@ func _sync_to_screen() -> void:
 func _process(delta: float) -> void:
 	if player and player.health:
 		view.tick(delta / maxf(Engine.time_scale, 0.001), player.health.current, player.health.max)
+	_heartbeat(delta / maxf(Engine.time_scale, 0.001))
 	var a := alpha_now()
 	if a > 0.0 or _last_a > 0.0:  # 안 보이는 동안은 다시 그리지 않는다
 		queue_redraw()
@@ -72,3 +75,20 @@ func _edge_texture(vp: Vector2, depth: float) -> ImageTexture:
 	_tex = ImageTexture.create_from_image(img)
 	_tex_key = key
 	return _tex
+
+
+## 체력이 낮으면 숨쉬기 한 번마다 낮은 북 한 번 (심장 소리, 16.1 안 '다'). 체력이 올라가거나 쓰러지면 멈춘다.
+func _heartbeat(real_delta: float) -> void:
+	var d := DeathBeatData.get_default()
+	if not want_heartbeat(player, d.heartbeat_below):
+		_beat_left = 0.0
+		return
+	_beat_left -= real_delta
+	if _beat_left <= 0.0:
+		_beat_left = maxf(view.data.breath_period, 0.5)
+		if Feedback.instance:
+			Feedback.instance.play(d.heartbeat_sfx, 0.0, d.heartbeat_pitch)
+
+
+static func want_heartbeat(p: Player, below: float) -> bool:
+	return below > 0.0 and p != null and p.health != null and not p.health.is_dead() and p.health.max > 0 		and float(p.health.current) / float(p.health.max) < below
