@@ -22,6 +22,7 @@ width = 50.0
 
 [resource]
 script = ExtResource("1_enemy")
+rim_halo = 0.3
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_soldier"
