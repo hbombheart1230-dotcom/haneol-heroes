@@ -18,7 +18,7 @@ static var skill_button_enabled: bool = false
 ## 설정 화면: 효과음·음악 크기 (0~1), 타격 진동, 이야기 보기.
 static var sfx_volume: float = 0.8
 static var music_volume: float = 0.8
-static var haptics_enabled: bool = true
+static var haptics_enabled: bool = false
 ## 진동 무늬 시험 (설정 "진동 무늬", 저장, 개발용): 0 지금 그대로 · 1 가 · 2 나 (HapticBook, HapticPlayer).
 static var haptic_pattern: int = 0
 const HAPTIC_PATTERNS := 3
