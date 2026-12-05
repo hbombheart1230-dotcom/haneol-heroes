@@ -53,7 +53,10 @@ func _draw() -> void:
 	var vp := get_viewport_rect().size
 	var tex := _edge_texture(vp, view.data.edge_depth)
 	var c := view.data.edge_color
-	draw_texture_rect(tex, Rect2(Vector2.ZERO, vp), false, Color(c.r, c.g, c.b, a))
+	var db := DeathBeatData.get_default()  # 두 겹: 바깥 먹빛(밝은 바닥) + 안쪽으로 들인 금빛(어두운 바닥)
+	draw_texture_rect(tex, Rect2(Vector2.ZERO, vp), false, Color(db.edge_dark, a * db.edge_dark_mult))
+	var inset := minf(vp.x, vp.y) * db.low_gold_inset
+	draw_texture_rect(tex, Rect2(Vector2(inset, inset), vp - Vector2(inset, inset) * 2.0), false, Color(c.r, c.g, c.b, a))
 
 
 ## 가장자리에서 안쪽으로 옅어지는 흰색(투명도) 질감. 깊이는 짧은 쪽 변의 비율.

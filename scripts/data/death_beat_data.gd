@@ -27,6 +27,18 @@ static var _cached: DeathBeatData
 @export var heartbeat_sfx: StringName = &"gugak_buk"
 @export var heartbeat_pitch: float = 0.55
 
+@export_group("가장자리 두 겹")
+## 맞음·낮은 체력 가장자리를 두 겹으로: 바깥 먹빛 띠(밝은 바닥에서 보임) + 안쪽 금빛 띠(어두운 바닥에서 보임).
+## 한 색만 쓰면 만주 모래땅(금빛)이나 밤 들판(먹빛) 한쪽에서 사라졌다 (16.1 촬영 확인).
+@export var edge_dark: Color = Color(0.04, 0.035, 0.05)
+## 먹빛 띠 진하기 배율 (금빛 띠 진하기 × 이 값).
+@export var edge_dark_mult: float = 0.85
+## 맞음 가장자리 깊이 (화면 짧은 쪽 비율): 먹빛·금빛.
+@export var hurt_dark_depth: float = 0.28
+@export var hurt_gold_depth: float = 0.16
+## 낮은 체력 금빛 띠를 안쪽으로 들이는 폭 (화면 짧은 쪽 비율).
+@export var low_gold_inset: float = 0.05
+
 @export_group("쓰러지는 순간")
 ## 느린 시간 길이(실제 초)와 배율. 0이면 예전처럼 바로 결과창.
 @export var slow_time: float = 0.7
