@@ -16,6 +16,9 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 	out.append([UiStyle.BODY_FONT, "0123456789:", 34, 6])  # 시계 (Hud)
 	out += RewardFx.warm_texts(hero)
 	out += skill_texts(hero, im)  # 기술이 띄우는 글자 (해시계 십이지 등)
+	out += DeathFx.warm_texts(hero)  # 세종 글자 조각
+	if stage:
+		out += ZoneHopCover.warm_texts(stage.zone_hop)  # 구역 넘기 글자 가림 (경복궁)
 	out += BossBanner.warm_texts(bosses(stage), view_w)
 	out += FirstTimeTip.warm_texts()
 	var fin := FinaleStamp.DATA

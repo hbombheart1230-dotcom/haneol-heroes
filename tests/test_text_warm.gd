@@ -69,3 +69,28 @@ func test_sundial_zodiac_is_warmed() -> void:
 	var list := TextWarm.skill_texts(load("res://data/heroes/sejong.tres") as HeroData, im)
 	assert_bool(_has(list, "자축인묘", 40, im.number_outline)).is_true()
 	assert_array(TextWarm.skill_texts(load(HERO) as HeroData, im)).is_empty()
+
+
+## 세종 글자 조각: 조각이 닿는 모든 크기(보통·큰 처치)를 8px 단위로 올린 크기마다 자모 전부가 예열에 (테두리는 그 크기 기준).
+## 글자 조각이 없는 영웅(순신)은 넣지 않는다.
+func test_death_glyph_sizes_are_warmed_for_sejong_only() -> void:
+	var d := DeathStyleData.get_default()
+	var sejong := load("res://data/heroes/sejong.tres") as HeroData
+	var list := DeathFx.warm_texts(sejong)
+	for big in [false, true]:
+		var k := d.size_k(big)
+		for px in range(int(DeathFx.GLYPH_PX.x * k), int(DeathFx.GLYPH_PX.y * k) + 1):
+			var b := SteppedText.base_px(px)
+			assert_bool(_has(list, d.glyphs, b, maxi(roundi(b / 9.0), 2))).override_failure_message("글자 조각 %d px 빠짐" % b).is_true()
+	assert_int(list.size()).is_less_equal(6)
+	assert_array(DeathFx.warm_texts(load(HERO) as HeroData)).is_empty()
+
+
+## 구역 넘기 글자 가림(경복궁): 가림 글자가 차오르며 닿는 단위 크기마다 테두리 없이. 글자 가림이 아닌 전장은 없음.
+func test_zone_cover_glyph_sizes_are_warmed() -> void:
+	var f := (load("res://data/stages/gyeongbokgung_1433.tres") as StageTheme).zone_hop
+	var list := ZoneHopCover.warm_texts(f)
+	for i in 40:
+		var px := int(f.glyph_px * (0.6 + 0.6 * (i / 39.0)))
+		assert_bool(_has(list, f.glyph_set[0], SteppedText.base_px(px), 0)).override_failure_message("가림 %d px 빠짐" % px).is_true()
+	assert_array(ZoneHopCover.warm_texts((load(STAGE) as StageTheme).zone_hop)).is_empty()  # 한산: 붓 닦기 가림

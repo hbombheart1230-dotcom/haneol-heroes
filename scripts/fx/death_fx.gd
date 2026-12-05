@@ -5,6 +5,8 @@ extends Node2D
 ## 프레임마다 배열을 만들지 않는다.
 
 enum Bit { TEX, GLYPH, BLOB, FLASH }
+## 글자 조각 크기 범위 (px, 처치 배율 size_k 곱하기 전).
+const GLYPH_PX := Vector2(30.0, 44.0)
 
 var data: DeathStyleData
 ## 조각
@@ -110,7 +112,7 @@ func burst(pos: Vector2, element: StringName, big: bool) -> void:
 					_bit(Bit.TEX, at, v, VfxRng.range_f(0.4, 0.6) * tk, VfxRng.range_f(22.0, 32.0) * k, 0.0, Color.WHITE, d.star_art, "")
 					continue
 				var g := d.glyphs[VfxRng.i() % maxi(d.glyphs.length(), 1)] if d.glyphs != "" else "ㅇ"
-				_bit(Bit.GLYPH, at, v, VfxRng.range_f(0.6, 0.9) * tk, VfxRng.range_f(30.0, 44.0) * k, -40.0, d.glyph_color, null, g)
+				_bit(Bit.GLYPH, at, v, VfxRng.range_f(0.6, 0.9) * tk, VfxRng.range_f(GLYPH_PX.x, GLYPH_PX.y) * k, -40.0, d.glyph_color, null, g)
 			for i in d.count(d.star_bits, big):
 				var v := Vector2.from_angle(VfxRng.f() * TAU) * VfxRng.range_f(40.0, 120.0) * k + Vector2(0, -60.0)
 				_bit(Bit.TEX, pos + Vector2(0, -36), v, VfxRng.range_f(0.4, 0.6) * tk, VfxRng.range_f(28.0, 42.0) * k,
@@ -290,7 +292,31 @@ func _draw() -> void:
 		var c := _b_color[i]
 		c.a *= 1.0 - k * k
 		var s := _b_size[i]
-		draw_set_transform(_b_pos[i], 0.0, Vector2.ONE)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-s * 0.5, s * 0.35), _b_glyph[i], int(s), c, s,
-			Color(0, 0, 0, 0.6 * c.a), maxi(roundi(s / 9.0), 2))
+		# 8px 단위 크기로 그리고 줄여 그림 (조각마다 크기가 달라 글꼴이 크기마다 글자판을 새로 만들었다 — S20 대마도 16~28ms, 끊김 12-05).
+		# 테두리는 단위 크기 기준 굵기를 같이 줄이므로 전과 같은 s/9 굵기.
+		SteppedText.text(self, UiStyle.TITLE_FONT, _b_pos[i] + Vector2(-s * 0.5, s * 0.35), _b_glyph[i], int(s), c, s,
+			Color(0, 0, 0, 0.6 * c.a), _glyph_outline(SteppedText.base_px(int(s))))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 글자 조각 테두리 굵기 (그리는 글꼴 크기 기준).
+static func _glyph_outline(px: int) -> int:
+	return maxi(roundi(px / 9.0), 2)
+
+
+## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: hero가 글자 조각으로 쓰러뜨리는 영웅(세종)이면
+## 조각 글자 모두를 조각이 닿는 단위 크기마다 (보통·큰 처치 배율, _draw와 같은 글꼴·테두리).
+static func warm_texts(hero: HeroData) -> Array:
+	var d := DeathStyleData.get_default()
+	var out: Array = []
+	if hero == null or d == null or d.element_of(hero.id) != &"glyph" or d.glyphs == "":
+		return out
+	var seen := {}
+	for big in [false, true]:
+		var k := d.size_k(big)
+		for px in range(int(GLYPH_PX.x * k), int(GLYPH_PX.y * k) + 1):
+			var b := SteppedText.base_px(px)
+			if not seen.has(b):
+				seen[b] = true
+				out.append([UiStyle.TITLE_FONT, d.glyphs, b, _glyph_outline(b)])
+	return out
