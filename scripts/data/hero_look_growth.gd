@@ -23,6 +23,14 @@ extends Resource
 @export var rim_alpha: float = 0.85
 @export var rim_size: float = 1.12
 @export var rim_color: Color = Color(1.0, 0.86, 0.5)
+## 4단계 표지 (판 밖 결, 사용자 2026-12-06 '가' 시험): 기술 그림 둘레에 금빛 붓 점·별 몇 개 (VfxPieces.glint, 빛 층).
+## 수(0이면 없음)·크기(그림 지름 배)·색·별 모양·둘레 반경(그림 지름 배)·머무는 초. 모양·크기·판정은 그대로.
+@export var sig_count: int = 0
+@export var sig_size: float = 0.09
+@export var sig_color: Color = Color(1.0, 0.86, 0.45)
+@export var sig_star: bool = false
+@export var sig_spread: float = 0.55
+@export var sig_life: float = 0.5
 ## 단계가 오른 다음 판 첫 기술: 가장자리 금빛 테가 이 초 동안 (0이면 없음).
 @export var fresh_rim_time: float = 0.4
 @export var fresh_rim_alpha: float = 0.9

@@ -182,3 +182,19 @@ func test_bolt_style_by_tier() -> void:
 	assert_float((LookDecor.bolt_style(v)[1] as Color).a).is_equal_approx(gw.look_growth.tail_alpha, 0.001)
 	LookTier.force(v.ramp.row, 3, gw.look_growth)
 	assert_float(float(LookDecor.bolt_style(v)[2])).is_greater(v.ink_shadow_width)
+
+
+## 4단계 표지 (판 밖 결): 4단계에만, 영웅마다 정한 수의 금빛·물빛 붓 점·별 — 모양·크기·판정과 무관.
+func test_signature_only_at_tier_four() -> void:
+	var pieces: VfxPieces = auto_free(VfxPieces.new())
+	for id in HEROES:
+		var g := _hero(id).look_growth
+		var d := SkillVfxData.new()
+		d.ramp = g.ramp
+		assert_int(g.sig_count).override_failure_message(id).is_greater(0)
+		for t in 5:
+			LookTier.force(g.ramp.row, t, g)
+			var n := LookDecor.signature(pieces, d, Vector2.ZERO, 200.0)
+			assert_int(n).override_failure_message("%s %d" % [id, t]).is_equal(g.sig_count if t >= 4 else 0)
+		assert_bool(g.sig_color.r > g.sig_color.b + 0.3 or g.sig_color.b > g.sig_color.r).override_failure_message(id).is_true()  # 금빛 또는 물빛 (붉은 인주 아님)
+		assert_float(g.sig_color.g).override_failure_message(id).is_greater(0.75)

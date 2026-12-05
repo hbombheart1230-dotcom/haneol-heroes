@@ -118,8 +118,9 @@ func tick_glint(d: SkillVfxData, center: Vector2, start: float, i: int, level: i
 	glint(center + Vector2.from_angle(a) * r, d.tick_size * d.size_mult(level), d.tick_color, true)
 
 
-func glint(pos: Vector2, size: float, color: Color, star: bool = false) -> void:
-	_glints.append({"pos": pos, "size": size, "color": color, "t": 0.0, "life": stage.tick_time, "star": star})
+## life > 0이면 그 초 동안 (기술 모습 성장 4단계 표지, LookDecor.signature), 아니면 눈금 번쩍 시간.
+func glint(pos: Vector2, size: float, color: Color, star: bool = false, life: float = -1.0) -> void:
+	_glints.append({"pos": pos, "size": size, "color": color, "t": 0.0, "life": life if life > 0.0 else stage.tick_time, "star": star})
 	_cap(_glints, stage.max_ticks)
 
 

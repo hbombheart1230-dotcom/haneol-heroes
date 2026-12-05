@@ -150,3 +150,16 @@ static func bolt_style(v: SkillVfxData) -> Array:
 	if t >= LookTier.BLEED_FROM:
 		shw *= g.bleed_size + 0.4
 	return [col, sh, shw]
+
+
+## 4단계 표지: 그림(지름 size, 가운데 pos) 둘레에 금빛 붓 점·별 (pieces의 빛 층). 반환: 놓은 수 (시험).
+static func signature(pieces: VfxPieces, d: SkillVfxData, pos: Vector2, size: float) -> int:
+	var g := LookTier.growth_for(d.ramp) if d else null
+	if pieces == null or g == null or g.sig_count <= 0 or LookTier.tier_for(d.ramp) < LookTier.LAYER_FROM or size <= 0.0:
+		return 0
+	for i in g.sig_count:
+		var a := TAU * (float(i) + VfxRng.f() * 0.6) / float(g.sig_count)
+		var r := size * g.sig_spread * lerpf(0.75, 1.1, VfxRng.f())
+		pieces.glint(pos + Vector2.from_angle(a) * r, size * g.sig_size * lerpf(0.7, 1.2, VfxRng.f()), g.sig_color,
+			g.sig_star, g.sig_life)
+	return g.sig_count

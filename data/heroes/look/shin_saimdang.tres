@@ -11,3 +11,7 @@ tail_color = Color(0.16, 0.07, 0.2, 1)
 bleed_color = Color(0.12, 0.06, 0.16, 1)
 sfx_layer = &"gugak_gaya"
 sfx_pitch = 1.0
+sig_count = 7
+sig_star = false
+sig_color = Color(1, 0.84, 0.66, 1)
+sig_size = 0.09
