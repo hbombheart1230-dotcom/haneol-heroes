@@ -18,6 +18,9 @@ static func list() -> PackedStringArray:
 static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 	if v == "":
 		return
+	if v.begins_with("mg"):  # 명량 보통 구루시마 공격 사이 틈 짝 (mgb 그대로 · mg80 쿨 ×0.8 · mg65 ×0.65)
+		_gap(v)
+		return
 	if v.begins_with("h"):  # 지옥 우두머리 수 짝 (hb 그대로 · hpin 호위 합 넓게 · hlow 약점 노리기 일찍 · hall 둘 다)
 		_hell(v)
 		return
@@ -111,3 +114,31 @@ static func _hell(v: String) -> void:
 			if v in ["hlow", "hall"]:
 				t.low_hp_frac = 0.5; t.low_rest_mult = 0.5
 	print("[vs-variant] hell %s" % v)
+
+
+static var _gap_base := {}
+
+
+static func _gap(v: String) -> void:
+	var e := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
+	var all: Array[EnemyAttackData] = []
+	var stack: Array = []
+	stack.append_array(e.patterns)
+	if e.attack:
+		stack.append(e.attack)
+	for ph in e.phases:
+		if ph:
+			stack.append_array(ph.patterns)
+	while not stack.is_empty():
+		var a := stack.pop_back() as EnemyAttackData
+		if a == null or all.has(a):
+			continue
+		all.append(a)
+		if a.follow_up:
+			stack.append(a.follow_up)
+	var m := 0.8 if v == "mg80" else (0.65 if v == "mg65" else 1.0)
+	for a in all:
+		if not _gap_base.has(a):
+			_gap_base[a] = a.cooldown
+		a.cooldown = float(_gap_base[a]) * m
+	print("[vs-variant] gap %s attacks %d mult %.2f" % [v, all.size(), m])
