@@ -76,12 +76,15 @@ static func band(c: CanvasItem, back: Vector2, front: Vector2, n: Vector2, k: fl
 		_stamp(c, front, s, k, flash)
 
 
-## 지옥 방향 틀기 도장 (BossHell): 꺾인 줄 앞 끝에 예고 끝 도장을 scale배로 한 번 — 맞기 직전 번쩍(채움·테두리 밝게)과 모양이 다르다.
-static func turn_stamp(c: CanvasItem, at: Vector2, scale: float) -> void:
+## 지옥 방향 틀기 신호 (BossHell): 몸 가장자리에서 새 방향으로 붓 한 획(stroke px) + 그 끝에 예고 끝 도장 scale배 —
+## '여기로 돌아섰다'를 화살처럼. 맞기 직전 번쩍(채움·테두리 밝게)과 모양이 다르다.
+static func turn_stamp(c: CanvasItem, at: Vector2, scale: float, dir: Vector2 = Vector2.ZERO, stroke: float = 0.0) -> void:
 	var s := TelegraphStyleData.default()
 	var px := s.stamp_px * scale
+	if stroke > 0.0 and dir != Vector2.ZERO:
+		Ink.stroke(c, at - dir * stroke, at - dir * px * 0.5, px * 0.32, Color(s.seal_bright, s.stamp_flash_alpha))
 	c.draw_set_transform(at, 0.18, Vector2.ONE)
-	Ink.blob(c, Vector2.ZERO, px * 0.62, Color(s.seal_dull, s.stamp_flash_alpha), 3.0, 0.14)
+	Ink.blob(c, Vector2.ZERO, px * 0.62, Color(s.seal_bright, s.stamp_flash_alpha), 3.0, 0.14)  # 밝은 인주 (예고 끝 도장은 흐린 인주)
 	Ink.stroke(c, Vector2(-px * 0.28, 0.0), Vector2(px * 0.28, 0.0), px * 0.2, Color(Ink.PAPER, s.stamp_flash_alpha * 0.55))
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
