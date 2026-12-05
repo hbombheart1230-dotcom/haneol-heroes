@@ -64,6 +64,9 @@ static func tick_world(s: BossSim, list: Array, res: Dictionary) -> void:
 			if (c as EnemyArrow).step(BossSim.DT):
 				c.free()
 			key = "arrow"
+		elif c is ArrowDeflect:  # 튕겨낸 탄도 판 틱으로 (손으로 굴리는 시뮬엔 물리 틱이 없다, 검토)
+			if (c as ArrowDeflect).step(BossSim.DT):
+				c.free()
 		if player.health.current < before:
 			res["by"][key] = int(res["by"].get(key, 0)) + before - player.health.current
 			if res.has("hits"):  # 패턴 보고용 (물결 시뮬 결과에는 없다)
