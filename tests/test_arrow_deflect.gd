@@ -50,8 +50,8 @@ func _arrow(shooter: Enemy, pos: Vector2, dir: Vector2) -> EnemyArrow:
 	return a
 
 
-func _deflects() -> Array:
-	return get_children().filter(func(c: Node) -> bool: return c is ArrowDeflect)
+func _deflects() -> Array:  # 앞 시험에서 끝나 지워질 차례인 것은 뺀다
+	return get_children().filter(func(c: Node) -> bool: return c is ArrowDeflect and not c.is_queued_for_deletion())
 
 
 func test_ranged_evade_opens_no_counter_but_melee_does() -> void:
@@ -99,7 +99,9 @@ func test_shooter_gone_fades_without_hitting() -> void:
 	for i in 12:
 		if a.step(DT):
 			break
-	var d := _deflects()[0] as ArrowDeflect
+	var ds := _deflects()
+	assert_int(ds.size()).is_equal(1)
+	var d := ds[0] as ArrowDeflect
 	archer.free()
 	var done := false
 	for i in 60:
