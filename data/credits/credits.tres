@@ -39,4 +39,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.")
-thanks = PackedStringArray("효과음: OpenGameArt — StarNinjas, artisticdude, rubberduck, Independent.nu (CC0)", "무대 음악 일부: Asianoriental1, OpenGameArt (CC0)", "바닥 질감: Poly Haven, ambientCG (CC0)", "한산 무늬: 『이충무공전서』 귀선도 (퍼블릭 도메인)", "경복궁 무늬: 서울대학교 규장각한국학연구원 소장 북궐후원도형 (퍼블릭 도메인)")
+thanks = PackedStringArray("효과음: OpenGameArt — StarNinjas, artisticdude, rubberduck, Independent.nu (CC0)", "바닥 질감: Poly Haven, ambientCG (CC0)", "한산 무늬: 『이충무공전서』 귀선도 (퍼블릭 도메인)", "경복궁 무늬: 서울대학교 규장각한국학연구원 소장 북궐후원도형 (퍼블릭 도메인)")

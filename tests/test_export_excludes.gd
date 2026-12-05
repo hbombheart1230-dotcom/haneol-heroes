@@ -84,6 +84,25 @@ func test_docs_are_excluded_and_unused() -> void:
 	assert_array(hits).override_failure_message("게임이 docs/ 아래 것을 씁니다 (내보내기에서 빠짐): %s" % ", ".join(hits)).is_empty()
 
 
+## 공통곡 4판(assets/audio/music/common/)은 아직 어디에도 안 붙어 내보내기에서 뺐다 (2026-12-05). 붙이면 제외 목록에서 지운다.
+func test_common_songs_are_excluded_and_unused() -> void:
+	var n := 0
+	for line in FileAccess.get_file_as_string(PRESETS).split("\n"):
+		if line.begins_with("exclude_filter="):
+			n += 1
+			assert_str(line).contains("assets/audio/music/common/*")
+	assert_int(n).is_equal(2)
+	var sources := PackedStringArray()
+	for d in SCAN_DIRS:
+		_collect(d, sources)
+	var hits := PackedStringArray()
+	for src in sources:
+		var body := FileAccess.get_file_as_string(src)
+		if body.contains("audio/music/common") or body.contains("common_field_") or body.contains("common_boss_"):
+			hits.append(src)
+	assert_array(hits).override_failure_message("게임이 공통곡을 씁니다 (내보내기에서 빠짐): %s" % ", ".join(hits)).is_empty()
+
+
 func _collect_docs(dir: String, into: PackedStringArray) -> void:
 	for f in DirAccess.get_files_at(dir):
 		var id := ResourceLoader.get_resource_uid(dir.path_join(f))

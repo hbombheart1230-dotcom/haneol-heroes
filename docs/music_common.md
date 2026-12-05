@@ -1,6 +1,6 @@
 # 수노 공통곡 4판 (자산·표만, 게임 연결 없음)
 
-`tools/audio/prepare_common.py`가 `build/music_src/common/`의 4판을 0.5 노래와 같은 방식(마디 단위 구간, LUFS 맞추기, ogg)으로 잘라 `assets/audio/music/common/<id>/`에 둔다. 표: `docs/music_common_table.json`. 어디에 쓸지는 정해지지 않았다.
+`tools/audio/prepare_common.py`가 `build/music_src/common/`의 4판을 0.5 노래와 같은 방식(마디 단위 구간, LUFS 맞추기, ogg)으로 잘라 `assets/audio/music/common/<id>/`에 둔다. 표: `docs/music_common_table.json`. 어디에 쓸지는 정해지지 않았다. 아직 안 써서 `export_presets.cfg` 제외 목록에 있다 — 쓰게 되면 거기서 빼기.
 
 | id | 구간 | 마디 | 길이(초) | LUFS(전→후) | 메모 |
 |---|---|---|---|---|---|
