@@ -64,7 +64,7 @@ def apply_look(t: str, name: str, role: str) -> str:
     rim, lift, contrast, tint, mix, death = ARMY_LOOK[army_of(name)]
     width = RIM_WIDTH[1] if role in ("elite", "boss") else RIM_WIDTH[0]
     width, lift, contrast = LOOK_OVERRIDE.get(name, (width, lift, contrast))
-    look = [f"rim_color = {rim}",f"rim_width = {width}", f"body_lift = {lift}", f"body_contrast = {contrast}",
+    look = [f"rim_color = {rim}", f"rim_width = {width}", f"body_lift = {lift}", f"body_contrast = {contrast}",
             f"army_tint = {tint}", f"tint_mix = {mix}"]
     if death != "smoke":
         look.append(f'death_style = &"{death}"')
