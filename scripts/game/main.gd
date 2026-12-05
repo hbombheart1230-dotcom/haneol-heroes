@@ -218,7 +218,18 @@ func _begin_build() -> void:
 
 
 ## 렌더 프레임 기준 성능 기록 (플레이 중에만).
+var _pm := [0.0, 0.0, 0.0]
+func _probe_mem() -> void:
+	var now := [Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED), Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)]
+	for i in 3:
+		var d: float = now[i] - _pm[i]
+		if absf(d) > 512 * 1024 and _pm[i] > 0.0:
+			print("[gpumem] %s %+.2fMB -> %.1fMB at %d" % [["tex", "buf", "vid"][i], d / 1048576.0, now[i] / 1048576.0, Time.get_ticks_msec()])
+	_pm = now
+
+
 func _process(delta: float) -> void:
+	_probe_mem()
 	if waiting_pick:
 		return
 	if state.is_playing() and not is_choosing():  # 느린 시간 동안은 프레임 시간이 왜곡돼 제외
