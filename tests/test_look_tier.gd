@@ -85,6 +85,10 @@ func test_decor_adds_layers_by_tier_and_keeps_tier_zero_untouched() -> void:
 	var still: VfxInkShadow = auto_free(VfxInkShadow.new())
 	LookDecor.burst(still, d, Vector2.ZERO, 0.0, 200.0, Vector2.ZERO, 0.5, 1.2)
 	assert_int(still.count()).is_equal(3)  # 방향 없는 그림: 꼬리는 그림 각도 쪽으로
+	d.piece_count = 6  # 조각으로 모이는 그림: 꾸밈 없이 색 띠만
+	var pieces: VfxInkShadow = auto_free(VfxInkShadow.new())
+	LookDecor.burst(pieces, d, Vector2.ZERO, 0.0, 200.0, Vector2.RIGHT, 0.5, 1.2)
+	assert_int(pieces.count()).is_equal(0)
 	var plain := SkillVfxData.new()  # 영웅 색 띠 없는 그림 (적·무대): 그대로
 	plain.decal = d.decal
 	var none: VfxInkShadow = auto_free(VfxInkShadow.new())

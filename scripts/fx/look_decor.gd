@@ -10,19 +10,20 @@ static func burst(shadow: VfxInkShadow, d: SkillVfxData, pos: Vector2, rot: floa
 		life: float, grow: float) -> void:
 	var g := LookTier.growth_for(d.ramp) if d else null
 	var t := LookTier.tier_for(d.ramp) if d else 0
-	if shadow == null or g == null or t <= 0:
+	if shadow == null or g == null or t <= 0 or d.piece_count > 0:  # 조각으로 모이는 그림: 같은 모양 한 장이 혼자 보여 색 띠만
 		return
 	var tex := d.decal_at(0.0)
+	var fi := maxf(d.decal_fade_in, 0.05)  # 그림이 나타나는 만큼 꾸밈도 옅게 시작
 	if t >= LookTier.BLEED_FROM:
-		shadow.add(tex, pos, rot, size * g.bleed_size, Color(g.bleed_color, g.bleed_alpha), life, grow)
+		shadow.add(tex, pos, rot, size * g.bleed_size, Color(g.bleed_color, g.bleed_alpha), life, grow, fi)
 	if t >= LookTier.TAIL_FROM:  # 방향 없는 그림은 그림이 놓인 각도 쪽으로 (붓이 지나간 결)
 		var back := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.from_angle(rot)
 		shadow.add(tex, pos - back * size * g.tail_offset, rot, size * g.tail_size,
-			Color(g.tail_color, g.tail_alpha), life * 0.8, grow)
+			Color(g.tail_color, g.tail_alpha), life * 0.8, grow, fi)
 	if t >= LookTier.LAYER_FROM and g.rim_alpha > 0.0:
-		shadow.add(tex, pos, rot, size * g.rim_size, Color(g.rim_color, g.rim_alpha), life, grow)
+		shadow.add(tex, pos, rot, size * g.rim_size, Color(g.rim_color, g.rim_alpha), life, grow, fi)
 	if g.fresh_rim_time > 0.0 and LookTier.take_fresh(d.ramp):
-		shadow.add(tex, pos, rot, size * g.rim_size * 1.03, Color(g.rim_color, g.fresh_rim_alpha), g.fresh_rim_time)
+		shadow.add(tex, pos, rot, size * g.rim_size * 1.03, Color(g.rim_color, g.fresh_rim_alpha), g.fresh_rim_time, 1.0, fi)
 
 
 ## 띠 하나 a→b (VfxDecals.strip_for): w = 띠 폭.

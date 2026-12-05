@@ -19,11 +19,13 @@ func count() -> int:
 
 
 ## 그림 하나의 그림자: 그림과 같이 커지며 옅어진다.
-func add(tex: Texture2D, pos: Vector2, rot: float, size: float, color: Color, life: float, grow: float = 1.0) -> void:
+## fade_in > 0이면 그 초 동안 옅게 시작 (그림이 나타나는 시간에 맞춤, 기술 모습 성장 꾸밈 LookDecor).
+func add(tex: Texture2D, pos: Vector2, rot: float, size: float, color: Color, life: float, grow: float = 1.0,
+		fade_in: float = 0.0) -> void:
 	if tex == null or color.a <= 0.0:
 		return
 	_items.append({"tex": tex, "pos": pos, "rot": rot, "size": size, "grow": grow, "color": color, "t": 0.0,
-		"life": maxf(life, 0.01), "strip": false})
+		"life": maxf(life, 0.01), "strip": false, "in": fade_in})
 	_trim()
 
 
@@ -60,7 +62,8 @@ func _draw() -> void:
 	for it in _items:
 		var k := float(it["t"]) / float(it["life"])
 		var c: Color = it["color"]
-		var col := Color(c.r, c.g, c.b, c.a * (1.0 - k))
+		var fi := float(it.get("in", 0.0))
+		var col := Color(c.r, c.g, c.b, c.a * (1.0 - k) * (clampf(float(it["t"]) / fi, 0.0, 1.0) if fi > 0.0 else 1.0))
 		var tex: Texture2D = it["tex"]
 		if it["strip"]:
 			var a: Vector2 = it["a"]

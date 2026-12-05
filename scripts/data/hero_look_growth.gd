@@ -20,7 +20,7 @@ extends Resource
 ## (그림 밑에 조금 크게 깐 금, 진하기 0이면 없음).
 @export var sfx_layer: StringName = &""
 @export var sfx_pitch: float = 1.0
-@export var rim_alpha: float = 0.7
+@export var rim_alpha: float = 0.55
 @export var rim_size: float = 1.07
 @export var rim_color: Color = Color(1.0, 0.86, 0.5)
 ## 단계가 오른 다음 판 첫 기술: 가장자리 금빛 테가 이 초 동안 (0이면 없음).
