@@ -15,10 +15,37 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 		out.append([UiStyle.TITLE_FONT, String(HitBonus.label(bonus, im)[0]), im.label_size, im.number_outline])
 	out.append([UiStyle.BODY_FONT, "0123456789:", 34, 6])  # 시계 (Hud)
 	out += RewardFx.warm_texts(hero)
+	out += skill_texts(hero, im)  # 기술이 띄우는 글자 (해시계 십이지 등)
 	out += BossBanner.warm_texts(bosses(stage), view_w)
 	out += FirstTimeTip.warm_texts()
 	var fin := FinaleStamp.DATA
 	out.append([UiStyle.TITLE_FONT, fin.text, fin.font_px, 18])  # 승리 도장 (FinaleStamp._draw)
+	return out
+
+
+## hero의 기술 가운데 글자를 띄우는 것(warm_texts가 있는 SkillDef)의 예열 글자. hero 자료를 따라 내려간다.
+static func skill_texts(hero: HeroData, im: ImpactFeelData) -> Array:
+	var out: Array = []
+	if hero == null:
+		return out
+	var seen := {}
+	var todo: Array = [hero]
+	while not todo.is_empty():
+		var v: Variant = todo.pop_back()
+		if v is Array:
+			todo.append_array(v)
+			continue
+		if not (v is Resource) or v is Texture or v is PackedScene or v is Script or v is Mesh or v is AudioStream:
+			continue
+		var id := (v as Object).get_instance_id()
+		if seen.has(id):
+			continue
+		seen[id] = true
+		if v is SkillDef and (v as Object).has_method(&"warm_texts"):
+			out += (v as Object).call(&"warm_texts", im)
+		for p in (v as Object).get_property_list():
+			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY):
+				todo.append((v as Object).get(p["name"]))
 	return out
 
 

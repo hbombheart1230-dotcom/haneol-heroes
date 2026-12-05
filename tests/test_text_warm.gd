@@ -61,3 +61,11 @@ func test_mid_boss_group_is_warmed() -> void:
 	var fit := BossBanner.fit_px(m.display_name, d.group_name_px, 330.0 - d.group_side_margin * 2.0)
 	assert_bool(_has(list, m.display_name, fit, 10)).is_true()
 	assert_bool(_has(list, m.boss_feel.intro_subtitle, 32, 6)).is_true()
+
+
+## 세종 해시계 십이지 글자: 그 크기·숫자 테두리로 예열에 (첫 해시계 때 새 글자판을 만들지 않게). 글자 기술이 없는 영웅은 없음.
+func test_sundial_zodiac_is_warmed() -> void:
+	var im := Feedback.feel_data().impact_data()
+	var list := TextWarm.skill_texts(load("res://data/heroes/sejong.tres") as HeroData, im)
+	assert_bool(_has(list, "자축인묘", 40, im.number_outline)).is_true()
+	assert_array(TextWarm.skill_texts(load(HERO) as HeroData, im)).is_empty()

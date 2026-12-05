@@ -46,6 +46,7 @@
 
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_ink_bloom.tres" id="vs_ink_bloom"]
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_ink_bloom_end.tres" id="vs_ink_bloom_end"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_critter_bite_ink.tres" id="vs_bite_ink"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 melee_interval = 0.66
@@ -119,6 +120,15 @@ max_alive = 4
 flinch = 2
 lifetime = 6.0
 cast_lead = -1.0
+reveal_time = 0.3
+trail_points = 7
+trail_width = 14.0
+bite_vfx = ExtResource("vs_bite_ink")
+swarm_extra = 4
+swarm_time = 0.5
+swarm_radius = 140.0
+swarm_petal_vfx = ExtResource("vs_critter_hit")
+swarm_max_alive = 1
 
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
