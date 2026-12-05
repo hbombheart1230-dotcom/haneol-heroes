@@ -150,7 +150,9 @@ func test_brace_rim_color_from_data() -> void:
 ## 먹선 굵게, 끄는 순간 짧은 멈춤 + 쿵. 값은 gwanggaeto.tres.
 func test_gather_is_visible_from_data() -> void:
 	var s := GW.kit.dash as ThunderTrailSkill
-	assert_float(s.gather_radius).is_greater_equal(250.0)
+	# 2026-12-06 사용자 ①: 끌기 반경은 단계로 크고 시작은 줄임 (200 → 3단계 ×1.3 = 260, 예전 고정 260)
+	assert_float(s.gather_radius * 1.3).is_greater_equal(250.0)  # 3단계 판정 배율 ×1.3
+	assert_bool(SkillGrowthData.get_default().hit_props.has("gather_radius")).is_true()
 	assert_float(s.gather_max_px).is_greater_equal(230.0)
 	assert_float(s.gather_line_width).is_greater(4.0)
 	assert_float(s.gather_lift_px).is_greater(0.0)
