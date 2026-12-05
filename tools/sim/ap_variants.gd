@@ -149,6 +149,8 @@ static func _gap(v: String) -> void:
 		f.chase_speed = 230.0; f.chase_dash.trigger_dist = 480.0; f.chase_dash.cooldown = 1.8
 	if v in ["mgs", "mgcs"]:  # 부하 부르기 잦게
 		f.summon_every = 12.0; f.summon_first = 5.0
+	elif v == "ms15":
+		f.summon_every = 15.0; f.summon_first = 6.0
 	for a in all:
 		if not _gap_base.has(a):
 			_gap_base[a] = a.cooldown
