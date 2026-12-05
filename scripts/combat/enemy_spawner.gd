@@ -119,7 +119,7 @@ func _ready() -> void:
 func alive_count() -> int:
 	var n := 0
 	for c in get_children():
-		if c is Enemy and not c.is_queued_for_deletion() and not EnemyDeathPose.of(c):  # 쓰러진 몸은 세지 않는다
+		if c is Enemy and not c.is_queued_for_deletion() and not c.has_meta(EnemyDeathPose.META):  # 쓰러진 몸·물러나는 몸(EnemyRetreat)은 세지 않는다
 			n += 1
 	return n
 
