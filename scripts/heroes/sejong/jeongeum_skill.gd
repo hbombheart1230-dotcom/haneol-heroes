@@ -91,8 +91,11 @@ func _ring(ctx: SkillContext, r: float, spin: float, at: Vector2, follow: Node2D
 func _trim(ctx: SkillContext, keep: int) -> void:
 	if ctx.player == null or not ctx.player.is_inside_tree():
 		return
-	var mine: Array = ctx.player.get_tree().get_nodes_in_group(OrbitGlyphs.GROUP).filter(func(n: Node) -> bool:
-		return n is OrbitGlyphs and (n as OrbitGlyphs).owner_node == ctx.player and not n.is_queued_for_deletion())
-	mine.sort_custom(func(a: OrbitGlyphs, b: OrbitGlyphs) -> bool: return a.age() > b.age())
+	var mine: Array[OrbitGlyphs] = []
+	for n in ctx.player.get_tree().get_nodes_in_group(OrbitGlyphs.GROUP):
+		var o := MetaRef.valid(n) as OrbitGlyphs
+		if o and o.owner_node == ctx.player and not o.is_queued_for_deletion():
+			mine.append(o)
+	mine.sort_custom(func(x: OrbitGlyphs, y: OrbitGlyphs) -> bool: return x.age() > y.age())
 	for i in maxi(mine.size() - maxi(keep, 0), 0):
-		(mine[i] as OrbitGlyphs).queue_free()
+		mine[i].queue_free()
