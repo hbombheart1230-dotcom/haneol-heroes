@@ -1,7 +1,10 @@
 [gd_resource type="Resource" script_class="StageSong" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/stage_song.gd" id="1_song"]
-[ext_resource type="Resource" path="res://data/songs/v05_alt_gyeongbok.tres" id="alt"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/gyeongbok_a.ogg" id="full_gyeongbok_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/gyeongbok_b.ogg" id="full_gyeongbok_b"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/gyeongbok_boss_a.ogg" id="full_gyeongbok_boss_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/gyeongbok_boss_b.ogg" id="full_gyeongbok_boss_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/gyeongbokgung_1433/intro.ogg" id="intro"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/gyeongbokgung_1433/verse.ogg" id="verse"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/gyeongbokgung_1433/chorus.ogg" id="chorus"]
@@ -22,4 +25,5 @@ boss = ExtResource("boss")
 boss_bpm = 123.0
 instrumental_stage = ExtResource("vo_stage")
 instrumental_boss = ExtResource("vo_boss")
-alt_take = ExtResource("alt")
+stage_takes = Array[AudioStream]([ExtResource("full_gyeongbok_a"), ExtResource("full_gyeongbok_b")])
+boss_takes = Array[AudioStream]([ExtResource("full_gyeongbok_boss_a"), ExtResource("full_gyeongbok_boss_b")])

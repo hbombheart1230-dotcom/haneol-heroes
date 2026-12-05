@@ -3,6 +3,8 @@
 ; 0.5 노래 (docs/music_v05.md): 박자는 자동 박 찾기 값이라 귀로 확인이 필요하다. 노랫소리 끔용 반주 없음.
 
 [ext_resource type="Script" path="res://scripts/data/stage_song.gd" id="1_song"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/mukpodo.ogg" id="full_mukpodo"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/mukpodo_boss.ogg" id="full_mukpodo_boss"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/intro.ogg" id="intro"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/verse.ogg" id="verse"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/chorus.ogg" id="chorus"]
@@ -19,3 +21,5 @@ bpm = 139.7
 bar_beats = 4
 boss = ExtResource("boss")
 boss_bpm = 152.0
+stage_takes = Array[AudioStream]([ExtResource("full_mukpodo")])
+boss_takes = Array[AudioStream]([ExtResource("full_mukpodo_boss")])
