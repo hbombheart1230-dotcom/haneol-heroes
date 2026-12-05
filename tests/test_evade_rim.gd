@@ -74,12 +74,12 @@ func test_tutorial_counter_says_one_second_invulnerable() -> void:
 	assert_bool(found).is_true()
 
 
-## 세종만 늘 켜진 얇은 금빛 테두리 (붉은 곤룡포 ↔ 붉은 적 예고, 사용자 2026-12-05 '가'): 회피 금테보다 얇고 옅다, 다른 영웅은 없음.
-func test_idle_rim_only_sejong_and_thinner_than_evade() -> void:
+## 세종만 늘 켜진 금빛 테두리 (붉은 곤룡포 ↔ 붉은 적 예고, 사용자 2026-12-05 '가', 굵기 3px): 회피 금테보다 굵지 않고 옅다, 다른 영웅은 없음.
+func test_idle_rim_only_sejong_and_fainter_than_evade() -> void:
 	var sejong := load("res://data/heroes/sejong.tres") as HeroData
 	assert_float(sejong.idle_rim_color.a).is_greater(0.0)
 	var evade := load(EvadeRimData.PATH) as EvadeRimData
-	assert_float(sejong.idle_rim_px).is_less(evade.width_px)
+	assert_float(sejong.idle_rim_px).is_less_equal(evade.width_px)  # 굵기는 넘지 않고 (사용자 3px), 진하기로 구별
 	assert_float(sejong.idle_rim_color.a).is_less(evade.color.a)
 	assert_bool(sejong.idle_rim_color.r > sejong.idle_rim_color.b + 0.3).is_true()  # 따뜻한 색 (빨강이 파랑보다 높다)
 	assert_float(sejong.idle_rim_color.g).is_greater(0.7)  # 금빛 (붉은 인주 아님: 초록이 높다)
