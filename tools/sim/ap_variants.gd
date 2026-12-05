@@ -20,6 +20,9 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	if v.begins_with("hb_"):  # 사람 봇 바닥 판단: hb_old = 12-05 전 (바닥 없어도 영역을 앎), hb_new = 몸짓으로 짐작
+		SimHuman.FLOOR_ON = v == "hb_new"
+		print("[vs-variant] human %s floor_on %s" % [v, str(SimHuman.FLOOR_ON)])
 
 
 static func _stage(st: StageTheme, v: String) -> void:
