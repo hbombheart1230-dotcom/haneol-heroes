@@ -62,13 +62,13 @@ static func _partner(e: Enemy, p: Player, d: MidTeamData, now: float) -> Enemy:
 
 ## 둘째 예고를 옆 자리로: 양쪽 가운데 빠질 길이 남는 쪽 (영웅이 걷는 쪽 먼저). 둘 다 막히면 그대로 둔다.
 static func _retarget(e: Enemy, p: Player, first: Array, d: MidTeamData) -> void:
+	if first.is_empty() or not movable(e.attack):
+		return  # 첫 예고를 다 그리지 못하는 꼴(뛰기·표식·부채)이거나 둘째가 못 옮기는 꼴이면 박자만 맞춘다 (빈 배열을 읽기 전에, 통합 12-06)
 	var to := p.global_position - Vector2(first[1])
 	if to.length_squared() < 1.0:
 		to = p.global_position - e.global_position
 	var side := to.normalized().orthogonal()
 	var lead := 1.0 if p.velocity.dot(side) >= 0.0 else -1.0
-	if first.is_empty() or not movable(e.attack):
-		return  # 첫 예고를 다 그리지 못하는 꼴(뛰기·표식·부채)이거나 둘째가 못 옮기는 꼴이면 박자만 맞춘다
 	for s in [lead, -lead]:
 		var spot: Vector2 = p.global_position + side * s * d.side_px
 		var mine := region_at(e, spot)
