@@ -60,8 +60,8 @@ func _run() -> void:
 		_clear(e)  # 물결 적은 치워 튕겨내기만 보이게
 		if not dashed:
 			for ar in arrows:
-				if is_instance_valid(ar) and (ar as Node2D).global_position.distance_to(player.global_position) < 110.0:
-					player.request_dash(Vector2.RIGHT)
+				if is_instance_valid(ar) and (ar as Node2D).global_position.distance_to(player.global_position) < 90.0:
+					player.request_dash(Vector2.UP)  # 쏜 적 쪽으로: 탄을 몸으로 뚫고 지나감
 					dashed = true
 					left = 90
 					break
