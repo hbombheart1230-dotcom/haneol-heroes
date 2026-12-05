@@ -20,7 +20,7 @@ extends SkillDef
 @export var zodiac_color: Color = Color(1.0, 0.82, 0.35, 1.0)
 @export var zodiac_size: int = -1
 @export var zodiac_dur: float = 1.0
-## C: 느려진 적 머리 위 먹 시계 바늘 (그림·남는 시간·크기·높이·도는 빠르기·색), 화면 가장자리 먹 번짐, 끝 '째깍'.
+## C: 느려진 적 머리 위 금빛 시계 바늘 (그림·남는 시간·크기·높이·도는 빠르기·색), 화면 가장자리 먹 번짐, 끝 '째깍'.
 @export var mark_art: Texture2D
 @export var mark_time: float = 0.0
 @export var mark_size: float = 46.0

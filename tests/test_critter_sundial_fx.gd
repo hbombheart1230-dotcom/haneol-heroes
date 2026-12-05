@@ -56,7 +56,7 @@ func test_sundial_numbers_unchanged_and_twelve_glyphs() -> void:
 	assert_object(s.mark_art).is_not_null()
 	assert_object(s.edge_art).is_not_null()
 	assert_float(s.edge_time).is_less_equal(1.0)
-	assert_float(s.mark_color.r).is_less(0.3)  # 먹색 (빨강 아님)
+	assert_float(s.mark_color.r - maxf(s.mark_color.g, s.mark_color.b)).is_less(0.3)  # 금빛 (빨강 아님)
 
 
 func test_sundial_fx_runs_and_ends() -> void:
