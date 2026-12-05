@@ -19,7 +19,10 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 			sim._missed[a] = SimHuman.first_look(sim, a, list) if SimHuman.ON else randf() < sim.miss_rate
 		var marks := _marks_of(sim, e) if LEARNED else []
 		var react := SimHuman.react_at(a) if SimHuman.ON else BossSim.REACT
-		if sim._missed[a] or a.windup_left() > react or not (sees(a, p) or _in_marks(marks, p)):
+		if sim._missed[a] or a.windup_left() > react:
+			continue
+		var hit := SimHuman.threat(a, p) if SimHuman.ON else sees(a, p)  # 사람 닮은 봇: 바닥 예고가 없으면 몸짓으로 짐작
+		if not (hit or _in_marks(marks, p)):
 			continue
 		var dir := side(a.aim_dir, p - a.aim_origin) if a.is_shoot() else escape_dir(a, p)
 		if SimHuman.ON:
