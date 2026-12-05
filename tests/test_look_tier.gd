@@ -127,3 +127,38 @@ func test_deep_ramps_and_ink_follow_color_rules() -> void:
 		assert_float(g.tail_color.get_luminance()).override_failure_message(id).is_less(0.15)
 		assert_float(g.bleed_color.get_luminance()).override_failure_message(id).is_less(0.15)
 		assert_bool(g.rim_color.g > 0.7 and g.rim_color.r > 0.9).override_failure_message(id).is_true()  # 금빛 (인주 아님)
+
+
+## 꾸밈은 상한을 따로 센다: 4단계 꾸밈이 많아도 본 먹 그림자(광개토 금 띠 밑 등)가 밀려나지 않는다 (검토 지적 1).
+func test_decor_does_not_push_out_base_ink_shadows() -> void:
+	var sh: VfxInkShadow = auto_free(VfxInkShadow.new())
+	var tex := PlaceholderTexture2D.new()
+	var cap := maxi(sh.stage.max_ground, 1)
+	for i in cap:
+		sh.add(tex, Vector2.ZERO, 0.0, 100.0, Color.BLACK, 1.0)
+	for i in cap * 5:
+		sh.add(tex, Vector2.ZERO, 0.0, 100.0, Color.BLACK, 1.0, 1.0, 0.0, true)
+	assert_int(sh.count()).is_equal(cap + cap * VfxInkShadow.DECOR_K)
+
+
+## 조각으로 모이는 그림이 판 첫 기술이어도 금빛 테가 그 조각에 붙는다 (검토 지적 2).
+func test_fresh_rim_reaches_piece_art() -> void:
+	var yi := _hero("yi_sun_sin")
+	DifficultyUnlock.mark(yi.id, 0, &"hansan_1592")
+	DifficultyUnlock.mark(yi.id, 1, &"hansan_1592")  # 2단계
+	LookTier.fresh_hero = yi.id
+	LookTier.refresh([yi], yi)
+	var d := SkillVfxData.new()
+	d.ramp = yi.look_growth.ramp
+	d.decal = PlaceholderTexture2D.new()
+	d.piece_count = 6
+	var sh: VfxInkShadow = auto_free(VfxInkShadow.new())
+	LookDecor.burst(sh, d, Vector2.ZERO, 0.0, 200.0, Vector2.RIGHT, 0.5, 1.2)
+	assert_int(sh.count()).is_equal(0)  # 한 장 꾸밈은 없고
+	assert_bool(LookTier.pieces_fresh(d.ramp)).is_true()  # 조각에 금빛 테
+	var item := RenderingServer.canvas_item_create()
+	var n := LookDecor.piece(item, d, PackedInt32Array([0, 1, 2]), PackedVector2Array([Vector2.ZERO, Vector2(100, 0), Vector2(0, 100)]),
+		PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE]), PackedVector2Array([Vector2(0.5, 0.5), Vector2(1, 0.5), Vector2(0.5, 1)]),
+		Vector2.ZERO, d.decal, Vector2.UP)
+	RenderingServer.free_rid(item)
+	assert_int(n).is_equal(2)  # 2단계 꼬리 + 금빛 테

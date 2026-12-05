@@ -17,6 +17,8 @@ static var _growth: Array = [null, null, null, null]
 ## 단계가 막 오른 영웅 (이긴 판 결과에서): 다음 판 첫 기술에 금빛 테. 저장하지 않는다 (앱을 끄면 없음).
 static var fresh_hero: StringName = &""
 static var _fresh_row: int = -1
+## 조각 그림의 첫 기술 금빛 테가 끝나는 때 (색 띠 줄마다, ms).
+static var _fresh_pieces_ms: PackedInt64Array = PackedInt64Array([0, 0, 0, 0])
 
 
 ## 처음 이긴 (전장, 난이도) 수.
@@ -51,6 +53,7 @@ static func reset() -> void:
 	_tier = PackedInt32Array([0, 0, 0, 0])
 	_growth = [null, null, null, null]
 	_fresh_row = -1
+	_fresh_pieces_ms = PackedInt64Array([0, 0, 0, 0])
 	VfxRamp.deep_rows = PackedInt32Array([0, 0, 0, 0])
 
 
@@ -75,6 +78,15 @@ static func take_fresh(ramp: VfxRamp) -> bool:
 		return false
 	_fresh_row = -1
 	return true
+
+
+## 조각 그림이 첫 기술이면: sec초 동안 그 줄 조각에 금빛 테 (LookDecor.piece).
+static func fresh_pieces_until(ramp: VfxRamp, sec: float) -> void:
+	_fresh_pieces_ms[clampi(ramp.row, 0, 3)] = Time.get_ticks_msec() + int(sec * 1000.0)
+
+
+static func pieces_fresh(ramp: VfxRamp) -> bool:
+	return ramp != null and Time.get_ticks_msec() < _fresh_pieces_ms[clampi(ramp.row, 0, 3)]
 
 
 ## 기술을 쓸 때 소리 겹 (4단계): 영웅 자료의 sfx_layer.
