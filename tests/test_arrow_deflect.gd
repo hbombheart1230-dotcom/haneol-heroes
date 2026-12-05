@@ -1,0 +1,116 @@
+extends GdUnitTestSuite
+## 원거리 회피 = 튕겨내기 (사용자 2026-12-05 '다'): 내닫으며 적 탄을 몸으로 피하면 그 탄이 쏜 적에게 되날아가고,
+## 반격 시간·둘레 휘청은 근접 회피에만 열린다.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const ARCHER := preload("res://data/enemies/archer.tres")
+const ELITE := preload("res://data/enemies/waegun_elite.tres")
+const HERO := preload("res://data/heroes/yi_sun_sin.tres")
+const DT := 1.0 / 60.0
+
+var player: Player
+var caster: SkillCaster
+
+
+func before_test() -> void:
+	EnemyAttack.active_windups = 0
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	caster = SkillCaster.new()
+	caster.name = "SkillCaster"
+	caster.player = player
+	caster.kit = HERO.kit
+	player.add_child(caster)
+	add_child(player)
+	player.global_position = Vector2.ZERO
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+
+
+func _enemy(data: EnemyData, pos: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = data
+	e.target = player
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = pos
+	return e
+
+
+func _arrow(shooter: Enemy, pos: Vector2, dir: Vector2) -> EnemyArrow:
+	var a: EnemyArrow = auto_free(EnemyArrow.new())
+	a.direction = dir
+	a.setup(player, pos, ARCHER.attack)
+	a.shooter = shooter
+	add_child(a)
+	return a
+
+
+func _deflects() -> Array:
+	return get_children().filter(func(c: Node) -> bool: return c is ArrowDeflect)
+
+
+func test_ranged_evade_opens_no_counter_but_melee_does() -> void:
+	player.register_evade(false, true)
+	assert_float(caster.counter_time_left()).is_equal(0.0)
+	player.register_evade(false, false)
+	assert_float(caster.counter_time_left()).is_greater(0.0)
+
+
+func test_dashing_through_arrow_sends_it_back_to_the_shooter() -> void:
+	var archer := _enemy(ARCHER, Vector2(400, 0))
+	var hp0 := archer.health.current
+	var a := _arrow(archer, Vector2(60, 0), Vector2.LEFT)
+	player.request_dash(Vector2.UP)
+	var gone := false
+	for i in 12:
+		if a.step(DT):
+			gone = true
+			break
+	assert_bool(gone).is_true()  # 탄은 튕겨 나가며 사라짐
+	assert_int(player.health.current).is_equal(player.health.max)
+	assert_float(caster.counter_time_left()).is_equal(0.0)
+	var ds := _deflects()
+	assert_int(ds.size()).is_equal(1)
+	var d := ds[0] as ArrowDeflect
+	for i in 120:
+		if not is_instance_valid(d) or d.step(DT):
+			break
+	assert_int(archer.health.current).is_equal(hp0 - ARCHER.attack.damage)
+
+
+func test_hard_shooter_takes_half() -> void:
+	var d := ArrowDeflect.get_default()
+	var trash := _enemy(ARCHER, Vector2(300, 0))
+	var elite := _enemy(ELITE, Vector2(300, 100))
+	assert_int(ArrowDeflect.damage_for(12, trash, d)).is_equal(12)
+	assert_int(ArrowDeflect.damage_for(12, elite, d)).is_equal(roundi(12 * d.elite_mult))
+	assert_int(ArrowDeflect.damage_for(12, null, d)).is_equal(12)
+
+
+func test_shooter_gone_fades_without_hitting() -> void:
+	var archer := _enemy(ARCHER, Vector2(400, 0))
+	var a := _arrow(archer, Vector2(60, 0), Vector2.LEFT)
+	player.request_dash(Vector2.UP)
+	for i in 12:
+		if a.step(DT):
+			break
+	var d := _deflects()[0] as ArrowDeflect
+	archer.free()
+	var done := false
+	for i in 60:
+		if d.step(DT):
+			done = true
+			break
+	assert_bool(done).is_true()
+	assert_bool(d.hit_done).is_false()
+
+
+func test_deflect_art_is_not_red() -> void:
+	var d := ArrowDeflect.get_default()
+	assert_float(d.color.r - maxf(d.color.g, d.color.b)).is_less(0.3)
+	assert_float(d.shadow.r).is_less(0.2)
