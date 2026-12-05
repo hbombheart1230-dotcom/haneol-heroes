@@ -81,9 +81,26 @@ func test_idle_rim_only_sejong_and_thinner_than_evade() -> void:
 	var evade := load(EvadeRimData.PATH) as EvadeRimData
 	assert_float(sejong.idle_rim_px).is_less(evade.width_px)
 	assert_float(sejong.idle_rim_color.a).is_less(evade.color.a)
-	assert_bool(sejong.idle_rim_color.r > sejong.idle_rim_color.b + 0.3).is_true()  # 금빛 (붉은 인주 아님: 초록이 높다)
-	assert_float(sejong.idle_rim_color.g).is_greater(0.7)
+	assert_bool(sejong.idle_rim_color.r > sejong.idle_rim_color.b + 0.3).is_true()  # 따뜻한 색 (빨강이 파랑보다 높다)
+	assert_float(sejong.idle_rim_color.g).is_greater(0.7)  # 금빛 (붉은 인주 아님: 초록이 높다)
 	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:
 		assert_float((load("res://data/heroes/%s.tres" % id) as HeroData).idle_rim_color.a).override_failure_message(id).is_equal(0.0)
 	var p := _player()
 	assert_float(_rim(p).idle_color().a).is_equal(0.0)  # 순신: 없음
+
+
+## 늘 테두리는 그림 칸이 그대로면 다시 그리지 않는다 (금테가 켜진 동안은 매 틀).
+func test_idle_rim_redraws_only_on_frame_change() -> void:
+	var p := _player()
+	var r := _rim(p)
+	assert_bool(r.needs_redraw()).is_true()  # 처음
+	assert_bool(r.needs_redraw()).is_false()  # 그대로
+	r.sprite.position += Vector2(1, 0)
+	assert_bool(r.needs_redraw()).is_true()  # 그림 자리가 바뀜
+	r.sprite.frame = 1 - mini(r.sprite.frame, 1) if r.sprite.sprite_frames.get_frame_count(r.sprite.animation) > 1 else r.sprite.frame
+	if r.sprite.sprite_frames.get_frame_count(r.sprite.animation) > 1:
+		assert_bool(r.needs_redraw()).is_true()  # 칸이 바뀜
+	assert_bool(r.needs_redraw()).is_false()
+	p.register_evade()
+	assert_bool(r.needs_redraw()).is_true()  # 금테 켜짐: 매 틀
+	assert_bool(r.needs_redraw()).is_true()
