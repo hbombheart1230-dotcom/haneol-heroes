@@ -61,11 +61,12 @@ static func windup_tick(e: Enemy) -> void:
 		if t.kind != EnemyTraitData.Kind.FEINT_TURN or a.windup_ratio() < t.turn_at:
 			continue
 		e.set_meta(&"hell_turn_armed", false)
-		if a._evaded or a._chain_hit or a.is_shoot() or not t.turn_kinds.has(int(a.data.kind)):  # 빠져나간 예고·이어 둘째 타·사격·다른 꼴은 안 꺾음
+		if not may_turn(a, t):
 			return
 		var ang := turn_angle(a.aim_dir, p.global_position - a.aim_origin, a.windup_left(), t)
 		if ang != 0.0 and _turn(e, a, ang, p):
 			e.set_meta(&"hell_turn_flash", a.age + t.turn_flash)  # 게임 시간 (공격 틱 delta 누적)
+			e.set_meta(&"hell_turn_stamp", Vector3(a.age + t.turn_stamp, t.turn_stamp_scale, e.body_radius * e.size_mult + t.turn_stamp_ahead))  # 끝 시각, 크기, 몸 앞 거리
 		return
 
 
@@ -94,6 +95,19 @@ static func _turn(e: Enemy, a: EnemyAttack, ang: float, p: Player) -> bool:
 		m._was_inside = m.contains(p.global_position)
 	e.queue_redraw()
 	return true
+
+
+## 방향 틀기 도장 크기 (0 = 지금 안 찍음): 꺾인 뒤 turn_stamp초 동안 EnemyArt가 몸 앞 새 방향에 찍는다.
+static func turn_stamp_scale(e: Enemy) -> float:
+	if e.attack == null or not e.has_meta(&"hell_turn_stamp"):
+		return 0.0
+	var v: Vector3 = e.get_meta(&"hell_turn_stamp")
+	return v.y if e.attack.age < v.x else 0.0
+
+
+## 방향 틀기 도장을 찍을 몸 앞 거리(px, 몸 반지름 + turn_stamp_ahead).
+static func turn_stamp_ahead(e: Enemy) -> float:
+	return (e.get_meta(&"hell_turn_stamp") as Vector3).z if e.has_meta(&"hell_turn_stamp") else 0.0
 
 
 ## 방향 틀기 직후 번쩍이는 중인지 (EnemyArt가 예고 번쩍임에 더한다).
@@ -133,6 +147,12 @@ static func _escorts(e: Enemy) -> Array[Vector2]:
 		if o and o != e and o.data and not o.data.is_boss and o.data.move_speed > 0.0:  # 걷는 부하만 (목책·불배 같은 서 있는 것 빼고)
 			out.append(o.global_position)
 	return out
+
+
+## 꺾어도 되는 예고인가: 빠져나간 예고·짧은 예고(전체 < turn_min_total, 난이도 예고 줄이기 뒤 포함)·이어 둘째 타·사격·다른 꼴은 안 꺾음.
+## 꼴 검사는 on_windup과 겹치지만 일부러 다시 (차례 표가 남은 채 다른 길로 예고가 열려도 안전하게, 통합 검토).
+static func may_turn(a: EnemyAttack, t: EnemyTraitData) -> bool:
+	return a.data != null and not a._evaded and a._windup_total >= t.turn_min_total and not a._chain_hit and not a.is_shoot() 		and t.turn_kinds.has(int(a.data.kind))
 
 
 ## n번째 그 꼴 공격이 늦출 차례이면 (꼴이 다르면 거짓).

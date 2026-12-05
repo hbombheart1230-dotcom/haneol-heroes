@@ -119,6 +119,28 @@ func test_turn_pivots_on_start() -> void:
 	assert_vector(a.target_point).is_equal_approx(Vector2.from_angle(deg_to_rad(30.0)) * 400.0, Vector2(0.01, 0.01))
 
 
+## 예고 전체 0.8초 밑이면 안 꺾고, 이상이면 꺾는다 (turn_min_total, 메인 규칙 예외 조건). 사격·다른 꼴은 안 꺾음.
+func test_may_turn_min_total() -> void:
+	var t := EnemyTraitData.new()  # turn_kinds [4] 돌진, turn_min_total 0.8
+	var p: Player = auto_free(Player.new())
+	for w in [0.7, 0.9]:
+		var d := EnemyAttackData.new()
+		d.kind = EnemyAttackData.Kind.CHARGE
+		d.windup = w
+		d.trigger_range = 999.0
+		var a := EnemyAttack.new(d)
+		a.begin_windup(Vector2.ZERO, p)
+		assert_bool(BossHell.may_turn(a, t)).override_failure_message("windup %.1f" % w).is_equal(w >= 0.8)
+	var s := EnemyAttackData.new()
+	s.kind = EnemyAttackData.Kind.SHOOT
+	s.windup = 1.0
+	s.trigger_range = 999.0
+	var b := EnemyAttack.new(s)
+	b.begin_windup(Vector2.ZERO, p)
+	t.turn_kinds = PackedInt32Array([1, 4])
+	assert_bool(BossHell.may_turn(b, t)).is_false()
+
+
 func test_pinned() -> void:
 	var t := EnemyTraitData.new()
 	var boss := Vector2(0, 0)
