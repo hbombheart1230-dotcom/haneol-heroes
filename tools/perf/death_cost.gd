@@ -76,5 +76,5 @@ func _frame(i: int) -> void:
 	if _out == "" or i % 3 != 0:
 		return
 	root.get_texture().get_image().save_png("%s/f_%03d.png" % [_out, _n])
-	_times.append("%.3f" % ((Time.get_ticks_msec() - _t0) / 1000.0))
+	_times.append(str(Time.get_ticks_msec() - _t0))  # ms (capture.yml encode_frames: 정수)
 	_n += 1
