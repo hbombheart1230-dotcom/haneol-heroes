@@ -57,8 +57,9 @@ func _run() -> void:
 			var p1 := Vector2(360, 330 + row * 620)
 			decals.burst(v1, p1, Vector2.RIGHT, row * 6)
 			parts.burst(v1, p1, Vector2.RIGHT, row * 6)
-			if v1.strip or v1.strip_sheet:  # 띠 그림 기술 (순신 파도격 물 띠): 띠도 펼친다
-				decals.strip_for(v1, p1 + Vector2(-260, 120), p1 + Vector2(260, -120), row * 6)
+			var sv: SkillVfxData = d1.vfx_impact if d1.vfx_impact and (d1.vfx_impact.strip or d1.vfx_impact.strip_sheet) else null
+			if sv:  # 띠 그림 기술 (순신 파도격 물 띠): 띠도 펼친다
+				decals.strip_for(sv, p1 + Vector2(-260, 120), p1 + Vector2(260, -120), row * 6)
 			if v1.has_bolt():
 				var bs1 := LookDecor.bolt_style(v1)  # 기술 모습 성장 단계 색·먹 그림자 (게임과 같게)
 				fx.add_bolt(p1 + Vector2(0, -300), p1, v1.bolt_width, 1.0, bs1[0], v1.bolt_segments, v1.bolt_jitter, 1.0, bs1[1], bs1[2])
