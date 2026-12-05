@@ -160,3 +160,29 @@ func test_boss_tier_never_flinches_from_skill4() -> void:
 	assert_bool(c.soft_bite(boss)).is_true()
 	c.boss_soft = false
 	assert_bool(c.soft_bite(boss)).is_false()  # 예전: 마지막 물기는 멈칫
+
+
+## 범위 물기는 우두머리급을 빼고 (검토: 털기를 피해 우두머리를 같이 무는 길).
+func test_area_bite_skips_boss_tier() -> void:
+	var ctx := SkillContext.new()
+	var enemies: Array = []
+	var t: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	t.data = load("res://data/enemies/chaser.tres")
+	add_child(auto_free(t))
+	t.set_physics_process(false)
+	var boss: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	boss.data = load("res://data/enemies/boss_general.tres")
+	add_child(auto_free(boss))
+	boss.set_physics_process(false)
+	boss.global_position = Vector2(20, 0)
+	enemies.append(t)
+	enemies.append(boss)
+	ctx.enemy_source = func() -> Array: return enemies
+	var c: SummonCritter = auto_free(SummonCritter.new())
+	c.ctx = ctx
+	c.damage = 4
+	c.bite_radius = 50.0
+	add_child(c)
+	var hp := boss.health.current
+	assert_int(c._bite_area(t)).is_equal(0)
+	assert_int(boss.health.current).is_equal(hp)

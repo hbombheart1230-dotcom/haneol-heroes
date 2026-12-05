@@ -201,14 +201,14 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## 범위로 물기: 문 적 둘레 bite_radius 안 다른 살아 있는 적에게 같은 한 입 (가벼운 물기, 마지막 크게는 문 적만). 반환: 더 문 수 (시험).
+## 범위로 물기: 문 적 둘레 bite_radius 안 다른 살아 있는 적(우두머리급 빼고)에게 같은 한 입 (가벼운 물기, 마지막 크게는 문 적만). 반환: 더 문 수 (시험).
 func _bite_area(t: Enemy) -> int:
 	if bite_radius <= 0.0 or ctx == null or not is_instance_valid(t):
 		return 0
 	var n := 0
 	for en in ctx.enemies_in_radius(t.global_position, bite_radius):
-		if en == t or not en.health.is_alive():
-			continue
+		if en == t or not en.health.is_alive() or CritterSwat.is_boss_tier(en):
+			continue  # 우두머리급은 범위 물기에서 뺀다: 옆 잡몹을 문 풀벌레가 털기를 피해 우두머리를 같이 물던 것 (검토, 사용자 '보스에 너무 강함')
 		en.soft_hit = soft_bite(en)
 		if ctx.tick_hit(en, bite_damage(en), false):
 			n += 1
