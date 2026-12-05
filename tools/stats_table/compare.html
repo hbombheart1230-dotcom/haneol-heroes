@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>영웅 비교 분석</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#1d1b18;--mute:#6d675e;--line:#ddd6ca;--card:#fff;--acc:#8a2b1f;--soft:#f0ebe2;--good:#2f6b3a;--warn:#9a5a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--fg:#ece8e1;--mute:#a39d93;--line:#34313a;--card:#1f1e23;--acc:#e08a6d;--soft:#26252b;--good:#7fc48a;--warn:#e0a85a}}
+:root[data-theme="dark"]{--bg:#17161a;--fg:#ece8e1;--mute:#a39d93;--line:#34313a;--card:#1f1e23;--acc:#e08a6d;--soft:#26252b;--good:#7fc48a;--warn:#e0a85a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,"Malgun Gothic",sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0}.meta,.k{color:var(--mute);font-size:12px}
+main{padding:8px 16px 60px;max-width:1200px}h2{font-size:17px;margin:26px 0 6px}h3{font-size:14px;margin:16px 0 4px}p.note{color:var(--mute);font-size:12px;margin:4px 0}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:6px 0}
+table{border-collapse:collapse;width:max-content;min-width:100%}th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+th{background:var(--soft);font-weight:600;text-align:center}td.t,th.t{text-align:left;white-space:normal;max-width:300px}.f{color:var(--mute);font-size:11px}
+.g{color:var(--good);font-weight:600}.w{color:var(--warn);font-weight:600}.b{color:var(--acc);font-weight:600}
+.chip{display:inline-block;padding:0 6px;margin:1px;border-radius:9px;background:var(--soft);font-size:12px}
+ul{margin:4px 0 4px 18px;padding:0}li{margin:3px 0}.card{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px;margin:8px 0}
+</style></head><body>
+<header><h1>영웅 비교 분석</h1><div class="meta" id="meta"></div></header>
+<main id="main"><p class="k">불러오는 중…</p></main>
+<script src="calc.js"></script>
+<script>
+// 표의 숫자는 모두 stats.json(1장 판)에서 계산 — 식은 calc.js·아래 함수. [추정] = 가정이 들어간 값.
+const BASE="ch1",COUNTER_EVERY=6,GRADE=["하","중","상"];
+const hcls=v=>v===2?"g":v===0?"w":"";
+const ai=()=>V.res["res://data/enemies/enemy_ai.tres"]||{boss_cc_scale:0.25,cc_dr_step:0.5,cc_dr_reset:4};
+// 평타: 타별 피해·부채꼴 넓이로 혼자·무리. 원거리(세종)는 맞은 적 + 번짐 ×배율.
+function basic(h){const a=R(h.attack)||{},L=a.chain_len||3,g=a.step_gap_mults||[],mel=a.use_melee!==false,iv=mel?a.melee_interval:a.ranged_interval;
+let cyc=0,sum=0,crowd=0;for(let i=0;i<L;i++){cyc+=iv*(g[i]??1);const d=(mel?a.melee_damage:a.ranged_damage)*(i===L-1&&mel?(a.heavy_damage_mult||1):1);sum+=d;
+if(mel){const r=a.melee_range*((a.step_range_mults||[])[i]??1),arc=Math.min(360,a.melee_arc_degrees*((a.step_arc_mults||[])[i]??1));crowd+=d*Math.min(CROWD,Math.max(1,DENS*Math.PI*r*r*arc/360))}
+else{const sp=a.ranged_splash_radius||0;crowd+=d*(1+(a.ranged_splash_mult||0)*DENS*Math.PI*sp*sp)}}
+return {one:sum,ev:cyc,solo:sum/cyc,crowd:crowd/cyc,boss:sum/cyc,reach:mel?a.melee_range:a.ranged_range,
+fx:mel?`${a.melee_damage}×${L-1} + ${n(a.melee_damage*(a.heavy_damage_mult||1),1)} 막타, 부채꼴 ${a.melee_range}px·${a.melee_arc_degrees}° (타별 ×${(a.step_arc_mults||[]).join("/")})`:`쏘기 ${a.ranged_damage}×${L}, ${a.ranged_range}px, 번짐 ${a.ranged_splash_radius}px ×${a.ranged_splash_mult} [추정 넓이]`}}
+// 기술 하나를 비교 칸으로: 반격은 회피 성공 6초에 한 번 [추정], 4번은 쿨 + 다 모으는 시간.
+function slotRow(h,slot,free){const i=skillInfo(h,slot,free);if(!i)return null;const k=R(h.kit)||{},s=i.s,A=ai();let ev=i.ev,evt=i.evt;
+if(slot==="counter"){ev=COUNTER_EVERY;evt=`회피 성공 ${COUNTER_EVERY}초에 한 번 [추정]`}
+if(slot==="charge"){ev=(s.cooldown||0)+(k.full_charge_time||1);evt=`쿨 ${s.cooldown} + 다 모으기 ${k.full_charge_time}초`}
+let bossOne=i.one,bossNote="";if(s._class==="CritterSkill"){const b=s.boss_bite_scale??1;bossOne=i.one*b;bossNote=`우두머리 물기 ×${b} (실효 ×${n((s.bite_scale??1)*b)}), 우두머리가 벌레를 털어 냄`}
+if(s._class==="ConstellationSkill"){bossOne=i.one*(1+s.core_damage_mult);bossNote=`별 하나 + 다 모은 가운데 큰 별 ×${s.core_damage_mult} [추정: 우두머리에 둘 다 박힘]`}
+const stun=s.stun_time||(s._class==="CanvasSkill"?s.max_hold:0),slow=s.slow_factor?(s.slow_time||s.duration||0):0;
+return {i,ev,evt,solo:i.one/ev,crowd:i.one*i.N/ev,boss:bossOne/ev,bossNote,stun,slow,
+stunPct:stun/ev,slowPct:slow/ev,bossStun:stun*(s.boss_stun_mult??1)*A.boss_cc_scale,push:i.push}}
+function heroRows(free){return heroes().map(h=>({h,b:basic(h),sl:Object.fromEntries(SLOTS.map(([k])=>[k,slotRow(h,k,free&&(h.id==="sejong"||h.id==="shin_saimdang")?true:undefined)]))}))}
+const sumOf=(r,f)=>f(r.b)+SLOTS.reduce((t,[k])=>t+(r.sl[k]?f(r.sl[k]):0),0);
+// ── 1) 기술 비교표
+function slotTable(rows,slot,label){const H=rows.map(r=>r.h);const L=[["이름",r=>esc(nm(r.sl[slot].i.s))],["한 번 피해",r=>`${n(r.sl[slot].i.one,1)}<div class="f">${esc(r.sl[slot].i.fx)}</div>`],
+["쓰는 간격",r=>`${n(r.sl[slot].ev)}초<div class="f">${esc(r.sl[slot].evt)}</div>`],["범위 (보통 끝 ×1.3)",r=>{const i=r.sl[slot].i;return i.area.length?`${i.area[0][0]} ${n(i.area[0][1]*i.gk,0)}px`:"—"}],
+["혼자 1초",r=>n(r.sl[slot].solo,1)],["무리 1초",r=>`${n(r.sl[slot].crowd,1)} <span class="k">×${n(r.sl[slot].i.N,1)}</span><div class="f">${esc(r.sl[slot].i.Nt)}</div>`],
+["우두머리 1초",r=>`${n(r.sl[slot].boss,1)}${r.sl[slot].bossNote?`<div class="f">${esc(r.sl[slot].bossNote)}</div>`:""}`],
+["묶기 (졸병)",r=>{const x=r.sl[slot];return [x.stun?`기절 ${n(x.stun)}초 = ${n(x.stunPct*100,0)}%`:"",x.slow?`느림 ${n(x.slow)}초 = ${n(x.slowPct*100,0)}%`:"",x.push].filter(Boolean).join("<br>")||"—"}],
+["묶기 (우두머리)",r=>{const x=r.sl[slot];return x.stun?`기절 ${n(x.bossStun)}초 (×${ai().boss_cc_scale}, 4초 안 거듭 ×${ai().cc_dr_step})`:"—"}],["화려함",r=>esc(FLASH[r.sl[slot].i.s._class]||"")]];
+return `<h3>${label}</h3><div class="wrap"><table><thead><tr><th class="t"></th>${H.map(h=>`<th>${esc(h.display_name)}</th>`).join("")}</tr></thead><tbody>`+
+L.map(([l,f])=>`<tr><td class="t"><b>${l}</b></td>${rows.map(r=>`<td class="t">${r.sl[slot]?f(r):"—"}</td>`).join("")}</tr>`).join("")+"</tbody></table></div>"}
+const FLASH={HaeryongSkill:"물 고리 한 바퀴, 빠른 반복이 볼거리",QuakeSkill:"쿵-쾅 땅 울림, 묵직",ThunderTrailSkill:"번개 길 + 끌어모으기",ConquerorSkill:"큰 고리 3박 + 기절",LightningSkill:"벼락 여러 줄기 (다 모으면 +1)",
+JeongeumSkill:"글자 6개가 도는 고리 (작고 오래)",MeteorSkill:"하늘에서 떨어지는 별",SundialSkill:"해시계 고리 + 느림 (조용)",ConstellationSkill:"별자리 선 + 큰 별 (다 모아야 큰 별)",
+CritterSkill:"벌레 두 마리 (작음)",InkBleedSkill:"먹 번짐 웅덩이",PlumBlossomSkill:"매화 꽃잎 바퀴살",CanvasSkill:"화폭이 펼쳐져 조임 (넓음)",PadoSkill:"긴 파도 띠",CounterSlashSkill:"큰 물 고리",HaeilSkill:"화면 끝까지 가는 물결"};
+function basicTable(rows){return `<h3>평타 (1·2·3 한 바퀴)</h3>`+table([["영웅",r=>esc(r.h.display_name),{t:1}],["한 바퀴 피해",r=>`${n(r.b.one,1)}<div class="f">${esc(r.b.fx)}</div>`,{t:1}],["한 바퀴",r=>n(r.b.ev)+"초"],["혼자 1초",r=>n(r.b.solo,1)],["무리 1초",r=>n(r.b.crowd,1)],["우두머리 1초",r=>n(r.b.boss,1)],["닿는 거리",r=>r.b.reach+"px"]],rows)}
+// ── 2) 4번 모으기 단계
+function chargeStages(h){const k=R(h.kit)||{},s=R(k.charge),cs=R(s.charge_scaling)||{},T=k.full_charge_time||1;const cs4=[[1/6,"조금"],[1/2,"반"],[5/6,"거의"],[1,"다"]];
+const kk=c=>{c=Math.min(1,Math.max(0,c));if(cs.stepped){const st=c>=0.999?cs.stages:Math.min(cs.stages-1,Math.floor(c*cs.stages));c=st/cs.stages}return Math.pow(c,cs.exponent??1)};
+const bw=(lo,hi,c)=>lo+(hi-lo)*kk(c),full=c=>c>=0.999;
+const D={LightningSkill:c=>({"피해":`벼락 하나 ${s.damage}`,"개수":`벼락 ${Math.round(bw(s.min_bolts,s.max_bolts,c))+(full(c)?cs.full_count_bonus||0:0)}개`,"크기":`벼락 반경 ${n(s.splash_radius*1.3,0)}px (그대로)`,"시간":"바로"}),
+ConstellationSkill:c=>({"피해":`별 하나 ${s.damage}${full(c)?` + 큰 별 ${n(s.damage*s.core_damage_mult,0)}`:""}`,"개수":`별 ${Math.round(bw(s.min_stars,s.max_stars,c))}개`,"크기":`선 폭 ${n(s.line_width*1.3,0)}px, 부채 ${s.spread_degrees}° (그대로)${full(c)?`, 큰 별 반경 ×${s.core_radius_mult}`:""}`,"시간":`별 사이 ${s.star_step}초 — 0.5초 안팎에 끝 [추정]`}),
+CanvasSkill:c=>({"피해":`${s.damage} (${s.squeeze_hits}번 조임)`,"개수":"한 폭","크기":`반경 ${n(bw(s.min_radius,s.max_radius,c)*1.3,0)}px`,"시간":`묶음 ${n(bw(s.min_hold,s.max_hold,c),2)}초`}),
+HaeilSkill:c=>{const dm=Math.max(1,Math.round(bw(s.min_damage,s.max_damage,c)*(full(c)?cs.full_bonus||1:1)));const r=cs.reach||[1,1];return {"피해":`${dm} (${Math.round(s.rake_hits[0]+(s.rake_hits[1]-s.rake_hits[0])*kk(c))}번 긁기)`,"개수":"물결 하나","크기":`크기 ×${n(bw(s.min_scale,s.max_scale,c),2)}`,"시간":`날아가는 시간 ×${n(r[0]+(r[1]-r[0])*kk(c),2)} (${n(s.lifetime*(r[0]+(r[1]-r[0])*kk(c)),2)}초)`}}};
+const f=D[s._class];if(!f)return "";const cols=cs4.map(([c,l])=>({c,l,v:f(c)}));
+return `<h3>${esc(h.display_name)} · ${esc(nm(s))} <span class="k">다 모으기 ${T}초, ${cs.stepped?`${cs.stages}마디 계단`:`곡선 c^${cs.exponent}`}${cs.full_bonus&&cs.full_bonus!==1?`, 다 모으면 피해 ×${cs.full_bonus}`:""}</span></h3><div class="wrap"><table><thead><tr><th class="t"></th>${cols.map(x=>`<th>${x.l} <span class="k">(${n(x.c*T,2)}초)</span></th>`).join("")}</tr></thead><tbody>`+
+["피해","개수","크기","시간"].map(r=>`<tr><td class="t"><b>${r}</b></td>${cols.map(x=>`<td class="t">${esc(x.v[r])}</td>`).join("")}</tr>`).join("")+"</tbody></table></div>"}
+// ── 3) 축 점수: 숫자 → 넷 중 상대 (가장 큰 값의 70% 이상 상, 35% 이상 중, 아래 하). 조작 난도는 [추정] 손 점수.
+function axes(rows){const A={};
+A["무리 쓸기"]=rows.map(r=>[sumOf(r,x=>x.crowd),`무리 1초 합 ${n(sumOf(r,x=>x.crowd),0)}`]);
+A["우두머리 딜"]=rows.map(r=>[sumOf(r,x=>x.boss),`우두머리 1초 합 ${n(sumOf(r,x=>x.boss),0)}`]);
+A["묶기"]=rows.map(r=>{const st=SLOTS.reduce((t,[k])=>t+(r.sl[k]?r.sl[k].stunPct:0),0),sl=SLOTS.reduce((t,[k])=>t+(r.sl[k]?r.sl[k].slowPct*0.5:0),0),pu=r.sl.tap&&/밀침/.test(r.sl.tap.push)?0.1:0;return [st+sl+pu,`기절 ${n(st*100,0)}% + 느림 ${n(sl*200,0)}%×½${pu?" + 밀침 덤 10%":""}`]});
+A["생존"]=rows.map(r=>{const h=r.h,ds=R((R(h.kit)||{}).dash)||{},br=ds.brace_time?Math.min(1,ds.brace_time/(r.sl.dash?r.sl.dash.ev:3))*(1-(ds.brace_mult??1)):0,eff=h.max_hp/(1-br);
+const inv=h.max_dash_charges*h.dash_duration/h.dash_recharge_time,heal=(R((R(h.kit)||{}).counter)||{}).heal||0;const v=eff*(1+inv)+heal*10;
+return [v,`HP ${h.max_hp}${br?` (단단해짐 → 실질 ${n(eff,0)})`:""}, 내닫기 무적 ${n(inv*100,0)}%/초${heal?`, 반격 회복 ${heal}`:""}`]});
+A["거리 안전"]=rows.map(r=>{const k=R(r.h.kit)||{};const reach=Math.max(r.b.reach,k.skills_at_target?k.target_range:0);return [reach,`평타 ${r.b.reach}px${k.skills_at_target?`, 기술을 ${k.target_range}px 겨눈 적 자리에`:""}`]});
+A["조작 난도"]=rows.map(r=>{const h=r.h,k=R(h.kit)||{},a=R(h.attack)||{};let v=1,why=[];if(k.combo_finisher_free){v+=0.5;why.push("4타를 연타로 이어야 함")}
+if(a.use_melee!==false&&a.melee_range<170){v+=0.5;why.push(`짧은 평타 ${a.melee_range}px`)}if(k.skills_at_target){v-=0.5;why.push("기술이 겨눈 적에 자동")}if(R(k.charge)&&R(k.charge).charge_aim){v+=0.3;why.push("4번 끌어 겨누기")}return [v,why.join(", ")+" [추정]"]});
+return A}
+function axesTable(rows,A){const g=list=>{const v=list.map(x=>x[0]),mx=Math.max(...v),mn=Math.min(...v);if(mx<=mn*1.2)return v.map(()=>1);return v.map(x=>{const p=(x-mn)/(mx-mn);return p>=2/3?2:p>=1/3?1:0})};
+return `<div class="wrap"><table><thead><tr><th class="t">축</th>${rows.map(r=>`<th>${esc(r.h.display_name)}</th>`).join("")}</tr></thead><tbody>`+Object.entries(A).map(([ax,list])=>{const gr=ax==="조작 난도"?list.map(x=>x[0]>=1.6?2:x[0]>=1.1?1:0):g(list);
+return `<tr><td class="t"><b>${ax}</b></td>${list.map((x,j)=>`<td class="t"><span class="${ax==="조작 난도"?"":hcls(gr[j])}">${GRADE[gr[j]]}</span> <span class="f">${esc(x[1])}</span></td>`).join("")}</tr>`}).join("")+"</tbody></table></div>"}
+function render(){V=S.versions[BASE]||S.versions[S.order[0]];const m=V.meta;document.getElementById("meta").textContent=`1장 판 ${m.ref} · ${m.sha.slice(0,8)} · ${m.date} — 숫자는 stats.json에서 계산, 분석 글은 2026-12-06에 이 숫자로 씀`;
+const rows=heroRows(false),after=heroRows(true),A=axes(rows);let o=`<p class="note">무리 = 졸병 ${CROWD}마리가 영웅 둘레 350px 원에 고르게 있다는 가정 (build/plan/skill4_compare_12-05.md), 기술은 보통 끝 단계 판정 크기(×1.3). 반격은 회피 성공 ${COUNTER_EVERY}초에 한 번 [추정], 4번은 다 모아 쓴 경우. 우두머리 기절은 ×${ai().boss_cc_scale}·4초 안 거듭 ×${ai().cc_dr_step}.</p>`;
+o+=`<h2>1. 기술 비교</h2>`+basicTable(rows)+SLOTS.map(([k,l])=>slotTable(rows,k,l)).join("");
+o+=`<h3>1번 4타 — 세종·사임당을 '연타 끝마다'로 바꾸면 (스킬 세션 작업 중인 변경)</h3>`+table([["영웅",r=>esc(r.h.display_name),{t:1}],["지금 간격",r=>n(rows.find(x=>x.h.id===r.h.id).sl.tap.ev)+"초"],["바꾼 뒤 간격",r=>n(r.sl.tap.ev)+"초"],
+["혼자 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.solo,1)} → ${n(r.sl.tap.solo,1)}`],["무리 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.crowd,1)} → ${n(r.sl.tap.crowd,1)}`],["우두머리 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.boss,1)} → ${n(r.sl.tap.boss,1)}`]],after);
+o+=`<h2>2. 4번 모아 쓰기 — 모은 만큼 무엇이 커지나</h2><p class="note">"조금·반·거의·다" = 모은 비율 1/6·1/2·5/6·1 (괄호는 그만큼 누른 시간, 누르기 시작 문턱 0.2초 뒤부터 [추정]). 계단식은 3마디: 1/3 전은 최소, 다 모으면 맨 끝.</p>`+heroes().map(chargeStages).join("");
+o+=`<h2>3. 축 점수</h2><p class="note">넷 중 상대 점수: 가장 낮은 값~가장 높은 값을 셋으로 나눠 위 상·가운데 중·아래 하 (넷이 20% 안에 모이면 모두 중). 생존 = 실질 HP × (1 + 초당 내닫기 무적 몫) + 반격 회복×10 [추정 가중]. 조작 난도는 손 점수 [추정].</p>`+axesTable(rows,A);
+o+=document.getElementById("analysis").innerHTML;document.getElementById("main").innerHTML=o}
+fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(s=>{S=s;render()})
+.catch(e=>{document.getElementById("main").innerHTML=`<p class="b">stats.json을 못 읽음 (${esc(e.message)}). 같은 폴더에 stats.json·calc.js가 있어야 함.</p>`});
+</script>
+<template id="analysis"><h2>4. 분석 — 정한 정체성에 맞게 강하고 약한가</h2>
+<p class="note">기준: 순신 = 속도, 광개토 = 무게, 세종 = 범위, 사임당 = 시간·영역. 피해 숫자는 그대로 두고 범위·시간·속도로 고친다. 아래 숫자는 위 표(1장 16.1, 보통 끝 단계)에서 가져옴. 고칠 방향만 적고 값은 정하지 않음.</p>
+<div class="card"><b>한눈에</b><ul>
+<li>무리 쓸기는 광개토가 혼자 앞섬 (1초 합 658, 나머지 셋 475~498). 묶기·생존도 광개토가 상 — <span class="b">무게 영웅이 넓이·묶기·버티기까지 다 1등</span>이라 약점이 거리 하나뿐.</li>
+<li>순신은 빠름이 평타·4타·내닫기 칸에서 분명 (한 바퀴 0.75초, 4타 1.08초마다, 내닫기 4칸·무적 44%/초). 그런데 <span class="b">2번 파도격이 넷 중 가장 느리고 약함</span> (4.5초, 무리 10.5).</li>
+<li>세종은 거리 안전이 확실 (평타 600px, 기술 680px 자리). 그런데 <span class="b">'범위' 영웅의 1번 정음진이 넷 중 가장 좁음</span> (고리 143px, 무리 28 — 순신 145·광개토 109).</li>
+<li>사임당은 묶기 (화폭 기절 36%, 발묵 느림)·평타 3타 한 바퀴(무리 168, 넷 중 1등)로 영역이 산다. 그런데 <span class="b">1번 풀벌레가 사실상 빈칸</span> (무리 2.7, 우두머리 1.3).</li>
+<li>3번 반격은 넷 다 반경 300~410px로 무리 원(350px)을 거의 다 덮어 <span class="w">모양이 서로 다르지 않음</span> — 개성이 피해 숫자에만 있음.</li>
+</ul></div>
+<h3>순신 — 속도</h3><ul>
+<li class="g">맞음: 평타 1초 48 (한 바퀴 0.75초, 넷 중 가장 빠름), 4타 쿨 없이 1.08초마다 → 1번 무리 145 (1등), 내닫기 4칸·1.1초 충전 (무적 44%/초, 1등), 우두머리 1초 합 89 (상).</li>
+<li class="g">약해야 할 곳에 약함: 기절 0 (밀침·띄움만), 평타 155px로 가장 짧음 → 거리 안전 하. 속도 영웅답게 '붙어서 빠르게'.</li>
+<li class="b">어긋남 ① 2번 파도격: 내닫아 치기 ×0.5에 쿨 4.5초 (넷 중 가장 김) → 무리 10.5·우두머리 3.3으로 넷 중 꼴찌. 속도 영웅의 내닫기 기술이 가장 느리게 돈다. 방향: 피해 말고 <b>더 자주</b> (쿨·충전 쪽), 또는 내닫기 칸 수와 묶어 칸마다 나가게.</li>
+<li class="w">어긋남 ② 조작 난도 상 [추정]: 짧은 평타 + 4타를 끊지 않고 이어야 함. 속도 영웅이라 받아들일 만하지만, 붙는 거리(평타 끌어 붙기 step_in)가 손을 덜어 주는지 시험판에서 볼 것.</li>
+<li>4번 해일검기는 모은 만큼 가장 잘 보임 (피해 18→83, 크기 ×1.46→×3.6, 날아가는 시간 0.85→1.26초) — 모으기 본보기로 삼을 만함.</li></ul>
+<h3>광개토 — 무게</h3><ul>
+<li class="g">맞음: 한 방이 무겁고 느림 (평타 21·한 바퀴 1.52초, 4타 1.92초마다), 기절 46% (뇌진격 0.5초 + 정복자 1.2초), 기절 수단이 둘 (사임당은 화폭 하나), 벽력 뒤 단단해짐(×0.5, 1.5초)으로 실질 HP 147 [추정].</li>
+<li class="b">어긋남 ① 넓이까지 1등: 2번 벽력돌파가 길 둘레 260px를 끌어와 무리 142 (넷 중 2번 1등, 나머지 10~86), 3번 정복자 반경 384px로 무리 원 전부. 무게는 '느리지만 세게'인데 '넓게'까지 가져감. 방향: <b>끌어오기 반경·자주 쓰기</b>나 정복자 반경을 줄여 '가까이 몰린 적만 무겁게' (피해·기절은 그대로).</li>
+<li class="w">어긋남 ② 약점이 거리 하나: 묶기·생존·무리 모두 상. 무게의 대가는 '느림'이어야 하는데, 느림을 기절·끌기가 메움. 방향: 기절이 우두머리에선 이미 ×0.25이므로 잡몹 쪽 묶는 시간 몫(46%)을 시간으로 덜기 — 0.4.5 측정(hero_output_12-03)상 쉬움의 큰 몫은 휘두름 버팀·단단해짐이었음.</li>
+<li>4번 낙뢰는 모을수록 벼락 수만 늘어남 (1→3→4→7). 무게 영웅의 4번인데 벼락 하나 크기(78px)·피해(40)가 그대로라 '무겁게 커지는' 맛은 적음 [추정]. 방향: 마지막 마디에 벼락 반경을 키우는 쪽.</li></ul>
+<h3>세종 — 범위</h3><ul>
+<li class="g">맞음: 거리 안전 상 (평타 600px, 기술이 680px 겨눈 적 자리에 떨어짐), 4번 성좌진 무리 175 [추정] (4번 1등), 3번 해시계 반경 390px·느림, 조작 쉬움 (겨눈 적에 자동).</li>
+<li class="g">약해야 할 곳에 약함: HP 95·버팀 없음 → 생존 하, 기절 10%.</li>
+<li class="b">어긋남 ① 1번 정음진: 고리 143px에 글자 6개가 도는 '띠'라 넷 중 가장 좁고 (무리 28), 쿨 6×0.5=3초. '범위' 영웅의 가장 자주 쓰는 기술이 가장 좁다. '연타 끝마다'로 바꾸면 3→1.52초로 무리 28→55, 혼자 16→31.5 — 쓰는 횟수는 고쳐지지만 넓이는 그대로. 방향: <b>고리를 넓히거나 글자 판정을 키워</b> 범위로 (피해 6·간격 0.5는 그대로).</li>
+<li class="b">어긋남 ② 4번 짧은 느낌 (사용자): 모을수록 늘어나는 건 별 개수뿐 (3→4→6→7), 선 폭 81px·부채 100°·별 하나 30은 그대로, 큰 별(×2.6)은 다 모았을 때만, 별 사이 0.06초라 0.5초 안팎에 끝남 [추정]. 방향: 모은 만큼 <b>부채·거리(범위)</b>가 넓어지고, 큰 별을 '거의' 마디부터 작게라도, 별이 박힌 자리가 잠깐 남는 <b>시간</b>.</li>
+<li>2번 유성은 무리 85·기절 0.3초로 제 몫 (아무 방향 내닫기에도 나감).</li></ul>
+<h3>사임당 — 시간·영역</h3><ul>
+<li class="g">맞음: 평타 3타가 363° 한 바퀴 (무리 168, 넷 중 1등), 화폭이 모은 만큼 반경 208→416px·묶음 1→2.5초 (기절 36%, 우두머리 0.63초), 발묵 느림 3초짜리 웅덩이, 매화 회복 5 → 생존 상.</li>
+<li class="g">약해야 할 곳에 약함: 우두머리 딜 하 (1초 합 55, 셋은 86~89), 거리 230px.</li>
+<li class="b">어긋남 ① 1번 풀벌레: 한 번 12 (물기 1.5×4×2마리), 쿨 9×0.5=4.5초 → 무리·혼자 2.7, 우두머리 1.3 (실효 ×0.25). 우두머리를 몰아 패고 경직시켜 여러 번 줄인 결과 '시간·영역' 영웅의 1번이 빈칸이 됨. '연타 끝마다'로 바꾸면 4.5→1.71초로 2.7→7 — 여전히 넷 중 1/15~1/20. 방향: 피해를 되돌리지 말고 <b>벌레가 머무는 자리(영역)·시간</b>으로 — 예: 벌레가 지나간 자리·문 자리에 느림·표식을 남기기, 우두머리에겐 경직 대신 느림 [추정 안].</li>
+<li class="w">어긋남 ② 2번 발묵 무리 29 (2번 중 3등)는 영역 영웅이라 괜찮지만, 웅덩이 3초 &lt; 쿨 3.5초라 바닥이 끊김. 방향: <b>웅덩이 시간 ≥ 쿨</b>로 늘 깔려 있게 (피해 5 그대로).</li>
+<li class="w">어긋남 ③ 4번 짧은 느낌 (사용자): 데이터상 반경·묶음 시간은 모은 만큼 커지는데 (×2, ×2.5), 피해 35·조임 4번은 그대로라 '다 모았다'는 끝맛이 약함 [추정]. 방향: 다 모으면 조인 자리에 <b>먹 자국이 남는 시간</b> (영역이 이어짐).</li></ul>
+<h3>네 영웅 공통</h3><ul>
+<li class="w">3번 반격: 반경 299~410px로 넷 다 무리 원(350px)을 거의 다 덮음 → 개성이 모양에 없음. 방향: 순신 = 빠르고 좁게 여러 번, 광개토 = 가까이 무겁게 기절, 세종 = 멀리 느림, 사임당 = 오래 남는 꽃 자리 (반경·시간으로 갈라 주기).</li>
+<li>4번 모으기 본보기: 순신 해일검기처럼 피해·크기·시간이 같이 커지면 '모은 맛'이 보임. 낙뢰·성좌진은 개수만, 화폭은 크기·시간만.</li>
+<li>근거 노트: build/plan/skill4_compare_12-05.md (4타 비교·약화 기록), build/plan/hero_output_12-03.md (0.4.5 기준 화력·생존, 광개토 쉬움 = 방어 배율). 이 페이지의 무리 수는 같은 밀도 가정이라 서로 비교만 믿을 것 — 실제 한 판 몫은 봇 측정으로.</li></ul>
+</template>
+</body></html>

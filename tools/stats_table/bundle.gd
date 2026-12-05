@@ -4,6 +4,9 @@ extends SceneTree
 
 
 
+const COPY := ["calc.js", "compare.html"]
+
+
 func _init() -> void:
 	var a := {}
 	for s in OS.get_cmdline_user_args():
@@ -38,6 +41,12 @@ func _init() -> void:
 		quit(1)
 		return
 	_write(out_dir + "/index.html", tpl)
+	# 같은 폴더의 공용 계산·비교 페이지도 함께 (게시할 때 index.html·stats.json과 같이 올림).
+	var here: String = String(a.get("tpl", "")).get_base_dir()
+	for extra in COPY:
+		var body := FileAccess.get_file_as_string(here + "/" + extra)
+		if not body.is_empty():
+			_write(out_dir + "/" + extra, body)
 	print("stats_table: bundled %s → %s/index.html" % [order, out_dir])
 	quit(0)
 
