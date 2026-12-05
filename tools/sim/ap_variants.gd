@@ -20,6 +20,24 @@ static func apply(hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
 	_stage(st, v)
+	if v.begins_with("mn_") and st and st.waves and st.waves.waves.size() >= 6:  # 명량 보통 후반 원거리 압박: mn_base / mn_r1 (5·6물결에 철포 줄 하나씩) / mn_r2 (5물결 하나, 6물결 둘)
+		var w4: WaveData = st.waves.waves[3]
+		var line: FormationData = w4.formations[0] if not w4.formations.is_empty() else null
+		for i in [4, 5]:
+			var w: WaveData = st.waves.waves[i]
+			var n := 0
+			if v == "mn_r1":
+				n = 1
+			elif v == "mn_r2":
+				n = 1 if i == 4 else 2
+			var fs: Array[FormationData] = []
+			var at := PackedInt32Array()
+			for k in n:
+				fs.append(line)
+				at.append(6 + 12 * k)
+			w.formations = fs
+			w.formation_after = at
+		print("[vs-variant] myeong %s w5 %d w6 %d" % [v, st.waves.waves[4].formations.size(), st.waves.waves[5].formations.size()])
 
 
 static func _stage(st: StageTheme, v: String) -> void:
