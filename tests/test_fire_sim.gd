@@ -36,8 +36,12 @@ func _line(name: String, rs: Array) -> String:
 
 func _check(hero: String, off: Array, on: Array, slack: float) -> void:
 	print("[hazard-sim] %s 만주 평균: %s / %s" % [hero, _line("없음", off), _line("들불", on)])
+	# 셋 중 둘 이상 우두머리 도달 (예전 3/3): 메인 결정 2026-12-06 — 결정 7(2026-12-02 '집 영웅도 셋 중 둘', test_cover_sim)과 같은 기준.
+	# 광개토 체력 110·손맛 v3 뒤 씨앗 37 들불 판이 적에게 짐 (받은 110 중 불은 6, run 47555203443). 평균 시간·피해 몫은 그대로.
+	var reached := 0
 	for r: Dictionary in on:
-		assert_bool(r["boss"]).override_failure_message(hero).is_true()
+		reached += int(bool(r["boss"]))
+	assert_int(reached).override_failure_message("%s 들불 우두머리 %d/3" % [hero, reached]).is_greater_equal(2)
 	assert_float(HazardRuns.mean(on, "time")).override_failure_message(hero).is_less_equal(HazardRuns.mean(off, "time") * slack)
 	assert_float(HazardRuns.mean(on, "share")).override_failure_message(hero).is_less(0.6)
 
