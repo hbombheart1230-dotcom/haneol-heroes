@@ -35,7 +35,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var on := _count() > 0
+	var on := _any()
 	if on or _was:
 		queue_redraw()  # 예고 중엔 매 프레임, 끝난 그 프레임에 한 번 더 (지우기)
 	_was = on
@@ -46,23 +46,25 @@ static func _aiming(e: Enemy) -> bool:
 		and not e.is_queued_for_deletion()
 
 
-func _count() -> int:
-	var n := 0
+## 예고 중인 사수가 하나라도 있는지 (다시 그릴지만 본다: 하나 찾으면 멈춘다).
+func _any() -> bool:
 	for c in get_parent().get_children():
 		if c is Enemy and _aiming(c):
-			n += 1
-	return n
+			return true
+	return false
 
 
 func _draw() -> void:
-	active = _count()
+	var aiming: Array[Enemy] = []  # 전장 자식을 한 번만 훑는다 (세기·그리기에 두 번 훑던 것, 끊김 12-07 — 차례·그림 그대로)
+	for c in get_parent().get_children():
+		if c is Enemy and _aiming(c):
+			aiming.append(c)
+	active = aiming.size()
 	if active == 0:
 		return
 	var flash_t := Enemy.ai_data().strike_flash_time
-	for c in get_parent().get_children():
-		if c is Enemy and _aiming(c):
-			var e := c as Enemy
-			if not TellShowData.get_default().floor_visible(e.attack, e.attack.tell_level):  # 난이도별 예고 보이기 (가·다)
-				continue
-			RangedTelegraph.paint(e, _b, to_local(e.global_position), e.attack.windup_ratio(), e.attack.is_flashing(flash_t), active)
+	for e in aiming:
+		if not TellShowData.get_default().floor_visible(e.attack, e.attack.tell_level):  # 난이도별 예고 보이기 (가·다)
+			continue
+		RangedTelegraph.paint(e, _b, to_local(e.global_position), e.attack.windup_ratio(), e.attack.is_flashing(flash_t), active)
 	_b.flush(self, RangedTelegraph.art())
