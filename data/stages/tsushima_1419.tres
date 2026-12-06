@@ -5,6 +5,18 @@
 ; 바닥 색 입힘(look) 없음 (2026-12-04): 땅 전장이라 한산의 바다 색을 빌리지 않는다.
 ; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
 [ext_resource type="Texture2D" path="res://assets/ui/stage_cards/tsushima_1419.png" id="card"]
+; 구역 1 표지 (2026-12-07 2장 차별화 ②): 불타는 왜구 배 (전장 패 그림 먹 처리본) 를 포구 들어오는 길 왼쪽(싸움이 시작되는 화면 안)에 자리 박음, 막는 원 둘.
+[ext_resource type="Script" path="res://scripts/data/zone_landmark_data.gd" id="lm_script"]
+[ext_resource type="Texture2D" path="res://assets/props/tsushima/landmark_wako_boat.png" id="lm_boat"]
+; 바닥 색 입힘 (2026-12-07 2장 차별화 ②): 구역마다 자기 look (포구 바닷빛·어촌 그을음과 불빛·니로 숲 초록 그늘). floor_base·stain은 한산 값 복사를 끊고 포구 모래 평균색으로 (예고 붓 테 밝기 판정).
+[ext_resource type="Resource" path="res://data/stages/looks/tsushima_cove.tres" id="look_cove"]
+[ext_resource type="Resource" path="res://data/stages/looks/tsushima_village.tres" id="look_village"]
+[ext_resource type="Resource" path="res://data/stages/looks/tsushima_forest.tres" id="look_forest"]
+; 졸병 (2026-12-07 2장 차별화 ①): 한산 왜군 졸병·무사 대신 왜구 졸병 셋(삿갓·모래빛·누더기)을 차례로 돌려 섞고 무사는 왜구 무사 — 수치·움직임 그대로.
+[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_a.tres" id="e_wako_a"]
+[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_c.tres" id="e_wako_c"]
+[ext_resource type="Resource" path="res://data/enemies/tsushima_wako.tres" id="e_wako_b"]
+[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_heavy.tres" id="e_wako_heavy"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/tsushima_archer_line.tres" id="f_gunner_line"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
@@ -30,9 +42,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/hansan/planks.png" id="p_planks"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/rope.png" id="p_rope"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/shields.png" id="p_shields"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="e_waegun_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_archer.tres" id="e_wako_archer"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_waegun_heavy"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_captain.tres" id="e_waegun_captain"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_pirate_chief.tres" id="e_boss_new"]
 [ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
@@ -53,7 +63,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_hazard_avoid.tres" id="gt_1"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
 first_count = 8
 max_alive = 8
 elite_last = false
@@ -62,7 +72,7 @@ formation_after = PackedInt32Array(999)
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_heavy"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_heavy"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
 first_count = 10
 max_alive = 10
 elite_last = false
@@ -71,7 +81,7 @@ formation_after = PackedInt32Array(8, 26)
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
 first_count = 6
 max_alive = 8
 elite_last = true
@@ -80,7 +90,7 @@ elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_tsushima_ronin"), Ex
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_heavy"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_heavy"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_heavy"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_waegun_captain")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -92,7 +102,7 @@ smarts_formation_after = PackedInt32Array(20)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_heavy"), ExtResource("e_wako_heavy"), ExtResource("e_wako_heavy"), ExtResource("e_wako_heavy")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -102,7 +112,7 @@ smarts_formation_after = PackedInt32Array(12)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_heavy"), ExtResource("e_wako_heavy"), ExtResource("e_waegun_captain")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -123,9 +133,18 @@ xp_mult = 1.3
 call_formation = ExtResource("f_gunner_line")
 call_label = "활을 쏴라!"
 
+[sub_resource type="Resource" id="Landmark_boat"]
+script = ExtResource("lm_script")
+texture = ExtResource("lm_boat")
+position = Vector2(-260, 320)
+height = 380.0
+blockers = PackedVector3Array(-60, -30, 90, 70, -30, 80)
+
 [sub_resource type="Resource" id="Zone_own"]
 script = ExtResource("z_script")
 title = "포구"
+landmarks = Array[ExtResource("lm_script")]([SubResource("Landmark_boat")])
+look = ExtResource("look_cove")
 waves = 2
 entry = Vector2(17, 1003)
 prompt = "어촌으로 내닫기"
@@ -135,6 +154,7 @@ exits = PackedVector2Array(83, -1621)
 script = ExtResource("z_script")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
 title = "불타는 어촌"
+look = ExtResource("look_village")
 waves = 2
 walk_area = PackedVector2Array(-72, -1400, 369, -1400, 458, -1180, 590, -959, 678, -695, 744, -408, 744, -77, 788, 253, 722, 584, 590, 915, 414, 1157, 193, 1289, -204, 1289, -402, 1091, -513, 760, -623, 430, -711, 99, -755, -232, -645, -518, -579, -783, -468, -1003, -248, -1180)
 entry = Vector2(-5, 1201)
@@ -147,6 +167,7 @@ exits = PackedVector2Array(105, -1422)
 script = ExtResource("z_script")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
 title = "니로 숲"
+look = ExtResource("look_forest")
 waves = 2
 walk_area = PackedVector2Array(-116, -1158, 303, -1158, 458, -1003, 678, -783, 810, -430, 921, -77, 921, 253, 855, 584, 744, 870, 590, 1091, 369, 1333, -292, 1333, -402, 1091, -579, 760, -755, 408, -843, 99, -733, -122, -579, -298, -579, -562, -535, -805, -402, -1003)
 entry = Vector2(17, 1245)
@@ -170,15 +191,16 @@ music = ExtResource("2_music")
 hero_hint = "세종"
 breakable = ExtResource("b_hansan_1592")
 song = ExtResource("song")
-spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_waegun_soldier"), ExtResource("e_wako_archer"), ExtResource("e_waegun_heavy")])
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_wako_c"), ExtResource("e_wako_archer"), ExtResource("e_wako_heavy")])
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_tsushima_ronin")
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1")])
 boss = ExtResource("e_boss_new")
 card_art = ExtResource("card")
-floor_base = Color(0.490, 0.459, 0.429, 1)
-floor_stain = Color(0.25, 0.18, 0.12, 1)
+look = ExtResource("look_cove")
+floor_base = Color(0.86, 0.64, 0.4, 1)
+floor_stain = Color(0.3, 0.2, 0.12, 1)
 vignette = 0.4
 camera_zoom = 1.09
 waves = SubResource("Waves")

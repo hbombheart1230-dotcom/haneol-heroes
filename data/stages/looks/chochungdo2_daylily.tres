@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/textures/grain/hanji_paper.png" id="2_grain"]
+
+; 초충도 2 구역 3 원추리 언덕 (1장 연못 look 대신): 호박빛 그림자 + 옅은 금빛 볕 웅덩이 (주황·노랑만, 붉은빛 없음).
+
+[resource]
+script = ExtResource("1_look")
+detail_texture = ExtResource("2_grain")
+detail_px = 600.0
+detail_strength = 0.5
+pivot = 0.5
+tint_split = 0.3
+value_mult = 1.04
+saturation = 0.92
+contrast = 1.2
+shadow_tint = Color(0.55, 0.38, 0.18, 1)
+light_tint = Color(1, 0.92, 0.72, 1)
+tint_mix = 0.36
+pools_per_mpx = 0.4
+pool_color = Color(1, 0.9, 0.55, 0.35)
+pool_radius_min = 220.0
+pool_radius_max = 360.0

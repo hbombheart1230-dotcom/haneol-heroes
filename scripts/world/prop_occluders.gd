@@ -32,7 +32,7 @@ func _ready() -> void:
 
 
 ## d가 없거나 칸이 없으면 끈다. map: 지도 층 (그림·칸·색 보정 재질), items: StageProps.scatter 결과 (흩뿌린 소품).
-func setup(d: PropOccluderData, map: Node2D, map_tex: Texture2D, map_rect: Rect2, map_mat: Material, items: Array, t: StageTheme) -> void:
+func setup(d: PropOccluderData, map: Node2D, map_tex: Texture2D, map_rect: Rect2, map_mat: Material, items: Array, t: StageTheme, landmarks: Array[ZoneLandmarkData] = []) -> void:
 	data = d
 	_boxes.clear()
 	_bases.clear()
@@ -56,6 +56,10 @@ func setup(d: PropOccluderData, map: Node2D, map_tex: Texture2D, map_rect: Rect2
 			if tex and t.solid_props.has(tex.resource_path.get_file().get_basename()):
 				var p: Vector2 = it[0]
 				_add(StageProps.picture_rect(p, tex.get_size() * float(it[2])), p.y, tex)
+	if d:  # 구역 표지 (ZoneLandmarkData): 영웅이 밑동 뒤에 서면 흩뿌림 큰 소품처럼 반투명으로 다시 그린다
+		for l in landmarks:
+			if l and l.texture:
+				_add(l.rect(), l.position.y, l.texture)
 	_alpha = PackedFloat32Array()
 	_alpha.resize(_boxes.size())
 	z_index = d.z if d else 0

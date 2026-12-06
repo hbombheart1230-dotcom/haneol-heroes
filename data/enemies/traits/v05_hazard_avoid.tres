@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_t")
 id = &"v05_hazard_avoid"
-for_ids = PackedStringArray("waegun_soldier")
+for_ids = PackedStringArray("waegun_soldier", "tsushima_wako_a", "tsushima_wako_c", "tsushima_wako")
 kind = 15
 label = "장치 피하기"
 min_level = 2
