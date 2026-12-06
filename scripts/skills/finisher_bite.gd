@@ -35,6 +35,12 @@ static func on_contact(ctx: SkillContext, en: Enemy) -> bool:
 	return true
 
 
+## 이 영웅의 넷째 탭 마무리 박힘 (없거나 꺼졌거나 마무리 칸을 안 쓰면 null = 예전 기술 멈춤). TapChain이 부른다.
+static func for_hero(h: HeroData) -> BladeBiteData:
+	var b := h.blade_bite if h else null
+	return b if b and b.enabled and b.finisher else null
+
+
 ## 순수: 앞 마무리 멈춤에서 gap초(실제)가 지났는지.
 static func gap_ok(now_ms: int, last_ms: int, gap: float) -> bool:
 	return now_ms - last_ms >= int(gap * 1000.0)

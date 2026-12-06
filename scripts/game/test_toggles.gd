@@ -48,10 +48,20 @@ static func cycle(it: Dictionary) -> void:
 ## 값 글자 (기본이면 ' 기본').
 static func value_text(it: Dictionary, i: int) -> String:
 	var v: Variant = (it["values"] as Array)[i]
-	var s := str(roundi(v)) if v is float and is_equal_approx(v, roundf(v)) else str(v)
+	var s := str(roundi(v)) if v is float and is_equal_approx(v, roundf(v)) else short(v)
 	if bool(it.get("pct", false)) and (v is float or v is int):
 		s = "%d%%" % roundi(float(v) * 100.0)
 	return s + (" 기본" if i == int(it.get("default", 0)) else "")
+
+
+## 값 하나를 짧게: 비면 '끔', 자원이면 resource_name(없으면 파일 이름) — 자원을 통째로 갈아 끼우는 후보 (예: 칼 박힘 자원).
+static func short(v: Variant) -> String:
+	if v == null:
+		return "끔"
+	if v is Resource:
+		var r := v as Resource
+		return r.resource_name if r.resource_name != "" else r.resource_path.get_file().get_basename()
+	return str(v)
 
 
 ## 판 시작 (MainWiring): 꺼져 있으면 아무것도 안 한다.
@@ -98,7 +108,9 @@ static func summary() -> String:
 	var out: PackedStringArray = []
 	for it in items():
 		var i := chosen(it)
-		out.append("%s=%s%s" % [it["id"], (it["values"] as Array)[i], "*" if i == int(it.get("default", 0)) else ""])
+		var v: Variant = (it["values"] as Array)[i]
+		out.append("%s=%s%s" % [it["id"], v.resource_path.get_file().get_basename() if v is Resource else ("off" if v == null else str(v)),
+			"*" if i == int(it.get("default", 0)) else ""])
 	return ";".join(out) if not out.is_empty() else "-"
 
 

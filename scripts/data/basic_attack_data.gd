@@ -97,6 +97,10 @@ extends Resource
 @export var throw_face_time: float = 0.0
 ## 그동안 걷기 속도 배율 (1 = 그대로).
 @export var throw_move_mult: float = 1.0
+## 손을 떠나는 순간 겨눈 적이 throw_backstep_range 안이면 그 반대쪽으로 이만큼(px) 한 걸음 (반동 Player.apply_recoil, 0이면 끔).
+## 세종 '물러서며 던지기' 비교 스위치 (손맛 연구 A 12-07, 범위 축: 거리를 손으로 지킴).
+@export var throw_backstep: float = 0.0
+@export var throw_backstep_range: float = 150.0
 @export_group("적 보기 (모든 영웅, FaceTarget)")
 ## 근접 한 타마다 몸을 휘두르는 쪽(겨눈 적)으로 두는 시간 (초, 0이면 끔 = 몸은 걷는 쪽). 2026-12-02 사용자 "세종처럼 몹을 보게".
 @export var strike_face_time: float = 0.0
