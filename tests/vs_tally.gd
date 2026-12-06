@@ -11,6 +11,8 @@ extends RefCounted
 
 ## 세로 폰(720×1280)에 보이는 세계 크기: 무대 camera_zoom 1.09 (data/stages/*.tres). 카메라 끝 묶음·부드러움은 뺀 근사.
 const VIEW := Vector2(720.0, 1280.0) / 1.09
+## 우두머리 물결 이름 (광폭 뒤는 "frenzy"로 따로 센다 — [vs-boss]는 둘 다).
+const BOSS_WAVES := ["boss", "frenzy"]
 
 var windups := 0
 var offscreen := 0
@@ -41,7 +43,8 @@ var b_min_hp := 2.0
 ## 구간별 (메인·사용자 12-07 '물결마다 난이도'): 구간 이름(w1~w6·mid = 3물결 중간 셋이 살아 있는 동안·boss) → 시간·받은 피해·맞은 수·
 ## 그중 졸병(정예·우두머리 아닌 적)에게 맞은 수·구간 끝 체력 비율. [vs-seg] 줄. 읽기만.
 var seg := {}
-var _hurt_wave := ""
+## 마지막으로 맞은 까닭 (boss·summon = 광폭이 부른 정예·elite·grunt·-): 죽은 판은 무엇에 쓰러졌나.
+var last_by := "-"
 
 
 static func on_screen(at: Vector2, center: Vector2) -> bool:
@@ -69,7 +72,7 @@ func tick(list: Array, p: Player) -> void:
 			_strikers.append(e)
 		if st == EnemyAttack.State.WINDUP and int(_last.get(e, -1)) != EnemyAttack.State.WINDUP:
 			windups += 1
-			if wave == "boss" and SimDodge.sees(e.attack, p.global_position):
+			if wave in BOSS_WAVES and SimDodge.sees(e.attack, p.global_position):
 				b_threats += 1
 				if e.data and e.data.is_boss:
 					b_boss_threats += 1
@@ -97,11 +100,11 @@ func tick(list: Array, p: Player) -> void:
 	var hp := p.health.current
 	if _hp >= 0 and hp < _hp:
 		taken += _hp - hp
-		if wave == "boss":
+		if wave in BOSS_WAVES:
 			b_hits += 1
 			b_taken += _hp - hp
 	_hp = hp
-	if wave == "boss":
+	if wave in BOSS_WAVES:
 		var ratio := float(hp) / maxf(float(p.health.max), 1.0)
 		if b_start_hp < 0.0:
 			b_start_hp = ratio
@@ -112,6 +115,7 @@ func tick(list: Array, p: Player) -> void:
 func _on_hurt(amount: int) -> void:
 	var who := "-"
 	var best := INF
+	var by: Enemy = null
 	var pos := _p.global_position
 	for e in _strikers + _p.get_tree().get_nodes_in_group(Enemy.GROUP):
 		var en := e as Enemy
@@ -120,14 +124,19 @@ func _on_hurt(amount: int) -> void:
 		var d := en.global_position.distance_to(pos) + (0.0 if _strikers.has(en) else 1000.0)  # 이번 틱에 친 적을 먼저
 		if d < best:
 			best = d
+			by = en
 			who = "%s:%s" % [en.data.id, EnemyAttackData.Kind.find_key(en.attack.data.kind) if en.attack and en.attack.data else "-"]
 	if wave != "":
 		var g: Dictionary = _seg(wave)
 		g["dmg"] = int(g["dmg"]) + amount
 		g["hits"] = int(g["hits"]) + 1
-		var hit_by := who.get_slice(":", 0)
-		var grunt := hit_by != "-" and not _is_big(hit_by)
-		g["grunt"] = int(g["grunt"]) + int(grunt)
+		var src := _source(by)
+		last_by = src
+		g["grunt"] = int(g["grunt"]) + int(src == "grunt")
+		if src == "summon":
+			g["summon"] = int(g["summon"]) + 1
+		elif src == "boss":
+			g["boss_hits"] = int(g["boss_hits"]) + 1
 	hits.append([snappedf(now, 0.1), wave, amount, String(_p.hit_log.last) if _p.hit_log else "?", _p.health.current, who])
 	if hits.size() > 400:
 		hits.pop_front()
@@ -188,25 +197,27 @@ func write(r: Dictionary) -> void:
 
 func _seg(k: String) -> Dictionary:
 	if not seg.has(k):
-		seg[k] = {"t": 0.0, "dmg": 0, "hits": 0, "grunt": 0, "end": 1.0}
+		seg[k] = {"t": 0.0, "dmg": 0, "hits": 0, "grunt": 0, "summon": 0, "boss_hits": 0, "end": 1.0}
 	return seg[k]
 
 
-## 친 적 id가 정예·우두머리인가 (살아 있는 적에서 찾음, 없으면 아님).
-func _is_big(id: String) -> bool:
-	if _p == null:
-		return false
-	for n in _p.get_tree().get_nodes_in_group(Enemy.GROUP):
-		var en := n as Enemy
-		if en and is_instance_valid(en) and en.data and String(en.data.id) == id:
-			return en.data.is_elite or en.data.is_boss
-	return false
+## 친 적 종류: boss · summon (광폭이 부른 정예, BossFrenzyRoar.SUMMONED) · elite · grunt · - (못 찾음).
+static func _source(en: Enemy) -> String:
+	if en == null or not is_instance_valid(en) or en.data == null:
+		return "-"
+	if en.data.is_boss:
+		return "boss"
+	if en.has_meta(BossFrenzyRoar.SUMMONED):
+		return "summon"
+	return "elite" if en.data.is_elite else "grunt"
 
 
-## 구간 줄: 구간마다 "이름 t초 dmg 피해 hits 맞음 grunt 졸병 end 끝체력". 죽은 구간은 [vs-game] died·마지막 구간으로.
+## 구간 줄: 구간마다 "이름 t초 dmg 피해 hits 맞음 grunt 졸병 end 끝체력 summon 부른 정예 boss 우두머리", 끝에 "last 마지막 맞은 까닭".
+## 우두머리 구간은 boss(광폭 전)·frenzy(광폭 뒤, BossFrenzy.on부터)로 나눈다 (자동 플레이가 이름을 정함).
 func seg_line(kind: String, stage: String, miss: float, s: int) -> String:
 	var parts: Array = []
 	for k in seg:
 		var g: Dictionary = seg[k]
-		parts.append("%s t%.1f dmg%d hits%d grunt%d end%.2f" % [k, float(g["t"]), int(g["dmg"]), int(g["hits"]), int(g["grunt"]), float(g["end"])])
-	return "[vs-seg] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, " | ".join(parts)]
+		parts.append("%s t%.1f dmg%d hits%d grunt%d end%.2f summon%d boss%d" % [k, float(g["t"]), int(g["dmg"]), int(g["hits"]), int(g["grunt"]),
+			float(g["end"]), int(g["summon"]), int(g["boss_hits"])])
+	return "[vs-seg] %s %s miss %d%% seed %d: %s | last %s" % [kind, stage, roundi(miss * 100.0), s, " | ".join(parts), last_by]
