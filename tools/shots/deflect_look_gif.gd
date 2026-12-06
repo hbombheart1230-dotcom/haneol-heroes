@@ -76,9 +76,9 @@ func _run() -> void:
 	var dashed := false
 	var dash_ms := -1
 	var off := ArrowDeflect.offscreen(e, e.global_position)
-	var tk := [0]  # 게임 시각 = 물리 틱 수 (GameTime.now_ms는 실제 시각이라 느린 시간 배율에선 안 맞음)
-	physics_frame.connect(func() -> void: tk[0] += 1)
-	var gms := func() -> int: return int(tk[0]) * 1000 / Engine.physics_ticks_per_second
+	var tk := [0.0]  # 게임 시각(ms) = 틱마다 1/60초 × 시간 배율 (틱 수는 배율과 상관없이 같은 빠르기, GameTime.now_ms는 실제 시각)
+	physics_frame.connect(func() -> void: tk[0] += 1000.0 * Engine.time_scale / Engine.physics_ticks_per_second)
+	var gms := func() -> int: return roundi(float(tk[0]))
 	var slowed := false
 	for f in 20000:
 		await physics_frame
