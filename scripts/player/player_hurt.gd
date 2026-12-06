@@ -9,7 +9,10 @@ static func contact(p: Player, delta: float, amount: int, cause: StringName) -> 
 	p._hurt_cd = maxf(p._hurt_cd - delta, 0.0)
 	if amount <= 0 or p.health == null or p.is_dead() or p.is_invulnerable():
 		return false
-	return p._take_hit(amount, cause)
+	HitLog.cur = p.contact_src if is_instance_valid(p.contact_src) else null  # 맞은 기록: 닿은 적
+	var ok := p._take_hit(amount, cause)
+	HitLog.cur = null
+	return ok
 
 
 ## 적 공격 타격. 무적이면 무시.

@@ -274,7 +274,9 @@ func _physics_process(delta: float) -> void:
 		if brain and brain.is_hopping() and attack.state == EnemyAttack.State.READY:
 			attack.hold(0.05)  # 뛰는 중엔 겨누지 않는다 — 예고 선이 몸 따라 옆으로 미끄러지던 것 (방아깨비, 16.1)
 		var was_ready := attack.state == EnemyAttack.State.READY
+		HitLog.cur = self  # 맞은 기록: 이 공격이 맞히면 친 적 (동작 같음)
 		var r := attack.tick(delta, global_position, MetaRef.valid(target) as Player)
+		HitLog.cur = null
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark) + 지옥 늦춤·틀기 차례
 		if r != EnemyAttack.Result.NONE:

@@ -132,6 +132,12 @@ func share_rect() -> Rect2:
 	return Rect2(p.end.x - 138.0, p.end.y - 56.0, 126.0, 46.0)
 
 
+## "만든 이들" 왼쪽 작은 "맞은 까닭" 켬/끔 (시험판만, HitCue — 줄 12개가 꽉 차 단추로).
+func hit_cue_rect() -> Rect2:
+	var p := panel_rect()
+	return Rect2(p.position.x + 12.0, p.end.y - 56.0, 140.0, 46.0)
+
+
 func exit_rect() -> Rect2:
 	var c := close_rect()
 	return Rect2(c.end.x + 20.0, c.position.y, c.size.x, c.size.y)
@@ -243,6 +249,12 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		_share_text = why if why != "" else FrameLogShare.LABEL
 		queue_redraw()
 		return
+	if HitRecordLog.enabled() and hit_cue_rect().has_point(pos):
+		GameSettings.hit_cue = not GameSettings.hit_cue
+		GameSettings.save_settings()
+		changed.emit()
+		queue_redraw()
+		return
 	if exit_rect().has_point(pos):
 		_confirming = true
 		queue_redraw()
@@ -311,6 +323,8 @@ func _draw() -> void:
 	UiStyle.button(self, credits_rect(), "만든 이들", 26)  # 출처 표시·저작권 고지
 	if FrameLogShare.available():
 		UiStyle.button(self, share_rect(), _share_text, 20)
+	if HitRecordLog.enabled():
+		UiStyle.button(self, hit_cue_rect(), "맞은 까닭 %s" % ("켬" if GameSettings.hit_cue else "끔"), 20)
 	if _confirming:
 		_draw_confirm()
 
