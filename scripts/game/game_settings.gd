@@ -32,6 +32,8 @@ static var difficulty_id: StringName = &"normal"
 static var show_stats: bool = false
 ## 적 머리 위 체력 막대.
 static var enemy_hp_bars: bool = true
+## 맞은 까닭 표시 (시험판만, 설정 아래 작은 단추, 저장, 처음엔 끔): 맞은 순간 친 쪽으로 붓 화살표 + 꼬리표 (HitCue).
+static var hit_cue: bool = false
 ## 연타 글씨 ("1타"~"4타", ComboCounter).
 static var combo_text: bool = true
 ## 조작 안내 (설정 "조작 안내", 저장, 처음엔 켬): 켜 두면 아직 안 본 사람에게만 저절로 한 번 나온다.
@@ -168,6 +170,7 @@ static func load_settings(path: String = "") -> void:
 	show_stats = bool(cfg.get_value("display", "dev_stats", false))
 	enemy_hp_bars = bool(cfg.get_value("display", "enemy_hp_bars", enemy_hp_bars))
 	combo_text = bool(cfg.get_value("display", "combo_text", combo_text))
+	hit_cue = bool(cfg.get_value("dev", "hit_cue", false))
 	tutorial_enabled = bool(cfg.get_value("game", "tutorial_enabled", true))  # 값이 없으면 (처음·예전 저장) 켬
 	tutorial_seen_heroes = PackedStringArray(cfg.get_value("game", "tutorial_seen_heroes", tutorial_seen_heroes))
 	coach_seen = bool(cfg.get_value("game", "coach_seen", false))
@@ -231,6 +234,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("display", "dev_stats", show_stats)
 	cfg.set_value("display", "enemy_hp_bars", enemy_hp_bars)
 	cfg.set_value("display", "combo_text", combo_text)
+	cfg.set_value("dev", "hit_cue", hit_cue)
 	cfg.set_value("game", "tutorial_enabled", tutorial_enabled)
 	cfg.set_value("game", "tutorial_seen_heroes", tutorial_seen_heroes)
 	cfg.set_value("game", "coach_seen", coach_seen)

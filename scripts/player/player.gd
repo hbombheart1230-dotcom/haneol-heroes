@@ -13,6 +13,7 @@ signal hurt(amount: int)
 ## (시간으로 재면 회피 느린 시간·멈춤 동안 실제 시간이 흘러 반격 시간보다 먼저 끝났다 — 독립 검토 cec53764).
 var last_evade_big: bool = false
 var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
+var contact_src: Enemy = null  # 이번 프레임 가장 아프게 닿은 적 (맞은 기록용)
 
 ## 지정하면 _ready에서 아래 수치를 이 데이터로 덮어쓴다.
 @export var hero: HeroData
@@ -239,9 +240,13 @@ func _touching_damage() -> int:
 	if contact_sensor == null:
 		return 0
 	var best := 0
+	contact_src = null
 	for b in contact_sensor.get_overlapping_bodies():
 		if b is Enemy:
-			best = maxi(best, ContactRule.damage(b as Enemy))  # 대장은 공격 중에만 (EnemyData.contact_only_attacking)
+			var dmg := ContactRule.damage(b as Enemy)
+			if dmg > best:
+				contact_src = b as Enemy  # 맞은 기록: 가장 아프게 닿은 적
+			best = maxi(best, dmg)  # 대장은 공격 중에만 (EnemyData.contact_only_attacking)
 	return best
 
 

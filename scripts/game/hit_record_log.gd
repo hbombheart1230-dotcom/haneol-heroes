@@ -1,0 +1,136 @@
+class_name HitRecordLog
+extends Node
+## 맞은 기록 (18.1, 시험판만): 영웅이 맞을 때마다 한 줄 — 판 초·물결·피해·원인·친 적·공격 종류·예고(바닥·소리·길이)·
+## 화면 안·가림·뒤쪽·영웅 상태·동시·경지 (칸은 HitRecord.COLUMNS). 판이 끝나거나 앱이 뒤로 가거나 장면이 바뀔 때
+## user://hitlog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개). 개인정보는 없다. 읽기만 한다 (게임 동작 같음).
+## 디버그 빌드에서만 켜진다 (FrameLog와 같은 조건: Play 출시 빌드·headless 시험은 꺼짐, force로 강제).
+## 폰에서 꺼내기: adb exec-out run-as com.haneol.heroes ls files/hitlog  →  adb exec-out run-as com.haneol.heroes cat files/hitlog/<파일> > <파일>
+## 설정 '기록 보내기'(FrameLogShare)에도 함께 묶인다. 맞은 순간 화면 표시는 HitCue (설정 '맞은 까닭', 기본 꺼짐).
+
+signal recorded(h: Dictionary)
+
+const DIR := "user://hitlog"
+const KEEP := 10
+
+## 시험·도구용: 디버그 빌드·화면 조건과 상관없이 켠다.
+static var force := false
+static var dir := DIR
+
+var record := HitRecord.new()
+var lines: PackedStringArray = []
+var path := ""
+var result := "중간"
+var now := 0.0
+var _main: Node
+var _dirty := false
+
+
+static func enabled() -> bool:
+	return force or (OS.is_debug_build() and DisplayServer.get_name() != "headless")
+
+
+## MainWiring이 판 상태(GameState)를 만든 뒤 부른다. 꺼져 있으면 아무것도 붙이지 않는다.
+static func attach(m: Node) -> HitRecordLog:
+	if not enabled() or m.player == null or (m.player as Player).health == null:
+		return null
+	var h := HitRecordLog.new()
+	h.name = "HitRecordLog"
+	h._main = m
+	m.add_child(h)
+	return h
+
+
+func _ready() -> void:
+	process_priority = 1000  # 그 프레임 적의 움직임이 끝난 뒤에 본다
+	var p: Player = _main.player
+	p.health.damaged.connect(_on_damaged)
+	_main.state.ended.connect(_on_ended)
+	if _main.settings:  # 설정을 열면 지금 판까지 파일에 담아 둔다 ("기록 보내기")
+		_main.settings.opened.connect(write)
+	if _main.hud:
+		HitCue.attach(self, _main.hud, p)
+
+
+func _process(delta: float) -> void:
+	if _main.state == null or not _main.state.is_playing():
+		return
+	now += delta
+	record.tick(_enemies(), _main.player, view_rect(), now)
+
+
+func _enemies() -> Array:
+	return get_tree().get_nodes_in_group(Enemy.GROUP)
+
+
+## 화면에 보이는 세계 사각형.
+func view_rect() -> Rect2:
+	var vp := get_viewport()
+	var cam := vp.get_camera_2d()
+	var c: Vector2 = cam.get_screen_center_position() if cam else (_main.player as Player).global_position
+	var half := vp.get_visible_rect().size * 0.5 / (cam.zoom if cam else Vector2.ONE)
+	return Rect2(c - half, half * 2.0)
+
+
+func _wave() -> String:
+	if not get_tree().get_nodes_in_group(Enemy.BOSS_GROUP).is_empty():
+		return "boss"
+	var sp: EnemySpawner = _main.spawner
+	return "w%d" % (sp.waves.index + 1) if sp and sp.waves else "-"
+
+
+func _on_damaged(_e: Node, _t: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
+	var p: Player = _main.player
+	if applied <= 0 or p.hit_log == null:
+		return
+	var lv: int = _main.progress.level if _main.progress else 0
+	var h := record.hit(p, applied, p.hit_log.last, p.hit_log.src, now, _wave(), lv, view_rect(), _enemies())
+	lines.append(HitRecord.line(h))
+	_dirty = true
+	recorded.emit(h)
+
+
+func header() -> PackedStringArray:
+	var hero: HeroData = _main.player.hero if _main.player else null
+	var rc: RunConfig = _main.run_config
+	return PackedStringArray([
+		"# hero=%s stage=%s difficulty=%d result=%s device=%s" % [hero.id if hero else &"-",
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name()],
+		HitRecord.header(),
+	])
+
+
+## 지금까지를 파일로 (같은 판은 같은 파일에 덮어쓴다).
+func write() -> void:
+	if not _dirty or lines.is_empty():
+		return
+	if path == "":
+		DirAccess.make_dir_recursive_absolute(dir)
+		path = "%s/run_%s_%d.csv" % [dir, Time.get_datetime_string_from_system().replace(":", "-"), Time.get_ticks_msec()]
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string("\n".join(header() + lines) + "\n")
+	f.close()
+	_dirty = false
+	prune()
+
+
+## 오래된 파일부터 지워 KEEP개만 남긴다 (이름이 날짜시각 차례).
+static func prune() -> void:
+	var files: Array = Array(DirAccess.get_files_at(dir)).filter(
+		func(n: String) -> bool: return n.begins_with("run_") and n.ends_with(".csv"))
+	files.sort()
+	for i in maxi(files.size() - KEEP, 0):
+		DirAccess.remove_absolute(dir.path_join(files[i]))
+
+
+func _on_ended(r: GameState.Result) -> void:
+	result = "이김" if r == GameState.Result.VICTORY else "짐"
+	_dirty = true
+	write()
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE:
+			write()

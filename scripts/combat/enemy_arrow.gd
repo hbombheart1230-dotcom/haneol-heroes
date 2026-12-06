@@ -56,11 +56,19 @@ func step(delta: float) -> bool:
 			if not evaded:
 				evaded = true
 				target.register_evade()
-		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage, &"arrow"):
+		elif VolleyBeat.can_hit(volley_key) and _hit(target):
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true
 	return ScreenCull.done(self, global_position, traveled, max_range, to_edge)
+
+
+## 영웅 맞히기 (Player.apply_hit). 맞은 기록에 쏜 적을 남긴다 (동작 같음).
+func _hit(t: Player) -> bool:
+	HitLog.cur = shooter if is_instance_valid(shooter) else null
+	var ok := t.apply_hit(damage, &"arrow")
+	HitLog.cur = null
+	return ok
 
 
 ## 맞은 뒤: 발 묶는 화살이면 느리게 (버팀 CcGuard 따름).
