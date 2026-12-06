@@ -113,6 +113,10 @@ func _run() -> void:
 		quit()
 		return
 	caster.reset_cooldown(slot)
+	if OS.get_environment("HH_MOTION") != "":  # 조사용 모습 견본 (tools/shots/motion_mock.gd)
+		var mm: Node = load("res://tools/shots/motion_mock.gd").new()
+		mm.mode = OS.get_environment("HH_MOTION")
+		player.add_child(mm)
 	await _shoot(slot, out, seconds, scale)
 	quit()
 
