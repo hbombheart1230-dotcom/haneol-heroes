@@ -22,7 +22,7 @@ func test_values_are_data() -> void:
 	assert_float(s.bolt_beat).is_greater_equal(0.1)
 	assert_float(s.linger_interval).is_greater(0.0)
 	# 여운 한 타 = 지지직 한 타 몫 (damage를 crackle_hits로 나눈 만큼, 반올림 1 안)
-	assert_float(absf(s.damage * s.linger_damage_k - float(s.damage) / s.crackle_hits)).is_less_equal(1.0)
+	assert_float(absf(s.damage * s.linger_hit_ratio - float(s.damage) / s.crackle_hits)).is_less_equal(1.0)
 
 
 ## [영웅, 적, 스킬]. linger = false면 여운을 끈 사본.
@@ -79,7 +79,7 @@ func test_linger_hits_after_big_bolt() -> void:
 	var sk: LightningSkill = b[2]
 	_step(3.0)
 	var lost_on: int = (b[1] as Enemy).health.max - (b[1] as Enemy).health.current
-	assert_int(lost_on - lost_off).is_equal(sk.linger_pulses * maxi(roundi(sk.damage * sk.linger_damage_k), 1))
+	assert_int(lost_on - lost_off).is_equal(sk.linger_pulses * maxi(roundi(sk.damage * sk.linger_hit_ratio), 1))
 	await get_tree().process_frame
 
 
@@ -107,3 +107,10 @@ func test_big_bolt_weight() -> void:
 	assert_bool(GameTime.is_stopped()).is_false()
 	GameTime.reset()
 	await get_tree().process_frame
+
+
+## 피해 배율(연타 마무리·집 소환 TapCombo.scaled_def)은 damage에만 한 번: 여운 비율 칸은 그대로 (이름에 ratio, 검토 — 두 번 곱해지던 것).
+func test_linger_ratio_not_scaled_twice() -> void:
+	var s := TapCombo.scaled_def(_sk(), 2.0) as LightningSkill
+	assert_float(s.linger_hit_ratio).is_equal_approx(_sk().linger_hit_ratio, 0.0001)
+	assert_int(s.damage).is_equal(_sk().damage * 2)

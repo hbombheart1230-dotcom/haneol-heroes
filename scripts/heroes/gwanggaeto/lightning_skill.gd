@@ -41,12 +41,12 @@ extends SkillDef
 @export var last_ground_sfx: StringName = &""
 @export_group("끝 번개 여운 (사용자 2026-12-07 '광개토도 모으기 스킬이 짧고 범위가 좁아')")
 ## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게
-## 지지직 한 타 (damage × linger_damage_k = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
+## 지지직 한 타 (damage × linger_hit_ratio = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
 @export var linger_pulses: int = 0
 @export var linger_delay: float = 0.2
 @export var linger_interval: float = 0.2
 @export var linger_radius_k: float = 1.0
-@export var linger_damage_k: float = 0.34
+@export var linger_hit_ratio: float = 0.34
 
 
 ## 모은 만큼 벼락 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_bolts).
@@ -144,7 +144,7 @@ func _linger(ctx: SkillContext, at: Vector2, big_at: float) -> int:
 	if linger_pulses <= 0 or not is_instance_valid(ctx.player):
 		return 0
 	var r := splash_radius * last_radius_mult * linger_radius_k
-	var dmg := maxi(roundi(damage * linger_damage_k), 1)
+	var dmg := maxi(roundi(damage * linger_hit_ratio), 1)
 	for k in linger_pulses:
 		TickDelay.after(ctx.player, big_at + linger_delay + linger_interval * k, func() -> void:
 			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
