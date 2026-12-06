@@ -51,7 +51,35 @@ def jobs():
                          + [fly("yodong_spear")] + own("yodong_spear")[1:]),
         # 초충도 2 메뚜기 궁수 (졸병 새 모델, 벌레에 사람 뼈대 — 눈으로 확인)
         "cc2_hopper_a": ("cc2_hopper_a", "cc_grasshopper", [idle(), run(), shot(), hit()] + own("cc2_hopper_a")),
+        # ── 2차 뼈대 (12-07): 면 줄인 뒤 Meshy 자동 뼈대 ──
+        # 우두머리 셋 — 시트 자리는 지금 1장 우두머리 그림을 가리키는 폴더 그대로 (tsushima_chief·four_garrisons_chief·mukpodo_squirrel)
+        "tsushima_chief": ("tsushima_chief", "waegun_commander", _boss(bo, "tsushima_chief")),
+        "four_garrisons_chief": ("four_garrisons_chief", "waegun_commander", _boss(bo, "four_garrisons_chief")),
+        "mukpodo_squirrel": ("mukpodo_squirrel", "waegun_commander", _boss(bo, "mukpodo_squirrel")),
+        # 중간 둘
+        "tsushima_ronin": ("tsushima_ronin", "waegun_elite", [idle(ELITE[0]), run(), dict(MJ.THRUST), hit(ELITE[0]),
+                                                             clip("shout", "Idle", ELITE[0], 6, 8.0)] + own("tsushima_ronin")),
+        "yodong_archer": ("yodong_archer", "waegun_gunner", [idle(), run(), shot(), hit()] + own("yodong_archer")),
+        # 졸병 (요동 후연 보병, 대마도 왜구 둘, 초충도 2 벌레 셋)
+        "yodong_soldier": ("yodong_soldier", "waegun_soldier", _trash("yodong_soldier")),
+        "tsushima_wako_a": ("tsushima_wako_a", "waegun_soldier", _trash("tsushima_wako_a")),
+        "tsushima_wako_c": ("tsushima_wako_c", "waegun_soldier", _trash("tsushima_wako_c")),
+        "cc2_insect": ("cc2_insect", "cc_grasshopper", _trash("cc2_insect")),
+        "cc2_stalker": ("cc2_stalker", "cc_grasshopper", _trash("cc2_stalker")),
+        "cc2_wasp": ("cc2_wasp", "cc_grasshopper", _trash("cc2_wasp")),
     }
+
+
+def _boss(bo, model):
+    return [borrowed(bo, "idle", BOSS[0]), borrowed(bo, "run", BOSS[0]), borrowed(bo, "attack", BOSS[1]),
+            borrowed(bo, "hit", BOSS[0]), borrowed(bo, "attack2", BOSS[0]),
+            clip("charge", "Walk_Fight_Forward", BOSS[0], 8, 12.0, True),
+            clip("slam", "Heavy_Hammer_Swing", HEAVY, 6, 10.0),
+            clip("shout", "Charged_Spell_Cast", BOSS[1], 6, 8.0), own(model)[1]]
+
+
+def _trash(model):
+    return [idle(), run(), dict(MJ.THRUST), hit()] + own(model)[:1] + [fly(model)] + own(model)[1:]
 
 
 if __name__ == "__main__":
