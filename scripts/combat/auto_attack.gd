@@ -135,7 +135,7 @@ func tick(delta: float, enemy_list: Array) -> void:
 			_hold += delta  # 곧 붙는다: 원거리를 참고 칼을 기다린다
 			return
 		_hold = 0.0
-		_fire(from, to_nearest.normalized())
+		_fire(from, to_nearest.normalized(), to_nearest)
 
 
 ## 손 평타를 지금 낼 수 있는지: min_gap초가 지났고, 휘두르던 칼·손에 든 탄이 없다.
@@ -180,7 +180,7 @@ func manual_strike(step: int, ranged: bool, enemy_list: Array = []) -> void:
 	last_manual = true
 	if ranged:
 		ranged_step = step
-		_fire(from, to.normalized() if to.length_squared() > 0.0001 else player.facing)
+		_fire(from, to.normalized() if to.length_squared() > 0.0001 else player.facing, to if nearest else Vector2.ZERO)
 		ranged_step = 0
 	else:
 		_step_in(to, list, step, nearest != null)
@@ -273,7 +273,8 @@ func _bite(hits: Array) -> float:
 
 
 ## 원거리: 던지는 동작을 시작하고 release_delay초 뒤 손에서 놓는다 (0이면 바로).
-func _fire(from: Vector2, dir: Vector2) -> void:
+## target = 겨눈 적까지 (물러서며 던지기 기준, 없으면 0 = 안 물러섬).
+func _fire(from: Vector2, dir: Vector2, target: Vector2 = Vector2.ZERO) -> void:
 	var d := stats()
 	_ranged_cd = d.ranged_interval
 	_release_step = maxi(ranged_step, 1)
@@ -289,6 +290,7 @@ func _fire(from: Vector2, dir: Vector2) -> void:
 		_release_src = data
 		return
 	RangedShot.spawn_step(self, from, dir, d)
+	RangedAim.backstep(player, target, d)  # 바로 놓는 영웅도 release()와 같게 (쏜 반동 뒤)
 
 
 ## 이번 원거리 동작: 연타 2·3번이고 시트에 throw2·throw3가 있으면 그것, 아니면 ranged_anim.
