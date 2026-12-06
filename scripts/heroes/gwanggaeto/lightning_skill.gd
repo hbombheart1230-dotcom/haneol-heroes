@@ -35,6 +35,14 @@ extends SkillDef
 @export var last_shake: float = 0.0
 @export var last_sfx: StringName = &""
 @export var last_vfx_gain: int = 0
+@export_group("끝 번개 여운 (사용자 2026-12-07 '광개토도 모으기 스킬이 짧고 범위가 좁아')")
+## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게
+## 지지직 한 타 (damage × linger_damage_k = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
+@export var linger_pulses: int = 0
+@export var linger_delay: float = 0.2
+@export var linger_interval: float = 0.2
+@export var linger_radius_k: float = 1.0
+@export var linger_damage_k: float = 0.34
 
 
 ## 모은 만큼 벼락 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_bolts).
@@ -69,6 +77,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var tg := targets[i]
 		var big := full and last_radius_mult > 1.0 and i == count - 1
 		hits += _bolt(ctx, rake, tg.global_position, damage, t + (last_gap if big else 0.0), big)
+		if big:
+			_linger(ctx, tg.global_position, t + last_gap)
 		struck[tg.get_instance_id()] = true
 		var from := tg.global_position
 		var ct := t
@@ -112,6 +122,25 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 	if n == 0:  # 맞을 적이 없어도 벼락은 떨어진다
 		rake.schedule_fx(delay, draw)
 	return n
+
+
+## 끝 번개 여운: big_at초 뒤 큰 벼락 자리에서 linger_pulses번 지지직 (물리 틱 TickDelay — 시뮬도 같은 틱). 반환: 건 여운 수 (시험).
+func _linger(ctx: SkillContext, at: Vector2, big_at: float) -> int:
+	if linger_pulses <= 0 or not is_instance_valid(ctx.player):
+		return 0
+	var r := splash_radius * last_radius_mult * linger_radius_k
+	var dmg := maxi(roundi(damage * linger_damage_k), 1)
+	for k in linger_pulses:
+		TickDelay.after(ctx.player, big_at + linger_delay + linger_interval * k, func() -> void:
+			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
+				return
+			if ctx.player.global_position.distance_to(at) > search_radius * 3.0:
+				return  # 구역 넘기 뒤 옛 자리에서 치지 않는다 (해룡참 겹물결과 같은 지킴)
+			ctx.impact(at, Vector2.ZERO, r * 0.8, r * 0.8 + splash_edge_px)  # 작은 번개 (붓 그림 vfx_impact)
+			for en in ctx.enemies_in_radius(at, r):
+				if en.health.is_alive():
+					ctx.hit(en, dmg, false))
+	return linger_pulses
 
 
 func _crackle(dmg: int) -> PackedInt32Array:
