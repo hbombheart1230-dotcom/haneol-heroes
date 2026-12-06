@@ -138,7 +138,11 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 	for m in misses:
 		for s in seeds:
 			var t0 := Time.get_ticks_msec()
+			ArrowDeflect.stat_reset()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
+			var ds := ArrowDeflect.stat
+			print("[deflect] game %s miss %d%% seed %d: spawn %d hit %d fade %d capped %d off_spawn %d off_hit %d" % [lab,
+				roundi(float(m) * 100.0), int(s), ds["spawn"], ds["hit"], ds["fade"], ds["capped"], ds["off_spawn"], ds["off_hit"]])
 			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 			var ty: VsTally = r.get("_tally")
 			if ty:

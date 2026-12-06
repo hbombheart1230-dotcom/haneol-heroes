@@ -7,6 +7,29 @@ const DATA_PATH := "res://data/combat/arrow_deflect.tres"
 static var _data: ArrowDeflectData
 ## 묶음 열쇠 → 되날린 수 (volley_cap).
 static var _volley: Dictionary = {}
+## 조사용 셈 (probe/deflect-look, 합치지 않음): 되날림·맞힘·옅어짐·묶음 상한·쏜 적이 화면 밖 (되날릴 때·맞을 때).
+static var stat: Dictionary = {}
+
+
+static func stat_reset() -> void:
+	stat = {"spawn": 0, "hit": 0, "fade": 0, "capped": 0, "off_spawn": 0, "off_hit": 0}
+
+
+static func _bump(k: String) -> void:
+	stat[k] = int(stat.get(k, 0)) + 1
+
+
+## 그 자리가 지금 카메라 화면 밖인가 (카메라 없으면 false).
+static func offscreen(n: Node, at: Vector2) -> bool:
+	if n == null or not n.is_inside_tree():
+		return false
+	var vp: Viewport = n.get_viewport()
+	var cam: Camera2D = vp.get_camera_2d() if vp else null
+	if cam == null:
+		return false
+	var half := vp.get_visible_rect().size / cam.zoom * 0.5
+	var c := cam.get_screen_center_position()
+	return absf(at.x - c.x) > half.x or absf(at.y - c.y) > half.y
 
 var data: ArrowDeflectData
 var ctx: SkillContext
@@ -61,8 +84,14 @@ static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	if d == null or not d.enabled or en == null or arrow.target == null or not arrow.get_parent():
 		return null
 	var c := arrow.target.get_node_or_null("SkillCaster") as SkillCaster
-	if c == null or not volley_ok(arrow.volley_key, d.volley_cap):
+	if c == null:
 		return null
+	if not volley_ok(arrow.volley_key, d.volley_cap):
+		_bump("capped")
+		return null
+	_bump("spawn")
+	if offscreen(arrow, en.global_position):
+		_bump("off_spawn")
 	var n := ArrowDeflect.new()
 	n.data = d
 	n.ctx = c._context()
@@ -94,6 +123,7 @@ func step(delta: float) -> bool:
 	var en: Enemy = MetaRef.valid(shooter_ref.get_ref() if shooter_ref else null) as Enemy
 	if en == null or en.is_queued_for_deletion() or en.health == null or not en.health.is_alive() or _age > data.max_time:
 		_fade = 0.0
+		_bump("fade")
 		return false
 	var to := en.global_position - global_position
 	var stepv := data.speed * delta
@@ -108,6 +138,9 @@ func step(delta: float) -> bool:
 
 func _hit(en: Enemy) -> void:
 	hit_done = true
+	_bump("hit")
+	if offscreen(self, en.global_position):
+		_bump("off_hit")
 	if ctx and is_instance_valid(ctx.player) and not ctx.player.is_dead():
 		ctx.hit(en, damage, false)  # 영웅 공격으로 (피해 숫자·짝패), 멈춤 없음
 	elif en.health:
