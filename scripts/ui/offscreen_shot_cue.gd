@@ -6,7 +6,7 @@ extends Control
 
 ## 가장자리에서 안쪽으로 들인 거리 (화면 px).
 const INSET := 34.0
-const SIZE := Vector2(46, 42)
+const SIZE := Vector2(64, 58)
 ## 이보다 먼 쏘기는 안 보인다 (영웅에서 세계 px — 화살이 닿는 거리 밖은 위험이 아니다).
 const REACH := 900.0
 
