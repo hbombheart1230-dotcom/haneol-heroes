@@ -50,7 +50,7 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 182), rec, 19, Color(UiStyle.GOLD, 0.8), -1,
 			Color(0, 0, 0, 0.6), 3)
 	if seal:
-		StageCardSeal.draw(c, r, seal, seal_pressed)
+		StageCardSeal.draw(c, r, seal, seal_pressed, LookTier.of(player.id) if player else 0)
 	else:
 		_draw_state(c, Rect2(r.end.x - 140, r.position.y + 40, 120, r.size.y - 80), s)
 		StageCardTier.draw_pips(c, r, i + 1, lit)  # 지도 칸 1·2·3
