@@ -43,7 +43,7 @@ func test_cone_edge_stays_within_the_judgement() -> void:
 		var half: float = dims[1]
 		var pts := TelegraphPaint._cone_pts(r, half, 18.0)
 		var slack := TelegraphPaint.BAND_WOBBLE + 0.01
-		var full := TelegraphPaint._sector(Vector2.ZERO, 0.0, half, r)
+		var full := TelegraphGeom.sector(Vector2.ZERO, 0.0, half, r)
 		full.append(Vector2.ZERO)
 		for p in pts:
 			var best := INF

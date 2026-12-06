@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://assets/sprites/noryang_assassin/noryang_assassin.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/weight/light.tres" id="hit_weight"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/hansan_scatter.tres" id="trait_hansan_scatter"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
+
+[ext_resource type="Resource" path="res://data/enemies/traits/v05_hazard_avoid.tres" id="t_v05_hazard_avoid"]
+[sub_resource type="Resource" id="Attack_slam"]
+script = ExtResource("2_attack")
+trigger_range = 170.0
+windup = 0.6
+radius = 80.0
+damage = 15
+cooldown = 1.8
+recovery = 0.35
+kind = 6
+length = 170.0
+width = 50.0
+
+[resource]
+script = ExtResource("1_enemy")
+death_hold = 0.6
+hit_weight = ExtResource("hit_weight")
+id = &"noryang_assassin"
+; 노량: 수치·동작은 waegun_soldier 그대로, 그림은 받은 모델 40을 구운 것 (tools/bake/jobs). tools/stages/make_noryang_enemies.py
+display_name = "왜군 망령 붉은 자객"
+stagger_time = 0.3
+hit_resets_attack = true
+max_hp = 26
+xp = 1
+move_speed = 221.0
+contact_damage = 0
+body_radius = 20.0
+color = Color(0.75, 0.2, 0.25, 1)
+attack = SubResource("Attack_slam")
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.33
+sprite_offset = Vector2(0, -62)
+rim_color = Color(1, 0.72, 0.3, 0.9)
+rim_width = 3.0
+body_lift = 0.05
+body_contrast = 1.4
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+ghost_color = Color(0.78, 0.48, 0.7, 0.5)
+ghost_fire_scale = 1.0
+reach_px = 30.0
+; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
+traits = Array[ExtResource("trait_script")]([ExtResource("trait_hansan_scatter"), ExtResource("t_v05_hazard_avoid"), ExtResource("g_growth_guard_break")])

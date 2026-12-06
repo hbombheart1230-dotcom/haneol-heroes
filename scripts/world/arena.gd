@@ -78,7 +78,10 @@ func _ready() -> void:
 func apply_theme(t: StageTheme) -> void:
 	theme = t
 	TelegraphStyleData.floor_luma = t.floor_base.get_luminance()  # 적 예고 붓 테: 어두운 바닥이면 밑획을 키운다
+	TelegraphStyleData.stage_fill_mult = t.telegraph_fill_mult  # 예고가 묻히는 전장만 더 진하게·굵게
+	TelegraphStyleData.stage_line_mult = t.telegraph_line_mult
 	BossInk.stage_color = t.boss_contrast_color  # 우두머리 대비색 (이 뒤에 나오는 적 재질)
+	EnemyLook.clarity = t.enemy_clarity  # 어두운 바닥 전장의 적 또렷하게
 	var mat := material as ShaderMaterial
 	if mat:
 		mat.set_shader_parameter("paper", t.floor_base)

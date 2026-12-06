@@ -40,3 +40,32 @@ func test_grid_sheet_still_reads_cells_by_position() -> void:
 	var at := s.frame_texture("idle", 2, 1)
 	var c := float(s.cell_size(s.anim_names.find("idle")))
 	assert_that(at.region).is_equal(Rect2(c, 2 * c, c, c))
+
+
+## 담은 그림을 격자로 읽으면 네모 조각이 보인다 (12-05: 빌려 쓴 우두머리 넷 + 합치며 줄이 빠진 개구리).
+## 적 시트의 격자 동작은 그림 크기가 격자와 꼭 맞아야 한다 — 안 맞으면 담은 그림인데 packed_regions가 없는 것.
+func test_unpacked_enemy_sheets_match_their_grid() -> void:
+	for d: EnemyData in SheetPack.all_enemies():
+		var s := d.sprite_sheet
+		if s == null:
+			continue
+		for i in s.texture_count():
+			if s.is_packed(i):
+				continue
+			var cell := s.cell_size(i)
+			assert_that(s.texture(i).get_size()).override_failure_message("%s %s: grid != texture" % [d.resource_path, s.anim_names[i]]) \
+				.is_equal(Vector2(s.frame_counts[i] * cell, s.directions * cell))
+
+
+## 남의 담은 그림을 빌리는 시트는 자리 정보도 같아야 한다 (원본을 다시 담으면 여기서 걸린다).
+func test_sheets_sharing_a_packed_texture_share_its_regions() -> void:
+	var seen := {}
+	for p: String in SheetPack.sheet_files():
+		var s := load(p) as SpriteSheetSet
+		for i in s.texture_paths.size():
+			var regions: PackedInt32Array = s.packed_regions[i] if s.is_packed(i) else PackedInt32Array()
+			var key := s.texture_paths[i]
+			if not seen.has(key):
+				seen[key] = regions
+				continue
+			assert_that(regions).override_failure_message("%s %s: regions differ for %s" % [p, s.anim_names[i], key]).is_equal(seen[key])

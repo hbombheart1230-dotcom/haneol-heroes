@@ -18,6 +18,9 @@ const BRUSH_WASH := 1
 static var _cached: TelegraphStyleData
 ## 지금 무대 바닥 밝기 (0~1, Arena.apply_theme이 StageTheme.floor_base로 정한다).
 static var floor_luma: float = 1.0
+## 지금 무대의 예고 채움 진하기·조준 획 굵기 배율 (StageTheme.telegraph_*_mult, Arena가 알려 준다).
+static var stage_fill_mult: float = 1.0
+static var stage_line_mult: float = 1.0
 
 @export_range(0, 1) var look: int = BRUSH_WASH
 ## (가)의 쨍한 인주 (Ink.SEAL과 같게). (바)의 탁한 인주 (배어남·채움·낙관·사격 조준선·포격 줄).

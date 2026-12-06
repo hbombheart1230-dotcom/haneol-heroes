@@ -18,6 +18,10 @@ extends Resource
 @export var sfx: StringName = &""
 ## 기술 성질 (무대 장치 반응: 만주 들불은 thunder·meteor가 붙이고 water가 끈다). 비우면 반응 없음.
 @export var element: StringName = &""
+## 기술 꼴 태그 (적이 읽는 성장 맞서기 계기, noryang_mid_moves.md): "line" = 내닫은 길을 따라 치는 줄 기술 (그림자 닌자가
+## 그 길에 띠를 깐다, HeroLine), "linger" = 남는 영역(DamageZone)을 남기는 기술 (무쇠 무사가 그 위에서 발 구른다).
+## 새 영웅·기술은 태그만 달면 노량 중간 셋이 알아본다.
+@export var counter_tags: PackedStringArray = PackedStringArray()
 @export_group("시전 동작")
 ## 영웅 시트의 시전 동작 이름 (비거나 시트에 없으면 연타 1타 "attack"). 피해는 지금처럼 누르는 순간 나가므로,
 ## 동작은 맞닿는 칸(시트 strike_frames) cast_lead초 앞에서 시작해 칼이 닿는 그림이 피해와 거의 같이 보인다.

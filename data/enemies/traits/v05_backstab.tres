@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"v05_backstab"
+for_ids = PackedStringArray("waegun_soldier", "jurchen_soldier")
+kind = 14
+label = "뒤잡기"
+min_level = 2

@@ -105,8 +105,8 @@ func test_want_dash_end() -> void:
 	var sh := _slam()
 	sh.kind = EnemyAttackData.Kind.SHOOT
 	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(sh), true, Vector2.ZERO, Vector2(300, 0), 420.0)).is_false()  # 사격은 꺼짐이 기본
-	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(sh), true, Vector2.ZERO, Vector2(300, 0), 420.0, true)).is_true()  # 끝 자리 겨누기 (궁수)
-	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(th), true, Vector2.ZERO, Vector2(300, 0), 420.0, true)).is_false()  # 찌르기는 그대로
+	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(sh), true, Vector2.ZERO, Vector2(300, 0), 420.0, PackedInt32Array([0]), true)).is_true()  # 끝 자리 겨누기 (궁수)
+	assert_bool(GrowthCounters.want_dash_end(EnemyAttack.new(th), true, Vector2.ZERO, Vector2(300, 0), 420.0, PackedInt32Array([0]), true)).is_false()  # 찌르기는 그대로
 
 
 ## 잔매: 고리가 있으면 두 번 찌르기, 없으면 원래 공격. 이어치기 중·예고 중엔 안 바꾼다. 남의 공격은 안 건드린다.

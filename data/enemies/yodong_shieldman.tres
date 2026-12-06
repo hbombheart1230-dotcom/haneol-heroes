@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+; 요동 방패병 '길막이' (2026-12-04, silla_shieldman과 같은 행동·수치 — 왜군 망령 무사 수치, 이 전장 물결도 아직 왜군 무사를 빌려 씀).
+; 그림은 왜군 동작 세션이 KayKit 둥근 방패를 묶어 구운 북방 방패병 시트 (4군 6진 shield_north·요동 shield_biryeo, 무너짐 동작 포함).
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://assets/sprites/shield_biryeo/shield_biryeo.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/silla_shieldman.tres" id="beh"]
+[ext_resource type="Resource" path="res://data/enemies/weight/heavy.tres" id="hit_weight"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/v05_block_path.tres" id="t_block_path"]
+[ext_resource type="Resource" path="res://data/enemies/traits/v05_shield_wall.tres" id="t_shield_wall"]
+
+[sub_resource type="Resource" id="Attack_shove"]
+script = ExtResource("2_attack")
+kind = 0
+trigger_range = 160.0
+windup = 1.0
+radius = 120.0
+damage = 20
+cooldown = 2.2
+recovery = 0.6
+push_distance = 70.0
+pull_time = 0.15
+
+[resource]
+script = ExtResource("1_enemy")
+move_read_from = 1
+death_hold = 0.6
+hit_weight = ExtResource("hit_weight")
+id = &"yodong_shieldman"
+display_name = "후연 망령 방패병"
+max_hp = 140
+xp = 4
+move_speed = 143.0
+contact_damage = 0
+body_radius = 40.0
+color = Color(0.45, 0.28, 0.6, 1)
+attack = SubResource("Attack_shove")
+preferred_range = 0.0
+knockback_scale = 0.2
+super_armor = true
+stun_scale = 0.8
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.45
+sprite_offset = Vector2(0, -61)
+launch_scale = 0.6
+rim_color = Color(1, 0.72, 0.3, 0.9)
+rim_width = 3.0
+body_lift = 0.0
+body_contrast = 1.05
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+behaviour = ExtResource("beh")
+ghost_color = Color(0.85, 0.7, 0.45, 0.5)
+ghost_fire_scale = 1.25
+reach_px = 15.0
+; 어려움: 길막기(영웅이 걷는 쪽 앞), 지옥: 방패 벽(겨누는 조총수 앞 한 줄, 지옥 전용)
+traits = Array[ExtResource("trait_script")]([ExtResource("t_block_path"), ExtResource("t_shield_wall")])

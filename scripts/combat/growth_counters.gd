@@ -33,7 +33,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			e.attack.shot_lead_k = 0.0  # 끝 자리는 그 자리 그대로 (내닫기 끝 미끄럼으로 앞질러 겨누지 않게, 다음 틱 성질이 되돌림)
 			if e.attack.is_shoot() and not shot_gates_open(e):  # 끝 자리 겨누기도 대형 박자·시작 조건·우두머리 큰 한 방·동시 예고 상한은 지킨다 (검토 12-03)
 				return
-			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range, t.dash_end_shoot) and e.attack.begin_windup(e.global_position, p):
+			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range, t.dash_end_kinds, t.dash_end_shoot) and e.attack.begin_windup(e.global_position, p):
 				EnemyActions.on_windup(e)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
 		EnemyTraitData.Kind.GUARD_BREAK:
 			var g := p.get_node_or_null("Guard") as PlayerGuard
@@ -44,10 +44,9 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 				e.attack.data = d
 
 
-## 끝 자리 내려치기를 지금 걸지: 긴 내닫기가 막 끝남, 쉬는 중이 아님, 자기 공격이 내려치기(shoot이면 사격도), 내려앉은 자리가 range 안.
-static func want_dash_end(a: EnemyAttack, long_dash: bool, at: Vector2, end: Vector2, range_px: float, shoot: bool = false) -> bool:
-	return long_dash and a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 \
-		and (a.data.kind == EnemyAttackData.Kind.SLAM or (shoot and a.is_shoot())) and end.distance_to(at) <= range_px
+## 끝 자리 내려치기를 지금 걸지: 긴 내닫기가 막 끝남, 쉬는 중이 아님, 자기 공격 꼴이 kinds 중 하나(shoot이면 사격도), 내려앉은 자리가 range 안.
+static func want_dash_end(a: EnemyAttack, long_dash: bool, at: Vector2, end: Vector2, range_px: float, kinds: PackedInt32Array = PackedInt32Array([0]), shoot: bool = false) -> bool:
+	return long_dash and a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 		and (kinds.has(int(a.data.kind)) or (shoot and a.is_shoot())) and end.distance_to(at) <= range_px
 
 
 ## 사격을 틱 밖에서 시작해도 되는지: 대형 구성원 아님(줄 박자대로), 시작 조건·북 박자·우두머리 큰 한 방 숨죽임이 막지 않음, 동시 예고 상한 아래.

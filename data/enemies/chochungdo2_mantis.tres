@@ -1,0 +1,421 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
+[ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="5_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_gunner"]
+[ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
+[ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
+[ext_resource type="Resource" path="res://data/combat/boss_frenzy_pressure.tres" id="frenzy"]
+[ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
+[ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
+[ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
+[ext_resource type="Resource" path="res://assets/sprites/cc2_mantis/cc2_mantis.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/draw/chochungdo2_mantis_pool.tres" id="draw_pool"]
+[ext_resource type="Resource" path="res://data/stages/looks/chochungdo2_torn.tres" id="look_hell"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+
+[sub_resource type="Resource" id="Tear"]
+script = ExtResource("9_mark")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 100.0
+
+[sub_resource type="Resource" id="T_claw_read_follow"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="T_claw_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("T_claw_read_follow"), SubResource("T_claw_read_follow")])
+follow_by_level_gap = 0.4
+
+[sub_resource type="Resource" id="T_claw"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+level_up = SubResource("T_claw_read_level")
+
+[sub_resource type="Resource" id="T_claw2b"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.8
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.8
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="T_claw2"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.8
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+chain_repeat = true
+follow_up = SubResource("T_claw2b")
+follow_gap = 0.3
+
+[sub_resource type="Resource" id="T_pounce"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"attack2"
+trigger_range = 520.0
+windup = 0.9
+length = 460.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+min_range = 280.0
+
+[sub_resource type="Resource" id="T_pounce_claw"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"attack2"
+trigger_range = 520.0
+windup = 0.9
+length = 460.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+min_range = 280.0
+follow_up = SubResource("T_claw")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="T_pounce_claw2"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"attack2"
+trigger_range = 520.0
+windup = 0.9
+length = 460.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+min_range = 280.0
+follow_up = SubResource("T_claw2")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="T_claw_pounce"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.6
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+follow_up = SubResource("T_pounce")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="T_grab"]
+script = ExtResource("2_attack")
+kind = 6
+anim = &"attack2"
+trigger_range = 420.0
+windup = 0.8
+length = 400.0
+width = 80.0
+damage = 10
+cooldown = 3.0
+recovery = 0.5
+bypass_cap = true
+root_time = 0.8
+follow_up = SubResource("T_claw")
+follow_gap = 0.4
+draw_tags = PackedStringArray("control", "root")
+resource_name = "read_far"
+
+[sub_resource type="Resource" id="T_grab2"]
+script = ExtResource("2_attack")
+kind = 6
+anim = &"attack2"
+trigger_range = 420.0
+windup = 0.8
+length = 400.0
+width = 80.0
+damage = 10
+cooldown = 3.0
+recovery = 0.5
+bypass_cap = true
+root_time = 0.8
+follow_up = SubResource("T_claw2")
+follow_gap = 0.4
+draw_tags = PackedStringArray("control", "root")
+
+[sub_resource type="Resource" id="T_grab3"]
+script = ExtResource("2_attack")
+kind = 6
+anim = &"attack2"
+trigger_range = 420.0
+windup = 0.8
+length = 400.0
+width = 80.0
+damage = 10
+cooldown = 3.0
+recovery = 0.5
+bypass_cap = true
+root_time = 0.8
+follow_up = SubResource("T_claw_pounce")
+follow_gap = 0.4
+draw_tags = PackedStringArray("control", "root")
+
+[sub_resource type="Resource" id="T_stance"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 420.0
+windup = 0.6
+radius = 0.0
+damage = 0
+cooldown = 3.0
+recovery = 0.0
+bypass_cap = true
+follow_up = SubResource("T_grab")
+follow_gap = 0.0
+
+[sub_resource type="Resource" id="T_stance2"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 420.0
+windup = 0.6
+radius = 0.0
+damage = 0
+cooldown = 3.0
+recovery = 0.0
+bypass_cap = true
+follow_up = SubResource("T_grab2")
+follow_gap = 0.0
+
+[sub_resource type="Resource" id="T_stance3"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 420.0
+windup = 0.6
+radius = 0.0
+damage = 0
+cooldown = 3.0
+recovery = 0.0
+bypass_cap = true
+follow_up = SubResource("T_grab3")
+follow_gap = 0.0
+
+[sub_resource type="Resource" id="T_tear_b"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 0.8
+radius = 0.0
+damage = 18
+cooldown = 3.4
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Tear")
+follow_up = SubResource("T_pounce")
+follow_gap = 0.4
+draw_tags = PackedStringArray("lane")
+
+[sub_resource type="Resource" id="T_tear"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 700.0
+windup = 1.1
+radius = 0.0
+damage = 18
+cooldown = 3.4
+recovery = 0.2
+bypass_cap = true
+min_range = 280.0
+marks = SubResource("Tear")
+chain_repeat = true
+follow_up = SubResource("T_tear_b")
+follow_gap = 0.3
+draw_tags = PackedStringArray("lane")
+
+[sub_resource type="Resource" id="Phase_2"]
+script = ExtResource("4_phase")
+hp_frac = 0.66
+patterns = Array[ExtResource("2_attack")]([SubResource("T_claw"), SubResource("T_pounce_claw"), SubResource("T_claw2"), SubResource("T_stance2")])
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
+invuln_time = 1.8
+seal_label = "풀숲을 가른다"
+stagger_gauge_mult = 1.5
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Phase_3"]
+script = ExtResource("4_phase")
+hp_frac = 0.33
+patterns = Array[ExtResource("2_attack")]([SubResource("T_pounce_claw2"), SubResource("T_stance3"), SubResource("T_claw2"), SubResource("T_claw")])
+cooldown_mult = 0.75
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier")])
+invuln_time = 1.8
+seal_label = "기다린다"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Phase_hell"]
+script = ExtResource("4_phase")
+hp_frac = 0.3
+patterns = Array[ExtResource("2_attack")]([SubResource("T_tear"), SubResource("T_stance3"), SubResource("T_pounce_claw2"), SubResource("T_claw2")])
+cooldown_mult = 0.75
+invuln_time = 1.8
+seal_label = "그림이 찢어진다"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_seal")
+look = ExtResource("look_hell")
+look_fade = 2.0
+
+[sub_resource type="Resource" id="Boss_feel"]
+script = ExtResource("7_feel")
+smarts_follow = SubResource("T_claw")
+frenzy = ExtResource("frenzy")
+lane_flanks = ExtResource("flanks")
+finale_time = 3.9
+finale_slow_time = 1.65
+finale_slow_back = 0.75
+finale_zoom_in = 0.35
+finale_zoom_hold = 1.65
+finale_zoom_out = 1.2
+finale_flash_time = 2.1
+summon_every = 20.0
+phase_anim = &"attack2"
+summon_first = 8.0
+cap_counts_group = false
+chase_speed = 170.0
+chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
+extra_phase = SubResource("Phase_hell")
+
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("T_grab")
+
+[sub_resource type="Resource" id="Hell_feint"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_late"
+kind = 22
+min_mode = 2
+feint_every = 2
+feint_kinds = PackedInt32Array(3)
+
+[sub_resource type="Resource" id="Hell_pin"]
+script = ExtResource("rd_trait")
+id = &"boss_escort_pin"
+kind = 24
+min_mode = 2
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("rd_trait")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
+
+[resource]
+script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
+hit_weight = ExtResource("hit_weight")
+id = &"chochungdo2_mantis"
+display_name = "사마귀"
+max_hp = 2160
+xp = 0
+move_speed = 85.0
+contact_damage = 0
+body_radius = 46.0
+reach_px = 26.0
+color = Color(0.45, 0.62, 0.3, 1)
+knockback_scale = 0.1
+stun_scale = 0.3
+patterns = Array[ExtResource("2_attack")]([SubResource("T_claw"), SubResource("T_pounce"), SubResource("T_claw2"), SubResource("T_stance")])
+phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
+is_boss = true
+boss_hp_by_hero = {
+"gwanggaeto": 0.99,
+"sejong": 1.33,
+"shin_saimdang": 1.75,
+"yi_sun_sin": 1.62
+}
+boss_feel = SubResource("Boss_feel")
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.4
+shot_scale = 1.6
+sprite_offset = Vector2(0, -81)
+launch_scale = 0.4
+rim_color = Color(0.06, 0.05, 0.07, 0.95)
+rim_halo = 0.8
+rim_width = 5.0
+body_lift = 0.05
+body_contrast = 1.2
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+ghost_color = Color(0.78, 0.48, 0.7, 0.5)
+ghost_fire_scale = 1.6
+death_style = &"paper"

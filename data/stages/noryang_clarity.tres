@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyClarity" format=3]
+
+; 노량 밤 갑판(어두운 보랏빛 바닥): 적을 또렷하게 (2026-12-04 사용자 '가'). 1장은 이 값이 없어 그대로.
+[ext_resource type="Script" path="res://scripts/data/enemy_clarity.gd" id="1_clarity"]
+
+[resource]
+script = ExtResource("1_clarity")
+ghost_scale = 0.3
+halo_scale = 2.0
+fire_scale = 0.4
+lift_add = 0.07
+contrast_mult = 1.12
+saturation = 1.12

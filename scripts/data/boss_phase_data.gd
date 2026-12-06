@@ -16,3 +16,7 @@ extends Resource
 @export var stagger_gauge_mult: float = 1.0
 ## 이 단계에 들어간 뒤 이 시간(초) 동안 휘청하지 않는다 (격노).
 @export var stagger_immune: float = 0.0
+## 이 단계에 들어가면 바닥 색 입힘을 이 보정으로 바꾼다 (비면 그대로, PhaseLook). 노량 지옥 "동틀 녘": 셰이더 값만 바꿔 그리기 호출은 그대로.
+@export var look: StageLook
+## 바꿀 때 걸리는 시간(초, 0이면 바로).
+@export var look_fade: float = 2.0

@@ -75,8 +75,16 @@ extends Resource
 @export var blocks_basic_shots: bool = false
 ## 체력 막대를 그리지 않는다 (목책처럼 적이 아니라 지형으로 읽히는 것, 메인 2026-12-03). 이름표는 정예·우두머리만이라 따로 칸 없음.
 @export var hide_hp_bar: bool = false
+## 0보다 크면, 우두머리가 세운 이것(EnemyActions.plant)이 부서질 때 세운 우두머리가 이만큼(초) 휘청 (명량 지옥 대장기: "기세가 꺾였다").
+@export var break_reels_owner: float = 0.0
 ## 성질 (난이도가 켠다): 비면 지금 그대로. 어느 난이도에 무엇을 쓸지는 active_traits()가 고른다 (난이도 틀 자리).
 @export var traits: Array[EnemyTraitData] = []
+## 한 수 단계 (MoveTier, 사용자 2026-12-04 '가': 같은 수를 단계마다 다르게). 고른 난이도(0 보통·1 어려움·2 지옥)가
+## move_read_from 이상이면 영웅 기술·버릇을 보고 맞받아 쓰고(지금 방식), 아래면 move_rhythm초마다 영웅을 안 보고 늘 같은 박자로 쓴다 (0 = 안 씀).
+## 아군과 합(깨우기·넋 일으키기·흩어 몰기·덩치 막아서기)은 move_ally_from 이상에서만. 기본 0·0 = 지금 그대로 (1장 적).
+@export var move_read_from: int = 0
+@export var move_ally_from: int = 0
+@export var move_rhythm: float = 0.0
 ## 정예: 정해진 시각에 나오고, 처치하면 큰 변형 보상.
 @export var is_elite: bool = false
 ## 켜면 북잡이(DrumVolley)가 둘레에서 북을 치는 동안은 스스로 쏘지 않고 마지막 박자에만 겨눈다 (쏘는 때가 북소리로 읽힘).
@@ -116,13 +124,23 @@ extends Resource
 ## 군대 색과 섞는 비율 (0 = 원래 색).
 @export var army_tint: Color = Color(1, 1, 1)
 @export var tint_mix: float = 0.0
+## 우두머리 읽힘 덮어쓰기 (음수 = 등급·전장 기본값): 몸 바깥 먹 그림자 두께(텍스처 px)·진하기, 대비 번짐, 몸 채도.
+@export var ink_px_override: float = -1.0
+@export var ink_alpha_override: float = -1.0
+@export var halo_override: float = -1.0
+@export var sat_override: float = -1.0
 
 
 ## 난이도 단계 level에서 켜진 성질 (min_level 이하). 보통(0)은 성질에 normal_from_wave가 있고 wave(1부터)가 그 이상일 때만, 아니면 빈 목록 = 지금 그대로.
 ## level = 똑똑함 단계 (SmartsLadder), mode = 고른 난이도: 지옥 전용 성질(hell_only)은 mode 2에서만.
 func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyTraitData]:
+	return pick_traits(traits, level, wave, mode)
+
+
+## active_traits와 같은 규칙으로 목록 list에서 고른다 (전장 성질 StageTheme.grunt_traits도 같은 규칙).
+static func pick_traits(list: Array[EnemyTraitData], level: int, wave: int, mode: int) -> Array[EnemyTraitData]:
 	var out: Array[EnemyTraitData] = []
-	for t in traits:
+	for t in list:
 		if t and t.hell_only and mode < 2:
 			continue
 		if t and mode < t.min_mode:

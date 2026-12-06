@@ -27,7 +27,7 @@ func _measure() -> void:
 		quit(1)
 		return
 	var ap := _setup(job)
-	var name := import_anim(ap, anim["from"], anim["src"], anim["key"]) if anim.has("from") else find_anim(ap, anim["src"])
+	var name := import_anim(ap, anim["from"], anim["src"], anim["key"], anim.get("aim", false)) if anim.has("from") else find_anim(ap, anim["src"])
 	var a: Animation = ap.get_animation(name)
 	var win := BakeTip.window(anim, a.length)
 	var feet := [_skel.find_bone("LeftFoot"), _skel.find_bone("RightFoot")]

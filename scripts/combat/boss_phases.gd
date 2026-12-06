@@ -75,6 +75,8 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 		e.poise.immune_left = maxf(e.poise.immune_left, ph.stagger_immune)
 	var stg := BossStaging.of(e)
 	var sp := e.get_parent() as EnemySpawner
+	if ph.look:  # 바닥 색 입힘 바꾸기 (노량 지옥 "동틀 녘")
+		PhaseLook.apply(sp, ph.look, ph.look_fade)
 	if stg:
 		stg.on_phase(ph)  # 한 박자 쉬고 강화 → 부하 (BossFeelData)
 		var pm := e.data.boss_feel.phase_mids_by_mode if e.data and e.data.boss_feel else PackedInt32Array()

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
+[ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="3_vfx"]
+
+[sub_resource type="Resource" id="Marks"]
+script = ExtResource("2_mark")
+count = 3
+spread = 175.0
+radius = 75.0
+vfx = ExtResource("3_vfx")
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack"
+trigger_range = 640.0
+windup = 1.0
+radius = 0.0
+bypass_cap = true
+damage = 18
+cooldown = 3.2
+recovery = 0.4
+marks = SubResource("Marks")
+draw_name = "불화살 비"
+draw_tags = PackedStringArray("multi")

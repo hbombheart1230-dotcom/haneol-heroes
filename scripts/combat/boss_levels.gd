@@ -1,7 +1,8 @@
 class_name BossLevels
 extends RefCounted
 ## 간판 기술 어려움·지옥판 (AttackLevelData, EnemyAttackData.level_up): 우두머리 데이터 사본의 공격 가운데 level_up이 있는 것만
-## 난이도 배율로 키운다. 보통(0)이거나 키울 공격이 없으면 원본 그대로. 원본 .tres는 건드리지 않는다.
+## 난이도 배율로 키운다. 또 follow_min_level이 이 단계보다 높은 이어치기는 떼어 홑공격으로 (보통 = 틈, 이어치기는 어려움 수단).
+## 할 것이 없으면 원본 그대로. 원본 .tres는 건드리지 않는다.
 ## StageApply.difficulty가 무작위 기술 뽑기(BossDraw) 뒤, 단계 배율(DifficultyCurve) 전에 부른다.
 
 ## 이어치기 실제 틈(회복과 follow_gap 가운데 큰 쪽)의 규칙 아래 끝 (test_boss 설계 규칙 0.3~0.7초).
@@ -9,7 +10,7 @@ const MIN_FOLLOW_GAP := 0.3
 
 
 static func apply(e: EnemyData, level: int) -> EnemyData:
-	if e == null or level <= 0 or not _has_level_up(e):
+	if e == null or not ((level > 0 and _has_level_up(e)) or _has_gate_above(e, level)):
 		return e
 	var c := e.duplicate() as EnemyData
 	var done := {}
@@ -35,6 +36,15 @@ static func apply(e: EnemyData, level: int) -> EnemyData:
 
 
 static func _has_level_up(e: EnemyData) -> bool:
+	return _any(e, func(x: EnemyAttackData) -> bool: return x.level_up != null)
+
+
+## 이 단계에서 떼어야 할 이어치기 (follow_min_level > level)가 있는지.
+static func _has_gate_above(e: EnemyData, level: int) -> bool:
+	return _any(e, func(x: EnemyAttackData) -> bool: return x.follow_up != null and x.follow_min_level > level)
+
+
+static func _any(e: EnemyData, f: Callable) -> bool:
 	var lists: Array = [e.patterns, [e.attack]]
 	for ph in e.phases:
 		if ph:
@@ -44,7 +54,7 @@ static func _has_level_up(e: EnemyData) -> bool:
 			var x: EnemyAttackData = a
 			var seen := 0
 			while x and seen < 8:
-				if x.level_up:
+				if f.call(x):
 					return true
 				x = x.follow_up
 				seen += 1
@@ -59,7 +69,7 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary) -> EnemyAt
 		return done[a]
 	var c := a.duplicate() as EnemyAttackData
 	done[a] = c
-	var u := a.level_up
+	var u := a.level_up if level > 0 else null  # 보통은 키우기 없음 (이어치기 떼기만)
 	if u:
 		c.length = a.length * AttackLevelData.at(u.length_by_level, level)
 		c.trigger_range = a.trigger_range * AttackLevelData.at(u.length_by_level, level)
@@ -82,6 +92,9 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary) -> EnemyAt
 		if not u.shots_add_by_level.is_empty():
 			c.shot_count = a.shot_count + u.shots_add_by_level[mini(level, u.shots_add_by_level.size() - 1)]
 	c.follow_up = _attack(a.follow_up, level, done)
+	if a.follow_up and level < a.follow_min_level:  # 이 단계에선 홑공격: 이어치기 떼고 때릴 틈
+		c.follow_up = null
+		c.recovery = maxf(c.recovery, a.solo_recovery)
 	if u and a.follow_up == null and not u.repeat_by_level.is_empty() and u.repeat_by_level[mini(level, u.repeat_by_level.size() - 1)] > 0:
 		var again := c.duplicate() as EnemyAttackData  # 같은 공격 한 번 더 (다시 겨눔, BossFrenzy 이어 붙이기와 같은 식)
 		again.follow_up = null

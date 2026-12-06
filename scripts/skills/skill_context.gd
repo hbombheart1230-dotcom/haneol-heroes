@@ -208,6 +208,7 @@ func _sweep_done(hits: int) -> void:
 ## 직선 기술 경로 a→b에 그림 띠 (vfx_impact.strip). 띠가 없으면 아무것도 안 한다.
 ## hit_width > 0이면 띠 폭 = 그 값 (판정 폭 + 적 몸; 강화 패로 폭이 커지면 그림도 — #229 "긴 물길·넓은 벼락 폭 안 보임").
 func strip(a: Vector2, b: Vector2, hit_width: float = -1.0) -> void:
+	HeroLine.note(player, skill, a, b)  # 줄 기술(counter_tags "line")이면 그 줄을 적어 둔다 (노량 그림자 닌자)
 	if skill and skill.vfx_impact:
 		Feedback.vfx_strip_for(skill.vfx_impact, a, b, skill.vfx_level, hit_width)
 

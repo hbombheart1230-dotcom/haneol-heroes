@@ -1,0 +1,413 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+; 4군 6진 우두머리 이만주 (실명, 사용자 '추천대로' 12-05 — 1433년 파저강 정벌의 대추장, 기록상 도주라 쓰러뜨릴 때는 물러남; build/plan/boss_real_names_check.md).
+; 설계 sejong_bosses_12-04.md 3장: 얼굴 = 치고 빠지는 사냥꾼. 제어 = 쌍칼 회오리 밀기 → 그 줄로 돌진. 장치 = 사냥개 풀기.
+; 그림은 v3 H 굽기 전까지 경복궁 여진 추장 그림 (assets/sprites/four_garrisons_chief, 외침은 attack2 그림을 빌림).
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
+[ext_resource type="Resource" path="res://data/enemies/four_garrisons_hound.tres" id="6_hound"]
+[ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
+[ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
+[ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
+[ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
+[ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
+[ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
+[ext_resource type="Resource" path="res://assets/sprites/four_garrisons_chief/four_garrisons_chief.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/draw/four_garrisons_chief_pool.tres" id="draw_pool"]
+[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+
+[sub_resource type="Resource" id="F_cut"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 120.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="F_leap_slam"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 200.0
+windup = 0.95
+radius = 110.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="F_charge"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 300.0
+windup = 0.9
+length = 460.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+
+[sub_resource type="Resource" id="F_hounds"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 600.0
+windup = 0.9
+radius = 0.0
+damage = 0
+cooldown = 4.0
+recovery = 0.4
+bypass_cap = true
+spawn_on_strike = ExtResource("6_hound")
+spawn_cap = 2
+spawn_count = 2
+spawn_gap = 200.0
+spawn_arc = 180.0
+draw_tags = PackedStringArray("summon")
+
+[sub_resource type="Resource" id="F_whirl"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+trigger_range = 200.0
+windup = 0.9
+radius = 190.0
+damage = 16
+cooldown = 3.0
+recovery = 0.5
+bypass_cap = true
+pull_time = 0.3
+push_distance = 220.0
+strike_sfx = &"e_swing"
+draw_tags = PackedStringArray("control", "push")
+resource_name = "read_near"
+
+[sub_resource type="Resource" id="F_whirl_charge"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+trigger_range = 200.0
+windup = 0.9
+radius = 190.0
+damage = 16
+cooldown = 3.0
+recovery = 0.35
+bypass_cap = true
+pull_time = 0.3
+push_distance = 220.0
+strike_sfx = &"e_swing"
+follow_up = SubResource("F_charge")
+follow_gap = 0.4
+draw_tags = PackedStringArray("control", "push")
+
+[sub_resource type="Resource" id="F_hounds_slam"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 600.0
+windup = 0.9
+radius = 0.0
+damage = 0
+cooldown = 4.0
+recovery = 0.4
+bypass_cap = true
+spawn_on_strike = ExtResource("6_hound")
+spawn_cap = 2
+spawn_count = 2
+spawn_gap = 200.0
+spawn_arc = 180.0
+follow_up = SubResource("F_leap_slam")
+follow_gap = 0.4
+draw_tags = PackedStringArray("summon")
+
+[sub_resource type="Resource" id="F_charge_cut"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 300.0
+windup = 0.9
+length = 460.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+follow_up = SubResource("F_cut")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="F_whirl_charge_cut"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+trigger_range = 200.0
+windup = 0.9
+radius = 190.0
+damage = 16
+cooldown = 3.0
+recovery = 0.35
+bypass_cap = true
+pull_time = 0.3
+push_distance = 220.0
+strike_sfx = &"e_swing"
+follow_up = SubResource("F_charge_cut")
+follow_gap = 0.4
+draw_tags = PackedStringArray("control", "push")
+
+[sub_resource type="Resource" id="F_bow_b"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack"
+trigger_range = 640.0
+windup = 0.8
+damage = 12
+cooldown = 2.4
+recovery = 0.4
+bypass_cap = true
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.2
+strike_sfx = &"e_bow"
+follow_up = SubResource("F_charge")
+follow_gap = 0.4
+
+[sub_resource type="Resource" id="F_bow_a"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"attack"
+trigger_range = 640.0
+windup = 0.9
+damage = 12
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 280.0
+chain_repeat = true
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.2
+strike_sfx = &"e_bow"
+follow_up = SubResource("F_bow_b")
+follow_gap = 0.3
+
+[sub_resource type="Resource" id="F_hounds_hell"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 600.0
+windup = 0.9
+radius = 0.0
+damage = 0
+cooldown = 4.0
+recovery = 0.4
+bypass_cap = true
+spawn_on_strike = ExtResource("6_hound")
+spawn_cap = 3
+spawn_count = 3
+spawn_gap = 200.0
+spawn_arc = 240.0
+follow_up = SubResource("F_whirl_charge_cut")
+follow_gap = 0.4
+draw_tags = PackedStringArray("summon")
+
+[sub_resource type="Resource" id="F_far_read_follow"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+
+[sub_resource type="Resource" id="F_far_read_level"]
+script = ExtResource("lvl")
+follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("F_far_read_follow"), SubResource("F_far_read_follow")])
+follow_by_level_gap = 0.4
+
+[sub_resource type="Resource" id="F_far"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+level_up = SubResource("F_far_read_level")
+resource_name = "read_far"
+
+[sub_resource type="Resource" id="F_far_cut"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 700.0
+windup = 0.9
+length = 620.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+damage = 20
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 320.0
+follow_up = SubResource("F_cut")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="Phase_2"]
+script = ExtResource("4_phase")
+hp_frac = 0.66
+patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds_slam"), SubResource("F_whirl_charge"), SubResource("F_far")])
+invuln_time = 1.8
+seal_label = "몰아라!"
+stagger_gauge_mult = 1.5
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Phase_3"]
+script = ExtResource("4_phase")
+hp_frac = 0.33
+patterns = Array[ExtResource("2_attack")]([SubResource("F_whirl_charge_cut"), SubResource("F_bow_a"), SubResource("F_hounds_slam"), SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_far_cut")])
+cooldown_mult = 0.75
+invuln_time = 1.8
+seal_label = "치고 빠져라!"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Phase_hell"]
+script = ExtResource("4_phase")
+hp_frac = 0.3
+patterns = Array[ExtResource("2_attack")]([SubResource("F_hounds_hell"), SubResource("F_bow_a"), SubResource("F_cut"), SubResource("F_charge"), SubResource("F_far_cut")])
+cooldown_mult = 0.75
+invuln_time = 1.8
+seal_label = "온 부락이 나선다!"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Boss_feel"]
+script = ExtResource("7_feel")
+finale_subtitle = "적장 퇴각"
+smarts_follow = SubResource("F_cut")
+frenzy = ExtResource("frenzy")
+lane_flanks = ExtResource("flanks")
+finale_time = 3.9
+finale_slow_time = 1.65
+finale_slow_back = 0.75
+finale_zoom_in = 0.35
+finale_zoom_hold = 1.65
+finale_zoom_out = 1.2
+finale_flash_time = 2.1
+summon_every = 20.0
+summon_first = 8.0
+cap_counts_group = false
+chase_speed = 170.0
+chase_dash = ExtResource("chase_dash")
+draw_pool = ExtResource("draw_pool")
+extra_phase = SubResource("Phase_hell")
+
+[sub_resource type="Resource" id="Read_dash"]
+script = ExtResource("rd_trait")
+id = &"boss_dash_punish"
+kind = 20
+label = "내닫기 노리기"
+min_mode = 1
+punish_wait = 0.25
+
+[sub_resource type="Resource" id="Read_habit"]
+script = ExtResource("rd_trait")
+id = &"boss_habit"
+kind = 21
+label = "버릇 읽기"
+min_mode = 1
+habit_far_attack = SubResource("F_far")
+habit_near_attack = SubResource("F_whirl")
+
+[sub_resource type="Resource" id="Hell_feint"]
+script = ExtResource("rd_trait")
+id = &"boss_feint_late"
+kind = 22
+min_mode = 2
+feint_every = 2
+feint_kinds = PackedInt32Array(0)
+
+[sub_resource type="Resource" id="Hell_pin"]
+script = ExtResource("rd_trait")
+id = &"boss_escort_pin"
+kind = 24
+min_mode = 2
+
+[sub_resource type="Resource" id="Hell_low"]
+script = ExtResource("rd_trait")
+id = &"boss_low_hp_press"
+kind = 25
+min_mode = 2
+
+[resource]
+script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
+defeat_retreat = true
+hit_weight = ExtResource("hit_weight")
+id = &"four_garrisons_chief"
+display_name = "이만주"
+max_hp = 2300
+xp = 0
+move_speed = 85.0
+contact_damage = 0
+body_radius = 46.0
+reach_px = 26.0
+color = Color(0.7, 0.55, 0.2, 1)
+knockback_scale = 0.1
+stun_scale = 0.3
+patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds"), SubResource("F_whirl"), SubResource("F_far")])
+phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
+is_boss = true
+boss_hp_by_hero = {
+"gwanggaeto": 0.95,
+"sejong": 1.25,
+"shin_saimdang": 1.64,
+"yi_sun_sin": 1.65
+}
+boss_feel = SubResource("Boss_feel")
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.35
+shot_scale = 1.6
+sprite_offset = Vector2(0, -64)
+launch_scale = 0.4
+rim_color = Color(0.45, 1, 0.92, 0.9)
+rim_width = 5.0
+body_lift = 0.0
+body_contrast = 1.2
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+ghost_color = Color(0.58, 0.78, 0.85, 0.5)
+ghost_fire_scale = 1.6

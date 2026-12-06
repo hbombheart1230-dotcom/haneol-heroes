@@ -29,7 +29,12 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 			var stop: float = e.body_radius * e.size_mult + ((MetaRef.valid(e.target) as Player).body_radius if MetaRef.valid(e.target) is Player else 22.0) \
 				+ Enemy.AI.stand_off_margin + (e.data.reach_px if e.data else 0.0)
 			stop = maxf(stop, BossHush.keep_dist(e))  # 우두머리 큰 한 방 동안 멈춘 적: 닿지 않는 거리에서 기다림
+			stop = maxf(stop, outside_reach(e))  # 손 밖에서 드나들기 (명량 화염 무사)
 			dir = EnemyBrain.stand_off(dir, to_target.normalized(), to_target.length(), stop, Enemy.AI.stand_off_band)
+		var g := guard_goal(e)
+		if g != Vector2.INF:  # 덩치로 막아서기 (묵포도도 괴물): 영웅과 지킬 아군 사이로
+			var to_g := g - e.global_position
+			dir = to_g.normalized() if to_g.length() > 24.0 else Vector2.ZERO
 	var push := Vector2.ZERO
 	for n in neighbors:
 		if not is_instance_valid(n):  # 같이 쓰는 목록: 지워진 적은 형 바꾸기 전에 건너뜀
@@ -42,6 +47,31 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		if d > 0.001 and d < e.separation_radius:
 			push += off / d * (1.0 - d / e.separation_radius)
 	return (dir + push * e.separation_strength).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k
+
+
+## 손 밖에서 드나들기: 쉬는 동안 머물 거리 (영웅 중심에서). 꺼져 있거나 공격이 곧이면 0.
+static func outside_reach(e: Enemy) -> float:
+	var beh := e.brain.beh if e.brain else null
+	if beh == null or beh.keep_outside_reach <= 0.0 or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
+		return 0.0
+	var reach := PlayerReach.now(MetaRef.valid(e.target) as Player) if MoveTier.reads(e) else beh.keep_outside_fixed  # 보통: 영웅 손 길이를 안 보고 늘 같은 거리
+	return reach + e.body_radius * e.size_mult + beh.keep_outside_reach
+
+
+## 덩치로 막아서기: 쉬는 동안 영웅과 지킬 아군(무리의 다른 중간 우두머리 중 영웅에게 가장 가까운 것) 사이 guard_frac 자리.
+## 꺼져 있거나 공격이 곧이거나 지킬 아군이 없으면 INF.
+static func guard_goal(e: Enemy) -> Vector2:
+	var beh := e.brain.beh if e.brain else null
+	if beh == null or not beh.guard_ally or not MoveTier.allies(e) or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
+		return Vector2.INF  # 덩치로 막아서기 = 아군과 합 (지옥부터)
+	var p := (MetaRef.valid(e.target) as Player).global_position
+	var best: Enemy = null
+	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o and o != e and o.data and o.data.boss_feel and not o.data.is_boss and not o.health.is_dead() \
+				and (best == null or o.global_position.distance_squared_to(p) < best.global_position.distance_squared_to(p)):
+			best = o
+	return p.lerp(best.global_position, beh.guard_frac) if best else Vector2.INF
 
 
 ## 공격 중 움직임 (물러나며 쏘기만, 나머지는 제자리).

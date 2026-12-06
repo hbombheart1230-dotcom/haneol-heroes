@@ -82,6 +82,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_instance_valid(follow) and follow is Enemy and ctx:
+		HeroCues.note_attach(MetaRef.valid(follow) as Enemy, ctx.skill)  # 붙은 고리 (대마도 녹슨 낭인)
 	_age += delta
 	_write_sounds()
 	if follow and is_instance_valid(follow):

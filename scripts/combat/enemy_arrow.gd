@@ -26,6 +26,8 @@ var visual_scale: float = 1.0
 var slow: float = 1.0
 var slow_time: float = 0.0
 var shooter: Object
+## 0보다 크면 이만큼 날아가 빗나간 채면 그 자리에 꽂힌다 (EnemyAttackData.stick_on_miss, StuckBlade).
+var stick_at: float = -1.0
 
 
 func setup(p_target: Player, origin: Vector2, data: EnemyAttackData) -> void:
@@ -62,6 +64,9 @@ func step(delta: float) -> bool:
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true
+	if stick_at > 0.0 and traveled >= stick_at:
+		StuckBlade.plant(MetaRef.valid(shooter) as Enemy, global_position, direction, get_parent())
+		return true
 	return ScreenCull.done(self, global_position, traveled, max_range, to_edge)
 
 

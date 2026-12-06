@@ -93,6 +93,7 @@ melee_hit_sfx = &"w_scroll"
 heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
+counter_tags = PackedStringArray("auto", "attach")
 growth = true
 launch_px = 0.0
 glyph_hit_radius = 46.0
@@ -121,6 +122,7 @@ cast_lead = -1.0
 
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
+counter_tags = PackedStringArray("auto")
 growth = true
 sfx = &"magic"
 icon = ExtResource("i_meteor")
@@ -142,6 +144,7 @@ cast_lead = 0.08
 
 [sub_resource type="Resource" id="Skill_charge"]
 script = ExtResource("s2")
+counter_tags = PackedStringArray("big")
 growth = true
 sfx = &"magic"
 icon = ExtResource("i_constellation")
@@ -215,6 +218,7 @@ cast_lead = 0.12
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("s3")
+counter_tags = PackedStringArray("big")
 growth = true
 icon = ExtResource("i_sundial")
 id = &"sundial"

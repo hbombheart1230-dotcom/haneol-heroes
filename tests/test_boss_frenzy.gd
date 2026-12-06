@@ -127,9 +127,11 @@ func test_later_phase_keeps_the_frenzy() -> void:
 
 
 func test_frenzy_aura_is_ink_not_red() -> void:
-	for d: BossFrenzyData in [A, B, preload("res://data/combat/boss_frenzy.tres")]:
+	for d: BossFrenzyData in [A, B, preload("res://data/combat/boss_frenzy.tres"), preload("res://data/combat/boss_frenzy_pressure.tres")]:
 		assert_float(d.aura_color.r - d.aura_color.b).is_less(0.1)
 		assert_float(d.hp_frac).is_greater(0.15)  # 지옥 단계(15%)와 다른 문턱
+		assert_float(d.gap_min).is_greater_equal(1.2)  # 광폭 뒤 압박(노량·초충도2 12-05)도 때릴 틈 바닥은 그대로
+		assert_float(d.windup_min).is_greater_equal(0.8)
 
 
 ## 사용자 결정 (시험판 9): 안 다 — 간격·회복 × 0.85 + 이어치기 + 따라붙는 내닫기 쿨 × 0.5, 예고 바닥 0.8초 그대로. 우두머리 넷 모두.

@@ -168,7 +168,7 @@ func is_packed(i: int = 0) -> bool:
 ## 화면 방향 벡터 → 방향 번호 (0 = 오른쪽, 시계 방향).
 func dir_index(v: Vector2) -> int:
 	if v.length_squared() < 0.0001:
-		return 2  # 아래(정면)
+		return mini(2, directions - 1)  # 아래(정면). 한 방향 시트(세운 방패)는 0
 	return posmod(roundi(v.angle() / (TAU / directions)), directions)
 
 

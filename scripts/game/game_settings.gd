@@ -155,6 +155,7 @@ static func load_settings(path: String = "") -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
 		heroes_all_open = false  # 처음 깐 앱: 순신부터 차례로 연다 (HeroUnlock)
+		DifficultyUnlock.ensure_opened(level_cleared)  # 새 저장은 옛 저장이 아니다
 		return
 	SaveMigration.migrate(cfg)  # 옛 저장(버전 칸 없음 = 0)을 지금 모양으로 (저장 때 버전이 파일에 적힌다)
 	skill_button_enabled = bool(cfg.get_value(SECTION, "skill_button_enabled", skill_button_enabled))
@@ -184,6 +185,7 @@ static func load_settings(path: String = "") -> void:
 	lesson_skip_wins = PackedStringArray(cfg.get_value("game", "lesson_skip_wins", lesson_skip_wins))
 	hero_cleared = cfg.get_value("game", "hero_cleared", hero_cleared)
 	level_cleared = cfg.get_value("game", "level_cleared", level_cleared)
+	DifficultyUnlock.mark_legacy(level_cleared, hero_cleared)  # 연 기록 전의 옛 저장: 1장만 만들어졌을 때 연 난이도를 그대로 (다시 잠그지 않음)
 	stage_records = cfg.get_value("game", "stage_records", stage_records)
 	heroes_all_open = bool(cfg.get_value("game", "heroes_all_open", String(cfg.get_value("game", "hero_id", "")) != ""))
 	hero_unlock_seen = PackedStringArray(cfg.get_value("game", "hero_unlock_seen", hero_unlock_seen))
@@ -245,6 +247,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "lesson_heroes", lesson_heroes)
 	cfg.set_value("game", "lesson_skip_wins", lesson_skip_wins)
 	cfg.set_value("game", "hero_cleared", hero_cleared)
+	DifficultyUnlock.ensure_opened(level_cleared)
 	cfg.set_value("game", "level_cleared", level_cleared)
 	cfg.set_value("game", "stage_records", stage_records)
 	cfg.set_value("game", "heroes_all_open", heroes_all_open)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyBehaviourData" format=3]
+
+; 왜 방패병 '길막이' (ShieldGrunt, 2026-12-04 사용자 OK): 정면 120° 막기 0.3배(왜군 방패 무사와 같은 값), 앞면은 초당 90°만 돎,
+; 앞면으로 6번 맞으면 3초·무거운 타(3타째 강타)면 2초 방패 내림, 앞면에 닿은 내닫기는 멈추고 40px 튕김(긴 내닫기는 깨고 지나감).
+[ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="1_beh"]
+
+[resource]
+script = ExtResource("1_beh")
+front_guard_deg = 120.0
+front_guard_mult = 0.3
+turn_rate_deg = 90.0
+guard_break_hits = 6
+guard_break_time = 3.0
+heavy_break_time = 2.0
+blocks_dash = true
+dash_bounce = 40.0

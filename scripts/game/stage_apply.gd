@@ -43,6 +43,8 @@ static func stage(m, st: StageTheme) -> void:
 		m.spawner.spawn_table = st.spawn_table
 		m.spawner.spawn_weights = st.spawn_weights
 		m.spawner.unlock_times = st.unlock_times
+	if m.spawner:
+		m.spawner.stage_traits = st.grunt_traits  # 전장 성질 (빈 목록이면 지금 그대로)
 	if m.spawner and st.elite:
 		m.spawner.elite_data = BossHpScale.for_hero(st.elite, _hero(m))  # 중간 보스면 영웅 배율
 	if m.spawner and st.boss:
@@ -73,7 +75,7 @@ static func difficulty(m, st: StageTheme) -> void:
 	var boss: EnemyData = st.boss if st.boss else m.spawner.boss_data
 	if st.boss:  # 무작위 기술 뽑기 (난이도 단계별 뽑을 수, 보통 0 = 그대로). 단계 배율 전에 더해 같이 오른다
 		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
-		boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData, 보통은 그대로)
+		boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
 	m.spawner.boss_data = m.difficulty.scaled(boss, tier)  # 영웅 배율 × 단계
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)
@@ -90,6 +92,7 @@ static func _difficulty_level(m) -> void:
 	m.spawner.difficulty_mode = maxi(BossDraw.level_of(m), 0)  # 지옥 전용 성질 (EnemyTraitData.hell_only)
 	SkillGrowthData.mode = m.spawner.difficulty_mode  # 기술 맨 위 단계 (보통 3단계까지, SkillGrowthData.max_stage_by_mode)
 	SynergyState.level = m.spawner.difficulty_mode  # 짝패 여는 난이도 (SynergyDef.min_level, 지금 데이터는 보통부터)
+	m.spawner.draw_seed = BossDraw.seed_of(m)  # 중간 우두머리 뽑기도 판 씨앗으로
 	m.spawner.difficulty_level = level  # 중간 우두머리 성질은 stage()가 MidBossTraits.for_level로 따로 채운다
 
 

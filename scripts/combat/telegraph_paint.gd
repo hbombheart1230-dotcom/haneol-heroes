@@ -38,7 +38,7 @@ static func circle(c: CanvasItem, center: Vector2, radius: float, k: float, flas
 static func cone(c: CanvasItem, origin: Vector2, a0: float, half: float, radius: float, k: float, flash: bool, fill: bool, rim: bool) -> void:
 	var s := TelegraphStyleData.default()
 	if s.look == TelegraphStyleData.NOW:
-		var full := _sector(origin, a0, half, radius)
+		var full := TelegraphGeom.sector(origin, a0, half, radius)
 		if fill:
 			c.draw_colored_polygon(full, _now_fill(s, k, flash))
 		if rim:
@@ -99,7 +99,7 @@ static func _bleed(s: TelegraphStyleData, k: float) -> float:
 
 
 static func _ink_alpha(s: TelegraphStyleData, k: float) -> float:
-	return lerpf(s.ink_alpha.x, s.ink_alpha.y, clampf(k, 0.0, 1.0))
+	return minf(lerpf(s.ink_alpha.x, s.ink_alpha.y, clampf(k, 0.0, 1.0)) * TelegraphStyleData.stage_fill_mult, 0.9)
 
 
 ## 먹 번짐 원판을 바닥 원근으로 납작하게 (가장자리가 번진 그림, InkPaint.WASH).
@@ -168,7 +168,7 @@ const BAND_WOBBLE := 3.5
 
 
 static func _band_pts(a: float, b: float, step: float) -> PackedVector2Array:
-	var base := _dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), step * 0.75)
+	var base := TelegraphGeom.dense(PackedVector2Array([Vector2(0, b), Vector2(a, b), Vector2(a, -b), Vector2(0, -b), Vector2(0, b)]), step * 0.75)
 	var amp := minf(BAND_WOBBLE, b * 0.12)
 	var out := PackedVector2Array()
 	for i in base.size():
@@ -195,9 +195,9 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 		for i in n + 1:
 			base.append(Vector2.from_angle(TAU * i / n) * radius)
 	else:
-		var full := _sector(Vector2.ZERO, 0.0, half, radius)
+		var full := TelegraphGeom.sector(Vector2.ZERO, 0.0, half, radius)
 		full.append(Vector2.ZERO)
-		base = _dense(full, step * 0.75)
+		base = TelegraphGeom.dense(full, step * 0.75)
 	var spread := absf(sin(half))  # 두 옆변이 벌어진 정도 (온 바퀴면 0 = 옆변은 곧게)
 	var amp := minf(BAND_WOBBLE, radius * 0.12)
 	var out := PackedVector2Array()
@@ -355,38 +355,12 @@ static func _hash(i: int, seed: float) -> float:
 	return x - floorf(x)
 
 
-## 닫힌 꺾은선을 step(px)마다 잘게 (붓 획 한 토막 길이).
-static func _dense(pts: PackedVector2Array, step: float) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for i in pts.size() - 1:
-		var a := pts[i]
-		var b := pts[i + 1]
-		var n := maxi(1, int(a.distance_to(b) / step))
-		for j in n:
-			out.append(a.lerp(b, float(j) / n))
-	out.append(pts[pts.size() - 1])
-	return out
-
-
 static func _now_fill(s: TelegraphStyleData, k: float, flash: bool) -> Color:
 	return Color(s.seal_bright, (0.12 + 0.3 * k) + (0.2 if flash else 0.0))
 
 
 static func _now_edge(s: TelegraphStyleData, flash: bool) -> Color:
 	return Color(s.seal_bright.lightened(0.45), 1.0) if flash else Color(s.seal_bright, 0.85)
-
-
-## 온 바퀴(회전 베기 360°)는 꼭지 없는 원: 겹친 옆변이 있으면 채움 삼각분할이 실패해 안 그려진다.
-static func _sector(origin: Vector2, a0: float, half: float, radius: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	if half > PI - 0.01:
-		for i in 64:
-			pts.append(origin + Vector2.from_angle(a0 + TAU * i / 64.0) * radius)
-		return pts
-	pts.append(origin)
-	for i in 17:
-		pts.append(origin + Vector2.from_angle(a0 - half + 2.0 * half * i / 16.0) * radius)
-	return pts
 
 
 ## 번짐 결 그림 좌표: 다각형 상자 안 자리를 먹 번짐 사각 그림의 가운데(GRAIN_UV)에 맞춘다 (모양은 그대로, 결만).

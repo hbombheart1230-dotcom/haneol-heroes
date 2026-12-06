@@ -9,6 +9,8 @@ extends Node2D
 
 const BODY_SCRIPT := preload("res://scripts/player/player.gd")
 const VIEW_SCRIPT := preload("res://scripts/player/player_view.gd")
+## 판에 있는 동료 무리 (HeroCues.ally_present: 요동 성벽 명궁).
+const GROUP := &"ally_heroes"
 
 var data: HomeSummonData
 var hero: HeroData
@@ -46,6 +48,7 @@ static func spawn_into(world: Node, me: Player, p_rules: HomeSummonRules, p_manu
 	a.manual = p_manual
 	a._left = a.data.ally_time
 	a.z_index = 30  # 이름 띠: 기술 그림 위
+	a.add_to_group(GROUP)  # 원정 동료가 판에 있음 (요동 성벽 명궁, HeroCues.ally_present)
 	world.add_child(a)
 	a._build(world, me)
 	if not p_manual:
@@ -61,6 +64,7 @@ func _build(main: Node, me: Player) -> void:
 	var my_atk := me.get_node_or_null("AutoAttack") as AutoAttack
 	var my_caster := me.get_node_or_null("SkillCaster") as SkillCaster
 	body = BODY_SCRIPT.new()
+	body.set_meta(&"ally_hero", true)  # 동료 몸: 큰 기술 계기(HeroCues)에서 뺀다
 	body.name = "Ally_%s" % hero.id
 	body.collision_mask = me.collision_mask
 	body.motion_mode = me.motion_mode

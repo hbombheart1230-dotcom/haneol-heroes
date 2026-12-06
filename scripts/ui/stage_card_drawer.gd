@@ -38,7 +38,7 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 	if s == CampaignProgress.State.LOCKED:  # 왜 잠겼는지 카드에 바로
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), "앞 전장을 이기면 열립니다", 19, Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.6), 3)
 	elif st and st.subtitle != "":
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), st.subtitle.split("\n")[0], 19,
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), st.entry_line(player.display_name if player else owner.display_name).split("\n")[0], 19,
 			Color(UiStyle.PAPER, 0.75 if lit else 0.35), -1, Color(0, 0, 0, 0.6), 3)
 	var rec := record_line(player, slot.id)
 	if rec != "":

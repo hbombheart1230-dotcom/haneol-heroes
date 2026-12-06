@@ -23,7 +23,8 @@ func _process(delta: float) -> void:
 ## 그릴 불: [발 위치, 몸 반지름 × 크기 배율, 색, 위상].
 func fires() -> Array:
 	var out: Array = []
-	if not is_inside_tree():
+	var k := EnemyLook.clarity.fire_scale if EnemyLook.clarity else 1.0
+	if not is_inside_tree() or k <= 0.0:
 		return out
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
@@ -32,7 +33,7 @@ func fires() -> Array:
 		if e.health and e.health.is_dead():
 			continue
 		var r := e.body_radius * e.data.ghost_fire_scale
-		out.append([to_local(e.global_position) + Vector2(0, e.body_radius * 0.55), r, e.data.ghost_color,
+		out.append([to_local(e.global_position) + Vector2(0, e.body_radius * 0.55), r, Color(e.data.ghost_color, e.data.ghost_color.a * k),
 			float(e.get_instance_id() % 997) * 0.37])
 	return out
 
