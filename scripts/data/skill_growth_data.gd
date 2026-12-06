@@ -179,7 +179,7 @@ static func add_top(c: SkillDef) -> void:
 			TYPE_INT:
 				c.set(n, int(v) + c.top_plus)
 			TYPE_PACKED_INT32_ARRAY:
-				var a: PackedInt32Array = v
+				var a: PackedInt32Array = (v as PackedInt32Array).duplicate()  # 묶음 배열은 참조로 넘어간다: 원본 데이터를 바꾸지 않게 사본에
 				if not a.is_empty():
 					a[a.size() - 1] += c.top_plus
 					c.set(n, a)

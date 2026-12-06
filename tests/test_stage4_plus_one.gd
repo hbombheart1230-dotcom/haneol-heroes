@@ -157,6 +157,11 @@ func test_sweep_zero_time_hits_all_turns() -> void:
 ## 바퀴마다 나눈 몫: 31을 둘로 → 15 + 16, 한 바퀴면 그대로, 합은 늘 그대로.
 func test_turn_damage_split() -> void:
 	assert_int(SundialSkill.turn_damage(31, 2, 0)).is_equal(15)
+	var cv: CanvasSkill = _kit("shin_saimdang")[2]  # 끝 칸 더하기는 사본에만 (묶음 배열 참조로 원본이 늘던 것, 검토 시험 6≠5)
+	var before := cv.hits_by_stage[cv.hits_by_stage.size() - 1]
+	_at(cv, 9)
+	_at(cv, 9)
+	assert_int(cv.hits_by_stage[cv.hits_by_stage.size() - 1]).is_equal(before)
 	assert_int(SundialSkill.turn_damage(31, 2, 1)).is_equal(16)
 	assert_int(SundialSkill.turn_damage(30, 1, 0)).is_equal(30)
 	for t in [1, 2, 3]:
