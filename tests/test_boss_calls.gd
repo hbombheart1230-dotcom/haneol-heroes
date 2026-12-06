@@ -73,7 +73,7 @@ func test_mid_boss_trio_calls_up_to_mid_calls_while_others_remain() -> void:
 ## 만주·초충도 mid_calls 1: 셋이 차례로 쓰러져도 대형은 첫 번째 때 한 번만 (BossCalls.on_killed 실제로).
 ## 초충도는 시험판 18 사용자 "사임당 1장 중간보스 죽으면 대형이 나와야 되는데 안 보여" → 08735425의 0을 만주처럼 1로.
 func test_manchuria_and_chochungdo_mid_trio_call_once() -> void:
-	for id: String in ["manchuria_395", "chochungdo"]:
+	for id: String in ["manchuria_395", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]:  # 사임당 세 장 같은 규칙 (메인 12-06)
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		var sp := _spawner(id)
 		var trio: Array = []
@@ -93,7 +93,7 @@ func test_manchuria_and_chochungdo_mid_trio_call_once() -> void:
 ## 만주는 0.4.4 사용자 결정(시험판 6 "광개토 중간 우두머리에서 대형 안 나옴")으로 첫 중간 우두머리가 쓰러질 때 한 번 (5190a114의 0 → 1,
 ## 균형은 B6 측정). 우두머리 체력 문턱 부르기는 네 전장 그대로.
 func test_mid_calls_where_the_trio_fight_overloads() -> void:
-	for id: String in ["manchuria_395", "chochungdo"]:
+	for id: String in ["manchuria_395", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]:  # 사임당 세 장 같은 규칙 (메인 12-06)
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		assert_int(st.waves.mid_calls).override_failure_message(id).is_equal(1)
 		assert_object(st.waves.call_formation).override_failure_message(id).is_not_null()
