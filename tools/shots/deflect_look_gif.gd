@@ -80,6 +80,10 @@ func _run() -> void:
 	physics_frame.connect(func() -> void: tk[0] += 1000.0 * Engine.time_scale / Engine.physics_ticks_per_second)
 	var gms := func() -> int: return roundi(float(tk[0]))
 	var slowed := false
+	var spawn_i := -1
+	var hit_i := -1
+	var spawn_ms := -1
+	var hit_ms := -1
 	for f in 20000:
 		await physics_frame
 		if is_instance_valid(e):
@@ -105,6 +109,12 @@ func _run() -> void:
 		var img := root.get_texture().get_image()
 		img.resize(OUT_W, roundi(OUT_W * float(img.get_height()) / img.get_width()), Image.INTERPOLATE_LANCZOS)
 		if dashed:
+			if spawn_i < 0 and int(ArrowDeflect.stat.get("spawn", 0)) > 0:
+				spawn_i = ring.size() + shots.size()
+				spawn_ms = int(gms.call())
+			if hit_i < 0 and int(ArrowDeflect.stat.get("hit", 0)) > 0:
+				hit_i = ring.size() + shots.size()
+				hit_ms = int(gms.call())
 			shots.append(img)
 			times.append(int(gms.call()))
 			draws.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
@@ -136,6 +146,7 @@ func _run() -> void:
 		sum += x
 		mx = maxf(mx, x)
 	print("DEFLECT draws %.1f max %.0f frames %d dashed %s" % [sum / maxf(draws.size(), 1.0), mx, shots.size(), dashed])
+	print("LOOKF spawn_frame %d hit_frame %d dash_ms %d spawn_ms %d hit_ms %d" % [spawn_i, hit_i, dash_ms, spawn_ms, hit_ms])
 	print("LOOK hero %s gap %.0f shooter_offscreen %s opt %s stat %s" % [hero, gap, off, OS.get_environment("HH_DEFLECT_OPT"), str(ArrowDeflect.stat)])
 	quit()
 
