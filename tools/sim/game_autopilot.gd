@@ -135,26 +135,29 @@ func _run() -> void:
 
 
 func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
-	var lab := "%s/%s" % [_stage, hero.get_file().get_basename()]  # 줄의 전장 칸에 영웅도 (vs_compare가 칸별로 나눔)
 	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
 		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
+	var variants := ApVariants.list()  # 같은 러너 짝 비교 (HH_AP_VARIANTS, 측정 전용)
 	for m in misses:
 		for s in seeds:
-			var t0 := Time.get_ticks_msec()
-			var r: Dictionary = await _one(st, hero, int(s), float(m))
-			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
-			var ty: VsTally = r.get("_tally")
-			if ty:
-				print(ty.hits_line("game", lab, float(m), int(s)))
-				print(ty.waves_line("game", lab, float(m), int(s)))
-				print(ty.seg_line("game", lab, float(m), int(s)))
-				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
-				var bl := ty.boss_line("game", lab, float(m), int(s))
-				if bl != "":
-					print(bl)
-				var dl := ty.death_line("game", lab, float(m), int(s))
-				if dl != "":
-					print(dl)
+			for v in variants:
+				ApVariants.apply(hero, st, v)
+				var lab_v := "%s%s/%s" % [_stage, ("~" + v) if v != "" else "", hero.get_file().get_basename()]
+				var t0 := Time.get_ticks_msec()
+				var r: Dictionary = await _one(st, hero, int(s), float(m))
+				print(VsTally.line("game", lab_v, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+				var ty: VsTally = r.get("_tally")
+				if ty:
+					print(ty.hits_line("game", lab_v, float(m), int(s)))
+					print(ty.waves_line("game", lab_v, float(m), int(s)))
+					print(ty.seg_line("game", lab_v, float(m), int(s)))
+					print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab_v, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
+					var bl := ty.boss_line("game", lab_v, float(m), int(s))
+					if bl != "":
+						print(bl)
+					var dl := ty.death_line("game", lab_v, float(m), int(s))
+					if dl != "":
+						print(dl)
 
 
 func _settings(hero_path: String) -> void:
