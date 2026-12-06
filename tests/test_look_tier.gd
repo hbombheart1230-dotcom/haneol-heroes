@@ -198,3 +198,15 @@ func test_signature_only_at_tier_four() -> void:
 			assert_int(n).override_failure_message("%s %d" % [id, t]).is_equal(g.sig_count if t >= 4 else 0)
 		assert_bool(g.sig_color.r > g.sig_color.b + 0.3 or g.sig_color.b > g.sig_color.r).override_failure_message(id).is_true()  # 금빛 또는 물빛 (붉은 인주 아님)
 		assert_float(g.sig_color.g).override_failure_message(id).is_greater(0.75)
+	# 표지는 눈금 빛과 따로 담긴다: 4단계 표지를 여러 번 놓아도 눈금 빛(상한 max_ticks)은 그대로 (검토: 세종 별 여러 번이 해시계 눈금을 밀어냄)
+	var p2: VfxPieces = auto_free(VfxPieces.new())
+	var gs := _hero("sejong").look_growth
+	var ds := SkillVfxData.new()
+	ds.ramp = gs.ramp
+	LookTier.force(gs.ramp.row, 4, gs)
+	for k in 12:
+		p2.glint(Vector2(k, 0), 10.0, Color.WHITE, true)
+	for k in 3:
+		LookDecor.signature(p2, ds, Vector2.ZERO, 200.0)
+	assert_int(p2.glint_count()).is_equal(12)
+	assert_int(p2.sig_count()).is_equal(mini(gs.sig_count * 3, VfxPieces.SIG_CAP))

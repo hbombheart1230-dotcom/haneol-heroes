@@ -18,6 +18,9 @@ var _last_size: Dictionary = {}
 var _hands: Array[Dictionary] = []
 ## 눈금·번쩍임 빛 {pos, size, color, t, life, star}
 var _glints: Array[Dictionary] = []
+## 4단계 표지 빛 (LookDecor.signature) — 눈금 빛과 상한을 따로 (세종 별 여러 번이 해시계 눈금을 밀어내지 않게)
+var _sigs: Array[Dictionary] = []
+const SIG_CAP := 36
 ## 베인 자국 {pos, rot, size, color, t, life}
 var _marks: Array[Dictionary] = []
 ## 모이는 기운 {from, to, size, color, t, life}
@@ -67,6 +70,10 @@ func hand_count() -> int:
 
 func glint_count() -> int:
 	return _glints.size()
+
+
+func sig_count() -> int:
+	return _sigs.size()
 
 
 func mark_count() -> int:
@@ -120,8 +127,13 @@ func tick_glint(d: SkillVfxData, center: Vector2, start: float, i: int, level: i
 
 ## life > 0이면 그 초 동안 (기술 모습 성장 4단계 표지, LookDecor.signature), 아니면 눈금 번쩍 시간.
 func glint(pos: Vector2, size: float, color: Color, star: bool = false, life: float = -1.0) -> void:
-	_glints.append({"pos": pos, "size": size, "color": color, "t": 0.0, "life": life if life > 0.0 else stage.tick_time, "star": star})
-	_cap(_glints, stage.max_ticks)
+	var g := {"pos": pos, "size": size, "color": color, "t": 0.0, "life": life if life > 0.0 else stage.tick_time, "star": star}
+	if life > 0.0:
+		_sigs.append(g)
+		_cap(_sigs, SIG_CAP)
+	else:
+		_glints.append(g)
+		_cap(_glints, stage.max_ticks)
 
 
 ## 맞은 자리 베인 자국 (맞은 방향에 가로로).
@@ -158,6 +170,7 @@ func step(delta: float) -> void:
 	_age(_sets, delta)
 	_age(_hands, delta)
 	_age(_glints, delta)
+	_age(_sigs, delta)
 	_age(_marks, delta)
 	_age(_gather, delta)
 
@@ -245,7 +258,7 @@ func _draw_glow() -> void:
 		var s := float(st["size"]) * lerpf(float(st["glow_k"]), float(st["flash_k"]), f)
 		_glow.draw_texture_rect(dot, Rect2(st["pos"] - Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
 			Color(d.glow_color, minf(a, 1.0)))
-	for g in _glints:
+	for g in _glints + _sigs:
 		var k := float(g["t"]) / float(g["life"])
 		var s := float(g["size"]) * (0.6 + 0.6 * sin(minf(k * 2.0, 1.0) * PI * 0.5))
 		var c: Color = g["color"]
