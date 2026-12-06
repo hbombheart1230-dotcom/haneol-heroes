@@ -26,6 +26,7 @@ var _marks: Array[Dictionary] = []
 ## 모이는 기운 {from, to, size, color, t, life}
 var _gather: Array[Dictionary] = []
 var _glow: Node2D
+var _sig_ink: Node2D
 ## 색을 입히는 붓 그림 층 (베인 자국·바늘·금빛 고리): 같은 수묵 셰이더의 tinted 판.
 var _ink: Node2D
 ## 조각 묶음 그리기와 그 버퍼 (VfxPiecesDraw, 한 번 만들어 채워 쓴다).
@@ -47,6 +48,9 @@ func _init(p_stage: SkillStageFeel = null) -> void:
 	_ink = Node2D.new()
 	_ink.draw.connect(_draw_ink)
 	add_child(_ink)
+	_sig_ink = Node2D.new()  # 4단계 먹 표지 (보통 섞기: 밝은 바탕에서도 보이게)
+	_sig_ink.draw.connect(_draw_sig_ink)
+	add_child(_sig_ink)
 	decor = Node2D.new()
 	decor.show_behind_parent = true
 	add_child(decor)
@@ -74,6 +78,10 @@ func glint_count() -> int:
 
 func sig_count() -> int:
 	return _sigs.size()
+
+
+func ink_sig_count() -> int:
+	return _sigs.filter(func(g: Dictionary) -> bool: return g["ink"]).size()
 
 
 func mark_count() -> int:
@@ -126,8 +134,9 @@ func tick_glint(d: SkillVfxData, center: Vector2, start: float, i: int, level: i
 
 
 ## life > 0이면 그 초 동안 (기술 모습 성장 4단계 표지, LookDecor.signature), 아니면 눈금 번쩍 시간.
-func glint(pos: Vector2, size: float, color: Color, star: bool = false, life: float = -1.0) -> void:
-	var g := {"pos": pos, "size": size, "color": color, "t": 0.0, "life": life if life > 0.0 else stage.tick_time, "star": star}
+## ink = 먹 점 (보통 섞기 층, 4단계 표지만).
+func glint(pos: Vector2, size: float, color: Color, star: bool = false, life: float = -1.0, ink: bool = false) -> void:
+	var g := {"pos": pos, "size": size, "color": color, "t": 0.0, "life": life if life > 0.0 else stage.tick_time, "star": star, "ink": ink}
 	if life > 0.0:
 		_sigs.append(g)
 		_cap(_sigs, SIG_CAP)
@@ -164,6 +173,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	_glow.queue_redraw()
 	_ink.queue_redraw()
+	_sig_ink.queue_redraw()
 
 
 func step(delta: float) -> void:
@@ -197,6 +207,20 @@ func _draw() -> void:
 	RenderingServer.canvas_item_clear(decor.get_canvas_item())  # 조각 꾸밈은 조각과 같은 틀에 다시 채운다
 	for st in _sets:
 		_drawer.draw_set(self, st)  # 조각·띠·두루마리 (VfxPiecesDraw)
+
+
+## 4단계 먹 표지: 붓 먹 점이 번지며 옅어짐 (빛 층과 같은 크기 흐름).
+func _draw_sig_ink() -> void:
+	var tex := VfxTextures.brush(SkillVfxData.Shape.SPLAT)
+	for g in _sigs:
+		if not g["ink"]:
+			continue
+		var k := float(g["t"]) / float(g["life"])
+		var s := float(g["size"]) * (0.6 + 0.6 * sin(minf(k * 2.0, 1.0) * PI * 0.5))
+		var c: Color = g["color"]
+		_sig_ink.draw_set_transform(g["pos"], float(g["size"]) * 0.37, Vector2.ONE)  # 점마다 다른 각도 (크기에서, 흔들림 없이)
+		_sig_ink.draw_texture_rect(tex, Rect2(-Vector2.ONE * s * 0.5, Vector2.ONE * s), false, Color(c, c.a * (1.0 - k * k)))
+	_sig_ink.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_ink() -> void:
@@ -259,6 +283,8 @@ func _draw_glow() -> void:
 		_glow.draw_texture_rect(dot, Rect2(st["pos"] - Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
 			Color(d.glow_color, minf(a, 1.0)))
 	for g in _glints + _sigs:
+		if g["ink"]:
+			continue
 		var k := float(g["t"]) / float(g["life"])
 		var s := float(g["size"]) * (0.6 + 0.6 * sin(minf(k * 2.0, 1.0) * PI * 0.5))
 		var c: Color = g["color"]

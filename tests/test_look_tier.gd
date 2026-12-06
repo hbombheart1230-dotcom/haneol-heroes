@@ -196,8 +196,21 @@ func test_signature_only_at_tier_four() -> void:
 			LookTier.force(g.ramp.row, t, g)
 			var n := LookDecor.signature(pieces, d, Vector2.ZERO, 200.0)
 			assert_int(n).override_failure_message("%s %d" % [id, t]).is_equal(g.sig_count if t >= 4 else 0)
-		assert_bool(g.sig_color.r > g.sig_color.b + 0.3 or g.sig_color.b > g.sig_color.r).override_failure_message(id).is_true()  # 금빛 또는 물빛 (붉은 인주 아님)
-		assert_float(g.sig_color.g).override_failure_message(id).is_greater(0.75)
+		if g.sig_ink:  # 먹 표지 (밝은 종이 바탕): 짙은 먹, 붉지 않게
+			assert_float(g.sig_color.get_luminance()).override_failure_message(id).is_less(0.2)
+			assert_bool(g.sig_color.r < g.sig_color.b + 0.08).override_failure_message(id).is_true()
+		else:
+			assert_bool(g.sig_color.r > g.sig_color.b + 0.3 or g.sig_color.b > g.sig_color.r).override_failure_message(id).is_true()  # 금빛 또는 물빛 (붉은 인주 아님)
+			assert_float(g.sig_color.g).override_failure_message(id).is_greater(0.75)
+	assert_bool(_hero("shin_saimdang").look_growth.sig_ink).is_true()  # 사임당만 먹 표지 (사용자 12-06)
+	var p3: VfxPieces = auto_free(VfxPieces.new())
+	var gi := _hero("shin_saimdang").look_growth
+	var di := SkillVfxData.new()
+	di.ramp = gi.ramp
+	LookTier.force(gi.ramp.row, 4, gi)
+	LookDecor.signature(p3, di, Vector2.ZERO, 200.0)
+	assert_int(p3.sig_count()).is_equal(gi.sig_count)
+	assert_int(p3.ink_sig_count()).is_equal(gi.sig_count)
 	# 표지는 눈금 빛과 따로 담긴다: 4단계 표지를 여러 번 놓아도 눈금 빛(상한 max_ticks)은 그대로 (검토: 세종 별 여러 번이 해시계 눈금을 밀어냄)
 	var p2: VfxPieces = auto_free(VfxPieces.new())
 	var gs := _hero("sejong").look_growth
