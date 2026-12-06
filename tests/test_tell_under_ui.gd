@@ -99,3 +99,18 @@ func test_banner_blocks_direct_windups_then_expires() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_bool(TellUnderUi.banner_holding()).is_false()
+
+
+## 띠를 띄운 HUD(또는 그 판)가 지워질 참이면 같은 프레임이라도 멈춤이 풀린다 (다음 판·시험의 예고를 막지 않게).
+func test_banner_hold_ends_with_its_hud() -> void:
+	var root: Node = Node.new()
+	var hud: Node = Node.new()
+	root.add_child(hud)
+	add_child(root)
+	TellUnderUi.mark_banner(hud)
+	assert_bool(TellUnderUi.banner_holding()).is_true()
+	root.queue_free()
+	assert_bool(TellUnderUi.banner_holding()).is_false()
+	TellUnderUi.mark_banner()
+	assert_bool(TellUnderUi.banner_holding()).is_true()  # 주인 없이 부르면 예전처럼 프레임만 본다
+	TellUnderUi.clear_banner_for_test()
