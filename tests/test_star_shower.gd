@@ -158,6 +158,9 @@ func test_meteors_hit_each_enemy_once_and_core_only_on_full() -> void:
 		var line := sk.damage  # 선(별빛 두 타 합)
 		var meteor := roundi(sk.damage * sk.shower_damage_mult)
 		var most := line + meteor + (roundi(sk.damage * sk.core_damage_mult) if c >= 1.0 else 0)
+		var held := (run as ConstellationSkill.StarChainRun).hold
+		if held:  # 남는 별자리 (사용자 2026-12-07): 별빛이 다시 흐를 때마다 한 타
+			most += held.pulses * maxi(roundi(sk.damage * sk.hold_hit_ratio), 1)
 		assert_int(_lost(e)).override_failure_message("charge %.1f lost %d" % [c, _lost(e)]).is_between(meteor, most)
 		await get_tree().process_frame
 

@@ -7,6 +7,8 @@ var hits: int = 0
 ## 0 이상이면 누르는 순간 이 맞힐 수로 발동을 알린다 (휘감는 기술: 소리·흔들림이 붓보다 늦지 않게).
 ## 끝날 때 다시 알리지 않는다.
 var announce_hits: int = -1
+## true가 되면 SkillRuns가 다음 틱에 그때까지 맞힌 수로 한 번 알린다 (끝이 늦게 오는 기술: 성좌진 남는 별자리).
+var announce_early: bool = false
 ## 그만둬서 끝났으면 true: 끝나도 발동 알림(skill_cast)을 내지 않는다 (쓰러짐·구역 넘기 뒤 점수·소리 없게).
 var cancelled: bool = false
 

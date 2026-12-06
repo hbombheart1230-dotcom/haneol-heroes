@@ -48,6 +48,17 @@ extends SkillDef
 @export var twinkle_interval: float = 0.08
 @export var twinkle_last_weight: float = 1.0
 @export var twinkle_sfx: StringName = &"mat_glyph"
+@export_group("남는 별자리 (사용자 2026-12-07 '성좌진 더 시간 늘려줘, 비루해')")
+## 별이 다 박힌 뒤 별자리가 더 남는 시간(초), 모으기 마디(0 조금·1 반·2 거의·3 다)마다 (비면 0 = 예전처럼 바로 끝).
+## 그동안 hold_pulse초마다 선에 닿은 적에게 한 타 (damage × hold_hit_ratio = 별빛 한 타 몫), 끝나면 hold_fade초 여운 (ConstellationHold).
+@export var hold_by_stage: PackedFloat32Array = PackedFloat32Array()
+@export var hold_pulse: float = 0.3
+@export var hold_hit_ratio: float = 0.5
+@export var hold_fade: float = 0.4
+## 남는 동안 선·별을 처음보다 또렷하게: 별빛 선 굵기 배, 맞는 폭 띠 진하기 배, 별 고리 반경(px).
+@export var hold_core_k: float = 1.0
+@export var hold_band_k: float = 1.0
+@export var hold_star_px: float = 18.0
 @export_group("큰 변형 · 북두칠성")
 ## 0보다 크면 별마다 이 반경으로 터진다.
 @export var star_burst_radius: float = 0.0
@@ -228,6 +239,11 @@ func _by_stage(table: PackedFloat32Array, c: float, dflt: float) -> float:
 	return table[clampi(charge_scaling.stage_of(c), 0, table.size() - 1)]
 
 
+## 이 모은 정도의 남는 시간 (hold_by_stage, 마디 없으면 끝 칸).
+func hold_for(charge: float) -> float:
+	return _by_stage(hold_by_stage, charge, hold_by_stage[hold_by_stage.size() - 1] if not hold_by_stage.is_empty() else 0.0)
+
+
 func _is_full(charge: float) -> bool:
 	return charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
 
@@ -277,6 +293,10 @@ class StarChainRun extends SkillRun:
 	var full := false
 	## '거의' 마디: 마지막 별에 작은 큰 별 (그림·소리만).
 	var near := false
+	## 별이 다 박힌 뒤 남는 별자리 (ConstellationHold), 영웅 자리(첫 선 시작), 모은 정도.
+	var hold: ConstellationHold = null
+	var origin: Vector2
+	var charge := 1.0
 
 	func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, p_full: bool = false,
 			p_charge: float = 1.0) -> void:
@@ -285,6 +305,8 @@ class StarChainRun extends SkillRun:
 		pts = p_pts
 		full = p_full
 		prev = p_ctx.player.global_position
+		origin = prev
+		charge = p_charge
 		if p_skill.twinkle_hits > 1:
 			rake = BeatHits.open(p_ctx, prev, p_skill.twinkle_interval, false, p_skill.twinkle_sfx)
 			rake.schedule_fx(p_skill.star_step * p_pts.size() + 0.02, Callable())  # 별이 다 박힐 때까지 열어 둔다
@@ -294,6 +316,8 @@ class StarChainRun extends SkillRun:
 				rake.finale = false  # 멈춤은 큰 별 한 번만 (선 별빛 끝 멈춤과 겹치지 않게)
 
 	func cancel() -> bool:  # 구역 넘기 전: 남은 유성·선 별빛 타를 모두 버린다 (넘은 뒤 치거나 멈추지 않게)
+		if hold:
+			hold.cancel()
 		if shower:
 			shower.cancel()
 		if rake and is_instance_valid(rake):
@@ -311,7 +335,14 @@ class StarChainRun extends SkillRun:
 			hits += shower.tick(delta)
 		while not finished and wait <= 0.0:
 			if next >= pts.size():
-				finished = shower == null or shower.done()
+				if hold == null and (shower == null or shower.done()):
+					var chain := PackedVector2Array([origin])
+					chain.append_array(pts)
+					hold = ConstellationHold.new(skill, ctx, chain, skill.hold_for(charge))
+					announce_early = true  # 발동 소리·점수는 예전 끝 때 (남는 동안 쓰러지거나 구역을 넘어도 빠지지 않게, 검토)
+				elif hold:
+					hits += hold.tick(delta)
+				finished = hold != null and hold.done()
 				break
 			if not is_instance_valid(rake):  # 타 나눔 노드가 먼저 풀렸다 (구역 넘기·적 정리): 남은 별은 바로 친다
 				rake = null
