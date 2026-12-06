@@ -70,8 +70,9 @@ func test_mid_boss_trio_calls_up_to_mid_calls_while_others_remain() -> void:
 	assert_int(sp.formations.size()).is_equal(mini(sp.waves.data.mid_calls, 2))  # mid_calls까지 (마지막은 남은 셋이 없어 안 부름)
 
 
-## 만주 mid_calls 1 (0.4.4): 셋이 차례로 쓰러져도 대형은 첫 번째 때 한 번만. 초충도 0은 한 번도 안 부른다 (BossCalls.on_killed 실제로).
-func test_manchuria_mid_trio_calls_once_and_chochungdo_never() -> void:
+## 만주·초충도 mid_calls 1: 셋이 차례로 쓰러져도 대형은 첫 번째 때 한 번만 (BossCalls.on_killed 실제로).
+## 초충도는 시험판 18 사용자 "사임당 1장 중간보스 죽으면 대형이 나와야 되는데 안 보여" → 08735425의 0을 만주처럼 1로.
+func test_manchuria_and_chochungdo_mid_trio_call_once() -> void:
 	for id: String in ["manchuria_395", "chochungdo"]:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		var sp := _spawner(id)
@@ -85,16 +86,16 @@ func test_manchuria_mid_trio_calls_once_and_chochungdo_never() -> void:
 		for i in trio.size():
 			(trio[i] as Enemy).health.current = 0
 			BossCalls.on_killed(trio[i], sp)
-		assert_int(sp.formations.size()).override_failure_message(id).is_equal(1 if id == "manchuria_395" else 0)
+		assert_int(sp.formations.size()).override_failure_message(id).is_equal(1)
 
 
-## 초충도(A8: 중간 우두머리 셋이 쓰러질 때마다 방아깨비 떼 화살이 쌓여 씨앗 23이 정예 직후 짐)는 중간 우두머리 부르기를 끈다.
+## 초충도(A8: 중간 우두머리 셋이 쓰러질 때마다 방아깨비 떼 화살이 쌓여 씨앗 23이 정예 직후 짐)는 둘(기본) 대신 한 번만 (시험판 18 사용자 보고로 0 → 1).
 ## 만주는 0.4.4 사용자 결정(시험판 6 "광개토 중간 우두머리에서 대형 안 나옴")으로 첫 중간 우두머리가 쓰러질 때 한 번 (5190a114의 0 → 1,
 ## 균형은 B6 측정). 우두머리 체력 문턱 부르기는 네 전장 그대로.
 func test_mid_calls_where_the_trio_fight_overloads() -> void:
 	for id: String in ["manchuria_395", "chochungdo"]:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
-		assert_int(st.waves.mid_calls).override_failure_message(id).is_equal(1 if id == "manchuria_395" else 0)
+		assert_int(st.waves.mid_calls).override_failure_message(id).is_equal(1)
 		assert_object(st.waves.call_formation).override_failure_message(id).is_not_null()
 		assert_int(st.waves.boss_call_hp.size()).is_greater(0)
 
