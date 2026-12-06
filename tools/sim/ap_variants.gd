@@ -11,9 +11,14 @@ extends RefCounted
 ##   bs_pre   광폭 전 단계(hp_frac > 광폭 문턱) 공격 틈 cooldown_mult ×0.85
 ##   fz_long  광폭 문턱 체력 25%→40% (광폭 싸움이 더 길게, 체력·피해 그대로)
 ##   combo1   fz_rec + fz_long (조합 1안: 짝 결과에서 움직인 손잡이만)
+## 메인 12-07 북극성 "잡몹은 쓸어버리고 우두머리는 빡세게" — 졸병에서 우두머리로 어려움 옮기기:
+##   fz_cc    광폭 새 기술: 뽑기 묶음의 제어 기술(control 꼴) 하나를 광폭 목록에 (BossFrenzyData.add_tag)
+##   fz_wind  광폭 예고 ×0.8 (windup_mult, 바닥 windup_min 0.8→0.7)
+##   w12      1·2물결 졸병 수 ×3/4 (넷째마다 하나 뺌, first_count도 넘지 않게)
+##   cc_w12   fz_cc + w12 / wind_w12 fz_wind + w12 (판 전체를 띠에 두고 옮긴 꼴)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "fz_cc", "fz_wind", "w12", "cc_w12", "wind_w12"]
 
 static var _base := {}
 
@@ -46,6 +51,25 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 			if fz:
 				_mul(fz, "recovery_mult", 0.8)
 				_mul(fz, "hp_frac", 1.6)
+		"fz_cc", "fz_wind", "w12", "cc_w12", "wind_w12":
+			if fz and v in ["fz_cc", "cc_w12"]:
+				_keep(fz, "add_tag")
+				fz.add_tag = "control"
+			if fz and v in ["fz_wind", "wind_w12"]:
+				_mul(fz, "windup_mult", 0.8)
+				_keep(fz, "windup_min")
+				fz.windup_min = 0.7
+			if v in ["w12", "cc_w12", "wind_w12"] and st.waves:
+				for i in mini(2, st.waves.waves.size()):
+					var w: WaveData = st.waves.waves[i]
+					_keep(w, "enemies")
+					_keep(w, "first_count")
+					var keep: Array[EnemyData] = []
+					for k in w.enemies.size():
+						if k % 4 != 3:
+							keep.append(w.enemies[k])
+					w.enemies = keep
+					w.first_count = mini(w.first_count, keep.size())
 		"fz_sum":
 			if fz:
 				_mul(fz, "summon_every", 2.0 / 3.0)
