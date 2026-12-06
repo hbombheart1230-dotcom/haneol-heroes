@@ -206,7 +206,7 @@ func windup_ratio() -> float:
 
 ## 겨눔(예고) 시작. 준비(READY)일 때만 (대형 FormationBrain은 거리·쿨다운·동시 상한을 보지 않고 모두 같은 순간 부른다).
 func begin_windup(self_pos: Vector2, player: Player) -> bool:
-	if state != State.READY or player == null:
+	if state != State.READY or player == null or TellUnderUi.banner_holding():  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07)
 		return false
 	if is_shoot() and shot_gate.is_valid() and not bool(shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격도 여기를 지난다
 		return false
