@@ -101,7 +101,7 @@ func test_bosses_and_trios_use_plan_l1() -> void:
 		var st := load("res://data/stages/%s.tres" % st_id) as StageTheme
 		for e: EnemyData in (st.waves.waves[2] as WaveData).elite_group:
 			ids.append(String(e.resource_path.get_file().get_basename()))
-	assert_int(ids.size()).is_equal(16)
+	assert_int(ids.size()).is_equal(17)  # 경복궁 3물결 정예 4 (여진 정예 둘, 12-07 보통 되돌리기)
 	for id in ids:
 		var f := (load("res://data/enemies/%s.tres" % id) as EnemyData).boss_feel
 		assert_float(f.summon_every).override_failure_message(id).is_equal(15.0)
