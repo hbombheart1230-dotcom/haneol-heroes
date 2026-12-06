@@ -147,6 +147,7 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			if ty:
 				print(ty.hits_line("game", lab, float(m), int(s)))
 				print(ty.waves_line("game", lab, float(m), int(s)))
+				print(ty.seg_line("game", lab, float(m), int(s)))
 				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
 				var bl := ty.boss_line("game", lab, float(m), int(s))
 				if bl != "":
@@ -288,6 +289,8 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var list := bot.enemies()
 	var w: WaveRunner = m.spawner.waves
 	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
+	if tally.wave == "w3" and _mid_alive(list):
+		tally.wave = "mid"  # 3물결 중간 셋 (정예)이 살아 있는 동안 (구간 줄 [vs-seg])
 	tally.tick(list, bot.player)
 	if int(r.get("kills60", -1)) < 0 and m.state.elapsed >= 60.0:  # 첫 1분 처치 수 (스킬 세션 2026-12-04 영웅 박자 전/후)
 		r["kills60"] = m.state.kills
@@ -340,3 +343,11 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 ## 잘하는 봇 반격 한 틱 (SimSkilled.tick, 없는 가지면 false).
 func _skill_tick(c: SkillCaster) -> bool:
 	return _skilled != null and bool(_skilled.call("tick", c))
+
+
+## 정예(우두머리 아님)가 살아 있나 — 3물결 중간 셋 구간.
+static func _mid_alive(list: Array) -> bool:
+	for e: Enemy in list:
+		if is_instance_valid(e) and e.data and e.data.is_elite and not e.data.is_boss:
+			return true
+	return false
