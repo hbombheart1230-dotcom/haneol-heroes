@@ -52,8 +52,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.6, fx_color)
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
-	var run := ctx.sweep(center, targets, _striker(ctx, targets))
-	run.set_turns(sweeps)
+	var run := ctx.sweep(center, targets, _striker(ctx, targets), sweeps)
 	SundialFx.start(ctx, self, center, targets, run)
 	return run
 
@@ -73,8 +72,9 @@ func _striker(ctx: SkillContext, targets: Array[Enemy]) -> Callable:
 		var k := int(seen.get(id, 0))
 		seen[id] = k + 1
 		var dmg := turn_damage(total, turns, k)
-		if k > 0 and en._damage_mult > 0.0:
-			dmg = roundi(dmg * float(mults.get(id, en._damage_mult)) / en._damage_mult)
+		var m0 := float(mults.get(id, en._damage_mult))
+		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:  # 발동 때 무적(배율 0)이었으면 지금 배율 그대로
+			dmg = roundi(dmg * m0 / en._damage_mult)
 		return ctx.hit(en, dmg)
 
 

@@ -166,6 +166,7 @@ script = ExtResource("6_haeil")
 counter_tags = PackedStringArray("big", "shot")
 growth = true
 top_plus_props = PackedStringArray("extra_waves")
+top_plus = 2
 id = &"haeil"
 display_name = "해일검기"
 element = &"water"

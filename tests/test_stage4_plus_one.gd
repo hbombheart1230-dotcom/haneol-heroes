@@ -59,11 +59,11 @@ func test_every_skill_adds_one_at_top() -> void:
 				var v1: Variant = hi.get(p)
 				match typeof(v0):
 					TYPE_INT:
-						assert_int(int(v1)).override_failure_message("%s %s %s" % [id, d.id, p]).is_equal(int(v0) + 1)
+						assert_int(int(v1)).override_failure_message("%s %s %s" % [id, d.id, p]).is_equal(int(v0) + d.top_plus)
 					TYPE_PACKED_INT32_ARRAY:
 						var a0: PackedInt32Array = v0
 						var a1: PackedInt32Array = v1
-						assert_int(a1[a1.size() - 1]).is_equal(a0[a0.size() - 1] + 1)
+						assert_int(a1[a1.size() - 1]).is_equal(a0[a0.size() - 1] + d.top_plus)
 						assert_int(a1[0]).is_equal(a0[0])  # 끝 칸만
 					TYPE_STRING:
 						assert_int(str(v1).length()).override_failure_message("%s %s" % [id, d.id]).is_equal(str(v0).length() + 1)
@@ -72,6 +72,14 @@ func test_every_skill_adds_one_at_top() -> void:
 			for p in DAMAGE_PROPS:  # 한 번 치는 피해 숫자는 그대로
 				if p in d:
 					assert_int(int(hi.get(p))).override_failure_message("%s %s %s" % [id, d.id, p]).is_equal(int(d.get(p)))
+
+
+## 해일검기는 옆 갈래가 쌍으로 퍼져 (haeil_skill 홀수면 한쪽만) 한 쌍(+2), 나머지는 +1 (검토).
+func test_top_plus_amounts() -> void:
+	for id in HEROES:
+		for d in _kit(id):
+			var want := 2 if (d as SkillDef).id == &"haeil" else 1
+			assert_int((d as SkillDef).top_plus).override_failure_message("%s %s" % [id, (d as SkillDef).id]).is_equal(want)
 
 
 ## 보통은 맨 위가 3단계라 '하나 더'가 없다 (max_stage_by_mode).
@@ -103,8 +111,7 @@ func test_sweep_two_turns() -> void:
 		got[0] += 1
 		return true
 	var on_tick := func(_i: int) -> void: ticks[0] += 1
-	var run := SweepRun.new(strike, Vector2.ZERO, targets, 0.0, 1.0, 1.0, 12, on_tick)
-	run.set_turns(2)
+	var run := SweepRun.new(strike, Vector2.ZERO, targets, 0.0, 1.0, 1.0, 12, on_tick, Callable(), 2)
 	assert_int(got[0]).is_equal(0)
 	run.tick(0.3)
 	assert_int(got[0]).is_equal(1)
@@ -126,10 +133,25 @@ func test_sweep_one_turn_unchanged() -> void:
 	var strike := func(_e: Enemy) -> bool: return true
 	var on_tick := func(_i: int) -> void: ticks[0] += 1
 	var run := SweepRun.new(strike, Vector2.ZERO, targets, 0.0, 1.0, 1.0, 12, on_tick)
-	run.set_turns(1)
 	run.tick(1.1)
 	assert_bool(run.finished).is_true()
 	assert_int(ticks[0]).is_equal(12)
+
+
+## 바퀴 시간 0 (그림 조각 없음): 만들자마자 두 바퀴 모두 맞는다 (예전엔 첫 바퀴에서 끝나 반만 들어갈 뻔, 검토).
+func test_sweep_zero_time_hits_all_turns() -> void:
+	var en: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	en.data = load("res://data/enemies/chaser.tres")
+	add_child(auto_free(en))
+	en.set_physics_process(false)
+	var got := [0]
+	var strike := func(_e: Enemy) -> bool:
+		got[0] += 1
+		return true
+	var targets: Array[Enemy] = [en]
+	var run := SweepRun.new(strike, Vector2.ZERO, targets, 0.0, 1.0, 0.0, 0, Callable(), Callable(), 2)
+	assert_int(got[0]).is_equal(2)
+	assert_bool(run.finished).is_true()
 
 
 ## 바퀴마다 나눈 몫: 31을 둘로 → 15 + 16, 한 바퀴면 그대로, 합은 늘 그대로.

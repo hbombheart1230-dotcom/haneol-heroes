@@ -14,7 +14,8 @@ var _targets: Array[Enemy] = []
 var _delays: PackedFloat32Array = PackedFloat32Array()
 var _done: PackedByteArray = PackedByteArray()
 var _tick_count: int = 0
-## 한 바퀴의 눈금 수, 바퀴 수 (set_turns, 해시계 4단계 '한 바퀴 더').
+## 한 바퀴의 눈금 수, 바퀴 수 (turns, 해시계 4단계 '한 바퀴 더'): 적마다 바퀴당 한 번 (k번째 = 첫 바퀴 시각 + k × sweep),
+## 눈금도 바퀴마다. 피해를 바퀴로 나누는 것은 strike 쪽 (SundialSkill). 만들 때 정한다 (sweep 0이면 만들자마자 모두 끝나므로).
 var _ticks_per: int = 0
 var _turns: int = 1
 var _next_tick: int = 0
@@ -34,32 +35,22 @@ static func delay_of(center: Vector2, pos: Vector2, start_angle: float, dir_sign
 
 
 func _init(p_strike: Callable, center: Vector2, targets: Array[Enemy], start_angle: float, dir_sign: float,
-		sweep: float, ticks: int = 0, p_on_tick: Callable = Callable(), p_on_done: Callable = Callable()) -> void:
+		sweep: float, ticks: int = 0, p_on_tick: Callable = Callable(), p_on_done: Callable = Callable(), turns: int = 1) -> void:
 	strike = p_strike
 	on_tick = p_on_tick
 	on_done = p_on_done
 	_sweep = maxf(sweep, 0.0)
-	_tick_count = maxi(ticks, 0)
-	_ticks_per = _tick_count
+	_ticks_per = maxi(ticks, 0)
+	_turns = maxi(turns, 1)
+	_tick_count = _ticks_per * _turns
 	_targets = targets
 	announce_hits = targets.size()  # 발동 소리·흔들림은 누르는 순간 (SkillCaster)
 	_delays.resize(targets.size())
-	_done.resize(targets.size())
+	_done.resize(targets.size() * _turns)
 	for i in targets.size():
 		_delays[i] = delay_of(center, targets[i].global_position, start_angle, dir_sign, _sweep)
-		_done[i] = 0
+	_done.fill(0)
 	tick(0.0)  # 시작 방향의 적은 누르는 순간 바로
-
-
-## n바퀴 돌기 (발동 직후 한 번): 적마다 바퀴당 한 번씩 (k번째 바퀴 = 첫 바퀴 시각 + k × sweep), 눈금도 바퀴마다.
-## 피해를 바퀴로 나누는 것은 strike 쪽 (SundialSkill). 1이면 예전 그대로.
-func set_turns(n: int) -> void:
-	_turns = maxi(n, 1)
-	_tick_count = _ticks_per * _turns
-	var old := _done.size()
-	_done.resize(_targets.size() * _turns)  # 앞 칸(첫 바퀴, 이미 맞은 것 포함)은 그대로, 뒤 바퀴는 0
-	for j in range(old, _done.size()):
-		_done[j] = 0
 
 
 func pending() -> int:
