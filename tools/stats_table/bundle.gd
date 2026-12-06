@@ -21,8 +21,9 @@ func _init() -> void:
 		push_error("stats_table: no parts dir %s" % parts_dir)
 		quit(1)
 		return
-	var files := d.get_files()
-	files.sort()
+	var files: Array = Array(d.get_files())
+	# 판 이름 자연 순서 (v18 < v18.1): 확장자 떼고 비교 — 그냥 sort면 "v18.1.json" < "v18.json"이라 18.1이 마지막(기본 판)이 안 된다.
+	files.sort_custom(func(x: String, y: String) -> bool: return x.get_basename().naturalnocasecmp_to(y.get_basename()) < 0)
 	for f in files:
 		if not f.ends_with(".json"):
 			continue
