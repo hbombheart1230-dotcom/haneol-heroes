@@ -19,6 +19,7 @@ const ALLOWED := {
 	"res://scripts/game/frame_log.gd": "기록",
 	"res://scripts/game/game_time.gd": "시계 자체 (clock이 비면 실제 시각)",
 	"res://scripts/input/touch_controller.gd": "입력 (사람 손가락 시각)",
+	"res://scripts/player/player_view.gd": "그림 (가벼운 맞음 흰 번쩍임 끝 시각, 판 결과에 안 닿음)",
 	"res://scripts/player/dash_style_runner.gd": "시계 자체 (clock이 비면 실제 시각)",
 	"res://scripts/skills/charge_view.gd": "그림",
 	"res://scripts/skills/finisher_bite.gd": "마무리 멈춤 풀기 (시뮬은 멈춤 끔)",
