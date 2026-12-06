@@ -9,3 +9,4 @@ stop_times = PackedFloat32Array(0.03, 0.03, 0.06)
 finisher = false
 jitter_px = 1.5
 release_sfx = &""
+contact_max = 0.15

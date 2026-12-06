@@ -101,6 +101,43 @@ func test_backstep_away_from_near_target() -> void:
 	assert_bool(RangedAim.backstep(p, Vector2(10, 0), d)).is_false()
 
 
+## 박힘을 켜도 칼이 닿는 시각(피해 지연)은 지금 게임의 상한 그대로 (멈춤 하나만 바뀜, 검토 12-07).
+func test_bite_keeps_hit_timing() -> void:
+	var cap := Feedback.feel_data().melee_delay_max
+	for id in [IDS[0], IDS[1]]:
+		for b: BladeBiteData in (_item(id)["values"] as Array).slice(1):
+			assert_float(b.contact_max).is_less_equal(cap)
+			assert_float(b.swing_speed).is_equal(1.0)  # 동작 재생 빠르기도 그대로
+
+
+## 실제 던지기(RangedShot.release)를 거쳐도 물러서기가 쏜 반동에 덮이지 않는다 (검토 12-07: 반동은 덮어쓰기).
+func test_backstep_survives_shot_recoil() -> void:
+	var p: Player = auto_free(Player.new())  # test_ranged_feel과 같은 맨 영웅 (영웅 데이터 없이 평타 자료만)
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	var a: AutoAttack = auto_free(AutoAttack.new())
+	a.player = p
+	a.projectile_scene = preload("res://scenes/projectile.tscn")
+	a.projectile_parent = self
+	a.data = BasicAttackData.new()
+	a.data.throw_backstep = (_item(IDS[2])["values"] as Array)[2]
+	add_child(a)
+	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = p.global_position + Vector2(0, -a.data.throw_backstep_range * 0.5)
+	var shots: Array = []
+	a.projectile_fired.connect(func(pr: Projectile) -> void: shots.append(pr))
+	a.tick(DT, [e])
+	assert_int(shots.size()).is_greater(0)
+	var moved := 0.0
+	for i in 30:
+		moved += p.compute_velocity(DT).y * DT
+	assert_float(moved).is_equal_approx(a.data.throw_backstep, 0.5)  # 적(위) 반대쪽 = 아래로 값만큼
+
+
 ## 내닫기 중·묶인 동안은 물러서지 않는다.
 func test_backstep_not_while_dashing_or_rooted() -> void:
 	var d := BasicAttackData.new()

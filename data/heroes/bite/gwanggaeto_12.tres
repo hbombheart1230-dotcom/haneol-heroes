@@ -12,3 +12,4 @@ jitter_px = 3.0
 release_speed = 1.3
 release_max = 0.4
 release_sfx = &""
+contact_max = 0.15
