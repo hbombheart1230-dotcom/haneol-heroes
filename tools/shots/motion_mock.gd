@@ -138,6 +138,8 @@ func _ghost(at: Vector2, sec: float) -> void:
 
 func _clone(at: Vector2, dir: Vector2, anim: String, sec: float) -> void:
 	var s := _sprite_copy(at, anim, dir, 0.8)
+	s.modulate = Color(0.55, 0.85, 1.25, 0.8)  # 물빛 분신 (먹빛은 그림자 덩어리로 보였다)
+	s.z_index = 5
 	var tw := s.create_tween()
 	tw.tween_interval(sec * 0.6)
 	tw.tween_property(s, "modulate:a", 0.0, sec * 0.4)
