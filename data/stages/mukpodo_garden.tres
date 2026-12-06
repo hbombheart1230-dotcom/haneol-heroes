@@ -3,6 +3,9 @@
 ; 0.5 묵포도도 뼈대 (2026-12-01, 임시): 적·무늬·풀 숨기 장치·눈에 띄는 모습은 초충도 것을 빌림 — 새 모델·노래가 오면 바꾼다. 완전 흑백이라 먹빛 적이 넝쿨 그림자에 묻히는지 확인할 것.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 2 (DifficultyCurve tier). 가로 이음: 구역 1→2→3 왼쪽→오른쪽.
 ; 졸병 (2026-12-07 3장 차별화 ①): 초충도 색 벌레 대신 먹색 들쥐·쇠똥벌레·방아깨비 (대형 mk_hopper_swarm) — 수치·움직임 그대로.
+; 구역 1 표지 (2026-12-07 3장 차별화 ②): 먹 포도송이 (전장 패 그림 먹 처리본)를 첫 싸움 화면 안 (-119, -109)에 자리 박음, 막는 원 둘.
+[ext_resource type="Script" path="res://scripts/data/zone_landmark_data.gd" id="lm_script"]
+[ext_resource type="Texture2D" path="res://assets/props/mukpodo/landmark_grapes.png" id="lm_pic"]
 [ext_resource type="Resource" path="res://data/enemies/mk_beetle.tres" id="e_new_mk_beetle"]
 [ext_resource type="Resource" path="res://data/enemies/mk_mouse.tres" id="e_new_mk_mouse"]
 [ext_resource type="Resource" path="res://data/formations/mk_hopper_swarm.tres" id="f_form"]
@@ -13,7 +16,7 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_3.tres" id="hz_3"]
-[ext_resource type="Resource" path="res://data/stages/looks/chochungdo.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/mukpodo_vine.tres" id="look"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/mukpodo.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/brush.png" id="p_brush"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/inkstone.png" id="p_inkstone"]
@@ -42,8 +45,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/watermelon.png" id="p_watermelon"]
 
-[ext_resource type="Resource" path="res://data/stages/looks/chochungdo_poppy.tres" id="look_poppy"]
-[ext_resource type="Resource" path="res://data/stages/looks/chochungdo_pond.tres" id="look_pond"]
+[ext_resource type="Resource" path="res://data/stages/looks/mukpodo_trellis.tres" id="look_poppy"]
+[ext_resource type="Resource" path="res://data/stages/looks/mukpodo_trunk.tres" id="look_pond"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
@@ -130,12 +133,20 @@ call_formation = ExtResource("f_form")
 call_label = "방아깨비 떼!"
 mid_calls = 0
 
+[sub_resource type="Resource" id="Landmark_1"]
+script = ExtResource("lm_script")
+texture = ExtResource("lm_pic")
+position = Vector2(-119, -109)
+height = 380.0
+blockers = PackedVector3Array(-60, -30, 90, 70, -30, 80)
+
 [sub_resource type="Resource" id="Zone_field"]
 script = ExtResource("z_script")
 vignette = 0.35
 vignette_bleed = 0.5
 vignette_reach = 0.0
 title = "포도 넝쿨 아래"
+landmarks = Array[ExtResource("lm_script")]([SubResource("Landmark_1")])
 waves = 2
 exit_dir = Vector2(1, 0)
 entry = Vector2(-769, 131)
@@ -199,8 +210,8 @@ zones = Array[ExtResource("z_script")]([SubResource("Zone_field"), SubResource("
 zone_hop = ExtResource("hop_feel")
 boss = ExtResource("e_cc_frog")
 card_art = ExtResource("p_watermelon")
-floor_base = Color(0.884, 0.746, 0.563, 1)
-floor_stain = Color(0.55, 0.5, 0.42, 1)
+floor_base = Color(0.93, 0.87, 0.82, 1)
+floor_stain = Color(0.32, 0.31, 0.29, 1)
 vignette = 0.4
 vignette_bleed = 0.5
 vignette_reach = 0.0
