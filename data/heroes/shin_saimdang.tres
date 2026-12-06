@@ -220,7 +220,6 @@ growth = true
 icon = ExtResource("i_plum")
 id = &"plum"
 display_name = "매화 만개"
-field_time = 2.5
 field_slow = 0.8
 field_art = ExtResource("t_plum_field")
 spoke_count = 8
