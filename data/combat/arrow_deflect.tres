@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="ArrowDeflectData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ArrowDeflectData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/arrow_deflect_data.gd" id="1_d"]
 [ext_resource type="Resource" path="res://data/vfx/arrow_deflect_hit.tres" id="2_v"]
+[ext_resource type="Resource" path="res://data/vfx/arrow_deflect_cue.tres" id="3_cue"]
+[ext_resource type="Resource" path="res://data/vfx/arrow_deflect_hit_big.tres" id="4_big"]
 
 [resource]
 script = ExtResource("1_d")
@@ -20,3 +22,13 @@ shadow_width = 2.0
 deflect_sfx = &"slash"
 hit_sfx = &"w_heavy"
 hit_vfx = ExtResource("2_v")
+cue_vfx = ExtResource("3_cue")
+cue_level = 3
+cue_stop = 0.08
+cue_sfx = &"gugak_pyeon"
+hit_stop = 0.08
+hit_shake = 0.3
+hit_big_vfx = ExtResource("4_big")
+first_label = "튕겨내기"
+label_size = 64
+edge_time = 0.5
