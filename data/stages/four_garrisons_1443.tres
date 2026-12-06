@@ -3,7 +3,7 @@
 ; 0.5 4군 6진 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래가 오면 바꾼다. 낙엽 노랑·주황 위 예고 대비는 아직.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 2 (DifficultyCurve tier).
 ; 졸병 (2026-12-07 3장 차별화 ①): 경복궁 여진 전사·장사 대신 겨울 털옷 여진 — 수치·움직임 그대로.
-; 구역 1 표지 (2026-12-07 3장 차별화 ②): 4군 6진 진터 깃대와 각궁 (전장 패 그림 먹 처리본)를 첫 싸움 화면 안 (-295, 475)에 자리 박음, 막는 원 둘.
+; 구역 1 표지 (2026-12-07 3장 차별화 ②): 4군 6진 진터 깃대와 각궁 (전장 패 그림 먹 처리본)를 첫 싸움 화면 안 (-295, 475)에 자리 박음 (그림만, 막는 원 없음 — 원이 있으면 적이 돌아가 봇 띠가 쉬워짐 12-07).
 [ext_resource type="Script" path="res://scripts/data/zone_landmark_data.gd" id="lm_script"]
 [ext_resource type="Texture2D" path="res://assets/props/four_garrisons/landmark_flagpole.png" id="lm_pic"]
 [ext_resource type="Resource" path="res://data/enemies/fg_heavy.tres" id="e_new_fg_heavy"]
@@ -135,7 +135,7 @@ script = ExtResource("lm_script")
 texture = ExtResource("lm_pic")
 position = Vector2(-295, 475)
 height = 380.0
-blockers = PackedVector3Array(-60, -30, 90, 70, -30, 80)
+blockers = PackedVector3Array()
 
 [sub_resource type="Resource" id="Zone_own"]
 script = ExtResource("z_script")
