@@ -76,7 +76,8 @@ func test_spin_turns_the_body_once_without_moving() -> void:
 	var seen := {}
 	var frames := ceili(tap.body_motion.spin_sec * Engine.physics_ticks_per_second) + 2
 	for i in frames:
-		seen[snappedf(player.look_dir.angle(), 0.01)] = true
+		seen[snappedf(view.body_look.angle(), 0.01)] = true
+		assert_float(player.look_hold).is_equal(0.0)  # 적이 읽는 보는 쪽(look_dir)은 그대로 (ReadMoves 뒤 찌르기)
 		await get_tree().physics_frame
 	assert_int(seen.size()).is_greater_equal(tap.body_motion.spin_steps - 1)  # 거의 모든 방향을 지난다
 	assert_vector(player.global_position).is_equal(Vector2(400, 300))
@@ -132,10 +133,10 @@ func test_switch_off_leaves_the_old_motion() -> void:
 
 ## 구역 넘기처럼 그림 자리를 남이 쓰는 동안(플레이어 물리 멈춤)은 손대지 않고 우리 몫을 잊는다.
 func test_move_steps_aside_while_someone_else_owns_the_view() -> void:
-	BodyMotion.move(view, Vector2(50, 0))
-	assert_vector(view.position).is_equal(Vector2(50, 0))
+	BodyMotion.move(view, Vector2(50, 30))
+	assert_vector(view.position).is_equal(Vector2(50, 30))
 	player.set_physics_process(false)
-	view.position = Vector2(0, -200)  # 구역 넘기가 직접 씀
+	view.position.y = -200.0  # 구역 넘기가 높이(y)만 직접 씀
 	BodyMotion.move(view, Vector2.ZERO)
-	assert_vector(view.position).is_equal(Vector2(0, -200))
+	assert_vector(view.position).is_equal(Vector2(0, -200))  # 우리 x 몫은 빠지고 남이 쓴 y는 그대로
 	assert_vector(BodyMotion.offset(view)).is_equal(Vector2.ZERO)

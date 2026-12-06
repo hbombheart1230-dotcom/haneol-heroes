@@ -20,7 +20,7 @@ static func draw(v: PlayerView) -> void:
 	var hd := v.player.hero
 	if hd:  # 무게감 먹 그림자 (착지 순간 살짝 넓게)
 		var spread := 1.0 + 0.25 * (v._land_left / maxf(hd.land_time, 0.001))
-		var lift := maxf(-v.position.y, 0.0)  # 구역 건너뛰기로 떠 있으면 그림자는 갑판에 남고 작아진다 (ZoneHop)
+		var lift := maxf(-(v.position.y - BodyMotion.offset(v).y), 0.0)  # 순간이동 벰(BodyMotion)으로 위로 옮긴 몫은 뜬 게 아니다  # 구역 건너뛰기로 떠 있으면 그림자는 갑판에 남고 작아진다 (ZoneHop)
 		Ink.weight_shadow(v, Vector2(0, r * 0.8 + lift), r * hd.shadow_scale * spread * clampf(1.0 - lift / 400.0, 0.4, 1.0), hd.shadow_alpha)
 	else:
 		Ink.shadow(v, Vector2(0, r * 0.8), r * 1.1)

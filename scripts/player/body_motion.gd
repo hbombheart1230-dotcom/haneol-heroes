@@ -1,7 +1,7 @@
 class_name BodyMotion
 extends RefCounted
 ## BodyMotionData 실행 (그림만, 사용자 2026-12-08): 영웅 몸 그림(PlayerView)을 돌리거나 벰 쪽으로 번쩍 옮긴다.
-## 판정·피해·플레이어 자리(맞는 자리·카메라)는 건드리지 않는다. 몸 옮김은 BackHop.lift처럼 우리 몫만
+## 판정·피해·플레이어 자리(맞는 자리·카메라)·look_dir(적이 읽음)은 건드리지 않는다. 몸 옮김은 BackHop.lift처럼 우리 몫만
 ## view.position에 더하고 빼서, 구역 넘기(ZoneHop)가 그림 자리를 직접 쓰는 동안과 겹쳐도 틀어지지 않는다.
 ## 시간은 TickDelay(물리 틱, 시뮬과 같음)를 플레이어 아래에 둔다 → 영웅이 사라지면 같이 사라진다.
 
@@ -27,7 +27,9 @@ static func on_cast(view: PlayerView, def: SkillDef) -> void:
 	var step := m.spin_sec / n
 	for i in n:
 		var d := Vector2.from_angle(start + sgn * TAU * i / n)
-		_at(p, step * i, func() -> void: FaceTarget.look(p, d, step * 1.5))
+		_at(p, step * i, func() -> void:
+			if is_instance_valid(view):
+				look(view, d, step * 1.5))
 
 
 ## 순간이동 세 벰 (CounterSlashSkill이 벰마다 쪽을 넘긴다): 벰 k는 k × blink_step초 뒤 그 쪽 blink_px 앞에 번쩍 + anims[k],
@@ -42,7 +44,7 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2]) -> void:
 		_at(p, m.blink_step * k, func() -> void:
 			if is_instance_valid(view):
 				move(view, d * m.blink_px, m)
-				FaceTarget.look(p, d, m.blink_step + 0.1)
+				look(view, d, m.blink_step + 0.1)
 				_play(view, m, k, m.blink_step, def.hero_over_fx))
 	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:
 		if is_instance_valid(view):
@@ -54,7 +56,10 @@ static func move(view: PlayerView, off: Vector2, m: BodyMotionData = null) -> vo
 	var p := view.player
 	var prev: Vector2 = view.get_meta(META, Vector2.ZERO)
 	if p == null or not p.is_physics_processing():
-		view.set_meta(META, Vector2.ZERO)  # 구역 넘기 등이 그림 자리를 직접 쓰는 중: 손대지 않고 우리 몫은 잊는다
+		# 구역 넘기(ZoneHop)가 그림 높이(y)를 직접 쓰고 끝에 0으로 되돌리는 중: y 몫은 잊고, 손대지 않는 x 몫만 뺀다
+		# (안 빼면 끝까지 옆으로 밀린 채 남는다, 검토 49fa63b3).
+		view.position.x -= prev.x
+		view.set_meta(META, Vector2.ZERO)
 		return
 	if off == prev:
 		return
@@ -62,6 +67,13 @@ static func move(view: PlayerView, off: Vector2, m: BodyMotionData = null) -> vo
 	view.set_meta(META, off)
 	if m:
 		_streak(p, p.global_position + prev, p.global_position + off, m)
+
+
+## 몸 그림만 dir 쪽으로 sec초 (플레이어 look_dir은 그대로 — 적 판단에 안 섞인다).
+static func look(view: PlayerView, dir: Vector2, sec: float) -> void:
+	if dir.length_squared() > 0.0001:
+		view.body_look = dir.normalized()
+		view.body_look_left = maxf(view.body_look_left, sec) if view.body_look_left > 0.0 else sec
 
 
 static func offset(view: PlayerView) -> Vector2:
