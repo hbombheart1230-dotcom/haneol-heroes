@@ -1,0 +1,58 @@
+{
+  "name": "mk_hopper",
+  "model": "res://assets/models/meshy/cc_grasshopper/animated.glb",
+  "ortho_size": 2.2,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.0,
+    "line_px": 1.6,
+    "wash_amount": 0.3,
+    "grain": 0.0
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true
+    },
+    {
+      "key": "run",
+      "src": "Run 2",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": true
+    },
+    {
+      "key": "attack",
+      "src": "Archery Shot",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false
+    },
+    {
+      "key": "hit",
+      "src": "Hit Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false
+    }
+  ],
+  "recolor": {
+    "stops": [
+      "#0c0c0c",
+      "#3a3a3a",
+      "#868686",
+      "#e2ded4"
+    ],
+    "mix": 1.0,
+    "gain": 1.25,
+    "contrast": 1.15,
+    "roughness": 0.65,
+    "specular": 0.25
+  },
+  "_note": "묵포도 방아깨비 궁수: 먹색 (2026-12-07 3장 차별화 ① 가, 같은 뼈대·동작, recolor.gdshader)"
+}
