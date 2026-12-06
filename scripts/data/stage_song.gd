@@ -1,9 +1,8 @@
 class_name StageSong
 extends Resource
-## 무대 노래 한 곡을 구간으로 나눈 것 (tools/audio/cut_song.py가 만든다).
-## 전주(입장·이야기) → 1절(평소, 반복) → 후렴 → 후주(승리). 구간 넘나들기는 마디 끝에서.
-## 보스 판(boss): 같은 아리랑을 국악기로 세고 빠르게 다시 만든 곡의 반복 구간 (tools/audio/cut_boss.py).
-## 빠르기가 달라 마디를 기다리지 않고 바로 겹쳐 넘어간다. 없으면 보스 때 후렴.
+## 무대 노래: 평소·우두머리는 곡 전체 목록(stage_takes·boss_takes, 아래)을 끝까지 이어 틀고, 전주·후주는 구간 파일 (있는 곳만).
+## 옛 방식: 구간(1절·후렴·우두머리 반복, tools/audio/cut_song.py·cut_boss.py) — 곡 전체 목록이 없을 때만 쓰고, 지금 데이터엔 없다.
+## 우두머리로는 마디를 기다리지 않고 바로 겹쳐 넘어간다 (boss_fade). 우두머리 곡이 하나도 없으면 후렴 구간.
 
 const SECTIONS: Array[StringName] = [&"intro", &"verse", &"chorus", &"outro", &"boss"]
 

@@ -443,7 +443,7 @@ K-pop, pop ballad, western chord progression, EDM, trap, autotune, rap, tempo ch
 1. 받은 mp3는 `build/music_src/v05/<전장>_<stage|boss>_<판>.mp3`로 둔다 (3장 `noryang_stage_B.mp3`와 같은 규칙).
    전장 = `myeongnyang` · `yodong` · `tsushima` · `chochungdo2` (게임 데이터 `data/stages/` 이름과 맞춤), 판 = Suno가 준 순서대로 `A`·`B`·`C`.
    예: `myeongnyang_stage_A.mp3`, `myeongnyang_stage_B.mp3`, `myeongnyang_boss_A.mp3`. 쓸 판을 고르면 그 이름을 실행 세션에 알려 준다.
-2. `tools/audio/prepare_v05.py`의 `SONGS`에 네 줄을 더해 자른다 (구간 자동 고르기·소리 크기 맞춤 그대로) → `assets/audio/music/v05/<id>/`, 표는 `docs/music_v05.md`.
-3. `data/songs/v05_<id>.tres`를 만들고 2장 전장 4곳(`data/stages/myeongnyang_1597.tres` · `yodong_402.tres` · `tsushima_1419.tres` · `chochungdo2_garden.tres`)의 `song`을 바꾼다.
-4. `v05_alt_*`는 2장에서 빠지지만 **지우지 않는다**: 1장 전장이 두 판을 이어 재생하는 데 쓴다 (`StageSong.alt_take`).
+2. (12-07 바뀜: 곡 전체로 틀기) `tools/audio/prepare_full_songs.py`의 `SONGS`에 넣어 곡 전체를 만든다 → `assets/audio/music/full/<전장>_{a,b,boss_a,boss_b}.ogg`. 구간 자르기(`prepare_v05.py`)는 쓰지 않는다.
+3. `data/songs/v05_<전장>.tres`의 `stage_takes`·`boss_takes`에 A → B로 넣고, 2장 전장 4곳(`data/stages/myeongnyang_1597.tres` · `yodong_402.tres` · `tsushima_1419.tres` · `chochungdo2_garden.tres`)의 `song`·`music`을 바꾼다. **(완료 12-07, 사용자가 고르기 전까지 A 먼저)**
+4. 예전 2장용 `v05_alt_*`는 지웠다 (그 곡 전체는 1장 두 번째 판 `full/<무대>_b.ogg`로 남는다).
 5. 귀로 확인: 반복 이음새, 박자 격자, 가사가 화면 이야기 줄과 어긋나지 않는지. APK 크기는 줄이지 않는다 (원본 품질 ogg).

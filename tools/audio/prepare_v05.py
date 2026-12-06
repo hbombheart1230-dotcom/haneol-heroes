@@ -28,17 +28,15 @@ from cut_song import cut, write_ogg  # noqa: E402
 TARGET = {"intro": -19.6, "verse": -15.0, "chorus": -13.2, "outro": -14.5, "boss": -15.1}
 PEAK_MAX = 0.98
 
-## (id, 몸통 곡, 우두머리 곡, 메모). 3전장 = 새 Suno 곡, 2전장 = 영웅 첫 판의 안 쓴 아리랑 + boss/*_v2.
+## 2026-12-07부터 평소·우두머리는 곡 전체 (tools/audio/prepare_full_songs.py) — 이 도구는 전주·후주만 쓸모 있다.
+## 다시 돌리면 지운 1절·후렴·우두머리 구간 파일이 다시 생긴다: 전주·후주만 남기고 나머지는 지울 것 (docs/music_v05.md).
+## (id, 몸통 곡, 우두머리 곡, 메모). 3전장 = 새 Suno 곡. (예전 2전장용 alt_* 줄은 12-07에 뺌.)
 SONGS = [
     ("noryang_1598", "v05/noryang_stage_B.mp3", "v05/noryang_boss_A.mp3",
      "전장 곡 스타일에 하프시코드(harpsichord)가 잘못 들어감 — 귀로 듣고 거슬리는지 사람이 확인해야 함 (사용자가 그대로 받기로 함)"),
     ("silla_rescue", "v05/silla_stage_D.mp3", "v05/silla_boss_A.mp3", ""),
     ("sagun6jin", "v05/sagun_stage_A.mp3", "v05/sagun_boss_B.mp3", ""),
     ("mukpodo", "v05/mukpodo_stage_B.mp3", "v05/mukpodo_boss_B.mp3", "자동 박자 69.8 — 반박(실제 약 140)일 수 있음. 마디 수는 박 격자 기준이라 구간 길이엔 영향 없음"),
-    ("alt_hansan", "hansan_jindo_v1.mp3", "boss/hansan_1592_v2.mp3", "2전장용: 한산 첫 판에서 안 쓴 아리랑 판"),
-    ("alt_manchuria", "manchuria_miryang_v2.mp3", "boss/manchuria_395_v2.mp3", "2전장용: 만주 첫 판에서 안 쓴 아리랑 판"),
-    ("alt_gyeongbok", "gyeongbok_arirang_v2.mp3", "boss/gyeongbokgung_1433_v2.mp3", "2전장용: 경복궁 첫 판에서 안 쓴 아리랑 판"),
-    ("alt_chochungdo", "chochungdo_jeongseon_v2.mp3", "boss/chochungdo_v2.mp3", "2전장용: 초충도 첫 판에서 안 쓴 정선아리랑 판"),
 ]
 
 
