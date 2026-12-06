@@ -25,6 +25,9 @@ func test_every_candidate_resolves() -> void:
 		var n := (it["values"] as Array).size()
 		assert_int(n).is_between(2, 3)
 		assert_int(int(it["default"])).is_between(0, n - 1)
+		var tp := TestToggles._resolve(String(it["res"]), String(it["prop"]))
+		var now_value: Variant = (tp[0] as Object).get(tp[1])  # 기본 = 지금 게임 값 (자원 파일)
+		assert_float(float(now_value)).is_equal_approx(float((it["values"] as Array)[int(it["default"])]), 0.0001)
 		assert_bool(RegEx.create_from_string("[A-Za-z]").search(String(it["label"])) == null).is_true()
 
 

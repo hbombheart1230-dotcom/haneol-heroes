@@ -49,6 +49,8 @@ static func cycle(it: Dictionary) -> void:
 static func value_text(it: Dictionary, i: int) -> String:
 	var v: Variant = (it["values"] as Array)[i]
 	var s := str(roundi(v)) if v is float and is_equal_approx(v, roundf(v)) else str(v)
+	if bool(it.get("pct", false)) and (v is float or v is int):
+		s = "%d%%" % roundi(float(v) * 100.0)
 	return s + (" 기본" if i == int(it.get("default", 0)) else "")
 
 
@@ -89,15 +91,14 @@ static func _resolve(res: String, prop: String) -> Array:
 	return [obj, StringName(parts[-1])]
 
 
-## 기록 머리 줄용: id=값 (기본 아닌 것만).
+## 기록 머리 줄용: 후보마다 id=값 (기본이면 값 뒤 *). 비교 판을 기록만 보고 가를 수 있게 전부 적는다.
 static func summary() -> String:
 	if not enabled():
 		return "-"
 	var out: PackedStringArray = []
 	for it in items():
 		var i := chosen(it)
-		if i != int(it.get("default", 0)):
-			out.append("%s=%s" % [it["id"], (it["values"] as Array)[i]])
+		out.append("%s=%s%s" % [it["id"], (it["values"] as Array)[i], "*" if i == int(it.get("default", 0)) else ""])
 	return ";".join(out) if not out.is_empty() else "-"
 
 
