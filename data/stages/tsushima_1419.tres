@@ -12,7 +12,7 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_3.tres" id="hz_3"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_gyeongbok/verse.ogg" id="2_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/tsushima_a.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_blue.png" id="p_banner_blue"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner_dragon"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_phoenix.png" id="p_banner_phoenix"]
@@ -34,7 +34,7 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_captain.tres" id="e_waegun_captain"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_pirate_chief.tres" id="e_boss_new"]
 [ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
-[ext_resource type="Resource" path="res://data/songs/v05_alt_gyeongbok.tres" id="song"]
+[ext_resource type="Resource" path="res://data/songs/v05_tsushima.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/geobukseon.png" id="p_geobukseon"]
 

@@ -1,9 +1,8 @@
 class_name StageSong
 extends Resource
-## 무대 노래 한 곡을 구간으로 나눈 것 (tools/audio/cut_song.py가 만든다).
-## 전주(입장·이야기) → 1절(평소, 반복) → 후렴 → 후주(승리). 구간 넘나들기는 마디 끝에서.
-## 보스 판(boss): 같은 아리랑을 국악기로 세고 빠르게 다시 만든 곡의 반복 구간 (tools/audio/cut_boss.py).
-## 빠르기가 달라 마디를 기다리지 않고 바로 겹쳐 넘어간다. 없으면 보스 때 후렴.
+## 무대 노래: 평소·우두머리는 곡 전체 목록(stage_takes·boss_takes, 아래)을 끝까지 이어 틀고, 전주·후주는 구간 파일 (있는 곳만).
+## 옛 방식: 구간(1절·후렴·우두머리 반복, tools/audio/cut_song.py·cut_boss.py) — 곡 전체 목록이 없을 때만 쓰고, 지금 데이터엔 없다.
+## 우두머리로는 마디를 기다리지 않고 바로 겹쳐 넘어간다 (boss_fade). 우두머리 곡이 하나도 없으면 후렴 구간.
 
 const SECTIONS: Array[StringName] = [&"intro", &"verse", &"chorus", &"outro", &"boss"]
 
@@ -25,6 +24,13 @@ const SECTIONS: Array[StringName] = [&"intro", &"verse", &"chorus", &"outro", &"
 @export var bar_beats: int = 4
 ## 구간이 바뀔 때 겹쳐 넘어가는 박 수.
 @export var fade_beats: float = 1.0
+## 곡 전체로 이어 틀기 (사용자 규칙 2026-12-07: "OST는 그냥 다 전체 노래 틀어서 이어 끝까지, 자연스럽게 이어 붙이고").
+## 있으면 평소(1절)·우두머리 자리에 구간 대신 이 곡들을 처음부터 끝까지 차례로 틀고, 마지막 곡 뒤엔 첫 곡으로 (끝없이).
+## 곡 끝에서 다음 곡으로 take_fade초 겹친다 (AudioStreamPlaylist). 한 곡뿐이면 그 곡 전체를 반복 (끝 → 처음도 겹쳐서). 파일은 tools/audio/prepare_full_songs.py.
+@export var stage_takes: Array[AudioStream] = []
+@export var boss_takes: Array[AudioStream] = []
+@export var take_fade: float = 1.5
+## 곡 전체 목록이 있으면 1절·후렴·우두머리 구간 파일은 두지 않는다 (안 들려서 2026-12-07 정리, 전주·후주·반주만 남김).
 
 var _built: AudioStreamInteractive
 var _loops: Dictionary = {}
@@ -48,15 +54,15 @@ func section_stream(name: StringName) -> AudioStream:
 
 
 ## 구간 넘나드는 스트림 (한 번 만들어 재사용). 1절·후렴·전주는 반복, 후주는 한 번.
+## 곡 전체를 잇는 클립(재생 목록)은 마디 박 수가 없어 그 구간에서 나갈 때는 마디를 기다리지 않고 바로 겹친다.
 func interactive() -> AudioStreamInteractive:
 	if _built:
 		return _built
 	var s := AudioStreamInteractive.new()
 	s.clip_count = SECTIONS.size()
 	for i in SECTIONS.size():
-		var src := section_stream(SECTIONS[i])
 		s.set_clip_name(i, SECTIONS[i])
-		s.set_clip_stream(i, _timed(src, SECTIONS[i] != &"outro", boss_bpm if SECTIONS[i] == &"boss" else bpm))
+		s.set_clip_stream(i, _clip(SECTIONS[i]))
 	s.initial_clip = 1
 	# 어디서든 → 후렴·후주·1절: 다음 마디 끝에서 겹쳐 넘어간다 (보스 등장·승리·다시 시작).
 	for to in [1, 2, 3]:
@@ -70,6 +76,39 @@ func interactive() -> AudioStreamInteractive:
 		AudioStreamInteractive.TRANSITION_TO_TIME_START, AudioStreamInteractive.FADE_CROSS, fade_beats)
 	_built = s
 	return s
+
+
+## 구간 하나의 클립. 1절·우두머리는 곡 전체 목록이 있으면 그것 (구간 파일 대신).
+func _clip(name: StringName) -> AudioStream:
+	var tempo := boss_bpm if name == &"boss" else bpm
+	var takes: Array[AudioStream] = []
+	for t in (stage_takes if name == &"verse" else boss_takes if name == &"boss" else []):
+		if t:
+			takes.append(t)
+	if takes.is_empty():
+		return _timed(section_stream(name), name != &"outro", tempo)
+	if takes.size() == 1:  # 한 곡: 같은 곡을 두 칸에 넣어 끝 → 처음도 겹쳐 넘긴다
+		takes.append(takes[0])
+	var list := AudioStreamPlaylist.new()
+	list.loop = true
+	list.fade_time = take_fade
+	list.stream_count = takes.size()
+	for i in takes.size():
+		list.set_list_stream(i, _chained(takes[i], tempo))
+	return list
+
+
+## 재생 목록 안의 한 곡: 반복 없이 끝까지. 끝 take_fade초 앞에서 다음 곡이 시작되고 이 곡 꼬리는 take_fade초에 걸쳐 줄어든다.
+## 목록은 박 수(beat_count)로 넘길 때를 재므로, 빠르기는 자로만 쓴다 (곡의 실제 빠르기와 달라도 넘기는 때만 1박 안쪽으로 달라진다).
+func _chained(src: AudioStream, tempo: float) -> AudioStream:
+	var c := src.duplicate() as AudioStream
+	if c is AudioStreamOggVorbis:
+		var o := c as AudioStreamOggVorbis
+		o.bpm = tempo
+		o.bar_beats = bar_beats
+		o.beat_count = maxi(1, int(floor((o.get_length() - take_fade) * tempo / 60.0)))
+		o.loop = false
+	return c
 
 
 ## 박자 정보를 단 사본 (원본 파일 리소스는 건드리지 않는다).

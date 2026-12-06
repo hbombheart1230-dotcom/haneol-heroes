@@ -2,7 +2,7 @@ class_name RunMusic
 extends RefCounted
 ## 판 음악 (Main에서 분리): 무대마다 그 무대의 노래(StageSong) — 만주는 광개토 노래 (사용자 결정).
 ## 영웅은 늘 자기 무대에서 시작하므로 영웅 이야기 음악은 그 영웅 자기 무대의 노래.
-## 평소 = 본편(verse), 보스 = 보스 판(boss, 없으면 후렴), 승리·패배 = 짧은 곡(Main.victory_track/defeat_track) 또는 후주·전주.
+## 평소 = 본편(verse, 곡 전체 목록), 보스 = 우두머리 곡(boss, 곡 전체 목록 또는 구간, 둘 다 없으면 후렴), 승리·패배 = 짧은 곡(Main.victory_track/defeat_track) 또는 후주·전주.
 ## 메뉴(입장·공통 이야기·영웅 고르기) = Main.menu_track.
 
 const SONG_SECTION := {&"stage": &"verse", &"boss": &"chorus", &"victory": &"outro", &"defeat": &"intro"}
@@ -49,7 +49,7 @@ func refresh() -> void:
 
 ## 신호 → 구간. 보스는 보스 판이 있으면 그것, 없으면 후렴.
 static func section_for(kind: StringName, song: StageSong) -> StringName:
-	if kind == &"boss" and song and song.boss:
+	if kind == &"boss" and song and (song.boss or not song.boss_takes.is_empty()):
 		return &"boss"
 	return SONG_SECTION[kind]
 

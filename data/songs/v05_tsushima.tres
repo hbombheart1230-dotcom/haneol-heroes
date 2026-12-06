@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StageSong" format=3]
+
+; 2장 새 곡 (docs/song_prompts_ch2.md, 2026-12-07): 곡 전체를 끝까지 A → B로 이어 틀기. 사용자가 고르기 전까지 첫 판 A.
+; 박자는 박 찾기로 잰 값 (곡 전체 잇기에선 넘길 때를 재는 자로만 쓴다). 전주·후주 구간·노랫소리 끔 반주 없음 (승리·패배는 짧은 곡).
+
+[ext_resource type="Script" path="res://scripts/data/stage_song.gd" id="1_song"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/tsushima_a.ogg" id="full_tsushima_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/tsushima_b.ogg" id="full_tsushima_b"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/tsushima_boss_a.ogg" id="full_tsushima_boss_a"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/tsushima_boss_b.ogg" id="full_tsushima_boss_b"]
+
+[resource]
+script = ExtResource("1_song")
+bpm = 112.3
+bar_beats = 4
+boss_bpm = 123.0
+stage_takes = Array[AudioStream]([ExtResource("full_tsushima_a"), ExtResource("full_tsushima_b")])
+boss_takes = Array[AudioStream]([ExtResource("full_tsushima_boss_a"), ExtResource("full_tsushima_boss_b")])
