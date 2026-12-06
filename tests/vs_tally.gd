@@ -38,6 +38,10 @@ var b_hits := 0
 var b_taken := 0
 var b_start_hp := -1.0
 var b_min_hp := 2.0
+## 구간별 (메인·사용자 12-07 '물결마다 난이도'): 구간 이름(w1~w6·mid = 3물결 중간 셋이 살아 있는 동안·boss) → 시간·받은 피해·맞은 수·
+## 그중 졸병(정예·우두머리 아닌 적)에게 맞은 수·구간 끝 체력 비율. [vs-seg] 줄. 읽기만.
+var seg := {}
+var _hurt_wave := ""
 
 
 static func on_screen(at: Vector2, center: Vector2) -> bool:
@@ -86,6 +90,10 @@ func tick(list: Array, p: Player) -> void:
 	if d and not _was_dash:
 		dashes += 1
 	_was_dash = d
+	if wave != "":
+		var g: Dictionary = _seg(wave)
+		g["t"] = float(g["t"]) + 1.0 / 60.0
+		g["end"] = float(p.health.current) / maxf(float(p.health.max), 1.0)
 	var hp := p.health.current
 	if _hp >= 0 and hp < _hp:
 		taken += _hp - hp
@@ -113,6 +121,13 @@ func _on_hurt(amount: int) -> void:
 		if d < best:
 			best = d
 			who = "%s:%s" % [en.data.id, EnemyAttackData.Kind.find_key(en.attack.data.kind) if en.attack and en.attack.data else "-"]
+	if wave != "":
+		var g: Dictionary = _seg(wave)
+		g["dmg"] = int(g["dmg"]) + amount
+		g["hits"] = int(g["hits"]) + 1
+		var hit_by := who.get_slice(":", 0)
+		var grunt := hit_by != "-" and not _is_big(hit_by)
+		g["grunt"] = int(g["grunt"]) + int(grunt)
 	hits.append([snappedf(now, 0.1), wave, amount, String(_p.hit_log.last) if _p.hit_log else "?", _p.health.current, who])
 	if hits.size() > 400:
 		hits.pop_front()
@@ -169,3 +184,29 @@ func write(r: Dictionary) -> void:
 	r["taken"] = taken
 	r["bog"] = snappedf(bog, 0.1)
 	r["walls"] = walls
+
+
+func _seg(k: String) -> Dictionary:
+	if not seg.has(k):
+		seg[k] = {"t": 0.0, "dmg": 0, "hits": 0, "grunt": 0, "end": 1.0}
+	return seg[k]
+
+
+## 친 적 id가 정예·우두머리인가 (살아 있는 적에서 찾음, 없으면 아님).
+func _is_big(id: String) -> bool:
+	if _p == null:
+		return false
+	for n in _p.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := n as Enemy
+		if en and is_instance_valid(en) and en.data and String(en.data.id) == id:
+			return en.data.is_elite or en.data.is_boss
+	return false
+
+
+## 구간 줄: 구간마다 "이름 t초 dmg 피해 hits 맞음 grunt 졸병 end 끝체력". 죽은 구간은 [vs-game] died·마지막 구간으로.
+func seg_line(kind: String, stage: String, miss: float, s: int) -> String:
+	var parts: Array = []
+	for k in seg:
+		var g: Dictionary = seg[k]
+		parts.append("%s t%.1f dmg%d hits%d grunt%d end%.2f" % [k, float(g["t"]), int(g["dmg"]), int(g["hits"]), int(g["grunt"]), float(g["end"])])
+	return "[vs-seg] %s %s miss %d%% seed %d: %s" % [kind, stage, roundi(miss * 100.0), s, " | ".join(parts)]
