@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpriteSheetSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/sprite_sheet_set.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+frame_size = 160
+directions = 8
+anim_names = PackedStringArray("idle", "run", "attack", "hit")
+texture_paths = PackedStringArray("res://assets/sprites/cc2_mouse/idle.png", "res://assets/sprites/cc2_mouse/run.png", "res://assets/sprites/cc2_mouse/attack.png", "res://assets/sprites/cc2_mouse/hit.png")
+frame_counts = PackedInt32Array(4, 6, 6, 3)
+fps = PackedFloat32Array(6.0, 10.0, 10.0, 12.0)
+loops = Array[bool]([true, true, false, false])
+strike_frames = PackedInt32Array(-1, -1, -1, -1)
+tips = Array[PackedVector2Array]([PackedVector2Array(), PackedVector2Array(), PackedVector2Array(35.6, 44.9, 33.2, 38.3, 39.9, 15.9, 38.9, 36.0, 35.9, 41.4, 35.6, 44.9, 30.7, 69.7, 36.4, 67.7, 33.9, 40.3, 34.8, 60.0, 34.3, 68.8, 30.7, 69.7, -27.6, 61.7, -32.6, 28.9, -18.2, 56.9, -14.3, 59.5, -29.3, 31.1, -27.6, 61.7, -35.2, 26.4, -30.8, 10.2, -50.1, 19.6, -30.9, 33.9, -33.6, 19.5, -35.2, 26.4, -37.6, 12.4, -34.2, -0.0, -55.9, -5.5, -32.9, 19.2, -40.9, 6.9, -37.6, 12.4, -32.4, -13.4, 9.3, -2.5, -29.6, -27.4, -32.2, -3.3, -32.6, -19.5, -32.4, -13.4, 27.6, 17.7, 32.6, 13.4, 18.2, -25.5, 14.3, -33.3, 29.3, 17.2, 27.6, 17.7, 28.3, 35.0, 29.9, 28.7, 40.6, -3.6, 28.3, 22.9, 26.7, 32.8, 28.3, 35.0), PackedVector2Array()])

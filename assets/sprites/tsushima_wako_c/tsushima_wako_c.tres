@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpriteSheetSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/sprite_sheet_set.gd" id="1_set"]
+
+[resource]
+script = ExtResource("1_set")
+frame_size = 160
+directions = 8
+anim_names = PackedStringArray("idle", "run", "attack", "hit", "down", "fly", "death")
+texture_paths = PackedStringArray("res://assets/sprites/tsushima_wako_c/idle.png", "res://assets/sprites/tsushima_wako_c/run.png", "res://assets/sprites/tsushima_wako_c/attack.png", "res://assets/sprites/tsushima_wako_c/hit.png", "res://assets/sprites/tsushima_wako_c/down.png", "res://assets/sprites/tsushima_wako_c/fly.png", "res://assets/sprites/tsushima_wako_c/death.png")
+frame_counts = PackedInt32Array(4, 8, 6, 3, 8, 6, 6)
+fps = PackedFloat32Array(6.0, 8.0, 10.0, 12.0, 10.0, 12.0, 10.0)
+loops = Array[bool]([true, true, false, false, false, false, false])
+strike_frames = PackedInt32Array(-1, -1, 3, -1, -1, -1, -1)
+tips = Array[PackedVector2Array]([PackedVector2Array(), PackedVector2Array(), PackedVector2Array(26.9, -26.0, 12.7, -54.6, 30.0, -51.4, -6.6, -49.3, 13.0, -25.3, 29.1, -10.0, 17.3, -19.6, 39.9, -41.2, 47.8, -31.8, 22.9, -44.6, 20.8, -18.5, 26.8, 3.9, 15.3, -8.9, 41.4, -16.7, 34.8, -7.4, 35.9, -26.8, 22.4, -6.9, 7.7, 73.7, -52.5, 26.6, 17.8, -6.2, -46.7, 25.6, -44.6, 27.9, -24.4, 20.9, -17.6, 11.3, -45.9, -8.0, -42.7, -5.8, -34.0, -10.4, -22.4, -7.1, -15.0, 1.1, -27.1, -1.0, -19.8, -16.0, -44.2, -21.8, -62.4, -38.6, -25.5, -13.3, -20.8, -5.7, -25.9, -14.4, -15.3, -28.2, -41.4, -39.8, -34.8, -48.4, -35.9, -32.6, -22.4, -16.3, -7.7, -37.7, 7.7, -34.3, -20.4, -52.7, -4.1, -57.5, -29.5, -40.7, 6.3, -34.5, 26.3, -27.4), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()])
