@@ -20,6 +20,9 @@ var _stage := "hansan_1592"
 var _limit := 600.0
 var _spawned := 0
 var _game_seed := 0
+## 난이도 목록을 붙잡아 둔다: 붙잡는 곳이 없으면 첫 판에서 캐시가 풀려 다시 읽은 목록은 all_open이 꺼진 채라
+## 어려움·지옥 묶음의 첫 판이 보통으로 돌았다 (스킬 세션 [top4] 12-07, 묶음마다 첫 판 SkillGrowthData.mode 0).
+var _difficulties: DifficultyList = null
 ## 잘하는 봇 (probe 가지의 tests/sim_skilled.gd, 없으면 null): 반격 열리면 반격 — 시뮬 루프와 같게.
 var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exists("res://tests/sim_skilled.gd") else null
 
@@ -162,7 +165,8 @@ func _settings(hero_path: String) -> void:
 	GameSettings.stage_id = StringName(_stage)
 	GameSettings.stage_picked = true
 	GameSettings.difficulty_id = StringName(plan().get("difficulty", "normal"))  # 어려움·지옥은 아래 all_open으로 연다
-	DifficultyList.get_default().all_open = true  # 시험 판만: 깬 전장 없이도 고른 난이도 (게임 값 파일은 안 바꿈)
+	_difficulties = DifficultyList.get_default()
+	_difficulties.all_open = true  # 시험 판만: 깬 전장 없이도 고른 난이도 (게임 값 파일은 안 바꿈)
 	GameSettings.want_stage_list = false
 	GameSettings.story_enabled = false
 	GameSettings.tutorial_enabled = false
@@ -209,6 +213,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		push_error("[vs-stage] asked %s ran %s" % [st.id, ran])
 		r["result"] = "WRONGSTAGE"
 		return r
+	print("[vs-mode] seed %d level %d growth_mode %d" % [s, BossDraw.level_of(m), SkillGrowthData.mode])  # 고른 난이도가 실제로 들었나
 	if bool(plan().get("portrait", false)):
 		root.size = Vector2i(720, 1280)  # 장면을 연 뒤에 (처음 _initialize에서 건 것은 headless 창이 정사각으로 되돌렸다 — 46833625400)
 		await _ticks(2)
