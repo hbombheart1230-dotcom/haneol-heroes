@@ -6,6 +6,8 @@ extends Node2D
 ## 이 노드(생성기 맨 앞 자식, 적 아래)는 그림자·갈라짐, 자식 _top(z 위)은 추·사슬.
 
 const META := &"slam_weight"
+## 추 몸을 칠하는 가로 붓 획 줄 수 (draw_weight).
+const WEIGHT_ROWS := 8
 
 var enemy: Enemy
 var attack_data: EnemyAttackData
@@ -182,26 +184,34 @@ func _draw_top() -> void:
 ## 비친 빛을 긋고, 먹 번짐으로 쇠 얼룩, 위 고리 + 사슬. 매끈한 도형으로 읽히지 않게 (그림 검사 47009611719).
 static func draw_weight(c: CanvasItem, base: Vector2, s: float, sq: float, fade: float, d: SlamWeightData, seed: float) -> void:
 	var hgt := s * 1.05 * sq
-	var pts := PackedVector2Array()
-	var n := 12
-	for i in n:  # 종 모양 윤곽: 밑은 넓고 위는 좁게 (가장자리 붓 떨림)
-		var t := float(i) / (n - 1)
-		pts.append(base + Vector2(_half(s, t) * (1.0 + 0.06 * sin(seed + i * 1.7)), -hgt * t))
-	for i in n:
-		var t := 1.0 - float(i) / (n - 1)
-		pts.append(base + Vector2(-_half(s, t) * (1.0 + 0.06 * sin(seed * 1.3 + i * 2.3)), -hgt * t))
-	if d.halo.a > 0.0:  # 밝은 종이 테: 몸보다 halo_px 큰 같은 윤곽 (어두운 바닥에서 윤곽이 읽히게)
-		var mid := base + Vector2(0, -hgt * 0.45)
-		var ring := PackedVector2Array()
-		for q in pts:
-			ring.append(q + (q - mid).normalized() * d.halo_px)
-		c.draw_colored_polygon(ring, Color(d.halo, d.halo.a * fade))
-	c.draw_colored_polygon(pts, Color(d.iron, d.iron.a * fade))
+	# 몸: 종 모양을 가로 붓 획 줄로 칠한다 (아래 줄일수록 넓게, 줄마다 방향을 바꿈) — 채운 다각형이 '검은 사다리꼴'로 보여 (그림 검사 12-07).
+	# 밝은 종이 테도 같은 줄을 halo_px만큼 넓고 굵게 먼저 (어두운 바닥에서 윤곽이 읽히게).
+	var rows := WEIGHT_ROWS
+	var rh := hgt / rows
+	for pass_i in (2 if d.halo.a > 0.0 else 1):
+		var halo := pass_i == 0 and d.halo.a > 0.0
+		var col := Color(d.halo, d.halo.a * fade) if halo else Color(d.iron, d.iron.a * fade)
+		var grow := d.halo_px if halo else 0.0
+		for i in rows:
+			var t := (i + 0.6) / (rows + 0.2)  # 맨 위 줄이 둥근 꼭대기에 닿게
+			var hw := _half(s, t) * (1.0 + 0.1 * sin(seed + i * 1.7)) + grow  # 줄 끝이 들쭉날쭉 = 붓으로 칠한 윤곽
+			var y := -hgt * t
+			var a := base + Vector2(-hw, y)
+			var b := base + Vector2(hw, y)
+			if i % 2 == 1:
+				var tmp := a
+				a = b
+				b = tmp
+			InkPaint.along(c, InkPaint.STROKE, a, b, rh * 1.9 + grow * 2.0, col, 0.04)
 	InkPaint.stamp(c, InkPaint.WASH, base + Vector2(s * 0.15, -hgt * 0.3), 0.4, Vector2(s * 1.5, hgt * 0.8), Color(d.iron_dark, 0.55 * fade))  # 쇠 얼룩
 	var ink := Color(d.iron_dark, fade)
 	var w0 := s * d.outline
-	InkPaint.along(c, InkPaint.STROKE, base + Vector2(-_half(s, 0.0), 0), base + Vector2(-_half(s, 1.0), -hgt), w0, ink, 0.06)  # 왼 윤곽
-	InkPaint.along(c, InkPaint.STROKE, base + Vector2(_half(s, 1.0), -hgt), base + Vector2(_half(s, 0.0), 0), w0, ink, 0.06)  # 오른 윤곽
+	for side in [-1.0, 1.0]:  # 윤곽: 불룩한 옆선을 두 획으로 (곧은 한 획이면 사다리꼴로 읽힌다)
+		var lo := base + Vector2(side * _half(s, 0.02), 0)
+		var mid := base + Vector2(side * _half(s, 0.55), -hgt * 0.55)
+		var hi := base + Vector2(side * _half(s, 0.97), -hgt * 0.97)
+		InkPaint.along(c, InkPaint.STROKE, lo, mid, w0, ink, 0.08)
+		InkPaint.along(c, InkPaint.STROKE, hi, mid, w0 * 0.8, ink, 0.08)
 	InkPaint.along(c, InkPaint.STROKE, base + Vector2(-_half(s, 0.0) * 1.05, -s * 0.04), base + Vector2(_half(s, 0.0) * 1.05, -s * 0.04), s * 0.34, ink, 0.04)  # 무거운 밑동
 	InkPaint.along(c, InkPaint.STROKE, base + Vector2(_half(s, 0.42), -hgt * 0.42), base + Vector2(-_half(s, 0.42), -hgt * 0.42), s * 0.16, Color(d.iron_dark, 0.85 * fade))  # 쇠 띠
 	InkPaint.along(c, InkPaint.STROKE, base + Vector2(-s * 0.5, -hgt * 0.18), base + Vector2(-s * 0.26, -hgt * 0.86), s * 0.15, Color(d.iron_light, d.iron_light.a * fade))  # 비친 빛
@@ -216,6 +226,6 @@ static func draw_weight(c: CanvasItem, base: Vector2, s: float, sq: float, fade:
 		InkPaint.along(c, InkPaint.STROKE, at + Vector2(0, step * 0.5), at + Vector2(0, -step * 0.5), lw, a)
 
 
-## 종 모양 반폭 (t = 0 밑동 → 1 꼭대기).
+## 종 모양 반폭 (t = 0 밑동 → 1 꼭대기): 옆이 불룩하고 위가 둥글게 좁아진다 (밑동 0.95s 그대로, 꼭대기는 고리 쪽으로 둥글게).
 static func _half(s: float, t: float) -> float:
-	return lerpf(s * 0.95, s * 0.42, pow(t, 0.8))
+	return s * 0.95 * sqrt(maxf(1.0 - 0.98 * pow(t, 2.2), 0.0))

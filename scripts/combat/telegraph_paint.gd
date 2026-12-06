@@ -282,6 +282,8 @@ static func _thin(pts: PackedVector2Array, s: TelegraphStyleData, seed: float) -
 
 ## 속심 붓 획 굵기 = core_width × 이 값 (붓 그림은 가장자리가 옅어 예전 선과 같은 굵기로 보이려면 더 넓게).
 const CORE_BRUSH_K := 2.0
+## 속심 마른 붓: 가장 옅은 곳의 진하기 몫 (1이면 예전처럼 고르다).
+const CORE_DRY_MIN := 0.3
 
 
 ## 붓 굵기 출렁임의 가장 큰 반폭 비율 (_ribbon: (1 − j/2 + j) / 2, brush_jitter 1 기준 0.75).
@@ -334,8 +336,11 @@ static func _ribbon(bp: PackedVector2Array, bc: PackedColorArray, bu: PackedVect
 		var mid := pts[i] + nrm * shift  # shift: 띠 가운데를 점에서 수직으로 민 거리 (+ = nrm 쪽)
 		bp.append(mid + nrm * th)
 		bp.append(mid - nrm * th)
-		bc.append(col)
-		bc.append(col)
+		var cc := col
+		if core:  # 마른 붓: 끊김 없이 이어지되 진하기가 들쭉날쭉 (고른 가는 선이 '매끈한 흰 타원'으로 보여, 그림 검사 12-07)
+			cc.a *= clampf(lerpf(CORE_DRY_MIN, 1.0, _wave(i, seed + 11.0, 0.47) * _wave(i, seed + 3.0, 0.19) * 2.4), CORE_DRY_MIN, 1.0)  # 설정 진하기를 넘지 않음
+		bc.append(cc)
+		bc.append(cc)
 		var u := 0.3 + 0.3 * _wave(i, seed, 0.21) if core else t  # 속심: 그림 가운데 진한 결만 오가게 (끝 열은 거의 비어 이음매에서 사라짐, 검토)
 		bu.append(Vector2(u, 0.0))
 		bu.append(Vector2(u, 1.0))
