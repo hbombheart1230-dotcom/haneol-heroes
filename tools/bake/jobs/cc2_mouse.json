@@ -43,13 +43,13 @@
   ],
   "recolor": {
     "stops": [
-      "#1c1622",
-      "#5a4a6a",
-      "#a493b0",
-      "#e8deee"
+      "#18121e",
+      "#4a3a58",
+      "#86749a",
+      "#c8bcd2"
     ],
-    "mix": 0.9,
-    "gain": 1.4,
+    "mix": 0.8,
+    "gain": 0.95,
     "contrast": 1.15,
     "roughness": 0.6,
     "specular": 0.3

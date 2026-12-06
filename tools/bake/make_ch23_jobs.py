@@ -82,9 +82,22 @@ def _trash(model):
     return [idle(), run(), dict(MJ.THRUST), hit()] + own(model)[:1] + [fly(model)] + own(model)[1:]
 
 
+# 굽고 눈으로 본 뒤 고친 값 (12-07): 큰 동물·벌레가 칸을 넘쳐 카메라를 넓힘, 묵포도는 흑백이라 먹색으로 다시 칠함.
+FIX = {
+    "mukpodo_squirrel": {"ortho_size": 4.2},
+    "cc2_hopper_a": {"ortho_size": 3.8},
+    "cc2_wasp": {"ortho_size": 4.0},
+    "cc2_stalker": {"ortho_size": 3.0},
+    "mk_frog": {"recolor": {"stops": ["#0c0c0c", "#3a3a3a", "#7a7a7a", "#d8d4cc"], "mix": 1.0, "gain": 1.2,
+                            "contrast": 1.2, "roughness": 0.7, "specular": 0.2}},
+}
+
+
 if __name__ == "__main__":
     # MJ.main은 job["model"] = M + 시트 이름 + "/web.glb" — 시트 이름 ≠ 모델 폴더(murongxi)는 extra로 덮어 쓴다.
     models = {n: m for n, (m, _l, _a) in jobs().items()}
     extra = {n: {"model": M + m + "/web.glb"} for n, m in models.items() if n != m}
+    for n, f in FIX.items():
+        extra.setdefault(n, {}).update(f)
     table = {n: (like, anims) for n, (_m, like, anims) in jobs().items()}
     MJ.main(table=table, rigid={}, tighten=(), extra=extra)

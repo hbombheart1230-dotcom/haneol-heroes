@@ -1,7 +1,7 @@
 {
   "name": "mukpodo_squirrel",
   "model": "res://assets/models/meshy/mukpodo_squirrel/web.glb",
-  "ortho_size": 2.6,
+  "ortho_size": 4.2,
   "frame": 224,
   "style": "ink",
   "ink": {

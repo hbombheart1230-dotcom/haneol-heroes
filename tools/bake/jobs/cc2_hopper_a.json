@@ -1,7 +1,7 @@
 {
   "name": "cc2_hopper_a",
   "model": "res://assets/models/meshy/cc2_hopper_a/web.glb",
-  "ortho_size": 2.2,
+  "ortho_size": 3.8,
   "frame": 160,
   "style": "ink",
   "ink": {

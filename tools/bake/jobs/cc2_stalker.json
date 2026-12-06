@@ -1,7 +1,7 @@
 {
   "name": "cc2_stalker",
   "model": "res://assets/models/meshy/cc2_stalker/web.glb",
-  "ortho_size": 2.2,
+  "ortho_size": 3.0,
   "frame": 160,
   "style": "ink",
   "ink": {

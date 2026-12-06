@@ -1,7 +1,7 @@
 {
   "name": "cc2_wasp",
   "model": "res://assets/models/meshy/cc2_wasp/web.glb",
-  "ortho_size": 2.2,
+  "ortho_size": 4.0,
   "frame": 160,
   "style": "ink",
   "ink": {
