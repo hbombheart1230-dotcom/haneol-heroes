@@ -50,10 +50,10 @@ extends SkillDef
 @export var twinkle_sfx: StringName = &"mat_glyph"
 @export_group("남는 별자리 (사용자 2026-12-07 '성좌진 더 시간 늘려줘, 비루해')")
 ## 별이 다 박힌 뒤 별자리가 더 남는 시간(초), 모으기 마디(0 조금·1 반·2 거의·3 다)마다 (비면 0 = 예전처럼 바로 끝).
-## 그동안 hold_pulse초마다 선에 닿은 적에게 한 타 (damage × hold_damage_k = 별빛 한 타 몫), 끝나면 hold_fade초 여운 (ConstellationHold).
+## 그동안 hold_pulse초마다 선에 닿은 적에게 한 타 (damage × hold_hit_ratio = 별빛 한 타 몫), 끝나면 hold_fade초 여운 (ConstellationHold).
 @export var hold_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export var hold_pulse: float = 0.3
-@export var hold_damage_k: float = 0.5
+@export var hold_hit_ratio: float = 0.5
 @export var hold_fade: float = 0.4
 ## 남는 동안 선·별을 처음보다 또렷하게: 별빛 선 굵기 배, 맞는 폭 띠 진하기 배, 별 고리 반경(px).
 @export var hold_core_k: float = 1.0

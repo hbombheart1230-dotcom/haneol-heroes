@@ -1,7 +1,7 @@
 class_name ConstellationHold
 extends RefCounted
 ## 세종 성좌진: 별이 다 박힌 뒤 별자리가 더 남아 싸운다 (사용자 2026-12-07 "성좌진 더 시간 늘려줘, 비루해").
-## hold초 동안 hold_pulse초마다 별빛이 다시 흐르며 선에 닿은 적을 한 타씩 (한 타 = damage × hold_damage_k, 별빛 한 타 몫),
+## hold초 동안 hold_pulse초마다 별빛이 다시 흐르며 선에 닿은 적을 한 타씩 (한 타 = damage × hold_hit_ratio, 별빛 한 타 몫),
 ## 선·별은 끝까지 또렷하게 다시 그리고, 끝나면 hold_fade초 동안 옅어지는 여운. 수치는 ConstellationSkill "남는 별자리".
 ## 물리 틱 (StarChainRun.tick), 피해는 영웅 공격 (ctx.hit, 멈춤 없음 — 큰 멈춤은 별자리 처음 한 번).
 
@@ -53,7 +53,7 @@ func tick(delta: float) -> int:
 ## 별빛 한 번: 선마다 닿은 적에게 한 타 (한 번에 적마다 한 번), 선·별 다시 그림, 별빛 소리.
 func _pulse() -> int:
 	pulses += 1
-	var dmg := maxi(roundi(skill.damage * skill.hold_damage_k), 1)
+	var dmg := maxi(roundi(skill.damage * skill.hold_hit_ratio), 1)
 	var seen := {}
 	var hits := 0
 	for i in range(1, pts.size()):

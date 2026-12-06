@@ -66,7 +66,7 @@ func test_hold_is_data_and_grows_with_charge() -> void:
 		assert_float(sk.hold_by_stage[i]).is_greater(sk.hold_by_stage[i - 1])
 	assert_float(sk.hold_for(1.0)).is_equal_approx(sk.hold_by_stage[3], 0.001)
 	assert_float(sk.hold_for(0.0)).is_equal_approx(sk.hold_by_stage[0], 0.001)
-	assert_float(sk.hold_damage_k * sk.damage).is_equal_approx(float(sk.damage) / sk.twinkle_hits, 0.6)  # 한 타 = 별빛 한 타 몫
+	assert_float(sk.hold_hit_ratio * sk.damage).is_equal_approx(float(sk.damage) / sk.twinkle_hits, 0.6)  # 한 타 = 별빛 한 타 몫
 
 
 ## 별이 다 박히고 유성이 끝난 뒤 모은 만큼(hold_for) 더 남는다 (화면에 남는 시간은 보고서: 다 모음 약 0.9 → 1.7초).
@@ -97,7 +97,7 @@ func test_pulses_hit_line_enemies_once_each() -> void:
 	_run_out(r2[0])
 	var e2: Enemy = (r2[1] as Array)[0]
 	var lost_without := e2.health.max - e2.health.current
-	assert_int(lost_with - lost_without).is_equal(run.hold.pulses * roundi(sk.damage * sk.hold_damage_k))
+	assert_int(lost_with - lost_without).is_equal(run.hold.pulses * roundi(sk.damage * sk.hold_hit_ratio))
 	assert_int(off.health.max - off.health.current).is_equal(0)
 	await get_tree().process_frame
 
@@ -148,3 +148,10 @@ func test_announce_once_when_hold_starts() -> void:
 	assert_int(calls[0]).is_equal(1)
 	assert_bool(early[0]).is_true()
 	await get_tree().process_frame
+
+
+## 피해 배율(TapCombo.scaled_def)은 damage에만 한 번: 남는 별자리 한 타 비율 칸은 그대로 (검토 — 이름에 damage가 들어 두 번 곱해지던 것).
+func test_hold_ratio_not_scaled_twice() -> void:
+	var base := (load(HERO) as HeroData).kit.charge as ConstellationSkill
+	var s := TapCombo.scaled_def(base, 2.0) as ConstellationSkill
+	assert_float(s.hold_hit_ratio).is_equal_approx(base.hold_hit_ratio, 0.0001)
