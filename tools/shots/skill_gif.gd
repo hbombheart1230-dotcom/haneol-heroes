@@ -3,6 +3,7 @@ extends SceneTree
 ## 장면은 growth_shot과 같다 (실제 main, 영웅 둘레 잡몹 8, 무적). 효과 겹 비교: HH_VFX_LAYERED=1 = 그림 셰이더 겹 켬 (시험),
 ## HH_GIF_WIDE=1 = 화면 넓게 자름. HH_GIF_NO_CAST=1 = 기술 없이 평타만 (칸 인자는 그대로 둠). HH_GIF_SPREAD=1 = 적을 앞쪽에 흩어 멈춰 세움. HH_GIF_FACE_DOWN=1 = 영웅이 아래를 봄 (내닫기 뒤 기술 길이 위쪽 적에게). HH_GRUNT_INK=1|2 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
 ## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
+## HH_LOOK_TIER=0~4 = 기술 모습 성장 단계 덮어쓰기 (LookTier.force). HH_LOOK_AB=0-4 = 같은 판에서 단계만 바꿔 차례로 (<폴더>/t0·t4).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
 
@@ -80,6 +81,9 @@ func _run() -> void:
 		var rp := load("res://data/vfx/ramp/%s.tres" % hero) as VfxRamp
 		for path in YI_ART:
 			(load(path) as SkillVfxData).ramp = rp
+	var lt := OS.get_environment("HH_LOOK_TIER")
+	if lt != "" and player.hero.look_growth:  # 기술 모습 성장 단계 덮어쓰기 0~4 (LookTier, 0단계·4단계 나란히 숏폼·비용 비교)
+		LookTier.force(player.hero.look_growth.ramp.row, int(lt), player.hero.look_growth)
 	if OS.get_environment("HH_VFX_LAYERED") == "1" and Feedback.instance and Feedback.instance.decals:
 		(Feedback.instance.decals.material as ShaderMaterial).set_shader_parameter("layered", true)
 	spawner.active = false  # 판마다 같은 장면: 물결이 세운 적을 치우고 난수를 고정한 뒤 둘레에 8마리
@@ -98,7 +102,42 @@ func _run() -> void:
 	caster.aim.dir = Vector2.UP
 	if OS.get_environment("HH_GIF_FACE_DOWN") == "1":  # 내닫기 뒤 기술의 길(영웅 뒤쪽)이 앞에 흩어 세운 적 쪽으로 (발묵 영상)
 		player.facing = Vector2.DOWN
+	var ab := OS.get_environment("HH_LOOK_AB").replace("-", ",")  # 예: 0-4 (클라우드 입력은 쉼표로 변수를 나눠 - 로) — 같은 판에서 단계만 바꿔 차례로 (진짜 0→4 비교: <폴더>/t0, <폴더>/t4)
+	if ab != "" and player.hero.look_growth:
+		for tier_s in ab.split(","):  # 단계마다 같은 장면에서 (첫 판도 되돌린 뒤라 둘이 똑같이 시작)
+			LookTier.force(player.hero.look_growth.ramp.row, int(tier_s), player.hero.look_growth)
+			await _reset_scene(slot)
+			var sub := "%s/t%s" % [out, tier_s]
+			DirAccess.make_dir_recursive_absolute(sub)
+			await _shoot(slot, sub, seconds, scale)
+		quit()
+		return
 	caster.reset_cooldown(slot)
+	await _shoot(slot, out, seconds, scale)
+	quit()
+
+
+## 같은 장면으로 되돌린다 (A/B): 효과가 걷힐 때까지 기다리고, 적을 치우고 같은 씨앗으로 다시 둘레에 세운다.
+func _reset_scene(slot: SkillCaster.Slot) -> void:
+	Engine.time_scale = 1.0
+	for i in 120:
+		await process_frame
+	for c in spawner.get_children():
+		if c is Enemy:
+			c.free()
+	seed(7)
+	VfxRng.seed_for_test(7)
+	_ring(8)
+	for i in 30:
+		await physics_frame
+	player.facing = Vector2.UP
+	caster.aim.active = true
+	caster.aim.dir = Vector2.UP
+	caster.reset_cooldown(slot)
+
+
+## 기술 하나를 쓰고 seconds 동안 칸마다 찍는다 (out/f_000.png… + times.txt).
+func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -> void:
 	Engine.time_scale = scale
 	if OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
 		caster.cast(slot, 1.0)
@@ -125,7 +164,6 @@ func _run() -> void:
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
-	quit()
 
 
 ## 영웅 둘레 n마리 (살아 있는 적이 n보다 적으면 채운다, 체력 넉넉히).

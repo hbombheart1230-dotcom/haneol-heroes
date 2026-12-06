@@ -87,6 +87,8 @@ func strip_for(d: SkillVfxData, a: Vector2, b: Vector2, level: int = 0, width: f
 		if d.has_ink_shadow():  # 띠 밑 먹 그림자 (같은 모양)
 			var w := (width if width > 0.0 else d.strip_width * d.size_mult(level)) * d.ink_shadow_size
 			ink_shadow.add_strip(d.strip_at(0.0), a, b, w, d.ink_shadow, d.strip_time)
+		LookDecor.strip(ink_shadow, d, a, b, width if width > 0.0 else d.strip_width * d.size_mult(level), d.strip_time)  # 기술 모습 성장
+		LookDecor.signature(pieces, d, (a + b) * 0.5, a.distance_to(b) * 0.5)  # 4단계 표지 (띠 가운데 둘레)
 
 
 ## 그림 터뜨리기. level = 기술 강화 단계 (클수록 크고 밝고 겹이 많다).
@@ -108,6 +110,8 @@ func burst(d: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level: in
 	if d.has_ink_shadow():  # 그림 밑 먹 그림자 (같은 모양, 조금 크게; 조각 그림이면 다 모인 모양 한 장)
 		ink_shadow.add(d.decal_at(0.0), pos, base_rot, size * d.ink_shadow_size, d.ink_shadow,
 			d.decal_time * float(pl["time"]), float(pl["grow"]))
+	LookDecor.burst(ink_shadow, d, pos, base_rot, size, dir, d.decal_time * float(pl["time"]), float(pl["grow"]))  # 기술 모습 성장
+	LookDecor.signature(pieces, d, pos, size)  # 기술 모습 성장 4단계 표지
 	if d.piece_count > 0:  # 조각으로 펼침 (한 장 통째 대신)
 		if band_radius > 0.0 and size > 0.0:
 			pl["band_k"] = d.fitted_size(band_radius) / size

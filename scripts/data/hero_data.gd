@@ -31,6 +31,8 @@ extends Resource
 ## 스프라이트 표시 배율과 발 위치 보정(px).
 @export var sprite_scale: float = 0.75
 @export var sprite_offset: Vector2 = Vector2(0, -30)
+## 기술 모습 성장 (첫 깸마다 한 단계, 결만: 색 띠·먹 꼬리·붓 번짐·소리 겹, LookTier). 비면 없음.
+@export var look_growth: HeroLookGrowth
 ## 늘 켜진 얇은 몸 테두리 (EvadeRim이 회피 금테가 꺼져 있을 때 그린다): 붉은 옷 영웅이 붉은 적 예고와 섞이지 않게
 ## (사용자 2026-12-05 세종 '가'). 알파 0이면 없음. 굵기(px)는 방향마다 jitter만큼 들쭉날쭉 (마른 붓 결, 0 = 고른 테).
 @export var idle_rim_color: Color = Color(1.0, 0.82, 0.35, 0.0)

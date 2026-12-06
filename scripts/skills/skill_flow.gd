@@ -76,6 +76,7 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 	if d.vfx_cast:
 		Feedback.vfx_burst(d.vfx_cast, d.cast_point(ctx), player.facing, d.vfx_level)  # 세종 정음진은 겨눈 적 자리
 	SkillStageFx.on_cast(c.get_tree() if c.is_inside_tree() else null, d, player.hero)  # 컷인 + 소리 층
+	LookTier.cast_layer(player.hero)  # 기술 모습 성장 4단계: 소리 겹
 	var echo := SynergyState.on_cast(ctx, charge)  # 강화 패 짝: 이어 치기·여진 (발동 직전 상태를 본다)
 	if echo:
 		c.runs.add(slot, echo)

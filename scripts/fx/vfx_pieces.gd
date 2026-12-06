@@ -18,6 +18,9 @@ var _last_size: Dictionary = {}
 var _hands: Array[Dictionary] = []
 ## 눈금·번쩍임 빛 {pos, size, color, t, life, star}
 var _glints: Array[Dictionary] = []
+## 4단계 표지 빛 (LookDecor.signature) — 눈금 빛과 상한을 따로 (세종 별 여러 번이 해시계 눈금을 밀어내지 않게)
+var _sigs: Array[Dictionary] = []
+const SIG_CAP := 36
 ## 베인 자국 {pos, rot, size, color, t, life}
 var _marks: Array[Dictionary] = []
 ## 모이는 기운 {from, to, size, color, t, life}
@@ -27,6 +30,8 @@ var _glow: Node2D
 var _ink: Node2D
 ## 조각 묶음 그리기와 그 버퍼 (VfxPiecesDraw, 한 번 만들어 채워 쓴다).
 var _drawer: VfxPiecesDraw
+## 기술 모습 성장 조각 꾸밈 (LookDecor.piece: 먹 번짐·꼬리·금선): 조각 뒤, 셰이더 없는 단색. 꾸밈이 없으면 비어 있다.
+var decor: Node2D
 
 
 func _init(p_stage: SkillStageFeel = null) -> void:
@@ -42,6 +47,9 @@ func _init(p_stage: SkillStageFeel = null) -> void:
 	_ink = Node2D.new()
 	_ink.draw.connect(_draw_ink)
 	add_child(_ink)
+	decor = Node2D.new()
+	decor.show_behind_parent = true
+	add_child(decor)
 
 
 func set_ink_material(m: Material) -> void:
@@ -62,6 +70,10 @@ func hand_count() -> int:
 
 func glint_count() -> int:
 	return _glints.size()
+
+
+func sig_count() -> int:
+	return _sigs.size()
 
 
 func mark_count() -> int:
@@ -113,9 +125,15 @@ func tick_glint(d: SkillVfxData, center: Vector2, start: float, i: int, level: i
 	glint(center + Vector2.from_angle(a) * r, d.tick_size * d.size_mult(level), d.tick_color, true)
 
 
-func glint(pos: Vector2, size: float, color: Color, star: bool = false) -> void:
-	_glints.append({"pos": pos, "size": size, "color": color, "t": 0.0, "life": stage.tick_time, "star": star})
-	_cap(_glints, stage.max_ticks)
+## life > 0이면 그 초 동안 (기술 모습 성장 4단계 표지, LookDecor.signature), 아니면 눈금 번쩍 시간.
+func glint(pos: Vector2, size: float, color: Color, star: bool = false, life: float = -1.0) -> void:
+	var g := {"pos": pos, "size": size, "color": color, "t": 0.0, "life": life if life > 0.0 else stage.tick_time, "star": star}
+	if life > 0.0:
+		_sigs.append(g)
+		_cap(_sigs, SIG_CAP)
+	else:
+		_glints.append(g)
+		_cap(_glints, stage.max_ticks)
 
 
 ## 맞은 자리 베인 자국 (맞은 방향에 가로로).
@@ -152,6 +170,7 @@ func step(delta: float) -> void:
 	_age(_sets, delta)
 	_age(_hands, delta)
 	_age(_glints, delta)
+	_age(_sigs, delta)
 	_age(_marks, delta)
 	_age(_gather, delta)
 
@@ -175,6 +194,7 @@ static func piece_progress(t: float, i: int, n: int, sweep: float, settle: float
 
 
 func _draw() -> void:
+	RenderingServer.canvas_item_clear(decor.get_canvas_item())  # 조각 꾸밈은 조각과 같은 틀에 다시 채운다
 	for st in _sets:
 		_drawer.draw_set(self, st)  # 조각·띠·두루마리 (VfxPiecesDraw)
 
@@ -238,7 +258,7 @@ func _draw_glow() -> void:
 		var s := float(st["size"]) * lerpf(float(st["glow_k"]), float(st["flash_k"]), f)
 		_glow.draw_texture_rect(dot, Rect2(st["pos"] - Vector2.ONE * s * 0.5, Vector2.ONE * s), false,
 			Color(d.glow_color, minf(a, 1.0)))
-	for g in _glints:
+	for g in _glints + _sigs:
 		var k := float(g["t"]) / float(g["life"])
 		var s := float(g["size"]) * (0.6 + 0.6 * sin(minf(k * 2.0, 1.0) * PI * 0.5))
 		var c: Color = g["color"]

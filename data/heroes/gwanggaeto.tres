@@ -40,6 +40,7 @@
 [ext_resource type="Resource" path="res://data/ui/select_auras/gwanggaeto.tres" id="select_aura"]
 [ext_resource type="Script" path="res://scripts/data/hard_hit_data.gd" id="hh_script"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_hard_hit.tres" id="vs_hard_hit"]
+[ext_resource type="Resource" path="res://data/heroes/look/gwanggaeto.tres" id="look_growth"]
 [sub_resource type="Resource" id="HardHit_gw"]
 script = ExtResource("hh_script")
 stop = 0.04
@@ -249,6 +250,7 @@ body_color = Color(0.55, 0.25, 0.15, 1)
 sprite_sheet = ExtResource("8_sheet")
 sprite_scale = 1.06
 sprite_offset = Vector2(0, -67)
+look_growth = ExtResource("look_growth")
 max_hp = 110
 swing_guard = ExtResource("swing_guard")
 move_speed = 342.0

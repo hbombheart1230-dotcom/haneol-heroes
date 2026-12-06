@@ -19,25 +19,42 @@ func count() -> int:
 
 
 ## 그림 하나의 그림자: 그림과 같이 커지며 옅어진다.
-func add(tex: Texture2D, pos: Vector2, rot: float, size: float, color: Color, life: float, grow: float = 1.0) -> void:
+## fade_in > 0이면 그 초 동안 옅게 시작 (그림이 나타나는 시간에 맞춤, 기술 모습 성장 꾸밈 LookDecor).
+func add(tex: Texture2D, pos: Vector2, rot: float, size: float, color: Color, life: float, grow: float = 1.0,
+		fade_in: float = 0.0, decor: bool = false) -> void:
 	if tex == null or color.a <= 0.0:
 		return
 	_items.append({"tex": tex, "pos": pos, "rot": rot, "size": size, "grow": grow, "color": color, "t": 0.0,
-		"life": maxf(life, 0.01), "strip": false})
+		"life": maxf(life, 0.01), "strip": false, "in": fade_in, "decor": decor})
 	_trim()
 
 
 ## 띠 하나의 그림자 a→b (폭 w).
-func add_strip(tex: Texture2D, a: Vector2, b: Vector2, w: float, color: Color, life: float) -> void:
+func add_strip(tex: Texture2D, a: Vector2, b: Vector2, w: float, color: Color, life: float, decor: bool = false) -> void:
 	if tex == null or color.a <= 0.0 or a.distance_squared_to(b) < 1.0:
 		return
-	_items.append({"tex": tex, "a": a, "b": b, "w": w, "color": color, "t": 0.0, "life": maxf(life, 0.01), "strip": true})
+	_items.append({"tex": tex, "a": a, "b": b, "w": w, "color": color, "t": 0.0, "life": maxf(life, 0.01), "strip": true,
+		"decor": decor})
 	_trim()
 
 
+## 상한: 먹 그림자는 max_ground, 기술 모습 성장 꾸밈(decor)은 따로 그 DECOR_K배 — 꾸밈이 본 그림자를 밀어내지 않게.
+const DECOR_K := 3
+
+
 func _trim() -> void:
-	while _items.size() > maxi(stage.max_ground, 1):
-		_items.pop_front()
+	for decor in [false, true]:
+		var cap := maxi(stage.max_ground, 1) * (DECOR_K if decor else 1)
+		var n := 0
+		for it in _items:
+			n += int(bool(it.get("decor", false)) == decor)
+		var i := 0
+		while n > cap and i < _items.size():
+			if bool(_items[i].get("decor", false)) == decor:
+				_items.remove_at(i)
+				n -= 1
+			else:
+				i += 1
 
 
 func _process(delta: float) -> void:
@@ -60,7 +77,8 @@ func _draw() -> void:
 	for it in _items:
 		var k := float(it["t"]) / float(it["life"])
 		var c: Color = it["color"]
-		var col := Color(c.r, c.g, c.b, c.a * (1.0 - k))
+		var fi := float(it.get("in", 0.0))
+		var col := Color(c.r, c.g, c.b, c.a * (1.0 - k) * (clampf(float(it["t"]) / fi, 0.0, 1.0) if fi > 0.0 else 1.0))
 		var tex: Texture2D = it["tex"]
 		if it["strip"]:
 			var a: Vector2 = it["a"]

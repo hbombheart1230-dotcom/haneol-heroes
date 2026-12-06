@@ -42,8 +42,8 @@ void vertex() {
 void fragment() {
 	vec2 uv = UV;
 	bool ramped = !tinted && vcol.g >= 0.5;
-	float row = tinted ? 0.0 : floor(vcol.b * 4.0 + 0.001);
-	float twist = tinted ? 0.0 : max(fract(vcol.b * 4.0 + 0.001) * 4.0 - 0.004, 0.0);  // 0.001 치우침을 빼서 감김 없는 그림은 0 (분기 건너뜀)
+	float row = tinted ? 0.0 : floor(vcol.b * 8.0 + 0.001);  // VfxRamp.ROWS (영웅 넷 × 기본·짙은 띠)
+	float twist = tinted ? 0.0 : max(fract(vcol.b * 8.0 + 0.001) * 4.0 - 0.004, 0.0);  // 0.001 치우침을 빼서 감김 없는 그림은 0 (분기 건너뜀)
 	float flick = tinted ? 0.0 : (ramped ? vcol.g - 0.5 : vcol.g) * 2.0;
 	if (twist > 0.0) {
 		// 감김: 가운데일수록 많이 돌아 (수명이 줄수록 더) 소용돌이처럼 흘러 들어간다.
@@ -78,7 +78,7 @@ void fragment() {
 		float life_a = clamp(vcol.a, 0.0, 1.0);
 		if (ramped) {  // 그라데이션 맵: 밝기로 띠 색을 찾고, 수명이 줄수록 어두운 쪽으로 (식는 빛)
 			float x = clamp(lum - ramp_cool * (1.0 - life_a), 0.01, 0.99);
-			vec3 rc = texture(ramp_tex, vec2(x, (row + 0.5) / 4.0)).rgb * vec3(vcol.r);
+			vec3 rc = texture(ramp_tex, vec2(x, (row + 0.5) / 8.0)).rgb * vec3(vcol.r);
 			col = mix(mix(col, rc, ramp_mix), ink.rgb, burn * edge_ink);  // 사라지는 먹 가장자리는 다시 먹색
 			col += vec3(ramp_flash * smoothstep(0.82, 1.0, life_a));
 		}

@@ -116,6 +116,7 @@ func _notification(what: int) -> void:
 		EnemyLook.clarity = null  # 어두운 전장의 또렷하게 값이 Main 밖(시험)으로 새지 않게
 		TelegraphStyleData.stage_fill_mult = 1.0
 		TelegraphStyleData.stage_line_mult = 1.0
+		LookTier.reset()  # 기술 모습 성장 단계도 (Main 없이 그림 수를 재는 시험이 앞 판 단계를 물려받지 않게)
 
 
 ## 판 전 화면 순서 (StartFlow). 화면이 다 끝나면 begin_run.
@@ -133,6 +134,9 @@ func _apply_difficulty() -> void:
 func begin_run() -> void:
 	_apply_difficulty()
 	StageApply.stage(self, stage_by_id(run_stage_id()))
+	LookTier.refresh(heroes, player.hero if player else null)  # 기술 모습 성장 단계 (첫 깸 수)
+	if hud:
+		hud.look_line = ""
 	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()))  # 효과 첫 사용 멈칫을 판 시작 때 미리
 	SheetPreload.stage(stage_by_id(run_stage_id()))  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
 	DashLookFx.warm(player.hero if player else null)  # 고른 영웅의 내닫기 잔상 그림 (3D 영웅은 구운 그림을 이것만 쓴다)

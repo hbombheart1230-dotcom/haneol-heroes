@@ -22,6 +22,9 @@ var stage: StageTheme
 var unlock_line: String = ""
 ## 쓰러지는 한 박자(DeathBeat) 동안 결과 판을 숨긴다 (판은 이미 끝났다).
 var result_hold := false
+## 이긴 판에서 기술 모습 단계가 올랐을 때 결과 화면 한 줄 (LookTier.rise_line)과 뜬 때(ms).
+var look_line: String = ""
+var look_at_ms: int = 0
 ## 같이 싸우기 단추 (쓰러짐 화면 안내가 읽는다, MainWiring이 붙인다).
 var summon_button: HomeSummonButton
 ## 물결 진행 표시: 적 내보내는 쪽 (물결 모드일 때만 그린다).

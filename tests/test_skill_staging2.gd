@@ -87,7 +87,7 @@ func test_ink_color_packs_flow_channels() -> void:
 	var c := d.ink_color(1.3, 0.6)
 	assert_float(c.r).is_equal_approx(1.3, 0.001)
 	assert_float(c.g).is_equal_approx(0.8 * 0.499, 0.001)  # 일렁임 × 0.499 (색 띠 없음, VfxRamp.pack)
-	assert_float(c.b).is_equal_approx(0.5 * 0.99 / 4.0, 0.001)  # (줄 0 + 감김/4 × 0.99) / 4
+	assert_float(c.b).is_equal_approx(0.5 * 0.99 / VfxRamp.ROWS, 0.001)  # (줄 0 + 감김/4 × 0.99) / ROWS (영웅 넷 × 기본·물듦)
 	assert_float(c.a).is_equal_approx(0.6, 0.001)
 	var still := SkillVfxData.new().ink_color(1.0, 1.0)
 	assert_float(still.g + still.b).is_equal(0.0)  # 움직임 없는 그림은 예전과 같다
