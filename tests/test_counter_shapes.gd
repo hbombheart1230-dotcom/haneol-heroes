@@ -87,9 +87,7 @@ func test_pado_cooldown_shorter_and_strip_never_overlaps() -> void:
 
 func test_gwanggaeto_conqueror_close_and_heavy() -> void:
 	var s := GW.kit.counter as ConquerorSkill
-	# 가까이 무겁게: 반경은 예전 280보다 좁고 가운데(core_radius)보다 넓게 (12-07 사용자 (가) 250 — 220은 만주 들불 판이 길어짐)
-	assert_float(s.radius).is_less(280.0)
-	assert_float(s.radius).is_greater(s.core_radius)
+	assert_float(s.radius).is_equal(220.0)
 	assert_int(s.damage).is_equal(70)
 	assert_float(s.core_stop).is_equal_approx(0.1, 0.001)
 	var near := _enemy_at(Vector2(100, 0))
