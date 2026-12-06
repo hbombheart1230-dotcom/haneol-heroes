@@ -78,6 +78,21 @@ func pull(offset: Vector2, seconds: float, breakable: bool = false) -> void:
 	_pull_breakable = breakable
 
 
+## 큰 한 방 밀림 (영웅 제어 B1): 버팀을 새로 걸지 않는다 — 밀렸다고 뒤 제어(묶기·끌기)를 막지 않게 (독립 검토 12-08:
+## take를 쓰면 3.25초 제어 무시가 생겼다). 이미 버팀 중이면 안 밀린다 (끌림을 덮어쓰지 않게). 걸리면 true.
+func push(offset: Vector2, seconds: float) -> bool:
+	if _left > 0.0:
+		return false
+	pull(offset, seconds, true)
+	taken += 1
+	return true
+
+
+## 지금 끌림이 큰 한 방 밀림인지 (맞은 기록 칸 pushed).
+func pushing() -> bool:
+	return _pull_left > 0.0 and _pull_breakable
+
+
 ## 내닫기 시작: 큰 한 방 밀림이면 남은 밀림을 버린다 (혀 끌기·밀치기 기술은 그대로).
 func break_push() -> void:
 	if _pull_breakable:

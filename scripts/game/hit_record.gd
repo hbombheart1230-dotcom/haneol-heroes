@@ -89,7 +89,9 @@ static func state_of(p: Player) -> String:
 		t.append("walklock")
 	if p.cc_guard and p.cc_guard.rooted():
 		t.append("rooted")
-	if p.cc_guard and p.cc_guard.pulling():
+	if p.cc_guard and p.cc_guard.pushing():
+		t.append("pushed")  # 큰 한 방 밀림 (영웅 제어 B1) — 적 끌기·밀치기 기술(pulled)과 따로
+	elif p.cc_guard and p.cc_guard.pulling():
 		t.append("pulled")
 	if p._swing_left > 0.0 and p._swing_mult < 0.95:
 		t.append("slow%.2f/%.2fs" % [p._swing_mult, p._swing_left])

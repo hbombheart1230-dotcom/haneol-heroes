@@ -120,6 +120,24 @@ func test_only_plain_big_hits() -> void:
 	assert_bool(q.cc_guard.pulling()).is_false()
 
 
+## 밀림은 버팀을 걸지 않는다: 큰 한 방 뒤에도 같은·다른 적의 묶기가 예전처럼 걸린다 (독립 검토 12-08).
+## 이미 버팀 중이면 밀리지 않는다 (앞 끌기를 덮어쓰지 않게).
+func test_push_starts_no_guard() -> void:
+	var p := _player()
+	var e := _enemy(p)
+	EnemyActions.control(e, e.attack.data, p)
+	assert_bool(p.cc_guard.pushing()).is_true()
+	assert_bool(p.cc_guard.active()).is_false()
+	var other := _enemy(p)
+	assert_bool(p.cc_guard.root(other, 0.8, 3.0)).is_true()
+	var q := _player()
+	q.apply_control(self, Vector2(0, 200), 0.3)
+	var e2 := _enemy(q)
+	EnemyActions.control(e2, e2.attack.data, q)
+	assert_bool(q.cc_guard.pushing()).is_false()
+	assert_float(_travel(q, 0.5).x).is_equal_approx(0.0, 0.5)  # 앞 끌기(아래로)만
+
+
 ## 내닫기가 큰 한 방 밀림을 끊는다. 다른 끌기·밀치기는 예전처럼 끊기지 않는다.
 func test_dash_breaks_big_push_only() -> void:
 	var p := _player()

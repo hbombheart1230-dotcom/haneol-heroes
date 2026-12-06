@@ -33,7 +33,7 @@ func _run() -> void:
 		for i in BLOCK:
 			if i % 20 == 0:
 				player.cc_guard.tick(9.0)  # 버팀을 지워 같은 박자로 걸리게
-				player.apply_control(self, Vector2(60, 0).rotated(i * 0.7), 0.25, true)
+				player.cc_guard.push(Vector2(60, 0).rotated(i * 0.7), 0.25)
 			if i % 40 == 10:
 				player.cc_guard.tick(9.0)
 				player.cc_guard.root(self, 0.5, 0.0)

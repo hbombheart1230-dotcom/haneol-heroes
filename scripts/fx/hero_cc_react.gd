@@ -21,8 +21,14 @@ func _ready() -> void:
 		data = HeroCcFeelData.get_default()
 
 
+## 판이 멈추면 (결과 화면 등) 기운 채 남지 않게.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_stop_lean()
+
+
 func _view() -> Node2D:
-	return player.get_node_or_null("PlayerView") as Node2D if player else null
+	return player.get_node_or_null("PlayerView") as Node2D if is_instance_valid(player) else null
 
 
 func _process(delta: float) -> void:
@@ -94,7 +100,7 @@ func net_alpha() -> float:
 
 ## 묶인 동안 발밑 먹 그물: 붓 획 몇 개를 엇갈려 눌러 깐다 (한 그림, 한 번에 그림).
 func _draw() -> void:
-	if _net_a <= 0.0 or data.net_tex == null or player == null:
+	if _net_a <= 0.0 or data.net_tex == null or not is_instance_valid(player):
 		return
 	var tex := data.net_tex
 	var sz := tex.get_size()

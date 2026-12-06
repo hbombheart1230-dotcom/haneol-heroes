@@ -142,11 +142,10 @@ func refresh_stats(old_max_hp: int) -> void:
 
 
 ## 적 제어(당기기·밀치기)로 offset(px)만큼 seconds초 밀린다. 버팀 중 다른 적이면 안 걸리고 false (CcGuard).
-## breakable: 내닫기로 끊기는 밀림 (큰 한 방 밀림, HeroCcFeelData).
-func apply_control(src: Object, offset: Vector2, seconds: float, breakable: bool = false) -> bool:
+func apply_control(src: Object, offset: Vector2, seconds: float) -> bool:
 	if not cc_guard.take(src, seconds, Feedback.feel_data().cc_guard_time):
 		return false
-	cc_guard.pull(offset, seconds, breakable)  # 영웅 공격 반동과 다른 칸 (공격해도 끌림이 이어진다)
+	cc_guard.pull(offset, seconds)  # 영웅 공격 반동과 다른 칸 (공격해도 끌림이 이어진다)
 	return true
 
 
