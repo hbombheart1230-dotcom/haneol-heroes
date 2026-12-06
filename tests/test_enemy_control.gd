@@ -85,7 +85,9 @@ func test_no_push_on_miss_or_when_zero() -> void:
 	e.target = p
 	EnemyActions.on_attack_result(e, EnemyAttack.Result.EVADED)  # 내닫기로 피함
 	assert_float(p.cc_guard._pull_left).is_equal(0.0)
-	var e2 := _enemy(Vector2(300, 0), _push(0.0))
+	var flat := _push(0.0)
+	flat.damage = BigHit.DATA.min_damage - 1  # 큰 한 방이 아닌 공격 (큰 한 방 밀림 B1은 test_hero_cc_b)
+	var e2 := _enemy(Vector2(300, 0), flat)
 	e2.target = p
 	EnemyActions.on_attack_result(e2, EnemyAttack.Result.HIT)
 	assert_float(p.cc_guard._pull_left).is_equal(0.0)
