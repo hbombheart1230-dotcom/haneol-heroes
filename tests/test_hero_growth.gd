@@ -123,7 +123,9 @@ func test_veteran_run_length_stays_close() -> void:
 	assert_bool(vet["won"]).is_true()
 	# 아래 0.75 → 0.7: 시뮬 카메라(2da51701) 뒤 0.744 (46833247101). 판 밖 성장은 지금 게임에서 꺼져 있어(코드 기본값으로 잼) 보고에 가까운 띠.
 	assert_float(float(vet["total"]) / float(base["total"])).is_between(0.7, 1.25)
-	assert_float(float(vet["boss_time"]) / maxf(float(base["boss_time"]), 0.1)).is_between(0.75, 1.25)
+	# [의도 바뀜] 우두머리 시간 비도 0.75 → 0.7 (메인 12-07): 18 순신 반격 부채꼴(140°·세 번 벰)로 처음 순신 한산 우두머리 85→114s, 비 0.732.
+	# 순신은 사용자 '너무 시원' 기준이라 안 깎음 — 이 시험이 재는 판 밖 성장은 게임에서 꺼져 있어 위 판 시간 비와 같은 까닭으로 띠를 넓힘.
+	assert_float(float(vet["boss_time"]) / maxf(float(base["boss_time"]), 0.1)).is_between(0.7, 1.25)
 
 
 func _run(n: int) -> Dictionary:
