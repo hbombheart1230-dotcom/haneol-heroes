@@ -249,13 +249,27 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
 	physics_frame.connect(step)
+	var top4 := {}  # 조사용 (probe/stage4-when): 칸마다 처음 4단계가 된 판 시각·물결
+	var top_lv := {}
 	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
+		for sl in [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE, SkillCaster.Slot.COUNTER]:
+			var dd := caster.def_of(sl)
+			if dd and not top4.has(sl) and SkillGrowthData.get_default().is_top(dd):
+				top4[sl] = "%.0fs w%d" % [m.state.elapsed, (m.spawner.waves.index + 1) if m.spawner.waves else -1]
+			if dd:
+				top_lv[sl] = dd.vfx_level
 		if m.is_choosing():
 			m.seal_choice.pick(0)  # 첫 장 (시뮬 RunGrowth와 같음)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
 			GameTime.set_base(K)
 		await physics_frame  # 고르기·끝 판정도 틱마다 (그리기 프레임마다면 기계 따라 틱 수가 다름)
 	physics_frame.disconnect(step)
+	var names := ["", "tap", "dash", "charge", "counter"]
+	var parts: PackedStringArray = []
+	for sl in [SkillCaster.Slot.TAP, SkillCaster.Slot.DASH, SkillCaster.Slot.CHARGE, SkillCaster.Slot.COUNTER]:
+		parts.append("%s %s (lv %d)" % [names[sl], top4.get(sl, "-"), int(top_lv.get(sl, -1))])
+	print("[top4] %s seed %d miss %d%% mode %d open %s: %s | end %.0fs %s" % [hero_path.get_file(), s, roundi(miss * 100.0),
+		SkillGrowthData.mode, SkillGrowthData.top_open, " / ".join(parts), m.state.elapsed, "WIN" if m.state.result == GameState.Result.VICTORY else "x"])
 	bot.charge.stop(bot)
 	if int(r.get("kills60", -1)) < 0:
 		r["kills60"] = m.state.kills  # 1분 전에 끝난 판
