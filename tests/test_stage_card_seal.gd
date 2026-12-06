@@ -10,6 +10,7 @@ var _old_id: StringName
 var _old_level: Dictionary
 var _old_hero: Dictionary
 var _old_tips: PackedStringArray
+var _old_tips_on: bool
 var yi: HeroData
 
 
@@ -19,6 +20,8 @@ func before_test() -> void:
 	_old_level = GameSettings.level_cleared
 	_old_hero = GameSettings.hero_cleared
 	_old_tips = GameSettings.tips_seen
+	_old_tips_on = GameSettings.tips_enabled
+	GameSettings.tips_enabled = true
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.difficulty_id = &"normal"
@@ -35,6 +38,7 @@ func after_test() -> void:
 	GameSettings.level_cleared = _old_level
 	GameSettings.hero_cleared = _old_hero
 	GameSettings.tips_seen = _old_tips
+	GameSettings.tips_enabled = _old_tips_on
 
 
 func _progress(cleared_normal: Array) -> CampaignProgress:
@@ -125,9 +129,49 @@ func test_seal_hint_only_the_first_time() -> void:
 	assert_bool(GameSettings.tips_seen.has(String(StageCardSeal.TIP))).is_true()
 	sel.open(yi, _progress(ids))
 	assert_object(sel._seal_hint).is_null()  # 두 번째부터는 안 뜬다
-	GameSettings.tips_seen = PackedStringArray()
-	GameSettings.load_settings()
-	assert_bool(GameSettings.tips_seen.has(String(StageCardSeal.TIP))).is_true()  # 저장됨
+	var cfg := ConfigFile.new()  # 저장됨 (load_settings는 다른 설정까지 덮으니 파일만 읽는다)
+	assert_int(cfg.load(GameSettings.settings_path)).is_equal(OK)
+	assert_bool(PackedStringArray(cfg.get_value("game", "tips_seen", [])).has(String(StageCardSeal.TIP))).is_true()
+
+
+func test_no_seal_hint_when_tips_are_off() -> void:
+	GameSettings.tips_enabled = false
+	var sel := _select(_progress(_ids()))
+	assert_object(sel._seal_hint).is_null()
+	assert_bool(GameSettings.tips_seen.has(String(StageCardSeal.TIP))).is_false()  # 켜면 그때 한 번
+
+
+func test_no_seal_on_open_or_locked_cards() -> void:
+	var ids := _ids()
+	for sid: String in ids:
+		DifficultyUnlock.mark(yi.id, 0, StringName(sid))  # 어려움 열림
+	var sel := _select(_progress([ids[0]]))  # 화면 진행은 첫 전장만 깸
+	assert_object(sel.seal_of(0)).is_not_null()
+	for i in range(1, sel.slot_count()):
+		assert_object(sel.seal_of(i)).is_null()  # 열림·잠김 패엔 인장 없음 (출전 단추·자물쇠 그대로)
+
+
+func test_seal_press_released_on_card_body_does_nothing() -> void:
+	var sel := _select(_progress(_ids()))
+	var picked := []
+	sel.stage_picked.connect(func(id: StringName) -> void: picked.append(id))
+	sel.handle_touch(0, StageCardSeal.rect(sel.card_rect(1)).get_center(), true)
+	sel.handle_touch(0, sel.card_rect(1).position + Vector2(40, 40), false)
+	assert_array(picked).is_empty()
+	assert_str(String(GameSettings.difficulty_id)).is_equal("normal")
+
+
+func test_hell_seal_press_sets_hell() -> void:
+	var ids := _ids()
+	var p := _progress(ids)
+	for sid: String in ids:
+		DifficultyUnlock.mark(yi.id, 1, StringName(sid))
+	var sel := _select(p)
+	assert_str(String(sel.seal_of(0).id)).is_equal("hell")
+	var at := StageCardSeal.rect(sel.card_rect(0)).get_center()
+	sel.handle_touch(0, at, true)
+	assert_bool(sel.handle_touch(0, at, false)).is_true()
+	assert_str(String(GameSettings.difficulty_id)).is_equal("hell")
 
 
 func test_screen_words_are_plain_korean() -> void:
@@ -136,3 +180,5 @@ func test_screen_words_are_plain_korean() -> void:
 	for line in [StageCardSeal.hint_line(hard), StageCardSeal.hint_line(hell)]:
 		assert_bool(RegEx.create_from_string("[A-Za-z]").search(line) == null).is_true()
 		assert_int(line.length()).is_less(40)  # 한 줄
+	assert_bool(StageCardSeal.hint_line(hard, 0).contains("기술 모습")).is_true()  # 보상 = 기술 모습 단계 (LookTier)
+	assert_bool(StageCardSeal.hint_line(hard, LookTier.MAX).contains("기술")).is_false()  # 끝 단계면 보상 말 없음

@@ -66,7 +66,7 @@ func open(h: HeroData, p: CampaignProgress, all_heroes: Array[HeroData] = []) ->
 	notice = ""
 	_refresh_seals()
 	_seal_hint = null
-	if not GameSettings.tips_seen.has(String(StageCardSeal.TIP)):
+	if GameSettings.tips_enabled and not GameSettings.tips_seen.has(String(StageCardSeal.TIP)):
 		for e in _seals:
 			if e:
 				_seal_hint = e
@@ -95,7 +95,8 @@ func state_of(i: int) -> CampaignProgress.State:
 
 ## 새로 열린 다음 전장 패가 빛난다 (처음 하는 사람에겐 첫 전장, 앞 전장을 이긴 뒤엔 그다음 전장).
 func highlight(i: int) -> bool:
-	return not expedition and state_of(i) == CampaignProgress.State.OPEN 		and (i == 0 or state_of(i - 1) == CampaignProgress.State.CLEARED)
+	return not expedition and state_of(i) == CampaignProgress.State.OPEN \
+		and (i == 0 or state_of(i - 1) == CampaignProgress.State.CLEARED)
 
 
 ## 칸 i 인장 단추의 단계 (깬 패에 다음 단계가 열려 있을 때만, 없으면 null).
@@ -265,7 +266,7 @@ func _draw() -> void:
 		60 if not expedition else 48, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 38), vp.x * 0.3)
 	var hint := "%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅" % hero.display_name if expedition \
-		else StageCardSeal.hint_line(_seal_hint) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다"
+		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다"
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, 20, Color(UiStyle.PAPER, 0.7), vp.x, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0

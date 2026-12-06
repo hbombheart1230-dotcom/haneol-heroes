@@ -2,7 +2,8 @@ class_name StageCardSeal
 extends RefCounted
 ## 깬 전장 패의 '한 단 위로' 인장 단추 (전장 고르기 나안, 사용자 12-08): 보통으로 이긴 패에 그 전장의 다음 단계
 ## (어려움 → 지옥)가 열려 있고 아직 그 단계로 안 이겼으면, 이김 도장 아래에 붓으로 두른 인장을 그린다.
-## 누르면 그 단계로 바로 그 전장에 나선다 (StageSelect). 글 없이 표시만: 인장 + 보상 붓 점 넷 (어려움 = 기술 4단계).
+## 누르면 그 단계로 바로 그 전장에 나선다 (StageSelect). 글 없이 표시만: 인장 + 붓 점 넷 = 기술 모습 단계 (LookTier,
+## 처음 이긴 (전장, 단계)마다 하나씩 오름, 최대 4) — 찬 점 = 이미 오른 단계, 빈 점 = 남은 단계.
 ## 처음 한 번만 위쪽 안내 줄에 뜻을 알려 준다 (GameSettings.tips_seen의 TIP). 붉은 먹은 쓰지 않는다 (적 위험 전용).
 
 const TIP := &"stage_seal"
@@ -45,8 +46,8 @@ static func ink_of(e: DifficultyData) -> Color:
 	return HELL_INK if e and e.level >= 2 else HARD_INK
 
 
-## 이김 도장 (작게, 위) + 인장 (가운데) + 보상 점 넷 (어려움만, 빈 점 = 아직).
-static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool) -> void:
+## 이김 도장 (작게, 위) + 인장 (가운데) + 기술 모습 점 넷 (찬 점 = tier만큼 오름, 빈 점 = 남음).
+static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier: int = 0) -> void:
 	var cx := column_x(r)
 	var stamp := Rect2(Vector2(cx - 44.0, r.position.y + 26.0), Vector2(88.0, 64.0))
 	c.draw_rect(stamp, Color(StageCardDrawer.INK_RED, 0.9))
@@ -63,13 +64,15 @@ static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool) -> v
 		var y := ctr.y + 12.0 - k * 12.0
 		c.draw_polyline(PackedVector2Array([Vector2(ctr.x - 16.0 + k * 3.0, y), Vector2(ctr.x - 4.0 + k * 3.0, y - 2.0),
 			Vector2(ctr.x + 16.0 + k * 3.0, y - 4.0)]), Color(0.78, 0.85, 0.94), 6.0 - k)
-	if e and e.level == 1:
-		for k in DOTS:
-			InkPaint.ring(c, Vector2(cx - 36.0 + k * 24.0, r.position.y + 186.0), 6.0, Color(col, 0.9))
+	for k in DOTS:
+		var at := Vector2(cx - 36.0 + k * 24.0, r.position.y + 186.0)
+		if k < tier:
+			Ink.blob(c, at, 6.5, Color(col, 0.9), 1.7, 0.2)
+		else:
+			InkPaint.ring(c, at, 6.0, Color(col, 0.9))
 
 
-## 처음 한 번 위쪽 안내 줄: 인장의 뜻과 어려움 보상 (짧은 우리말 한 줄).
-static func hint_line(e: DifficultyData) -> String:
-	if e and e.level >= 2:
-		return "푸른 인장을 누르면 이 전장을 %s으로 다시" % e.title
-	return "푸른 인장을 누르면 이 전장을 %s으로 다시 · 이기면 기술 4단계" % (e.title if e else "어려움")
+## 처음 한 번 위쪽 안내 줄: 인장의 뜻과 보상 (짧은 우리말 한 줄). 보상은 기술 모습 (LookTier) — 이미 끝 단계면 뺀다.
+static func hint_line(e: DifficultyData, tier: int = 0) -> String:
+	var line := "푸른 인장을 누르면 이 전장을 %s으로 다시" % (e.title if e else "어려움")
+	return line if tier >= LookTier.MAX else line + " · 이기면 기술 모습이 짙어진다"
