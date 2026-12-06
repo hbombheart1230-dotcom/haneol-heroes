@@ -13,6 +13,10 @@ var _root_left := 0.0
 ## (시험판 9 "끌려가다 때리면 캔슬되네 개구리": 같은 칸을 써서 영웅 공격이 남은 끌림을 덮어썼다).
 var _pull_vel := Vector2.ZERO
 var _pull_left := 0.0
+## 이번 끌림이 큰 한 방 밀림이라 내닫기로 끊기는지 (HeroCcFeelData.big_push_px).
+var _pull_breakable := false
+## 걸린 제어 수 (그림 HeroCcReact가 늘어난 것을 보고 움찔 — 판정과 무관).
+var taken := 0
 
 
 ## src가 seconds초 동안 영웅을 제어하려 한다. 걸리면 true (그리고 버팀 시작), 버팀 중 다른 적이면 false.
@@ -23,6 +27,7 @@ func take(src: Object, seconds: float, guard_time: float, root: bool = false) ->
 		return false
 	_source = id
 	_left = maxf(seconds, 0.0) + guard_time
+	taken += 1
 	return true
 
 
@@ -66,9 +71,22 @@ func active() -> bool:
 
 
 ## 끌기·밀치기 움직임 시작 (offset px를 seconds초에).
-func pull(offset: Vector2, seconds: float) -> void:
+## breakable: 큰 한 방 밀림 — 내닫기가 끊는다 (break_push).
+func pull(offset: Vector2, seconds: float, breakable: bool = false) -> void:
 	_pull_left = maxf(seconds, 0.001)
 	_pull_vel = offset / _pull_left
+	_pull_breakable = breakable
+
+
+## 내닫기 시작: 큰 한 방 밀림이면 남은 밀림을 버린다 (혀 끌기·밀치기 기술은 그대로).
+func break_push() -> void:
+	if _pull_breakable:
+		_pull_left = 0.0
+
+
+## 지금 끌리는 쪽 (단위 벡터, 끌리지 않으면 0).
+func pull_dir() -> Vector2:
+	return _pull_vel.normalized() if _pull_left > 0.0 else Vector2.ZERO
 
 
 ## 이번 프레임 끌림 속도 (Player.compute_velocity가 걷기에 더한다). 남은 시간을 줄인다.

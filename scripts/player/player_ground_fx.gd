@@ -41,6 +41,9 @@ func _ready() -> void:
 	var long_fx := LongDashFx.new()  # 긴 내닫기 자국 (몸 아래)
 	long_fx.player = player
 	add_child(long_fx)
+	var cc := HeroCcReact.new()  # 제어당할 때 움찔·소리·묶임 먹 그물 (영웅 제어 B0, 몸 아래)
+	cc.player = player
+	add_child(cc)
 	var voice := HeroVoice.new()  # 영웅 기합 (HeroData.voice, 실제 판에서만)
 	voice.player = player
 	add_child(voice)

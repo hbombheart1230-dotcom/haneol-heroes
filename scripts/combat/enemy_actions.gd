@@ -78,8 +78,19 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	elif d.push_distance > 0.0:
 		if p.apply_control(e, -dir * d.push_distance, d.pull_time):
 			BossBinds.wall_slam(e, d, p)  # 만주 밀어내기: 벽에 꽝 → 묶임
+	elif d.root_time <= 0.0 and d.kind != EnemyAttackData.Kind.PULL and e.attack.is_big_hit():
+		big_push(e, p, dir)
 	if d.root_time > 0.0:  # 쇠사슬 올가미: 걷기만 멈춤, 내닫기로 풀림
 		p.cc_guard.root(e, d.root_time, Feedback.feel_data().cc_guard_time)
+
+
+## 큰 한 방 밀림 (영웅 제어 B1, HeroCcFeelData.big_push_px, 0 = 끔): 정예·중간·우두머리의 큰 한 방에 맞으면 적 반대쪽으로.
+## 공격에 제 밀치기·끌기·묶기가 있으면 그것만 (부르는 쪽이 거름). 버팀 중 다른 적이면 안 걸린다. 내닫기로 끊긴다.
+static func big_push(e: Enemy, p: Player, to_enemy: Vector2) -> bool:
+	var c := HeroCcFeelData.get_default()
+	if c.big_push_px <= 0.0:
+		return false
+	return p.apply_control(e, -to_enemy * c.big_push_px, c.big_push_time, true)
 
 
 ## 예고 자리(target_point)에 적을 세운다 (깃발 꽂기). 같은 적이 spawn_cap 이상 살아 있으면 세우지 않는다.
