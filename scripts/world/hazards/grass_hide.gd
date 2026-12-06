@@ -147,9 +147,6 @@ func _play(kind: StringName) -> void:
 		Feedback.instance.play(kind, 0.1)
 
 
-## 풀숲 덩어리·풀잎을 모아 한 번에 그린다 (모양·색은 Ink.blob·Ink.stroke 그대로).
-
-
 ## 덩이 i 그림 (GrassPatchDraw._draw): 덩어리 바탕 + 풀잎. 곁에 영웅이 있으면 흔들린 자세.
 func draw_patch(canvas: CanvasItem, batch: InkBatch, i: int) -> void:
 	if _blade_from.size() != data.patches.size() + 1:
@@ -158,7 +155,7 @@ func draw_patch(canvas: CanvasItem, batch: InkBatch, i: int) -> void:
 	var c := Vector2(data.patches[i].x, data.patches[i].y)
 	var r := data.patches[i].z
 	batch.blob(c, r, Color(data.grass_color, 0.22), i, 0.18, 0.62)
-	var stir := 1.0 if hero.distance_to(c) <= r + 30.0 else 0.0  # 곁에 없는 덩이는 멈춤 (예전 0.25: 살랑임)
+	var stir := 1.0 if beside(i, hero) else 0.0  # 곁에 없는 덩이는 멈춤 (예전 0.25: 살랑임)
 	var speed := 3.0 + stir * 4.0
 	var amp := 10.0 * stir
 	for j in range(_blade_from[i], _blade_from[i + 1]):  # 뿌리·높이·색은 미리 계산해 둔 값, 흔들림만 그릴 때
@@ -199,16 +196,20 @@ func _cache_blades() -> void:
 func stirring(hero: Vector2) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for i in data.patches.size():
-		var pt := data.patches[i]
-		if hero.distance_to(Vector2(pt.x, pt.y)) <= pt.z + 30.0:
+		if beside(i, hero):
 			out.append(i)
 	return out
+
+
+## 영웅이 덩이 i 곁(반지름 + 30 안)인지: 흔들림(draw_patch)·다시 그리기(stirring)·near_patch가 같은 조건을 쓴다.
+func beside(i: int, hero: Vector2) -> bool:
+	var pt := data.patches[i]
+	return hero.distance_to(Vector2(pt.x, pt.y)) <= pt.z + 30.0
 
 
 ## 영웅이 곁에 있는(덩이 반지름 + 30 안) 덩이 번호, 없으면 -1 (그 덩이만 풀잎이 흔들린다).
 func near_patch(hero: Vector2) -> int:
 	for i in data.patches.size():
-		var pt := data.patches[i]
-		if hero.distance_to(Vector2(pt.x, pt.y)) <= pt.z + 30.0:
+		if beside(i, hero):
 			return i
 	return -1
