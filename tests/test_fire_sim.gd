@@ -44,14 +44,7 @@ func _check(hero: String, off: Array, on: Array, slack: float) -> void:
 	assert_int(reached).override_failure_message("%s 들불 우두머리 %d/3" % [hero, reached]).is_greater_equal(2)
 	# 시간은 들불 있음·없음 둘 다 우두머리에 닿은 씨앗끼리만 (메인 2026-12-07 (가)): 없음 판이 일찍 지면(씨앗 37 62초 LOSE,
 	# run 47584380133) 없음 평균이 짧아져 들불 탓이 아닌 실패가 났다. 잣대 ×slack 그대로.
-	var pair_off: Array = []
-	var pair_on: Array = []
-	for i in mini(off.size(), on.size()):
-		if bool(off[i]["boss"]) and bool(on[i]["boss"]):
-			pair_off.append(off[i])
-			pair_on.append(on[i])
-	assert_int(pair_off.size()).override_failure_message("%s 둘 다 우두머리 닿은 씨앗 없음" % hero).is_greater_equal(1)
-	assert_float(HazardRuns.mean(pair_on, "time")).override_failure_message(hero).is_less_equal(HazardRuns.mean(pair_off, "time") * slack)
+	_assert_paired_time(hero, off, on, slack)
 	assert_float(HazardRuns.mean(on, "share")).override_failure_message(hero).is_less(0.6)
 
 
@@ -74,4 +67,16 @@ func test_other_heroes_on_manchuria_with_fire() -> void:
 			on.append(await HazardRuns.run(self, STAGE, hero, s, true))
 		assert_int(on.filter(func(r: Dictionary) -> bool: return r["boss"]).size()).override_failure_message(hero).is_greater_equal(2)
 		assert_float(HazardRuns.mean(on, "share")).override_failure_message(hero).is_less(0.6)
-		assert_float(HazardRuns.mean(on, "time")).override_failure_message(hero).is_less_equal(HazardRuns.mean(off, "time") * 1.2)
+		_assert_paired_time(hero, off, on, 1.2)  # 둘 다 우두머리 닿은 씨앗끼리 (메인 12-07 (가), 위와 같음)
+
+
+## 들불 있음·없음 둘 다 우두머리에 닿은 씨앗끼리만 평균 시간 비교 (off[i]·on[i]는 같은 씨앗). 하나도 없으면 바탕 판이 깨진 것이라 실패.
+func _assert_paired_time(hero: String, off: Array, on: Array, slack: float) -> void:
+	var pair_off: Array = []
+	var pair_on: Array = []
+	for i in mini(off.size(), on.size()):
+		if bool(off[i]["boss"]) and bool(on[i]["boss"]):
+			pair_off.append(off[i])
+			pair_on.append(on[i])
+	assert_int(pair_off.size()).override_failure_message("%s 둘 다 우두머리 닿은 씨앗 없음" % hero).is_greater_equal(1)
+	assert_float(HazardRuns.mean(pair_on, "time")).override_failure_message(hero).is_less_equal(HazardRuns.mean(pair_off, "time") * slack)
