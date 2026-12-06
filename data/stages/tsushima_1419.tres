@@ -2,7 +2,7 @@
 
 ; 0.5 대마도 정벌 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래가 오면 바꾼다. 구역 3 나뭇잎 그림자와 예고 장판 대비는 아직.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 1 (DifficultyCurve tier).
-; 구역 1 표지 (2026-12-07 2장 차별화 ②): 불타는 왜구 배 (전장 패 그림 먹 처리본) 를 포구 왼쪽 가운데에 자리 박음, 막는 원 둘.
+; 구역 1 표지 (2026-12-07 2장 차별화 ②): 불타는 왜구 배 (전장 패 그림 먹 처리본) 를 포구 들어오는 길 왼쪽(싸움이 시작되는 화면 안)에 자리 박음, 막는 원 둘.
 [ext_resource type="Script" path="res://scripts/data/zone_landmark_data.gd" id="lm_script"]
 [ext_resource type="Texture2D" path="res://assets/props/tsushima/landmark_wako_boat.png" id="lm_boat"]
 ; 바닥 색 입힘 (2026-12-07 2장 차별화 ②): 구역마다 자기 look (포구 바닷빛·어촌 그을음과 불빛·니로 숲 초록 그늘). floor_base·stain은 한산 값 복사를 끊고 포구 모래 평균색으로 (예고 붓 테 밝기 판정).
@@ -131,7 +131,7 @@ call_label = "활을 쏴라!"
 [sub_resource type="Resource" id="Landmark_boat"]
 script = ExtResource("lm_script")
 texture = ExtResource("lm_boat")
-position = Vector2(-380, -250)
+position = Vector2(-260, 320)
 height = 380.0
 blockers = PackedVector3Array(-60, -30, 90, 70, -30, 80)
 
