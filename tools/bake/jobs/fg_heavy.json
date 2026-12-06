@@ -1,0 +1,73 @@
+{
+  "name": "fg_heavy",
+  "model": "res://assets/models/meshy/jurchen_heavy/animated.glb",
+  "ortho_size": 2.4,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true
+    },
+    {
+      "key": "run",
+      "src": "Walk Fight Forward",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": true
+    },
+    {
+      "key": "attack",
+      "src": "Heavy Hammer Swing",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/jurchen_heavy/animated_extra1.glb",
+      "start": 0.5,
+      "end": 1.83,
+      "strike": 1.45
+    },
+    {
+      "key": "hit",
+      "src": "Hit Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false
+    },
+    {
+      "key": "death",
+      "src": "Shot_and_Fall_Backward",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_heavy/animated_extra1.glb",
+      "start": 1.3,
+      "end": 2.6
+    }
+  ],
+  "recolor": {
+    "stops": [
+      "#131517",
+      "#46423c",
+      "#958a76",
+      "#e2dccd"
+    ],
+    "mix": 0.9,
+    "gain": 1.25,
+    "contrast": 1.15,
+    "roughness": 0.65,
+    "specular": 0.25
+  },
+  "_note": "4군 6진 여진 장사: 같은 겨울 색 (2026-12-07 3장 차별화 ① 가, 같은 뼈대·동작, recolor.gdshader)"
+}
