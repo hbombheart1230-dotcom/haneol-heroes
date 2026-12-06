@@ -13,7 +13,7 @@ const TABLE := {
 	"yi_sun_sin": {"tap": ["linger"], "dash": ["line"]},
 	"gwanggaeto": {"dash": ["line", "linger"], "counter": ["linger"]},
 	"sejong": {},
-	"shin_saimdang": {"dash": ["line", "linger"], "counter": ["linger"]},
+	"shin_saimdang": {"dash": ["line", "linger"], "charge": ["linger"], "counter": ["linger"]},  # charge: 발묵 꽃(17)이 영역을 남긴다
 }
 
 var sp: EnemySpawner

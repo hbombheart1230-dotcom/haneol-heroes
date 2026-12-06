@@ -17,6 +17,7 @@ const ALLOWED := {
 	"res://scripts/combat/enemy_attack.gd": "시계 자체 (clock이 비면 실제 시각)",
 	"res://scripts/data/voice_data.gd": "소리",
 	"res://scripts/game/frame_log.gd": "기록",
+	"res://scripts/game/run_end.gd": "결과 화면 기술 모습 줄이 떠오르는 그림 시각 (look_at_ms, 판이 끝난 뒤)",
 	"res://scripts/game/game_time.gd": "시계 자체 (clock이 비면 실제 시각)",
 	"res://scripts/input/touch_controller.gd": "입력 (사람 손가락 시각)",
 	"res://scripts/player/player_view.gd": "그림 (가벼운 맞음 흰 번쩍임 끝 시각, 판 결과에 안 닿음)",

@@ -179,7 +179,7 @@ cast_lead = 0.06
 
 [sub_resource type="Resource" id="Skill_charge"]
 script = ExtResource("s2")
-counter_tags = PackedStringArray("big")
+counter_tags = PackedStringArray("linger", "big")
 growth = true
 sfx = &"magic"
 icon = ExtResource("i_canvas")
