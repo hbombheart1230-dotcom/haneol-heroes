@@ -97,7 +97,7 @@ func _flush() -> void:
 		return
 	var lv: int = _main.progress.level if _main.progress else 0
 	for applied in _pending:
-		var h := record.hit(p, applied, p.hit_log.last, p.hit_log.src, now, _wave(), lv, view_rect(), _enemies())
+		var h := record.hit(p, applied, p.hit_log.final_cause, p.hit_log.src, now, _wave(), lv, view_rect(), _enemies())
 		lines.append(HitRecord.line(h))
 		_dirty = true
 		recorded.emit(h)
