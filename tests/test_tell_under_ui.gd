@@ -57,3 +57,33 @@ func test_near_hero_fill_goes_on_top_layer() -> void:
 	var rim := e.get_node_or_null(^"TelegraphRim") as TelegraphRim
 	assert_object(rim).is_not_null()
 	assert_int(rim.fill_top.z_index).is_equal(-1)  # 테(22) 바로 밑, 효과(≤20) 위
+
+
+## 화면 밖 쏘기 예고: 가장자리 안쪽에 쐐기, 화면 안이거나 쏘기가 아니면 없음.
+func test_offscreen_shooter_gets_an_edge_wedge() -> void:
+	var p: Node2D = auto_free(Node2D.new())
+	add_child(p)
+	p.global_position = Vector2(200, 200)
+	var cue: OffscreenShotCue = auto_free(OffscreenShotCue.new())
+	cue.player = p
+	add_child(cue)
+	cue.size = Vector2(720, 1280)
+	var e: Enemy = auto_free(_enemy(Vector2(-300, 200)))
+	await get_tree().process_frame
+	e.attack.data = load("res://data/enemies/archer.tres").attack
+	e.attack.state = EnemyAttack.State.WINDUP
+	var m := cue.marks()
+	assert_int(m.size()).is_equal(1)
+	assert_float((m[0][0] as Vector2).x).is_equal_approx(OffscreenShotCue.INSET, 0.5)  # 왼쪽 가장자리
+	e.global_position = Vector2(300, 200)  # 화면 안
+	assert_int(cue.marks().size()).is_equal(0)
+	e.global_position = Vector2(-300, 200)
+	e.attack.data = load("res://data/enemies/chaser.tres").attack  # 쏘기가 아님
+	assert_int(cue.marks().size()).is_equal(0)
+
+
+func test_edge_point_stays_inside() -> void:
+	var r := Rect2(34, 34, 652, 1212)
+	var at := OffscreenShotCue.edge_point(Vector2(360, 640), Vector2(360, -400), r)
+	assert_float(at.y).is_equal_approx(34.0, 0.01)
+	assert_float(at.x).is_equal_approx(360.0, 0.01)
