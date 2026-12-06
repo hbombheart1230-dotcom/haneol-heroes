@@ -8,6 +8,10 @@ var total := 0
 var last: StringName = &""
 ## 마지막으로 체력을 깎은 원인 (세지 않는 불길 틱 포함, 쓰러짐 화면 '마지막 한 방' 줄용).
 var final_cause: StringName = &""
+## 마지막에 친 적 (맞은 기록 HitRecordLog용, 없으면 null — 장판·불길·우두머리 표시 등). 맞을 때 cur를 옮겨 둔다.
+var src: Object = null
+## 지금 치고 있는 적: 적 공격·화살·몸통 닿기가 맞히기 바로 앞에 넣고 바로 뒤에 비운다 (동작에는 안 쓰임).
+static var cur: Object = null
 
 
 func note(cause: StringName) -> void:
@@ -15,11 +19,13 @@ func note(cause: StringName) -> void:
 	total += 1
 	last = cause
 	final_cause = cause
+	src = cur
 
 
 ## 세지는 않고 마지막 원인만 (불길은 0.5초마다 데지만 1초에 한 번만 센다).
 func mark(cause: StringName) -> void:
 	final_cause = cause
+	src = cur
 
 
 ## 가장 많이 맞은 원인 (같으면 마지막에 맞은 원인이 앞선다). 한 번도 안 맞았으면 빈 이름.

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="TestTogglesData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
+
+[resource]
+script = ExtResource("1_tt")
+items = Array[Dictionary]([{"id": &"gwanggaeto_conqueror_radius", "label": "광개토 정복자 반경", "res": "res://data/heroes/gwanggaeto.tres", "prop": "kit:counter:radius", "values": [220.0, 250.0, 280.0], "default": 1}, {"id": &"gwanggaeto_attack_walk", "label": "광개토 공격 중 걷기", "res": "res://data/heroes/gwanggaeto.tres", "prop": "attack:swing_move_mult", "values": [0.35, 0.55, 0.75], "default": 0, "pct": true}, {"id": &"sejong_attack_walk", "label": "세종 던지는 중 걷기", "res": "res://data/heroes/sejong.tres", "prop": "attack:throw_move_mult", "values": [0.35, 0.55, 0.75], "default": 2, "pct": true}, {"id": &"shin_saimdang_attack_walk", "label": "사임당 공격 중 걷기", "res": "res://data/heroes/shin_saimdang.tres", "prop": "attack:swing_move_mult", "values": [0.35, 0.55, 0.75], "default": 0, "pct": true}, {"id": &"yi_sun_sin_attack_walk", "label": "순신 공격 중 걷기", "res": "res://data/heroes/yi_sun_sin.tres", "prop": "attack:swing_move_mult", "values": [0.35, 0.55, 0.75], "default": 0, "pct": true}])

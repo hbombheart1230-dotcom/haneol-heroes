@@ -9,7 +9,12 @@ static func contact(p: Player, delta: float, amount: int, cause: StringName) -> 
 	p._hurt_cd = maxf(p._hurt_cd - delta, 0.0)
 	if amount <= 0 or p.health == null or p.is_dead() or p.is_invulnerable():
 		return false
-	return p._take_hit(amount, cause)
+	var prev := HitLog.cur  # 우두머리 돌진처럼 적 쪽에서 부르면 그 적이 이미 들어 있다
+	if prev == null and is_instance_valid(p.contact_src):
+		HitLog.cur = p.contact_src  # 맞은 기록: 닿은 적
+	var ok := p._take_hit(amount, cause)
+	HitLog.cur = prev
+	return ok
 
 
 ## 적 공격 타격. 무적이면 무시.

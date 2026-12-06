@@ -1,0 +1,113 @@
+class_name TestToggles
+extends RefCounted
+## 손맛 비교 스위치 (18.1, 시험판만): data/feel/test_toggles.tres의 후보마다 고른 값을 판 시작에 자원에 넣는다.
+## 고른 차례는 GameSettings.test_toggles(id → 차례)에 저장. 기본 차례면 처음 값(자원 파일 값)으로 되돌린다.
+## Play 빌드(디버그 아님)·headless는 enabled()가 거짓 → 화면에 없고 apply도 아무것도 안 한다.
+
+const PATH := "res://data/feel/test_toggles.tres"
+
+## 시험용: 다른 목록.
+static var data_override: TestTogglesData = null
+## (자원 경로, prop) → 처음 값 — 기본으로 되돌릴 때.
+static var _orig := {}
+## 고친 자원을 붙잡아 둔다: 아무도 안 쥔 자원은 풀려서 다음 load가 파일 값으로 새로 읽는다 (아직 안 고른 영웅의 자원 등).
+static var _held := {}
+## 이번 판에 실제로 넣은 값 (apply 때 찍음 — 판 중에 바꿔도 기록 머리 줄은 이 판 값).
+static var applied_summary := "-"
+
+
+static func enabled() -> bool:
+	return HitRecordLog.enabled()
+
+
+static func data() -> TestTogglesData:
+	if data_override:
+		return data_override
+	return load(PATH) as TestTogglesData if ResourceLoader.exists(PATH) else null
+
+
+static func items() -> Array[Dictionary]:
+	var d := data()
+	return d.items if d else ([] as Array[Dictionary])
+
+
+## 고른 차례 (저장 없으면 기본).
+static func chosen(it: Dictionary) -> int:
+	var n: int = (it.get("values", []) as Array).size()
+	return clampi(int(GameSettings.test_toggles.get(String(it.get("id", "")), int(it.get("default", 0)))), 0, maxi(n - 1, 0))
+
+
+static func cycle(it: Dictionary) -> void:
+	var n: int = (it.get("values", []) as Array).size()
+	if n == 0:
+		return
+	GameSettings.test_toggles[String(it["id"])] = (chosen(it) + 1) % n
+	GameSettings.save_settings()
+
+
+## 값 글자 (기본이면 ' 기본').
+static func value_text(it: Dictionary, i: int) -> String:
+	var v: Variant = (it["values"] as Array)[i]
+	var s := str(roundi(v)) if v is float and is_equal_approx(v, roundf(v)) else str(v)
+	if bool(it.get("pct", false)) and (v is float or v is int):
+		s = "%d%%" % roundi(float(v) * 100.0)
+	return s + (" 기본" if i == int(it.get("default", 0)) else "")
+
+
+## 판 시작 (MainWiring): 꺼져 있으면 아무것도 안 한다.
+static func apply() -> void:
+	if not enabled():
+		return
+	for it in items():
+		_apply_one(it)
+	applied_summary = summary()
+
+
+static func _apply_one(it: Dictionary) -> void:
+	var target_prop := _resolve(String(it.get("res", "")), String(it.get("prop", "")))
+	if target_prop.is_empty():
+		push_warning("TestToggles: 못 찾음 %s %s" % [it.get("res"), it.get("prop")])
+		return
+	var obj: Object = target_prop[0]
+	var prop: StringName = target_prop[1]
+	var key := "%s|%s" % [it.get("res"), it.get("prop")]
+	if not _orig.has(key):
+		_orig[key] = obj.get(prop)
+	var i := chosen(it)
+	obj.set(prop, _orig[key] if i == int(it.get("default", 0)) else (it["values"] as Array)[i])
+
+
+## [마지막 객체, 마지막 속성 이름] 또는 [] (길이 틀리면).
+static func _resolve(res: String, prop: String) -> Array:
+	if res == "" or prop == "" or not ResourceLoader.exists(res):
+		return []
+	var obj: Object = load(res)
+	_held[res] = obj
+	var parts := prop.split(":", false)
+	for k in parts.size() - 1:
+		obj = obj.get(parts[k]) as Object if obj else null
+	if obj == null or not (parts[-1] in obj):
+		return []
+	return [obj, StringName(parts[-1])]
+
+
+## 기록 머리 줄용: 후보마다 id=값 (기본이면 값 뒤 *). 비교 판을 기록만 보고 가를 수 있게 전부 적는다.
+static func summary() -> String:
+	if not enabled():
+		return "-"
+	var out: PackedStringArray = []
+	for it in items():
+		var i := chosen(it)
+		out.append("%s=%s%s" % [it["id"], (it["values"] as Array)[i], "*" if i == int(it.get("default", 0)) else ""])
+	return ";".join(out) if not out.is_empty() else "-"
+
+
+## 시험용: 모든 자원을 처음 값으로.
+static func restore_all() -> void:
+	for key: String in _orig:
+		var p := key.split("|")
+		var tp := _resolve(p[0], p[1])
+		if not tp.is_empty():
+			(tp[0] as Object).set(tp[1], _orig[key])
+	_orig.clear()
+	_held.clear()

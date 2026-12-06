@@ -1,0 +1,71 @@
+extends GdUnitTestSuite
+## 손맛 비교 스위치 (TestToggles, 18.1 시험판만): 후보 길이 다 맞고, 고르면 판 시작에 들어가고, 기본으로 돌리면 자원 값이 돌아오고,
+## 시험판이 아니면 아무것도 안 바뀐다. 숫자는 데이터에서 읽는다 (기준 4절).
+
+
+func before_test() -> void:
+	GameSettings.settings_path = GameSettings.test_path()
+	GameSettings.test_toggles = {}
+
+
+func after_test() -> void:
+	TestToggles.restore_all()
+	TestToggles.data_override = null
+	HitRecordLog.force = false
+	GameSettings.test_toggles = {}
+	GameSettings.save_settings()  # cycle이 저장한 고른 값이 뒤 시험에 남지 않게
+
+
+## 데이터의 모든 후보: 길이가 자원 속성에 닿고, 값 2~3개, 기본 차례가 그 안, 이름은 우리말.
+func test_every_candidate_resolves() -> void:
+	var items := TestToggles.items()
+	assert_int(items.size()).is_greater(0)
+	for it in items:
+		assert_bool(TestToggles._resolve(String(it["res"]), String(it["prop"])).is_empty()).is_false()
+		var n := (it["values"] as Array).size()
+		assert_int(n).is_between(2, 3)
+		assert_int(int(it["default"])).is_between(0, n - 1)
+		var tp := TestToggles._resolve(String(it["res"]), String(it["prop"]))
+		var now_value: Variant = (tp[0] as Object).get(tp[1])  # 기본 = 지금 게임 값 (자원 파일)
+		assert_float(float(now_value)).is_equal_approx(float((it["values"] as Array)[int(it["default"])]), 0.0001)
+		assert_bool(RegEx.create_from_string("[A-Za-z]").search(String(it["label"])) == null).is_true()
+
+
+func test_off_outside_test_build_changes_nothing() -> void:
+	var it: Dictionary = TestToggles.items()[0]
+	var tp := TestToggles._resolve(String(it["res"]), String(it["prop"]))
+	var before: Variant = (tp[0] as Object).get(tp[1])
+	GameSettings.test_toggles[String(it["id"])] = (int(it["default"]) + 1) % (it["values"] as Array).size()
+	TestToggles.apply()  # headless = 출시와 같은 조건
+	assert_that((tp[0] as Object).get(tp[1])).is_equal(before)
+
+
+## 고르면 그 값, 기본으로 돌리면 자원 파일 값.
+func test_choose_applies_and_default_restores() -> void:
+	HitRecordLog.force = true
+	for it in TestToggles.items():
+		var tp := TestToggles._resolve(String(it["res"]), String(it["prop"]))
+		var obj := tp[0] as Object
+		var file_value: Variant = obj.get(tp[1])
+		var vals := it["values"] as Array
+		for i in vals.size():
+			GameSettings.test_toggles[String(it["id"])] = i
+			TestToggles.apply()
+			assert_that(obj.get(tp[1])).is_equal(file_value if i == int(it["default"]) else vals[i])
+		TestToggles.cycle(it)  # 끝에서 한 번 더 → 처음 차례
+		assert_int(TestToggles.chosen(it)).is_equal(0)
+		assert_str(TestToggles.value_text(it, int(it["default"]))).ends_with("기본")
+
+
+## 다른 세션이 한 줄로 더한 후보도 같은 길로 (가짜 목록).
+func test_one_line_candidate_works() -> void:
+	HitRecordLog.force = true
+	var d := TestTogglesData.new()
+	d.items.assign([{"id": &"t", "label": "시험", "res": "res://data/heroes/gwanggaeto.tres", "prop": "kit:counter:stun_time",
+		"values": [0.5, 2.0], "default": 1}])
+	TestToggles.data_override = d
+	GameSettings.test_toggles["t"] = 0
+	TestToggles.apply()
+	var tp := TestToggles._resolve("res://data/heroes/gwanggaeto.tres", "kit:counter:stun_time")
+	assert_float(float((tp[0] as Object).get(tp[1]))).is_equal(0.5)
+	assert_str(TestToggles.summary()).contains("t=0.5")
