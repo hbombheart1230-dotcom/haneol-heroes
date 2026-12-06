@@ -100,8 +100,10 @@ func test_bosses_and_trios_use_plan_l1() -> void:
 	for st_id in ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]:
 		var st := load("res://data/stages/%s.tres" % st_id) as StageTheme
 		for e: EnemyData in (st.waves.waves[2] as WaveData).elite_group:
-			ids.append(String(e.resource_path.get_file().get_basename()))
-	assert_int(ids.size()).is_equal(17)  # 경복궁 3물결 정예 4 (여진 정예 둘, 12-07 보통 되돌리기)
+			var eid := String(e.resource_path.get_file().get_basename())
+			if not ids.has(eid):  # 같은 정예가 둘이어도 (경복궁 3물결 여진 정예) 한 종으로
+				ids.append(eid)
+	assert_int(ids.size()).is_equal(16)  # 우두머리 넷 + 셋 무리 12종
 	for id in ids:
 		var f := (load("res://data/enemies/%s.tres" % id) as EnemyData).boss_feel
 		assert_float(f.summon_every).override_failure_message(id).is_equal(15.0)
