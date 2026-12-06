@@ -1,0 +1,94 @@
+class_name BodyMotion
+extends RefCounted
+## BodyMotionData 실행 (그림만, 사용자 2026-12-08): 영웅 몸 그림(PlayerView)을 돌리거나 벰 쪽으로 번쩍 옮긴다.
+## 판정·피해·플레이어 자리(맞는 자리·카메라)는 건드리지 않는다. 몸 옮김은 BackHop.lift처럼 우리 몫만
+## view.position에 더하고 빼서, 구역 넘기(ZoneHop)가 그림 자리를 직접 쓰는 동안과 겹쳐도 틀어지지 않는다.
+## 시간은 TickDelay(물리 틱, 시뮬과 같음)를 플레이어 아래에 둔다 → 영웅이 사라지면 같이 사라진다.
+
+## view에 적어 두는 지금 우리 몫 (px, 플레이어 기준).
+const META := &"body_motion_off"
+
+
+static func view_of(p: Player) -> PlayerView:
+	return p.get_node_or_null("PlayerView") as PlayerView if p else null
+
+
+## 시전 시작 (PlayerView._on_skill_started): 몸 돌려 베기(SPIN)만. 순간이동(BLINK)은 벰 방향을 아는 기술이 blink를 부른다.
+## 바라보는 쪽부터 휘감는 그림(vfx_impact.piece_dir)과 같은 쪽으로 spin_steps칸 돈다.
+static func on_cast(view: PlayerView, def: SkillDef) -> void:
+	var m := def.body_motion if def else null
+	var p := view.player if view else null
+	if m == null or m.kind != BodyMotionData.Kind.SPIN or p == null or not p.is_inside_tree():
+		return
+	_play(view, m, 0, m.spin_sec, def.hero_over_fx)
+	var start := p.facing.angle() if p.facing.length_squared() > 0.0001 else -PI * 0.5
+	var sgn := 1.0 if def.vfx_impact == null or def.vfx_impact.piece_dir >= 0.0 else -1.0
+	var n := maxi(m.spin_steps, 1)
+	var step := m.spin_sec / n
+	for i in n:
+		var d := Vector2.from_angle(start + sgn * TAU * i / n)
+		_at(p, step * i, func() -> void: FaceTarget.look(p, d, step * 1.5))
+
+
+## 순간이동 세 벰 (CounterSlashSkill이 벰마다 쪽을 넘긴다): 벰 k는 k × blink_step초 뒤 그 쪽 blink_px 앞에 번쩍 + anims[k],
+## 마지막 벰 뒤 blink_return초에 제자리.
+static func blink(p: Player, def: SkillDef, dirs: Array[Vector2]) -> void:
+	var m := def.body_motion if def else null
+	var view := view_of(p)
+	if m == null or m.kind != BodyMotionData.Kind.BLINK or view == null or not p.is_inside_tree() or dirs.is_empty():
+		return
+	for k in dirs.size():
+		var d := dirs[k].normalized()
+		_at(p, m.blink_step * k, func() -> void:
+			if is_instance_valid(view):
+				move(view, d * m.blink_px, m)
+				FaceTarget.look(p, d, m.blink_step + 0.1)
+				_play(view, m, k, m.blink_step, def.hero_over_fx))
+	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:
+		if is_instance_valid(view):
+			move(view, Vector2.ZERO, m))
+
+
+## 몸 그림을 플레이어 자리 + off로 (지난 우리 몫을 빼고 새 몫을 더함). 옮길 때 지나간 길에 붓 자국.
+static func move(view: PlayerView, off: Vector2, m: BodyMotionData = null) -> void:
+	var p := view.player
+	var prev: Vector2 = view.get_meta(META, Vector2.ZERO)
+	if p == null or not p.is_physics_processing():
+		view.set_meta(META, Vector2.ZERO)  # 구역 넘기 등이 그림 자리를 직접 쓰는 중: 손대지 않고 우리 몫은 잊는다
+		return
+	if off == prev:
+		return
+	view.position += off - prev
+	view.set_meta(META, off)
+	if m:
+		_streak(p, p.global_position + prev, p.global_position + off, m)
+
+
+static func offset(view: PlayerView) -> Vector2:
+	return view.get_meta(META, Vector2.ZERO) if view else Vector2.ZERO
+
+
+static func _streak(p: Player, from: Vector2, to: Vector2, m: BodyMotionData) -> void:
+	var tex := m.streak_tex
+	if tex == null and p.hero and p.hero.dash_style:
+		tex = p.hero.dash_style.path_strip  # 회피 자취와 같은 물빛 붓 (새 그림 없음)
+	if tex and from.distance_squared_to(to) > 1.0:
+		Feedback.vfx_strip(tex, from, to, m.streak_width, m.streak_time, m.streak_time * 0.3)
+
+
+## 몸 동작 한 번. play_oneshot이 '기술 그림 위' 표시를 끄므로 그 기술 값으로 다시 켠다.
+static func _play(view: PlayerView, m: BodyMotionData, k: int, sec: float, over_fx: bool) -> void:
+	if m.anims.is_empty():
+		return
+	view.play_oneshot(String(m.anims[k % m.anims.size()]), sec)
+	view._over_fx = over_fx
+
+
+## sec초 뒤 (0이면 지금) f. 플레이어가 사라졌으면 부르지 않는다.
+static func _at(p: Player, sec: float, f: Callable) -> void:
+	if sec <= 0.0:
+		f.call()
+		return
+	TickDelay.after(p, sec, func() -> void:
+		if is_instance_valid(p):
+			f.call())

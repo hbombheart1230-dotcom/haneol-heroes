@@ -38,6 +38,8 @@ extends Resource
 @export var range_rings: bool = true
 ## 충전 기술만: 모으는 동안 시전 동작 첫 칸(모으는 자세)을 붙잡는다 (서 있을 때).
 @export var charge_pose: bool = true
+## 영웅 몸이 직접 치는 모습 (그림만, BodyMotion): 몸 돌려 베기·순간이동 벰. 비면 cast_anim 그대로 (사용자 2026-12-08).
+@export var body_motion: BodyMotionData
 @export_group("조준 보정")
 ## 방향 기술만: 바라보는 방향 ± 이 각도의 절반 안에 적이 있으면 그쪽으로 (0이면 끔). 사거리(px),
 ## 부채꼴 안에 없을 때 가장 가까운 적 쪽으로 돌릴지.

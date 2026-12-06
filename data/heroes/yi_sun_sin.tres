@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado_burst.tres" id="vs_pado_burst"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil.tres" id="vs_haeil"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_counter.tres" id="vs_counter"]
+[ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_spin.tres" id="bm_spin"]
+[ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_blink.tres" id="bm_blink"]
 [ext_resource type="Resource" path="res://data/heroes/dash/yi_sun_sin.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_water.png" id="proj_art"]
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_blade.png" id="wave_art"]
@@ -115,6 +117,7 @@ range_rings = false
 cast_speed = 1.0
 cast_lead = 0.04
 hero_over_fx = true
+body_motion = ExtResource("bm_spin")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")
@@ -215,6 +218,8 @@ knockback = 520.0
 cone_deg = 140.0
 cuts = 3
 cut_gap = 0.08
+impact_ahead = 0.62
+impact_fit = 0.4
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_counter")
@@ -224,6 +229,7 @@ sfx_layers = Array[StringName]([&"gugak_buk", &"gugak_big"])
 cast_anim = &"cast_counter"
 hero_over_fx = true
 cast_lead = 0.06
+body_motion = ExtResource("bm_blink")
 
 [sub_resource type="Resource" id="Kit_yi"]
 script = ExtResource("3_kit")

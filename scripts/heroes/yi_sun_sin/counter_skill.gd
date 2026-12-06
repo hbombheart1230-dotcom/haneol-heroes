@@ -15,6 +15,10 @@ extends SkillDef
 @export var cone_deg: float = 0.0
 @export var cuts: int = 1
 @export var cut_gap: float = 0.08
+## 부채 터짐 그림(vfx_impact) 자리·크기 = 반경 × 이 비율 (앞으로 얼마나, 판정 반경 얼마에 맞춤).
+## 0.5·0.5면 그림 뒤 끝이 몸 한가운데라 첫 0.4초 몸을 덮었다 (사용자 2026-12-08 '튀는 효과를 몸에서 떼고') → 앞으로 밀고 줄여 몸 밖에서 시작.
+@export var impact_ahead: float = 0.5
+@export var impact_fit: float = 0.5
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
@@ -56,6 +60,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 ## 앞 부채 여러 번 벰: 첫 벰은 누르는 순간, 나머지는 물리 틱 지연. 피해는 cuts로 나누고 남는 몫은 마지막에. 반환: 첫 벰 맞힌 수.
 func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 	var dir := cone_dir(ctx, center)
+	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts))  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
 	var each := damage / cuts
 	var first := 0
 	var mults := {}  # 누른 순간 배율 (반격·처벌 배율이 첫 벰에 끊겨도 나머지 벰이 그대로 받게 — BeatHits keep_cast_mult와 같음)
@@ -72,6 +77,15 @@ func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 				if is_instance_valid(ctx.player):
 					cut.call())
 	return first
+
+
+## 순간이동 벰(BodyMotion.blink)마다 몸이 나타날 쪽: 부채 왼 끝 → 오른 끝 → 가운데 (넷째부터 되풀이, 견본 12-07).
+func body_dirs(dir: Vector2, n: int) -> Array[Vector2]:
+	var half := deg_to_rad(cone_deg) * 0.5
+	var out: Array[Vector2] = []
+	for k in n:
+		out.append(dir.rotated([-half, half, 0.0][k % 3]))
+	return out
 
 
 ## 부채 방향: 막 공격한 적 → 가장 가까운 적 → 바라보는 쪽 (회피는 공격한 적에게서 멀어지는 내닫기라 내닫은 쪽은 등이 된다).
@@ -104,7 +118,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
 		ctx.fx.add_slash(a, b, 18.0, 0.22, fx_color)
 	if k == 0:
-		ctx.impact(center + dir * radius * 0.5, dir, radius * 0.5)
+		ctx.impact(center + dir * radius * impact_ahead, dir, radius * impact_fit)
 	return n
 
 

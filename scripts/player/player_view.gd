@@ -132,6 +132,7 @@ func _on_skill_started(_slot: SkillCaster.Slot, def: SkillDef) -> void:
 	_oneshot_speed = c.speed
 	_hitstop_left = 0.0
 	_over_fx = def != null and def.hero_over_fx
+	BodyMotion.on_cast(self, def)  # 몸 돌려 베기 (그림만, 사용자 2026-12-08)
 
 
 ## 자동 공격 동작은 서 있을 때만. 달리는 중엔 다리를 멈추지 않고 검기 이펙트만 보인다
