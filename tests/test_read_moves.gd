@@ -9,7 +9,7 @@ const DIVE := preload("res://data/enemies/traits/v05_dash_dive.tres")
 ## 전장 → (전장 성질 id, 붙는 적 id)
 const STAGES := {
 	"four_garrisons_1443": ["v05_backstab", "jurchen_soldier"],
-	"tsushima_1419": ["v05_hazard_avoid", "waegun_soldier"],
+	"tsushima_1419": ["v05_hazard_avoid", "tsushima_wako_a"],  # 12-07 왜구 졸병 셋 (성질은 셋 다)
 	"silla_relief_400": ["v05_shield_wall", "chaser"],
 	"chochungdo2_garden": ["v05_dash_dive", "cc_mantis_captain"],  # 물결 4·6 대장
 }

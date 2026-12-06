@@ -1,0 +1,121 @@
+{
+  "name": "mukpodo_squirrel",
+  "model": "res://assets/models/meshy/mukpodo_squirrel/web.glb",
+  "ortho_size": 4.2,
+  "frame": 224,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "run",
+      "src": "Walk_Fight_Forward",
+      "frames": 8,
+      "fps": 5.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "attack",
+      "src": "Charged_Spell_Cast",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "strike": 2.35,
+      "times": [
+        0.9,
+        1.45,
+        1.75,
+        1.95,
+        2.35,
+        2.67
+      ],
+      "aim": true
+    },
+    {
+      "key": "hit",
+      "src": "Hit_Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "times": [
+        0.15,
+        0.35,
+        0.6
+      ],
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "attack2",
+      "src": "Charged_Slash",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "strike": 0.6,
+      "times": [
+        0.0,
+        0.2,
+        0.39,
+        0.6,
+        0.9,
+        1.4
+      ],
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "charge",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "frames": 8,
+      "fps": 12.0,
+      "loop": true,
+      "aim": true
+    },
+    {
+      "key": "slam",
+      "src": "Heavy_Hammer_Swing",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "aim": true
+    },
+    {
+      "key": "shout",
+      "src": "Charged_Spell_Cast",
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "frames": 6,
+      "fps": 8.0,
+      "loop": false,
+      "aim": true
+    },
+    {
+      "key": "death",
+      "src": "Dead",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "start": 1.4,
+      "end": 2.5
+    }
+  ]
+}
