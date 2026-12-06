@@ -28,6 +28,13 @@ extends SkillDef
 @export var final_shake: float = 0.0
 @export var final_push: float = 0.0
 @export var final_sfx: Array[StringName] = []
+@export_group("모은 만큼 (사용자 2026-12-06 ② A+B)")
+## 모으기 마디(0 조금·1 반·2 거의·3 다)마다 조이는 박자 수 (비면 squeeze_hits) — 총 피해는 그대로 나눔.
+@export var hits_by_stage: PackedInt32Array = PackedInt32Array()
+## 마디마다 끝난 자리에 남는 먹 자국 시간(초, 0이면 없음): 그 안 적 느림 mark_slow배, 피해 없음.
+@export var mark_by_stage: PackedFloat32Array = PackedFloat32Array()
+@export var mark_slow: float = 0.7
+@export var mark_color: Color = Color(0.2, 0.15, 0.25, 1)
 @export_group("모으며 조준 (끌면)")
 ## 모으는 동안 끌면 화폭 가운데를 그 방향으로 이만큼(px) 옮긴다 (끌지 않으면 영웅 자리).
 @export var steer_offset: float = 200.0
@@ -68,24 +75,45 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, r, delay + 0.3, fx_color)
 		ctx.fx.add_ring(center, r * 0.97, delay + 0.3, Color(Ink.INK, 0.6))
-	var squeezed := squeeze_hits > 1 and not trapped.is_empty()
+	var n := hits_for(c)
+	var squeezed := n > 1 and not trapped.is_empty()
 	if squeezed:
-		_squeeze(ctx, trapped, center, r)
+		_squeeze(ctx, trapped, center, r, n)
 	var run := TrapRun.new(self, ctx, trapped, center, r)
 	run.squeezed = squeezed
+	run.mark_time = _stage_val(mark_by_stage, c, 0.0)
 	return run
 
 
+## 이번 모으기의 조이는 박자 수.
+func hits_for(c: float) -> int:
+	return maxi(roundi(_stage_val(_ints(hits_by_stage), c, float(squeeze_hits))), 1)
+
+
+func _ints(a: PackedInt32Array) -> PackedFloat32Array:
+	var f := PackedFloat32Array()
+	for v in a:
+		f.append(float(v))
+	return f
+
+
+## 모으기 마디 값 (표가 비거나 마디 정보가 없으면 dflt).
+func _stage_val(table: PackedFloat32Array, c: float, dflt: float) -> float:
+	if table.is_empty() or charge_scaling == null:
+		return dflt
+	return table[clampi(charge_scaling.stage_of(c), 0, table.size() - 1)]
+
+
 ## 첫 간격: squeeze_start부터 delay까지 n-1칸이 squeeze_accel배씩 줄어들게.
-func squeeze_gap() -> float:
-	var n := maxi(squeeze_hits, 2)
+func squeeze_gap(hits: int = -1) -> float:
+	var n := maxi(hits if hits > 0 else squeeze_hits, 2)
 	var a := clampf(squeeze_accel, 0.1, 1.0)
 	var span := maxf(delay - squeeze_start, 0.05)
 	return span / float(n - 1) if is_equal_approx(a, 1.0) else span * (1.0 - a) / (1.0 - pow(a, n - 1))
 
 
-func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float) -> void:
-	var rake := WaveRake.standalone(ctx, center, squeeze_gap())
+func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: float, n: int) -> void:
+	var rake := WaveRake.standalone(ctx, center, squeeze_gap(n))
 	rake.accel = squeeze_accel
 	rake.sfx = &"mat_ink"
 	var beats := beat_vfx != null or final_vfx != null
@@ -93,14 +121,14 @@ func _squeeze(ctx: SkillContext, trapped: Array[Enemy], center: Vector2, r: floa
 	rake.finale = not beats  # 마무리 멈춤은 마지막 박자가 직접 (두 번 멈추지 않게)
 	var dmg := roundi(damage * damage_mult)
 	for en in trapped:
-		var pl := WaveRake.plan(dmg, squeeze_hits, squeeze_last_weight, final_push, 0.0)  # 밀침은 마지막 타에만
+		var pl := WaveRake.plan(dmg, n, squeeze_last_weight, final_push, 0.0)  # 밀침은 마지막 타에만
 		var out := en.global_position - center
 		rake.schedule(en, squeeze_start, pl[0], pl[1], out.normalized() if out.length_squared() > 1.0 else Vector2.RIGHT)
 	if beats:
 		var t := squeeze_start
-		var gap := squeeze_gap()
-		for k in squeeze_hits:
-			var last := k == squeeze_hits - 1
+		var gap := squeeze_gap(n)
+		for k in n:
+			var last := k == n - 1
 			rake.schedule_fx(t, _beat.bind(ctx, center, r, last))
 			t += gap
 			gap *= squeeze_accel
@@ -125,6 +153,8 @@ class TrapRun extends SkillRun:
 	var left: float
 	## 조이는 타가 피해를 넣었다 (끝에는 연출만).
 	var squeezed: bool = false
+	## 끝난 자리에 남길 먹 자국 시간 (0이면 없음).
+	var mark_time: float = 0.0
 
 	func _init(p_skill: CanvasSkill, p_ctx: SkillContext, p_trapped: Array[Enemy], p_center: Vector2, p_r: float) -> void:
 		skill = p_skill
@@ -143,6 +173,7 @@ class TrapRun extends SkillRun:
 				elif is_instance_valid(en) and ctx.hit(en, roundi(skill.damage * skill.damage_mult)):
 					hits += 1
 			Feedback.impact_haptic()  # 그림은 펼칠 때 이미 나왔다 (다시 펼치지 않음)
+			_mark()
 			if squeezed and skill.final_vfx:  # 마지막 박자가 이미 터짐·멈춤·흔들림을 냈다
 				finished = true
 				return finished
@@ -151,6 +182,21 @@ class TrapRun extends SkillRun:
 			ctx.shake(0.25)
 			finished = true
 		return finished
+
+
+	## 먹 자국: 화폭 자리에 느림만 남는 웅덩이 (피해 0, DamageZone).
+	func _mark() -> void:
+		if mark_time <= 0.0 or skill.mark_slow >= 1.0:
+			return
+		var z := DamageZone.new()
+		z.ctx = ctx
+		z.radius = r
+		z.duration = mark_time
+		z.interval = 0.25
+		z.damage = 0
+		z.slow_factor = skill.mark_slow
+		z.color = skill.mark_color
+		ctx.add_to_world(z, center)
 
 
 ## 조준 표시: 끈 방향 steer_offset 자리에 지금 충전의 화폭 반경 원.

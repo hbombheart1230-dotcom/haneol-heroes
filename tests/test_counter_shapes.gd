@@ -1,0 +1,134 @@
+extends GdUnitTestSuite
+## 반격 모양 개성 (사용자 2026-12-07 ⑤ + ④A): 순신 앞 부채 3번 벰 · 광개토 가까이 무겁게 · 세종 멀리 느리게 ·
+## 사임당 꽃자리. 파도격 쿨 2.5초. 피해 숫자는 그대로.
+
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
+const GW := preload("res://data/heroes/gwanggaeto.tres")
+const SJ := preload("res://data/heroes/sejong.tres")
+const SA := preload("res://data/heroes/shin_saimdang.tres")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
+const HEAVY := preload("res://data/enemies/heavy.tres")
+
+var player: Player
+var enemies: Array = []
+var ctx: SkillContext
+
+
+func before_test() -> void:
+	GameTime.reset()
+	enemies = []
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = YI
+	add_child(player)
+	player.global_position = Vector2.ZERO
+	ctx = SkillContext.new()
+	ctx.player = player
+	ctx.world = self
+	ctx.projectile_scene = PROJECTILE_SCENE
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return enemies
+
+
+func after_test() -> void:
+	GameTime.reset()
+	for c in get_children():
+		if c is DamageZone or c is Projectile:
+			remove_child(c)
+			c.free()
+
+
+func _enemy_at(pos: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = HEAVY
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = pos
+	enemies.append(e)
+	return e
+
+
+func _lost(e: Enemy) -> int:
+	return e.health.max - e.health.current
+
+
+func test_yi_counter_is_forward_fan_three_cuts_same_damage() -> void:
+	var s := YI.kit.counter as CounterSlashSkill
+	assert_float(s.cone_deg).is_equal(140.0)
+	assert_int(s.cuts).is_equal(3)
+	assert_float(s.radius).is_equal(260.0)
+	assert_int(s.damage).is_equal(60)
+	var front := _enemy_at(Vector2(200, 0))
+	var back := _enemy_at(Vector2(-200, 0))
+	s.cast(ctx, 0.0)
+	assert_int(_lost(front)).is_equal(20)  # 첫 벰은 누르는 순간 (60 / 3)
+	for i in 30:
+		await get_tree().physics_frame
+	assert_int(_lost(front)).is_equal(60)  # 합은 그대로
+	assert_int(_lost(back)).is_equal(0)  # 뒤쪽은 비움
+
+
+func test_yi_cone_aims_at_nearest_enemy_not_facing() -> void:
+	var s := YI.kit.counter as CounterSlashSkill
+	player.facing = Vector2.UP
+	_enemy_at(Vector2(0, 150))
+	assert_vector(s.cone_dir(ctx, Vector2.ZERO)).is_equal_approx(Vector2.DOWN, Vector2(0.01, 0.01))
+
+
+func test_pado_cooldown_shorter_and_strip_never_overlaps() -> void:
+	var p := YI.kit.dash as PadoSkill
+	assert_float(p.cooldown).is_equal(2.5)
+	assert_int(p.damage_per_hit).is_equal(10)
+	assert_float(p.vfx_impact.strip_time).is_less(p.cooldown)  # 띠가 다음 파도격 전에 사라짐 = 겹침 1
+
+
+func test_gwanggaeto_conqueror_close_and_heavy() -> void:
+	var s := GW.kit.counter as ConquerorSkill
+	assert_float(s.radius).is_equal(220.0)
+	assert_int(s.damage).is_equal(70)
+	assert_float(s.core_stop).is_equal_approx(0.1, 0.001)
+	var near := _enemy_at(Vector2(100, 0))
+	var far := _enemy_at(Vector2(200, 0))
+	assert_float(s.core_mult(near, Vector2.ZERO)).is_equal_approx(1.3, 0.001)
+	assert_float(s.core_mult(far, Vector2.ZERO)).is_equal(1.0)
+
+
+func test_sejong_sundial_far_and_slow() -> void:
+	var s := SJ.kit.counter as SundialSkill
+	assert_float(s.radius).is_equal(360.0)
+	assert_float(s.slow_time).is_equal(3.0)
+	assert_float(s.vfx_impact.piece_sweep).is_equal_approx(0.9, 0.001)
+	assert_int(s.damage).is_equal(30)
+
+
+func test_saimdang_plum_leaves_slow_field_without_damage() -> void:
+	var s := SA.kit.counter as PlumBlossomSkill
+	assert_int(s.damage).is_equal(45)
+	var z := s._field(ctx, Vector2.ZERO)
+	assert_object(z).is_not_null()
+	assert_int(z.damage).is_equal(0)
+	assert_float(z.duration).is_equal(2.5)
+	assert_float(z.slow_factor).is_equal_approx(0.8, 0.001)
+	assert_object(z.art).is_not_null()
+
+
+func _set_mult(e: Enemy, m: float) -> void:  # EnemyDamage.update_mult와 같은 길 (배율 = 체력 보정)
+	e._damage_mult = m
+	var mod := HealthModifier.new(0, m)
+	e.health.modifiers[HealthActionType.Enum.NONE] = mod
+	e.health.modifiers[HealthActionType.Enum.KINETIC] = mod
+
+
+func test_yi_later_cuts_keep_cast_time_multiplier() -> void:
+	var s := YI.kit.counter as CounterSlashSkill
+	var e := _enemy_at(Vector2(200, 0))
+	_set_mult(e, 1.5)  # 누른 순간 반격 배율
+	s.cast(ctx, 0.0)
+	assert_int(_lost(e)).is_equal(30)
+	_set_mult(e, 1.0)  # 첫 벰에 공격이 끊겨 배율이 사라져도
+	for i in 30:
+		await get_tree().physics_frame
+	assert_int(_lost(e)).is_equal(90)  # 60 × 1.5 그대로

@@ -27,6 +27,13 @@ extends SkillDef
 @export var spoke_len_min: float = 1.0
 @export var spoke_jitter_deg: float = 0.0
 
+@export_group("꽃자리 (사용자 2026-12-07 ⑤ 사임당 시간·영역 축)")
+## 0보다 크면 터진 자리에 이 시간(초) 꽃잎 자리가 남아 그 안 적을 field_slow 배율로 느리게 (피해 없음). 반경 = radius × field_k.
+@export var field_time: float = 0.0
+@export var field_slow: float = 0.8
+@export var field_k: float = 0.8
+@export var field_art: Texture2D
+
 @export_group("큰 변형 · 꽃비")
 ## 0보다 크면 이 시간(초) 동안 꽃잎이 남아 계속 피해.
 @export var petal_time: float = 0.0
@@ -76,6 +83,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.damage = 6
 		z.color = fx_color
 		ctx.add_to_world(z, center)
+	_field(ctx, center)
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
@@ -84,3 +92,20 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			var len := radius * VfxRng.range_f(minf(spoke_len_min, 1.0), 1.0)
 			ctx.fx.add_slash(center + d * 30.0, center + d * len, spoke_width, 0.35, fx_color)
 	return SkillRun.instant(hits)  # 멈춤은 꽃잎이 다 닿은 뒤 한 번 (SkillMultiHit.finale)
+
+
+## 꽃자리: 피해 없이 느려짐만 남는 꽃잎 자리 (DamageZone damage 0). 반환: 만든 자리 (시험).
+func _field(ctx: SkillContext, center: Vector2) -> DamageZone:
+	if field_time <= 0.0 or field_slow >= 1.0:
+		return null
+	var z := DamageZone.new()
+	z.ctx = ctx
+	z.radius = radius * field_k
+	z.duration = field_time
+	z.interval = 0.25
+	z.damage = 0
+	z.slow_factor = field_slow
+	z.color = fx_color
+	z.art = field_art
+	ctx.add_to_world(z, center)
+	return z

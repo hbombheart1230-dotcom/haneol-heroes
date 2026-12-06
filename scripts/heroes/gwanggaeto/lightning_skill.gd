@@ -28,6 +28,13 @@ extends SkillDef
 @export var chain_beat: float = 0.09
 @export var crackle_hits: int = 3
 @export var crackle_interval: float = 0.045
+@export_group("다 모으면 끝 큰 벼락 (사용자 2026-12-06 ② A+B)")
+## 1보다 크면 다 모았을 때 마지막 벼락만 반경이 이만큼 크고 last_gap초 늦게 '쾅' (흔들림·소리). 피해는 다른 벼락과 같다.
+@export var last_radius_mult: float = 1.0
+@export var last_gap: float = 0.0
+@export var last_shake: float = 0.0
+@export var last_sfx: StringName = &""
+@export var last_vfx_gain: int = 0
 
 
 ## 모은 만큼 벼락 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_bolts).
@@ -56,9 +63,12 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var rake := WaveRake.standalone(ctx, center, crackle_interval)
 	rake.sfx = &"mat_lightning"
 	var t := 0.0
-	for i in mini(bolt_count(charge), targets.size()):
+	var count := mini(bolt_count(charge), targets.size())
+	var full := charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
+	for i in count:
 		var tg := targets[i]
-		hits += _bolt(ctx, rake, tg.global_position, damage, t)
+		var big := full and last_radius_mult > 1.0 and i == count - 1
+		hits += _bolt(ctx, rake, tg.global_position, damage, t + (last_gap if big else 0.0), big)
 		struck[tg.get_instance_id()] = true
 		var from := tg.global_position
 		var ct := t
@@ -81,15 +91,22 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 
 
 ## 벼락 하나 (delay초 뒤): 줄기·불똥은 떨어질 때, 반경 안 적은 지지직 여러 번. 반환: 맞을 적 수.
-func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: float) -> int:
+func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: float, big: bool = false) -> int:
 	var n := 0
+	var sr := splash_radius * (last_radius_mult if big else 1.0)
 	var draw := func() -> void:
 		if vfx_impact == null and ctx.fx:
 			ctx.fx.add_slash(at + Vector2(0, -420), at, 10.0, 0.22, fx_color)  # 하늘에서 내리꽂힘
-		ctx.impact(at, Vector2.ZERO, splash_radius, splash_radius + splash_edge_px)  # 번개 줄기 + 불똥 (판정 끝에 맞춤)
+		ctx.impact(at, Vector2.ZERO, sr, sr + splash_edge_px)  # 번개 줄기 + 불똥 (판정 끝에 맞춤)
+		if big:  # 끝 큰 벼락: 한 겹 더 크게 + 흔들림·소리
+			if vfx_impact and last_vfx_gain > 0:
+				Feedback.vfx_burst(vfx_impact, at, Vector2.ZERO, vfx_level + last_vfx_gain, sr + splash_edge_px)
+			ctx.shake(last_shake)
+			if last_sfx != &"" and Feedback.instance:
+				Feedback.instance.play(last_sfx, 0.0)
 		if ctx.fx and range_rings:
-			ctx.fx.add_ring(at, splash_radius, 0.3, Color(1, 1, 1))
-	for en in ctx.enemies_in_radius(at, splash_radius):
+			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
+	for en in ctx.enemies_in_radius(at, sr):
 		rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, draw if n == 0 else Callable())
 		n += 1
 	if n == 0:  # 맞을 적이 없어도 벼락은 떨어진다

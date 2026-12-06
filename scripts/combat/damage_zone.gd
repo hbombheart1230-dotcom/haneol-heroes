@@ -18,6 +18,8 @@ var radius_end: float = 0.0
 var slow_end: float = -1.0
 ## 사라지기 직전 한 번 부른다 (이 노드를 넘김): 마무리 한 방 (발묵 꽃 '팍').
 var on_end: Callable
+## 있으면 공통 웅덩이(pool_art) 대신 이 붓 그림 (사임당 매화 꽃자리 = 꽃잎 그림).
+var art: Texture2D
 
 var ticks: int = 0
 var _age: float = 0.0
@@ -69,11 +71,11 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var k := clampf(1.0 - _age / maxf(duration, 0.001), 0.0, 1.0)
-	var art := Feedback.feel_data().pool_art
-	if art:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)
+	var tex: Texture2D = art if art else Feedback.feel_data().pool_art
+	if tex:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)
 		var s := cur_radius() * 2.2
 		draw_set_transform(Vector2.ZERO, _age * 0.8, Vector2.ONE)
-		draw_texture_rect(art, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, 0.8 * k))
+		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, 0.8 * k))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	var spin := _age * 6.0

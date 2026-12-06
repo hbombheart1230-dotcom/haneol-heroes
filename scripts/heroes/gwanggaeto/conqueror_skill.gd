@@ -14,6 +14,11 @@ extends SkillDef
 @export var launch_px: float = 0.0
 ## 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
+@export_group("가까이 무겁게 (사용자 2026-12-07 ④A+⑤ 광개토 무게 축)")
+## 가운데 이 반경(px, 단계 배율 안 받음) 안 적은 날림 × core_launch_mult, 마지막 쾅에 그 적이 있으면 멈춤 core_stop초.
+@export var core_radius: float = 0.0
+@export var core_launch_mult: float = 1.0
+@export var core_stop: float = 0.0
 @export_group("박자 (BeatHits, 쿵-쿵-쾅)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중.
 @export var beats: int = 3
@@ -31,14 +36,15 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
-			ComboSteps.push_out(en, center, launch_px, knockback)
+			ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback)
 			if ctx.hit(en, damage):
 				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		_burst(ctx, center)
 		ctx.shake(0.5)
+		_core_stop(ctx, center, targets)
 	else:
 		var rake := BeatHits.start(ctx, center, targets, damage, beats, beat_interval, beat_last_weight, true, beat_sfx,
-			func(en: Enemy) -> void: ComboSteps.push_out(en, center, launch_px, knockback))
+			func(en: Enemy) -> void: ComboSteps.push_out(en, center, launch_px * core_mult(en, center), knockback))
 		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
 			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
 		_quake(ctx, center, 0.6, 0.25)
@@ -46,7 +52,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			if b == beats - 1:
 				rake.schedule_fx(beat_interval * b, func() -> void:
 					_burst(ctx, center)
-					ctx.shake(0.5))
+					ctx.shake(0.5)
+					_core_stop(ctx, center, targets))
 			else:
 				rake.schedule_fx(beat_interval * b, func() -> void: _quake(ctx, center, 0.8, 0.3))
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
@@ -60,6 +67,26 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.color = fx_color
 		ctx.add_to_world(z, center)
 	return SkillRun.instant(targets.size())  # 멈춤은 마지막 쾅 뒤 한 번 (SkillMultiHit.finale)
+
+
+## 가운데 적 날림 배율 (core_radius 안이면 core_launch_mult).
+func core_mult(en: Enemy, center: Vector2) -> float:
+	if core_radius <= 0.0 or not is_instance_valid(en):
+		return 1.0
+	return core_launch_mult if en.global_position.distance_to(center) <= core_radius else 1.0
+
+
+## 마지막 쾅에 가운데 적이 살아 있으면 쾅 멈춤을 core_stop초로 (더 긴 멈춤이 이김, GameTime.stop). 반환: 걸었는지 (시험).
+func _core_stop(ctx: SkillContext, center: Vector2, targets: Array[Enemy]) -> bool:
+	if core_stop <= 0.0 or core_radius <= 0.0 or not ctx.hit_stop_enabled or not is_instance_valid(ctx.player):
+		return false
+	if not ctx.player.is_inside_tree():
+		return false
+	for en in targets:
+		if is_instance_valid(en) and en.global_position.distance_to(center) <= core_radius:
+			GameTime.stop(ctx.player.get_tree(), core_stop, SkillMultiHit.data().finale_scale, 0.0, true)
+			return true
+	return false
 
 
 ## 앞 쿵: 고리 하나 + 흔들림.

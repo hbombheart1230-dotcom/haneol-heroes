@@ -31,6 +31,13 @@ extends SkillDef
 ## 예전엔 가는 선(약 14px)만 그려 맞는 폭(약 78px)이 안 보였다. band_alpha 0이면 띠 없음.
 ## line_core = 띠 위 별빛 선 굵기 (FxLayer 붓 획 폭, 사용자 2026-12-04 숏폼 "선이 가늘다").
 @export var line_core: float = 6.0
+@export_group("모은 만큼 (사용자 2026-12-06 ② A+C)")
+## 모으기 마디(0 조금·1 반·2 거의·3 다, ChargeScaling.stage_of)마다 부채 각도(도)·별 사이 거리 배율 (비면 spread_degrees·1).
+## 끌어 고른 거리(steer)는 그대로 — 거리 배율은 자동으로 뻗을 때만. 별 수·피해는 그대로.
+@export var spread_by_stage: PackedFloat32Array = PackedFloat32Array()
+@export var spacing_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 0보다 크면 '거의' 마디에 마지막 별 위로 이 크기 배율의 작은 큰 별이 떨어진다 (그림·소리만, 피해 없음).
+@export var near_core_scale: float = 0.0
 @export var line_edge_px: float = 20.0
 @export var band_alpha: float = 0.35
 ## 별 하나가 박히는 간격(초, 연출: 별이 차례로 이어진다).
@@ -125,12 +132,16 @@ func star_count(charge: float) -> int:
 ## 별 위치: 플레이어 앞 부채꼴에 지그재그로 (같은 충전이면 같은 모양). far > 0이면 마지막 별까지의 거리 (기본 reach).
 ## body > 0이면 가운데 별들이 닿는 거리의 하한 (마지막 별은 늘 far).
 ## exact: 가운데 별들도 far까지만 (끌어 고른 거리 그대로, 하한 없음).
-func star_points(origin: Vector2, facing: Vector2, n: int, far: float = -1.0, body: float = -1.0, exact := false) -> PackedVector2Array:
+func star_points(origin: Vector2, facing: Vector2, n: int, far: float = -1.0, body: float = -1.0, exact := false,
+		c: float = -1.0) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	var r := far if exact and far > 0.0 else (maxf(maxf(far, body), reach * aim_body_reach) if far > 0.0 else reach)  # 가운데 별들은 넓게
+	if not exact:
+		r *= _by_stage(spacing_by_stage, c, 1.0)  # 모은 만큼 별 사이가 벌어진다
+	var spread := _by_stage(spread_by_stage, c, spread_degrees)
 	for i in n:
 		var t := float(i + 1) / float(n)
-		var side := (1.0 if i % 2 == 0 else -1.0) * deg_to_rad(spread_degrees) * 0.5 * (0.4 + 0.6 * t)
+		var side := (1.0 if i % 2 == 0 else -1.0) * deg_to_rad(spread) * 0.5 * (0.4 + 0.6 * t)
 		if far > 0.0 and i == n - 1:
 			pts.append(origin + facing * far)  # 마지막 별은 겨눈 자리에 정확히
 			continue
@@ -151,12 +162,13 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var exact := steers_reach() and charge_aim and ctx.aim_steered and ctx.aim_reach_chosen  # 부르기는 거리를 고르지 않음
 	if exact:  # 끌어 고른 거리 (화면 끝에서 자름)
 		far = minf(steer_far(ctx.aim_power), view_reach(ctx.player, from, dir))
-	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45, exact)  # 가운데 별은 가까워도 reach의 0.45 이상
+	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45, exact, charge)  # 가운데 별은 가까워도 reach의 0.45 이상
 	var last := pts[pts.size() - 1]
 	var shown := in_view(ctx, pts, far > 0.0)
 	# 버림: 큰 별(다 모은 마지막 별)이 화면 밖이라 버려졌으면 큰 별도 없다 (남은 별에 옮겨 박지 않음 — 부르기에서 우두머리 위로 몰림)
 	var core := not view_drop_outside or shown[shown.size() - 1] == last
 	var run := StarChainRun.new(self, ctx, shown, _is_full(charge) and core, charge)
+	run.near = core and near_core_scale > 0.0 and charge_scaling != null and charge_scaling.stage_of(charge) == charge_scaling.stages - 1
 	run.tick(0.0)  # 첫 별은 누르는 순간
 	return run
 
@@ -209,6 +221,13 @@ static func fit_scale(origin: Vector2, pts: PackedVector2Array, lo: Vector2, hi:
 	return clampf(k, 0.0, 1.0)
 
 
+## 모으기 마디 값 (표가 비거나 마디 정보가 없으면 dflt).
+func _by_stage(table: PackedFloat32Array, c: float, dflt: float) -> float:
+	if table.is_empty() or c < 0.0 or charge_scaling == null:
+		return dflt
+	return table[clampi(charge_scaling.stage_of(c), 0, table.size() - 1)]
+
+
 func _is_full(charge: float) -> bool:
 	return charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
 
@@ -256,6 +275,8 @@ class StarChainRun extends SkillRun:
 	var rake: WaveRake = null
 	var shower: StarShower = null
 	var full := false
+	## '거의' 마디: 마지막 별에 작은 큰 별 (그림·소리만).
+	var near := false
 
 	func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, p_full: bool = false,
 			p_charge: float = 1.0) -> void:
@@ -299,6 +320,8 @@ class StarChainRun extends SkillRun:
 				shower.add_star(pts[next], next)
 				if full and next == pts.size() - 1:
 					shower.add_core(pts[next])  # 다 모았으면 겨눈 별에 큰 별
+				elif near and next == pts.size() - 1:
+					shower.add_core_visual(pts[next], skill.near_core_scale)  # 거의: 작은 큰 별 (피해 없음)
 			prev = pts[next]
 			next += 1
 			wait += skill.star_step
@@ -311,9 +334,9 @@ func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, p
 	var pts := PackedVector2Array([Vector2.ZERO])
 	if steers_reach():
 		var at := (canvas as Node2D).global_position if canvas is Node2D else Vector2.ZERO
-		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), minf(steer_far(power), view_reach(canvas, at, dir)), -1.0, true))
+		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), minf(steer_far(power), view_reach(canvas, at, dir)), -1.0, true, c))
 	else:
-		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c)))
+		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), -1.0, -1.0, false, c))
 	ChargeAim.draw_polyline_aim(canvas, pts, line_width, c, d)
 	return true
 

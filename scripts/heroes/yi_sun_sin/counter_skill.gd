@@ -10,7 +10,11 @@ extends SkillDef
 @export var launch_px: float = 0.0
 ## 고리 그림(vfx_impact)·X자 칼자국의 끝 = 칼이 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참과 같음.
 @export var ring_edge_px: float = 20.0
-## 히트스톱 길이(실시간 초).
+@export_group("좁고 빠르게 여러 번 (사용자 2026-12-07 ⑤ 순신 속도 축)")
+## 0보다 크면 원 대신 막 공격한 적 쪽(없으면 가장 가까운 적, 그것도 없으면 바라보는 쪽, cone_dir) 이 각도(도) 부채를 cuts번 cut_gap초 간격으로 벤다 (피해 합 그대로 나눔, 날림은 마지막 벰에).
+@export var cone_deg: float = 0.0
+@export var cuts: int = 1
+@export var cut_gap: float = 0.08
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
@@ -29,6 +33,10 @@ extends SkillDef
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var hits := 0
+	if cone_deg > 0.0 and cuts > 0:
+		hits = _cone_cuts(ctx, center)
+		_blades(ctx)
+		return SkillRun.instant(hits)
 	for en in ctx.enemies_in_radius(center, radius):
 		ComboSteps.push_out(en, center, launch_px, knockback)
 		ctx.hit(en, damage)
@@ -41,6 +49,66 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		for i in 4:  # X자 칼자국: 끝이 칼끝 (예전 반경 × 0.9 → 칼끝의 0.83배)
 			var d := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * (radius + ring_edge_px)
 			ctx.fx.add_slash(center - d, center + d, 16.0, 0.25, fx_color)
+	_blades(ctx)
+	return SkillRun.instant(hits)  # 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
+
+
+## 앞 부채 여러 번 벰: 첫 벰은 누르는 순간, 나머지는 물리 틱 지연. 피해는 cuts로 나누고 남는 몫은 마지막에. 반환: 첫 벰 맞힌 수.
+func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
+	var dir := cone_dir(ctx, center)
+	var each := damage / cuts
+	var first := 0
+	var mults := {}  # 누른 순간 배율 (반격·처벌 배율이 첫 벰에 끊겨도 나머지 벰이 그대로 받게 — BeatHits keep_cast_mult와 같음)
+	for en in ctx.enemies_in_radius(center, radius):
+		mults[en.get_instance_id()] = en._damage_mult
+	for k in cuts:
+		var last := k == cuts - 1
+		var dmg := damage - each * (cuts - 1) if last else each
+		var cut := func() -> int: return _cut(ctx, center, dir, dmg, last, k, mults)
+		if k == 0:
+			first = cut.call()
+		elif ctx.player.is_inside_tree():
+			TickDelay.after(ctx.player.get_parent(), cut_gap * k, func() -> void:
+				if is_instance_valid(ctx.player):
+					cut.call())
+	return first
+
+
+## 부채 방향: 막 공격한 적 → 가장 가까운 적 → 바라보는 쪽 (회피는 공격한 적에게서 멀어지는 내닫기라 내닫은 쪽은 등이 된다).
+func cone_dir(ctx: SkillContext, center: Vector2) -> Vector2:
+	var en := SkillAim.target(ctx, true)
+	if en and en.global_position.distance_squared_to(center) > 1.0:
+		return (en.global_position - center).normalized()
+	var f := ctx.player.facing
+	return f.normalized() if f.length_squared() > 0.0001 else Vector2.UP
+
+
+## 부채 한 번: 칼끝 반경 안·부채 안 적을 베고 붓 칼자국 (번갈아 좌우로 비스듬히).
+func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool, k: int, mults: Dictionary) -> int:
+	var n := 0
+	var half := deg_to_rad(cone_deg) * 0.5
+	for en in ctx.enemies_in_radius(center, radius):
+		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
+			continue
+		if last:
+			ComboSteps.push_out(en, center, launch_px, knockback)
+		var amount := dmg
+		var m0: float = mults.get(en.get_instance_id(), 0.0)
+		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:
+			amount = roundi(dmg * m0 / en._damage_mult)
+		if ctx.hit(en, amount, k == 0 or last):  # 멈춤은 첫 벰·마지막 벰만 (가운데는 흘려 다다닥)
+			n += 1
+	if is_instance_valid(ctx.fx):
+		var side := 0.5 if k % 2 == 0 else -0.5
+		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
+		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
+		ctx.fx.add_slash(a, b, 18.0, 0.22, fx_color)
+	if k == 0:
+		ctx.impact(center + dir * radius * 0.5, dir, radius * 0.5)
+	return n
+
+
+func _blades(ctx: SkillContext) -> void:
 	for i in radial_blades:
 		var dir := Vector2.from_angle(TAU * i / float(radial_blades))
 		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
@@ -60,4 +128,3 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 			var rake := WaveRake.attach(ctx, p, WaveRake.plan(blade_damage, blade_rake_hits, 2.0, blade_push, 0.35),
 				blade_rake_interval, 24)
 			rake.finale = false  # 멈춤은 반격 자신의 한 번만 (검기가 사라질 때 또 멈추지 않는다)
-	return SkillRun.instant(hits)  # 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
