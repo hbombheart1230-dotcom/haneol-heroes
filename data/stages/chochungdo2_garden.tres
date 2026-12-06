@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/chochungdo2_grass_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/chochungdo2_grass_3.tres" id="hz_3"]
 [ext_resource type="Resource" path="res://data/stages/looks/chochungdo.tres" id="look"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/full/chochungdo_b.ogg" id="2_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/chochungdo2_a.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/brush.png" id="p_brush"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/inkstone.png" id="p_inkstone"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/rock_a.png" id="p_rock_a"]
@@ -37,7 +37,7 @@
 [ext_resource type="Resource" path="res://data/enemies/cc_beetle_drummer.tres" id="e_beetle_drummer"]
 [ext_resource type="Resource" path="res://data/enemies/chochungdo2_mantis.tres" id="e_cc_frog"]
 [ext_resource type="Resource" path="res://data/breakables/chochungdo.tres" id="b_chochungdo"]
-[ext_resource type="Resource" path="res://data/songs/v05_alt_chochungdo.tres" id="song"]
+[ext_resource type="Resource" path="res://data/songs/v05_chochungdo2.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/watermelon.png" id="p_watermelon"]
 

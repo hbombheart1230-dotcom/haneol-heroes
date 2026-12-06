@@ -1,12 +1,12 @@
 extends GdUnitTestSuite
-## 전장 노래는 곡 전체를 끝까지 틀고 다음 곡으로 겹쳐 넘긴다 (사용자 규칙 2026-12-07). 1장은 두 판을 번갈아, 2·3장은 한 곡 반복.
+## 전장 노래는 곡 전체를 끝까지 틀고 다음 곡으로 겹쳐 넘긴다 (사용자 규칙 2026-12-07). 1·2장은 두 판을 번갈아, 3장은 한 곡 반복.
 
-const CH1 := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo"]
-const ONE_SONG := ["v05_alt_hansan", "v05_alt_manchuria", "v05_alt_gyeongbok", "v05_alt_chochungdo",
-	"v05_noryang_1598", "v05_silla_rescue", "v05_sagun6jin", "v05_mukpodo"]
+const CH1 := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo",
+	"v05_myeongnyang", "v05_yodong", "v05_tsushima", "v05_chochungdo2"]  # 1·2장: 두 판 번갈아
+const ONE_SONG := ["v05_noryang_1598", "v05_silla_rescue", "v05_sagun6jin", "v05_mukpodo"]
 
 
-func test_ch1_alternates_two_whole_songs() -> void:
+func test_ch1_ch2_alternate_two_whole_songs() -> void:
 	for id in CH1:
 		var song := load("res://data/songs/%s.tres" % id) as StageSong
 		assert_int(song.stage_takes.size()).is_equal(2)
@@ -23,12 +23,13 @@ func test_ch1_alternates_two_whole_songs() -> void:
 				var o := list.get_list_stream(i) as AudioStreamOggVorbis
 				assert_str(o.resource_path).is_empty()  # 사본: 원본 파일 리소스는 그대로
 				assert_bool(o.loop).is_false()
-				assert_float(takes[i].get_length()).is_greater(120.0)  # 곡 전체 (구간 아님)
+				assert_float(takes[i].get_length()).is_greater(45.0)  # 곡 전체 (명량 우두머리 B 51초가 가장 짧다)
 				# 넘기는 때: 곡 끝에서 take_fade초 앞, 한 박 안쪽
 				var switch_at := o.beat_count * 60.0 / o.bpm
 				assert_float(o.get_length() - switch_at).is_between(song.take_fade, song.take_fade + 60.0 / o.bpm)
-		for sec in [&"intro", &"outro"]:  # 전주·후주는 구간 그대로
-			assert_bool(s.get_clip_stream(StageSong.SECTIONS.find(sec)) is AudioStreamOggVorbis).is_true()
+		if song.intro:  # 1장: 전주·후주는 구간 그대로 (2장 새 곡엔 없음)
+			for sec in [&"intro", &"outro"]:
+				assert_bool(s.get_clip_stream(StageSong.SECTIONS.find(sec)) is AudioStreamOggVorbis).is_true()
 		assert_object(s.get_clip_stream(2)).is_null()  # 후렴 구간 파일은 정리됨 (보스는 곡 전체)
 		assert_str(String(RunMusic.section_for(&"boss", song))).is_equal("boss")
 

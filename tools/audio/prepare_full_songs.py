@@ -21,7 +21,7 @@ from prepare_v05 import TARGET, lufs_fit  # noqa: E402
 
 SILENCE_DB = -50.0
 
-## (id, 원곡, 종류). 1장은 무대마다 두 판 (첫 판 = 지금 쓰는 판, docs/song_prompts.md "실제 쓰는 판"), 3장은 한 판씩.
+## (id, 원곡, 종류). 1·2장은 무대마다 두 판 (1장 첫 판 = docs/song_prompts.md "실제 쓰는 판"), 3장은 한 판씩.
 SONGS = [
     ("hansan_a", "hansan_jindo_v2.mp3", "verse"),
     ("hansan_b", "hansan_jindo_v1.mp3", "verse"),
@@ -47,6 +47,23 @@ SONGS = [
     ("sagun_boss", "v05/sagun_boss_B.mp3", "boss"),
     ("mukpodo", "v05/mukpodo_stage_B.mp3", "verse"),
     ("mukpodo_boss", "v05/mukpodo_boss_B.mp3", "boss"),
+    # 2장 새 곡 (docs/song_prompts_ch2.md, 2026-12-07). 사용자가 고르기 전까지 첫 판 A, 다음 판 B.
+    ("myeongnyang_a", "v05/myeongnyang_stage_A.mp3", "verse"),
+    ("myeongnyang_b", "v05/myeongnyang_stage_B.mp3", "verse"),
+    ("myeongnyang_boss_a", "v05/myeongnyang_boss_A.mp3", "boss"),
+    ("myeongnyang_boss_b", "v05/myeongnyang_boss_B.mp3", "boss"),
+    ("yodong_a", "v05/yodong_stage_A.mp3", "verse"),
+    ("yodong_b", "v05/yodong_stage_B.mp3", "verse"),
+    ("yodong_boss_a", "v05/yodong_boss_A.mp3", "boss"),
+    ("yodong_boss_b", "v05/yodong_boss_B.mp3", "boss"),
+    ("tsushima_a", "v05/tsushima_stage_A.mp3", "verse"),
+    ("tsushima_b", "v05/tsushima_stage_B.mp3", "verse"),
+    ("tsushima_boss_a", "v05/tsushima_boss_A.mp3", "boss"),
+    ("tsushima_boss_b", "v05/tsushima_boss_B.mp3", "boss"),
+    ("chochungdo2_a", "v05/chochungdo2_stage_A.mp3", "verse"),
+    ("chochungdo2_b", "v05/chochungdo2_stage_B.mp3", "verse"),
+    ("chochungdo2_boss_a", "v05/chochungdo2_boss_A.mp3", "boss"),
+    ("chochungdo2_boss_b", "v05/chochungdo2_boss_B.mp3", "boss"),
 ]
 
 
