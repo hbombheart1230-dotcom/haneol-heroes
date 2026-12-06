@@ -35,6 +35,10 @@ extends SkillDef
 @export var last_shake: float = 0.0
 @export var last_sfx: StringName = &""
 @export var last_vfx_gain: int = 0
+## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 그림(반경 = 큰 벼락 판정)·땅울림 소리.
+@export var last_stop: float = 0.0
+@export var last_ground_vfx: SkillVfxData
+@export var last_ground_sfx: StringName = &""
 @export_group("끝 번개 여운 (사용자 2026-12-07 '광개토도 모으기 스킬이 짧고 범위가 좁아')")
 ## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게
 ## 지지직 한 타 (damage × linger_damage_k = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
@@ -114,6 +118,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 			ctx.shake(last_shake)
 			if last_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(last_sfx, 0.0)
+			_weight(ctx, at, sr)
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
 	for en in ctx.enemies_in_radius(at, sr):
@@ -122,6 +127,16 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 	if n == 0:  # 맞을 적이 없어도 벼락은 떨어진다
 		rake.schedule_fx(delay, draw)
 	return n
+
+
+## 끝 큰 벼락의 무게: 멈칫 + 땅울림 그림·소리 (데이터가 비면 없음).
+func _weight(ctx: SkillContext, at: Vector2, sr: float) -> void:
+	if last_stop > 0.0 and ctx.hit_stop_enabled and is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
+		GameTime.stop(ctx.player.get_tree(), last_stop, 0.05, 0.0, true)
+	if last_ground_vfx:
+		Feedback.vfx_burst(last_ground_vfx, at, Vector2.ZERO, vfx_level, sr + splash_edge_px)
+	if last_ground_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(last_ground_sfx, 0.0, 0.8)
 
 
 ## 끝 번개 여운: big_at초 뒤 큰 벼락 자리에서 linger_pulses번 지지직 (물리 틱 TickDelay — 시뮬도 같은 틱). 반환: 건 여운 수 (시험).

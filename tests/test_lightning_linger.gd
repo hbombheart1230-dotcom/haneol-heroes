@@ -94,3 +94,16 @@ func test_dead_hero_drops_linger() -> void:
 	_step(3.0)
 	assert_int(before - e.health.current).is_less_equal((b[2] as LightningSkill).damage)  # 이미 떨어지던 벼락 몫만 (여운 없음)
 	await get_tree().process_frame
+
+
+## 무게 (메인 12-07): 끝 큰 벼락에 멈칫·땅울림이 데이터로 있고, 멈춤 끈 쪽(시뮬·도우미)은 멈추지 않는다.
+func test_big_bolt_weight() -> void:
+	var s := _sk()
+	assert_float(s.last_stop).is_greater(0.0)
+	assert_object(s.last_ground_vfx).is_not_null()
+	GameTime.reset()
+	_rig(true)  # hit_stop_enabled = false
+	_step(1.5)
+	assert_bool(GameTime.is_stopped()).is_false()
+	GameTime.reset()
+	await get_tree().process_frame
