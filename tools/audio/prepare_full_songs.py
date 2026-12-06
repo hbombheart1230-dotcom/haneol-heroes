@@ -51,7 +51,7 @@ SONGS = [
     ("myeongnyang_a", "v05/myeongnyang_stage_A.mp3", "verse"),
     ("myeongnyang_b", "v05/myeongnyang_stage_B.mp3", "verse"),
     ("myeongnyang_boss_a", "v05/myeongnyang_boss_A.mp3", "boss"),
-    ("myeongnyang_boss_b", "v05/myeongnyang_boss_B.mp3", "boss"),
+    # 명량 우두머리 B판(0:51)은 뺌 — 사용자 12-07 '가': 우두머리는 A판 하나만 반복
     ("yodong_a", "v05/yodong_stage_A.mp3", "verse"),
     ("yodong_b", "v05/yodong_stage_B.mp3", "verse"),
     ("yodong_boss_a", "v05/yodong_boss_A.mp3", "boss"),

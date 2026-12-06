@@ -50,7 +50,7 @@
 
 ## 알아둘 것
 - 3전장 곡(노량·신라 구원·4군 6진·묵포도도)은 목소리가 들어 있고 반주 판(노랫소리 끔용)은 없다.
-- 2전장은 새 Suno 곡 16판 (2026-12-07, `docs/song_prompts_ch2.md`, 원곡 `build/music_src/v05/<전장>_<stage|boss>_<A|B>.mp3`): `data/songs/v05_{myeongnyang,yodong,tsushima,chochungdo2}.tres`가 곡 전체 A → B를 잇는다 (사용자가 고르기 전까지 A가 먼저). 전주·후주 구간·반주 판 없음. 예전 2전장용 alt_* (1전장 안 쓴 판의 구간)는 지웠다 — 그 곡 전체는 1전장 두 번째 판(`full/<무대>_b.ogg`)으로 남는다. 위 표의 alt_* 줄은 기록용.
+- 2전장은 새 Suno 곡 16판 (2026-12-07, `docs/song_prompts_ch2.md`, 원곡 `build/music_src/v05/<전장>_<stage|boss>_<A|B>.mp3`): `data/songs/v05_{myeongnyang,yodong,tsushima,chochungdo2}.tres`가 곡 전체 A → B를 잇는다 (사용자가 고르기 전까지 A가 먼저). 전주·후주 구간·반주 판 없음. 예전 2전장용 alt_* (1전장 안 쓴 판의 구간)는 지웠다 — 그 곡 전체는 1전장 두 번째 판(`full/<무대>_b.ogg`)으로 남는다. 위 표의 alt_* 줄은 기록용. 명량 우두머리는 A판(2:52) 하나만 반복한다 (사용자 12-07 '가': 짧은 B판 0:51은 `full/`에서도 지움, 원곡 mp3는 남김).
 - **곡 전체로 틀기 (2026-12-07 사용자 규칙: "OST는 그냥 다 전체 노래 틀어서 이어 끝까지, 자연스럽게 이어 붙이고")**: 평소·우두머리 자리엔 위 구간 대신 곡 전체(`assets/audio/music/full/<id>.ogg`, `tools/audio/prepare_full_songs.py`, 앞뒤 무음만 자르고 크기만 맞춤)를 끝까지 틀고 다음 곡으로 1.5초 겹쳐 넘긴다 (`StageSong.stage_takes`·`boss_takes`, AudioStreamPlaylist).
   1·2전장은 두 판을 번갈아, 3전장은 그 곡 하나를 반복 (끝 → 처음도 겹쳐서). 전주·후주 구간과 노랫소리 끔 반주는 그대로 (있는 곳만).
   곡에서 나갈 때(후렴·후주로)는 마디를 기다리지 않고 바로 겹친다 (재생 목록엔 마디 박 수가 없다). 곡 전체 파일 24개 약 69MB 늘어남 (원본 품질). 안 들리게 된 1절·후렴·우두머리 구간 파일(1·2·3전장 36개, 약 41.5MB)은 데이터 참조를 끊고 지웠다 (메인 12-07, 원곡 mp3는 build/music_src 그대로). 위 표의 verse·chorus·boss 줄은 기록용. `prepare_v05.py`·`cut_boss.py`를 다시 돌리면 그 파일이 다시 생기니 쓰지 말 것.

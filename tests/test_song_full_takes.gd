@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const CH1 := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo",
 	"v05_myeongnyang", "v05_yodong", "v05_tsushima", "v05_chochungdo2"]  # 1·2장: 두 판 번갈아
+const ONE_BOSS := ["v05_myeongnyang"]  # 우두머리는 한 판만 반복 (사용자 12-07 '가': 명량 B판 0:51 뺌)
 const ONE_SONG := ["v05_noryang_1598", "v05_silla_rescue", "v05_sagun6jin", "v05_mukpodo"]
 
 
@@ -10,7 +11,7 @@ func test_ch1_ch2_alternate_two_whole_songs() -> void:
 	for id in CH1:
 		var song := load("res://data/songs/%s.tres" % id) as StageSong
 		assert_int(song.stage_takes.size()).is_equal(2)
-		assert_int(song.boss_takes.size()).is_equal(2)
+		assert_int(song.boss_takes.size()).is_equal(1 if id in ONE_BOSS else 2)
 		var s := song.interactive()
 		for sec in [&"verse", &"boss"]:
 			var takes: Array[AudioStream] = song.stage_takes if sec == &"verse" else song.boss_takes
@@ -23,7 +24,7 @@ func test_ch1_ch2_alternate_two_whole_songs() -> void:
 				var o := list.get_list_stream(i) as AudioStreamOggVorbis
 				assert_str(o.resource_path).is_empty()  # 사본: 원본 파일 리소스는 그대로
 				assert_bool(o.loop).is_false()
-				assert_float(takes[i].get_length()).is_greater(45.0)  # 곡 전체 (명량 우두머리 B 51초가 가장 짧다)
+				assert_float(takes[i % takes.size()].get_length()).is_greater(60.0)  # 곡 전체 (대마도 우두머리 A 69초가 가장 짧다)
 				# 넘기는 때: 곡 끝에서 take_fade초 앞, 한 박 안쪽
 				var switch_at := o.beat_count * 60.0 / o.bpm
 				assert_float(o.get_length() - switch_at).is_between(song.take_fade, song.take_fade + 60.0 / o.bpm)
