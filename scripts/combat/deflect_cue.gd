@@ -17,7 +17,7 @@ static func on_deflect(d: ArrowDeflectData, ctx: SkillContext, at: Vector2, dir:
 	if d.cue_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(d.cue_sfx, 0.0, d.cue_pitch)
 	var p := _player(ctx)
-	if d.cue_stop > 0.0 and p:
+	if d.cue_stop > 0.0 and p and ctx.hit_stop_enabled:  # 멈춤 끈 쪽 (시뮬·도우미 영웅)은 멈추지 않음 (검토)
 		GameTime.stop(p.get_tree(), d.cue_stop, d.stop_scale, 0.0, true)
 	if d.first_label != "" and not label_shown and p and ctx.fx:
 		label_shown = true
@@ -29,9 +29,9 @@ static func on_hit(d: ArrowDeflectData, ctx: SkillContext, en: Enemy, from: Vect
 	if not is_instance_valid(en):
 		return
 	var p := _player(ctx)
-	if d.hit_stop > 0.0 and p:
+	if d.hit_stop > 0.0 and p and ctx.hit_stop_enabled:
 		GameTime.stop(p.get_tree(), d.hit_stop, d.stop_scale, 0.0, true)
-	if d.hit_shake > 0.0 and p:
+	if d.hit_shake > 0.0 and p and ctx.hit_stop_enabled:
 		ctx.shake(d.hit_shake)
 	if d.hit_big_vfx:
 		Feedback.vfx_burst(d.hit_big_vfx, en.global_position, from, 0)

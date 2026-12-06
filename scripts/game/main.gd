@@ -76,6 +76,7 @@ func _ready() -> void:
 	# 이전 판의 히트스톱·예고 공격 슬롯이 남지 않게 초기화.
 	GameTime.reset()
 	FinisherBite.reset()
+	ArrowDeflect.reset()  # 일제 사격 되날림 수·'튕겨내기' 처음 한 번 글을 판마다 (검토: 앱을 켤 때 한 번만 뜨던 것)
 	EnemyAttack.active_windups = 0
 	for c in get_children():
 		if not (c is CanvasLayer):

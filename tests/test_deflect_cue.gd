@@ -55,3 +55,22 @@ func test_long_label_not_clipped() -> void:
 	assert_float(float(rec["w"])).is_greater_equal(need)
 	fx.add_label(Vector2.ZERO, "가", Color.WHITE, 20)
 	assert_float(float(fx._fx[fx._fx.size() - 1]["w"])).is_equal(160.0)  # 짧은 글은 예전 칸
+
+
+## 멈춤을 끈 쪽(시뮬·도우미 영웅 SkillContext.hit_stop_enabled false)은 튕길 때·맞을 때 멈추지 않는다 (검토).
+func test_no_stop_when_hit_stop_disabled() -> void:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.hit_stop_enabled = false
+	GameTime.reset()
+	DeflectCue.on_deflect(ArrowDeflect.get_default(), ctx, Vector2.ZERO, Vector2.RIGHT)
+	assert_bool(GameTime.is_stopped()).is_false()
+	ctx.hit_stop_enabled = true
+	DeflectCue.on_deflect(ArrowDeflect.get_default(), ctx, Vector2.ZERO, Vector2.RIGHT)
+	assert_bool(GameTime.is_stopped()).is_true()
+	GameTime.reset()
