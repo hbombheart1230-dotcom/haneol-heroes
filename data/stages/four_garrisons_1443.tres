@@ -5,6 +5,9 @@
 ; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
 [ext_resource type="Texture2D" path="res://assets/ui/stage_cards/four_garrisons_1443.png" id="card"]
 ; 졸병 (2026-12-07 3장 차별화 ①): 경복궁 여진 전사·장사 대신 겨울 털옷 여진 — 수치·움직임 그대로.
+; 구역 1 표지 (2026-12-07 3장 차별화 ②): 4군 6진 진터 깃대와 각궁 (전장 패 그림 먹 처리본)를 첫 싸움 화면 안 (-295, 475)에 자리 박음, 막는 원 둘.
+[ext_resource type="Script" path="res://scripts/data/zone_landmark_data.gd" id="lm_script"]
+[ext_resource type="Texture2D" path="res://assets/props/four_garrisons/landmark_flagpole.png" id="lm_pic"]
 [ext_resource type="Resource" path="res://data/enemies/fg_heavy.tres" id="e_new_fg_heavy"]
 [ext_resource type="Resource" path="res://data/enemies/fg_soldier.tres" id="e_new_fg_soldier"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
@@ -128,9 +131,17 @@ xp_mult = 1.3
 call_formation = ExtResource("f_gunner_line")
 call_label = "궁수대, 쏴라!"
 
+[sub_resource type="Resource" id="Landmark_1"]
+script = ExtResource("lm_script")
+texture = ExtResource("lm_pic")
+position = Vector2(-295, 475)
+height = 380.0
+blockers = PackedVector3Array(-60, -30, 90, 70, -30, 80)
+
 [sub_resource type="Resource" id="Zone_own"]
 script = ExtResource("z_script")
 title = "자작나무 숲"
+landmarks = Array[ExtResource("lm_script")]([SubResource("Landmark_1")])
 waves = 2
 wash = Color(0.25, 0.38, 0.55, 0.12)
 entry = Vector2(-5, 1135)
@@ -185,8 +196,8 @@ elite = ExtResource("e_fg_rider")
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1")])
 boss = ExtResource("e_boss_new")
 card_art = ExtResource("card")
-floor_base = Color(0.490, 0.459, 0.429, 1)
-floor_stain = Color(0.25, 0.18, 0.12, 1)
+floor_base = Color(0.79, 0.54, 0.35, 1)
+floor_stain = Color(0.28, 0.19, 0.12, 1)
 vignette = 0.4
 look = ExtResource("look")
 camera_zoom = 1.09

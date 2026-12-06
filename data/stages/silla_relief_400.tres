@@ -5,6 +5,13 @@
 ; 바닥 색 입힘(look) 없음 (2026-12-04): 땅 전장이라 한산의 바다 색을 빌리지 않는다.
 ; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
 [ext_resource type="Texture2D" path="res://assets/ui/stage_cards/silla_relief_400.png" id="card"]
+; 구역 1 표지 (2026-12-07 3장 차별화 ②): 신라 산성 망루 (전장 패 그림 먹 처리본)를 첫 싸움 화면 안 (-273, 541)에 자리 박음, 막는 원 둘.
+; 구역 색 입힘 (2026-12-07 3장 차별화 ②): 봄 들판·강가·종발성 언덕 자기 look, 무대 look = 봄 들판.
+[ext_resource type="Resource" path="res://data/stages/looks/silla_field.tres" id="look_field"]
+[ext_resource type="Resource" path="res://data/stages/looks/silla_river.tres" id="look_river"]
+[ext_resource type="Resource" path="res://data/stages/looks/silla_hill.tres" id="look_hill"]
+[ext_resource type="Script" path="res://scripts/data/zone_landmark_data.gd" id="lm_script"]
+[ext_resource type="Texture2D" path="res://assets/props/silla/landmark_watchtower.png" id="lm_pic"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f_gunner_line"]
 [ext_resource type="Resource" path="res://data/formations/silla_wa_archer_arc.tres" id="f_call_wa"]
@@ -125,9 +132,18 @@ xp_mult = 1.3
 call_formation = ExtResource("f_call_wa")
 call_label = "궁수대, 쏴라!"
 
+[sub_resource type="Resource" id="Landmark_1"]
+script = ExtResource("lm_script")
+texture = ExtResource("lm_pic")
+position = Vector2(-273, 541)
+height = 380.0
+blockers = PackedVector3Array(-60, -30, 90, 70, -30, 80)
+
 [sub_resource type="Resource" id="Zone_own"]
 script = ExtResource("z_script")
 title = "봄 들판 진지"
+look = ExtResource("look_field")
+landmarks = Array[ExtResource("lm_script")]([SubResource("Landmark_1")])
 waves = 2
 entry = Vector2(17, 1201)
 prompt = "강가로 내닫기"
@@ -137,6 +153,7 @@ exits = PackedVector2Array(17, -1532)
 script = ExtResource("z_script")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
 title = "강가"
+look = ExtResource("look_river")
 waves = 2
 walk_area = PackedVector2Array(-5, -1709, 237, -1709, 281, -1444, 502, -1202, 612, -915, 700, -607, 788, -298, 855, 33, 810, 363, 722, 628, 590, 892, 281, 1003, -72, 1003, -402, 959, -601, 760, -799, 496, -843, 143, -777, -166, -733, -430, -557, -651, -402, -959, -204, -1180, -72, -1400)
 entry = Vector2(-72, 937)
@@ -149,6 +166,7 @@ exits = PackedVector2Array(105, -1687)
 script = ExtResource("z_script")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
 title = "종발성 언덕"
+look = ExtResource("look_hill")
 waves = 2
 walk_area = PackedVector2Array(-72, -1158, 171, -1158, 414, -1136, 612, -1069, 744, -893, 855, -607, 855, -298, 810, 33, 788, 363, 722, 628, 612, 848, 414, 1025, 303, 1245, 303, 1466, -248, 1466, -292, 1245, -402, 1091, -491, 892, -689, 694, -799, 363, -843, 33, -887, -254, -887, -518, -755, -783, -579, -981, -358, -1114)
 entry = Vector2(17, 1333)
@@ -178,8 +196,9 @@ elite = ExtResource("e_silla_spear")
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1")])
 boss = ExtResource("e_boss_new")
 card_art = ExtResource("card")
-floor_base = Color(0.490, 0.459, 0.429, 1)
-floor_stain = Color(0.25, 0.18, 0.12, 1)
+look = ExtResource("look_field")
+floor_base = Color(0.87, 0.67, 0.47, 1)
+floor_stain = Color(0.30, 0.24, 0.16, 1)
 vignette = 0.4
 camera_zoom = 1.09
 waves = SubResource("Waves")
