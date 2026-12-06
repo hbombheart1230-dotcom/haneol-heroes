@@ -67,6 +67,7 @@ func _process(delta: float) -> void:
 	_wave_banner.tick(delta, banner_blocked, hold_stage_title)
 	if stage_title_alpha() > 0.0:  # 첫 띠가 위 1/3을 덮는 동안 첫 예고를 미룬다 (사용자 12-07 "저 위에서 뜬금없이")
 		TellUnderUi.hold_attacks(get_tree(), STAGE_TITLE_TIME - state.elapsed)
+		TellUnderUi.mark_banner()
 	badge.player = player
 	badge.tick(delta)
 

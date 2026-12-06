@@ -87,3 +87,15 @@ func test_edge_point_stays_inside() -> void:
 	var at := OffscreenShotCue.edge_point(Vector2(360, 640), Vector2(360, -400), r)
 	assert_float(at.y).is_equal_approx(34.0, 0.01)
 	assert_float(at.x).is_equal_approx(360.0, 0.01)
+
+
+## 첫 띠 동안은 tick 밖에서 바로 여는 예고(대형 일제 겨눔·맞서기)도 시작 않고, 띠가 사라지면 저절로 풀린다.
+func test_banner_blocks_direct_windups_then_expires() -> void:
+	var p: Player = auto_free(Player.new())  # 띠 검사는 영웅을 쓰기 전에 돌려준다
+	var e: Enemy = auto_free(_enemy(Vector2(40, 0)))
+	await get_tree().process_frame
+	TellUnderUi.mark_banner()
+	assert_bool(e.attack.begin_windup(e.global_position, p)).is_false()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_bool(TellUnderUi.banner_holding()).is_false()
