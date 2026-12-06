@@ -1,0 +1,62 @@
+"""2·3장 Meshy API 뼈대 모델 굽기 설정 (2026-12-07, 메인 Meshy 뼈대 배치 build/plan/meshy_api_rig_12-07.md).
+
+모델 = assets/models/meshy/<모델>/web.glb (Meshy 자동 뼈대 + Dead 하나). 명량 방식(make_myeong_jobs.py) 그대로:
+대기·걷기·공격·맞음은 한산 왜군·여진 궁수 동작을 옮기고(aim), 쓰러짐·죽음은 자기 파일의 Dead.
+
+쓰기: python tools/bake/make_ch23_jobs.py
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+import make_myeong_jobs as MJ  # noqa: E402
+from make_myeong_jobs import BOSS, ELITE, HEAVY, M, SOLDIER, borrowed, clip, elite_job, hit, idle, run  # noqa: E402
+
+ARCHER = M + "jurchen_archer/jurchen_archer_v2_web_meshyrig.glb"
+
+
+def own(model):
+    """자기 web.glb의 Dead로 쓰러짐·죽음 (명량 down·death와 같은 구간)."""
+    f = M + model + "/web.glb"
+    return [clip("down", "Dead", f, 8, 10.0, times=[0.31, 1.56, 1.72, 1.87, 1.95, 2.03, 2.34, 2.97]),
+            clip("death", "Dead", f, 6, 10.0, yaw=180, start=1.4, end=2.5)]
+
+
+def fly(model):
+    return clip("fly", "Dead", M + model + "/web.glb", 6, 12.0, yaw=180, start=1.5, end=2.0)
+
+
+def shot():
+    return clip("attack", "Archery_Shot_1", ARCHER, 6, 10.0)
+
+
+# 시트 이름: (모델 폴더, 본뜰 굽기 설정, 동작)
+def jobs():
+    bo = elite_job("waegun_commander")
+    return {
+        # 요동 우두머리 모용희 — 시트 자리 murongxi (지금은 와키자카 그림을 가리킴)
+        "murongxi": ("yodong_murongxi", "waegun_commander", [
+            borrowed(bo, "idle", BOSS[0]), borrowed(bo, "run", BOSS[0]), borrowed(bo, "attack", BOSS[1]),
+            borrowed(bo, "hit", BOSS[0]), borrowed(bo, "attack2", BOSS[0]),
+            clip("charge", "Walk_Fight_Forward", BOSS[0], 8, 12.0, True),
+            clip("slam", "Heavy_Hammer_Swing", HEAVY, 6, 10.0),
+            clip("shout", "Charged_Spell_Cast", BOSS[1], 6, 8.0), own("yodong_murongxi")[1]]),
+        # 초충도 2 창 개구리 · 묵포도 비 개구리 (중간, 지금 방아깨비 그림)
+        "cc2_frog": ("cc2_frog", "waegun_elite", [idle(ELITE[0]), run(), dict(MJ.THRUST), hit(ELITE[0])] + own("cc2_frog")),
+        "mk_frog": ("mk_frog", "waegun_elite", [idle(ELITE[0]), run(), dict(MJ.THRUST), hit(ELITE[0])] + own("mk_frog")),
+        # 4군 6진 털가죽 궁수 (중간, 지금 활 시트 임시)
+        "fg_archer": ("fg_archer", "waegun_gunner", [idle(), run(), shot(), hit()] + own("fg_archer")),
+        # 요동 후연 창병 (졸병 새 모델)
+        "yodong_spear": ("yodong_spear", "waegun_soldier", [idle(), run(), dict(MJ.THRUST), hit()] + own("yodong_spear")[:1]
+                         + [fly("yodong_spear")] + own("yodong_spear")[1:]),
+        # 초충도 2 메뚜기 궁수 (졸병 새 모델, 벌레에 사람 뼈대 — 눈으로 확인)
+        "cc2_hopper_a": ("cc2_hopper_a", "cc_grasshopper", [idle(), run(), shot(), hit()] + own("cc2_hopper_a")),
+    }
+
+
+if __name__ == "__main__":
+    # MJ.main은 job["model"] = M + 시트 이름 + "/web.glb" — 시트 이름 ≠ 모델 폴더(murongxi)는 extra로 덮어 쓴다.
+    models = {n: m for n, (m, _l, _a) in jobs().items()}
+    extra = {n: {"model": M + m + "/web.glb"} for n, m in models.items() if n != m}
+    table = {n: (like, anims) for n, (_m, like, anims) in jobs().items()}
+    MJ.main(table=table, rigid={}, tighten=(), extra=extra)
