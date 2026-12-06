@@ -42,8 +42,8 @@ def jobs():
             clip("slam", "Heavy_Hammer_Swing", HEAVY, 6, 10.0),
             clip("shout", "Charged_Spell_Cast", BOSS[1], 6, 8.0), own("yodong_murongxi")[1]]),
         # 초충도 2 창 개구리 · 묵포도 비 개구리 (중간, 지금 방아깨비 그림)
-        "cc2_frog": ("cc2_frog", "waegun_elite", [idle(ELITE[0]), run(), dict(MJ.THRUST), hit(ELITE[0])] + own("cc2_frog")),
-        "mk_frog": ("mk_frog", "waegun_elite", [idle(ELITE[0]), run(), dict(MJ.THRUST), hit(ELITE[0])] + own("mk_frog")),
+        "cc2_frog": ("cc2_frog", "waegun_elite", [idle(ELITE[0]), run(), dict(MJ.THRUST), hit(ELITE[0])] + own("cc2_frog")[1:]),  # 중간: 안 넘어짐 → down 없음 (test_sprites)
+        "mk_frog": ("mk_frog", "waegun_elite", [idle(ELITE[0]), run(), dict(MJ.THRUST), hit(ELITE[0])] + own("mk_frog")[1:]),  # 중간: 안 넘어짐 → down 없음
         # 4군 6진 털가죽 궁수 (중간, 지금 활 시트 임시)
         "fg_archer": ("fg_archer", "waegun_gunner", [idle(), run(), shot(), hit()] + own("fg_archer")),
         # 요동 후연 창병 (졸병 새 모델)

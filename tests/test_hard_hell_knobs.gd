@@ -5,7 +5,8 @@ extends GdUnitTestSuite
 
 ## 물러나며 쏘기(hard_kite)를 붙인 쏘는 적 (거란 궁수는 제 뒷걸음 0.7이 이미 있음).
 const HELL_BOSSES := ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog"]
-const KITERS := ["jurchen_archer", "cc_grasshopper", "khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain"]
+const KITERS := ["jurchen_archer", "cc_grasshopper", "khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain",
+	"cc2_hopper_a", "mk_hopper"]  # 12-07 2·3장 새 그림 사본 (수치·성질은 cc_grasshopper 그대로)
 
 
 func after_test() -> void:
