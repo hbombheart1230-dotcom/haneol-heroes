@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy/gyeongbok_axe_push.tres" id="fz_push"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/hook_spear.tres" id="fz_pull"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
@@ -427,6 +429,8 @@ stagger_immune = 8.0
 script = ExtResource("8_feel")
 smarts_follow = SubResource("Ju_ring_outer")
 frenzy = ExtResource("frenzy")
+frenzy_push = ExtResource("fz_push")
+frenzy_pull = ExtResource("fz_pull")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75
