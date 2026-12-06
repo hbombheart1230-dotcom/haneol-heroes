@@ -10,6 +10,8 @@ const FLOOR_GRADE := preload("res://shaders/floor_grade.gdshader")
 @export var theme: StageTheme
 
 var props: StageProps
+## 구역 표지 (ZoneData.landmarks, 흩뿌림 소품 바로 위·적 아래).
+var landmarks: LandmarkLayer
 var map: MapLayer
 ## 바닥 빛 웅덩이 (무대 look이 있을 때만).
 var lights: LightPools
@@ -54,6 +56,9 @@ func _ready() -> void:
 	props = StageProps.new()
 	props.use_parent_material = false
 	add_child(props)
+	landmarks = LandmarkLayer.new()
+	landmarks.use_parent_material = false
+	add_child(landmarks)
 	obstacles = Obstacles.new()
 	add_child(obstacles)
 	occluders = PropOccluders.new()
@@ -114,7 +119,10 @@ func apply_theme(t: StageTheme) -> void:
 		var list := t.map_blockers.duplicate() if tex else PackedVector3Array()
 		if props:
 			list.append_array(Obstacles.from_props(props.items, t))
+		list.append_array(ZoneLandmarkData.all_blockers(first_landmarks(t)))
 		obstacles.build(list)
+	if landmarks:
+		landmarks.setup(first_landmarks(t))
 	if bank:
 		bank.setup(t.edge_bank, t.walk_area)
 	if occluders and map:
@@ -122,6 +130,13 @@ func apply_theme(t: StageTheme) -> void:
 	if hazards:
 		hazards.setup(t.hazards)
 	queue_redraw()
+
+
+## 무대 시작 때 쓰는 구역 표지 (첫 구역 것, 구역이 없으면 없음).
+static func first_landmarks(t: StageTheme) -> Array[ZoneLandmarkData]:
+	if t == null or t.zones.is_empty() or t.zones[0] == null:
+		return [] as Array[ZoneLandmarkData]
+	return t.zones[0].landmarks
 
 
 ## 카메라가 지도 밖(맨바닥)을 보지 않게 지도 영역으로 묶는다. 지도가 없으면 풀어 둔다.

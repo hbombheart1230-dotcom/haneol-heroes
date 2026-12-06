@@ -33,6 +33,8 @@ extends Resource
 @export var props: bool = true
 ## 그림에 그려진 막는 것 (x, y, 반지름) — 소품을 끄면 이것만 막는다.
 @export var blockers: PackedVector3Array = PackedVector3Array()
+## 자리 박은 큰 소품 (전장 표지를 싸우는 곳 안에, ZoneLandmarkData). 구역 1도 여기 (무대 시작 때 Arena가 첫 구역 것을 쓴다).
+@export var landmarks: Array[ZoneLandmarkData] = []
 
 @export_group("무대 장치")
 ## 이 구역의 무대 장치 (StageTheme.hazards와 같은 꼴, 자리만 이 구역 걸을 곳에 맞춘 것). 비면 무대 장치 그대로.

@@ -2,7 +2,10 @@
 
 ; 0.5 대마도 정벌 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래가 오면 바꾼다. 구역 3 나뭇잎 그림자와 예고 장판 대비는 아직.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 1 (DifficultyCurve tier).
+; 구역 1 표지 (2026-12-07 2장 차별화 ②): 불타는 왜구 배 (전장 패 그림 먹 처리본) 를 포구 왼쪽 가운데에 자리 박음, 막는 원 둘.
 ; 바닥 색 입힘(look) 없음 (2026-12-04): 땅 전장이라 한산의 바다 색을 빌리지 않는다.
+[ext_resource type="Script" path="res://scripts/data/zone_landmark_data.gd" id="lm_script"]
+[ext_resource type="Texture2D" path="res://assets/props/tsushima/landmark_wako_boat.png" id="lm_boat"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/tsushima_archer_line.tres" id="f_gunner_line"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
@@ -122,9 +125,17 @@ xp_mult = 1.3
 call_formation = ExtResource("f_gunner_line")
 call_label = "활을 쏴라!"
 
+[sub_resource type="Resource" id="Landmark_boat"]
+script = ExtResource("lm_script")
+texture = ExtResource("lm_boat")
+position = Vector2(-380, -250)
+height = 380.0
+blockers = PackedVector3Array(-60, -30, 90, 70, -30, 80)
+
 [sub_resource type="Resource" id="Zone_own"]
 script = ExtResource("z_script")
 title = "포구"
+landmarks = Array[ExtResource("lm_script")]([SubResource("Landmark_boat")])
 waves = 2
 entry = Vector2(17, 1003)
 prompt = "어촌으로 내닫기"

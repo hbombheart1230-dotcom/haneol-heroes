@@ -30,7 +30,10 @@ static func apply(arena: Arena, z: ZoneData, st: StageTheme, pre: ZonePreload = 
 		var list := (st.map_blockers if z.background_path == "" else z.blockers).duplicate()
 		if z.props and arena.props:
 			list.append_array(Obstacles.from_props(arena.props.items, st))
+		list.append_array(ZoneLandmarkData.all_blockers(z.landmarks))
 		arena.obstacles.build(list)
+	if arena.landmarks:
+		arena.landmarks.setup(z.landmarks)
 	if arena.occluders and arena.map:  # 무대 지도 구역은 무대 것, 구역 그림이면 구역 것 (둑은 없으면 무대 것)
 		var own := z.background_path == ""
 		if arena.bank:
