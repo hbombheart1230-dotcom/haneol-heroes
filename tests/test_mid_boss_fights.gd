@@ -138,7 +138,7 @@ func _trio(group: Array, hero: String, c: Array, s: int, miss: float, stage_id: 
 	var scaled: Array = group.map(func(d: EnemyData) -> EnemyData: return BossHpScale.for_hero(ChaseSwitch.patch(ResourceLoader.load(d.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData), h))  # 보고용 전·후
 	await sim.setup(scaled[0], s)
 	for i in range(1, scaled.size()):
-		sim.group.append(sim.spawner.spawn_elite(Vector2(-220 + 440 * (i - 1), -300), scaled[i]))
+		sim.group.append(sim.spawner.spawn_elite(Vector2(-220 + 440 * (i - 1) / maxf(scaled.size() - 2, 1), -300), scaled[i]))
 	sim.miss_rate = miss
 	var r := sim.run(BossSim.Bot.DODGE, 120.0)
 	sim.free_all()

@@ -71,7 +71,7 @@ first_count = 6
 max_alive = 8
 elite_last = true
 elite_when_left = 2
-elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_jurchen_elite"), ExtResource("e_bow_captain"), ExtResource("e_horn")])
+elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_jurchen_elite"), ExtResource("e_bow_captain"), ExtResource("e_horn"), ExtResource("e_jurchen_elite")])
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")

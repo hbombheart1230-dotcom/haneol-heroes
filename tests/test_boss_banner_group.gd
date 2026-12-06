@@ -20,7 +20,10 @@ func test_all_names_are_collected_for_every_stage() -> void:
 		add_child(sp)
 		add_child(banner)
 		var group := _group(id)
-		assert_int(group.size()).is_equal(3)
+		var uniq := {}
+		for g in group:
+			uniq[(g as EnemyData).display_name] = true
+		assert_int(uniq.size()).is_equal(3)  # 같은 정예가 둘이어도 (경복궁 3물결) 이름은 셋
 		var first := Enemy.new()
 		first.data = group[0]
 		auto_free(first)
@@ -31,7 +34,7 @@ func test_all_names_are_collected_for_every_stage() -> void:
 			e.data = group[i]
 			auto_free(e)
 			banner.add_name(e)
-		assert_int(banner._names.size()).is_equal(3)
+		assert_int(banner._names.size()).is_equal(uniq.size())
 		for g in group:
 			assert_bool(banner._names.has((g as EnemyData).display_name)).is_true()
 
