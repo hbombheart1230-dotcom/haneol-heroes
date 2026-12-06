@@ -1,0 +1,82 @@
+class_name ConstellationHold
+extends RefCounted
+## 세종 성좌진: 별이 다 박힌 뒤 별자리가 더 남아 싸운다 (사용자 2026-12-07 "성좌진 더 시간 늘려줘, 비루해").
+## hold초 동안 hold_pulse초마다 별빛이 다시 흐르며 선에 닿은 적을 한 타씩 (한 타 = damage × hold_damage_k, 별빛 한 타 몫),
+## 선·별은 끝까지 또렷하게 다시 그리고, 끝나면 hold_fade초 동안 옅어지는 여운. 수치는 ConstellationSkill "남는 별자리".
+## 물리 틱 (StarChainRun.tick), 피해는 영웅 공격 (ctx.hit, 멈춤 없음 — 큰 멈춤은 별자리 처음 한 번).
+
+var skill: ConstellationSkill
+var ctx: SkillContext
+## 영웅 자리 → 별들 (선 마디).
+var pts: PackedVector2Array
+var left: float = 0.0
+var _until_pulse: float = 0.0
+var _done := false
+var pulses := 0
+
+
+func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, hold: float) -> void:
+	skill = p_skill
+	ctx = p_ctx
+	pts = p_pts
+	left = maxf(hold, 0.0)
+	_until_pulse = skill.hold_pulse
+	_done = left <= 0.0 or pts.size() < 2
+	if not _done:
+		_draw_lines(skill.hold_pulse + 0.1, 1.0)
+
+
+func done() -> bool:
+	return _done
+
+
+func cancel() -> void:
+	_done = true
+
+
+## 한 틱: 맞힌 수.
+func tick(delta: float) -> int:
+	if _done:
+		return 0
+	left -= delta
+	_until_pulse -= delta
+	var hits := 0
+	while _until_pulse <= 0.0 and left > -0.0001:
+		hits += _pulse()
+		_until_pulse += maxf(skill.hold_pulse, 0.05)
+	if left <= 0.0:
+		_done = true
+		_draw_lines(skill.hold_fade, 0.7)  # 여운: 옅어지며 사라짐
+	return hits
+
+
+## 별빛 한 번: 선마다 닿은 적에게 한 타 (한 번에 적마다 한 번), 선·별 다시 그림, 별빛 소리.
+func _pulse() -> int:
+	pulses += 1
+	var dmg := maxi(roundi(skill.damage * skill.hold_damage_k), 1)
+	var seen := {}
+	var hits := 0
+	for i in range(1, pts.size()):
+		for en in ctx.enemies_near_segment(pts[i - 1], pts[i], skill.line_width * 0.5):
+			if not is_instance_valid(en) or seen.has(en.get_instance_id()) or not en.health.is_alive():
+				continue
+			seen[en.get_instance_id()] = true
+			if ctx.hit(en, dmg, false):
+				hits += 1
+	if left > skill.hold_pulse * 0.5:
+		_draw_lines(skill.hold_pulse + 0.1, 1.0)
+	if skill.twinkle_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(skill.twinkle_sfx, 0.0, 1.0 + 0.05 * pulses)
+	return hits
+
+
+## 선(맞는 폭 띠 + 별빛 선)과 별을 duration초 동안 (FxLayer 붓 획·고리), alpha_k = 진하기 배.
+func _draw_lines(duration: float, alpha_k: float) -> void:
+	if ctx.fx == null or duration <= 0.0:
+		return
+	for i in range(1, pts.size()):
+		if skill.band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (ConstellationSkill.link와 같게)
+			ctx.fx.add_slash(pts[i - 1], pts[i], (skill.line_width + skill.line_edge_px * 2.0) / 2.4, duration,
+				Color(skill.fx_color, skill.band_alpha * alpha_k))
+		ctx.fx.add_slash(pts[i - 1], pts[i], skill.line_core, duration, Color(skill.fx_color, skill.fx_color.a * alpha_k))
+		ctx.fx.add_ring(pts[i], 18.0, duration, Color(1, 1, 1, alpha_k))

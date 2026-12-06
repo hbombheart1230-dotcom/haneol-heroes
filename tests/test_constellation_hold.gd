@@ -1,0 +1,130 @@
+extends GdUnitTestSuite
+## 세종 성좌진 남는 별자리 (사용자 2026-12-07 "성좌진 더 시간 늘려줘, 비루해", ConstellationHold):
+## 별이 다 박힌 뒤 모은 만큼 더 남아 hold_pulse초마다 선 위 적에게 별빛 한 타 (한 타 피해 그대로), 화면에 남는 시간 1.5~2배.
+
+const HERO := "res://data/heroes/sejong.tres"
+const SOLDIER := "res://data/enemies/waegun_soldier.tres"
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const DT := 1.0 / 60.0
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+## [run, 적 목록, 스킬]. hold = false면 남는 시간을 비운 사본.
+func _rig(charge: float, at: Array[Vector2], hold := true) -> Array:
+	BossSim.reset_globals()
+	var hero := ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = hero
+	add_child(p)
+	p.set_physics_process(false)
+	p.facing = Vector2.RIGHT
+	var d := (ResourceLoader.load(SOLDIER, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData).duplicate() as EnemyData
+	d.max_hp = 100000
+	var list: Array = []
+	for pos in at:
+		var e: Enemy = auto_free(ENEMY_SCENE.instantiate())
+		e.data = d
+		e.target = p
+		add_child(e)
+		e.set_physics_process(false)
+		e.global_position = pos
+		list.append(e)
+	var ctx := SkillContext.new()
+	ctx.player = p
+	ctx.world = self
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return list
+	var sk := SkillGrowthData.get_default().scaled_def(hero.kit.charge).duplicate() as ConstellationSkill
+	if not hold:
+		sk.hold_by_stage = PackedFloat32Array()
+	ctx.skill = sk
+	return [sk.cast(ctx, charge), list, sk]
+
+
+## 끝날 때까지 (초).
+func _run_out(run: SkillRun) -> float:
+	var t := 0.0
+	while not run.finished and t < 6.0:
+		run.tick(DT)
+		for n in get_children():
+			if n is WaveRake:
+				(n as WaveRake)._physics_process(DT)
+		t += DT
+	return t
+
+
+func test_hold_is_data_and_grows_with_charge() -> void:
+	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
+	assert_int(sk.hold_by_stage.size()).is_equal(4)
+	for i in range(1, sk.hold_by_stage.size()):
+		assert_float(sk.hold_by_stage[i]).is_greater(sk.hold_by_stage[i - 1])
+	assert_float(sk.hold_for(1.0)).is_equal_approx(sk.hold_by_stage[3], 0.001)
+	assert_float(sk.hold_for(0.0)).is_equal_approx(sk.hold_by_stage[0], 0.001)
+	assert_float(sk.hold_damage_k * sk.damage).is_equal_approx(float(sk.damage) / sk.twinkle_hits, 0.6)  # 한 타 = 별빛 한 타 몫
+
+
+## 별이 다 박히고 유성이 끝난 뒤 모은 만큼(hold_for) 더 남는다 (화면에 남는 시간은 보고서: 다 모음 약 0.9 → 1.7초).
+func test_lasts_longer_by_hold() -> void:
+	for c in [0.0, 1.0]:
+		var a := _rig(c, [] as Array[Vector2], false)
+		var old_t := _run_out(a[0])
+		var b := _rig(c, [] as Array[Vector2], true)
+		var new_t := _run_out(b[0])
+		var sk: ConstellationSkill = b[2]
+		print("[hold] charge %.1f old %.2fs new %.2fs (+여운 %.1f)" % [c, old_t, new_t, sk.hold_fade])
+		assert_float(new_t - old_t).override_failure_message("charge %.1f %.2f→%.2f" % [c, old_t, new_t]).is_equal_approx(sk.hold_for(c), 3.0 * DT)
+		await get_tree().process_frame
+
+
+## 선 위 적은 별빛이 흐를 때마다 한 타씩 (펄스마다 한 번), 선 밖 적은 안 맞음.
+func test_pulses_hit_line_enemies_once_each() -> void:
+	var r := _rig(1.0, [Vector2(150, 0), Vector2(150, 2000)] as Array[Vector2])
+	var run := r[0] as ConstellationSkill.StarChainRun
+	var sk: ConstellationSkill = r[2]
+	var on: Enemy = (r[1] as Array)[0]
+	var off: Enemy = (r[1] as Array)[1]
+	_run_out(run)
+	assert_object(run.hold).is_not_null()
+	assert_int(run.hold.pulses).is_between(floori(sk.hold_for(1.0) / sk.hold_pulse) - 1, floori(sk.hold_for(1.0) / sk.hold_pulse + 0.0001))
+	var lost_with := on.health.max - on.health.current
+	var r2 := _rig(1.0, [Vector2(150, 0)] as Array[Vector2], false)
+	_run_out(r2[0])
+	var e2: Enemy = (r2[1] as Array)[0]
+	var lost_without := e2.health.max - e2.health.current
+	assert_int(lost_with - lost_without).is_equal(run.hold.pulses * roundi(sk.damage * sk.hold_damage_k))
+	assert_int(off.health.max - off.health.current).is_equal(0)
+	await get_tree().process_frame
+
+
+## 남는 시간이 비면 예전처럼 별이 다 박히고 유성이 끝나면 바로 끝 (펄스 없음).
+func test_empty_hold_is_old() -> void:
+	var r := _rig(1.0, [Vector2(150, 0)] as Array[Vector2], false)
+	var run := r[0] as ConstellationSkill.StarChainRun
+	_run_out(run)
+	assert_bool(run.finished).is_true()
+	assert_int(run.hold.pulses).is_equal(0)
+	await get_tree().process_frame
+
+
+## 남아 있는 동안 그만두면 (구역 넘기) 더 치지 않는다.
+func test_cancel_during_hold() -> void:
+	var r := _rig(1.0, [Vector2(150, 0)] as Array[Vector2])
+	var run := r[0] as ConstellationSkill.StarChainRun
+	var t := 0.0
+	while run.hold == null and t < 3.0:
+		run.tick(DT)
+		t += DT
+	assert_object(run.hold).is_not_null()
+	var e: Enemy = (r[1] as Array)[0]
+	var before := e.health.current
+	assert_bool(run.cancel()).is_true()
+	for i in 60:
+		run.tick(DT)
+	assert_int(e.health.current).is_equal(before)
+	await get_tree().process_frame
