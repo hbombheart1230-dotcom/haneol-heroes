@@ -105,3 +105,37 @@ static func stamp(c: CanvasItem, tex: Texture2D, at: Vector2, ang: float, size: 
 	c.draw_set_transform(at, ang, Vector2.ONE)
 	c.draw_texture_rect(tex, Rect2(-size * 0.5, size), false, color)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 붓 획을 겹쳐 칠한 판 (rect 안, 늘인 네모 그림 대신 — 2026-12-07 그림 검사 '빨간 가로 띠'): rows줄의 곧은 붓 획(STROKE)을
+## 마디마다 방향을 바꿔 이어 칠한다 (가장자리는 털 갈라짐·붓끝, 겹친 곳은 짙게). 겹침을 생각해 한 획 진하기를 낮춘다.
+## 같은 그림이라 그리기 호출은 묶음 하나. seed: 마디 위치·굵기 흔들림.
+static func brush_fill(c: CanvasItem, rect: Rect2, color: Color, seed: float = 0.0, rows: int = 4) -> void:
+	if color.a <= 0.0 or rect.size.x < 1.0 or rect.size.y < 1.0:
+		return
+	rows = maxi(rows, 1)
+	var rh := rect.size.y / rows * 2.4  # 한 줄 굵기 (붓 획 그림은 위아래가 옅어 이웃 줄과 넉넉히 겹친다)
+	if rows == 1:
+		rh = rect.size.y
+	var col := Color(color, 1.0 - pow(1.0 - color.a, 0.4))  # 겹치는 곳은 짙게, 붓끝 쪽은 옅게 (평균은 원래 진하기 가까이)
+	var seg := maxf(rect.size.y * 3.5, 60.0)
+	for i in rows:
+		var y := rect.position.y + rh * 0.5 + (0.0 if rows == 1 else i * (rect.size.y - rh) / (rows - 1))
+		var x := rect.position.x - seg * fposmod(0.37 * i + 0.21 * seed, 1.0) * 0.5
+		var j := 0
+		while x < rect.end.x:
+			var x0 := maxf(x, rect.position.x)
+			var x1 := minf(x + seg, rect.end.x)
+			if x1 - x0 > 4.0:
+				var th := rh * (0.85 + 0.3 * absf(sin(seed * 1.7 + i * 2.3 + j * 1.1)))
+				th = minf(th, rect.size.y)
+				y = clampf(y, rect.position.y + th * 0.5, rect.end.y - th * 0.5)
+				var a := Vector2(x0, y)
+				var b := Vector2(x1, y)
+				if (i + j) % 2 == 1:  # 마디마다 붓 방향을 바꿔 털 끝·붓끝이 고루 섞이게
+					var t := a
+					a = b
+					b = t
+				along(c, STROKE, a, b, th, col)
+			x += seg * 0.5
+			j += 1
