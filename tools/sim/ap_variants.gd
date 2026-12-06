@@ -16,6 +16,11 @@ static func list() -> PackedStringArray:
 
 
 static func apply(hero_path: String, st: StageTheme, v: String) -> void:
+	if v.begins_with("midcall_"):  # 중간 우두머리 부르기 수 (WaveSetData.mid_calls): midcall_0 / midcall_1 — 영웅·다른 칸은 안 건드림
+		if st and st.waves:
+			st.waves.mid_calls = int(v.trim_prefix("midcall_"))
+		print("[vs-variant] mid_calls %s" % v)
+		return
 	if v == "":
 		return
 	_hero(load(hero_path) as HeroData, hero_path, v)
