@@ -17,10 +17,11 @@ extends RefCounted
 ##   w12      1·2물결 졸병 수 ×3/4 (넷째마다 하나 뺌, first_count도 넘지 않게)
 ##   sh3·sh5  광폭 밀고 당기기 (사용자 12-08): shove_every 3초·5초, 붙으면 밀기·멀면 당기기 (BossFrenzyShove)
 ##   sh3_w12·sh5_w12  위 + w12
+##   en·sh3_en·sh5_en·sh3_en_w12  광폭 시작 크게 밀기·당기기 ×1.8 (shove_enter_mult, 사용자 12-08) 더함
 ##   cc_w12   fz_cc + w12 / wind_w12 fz_wind + w12 (판 전체를 띠에 두고 옮긴 꼴)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "fz_cc", "fz_wind", "w12", "cc_w12", "wind_w12", "sh3", "sh5", "sh3_w12", "sh5_w12"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "fz_cc", "fz_wind", "w12", "cc_w12", "wind_w12", "sh3", "sh5", "sh3_w12", "sh5_w12", "en", "sh3_en", "sh5_en", "sh3_en_w12"]
 
 static var _base := {}
 
@@ -53,7 +54,10 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 			if fz:
 				_mul(fz, "recovery_mult", 0.8)
 				_mul(fz, "hp_frac", 1.6)
-		"fz_cc", "fz_wind", "w12", "cc_w12", "wind_w12", "sh3", "sh5", "sh3_w12", "sh5_w12":
+		"fz_cc", "fz_wind", "w12", "cc_w12", "wind_w12", "sh3", "sh5", "sh3_w12", "sh5_w12", "en", "sh3_en", "sh5_en", "sh3_en_w12":
+			if fz and "en" in v.split("_"):
+				_keep(fz, "shove_enter_mult")
+				fz.shove_enter_mult = 1.8
 			if fz and v.begins_with("sh"):
 				_keep(fz, "shove_every")
 				fz.shove_every = 3.0 if v.begins_with("sh3") else 5.0
