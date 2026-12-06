@@ -91,7 +91,8 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 static func active(e: Enemy) -> Array[EnemyTraitData]:
 	var d := e.data
 	var c := e.trait_cache
-	if c.size() == 9 and c[0] == d and is_same(c[1], d.traits) and c[2] == d.traits.size() and is_same(c[3], e.stage_traits) 			and c[4] == e.stage_traits.size() and c[5] == e.difficulty_level and c[6] == e.wave_number and c[7] == e.difficulty_mode:
+	if c.size() == 9 and c[0] == d and is_same(c[1], d.traits) and c[2] == d.traits.size() and is_same(c[3], e.stage_traits) \
+			and c[4] == e.stage_traits.size() and c[5] == e.difficulty_level and c[6] == e.wave_number and c[7] == e.difficulty_mode:
 		return c[8]
 	var list := d.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode)
 	if not e.stage_traits.is_empty():
