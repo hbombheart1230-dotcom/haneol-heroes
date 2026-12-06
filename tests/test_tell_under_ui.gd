@@ -1,0 +1,59 @@
+extends GdUnitTestSuite
+## 예고 보이기 (12-07, 사용자 "1·2물결에 저 위에서 뜬금없이 죽는 것"): 글 띠 밑에 예고가 있으면 옅게, 첫 띠 동안은 예고를 미루고,
+## 영웅 가까운 예고는 채움을 위 층에. 판정·피해는 그대로.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+
+
+func _enemy(at: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load("res://data/enemies/chaser.tres")
+	add_child(e)
+	e.global_position = at
+	return e
+
+
+func test_band_dims_only_when_a_tell_is_under_it() -> void:
+	var c: Node2D = auto_free(Node2D.new())
+	add_child(c)
+	var e: Enemy = auto_free(_enemy(Vector2(200, 300)))
+	await get_tree().process_frame
+	var band := Rect2(0, 250, 720, 120)
+	assert_float(TellUnderUi.alpha_for(c, band)).is_equal(1.0)  # 예고 없음
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack.target_point = e.global_position
+	assert_float(TellUnderUi.alpha_for(c, band)).is_equal(TellUnderUi.DIM)
+	e.global_position = Vector2(200, 900)
+	e.attack.target_point = e.global_position
+	assert_float(TellUnderUi.alpha_for(c, band)).is_equal(1.0)  # 띠 밖
+
+
+func test_hold_only_delays_attacks_not_started() -> void:
+	var a: Enemy = auto_free(_enemy(Vector2(0, 0)))
+	var b: Enemy = auto_free(_enemy(Vector2(50, 0)))
+	await get_tree().process_frame
+	b.attack.state = EnemyAttack.State.WINDUP
+	var b_hold := b.attack.hold_left
+	TellUnderUi.hold_attacks(get_tree(), 1.5)
+	assert_float(a.attack.hold_left).is_greater_equal(1.5)
+	assert_float(b.attack.hold_left).is_equal(b_hold)  # 이미 시작한 예고는 그대로
+
+
+func test_near_hero_fill_goes_on_top_layer() -> void:
+	var p: Node2D = auto_free(Node2D.new())
+	add_child(p)
+	var e: Enemy = auto_free(_enemy(Vector2(0, 0)))
+	e.target = p
+	await get_tree().process_frame
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack.target_point = Vector2(400, 0)
+	p.global_position = Vector2(Enemy.ai_data().tell_near_top_px * 0.5, 0)
+	assert_bool(EnemyArt.fill_on_top(e)).is_true()
+	p.global_position = Vector2(-Enemy.ai_data().tell_near_top_px * 2.0, 0)
+	assert_bool(EnemyArt.fill_on_top(e)).is_false()
+	e.attack.state = EnemyAttack.State.READY
+	p.global_position = Vector2.ZERO
+	assert_bool(EnemyArt.fill_on_top(e)).is_false()  # 예고 없으면 위 층 없음
+	var rim := e.get_node_or_null(^"TelegraphRim") as TelegraphRim
+	assert_object(rim).is_not_null()
+	assert_int(rim.fill_top.z_index).is_equal(-1)  # 테(22) 바로 밑, 효과(≤20) 위
