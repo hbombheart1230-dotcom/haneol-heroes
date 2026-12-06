@@ -5,10 +5,10 @@ extends SceneTree
 ## godot --path . --resolution 720x1280 -s res://tools/shots/hero_cc_gif.gd -- <out 폴더> <push|stagger|root> [영웅 id]
 ##   push    : 큰 한 방 밀림 160px (0.25초)
 ##   stagger : 짧은 휘청 = 40px 밀림 + 0.25초 묶기
-##   root    : 그물 묶기 0.8초 → 0.35초 뒤 내닫기로 풂
+##   root    : 그물 묶기 0.8초 → 0.5초 뒤 내닫기로 풂 (그동안 오른쪽으로 걸으려 함)
 
 const ELITE := "res://data/enemies/waegun_elite.tres"
-const DIST := 120.0
+const DIST := 110.0
 
 var main: Node
 
@@ -37,12 +37,13 @@ func _run() -> void:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	var spot := ShotStage.brazier_spot(main) + Vector2(0, 200)
 	ShotStage.move_hero(main, spot)
-	var e := sp.spawn_at(load(ELITE), spot + Vector2(0, -DIST))
+	var e := sp.spawn_at(load(ELITE), spot + Vector2(-DIST, -20))  # 옆에 (영웅이 가리지 않게)
 	e.health.max = 99999
 	e.health.current = 99999
 	var single := (e.data.attack if e.data.attack else e.data.patterns[0]).duplicate() as EnemyAttackData
 	single.follow_up = null
 	single.pull_distance = 0.0
+	single.drop_weight = null  # 무게추 그림 없이 (그림 검사가 기본 도형으로 봄 — 방안과 무관한 지금 정예 효과)
 	match mode:
 		"push":
 			single.push_distance = 160.0
@@ -79,12 +80,12 @@ func _run() -> void:
 				e.attack.hold_left = 9.0  # 한 번만
 		elif mode == "root":
 			player.set_move_input(Vector2.RIGHT)  # 걸으려 해도 묶여 있다
-			if not dashed and now - struck_ms > 350:
+			if not dashed and now - struck_ms > 500:
 				dashed = player.request_dash(Vector2.RIGHT)
 		var img := root.get_texture().get_image()
 		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
-		lines.append("%d %d" % [now, e.attack.state])
+		lines.append("%d %d rooted %d pos %.0f" % [now, e.attack.state, int(player.cc_guard.rooted()), player.global_position.distance_to(spot)])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
