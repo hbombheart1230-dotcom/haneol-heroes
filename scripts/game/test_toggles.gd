@@ -85,7 +85,7 @@ static func _resolve(res: String, prop: String) -> Array:
 	_held[res] = obj
 	var parts := prop.split(":", false)
 	for k in parts.size() - 1:
-		obj = obj.get(parts[k]) as Object if obj else null
+		obj = MetaRef.valid(obj.get(parts[k])) if obj else null  # 칸 속 자원 (풀렸을 수 있는 값은 as 대신 MetaRef)
 	if obj == null or not (parts[-1] in obj):
 		return []
 	return [obj, StringName(parts[-1])]
@@ -107,7 +107,8 @@ static func restore_all() -> void:
 	for key: String in _orig:
 		var p := key.split("|")
 		var tp := _resolve(p[0], p[1])
-		if not tp.is_empty():
-			(tp[0] as Object).set(tp[1], _orig[key])
+		var o := MetaRef.valid(tp[0]) if not tp.is_empty() else null
+		if o:
+			o.set(tp[1], _orig[key])
 	_orig.clear()
 	_held.clear()

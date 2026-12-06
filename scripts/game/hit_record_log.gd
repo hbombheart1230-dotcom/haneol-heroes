@@ -33,7 +33,8 @@ static func enabled() -> bool:
 
 ## MainWiring이 판 상태(GameState)를 만든 뒤 부른다. 꺼져 있으면 아무것도 붙이지 않는다.
 static func attach(m: Node) -> HitRecordLog:
-	if not enabled() or m.player == null or (m.player as Player).health == null:
+	var pl := MetaRef.valid(m.player) as Player
+	if not enabled() or pl == null or pl.health == null:
 		return null
 	var h := HitRecordLog.new()
 	h.name = "HitRecordLog"
@@ -68,7 +69,8 @@ func _enemies() -> Array:
 func view_rect() -> Rect2:
 	var vp := get_viewport()
 	var cam := vp.get_camera_2d()
-	var c: Vector2 = cam.get_screen_center_position() if cam else (_main.player as Player).global_position
+	var pl := MetaRef.valid(_main.player) as Player
+	var c: Vector2 = cam.get_screen_center_position() if cam else (pl.global_position if pl else Vector2.ZERO)
 	var half := vp.get_visible_rect().size * 0.5 / (cam.zoom if cam else Vector2.ONE)
 	return Rect2(c - half, half * 2.0)
 
