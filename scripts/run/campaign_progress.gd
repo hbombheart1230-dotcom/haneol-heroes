@@ -85,10 +85,10 @@ func expedition_reason(hero: HeroData) -> String:
 		return ""
 	var names := PackedStringArray()
 	for id in expedition_missing(hero):
-		names.append(_title(hero, id))
+		names.append(Loc.t(_title(hero, id)))
 	if names.is_empty():
-		return "%s의 전장이 아직 없습니다" % hero.display_name
-	return "%s의 전장(%s)을 먼저 깨야 합니다" % [hero.display_name, "·".join(names)]
+		return Loc.t("%s의 전장이 아직 없습니다") % Loc.t(hero.display_name)
+	return Loc.t("%s의 전장(%s)을 먼저 깨야 합니다") % [Loc.t(hero.display_name), "·".join(names)]
 
 
 func _title(hero: HeroData, id: StringName) -> String:

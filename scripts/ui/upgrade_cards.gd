@@ -165,6 +165,7 @@ func _input(event: InputEvent) -> void:
 static func wrap_lines(font: Font, text: String, px: int, width: float, lines: int) -> PackedStringArray:
 	var out := PackedStringArray()
 	var cur := ""
+	text = Loc.t(text)  # 줄을 나누기 전에 옮긴다 (나눈 조각은 열쇠가 아니다)
 	for word in text.split(" "):
 		var next := word if cur == "" else cur + " " + word
 		if cur != "" and font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
@@ -243,14 +244,14 @@ func _draw_card(i: int, k: float) -> void:
 	if u.icon:
 		draw_texture_rect(u.icon, ir, false, Color(1, 1, 1, k))
 	else:  # 그림이 없는 강화: 먹 인장에 이름 첫 글자
-		var name_part := u.title.split(" · ")[-1]
+		var name_part := Loc.t(u.title).split(" · ")[-1]
 		draw_circle(c, s * 0.42, Color(Ink.PAPER, k))
 		draw_arc(c, s * 0.42, 0.0, TAU, 40, Color(u.color, k), 5.0)
 		UiStyle.text(self, UiStyle.TITLE_FONT, c + Vector2(-s * 0.5, s * 0.17), name_part.left(1), int(s * 0.45),
 			Color(u.color.darkened(0.3), k), s, Color(0, 0, 0, 0.0), 0)
 	var pair := pair_of(u)
 	if pair:  # 고르면 짝이 맞는 패: 등급(짝) 테두리 + 패 바로 아래 "짝: …" (패 폭 안, 화면 안)
-		var line := "짝: " + pair.title
+		var line := Loc.t("짝: ") + Loc.t(pair.title)
 		var px := fit_px(line, r.size.x, desc_px)
 		var y := minf(r.end.y + 10.0 + px, _vp().y - 8.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, y), line, px, Color(UiStyle.GOLD, k), r.size.x,
@@ -268,7 +269,7 @@ func _draw_card(i: int, k: float) -> void:
 ## 한 줄이 width 안에 들어가는 글자 크기 (px_max에서 줄여 간다, 최소 14).
 func fit_px(line: String, width: float, px_max: int) -> int:
 	var px := px_max
-	while px > 14 and UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width - 8.0:
+	while px > 14 and UiStyle.BODY_FONT.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width - 8.0:
 		px -= 1
 	return px
 
@@ -293,4 +294,4 @@ func level_text(u: UpgradeDef) -> String:
 		return ""
 	var have := int(stacks.get(u.id, 0))
 	var to := mini(have + gain, u.max_stacks)
-	return "%d단계 → %d단계" % [have, to] if have > 0 else ("새 강화" if to <= 1 else "새 강화 → %d단계" % to)
+	return Loc.t("%d단계 → %d단계") % [have, to] if have > 0 else ("새 강화" if to <= 1 else Loc.t("새 강화 → %d단계") % to)

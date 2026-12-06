@@ -29,6 +29,7 @@ static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, co
 
 ## 테두리 없는 왼쪽 정렬 글자 (CanvasItem.draw_string와 같다).
 static func string(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, col: Color) -> void:
+	s = Loc.t(s)
 	var base := base_px(px)
 	if base == px:
 		c.draw_string(font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
@@ -41,5 +42,6 @@ static func string(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, 
 
 ## 글자 폭 (단위 크기에서 재서 줄인 비율을 곱함).
 static func width(font: Font, s: String, px: int) -> float:
+	s = Loc.t(s)
 	var base := base_px(px)
 	return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, base).x * float(px) / base

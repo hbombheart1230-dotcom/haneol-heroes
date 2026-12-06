@@ -19,13 +19,13 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 	UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, 96,
 		UiStyle.GOLD if victory else Color(0.9, 0.3, 0.25), w)
 	UiStyle.gold_rule(cv, Vector2(panel.get_center().x, panel.position.y + 145), w * 0.34)
-	var stats := "처치 %d   ·   %d:%02d" % [state.kills, floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
+	var stats := Loc.t("처치 %d   ·   %d:%02d") % [state.kills, floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
 	if hud.progress:
-		stats = "경지 %d   ·   " % hud.progress.level + stats
+		stats = Loc.t("경지 %d   ·   ") % hud.progress.level + stats
 	UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), stats, 30, UiStyle.PAPER, w)
 	if hud.stage:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
-			"%s · %s" % [hud.stage.year_label, hud.stage.title], 22, Color(UiStyle.PAPER, 0.7), w)
+			"%s · %s" % [Loc.t(hud.stage.year_label), Loc.t(hud.stage.title)], 22, Color(UiStyle.PAPER, 0.7), w)
 	if not victory and hud.player:  # 쓰러짐: 마지막 한 방 (16.1 안 '다') + 가장 많이 맞은 것
 		var y := panel.position.y + 292
 		for line in [DefeatHint.final_line(hud.player.hit_log), DefeatHint.cause_line(hud.player.hit_log)]:

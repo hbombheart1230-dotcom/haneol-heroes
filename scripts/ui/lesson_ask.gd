@@ -54,7 +54,7 @@ func is_open() -> bool:
 
 ## 단추 글: 0 = 받지 않기, k = k장.
 func label_of(i: int) -> String:
-	return DefeatLesson.NO_LABEL if i == 0 else "%d장" % i
+	return DefeatLesson.NO_LABEL if i == 0 else Loc.t("%d장") % i
 
 
 ## i번 단추 (0 = 받지 않기 맨 위 … max_n장 맨 아래, 오른쪽 아래 구석).
@@ -148,7 +148,7 @@ func _draw() -> void:
 	var y := vp.y * 0.44  # 전장 이름 띠(위 30% 언저리) 아래
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y), DefeatLesson.HEADLINE, 34, Color(UiStyle.PAPER, k), vp.x, Color(0, 0, 0, 0.9 * k), 6)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y + 72), DefeatLesson.QUESTION, 50, Color(UiStyle.GOLD, k), vp.x, Color(0, 0, 0, 0.9 * k), 8)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 128), "연달아 진 만큼, %d장까지" % max_n, 26, Color(UiStyle.PAPER, 0.8 * k), vp.x,
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + 128), Loc.t("연달아 진 만큼, %d장까지") % max_n, 26, Color(UiStyle.PAPER, 0.8 * k), vp.x,
 		Color(0, 0, 0, 0.9 * k), 5)
 	for i in max_n + 1:
 		_draw_button(button_rect(i), label_of(i), i == _press_button, k)

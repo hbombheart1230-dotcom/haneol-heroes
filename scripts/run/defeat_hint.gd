@@ -8,7 +8,7 @@ extends RefCounted
 static func summon_lines(offered: bool, used: bool, home_name: String) -> PackedStringArray:
 	if not offered or used or home_name == "":
 		return PackedStringArray()
-	return PackedStringArray(["이번엔 %s%s 부르지 못했습니다" % [home_name, object_particle(home_name)], "충전이 차면 초상을 누르세요"])
+	return PackedStringArray([Loc.t("이번엔 %s%s 부르지 못했습니다") % [Loc.t(home_name), object_particle(home_name)], "충전이 차면 초상을 누르세요"])
 
 
 const CAUSE_LABELS := {&"contact": "몸으로 부딪힌 적", &"arrow": "날아온 화살", &"attack": "적의 예고된 공격",
@@ -22,18 +22,20 @@ static func cause_line(log: HitLog) -> String:
 	var top := log.top()
 	if not CAUSE_LABELS.has(top):
 		return ""
-	return "가장 많이 맞은 것: %s (%d회)" % [CAUSE_LABELS[top], log.counts[top]]
+	return Loc.t("가장 많이 맞은 것: %s (%d회)") % [Loc.t(CAUSE_LABELS[top]), log.counts[top]]
 
 
 ## "마지막 한 방" 한 줄 (쓰러뜨린 원인, 16.1 "죽는 게 연결이 안 돼"). 모르는 원인이면 빈 글.
 static func final_line(log: HitLog) -> String:
 	if log == null or not CAUSE_LABELS.has(log.final_cause):
 		return ""
-	return "마지막 한 방: %s" % CAUSE_LABELS[log.final_cause]
+	return Loc.t("마지막 한 방: %s") % Loc.t(CAUSE_LABELS[log.final_cause])
 
 
 ## 목적격 조사: 마지막 글자에 받침이 있으면 을, 없으면 를 (한글이 아니면 를).
 static func object_particle(word: String) -> String:
+	if Loc.english:
+		return ""
 	if word == "":
 		return "를"
 	var code := word.unicode_at(word.length() - 1)

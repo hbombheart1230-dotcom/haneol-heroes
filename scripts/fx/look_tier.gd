@@ -105,4 +105,4 @@ static func rise_line(hero: HeroData, before: int) -> String:
 	if now <= before:
 		return ""
 	fresh_hero = hero.id
-	return "%s의 기술 모습 %d단계 — %s" % [hero.display_name, now, NAMES[now]]
+	return Loc.t("%s의 기술 모습 %d단계 — %s") % [Loc.t(hero.display_name), now, Loc.t(NAMES[now])]

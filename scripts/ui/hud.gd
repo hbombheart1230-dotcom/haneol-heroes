@@ -249,7 +249,7 @@ func _draw_status(c: CanvasItem) -> void:
 	if state.survive_time <= 0.0:  # 런: 지난 시간 (분:초)
 		t = "%d:%02d" % [floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
 	if progress == null:
-		_ink_text(c, font, Vector2(16, 200), "처치 %d" % state.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
+		_ink_text(c, font, Vector2(16, 200), Loc.t("처치 %d") % state.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
 	# 위쪽 가운데는 우두머리 띠 자리: 시간은 톱니 단추 아래
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(size.x - 112, 196), t, 34, UiStyle.PAPER, 120, Color(0, 0, 0, 0.85), 6)
 
@@ -291,6 +291,7 @@ func _draw_touch_debug(c: CanvasItem) -> void:
 
 ## 한지 바탕 위 글자: 먹색 + 종이색 테두리.
 func _ink_text(c: CanvasItem, font: Font, pos: Vector2, text: String, align: HorizontalAlignment, width: float, size_px: int) -> void:
+	text = Loc.t(text)
 	c.draw_string_outline(font, pos, text, align, width, size_px, 5, Color(Ink.PAPER, 0.9))
 	c.draw_string(font, pos, text, align, width, size_px, Color(Ink.INK, 0.9))
 

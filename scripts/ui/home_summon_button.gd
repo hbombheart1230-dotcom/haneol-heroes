@@ -69,7 +69,7 @@ func on_boss() -> void:
 
 
 func _say_hint(fmt: String) -> void:
-	hint = fmt % rules.home.display_name if fmt.contains("%s") else fmt
+	hint = Loc.t(fmt) % Loc.t(rules.home.display_name) if fmt.contains("%s") else fmt
 	_hint_left = data.hint_time
 
 
@@ -263,7 +263,7 @@ func _draw() -> void:
 
 ## 오른쪽 끝을 화면 오른쪽 - text_right에 맞춘 한 줄 (넘치면 왼쪽 끝 16px에서 시작).
 func _text_right(font: Font, y: float, s: String, px: int, col: Color, outline: Color, outline_px: int) -> void:
-	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var w := font.get_string_size(Loc.t(s), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var x := maxf(_view_size().x - data.text_right - w, 16.0)
 	UiStyle.text(self, font, Vector2(x, y), s, px, col, -1, outline, outline_px)
 

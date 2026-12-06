@@ -18,7 +18,7 @@ static func draw_pips(c: CanvasItem, r: Rect2, tier: int, lit: bool) -> void:
 		if k < tier:
 			Ink.blob(c, ctr, PIP * 0.5, Color(col, 0.9), k * 2.3, 0.16)
 		InkPaint.ring(c, ctr, PIP * 0.62, Color(col, 0.9 if k < tier else 0.55))
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140.0, y + PIP + 24.0), "%d칸" % tier, 20,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140.0, y + PIP + 24.0), Loc.t("%d칸") % tier, 20,
 		Color(UiStyle.PAPER, 0.8 if lit else 0.45), 120, Color(0, 0, 0, 0.6), 3)
 
 

@@ -1,0 +1,881 @@
+# 한얼: 영웅들 — English (ui). msgid = 한국어 원문 그대로 (Loc.t 열쇠). 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: data/combat/boss_frenzy.tres:label data/combat/boss_frenzy_a.tres:label
+msgid "광폭"
+msgstr "Frenzy"
+
+#: data/combat/formation_rout.tres:label scripts/data/formation_rout_data.gd:13
+msgid "멀리 꿰뚫음"
+msgstr "Long Pierce"
+
+#: data/credits/credits.tres:required
+msgid "글꼴: 국립한글박물관 덕온공주체\n이 작품은 국립한글박물관이 공공누리 제3유형으로 개방한 '덕온공주체'를 이용하였으며, 해당 저작물은 국립한글박물관 한글글꼴 누리집(hanfont.hangeul.go.kr)에서 무료로 내려받으실 수 있습니다."
+msgstr "Font: Princess Deogon typeface, National Hangeul Museum\nThis work uses the 'Princess Deogon' typeface released by the National Hangeul Museum under Korea Open Government License (KOGL) Type 3. It can be downloaded free of charge from the museum's Hangeul font site (hanfont.hangeul.go.kr)."
+
+#: data/credits/credits.tres:
+msgid "국악 소리: (재)전주정보문화산업진흥원\n이 작품은 (재)전주정보문화산업진흥원이 공공누리 제1유형으로 개방한 '전통악기_장구_치다_보통속도_Ver.1', '전통악기_꽹과리_치다_연주'를 이용하였으며, 해당 저작물은 공유마당(gongu.copyright.or.kr)에서 무료로 내려받으실 수 있습니다."
+msgstr "Traditional music sounds: Jeonju Information & Culture Industry Promotion Agency\nThis work uses 'Traditional instrument_Janggu_strike_medium tempo_Ver.1' and 'Traditional instrument_Kkwaenggwari_strike_performance', released by the Jeonju Information & Culture Industry Promotion Agency under KOGL Type 1. They can be downloaded free of charge from Gongu Madang (gongu.copyright.or.kr)."
+
+#: data/credits/credits.tres:
+msgid "초충도 그림: 국립중앙박물관\n이 작품은 국립중앙박물관이 공공누리 제1유형으로 개방한 '전 신사임당필 초충도(신수3550)'를 이용하였으며, 해당 저작물은 국립중앙박물관 누리집(www.museum.go.kr)에서 무료로 내려받으실 수 있습니다."
+msgstr "Plants and insects paintings: National Museum of Korea\nThis work uses 'Chochungdo (Plants and Insects), attributed to Shin Saimdang (Sinsu 3550)', released by the National Museum of Korea under KOGL Type 1. It can be downloaded free of charge from the museum's website (www.museum.go.kr)."
+
+#: data/credits/credits.tres:
+msgid "만주 벌판 무늬: 국립문화유산연구원\n이 작품은 국립문화유산연구원(옛 국립문화재연구원)이 공공누리 제1유형으로 개방한 '무용총 수렵도' 사진을 이용하였으며, 해당 저작물은 문화유산 지식e음(portal.nrich.go.kr)에서 무료로 내려받으실 수 있습니다."
+msgstr "Manchurian plains pattern: National Research Institute of Cultural Heritage\nThis work uses the photograph 'Hunting Scene, Muyongchong Tomb', released by the National Research Institute of Cultural Heritage (formerly the National Research Institute of Cultural Properties) under KOGL Type 1. It can be downloaded free of charge from Cultural Heritage Knowledge e-Eum (portal.nrich.go.kr)."
+
+#: data/credits/credits.tres:
+msgid "기합 소리 (남자 영웅): VoiceBosch — 'EFFORT SOUNDS (Male) - Audio Pack'\nCC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)\n출처: https://opengameart.org/content/effort-sounds-male-audio-pack\n고침: 잘라 냄, 음높이 조절, 낮은 울림 걷어 냄. 고친 소리도 CC BY-SA 4.0으로 나눈다."
+msgstr "Battle cries (male heroes): VoiceBosch — 'EFFORT SOUNDS (Male) - Audio Pack'\nCC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)\nSource: https://opengameart.org/content/effort-sounds-male-audio-pack\nChanges: trimmed, pitch-shifted, low rumble removed. The modified sounds are also shared under CC BY-SA 4.0."
+
+#: data/credits/credits.tres:
+msgid "기합 소리 (사임당): PlumpDev — 'Female Gruntwork - 1'\nCC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)\n출처: https://opengameart.org/content/female-gruntwork-1\n고침: 잘라 냄, 음높이 조절, 낮은 울림 걷어 냄. 고친 소리도 CC BY-SA 4.0으로 나눈다."
+msgstr "Battle cries (Shin Saimdang): PlumpDev — 'Female Gruntwork - 1'\nCC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)\nSource: https://opengameart.org/content/female-gruntwork-1\nChanges: trimmed, pitch-shifted, low rumble removed. The modified sounds are also shared under CC BY-SA 4.0."
+
+#: data/credits/credits.tres:thanks
+msgid "효과음: OpenGameArt — StarNinjas, artisticdude, rubberduck, Independent.nu (CC0)"
+msgstr "Sound effects: OpenGameArt — StarNinjas, artisticdude, rubberduck, Independent.nu (CC0)"
+
+#: data/credits/credits.tres:thanks
+msgid "바닥 질감: Poly Haven, ambientCG (CC0)"
+msgstr "Ground textures: Poly Haven, ambientCG (CC0)"
+
+#: data/credits/credits.tres:thanks
+msgid "한산 무늬: 『이충무공전서』 귀선도 (퍼블릭 도메인)"
+msgstr "Hansan pattern: turtle ship drawing from the Complete Works of Yi Sun-sin (public domain)"
+
+#: data/credits/credits.tres:thanks
+msgid "경복궁 무늬: 서울대학교 규장각한국학연구원 소장 북궐후원도형 (퍼블릭 도메인)"
+msgstr "Gyeongbokgung pattern: Bukgwol Huwon Dohyeong, Kyujanggak Institute for Korean Studies, Seoul National University (public domain)"
+
+#: data/difficulty/hard.tres:summary
+msgid "우두머리가 기술을 더 뽑아 온다"
+msgstr "Warlords draw more skills"
+
+#: data/difficulty/hard.tres:unlock_hint
+msgid "보통을 다 깨면 열림"
+msgstr "Clear all of Normal to unlock"
+
+#: data/difficulty/hell.tres:summary
+msgid "우두머리가 더 많이, 더 영리하게 싸운다"
+msgstr "Warlords fight harder and smarter"
+
+#: data/difficulty/hell.tres:unlock_hint
+msgid "어려움을 다 깨면 열림"
+msgstr "Clear all of Hard to unlock"
+
+#: data/difficulty/normal.tres:title data/ui/card_tier.tres:names
+msgid "보통"
+msgstr "Normal"
+
+#: data/difficulty/normal.tres:summary
+msgid "처음 모습 그대로"
+msgstr "The game as first made"
+
+#: data/progression/hero_unlock_order.tres:lock_format scripts/data/hero_unlock_order.gd:15
+msgid "{hero} {stage} 깨면 열립니다"
+msgstr "Clear {stage} with {hero} to unlock"
+
+#: data/progression/hero_unlock_order.tres:call_format scripts/data/hero_unlock_order.gd:17
+msgid "한얼이 {hero} 불렀습니다"
+msgstr "Haneol has called {hero}"
+
+#: data/summon/home_summon.tres:hint_text
+msgid "%s 부르기 · 누르면 같이 싸운다"
+msgstr "Call %s · Tap to fight together"
+
+#: data/summon/home_summon.tres:hint_more_text
+msgid "%s 부르기 다시 찼다"
+msgstr "Call %s is ready again"
+
+#: data/summon/home_summon.tres:
+msgid "같이싸우기 d"
+msgstr "Fight Together D"
+
+#: data/ui/card_tier.tres:names data/ui/upgrade_readout.tres:major_word
+msgid "큰 변형"
+msgstr "Transformation"
+
+#: data/ui/card_tier.tres:names scripts/data/card_tier_data.gd:9
+msgid "비움"
+msgstr "Empty"
+
+#: data/ui/telegraph_style.tres:
+msgid "테 쨍함"
+msgstr "Sharp Rim"
+
+#: data/ui/telegraph_style.tres:
+msgid "뭔지 모르겠다"
+msgstr "Can't tell what it is"
+
+#: data/ui/upgrade_readout.tres:
+msgid "빠르게"
+msgstr "Faster"
+
+#: data/ui/upgrade_readout.tres:
+msgid "낫게"
+msgstr "Heal"
+
+#: data/ui/upgrade_readout.tres:
+msgid "오래"
+msgstr "Longer"
+
+#: data/ui/upgrade_readout.tres:
+msgid "많이"
+msgstr "More"
+
+#: data/ui/upgrade_readout.tres:
+msgid "느리게"
+msgstr "Slower"
+
+#: data/ui/upgrade_readout.tres:
+msgid "세게"
+msgstr "Stronger"
+
+#: data/ui/upgrade_readout.tres:
+msgid "날쌔게"
+msgstr "Swifter"
+
+#: data/ui/upgrade_readout.tres:
+msgid "튼튼히"
+msgstr "Tougher"
+
+#: data/ui/upgrade_readout.tres:
+msgid "넓게"
+msgstr "Wider"
+
+#: data/ui/upgrade_readout.tres:
+msgid "마무리 피해"
+msgstr "Finisher Damage"
+
+#: data/ui/upgrade_readout.tres:
+msgid "재사용 대기"
+msgstr "Cooldown"
+
+#: data/ui/upgrade_readout.tres:
+msgid "무는 횟수"
+msgstr "Bites"
+
+#: data/ui/upgrade_readout.tres:
+msgid "소환 수"
+msgstr "Summons"
+
+#: data/ui/upgrade_readout.tres:
+msgid "반격 시간"
+msgstr "Counter Window"
+
+#: data/ui/upgrade_readout.tres:
+msgid "피해"
+msgstr "Damage"
+
+#: data/ui/upgrade_readout.tres:
+msgid "충전 시간"
+msgstr "Charge Time"
+
+#: data/ui/upgrade_readout.tres:
+msgid "지속"
+msgstr "Duration"
+
+#: data/ui/upgrade_readout.tres:
+msgid "모으는 시간"
+msgstr "Charge-Up Time"
+
+#: data/ui/upgrade_readout.tres:
+msgid "반격 회복"
+msgstr "Counter Recovery"
+
+#: data/ui/upgrade_readout.tres:
+msgid "길이"
+msgstr "Length"
+
+#: data/ui/upgrade_readout.tres:
+msgid "소환 시간"
+msgstr "Summon Time"
+
+#: data/ui/upgrade_readout.tres:
+msgid "벼락 수"
+msgstr "Bolts"
+
+#: data/ui/upgrade_readout.tres:
+msgid "최대 피해"
+msgstr "Max Damage"
+
+#: data/ui/upgrade_readout.tres:
+msgid "가두는 시간"
+msgstr "Trap Time"
+
+#: data/ui/upgrade_readout.tres:
+msgid "최대 체력"
+msgstr "Max HP"
+
+#: data/ui/upgrade_readout.tres:
+msgid "최대 범위"
+msgstr "Max Range"
+
+#: data/ui/upgrade_readout.tres:
+msgid "최대 크기"
+msgstr "Max Size"
+
+#: data/ui/upgrade_readout.tres:
+msgid "별 수"
+msgstr "Stars"
+
+#: data/ui/upgrade_readout.tres:
+msgid "베기 피해"
+msgstr "Slash Damage"
+
+#: data/ui/upgrade_readout.tres:
+msgid "이동 속도"
+msgstr "Move Speed"
+
+#: data/ui/upgrade_readout.tres:
+msgid "범위"
+msgstr "Range"
+
+#: data/ui/upgrade_readout.tres:
+msgid "번짐 범위"
+msgstr "Splash Range"
+
+#: data/ui/upgrade_readout.tres:
+msgid "날림 피해"
+msgstr "Shot Damage"
+
+#: data/ui/upgrade_readout.tres:
+msgid "적 빠르기"
+msgstr "Enemy Speed"
+
+#: data/ui/upgrade_readout.tres:
+msgid "느려짐"
+msgstr "Slow"
+
+#: data/ui/upgrade_readout.tres:
+msgid "폭"
+msgstr "Width"
+
+#: data/ui/upgrade_readout.tres:
+msgid "타수"
+msgstr "Hits"
+
+#: data/ui/upgrade_readout.tres:
+msgid "날리는 거리"
+msgstr "Knockback"
+
+#: data/ui/upgrade_readout.tres:
+msgid "칼날"
+msgstr "Blades"
+
+#: data/ui/upgrade_readout.tres:
+msgid "지직임"
+msgstr "Crackle"
+
+#: data/ui/upgrade_readout.tres:
+msgid "반짝임"
+msgstr "Twinkle"
+
+#: data/ui/upgrade_readout.tres:
+msgid "줄 폭"
+msgstr "Line Width"
+
+#: data/ui/upgrade_readout.tres:
+msgid "조이는 횟수"
+msgstr "Squeezes"
+
+#: data/ui/upgrade_readout.tres:
+msgid "멈춤"
+msgstr "Freeze"
+
+#: data/ui/upgrade_readout.tres:
+msgid "막기"
+msgstr "Guard"
+
+#: data/ui/upgrade_readout.tres:
+msgid "베기 간격"
+msgstr "Slash Interval"
+
+#: data/ui/upgrade_readout.tres:
+msgid "날림 간격"
+msgstr "Shot Interval"
+
+#: data/ui/upgrade_readout.tres:
+msgid "치는 간격"
+msgstr "Hit Interval"
+
+#: data/ui/upgrade_readout.tres: data/ui/upgrade_readout.tres:
+msgid "평타 피해"
+msgstr "Attack Damage"
+
+#: data/ui/upgrade_readout.tres: data/ui/upgrade_readout.tres:
+msgid "평타 간격"
+msgstr "Attack Interval"
+
+#: scripts/combat/boss_binds.gd:27
+msgid "꽝"
+msgstr "Slam!"
+
+#: scripts/data/boss_feel_data.gd:79
+msgid "적장 격파"
+msgstr "Commander Defeated"
+
+#: scripts/data/boss_phase_data.gd:14
+msgid "진격!"
+msgstr "Advance!"
+
+#: scripts/data/coach_mark_list.gd:9
+msgid "화면을 누르면 시작합니다"
+msgstr "Tap the screen to start"
+
+#: scripts/data/combo_text_data.gd:7
+msgid "%d타"
+msgstr "%d-Hit"
+
+#: scripts/data/finale_stamp_data.gd:6
+msgid "승리"
+msgstr "Victory"
+
+#: scripts/data/grass_data.gd:24
+msgid "기습"
+msgstr "Ambush"
+
+#: scripts/data/home_summon_data.gd:66
+msgid "%s 부르기 · 누르면 한 번 돕는다"
+msgstr "Call %s · Tap for one assist"
+
+#: scripts/data/home_summon_data.gd:67
+msgid "%s 부르기 한 번 더"
+msgstr "Call %s once more"
+
+#: scripts/data/impact_feel_data.gd:9
+msgid "반격!"
+msgstr "Counter!"
+
+#: scripts/data/impact_feel_data.gd:14
+msgid "뒤치기!"
+msgstr "Backstab!"
+
+#: scripts/data/impact_feel_data.gd:17
+msgid "막힘"
+msgstr "Blocked"
+
+#: scripts/data/tutorial_data.gd:7
+msgid "전장으로!"
+msgstr "To Battle!"
+
+#: scripts/data/upgrade_readout_data.gd:57
+msgid "초"
+msgstr "s"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "첫째"
+msgstr "First"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "둘째"
+msgstr "Second"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "셋째"
+msgstr "Third"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "넷째"
+msgstr "Fourth"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "다섯째"
+msgstr "Fifth"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "여섯째"
+msgstr "Sixth"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "일곱째"
+msgstr "Seventh"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "여덟째"
+msgstr "Eighth"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "아홉째"
+msgstr "Ninth"
+
+#: scripts/data/wave_banner_data.gd:11
+msgid "열째"
+msgstr "Tenth"
+
+#: scripts/data/wave_banner_data.gd:12
+msgid "%s 물결"
+msgstr "%s Wave"
+
+#: scripts/data/wave_banner_data.gd:13
+msgid "%d번째 물결"
+msgstr "Wave %d"
+
+#: scripts/data/wave_banner_data.gd:36
+msgid "%s 외 %d"
+msgstr "%s +%d"
+
+#: scripts/fx/look_tier.gd:9
+msgid "물듦"
+msgstr "Tinted"
+
+#: scripts/fx/look_tier.gd:9
+msgid "먹 꼬리"
+msgstr "Ink Trail"
+
+#: scripts/fx/look_tier.gd:9
+msgid "붓 번짐"
+msgstr "Brush Bleed"
+
+#: scripts/fx/look_tier.gd:9
+msgid "소리 겹"
+msgstr "Layered Sound"
+
+#: scripts/fx/look_tier.gd:108
+msgid "%s의 기술 모습 %d단계 — %s"
+msgstr "%s's skill look, Stage %d — %s"
+
+#: scripts/fx/reward_fx.gd:37 scripts/game/main.gd:338
+msgid "체력 회복"
+msgstr "HP Restored"
+
+#: scripts/game/frame_log_share.gd:10
+msgid "기록 보내기"
+msgstr "Send Log"
+
+#: scripts/game/frame_log_share.gd:45
+msgid "기록 없음"
+msgstr "No Log"
+
+#: scripts/game/frame_log_share.gd:47 scripts/game/frame_log_share.gd:53
+msgid "보낼 수 없음"
+msgstr "Can't Send"
+
+#: scripts/progression/hero_growth.gd:52
+msgid "깬 전장 %d"
+msgstr "Battlefields cleared %d"
+
+#: scripts/progression/hero_growth.gd:55
+msgid " · 영웅 성장 +%d%%"
+msgstr " · Hero growth +%d%%"
+
+#: scripts/progression/hero_growth.gd:57
+msgid " · 기술 %d단계 시작"
+msgstr " · Skills start at Stage %d"
+
+#: scripts/run/campaign_progress.gd:90
+msgid "%s의 전장이 아직 없습니다"
+msgstr "%s has no Battlefield yet"
+
+#: scripts/run/campaign_progress.gd:91
+msgid "%s의 전장(%s)을 먼저 깨야 합니다"
+msgstr "Clear %s's Battlefield (%s) first"
+
+#: scripts/run/defeat_hint.gd:11
+msgid "이번엔 %s%s 부르지 못했습니다"
+msgstr "You never called %s%s this time"
+
+#: scripts/run/defeat_hint.gd:11
+msgid "충전이 차면 초상을 누르세요"
+msgstr "Tap the portrait when it's charged"
+
+#: scripts/run/defeat_hint.gd:14
+msgid "몸으로 부딪힌 적"
+msgstr "Enemy body contact"
+
+#: scripts/run/defeat_hint.gd:14
+msgid "날아온 화살"
+msgstr "Incoming arrows"
+
+#: scripts/run/defeat_hint.gd:14
+msgid "적의 예고된 공격"
+msgstr "Telegraphed enemy attacks"
+
+#: scripts/run/defeat_hint.gd:15
+msgid "우두머리가 깐 예고"
+msgstr "Warlord's marked zones"
+
+#: scripts/run/defeat_hint.gd:15
+msgid "함포 띠"
+msgstr "Cannon lanes"
+
+#: scripts/run/defeat_hint.gd:15
+msgid "불길"
+msgstr "Flames"
+
+#: scripts/run/defeat_hint.gd:15
+msgid "독 늪"
+msgstr "Poison swamp"
+
+#: scripts/run/defeat_hint.gd:25
+msgid "가장 많이 맞은 것: %s (%d회)"
+msgstr "Hit most by: %s (%d times)"
+
+#: scripts/run/defeat_hint.gd:32
+msgid "마지막 한 방: %s"
+msgstr "Final blow: %s"
+
+#: scripts/run/defeat_lesson.gd:14
+msgid "지난 판의 가르침"
+msgstr "Lesson from the last run"
+
+#: scripts/run/defeat_lesson.gd:15
+msgid "패를 받으시겠습니까?"
+msgstr "Take Talismans?"
+
+#: scripts/run/defeat_lesson.gd:16
+msgid "받지 않기"
+msgstr "No Thanks"
+
+#: scripts/ui/boss_banner.gd:18
+msgid "적장 출현"
+msgstr "Enemy Commander Appears"
+
+#: scripts/ui/credits_screen.gd:16
+msgid "출처 표시"
+msgstr "Attributions"
+
+#: scripts/ui/credits_screen.gd:16
+msgid "함께 쓴 도구"
+msgstr "Tools Used"
+
+#: scripts/ui/credits_screen.gd:16
+msgid "고마운 자료"
+msgstr "With Thanks"
+
+#: scripts/ui/credits_screen.gd:218 scripts/ui/settings_screen.gd:333
+msgid "닫기"
+msgstr "Close"
+
+#: scripts/ui/difficulty_pick.gd:44
+msgid "난이도"
+msgstr "Difficulty"
+
+#: scripts/ui/difficulty_pick.gd:49 scripts/ui/difficulty_pick.gd:59
+msgid "눌러서 바꾼다"
+msgstr "Tap to change"
+
+#: scripts/ui/hero_badge.gd:14
+msgid "회피"
+msgstr "Evade"
+
+#: scripts/ui/hero_badge.gd:83 scripts/ui/hud.gd:252
+msgid "처치 %d"
+msgstr "Kills %d"
+
+#: scripts/ui/hero_badge.gd:159 scripts/ui/hero_badge.gd:185
+msgid "패 +1 · 다음 숨 고르기에서 고른다"
+msgstr "Talisman +1 · Pick at the next Breather"
+
+#: scripts/ui/hero_badge.gd:162
+msgid "처치 0123456789"
+msgstr "Kills 0123456789"
+
+#: scripts/ui/hero_select.gd:105
+msgid "%s · 준비 중"
+msgstr "%s · Coming Soon"
+
+#: scripts/ui/hero_select.gd:163
+msgid "영웅을 고르세요"
+msgstr "Choose your hero"
+
+#: scripts/ui/hero_select.gd:221
+msgid "준비 중"
+msgstr "Coming Soon"
+
+#: scripts/ui/hud.gd:286
+msgid "초당 %d장 · 적 %d"
+msgstr "%d FPS · Enemies %d"
+
+#: scripts/ui/lesson_ask.gd:57
+msgid "%d장"
+msgstr "%d Talismans"
+
+#: scripts/ui/lesson_ask.gd:151
+msgid "연달아 진 만큼, %d장까지"
+msgstr "One per loss in a row, up to %d"
+
+#: scripts/ui/opening_video.gd:112
+msgid "화면을 누르면 건너뜁니다"
+msgstr "Tap the screen to skip"
+
+#: scripts/ui/result_drawer.gd:14
+msgid "적장 퇴각"
+msgstr "Commander Retreats"
+
+#: scripts/ui/result_drawer.gd:14
+msgid "우두머리 격파"
+msgstr "Warlord Defeated"
+
+#: scripts/ui/result_drawer.gd:14
+msgid "생존 성공"
+msgstr "Survived"
+
+#: scripts/ui/result_drawer.gd:14
+msgid "쓰러졌다"
+msgstr "Fallen"
+
+#: scripts/ui/result_drawer.gd:22
+msgid "처치 %d   ·   %d:%02d"
+msgstr "Kills %d   ·   %d:%02d"
+
+#: scripts/ui/result_drawer.gd:24
+msgid "경지 %d   ·   "
+msgstr "Mastery %d   ·   "
+
+#: scripts/ui/result_drawer.gd:35
+msgid "다시 하기"
+msgstr "Retry"
+
+#: scripts/ui/result_drawer.gd:36
+msgid "전장 목록"
+msgstr "Battlefields"
+
+#: scripts/ui/result_drawer.gd:82
+msgid "전장 목록에서 다음 전장이 열렸다"
+msgstr "Next Battlefield unlocked in the list"
+
+#: scripts/ui/settings_screen.gd:14
+msgid "효과음"
+msgstr "Sound Effects"
+
+#: scripts/ui/settings_screen.gd:14
+msgid "음악"
+msgstr "Music"
+
+#: scripts/ui/settings_screen.gd:14
+msgid "노랫소리"
+msgstr "Vocals"
+
+#: scripts/ui/settings_screen.gd:14
+msgid "타격 진동"
+msgstr "Hit Vibration"
+
+#: scripts/ui/settings_screen.gd:15
+msgid "적 체력"
+msgstr "Enemy HP"
+
+#: scripts/ui/settings_screen.gd:15
+msgid "연타 글씨"
+msgstr "Combo Text"
+
+#: scripts/ui/settings_screen.gd:15
+msgid "개발 수치"
+msgstr "Dev Stats"
+
+#: scripts/ui/settings_screen.gd:15
+msgid "진동 무늬 (시험)"
+msgstr "Haptics (Test)"
+
+#: scripts/ui/settings_screen.gd:15
+msgid "처음 만나면 알림"
+msgstr "First-Time Tips"
+
+#: scripts/ui/settings_screen.gd:20
+msgid "지금"
+msgstr "Current"
+
+#: scripts/ui/settings_screen.gd:20
+msgid "가"
+msgstr "A"
+
+#: scripts/ui/settings_screen.gd:20
+msgid "나"
+msgstr "B"
+
+#: scripts/ui/settings_screen.gd:25
+msgid "전장 나가기"
+msgstr "Leave Battle"
+
+#: scripts/ui/settings_screen.gd:25
+msgid "이 전장을 그만두고"
+msgstr "Leave this Battlefield"
+
+#: scripts/ui/settings_screen.gd:25
+msgid "전장 목록으로 돌아갈까요?"
+msgstr "and return to the list?"
+
+#: scripts/ui/settings_screen.gd:26
+msgid "끝내기"
+msgstr "Quit"
+
+#: scripts/ui/settings_screen.gd:26
+msgid "끝낼까요?"
+msgstr "Quit the game?"
+
+#: scripts/ui/settings_screen.gd:339
+msgid "시험"
+msgstr "Test"
+
+#: scripts/ui/settings_screen.gd:353
+msgid "취소"
+msgstr "Cancel"
+
+#: scripts/ui/stage_card_drawer.gd:35
+msgid "%d번째 전장%s"
+msgstr "Battlefield %d%s"
+
+#: scripts/ui/stage_card_drawer.gd:39 scripts/ui/stage_select.gd:173
+msgid "앞 전장을 이기면 열립니다"
+msgstr "Win the previous Battlefield to unlock"
+
+#: scripts/ui/stage_card_drawer.gd:50
+msgid "여기서 시작"
+msgstr "Start Here"
+
+#: scripts/ui/stage_card_drawer.gd:59
+msgid "가장 높은 경지 %d"
+msgstr "Best Mastery %d"
+
+#: scripts/ui/stage_card_drawer.gd:62
+msgid "  ·  가장 빨리 %d:%02d"
+msgstr "  ·  Fastest %d:%02d"
+
+#: scripts/ui/stage_card_drawer.gd:74
+msgid "출전 〉"
+msgstr "Deploy 〉"
+
+#: scripts/ui/stage_card_drawer.gd:80
+msgid "곧 열림"
+msgstr "Coming Soon"
+
+#: scripts/ui/stage_card_tier.gd:21
+msgid "%d칸"
+msgstr "Zone %d"
+
+#: scripts/ui/stage_select.gd:160 scripts/ui/stage_select.gd:275
+msgid "다른 영웅이 없습니다"
+msgstr "No other heroes yet"
+
+#: scripts/ui/stage_select.gd:176
+msgid "곧 열립니다"
+msgstr "Opens soon"
+
+#: scripts/ui/stage_select.gd:221
+msgid "원정 · %s의 전장"
+msgstr "Expedition · %s's Battlefields"
+
+#: scripts/ui/stage_select.gd:224
+msgid "%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅"
+msgstr "%s joins another hero's Battlefield · Tap button or portrait for next"
+
+#: scripts/ui/stage_select.gd:225
+msgid "앞 전장을 이기면 다음 전장이 열린다"
+msgstr "Win a Battlefield to unlock the next one"
+
+#: scripts/ui/stage_select.gd:248
+msgid "▶ 다음 영웅의 전장"
+msgstr "▶ Next Hero"
+
+#: scripts/ui/stage_select.gd:256
+msgid "내 전장"
+msgstr "My Battlefield"
+
+#: scripts/ui/stage_select.gd:256
+msgid "영웅 고르기"
+msgstr "Choose Hero"
+
+#: scripts/ui/stage_select.gd:287
+msgid "다른 영웅의 전장으로"
+msgstr "To another hero's Battlefield"
+
+#: scripts/ui/story_intro.gd:200 scripts/ui/tutorial_overlay.gd:126
+msgid "건너뛰기"
+msgstr "Skip"
+
+#: scripts/ui/story_intro.gd:201
+msgid "시작"
+msgstr "Start"
+
+#: scripts/ui/story_intro.gd:201
+msgid "다음 〉"
+msgstr "Next 〉"
+
+#: scripts/ui/synergy_banner.gd:50
+msgid "짝이 맞았다 · "
+msgstr "Pair Complete · "
+
+#: scripts/ui/title_screen.gd:141
+msgid "역사의 전장에 선 네 영웅"
+msgstr "Four heroes on history's Battlefields"
+
+#: scripts/ui/upgrade_cards.gd:187
+msgid "큰 변형! 하나를 고르세요"
+msgstr "Transformation! Choose one"
+
+#: scripts/ui/upgrade_cards.gd:187
+msgid "강화를 하나 고르세요"
+msgstr "Choose a Talisman"
+
+#: scripts/ui/upgrade_cards.gd:254
+msgid "짝: "
+msgstr "Pair: "
+
+#: scripts/ui/upgrade_cards.gd:297
+msgid "%d단계 → %d단계"
+msgstr "Stage %d → Stage %d"
+
+#: scripts/ui/upgrade_cards.gd:297
+msgid "새 강화"
+msgstr "New Talisman"
+
+#: scripts/ui/upgrade_cards.gd:297
+msgid "새 강화 → %d단계"
+msgstr "New Talisman → Stage %d"
+
+#: scripts/ui/wave_track_drawer.gd:23
+msgid "물결 %d/%d"
+msgstr "Wave %d/%d"
+
+#: scripts/world/stage_theme.gd:19
+msgid "영웅"
+msgstr "Hero"
+
+#: scripts/world/zone_plan.gd:78
+msgid "%s 쪽으로 내닫기"
+msgstr "Dash toward %s"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "첫째 물결"
+msgstr "First Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "둘째 물결"
+msgstr "Second Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "셋째 물결"
+msgstr "Third Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "넷째 물결"
+msgstr "Fourth Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "다섯째 물결"
+msgstr "Fifth Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "여섯째 물결"
+msgstr "Sixth Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "일곱째 물결"
+msgstr "Seventh Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "여덟째 물결"
+msgstr "Eighth Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "아홉째 물결"
+msgstr "Ninth Wave"
+
+#: scripts/data/wave_banner_data.gd:title_for
+msgid "열째 물결"
+msgstr "Tenth Wave"

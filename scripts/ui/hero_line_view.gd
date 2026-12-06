@@ -133,7 +133,7 @@ func avoid_combo(at: Vector2, vp: Vector2) -> Vector2:
 	var c := combo.text_rect() if combo else Rect2()
 	if c.size.x <= 0.0 or text == "":
 		return at
-	var w := UiStyle.TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
+	var w := UiStyle.TITLE_FONT.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
 	var line := Rect2(at.x - w * 0.5, at.y - font_px, w, font_px * 1.3)
 	if not line.grow_individual(combo_reach, combo_gap, combo_reach, combo_gap).intersects(c):
 		return at
@@ -145,7 +145,7 @@ func _draw() -> void:
 		return
 	var a := alpha()
 	var at := line_pos()
-	var w := UiStyle.TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x + look.band_pad_x
+	var w := UiStyle.TITLE_FONT.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x + look.band_pad_x
 	var mid := at - Vector2(0, font_px * 0.35)
 	var h := font_px * look.band_height
 	Ink.stroke(self, mid - Vector2(w * 0.62, 0), mid + Vector2(w * 0.62, 0), h * 1.35,

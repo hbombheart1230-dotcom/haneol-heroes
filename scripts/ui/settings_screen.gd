@@ -10,14 +10,14 @@ signal closed
 signal opened
 signal exit_confirmed(mode: StringName)
 
-const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"enemy_hp", &"combo_text", &"stats", &"haptic_pattern", &"tutorial", &"tips"]
+const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"story", &"skill_button", &"enemy_hp", &"combo_text", &"stats", &"haptic_pattern", &"tutorial", &"tips", &"language"]
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
-	&"skill_button": "기술 단추", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"haptic_pattern": "진동 무늬 (시험)", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림"}
-const ROW_STEP := 76.0  # 줄 12개가 720×1280 안에 (84면 넘침)
+	&"skill_button": "기술 단추", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"haptic_pattern": "진동 무늬 (시험)", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림", &"language": "언어"}
+const ROW_STEP := 72.0  # 줄 13개가 720×1280 안에 (76이면 넘침)
 const SIDE_W := 126.0  # "만든 이들" 양옆 작은 단추 (기록 보내기·시험) 폭
 const CREDITS_MIN_W := 180.0  # "만든 이들" 글자가 들어가는 가장 좁은 폭
 ## 켬/끔 대신 여러 값을 도는 줄과 그 글자 (진동 무늬: 지금 그대로 · 가 · 나).
-const CYCLES := {&"haptic_pattern": ["지금", "가", "나"]}
+const CYCLES := {&"haptic_pattern": ["지금", "가", "나"], &"language": ["한국어", "English"]}
 ## 진동 무늬를 바꾸면 바로 느껴 보는 상황 (HapticBook id).
 const HAPTIC_PREVIEW := &"kill"
 const SLIDERS: Array[StringName] = [&"sfx", &"music"]
@@ -191,6 +191,7 @@ func value_of(row: StringName) -> Variant:
 		&"stats": return GameSettings.show_stats
 		&"haptic_pattern": return GameSettings.haptic_pattern
 		&"tips": return GameSettings.tips_enabled
+		&"language": return 1 if Loc.english else 0
 		&"tutorial": return GameSettings.tutorial_enabled and not GameSettings.tutorial_seen(GameSettings.hero_id)  # 켬 = 지금 고른 영웅의 안내가 다음 판에 뜬다 (이미 봤으면 꺼진 것으로 보임)
 	return null
 
@@ -212,6 +213,9 @@ func set_value(row: StringName, v: Variant) -> void:
 			GameSettings.haptic_pattern = posmod(int(v), GameSettings.HAPTIC_PATTERNS)
 			HapticPlayer.play(null, HapticPlayer.chosen(HAPTIC_PREVIEW))  # 바로 한 번 느껴 본다 (지금이면 없음)
 		&"tips": GameSettings.tips_enabled = bool(v)  # 끄면 처음 만난 것 알림 띠가 안 뜬다 (본 목록은 그대로)
+		&"language":
+			GameSettings.language = LanguagePick.CHOICES[posmod(int(v), LanguagePick.CHOICES.size())]
+			Loc.apply(GameSettings.language)
 		&"tutorial":
 			GameSettings.tutorial_enabled = bool(v)
 			if bool(v):
@@ -320,7 +324,7 @@ func _draw() -> void:
 		if SLIDERS.has(row):
 			_draw_slider(slider_rect(i), float(value_of(row)))
 		else:
-			var on := bool(value_of(row))
+			var on := bool(value_of(row)) or row == &"language"  # 언어는 켬/끔이 아니라 둘 다 밝게
 			var t := toggle_rect(i)
 			var word: String = CYCLES[row][int(value_of(row))] if CYCLES.has(row) else ("켬" if on else "끔")
 			UiStyle.panel(self, t, UiStyle.LACQUER_RED if on else UiStyle.LACQUER, UiStyle.GOLD if on else UiStyle.GOLD_DIM)

@@ -218,10 +218,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, vp), Color(0.05, 0.04, 0.04, 0.97))
 	_draw_head()
 	var top := card_rect(0).position.y
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), "원정 · %s의 전장" % view_hero.display_name if expedition else "전장",
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), Loc.t("원정 · %s의 전장") % Loc.t(view_hero.display_name) if expedition else "전장",
 		60 if not expedition else 48, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 38), vp.x * 0.3)
-	var hint := "%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅" % hero.display_name if expedition \
+	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
 		else "앞 전장을 이기면 다음 전장이 열린다"
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, 20, Color(UiStyle.PAPER, 0.7), vp.x, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():

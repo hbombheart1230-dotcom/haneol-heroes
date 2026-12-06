@@ -47,7 +47,7 @@ func alpha() -> float:
 
 
 func text_of(syn: SynergyDef) -> String:
-	return "짝이 맞았다 · " + syn.title
+	return Loc.t("짝이 맞았다 · ") + Loc.t(syn.title)
 
 
 func _draw() -> void:

@@ -20,7 +20,7 @@ static func draw(c: CanvasItem, kinds: PackedInt32Array, states: PackedInt32Arra
 	if flash > 0.0 and flash_at >= 0 and flash_at < n:  # 방금 끝낸/시작한 점에서 금빛 고리가 번진다
 		var k := 1.0 - flash
 		InkPaint.ring(c, Vector2(x0 + gap * flash_at, y), st.wave_radius * scale * (1.0 + 1.4 * k), Color(st.pip_gold, flash * 0.9))
-	var label := "물결 %d/%d" % [number, n]
+	var label := Loc.t("물결 %d/%d") % [number, n]
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x0 - st.wave_radius - 160.0, y + 7), label, st.wave_label_size,
 		Color(UiStyle.PAPER, 0.92), 150.0, Color(0, 0, 0, 0.85), 5)
 

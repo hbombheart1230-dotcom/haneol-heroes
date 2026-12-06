@@ -218,5 +218,5 @@ static func warm_texts(bosses: Array[EnemyData], view_w: float) -> Array:
 
 ## 한 줄이 max_w 안에 들게 줄인 글자 크기 (붓글씨 제목 글꼴 기준; 긴 이름이 세로 화면 폭에서 잘리지 않게).
 static func fit_px(text: String, px: int, max_w: float) -> int:
-	var w := UiStyle.TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var w := UiStyle.TITLE_FONT.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	return px if w <= max_w else maxi(int(floor(px * max_w / w)), 16)

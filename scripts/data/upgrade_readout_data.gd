@@ -54,4 +54,4 @@ func fmt(prop: StringName, v: Variant) -> String:
 	var s := ("%.2f" % f).rstrip("0").rstrip(".")
 	if f >= 10.0:
 		s = str(roundi(f))
-	return s + ("초" if prop in seconds else "")
+	return s + (Loc.t("초") if prop in seconds else "")

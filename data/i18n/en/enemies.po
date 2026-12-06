@@ -1,0 +1,1113 @@
+# 한얼: 영웅들 — English (enemies). msgid = 한국어 원문 그대로 (Loc.t 열쇠). 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: data/enemies/archer.tres:display_name
+msgid "거란 망령 궁수"
+msgstr "Khitan Ghost Archer"
+
+#: data/enemies/boss_general.tres:seal_label data/enemies/four_garrisons_chief.tres:seal_label
+msgid "치고 빠져라!"
+msgstr "Hit and Run!"
+
+#: data/enemies/boss_general.tres:seal_label data/enemies/jurchen_elite.tres:seal_label
+msgid "짓밟아라!"
+msgstr "Trample Them!"
+
+#: data/enemies/boss_general.tres:seal_label data/enemies/cc_frog.tres:seal_label
+msgid "끝장내라!"
+msgstr "Finish Them!"
+
+#: data/enemies/boss_general.tres:label data/enemies/cc_frog.tres:label
+msgid "내닫기 노리기"
+msgstr "Dash Punish"
+
+#: data/enemies/boss_general.tres:label data/enemies/cc_frog.tres:label
+msgid "버릇 읽기"
+msgstr "Read Habits"
+
+#: data/enemies/boss_general.tres:display_name
+msgid "거란 망령 부족장"
+msgstr "Khitan Ghost Chieftain"
+
+#: data/enemies/cc2_beetle.tres:display_name
+msgid "가지색 쇠똥벌레"
+msgstr "Eggplant Dung Beetle"
+
+#: data/enemies/cc2_frog.tres:display_name
+msgid "그림 속 창 개구리"
+msgstr "Painted Spear Frog"
+
+#: data/enemies/cc2_hopper_a.tres:display_name
+msgid "풀숲 메뚜기 궁수"
+msgstr "Meadow Locust Archer"
+
+#: data/enemies/cc2_insect.tres:display_name
+msgid "풀빛 벌레 무사"
+msgstr "Grass-Green Bug Warrior"
+
+#: data/enemies/cc2_mantis.tres:seal_label data/enemies/cc_mantis.tres:seal_label
+msgid "베어라!"
+msgstr "Cut Them Down!"
+
+#: data/enemies/cc2_mantis.tres:intro_subtitle data/enemies/cc_mantis.tres:intro_subtitle
+msgid "정예 출현"
+msgstr "Elite Appears"
+
+#: data/enemies/cc2_mantis.tres:finale_subtitle data/enemies/cc_mantis.tres:finale_subtitle
+msgid "정예 격파"
+msgstr "Elite Defeated"
+
+#: data/enemies/cc2_mantis.tres:display_name
+msgid "그림 속 갑옷 사마귀"
+msgstr "Painted Armored Mantis"
+
+#: data/enemies/cc2_mouse.tres:display_name
+msgid "가지밭 들쥐"
+msgstr "Eggplant Field Rat"
+
+#: data/enemies/cc2_stalker.tres:display_name
+msgid "잎 그늘 벌레"
+msgstr "Leaf-Shade Bug"
+
+#: data/enemies/cc2_toad.tres:seal_label data/enemies/cc_beetle_drummer.tres:seal_label
+msgid "북을 울려라!"
+msgstr "Beat the Drums!"
+
+#: data/enemies/cc2_toad.tres:display_name
+msgid "그림 속 두꺼비"
+msgstr "Painted Toad"
+
+#: data/enemies/cc_beetle.tres:display_name
+msgid "맨드라미 쇠똥벌레"
+msgstr "Cockscomb Dung Beetle"
+
+#: data/enemies/cc_beetle_drummer.tres:display_name
+msgid "쇠똥벌레 북잡이"
+msgstr "Dung Beetle Drummer"
+
+#: data/enemies/cc_frog.tres:seal_label
+msgid "끌어와라!"
+msgstr "Reel Them In!"
+
+#: data/enemies/cc_frog.tres:seal_label
+msgid "덮쳐라!"
+msgstr "Pounce!"
+
+#: data/enemies/cc_frog.tres:display_name
+msgid "오이 덩굴 개구리 장군"
+msgstr "Cucumber Frog General"
+
+#: data/enemies/cc_grasshopper.tres:display_name
+msgid "방아깨비 궁수"
+msgstr "Grasshopper Archer"
+
+#: data/enemies/cc_hopper_captain.tres:display_name
+msgid "방아깨비 명궁"
+msgstr "Grasshopper Marksman"
+
+#: data/enemies/cc_mantis.tres:display_name
+msgid "사마귀 검객"
+msgstr "Mantis Swordsman"
+
+#: data/enemies/cc_mantis_captain.tres:display_name
+msgid "사마귀 무사"
+msgstr "Mantis Warrior"
+
+#: data/enemies/cc_mouse.tres:display_name
+msgid "수박 들쥐"
+msgstr "Watermelon Rat"
+
+#: data/enemies/cc_tadpole.tres:display_name
+msgid "올챙이"
+msgstr "Tadpole"
+
+#: data/enemies/cc_vine_post.tres:display_name
+msgid "덩굴 말뚝"
+msgstr "Vine Post"
+
+#: data/enemies/chaser.tres:display_name
+msgid "거란 망령 졸병"
+msgstr "Khitan Ghost Footsoldier"
+
+#: data/enemies/chochungdo2_mantis.tres:seal_label
+msgid "풀숲을 가른다"
+msgstr "Slicing Grass!"
+
+#: data/enemies/chochungdo2_mantis.tres:seal_label
+msgid "기다린다"
+msgstr "It Waits!"
+
+#: data/enemies/chochungdo2_mantis.tres:seal_label
+msgid "그림이 찢어진다"
+msgstr "Painting Tears!"
+
+#: data/enemies/chochungdo2_mantis.tres:display_name
+msgid "사마귀"
+msgstr "Mantis"
+
+#: data/enemies/elite_warrior.tres:seal_label
+msgid "꿰뚫어라!"
+msgstr "Pierce Them!"
+
+#: data/enemies/elite_warrior.tres:display_name
+msgid "거란 망령 백인장"
+msgstr "Khitan Ghost Centurion"
+
+#: data/enemies/elite_warrior_captain.tres:display_name
+msgid "거란 망령 정예병"
+msgstr "Khitan Ghost Elite"
+
+#: data/enemies/enemy_ai.tres:label
+msgid "철갑"
+msgstr "Ironclad"
+
+#: data/enemies/enemy_ai.tres:label
+msgid "질풍"
+msgstr "Gale"
+
+#: data/enemies/enemy_ai.tres:label
+msgid "분열"
+msgstr "Split"
+
+#: data/enemies/fg_archer.tres:display_name
+msgid "여진 망령 털가죽 궁수"
+msgstr "Jurchen Ghost Fur Archer"
+
+#: data/enemies/fg_driver.tres:display_name
+msgid "여진 망령 몰이꾼"
+msgstr "Jurchen Ghost Herder"
+
+#: data/enemies/fg_rider.tres:display_name
+msgid "여진 망령 기마"
+msgstr "Jurchen Ghost Rider"
+
+#: data/enemies/fg_shieldman.tres:display_name
+msgid "여진 망령 방패병"
+msgstr "Jurchen Ghost Shieldman"
+
+#: data/enemies/four_garrisons_chief.tres:seal_label
+msgid "몰아라!"
+msgstr "Drive Them!"
+
+#: data/enemies/four_garrisons_chief.tres:seal_label
+msgid "온 부락이 나선다!"
+msgstr "All Clans, Rise!"
+
+#: data/enemies/four_garrisons_chief.tres:finale_subtitle data/enemies/myeong_inferno.tres:finale_subtitle
+msgid "적장 퇴각"
+msgstr "Enemy Commander Retreats"
+
+#: data/enemies/four_garrisons_chief.tres:display_name
+msgid "이만주"
+msgstr "Li Manzhu"
+
+#: data/enemies/four_garrisons_hound.tres:
+msgid "사냥개 넣기"
+msgstr "Release Hounds"
+
+#: data/enemies/four_garrisons_hound.tres:display_name
+msgid "사냥개"
+msgstr "Hound"
+
+#: data/enemies/gyeongbok_palisade.tres:display_name
+msgid "목책"
+msgstr "Palisade"
+
+#: data/enemies/hansan_bamboo_shield.tres:display_name
+msgid "대나무 방패"
+msgstr "Bamboo Shield"
+
+#: data/enemies/heavy.tres:display_name
+msgid "거란 망령 중장"
+msgstr "Khitan Ghost Brute"
+
+#: data/enemies/jurchen_archer.tres:display_name
+msgid "여진 망령 궁수"
+msgstr "Jurchen Ghost Archer"
+
+#: data/enemies/jurchen_bow_captain.tres:display_name
+msgid "여진 망령 명궁"
+msgstr "Jurchen Ghost Marksman"
+
+#: data/enemies/jurchen_chieftain.tres:seal_label
+msgid "돌격!"
+msgstr "Charge!"
+
+#: data/enemies/jurchen_chieftain.tres:seal_label
+msgid "밀어붙여라!"
+msgstr "Push Forward!"
+
+#: data/enemies/jurchen_chieftain.tres:display_name
+msgid "여진 망령 추장"
+msgstr "Jurchen Ghost Chieftain"
+
+#: data/enemies/jurchen_elite.tres:display_name
+msgid "여진 망령 용사"
+msgstr "Jurchen Ghost Brave"
+
+#: data/enemies/jurchen_elite_captain.tres:display_name
+msgid "여진 망령 정예병"
+msgstr "Jurchen Ghost Elite"
+
+#: data/enemies/jurchen_heavy.tres:display_name
+msgid "여진 망령 장사"
+msgstr "Jurchen Ghost Strongman"
+
+#: data/enemies/jurchen_horn.tres:seal_label
+msgid "뿔나팔을 불어라!"
+msgstr "Sound the Horn!"
+
+#: data/enemies/jurchen_horn.tres:display_name
+msgid "여진 망령 뿔나팔수"
+msgstr "Jurchen Ghost Hornblower"
+
+#: data/enemies/jurchen_soldier.tres:display_name
+msgid "여진 망령 전사"
+msgstr "Jurchen Ghost Warrior"
+
+#: data/enemies/khitan_bow_captain.tres:display_name
+msgid "거란 망령 명궁"
+msgstr "Khitan Ghost Marksman"
+
+#: data/enemies/khitan_shaman.tres:seal_label
+msgid "늪을 불러라!"
+msgstr "Summon the Bog!"
+
+#: data/enemies/khitan_shaman.tres:display_name
+msgid "거란 망령 무당"
+msgstr "Khitan Ghost Shaman"
+
+#: data/enemies/kurushima_flag.tres:display_name
+msgid "구루시마 대장기"
+msgstr "Kurushima's Banner"
+
+#: data/enemies/manchuria_ring_rider.tres:display_name
+msgid "거란 망령 기마"
+msgstr "Khitan Ghost Rider"
+
+#: data/enemies/mk_beast.tres:display_name
+msgid "먹 그림 사자 괴물"
+msgstr "Ink Lion Beast"
+
+#: data/enemies/mk_frog.tres:display_name
+msgid "먹 그림 비 개구리"
+msgstr "Ink Rain Frog"
+
+#: data/enemies/mk_squirrel.tres:display_name
+msgid "먹 그림 도적 다람쥐"
+msgstr "Ink Thief Squirrel"
+
+#: data/enemies/mukpodo_squirrel.tres:seal_label
+msgid "알은 다 내 것이다!"
+msgstr "Mine, All Mine!"
+
+#: data/enemies/mukpodo_squirrel.tres:seal_label
+msgid "줄기를 탄다"
+msgstr "Up the Vine!"
+
+#: data/enemies/mukpodo_squirrel.tres:seal_label
+msgid "먹이 번진다"
+msgstr "Ink Spreads!"
+
+#: data/enemies/mukpodo_squirrel.tres:display_name
+msgid "큰 다람쥐"
+msgstr "Giant Squirrel"
+
+#: data/enemies/myeongnyang_kurushima.tres:seal_label
+msgid "에워싸라!"
+msgstr "Surround Them!"
+
+#: data/enemies/myeongnyang_kurushima.tres:seal_label
+msgid "물살이 돈다!"
+msgstr "The Tide Turns!"
+
+#: data/enemies/myeongnyang_kurushima.tres:seal_label
+msgid "대장기를 세워라!"
+msgstr "Raise the Flag!"
+
+#: data/enemies/myeongnyang_kurushima.tres:display_name
+msgid "구루시마 미치후사"
+msgstr "Kurushima Michifusa"
+
+#: data/enemies/myeong_ashigaru.tres:display_name
+msgid "왜군 망령 창병"
+msgstr "Wae Ghost Spearman"
+
+#: data/enemies/myeong_dark_ninja.tres:display_name
+msgid "왜군 망령 검은 자객"
+msgstr "Wae Ghost Black Assassin"
+
+#: data/enemies/myeong_inferno.tres:display_name
+msgid "도도 다카토라"
+msgstr "Todo Takatora"
+
+#: data/enemies/myeong_ronin.tres:display_name
+msgid "왜군 망령 삿갓 낭인"
+msgstr "Wae Ghost Hatted Ronin"
+
+#: data/enemies/myeong_shadow.tres:display_name
+msgid "왜군 망령 쌍칼 무사"
+msgstr "Wae Ghost Twin Blade"
+
+#: data/enemies/myeong_skull_ninja.tres:display_name
+msgid "왜군 망령 해골 자객"
+msgstr "Wae Ghost Skull Assassin"
+
+#: data/enemies/noryang_ashigaru.tres:display_name
+msgid "왜군 망령 갑주 보병"
+msgstr "Wae Ghost Armored Foot"
+
+#: data/enemies/noryang_assassin.tres:display_name
+msgid "왜군 망령 붉은 자객"
+msgstr "Wae Ghost Red Assassin"
+
+#: data/enemies/noryang_burning_plank.tres:display_name data/enemies/noryang_burning_plank_long.tres:display_name
+msgid "불붙은 널판"
+msgstr "Burning Plank"
+
+#: data/enemies/noryang_gunner.tres:display_name
+msgid "왜군 망령 조총 무사"
+msgstr "Wae Ghost Musketeer"
+
+#: data/enemies/noryang_ironclad.tres:display_name
+msgid "왜군 망령 무쇠 무사"
+msgstr "Wae Ghost Iron Warrior"
+
+#: data/enemies/noryang_lantern.tres:display_name
+msgid "왜군 망령 등불 무사"
+msgstr "Wae Ghost Lanternbearer"
+
+#: data/enemies/noryang_ninja.tres:display_name
+msgid "왜군 망령 그림자 닌자"
+msgstr "Wae Ghost Shadow Ninja"
+
+#: data/enemies/noryang_shimazu.tres:seal_label
+msgid "물러서는 척!"
+msgstr "Feigned Retreat!"
+
+#: data/enemies/noryang_shimazu.tres:seal_label
+msgid "물러난다!"
+msgstr "Fall Back!"
+
+#: data/enemies/noryang_shimazu.tres:seal_label
+msgid "길이 막혔다!"
+msgstr "Path Blocked!"
+
+#: data/enemies/noryang_shimazu.tres:display_name
+msgid "시마즈 요시히로"
+msgstr "Shimazu Yoshihiro"
+
+#: data/enemies/silla_archer.tres:display_name
+msgid "왜 망령 궁수 장"
+msgstr "Wa Ghost Archer Captain"
+
+#: data/enemies/silla_boss_shield.tres:display_name
+msgid "큰 나무 방패"
+msgstr "Great Wooden Shield"
+
+#: data/enemies/silla_call_archer.tres:display_name
+msgid "왜 망령 궁수"
+msgstr "Wa Ghost Archer"
+
+#: data/enemies/silla_relief_chief.tres:seal_label
+msgid "물러서라!"
+msgstr "Pull Back!"
+
+#: data/enemies/silla_relief_chief.tres:seal_label
+msgid "성으로!"
+msgstr "To the Fort!"
+
+#: data/enemies/silla_relief_chief.tres:seal_label
+msgid "끝까지 버텨라!"
+msgstr "Hold the Line!"
+
+#: data/enemies/silla_relief_chief.tres:display_name
+msgid "왜 장수"
+msgstr "Wa General"
+
+#: data/enemies/silla_shaman.tres:display_name
+msgid "왜 망령 무당"
+msgstr "Wa Ghost Shaman"
+
+#: data/enemies/silla_shieldman.tres:display_name
+msgid "왜군 망령 방패병"
+msgstr "Wae Ghost Shieldman"
+
+#: data/enemies/silla_spear.tres:display_name
+msgid "왜 망령 창 장"
+msgstr "Wa Ghost Spear Captain"
+
+#: data/enemies/silla_wood_shield.tres:
+msgid "허접"
+msgstr "Flimsy"
+
+#: data/enemies/silla_wood_shield.tres:display_name
+msgid "나무 방패"
+msgstr "Wooden Shield"
+
+#: data/enemies/tsushima_archer.tres:display_name
+msgid "왜구 망령 궁수"
+msgstr "Pirate Ghost Archer"
+
+#: data/enemies/tsushima_crossbow.tres:display_name
+msgid "왜구 망령 신호 쇠뇌"
+msgstr "Pirate Signal Crossbow"
+
+#: data/enemies/tsushima_pirate_chief.tres:seal_label
+msgid "불을 질러라!"
+msgstr "Set It Ablaze!"
+
+#: data/enemies/tsushima_pirate_chief.tres:seal_label
+msgid "숲으로 끌어들여라!"
+msgstr "Into the Woods!"
+
+#: data/enemies/tsushima_pirate_chief.tres:seal_label
+msgid "비바람 속으로!"
+msgstr "Into the Storm!"
+
+#: data/enemies/tsushima_pirate_chief.tres:display_name
+msgid "왜구 두목"
+msgstr "Pirate Captain"
+
+#: data/enemies/tsushima_ronin.tres:display_name
+msgid "왜구 망령 녹슨 낭인"
+msgstr "Pirate Ghost Rusty Ronin"
+
+#: data/enemies/tsushima_sand.tres:display_name
+msgid "왜구 망령 모래바람 무사"
+msgstr "Pirate Ghost Sand Blade"
+
+#: data/enemies/tsushima_wako.tres:display_name
+msgid "왜구 망령 누더기 졸병"
+msgstr "Ragged Pirate Ghost"
+
+#: data/enemies/tsushima_wako_a.tres:display_name
+msgid "왜구 망령 삿갓 졸병"
+msgstr "Hatted Pirate Ghost"
+
+#: data/enemies/tsushima_wako_c.tres:display_name
+msgid "왜구 망령 모래빛 졸병"
+msgstr "Sand-Hued Pirate Ghost"
+
+#: data/enemies/tsushima_wako_heavy.tres:display_name
+msgid "왜구 망령 무사"
+msgstr "Pirate Ghost Warrior"
+
+#: data/enemies/waegun_captain.tres:display_name
+msgid "왜군 망령 사무라이"
+msgstr "Wae Ghost Samurai"
+
+#: data/enemies/waegun_commander.tres:seal_label
+msgid "진격!"
+msgstr "Advance!"
+
+#: data/enemies/waegun_commander.tres:seal_label
+msgid "총공격!"
+msgstr "All-Out Attack!"
+
+#: data/enemies/waegun_commander.tres:display_name
+msgid "와키자카 야스하루"
+msgstr "Wakisaka Yasuharu"
+
+#: data/enemies/waegun_drummer.tres:display_name
+msgid "왜군 망령 북잡이"
+msgstr "Wae Ghost Drummer"
+
+#: data/enemies/waegun_elite.tres:display_name
+msgid "왜군 망령 사무라이 대장"
+msgstr "Wae Ghost Samurai Chief"
+
+#: data/enemies/waegun_flag.tres:display_name
+msgid "왜군 군기"
+msgstr "Wae War Banner"
+
+#: data/enemies/waegun_gunner.tres:display_name
+msgid "왜군 망령 철포병"
+msgstr "Wae Ghost Gunner"
+
+#: data/enemies/waegun_gunner_captain.tres:display_name
+msgid "왜군 망령 조총 명수"
+msgstr "Wae Ghost Sharpshooter"
+
+#: data/enemies/waegun_heavy.tres:display_name
+msgid "왜군 망령 무사"
+msgstr "Wae Ghost Warrior"
+
+#: data/enemies/waegun_soldier.tres:display_name
+msgid "왜군 망령 졸병"
+msgstr "Wae Ghost Footsoldier"
+
+#: data/enemies/yodong_archer.tres:display_name
+msgid "후연 망령 성벽 명궁"
+msgstr "Yan Ghost Wall Marksman"
+
+#: data/enemies/yodong_heavy.tres:display_name
+msgid "후연 망령 중장"
+msgstr "Yan Ghost Brute"
+
+#: data/enemies/yodong_horn.tres:display_name
+msgid "후연 망령 뿔나팔수"
+msgstr "Yan Ghost Hornblower"
+
+#: data/enemies/yodong_murongxi.tres:seal_label
+msgid "성벽을 무너뜨려라!"
+msgstr "Break the Walls!"
+
+#: data/enemies/yodong_murongxi.tres:seal_label
+msgid "성문을 열어라!"
+msgstr "Open the Gates!"
+
+#: data/enemies/yodong_murongxi.tres:seal_label
+msgid "눈보라 속으로!"
+msgstr "Into the Snow!"
+
+#: data/enemies/yodong_murongxi.tres:display_name
+msgid "모용희"
+msgstr "Murong Xi"
+
+#: data/enemies/yodong_rider.tres:display_name
+msgid "후연 망령 돌격 기병"
+msgstr "Yan Ghost Charger"
+
+#: data/enemies/yodong_shieldman.tres:display_name
+msgid "후연 망령 방패병"
+msgstr "Yan Ghost Shieldman"
+
+#: data/enemies/yodong_soldier.tres:display_name
+msgid "후연 망령 쇠비늘 졸병"
+msgstr "Yan Ghost Scale Soldier"
+
+#: data/enemies/yodong_spear.tres:display_name
+msgid "후연 망령 창병"
+msgstr "Yan Ghost Spearman"
+
+#: data/enemies/draw/cc2_mantis/bug_swarm.tres:draw_name data/enemies/draw/sejong_saimdang_mid/c2_swarm.tres:draw_name
+msgid "벌레 떼 부르기"
+msgstr "Call the Swarm"
+
+#: data/enemies/draw/cc2_mantis/grass_pounces.tres:draw_name
+msgid "풀숲 3연 덮치기"
+msgstr "Triple Grass Pounce"
+
+#: data/enemies/draw/cc2_mantis/leaf_sweep.tres:draw_name
+msgid "원추리 잎 쓸기"
+msgstr "Daylily Leaf Sweep"
+
+#: data/enemies/draw/cc2_mantis/wing_threat.tres:draw_name
+msgid "날개 펴 위협"
+msgstr "Wing Flare Threat"
+
+#: data/enemies/draw/chochungdo/leaf_pounce.tres:draw_name
+msgid "연잎 뛰어 덮치기"
+msgstr "Lily Pad Pounce"
+
+#: data/enemies/draw/chochungdo/tadpoles.tres:draw_name
+msgid "올챙이 떼"
+msgstr "Tadpole Swarm"
+
+#: data/enemies/draw/chochungdo/vine_fence.tres:draw_name
+msgid "덩굴 울타리"
+msgstr "Vine Fence"
+
+#: data/enemies/draw/chochungdo/vine_grab.tres:draw_name
+msgid "오이 덩굴 감기"
+msgstr "Cucumber Vine Bind"
+
+#: data/enemies/draw/four_garrisons_chief/log_roll.tres:draw_name data/enemies/draw/sejong_saimdang_mid/fg_log.tres:draw_name
+msgid "통나무 굴리기"
+msgstr "Log Roll"
+
+#: data/enemies/draw/four_garrisons_chief/snow_ground.tres:draw_name data/enemies/draw/sejong_saimdang_mid/fg_snow.tres:draw_name
+msgid "눈 덮인 땅"
+msgstr "Snowfield"
+
+#: data/enemies/draw/four_garrisons_chief/tower_leap.tres:draw_name
+msgid "망루에서 뛰어내리기"
+msgstr "Watchtower Leap"
+
+#: data/enemies/draw/four_garrisons_chief/twin_charges.tres:draw_name
+msgid "쌍칼 세 번 돌진"
+msgstr "Triple Blade Rush"
+
+#: data/enemies/draw/gwanggaeto_mid/arrow_rain.tres:draw_name data/enemies/draw/manchuria/arrow_rain.tres:draw_name
+msgid "화살 비"
+msgstr "Arrow Rain"
+
+#: data/enemies/draw/gwanggaeto_mid/call_riders.tres:draw_name
+msgid "철기 부르기"
+msgstr "Call Iron Cavalry"
+
+#: data/enemies/draw/gwanggaeto_mid/curved_cut.tres:draw_name
+msgid "굽은 칼 베기"
+msgstr "Curved Blade Slash"
+
+#: data/enemies/draw/gwanggaeto_mid/drumstick_slam.tres:draw_name
+msgid "북채 내려찍기"
+msgstr "Drumstick Slam"
+
+#: data/enemies/draw/gwanggaeto_mid/drum_call.tres:draw_name
+msgid "북 울려 부르기"
+msgstr "Drum Summons"
+
+#: data/enemies/draw/gwanggaeto_mid/far_shot.tres:draw_name data/enemies/draw/gwanggaeto_mid/wall_far_shot.tres:draw_name
+msgid "물러나 쏘기"
+msgstr "Fall Back Shot"
+
+#: data/enemies/draw/gwanggaeto_mid/fire_arrow_lane.tres:draw_name data/enemies/draw/sejong_saimdang_mid/ts_fire_lane.tres:draw_name
+msgid "불화살 한 줄"
+msgstr "Fire Arrow Line"
+
+#: data/enemies/draw/gwanggaeto_mid/ford_mud.tres:draw_name data/enemies/draw/silla_chief/ford_mud.tres:draw_name
+msgid "여울 진흙"
+msgstr "Ford Mud"
+
+#: data/enemies/draw/gwanggaeto_mid/frozen_stones.tres:draw_name data/enemies/draw/yodong_murongxi/frozen_stones.tres:draw_name
+msgid "얼어붙은 성돌"
+msgstr "Frozen Wall Stones"
+
+#: data/enemies/draw/gwanggaeto_mid/gong_twice.tres:draw_name
+msgid "징 울려 두 번 돌진"
+msgstr "Gong Double Charge"
+
+#: data/enemies/draw/gwanggaeto_mid/hoof_stomp.tres:draw_name data/enemies/draw/sejong_saimdang_mid/fg_hoof.tres:draw_name
+msgid "말발굽 밟기"
+msgstr "Hoof Stomp"
+
+#: data/enemies/draw/gwanggaeto_mid/iron_hook.tres:draw_name
+msgid "쇠갈고리 당기기"
+msgstr "Iron Hook Pull"
+
+#: data/enemies/draw/gwanggaeto_mid/one_stone.tres:draw_name
+msgid "투석 하나"
+msgstr "Catapult Shot"
+
+#: data/enemies/draw/gwanggaeto_mid/rider_twice.tres:draw_name
+msgid "철기 두 번 돌진"
+msgstr "Double Rider Charge"
+
+#: data/enemies/draw/gwanggaeto_mid/spear_spin.tres:draw_name data/enemies/draw/sejong_saimdang_mid/fg_spear_spin.tres:draw_name
+msgid "창 휘두르기"
+msgstr "Spear Sweep"
+
+#: data/enemies/draw/gwanggaeto_mid/vine_snare.tres:draw_name
+msgid "덩굴 올가미"
+msgstr "Vine Snare"
+
+#: data/enemies/draw/gwanggaeto_mid/wall_arrow_rain.tres:draw_name
+msgid "성벽 화살 비"
+msgstr "Wall Arrow Rain"
+
+#: data/enemies/draw/gyeongbok/hook_spear.tres:draw_name
+msgid "갈고리 창 당기기"
+msgstr "Hook Spear Pull"
+
+#: data/enemies/draw/gyeongbok/ice_ground.tres:draw_name
+msgid "얼음 땅"
+msgstr "Ice Field"
+
+#: data/enemies/draw/gyeongbok/palisade.tres:draw_name
+msgid "목책 세우기"
+msgstr "Raise Palisade"
+
+#: data/enemies/draw/gyeongbok/rider_charges.tres:draw_name
+msgid "기병 연달아 돌진"
+msgstr "Rolling Cavalry Rush"
+
+#: data/enemies/draw/hansan/bamboo_wall.tres:draw_name
+msgid "대나무 방패벽"
+msgstr "Bamboo Shield Wall"
+
+#: data/enemies/draw/hansan/chain_snare.tres:draw_name data/enemies/draw/sejong_saimdang_mid/ts_chain.tres:draw_name
+msgid "쇠사슬 올가미"
+msgstr "Chain Snare"
+
+#: data/enemies/draw/hansan/fire_ship.tres:draw_name
+msgid "불배 흘려보내기"
+msgstr "Loose Fire Ships"
+
+#: data/enemies/draw/hansan/powder_jars.tres:draw_name data/enemies/draw/noryang_mid/powder_jars.tres:draw_name
+msgid "화약 단지"
+msgstr "Powder Jars"
+
+#: data/enemies/draw/manchuria/hoof_dust.tres:draw_name
+msgid "말발굽 흙먼지"
+msgstr "Hoofbeat Dust"
+
+#: data/enemies/draw/manchuria/push_spin.tres:draw_name
+msgid "밀쳐내기 회전"
+msgstr "Shove Spin"
+
+#: data/enemies/draw/manchuria/ring_riders.tres:draw_name
+msgid "기마 에워싸기"
+msgstr "Rider Encirclement"
+
+#: data/enemies/draw/mukpodo_squirrel/big_grape.tres:draw_name
+msgid "큰 포도알 떨어뜨리기"
+msgstr "Giant Grape Drop"
+
+#: data/enemies/draw/mukpodo_squirrel/squirrel_pack.tres:draw_name
+msgid "다람쥐 무리 부르기"
+msgstr "Call Squirrel Pack"
+
+#: data/enemies/draw/mukpodo_squirrel/trunk_pounces.tres:draw_name
+msgid "줄기 타고 3연 덮치기"
+msgstr "Triple Vine Pounce"
+
+#: data/enemies/draw/mukpodo_squirrel/trunk_slide.tres:draw_name
+msgid "줄기 미끄러져 내려오기"
+msgstr "Vine Slide"
+
+#: data/enemies/draw/myeongnyang/bow_leap.tres:draw_name
+msgid "뱃머리 뛰어들기"
+msgstr "Prow Leap"
+
+#: data/enemies/draw/myeongnyang/cannon.tres:draw_name
+msgid "화포 한 방"
+msgstr "Cannon Blast"
+
+#: data/enemies/draw/myeongnyang/sekibune.tres:draw_name
+msgid "작은 배 에워싸기"
+msgstr "Skiff Encirclement"
+
+#: data/enemies/draw/myeongnyang/volley3.tres:draw_name
+msgid "물러나며 세 발"
+msgstr "Three-Shot Retreat"
+
+#: data/enemies/draw/myeongnyang_mid/anchor_snare.tres:draw_name
+msgid "닻줄 올가미"
+msgstr "Anchor Rope Snare"
+
+#: data/enemies/draw/myeongnyang_mid/blade_lane.tres:draw_name
+msgid "칼 줄 띠"
+msgstr "Blade Lane"
+
+#: data/enemies/draw/myeongnyang_mid/blade_rain.tres:draw_name
+msgid "둘레 칼 비"
+msgstr "Ring of Blades"
+
+#: data/enemies/draw/myeongnyang_mid/call_gunners.tres:draw_name data/enemies/draw/noryang_mid/call_gunners.tres:draw_name
+msgid "조총병 부르기"
+msgstr "Call Musketeers"
+
+#: data/enemies/draw/myeongnyang_mid/deck_slam.tres:draw_name
+msgid "갑판 내리찍기"
+msgstr "Deck Slam"
+
+#: data/enemies/draw/myeongnyang_mid/far_throw.tres:draw_name data/enemies/draw/noryang_mid/far_throw.tres:draw_name
+msgid "물러나 던지기"
+msgstr "Fall Back Throw"
+
+#: data/enemies/draw/myeongnyang_mid/fire_cut_back.tres:draw_name
+msgid "불 베기 되돌이"
+msgstr "Fire Slash Return"
+
+#: data/enemies/draw/myeongnyang_mid/fire_rush_twice.tres:draw_name
+msgid "화염 돌진 둘"
+msgstr "Double Flame Rush"
+
+#: data/enemies/draw/myeongnyang_mid/iai_line.tres:draw_name
+msgid "거합 한 줄"
+msgstr "Iai Strike Line"
+
+#: data/enemies/draw/noryang_mid/double_slam.tres:draw_name data/enemies/draw/sejong_saimdang_mid/mk_slam2.tres:draw_name
+msgid "두 번 내려찍기"
+msgstr "Double Slam"
+
+#: data/enemies/draw/noryang_mid/ember_scatter.tres:draw_name
+msgid "불씨 흩기"
+msgstr "Ember Scatter"
+
+#: data/enemies/draw/noryang_mid/hook_pull.tres:draw_name
+msgid "갈고리 끌기"
+msgstr "Hook Drag"
+
+#: data/enemies/draw/noryang_mid/iron_rush.tres:draw_name
+msgid "무쇠 돌진"
+msgstr "Iron Rush"
+
+#: data/enemies/draw/noryang_mid/lantern_swing.tres:draw_name
+msgid "등불 휘두르기"
+msgstr "Lantern Swing"
+
+#: data/enemies/draw/noryang_mid/spin_cut.tres:draw_name
+msgid "한 바퀴 베기"
+msgstr "Spin Slash"
+
+#: data/enemies/draw/noryang_shimazu/fire_arrow_rain.tres:draw_name
+msgid "불화살 비"
+msgstr "Fire Arrow Rain"
+
+#: data/enemies/draw/noryang_shimazu/gunner_line.tres:draw_name
+msgid "철포대 줄 세우기"
+msgstr "Form Gun Line"
+
+#: data/enemies/draw/noryang_shimazu/mud.tres:draw_name
+msgid "갯벌 진흙 뿌리기"
+msgstr "Tidal Mud Toss"
+
+#: data/enemies/draw/noryang_shimazu/tower_leap.tres:draw_name
+msgid "누각에서 뛰어내리기"
+msgstr "Pavilion Leap"
+
+#: data/enemies/draw/sejong_saimdang_mid/c2_cut2.tres:draw_name
+msgid "두 번 베기"
+msgstr "Double Cut"
+
+#: data/enemies/draw/sejong_saimdang_mid/c2_far.tres:draw_name
+msgid "멀리 던지기"
+msgstr "Long Throw"
+
+#: data/enemies/draw/sejong_saimdang_mid/c2_leaf.tres:draw_name
+msgid "잎 쓸기"
+msgstr "Leaf Sweep"
+
+#: data/enemies/draw/sejong_saimdang_mid/c2_pounce3.tres:draw_name
+msgid "3연 덮치기"
+msgstr "Triple Pounce"
+
+#: data/enemies/draw/sejong_saimdang_mid/c2_shade.tres:draw_name
+msgid "잎 그늘"
+msgstr "Leaf Shade"
+
+#: data/enemies/draw/sejong_saimdang_mid/c2_spear_rain.tres:draw_name
+msgid "창 비"
+msgstr "Spear Rain"
+
+#: data/enemies/draw/sejong_saimdang_mid/c2_spit.tres:draw_name
+msgid "침 장판"
+msgstr "Spit Pool"
+
+#: data/enemies/draw/sejong_saimdang_mid/c2_tongue.tres:draw_name
+msgid "혀 끌기"
+msgstr "Tongue Grab"
+
+#: data/enemies/draw/sejong_saimdang_mid/fg_call.tres:draw_name
+msgid "기마 부르기"
+msgstr "Call Riders"
+
+#: data/enemies/draw/sejong_saimdang_mid/fg_lasso.tres:draw_name
+msgid "올가미 끌기"
+msgstr "Lasso Drag"
+
+#: data/enemies/draw/sejong_saimdang_mid/fg_rush2.tres:draw_name
+msgid "두 번 돌진"
+msgstr "Double Charge"
+
+#: data/enemies/draw/sejong_saimdang_mid/mk_acorn.tres:draw_name
+msgid "도토리 하나"
+msgstr "Acorn Toss"
+
+#: data/enemies/draw/sejong_saimdang_mid/mk_call.tres:draw_name
+msgid "쥐 떼 부르기"
+msgstr "Call Rat Swarm"
+
+#: data/enemies/draw/sejong_saimdang_mid/mk_ink_lane.tres:draw_name
+msgid "먹 줄"
+msgstr "Ink Line"
+
+#: data/enemies/draw/sejong_saimdang_mid/mk_ink_rain.tres:draw_name
+msgid "먹비 화살 비"
+msgstr "Ink Arrow Rain"
+
+#: data/enemies/draw/sejong_saimdang_mid/mk_ink_spin.tres:draw_name
+msgid "먹 휘두르기"
+msgstr "Ink Sweep"
+
+#: data/enemies/draw/sejong_saimdang_mid/mk_pounce.tres:draw_name
+msgid "덮치기"
+msgstr "Pounce"
+
+#: data/enemies/draw/sejong_saimdang_mid/mk_vine.tres:draw_name
+msgid "넝쿨 끌기"
+msgstr "Vine Drag"
+
+#: data/enemies/draw/sejong_saimdang_mid/ts_bolt_rain.tres:draw_name
+msgid "쇠뇌 화살 비"
+msgstr "Bolt Rain"
+
+#: data/enemies/draw/sejong_saimdang_mid/ts_call.tres:draw_name
+msgid "왜구 부르기"
+msgstr "Call Pirates"
+
+#: data/enemies/draw/sejong_saimdang_mid/ts_rush.tres:draw_name
+msgid "해적 돌진"
+msgstr "Pirate Rush"
+
+#: data/enemies/draw/sejong_saimdang_mid/ts_sand_field.tres:draw_name
+msgid "모래 장판"
+msgstr "Sand Trap"
+
+#: data/enemies/draw/sejong_saimdang_mid/ts_spin.tres:draw_name
+msgid "돌아 베기"
+msgstr "Whirl Cut"
+
+#: data/enemies/draw/silla_chief/foot_soldiers.tres:draw_name
+msgid "판갑 보병 부르기"
+msgstr "Call Plate Infantry"
+
+#: data/enemies/draw/silla_chief/gong_charges.tres:draw_name
+msgid "징 울려 세 번 돌진"
+msgstr "Gong Triple Charge"
+
+#: data/enemies/draw/tsushima_chief/boulder_roll.tres:draw_name
+msgid "바위 굴리기"
+msgstr "Boulder Roll"
+
+#: data/enemies/draw/tsushima_chief/bow_volley.tres:draw_name
+msgid "물러나며 활 세 발"
+msgstr "Three-Arrow Retreat"
+
+#: data/enemies/draw/tsushima_chief/pirate_charges.tres:draw_name
+msgid "왜구 세 번 돌격"
+msgstr "Triple Pirate Charge"
+
+#: data/enemies/draw/tsushima_chief/stair_leap.tres:draw_name
+msgid "돌계단 뛰어내리기"
+msgstr "Stone Stair Leap"
+
+#: data/enemies/draw/yodong_murongxi/riders.tres:draw_name
+msgid "선비 기병 부르기"
+msgstr "Call Xianbei Riders"
+
+#: data/enemies/draw/yodong_murongxi/rider_lanes.tres:draw_name
+msgid "선비 철기 연달아 돌진"
+msgstr "Xianbei Cavalry Rush"
+
+#: data/enemies/draw/yodong_murongxi/siege_ram.tres:draw_name
+msgid "공성추 내려찍기"
+msgstr "Battering Ram Slam"
+
+#: data/enemies/traits/back_off.tres:label data/enemies/traits/hard_kite.tres:label
+msgid "물러나며 쏘기"
+msgstr "Kiting Shot"
+
+#: data/enemies/traits/binding_arrow.tres:label
+msgid "발 묶는 화살"
+msgstr "Snaring Arrow"
+
+#: data/enemies/traits/bow_fan.tres:label
+msgid "부채 화살"
+msgstr "Arrow Fan"
+
+#: data/enemies/traits/call_twice.tres:label
+msgid "두 번 부르기"
+msgstr "Double Call"
+
+#: data/enemies/traits/chochungdo_burrow.tres:label
+msgid "파고들기"
+msgstr "Burrow"
+
+#: data/enemies/traits/chochungdo_roll_shell.tres:label
+msgid "굴려 막기"
+msgstr "Shell Roll"
+
+#: data/enemies/traits/drum_volley.tres:label
+msgid "북 박자 일제히"
+msgstr "Drumbeat Volley"
+
+#: data/enemies/traits/growth_dash_end.tres:label data/enemies/traits/growth_dash_end_normal.tres:label
+msgid "끝 자리 내려치기"
+msgstr "Dash End Slam"
+
+#: data/enemies/traits/growth_dash_end_shot.tres:label
+msgid "끝 자리 겨누기"
+msgstr "Dash End Shot"
+
+#: data/enemies/traits/growth_guard_break.tres:label
+msgid "잔매"
+msgstr "Chip Away"
+
+#: data/enemies/traits/growth_late_strike.tres:label
+msgid "늦게 치기"
+msgstr "Delayed Strike"
+
+#: data/enemies/traits/growth_punish_charge.tres:label data/enemies/traits/growth_punish_charge_normal.tres:label
+msgid "노려 쏘기"
+msgstr "Charge Punish"
+
+#: data/enemies/traits/gyeongbok_gate_guard.tres:label
+msgid "문 지키기"
+msgstr "Gate Guard"
+
+#: data/enemies/traits/gyeongbok_outer_ring.tres:label
+msgid "바깥돌기"
+msgstr "Outer Circle"
+
+#: data/enemies/traits/hansan_scatter.tres:label
+msgid "흩어짐"
+msgstr "Scatter"
+
+#: data/enemies/traits/hansan_shield.tres:label
+msgid "방패막이"
+msgstr "Shield Cover"
+
+#: data/enemies/traits/hard_surround.tres:label
+msgid "에워싸기"
+msgstr "Surround"
+
+#: data/enemies/traits/hard_sync.tres:label
+msgid "맞춰 덤비기"
+msgstr "Synced Assault"
+
+#: data/enemies/traits/lead_shot.tres:label data/enemies/traits/lead_shot_normal.tres:label
+msgid "앞질러 쏘기"
+msgstr "Lead Shot"
+
+#: data/enemies/traits/manchuria_charge_rain.tres:label
+msgid "돌진 화살 비"
+msgstr "Charge Arrow Rain"
+
+#: data/enemies/traits/manchuria_crescent_guard.tres:label
+msgid "반달 지키기"
+msgstr "Crescent Guard"
+
+#: data/enemies/traits/manchuria_drive.tres:label
+msgid "몰이"
+msgstr "Herding"
+
+#: data/enemies/traits/manchuria_slam_rain.tres:label
+msgid "내려치기 화살 비"
+msgstr "Slam Arrow Rain"
+
+#: data/enemies/traits/manchuria_third_ride.tres:label
+msgid "세 번째 말 돌진"
+msgstr "Third Rider Charge"
+
+#: data/enemies/traits/one_more_step.tres:label
+msgid "한 발 더"
+msgstr "One More Step"
+
+#: data/enemies/traits/stand_firm.tres:label
+msgid "버티기"
+msgstr "Stand Firm"
+
+#: data/enemies/traits/trip.tres:label
+msgid "발 걸기"
+msgstr "Trip"
+
+#: data/enemies/traits/v05_backstab.tres:label
+msgid "뒤잡기"
+msgstr "Get Behind"
+
+#: data/enemies/traits/v05_block_path.tres:label
+msgid "길막기"
+msgstr "Block Path"
+
+#: data/enemies/traits/v05_dash_dive.tres:label
+msgid "내리꽂기"
+msgstr "Dive Strike"
+
+#: data/enemies/traits/v05_hazard_avoid.tres:label
+msgid "장치 피하기"
+msgstr "Avoid Hazards"
+
+#: data/enemies/traits/v05_shield_wall.tres:label
+msgid "방패 벽"
+msgstr "Shield Wall"
+
+#: data/enemies/traits/volley.tres:label
+msgid "일제 사격"
+msgstr "Volley"

@@ -49,10 +49,10 @@ func top_stage_open(n: int) -> bool:
 
 ## 전장 고르기 한 줄: "깬 전장 n · 영웅 성장 +x% · 기술 n단계 시작" (없는 부분은 뺀다).
 func line(n: int) -> String:
-	var s := "깬 전장 %d" % n
+	var s := Loc.t("깬 전장 %d") % n
 	var pct := roundi((hp_mult(n) - 1.0) * 100.0)
 	if pct > 0:
-		s += " · 영웅 성장 +%d%%" % pct
+		s += Loc.t(" · 영웅 성장 +%d%%") % pct
 	if skill_start(n) > 0:
-		s += " · 기술 %d단계 시작" % skill_start(n)
+		s += Loc.t(" · 기술 %d단계 시작") % skill_start(n)
 	return s

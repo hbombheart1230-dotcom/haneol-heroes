@@ -1,0 +1,361 @@
+# 한얼: 영웅들 — English (heroes). msgid = 한국어 원문 그대로 (Loc.t 열쇠). 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: data/heroes/gwanggaeto.tres:display_name
+msgid "뇌진격"
+msgstr "Thunderquake"
+
+#: data/heroes/gwanggaeto.tres:display_name
+msgid "벽력돌파"
+msgstr "Bolt Rush"
+
+#: data/heroes/gwanggaeto.tres:display_name
+msgid "낙뢰"
+msgstr "Thunderfall"
+
+#: data/heroes/gwanggaeto.tres:display_name
+msgid "정복자의 일격"
+msgstr "Conqueror Slam"
+
+#: data/heroes/gwanggaeto.tres:display_name
+msgid "광개토"
+msgstr "Gwanggaeto"
+
+#: data/heroes/gwanggaeto.tres:tagline
+msgid "천둥의 정복자\n들어가서 터뜨린다"
+msgstr "Conqueror of Thunder\nCharges in, blows it apart"
+
+#: data/heroes/sejong.tres:display_name
+msgid "정음진"
+msgstr "Hangul Circle"
+
+#: data/heroes/sejong.tres:display_name
+msgid "유성"
+msgstr "Meteor"
+
+#: data/heroes/sejong.tres:display_name
+msgid "성좌진"
+msgstr "Constellation"
+
+#: data/heroes/sejong.tres:display_name
+msgid "해시계 멈춤"
+msgstr "Sundial Halt"
+
+#: data/heroes/sejong.tres:display_name
+msgid "세종"
+msgstr "Sejong"
+
+#: data/heroes/sejong.tres:tagline
+msgid "천문의 지배자\n문자와 별의 마법"
+msgstr "Master of the Heavens\nMagic of letters and stars"
+
+#: data/heroes/shin_saimdang.tres:display_name
+msgid "풀벌레 부르기"
+msgstr "Call Insects"
+
+#: data/heroes/shin_saimdang.tres:display_name
+msgid "발묵"
+msgstr "Ink Bloom"
+
+#: data/heroes/shin_saimdang.tres:display_name
+msgid "화폭 펼치기"
+msgstr "Unroll Canvas"
+
+#: data/heroes/shin_saimdang.tres:display_name
+msgid "매화 만개"
+msgstr "Plum Blossom"
+
+#: data/heroes/shin_saimdang.tres:display_name
+msgid "사임당"
+msgstr "Shin Saimdang"
+
+#: data/heroes/shin_saimdang.tres:tagline
+msgid "수묵의 술사\n그림 속 생명을 깨운다"
+msgstr "Sorceress of Ink\nWakes life in her paintings"
+
+#: data/heroes/yi_sun_sin.tres:display_name
+msgid "해룡참"
+msgstr "Dragon Cleave"
+
+#: data/heroes/yi_sun_sin.tres:display_name
+msgid "파도격"
+msgstr "Tide Strike"
+
+#: data/heroes/yi_sun_sin.tres:display_name
+msgid "해일검기"
+msgstr "Tsunami Edge"
+
+#: data/heroes/yi_sun_sin.tres:display_name
+msgid "강화 반격"
+msgstr "Power Counter"
+
+#: data/heroes/yi_sun_sin.tres:display_name
+msgid "순신"
+msgstr "Yi Sun-sin"
+
+#: data/heroes/yi_sun_sin.tres:tagline
+msgid "푸른 해류의 검\n빠르게 누비며 벤다"
+msgstr "Blade of the Blue Current\nSwift, weaving cuts"
+
+#: data/heroes/levels/gwanggaeto_level_up.tres:title
+msgid "광개토 경지 오름"
+msgstr "Gwanggaeto Mastery Up"
+
+#: data/heroes/levels/gwanggaeto_level_up.tres:description data/heroes/levels/sejong_level_up.tres:description
+msgid "경지 오름: 체력 조금 회복 (능력치는 패로만)"
+msgstr "Mastery Up: restore a little HP (stats come from Talismans only)"
+
+#: data/heroes/levels/sejong_level_up.tres:title
+msgid "세종 경지 오름"
+msgstr "Sejong Mastery Up"
+
+#: data/heroes/levels/shin_saimdang_level_up.tres:title
+msgid "사임당 경지 오름"
+msgstr "Shin Saimdang Mastery Up"
+
+#: data/heroes/levels/yi_sun_sin_level_up.tres:title
+msgid "순신 경지 오름"
+msgstr "Yi Sun-sin Mastery Up"
+
+#: data/heroes/lines/gwanggaeto.tres:lines
+msgid "이 벌판은 아직 내 것이다"
+msgstr "These plains are still mine."
+
+#: data/heroes/lines/gwanggaeto.tres:lines
+msgid "이 싸움에도 천둥을 보태마"
+msgstr "I'll lend my thunder to this fight."
+
+#: data/heroes/lines/gwanggaeto.tres:lines
+msgid "네 깃발을 꺾으러 왔다"
+msgstr "I've come to break your banner."
+
+#: data/heroes/lines/gwanggaeto.tres:lines
+msgid "땅이 이름을 되찾았다"
+msgstr "The land has its name back."
+
+#: data/heroes/lines/gwanggaeto.tres:lines
+msgid "여기서 멈출 내가 아니다"
+msgstr "I do not stop here."
+
+#: data/heroes/lines/gwanggaeto.tres:lines
+msgid "벼락이여, 떨어져라!"
+msgstr "Lightning, fall!"
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "대왕이시여, 이 바다는 제가 지키겠습니다."
+msgstr "Great King, I will hold this sea."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "물결이 든든하구나. 등을 맡긴다."
+msgstr "Steady waters. I trust you with my back."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "전장을 끝까지 지키십시오."
+msgstr "Hold the field to the very end, Majesty."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "전하, 파도가 거칩니다. 제 뒤로 서십시오."
+msgstr "Majesty, the waves run high. Stand behind me."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "그대의 배를 믿겠소."
+msgstr "I place my trust in your ships."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "남은 글월은 전하께 맡깁니다."
+msgstr "The rest of the record I leave to you, Majesty."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "부인, 위험한 물길입니다. 곁에 있겠소."
+msgstr "These waters are perilous, my lady. I'll stay near."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "먹빛 바다도 곱군요. 함께 그리지요."
+msgstr "An ink-dark sea is lovely too. Let us paint it."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "이 그림, 잘 마무리하시길."
+msgstr "May you finish this painting well."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "바다의 장수여, 이 땅도 한 번 휩쓸어 보자."
+msgstr "Admiral of the sea, let us sweep this land too."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "대왕의 벌판이니 앞서겠습니다."
+msgstr "These are your plains, Great King. Lead on."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "물결이 벌판을 건너니 볼 만하구나."
+msgstr "The tide rolling over the plains. A fine sight."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "글을 쓰는 왕이여, 내 뒤에서 마음껏 써라."
+msgstr "Scholar king, write freely behind me."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "대왕의 창끝이 곧 길이오."
+msgstr "Your spearpoint is our road, Great King."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "글이 있으니 이 땅이 오래가리라."
+msgstr "With letters, this land will long endure."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "붓을 든 이여, 천둥도 그려 보겠느냐."
+msgstr "You with the brush, can you paint thunder?"
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "그려 두었사옵니다, 벼락 한 폭."
+msgstr "It is done, Majesty. One bolt, in ink."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "고운 솜씨다. 오래 남기라."
+msgstr "Fine work. Let it last."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "장군, 그대 이름도 이 글자로 적어 두겠소."
+msgstr "General, I'll write your name in these letters too."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "황공합니다, 전하. 힘껏 싸우겠습니다."
+msgstr "I am honored, Majesty. I will fight with all I have."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "그대의 기록이 길이 남을 것이오."
+msgstr "Your record will live on, Admiral."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "대왕이여, 글자도 하나의 창이 된다오."
+msgstr "Great King, letters can be a spear as well."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "그 창, 내 천둥과 겨뤄 보자."
+msgstr "Then let that spear match my thunder."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "함께 쓴 싸움이니 길이 남으리라."
+msgstr "A battle written together will long be told."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "그림과 글은 한 뿌리라, 함께 쓰고 그립시다."
+msgstr "Painting and letters share one root. Let us create."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "전하의 글자 위에 꽃을 얹겠나이다."
+msgstr "I shall lay blossoms upon your letters, Majesty."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "한 폭의 기록이 되었구려."
+msgstr "It has become a record in one scroll."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "장군님, 이 그림 속에선 먹이 방패가 되어 드려요."
+msgstr "General, in this painting the ink will be your shield."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "고맙소, 부인. 이 붓 곁에서 싸우겠소."
+msgstr "My thanks, my lady. I'll fight beside your brush."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "다치지 마세요. 그림이 허전해져요."
+msgstr "Don't get hurt. The painting would feel empty."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "대왕이시여, 풀벌레도 천둥 앞엔 숨을 죽이옵니다."
+msgstr "Great King, even crickets go still before thunder."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "작은 것도 놓치지 않겠다. 맡겨라."
+msgstr "Not even the smallest escapes me. Leave it to me."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "든든한 한 획이었사옵니다."
+msgstr "That was a mighty stroke, Great King."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "전하, 글자 곁에 꽃 한 송이 보태도 되겠사옵니까."
+msgstr "Majesty, may I add a flower beside your letters?"
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "좋소. 그림이 글을 살리는구려."
+msgstr "Please do. The painting brings the words alive."
+
+#: data/heroes/lines/pairs.tres:lines
+msgid "또 한 폭이 이어졌사옵니다."
+msgstr "Another scroll joins the record."
+
+#: data/heroes/lines/sejong.tres:lines
+msgid "글자가 길을 밝히리라"
+msgstr "Let the letters light the way."
+
+#: data/heroes/lines/sejong.tres:lines
+msgid "다른 이의 기록도 지키겠다"
+msgstr "I will guard others' records too."
+
+#: data/heroes/lines/sejong.tres:lines
+msgid "네 이름도 바로 적어 주마"
+msgstr "I'll set your name down rightly."
+
+#: data/heroes/lines/sejong.tres:lines
+msgid "기록은 사라지지 않는다"
+msgstr "The record does not fade."
+
+#: data/heroes/lines/sejong.tres:lines
+msgid "아직 쓸 글이 남았다…"
+msgstr "There is still more to write…"
+
+#: data/heroes/lines/sejong.tres:lines
+msgid "글자여, 빛이 되어라!"
+msgstr "Letters, become light!"
+
+#: data/heroes/lines/shin_saimdang.tres:lines
+msgid "내 그림 속이 어지럽구나"
+msgstr "My painting is in disarray."
+
+#: data/heroes/lines/shin_saimdang.tres:lines
+msgid "이 전장도 한 폭에 담자"
+msgstr "I'll capture this battle in one scroll."
+
+#: data/heroes/lines/shin_saimdang.tres:lines
+msgid "이 화폭에 너는 없다"
+msgstr "There is no place for you on my canvas."
+
+#: data/heroes/lines/shin_saimdang.tres:lines
+msgid "그림이 숨을 되찾았다"
+msgstr "The painting breathes again."
+
+#: data/heroes/lines/shin_saimdang.tres:lines
+msgid "다시 그리면 된다"
+msgstr "I can always paint it again."
+
+#: data/heroes/lines/shin_saimdang.tres:lines
+msgid "매화여, 피어나라!"
+msgstr "Plum blossoms, bloom!"
+
+#: data/heroes/lines/yi_sun_sin.tres:lines
+msgid "한얼과 함께 바다로 돌아왔다"
+msgstr "With Haneol, I return to the sea."
+
+#: data/heroes/lines/yi_sun_sin.tres:lines
+msgid "이곳의 기억도 지키겠다"
+msgstr "I will guard this place's memory too."
+
+#: data/heroes/lines/yi_sun_sin.tres:lines
+msgid "바다는 기억한다, 너를"
+msgstr "The sea remembers you."
+
+#: data/heroes/lines/yi_sun_sin.tres:lines
+msgid "바다를 지켜 냈다"
+msgstr "The sea is safe."
+
+#: data/heroes/lines/yi_sun_sin.tres:lines
+msgid "물결은 다시 일어난다"
+msgstr "The tide always rises again."
+
+#: data/heroes/lines/yi_sun_sin.tres:lines
+msgid "물결이여, 길을 열어라!"
+msgstr "Waves, open the way!"

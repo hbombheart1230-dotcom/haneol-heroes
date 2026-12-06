@@ -80,7 +80,7 @@ func draw(c: CanvasItem, kills: int) -> void:
 	if progress == null:
 		return
 	_draw_cards(c, Vector2(x, hp_r.end.y + 8))
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x + 86, hp_r.end.y + 30), "처치 %d" % kills, 20, UiStyle.PAPER, -1,
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x + 86, hp_r.end.y + 30), Loc.t("처치 %d") % kills, 20, UiStyle.PAPER, -1,
 		Color(0, 0, 0, 0.7), 4)
 	var y := hp_r.end.y + 62.0
 	for p in pops:  # 행동 점수: 묶음 아래에서 떠오르며 흐려진다

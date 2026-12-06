@@ -34,20 +34,20 @@ func _ready() -> void:
 ## rail: 넘어가는 난간 자리 (있으면 꺾쇠를 그 자리에, 없으면 영웅에서 dir 쪽 arrow_dist).
 func show_arrow(on: bool, at: Vector2, dir: Vector2, text: String, feel: ZoneHopFeel, rail: Vector2 = Vector2.INF) -> void:
 	var nd := dir.normalized() if dir != Vector2.ZERO else Vector2.UP
-	if on == _on and at == _at and rail == _rail and nd == _dir and text == _text and feel == _feel:
+	if on == _on and at == _at and rail == _rail and nd == _dir and Loc.t(text) == _text and feel == _feel:
 		return  # 그대로면 다시 그리지 않는다 (매 물리 걸음 불림; 꺼진 동안 빈 그리기, 2026-12-03 배경 움직임 최소)
 	_on = on
 	_at = at
 	_rail = rail
 	_dir = dir.normalized() if dir != Vector2.ZERO else Vector2.UP
-	_text = text
+	_text = Loc.t(text)
 	_feel = feel
 	queue_redraw()
 
 
 ## 구역 이름을 secs초 띄운다.
 func title(s: String, secs: float) -> void:
-	_screen.title = s
+	_screen.title = Loc.t(s)
 	_screen.title_left = secs
 	_screen.title_total = secs
 

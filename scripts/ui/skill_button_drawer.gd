@@ -46,8 +46,8 @@ static func _draw_counter_prompt(canvas: CanvasItem, controller: TouchController
 	if sc.kit.counter.icon:  # 반격 아이콘이 깜빡이며 커진다
 		var s := 64.0 + 16.0 * absf(sin(left * 12.0))
 		canvas.draw_texture_rect(sc.kit.counter.icon, Rect2(Vector2(size.x * 0.5 - s * 0.5, y - 60.0 - s), Vector2(s, s)), false)
-	canvas.draw_string_outline(font, Vector2(0, y), sc.kit.counter.display_name + "!", HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, 8, Color(Ink.INK, 0.9))
-	canvas.draw_string(font, Vector2(0, y), sc.kit.counter.display_name + "!", HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, Color(c, 0.95))
+	canvas.draw_string_outline(font, Vector2(0, y), Loc.t(sc.kit.counter.display_name) + "!", HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, 8, Color(Ink.INK, 0.9))
+	canvas.draw_string(font, Vector2(0, y), Loc.t(sc.kit.counter.display_name) + "!", HORIZONTAL_ALIGNMENT_CENTER, size.x, 44, Color(c, 0.95))
 	var bar := Rect2(size.x * 0.3, y + 16, size.x * 0.4, 10)
 	canvas.draw_rect(bar, Color(0, 0, 0, 0.5))
 	canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * k, bar.size.y)), Color(c, 0.9))
@@ -67,7 +67,7 @@ static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: Sk
 		canvas.draw_arc(center, r * 0.95, -PI / 2, -PI / 2 + TAU * maxf(c, 0.02), 40, Color(1, 1, 1, 0.95), 8.0)
 	elif sc.input.is_from(SkillInput.Source.BUTTON):
 		canvas.draw_arc(center, r * 0.95, 0, TAU, 40, Color(1, 1, 1, 0.5), 4.0)
-	canvas.draw_string(font, center + Vector2(-r, 10), sc.display_name(slot), HORIZONTAL_ALIGNMENT_CENTER,
+	canvas.draw_string(font, center + Vector2(-r, 10), Loc.t(sc.display_name(slot)), HORIZONTAL_ALIGNMENT_CENTER,
 		r * 2, 30, Color(1, 1, 1, 0.95 if can_use else 0.5))
 
 
@@ -84,8 +84,8 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 			continue
 		var c := Vector2(size.x - STATUS_RIGHT - (slots.size() - 1 - i) * STATUS_GAP, size.y - STATUS_BOTTOM)
 		_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
-		canvas.draw_string(font, c + Vector2(-40, -r - 8), def.display_name, HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color(1, 1, 1, 0.85))
-		canvas.draw_string(font, c + Vector2(-40, r + 18), hints[i], HORIZONTAL_ALIGNMENT_CENTER, 80, 14, Color(1, 1, 1, 0.6))
+		canvas.draw_string(font, c + Vector2(-40, -r - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color(1, 1, 1, 0.85))
+		canvas.draw_string(font, c + Vector2(-40, r + 18), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, 14, Color(1, 1, 1, 0.6))
 
 
 ## 기술 얼굴: 아이콘이 있으면 아이콘(쿨타임은 위에서부터 어둡게 덮음), 없으면 색 원 + 부채꼴.

@@ -75,4 +75,4 @@ func prompt() -> String:
 	var n := next_zone()
 	if z == null or n == null:
 		return ""
-	return z.prompt if z.prompt != "" else "%s 쪽으로 내닫기" % n.title
+	return z.prompt if z.prompt != "" else Loc.t("%s 쪽으로 내닫기") % Loc.t(n.title)
