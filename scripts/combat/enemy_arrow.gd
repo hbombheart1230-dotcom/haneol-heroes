@@ -86,5 +86,5 @@ func _draw() -> void:
 
 
 func _probe_src() -> bool:  # 시험 계측 (probe/blind-hits)
-	HitLog.cur = shooter
+	HitLog.cur = shooter if is_instance_valid(shooter) else null  # 쏜 적이 이미 죽었으면 없음
 	return true
