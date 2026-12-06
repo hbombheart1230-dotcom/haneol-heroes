@@ -11,9 +11,11 @@ extends RefCounted
 ##   bs_pre   광폭 전 단계(hp_frac > 광폭 문턱) 공격 틈 cooldown_mult ×0.85
 ##   fz_long  광폭 문턱 체력 25%→40% (광폭 싸움이 더 길게, 체력·피해 그대로)
 ##   combo1   fz_rec + fz_long (조합 1안: 짝 결과에서 움직인 손잡이만)
+##   nostat   지옥 한 안에서 2차 수치(DifficultyData.stats) 끔 = 영리함만
+##   nosmart  지옥 한 안에서 e1·e2 끔 (지옥 단계 쉬는 틈 ÷0.8, 단계 넘김 중간 우두머리 지옥 칸 −1) = 수치만
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "nostat", "nosmart"]
 
 static var _base := {}
 
@@ -57,6 +59,20 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 				for i in a.size():
 					a[i] += 1
 				fz.mid_by_level = a
+		"nostat":
+			for d in DifficultyList.get_default().entries:
+				if d and d.level == 2:
+					_keep(d, "stats")
+					var none: Array[DifficultyStatsData] = []
+					d.stats = none
+		"nosmart":
+			if feel and feel.extra_phase:
+				_mul(feel.extra_phase, "cooldown_mult", 1.25)
+			if feel and feel.phase_mids_by_mode.size() > 2:
+				_keep(feel, "phase_mids_by_mode")
+				var pm := feel.phase_mids_by_mode.duplicate()
+				pm[2] = maxi(pm[2] - 1, 0)
+				feel.phase_mids_by_mode = pm
 		"bs_pre":
 			var cut: float = fz.hp_frac if fz else 0.0
 			for ph: BossPhaseData in st.boss.phases:
