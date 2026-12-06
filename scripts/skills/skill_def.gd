@@ -62,12 +62,6 @@ extends Resource
 @export var vfx_level: int = 0
 ## 켜면 강화 단계(SkillGrowthData)에 따라 판정·그림이 같이 커진다 (기본은 작게, 큰 강화/만렙은 크고 화려하게).
 @export var growth: bool = false
-## 4단계 '하나 더' (사용자 2026-12-07, 3→4단계 크기 ×1.12만으로는 안 느껴짐): 맨 위 단계면 이 칸들에 top_plus를 더한다
-## (SkillGrowthData.scaled_def — int 칸은 +top_plus, PackedInt32Array는 끝 칸 +top_plus, String은 top_plus_text를 덧붙임).
-## 한 번 치는 피해 숫자는 그대로 (개수만).
-@export var top_plus_props: PackedStringArray = PackedStringArray()
-@export var top_plus: int = 1
-@export var top_plus_text: String = ""
 @export_group("연출 · 컷인과 소리 층")
 ## true면 발동할 때 먹 띠 + 영웅 그림 + 기술 이름 컷인 (큰 기술: 반격 계열). 간격 상한은 SkillStageFeel.
 @export var cutin: bool = false

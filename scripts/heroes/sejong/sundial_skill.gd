@@ -10,9 +10,6 @@ extends SkillDef
 @export var damage: int = 30
 @export var slow_factor: float = 0.3
 @export var slow_time: float = 2.0
-## 바늘이 도는 바퀴 수 (4단계 '하나 더', 사용자 2026-12-07 — SkillDef.top_plus_props): 바퀴마다 같은 적을 한 번씩,
-## 총 피해는 그대로 나눔 (남는 몫은 마지막 바퀴). 뒤 바퀴는 발동 순간의 피해 배율을 지킨다 (반격 배율이 도중에 풀려도).
-@export var sweeps: int = 1
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
@@ -52,37 +49,9 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.6, fx_color)
 	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
-	var run := ctx.sweep(center, targets, _striker(ctx, targets), sweeps)
+	var run := ctx.sweep(center, targets, func(en: Enemy) -> bool: return ctx.hit(en, damage))
 	SundialFx.start(ctx, self, center, targets, run)
 	return run
-
-
-## 바퀴마다 나눈 피해로 치는 함수 (적마다 몇 번째 바퀴인지 센다). 한 바퀴면 예전 그대로 damage.
-func _striker(ctx: SkillContext, targets: Array[Enemy]) -> Callable:
-	var turns := maxi(sweeps, 1)
-	if turns == 1:
-		return func(en: Enemy) -> bool: return ctx.hit(en, damage)
-	var seen := {}
-	var mults := {}
-	for en in targets:
-		mults[en.get_instance_id()] = en._damage_mult
-	var total := damage
-	return func(en: Enemy) -> bool:
-		var id := en.get_instance_id()
-		var k := int(seen.get(id, 0))
-		seen[id] = k + 1
-		var dmg := turn_damage(total, turns, k)
-		var m0 := float(mults.get(id, en._damage_mult))
-		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:  # 발동 때 무적(배율 0)이었으면 지금 배율 그대로
-			dmg = roundi(dmg * m0 / en._damage_mult)
-		return ctx.hit(en, dmg)
-
-
-## k번째 바퀴(0부터)의 몫: 총 피해를 바퀴 수로 나누고 남는 몫은 마지막 바퀴에 (순수 계산, 시험).
-static func turn_damage(total: int, turns: int, k: int) -> int:
-	var n := maxi(turns, 1)
-	var each := total / n
-	return each if k < n - 1 else total - each * (n - 1)
 
 
 ## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 눈금 글자(FxLayer.add_label → 숫자와 같은 그리기, 크기 없으면 label_size).

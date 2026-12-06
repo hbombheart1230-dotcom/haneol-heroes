@@ -147,8 +147,7 @@ func scaled_def(d: SkillDef) -> SkillDef:
 	if not applies(d):
 		return d
 	var k := size_at(d.vfx_level)
-	var top := is_top(d)
-	if is_equal_approx(k, 1.0) and not top:
+	if is_equal_approx(k, 1.0):
 		return d
 	var c := d.duplicate() as SkillDef
 	for n in hit_props:
@@ -157,34 +156,7 @@ func scaled_def(d: SkillDef) -> SkillDef:
 		var v: Variant = c.get(n)
 		if typeof(v) == TYPE_FLOAT and float(v) > 0.0:
 			c.set(n, float(v) * k)
-	if top:
-		add_top(c)
 	return c
-
-
-## 맨 위 단계(4단계)이고 '하나 더' 칸이 있나.
-func is_top(d: SkillDef) -> bool:
-	return not d.top_plus_props.is_empty() and stage_of(d.vfx_level) >= stage_from.size() - 1
-
-
-## '하나 더': top_plus_props 칸마다 개수 +top_plus (int), 끝 칸 +top_plus (PackedInt32Array), 글 덧붙임 (String).
-## 사본(c)에만 — 데이터 원본은 그대로.
-static func add_top(c: SkillDef) -> void:
-	for n in c.top_plus_props:
-		if not (n in c):
-			push_warning("top_plus: %s 칸 없음 (%s)" % [n, c.id])
-			continue
-		var v: Variant = c.get(n)
-		match typeof(v):
-			TYPE_INT:
-				c.set(n, int(v) + c.top_plus)
-			TYPE_PACKED_INT32_ARRAY:
-				var a: PackedInt32Array = (v as PackedInt32Array).duplicate()  # 묶음 배열은 참조로 넘어간다: 원본 데이터를 바꾸지 않게 사본에
-				if not a.is_empty():
-					a[a.size() - 1] += c.top_plus
-					c.set(n, a)
-			TYPE_STRING:
-				c.set(n, str(v) + c.top_plus_text)
 
 
 ## 패 문턱으로 자른 모습 단계 (순수): raw = 경지·패로 쌓인 값, cards = 그 기술에 고른 패 수.
