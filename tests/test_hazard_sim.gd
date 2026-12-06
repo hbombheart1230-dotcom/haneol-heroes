@@ -38,6 +38,7 @@ func _run(hero_id: String, s: int, hz: bool, dodge: bool = true) -> Dictionary:
 		hero_id, s, ("hazard dodge" if dodge else "hazard ignore") if hz else "no hazard",
 		"BOSS" if r["boss"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["share"],
 		r["hz_strikes"], r["hz_enemy_hits"], r["hz_hero_hits"]])
+	print("[hazard-by] %s seed %d %s by %s lost_t %.1f" % [hero_id, s, str(hz), str(r["by"]), r["time"]])
 	return r
 
 
