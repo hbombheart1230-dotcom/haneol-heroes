@@ -4,8 +4,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/cc_mantis/cc_mantis.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
-[ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="5_soldier"]
-[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_ranged"]
+[ext_resource type="Resource" path="res://data/enemies/mk_mouse.tres" id="5_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/mk_hopper.tres" id="6_ranged"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
 
