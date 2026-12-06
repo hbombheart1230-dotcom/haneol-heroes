@@ -31,6 +31,8 @@ extends Resource
 @export var sig_star: bool = false
 @export var sig_spread: float = 0.55
 @export var sig_life: float = 0.5
+## true면 빛(더하기) 대신 먹 점 (보통 섞기 층, sig_color는 짙은 먹) — 밝은 종이 바탕 영웅 (사임당, 2026-12-06 사용자 '추천대로').
+@export var sig_ink: bool = false
 ## 단계가 오른 다음 판 첫 기술: 가장자리 금빛 테가 이 초 동안 (0이면 없음).
 @export var fresh_rim_time: float = 0.4
 @export var fresh_rim_alpha: float = 0.9

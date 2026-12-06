@@ -161,5 +161,5 @@ static func signature(pieces: VfxPieces, d: SkillVfxData, pos: Vector2, size: fl
 		var a := TAU * (float(i) + VfxRng.f() * 0.6) / float(g.sig_count)
 		var r := size * g.sig_spread * lerpf(0.75, 1.1, VfxRng.f())
 		pieces.glint(pos + Vector2.from_angle(a) * r, size * g.sig_size * lerpf(0.7, 1.2, VfxRng.f()), g.sig_color,
-			g.sig_star, g.sig_life)
+			g.sig_star, g.sig_life, g.sig_ink)
 	return g.sig_count
