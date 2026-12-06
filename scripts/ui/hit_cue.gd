@@ -10,10 +10,14 @@ const FADE := 0.3
 ## 한꺼번에 보이는 표시 수 (오래된 것부터 뺀다).
 const MAX_SHOWN := 3
 ## 화면 px: 화살표가 영웅에서 떨어져 시작·끝나는 거리, 꼬리표 거리.
-const ARROW_FROM := 56.0
-const ARROW_TO := 150.0
-const TAG_AT := 196.0
-const FONT_PX := 30
+const ARROW_FROM := 60.0
+const ARROW_TO := 170.0
+## 꼬리표는 화살촉 너머 (글 반폭만큼 더 밀어 화살과 안 겹치게).
+const TAG_GAP := 22.0
+const TAG_AT := 150.0
+## 화살 밑동: 발밑(원점)이 아니라 몸 가운데.
+const BODY_UP := 44.0
+const FONT_PX := 34
 const INK := Color(0.07, 0.06, 0.08)
 const RIM := Color(1, 1, 1)
 
@@ -59,7 +63,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if shown.is_empty() or not is_instance_valid(_player):
 		return
-	var at := _player.get_global_transform_with_canvas().origin
+	var at := _player.get_global_transform_with_canvas().origin - Vector2(0, BODY_UP)
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
 	for i in shown.size():
 		var s: Dictionary = shown[i]
@@ -68,7 +72,9 @@ func _draw() -> void:
 		var tag_pos := at + Vector2(0, -TAG_AT - 34.0 * i)  # 친 적을 모르면 (장판·불길) 머리 위
 		if d.length() > 0.5:
 			_arrow(at + d * ARROW_FROM, at + d * ARROW_TO, a)
-			tag_pos = at + d * TAG_AT + Vector2(0, -34.0 * i)
+			var half := UiStyle.BODY_FONT.get_string_size(String(s["tag"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX).x * 0.5
+			tag_pos = at + d * (ARROW_TO + TAG_GAP + half * absf(d.x) + FONT_PX * 0.6 * absf(d.y)) \
+				+ Vector2(0, FONT_PX * 0.35 - 40.0 * i)
 		tag_pos = tag_pos.clamp(Vector2(90, 60), vp - Vector2(90, 30))
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(tag_pos.x - 160.0, tag_pos.y), String(s["tag"]), FONT_PX,
 			Color(INK, a), 320.0, Color(RIM, 0.95 * a), 6)
@@ -77,7 +83,7 @@ func _draw() -> void:
 ## 흰 테 위 먹 획 + 붓 화살촉 (끝이 b).
 func _arrow(a: Vector2, b: Vector2, alpha: float) -> void:
 	var ang := (b - a).angle()
-	InkPaint.along(self, InkPaint.STROKE, a, b, 20.0, Color(RIM, 0.9 * alpha))
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, b, ang, Vector2(46, 42), Color(RIM, 0.9 * alpha))
-	InkPaint.along(self, InkPaint.STROKE, a, b, 12.0, Color(INK, alpha))
-	InkPaint.stamp(self, InkPaint.ARROW_HEAD, b, ang, Vector2(36, 32), Color(INK, alpha))
+	InkPaint.along(self, InkPaint.STROKE, a, b, 34.0, Color(RIM, 0.95 * alpha))
+	InkPaint.stamp(self, InkPaint.ARROW_HEAD, b, ang, Vector2(72, 66), Color(RIM, 0.95 * alpha))
+	InkPaint.along(self, InkPaint.STROKE, a, b, 20.0, Color(INK, alpha))
+	InkPaint.stamp(self, InkPaint.ARROW_HEAD, b, ang, Vector2(56, 50), Color(INK, alpha))
