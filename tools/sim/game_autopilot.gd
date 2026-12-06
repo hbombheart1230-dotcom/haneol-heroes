@@ -291,6 +291,13 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
 	if tally.wave == "w3" and _mid_alive(list):
 		tally.wave = "mid"  # 3물결 중간 셋 (정예)이 살아 있는 동안 (구간 줄 [vs-seg])
+	if tally.wave == "boss":
+		if not bool(r.get("_frenzy", false)):
+			for e: Enemy in list:
+				if is_instance_valid(e) and e.data and e.data.is_boss and BossFrenzy.on(e):
+					r["_frenzy"] = true
+		if bool(r.get("_frenzy", false)):
+			tally.wave = "frenzy"  # 광폭 뒤 (부른 정예 포함, 메인·사용자 12-07)
 	tally.tick(list, bot.player)
 	if int(r.get("kills60", -1)) < 0 and m.state.elapsed >= 60.0:  # 첫 1분 처치 수 (스킬 세션 2026-12-04 영웅 박자 전/후)
 		r["kills60"] = m.state.kills
