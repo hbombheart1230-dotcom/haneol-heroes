@@ -41,7 +41,7 @@ func tick(delta: float) -> int:
 	left -= delta
 	_until_pulse -= delta
 	var hits := 0
-	while _until_pulse <= 0.0 and left > -0.0001:
+	while _until_pulse <= 0.0 and left - _until_pulse >= -0.008:  # 펄스가 올 때가 끝 전이면 (틱 반쯤 여유: 0.9초 = 3번이 뜨개 수에 안 흔들림)
 		hits += _pulse()
 		_until_pulse += maxf(skill.hold_pulse, 0.05)
 	if left <= 0.0:

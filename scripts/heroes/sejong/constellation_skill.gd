@@ -335,6 +335,7 @@ class StarChainRun extends SkillRun:
 					var chain := PackedVector2Array([origin])
 					chain.append_array(pts)
 					hold = ConstellationHold.new(skill, ctx, chain, skill.hold_for(charge))
+					announce_early = true  # 발동 소리·점수는 예전 끝 때 (남는 동안 쓰러지거나 구역을 넘어도 빠지지 않게, 검토)
 				elif hold:
 					hits += hold.tick(delta)
 				finished = hold != null and hold.done()

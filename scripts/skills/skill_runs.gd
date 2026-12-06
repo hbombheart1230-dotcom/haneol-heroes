@@ -15,7 +15,11 @@ func add(slot: int, run: SkillRun) -> void:
 func tick(delta: float, on_done: Callable) -> void:
 	for entry in list.duplicate():
 		var run: SkillRun = entry[1]
-		if run.tick(delta):
+		var done := run.tick(delta)
+		if run.announce_early and run.announce_hits < 0 and not run.cancelled:  # 남는 별자리처럼 끝이 늦는 기술: 본 몫이 끝난 때 한 번 알림
+			run.announce_hits = run.hits
+			on_done.call(entry[0], run.hits)
+		if done:
 			list.erase(entry)
 			if run.announce_hits < 0 and not run.cancelled:
 				on_done.call(entry[0], run.hits)

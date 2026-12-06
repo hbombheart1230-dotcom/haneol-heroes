@@ -128,3 +128,23 @@ func test_cancel_during_hold() -> void:
 		run.tick(DT)
 	assert_int(e.health.current).is_equal(before)
 	await get_tree().process_frame
+
+
+## 발동 알림(소리·점수)은 별이 다 박히고 남기 시작할 때 한 번 (남는 동안 끝나지 않아도, 끝에 다시 없음 — 검토).
+func test_announce_once_when_hold_starts() -> void:
+	var r := _rig(1.0, [Vector2(150, 0)] as Array[Vector2])
+	var run := r[0] as ConstellationSkill.StarChainRun
+	var runs := SkillRuns.new()
+	runs.add(0, run)
+	var calls := [0]
+	var early := [false]
+	var on_done := func(_slot: int, _hits: int) -> void:
+		calls[0] += 1
+		early[0] = not run.finished
+	var t := 0.0
+	while runs.size() > 0 and t < 4.0:
+		runs.tick(DT, on_done)
+		t += DT
+	assert_int(calls[0]).is_equal(1)
+	assert_bool(early[0]).is_true()
+	await get_tree().process_frame
