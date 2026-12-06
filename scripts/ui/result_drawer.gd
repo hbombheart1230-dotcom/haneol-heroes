@@ -38,21 +38,8 @@ static func draw(hud: Hud, c: CanvasItem = null) -> void:
 		var lines := hud.summon_button.defeat_lines()
 		for i in lines.size():
 			UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 185 + i * 28), lines[i], 22, Color(UiStyle.GOLD, 0.9), w)
-	if victory and hud.stage and hud.stage.victory_line != "":
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 292), hud.stage.victory_line, 26, UiStyle.PAPER, w)
-	if victory and hud.stage:
-		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
-			Color(UiStyle.GOLD, 0.85), w)
-	if victory and hud.unlock_line != "":  # 순서대로 열기: 다음 영웅이 열렸다 (HeroUnlock)
-		UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 300), hud.unlock_line, 34, UiStyle.GOLD, w,
-			Color(0, 0, 0, 0.7), 4)
-	if victory and hud.look_line != "":  # 기술 모습 성장 (LookTier): 붓글씨 한 줄이 1.2초 동안 떠오르고 금빛 줄이 펼쳐진다
-		var k := clampf(float(Time.get_ticks_msec() - hud.look_at_ms) / 1200.0, 0.0, 1.0)
-		var e := 1.0 - pow(1.0 - k, 3.0)
-		var y := panel.position.y + (345.0 if hud.unlock_line != "" else 305.0) - 10.0 * (1.0 - e)
-		UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, 30, Color(UiStyle.GOLD, e), w,
-			Color(0, 0, 0, 0.7 * e), 4)
-		UiStyle.gold_rule(cv, Vector2(panel.get_center().x, y + 16.0), w * 0.3 * e, e)
+	if victory:
+		_victory_lines(hud, cv, panel)
 	if hud.perf and hud.show_touch_debug and GameSettings.show_stats:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 30), hud.perf.summary(), 18,
 			Color(1, 1, 0.6, 0.8), w, Color(0, 0, 0, 0.6), 3)
@@ -77,3 +64,33 @@ static func replay_rect(view: Vector2) -> Rect2:
 static func list_rect(view: Vector2) -> Rect2:
 	var p := _panel(view)
 	return Rect2(p.end.x - 285.0, p.end.y - 140.0, 255.0, 84.0)
+
+
+## 이긴 판 아래 줄: 다음 영웅 열림(HeroUnlock) > 기술 모습 성장(LookTier) > 전장 이긴 말(victory_line) 순으로 두 자리까지.
+## 두 자리를 다 쓰면 '다음 전장이 열렸다' 안내는 뺀다 (단추 위 자리가 모자라 겹쳤다, Codex 18).
+static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
+	var cx := panel.position.x
+	var w := panel.size.x
+	var rows: Array = []
+	if hud.unlock_line != "":
+		rows.append("unlock")
+	if hud.look_line != "":
+		rows.append("look")
+	if hud.stage and hud.stage.victory_line != "" and rows.size() < 2:
+		rows.append("stage")
+	if hud.stage and rows.size() < 2:
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
+			Color(UiStyle.GOLD, 0.85), w)
+	for i in rows.size():
+		var y := panel.position.y + 296.0 + 42.0 * i
+		match rows[i]:
+			"unlock":  # 순서대로 열기: 다음 영웅이 열렸다
+				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.unlock_line, 34, UiStyle.GOLD, w, Color(0, 0, 0, 0.7), 4)
+			"look":  # 붓글씨 한 줄이 1.2초 동안 떠오르고 금빛 줄이 펼쳐진다
+				var k := clampf(float(Time.get_ticks_msec() - hud.look_at_ms) / 1200.0, 0.0, 1.0)
+				var e := 1.0 - pow(1.0 - k, 3.0)
+				y -= 10.0 * (1.0 - e)
+				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, 30, Color(UiStyle.GOLD, e), w, Color(0, 0, 0, 0.7 * e), 4)
+				UiStyle.gold_rule(cv, Vector2(panel.get_center().x, y + 16.0), w * 0.3 * e, e)
+			"stage":
+				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), hud.stage.victory_line, 26, UiStyle.PAPER, w)
