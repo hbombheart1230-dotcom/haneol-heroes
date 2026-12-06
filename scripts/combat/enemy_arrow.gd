@@ -56,7 +56,7 @@ func step(delta: float) -> bool:
 			if not evaded:
 				evaded = true
 				target.register_evade()
-		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage, &"arrow"):
+		elif VolleyBeat.can_hit(volley_key) and _probe_src() and target.apply_hit(damage, &"arrow"):
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true
@@ -83,3 +83,8 @@ func _draw() -> void:
 		draw_texture_rect(look.texture(), look.texture_rect(), false)
 		return
 	draw_texture_rect(InkPaint.ARROW, Rect2(-96.0, -15.0, 120.0, 30.0), false)
+
+
+func _probe_src() -> bool:  # 시험 계측 (probe/blind-hits)
+	HitLog.cur = shooter
+	return true

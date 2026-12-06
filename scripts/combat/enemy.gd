@@ -264,7 +264,9 @@ func _physics_process(delta: float) -> void:
 	CritterSwat.tick(self)  # 우두머리급: 몸에 붙은 풀벌레를 간격마다 털기
 	if attack:
 		var was_ready := attack.state == EnemyAttack.State.READY
+		HitLog.cur = self
 		var r := attack.tick(delta, global_position, MetaRef.valid(target) as Player)
+		HitLog.cur = null
 		if was_ready and attack.state == EnemyAttack.State.WINDUP:
 			EnemyActions.on_windup(self)  # 예고 소리 (E1) + 함께 터질 표시 (BossMark)
 			if data and data.is_boss:

@@ -6,6 +6,9 @@ extends RefCounted
 var counts: Dictionary = {}
 var total := 0
 var last: StringName = &""
+## 시험 계측 (probe/blind-hits 전용, 동작 같음): 지금 피해를 주려는 쪽(적)과 마지막으로 친 쪽.
+static var cur: Object
+var src: Object
 
 
 func note(cause: StringName) -> void:

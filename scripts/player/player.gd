@@ -239,9 +239,13 @@ func _touching_damage() -> int:
 	if contact_sensor == null:
 		return 0
 	var best := 0
+	HitLog.cur = null
 	for b in contact_sensor.get_overlapping_bodies():
 		if b is Enemy:
-			best = maxi(best, ContactRule.damage(b as Enemy))  # 대장은 공격 중에만 (EnemyData.contact_only_attacking)
+			var dmg := ContactRule.damage(b as Enemy)
+			if dmg > best:
+				HitLog.cur = b  # 시험 계측 (probe/blind-hits)
+			best = maxi(best, dmg)  # 대장은 공격 중에만 (EnemyData.contact_only_attacking)
 	return best
 
 

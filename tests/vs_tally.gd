@@ -28,6 +28,7 @@ var wave := ""
 ## 물결 이름 → 처음 보인 시각 (초). [vs-waves] 줄.
 var wave_at := {}
 var hits: Array = []
+var blind := VsBlind.new()  # 졸병 모르게 맞기 계측 (probe/blind-hits)
 var _p: Player
 var _strikers: Array = []
 ## 우두머리전 긴장감 (난이도 2026-12-04, 사용자 '보스 긴장감'): 우두머리 물결 동안 영웅을 겨눈 예고 수(threats, 봇이 맞을 것으로 보는 것 — SimDodge.sees),
@@ -55,6 +56,7 @@ func tick(list: Array, p: Player) -> void:
 	if wave != "" and not wave_at.has(wave):
 		wave_at[wave] = snappedf(now, 0.1)  # 물결이 처음 보인 시각 (물결별 시간, sim_parity_12-03)
 	_strikers.clear()
+	blind.tick(list, p, now)
 	if _last.size() > 4000:
 		_last.clear()
 	for e: Enemy in list:
@@ -113,6 +115,7 @@ func _on_hurt(amount: int) -> void:
 		if d < best:
 			best = d
 			who = "%s:%s" % [en.data.id, EnemyAttackData.Kind.find_key(en.attack.data.kind) if en.attack and en.attack.data else "-"]
+	blind.hurt(amount, now, wave)
 	hits.append([snappedf(now, 0.1), wave, amount, String(_p.hit_log.last) if _p.hit_log else "?", _p.health.current, who])
 	if hits.size() > 400:
 		hits.pop_front()

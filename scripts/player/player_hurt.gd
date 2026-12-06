@@ -28,6 +28,7 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 		return false
 	p.health.damage(amount)
 	p.hit_log.note(cause)
+	p.hit_log.src = HitLog.cur
 	var react := Feedback.feel_data().reaction_data()
 	p._hurt_total = HurtResponse.invuln_for(amount, p.health.max, p.hurt_invuln_time, react)
 	p._hurt_cd = p._hurt_total
