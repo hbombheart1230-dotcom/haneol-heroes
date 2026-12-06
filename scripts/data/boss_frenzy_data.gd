@@ -18,6 +18,8 @@ extends Resource
 @export var shove_far: float = 300.0
 ## 밀리거나 끌려간 뒤 다음 예고까지 적어도 이 초 (영웅이 자리 잡을 틈).
 @export var shove_settle: float = 1.2
+## 0보다 크면 광폭에 든 순간 한 번 크게 밀기·당기기 (거리·넓이 이만큼 크게, 사용자 12-08 "광폭하는 순간에도 크게"). 0 = 안 함.
+@export var shove_enter_mult: float = 0.0
 @export_group("빠르게")
 ## 쿨타임 × (공격 사이 간격), 회복 × (치고 난 뒤 틈). 줄여도 쿨타임은 gap_min, 조합 끝 회복은 end_recovery_min 밑으로 안
 ## (원래 그보다 짧으면 그대로) — 우두머리 리듬 규칙(test_boss_rhythm: 때릴 틈)을 광폭에서도 아주 깨지 않게.
