@@ -103,6 +103,7 @@ func test_real_run_writes_lines_and_cue_follows_setting() -> void:
 	HitLog.cur = e
 	p.apply_hit(3, &"arrow")
 	HitLog.cur = null
+	await get_tree().process_frame  # 기록은 프레임 끝에 (원인이 적힌 뒤)
 	assert_int(log.lines.size()).is_equal(1)
 	var cols := log.lines[0].split(",")
 	assert_int(cols.size()).is_equal(HitRecord.COLUMNS.size())
@@ -118,12 +119,14 @@ func test_real_run_writes_lines_and_cue_follows_setting() -> void:
 	HitLog.cur = e
 	var hit := p.apply_hit(3, &"arrow")
 	HitLog.cur = null
+	await get_tree().process_frame
+	assert_bool(hit).is_true()
 	if hit:
 		assert_int(cue.shown.size()).is_equal(1)
 		assert_str(String(cue.shown[0]["tag"])).starts_with("화살")
 		assert_float((cue.shown[0]["dir"] as Vector2).x).is_greater(0.5)  # 친 적 쪽 (오른쪽)
-		for i in 80:
-			await get_tree().process_frame
+		await get_tree().create_timer(HitCue.LIFE + 0.2).timeout
+		await get_tree().process_frame
 		assert_bool(cue.shown.is_empty()).is_true()  # LIFE초 뒤 사라짐
 	main.state.player_died()
 	await get_tree().process_frame
@@ -135,23 +138,31 @@ func test_real_run_writes_lines_and_cue_follows_setting() -> void:
 	await get_tree().process_frame
 
 
-## 설정 아래 '맞은 까닭' 단추: 시험판에서만 눌리고, 다른 단추와 겹치지 않고 판 안에 있다.
+## 설정 아래 '시험' 단추: 시험판에서만 눌리고, 다른 단추와 겹치지 않고 판 안에 있다. 시험 화면 첫 줄이 맞은 까닭.
 func test_settings_button_toggles_only_in_test_build() -> void:
 	var s: SettingsScreen = auto_free(SettingsScreen.new())
 	add_child(s)
 	s.size = Vector2(720, 1280)
-	var r := s.hit_cue_rect()
+	s.tests.size = s.size
+	var r := s.test_rect()
 	assert_bool(s.panel_rect().encloses(r)).is_true()
 	for o: Rect2 in [s.credits_rect(), s.close_rect(), s.exit_rect(), s.share_rect()]:
 		assert_bool(r.intersects(o)).is_false()
 	s.open()
 	s.handle_touch(0, r.get_center(), true)
 	s.handle_touch(0, r.get_center(), false)
-	assert_bool(GameSettings.hit_cue).is_false()  # headless(출시와 같은 조건): 단추 없음
+	assert_bool(s.tests.is_open()).is_false()  # headless(출시와 같은 조건): 단추 없음
 	assert_bool(s.is_open()).is_true()
 	HitRecordLog.force = true
 	s.handle_touch(0, r.get_center(), true)
 	s.handle_touch(0, r.get_center(), false)
+	assert_bool(s.tests.is_open()).is_true()
+	var row := s.tests.row_rect(0).get_center()
+	s.tests.handle_touch(0, row, true)
+	s.tests.handle_touch(0, row, false)
 	assert_bool(GameSettings.hit_cue).is_true()
+	s.tests.handle_touch(0, s.tests.close_rect().get_center(), true)
+	s.tests.handle_touch(0, s.tests.close_rect().get_center(), false)
+	assert_bool(s.tests.is_open()).is_false()
 	assert_bool(s.is_open()).is_true()
 	s.close()

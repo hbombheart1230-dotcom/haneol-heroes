@@ -18,8 +18,10 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 		EnemyTraitData.Kind.PUNISH_CHARGE:
 			var c := p.get_node_or_null("SkillCaster") as SkillCaster
 			if c and c.is_charging():
+				var hurried := e.attack.state == EnemyAttack.State.READY and e.attack._cooldown > t.punish_wait
 				e.attack.hurry(t.punish_wait)
-				e.set_meta(&"ctr_tag", &"punish")  # 맞은 기록: 반격 버릇 표시 (동작 같음)
+				if hurried:
+					e.set_meta(&"ctr_tag", &"punish")  # 맞은 기록: 재촉이 실제로 당겼을 때만 반격 버릇 표시 (동작 같음)
 		EnemyTraitData.Kind.DASH_END:  # 긴 내닫기가 내려앉은 자리에 바로 내려치기 (예측하지 않음: 내닫기는 겨눔 보정·첫 적에서 멈춤으로 휜다)
 			var c2 := p.get_node_or_null("SkillCaster") as SkillCaster
 			if c2 != null and p.is_dashing() and c2.dash_auto.walk.long_dash:

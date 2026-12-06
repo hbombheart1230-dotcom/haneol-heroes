@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="TestTogglesData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
+
+[resource]
+script = ExtResource("1_tt")
+items = Array[Dictionary]([{"id": &"gwanggaeto_conqueror_radius", "label": "광개토 정복자 반경", "res": "res://data/heroes/gwanggaeto.tres", "prop": "kit:counter:radius", "values": [220.0, 250.0, 280.0], "default": 1}])

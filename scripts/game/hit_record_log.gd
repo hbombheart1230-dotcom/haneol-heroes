@@ -23,6 +23,8 @@ var result := "중간"
 var now := 0.0
 var _main: Node
 var _dirty := false
+## 이번 프레임 깎인 체력 (맞기 처리는 체력을 깎은 다음에 원인을 적으므로 프레임 끝에 한꺼번에 기록).
+var _pending: Array[int] = []
 
 
 static func enabled() -> bool:
@@ -78,23 +80,36 @@ func _wave() -> String:
 	return "w%d" % (sp.waves.index + 1) if sp and sp.waves else "-"
 
 
+## PlayerHurt.take는 health.damage 뒤에 hit_log.note를 하므로 (쓰러짐 화면 순서), 여기서 바로 읽으면 앞 맞음의 원인이다.
+## 프레임 끝(call_deferred)에 읽는다. 한 프레임에 원인이 다른 맞음이 둘이면 둘 다 마지막 원인으로 적힌다 (드묾).
 func _on_damaged(_e: Node, _t: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
-	var p: Player = _main.player
-	if applied <= 0 or p.hit_log == null:
+	if applied <= 0:
+		return
+	if _pending.is_empty():
+		_flush.call_deferred()
+	_pending.append(applied)
+
+
+func _flush() -> void:
+	var p: Player = _main.player if is_instance_valid(_main) else null
+	if p == null or not is_instance_valid(p) or p.hit_log == null:
+		_pending.clear()
 		return
 	var lv: int = _main.progress.level if _main.progress else 0
-	var h := record.hit(p, applied, p.hit_log.last, p.hit_log.src, now, _wave(), lv, view_rect(), _enemies())
-	lines.append(HitRecord.line(h))
-	_dirty = true
-	recorded.emit(h)
+	for applied in _pending:
+		var h := record.hit(p, applied, p.hit_log.last, p.hit_log.src, now, _wave(), lv, view_rect(), _enemies())
+		lines.append(HitRecord.line(h))
+		_dirty = true
+		recorded.emit(h)
+	_pending.clear()
 
 
 func header() -> PackedStringArray:
 	var hero: HeroData = _main.player.hero if _main.player else null
 	var rc: RunConfig = _main.run_config
 	return PackedStringArray([
-		"# hero=%s stage=%s difficulty=%d result=%s device=%s" % [hero.id if hero else &"-",
-			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name()],
+		"# hero=%s stage=%s difficulty=%d result=%s device=%s toggles=%s" % [hero.id if hero else &"-",
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), TestToggles.summary()],
 		HitRecord.header(),
 	])
 
@@ -127,7 +142,7 @@ static func prune() -> void:
 func _on_ended(r: GameState.Result) -> void:
 	result = "이김" if r == GameState.Result.VICTORY else "짐"
 	_dirty = true
-	write()
+	write.call_deferred()  # 마지막 맞음(_flush, 먼저 줄 섬)을 적은 뒤에
 
 
 func _notification(what: int) -> void:

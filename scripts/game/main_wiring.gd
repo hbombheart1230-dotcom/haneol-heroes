@@ -14,6 +14,7 @@ static func connect_run(m: Node) -> void:
 	m.state = GameState.new(m.survive_time)
 	m.state.ended.connect(Callable(m, &"_on_ended"))
 	FrameLog.attach(m)  # 느린 프레임 기록 (디버그 빌드만)
+	TestToggles.apply()  # 손맛 비교 스위치 고른 값 (시험판만)
 	HitRecordLog.attach(m)  # 맞은 기록 + 맞은 까닭 표시 (디버그 빌드만)
 	if hud:
 		m.hero_lines = HeroLineView.attach(m)  # 영웅 머리 위 한 줄 대사
