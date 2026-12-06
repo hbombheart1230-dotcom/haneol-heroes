@@ -61,3 +61,17 @@ func test_stage_line_before_default() -> void:
 	assert_float(DifficultyStats.for_stage(2, &"hansan_1592", l).elite_damage_mult).is_equal(1.5)
 	assert_float(DifficultyStats.for_stage(2, &"manchuria_395", l).elite_damage_mult).is_equal(1.2)
 	assert_object(DifficultyStats.for_stage(1, &"hansan_1592", l)).is_null()
+
+
+## 지옥 줄 (2차 탐침 12-07): 줄마다 있는 전장 · 1.0~1.5 안 · 줄 없는 전장(노량)은 손잡이 없음.
+func test_hell_lines_point_at_real_stages() -> void:
+	for d in DifficultyList.get_default().entries:
+		if d.level != 2:
+			continue
+		assert_array(d.stats).is_not_empty()
+		for s: DifficultyStatsData in d.stats:
+			assert_bool(ResourceLoader.exists("res://data/stages/%s.tres" % s.stage_id)).override_failure_message(String(s.stage_id)).is_true()
+			assert_float(s.elite_damage_mult).is_between(1.0, 1.5)
+			assert_float(s.boss_hp_mult).is_between(1.0, 1.5)
+		assert_object(DifficultyStats.for_stage(2, &"hansan_1592")).is_not_null()
+		assert_object(DifficultyStats.for_stage(2, &"noryang_1598")).is_null()
