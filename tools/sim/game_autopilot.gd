@@ -151,8 +151,6 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 				var dl := ty.death_line("game", lab, float(m), int(s))
 				if dl != "":
 					print(dl)
-			if r.get("_feel"):
-				print((r["_feel"] as FeelProbe).line("game", lab, float(m), int(s)))
 
 
 func _settings(hero_path: String) -> void:
@@ -248,15 +246,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
 	var tap := [0.0]
-	var fp: FeelProbe = null
-	if OS.get_environment("HH_AP_FEEL") == "1":  # 손맛·제어 측정 (측정 전용)
-		fp = FeelProbe.new()
-		fp.attach(caster)
-		r["_feel"] = fp
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
-		if fp and is_instance_valid(p) and m.state.is_playing() and not m.is_choosing() and not paused:
-			fp.tick(m, p, 1.0 / 60.0, tally.wave)
 	physics_frame.connect(step)
 	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
 		if m.is_choosing():
