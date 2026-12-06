@@ -129,16 +129,16 @@ func _draw() -> void:
 	if clock.warning():
 		var t := clock.warn_ratio()
 		var c := _warn_color()
-		var wm := InkUiStyle.default().wash_alpha_mult  # 범위(rect)는 그대로, 안쪽만 먹 번짐
-		InkPaint.wash_rect(self, rect, Color(c, lerpf(data.fill_alpha.x, data.fill_alpha.y, t) * wm * (1.0 + 0.5 * _beat_flash)))  # 박자마다 번짐이 짙어진다
+		var wm := InkUiStyle.default().wash_alpha_mult  # 범위(rect)는 그대로, 안쪽은 붓 획을 겹쳐 칠함 (늘인 네모 그림이 기본 도형으로 보여, 12-07)
+		InkPaint.brush_fill(self, rect, Color(c, lerpf(data.fill_alpha.x, data.fill_alpha.y, t) * wm * (1.0 + 0.5 * _beat_flash)), row)  # 박자마다 번짐이 짙어진다
 		var half := rect.size.x * 0.5 * t  # 양 끝 대포에서 가운데로 차오른다
 		var st := TelegraphStyleData.default()  # (바) 차오르는 채움은 먹 번짐
 		var fill := Color(st.fill_color(), st.ink_alpha.y) if st.look != TelegraphStyleData.NOW else Color(c, (data.fill_alpha.y + 0.1) * wm)
-		InkPaint.wash_rect(self, Rect2(rect.position, Vector2(half, rect.size.y)), fill)
-		InkPaint.wash_rect(self, Rect2(Vector2(rect.end.x - half, rect.position.y), Vector2(half, rect.size.y)), fill)
+		InkPaint.brush_fill(self, Rect2(rect.position, Vector2(half, rect.size.y)), fill, row + 3.0)
+		InkPaint.brush_fill(self, Rect2(Vector2(rect.end.x - half, rect.position.y), Vector2(half, rect.size.y)), fill, row + 5.0)
 	if _flash > 0.0:
 		var k := _flash / maxf(data.flash_time, 0.001)
-		InkPaint.wash_rect(self, rect.grow_individual(12, 8 - hw * (1.0 - k), 12, 8 - hw * (1.0 - k)), Color(data.flash_color, data.flash_color.a * k))  # 번쩍: 먹 번짐 판
+		InkPaint.brush_fill(self, rect.grow_individual(12, 8 - hw * (1.0 - k), 12, 8 - hw * (1.0 - k)), Color(data.flash_color, data.flash_color.a * k), row + 7.0)  # 번쩍: 붓 획 판
 
 
 ## 예고 테두리 (rim 층): 위아래 경계 붓 획과 화면 밖 화살표. 번짐·섬광은 _draw (바닥).
