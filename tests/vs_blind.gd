@@ -16,6 +16,8 @@ var rec := {}
 var lines: PackedStringArray = []
 var _last_hurt := -10.0
 var _p: Player
+## 줄마다 (까닭, 등급, 줄, 시각) — 장면 녹화(BlindRec).
+var on_line: Callable
 
 
 func tick(list: Array, p: Player, now: float) -> void:
@@ -97,10 +99,13 @@ func hurt(amount: int, now: float, wave: String) -> void:
 	elif behind and not bool(r["floor"]):
 		reason = "behind"
 	var wnd := float(r.get("total", 0.0))
-	lines.append("%.1f %s %d %s %s %s %s %s vis%d/%d floor%d sfx%d wind%.2f notice:%s hid%d behind%d %s multi%d d%d" % [
+	var line := ("%.1f %s %d %s %s %s %s %s vis%d/%d floor%d sfx%d wind%.2f notice:%s hid%d behind%d %s multi%d d%d" % [
 		now, wave, amount, cause, id, rank, String(r.get("kind", "-")), reason, int(r.get("vis0", false)), int(r.get("vis", false)),
 		int(r.get("floor", false)), int(r.get("sfx", false)), wnd, String(r.get("notice", "-")), int(r.get("hid", false)), int(behind),
 		state, int(multi), roundi(to_src.length())])
+	lines.append(line)
+	if on_line.is_valid():
+		on_line.call(reason, rank, line, now)
 
 
 func dump(kind: String, stage: String, miss: float, s: int) -> String:
