@@ -66,8 +66,8 @@ static func list_rect(view: Vector2) -> Rect2:
 	return Rect2(p.end.x - 285.0, p.end.y - 140.0, 255.0, 84.0)
 
 
-## 이긴 판 아래 줄: 다음 영웅 열림(HeroUnlock) > 기술 모습 성장(LookTier) > 전장 이긴 말(victory_line) 순으로 두 자리까지.
-## 두 자리를 다 쓰면 '다음 전장이 열렸다' 안내는 뺀다 (단추 위 자리가 모자라 겹쳤다, Codex 18).
+## 이긴 판 아래 줄: 다음 영웅 열림(HeroUnlock), 기술 모습 성장(LookTier), 전장 이긴 말(victory_line)을 차례로 쌓는다 (겹쳤다, Codex 18).
+## 둘 이상이면 '다음 전장이 열렸다' 안내는 뺀다 (그 자리 y+340을 줄이 쓴다), 셋이면 줄 사이를 34px로 좁힌다.
 static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 	var cx := panel.position.x
 	var w := panel.size.x
@@ -76,13 +76,13 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 		rows.append("unlock")
 	if hud.look_line != "":
 		rows.append("look")
-	if hud.stage and hud.stage.victory_line != "" and rows.size() < 2:
+	if hud.stage and hud.stage.victory_line != "":
 		rows.append("stage")
 	if hud.stage and rows.size() < 2:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
 	for i in rows.size():
-		var y := panel.position.y + 296.0 + 42.0 * i
+		var y := panel.position.y + (288.0 + 34.0 * i if rows.size() > 2 else 296.0 + 42.0 * i)  # 셋이면 좁게 (단추 윗변 y+370 위)
 		match rows[i]:
 			"unlock":  # 순서대로 열기: 다음 영웅이 열렸다
 				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.unlock_line, 34, UiStyle.GOLD, w, Color(0, 0, 0, 0.7), 4)
