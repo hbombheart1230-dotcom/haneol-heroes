@@ -38,6 +38,7 @@ static func release(a: AutoAttack, enemy_list: Array) -> void:
 	var aim := nearest.global_position - hand  # 손에서 적으로 (바로 앞 적 위로 날아가지 않게), 나가는 자리는 그대로 손
 	var to_aim := aim.normalized() if aim.length_squared() > 1.0 else dir
 	RangedAim.on_throw(a.player, to_aim, d)  # 다시 겨눈 쪽으로 몸도
+	RangedAim.backstep(a.player, to, d)  # 가까운 적이면 한 걸음 물러서며 (throw_backstep, 0 = 끔)
 	spawn_step(a, hand - a.release_point(to_aim, d), to_aim, d)
 
 

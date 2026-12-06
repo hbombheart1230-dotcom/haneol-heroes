@@ -21,6 +21,9 @@ extends Resource
 @export var finisher_haptic_amp: float = 0.8
 ## 휘감는 마무리(해룡참)의 끝 느려짐(CombatFeelData.sweep_final_*)을 뺀다 (닿을 때 멈춤으로 바꿈).
 @export var finisher_skip_sweep_slow: bool = true
+## 넷째 탭 마무리에도 박힘을 건다 (위 finisher_* 칸). 끄면 마무리는 예전대로 기술 멈춤 규칙 — 손 휘두름만 박힘
+## (사임당 '붓 탁' 비교 스위치, 손맛 연구 A 12-07: 먹·기술 쪽은 그대로).
+@export var finisher: bool = true
 ## 멈춘 동안 떨림 (px, 영웅 그림·맞은 몹 그림 좌우, 물리 프레임마다 번갈아).
 @export var jitter_px: float = 2.5
 ## 풀리면서 빨라짐: 재생 배율. 빨라지는 시간은 멈춘 만큼을 되찾을 때까지 (멈춤 ÷ (배율 − 1)) → 한 번 휘두르는 전체 길이는 그대로.

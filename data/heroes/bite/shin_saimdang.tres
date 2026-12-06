@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BladeBiteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blade_bite_data.gd" id="1_bite"]
+
+[resource]
+script = ExtResource("1_bite")
+resource_name = "켬"
+stop_times = PackedFloat32Array(0.03, 0.03, 0.06)
+finisher = false
+jitter_px = 1.5
+release_sfx = &""

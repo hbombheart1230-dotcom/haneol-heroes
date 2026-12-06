@@ -22,8 +22,7 @@ static func tap(c: SkillCaster) -> SkillCaster.Slot:
 				atk.lock.release()
 			if atk:  # 마무리 전진 (finisher_step_in_px, 없으면 0)
 				atk.finisher_step(c.player.facing, c.enemy_source.call() if c.enemy_source.is_valid() else [], locked)
-			var bite := c.player.hero.blade_bite if c.player and c.player.hero else null
-			c.finisher_bite = bite if bite and bite.enabled else null  # 첫 닿음에 칼 박힘 (FinisherBite, 풀릴 때 쉭)
+			c.finisher_bite = FinisherBite.for_hero(c.player.hero if c.player else null)  # 첫 닿음에 칼 박힘 (FinisherBite, 풀릴 때 쉭)
 			var cd := c.cooldown_left(SkillCaster.Slot.TAP) if c.kit.combo_finisher_free 				else c.kit.tap.cooldown * c.kit.combo_finisher_cd_ratio  # 따로 도는 마무리는 단추 쿨타임을 그대로 둔다
 			c.cast(SkillCaster.Slot.TAP, 0.0, c.kit.combo_finisher_mult, cd)
 			c.finisher_bite = null

@@ -65,3 +65,15 @@ static func on_throw(p: Player, dir: Vector2, d: BasicAttackData) -> void:
 	ThrowHold.face(p, dir, d.throw_face_time)
 	if d.throw_move_mult < 1.0 and not p.slowed_below(d.throw_move_mult):  # 더 센 느려짐(묶는 화살)이 걸려 있으면 그대로
 		p.slow_for(d.throw_face_time, d.throw_move_mult)
+
+
+## 손을 떠나는 순간 한 걸음 물러서기 (BasicAttackData.throw_backstep, 0 = 끔). to_target = 영웅 → 겨눈 적.
+## 내닫기 중·묶인 동안은 없음. 반환: 물러섰는지 (시험).
+static func backstep(p: Player, to_target: Vector2, d: BasicAttackData) -> bool:
+	if p == null or d == null or d.throw_backstep <= 0.0 or p.is_dashing() or (p.cc_guard and p.cc_guard.rooted()):
+		return false
+	var dist := to_target.length()
+	if dist < 1.0 or dist > d.throw_backstep_range:
+		return false
+	p.apply_recoil(-to_target / dist * d.throw_backstep)
+	return true
