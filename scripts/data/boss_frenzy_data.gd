@@ -10,6 +10,14 @@ extends Resource
 ## 비어 있지 않으면 광폭이 켜질 때 우두머리 뽑기 묶음(BossFeelData.draw_pool)에서 draw_tags에 이 꼴이 있는 첫 기술을
 ## 광폭 공격 목록에 더한다 (이미 뽑혀 있으면 안 더함). 처음 쓸 때 이름 외침 + 예고 더 길게는 뽑기 기술과 같다. "" = 예전 그대로.
 @export var add_tag: String = ""
+@export_group("광폭 밀고 당기기 (사용자 12-08 \"붙어있으면 확 밀어내고 … 확 땡기고\", BossFrenzyShove)")
+## 0보다 크면 광폭 동안 이 초마다 거리 보고 밀기(BossFeelData.frenzy_push)·당기기(frenzy_pull)를 다음 공격으로. 0 = 안 함.
+@export var shove_every: float = 0.0
+## 영웅이 이 거리(px) 안이면 밀기, shove_far 밖이면 당기기 (그 사이면 다음 틱에 다시 봄).
+@export var shove_near: float = 200.0
+@export var shove_far: float = 300.0
+## 밀리거나 끌려간 뒤 다음 예고까지 적어도 이 초 (영웅이 자리 잡을 틈).
+@export var shove_settle: float = 1.2
 @export_group("빠르게")
 ## 쿨타임 × (공격 사이 간격), 회복 × (치고 난 뒤 틈). 줄여도 쿨타임은 gap_min, 조합 끝 회복은 end_recovery_min 밑으로 안
 ## (원래 그보다 짧으면 그대로) — 우두머리 리듬 규칙(test_boss_rhythm: 때릴 틈)을 광폭에서도 아주 깨지 않게.

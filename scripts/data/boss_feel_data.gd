@@ -100,6 +100,9 @@ extends Resource
 @export_group("광폭 (모든 난이도)")
 ## 체력이 문턱 아래면 빠르고 똑똑하게 (BossFrenzy). 비면 없음. 지옥 단계와 다른 문턱 (광폭은 상태라 뒤 단계에도 걸린다).
 @export var frenzy: BossFrenzyData
+## 광폭 밀고 당기기 (BossFrenzyShove, BossFrenzyData.shove_every): 붙은 영웅을 밀어내는 기술·멀리 있는 영웅을 끌어오는 기술. 비면 그쪽은 안 함.
+@export var frenzy_push: EnemyAttackData
+@export var frenzy_pull: EnemyAttackData
 
 @export_group("빠질 길 막기 (모든 난이도)")
 ## 줄 공격(돌진·찌르기)에 따로 표시가 없으면 이 표시(보통 FLANKS 띠 둘)를 함께 깐다 (BossMark.marks_for). 비면 없음.
