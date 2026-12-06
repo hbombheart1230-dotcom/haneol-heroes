@@ -53,6 +53,7 @@ mid_freeze_scale = 0.8
 
 [sub_resource type="Resource" id="Attack_gw"]
 script = ExtResource("2_attack")
+swing_move_mult = 0.55
 step_in_px = PackedFloat32Array(32, 40, 52)
 step_in_max = 62.0
 finisher_step_in_px = 46.0

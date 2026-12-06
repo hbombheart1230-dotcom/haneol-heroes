@@ -51,6 +51,7 @@
 [ext_resource type="Resource" path="res://data/heroes/look/shin_saimdang.tres" id="look_growth"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
+swing_move_mult = 0.55
 melee_interval = 0.66
 melee_range = 230.0
 melee_damage = 11
