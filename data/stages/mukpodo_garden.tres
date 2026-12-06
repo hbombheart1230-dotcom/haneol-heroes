@@ -2,7 +2,7 @@
 
 ; 0.5 묵포도도 뼈대 (2026-12-01, 임시): 적·무늬·풀 숨기 장치·눈에 띄는 모습은 초충도 것을 빌림 — 새 모델·노래가 오면 바꾼다. 완전 흑백이라 먹빛 적이 넝쿨 그림자에 묻히는지 확인할 것.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 2 (DifficultyCurve tier). 가로 이음: 구역 1→2→3 왼쪽→오른쪽.
-; 전장 패 그림 (18.1, 2026-12-07): 이 전장 배경 위쪽 표지를 잘라 둠 (assets/ui/stage_cards, 전엔 1장 수박을 빌림).
+; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 수박을 빌림).
 [ext_resource type="Texture2D" path="res://assets/ui/stage_cards/mukpodo_garden.png" id="card"]
 [ext_resource type="Resource" path="res://data/formations/chochungdo_hopper_swarm.tres" id="f_form"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]

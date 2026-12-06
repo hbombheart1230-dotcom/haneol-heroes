@@ -2,7 +2,7 @@
 
 ; 0.5 4군 6진 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래가 오면 바꾼다. 낙엽 노랑·주황 위 예고 대비는 아직.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 2 (DifficultyCurve tier).
-; 전장 패 그림 (18.1, 2026-12-07): 이 전장 배경 위쪽 표지를 잘라 둠 (assets/ui/stage_cards, 전엔 1장 거북선을 빌림).
+; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
 [ext_resource type="Texture2D" path="res://assets/ui/stage_cards/four_garrisons_1443.png" id="card"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring.tres" id="f_gunner_line"]
