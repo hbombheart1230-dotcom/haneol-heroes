@@ -77,6 +77,6 @@ func _draw_lines(duration: float, alpha_k: float) -> void:
 	for i in range(1, pts.size()):
 		if skill.band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (ConstellationSkill.link와 같게)
 			ctx.fx.add_slash(pts[i - 1], pts[i], (skill.line_width + skill.line_edge_px * 2.0) / 2.4, duration,
-				Color(skill.fx_color, skill.band_alpha * alpha_k))
-		ctx.fx.add_slash(pts[i - 1], pts[i], skill.line_core, duration, Color(skill.fx_color, skill.fx_color.a * alpha_k))
-		ctx.fx.add_ring(pts[i], 18.0, duration, Color(1, 1, 1, alpha_k))
+				Color(skill.fx_color, minf(skill.band_alpha * skill.hold_band_k, 1.0) * alpha_k))
+		ctx.fx.add_slash(pts[i - 1], pts[i], skill.line_core * skill.hold_core_k, duration, Color(skill.fx_color, skill.fx_color.a * alpha_k))
+		ctx.fx.add_ring(pts[i], skill.hold_star_px, duration, Color(1, 1, 1, alpha_k))
