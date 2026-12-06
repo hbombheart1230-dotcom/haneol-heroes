@@ -31,11 +31,12 @@ HaeilSkill:(s,m)=>[rd(Math.round(s.max_damage*((R(s.charge_scaling)||{}).full_bo
 // 무리: 졸병 22마리가 영웅 둘레 350px 원에 고르게 (build/plan/skill4_compare_12-05.md 가정) → 판정 넓이(적 몸 20px 더함) 비례, 상한 22.
 const CROWD=22,CLOUD=350,DENS=CROWD/(Math.PI*CLOUD*CLOUD),body=20;
 const fromArea=(ar,txt)=>[Math.min(CROWD,DENS*ar),txt];
-const SHAPE={JeongeumSkill:()=>[1.75,"가운데 1 + 띠 3마리×(2/8틱) — 비교 노트 추정"],CritterSkill:()=>[1,"벌레 수가 상한 (여럿이면 갈라 물어 합은 같음)"],
+const SHAPE={JeongeumSkill:(s,k)=>{const R=s.radius*k,r=(s.glyph_hit_radius||30)*k+body,g=[...(s.glyphs||"ㄱㄴㄷㅁㅅㅇ")].length,band=Math.min(CROWD,DENS*Math.PI*((R+r)**2-Math.max(0,R-r)**2)),cov=Math.min(1,g*r/(Math.PI*R));return [Math.min(CROWD,1+band*cov),`가운데 1 + 고리 띠 ${n(band,1)}마리 × 글자가 덮는 몫 ${n(cov,2)} (글자 ${g}개, 판정 반경 ${n(r,0)}px, 고리 ${n(R,0)}px) [추정: 띠 안 적이 머문다고 봄]`]},
+CritterSkill:(s,k)=>{const b=s.bite_radius>0?s.bite_radius*k+body:0,per=b?Math.max(1,DENS*Math.PI*b*b):1;return [per,b?`범위 물기 반경 ${n(b,0)}px → 한 번에 ${n(per,1)}마리 (우두머리급 빠짐), 무는 거리 ${n((s.touch_radius||0)*k,0)}px${s.trail_slow_radius?`, 지나간 자리 느림 ×${s.trail_slow} ${s.trail_slow_time}초 (반경 ${n(s.trail_slow_radius*k,0)}px)`:""}`:"벌레 수가 상한 (여럿이면 갈라 물어 합은 같음)"]},
 LightningSkill:(s,k)=>{const b=s.max_bolts+((R(s.charge_scaling)||{}).full_count_bonus||0),r=s.splash_radius*k+body,per=Math.max(1,DENS*Math.PI*r*r),lm=s.last_radius_mult>1?s.last_radius_mult:1,rl=s.splash_radius*lm*k+body,pl=Math.max(1,DENS*Math.PI*rl*rl);return [Math.min(CROWD,(b-1)*per+pl),`벼락 ${b}개 (다 모음) × 벼락마다 ${n(per,1)}마리 (반경 ${n(r,0)}px)${lm>1?`, 끝 큰 벼락 ×${lm} 반경 ${n(rl,0)}px ${n(pl,1)}마리`:""}`]},
 CounterSlashSkill:(s,k)=>{const r=s.radius*k+body;if(!(s.cone_deg>0))return fromArea(Math.PI*r*r,`원 반경 ${n(r,0)}px`);const deg=Math.min(360,s.cone_deg+2*8.6);return fromArea(Math.PI*r*r*deg/360,`앞 부채 ${s.cone_deg}°(+여유 0.15rad씩) 반경 ${n(r,0)}px, ${s.cuts}번 벰 (피해 합 그대로 나눔)`)},
 ConstellationSkill:(s,k)=>{const r=s.splash_radius*s.core_radius_mult*k+body,nc=Math.min(CROWD,DENS*Math.PI*r*r)/2;return [(s.damage*s.core_damage_mult*nc+s.damage*s.max_stars)/s.damage,`별 ${s.max_stars}개 + 큰 별(반경 ${n(r,0)}px, ×${s.core_damage_mult}) ${n(nc,1)}마리 [추정: 겨눈 적 자리라 무리의 절반] — 별 하나 피해로 환산`]},
-ThunderTrailSkill:(s,k)=>{const r=s.gather_radius||0;return r?fromArea(Math.PI*r*r,`길 둘레 ${r}px 안 적을 끌어와 침 [추정: 중장·정예는 덜 끌림]`):strip(s,k)},
+ThunderTrailSkill:(s,k)=>{const r=(s.gather_radius||0)*k;return r?fromArea(Math.PI*r*r,`길 둘레 ${n(r,0)}px 안 적을 끌어와 침 [추정: 중장·정예는 덜 끌림]`):strip(s,k)},
 HaeilSkill:(s,k)=>{const L=Math.min(CLOUD,s.speed*s.lifetime),W=(s.wave_art_size||[0,56])[1]*((s.hit_body||[])[3]??1)*s.max_scale*k+2*body;return fromArea(L*W,`물결 ${n(L,0)}×${n(W,0)}px`)}};
 const RADII=["radius","outer_radius","max_radius"];
 function crowdOf(s,k){const sp=SHAPE[s._class];if(sp)return sp(s,k);const rk=RADII.find(x=>s[x]>0);
@@ -43,7 +44,7 @@ if(rk){const r=s[rk]*k+body;return fromArea(Math.PI*r*r,`원 반경 ${n(r,0)}px`
 return s.width>0?strip(s,k):[1,"한 마리"]}
 // 띠: 무리 원(반경 CLOUD) 안에 든 길이만 셈.
 function strip(s,k){const L=Math.min(CLOUD,(s.length||s.min_length||200)*k),W=s.width*k+2*body;return fromArea(L*W,`띠 ${n(L,0)}×${n(W,0)}px (무리 원 안 길이)`)}
-const AREA=["radius","outer_radius","max_radius","width","length","line_width","splash_radius","search_radius","reach","critter_size","fall_size","star_burst_radius","end_burst_radius"];
+const AREA=["radius","outer_radius","max_radius","width","length","line_width","splash_radius","search_radius","glyph_hit_radius","bite_radius","gather_radius","reach","critter_size","fall_size","star_burst_radius","end_burst_radius"];
 // 쓰는 간격: 1번이 4타(tap_combo)면 연타 한 바퀴 — 쿨 없는 마무리(combo_finisher_free)는 한 바퀴마다, 아니면 max(쿨×비율, 한 바퀴).
 function every(h,slot,s,free){const k=R(h.kit)||{},a=R(h.attack)||{};
 if(slot!=="tap"||!k.tap_combo)return [s.cooldown||0,s.cooldown?"쿨":"쿨 없음"];

@@ -167,7 +167,7 @@ func _obj(r: Resource, cls: String, depth: int) -> Dictionary:
 		if not (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) or not (usage & PROPERTY_USAGE_STORAGE):
 			continue
 		var n: String = prop.name
-		if _skip_re.search(n) != null:
+		if _skip_re.search(n) != null and not n.ends_with("_radius") and not n.begins_with("trail_slow"):  # 판정 반경은 이름에 glyph·trail이 있어도 남김 (단계 크기 hit_props, 12-06)
 			continue
 		var v: Variant = r.get(n)
 		if prop.hint == PROPERTY_HINT_ENUM and typeof(v) == TYPE_INT:
