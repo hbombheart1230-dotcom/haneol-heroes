@@ -18,6 +18,8 @@ var _last_hurt := -10.0
 var _p: Player
 ## 줄마다 (까닭, 등급, 줄, 시각) — 장면 녹화(BlindRec).
 var on_line: Callable
+## 지금 경지 (자동 조작이 틱마다 넣는다).
+var level := 1
 
 
 func tick(list: Array, p: Player, now: float) -> void:
@@ -36,7 +38,7 @@ func tick(list: Array, p: Player, now: float) -> void:
 		if r.is_empty() or float(r["t0"]) < now - float(r["total"]) - 0.1 or r.get("a_ref") != a.data:
 			r = {"t0": now, "total": a._windup_total if a._windup_total > 0.0 else a.data.windup, "vis": false, "vis0": vis,
 				"floor": false, "sfx": a.data.windup_sfx != &"", "hid": false, "notice": "none", "kind": EnemyAttackData.Kind.find_key(a.data.kind),
-				"a_ref": a.data}
+				"a_ref": a.data, "ctr": _ctr(e, a)}
 			rec[e] = r
 		r["vis"] = bool(r["vis"]) or vis
 		if vis:
@@ -61,6 +63,40 @@ func _hidden(e: Enemy, p: Player, list: Array) -> bool:
 	return false
 
 
+## 성장 맞서기 버릇 표시 (GrowthCounters가 probe_ctr를 남김) + 앞질러 겨눔·늦게 치기.
+func _ctr(e: Enemy, a: EnemyAttack) -> String:
+	var t: PackedStringArray = []
+	if e.has_meta(&"probe_ctr"):
+		t.append(str(e.get_meta(&"probe_ctr")))
+		e.remove_meta(&"probe_ctr")
+	if a.shot_lead_k > 0.0 or a.lead_k > 0.0:
+		t.append("lead")
+	if a.late_hold > 0.0:
+		t.append("late")
+	return "+".join(t) if not t.is_empty() else "-"
+
+
+## 영웅 상태 (맞은 순간): 걷기 막힘(기술)·묶임·느려짐(배율·남은 초)·기 모으기·내닫기 끝·내닫기 없음·끌림.
+func _state(p: Player) -> String:
+	var t: PackedStringArray = []
+	if p.walk_locked:
+		t.append("walklock")
+	if p.cc_guard.rooted():
+		t.append("rooted")
+	if p.cc_guard.pulling():
+		t.append("pulled")
+	if p._swing_left > 0.0 and p._swing_mult < 0.95:
+		t.append("slow%.1f/%.2fs" % [p._swing_mult, p._swing_left])
+	var c := p.get_node_or_null("SkillCaster") as SkillCaster
+	if c and c.is_charging():
+		t.append("charging")
+	if p.dashed_within(0.3) and not p.is_dashing():
+		t.append("dash_end")
+	if p.dash and p.dash.charges <= 0:
+		t.append("no_dash")
+	return "+".join(t) if not t.is_empty() else "-"
+
+
 func hurt(amount: int, now: float, wave: String) -> void:
 	if _p == null or not is_instance_valid(_p) or _p.hit_log == null:
 		return
@@ -78,9 +114,7 @@ func hurt(amount: int, now: float, wave: String) -> void:
 	var pp := _p.global_position
 	var to_src := (src.global_position - pp) if src and is_instance_valid(src) else Vector2.ZERO
 	var behind := to_src.length() > 1.0 and _p.facing.length() > 0.1 and _p.facing.normalized().dot(to_src.normalized()) < -0.5
-	var state := "dash_end" if _p.dashed_within(0.3) else ("no_dash" if _p.dash and _p.dash.charges <= 0 else "-")
-	if _p.cc_guard.pulling():
-		state = "pulled"
+	var state := _state(_p)
 	var reason := "seen"
 	if cause == "contact":
 		reason = "contact"
@@ -102,7 +136,7 @@ func hurt(amount: int, now: float, wave: String) -> void:
 	var line := ("%.1f %s %d %s %s %s %s %s vis%d/%d floor%d sfx%d wind%.2f notice:%s hid%d behind%d %s multi%d d%d" % [
 		now, wave, amount, cause, id, rank, String(r.get("kind", "-")), reason, int(r.get("vis0", false)), int(r.get("vis", false)),
 		int(r.get("floor", false)), int(r.get("sfx", false)), wnd, String(r.get("notice", "-")), int(r.get("hid", false)), int(behind),
-		state, int(multi), roundi(to_src.length())])
+		state, int(multi), roundi(to_src.length())] + " lv%d ctr:%s" % [level, String(r.get("ctr", "-"))])
 	lines.append(line)
 	if on_line.is_valid():
 		on_line.call(reason, rank, line, now)

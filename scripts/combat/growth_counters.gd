@@ -19,6 +19,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			var c := p.get_node_or_null("SkillCaster") as SkillCaster
 			if c and c.is_charging():
 				e.attack.hurry(t.punish_wait)
+				e.set_meta(&"probe_ctr", "punish")  # 시험 계측 (probe/blind-hits)
 		EnemyTraitData.Kind.DASH_END:  # 긴 내닫기가 내려앉은 자리에 바로 내려치기 (예측하지 않음: 내닫기는 겨눔 보정·첫 적에서 멈춤으로 휜다)
 			var c2 := p.get_node_or_null("SkillCaster") as SkillCaster
 			if c2 != null and p.is_dashing() and c2.dash_auto.walk.long_dash:
@@ -34,6 +35,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			if e.attack.is_shoot() and not shot_gates_open(e):  # 끝 자리 겨누기도 대형 박자·시작 조건·우두머리 큰 한 방·동시 예고 상한은 지킨다 (검토 12-03)
 				return
 			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range, t.dash_end_shoot) and e.attack.begin_windup(e.global_position, p):
+				e.set_meta(&"probe_ctr", "dash_end")  # 시험 계측 (probe/blind-hits)
 				EnemyActions.on_windup(e)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
 		EnemyTraitData.Kind.GUARD_BREAK:
 			var g := p.get_node_or_null("Guard") as PlayerGuard
