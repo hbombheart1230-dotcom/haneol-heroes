@@ -86,8 +86,8 @@ static func _draw_status(canvas: CanvasItem, controller: TouchController, sc: Sk
 			continue
 		var c := Vector2(size.x - STATUS_RIGHT - (slots.size() - 1 - i) * STATUS_GAP, size.y - STATUS_BOTTOM)
 		_draw_face(canvas, def, def.color, c, r, sc.is_ready(slot), sc.cooldown_ratio(slot))
-		canvas.draw_string(font, c + Vector2(-40, -r - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, def.display_name, 16, 82.0), Color(1, 1, 1, 0.85))
-		canvas.draw_string(font, c + Vector2(-40, r + 18), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, hints[i], 14, 82.0), Color(1, 1, 1, 0.6))
+		canvas.draw_string(font, c + Vector2(-40, -r - 8), Loc.t(def.display_name), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, def.display_name, 16, 74.0), Color(1, 1, 1, 0.85))
+		canvas.draw_string(font, c + Vector2(-40, r + 18), Loc.t(hints[i]), HORIZONTAL_ALIGNMENT_CENTER, 80, UiStyle.fit_px(font, hints[i], 14, 74.0), Color(1, 1, 1, 0.6))
 
 
 ## 기술 얼굴: 아이콘이 있으면 아이콘(쿨타임은 위에서부터 어둡게 덮음), 없으면 색 원 + 부채꼴.
