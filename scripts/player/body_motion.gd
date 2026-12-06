@@ -18,6 +18,14 @@ static func view_of(p: Player) -> PlayerView:
 static func on_cast(view: PlayerView, def: SkillDef) -> void:
 	var m := def.body_motion if def else null
 	var p := view.player if view else null
+	if m and m.kind == BodyMotionData.Kind.LEAP and p and p.is_inside_tree():
+		_play(view, m, 0, 0.12, def.hero_over_fx)
+		move(view, Vector2(0, -m.leap_px))
+		_at(p, 0.08, func() -> void:
+			if is_instance_valid(view):
+				move(view, Vector2.ZERO)
+				_play(view, m, 1, 0.3, def.hero_over_fx))
+		return
 	if m == null or m.kind != BodyMotionData.Kind.SPIN or p == null or not p.is_inside_tree():
 		return
 	_play(view, m, 0, m.spin_sec, def.hero_over_fx)

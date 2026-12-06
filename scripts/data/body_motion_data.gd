@@ -8,8 +8,10 @@ extends Resource
 enum Kind {
 	SPIN,  ## 몸 돌려 베기: anims[0] 동작 + spin_sec초 동안 바라보는 쪽부터 한 바퀴 (휘감는 그림과 같은 쪽으로).
 	BLINK,  ## 순간이동 세 벰: 벰마다 그 쪽으로 blink_px 앞에 번쩍(지나간 길 붓 자국) + anims[k] 동작, 끝나면 제자리.
+	LEAP,  ## (조사용) 뛰어올라 내리찍기: anims[0] 뜀 0.12초 동안 몸 그림 leap_px 위로, 내려오며 anims[1].
 }
 
+@export var leap_px: float = 48.0
 @export var kind: Kind = Kind.SPIN
 ## 몸 동작 이름 (SPIN은 [0]만, BLINK는 벰 k마다 anims[k % 크기]).
 @export var anims: Array[StringName] = [&"attack3"]
