@@ -144,10 +144,15 @@ func test_settings_button_toggles_only_in_test_build() -> void:
 	add_child(s)
 	s.size = Vector2(720, 1280)
 	s.tests.size = s.size
+	for w: float in [600.0, 720.0]:  # 좁은 화면(폭 644 밑)에서도 '만든 이들'과 안 겹친다
+		s.size = Vector2(w, 1280)
+		var t := s.test_rect()
+		assert_bool(s.panel_rect().encloses(t)).is_true()
+		for o: Rect2 in [s.credits_rect(), s.close_rect(), s.exit_rect(), s.share_rect()]:
+			assert_bool(t.intersects(o)).override_failure_message(str(w)).is_false()
+		assert_bool(s.share_rect().intersects(s.credits_rect())).override_failure_message(str(w)).is_false()
+	s.size = Vector2(720, 1280)
 	var r := s.test_rect()
-	assert_bool(s.panel_rect().encloses(r)).is_true()
-	for o: Rect2 in [s.credits_rect(), s.close_rect(), s.exit_rect(), s.share_rect()]:
-		assert_bool(r.intersects(o)).is_false()
 	s.open()
 	s.handle_touch(0, r.get_center(), true)
 	s.handle_touch(0, r.get_center(), false)

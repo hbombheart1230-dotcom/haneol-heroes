@@ -242,3 +242,18 @@ func test_stuck_dash_ends_after_grace() -> void:
 	for i in int(c.data.stuck_grace / DT) + 3:  # 벽에 막힌 셈: 움직이지 않게 tick만
 		c.tick(DT)
 	assert_int(c.state).is_equal(BossChaseDash.State.IDLE)
+
+
+## 맞은 기록: 내닫기 몸통 피해는 enemy.gd의 HitLog.cur 창 밖에서 나므로 우두머리를 직접 넣는다 (곁에 닿던 졸병이 아니라).
+func test_contact_hit_is_logged_to_the_boss() -> void:
+	var r := _rig(COMMANDER, 0.0)
+	var e: Enemy = r[0]
+	var c: BossChaseDash = r[1]
+	var p: Player = r[2]
+	var grunt: Enemy = auto_free(ENEMY_SCENE.instantiate())
+	p.contact_src = grunt
+	c.data = c.data.duplicate()
+	c.data.contact_damage = 5
+	c._contact()
+	assert_object(p.hit_log.src).is_same(e)
+	assert_object(HitLog.cur).is_null()

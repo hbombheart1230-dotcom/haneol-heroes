@@ -336,6 +336,7 @@ func _physics_process(delta: float) -> void:
 	velocity = compute_velocity(delta)
 	if dash_frame:
 		PlayerDash.frame(self, delta, struck_before)
+		contact_src = null  # _touching_damage를 건너뛰므로 내닫기 전 적이 남지 않게 (맞은 기록)
 	apply_contact_damage(delta, 0 if dash_frame else _touching_damage())  # 대시 프레임은 끝 프레임까지 무적
 	move_and_slide()
 	if walk_area.size() >= 3:  # 무대의 걸을 수 있는 곳이 사각 경계를 대신한다 (배 밖·지붕 위로 나가지 않게, 경계를 따라 미끄러짐)

@@ -14,6 +14,8 @@ const ROWS: Array[StringName] = [&"sfx", &"music", &"vocals", &"haptics", &"stor
 const LABELS := {&"sfx": "효과음", &"music": "음악", &"vocals": "노랫소리", &"haptics": "타격 진동", &"story": "이야기",
 	&"skill_button": "기술 단추", &"enemy_hp": "적 체력", &"combo_text": "연타 글씨", &"stats": "개발 수치", &"haptic_pattern": "진동 무늬 (시험)", &"tutorial": "조작 안내", &"tips": "처음 만나면 알림"}
 const ROW_STEP := 76.0  # 줄 12개가 720×1280 안에 (84면 넘침)
+const SIDE_W := 126.0  # "만든 이들" 양옆 작은 단추 (기록 보내기·시험) 폭
+const CREDITS_MIN_W := 180.0  # "만든 이들" 글자가 들어가는 가장 좁은 폭
 ## 켬/끔 대신 여러 값을 도는 줄과 그 글자 (진동 무늬: 지금 그대로 · 가 · 나).
 const CYCLES := {&"haptic_pattern": ["지금", "가", "나"]}
 ## 진동 무늬를 바꾸면 바로 느껴 보는 상황 (HapticBook id).
@@ -131,19 +133,20 @@ func close_rect() -> Rect2:
 ## 맨 아래 "만든 이들" 단추 (출처·저작권 고지 화면).
 func credits_rect() -> Rect2:
 	var p := panel_rect()
-	return Rect2(p.get_center().x - 160.0, p.end.y - 56.0, 320.0, 46.0)
+	var w := clampf(p.size.x - 2.0 * (SIDE_W + 20.0), CREDITS_MIN_W, 320.0)  # 좁은 화면: 양옆 작은 단추와 안 겹치게 줄임
+	return Rect2(p.get_center().x - w * 0.5, p.end.y - 56.0, w, 46.0)
 
 
 ## "만든 이들" 오른쪽 작은 "기록 보내기" (디버그 빌드만, FrameLogShare).
 func share_rect() -> Rect2:
 	var p := panel_rect()
-	return Rect2(p.end.x - 138.0, p.end.y - 56.0, 126.0, 46.0)
+	return Rect2(p.end.x - 12.0 - SIDE_W, p.end.y - 56.0, SIDE_W, 46.0)
 
 
 ## "만든 이들" 왼쪽 작은 "시험" 단추 (시험판만): 맞은 까닭 표시·손맛 비교 스위치 화면 (TestSettingsScreen — 줄 12개가 꽉 차 따로).
 func test_rect() -> Rect2:
 	var p := panel_rect()
-	return Rect2(p.position.x + 12.0, p.end.y - 56.0, 126.0, 46.0)
+	return Rect2(p.position.x + 12.0, p.end.y - 56.0, SIDE_W, 46.0)
 
 
 func exit_rect() -> Rect2:

@@ -176,7 +176,10 @@ func _contact() -> void:
 		return
 	var p := _player()
 	if p and p.global_position.distance_to(boss.global_position) <= boss.body_radius * boss.size_mult + p.body_radius:
+		var prev := HitLog.cur  # 맞은 기록: enemy.gd의 cur 창 밖에서 불리므로 우두머리를 직접 넣는다
+		HitLog.cur = boss
 		_hit_done = p.apply_contact_damage(0.0, data.contact_damage, &"attack")
+		HitLog.cur = prev
 
 
 func _dist() -> float:
