@@ -82,5 +82,6 @@ func test_each_stage_run_uses_its_own_army() -> void:
 		assert_str(String(main.spawner.elite_data.id)).is_equal(String(st.elite.id))
 		get_tree().paused = false
 		main.free()
+	GameTime.reset_all()  # 띄웠던 main의 멈춤·느린 시간을 뒤 스위트에 남기지 않게 (test_ice_slide 순서 의존, 18.1)
 	GameSettings.stage_id = &"manchuria_395"
 	GameSettings.save_settings()

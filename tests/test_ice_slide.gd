@@ -11,6 +11,7 @@ var player: Player
 
 
 func before_test() -> void:
+	GameTime.reset_all()  # 앞 스위트가 main을 띄웠다 지우면 느린 시간(Engine.time_scale < 1)이 남아 걸음이 짧아진다 (18.1 순서 의존)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
