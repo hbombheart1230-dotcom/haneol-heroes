@@ -36,21 +36,16 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 			var to_g := g - e.global_position
 			dir = to_g.normalized() if to_g.length() > 24.0 else Vector2.ZERO
 	var push := Vector2.ZERO
-	var me := e.global_position  # 적마다 둘레 적 모두를 돈다 (무리²): 내 자리·반경은 한 번만 읽고, 먼 적은 제곱 거리로 먼저 거른다
-	var r := e.separation_radius
-	var gate := r * r * 1.0001  # 거름은 넉넉히 — 아래 원래 판정(d < r)이 그대로 정한다 (값 그대로, 끊김 12-07)
 	for n in neighbors:
 		if not is_instance_valid(n):  # 같이 쓰는 목록: 지워진 적은 형 바꾸기 전에 건너뜀
 			continue
 		var other := n as Node2D
 		if other == null or other == e:
 			continue
-		var off := me - other.global_position
-		if off.length_squared() >= gate:
-			continue
+		var off := e.global_position - other.global_position
 		var d := off.length()
-		if d > 0.001 and d < r:
-			push += off / d * (1.0 - d / r)
+		if d > 0.001 and d < e.separation_radius:
+			push += off / d * (1.0 - d / e.separation_radius)
 	return (dir + push * e.separation_strength).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k
 
 
