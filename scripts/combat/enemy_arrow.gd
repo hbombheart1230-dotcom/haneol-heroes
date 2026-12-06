@@ -60,7 +60,7 @@ func step(delta: float) -> bool:
 				target.register_evade(false, true)  # 원거리 회피: 반격 시간·둘레 휘청 없음 (사용자 2026-12-05 '다')
 				ArrowDeflect.spawn(self)  # 대신 그 탄이 붓 획으로 쏜 적에게 되날아간다
 				return true
-		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage, &"arrow"):
+		elif VolleyBeat.can_hit(volley_key) and _probe_src() and target.apply_hit(damage, &"arrow"):
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true
@@ -90,3 +90,8 @@ func _draw() -> void:
 		draw_texture_rect(look.texture(), look.texture_rect(), false)
 		return
 	draw_texture_rect(InkPaint.ARROW, Rect2(-96.0, -15.0, 120.0, 30.0), false)
+
+
+func _probe_src() -> bool:  # 시험 계측 (probe/blind-hits)
+	HitLog.cur = shooter if is_instance_valid(shooter) else null  # 쏜 적이 이미 죽었으면 없음
+	return true
