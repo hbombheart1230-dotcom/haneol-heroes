@@ -21,6 +21,7 @@ func _run() -> void:
 	Engine.max_fps = 60
 	seed(7)
 	var main: Node = await ShotStage.open(self, stage, hero)
+	(main.get_node("EnemySpawner") as EnemySpawner).active = true  # ShotStage는 끄고 연다: 실제 판처럼 물결을 돌린다
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
 	var sum_d := 0.0
