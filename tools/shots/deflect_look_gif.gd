@@ -1,9 +1,9 @@
 extends SceneTree
 ## 튕겨내기가 보이나 (조사 12-07, 합치지 않음): 실제 main을 폰 세로 화면 그대로 (보이는 세계 330×587) 330 너비로 찍는다.
 ## 영웅 둘레에 졸병 무리(멈춰 세움), 위쪽 dist px에 쏘는 적 하나. 탄이 가까이 오면 쏜 적 쪽으로 내닫아 몸으로 뚫는다.
-## 내닫기 0.25초 전부터 after초까지 f_000.png + times.txt (frames_to_gif). 내닫은 뒤 그리기 호출 평균·최대를 "DEFLECT draws"로,
+## 내닫기 0.25초 전부터 after초까지 (게임 시각, 시간 배율 낮게 = 촘촘히) f_000.png + times.txt (frames_to_gif). 내닫은 뒤 그리기 호출 평균·최대를 "DEFLECT draws"로,
 ## 쏜 적이 화면 밖인지 "LOOK" 줄로. HH_DEFLECT_OPT = A·B·C를 붙여 쓴 것 (예: AC) — 방안 견본 수치를 데이터에 덮는다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/deflect_look_gif.gd -- <출력 폴더> <영웅 id> <쏘는 적 거리 px> [after=0.9] [시간 배율=1.0]
+## godot --path . --resolution 720x1280 -s res://tools/shots/deflect_look_gif.gd -- <출력 폴더> <영웅 id> <쏘는 적 거리 px> [after=0.9] [시간 배율=0.25]
 
 const OUT_W := 330
 const SETTLE := 300
@@ -23,7 +23,7 @@ func _run() -> void:
 	var hero := a[1]
 	var gap := float(a[2])
 	var after := float(a[3]) if a.size() > 3 else 0.9
-	var scale := float(a[4]) if a.size() > 4 else 1.0
+	var scale := float(a[4]) if a.size() > 4 else 0.25
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.title_seen = true
@@ -74,10 +74,13 @@ func _run() -> void:
 	var times := PackedInt32Array()
 	var draws: Array[float] = []
 	var dashed := false
-	var left := -1
+	var dash_ms := -1
 	var off := ArrowDeflect.offscreen(e, e.global_position)
-	Engine.time_scale = scale
-	for f in 2400:
+	var tk := [0]  # 게임 시각 = 물리 틱 수 (GameTime.now_ms는 실제 시각이라 느린 시간 배율에선 안 맞음)
+	physics_frame.connect(func() -> void: tk[0] += 1)
+	var gms := func() -> int: return int(tk[0]) * 1000 / Engine.physics_ticks_per_second
+	GameTime.set_base(scale)  # 멈춤(GameTime.stop)이 풀려도 이 배율로 돌아오게
+	for f in 20000:
 		await physics_frame
 		if is_instance_valid(e):
 			e.global_position = player.global_position + Vector2(0, -gap)
@@ -87,28 +90,25 @@ func _run() -> void:
 				if is_instance_valid(ar) and (ar as Node2D).global_position.distance_to(player.global_position) < 90.0:
 					player.request_dash(Vector2.UP)  # 쏜 적 쪽으로: 탄을 몸으로 뚫고 지나감
 					dashed = true
-					left = roundi(after * 60.0)
+					dash_ms = int(gms.call())
 					off = ArrowDeflect.offscreen(e, e.global_position)
 					break
-		if f % 2 == 0 or left >= 0:
-			await process_frame
-			var img := root.get_texture().get_image()
-			img.resize(OUT_W, roundi(OUT_W * float(img.get_height()) / img.get_width()), Image.INTERPOLATE_LANCZOS)
-			if left >= 0:
-				shots.append(img)
-				times.append(GameTime.now_ms())
-				draws.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-			else:
-				ring.append(img)
-				ring_t.append(GameTime.now_ms())
-				if ring.size() > 8:
-					ring.pop_front()
-					ring_t.pop_front()
-		if left >= 0:
-			left -= 1
-			if left < 0:
+		await process_frame  # 그리기 프레임마다 한 장 (시간 배율을 낮춰 촘촘히)
+		var img := root.get_texture().get_image()
+		img.resize(OUT_W, roundi(OUT_W * float(img.get_height()) / img.get_width()), Image.INTERPOLATE_LANCZOS)
+		if dashed:
+			shots.append(img)
+			times.append(int(gms.call()))
+			draws.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+			if int(gms.call()) - dash_ms > roundi(after * 1000.0):
 				break
-	Engine.time_scale = 1.0
+		else:
+			ring.append(img)
+			ring_t.append(int(gms.call()))
+			while ring_t.size() > 1 and ring_t[ring_t.size() - 1] - ring_t[0] > 250:
+				ring.pop_front()
+				ring_t.pop_front()
+	GameTime.set_base(1.0)
 	var all_i: Array[Image] = []
 	all_i.append_array(ring)
 	all_i.append_array(shots)
