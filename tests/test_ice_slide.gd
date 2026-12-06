@@ -11,6 +11,7 @@ var player: Player
 
 
 func before_test() -> void:
+	AttackTokens.clear()  # 앞 스위트(test_stage_data의 main)가 쥔 채 지워진 공격권이 남으면, 이 적은 공격권 없이 둘레 고리로 느려져 미끄럼이 짧게 재진다 (18.1 순서 의존)
 	player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"

@@ -82,5 +82,6 @@ func test_each_stage_run_uses_its_own_army() -> void:
 		assert_str(String(main.spawner.elite_data.id)).is_equal(String(st.elite.id))
 		get_tree().paused = false
 		main.free()
+	AttackTokens.clear()  # 띄웠다 지운 main의 적들이 쥔 공격권을 뒤 스위트에 남기지 않게 (test_ice_slide 순서 의존, 18.1)
 	GameSettings.stage_id = &"manchuria_395"
 	GameSettings.save_settings()
