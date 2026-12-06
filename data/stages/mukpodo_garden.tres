@@ -2,9 +2,12 @@
 
 ; 0.5 묵포도도 뼈대 (2026-12-01, 임시): 적·무늬·풀 숨기 장치·눈에 띄는 모습은 초충도 것을 빌림 — 새 모델·노래가 오면 바꾼다. 완전 흑백이라 먹빛 적이 넝쿨 그림자에 묻히는지 확인할 것.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 2 (DifficultyCurve tier). 가로 이음: 구역 1→2→3 왼쪽→오른쪽.
-[ext_resource type="Resource" path="res://data/formations/chochungdo_hopper_swarm.tres" id="f_form"]
+; 졸병 (2026-12-07 3장 차별화 ①): 초충도 색 벌레 대신 먹색 들쥐·쇠똥벌레·방아깨비 (대형 mk_hopper_swarm) — 수치·움직임 그대로.
+[ext_resource type="Resource" path="res://data/enemies/mk_beetle.tres" id="e_new_mk_beetle"]
+[ext_resource type="Resource" path="res://data/enemies/mk_mouse.tres" id="e_new_mk_mouse"]
+[ext_resource type="Resource" path="res://data/formations/mk_hopper_swarm.tres" id="f_form"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
-[ext_resource type="Resource" path="res://data/formations/chochungdo_hopper_swarm_w1.tres" id="f_w1"]
+[ext_resource type="Resource" path="res://data/formations/mk_hopper_swarm_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
 [ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_1.tres" id="hz_1"]
@@ -29,9 +32,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_moth_eggplant.png" id="p_s_moth_eggplant"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_dragonfly.png" id="p_s_dragonfly"]
 [ext_resource type="Resource" path="res://data/enemies/cc_mantis_captain.tres" id="e_cc_mantis_captain"]
-[ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="e_cc_mouse"]
-[ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="e_cc_grasshopper"]
-[ext_resource type="Resource" path="res://data/enemies/cc_beetle.tres" id="e_cc_beetle"]
+[ext_resource type="Resource" path="res://data/enemies/mk_hopper.tres" id="e_cc_grasshopper"]
 [ext_resource type="Resource" path="res://data/enemies/cc_mantis.tres" id="e_cc_mantis"]
 [ext_resource type="Resource" path="res://data/enemies/cc_hopper_captain.tres" id="e_hopper_captain"]
 [ext_resource type="Resource" path="res://data/enemies/cc_beetle_drummer.tres" id="e_beetle_drummer"]
@@ -56,7 +57,7 @@
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse")])
 first_count = 8
 max_alive = 8
 elite_last = false
@@ -65,7 +66,7 @@ formation_after = PackedInt32Array(999)
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse")])
 first_count = 10
 max_alive = 10
 elite_last = false
@@ -74,7 +75,7 @@ formation_after = PackedInt32Array(8, 26)
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse")])
 first_count = 6
 max_alive = 8
 elite_last = true
@@ -83,7 +84,7 @@ elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_mk_beast"), ExtResou
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mantis_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_cc_mantis_captain")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -95,7 +96,7 @@ smarts_formation_after = PackedInt32Array(20)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_beetle"), ExtResource("e_cc_beetle"), ExtResource("e_cc_beetle")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_beetle")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -105,7 +106,7 @@ smarts_formation_after = PackedInt32Array(14)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_mouse"), ExtResource("e_cc_beetle"), ExtResource("e_cc_beetle"), ExtResource("e_cc_mantis_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_mouse"), ExtResource("e_new_mk_beetle"), ExtResource("e_new_mk_beetle"), ExtResource("e_cc_mantis_captain")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -188,7 +189,7 @@ music = ExtResource("2_music")
 hero_hint = "사임당"
 breakable = ExtResource("b_chochungdo")
 song = ExtResource("song")
-spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_cc_mouse"), ExtResource("e_cc_grasshopper"), ExtResource("e_cc_beetle")])
+spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_new_mk_mouse"), ExtResource("e_cc_grasshopper"), ExtResource("e_new_mk_beetle")])
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_mk_beast")

@@ -43,16 +43,16 @@
   ],
   "recolor": {
     "stops": [
-      "#0b0b0b",
-      "#3c3c3c",
-      "#8a8a8a",
-      "#e4e0d6"
+      "#060606",
+      "#262626",
+      "#555555",
+      "#a8a6a0"
     ],
     "mix": 1.0,
-    "gain": 1.25,
-    "contrast": 1.15,
-    "roughness": 0.65,
-    "specular": 0.25
+    "gain": 1.0,
+    "contrast": 1.25,
+    "roughness": 0.7,
+    "specular": 0.2
   },
   "_note": "묵포도 들쥐: 초충도 들쥐를 먹색으로 (2026-12-07 3장 차별화 ① 가, 같은 뼈대·동작, recolor.gdshader)"
 }
