@@ -24,7 +24,7 @@ details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.chip{display:inlin
 <div class="bar" id="vers"></div>
 <div class="bar" id="tabs"></div>
 <div class="bar"><input type="search" id="q" placeholder="찾기 (이름·값)"><span id="heroes"></span>
-<label class="meta"><input type="checkbox" id="ch1"> 이 판의 1장 전장도</label></div></header>
+<label class="meta"><input type="checkbox" id="ch1" checked> 이 판의 1장 전장도</label></div></header>
 <main id="main"></main>
 <script src="calc.js"></script>
 <script>
@@ -90,7 +90,7 @@ function stageTab(){const show=document.getElementById("ch1").checked||ver==="ch
 const sts=V.roots.stages.map(p=>Object.assign({_p:p},V.res[p])).filter(s=>s._class==="StageTheme").filter(s=>show||!CH1.includes(s.id));
 const rows=sts.map(s=>{const ws=R(s.waves)||{},zs=RL(s.zones),hz=[...RL(s.hazards),...zs.flatMap(z=>RL(z.hazards))],ow=owner(s.id),boss=R(s.boss),mids=new Set();
 RL(ws.waves).forEach(w=>RL(w.elite_group).forEach(e=>mids.add(nm(e))));if(R(s.elite))mids.add(nm(R(s.elite)));return Object.assign(s,{_ws:ws,_zs:zs,_hz:hz,_ow:ow,_boss:boss,_mids:[...mids],_hero:ow&&ow.h.id})});
-let o=`<h2>전장</h2><p class="note">${ver==="ch1"?"":"1장 전장은 1장 판(test/16.1)에서 보는 것이 정본. "}지도 칸 = 주인 영웅 길(campaign)의 몇 번째. 우두머리 체력 = 데이터 값 × 지도 칸 체력 배율 (영웅별 우두머리 체력 배율은 영웅 탭).</p>`;
+let o=`<h2>전장</h2><p class="note">지도 칸 = 주인 영웅 길(campaign)의 몇 번째. 우두머리 체력 = 데이터 값 × 지도 칸 체력 배율 (영웅별 우두머리 체력 배율은 영웅 탭).</p>`;
 o+=table([["시대",s=>esc(s.year_label)],["전장",s=>`${esc(s.title)}<div class="k">${s.id}</div>`,{t:1}],["영웅·칸",s=>s._ow?`${s._ow.h.display_name} ${s._ow.step}`:"<span class='k'>길에 없음</span>"],["구역",s=>s._zs.length],["물결",s=>RL(s._ws.waves).length],["동시 적",s=>`${s._ws.max_alive}${s._ws.alive_cap_add?` +${s._ws.alive_cap_add}`:""}`],
 ["중간 우두머리",s=>esc(s._mids.join(", ")),{t:1}],["우두머리",s=>esc(nm(s._boss)),{t:1}],["우두머리 체력",s=>{if(!s._boss)return"";const t=s._ow?s._ow.step:0;const m=(C.hp_mult||[1])[Math.min(t,(C.hp_mult||[1]).length-1)];return [`${s._boss.max_hp}${m!==1?` → ${Math.round(s._boss.max_hp*m)}`:""}`,s._boss.max_hp*m]}],
 ["단계",s=>s._boss?(s._boss.phases||[]).length:""],["바닥 위험",s=>{const c={};s._hz.forEach(z=>{const t=hazardText(z);c[t]=(c[t]||0)+1});return Object.entries(c).map(([t,k])=>`<span class="chip">${esc(t)}${k>1?` (구역 ${k}곳)`:""}</span>`).join("")},{t:1}]],rows);
@@ -118,6 +118,6 @@ document.addEventListener("click",e=>{const th=e.target.closest("th");if(!th||!t
 [...tb.rows].sort((a,b)=>{const x=a.cells[i].dataset.v,y=b.cells[i].dataset.v,nx=parseFloat(x),ny=parseFloat(y);return (isNaN(nx)||isNaN(ny)?String(x).localeCompare(y,"ko"):nx-ny)*dir}).forEach(r=>tb.appendChild(r))});
 document.getElementById("q").addEventListener("input",filter);document.getElementById("ch1").addEventListener("change",render);
 // 데이터는 같은 폴더 stats.json (bundle.gd가 함께 씀). 파일로 바로 열면 브라우저가 막으니 게시 주소나 웹 서버로 연다.
-fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(s=>{S=s;ver=S.order.includes("v05")?"v05":S.order[0];render()})
+fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(s=>{S=s;ver=S.order[S.order.length-1];render()})
 .catch(e=>{document.getElementById("main").innerHTML=`<p class="bad">stats.json을 못 읽음 (${esc(e.message)}). 같은 폴더에 stats.json이 있어야 하고, 파일로 바로 열면 막힐 수 있음 — 게시 주소나 <code>python -m http.server</code>로 여세요.</p>`});
 </script></body></html>

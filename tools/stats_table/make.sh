@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 수치 관리표 다시 뽑기 (tools/stats_table/README.md).
-#   bash tools/stats_table/make.sh                      # 기본: 1장 = test/16.1, 2·3장 = feat/v05-all
+#   bash tools/stats_table/make.sh                      # 기본: v17 = test/17, v18 = test/18 (1~3장 합본)
 #   bash tools/stats_table/make.sh "이름=가지" ...       # 판을 직접 고르기 (예: "0.4.7=origin/int/0.4.7")
 # 판마다 .claude/worktrees/stats-src-<이름>에 읽기 전용 checkout을 두고 (없으면 만들고, 있으면 그 가지 끝으로 옮김)
 # Godot 헤드리스로 data/ 리소스를 load해 build/stats_table/parts/<이름>.json → stats.json + index.html.
@@ -11,7 +11,7 @@ COMMON="$(cd "$REPO" && cd "$(git rev-parse --git-common-dir)/.." && pwd)"
 OUT="$REPO/build/stats_table"
 GODOT="${GODOT:-$(ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/GodotEngine*/Godot_v*_console.exe 2>/dev/null | head -1)}"
 [ -x "$GODOT" ] || { echo "Godot를 못 찾음: GODOT=<console exe 경로> 로 알려 주세요" >&2; exit 1; }
-if [ $# -eq 0 ]; then set -- "ch1=origin/test/16.1" "v05=origin/feat/v05-all"; fi
+if [ $# -eq 0 ]; then set -- "v17=origin/test/17" "v18=origin/test/18"; fi
 git -C "$REPO" fetch -q origin || true
 mkdir -p "$OUT/parts"
 for pair in "$@"; do

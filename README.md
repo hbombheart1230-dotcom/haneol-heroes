@@ -131,7 +131,7 @@ python tools/test/shader_gl_check.py --godot <Godot 콘솔 exe> --self-test  # �
 
 ### 수치 관리표 (tools/stats_table)
 
-`bash tools/stats_table/make.sh` 한 줄로 영웅·기술·적·난이도·전장 수치를 데이터에서 다시 뽑는다 (손으로 쓴 표가 아님). 기본 판은 1장 = `origin/test/16.1`, 2·3장 = `origin/feat/v05-all` (`make.sh "이름=가지" ...`로 바꿀 수 있음). 판마다 `.claude/worktrees/stats-src-<이름>`에 읽기 전용 checkout을 두고 Godot 헤드리스로 `data/` 리소스를 실제로 load해 (상속·기본값까지) `build/stats_table/parts/<이름>.json`에 쓴 뒤, `stats.json`(커밋 SHA·날짜 포함)과 그것을 fetch로 읽는 `build/stats_table/index.html`로 묶는다 (둘을 같은 폴더로 함께 게시; 파일로 바로 열면 브라우저가 막으니 `python -m http.server`로). 처음 checkout은 가져오기 때문에 10분쯤, 다음부터는 1~2분. 게임 코드는 부르지 않는다 (`extract.gd`는 속성 목록만 읽고, 그림·소리·색 속성은 뺀다). 기술 피해 어림 식은 공용 `calc.js`의 `SPEC` (기술 종류가 늘면 한 줄 더). 같은 데이터로 영웅 비교 분석 `compare.html`도 함께 나온다 (게시할 땐 `index.html`·`compare.html`·`roster.html`·`calc.js`·`growth.js`·`roster.js`·`stats.json`을 같은 폴더로; `roster.html`은 2·3장 적 배치표).
+`bash tools/stats_table/make.sh` 한 줄로 영웅·기술·적·난이도·전장 수치를 데이터에서 다시 뽑는다 (손으로 쓴 표가 아님). 기본 판은 `v17` = `origin/test/17`, `v18` = `origin/test/18` (1~3장 합본; 페이지는 마지막 판이 기본, `?v=키`로 고름) (`make.sh "이름=가지" ...`로 바꿀 수 있음). 판마다 `.claude/worktrees/stats-src-<이름>`에 읽기 전용 checkout을 두고 Godot 헤드리스로 `data/` 리소스를 실제로 load해 (상속·기본값까지) `build/stats_table/parts/<이름>.json`에 쓴 뒤, `stats.json`(커밋 SHA·날짜 포함)과 그것을 fetch로 읽는 `build/stats_table/index.html`로 묶는다 (둘을 같은 폴더로 함께 게시; 파일로 바로 열면 브라우저가 막으니 `python -m http.server`로). 처음 checkout은 가져오기 때문에 10분쯤, 다음부터는 1~2분. 게임 코드는 부르지 않는다 (`extract.gd`는 속성 목록만 읽고, 그림·소리·색 속성은 뺀다). 기술 피해 어림 식은 공용 `calc.js`의 `SPEC` (기술 종류가 늘면 한 줄 더). 같은 데이터로 영웅 비교 분석 `compare.html`도 함께 나온다 (게시할 땐 `index.html`·`compare.html`·`roster.html`·`calc.js`·`growth.js`·`roster.js`·`stats.json`을 같은 폴더로; `roster.html`은 2·3장 적 배치표).
 
 
 ### 플레이스토어 빌드 (AAB)

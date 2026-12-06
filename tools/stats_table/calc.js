@@ -32,7 +32,8 @@ HaeilSkill:(s,m)=>[rd(Math.round(s.max_damage*((R(s.charge_scaling)||{}).full_bo
 const CROWD=22,CLOUD=350,DENS=CROWD/(Math.PI*CLOUD*CLOUD),body=20;
 const fromArea=(ar,txt)=>[Math.min(CROWD,DENS*ar),txt];
 const SHAPE={JeongeumSkill:()=>[1.75,"가운데 1 + 띠 3마리×(2/8틱) — 비교 노트 추정"],CritterSkill:()=>[1,"벌레 수가 상한 (여럿이면 갈라 물어 합은 같음)"],
-LightningSkill:(s,k)=>{const b=s.max_bolts+((R(s.charge_scaling)||{}).full_count_bonus||0),r=s.splash_radius*k+body,per=Math.max(1,DENS*Math.PI*r*r);return [Math.min(CROWD,b*per),`벼락 ${b}개 (다 모음) × 벼락마다 ${n(per,1)}마리 (반경 ${n(r,0)}px)`]},
+LightningSkill:(s,k)=>{const b=s.max_bolts+((R(s.charge_scaling)||{}).full_count_bonus||0),r=s.splash_radius*k+body,per=Math.max(1,DENS*Math.PI*r*r),lm=s.last_radius_mult>1?s.last_radius_mult:1,rl=s.splash_radius*lm*k+body,pl=Math.max(1,DENS*Math.PI*rl*rl);return [Math.min(CROWD,(b-1)*per+pl),`벼락 ${b}개 (다 모음) × 벼락마다 ${n(per,1)}마리 (반경 ${n(r,0)}px)${lm>1?`, 끝 큰 벼락 ×${lm} 반경 ${n(rl,0)}px ${n(pl,1)}마리`:""}`]},
+CounterSlashSkill:(s,k)=>{const r=s.radius*k+body;if(!(s.cone_deg>0))return fromArea(Math.PI*r*r,`원 반경 ${n(r,0)}px`);const deg=Math.min(360,s.cone_deg+2*8.6);return fromArea(Math.PI*r*r*deg/360,`앞 부채 ${s.cone_deg}°(+여유 0.15rad씩) 반경 ${n(r,0)}px, ${s.cuts}번 벰 (피해 합 그대로 나눔)`)},
 ConstellationSkill:(s,k)=>{const r=s.splash_radius*s.core_radius_mult*k+body,nc=Math.min(CROWD,DENS*Math.PI*r*r)/2;return [(s.damage*s.core_damage_mult*nc+s.damage*s.max_stars)/s.damage,`별 ${s.max_stars}개 + 큰 별(반경 ${n(r,0)}px, ×${s.core_damage_mult}) ${n(nc,1)}마리 [추정: 겨눈 적 자리라 무리의 절반] — 별 하나 피해로 환산`]},
 ThunderTrailSkill:(s,k)=>{const r=s.gather_radius||0;return r?fromArea(Math.PI*r*r,`길 둘레 ${r}px 안 적을 끌어와 침 [추정: 중장·정예는 덜 끌림]`):strip(s,k)},
 HaeilSkill:(s,k)=>{const L=Math.min(CLOUD,s.speed*s.lifetime),W=(s.wave_art_size||[0,56])[1]*((s.hit_body||[])[3]??1)*s.max_scale*k+2*body;return fromArea(L*W,`물결 ${n(L,0)}×${n(W,0)}px`)}};

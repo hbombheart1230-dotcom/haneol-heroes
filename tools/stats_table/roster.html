@@ -20,8 +20,8 @@ details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.legend span{displa
 <script src="calc.js"></script>
 <script src="roster.js"></script>
 <script>
-function render(){V=S.versions[new URLSearchParams(location.search).get("v")||"v05"]||S.versions[S.order[S.order.length-1]];const m=V.meta;
-document.getElementById("meta").textContent=`2·3장 판 ${m.ref} · ${m.sha.slice(0,8)} · ${m.date} — 1장 넷도 이 판의 값 (1장 정본은 test 판)`;
+function render(){V=S.versions[new URLSearchParams(location.search).get("v")]||S.versions[S.order[S.order.length-1]];const m=V.meta;
+document.getElementById("meta").textContent=`판 ${m.label} · ${m.ref} · ${m.sha.slice(0,8)} · ${m.date}`;
 const mx=matrix();let o=`<h2>1. 장 × 전장</h2><p class="note">동시 = 화면 동시 상한 + 우두머리 구역 덤. 우두머리 체력은 데이터 원본 (지도 칸·영웅 배율 전). 호위·부르기 = 우두머리 체력이 그만큼 남으면 부르는 대형 + 우두머리 부하.</p>`+overview();
 o+=`<h3>전장마다 물결 · 난이도</h3>`+CHAPTERS.flatMap(([,ids])=>ids).map(stageRow).filter(Boolean).map(waveDetail).join("");
 o+=`<h2>2. 적 × 전장</h2><p class="note">칸 숫자 = 그 전장에서 나오는 수 (물결 적 + 정예 무리 + 대형 인원 + 우두머리·부르기), <span class="k">+n</span> = 어려움부터 더해지는 대형 인원, • = 우두머리 기술 등으로만 나옴. 본디 = 적 파일 앞머리로 정한 원래 전장 (roster.js HOME_PREFIX).
