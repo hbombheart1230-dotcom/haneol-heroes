@@ -133,10 +133,20 @@ func hurt(amount: int, now: float, wave: String) -> void:
 	elif behind and not bool(r["floor"]):
 		reason = "behind"
 	var wnd := float(r.get("total", 0.0))
+	var near := 0  # 붐빔: 영웅 둘레 150px 적 수, 지금 예고 중인 적 수 (화면 안)
+	var tells := 0
+	for o in _p.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var en := o as Enemy
+		if en == null or not is_instance_valid(en) or en.data == null:
+			continue
+		if en.global_position.distance_to(pp) <= 150.0:
+			near += 1
+		if en.attack and en.attack.state == EnemyAttack.State.WINDUP and en.global_position.distance_to(pp) <= 600.0:
+			tells += 1
 	var line := ("%.1f %s %d %s %s %s %s %s vis%d/%d floor%d sfx%d wind%.2f notice:%s hid%d behind%d %s multi%d d%d" % [
 		now, wave, amount, cause, id, rank, String(r.get("kind", "-")), reason, int(r.get("vis0", false)), int(r.get("vis", false)),
 		int(r.get("floor", false)), int(r.get("sfx", false)), wnd, String(r.get("notice", "-")), int(r.get("hid", false)), int(behind),
-		state, int(multi), roundi(to_src.length())] + " lv%d ctr:%s" % [level, String(r.get("ctr", "-"))])
+		state, int(multi), roundi(to_src.length())] + " lv%d ctr:%s near%d tells%d" % [level, String(r.get("ctr", "-")), near, tells])
 	lines.append(line)
 	if on_line.is_valid():
 		on_line.call(reason, rank, line, now)
