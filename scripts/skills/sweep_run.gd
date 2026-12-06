@@ -14,6 +14,9 @@ var _targets: Array[Enemy] = []
 var _delays: PackedFloat32Array = PackedFloat32Array()
 var _done: PackedByteArray = PackedByteArray()
 var _tick_count: int = 0
+## 한 바퀴의 눈금 수, 바퀴 수 (set_turns, 해시계 4단계 '한 바퀴 더').
+var _ticks_per: int = 0
+var _turns: int = 1
 var _next_tick: int = 0
 var _sweep: float = 0.0
 var _t: float = 0.0
@@ -37,6 +40,7 @@ func _init(p_strike: Callable, center: Vector2, targets: Array[Enemy], start_ang
 	on_done = p_on_done
 	_sweep = maxf(sweep, 0.0)
 	_tick_count = maxi(ticks, 0)
+	_ticks_per = _tick_count
 	_targets = targets
 	announce_hits = targets.size()  # 발동 소리·흔들림은 누르는 순간 (SkillCaster)
 	_delays.resize(targets.size())
@@ -45,6 +49,17 @@ func _init(p_strike: Callable, center: Vector2, targets: Array[Enemy], start_ang
 		_delays[i] = delay_of(center, targets[i].global_position, start_angle, dir_sign, _sweep)
 		_done[i] = 0
 	tick(0.0)  # 시작 방향의 적은 누르는 순간 바로
+
+
+## n바퀴 돌기 (발동 직후 한 번): 적마다 바퀴당 한 번씩 (k번째 바퀴 = 첫 바퀴 시각 + k × sweep), 눈금도 바퀴마다.
+## 피해를 바퀴로 나누는 것은 strike 쪽 (SundialSkill). 1이면 예전 그대로.
+func set_turns(n: int) -> void:
+	_turns = maxi(n, 1)
+	_tick_count = _ticks_per * _turns
+	var old := _done.size()
+	_done.resize(_targets.size() * _turns)  # 앞 칸(첫 바퀴, 이미 맞은 것 포함)은 그대로, 뒤 바퀴는 0
+	for j in range(old, _done.size()):
+		_done[j] = 0
 
 
 func pending() -> int:
@@ -58,17 +73,19 @@ func tick(delta: float) -> bool:
 	if finished:
 		return true
 	_t += delta
-	while _next_tick < _tick_count and _t >= _sweep * float(_next_tick) / float(_tick_count):
+	while _next_tick < _tick_count and _t >= _sweep * float(_next_tick) / float(_ticks_per):
 		if on_tick.is_valid():
 			on_tick.call(_next_tick)
 		_next_tick += 1
-	for i in _targets.size():
-		if _done[i] == 0 and _t >= _delays[i]:
-			_done[i] = 1
+	var n := _targets.size()
+	for j in _done.size():
+		var i := j % n
+		if _done[j] == 0 and _t >= _delays[i] + _sweep * floorf(float(j) / float(n)):
+			_done[j] = 1
 			var en := _targets[i]
 			if is_instance_valid(en) and strike.call(en):
 				hits += 1
-	finished = _t >= _sweep and _next_tick >= _tick_count and pending() == 0
+	finished = _t >= _sweep * _turns and _next_tick >= _tick_count and pending() == 0
 	if finished and on_done.is_valid():
 		var cb := on_done
 		on_done = Callable()
