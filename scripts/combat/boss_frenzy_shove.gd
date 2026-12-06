@@ -10,10 +10,12 @@ extends RefCounted
 const META := &"frenzy_shove_at"
 
 
-## 매 프레임 (BossStaging): 광폭이고, 준비(READY)고, 이어치기 중이 아니고, 마지막 걸기에서 shove_every초가 지났으면 건다.
+## 매 프레임 (BossStaging): 광폭이고, 준비(READY)고, 이어치기 중이 아니면 —
+## 광폭에 든 뒤 첫 준비 때 shove_enter_mult > 0이면 크게 한 번 (사용자 12-08 "광폭하는 순간에도 크게 밀거나 당기고": 외침·멈춤의
+## 붙잡기가 끝나면 바로 예고, 가까우면 크게 밀기·멀면 크게 당기기, 그 사이면 가까운 쪽 문턱으로), 그 뒤로는 shove_every초마다.
 static func tick(e: Enemy, target: Node2D) -> void:
 	var d := BossFrenzy.data_of(e)
-	if d == null or d.shove_every <= 0.0 or not BossFrenzy.on(e) or e.has_meta(BossFrenzy.PENDING) or e.attack == null:
+	if d == null or (d.shove_every <= 0.0 and d.shove_enter_mult <= 0.0) or not BossFrenzy.on(e) or e.has_meta(BossFrenzy.PENDING) or e.attack == null:
 		return
 	if e.health == null or e.health.is_dead() or target == null:
 		return
@@ -21,13 +23,17 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	if a.state != EnemyAttack.State.READY or a.is_chaining():
 		return
 	var now := EnemyAttack.now_sec()
-	if not e.has_meta(META):  # 광폭이 켜지고 첫 걸기도 shove_every초 뒤
-		e.set_meta(META, now)
-		return
-	if now - float(e.get_meta(META)) < d.shove_every:
-		return
 	var feel := e.data.boss_feel
-	var s := pick(e.global_position.distance_to(target.global_position), feel.frenzy_push, feel.frenzy_pull, d.shove_near, d.shove_far)
+	var dist := e.global_position.distance_to(target.global_position)
+	var s: EnemyAttackData = null
+	if not e.has_meta(META):  # 광폭이 켜진 뒤 첫 준비
+		e.set_meta(META, now)
+		if d.shove_enter_mult <= 0.0:
+			return  # 첫 걸기도 shove_every초 뒤
+		var mid := (d.shove_near + d.shove_far) * 0.5
+		s = big(pick(dist, feel.frenzy_push, feel.frenzy_pull, mid, mid), d.shove_enter_mult)
+	elif d.shove_every > 0.0 and now - float(e.get_meta(META)) >= d.shove_every:
+		s = pick(dist, feel.frenzy_push, feel.frenzy_pull, d.shove_near, d.shove_far)
 	if s == null:
 		return
 	e.set_meta(META, now)
@@ -36,6 +42,21 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		var pool := feel.draw_pool
 		a.first_use[s.draw_name] = pool.first_windup_extra if pool else 0.3
 	a.data = settled(s, d.shove_settle)
+
+
+## 크게 (광폭 시작 한 번): 밀고 당기는 거리 × k, 닿는 넓이 × (1 + (k − 1) / 2). 피해·예고는 그대로. 사본.
+static func big(s: EnemyAttackData, k: float) -> EnemyAttackData:
+	if s == null or k <= 0.0:
+		return s
+	var c := s.duplicate() as EnemyAttackData
+	var w := 1.0 + (k - 1.0) * 0.5
+	c.push_distance = s.push_distance * k
+	c.pull_distance = s.pull_distance * k
+	c.radius = s.radius * w
+	c.width = s.width * w
+	c.length = s.length * w
+	c.trigger_range = s.trigger_range * w
+	return c
 
 
 ## 순수 로직: 거리 dist가 near 안이면 밀기, far 밖이면 당기기, 그 사이나 기술이 없으면 null.

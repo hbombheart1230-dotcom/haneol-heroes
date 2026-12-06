@@ -35,3 +35,18 @@ func test_chapter1_bosses_have_push_and_pull() -> void:
 			assert_float(a.windup).override_failure_message(b).is_greater_equal(0.8)
 			assert_float(a.root_time).override_failure_message(b).is_equal(0.0)
 		assert_float(f.frenzy.shove_every).is_equal(0.0)
+		assert_float(f.frenzy.shove_enter_mult).is_equal(0.0)
+
+
+func test_big_copy_scales_reach_only() -> void:
+	var s := EnemyAttackData.new()
+	s.push_distance = 200.0
+	s.radius = 100.0
+	s.damage = 12
+	s.windup = 0.9
+	var c := BossFrenzyShove.big(s, 1.8)
+	assert_float(c.push_distance).is_equal_approx(360.0, 0.01)
+	assert_float(c.radius).is_equal_approx(140.0, 0.01)
+	assert_int(c.damage).is_equal(12)
+	assert_float(c.windup).is_equal(0.9)
+	assert_float(s.push_distance).is_equal(200.0)
