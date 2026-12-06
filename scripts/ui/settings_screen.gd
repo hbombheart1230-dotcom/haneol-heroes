@@ -33,8 +33,6 @@ var _press_index := -1
 var _confirming := false
 ## "만든 이들" (출처·저작권 고지): 맨 아래 단추로 연다. 열려 있는 동안 입력은 그쪽이 받는다.
 var credits: CreditsScreen
-## 시험판 설정 (맞은 까닭·손맛 비교 스위치): 맨 아래 왼쪽 '시험' 단추로 연다 (디버그 빌드만).
-var tests: TestSettingsScreen
 ## "기록 보내기" 단추 글 (못 보내면 다음에 열 때까지 까닭을 보인다).
 var _share_text := FrameLogShare.LABEL
 
@@ -45,8 +43,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	credits = CreditsScreen.new()
 	add_child(credits)
-	tests = TestSettingsScreen.new()
-	add_child(tests)
 	hide()
 
 
@@ -60,7 +56,6 @@ func open() -> void:
 	_confirming = false
 	_share_text = FrameLogShare.LABEL
 	credits.close()
-	tests.close()
 	show()
 	opened.emit()
 	queue_redraw()
@@ -70,7 +65,6 @@ func close() -> void:
 	if not visible:
 		return
 	credits.close()
-	tests.close()
 	hide()
 	get_tree().paused = _was_paused
 	closed.emit()
@@ -87,8 +81,6 @@ func back() -> void:
 		open()
 	elif credits.is_open():
 		credits.close()
-	elif tests.is_open():
-		tests.close()
 	elif _confirming:
 		_confirming = false
 		queue_redraw()
@@ -138,12 +130,6 @@ func credits_rect() -> Rect2:
 func share_rect() -> Rect2:
 	var p := panel_rect()
 	return Rect2(p.end.x - 138.0, p.end.y - 56.0, 126.0, 46.0)
-
-
-## "만든 이들" 왼쪽 작은 "시험" 단추 (시험판만): 맞은 까닭 표시·손맛 비교 스위치 화면 (TestSettingsScreen — 줄 12개가 꽉 차 따로).
-func test_rect() -> Rect2:
-	var p := panel_rect()
-	return Rect2(p.position.x + 12.0, p.end.y - 56.0, 126.0, 46.0)
 
 
 func exit_rect() -> Rect2:
@@ -257,9 +243,6 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		_share_text = why if why != "" else FrameLogShare.LABEL
 		queue_redraw()
 		return
-	if TestToggles.enabled() and test_rect().has_point(pos):
-		tests.open()
-		return
 	if exit_rect().has_point(pos):
 		_confirming = true
 		queue_redraw()
@@ -283,7 +266,7 @@ func _slide(i: int, pos: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or credits.is_open() or tests.is_open():
+	if not visible or credits.is_open():
 		return
 	# 먼저 잡아 둔다: "전장 나가기" 확인이면 이 누름 안에서 장면이 바뀌어 이 노드가 트리에서 빠진다.
 	var vp := get_viewport()
@@ -328,8 +311,6 @@ func _draw() -> void:
 	UiStyle.button(self, credits_rect(), "만든 이들", 26)  # 출처 표시·저작권 고지
 	if FrameLogShare.available():
 		UiStyle.button(self, share_rect(), _share_text, 20)
-	if TestToggles.enabled():
-		UiStyle.button(self, test_rect(), "시험", 20)
 	if _confirming:
 		_draw_confirm()
 

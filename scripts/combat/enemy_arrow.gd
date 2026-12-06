@@ -60,7 +60,7 @@ func step(delta: float) -> bool:
 				target.register_evade(false, true)  # 원거리 회피: 반격 시간·둘레 휘청 없음 (사용자 2026-12-05 '다')
 				ArrowDeflect.spawn(self)  # 대신 그 탄이 붓 획으로 쏜 적에게 되날아간다
 				return true
-		elif VolleyBeat.can_hit(volley_key) and _hit(target):
+		elif VolleyBeat.can_hit(volley_key) and target.apply_hit(damage, &"arrow"):
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true
@@ -68,14 +68,6 @@ func step(delta: float) -> bool:
 		StuckBlade.plant(MetaRef.valid(shooter) as Enemy, global_position, direction, get_parent())
 		return true
 	return ScreenCull.done(self, global_position, traveled, max_range, to_edge)
-
-
-## 영웅 맞히기 (Player.apply_hit). 맞은 기록에 쏜 적을 남긴다 (동작 같음).
-func _hit(t: Player) -> bool:
-	HitLog.cur = shooter if is_instance_valid(shooter) else null
-	var ok := t.apply_hit(damage, &"arrow")
-	HitLog.cur = null
-	return ok
 
 
 ## 맞은 뒤: 발 묶는 화살이면 느리게 (버팀 CcGuard 따름).

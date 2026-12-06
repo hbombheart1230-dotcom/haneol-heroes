@@ -14,19 +14,18 @@ static func available() -> bool:
 	return FrameLog.enabled()
 
 
-## 최근 기록(새것부터)을 한 파일로 — 프레임 기록, 그다음 맞은 기록(HitRecordLog). 보낼 기록이 없거나 못 쓰면 "".
+## 최근 기록(새것부터)을 한 파일로. 보낼 기록이 없거나 못 쓰면 "".
 static func bundle() -> String:
+	var names := Array(DirAccess.get_files_at(FrameLog.dir)).filter(
+		func(n: String) -> bool: return n.begins_with("run_") and n.ends_with(".csv"))
+	names.sort()
+	names.reverse()
 	var text := ""
-	for d: String in [FrameLog.dir, HitRecordLog.dir]:
-		var names := Array(DirAccess.get_files_at(d)).filter(
-			func(n: String) -> bool: return n.begins_with("run_") and n.ends_with(".csv"))
-		names.sort()
-		names.reverse()
-		for n in names:
-			var one := "## %s/%s\n%s\n" % [d.get_file(), n, FileAccess.get_file_as_string(d.path_join(n))]
-			if text != "" and text.length() + one.length() > MAX_CHARS:
-				break
-			text += one
+	for n in names:
+		var one := "## %s\n%s\n" % [n, FileAccess.get_file_as_string(FrameLog.dir.path_join(n))]
+		if text != "" and text.length() + one.length() > MAX_CHARS:
+			break
+		text += one
 	if text == "":
 		return ""
 	var path := FrameLog.dir.path_join(FILE)

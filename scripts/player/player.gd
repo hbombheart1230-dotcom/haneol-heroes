@@ -17,7 +17,6 @@ var last_evade_big: bool = false
 ## 방금 회피가 원거리 탄이었나 (EnemyArrow): 반격 시간·둘레 휘청을 열지 않는다 (SkillCaster.on_evade).
 var last_evade_ranged: bool = false
 var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
-var contact_src: Enemy = null  # 이번 프레임 가장 아프게 닿은 적 (맞은 기록용)
 
 ## 지정하면 _ready에서 아래 수치를 이 데이터로 덮어쓴다.
 @export var hero: HeroData
@@ -245,13 +244,9 @@ func _touching_damage() -> int:
 	if contact_sensor == null:
 		return 0
 	var best := 0
-	contact_src = null
 	for b in contact_sensor.get_overlapping_bodies():
 		if b is Enemy:
-			var dmg := ContactRule.damage(b as Enemy)
-			if dmg > best:
-				contact_src = b as Enemy  # 맞은 기록: 가장 아프게 닿은 적
-			best = maxi(best, dmg)  # 대장은 공격 중에만 (EnemyData.contact_only_attacking)
+			best = maxi(best, ContactRule.damage(b as Enemy))  # 대장은 공격 중에만 (EnemyData.contact_only_attacking)
 	return best
 
 
