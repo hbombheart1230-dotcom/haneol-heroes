@@ -3,6 +3,8 @@
 ; 0.5 명량 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래·물살 그림과 소리가 오면 바꾼다.
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 1 (DifficultyCurve tier).
 ; 바닥 색 입힘: 우두머리 구역(대장선)만 data/stages/looks/myeongnyang_flagship — 졸병 구역은 읽힘이 먼저라 그대로 (2026-12-04)
+; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/myeongnyang_1597.png" id="card"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_gunner_line"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
@@ -32,7 +34,6 @@
 [ext_resource type="Texture2D" path="res://assets/props/myeongnyang/crate.png" id="m_crate"]
 [ext_resource type="Texture2D" path="res://assets/props/myeongnyang/oar.png" id="m_oar"]
 [ext_resource type="Texture2D" path="res://assets/props/myeongnyang/oar_broken.png" id="m_oar_broken"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/geobukseon.png" id="p_geobukseon"]
 
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
@@ -166,7 +167,7 @@ spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_inferno")
 boss = ExtResource("e_kurushima")
-card_art = ExtResource("p_geobukseon")
+card_art = ExtResource("card")
 floor_base = Color(0.490, 0.459, 0.429, 1)
 floor_stain = Color(0.25, 0.18, 0.12, 1)
 vignette = 0.4

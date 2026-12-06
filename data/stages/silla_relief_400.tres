@@ -3,6 +3,8 @@
 ; 0.5 신라 구원 뼈대 (2026-12-01, 임시): 적·무늬·눈에 띄는 모습은 한산 것을 빌림 (노래는 0.5 새 노래) — 새 모델·노래가 오면 바꾼다. 적은 모두 임시(고분 시대 모습의 새 모델이 오면 바꿈).
 ; 아직 main.tscn의 stages에도 길(campaigns)에도 잇지 않았다. 지도 칸 = 2 (DifficultyCurve tier).
 ; 바닥 색 입힘(look) 없음 (2026-12-04): 땅 전장이라 한산의 바다 색을 빌리지 않는다.
+; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
+[ext_resource type="Texture2D" path="res://assets/ui/stage_cards/silla_relief_400.png" id="card"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f_gunner_line"]
 [ext_resource type="Resource" path="res://data/formations/silla_wa_archer_arc.tres" id="f_call_wa"]
@@ -41,7 +43,6 @@
 [ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
 [ext_resource type="Resource" path="res://data/songs/v05_silla_rescue.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
-[ext_resource type="Texture2D" path="res://assets/props/hansan/geobukseon.png" id="p_geobukseon"]
 
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
@@ -176,7 +177,7 @@ unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_silla_spear")
 grunt_traits = Array[ExtResource("gt_script")]([ExtResource("gt_1")])
 boss = ExtResource("e_boss_new")
-card_art = ExtResource("p_geobukseon")
+card_art = ExtResource("card")
 floor_base = Color(0.490, 0.459, 0.429, 1)
 floor_stain = Color(0.25, 0.18, 0.12, 1)
 vignette = 0.4
