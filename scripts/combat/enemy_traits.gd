@@ -46,9 +46,7 @@ static func shield_velocity(pos: Vector2, goal: Vector2, speed: float, hold_radi
 static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 	if e.data == null:
 		return chase
-	var list := e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode)
-	if not e.stage_traits.is_empty():
-		list.append_array(EnemyData.pick_traits(e.stage_traits, e.difficulty_level, e.wave_number, e.difficulty_mode))
+	var list := active(e)
 	if list.is_empty() or e.target == null or not is_instance_valid(e.target):
 		return chase
 	var out := chase
@@ -86,6 +84,21 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 					goal += wall_offset(ally.global_position, e.target.global_position, t.wall_spread, ReadMoves.wall_slot(e, ally, t) if t.wall_spread > 0.0 else 0)
 					out = shield_velocity(e.global_position, goal, e.data.move_speed, t.hold_radius)
 	return out
+
+
+## 켜진 성질 (자료 성질 + 전장 성질): 고르는 조건이 그대로면 적에 담아 둔 목록을 다시 쓴다 (매 물리 틀 새 목록 만들던 것, S20 끊김 12-07).
+## 조건 = 자료·두 성질 목록(같은 배열·같은 길이)·난이도·물결·모드. 하나라도 바뀌면 다시 고른다.
+static func active(e: Enemy) -> Array[EnemyTraitData]:
+	var d := e.data
+	var c := e.trait_cache
+	if c.size() == 9 and c[0] == d and is_same(c[1], d.traits) and c[2] == d.traits.size() and is_same(c[3], e.stage_traits) 			and c[4] == e.stage_traits.size() and c[5] == e.difficulty_level and c[6] == e.wave_number and c[7] == e.difficulty_mode:
+		return c[8]
+	var list := d.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode)
+	if not e.stage_traits.is_empty():
+		list.append_array(EnemyData.pick_traits(e.stage_traits, e.difficulty_level, e.wave_number, e.difficulty_mode))
+	e.trait_cache = [d, d.traits, d.traits.size(), e.stage_traits, e.stage_traits.size(), e.difficulty_level, e.wave_number,
+		e.difficulty_mode, list]
+	return list
 
 
 ## 영웅 발밑에 마무리 고리가 떠 있는지.
