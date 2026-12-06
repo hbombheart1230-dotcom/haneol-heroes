@@ -9,9 +9,11 @@ extends RefCounted
 ##   fz_sum   광폭 중 부르기 더 자주 (summon_every·summon_every_hard ×2/3, 화면 상한 alive_cap 그대로)
 ##   fz_mid   광폭 외침 때 부르는 중간 우두머리 +1 (mid_by_level 모든 난이도)
 ##   bs_pre   광폭 전 단계(hp_frac > 광폭 문턱) 공격 틈 cooldown_mult ×0.85
+##   fz_long  광폭 문턱 체력 25%→40% (광폭 싸움이 더 길게, 체력·피해 그대로)
+##   combo1   fz_rec + fz_long (조합 1안: 짝 결과에서 움직인 손잡이만)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1"]
 
 static var _base := {}
 
@@ -37,6 +39,13 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		"fz_rec":
 			if fz:
 				_mul(fz, "recovery_mult", 0.8)
+		"fz_long":
+			if fz:
+				_mul(fz, "hp_frac", 1.6)
+		"combo1":
+			if fz:
+				_mul(fz, "recovery_mult", 0.8)
+				_mul(fz, "hp_frac", 1.6)
 		"fz_sum":
 			if fz:
 				_mul(fz, "summon_every", 2.0 / 3.0)
