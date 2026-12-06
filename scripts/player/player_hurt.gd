@@ -27,6 +27,7 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 	if PlayerGuard.block(p):  # 막기 (판 안 패): 한 번 막고 깨진다
 		return false
 	p.hit_log.note(cause)  # 깎기 전에 (쓰러지는 신호가 마지막 원인을 보게)
+	p.hit_log.src = HitLog.cur  # 시험 계측
 	p.health.damage(amount)
 	var react := Feedback.feel_data().reaction_data()
 	p._hurt_total = HurtResponse.invuln_for(amount, p.health.max, p.hurt_invuln_time, react)

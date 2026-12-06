@@ -8,6 +8,9 @@ var total := 0
 var last: StringName = &""
 ## 마지막으로 체력을 깎은 원인 (세지 않는 불길 틱 포함, 쓰러짐 화면 '마지막 한 방' 줄용).
 var final_cause: StringName = &""
+## 시험 계측 (probe/blind-hits 전용, 동작 같음): 지금 피해를 주려는 쪽(적)과 마지막으로 친 쪽.
+static var cur: Object
+var src: Object
 
 
 func note(cause: StringName) -> void:

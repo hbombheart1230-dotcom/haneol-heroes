@@ -143,6 +143,9 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			var ty: VsTally = r.get("_tally")
 			if ty:
 				print(ty.hits_line("game", lab, float(m), int(s)))
+				var bd := ty.blind.dump("game", lab, float(m), int(s))
+				if bd != "":
+					print(bd)
 				print(ty.waves_line("game", lab, float(m), int(s)))
 				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
 				var bl := ty.boss_line("game", lab, float(m), int(s))
@@ -245,6 +248,11 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if zh:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
+	var rec: BlindRec = null
+	if BlindRec.ON:  # 졸병 모르게 맞기 장면 (probe/blind-hits)
+		rec = BlindRec.new()
+		var ua := OS.get_cmdline_user_args()
+		rec.start(self, tally, ua[0] if ua.size() > 0 else "user://blind")
 	var tap := [0.0]
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
@@ -256,6 +264,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 			GameTime.set_base(K)
 		await physics_frame  # 고르기·끝 판정도 틱마다 (그리기 프레임마다면 기계 따라 틱 수가 다름)
 	physics_frame.disconnect(step)
+	if rec:
+		rec.stop()
 	bot.charge.stop(bot)
 	if int(r.get("kills60", -1)) < 0:
 		r["kills60"] = m.state.kills  # 1분 전에 끝난 판
@@ -283,6 +293,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var list := bot.enemies()
 	var w: WaveRunner = m.spawner.waves
 	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
+	tally.blind.level = m.progress.level if m.progress else 1
 	tally.tick(list, bot.player)
 	if int(r.get("kills60", -1)) < 0 and m.state.elapsed >= 60.0:  # 첫 1분 처치 수 (스킬 세션 2026-12-04 영웅 박자 전/후)
 		r["kills60"] = m.state.kills
