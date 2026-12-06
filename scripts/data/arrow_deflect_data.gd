@@ -25,3 +25,28 @@ extends Resource
 @export var deflect_sfx: StringName = &"slash"
 @export var hit_sfx: StringName = &"w_heavy"
 @export var hit_vfx: SkillVfxData
+
+@export_group("튕기는 순간 (사용자 2026-12-07 '추천대로' A)")
+## 탄 자리 붓 터짐 그림·단계, 멈칫(초, 0 = 끔)·그동안 시간 배율, 소리·높이.
+@export var cue_vfx: SkillVfxData
+@export var cue_level: int = 0
+@export var cue_stop: float = 0.0
+@export var stop_scale: float = 0.05
+@export var cue_sfx: StringName = &""
+@export var cue_pitch: float = 1.0
+@export_group("맞을 때·처음 한 번 (C)")
+## 쏜 적이 맞을 때 멈칫(초)·흔들림·큰 터짐 그림, 판에서 처음 튕겼을 때 영웅 머리 위 글 (비면 끔)·높이·크기(-1 = 기본)·남는 시간 배.
+@export var hit_stop: float = 0.0
+@export var hit_shake: float = 0.0
+@export var hit_big_vfx: SkillVfxData
+@export var first_label: String = ""
+@export var label_lift: float = 110.0
+@export var label_size: int = -1
+@export var label_dur: float = 1.4
+@export_group("화면 밖 가장자리 (쏜 적이 화면 밖에서 맞으면)")
+## 가장자리 금빛 붓 획: 남는 시간(초, 0 = 끔)·길이·굵기(px, 세계)·화면 안쪽 여백·색 (빨강 없음).
+@export var edge_time: float = 0.0
+@export var edge_len: float = 160.0
+@export var edge_width: float = 26.0
+@export var edge_margin: float = 40.0
+@export var edge_color: Color = Color(1.0, 0.82, 0.35, 0.95)

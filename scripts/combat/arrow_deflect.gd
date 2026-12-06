@@ -52,6 +52,7 @@ static func volley_ok(key: String, cap: int) -> bool:
 ## 판이 바뀔 때 (시험·시뮬).
 static func reset() -> void:
 	_volley.clear()
+	DeflectCue.label_shown = false
 
 
 ## 화살 자리에서 쏜 적에게 튕겨낸다. 반환: 만든 노드 (꺼졌거나 쏜 적·영웅이 없으면 null).
@@ -73,6 +74,7 @@ static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	n.global_position = arrow.global_position
 	if d.deflect_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(d.deflect_sfx, 0.0, 1.15)
+	DeflectCue.on_deflect(d, n.ctx, n.global_position, n.dir)
 	return n
 
 
@@ -116,6 +118,7 @@ func _hit(en: Enemy) -> void:
 		Feedback.vfx_burst(data.hit_vfx, en.global_position, dir, 0)
 	if data.hit_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(data.hit_sfx, 0.0)
+	DeflectCue.on_hit(data, ctx, en, dir)
 
 
 func _draw() -> void:

@@ -128,8 +128,10 @@ static func tag_last_number(key: int, pos: Vector2) -> void:
 func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mult: float = 1.0) -> void:
 	var d := Feedback.feel_data().impact_data()
 	_make_room()
-	_fx.append({"kind": "number", "pos": pos + Vector2(0, -34), "text": text, "size": size if size > 0 else d.label_size, "t": 0.0,
-		"dur": d.number_time * 1.3 * dur_mult, "color": color})
+	var fs := size if size > 0 else d.label_size
+	var w := maxf(160.0, UiStyle.TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12.0)  # 긴 글이 160칸에서 잘리던 것 ('튕겨내기' → '튕겨내')
+	_fx.append({"kind": "number", "pos": pos + Vector2(0, -34), "text": text, "size": fs, "t": 0.0,
+		"dur": d.number_time * 1.3 * dur_mult, "color": color, "w": w})
 
 
 ## 붓 그림 하나를 가운데 맞춰 돌려 그린다. 그림이 없으면 false (코드 그림으로 대신).
@@ -218,7 +220,8 @@ func _draw() -> void:
 func _draw_number(f: Dictionary, outline: bool) -> void:
 	var im := Feedback.feel_data().impact_data()
 	var k := float(f["t"]) / float(f["dur"])
-	var np: Vector2 = (f["pos"] as Vector2) + Vector2(-80, -im.number_rise * rise_k(f, im) - 30.0)
+	var w := float(f.get("w", 160.0))  # 글 칸 너비 (숫자 160, 긴 글은 add_label이 넓힘)
+	var np: Vector2 = (f["pos"] as Vector2) + Vector2(-w * 0.5, -im.number_rise * rise_k(f, im) - 30.0)
 	var fs := int(f["size"])
 	var scaled := f.has("key")  # 쌓이는 숫자: 타마다 커지고, 막 더해진 순간 톡 튄다 (늘려 그림)
 	if scaled:
@@ -227,10 +230,10 @@ func _draw_number(f: Dictionary, outline: bool) -> void:
 		draw_set_transform(np + Vector2(80, 0), 0.0, Vector2.ONE * grow)
 		np = Vector2(-80, 0)
 	if outline:  # 종이색 테두리 + 먹·인장색 글씨, 떠오르며 흐려짐
-		draw_string_outline(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, 160, fs,
+		draw_string_outline(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, w, fs,
 			im.number_outline, Color(im.number_outline_color, 1.0 - k))
 	else:
-		draw_string(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, 160, fs, Color(f["color"] as Color, 1.0 - k))
+		draw_string(UiStyle.TITLE_FONT, np, f["text"], HORIZONTAL_ALIGNMENT_CENTER, w, fs, Color(f["color"] as Color, 1.0 - k))
 	if scaled:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
