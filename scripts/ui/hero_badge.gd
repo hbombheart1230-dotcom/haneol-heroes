@@ -179,7 +179,6 @@ static func _stepped(base: int, top: float) -> Array:
 func _draw_level_up(c: CanvasItem, at: Vector2) -> void:
 	var t := LEVEL_TIME - level_t
 	var a := clampf(t / 0.12, 0.0, 1.0) * clampf(level_t / 0.35, 0.0, 1.0)
-	a *= TellUnderUi.alpha_for(c, Rect2(at + Vector2(0, -50), Vector2(400, 90)))  # 밑에 적 예고가 있으면 옅게 (12-07, 맞는 순간을 덮지 않게)
 	var s := 1.0 + 0.25 * maxf(1.0 - t / 0.18, 0.0)
 	SteppedText.text(c, UiStyle.TITLE_FONT, at, "경지 오름", int(48 * s), Color(UiStyle.GOLD, a), -1, Color(0, 0, 0, 0.9 * a), 7)
 	UiStyle.text(c, UiStyle.BODY_FONT, at + Vector2(4, 30), "패 +1 · 다음 숨 고르기에서 고른다", 22, Color(UiStyle.PAPER, a), -1,

@@ -34,8 +34,7 @@ var _wave_flash: float = 0.0
 var _wave_clock: float = 0.0
 var _wave_flash_at: int = -1
 var _wave_banner := WaveBanner.new()
-## 첫 전장 이름 띠 시간 (12-07: 3.2→2.6, 띠 동안은 적이 예고를 시작하지 않는다 — TellUnderUi.hold_attacks).
-const STAGE_TITLE_TIME := 2.6
+const STAGE_TITLE_TIME := 3.2
 ## 우두머리 체력 띠는 따로 그리는 층 (체력이 바뀔 때 Hud 전체를 다시 그리지 않게).
 var boss_bar: BossBarView
 
@@ -65,9 +64,6 @@ func _process(delta: float) -> void:
 	# 패 고르기·멈춤 동안은 띠를 그리지 않으니 시간도 세지 않는다 (안 보인 채 지나가지 않게)
 	var banner_blocked := stage_title_alpha() > 0.0 or FxLayer.numbers_hidden or get_tree().paused
 	_wave_banner.tick(delta, banner_blocked, hold_stage_title)
-	if stage_title_alpha() > 0.0:  # 첫 띠가 위 1/3을 덮는 동안 첫 예고를 미룬다 (사용자 12-07 "저 위에서 뜬금없이")
-		TellUnderUi.hold_attacks(get_tree(), STAGE_TITLE_TIME - state.elapsed)
-		TellUnderUi.mark_banner()
 	badge.player = player
 	badge.tick(delta)
 
@@ -232,8 +228,7 @@ func _draw_stage_title(c: CanvasItem) -> void:
 		return
 	var y := size.y * 0.3
 	var band := Rect2(0, y - 92, size.x, 190)
-	a *= TellUnderUi.alpha_for(c, band)  # 밑에 예고가 있으면 옅게 (띠 동안엔 예고를 미루지만 이미 시작한 것·과녁)
-	c.draw_rect(band, Color(UiStyle.LACQUER, 0.55 * a))  # 0.8 → 0.55: 밑의 적이 비쳐 보이게
+	c.draw_rect(band, Color(UiStyle.LACQUER, 0.8 * a))
 	c.draw_line(band.position, Vector2(band.end.x, band.position.y), Color(UiStyle.GOLD, a), 2.0)
 	c.draw_line(Vector2(0, band.end.y), band.end, Color(UiStyle.GOLD, a), 2.0)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y - 46), stage.year_label, 30, Color(UiStyle.PAPER, a), size.x)

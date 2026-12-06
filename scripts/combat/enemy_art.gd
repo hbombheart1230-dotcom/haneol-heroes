@@ -96,22 +96,7 @@ const RIM := 2
 ## 예고 영역: 인주 빛으로 차오르고 먹선 테두리. 테두리는 TelegraphRim이 있으면 그쪽(기술 효과 위)에서 그린다.
 static func _telegraph(e: Enemy) -> void:
 	_opening(e)
-	if not e.has_node(^"TelegraphRim"):
-		telegraph_part(e, e, FILL | RIM)
-	elif not fill_on_top(e):  # 영웅 가까운 예고의 채움은 TelegraphRim 밑 층이 그린다
-		telegraph_part(e, e, FILL)
-
-
-## 이 적의 예고 채움을 영웅·효과 위 층에 그리나: 영웅이 적 또는 예고 과녁에서 tell_near_top_px 안.
-static func fill_on_top(e: Enemy) -> bool:
-	var px := Enemy.ai_data().tell_near_top_px
-	var a := e.attack
-	if px <= 0.0 or a == null or a.state != EnemyAttack.State.WINDUP:
-		return false
-	var p := MetaRef.valid(e.target) as Node2D
-	if p == null:
-		return false
-	return p.global_position.distance_to(e.global_position) <= px or p.global_position.distance_to(a.target_point) <= px
+	telegraph_part(e, e, FILL if e.has_node(^"TelegraphRim") else FILL | RIM)
 
 
 ## 예고 한 부분을 c(적과 같은 좌표계)에 그린다. part = FILL·RIM 비트.

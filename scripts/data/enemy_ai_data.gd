@@ -115,11 +115,6 @@ extends Resource
 
 ## 적 예고 테두리를 그리는 절대 z (TelegraphRim, 색 규칙 B): 기술 효과(검기 4·효과 5·타격 섬광 20·탄 21)보다 위.
 @export var telegraph_rim_z: int = 22
-## 영웅 가까운 예고는 채움도 위 층(테 바로 밑, z 21)에 (사용자 12-07 "1·2물결에 저 위에서 뜬금없이 죽는 것"): 영웅 그림·휘두르기
-## 효과에 바닥 채움이 묻히던 것. 영웅이 적 또는 예고 과녁에서 이 거리(px) 안이면. 0이면 끔 (예전처럼 채움은 바닥).
-@export var tell_near_top_px: float = 160.0
-## 위 층 채움의 불투명 배율 (영웅 그림이 비쳐 보이게).
-@export var tell_near_fill_alpha: float = 0.75
 
 @export_group("정예 변종")
 @export var elite_affixes: Array[EliteAffixData] = []
