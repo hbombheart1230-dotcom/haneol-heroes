@@ -10,8 +10,10 @@ const KO := "ko"
 const EN := "en"
 const EN_DIR := "res://data/i18n/en"
 
+## 촬영·시험용: 환경 변수 HH_LANG=en이면 처음부터 영어 (폰에서는 비어 있음).
+const ENV := "HH_LANG"
 ## 지금 영어인지 (한국어면 t()가 받은 글을 그대로 돌려준다).
-static var english: bool = false
+static var english: bool = OS.get_environment(ENV) == EN
 static var _added: Array[Translation] = []
 
 
@@ -19,11 +21,15 @@ static var _added: Array[Translation] = []
 static func t(s: String) -> String:
 	if not english or s == "":
 		return s
+	if _added.is_empty():
+		apply(EN)  # HH_LANG=en으로 시작했을 때 처음 한 번 번역을 얹는다
 	return String(TranslationServer.translate(s))
 
 
 ## 언어를 바꾼다 ("ko"·"en"; 그 밖은 한국어).
 static func apply(code: String) -> void:
+	if OS.get_environment(ENV) != "":
+		code = OS.get_environment(ENV)  # 촬영·시험이 정한 언어가 저장된 설정보다 앞선다
 	english = code == EN
 	if english and _added.is_empty():
 		for p in po_files():

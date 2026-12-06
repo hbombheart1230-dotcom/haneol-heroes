@@ -284,7 +284,7 @@ func _draw_expedition() -> void:
 		UiStyle.GOLD if open else UiStyle.GOLD_DIM)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 38), "원정", 34,
 		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
-	var sub := "다른 영웅의 전장으로" if open else locked_line()
+	var sub := Loc.t("다른 영웅의 전장으로" if open else locked_line())  # 여러 줄 그리기는 UiStyle을 안 거친다
 	var col := Color(UiStyle.PAPER, 0.85 if open else 0.55)
 	draw_multiline_string_outline(UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60), sub,
 		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, SUB_PX, 2, 3, Color(0, 0, 0, 0.6))

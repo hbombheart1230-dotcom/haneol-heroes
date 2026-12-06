@@ -51,6 +51,16 @@ static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, co
 	c.draw_string(font, pos, s, align, width, px, col)
 
 
+## 영어 글이 width를 넘으면 넘지 않을 때까지 글자를 줄인 크기 (한국어는 늘 px 그대로 — 한국어 화면은 바꾸지 않는다).
+static func fit_px(font: Font, s: String, px: int, width: float, min_px: int = 11) -> int:
+	if not Loc.english or width <= 0.0:
+		return px
+	s = Loc.t(s)
+	while px > min_px and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	return px
+
+
 ## 붓으로 그은 가로 금선 (제목 아래 장식).
 static func gold_rule(c: CanvasItem, center: Vector2, half_width: float, a: float = 1.0) -> void:
 	c.draw_line(center - Vector2(half_width, 0), center + Vector2(half_width, 0), Color(GOLD, 0.8 * a), 2.0)

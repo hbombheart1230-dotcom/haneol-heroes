@@ -786,7 +786,7 @@ msgstr "Pair Complete · "
 
 #: scripts/ui/title_screen.gd:141
 msgid "역사의 전장에 선 네 영웅"
-msgstr "Four heroes on history's Battlefields"
+msgstr "Four heroes on history's battlefields"
 
 #: scripts/ui/upgrade_cards.gd:187
 msgid "큰 변형! 하나를 고르세요"
@@ -863,3 +863,119 @@ msgstr "Ninth Wave"
 #: scripts/data/wave_banner_data.gd:title_for
 msgid "열째 물결"
 msgstr "Tenth Wave"
+
+#: data/combat/arrow_deflect.tres:first_label
+msgid "튕겨내기"
+msgstr "Deflect"
+
+#: data/difficulty/hard.tres:title
+msgid "어려움"
+msgstr "Hard"
+
+#: data/difficulty/hell.tres:title
+msgid "지옥"
+msgstr "Hell"
+
+#: data/ui/card_tier.tres:names scripts/data/card_tier_data.gd:9
+msgid "솜씨"
+msgstr "Skill"
+
+#: data/ui/card_tier.tres:names scripts/data/card_tier_data.gd:9
+msgid "짝"
+msgstr "Pair"
+
+#: data/ui/upgrade_readout.tres: scripts/ui/hero_badge.gd:14
+msgid "연타"
+msgstr "Combo"
+
+#: data/ui/upgrade_readout.tres:
+msgid "기절"
+msgstr "Stun"
+
+#: scripts/ui/title_screen.gd:140
+msgid "한얼 영웅들"
+msgstr "Haneol: Heroes"
+
+#: scripts/ui/hero_badge.gd:158 scripts/ui/hero_badge.gd:184
+msgid "경지 오름"
+msgstr "Mastery Up"
+
+#: scripts/ui/skill_button_drawer.gd:77
+msgid "내닫아 치기"
+msgstr "Dash Strike"
+
+#: scripts/ui/boss_bar_drawer.gd:60
+msgid "우두머리"
+msgstr "Warlord"
+
+#: scripts/data/wave_banner_data.gd:15
+msgid "중간 우두머리"
+msgstr "Lieutenant"
+
+#: scripts/ui/boss_banner.gd:31 scripts/ui/boss_banner.gd:63
+msgid "적장"
+msgstr "Enemy Commander"
+
+#: scripts/ui/stage_select.gd:221
+msgid "전장"
+msgstr "Battlefields"
+
+#: scripts/ui/stage_select.gd:285
+msgid "원정"
+msgstr "Expedition"
+
+#: scripts/ui/settings_screen.gd:15
+msgid "기술 단추"
+msgstr "Skill Button"
+
+#: scripts/ui/hero_badge.gd:14
+msgid "충전"
+msgstr "Charge"
+
+#: scripts/ui/skill_button_drawer.gd:77
+msgid "톡"
+msgstr "Tap"
+
+#: scripts/ui/skill_button_drawer.gd:77
+msgid "꾹"
+msgstr "Hold"
+
+#: scripts/ui/settings_screen.gd:15
+msgid "조작 안내"
+msgstr "Controls Guide"
+
+#: scripts/ui/settings_screen.gd:14
+msgid "이야기"
+msgstr "Story"
+
+#: scripts/ui/credits_screen.gd:216 scripts/ui/settings_screen.gd:335
+msgid "만든 이들"
+msgstr "Credits"
+
+#: scripts/ui/settings_screen.gd:15
+msgid "언어"
+msgstr "Language"
+
+#: scripts/ui/settings_screen.gd:329
+msgid "켬"
+msgstr "On"
+
+#: scripts/ui/settings_screen.gd:329
+msgid "끔"
+msgstr "Off"
+
+#: scripts/ui/stage_card_drawer.gd:72
+msgid "이김"
+msgstr "Won"
+
+#: scripts/ui/stage_card_drawer.gd:77
+msgid "잠김"
+msgstr "Locked"
+
+#: scripts/ui/title_screen.gd:162
+msgid "입장"
+msgstr "Enter"
+
+#: data/intro/story_intro.tres:caption
+msgid "한얼"
+msgstr "Haneol"
