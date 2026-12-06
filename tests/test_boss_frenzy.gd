@@ -244,3 +244,15 @@ func test_dead_boss_drops_the_pending_swap() -> void:
 	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
 	assert_object(e.attack.patterns[0]).is_same(before[0])
 	assert_float(e.attack.hold_left).is_equal(0.0)
+
+
+## 광폭 새 기술 (add_tag, 메인 12-07): 묶음에서 그 꼴 첫 기술 하나만, 이미 뽑혀 있으면 안 더함, 꼴이 비면 예전 그대로.
+func test_added_skill_takes_tagged_once() -> void:
+	var pool: BossDrawPool = preload("res://data/enemies/draw/hansan_pool.tres")
+	var base := [_attack(EnemyAttackData.Kind.SLAM, 0.9, 2.0, 0.5)]
+	var s := BossFrenzy.added_skill(base, pool, "control")
+	assert_object(s).is_not_null()
+	assert_bool("control" in s.draw_tags).is_true()
+	assert_object(BossFrenzy.added_skill(base + [s], pool, "control")).is_null()
+	assert_object(BossFrenzy.added_skill(base, pool, "")).is_null()
+	assert_object(BossFrenzy.added_skill(base, null, "control")).is_null()

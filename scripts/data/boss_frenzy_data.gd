@@ -6,6 +6,10 @@ extends Resource
 ## 지옥 단계(extra_phase, 15%)와 다른 문턱 — 광폭은 단계가 아니라 상태라 그 뒤 단계에도 그대로 걸린다.
 
 @export var hp_frac: float = 0.25
+@export_group("광폭 새 기술 (메인 12-07 북극성 \"잡몹은 쓸어버리고 우두머리는 빡세게\")")
+## 비어 있지 않으면 광폭이 켜질 때 우두머리 뽑기 묶음(BossFeelData.draw_pool)에서 draw_tags에 이 꼴이 있는 첫 기술을
+## 광폭 공격 목록에 더한다 (이미 뽑혀 있으면 안 더함). 처음 쓸 때 이름 외침 + 예고 더 길게는 뽑기 기술과 같다. "" = 예전 그대로.
+@export var add_tag: String = ""
 @export_group("빠르게")
 ## 쿨타임 × (공격 사이 간격), 회복 × (치고 난 뒤 틈). 줄여도 쿨타임은 gap_min, 조합 끝 회복은 end_recovery_min 밑으로 안
 ## (원래 그보다 짧으면 그대로) — 우두머리 리듬 규칙(test_boss_rhythm: 때릴 틈)을 광폭에서도 아주 깨지 않게.
