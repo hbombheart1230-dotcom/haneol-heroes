@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>영웅 비교 분석</title>
+<title>영웅 평가표</title>
 <style>
 :root{--bg:#f7f5f0;--fg:#1d1b18;--mute:#6d675e;--line:#ddd6ca;--card:#fff;--acc:#8a2b1f;--soft:#f0ebe2;--good:#2f6b3a;--warn:#9a5a00}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161a;--fg:#ece8e1;--mute:#a39d93;--line:#34313a;--card:#1f1e23;--acc:#e08a6d;--soft:#26252b;--good:#7fc48a;--warn:#e0a85a}}
@@ -15,11 +15,12 @@ th{background:var(--soft);font-weight:600;text-align:center}td.t,th.t{text-align
 .chip{display:inline-block;padding:0 6px;margin:1px;border-radius:9px;background:var(--soft);font-size:12px}
 ul{margin:4px 0 4px 18px;padding:0}li{margin:3px 0}.card{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px;margin:8px 0}
 </style></head><body>
-<header><h1>영웅 비교 분석</h1><div class="meta" id="meta"></div></header>
+<header><h1>영웅 평가표 — 정본</h1><div class="meta" id="meta"></div><div class="meta"><a href="index.html">수치표</a> · <a href="roster.html">적 배치표</a> · 칸 넣는 법: tools/stats_table/evidence/README.md</div></header>
 <main id="main"><p class="k">불러오는 중…</p></main>
 <script src="calc.js"></script>
 <script src="growth.js"></script>
 <script src="feel.js"></script>
+<script src="evidence.js"></script>
 <script>
 // 표의 숫자는 모두 stats.json(1장 판)에서 계산 — 식은 calc.js·아래 함수. [추정] = 가정이 들어간 값.
 const BASE=new URLSearchParams(location.search).get("v")||"",COUNTER_EVERY=6,GRADE=["하","중","상"];
@@ -84,17 +85,17 @@ return `<div class="wrap"><table><thead><tr><th class="t">축</th>${rows.map(r=>
 return `<tr><td class="t"><b>${ax}</b></td>${list.map((x,j)=>`<td class="t"><span class="${ax==="조작 난도"?"":hcls(gr[j])}">${GRADE[gr[j]]}</span> <span class="f">${esc(x[1])}</span></td>`).join("")}</tr>`}).join("")+"</tbody></table></div>"}
 function render(){V=S.versions[BASE]||S.versions[S.order[S.order.length-1]];const m=V.meta;document.getElementById("meta").textContent=`판 ${m.label} (?v=키로 바꿈: ${S.order.join(", ")}) · ${m.ref} · ${m.sha.slice(0,8)} · ${m.date} — 숫자는 stats.json에서 계산 (고른 판), 4절 글은 16.1 숫자로 쓰고 18에서 바뀐 것만 덧붙임`;
 const rows=heroRows(false),after=heroRows(true),A=axes(rows);let o=`<p class="note">무리 = 졸병 ${CROWD}마리가 영웅 둘레 350px 원에 고르게 있다는 가정 (build/plan/skill4_compare_12-05.md), 기술은 보통 끝 단계 판정 크기(×1.3). 반격은 회피 성공 ${COUNTER_EVERY}초에 한 번 [추정], 4번은 다 모아 쓴 경우. 우두머리 기절은 ×${ai().boss_cc_scale}·4초 안 거듭 ×${ai().cc_dr_step}.</p>`;
-o+=`<h2>1. 기술 비교</h2>`+basicTable(rows)+SLOTS.map(([k,l])=>slotTable(rows,k,l)).join("");
+o+=`<h2>0. 판단 — 사용자 체감 · 북극성 · 난이도</h2>`+evIndex()+evSection("체감")+evSection("북극성")+evSection("난이도");
+o+=`<h2>1. 축 — 12-06 평가표 (영웅마다 자기 축 1등 + 보이는 대가)</h2><h3>축 점수 ${evBadge("model",m.label,m.date)}</h3><p class="note">넷 중 상대 점수: 가장 낮은 값~가장 높은 값을 셋으로 나눠 위 상·가운데 중·아래 하 (넷이 20% 안에 모이면 모두 중). 생존 = 실질 HP × (1 + 초당 내닫기 무적 몫) + 반격 회복×10 [추정 가중]. 조작 난도는 손 점수 [추정].</p>`+axesTable(rows,A)+evSection("축")+evSection("어긋난 칸")+feelSection(rows)+evSection("피해 몫")+evSection("맞대기")+evSection("고칠 것")+evRest();
+o+=`<h2>2. 기술 비교 ${evBadge("model",m.label,m.date)}</h2>`+basicTable(rows)+SLOTS.map(([k,l])=>slotTable(rows,k,l)).join("");
 o+=`<h3>1번 4타 — 세종·사임당을 '연타 끝마다'로 바꾸면 (스킬 세션 작업 중인 변경)</h3>`+table([["영웅",r=>esc(r.h.display_name),{t:1}],["지금 간격",r=>n(rows.find(x=>x.h.id===r.h.id).sl.tap.ev)+"초"],["바꾼 뒤 간격",r=>n(r.sl.tap.ev)+"초"],
 ["혼자 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.solo,1)} → ${n(r.sl.tap.solo,1)}`],["무리 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.crowd,1)} → ${n(r.sl.tap.crowd,1)}`],["우두머리 1초 지금 → 뒤",r=>`${n(rows.find(x=>x.h.id===r.h.id).sl.tap.boss,1)} → ${n(r.sl.tap.boss,1)}`]],after);
-o+=`<h2>2. 4번 모아 쓰기 — 모은 만큼 무엇이 커지나</h2><p class="note">"조금·반·거의·다" = 모은 비율 1/6·1/2·5/6·1 (괄호는 그만큼 누른 시간, 누르기 시작 문턱 0.2초 뒤부터 [추정]). 계단식은 3마디: 1/3 전은 최소, 다 모으면 맨 끝.</p>`+heroes().map(chargeStages).join("");
-o+=`<h2>3. 축 점수</h2><p class="note">넷 중 상대 점수: 가장 낮은 값~가장 높은 값을 셋으로 나눠 위 상·가운데 중·아래 하 (넷이 20% 안에 모이면 모두 중). 생존 = 실질 HP × (1 + 초당 내닫기 무적 몫) + 반격 회복×10 [추정 가중]. 조작 난도는 손 점수 [추정].</p>`+axesTable(rows,A);
-o+=feelSection(rows);
+o+=`<h2>3. 4번 모아 쓰기 — 모은 만큼 무엇이 커지나</h2><p class="note">"조금·반·거의·다" = 모은 비율 1/6·1/2·5/6·1 (괄호는 그만큼 누른 시간, 누르기 시작 문턱 0.2초 뒤부터 [추정]). 계단식은 3마디: 1/3 전은 최소, 다 모으면 맨 끝.</p>`+heroes().map(chargeStages).join("");
 o+=growthSection();o+=document.getElementById("analysis").innerHTML;document.getElementById("main").innerHTML=o}
-fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(s=>{S=s;render()})
+Promise.all([fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch("evidence.json").then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([s,e])=>{S=s;EV=e;render()})
 .catch(e=>{document.getElementById("main").innerHTML=`<p class="b">stats.json을 못 읽음 (${esc(e.message)}). 같은 폴더에 stats.json·calc.js가 있어야 함.</p>`});
 </script>
-<template id="analysis"><h2>4. 분석 — 정한 정체성에 맞게 강하고 약한가</h2>
+<template id="analysis"><details><summary><b>옛 분석 글 (16.1~18 덧붙임) — 정본 아님, 판단은 위 0·1절</b></summary><h2>옛 분석 — 정한 정체성에 맞게 강하고 약한가</h2>
 <p class="note">기준: 순신 = 속도, 광개토 = 무게, 세종 = 범위, 사임당 = 시간·영역. 피해 숫자는 그대로 두고 범위·시간·속도로 고친다. 아래 숫자는 위 표(1장 16.1, 보통 끝 단계)에서 가져옴. 고칠 방향만 적고 값은 정하지 않음.</p>
 <div class="card"><b>18에서 바뀐 것 (17 → 18, 1장 영웅 값)</b> — 요약 보고서 build/plan/compare_summary_18.md<ul>
 <li>순신 2번 파도격 쿨 4.5→2.5초: 무리 10.5→18.8, 혼자 3.3→6 — ① 어긋남이 반쯤 풀림 (여전히 2번 넷 중 꼴찌, 광개토·세종 84~86).</li>
@@ -103,21 +104,6 @@ fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}
 <li>그래서 무리 1초 합: 광개토 658→608, 순신 498→424 (넷 중 꼴찌), 세종 745·사임당 470 그대로.</li>
 <li class="w">고침 (12-06 저녁, 스킬 세션 지적): 뽑기가 이름에 glyph·trail이 든 칸을 빼서 정음진 글자 판정(glyph_hit_radius 46)·풀벌레 지나간 자리 느림이 없었고, 정음진·풀벌레·벽력 끌기 반경을 단계 크기로 키우지 않았음. 고친 뒤 정음진 무리 55→290 (×9.2마리, 띠 안 적이 머문다는 [추정]), 세종 무리 합 510→745 (1등), 벽력 1→3 ×2.2. 아래 16.1 글의 '정음진 가장 좁음'은 이 틀림 위에서 쓴 것.</li>
 <li>사람 봇 (12-07): 반격·파도격 전후, 4번 모은 맛 전후 모두 자기 전장 ±2 안 — 띠 안 움직임.</li></ul></div>
-<div class="card"><b>어긋난 칸 — 18 상태 (12-07)</b> — 12-06 평가표 목록 그대로, 처리됨 · 진행 중 · 남음<ul>
-<li><b>처리됨</b> ① 순신 2번 파도격 느림 — 쿨 4.5→2.5 (무리 10.5→18.8). 표엔 아직 2번 꼴찌지만 사용자 체감 "너무 시원해" → 순신은 기준, 더 안 건드림.</li>
-<li><b>진행 중</b> ② 광개토 넓이·묶기·생존 다 1등 — 18 반격 280→220 + 가까이(120px)만 띄움으로 줄였으나 무리 2등(654)·묶기 1등 그대로. 실측 잡몹 몫은 정복자 23%·뇌진격 22%.</li>
-<li><b>처리됨 (틀린 판단)</b> ③ 세종 1번 정음진 가장 좁음 — 뽑기 오류(글자 판정 칸 빠짐)였음. 실측 잡몹 몫 33% 넷 중 1등.</li>
-<li><b>처리됨</b> ④ 세종 4번 성좌진 짧음 — 18 부채 70→130°·별 사이 넓어짐·'거의' 작은 큰 별. 체감 확인은 사용자 판에서.</li>
-<li><b>처리됨 (틀린 판단)</b> ⑤ 사임당 1번 풀벌레 빈칸 — 표 계산 틀림. 실측 잡몹 몫 25%, 우두머리급만 약함(의도한 너프).</li>
-<li><b>남음</b> ⑥ 사임당 2번 발묵 웅덩이 3초 &lt; 쿨 3.5초 — 18도 그대로라 바닥이 끊김.</li>
-<li><b>처리됨</b> ⑦ 사임당 4번 화폭 끝맛 — 18 조임 2→4번·먹 자국 0→3초(느림 ×0.7).</li>
-<li><b>처리됨</b> ⑧ 공통 3번 반격 모양 같음 — 18에서 갈림 (순신 앞 부채 3번 벰 · 광개토 가까이 띄움 · 세종 360px 느림 3초 · 사임당 매화 꽃자리 2.5초).</li>
-<li><b>진행 중</b> 단계 모습: 3단계가 모든 기술 같은 ×1.3+금빛 고리, 4단계는 1.12배라 안 보임 — 색감 세션 설계안(skill_look_growth_12-07.md, 아직 안 만듦).</li></ul></div>
-<div class="card"><b>실제 판 몫 (18, 사람 봇, 12-06 밤) — 1번이 영웅 피해에서 차지한 몫</b> — tools/stats_table/probe/skill_share_ap.gd, 자기 1장 전장 보통, miss 0.2, 씨앗 6, 패는 봇이 첫 장<ul>
-<li>잡몹: 풀벌레 24.7% · 해룡참 29.5% · 정음진 33.4% · 뇌진격 22.4% — <span class="w">풀벌레는 빈칸이 아님, 넷 중 셋째</span>. 피해 양도 6판 합 1.9만으로 해룡참 1.8만·뇌진격 2.3만과 같은 줄.</li>
-<li>정예(물결): 풀벌레 21.3% · 해룡참 49.9% · 정음진 22.9% · 뇌진격 19.6%.</li>
-<li>중간 우두머리: 풀벌레 2.6% · 해룡참 21.6% · 정음진 24.2% · 뇌진격 9.7% / 우두머리: 6.6% · 36.5% · 18.8% · 16.1% — 우두머리급에만 약함 (물기 ×0.25·털기·범위 물기 빠짐, 의도한 너프).</li>
-<li class="w">표가 틀린 곳: (1) 범위 물기를 무리 아무 자리 중심으로 세어 문 적 자신을 뺐음 → 한 입 1.3→2.3마리, 무리 9→16 (고침, 낙뢰 벼락도 같은 틀림 → 90→136). (2) 남은 차이는 무리 모형 탓: 22마리가 영웅 둘레 350px에 늘 머문다고 보아 넓은 판정 기술은 맞는 수를 다 받고(정음진 290), 적이 죽어 넘치는 피해·흩어진 적을 못 봄. 풀벌레는 화면 어디든 날아가 따로 무니 그 모형에서 손해 — 무리 1초 칸은 '빽빽한 떼 상한'으로 읽을 것.</li></ul></div>
 <div class="card"><b>한눈에 (16.1 기준 글)</b><ul>
 <li>무리 쓸기는 광개토가 혼자 앞섬 (1초 합 658, 나머지 셋 475~498). 묶기·생존도 광개토가 상 — <span class="b">무게 영웅이 넓이·묶기·버티기까지 다 1등</span>이라 약점이 거리 하나뿐.</li>
 <li>순신은 빠름이 평타·4타·내닫기 칸에서 분명 (한 바퀴 0.75초, 4타 1.08초마다, 내닫기 4칸·무적 44%/초). 그런데 <span class="b">2번 파도격이 넷 중 가장 느리고 약함</span> (4.5초, 무리 10.5).</li>
@@ -152,5 +138,5 @@ fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}
 <li class="w">3번 반격: 반경 299~410px로 넷 다 무리 원(350px)을 거의 다 덮음 → 개성이 모양에 없음. 방향: 순신 = 빠르고 좁게 여러 번, 광개토 = 가까이 무겁게 기절, 세종 = 멀리 느림, 사임당 = 오래 남는 꽃 자리 (반경·시간으로 갈라 주기).</li>
 <li>4번 모으기 본보기: 순신 해일검기처럼 피해·크기·시간이 같이 커지면 '모은 맛'이 보임. 낙뢰·성좌진은 개수만, 화폭은 크기·시간만.</li>
 <li>근거 노트: build/plan/skill4_compare_12-05.md (4타 비교·약화 기록), build/plan/hero_output_12-03.md (0.4.5 기준 화력·생존, 광개토 쉬움 = 방어 배율). 이 페이지의 무리 수는 같은 밀도 가정이라 서로 비교만 믿을 것 — 실제 한 판 몫은 봇 측정으로.</li></ul>
-</template>
+</details></template>
 </body></html>

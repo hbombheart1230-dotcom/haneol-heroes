@@ -31,4 +31,5 @@ for pair in "$@"; do
     "out=$OUT/parts/$key.json" "label=$key" "ref=$ref" "sha=$sha" "date=$date" 2>&1 | grep -E "stats_table|SCRIPT ERROR|Parse Error" || true
 done
 "$GODOT" --headless --path "$src" --script "$HERE/bundle.gd" -- "parts=$OUT/parts" "tpl=$HERE/viewer.html" "out=$OUT" 2>&1 | grep -E "stats_table|ERROR" || true
+python -I "$HERE/bundle_evidence.py" "$OUT" || true
 echo "→ $OUT/index.html"
