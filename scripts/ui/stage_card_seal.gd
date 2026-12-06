@@ -1,0 +1,75 @@
+class_name StageCardSeal
+extends RefCounted
+## 깬 전장 패의 '한 단 위로' 인장 단추 (전장 고르기 나안, 사용자 12-08): 보통으로 이긴 패에 그 전장의 다음 단계
+## (어려움 → 지옥)가 열려 있고 아직 그 단계로 안 이겼으면, 이김 도장 아래에 붓으로 두른 인장을 그린다.
+## 누르면 그 단계로 바로 그 전장에 나선다 (StageSelect). 글 없이 표시만: 인장 + 보상 붓 점 넷 (어려움 = 기술 4단계).
+## 처음 한 번만 위쪽 안내 줄에 뜻을 알려 준다 (GameSettings.tips_seen의 TIP). 붉은 먹은 쓰지 않는다 (적 위험 전용).
+
+const TIP := &"stage_seal"
+const HARD_INK := Color(0.36, 0.5, 0.73)
+const HELL_INK := Color(0.4, 0.34, 0.66)
+const DOTS := 4
+const RADIUS := 32.0
+
+
+## 이 영웅이 이 전장(owner 캠페인의 stage_id)에서 다음으로 도전할 단계: 보통 위로 열린 단계를 낮은 것부터 보며
+## 아직 이 전장을 그 단계로 안 이긴 첫 단계. 닫힌 단계를 만나면 멈춘다 (없으면 null).
+static func next_level(hero: HeroData, owner: HeroData, progress: CampaignProgress, stage_id: StringName) -> DifficultyData:
+	if hero == null or stage_id == &"":
+		return null
+	var list := DifficultyList.get_default()
+	var levels: Array[DifficultyData] = []
+	for e in list.entries:
+		if e and e.level > 0:
+			levels.append(e)
+	levels.sort_custom(func(a: DifficultyData, b: DifficultyData) -> bool: return a.level < b.level)
+	for e in levels:
+		if not DifficultyUnlock.is_open(e, hero, owner, progress, list):
+			return null
+		if not DifficultyUnlock.cleared_at(hero.id, e.level).has(String(stage_id)):
+			return e
+	return null
+
+
+## 패 r 오른쪽 칸 가운데 x (StageCardDrawer 상태 도장과 같은 줄).
+static func column_x(r: Rect2) -> float:
+	return r.end.x - 80.0
+
+
+## 누를 자리 (손가락 크기: 120 x 104, 패 오른쪽 아래).
+static func rect(r: Rect2) -> Rect2:
+	return Rect2(column_x(r) - 60.0, r.position.y + 96.0, 120.0, 104.0)
+
+
+static func ink_of(e: DifficultyData) -> Color:
+	return HELL_INK if e and e.level >= 2 else HARD_INK
+
+
+## 이김 도장 (작게, 위) + 인장 (가운데) + 보상 점 넷 (어려움만, 빈 점 = 아직).
+static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool) -> void:
+	var cx := column_x(r)
+	var stamp := Rect2(Vector2(cx - 44.0, r.position.y + 26.0), Vector2(88.0, 64.0))
+	c.draw_rect(stamp, Color(StageCardDrawer.INK_RED, 0.9))
+	c.draw_rect(stamp.grow(-5.0), Color(Ink.PAPER, 0.85), false, 3.0)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(stamp.position.x, stamp.position.y + 44.0), "이김", 32, Ink.PAPER, stamp.size.x,
+		Color(0, 0, 0, 0.0), 0)
+	var col := ink_of(e)
+	var ctr := Vector2(cx, r.position.y + 138.0)
+	if pressed:
+		Ink.blob(c, ctr, RADIUS * 0.95, Color(col, 0.35), 1.7, 0.2)
+	for k in 3:  # 붓으로 여러 겹 두른 테
+		InkPaint.ring(c, ctr, RADIUS + k * 1.6 - 1.6, Color(col, 0.95 - k * 0.2))
+	for k in 3:  # 붓 획 셋: 한 단 위로
+		var y := ctr.y + 12.0 - k * 12.0
+		c.draw_polyline(PackedVector2Array([Vector2(ctr.x - 16.0 + k * 3.0, y), Vector2(ctr.x - 4.0 + k * 3.0, y - 2.0),
+			Vector2(ctr.x + 16.0 + k * 3.0, y - 4.0)]), Color(0.78, 0.85, 0.94), 6.0 - k)
+	if e and e.level == 1:
+		for k in DOTS:
+			InkPaint.ring(c, Vector2(cx - 36.0 + k * 24.0, r.position.y + 186.0), 6.0, Color(col, 0.9))
+
+
+## 처음 한 번 위쪽 안내 줄: 인장의 뜻과 어려움 보상 (짧은 우리말 한 줄).
+static func hint_line(e: DifficultyData) -> String:
+	if e and e.level >= 2:
+		return "푸른 인장을 누르면 이 전장을 %s으로 다시" % e.title
+	return "푸른 인장을 누르면 이 전장을 %s으로 다시 · 이기면 기술 4단계" % (e.title if e else "어려움")

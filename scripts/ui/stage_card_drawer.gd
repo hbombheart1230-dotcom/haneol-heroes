@@ -3,13 +3,15 @@ extends RefCounted
 ## 전장 패 하나 (StageSelect가 그린다): 왼쪽 무대 그림(StageTheme.card_art, 없으면 먹 동그라미), 연도·이름·한 줄,
 ## 오른쪽 상태 도장 — 이김(인주색 도장), 출전(금빛 단추), 잠김(어둡게 + 자물쇠 대신 "잠김"), 곧 열림(이름 없이도 성립).
 ## 아래 기록 한 줄 (그 영웅의 가장 높은 경지 · 가장 빨리 이긴 시간, GameSettings.stage_records).
-## glow ≥ 0이면 처음 하는 사람용으로 패 테두리가 금빛으로 숨 쉬고 "여기서 시작".
+## glow ≥ 0이면 패 테두리가 금빛으로 숨 쉬고 (새로 열린 다음 전장), start면 "여기서 시작" (처음 하는 사람).
+## seal이 있으면 (깬 패의 다음 단계, StageCardSeal) 오른쪽 칸은 작은 이김 도장 + 인장 단추 + 보상 점 (지도 칸 점은 뺀다).
 
 const INK_RED := Color(0.66, 0.12, 0.1)
 
 
 static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: CampaignProgress, i: int,
-		s: CampaignProgress.State, pressed: bool, glow: float = -1.0) -> void:
+		s: CampaignProgress.State, pressed: bool, glow: float = -1.0, start: bool = true,
+		seal: DifficultyData = null, seal_pressed: bool = false) -> void:
 	var slot: CampaignSlot = owner.campaign.slots[i]
 	var st := p.stage_of(slot.id)
 	var lit := s == CampaignProgress.State.OPEN or s == CampaignProgress.State.CLEARED
@@ -44,9 +46,12 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 	if rec != "":
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 182), rec, 19, Color(UiStyle.GOLD, 0.8), -1,
 			Color(0, 0, 0, 0.6), 3)
-	_draw_state(c, Rect2(r.end.x - 140, r.position.y + 40, 120, r.size.y - 80), s)
-	StageCardTier.draw_pips(c, r, i + 1, lit)  # 지도 칸 1·2·3
-	if glow >= 0.0:
+	if seal:
+		StageCardSeal.draw(c, r, seal, seal_pressed)
+	else:
+		_draw_state(c, Rect2(r.end.x - 140, r.position.y + 40, 120, r.size.y - 80), s)
+		StageCardTier.draw_pips(c, r, i + 1, lit)  # 지도 칸 1·2·3
+	if glow >= 0.0 and start:
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140, r.position.y + 36), "여기서 시작", 20,
 			Color(UiStyle.GOLD, 0.6 + 0.4 * glow), 120, Color(0, 0, 0, 0.7), 4)
 
