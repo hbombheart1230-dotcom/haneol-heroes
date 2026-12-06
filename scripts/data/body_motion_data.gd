@@ -8,10 +8,12 @@ extends Resource
 enum Kind {
 	SPIN,  ## 몸 돌려 베기: anims[0] 동작 + spin_sec초 동안 바라보는 쪽부터 한 바퀴 (휘감는 그림과 같은 쪽으로).
 	BLINK,  ## 순간이동 세 벰: 벰마다 그 쪽으로 blink_px 앞에 번쩍(지나간 길 붓 자국) + anims[k] 동작, 끝나면 제자리.
+	LUNGE,  ## 내딛어 베기: 기술이 정한 쪽으로 몸 그림이 lunge_px 내딛었다 돌아옴 (평타 내딛기 곡선) + anims[0].
+	LEAP,  ## 뛰어올라 내리찍기: anims[0](뜀)으로 leap_up초 동안 몸 그림이 leap_px 떴다가 내려오며 anims[1] (착지 = leap_up초).
 }
 
 @export var kind: Kind = Kind.SPIN
-## 몸 동작 이름 (SPIN은 [0]만, BLINK는 벰 k마다 anims[k % 크기]).
+## 몸 동작 이름 (SPIN·LUNGE는 [0]만, BLINK는 벰 k마다 anims[k % 크기], LEAP는 [0] 뜀 · [1] 내리찍기).
 @export var anims: Array[StringName] = [&"attack3"]
 @export_group("몸 돌려 베기 (SPIN)")
 ## 한 바퀴 시간(초)과 나눠 도는 칸 수 (8 = 8방향 시트).
@@ -28,3 +30,13 @@ enum Kind {
 @export var streak_tex: Texture2D
 @export var streak_width: float = 34.0
 @export var streak_time: float = 0.18
+@export_group("내딛어 베기 (LUNGE)")
+@export var lunge_px: float = 46.0
+@export var lunge_out: float = 0.07
+@export var lunge_back: float = 0.22
+## 동작 길이(초).
+@export var swing_sec: float = 0.3
+@export_group("뛰어올라 내리찍기 (LEAP)")
+## 뜨는 높이(px)와 떠 있는 시간(초) = 착지 시각. 판정이 착지에 맞춰 늦게 나가는 기술(QuakeSkill.land_delay)은 이 값과 같게.
+@export var leap_px: float = 48.0
+@export var leap_up: float = 0.1

@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit.tres" id="vfx_hit"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_impact.tres" id="vfx_impact"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake.tres" id="vs_quake"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_landing.tres" id="vs_quake_land"]
+[ext_resource type="Resource" path="res://data/heroes/body_motion/gwanggaeto_leap.tres" id="bm_leap"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_thunder_trail.tres" id="vs_thunder_trail"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_lightning.tres" id="vs_lightning"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_conqueror.tres" id="vs_conqueror"]
@@ -107,9 +109,10 @@ stun_time = 0.5
 knockback = 160.0
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
-vfx_impact = ExtResource("vs_quake")
+vfx_impact = ExtResource("vs_quake_land")
 impact_sfx = &"gugak_buk"
 cast_anim = &"cast_tap"
+body_motion = ExtResource("bm_leap")
 range_rings = false
 hero_over_fx = true
 cast_lead = 0.1

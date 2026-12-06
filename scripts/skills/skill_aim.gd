@@ -54,3 +54,13 @@ static func point_for(ctx: SkillContext, en: Enemy) -> Vector2:
 		return from + (en.global_position - from).limit_length(k.target_range if k else 520.0)
 	var f := ctx.player.facing if ctx.player.facing.length_squared() > 0.0001 else Vector2.UP
 	return from + f.normalized() * (k.target_default if k else 240.0)
+
+
+## 앞 부채 기술의 쪽 (반격 부채·해룡참 부채 파도): 막 공격한 적 → 가장 가까운 적 → 바라보는 쪽
+## (회피는 공격한 적에게서 멀어지는 내닫기라 내닫은 쪽은 등이 된다).
+static func cone_dir(ctx: SkillContext, center: Vector2) -> Vector2:
+	var en := target(ctx, true)
+	if en and en.global_position.distance_squared_to(center) > 1.0:
+		return (en.global_position - center).normalized()
+	var f := ctx.player.facing
+	return f.normalized() if f.length_squared() > 0.0001 else Vector2.UP

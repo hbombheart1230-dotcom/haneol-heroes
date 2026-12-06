@@ -86,7 +86,7 @@ func draw_set(v: VfxPieces, st: Dictionary) -> void:
 		var bk := float(st["band_k"])
 		# 기술 모습 성장 꾸밈: 같은 그림·uv라 고리 그림의 빈 가운데는 꾸밈도 비어 있다 (덩어리 없음)
 		LookDecor.piece(d, _fan, _pts, _cols, _uvs, center + shift, mid.rotated(d.piece_dir * PI * 0.5))
-		if d.band_inner_uv > 0.0 and bk < 0.999:  # 키운 그림의 띠를 예전 두께로 (안쪽 테를 바깥 테 쪽으로 당긴다)
+		if d.band_inner_uv > 0.0 and (bk < 0.999 or d.band_hollow):  # 키운 그림의 띠를 예전 두께로 (안쪽 테를 바깥 테 쪽으로 당긴다), 또는 가운데 비움
 			_draw_band(v, center + shift, radius * grow, (radius - d.band_inner_uv * size) * bk * grow, d.band_inner_uv, rot, tex)
 			continue
 		RenderingServer.canvas_item_add_triangle_array(v.get_canvas_item(), _fan, _pts, _cols, _uvs, _none_i, _none_f, tex.get_rid())

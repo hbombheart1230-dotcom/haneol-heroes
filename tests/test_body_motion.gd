@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## 영웅이 직접 치는 모습 (사용자 2026-12-08, BodyMotion): 순신 1번 4타 = 몸 돌려 베기, 반격 = 순간이동 세 벰.
+## 영웅이 직접 치는 모습 (사용자 2026-12-08, BodyMotion): 순신 1번 4타 = 내딛어 베기(부채 파도, test_tap_shapes), 반격 = 순간이동 세 벰,
+## 광개토 4타 = 뛰어올라 내리찍기. 몸 돌려 베기(SPIN)는 틀만 남아 있어 가짜 데이터로 본다.
 ## 그림만 바뀐다 — 플레이어 자리·피해는 그대로이고 몸 그림(PlayerView)만 돌거나 옮겨 갔다가 제자리로 온다.
 ## 반격 터짐 그림은 몸 밖에서 시작한다 ('튀는 효과를 몸에서 떼고'). 숫자는 데이터에서 읽는다.
 
@@ -53,7 +54,7 @@ func _ctx() -> SkillContext:
 func test_yi_data_uses_the_chosen_motions() -> void:
 	var tap: BodyMotionData = YI.kit.tap.body_motion
 	var counter: BodyMotionData = YI.kit.counter.body_motion
-	assert_int(tap.kind).is_equal(BodyMotionData.Kind.SPIN)
+	assert_int(tap.kind).is_equal(BodyMotionData.Kind.LUNGE)
 	assert_int(counter.kind).is_equal(BodyMotionData.Kind.BLINK)
 	for m: BodyMotionData in [tap, counter]:
 		for a in m.anims:
@@ -69,7 +70,8 @@ func test_counter_burst_starts_outside_the_body() -> void:
 
 
 func test_spin_turns_the_body_once_without_moving() -> void:
-	var tap := YI.kit.tap
+	var tap := YI.kit.tap.duplicate() as SkillDef
+	tap.body_motion = BodyMotionData.new()  # SPIN 기본값 (몸 돌려 베기 견본 12-07)
 	BodyMotion.on_cast(view, tap)
 	assert_str(view._oneshot).is_equal(String(tap.body_motion.anims[0]))
 	assert_bool(view._over_fx).is_true()  # 4타 동안 물결 위에 그린다 (hero_over_fx 그대로)

@@ -90,11 +90,7 @@ func body_dirs(dir: Vector2, n: int) -> Array[Vector2]:
 
 ## 부채 방향: 막 공격한 적 → 가장 가까운 적 → 바라보는 쪽 (회피는 공격한 적에게서 멀어지는 내닫기라 내닫은 쪽은 등이 된다).
 func cone_dir(ctx: SkillContext, center: Vector2) -> Vector2:
-	var en := SkillAim.target(ctx, true)
-	if en and en.global_position.distance_squared_to(center) > 1.0:
-		return (en.global_position - center).normalized()
-	var f := ctx.player.facing
-	return f.normalized() if f.length_squared() > 0.0001 else Vector2.UP
+	return SkillAim.cone_dir(ctx, center)
 
 
 ## 부채 한 번: 칼끝 반경 안·부채 안 적을 베고 붓 칼자국 (번갈아 좌우로 비스듬히).

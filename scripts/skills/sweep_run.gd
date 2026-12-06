@@ -35,7 +35,8 @@ static func delay_of(center: Vector2, pos: Vector2, start_angle: float, dir_sign
 
 
 func _init(p_strike: Callable, center: Vector2, targets: Array[Enemy], start_angle: float, dir_sign: float,
-		sweep: float, ticks: int = 0, p_on_tick: Callable = Callable(), p_on_done: Callable = Callable(), turns: int = 1) -> void:
+		sweep: float, ticks: int = 0, p_on_tick: Callable = Callable(), p_on_done: Callable = Callable(), turns: int = 1,
+		p_delays: PackedFloat32Array = PackedFloat32Array()) -> void:
 	strike = p_strike
 	on_tick = p_on_tick
 	on_done = p_on_done
@@ -47,8 +48,9 @@ func _init(p_strike: Callable, center: Vector2, targets: Array[Enemy], start_ang
 	announce_hits = targets.size()  # 발동 소리·흔들림은 누르는 순간 (SkillCaster)
 	_delays.resize(targets.size())
 	_done.resize(targets.size() * _turns)
-	for i in targets.size():
-		_delays[i] = delay_of(center, targets[i].global_position, start_angle, dir_sign, _sweep)
+	for i in targets.size():  # p_delays를 주면 그 시각 (앞으로 펴지는 파도: 거리 순서, HaeryongSkill 부채)
+		_delays[i] = p_delays[i] if p_delays.size() == targets.size() else delay_of(center, targets[i].global_position,
+			start_angle, dir_sign, _sweep)
 	_done.fill(0)
 	tick(0.0)  # 시작 방향의 적은 누르는 순간 바로
 

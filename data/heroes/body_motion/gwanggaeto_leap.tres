@@ -3,9 +3,10 @@
 [ext_resource type="Script" path="res://scripts/data/body_motion_data.gd" id="1_bm"]
 
 [resource]
-resource_name = "몸 돌려 베기"
+resource_name = "뛰어올라 내리찍기"
 script = ExtResource("1_bm")
-kind = 0
-anims = Array[StringName]([&"attack3"])
-spin_sec = 0.32
-spin_steps = 8
+kind = 3
+anims = Array[StringName]([&"jump_leap", &"attack3"])
+leap_px = 48.0
+leap_up = 0.1
+swing_sec = 0.3
