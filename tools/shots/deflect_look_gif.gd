@@ -155,20 +155,25 @@ func _run() -> void:
 func _options(opt: String) -> void:
 	ArrowDeflect.stat_reset()
 	var d := ArrowDeflect.get_default()
-	if opt.contains("A"):
+	if opt.contains("A"):  # 폰에선 세계가 0.4배쯤 → 그림을 크게 (탄 자리 금·먹 터짐 지름 320, 멈칫 0.08)
 		d.cue_vfx = load("res://data/vfx/arrow_deflect_cue.tres") as SkillVfxData
-		d.cue_stop = 0.05
+		d.cue_level = 3
+		d.cue_vfx.decal_size = 320.0
+		d.cue_stop = 0.08
 		d.cue_sfx = &"gugak_pyeon"
-	if opt.contains("B"):
-		d.trail_points = 10
-		d.length = 170.0
-		d.width = 40.0
-		d.speed = 800.0
-	if opt.contains("C"):
-		d.hit_stop = 0.06
-		d.hit_shake = 0.25
+	if opt.contains("B"):  # 획 260×70 (폰 약 100×28), 느리게 700, 금 꼬리 14점
+		d.trail_points = 14
+		d.trail_width_k = 1.0
+		d.length = 260.0
+		d.width = 70.0
+		d.speed = 700.0
+	if opt.contains("C"):  # 맞을 때 멈칫 0.08·흔들림·큰 터짐 지름 360, 처음 한 번 '튕겨내기' 큰 글
+		d.hit_stop = 0.08
+		d.hit_shake = 0.3
 		d.hit_big_vfx = load("res://data/vfx/arrow_deflect_hit_big.tres") as SkillVfxData
+		d.hit_big_vfx.decal_size = 360.0
 		d.first_label = "튕겨내기"
+		d.label_size = 64
 
 
 ## keep 말고 모든 적을 화면 밖에 세워 둔다 (지우면 물결이 끝나 구역을 넘어간다).
