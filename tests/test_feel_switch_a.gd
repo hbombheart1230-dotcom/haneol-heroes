@@ -62,7 +62,7 @@ func test_heavy_bite_is_heavier_than_yi() -> void:
 	for b: BladeBiteData in (_item(IDS[0])["values"] as Array).slice(1):
 		assert_bool(b.enabled and b.finisher).is_true()
 		assert_float(b.stop_for(3)).is_greater(b.stop_for(1))
-		assert_float(b.stop_for(3)).is_equal(b.finisher_stop)
+		assert_float(b.stop_for(3)).is_equal_approx(b.finisher_stop, 0.0001)  # stop_times는 float32
 		assert_float(b.release_speed).is_less(yi.release_speed)
 
 
@@ -122,6 +122,7 @@ func test_backstep_survives_shot_recoil() -> void:
 	a.projectile_scene = preload("res://scenes/projectile.tscn")
 	a.projectile_parent = self
 	a.data = BasicAttackData.new()
+	a.data.use_melee = false  # 가까워도 던진다 (세종처럼)
 	a.data.throw_backstep = (_item(IDS[2])["values"] as Array)[2]
 	add_child(a)
 	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
