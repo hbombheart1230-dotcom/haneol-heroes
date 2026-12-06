@@ -109,13 +109,15 @@ func header() -> PackedStringArray:
 	var rc: RunConfig = _main.run_config
 	return PackedStringArray([
 		"# hero=%s stage=%s difficulty=%d result=%s device=%s toggles=%s" % [hero.id if hero else &"-",
-			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), TestToggles.summary()],
+			rc.stage.id if rc and rc.stage else &"-", rc.difficulty_level if rc else -1, result, OS.get_model_name(), TestToggles.applied_summary],
 		HitRecord.header(),
 	])
 
 
 ## 지금까지를 파일로 (같은 판은 같은 파일에 덮어쓴다).
 func write() -> void:
+	if not _pending.is_empty():  # 앱이 뒤로·장면이 빠질 때 이번 프레임 맞음도
+		_flush()
 	if not _dirty or lines.is_empty():
 		return
 	if path == "":
