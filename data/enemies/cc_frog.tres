@@ -365,7 +365,7 @@ phase_anim = &"attack2"
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
-phase_mids_by_mode = PackedInt32Array(0, 0, 1)
+phase_mids_by_mode = PackedInt32Array(0, 0, 2)
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("rd_trait")
