@@ -25,3 +25,25 @@ extends Resource
 @export var deflect_sfx: StringName = &"slash"
 @export var hit_sfx: StringName = &"w_heavy"
 @export var hit_vfx: SkillVfxData
+
+@export_group("방안 A · 튕기는 순간 (조사 12-07, 기본 끔)")
+## 탄 자리 붓 터짐 그림·단계, 짧은 멈칫(초, 0 = 끔), 소리·높이.
+@export var cue_vfx: SkillVfxData
+@export var cue_level: int = 0
+@export var cue_stop: float = 0.0
+@export var cue_sfx: StringName = &""
+@export var cue_pitch: float = 1.0
+@export_group("방안 B · 되날아가는 획 꼬리 (기본 끔)")
+## 지나온 자리 점 수 (0 = 끔), 꼬리 굵기 배(획 굵기 대비), 색.
+@export var trail_points: int = 0
+@export var trail_width_k: float = 0.8
+@export var trail_color: Color = Color(1.0, 0.82, 0.35, 0.8)
+@export_group("방안 C · 맞힘·처음 한 번 (기본 끔)")
+## 맞을 때 멈칫(초)·흔들림·큰 타격 그림, 판에서 처음 튕겼을 때 영웅 머리 위 글 (비면 끔)·높이·크기(-1 = 기본)·남는 시간 배.
+@export var hit_stop: float = 0.0
+@export var hit_shake: float = 0.0
+@export var hit_big_vfx: SkillVfxData
+@export var first_label: String = ""
+@export var label_lift: float = 110.0
+@export var label_size: int = -1
+@export var label_dur: float = 1.4

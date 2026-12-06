@@ -39,6 +39,7 @@ var dir: Vector2 = Vector2.RIGHT
 var hit_done: bool = false
 var _age: float = 0.0
 var _fade: float = -1.0
+var _trail := PackedVector2Array()
 
 
 static func get_default() -> ArrowDeflectData:
@@ -75,6 +76,7 @@ static func volley_ok(key: String, cap: int) -> bool:
 ## 판이 바뀔 때 (시험·시뮬).
 static func reset() -> void:
 	_volley.clear()
+	DeflectCue.label_shown = false
 
 
 ## 화살 자리에서 쏜 적에게 튕겨낸다. 반환: 만든 노드 (꺼졌거나 쏜 적·영웅이 없으면 null).
@@ -102,6 +104,7 @@ static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	n.global_position = arrow.global_position
 	if d.deflect_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(d.deflect_sfx, 0.0, 1.15)
+	DeflectCue.on_deflect(d, n.ctx, n.global_position, n.dir)
 	return n
 
 
@@ -112,6 +115,7 @@ func _physics_process(delta: float) -> void:
 ## 한 틱. 반환: 끝났는지 (시험에서 직접 부른다).
 func step(delta: float) -> bool:
 	_age += delta
+	_trail = DeflectCue.push_trail(data, _trail, global_position)
 	queue_redraw()
 	if _fade >= 0.0:
 		_fade += delta
@@ -149,6 +153,7 @@ func _hit(en: Enemy) -> void:
 		Feedback.vfx_burst(data.hit_vfx, en.global_position, dir, 0)
 	if data.hit_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(data.hit_sfx, 0.0)
+	DeflectCue.on_hit(data, ctx, en)
 
 
 func _draw() -> void:
@@ -156,6 +161,7 @@ func _draw() -> void:
 	if tex == null:
 		return
 	var a := 1.0 - clampf(_fade / maxf(data.fade_time, 0.001), 0.0, 1.0) if _fade >= 0.0 else 1.0
+	DeflectCue.draw_trail(self, data, tex, _trail, a)
 	draw_set_transform(Vector2.ZERO, dir.angle(), Vector2.ONE)
 	var w := data.width * data.shadow_width
 	draw_texture_rect(tex, Rect2(-data.length, -w * 0.5, data.length, w), false, Color(data.shadow, data.shadow.a * a))  # 먹 그림자
