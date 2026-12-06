@@ -6,20 +6,14 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/noryang.ogg" id="full_noryang"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/noryang_boss.ogg" id="full_noryang_boss"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/noryang_1598/intro.ogg" id="intro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/noryang_1598/verse.ogg" id="verse"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/noryang_1598/chorus.ogg" id="chorus"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/noryang_1598/outro.ogg" id="outro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/noryang_1598/boss.ogg" id="boss"]
 
 [resource]
 script = ExtResource("1_song")
 intro = ExtResource("intro")
-verse = ExtResource("verse")
-chorus = ExtResource("chorus")
 outro = ExtResource("outro")
 bpm = 83.4
 bar_beats = 4
-boss = ExtResource("boss")
 boss_bpm = 143.6
 stage_takes = Array[AudioStream]([ExtResource("full_noryang")])
 boss_takes = Array[AudioStream]([ExtResource("full_noryang_boss")])

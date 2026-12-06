@@ -6,20 +6,14 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/gyeongbok_b.ogg" id="full_gyeongbok_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/gyeongbok_boss_b.ogg" id="full_gyeongbok_boss_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_gyeongbok/intro.ogg" id="intro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_gyeongbok/verse.ogg" id="verse"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_gyeongbok/chorus.ogg" id="chorus"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_gyeongbok/outro.ogg" id="outro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_gyeongbok/boss.ogg" id="boss"]
 
 [resource]
 script = ExtResource("1_song")
 intro = ExtResource("intro")
-verse = ExtResource("verse")
-chorus = ExtResource("chorus")
 outro = ExtResource("outro")
 bpm = 129.2
 bar_beats = 4
-boss = ExtResource("boss")
 boss_bpm = 123.0
 stage_takes = Array[AudioStream]([ExtResource("full_gyeongbok_b")])
 boss_takes = Array[AudioStream]([ExtResource("full_gyeongbok_boss_b")])

@@ -27,8 +27,10 @@ func test_ch1_alternates_two_whole_songs() -> void:
 				# 넘기는 때: 곡 끝에서 take_fade초 앞, 한 박 안쪽
 				var switch_at := o.beat_count * 60.0 / o.bpm
 				assert_float(o.get_length() - switch_at).is_between(song.take_fade, song.take_fade + 60.0 / o.bpm)
-		for sec in [&"intro", &"chorus", &"outro"]:  # 전주·후렴·후주는 구간 그대로
+		for sec in [&"intro", &"outro"]:  # 전주·후주는 구간 그대로
 			assert_bool(s.get_clip_stream(StageSong.SECTIONS.find(sec)) is AudioStreamOggVorbis).is_true()
+		assert_object(s.get_clip_stream(2)).is_null()  # 후렴 구간 파일은 정리됨 (보스는 곡 전체)
+		assert_str(String(RunMusic.section_for(&"boss", song))).is_equal("boss")
 
 
 func test_one_song_stages_repeat_that_whole_song() -> void:
@@ -46,7 +48,7 @@ func test_one_song_stages_repeat_that_whole_song() -> void:
 
 func test_song_without_takes_keeps_section_loop() -> void:
 	var song := StageSong.new()
-	song.verse = (load("res://data/songs/hansan_1592.tres") as StageSong).verse
+	song.verse = (load("res://data/songs/hansan_1592.tres") as StageSong).intro
 	var verse := song.interactive().get_clip_stream(1) as AudioStreamOggVorbis
 	assert_object(verse).is_not_null()
 	assert_bool(verse.loop).is_true()

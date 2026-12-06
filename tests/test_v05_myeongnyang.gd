@@ -37,7 +37,7 @@ func test_linked_into_the_game() -> void:
 func test_v05_music_is_wired() -> void:
 	var song: StageSong = STAGE.song
 	assert_object(song).is_not_null()
-	for part in [song.intro, song.verse, song.chorus, song.outro, song.boss]:
+	for part in [song.intro, song.outro, song.stage_takes[0], song.boss_takes[0]]:  # 곡 전체로 틀기 (1절·우두머리 구간 파일 없음)
 		assert_object(part).is_not_null()
-	assert_str(song.verse.resource_path).contains("/music/v05/")
-	assert_object(STAGE.music).is_equal(song.verse)
+	assert_str(song.intro.resource_path).contains("/music/v05/")
+	assert_object(STAGE.music).is_equal(song.stage_takes[0])

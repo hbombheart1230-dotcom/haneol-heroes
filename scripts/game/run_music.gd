@@ -49,7 +49,7 @@ func refresh() -> void:
 
 ## 신호 → 구간. 보스는 보스 판이 있으면 그것, 없으면 후렴.
 static func section_for(kind: StringName, song: StageSong) -> StringName:
-	if kind == &"boss" and song and song.boss:
+	if kind == &"boss" and song and (song.boss or not song.boss_takes.is_empty()):
 		return &"boss"
 	return SONG_SECTION[kind]
 

@@ -6,20 +6,14 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/sagun.ogg" id="full_sagun"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/sagun_boss.ogg" id="full_sagun_boss"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/sagun6jin/intro.ogg" id="intro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/sagun6jin/verse.ogg" id="verse"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/sagun6jin/chorus.ogg" id="chorus"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/sagun6jin/outro.ogg" id="outro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/sagun6jin/boss.ogg" id="boss"]
 
 [resource]
 script = ExtResource("1_song")
 intro = ExtResource("intro")
-verse = ExtResource("verse")
-chorus = ExtResource("chorus")
 outro = ExtResource("outro")
 bpm = 92.3
 bar_beats = 4
-boss = ExtResource("boss")
 boss_bpm = 129.2
 stage_takes = Array[AudioStream]([ExtResource("full_sagun")])
 boss_takes = Array[AudioStream]([ExtResource("full_sagun_boss")])

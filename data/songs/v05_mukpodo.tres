@@ -6,20 +6,14 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/mukpodo.ogg" id="full_mukpodo"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/mukpodo_boss.ogg" id="full_mukpodo_boss"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/intro.ogg" id="intro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/verse.ogg" id="verse"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/chorus.ogg" id="chorus"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/outro.ogg" id="outro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/mukpodo/boss.ogg" id="boss"]
 
 [resource]
 script = ExtResource("1_song")
 intro = ExtResource("intro")
-verse = ExtResource("verse")
-chorus = ExtResource("chorus")
 outro = ExtResource("outro")
 bpm = 139.7
 bar_beats = 4
-boss = ExtResource("boss")
 boss_bpm = 152.0
 stage_takes = Array[AudioStream]([ExtResource("full_mukpodo")])
 boss_takes = Array[AudioStream]([ExtResource("full_mukpodo_boss")])

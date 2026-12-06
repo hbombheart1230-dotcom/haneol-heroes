@@ -23,7 +23,7 @@ func test_stage_music_loops() -> void:
 		assert_bool((verse as AudioStreamPlaylist).loop).is_true()
 	else:
 		assert_bool((verse as AudioStreamOggVorbis).loop).is_true()
-	assert_str(STAGE.music.resource_path).is_equal(STAGE.song.verse.resource_path)
+	assert_str(STAGE.music.resource_path).is_equal(STAGE.song.stage_takes[0].resource_path)
 
 
 func test_mage_heroes_cast_with_magic_sound() -> void:

@@ -6,20 +6,14 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/silla.ogg" id="full_silla"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/silla_boss.ogg" id="full_silla_boss"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/silla_rescue/intro.ogg" id="intro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/silla_rescue/verse.ogg" id="verse"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/silla_rescue/chorus.ogg" id="chorus"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/silla_rescue/outro.ogg" id="outro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/silla_rescue/boss.ogg" id="boss"]
 
 [resource]
 script = ExtResource("1_song")
 intro = ExtResource("intro")
-verse = ExtResource("verse")
-chorus = ExtResource("chorus")
 outro = ExtResource("outro")
 bpm = 99.4
 bar_beats = 4
-boss = ExtResource("boss")
 boss_bpm = 143.6
 stage_takes = Array[AudioStream]([ExtResource("full_silla")])
 boss_takes = Array[AudioStream]([ExtResource("full_silla_boss")])

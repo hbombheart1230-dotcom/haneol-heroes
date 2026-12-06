@@ -12,8 +12,11 @@ func test_every_stage_has_a_complete_song() -> void:
 	for id in ["manchuria_395", "gyeongbokgung_1433", "chochungdo", "hansan_1592"]:
 		var st := load("res://data/stages/%s.tres" % id) as StageTheme
 		assert_object(st.song).is_not_null()
-		for sec in StageSong.SECTIONS:
+		for sec in [&"intro", &"outro"]:  # 1절·우두머리는 곡 전체 (stage_takes·boss_takes), 후렴 구간은 안 씀
 			assert_object(st.song.section_stream(sec)).is_not_null()
+		var s := st.song.interactive()
+		for i in [0, 1, 3, 4]:
+			assert_object(s.get_clip_stream(i)).is_not_null()
 		assert_float(st.song.bpm).is_greater(40.0)
 
 
@@ -27,17 +30,17 @@ func test_interactive_stream_has_named_clips_and_bar_transitions() -> void:
 	assert_int(s.get_transition_from_time(AudioStreamInteractive.CLIP_ANY, 2)).is_equal(
 		AudioStreamInteractive.TRANSITION_FROM_TIME_NEXT_BAR)
 	assert_bool(s.has_transition(AudioStreamInteractive.CLIP_ANY, 0)).is_true()  # → 전주 (바로)
-	var verse := s.get_clip_stream(1) as AudioStreamPlaylist  # 1장: 두 판 잇기 (test_song_two_takes)
+	var verse := s.get_clip_stream(1) as AudioStreamPlaylist  # 곡 전체 잇기 (test_song_full_takes)
 	var first := verse.get_list_stream(0) as AudioStreamOggVorbis
-	var chorus := s.get_clip_stream(2) as AudioStreamOggVorbis
+	var intro := s.get_clip_stream(0) as AudioStreamOggVorbis
 	var outro := s.get_clip_stream(3) as AudioStreamOggVorbis
 	assert_bool(verse.loop).is_true()
-	assert_bool(chorus.loop).is_true()
+	assert_bool(intro.loop).is_true()
 	assert_bool(outro.loop).is_false()
 	assert_float(first.bpm).is_equal(SONG.bpm)
-	assert_float(chorus.bpm).is_equal(SONG.bpm)
-	assert_int(chorus.bar_beats).is_equal(SONG.bar_beats)
-	assert_bool((SONG.verse as AudioStreamOggVorbis).loop).is_false()  # 원본 파일 리소스는 그대로
+	assert_float(outro.bpm).is_equal(SONG.bpm)
+	assert_int(outro.bar_beats).is_equal(SONG.bar_beats)
+	assert_bool((SONG.stage_takes[0] as AudioStreamOggVorbis).loop).is_false()  # 원본 파일 리소스는 그대로
 
 
 func test_play_starts_at_section_then_switches_same_song() -> void:
@@ -54,7 +57,7 @@ func test_play_starts_at_section_then_switches_same_song() -> void:
 	var p := MusicDirector.player()
 	assert_object(p.stream).is_same(SONG.interactive())
 	assert_int(SONG.interactive().initial_clip).is_equal(0)
-	assert_bool(MusicDirector.play(SONG, &"chorus")).is_true()  # 같은 노래: 구간만 바꾼다
+	assert_bool(MusicDirector.play(SONG, &"verse")).is_true()  # 같은 노래: 구간만 바꾼다
 	assert_object(p.stream).is_same(SONG.interactive())
 	assert_bool(MusicDirector.play(SONG, &"nope")).is_false()
 	assert_bool(MusicDirector.play(null, &"verse")).is_false()
@@ -150,7 +153,7 @@ func test_stage_plays_its_own_song() -> void:
 func test_every_stage_has_a_boss_version_with_its_own_tempo() -> void:
 	for id in ["manchuria_395", "gyeongbokgung_1433", "chochungdo", "hansan_1592"]:
 		var song := (load("res://data/stages/%s.tres" % id) as StageTheme).song
-		assert_object(song.boss).is_not_null()
+		assert_bool(song.boss_takes.is_empty()).is_false()
 		assert_float(song.boss_bpm).is_greater(song.bpm)  # 보스 판이 더 빠르다
 		var s := song.interactive()
 		assert_int(s.get_transition_from_time(AudioStreamInteractive.CLIP_ANY, 4)).is_equal(

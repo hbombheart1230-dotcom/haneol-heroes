@@ -34,7 +34,7 @@ func test_every_stage_loads_with_its_resources() -> void:
 		for z in st.zones:
 			if z.background_path != "":
 				assert_bool(ResourceLoader.exists(z.background_path)).override_failure_message("구역 배경 없음: " + id + " " + z.background_path).is_true()
-		for part in [st.song.intro, st.song.verse, st.song.chorus, st.song.outro, st.song.boss]:
+		for part in [st.song.intro, st.song.outro, st.song.stage_takes[0], st.song.boss_takes[0]]:
 			assert_object(part).override_failure_message("노래 구간 없음: " + id).is_not_null()
 			assert_float(part.get_length()).is_greater(1.0)
 

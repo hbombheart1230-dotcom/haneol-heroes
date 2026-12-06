@@ -31,6 +31,7 @@ const SECTIONS: Array[StringName] = [&"intro", &"verse", &"chorus", &"outro", &"
 @export var stage_takes: Array[AudioStream] = []
 @export var boss_takes: Array[AudioStream] = []
 @export var take_fade: float = 1.5
+## 곡 전체 목록이 있으면 1절·후렴·우두머리 구간 파일은 두지 않는다 (안 들려서 2026-12-07 정리, 전주·후주·반주만 남김).
 
 var _built: AudioStreamInteractive
 var _loops: Dictionary = {}

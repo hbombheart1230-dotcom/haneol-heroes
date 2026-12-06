@@ -6,20 +6,14 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/chochungdo_b.ogg" id="full_chochungdo_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/chochungdo_boss_b.ogg" id="full_chochungdo_boss_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_chochungdo/intro.ogg" id="intro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_chochungdo/verse.ogg" id="verse"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_chochungdo/chorus.ogg" id="chorus"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_chochungdo/outro.ogg" id="outro"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/v05/alt_chochungdo/boss.ogg" id="boss"]
 
 [resource]
 script = ExtResource("1_song")
 intro = ExtResource("intro")
-verse = ExtResource("verse")
-chorus = ExtResource("chorus")
 outro = ExtResource("outro")
 bpm = 129.2
 bar_beats = 4
-boss = ExtResource("boss")
 boss_bpm = 103.4
 stage_takes = Array[AudioStream]([ExtResource("full_chochungdo_b")])
 boss_takes = Array[AudioStream]([ExtResource("full_chochungdo_boss_b")])
