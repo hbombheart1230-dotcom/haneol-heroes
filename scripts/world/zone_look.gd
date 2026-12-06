@@ -39,6 +39,6 @@ static func apply(arena: Arena, z: ZoneData, st: StageTheme, pre: ZonePreload = 
 		if arena.bank:
 			var area := z.walk_area if z.walk_area.size() >= 3 else st.walk_area  # ZoneHop._apply와 같은 걷는 영역
 			arena.bank.setup(z.edge_bank if z.edge_bank else st.edge_bank, area)
-		arena.occluders.setup(st.occluder if own else z.occluder, arena.map, arena.map.texture, arena.map.rect, arena.map.material, items, st)
+		arena.occluders.setup(st.occluder if own else z.occluder, arena.map, arena.map.texture, arena.map.rect, arena.map.material, items, st, z.landmarks)
 	if arena.lights and arena.map:
 		arena.lights.setup(look, arena.map.rect, items, st.prop_textures, st.seed)

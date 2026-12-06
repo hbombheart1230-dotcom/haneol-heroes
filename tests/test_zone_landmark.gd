@@ -93,6 +93,8 @@ func test_arena_builds_and_swaps_landmarks() -> void:
 	for c in want:
 		assert_bool(arena.obstacles.circles.has(c)).override_failure_message("첫 구역 표지 막는 원이 장애물에 없음").is_true()
 	assert_int(arena.landmarks.items.size()).is_equal(st.zones[0].landmarks.size())
+	for l in st.zones[0].landmarks:  # 영웅이 표지 뒤에 서면 반투명으로 다시 그릴 칸 (리뷰 12-07: 영웅이 배 위에 그려지던 것)
+		assert_bool(arena.occluders._boxes.has(l.rect())).override_failure_message("표지 앞 가림 칸이 없음").is_true()
 	ZoneLook.apply(arena, st.zones[1], st)  # 다음 구역: 그 구역 표지로 (지금은 없음)
 	assert_int(arena.landmarks.items.size()).is_equal(st.zones[1].landmarks.size())
 	for c in want:

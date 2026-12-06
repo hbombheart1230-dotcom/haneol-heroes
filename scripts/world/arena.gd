@@ -126,7 +126,7 @@ func apply_theme(t: StageTheme) -> void:
 	if bank:
 		bank.setup(t.edge_bank, t.walk_area)
 	if occluders and map:
-		occluders.setup(t.occluder, map, tex, map.rect, map.material, props.items if props else [], t)
+		occluders.setup(t.occluder, map, tex, map.rect, map.material, props.items if props else [], t, first_landmarks(t))
 	if hazards:
 		hazards.setup(t.hazards)
 	queue_redraw()
