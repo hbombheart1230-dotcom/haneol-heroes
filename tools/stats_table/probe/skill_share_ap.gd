@@ -1,19 +1,18 @@
 extends "res://tools/sim/game_autopilot.gd"
-## 진짜 판 자동 조작 + 기술별 피해 몫 + 손맛 줄 (수치표 세션 2026-12-06·07). 보고용, 게임 코드는 그대로. 손맛 연구와 같이 쓰는 탐침 하나.
-## 피해 몫: 적 Health.damaged(applied)를 모두 더하고, 그중 SkillContext.hit을 거친 피해를 기술 id로 가른다
-## (SynergyState.active 끝에 '세기만 하는 짝'을 매 틱 붙여 hit 직전 adjust(ctx, en, dmg)를 받음). 나머지(평타·기술 탄 등) = other.
-## 적 등급: boss(is_boss) · mid(boss_feel) · elite(is_elite) · trash.
-## 손맛 줄 (판 하나, 적이 있는 틱만, 틱 = 게임 1/60초): 아래 [feel] 줄 칸 설명.
-## 돌리기 (뽑은 판 폴더에서, make.sh처럼 이 파일은 밖에 둠):
+## 손맛·제어·피해 몫 탐침 — 하나로 합친 것 (수치표 세션 + 손맛 연구 FeelProbe 15d92a4e, 2026-12-07). 보고용, 게임 코드는 그대로.
+## game_autopilot.gd만 있으면 돈다 (test/18 e598161e 그대로, HH_AP_FEEL 고침 필요 없음). 판 폴더 밖에 두고 -s로 주거나 tools/sim/에 복사.
 ##   HH_HUMAN=1 HH_AP_PORTRAIT=1 HH_AP_STAGE=chochungdo HH_AP_HERO=shin_saimdang HH_AP_SEEDS=11_23 HH_AP_MISS=0.2 \
 ##   godot --headless --fixed-fps 240 --path <판 폴더> -s <이 파일>
-## 결과 줄:
-##   [share] <전장>/<영웅> miss <m> seed <s> result <r> <등급> total <피해> | <기술id> <피해> <몫%> ; ...
-##   [feel] <전장>/<영웅> miss <m> seed <s> result <r> fight <초> still <%> atk_speed <배> free_speed <배> hits_s <수>
-##          stop_pct <%> stops_min <수> shakes_min <수> dash_min <수> after_dash <%> kills_min <수> unseen_hit <%> casts_min <수>
+## 결과 줄 (판마다):
+##  [share] <전장>/<영웅> miss <m> seed <s> result <r> <trash|elite|mid|boss> total <피해> | <기술id> <피해> <몫%> ; ...
+##    SkillContext.hit을 거친 피해를 기술 id로 (SynergyState.active 끝에 세기만 하는 짝), 나머지(평타·기술 탄 등) = other.
+##  [feel] game <전장>/<영웅> miss <m> seed <s>: key=val ... | by <제어 출처>
+##    FeelProbe 칸 그대로: t tw still slow spd hits combo stops stop_s shakes sounds dashes kw freed c_<칸> cc_<종류>=횟수/초
+##    더한 칸: result, dmg_hits(적에게 피해 들어간 횟수, 여러 적 = 여러 번), stop_pct(히트스톱 틱 몫), kills(잡몹 처치),
+##    unseen=화면 밖 적에게 맞은 피해 몫 [추정: 가장 가까운 적], ad_<칸>=내닫기 중이거나 끝난 뒤 0.5초 안 그 칸 발동 수.
+## 셈 시각은 FeelProbe처럼 판이 돌고(고르기·멈춤 아님) 영웅이 산 틱, 1틱 = 게임 1/60초.
 
-const ATK_WINDOW := 0.25  ## 영웅 피해가 들어간 뒤 이만큼(초)은 '공격 중'
-const STILL_PX := 15.0  ## 이보다 느리면(px/초) 멈춰 있음
+const AFTER_DASH := 0.5
 
 class Tag extends SynergyEffect:
 	var probe: Object
@@ -24,18 +23,151 @@ class Tag extends SynergyEffect:
 		return dmg
 
 
+## 손맛 연구 FeelProbe (research/feel-ab-18 15d92a4e) 그대로 + 위 '더한 칸'.
+class Feel extends RefCounted:
+	const STILL_PX := 12.0
+	var _t := 0.0
+	var _t_wave := 0.0
+	var _still := 0.0
+	var _slow := 0.0
+	var _dist := 0.0
+	var _hit0 := -1
+	var _hits := 0
+	var _combo := 0
+	var _stops := 0
+	var _stop_s := 0.0
+	var _stop_t := 0.0
+	var _shakes := 0
+	var _sounds := 0
+	var _last_snd := {}
+	var _trauma := 0.0
+	var _casts := {}
+	var _after := {}
+	var _dashes := 0
+	var _was_dash := false
+	var _dash_end := -1000.0
+	var _kills_wave := 0
+	var _cc_left := 0.0
+	var _cc_src := 0
+	var _cc := {}
+	var _cc_by := {}
+	var _cc_kind := ""
+	var _root_freed := 0
+	var _was_root := false
+	var x := {}  # 더한 칸: dmg_hits, kills, hurt, hurt_unseen
+
+	func attach(c: SkillCaster) -> void:
+		GameTime.tracing = true
+		GameTime.trace.clear()
+		c.skill_cast.connect(func(slot: SkillCaster.Slot, _h: int) -> void:
+			var k: String = SkillCaster.Slot.keys()[slot]
+			_casts[k] = int(_casts.get(k, 0)) + 1
+			if _was_dash or _t - _dash_end <= AFTER_DASH:
+				_after[k] = int(_after.get(k, 0)) + 1)
+		c.combo_count.connect(func(_n: int) -> void: _combo += 1)
+
+	func add(k: String, v: float) -> void:
+		x[k] = float(x.get(k, 0.0)) + v
+
+	func tick(m: Node, p: Player, dt: float, wave: String) -> void:
+		if p == null or not is_instance_valid(p) or p.is_dead():
+			return
+		_t += dt
+		if wave != "boss":
+			_t_wave += dt
+			_kills_wave = m.state.kills
+		var d := p.is_dashing()
+		if d and not _was_dash:
+			_dashes += 1
+		if _was_dash and not d:
+			_dash_end = _t
+		_was_dash = d
+		if not d and p.velocity.length() < STILL_PX:
+			_still += dt
+		_dist += p.velocity.length() * dt
+		if p._swing_left > 0.0 and p._swing_mult < 1.0:
+			_slow += dt
+		if GameTime.is_stopped():
+			_stop_t += dt
+		if _hit0 < 0:
+			_hit0 = Feedback.hit_serial
+		_hits = Feedback.hit_serial - _hit0
+		for e: Array in GameTime.trace:
+			if not bool(e[4]):
+				_stops += 1
+				_stop_s += float(e[1])
+		GameTime.trace.clear()
+		var f := Feedback.instance
+		if f:
+			if f.trauma > _trauma + 0.01:
+				_shakes += 1
+			_trauma = f.trauma
+			for k in f._last_played:
+				if _last_snd.get(k) != f._last_played[k]:
+					_sounds += 1
+					_last_snd[k] = f._last_played[k]
+		_cc_tick(p, dt)
+
+	func _cc_tick(p: Player, dt: float) -> void:
+		var g := p.cc_guard
+		var rooted := g.rooted()
+		if _was_root and not rooted and p.is_dashing():
+			_root_freed += 1
+		_was_root = rooted
+		var started := g._left > _cc_left + 0.001 or (g._left > 0.0 and g._source != _cc_src)
+		_cc_left = g._left
+		if started:
+			_cc_src = g._source
+			var src := instance_from_id(g._source) if g._source != 0 else null
+			var en := src as Enemy
+			var who := String(en.data.id) if en and en.data else "?"
+			if rooted:
+				_cc_kind = "root"
+			elif g._pull_left > 0.0:
+				var toward := en.global_position - p.global_position if en else Vector2.ZERO
+				_cc_kind = "pull" if g._pull_vel.dot(toward) > 0.0 else "push"
+			else:
+				_cc_kind = "slow"
+			_add(_cc_kind, 1, 0.0)
+			_cc_by["%s %s" % [_cc_kind, who]] = int(_cc_by.get("%s %s" % [_cc_kind, who], 0)) + 1
+		if rooted:
+			_add("root", 0, dt)
+		if g._pull_left > 0.0:
+			_add("move", 0, dt)
+		if _cc_kind == "slow" and p._swing_left > 0.0 and p._swing_mult < 1.0 and g._left > 0.0:
+			_add("slow", 0, dt)
+
+	func _add(k: String, n: int, s: float) -> void:
+		var a: Array = _cc.get(k, [0, 0.0])
+		_cc[k] = [int(a[0]) + n, float(a[1]) + s]
+
+	func line(kind: String, lab: String, miss: float, s: int, result: String) -> String:
+		var t := maxf(_t, 0.001)
+		var parts := PackedStringArray([
+			"t=%.1f" % _t, "tw=%.1f" % _t_wave, "still=%.3f" % (_still / t), "slow=%.3f" % (_slow / t), "spd=%.0f" % (_dist / t),
+			"hits=%d" % _hits, "combo=%d" % _combo, "stops=%d" % _stops, "stop_s=%.2f" % _stop_s, "shakes=%d" % _shakes,
+			"sounds=%d" % _sounds, "dashes=%d" % _dashes, "kw=%d" % _kills_wave, "freed=%d" % _root_freed,
+			"result=%s" % result, "dmg_hits=%d" % int(x.get("dmg_hits", 0)), "stop_pct=%.3f" % (_stop_t / t),
+			"kills=%d" % int(x.get("kills", 0)), "unseen=%.3f" % (float(x.get("hurt_unseen", 0)) / maxf(float(x.get("hurt", 0)), 1.0))])
+		for k in _casts:
+			parts.append("c_%s=%d" % [k, _casts[k]])
+		for k in _after:
+			parts.append("ad_%s=%d" % [k, _after[k]])
+		for k in _cc:
+			parts.append("cc_%s=%d/%.2f" % [k, _cc[k][0], _cc[k][1]])
+		var by := PackedStringArray()
+		for k in _cc_by:
+			by.append("%s:%d" % [k.replace(" ", "@"), _cc_by[k]])
+		return "[feel] %s %s miss %d%% seed %d: %s | by %s" % [kind, lab, roundi(miss * 100.0), s, " ".join(parts), ",".join(by)]
+
+
 var pending_en := 0
 var pending_id := ""
 var _tag_def: SynergyDef
-## 등급 → {기술 id: 피해, "_total": 합}
-var _acc := {}
+var _acc := {}  # 등급 → {기술 id: 피해, "_total": 합}
 var _p: Player
-## 손맛 셈 (판마다 비움)
-var _f := {}
-var _last_hit_tick := -100000
-var _dash_end_tick := -100000
-var _was_stop := false
-var _trauma := 0.0
+var _feel: Feel
+var _boss_seen := false
 
 
 func _initialize() -> void:
@@ -55,17 +187,13 @@ func _on_added(n: Node) -> void:
 		(n as Health).died.connect(_on_died.bind(n.get_parent()))
 	elif n is Player:
 		_p = n as Player
-		_p.dash_started.connect(func(_d: Vector2) -> void: _add("dashes", 1))
-		_p.dash_ended.connect(func() -> void: _dash_end_tick = Engine.get_physics_frames())
 		(func() -> void:
 			if is_instance_valid(_p) and _p.health:
 				_p.health.damaged.connect(_on_hurt)).call_deferred()
-	elif n is SkillCaster:
-		(n as SkillCaster).skill_started.connect(_on_cast)
-
-
-func _add(k: String, v: float) -> void:
-	_f[k] = float(_f.get(k, 0.0)) + v
+	elif n is SkillCaster and _feel:
+		_feel.attach(n as SkillCaster)
+	elif n is Enemy and (n as Enemy).data and (n as Enemy).data.is_boss:
+		_boss_seen = true
 
 
 func _probe_tick() -> void:
@@ -73,51 +201,17 @@ func _probe_tick() -> void:
 	if a.is_empty() or a[a.size() - 1] != _tag_def:  # 늘 맨 끝 (다른 짝이 고친 뒤의 피해를 본다)
 		a.erase(_tag_def)
 		a.append(_tag_def)
-	if _p == null or not is_instance_valid(_p) or not _p.is_inside_tree():
+	var m: Node = current_scene
+	if _feel == null or _p == null or not is_instance_valid(_p) or m == null or not ("state" in m) or m.state == null:
 		return
-	var fighting := false
-	for e in _p.get_tree().get_nodes_in_group(Enemy.GROUP):
-		if is_instance_valid(e) and VsTally.on_screen((e as Node2D).global_position, _p.global_position):
-			fighting = true
-			break
-	var stop := GameTime.is_stopped()
-	if stop and not _was_stop:
-		_add("stops", 1)
-	_was_stop = stop
-	if Feedback.instance:
-		if Feedback.instance.trauma > _trauma + 0.02:
-			_add("shakes", 1)
-		_trauma = Feedback.instance.trauma
-	if not fighting:
-		return
-	_add("ticks", 1)
-	if stop:
-		_add("stop_ticks", 1)
-	var sp := _p.velocity.length()
-	if sp < STILL_PX and not _p.is_dashing():
-		_add("still", 1)
-	if not _p.is_dashing():
-		var rel := sp / maxf(_p.move_speed, 1.0)
-		if Engine.get_physics_frames() - _last_hit_tick <= int(ATK_WINDOW * 60.0):
-			_add("atk_ticks", 1)
-			_add("atk_speed", rel)
-		else:
-			_add("free_ticks", 1)
-			_add("free_speed", rel)
-
-
-func _on_cast(_slot: int, _def: SkillDef) -> void:
-	_add("casts", 1)
-	var kit: SkillKit = _p.hero.kit if _p and _p.hero else null
-	var win := kit.dash_link_window if kit else 0.45
-	if _p and (_p.is_dashing() or Engine.get_physics_frames() - _dash_end_tick <= int(win * 60.0)):
-		_add("after_dash", 1)
+	if m.state.is_playing() and not m.is_choosing() and not paused:
+		_feel.tick(m, _p, 1.0 / 60.0, "boss" if _boss_seen else "")
 
 
 func _on_hurt(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, applied: int) -> void:
-	if applied == 0 or _p == null:
+	if applied == 0 or _p == null or _feel == null:
 		return
-	_add("hurt", absi(applied))
+	_feel.add("hurt", absi(applied))
 	var best: Enemy = null
 	var bd := INF
 	for e in _p.get_tree().get_nodes_in_group(Enemy.GROUP):
@@ -125,9 +219,8 @@ func _on_hurt(_entity: Node, _type: int, _amount: int, _inc: int, _mult: float, 
 		if en and is_instance_valid(en) and en.global_position.distance_to(_p.global_position) < bd:
 			bd = en.global_position.distance_to(_p.global_position)
 			best = en
-	# [추정] 친 적 = 가장 가까운 적. 탄은 쏜 적이 멀 수 있어 화면 밖 몫이 낮게 나올 수 있음.
 	if best and not VsTally.on_screen(best.global_position, _p.global_position):
-		_add("hurt_unseen", absi(applied))
+		_feel.add("hurt_unseen", absi(applied))
 
 
 func _tier(e: Enemy) -> String:
@@ -152,21 +245,22 @@ func _on_damaged(_entity: Node, _type: int, _amount: int, _inc: int, _mult: floa
 	var d: Dictionary = _acc.get_or_add(_tier(e), {})
 	d[src] = int(d.get(src, 0)) + absi(applied)
 	d["_total"] = int(d.get("_total", 0)) + absi(applied)
-	if applied != 0:
-		_add("hits", 1)
-		_last_hit_tick = Engine.get_physics_frames()
+	if applied != 0 and _feel:
+		_feel.add("dmg_hits", 1)
 
 
 func _on_died(_entity: Node, e: Enemy) -> void:
-	if is_instance_valid(e) and _tier(e) == "trash":
-		_add("kills", 1)
+	if is_instance_valid(e) and _tier(e) == "trash" and _feel:
+		_feel.add("kills", 1)
 
 
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_acc = {}
-	_f = {}
+	_feel = Feel.new()
+	_boss_seen = false
 	var r: Dictionary = await super._one(st, hero_path, s, miss)
-	var lab := "%s/%s miss %d%% seed %d result %s" % [_stage, hero_path.get_file().get_basename(), roundi(miss * 100.0), s, str(r.get("result", "?"))]
+	var res := str(r.get("result", "?"))
+	var lab := "%s/%s" % [_stage, hero_path.get_file().get_basename()]
 	for tier in ["trash", "elite", "mid", "boss"]:
 		if not _acc.has(tier):
 			continue
@@ -176,18 +270,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		for k in d.keys():
 			if k != "_total":
 				parts.append("%s %d %.1f%%" % [k, d[k], 100.0 * d[k] / tot])
-		print("[share] %s %s total %d | %s" % [lab, tier, tot, " ; ".join(parts)])
-	print(_feel_line(lab))
+		print("[share] %s miss %d%% seed %d result %s %s total %d | %s" % [lab, roundi(miss * 100.0), s, res, tier, tot, " ; ".join(parts)])
+	print(_feel.line("game", lab, miss, s, res))
+	GameTime.tracing = false
 	return r
-
-
-func _feel_line(lab: String) -> String:
-	var g := func(k: String) -> float: return float(_f.get(k, 0.0))
-	var sec := maxf(g.call("ticks") / 60.0, 0.01)
-	var mins := sec / 60.0
-	return "[feel] %s fight %.0f still %.1f atk_speed %.2f free_speed %.2f hits_s %.2f stop_pct %.1f stops_min %.1f shakes_min %.1f dash_min %.1f after_dash %.1f kills_min %.1f unseen_hit %.1f casts_min %.1f" % [
-		lab, sec, 100.0 * g.call("still") / maxf(g.call("ticks"), 1.0),
-		g.call("atk_speed") / maxf(g.call("atk_ticks"), 1.0), g.call("free_speed") / maxf(g.call("free_ticks"), 1.0),
-		g.call("hits") / sec, 100.0 * g.call("stop_ticks") / maxf(g.call("ticks"), 1.0), g.call("stops") / mins,
-		g.call("shakes") / mins, g.call("dashes") / mins, 100.0 * g.call("after_dash") / maxf(g.call("casts"), 1.0),
-		g.call("kills") / mins, 100.0 * g.call("hurt_unseen") / maxf(g.call("hurt"), 1.0), g.call("casts") / mins]
