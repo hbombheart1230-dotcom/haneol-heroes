@@ -82,7 +82,7 @@ static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
 		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
 			Color(UiStyle.GOLD, 0.85), w)
 	for i in rows.size():
-		var y := panel.position.y + 300.0 + 46.0 * i  # 둘째 줄 글자 아래 끝 ≈ y+361, 단추 윗변 y+370
+		var y := panel.position.y + 300.0 + 48.0 * i  # 떠오르는 둘째 줄 위 끝 ≥ 첫 줄 아래 끝 +1px, 단추 윗변 y+370 (Codex 18 글자 높이)
 		match rows[i]:
 			"unlock":  # 순서대로 열기: 다음 영웅이 열렸다
 				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.unlock_line, 34, UiStyle.GOLD, w, Color(0, 0, 0, 0.7), 4)
