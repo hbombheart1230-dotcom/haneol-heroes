@@ -18,8 +18,15 @@ def parse(path):
 
 PH = re.compile(r'%[-0-9.]*[dsf%]|\{[a-z_]+\}')
 bad = 0
+seen = {}  # msgid -> (file, msgstr): the same Korean key must not appear twice (which file wins is not defined)
 for p in sys.argv[1:]:
     es = parse(p)
+    for e in es:
+        if e['id'] in seen:
+            bad += 1
+            print('%s: duplicate of %s: %s -> %s / %s' % (p, seen[e['id']][0], e['id'], seen[e['id']][1], e['str']))
+        else:
+            seen[e['id']] = (p, e['str'])
     for e in es:
         i, s = e['id'], e['str']
         prob = []

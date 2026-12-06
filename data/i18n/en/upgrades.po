@@ -100,10 +100,6 @@ msgstr "Rush · Breather"
 msgid "내닫기 충전 시간 -20%"
 msgstr "Dash charge time -20%"
 
-#: data/upgrades/gwanggaeto.tres:title data/upgrades/sejong.tres:title
-msgid "막기"
-msgstr "Block"
-
 #: data/upgrades/gwanggaeto.tres:description data/upgrades/sejong.tres:description
 msgid "먹 고리가 공격을 한 번 막아 준다\n숨 고르기마다 다시 찬다"
 msgstr "An ink ring blocks one attack\nRefills at every Breather"

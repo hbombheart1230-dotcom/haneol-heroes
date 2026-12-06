@@ -4,10 +4,6 @@ msgstr ""
 "Language: en\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
-#: data/intro/story_gwanggaeto.tres:caption
-msgid "광개토"
-msgstr "Gwanggaeto"
-
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "열여덟에 왕위에 올라"
 msgstr "Crowned king at eighteen,"
@@ -43,10 +39,6 @@ msgstr "Mount your horse again,"
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "영락의 왕이여."
 msgstr "King of Yeongnak."
-
-#: data/intro/story_gwanggaeto.tres:caption
-msgid "만주 벌판"
-msgstr "Manchurian Plains"
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "벌판의 망령을 쓸어라."
@@ -120,10 +112,6 @@ msgstr "Saimdang of ink, Gwanggaeto."
 msgid "역사가 전설이 된다"
 msgstr "History Becomes Legend"
 
-#: data/intro/story_sejong.tres:caption
-msgid "세종"
-msgstr "Sejong"
-
 #: data/intro/story_sejong.tres:lines
 msgid "백성을 위해 글자를 만든"
 msgstr "He gave his people letters,"
@@ -160,17 +148,9 @@ msgstr "Haneol called the king."
 msgid "그가 만든 글자가 빛이 되어 떠오른다."
 msgstr "His letters rise as light."
 
-#: data/intro/story_sejong.tres:caption
-msgid "경복궁"
-msgstr "Gyeongbokgung"
-
 #: data/intro/story_sejong.tres:lines
 msgid "궁궐을 지켜라."
 msgstr "Defend the palace."
-
-#: data/intro/story_shin_saimdang.tres:caption
-msgid "사임당"
-msgstr "Shin Saimdang"
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "풀과 벌레를"
@@ -204,17 +184,9 @@ msgstr "Haneol dwelt in her brush."
 msgid "먹 한 획이 칼이 되고, 꽃이 방패가 된다."
 msgstr "Strokes cut, flowers shield."
 
-#: data/intro/story_shin_saimdang.tres:caption
-msgid "초충도"
-msgstr "Grass and Insects"
-
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "그림 속으로 들어가라."
 msgstr "Step into the painting."
-
-#: data/intro/story_yi_sun_sin.tres:caption
-msgid "순신"
-msgstr "Yi Sun-sin"
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "바다를 지켜"
@@ -255,10 +227,6 @@ msgstr "Haneol's tide"
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "그의 칼에 감긴다."
 msgstr "coils around his sword."
-
-#: data/intro/story_yi_sun_sin.tres:caption
-msgid "한산도"
-msgstr "Hansan Island"
 
 #: data/intro/story_yi_sun_sin.tres:lines
 msgid "다시 바다로 나서라."

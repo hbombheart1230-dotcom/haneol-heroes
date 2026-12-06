@@ -133,7 +133,7 @@ static func warm_texts(d: ComboTextData) -> Array:
 	var out: Array = []
 	if d == null:
 		return out
-	var chars := "0123456789" + (d.label_format % 0).replace("0", "")
+	var chars := "0123456789" + (Loc.t(d.label_format) % 0).replace("0", "")
 	var sizes: Array = [d.finish_size]
 	var n := 1
 	while true:

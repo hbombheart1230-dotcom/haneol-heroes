@@ -38,7 +38,7 @@ static func draw_name_band(c: CanvasItem, r: Rect2, t: Tier, level: String, bott
 	var h := d.name_band_px
 	var band := Rect2(r.position.x + 14.0, r.end.y - bottom_pad - h + 6.0, r.size.x - 28.0, h)
 	c.draw_rect(band, Color(d.color_of(t), 0.92 * k))
-	var text := d.name_of(t) + ("  ·  " + level if level != "" else "")
+	var text := Loc.t(d.name_of(t)) + ("  ·  " + Loc.t(level) if level != "" else "")
 	var px := d.name_px
 	while px > 14 and UiStyle.BODY_FONT.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > band.size.x - 10.0:
 		px -= 1

@@ -294,4 +294,4 @@ func level_text(u: UpgradeDef) -> String:
 		return ""
 	var have := int(stacks.get(u.id, 0))
 	var to := mini(have + gain, u.max_stacks)
-	return Loc.t("%d단계 → %d단계") % [have, to] if have > 0 else ("새 강화" if to <= 1 else Loc.t("새 강화 → %d단계") % to)
+	return Loc.t("%d단계 → %d단계") % [have, to] if have > 0 else (Loc.t("새 강화") if to <= 1 else Loc.t("새 강화 → %d단계") % to)

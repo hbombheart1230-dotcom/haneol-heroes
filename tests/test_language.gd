@@ -37,9 +37,21 @@ func _placeholders(s: String) -> PackedStringArray:
 func test_po_files_exist_and_load() -> void:
 	var files := Loc.po_files()
 	assert_int(files.size()).is_greater_equal(5)
+	var seen := {}
 	for tr in _translations():
 		assert_object(tr).is_not_null()
 		assert_int(tr.get_message_count()).is_greater(10)
+		for id in tr.get_message_list():  # 같은 열쇠가 두 파일에 있으면 어느 번역이 이길지 정해져 있지 않다
+			assert_bool(seen.has(id)).override_failure_message("겹친 열쇠: %s" % id).is_false()
+			seen[id] = true
+
+
+## 강화 패 아래 이름 띠는 조각(등급 이름 · 단계 글)을 따로 옮긴다.
+func test_card_name_band_parts_translate() -> void:
+	Loc.apply(Loc.EN)
+	var common := CardTierData.get_default().name_of(CardTier.Tier.COMMON)
+	assert_str(Loc.t(common)).is_not_equal(common)
+	assert_str(Loc.t("새 강화")).is_not_equal("새 강화")
 
 
 ## 한국어: 모든 번역 열쇠(= 화면 한국어 원문)가 그대로 나온다 — 영어를 한 번 켰다가 돌아와도.

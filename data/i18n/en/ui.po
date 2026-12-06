@@ -290,7 +290,7 @@ msgstr "Freeze"
 
 #: data/ui/upgrade_readout.tres:
 msgid "막기"
-msgstr "Guard"
+msgstr "Block"
 
 #: data/ui/upgrade_readout.tres:
 msgid "베기 간격"
@@ -319,14 +319,6 @@ msgstr "Slam!"
 #: scripts/data/boss_feel_data.gd:79
 msgid "적장 격파"
 msgstr "Commander Defeated"
-
-#: scripts/data/boss_phase_data.gd:14
-msgid "진격!"
-msgstr "Advance!"
-
-#: scripts/data/coach_mark_list.gd:9
-msgid "화면을 누르면 시작합니다"
-msgstr "Tap the screen to start"
 
 #: scripts/data/combo_text_data.gd:7
 msgid "%d타"
@@ -560,10 +552,6 @@ msgstr "Difficulty"
 msgid "눌러서 바꾼다"
 msgstr "Tap to change"
 
-#: scripts/ui/hero_badge.gd:14
-msgid "회피"
-msgstr "Evade"
-
 #: scripts/ui/hero_badge.gd:83 scripts/ui/hud.gd:252
 msgid "처치 %d"
 msgstr "Kills %d"
@@ -603,10 +591,6 @@ msgstr "One per loss in a row, up to %d"
 #: scripts/ui/opening_video.gd:112
 msgid "화면을 누르면 건너뜁니다"
 msgstr "Tap the screen to skip"
-
-#: scripts/ui/result_drawer.gd:14
-msgid "적장 퇴각"
-msgstr "Commander Retreats"
 
 #: scripts/ui/result_drawer.gd:14
 msgid "우두머리 격파"
