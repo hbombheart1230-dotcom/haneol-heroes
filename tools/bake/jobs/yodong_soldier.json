@@ -1,0 +1,94 @@
+{
+  "name": "yodong_soldier",
+  "model": "res://assets/models/meshy/biryeo_soldier/animated.glb",
+  "ortho_size": 2.2,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true
+    },
+    {
+      "key": "run",
+      "src": "Run 2",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": true
+    },
+    {
+      "key": "attack",
+      "src": "Right-hand Sword Slash",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/biryeo_soldier/animated_extra1.glb",
+      "start": 0.1,
+      "end": 1.1,
+      "strike": 0.55
+    },
+    {
+      "key": "hit",
+      "src": "Hit Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false
+    },
+    {
+      "key": "down",
+      "src": "Spin Down and Stand Up",
+      "frames": 8,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/biryeo_soldier/animated_extra2.glb",
+      "start": 0.55,
+      "end": 6.3
+    },
+    {
+      "key": "fly",
+      "src": "BeHit_FlyUp",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.05,
+      "end": 0.45
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
+    }
+  ],
+  "recolor": {
+    "stops": [
+      "#101418",
+      "#3c4a58",
+      "#7d8a94",
+      "#d2d8dc"
+    ],
+    "mix": 0.9,
+    "gain": 1.4,
+    "contrast": 1.15,
+    "roughness": 0.6,
+    "specular": 0.3
+  },
+  "_note": "요동 후연 졸병: 거란 졸병 모델을 검푸른 쇠비늘·잿빛으로 (빨강 없음) (2026-12-07 2장 차별화 ① 가, 같은 뼈대·동작·틀 크기, tools/bake/recolor.gdshader)"
+}
