@@ -3,7 +3,7 @@ extends SceneTree
 ## 영웅 둘레에 졸병 무리(멈춰 세움), 위쪽 dist px에 쏘는 적 하나. 탄이 가까이 오면 쏜 적 쪽으로 내닫아 몸으로 뚫는다.
 ## 내닫기 0.25초 전부터 after초까지 (게임 시각, 시간 배율 낮게 = 촘촘히) f_000.png + times.txt (frames_to_gif). 내닫은 뒤 그리기 호출 평균·최대를 "DEFLECT draws"로,
 ## 쏜 적이 화면 밖인지 "LOOK" 줄로. HH_DEFLECT_OPT = A·B·C를 붙여 쓴 것 (예: AC) — 방안 견본 수치를 데이터에 덮는다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/deflect_look_gif.gd -- <출력 폴더> <영웅 id> <쏘는 적 거리 px> [after=0.9] [시간 배율=0.25]
+## godot --path . --resolution 720x1280 -s res://tools/shots/deflect_look_gif.gd -- <출력 폴더> <영웅 id> <쏘는 적 거리 px> [after=0.9] [시간 배율=0.05, 탄이 330px 안에 오면]
 
 const OUT_W := 330
 const SETTLE := 300
@@ -23,7 +23,7 @@ func _run() -> void:
 	var hero := a[1]
 	var gap := float(a[2])
 	var after := float(a[3]) if a.size() > 3 else 0.9
-	var scale := float(a[4]) if a.size() > 4 else 0.25
+	var scale := float(a[4]) if a.size() > 4 else 0.05
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.title_seen = true
@@ -79,12 +79,20 @@ func _run() -> void:
 	var tk := [0]  # 게임 시각 = 물리 틱 수 (GameTime.now_ms는 실제 시각이라 느린 시간 배율에선 안 맞음)
 	physics_frame.connect(func() -> void: tk[0] += 1)
 	var gms := func() -> int: return int(tk[0]) * 1000 / Engine.physics_ticks_per_second
-	GameTime.set_base(scale)  # 멈춤(GameTime.stop)이 풀려도 이 배율로 돌아오게
+	var slowed := false
 	for f in 20000:
 		await physics_frame
 		if is_instance_valid(e):
 			e.global_position = player.global_position + Vector2(0, -gap)
 		_park(e, keep)
+		if not slowed:
+			for ar in arrows:
+				if is_instance_valid(ar) and (ar as Node2D).global_position.distance_to(player.global_position) < 330.0:
+					GameTime.set_base(scale)  # 탄이 가까워지면 느리게 (클라우드 그리기가 느려 제 속도로는 0.08초 간격) — 멈춤이 풀려도 이 배율로
+					slowed = true
+					break
+		if not slowed:
+			continue
 		if not dashed:
 			for ar in arrows:
 				if is_instance_valid(ar) and (ar as Node2D).global_position.distance_to(player.global_position) < 90.0:
