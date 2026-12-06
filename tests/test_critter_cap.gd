@@ -241,11 +241,15 @@ func test_cast_passes_boss_scale() -> void:
 	caster.enemy_source = func() -> Array: return []
 	add_child(caster)
 	caster.kit = HERO.kit
+	var tap := HERO.kit.tap as CritterSkill
+	var keep := tap.boss_bite_scale
+	tap.boss_bite_scale = 0.7  # 기본값(1.0)과 다른 값으로: 넘겨주기가 빠져도 잡히게 (검토)
 	caster.cast(SkillCaster.Slot.TAP)
+	tap.boss_bite_scale = keep
 	await get_tree().process_frame
 	var found := 0
 	for n in get_tree().get_nodes_in_group(CritterSkill.GROUP):
-		assert_float((n as SummonCritter).boss_scale).is_equal((HERO.kit.tap as CritterSkill).boss_bite_scale)  # 데이터 그대로 넘어감 (1.0, 사용자 15판)
+		assert_float((n as SummonCritter).boss_scale).is_equal_approx(0.7, 0.001)
 		found += 1
 		n.queue_free()
 	assert_int(found).is_greater(0)
