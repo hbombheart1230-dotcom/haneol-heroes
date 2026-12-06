@@ -152,7 +152,18 @@ func test_core_line_is_a_brush_stroke_in_the_batch() -> void:
 	var e := TelegraphPaint._brush(pts, s, false, false, 3.0)
 	assert_int(e.size()).is_equal(4)  # 삼각형 묶음만 (꺾은선 점·색·굵기 없음)
 	var cols: PackedColorArray = e[2]
-	assert_bool(cols[cols.size() - 1].is_equal_approx(Color(Ink.PAPER, s.core_alpha))).is_true()
+	var last := cols[cols.size() - 1]
+	assert_bool(Color(last, 1.0).is_equal_approx(Color(Ink.PAPER, 1.0))).is_true()
+	# 마른 붓 (12-07 그림 검사 '매끈한 흰 타원'): 속심 진하기가 core_alpha × CORE_DRY_MIN~1 사이에서 들쭉날쭉
+	var lo := 1.0
+	var hi := 0.0
+	for k in pts.size() * 2:
+		var a := cols[cols.size() - 1 - k].a
+		lo = minf(lo, a)
+		hi = maxf(hi, a)
+	assert_float(lo).is_greater_equal(s.core_alpha * TelegraphPaint.CORE_DRY_MIN - 0.001)
+	assert_float(hi).is_less_equal(s.core_alpha + 0.001)
+	assert_float(hi - lo).is_greater(s.core_alpha * 0.2)
 	var src := FileAccess.get_file_as_string("res://scripts/combat/telegraph_paint.gd")
 	assert_bool(src.contains("c.draw_polyline(e[")).is_false()
 	# 속심 = 마지막 2×점 수 꼭짓점: 쌍의 가운데가 판정 경계 점 그대로, 이음매에서도 가늘어지지 않음 (검토: 끝 가늘어짐·그림 끝 열)

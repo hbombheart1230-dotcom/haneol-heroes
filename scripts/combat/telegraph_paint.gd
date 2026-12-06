@@ -338,7 +338,7 @@ static func _ribbon(bp: PackedVector2Array, bc: PackedColorArray, bu: PackedVect
 		bp.append(mid - nrm * th)
 		var cc := col
 		if core:  # 마른 붓: 끊김 없이 이어지되 진하기가 들쭉날쭉 (고른 가는 선이 '매끈한 흰 타원'으로 보여, 그림 검사 12-07)
-			cc.a *= lerpf(CORE_DRY_MIN, 1.0, _wave(i, seed + 11.0, 0.47) * _wave(i, seed + 3.0, 0.19) * 1.6)
+			cc.a *= clampf(lerpf(CORE_DRY_MIN, 1.0, _wave(i, seed + 11.0, 0.47) * _wave(i, seed + 3.0, 0.19) * 2.4), CORE_DRY_MIN, 1.0)  # 설정 진하기를 넘지 않음
 		bc.append(cc)
 		bc.append(cc)
 		var u := 0.3 + 0.3 * _wave(i, seed, 0.21) if core else t  # 속심: 그림 가운데 진한 결만 오가게 (끝 열은 거의 비어 이음매에서 사라짐, 검토)
