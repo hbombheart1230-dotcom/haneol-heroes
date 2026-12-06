@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+; 초충도 2 졸병 (2026-12-07 2장 차별화 ①): 수치·움직임·성질은 cc_grasshopper 그대로, 그림만 — 받은 모델 94 메뚜기.
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://assets/sprites/cc2_hopper_a/cc2_hopper_a.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/cc_hop.tres" id="beh"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_punish_charge_normal.tres" id="g_growth_punish_charge_normal"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_dash_end_shot.tres" id="g_growth_dash_end_shot"]
+[ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
+
+[sub_resource type="Resource" id="Attack_shoot"]
+script = ExtResource("2_attack")
+kind = 1
+trigger_range = 420.0
+windup = 0.7
+damage = 15
+cooldown = 1.6
+recovery = 0.3
+projectile_speed = 700.0
+projectile_range = 650.0
+projectile_radius = 14.0
+
+[resource]
+script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge_normal"), ExtResource("g_lead_shot"), ExtResource("g_growth_dash_end_shot"), ExtResource("g_hard_kite")])
+id = &"cc2_hopper_a"
+display_name = "풀숲 메뚜기 궁수"
+stagger_time = 0.3
+hit_resets_attack = true
+max_hp = 60
+xp = 2
+move_speed = 150.0
+contact_damage = 0
+body_radius = 18.0
+color = Color(0.35, 0.75, 0.4, 1)
+attack = SubResource("Attack_shoot")
+preferred_range = 320.0
+knockback_scale = 1.0
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.33
+sprite_offset = Vector2(0, -60)
+rim_color = Color(0.06, 0.05, 0.07, 0.95)
+rim_halo = 0.8
+rim_width = 3.0
+body_lift = 0.05
+body_contrast = 1.1
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+death_style = &"paper"
+behaviour = ExtResource("beh")
