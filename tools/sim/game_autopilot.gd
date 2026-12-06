@@ -209,6 +209,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		push_error("[vs-stage] asked %s ran %s" % [st.id, ran])
 		r["result"] = "WRONGSTAGE"
 		return r
+	print("[vs-mode] seed %d level %d growth_mode %d" % [s, BossDraw.level_of(m), SkillGrowthData.mode])
 	if bool(plan().get("portrait", false)):
 		root.size = Vector2i(720, 1280)  # 장면을 연 뒤에 (처음 _initialize에서 건 것은 headless 창이 정사각으로 되돌렸다 — 46833625400)
 		await _ticks(2)
