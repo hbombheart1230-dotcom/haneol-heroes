@@ -12,6 +12,8 @@ static var data_override: TestTogglesData = null
 static var _orig := {}
 ## 고친 자원을 붙잡아 둔다: 아무도 안 쥔 자원은 풀려서 다음 load가 파일 값으로 새로 읽는다 (아직 안 고른 영웅의 자원 등).
 static var _held := {}
+## 이번 판에 실제로 넣은 값 (apply 때 찍음 — 판 중에 바꿔도 기록 머리 줄은 이 판 값).
+static var applied_summary := "-"
 
 
 static func enabled() -> bool:
@@ -56,6 +58,7 @@ static func apply() -> void:
 		return
 	for it in items():
 		_apply_one(it)
+	applied_summary = summary()
 
 
 static func _apply_one(it: Dictionary) -> void:

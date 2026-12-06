@@ -13,6 +13,7 @@ func after_test() -> void:
 	TestToggles.data_override = null
 	HitRecordLog.force = false
 	GameSettings.test_toggles = {}
+	GameSettings.save_settings()  # cycle이 저장한 고른 값이 뒤 시험에 남지 않게
 
 
 ## 데이터의 모든 후보: 길이가 자원 속성에 닿고, 값 2~3개, 기본 차례가 그 안, 이름은 우리말.
