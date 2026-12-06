@@ -7,6 +7,6 @@ script = ExtResource("1_t")
 id = &"chochungdo_roll_shell"
 kind = 1
 label = "굴려 막기"
-ally_ids = PackedStringArray("cc_grasshopper")
+ally_ids = PackedStringArray("cc_grasshopper", "cc2_hopper_a")
 gap = 80.0
 normal_from_wave = 6
