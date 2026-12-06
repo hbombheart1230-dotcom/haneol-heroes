@@ -185,7 +185,7 @@ func foretell(pos: Vector2) -> void:
 
 ## 휘감는 기술: 바라보는 방향부터 vfx_impact.piece_sweep초에 한 바퀴 돌며 targets를 차례로 strike.
 ## 그림(조각 등장·바늘)도 같은 방향·같은 시간으로 펼친다. 눈금이 있으면 지날 때마다 번쩍.
-func sweep(center: Vector2, targets: Array[Enemy], strike: Callable) -> SweepRun:
+func sweep(center: Vector2, targets: Array[Enemy], strike: Callable, turns: int = 1) -> SweepRun:
 	var v := skill.vfx_impact if skill else null
 	var start := player.facing.angle() if player and player.facing.length_squared() > 0.0001 else -PI * 0.5
 	var dir_sign := v.piece_dir if v else 1.0
@@ -194,7 +194,7 @@ func sweep(center: Vector2, targets: Array[Enemy], strike: Callable) -> SweepRun
 	var level := skill.vfx_level if skill else 0
 	var on_tick := func(i: int) -> void: SkillStageFx.tick(v, center, start, i, level)
 	defer_stop = t > 0.0 and Feedback.feel_data().sweep_final_stop > 0.0  # 시작 방향 적(누르는 순간)부터 미룬다
-	return SweepRun.new(strike, center, targets, start, dir_sign, t, ticks, on_tick if ticks > 0 else Callable(), _sweep_done)
+	return SweepRun.new(strike, center, targets, start, dir_sign, t, ticks, on_tick if ticks > 0 else Callable(), _sweep_done, turns)
 
 
 ## 휘감기가 끝남: 맞힌 적이 있으면 한 번 크게 멈춤 (기술 멈춤 상한 skill_stop_cap × sweep_final_stop 안에서).
