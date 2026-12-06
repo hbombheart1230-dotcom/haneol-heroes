@@ -365,7 +365,7 @@ follow_gap = 0.35
 script = ExtResource("4_phase")
 hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("Boss_hell_cone"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_hook"), SubResource("Boss_volley")])
-cooldown_mult = 0.75
+cooldown_mult = 0.6
 invuln_time = 1.8
 seal_label = "끝장내라!"
 stagger_gauge_mult = 1.5
@@ -392,7 +392,7 @@ chase_speed = 170.0
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
 extra_phase = SubResource("Phase_hell")
-phase_mids_by_mode = PackedInt32Array(0, 0, 1)
+phase_mids_by_mode = PackedInt32Array(0, 0, 2)
 
 [sub_resource type="Resource" id="Read_dash"]
 script = ExtResource("lt_trait_script")

@@ -83,7 +83,9 @@ func test_hell_phase_multipliers_match_the_last_normal_phase() -> void:
 		var boss := load(path) as EnemyData
 		var prev: BossPhaseData = boss.phases[boss.phases.size() - 1]
 		var ph := boss.boss_feel.extra_phase
-		assert_float(ph.cooldown_mult).is_equal(prev.cooldown_mult)  # 수치 올리기 없음
+		# 수치 올리기 없음. 쉬는 틈은 같거나 짧게만 (지옥 한 안 12-07: 한산·만주 0.75→0.6, 바닥 gap_min 그대로 = 리듬, 피해·체력 아님)
+		assert_float(ph.cooldown_mult).is_less_equal(prev.cooldown_mult)
+		assert_float(ph.cooldown_mult).is_greater_equal(0.6)
 		assert_float(ph.stagger_gauge_mult).is_equal(prev.stagger_gauge_mult)
 		assert_float(ph.stagger_immune).is_equal(prev.stagger_immune)
 		assert_float(ph.invuln_time).is_equal(prev.invuln_time)
