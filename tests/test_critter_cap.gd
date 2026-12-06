@@ -245,7 +245,7 @@ func test_cast_passes_boss_scale() -> void:
 	await get_tree().process_frame
 	var found := 0
 	for n in get_tree().get_nodes_in_group(CritterSkill.GROUP):
-		assert_float((n as SummonCritter).boss_scale).is_equal(0.5)
+		assert_float((n as SummonCritter).boss_scale).is_equal((HERO.kit.tap as CritterSkill).boss_bite_scale)  # 데이터 그대로 넘어감 (1.0, 사용자 15판)
 		found += 1
 		n.queue_free()
 	assert_int(found).is_greater(0)
