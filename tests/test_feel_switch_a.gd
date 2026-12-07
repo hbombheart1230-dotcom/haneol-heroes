@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 손맛 연구 A 비교 스위치 (12-07): 광개토 무거운 박힘 · 사임당 붓 탁 · 세종 물러서며 던지기.
-## 끄면(기본) 지금 게임과 같고, 켜면 값이 들어간다. 숫자는 데이터에서 읽는다 (기준 4절).
+## 첫 값(끔·0)은 18.1 게임, 18.2 기본은 둘째 값 (사용자 12-08), 고르면 값이 들어간다. 숫자는 데이터에서 읽는다 (기준 4절).
 
 const GW := "res://data/heroes/gwanggaeto.tres"
 const SA := "res://data/heroes/shin_saimdang.tres"
@@ -30,7 +30,7 @@ func _item(id: StringName) -> Dictionary:
 
 ## 세 후보가 목록에 있고, 18.2 기본 차례 = 둘째 값 = 자원 파일 값 (사용자 12-08 "기본값 쓰고": 박힘 0.08 켬·붓 탁 켬·뒷걸음 18).
 ## 첫 값(끔·0)은 예전 게임.
-func test_three_candidates_default_off() -> void:
+func test_three_candidates_default_second() -> void:
 	for id in IDS:
 		var it := _item(id)
 		assert_bool(it.is_empty()).is_false()

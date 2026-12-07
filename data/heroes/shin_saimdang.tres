@@ -265,8 +265,8 @@ hold_threshold = 0.2
 full_charge_time = 1.0
 
 [resource]
-blade_bite = ExtResource("blade_bite")
 script = ExtResource("1_hero")
+blade_bite = ExtResource("blade_bite")
 voice = ExtResource("vo_voice")
 id = &"shin_saimdang"
 impact_style = 4

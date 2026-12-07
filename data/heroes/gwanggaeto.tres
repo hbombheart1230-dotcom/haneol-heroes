@@ -237,8 +237,8 @@ hold_threshold = 0.2
 full_charge_time = 1.1
 
 [resource]
-blade_bite = ExtResource("blade_bite")
 script = ExtResource("1_hero")
+blade_bite = ExtResource("blade_bite")
 hard_hit = SubResource("HardHit_gw")
 voice = ExtResource("vo_voice")
 id = &"gwanggaeto"
