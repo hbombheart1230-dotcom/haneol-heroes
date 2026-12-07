@@ -77,15 +77,31 @@ func test_only_behind_once_and_at_most_two() -> void:
 	assert_int(c.shown.size()).is_equal(2)  # 한꺼번에 최대 2
 	back1.attack.state = EnemyAttack.State.READY  # 예고가 끝나면 다음 예고는 다시 알린다
 	c.scan()
+	c.shown.clear()
 	_windup(back1)
 	c.scan()
-	assert_int(c.shown.size()).is_equal(2)
-	c._process(c.data.life + 0.05)
-	assert_int(c.shown.size()).is_less_equal(2)
+	assert_int(c.shown.size()).is_equal(1)
+	var want := (back1.global_position - p.global_position).normalized()
+	assert_float((c.shown[0]["dir"] as Vector2).dot(want)).is_greater(0.99)
+	c._process(c.data.life + 0.05)  # 시간이 지나면 사라지고, 아직 예고 중인 적은 다시 알리지 않는다
+	assert_int(c.shown.size()).is_equal(0)
+
+
+## 치는 동안 그림이 친 적 쪽을 보면 그 반대쪽이 등 뒤 (걷던 방향 facing이 아니라 보이는 쪽).
+func test_back_follows_shown_direction() -> void:
+	var c: BehindTell = await _open()
+	if c == null:
+		return
+	c.data = BehindTellData.new()
+	c.data.style = 2
+	var p: Player = main.player
+	p.facing = Vector2.UP  # 위로 걷다가
+	p.look_dir = Vector2.DOWN  # 아래 적을 치며 아래를 보는 중
+	p.look_hold = 1.0
+	var up := _enemy(p.global_position + Vector2(0, -150))
+	_windup(up)
 	c.scan()
-	await get_tree().process_frame
-	c._process(c.data.life + 0.05)
-	assert_int(c.shown.filter(func(s: Dictionary) -> bool: return float(s["age"]) > 0.0).size()).is_equal(0)
+	assert_int(c.shown.size()).is_equal(1)  # 보이는 쪽 기준으로 위가 등 뒤
 
 
 func test_off_by_default_draws_nothing() -> void:

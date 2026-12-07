@@ -28,14 +28,16 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if data == null or data.style <= 0:
+		_seen.clear()  # 다시 켤 때 지난 예고를 새 것으로 세거나 놓치지 않게
 		if not shown.is_empty():
 			shown.clear()
 			queue_redraw()
 		return
 	var had := not shown.is_empty()
-	for s in shown:
-		s["age"] = float(s["age"]) + delta
-	shown = shown.filter(func(s: Dictionary) -> bool: return float(s["age"]) < data.life)
+	for i in range(shown.size() - 1, -1, -1):  # 제자리에서 지움 (매 프레임 새 배열을 만들지 않게)
+		shown[i]["age"] = float(shown[i]["age"]) + delta
+		if float(shown[i]["age"]) >= data.life:
+			shown.remove_at(i)
 	scan()
 	if had or not shown.is_empty():
 		queue_redraw()
@@ -46,7 +48,8 @@ func scan() -> void:
 	var p := MetaRef.valid(player) as Player
 	if p == null or not is_inside_tree():
 		return
-	var face := p.facing.normalized() if p.facing.length_squared() > 0.01 else Vector2.DOWN
+	var look := FaceTarget.shown_dir(p)  # 화면에 그려진 보는 쪽 (치는 동안은 친 적 쪽) — 사용자가 보는 '등 뒤'
+	var face := look.normalized() if look.length_squared() > 0.01 else Vector2.DOWN
 	var alive := {}
 	for o in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := o as Enemy
@@ -64,9 +67,10 @@ func scan() -> void:
 		shown.append({"dir": to.normalized(), "age": 0.0})
 		while shown.size() > data.max_shown:
 			shown.pop_front()
-	for e in _seen.keys():  # 예고가 끝난 적은 다음 예고를 다시 본다
-		if not alive.has(e):
-			_seen.erase(e)
+	if _seen.size() != alive.size():  # 예고가 끝난 적은 다음 예고를 다시 본다
+		for e in _seen.keys():
+			if not alive.has(e):
+				_seen.erase(e)
 
 
 func _draw() -> void:
