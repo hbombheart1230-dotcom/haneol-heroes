@@ -4,6 +4,8 @@ extends SceneTree
 ## pad = 그 시트를 쓰는 적들의 테두리·먹 테두리·번짐이 닿는 거리 (SheetPack.reach): 셰이더가 조각 밖을 읽어도 옆 조각 그림에 닿지 않고,
 ## 테두리가 그려지는 자리가 모두 조각 안이다. PNG는 그 자리에 담은 그림으로, .tres에는 packed_regions·cell_sizes·packed_pad를 적는다.
 ## 픽셀은 잘라 옮기기만 한다. 이미 담은 시트·영웅 시트·어느 적도 안 쓰는 시트는 건너뛴다.
+## --repack: 이미 담은 시트 중 packed_pad가 지금 닿는 거리보다 작은 것만 격자로 되돌린 뒤 다시 담는다 (테두리 값이 커졌을 때,
+## 예: 18.3 boss_ink 중간 테두리 1.5→2.0). 조각 = 그림 경계 + pad이고 그 밖은 투명이라 되돌리기에 잃는 픽셀이 없다.
 
 const GAP := 2
 ## 담은 넓이가 원래의 이 비율보다 크면 담지 않는다.
@@ -11,14 +13,18 @@ const MIN_GAIN := 0.95
 
 
 func _initialize() -> void:
-	var args := OS.get_cmdline_user_args()
+	var args := Array(OS.get_cmdline_user_args())
+	var repack := args.has("--repack")
+	args.erase("--repack")
 	var reach := SheetPack.reach_by_sheet()
-	var files: Array = Array(args) if not args.is_empty() else SheetPack.sheet_files()
+	var files: Array = args if not args.is_empty() else SheetPack.sheet_files()
 	var before := 0
 	var after := 0
 	for path: String in files:
 		if not reach.has(path):
 			print("[pack] 건너뜀 (쓰는 적 없음·영웅): ", path)
+			continue
+		if repack and not unpack_if_short(path, int(reach[path])):
 			continue
 		var r := pack(path, int(reach[path]))
 		if r.is_empty():
@@ -30,12 +36,40 @@ func _initialize() -> void:
 	quit()
 
 
+## 담은 시트의 pad가 reach보다 작으면 PNG를 원래 격자(칸 = cell_sizes, 행 = 방향, 열 = 프레임)로 되돌리고
+## .tres의 담기 세 줄을 지운다: true (다시 담을 것). 담지 않은 시트·pad가 충분한 시트는 그대로 false.
+static func unpack_if_short(tres_path: String, pad: int) -> bool:
+	var sheet := ResourceLoader.load(tres_path, "", ResourceLoader.CACHE_MODE_IGNORE) as SpriteSheetSet
+	if sheet == null or not sheet.is_packed() or sheet.packed_pad >= pad:
+		return false
+	for i in sheet.texture_paths.size():
+		var png := ProjectSettings.globalize_path(sheet.texture_paths[i])
+		var src := Image.load_from_file(png)
+		src.convert(Image.FORMAT_RGBA8)
+		var cell: int = sheet.cell_sizes[i]
+		var frames: int = sheet.frame_counts[i]
+		var flat: PackedInt32Array = sheet.packed_regions[i]
+		var grid := Image.create_empty(cell * frames, cell * sheet.directions, false, Image.FORMAT_RGBA8)
+		for k in sheet.directions * frames:
+			var e := flat.slice(k * 6, k * 6 + 6)  # [x, y, w, h, 칸 안 ox, oy]; 빈 칸은 1×1 투명 자리
+			var at := Vector2i((k % frames) * cell + e[4], (k / frames) * cell + e[5])
+			grid.blit_rect(src, Rect2i(e[0], e[1], e[2], e[3]), at)
+		grid.save_png(png)
+	var text := FileAccess.get_file_as_string(tres_path)
+	text = RegEx.create_from_string("(?m)^(packed_regions|cell_sizes|packed_pad) = .*\\r?\\n?").sub(text, "", true)
+	var f := FileAccess.open(tres_path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+	print("[pack] 되돌림 pad %d < %d: %s" % [sheet.packed_pad, pad, tres_path])
+	return true
+
+
 ## 시트 하나를 담는다: [전 화소 수, 뒤 화소 수] (건너뛰면 빈 배열).
 static func pack(tres_path: String, pad: int) -> Array:
 	var text := FileAccess.get_file_as_string(tres_path)
 	if not text.contains("texture_paths = ") or text.contains("packed_regions = "):
 		return []
-	var sheet := load(tres_path) as SpriteSheetSet
+	var sheet := ResourceLoader.load(tres_path, "", ResourceLoader.CACHE_MODE_IGNORE) as SpriteSheetSet  # 되돌린 직후 캐시 말고 새로
 	var regions := PackedStringArray()
 	var cells := PackedStringArray()
 	var before := 0
