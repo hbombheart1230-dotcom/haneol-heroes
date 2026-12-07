@@ -112,7 +112,9 @@ func test_brace_and_swing_guard_multiply() -> void:
 	player.brace.start(s.brace_time, s.brace_mult)
 	var before := player.health.current
 	player.apply_hit(20)
-	var guarded := maxi(roundi(20 * GW.swing_guard.damage_taken_mult), 1) if player.swing_braced() else 20  # 가 버티기: 내닫기 다 썼을 때만
+	player.dash.charges = 0  # 가 버티기: 내닫기 다 썼을 때만 (검토 12-08: 정해 두고 고정 값으로)
+	assert_bool(player.swing_braced()).is_true()
+	var guarded := maxi(roundi(20 * GW.swing_guard.damage_taken_mult), 1)
 	assert_int(before - player.health.current).is_equal(maxi(roundi(guarded * s.brace_mult), 1))
 
 

@@ -66,7 +66,7 @@ func strength() -> float:
 ## 진하기 k로 그릴 때의 색: 단단해짐이 테두리를 그리는 중이고 색이 정해졌으면 그 색
 ## (ThunderTrailSkill.brace_rim_color), 아니면 회피 금테 색.
 func rim_color(k: float) -> Color:
-	if player and player.brace.active() and player.brace.color.a > 0.0 and k <= player.brace.strength():
+	if player and player.brace.active() and player.brace.color.a > 0.0 and (k <= player.brace.strength() or _guard_rim()):  # 벽력돌파 색이 가 버티기 먹빛보다 먼저
 		return player.brace.color
 	if _guard_rim():
 		return player.hero.swing_guard.rim_color
@@ -75,7 +75,7 @@ func rim_color(k: float) -> Color:
 
 ## 광개토 가 버티기 테두리를 그릴 때 (SwingGuardData.rim_color 알파 > 0이고 버티는 중).
 func _guard_rim() -> bool:
-	return player != null and player.hero != null and player.hero.swing_guard != null 		and player.hero.swing_guard.rim_color.a > 0.0 and player.swing_braced()
+	return player != null and player.hero != null and player.hero.swing_guard != null and player.hero.swing_guard.rim_color.a > 0.0 		and player.swing_braced() and not player.is_invulnerable()  # 무적 동안은 회피 금테 그대로 (피해 줄임이 뜻 없음, 검토 12-08)
 
 
 func _process(delta: float) -> void:

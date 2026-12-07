@@ -357,7 +357,7 @@ func swing_guarded() -> bool:
 
 ## 휘두르며 버티는 중 (피해·밀림 줄임): swing_guarded + only_dash_out이면 내닫기 남은 횟수 0일 때만 (광개토 가 버티기).
 func swing_braced() -> bool:
-	return swing_guarded() and not (hero.swing_guard.only_dash_out and dash != null and dash.can_consume())
+	return swing_guarded() and not is_dashing() and not (hero.swing_guard.only_dash_out and dash != null and dash.can_consume())
 
 
 ## 지금 끌기·밀치기 거리 배율 (버티는 중이면 SwingGuardData.cc_taken_mult).

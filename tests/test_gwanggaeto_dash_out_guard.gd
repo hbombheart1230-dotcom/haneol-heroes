@@ -153,3 +153,28 @@ func test_ink_rim_while_braced() -> void:
 	p.dash.charges = 1
 	assert_float(rim.strength()).is_equal(0.0)
 	rim.free()
+
+
+## 만주 밀어내기 '벽에 꽝': 버텨서 덜 밀린 것을 벽에 막힌 것으로 보지 않는다 (빈 땅에선 안 묶임, 검토 12-08).
+func test_braced_push_in_open_ground_does_not_wall_slam() -> void:
+	var d: EnemyAttackData = null
+	var boss := load("res://data/enemies/boss_general.tres") as EnemyData
+	var lists: Array = [boss.patterns]
+	for ph in boss.phases:
+		lists.append((ph as BossPhaseData).patterns)
+	for l in lists:
+		for a: EnemyAttackData in l:
+			if a.wall_slam_root > 0.0 and d == null:
+				d = a
+	assert_object(d).is_not_null()
+	var pa := _player()
+	var p: Player = pa[0]
+	(pa[1] as AutoAttack).busy_for(2.0)
+	p.dash.charges = 0
+	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	BossBinds.wall_slam(e, d, p)
+	p.global_position += Vector2(d.push_distance * p.cc_taken_scale(), 0)  # 버틴 만큼만 밀림 (빈 땅)
+	await get_tree().create_timer(d.pull_time + 0.15).timeout
+	assert_bool(p.cc_guard.rooted()).is_false()
