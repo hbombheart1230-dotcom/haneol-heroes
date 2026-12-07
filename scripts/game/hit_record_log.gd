@@ -1,6 +1,6 @@
 class_name HitRecordLog
 extends Node
-## 맞은 기록 (18.1, 시험판만): 영웅이 맞을 때마다 한 줄 — 판 초·물결·피해·원인·친 적·공격 종류·예고(바닥·소리·길이)·
+## 맞은 기록 (18.1, 시험판만; 18.3 내닫기 줄 HitRecordDash도 같은 파일, row 칸): 영웅이 맞을 때마다 한 줄 — 판 초·물결·피해·원인·친 적·공격 종류·예고(바닥·소리·길이)·
 ## 화면 안·가림·뒤쪽·영웅 상태·동시·경지 (칸은 HitRecord.COLUMNS). 판이 끝나거나 앱이 뒤로 가거나 장면이 바뀔 때
 ## user://hitlog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개). 개인정보는 없다. 읽기만 한다 (게임 동작 같음).
 ## 디버그 빌드에서만 켜진다 (FrameLog와 같은 조건: Play 출시 빌드·headless 시험은 꺼짐, force로 강제).
@@ -47,6 +47,7 @@ func _ready() -> void:
 	process_priority = 1000  # 그 프레임 적의 움직임이 끝난 뒤에 본다
 	var p: Player = _main.player
 	p.health.damaged.connect(_on_damaged)
+	p.dash_started.connect(_on_dash)
 	_main.state.ended.connect(_on_ended)
 	if _main.settings:  # 설정을 열면 지금 판까지 파일에 담아 둔다 ("기록 보내기")
 		_main.settings.opened.connect(write)
@@ -90,6 +91,18 @@ func _on_damaged(_e: Node, _t: int, _amount: int, _inc: int, _mult: float, appli
 	if _pending.is_empty():
 		_flush.call_deferred()
 	_pending.append(applied)
+
+
+## 내닫기 줄 (HitRecordDash): 쓴 그 순간에 바로 적는다 (맞음 줄처럼 원인을 기다릴 것이 없음). 화면 꼬리표(recorded)는 안 냄.
+func _on_dash(_dir: Vector2) -> void:
+	if not is_instance_valid(_main) or _main.state == null or not _main.state.is_playing():
+		return
+	var p := MetaRef.valid(_main.player) as Player
+	if p == null:
+		return
+	var lv: int = _main.progress.level if _main.progress else 0
+	lines.append(HitRecord.line(HitRecordDash.row(p, now, _wave(), lv, _enemies())))
+	_dirty = true
 
 
 func _flush() -> void:
