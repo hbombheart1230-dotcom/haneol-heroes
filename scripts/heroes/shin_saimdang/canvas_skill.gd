@@ -197,6 +197,7 @@ class TrapRun extends SkillRun:
 		z.duration = mark_time
 		z.interval = 0.25
 		z.damage = skill.mark_damage  # 먹 독 (0 = 느림만)
+		z.quiet_end = true  # 독 틱은 끝 멈춤 없이 (늦게 끝나는 4 피해에 멈춤·진동 X)
 		z.slow_factor = skill.mark_slow
 		z.color = skill.mark_color
 		ctx.add_to_world(z, center)

@@ -71,7 +71,8 @@ extends SkillDef
 @export var full_back: int = 0
 @export var back_delay: float = 0.4
 @export var back_from_px: float = 760.0
-@export var back_damage_k: float = 1.0
+## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다 (앞 물결 피해에 곱하는 비율).
+@export var back_hit_ratio: float = 1.0
 
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:

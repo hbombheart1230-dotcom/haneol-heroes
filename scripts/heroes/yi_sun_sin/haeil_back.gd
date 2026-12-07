@@ -3,7 +3,7 @@ extends RefCounted
 ## 해일검기 가득 '앞뒤 쓸기' (사용자 "앞의 적만 맞고 뒤는 안 맞음", 12-08 '추천대로' = 앞뒤 BOTH): 다 모아 놓으면 앞 큰 해일에 더해
 ## - 되밀림(BACKWASH): back_delay초 뒤 앞 back_from_px 자리에서 같은 물결이 영웅 쪽으로 되밀려와 영웅 뒤까지 쓸고 지나간다.
 ## - 앞뒤(BOTH): 놓는 순간 영웅 뒤로도 같은 물결 한 줄기.
-## 물결 하나하나는 앞 물결과 같은 크기·긁기·피해 (× back_damage_k). 1·2칸은 그대로 앞으로만. 그림·판정은 HaeilSkill 그대로.
+## 물결 하나하나는 앞 물결과 같은 크기·긁기·피해 (× back_hit_ratio). 1·2칸은 그대로 앞으로만. 그림·판정은 HaeilSkill 그대로.
 
 enum Mode { NONE, BACKWASH, BOTH }
 
@@ -25,6 +25,6 @@ static func _spawn(s: HaeilSkill, ctx: SkillContext, dir: Vector2, c: float, at:
 	if p == null:
 		return
 	p.global_position = at
-	if not is_equal_approx(s.back_damage_k, 1.0):
-		p.damage = maxi(roundi(p.damage * s.back_damage_k), 1)
+	if not is_equal_approx(s.back_hit_ratio, 1.0):
+		p.damage = maxi(roundi(p.damage * s.back_hit_ratio), 1)
 	s.rake_for(ctx, p, c)
