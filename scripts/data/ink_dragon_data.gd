@@ -7,26 +7,28 @@ extends Resource
 @export_group("그림")
 @export var head_tex: Texture2D
 ## 머리 그림 크기(px)·목(그림 왼쪽)에서 앞쪽 비율·그림 속 주둥이 각도(라디안, 오른쪽 0에서 아래로 +).
-@export var head_size: Vector2 = Vector2(120, 94)
+@export var head_size: Vector2 = Vector2(176, 137)
 @export var head_neck: float = 0.3
 @export var head_angle: float = 0.25
 @export var body_tex: Texture2D
 ## 몸 띠 폭(px)·길이(지나가는 길의 비율 0~1).
-@export var body_width: float = 70.0
+@export var body_width: float = 104.0
 @export var body_len: float = 0.6
 @export var tint: Color = Color(0.8, 0.92, 0.96, 0.97)
 
 @export_group("길 (부채 안 활)")
 ## 활 반지름 = 부채 닿는 끝 × radius_k. 솟는 구간(길 앞쪽 rise 비율)은 칼끝(rise_from × 반지름)에서 바깥으로.
-@export var radius_k: float = 0.62
+@export var radius_k: float = 0.68
 @export var rise: float = 0.18
 @export var rise_from: float = 0.3
 ## 몸이 구불거리는 폭(px)·물결 수. 끝을 지나면 안쪽으로 말려 들어온다 (coil_k × 반지름까지).
 @export var wobble_px: float = 14.0
 @export var wobble_waves: float = 1.5
 @export var coil_k: float = 0.45
+## 끝을 지나 말려 들 때 더 도는 양 (부채 각 비율). 작을수록 부채 끝에서 안쪽으로 꺾인다.
+@export var coil_turn: float = 0.12
 
 @export_group("박자 (게임 시간)")
 ## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다.
-@export var sweep_time: float = 0.26
-@export var fade_time: float = 0.22
+@export var sweep_time: float = 0.34
+@export var fade_time: float = 0.25

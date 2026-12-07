@@ -63,8 +63,10 @@ func point(p: float) -> Vector2:
 		rad = lerpf(r * data.rise_from, r, smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001)))
 	elif p > 1.0:
 		rad = lerpf(r, r * data.coil_k, smoothstep(0.0, 1.0, (p - 1.0) / maxf(data.body_len, 0.001)))
-	rad += data.wobble_px * sin(p * data.wobble_waves * TAU)
-	var a := dir.angle() + side * lerpf(-half, half, p)
+	rad += data.wobble_px * sin(minf(p, 1.0) * data.wobble_waves * TAU)
+	# 끝을 지나면 부채 끝 각도에서 조금만 더 돌며 안쪽으로 말린다 (부채 밖으로 날아가 보이지 않게)
+	var ap := p if p <= 1.0 else 1.0 + data.coil_turn * smoothstep(0.0, 1.0, (p - 1.0) / maxf(data.body_len, 0.001))
+	var a := dir.angle() + side * lerpf(-half, half, ap)
 	return Vector2.from_angle(a) * rad
 
 
