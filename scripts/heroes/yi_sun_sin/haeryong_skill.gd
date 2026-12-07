@@ -81,7 +81,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg)
 	else:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
-	if fan.burst_vfx:
+	if fan.burst_vfx and (dragon == null or dragon.keep_burst):
 		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
 	if element != &"":
 		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)

@@ -21,14 +21,14 @@ func test_dragon_is_on_in_data_with_brush_art() -> void:
 func test_pass_time_follows_the_sweep_side() -> void:
 	var d := _haeryong().dragon
 	var half := deg_to_rad(75.0)
-	# 오른쪽을 볼 때: 각도가 작은 쪽(위)부터
-	assert_float(InkDragonFx.pass_time(d, Vector2.RIGHT, half, -half)).is_equal_approx(0.0, 0.001)
+	# 오른쪽을 볼 때: 아래 끝(+각)에서 시작해 위 끝(-각)에서 끝난다 (영웅 아래로 가라앉아 끝나지 않게)
+	assert_float(InkDragonFx.pass_time(d, Vector2.RIGHT, half, half)).is_equal_approx(0.0, 0.001)
 	assert_float(InkDragonFx.pass_time(d, Vector2.RIGHT, half, 0.0)).is_equal_approx(d.sweep_time * 0.5, 0.001)
-	assert_float(InkDragonFx.pass_time(d, Vector2.RIGHT, half, half)).is_equal_approx(d.sweep_time, 0.001)
-	# 왼쪽을 볼 때는 거울
-	assert_float(InkDragonFx.pass_time(d, Vector2.LEFT, half, half)).is_equal_approx(0.0, 0.001)
+	assert_float(InkDragonFx.pass_time(d, Vector2.RIGHT, half, -half)).is_equal_approx(d.sweep_time, 0.001)
+	# 왼쪽을 볼 때도 위 끝에서 끝난다 (왼쪽에선 위 끝 = +각)
+	assert_float(InkDragonFx.pass_time(d, Vector2.LEFT, half, half)).is_equal_approx(d.sweep_time, 0.001)
 	# 부채 밖 여유각은 양 끝에 붙는다
-	assert_float(InkDragonFx.pass_time(d, Vector2.RIGHT, half, half + 0.15)).is_equal_approx(d.sweep_time, 0.001)
+	assert_float(InkDragonFx.pass_time(d, Vector2.RIGHT, half, -half - 0.15)).is_equal_approx(d.sweep_time, 0.001)
 
 
 func test_path_rises_from_blade_then_leaves_forward() -> void:

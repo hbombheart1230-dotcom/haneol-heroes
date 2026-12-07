@@ -22,19 +22,20 @@ static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: V
 	fx.dir = p_dir.normalized()
 	fx.reach = p_reach
 	fx.half = deg_to_rad(deg) * 0.5
-	fx.side = sweep_side(fx.dir)
+	fx.side = sweep_side(fx.dir, fx.half)
 	fx.z_index = 5  # 기술 그림 층 (FanWaveFx와 같음)
 	ctx.add_to_world(fx, center)
 	return fx
 
 
-static func sweep_side(d: Vector2) -> float:
-	return 1.0 if d.x >= 0.0 else -1.0
+## 휘감는 쪽: 끝나는 부채 끝이 화면 위쪽(더 작은 y)이 되게 (용이 영웅 아래로 가라앉아 끝나지 않게). 같으면 1.
+static func sweep_side(d: Vector2, half_rad: float) -> float:
+	return 1.0 if sin(d.angle() + half_rad) <= sin(d.angle() - half_rad) + 0.0001 else -1.0
 
 
 ## 적이 center에서 d쪽 부채의 rel 각도에 있을 때 머리가 지나가는 시각 (0 ~ sweep_time).
 static func pass_time(dd: InkDragonData, d: Vector2, half_rad: float, rel: float) -> float:
-	var p := (sweep_side(d) * rel + half_rad) / maxf(half_rad * 2.0, 0.001)
+	var p := (sweep_side(d, half_rad) * rel + half_rad) / maxf(half_rad * 2.0, 0.001)
 	return dd.sweep_time * clampf(p, 0.0, 1.0)
 
 

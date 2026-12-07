@@ -15,10 +15,12 @@ extends Resource
 @export var body_width: float = 104.0
 @export var body_len: float = 0.6
 @export var tint: Color = Color(0.8, 0.92, 0.96, 0.97)
+## 부채 파도의 물보라(FanWaveData.burst_vfx)도 낼지. 끄면 용만 (흰 물보라가 용을 가리지 않게, 그리기도 덜).
+@export var keep_burst: bool = false
 
 @export_group("길 (부채 안 활)")
 ## 활 반지름 = 부채 닿는 끝 × radius_k. 솟는 구간(길 앞쪽 rise 비율)은 칼끝(rise_from × 반지름)에서 바깥으로.
-@export var radius_k: float = 0.68
+@export var radius_k: float = 0.8
 @export var rise: float = 0.18
 @export var rise_from: float = 0.3
 ## 몸이 구불거리는 폭(px)·물결 수. 끝을 지나면 앞(적 쪽)으로 꺾여 나가며 사라진다:
