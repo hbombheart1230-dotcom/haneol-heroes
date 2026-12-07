@@ -155,10 +155,12 @@ func test_rect() -> Rect2:
 	return Rect2(p.position.x + 12.0, p.end.y - 56.0, SIDE_W, 46.0)
 
 
-## "이야기" 줄의 작은 "다시 보기" (켬·끔 단추 왼쪽): 여는 영상 + 한얼 이야기를 다시 (확인 뒤 첫 화면부터).
+## "이야기" 줄의 작은 "다시 보기" (줄 이름 바로 오른쪽 — 줄 가운데는 켬·끔으로 남게): 여는 영상 + 한얼 이야기를 다시 (확인 뒤 첫 화면부터).
 func replay_rect() -> Rect2:
-	var t := toggle_rect(ROWS.find(&"story"))
-	return Rect2(t.position.x - 162.0, t.position.y, 150.0, t.size.y)
+	var i := ROWS.find(&"story")
+	var r := row_rect(i)
+	var t := toggle_rect(i)
+	return Rect2(r.position.x + 118.0, t.position.y + 6.0, minf(140.0, r.size.x * 0.5 - 130.0), t.size.y - 12.0)
 
 
 func exit_rect() -> Rect2:

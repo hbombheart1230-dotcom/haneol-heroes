@@ -114,6 +114,9 @@ func test_settings_replay_button_confirms_then_asks_for_replay() -> void:
 		var r := s.replay_rect()
 		assert_bool(s.row_rect(SettingsScreen.ROWS.find(&"story")).has_point(r.get_center())).is_true()  # 이야기 줄 위 (켬·끔 단추와 같은 높이)
 		assert_bool(r.intersects(s.toggle_rect(SettingsScreen.ROWS.find(&"story")))).is_false()  # 켬·끔과 안 겹침
+		assert_bool(r.has_point(s.row_rect(SettingsScreen.ROWS.find(&"story")).get_center())).is_false()  # 줄 가운데 누름은 켬·끔 (test_settings)
+		var label_w := UiStyle.BODY_FONT.get_string_size(Loc.t("이야기"), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+		assert_float(r.position.x).is_greater(s.row_rect(SettingsScreen.ROWS.find(&"story")).position.x + label_w)  # 줄 이름과 안 겹침
 		var was := GameSettings.story_enabled
 		s.handle_touch(0, r.get_center(), true)
 		s.handle_touch(0, r.get_center(), false)
