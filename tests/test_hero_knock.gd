@@ -175,6 +175,13 @@ func test_boss_big_hit_knocks_instead_of_push() -> void:
 	assert_bool(p.knock.flying()).is_true()
 	assert_bool(p.cc_guard.pushing()).is_false()
 	assert_float(p.knock.dir().x).is_greater(0.9)  # 우두머리 반대쪽
+	assert_int(HeroKnockRun.path_hits(p, [e], _d())).is_equal(0)  # 친 우두머리는 길에서 안 맞음
+	var guarded := _player()
+	guarded.cc_guard.take(null, 0.2, 1.0)  # 제어 뒤 버팀 중
+	var b2 := _enemy(guarded.global_position + Vector2(-60, 0), true)
+	b2.attack.data = e.attack.data
+	b2.attack.hit_damage = e.attack.hit_damage
+	assert_bool(HeroKnockRun.try_start(b2, b2.attack.data, guarded)).is_false()
 	var grunt := _player()
 	var g := _enemy(grunt.global_position + Vector2(-60, 0), false)
 	g.attack.data = _atk(EnemyAttackData.Kind.CHARGE)

@@ -352,12 +352,13 @@ func _physics_process(delta: float) -> void:
 		contact_src = null  # _touching_damage를 건너뛰므로 내닫기 전 적이 남지 않게 (맞은 기록)
 	apply_contact_damage(delta, 0 if dash_frame else _touching_damage())  # 대시 프레임은 끝 프레임까지 무적
 	var before := global_position
+	var want := velocity * delta  # move_and_slide가 부딪히면 velocity를 바꾸므로 앞에서 (벽 판정, 독립 검토)
 	move_and_slide()
 	if walk_area.size() >= 3:  # 무대의 걸을 수 있는 곳이 사각 경계를 대신한다 (배 밖·지붕 위로 나가지 않게, 경계를 따라 미끄러짐)
 		global_position = WalkArea.clamp_point(walk_area, global_position)
 	elif arena_rect.has_area():
 		global_position = global_position.clamp(arena_rect.position, arena_rect.end)
-	HeroKnockRun.after_move(self, global_position - before, velocity * delta)  # 날아가다 벽·길의 적
+	HeroKnockRun.after_move(self, global_position - before, want)  # 날아가다 벽·길의 적
 	if _arrive_pending:
 		_dash_arrived()
 

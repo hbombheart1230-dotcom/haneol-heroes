@@ -10,16 +10,22 @@ static func try_start(e: Enemy, d: EnemyAttackData, p: Player, data: HeroKnockDa
 		data = HeroKnockData.get_default()
 	if p == null or p.is_dead() or p.health == null:
 		return false
+	if p.cc_guard.active() or p.swing_braced():  # 제어 뒤 버팀 중·광개토 버티기는 날지 않는다 (큰 한 방 밀림 규칙 그대로, 독립 검토)
+		return false
 	var k := data.knock_for(d, e.data != null and e.data.is_boss, e.attack.is_big_hit())
 	if k == HeroKnockData.Knock.NONE:
 		return false
 	var away := p.global_position - e.global_position
 	if away.length_squared() < 1.0:
 		away = -p.facing
-	p._dash_time_left = 0.0  # 내닫기 중이었으면 끊는다 (맞았다는 것은 무적이 아니었다는 것)
 	p._recoil_left = 0.0  # 맞는 순간 작은 밀림 대신 날아감
+	p._glide_left = 0.0  # 걷기 쪽 남은 움직임도 (날기 동안 PlayerMove가 안 돌아 일어난 뒤 이어지지 않게, 독립 검토)
+	p._swing_left = 0.0
+	p._walk_vel = Vector2.ZERO
+	p._since_dash_end = 99.0
 	p.cc_guard.stop_pull()
 	p.knock.start(k, away, data)
+	p.knock.hit_ids[e.get_instance_id()] = true  # 친 우두머리는 날아가는 길에서 안 맞는다 (독립 검토)
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if data.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):
 		GameTime.stop(tree, data.stop, data.stop_scale, 0.0, true)
@@ -50,7 +56,7 @@ static func path_hits(p: Player, enemies: Array, d: HeroKnockData) -> int:
 	var n := 0
 	for e in enemies:
 		var en := e as Enemy
-		if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead():
+		if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead() or EnemyLeap.is_hidden(en):
 			continue
 		var id := en.get_instance_id()
 		if p.knock.hit_ids.has(id):
