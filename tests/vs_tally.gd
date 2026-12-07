@@ -37,6 +37,9 @@ var _strikers: Array = []
 var b_threats := 0
 var b_boss_threats := 0
 var b_hits := 0
+## 맞을 때 내닫기 칸이 0이었던 수 (빠지고 치기형 짝, 메인 12-08).
+var hits_nodash := 0
+var hits_n := 0
 var b_taken := 0
 var b_start_hp := -1.0
 var b_min_hp := 2.0
@@ -126,6 +129,9 @@ func _on_hurt(amount: int) -> void:
 			best = d
 			by = en
 			who = "%s:%s" % [en.data.id, EnemyAttackData.Kind.find_key(en.attack.data.kind) if en.attack and en.attack.data else "-"]
+	hits_n += 1
+	if _p.dash and not _p.dash.can_consume():
+		hits_nodash += 1
 	if wave != "":
 		var g: Dictionary = _seg(wave)
 		g["dmg"] = int(g["dmg"]) + amount
@@ -221,3 +227,8 @@ func seg_line(kind: String, stage: String, miss: float, s: int) -> String:
 		parts.append("%s t%.1f dmg%d hits%d grunt%d end%.2f summon%d boss%d" % [k, float(g["t"]), int(g["dmg"]), int(g["hits"]), int(g["grunt"]),
 			float(g["end"]), int(g["summon"]), int(g["boss_hits"])])
 	return "[vs-seg] %s %s miss %d%% seed %d: %s | last %s" % [kind, stage, roundi(miss * 100.0), s, " | ".join(parts), last_by]
+
+
+## 내닫기 줄: 맞은 수 · 그중 내닫기 칸 0일 때 (빠지고 치기형 짝).
+func dash_line(kind: String, stage: String, miss: float, s: int) -> String:
+	return "[vs-dash] %s %s miss %d%% seed %d: hits %d nodash %d" % [kind, stage, roundi(miss * 100.0), s, hits_n, hits_nodash]
