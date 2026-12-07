@@ -93,7 +93,7 @@ msgid "오죽헌 뜰"
 msgstr "Ojukheon Garden"
 
 #: data/stages/chochungdo2_garden.tres:subtitle
-msgid "검은 대나무 그림자 사이로 먹 벌레가 깨어났다"
+msgid "대숲 그림자 사이로 먹 벌레가 깼다"
 msgstr "Ink insects woke among the black bamboo shadows"
 
 #: data/stages/chochungdo2_garden.tres:victory_line
