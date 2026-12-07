@@ -292,7 +292,7 @@ func test_haeil_wave_carries_ghosts_and_wake() -> void:
 	ctx.skill = s
 	var run := s.cast(ctx, 1.0)
 	var p: Projectile = run.get_meta(&"projectile")
-	assert_int(p.ghosts).is_equal(s.wave_ghosts)
+	assert_int(p.ghosts).is_equal(s.cut.ghosts if s.cut and s.cut.ghosts >= 0 else s.wave_ghosts)  # 해일 연출 다(12-08)면 검기 잔상 수
 	assert_object(p.wake).is_same(s.wave_wake)
 	assert_float(p.launch_stretch).is_greater(0.0)
 	for i in 10:

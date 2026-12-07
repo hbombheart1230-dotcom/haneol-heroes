@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HaeilCutData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/haeil_cut_data.gd" id="1_hc"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="2_crescent"]
+[ext_resource type="Texture2D" path="res://assets/vfx/tidal_blade.png" id="3_blade"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="4_streak"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil_break.tres" id="5_break"]
+
+[resource]
+script = ExtResource("1_hc")
+slash_tex = ExtResource("2_crescent")
+slash_len_k = 0.9
+slash_width_k = 1.5
+lunge = true
+launch = 0.3
+wave_art = ExtResource("3_blade")
+art_size = Vector2(154, 102.265625)
+hit_body = Rect2(0.4, 0.275487, 0.57, 0.47093)
+blades = Vector2i(3, 8)
+ghosts = 5
+back_alpha = 0.35
+streak_tex = ExtResource("4_streak")
+streaks = 3
+hold_time = 0.1
+break_vfx = ExtResource("5_break")
+break_at = 0.22
+break_sfx = &"gugak_buk"
