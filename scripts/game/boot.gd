@@ -103,6 +103,7 @@ func _switch(scene: PackedScene) -> void:
 	_switched = true
 	if _played_video:
 		GameSettings.opening_seen = true  # StartFlow._on_opening_finished와 같은 뜻: 본 장면은 입장 화면부터
+		GameSettings.save_settings()  # 설치 뒤 처음 한 번 (사용자 12-07): 본 장면이 설정을 다시 읽어도 그대로
 	switched.emit(scene)
 	if change_scene:
 		get_tree().change_scene_to_packed(scene)

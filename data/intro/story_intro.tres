@@ -50,4 +50,5 @@ fit_width = true
 
 [resource]
 script = ExtResource("1_data")
+heading = "한얼 이야기"
 slides = Array[ExtResource("2_slide")]([SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

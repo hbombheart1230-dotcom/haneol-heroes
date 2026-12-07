@@ -1127,3 +1127,23 @@ msgstr "%s unlocks in the full version"
 #: scripts/ui/stage_select.gd
 msgid "이 전장은 전체판에서 열립니다"
 msgstr "This Battlefield unlocks in the full version"
+
+#: data/intro/story_intro.tres:heading
+msgid "한얼 이야기"
+msgstr "The Tale of Haneol"
+
+#: scripts/ui/settings_screen.gd
+msgid "다시 보기"
+msgstr "Replay"
+
+#: scripts/ui/settings_screen.gd
+msgid "여는 영상과 한얼 이야기를"
+msgstr "Watch the opening film and"
+
+#: scripts/ui/settings_screen.gd
+msgid "다시 볼까요?"
+msgstr "the Tale of Haneol again?"
+
+#: scripts/ui/settings_screen.gd
+msgid "이야기를 다시 볼까요?"
+msgstr "and watch the story again?"

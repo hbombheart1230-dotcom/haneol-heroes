@@ -133,19 +133,20 @@ func _enter(main: Node) -> void:
 	title.handle_touch(0, b, false)
 
 
-func test_prologue_plays_every_time_by_default() -> void:
+## 사용자 12-07: 공통 이야기(한얼 이야기)는 처음 한 번만 (prologue_once). 예전 "매번"을 바꿈.
+func test_prologue_plays_only_the_first_time() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
-	GameSettings.story_once = false
+	GameSettings.story_once = false  # 영웅 이야기 설정과는 따로
 	GameSettings.title_seen = false
 	GameSettings.opening_seen = true
-	GameSettings.intro_seen = true  # 전에 봤어도
+	GameSettings.intro_seen = true  # 전에 봤으면
 	GameSettings.hero_picked = false
 	GameSettings.save_settings()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
 	_enter(main)
-	assert_bool(main.story_intro.is_open()).is_true()  # 매번 나온다
+	assert_bool(main.story_intro.is_open()).is_false()  # 다시 안 나온다
 	get_tree().paused = false
 	main.queue_free()
 	GameSettings.title_seen = true

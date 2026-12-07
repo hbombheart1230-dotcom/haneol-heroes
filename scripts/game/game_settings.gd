@@ -64,10 +64,14 @@ static var hero_id: StringName = &""
 static var hero_picked: bool = false
 ## 이번 실행에서 인트로를 지나갔는지.
 static var title_seen: bool = false
-## 이번 실행에서 오프닝 영상을 봤는지 (앱을 켤 때마다 한 번).
+## 오프닝 영상을 봤는지 (저장, 사용자 12-07: 설치 뒤 처음 한 번). 설정 "이야기 다시 보기"가 끈다.
 static var opening_seen: bool = false
-## 이야기 인트로를 한 번 봤는지 (저장). 처음 입장할 때만 나온다.
+## 공통 이야기(한얼 이야기)를 봤는지 (저장). 처음 입장할 때만 나온다 (prologue_once).
 static var intro_seen: bool = false
+## 공통 이야기는 한 번만 (사용자 12-07). 영웅 이야기는 story_once를 따로 본다.
+static var prologue_once: bool = true
+## 설정 "이야기 다시 보기"를 눌렀다 (저장 안 함): 다음 입장 뒤 이야기를 꺼 뒀어도 공통 이야기를 한 번 보여 준다.
+static var story_replay: bool = false
 ## 이야기를 이미 본 영웅 id들 (영웅 이야기는 영웅마다 처음 한 번).
 static var seen_stories: PackedStringArray = PackedStringArray()
 ## true면 한 번 본 이야기는 다시 안 보여 준다. 지금은 매번 보여 준다 (사용자 결정, 나중에 켤 수 있게 남김).
@@ -81,6 +85,14 @@ static func back_to_title() -> void:
 	title_seen = false
 	hero_picked = false
 	stage_picked = false
+
+
+## 설정 "이야기 다시 보기": 여는 영상과 공통 이야기를 안 본 것으로 하고 첫 화면부터 (저장은 부른 쪽).
+static func replay_story() -> void:
+	opening_seen = false
+	intro_seen = false
+	story_replay = true
+	back_to_title()
 
 
 ## 이 이야기를 보여 줄지: 매번 보여 주거나(story_once 꺼짐), 아직 안 봤으면.
@@ -194,7 +206,9 @@ static func load_settings(path: String = "") -> void:
 	apply_audio()
 	hero_id = StringName(cfg.get_value("game", "hero_id", String(hero_id)))
 	stage_id = StringName(cfg.get_value("game", "stage_id", String(stage_id)))
-	intro_seen = bool(cfg.get_value("game", "intro_seen", intro_seen))
+	# 사용자 12-07: 여는 영상·공통 이야기는 설치 뒤 처음 한 번 (저장). 칸이 없는 옛 저장은 이미 본 것으로.
+	intro_seen = bool(cfg.get_value("game", "intro_seen", true))
+	opening_seen = opening_seen or bool(cfg.get_value("game", "opening_seen", true))  # 이번 실행에 본 것은 다시 읽어도 그대로
 	seen_stories = PackedStringArray(cfg.get_value("game", "seen_stories", seen_stories))
 	cleared_stages = PackedStringArray(cfg.get_value("game", "cleared_stages", cleared_stages))
 	hero_clears = cfg.get_value("game", "hero_clears", hero_clears)
@@ -265,6 +279,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "hero_id", String(hero_id))
 	cfg.set_value("game", "stage_id", String(stage_id))
 	cfg.set_value("game", "intro_seen", intro_seen)
+	cfg.set_value("game", "opening_seen", opening_seen)
 	cfg.set_value("game", "seen_stories", seen_stories)
 	cfg.set_value("game", "cleared_stages", cleared_stages)
 	cfg.set_value("game", "hero_clears", hero_clears)

@@ -187,6 +187,10 @@ func _draw() -> void:
 		var ca := clampf((local - data.fade * 0.5) / 1.0, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, cap_y), s.caption, 64, Color(UiStyle.GOLD, ca), vp.x, Color(0, 0, 0, 0.9), 9)
 		UiStyle.gold_rule(self, Vector2(vp.x * 0.5, cap_y + 26.0), vp.x * 0.22 * ca, ca)
+	if i == 0 and data.heading != "":  # 첫 장면: 어떤 이야기인지 (영웅 이야기와 갈리게)
+		var ha := clampf((local - data.fade * 0.5) / 1.0, 0.0, 1.0)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, maxf(cap_y - 86.0, 56.0)), data.heading, 34, Color(UiStyle.PAPER, 0.9 * ha), vp.x,
+			Color(0, 0, 0, 0.9), 6)
 	var n := s.lines.size()
 	var y0 := vp.y * 0.64 - maxf(n - 3, 0) * 26.0
 	for k in n:
