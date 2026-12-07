@@ -15,9 +15,9 @@ for(const h of heroes()){const a=R(h.attack)||{},k=R(h.kit)||{},L=a.chain_len||3
  // 1) 평타 한 바퀴·1초 피해 (heroBase)
  let cyc=0;for(let i=0;i<L;i++)cyc+=iv*(g[i]??1);const hb=heroBase(Object.assign({},h));chk(h.id+" 한 바퀴",hb._cyc,cyc);
  const dps=mel?a.melee_damage*(L-1+(a.heavy_damage_mult||1))/cyc:a.ranged_damage*L/cyc;chk(h.id+" 평타 1초 피해",hb._dps,dps);
- // 2) 기술 칸: 무리 1초 = 한 번 × 맞는 수 ÷ 간격, 맞는 수 ≤ 무리 수 (성좌진은 N이 '별 하나 피해로 환산한 타 수'라 상한 밖, calc.js SHAPE)
+ // 2) 기술 칸: 무리 1초 = 한 번 × 맞는 수 ÷ 간격, 맞는 수 ≤ 무리 수 (성좌진·여운 낙뢰는 N이 '한 타 피해로 환산한 타 수'라 상한 밖, calc.js SHAPE)
  for(const [slot] of SLOTS){const r=slotRow(h,slot);if(!r)continue;chk(h.id+" "+slot+" 무리=한번×수÷간격",r.crowd,r.i.one*r.i.N/r.ev);
-  if(r.i.s._class!=="ConstellationSkill"&&r.i.N>CROWD+1e-9)chk(h.id+" "+slot+" 맞는 수 상한",r.i.N,CROWD)}
+  if(r.i.s._class!=="ConstellationSkill"&&!(r.i.s.linger_pulses>0)&&r.i.N>CROWD+1e-9)chk(h.id+" "+slot+" 맞는 수 상한",r.i.N,CROWD)}
  // 3) 합 = 평타 + 기술 넷 (heroSum)
  const parts=basic(h).crowd+SLOTS.reduce((t,[s])=>{const r=slotRow(h,s);return t+(r?r.crowd:0)},0);chk(h.id+" 무리 합",heroSum(h).crowd,parts);
  const bparts=basic(h).boss+SLOTS.reduce((t,[s])=>{const r=slotRow(h,s);return t+(r?r.boss:0)},0);chk(h.id+" 우두머리 합",heroSum(h).boss,bparts);

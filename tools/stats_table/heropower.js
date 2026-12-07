@@ -41,7 +41,9 @@ function heroMoreCols(){return [
 ["타별 전진 px",h=>h._mel?`붙기 ${(h._a.step_in_px||[]).join("·")} / 내딛기 ${(h._a.lunge_px||[]).join("·")}`:"—",{g:"d",t:1}],
 ["버팀 (받는 피해×)",h=>R(h.swing_guard)?[`${n(guardOf(h))}${h.id==="gwanggaeto"?` <span class="k">후보 버티기: ×0.85/×0.7·밀림 ×0.5, 내닫기 0칸일 때만</span>`:""}`,guardOf(h)]:"없음",{g:"d",f:"swing_guard.damage_taken_mult — 휘두르는 동안 받는 피해 배율. 18.2 후보 광개토 버티기(340e6aff): 피해 ×0.85/×0.7 · 밀고 당기기 거리 ×0.5, 내닫기 0칸일 때만 켜짐"}],
 ["4타 뒤 평타 막힘(초)",h=>h._k.finisher_recover==null?"빈칸":h._k.finisher_recover<0?"시전 동작 끝까지":h._k.finisher_recover,{g:"d"}],
-["4타 자동",h=>h._k.combo_auto_counts?[`자동, ${n(h._cyc+(h._k.finisher_after_strike||0))}초마다`,h._cyc]:"탭으로 (자동 평타는 안 셈)",{g:"m",t:1,f:"combo_auto_counts 켜짐이면 자동 1·2·3타 한 바퀴 + finisher_after_strike마다 [추정: 적이 늘 닿음]"}],
+["4타 자동",h=>{const af=V.res[((V.roots.autofinish||[])[0])||""];if(af&&af.on){const t=h._cyc+(af.wait||0);return [`자동 (전 영웅), 약 ${n(t)}초마다 <span class="k">한 바퀴 ${n(h._cyc)} + 기다림 ${n(af.wait)} · 닿는 거리 ×${n(h._mel?af.melee_reach_mult:af.ranged_reach_mult)}</span>`,t]}
+return h._k.combo_auto_counts?[`자동, ${n(h._cyc+(h._k.finisher_after_strike||0))}초마다`,h._cyc]:"탭으로 (자동 평타는 안 셈)"},{g:"m",t:1,f:"data/feel/auto_finish.tres(AutoFinishData) on이면 자동 3타가 닿을 때 마무리 — 한 바퀴 + wait [추정: 적이 늘 닿음]. 없으면 kit.combo_auto_counts"}],
+["맞을 때 몸 반응 (영웅 제어 B)",h=>{const c=V.res[((V.roots.herocc||[])[0])||""];return c?`${c.show?"보임":"끔"} · 휘청 ${n(c.lean_deg)}° ${n(c.lean_time)}초 · 큰 한 방 밀림 ${n(c.big_push_px)}px ${n(c.big_push_time)}초`:"없음"},{g:"d",t:1,f:"data/feel/hero_cc_feel.tres(HeroCcFeelData) — 전 영웅 공통"}],
 ["내닫아 치기",h=>h._k.dash_auto?`피해 ×${h._k.dash_auto_damage_mult} · ${h._k.dash_auto_cone_deg}°`:"없음",{g:"d"}],
 ["내닫기 회피 여유 (칸/초)",h=>[n(evadeRoom(h)),evadeRoom(h)],{g:"m",spread:1,f:"내닫기 칸 ÷ 다시 차는 시간"}],
 ["생존 지표",h=>{const v=h.max_hp/guardOf(h)*evadeRoom(h);return [n(v,0),v]},{g:"m",spread:1,f:"체력 × (1 ÷ 버팀 배율) × 회피 여유 — 견줌용 [추정]"}],

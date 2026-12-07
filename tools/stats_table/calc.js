@@ -36,7 +36,7 @@ const CROWD=22,CLOUD=350,DENS=CROWD/(Math.PI*CLOUD*CLOUD),body=20;
 const fromArea=(ar,txt)=>[Math.min(CROWD,DENS*ar),txt];
 const SHAPE={JeongeumSkill:(s,k)=>{const R=s.radius*k,r=(s.glyph_hit_radius||30)*k+body,g=[...(s.glyphs||"ㄱㄴㄷㅁㅅㅇ")].length,band=Math.min(CROWD,DENS*Math.PI*((R+r)**2-Math.max(0,R-r)**2)),cov=Math.min(1,g*r/(Math.PI*R));return [Math.min(CROWD,1+band*cov),`가운데 1 + 고리 띠 ${n(band,1)}마리 × 글자가 덮는 몫 ${n(cov,2)} (글자 ${g}개, 판정 반경 ${n(r,0)}px, 고리 ${n(R,0)}px) [추정: 띠 안 적이 머문다고 봄]`]},
 CritterSkill:(s,k)=>{const b=s.bite_radius>0?s.bite_radius*k+body:0,per=b?1+Math.min(CROWD-1,DENS*Math.PI*b*b):1;return [per,b?`문 적 1 + 그 둘레 범위 물기 반경 ${n(b,0)}px ${n(per-1,1)}마리 = 한 입에 ${n(per,1)}마리 (원 가운데가 문 적이라 그 적은 늘 듦, 우두머리급 빠짐), 무는 거리 ${n((s.touch_radius||0)*k,0)}px${s.trail_slow_radius?`, 지나간 자리 느림 ×${s.trail_slow} ${s.trail_slow_time}초 (반경 ${n(s.trail_slow_radius*k,0)}px)`:""}`:"벌레 수가 상한 (여럿이면 갈라 물어 합은 같음)"]},
-LightningSkill:(s,k)=>{const b=s.max_bolts+((R(s.charge_scaling)||{}).full_count_bonus||0),r=s.splash_radius*k+body,per=1+DENS*Math.PI*r*r,lm=s.last_radius_mult>1?s.last_radius_mult:1,rl=s.splash_radius*lm*k+body,pl=1+DENS*Math.PI*rl*rl;return [Math.min(CROWD,(b-1)*per+pl),`벼락 ${b}개 (다 모음, 적에게 떨어짐) × 벼락마다 맞은 적 1 + 둘레 = ${n(per,1)}마리 (반경 ${n(r,0)}px)${lm>1?`, 끝 큰 벼락 ×${lm} 반경 ${n(rl,0)}px ${n(pl,1)}마리`:""}`]},
+LightningSkill:(s,k)=>{const b=s.max_bolts+((R(s.charge_scaling)||{}).full_count_bonus||0),r=s.splash_radius*k+body,per=1+DENS*Math.PI*r*r,lm=s.last_radius_mult>1?s.last_radius_mult:1,rl=s.splash_radius*lm*k+body,pl=1+DENS*Math.PI*rl*rl;const lp=s.linger_pulses||0,lr=s.splash_radius*lm*(s.linger_radius_k??1)*k+body,lq=lp?lp*Math.max(Math.round(s.damage*(s.linger_hit_ratio??0.34)),1)/Math.max(s.damage,1)*Math.min(CROWD,1+DENS*Math.PI*lr*lr):0;return [Math.min(CROWD,(b-1)*per+pl)+lq,`벼락 ${b}개 (다 모음, 적에게 떨어짐) × 벼락마다 맞은 적 1 + 둘레 = ${n(per,1)}마리 (반경 ${n(r,0)}px)${lm>1?`, 끝 큰 벼락 ×${lm} 반경 ${n(rl,0)}px ${n(pl,1)}마리`:""}${lp?` + 끝 여운 ${lp}번 × 한 타 ${n(s.linger_hit_ratio)} 몫 × 반경 ${n(lr,0)}px 안 = 벼락 ${n(lq,1)}개 몫 (LightningSkill._linger)`:""}`]},
 CounterSlashSkill:(s,k)=>{const r=s.radius*k+body;if(!(s.cone_deg>0))return fromArea(Math.PI*r*r,`원 반경 ${n(r,0)}px`);const deg=Math.min(360,s.cone_deg+2*8.6);return fromArea(Math.PI*r*r*deg/360,`앞 부채 ${s.cone_deg}°(+여유 0.15rad씩) 반경 ${n(r,0)}px, ${s.cuts}번 벰 (피해 합 그대로 나눔)`)},
 ConstellationSkill:(s,k)=>{const r=s.splash_radius*s.core_radius_mult*k+body,nc=Math.min(CROWD,DENS*Math.PI*r*r)/2;return [(s.damage*s.core_damage_mult*nc+s.damage*s.max_stars)/s.damage,`별 ${s.max_stars}개 + 큰 별(반경 ${n(r,0)}px, ×${s.core_damage_mult}) ${n(nc,1)}마리 [추정: 겨눈 적 자리라 무리의 절반] — 별 하나 피해로 환산`]},
 ThunderTrailSkill:(s,k)=>{const r=(s.gather_radius||0)*k;return r?fromArea(Math.PI*r*r,`길 둘레 ${n(r,0)}px 안 적을 끌어와 침 [추정: 중장·정예는 덜 끌림]`):strip(s,k)},
@@ -75,11 +75,15 @@ const txtOf=v=>{const t=Array.isArray(v)?v[0]:(typeof v=="number"?n(v):(v??""));
 // 18.2 후보 판: 판 키가 c18.2- 로 시작하는 것 (make.sh로 뽑음). 빼 둔 것은 CAND_SKIP (교체 예정).
 const CAND_SKIP={"c18.2-yimotion":"순신 4타·광개토 4타 모양 교체 예정 (12-08 사용자: 순신 퍼지는 물결 부채+한 발 베기, 광개토 뛰어올라 내려찍는 고리 — 만드는 중)"};
 const candKeys=()=>((typeof S!=="undefined"&&S&&S.order)||[]).filter(k=>k.startsWith("c18.2-")&&!CAND_SKIP[k]);
-// 후보 열: 후보 판마다 같은 줄(keyOf)을 같은 칸 식으로 다시 계산해 지금 판과 다른 칸만 "후보 · 칸 지금→후보". 없는 줄은 '그 판에 없음'.
-function candCol(cols,rowsOf,keyOf){const ks=candKeys(),cur=V,memo={};
-for(const k of ks){V=S.versions[k];const m={};try{for(const r of rowsOf())m[keyOf(r)]=cols.map(c=>{try{return txtOf(c[1](r))}catch(e){return "?"}})}catch(e){}memo[k]=m}V=cur;
-return [`18.2 후보 (바뀐 칸)<div class="k">${ks.map(k=>k.slice(6)).join(" · ")||"후보 판 없음"}</div>`,r=>{const base=cols.map(c=>{try{return txtOf(c[1](r))}catch(e){return "?"}}),out=[];
-for(const k of ks){const m=memo[k][keyOf(r)];if(!m){continue}cols.forEach((c,i)=>{if(m[i]!==base[i])out.push(`<b>${esc(k.slice(6))}</b> ${txtOf(c[0])}: ${esc(base[i]||"빈칸")} → ${esc(m[i]||"빈칸")}`)})}
+// 후보마다 비교할 바탕 판 (그 가지가 갈라진 곳). 없으면 지금 보는 판. 바탕이 다른 판이면 18→18.1b 같은 남의 바뀜이 후보 몫으로 보이지 않게.
+const CAND_BASE={"c18.2-boltlong":"b18-boltbase","c18.2-boltwide":"b18-boltbase","c18.2-brace":"c18.2-herocc"};
+const CAND_NOTE={"c18.2-boltlong":"18 바탕","c18.2-boltwide":"18 바탕","c18.2-brace":"영웅 제어 B 위"};
+// 후보 열: 후보 판마다 같은 줄(keyOf)을 같은 칸 식으로 그 후보와 바탕 판에서 다시 계산해, 후보가 바탕에서 바꾼 칸만 "후보 · 칸 바탕→후보". 없는 줄은 건너뜀.
+function candCol(cols,rowsOf,keyOf){const ks=candKeys(),cur=V,memo={},calcIn=k=>{if(memo[k])return memo[k];V=S.versions[k];const m={};try{for(const r of rowsOf())m[keyOf(r)]=cols.map(c=>{try{return txtOf(c[1](r))}catch(e){return "?"}})}catch(e){}V=cur;return memo[k]=m};
+const curKey=Object.keys(S.versions).find(k=>S.versions[k]===cur);for(const k of ks){calcIn(k);calcIn(CAND_BASE[k]&&S.versions[CAND_BASE[k]]?CAND_BASE[k]:curKey)}V=cur;
+return [`18.2 후보 (바뀐 칸)<div class="k">${ks.map(k=>k.slice(6)+(CAND_NOTE[k]?` (${CAND_NOTE[k]})`:"")).join(" · ")||"후보 판 없음"}</div>`,r=>{const out=[];
+for(const k of ks){const bk=CAND_BASE[k]&&S.versions[CAND_BASE[k]]?CAND_BASE[k]:curKey,m=memo[k][keyOf(r)],b=memo[bk][keyOf(r)];if(!m||!b)continue;
+cols.forEach((c,i)=>{if(i===cols.length-1&&/18.2 후보/.test(c[0]))return;if(m[i]!==b[i])out.push(`<b>${esc(k.slice(6))}</b> ${txtOf(c[0])}: ${esc(b[i]||"빈칸")} → ${esc(m[i]||"빈칸")}`)})}
 return out.length?out.join("<br>"):`<span class="k">같음</span>`},{t:1}]}
 // 영웅 사이 크게 벌어진 칸: 칸 opt.spread면 숫자의 최대÷최소 ≥ SPREAD일 때 최대·최소 칸에 색 (table). 축대로 일부러 다른 칸은 spread 없이 opt.axis로 칸 이름에 '축' 표시.
 const SPREAD=1.6;

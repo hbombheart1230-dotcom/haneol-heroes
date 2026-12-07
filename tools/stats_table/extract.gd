@@ -12,6 +12,8 @@ const ROOTS := {
 	"traits": "res://data/enemies/traits/**",
 	"upgrades": "res://data/upgrades",
 	"growth": "res://data/feel/skill_growth.tres",
+	"autofinish": "res://data/feel/auto_finish.tres",  # 18.2 후보 4타 자동 (없는 판은 빈 목록)
+	"herocc": "res://data/feel/hero_cc_feel.tres",  # 18.2 후보 영웅 제어 B
 	"runs": "res://data/runs",
 }
 ## 통째로 건너뛰는 엔진 형 (경로만 남긴다).
