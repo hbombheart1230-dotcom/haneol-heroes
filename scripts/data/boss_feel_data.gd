@@ -23,6 +23,9 @@ extends Resource
 ## 무리(같은 물결 중간 우두머리 여럿) 가운데 동시에 예고하는 수 최대. 0 = 제한 없음.
 @export var group_windup_cap: int = 0
 
+## 큰 박자 (BossBigBeat): every초마다 큰 기술 하나 + 주변 예고 멈춤 + 쓰러짐 창. 비면 없음. 모든 난이도.
+@export var big_beat: BigBeatData
+
 @export_group("등장")
 ## 등장 뒤 이 시간(초)은 치지 않는다 (이름 띠·붉은 깜박임이 끝날 즈음 첫 공격).
 @export var intro_hold: float = 2.2

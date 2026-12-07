@@ -20,6 +20,8 @@ var _events: Array = []
 var _summon_left: float = INF
 ## 따라붙는 내닫기 (feel.chase_dash가 있을 때).
 var chase: BossChaseDash
+## 큰 박자 (feel.big_beat가 있을 때).
+var big_beat: BossBigBeat
 
 
 ## 보스에 붙인다 (boss_feel이 없으면 아무것도 하지 않음).
@@ -34,6 +36,9 @@ static func attach(sp: EnemySpawner, e: Enemy) -> BossStaging:
 	sp.add_child(s)
 	e.set_meta(META, s)
 	s.chase = BossChaseDash.attach(e, sp, s.feel.chase_dash)
+	s.big_beat = BossBigBeat.attach(e, s.feel.big_beat)
+	if s.big_beat and s.chase:
+		s.big_beat.chase_busy = s.chase.busy
 	s._setup_attack()
 	if s.feel.summon_every > 0.0:
 		s._summon_left = s.feel.summon_first if s.feel.summon_first >= 0.0 else s.feel.summon_every
@@ -169,6 +174,8 @@ func _physics_process(delta: float) -> void:
 		FrenzySummons.tick(boss, spawner, delta)  # 광폭 중 무작위 무리·대형 (BossFrenzyData.summon_every)
 		BossFrenzyRoar.tick(boss, delta)  # 광폭 채우기 외침·정예 부르기
 		FrenzyCry.tick(boss, delta)  # 광폭 중 공격 사이 가끔 외침 (소리만, 게임 장면에서만)
+	if big_beat:
+		big_beat.tick(delta)
 	_tick_rhythm(delta)
 	if is_instance_valid(boss) and boss.data and not boss.data.is_boss:  # 중간 우두머리 무리: 졸병에게서 예고 자리를 비워 둔다
 		WindupReserve.note(self, WindupReserve.for_group([boss] + group(), feel.group_windup_cap))
@@ -222,7 +229,7 @@ func _tick_rhythm(delta: float) -> void:
 	if _summon_left == INF or not is_instance_valid(boss) or boss.health.is_dead():
 		return
 	_summon_left -= delta
-	if _summon_left > 0.0 or (boss.attack and boss.attack.state != EnemyAttack.State.READY) or (chase and chase.busy()):
+	if _summon_left > 0.0 or (boss.attack and boss.attack.state != EnemyAttack.State.READY) or (chase and chase.busy()) or BossBigBeat.active(boss):
 		return  # 공격·따라붙는 내닫기 중엔 끝날 때까지 미룬다
 	_summon_left = feel.summon_every
 	var list := rhythm_list(boss)
