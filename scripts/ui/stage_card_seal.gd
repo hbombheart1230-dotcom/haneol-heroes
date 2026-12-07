@@ -74,5 +74,5 @@ static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier
 
 ## 처음 한 번 위쪽 안내 줄: 인장의 뜻과 보상 (짧은 우리말 한 줄). 보상은 기술 모습 (LookTier) — 이미 끝 단계면 뺀다.
 static func hint_line(e: DifficultyData, tier: int = 0) -> String:
-	var line := "푸른 인장을 누르면 이 전장을 %s으로 다시" % (e.title if e else "어려움")
+	var line := "푸른 인장은 이 전장을 %s으로 다시" % (e.title if e else "어려움")
 	return line if tier >= LookTier.MAX else line + " · 이기면 기술 모습이 짙어진다"
