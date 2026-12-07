@@ -76,7 +76,8 @@ func test_band_damage_scales_big_hit() -> void:
 	var e := _boss(0)
 	var plain := BigHit.damage(e, top, player)
 	top.set_meta(&"band_damage", 1.5)
-	assert_int(BigHit.damage(e, top, player)).is_equal(roundi(plain * 1.5))
+	assert_int(BigHit.damage(e, top, player)).is_between(roundi(plain * 1.5) - 1, roundi(plain * 1.5) + 1)  # 반올림 차 ±1
+	assert_int(BigHit.damage(e, top, player)).is_greater(plain + plain / 3)
 
 
 func test_small_attacks_shots_and_soldiers_stay() -> void:

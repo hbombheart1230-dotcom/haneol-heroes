@@ -84,6 +84,7 @@ static func difficulty(m, st: StageTheme) -> void:
 	m.spawner.interval_min = m._base_spawn["min"] * m.difficulty.interval(tier)
 	m.spawner.max_alive = (st.waves.max_alive if st.waves else m._base_spawn["alive"]) + m.difficulty.alive_add(tier)
 	m.spawner.data_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(e, tier), sid, dif)
+	m.spawner.band_scaler = func(e: EnemyData, only_new: bool) -> EnemyData: return StatBands.scaled(e, sid, dif, only_new)
 	m.spawner.elite_scaler = func(e: EnemyData) -> EnemyData: return StatBands.scaled(m.difficulty.scaled(BossHpScale.for_hero(e, _hero(m)), tier), sid, dif)
 
 

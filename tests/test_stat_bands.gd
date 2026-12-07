@@ -117,3 +117,43 @@ func test_frenzy_damage_mult_in_tune() -> void:
 	assert_int(a.damage).is_equal(20)
 	d.damage_mult = 1.0
 	assert_int((BossFrenzy.tune([a], d)[0] as EnemyAttackData).damage).is_equal(20)  # 1이면 그대로
+
+
+## 무리 동작의 답 공격·기운 깨우기·성질 버릇 공격도 사본으로 (리뷰 12-07: 런타임에 갈아 끼우는 공격이 빠졌던 것).
+func test_answer_wake_and_habit_attacks_get_the_band() -> void:
+	_use([_row(StatBandRow.Tier.GRUNT, &"", -1, 1.0, 1.5), _row(StatBandRow.Tier.MID, &"", -1, 1.0, 1.5),
+		_row(StatBandRow.Tier.ELITE, &"", -1, 1.0, 1.5), _row(StatBandRow.Tier.BOSS, &"", -1, 1.0, 1.5)])
+	var ronin: EnemyData = load("res://data/enemies/tsushima_ronin.tres")
+	var src_ans := ronin.behaviour.attached_answer
+	var c := StatBands.scaled(ronin, &"tsushima_1419", 0)
+	assert_object(c.behaviour).is_not_same(ronin.behaviour)
+	assert_int(c.behaviour.attached_answer.damage).is_equal(roundi(src_ans.damage * 1.5))
+	assert_object(ronin.behaviour.attached_answer).is_same(src_ans)  # 원본 그대로
+	var horn: EnemyData = load("res://data/enemies/yodong_horn.tres")
+	var wake := horn.aura.wake_attack
+	var h := StatBands.scaled(horn, &"yodong_402", 0)
+	assert_int(h.aura.wake_attack.damage).is_equal(roundi(wake.damage * 1.5))
+	var boss: EnemyData = load(BOSS)
+	var b := StatBands.scaled(boss, &"hansan_1592", 1)
+	var found := false
+	for i in boss.traits.size():
+		if boss.traits[i].habit_far_attack:
+			found = true
+			assert_int(b.traits[i].habit_far_attack.damage).is_equal(roundi(boss.traits[i].habit_far_attack.damage * 1.5))
+	assert_bool(found).is_true()
+
+
+## only_new: 이미 배율을 받은 공격은 다시 안 곱하고, 나중에 붙은 공격만 (중간 우두머리 뽑기·성질). 체력도 그대로.
+func test_only_new_skips_banded_attacks() -> void:
+	_use([_row(StatBandRow.Tier.GRUNT, &"", -1, 2.0, 1.5)])
+	var s: EnemyData = load(SOLDIER)
+	var once := StatBands.scaled(s, &"hansan_1592", 0)
+	var extra := EnemyAttackData.new()
+	extra.damage = 10
+	var later := once.duplicate() as EnemyData
+	var pats: Array[EnemyAttackData] = [once.attack, extra]
+	later.patterns = pats
+	var twice := StatBands.scaled(later, &"hansan_1592", 0, true)
+	assert_int(twice.max_hp).is_equal(once.max_hp)
+	assert_object(twice.patterns[0]).is_same(once.attack)  # 이미 받은 공격은 그대로
+	assert_int(twice.patterns[1].damage).is_equal(15)  # 새 공격만

@@ -173,7 +173,10 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null) -> Enemy:
 			ed = BossDraw.apply(ed, draw_seed ^ hash(String(ed.id)), -1, difficulty_level, difficulty_mode)
 		if mid_traits:
 			traits = mid_traits.pick_for(ed)
-		var m := spawn_at(MidBossTraits.apply(ed, traits), at)
+		var md := MidBossTraits.apply(ed, traits)
+		if band_scaler.is_valid():  # 뽑기·성질이 붙인 공격도 능력치 배율 (이미 받은 공격은 그대로)
+			md = band_scaler.call(md, true)
+		var m := spawn_at(md, at)
 		if m:
 			if not traits.is_empty():
 				MidBossTraits.after_spawn(m, traits)
@@ -293,6 +296,8 @@ func safe_point(at: Vector2, around: Vector2, dmin: float, dmax: float) -> Vecto
 
 ## 무리 정예(WaveData.elite_group)에 입힐 배율 (영웅 보스 배율 × 난이도 단계, StageApply가 넣는다). 없으면 data_scaler.
 var elite_scaler: Callable
+## 능력치 배율만 (StatBands, StageApply가 넣는다): (data, only_new) → 사본. 중간 우두머리 뽑기·성질로 나중에 붙은 공격, 공격이 부른 적.
+var band_scaler: Callable
 
 
 ## 예고 뒤 등장 (SpawnWaves.warn). extra: 예고를 이만큼(초) 더 길게 (group_spread).
