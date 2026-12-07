@@ -93,7 +93,8 @@ func tick(delta: float) -> void:
 			if waited > data.max_wait:
 				_skip()
 			elif can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
-					chase_busy.is_valid() and bool(chase_busy.call())) 					and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))):  # 화면 밖이면 외치지 않음
+					chase_busy.is_valid() and bool(chase_busy.call())) \
+			and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))):  # 화면 밖이면 외치지 않음
 				_arm(a)
 		State.RUN:
 			if not _started:

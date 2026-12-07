@@ -20,6 +20,10 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Script" path="res://scripts/data/fixed_giant_data.gd" id="bb_fixed_giant_data"]
 [ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="bb_fire_burst"]
+[ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/gunwale.png" id="deck_hi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/gunwale_low.png" id="deck_lo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/cannon.png" id="deck_cannon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/hook_arm.png" id="deck_hook"]
 
 [sub_resource type="Resource" id="K_cone_read_follow"]
 script = ExtResource("2_attack")
@@ -325,6 +329,16 @@ down_time = 3.0
 [sub_resource type="Resource" id="Giant"]
 script = ExtResource("bb_fixed_giant_data")
 open_after = PackedStringArray("cannon", "cannon_big", "cannon_draw")
+closed_mult = 0.0
+deck = ExtResource("deck_hi")
+deck_low = ExtResource("deck_lo")
+deck_scale = 0.6
+deck_offset = Vector2(0, 10)
+cannon = ExtResource("deck_cannon")
+cannon_scale = 0.3
+cannon_ports = PackedVector2Array(-212, -131, 208, -131)
+hook = ExtResource("deck_hook")
+hook_scale = 0.35
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")

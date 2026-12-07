@@ -32,6 +32,7 @@ static func attach(e: Enemy, sp: EnemySpawner, d: FixedGiantData) -> FixedGiant:
 	g.spawner = sp
 	g.dir = d.current_dir.normalized() if d.current_dir != Vector2.ZERO else Vector2.RIGHT
 	e.set_meta(META, g)
+	GiantDeck.attach(g)  # 뱃전 그림 (자료에 그림이 있을 때만)
 	return g
 
 

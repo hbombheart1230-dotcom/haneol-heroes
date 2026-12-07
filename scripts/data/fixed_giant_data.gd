@@ -19,3 +19,18 @@ extends Resource
 ## 낮아질 때 몸이 내려앉는 깊이 (px, 그림만)와 내려앉는·올라오는 시간 (초).
 @export var sink_px: float = 36.0
 @export var sink_time: float = 0.25
+
+@export_group("뱃전 그림 (GiantDeck)")
+## 뱃전·낮아진 뱃전 그림 (비면 그림 없음, 기존 우두머리 그림만).
+@export var deck: Texture2D
+@export var deck_low: Texture2D
+## 뱃전 그림 배율·자리 (우두머리 발 기준, px).
+@export var deck_scale: float = 0.6
+@export var deck_offset: Vector2 = Vector2(0, 30)
+## 포격(open_after 공격) 예고 동안 뱃전 구멍에서 나오는 포 그림과 자리 (뱃전 그림 기준 px, 배율 전).
+@export var cannon: Texture2D
+@export var cannon_scale: float = 0.3
+@export var cannon_ports: PackedVector2Array = PackedVector2Array()
+## 갈고리(PULL) 공격 때 줄 끝으로 날아가는 쇠갈고리 그림.
+@export var hook: Texture2D
+@export var hook_scale: float = 0.35

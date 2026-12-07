@@ -1,0 +1,83 @@
+class_name GiantDeck
+extends Node2D
+## 고정 거대형 뱃전 그림 (FixedGiantData.deck·deck_low·hook, 명량 구루시마 — Codex 원화 12-08): 우두머리 몸 뒤에 기함 뱃전을 깔고,
+## 뱃전이 낮아지면(FixedGiant.sink_k) 낮아진 뱃전 그림으로 겹쳐 바꾸며 내려앉는다. 갈고리(PULL) 공격 때는 쇠갈고리가 줄 끝으로 날아간다.
+## 뱃전 둘 (겹칠 때만 둘 다) + 포 (포격 예고 동안만) + 갈고리 (그 공격 동안만).
+
+var giant: FixedGiant
+var _high: Sprite2D
+var _low: Sprite2D
+var _hook: Sprite2D
+var _cannons: Array[Sprite2D] = []
+
+
+static func attach(g: FixedGiant) -> GiantDeck:
+	var d := g.data
+	if d.deck == null or g.boss == null:
+		return null
+	var n := GiantDeck.new()
+	n.name = "GiantDeck"
+	n.giant = g
+	n.z_index = -1  # 우두머리 몸 그림 뒤
+	n.show_behind_parent = true
+	n.position = d.deck_offset
+	n._high = n._sprite(d.deck, d.deck_scale)
+	n._low = n._sprite(d.deck_low if d.deck_low else d.deck, d.deck_scale)
+	n._low.modulate.a = 0.0
+	for at in d.cannon_ports if d.cannon else PackedVector2Array():
+		var c := n._sprite(d.cannon, d.cannon_scale)
+		c.position = at * d.deck_scale
+		c.visible = false
+		n._cannons.append(c)
+	if d.hook:
+		n._hook = n._sprite(d.hook, d.hook_scale)
+		n._hook.visible = false
+		n._hook.top_level = true  # 줄 끝 자리는 전장 좌표로
+		n._hook.z_index = 1
+	g.boss.add_child(n)
+	return n
+
+
+func _sprite(t: Texture2D, s: float) -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.texture = t
+	sp.scale = Vector2.ONE * s
+	add_child(sp)
+	return sp
+
+
+func _process(_delta: float) -> void:
+	if giant == null or not is_instance_valid(giant.boss):
+		return
+	var k := giant.sink_k
+	var low_a := clampf(k, 0.0, 1.0)
+	if not is_equal_approx(_low.modulate.a, low_a):
+		_low.modulate.a = low_a
+		_high.modulate.a = 1.0 - low_a
+	var y := giant.data.deck_offset.y + giant.data.sink_px * k
+	if not is_equal_approx(position.y, y):
+		position.y = y
+	if _hook:
+		_tick_hook()
+	if not _cannons.is_empty():
+		var a := giant.boss.attack
+		var fire := a != null and a.data != null and a.state == EnemyAttack.State.WINDUP \
+			and giant.data.open_after.has(String(a.data.resource_name))
+		for c in _cannons:
+			if c.visible != fire:
+				c.visible = fire
+
+
+## 갈고리 공격: 예고 동안은 우두머리 손에서 겨눈 쪽으로 흔들고, 친 뒤 회복 동안은 줄 끝에 박혔다 사라진다.
+func _tick_hook() -> void:
+	var a := giant.boss.attack
+	var on := a != null and a.data != null and a.data.kind == EnemyAttackData.Kind.PULL \
+		and a.state != EnemyAttack.State.READY
+	if _hook.visible != on:
+		_hook.visible = on
+	if not on:
+		return
+	var reach := a.data.length
+	var t := 0.15 if a.state == EnemyAttack.State.WINDUP else 1.0 - a.recover_ratio() * 0.5
+	_hook.global_position = a.aim_origin + a.aim_dir * reach * t
+	_hook.rotation = a.aim_dir.angle() - PI * 0.25  # 그림은 왼쪽 위에서 오른쪽 아래로 (45도)
