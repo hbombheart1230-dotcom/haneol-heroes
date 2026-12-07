@@ -5,6 +5,6 @@
 
 [resource]
 script = ExtResource("1_cc")
-show = true
+show = false
 net_tex = ExtResource("2_line")
-big_push_px = 120.0
+big_push_px = 0.0
