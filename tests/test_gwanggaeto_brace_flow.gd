@@ -110,10 +110,10 @@ func test_brace_and_swing_guard_multiply() -> void:
 	assert_bool(player.swing_guarded()).is_true()
 	var s := GW.kit.dash as ThunderTrailSkill
 	player.brace.start(s.brace_time, s.brace_mult)
+	player.dash.charges = 0  # 가 버티기: 내닫기 다 썼을 때만 — 맞기 전에 (18.3 ×0.85 굳힘에서 드러남: 예전엔 ×1.0이라 순서가 안 보였다)
+	assert_bool(player.swing_braced()).is_true()
 	var before := player.health.current
 	player.apply_hit(20)
-	player.dash.charges = 0  # 가 버티기: 내닫기 다 썼을 때만 (검토 12-08: 정해 두고 고정 값으로)
-	assert_bool(player.swing_braced()).is_true()
 	var guarded := maxi(roundi(20 * GW.swing_guard.damage_taken_mult), 1)
 	assert_int(before - player.health.current).is_equal(maxi(roundi(guarded * s.brace_mult), 1))
 

@@ -9,8 +9,17 @@ const SEJONG := preload("res://data/heroes/sejong.tres")
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const DT := 1.0 / 60.0
 
+var _af_keep: bool
+
+
+## 손 탭 넷째 = 4 그대로를 본다: 4타 자동(18.3 켬)은 끄고 (자동 마무리는 test_auto_finisher).
+func before_test() -> void:
+	_af_keep = AutoFinishData.get_default().on
+	AutoFinishData.get_default().on = false
+
 
 func after_test() -> void:
+	AutoFinishData.get_default().on = _af_keep
 	EnemyAttack.active_windups = 0
 	GameTime.reset()
 	GameSettings.combo_text = true
