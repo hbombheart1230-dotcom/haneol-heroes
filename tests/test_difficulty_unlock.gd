@@ -54,8 +54,8 @@ func test_rules_and_hints_are_data() -> void:
 	assert_int(_e("normal").opens_after_level).is_equal(-1)
 	assert_int(_e("hard").opens_after_level).is_equal(0)
 	assert_int(_e("hell").opens_after_level).is_equal(1)
-	assert_str(_e("hard").unlock_hint).is_equal("그 전장을 보통으로 이기면 열림")
-	assert_str(_e("hell").unlock_hint).is_equal("그 전장을 어려움으로 이기면 열림")
+	assert_str(_e("hard").unlock_hint).is_equal("보통으로 이긴 전장부터 열림")
+	assert_str(_e("hell").unlock_hint).is_equal("어려움으로 이긴 전장부터 열림")
 
 
 ## 사용자 2026-12-07: N장 보통을 이기면 N장 어려움 (+ N+1장 보통은 CampaignProgress), N장 어려움을 이기면 N장 지옥.
@@ -103,6 +103,18 @@ func test_old_whole_battlefield_record_keeps_every_slot_open() -> void:
 
 
 ## 한 번 열린 칸은 기록이 지워져도 열림 (다시 잠그지 않음).
+## 칸을 정하지 않고 물어도 열린 칸마다 따로 기록한다 (기록이 나중에 줄어도 칸마다 열림).
+func test_any_slot_query_records_every_open_slot() -> void:
+	var ids := _yi.campaign.ids()
+	DifficultyUnlock.mark(_yi.id, 0, ids[0])
+	DifficultyUnlock.mark(_yi.id, 0, ids[1])
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null)).is_true()
+	GameSettings.level_cleared.erase("%s/0" % _yi.id)
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, ids[0])).is_true()
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, ids[1])).is_true()
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, ids[2])).is_false()
+
+
 func test_opened_slot_stays_open() -> void:
 	var first: StringName = _yi.campaign.ids()[0]
 	DifficultyUnlock.mark(_yi.id, 0, first)

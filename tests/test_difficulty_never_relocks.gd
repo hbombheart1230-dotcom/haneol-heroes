@@ -88,6 +88,8 @@ func test_old_save_with_only_chapter_one_keeps_hard_open() -> void:
 	_write_047_save({"yi_sun_sin/0": PackedStringArray(["hansan_1592"])}, {"yi_sun_sin": PackedStringArray(["hansan_1592"])})
 	GameSettings.load_settings()
 	assert_bool(_open()).is_true()  # 그때는 한산만 만든 칸이라 어려움이 열려 있었다
+	for id in [&"hansan_1592", &"myeongnyang_1597", &"noryang_1598"]:
+		assert_bool(_open_at(id)).is_true()  # 그때 규칙(전장 통째)대로 세 칸 모두 (독립 검토)
 
 
 func test_old_save_keeps_its_slots_and_new_wins_open_their_own() -> void:

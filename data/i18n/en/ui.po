@@ -57,16 +57,16 @@ msgid "우두머리가 기술을 더 뽑아 온다"
 msgstr "Warlords draw more skills"
 
 #: data/difficulty/hard.tres:unlock_hint
-msgid "그 전장을 보통으로 이기면 열림"
-msgstr "Win that Battlefield on Normal to unlock"
+msgid "보통으로 이긴 전장부터 열림"
+msgstr "Opens on Battlefields won on Normal"
 
 #: data/difficulty/hell.tres:summary
 msgid "우두머리가 더 많이, 더 영리하게 싸운다"
 msgstr "Warlords fight harder and smarter"
 
 #: data/difficulty/hell.tres:unlock_hint
-msgid "그 전장을 어려움으로 이기면 열림"
-msgstr "Win that Battlefield on Hard to unlock"
+msgid "어려움으로 이긴 전장부터 열림"
+msgstr "Opens on Battlefields won on Hard"
 
 #: data/difficulty/normal.tres:title data/ui/card_tier.tres:names
 msgid "보통"

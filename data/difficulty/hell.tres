@@ -9,4 +9,4 @@ title = "지옥"
 level = 2
 summary = "우두머리가 더 많이, 더 영리하게 싸운다"
 opens_after_level = 1
-unlock_hint = "그 전장을 어려움으로 이기면 열림"
+unlock_hint = "어려움으로 이긴 전장부터 열림"

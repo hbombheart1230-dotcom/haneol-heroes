@@ -70,15 +70,21 @@ static func is_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress
 	var opened := PackedStringArray(GameSettings.level_cleared.get(OPENED, PackedStringArray()))
 	if opened.has(whole):
 		return true  # 전장 통째 규칙 때 연 것: 모든 칸 그대로 열림
+	if PackedStringArray(GameSettings.level_cleared.get(LEGACY, PackedStringArray())).has(
+			"%s/%d/%s" % [hero.id, e.opens_after_level, slots[0]]):
+		opened.append(whole)  # 옛 저장에서 불러올 때 이미 깬 첫 칸: 그때 규칙으로 전장 통째가 열려 있었다 (독립 검토)
+		GameSettings.level_cleared[OPENED] = opened
+		return true
 	var any := false
 	for id in ([String(stage_id)] if stage_id != &"" else Array(slots)):
-		any = _slot_open(e, hero, whole, id, opened) or any  # 끝까지 돌아 열린 칸마다 기록
+		any = _slot_open(e, hero, whole, id) or any  # 끝까지 돌아 열린 칸마다 기록
 	return any
 
 
 ## 칸 하나: 연 기록이 있거나, 그 칸을 한 단계 아래로 이겼으면 (옛 저장에서 불러올 때 깬 것 포함) 열고 기록.
-static func _slot_open(e: DifficultyData, hero: HeroData, whole: String, id: String, opened: PackedStringArray) -> bool:
+static func _slot_open(e: DifficultyData, hero: HeroData, whole: String, id: String) -> bool:
 	var key := "%s|%s" % [whole, id]
+	var opened := PackedStringArray(GameSettings.level_cleared.get(OPENED, PackedStringArray()))  # 칸마다 새로 읽는다
 	if opened.has(key):
 		return true
 	var ok := cleared_at(hero.id, e.opens_after_level).has(id) or PackedStringArray(
