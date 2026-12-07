@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_slime_blob.tres" id="slime_blob"]
 [ext_resource type="Resource" path="res://data/combat/slam_shadow.tres" id="sw_shadow"]
 [ext_resource type="Resource" path="res://data/combat/slam_spit.tres" id="sw_spit"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy/chochungdo_belly_push.tres" id="fz_push"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy/chochungdo_tongue_pull.tres" id="fz_pull"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
@@ -350,6 +352,8 @@ stagger_immune = 8.0
 script = ExtResource("8_feel")
 smarts_follow = SubResource("Fr_shock_follow")
 frenzy = ExtResource("frenzy")
+frenzy_push = ExtResource("fz_push")
+frenzy_pull = ExtResource("fz_pull")
 finale_time = 3.9
 finale_slow_time = 1.65
 finale_slow_back = 0.75

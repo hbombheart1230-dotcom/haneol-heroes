@@ -30,8 +30,9 @@ func test_tune_keeps_floors_and_damage() -> void:
 	assert_float(t.recovery).is_equal_approx(0.9, 0.001)  # 1.2 × 0.75 = 0.9 (바닥)
 	assert_int(t.damage).is_equal(20)
 	var short := _attack(EnemyAttackData.Kind.SLAM, 0.8, 1.4, 0.5)
-	var t2: EnemyAttackData = BossFrenzy.tune([short], A)[0]
-	assert_float(t2.cooldown).is_equal_approx(1.2, 0.001)  # gap_min
+	var t2: EnemyAttackData = BossFrenzy.tune([short], A, 1)[0]
+	assert_float(t2.cooldown).is_equal_approx(1.2, 0.001)  # gap_min (어려움)
+	assert_float((BossFrenzy.tune([short], A, 2)[0] as EnemyAttackData).cooldown).is_equal_approx(1.05, 0.001)  # 지옥 바닥 0.9 → 1.4 × 0.75
 	assert_float(t2.recovery).is_equal_approx(0.5, 0.001)  # 원래 바닥보다 짧으면 원래 값
 	assert_float(src.cooldown).is_equal(2.0)  # 원본 그대로
 
@@ -123,7 +124,7 @@ func test_later_phase_keeps_the_frenzy() -> void:
 	if src:
 		var got: EnemyAttackData = e.attack.patterns[0]
 		assert_float(got.cooldown).is_less_equal(src.cooldown * ph.cooldown_mult)
-		assert_float(got.cooldown).is_equal_approx(BossFrenzy._floor(src.cooldown * ph.cooldown_mult, A.cooldown_mult, A.gap_min), 0.001)
+		assert_float(got.cooldown).is_equal_approx(BossFrenzy._floor(src.cooldown * ph.cooldown_mult, A.cooldown_mult, A.gap_for(e.difficulty_mode)), 0.001)
 
 
 func test_frenzy_aura_is_ink_not_red() -> void:
@@ -132,6 +133,8 @@ func test_frenzy_aura_is_ink_not_red() -> void:
 		assert_float(d.hp_frac).is_greater(0.15)  # 지옥 단계(15%)와 다른 문턱
 		assert_float(d.gap_min).is_greater_equal(1.2)  # 광폭 뒤 압박(노량·초충도2 12-05)도 때릴 틈 바닥은 그대로
 		assert_float(d.windup_min).is_greater_equal(0.8)
+		assert_float(d.gap_for(2)).is_equal_approx(0.9, 0.001)  # 지옥만 0.9 (사용자 12-07), 어려움은 1.2 그대로
+		assert_float(d.gap_for(1)).is_greater_equal(1.2)
 
 
 ## 사용자 결정 (시험판 9): 안 다 — 간격·회복 × 0.85 + 이어치기 + 따라붙는 내닫기 쿨 × 0.5, 예고 바닥 0.8초 그대로. 우두머리 넷 모두.
@@ -244,3 +247,28 @@ func test_dead_boss_drops_the_pending_swap() -> void:
 	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
 	assert_object(e.attack.patterns[0]).is_same(before[0])
 	assert_float(e.attack.hold_left).is_equal(0.0)
+
+
+## 광폭 새 기술 (add_tag, 메인 12-07): 묶음에서 그 꼴 첫 기술 하나만, 이미 뽑혀 있으면 안 더함, 꼴이 비면 예전 그대로.
+func test_added_skill_takes_tagged_once() -> void:
+	var pool: BossDrawPool = preload("res://data/enemies/draw/hansan_pool.tres")
+	var base := [_attack(EnemyAttackData.Kind.SLAM, 0.9, 2.0, 0.5)]
+	var s := BossFrenzy.added_skill(base, pool, "control")
+	assert_object(s).is_not_null()
+	assert_bool("control" in s.draw_tags).is_true()
+	assert_object(BossFrenzy.added_skill(base + [s], pool, "control")).is_null()
+	assert_object(BossFrenzy.added_skill(base, pool, "")).is_null()
+	assert_object(BossFrenzy.added_skill(base, null, "control")).is_null()
+
+
+## 지옥 바닥 (gap_min_hell, 사용자 12-07): 지옥만 더 짧게, 어려움은 공용 바닥, 음수면 공용.
+func test_hell_gap_floor_only_on_hell() -> void:
+	var d := B.duplicate() as BossFrenzyData
+	d.cooldown_mult = 0.3
+	d.gap_min = 1.2
+	d.gap_min_hell = 0.9
+	var melee := _attack(EnemyAttackData.Kind.CHARGE, 0.9, 2.0, 1.0)
+	assert_float((BossFrenzy.tune([melee], d, 2)[0] as EnemyAttackData).cooldown).is_equal_approx(0.9, 0.001)
+	assert_float((BossFrenzy.tune([melee], d, 1)[0] as EnemyAttackData).cooldown).is_equal_approx(1.2, 0.001)
+	d.gap_min_hell = -1.0
+	assert_float((BossFrenzy.tune([melee], d, 2)[0] as EnemyAttackData).cooldown).is_equal_approx(1.2, 0.001)

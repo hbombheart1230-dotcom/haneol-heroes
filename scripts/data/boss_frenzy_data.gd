@@ -6,6 +6,20 @@ extends Resource
 ## 지옥 단계(extra_phase, 15%)와 다른 문턱 — 광폭은 단계가 아니라 상태라 그 뒤 단계에도 그대로 걸린다.
 
 @export var hp_frac: float = 0.25
+@export_group("광폭 새 기술 (메인 12-07 북극성 \"잡몹은 쓸어버리고 우두머리는 빡세게\")")
+## 비어 있지 않으면 광폭이 켜질 때 우두머리 뽑기 묶음(BossFeelData.draw_pool)에서 draw_tags에 이 꼴이 있는 첫 기술을
+## 광폭 공격 목록에 더한다 (이미 뽑혀 있으면 안 더함). 처음 쓸 때 이름 외침 + 예고 더 길게는 뽑기 기술과 같다. "" = 예전 그대로.
+@export var add_tag: String = ""
+@export_group("광폭 밀고 당기기 (사용자 12-08 \"붙어있으면 확 밀어내고 … 확 땡기고\", BossFrenzyShove)")
+## 0보다 크면 광폭 동안 이 초마다 거리 보고 밀기(BossFeelData.frenzy_push)·당기기(frenzy_pull)를 다음 공격으로. 0 = 안 함.
+@export var shove_every: float = 0.0
+## 영웅이 이 거리(px) 안이면 밀기, shove_far 밖이면 당기기 (그 사이면 다음 틱에 다시 봄).
+@export var shove_near: float = 200.0
+@export var shove_far: float = 300.0
+## 밀리거나 끌려간 뒤 다음 예고까지 적어도 이 초 (영웅이 자리 잡을 틈).
+@export var shove_settle: float = 1.2
+## 0보다 크면 광폭에 든 순간 한 번 크게 밀기·당기기 (거리·넓이 이만큼 크게, 사용자 12-08 "광폭하는 순간에도 크게"). 0 = 안 함.
+@export var shove_enter_mult: float = 0.0
 @export_group("빠르게")
 ## 쿨타임 × (공격 사이 간격), 회복 × (치고 난 뒤 틈). 줄여도 쿨타임은 gap_min, 조합 끝 회복은 end_recovery_min 밑으로 안
 ## (원래 그보다 짧으면 그대로) — 우두머리 리듬 규칙(test_boss_rhythm: 때릴 틈)을 광폭에서도 아주 깨지 않게.
@@ -15,11 +29,15 @@ extends Resource
 @export var gap_min: float = 1.2
 ## 보통 쿨타임 바닥 (음수면 gap_min 그대로). 보통은 이어치기 없이 '박자'로만 긴장 (메인 12-05).
 @export var gap_min_normal: float = -1.0
+## 지옥 쿨타임 바닥 (음수면 gap_min 그대로). 사용자 12-07 "전부 추천대로": 지옥만 1.2→0.9초, 예고 길이는 그대로.
+@export var gap_min_hell: float = -1.0
 @export var recovery_mult: float = 1.0
 @export var end_recovery_min: float = 0.9
 ## 예고 × . 짧아져도 windup_min초 밑으로는 줄이지 않는다 (우두머리 예고는 이미 0.8초 바닥 — 읽히는 길이).
 @export var windup_mult: float = 1.0
 @export var windup_min: float = 0.8
+## 광폭 중 공격력 × (기본 1 = 그대로). 능력치 배율 표(EnemyStatBands 광폭 줄)가 사본에 넣는다 — 이 .tres 값은 1로 둔다.
+@export var damage_mult: float = 1.0
 @export_group("이어치기")
 ## 켜면 따라치기가 없는 근접 공격에 같은 공격을 한 번 더 이어 붙인다 (chain_gap초 뒤). 쏘기·부르기 공격은 그대로.
 @export var chain_once: bool = false
@@ -136,3 +154,12 @@ extends Resource
 @export var burst_strokes: int = 0
 @export var burst_color: Color = Color(0.08, 0.06, 0.05, 0.85)
 @export var burst_gold: Color = Color(1.0, 0.82, 0.35, 0.8)
+
+
+## 고른 난이도의 광폭 쿨타임 바닥: 보통 gap_min_normal · 지옥 gap_min_hell (음수면 gap_min).
+func gap_for(mode: int) -> float:
+	if mode <= 0 and gap_min_normal >= 0.0:
+		return gap_min_normal
+	if mode >= 2 and gap_min_hell >= 0.0:
+		return gap_min_hell
+	return gap_min

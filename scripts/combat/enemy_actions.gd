@@ -111,7 +111,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		if d.spawn_arc > 0.0:  # 영웅 뒤를 감싸는 호 (보스 쪽은 빈틈)
 			var t := float(i) / maxi(count - 1, 1) - 0.5
 			at = e.attack.target_point + Vector2.from_angle(e.attack.aim_dir.angle() + deg_to_rad(d.spawn_arc) * t) * d.spawn_gap
-		var w := sp.spawn_at(d.spawn_on_strike, sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 else at)
+		var w := sp.spawn_at(sp.band_scaler.call(d.spawn_on_strike, false) if sp.band_scaler.is_valid() else d.spawn_on_strike,sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 else at)
 		if w:
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
 		n += 1

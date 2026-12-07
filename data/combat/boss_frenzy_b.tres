@@ -10,6 +10,7 @@ recovery_mult = 1.0
 chain_once = true
 chase_cooldown_mult = 1.0
 gap_min = 1.2
+gap_min_hell = 0.9
 end_recovery_min = 0.9
 windup_mult = 1.0
 windup_min = 0.8

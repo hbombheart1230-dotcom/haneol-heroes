@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
 [ext_resource type="Resource" path="res://data/combat/slam_pole.tres" id="sw_pole"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_shield_push.tres" id="fz_push"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_chain_pull.tres" id="fz_pull"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -377,6 +379,8 @@ script = ExtResource("7_feel")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("Boss_shock_follow")
 frenzy = ExtResource("frenzy")
+frenzy_push = ExtResource("fz_push")
+frenzy_pull = ExtResource("fz_pull")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

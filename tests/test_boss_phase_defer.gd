@@ -134,7 +134,7 @@ func test_phase_and_frenzy_on_the_same_hit_tune_once() -> void:
 	assert_bool(e.has_meta(BossFrenzy.PENDING)).is_false()
 	var normal := e.difficulty_mode <= 0  # 보통은 광폭 보통 값 (cooldown_mult_normal·gap_min_normal, 메인 12-05)
 	var cd := f.cooldown_mult_normal if normal and f.cooldown_mult_normal >= 0.0 else f.cooldown_mult
-	var gap := f.gap_min_normal if normal and f.gap_min_normal >= 0.0 else f.gap_min
+	var gap := f.gap_for(e.difficulty_mode)
 	assert_float((e.attack.patterns[0] as EnemyAttackData).cooldown).is_equal_approx(BossFrenzy._floor(src.cooldown * ph.cooldown_mult, cd, gap), 0.001)
 
 
