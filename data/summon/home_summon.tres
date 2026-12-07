@@ -29,11 +29,17 @@ hero_id = &"sejong"
 major_property = &"star_burst_radius"
 major_value = 70.0
 damage_scale = 3.0
+props = {
+"hold_by_stage": PackedFloat32Array(0.4, 0.55, 0.7, 0.9)
+}
 
 [sub_resource type="Resource" id="e_ss"]
 script = ExtResource("2_entry")
 hero_id = &"shin_saimdang"
 damage_scale = 6.15
+props = {
+"mark_damage": 0
+}
 
 [resource]
 script = ExtResource("1_data")
