@@ -24,6 +24,8 @@ var _evaded: bool = false
 var _seed: float = 0.0
 ## 늦게 터질 남은 초 (strike_delay, 음수면 아직 주 공격 전). 그동안 꽉 찬 번쩍임으로 그린다.
 var _fire_left: float = -1.0
+## 테 층 (TelegraphTop, 영웅 기술 효과 위). 채움은 이 노드(바닥)에.
+var _top: Node2D
 
 
 ## 공격 예고 시작 때 (EnemyActions.on_windup): 그 공격의 marks대로 표시들을 놓는다. 남은 예고 시간에 함께 터진다.
@@ -193,7 +195,7 @@ func _physics_process(delta: float) -> void:
 	if _fire_left >= 0.0:  # 주 공격은 이미 쳤다: 주인과 상관없이 남은 박자 뒤 터진다
 		_check_escape()
 		_fire_left -= delta
-		queue_redraw()
+		TelegraphTop.redraw(self, _top)
 		if _fire_left <= 0.0:
 			_strike()
 			queue_free()
@@ -203,7 +205,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	_check_escape()
-	queue_redraw()
+	TelegraphTop.redraw(self, _top)
 
 
 ## 예고 중 대시로 표시 밖에 나가면 회피 (EnemyAttack._check_escape와 같은 규칙).
@@ -239,13 +241,22 @@ func _strike() -> void:
 		BossFold.pull(self)
 
 
+func _ready() -> void:
+	_top = TelegraphTop.attach(self, func() -> void: _paint(_top, false, true))
+
+
 func _draw() -> void:
+	_paint(self, true, false)
+
+
+## 채움(바닥, 이 노드)과 테(_top, 기술 효과 위)를 따로 그린다.
+func _paint(c: CanvasItem, fill: bool, rim: bool) -> void:
 	if data == null or struck or (_fire_left < 0.0 and not owner_ok()):
 		return
 	var k := 1.0 if _fire_left >= 0.0 else source.attack.windup_ratio()
 	var flash := _fire_left >= 0.0 or source.attack.is_flashing(Enemy.ai_data().strike_flash_time) or BossHell.turn_flashing(source)  # 지옥 방향 틀기: 줄과 함께 번쩍
 	if data.shape == BossMarkData.Shape.BAND:
 		var h := dir * band_len() * 0.5
-		TelegraphPaint.band(self, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, true, true)
+		TelegraphPaint.band(c, -h, h, dir.orthogonal() * data.band_width * 0.5, k, flash, fill, rim)
 	else:
-		TelegraphPaint.circle(self, Vector2.ZERO, data.radius, k, flash, true, true, _seed)
+		TelegraphPaint.circle(c, Vector2.ZERO, data.radius, k, flash, fill, rim, _seed)

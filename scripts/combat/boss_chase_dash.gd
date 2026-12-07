@@ -26,6 +26,8 @@ var _luck: float = 0.0
 var _hit_done := false
 ## 몇 번 내달렸나 (시뮬 보고·시험).
 var dashes: int = 0
+## 예고 테 층 (TelegraphTop, 영웅 기술 효과 위).
+var _top: Node2D
 
 
 static func attach(e: Enemy, sp: EnemySpawner, d: ChaseDashData) -> BossChaseDash:
@@ -37,6 +39,7 @@ static func attach(e: Enemy, sp: EnemySpawner, d: ChaseDashData) -> BossChaseDas
 	c.boss = e
 	c.spawner = sp
 	e.add_child(c)
+	c._top = TelegraphTop.attach(c, func() -> void: c._paint(c._top, false, true))
 	e.move_child(c, 0)  # 발밑 띠: 무대 바닥(z 0) 위, 몸 아래 (z -1이면 바닥에 묻힌다)
 	e.set_meta(META, c)
 	return c
@@ -117,7 +120,7 @@ func tick(delta: float) -> void:
 			state = State.WINDUP
 			_timer = data.windup
 			_aim()
-			queue_redraw()
+			TelegraphTop.redraw(self, _top)
 		State.WINDUP:
 			if not allowed():
 				_stop()
@@ -134,9 +137,9 @@ func tick(delta: float) -> void:
 				_stuck = 0.0
 				_hit_done = false
 				dashes += 1
-				queue_redraw()  # 예고 띠를 지운다
+				TelegraphTop.redraw(self, _top)  # 예고 띠를 지운다
 				return
-			queue_redraw()  # 예고 띠가 차오른다
+			TelegraphTop.redraw(self, _top)  # 예고 띠가 차오른다
 		State.DASH:
 			if halted():
 				_stop()
@@ -167,7 +170,7 @@ func _stop() -> void:
 	elif state == State.WINDUP:
 		_cooldown = minf(data.cooldown, 1.0)  # 그만둔 예고는 짧게 쉬고 다시
 	state = State.IDLE
-	queue_redraw()
+	TelegraphTop.redraw(self, _top)
 
 
 ## 닿으면 피해 (contact_damage > 0일 때, 내닫기 한 번에 한 번).
@@ -193,12 +196,17 @@ func _player() -> Player:
 
 
 ## 예고: 발밑에서 갈 끝까지 좁은 띠가 차오른다 (TelegraphPaint.band, 피해 돌진 띠보다 좁고 옅게).
+## 채움은 이 노드(발밑), 테는 _top (TelegraphTop, 영웅 기술 효과 위).
 func _draw() -> void:
+	_paint(self, true, false)
+
+
+func _paint(c: CanvasItem, fill: bool, rim: bool) -> void:
 	if state != State.WINDUP or travel <= 0.0:
 		return
 	var k := 1.0 - clampf(_timer / maxf(data.windup, 0.01), 0.0, 1.0)
 	var flash := _timer <= Enemy.ai_data().strike_flash_time
-	draw_set_transform(Vector2.ZERO, -boss.global_rotation, Vector2.ONE)
+	c.draw_set_transform(Vector2.ZERO, -boss.global_rotation, Vector2.ONE)
 	modulate.a = data.band_alpha
-	TelegraphPaint.band(self, Vector2.ZERO, dir * travel, dir.orthogonal() * data.band_half_width, k, flash, true, true,
+	TelegraphPaint.band(c, Vector2.ZERO, dir * travel, dir.orthogonal() * data.band_half_width, k, flash, fill, rim,
 		false)  # 피해 없는 쫓기 돌진: 인주 띠 없이 (빨강은 피해 있는 예고만)
