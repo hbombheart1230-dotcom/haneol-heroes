@@ -19,7 +19,7 @@ func _sk() -> LightningSkill:
 func test_values_are_data() -> void:
 	var s := _sk()
 	assert_int(s.linger_pulses).is_greater(0)
-	assert_float(s.bolt_beat).is_greater_equal(0.1)
+	assert_float(s.bolt_beat).is_greater_equal(0.05)  # 사용자 12-07 '빨리 많이' → 0.065
 	assert_float(s.linger_interval).is_greater(0.0)
 	# 여운 한 타 = 지지직 한 타 몫 (damage를 crackle_hits로 나눈 만큼, 반올림 1 안)
 	assert_float(absf(s.damage * s.linger_hit_ratio - float(s.damage) / s.crackle_hits)).is_less_equal(1.0)
@@ -88,11 +88,14 @@ func test_dead_hero_drops_linger() -> void:
 	var b := _rig(true)
 	var p: Player = b[0]
 	var e: Enemy = b[1]
+	var off := _rig(false)  # 여운 없는 같은 판: 벼락 몫만 (흩뿌림 바닥 벼락이 닿는 몫까지)
 	_step(0.05)
 	p.health.current = 0
+	(off[0] as Player).health.current = 0
 	var before := e.health.current
+	var before_off := (off[1] as Enemy).health.current
 	_step(3.0)
-	assert_int(before - e.health.current).is_less_equal((b[2] as LightningSkill).damage)  # 이미 떨어지던 벼락 몫만 (여운 없음)
+	assert_int(before - e.health.current).is_less_equal(before_off - (off[1] as Enemy).health.current)  # 이미 떨어지던 벼락 몫만 (여운 없음)
 	await get_tree().process_frame
 
 

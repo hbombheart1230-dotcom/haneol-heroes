@@ -186,7 +186,7 @@ func test_constellation_survives_freed_rake() -> void:
 	for n in get_children():
 		if n is WaveRake:
 			n.free()  # 먼저 풀림
-	_run(run, 2.0)
+	_run(run, 3.0)  # 가득 버티기 2.4초 (12-08 hold_by_stage)
 	assert_bool(run.finished).is_true()
 	assert_int(last.health.current).is_less(1000)  # 남은 별도 쳤다
 

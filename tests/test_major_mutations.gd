@@ -96,6 +96,7 @@ func test_pado_end_burst_hits_at_path_end() -> void:
 
 func test_haeil_triple_waves_fan_out() -> void:
 	var s: HaeilSkill = HERO.kit.charge.duplicate()
+	s.full_back = HaeilBack.Mode.NONE  # 가득 앞뒤 쓸기(12-08)는 test_charge_steps에서 — 여기는 앞 물결 갈래만
 	player.facing = Vector2.RIGHT
 	s.cast(ctx, 1.0)
 	assert_int(_projectiles().size()).is_equal(1)

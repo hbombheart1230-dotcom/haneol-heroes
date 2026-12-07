@@ -53,7 +53,7 @@ func _cast(c: float, s: int, shower := true) -> Array:
 	add_child(caster)
 	caster.set_physics_process(false)
 	caster.cast(SkillCaster.Slot.CHARGE, c)
-	for i in 150:
+	for i in 270:  # 가득 버티기 2.4초 (12-08 hold_by_stage) + 유성까지
 		caster.tick(DT, i * DT)
 		for n in get_children():
 			if n is WaveRake:
@@ -148,7 +148,7 @@ func test_meteors_hit_each_enemy_once_and_core_only_on_full() -> void:
 		var e: Enemy = (r[1] as Array)[0]
 		var core_seen := false
 		var t := 0.0
-		while not run.finished and t < 3.0:
+		while not run.finished and t < 4.5:  # 가득 버티기 2.4초 (12-08)
 			if (run as ConstellationSkill.StarChainRun).shower.has_core():
 				core_seen = true
 			_step(run, DT)
