@@ -44,8 +44,8 @@ func _run() -> void:
 				var b := await _shot(lv, c, true)
 				var def := caster.def_of(SkillCaster.Slot.CHARGE)
 				var sc: ChargeScaling = def.get("charge_scaling") if "charge_scaling" in def else null
-				print("[ctier] %s lv=%d c=%.2f st=%d grid n=%d hit=%d kill=%d dmg=%d maxhit=%d per=%.1f reach=%d | boss1s=%.1f%% bossall=%.1f%% bhit=%d bmax=%d bhp=%d" % [
-					hero, lv, c, sc.stage_of(c) if sc else -1, g.n, g.hit, g.kill, g.dmg, g.maxhit, g.per, g.reach,
+				print("[ctier] %s%s lv=%d c=%.2f st=%d grid n=%d hit=%d kill=%d dmg=%d maxhit=%d per=%.1f reach=%d | boss1s=%.1f%% bossall=%.1f%% bhit=%d bmax=%d bhp=%d" % [
+					hero, "/" + OS.get_environment("HH_CHARGE_OPT") if OS.get_environment("HH_CHARGE_OPT") != "" else "", lv, c, sc.stage_of(c) if sc else -1, g.n, g.hit, g.kill, g.dmg, g.maxhit, g.per, g.reach,
 					b.first * 100.0 / maxf(b.hp, 1.0), b.dmg * 100.0 / maxf(b.hp, 1.0), b.count, b.maxhit, b.hp])
 		main.queue_free()
 		for i in 10:
@@ -77,6 +77,10 @@ func _open(hero: String) -> void:
 	caster = player.get_node("SkillCaster") as SkillCaster
 	spawner.active = false
 	player.grant_invulnerability(99999.0)
+	ChargeOptions.apply(caster.def_of(SkillCaster.Slot.CHARGE), OS.get_environment("HH_CHARGE_OPT"))  # 방안 (비면 지금 그대로)
+	var aa := player.get_node_or_null("AutoAttack")
+	if aa:
+		aa.process_mode = Node.PROCESS_MODE_DISABLED  # 평타가 섞이지 않게
 
 
 ## 한 번 쏘고 RUN_FRAMES 동안 센다. boss면 앞에 우두머리 하나, 아니면 화면 격자.

@@ -54,6 +54,8 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 		return null
 	c._cd[slot] = cd if cd >= 0.0 else d.cooldown
 	ThrowHold.clear(player)  # 기술이 평타 던지기의 몸 돌림·느려짐을 끊는다 (Codex b270cda7)
+	if slot == SkillCaster.Slot.CHARGE and d.charge_scaling:  # 칸·단계 피해 배율 (비면 1)
+		damage_scale *= d.charge_scaling.damage_mult(charge, d.vfx_level)
 	d = TapCombo.scaled_def(d, damage_scale)
 	d = SkillGrowthData.get_default().scaled_def(d)  # 성장 단계: 판정도 그림과 같은 비율로
 	if slot == SkillCaster.Slot.COUNTER:

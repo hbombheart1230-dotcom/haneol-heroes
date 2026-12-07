@@ -35,6 +35,9 @@ extends SkillDef
 @export var mark_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export var mark_slow: float = 0.7
 @export var mark_color: Color = Color(0.2, 0.15, 0.25, 1)
+## 먹 독 (메인 12-08 방안): 0보다 크면 먹 자국이 0.25초마다 이만큼 피해 (자국 시간 mark_by_stage 동안, 성장·칸 피해 배율 받음).
+## 0이면 느림만 (지금).
+@export var mark_damage: int = 0
 @export_group("모으며 조준 (끌면)")
 ## 모으는 동안 끌면 화폭 가운데를 그 방향으로 이만큼(px) 옮긴다 (끌지 않으면 영웅 자리).
 @export var steer_offset: float = 200.0
@@ -186,14 +189,14 @@ class TrapRun extends SkillRun:
 
 	## 먹 자국: 화폭 자리에 느림만 남는 웅덩이 (피해 0, DamageZone).
 	func _mark() -> void:
-		if mark_time <= 0.0 or skill.mark_slow >= 1.0:
+		if mark_time <= 0.0 or (skill.mark_slow >= 1.0 and skill.mark_damage <= 0):
 			return
 		var z := DamageZone.new()
 		z.ctx = ctx
 		z.radius = r
 		z.duration = mark_time
 		z.interval = 0.25
-		z.damage = 0
+		z.damage = skill.mark_damage  # 먹 독 (0 = 느림만)
 		z.slow_factor = skill.mark_slow
 		z.color = skill.mark_color
 		ctx.add_to_world(z, center)

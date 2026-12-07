@@ -4,7 +4,7 @@ extends SceneTree
 ## HH_GIF_WIDE=1 = 화면 넓게 자름. HH_GIF_NO_CAST=1 = 기술 없이 평타만 (칸 인자는 그대로 둠). HH_GIF_SPREAD=1 = 적을 앞쪽에 흩어 멈춰 세움. HH_GIF_FACE_DOWN=1 = 영웅이 아래를 봄 (내닫기 뒤 기술 길이 위쪽 적에게). HH_GRUNT_INK=1|2 = 졸병 먹 윤곽 견본. HH_SKILL_ART_OVER=1 = 예전 모습 (기술 그림이 적 위·충격 그림 붐빔 기준 8·심 그대로·입자와 빛 번짐 코드 도형; 전후 비교). 찍는 동안 그리기 호출 평균·최대를
 ## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
 ## HH_LOOK_TIER=0~4 = 기술 모습 성장 단계 덮어쓰기 (LookTier.force). HH_LOOK_AB=0-4 = 같은 판에서 단계만 바꿔 차례로 (<폴더>/t0·t4).
-## HH_GIF_MARKS=1 = 영웅 둘레에 우두머리 예고(BossMark)를 60%에서 멈춰 깔아 둠 (반격이 예고를 가리는지, ShotMarks).
+## HH_CHARGE_OPT=<방안> = 4번 기술 방안 묶음 (ChargeOptions). HH_GIF_MARKS=1 = 영웅 둘레에 우두머리 예고(BossMark)를 60%에서 멈춰 깔아 둠 (반격이 예고를 가리는지, ShotMarks).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
 
@@ -99,6 +99,8 @@ func _run() -> void:
 	if OS.get_environment("HH_GIF_MARKS") == "1":
 		ShotMarks.place(spawner, player)
 	var def := caster.def_of(slot)
+	if slot == SkillCaster.Slot.CHARGE:
+		ChargeOptions.apply(def, OS.get_environment("HH_CHARGE_OPT"))  # 기 모으기 방안 (tools/probe/charge_options.gd)
 	def.vfx_level = level
 	player.facing = Vector2.UP
 	caster.aim.active = true

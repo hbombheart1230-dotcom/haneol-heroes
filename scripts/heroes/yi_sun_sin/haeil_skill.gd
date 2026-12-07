@@ -66,6 +66,13 @@ extends SkillDef
 @export var extra_waves: int = 0
 @export var spread_degrees: float = 20.0
 
+@export_group("가득 앞뒤 쓸기 (HaeilBack, 메인 12-08 방안)")
+## 0 = 앞으로만 (지금), 1 = 되밀림 (앞에서 영웅 뒤까지 되돌아오는 물결), 2 = 앞뒤 (놓는 순간 뒤로도 한 줄기). 가득일 때만.
+@export var full_back: int = 0
+@export var back_delay: float = 0.4
+@export var back_from_px: float = 760.0
+@export var back_damage_k: float = 1.0
+
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
@@ -77,6 +84,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var step := float(floori(i / 2.0) + 1)
 		_rake(ctx, _wave(ctx, dir.rotated(deg_to_rad(spread_degrees * step * side)), c), c)
+	HaeilBack.after_front(self, ctx, dir, c)
 	var run := SkillRun.instant(0)
 	run.set_meta(&"projectile", p)
 	return run
@@ -150,6 +158,15 @@ func _rake(ctx: SkillContext, p: Projectile, c: float) -> Projectile:
 		rake_interval, rake_max_targets)
 	r.spray = wave_wake
 	return p
+
+
+## 물결 하나·긁기 붙이기 (HaeilBack이 쓴다).
+func wave_for(ctx: SkillContext, dir: Vector2, c: float) -> Projectile:
+	return _wave(ctx, dir, c)
+
+
+func rake_for(ctx: SkillContext, p: Projectile, c: float) -> Projectile:
+	return _rake(ctx, p, c)
 
 
 func _wave(ctx: SkillContext, dir: Vector2, c: float) -> Projectile:

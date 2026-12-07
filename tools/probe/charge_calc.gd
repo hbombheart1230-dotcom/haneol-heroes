@@ -46,6 +46,7 @@ func _run() -> void:
 		await _open(hero)
 		var kit := player.hero.kit
 		var def := caster.def_of(SkillCaster.Slot.CHARGE)
+		ChargeOptions.apply(def, OS.get_environment("HH_CHARGE_OPT"))  # 방안 (비면 지금 그대로)
 		var keep := _snapshot(kit, def, hero)
 		for lv in LEVELS:
 			for c in [1.0 / 3.0, 2.0 / 3.0, 1.0]:
@@ -68,8 +69,10 @@ func _one(hero: String, tag: String, kit: SkillKit, def: SkillDef, lv: int, c: f
 	var s := g.scaled_def(def)
 	var meas := await _measure(c)
 	var sec := kit.hold_threshold + c * kit.full_charge_time
-	var head := "[ccalc] %s %s lv=%d st=%d c=%.3f sec=%.3f size=%.2f dmg1=%d hits1=%d" % [hero, tag, lv, g.stage_of(lv), c, sec,
-		g.size_at(lv), meas[0], meas[1]]
+	var mult := def.charge_scaling.damage_mult(c, lv) if def.charge_scaling else 1.0
+	var head := "[ccalc] %s %s%s lv=%d st=%d c=%.3f sec=%.3f size=%.2f mult=%.2f dmg1=%d hits1=%d" % [hero, tag,
+		"/" + OS.get_environment("HH_CHARGE_OPT") if OS.get_environment("HH_CHARGE_OPT") != "" else "", lv, g.stage_of(lv), c, sec,
+		g.size_at(lv), mult, meas[0], meas[1]]
 	print(head + " " + _fields(s, c))
 
 
