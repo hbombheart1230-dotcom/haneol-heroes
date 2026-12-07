@@ -20,6 +20,9 @@ extends Resource
 @export_group("검기 물마루 (덩어리 대신 칼날 모양 물결 + 안에서 칼빛)")
 ## 물결 그림을 이것으로 (비면 그대로). 물마루 겹 수 x~y (음수면 그대로)·잔상 수·뒤 큰 물결 흐림.
 @export var wave_art: Texture2D
+## 그 그림의 크기(px)와 판정 비율 — 판정 칸(크기 × 비율)이 지금과 같은 px가 되게 맞춘다 (0·빈 칸이면 그대로).
+@export var art_size: Vector2 = Vector2.ZERO
+@export var hit_body: Rect2 = Rect2()
 @export var blades: Vector2i = Vector2i(-1, -1)
 @export var ghosts: int = -1
 @export var back_alpha: float = -1.0

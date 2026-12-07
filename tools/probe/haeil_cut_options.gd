@@ -8,6 +8,7 @@ extends RefCounted
 
 const CRESCENT := preload("res://assets/vfx/brush_crescent.png")
 const STREAK := preload("res://assets/vfx/ink_streak.png")
+const BLADE := preload("res://assets/vfx/tidal_blade.png")
 const LUNGE := preload("res://data/heroes/body_motion/yi_sun_sin_lunge.tres")
 const BREAK := preload("res://data/vfx/skill/yi_sun_sin_haeil_break.tres")
 
@@ -33,6 +34,12 @@ static func apply(h: HeroData, opt: String) -> void:
 	else:
 		s.body_motion = null
 	if b:
+		c.wave_art = BLADE  # 앞이 칼날 초승달인 물결 (덩어리 대신)
+		var r := float(BLADE.get_height()) / BLADE.get_width()  # 판정 px는 그대로: 높이 비율만 맞춤
+		c.art_size = Vector2(s.wave_art_size.x, s.wave_art_size.x * r)
+		var hb := s.hit_body
+		var k := s.wave_art_size.y / c.art_size.y
+		c.hit_body = Rect2(hb.position.x, 0.5 - (0.5 - hb.position.y) * k, hb.size.x, hb.size.y * k)
 		c.blades = Vector2i(3, 8)
 		c.ghosts = 5
 		c.back_alpha = 0.35
@@ -41,5 +48,6 @@ static func apply(h: HeroData, opt: String) -> void:
 	if opt == "c":
 		c.hold_time = 0.1
 		c.break_vfx = BREAK
+		c.break_at = 0.22
 		c.break_sfx = &"gugak_buk"
 	s.cut = c

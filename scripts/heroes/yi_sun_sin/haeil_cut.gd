@@ -9,6 +9,10 @@ static func configure(cut: HaeilCutData, pr: Projectile, k: float) -> void:
 		return
 	if cut.wave_art:
 		pr.art = cut.wave_art
+	if cut.art_size != Vector2.ZERO:
+		pr.art_size = cut.art_size
+	if cut.hit_body.has_area():
+		pr.hit_body = cut.hit_body
 	if cut.blades.x >= 0 and cut.blades.y >= 0:
 		pr.blades = roundi(lerpf(cut.blades.x, cut.blades.y, k))
 	if cut.ghosts >= 0:
