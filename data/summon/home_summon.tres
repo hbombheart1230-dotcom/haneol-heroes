@@ -28,7 +28,8 @@ script = ExtResource("2_entry")
 hero_id = &"sejong"
 major_property = &"star_burst_radius"
 major_value = 70.0
-damage_scale = 3.0
+; 성좌진 펄스 고침(9f13db37: 60fps 가득 2번 → 의도한 3번)으로 13.4% → 3.0 × 10/13.45 (12-08, test_home_summon_sim)
+damage_scale = 2.23
 props = {
 "hold_by_stage": PackedFloat32Array(0.4, 0.55, 0.7, 0.9)
 }
