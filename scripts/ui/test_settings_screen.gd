@@ -7,8 +7,9 @@ extends Control
 signal closed
 
 ## 줄 간격: 넉넉하면 86, 후보가 늘어 닫기 단추에 닿으면 그 위까지 나눠 줄인다 (13개 넘어 720×1280에서 겹쳤다).
+## 18.2 (후보 18 + 뒤에 더): 제목·부제를 올리고 닫기를 낮춰 720×1280에서 22줄(후보 21)까지 줄 높이 44 이상.
 const ROW_STEP := 86.0
-const TOP := 176.0  # 부제(160) 바로 아래 — 후보 18개(18.2)에서도 줄 높이 44 이상
+const TOP := 132.0  # 부제(116) 바로 아래
 
 var _press_index := -1
 
@@ -49,21 +50,21 @@ func row_count() -> int:
 func row_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var step := row_step()
-	return Rect2(40.0, TOP + i * step, vp.x - 80.0, step - minf(8.0, step * 0.08))
+	return Rect2(40.0, TOP + i * step, vp.x - 80.0, step - minf(8.0, step * 0.04))
 
 
 func row_step() -> float:
-	return minf(ROW_STEP, (close_rect().position.y - 16.0 - TOP) / maxf(row_count(), 1.0))
+	return minf(ROW_STEP, (close_rect().position.y - 8.0 - TOP) / maxf(row_count(), 1.0))
 
 
 func value_rect(i: int) -> Rect2:
 	var r := row_rect(i)
-	return Rect2(r.end.x - 200.0, r.position.y + 6.0, 200.0, r.size.y - 12.0)
+	return Rect2(r.end.x - 200.0, r.position.y + 3.0, 200.0, r.size.y - 6.0)
 
 
 func close_rect() -> Rect2:
 	var vp := _vp()
-	return Rect2(vp.x * 0.5 - 130.0, vp.y - 124.0, 260.0, 90.0)
+	return Rect2(vp.x * 0.5 - 130.0, vp.y - 110.0, 260.0, 80.0)
 
 
 func label_of(i: int) -> String:
@@ -122,8 +123,8 @@ func _draw() -> void:
 		return
 	var vp := _vp()
 	UiStyle.panel(self, Rect2(Vector2.ZERO, vp), UiStyle.LACQUER, UiStyle.GOLD)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, 110), "시험 설정", 60, UiStyle.GOLD, vp.x)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 160), "시험판에만 있음 · 값은 다음 판부터", 24, Color(UiStyle.PAPER, 0.7), vp.x)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, 72), "시험 설정", 52, UiStyle.GOLD, vp.x)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 116), "시험판에만 있음 · 값은 다음 판부터", 24, Color(UiStyle.PAPER, 0.7), vp.x)
 	for i in row_count():
 		var r := row_rect(i)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 12.0), label_of(i), 32, UiStyle.PAPER)
