@@ -6,12 +6,14 @@ extends RefCounted
 ##   tap_slop 이상 움직이면 그 누름은 이동이므로 스킬 없음
 
 var origin: Vector2 = Vector2.ZERO
+## 마지막 제스처 탭(제자리 짧게 떼기) 시각 — 연타 중 보호 (SkillKit.gesture_mash_window).
+var last_tap: float = -INF
 
 
 func down(c: SkillCaster, index: int, pos: Vector2, time: float) -> bool:
 	if c.player == null or c.kit == null or c.player.is_dead():
 		return false
-	if not c.input.press(index, time, SkillInput.Source.GESTURE, c.kit.gesture_hold_threshold):
+	if not c.input.press(index, time, SkillInput.Source.GESTURE, threshold(c, time)):
 		return false
 	origin = pos
 	return true
@@ -28,7 +30,40 @@ func move(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
 func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
 	if not c.input.is_from(SkillInput.Source.GESTURE) or c.input.index != index:
 		return SkillCaster.Slot.NONE
+	c.input.update(time)
+	if c.input.state == SkillInput.State.PRESSED:
+		last_tap = time
+	elif c.input.state == SkillInput.State.CHARGING and too_short(c, time):
+		c.input.reset()  # 첫 마디 전에 뗌: 아무것도 안 나가고 재사용 대기도 그대로
+		return SkillCaster.Slot.NONE
 	return c.on_release(index, time)
+
+
+## 이번 제스처 누름의 모으기 시작 시간: 직전 탭이 gesture_mash_window 안이면 더 길게 (연타 중 보호).
+func threshold(c: SkillCaster, time: float) -> float:
+	var t := c.kit.gesture_hold_threshold
+	if time - last_tap <= c.kit.gesture_mash_window:
+		t = maxf(t, c.kit.gesture_mash_hold_threshold)
+	return t
+
+
+## 제스처 모으기가 아직 gesture_min_stage 마디 전인지 (그때 떼면 아무것도 안 나감). 마디 정보가 없는 기술은 예전대로.
+static func too_short(c: SkillCaster, time: float) -> bool:
+	var n := c.kit.gesture_min_stage
+	var d := c.def_of(SkillCaster.Slot.CHARGE)
+	var sc := d.charge_scaling if d else null
+	if n <= 0 or sc == null:
+		return false
+	return sc.stage_of(c.input.charge_ratio(time)) < mini(n, maxi(sc.stages, 1))
+
+
+## 첫 마디(gesture_min_stage)가 차는 데 걸리는 모으기 시간(초, 시작 시간 뒤). 봇·시험이 쓴다.
+static func min_charge_time(c: SkillCaster) -> float:
+	var d := c.def_of(SkillCaster.Slot.CHARGE)
+	var sc := d.charge_scaling if d else null
+	if c.kit.gesture_min_stage <= 0 or sc == null:
+		return 0.0
+	return c.input.full_charge_time * float(mini(c.kit.gesture_min_stage, maxi(sc.stages, 1))) / float(maxi(sc.stages, 1))
 
 
 ## 이동 손가락을 뗄 때 대시 중·직후면 dash 기술, 반격 시간이면 반격

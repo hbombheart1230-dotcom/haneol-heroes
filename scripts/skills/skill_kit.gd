@@ -42,8 +42,15 @@ extends Resource
 @export var full_charge_time: float = 1.0
 
 @export_group("한 손 제스처")
-## 이동 손가락을 제자리에서 이 시간 이상 누르면 충전 시작(초).
-@export var gesture_hold_threshold: float = 0.3
+## 이동 손가락을 제자리에서 이 시간 이상 누르면 충전 시작(초). 기술 단추는 hold_threshold 그대로
+## (사용자 12-08: 연타 중 조금 길게 누른 한 번이 모으기로 들어가 약한 4번이 나감 → 0.3 → 0.45).
+@export var gesture_hold_threshold: float = 0.45
+## 연타 중 보호: 직전 제스처 탭이 이 시간(초) 안이면 이번 누름의 모으기 시작은 gesture_mash_hold_threshold초.
+@export var gesture_mash_window: float = 0.6
+@export var gesture_mash_hold_threshold: float = 0.7
+## 제스처 모으기가 이 마디(ChargeScaling.stage_of, 1 = 첫 칸)까지 차기 전에 떼면 아무것도 나가지 않고 재사용 대기도 안 쓴다.
+## 0이면 예전 (조금만 모아도 약한 4번). 그 마디를 채운 뒤 떼면 나가는 것은 그대로.
+@export var gesture_min_stage: int = 1
 ## 이 거리(px) 이상 움직이면 탭/충전이 아니라 이동으로 본다.
 @export var gesture_tap_slop: float = 14.0
 

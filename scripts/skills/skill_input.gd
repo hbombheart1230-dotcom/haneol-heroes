@@ -53,6 +53,11 @@ func update(time: float) -> bool:
 	return false
 
 
+## 이번 누름의 모으기 시작 시간(초).
+func threshold() -> float:
+	return _threshold
+
+
 ## 0~1 충전량 (충전 중이 아니면 0).
 func charge_ratio(time: float) -> float:
 	if state != State.CHARGING:
