@@ -212,11 +212,18 @@ func _aim_all(player: Player) -> void:
 		return
 	if able.size() < al.size() and _aim_wait < data.aim_gather:
 		return  # 남은 사람이 준비되기를 조금 기다린다
-	for e: Enemy in volley.split(data, able):  # 무리 차례면 앞 무리만 지금, 나머지는 늦춰 둔다 (FormationVolley)
-		if e.attack.begin_windup(e.global_position, player):
-			_aiming.append(e)
+	var now := volley.split(data, able)  # 무리 차례면 앞 무리만 지금, 나머지는 늦춰 둔다 (FormationVolley)
+	while true:
+		for e: Enemy in now:
+			if is_instance_valid(e) and e.attack.begin_windup(e.global_position, player):
+				_aiming.append(e)
+		if not _aiming.is_empty() or not volley.pending():
+			break
+		now = volley.next_group()  # 앞 무리가 아무도 못 쏨 (가림·화면 밖): 다음 무리가 바로
 	if _aiming.is_empty():
 		volley.clear()
+		if _aim_wait >= data.aim_retry:  # 끝내 아무도 못 겨눔 (모두 가림): 이번 주기는 넘긴다 — 겨눔에 갇혀 움직이지 않던 것 (검토 12-08)
+			cycle.aim_done()
 		return
 	aimed_at = EnemyAttack.now_sec()
 	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
@@ -236,6 +243,7 @@ func _aim_late(list: Array, player: Player) -> void:
 	if started.is_empty():
 		return
 	_aiming.append_array(started)
+	aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
 	EnemyActions.play_sfx((started[0] as Enemy).attack.data, true)
 	_group_sfx()
 	aimed.emit(started)

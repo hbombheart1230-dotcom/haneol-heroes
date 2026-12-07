@@ -40,6 +40,17 @@ func due(delta: float) -> Array:
 	return out
 
 
+## 늦춘 무리 가운데 가장 앞 무리를 지금 꺼낸다 (앞 무리가 아무도 못 겨눴을 때, 검토 12-08: 앞줄이 가려 멈춘 채 겨눔이 끝나지 않던 것).
+## 남은 무리 시간도 그만큼 당긴다.
+func next_group() -> Array:
+	if _queue.is_empty():
+		return []
+	var t := INF
+	for q in _queue:
+		t = minf(t, float(q[1]))
+	return due(t)
+
+
 func pending() -> bool:
 	return not _queue.is_empty()
 
