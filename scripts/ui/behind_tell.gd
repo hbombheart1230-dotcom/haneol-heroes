@@ -83,7 +83,8 @@ func scan() -> void:
 			continue
 		_seen[e] = now
 		var cd := MetaRef.live(e, BossChaseDash.META) as BossChaseDash
-		var fresh := (now.x != was.x and e.attack.state == EnemyAttack.State.WINDUP) 			or (now.y != was.y and cd != null and cd.state == BossChaseDash.State.WINDUP)
+		var fresh := (now.x != was.x and e.attack.state == EnemyAttack.State.WINDUP) \
+			or (now.y != was.y and cd != null and cd.state == BossChaseDash.State.WINDUP)
 		if not fresh:  # 이미 예고를 마친 것 (아주 느린 프레임) — 알릴 때가 지났다
 			continue
 		var to := e.global_position - p.global_position
