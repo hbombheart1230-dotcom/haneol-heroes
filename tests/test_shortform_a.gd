@@ -96,7 +96,8 @@ func test_constellation_bigger_longer_thicker_art_only() -> void:
 	var s := _skill("res://data/heroes/sejong.tres", &"constellation") as ConstellationSkill
 	assert_float(s.rain_sizes[0]).is_greater_equal(220.0)
 	assert_float(s.rain_linger).is_greater(0.0)
-	assert_float(s.fall_delay).is_equal_approx(0.16, 0.001)  # 맞는 때 그대로
+	assert_float(s.fall_delay).is_equal_approx(0.22, 0.001)  # 12-07 사용자 '별 내리는 거 자체를 길게': 0.16 → 0.22 (별 사이 0.16초)
+	assert_float(s.star_step).is_equal_approx(0.16, 0.001)
 	assert_float(s.line_core).is_greater(6.0)
 	assert_float(s.line_width).is_equal_approx(62.0, 0.001)  # 판정 폭 그대로
 
