@@ -7,7 +7,8 @@ var _saved: Array = []
 
 func before_test() -> void:
 	_saved = [GameSettings.opening_seen, GameSettings.intro_seen, GameSettings.story_replay, GameSettings.title_seen,
-		GameSettings.hero_picked, GameSettings.settings_path, GameSettings.story_enabled, GameSettings.language]
+		GameSettings.hero_picked, GameSettings.settings_path, GameSettings.story_enabled, GameSettings.language,
+		GameSettings.want_stage_list, GameSettings.stage_picked]  # 입장 뒤 켜지는 전장 목록 차례가 뒤 스위트로 새지 않게 (18.4 test_tutorial_charge_spot)
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 
@@ -22,6 +23,8 @@ func after_test() -> void:
 	GameSettings.settings_path = _saved[5]
 	GameSettings.story_enabled = _saved[6]
 	GameSettings.language = _saved[7]
+	GameSettings.want_stage_list = _saved[8]
+	GameSettings.stage_picked = _saved[9]
 	Loc.apply(Loc.EN if GameSettings.language == Loc.EN else Loc.KO)
 	get_tree().paused = false
 

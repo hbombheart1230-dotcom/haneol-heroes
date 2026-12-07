@@ -7,6 +7,7 @@ func _main(button: bool) -> Node:
 	GameSettings.title_seen = true
 	GameSettings.opening_seen = true
 	GameSettings.hero_picked = true
+	GameSettings.want_stage_list = false  # 전장 목록이 아니라 바로 판 (앞 스위트가 켜 둔 값이 새도)
 	GameSettings.hero_id = &"yi_sun_sin"
 	GameSettings.tutorial_enabled = true
 	GameSettings.tutorial_done = false
