@@ -73,6 +73,20 @@ kind_colors = {
 major_word = "큰 변형"
 major_color = Color(0.78, 0.6, 0.18, 1)
 labels = {
+&"aftershock_delay": "여진 간격",
+&"burst_damage": "터짐 피해",
+&"chain_count": "사슬 수",
+&"damage_mult": "피해 배율",
+&"end_burst_radius": "끝 터짐 범위",
+&"extra_butterflies": "나비 수",
+&"extra_stars": "별 수",
+&"extra_waves": "물결 수",
+&"field_time": "남는 시간",
+&"max_alive": "함께 사는 벌레 수",
+&"outer_radius": "바깥 고리 범위",
+&"petal_time": "꽃잎 시간",
+&"star_burst_radius": "별 터짐 범위",
+&"whirl_time": "소용돌이 시간",
 &"combo_finisher_mult": "마무리 피해",
 &"cooldown": "재사용 대기",
 &"bites": "무는 횟수",
@@ -121,5 +135,5 @@ shared_labels = {
 &"melee_interval": "평타 간격",
 &"ranged_interval": "평타 간격"
 }
-seconds = Array[StringName]([&"freeze_time", &"melee_interval", &"ranged_interval", &"hit_interval", &"cooldown", &"counter_window", &"dash_recharge_time", &"duration", &"full_charge_time", &"lifetime", &"max_hold", &"slow_time", &"stun_time"])
+seconds = Array[StringName]([&"aftershock_delay", &"field_time", &"petal_time", &"whirl_time", &"freeze_time", &"melee_interval", &"ranged_interval", &"hit_interval", &"cooldown", &"counter_window", &"dash_recharge_time", &"duration", &"full_charge_time", &"lifetime", &"max_hold", &"slow_time", &"stun_time"])
 percents = Array[StringName]([&"slow_factor"])

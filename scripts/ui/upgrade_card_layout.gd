@@ -4,7 +4,10 @@ extends RefCounted
 ## 글씨는 줄이지 않는다. 값 줄이 많으면 패가 길어지고(UpgradeCards가 needed_height로 키움),
 ## "지금 → 뒤"가 패 폭보다 넓으면 "지금" / "→ 뒤" 두 줄로 나눈다. 단계 글("새 강화")은 패 맨 아래.
 
-enum Role { BAND, SKILL, NAME, DESC, LABEL, VALUE, LEVEL }
+enum Role { BAND, SKILL, NAME, DESC, LABEL, VALUE, LEVEL, HINT }
+
+## 미리 보기 줄 색 (UpgradeCardHints): 값과 갈리게 옅은 옥색.
+const HINT_COLOR := Color(0.78, 0.93, 0.84)
 
 
 ## 한 줄: 화면 글 그리기와 겹침 시험이 같은 값을 쓴다.
@@ -51,6 +54,9 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 		else:  # 넓은 숫자: 글씨를 줄이지 않고 두 줄로
 			add.call(Role.VALUE, String(v["from"]), UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.row_gap)
 			add.call(Role.VALUE, "→ %s" % v["to"], UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.value_gap)
+	for hint in c.hints_of(u):  # 고르기 전 미리 보기 (12-08 카드 개편 '나')
+		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, hint, c.value_label_px, w - 20.0, 2):
+			add.call(Role.HINT, line, UiStyle.BODY_FONT, c.value_label_px, HINT_COLOR, c.row_gap)
 	var lv := c.level_text(u)
 	if lv != "":
 		var have := int(c.stacks.get(u.id, 0))

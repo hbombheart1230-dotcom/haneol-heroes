@@ -292,6 +292,11 @@ func values_of(u: UpgradeDef) -> Array[Dictionary]:
 	return UpgradeReadout.lines(u, build, steps_of(u))
 
 
+## 고르기 전 미리 보기 줄 (UpgradeCardHints).
+func hints_of(u: UpgradeDef) -> PackedStringArray:
+	return UpgradeCardHints.lines(u, build, stacks, steps_of(u), major)
+
+
 ## 패 맨 아래 단계 글 (한 단계뿐인 패는 빈 글).
 func level_text(u: UpgradeDef) -> String:
 	if u.max_stacks <= 1:
