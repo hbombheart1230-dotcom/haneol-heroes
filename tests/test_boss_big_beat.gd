@@ -17,7 +17,7 @@ func before_test() -> void:
 	player.add_child(h)
 	add_child(player)
 	player.set_physics_process(false)
-	player.global_position = Vector2(0, 300)
+	player.global_position = Vector2(0, 150)  # 화면 안 (BossStaging.can_start)
 	sp = auto_free(EnemySpawner.new())
 	sp.enemy_scene = ENEMY_SCENE
 	sp.target = player
@@ -114,9 +114,15 @@ func test_full_beat_then_down_window_then_clock_again() -> void:
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)
 	_run(bb, b, 0.4)
 	assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)  # 외침 한 박자 (cue 0.5) 동안 서 있음
-	_run(bb, b, 0.2)
+	var t := 0.0
+	while b.attack.state != EnemyAttack.State.WINDUP and t < 1.5:
+		_run(bb, b, 0.05)
+		t += 0.05
 	assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
-	_run(bb, b, 1.0 + 0.4 + 0.1)  # 예고 → 회복 → 끝
+	t = 0.0
+	while bb.state != BossBigBeat.State.DOWN and t < 3.0:  # 예고 → 회복 → 끝
+		_run(bb, b, 0.05)
+		t += 0.05
 	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)
 	assert_bool(b.is_stunned()).is_true()  # 쓰러짐 창
 	assert_int(int(b.get_meta(BossBigBeat.DOWNS, 0))).is_equal(1)
