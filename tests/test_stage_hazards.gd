@@ -93,7 +93,9 @@ func test_in_lane_counts_the_body_edge_and_lane_ends() -> void:
 
 func test_each_stage_has_its_own_hazard() -> void:  # 한산 포격선 · 경복궁 엄폐 · 만주 들불 · 초충도 풀숲
 	var hansan: StageTheme = load("res://data/stages/hansan_1592.tres")
-	assert_int(hansan.hazards.size()).is_equal(1)
+	assert_int(hansan.hazards.size()).is_equal(3)  # 포격선 + 전장 사건 둘 (아군 학익진 포격 · 적 철포선 포격, 12-08)
+	assert_int((hansan.hazards[1] as BattleEventData).side).is_equal(BattleEventData.Side.ALLY)
+	assert_int((hansan.hazards[2] as BattleEventData).side).is_equal(BattleEventData.Side.ENEMY)
 	var lane := hansan.hazards[0] as LaneStrikeData
 	assert_object(lane).is_not_null()
 	assert_float(lane.period).is_equal(12.0)

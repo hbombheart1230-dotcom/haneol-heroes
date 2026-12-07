@@ -1,0 +1,141 @@
+extends GdUnitTestSuite
+## 전장 사건 틀 (BattleEventData·EventPlan·BattleEvent·StageHazards.event_free): 자리·모양·편 색·누구를 치는지·쉬는 틈·하나씩.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+const VIEW := Rect2(-360, -640, 720, 1280)
+
+
+func after_test() -> void:
+	for n in get_children():
+		if n is StageHazards:
+			n.free()
+
+
+func _host() -> StageHazards:
+	var hz := StageHazards.new()
+	add_child(hz)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	h.max = 100
+	h.current = 100
+	p.add_child(h)
+	add_child(p)
+	p.hero = YI
+	p.set_physics_process(false)
+	hz.player = p
+	return hz
+
+
+func _enemy(pos: Vector2, hp: int = 999) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = pos
+	e.health.max = hp
+	e.health.current = hp
+	return e
+
+
+func _data(shape: BattleEventData.Shape = BattleEventData.Shape.CIRCLE) -> BattleEventData:
+	var d := BattleEventData.new()
+	d.shape = shape
+	d.radius = 100.0
+	d.half_width = 50.0
+	d.length = 600.0
+	d.area_size = Vector2(400, 200)
+	d.enemy_damage = 40
+	d.hero_damage = 7
+	return d
+
+
+func test_covers_each_shape_with_body_radius() -> void:
+	var c := _data()
+	assert_bool(EventPlan.covers(c, Vector2.ZERO, 0.0, Vector2(110, 0), 12.0)).is_true()  # 몸이 걸침
+	assert_bool(EventPlan.covers(c, Vector2.ZERO, 0.0, Vector2(130, 0), 12.0)).is_false()
+	var l := _data(BattleEventData.Shape.LINE)
+	assert_bool(EventPlan.covers(l, Vector2.ZERO, 0.0, Vector2(280, 40), 0.0)).is_true()
+	assert_bool(EventPlan.covers(l, Vector2.ZERO, 0.0, Vector2(0, 80), 0.0)).is_false()
+	assert_bool(EventPlan.covers(l, Vector2.ZERO, PI * 0.5, Vector2(0, 280), 0.0)).is_true()  # 세로 줄
+	var a := _data(BattleEventData.Shape.AREA)
+	assert_bool(EventPlan.covers(a, Vector2.ZERO, 0.0, Vector2(190, 90), 0.0)).is_true()
+	assert_bool(EventPlan.covers(a, Vector2.ZERO, 0.0, Vector2(0, 130), 0.0)).is_false()
+
+
+func test_push_goes_outward_and_off_the_line() -> void:
+	var c := _data()
+	assert_vector(EventPlan.push_dir(c, Vector2.ZERO, 0.0, Vector2(30, 0))).is_equal(Vector2.RIGHT)
+	var l := _data(BattleEventData.Shape.LINE)
+	assert_float(EventPlan.push_dir(l, Vector2.ZERO, 0.0, Vector2(100, -10)).y).is_less(-0.99)
+
+
+func test_crowd_aim_picks_the_densest_enemy_and_centers_spread_around() -> void:
+	var pts := PackedVector2Array([Vector2(-300, 0), Vector2(200, 200), Vector2(230, 210), Vector2(190, 240)])
+	assert_vector(EventPlan.crowd_center(pts, 100.0, Vector2.ZERO)).is_equal(Vector2(200, 200))
+	var d := _data()
+	d.count = 3
+	d.spread = 200.0
+	var rng := RandomNumberGenerator.new()
+	var cs := EventPlan.centers(d, Vector2.ZERO, VIEW, rng)
+	assert_int(cs.size()).is_equal(3)
+	assert_float(cs[1].length()).is_equal_approx(200.0, 0.5)
+
+
+func test_only_enemy_side_tells_in_red() -> void:
+	var d := _data()
+	d.side = BattleEventData.Side.ENEMY
+	var red := d.tell_color()
+	assert_float(red.r).is_greater(red.g + 0.2)
+	d.side = BattleEventData.Side.ALLY
+	assert_float(d.tell_color().r - d.tell_color().g).is_less(0.3)  # 금
+	d.side = BattleEventData.Side.BOTH
+	assert_float(d.tell_color().r).is_less(0.2)  # 먹
+
+
+func test_strike_respects_who_it_hits() -> void:
+	var hz := _host()
+	var d := _data()
+	d.hits = BattleEventData.Hits.ENEMIES
+	hz.setup([d] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	var on := _enemy(Vector2(40, 0))
+	var off := _enemy(Vector2(400, 0))
+	hz.player.global_position = Vector2(-30, 0)
+	ev.spots = PackedVector2Array([Vector2.ZERO])
+	ev.strike()
+	assert_int(on.health.current).is_equal(999 - 40)
+	assert_int(off.health.current).is_equal(999)
+	assert_bool(ev.last_hero_hit).is_false()  # 아군 포격은 영웅을 안 친다
+	d.hits = BattleEventData.Hits.HERO
+	ev.strike()
+	assert_int(on.health.current).is_equal(999 - 40)
+	assert_bool(ev.last_hero_hit).is_true()
+
+
+func test_one_event_tells_at_a_time_and_rest_after_strike() -> void:
+	var hz := _host()
+	var a := _data()
+	var b := _data()
+	a.rest_after = 3.0
+	hz.setup([a, b] as Array[StageHazardData])
+	var ea := hz.get_child(0) as BattleEvent
+	var eb := hz.get_child(1) as BattleEvent
+	assert_bool(hz.event_free(eb)).is_true()
+	ea.clock.warn = 0.5  # a가 예고 중
+	assert_bool(hz.event_free(eb)).is_false()
+	assert_bool(hz.event_free(ea)).is_true()  # 자기 자신은 막지 않는다
+	ea.clock.warn = -1.0
+	ea.spots = PackedVector2Array([Vector2(5000, 5000)])
+	ea.strike()
+	assert_bool(hz.event_free(eb)).is_false()  # 쉬는 틈
+	hz.setup([a, b] as Array[StageHazardData])  # 새 구역: 쉬는 틈도 처음부터
+	assert_bool(hz.event_free(hz.get_child(0))).is_true()
+
+
+func test_wave_gate_without_waves_is_open() -> void:
+	var hz := _host()
+	assert_bool(hz.wave_at_least(3)).is_true()
+	assert_bool(hz.wave_at_least(-1)).is_true()

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FriendlyFireData" format=3]
+
+; 적끼리 맞기 (전장 사건 12-08): 적 화살·조총 탄이 다른 적도 맞힌다. 첫 값 — 36씨앗 짝 측정으로 다듬는다.
+[ext_resource type="Script" path="res://scripts/data/friendly_fire_data.gd" id="1_ff"]
+
+[resource]
+script = ExtResource("1_ff")
+damage_mult = 0.5
+arm_px = 70.0
+skip_same_formation = true
+hit_bosses = false
+stop_on_hit = true
+push = 60.0
+body_scale = 0.8

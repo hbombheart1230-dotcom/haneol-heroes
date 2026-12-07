@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 한산 아군 학익진 포격 (전장 사건 12-08, 아군): 적이 가장 몰린 곳에 판옥선 포탄 셋 — 적만 친다, 금빛 예고.
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_ev")
+first_delay = 14.0
+period = 22.0
+boss_period_mult = 1.6
+warn_time = 1.3
+enemy_damage = 55
+hero_damage = 0
+period_mult_by_level = PackedFloat32Array(1, 1, 1)
+min_rest = 1.0
+side = 0
+hits = 0
+shape = 0
+aim = 1
+from_wave = 1
+rest_after = 4.0
+count = 3
+spread = 190.0
+radius = 105.0
+enemy_push = 200.0
+shake = 0.4
+strike_vfx = ExtResource("2_hit")
+warn_sfx = &"gugak_buk"
+strike_sfx = &"e_gun"
+strike_pitch = 0.55

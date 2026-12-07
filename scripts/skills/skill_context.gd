@@ -3,6 +3,9 @@ extends RefCounted
 ## 기술이 세계와 상호작용하는 공통 도구 (대상 찾기, 피해, 투사체, 이펙트).
 ## 영웅별 기술은 이 도구만 사용해 노드 구조에 의존하지 않는다.
 
+## 기술 판정 원·선을 무대 장치에 알리는 성질 이름 (ElementEvents, 화약통이 듣는다).
+const STRIKE := &"strike"
+
 var player: Player
 var world: Node
 var fx: FxLayer
@@ -45,6 +48,7 @@ func enemies() -> Array:
 
 ## 가장자리 판정 (LoL식): 적 몸이 범위에 걸치면 맞는다 (중심점 + 몸 반경 × skill_edge_scale).
 func enemies_in_radius(center: Vector2, radius: float) -> Array[Enemy]:
+	ElementEvents.emit(STRIKE, center, radius)  # 무대 장치도 맞는다 (화약통)
 	var out: Array[Enemy] = []
 	for e in enemies():
 		if not is_instance_valid(e):  # 풀린 적을 as로 바꾸면 SCRIPT ERROR (판이 끝난 뒤 남은 풀벌레)
@@ -61,6 +65,9 @@ static func edge_of(en: Enemy) -> float:
 
 
 func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[Enemy]:
+	var steps := clampi(ceili(a.distance_to(b) / maxf(half_width * 1.5, 40.0)), 1, 12)
+	for i in steps + 1:  # 무대 장치도 맞는다 (화약통): 선을 원 몇 개로
+		ElementEvents.emit(STRIKE, a.lerp(b, float(i) / steps), half_width)
 	var out: Array[Enemy] = []
 	for e in enemies():
 		if not is_instance_valid(e):

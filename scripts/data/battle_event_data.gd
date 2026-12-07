@@ -1,0 +1,83 @@
+class_name BattleEventData
+extends StageHazardData
+## 전장 사건 하나 (사용자 12-08 "전장 효과·공격 같은 게 없다"): 판 전체에 걸쳐 정해진 박자로 오는 일 — 아군 포격, 적 일제 사격,
+## 양날 장치(소용돌이·낙석). 박자(언제)·쉬는 틈은 StageHazardData·HazardClock 그대로, 여기엔 어디·누구를·예고만 더한다.
+## 사건끼리는 한 번에 하나만 예고하고, 친 뒤 rest_after초는 다른 사건도 쉰다 (StageHazards.event_free).
+## 우두머리 큰 한 방(BossHush.big_tell, 큰 박자 포함) 동안엔 새 예고를 시작하지 않는다.
+
+## 누구 편인가: 예고 색이 따른다 (빨강은 적 예고 전용 — ENEMY만 빨강, ALLY 금, BOTH 먹).
+enum Side { ALLY, ENEMY, BOTH }
+## 누구를 치는가.
+enum Hits { ENEMIES, HERO, ALL }
+## 어떤 모양으로 떨어지는가: 원(center·radius) / 줄(center를 지나는 length × half_width, 방향 angle) / 영역(rect 크기).
+enum Shape { CIRCLE, LINE, AREA }
+## 어디를 노리는가: 영웅 자리 / 적이 가장 많이 몰린 곳 / 화면 안 아무 곳.
+enum Aim { HERO, CROWD, VIEW }
+
+@export var side: Side = Side.ENEMY
+@export var hits: Hits = Hits.ALL
+@export var shape: Shape = Shape.CIRCLE
+@export var aim: Aim = Aim.HERO
+
+@export_group("언제")
+## 이 물결(0부터) 이상에서만 박자가 흐른다 (-1 = 물결 상관없음). 우두머리전 박자는 boss_period_mult.
+@export var from_wave: int = 1
+## 친 뒤 모든 전장 사건이 쉬는 틈(초): 사건이 겹쳐 쏟아지지 않게.
+@export var rest_after: float = 4.0
+
+@export_group("어디")
+## 한 번에 떨어지는 자리 수, 자리끼리 흩는 거리(px) — 두 번째 자리부터 첫 자리 둘레에 흩는다.
+@export var count: int = 1
+@export var spread: float = 240.0
+## 원 반지름 / 줄 반폭·길이 / 영역 크기 (px).
+@export var radius: float = 120.0
+@export var half_width: float = 60.0
+@export var length: float = 900.0
+@export var area_size: Vector2 = Vector2(420, 300)
+## 줄 방향(도, 0 = 가로) ± 흔들림(도).
+@export var angle_deg: float = 0.0
+@export var angle_jitter_deg: float = 0.0
+## 영웅을 노릴 때 영웅이 걷는 쪽으로 앞당기는 시간(초, 0 = 지금 자리). 예고가 길수록 그대로 서 있으면 맞는다.
+@export var lead_time: float = 0.0
+
+@export_group("맞을 때")
+## 밀어내는 거리(px): 적은 넉백 세기, 영웅은 큰 한 방 밀림 (가운데에서 바깥으로, 음수면 가운데로 끌림).
+@export var enemy_push: float = 160.0
+@export var hero_push: float = 0.0
+@export var hero_push_time: float = 0.3
+@export var shake: float = 0.35
+@export var strike_vfx: SkillVfxData
+@export var warn_sfx: StringName = &"gugak_buk"
+@export var strike_sfx: StringName = &"e_heavy"
+@export var strike_pitch: float = 0.8
+
+@export_group("그림")
+## 예고 색 (편에 맞춰: 적 인주 빨강 / 아군 금 / 양날 먹). 비면 편 기본색.
+@export var warn_color: Color = Color(0, 0, 0, 0)
+@export var fill_alpha: Vector2 = Vector2(0.1, 0.32)
+@export var rim_width: float = 16.0
+@export var flash_time: float = 0.25
+
+
+func make() -> Node2D:
+	return BattleEvent.new(self)
+
+
+## 편에 맞춘 예고 색.
+func tell_color() -> Color:
+	if warn_color.a > 0.0:
+		return warn_color
+	match side:
+		Side.ENEMY:
+			return TelegraphStyleData.default().seal_dull
+		Side.ALLY:
+			return Color(0.86, 0.66, 0.24)
+	return Color(0.09, 0.09, 0.11)
+
+
+func hits_enemies() -> bool:
+	return hits != Hits.HERO
+
+
+func hits_hero() -> bool:
+	return hits != Hits.ENEMIES

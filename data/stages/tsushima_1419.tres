@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_3.tres" id="hz_3"]
+; 화약통 (전장 사건 12-08, 양날): 세 구역 모두
+[ext_resource type="Resource" path="res://data/stages/hazards/tsushima_keg.tres" id="hz_keg"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/tsushima_a.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_blue.png" id="p_banner_blue"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner_dragon"]
@@ -152,7 +154,7 @@ exits = PackedVector2Array(83, -1621)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("hz_keg")])
 title = "불타는 어촌"
 look = ExtResource("look_village")
 waves = 2
@@ -165,7 +167,7 @@ exits = PackedVector2Array(105, -1422)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("hz_keg")])
 title = "니로 숲"
 look = ExtResource("look_forest")
 waves = 2
@@ -179,7 +181,7 @@ boss_at = Vector2(61, -1367)
 [resource]
 script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_keg")])
 id = &"tsushima_1419"
 telegraph_fill_mult = 1.3
 year_label = "1419년"
