@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot_normal.tres" id="g_lead_shot_normal"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
+[ext_resource type="Resource" path="res://data/enemies/draw/manchuria/push_spin.tres" id="fz_push"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy/manchuria_lasso_pull.tres" id="fz_pull"]
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
 script = ExtResource("2_attack")
@@ -362,6 +364,8 @@ projectile_radius = 14.0
 script = ExtResource("8_feel")
 smarts_follow = SubResource("Gu_chop_follow")
 frenzy = ExtResource("frenzy")
+frenzy_push = ExtResource("fz_push")
+frenzy_pull = ExtResource("fz_pull")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

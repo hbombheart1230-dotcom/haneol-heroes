@@ -66,7 +66,7 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 		if not ph.patterns.is_empty():
 			var list := scaled_patterns(ph.patterns, ph.cooldown_mult)
 			if BossFrenzy.on(e):  # 광폭은 단계가 아니라 상태: 새 단계 공격에도 그대로
-				list = BossFrenzy.tune(list, BossFrenzy.data_of(e), e.difficulty_mode)
+				list = BossFrenzy.tune(BossFrenzy.with_skill(list, e), BossFrenzy.data_of(e), e.difficulty_mode)
 				BossFrenzy.phase_swapped(e)
 			e.attack.set_patterns(list)
 	e.phase_invuln = maxf(e.phase_invuln, ph.invuln_time)  # 광폭 외침 무적(1.2초)을 줄이지 않게

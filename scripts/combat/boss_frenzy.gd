@@ -42,7 +42,7 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 	e.remove_meta(PENDING)
 	var now: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
-	e.attack.set_patterns(tune(now, d, e.difficulty_mode))
+	e.attack.set_patterns(tune(with_skill(now, e), d, e.difficulty_mode))
 	if d.enter_hold > 0.0:
 		e.attack.hold(d.enter_hold)
 	_roar(e, d)
@@ -81,6 +81,35 @@ static func phase_swapped(e: Enemy) -> void:
 		var d := data_of(e)
 		if d:
 			_roar(e, d)  # 단계가 광폭 사본을 걸었다: 외침·채우기는 여기서
+
+
+## 광폭 새 기술 (BossFrenzyData.add_tag): 목록에 뽑기 묶음의 그 꼴 기술을 더한 사본 (없거나 이미 있으면 그대로).
+## 처음 더할 때 이름 외침·예고 더 길게 (EnemyAttack.first_use, 뽑기 기술과 같은 길).
+static func with_skill(list: Array, e: Enemy) -> Array:
+	var d := data_of(e)
+	var pool: BossDrawPool = e.data.boss_feel.draw_pool if d and d.add_tag != "" else null
+	var s := added_skill(list, pool, d.add_tag if d else "")
+	if s == null:
+		return list
+	if e.attack and not e.has_meta(&"frenzy_skill"):
+		e.set_meta(&"frenzy_skill", true)
+		e.attack.first_use[s.draw_name] = pool.first_windup_extra
+	var out := list.duplicate()
+	out.append(s)
+	return out
+
+
+## 순수 로직: 묶음에서 tag 꼴인 첫 기술, 목록에 같은 이름이 이미 있으면 null.
+static func added_skill(list: Array, pool: BossDrawPool, tag: String) -> EnemyAttackData:
+	if pool == null or tag == "":
+		return null
+	for s in pool.skills:
+		if s is EnemyAttackData and tag in s.draw_tags:
+			for a in list:
+				if a is EnemyAttackData and a.draw_name != "" and a.draw_name == s.draw_name:
+					return null
+			return s
+	return null
 
 
 ## 공격 목록 사본: 쿨타임·회복·예고를 줄이고 (예고는 windup_min까지), chain_once면 근접 공격에 같은 공격 한 번 더.
