@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmpviffi3n5fj"
-path="res://.godot/imported/chochungdo2_daylily.png-830fe1dfc6cfc298ad6b4c956a883c2a.ctex"
+uid="uid://be7c1ye265nnv"
+path="res://.godot/imported/ojukheon_backyard.png-df428310071d0cd3bf40148877dde428.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/chochungdo2_daylily.png"
-dest_files=["res://.godot/imported/chochungdo2_daylily.png-830fe1dfc6cfc298ad6b4c956a883c2a.ctex"]
+source_file="res://assets/backgrounds/ojukheon_backyard.png"
+dest_files=["res://.godot/imported/ojukheon_backyard.png-df428310071d0cd3bf40148877dde428.ctex"]
 
 [params]
 

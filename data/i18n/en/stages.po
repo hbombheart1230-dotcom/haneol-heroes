@@ -65,32 +65,36 @@ msgid "신사임당이 그린 풀과 벌레의 그림"
 msgstr "Shin Saimdang's painting of grass and insects"
 
 #: data/stages/chochungdo2_garden.tres:title
-msgid "가지밭"
-msgstr "Eggplant Patch"
+msgid "오죽 숲길"
+msgstr "Black Bamboo Path"
 
 #: data/stages/chochungdo2_garden.tres:prompt
-msgid "산차조기 꽃밭으로 내닫기"
-msgstr "Dash to the Wild Sage Bed"
+msgid "툇마루 마당으로 내닫기"
+msgstr "Dash to the Veranda Courtyard"
 
 #: data/stages/chochungdo2_garden.tres:title
-msgid "산차조기 꽃밭"
-msgstr "Wild Sage Bed"
+msgid "툇마루 마당"
+msgstr "Veranda Courtyard"
 
 #: data/stages/chochungdo2_garden.tres:prompt
-msgid "원추리 언덕으로 내닫기"
-msgstr "Dash to Daylily Hill"
+msgid "기와 담 뒤뜰로 내닫기"
+msgstr "Dash Behind the Tiled Wall"
 
 #: data/stages/chochungdo2_garden.tres:title
-msgid "원추리 언덕"
-msgstr "Daylily Hill"
+msgid "기와 담 뒤뜰"
+msgstr "Behind the Tiled Wall"
+
+#: data/stages/chochungdo2_garden.tres:year_label
+msgid "사임당이 자란 오죽헌 뒤뜰"
+msgstr "Ojukheon, where Saimdang grew up"
 
 #: data/stages/chochungdo2_garden.tres:title
-msgid "초충도 다른 폭"
-msgstr "Grass and Insects II"
+msgid "오죽헌 뜰"
+msgstr "Ojukheon Garden"
 
 #: data/stages/chochungdo2_garden.tres:subtitle
-msgid "다른 폭에서 벌레가 깨었다"
-msgstr "Insects woke in another panel"
+msgid "대숲 그림자 사이로 먹 벌레가 깼다"
+msgstr "Ink insects woke among the black bamboo shadows"
 
 #: data/stages/chochungdo2_garden.tres:victory_line
 msgid "풀숲에 바람만 남았다"

@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ba2m02bf3l2h3"
-path="res://.godot/imported/chochungdo2_salvia.png-4a91e406e0f880580a25cfac61672dcb.ctex"
+uid="uid://8kalc58t2k0o"
+path="res://.godot/imported/ojuk_clump_a.png-56e3d49cbb5b3fa1e107679ec4bfc021.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/chochungdo2_salvia.png"
-dest_files=["res://.godot/imported/chochungdo2_salvia.png-4a91e406e0f880580a25cfac61672dcb.ctex"]
+source_file="res://assets/props/ojukheon/ojuk_clump_a.png"
+dest_files=["res://.godot/imported/ojuk_clump_a.png-56e3d49cbb5b3fa1e107679ec4bfc021.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

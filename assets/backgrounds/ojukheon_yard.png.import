@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blbtajgapcleo"
-path="res://.godot/imported/chochungdo2_eggplant.png-c21b3abc828b6f998159626fcac35748.ctex"
+uid="uid://dq06phwa6oxl3"
+path="res://.godot/imported/ojukheon_yard.png-311c0a490197299cc00a58b2f681fd9f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/chochungdo2_eggplant.png"
-dest_files=["res://.godot/imported/chochungdo2_eggplant.png-c21b3abc828b6f998159626fcac35748.ctex"]
+source_file="res://assets/backgrounds/ojukheon_yard.png"
+dest_files=["res://.godot/imported/ojukheon_yard.png-311c0a490197299cc00a58b2f681fd9f.ctex"]
 
 [params]
 
