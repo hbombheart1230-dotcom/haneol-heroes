@@ -8,7 +8,7 @@ const GROUP := &"shot_cover"
 
 ## 탄 자리 pos(반지름 r)가 살아 있는 엄폐물 몸에 닿았나.
 static func blocks(tree: SceneTree, pos: Vector2, r: float) -> bool:
-	if tree == null:
+	if tree == null or not tree.has_group(GROUP):  # 엄폐물이 없는 전장은 바로 (탄마다 매 프레임)
 		return false
 	for n in tree.get_nodes_in_group(GROUP):
 		var c := n as Enemy

@@ -76,7 +76,7 @@ func tick(delta: float) -> void:
 			or (spawner and spawner.finale_playing()):
 		stop()
 		return
-	var beat_on := BossBigBeat.active(boss)
+	var beat_on := BossBigBeat.started(boss)
 	if beat_on and not _beat_was_on and data.flip_on_beat:
 		dir = -dir  # 물때가 바뀜
 	_beat_was_on = beat_on

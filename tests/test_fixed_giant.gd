@@ -49,14 +49,17 @@ func test_current_pushes_hero_and_flips_on_beat() -> void:
 	g.tick(0.05)
 	assert_vector(FixedGiant.drift(player)).is_equal(Vector2(70, 0))
 	var bb := BossBigBeat.attach(b, BOSS.boss_feel.big_beat)
-	bb.state = BossBigBeat.State.RUN  # 물때 시작
+	bb.state = BossBigBeat.State.DOWN  # 물때가 실제로 시작됨 (started)
 	g.tick(0.05)
 	assert_vector(FixedGiant.drift(player)).is_equal(Vector2(-70, 0))
 	g.tick(0.05)
 	assert_vector(FixedGiant.drift(player)).is_equal(Vector2(-70, 0))  # 큰 박자 동안 한 번만
 	bb.state = BossBigBeat.State.WAIT
 	g.tick(0.05)
-	bb.state = BossBigBeat.State.RUN
+	bb.state = BossBigBeat.State.RUN  # 외침만 (예고 시작 전): 뒤집지 않음
+	g.tick(0.05)
+	assert_vector(FixedGiant.drift(player)).is_equal(Vector2(-70, 0))
+	bb.state = BossBigBeat.State.DOWN
 	g.tick(0.05)
 	assert_vector(FixedGiant.drift(player)).is_equal(Vector2(70, 0))
 

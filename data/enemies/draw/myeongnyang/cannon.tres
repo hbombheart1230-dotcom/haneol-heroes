@@ -15,4 +15,5 @@ cooldown = 3.4
 recovery = 0.4
 min_range = 320.0
 draw_name = "화포 한 방"
+resource_name = "cannon_draw"
 draw_tags = PackedStringArray("heavy")

@@ -95,7 +95,7 @@ func halted() -> bool:
 
 ## 예고를 시작·이어가도 되는 때 (그만둘 때 + 공격 예고·공격·회복 중이 아닐 때).
 func allowed() -> bool:
-	if halted():
+	if halted() or BossBigBeat.active(boss):  # 큰 박자 동안은 따라붙지 않음
 		return false
 	var a := boss.attack
 	return a == null or a.state == EnemyAttack.State.READY
