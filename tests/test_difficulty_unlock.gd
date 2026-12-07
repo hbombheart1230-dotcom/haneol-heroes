@@ -54,22 +54,61 @@ func test_rules_and_hints_are_data() -> void:
 	assert_int(_e("normal").opens_after_level).is_equal(-1)
 	assert_int(_e("hard").opens_after_level).is_equal(0)
 	assert_int(_e("hell").opens_after_level).is_equal(1)
-	assert_str(_e("hard").unlock_hint).is_equal("보통을 다 깨면 열림")
-	assert_str(_e("hell").unlock_hint).is_equal("어려움을 다 깨면 열림")
+	assert_str(_e("hard").unlock_hint).is_equal("그 전장을 보통으로 이기면 열림")
+	assert_str(_e("hell").unlock_hint).is_equal("그 전장을 어려움으로 이기면 열림")
 
 
-func test_hard_opens_only_after_every_normal_slot() -> void:
+## 사용자 2026-12-07: N장 보통을 이기면 N장 어려움 (+ N+1장 보통은 CampaignProgress), N장 어려움을 이기면 N장 지옥.
+func test_each_slot_opens_its_own_hard_and_hell() -> void:
 	var ids := _yi.campaign.ids()
 	assert_bool(DifficultyUnlock.is_open(_e("normal"), _yi, _yi, null)).is_true()
 	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null)).is_false()
-	for i in ids.size() - 1:
-		DifficultyUnlock.mark(_yi.id, 0, ids[i])
-	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null)).is_false()  # 하나 남음
-	DifficultyUnlock.mark(_yi.id, 0, ids[ids.size() - 1])
-	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null)).is_true()
-	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null)).is_false()  # 지옥은 어려움을 다 깨야
-	_clear_all(_yi, _yi, 1)
-	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null)).is_true()
+	DifficultyUnlock.mark(_yi.id, 0, ids[0])  # 1장 보통
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, ids[0])).is_true()
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, ids[1])).is_false()  # 2장은 아직
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null)).is_true()  # 칸을 안 정하면 어느 칸이든 (단추)
+	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null, null, ids[0])).is_false()
+	DifficultyUnlock.mark(_yi.id, 1, ids[0])  # 1장 어려움
+	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null, null, ids[0])).is_true()
+	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null, null, ids[1])).is_false()
+	DifficultyUnlock.mark(_yi.id, 0, ids[1])  # 2장 보통 → 2장 어려움만
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, ids[1])).is_true()
+	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null, null, ids[1])).is_false()
+	var stages: Array[StageTheme] = []
+	for id in ids:
+		var st := StageTheme.new()
+		st.id = id
+		stages.append(st)
+	var p := CampaignProgress.new(stages, {String(_yi.id): PackedStringArray([String(ids[0])])})
+	assert_int(p.state(_yi, 1)).is_equal(CampaignProgress.State.OPEN)  # 1장을 이기면 2장 보통
+
+
+## 판 시작은 그 칸 기준으로 낮춘다: 1장에서만 어려움이 열렸으면 2장은 보통으로.
+func test_run_start_falls_back_per_slot() -> void:
+	var ids := _yi.campaign.ids()
+	DifficultyUnlock.mark(_yi.id, 0, ids[0])
+	assert_str(DifficultyUnlock.effective_id(&"hard", _yi, _yi, null, null, ids[0])).is_equal("hard")
+	assert_str(DifficultyUnlock.effective_id(&"hard", _yi, _yi, null, null, ids[1])).is_equal("normal")
+	assert_str(DifficultyUnlock.effective_id(&"hell", _yi, _yi, null, null, ids[0])).is_equal("hard")
+
+
+## 칸마다 규칙 전에 전장 통째로 연 기록("영웅|주인|단계")은 그 전장 모든 칸을 연 것으로 (옛 저장이 덜 열리지 않게).
+func test_old_whole_battlefield_record_keeps_every_slot_open() -> void:
+	var ids := _yi.campaign.ids()
+	GameSettings.level_cleared[DifficultyUnlock.OPENED] = PackedStringArray(["%s|%s|hard" % [_yi.id, _yi.id]])
+	for id in ids:
+		assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, id)).is_true()
+	assert_bool(DifficultyUnlock.is_open(_e("hell"), _yi, _yi, null, null, ids[0])).is_false()
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _sj, null, null, _sj.campaign.ids()[0])).is_false()  # 다른 전장은 따로
+
+
+## 한 번 열린 칸은 기록이 지워져도 열림 (다시 잠그지 않음).
+func test_opened_slot_stays_open() -> void:
+	var first: StringName = _yi.campaign.ids()[0]
+	DifficultyUnlock.mark(_yi.id, 0, first)
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, first)).is_true()
+	GameSettings.level_cleared.erase("%s/0" % _yi.id)
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, null, null, first)).is_true()
 
 
 func test_unlock_is_per_battlefield_and_per_hero() -> void:
@@ -83,6 +122,9 @@ func test_unlock_is_per_battlefield_and_per_hero() -> void:
 func test_coming_slots_do_not_count() -> void:
 	var first: StringName = _yi.campaign.ids()[0]
 	var p := _progress([first])  # 1칸만 만든 상태
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, p)).is_false()
+	DifficultyUnlock.mark(_yi.id, 0, _yi.campaign.ids()[1])  # 만들지 않은 칸을 이긴 기록은 안 셈
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, p, null, _yi.campaign.ids()[1])).is_false()
 	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, p)).is_false()
 	DifficultyUnlock.mark(_yi.id, 0, first)
 	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _yi, p)).is_true()

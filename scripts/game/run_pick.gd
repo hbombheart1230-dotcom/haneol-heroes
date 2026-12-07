@@ -68,7 +68,7 @@ static func open_difficulty_id(m: Node) -> StringName:
 	var id := run_stage_id(m) if m.player else &""
 	var owner := DifficultyUnlock.owner_of(m.heroes, id)
 	var progress := CampaignProgress.new(m.stages, GameSettings.hero_cleared)
-	return DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, owner, progress)
+	return DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, owner, progress, null, id)  # 그 칸 기준
 
 
 static func stage_by_id(m: Node, id: StringName) -> StageTheme:

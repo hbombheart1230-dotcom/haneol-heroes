@@ -47,6 +47,10 @@ func after_test() -> void:
 	GameSettings.apply_audio()
 
 
+func _open_at(stage_id: StringName) -> bool:
+	return DifficultyUnlock.is_open(_hard, _yi, _yi, _progress, null, stage_id)
+
+
 func _open(h: HeroData = null) -> bool:
 	var hero := h if h else _yi
 	return DifficultyUnlock.is_open(_hard, hero, hero, _progress)
@@ -70,12 +74,14 @@ func test_v05_counts_all_three_slots() -> void:
 	assert_int(DifficultyUnlock.built_slots(_yi, _progress).size()).is_equal(3)  # 한산·명량·노량 모두 만든 칸
 
 
-func test_new_save_still_needs_every_built_slot() -> void:
+## 사용자 2026-12-07: 칸마다 — 한산 보통을 이기면 한산 어려움만 (명량·노량은 그 칸을 이겨야).
+func test_new_save_opens_hard_per_won_slot() -> void:
 	DifficultyUnlock.mark(_yi.id, 0, &"hansan_1592")
-	assert_bool(_open()).is_false()  # 새 저장은 규칙 그대로: 명량·노량도 보통으로
+	assert_bool(_open_at(&"hansan_1592")).is_true()
+	assert_bool(_open_at(&"myeongnyang_1597")).is_false()
 	DifficultyUnlock.mark(_yi.id, 0, &"myeongnyang_1597")
-	DifficultyUnlock.mark(_yi.id, 0, &"noryang_1598")
-	assert_bool(_open()).is_true()
+	assert_bool(_open_at(&"myeongnyang_1597")).is_true()
+	assert_bool(_open_at(&"noryang_1598")).is_false()
 
 
 func test_old_save_with_only_chapter_one_keeps_hard_open() -> void:
@@ -84,11 +90,23 @@ func test_old_save_with_only_chapter_one_keeps_hard_open() -> void:
 	assert_bool(_open()).is_true()  # 그때는 한산만 만든 칸이라 어려움이 열려 있었다
 
 
-func test_old_save_stays_strict_for_progress_after_the_update() -> void:
+func test_old_save_keeps_its_slots_and_new_wins_open_their_own() -> void:
 	_write_047_save({"yi_sun_sin/0": PackedStringArray(["hansan_1592"])}, {"yi_sun_sin": PackedStringArray(["hansan_1592"])})
 	GameSettings.load_settings()
+	assert_bool(_open_at(&"hansan_1592")).is_true()
 	DifficultyUnlock.mark(_sj.id, 0, &"gyeongbokgung_1433")  # 불러온 뒤 처음 깬 세종 전장
-	assert_bool(_open(_sj)).is_false()  # 옛 규칙은 불러올 때 깬 것만: 세종은 대마도·4군 6진도 깨야
+	assert_bool(DifficultyUnlock.is_open(_hard, _sj, _sj, _progress, null, &"gyeongbokgung_1433")).is_true()
+	for id in _sj.campaign.ids():
+		if id != &"gyeongbokgung_1433":
+			assert_bool(DifficultyUnlock.is_open(_hard, _sj, _sj, _progress, null, id)).is_false()  # 안 이긴 칸은 닫힘
+
+
+## 칸마다 규칙 전에 전장 통째로 열어 둔 저장(18.2까지의 "영웅|주인|단계")은 세 칸 모두 그대로 열림.
+func test_whole_battlefield_open_record_keeps_all_slots() -> void:
+	GameSettings.level_cleared[DifficultyUnlock.OPENED] = PackedStringArray(["yi_sun_sin|yi_sun_sin|hard"])
+	_reload()
+	for id in [&"hansan_1592", &"myeongnyang_1597", &"noryang_1598"]:
+		assert_bool(_open_at(id)).is_true()
 
 
 func test_once_open_stays_open_after_save_and_reload() -> void:
@@ -103,7 +121,8 @@ func test_once_open_stays_open_after_save_and_reload() -> void:
 func test_fresh_install_win_save_reload_is_not_an_old_save() -> void:
 	GameSettings.load_settings()  # 파일 없음 = 새로 깐 앱
 	DifficultyUnlock.mark(_yi.id, 0, &"hansan_1592")
-	assert_bool(_open()).is_false()
+	assert_bool(_open_at(&"myeongnyang_1597")).is_false()
 	_reload()  # 다음에 켤 때
 	assert_bool(GameSettings.level_cleared.has(DifficultyUnlock.LEGACY)).is_false()
-	assert_bool(_open()).is_false()
+	assert_bool(_open_at(&"myeongnyang_1597")).is_false()  # 옛 저장으로 읽혀 더 열리지 않음
+	assert_bool(_open_at(&"hansan_1592")).is_true()
