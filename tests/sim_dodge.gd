@@ -18,7 +18,7 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 		if not sim._missed.has(a):
 			sim._missed[a] = SimHuman.first_look(sim, a, list) if SimHuman.ON else randf() < sim.miss_rate
 		var marks := _marks_of(sim, e) if LEARNED else []
-		var react := SimHuman.react_at(a) if SimHuman.ON else BossSim.REACT
+		var react := SimDashFirst.react(a, SimHuman.react_at(a) if SimHuman.ON else BossSim.REACT)  # 빠지고 치기형: 알아채자마자
 		if sim._missed[a] or a.windup_left() > react:
 			continue
 		var hit := SimHuman.threat(a, p) if SimHuman.ON else sees(a, p)  # 사람 닮은 봇: 바닥 예고가 없으면 몸짓으로 짐작
@@ -29,9 +29,11 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 			dir = SimHuman.aim(dir)  # 한 방향 + 오차 (24방향 훑기 없음)
 		elif LEARNED and not a.is_shoot():
 			dir = clear_dir(a, marks, p, dir, sim.player.dash_distance)
+		if SimDashFirst.walk_out(sim, dir):  # 빠지고 치기형: 내닫기가 다 쿨이면 걸어서
+			return true
 		sim.player.request_dash(dir)
 		return true
-	return false
+	return SimDashFirst.close_dash(sim, list)  # 빠지고 치기형: 붙은 적에서 먼저 빠짐
 
 
 ## 배운 봇 (기본, 메인 결정 2026-12-02 — HH_LEARNED=0이면 예전 봇): 함께 깔린 표시(BossMark)도 보고, 내닫기 끝이 예고·표시 모두 밖인 방향을 고른다
