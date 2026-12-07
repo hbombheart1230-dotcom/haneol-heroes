@@ -216,12 +216,16 @@ func press(w: int) -> bool:
 			return true
 		-4:
 			var shut := DifficultyPick.next_locked(hero, view_hero, progress)
+			var list := DifficultyList.get_default()
+			var before := list.level_of(DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, view_hero, progress, list))
+			var now := list.level_of(DifficultyPick.press(hero, view_hero, progress))  # 보이는 전장(내 전장·원정)의 열린 단계만
 			if shut and FullUnlock.difficulty_locked(shut.level):
 				if FullUnlock.would_open(shut, hero, view_hero, progress):
 					_ask_to_buy(Loc.t("%s은 전체판에서 열립니다") % Loc.t(shut.title))
 				else:
 					_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
-			DifficultyPick.press(hero, view_hero, progress)  # 보이는 전장(내 전장·원정)의 열린 단계만
+			elif shut and now <= before:  # 닫힌 단계 앞에서 돌아옴 (사용자 18.2 "난이도 안 눌러지네"): 왜 잠겼는지 아래 줄에
+				_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
 			Feedback.ui()
 			return true
 		-3:
