@@ -4,14 +4,14 @@ extends Control
 ## 적이 예고를 시작하면 그 순간 life초 동안 영웅 곁에서 그쪽으로 뻗는 짧은 금 붓 획 하나 (한 번에 max_shown개까지).
 ## 예고 색(인주)이 아닌 금 + 먹 그림자. 그림만 — 판정·시간은 그대로. 끄면 적을 훑지도 다시 그리지도 않는다.
 ## 새 예고는 EnemyAttack.windup_serial로 가린다 (느린 프레임 하나에 같은 적이 예고를 두 번 시작해도 놓치지 않게).
-## 알려진 빈틈: 우두머리 쫓아 내닫기(BossChaseDash)는 따로 도는 예고라 알리지 않는다.
+## 우두머리 쫓아 내닫기(BossChaseDash) 예고도 같은 방식으로 (메인 12-07: 우두머리가 등 뒤에서 오는 것이 가장 아픔).
 
 const PATH := "res://data/feel/behind_tell.tres"
 
 var player: Node2D
 var data: BehindTellData
 var shown: Array = []  # [{dir: Vector2, age: float}]
-var _seen := {}  # 적 → 마지막으로 본 예고 번호
+var _seen := {}  # 적 → 마지막으로 본 예고 번호 Vector2i(공격, 쫓아 내닫기)
 var _last_started := -1  # 지난 훑기 때 모든 적 예고 시작 합계 (그대로면 훑지 않는다)
 var _was_on := false
 
@@ -57,7 +57,7 @@ func _prime() -> void:
 	for o in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := o as Enemy
 		if e and is_instance_valid(e) and e.attack:
-			_seen[e] = e.attack.windup_serial
+			_seen[e] = serials(e)
 	_last_started = EnemyAttack.windups_started
 
 
@@ -76,12 +76,15 @@ func scan() -> void:
 		var e := o as Enemy
 		if e == null or not is_instance_valid(e) or e.attack == null:
 			continue
-		var serial := e.attack.windup_serial
+		var now := serials(e)
 		alive[e] = true
-		if int(_seen.get(e, 0)) == serial:
+		var was: Vector2i = _seen.get(e, Vector2i.ZERO)
+		if was == now:
 			continue
-		_seen[e] = serial
-		if e.attack.state != EnemyAttack.State.WINDUP:  # 이미 예고를 마친 것 (아주 느린 프레임) — 알릴 때가 지났다
+		_seen[e] = now
+		var cd := MetaRef.live(e, BossChaseDash.META) as BossChaseDash
+		var fresh := (now.x != was.x and e.attack.state == EnemyAttack.State.WINDUP) 			or (now.y != was.y and cd != null and cd.state == BossChaseDash.State.WINDUP)
+		if not fresh:  # 이미 예고를 마친 것 (아주 느린 프레임) — 알릴 때가 지났다
 			continue
 		var to := e.global_position - p.global_position
 		if to.length() > data.reach or to.length_squared() < 1.0:
@@ -95,6 +98,12 @@ func scan() -> void:
 		for e in _seen.keys():
 			if not alive.has(e):
 				_seen.erase(e)
+
+
+## 적의 예고 번호 (공격, 쫓아 내닫기 — 없으면 0).
+static func serials(e: Enemy) -> Vector2i:
+	var cd := MetaRef.live(e, BossChaseDash.META) as BossChaseDash
+	return Vector2i(e.attack.windup_serial if e.attack else 0, cd.windup_serial if cd else 0)
 
 
 ## 그려진 몸 방향 (PlayerView가 돌리는 중·기술 몸짓 포함), 없으면 FaceTarget 기준.

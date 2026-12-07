@@ -44,7 +44,7 @@ var _cooldown: float = 0.0
 var _since_strike: float = 0.0
 ## 시계 (비면 실제 시간): 헤드리스 시뮬레이션이 고정 틱 시간을 넣는다 (실행마다 결과가 바뀌지 않게).
 static var clock: Callable
-## 예고를 시작할 때마다 1씩 (적마다·모든 적 합계, 그림·알림이 새 예고를 가린다: BehindTell). 판정에는 안 쓴다.
+## 예고를 시작할 때마다 1씩 (적마다·모든 예고 합계 — 우두머리 쫓아 내닫기도 더함, BehindTell이 새 예고를 가린다). 판정에는 안 쓴다.
 var windup_serial: int = 0
 static var windups_started: int = 0
 ## 이번 예고에서 이미 회피 처리됐는지 (타격 때 다시 처리하지 않음).

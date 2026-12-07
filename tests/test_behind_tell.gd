@@ -145,3 +145,27 @@ func test_colors_are_not_tell_red() -> void:
 	for col: Color in [d.gold, d.shadow]:
 		var red := col.r > 0.5 and col.g < 0.35 and col.b < 0.35
 		assert_bool(red).is_false()
+
+
+## 우두머리 쫓아 내닫기 예고도 등 뒤면 알린다 (메인 12-07). 앞이면 알리지 않는다.
+func test_boss_chase_dash_windup_behind() -> void:
+	var c: BehindTell = await _open()
+	if c == null:
+		return
+	var p: Player = main.player
+	_look(p, Vector2.DOWN)
+	var back := _enemy(p.global_position + Vector2(0, -200))
+	var front := _enemy(p.global_position + Vector2(0, 200))
+	var cds: Array[BossChaseDash] = []
+	for e in [back, front]:
+		cds.append(BossChaseDash.attach(e, main.get_node("EnemySpawner") as EnemySpawner, ChaseDashData.new()))
+	c.scan()
+	for cd in cds:  # tick의 예고 시작과 같은 표시
+		cd.state = BossChaseDash.State.WINDUP
+		cd.windup_serial += 1
+		EnemyAttack.windups_started += 1
+	c.scan()
+	assert_int(c.shown.size()).is_equal(1)
+	assert_float((c.shown[0]["dir"] as Vector2).y).is_less(0.0)
+	c.scan()
+	assert_int(c.shown.size()).is_equal(1)  # 같은 예고는 한 번만
