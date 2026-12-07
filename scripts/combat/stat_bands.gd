@@ -67,12 +67,16 @@ static func scaled(e: EnemyData, stage: StringName, difficulty: int, only_new :=
 	return c
 
 
-## 우두머리 느낌 사본: 따라붙는 내닫기 닿기 피해 × 공격력, 광폭 줄. 바뀔 게 없으면 원본.
+## 우두머리 느낌 사본: 쫓는 속도(chase_speed) × 이동 (BossStaging.attach가 move_speed를 이 값으로 덮으니 여기서도 곱해야 먹음,
+## 중간·정예 세션 12-08), 따라붙는 내닫기 닿기 피해 × 공격력, 광폭 줄. 바뀔 게 없으면 원본.
 static func _feel(src: BossFeelData, m: Dictionary, fz: Dictionary) -> BossFeelData:
 	var dash_hit: bool = src.chase_dash != null and src.chase_dash.contact_damage > 0 and not is_equal_approx(float(m["damage"]), 1.0)
-	if not dash_hit and fz.is_empty():
+	var chase: bool = src.chase_speed > 0.0 and not is_equal_approx(float(m["move"]), 1.0)
+	if not dash_hit and not chase and fz.is_empty():
 		return src
 	var feel := src.duplicate() as BossFeelData
+	if chase:
+		feel.chase_speed = src.chase_speed * m["move"]
 	if dash_hit:
 		var cd := src.chase_dash.duplicate() as ChaseDashData
 		cd.contact_damage = roundi(src.chase_dash.contact_damage * m["damage"])

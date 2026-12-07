@@ -109,6 +109,19 @@ func test_boss_phases_and_frenzy_row() -> void:
 	assert_float(c.boss_feel.frenzy.damage_mult).is_equal_approx(1.2, 0.0001)
 	assert_float(fz0.cooldown_mult).is_equal(cd0)  # 원본 광폭 그대로
 	assert_float(fz0.damage_mult).is_equal(1.0)
+	assert_float(c.boss_feel.chase_speed).is_equal(b.boss_feel.chase_speed)  # 광폭 줄 이동은 안 먹음
+
+
+## 우두머리 이동 배율은 쫓는 속도(chase_speed)에도: BossStaging.attach가 move_speed를 chase_speed로 덮는다 (중간·정예 세션 12-08).
+func test_boss_move_scales_chase_speed() -> void:
+	var b: EnemyData = load(BOSS)
+	var cs0 := b.boss_feel.chase_speed
+	assert_float(cs0).is_greater(0.0)
+	_use([_row(StatBandRow.Tier.BOSS, &"", -1, 1.0, 1.0, 1.2)])
+	var c := StatBands.scaled(b, &"hansan_1592", 0)
+	assert_float(c.move_speed).is_equal_approx(b.move_speed * 1.2, 0.001)
+	assert_float(c.boss_feel.chase_speed).is_equal_approx(cs0 * 1.2, 0.001)
+	assert_float(b.boss_feel.chase_speed).is_equal(cs0)  # 원본 그대로
 
 
 func test_frenzy_damage_mult_in_tune() -> void:
