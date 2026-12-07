@@ -1,0 +1,30 @@
+class_name AttackSwap
+extends RefCounted
+## 싸움 중 다음 공격을 바꿔 끼우는 모든 길의 문 (같은 공격 연속 금지 하나의 규칙, 메인 12-08 18.5):
+## 버릇 읽기(BossReads)·광폭 밀고 당기기(BossFrenzyShove)·중간 우두머리 답 공격(MidAnswers)·잔매(GrowthCounters GUARD_BREAK).
+## EnemyAttack 안의 고르기(BossPatternPicker)는 이미 같은 규칙. 예외는 데이터의 이어치기(follow_up)뿐 — 바꿔 끼우기는 이어치기가 아니다.
+## 규칙은 공격을 '고르는' 적(공격 목록이 둘 이상)에만: 공격이 하나뿐인 졸병은 늘 같은 공격이라 여기서 막을 것이 없다.
+## 시험 test_attack_swap이 scripts/ 안에서 EnemyAttack.data를 이 문 밖에서 바꾸는 줄이 없는지 훑는다.
+
+
+## 바꿔 끼울 d가 바로 전 공격과 같은 종류라 막히는가 (고르는 적만).
+static func blocked(a: EnemyAttack, d: EnemyAttackData) -> bool:
+	return a != null and a.patterns.size() > 1 and BossPatternPicker.repeats(d, a.last_kind)
+
+
+## d로 바꾼다. 막히면 그대로 두고 false.
+static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
+	if a == null or d == null or blocked(a, d):
+		return false
+	a.data = d
+	return true
+
+
+## 바꿔 끼웠던 공격을 원래 d로 되돌린다. d가 바로 전 공격과 같은 종류면 고르기로 다른 것을 (되돌리기는 막을 수 없다 — 막으면 답 공격이 또 나감).
+static func restore(a: EnemyAttack, d: EnemyAttackData) -> void:
+	if a == null or d == null:
+		return
+	if blocked(a, d):
+		a.data = BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf())
+	else:
+		a.data = d

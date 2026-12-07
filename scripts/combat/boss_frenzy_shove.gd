@@ -41,7 +41,7 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		e.set_meta(&"shove_named_" + s.draw_name, true)
 		var pool := feel.draw_pool
 		a.first_use[s.draw_name] = pool.first_windup_extra if pool else 0.3
-	a.data = settled(s, d.shove_settle)
+	AttackSwap.to(a, settled(s, d.shove_settle))  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
 
 
 ## 순수 로직: 밀기·당기기 s가 바로 전 공격(last_kind = BossPatternPicker.shape_of, -1 = 없음)과 같은 종류인가.

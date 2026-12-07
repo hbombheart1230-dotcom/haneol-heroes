@@ -126,12 +126,12 @@ static func in_zone(e: Enemy) -> bool:
 
 ## 다음 공격을 d로 바꾼다 (d는 chain_restart: 끝나면 묶음 처음, 묶음이 없으면 처음 공격으로). 바꾸기 전 공격은 메타에 둔다.
 static func swap(e: Enemy, d: EnemyAttackData, now: float) -> bool:
-	if e.attack.data == d or not d.chain_restart:  # 끝나면 묶음 처음(없으면 처음 공격)으로 돌아갈 수 있는 공격만
+	if e.attack.data == d or not d.chain_restart or AttackSwap.blocked(e.attack, d):  # 끝나면 묶음 처음(없으면 처음 공격)으로 돌아갈 수 있는 공격만, 바로 전과 같은 종류는 안
 		return false
 	e.set_meta(BEFORE, e.attack.data)
 	e.set_meta(SWAPPED_AT, now)
 	e.set_meta(RAN, false)
-	e.attack.data = d
+	AttackSwap.to(e.attack, d)
 	return true
 
 
@@ -145,7 +145,7 @@ static func _restore_if_dropped(e: Enemy, beh: EnemyBehaviourData, now: float) -
 	if e.attack.state == EnemyAttack.State.WINDUP:
 		return
 	if e.attack.state == EnemyAttack.State.READY and (bool(e.get_meta(RAN, false)) or now - float(e.get_meta(SWAPPED_AT, now)) > DROP_AFTER):
-		e.attack.data = e.get_meta(BEFORE)
+		AttackSwap.restore(e.attack, e.get_meta(BEFORE))  # 바로 전(답 공격)과 같은 종류면 고르기로 다른 것
 		e.remove_meta(BEFORE)
 
 

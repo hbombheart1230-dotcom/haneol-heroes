@@ -45,7 +45,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 				e.set_meta(&"base_attack", e.attack.data)
 			var d := want_attack(e.attack, t.jab, e.get_meta(&"base_attack") as EnemyAttackData, g != null and g.left > 0)
 			if d:
-				e.attack.data = d
+				AttackSwap.to(e.attack, d)  # 같은 공격 연속 금지 문 (잔매는 졸병이라 공격 하나 — 문은 지나되 막을 것 없음)
 
 
 ## 끝 자리 내려치기를 지금 걸지: 긴 내닫기가 막 끝남, 쉬는 중이 아님, 자기 공격 꼴이 kinds 중 하나(shoot이면 사격도), 내려앉은 자리가 range 안.
