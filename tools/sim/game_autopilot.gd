@@ -9,7 +9,7 @@ extends SceneTree
 ## 사람이 보는 시간 흐름과 같게 둔다. K=1이면 게임 그대로 (느림: 한 판 3~6분).
 ## 고르기 화면은 열리자마자 첫 장 (시뮬 RunGrowth와 같음). 조작 손가락(TouchController)은 끈다 (봇이 대신).
 ##
-## env: HH_AP_STAGE (기본 hansan_1592), HH_AP_SEEDS (_ 또는 쉼표, 기본 11_23_37), HH_AP_MISS (기본 0_0.2), HH_AP_SPEED, HH_AP_LIMIT (초, 기본 600)
+## env: HH_AP_PICK (패 고르기: first·random·focus·spread·build, ApPick), HH_AP_STAGE (기본 hansan_1592), HH_AP_SEEDS (_ 또는 쉼표, 기본 11_23_37), HH_AP_MISS (기본 0_0.2), HH_AP_SPEED, HH_AP_LIMIT (초, 기본 600)
 ## 클라우드 gdunit.yml의 scripts 칸은 HH_ 환경을 넘기지 않는다 → 묶음마다 작은 감싼 스크립트 (tools/sim/ap/*.gd: plan()만 덮음).
 ## 돌리기: godot --headless --path . -s res://tools/sim/game_autopilot.gd
 
@@ -145,6 +145,8 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 				print(ty.hits_line("game", lab, float(m), int(s)))
 				print(ty.waves_line("game", lab, float(m), int(s)))
 				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
+			if r.has("picks"):  # 패 고르기 방식 측정 (ApPick)
+				print("[vs-picks] game %s miss %d%% seed %d: %s %s" % [lab, roundi(float(m) * 100.0), int(s), OS.get_environment("HH_AP_PICK"), r["picks"]])
 				var bl := ty.boss_line("game", lab, float(m), int(s))
 				if bl != "":
 					print(bl)
@@ -201,6 +203,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	await _ticks(3)
 	var m: Node = current_scene
 	var r := {"result": "?", "total": 0.0, "boss_at": -1.0, "boss": 0.0, "potions": 0, "hops": 0, "died": ""}
+	var picker := ApPick.new(OS.get_environment("HH_AP_PICK"), _game_seed)  # 강화 패 고르기 방식 (측정 전용)
 	if m == null or m.player == null or m.state == null:
 		r["result"] = "NOSTART"
 		return r
@@ -251,7 +254,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	physics_frame.connect(step)
 	while m.state.is_playing() and m.state.elapsed < _limit and is_instance_valid(p):
 		if m.is_choosing():
-			m.seal_choice.pick(0)  # 첫 장 (시뮬 RunGrowth와 같음)
+			var pi := picker.choose(m.seal_choice.choices)  # 기본 first = 첫 장 (시뮬 RunGrowth와 같음)
+			r["picks"] = str(r.get("picks", "")) + ("" if str(r.get("picks", "")) == "" else "/") + String(m.seal_choice.choices[pi].id)
+			m.seal_choice.pick(pi)
 		if absf(GameTime.base - K) > 0.001 and not m.is_choosing():
 			GameTime.set_base(K)
 		await physics_frame  # 고르기·끝 판정도 틱마다 (그리기 프레임마다면 기계 따라 틱 수가 다름)
