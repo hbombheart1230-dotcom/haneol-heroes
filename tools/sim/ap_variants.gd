@@ -11,9 +11,10 @@ extends RefCounted
 ##   bs_pre   광폭 전 단계(hp_frac > 광폭 문턱) 공격 틈 cooldown_mult ×0.85
 ##   fz_long  광폭 문턱 체력 25%→40% (광폭 싸움이 더 길게, 체력·피해 그대로)
 ##   combo1   fz_rec + fz_long (조합 1안: 짝 결과에서 움직인 손잡이만)
+##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first"]
 
 static var _base := {}
 
@@ -24,7 +25,10 @@ static func list() -> PackedStringArray:
 
 
 static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
-	if v == "" or st == null:
+	if v != "":
+		SimDashFirst.ON = v == "dash_first"  # 사람 봇 빠지고 치기형 (메인 12-08) — 게임 값은 그대로
+	if v == "" or st == null or v == "dash_first":
+		_restore()
 		return
 	_restore()
 	assert(v in ALL, "모르는 변형 " + v)
