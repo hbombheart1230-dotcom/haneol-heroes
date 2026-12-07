@@ -7,8 +7,11 @@ extends Resource
 
 
 ## 맞는 줄을 모두 곱한 배율 {hp, damage, move, attack_speed}.
+## 졸병은 언제나 1 (사용자 12-07 "적 스탯으로 맞추는 건 졸병들은 빼" — 잡몹은 쓸어버리고 우두머리는 빡세게): 졸병 줄이 있어도 무시.
 func mult(stage: StringName, difficulty: int, tier: StatBandRow.Tier) -> Dictionary:
 	var m := {"hp": 1.0, "damage": 1.0, "move": 1.0, "attack_speed": 1.0}
+	if tier == StatBandRow.Tier.GRUNT:
+		return m
 	for r in rows:
 		if r and r.matches(stage, difficulty, tier):
 			m["hp"] *= r.hp

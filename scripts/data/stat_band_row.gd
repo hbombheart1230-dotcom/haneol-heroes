@@ -9,7 +9,7 @@ enum Tier { GRUNT, ELITE, MID, BOSS, FRENZY }
 @export var stage: StringName = &""
 ## 0 보통 · 1 어려움 · 2 지옥 (-1 = 모두).
 @export var difficulty: int = -1
-## 졸병 · 정예 · 중간 우두머리 · 우두머리(광폭 전후 모두) · 광폭(우두머리 위에 광폭 켜진 동안만 더, 공속·공격력만 먹음).
+## 졸병(막힘: 언제나 1, 사용자 12-07) · 정예 · 중간 우두머리 · 우두머리(광폭 전후 모두) · 광폭(우두머리 위에 광폭 켜진 동안만 더, 공속·공격력만 먹음).
 @export var tier: Tier = Tier.GRUNT
 ## 체력 배율.
 @export var hp: float = 1.0
