@@ -1,9 +1,8 @@
 extends GdUnitTestSuite
-## 영웅 제어 B (사용자 12-08): B0 보이게(움찔·소리·묶임 먹 그물) + B1 큰 한 방 밀림. 시험판 비교 스위치, 18.2 기본 끔 (짝 시뮬 전, 메인 12-07).
-## 끄면 지금 게임과 같고 (제어 수·움직임 그대로), 켜면 값이 들어간다. 숫자는 데이터에서 읽는다 (기준 4절).
+## 영웅 제어 B (사용자 12-08): B0 보이게(움찔·소리·묶임 먹 그물) + B1 큰 한 방 밀림. 18.3: 사용자 12-07 '켜, 수치는 추천대로'
+## → 보이게 켬·밀림 120px를 자원(hero_cc_feel.tres)에 굳히고 시험 스위치는 뺌. 끄면(show 거짓·0px) 제어 수·움직임 그대로. 숫자는 데이터에서 읽는다 (기준 4절).
 
 const DT := 1.0 / 60.0
-const IDS := [&"hero_cc_show", &"hero_big_push"]
 
 var _keep_show: bool
 var _keep_px: float
@@ -13,7 +12,7 @@ func before_test() -> void:
 	var c := HeroCcFeelData.get_default()
 	_keep_show = c.show
 	_keep_px = c.big_push_px
-	c.show = true  # 아래 시험은 켬(스위치 둘째 값)을 본다
+	c.show = true  # 아래 시험은 켬을 본다 (끄는 시험이 바꿔도 다음 시험에 안 새게 고정)
 	c.big_push_px = 120.0
 
 
@@ -21,13 +20,6 @@ func after_test() -> void:
 	var c := HeroCcFeelData.get_default()
 	c.show = _keep_show
 	c.big_push_px = _keep_px
-
-
-func _item(id: StringName) -> Dictionary:
-	for it in TestToggles.items():
-		if it["id"] == id:
-			return it
-	return {}
 
 
 func _player() -> Player:
@@ -67,16 +59,10 @@ func _travel(p: Player, seconds: float) -> Vector2:
 	return pos
 
 
-## 두 후보가 목록에 있고 기본 = 끔 = 자원 파일 값 (18.2: 결과 전이라 끔).
-func test_switches_default_off() -> void:
-	for id in IDS:
-		var it := _item(id)
-		assert_bool(it.is_empty()).is_false()
-		assert_int(int(it["default"])).is_equal(0)
-		assert_that((it["values"] as Array)[0]).is_equal(false if id == IDS[0] else 0.0)  # 첫 값 = 끔 = 지금 게임
-	assert_bool(_keep_show).is_false()
-	assert_float(_keep_px).is_equal(0.0)
-	assert_str(TestToggles.value_text(_item(IDS[0]), 0)).is_equal("끔 기본")
+## 18.3 굳힘: 자원 파일 = 보이게 켬 · 큰 한 방 밀림 120px.
+func test_baked_on() -> void:
+	assert_bool(_keep_show).is_true()
+	assert_float(_keep_px).is_equal(120.0)
 
 
 ## B1: 큰 한 방에 맞으면 적 반대쪽으로 big_push_px만큼 밀린다.

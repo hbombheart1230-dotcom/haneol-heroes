@@ -3,7 +3,7 @@ extends Resource
 ## 4타 자동 (사용자 12-08 안 '가': "4타 자동으로 쓰면 어때?" — 봇처럼 끌고 다니며 연타하고 마무리가 섞여 나가는 흐름).
 ## 켜면 네 영웅 모두: 자동 평타도 1·2·3타로 세고 (SkillKit.combo_auto_counts와 같은 길), 자동 3타가 닿은 뒤 탭 없이
 ## 마무리 기술이 나간다 (TapChain.tap을 그대로 — 손 탭 넷째와 같은 마무리). 적이 닿는 거리에 없으면 나가지 않는다.
-## 손 탭은 그대로 (탭으로 더 빨리 잇기). 시험판 비교 스위치(data/feel/test_toggles.tres auto_finisher), 기본 = 이 파일 값.
+## 손 탭은 그대로 (탭으로 더 빨리 잇기). 18.3부터 켬으로 굳힘 (사용자 12-07, 시험 스위치 뺌).
 
 const PATH := "res://data/feel/auto_finish.tres"
 

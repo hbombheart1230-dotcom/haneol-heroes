@@ -2,7 +2,7 @@ class_name BodyMotionData
 extends Resource
 ## 기술 쓸 때 영웅 몸이 직접 치는 모습 (사용자 2026-12-08 '영웅이 직접 치는' 모션, 순신 1번 4타·반격에서 고름).
 ## 그림만 바꾼다: 판정·피해·플레이어 자리(맞는 자리, 카메라)는 그대로이고 몸 그림(PlayerView)만 돌거나 번쩍 옮겨 간다.
-## SkillDef.body_motion에 붙인다. 시험판 비교 스위치(data/feel/test_toggles.tres)에서 비우면 예전 시전 동작 그대로.
+## SkillDef.body_motion에 붙인다. 비우면 예전 시전 동작 그대로 (18.3: 시험 스위치 뺌, 영웅 파일 값 고정).
 ## 실행은 BodyMotion.
 
 enum Kind {

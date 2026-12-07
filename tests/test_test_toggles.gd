@@ -1,6 +1,10 @@
 extends GdUnitTestSuite
 ## 손맛 비교 스위치 (TestToggles, 18.1 시험판만): 후보 길이 다 맞고, 고르면 판 시작에 들어가고, 기본으로 돌리면 자원 값이 돌아오고,
 ## 시험판이 아니면 아무것도 안 바뀐다. 숫자는 데이터에서 읽는다 (기준 4절).
+## 18.3: 실제 후보는 모두 굳혀서 빠짐 (목록 빔, '모두 열기'만) — 장치 시험은 가짜 목록으로 (새 후보가 한 줄로 다시 들어올 수 있게).
+
+const GW := "res://data/heroes/gwanggaeto.tres"
+const YI := "res://data/heroes/yi_sun_sin.tres"
 
 
 func before_test() -> void:
@@ -16,11 +20,21 @@ func after_test() -> void:
 	GameSettings.save_settings()  # cycle이 저장한 고른 값이 뒤 시험에 남지 않게
 
 
+## 가짜 목록: 숫자 후보 하나 + 자원을 통째로 갈아 끼우는 후보 하나. 기본 차례 = 지금 자원 파일 값.
+func _fake() -> TestTogglesData:
+	var gw := load(GW) as HeroData
+	var yi := load(YI) as HeroData
+	var r: float = gw.kit.counter.radius
+	var d := TestTogglesData.new()
+	d.items.assign([
+		{"id": &"t_radius", "label": "시험 반경", "res": GW, "prop": "kit:counter:radius", "values": [r - 30.0, r, r + 30.0], "default": 1},
+		{"id": &"t_fan", "label": "시험 모양", "res": YI, "prop": "kit:tap:fan", "values": [yi.kit.tap.fan, null], "default": 0}])
+	return d
+
+
 ## 데이터의 모든 후보: 길이가 자원 속성에 닿고, 값 2~3개, 기본 차례가 그 안, 이름은 우리말.
 func test_every_candidate_resolves() -> void:
-	var items := TestToggles.items()
-	assert_int(items.size()).is_greater(0)
-	for it in items:
+	for it in TestToggles.items():  # 18.3부터 비어 있어도 됨
 		assert_bool(TestToggles._resolve(String(it["res"]), String(it["prop"])).is_empty()).is_false()
 		var n := (it["values"] as Array).size()
 		assert_int(n).is_between(2, 3)
@@ -36,6 +50,7 @@ func test_every_candidate_resolves() -> void:
 
 
 func test_off_outside_test_build_changes_nothing() -> void:
+	TestToggles.data_override = _fake()
 	var it: Dictionary = TestToggles.items()[0]
 	var tp := TestToggles._resolve(String(it["res"]), String(it["prop"]))
 	var before: Variant = (tp[0] as Object).get(tp[1])
@@ -47,6 +62,7 @@ func test_off_outside_test_build_changes_nothing() -> void:
 ## 고르면 그 값, 기본으로 돌리면 자원 파일 값.
 func test_choose_applies_and_default_restores() -> void:
 	HitRecordLog.force = true
+	TestToggles.data_override = _fake()
 	for it in TestToggles.items():
 		var tp := TestToggles._resolve(String(it["res"]), String(it["prop"]))
 		var obj := tp[0] as Object
@@ -75,8 +91,12 @@ func test_one_line_candidate_works() -> void:
 	assert_str(TestToggles.summary()).contains("t=0.5")
 
 
-## 후보가 늘어도 줄이 닫기 단추 위에 다 든다 (720×1280, 12-08 후보 13개).
+## 후보가 늘어도 줄이 닫기 단추 위에 다 든다 (720×1280, 18.2 때 많던 후보 18개 = 가짜 목록 9벌).
 func test_rows_fit_above_close_button() -> void:
+	var many := TestTogglesData.new()
+	for k in 9:
+		many.items.append_array(_fake().items)
+	TestToggles.data_override = many
 	var sc: TestSettingsScreen = auto_free(TestSettingsScreen.new())
 	sc.size = Vector2(720, 1280)
 	var last := sc.row_rect(sc.row_count() - 1)
