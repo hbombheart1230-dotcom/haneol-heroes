@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 var _old_path: String
 var _old_id: StringName
 var _old_cleared: Dictionary
+var _old_hero_cleared: Dictionary
+var _old_open_all: bool
 var _mains: Array[Node] = []
 
 
@@ -12,7 +14,11 @@ func before_test() -> void:
 	_old_path = GameSettings.settings_path
 	_old_id = GameSettings.difficulty_id
 	_old_cleared = GameSettings.level_cleared
+	_old_hero_cleared = GameSettings.hero_cleared
+	_old_open_all = GameSettings.test_open_all
 	GameSettings.level_cleared = {}
+	GameSettings.hero_cleared = {}  # 보통 깸으로 센다 (DifficultyUnlock.cleared_at): 전체 시험에서 앞 스위트가 남긴 깸이 어려움을 열지 않게
+	GameSettings.test_open_all = false
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.difficulty_id = &"normal"
@@ -30,6 +36,8 @@ func after_test() -> void:
 	GameSettings.settings_path = _old_path
 	GameSettings.difficulty_id = _old_id
 	GameSettings.level_cleared = _old_cleared
+	GameSettings.hero_cleared = _old_hero_cleared
+	GameSettings.test_open_all = _old_open_all
 
 
 ## main.tscn을 붙이고 after_test가 풀고 지우게 적어 둔다.
@@ -146,6 +154,7 @@ func test_locked_press_says_why_open_press_switches() -> void:
 	var hell := DifficultyList.get_default().entry(&"hell")
 	for vp in [Vector2(720, 1280), Vector2(1150, 1280), Vector2(720, 1700)]:  # 기본·폴드 안쪽·폴드 겉 (stretch expand)
 		GameSettings.level_cleared = {}
+		GameSettings.hero_cleared = {}
 		GameSettings.difficulty_id = &"normal"
 		var sel := StageSelect.new()
 		sel.size = vp

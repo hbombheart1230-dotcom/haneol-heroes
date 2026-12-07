@@ -11,11 +11,12 @@ var _old := []
 
 func before_test() -> void:
 	_old = [GameSettings.full_unlocked, GameSettings.settings_path, GameSettings.level_cleared, GameSettings.difficulty_id,
-		GameSettings.test_open_all, Loc.english]
+		GameSettings.test_open_all, Loc.english, GameSettings.hero_cleared]
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.full_unlocked = false
 	GameSettings.level_cleared = {}
+	GameSettings.hero_cleared = {}  # 보통 깸으로 센다: 앞 스위트가 남긴 깸이 '조건 전' 단계를 흐리지 않게
 	GameSettings.difficulty_id = &"normal"
 	GameSettings.test_open_all = false
 	var r := (load(FullUnlock.RULES_PATH) as FullUnlockRules).duplicate() as FullUnlockRules
@@ -31,6 +32,7 @@ func after_test() -> void:
 	GameSettings.difficulty_id = _old[3]
 	GameSettings.test_open_all = _old[4]
 	Loc.apply(Loc.EN if _old[5] else Loc.KO)
+	GameSettings.hero_cleared = _old[6]
 	FullUnlock.rules_override = null
 
 
