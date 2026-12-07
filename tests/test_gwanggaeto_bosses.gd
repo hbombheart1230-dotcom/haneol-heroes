@@ -100,4 +100,4 @@ func test_pools_are_korean_and_swap_out_clashing_skills() -> void:
 
 func test_looks_are_their_own_files() -> void:
 	assert_str((load(YODONG) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/murongxi/murongxi.tres")
-	assert_str((load(SILLA) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/silla_chief/silla_chief.tres")
+	assert_str((load(SILLA) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/silla_wae_chief/silla_wae_chief.tres")  # 12-07 신라 왜 새 그림 (사용자 승인 신라 왜군, 64a109c3)
