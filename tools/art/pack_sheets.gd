@@ -42,8 +42,12 @@ static func unpack_if_short(tres_path: String, pad: int) -> bool:
 	var sheet := ResourceLoader.load(tres_path, "", ResourceLoader.CACHE_MODE_IGNORE) as SpriteSheetSet
 	if sheet == null or not sheet.is_packed() or sheet.packed_pad >= pad:
 		return false
+	var done := {}  # 여러 동작이 같은 PNG를 가리키면(예: 우두머리 charge = run) 한 번만 되돌린다 — 두 번째는 이미 격자라 다시 자르면 망가짐
 	for i in sheet.texture_paths.size():
 		var png := ProjectSettings.globalize_path(sheet.texture_paths[i])
+		if done.has(png):
+			continue
+		done[png] = true
 		var src := Image.load_from_file(png)
 		src.convert(Image.FORMAT_RGBA8)
 		var cell: int = sheet.cell_sizes[i]

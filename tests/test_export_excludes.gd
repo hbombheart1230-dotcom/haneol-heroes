@@ -103,6 +103,27 @@ func test_common_songs_are_excluded_and_unused() -> void:
 	assert_array(hits).override_failure_message("게임이 공통곡을 씁니다 (내보내기에서 빠짐): %s" % ", ".join(hits)).is_empty()
 
 
+## 안 쓰는 방패 왜병 69 시트 (방패병은 56판만 씀, 12-07 크기 조사 0.9MB): 폴더째 내보내기에서 뺀다. 시트 파일은 굽기 도구·시험용으로 둔다.
+func test_unused_shield_wa_69_sheet_is_excluded_and_unused() -> void:
+	var text := FileAccess.get_file_as_string(PRESETS)
+	var n := 0
+	for line in text.split("
+"):
+		if line.begins_with("exclude_filter="):
+			n += 1
+			assert_str(line).contains("assets/sprites/shield_wa_69/*")
+	assert_int(n).is_equal(2)
+	var sources := PackedStringArray()
+	for d in SCAN_DIRS:
+		_collect(d, sources)
+	var hits := PackedStringArray()
+	for src in sources:
+		if src.begins_with("res://assets/sprites/shield_wa_69/"):
+			continue
+		if FileAccess.get_file_as_string(src).contains("sprites/shield_wa_69/"):
+			hits.append(src)
+	assert_array(hits).override_failure_message("게임이 shield_wa_69 시트를 씁니다 (내보내기에서 빠짐): %s" % ", ".join(hits)).is_empty()
+
 func _collect_docs(dir: String, into: PackedStringArray) -> void:
 	for f in DirAccess.get_files_at(dir):
 		var id := ResourceLoader.get_resource_uid(dir.path_join(f))
