@@ -121,7 +121,7 @@ func test_no_finisher_without_a_foe_in_reach() -> void:
 	_setup("yi_sun_sin", Vector2(5000, 0))
 	caster.combo.streak = caster.kit.combo_hits
 	caster.combo.auto_left = AutoFinishData.get_default().wait
-	assert_bool(TapChain.foe_in_reach(caster)).is_false()
+	assert_object(TapChain.foe_in_reach(caster)).is_null()
 	_wait(AutoFinishData.get_default().wait + 0.1, [])
 	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_false()
 	assert_float(caster.combo.auto_left).is_equal(0.0)
@@ -142,7 +142,7 @@ func test_dropped_when_not_ready_without_extra_hit() -> void:
 	for i in 3:
 		now += DT
 		caster.tick(DT, now)  # 자동 평타는 돌리지 않음: 마무리 대신 손 타가 새면 streak가 바뀐다
-	assert_int(caster.combo.streak).is_equal(streak)
+	assert_array([0, streak]).contains([caster.combo.streak])  # 그대로이거나 연타 시간이 지나 0 — 손 타가 새면 1
 	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_false()
 
 

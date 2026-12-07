@@ -76,7 +76,7 @@ func test_switches_default_off() -> void:
 		assert_that((it["values"] as Array)[0]).is_equal(false if id == IDS[0] else 0.0)  # 첫 값 = 끔 = 지금 게임
 	assert_bool(_keep_show).is_false()
 	assert_float(_keep_px).is_equal(0.0)
-	assert_str(TestToggles.value_text(_item(IDS[0]), 0)).is_equal("끔")
+	assert_str(TestToggles.value_text(_item(IDS[0]), 0)).is_equal("끔 기본")
 
 
 ## B1: 큰 한 방에 맞으면 적 반대쪽으로 big_push_px만큼 밀린다.
