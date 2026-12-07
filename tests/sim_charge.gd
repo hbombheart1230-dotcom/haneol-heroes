@@ -8,8 +8,11 @@ extends RefCounted
 
 static var ENABLED: bool = OS.get_environment("HH_CHARGE_AI") != "0"
 const FINGER := 7  # 다른 터치와 겹치지 않는 손가락 번호
-## 짧게 모으는 시간(초, 제스처 꾹 문턱 hold_threshold보다 조금 길게)과 길게 = 다 모음(kit.full_charge_time).
-const SHORT := 0.3
+## 짧게 = 모으기 시작 + 첫 마디(SkillGesture.min_charge_time, 12-08부터 첫 마디 전엔 안 나감)를 막 넘긴 만큼.
+## 길게 = 예전과 같은 모은 양 (예전 문턱 0.3초에서 1.05초 누름 = 0.75): 문턱만 늦어진 만큼 더 쥔다.
+const SHORT := 0.3  # 예전 짧게 (문턱 그대로): long_casts 셈에만
+const OLD_THRESHOLD := 0.3
+const OVER := 0.03
 ## 원거리 무리로 보는 쏘기 적 수, 멀다고 보는 거리(px), 짧게 쓸 '조금 떨어진' 거리 위 끝(px). 영웅 모두 같은 값:
 ## 세종만 탭 거리에 묶었더니(520 + 150) 덜 모아 경복궁 피하는 봇이 6/6 → 4/6 (B6 v3, 2026-12-01). 장치 시험 셋은 봇 4번을 꺼서 상관없다.
 const VOLLEY_COUNT := 3
@@ -56,22 +59,26 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 	var hold := -1.0
 	var near_max := NEAR_MAX
 	var far := FAR
+	var long := false
 	if sloppy:
-		if d <= near_max:
-			hold = SHORT
+		if d > near_max:
+			return false
 	elif _volley(sim, list) or d > far:
-		hold = c.kit.full_charge_time + 0.05
-	elif d > sim.tap_range and d <= near_max:
-		hold = SHORT
-	if hold < 0.0:
+		long = true
+	elif not (d > sim.tap_range and d <= near_max):
 		return false
 	sim.player.facing = (near.global_position - sim.player.global_position).normalized()
 	sim.player.set_move_input(Vector2.ZERO)
 	if not c.gesture_down(FINGER, Vector2.ZERO, sim._t):
 		return false
+	var thr := c.input.threshold()
+	if long:
+		hold = c.kit.full_charge_time + 0.05 - OLD_THRESHOLD + thr
+	else:
+		hold = thr + SkillGesture.min_charge_time(c) + OVER
 	_hold_left = hold
 	casts += 1
-	long_casts += 1 if hold > SHORT else 0
+	long_casts += 1 if long else 0
 	return true
 
 

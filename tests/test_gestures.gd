@@ -160,7 +160,7 @@ func test_tap_after_link_window_is_tap_skill() -> void:
 func test_hold_in_place_charges_then_drag_aims_and_release_fires_charge() -> void:
 	_down(0, Vector2(400, 900), 0.0)
 	var t := 0.0
-	for i in 24:  # 0.4초 정지 → 충전 시작 (임계 0.3)
+	for i in 30:  # 0.5초 정지 → 충전 시작 (임계 0.45, 12-08)
 		t += DT
 		_step(t)
 	assert_bool(caster.is_gesture_charging()).is_true()
@@ -180,10 +180,11 @@ func test_hold_in_place_charges_then_drag_aims_and_release_fires_charge() -> voi
 
 func test_fast_release_while_charging_does_not_dash() -> void:
 	_down(0, Vector2(400, 900), 0.0)
-	caster.tick(0.35, 0.35)
+	caster.tick(0.5, 0.5)
 	assert_bool(caster.is_gesture_charging()).is_true()
-	_drag(0, Vector2(440, 900), 0.37)
-	_up(0, Vector2(560, 900), 0.40)  # 플릭처럼 빠르게 놓기
+	caster.tick(0.35, 0.85)  # 첫 마디(1/3)를 넘겨야 나간다 (12-08)
+	_drag(0, Vector2(440, 900), 0.87)
+	_up(0, Vector2(560, 900), 0.90)  # 플릭처럼 빠르게 놓기
 	assert_bool(player.is_dashing()).is_false()
 	assert_array(casts).is_equal([SkillCaster.Slot.CHARGE])
 	_cleanup_projectiles()
@@ -249,10 +250,10 @@ func test_dead_player_releasing_pending_gesture_never_casts() -> void:
 
 func test_dead_player_charge_release_never_casts() -> void:
 	_down(0, Vector2(300, 900), 0.0)
-	caster.tick(0.35, 0.35)
+	caster.tick(0.9, 0.9)  # 0.45초 시작 + 첫 마디 (12-08)
 	assert_bool(caster.is_gesture_charging()).is_true()
 	player.health.damage(player.health.max)
-	_up(0, Vector2(300, 900), 0.5)
+	_up(0, Vector2(300, 900), 0.95)
 	assert_array(casts).is_empty()
 	assert_bool(caster.input.is_down()).is_false()
 
