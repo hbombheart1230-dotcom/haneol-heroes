@@ -25,6 +25,8 @@
 [ext_resource type="Resource" path="res://data/combat/slam_spit.tres" id="sw_spit"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/chochungdo_belly_push.tres" id="fz_push"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/chochungdo_tongue_pull.tres" id="fz_pull"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
+[ext_resource type="Resource" path="res://data/enemies/patch/cc_pond.tres" id="bb_cc_pond"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
@@ -348,8 +350,72 @@ seal_label = "끝장내라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 
+[sub_resource type="Resource" id="Beat_tongue2"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack"
+trigger_range = 2000.0
+windup = 1.0
+length = 520.0
+width = 70.0
+damage = 16
+cooldown = 2.0
+recovery = 0.6
+bypass_cap = true
+pull_distance = 260.0
+pull_time = 0.3
+resource_name = "beat_tongue2"
+
+[sub_resource type="Resource" id="Beat_tongue1"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack"
+trigger_range = 2000.0
+windup = 1.0
+length = 520.0
+width = 70.0
+damage = 16
+cooldown = 2.0
+recovery = 0.4
+bypass_cap = true
+pull_distance = 260.0
+pull_time = 0.3
+follow_up = SubResource("Beat_tongue2")
+follow_gap = 0.5
+resource_name = "beat_tongue1"
+
+[sub_resource type="Resource" id="Beat_flood_marks"]
+script = ExtResource("mk_script")
+count = 5
+spread = 230.0
+radius = 110.0
+patch = ExtResource("bb_cc_pond")
+
+[sub_resource type="Resource" id="Beat_flood"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 2000.0
+windup = 1.2
+radius = 0.0
+damage = 10
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+marks = SubResource("Beat_flood_marks")
+follow_up = SubResource("Beat_tongue1")
+follow_gap = 0.5
+resource_name = "beat_flood"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_flood")
+label = "연못이 넘친다!"
+down_time = 2.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+big_beat = SubResource("BigBeat")
 smarts_follow = SubResource("Fr_shock_follow")
 frenzy = ExtResource("frenzy")
 frenzy_push = ExtResource("fz_push")

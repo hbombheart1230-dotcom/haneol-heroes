@@ -4,7 +4,8 @@ extends GdUnitTestSuite
 
 const DIR := "res://data/enemies/"
 ## 큰 박자를 이미 가진 우두머리 (하나씩 늘린다 — 빠지면 시험이 잡는다).
-const WITH_BEAT := ["boss_general", "waegun_commander", "noryang_shimazu", "myeongnyang_kurushima"]
+const WITH_BEAT := ["boss_general", "waegun_commander", "noryang_shimazu", "myeongnyang_kurushima", "chochungdo2_mantis",
+	"tsushima_pirate_chief", "four_garrisons_chief", "yodong_murongxi", "cc_frog", "silla_relief_chief"]
 const MIN_WINDUP := 0.8  ## 단타 0.6~0.9, 장판·돌진 1.0 안팎 — 큰 박자는 아래쪽 문턱만
 const MAX_CHAIN := 6
 
@@ -45,6 +46,7 @@ func test_beat_rules() -> void:
 			assert_float(a.windup).override_failure_message("%s step %d windup" % [id, n]).is_greater_equal(MIN_WINDUP)
 			assert_float(a.trigger_range).override_failure_message("%s step %d range" % [id, n]).is_greater_equal(1000.0)
 			assert_bool(a.bypass_cap).override_failure_message("%s step %d cap" % [id, n]).is_true()
+			assert_bool(d.sprite_sheet.has_anim(String(a.anim))).override_failure_message("%s step %d anim %s" % [id, n, a.anim]).is_true()
 			assert_int(n).override_failure_message(id + " chain").is_less_equal(MAX_CHAIN)
 			if n > MAX_CHAIN:
 				break

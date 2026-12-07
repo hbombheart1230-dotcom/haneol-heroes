@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/enemies/silla_boss_shield.tres" id="8_shield"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
 [sub_resource type="Resource" id="W_cut"]
 script = ExtResource("2_attack")
@@ -430,8 +431,75 @@ stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 seal_art = ExtResource("art_seal")
 
+[sub_resource type="Resource" id="Beat_gong_volley2"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.0
+damage = 12
+cooldown = 2.0
+recovery = 0.6
+bypass_cap = true
+projectile_speed = 680.0
+projectile_range = 900.0
+projectile_radius = 14.0
+shot_count = 9
+shot_spread = 9.0
+strike_sfx = &"e_bow"
+resource_name = "beat_gong_volley2"
+
+[sub_resource type="Resource" id="Beat_gong_volley1"]
+script = ExtResource("2_attack")
+kind = 1
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.0
+damage = 12
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+projectile_speed = 680.0
+projectile_range = 900.0
+projectile_radius = 14.0
+shot_count = 9
+shot_spread = 9.0
+strike_sfx = &"e_bow"
+follow_up = SubResource("Beat_gong_volley2")
+follow_gap = 0.4
+resource_name = "beat_gong_volley1"
+
+[sub_resource type="Resource" id="Beat_gong_walls"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.0
+radius = 0.0
+damage = 0
+cooldown = 2.0
+recovery = 0.2
+bypass_cap = true
+spawn_on_strike = ExtResource("8_shield")
+spawn_cap = 4
+spawn_count = 3
+spawn_gap = -180.0
+spawn_arc = 120.0
+tip_event = &"boss_wall"
+follow_up = SubResource("Beat_gong_volley1")
+follow_gap = 0.4
+draw_tags = PackedStringArray("wall")
+resource_name = "beat_gong_walls"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_gong_walls")
+label = "징을 울려라!"
+down_time = 2.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+big_beat = SubResource("BigBeat")
 smarts_follow = SubResource("W_spear")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")

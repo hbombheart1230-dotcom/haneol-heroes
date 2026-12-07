@@ -223,38 +223,6 @@ follow_up = SubResource("K_bow_hell")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
 
-[sub_resource type="Resource" id="Phase_2"]
-script = ExtResource("4_phase")
-hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_hook"), SubResource("K_cannon"), SubResource("K_tide"), SubResource("K_bow")])
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
-invuln_time = 1.8
-seal_label = "에워싸라!"
-stagger_gauge_mult = 1.5
-seal_art = ExtResource("art_seal")
-
-[sub_resource type="Resource" id="Phase_3"]
-script = ExtResource("4_phase")
-hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_hook"), SubResource("K_cannon"), SubResource("K_tide3"), SubResource("K_bow")])
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
-invuln_time = 1.8
-seal_label = "물살이 돈다!"
-stagger_gauge_mult = 1.5
-stagger_immune = 8.0
-seal_art = ExtResource("art_seal")
-
-[sub_resource type="Resource" id="Phase_hell"]
-script = ExtResource("4_phase")
-hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("K_flag"), SubResource("K_snare_hell"), SubResource("K_tide3"), SubResource("K_cannon")])
-cooldown_mult = 0.75
-invuln_time = 1.8
-seal_label = "대장기를 세워라!"
-stagger_gauge_mult = 1.5
-stagger_immune = 8.0
-seal_art = ExtResource("art_seal")
-
 [sub_resource type="Resource" id="K_cannon_marks"]
 script = ExtResource("9_mark")
 count = 3
@@ -294,6 +262,38 @@ follow_gap = 0.35
 pull_distance = 260.0
 pull_time = 0.3
 resource_name = "hook"
+
+[sub_resource type="Resource" id="Phase_2"]
+script = ExtResource("4_phase")
+hp_frac = 0.66
+patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_hook"), SubResource("K_cannon"), SubResource("K_tide"), SubResource("K_bow")])
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
+invuln_time = 1.8
+seal_label = "에워싸라!"
+stagger_gauge_mult = 1.5
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Phase_3"]
+script = ExtResource("4_phase")
+hp_frac = 0.33
+patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_hook"), SubResource("K_cannon"), SubResource("K_tide3"), SubResource("K_bow")])
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
+invuln_time = 1.8
+seal_label = "물살이 돈다!"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_seal")
+
+[sub_resource type="Resource" id="Phase_hell"]
+script = ExtResource("4_phase")
+hp_frac = 0.3
+patterns = Array[ExtResource("2_attack")]([SubResource("K_flag"), SubResource("K_snare_hell"), SubResource("K_tide3"), SubResource("K_cannon")])
+cooldown_mult = 0.75
+invuln_time = 1.8
+seal_label = "대장기를 세워라!"
+stagger_gauge_mult = 1.5
+stagger_immune = 8.0
+seal_art = ExtResource("art_seal")
 
 [sub_resource type="Resource" id="Beat_tide_marks"]
 script = ExtResource("9_mark")
