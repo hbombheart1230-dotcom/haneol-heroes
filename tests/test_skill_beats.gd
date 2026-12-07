@@ -84,7 +84,9 @@ func _sum(a: Array) -> int:
 
 ## 광개토는 적은 타수에 무게 (쿵-쾅, 쿵-쿵-쾅), 마지막 타가 가장 크다. 날리기는 마지막 타에.
 func test_gwanggaeto_slams_are_few_heavy_beats() -> void:
-	var cases := [[GW.kit.tap, 2], [GW.kit.counter, 3]]
+	var tap := GW.kit.tap.duplicate() as QuakeSkill
+	tap.body_motion = null  # 누르는 순간 (착지 늦춤은 test_tap_shapes)
+	var cases := [[tap, 2], [GW.kit.counter, 3]]
 	for c in cases:
 		var s: SkillDef = c[0]
 		var e := _enemy_at(Vector2(100, 0))
@@ -162,6 +164,7 @@ func test_one_finale_after_all_beats() -> void:
 func test_beats_one_is_the_old_single_hit() -> void:
 	var s: QuakeSkill = GW.kit.tap.duplicate()
 	s.beats = 1
+	s.body_motion = null  # 누르는 순간 (착지 늦춤은 test_tap_shapes)
 	var e := _enemy_at(Vector2(100, 0))
 	s.cast(ctx, 0.0)
 	assert_int(e.health.current).is_equal(9999 - s.damage)
@@ -223,7 +226,8 @@ func test_beats_keep_the_cast_moment_multiplier() -> void:
 	var mod := HealthModifier.new(0, 1.5)
 	e.health.modifiers[HealthActionType.Enum.NONE] = mod
 	e.health.modifiers[HealthActionType.Enum.KINETIC] = mod
-	var s: QuakeSkill = GW.kit.tap
+	var s: QuakeSkill = GW.kit.tap.duplicate()
+	s.body_motion = null  # 누른 순간 배율 (뛰어 내리찍기면 착지 순간 배율 — test_tap_shapes)
 	s.cast(ctx, 0.0)
 	e._damage_mult = 1.0  # 첫 쿵 전에 처벌 창이 닫힘
 	var plain := HealthModifier.new(0, 1.0)

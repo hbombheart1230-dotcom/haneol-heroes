@@ -79,8 +79,10 @@ func test_sweep_delay_follows_angle_and_direction() -> void:
 	assert_float(SweepRun.delay_of(c, c, 1.0, 1.0, 0.4)).is_equal(0.0)  # 한가운데는 바로
 
 
+## 예전 원 (스위치 '순신 4타 모양' 원). 부채 파도는 test_tap_shapes.
 func test_haeryong_cuts_in_sweep_order_with_same_damage() -> void:
 	var s: HaeryongSkill = YI.kit.tap.duplicate()
+	s.fan = null
 	ctx.skill = s
 	var front := _enemy_at(Vector2(100, 0))  # 바라보는 방향 = 붓이 처음 지나는 자리
 	var back := _enemy_at(Vector2(-100, 0))

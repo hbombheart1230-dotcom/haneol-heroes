@@ -39,6 +39,9 @@ extends SkillDef
 @export var last_stop: float = 0.0
 @export var last_ground_vfx: SkillVfxData
 @export var last_ground_sfx: StringName = &""
+## 기 모았다 쾅 (사용자 2026-12-08): 모으는 동안 번개 기운·어두워지는 하늘·차오르는 소리, 끝 큰 벼락 직전 멈칫, 쾅에 번쩍임.
+## 그림만. 비면 예전. 판정·피해는 그대로 (큰 벼락의 멈춤·흔들림·북·땅 자국은 위 last_* 그대로).
+@export var buildup: ChargeBuildupData
 @export_group("끝 번개 여운 (사용자 2026-12-07 '광개토도 모으기 스킬이 짧고 범위가 좁아')")
 ## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게
 ## 지지직 한 타 (damage × linger_hit_ratio = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
@@ -77,6 +80,13 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var t := 0.0
 	var count := mini(bolt_count(charge), targets.size())
 	var full := charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
+	var has_big := full and last_radius_mult > 1.0 and count > 0
+	var big_at := bolt_beat * (count - 1) + last_gap
+	ChargeBuildupFx.release(ctx.player, big_at if has_big else 0.0)  # 하늘을 쾅까지 붙잡는다
+	if has_big and buildup and buildup.pre_still > 0.0 and ctx.hit_stop_enabled:
+		rake.schedule_fx(maxf(big_at - 0.005, 0.0), func() -> void:  # 쾅 바로 직전 멈칫 (멈춤이 풀리면 곧바로 쾅)
+			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
+				GameTime.stop(ctx.player.get_tree(), buildup.pre_still, 0.05, 0.0, true))
 	for i in count:
 		var tg := targets[i]
 		var big := full and last_radius_mult > 1.0 and i == count - 1
@@ -119,6 +129,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 			if last_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(last_sfx, 0.0)
 			_weight(ctx, at, sr)
+			ChargeBuildupFx.boom(ctx.player)  # 쾅 번쩍 + 하늘이 밝아진다
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
 	for en in ctx.enemies_in_radius(at, sr):

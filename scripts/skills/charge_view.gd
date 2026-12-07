@@ -26,10 +26,12 @@ static func tick(c: SkillCaster, delta: float) -> void:
 	c.aim.tick(charging and aims(c), c.player.facing, c.player.move_input, md.aim_min_input)
 	if c.player.is_dead():
 		m.cancel()  # 죽으면 번쩍임까지 바로 지운다
+		ChargeBuildupFx.drive(c, false, 0.0)  # 기 모았다 쾅도 밝아지며 사라짐 (어두운 하늘이 결과 화면에 남지 않게)
 		return
 	var sc := scaling(c)
 	m.tick(delta, charging, k, c.player.global_position, sc.stage_of(k) if sc else 0, sc.stages if sc else 0,
 		c.cooldown_left(SkillCaster.Slot.CHARGE))  # 쿨타임이면 흐린 고리 + 남은 시간 (떼도 안 나감)
+	ChargeBuildupFx.drive(c, charging, k)  # 기 모았다 쾅: 몸 둘레 번개·어두워지는 하늘·차오르는 소리 (낙뢰)
 
 
 static func draw(c: SkillCaster) -> void:

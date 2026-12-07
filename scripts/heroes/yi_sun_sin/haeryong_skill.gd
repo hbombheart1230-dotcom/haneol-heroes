@@ -11,6 +11,9 @@ extends SkillDef
 ## 물결 고리 그림(vfx_impact)의 바깥 끝 = 칼이 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of).
 ## 예전엔 반경에만 맞춰 몸이 고리 밖에 있어도 베였다 (사용자 07f0d8f "원 둘레 크기를 칼질에 맞게").
 @export var ring_edge_px: float = 20.0
+## 앞으로 펴지는 부채 파도 (사용자 2026-12-08): 있으면 원 대신 앞 부채만 벤다 (닿는 끝 radius × reach_mult, 뒤는 못 맞힘).
+## 쪽은 반격 부채와 같다 (막 공격한 적 → 가장 가까운 적 → 바라보는 쪽). 비면 예전 원. 몸은 body_motion(내딛어 베기).
+@export var fan: FanWaveData
 @export_group("겹물결 (판 안 패)")
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
@@ -25,6 +28,8 @@ extends SkillDef
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
+	if fan:
+		return _cast_fan(ctx, center)
 	var targets := ctx.enemies_in_radius(center, radius)  # 대상은 누르는 순간 정해진다
 	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	if ctx.fx and range_rings:
@@ -59,5 +64,76 @@ func _again(ctx: SkillContext, center: Vector2, delay: float) -> void:
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(center, radius * 1.05, 0.3, fx_color)
 		for en in BeatHits.alive(ctx.enemies_in_radius(center, radius)):
+			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
+			ctx.hit(en, damage))
+
+
+## 부채 파도: 누르는 순간 부채 안 적을 정하고, 파도가 닿는 거리 순서로 wave_time 안에 벤다.
+func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
+	var dir := fan_dir(ctx, center)
+	var reach := fan_reach()
+	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
+		BodyMotion.lunge(ctx.player, self, dir)
+	var targets := fan_targets(ctx, center, dir)
+	FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
+	if fan.burst_vfx:
+		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
+	if element != &"":
+		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)
+	Feedback.impact_haptic()
+	if whirl_time > 0.0:
+		var z := DamageZone.new()
+		z.ctx = ctx
+		z.radius = reach * 0.5
+		z.duration = whirl_time
+		z.interval = whirl_interval
+		z.damage = whirl_damage
+		z.pull = whirl_pull
+		z.color = fx_color
+		ctx.add_to_world(z, center + dir * reach * 0.5)
+	for b in range(1, beats):
+		_fan_again(ctx, center, dir, beat_interval * b)
+	var delays := PackedFloat32Array()
+	for en in targets:
+		delays.append(wave_delay(en.global_position.distance_to(center)))
+	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
+		ComboSteps.push_out(en, center, launch_px, knockback)
+		return ctx.hit(en, damage), fan.wave_time, delays)
+
+
+## 파도가 dist(px)에 닿는 시각: 몸 앞 near_share(닿는 끝 대비) 안은 누르는 순간, 그 너머는 끝까지 wave_time에 걸쳐.
+func wave_delay(dist: float) -> float:
+	var k := dist / maxf(fan_reach(), 1.0)
+	return fan.wave_time * clampf((k - fan.near_share) / maxf(1.0 - fan.near_share, 0.001), 0.0, 1.0)
+
+
+func fan_reach() -> float:
+	return radius * (fan.reach_mult if fan else 1.0)
+
+
+## 부채 쪽: 반격 부채와 같은 규칙 (SkillAim.cone_dir).
+func fan_dir(ctx: SkillContext, center: Vector2) -> Vector2:
+	return SkillAim.cone_dir(ctx, center)
+
+
+## 부채 안 적 (닿는 끝 + 적 몸, 각도는 반각 + 0.15 여유 — 반격 부채와 같음).
+func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	var half := deg_to_rad(fan.deg) * 0.5
+	for en in ctx.enemies_in_radius(center, fan_reach()):
+		if absf(dir.angle_to(en.global_position - center)) <= half + 0.15:
+			out.append(en)
+	return out
+
+
+## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
+func _fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
+	TickDelay.after(ctx.player, delay, func() -> void:
+		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+			return
+		if ctx.player.global_position.distance_to(center) > radius * 3.0:
+			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
+		FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level)
+		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
 			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
 			ctx.hit(en, damage))

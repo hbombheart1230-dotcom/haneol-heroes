@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FanWaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fan_wave_data.gd" id="1_fan"]
+[ext_resource type="Texture2D" path="res://assets/vfx/tidal_crest.png" id="2_art"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeryong_fan_burst.tres" id="3_burst"]
+
+[resource]
+resource_name = "앞 부채 파도"
+script = ExtResource("1_fan")
+deg = 150.0
+reach_mult = 1.2
+wave_time = 0.14
+art = ExtResource("2_art")
+crests = 6
+crest_size = Vector2(180, 66)
+crest_start_scale = 0.4
+start_px = 40.0
+fade_time = 0.3
+burst_vfx = ExtResource("3_burst")

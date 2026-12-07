@@ -18,6 +18,9 @@ var _oneshot_left: float = 0.0
 var _dir: int = -1
 ## 그림이 보는 쪽 (player.facing을 face_turn_speed로 따라감, FaceTarget.turn).
 var _shown_facing: Vector2 = Vector2.ZERO
+## 몸 그림만 보는 쪽 (BodyMotion 돌기·번쩍, 남은 초) — player.look_dir은 적이 읽으므로(ReadMoves 등 뒤 찌르기) 건드리지 않는다.
+var body_look: Vector2 = Vector2.ZERO
+var body_look_left: float = 0.0
 ## 뒤로 훌쩍 뛰며 띄운 높이 (BackHop, 우리가 올린 만큼만 되돌린다).
 var _hop_y: float = 0.0
 ## 문턱·재생 속도 범위는 CombatFeelData("영웅 동작")에 있다.
@@ -132,6 +135,7 @@ func _on_skill_started(_slot: SkillCaster.Slot, def: SkillDef) -> void:
 	_oneshot_speed = c.speed
 	_hitstop_left = 0.0
 	_over_fx = def != null and def.hero_over_fx
+	BodyMotion.on_cast(self, def)  # 몸 돌려 베기 (그림만, 사용자 2026-12-08)
 
 
 ## 자동 공격 동작은 서 있을 때만. 달리는 중엔 다리를 멈추지 않고 검기 이펙트만 보인다
@@ -259,7 +263,9 @@ func _update_sprite(delta: float) -> void:
 	else:
 		_hold_left = maxf(_hold_left - delta, 0.0)
 	var ad := player.hero.attack if player.hero else null  # 몸 돌리는 빠르기 (FaceTarget.turn, 0이면 바로)
-	_shown_facing = FaceTarget.turn(_shown_facing, FaceTarget.shown_dir(player), ad.face_turn_speed if ad else 0.0, delta, player.is_dashing())
+	body_look_left = maxf(body_look_left - delta, 0.0)
+	var want := body_look if body_look_left > 0.0 and not player.is_dashing() else FaceTarget.shown_dir(player)
+	_shown_facing = FaceTarget.turn(_shown_facing, want, ad.face_turn_speed if ad else 0.0, delta, player.is_dashing())
 	_dir = _sheet.dir_index_sticky(_shown_facing, _dir, Feedback.feel_data().dir_margin_deg)
 	var dir := _dir
 	var anim_name := StringName("%s_%d" % [available_anim(current_anim()), dir])

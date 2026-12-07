@@ -1,0 +1,189 @@
+extends GdUnitTestSuite
+## 1번 4타 모양 (사용자 2026-12-08 '응 그러자'): 순신 해룡참 = 앞으로 펴지는 부채 파도 + 내딛어 베기 (뒤는 못 맞힘),
+## 광개토 뇌진격 = 뛰어올라 내리찍고 착지한 자리에서 가운데가 빈 원 충격파. 둘 다 스위치로 끄면 예전 원. 숫자는 데이터에서 읽는다.
+
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
+const GW := preload("res://data/heroes/gwanggaeto.tres")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
+const HEAVY := preload("res://data/enemies/heavy.tres")
+
+var player: Player
+var view: PlayerView
+var enemies: Array = []
+var ctx: SkillContext
+
+
+func before_test() -> void:
+	GameTime.reset()
+	enemies = []
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = YI
+	add_child(player)
+	player.global_position = Vector2(400, 300)
+	player.facing = Vector2.RIGHT
+	view = PlayerView.new()
+	view.name = "PlayerView"
+	view.player = player
+	player.add_child(view)
+	view.set_physics_process(false)
+	ctx = SkillContext.new()
+	ctx.player = player
+	ctx.world = self
+	ctx.projectile_scene = PROJECTILE_SCENE
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return enemies
+
+
+func after_test() -> void:
+	GameTime.reset()
+	for c in get_children():
+		if c is FanWaveFx or c is DamageZone:
+			remove_child(c)
+			c.free()
+
+
+func _enemy(off: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = HEAVY
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = player.global_position + off
+	enemies.append(e)
+	return e
+
+
+func _lost(e: Enemy) -> int:
+	return e.health.max - e.health.current
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _run(run: SkillRun, sec: float) -> void:
+	var t := 0.0
+	while t < sec and not run.finished:
+		await get_tree().physics_frame
+		run.tick(1.0 / Engine.physics_ticks_per_second)
+		t += 1.0 / Engine.physics_ticks_per_second
+
+
+func test_yi_fan_hits_front_and_sides_not_behind() -> void:
+	var s := YI.kit.tap as HaeryongSkill
+	assert_object(s.fan).is_not_null()
+	var reach := s.fan_reach() * 0.9
+	var front := _enemy(Vector2(reach * 0.5, 0))  # 가장 가까운 적 = 부채 쪽
+	var side := _enemy(Vector2.from_angle(deg_to_rad(s.fan.deg * 0.5 - 10.0)) * reach)
+	var back := _enemy(Vector2(-reach, 0))
+	var run := s.cast(ctx, 0.0)
+	await _run(run, s.fan.wave_time + 0.1)
+	assert_int(_lost(front)).is_equal(s.damage)
+	assert_int(_lost(side)).is_equal(s.damage)
+	assert_int(_lost(back)).is_equal(0)  # 뒤쪽은 못 맞힌다 (원 → 부채의 값, 짝으로 띠 확인)
+
+
+## 파도가 닿는 순서: 가까운 적이 먼저, 먼 적은 wave_time 안에 늦게.
+func test_yi_fan_wave_reaches_near_first() -> void:
+	var s := YI.kit.tap as HaeryongSkill
+	var near := _enemy(Vector2(20, 0))
+	var far := _enemy(Vector2(s.fan_reach() * 0.95, 0))
+	var run := s.cast(ctx, 0.0)
+	assert_int(_lost(near)).is_equal(s.damage)  # 몸 앞(near_share 안)은 누르는 순간
+	assert_int(_lost(far)).is_equal(0)
+	await _run(run, s.fan.wave_time + 0.05)
+	assert_int(_lost(far)).is_equal(s.damage)
+
+
+## 그림: 부채 파도 노드가 생겼다가 사라지고, 몸은 적 쪽으로 내딛는다 (평타 내딛기 곡선).
+func test_yi_fan_draws_wave_and_lunges_toward_target() -> void:
+	var s := YI.kit.tap as HaeryongSkill
+	_enemy(Vector2(0, 120))
+	s.cast(ctx, 0.0)
+	var fx: Array = get_children().filter(func(c: Node) -> bool: return c is FanWaveFx)
+	assert_int(fx.size()).is_equal(1)
+	assert_vector((fx[0] as FanWaveFx).dir).is_equal_approx(Vector2.DOWN, Vector2(0.01, 0.01))
+	assert_vector(view._lunge).is_equal_approx(Vector2.DOWN * s.body_motion.lunge_px, Vector2(0.01, 0.01))
+	assert_str(view._oneshot).is_equal(String(s.body_motion.anims[0]))
+	assert_vector(player.global_position).is_equal(Vector2(400, 300))  # 몸 그림만 내딛음
+	(fx[0] as FanWaveFx)._process(s.fan.wave_time + s.fan.fade_time + 0.01)
+	assert_bool((fx[0] as FanWaveFx).is_queued_for_deletion()).is_true()
+
+
+## 스위치 '순신 4타 모양' 원 (fan 비움) = 예전: 뒤도 맞는다, 내딛지 않는다.
+func test_yi_fan_off_is_the_old_ring() -> void:
+	var s := (YI.kit.tap as HaeryongSkill).duplicate() as HaeryongSkill
+	s.fan = null
+	var back := _enemy(Vector2(-s.radius * 0.5, 0))
+	var run := s.cast(ctx, 0.0)
+	await _run(run, 0.5)
+	assert_int(_lost(back)).is_equal(s.damage)
+	assert_vector(view._lunge).is_equal(Vector2.ZERO)
+
+
+## 광개토: 착지(leap_up초)까지 판정이 없고, 착지한 자리에서 충격파. 몸 그림은 떴다가 내려온다.
+func test_gw_leap_strikes_on_landing() -> void:
+	player.hero = GW
+	var q := GW.kit.tap as QuakeSkill
+	var m := q.body_motion
+	assert_int(m.kind).is_equal(BodyMotionData.Kind.LEAP)
+	assert_float(q.land_delay()).is_equal(m.leap_up)
+	var e := _enemy(Vector2(q.radius * 0.5, 0))
+	BodyMotion.on_cast(view, q)
+	assert_float(BodyMotion.offset(view).y).is_equal(0.0)  # 뜬 몫은 따로 (그림자가 땅에 남게)
+	assert_float(view.position.y).is_equal(-m.leap_px)
+	var run := q.cast(ctx, 0.0)
+	assert_bool(run.finished).is_false()
+	assert_int(_lost(e)).is_equal(0)
+	await _run(run, m.leap_up + 0.1)
+	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))  # 착지 뒤 쿵-쾅
+	assert_int(_lost(e)).is_equal(q.damage)
+	assert_float(view.position.y).is_equal(0.0)
+
+
+## 구역 넘기로 그만두면 착지 전 충격파는 나가지 않는다.
+func test_gw_leap_cancelled_before_landing_does_not_strike() -> void:
+	player.hero = GW
+	var q := GW.kit.tap as QuakeSkill
+	var e := _enemy(Vector2(q.radius * 0.5, 0))
+	var run := q.cast(ctx, 0.0)
+	assert_bool(run.cancel()).is_true()
+	await _run(run, 0.3)
+	assert_int(_lost(e)).is_equal(0)
+
+
+## 스위치 '광개토 4타 몸' 끔 = 예전처럼 누르는 순간.
+func test_gw_without_leap_strikes_at_once() -> void:
+	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
+	q.body_motion = null
+	var e := _enemy(Vector2(q.radius * 0.5, 0))
+	q.cast(ctx, 0.0)
+	await _frames(3)  # 첫 쿵은 다음 물리 틱 (BeatHits)
+	assert_int(_lost(e)).is_greater(0)
+
+
+## 착지 충격파 그림: 가운데를 비운 띠(몸이 보이게), 먹 그림자 없음, 조각이 안에서 바깥으로 퍼짐.
+func test_gw_landing_ring_is_hollow_and_spreads_out() -> void:
+	var v := (GW.kit.tap as QuakeSkill).vfx_impact
+	assert_bool(v.band_hollow).is_true()
+	assert_float(v.band_inner_uv).is_greater(0.1)
+	assert_bool(v.has_ink_shadow()).is_false()
+	assert_float(v.piece_push).is_less(0.0)
+	assert_float(v.piece_pop).is_less(0.0)
+
+
+## 집 소환으로 다른 영웅 몸이 빌려 쓰면 몸 동작·착지 늦춤 없이 누르는 순간 (HomeSummonCast는 시전 동작을 건드리지 않는다).
+func test_borrowed_by_another_hero_body_skips_motion() -> void:
+	player.hero = YI
+	var q := GW.kit.tap as QuakeSkill
+	var e := _enemy(Vector2(q.radius * 0.5, 0))
+	assert_bool(BodyMotion.owns(player, q)).is_false()
+	assert_bool(q.cast(ctx, 0.0) is QuakeSkill.LandRun).is_false()
+	await _frames(3)
+	assert_int(_lost(e)).is_greater(0)
+	BodyMotion.on_cast(view, q)
+	assert_float(view.position.y).is_equal(0.0)

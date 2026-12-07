@@ -24,7 +24,7 @@ func on_cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	if not dazed:
 		return null
 	var d := q.duplicate() as QuakeSkill
-	d.aftershock_delay = delay
+	d.aftershock_delay = delay + (q.land_delay() if BodyMotion.owns(ctx.player, q) else 0.0)  # 뛰어 내리찍기면 착지부터 같은 간격
 	d.aftershock_ratio = ratio
 	if ctx.fx and label != "":
 		ctx.fx.add_label(center - Vector2(0, 120), label, color)

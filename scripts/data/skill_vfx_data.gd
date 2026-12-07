@@ -232,6 +232,8 @@ enum PieceMode { RADIAL, SCROLL }
 ## 고리 그림의 띠 안쪽 끝 uv 반지름 (0~0.5, 0 = 끔). 켜면 판정 끝에 맞춰 키울 때 띠 두께는 keep_band 반경 때 그대로
 ## (BandFan, SkillContext.impact의 band_radius). 바다용 고리 sea_dragon_ring.png: 알파가 0.46×반 폭부터 → 0.22.
 @export var band_inner_uv: float = 0.0
+## true면 조각 그림을 늘 띠로만 그려 가운데(band_inner_uv 안쪽)를 비운다 — 키우지 않아도 (광개토 뇌진격 착지 충격파: 몸이 보이게, 사용자 2026-12-08).
+@export var band_hollow: bool = false
 ## true면 판정에 맞춘 그림이 처음부터 끝까지 판정 끝에 머문다: 화면 상한·커지기 없이, 금빛 고리도 같은 둘레
 ## (해룡참: 사용자 7ce32eb "원이 초기에 칼날 길이랑 안 맞는다" — 기본 단계에선 상한에 깎여 판정의 0.86배였다).
 @export var fit_exact: bool = false

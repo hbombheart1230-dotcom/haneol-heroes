@@ -129,7 +129,7 @@ func test_rumble_aftershock_only_on_dazed() -> void:
 	assert_object(run).is_not_null()
 	var a := syn.effect as SynergyAftershock
 	assert_float(run.skill.aftershock_ratio).is_equal_approx(a.ratio, 0.001)
-	assert_float(run.left).is_equal_approx(a.delay, 0.001)
+	assert_float(run.left).is_equal_approx(a.delay + (gw.kit.tap as QuakeSkill).land_delay(), 0.001)  # 뛰어 내리찍기: 착지부터 같은 간격
 	var big := (gw.kit.tap as QuakeSkill).duplicate() as QuakeSkill
 	big.aftershock_delay = 0.5  # 큰 변형 여진이 이미 있다
 	ctx.skill = big

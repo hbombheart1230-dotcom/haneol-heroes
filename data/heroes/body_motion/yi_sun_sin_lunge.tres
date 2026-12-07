@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BodyMotionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_motion_data.gd" id="1_bm"]
+
+[resource]
+resource_name = "내딛어 베기"
+script = ExtResource("1_bm")
+kind = 2
+anims = Array[StringName]([&"attack3"])
+lunge_px = 46.0
+lunge_out = 0.07
+lunge_back = 0.22
+swing_sec = 0.3

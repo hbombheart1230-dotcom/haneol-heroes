@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="ramp_yi"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_1.png" id="art_water_clump_1"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_2.png" id="art_water_clump_2"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_3.png" id="art_water_clump_3"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_4.png" id="art_water_clump_4"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_5.png" id="art_water_clump_5"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_6.png" id="art_water_clump_6"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_yi")
+shape = 4
+count = 8
+aim = 0
+speed = Vector2(80, 220)
+damping = 3.5
+gravity = 120.0
+spawn_radius = 60.0
+life = Vector2(0.35, 0.6)
+size = Vector2(40, 70)
+size_end = 0.3
+spin = 2.0
+color = Color(0.45, 0.75, 1, 0.95)
+color_end = Color(0.2, 0.45, 0.85, 0)
+gold_ring = false
+part_art = Array[Texture2D]([ExtResource("art_water_clump_1"), ExtResource("art_water_clump_2"), ExtResource("art_water_clump_3"), ExtResource("art_water_clump_4"), ExtResource("art_water_clump_5"), ExtResource("art_water_clump_6")])

@@ -6,6 +6,7 @@ extends Control
 
 signal closed
 
+## 줄 간격: 넉넉하면 86, 후보가 늘어 닫기 단추에 닿으면 그 위까지 나눠 줄인다 (13개 넘어 720×1280에서 겹쳤다).
 const ROW_STEP := 86.0
 const TOP := 200.0
 
@@ -47,7 +48,12 @@ func row_count() -> int:
 
 func row_rect(i: int) -> Rect2:
 	var vp := _vp()
-	return Rect2(40.0, TOP + i * ROW_STEP, vp.x - 80.0, ROW_STEP - 8.0)
+	var step := row_step()
+	return Rect2(40.0, TOP + i * step, vp.x - 80.0, step - 8.0)
+
+
+func row_step() -> float:
+	return minf(ROW_STEP, (close_rect().position.y - 16.0 - TOP) / maxf(row_count(), 1.0))
 
 
 func value_rect(i: int) -> Rect2:

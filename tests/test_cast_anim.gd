@@ -63,7 +63,16 @@ func test_every_hero_skill_has_its_own_baked_cast_anim() -> void:
 
 
 ## 3타 직후 마무리(해룡참): 연타 자세·3타 멈춤을 끊고 cast_tap을 첫 칸부터, 끝나면 자세 유지 뒤 대기.
+## 몸 돌려 베기(BodyMotion, 시험판 스위치 끔 = 예전 cast_tap)는 test_body_motion이 본다. 여기선 끈 쪽.
 func test_finisher_overrides_combo_hold_and_hitstop() -> void:
+	var tap: SkillDef = YI.kit.tap
+	var keep := tap.body_motion
+	tap.body_motion = null
+	_finisher_overrides_combo_hold_and_hitstop()
+	tap.body_motion = keep
+
+
+func _finisher_overrides_combo_hold_and_hitstop() -> void:
 	var r := _rig(YI)
 	var c: SkillCaster = r[1]
 	var v: PlayerView = r[2]

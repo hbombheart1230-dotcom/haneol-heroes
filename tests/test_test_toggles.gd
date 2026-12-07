@@ -73,3 +73,12 @@ func test_one_line_candidate_works() -> void:
 	var tp := TestToggles._resolve("res://data/heroes/gwanggaeto.tres", "kit:counter:stun_time")
 	assert_float(float((tp[0] as Object).get(tp[1]))).is_equal(0.5)
 	assert_str(TestToggles.summary()).contains("t=0.5")
+
+
+## 후보가 늘어도 줄이 닫기 단추 위에 다 든다 (720×1280, 12-08 후보 13개).
+func test_rows_fit_above_close_button() -> void:
+	var sc: TestSettingsScreen = auto_free(TestSettingsScreen.new())
+	sc.size = Vector2(720, 1280)
+	var last := sc.row_rect(sc.row_count() - 1)
+	assert_float(last.end.y).is_less_equal(sc.close_rect().position.y)
+	assert_float(last.size.y).is_greater_equal(44.0)  # 손가락으로 누를 만큼

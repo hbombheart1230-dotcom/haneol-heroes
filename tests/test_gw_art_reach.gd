@@ -28,8 +28,8 @@ func test_ring_skills_end_at_the_reach() -> void:
 			var fit: float = r + float(d.get("ring_edge_px"))
 			var want := minf(fit, cap * d.vfx_impact.art_fill * 0.5)
 			assert_float(_painted(d, lv, fit)).override_failure_message("%s lv%d" % [d.id, lv]).is_equal_approx(want, 0.5)
-		assert_float(d.vfx_impact.piece_pop).is_equal(0.0)
-		assert_float(d.vfx_impact.piece_push).is_equal(0.0)
+		assert_float(d.vfx_impact.piece_pop).is_less_equal(0.0)  # 0 또는 음수: 안에서 바깥으로 퍼져 판정 끝에 닿아 멈춘다
+		assert_float(d.vfx_impact.piece_push).is_less_equal(0.0)  # (뇌진격 착지 충격파, 12-08) — 끝 모양은 판정 끝 그대로
 
 
 func test_lightning_splash_art_is_the_splash_reach() -> void:

@@ -27,6 +27,17 @@ extends SkillDef
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
+	if land_delay() > 0.0 and BodyMotion.owns(ctx.player, self):  # 집 소환으로 빌려 쓰면 뛰지 않으니 누르는 순간
+		return LandRun.new(self, ctx)
+	return _strike_now(ctx)
+
+
+## 뛰어올라 내리찍기(body_motion LEAP, 사용자 2026-12-08 안 '나')면 착지(BodyMotionData.leap_up초)에 판정·충격파. 아니면 0.
+func land_delay() -> float:
+	return body_motion.leap_up if body_motion and body_motion.kind == BodyMotionData.Kind.LEAP else 0.0
+
+
+func _strike_now(ctx: SkillContext) -> SkillRun:
 	var center := ctx.player.global_position
 	var hits := strike(ctx, center, damage)
 	if aftershock_delay > 0.0:
@@ -82,4 +93,42 @@ class AftershockRun extends SkillRun:
 		if left <= 0.0 and not finished:
 			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio))
 			finished = true
+		return finished
+
+
+## 착지까지 기다렸다가 그 자리(착지한 곳 = 지금 플레이어 자리)에서 충격파. 여진이 있으면 이어서 그 진행으로.
+class LandRun extends SkillRun:
+	var skill: QuakeSkill
+	var ctx: SkillContext
+	var left: float
+	var after: SkillRun
+
+	func _init(p_skill: QuakeSkill, p_ctx: SkillContext) -> void:
+		skill = p_skill
+		ctx = p_ctx
+		left = p_skill.land_delay()
+
+	## 구역 넘기: 착지 전이면 새 구역에서 내리찍지 않는다.
+	func cancel() -> bool:
+		if after == null and not finished:
+			finished = true
+			cancelled = true
+			return true
+		return after.cancel() if after else false
+
+	func tick(delta: float) -> bool:
+		if finished:
+			return true
+		if after == null:
+			left -= delta
+			if left > 0.0:
+				return false
+			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
+				finished = true
+				cancelled = true
+				return true
+			after = skill._strike_now(ctx)
+		after.tick(0.0)  # 착지 프레임은 시작만 (여진 시계가 한 프레임 앞서지 않게)
+		hits = after.hits
+		finished = after.finished
 		return finished
