@@ -31,6 +31,15 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		_restore()
 		return
 	_restore()
+	if v.begins_with("gk_"):  # 고정 거대형 손잡이 (12-08): gk_<체력>_<닫힘 피해 %> — 구루시마 체력·뱃전 높을 때 받는 피해
+		var p := v.split("_")
+		_keep(st.boss, "max_hp")
+		st.boss.max_hp = int(p[1])
+		var g: FixedGiantData = st.boss.boss_feel.fixed_giant
+		_keep(g, "closed_mult")
+		g.closed_mult = float(p[2]) / 100.0
+		print("[vs-variant] ns %s" % v)
+		return
 	assert(v in ALL, "모르는 변형 " + v)
 	if v == "giant_old":  # 큰 박자 짝 (12-08): 명량 구루시마를 18.6 자료로 (고정 거대형 전)
 		_keep(st, "boss")
