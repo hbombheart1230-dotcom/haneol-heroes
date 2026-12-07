@@ -22,7 +22,7 @@ func test_settled_copy_keeps_source() -> void:
 	assert_float(BossFrenzyShove.settled(s, 0.0).cooldown).is_equal(3.0)
 
 
-## 1장 우두머리 넷: 밀기 하나·당기기 하나씩, 기절 없음, 예고는 읽힘 선 0.8초 이상, 기본은 꺼짐(shove_every 0).
+## 1장 우두머리 넷: 밀기 하나·당기기 하나씩, 기절 없음, 예고는 읽힘 선 0.8초 이상, 5초마다 (사용자 12-07).
 func test_chapter1_bosses_have_push_and_pull() -> void:
 	for b in BOSSES:
 		var d: EnemyData = load("res://data/enemies/%s.tres" % b)
@@ -34,7 +34,7 @@ func test_chapter1_bosses_have_push_and_pull() -> void:
 		for a: EnemyAttackData in [f.frenzy_push, f.frenzy_pull]:
 			assert_float(a.windup).override_failure_message(b).is_greater_equal(0.8)
 			assert_float(a.root_time).override_failure_message(b).is_equal(0.0)
-		assert_float(f.frenzy.shove_every).is_equal(0.0)
+		assert_float(f.frenzy.shove_every).is_equal(5.0)  # 사용자 12-07: 5초마다로 약하게 (느낌용, 난이도 손잡이 아님)
 		assert_float(f.frenzy.shove_enter_mult).is_equal(0.0)
 
 

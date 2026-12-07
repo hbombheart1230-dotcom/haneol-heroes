@@ -29,6 +29,8 @@ extends Resource
 @export var gap_min: float = 1.2
 ## 보통 쿨타임 바닥 (음수면 gap_min 그대로). 보통은 이어치기 없이 '박자'로만 긴장 (메인 12-05).
 @export var gap_min_normal: float = -1.0
+## 지옥 쿨타임 바닥 (음수면 gap_min 그대로). 사용자 12-07 "전부 추천대로": 지옥만 1.2→0.9초, 예고 길이는 그대로.
+@export var gap_min_hell: float = -1.0
 @export var recovery_mult: float = 1.0
 @export var end_recovery_min: float = 0.9
 ## 예고 × . 짧아져도 windup_min초 밑으로는 줄이지 않는다 (우두머리 예고는 이미 0.8초 바닥 — 읽히는 길이).
@@ -152,3 +154,12 @@ extends Resource
 @export var burst_strokes: int = 0
 @export var burst_color: Color = Color(0.08, 0.06, 0.05, 0.85)
 @export var burst_gold: Color = Color(1.0, 0.82, 0.35, 0.8)
+
+
+## 고른 난이도의 광폭 쿨타임 바닥: 보통 gap_min_normal · 지옥 gap_min_hell (음수면 gap_min).
+func gap_for(mode: int) -> float:
+	if mode <= 0 and gap_min_normal >= 0.0:
+		return gap_min_normal
+	if mode >= 2 and gap_min_hell >= 0.0:
+		return gap_min_hell
+	return gap_min

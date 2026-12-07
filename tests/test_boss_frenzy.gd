@@ -123,7 +123,7 @@ func test_later_phase_keeps_the_frenzy() -> void:
 	if src:
 		var got: EnemyAttackData = e.attack.patterns[0]
 		assert_float(got.cooldown).is_less_equal(src.cooldown * ph.cooldown_mult)
-		assert_float(got.cooldown).is_equal_approx(BossFrenzy._floor(src.cooldown * ph.cooldown_mult, A.cooldown_mult, A.gap_min), 0.001)
+		assert_float(got.cooldown).is_equal_approx(BossFrenzy._floor(src.cooldown * ph.cooldown_mult, A.cooldown_mult, A.gap_for(e.difficulty_mode)), 0.001)
 
 
 func test_frenzy_aura_is_ink_not_red() -> void:
@@ -132,6 +132,8 @@ func test_frenzy_aura_is_ink_not_red() -> void:
 		assert_float(d.hp_frac).is_greater(0.15)  # 지옥 단계(15%)와 다른 문턱
 		assert_float(d.gap_min).is_greater_equal(1.2)  # 광폭 뒤 압박(노량·초충도2 12-05)도 때릴 틈 바닥은 그대로
 		assert_float(d.windup_min).is_greater_equal(0.8)
+		assert_float(d.gap_for(2)).is_equal_approx(0.9, 0.001)  # 지옥만 0.9 (사용자 12-07), 어려움은 1.2 그대로
+		assert_float(d.gap_for(1)).is_greater_equal(1.2)
 
 
 ## 사용자 결정 (시험판 9): 안 다 — 간격·회복 × 0.85 + 이어치기 + 따라붙는 내닫기 쿨 × 0.5, 예고 바닥 0.8초 그대로. 우두머리 넷 모두.
@@ -256,3 +258,16 @@ func test_added_skill_takes_tagged_once() -> void:
 	assert_object(BossFrenzy.added_skill(base + [s], pool, "control")).is_null()
 	assert_object(BossFrenzy.added_skill(base, pool, "")).is_null()
 	assert_object(BossFrenzy.added_skill(base, null, "control")).is_null()
+
+
+## 지옥 바닥 (gap_min_hell, 사용자 12-07): 지옥만 더 짧게, 어려움은 공용 바닥, 음수면 공용.
+func test_hell_gap_floor_only_on_hell() -> void:
+	var d := B.duplicate() as BossFrenzyData
+	d.cooldown_mult = 0.3
+	d.gap_min = 1.2
+	d.gap_min_hell = 0.9
+	var melee := _attack(EnemyAttackData.Kind.CHARGE, 0.9, 2.0, 1.0)
+	assert_float((BossFrenzy.tune([melee], d, 2)[0] as EnemyAttackData).cooldown).is_equal_approx(0.9, 0.001)
+	assert_float((BossFrenzy.tune([melee], d, 1)[0] as EnemyAttackData).cooldown).is_equal_approx(1.2, 0.001)
+	d.gap_min_hell = -1.0
+	assert_float((BossFrenzy.tune([melee], d, 2)[0] as EnemyAttackData).cooldown).is_equal_approx(1.2, 0.001)

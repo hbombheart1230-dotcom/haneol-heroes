@@ -117,7 +117,7 @@ static func added_skill(list: Array, pool: BossDrawPool, tag: String) -> EnemyAt
 static func tune(list: Array, d: BossFrenzyData, mode: int = 2) -> Array:
 	var out: Array = []
 	var cd := d.cooldown_mult_normal if mode <= 0 and d.cooldown_mult_normal >= 0.0 else d.cooldown_mult
-	var gap := d.gap_min_normal if mode <= 0 and d.gap_min_normal >= 0.0 else d.gap_min
+	var gap := d.gap_for(mode)
 	for p in list:
 		out.append(_tuned(p as EnemyAttackData, d, d.chain_once and mode >= d.chain_min_mode, cd, gap))
 	return out
