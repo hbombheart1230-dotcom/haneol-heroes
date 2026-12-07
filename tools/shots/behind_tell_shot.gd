@@ -33,7 +33,7 @@ func _run() -> void:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	var spot := ShotStage.brazier_spot(main) + Vector2(0, 160)
 	ShotStage.move_hero(main, spot)
-	var cue := main.hud.get_node("BehindTell") as BehindTell
+	var cue := main.hud.get_parent().get_node("BehindTell") as BehindTell
 	cue.data = cue.data.duplicate() as BehindTellData
 	cue.data.on = on
 	await _wait(0.4)

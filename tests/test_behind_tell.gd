@@ -36,7 +36,7 @@ func _open() -> BehindTell:
 	sp.active = false
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
 		(n as Node).free()
-	return main.hud.get_node_or_null("BehindTell") as BehindTell
+	return main.hud.get_parent().get_node_or_null("BehindTell") as BehindTell
 
 
 func _enemy(at: Vector2) -> Enemy:
@@ -66,6 +66,7 @@ func test_only_behind_once_and_at_most_two() -> void:
 	if c == null:
 		return
 	assert_bool(c.data.on).is_true()  # 기본 켬 (사용자 12-07: 정한 것은 스위치 없이)
+	assert_bool(c.get_parent() == main.hud.get_parent() and c.get_index() < main.hud.get_index()).is_true()  # HUD 단추·배지 아래 (Codex 18.4)
 	var p: Player = main.player
 	_look(p, Vector2.DOWN)  # 아래를 본다 → 위쪽이 등 뒤
 	var front := _enemy(p.global_position + Vector2(0, 150))

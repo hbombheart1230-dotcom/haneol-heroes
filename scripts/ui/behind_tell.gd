@@ -16,12 +16,18 @@ var _last_started := -1  # 지난 훑기 때 모든 적 예고 시작 합계 (�
 var _was_on := false
 
 
+## 싸움 위·HUD 아래: HudView의 자식이면 단추·배지 위에 그려지므로, HUD 층에서 HudView 바로 앞(먼저 그림)에 둔다.
 static func attach(hud: Control, p: Node2D) -> BehindTell:
 	var c := BehindTell.new()
 	c.name = "BehindTell"
 	c.player = p
 	c.data = load(PATH) as BehindTellData if ResourceLoader.exists(PATH) else BehindTellData.new()
-	hud.add_child(c)
+	var layer := hud.get_parent()
+	if layer == null:
+		hud.add_child(c)
+		return c
+	layer.add_child(c)
+	layer.move_child(c, hud.get_index())
 	return c
 
 
@@ -124,6 +130,7 @@ func _draw() -> void:
 		var t := clampf(float(s["age"]) / maxf(data.life, 0.01), 0.0, 1.0)
 		var fade := 1.0 - t * t
 		var a0 := hero + d * data.radius
-		var b := a0 + d * (data.length_start + data.length_grow * minf(t * 3.0, 1.0))  # 처음 1/3 동안 뻗는다
+		# 처음 1/3 동안 뻗는다. 먹 그림자(조금 아래·오른쪽) 위에 금 획.
+		var b := a0 + d * (data.length_start + data.length_grow * minf(t * 3.0, 1.0))
 		InkPaint.along(self, InkPaint.STROKE, a0 + Vector2(3, 3), b + Vector2(3, 3), data.thick * 1.2, Color(data.shadow, data.shadow.a * fade))
 		InkPaint.along(self, InkPaint.STROKE, a0, b, data.thick, Color(data.gold, data.gold.a * fade))
