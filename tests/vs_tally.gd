@@ -74,10 +74,6 @@ func tick(list: Array, p: Player) -> void:
 	for e: Enemy in list:
 		if not is_instance_valid(e) or e.attack == null:
 			continue
-		if e.has_meta(BossLeap.META):
-			var lp := MetaRef.live(e, BossLeap.META) as BossLeap
-			if lp:
-				leaps = maxi(leaps, lp.leaps)
 		var st: int = e.attack.state
 		if st == EnemyAttack.State.RECOVER and int(_last.get(e, -1)) == EnemyAttack.State.WINDUP:
 			_strikers.append(e)
