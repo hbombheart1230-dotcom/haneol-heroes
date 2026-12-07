@@ -51,7 +51,13 @@ func _enemy(at: Vector2) -> Enemy:
 func _windup(e: Enemy) -> void:
 	e.attack.state = EnemyAttack.State.WINDUP
 	e.attack.windup_serial += 1
+	EnemyAttack.windups_started += 1
 	e.attack._timer = 0.5
+
+
+## 그려진 몸이 보는 쪽 (PlayerView가 돌리는 값).
+func _look(p: Player, d: Vector2) -> void:
+	(p.get_node("PlayerView") as PlayerView)._shown_facing = d
 
 
 func test_only_behind_once_and_at_most_two() -> void:
@@ -61,8 +67,7 @@ func test_only_behind_once_and_at_most_two() -> void:
 		return
 	assert_bool(c.data.on).is_true()  # 기본 켬 (사용자 12-07: 정한 것은 스위치 없이)
 	var p: Player = main.player
-	p.facing = Vector2.DOWN  # 아래를 본다 → 위쪽이 등 뒤
-	p.look_hold = 0.0
+	_look(p, Vector2.DOWN)  # 아래를 본다 → 위쪽이 등 뒤
 	var front := _enemy(p.global_position + Vector2(0, 150))
 	var back1 := _enemy(p.global_position + Vector2(-60, -150))
 	c.scan()  # 처음 본 적 (예고 전)은 알리지 않는다
@@ -89,15 +94,20 @@ func test_only_behind_once_and_at_most_two() -> void:
 	assert_int(c.shown.size()).is_equal(0)
 
 
-## 치는 동안 그림이 친 적 쪽을 보면 그 반대쪽이 등 뒤 (걷던 방향 facing이 아니라 보이는 쪽).
+## 그려진 몸이 아래를 보면 (걷던 방향 facing이 위여도) 위가 등 뒤. 그려진 몸 방향이 아직 없으면 FaceTarget 기준.
 func test_back_follows_shown_direction() -> void:
 	var c: BehindTell = await _open()
 	if c == null:
 		return
 	var p: Player = main.player
 	p.facing = Vector2.UP  # 위로 걷다가
-	p.look_dir = Vector2.DOWN  # 아래 적을 치며 아래를 보는 중
+	_look(p, Vector2.DOWN)  # 그려진 몸은 아래를 본다 (치는 중·기술 몸짓)
+	assert_float(BehindTell._shown_look(p).y).is_greater(0.5)
+	_look(p, Vector2.ZERO)
+	p.look_dir = Vector2.DOWN
 	p.look_hold = 1.0
+	assert_float(BehindTell._shown_look(p).y).is_greater(0.5)  # 없으면 FaceTarget.shown_dir
+	_look(p, Vector2.DOWN)
 	var up := _enemy(p.global_position + Vector2(0, -150))
 	c.scan()
 	_windup(up)
@@ -112,12 +122,17 @@ func test_off_draws_nothing_and_begin_windup_counts() -> void:
 	c.data = c.data.duplicate() as BehindTellData
 	c.data.on = false
 	var p: Player = main.player
-	p.facing = Vector2.DOWN
-	p.look_hold = 0.0
+	_look(p, Vector2.DOWN)
 	var e := _enemy(p.global_position + Vector2(0, -150))
 	_windup(e)
 	c._process(0.016)
 	assert_int(c.shown.size()).is_equal(0)
+	c.data.on = true  # 다시 켜는 순간 이미 예고 중인 것은 새 것으로 세지 않는다
+	c._process(0.016)
+	assert_int(c.shown.size()).is_equal(0)
+	_windup(e)  # 그 뒤 새 예고는 알린다
+	c._process(0.016)
+	assert_int(c.shown.size()).is_equal(1)
 	TellUnderUi.clear_banner_for_test()  # 첫 물결 띠 동안은 예고 시작이 막힌다
 	var a := EnemyAttack.new(e.data.attack)  # 실제 예고 시작이 번호를 올린다
 	var n := a.windup_serial
