@@ -83,9 +83,11 @@ static func want_dash_punish(dashing: bool, recent: bool, fresh: bool, a: EnemyA
 static func want_habit(a: EnemyAttack, t: EnemyTraitData, near_secs: float, far_secs: float, ready: bool) -> EnemyAttackData:
 	if not ready or a.state != EnemyAttack.State.READY or a.is_chaining():
 		return null
-	if t.habit_near_attack and near_secs >= t.habit_near_secs and not same(a.data, t.habit_near_attack):
+	if t.habit_near_attack and near_secs >= t.habit_near_secs and not same(a.data, t.habit_near_attack) \
+			and not BossPatternPicker.repeats(t.habit_near_attack, a.last_kind):  # 바로 전과 같은 종류면 안 (같은 공격 연속 금지)
 		return t.habit_near_attack
-	if t.habit_far_attack and far_secs >= t.habit_far_secs and not same(a.data, t.habit_far_attack):
+	if t.habit_far_attack and far_secs >= t.habit_far_secs and not same(a.data, t.habit_far_attack) \
+			and not BossPatternPicker.repeats(t.habit_far_attack, a.last_kind):
 		return t.habit_far_attack
 	return null
 

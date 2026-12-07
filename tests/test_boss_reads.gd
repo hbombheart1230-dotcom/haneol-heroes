@@ -110,6 +110,24 @@ func test_want_habit() -> void:
 	assert_object(BossReads.want_habit(a, t, 9.0, 0.0, true)).is_null()
 
 
+## 어려움·지옥 버릇 읽기도 같은 종류 연속 금지 (18.5, 메인 12-08): 바로 전 공격과 같은 종류는 내지 않고, 다른 쪽(멂)이 되면 그쪽.
+func test_habit_skips_same_kind_as_last_strike() -> void:
+	var t := EnemyTraitData.new()
+	t.habit_near_attack = EnemyAttackData.new()
+	t.habit_near_attack.kind = EnemyAttackData.Kind.SHOCKWAVE
+	t.habit_far_attack = EnemyAttackData.new()
+	t.habit_far_attack.kind = EnemyAttackData.Kind.PULL
+	var a := EnemyAttack.new(EnemyAttackData.new())
+	a.last_kind = int(EnemyAttackData.Kind.PULL)  # 바로 전에 당기기 (광폭 당기기·갈고리)
+	assert_object(BossReads.want_habit(a, t, 0.0, 9.0, true)).is_null()  # 갈고리(당기기) 또 안
+	assert_object(BossReads.want_habit(a, t, 9.0, 9.0, true)).is_same(t.habit_near_attack)  # 다른 종류는 됨
+	a.last_kind = int(EnemyAttackData.Kind.SHOCKWAVE)
+	assert_object(BossReads.want_habit(a, t, 9.0, 9.0, true)).is_same(t.habit_far_attack)  # 붙음이 막히면 멂으로
+	a.last_kind = -1
+	assert_object(BossReads.want_habit(a, t, 0.0, 9.0, true)).is_same(t.habit_far_attack)  # 바로 전 공격 없음
+	assert_bool(BossPatternPicker.repeats(t.habit_far_attack, int(EnemyAttackData.Kind.PULL) + 100)).is_true()  # 뛰는 꼴도 종류로
+
+
 ## 맞았으면 이어 치기 없음 (다음 공격은 제 쿨다운), 피했으면 이어 치기.
 func test_follow_only_when_evaded() -> void:
 	var f := EnemyAttackData.new()
