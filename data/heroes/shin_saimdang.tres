@@ -205,6 +205,7 @@ cast_lead = 0.12
 delay = 0.84
 squeeze_hits = 4
 hits_by_stage = PackedInt32Array(2, 3, 3, 4)
+squeeze_hits_base = 4
 mark_by_stage = PackedFloat32Array(0, 1.5, 2.2, 3)
 mark_slow = 0.7
 squeeze_accel = 0.8
