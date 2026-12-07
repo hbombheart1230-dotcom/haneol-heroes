@@ -86,7 +86,7 @@ func _charge_and_release(drag: bool) -> void:
 	var at := Vector2(400, 900)
 	_touch(at, 0.0, true)
 	var t := 0.0
-	for i in 24:
+	for i in 50:  # 0.45초 시작 + 첫 마디 (12-08)
 		t += DT
 		_step(t)
 	assert_bool(caster.is_charging()).is_true()
@@ -179,7 +179,7 @@ func test_aim_draws_after_drag() -> void:
 		var at := Vector2(400, 900)
 		_touch(at, 0.0, true)
 		var t := 0.0
-		for i in 24:
+		for i in 30:  # 모으기 시작 0.45초 (12-08)
 			t += DT
 			_step(t)
 		for i in 20:

@@ -250,10 +250,10 @@ func test_dead_player_releasing_pending_gesture_never_casts() -> void:
 
 func test_dead_player_charge_release_never_casts() -> void:
 	_down(0, Vector2(300, 900), 0.0)
-	caster.tick(0.35, 0.35)
+	caster.tick(0.9, 0.9)  # 0.45초 시작 + 첫 마디 (12-08)
 	assert_bool(caster.is_gesture_charging()).is_true()
 	player.health.damage(player.health.max)
-	_up(0, Vector2(300, 900), 0.5)
+	_up(0, Vector2(300, 900), 0.95)
 	assert_array(casts).is_empty()
 	assert_bool(caster.input.is_down()).is_false()
 

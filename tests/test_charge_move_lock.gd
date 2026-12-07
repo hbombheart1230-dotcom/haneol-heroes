@@ -66,7 +66,7 @@ func _step(t: float) -> void:
 func _charge(at: Vector2) -> float:
 	_touch(0, at, 0.0, true)
 	var t := 0.0
-	for i in 24:
+	for i in 50:  # 0.45초 시작 + 첫 마디 (12-08: 첫 마디 전에 떼면 안 나감)
 		t += DT
 		_step(t)
 	assert_bool(caster.is_charging()).is_true()
