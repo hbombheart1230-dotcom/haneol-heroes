@@ -156,3 +156,5 @@ extends Resource
 ## 던지는 동작을 보여 주는 시간(초). 동작 길이(프레임 수 ÷ fps)에 맞춘다.
 @export var ranged_anim_time: float = 0.35
 @export var release_offset: Vector2 = Vector2.ZERO
+## 내려치기 직전 끌어당기기 (MeleePullData, 없으면 끔 — 광개토 3타).
+@export var melee_pull: MeleePullData
