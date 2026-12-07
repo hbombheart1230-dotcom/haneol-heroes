@@ -41,7 +41,7 @@ func before_test() -> void:
 func after_test() -> void:
 	GameTime.reset()
 	for c in get_children():
-		if c is FanWaveFx or c is DamageZone:
+		if c is FanWaveFx or c is InkDragonFx or c is DamageZone:
 			remove_child(c)
 			c.free()
 
@@ -104,6 +104,15 @@ func test_yi_fan_draws_wave_and_lunges_toward_target() -> void:
 	var s := YI.kit.tap as HaeryongSkill
 	_enemy(Vector2(0, 120))
 	s.cast(ctx, 0.0)
+	if s.dragon:  # 먹 용 (12-08): 부채 파도 마루 대신 용 하나
+		var dr: Array = get_children().filter(func(c: Node) -> bool: return c is InkDragonFx)
+		assert_int(dr.size()).is_equal(1)
+		assert_int(get_children().filter(func(c: Node) -> bool: return c is FanWaveFx).size()).is_equal(0)
+		assert_vector((dr[0] as InkDragonFx).dir).is_equal_approx(Vector2.DOWN, Vector2(0.01, 0.01))
+		(dr[0] as InkDragonFx)._process((dr[0] as InkDragonFx).life() + 0.01)
+		assert_bool((dr[0] as InkDragonFx).is_queued_for_deletion()).is_true()
+		assert_vector(view._lunge).is_equal_approx(Vector2.DOWN * s.body_motion.lunge_px, Vector2(0.01, 0.01))
+		return
 	var fx: Array = get_children().filter(func(c: Node) -> bool: return c is FanWaveFx)
 	assert_int(fx.size()).is_equal(1)
 	assert_vector((fx[0] as FanWaveFx).dir).is_equal_approx(Vector2.DOWN, Vector2(0.01, 0.01))
