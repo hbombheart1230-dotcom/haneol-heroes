@@ -4,6 +4,7 @@ extends RefCounted
 ## 항목: {"shape": "drum"|"stick", "bone", "pos": [x,y,z], "rot": [x,y,z 도], ...}. 길이 단위는 메시 뼈대 단위(Meshy 뼈대는 cm).
 ##  drum : radius, depth, color, head_color, rope_color — 몸통(나무 결)·가죽 면·밧줄 테두리 둘.
 ##  stick: radius, length, color — 북채 (뼈에서 위(+Y)로 뻗음).
+##  glb  : path(res://…glb), scale — 내려받은 소품 모델을 그대로 얹음 (요동 뿔나팔, 2026-12-08).
 ## 모델 메시는 건드리지 않고 BoneAttachment3D에 원통을 얹는다.
 
 
@@ -23,8 +24,11 @@ static func apply(model: Node, cfg) -> void:
 		root.position = Vector3(p[0], p[1], p[2])
 		root.rotation_degrees = Vector3(r[0], r[1], r[2])
 		att.add_child(root)
-		if String(item.get("shape", "drum")) == "stick":
+		var shape := String(item.get("shape", "drum"))
+		if shape == "stick":
 			_stick(root, item)
+		elif shape == "glb":
+			_glb(root, item)
 		else:
 			_drum(root, item)
 
@@ -42,6 +46,16 @@ static func _drum(root: Node3D, c: Dictionary) -> void:
 static func _stick(root: Node3D, c: Dictionary) -> void:
 	var len := float(c.get("length", 45.0))
 	_cyl(root, float(c.get("radius", 1.4)), len, Vector3(0, len * 0.5, 0), _mat(Color(c.get("color", "#a9814f"))))
+
+
+static func _glb(root: Node3D, c: Dictionary) -> void:
+	var scene := load(String(c["path"])) as PackedScene
+	if scene == null:
+		push_warning("BoneProp: 소품 모델을 못 읽음 %s" % c["path"])
+		return
+	var n := scene.instantiate() as Node3D
+	n.scale = Vector3.ONE * float(c.get("scale", 1.0))
+	root.add_child(n)
 
 
 static func _cyl(parent: Node3D, rad: float, h: float, at: Vector3, mat: Material) -> void:
