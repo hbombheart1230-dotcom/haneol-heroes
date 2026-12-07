@@ -1,0 +1,90 @@
+class_name ShotTrailLayer
+extends Node2D
+## 적 탄 보이기 층 (ShotTrailData, 사용자 12-08 "대포알도 안 보인다"): 전장(EnemySpawner) 하나에 하나.
+## 날아가는 적 탄(EnemyArrow)마다 바닥 그림자·먹 자취·종이빛 테두리를, 포탄 공격(EnemyAttackData.lob) 예고 끝에는
+## 포물선 포탄(CannonLob)을 붓 그림 셋(ShotInk)으로 모아 그린다 (탄 수와 상관없이 그리기 호출 많아야 셋). z는 탄 바로 밑.
+
+const META := &"shot_trail_layer"
+
+var _b := ShotInk.new()
+var _was := false
+## 이번 프레임 그린 탄·포탄 수 (재기·시험용).
+var shots: int = 0
+var lobs: int = 0
+
+
+## 전장에 층을 붙인다 (없으면, 붙는 프레임 다음부터 그림). host = 탄의 부모 (전장).
+static func ensure(host: Node) -> void:
+	if host == null or not (host is EnemySpawner) or not ShotTrailData.default().enabled:
+		return
+	var l: Variant = host.get_meta(META) if host.has_meta(META) else null
+	if l != null and is_instance_valid(l):
+		return
+	var layer := ShotTrailLayer.new()
+	layer.name = "ShotTrailLayer"
+	host.set_meta(META, layer)
+	host.add_child.call_deferred(layer)
+
+
+## 적 탄 그림 z (EnemyArrow._ready): 켜져 있으면 기술 효과 위로.
+static func shot_z() -> int:
+	var d := ShotTrailData.default()
+	return d.shot_z if d.enabled else 0
+
+
+func _ready() -> void:
+	z_as_relative = false
+	z_index = ShotTrailData.default().shot_z - 1
+
+
+func _process(_delta: float) -> void:
+	var on := _any()
+	if on or _was:
+		queue_redraw()  # 탄이 있는 동안 매 프레임, 다 사라진 프레임에 한 번 더 (지우기)
+	_was = on
+
+
+static func _lob_of(c: Node) -> ShotLobData:
+	if not (c is Enemy):
+		return null
+	var a := (c as Enemy).attack
+	if a == null or a.state != EnemyAttack.State.WINDUP or a.data == null or a.data.lob == null:
+		return null
+	return a.data.lob if CannonLob.progress(a.windup_left(), a.data.lob) >= 0.0 else null
+
+
+func _any() -> bool:
+	for c in get_parent().get_children():
+		if (c is EnemyArrow and not c.is_queued_for_deletion()) or _lob_of(c) != null:
+			return true
+	return false
+
+
+func _draw() -> void:
+	var d := ShotTrailData.default()
+	shots = 0
+	lobs = 0
+	for c in get_parent().get_children():
+		if c is EnemyArrow and not c.is_queued_for_deletion():
+			_paint_shot(c as EnemyArrow, d)
+			shots += 1
+			continue
+		var lob := _lob_of(c)
+		if lob:
+			var e := c as Enemy
+			var from := to_local(e.global_position) - Vector2(0.0, lob.muzzle_up)
+			CannonLob.paint(_b, from, to_local(e.attack.target_point), CannonLob.progress(e.attack.windup_left(), lob), lob)
+			lobs += 1
+	_b.flush(self)
+
+
+## 탄 하나: 그림자(바닥) → 먹 자취(뒤로, 탄 쪽이 굵음) → 종이빛 테두리(몸 뒤). 탄 그림 자체는 EnemyArrow가 위에 그린다.
+func _paint_shot(a: EnemyArrow, d: ShotTrailData) -> void:
+	var p := to_local(a.global_position)
+	var dir := a.direction.normalized()
+	var k := maxf(a.visual_scale, 1.0)
+	var tail := minf(d.trail_len, a.traveled)  # 막 나온 탄은 지나온 만큼만
+	_b.wash(p + Vector2(0.0, d.shadow_drop), Vector2(d.shadow_len * 0.5, d.shadow_width * 0.5) * k, dir.angle(), d.shadow_color)
+	_b.wash(p - dir * d.halo_len * 0.35 * k, Vector2(d.halo_len * 0.65, d.halo_width * 0.5) * k, dir.angle(), d.halo_color)
+	if tail > 2.0:
+		_b.tail(p, p - dir * tail, d.trail_width * k, d.trail_color)

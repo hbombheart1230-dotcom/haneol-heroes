@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyAttackData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/combat/cannon_lob.tres" id="2_lob"]
 
 [resource]
 script = ExtResource("1_atk")
@@ -16,3 +17,4 @@ recovery = 0.4
 min_range = 320.0
 draw_name = "화포 한 방"
 draw_tags = PackedStringArray("heavy")
+lob = ExtResource("2_lob")

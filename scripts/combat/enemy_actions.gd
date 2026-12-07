@@ -38,6 +38,8 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
 static func on_windup(e: Enemy) -> void:
+	if e.attack.data.lob:  # 포탄 포물선은 전장 층이 그린다
+		ShotTrailLayer.ensure(e.get_parent())
 	if e.has_meta(MidAnswers.BEFORE):  # 바꿔 둔 공격이 예고까지 갔다 (끊기면 원래 공격으로, MidAnswers)
 		e.set_meta(MidAnswers.RAN, true)
 	if e.attack.data.land_behind and e.has_meta(MidCues.WALL_DIR) and MetaRef.valid(e.target) is Player:  # 영웅 뒤 벽 쪽에 내려앉음 (창 개구리)
