@@ -38,11 +38,11 @@ func state(hero: HeroData, i: int) -> State:
 		return State.CLEARED
 	if OpenAll.on():  # 시험판 '모두 열기'는 전체판 잠금보다 먼저 (기록은 그대로)
 		return State.OPEN
+	if not (i == 0 or has_cleared(hero, slots[i - 1].id)):
+		return State.LOCKED  # 앞 전장부터: 구매 안내는 열릴 차례가 된 칸에만 (사용자 원칙, 메인 12-07 (가))
 	if FullUnlock.slot_locked(hero.id, i):
 		return State.PAID
-	if i == 0 or has_cleared(hero, slots[i - 1].id):
-		return State.OPEN
-	return State.LOCKED
+	return State.OPEN
 
 
 ## 원정: 다른 영웅(owner)의 전장 칸 i를 지금 영웅(player)으로 볼 때. 만든 전장은 모두 갈 수 있다 (이김은 player 기록).
@@ -91,8 +91,19 @@ func expedition_missing(hero: HeroData) -> Array[StringName]:
 func expedition_reason(hero: HeroData) -> String:
 	if hero == null or expedition_open(hero):
 		return ""
+	if not expedition_needs_met(hero):  # 조건 글이 먼저 (메인 12-07 (가)): 1장을 깨기 전엔 무엇을 깨야 하는지
+		return _condition_reason(hero)
 	if FullUnlock.expedition_locked():
 		return FullUnlock.LOCK_LABEL
+	return _condition_reason(hero)
+
+
+## 원정 조건(자기 전장 expedition_needs개)을 채웠나 (구매 잠금·모두 열기는 보지 않음).
+func expedition_needs_met(hero: HeroData) -> bool:
+	return not expedition_needed(hero).is_empty() and expedition_missing(hero).is_empty()
+
+
+func _condition_reason(hero: HeroData) -> String:
 	var names := PackedStringArray()
 	for id in expedition_missing(hero):
 		names.append(Loc.t(_title(hero, id)))

@@ -22,7 +22,7 @@ func _ready() -> void:
 
 
 func open(why: String = "") -> void:
-	reason = why
+	reason = Loc.t(why)  # 화면 글 언어로 (Codex 18.3)
 	show()
 	if service:
 		if not service.changed.is_connected(queue_redraw):
@@ -110,6 +110,10 @@ func price_line() -> String:
 
 
 func status_line() -> String:
+	return Loc.t(_status_key())  # 화면 글 언어로 (Codex 18.3)
+
+
+func _status_key() -> String:
 	if FullUnlock.owned():
 		return "전체판이 열려 있습니다"
 	if service == null:

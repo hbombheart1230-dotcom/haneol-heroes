@@ -91,8 +91,11 @@ func test_slot_states_when_not_bought() -> void:
 	for h in ["gwanggaeto", "sejong", "shin_saimdang"]:
 		var hero := _hero(h)
 		assert_int(p.state(hero, 0)).is_equal(CampaignProgress.State.OPEN)
-		assert_int(p.state(hero, 1)).is_equal(CampaignProgress.State.PAID)
-		assert_int(p.state(hero, 2)).is_equal(CampaignProgress.State.PAID)
+		assert_int(p.state(hero, 1)).is_equal(CampaignProgress.State.LOCKED)  # 앞 전장부터 (메인 12-07 (가): 구매 안내는 열릴 차례에)
+		assert_int(p.state(hero, 2)).is_equal(CampaignProgress.State.LOCKED)
+		var won := _progress({h: PackedStringArray([String(hero.campaign.slots[0].id)])})
+		assert_int(won.state(hero, 1)).is_equal(CampaignProgress.State.PAID)  # 1장을 이기면 2장이 '전체판에서 열림'
+		assert_int(won.state(hero, 2)).is_equal(CampaignProgress.State.LOCKED)
 	var yi := _hero("yi_sun_sin")
 	assert_int(p.state(yi, 1)).is_equal(CampaignProgress.State.LOCKED)  # 순신 2칸은 무료지만 앞 칸을 이겨야
 	var q := _progress({"yi_sun_sin": PackedStringArray([String(yi.campaign.slots[0].id)])})
@@ -184,7 +187,7 @@ func test_tapping_a_paid_card_opens_the_purchase_panel_and_buying_unlocks() -> v
 	var all: Array[HeroData] = []
 	for h in HEROES:
 		all.append(_hero(h))
-	sel.open(sj, _progress(), all)
+	sel.open(sj, _progress({"sejong": PackedStringArray([String(sj.campaign.slots[0].id)])}), all)  # 1장을 이김
 	assert_int(sel.state_of(1)).is_equal(CampaignProgress.State.PAID)
 	assert_bool(sel.press(1)).is_false()  # 전장으로 못 들어감
 	assert_bool(sel.purchase_panel.visible).is_true()
@@ -193,7 +196,8 @@ func test_tapping_a_paid_card_opens_the_purchase_panel_and_buying_unlocks() -> v
 	sel.handle_touch(0, b, true)
 	sel.handle_touch(0, b, false)
 	assert_bool(GameSettings.full_unlocked).is_true()
-	assert_int(sel.state_of(1)).is_equal(CampaignProgress.State.LOCKED)  # 사고 나면 순서(앞 칸을 이겨야)만 남는다
+	assert_int(sel.state_of(1)).is_equal(CampaignProgress.State.OPEN)  # 사고 나면 바로 열림 (1장은 이김)
+	assert_int(sel.state_of(2)).is_equal(CampaignProgress.State.LOCKED)  # 3장은 순서(2장을 이겨야)만 남는다
 	# 닫기 단추
 	var c := sel.purchase_panel.button_rect(PurchasePanel.CLOSE).get_center()
 	sel.handle_touch(0, c, true)

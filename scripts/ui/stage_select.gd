@@ -206,7 +206,7 @@ func press(w: int) -> bool:
 			change_hero.emit()
 			return true
 		-2:
-			if FullUnlock.expedition_locked() and not OpenAll.on():  # 시험판 '모두 열기'가 먼저 (CampaignProgress와 같게)
+			if FullUnlock.expedition_locked() and not OpenAll.on() and progress.expedition_needs_met(hero):  # 조건을 채운 뒤에만 구매 안내 (메인 12-07 (가))
 				_ask_to_buy("원정은 전체판에서 열립니다")
 				return false
 			if not progress.expedition_open(hero) or others.is_empty():
@@ -262,7 +262,7 @@ func _ask_to_buy(why: String) -> void:
 
 
 func _say(text: String) -> void:
-	notice = text
+	notice = Loc.t(text)  # 화면 글 언어로 (그릴 때도 옮기지만 원문에서 옮겨 둔다, Codex 18.3)
 	_notice_left = 1.6
 
 
