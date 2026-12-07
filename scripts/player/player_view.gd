@@ -224,6 +224,8 @@ func current_anim() -> String:
 		return "death"
 	if player.is_dashing():
 		return DashDirection.anim(player, _sheet)  # 돌진 베기·뒤로 뛰기 (시트에 없으면 dash)
+	if player.knock.active():  # 날아감·쓰러짐: 맞은 자세 그대로 (HeroKnockFx가 눕힘)
+		return "hit"
 	if player.hurt_time_left() > 0.0 and player.hurt_elapsed() < Feedback.feel_data().reaction_data().hero_hit_anim_time 			and not (_oneshot_left > 0.0 and (_over_hurt or _guard_pose())):  # 맞는 중에 친 타·버티며 휘두르는 타는 보인다
 		return "hit"
 	if _oneshot_left > 0.0:

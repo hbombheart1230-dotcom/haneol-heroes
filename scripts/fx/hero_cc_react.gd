@@ -45,6 +45,11 @@ func _process(delta: float) -> void:
 	if _seen < 0:
 		_seen = g.taken  # 붙기 전에 걸린 것은 지나간 일
 		_seen_hurt = player.hurt_beat.count
+	if player.knock.active():  # 날아감·뜸 동안 몸은 HeroKnockFx가 맡는다 (움찔은 건너뜀)
+		_seen = g.taken
+		_seen_hurt = player.hurt_beat.count
+		_stop_lean()
+		return
 	if player.hurt_beat.count != _seen_hurt:
 		_seen_hurt = player.hurt_beat.count
 		_start_hurt(player.hurt_beat.dir)

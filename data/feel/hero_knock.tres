@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="HeroKnockData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_knock_data.gd" id="1_hk"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_stroke.png" id="2_stroke"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_pool.png" id="4_pool"]
+
+[resource]
+script = ExtResource("1_hk")
+fly_kinds = PackedInt32Array(3, 4, 6)
+launch_kinds = PackedInt32Array(0, 2)
+bosses_only = true
+stop = 0.1
+stop_scale = 0.05
+down_time = 0.75
+rise_invuln = 0.3
+tech_window = 0.22
+tech_early = 0.12
+fly_px = 250.0
+fly_time = 0.36
+fly_lift = 22.0
+wall_block = 0.4
+wall_stop = 0.06
+bounce_px = 34.0
+bounce_time = 0.16
+wall_shake = 0.45
+launch_px = 50.0
+launch_time = 0.6
+launch_height = 120.0
+land_shake = 0.35
+path_pad = 14.0
+path_damage_mult = 1.0
+path_knock = 180.0
+down_deg = 78.0
+rise_time = 0.14
+trail_tex = ExtResource("2_stroke")
+trail_gap = 26.0
+trail_width = 30.0
+trail_life = 0.45
+ink = Color(0.07, 0.06, 0.06, 0.8)
+splat_tex = ExtResource("3_splat")
+splat_size = 120.0
+dust_tex = ExtResource("4_pool")
+dust_size = 110.0
+mark_life = 0.6

@@ -50,7 +50,7 @@ static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.S
 static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_scale: float, cd: float) -> SkillRun:
 	var d := c.def_of(slot)
 	var player := c.player
-	if d == null or player == null or player.is_dead():
+	if d == null or player == null or player.is_dead() or player.knock.active():  # 날거나 쓰러진 동안은 기술 없음
 		return null
 	c._cd[slot] = cd if cd >= 0.0 else d.cooldown
 	ThrowHold.clear(player)  # 기술이 평타 던지기의 몸 돌림·느려짐을 끊는다 (Codex b270cda7)
