@@ -1,0 +1,139 @@
+{
+  "name": "probe_ws_accent",
+  "model": "res://assets/models/meshy/waegun_soldier/animated.glb",
+  "ortho_size": 2.2,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.0,
+    "line_px": 1.6,
+    "wash_amount": 0.25,
+    "grain": 0.0
+  },
+  "lossy_quality": 0.5,
+  "rigid": {
+    "bone": "RightHand",
+    "boxes": [
+      [
+        -0.475,
+        0.0,
+        0.15,
+        -0.471,
+        1.25,
+        0.225,
+        0.035
+      ],
+      [
+        -0.6,
+        1.25,
+        0.1,
+        -0.35,
+        1.95,
+        0.4
+      ]
+    ]
+  },
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true
+    },
+    {
+      "key": "run",
+      "src": "Walk_Fight_Forward",
+      "frames": 8,
+      "fps": 8.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb"
+    },
+    {
+      "key": "attack",
+      "src": "Thrust Slash",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra1.glb",
+      "strike": 2.1,
+      "times": [
+        1.45,
+        1.65,
+        1.8,
+        2.1,
+        2.3,
+        2.6
+      ],
+      "yaw": 180
+    },
+    {
+      "key": "hit",
+      "src": "Hit Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "times": [
+        0.15,
+        0.35,
+        0.6
+      ]
+    },
+    {
+      "key": "down",
+      "src": "Rightward_Spin",
+      "frames": 8,
+      "fps": 8.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra2.glb",
+      "start": 0.5,
+      "end": 7.1,
+      "times": [
+        0.5,
+        0.9,
+        1.4,
+        1.9,
+        5.3,
+        5.9,
+        6.5,
+        7.1
+      ]
+    },
+    {
+      "key": "fly",
+      "src": "BeHit_FlyUp",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.05,
+      "end": 0.45
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
+    }
+  ],
+  "accent": {
+    "boxes": [
+      [
+        -0.6,
+        1.25,
+        0.1,
+        -0.35,
+        1.95,
+        0.4
+      ]
+    ],
+    "color": "#3a5cff",
+    "mix": 0.9
+  }
+}

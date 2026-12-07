@@ -22,7 +22,13 @@ def lab(rgb):
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
+SEAL_LAB = None
+
+
 def measure(folder):
+    global SEAL_LAB
+    if SEAL_LAB is None:
+        SEAL_LAB = lab(np.array([[0.72 * 255, 0.13 * 255, 0.10 * 255]]))[0]
     info = json.load(open(os.path.join(folder, "info.json"), encoding="utf-8"))
     a = np.asarray(Image.open(os.path.join(folder, "A.png")).convert("RGB")).astype(np.float64)
     la = lab(a)
@@ -70,6 +76,9 @@ def measure(folder):
                      "L": float(np.mean(body[:, 0])), "L_floor": float(np.mean(lb[:, 0])),
                      "L_span": float(np.percentile(body[:, 0], 90) - np.percentile(body[:, 0], 10)),
                      "C": float(np.mean(chroma)), "C_floor": float(np.mean(np.sqrt(lb[:, 1] ** 2 + lb[:, 2] ** 2))), "sharp": sharp,
+                     # 예고 빨강(Ink.SEAL)과 몸 색 거리: 평균·가장 가까운 1할 (클수록 몸이 예고와 안 헷갈림)
+                     "dE_seal": float(np.mean(np.sqrt(((body - SEAL_LAB) ** 2).sum(-1)))),
+                     "dE_seal_p10": float(np.percentile(np.sqrt(((body - SEAL_LAB) ** 2).sum(-1)), 10)),
                      # 예고 빨강(인주 Ink.SEAL, Lab 색상각 약 40°)과 헷갈릴 몸 화소: 색상각 20~55°·채도 C* 25 넘음
                      "red_pct": float(np.mean((np.degrees(np.arctan2(body[:, 2], body[:, 1])) % 360 >= 20)
                                               & (np.degrees(np.arctan2(body[:, 2], body[:, 1])) % 360 <= 55) & (chroma > 25)) * 100),

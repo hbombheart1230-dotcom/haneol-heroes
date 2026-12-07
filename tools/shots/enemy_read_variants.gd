@@ -47,6 +47,11 @@ static func apply(variant: String, d: EnemyData) -> EnemyData:
 		var ps := "res://assets/sprites/probe_ws_heroink/probe_ws_heroink.tres"
 		if ResourceLoader.exists(ps):
 			c.sprite_sheet = load(ps)
+	# B 시험: 칼잡이 시트를 포인트 색(창끝 쪽빛) + 영웅 먹 값으로 구운 것 (tools/bake/jobs/probe_ws_accent)
+	if variant == "accent" and d.sprite_sheet and d.sprite_sheet.resource_path.contains("/waegun_soldier/"):
+		var pa := "res://assets/sprites/probe_ws_accent/probe_ws_accent.tres"
+		if ResourceLoader.exists(pa):
+			c.sprite_sheet = load(pa)
 	if variant == "heroink_role":
 		c.army_tint = ROLE_TINT[role_of(d)]
 		c.tint_mix = 0.32

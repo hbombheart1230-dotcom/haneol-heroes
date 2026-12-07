@@ -120,6 +120,8 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 		BoneProp.apply(model, job["prop"])
 	if job.has("recolor"):
 		_recolor(model, job["recolor"])
+	if job.has("accent"):  # 포인트 색 (적 흐림 연구 B, 시험)
+		print("accent verts: ", AccentPart.apply(model, job["accent"]))
 	_post = _make_post(job) if job.get("style", "") == "ink" else null
 	_skel = _find_skeleton(model)
 	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer
