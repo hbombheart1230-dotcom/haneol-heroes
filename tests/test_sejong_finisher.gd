@@ -10,14 +10,19 @@ const DT := 1.0 / 60.0
 
 var enemies: Array = []
 var t := 0.0
+var _af_keep: bool
 
 
+## 손 탭 넷째 길을 본다: 4타 자동(18.3 켬)은 끄고 (자동 마무리는 test_auto_finisher).
 func before_test() -> void:
 	enemies = []
 	t = 0.0
+	_af_keep = AutoFinishData.get_default().on
+	AutoFinishData.get_default().on = false
 
 
 func after_test() -> void:
+	AutoFinishData.get_default().on = _af_keep
 	for n in get_children():  # 고리·글자 탄은 auto_free가 아니다 (다음 시험에 남지 않게)
 		if n is OrbitGlyphs or n is Projectile:
 			n.free()

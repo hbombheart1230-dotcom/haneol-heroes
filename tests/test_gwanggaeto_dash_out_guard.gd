@@ -1,31 +1,22 @@
 extends GdUnitTestSuite
 ## 광개토 '가 버티기' (사용자 12-08): 내닫기를 다 쓴(남은 0) 채 휘두르면 그동안 받는 피해 ↓·끌기/밀치기 거리 ↓(무시는 안 함)·먹빛 테두리.
-## 새 장치 없이 SwingGuardData(11-25 늘 켬 → 12-03 끔)에 only_dash_out 조건을 붙여 다시 씀. 시험판 비교 스위치, 18.2 기본 끔 (짝 시뮬 전, 메인 12-07).
-## 끔 = guard/gwanggaeto.tres (×1.0, 그림 안 끊김만) = 18.1 게임 그대로. 숫자는 데이터에서 읽는다 (기준 4절).
+## 새 장치 없이 SwingGuardData(11-25 늘 켬 → 12-03 끔)에 only_dash_out 조건을 붙여 다시 씀. 18.3: 사용자 12-07 '켜, 수치는 추천대로'
+## → ×0.85(guard/gwanggaeto_brace_085.tres)를 영웅 파일에 굳히고 시험 스위치는 뺌. 숫자는 데이터에서 읽는다 (기준 4절).
 
 const GW_PATH := "res://data/heroes/gwanggaeto.tres"
-const ID := &"gwanggaeto_dash_out_guard"
 const DT := 1.0 / 60.0
 
 var _keep: SwingGuardData
-var _gw: HeroData  # 잡아 둬야 캐시에 남는다 (안 잡으면 다음 load가 파일 값 = 끔으로 다시 읽음)
+var _gw: HeroData  # 잡아 둬야 캐시에 남는다 (test_off_is_old_game이 바꾼 값을 after_test에서 되돌리게)
 
 
 func before_test() -> void:
 	_gw = load(GW_PATH) as HeroData
 	_keep = _gw.swing_guard
-	_gw.swing_guard = (_item()["values"] as Array)[1]  # 아래 시험은 켬(×0.85)을 본다
 
 
 func after_test() -> void:
-	(load(GW_PATH) as HeroData).swing_guard = _keep
-
-
-func _item() -> Dictionary:
-	for it in TestToggles.items():
-		if it["id"] == ID:
-			return it
-	return {}
+	_gw.swing_guard = _keep
 
 
 func _player() -> Array:
@@ -57,23 +48,14 @@ func _travel(p: Player, seconds: float) -> Vector2:
 	return pos
 
 
-## 스위치: 끔(×1.0·조건 없음) / 켬 둘, 기본 = 끔 = 영웅 파일 값. 켬은 모두 '내닫기 다 썼을 때만'·밀림 줄임·테두리.
-func test_switch_default_off() -> void:
-	var it := _item()
-	assert_bool(it.is_empty()).is_false()
-	var vals := it["values"] as Array
-	var off := vals[0] as SwingGuardData
-	assert_float(off.damage_taken_mult).is_equal(1.0)
-	assert_bool(off.only_dash_out).is_false()
-	assert_float(off.cc_taken_mult).is_equal(1.0)
-	assert_float(off.rim_color.a).is_equal(0.0)
-	assert_int(int(it["default"])).is_equal(0)
-	assert_object(_keep).is_same(vals[int(it["default"])])
-	for g: SwingGuardData in vals.slice(1):
-		assert_bool(g.only_dash_out).is_true()
-		assert_float(g.damage_taken_mult).is_less(1.0)
-		assert_float(g.cc_taken_mult).is_between(0.01, 0.99)  # 줄이되 무시는 안 함
-		assert_float(g.rim_color.a).is_greater(0.0)
+## 18.3 굳힘: 영웅 파일 = 켬 ×0.85 — '내닫기 다 썼을 때만'·밀림 줄임(무시는 안 함)·테두리.
+func test_baked_on() -> void:
+	var g := _keep
+	assert_object(g).is_same(load("res://data/heroes/guard/gwanggaeto_brace_085.tres"))
+	assert_bool(g.only_dash_out).is_true()
+	assert_float(g.damage_taken_mult).is_equal_approx(0.85, 0.001)
+	assert_float(g.cc_taken_mult).is_between(0.01, 0.99)
+	assert_float(g.rim_color.a).is_greater(0.0)
 
 
 ## 버팀은 '휘두르는 중 + 내닫기 남은 0'일 때만. 내닫기가 하나라도 남으면 피해 그대로.
@@ -122,15 +104,17 @@ func test_shorter_push_while_braced() -> void:
 	(pa[1] as AutoAttack).busy_for(0.6)
 	var c := HeroCcFeelData.get_default()
 	var px := c.big_push_px
-	c.big_push_px = 120.0  # B1 켬으로 (18.2 기본 끔)
+	c.big_push_px = 120.0  # B1 값 고정 (18.3 기본도 120)
 	EnemyActions.control(e, d, p)
 	assert_float(_travel(p, c.big_push_time + 0.1).x).is_equal_approx(c.big_push_px * k, 1.0)
 	c.big_push_px = px
 
 
-## 끔(스위치 첫 값) = 18.1 그대로: 내닫기 다 써도 피해·밀림 그대로, 테두리 없음.
+## 끔(×1.0·조건 없음·테두리 없음, 18.1 값) = 장치가 아무것도 안 바꾼다: 내닫기 다 써도 피해·밀림 그대로.
 func test_off_is_old_game() -> void:
-	(load(GW_PATH) as HeroData).swing_guard = (_item()["values"] as Array)[0]
+	var off := SwingGuardData.new()
+	off.damage_taken_mult = 1.0
+	_gw.swing_guard = off
 	var pa := _player()
 	var p: Player = pa[0]
 	(pa[1] as AutoAttack).busy_for(0.6)

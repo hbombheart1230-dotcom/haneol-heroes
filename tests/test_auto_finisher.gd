@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 4타 자동 (사용자 12-08 안 '가'): 자동 평타도 1·2·3으로 세고, 자동 3타가 닿으면 탭 없이 마무리 (TapChain.tap 그대로).
 ## 적이 닿는 거리에 없으면 안 나감, 마무리 준비가 안 됐으면(쿨타임) 버림 — 평타로 새지 않음. 끄면 지금 게임.
-## 시험판 비교 스위치 auto_finisher (끔/켬, 기본 켬). 숫자는 데이터에서 읽는다 (기준 4절).
+## 18.3: 사용자 12-07 '켜' → auto_finish.tres on = 참으로 굳히고 시험 스위치는 뺌. 숫자는 데이터에서 읽는다 (기준 4절).
 
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const DT := 1.0 / 60.0
@@ -25,13 +25,6 @@ func after_test() -> void:
 		if n is Projectile or n is OrbitGlyphs or n is DamageZone:
 			remove_child(n)
 			n.free()
-
-
-func _item() -> Dictionary:
-	for it in TestToggles.items():
-		if it["id"] == &"auto_finisher":
-			return it
-	return {}
 
 
 func _setup(id: String, foe_at: Vector2) -> void:
@@ -83,13 +76,9 @@ func _near() -> Vector2:
 	return Vector2(caster.auto_attack().stats().melee_range * 0.5, 0)
 
 
-## 스위치: 끔/켬, 기본 끔 = 파일 값 (18.2는 시뮬 결과 전이라 끔, 메인 12-07).
-func test_switch_default_off() -> void:
-	var it := _item()
-	assert_bool(it.is_empty()).is_false()
-	assert_array(it["values"]).is_equal([false, true])
-	assert_int(int(it["default"])).is_equal(0)
-	assert_bool(AutoFinishData.get_default().on).is_false()
+## 18.3 굳힘: 자원 파일 = 켬.
+func test_baked_on() -> void:
+	assert_bool(_keep).is_true()
 
 
 ## 켬: 손 탭 없이 자동 평타만으로 네 영웅 모두 마무리가 나간다.
