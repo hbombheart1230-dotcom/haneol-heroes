@@ -142,7 +142,7 @@ func _grow_trail(delta: float) -> void:
 	var f := LeapFeelData.default()
 	for t: Array in _trail:
 		t[2] += delta
-	while not _trail.is_empty() and (_trail[0][2] >= f.trail_life or _trail.size() > f.trail_max):
+	while not _trail.is_empty() and (_trail[0][2] >= f.trail_life or _trail.size() >= maxi(f.trail_max, 1)):
 		_trail.pop_front()
 	var at := global_position
 	var last: Vector2 = _trail[-1][0] if not _trail.is_empty() else Vector2.INF

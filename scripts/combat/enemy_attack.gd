@@ -209,7 +209,7 @@ func windup_ratio() -> float:
 
 ## 겨눔(예고) 시작. 준비(READY)일 때만 (대형 FormationBrain은 거리·쿨다운·동시 상한을 보지 않고 모두 같은 순간 부른다).
 func begin_windup(self_pos: Vector2, player: Player) -> bool:
-	if state != State.READY or player == null or TellUnderUi.banner_holding():  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07)
+	if state != State.READY or player == null or TellUnderUi.banner_holding() or not EnemyLeap.can_start(data):  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07), 뛰기·땅굴은 동시 2개까지 (모든 시작 길)
 		return false
 	if is_shoot() and shot_gate.is_valid() and not bool(shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격도 여기를 지난다
 		return false
@@ -269,7 +269,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
 					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
 					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
-					and (data.bypass_cap or data.volley or active_windups + WindupReserve.slots() < max_concurrent) and EnemyLeap.can_start(data) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
+					and (data.bypass_cap or data.volley or active_windups + WindupReserve.slots() < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
 					and (_chained or not hush_hold.is_valid() or not bool(hush_hold.call())) 					and (_chained or not big_defer.is_valid() or not bool(big_defer.call())):
 				begin_windup(self_pos, player)
 		State.WINDUP:
