@@ -10,7 +10,6 @@ var ctx: SkillContext
 ## 영웅 자리 → 별들 (선 마디).
 var pts: PackedVector2Array
 var left: float = 0.0
-var _until_pulse: float = 0.0
 var _done := false
 var pulses := 0
 ## 이번 별자리의 펄스 수 = floor(hold / hold_pulse) (프레임과 무관, 12-08 고침: 60fps에서 0.9초가 2번이던 것).
@@ -23,7 +22,6 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 	ctx = p_ctx
 	pts = p_pts
 	left = maxf(hold, 0.0)
-	_until_pulse = skill.hold_pulse
 	total = floori(left / maxf(skill.hold_pulse, 0.05) + 0.001)
 	_done = left <= 0.0 or pts.size() < 2
 	if not _done:
@@ -50,7 +48,6 @@ func tick(delta: float) -> int:
 	var due := total if left <= 0.0 else mini(floori(_t / step + 0.001), total)
 	while pulses < due:
 		hits += _pulse()
-	_until_pulse = step * (pulses + 1) - _t
 	if left <= 0.0:
 		_done = true
 		_draw_lines(skill.hold_fade, 0.7)  # 여운: 옅어지며 사라짐

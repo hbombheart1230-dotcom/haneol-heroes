@@ -91,7 +91,7 @@ func test_pulses_hit_line_enemies_once_each() -> void:
 	var off: Enemy = (r[1] as Array)[1]
 	_run_out(run)
 	assert_object(run.hold).is_not_null()
-	assert_int(run.hold.pulses).is_between(floori(sk.hold_for(1.0) / sk.hold_pulse) - 1, floori(sk.hold_for(1.0) / sk.hold_pulse + 0.0001))
+	assert_int(run.hold.pulses).is_equal(run.hold.total)  # 프레임과 무관 (12-08)
 	var lost_with := on.health.max - on.health.current
 	var r2 := _rig(1.0, [Vector2(150, 0)] as Array[Vector2], false)
 	_run_out(r2[0])
