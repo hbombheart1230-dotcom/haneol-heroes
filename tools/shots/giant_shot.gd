@@ -51,7 +51,7 @@ func _run() -> void:
 	e.attack.hold_left = 0.0
 	e.attack.state = EnemyAttack.State.READY
 	e.attack.begin_windup(e.global_position, player)
-	for i in 24:
+	for i in 8:
 		await process_frame
 	await _shot(out + "/giant_hook.png")
 	quit()
