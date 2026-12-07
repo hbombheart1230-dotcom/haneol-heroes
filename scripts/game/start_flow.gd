@@ -4,7 +4,8 @@ extends RefCounted
 ## 입장(앱 켠 뒤 한 번) → 공통 이야기(입장 직후) → 영웅 고르기(필요할 때)
 ## → 그 영웅 이야기(고르기 화면에서 고른 직후) → 전장 고르기(StageSelect) → 판 시작 (Main.begin_run).
 ## 앱을 다시 켜면 입장 뒤 마지막 영웅(GameSettings.hero_id)의 전장 목록부터. 판이 끝나거나 "전장 나가기"면 전장 목록으로.
-## 이야기는 지금 매번 나온다 (GameSettings.story_once를 켜면 한 번 본 것은 건너뜀). 다시 시작(같은 영웅)은 건너뜀.
+## 여는 영상·공통 이야기는 설치 뒤 처음 한 번 (사용자 12-07, 설정 "이야기 다시 보기"로 다시). 영웅 이야기는 매번
+## (GameSettings.story_once를 켜면 한 번 본 것은 건너뜀). 다시 시작(같은 영웅)은 건너뜀.
 ## 화면이 떠 있는 동안 게임은 멈춘다 (Main.waiting_pick).
 
 var main: Node
