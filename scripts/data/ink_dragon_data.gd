@@ -24,11 +24,11 @@ extends Resource
 @export var rise: float = 0.18
 @export var rise_from: float = 0.3
 ## 몸이 구불거리는 폭(px)·물결 수. 끝을 지나면 앞(적 쪽)으로 꺾여 나가며 사라진다:
-## 반지름 coil_k배까지·부채 가운데 쪽으로 coil_turn(부채 각 비율, 음수 = 가운데로)만큼 돌며, 그동안 옅어진다.
+## 반지름 coil_k배까지·coil_turn(부채 각 비율)만큼 더 돌며, 그동안 옅어진다. 되돌아 꺾으면(음수) 몸이 접혀 겹치니 0 이상.
 @export var wobble_px: float = 14.0
 @export var wobble_waves: float = 1.5
 @export var coil_k: float = 1.4
-@export var coil_turn: float = -0.3
+@export var coil_turn: float = 0.0
 
 @export_group("박자 (게임 시간)")
 ## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다.

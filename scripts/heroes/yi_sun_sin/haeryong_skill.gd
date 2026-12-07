@@ -101,10 +101,11 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	var delays := PackedFloat32Array()
 	var half := deg_to_rad(fan.deg) * 0.5
 	for en in targets:
-		if dragon:  # 용 머리가 그 각도를 지나갈 때
+		var dist := en.global_position.distance_to(center)
+		if dragon and dist > fan.near_share * fan_reach():  # 몸 앞(near_share 안, 겨눈 적)은 누르는 순간 그대로, 그 너머는 용 머리가 그 각도를 지날 때
 			delays.append(InkDragonFx.pass_time(dragon, dir, half, dir.angle_to(en.global_position - center)))
 		else:
-			delays.append(wave_delay(en.global_position.distance_to(center)))
+			delays.append(wave_delay(dist))
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
 		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)

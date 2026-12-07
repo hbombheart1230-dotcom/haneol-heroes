@@ -1,7 +1,8 @@
 class_name InkDragonFx
 extends Node2D
 ## 해룡참 먹 용 그림 (InkDragonData): 부채 한쪽 끝 칼끝에서 솟아 부채 둘레를 활처럼 휘감고 지나가 안쪽으로 말려 사라진다.
-## 몸 = body_tex를 길 따라 휜 띠 (다각형 하나), 머리 = head_tex. 그리기 호출 2. 시간은 _process (멈춤·느린 시간 그대로).
+## 몸 = body_tex를 길 따라 휜 띠 (삼각형 띠 하나 — 접혀도 나눔 계산이 없어 빠지지 않음), 머리 = head_tex. 그리기 호출 2.
+## 시간은 _process (멈춤·느린 시간 그대로).
 
 const SEGS := 18
 
@@ -84,10 +85,10 @@ func _draw() -> void:
 	var tail := maxf(h - data.body_len, 0.0)
 	var col := Color(data.tint, _alpha())
 	if h > tail + 0.001:
-		var top := PackedVector2Array()
-		var bot := PackedVector2Array()
-		var uv_top := PackedVector2Array()
-		var uv_bot := PackedVector2Array()
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedColorArray()
+		var idx := PackedInt32Array()
 		for i in SEGS + 1:
 			var q := lerpf(tail, h, float(i) / SEGS)
 			var at := point(q)
@@ -95,13 +96,17 @@ func _draw() -> void:
 			var n := Vector2(-tan.y, tan.x) * side
 			var u := 1.0 - (h - q) / maxf(data.body_len, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
 			var w := data.body_width * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
-			top.append(at - n * w * 0.5)
-			bot.append(at + n * w * 0.5)
-			uv_top.append(Vector2(u, 0.0))
-			uv_bot.append(Vector2(u, 1.0))
-		bot.reverse()
-		uv_bot.reverse()
-		draw_polygon(top + bot, PackedColorArray([col]), uv_top + uv_bot, data.body_tex)
+			pts.append(at - n * w * 0.5)
+			pts.append(at + n * w * 0.5)
+			uvs.append(Vector2(u, 0.0))
+			uvs.append(Vector2(u, 1.0))
+			cols.append(col)
+			cols.append(col)
+			if i > 0:
+				var k := i * 2
+				idx.append_array([k - 2, k - 1, k, k - 1, k + 1, k])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, cols, uvs, PackedInt32Array(),
+			PackedFloat32Array(), data.body_tex.get_rid())
 	if data.head_tex:
 		var at := point(h)
 		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
