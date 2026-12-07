@@ -1005,8 +1005,8 @@ msgid "모두 열기 (영웅·전장·난이도)"
 msgstr "Open all (heroes, battlefields, difficulty)"
 
 #: data/monetization/full_unlock_rules.tres
-msgid "6,900원"
-msgstr "₩6,900"
+msgid "3,900원"
+msgstr "₩3,900"
 
 #: data/monetization/full_unlock_rules.tres
 msgid "4,900원"
@@ -1017,8 +1017,8 @@ msgid "전체판에서 열림"
 msgstr "Full version"
 
 #: scripts/store/fake_purchase_backend.gd
-msgid "4,900원 (가짜 구매)"
-msgstr "₩4,900 (fake purchase)"
+msgid "3,900원 (가짜 구매)"
+msgstr "₩3,900 (fake purchase)"
 
 #: scripts/store/play_purchase_backend.gd
 msgid "연결 실패 %d %s"

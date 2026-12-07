@@ -20,7 +20,7 @@ static func available() -> bool:
 
 
 func host_node() -> Node:
-	return _client as Node
+	return MetaRef.valid(_client) as Node
 
 
 func prepare(product_id: String) -> void:

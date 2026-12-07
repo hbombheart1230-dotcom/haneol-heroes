@@ -14,8 +14,8 @@ extends Resource
 ## 원정(다른 영웅의 전장)이 사지 않아도 열리는지.
 @export var expedition_free: bool = false
 ## 가격 글 (Play가 돌려주는 값이 없을 때만 쓰는 대체 글. 실제 값은 Play Console 상품에서 정한다).
-@export var price_fallback: String = "6,900원"
-@export var launch_price_fallback: String = "4,900원"
+@export var price_fallback: String = "4,900원"
+@export var launch_price_fallback: String = "3,900원"
 
 
 func is_slot_free(hero_id: StringName, slot_index: int) -> bool:

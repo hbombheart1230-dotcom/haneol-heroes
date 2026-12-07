@@ -5,7 +5,7 @@ extends PurchaseBackend
 
 
 func start(_product_id: String) -> void:
-	connected.emit("4,900원 (가짜 구매)")
+	connected.emit("3,900원 (가짜 구매)")
 	ownership.emit(GameSettings.full_unlocked)
 
 

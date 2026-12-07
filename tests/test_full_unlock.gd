@@ -201,7 +201,11 @@ func test_locked_expedition_and_difficulty_buttons_also_ask_to_buy() -> void:
 	add_child(sel)
 	var yi := _hero("yi_sun_sin")
 	var all: Array[HeroData] = [yi, _hero("sejong")]
-	sel.open(yi, _progress({"yi_sun_sin": PackedStringArray([String(yi.campaign.slots[0].id)])}), all)
+	var won := PackedStringArray()
+	for sid in yi.campaign.ids():  # 18.2 규칙: 어려움은 그 영웅의 만든 칸을 보통으로 모두 이기면 열림 (사면 바로 열리게)
+		won.append(String(sid))
+		DifficultyUnlock.mark(yi.id, 0, sid)
+	sel.open(yi, _progress({"yi_sun_sin": won}), all)
 	assert_bool(sel.press(-2)).is_false()
 	assert_bool(sel.purchase_panel.visible).is_true()
 	sel.purchase_panel.close()
@@ -211,7 +215,7 @@ func test_locked_expedition_and_difficulty_buttons_also_ask_to_buy() -> void:
 
 func test_panel_price_line_uses_play_price_else_the_fallback() -> void:
 	var panel: PurchasePanel = auto_free(PurchasePanel.new())
-	assert_str(panel.price_line()).contains("4,900원")  # Play 응답이 없으면 출시 기념 대체 글
+	assert_str(panel.price_line()).contains("3,900원")  # Play 응답이 없으면 출시 기념 대체 글
 	var svc: PurchaseService = auto_free(PurchaseService.new())
 	svc.price_text = "₩4,900"
 	panel.service = svc
