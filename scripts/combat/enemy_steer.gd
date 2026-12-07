@@ -10,6 +10,9 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	var dash := BossChaseDash.velocity_of(e)  # 따라붙는 내닫기 중 (우두머리·중간 우두머리)
 	if dash != Vector2.INF:
 		return dash
+	var leap := BossLeap.velocity_of(e)  # 빠져나오기·거리 맞추기·회피 (BossLeap)
+	if leap != Vector2.INF:
+		return leap
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
 	var to_target := e.target.global_position - e.global_position
