@@ -35,6 +35,13 @@ static func on_contact(ctx: SkillContext, en: Enemy) -> bool:
 	return true
 
 
+## 누르는 순간 (TapChain이 마무리 시전 직전에): 짧은 멈칫 (finisher_cast_stop > 0일 때만).
+static func on_cast(p: Player, b: BladeBiteData) -> void:
+	if b == null or b.finisher_cast_stop <= 0.0 or p == null or not p.is_inside_tree():
+		return
+	GameTime.stop(p.get_tree(), b.finisher_cast_stop, b.finisher_cast_stop_scale, 0.0, true)
+
+
 ## 이 영웅의 넷째 탭 마무리 박힘 (없거나 꺼졌거나 마무리 칸을 안 쓰면 null = 예전 기술 멈춤). TapChain이 부른다.
 static func for_hero(h: HeroData) -> BladeBiteData:
 	var b := h.blade_bite if h else null

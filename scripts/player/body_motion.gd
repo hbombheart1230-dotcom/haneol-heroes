@@ -91,12 +91,33 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2]) -> void:
 		var d := dirs[k].normalized()
 		_at(p, m.blink_step * k, func() -> void:
 			if is_instance_valid(view):
+				_blink_beat(view, m, k)
 				move(view, d * m.blink_px, m)
 				look(view, d, m.blink_step + 0.1)
 				_play(view, m, k, m.blink_step, def.hero_over_fx))
 	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:
 		if is_instance_valid(view):
+			if m.blink_ghost and ghost_fx(view):
+				ghost_fx(view).leave_at(p.global_position + offset(view), String(m.anims[(dirs.size() - 1) % m.anims.size()]) if not m.anims.is_empty() else "")
 			move(view, Vector2.ZERO, m))
+
+
+## 벰 하나가 시작될 때: 떠나는 자리에 잔상(blink_ghost), 아주 짧은 멈칫(blink_hold). 첫 벰은 제자리라 잔상 없음.
+static func _blink_beat(view: PlayerView, m: BodyMotionData, k: int) -> void:
+	var p := view.player
+	if m.blink_ghost and k > 0:
+		var fx := ghost_fx(view)
+		if fx:
+			fx.leave_at(p.global_position + offset(view), String(m.anims[(k - 1) % m.anims.size()]) if not m.anims.is_empty() else "")
+	if m.blink_hold > 0.0 and p.is_inside_tree():
+		GameTime.stop(p.get_tree(), m.blink_hold, m.blink_hold_scale, 0.0, true)
+
+
+static func ghost_fx(view: PlayerView) -> DashLookFx:
+	for ch in view.get_children():
+		if ch is DashLookFx:
+			return ch
+	return null
 
 
 ## 몸 그림을 플레이어 자리 + off로 (지난 우리 몫을 빼고 새 몫을 더함). 옮길 때 지나간 길에 붓 자국.

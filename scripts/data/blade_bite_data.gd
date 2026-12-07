@@ -14,6 +14,10 @@ extends Resource
 @export var finisher_min_gap: float = 0.2
 ## 흔들림: 누르는 순간(시전)은 작게, 닿을 때 크게 (3타 0.30보다 크게).
 @export var finisher_cast_trauma: float = 0.12
+## 누르는 순간 짧은 멈칫 (실제 초, 0 = 없음, 사용자 18.2 '칼질이랑 차별점이 없어'): 몸이 모아 든 자세로 잠깐 서 있다가 나간다.
+## 게임 시간을 멈추므로 판정·무적 길이는 그대로 (닿음 멈춤과 따로, 최소 간격에 안 셈).
+@export var finisher_cast_stop: float = 0.0
+@export var finisher_cast_stop_scale: float = 0.1
 @export var finisher_contact_trauma: float = 0.4
 ## 닿을 때 무거운 소리 (SoundBank 종류, 비우면 없음)와 진동(ms·세기; 3타 30ms·0.7보다 세게).
 @export var finisher_contact_sfx: StringName = &"w_heavy"

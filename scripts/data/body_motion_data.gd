@@ -30,6 +30,11 @@ enum Kind {
 @export var streak_tex: Texture2D
 @export var streak_width: float = 34.0
 @export var streak_time: float = 0.18
+## 벰마다 아주 짧은 멈칫 (실제 초, 게임 시간 GameTime.stop — 판정·무적은 게임 시간이라 그대로). 0 = 없음 (사용자 18.2 '순식간').
+@export var blink_hold: float = 0.0
+@export var blink_hold_scale: float = 0.05
+## 몸이 떠나는 자리마다 잔상 하나 (DashLookFx.leave_at, 내닫기 잔상과 같은 색·수명). 끄면 붓 자국만.
+@export var blink_ghost: bool = false
 @export_group("내딛어 베기 (LUNGE)")
 @export var lunge_px: float = 46.0
 @export var lunge_out: float = 0.07
