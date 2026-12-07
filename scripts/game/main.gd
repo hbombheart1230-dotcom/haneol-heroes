@@ -82,6 +82,7 @@ func _ready() -> void:
 	FinisherBite.reset()
 	ArrowDeflect.reset()  # 일제 사격 되날림 수·'튕겨내기' 처음 한 번 글을 판마다 (검토: 앱을 켤 때 한 번만 뜨던 것)
 	EnemyAttack.active_windups = 0
+	add_child(FightClock.new())  # 싸움 시계: 멈춤·백그라운드 동안 안 흐름 (EnemyAttack.now_sec, 18.4 Codex high)
 	for c in get_children():
 		if not (c is CanvasLayer):
 			c.process_mode = Node.PROCESS_MODE_PAUSABLE
