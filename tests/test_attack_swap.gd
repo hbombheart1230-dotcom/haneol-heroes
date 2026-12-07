@@ -47,8 +47,8 @@ func test_restore_avoids_repeat_by_picking() -> void:
 	var pull := _atk(EnemyAttackData.Kind.PULL)
 	var a := EnemyAttack.new(slam)
 	a.set_patterns([slam, pull])
-	a.last_kind = int(EnemyAttackData.Kind.SLAM)  # 답 공격이 내려치기였다
-	AttackSwap.restore(a, slam)  # 되돌릴 원래 공격도 내려치기 → 고르기로 다른 종류
+	a.last_kind = int(EnemyAttackData.Kind.SLAM)  # 안전 그물: 되돌릴 공격이 바로 전과 같은 종류인 경우 (게임에선 고르기가 미리 피함)
+	AttackSwap.restore(a, slam)  # → 고르기로 다른 종류
 	assert_int(int(a.data.kind)).is_not_equal(int(EnemyAttackData.Kind.SLAM))
 	a.last_kind = int(EnemyAttackData.Kind.PULL)
 	AttackSwap.restore(a, slam)
@@ -59,7 +59,9 @@ func test_restore_avoids_repeat_by_picking() -> void:
 func test_no_attack_write_outside_the_gate() -> void:
 	var re := RegEx.create_from_string(WRITE)
 	var bad: Array[String] = []
-	for path in _gd_files("res://scripts"):
+	var files := _gd_files("res://scripts")
+	assert_bool(files.has("res://scripts/combat/mid_answers.gd")).override_failure_message("훑을 파일을 못 찾음").is_true()
+	for path in files:
 		if ALLOWED.has(path):
 			continue
 		var lines := FileAccess.get_file_as_string(path).split("\n")
@@ -80,3 +82,28 @@ func _gd_files(dir: String) -> Array[String]:
 	for sub in DirAccess.get_directories_at(dir):
 		out.append_array(_gd_files(dir.path_join(sub)))
 	return out
+
+
+## 고르기 밖 차례 돌기도 같은 규칙: 우두머리 고르기(boss_feel.pick_by_range)를 안 쓰는 적은 공격 목록을 차례대로 도니,
+## 목록에서 이웃한(끝→처음 포함) 두 공격이 같은 종류면 안 된다 (검토 12-08: EnemyAttack 안 차례 돌기가 문 밖 길).
+func test_sequential_lists_never_repeat_a_kind() -> void:
+	var bad: Array[String] = []
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		if not f.ends_with(".tres"):
+			continue
+		var d := load("res://data/enemies/" + f) as EnemyData
+		if d == null or (d.boss_feel != null and d.boss_feel.pick_by_range):
+			continue
+		var lists: Array = [d.patterns]
+		for ph in d.phases:
+			if ph:
+				lists.append(ph.patterns)
+		for l: Array in lists:
+			if l.size() < 2:
+				continue
+			for i in l.size():
+				var x: EnemyAttackData = l[i]
+				var y: EnemyAttackData = l[(i + 1) % l.size()]
+				if x and y and x.kind == y.kind:
+					bad.append("%s %d" % [f, i])
+	assert_array(bad).override_failure_message("차례대로 도는데 같은 종류가 이웃: %s" % str(bad)).is_empty()

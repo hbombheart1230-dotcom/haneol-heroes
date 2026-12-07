@@ -20,7 +20,8 @@ static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	return true
 
 
-## 바꿔 끼웠던 공격을 원래 d로 되돌린다. d가 바로 전 공격과 같은 종류면 고르기로 다른 것을 (되돌리기는 막을 수 없다 — 막으면 답 공격이 또 나감).
+## 바꿔 끼웠던(못 나간) 답 공격을 원래 d로 되돌린다. d는 보통 고르기가 이미 바로 전 종류를 피해 고른 것이라 그대로 되지만,
+## 혹시 같은 종류면 고르기로 다른 것을 (되돌리기는 거절할 수 없다 — 거절하면 답 공격이 남아 나감). 안전 그물.
 static func restore(a: EnemyAttack, d: EnemyAttackData) -> void:
 	if a == null or d == null:
 		return

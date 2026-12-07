@@ -35,7 +35,7 @@ static func tick(e: Enemy, delta: float) -> void:
 		var ln := HeroLine.last(p)
 		if not ln.is_empty() and float(ln[2]) > float(e.get_meta(SEEN, -1.0)):
 			var w := want_line(float(ln[2]), now, beh, float(e.get_meta(NEXT_LINE, 0.0)), ready(e.attack))
-			if w != 0:  # 0 = 아직 (쉬는 중이라 기다림)
+			if w < 0 or (w > 0 and not AttackSwap.blocked(e.attack, beh.line_answer)):  # 0 = 아직 (쉬는 중), 같은 종류로 막히면 계기를 남겨 다시 봄
 				e.set_meta(SEEN, float(ln[2]))
 			if w > 0 and swap(e, beh.line_answer, now):
 				e.set_meta(LINE, [ln[0], ln[1]])
@@ -91,6 +91,8 @@ static func _cue(e: Enemy, d: EnemyAttackData, cue_at: float, now: float, fresh:
 		return
 	if now < float(e.get_meta(next_k, 0.0)):
 		return  # 쉬는 간격 안: 이 계기는 남겨 두고 기다린다 (오래 머문 영웅에게 다시 쏘게 — 독립 검토)
+	if AttackSwap.blocked(e.attack, d):
+		return  # 바로 전과 같은 종류: 쉬는 시간도 당기지 않고 계기는 남겨 둠 (막힌 채 당기면 원래 공격만 빨라짐 — 검토 12-08)
 	if e.attack.state == EnemyAttack.State.READY and not e.attack.is_chaining() and e.attack.hold_left <= READY_LEAD:
 		e.attack.hurry(READY_LEAD)  # 멈춤(등장·큰 한 방 비켜 주기) 중엔 당기지 않는다
 	if ready(e.attack) and swap(e, d, now):
