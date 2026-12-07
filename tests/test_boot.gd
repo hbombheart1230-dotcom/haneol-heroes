@@ -8,9 +8,13 @@ const LIGHT := "res://scenes/enemy.tscn"
 
 var _opening_seen := false
 var _title_seen := false
+var _path := ""
 
 
 func before_test() -> void:
+	_path = GameSettings.settings_path
+	GameSettings.settings_path = GameSettings.test_path()  # 새로 깐 앱 (영상 봄 기록이 저장되므로 빈 저장에서, 사용자 12-07)
+	DirAccess.remove_absolute(GameSettings.settings_path)
 	_opening_seen = GameSettings.opening_seen
 	_title_seen = GameSettings.title_seen
 	GameSettings.opening_seen = false
@@ -19,6 +23,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	DirAccess.remove_absolute(GameSettings.settings_path)
+	GameSettings.settings_path = _path
 	GameSettings.opening_seen = _opening_seen
 	GameSettings.title_seen = _title_seen
 	MusicState.clear()

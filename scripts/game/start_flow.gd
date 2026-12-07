@@ -107,6 +107,7 @@ func _hold() -> void:
 
 func _on_opening_finished() -> void:
 	GameSettings.opening_seen = true
+	GameSettings.save_settings()  # 설치 뒤 처음 한 번 (사용자 12-07)
 	next()
 
 
@@ -117,7 +118,10 @@ func _on_title_entered() -> void:
 	if last and HeroUnlock.is_open(last, main.heroes):  # 앱을 다시 켰으면 마지막 영웅의 전장 목록부터 (영웅 고르기 건너뜀)
 		GameSettings.hero_picked = true
 	GameSettings.want_stage_list = true
-	prologue_pending = GameSettings.story_enabled and GameSettings.should_show_story(GameSettings.intro_seen)
+	# 공통 이야기는 처음 한 번 (사용자 12-07, prologue_once), 설정 "이야기 다시 보기" 뒤면 이야기를 꺼 뒀어도 한 번
+	prologue_pending = GameSettings.story_replay or (GameSettings.story_enabled \
+		and not (GameSettings.prologue_once and GameSettings.intro_seen))
+	GameSettings.story_replay = false
 	next()
 
 
@@ -184,6 +188,12 @@ func exit(mode: StringName) -> void:
 	prepare_exit()
 	if mode == &"quit":
 		main.get_tree().quit()
+		return
+	if mode == &"replay":  # 설정 "이야기 다시 보기": 여는 영상 → 입장 → 공통 이야기 → 전장 목록
+		GameSettings.replay_story()
+		GameSettings.want_stage_list = true
+		GameSettings.save_settings()
+		main.restart()
 		return
 	GameSettings.back_to_stage_list()
 	main.restart()  # 판을 버리고 장면을 새로 (그 영웅의 전장 목록부터)

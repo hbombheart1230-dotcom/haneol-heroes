@@ -23,7 +23,10 @@ const HAPTIC_PREVIEW := &"kill"
 const SLIDERS: Array[StringName] = [&"sfx", &"music"]
 ## 나가기 방식별 [단추 글, 확인 물음 두 줄].
 const EXIT_TEXT := {&"title": ["전장 나가기", "이 전장을 그만두고", "전장 목록으로 돌아갈까요?"],
-	&"quit": ["끝내기", "끝낼까요?", ""]}
+	&"quit": ["끝내기", "끝낼까요?", ""],
+	&"replay": ["다시 보기", "여는 영상과 한얼 이야기를", "다시 볼까요?"]}
+## 판 중 "이야기 다시 보기"는 그 판을 그만둔다 (첫 화면부터 다시).
+const REPLAY_IN_RUN := ["다시 보기", "이 전장을 그만두고", "이야기를 다시 볼까요?"]
 
 ## &"title"(전장 목록으로 — 이름은 옛 그대로) 또는 &"quit"(앱 끄기).
 var exit_mode: StringName = &"title"
@@ -33,6 +36,8 @@ var _drag_row: StringName = &""
 var _press_index := -1
 ## 나가기를 한 번 누르고 확인을 기다리는 중.
 var _confirming := false
+## 확인을 기다리는 것이 "이야기 다시 보기"인지 (사용자 12-07, 아니면 나가기 = exit_mode).
+var _replaying := false
 ## "만든 이들" (출처·저작권 고지): 맨 아래 단추로 연다. 열려 있는 동안 입력은 그쪽이 받는다.
 var credits: CreditsScreen
 ## 시험판 설정 (맞은 까닭·손맛 비교 스위치): 맨 아래 왼쪽 '시험' 단추로 연다 (디버그 빌드만).
@@ -60,6 +65,7 @@ func open() -> void:
 	_drag_row = &""
 	_press_index = -1
 	_confirming = false
+	_replaying = false
 	_share_text = FrameLogShare.LABEL
 	credits.close()
 	tests.close()
@@ -149,6 +155,12 @@ func test_rect() -> Rect2:
 	return Rect2(p.position.x + 12.0, p.end.y - 56.0, SIDE_W, 46.0)
 
 
+## "이야기" 줄의 작은 "다시 보기" (켬·끔 단추 왼쪽): 여는 영상 + 한얼 이야기를 다시 (확인 뒤 첫 화면부터).
+func replay_rect() -> Rect2:
+	var t := toggle_rect(ROWS.find(&"story"))
+	return Rect2(t.position.x - 162.0, t.position.y, 150.0, t.size.y)
+
+
 func exit_rect() -> Rect2:
 	var c := close_rect()
 	return Rect2(c.end.x + 20.0, c.position.y, c.size.x, c.size.y)
@@ -175,6 +187,8 @@ func is_confirming() -> bool:
 
 
 func _exit_text(i: int) -> String:
+	if _replaying:
+		return REPLAY_IN_RUN[i] if exit_mode == &"title" else EXIT_TEXT[&"replay"][i]  # 판 중이면 그 판을 그만둔다
 	return EXIT_TEXT.get(exit_mode, EXIT_TEXT[&"title"])[i]
 
 
@@ -251,7 +265,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 		if confirm_yes_rect().has_point(pos):
 			_confirming = false
 			close()
-			exit_confirmed.emit(exit_mode)
+			exit_confirmed.emit(&"replay" if _replaying else exit_mode)
 		elif confirm_no_rect().has_point(pos) or not confirm_rect().has_point(pos):
 			_confirming = false
 			queue_redraw()
@@ -267,7 +281,13 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> void:
 	if TestToggles.enabled() and test_rect().has_point(pos):
 		tests.open()
 		return
+	if replay_rect().has_point(pos):
+		_replaying = true
+		_confirming = true
+		queue_redraw()
+		return
 	if exit_rect().has_point(pos):
+		_replaying = false
 		_confirming = true
 		queue_redraw()
 		return
@@ -330,8 +350,9 @@ func _draw() -> void:
 			UiStyle.panel(self, t, UiStyle.LACQUER_RED if on else UiStyle.LACQUER, UiStyle.GOLD if on else UiStyle.GOLD_DIM)
 			UiStyle.text(self, UiStyle.BODY_FONT, t.position + Vector2(0, 44), word, 32,
 				UiStyle.GOLD if on else Color(UiStyle.PAPER, 0.6), t.size.x)
+	UiStyle.button(self, replay_rect(), "다시 보기", UiStyle.fit_px(UiStyle.BODY_FONT, "다시 보기", 26, replay_rect().size.x - 16.0))
 	UiStyle.button(self, close_rect(), "닫기", 40)
-	UiStyle.button(self, exit_rect(), _exit_text(0), 40)
+	UiStyle.button(self, exit_rect(), EXIT_TEXT.get(exit_mode, EXIT_TEXT[&"title"])[0], 40)  # 확인 중이어도 나가기 글 그대로
 	UiStyle.button(self, credits_rect(), "만든 이들", 26)  # 출처 표시·저작권 고지
 	if FrameLogShare.available():
 		UiStyle.button(self, share_rect(), _share_text, 20)
