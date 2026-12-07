@@ -33,9 +33,9 @@ func test_states_follow_the_timeline() -> void:
 	assert_int(p.state(yi, 1)).is_equal(CampaignProgress.State.OPEN)
 	assert_int(p.state(yi, 2)).is_equal(CampaignProgress.State.LOCKED)
 	assert_str(String(p.current(yi))).is_equal(String(ids[1]))
+	assert_bool(p.expedition_open(yi)).is_true()  # 사용자 2026-12-07: 자기 1장을 이기면 원정 (expedition_needs = 1)
+	p.cleared = {}
 	assert_bool(p.expedition_open(yi)).is_false()
-	p.cleared = {"yi_sun_sin": PackedStringArray([String(ids[0]), String(ids[1]), String(ids[2])])}
-	assert_bool(p.expedition_open(yi)).is_true()
 	assert_str(String(CampaignProgress.next_of(yi, ids[0]))).is_equal(String(ids[1]))
 	assert_str(String(CampaignProgress.next_of(yi, ids[2]))).is_equal("")
 

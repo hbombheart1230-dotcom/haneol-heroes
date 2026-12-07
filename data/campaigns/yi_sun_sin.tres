@@ -23,4 +23,5 @@ year_label = "1598년"
 
 [resource]
 script = ExtResource("2_campaign")
+expedition_needs = 1
 slots = Array[ExtResource("1_slot")]([SubResource("slot_0"), SubResource("slot_1"), SubResource("slot_2")])

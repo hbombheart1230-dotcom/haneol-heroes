@@ -131,6 +131,16 @@ func test_unlock_is_per_battlefield_and_per_hero() -> void:
 	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _sj, null)).is_true()
 
 
+## 원정(다른 영웅의 전장)도 칸마다: 순신이 세종 1장을 보통으로 이기면 그 칸만 어려움 (사용자 2026-12-07, 세종 자기 기록은 안 셈).
+func test_expedition_slots_follow_the_per_slot_rule() -> void:
+	var sj_ids := _sj.campaign.ids()
+	DifficultyUnlock.mark(_yi.id, 0, sj_ids[0])
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _sj, null, null, sj_ids[0])).is_true()
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _yi, _sj, null, null, sj_ids[1])).is_false()
+	assert_bool(DifficultyUnlock.is_open(_e("hard"), _sj, _sj, null, null, sj_ids[0])).is_false()  # 세종으로는 아직
+	assert_str(DifficultyUnlock.effective_id(&"hell", _yi, _sj, null, null, sj_ids[0])).is_equal("hard")
+
+
 func test_coming_slots_do_not_count() -> void:
 	var first: StringName = _yi.campaign.ids()[0]
 	var p := _progress([first])  # 1칸만 만든 상태

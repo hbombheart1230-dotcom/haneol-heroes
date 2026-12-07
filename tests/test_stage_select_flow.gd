@@ -41,18 +41,36 @@ func test_expedition_opens_on_own_stages_and_says_why_not() -> void:
 	p = CampaignProgress.new(_real(), {"yi_sun_sin": PackedStringArray(["hansan_1592"])})
 	assert_bool(p.expedition_open(yi)).is_true()  # 지금은 자기 전장 하나 (명량·노량은 곧 열림)
 	assert_str(p.expedition_reason(yi)).is_equal("")
-	# 셋이 다 만들어지면 셋을 다 이겨야
+	# 사용자 2026-12-07: 자기 1장을 이기면 원정 (데이터 expedition_needs = 1) — 2·3장이 만들어져도 1장만
 	var more := _real()
 	more.append(_fake(&"myeongnyang_1597", "명량"))
 	more.append(_fake(&"noryang_1598", "노량"))
 	p = CampaignProgress.new(more, {"yi_sun_sin": PackedStringArray(["hansan_1592"])})
-	assert_bool(p.expedition_open(yi)).is_false()
-	assert_str(p.expedition_reason(yi)).is_equal("순신의 전장(명량·노량)을 먼저 깨야 합니다")
-	var c := yi.campaign.duplicate() as HeroCampaign  # 데이터로: 앞 하나만 이기면 열리게
-	c.expedition_needs = 1
-	var yi1 := yi.duplicate() as HeroData
-	yi1.campaign = c
-	assert_bool(p.expedition_open(yi1)).is_true()
+	assert_bool(p.expedition_open(yi)).is_true()
+	assert_str(p.expedition_reason(yi)).is_equal("")
+	assert_str(CampaignProgress.new(more, {}).expedition_reason(yi)).is_equal("순신의 전장(한산도)을 먼저 깨야 합니다")  # 1장만 적힘
+	var c := yi.campaign.duplicate() as HeroCampaign  # 코드 기본값 0 = 만든 자기 전장 모두 (그대로)
+	c.expedition_needs = 0
+	var yi_all := yi.duplicate() as HeroData
+	yi_all.campaign = c
+	assert_bool(p.expedition_open(yi_all)).is_false()
+	assert_str(p.expedition_reason(yi_all)).is_equal("순신의 전장(명량·노량)을 먼저 깨야 합니다")
+
+
+func test_all_four_campaigns_open_expedition_after_their_first_stage() -> void:
+	for f in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+		var h: HeroData = load("res://data/heroes/%s.tres" % f)
+		assert_int(h.campaign.expedition_needs).override_failure_message(f).is_equal(1)
+
+
+func test_expedition_reason_reads_in_english() -> void:
+	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var was := Loc.english
+	Loc.apply(Loc.EN)
+	var line := CampaignProgress.new(_real(), {}).expedition_reason(yi)
+	Loc.apply(Loc.EN if was else Loc.KO)
+	assert_bool(line.begins_with("Clear ")).override_failure_message(line).is_true()
+	assert_bool(RegEx.create_from_string("[가-힣]").search(line) == null).override_failure_message(line).is_true()
 
 
 func test_buttons_sit_low_and_clear_of_the_gear() -> void:
