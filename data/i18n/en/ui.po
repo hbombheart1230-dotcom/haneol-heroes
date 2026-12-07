@@ -979,3 +979,11 @@ msgstr "Enter"
 #: data/intro/story_intro.tres:caption
 msgid "한얼"
 msgstr "Haneol"
+
+#: scripts/ui/stage_card_seal.gd:77
+msgid "푸른 인장은 이 전장을 %s으로 다시"
+msgstr "Blue seal: replay this stage on %s"
+
+#: scripts/ui/stage_card_seal.gd:78
+msgid " · 이기면 기술 모습이 짙어진다"
+msgstr " · win to deepen your skill look"
