@@ -119,7 +119,7 @@ func _run() -> void:
 
 ## 같은 장면으로 되돌린다 (A/B): 효과가 걷힐 때까지 기다리고, 적을 치우고 같은 씨앗으로 다시 둘레에 세운다.
 func _reset_scene(slot: SkillCaster.Slot) -> void:
-	Engine.time_scale = 1.0
+	GameTime.set_base(1.0)
 	for i in 120:
 		await process_frame
 	for c in spawner.get_children():
@@ -138,15 +138,22 @@ func _reset_scene(slot: SkillCaster.Slot) -> void:
 
 ## 기술 하나를 쓰고 seconds 동안 칸마다 찍는다 (out/f_000.png… + times.txt).
 func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -> void:
-	Engine.time_scale = scale
-	if OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
+	GameTime.set_base(scale)  # 느린 시간 (Engine.time_scale은 GameTime이 1로 되돌려 촘촘히 안 찍혔다)
+	var hold := float(OS.get_environment("HH_GIF_HOLD")) if OS.get_environment("HH_GIF_HOLD") != "" else 0.0  # 조사용: 모으는 동안도 찍음
+	if hold > 0.0:  # 진짜 손가락처럼 눌러 모은다 (ChargeView·기 모았다 쾅이 실제 길로 돈다)
+		caster.on_press(0, Time.get_ticks_usec() / 1_000_000.0)
+	var cast_done := hold <= 0.0
+	if cast_done and OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
 		caster.cast(slot, 1.0)
 	var t := 0.0
 	var lines: PackedStringArray = []
 	var i := 0
 	var draws := 0.0
 	var peak := 0
-	while t < seconds:
+	while t < seconds + hold:
+		if not cast_done and t >= hold:
+			cast_done = true
+			caster.on_release(0, Time.get_ticks_usec() / 1_000_000.0)
 		await RenderingServer.frame_post_draw
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		draws += dc
@@ -160,7 +167,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		i += 1
 		await process_frame
 		t += root.get_process_delta_time()
-	Engine.time_scale = 1.0
+	GameTime.set_base(1.0)
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
