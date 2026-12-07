@@ -139,12 +139,12 @@ func test_button_cycles_and_sits_bottom_right_clear_of_others() -> void:
 
 
 ## 사용자 18.2 "난이도 안 눌러지네": 닫힌 단계 앞에서 누르면 아무 반응 없이 보통 그대로였다 — 왜 잠겼는지 아래 줄에 뜬다.
-## 열린 단계로 바뀔 때는 안내 없이 바로 바뀐다. 손가락 누름(handle_touch)으로, 세로·폴드 안쪽 같은 비율 둘 다.
+## 열린 단계로 바뀔 때는 안내 없이 바로 바뀐다. 손가락 누름(handle_touch)으로, 기본·폴드 안쪽·폴드 겉 화면 셋.
 func test_locked_press_says_why_open_press_switches() -> void:
 	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
 	var hard := DifficultyList.get_default().entry(&"hard")
 	var hell := DifficultyList.get_default().entry(&"hell")
-	for vp in [Vector2(720, 1280), Vector2(720, 860)]:
+	for vp in [Vector2(720, 1280), Vector2(1150, 1280), Vector2(720, 1700)]:  # 기본·폴드 안쪽·폴드 겉 (stretch expand)
 		GameSettings.level_cleared = {}
 		GameSettings.difficulty_id = &"normal"
 		var sel := StageSelect.new()
