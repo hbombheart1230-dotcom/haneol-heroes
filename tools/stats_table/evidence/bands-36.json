@@ -5,7 +5,7 @@
  "build": "18 이전 (12-04~12-06, test/16.1·v05-step19 등)",
  "date": "2026-12-06",
  "by": "난이도 세션 (수치표 세션이 옮김)",
- "title": "난이도 띠 — 영웅 × 자기 전장 36칸 (사람 봇 miss50, 높을수록 쉬움)",
+ "title": "[옛 판] 난이도 띠 — 영웅 × 자기 전장 36칸 (사람 봇 miss50, 높을수록 쉬움)",
  "summary": "18로 36칸 큰 측정은 아직 없음. 아래는 18 이전 숫자에서 띠 밖인 칸만.",
  "bands": {
   "normal": [
@@ -116,6 +116,7 @@
    ]
   ]
  },
- "notes": "36칸 결과가 나오면 bands_table.py 출력(전장 × 난이도 miss50 · 90% 구간)을 이 파일의 table에 넣고 build·date를 18로. 물결별·광폭 전후 구간 출력이 오면 seg 표를 'segments'로 덧붙임.",
- "source": "노트 compare_summary_18.md 6절, hell_options_12-07.md, ap_tools/bands_table.py"
+ "notes": "옛 판: 18.1 36칸은 bands-18.1. 36칸 결과가 나오면 bands_table.py 출력(전장 × 난이도 miss50 · 90% 구간)을 이 파일의 table에 넣고 build·date를 18로. 물결별·광폭 전후 구간 출력이 오면 seg 표를 'segments'로 덧붙임.",
+ "source": "노트 compare_summary_18.md 6절, hell_options_12-07.md, ap_tools/bands_table.py",
+ "superseded_by": "bands-18.1"
 }

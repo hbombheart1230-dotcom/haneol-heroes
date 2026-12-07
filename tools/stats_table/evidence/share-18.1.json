@@ -188,6 +188,6 @@
    ]
   ]
  },
- "notes": "사람 봇 miss 0.2, 자기 1장 전장 보통, 세로, 12씨앗 판 합. 몫 = SkillContext.hit을 거친 피해 ÷ 그 등급 적 전체 피해 (나머지 = 평타·기술 탄 등 기타). 패는 봇이 첫 장.",
+ "notes": "사람 봇 = game_autopilot.gd HH_HUMAN=1 (실제 게임 입력·탭, 스크립트 시뮬 StageSim 아님), miss 0.2, 자기 1장 전장 보통, 세로, 12씨앗 판 합. 3번 반격은 봇이 골라 쓰는 게 아니라 근접 회피 뒤 반격 창(counter_window 1초) 안의 탭이 반격으로 바뀌어 나감 (SkillCaster._instant_slot) — 사람과 같은 길. 몫 = SkillContext.hit을 거친 피해를 ctx.skill.id로 셈 ÷ 그 등급 적 전체 피해 (나머지 = 평타·기술 탄 등 기타). 반격 발동은 [counter-cast] 탐침으로 따로 확인 (한산 순신 한 판 61번). 패는 봇이 첫 장.",
  "source": "feel-18.1 런의 [share] 줄 (탐침 92a71e2d 판)"
 }

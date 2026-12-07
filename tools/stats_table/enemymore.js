@@ -33,7 +33,7 @@ return [hs.map(h=>`${esc(h.display_name)} ${Math.round(b.max_hp*m*(h.boss_hp_mul
 const STAGE_ALIAS={chochungdo2_garden:["초충도2","초충도 다른 폭"],hansan_1592:["한산"],manchuria_395:["만주"],tsushima_1419:["대마도"],yodong_402:["요동"],silla_relief_400:["신라"],mukpodo_garden:["묵포도"],four_garrisons_1443:["4군"],gyeongbokgung_1433:["경복궁"]};
 const MEAS_COLS=["miss50","후 miss50","대형 2"];
 function stageHit(st,txt){const al=[st.title,st.id,...(STAGE_ALIAS[st.id]||[])].filter(Boolean);if(st.id==="chochungdo"&&/초충도2|다른 폭/.test(txt.replace(/초충도 보통|초충도 어려움|초충도 지옥/g,"")))return /초충도(?!2| 다른)/.test(txt);return al.some(a=>txt.includes(a))}
-function bandGrid(){const sts=V.roots.stages.map(p=>V.res[p]).filter(s=>s&&s._class==="StageTheme"),evs=(typeof EV!=="undefined"?EV:[]).filter(e=>e.section==="난이도"&&e.table).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+function bandGrid(){const sts=V.roots.stages.map(p=>V.res[p]).filter(s=>s&&s._class==="StageTheme"),evs=(typeof EV!=="undefined"?EV:[]).filter(e=>e.section==="난이도"&&e.table&&!e.superseded_by).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
 const cell={};const put=(sid,l,v)=>{cell[sid+"/"+l]=v};
 for(const e of evs){const c=e.table.cols,ix=k=>c.indexOf(k);
 for(const r of e.table.rows){const txt=r.slice(0,2).join(" ");
