@@ -22,9 +22,7 @@ func _init() -> void:
 
 
 func _enter_tree() -> void:
-	if not driving():
-		_sec = maxf(_sec, _wall())
-		_driver_id = get_instance_id()
+	_claim()
 
 
 func _exit_tree() -> void:
@@ -33,8 +31,16 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	_claim()  # 새 판이 옛 판보다 먼저 붙었다가 옛 판이 떠나도 실제 시각으로 새지 않게 (독립 검토)
 	if _driver_id == get_instance_id():
 		_sec += step(delta)
+
+
+## 돌리는 판이 없으면 이 판이 이어 받는다 (실제 시각에서 이어 가 뒤로 가지 않음).
+func _claim() -> void:
+	if not driving():
+		_sec = maxf(_sec, _wall())
+		_driver_id = get_instance_id()
 
 
 ## 순수 로직: 이 프레임에 셀 시간 (음수·긴 프레임 자름).
