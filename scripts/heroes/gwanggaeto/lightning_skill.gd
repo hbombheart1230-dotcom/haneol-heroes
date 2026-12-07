@@ -35,6 +35,18 @@ extends SkillDef
 @export var last_shake: float = 0.0
 @export var last_sfx: StringName = &""
 @export var last_vfx_gain: int = 0
+## 광개토 축 '무게' (메인 12-07): 끝 큰 벼락에 멈칫(초, 멈춤 끈 쪽은 없음)·땅울림 그림(반경 = 큰 벼락 판정)·땅울림 소리.
+@export var last_stop: float = 0.0
+@export var last_ground_vfx: SkillVfxData
+@export var last_ground_sfx: StringName = &""
+@export_group("끝 번개 여운 (사용자 2026-12-07 '광개토도 모으기 스킬이 짧고 범위가 좁아')")
+## 다 모은 끝 큰 벼락 뒤 linger_delay초부터 linger_interval초마다 linger_pulses번, 큰 벼락 자리 반경(× linger_radius_k) 안 적에게
+## 지지직 한 타 (damage × linger_hit_ratio = 지지직 한 타 몫, 한 타 피해 그대로) + 작은 번개 그림. 0번이면 끔.
+@export var linger_pulses: int = 0
+@export var linger_delay: float = 0.2
+@export var linger_interval: float = 0.2
+@export var linger_radius_k: float = 1.0
+@export var linger_hit_ratio: float = 0.34
 
 
 ## 모은 만큼 벼락 수 (charge_scaling이 있으면 그 마디대로 계단, 다 모으면 max_bolts).
@@ -69,6 +81,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var tg := targets[i]
 		var big := full and last_radius_mult > 1.0 and i == count - 1
 		hits += _bolt(ctx, rake, tg.global_position, damage, t + (last_gap if big else 0.0), big)
+		if big:
+			_linger(ctx, tg.global_position, t + last_gap)
 		struck[tg.get_instance_id()] = true
 		var from := tg.global_position
 		var ct := t
@@ -104,6 +118,7 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 			ctx.shake(last_shake)
 			if last_sfx != &"" and Feedback.instance:
 				Feedback.instance.play(last_sfx, 0.0)
+			_weight(ctx, at, sr)
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
 	for en in ctx.enemies_in_radius(at, sr):
@@ -112,6 +127,35 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 	if n == 0:  # 맞을 적이 없어도 벼락은 떨어진다
 		rake.schedule_fx(delay, draw)
 	return n
+
+
+## 끝 큰 벼락의 무게: 멈칫 + 땅울림 그림·소리 (데이터가 비면 없음).
+func _weight(ctx: SkillContext, at: Vector2, sr: float) -> void:
+	if last_stop > 0.0 and ctx.hit_stop_enabled and is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
+		GameTime.stop(ctx.player.get_tree(), last_stop, 0.05, 0.0, true)
+	if last_ground_vfx:
+		Feedback.vfx_burst(last_ground_vfx, at, Vector2.ZERO, vfx_level, sr + splash_edge_px)
+	if last_ground_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(last_ground_sfx, 0.0, 0.8)
+
+
+## 끝 번개 여운: big_at초 뒤 큰 벼락 자리에서 linger_pulses번 지지직 (물리 틱 TickDelay — 시뮬도 같은 틱). 반환: 건 여운 수 (시험).
+func _linger(ctx: SkillContext, at: Vector2, big_at: float) -> int:
+	if linger_pulses <= 0 or not is_instance_valid(ctx.player):
+		return 0
+	var r := splash_radius * last_radius_mult * linger_radius_k
+	var dmg := maxi(roundi(damage * linger_hit_ratio), 1)
+	for k in linger_pulses:
+		TickDelay.after(ctx.player, big_at + linger_delay + linger_interval * k, func() -> void:
+			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
+				return
+			if ctx.player.global_position.distance_to(at) > search_radius * 3.0:
+				return  # 구역 넘기 뒤 옛 자리에서 치지 않는다 (해룡참 겹물결과 같은 지킴)
+			ctx.impact(at, Vector2.ZERO, r * 0.8, r * 0.8 + splash_edge_px)  # 작은 번개 (붓 그림 vfx_impact)
+			for en in ctx.enemies_in_radius(at, r):
+				if en.health.is_alive():
+					ctx.hit(en, dmg, false))
+	return linger_pulses
 
 
 func _crackle(dmg: int) -> PackedInt32Array:
