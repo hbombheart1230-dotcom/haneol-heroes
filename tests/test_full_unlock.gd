@@ -9,6 +9,8 @@ var _old_fake: bool
 var _old_path: String
 var _old_level_cleared: Dictionary
 var _old_diff: StringName
+var _old_open_all: bool
+var _old_force: bool
 
 
 func before_test() -> void:
@@ -17,6 +19,8 @@ func before_test() -> void:
 	_old_path = GameSettings.settings_path
 	_old_level_cleared = GameSettings.level_cleared
 	_old_diff = GameSettings.difficulty_id
+	_old_open_all = GameSettings.test_open_all
+	_old_force = HitRecordLog.force
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.full_unlocked = false
@@ -31,6 +35,8 @@ func after_test() -> void:
 	GameSettings.fake_store = _old_fake
 	GameSettings.level_cleared = _old_level_cleared
 	GameSettings.difficulty_id = _old_diff
+	GameSettings.test_open_all = _old_open_all
+	HitRecordLog.force = _old_force
 	FullUnlock.rules_override = null
 
 
@@ -211,6 +217,22 @@ func test_locked_expedition_and_difficulty_buttons_also_ask_to_buy() -> void:
 	sel.purchase_panel.close()
 	sel.press(-4)  # 난이도 단추: 어려움은 사야 열림
 	assert_bool(sel.purchase_panel.visible).is_true()
+
+
+## 시험판 '모두 열기'는 전체판 잠금보다 먼저: 원정 단추가 구매 창이 아니라 원정을 연다 (독립 검토).
+func test_open_all_beats_the_paid_expedition_lock() -> void:
+	GameSettings.test_open_all = true  # after_test가 되돌림
+	HitRecordLog.force = true  # 시험 스위치는 헤드리스에서 꺼져 있다 (TestToggles.enabled)
+	var sel: StageSelect = auto_free(StageSelect.new())
+	sel.size = Vector2(720, 1280)
+	add_child(sel)
+	var yi := _hero("yi_sun_sin")
+	var all: Array[HeroData] = [yi, _hero("sejong")]
+	sel.open(yi, _progress(), all)
+	assert_bool(OpenAll.on()).is_true()
+	assert_bool(sel.press(-2)).is_true()
+	assert_bool(sel.purchase_panel.visible).is_false()
+	assert_str(sel.progress.expedition_reason(yi)).is_empty()
 
 
 func test_panel_price_line_uses_play_price_else_the_fallback() -> void:

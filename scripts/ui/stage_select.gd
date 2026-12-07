@@ -206,7 +206,7 @@ func press(w: int) -> bool:
 			change_hero.emit()
 			return true
 		-2:
-			if FullUnlock.expedition_locked():
+			if FullUnlock.expedition_locked() and not OpenAll.on():  # 시험판 '모두 열기'가 먼저 (CampaignProgress와 같게)
 				_ask_to_buy("원정은 전체판에서 열립니다")
 				return false
 			if not progress.expedition_open(hero) or others.is_empty():
@@ -220,7 +220,7 @@ func press(w: int) -> bool:
 				if FullUnlock.would_open(shut, hero, view_hero, progress):
 					_ask_to_buy(Loc.t("%s은 전체판에서 열립니다") % Loc.t(shut.title))
 				else:
-					_say("%s: %s" % [shut.title, shut.unlock_hint])
+					_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
 			DifficultyPick.press(hero, view_hero, progress)  # 보이는 전장(내 전장·원정)의 열린 단계만
 			Feedback.ui()
 			return true

@@ -89,10 +89,10 @@ func expedition_missing(hero: HeroData) -> Array[StringName]:
 
 ## 잠긴 원정의 까닭 한 줄: "순신의 전장(한산)을 먼저 깨야 합니다". 열렸으면 "".
 func expedition_reason(hero: HeroData) -> String:
-	if FullUnlock.expedition_locked():
-		return FullUnlock.LOCK_LABEL
 	if hero == null or expedition_open(hero):
 		return ""
+	if FullUnlock.expedition_locked():
+		return FullUnlock.LOCK_LABEL
 	var names := PackedStringArray()
 	for id in expedition_missing(hero):
 		names.append(Loc.t(_title(hero, id)))
