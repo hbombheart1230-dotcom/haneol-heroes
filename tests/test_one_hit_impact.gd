@@ -157,7 +157,7 @@ func test_haeryong_sweep_defers_stop_to_the_end() -> void:
 		e.data = SOLDIER
 		add_child(auto_free(e))
 		e.set_physics_process(false)
-		e.global_position = Vector2.from_angle(deg_to_rad(-30.0 + 30.0 * i)) * (80.0 + 50.0 * i)  # 부채 안, 파도가 차례로 닿는 거리
+		e.global_position = Vector2.from_angle(deg_to_rad(-15.0 + 15.0 * i)) * (80.0 + 30.0 * i)  # 부채 안, 파도가 차례로 닿는 거리
 		e.health.max = 1000
 		e.health.current = 1000
 		enemies.append(e)

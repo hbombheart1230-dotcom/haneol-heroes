@@ -60,6 +60,11 @@ func _lost(e: Enemy) -> int:
 	return e.health.max - e.health.current
 
 
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
 func _run(run: SkillRun, sec: float) -> void:
 	var t := 0.0
 	while t < sec and not run.finished:
@@ -105,9 +110,8 @@ func test_yi_fan_draws_wave_and_lunges_toward_target() -> void:
 	assert_vector(view._lunge).is_equal_approx(Vector2.DOWN * s.body_motion.lunge_px, Vector2(0.01, 0.01))
 	assert_str(view._oneshot).is_equal(String(s.body_motion.anims[0]))
 	assert_vector(player.global_position).is_equal(Vector2(400, 300))  # 몸 그림만 내딛음
-	for i in ceili((s.fan.wave_time + s.fan.fade_time) * Engine.physics_ticks_per_second) + 5:
-		await get_tree().process_frame
-	assert_bool(is_instance_valid(fx[0])).is_false()
+	(fx[0] as FanWaveFx)._process(s.fan.wave_time + s.fan.fade_time + 0.01)
+	assert_bool((fx[0] as FanWaveFx).is_queued_for_deletion()).is_true()
 
 
 ## 스위치 '순신 4타 모양' 원 (fan 비움) = 예전: 뒤도 맞는다, 내딛지 않는다.
@@ -135,7 +139,8 @@ func test_gw_leap_strikes_on_landing() -> void:
 	var run := q.cast(ctx, 0.0)
 	assert_bool(run.finished).is_false()
 	assert_int(_lost(e)).is_equal(0)
-	await _run(run, m.leap_up + q.beat_interval * q.beats + 0.1)
+	await _run(run, m.leap_up + 0.1)
+	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))  # 착지 뒤 쿵-쾅
 	assert_int(_lost(e)).is_equal(q.damage)
 	assert_float(view.position.y).is_equal(0.0)
 
@@ -157,6 +162,7 @@ func test_gw_without_leap_strikes_at_once() -> void:
 	q.body_motion = null
 	var e := _enemy(Vector2(q.radius * 0.5, 0))
 	q.cast(ctx, 0.0)
+	await _frames(3)  # 첫 쿵은 다음 물리 틱 (BeatHits)
 	assert_int(_lost(e)).is_greater(0)
 
 
@@ -176,7 +182,8 @@ func test_borrowed_by_another_hero_body_skips_motion() -> void:
 	var q := GW.kit.tap as QuakeSkill
 	var e := _enemy(Vector2(q.radius * 0.5, 0))
 	assert_bool(BodyMotion.owns(player, q)).is_false()
-	q.cast(ctx, 0.0)
+	assert_bool(q.cast(ctx, 0.0) is QuakeSkill.LandRun).is_false()
+	await _frames(3)
 	assert_int(_lost(e)).is_greater(0)
 	BodyMotion.on_cast(view, q)
 	assert_float(view.position.y).is_equal(0.0)
