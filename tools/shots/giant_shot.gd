@@ -34,7 +34,7 @@ func _run() -> void:
 		await process_frame
 	player.set_physics_process(false)  # 영웅은 우두머리 아래 한 자리에 (카메라가 영웅을 따라감)
 	for i in 30:
-		player.global_position = e.global_position + Vector2(0, 360)
+		player.global_position = e.global_position + Vector2(0, 230)
 		await process_frame
 	await _shot(out + "/giant_high.png")
 	var g := FixedGiant.of(e)
@@ -43,7 +43,7 @@ func _run() -> void:
 		await process_frame
 	await _shot(out + "/giant_low.png")
 	for i in 200:
-		player.global_position = e.global_position + Vector2(0, 360)
+		player.global_position = e.global_position + Vector2(0, 230)
 		await process_frame
 	for p: EnemyAttackData in e.attack.patterns:
 		if p.kind == EnemyAttackData.Kind.PULL:
@@ -51,7 +51,7 @@ func _run() -> void:
 	e.attack.hold_left = 0.0
 	e.attack.state = EnemyAttack.State.READY
 	e.attack.begin_windup(e.global_position, player)
-	for i in 30:
+	for i in 24:
 		await process_frame
 	await _shot(out + "/giant_hook.png")
 	quit()
