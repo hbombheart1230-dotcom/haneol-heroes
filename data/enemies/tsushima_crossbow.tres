@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/tsushima_archer/tsushima_archer.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/tsushima_crossbow/tsushima_crossbow.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/feel/tsushima_crossbow_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 

@@ -54,8 +54,10 @@ FIX = {
     "fg_driver": {"ortho_size": MOUNTED_ORTHO},
     "fg_rider": {"ortho_size": MOUNTED_ORTHO},
     # 묵포도는 흑백 그림 무대라 먹색으로 다시 칠함 (make_ch23_jobs mk_frog과 같은 값)
-    "mk_squirrel": {"recolor": C.FIX["mk_frog"]["recolor"]},
-    "mk_beast": {"recolor": C.FIX["mk_frog"]["recolor"]},
+    # 큰 짐승은 칸을 넘쳐(12-08 첫 굽기 잘림) 카메라를 넓힘
+    "mk_squirrel": {"recolor": C.FIX["mk_frog"]["recolor"], "ortho_size": 3.4},
+    "mk_beast": {"recolor": C.FIX["mk_frog"]["recolor"], "ortho_size": 4.2},
+    "cc2_toad": {"ortho_size": 3.0},
     "yodong_horn": {"prop": [{"shape": "glb", "path": M + "props_horn/horn.glb", "bone": "LeftHand",
                               "pos": [0, 0, 0], "rot": [0, 0, 0], "scale": 0.3}]},
 }

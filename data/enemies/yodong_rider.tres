@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/waegun_elite/waegun_elite.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/yodong_rider/yodong_rider.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="6_gunner"]
