@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+; 신라 왜병 고참 (12-08 사용자 "구대장은 졸병으로 쓰고"): 옛 신라 우두머리 그림(silla_wae_chief 시트)을 졸병으로 돌려 씀.
+; 능력치·공격은 silla_wae_soldier 그대로. 크기는 졸병과 같은 화면 px/m (1.33×160/2.2 = 1.12×224/2.6). 떼 함성 돌격 앞장 (중간·정예 세션이 행동을 얹음).
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://assets/sprites/silla_wae_chief/silla_wae_chief.tres" id="3_sheet"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/manchuria_drive.tres" id="trait_manchuria_drive"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
+
+[sub_resource type="Resource" id="Attack_slam"]
+script = ExtResource("2_attack")
+trigger_range = 170.0
+windup = 0.6
+radius = 80.0
+damage = 19
+cooldown = 1.8
+recovery = 0.3
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"silla_wae_veteran"
+display_name = "왜병 고참 망령"
+stagger_time = 0.3
+hit_resets_attack = true
+max_hp = 40
+xp = 1
+move_speed = 221.0
+contact_damage = 0
+body_radius = 20.0
+color = Color(0.75, 0.2, 0.25, 1)
+attack = SubResource("Attack_slam")
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.12
+sprite_offset = Vector2(0, -54)
+rim_color = Color(0.12, 0.07, 0.04, 0.9)
+rim_width = 3.0
+body_lift = 0.0
+body_contrast = 1.05
+army_tint = Color(0.42, 0.5, 1, 1)
+tint_mix = 0.32
+ghost_color = Color(0.85, 0.7, 0.45, 0.5)
+ghost_fire_scale = 1.0
+; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
+traits = Array[ExtResource("trait_script")]([ExtResource("trait_manchuria_drive"), ExtResource("g_growth_guard_break")])
+sat_override = 1.3
