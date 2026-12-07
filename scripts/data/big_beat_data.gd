@@ -19,4 +19,6 @@ extends Resource
 @export var down_time: float = 2.5
 ## 시계가 찼는데 이만큼(초) 안에 큰 기술을 시작하지 못하면 (화면 밖 등) 이번은 접고 retry초 뒤 다시.
 @export var max_wait: float = 4.0
+## 시작한 사슬이 이만큼(초) 넘게 안 끝나면 (다음 단계가 화면 밖 등으로 못 시작) 접는다 — 주변 멈춤이 끝없이 이어지지 않게.
+@export var max_run: float = 14.0
 @export var retry: float = 3.0

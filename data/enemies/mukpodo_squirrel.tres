@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/stages/looks/mukpodo_ink.tres" id="look_hell"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
 [sub_resource type="Resource" id="Grapes"]
 script = ExtResource("9_mark")
@@ -306,8 +307,70 @@ seal_art = ExtResource("art_seal")
 look = ExtResource("look_hell")
 look_fade = 2.0
 
+[sub_resource type="Resource" id="Beat_acorn_marks"]
+script = ExtResource("9_mark")
+count = 5
+spread = 200.0
+radius = 80.0
+
+[sub_resource type="Resource" id="Beat_acorn2"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.2
+radius = 0.0
+damage = 14
+cooldown = 2.0
+recovery = 0.5
+bypass_cap = true
+marks = SubResource("Beat_acorn_marks")
+resource_name = "beat_acorn2"
+
+[sub_resource type="Resource" id="Beat_acorn1"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.2
+radius = 0.0
+damage = 14
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+marks = SubResource("Beat_acorn_marks")
+follow_up = SubResource("Beat_acorn2")
+follow_gap = 0.5
+resource_name = "beat_acorn1"
+
+[sub_resource type="Resource" id="Beat_hide"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"slam"
+trigger_range = 2000.0
+windup = 1.3
+radius = 120.0
+damage = 18
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+leap = true
+leap_style = 1
+leap_lock = 0.5
+leap_follow_speed = 300.0
+follow_up = SubResource("Beat_acorn1")
+follow_gap = 0.4
+resource_name = "beat_hide"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_hide")
+label = "덩굴에 숨는다!"
+down_time = 2.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+big_beat = SubResource("BigBeat")
 smarts_follow = SubResource("Q_claw")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")

@@ -324,7 +324,7 @@ down_time = 3.0
 
 [sub_resource type="Resource" id="Giant"]
 script = ExtResource("bb_fixed_giant_data")
-open_after = PackedStringArray("cannon", "cannon_big")
+open_after = PackedStringArray("cannon", "cannon_big", "cannon_draw")
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")

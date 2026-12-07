@@ -20,6 +20,8 @@
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/gyeongbok_axe_push.tres" id="fz_push"]
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/hook_spear.tres" id="fz_pull"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
@@ -425,8 +427,75 @@ seal_label = "끝장내라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 
+[sub_resource type="Resource" id="Beat_ring3"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack2"
+trigger_range = 2000.0
+windup = 1.0
+radius = 170.0
+damage = 20
+cooldown = 2.0
+recovery = 0.6
+bypass_cap = true
+strike_sfx = &"e_bow"
+resource_name = "beat_ring3"
+
+[sub_resource type="Resource" id="Beat_ring2_marks"]
+script = ExtResource("bb_boss_mark_data")
+count = 8
+spread = 215.0
+radius = 65.0
+
+[sub_resource type="Resource" id="Beat_ring2"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 2000.0
+windup = 1.0
+radius = 0.0
+damage = 14
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+marks = SubResource("Beat_ring2_marks")
+strike_sfx = &"e_bow"
+follow_up = SubResource("Beat_ring3")
+follow_gap = 0.4
+resource_name = "beat_ring2"
+
+[sub_resource type="Resource" id="Beat_ring1_marks"]
+script = ExtResource("bb_boss_mark_data")
+count = 8
+spread = 300.0
+radius = 70.0
+
+[sub_resource type="Resource" id="Beat_ring1"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 2000.0
+windup = 1.2
+radius = 0.0
+damage = 14
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+marks = SubResource("Beat_ring1_marks")
+strike_sfx = &"e_bow"
+follow_up = SubResource("Beat_ring2")
+follow_gap = 0.4
+resource_name = "beat_ring1"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_ring1")
+label = "활 고리를 조여라!"
+down_time = 2.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+big_beat = SubResource("BigBeat")
 smarts_follow = SubResource("Ju_ring_outer")
 frenzy = ExtResource("frenzy")
 frenzy_push = ExtResource("fz_push")

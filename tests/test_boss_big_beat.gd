@@ -177,3 +177,34 @@ func test_phase_invuln_pauses_clock_and_none_without_data() -> void:
 	assert_float(bb.left).is_equal_approx(5.0, 0.01)
 	assert_object(BossBigBeat.attach(b, null)).is_null()
 	assert_object(BossBigBeat.attach(b, BigBeatData.new())).is_null()  # 공격 없음
+
+
+## 큰 기술 예고가 휘청·기절로 끊기면 쓰러짐 창은 열리되, 큰 기술이 평소 공격으로 남지 않는다 (독립 검토 1).
+func test_cancelled_windup_restores_normal_attack() -> void:
+	var b := _boss()
+	var bb := BossBigBeat.attach(b, _beat())
+	bb.tick(5.1)
+	var t := 0.0
+	while b.attack.state != EnemyAttack.State.WINDUP and t < 1.5:
+		_run(bb, b, 0.05)
+		t += 0.05
+	assert_bool(BossBigBeat.started(b)).is_true()
+	b.attack.cancel()  # 휘청
+	bb.tick(0.05)
+	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)
+	assert_bool(bb.in_chain(b.attack.data)).is_false()
+	assert_bool(b.attack.has_meta(BossBigBeat.LOCK)).is_false()
+
+
+## 화면 밖(시작 문이 닫힘)이면 외치지 않고 접는다 — 고정 거대형이 화면 밖에서 외침·멈춤을 되풀이하지 않게 (독립 검토 2).
+func test_no_arm_when_boss_cannot_start() -> void:
+	var b := _boss()
+	var bb := BossBigBeat.attach(b, _beat())
+	b.attack.start_check = func(_p: Vector2) -> bool: return false
+	bb.tick(5.1)
+	assert_int(bb.state).is_equal(BossBigBeat.State.WAIT)
+	assert_bool(BossBigBeat.active(b)).is_false()
+	for i in 90:
+		bb.tick(0.05)
+	assert_int(int(b.get_meta(BossBigBeat.COUNT, 0))).is_equal(0)
+	assert_float(bb.left).is_less_equal(bb.data.retry)

@@ -27,6 +27,8 @@ var _serial: int = 0
 var _started: bool = false
 ## 따라붙는 내닫기가 바쁜지 (BossStaging.chase.busy, 없으면 비움).
 var chase_busy: Callable
+## 사슬을 시작한 뒤 지난 시간 (RUN, max_run 상한).
+var run_t: float = 0.0
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -52,6 +54,24 @@ static func active(e: Enemy) -> bool:
 	return b != null and b.state != State.WAIT
 
 
+## 큰 기술 예고가 실제로 시작됐나 (외침만 하고 접힌 것은 아님 — 고정 거대형 물때 뒤집기).
+static func started(e: Enemy) -> bool:
+	var b := of(e)
+	return b != null and ((b.state == State.RUN and b._started) or b.state == State.DOWN)
+
+
+## d가 이 큰 박자 사슬 안의 공격인가.
+func in_chain(d: EnemyAttackData) -> bool:
+	var x := data.attack
+	for i in 8:
+		if x == null:
+			return false
+		if x == d:
+			return true
+		x = x.follow_up
+	return false
+
+
 ## 시계가 찬 뒤 큰 기술을 시작해도 되는 틈인가 (순수 조건, 시험용으로 따로).
 static func can_arm(a: EnemyAttack, pending_phase: bool, roaring: bool, stunned: bool, chasing: bool) -> bool:
 	return a != null and a.state == EnemyAttack.State.READY and not a.is_chaining() and not pending_phase \
@@ -73,12 +93,13 @@ func tick(delta: float) -> void:
 			if waited > data.max_wait:
 				_skip()
 			elif can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
-					chase_busy.is_valid() and bool(chase_busy.call())):
+					chase_busy.is_valid() and bool(chase_busy.call())) 					and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))):  # 화면 밖이면 외치지 않음
 				_arm(a)
 		State.RUN:
 			if not _started:
 				if a.windup_serial != _serial:
 					_started = true
+					run_t = 0.0
 				elif a.data != data.attack or a.state != EnemyAttack.State.READY:  # 단계 넘김·광폭이 공격 목록을 갈아 끼움 / 끊김
 					_abort(a, false)
 					return
@@ -87,7 +108,10 @@ func tick(delta: float) -> void:
 					if waited > data.cue + data.max_wait:  # 화면 밖 등으로 못 시작
 						_abort(a, true)
 					return
+			run_t += delta
 			if a.state == EnemyAttack.State.READY and not a.is_chaining():
+				_finish(a)
+			elif run_t > data.max_run and a.state == EnemyAttack.State.READY:  # 다음 단계를 못 시작한 채 너무 오래
 				_finish(a)
 		State.DOWN:
 			left -= delta
@@ -124,6 +148,8 @@ func _arm(a: EnemyAttack) -> void:
 ## 사슬 끝: 쓰러짐 창.
 func _finish(a: EnemyAttack) -> void:
 	a.remove_meta(LOCK)
+	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
+		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
 	state = State.DOWN
 	left = data.down_time
 	boss.set_meta(DOWNS, int(boss.get_meta(DOWNS, 0)) + 1)
