@@ -101,6 +101,14 @@ extends Resource
 ## 체력이 문턱 아래면 빠르고 똑똑하게 (BossFrenzy). 비면 없음. 지옥 단계와 다른 문턱 (광폭은 상태라 뒤 단계에도 걸린다).
 @export var frenzy: BossFrenzyData
 
+@export_group("풀고 나오기·거리·회피 (메인 12-08 사용자 승인, 비면 없음)")
+## 빠져나오기 A (BossBreakout): 기절·느려짐·영웅 고리에 오래 묶이면 붉은 고리 예고 뒤 풀고 튀어 나감.
+@export var breakout: BossBreakoutData
+## 거리 맞추기 B (BossSpacing): 광폭 중 붙으면 뒤로·멀면 앞으로 내닫고 바로 공격.
+@export var spacing: BossSpacingData
+## 회피 C (BossEvade): 어려움·지옥, 영웅이 오래 모으면 옆으로 비킴.
+@export var evade: BossEvadeData
+
 @export_group("빠질 길 막기 (모든 난이도)")
 ## 줄 공격(돌진·찌르기)에 따로 표시가 없으면 이 표시(보통 FLANKS 띠 둘)를 함께 깐다 (BossMark.marks_for). 비면 없음.
 @export var lane_flanks: BossMarkData
