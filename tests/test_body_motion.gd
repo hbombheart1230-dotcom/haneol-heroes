@@ -91,7 +91,7 @@ func test_blink_moves_only_the_view_and_returns() -> void:
 	var s := YI.kit.counter as CounterSlashSkill
 	var m := s.body_motion
 	var dirs := s.body_dirs(Vector2.RIGHT, s.cuts)
-	BodyMotion.blink(player, s, dirs)
+	BodyMotion.blink(player, s, dirs, false)  # 멈칫(blink_hold)은 실제 시간 멈춤이라 프레임 셈 시험에선 끔 (시뮬과 같게)
 	assert_vector(view.position).is_equal_approx(dirs[0] * m.blink_px, Vector2(0.01, 0.01))
 	assert_str(view._oneshot).is_equal(String(m.anims[0]))
 	await _frames(ceili(m.blink_step * Engine.physics_ticks_per_second) + 1)
