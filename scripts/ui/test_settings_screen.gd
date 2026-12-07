@@ -8,7 +8,7 @@ signal closed
 
 ## 줄 간격: 넉넉하면 86, 후보가 늘어 닫기 단추에 닿으면 그 위까지 나눠 줄인다 (13개 넘어 720×1280에서 겹쳤다).
 const ROW_STEP := 86.0
-const TOP := 200.0
+const TOP := 176.0  # 부제(160) 바로 밑 — 줄이 20개(모두 열기 더함)여도 줄 높이 44 이상
 
 var _press_index := -1
 
@@ -52,7 +52,7 @@ func row_count() -> int:
 func row_rect(i: int) -> Rect2:
 	var vp := _vp()
 	var step := row_step()
-	return Rect2(40.0, TOP + i * step, vp.x - 80.0, step - 8.0)
+	return Rect2(40.0, TOP + i * step, vp.x - 80.0, step - 4.0)
 
 
 func row_step() -> float:
@@ -134,6 +134,6 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, 160), "시험판에만 있음 · 값은 다음 판부터", 24, Color(UiStyle.PAPER, 0.7), vp.x)
 	for i in row_count():
 		var r := row_rect(i)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 52), label_of(i), 32, UiStyle.PAPER)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 11.0), label_of(i), 30, UiStyle.PAPER)
 		UiStyle.button(self, value_rect(i), value_of(i), 30)
 	UiStyle.button(self, close_rect(), "닫기", 40)
