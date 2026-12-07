@@ -31,6 +31,12 @@ func test_material_is_clearer_with_it_and_unchanged_without() -> void:
 	assert_float(clear.get_shader_parameter("body_sat")).is_equal_approx(sat, 0.001)
 	EnemyLook.clarity = null
 	assert_object(EnemyLook.material_for(ENEMY, null)).is_same(plain)
+	# 자료 채도가 없는 적은 전장 채도를 그대로 받는다 (역할 색이 없는 적 대신 복사본으로)
+	var bare := ENEMY.duplicate() as EnemyData
+	bare.sat_override = -1.0
+	EnemyLook.clarity = c
+	assert_float(EnemyLook.material_for(bare, null).get_shader_parameter("body_sat")).is_equal_approx(c.saturation, 0.001)
+	EnemyLook.clarity = null
 
 
 ## 우두머리 몸 색은 그대로 (망령만 약해진다). 발밑 도깨비불은 전장 배율만큼 옅어진다.
