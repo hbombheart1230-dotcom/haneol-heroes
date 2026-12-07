@@ -82,7 +82,7 @@ static func lunge(p: Player, def: SkillDef, dir: Vector2) -> void:
 
 ## 순간이동 세 벰 (CounterSlashSkill이 벰마다 쪽을 넘긴다): 벰 k는 k × blink_step초 뒤 그 쪽 blink_px 앞에 번쩍 + anims[k],
 ## 마지막 벰 뒤 blink_return초에 제자리.
-static func blink(p: Player, def: SkillDef, dirs: Array[Vector2]) -> void:
+static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = true) -> void:
 	var m := def.body_motion if def else null
 	var view := view_of(p)
 	if m == null or m.kind != BodyMotionData.Kind.BLINK or view == null or not p.is_inside_tree() or dirs.is_empty():
@@ -91,12 +91,33 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2]) -> void:
 		var d := dirs[k].normalized()
 		_at(p, m.blink_step * k, func() -> void:
 			if is_instance_valid(view):
+				_blink_beat(view, m, k, stops)
 				move(view, d * m.blink_px, m)
 				look(view, d, m.blink_step + 0.1)
 				_play(view, m, k, m.blink_step, def.hero_over_fx))
 	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:
 		if is_instance_valid(view):
+			if m.blink_ghost and ghost_fx(view):
+				ghost_fx(view).leave_at(p.global_position + offset(view), String(m.anims[(dirs.size() - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
 			move(view, Vector2.ZERO, m))
+
+
+## 벰 하나가 시작될 때: 떠나는 자리에 잔상(blink_ghost), 아주 짧은 멈칫(blink_hold). 첫 벰은 제자리라 잔상 없음.
+static func _blink_beat(view: PlayerView, m: BodyMotionData, k: int, stops: bool = true) -> void:
+	var p := view.player
+	if m.blink_ghost and k > 0:
+		var fx := ghost_fx(view)
+		if fx:
+			fx.leave_at(p.global_position + offset(view), String(m.anims[(k - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
+	if stops and m.blink_hold > 0.0 and p.is_inside_tree():  # 멈춤 끈 시전(시뮬·같이 싸우는 영웅)은 멈칫 없음
+		GameTime.stop(p.get_tree(), m.blink_hold, m.blink_hold_scale, 0.0, true)
+
+
+static func ghost_fx(view: PlayerView) -> DashLookFx:
+	for ch in view.get_children():
+		if ch is DashLookFx:
+			return ch
+	return null
 
 
 ## 몸 그림을 플레이어 자리 + off로 (지난 우리 몫을 빼고 새 몫을 더함). 옮길 때 지나간 길에 붓 자국.

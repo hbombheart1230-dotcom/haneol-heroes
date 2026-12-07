@@ -5,6 +5,7 @@ extends SceneTree
 ## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
 ## HH_LOOK_TIER=0~4 = 기술 모습 성장 단계 덮어쓰기 (LookTier.force). HH_LOOK_AB=0-4 = 같은 판에서 단계만 바꿔 차례로 (<폴더>/t0·t4).
 ## HH_GIF_MARKS=1 = 영웅 둘레에 우두머리 예고(BossMark)를 60%에서 멈춰 깔아 둠 (반격이 예고를 가리는지, ShotMarks).
+## HH_FIN_AB=now-a-b-c = 4타 마무리·반격 손맛 방안을 같은 장면에서 차례로 (tools/probe/finisher_options.gd, <폴더>/<방안>; tap 칸은 넷째 탭 마무리처럼 칼 박힘까지).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
 
@@ -115,6 +116,17 @@ func _run() -> void:
 			await _shoot(slot, sub, seconds, scale)
 		quit()
 		return
+	var fin := OS.get_environment("HH_FIN_AB").replace("-", ",")  # 예: now-a-b-c — 4타·반격 손맛 방안 (FinisherOptions), 같은 장면에서 차례로 <폴더>/<방안>
+	if fin != "":
+		for opt in fin.split(","):
+			FinisherOptions.apply(player.hero, opt)
+			await _reset_scene(slot)
+			var sub := "%s/%s" % [out, opt]
+			DirAccess.make_dir_recursive_absolute(sub)
+			print("FIN opt %s" % opt)
+			await _shoot(slot, sub, seconds, scale)
+		quit()
+		return
 	caster.reset_cooldown(slot)
 	await _shoot(slot, out, seconds, scale)
 	quit()
@@ -122,7 +134,7 @@ func _run() -> void:
 
 ## 같은 장면으로 되돌린다 (A/B): 효과가 걷힐 때까지 기다리고, 적을 치우고 같은 씨앗으로 다시 둘레에 세운다.
 func _reset_scene(slot: SkillCaster.Slot) -> void:
-	Engine.time_scale = 1.0
+	GameTime.set_base(1.0)
 	for i in 120:
 		await process_frame
 	for c in spawner.get_children():
@@ -141,9 +153,16 @@ func _reset_scene(slot: SkillCaster.Slot) -> void:
 
 ## 기술 하나를 쓰고 seconds 동안 칸마다 찍는다 (out/f_000.png… + times.txt).
 func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -> void:
-	Engine.time_scale = scale
+	GameTime.set_base(scale)  # 느린 시간 (Engine.time_scale은 GameTime이 1로 되돌려 촘촘히 안 찍혔다)
+	var fin := OS.get_environment("HH_FIN_AB") != ""
 	if OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
-		caster.cast(slot, 1.0)
+		if fin and slot == SkillCaster.Slot.TAP:  # 넷째 탭 마무리처럼 (칼 박힘·누르는 순간 멈칫, TapChain과 같은 순서)
+			caster.finisher_bite = FinisherBite.for_hero(player.hero)
+			FinisherBite.on_cast(player, caster.finisher_bite, caster.hit_stop_enabled)
+			caster.cast(slot, 1.0)
+			caster.finisher_bite = null
+		else:
+			caster.cast(slot, 1.0)
 	var t := 0.0
 	var lines: PackedStringArray = []
 	var i := 0
@@ -163,7 +182,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		i += 1
 		await process_frame
 		t += root.get_process_delta_time()
-	Engine.time_scale = 1.0
+	GameTime.set_base(1.0)
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")

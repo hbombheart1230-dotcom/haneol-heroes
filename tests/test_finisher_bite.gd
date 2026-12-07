@@ -52,12 +52,13 @@ func _rig() -> Array:
 func test_values_rank_fourth_above_third() -> void:
 	var b: BladeBiteData = YI.blade_bite
 	var d := HitImpact.data()
-	assert_float(b.finisher_stop).is_equal_approx(0.12, 0.001)
-	assert_float(b.finisher_stop_scale).is_equal_approx(0.05, 0.001)
+	assert_float(b.finisher_stop).is_equal_approx(0.18, 0.001)  # 12-07 4타 '다': 0.12 → 0.18초·0.02배
+	assert_float(b.finisher_stop_scale).is_equal_approx(0.02, 0.001)
+	assert_float(b.finisher_cast_stop).is_equal_approx(0.1, 0.001)  # 누르는 순간 멈칫
 	assert_float(b.finisher_min_gap).is_equal_approx(0.2, 0.001)
 	assert_float(b.finisher_cast_trauma).is_equal_approx(0.12, 0.001)
 	assert_float(b.finisher_contact_trauma).is_greater(0.3)  # 3타 흔들림 0.30
-	assert_str(String(b.finisher_contact_sfx)).is_equal("w_heavy")
+	assert_str(String(b.finisher_contact_sfx)).is_equal("gugak_buk")  # 12-07 '다': 북
 	assert_float(b.finisher_haptic_ms * b.finisher_haptic_amp).is_greater(
 		HitImpactData.at_i(d.haptic_ms, 3, 0) * HitImpactData.at_f(d.haptic_amp, 3, 0.0))  # 3타 진동보다 세게
 	assert_bool(b.finisher_skip_sweep_slow).is_true()
@@ -127,3 +128,17 @@ func test_min_gap_uses_game_clock() -> void:
 	GameTime.reset()
 	now[0] = 5250
 	assert_bool(FinisherBite.on_contact(mk.call(), e)).is_true()
+
+
+## 누르는 순간 멈칫(finisher_cast_stop)도 멈춤 끈 시전자(시뮬·같이 싸우는 영웅)에서는 걸리지 않는다 (검토 12-08).
+func test_cast_stop_respects_hit_stop_off() -> void:
+	var b := BladeBiteData.new()
+	b.finisher_cast_stop = 0.1
+	var p: Player = auto_free(Player.new())
+	add_child(p)
+	GameTime.reset()
+	FinisherBite.on_cast(p, b, false)
+	assert_bool(GameTime.is_stopped()).is_false()
+	FinisherBite.on_cast(p, b, true)
+	assert_bool(GameTime.is_stopped()).is_true()
+	GameTime.reset()
