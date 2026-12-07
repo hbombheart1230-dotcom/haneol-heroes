@@ -26,7 +26,9 @@ func test_material_is_clearer_with_it_and_unchanged_without() -> void:
 	assert_object(clear).is_not_same(plain)
 	assert_float((clear.get_shader_parameter("ghost_color") as Color).a).is_equal_approx(ENEMY.ghost_color.a * c.ghost_scale, 0.001)
 	assert_float(clear.get_shader_parameter("body_lift")).is_equal_approx(ENEMY.body_lift + c.lift_add, 0.001)
-	assert_float(clear.get_shader_parameter("body_sat")).is_equal_approx(c.saturation, 0.001)
+	# 적 자료가 정한 채도(sat_override, 역할 색 12-07)가 있으면 그것이 마지막에 이긴다 (EnemyLook._override)
+	var sat := ENEMY.sat_override if ENEMY.sat_override >= 0.0 else c.saturation
+	assert_float(clear.get_shader_parameter("body_sat")).is_equal_approx(sat, 0.001)
 	EnemyLook.clarity = null
 	assert_object(EnemyLook.material_for(ENEMY, null)).is_same(plain)
 
