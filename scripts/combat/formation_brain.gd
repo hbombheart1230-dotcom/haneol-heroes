@@ -22,6 +22,8 @@ var spawner: EnemySpawner
 var anchor: Vector2
 var facing: Vector2
 var cycle: FormationCycle
+## 무리 차례 사격 (FormationData.fire_groups): 뒤 무리를 늦춰 둔다.
+var volley := FormationVolley.new()
 ## 자리 번호 → 적 (비면 null).
 var members: Array = []
 var _joined := 0
@@ -119,6 +121,8 @@ func tick(delta: float) -> void:
 		if not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
 			_aim_wait += delta
 			_aim_all(player as Player)
+	elif cycle.phase == FormationCycle.Phase.AIM and volley.pending():  # 뒤 무리 차례를 기다리는 중 (앞 무리가 다 쏘았어도)
+		_aim_late(volley.due(delta), player as Player)
 	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.all(func(e: Variant) -> bool:
 			return not is_instance_valid(e) or (e as Enemy).attack.state != EnemyAttack.State.WINDUP):
 		fired.emit(_aiming)
@@ -208,14 +212,38 @@ func _aim_all(player: Player) -> void:
 		return
 	if able.size() < al.size() and _aim_wait < data.aim_gather:
 		return  # 남은 사람이 준비되기를 조금 기다린다
-	for e: Enemy in able:
+	for e: Enemy in volley.split(data, able):  # 무리 차례면 앞 무리만 지금, 나머지는 늦춰 둔다 (FormationVolley)
 		if e.attack.begin_windup(e.global_position, player):
 			_aiming.append(e)
 	if _aiming.is_empty():
+		volley.clear()
 		return
 	aimed_at = EnemyAttack.now_sec()
 	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
+	_group_sfx()
 	aimed.emit(_aiming)
+
+
+## 늦춘 무리 차례: 아직 겨눌 수 있는 사람만 겨눔 시작 (예고 소리·무리 소리 한 번).
+func _aim_late(list: Array, player: Player) -> void:
+	if player == null or player.is_dead():
+		volley.clear()
+		return
+	var started: Array = []
+	for e: Enemy in list:
+		if e.formation == self and not e.health.is_dead() and why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
+			started.append(e)
+	if started.is_empty():
+		return
+	_aiming.append_array(started)
+	EnemyActions.play_sfx((started[0] as Enemy).attack.data, true)
+	_group_sfx()
+	aimed.emit(started)
+
+
+func _group_sfx() -> void:
+	if data.group_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(data.group_sfx, 0.0)
 
 
 ## 같이 있는 다른 대형이 겨눈 지 volley_gap초가 안 됐다 (박자 엇갈림).

@@ -6,9 +6,9 @@
 ; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
 [ext_resource type="Texture2D" path="res://assets/ui/stage_cards/myeongnyang_1597.png" id="card"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
-[ext_resource type="Resource" path="res://data/formations/hansan_gunner_line.tres" id="f_gunner_line"]
+[ext_resource type="Resource" path="res://data/formations/myeong_gunner_cross.tres" id="f_gunner_line"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
-[ext_resource type="Resource" path="res://data/formations/hansan_gunner_line_w1.tres" id="f_w1"]
+[ext_resource type="Resource" path="res://data/formations/myeong_gunner_cross_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
 [ext_resource type="Resource" path="res://data/stages/hazards/myeongnyang_current_1.tres" id="hz_1"]

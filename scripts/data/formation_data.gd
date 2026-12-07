@@ -5,7 +5,7 @@ extends Resource
 ## 사격 주기: 움직임(move_time 또는 stop_range에 닿을 때까지) → 멈춤(halt_time) → 겨눔(구성원 공격의 windup, 모두 같은 순간)
 ## → 발사 → 장전(reload_time, 빈틈) → 다시 움직임.
 
-enum Shape { LINE, ARC, RING, SCATTER }
+enum Shape { LINE, ARC, RING, SCATTER, CROSS }
 enum Move { ADVANCE, KITE, HOLD, HOP }
 
 ## 구성원 (모두 같은 적). 공격은 이 적의 공격(behaviour.attack 포함)을 그대로 쓴다.
@@ -15,6 +15,7 @@ enum Move { ADVANCE, KITE, HOLD, HOP }
 ## 구성원 사이 간격(px): LINE·SCATTER는 옆 사람과, ARC·RING은 호를 따라.
 @export var spacing: float = 72.0
 ## ARC·RING 반지름(px). ARC는 영웅 쪽으로 오목한 호 (학익진), RING은 영웅을 둘러싼 원.
+## CROSS(엇갈린 십자, 명량): 앞 절반은 LINE, 뒤 절반은 영웅 옆쪽(가운데에서 앞으로 radius, 옆으로 radius)에 직각으로 선 줄.
 @export var radius: float = 320.0
 ## ARC 호의 크기(도). 0이면 spacing과 radius로 정한다.
 @export var arc_deg: float = 0.0
@@ -68,3 +69,14 @@ enum Move { ADVANCE, KITE, HOLD, HOP }
 @export var steer_min_mult: float = 0.35
 ## HOP 구성원의 한 번 뛰는 거리(px): 구성원 behaviour에 hop_distance가 없을 때.
 @export var hop_reach: float = 220.0
+
+@export_group("쏘는 차례 (적 다양화 12-08)")
+## 무리 수: 1이면 모두 한꺼번에 (예전 그대로). 2 이상이면 자리 차례대로 나눈 무리 (앞 자리부터, 무리마다 count ÷ fire_groups 올림)가
+## group_gap초씩 늦게 차례로 겨눈다 — 한산 세 줄 교대 사격(북 박자), 명량 십자 두 줄 번갈아.
+@export var fire_groups: int = 1
+@export var group_gap: float = 0.6
+## 무리가 겨눌 때마다 내는 소리 (비면 없음, 첫 무리는 예고 소리와 함께). 한산은 북 (gugak_buk).
+@export var group_sfx: StringName = &""
+## LINE 겹줄: rows줄로 나눠 (앞 자리부터 앞줄) 뒷줄은 영웅에게서 row_gap(px)씩 멀리, 홀수 줄은 반 칸 엇갈린다. 1이면 한 줄.
+@export var rows: int = 1
+@export var row_gap: float = 70.0
