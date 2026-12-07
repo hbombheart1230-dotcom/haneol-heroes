@@ -134,7 +134,7 @@ func _run() -> void:
 
 ## 같은 장면으로 되돌린다 (A/B): 효과가 걷힐 때까지 기다리고, 적을 치우고 같은 씨앗으로 다시 둘레에 세운다.
 func _reset_scene(slot: SkillCaster.Slot) -> void:
-	Engine.time_scale = 1.0
+	GameTime.set_base(1.0)
 	for i in 120:
 		await process_frame
 	for c in spawner.get_children():
@@ -153,10 +153,8 @@ func _reset_scene(slot: SkillCaster.Slot) -> void:
 
 ## 기술 하나를 쓰고 seconds 동안 칸마다 찍는다 (out/f_000.png… + times.txt).
 func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -> void:
-	Engine.time_scale = scale
+	GameTime.set_base(scale)  # 느린 시간 (Engine.time_scale은 GameTime이 1로 되돌려 촘촘히 안 찍혔다)
 	var fin := OS.get_environment("HH_FIN_AB") != ""
-	if fin:  # 멈춤(GameTime.stop)이 끝나면 바탕 배율로 돌아오게 (Engine.time_scale만 바꾸면 첫 멈춤 뒤 1로 풀림)
-		GameTime.set_base(scale)
 	if OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
 		if fin and slot == SkillCaster.Slot.TAP:  # 넷째 탭 마무리처럼 (칼 박힘·누르는 순간 멈칫, TapChain과 같은 순서)
 			caster.finisher_bite = FinisherBite.for_hero(player.hero)
@@ -184,9 +182,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		i += 1
 		await process_frame
 		t += root.get_process_delta_time()
-	Engine.time_scale = 1.0
-	if fin:
-		GameTime.set_base(1.0)
+	GameTime.set_base(1.0)
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
