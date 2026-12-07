@@ -31,7 +31,10 @@ major_value = 70.0
 ; 성좌진 펄스 고침(9f13db37: 60fps 가득 2번 → 의도한 3번)으로 13.4% → 3.0 × 10/13.45 (12-08, test_home_summon_sim)
 damage_scale = 2.23
 props = {
-"hold_by_stage": PackedFloat32Array(0.4, 0.55, 0.7, 0.9)
+"fall_delay": 0.16,
+"hold_by_stage": PackedFloat32Array(0.4, 0.55, 0.7, 0.9),
+"rain_linger": 0.2,
+"star_step": 0.06
 }
 
 [sub_resource type="Resource" id="e_ss"]
