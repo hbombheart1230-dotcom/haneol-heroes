@@ -370,9 +370,9 @@ func interrupt(cooldown: float, rearm: float, p_guard_next: bool = false) -> voi
 	guard_next = guard_next or p_guard_next
 
 
-## 지금 시각(초): 보통은 실제 시간, 시뮬레이션·테스트는 clock으로 고정 틱 시간을 넣는다.
+## 지금 싸움 시각(초): 게임은 멈춤·백그라운드를 뺀 FightClock, 시뮬레이션·테스트는 clock으로 고정 틱 시간을 넣는다.
 static func now_sec() -> float:
-	return float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0
+	return float(clock.call()) if clock.is_valid() else FightClock.now()
 
 
 ## 맞아서 공격 대기를 처음부터 (디아1·Flare식, 기다리는 중일 때만). 마지막 공격 뒤 cooldown × max_gap_mult

@@ -14,7 +14,7 @@ const ALLOWED := {
 	"res://scripts/combat/enemy_art.gd": "그림 흔들림",
 	"res://scripts/combat/enemy_sprite.gd": "그림",
 	"res://scripts/combat/enemy_status_art.gd": "그림",
-	"res://scripts/combat/enemy_attack.gd": "시계 자체 (clock이 비면 실제 시각)",
+	"res://scripts/combat/fight_clock.gd": "시계 자체 (판이 없을 때·판이 붙는 순간만 실제 시각)",
 	"res://scripts/data/voice_data.gd": "소리",
 	"res://scripts/game/frame_log.gd": "기록",
 	"res://scripts/game/hit_record_log.gd": "맞은 기록 파일 이름 (시험판만, 판 결과에 안 닿음)",
