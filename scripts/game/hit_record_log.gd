@@ -1,6 +1,6 @@
 class_name HitRecordLog
 extends Node
-## 맞은 기록 (18.1, 시험판만): 영웅이 맞을 때마다 한 줄 — 판 초·물결·피해·원인·친 적·공격 종류·예고(바닥·소리·길이)·
+## 맞은 기록 (18.1, 시험판만; 18.3 내닫기 줄 HitRecordDash도 같은 파일, row 칸): 영웅이 맞을 때마다 한 줄 — 판 초·물결·피해·원인·친 적·공격 종류·예고(바닥·소리·길이)·
 ## 화면 안·가림·뒤쪽·영웅 상태·동시·경지 (칸은 HitRecord.COLUMNS). 판이 끝나거나 앱이 뒤로 가거나 장면이 바뀔 때
 ## user://hitlog/run_<날짜시각>.csv로 쓴다 (최근 KEEP개). 개인정보는 없다. 읽기만 한다 (게임 동작 같음).
 ## 디버그 빌드에서만 켜진다 (FrameLog와 같은 조건: Play 출시 빌드·headless 시험은 꺼짐, force로 강제).
@@ -23,8 +23,11 @@ var result := "중간"
 var now := 0.0
 var _main: Node
 var _dirty := false
-## 이번 프레임 깎인 체력 (맞기 처리는 체력을 깎은 다음에 원인을 적으므로 프레임 끝에 한꺼번에 기록).
-var _pending: Array[int] = []
+## 이번 프레임 깎인 체력과 그 순간 남은 내닫기 [applied, ch] (맞기 처리는 체력을 깎은 다음에 원인을 적으므로 프레임 끝에
+## 한꺼번에 기록 — 남은 내닫기는 그 사이 다시 찰 수 있어 맞은 순간 값을 담아 둔다).
+var _pending: Array = []
+## 이번 판 맞음 줄 수 (내닫기 줄만 있는 판은 파일을 안 쓴다: 최근 KEEP개 자리를 짧은 판이 밀어내지 않게).
+var _hits := 0
 
 
 static func enabled() -> bool:
@@ -47,6 +50,7 @@ func _ready() -> void:
 	process_priority = 1000  # 그 프레임 적의 움직임이 끝난 뒤에 본다
 	var p: Player = _main.player
 	p.health.damaged.connect(_on_damaged)
+	p.dash_started.connect(_on_dash)
 	_main.state.ended.connect(_on_ended)
 	if _main.settings:  # 설정을 열면 지금 판까지 파일에 담아 둔다 ("기록 보내기")
 		_main.settings.opened.connect(write)
@@ -89,7 +93,20 @@ func _on_damaged(_e: Node, _t: int, _amount: int, _inc: int, _mult: float, appli
 		return
 	if _pending.is_empty():
 		_flush.call_deferred()
-	_pending.append(applied)
+	var p: Player = MetaRef.valid(_main.player) as Player if is_instance_valid(_main) else null
+	_pending.append([applied, p.dash.charges if p and p.dash else -1])
+
+
+## 내닫기 줄 (HitRecordDash): 쓴 그 순간에 바로 적는다 (맞음 줄처럼 원인을 기다릴 것이 없음). 화면 꼬리표(recorded)는 안 냄.
+func _on_dash(_dir: Vector2) -> void:
+	if not is_instance_valid(_main) or _main.state == null or not _main.state.is_playing():
+		return
+	var p := MetaRef.valid(_main.player) as Player
+	if p == null:
+		return
+	var lv: int = _main.progress.level if _main.progress else 0
+	lines.append(HitRecord.line(HitRecordDash.row(p, now, _wave(), lv, _enemies())))
+	_dirty = true
 
 
 func _flush() -> void:
@@ -98,8 +115,9 @@ func _flush() -> void:
 		_pending.clear()
 		return
 	var lv: int = _main.progress.level if _main.progress else 0
-	for applied in _pending:
-		var h := record.hit(p, applied, p.hit_log.final_cause, p.hit_log.src, now, _wave(), lv, view_rect(), _enemies())
+	for pa: Array in _pending:
+		var h := record.hit(p, pa[0], p.hit_log.final_cause, p.hit_log.src, now, _wave(), lv, view_rect(), _enemies(), pa[1])
+		_hits += 1
 		lines.append(HitRecord.line(h))
 		_dirty = true
 		recorded.emit(h)
@@ -120,7 +138,7 @@ func header() -> PackedStringArray:
 func write() -> void:
 	if not _pending.is_empty():  # 앱이 뒤로·장면이 빠질 때 이번 프레임 맞음도
 		_flush()
-	if not _dirty or lines.is_empty():
+	if not _dirty or lines.is_empty() or _hits == 0:
 		return
 	if path == "":
 		DirAccess.make_dir_recursive_absolute(dir)

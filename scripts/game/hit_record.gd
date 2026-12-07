@@ -13,9 +13,12 @@ const SWARM_T := 0.3
 ## 붐빔을 셀 때 영웅 둘레 (적 수)·예고 중인 적을 셀 거리.
 const NEAR_R := 150.0
 const TELL_R := 600.0
-## 파일 칸 차례 (header와 line이 같은 차례).
+## 파일 칸 차례 (header와 line이 같은 차례). 18.3: 뒤에 붙인 칸 — row(hit 맞음 / dash 내닫기, HitRecordDash)·
+## hero·ch(지금 남은 내닫기, 내닫기 줄은 쓴 뒤)·ch_max·ch_before(내닫기 줄만, 쓰기 전)·tell_s·tell_rank·tell_dist(내닫기 줄만:
+## 가장 가까운 예고 중인 적의 예고까지 남은 초·급·거리). 앞 칸 차례는 그대로 (18.1 표 스크립트가 이름으로 읽음).
 const COLUMNS := ["t", "wave", "dmg", "cause", "enemy", "rank", "kind", "tag", "ctr", "wind", "floor", "sfx",
-	"vis0", "vis", "hid", "behind", "state", "multi", "dist", "lv", "near", "tells"]
+	"vis0", "vis", "hid", "behind", "state", "multi", "dist", "lv", "near", "tells",
+	"row", "hero", "ch", "ch_max", "ch_before", "tell_s", "tell_rank", "tell_dist"]
 ## 화면 꼬리표 (우리말): 원인 → 글자.
 const TAGS := {&"contact": "몸통", &"arrow": "화살", &"poison": "장판", &"fire": "불길", &"mark": "우두머리 표시",
 	&"lane": "함포", &"attack": "근접"}
@@ -105,9 +108,9 @@ static func state_of(p: Player) -> String:
 	return "+".join(t) if not t.is_empty() else "-"
 
 
-## 맞은 한 건. cause = HitLog.last, src = HitLog.src, list = 지금 적들.
+## 맞은 한 건. cause = HitLog.last, src = HitLog.src, list = 지금 적들. ch = 맞은 순간 남은 내닫기 (-1이면 지금 값).
 func hit(p: Player, amount: int, cause: StringName, src: Object, now: float, wave: String, level: int, view: Rect2,
-		list: Array) -> Dictionary:
+		list: Array, ch := -1) -> Dictionary:
 	var e: Enemy = src as Enemy if is_instance_valid(src) else null
 	var r: Dictionary = rec.get(e, {}) if e else {}
 	var multi := now - _last_hurt <= SWARM_T
@@ -125,16 +128,15 @@ func hit(p: Player, amount: int, cause: StringName, src: Object, now: float, wav
 			near += 1
 		if en.attack and en.attack.state == EnemyAttack.State.WINDUP and en.global_position.distance_to(pp) <= TELL_R:
 			tells += 1
-	var rank := "-"
-	if e and e.data:
-		rank = "boss" if e.data.is_boss else ("elite" if e.data.is_elite else "grunt")
+	var rank := HitRecordDash.rank_of(e)
 	var ctr := String(r.get("ctr", "-"))
 	return {"t": now, "wave": wave, "dmg": amount, "cause": String(cause), "enemy": String(e.data.id) if e and e.data else "-",
 		"rank": rank, "kind": String(r.get("kind", "-")), "tag": tag_of(cause, ctr, e != null and not view.has_point(e.global_position)),
 		"ctr": ctr, "wind": float(r.get("total", 0.0)), "floor": int(r.get("floor", false)), "sfx": int(r.get("sfx", false)),
 		"vis0": int(r.get("vis0", false)), "vis": int(r.get("vis", false)), "hid": int(r.get("hid", false)), "behind": int(behind),
 		"state": state_of(p), "multi": int(multi), "dist": roundi(to_src.length()), "lv": level, "near": near, "tells": tells,
-		"dir": to_src.normalized() if e else Vector2.ZERO}
+		"dir": to_src.normalized() if e else Vector2.ZERO, "row": "hit", "hero": String(p.hero.id) if p.hero else "-",
+		"ch": ch if ch >= 0 else (p.dash.charges if p.dash else 0), "ch_max": p.dash.max_charges if p.dash else 0}
 
 
 ## 화면 꼬리표: 원인 (반격 버릇이면 '반격'), 친 적이 지금 화면 밖이면 ' · 화면 밖'.
