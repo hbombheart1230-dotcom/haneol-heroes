@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmpviffi3n5fj"
-path="res://.godot/imported/chochungdo2_daylily.png-830fe1dfc6cfc298ad6b4c956a883c2a.ctex"
+uid="uid://sa0ia3l5oicy"
+path="res://.godot/imported/ojukheon_path.png-df7b886ff1bde778f3207176f4a649a2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/chochungdo2_daylily.png"
-dest_files=["res://.godot/imported/chochungdo2_daylily.png-830fe1dfc6cfc298ad6b4c956a883c2a.ctex"]
+source_file="res://assets/backgrounds/ojukheon_path.png"
+dest_files=["res://.godot/imported/ojukheon_path.png-df7b886ff1bde778f3207176f4a649a2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

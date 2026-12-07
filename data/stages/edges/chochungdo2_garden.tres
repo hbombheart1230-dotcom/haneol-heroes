@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_data")
-resource_name = "초충도 가지밭: 가지 잎빛 보랏빛 먹 풀 (자줏빛 뒤 줄, 풀빛 앞 줄)"
+resource_name = "오죽헌 뜰: 먹빛 대숲 (먹청록 뒤 줄, 댓잎 초록 앞 줄) — 2026-12-07 초충도 2 그림을 바꿈"
 blades = 5
-back_color = Color(0.3, 0.22, 0.32, 0.6)
-front_color = Color(0.44, 0.5, 0.3, 0.55)
-shadow_color = Color(0.18, 0.12, 0.18, 0.15)
+back_color = Color(0.11, 0.18, 0.14, 0.6)
+front_color = Color(0.3, 0.42, 0.28, 0.55)
+shadow_color = Color(0.07, 0.11, 0.09, 0.15)
 jitter = 16.0
 skip_chance = 0.3
 seed = 33

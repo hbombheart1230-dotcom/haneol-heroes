@@ -3,18 +3,18 @@
 [ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
 [ext_resource type="Texture2D" path="res://assets/textures/grain/hanji_paper.png" id="2_grain"]
 
-; 초충도 2 구역 1 가지밭 (2026-12-07 2장 차별화 ②, 1장 초충도 look 대신): 묵은 종이에 가지빛 보라 그림자.
+; 오죽헌 뜰 구역 3 기와 담 뒤뜰 (우두머리 구역): 담 뒤 대숲이 드리운 짙은 그늘 — 먹청록 그림자, 이끼빛 밝은 곳.
 
 [resource]
 script = ExtResource("1_look")
 detail_texture = ExtResource("2_grain")
 detail_px = 600.0
-detail_strength = 0.5
+detail_strength = 0.45
 pivot = 0.5
 tint_split = 0.3
-value_mult = 1.0
-saturation = 0.85
-contrast = 1.25
-shadow_tint = Color(0.38, 0.28, 0.46, 1)
-light_tint = Color(1, 0.94, 0.86, 1)
-tint_mix = 0.38
+value_mult = 0.97
+saturation = 0.9
+contrast = 1.2
+shadow_tint = Color(0.1, 0.18, 0.16, 1)
+light_tint = Color(0.9, 0.96, 0.91, 1)
+tint_mix = 0.4

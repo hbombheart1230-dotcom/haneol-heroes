@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/cc2_insect.tres" id="e_cc2_insect"]
 [ext_resource type="Resource" path="res://data/enemies/cc2_stalker.tres" id="e_cc2_stalker"]
 [ext_resource type="Resource" path="res://data/formations/cc2_hopper_swarm.tres" id="f_form"]
-; 구역 색 입힘 (2026-12-07 2장 차별화 ②): 1장 초충도·양귀비·연못 look 대신 자기 것 (가지밭 보라·산차조기 연보라·원추리 호박빛). id 이름은 그대로 둠.
+; 오죽헌 뜰 (2026-12-07 사용자 「오죽헌 가자」): 1장 초충도와 닮은 가지밭·산차조기·원추리 그림 대신 오죽헌 오죽 숲길·툇마루 마당·기와 담 뒤뜰 (Codex 그림, tools/art/make_ojukheon_maps.py·ojukheon_layout.py). 적·우두머리·물결은 그대로. id 이름은 그대로 둠.
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/cc2_hopper_swarm_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
@@ -17,24 +17,16 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/chochungdo2_grass_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/chochungdo2_grass_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/chochungdo2_grass_3.tres" id="hz_3"]
-[ext_resource type="Resource" path="res://data/stages/looks/chochungdo2_eggplant.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/ojukheon_path.tres" id="look"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/chochungdo2_a.ogg" id="2_music"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/brush.png" id="p_brush"]
+[ext_resource type="Texture2D" path="res://assets/props/ojukheon/ojuk_clump_a.png" id="p_oj_a"]
+[ext_resource type="Texture2D" path="res://assets/props/ojukheon/ojuk_clump_b.png" id="p_oj_b"]
+[ext_resource type="Texture2D" path="res://assets/props/ojukheon/giwa_wall.png" id="p_giwa"]
+[ext_resource type="Texture2D" path="res://assets/props/ojukheon/toenmaru.png" id="p_maru"]
+[ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/onggi_jars.png" id="p_onggi"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/inkstone.png" id="p_inkstone"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/rock_a.png" id="p_rock_a"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/rock_b.png" id="p_rock_b"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_cockscomb.png" id="p_s_cockscomb"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_cucumber.png" id="p_s_cucumber"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_daylily.png" id="p_s_daylily"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_eggplant.png" id="p_s_eggplant"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_orange_flower.png" id="p_s_orange_flower"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_poppy.png" id="p_s_poppy"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_smartweed.png" id="p_s_smartweed"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_watermelon.png" id="p_s_watermelon"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_butterfly_red.png" id="p_s_butterfly_red"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_butterfly_white.png" id="p_s_butterfly_white"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_moth_eggplant.png" id="p_s_moth_eggplant"]
-[ext_resource type="Texture2D" path="res://assets/props/chochungdo/screen_dragonfly.png" id="p_s_dragonfly"]
 [ext_resource type="Resource" path="res://data/enemies/cc_mantis_captain.tres" id="e_cc_mantis_captain"]
 [ext_resource type="Resource" path="res://data/enemies/cc2_hopper_a.tres" id="e_cc_grasshopper"]
 [ext_resource type="Resource" path="res://data/enemies/cc2_beetle.tres" id="e_cc_beetle"]
@@ -46,8 +38,8 @@
 [ext_resource type="Resource" path="res://data/songs/v05_chochungdo2.tres" id="song"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
 
-[ext_resource type="Resource" path="res://data/stages/looks/chochungdo2_salvia.tres" id="look_poppy"]
-[ext_resource type="Resource" path="res://data/stages/looks/chochungdo2_daylily.tres" id="look_pond"]
+[ext_resource type="Resource" path="res://data/stages/looks/ojukheon_yard.tres" id="look_poppy"]
+[ext_resource type="Resource" path="res://data/stages/looks/ojukheon_backyard.tres" id="look_pond"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
 [ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
@@ -140,12 +132,12 @@ script = ExtResource("z_script")
 vignette = 0.35
 vignette_bleed = 0.5
 vignette_reach = 0.0
-title = "가지밭"
+title = "오죽 숲길"
 waves = 2
 exit_dir = Vector2(1, 0)
-entry = Vector2(-769, 4)
-prompt = "산차조기 꽃밭으로 내닫기"
-exits = PackedVector2Array(872, 4)
+entry = Vector2(-769, -124)
+prompt = "툇마루 마당으로 내닫기"
+exits = PackedVector2Array(872, -124)
 
 [sub_resource type="Resource" id="Zone_poppy"]
 script = ExtResource("z_script")
@@ -153,15 +145,15 @@ vignette = 0.5
 vignette_bleed = 0.5
 vignette_reach = 0.0
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
-title = "산차조기 꽃밭"
+title = "툇마루 마당"
 waves = 2
-walk_area = PackedVector2Array(-915, -361, -331, -407, 234, -407, 908, -306, 908, 423, 489, 459, 15, 623, -149, 952, -605, 970, -915, 605)
+walk_area = PackedVector2Array(-915, -598, 908, -598, 908, 532, 580, 605, 526, 842, -514, 842, -587, 605, -915, 532)
 exit_dir = Vector2(1, 0)
-entry = Vector2(-769, 58)
-prompt = "원추리 언덕으로 내닫기"
-background_path = "res://assets/backgrounds/chochungdo2_salvia.png"
+entry = Vector2(-769, -15)
+prompt = "기와 담 뒤뜰로 내닫기"
+background_path = "res://assets/backgrounds/ojukheon_yard.png"
 props = false
-exits = PackedVector2Array(872, 58)
+exits = PackedVector2Array(872, -15)
 look = ExtResource("look_poppy")
 
 [sub_resource type="Resource" id="Zone_pond"]
@@ -170,24 +162,24 @@ vignette = 0.65
 vignette_bleed = 0.5
 vignette_reach = 0.0
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
-title = "원추리 언덕"
+title = "기와 담 뒤뜰"
 waves = 2
-walk_area = PackedVector2Array(-915, -306, -76, -361, 197, -525, 343, -616, 416, -871, 781, -962, 872, -853, 908, -598, 908, 204, 343, 241, 88, 514, -204, 788, -404, 860, -915, 842)
-entry = Vector2(-769, 58)
-background_path = "res://assets/backgrounds/chochungdo2_daylily.png"
+walk_area = PackedVector2Array(-915, -853, 143, -871, 671, -853, 763, -780, 781, 241, 690, 551, 380, 605, 234, 1243, -313, 1243, -386, 696, -915, 678)
+entry = Vector2(-769, -88)
+background_path = "res://assets/backgrounds/ojukheon_backyard.png"
 props = false
 has_boss_at = true
-boss_at = Vector2(580, -871)
+boss_at = Vector2(471, -598)
 look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
 id = &"chochungdo2_garden"
-year_label = "그림 속"
-title = "초충도 다른 폭"
-; 이야기 한 줄: 확정 2026-12-02 (build/plan/v05_story_lines.md). 옛 설명 글: 신사임당이 그린 또 다른 풀과 벌레의 그림
-subtitle = "다른 폭에서 벌레가 깨었다"
+year_label = "사임당이 자란 오죽헌 뒤뜰"
+title = "오죽헌 뜰"
+; 이야기 한 줄: 사용자 12-07 「사임당이 자란 오죽헌 뒤뜰, 검은 대나무 그림자 사이로 먹 벌레가 깨어났다.」 — 한 줄로 그리는 칸이라 앞은 year_label, 뒤는 subtitle에 나눔 (옛: 그림 속 / 다른 폭에서 벌레가 깨었다, 2026-12-02)
+subtitle = "검은 대나무 그림자 사이로 먹 벌레가 깨어났다"
 victory_line = "풀숲에 바람만 남았다"
 music = ExtResource("2_music")
 hero_hint = "사임당"
@@ -204,8 +196,8 @@ zones = Array[ExtResource("z_script")]([SubResource("Zone_field"), SubResource("
 zone_hop = ExtResource("hop_feel")
 boss = ExtResource("e_cc_frog")
 card_art = ExtResource("card")
-floor_base = Color(0.884, 0.746, 0.563, 1)
-floor_stain = Color(0.55, 0.5, 0.42, 1)
+floor_base = Color(0.471, 0.47, 0.369, 1)
+floor_stain = Color(0.36, 0.4, 0.32, 1)
 vignette = 0.4
 vignette_bleed = 0.5
 vignette_reach = 0.0
@@ -213,21 +205,21 @@ prop_shadow = 0.35
 look = ExtResource("look")
 camera_zoom = 1.09
 grass_per_mpx = 0.0
-grass_color = Color(0.36, 0.45, 0.25, 0.6)
+grass_color = Color(0.22, 0.34, 0.24, 0.6)
 rock_per_mpx = 0.0
 rock_color = Color(0.45, 0.42, 0.36, 0.5)
 clear_radius = 260.0
 seed = 7406
-prop_textures = Array[Texture2D]([ExtResource("p_brush"), ExtResource("p_inkstone"), ExtResource("p_rock_a"), ExtResource("p_rock_b"), ExtResource("p_s_cockscomb"), ExtResource("p_s_cockscomb"), ExtResource("p_s_cucumber"), ExtResource("p_s_cucumber"), ExtResource("p_s_daylily"), ExtResource("p_s_daylily"), ExtResource("p_s_eggplant"), ExtResource("p_s_eggplant"), ExtResource("p_s_orange_flower"), ExtResource("p_s_orange_flower"), ExtResource("p_s_poppy"), ExtResource("p_s_poppy"), ExtResource("p_s_smartweed"), ExtResource("p_s_smartweed"), ExtResource("p_s_watermelon"), ExtResource("p_s_watermelon"), ExtResource("p_s_butterfly_red"), ExtResource("p_s_butterfly_white"), ExtResource("p_s_moth_eggplant"), ExtResource("p_s_dragonfly")])
-picture_props_per_mpx = 2.4
+prop_textures = Array[Texture2D]([ExtResource("p_oj_a"), ExtResource("p_oj_a"), ExtResource("p_oj_a"), ExtResource("p_oj_b"), ExtResource("p_oj_b"), ExtResource("p_oj_b"), ExtResource("p_giwa"), ExtResource("p_giwa"), ExtResource("p_maru"), ExtResource("p_onggi"), ExtResource("p_onggi"), ExtResource("p_rock_a"), ExtResource("p_rock_b"), ExtResource("p_inkstone")])
+picture_props_per_mpx = 1.6
 prop_scale_min = 0.85
 prop_scale_max = 1.2
-background_path = "res://assets/backgrounds/chochungdo2_eggplant.png"
+background_path = "res://assets/backgrounds/ojukheon_path.png"
 background_rect = Rect2(-933, -1400, 1867, 2800)
 prop_inset = 300.0
-walk_area = PackedVector2Array(-915, -452, -386, -525, 161, -489, 562, -525, 908, -507, 908, 423, 489, 496, 88, 605, -113, 970, -386, 1243, -605, 1152, -587, 587, -915, 514)
+walk_area = PackedVector2Array(-915, -798, -386, -853, 343, -817, 908, -780, 908, 496, 562, 569, 343, 842, 234, 1298, -277, 1298, -386, 824, -641, 532, -915, 496)
 map_blockers = PackedVector3Array()
 occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
-solid_props = PackedStringArray("screen_cockscomb", "screen_cucumber", "screen_eggplant", "screen_poppy", "screen_watermelon", "rock_a", "rock_b", "inkstone")
+solid_props = PackedStringArray("ojuk_clump_a", "giwa_wall", "toenmaru", "onggi_jars", "rock_a", "rock_b", "inkstone")
 step_fx = ExtResource("step_fx")
