@@ -145,7 +145,7 @@ func refresh_stats(old_max_hp: int) -> void:
 func apply_control(src: Object, offset: Vector2, seconds: float) -> bool:
 	if not cc_guard.take(src, seconds, Feedback.feel_data().cc_guard_time):
 		return false
-	cc_guard.pull(offset, seconds)  # 영웅 공격 반동과 다른 칸 (공격해도 끌림이 이어진다)
+	cc_guard.pull(offset * cc_taken_scale(), seconds)  # 영웅 공격 반동과 다른 칸 (공격해도 끌림이 이어진다)
 	return true
 
 
@@ -353,3 +353,13 @@ func swing_guarded() -> bool:
 	if hero == null or hero.swing_guard == null:
 		return false
 	return ComboSteps.swinging(get_node_or_null("AutoAttack") as AutoAttack, hero.swing_guard.tail)
+
+
+## 휘두르며 버티는 중 (피해·밀림 줄임): swing_guarded + only_dash_out이면 내닫기 남은 횟수 0일 때만 (광개토 가 버티기).
+func swing_braced() -> bool:
+	return swing_guarded() and not (hero.swing_guard.only_dash_out and dash != null and dash.can_consume())
+
+
+## 지금 끌기·밀치기 거리 배율 (버티는 중이면 SwingGuardData.cc_taken_mult).
+func cc_taken_scale() -> float:
+	return hero.swing_guard.cc_taken_mult if swing_braced() else 1.0

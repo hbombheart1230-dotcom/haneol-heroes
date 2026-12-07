@@ -45,6 +45,8 @@ static func body_tint() -> Color:
 ## 0~1 진하기: 회피 무적 남은 시간 ÷ 전체 (회피로 켜진 무적만, 끝나기 직전 깜빡).
 func strength() -> float:
 	var braced := player.brace.strength() if player else 0.0  # 벽력돌파 단단해짐: 남은 만큼 (치는 내닫기 중에도)
+	if _guard_rim():  # 광개토 가 버티기: 버티는 동안 먹빛 테두리
+		braced = 1.0
 	if DashLook.is_strike(player):  # 치는 내닫기: 회피 금테 없음 (단단해짐만)
 		return braced
 	if DashLook.is_evade(player):  # 피하는 내닫기: 대시 동안 금테
@@ -66,7 +68,14 @@ func strength() -> float:
 func rim_color(k: float) -> Color:
 	if player and player.brace.active() and player.brace.color.a > 0.0 and k <= player.brace.strength():
 		return player.brace.color
+	if _guard_rim():
+		return player.hero.swing_guard.rim_color
 	return data.color
+
+
+## 광개토 가 버티기 테두리를 그릴 때 (SwingGuardData.rim_color 알파 > 0이고 버티는 중).
+func _guard_rim() -> bool:
+	return player != null and player.hero != null and player.hero.swing_guard != null 		and player.hero.swing_guard.rim_color.a > 0.0 and player.swing_braced()
 
 
 func _process(delta: float) -> void:

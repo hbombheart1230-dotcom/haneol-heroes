@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SwingGuardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/swing_guard_data.gd" id="1_g"]
+
+[resource]
+resource_name = "버팀 ×0.85"
+script = ExtResource("1_g")
+damage_taken_mult = 0.85
+tail = 0.15
+keep_pose = true
+only_dash_out = true
+cc_taken_mult = 0.5
+rim_color = Color(0.1, 0.08, 0.06, 0.9)

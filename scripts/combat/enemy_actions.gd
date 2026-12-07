@@ -90,7 +90,7 @@ static func big_push(e: Enemy, p: Player, to_enemy: Vector2) -> bool:
 	var c := HeroCcFeelData.get_default()
 	if c.big_push_px <= 0.0:
 		return false
-	return p.cc_guard.push(-to_enemy * c.big_push_px, c.big_push_time)
+	return p.cc_guard.push(-to_enemy * c.big_push_px * p.cc_taken_scale(), c.big_push_time)
 
 
 ## 예고 자리(target_point)에 적을 세운다 (깃발 꽂기). 같은 적이 spawn_cap 이상 살아 있으면 세우지 않는다.

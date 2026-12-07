@@ -34,7 +34,7 @@
 [ext_resource type="Resource" path="res://data/campaigns/gwanggaeto.tres" id="campaign"]
 [ext_resource type="Resource" path="res://data/heroes/dash_look/gwanggaeto.tres" id="dash_look"]
 [ext_resource type="Resource" path="res://data/heroes/dash_dir/gwanggaeto.tres" id="dash_dir"]
-[ext_resource type="Resource" path="res://data/heroes/guard/gwanggaeto.tres" id="swing_guard"]
+[ext_resource type="Resource" path="res://data/heroes/guard/gwanggaeto_brace_085.tres" id="swing_guard"]
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/gwanggaeto.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/gwanggaeto.tres" id="select_aura"]
