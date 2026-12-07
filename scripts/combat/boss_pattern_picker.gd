@@ -12,6 +12,12 @@ static func shape_of(a: EnemyAttackData) -> int:
 	return int(a.kind) + (100 * (1 + int(a.leap_style)) if a.leap else 0)
 
 
+## a가 바로 전 공격(last_kind = shape_of, -1 = 없음)과 같은 종류인가 — 고르기 밖에서 공격을 바로 넣는 곳(버릇 읽기 등)도
+## 같은 종류 연속 금지를 지키게 (test_boss_sim 'same attack twice').
+static func repeats(a: EnemyAttackData, last_kind: int) -> bool:
+	return a != null and last_kind >= 0 and int(a.kind) == last_kind % 100
+
+
 ## list: EnemyAttackData 배열, last_kind: 바로 전 공격 꼴 (shape_of, -1 = 없음), dist: 영웅까지 거리, roll: 0~1 난수.
 static func pick(list: Array, last_kind: int, dist: float, roll: float) -> EnemyAttackData:
 	if list.is_empty():

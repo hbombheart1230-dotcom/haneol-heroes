@@ -41,13 +41,13 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		e.set_meta(&"shove_named_" + s.draw_name, true)
 		var pool := feel.draw_pool
 		a.first_use[s.draw_name] = pool.first_windup_extra if pool else 0.3
-	a.data = settled(s, d.shove_settle)
+	AttackSwap.to(a, settled(s, d.shove_settle))  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
 
 
 ## 순수 로직: 밀기·당기기 s가 바로 전 공격(last_kind = BossPatternPicker.shape_of, -1 = 없음)과 같은 종류인가.
 ## 같은 종류 연속 금지 (test_boss_sim "same attack twice"): 1장 밀기는 충격파·당기기는 끌기 종류 — 바로 전이 같은 종류면 안 됨.
 static func same_kind(s: EnemyAttackData, last_kind: int) -> bool:
-	return s != null and last_kind >= 0 and int(s.kind) == last_kind % 100
+	return BossPatternPicker.repeats(s, last_kind)  # 버릇 읽기와 같은 규칙 하나
 
 
 ## 크게 (광폭 시작 한 번): 밀고 당기는 거리 × k, 닿는 넓이 × (1 + (k − 1) / 2). 피해·예고는 그대로. 사본.

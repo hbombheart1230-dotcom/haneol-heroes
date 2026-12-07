@@ -10,7 +10,6 @@
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
 
-[ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 
 [ext_resource type="Resource" path="res://data/enemies/draw/fg_rider_pool.tres" id="draw_pool"]
 
@@ -30,10 +29,6 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 chain_restart = true
-
-[sub_resource type="Resource" id="Beh_miss"]
-script = ExtResource("beh_script")
-miss_answer = SubResource("Ride_back")
 
 [sub_resource type="Resource" id="El_charge_follow"]
 script = ExtResource("2_attack")
@@ -77,6 +72,8 @@ damage = 20
 cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
+follow_up = SubResource("Ride_back")
+follow_if_evaded = true
 
 [sub_resource type="Resource" id="El_cone_combo"]
 script = ExtResource("2_attack")
@@ -152,7 +149,6 @@ color = Color(0.45, 0.28, 0.6, 1)
 patterns = Array[ExtResource("2_attack")]([SubResource("El_slam"), SubResource("El_charge")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_summon"), SubResource("Phase_rage")])
 boss_feel = SubResource("Mid_feel")
-behaviour = SubResource("Beh_miss")
 boss_hp_by_hero = {
 "gwanggaeto": 0.8,
 "shin_saimdang": 1.1,

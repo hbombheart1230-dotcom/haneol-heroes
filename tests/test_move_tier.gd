@@ -160,8 +160,16 @@ func test_normal_frog_wall_leap_gets_a_direction() -> void:
 	assert_bool(frog.has_meta(MidCues.WALL_DIR)).is_true()
 
 
-func test_normal_rider_rides_back_on_rhythm() -> void:
-	var rider := _spawn("fg_rider", Vector2(0, -300), 0)
-	player.global_position = Vector2.ZERO
-	var d := rider.data.behaviour.miss_answer
-	assert_bool(_tick_until(rider, d, rider.data.move_rhythm + 1.0, func() -> void: MidAnswers.tick(rider, DT))).is_true()
+## 4군 6진 기마 되돌아 돌진은 답 공격이 아니라 데이터 이어치기 (메인 12-08: 같은 공격 연속 금지의 예외는 follow_up뿐):
+## 돌진이 빗나가면(맞았으면 없음) 되돌아 돌진. 모든 난이도 같은 데이터.
+func test_rider_ride_back_is_a_data_follow_up() -> void:
+	var d := load("res://data/enemies/fg_rider.tres") as EnemyData
+	var charge: EnemyAttackData = null
+	for a: EnemyAttackData in d.patterns:
+		if a.kind == EnemyAttackData.Kind.CHARGE:
+			charge = a
+	assert_object(charge).is_not_null()
+	assert_object(charge.follow_up).is_not_null()
+	assert_int(int(charge.follow_up.kind)).is_equal(int(EnemyAttackData.Kind.CHARGE))
+	assert_bool(charge.follow_if_evaded).is_true()
+	assert_object(d.behaviour).is_null()

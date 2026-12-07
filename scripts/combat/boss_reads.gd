@@ -31,8 +31,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			var next_ok: float = e.get_meta(&"read_next", -INF)
 			var d := want_habit(e.attack, t, now - near_since if near_since >= 0.0 else 0.0,
 				now - far_since if far_since >= 0.0 else 0.0, now >= next_ok)
-			if d:
-				e.attack.data = _live(e.data, d)
+			if d and AttackSwap.to(e.attack, _live(e.data, d)):  # 같은 공격 연속 금지 문 (AttackSwap)
 				e.set_meta(&"read_next", now + t.habit_cooldown * float(e.get_meta(&"read_cd_mult", 1.0)))  # 약점 노리기면 짧게 (BossHell)
 				e.remove_meta(&"read_near")
 				e.remove_meta(&"read_far")
@@ -83,9 +82,11 @@ static func want_dash_punish(dashing: bool, recent: bool, fresh: bool, a: EnemyA
 static func want_habit(a: EnemyAttack, t: EnemyTraitData, near_secs: float, far_secs: float, ready: bool) -> EnemyAttackData:
 	if not ready or a.state != EnemyAttack.State.READY or a.is_chaining():
 		return null
-	if t.habit_near_attack and near_secs >= t.habit_near_secs and not same(a.data, t.habit_near_attack):
+	if t.habit_near_attack and near_secs >= t.habit_near_secs and not same(a.data, t.habit_near_attack) \
+			and not BossPatternPicker.repeats(t.habit_near_attack, a.last_kind):  # 바로 전과 같은 종류면 안 (같은 공격 연속 금지)
 		return t.habit_near_attack
-	if t.habit_far_attack and far_secs >= t.habit_far_secs and not same(a.data, t.habit_far_attack):
+	if t.habit_far_attack and far_secs >= t.habit_far_secs and not same(a.data, t.habit_far_attack) \
+			and not BossPatternPicker.repeats(t.habit_far_attack, a.last_kind):
 		return t.habit_far_attack
 	return null
 

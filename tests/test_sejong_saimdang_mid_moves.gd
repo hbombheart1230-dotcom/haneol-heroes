@@ -102,17 +102,15 @@ func test_sand_veil() -> void:
 	assert_bool(AuraTricks.hides(s, Vector2(0, 0))).is_false()
 
 
-## 4군 6진 기마: 빗나간 돌진 → 경직 대신 곧 되돌아 돌진.
+## 4군 6진 기마: 빗나간 돌진 → 되돌아 돌진 (12-08부터 데이터 이어치기 follow_up + follow_if_evaded — test_move_tier가 데이터를 봄).
 func test_rider_returns_after_miss() -> void:
 	var e := _spawn("fg_rider", Vector2(0, -300))
-	player.global_position = Vector2(0, 100)
-	e.attack.state = EnemyAttack.State.RECOVER
-	e.attack.set("_timer", 1.3)
-	e.attack.set("_cooldown", 1.6)
-	MidCues.on_charge_missed(e)
-	assert_bool(_step(e, 0.8)).is_true()
-	assert_object(e.attack.data).is_same(e.data.behaviour.miss_answer)
-	e.attack.cancel()
+	var charge: EnemyAttackData = null
+	for a: EnemyAttackData in e.data.patterns:
+		if a.kind == EnemyAttackData.Kind.CHARGE:
+			charge = a
+	assert_object(charge.follow_up).is_not_null()
+	assert_bool(charge.follow_if_evaded).is_true()
 
 
 ## 4군 6진 털가죽 궁수: 느려짐이 풀리는 순간 바로 겨눔.
