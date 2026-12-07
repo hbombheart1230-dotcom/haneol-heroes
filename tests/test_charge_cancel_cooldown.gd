@@ -90,26 +90,49 @@ func test_focus_loss_cancel_keeps_the_cooldown() -> void:
 		r.ctrl._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 
 
-## 구역 넘기(SkillCaster.cancel_runs)가 아직 안 친 기술을 끊으면 쿨타임을 돌려준다 (이미 친 기술은 그대로 씀).
-func test_cancelled_run_before_any_hit_refunds_the_cooldown() -> void:
+## 구역 넘기(SkillCaster.cancel_runs)가 아직 아무 일도 안 한 기술을 끊으면 쿨타임을 돌려준다.
+## 맞힘 수가 아니라 '나갔는지'로: 빈 곳에 놓은 별·끌어온 천둥처럼 0타라도 나간 기술은 그대로 씀 (독립 검토).
+func test_cancelled_run_before_it_fires_refunds_the_cooldown() -> void:
 	r.setup("gwanggaeto")
 	r.caster._cd[SkillCaster.Slot.CHARGE] = 5.0
 	r.caster.runs.add(SkillCaster.Slot.CHARGE, Pending.new())
-	var hit := Pending.new()
-	hit.hits = 2
+	var fired := Fired.new()  # 나갔지만 아직 0타
 	r.caster._cd[SkillCaster.Slot.TAP] = 3.0
-	r.caster.runs.add(SkillCaster.Slot.TAP, hit)
+	r.caster.runs.add(SkillCaster.Slot.TAP, fired)
 	var keep := SkillRun.new()  # 그만두지 않는 기술 (기본 cancel = false)
 	r.caster._cd[SkillCaster.Slot.DASH] = 4.0
 	r.caster.runs.add(SkillCaster.Slot.DASH, keep)
 	r.caster.cancel_runs()
 	assert_bool(r.caster.is_ready(SkillCaster.Slot.CHARGE)).is_true()  # 안 나감 → 돌려줌
-	assert_float(r.caster.cooldown_left(SkillCaster.Slot.TAP)).is_equal(3.0)  # 이미 맞힘 → 그대로
+	assert_float(r.caster.cooldown_left(SkillCaster.Slot.TAP)).is_equal(3.0)  # 나갔음(0타) → 그대로
 	assert_float(r.caster.cooldown_left(SkillCaster.Slot.DASH)).is_equal(4.0)  # 끊기지 않음 → 그대로
 
 
-## 착지 전처럼 아직 안 친 진행 (그만두면 cancelled).
+## 광개토 땅울림: 착지 전엔 안 나간 것, 그만두면 쿨타임을 돌려줄 대상.
+func test_quake_before_landing_counts_as_unfired() -> void:
+	var land := QuakeSkill.LandRun.new(QuakeSkill.new(), SkillContext.new())
+	assert_bool(land.unfired()).is_true()
+	assert_bool(land.cancel()).is_true()
+	assert_bool(land.unfired()).is_false()  # 그만둔 뒤엔 끝남
+	assert_bool(SkillRun.new().unfired()).is_false()  # 기본: 나간 것으로 본다
+
+
+## 착지 전처럼 아직 아무 일도 안 한 진행 (그만두면 cancelled).
 class Pending extends SkillRun:
+	func unfired() -> bool:
+		return not finished
+
+	func cancel() -> bool:
+		finished = true
+		cancelled = true
+		return true
+
+	func tick(_delta: float) -> bool:
+		return finished
+
+
+## 빈 곳에 놓은 별처럼 나갔지만 아직 0타인 진행 (그만둘 수는 있음).
+class Fired extends SkillRun:
 	func cancel() -> bool:
 		finished = true
 		cancelled = true

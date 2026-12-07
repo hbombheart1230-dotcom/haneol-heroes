@@ -108,6 +108,10 @@ class LandRun extends SkillRun:
 		ctx = p_ctx
 		left = p_skill.land_delay()
 
+	## 착지 전 (아직 내리찍지 않음): 구역 넘기로 그만두면 쿨타임을 돌려준다.
+	func unfired() -> bool:
+		return after == null and not finished
+
 	## 구역 넘기: 착지 전이면 새 구역에서 내리찍지 않는다.
 	func cancel() -> bool:
 		if after == null and not finished:
