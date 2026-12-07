@@ -75,6 +75,9 @@ func test_real_run_logs_dash_rows() -> void:
 	p.dash.charges = p.dash.max_charges
 	assert_bool(p.request_dash(Vector2.RIGHT)).is_true()
 	assert_int(log.lines.size()).is_equal(n0 + 1)
+	if log.lines.size() <= n0:
+		main.queue_free()
+		return
 	var l := log.lines[n0]
 	assert_int(l.split(",").size()).is_equal(HitRecord.COLUMNS.size())
 	assert_str(_col(l, "row")).is_equal("dash")
@@ -101,6 +104,10 @@ func test_real_run_logs_dash_rows() -> void:
 	p.dash.charges = 1
 	n0 = log.lines.size()
 	assert_bool(p.request_dash(Vector2.LEFT)).is_true()
+	assert_int(log.lines.size()).is_equal(n0 + 1)
+	if log.lines.size() <= n0:
+		main.queue_free()
+		return
 	l = log.lines[n0]
 	assert_str(_col(l, "ch_before")).is_equal("1")
 	assert_str(_col(l, "ch")).is_equal("0")
@@ -110,23 +117,27 @@ func test_real_run_logs_dash_rows() -> void:
 	assert_str(_col(l, "tell_dist")).is_equal(str(e_d))
 	assert_str(_col(l, "enemy")).is_equal("waegun_elite")
 	assert_int(_recorded).is_equal(0)  # 내닫기는 화면 꼬리표를 안 낸다
-	# 맞음 줄: row=hit, 지금 남은 수
+	log.write()
+	assert_str(log.path).is_equal("")  # 내닫기 줄만 있으면 파일을 안 쓴다 (최근 KEEP개 자리)
+	# 맞음 줄: row=hit, 맞은 순간 남은 수 (기록은 프레임 끝 — 그 사이 다시 차도 맞은 순간 값)
 	for i in 40:
 		await get_tree().physics_frame
-	p.dash.charges = 1
-	p.dash._progress = 0.0  # 기록(프레임 끝) 전에 다시 차지 않게
+	p.dash.charges = 0
 	p._hurt_cd = 0.0
 	p.grant_invulnerability(0.0)
 	HitLog.cur = grunt
 	var hit := p.apply_hit(3, &"arrow")
 	HitLog.cur = null
+	p.dash.charges = 1  # 프레임 끝 기록 전에 다시 참
 	await get_tree().process_frame
 	assert_bool(hit).is_true()
 	if hit:
 		l = log.lines[log.lines.size() - 1]
 		assert_str(_col(l, "row")).is_equal("hit")
-		assert_str(_col(l, "ch")).is_equal("1")
+		assert_str(_col(l, "ch")).is_equal("0")
 		assert_str(_col(l, "ch_before")).is_equal("")
 		assert_int(_recorded).is_equal(1)
+		log.write()
+		assert_str(log.path).is_not_empty()  # 맞음이 있으면 쓴다
 	main.queue_free()
 	await get_tree().process_frame

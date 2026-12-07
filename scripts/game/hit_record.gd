@@ -108,9 +108,9 @@ static func state_of(p: Player) -> String:
 	return "+".join(t) if not t.is_empty() else "-"
 
 
-## 맞은 한 건. cause = HitLog.last, src = HitLog.src, list = 지금 적들.
+## 맞은 한 건. cause = HitLog.last, src = HitLog.src, list = 지금 적들. ch = 맞은 순간 남은 내닫기 (-1이면 지금 값).
 func hit(p: Player, amount: int, cause: StringName, src: Object, now: float, wave: String, level: int, view: Rect2,
-		list: Array) -> Dictionary:
+		list: Array, ch := -1) -> Dictionary:
 	var e: Enemy = src as Enemy if is_instance_valid(src) else null
 	var r: Dictionary = rec.get(e, {}) if e else {}
 	var multi := now - _last_hurt <= SWARM_T
@@ -136,7 +136,7 @@ func hit(p: Player, amount: int, cause: StringName, src: Object, now: float, wav
 		"vis0": int(r.get("vis0", false)), "vis": int(r.get("vis", false)), "hid": int(r.get("hid", false)), "behind": int(behind),
 		"state": state_of(p), "multi": int(multi), "dist": roundi(to_src.length()), "lv": level, "near": near, "tells": tells,
 		"dir": to_src.normalized() if e else Vector2.ZERO, "row": "hit", "hero": String(p.hero.id) if p.hero else "-",
-		"ch": p.dash.charges if p.dash else 0, "ch_max": p.dash.max_charges if p.dash else 0}
+		"ch": ch if ch >= 0 else (p.dash.charges if p.dash else 0), "ch_max": p.dash.max_charges if p.dash else 0}
 
 
 ## 화면 꼬리표: 원인 (반격 버릇이면 '반격'), 친 적이 지금 화면 밖이면 ' · 화면 밖'.
