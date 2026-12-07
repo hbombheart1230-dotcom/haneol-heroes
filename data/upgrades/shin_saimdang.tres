@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_inked.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/shin_saimdang_ink_trap.tres" id="syn_b"]
+[ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [sub_resource type="Resource" id="Mod_critter_more_0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -44,6 +45,7 @@ icon = ExtResource("icon_critter_more")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_more_0"), SubResource("Mod_critter_more_1")])
 
 [sub_resource type="Resource" id="Mod_critter_dmg_v0"]
@@ -62,6 +64,7 @@ icon = ExtResource("icon_critter_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_critter_long_0"]
@@ -80,6 +83,7 @@ icon = ExtResource("icon_critter_long")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_long_0")])
 
 [sub_resource type="Resource" id="Mod_critter_quick_0"]
@@ -112,6 +116,7 @@ icon = ExtResource("icon_critter_quick")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_critter_quick_0"), SubResource("Mod_critter_quick_1"), SubResource("Mod_critter_quick_2")])
 
 [sub_resource type="Resource" id="Mod_ink_long_0"]
@@ -130,6 +135,7 @@ icon = ExtResource("icon_ink_long")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_long_0")])
 
 [sub_resource type="Resource" id="Mod_ink_heavy_0"]
@@ -148,6 +154,7 @@ icon = ExtResource("icon_ink_heavy")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_heavy_0")])
 
 [sub_resource type="Resource" id="Mod_ink_dmg_v0"]
@@ -166,6 +173,7 @@ icon = ExtResource("icon_ink_dmg")
 color = Color(0.2, 0.2, 0.25, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_ink_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_canvas_wide_0"]
@@ -184,6 +192,7 @@ icon = ExtResource("icon_canvas_wide")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_wide_0")])
 
 [sub_resource type="Resource" id="Mod_canvas_hold_0"]
@@ -202,6 +211,7 @@ icon = ExtResource("icon_canvas_hold")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_hold_0")])
 
 [sub_resource type="Resource" id="Mod_canvas_dmg_v0"]
@@ -221,6 +231,7 @@ icon = ExtResource("icon_canvas_dmg")
 color = Color(0.55, 0.3, 0.62, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"ink"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_canvas_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_plum_heal_0"]
@@ -239,6 +250,7 @@ icon = ExtResource("icon_plum_heal")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_heal_0")])
 
 [sub_resource type="Resource" id="Mod_plum_dmg_v0"]
@@ -258,6 +270,7 @@ icon = ExtResource("icon_plum_dmg")
 color = Color(0.85, 0.4, 0.55, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"critter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_plum_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_vitality_v0"]
@@ -304,7 +317,20 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_brush_v0"), SubResource("Mod_brush_v1")])
 
+[sub_resource type="Resource" id="Branch_ink"]
+script = ExtResource("5_branch")
+id = &"ink"
+title = "먹"
+color = Color(0.78, 0.8, 0.86, 1)
+
+[sub_resource type="Resource" id="Branch_critter"]
+script = ExtResource("5_branch")
+id = &"critter"
+title = "벌레"
+color = Color(0.62, 0.88, 0.48, 1)
+
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_critter_more"), SubResource("Up_critter_dmg"), SubResource("Up_critter_long"), SubResource("Up_critter_quick"), SubResource("Up_ink_long"), SubResource("Up_ink_heavy"), SubResource("Up_ink_dmg"), SubResource("Up_canvas_wide"), SubResource("Up_canvas_hold"), SubResource("Up_canvas_dmg"), SubResource("Up_plum_heal"), SubResource("Up_plum_dmg"), SubResource("Up_vitality"), SubResource("Up_brush")])
 synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])
+branches = Array[ExtResource("5_branch")]([SubResource("Branch_ink"), SubResource("Branch_critter")])

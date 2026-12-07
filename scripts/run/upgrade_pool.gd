@@ -5,6 +5,18 @@ extends Resource
 @export var upgrades: Array[UpgradeDef] = []
 ## 패 짝 (둘 다 가지면 맞물리는 효과, SynergyDef). 비어 있으면 없음.
 @export var synergies: Array[SynergyDef] = []
+## 이 영웅의 갈래 둘 (BranchDef, 일반 패의 UpgradeDef.branch가 가리킴). 비어 있으면 갈래 없음.
+@export var branches: Array[BranchDef] = []
+
+
+## 패의 갈래 (없거나 공용이면 null).
+func branch_of(u: UpgradeDef) -> BranchDef:
+	if u == null or u.branch == &"":
+		return null
+	for b in branches:
+		if b and b.id == u.branch:
+			return b
+	return null
 
 
 ## 아직 최대로 고르지 않은 것 중 가중치로 count개를 겹치지 않게 뽑는다.
