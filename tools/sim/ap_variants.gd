@@ -15,10 +15,11 @@ extends RefCounted
 ##   (메인 12-08 사용자 승인, feat/boss-smarts — 데이터는 data/combat/boss_*.tres, 이 짝에서만 우두머리에 단다)
 ##   sb_<tier>_<stat>_<k>  능력치 배율 기울기 짝 (설계 stat_bands 12-07, 메인 12-08): StatBands.table에 모든 전장·난이도 줄 하나.
 ##     tier elite·mid·boss·frenzy (졸병 없음), stat hp·dmg·as·mv, 예 sb_boss_dmg_1.25. 데이터 파일은 그대로.
+##   v4_off  적 다양화 4묶음 끔 (probe/v4-myeong, 18.6 위 — k_* 손잡이는 이 가지에 feat/boss-smarts가 없어 뺌)
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "v4_off"]
 
 static var _base := {}
 
@@ -41,9 +42,9 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
-	if v.begins_with("k_"):
-		_knob(feel, fz, v)
-		print("[vs-variant] ns %s frenzy %s" % [v, str(fz != null)])
+	if v == "v4_off":  # 적 다양화 4묶음 짝 (명량·한산 12-08): 예전 닌자 찌르기·대형 한꺼번에·그림자 사본 없음
+		_v4_off()
+		print("[vs-variant] ns v4_off")
 		return
 	match v:
 		"fz_gap":
@@ -117,27 +118,20 @@ static func _band(v: String) -> void:
 	print("[vs-variant] sb %s tier %d %s %.2f" % [v, r.tier, SB_STAT[p[2]], float(p[3])])
 
 
-## 우두머리 손잡이 A~E (메인 12-08): 그 우두머리 feel에 데이터를 달거나 (A·B·C) 광폭 값을 바꿈 (E). D는 A·C의 부르기 확률.
-static func _knob(feel: BossFeelData, fz: BossFrenzyData, v: String) -> void:
-	if feel == null:
-		return
-	match v:
-		"k_a", "k_ad":
-			_keep(feel, "breakout")
-			var a := (load("res://data/combat/boss_breakout.tres") as BossBreakoutData).duplicate() as BossBreakoutData
-			if v == "k_a":
-				a.call_chance_by_mode = PackedFloat32Array([0.0])
-			feel.breakout = a
-		"k_b":
-			_keep(feel, "spacing")
-			feel.spacing = load("res://data/combat/boss_spacing.tres")
-		"k_c", "k_cd":
-			_keep(feel, "evade")
-			var c := (load("res://data/combat/boss_evade.tres") as BossEvadeData).duplicate() as BossEvadeData
-			if v == "k_c":
-				c.call_chance_by_mode = PackedFloat32Array([0.0])
-			feel.evade = c
-		"k_e":
-			if fz:
-				_keep(fz, "mid_next_by_level")
-				fz.mid_next_by_level = PackedInt32Array([0, 1, 2])
+## 4묶음 끔: 해골·검은 자객 공격을 졸병 찌르기로, 명량 십자·한산 세 줄을 한 줄 한꺼번에(한산 본), 그림자 사본 없음.
+static func _v4_off() -> void:
+	var soldier := (load("res://data/enemies/waegun_soldier.tres") as EnemyData).attack
+	for id in ["myeong_skull_ninja", "myeong_dark_ninja"]:
+		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
+		_keep(e, "attack")
+		_keep(e, "preferred_range")
+		e.attack = soldier
+		e.preferred_range = 0.0
+	var sh := load("res://data/enemies/myeong_shadow.tres") as EnemyData
+	_keep(sh, "mirror_copy")
+	sh.mirror_copy = null
+	for f in ["myeong_gunner_cross", "myeong_gunner_cross_w1", "hansan_gunner_line", "hansan_gunner_line_w1"]:
+		var d := load("res://data/formations/%s.tres" % f) as FormationData
+		for kv in [["shape", FormationData.Shape.LINE], ["spacing", 64.0], ["rows", 1], ["fire_groups", 1], ["group_sfx", &""]]:
+			_keep(d, kv[0])
+			d.set(kv[0], kv[1])
