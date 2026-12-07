@@ -111,7 +111,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, top, size.x, band_height), Color(UiStyle.LACQUER, 0.85 * a))
 	draw_line(Vector2(0, top), Vector2(size.x, top), Color(UiStyle.GOLD, a), 2.0)
 	draw_line(Vector2(0, top + band_height), Vector2(size.x, top + band_height), Color(UiStyle.GOLD, a), 2.0)
-	var lines := current.text.split("\n")
+	var lines := Loc.t(current.text).split("\n")
 	for i in lines.size():
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top + 46.0 + i * 40.0), lines[i], font_px, Color(UiStyle.PAPER, a), size.x,
 			Color(0, 0, 0, 0.9 * a), 5)

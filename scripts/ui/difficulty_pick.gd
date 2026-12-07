@@ -50,9 +50,9 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 			Color(UiStyle.PAPER, 0.55), r.size.x, Color(0, 0, 0, 0.6), 2)
 		return
 	# 단추 위에 자물쇠 + "<단계>: <여는 조건>" 한 줄 (단추 폭보다 길어 위로 띄운다)
-	var line := "%s · %s" % [locked.title, locked.unlock_hint]
+	var line := "%s · %s" % [Loc.t(locked.title), Loc.t(locked.unlock_hint)]
 	var y := r.position.y - 10.0
-	var w := UiStyle.BODY_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var w := UiStyle.BODY_FONT.get_string_size(Loc.t(line), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	var x := r.end.x - w
 	lock_icon(c, Vector2(x - 16.0, y - 7.0), Color(UiStyle.PAPER, 0.75))
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y), line, 16, Color(UiStyle.PAPER, 0.75), -1, Color(0, 0, 0, 0.7), 3)

@@ -9,7 +9,7 @@ enum Role { BAND, SKILL, NAME, DESC, LABEL, VALUE, LEVEL }
 
 ## 한 줄: 화면 글 그리기와 겹침 시험이 같은 값을 쓴다.
 static func row(role: Role, text: String, font: Font, px: int, col: Color, left: float, width: float, base: float) -> Dictionary:
-	var sw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var sw := font.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var box := Rect2(left + (width - sw) * 0.5, base - font.get_ascent(px), sw, font.get_ascent(px) + font.get_descent(px))
 	return {"role": role, "text": text, "font": font, "px": px, "color": col, "pos": Vector2(left, base), "width": width,
 		"box": box}
@@ -28,7 +28,7 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	var w := r.size.x
 	var x := r.position.x
 	var st := {"y": icon_rect(c, r).end.y + c.icon_gap}  # 람다는 지역 변수를 복사하므로 사전으로 쌓는 자리를 넘긴다
-	var parts := u.title.split(" · ")
+	var parts := Loc.t(u.title).split(" · ")  # 나누기 전에 옮긴다
 	var add := func(role: Role, text: String, font: Font, px: int, col: Color, gap_after: float) -> void:
 		var base: float = st["y"] + font.get_ascent(px)
 		out.append(row(role, text, font, px, col, x, w, base))
@@ -40,13 +40,13 @@ static func rows(c: UpgradeCards, u: UpgradeDef, r: Rect2) -> Array[Dictionary]:
 	st["y"] += c.block_gap
 	var vals := c.values_of(u)
 	if vals.is_empty():
-		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, u.description.replace("\n", " "), c.desc_px, w - 24.0, 3):
+		for line in UpgradeCards.wrap_lines(UiStyle.BODY_FONT, Loc.t(u.description).replace("\n", " "), c.desc_px, w - 24.0, 3):
 			add.call(Role.DESC, line, UiStyle.BODY_FONT, c.desc_px, UiStyle.PAPER, c.row_gap)
 	for v in vals:  # 값 이름은 작게, "지금 → 뒤"는 크게 금색
 		add.call(Role.LABEL, v["label"], UiStyle.BODY_FONT, c.value_label_px, UiStyle.PAPER, c.row_gap)
 		var both: String = v["text"] if v.has("text") else "%s → %s" % [v["from"], v["to"]]  # 판정 크기는 비율 한 줄
 		var room := w - c.side_pad * 2.0
-		if v.has("text") or UiStyle.BODY_FONT.get_string_size(both, HORIZONTAL_ALIGNMENT_LEFT, -1, c.value_px).x <= room:
+		if v.has("text") or UiStyle.BODY_FONT.get_string_size(Loc.t(both), HORIZONTAL_ALIGNMENT_LEFT, -1, c.value_px).x <= room:
 			add.call(Role.VALUE, both, UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.value_gap)
 		else:  # 넓은 숫자: 글씨를 줄이지 않고 두 줄로
 			add.call(Role.VALUE, String(v["from"]), UiStyle.BODY_FONT, c.value_px, UiStyle.GOLD, c.row_gap)

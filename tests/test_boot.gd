@@ -28,6 +28,7 @@ func _boot(with_video: bool) -> Node:
 	var b := (load(BOOT) as PackedScene).instantiate()
 	b.main_scene = LIGHT
 	b.change_scene = false
+	b.ask_language = false  # 언어 고르기 화면은 test_language가 본다
 	if not with_video:
 		b.opening.stream = null
 	add_child(b)

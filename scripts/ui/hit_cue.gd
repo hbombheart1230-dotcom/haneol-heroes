@@ -72,7 +72,7 @@ func _draw() -> void:
 		var tag_pos := at + Vector2(0, -TAG_AT - 34.0 * i)  # 친 적을 모르면 (장판·불길) 머리 위
 		if d.length() > 0.5:
 			_arrow(at + d * ARROW_FROM, at + d * ARROW_TO, a)
-			var half := UiStyle.BODY_FONT.get_string_size(String(s["tag"]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX).x * 0.5
+			var half := UiStyle.BODY_FONT.get_string_size(Loc.t(String(s["tag"])), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_PX).x * 0.5
 			tag_pos = at + d * (ARROW_TO + TAG_GAP + half * absf(d.x) + FONT_PX * 0.6 * absf(d.y)) \
 				+ Vector2(0, FONT_PX * 0.35 - 40.0 * i)
 		tag_pos = tag_pos.clamp(Vector2(90, 60), vp - Vector2(90, 30))

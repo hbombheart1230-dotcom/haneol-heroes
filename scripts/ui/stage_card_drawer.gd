@@ -32,13 +32,16 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 	var year := st.year_label if st else slot.year_label
 	var title := st.title if st else slot.title
 	var col := UiStyle.GOLD if lit else Color(UiStyle.PAPER, 0.45)
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 50), "%d번째 전장%s" % [i + 1, "  ·  " + year if year != "" else ""],
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 50), Loc.t("%d번째 전장%s") % [i + 1, "  ·  " + Loc.t(year) if year != "" else ""],
 		20, Color(UiStyle.PAPER, 0.7 if lit else 0.4), -1, Color(0, 0, 0, 0.6), 3)
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, r.position.y + 112), title if title != "" else "· · ·", 50, col, -1)
+	var room := r.end.x - 150.0 - x  # 오른쪽 이김 도장·칸 앞까지 (영어만 줄인다)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, r.position.y + 112), title if title != "" else "· · ·",
+		UiStyle.fit_px(UiStyle.TITLE_FONT, title, 50, room), col, -1)
 	if s == CampaignProgress.State.LOCKED:  # 왜 잠겼는지 카드에 바로
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), "앞 전장을 이기면 열립니다", 19, Color(UiStyle.PAPER, 0.6), -1, Color(0, 0, 0, 0.6), 3)
 	elif st and st.subtitle != "":
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), st.entry_line(player.display_name if player else owner.display_name).split("\n")[0], 19,
+		var line := st.entry_line(player.display_name if player else owner.display_name).split("\n")[0]
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), line, UiStyle.fit_px(UiStyle.BODY_FONT, line, 19, room),
 			Color(UiStyle.PAPER, 0.75 if lit else 0.35), -1, Color(0, 0, 0, 0.6), 3)
 	var rec := record_line(player, slot.id)
 	if rec != "":
@@ -56,10 +59,10 @@ static func record_line(player: HeroData, id: StringName) -> String:
 	var r: Dictionary = GameSettings.record_of(player.id, id) if player else {}
 	if r.is_empty() or int(r.get("level", 0)) <= 0:
 		return ""
-	var out := "가장 높은 경지 %d" % int(r["level"])
+	var out := Loc.t("가장 높은 경지 %d") % int(r["level"])
 	var t := float(r.get("time", 0.0))
 	if t > 0.0:
-		out += "  ·  가장 빨리 %d:%02d" % [floori(t / 60.0), floori(t) % 60]
+		out += Loc.t("  ·  가장 빨리 %d:%02d") % [floori(t / 60.0), floori(t) % 60]
 	return out
 
 

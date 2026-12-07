@@ -1,0 +1,617 @@
+# 한얼: 영웅들 — English (upgrades). msgid = 한국어 원문 그대로 (Loc.t 열쇠). 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "뇌진격 · 넓은 진동"
+msgstr "Thunderquake · Wide Quake"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "충격파 범위 +25%"
+msgstr "Shockwave area +25%"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "뇌진격 · 거듭 울림"
+msgstr "Thunderquake · Echo"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "충격이 한 번 더 울린다"
+msgstr "The shock rings out once more"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "뇌진격 · 혼절"
+msgstr "Thunderquake · Daze"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "기절 +0.3초"
+msgstr "Stun +0.3s"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "뇌진격 · 날려 보냄"
+msgstr "Thunderquake · Blast Away"
+
+#: data/upgrades/gwanggaeto.tres:description data/upgrades/yi_sun_sin.tres:description
+msgid "맞은 적이 더 멀리 날아간다"
+msgstr "Enemies hit are knocked farther"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "벽력돌파 · 거듭 벼락"
+msgstr "Bolt Rush · Second Bolt"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "길 위에 벼락이 한 번 더 친다"
+msgstr "Lightning strikes the path once more"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "벽력돌파 · 넓은 벼락"
+msgstr "Bolt Rush · Wide Bolt"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "폭 +30%"
+msgstr "Width +30%"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "낙뢰 · 많은 벼락"
+msgstr "Thunderfall · More Bolts"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "최대 벼락 +1"
+msgstr "Max bolts +1"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "낙뢰 · 지직임"
+msgstr "Thunderfall · Crackle"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "맞은 자리에 번개가 한 번 더 튄다"
+msgstr "Lightning sparks once more where it lands"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "낙뢰 · 빠른 충전"
+msgstr "Thunderfall · Quick Charge"
+
+#: data/upgrades/gwanggaeto.tres:description data/upgrades/sejong.tres:description
+msgid "충전 시간 -25%"
+msgstr "Charge time -25%"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "정복자의 일격 · 거듭 내리찍기"
+msgstr "Conqueror Slam · Re-Slam"
+
+#: data/upgrades/gwanggaeto.tres:description
+msgid "한 번 더 내리찍는다\n범위 +15%"
+msgstr "Slams down once more\nArea +15%"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "정복자의 일격 · 기회"
+msgstr "Conqueror Slam · Opening"
+
+#: data/upgrades/gwanggaeto.tres:description data/upgrades/yi_sun_sin.tres:description
+msgid "반격 가능 시간 +0.35초"
+msgstr "Counter window +0.35s"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "돌격 · 숨 고르기"
+msgstr "Rush · Breather"
+
+#: data/upgrades/gwanggaeto.tres:description data/upgrades/yi_sun_sin.tres:description
+msgid "내닫기 충전 시간 -20%"
+msgstr "Dash charge time -20%"
+
+#: data/upgrades/gwanggaeto.tres:description data/upgrades/sejong.tres:description
+msgid "먹 고리가 공격을 한 번 막아 준다\n숨 고르기마다 다시 찬다"
+msgstr "An ink ring blocks one attack\nRefills at every Breather"
+
+#: data/upgrades/gwanggaeto.tres:title
+msgid "대검 · 빠른 칼"
+msgstr "Greatsword · Quick Blade"
+
+#: data/upgrades/gwanggaeto.tres:description data/upgrades/sejong.tres:description
+msgid "기본 공격 속도 +20%"
+msgstr "Basic attack speed +20%"
+
+#: data/upgrades/gwanggaeto_major.tres:title
+msgid "뇌진격 · 여진"
+msgstr "Thunderquake · Aftershock"
+
+#: data/upgrades/gwanggaeto_major.tres:description
+msgid "0.5초 뒤 같은 자리에\n두 번째 충격파 (피해 70%)"
+msgstr "0.5s later, a second shockwave\nin the same spot (70% damage)"
+
+#: data/upgrades/gwanggaeto_major.tres:title
+msgid "벽력돌파 · 감전 지대"
+msgstr "Bolt Rush · Shock Field"
+
+#: data/upgrades/gwanggaeto_major.tres:description
+msgid "내리친 길 가운데에 2.5초\n감전 지대"
+msgstr "Leaves a 2.5s shock field\nin the middle of the path"
+
+#: data/upgrades/gwanggaeto_major.tres:title
+msgid "낙뢰 · 연쇄"
+msgstr "Thunderfall · Chain"
+
+#: data/upgrades/gwanggaeto_major.tres:description
+msgid "벼락마다 근처 적\n두 명에게 튄다"
+msgstr "Each bolt jumps to\ntwo nearby enemies"
+
+#: data/upgrades/gwanggaeto_major.tres:title
+msgid "정복자의 일격 · 천둥 군림"
+msgstr "Conqueror Slam · Thunder Reign"
+
+#: data/upgrades/gwanggaeto_major.tres:description
+msgid "내리찍은 자리에 3초\n천둥 지대"
+msgstr "Leaves a 3s thunder field\nwhere it slams"
+
+#: data/upgrades/sejong.tres:title
+msgid "정음진 · 잦은 획"
+msgstr "Hangul Circle · Swift Strokes"
+
+#: data/upgrades/sejong.tres:description
+msgid "글자가 더 자주 친다"
+msgstr "Letters strike more often"
+
+#: data/upgrades/sejong.tres:title
+msgid "정음진 · 넓은 고리"
+msgstr "Hangul Circle · Wide Ring"
+
+#: data/upgrades/sejong.tres:description
+msgid "고리 반경 +20%"
+msgstr "Ring radius +20%"
+
+#: data/upgrades/sejong.tres:title
+msgid "정음진 · 긴 울림"
+msgstr "Hangul Circle · Long Echo"
+
+#: data/upgrades/sejong.tres:description
+msgid "지속 +1.5초"
+msgstr "Duration +1.5s"
+
+#: data/upgrades/sejong.tres:title
+msgid "정음진 · 빠른 붓"
+msgstr "Hangul Circle · Quick Brush"
+
+#: data/upgrades/sejong.tres:description
+msgid "재사용 대기 -20% (연타 마무리 포함)"
+msgstr "Cooldown -20% (Combo Finisher included)"
+
+#: data/upgrades/sejong.tres:title
+msgid "유성 · 거듭 별"
+msgstr "Meteor · Second Star"
+
+#: data/upgrades/sejong.tres:description
+msgid "별이 한 번 더 떨어진다"
+msgstr "A star falls once more"
+
+#: data/upgrades/sejong.tres:title
+msgid "유성 · 큰 별"
+msgstr "Meteor · Great Star"
+
+#: data/upgrades/sejong.tres:description
+msgid "범위 +25%"
+msgstr "Area +25%"
+
+#: data/upgrades/sejong.tres:title
+msgid "성좌진 · 많은 별"
+msgstr "Constellation · More Stars"
+
+#: data/upgrades/sejong.tres:description
+msgid "최대 별 +1"
+msgstr "Max stars +1"
+
+#: data/upgrades/sejong.tres:title
+msgid "성좌진 · 굵은 별빛"
+msgstr "Constellation · Bold Light"
+
+#: data/upgrades/sejong.tres:description
+msgid "별빛 줄 폭 +30%"
+msgstr "Starlight beam width +30%"
+
+#: data/upgrades/sejong.tres:title
+msgid "성좌진 · 빠른 관측"
+msgstr "Constellation · Quick Sight"
+
+#: data/upgrades/sejong.tres:title
+msgid "해시계 · 긴 그림자"
+msgstr "Sundial · Long Shadow"
+
+#: data/upgrades/sejong.tres:description
+msgid "느려짐 +0.5초"
+msgstr "Slow +0.5s"
+
+#: data/upgrades/sejong.tres:title
+msgid "해시계 · 짧은 멈춤"
+msgstr "Sundial · Brief Halt"
+
+#: data/upgrades/sejong.tres:description
+msgid "느려진 적이 잠깐 멈춘다"
+msgstr "Slowed enemies freeze briefly"
+
+#: data/upgrades/sejong.tres:title
+msgid "문자탄 · 빠른 글자"
+msgstr "Letter Shot · Quick Letters"
+
+#: data/upgrades/sejong.tres:title
+msgid "걸음"
+msgstr "Stride"
+
+#: data/upgrades/sejong.tres:description data/upgrades/yi_sun_sin.tres:description
+msgid "이동 속도 +10%"
+msgstr "Move speed +10%"
+
+#: data/upgrades/sejong.tres:title
+msgid "문자탄 · 번지는 글자"
+msgstr "Letter Shot · Spreading Ink"
+
+#: data/upgrades/sejong.tres:description
+msgid "기본 공격 번짐 범위 +30%"
+msgstr "Basic attack splash area +30%"
+
+#: data/upgrades/sejong_major.tres:title
+msgid "정음진 · 두 겹 고리"
+msgstr "Hangul Circle · Twin Rings"
+
+#: data/upgrades/sejong_major.tres:description
+msgid "바깥에 글자 고리가 하나 더\n반대로 돈다"
+msgstr "A second ring of letters outside\nspins the other way"
+
+#: data/upgrades/sejong_major.tres:title
+msgid "유성 · 유성우"
+msgstr "Meteor · Meteor Shower"
+
+#: data/upgrades/sejong_major.tres:description
+msgid "주변에 작은 별 넷이 더 떨어진다"
+msgstr "Four small stars fall around it"
+
+#: data/upgrades/sejong_major.tres:title
+msgid "성좌진 · 북두칠성"
+msgstr "Constellation · Big Dipper"
+
+#: data/upgrades/sejong_major.tres:description
+msgid "별마다 터진다"
+msgstr "Every star bursts"
+
+#: data/upgrades/sejong_major.tres:title
+msgid "해시계 · 멈춘 시간"
+msgstr "Sundial · Time Stop"
+
+#: data/upgrades/sejong_major.tres:description
+msgid "느려진 적이 잠시 완전히 멈춘다"
+msgstr "Slowed enemies freeze completely for a moment"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "풀벌레 · 한 마리 더"
+msgstr "Insects · One More"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "부를 때 한 마리 더 · 한꺼번에 남는 수 +2"
+msgstr "One more per Call · Max at once +2"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "풀벌레 · 오래 사는 벌레"
+msgstr "Insects · Long-Lived"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "풀벌레가 1.5초 더 머문다"
+msgstr "Insects stay 1.5s longer"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "풀벌레 · 한 입 더"
+msgstr "Insects · One More Bite"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "무는 횟수 +1"
+msgstr "Bites +1"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "풀벌레 · 빠른 붓"
+msgstr "Insects · Quick Brush"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "풀벌레가 20% 더 빨리 날고 자주 물며 한 번 더 문다"
+msgstr "Insects fly 20% faster, bite more often, and bite once more"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "발묵 · 깊은 먹"
+msgstr "Ink Bloom · Deep Ink"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "번짐 지속 +1초"
+msgstr "Spread duration +1s"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "발묵 · 진한 먹"
+msgstr "Ink Bloom · Thick Ink"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "더 느리게 (속도 -20%)"
+msgstr "Slows harder (speed -20%)"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "발묵 · 넓은 먹"
+msgstr "Ink Bloom · Wide Ink"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "번짐 폭 +25%"
+msgstr "Spread width +25%"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "화폭 · 넓은 화폭"
+msgstr "Canvas · Wide Canvas"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "최대 반경 +20%"
+msgstr "Max radius +20%"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "화폭 · 오래 가둠"
+msgstr "Canvas · Long Hold"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "최대 가둠 +0.5초"
+msgstr "Max trap time +0.5s"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "화폭 · 조임"
+msgstr "Canvas · Squeeze"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "가둔 적을 한 번 더 조인다"
+msgstr "Squeezes trapped enemies once more"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "매화 · 향기"
+msgstr "Plum · Fragrance"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "반격 회복 +4"
+msgstr "Counter heal +4"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "매화 · 거듭 꽃잎"
+msgstr "Plum · Second Petals"
+
+#: data/upgrades/shin_saimdang.tres:description
+msgid "꽃잎이 한 번 더 친다"
+msgstr "Petals strike once more"
+
+#: data/upgrades/shin_saimdang.tres:title
+msgid "붓 · 빠른 붓끝"
+msgstr "Brush · Quick Tip"
+
+#: data/upgrades/shin_saimdang_major.tres:title
+msgid "풀벌레 · 화접도"
+msgstr "Insects · Butterflies"
+
+#: data/upgrades/shin_saimdang_major.tres:description
+msgid "나비 셋이 더 날아온다"
+msgstr "Three more butterflies fly in"
+
+#: data/upgrades/shin_saimdang_major.tres:title
+msgid "발묵 · 먹구름"
+msgstr "Ink Bloom · Ink Cloud"
+
+#: data/upgrades/shin_saimdang_major.tres:description
+msgid "번진 먹이 끝날 때 터진다"
+msgstr "The spread ink bursts as it fades"
+
+#: data/upgrades/shin_saimdang_major.tres:title
+msgid "화폭 · 병풍"
+msgstr "Canvas · Folding Screen"
+
+#: data/upgrades/shin_saimdang_major.tres:description
+msgid "가둔 적에게 두 배 피해"
+msgstr "Double damage to trapped enemies"
+
+#: data/upgrades/shin_saimdang_major.tres:title
+msgid "매화 · 꽃비"
+msgstr "Plum · Petal Rain"
+
+#: data/upgrades/shin_saimdang_major.tres:description
+msgid "꽃잎이 3초간 남아 계속 피해"
+msgstr "Petals linger 3s, dealing damage"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "해룡참 · 넓은 물결"
+msgstr "Dragon Cleave · Wide Wave"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "베기 범위 +25%"
+msgstr "Slash area +25%"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "해룡참 · 겹물결"
+msgstr "Dragon Cleave · Twin Wave"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "같은 자리를 한 번 더 벤다"
+msgstr "Slashes the same spot once more"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "해룡참 · 날려 보냄"
+msgstr "Dragon Cleave · Blast Away"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "파도격 · 연파"
+msgstr "Tide Strike · Rolling Waves"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "연타 +1회"
+msgstr "Combo +1 hit"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "파도격 · 긴 물길"
+msgstr "Tide Strike · Long Current"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "길이 +25%, 폭 +15%"
+msgstr "Length +25%, width +15%"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "해일검기 · 큰 해일"
+msgstr "Tsunami Edge · Great Tsunami"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "물결 크기 +30%"
+msgstr "Wave size +30%"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "해일검기 · 빠른 충전"
+msgstr "Tsunami Edge · Quick Charge"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "반격 · 칼물결"
+msgstr "Counter · Blade Wave"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "반격 때 칼날 두 줄이 사방으로\n범위 +15%"
+msgstr "Two lines of blades burst out on Counter\nArea +15%"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "반격 · 기회"
+msgstr "Counter · Opening"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "무영보 · 고른 숨"
+msgstr "Shadowstep · Even Breath"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "기본 검 · 빠른 칼"
+msgstr "Basic Sword · Quick Blade"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "발놀림"
+msgstr "Footwork"
+
+#: data/upgrades/yi_sun_sin_major.tres:title
+msgid "해룡참 · 소용돌이"
+msgstr "Dragon Cleave · Whirlpool"
+
+#: data/upgrades/yi_sun_sin_major.tres:description
+msgid "베고 난 자리에 2초간\n적을 끌어당기는 소용돌이"
+msgstr "Leaves a 2s whirlpool that\npulls enemies in"
+
+#: data/upgrades/yi_sun_sin_major.tres:title
+msgid "파도격 · 물보라"
+msgstr "Tide Strike · Spray Burst"
+
+#: data/upgrades/yi_sun_sin_major.tres:description
+msgid "물길 끝에서 크게 터진다"
+msgstr "Bursts hard at the end of the current"
+
+#: data/upgrades/yi_sun_sin_major.tres:title
+msgid "해일검기 · 세 갈래"
+msgstr "Tsunami Edge · Trident"
+
+#: data/upgrades/yi_sun_sin_major.tres:description
+msgid "물결이 세 갈래로 퍼진다"
+msgstr "The wave splits three ways"
+
+#: data/upgrades/yi_sun_sin_major.tres:title
+msgid "반격 · 사방 검기"
+msgstr "Counter · Blade Storm"
+
+#: data/upgrades/yi_sun_sin_major.tres:description
+msgid "반격 때 여덟 방향으로\n관통 검기"
+msgstr "On Counter, piercing blade waves\nin eight directions"
+
+#: data/upgrades/synergies/gwanggaeto_aftershock.tres:label
+msgid "땅울림"
+msgstr "Rumble"
+
+#: data/upgrades/synergies/gwanggaeto_aftershock.tres:title
+msgid "땅울림 마무리"
+msgstr "Rumble Finisher"
+
+#: data/upgrades/synergies/gwanggaeto_aftershock.tres:description
+msgid "기절한 적이 둘레에 있을 때 낸 뇌진격이\n0.35초 뒤 한 번 더 울린다 (피해 50%)."
+msgstr "Thunderquake with a stunned enemy nearby\nrings again 0.35s later (50% damage)."
+
+#: data/upgrades/synergies/gwanggaeto_shock.tres:mark_label data/upgrades/synergies/gwanggaeto_shock.tres:title
+msgid "감전"
+msgstr "Shocked"
+
+#: data/upgrades/synergies/gwanggaeto_shock.tres:bonus_label
+msgid "벼락 맞은 적"
+msgstr "Bolt-struck"
+
+#: data/upgrades/synergies/gwanggaeto_shock.tres:description
+msgid "벽력돌파에 맞은 적은 4초간 감전된다.\n감전된 적에게 낙뢰 피해 1.4배."
+msgstr "Bolt Rush shocks enemies for 4s.\nThunderfall deals 1.4x to shocked foes."
+
+#: data/upgrades/synergies/sejong_noon.tres:title
+msgid "정오의 그림자"
+msgstr "Noon Shadow"
+
+#: data/upgrades/synergies/sejong_noon.tres:description
+msgid "느려진 적이 정음진 글자에 맞을 때마다\n느려짐이 0.3초 늘어난다 (최대 3초, 우두머리 절반)."
+msgstr "Each Hangul Circle hit on a slowed foe\nadds 0.3s slow (max 3s, half on Warlords)."
+
+#: data/upgrades/synergies/sejong_starlit.tres:
+msgid "경복궁에서 짝패가 안 보였다"
+msgstr "No Pair Talisman appeared at Gyeongbokgung"
+
+#: data/upgrades/synergies/sejong_starlit.tres:mark_label
+msgid "별빛"
+msgstr "Starlit"
+
+#: data/upgrades/synergies/sejong_starlit.tres:bonus_label data/upgrades/synergies/sejong_starlit.tres:title
+msgid "별빛 글자"
+msgstr "Starlit Letters"
+
+#: data/upgrades/synergies/sejong_starlit.tres:description
+msgid "성좌진 별빛에 닿은 적은 3초간 별빛을 띤다.\n별빛 띤 적에게 정음진 피해 1.5배."
+msgstr "Constellation light marks foes Starlit for 3s.\nHangul Circle deals 1.5x to Starlit foes."
+
+#: data/upgrades/synergies/shin_saimdang_inked.tres:mark_label
+msgid "먹"
+msgstr "Inked"
+
+#: data/upgrades/synergies/shin_saimdang_inked.tres:bonus_label
+msgid "먹 먹은 적"
+msgstr "Ink-soaked"
+
+#: data/upgrades/synergies/shin_saimdang_inked.tres:title
+msgid "먹 먹은 풀벌레"
+msgstr "Ink-Fed Insects"
+
+#: data/upgrades/synergies/shin_saimdang_inked.tres:description
+msgid "발묵 번짐에 닿은 적은 3초간 먹이 묻는다.\n먹 묻은 적에게 풀벌레 피해 1.4배."
+msgstr "Ink Bloom stains foes with ink for 3s.\nInsects deal 1.4x to inked foes."
+
+#: data/upgrades/synergies/shin_saimdang_ink_trap.tres:title
+msgid "그림 속 먹"
+msgstr "Ink in the Painting"
+
+#: data/upgrades/synergies/shin_saimdang_ink_trap.tres:description
+msgid "화폭에 갇힌 적 둘레에 작은 먹이 번져\n가까운 적을 느리게 한다 (피해 없음)."
+msgstr "Ink seeps around canvas-trapped foes\nand slows enemies nearby (no damage)."
+
+#: data/upgrades/synergies/yi_sun_sin_surge.tres:echo_label
+msgid "노도"
+msgstr "Raging Tide"
+
+#: data/upgrades/synergies/yi_sun_sin_surge.tres:title
+msgid "노도 마무리"
+msgstr "Raging Tide Finisher"
+
+#: data/upgrades/synergies/yi_sun_sin_surge.tres:description
+msgid "반격 뒤 3초 안에 낸 해룡참이\n한 번 더 휘감는다 (피해 60%)."
+msgstr "Dragon Cleave within 3s of a Counter\nsweeps once more (60% damage)."
+
+#: data/upgrades/synergies/yi_sun_sin_wet.tres:mark_label
+msgid "젖음"
+msgstr "Soaked"
+
+#: data/upgrades/synergies/yi_sun_sin_wet.tres:bonus_label
+msgid "물먹은 적"
+msgstr "Waterlogged"
+
+#: data/upgrades/synergies/yi_sun_sin_wet.tres:title
+msgid "젖은 바다"
+msgstr "Soaked Sea"
+
+#: data/upgrades/synergies/yi_sun_sin_wet.tres:description
+msgid "파도격에 맞은 적은 4초간 젖는다.\n젖은 적에게 해일검기 피해 1.5배."
+msgstr "Tide Strike soaks enemies for 4s.\nTsunami Edge deals 1.5x to soaked foes."

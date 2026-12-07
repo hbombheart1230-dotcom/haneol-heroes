@@ -176,8 +176,8 @@ static func dim_rects(vp: Vector2, holes: Array[Rect2]) -> Array[Rect2]:
 
 ## 이름표 크기 (제목·설명 중 넓은 쪽 + 안쪽 여백).
 func label_size(m: CoachMarkData) -> Vector2:
-	var tw := UiStyle.TITLE_FONT.get_string_size(m.title, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_TITLE_PX).x
-	var sw := UiStyle.BODY_FONT.get_string_size(m.sub, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SUB_PX).x if m.sub != "" else 0.0
+	var tw := UiStyle.TITLE_FONT.get_string_size(Loc.t(m.title), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_TITLE_PX).x
+	var sw := UiStyle.BODY_FONT.get_string_size(Loc.t(m.sub), HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SUB_PX).x if m.sub != "" else 0.0
 	var h := LABEL_TITLE_PX + LABEL_PAD * 1.4 + (LABEL_SUB_PX + 8.0 if m.sub != "" else 0.0)
 	return Vector2(maxf(tw, sw) + LABEL_PAD * 2.0, h)
 
@@ -204,7 +204,7 @@ func label_rects() -> Array[Rect2]:
 ## 아래 안내 글("화면을 누르면 시작합니다")의 자리: 위쪽 가운데 (영웅 묶음 오른쪽·톱니 왼쪽 사이, 아래 오른쪽 기술 자리와 안 겹침).
 func footer_rect() -> Rect2:
 	var vp := _vp()
-	var w := (UiStyle.BODY_FONT.get_string_size(list.footer, HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_PX).x if list else 0.0) + 8.0
+	var w := (UiStyle.BODY_FONT.get_string_size(Loc.t(list.footer), HORIZONTAL_ALIGNMENT_LEFT, -1, FOOTER_PX).x if list else 0.0) + 8.0
 	return Rect2((vp.x - w) * 0.5, 150.0, w, FOOTER_PX + 14.0)
 
 

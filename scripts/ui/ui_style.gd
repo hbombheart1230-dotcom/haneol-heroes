@@ -1,7 +1,7 @@
 class_name UiStyle
 extends RefCounted
 ## 화면 꾸밈 공통 (하데스 참고 → 한국풍): 궁체(덕온공주체) 글자, 옻칠 판 + 금박 테두리.
-## 화면 글자는 모두 한글로 쓴다 (영문 표기 없음).
+## 화면 글자는 모두 한글로 쓴다 (영문 표기 없음). 영어를 고르면 그리는 이 길목에서 옮긴다 (Loc.t, 한국어면 그대로).
 ## 글꼴: 국립한글박물관 덕온공주체 (공공누리 제3유형: 출처 표시, 변경 금지 → 원본 파일 그대로 넣는다, 글자 줄이기 금지).
 ## 제목·본문을 한 글꼴로 쓰지만, 나중에 나눌 수 있게 이름은 둘로 둔다.
 
@@ -44,10 +44,21 @@ static func button(c: CanvasItem, r: Rect2, label: String, px: int = 38, pressed
 ## 테두리 있는 글자 (가운데 정렬 기본). width < 0이면 왼쪽 정렬.
 static func text(c: CanvasItem, font: Font, pos: Vector2, s: String, px: int, col: Color, width: float = -1.0,
 		outline: Color = Color(0, 0, 0, 0.75), outline_px: int = 6) -> void:
+	s = Loc.t(s)
 	var align := HORIZONTAL_ALIGNMENT_LEFT if width < 0.0 else HORIZONTAL_ALIGNMENT_CENTER
 	if outline_px > 0:
 		c.draw_string_outline(font, pos, s, align, width, px, outline_px, Color(outline, outline.a * col.a))
 	c.draw_string(font, pos, s, align, width, px, col)
+
+
+## 영어 글이 width를 넘으면 넘지 않을 때까지 글자를 줄인 크기 (한국어는 늘 px 그대로 — 한국어 화면은 바꾸지 않는다).
+static func fit_px(font: Font, s: String, px: int, width: float, min_px: int = 11) -> int:
+	if not Loc.english or width <= 0.0:
+		return px
+	s = Loc.t(s)
+	while px > min_px and font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > width:
+		px -= 1
+	return px
 
 
 ## 붓으로 그은 가로 금선 (제목 아래 장식).

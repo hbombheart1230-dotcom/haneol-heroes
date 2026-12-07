@@ -102,7 +102,7 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 		return false
 	var h := heroes[slot]
 	if not h.playable:
-		notice = "%s · 준비 중" % h.display_name
+		notice = Loc.t("%s · 준비 중") % Loc.t(h.display_name)
 		_notice_left = 1.6
 		return false
 	if locks.has(String(h.id)):
@@ -218,7 +218,7 @@ func _draw_card(i: int) -> void:
 	var name_y := r.end.y - 44.0
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, name_y), h.display_name, 46,
 		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
-	var tag := h.tagline.split("\n")[0] if h.playable else "준비 중"
+	var tag := Loc.t(h.tagline).split("\n")[0] if h.playable else "준비 중"
 	if locks.has(String(h.id)):
 		tag = String(locks[String(h.id)])
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, name_y + 30), tag, 20, Color(UiStyle.PAPER, 0.85),

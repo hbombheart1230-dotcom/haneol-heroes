@@ -16,8 +16,8 @@ const HERO_SLOT := "{hero_reul}"
 
 ## 화면에 쓸 들어갈 때 줄. 영웅 이름이 없으면 "영웅을".
 func entry_line(hero_name: String) -> String:
-	var n := hero_name if hero_name != "" else "영웅"
-	return subtitle.replace(HERO_SLOT, n + Josa.reul(n))
+	var n := Loc.t(hero_name if hero_name != "" else "영웅")
+	return Loc.t(subtitle).replace(HERO_SLOT, n + Josa.reul(n))
 ## 무대 노래 (구간 넘나들기: 1절 평소 → 후렴 보스 → 후주 승리, 전주는 메뉴·이야기). 있으면 아래 곡들 대신 쓴다.
 @export var song: StageSong
 ## 무대 배경 음악 (반복). song이 없을 때만.

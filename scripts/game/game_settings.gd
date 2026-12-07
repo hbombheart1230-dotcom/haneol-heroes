@@ -66,6 +66,8 @@ static var intro_seen: bool = false
 static var seen_stories: PackedStringArray = PackedStringArray()
 ## true면 한 번 본 이야기는 다시 안 보여 준다. 지금은 매번 보여 준다 (사용자 결정, 나중에 켤 수 있게 남김).
 static var story_once: bool = false
+## 화면 글 언어 ("ko"·"en", 저장). 비면 아직 안 고름 → 처음 켤 때 고르기 화면 (LanguagePick).
+static var language: String = ""
 
 
 ## 설정 "나가기": 앱을 막 켠 것처럼 첫 화면부터 (오프닝 영상은 다시 틀지 않는다, 저장 값은 그대로).
@@ -158,6 +160,7 @@ static func load_settings(path: String = "") -> void:
 		path = settings_path
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
+		Loc.apply(Loc.KO)  # 아직 안 고름: 고르기 화면 전까지 한국어 (언어는 그대로 빈 값)
 		heroes_all_open = false  # 처음 깐 앱: 순신부터 차례로 연다 (HeroUnlock)
 		DifficultyUnlock.ensure_opened(level_cleared)  # 새 저장은 옛 저장이 아니다
 		return
@@ -197,6 +200,8 @@ static func load_settings(path: String = "") -> void:
 	heroes_all_open = bool(cfg.get_value("game", "heroes_all_open", String(cfg.get_value("game", "hero_id", "")) != ""))
 	hero_unlock_seen = PackedStringArray(cfg.get_value("game", "hero_unlock_seen", hero_unlock_seen))
 	hero_unlock_pending = String(cfg.get_value("game", "hero_unlock_pending", ""))
+	language = String(cfg.get_value("display", "language", ""))
+	Loc.apply(language if language != "" else Loc.KO)
 
 
 static func tutorial_seen(hero: StringName) -> bool:
@@ -262,6 +267,8 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "heroes_all_open", heroes_all_open)
 	cfg.set_value("game", "hero_unlock_seen", hero_unlock_seen)
 	cfg.set_value("game", "hero_unlock_pending", hero_unlock_pending)
+	if language != "":
+		cfg.set_value("display", "language", language)
 	return cfg.save(path)
 
 

@@ -57,7 +57,7 @@ func add_hits(n: int = 1) -> void:
 	if not GameSettings.combo_text:
 		return
 	_n = hits.count
-	_label = data.label_format % _n
+	_label = Loc.t(data.label_format) % _n
 	if _age > data.pop_min_gap:  # 다단 타격이 몰아쳐도 매번 튀지 않는다
 		_age = 0.0
 	_alpha = 1.0
@@ -78,7 +78,7 @@ func text_rect() -> Rect2:
 	var px := size_for(_n, finishing(), data)
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
 	var at := vp * data.anchor
-	var w := FONT.get_string_size(_label, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var w := FONT.get_string_size(Loc.t(_label), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	return Rect2(at.x - w * 0.5, at.y - px, w, px * 1.25)
 
 
@@ -133,7 +133,7 @@ static func warm_texts(d: ComboTextData) -> Array:
 	var out: Array = []
 	if d == null:
 		return out
-	var chars := "0123456789" + (d.label_format % 0).replace("0", "")
+	var chars := "0123456789" + (Loc.t(d.label_format) % 0).replace("0", "")
 	var sizes: Array = [d.finish_size]
 	var n := 1
 	while true:

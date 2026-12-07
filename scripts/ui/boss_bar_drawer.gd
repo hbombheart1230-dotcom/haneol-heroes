@@ -60,7 +60,7 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 	var name_text := b.data.display_name if b.data and b.data.display_name != "" else "우두머리"
 	var more := _others_alive(b)
 	if more > 0:  # 같이 나온 중간 우두머리가 더 있다: "이름 외 2"
-		name_text = WaveBannerData.default().more_format % [name_text, more]
+		name_text = Loc.t(WaveBannerData.default().more_format) % [Loc.t(name_text), more]
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y - 16), name_text, BossBanner.fit_px(name_text, 46, name_w), EnemyNameTag.BOSS_COLOR, name_w,
 		Color(0, 0, 0, 0.95), 10)
 

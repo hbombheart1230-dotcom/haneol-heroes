@@ -24,6 +24,8 @@ signal switched(scene: PackedScene)
 @export var main_scene: String = MAIN_SCENE
 ## 시험용: false면 장면을 바꾸지 않고 switched만 낸다 (시험 실행기 장면을 건드리지 않게).
 @export var change_scene: bool = true
+## 언어를 아직 안 골랐으면 영상 전에 고르기 화면 (LanguagePick). 시험은 끈다.
+@export var ask_language: bool = true
 
 ## 입장 곡 재생기 (트리 루트, 본 장면 Feedback이 넘겨받음).
 var music: AudioStreamPlayer
@@ -41,6 +43,29 @@ func _ready() -> void:
 		return
 	GameSettings.load_settings()  # 소리 크기(apply_audio)·저장 — 본 장면도 예전처럼 다시 읽는다 (같은 값)
 	ResourceLoader.load_threaded_request(main_scene)
+	if ask_language and GameSettings.language == "":
+		_ask_language()
+		return
+	_begin()
+
+
+## 처음 켤 때 한 번: 언어를 고른 뒤 저장하고 평소 흐름으로 (영상 → 입장 화면).
+func _ask_language() -> void:
+	var pick := LanguagePick.new()
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	layer.add_child(pick)
+	pick.open(Loc.default_for(OS.get_locale_language()))
+	var code: String = await pick.picked
+	GameSettings.language = code
+	Loc.apply(code)
+	GameSettings.save_settings()
+	layer.queue_free()
+	_begin()
+
+
+func _begin() -> void:
 	if opening and opening.stream and not GameSettings.opening_seen and not GameSettings.title_seen:
 		_played_video = true
 		_start_music()  # StartFlow와 같은 차례: 입장 곡 → 영상

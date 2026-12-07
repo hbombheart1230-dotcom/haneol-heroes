@@ -1,0 +1,449 @@
+# 한얼: 영웅들 — English (stages). msgid = 한국어 원문 그대로 (Loc.t 열쇠). 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: data/campaigns/sejong.tres:title
+msgid "창덕궁"
+msgstr "Changdeokgung"
+
+#: data/campaigns/sejong.tres:title
+msgid "동궁전"
+msgstr "Crown Prince's Hall"
+
+#: data/campaigns/yi_sun_sin.tres:title data/stages/myeongnyang_1597.tres:title
+msgid "명량"
+msgstr "Myeongnyang"
+
+#: data/campaigns/yi_sun_sin.tres:year_label data/stages/myeongnyang_1597.tres:year_label
+msgid "1597년"
+msgstr "1597"
+
+#: data/campaigns/yi_sun_sin.tres:title data/stages/noryang_1598.tres:title
+msgid "노량"
+msgstr "Noryang"
+
+#: data/campaigns/yi_sun_sin.tres:year_label data/stages/noryang_1598.tres:year_label
+msgid "1598년"
+msgstr "1598"
+
+#: data/stages/chochungdo.tres:call_label data/stages/chochungdo2_garden.tres:call_label
+msgid "방아깨비 떼!"
+msgstr "Grasshopper Swarm!"
+
+#: data/stages/chochungdo.tres:title
+msgid "수박밭"
+msgstr "Watermelon Patch"
+
+#: data/stages/chochungdo.tres:prompt
+msgid "양귀비 꽃밭으로 내닫기"
+msgstr "Dash to the Poppy Field"
+
+#: data/stages/chochungdo.tres:title
+msgid "양귀비 꽃밭"
+msgstr "Poppy Field"
+
+#: data/stages/chochungdo.tres:prompt
+msgid "연못가로 내닫기"
+msgstr "Dash to the Pondside"
+
+#: data/stages/chochungdo.tres:title
+msgid "연못가"
+msgstr "Pondside"
+
+#: data/stages/chochungdo.tres:year_label data/stages/chochungdo2_garden.tres:year_label
+msgid "그림 속"
+msgstr "In the Painting"
+
+#: data/stages/chochungdo.tres:title
+msgid "초충도"
+msgstr "Grass and Insects"
+
+#: data/stages/chochungdo.tres:subtitle
+msgid "신사임당이 그린 풀과 벌레의 그림"
+msgstr "Shin Saimdang's painting of grass and insects"
+
+#: data/stages/chochungdo2_garden.tres:title
+msgid "가지밭"
+msgstr "Eggplant Patch"
+
+#: data/stages/chochungdo2_garden.tres:prompt
+msgid "산차조기 꽃밭으로 내닫기"
+msgstr "Dash to the Wild Sage Bed"
+
+#: data/stages/chochungdo2_garden.tres:title
+msgid "산차조기 꽃밭"
+msgstr "Wild Sage Bed"
+
+#: data/stages/chochungdo2_garden.tres:prompt
+msgid "원추리 언덕으로 내닫기"
+msgstr "Dash to Daylily Hill"
+
+#: data/stages/chochungdo2_garden.tres:title
+msgid "원추리 언덕"
+msgstr "Daylily Hill"
+
+#: data/stages/chochungdo2_garden.tres:title
+msgid "초충도 다른 폭"
+msgstr "Grass and Insects II"
+
+#: data/stages/chochungdo2_garden.tres:subtitle
+msgid "다른 폭에서 벌레가 깨었다"
+msgstr "Insects woke in another panel"
+
+#: data/stages/chochungdo2_garden.tres:victory_line
+msgid "풀숲에 바람만 남았다"
+msgstr "Only the wind remains in the grass"
+
+#: data/stages/four_garrisons_1443.tres:call_label data/stages/manchuria_395.tres:call_label
+msgid "궁수대, 쏴라!"
+msgstr "Archers, Fire!"
+
+#: data/stages/four_garrisons_1443.tres:title
+msgid "자작나무 숲"
+msgstr "Birch Forest"
+
+#: data/stages/four_garrisons_1443.tres:prompt
+msgid "진성 공사장으로 내닫기"
+msgstr "Dash to the Fort Works"
+
+#: data/stages/four_garrisons_1443.tres:title
+msgid "진성 공사장"
+msgstr "Fort Works"
+
+#: data/stages/four_garrisons_1443.tres:prompt
+msgid "여진 마을로 내닫기"
+msgstr "Dash to the Jurchen Village"
+
+#: data/stages/four_garrisons_1443.tres:title
+msgid "여진 마을"
+msgstr "Jurchen Village"
+
+#: data/stages/four_garrisons_1443.tres:year_label
+msgid "1443년"
+msgstr "1443"
+
+#: data/stages/four_garrisons_1443.tres:title
+msgid "4군 6진"
+msgstr "Four Garrisons"
+
+#: data/stages/four_garrisons_1443.tres:subtitle
+msgid "얼음 밑 진터가 깨어난다"
+msgstr "The fort beneath the ice awakens"
+
+#: data/stages/four_garrisons_1443.tres:victory_line
+msgid "두만강 얼음이 다시 고요하다"
+msgstr "The Tumen ice lies still again"
+
+#: data/stages/gyeongbokgung_1433.tres:call_label
+msgid "궁수 원진!"
+msgstr "Archer Ring!"
+
+#: data/stages/gyeongbokgung_1433.tres:title
+msgid "궁문 앞 길"
+msgstr "Palace Gate Road"
+
+#: data/stages/gyeongbokgung_1433.tres:prompt
+msgid "궁문 넘어 마당으로 내닫기"
+msgstr "Dash past the gate to the court"
+
+#: data/stages/gyeongbokgung_1433.tres:title
+msgid "경복궁 마당"
+msgstr "Gyeongbokgung Court"
+
+#: data/stages/gyeongbokgung_1433.tres:prompt
+msgid "월대로 내닫기"
+msgstr "Dash to the Royal Terrace"
+
+#: data/stages/gyeongbokgung_1433.tres:title
+msgid "월대"
+msgstr "Royal Terrace"
+
+#: data/stages/gyeongbokgung_1433.tres:year_label
+msgid "1433년"
+msgstr "1433"
+
+#: data/stages/gyeongbokgung_1433.tres:title
+msgid "경복궁"
+msgstr "Gyeongbokgung"
+
+#: data/stages/gyeongbokgung_1433.tres:subtitle
+msgid "세종 15년, 최윤덕이 파저강의 여진을 토벌한 해"
+msgstr "1433: Choe Yun-deok routs the Pajeo Jurchens"
+
+#: data/stages/hansan_1592.tres:call_label data/stages/myeongnyang_1597.tres:call_label
+msgid "철포대, 쏴라!"
+msgstr "Musketeers, Fire!"
+
+#: data/stages/hansan_1592.tres:title
+msgid "판옥선"
+msgstr "Panokseon"
+
+#: data/stages/hansan_1592.tres:prompt
+msgid "왜 중형선으로 내닫기"
+msgstr "Dash to the Wae Warship"
+
+#: data/stages/hansan_1592.tres:title
+msgid "왜 중형선"
+msgstr "Wae Warship"
+
+#: data/stages/hansan_1592.tres:prompt data/stages/myeongnyang_1597.tres:prompt
+msgid "대장선으로 내닫기"
+msgstr "Dash to the Flagship"
+
+#: data/stages/hansan_1592.tres:title
+msgid "왜 대장선"
+msgstr "Wae Flagship"
+
+#: data/stages/hansan_1592.tres:year_label
+msgid "1592년"
+msgstr "1592"
+
+#: data/stages/hansan_1592.tres:title
+msgid "한산도"
+msgstr "Hansan Island"
+
+#: data/stages/hansan_1592.tres:subtitle
+msgid "학익진으로 왜 수군을 크게 무찌른 한산도 대첩"
+msgstr "Hansan, where the Crane Wing crushed the Wae fleet"
+
+#: data/stages/manchuria_395.tres:title data/stages/manchuria_395.tres:title
+msgid "만주 벌판"
+msgstr "Manchurian Plains"
+
+#: data/stages/manchuria_395.tres:prompt
+msgid "목책으로 내닫기"
+msgstr "Dash to the Palisade"
+
+#: data/stages/manchuria_395.tres:title
+msgid "목책 방어선"
+msgstr "Palisade Line"
+
+#: data/stages/manchuria_395.tres:prompt
+msgid "적 본진으로 내닫기"
+msgstr "Dash to the Enemy Camp"
+
+#: data/stages/manchuria_395.tres:title
+msgid "적 본진"
+msgstr "Enemy Camp"
+
+#: data/stages/manchuria_395.tres:year_label
+msgid "395년"
+msgstr "395"
+
+#: data/stages/manchuria_395.tres:subtitle
+msgid "광개토대왕릉비에 새겨진 비려 정벌의 전장"
+msgstr "The Biryeo campaign, carved on Gwanggaeto's Stele"
+
+#: data/stages/mukpodo_garden.tres:title
+msgid "포도 넝쿨 아래"
+msgstr "Under the Vines"
+
+#: data/stages/mukpodo_garden.tres:prompt
+msgid "포도 시렁 길로 내닫기"
+msgstr "Dash to the Trellis Path"
+
+#: data/stages/mukpodo_garden.tres:title
+msgid "포도 시렁 길"
+msgstr "Trellis Path"
+
+#: data/stages/mukpodo_garden.tres:prompt
+msgid "늙은 포도 줄기로 내닫기"
+msgstr "Dash to the Old Vine"
+
+#: data/stages/mukpodo_garden.tres:title
+msgid "늙은 포도 줄기"
+msgstr "Old Vine"
+
+#: data/stages/mukpodo_garden.tres:title
+msgid "묵포도도"
+msgstr "Ink Grapes"
+
+#: data/stages/mukpodo_garden.tres:subtitle
+msgid "번지는 먹 속에서 눈이 떠졌다"
+msgstr "Eyes opened in the spreading ink"
+
+#: data/stages/mukpodo_garden.tres:victory_line
+msgid "먹이 마르고 넝쿨이 고요하다"
+msgstr "The ink dries; the vines are still"
+
+#: data/stages/myeongnyang_1597.tres:title
+msgid "바닷가 진지"
+msgstr "Shore Camp"
+
+#: data/stages/myeongnyang_1597.tres:prompt
+msgid "난파선으로 내닫기"
+msgstr "Dash to the Wreck"
+
+#: data/stages/myeongnyang_1597.tres:title
+msgid "난파선"
+msgstr "Shipwreck"
+
+#: data/stages/myeongnyang_1597.tres:title
+msgid "대장선"
+msgstr "Flagship"
+
+#: data/stages/myeongnyang_1597.tres:subtitle
+msgid "한얼이 {hero_reul} 울돌목에 불렀다"
+msgstr "Haneol called {hero_reul} to Uldolmok"
+
+#: data/stages/myeongnyang_1597.tres:victory_line
+msgid "물살이 다시 우리 편이 되었다"
+msgstr "The tide is on our side again"
+
+#: data/stages/noryang_1598.tres:title
+msgid "불타는 판옥선"
+msgstr "Burning Panokseon"
+
+#: data/stages/noryang_1598.tres:prompt
+msgid "갯벌로 내닫기"
+msgstr "Dash to the Mudflats"
+
+#: data/stages/noryang_1598.tres:title
+msgid "갯벌"
+msgstr "Mudflats"
+
+#: data/stages/noryang_1598.tres:prompt
+msgid "좌초한 대장선으로 내닫기"
+msgstr "Dash to the Stranded Flagship"
+
+#: data/stages/noryang_1598.tres:title
+msgid "좌초 대장선"
+msgstr "Stranded Flagship"
+
+#: data/stages/noryang_1598.tres:subtitle
+msgid "밤바다에 마지막 불씨가 일었다"
+msgstr "A last ember flares on the night sea"
+
+#: data/stages/noryang_1598.tres:victory_line
+msgid "새벽 바다가 잠잠해졌다"
+msgstr "The dawn sea has fallen calm"
+
+#: data/stages/silla_relief_400.tres:title
+msgid "봄 들판 진지"
+msgstr "Spring Field Camp"
+
+#: data/stages/silla_relief_400.tres:prompt
+msgid "강가로 내닫기"
+msgstr "Dash to the Riverbank"
+
+#: data/stages/silla_relief_400.tres:title
+msgid "강가"
+msgstr "Riverbank"
+
+#: data/stages/silla_relief_400.tres:prompt
+msgid "종발성으로 내닫기"
+msgstr "Dash to Jongbal Fortress"
+
+#: data/stages/silla_relief_400.tres:title
+msgid "종발성 언덕"
+msgstr "Jongbal Hill"
+
+#: data/stages/silla_relief_400.tres:year_label
+msgid "400년"
+msgstr "400"
+
+#: data/stages/silla_relief_400.tres:title
+msgid "신라 구원"
+msgstr "Relief of Silla"
+
+#: data/stages/silla_relief_400.tres:subtitle
+msgid "비문 글자 틈으로 왜가 스몄다"
+msgstr "The Wae seeped through the stele's words"
+
+#: data/stages/silla_relief_400.tres:victory_line
+msgid "성을 에워싼 무리가 걷혔다"
+msgstr "The siege around the fortress is lifted"
+
+#: data/stages/tsushima_1419.tres:call_label
+msgid "활을 쏴라!"
+msgstr "Loose Arrows!"
+
+#: data/stages/tsushima_1419.tres:title
+msgid "포구"
+msgstr "Harbor"
+
+#: data/stages/tsushima_1419.tres:prompt
+msgid "어촌으로 내닫기"
+msgstr "Dash to the Fishing Village"
+
+#: data/stages/tsushima_1419.tres:title
+msgid "불타는 어촌"
+msgstr "Burning Village"
+
+#: data/stages/tsushima_1419.tres:prompt
+msgid "니로 숲으로 내닫기"
+msgstr "Dash to Niro Forest"
+
+#: data/stages/tsushima_1419.tres:title
+msgid "니로 숲"
+msgstr "Niro Forest"
+
+#: data/stages/tsushima_1419.tres:year_label
+msgid "1419년"
+msgstr "1419"
+
+#: data/stages/tsushima_1419.tres:title
+msgid "대마도 정벌"
+msgstr "Tsushima Expedition"
+
+#: data/stages/tsushima_1419.tres:subtitle
+msgid "노략의 불길이 포구를 태운다"
+msgstr "Raiders' fires burn the harbor"
+
+#: data/stages/tsushima_1419.tres:victory_line
+msgid "불길 속 포구가 잠잠해졌다"
+msgstr "The burning harbor falls quiet"
+
+#: data/stages/yodong_402.tres:title
+msgid "얼어붙은 요하"
+msgstr "Frozen Liao River"
+
+#: data/stages/yodong_402.tres:prompt
+msgid "성벽 아래로 내닫기"
+msgstr "Dash to the Wall's Foot"
+
+#: data/stages/yodong_402.tres:title
+msgid "성벽 아래"
+msgstr "Below the Walls"
+
+#: data/stages/yodong_402.tres:prompt
+msgid "성벽 위로 내닫기"
+msgstr "Dash onto the Walls"
+
+#: data/stages/yodong_402.tres:title
+msgid "성벽 위"
+msgstr "On the Walls"
+
+#: data/stages/yodong_402.tres:year_label
+msgid "405년"
+msgstr "405"
+
+#: data/stages/yodong_402.tres:title
+msgid "요동 후연"
+msgstr "Yodong: Later Yan"
+
+#: data/stages/yodong_402.tres:subtitle
+msgid "말발굽 소리가 다시 울린다"
+msgstr "Hoofbeats thunder once more"
+
+#: data/stages/yodong_402.tres:victory_line
+msgid "서리 내린 성벽이 고요해졌다"
+msgstr "The frosted walls fall silent"
+
+#: data/stages/hazards/myeongnyang_current_1.tres: data/stages/hazards/myeongnyang_current_2.tres:
+msgid "울돌목 물살"
+msgstr "Uldolmok Current"
+
+#: data/stages/looks/noryang_dawn.tres:
+msgid "동틀 녘"
+msgstr "Daybreak"
+
+#: data/stages/looks/tsushima_storm.tres:
+msgid "불길 속 매복"
+msgstr "Ambush in the Flames"
+
+#: data/stages/looks/yodong_snow.tres:
+msgid "목저성 눈보라"
+msgstr "Mokjeo Blizzard"

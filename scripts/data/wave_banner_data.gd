@@ -48,4 +48,4 @@ static func default() -> WaveBannerData:
 func title_for(index: int) -> String:
 	if index >= 0 and index < ordinals.size():
 		return title_format % ordinals[index]
-	return fallback_format % (index + 1)
+	return Loc.t(fallback_format) % (index + 1)

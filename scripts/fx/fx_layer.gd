@@ -128,6 +128,7 @@ static func tag_last_number(key: int, pos: Vector2) -> void:
 func add_label(pos: Vector2, text: String, color: Color, size: int = -1, dur_mult: float = 1.0) -> void:
 	var d := Feedback.feel_data().impact_data()
 	_make_room()
+	text = Loc.t(text)
 	var fs := size if size > 0 else d.label_size
 	var w := maxf(160.0, UiStyle.TITLE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 12.0)  # 긴 글이 160칸에서 잘리던 것 ('튕겨내기' → '튕겨내')
 	_fx.append({"kind": "number", "pos": pos + Vector2(0, -34), "text": text, "size": fs, "t": 0.0,

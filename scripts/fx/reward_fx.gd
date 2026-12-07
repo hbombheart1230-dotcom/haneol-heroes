@@ -41,8 +41,8 @@ static func warm_texts(hero: HeroData) -> Array:
 				continue
 			for u: UpgradeDef in pool.upgrades:
 				if u:
-					titles.append(u.title)
-					subs.append(u.description.split("\n")[0])
+					titles.append(Loc.t(u.title))
+					subs.append(Loc.t(u.description).split("\n")[0])
 	return [[UiStyle.TITLE_FONT, " ".join(titles), px, 8], [UiStyle.BODY_FONT, " ".join(subs), int(px * 0.55), 6]]
 
 

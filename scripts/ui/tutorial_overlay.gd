@@ -116,7 +116,7 @@ func _draw() -> void:
 	var hint := s.text_for(hero_id, GameSettings.skill_button_enabled, waves)
 	if run.held() and s.done_hint != "":  # 해냈지만 아직 넘기지 않는 동안: 방금 한 것이 무엇인지
 		hint = s.done_hint
-	var lines := hint.split("\n")
+	var lines := Loc.t(hint).split("\n")
 	for i in lines.size():
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(text_x, b.position.y + 116 + i * 34), lines[i], 24,
 			UiStyle.PAPER, text_w)
@@ -133,9 +133,9 @@ func _draw_title(s: TutorialStep, x: float, y: float, text_w: float) -> void:
 	if skill == "":
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(x, y), s.caption, 52, UiStyle.GOLD, text_w)
 		return
-	var cap_w := UiStyle.TITLE_FONT.get_string_size(s.caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x
+	var cap_w := UiStyle.TITLE_FONT.get_string_size(Loc.t(s.caption), HORIZONTAL_ALIGNMENT_LEFT, -1, 52).x
 	var px := BossBanner.fit_px(skill, SKILL_NAME_PX, text_w - cap_w - SKILL_NAME_GAP)
-	var name_w := UiStyle.TITLE_FONT.get_string_size(skill, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var name_w := UiStyle.TITLE_FONT.get_string_size(Loc.t(skill), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var left := x + (text_w - (cap_w + SKILL_NAME_GAP + name_w)) * 0.5
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(left, y), s.caption, 52, UiStyle.GOLD)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(left + cap_w + SKILL_NAME_GAP, y), skill, px, UiStyle.PAPER)

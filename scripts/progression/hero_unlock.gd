@@ -74,9 +74,9 @@ static func locks(heroes: Array, stages: Array) -> Dictionary:
 			continue
 		var prev := _by_id(heroes, order[order.find(hd.id) - 1])
 		var sid: StringName = prev.campaign.ids()[rules().need_slot]
-		out[String(hd.id)] = rules().lock_format.format({
-			"hero": prev.display_name + Josa.ro(prev.display_name),
-			"stage": _stage_title(prev, sid, stages) + Josa.reul(_stage_title(prev, sid, stages))})
+		var st := Loc.t(_stage_title(prev, sid, stages))
+		out[String(hd.id)] = Loc.t(rules().lock_format).format({
+			"hero": Loc.t(prev.display_name) + Josa.ro(prev.display_name), "stage": st + Josa.reul(st)})
 	return out
 
 
@@ -113,7 +113,7 @@ static func after_record(before: PackedStringArray, heroes: Array) -> HeroData:
 static func call_line(hero: HeroData) -> String:
 	if hero == null:
 		return ""
-	return rules().call_format.format({"hero": hero.display_name + Josa.reul(hero.display_name)})
+	return Loc.t(rules().call_format).format({"hero": Loc.t(hero.display_name) + Josa.reul(hero.display_name)})
 
 
 ## 영웅 고르기에서 열림 연출을 아직 안 본, 열린 영웅 (순서 첫 영웅은 빼고). 없으면 &"".
