@@ -29,9 +29,12 @@ func _run() -> void:
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
 	var e := sp.spawn_boss()
-	e.global_position = player.global_position + Vector2(0, -330)
 	e.attack.hold(9999.0)
 	for i in 150:
+		await process_frame
+	player.set_physics_process(false)  # 영웅은 우두머리 아래 한 자리에 (카메라가 영웅을 따라감)
+	for i in 30:
+		player.global_position = e.global_position + Vector2(0, 360)
 		await process_frame
 	await _shot(out + "/giant_high.png")
 	var g := FixedGiant.of(e)
@@ -40,6 +43,7 @@ func _run() -> void:
 		await process_frame
 	await _shot(out + "/giant_low.png")
 	for i in 200:
+		player.global_position = e.global_position + Vector2(0, 360)
 		await process_frame
 	for p: EnemyAttackData in e.attack.patterns:
 		if p.kind == EnemyAttackData.Kind.PULL:
