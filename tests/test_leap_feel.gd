@@ -55,6 +55,16 @@ func test_cap_two_at_once() -> void:
 	assert_bool(EnemyLeap.can_start(plain)).is_true()  # 다른 공격은 상관없음
 
 
+func test_begin_windup_refuses_third_leap() -> void:  # 모든 시작 길(북 사격 따라붙기·밀려 돌아오기 등)이 지나는 곳 (독립 검토)
+	var e := _digger()
+	player.global_position = Vector2(0, 600)
+	EnemyLeap.live = 2
+	assert_bool(e.attack.begin_windup(e.global_position, player)).is_false()
+	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
+	EnemyLeap.live = 1
+	assert_bool(e.attack.begin_windup(e.global_position, player)).is_true()
+
+
 func test_live_counts_start_and_land() -> void:
 	var e := _digger()
 	player.global_position = Vector2(0, 600)
