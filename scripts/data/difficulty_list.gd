@@ -46,4 +46,4 @@ func next_id(id: StringName, open_check: Callable = Callable()) -> StringName:
 
 ## 조건 없이 볼 때의 열림: 모두 열기가 켜져 있거나 처음부터 열린 단계.
 func is_open(e: DifficultyData) -> bool:
-	return all_open or e.opens_after_level < 0
+	return all_open or e.opens_after_level < 0 or OpenAll.on()

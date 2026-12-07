@@ -56,7 +56,7 @@ static func is_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress
 	if e == null:
 		return false
 	var l := list if list else DifficultyList.get_default()
-	if (l and l.all_open) or e.opens_after_level < 0:
+	if (l and l.all_open) or e.opens_after_level < 0 or OpenAll.on():  # 모두 열기는 연 기록(OPENED)을 남기지 않는다
 		return true
 	if hero == null:
 		return false

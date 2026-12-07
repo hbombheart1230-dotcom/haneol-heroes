@@ -987,3 +987,19 @@ msgstr "Blue seal: replay this stage on %s"
 #: scripts/ui/stage_card_seal.gd:78
 msgid " · 이기면 기술 모습이 짙어진다"
 msgstr " · win to deepen your skill look"
+
+#: scripts/ui/test_settings_screen.gd
+msgid "시험 설정"
+msgstr "Test settings"
+
+#: scripts/ui/test_settings_screen.gd
+msgid "시험판에만 있음 · 값은 다음 판부터"
+msgstr "Test builds only · applies from the next run"
+
+#: scripts/ui/test_settings_screen.gd
+msgid "맞은 까닭 보기"
+msgstr "Show what hit you"
+
+#: scripts/ui/test_settings_screen.gd
+msgid "모두 열기 (영웅·전장·난이도)"
+msgstr "Open all (heroes, battlefields, difficulty)"
