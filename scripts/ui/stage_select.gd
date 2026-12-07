@@ -4,6 +4,8 @@ extends Control
 ## 가운데 그 영웅의 전장 패를 시간 순으로 (이김 · 출전 · 잠김 · 곧 열림), 아래 "원정" (만든 자기 전장을 다 이기면 열림).
 ## 원정: 다른 영웅의 전장 목록을 지금 영웅으로 (초상이나 "다음 영웅의 전장" 단추를 누르면 다음 영웅, "내 전장"으로 돌아옴).
 ## 한 손 세로: 누를 것(전장 패·원정)은 화면 아래쪽 2/3에. 상태는 CampaignProgress, 저장은 GameSettings.
+## 깬 패에는 다음 단계 인장 단추 (StageCardSeal, 누르면 그 단계로 바로), 새로 열린 다음 전장 패는 금빛으로 숨 쉰다 —
+## '다음 전장'과 '어려움 도전'이 오른쪽 칸에 나란히 (사용자 12-08 나안). 인장 뜻은 처음 한 번만 위 안내 줄에.
 
 signal stage_picked(id: StringName)
 signal change_hero
@@ -32,7 +34,11 @@ var progress: CampaignProgress
 var notice: String = ""
 var _notice_left: float = 0.0
 var _press_index: int = -1
-var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도
+var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도, -10-i 칸 i 인장
+## 칸마다 인장 단추의 단계 (없으면 null): 열 때·보는 영웅이 바뀔 때 다시 센다.
+var _seals: Array[DifficultyData] = []
+## 이번에 띄울 처음 한 번 인장 안내 (없으면 null).
+var _seal_hint: DifficultyData = null
 var _t: float = 0.0
 ## 초상 원 (꼭짓점·UV): 한 번만 만든다 (매 프레임 다시 만들지 않게).
 var _head_pts := PackedVector2Array()
@@ -58,6 +64,15 @@ func open(h: HeroData, p: CampaignProgress, all_heroes: Array[HeroData] = []) ->
 	_press_index = -1
 	_press_what = -99
 	notice = ""
+	_refresh_seals()
+	_seal_hint = null
+	if GameSettings.tips_enabled and not GameSettings.tips_seen.has(String(StageCardSeal.TIP)):
+		for e in _seals:
+			if e:
+				_seal_hint = e
+				GameSettings.mark_tip_seen(StageCardSeal.TIP)
+				GameSettings.save_settings()
+				break
 	show()
 	queue_redraw()
 
@@ -78,9 +93,24 @@ func state_of(i: int) -> CampaignProgress.State:
 	return progress.expedition_state(hero, view_hero, i) if expedition else progress.state(hero, i)
 
 
-## 처음 하는 사람 눈에 띄게: 아직 아무 전장도 못 이겼으면 열린 첫 전장 패가 빛난다.
+## 새로 열린 다음 전장 패가 빛난다 (처음 하는 사람에겐 첫 전장, 앞 전장을 이긴 뒤엔 그다음 전장).
 func highlight(i: int) -> bool:
-	return not expedition and i == 0 and state_of(0) == CampaignProgress.State.OPEN
+	return not expedition and state_of(i) == CampaignProgress.State.OPEN \
+		and (i == 0 or state_of(i - 1) == CampaignProgress.State.CLEARED)
+
+
+## 칸 i 인장 단추의 단계 (깬 패에 다음 단계가 열려 있을 때만, 없으면 null).
+func seal_of(i: int) -> DifficultyData:
+	return _seals[i] if i >= 0 and i < _seals.size() else null
+
+
+func _refresh_seals() -> void:
+	_seals.clear()
+	for i in slot_count():
+		var e: DifficultyData = null
+		if state_of(i) == CampaignProgress.State.CLEARED:
+			e = StageCardSeal.next_level(hero, view_hero, progress, view_hero.campaign.slots[i].id)
+		_seals.append(e)
 
 
 func card_rect(i: int) -> Rect2:
@@ -112,6 +142,9 @@ func next_rect() -> Rect2:
 
 
 func what_at(pos: Vector2) -> int:
+	for i in slot_count():  # 인장이 패보다 먼저 (패 안에 있다)
+		if seal_of(i) and StageCardSeal.rect(card_rect(i)).has_point(pos):
+			return -10 - i
 	for i in slot_count():
 		if card_rect(i).has_point(pos):
 			return i
@@ -145,8 +178,17 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	return press(w)
 
 
-## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, 0.. 전장).
+## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -10-i 칸 i 인장, 0.. 전장).
 func press(w: int) -> bool:
+	if w <= -10:  # 인장: 그 단계로 바꿔 저장하고 바로 그 전장에 (난이도 단추에도 보인다)
+		var e := seal_of(-10 - w)
+		if e == null:
+			return false
+		GameSettings.difficulty_id = e.id
+		GameSettings.save_settings()
+		hide()
+		stage_picked.emit(view_hero.campaign.slots[-10 - w].id)
+		return true
 	match w:
 		-1:
 			if expedition:
@@ -167,6 +209,7 @@ func press(w: int) -> bool:
 			return true
 		-3:
 			view_hero = others[(others.find(view_hero) + 1) % others.size()]
+			_refresh_seals()
 			return true
 	match state_of(w):
 		CampaignProgress.State.LOCKED:
@@ -183,6 +226,7 @@ func press(w: int) -> bool:
 func set_expedition(on: bool) -> void:
 	expedition = on and not others.is_empty()
 	view_hero = others[0] if expedition else hero
+	_refresh_seals()
 	Feedback.ui()
 
 
@@ -222,11 +266,12 @@ func _draw() -> void:
 		60 if not expedition else 48, UiStyle.GOLD, vp.x)
 	UiStyle.gold_rule(self, Vector2(vp.x * 0.5, top - 38), vp.x * 0.3)
 	var hint := Loc.t("%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅") % Loc.t(hero.display_name) if expedition \
-		else "앞 전장을 이기면 다음 전장이 열린다"
+		else StageCardSeal.hint_line(_seal_hint, LookTier.of(hero.id)) if _seal_hint else "앞 전장을 이기면 다음 전장이 열린다"
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, 20, Color(UiStyle.PAPER, 0.7), vp.x, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
-		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, state_of(i), _press_what == i, glow)
+		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, state_of(i), _press_what == i, glow, i == 0,
+			seal_of(i), _press_what == -10 - i)
 	_draw_expedition()
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
 	if _notice_left > 0.0:

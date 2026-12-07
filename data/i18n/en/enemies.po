@@ -1111,3 +1111,23 @@ msgstr "Shield Wall"
 #: data/enemies/traits/volley.tres:label
 msgid "일제 사격"
 msgstr "Volley"
+
+#: data/enemies/fg_heavy.tres:display_name
+msgid "여진 망령 털옷 장사"
+msgstr "Jurchen Ghost Fur Brute"
+
+#: data/enemies/fg_soldier.tres:display_name
+msgid "여진 망령 털옷 전사"
+msgstr "Jurchen Ghost Fur Warrior"
+
+#: data/enemies/mk_beetle.tres:display_name
+msgid "먹 쇠똥벌레"
+msgstr "Ink Dung Beetle"
+
+#: data/enemies/mk_hopper.tres:display_name
+msgid "먹 방아깨비 궁수"
+msgstr "Ink Grasshopper Archer"
+
+#: data/enemies/mk_mouse.tres:display_name
+msgid "먹 들쥐"
+msgstr "Ink Field Mouse"
