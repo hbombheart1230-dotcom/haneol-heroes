@@ -48,7 +48,7 @@ func _ready() -> void:
 	if ShotTrailData.default().enabled:  # 기술 효과에 묻히지 않게, 자취·그림자는 전장 층 (ShotTrailData)
 		z_as_relative = false
 		z_index = ShotTrailLayer.shot_z()
-		ShotTrailLayer.ensure(get_parent())
+		ShotTrailLayer.ensure(self)
 
 
 ## 반환: 화살이 사라져야 하면 true.

@@ -32,7 +32,20 @@ func test_arrow_rises_and_layer_attaches() -> void:
 	assert_bool(l._any()).is_true()
 	assert_int(l.z_index).is_equal(ShotTrailData.default().shot_z - 1)
 	a.free()
+	l._process(0.0)
 	assert_bool(l._any()).is_false()
+
+
+func test_late_hold_keeps_ball_landed() -> void:  # 지옥 속임수 한 박자: 닿은 공이 다시 뜨지 않음 (독립 검토)
+	var e: Enemy = auto_free(preload("res://scenes/enemy.tscn").instantiate())
+	add_child(e)
+	e.set_physics_process(false)
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.attack._timer = 0.3
+	e.attack._holding = true
+	assert_float(ShotTrailLayer.left(e.attack)).is_equal(0.0)
+	e.attack._holding = false
+	assert_float(ShotTrailLayer.left(e.attack)).is_equal_approx(0.3, 0.001)
 
 
 func test_one_layer_per_field() -> void:

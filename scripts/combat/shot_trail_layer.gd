@@ -11,19 +11,24 @@ var _was := false
 ## 이번 프레임 그린 탄·포탄 수 (재기·시험용).
 var shots: int = 0
 var lobs: int = 0
+## 맡은 탄·포탄 쏘는 적 (등록한 것만 본다 — 전장 자식 모두를 프레임마다 훑지 않게, 독립 검토).
+var _items: Array[Node2D] = []
 
 
-## 전장에 층을 붙인다 (없으면, 붙는 프레임 다음부터 그림). host = 탄의 부모 (전장).
-static func ensure(host: Node) -> void:
+## 탄(EnemyArrow) 또는 포탄 예고를 시작한 적을 그 부모(전장)의 층에 맡긴다 (층이 없으면 붙인다, 붙는 프레임 다음부터 그림).
+static func ensure(n: Node2D) -> void:
+	var host := n.get_parent() if n else null
 	if host == null or not (host is EnemySpawner) or not ShotTrailData.default().enabled:
 		return
 	var l: Variant = host.get_meta(META) if host.has_meta(META) else null
-	if l != null and is_instance_valid(l):
-		return
-	var layer := ShotTrailLayer.new()
-	layer.name = "ShotTrailLayer"
-	host.set_meta(META, layer)
-	host.add_child.call_deferred(layer)
+	var layer: ShotTrailLayer = l if l != null and is_instance_valid(l) else null
+	if layer == null:
+		layer = ShotTrailLayer.new()
+		layer.name = "ShotTrailLayer"
+		host.set_meta(META, layer)
+		host.add_child.call_deferred(layer)
+	if not layer._items.has(n):
+		layer._items.append(n)
 
 
 ## 적 탄 그림 z (EnemyArrow._ready): 켜져 있으면 기술 효과 위로.
@@ -38,6 +43,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	var keep: Array[Node2D] = []
+	for n in _items:  # 사라진 탄·예고 끝난 적은 뺀다
+		if is_instance_valid(n) and not n.is_queued_for_deletion() and (n is EnemyArrow or _winding(n)):
+			keep.append(n)
+	_items = keep
 	var on := _any()
 	if on or _was:
 		queue_redraw()  # 탄이 있는 동안 매 프레임, 다 사라진 프레임에 한 번 더 (지우기)
@@ -50,12 +60,21 @@ static func _lob_of(c: Node) -> ShotLobData:
 	var a := (c as Enemy).attack
 	if a == null or a.state != EnemyAttack.State.WINDUP or a.data == null or a.data.lob == null:
 		return null
-	return a.data.lob if CannonLob.progress(a.windup_left(), a.data.lob) >= 0.0 else null
+	return a.data.lob if CannonLob.progress(left(a), a.data.lob) >= 0.0 else null
+
+
+static func _winding(n: Node) -> bool:
+	return n is Enemy and (n as Enemy).attack != null and (n as Enemy).attack.state == EnemyAttack.State.WINDUP
+
+
+## 포탄이 닿기까지 남은 초: 늦게 치기 한 박자(_holding, 지옥 속임수) 동안은 0 — 닿은 자리에 머문다 (다시 뜨지 않게, 독립 검토).
+static func left(a: EnemyAttack) -> float:
+	return 0.0 if a._holding else a.windup_left()
 
 
 func _any() -> bool:
-	for c in get_parent().get_children():
-		if (c is EnemyArrow and not c.is_queued_for_deletion()) or _lob_of(c) != null:
+	for n in _items:
+		if n is EnemyArrow or _lob_of(n) != null:
 			return true
 	return false
 
@@ -64,8 +83,10 @@ func _draw() -> void:
 	var d := ShotTrailData.default()
 	shots = 0
 	lobs = 0
-	for c in get_parent().get_children():
-		if c is EnemyArrow and not c.is_queued_for_deletion():
+	for c in _items:
+		if not is_instance_valid(c) or c.is_queued_for_deletion():
+			continue
+		if c is EnemyArrow:
 			_paint_shot(c as EnemyArrow, d)
 			shots += 1
 			continue
@@ -73,7 +94,7 @@ func _draw() -> void:
 		if lob:
 			var e := c as Enemy
 			var from := to_local(e.global_position) - Vector2(0.0, lob.muzzle_up)
-			CannonLob.paint(_b, from, to_local(e.attack.target_point), CannonLob.progress(e.attack.windup_left(), lob), lob)
+			CannonLob.paint(_b, from, to_local(e.attack.target_point), CannonLob.progress(left(e.attack), lob), lob)
 			lobs += 1
 	_b.flush(self)
 
