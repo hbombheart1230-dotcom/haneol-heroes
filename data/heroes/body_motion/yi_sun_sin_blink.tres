@@ -10,3 +10,5 @@ anims = Array[StringName]([&"attack", &"attack2", &"attack3"])
 blink_step = 0.16
 blink_px = 120.0
 blink_return = 0.05
+blink_hold = 0.05
+blink_ghost = true

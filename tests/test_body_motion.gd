@@ -142,3 +142,12 @@ func test_move_steps_aside_while_someone_else_owns_the_view() -> void:
 	BodyMotion.move(view, Vector2.ZERO)
 	assert_vector(view.position).is_equal(Vector2(0, -200))  # 우리 x 몫은 빠지고 남이 쓴 y는 그대로
 	assert_vector(BodyMotion.offset(view)).is_equal(Vector2.ZERO)
+
+
+## 반격 순간이동 '나' (사용자 12-07): 벰마다 0.05초 멈칫 + 떠난 자리 먹빛 잔상 0.4초 (물빛 바닥에서 읽히게 짙은 색).
+func test_counter_blink_hold_and_ink_ghost() -> void:
+	var m := (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.counter.body_motion
+	assert_float(m.blink_hold).is_equal_approx(0.05, 0.001)
+	assert_bool(m.blink_ghost).is_true()
+	assert_float(m.blink_ghost_color.v).is_less(0.3)  # 먹빛
+	assert_float(m.blink_ghost_life).is_greater(0.2)
