@@ -38,6 +38,7 @@ func test_chase_dash_rim_draws_above_skill_fx() -> void:
 	sp.add_child(e)
 	e.set_physics_process(false)
 	var c := BossChaseDash.attach(e, sp, e.data.boss_feel.chase_dash)
+	assert_object(c).override_failure_message("지휘관에 추격 돌진이 없음").is_not_null()
 	_assert_top(c._top, c)
 
 
