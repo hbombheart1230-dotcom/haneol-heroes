@@ -47,6 +47,8 @@ static func start(e: Enemy) -> void:
 		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(StringName(c.name)):
 			(c as CanvasItem).visible = false
 			s._hidden.append(c)
+	if d.leap_behind_px > 0.0:  # 그림자 걸음: 사라지는 자리에 연기
+		puff(e)
 	if e.health:
 		s._was_damageable = e.health.damageable
 		e.health.damageable = false  # 숨은 동안은 맞지 않는다
@@ -65,6 +67,8 @@ static func tick(e: Enemy, delta: float) -> void:
 	var p := MetaRef.valid(e.target) as Node2D
 	if a.windup_left() > a.data.leap_lock:  # 따라가는 동안
 		if p and e._stun_left <= 0.0 and not e.is_frozen():  # 기절·멈춤 중엔 그림자도 멈춤 (예고 시간도 멈추니, 독립 검토 40dc9dbb)
+			if a.data.leap_behind_px > 0.0 and p is Player:  # 그림자 걸음: 영웅 등 뒤 (돌면 따라 돈다)
+				e.set_meta(LEAP_GOAL, behind_goal(p as Player, a.data.leap_behind_px))
 			var goal: Vector2 = e.get_meta(LEAP_GOAL) if e.has_meta(LEAP_GOAL) else p.global_position  # 정해 둔 착지 자리 (창 개구리: 영웅 뒤)
 			var next := e.global_position.move_toward(goal, a.data.leap_follow_speed * delta)
 			e.global_position = EnemyActions.charge_stop(e, next) if e.data and e.data.boss_feel else next  # 벽·장애물 앞에서 멈춤
@@ -81,9 +85,24 @@ static func land(e: Enemy) -> void:
 		s._restore()
 
 
+## 영웅 등 뒤 gap 자리 (영웅이 보는 쪽 반대, 걸을 수 있는 곳 안).
+static func behind_goal(p: Player, gap: float) -> Vector2:
+	var goal := ReadMoves.back_spot(p.global_position, ReadMoves.hero_look(p), gap)
+	return WalkArea.clamp_point(p.walk_area, goal) if p.walk_area.size() >= 3 else goal
+
+
+## 그림자 걸음 연기 (공격의 smoke_vfx, 없으면 없음).
+static func puff(e: Enemy) -> void:
+	var d := e.attack.data if e.attack else null
+	if d and d.smoke_vfx:
+		Feedback.vfx_burst(d.smoke_vfx, e.global_position, Vector2.UP)
+
+
 func _restore() -> void:
 	if is_instance_valid(enemy):
 		enemy.remove_meta(LEAP_GOAL)
+		if enemy.attack and enemy.attack.data and enemy.attack.data.leap_behind_px > 0.0:
+			puff(enemy)  # 나타나는 자리에 연기
 	for c in _hidden:
 		if is_instance_valid(c):
 			c.visible = true

@@ -143,6 +143,9 @@ enum LeapStyle { JUMP, BURROW }
 @export var leap_follow_speed: float = 380.0
 ## 그림자 색 (먹, 빨강은 예고 고리에만).
 @export var leap_shadow_color: Color = Color(0.05, 0.04, 0.06, 0.55)
+## 0보다 크면 그림자가 영웅 대신 영웅 등 뒤 이 거리(px) 자리로 간다 (영웅이 보는 쪽 반대, 매 프레임 다시). 사라질 때·나타날 때
+## smoke_vfx를 터뜨린다. 명량 검은 자객 그림자 걸음: 반지름 0(떨어지는 것 없음) 이 동작 + 이어치기 찌르기 (등 뒤 알림이 그 예고를 알림).
+@export var leap_behind_px: float = 0.0
 ## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
 @export var pull_distance: float = 0.0
 @export var pull_time: float = 0.25
