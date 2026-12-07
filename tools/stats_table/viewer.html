@@ -30,6 +30,7 @@ details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.chip{display:inlin
 <script src="growth.js"></script>
 <script src="evidence.js"></script>
 <script src="heropower.js"></script>
+<script src="enemymore.js"></script>
 <script>
 let S;
 let V,ver,tab="hero",heroOn=new Set();
@@ -39,11 +40,11 @@ const CH1=["hansan_1592","manchuria_395","gyeongbokgung_1433","chochungdo"];
 function heroTab(){const rows=heroes().map(heroBase);
 return `<h2>영웅 기본 수치</h2><p class="note">평타 1초 타수 = 연타 수 ÷ Σ(간격 × 타별 간격 배율). 1초 피해 = 피해 × (연타 수 − 1 + 막타 배율) ÷ 같은 합. 근접을 안 쓰는 영웅(세종)은 쏘기 피해·간격으로 (막타 배율 없이).내닫기 1칸 다시 차는 시간 = 충전.</p>`+
 table(heroCols(),rows)+`<p class="note">더한 칸 (12-08): 칸 이름 끝 [표 추정]은 식·가정, 표시 없음은 데이터 값. 색 칸 = 영웅 사이 ×${SPREAD} 이상 벌어진 최대·최소 (축대로 다른 칸은 [축]으로 표시하고 색 안 칠함). 18.2 후보 열은 c18.2- 판(make.sh로 뽑은 후보 가지)과 이 판의 다른 칸만. ${Object.entries(CAND_SKIP).map(([k,v])=>esc(k.slice(6))+': '+esc(v)).join(' · ')}</p>`}
-function heroCols(){const base=[["영웅",h=>h.display_name,{t:1}],["체력",h=>h.max_hp,{spread:1}],["이동",h=>h.move_speed,{axis:"속도"}],["평타 거리",h=>h._a.melee_range],["각도°",h=>h._a.melee_arc_degrees],["피해",h=>h._a.use_melee===false?"쏘기만":h._a.melee_damage],
+function heroCols(){const cols0=[["영웅",h=>h.display_name,{t:1}],["체력",h=>h.max_hp,{spread:1}],["이동",h=>h.move_speed,{axis:"속도"}],["평타 거리",h=>h._a.melee_range],["각도°",h=>h._a.melee_arc_degrees],["피해",h=>h._a.use_melee===false?"쏘기만":h._a.melee_damage],
 ["간격(초)",h=>h._a.use_melee===false?h._a.ranged_interval:h._a.melee_interval],["연타",h=>`${h._a.chain_len}타 ×${n(h._a.heavy_damage_mult)}`],["타별 간격 배율",h=>(h._a.step_gap_mults||[]).map(x=>n(x)).join(" · ")],
 ["1초 타수",h=>[n(h._hps),h._hps],{f:"연타 수 ÷ Σ(간격×배율)",g:"m"}],["평타 1초 피해",h=>[n(h._dps,1),h._dps],{g:"m",spread:1}],["쏘기",h=>h._a.use_ranged?`${h._a.ranged_damage} / ${n(h._a.ranged_interval)}초 / ${h._a.ranged_range}`:"—"],
 ["내닫기 거리",h=>h.dash_distance],["칸",h=>h.max_dash_charges,{spread:1}],["충전(초)",h=>h.dash_recharge_time,{spread:1}],["내닫기 시간",h=>h.dash_duration],["회피 무적",h=>h.evade_invuln_time],["맞은 뒤 무적",h=>h.hurt_invuln_time],
-["반격 창",h=>h._k.counter_window],["내닫기 잇기 창",h=>h._k.dash_link_window],["막타 배율(1번)",h=>h._k.combo_finisher_mult],["우두머리 체력×",h=>h.boss_hp_mult],["중간 우두머리 체력×",h=>h.mid_boss_hp_mult<0?"—":h.mid_boss_hp_mult],["막기",h=>h.guard_charges]];const all=base.concat(heroMoreCols());return all.concat([candCol(all,()=>heroes().map(heroBase),r=>r.id)])}
+["반격 창",h=>h._k.counter_window],["내닫기 잇기 창",h=>h._k.dash_link_window],["막타 배율(1번)",h=>h._k.combo_finisher_mult],["우두머리 체력×",h=>h.boss_hp_mult],["중간 우두머리 체력×",h=>h.mid_boss_hp_mult<0?"—":h.mid_boss_hp_mult],["막기",h=>h.guard_charges]];const all=cols0.concat(heroMoreCols());return all.concat([candCol(all,()=>heroes().map(heroBase),r=>r.id)])}
 function skillTab(){const hs=heroes(),G=growth();let out=`<h2>기술 — 영웅끼리 같은 칸 나란히</h2><p class="note">한 번 피해 = 적 하나가 한 번 시전에 받는 피해 어림 (종류별 식은 칸에 적음). 1번은 4타(연타 끝 마무리)로 쓰므로 4타 배율을 곱하고, 쓰는 간격 = 쿨 없는 마무리면 연타 한 바퀴, 아니면 max(쿨×비율, 한 바퀴). 혼자 1초 = 한 번 피해 ÷ 쓰는 간격. 무리 1초 = 혼자 1초 × 맞는 수 — 맞는 수는 졸병 ${CROWD}마리가 영웅 둘레 350px 원에 고르게 있다는 가정(build/plan/skill4_compare_12-05.md)으로 보통 끝 단계(×${G.size[G.max_stage_by_mode[0]]}) 판정 넓이에 비례. 범위 단계 = 기본값 × 성장 판정 크기 [${G.size.join(", ")}] (단계 0~4). 보통은 ${G.max_stage_by_mode[0]}단계까지, 어려움 ${G.max_stage_by_mode[1]}, 지옥 ${G.max_stage_by_mode[2]}. 반격·4번의 다시 쓰기 0 = 쿨 없음 (반격 창·모으기로 묶임). ★ = 큰 변형 패.</p>`;
 for(const [slot,label] of SLOTS){const infos=hs.map(h=>({h,i:skillInfo(h,slot)}));
 const rowsDef=[["이름",x=>esc(nm(x.i.s))],["종류",x=>`<span class="k">${x.i.s._class}</span>`],["쓰는 간격(초)",x=>`${n(x.i.ev)}<div class="f">${esc(x.i.evt)}${x.i.s.cooldown&&x.i.ev!==x.i.s.cooldown?` · 단추 쿨 ${x.i.s.cooldown}`:""}</div>`],["한 번 피해",x=>`${n(x.i.one,1)}<div class="f">${esc(x.i.fx)}</div>`],
@@ -61,10 +62,11 @@ function appear(){const m={};for(const p of V.roots.stages){const st=V.res[p];fo
 function atk(a){if(!a)return"";return `${a.kind} 피해 ${a.damage} 예고 ${n(a.windup)}초 다시 ${n(a.cooldown)}초${a.trigger_range?` 거리 ${a.trigger_range}`:""}${a.draw_name?` «${esc(a.draw_name)}»`:""}`}
 function enemyTab(){const ap=appear();const rows=V.roots.enemies.map(p=>Object.assign({_p:p},V.res[p])).filter(e=>e._class==="EnemyData");
 return `<h2>적 종류별</h2><p class="note">값은 데이터 원본 (지도 칸 0). 지도 칸이 오르면 체력·피해·속도에 난이도 탭의 곡선 배율. 예고 = windup.</p>`+
-table([["이름",e=>`${esc(e.display_name||e.id)}<div class="k">${base(e._p)}</div>`,{t:1}],["구분",e=>e.is_boss?"우두머리":e.is_elite?"정예":"잡몹"],["체력",e=>e.max_hp],["몸 피해",e=>e.contact_damage],["속도",e=>e.move_speed],
+table(enemyCols(),rows)}
+function enemyCols(){const ap=appear(),cols0=[["이름",e=>`${esc(e.display_name||e.id)}<div class="k">${base(e._p)}</div>`,{t:1}],["구분",e=>e.is_boss?"우두머리":e.is_elite?"정예":"잡몹"],["체력",e=>e.max_hp],["몸 피해",e=>e.contact_damage],["속도",e=>e.move_speed],
 ["공격",e=>atk(R(e.attack)),{t:1}],["예고(초)",e=>{const a=R(e.attack);return a?a.windup:""}],["패턴",e=>RL(e.patterns).map(atk).join("<br>"),{t:1}],["단계",e=>(e.phases||[]).length||""],
 ["성질",e=>RL(e.traits).map(t=>`<span class="chip">${esc(t.label||t.id)} ≥${t.min_level}${t.hell_only?" 지옥":""}</span>`).join(""),{t:1}],["행동",e=>{const b=R(e.behaviour);return b?`<span class="k">${b._class}</span>`:""}],
-["나오는 전장",e=>(ap[e._p]||[]).join(", "),{t:1}]],rows)}
+["나오는 전장",e=>(ap[e._p]||[]).join(", "),{t:1}]];const all=cols0.concat(enemyMoreCols());return all.concat([candCol(all,()=>V.roots.enemies.map(p=>Object.assign({_p:p},V.res[p])).filter(e=>e._class==="EnemyData"),r=>r._p)])}
 // ── 난이도
 function diffTab(){const L=V.res["res://data/difficulty/smarts_ladder.tres"]||{},C=V.res["res://data/difficulty/curve.tres"]||{},G=growth();
 const ds=RL((V.res["res://data/difficulty/list.tres"]||{}).entries);const bonus=l=>(L.difficulty_smarts||[0])[Math.min(l,(L.difficulty_smarts||[0]).length-1)]||0;

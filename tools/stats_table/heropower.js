@@ -39,7 +39,7 @@ function heroMoreCols(){return [
 ["1·2·3타 한 바퀴(초)",h=>[n(h._cyc),h._cyc],{g:"m",f:"Σ 간격×타별 간격 배율",spread:1}],
 ["타별 넉백",h=>h._mel?[(h._a.step_knockback_mults||[]).map((m,i)=>n(h._a.melee_knockback*m*(i===(h._a.chain_len||3)-1?(h._a.heavy_knockback_mult||1):1),0)).join(" · "),h._a.melee_knockback]:`쏘기 ${h._a.ranged_knockback}`,{g:"d",axis:"무게"}],
 ["타별 전진 px",h=>h._mel?`붙기 ${(h._a.step_in_px||[]).join("·")} / 내딛기 ${(h._a.lunge_px||[]).join("·")}`:"—",{g:"d",t:1}],
-["버팀 (받는 피해×)",h=>R(h.swing_guard)?[n(guardOf(h)),guardOf(h)]:"없음",{g:"d",f:"swing_guard.damage_taken_mult — 휘두르는 동안 받는 피해 배율"}],
+["버팀 (받는 피해×)",h=>R(h.swing_guard)?[`${n(guardOf(h))}${h.id==="gwanggaeto"?` <span class="k">후보 버티기: ×0.85/×0.7·밀림 ×0.5, 내닫기 0칸일 때만</span>`:""}`,guardOf(h)]:"없음",{g:"d",f:"swing_guard.damage_taken_mult — 휘두르는 동안 받는 피해 배율. 18.2 후보 광개토 버티기(340e6aff): 피해 ×0.85/×0.7 · 밀고 당기기 거리 ×0.5, 내닫기 0칸일 때만 켜짐"}],
 ["4타 뒤 평타 막힘(초)",h=>h._k.finisher_recover==null?"빈칸":h._k.finisher_recover<0?"시전 동작 끝까지":h._k.finisher_recover,{g:"d"}],
 ["4타 자동",h=>h._k.combo_auto_counts?[`자동, ${n(h._cyc+(h._k.finisher_after_strike||0))}초마다`,h._cyc]:"탭으로 (자동 평타는 안 셈)",{g:"m",t:1,f:"combo_auto_counts 켜짐이면 자동 1·2·3타 한 바퀴 + finisher_after_strike마다 [추정: 적이 늘 닿음]"}],
 ["내닫아 치기",h=>h._k.dash_auto?`피해 ×${h._k.dash_auto_damage_mult} · ${h._k.dash_auto_cone_deg}°`:"없음",{g:"d"}],
