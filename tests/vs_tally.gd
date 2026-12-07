@@ -40,6 +40,8 @@ var b_hits := 0
 ## 맞을 때 내닫기 칸이 0이었던 수 (빠지고 치기형 짝, 메인 12-08).
 var hits_nodash := 0
 var hits_n := 0
+## 우두머리 짧은 내닫기 수 (BossLeap — 빠져나오기·거리·회피 손잡이가 실제로 나왔는지).
+var leaps := 0
 var b_taken := 0
 var b_start_hp := -1.0
 var b_min_hp := 2.0
@@ -70,6 +72,10 @@ func tick(list: Array, p: Player) -> void:
 	for e: Enemy in list:
 		if not is_instance_valid(e) or e.attack == null:
 			continue
+		if e.has_meta(BossLeap.META):
+			var lp := MetaRef.live(e, BossLeap.META) as BossLeap
+			if lp:
+				leaps = maxi(leaps, lp.leaps)
 		var st: int = e.attack.state
 		if st == EnemyAttack.State.RECOVER and int(_last.get(e, -1)) == EnemyAttack.State.WINDUP:
 			_strikers.append(e)
@@ -231,4 +237,4 @@ func seg_line(kind: String, stage: String, miss: float, s: int) -> String:
 
 ## 내닫기 줄: 맞은 수 · 그중 내닫기 칸 0일 때 (빠지고 치기형 짝).
 func dash_line(kind: String, stage: String, miss: float, s: int) -> String:
-	return "[vs-dash] %s %s miss %d%% seed %d: hits %d nodash %d" % [kind, stage, roundi(miss * 100.0), s, hits_n, hits_nodash]
+	return "[vs-dash] %s %s miss %d%% seed %d: hits %d nodash %d leaps %d" % [kind, stage, roundi(miss * 100.0), s, hits_n, hits_nodash, leaps]

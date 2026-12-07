@@ -17,12 +17,14 @@ extends RefCounted
 ##   w12      1·2물결 졸병 수 ×3/4 (넷째마다 하나 뺌, first_count도 넘지 않게)
 ##   sh3·sh5  광폭 밀고 당기기 (사용자 12-08): shove_every 3초·5초, 붙으면 밀기·멀면 당기기 (BossFrenzyShove)
 ##   sh3_w12·sh5_w12  위 + w12
+##   k_a·k_ad  빠져나오기 A (부르기 D 없이·있이), k_b 거리 맞추기 B, k_c·k_cd 회피 C (D 없이·있이), k_e 광폭 중간 우두머리 E (mid_next_by_level 0·1·2)
+##   (메인 12-08 사용자 승인, feat/boss-smarts — 데이터는 data/combat/boss_*.tres, 이 짝에서만 우두머리에 단다)
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ##   en·sh3_en·sh5_en·sh3_en_w12  광폭 시작 크게 밀기·당기기 ×1.8 (shove_enter_mult, 사용자 12-08) 더함
 ##   cc_w12   fz_cc + w12 / wind_w12 fz_wind + w12 (판 전체를 띠에 두고 옮긴 꼴)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "fz_cc", "fz_wind", "w12", "cc_w12", "wind_w12", "sh3", "sh5", "sh3_w12", "sh5_w12", "en", "sh3_en", "sh5_en", "sh3_en_w12", "dash_first"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "fz_cc", "fz_wind", "w12", "cc_w12", "wind_w12", "sh3", "sh5", "sh3_w12", "sh5_w12", "en", "sh3_en", "sh5_en", "sh3_en_w12", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e"]
 
 static var _base := {}
 
@@ -34,7 +36,7 @@ static func list() -> PackedStringArray:
 
 static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	if v != "":
-		SimDashFirst.ON = v == "dash_first"  # 사람 봇 빠지고 치기형 (메인 12-08) — 게임 값은 그대로
+		SimDashFirst.ON = v == "dash_first" or OS.get_environment("HH_HUMAN_PROFILE") == "dash_first"  # 사람 봇 빠지고 치기형 (메인 12-08) — 게임 값은 그대로
 	if v == "" or st == null or v == "dash_first":
 		_restore()
 		return
@@ -42,6 +44,10 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
+	if v.begins_with("k_"):
+		_knob(feel, fz, v)
+		print("[vs-variant] ns %s frenzy %s" % [v, str(fz != null)])
+		return
 	match v:
 		"fz_gap":
 			if fz:
@@ -119,3 +125,29 @@ static func _restore() -> void:
 		if is_instance_valid(k[0]):
 			k[0].set(k[1], _base[k])
 	_base.clear()
+
+
+## 우두머리 손잡이 A~E (메인 12-08): 그 우두머리 feel에 데이터를 달거나 (A·B·C) 광폭 값을 바꿈 (E). D는 A·C의 부르기 확률.
+static func _knob(feel: BossFeelData, fz: BossFrenzyData, v: String) -> void:
+	if feel == null:
+		return
+	match v:
+		"k_a", "k_ad":
+			_keep(feel, "breakout")
+			var a := (load("res://data/combat/boss_breakout.tres") as BossBreakoutData).duplicate() as BossBreakoutData
+			if v == "k_a":
+				a.call_chance_by_mode = PackedFloat32Array([0.0])
+			feel.breakout = a
+		"k_b":
+			_keep(feel, "spacing")
+			feel.spacing = load("res://data/combat/boss_spacing.tres")
+		"k_c", "k_cd":
+			_keep(feel, "evade")
+			var c := (load("res://data/combat/boss_evade.tres") as BossEvadeData).duplicate() as BossEvadeData
+			if v == "k_c":
+				c.call_chance_by_mode = PackedFloat32Array([0.0])
+			feel.evade = c
+		"k_e":
+			if fz:
+				_keep(fz, "mid_next_by_level")
+				fz.mid_next_by_level = PackedInt32Array([0, 1, 2])
