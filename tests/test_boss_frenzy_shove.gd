@@ -50,3 +50,16 @@ func test_big_copy_scales_reach_only() -> void:
 	assert_int(c.damage).is_equal(12)
 	assert_float(c.windup).is_equal(0.9)
 	assert_float(s.push_distance).is_equal(200.0)
+
+
+## 같은 종류 연속 금지 (test_boss_sim 'same attack twice', 18.4 12-07): 바로 전과 같은 종류의 밀기·당기기는 걸지 않는다.
+func test_same_kind_is_skipped() -> void:
+	var push := EnemyAttackData.new()
+	push.kind = EnemyAttackData.Kind.CHARGE
+	var pull := EnemyAttackData.new()
+	pull.kind = EnemyAttackData.Kind.PULL
+	assert_bool(BossFrenzyShove.same_kind(push, int(EnemyAttackData.Kind.CHARGE))).is_true()
+	assert_bool(BossFrenzyShove.same_kind(push, int(EnemyAttackData.Kind.CHARGE) + 100)).is_true()  # 뛰어드는 꼴도 같은 종류
+	assert_bool(BossFrenzyShove.same_kind(pull, int(EnemyAttackData.Kind.CHARGE))).is_false()
+	assert_bool(BossFrenzyShove.same_kind(push, -1)).is_false()  # 바로 전 공격 없음
+	assert_bool(BossFrenzyShove.same_kind(null, 2)).is_false()
