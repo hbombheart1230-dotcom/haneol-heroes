@@ -39,6 +39,7 @@ for(const h of heroes()){const a=R(h.attack)||{},k=R(h.kit)||{},L=a.chain_len||3
   if(s._class==="ConstellationSkill")chk(h.id+" "+st+"단계 가득 별 수",+v[2].max.match(/[0-9]+/)[0],s.max_stars);
   if(s._class==="HaeilSkill")chk(h.id+" "+st+"단계 가득 피해 합",v[2].sum,Math.round(s.max_damage*(cs.full_bonus??1))*(1+(s.extra_waves||0)));
   if(s._class==="CanvasSkill")chk(h.id+" "+st+"단계 가득 반경",+v[2].range.match(/[0-9.]+/)[0],Math.round(s.max_radius));
+  chk(h.id+" "+st+"단계 한 대상 ≤ 피해 합",v.every(x=>x.one<=x.sum)?1:0,1);
   chk(h.id+" "+st+"단계 칸마다 늘어남",(v[0].sum<=v[1].sum&&v[1].sum<=v[2].sum)?1:0,1)}}`);
 console.log(`[check_sums] 판 ${global.__ver}: 맞음 ${ok.length}, 틀림 ${fails.length}`);
 fails.forEach(f => console.log("  틀림 " + f));
