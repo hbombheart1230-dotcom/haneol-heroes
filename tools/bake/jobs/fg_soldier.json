@@ -1,0 +1,94 @@
+{
+  "name": "fg_soldier",
+  "model": "res://assets/models/meshy/jurchen_soldier/animated.glb",
+  "ortho_size": 2.2,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true
+    },
+    {
+      "key": "run",
+      "src": "Run 2",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": true
+    },
+    {
+      "key": "attack",
+      "src": "Right-hand Sword Slash",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/jurchen_soldier/animated_extra1.glb",
+      "start": 0.1,
+      "end": 1.1,
+      "strike": 0.55
+    },
+    {
+      "key": "hit",
+      "src": "Hit Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false
+    },
+    {
+      "key": "down",
+      "src": "Spin Down and Stand Up",
+      "frames": 8,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/jurchen_soldier/animated_extra2.glb",
+      "start": 0.55,
+      "end": 6.3
+    },
+    {
+      "key": "fly",
+      "src": "BeHit_FlyUp",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.05,
+      "end": 0.45
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
+    }
+  ],
+  "recolor": {
+    "stops": [
+      "#141618",
+      "#4a4640",
+      "#9a8e7a",
+      "#e6e0d2"
+    ],
+    "mix": 0.9,
+    "gain": 1.25,
+    "contrast": 1.15,
+    "roughness": 0.65,
+    "specular": 0.25
+  },
+  "_note": "4군 6진 여진 전사: 경복궁 여진 전사 모델을 겨울 털가죽(잿빛 흰색·갈색)으로 (2026-12-07 3장 차별화 ① 가, 같은 뼈대·동작, recolor.gdshader)"
+}

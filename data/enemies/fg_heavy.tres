@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+; 4군 6진(1443) 겨울 여진 (2026-12-07 3장 차별화 ①): 수치·움직임·성질은 jurchen_heavy 그대로, 그림만 — 경복궁 여진 모델을 겨울 털가죽 색으로 다시 칠함.
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://assets/sprites/fg_heavy/fg_heavy.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/jurchen_heavy_charge.tres" id="beh"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/gyeongbok_gate_guard.tres" id="trait_gyeongbok_gate_guard"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_dash_end.tres" id="g_growth_dash_end"]
+
+[sub_resource type="Resource" id="Attack_heavy_slam"]
+script = ExtResource("2_attack")
+kind = 0
+trigger_range = 160.0
+windup = 1.0
+radius = 120.0
+damage = 20
+cooldown = 2.2
+recovery = 0.6
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"fg_heavy"
+display_name = "여진 망령 털옷 장사"
+max_hp = 140
+xp = 4
+move_speed = 143.0
+contact_damage = 0
+body_radius = 30.0
+color = Color(0.45, 0.28, 0.6, 1)
+attack = SubResource("Attack_heavy_slam")
+preferred_range = 0.0
+knockback_scale = 0.3
+super_armor = true
+stun_scale = 0.8
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.45
+sprite_offset = Vector2(0, -60)
+launch_scale = 0.6
+rim_color = Color(0.45, 1, 0.92, 0.9)
+rim_width = 3.0
+body_lift = 0.0
+body_contrast = 1.05
+army_tint = Color(1, 1, 1, 1)
+tint_mix = 0.0
+behaviour = ExtResource("beh")
+ghost_color = Color(0.58, 0.78, 0.85, 0.5)
+ghost_fire_scale = 1.25
+reach_px = 15.0
+; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
+traits = Array[ExtResource("trait_script")]([ExtResource("trait_gyeongbok_gate_guard"), ExtResource("g_growth_dash_end")])

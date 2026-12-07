@@ -84,7 +84,8 @@ def _trash(model):
 
 # 굽고 눈으로 본 뒤 고친 값 (12-07): 큰 동물·벌레가 칸을 넘쳐 카메라를 넓힘, 묵포도는 흑백이라 먹색으로 다시 칠함.
 FIX = {
-    "mukpodo_squirrel": {"ortho_size": 4.2},
+    "mukpodo_squirrel": {"ortho_size": 4.2, "recolor": {"stops": ["#0a0a0a", "#333333", "#6e6e6e", "#cfcbc2"], "mix": 1.0, "gain": 1.15,
+                                                        "contrast": 1.25, "roughness": 0.7, "specular": 0.2}},
     "cc2_hopper_a": {"ortho_size": 3.8},
     "cc2_wasp": {"ortho_size": 4.0},
     "cc2_stalker": {"ortho_size": 3.0},
