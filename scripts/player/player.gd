@@ -17,6 +17,7 @@ var last_evade_big: bool = false
 ## 방금 회피가 원거리 탄이었나 (EnemyArrow): 반격 시간·둘레 휘청을 열지 않는다 (SkillCaster.on_evade).
 var last_evade_ranged: bool = false
 var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
+var hurt_beat := HurtBeat.new()  # 맞는 순간 멈춤·밀림·움찔 차례 (HurtFeelData)
 var contact_src: Enemy = null  # 이번 프레임 가장 아프게 닿은 적 (맞은 기록용)
 
 ## 지정하면 _ready에서 아래 수치를 이 데이터로 덮어쓴다.

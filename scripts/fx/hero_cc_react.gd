@@ -4,12 +4,19 @@ extends Node2D
 ## + 둔탁한 소리, 묶인 동안 발밑에 먹 그물 붓 획. 그림·소리만 — 판정·이동은 그대로 (값은 HeroCcFeelData, show 끔 = 지금 게임).
 ## PlayerGroundFx 아래(영웅 몸 아래 칸)에 붙는다 → 실제 판에서만 (시뮬·시험 판에는 없다).
 ## 제어가 걸린 것은 CcGuard.taken이 늘어난 것으로 안다 (제어를 거는 곳마다 고치지 않게).
+## 맞는 순간 움찔 (HurtFeelData, 12-08): Player.hurt_beat.count가 늘면 맞은 반대쪽으로 기울며 그림이 살짝 물러난다.
+## 둘이 같은 몸 기울기를 쓰므로 한 곳(여기)에서만 건다 — 제어 움찔이 같이 오면 제어 쪽이 이긴다.
 
 const NET_FADE := 0.12
 
 var player: Player
 var data: HeroCcFeelData
 var _seen := -1
+var _seen_hurt := -1
+var _deg := 0.0
+var _time := 0.1
+var _kick := Vector2.ZERO  # 움찔로 그림이 물러난 거리 (지금 더해 둔 값)
+var _kick_px := Vector2.ZERO
 var _t := 99.0
 var _sign := 1.0
 var _leaning := false
@@ -37,9 +44,13 @@ func _process(delta: float) -> void:
 	var g := player.cc_guard
 	if _seen < 0:
 		_seen = g.taken  # 붙기 전에 걸린 것은 지나간 일
+		_seen_hurt = player.hurt_beat.count
+	if player.hurt_beat.count != _seen_hurt:
+		_seen_hurt = player.hurt_beat.count
+		_start_hurt(player.hurt_beat.dir)
 	if not data.show:
 		_seen = g.taken
-		_stop_lean()
+		_tick_lean(delta)
 		if _net_a > 0.0:
 			_net_a = 0.0
 			queue_redraw()
@@ -62,20 +73,40 @@ func _start(g: CcGuard) -> void:
 		dir = -player.facing
 	_sign = signf(dir.x) if absf(dir.x) > 0.2 else (-signf(player.facing.x) if absf(player.facing.x) > 0.01 else 1.0)
 	_t = 0.0
+	_deg = data.lean_deg
+	_time = data.lean_time
+	_kick_px = Vector2.ZERO
 	if data.sfx != &"" and Feedback.instance:
 		Feedback.instance.play(data.sfx, 0.08, data.sfx_pitch)
 
 
+## 맞은 순간 움찔: 맞은 반대쪽(dir)으로 기울고 그림이 flinch_px 물러났다 돌아온다 (그림만, 밀림은 HurtBeat).
+func _start_hurt(dir: Vector2) -> void:
+	if _t < _time and _kick_px == Vector2.ZERO:
+		return  # 제어 움찔이 이미 기울이는 중
+	var h := HurtFeelData.get_default()
+	if h.flinch_time <= 0.0:
+		return
+	_sign = signf(dir.x) if absf(dir.x) > 0.2 else (-signf(player.facing.x) if absf(player.facing.x) > 0.01 else 1.0)
+	_t = 0.0
+	_deg = h.flinch_deg
+	_time = h.flinch_time
+	_kick_px = dir * h.flinch_px
+
+
 func _tick_lean(delta: float) -> void:
-	if _t >= data.lean_time:
+	if _t >= _time:
 		_stop_lean()
 		return
 	_t += delta
 	var v := _view()
 	if v == null:
 		return
-	var k := sin(PI * clampf(_t / maxf(data.lean_time, 0.001), 0.0, 1.0))
-	v.rotation = _sign * deg_to_rad(data.lean_deg) * k
+	var k := sin(PI * clampf(_t / maxf(_time, 0.001), 0.0, 1.0))
+	v.rotation = _sign * deg_to_rad(_deg) * k
+	var kick := _kick_px * k
+	v.position += kick - _kick  # 더하고 빼기 (몸 움직임·구역 넘기가 같은 자리를 써도 틀어지지 않게, BodyMotion과 같은 방식)
+	_kick = kick
 	_leaning = true
 
 
@@ -85,6 +116,8 @@ func _stop_lean() -> void:
 		var v := _view()
 		if v:
 			v.rotation = 0.0
+			v.position -= _kick
+		_kick = Vector2.ZERO
 		_leaning = false
 
 

@@ -1,0 +1,38 @@
+class_name HurtBeat
+extends RefCounted
+## 맞는 순간 한 박자 (HurtFeelData): 멈춤 + 맞은 반대쪽으로 살짝 밀림 + 움찔 차례 (그림 HeroCcReact가 count를 보고 기운다).
+## PlayerHurt.take가 피해 뒤에 부른다 (막기로 막은 것·가벼운 맞음·죽는 타는 안 부름). 연속 피격은 gap 안이면 건너뛴다.
+
+## 움찔을 건 횟수 (그림이 늘어난 것을 보고 움찔 — 판정과 무관).
+var count := 0
+## 마지막 반응의 밀리는 쪽 (단위 벡터, 맞은 반대쪽).
+var dir := Vector2.ZERO
+var _last_ms := -1000000
+
+
+## 맞힌 것(src: 적·화살 등)에서 영웅으로 가는 쪽. 없거나 겹쳐 있으면 보는 쪽 반대 (뒤로 젖힘).
+static func away_dir(p: Player, src: Object) -> Vector2:
+	var n := src as Node2D
+	if n != null and is_instance_valid(n):
+		var off := p.global_position - n.global_position
+		if off.length_squared() > 1.0:
+			return off.normalized()
+	var f := p.facing if p.facing.length_squared() > 0.01 else Vector2.RIGHT
+	return -f.normalized()
+
+
+## 한 박자를 건다. now_ms = 실제 시각 (GameTime.now_ms). 걸었으면 true (gap 안이면 false).
+func fire(p: Player, src: Object, now_ms: int, d: HurtFeelData = null) -> bool:
+	if d == null:
+		d = HurtFeelData.get_default()
+	if now_ms - _last_ms < int(d.gap * 1000.0):
+		return false
+	_last_ms = now_ms
+	dir = away_dir(p, src)
+	count += 1
+	var tree := p.get_tree() if p.is_inside_tree() else null
+	if d.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):  # 멈춤 끈 쪽(시뮬·도우미)은 안 멈춤
+		GameTime.stop(tree, d.stop, d.stop_scale)
+	if d.push_px > 0.0 and not p.cc_guard.pulling():  # 끌리거나 밀리는 중이면 그대로 (겹치지 않게)
+		p.apply_recoil(dir * d.push_px, d.push_time)
+	return true
