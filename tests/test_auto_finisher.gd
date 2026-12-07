@@ -136,8 +136,56 @@ func test_dropped_when_not_ready_without_extra_hit() -> void:
 	caster._cd[SkillCaster.Slot.TAP] = 30.0
 	caster.combo.streak = caster.kit.combo_hits
 	caster.combo.auto_left = 0.5
-	var shots_before := caster.auto_attack()._glyph_i
 	assert_bool(TapChain.auto_finish(caster)).is_false()
 	assert_float(caster.combo.auto_left).is_equal(0.0)
-	assert_int(caster.auto_attack()._glyph_i).is_equal(shots_before)
+	var streak := caster.combo.streak
+	for i in 3:
+		now += DT
+		caster.tick(DT, now)  # 자동 평타는 돌리지 않음: 마무리 대신 손 타가 새면 streak가 바뀐다
+	assert_int(caster.combo.streak).is_equal(streak)
+	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_false()
+
+
+func _tap() -> void:
+	caster.gesture_down(0, Vector2(100, 100), now)
+	_wait(DT, [foe])
+	caster.gesture_up(0, now)
+
+
+## 손으로 1·2·3을 치고 잠깐 쉬어도 (자동 평타가 끼어도) 마무리가 나간다 — 자동 평타가 손 3타를 1타로 지우지 않음 (검토 12-08).
+func test_manual_three_then_pause_still_finishes() -> void:
+	AutoFinishData.get_default().on = true
+	_setup("yi_sun_sin", Vector2(60, 0))
+	foe.global_position = player.global_position + _near()
+	for i in 3:
+		_tap()
+		_wait(caster.tap_gap() + 0.05, [foe])
+		if casts.has(SkillCaster.Slot.TAP):
+			break
+	_wait(1.0, [foe])  # 넷째 탭 없이 쉼
+	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_true()
+
+
+## 모으는 중(버튼을 누른 채)에는 나가지 않는다. 내닫기는 기다림을 지운다.
+func test_not_while_pressed_and_dash_clears() -> void:
+	AutoFinishData.get_default().on = true
+	_setup("yi_sun_sin", Vector2(60, 0))
+	foe.global_position = player.global_position + _near()
+	caster.combo.streak = caster.kit.combo_hits
+	caster.combo.auto_left = 0.5
+	caster.input.state = SkillInput.State.PRESSED
+	assert_bool(TapChain.auto_finish(caster)).is_false()
+	assert_float(caster.combo.auto_left).is_greater(0.0)
+	caster.input.state = SkillInput.State.IDLE
+	assert_bool(player.request_dash(Vector2.UP)).is_true()
+	assert_float(caster.combo.auto_left).is_equal(0.0)
+
+
+## 부른 동료 영웅(auto_finish_on 끔)은 자동 평타만으로 마무리가 없다.
+func test_ally_caster_off() -> void:
+	AutoFinishData.get_default().on = true
+	_setup("yi_sun_sin", Vector2(60, 0))
+	caster.auto_finish_on = false
+	foe.global_position = player.global_position + _near()
+	_wait(6.0, [foe])
 	assert_bool(casts.has(SkillCaster.Slot.TAP)).is_false()

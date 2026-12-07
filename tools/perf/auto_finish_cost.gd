@@ -25,15 +25,14 @@ func _run() -> void:
 	var fin := {false: 0, true: 0}
 	var af := AutoFinishData.get_default()
 	var keep := af.on
-	var on := false
 	caster.skill_started.connect(func(s: SkillCaster.Slot, _d: SkillDef) -> void:
 		if s == SkillCaster.Slot.TAP:
-			fin[on] += 1)
+			fin[AutoFinishData.get_default().on] += 1)  # 람다는 지역 변수를 복사하므로 자원 값을 읽는다
 	for i in 300:  # 물결 알림이 지나고 적이 붙을 때까지
 		await process_frame
 	var acc := {false: [0.0, 0, 0.0, 0, 0], true: [0.0, 0, 0.0, 0, 0]}
 	for b in blocks * 2:
-		on = b % 2 == 1
+		var on := b % 2 == 1
 		af.on = on
 		for i in BLOCK:
 			await process_frame
