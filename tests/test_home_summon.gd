@@ -278,3 +278,19 @@ func test_battle_seals_are_ink_not_red() -> void:
 		var src := FileAccess.get_file_as_string(path)
 		for red in ["0.66, 0.12, 0.1", "0.9, 0.1, 0.05", "UiStyle.SEAL,", "Ink.SEAL"]:
 			assert_bool(src.contains(red)).override_failure_message("%s에 붉은색: %s" % [path, red]).is_false()
+
+
+## 부를 때만 바꾸는 속성 (HomeSummonEntry.props, 18.3): 부른 사본만 예전 값, 플레이어 기술은 그대로.
+func test_summon_props_touch_only_the_summoned_copy() -> void:
+	var d := HomeSummonData.get_default()
+	for e: HomeSummonEntry in d.entries:
+		if e.props.is_empty():
+			continue
+		var hero := load("res://data/heroes/%s.tres" % e.hero_id) as HeroData
+		var own := hero.kit.charge
+		var c := e.final_def(own)
+		assert_object(c).is_not_same(own)
+		for k in e.props:
+			assert_that(c.get(k)).is_equal(e.props[k])  # 같은 형 (int·bool·배열)
+	var gw := load("res://data/heroes/gwanggaeto.tres") as HeroData
+	assert_bool(gw.kit.charge.get("spread_bolts")).is_true()  # 플레이어 낙뢰는 흩뿌림 그대로

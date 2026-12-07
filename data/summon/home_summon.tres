@@ -17,18 +17,30 @@ major_property = &"chain_count"
 major_value = 2.0
 ; 18.2 낙뢰 늘리기(끝 큰 벼락 여운 3타)로 우두머리 하나에 40 → 82: 5.06 × 10.0/17.75 (12-08, test_home_summon_sim)
 damage_scale = 2.85
+props = {
+"bolt_beat": 0.11,
+"max_bolts": 6,
+"spread_bolts": false
+}
 
 [sub_resource type="Resource" id="e_sj"]
 script = ExtResource("2_entry")
 hero_id = &"sejong"
 major_property = &"star_burst_radius"
 major_value = 70.0
-damage_scale = 3.0
+; 성좌진 펄스 고침(9f13db37: 60fps 가득 2번 → 의도한 3번)으로 13.4% → 3.0 × 10/13.45 (12-08, test_home_summon_sim)
+damage_scale = 2.23
+props = {
+"hold_by_stage": PackedFloat32Array(0.4, 0.55, 0.7, 0.9)
+}
 
 [sub_resource type="Resource" id="e_ss"]
 script = ExtResource("2_entry")
 hero_id = &"shin_saimdang"
 damage_scale = 6.15
+props = {
+"mark_damage": 0
+}
 
 [resource]
 script = ExtResource("1_data")
