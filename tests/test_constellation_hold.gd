@@ -174,11 +174,13 @@ func test_pulse_count_is_frame_independent() -> void:
 
 
 ## 가득(0.9초) = 3번: 60fps 고정 틱에서도.
-func test_full_hold_pulses_three_times_at_60fps() -> void:
+## 가득 버티기 ÷ 펄스 간격만큼 (18.2 가득 0.9초 = 3번, 12-08 사용자 '나' 2.4초 = 8번) — 60fps에서 하나도 빠지지 않는다.
+func test_full_hold_pulses_every_step_at_60fps() -> void:
 	var sk := (ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData).kit.charge as ConstellationSkill
 	var ctx := SkillContext.new()
 	ctx.enemy_source = func() -> Array: return []
 	var h := ConstellationHold.new(sk, ctx, PackedVector2Array([Vector2.ZERO, Vector2(300, 0)]), sk.hold_for(1.0))
 	while not h.done():
 		h.tick(DT)
-	assert_int(h.pulses).is_equal(3)
+	assert_int(h.pulses).is_equal(floori(sk.hold_for(1.0) / sk.hold_pulse + 0.001))
+	assert_int(h.pulses).is_greater_equal(3)
