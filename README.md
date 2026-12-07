@@ -137,7 +137,7 @@ python tools/test/shader_gl_check.py --godot <Godot 콘솔 exe> --self-test  # �
 
 1. 한 번만: `%APPDATA%\Godot\export_templates\4.7.2.stable\android_source.zip`을 `android/build/`에 풀고, `android/.build_version`에 `4.7.2.stable`을 적고, `android/build/.gdignore`를 만든다 (`android/`는 용량이 커서 깃에서 제외).
 2. 업로드 서명 키는 저장소 밖 `%USERPROFILE%\.haneol-keys\`(`upload.jks`, `upload-key.txt`)에만 둔다. **따로 백업한다.**
-3. 출시 후보 점검: `full` 층 시험 + `python tools/test/shader_gl_check.py --godot <exe>`(셰이더 실제 GL 컴파일 오류 0). 그다음 `powershell -ExecutionPolicy Bypass -File tools/build/export_aab_official.ps1` → `build/android/haneol-heroes.aab` (공식 4.7.2 엔진, 내보내기 설정 "Android Play (AAB)", arm64 + armeabi-v7a; `libs/release` aar를 `android_source.zip`의 공식 것으로 되돌린 뒤 내보낸다). 직접 만든 엔진으로 만들 때는 `export_aab.ps1`. versionCode는 Console에 올리기 직전에만 +1 (versionName 0.4.x 함께). 내보내기 전에 `android/build/src/main/AndroidManifest.xml`에 `android.hardware.screen.portrait` 선택사항 선언을 넣고(세로 고정이 넣는 필수 기능 때문에 Play가 기기를 거르지 않게), 끝에 `tools/build/check_aab_manifest.ps1`로 권한(VIBRATE만)과 필수 기능을 점검한다.
+3. 출시 후보 점검: `full` 층 시험 + `python tools/test/shader_gl_check.py --godot <exe>`(셰이더 실제 GL 컴파일 오류 0). 그다음 `powershell -ExecutionPolicy Bypass -File tools/build/export_aab_official.ps1` → `build/android/haneol-heroes.aab` (공식 4.7.2 엔진, 내보내기 설정 "Android Play (AAB)", arm64 + armeabi-v7a; `libs/release` aar를 `android_source.zip`의 공식 것으로 되돌린 뒤 내보낸다). 직접 만든 엔진으로 만들 때는 `export_aab.ps1`. versionCode는 Console에 올리기 직전에만 +1 (versionName 0.4.x 함께). 내보내기 전에 `android/build/src/main/AndroidManifest.xml`에 `android.hardware.screen.portrait` 선택사항 선언을 넣고(세로 고정이 넣는 필수 기능 때문에 Play가 기기를 거르지 않게), 끝에 `tools/build/check_aab_manifest.ps1`로 권한(허용 목록: VIBRATE·Play 결제 BILLING과 결제 라이브러리가 붙이는 INTERNET·ACCESS_NETWORK_STATE)과 필수 기능을 점검한다.
 4. 스토어 대표 그래픽: `assets/store/feature_graphic_1024x500.png` (APK 제외).
 
 ### 커스텀 내보내기 템플릿 (엔진 다이어트)
@@ -209,6 +209,7 @@ Claude 개발 스킬: 프로젝트 범위 플러그인 `godot@awesome-gamedev-ag
 | 자산 | 버전 | 라이선스 | 출처 |
 |---|---|---|---|
 | gdUnit4 | 6.2.3 | MIT (`addons/gdUnit4/LICENSE`) | https://github.com/godot-gdunit-labs/gdUnit4 |
+| Godot Google Play Billing (전체판 구매, `addons/GodotGooglePlayBilling/`, Play 결제 라이브러리 `billing-ktx:9.1.0`을 gradle이 받음) | 3.3.0 (`godot-google-play-billing.zip` 43,050바이트, sha256 `20d75623…88b18568`, 2026-12-07 받음) | MIT (`addons/GodotGooglePlayBilling/LICENSE`) | https://github.com/godot-sdk-integrations/godot-google-play-billing/releases/tag/3.3.0 — 패치 없음, 그대로 넣음. 편집기 플러그인 켬(내보내기 때 aar를 붙인다), gradle 내보내기("Android Play (AAB)")에서만 들어가고 시험 APK(gradle 끔)에는 없다 → 가짜 구매·구매 없음으로 동작 |
 | (임시 효과음) | — | 자체 합성 (`scripts/fx/sfx_synth.gd`) | 엔진 AudioStreamWAV. 정식 효과음은 아트·사운드 단계에서 교체 |
 | KayKit Character Pack: Adventurers (Knight·Barbarian, 임시 캐릭터) | 1.0 | CC0 (`assets/models/kaykit/LICENSE.txt`) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (Kay Lousberg) |
 | KayKit Character Pack: Skeletons (Minion·Rogue·Warrior, 임시 적) | 1.0 | CC0 (`assets/models/kaykit_skeletons/LICENSE.txt`) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 (Kay Lousberg) |

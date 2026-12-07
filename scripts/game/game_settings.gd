@@ -54,6 +54,10 @@ static var tips_seen: PackedStringArray = PackedStringArray()
 static var tips_enabled: bool = true
 ## 설정 "다시 보기"를 누른 영웅: 그 영웅의 다음 판은 줄이지 않고 전체 안내 (저장 안 함, 판 시작 때 한 번 쓰고 비운다).
 static var tutorial_full_for: StringName = &""
+## 전체판을 샀는지 (저장). 샀는지의 정답은 Play 기록이고, PurchaseService가 시작할 때 맞춘다 (오프라인이면 저장값 그대로).
+static var full_unlocked: bool = false
+## 가짜 구매 모드 (설정 "개발 수치"가 켜진 개발용, 저장): 기기·Play 없이 구매 화면을 시험한다. 출시 판에서는 쓰지 않는다.
+static var fake_store: bool = false
 ## 마지막으로 고른 영웅 id (재시작 때 그대로).
 static var hero_id: StringName = &""
 ## 이번 실행에서 영웅을 이미 골랐는지 (앱을 새로 켜면 고르기 화면부터).
@@ -205,6 +209,8 @@ static func load_settings(path: String = "") -> void:
 	hero_unlock_pending = String(cfg.get_value("game", "hero_unlock_pending", ""))
 	language = String(cfg.get_value("display", "language", ""))
 	Loc.apply(language if language != "" else Loc.KO)
+	full_unlocked = bool(cfg.get_value("store", "full_unlocked", full_unlocked))
+	fake_store = bool(cfg.get_value("store", "fake_store", false))
 
 
 static func tutorial_seen(hero: StringName) -> bool:
@@ -273,6 +279,8 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("game", "hero_unlock_pending", hero_unlock_pending)
 	if language != "":
 		cfg.set_value("display", "language", language)
+	cfg.set_value("store", "full_unlocked", full_unlocked)
+	cfg.set_value("store", "fake_store", fake_store)
 	return cfg.save(path)
 
 

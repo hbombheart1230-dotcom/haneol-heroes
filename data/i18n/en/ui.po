@@ -1003,3 +1003,127 @@ msgstr "Show what hit you"
 #: scripts/ui/test_settings_screen.gd
 msgid "모두 열기 (영웅·전장·난이도)"
 msgstr "Open all (heroes, battlefields, difficulty)"
+
+#: data/monetization/full_unlock_rules.tres
+msgid "3,900원"
+msgstr "₩3,900"
+
+#: data/monetization/full_unlock_rules.tres
+msgid "4,900원"
+msgstr "₩4,900"
+
+#: scripts/progression/full_unlock.gd
+msgid "전체판에서 열림"
+msgstr "Full version"
+
+#: scripts/store/fake_purchase_backend.gd
+msgid "3,900원 (가짜 구매)"
+msgstr "₩3,900 (fake purchase)"
+
+#: scripts/store/play_purchase_backend.gd
+msgid "연결 실패 %d %s"
+msgstr "Connection failed %d %s"
+
+#: scripts/store/play_purchase_backend.gd
+msgid "연결이 끊겼습니다"
+msgstr "Disconnected"
+
+#: scripts/store/play_purchase_backend.gd
+msgid "구매를 시작하지 못했습니다"
+msgstr "Couldn't start the purchase"
+
+#: scripts/store/play_purchase_backend.gd
+msgid "상품을 찾지 못했습니다"
+msgstr "Product not found"
+
+#: scripts/store/play_purchase_backend.gd
+msgid "구매하지 못했습니다"
+msgstr "Purchase failed"
+
+#: scripts/store/play_purchase_backend.gd
+msgid "구매 정보를 확인하지 못했습니다"
+msgstr "Couldn't verify the purchase"
+
+#: scripts/store/play_purchase_backend.gd
+msgid "결제 대기 중입니다. 끝나면 구매 복원을 눌러 주세요"
+msgstr "Payment pending. When it's done, tap Restore Purchase"
+
+#: scripts/store/purchase_backend.gd
+msgid "구매를 지원하지 않습니다"
+msgstr "Purchases not supported"
+
+#: scripts/store/purchase_service.gd
+msgid "이 기기에서는 구매할 수 없습니다"
+msgstr "Purchases aren't available on this device"
+
+#: scripts/store/purchase_service.gd
+msgid "전체판이 열렸습니다"
+msgstr "Full version unlocked"
+
+#: scripts/ui/purchase_panel.gd
+msgid "한 번만 사면 모두 열립니다 · %s"
+msgstr "Buy once, unlock everything · %s"
+
+#: scripts/ui/purchase_panel.gd
+msgid "한 번만 사면 모두 열립니다 · 출시 기념 %s (원래 %s)"
+msgstr "Buy once, unlock everything · Launch price %s (was %s)"
+
+#: scripts/ui/purchase_panel.gd
+msgid "전체판이 열려 있습니다"
+msgstr "The full version is unlocked"
+
+#: scripts/ui/purchase_panel.gd
+msgid "구매 준비 중입니다"
+msgstr "Getting the store ready"
+
+#: scripts/ui/purchase_panel.gd
+msgid "구매 정보를 불러오는 중입니다…"
+msgstr "Loading purchase info…"
+
+#: scripts/ui/purchase_panel.gd
+msgid "구매를 처리하는 중입니다…"
+msgstr "Processing purchase…"
+
+#: scripts/ui/purchase_panel.gd
+msgid "지금은 구매할 수 없습니다"
+msgstr "Purchases are unavailable right now"
+
+#: scripts/ui/purchase_panel.gd
+msgid "전체판 열기"
+msgstr "Unlock Full Version"
+
+#: scripts/ui/purchase_panel.gd
+msgid "나머지 영웅의 뒤 전장"
+msgstr "Later Battlefields of the other heroes"
+
+#: scripts/ui/purchase_panel.gd
+msgid "원정 (다른 영웅의 전장)"
+msgstr "Expedition (other heroes' Battlefields)"
+
+#: scripts/ui/purchase_panel.gd
+msgid "어려움 · 지옥"
+msgstr "Hard · Hell"
+
+#: scripts/ui/purchase_panel.gd
+msgid "전체판 사기"
+msgstr "Buy Full Version"
+
+#: scripts/ui/purchase_panel.gd
+msgid "열려 있음"
+msgstr "Unlocked"
+
+#: scripts/ui/purchase_panel.gd
+msgid "구매 복원"
+msgstr "Restore Purchase"
+
+#: scripts/ui/stage_select.gd
+msgid "원정은 전체판에서 열립니다"
+msgstr "Expedition unlocks in the full version"
+
+#: scripts/ui/stage_select.gd
+msgid "%s은 전체판에서 열립니다"
+msgstr "%s unlocks in the full version"
+
+#: scripts/ui/stage_select.gd
+msgid "이 전장은 전체판에서 열립니다"
+msgstr "This Battlefield unlocks in the full version"

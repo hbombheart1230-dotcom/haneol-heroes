@@ -1,5 +1,6 @@
 ﻿# AAB 매니페스트 점검: Play 사전 점검에서 걸린 것을 올리기 전에 잡는다.
-#  - 권한은 VIBRATE 만 (INTERNET 등이 붙으면 실패)
+#  - 권한은 허용 목록만: VIBRATE + Play 결제(BILLING, 결제 라이브러리가 붙이는 INTERNET·ACCESS_NETWORK_STATE,
+#    androidx가 붙이는 <패키지>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION). VIBRATE·BILLING이 없거나 다른 권한이 붙으면 실패 (2026-12-07 전체판 구매)
 #  - android.hardware.screen.portrait 는 선택사항 (세로 고정이 넣는 필수 기능 선언 때문에 기기가 걸러지지 않게)
 #  - 필수 하드웨어 기능 목록을 찍는다 (GLES 3.0 은 엔진에 필요해서 필수로 둔다)
 # AAB 의 매니페스트는 proto 형식이라 aapt2 가 읽을 수 있게 임시 zip 으로 옮겨 dump badging 한다.
@@ -30,8 +31,13 @@ finally { Remove-Item $probe -ErrorAction SilentlyContinue }
 $fail = @()
 $perms = @($badging | Select-String "^uses-permission: name='([^']+)'" | ForEach-Object { $_.Matches[0].Groups[1].Value })
 "권한: " + ($perms -join ", ")
-if (($perms | Where-Object { $_ -ne "android.permission.VIBRATE" }).Count -gt 0 -or $perms -notcontains "android.permission.VIBRATE") {
-    $fail += "권한이 VIBRATE 하나가 아닙니다"
+$pkg = if ((($badging | Select-String "^package: name='([^']+)'") | Select-Object -First 1)) { (($badging | Select-String "^package: name='([^']+)'") | Select-Object -First 1).Matches[0].Groups[1].Value } else { "" }
+$allowed = @("android.permission.VIBRATE", "com.android.vending.BILLING", "android.permission.INTERNET",
+    "android.permission.ACCESS_NETWORK_STATE", "$pkg.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
+$extra = @($perms | Where-Object { $allowed -notcontains $_ })
+if ($extra.Count -gt 0) { $fail += "허용 밖 권한: " + ($extra -join ", ") }
+foreach ($need in @("android.permission.VIBRATE", "com.android.vending.BILLING")) {
+    if ($perms -notcontains $need) { $fail += "$need 권한이 없습니다" }
 }
 $required = @($badging | Select-String "^\s*uses-feature: name='([^']+)'" | ForEach-Object { $_.Matches[0].Groups[1].Value })
 $optional = @($badging | Select-String "^\s*uses-feature-not-required: name='([^']+)'" | ForEach-Object { $_.Matches[0].Groups[1].Value })

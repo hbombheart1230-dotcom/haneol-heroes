@@ -1,0 +1,149 @@
+class_name PurchasePanel
+extends Control
+## 전체판 열기 창 (전장 고르기 위에 얹는다): 무엇이 열리는지, 가격, [사기] [구매 복원] [닫기].
+## 터치는 StageSelect가 열려 있는 동안 여기로 넘긴다 (handle_touch). 가격은 Play가 돌려준 글, 없으면 규칙 데이터의 대체 글.
+
+signal closed
+
+const BUY := 0
+const RESTORE := 1
+const CLOSE := 2
+const BTN_H := 96.0
+
+var service: PurchaseService
+var reason: String = ""
+var _press: int = -1
+var _press_index: int = -1
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hide()
+
+
+func open(why: String = "") -> void:
+	reason = why
+	show()
+	if service:
+		if not service.changed.is_connected(queue_redraw):
+			service.changed.connect(queue_redraw)
+		if service.status == PurchaseService.Status.UNAVAILABLE:
+			service.reconnect()  # 연결에 실패했던 뒤라면 창을 열 때 다시 시도
+	queue_redraw()
+
+
+func close() -> void:
+	hide()
+	closed.emit()
+
+
+func _vp() -> Vector2:
+	return get_viewport_rect().size if is_inside_tree() else Vector2(720, 1280)
+
+
+func panel_rect() -> Rect2:
+	var vp := _vp()
+	return Rect2(36, vp.y * 0.5 - 330.0, vp.x - 72, 660.0)
+
+
+func button_rect(which: int) -> Rect2:
+	var p := panel_rect()
+	var w := p.size.x - 64.0
+	match which:
+		BUY:
+			return Rect2(p.position.x + 32, p.end.y - 330.0, w, 112.0)
+		RESTORE:
+			return Rect2(p.position.x + 32, p.end.y - 196.0, (w - 16.0) * 0.5, BTN_H)
+	return Rect2(p.position.x + 32 + (w + 16.0) * 0.5, p.end.y - 196.0, (w - 16.0) * 0.5, BTN_H)
+
+
+func _which_at(pos: Vector2) -> int:
+	for b in [BUY, RESTORE, CLOSE]:
+		if button_rect(b).has_point(pos):
+			return b
+	return -1
+
+
+## 터치 처리 (StageSelect가 넘겨 준다). 창이 열려 있으면 항상 true (아래 화면으로 새지 않게).
+func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
+	if not visible:
+		return false
+	if pressed:
+		_press_index = index
+		_press = _which_at(pos)
+		queue_redraw()
+		return true
+	if index != _press_index:
+		return true
+	var w := _which_at(pos)
+	var was := _press
+	_press = -1
+	_press_index = -1
+	queue_redraw()
+	if w == -1 or w != was:
+		if w == -1 and not panel_rect().has_point(pos):
+			close()  # 창 밖을 누르면 닫는다
+		return true
+	_act(w)
+	return true
+
+
+func _act(which: int) -> void:
+	match which:
+		BUY:
+			if service:
+				service.buy()
+		RESTORE:
+			if service:
+				service.restore()
+		CLOSE:
+			close()
+	Feedback.ui()
+
+
+func price_line() -> String:
+	var rules := FullUnlock.rules()
+	var price := service.price_text if service and service.price_text != "" else ""
+	if price != "":
+		return Loc.t("한 번만 사면 모두 열립니다 · %s") % price
+	return Loc.t("한 번만 사면 모두 열립니다 · 출시 기념 %s (원래 %s)") % [Loc.t(rules.launch_price_fallback), Loc.t(rules.price_fallback)]
+
+
+func status_line() -> String:
+	if FullUnlock.owned():
+		return "전체판이 열려 있습니다"
+	if service == null:
+		return "구매 준비 중입니다"
+	match service.status:
+		PurchaseService.Status.CONNECTING:
+			return "구매 정보를 불러오는 중입니다…"
+		PurchaseService.Status.BUYING:
+			return "구매를 처리하는 중입니다…"
+		PurchaseService.Status.UNAVAILABLE:
+			return service.message if service.message != "" else "지금은 구매할 수 없습니다"
+	return service.message
+
+
+func _draw() -> void:
+	if not visible:
+		return
+	var vp := _vp()
+	draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.78))
+	var p := panel_rect()
+	UiStyle.panel(self, p, UiStyle.LACQUER, UiStyle.GOLD)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(p.position.x, p.position.y + 80), "전체판 열기", 58, UiStyle.GOLD, p.size.x)
+	UiStyle.gold_rule(self, Vector2(p.get_center().x, p.position.y + 104), p.size.x * 0.3)
+	if reason != "":
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.position.y + 148), reason, 24, Color(UiStyle.PAPER, 0.85),
+			p.size.x, Color(0, 0, 0, 0.6), 3)
+	var lines := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥"]
+	for i in lines.size():
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, p.position.y + 214 + i * 40), "· " + Loc.t(lines[i]), 28,
+			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 346), price_line(), 22, UiStyle.GOLD, p.size.x,
+		Color(0, 0, 0, 0.6), 3)
+	UiStyle.button(self, button_rect(BUY), "전체판 사기" if not FullUnlock.owned() else "열려 있음", 44, _press == BUY)
+	UiStyle.button(self, button_rect(RESTORE), "구매 복원", 30, _press == RESTORE)
+	UiStyle.button(self, button_rect(CLOSE), "닫기", 34, _press == CLOSE)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 40), status_line(), 22, Color(UiStyle.PAPER, 0.85), p.size.x,
+		Color(0, 0, 0, 0.6), 3)
