@@ -75,7 +75,7 @@ P0 제외: 영웅 4인 전체, 스토리 캠페인, 수집, 장비, 성장, 서�
 - 레벨업 방식 다른 대안 (지금은 인장 낚아채기 + 정예 큰 변형): 롤식 스킬 포인트 "+", 쓰는 만큼 숙련 진화
 - 순신 겹물결(판 안 패 +1타) 두 번째 베기: 영웅이 반경×3보다 멀면 건너뛰는 근사라, 같은 구역에서 0.66초 안에 연달아 내닫으면 빠질 수 있다. 판·구역 세대 번호로 끊으면 정확 (0.4.5 검토 nit)
 - 영문판: `card_tier.gd`·`combo_counter.gd`가 `Loc.t(Loc.t(x))`로 두 번 감싼다. 영어 결과는 열쇠가 아니라 해는 없으나 한 번으로 줄이면 깔끔 (18.2 검토 low)
-- 18.3 알려진 실패 (메인 12-07): 바탕(18.1b)부터 `test_mid_boss_fights` 한산 셋. (18.3에서 고침·풀림: 부르기 시뮬, 초충도 같은 공격, 순신 다시 하기 패, 경복궁 사임당 가림, 만주 stage_sim — 스위치 정리 뒤 통과, 원인 확인은 손맛 세션). 나중 할 일: `test_boss.gd` 이긴 판 시험·`test_difficulty::test_run_tier_follows_map_step_not_clears`가 깬 기록을 되돌리지 않음(지금 읽는 쪽은 스스로 비움), silla_chief·waegun_commander PNG 공유 시 한쪽 --repack 막는 검사
+- 18.4 알려진 실패 (메인 12-08): 바탕(18.1b)부터 `test_mid_boss_fights` 한산 셋, `test_cover_sim` 경복궁 사임당(18.3에선 통과, 오락가락). 나중 할 일: 어려움·지옥 우두머리 '버릇 읽기' 갈고리(당기기)에 같은 종류 검사 없음(난이도 세션, 보통엔 안 걸림), `test_boss.gd` 이긴 판 시험·`test_difficulty::test_run_tier_follows_map_step_not_clears`가 깬 기록을 되돌리지 않음, silla_chief·waegun_commander PNG 공유 시 한쪽 --repack 막는 검사
 - 시험판 '모두 열기'(`OpenAll`)를 끈 직후 결과 화면 '다시 하기'는 그 판의 영웅·전장(`hero_picked`·`stage_picked`)을 그대로 다시 시작한다. 앱을 다시 켜면 정상. 시험판 전용이라 미룸 (2026-12-08)
 
 ## 시작하기
