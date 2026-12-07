@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://assets/sprites/silla_wae_archer/silla_wae_archer.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/biryeo_kite.tres" id="beh"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_punish_charge.tres" id="g_growth_punish_charge"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot_normal.tres" id="g_lead_shot_normal"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_dash_end_shot.tres" id="g_growth_dash_end_shot"]
+
+[sub_resource type="Resource" id="Attack_shoot"]
+script = ExtResource("2_attack")
+kind = 1
+trigger_range = 420.0
+windup = 0.7
+damage = 15
+cooldown = 1.6
+recovery = 0.3
+projectile_speed = 700.0
+projectile_range = 650.0
+projectile_radius = 14.0
+
+[resource]
+script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_punish_charge"), ExtResource("g_lead_shot_normal"), ExtResource("g_growth_dash_end_shot")])
+id = &"silla_wae_archer"
+display_name = "왜 망령 궁수"
+stagger_time = 0.3
+hit_resets_attack = true
+max_hp = 60
+xp = 2
+move_speed = 150.0
+contact_damage = 0
+body_radius = 18.0
+color = Color(0.35, 0.75, 0.4, 1)
+attack = SubResource("Attack_shoot")
+preferred_range = 320.0
+knockback_scale = 1.0
+sprite_sheet = ExtResource("3_sheet")
+sprite_scale = 1.33
+sprite_offset = Vector2(0, -62)
+rim_color = Color(0.12, 0.07, 0.04, 0.9)
+rim_width = 3.0
+body_lift = 0.0
+body_contrast = 1.05
+army_tint = Color(0.45, 0.95, 0.55, 1)
+tint_mix = 0.32
+behaviour = ExtResource("beh")
+ghost_color = Color(0.85, 0.7, 0.45, 0.5)
+ghost_fire_scale = 1.0
+sat_override = 1.3

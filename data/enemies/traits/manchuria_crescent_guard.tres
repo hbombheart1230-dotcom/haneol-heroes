@@ -7,5 +7,5 @@ script = ExtResource("1_t")
 id = &"manchuria_crescent_guard"
 kind = 1
 label = "반달 지키기"
-ally_ids = PackedStringArray("archer", "silla_call_archer")
+ally_ids = PackedStringArray("archer", "silla_call_archer", "silla_wae_archer")
 gap = 100.0
