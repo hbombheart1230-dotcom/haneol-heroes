@@ -73,6 +73,8 @@ extends Resource
 @export var auto_target: bool = true
 ## 참이면 영웅 평타 탄(세종 글자 탄 등 Projectile.basic)이 닿을 때 피해 없이 막힌다 — 엄폐물. 기술·내닫기는 그대로 맞는다.
 @export var blocks_basic_shots: bool = false
+## 참이면 적 탄(화살·조총)도 몸에 닿으면 막힌다 — 영웅이 뒤에 숨는 엄폐물 (ShotCover, 신라 큰 나무 방패).
+@export var blocks_enemy_shots: bool = false
 ## 체력 막대를 그리지 않는다 (목책처럼 적이 아니라 지형으로 읽히는 것, 메인 2026-12-03). 이름표는 정예·우두머리만이라 따로 칸 없음.
 @export var hide_hp_bar: bool = false
 ## 0보다 크면, 우두머리가 세운 이것(EnemyActions.plant)이 부서질 때 세운 우두머리가 이만큼(초) 휘청 (명량 지옥 대장기: "기세가 꺾였다").

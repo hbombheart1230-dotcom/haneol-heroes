@@ -52,6 +52,8 @@ func step(delta: float) -> bool:
 	var move := direction * speed * delta
 	global_position += move
 	traveled += move.length()
+	if is_inside_tree() and ShotCover.blocks(get_tree(), global_position, radius):
+		return true  # 방패 뒤로 숨음 (엄폐)
 	if target and is_instance_valid(target) and not target.is_dead() \
 			and global_position.distance_to(target.global_position) <= radius + player_radius:
 		if target.is_dashing():

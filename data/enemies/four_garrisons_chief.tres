@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/four_garrisons_chief_pool.tres" id="draw_pool"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
 [sub_resource type="Resource" id="F_cut"]
 script = ExtResource("2_attack")
@@ -314,8 +315,53 @@ stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 seal_art = ExtResource("art_seal")
 
+[sub_resource type="Resource" id="Beat_hunt_leap"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 2000.0
+windup = 1.4
+radius = 150.0
+damage = 22
+cooldown = 2.0
+recovery = 0.4
+bypass_cap = true
+leap = true
+leap_lock = 0.6
+leap_follow_speed = 340.0
+strike_sfx = &"e_heavy"
+resource_name = "beat_hunt_leap"
+
+[sub_resource type="Resource" id="Beat_hounds"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.0
+radius = 0.0
+damage = 0
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+spawn_on_strike = ExtResource("6_hound")
+spawn_cap = 4
+spawn_count = 4
+spawn_gap = 220.0
+spawn_arc = 220.0
+follow_up = SubResource("Beat_hunt_leap")
+follow_gap = 0.8
+draw_tags = PackedStringArray("summon")
+resource_name = "beat_hounds"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_hounds")
+label = "사냥개를 풀어라!"
+down_time = 2.5
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+big_beat = SubResource("BigBeat")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("F_cut")
 frenzy = ExtResource("frenzy")

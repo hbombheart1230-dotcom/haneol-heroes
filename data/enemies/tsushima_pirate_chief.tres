@@ -18,6 +18,9 @@
 [ext_resource type="Resource" path="res://data/stages/looks/tsushima_storm.tres" id="look_storm"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
+[ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="bb_fire_burst"]
 
 [sub_resource type="Resource" id="T_slam"]
 script = ExtResource("2_attack")
@@ -306,8 +309,55 @@ seal_art = ExtResource("art_seal")
 look = ExtResource("look_storm")
 look_fade = 2.0
 
+[sub_resource type="Resource" id="Beat_jars_marks"]
+script = ExtResource("bb_boss_mark_data")
+count = 3
+spread = 190.0
+radius = 85.0
+vfx = ExtResource("bb_fire_burst")
+
+[sub_resource type="Resource" id="Beat_jars"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.2
+radius = 110.0
+damage = 18
+cooldown = 2.0
+recovery = 0.6
+bypass_cap = true
+marks = SubResource("Beat_jars_marks")
+strike_sfx = &"e_heavy"
+resource_name = "beat_jars"
+
+[sub_resource type="Resource" id="Beat_smoke_leap"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 2000.0
+windup = 1.4
+radius = 140.0
+damage = 22
+cooldown = 2.0
+recovery = 0.4
+bypass_cap = true
+leap = true
+leap_lock = 0.8
+leap_follow_speed = 320.0
+follow_up = SubResource("Beat_jars")
+follow_gap = 0.4
+resource_name = "beat_smoke_leap"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_smoke_leap")
+label = "연기를 피워라!"
+down_time = 2.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+big_beat = SubResource("BigBeat")
 smarts_follow = SubResource("T_sweep")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")

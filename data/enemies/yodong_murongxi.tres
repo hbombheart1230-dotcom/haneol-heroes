@@ -18,6 +18,8 @@
 [ext_resource type="Resource" path="res://data/stages/looks/yodong_snow.tres" id="look_snow"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
+[ext_resource type="Resource" path="res://data/enemies/patch/yodong_ice.tres" id="bb_yodong_ice"]
 
 [sub_resource type="Resource" id="Stones2"]
 script = ExtResource("9_mark")
@@ -285,8 +287,82 @@ seal_art = ExtResource("art_seal")
 look = ExtResource("look_snow")
 look_fade = 2.0
 
+[sub_resource type="Resource" id="Beat_snow3_marks"]
+script = ExtResource("9_mark")
+count = 6
+spread = 170.0
+radius = 100.0
+patch = ExtResource("bb_yodong_ice")
+
+[sub_resource type="Resource" id="Beat_snow3"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.2
+radius = 0.0
+damage = 12
+cooldown = 2.0
+recovery = 0.5
+bypass_cap = true
+marks = SubResource("Beat_snow3_marks")
+resource_name = "beat_snow3"
+
+[sub_resource type="Resource" id="Beat_snow2_marks"]
+script = ExtResource("9_mark")
+count = 5
+spread = 250.0
+radius = 100.0
+patch = ExtResource("bb_yodong_ice")
+
+[sub_resource type="Resource" id="Beat_snow2"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.2
+radius = 0.0
+damage = 12
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+marks = SubResource("Beat_snow2_marks")
+follow_up = SubResource("Beat_snow3")
+follow_gap = 0.5
+resource_name = "beat_snow2"
+
+[sub_resource type="Resource" id="Beat_snow1_marks"]
+script = ExtResource("9_mark")
+count = 4
+spread = 330.0
+radius = 100.0
+patch = ExtResource("bb_yodong_ice")
+
+[sub_resource type="Resource" id="Beat_snow1"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.2
+radius = 0.0
+damage = 12
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+marks = SubResource("Beat_snow1_marks")
+follow_up = SubResource("Beat_snow2")
+follow_gap = 0.5
+resource_name = "beat_snow1"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_snow1")
+label = "눈보라가 친다!"
+down_time = 2.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+big_beat = SubResource("BigBeat")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("M_spin")
 frenzy = ExtResource("frenzy")
