@@ -21,29 +21,11 @@ ul{margin:4px 0 4px 18px;padding:0}li{margin:3px 0}.card{border:1px solid var(--
 <script src="growth.js"></script>
 <script src="feel.js"></script>
 <script src="evidence.js"></script>
+<script src="heropower.js"></script>
 <script>
 // 표의 숫자는 모두 stats.json(1장 판)에서 계산 — 식은 calc.js·아래 함수. [추정] = 가정이 들어간 값.
-const BASE=new URLSearchParams(location.search).get("v")||"",COUNTER_EVERY=6,GRADE=["하","중","상"];
+const BASE=new URLSearchParams(location.search).get("v")||"",GRADE=["하","중","상"];
 const hcls=v=>v===2?"g":v===0?"w":"";
-const ai=()=>V.res["res://data/enemies/enemy_ai.tres"]||{boss_cc_scale:0.25,cc_dr_step:0.5,cc_dr_reset:4};
-// 평타: 타별 피해·부채꼴 넓이로 혼자·무리. 원거리(세종)는 맞은 적 + 번짐 ×배율.
-function basic(h){const a=R(h.attack)||{},L=a.chain_len||3,g=a.step_gap_mults||[],mel=a.use_melee!==false,iv=mel?a.melee_interval:a.ranged_interval;
-let cyc=0,sum=0,crowd=0;for(let i=0;i<L;i++){cyc+=iv*(g[i]??1);const d=(mel?a.melee_damage:a.ranged_damage)*(i===L-1&&mel?(a.heavy_damage_mult||1):1);sum+=d;
-if(mel){const r=a.melee_range*((a.step_range_mults||[])[i]??1),arc=Math.min(360,a.melee_arc_degrees*((a.step_arc_mults||[])[i]??1));crowd+=d*Math.min(CROWD,Math.max(1,DENS*Math.PI*r*r*arc/360))}
-else{const sp=a.ranged_splash_radius||0;crowd+=d*(1+(a.ranged_splash_mult||0)*DENS*Math.PI*sp*sp)}}
-return {one:sum,ev:cyc,solo:sum/cyc,crowd:crowd/cyc,boss:sum/cyc,reach:mel?a.melee_range:a.ranged_range,
-fx:mel?`${a.melee_damage}×${L-1} + ${n(a.melee_damage*(a.heavy_damage_mult||1),1)} 막타, 부채꼴 ${a.melee_range}px·${a.melee_arc_degrees}° (타별 ×${(a.step_arc_mults||[]).join("/")})`:`쏘기 ${a.ranged_damage}×${L}, ${a.ranged_range}px, 번짐 ${a.ranged_splash_radius}px ×${a.ranged_splash_mult} [추정 넓이]`}}
-// 기술 하나를 비교 칸으로: 반격은 회피 성공 6초에 한 번 [추정], 4번은 쿨 + 다 모으는 시간.
-function slotRow(h,slot,free,stage){const i=skillInfo(h,slot,free,stage);if(!i)return null;const k=R(h.kit)||{},s=i.s,A=ai();let ev=i.ev,evt=i.evt;
-if(slot==="counter"){ev=COUNTER_EVERY;evt=`회피 성공 ${COUNTER_EVERY}초에 한 번 [추정]`}
-if(slot==="charge"){ev=(s.cooldown||0)+(k.full_charge_time||1);evt=`쿨 ${s.cooldown} + 다 모으기 ${k.full_charge_time}초`}
-let bossOne=i.one,bossNote="";if(s._class==="CritterSkill"){const b=s.boss_bite_scale??1;bossOne=i.one*b;bossNote=`우두머리 물기 ×${b} (실효 ×${n((s.bite_scale??1)*b)}), 우두머리가 벌레를 털어 냄`}
-if(s._class==="ConstellationSkill"){bossOne=i.one*(1+s.core_damage_mult);bossNote=`별 하나 + 다 모은 가운데 큰 별 ×${s.core_damage_mult} [추정: 우두머리에 둘 다 박힘]`}
-const stun=s.stun_time||(s._class==="CanvasSkill"?s.max_hold:0),slow=s.slow_factor?(s.slow_time||s.duration||0):s.field_time>0&&(s.field_slow??1)<1?s.field_time:(s.mark_by_stage||[]).length?s.mark_by_stage[s.mark_by_stage.length-1]:0;
-return {i,ev,evt,solo:i.one/ev,crowd:i.one*i.N/ev,boss:bossOne/ev,bossNote,stun,slow,
-stunPct:stun/ev,slowPct:slow/ev,bossStun:stun*(s.boss_stun_mult??1)*A.boss_cc_scale,push:i.push}}
-function heroRows(free){return heroes().map(h=>({h,b:basic(h),sl:Object.fromEntries(SLOTS.map(([k])=>[k,slotRow(h,k,free&&(h.id==="sejong"||h.id==="shin_saimdang")?true:undefined)]))}))}
-const sumOf=(r,f)=>f(r.b)+SLOTS.reduce((t,[k])=>t+(r.sl[k]?f(r.sl[k]):0),0);
 // ── 1) 기술 비교표
 function slotTable(rows,slot,label){const H=rows.map(r=>r.h);const L=[["이름",r=>esc(nm(r.sl[slot].i.s))],["한 번 피해",r=>`${n(r.sl[slot].i.one,1)}<div class="f">${esc(r.sl[slot].i.fx)}</div>`],
 ["쓰는 간격",r=>`${n(r.sl[slot].ev)}초<div class="f">${esc(r.sl[slot].evt)}</div>`],["범위 (보통 끝 ×1.3)",r=>{const i=r.sl[slot].i;return i.area.length?`${i.area[0][0]} ${n(i.area[0][1]*i.gk,0)}px`:"—"}],

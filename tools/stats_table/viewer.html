@@ -18,7 +18,7 @@ table{border-collapse:collapse;width:max-content;min-width:100%}th,td{padding:4p
 th{position:sticky;top:0;background:var(--soft);cursor:pointer;font-weight:600;text-align:center}td.t,th.t{text-align:left;white-space:normal;max-width:340px}
 tr:hover td{background:var(--soft)}.k{color:var(--mute);font-size:11px}.f{color:var(--mute);font-size:11px;font-style:italic}
 details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.chip{display:inline-block;padding:0 6px;margin:1px;border-radius:9px;background:var(--soft);font-size:12px}
-.hidden{display:none!important}.bad{color:var(--acc);font-weight:600}
+.hidden{display:none!important}td.spread{background:var(--hi)}.bad{color:var(--acc);font-weight:600}
 </style></head><body>
 <header><h1>한얼 수치표</h1><span class="meta" id="meta"></span><div class="meta"><b>판단은 <a href="compare.html">영웅 평가표 (정본)</a>에서</b> · <a href="index.html">수치표</a> · <a href="roster.html">적 배치표</a></div>
 <div class="bar" id="vers"></div>
@@ -27,22 +27,23 @@ details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.chip{display:inlin
 <label class="meta"><input type="checkbox" id="ch1" checked> 이 판의 1장 전장도</label></div></header>
 <main id="main"></main>
 <script src="calc.js"></script>
+<script src="growth.js"></script>
+<script src="evidence.js"></script>
+<script src="heropower.js"></script>
 <script>
 let S;
 let V,ver,tab="hero",heroOn=new Set();
 const TABS=[["hero","영웅"],["skill","기술"],["enemy","적"],["diff","난이도"],["stage","전장"],["band","측정 띠"]];
 const CH1=["hansan_1592","manchuria_395","gyeongbokgung_1433","chochungdo"];
 // ── 영웅
-function heroTab(){const rows=heroes().map(h=>{const a=R(h.attack)||{},k=R(h.kit)||{};const L=a.chain_len||3,g=a.step_gap_mults||[];
-const mel=a.use_melee!==false,iv=mel?a.melee_interval:a.ranged_interval;let cyc=0;for(let i=0;i<L;i++)cyc+=iv*(g[i]??1);
-const hps=L/cyc,dps=mel?a.melee_damage*(L-1+(a.heavy_damage_mult||1))/cyc:a.ranged_damage*L/cyc;
-return Object.assign(h,{_hero:h.id,_a:a,_k:k,_hps:hps,_dps:dps,_cyc:cyc})});
+function heroTab(){const rows=heroes().map(heroBase);
 return `<h2>영웅 기본 수치</h2><p class="note">평타 1초 타수 = 연타 수 ÷ Σ(간격 × 타별 간격 배율). 1초 피해 = 피해 × (연타 수 − 1 + 막타 배율) ÷ 같은 합. 근접을 안 쓰는 영웅(세종)은 쏘기 피해·간격으로 (막타 배율 없이).내닫기 1칸 다시 차는 시간 = 충전.</p>`+
-table([["영웅",h=>h.display_name,{t:1}],["체력",h=>h.max_hp],["이동",h=>h.move_speed],["평타 거리",h=>h._a.melee_range],["각도°",h=>h._a.melee_arc_degrees],["피해",h=>h._a.use_melee===false?"쏘기만":h._a.melee_damage],
+table(heroCols(),rows)+`<p class="note">더한 칸 (12-08): 칸 이름 끝 [표 추정]은 식·가정, 표시 없음은 데이터 값. 색 칸 = 영웅 사이 ×${SPREAD} 이상 벌어진 최대·최소 (축대로 다른 칸은 [축]으로 표시하고 색 안 칠함). 18.2 후보 열은 c18.2- 판(make.sh로 뽑은 후보 가지)과 이 판의 다른 칸만. ${Object.entries(CAND_SKIP).map(([k,v])=>esc(k.slice(6))+': '+esc(v)).join(' · ')}</p>`}
+function heroCols(){const base=[["영웅",h=>h.display_name,{t:1}],["체력",h=>h.max_hp,{spread:1}],["이동",h=>h.move_speed,{axis:"속도"}],["평타 거리",h=>h._a.melee_range],["각도°",h=>h._a.melee_arc_degrees],["피해",h=>h._a.use_melee===false?"쏘기만":h._a.melee_damage],
 ["간격(초)",h=>h._a.use_melee===false?h._a.ranged_interval:h._a.melee_interval],["연타",h=>`${h._a.chain_len}타 ×${n(h._a.heavy_damage_mult)}`],["타별 간격 배율",h=>(h._a.step_gap_mults||[]).map(x=>n(x)).join(" · ")],
-["1초 타수",h=>[n(h._hps),h._hps],{f:"연타 수 ÷ Σ(간격×배율)"}],["평타 1초 피해",h=>[n(h._dps,1),h._dps]],["쏘기",h=>h._a.use_ranged?`${h._a.ranged_damage} / ${n(h._a.ranged_interval)}초 / ${h._a.ranged_range}`:"—"],
-["내닫기 거리",h=>h.dash_distance],["칸",h=>h.max_dash_charges],["충전(초)",h=>h.dash_recharge_time],["내닫기 시간",h=>h.dash_duration],["회피 무적",h=>h.evade_invuln_time],["맞은 뒤 무적",h=>h.hurt_invuln_time],
-["반격 창",h=>h._k.counter_window],["내닫기 잇기 창",h=>h._k.dash_link_window],["막타 배율(1번)",h=>h._k.combo_finisher_mult],["우두머리 체력×",h=>h.boss_hp_mult],["중간 우두머리 체력×",h=>h.mid_boss_hp_mult<0?"—":h.mid_boss_hp_mult],["막기",h=>h.guard_charges]],rows)}
+["1초 타수",h=>[n(h._hps),h._hps],{f:"연타 수 ÷ Σ(간격×배율)",g:"m"}],["평타 1초 피해",h=>[n(h._dps,1),h._dps],{g:"m",spread:1}],["쏘기",h=>h._a.use_ranged?`${h._a.ranged_damage} / ${n(h._a.ranged_interval)}초 / ${h._a.ranged_range}`:"—"],
+["내닫기 거리",h=>h.dash_distance],["칸",h=>h.max_dash_charges,{spread:1}],["충전(초)",h=>h.dash_recharge_time,{spread:1}],["내닫기 시간",h=>h.dash_duration],["회피 무적",h=>h.evade_invuln_time],["맞은 뒤 무적",h=>h.hurt_invuln_time],
+["반격 창",h=>h._k.counter_window],["내닫기 잇기 창",h=>h._k.dash_link_window],["막타 배율(1번)",h=>h._k.combo_finisher_mult],["우두머리 체력×",h=>h.boss_hp_mult],["중간 우두머리 체력×",h=>h.mid_boss_hp_mult<0?"—":h.mid_boss_hp_mult],["막기",h=>h.guard_charges]];const all=base.concat(heroMoreCols());return all.concat([candCol(all,()=>heroes().map(heroBase),r=>r.id)])}
 function skillTab(){const hs=heroes(),G=growth();let out=`<h2>기술 — 영웅끼리 같은 칸 나란히</h2><p class="note">한 번 피해 = 적 하나가 한 번 시전에 받는 피해 어림 (종류별 식은 칸에 적음). 1번은 4타(연타 끝 마무리)로 쓰므로 4타 배율을 곱하고, 쓰는 간격 = 쿨 없는 마무리면 연타 한 바퀴, 아니면 max(쿨×비율, 한 바퀴). 혼자 1초 = 한 번 피해 ÷ 쓰는 간격. 무리 1초 = 혼자 1초 × 맞는 수 — 맞는 수는 졸병 ${CROWD}마리가 영웅 둘레 350px 원에 고르게 있다는 가정(build/plan/skill4_compare_12-05.md)으로 보통 끝 단계(×${G.size[G.max_stage_by_mode[0]]}) 판정 넓이에 비례. 범위 단계 = 기본값 × 성장 판정 크기 [${G.size.join(", ")}] (단계 0~4). 보통은 ${G.max_stage_by_mode[0]}단계까지, 어려움 ${G.max_stage_by_mode[1]}, 지옥 ${G.max_stage_by_mode[2]}. 반격·4번의 다시 쓰기 0 = 쿨 없음 (반격 창·모으기로 묶임). ★ = 큰 변형 패.</p>`;
 for(const [slot,label] of SLOTS){const infos=hs.map(h=>({h,i:skillInfo(h,slot)}));
 const rowsDef=[["이름",x=>esc(nm(x.i.s))],["종류",x=>`<span class="k">${x.i.s._class}</span>`],["쓰는 간격(초)",x=>`${n(x.i.ev)}<div class="f">${esc(x.i.evt)}${x.i.s.cooldown&&x.i.ev!==x.i.s.cooldown?` · 단추 쿨 ${x.i.s.cooldown}`:""}</div>`],["한 번 피해",x=>`${n(x.i.one,1)}<div class="f">${esc(x.i.fx)}</div>`],
@@ -53,6 +54,7 @@ const rowsDef=[["이름",x=>esc(nm(x.i.s))],["종류",x=>`<span class="k">${x.i.
 out+=`<h3>${label}</h3><div class="wrap"><table><thead><tr><th class="t"></th>`+infos.map(x=>`<th data-hero="${x.h.id}">${esc(x.h.display_name)}</th>`).join("")+"</tr></thead><tbody>";
 for(const [rl,fn] of rowsDef)out+=`<tr><td class="t"><b>${rl}</b></td>`+infos.map(x=>`<td class="t" data-hero="${x.h.id}">${x.i?fn(x):"—"}</td>`).join("")+"</tr>";
 out+="</tbody></table></div><details><summary>모든 수치 보기</summary>"+infos.map(x=>`<div data-hero="${x.h.id}"><b>${esc(x.h.display_name)} · ${esc(nm(x.i&&x.i.s))}</b> <span class="k">${x.i?Object.entries(x.i.s).filter(([k,v])=>typeof v=="number"||typeof v=="boolean").map(([k,v])=>`${k}=${v}`).join(", "):""}</span></div>`).join("")+"</details>"}
+out+=skillEndSection();
 return out}
 // ── 적
 function appear(){const m={};for(const p of V.roots.stages){const st=V.res[p];for(const e of stageEnemies(st))(m[e]=m[e]||[]).push(st.title||st.id)}return m}
@@ -118,6 +120,6 @@ document.addEventListener("click",e=>{const th=e.target.closest("th");if(!th||!t
 [...tb.rows].sort((a,b)=>{const x=a.cells[i].dataset.v,y=b.cells[i].dataset.v,nx=parseFloat(x),ny=parseFloat(y);return (isNaN(nx)||isNaN(ny)?String(x).localeCompare(y,"ko"):nx-ny)*dir}).forEach(r=>tb.appendChild(r))});
 document.getElementById("q").addEventListener("input",filter);document.getElementById("ch1").addEventListener("change",render);
 // 데이터는 같은 폴더 stats.json (bundle.gd가 함께 씀). 파일로 바로 열면 브라우저가 막으니 게시 주소나 웹 서버로 연다.
-fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(s=>{S=s;ver=S.order[S.order.length-1];render()})
+Promise.all([fetch("stats.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch("evidence.json").then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([s,ev])=>{S=s;EV=ev;ver=S.order[S.order.length-1];render()})
 .catch(e=>{document.getElementById("main").innerHTML=`<p class="bad">stats.json을 못 읽음 (${esc(e.message)}). 같은 폴더에 stats.json이 있어야 하고, 파일로 바로 열면 막힐 수 있음 — 게시 주소나 <code>python -m http.server</code>로 여세요.</p>`});
 </script></body></html>

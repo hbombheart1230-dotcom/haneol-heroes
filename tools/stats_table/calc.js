@@ -8,9 +8,12 @@ const base=p=>p.split("/").pop().replace(".tres","");
 const nm=o=>o?(o.display_name||o.title||o.label||o.id||""):"";
 const enemyName=p=>{const o=V.res[p];return (o&&(o.display_name||o.id))||base(p)};
 // 표 하나: cols=[[머리, row=>값, {t:글자칸,f:식 설명}]], rows=[{...,_hero}]
-function table(cols,rows,opt={}){let h='<div class="wrap"><table><thead><tr>'+cols.map(c=>`<th class="${c[2]&&c[2].t?"t":""}" title="${esc(c[2]&&c[2].f||"")}">${c[0]}</th>`).join("")+"</tr></thead><tbody>";
-for(const r of rows){h+=`<tr${r._hero?` data-hero="${r._hero}"`:""}>`+cols.map(c=>{let v=c[1](r);const raw=Array.isArray(v)?v[1]:v;const txt=Array.isArray(v)?v[0]:(typeof v=="number"?n(v):(v??""));
-return `<td class="${c[2]&&c[2].t?"t":""}" data-v="${esc(typeof raw=="number"?raw:String(raw).replace(/<[^>]+>/g,""))}">${txt}</td>`}).join("")+"</tr>"}
+function table(cols,rows,opt={}){const rawOf=v=>Array.isArray(v)?v[1]:v,sp=cols.map(c=>{if(!(c[2]&&c[2].spread))return null;const v=rows.map(r=>{try{return +rawOf(c[1](r))}catch(e){return NaN}}).filter(x=>isFinite(x)&&x>0);
+if(v.length<2)return null;const hi=Math.max(...v),lo=Math.min(...v);return hi/lo>=SPREAD?{hi,lo,k:hi/lo}:null});
+let h='<div class="wrap"><table><thead><tr>'+cols.map(c=>`<th class="${c[2]&&c[2].t?"t":""}" title="${esc(c[2]&&c[2].f||"")}">${c[0]}${c[2]&&c[2].g?GRADE_MARK[c[2].g]||"":""}${c[2]&&c[2].axis?` <span class="k">[축: ${esc(c[2].axis)}]</span>`:""}</th>`).join("")+"</tr></thead><tbody>";
+for(const r of rows){h+=`<tr${r._hero?` data-hero="${r._hero}"`:""}>`+cols.map((c,ci)=>{let v=c[1](r);const raw=Array.isArray(v)?v[1]:v;const txt=Array.isArray(v)?v[0]:(typeof v=="number"?n(v):(v??""));
+const s=sp[ci],hit=s&&(+raw===s.hi||+raw===s.lo);
+return `<td class="${c[2]&&c[2].t?"t":""}${hit?" spread":""}"${hit?` title="영웅 사이 ×${n(s.k)} 벌어짐"`:""} data-v="${esc(typeof raw=="number"?raw:String(raw).replace(/<[^>]+>/g,""))}">${txt}</td>`}).join("")+"</tr>"}
 return h+"</tbody></table></div>"}
 const heroes=()=>V.roots.heroes.map(p=>Object.assign({_p:p},V.res[p])).filter(h=>h.playable!==false);
 const growth=()=>V.res[V.roots.growth[0]]||{size:[0.75,0.88,1,1.3,1.45],max_stage_by_mode:[3,4,4],card_gate:[0,0,0,3,4]};
@@ -65,3 +68,18 @@ const MODES=["보통","어려움","지옥"];
 // 전장(또는 아무 리소스) 아래에서 닿는 적 파일들 (다른 적을 거쳐 가지는 않음).
 function stageEnemies(st){const found=new Set(),seen=new Set();(function walk(o,d){if(!o||d>8||typeof o!="object")return;if(o._ref){const p=o._ref;if(/\/data\/enemies\/[^/]+\.tres$/.test(p)){found.add(p);return}if(seen.has(p))return;seen.add(p);return walk(V.res[p],d+1)}
 for(const v of Array.isArray(o)?o:Object.values(o))walk(v,d+1)})(st,0);return found}
+// ── 칸 덧붙임 (메인 12-08 '관리 표가 본체'): 근거 등급 표시 · 영웅 사이 크게 벌어진 칸 · 18.2 후보 열.
+// 근거 등급: 칸 이름 끝 표시. d = 데이터 값 (파일 그대로), m = 표 추정 (식·가정), b = 봇 실측 (evidence).
+const GRADE_MARK={d:"",m:` <span class="k">[표 추정]</span>`,b:` <span class="k">[봇 실측]</span>`};
+const txtOf=v=>{const t=Array.isArray(v)?v[0]:(typeof v=="number"?n(v):(v??""));return String(t).replace(/<br>/g," / ").replace(/<[^>]+>/g,"").trim()};
+// 18.2 후보 판: 판 키가 c18.2- 로 시작하는 것 (make.sh로 뽑음). 빼 둔 것은 CAND_SKIP (교체 예정).
+const CAND_SKIP={"c18.2-yimotion":"순신 4타·광개토 4타 모양 교체 예정 (12-08 사용자: 순신 퍼지는 물결 부채+한 발 베기, 광개토 뛰어올라 내려찍는 고리 — 만드는 중)"};
+const candKeys=()=>((typeof S!=="undefined"&&S&&S.order)||[]).filter(k=>k.startsWith("c18.2-")&&!CAND_SKIP[k]);
+// 후보 열: 후보 판마다 같은 줄(keyOf)을 같은 칸 식으로 다시 계산해 지금 판과 다른 칸만 "후보 · 칸 지금→후보". 없는 줄은 '그 판에 없음'.
+function candCol(cols,rowsOf,keyOf){const ks=candKeys(),cur=V,memo={};
+for(const k of ks){V=S.versions[k];const m={};try{for(const r of rowsOf())m[keyOf(r)]=cols.map(c=>{try{return txtOf(c[1](r))}catch(e){return "?"}})}catch(e){}memo[k]=m}V=cur;
+return [`18.2 후보 (바뀐 칸)<div class="k">${ks.map(k=>k.slice(6)).join(" · ")||"후보 판 없음"}</div>`,r=>{const base=cols.map(c=>{try{return txtOf(c[1](r))}catch(e){return "?"}}),out=[];
+for(const k of ks){const m=memo[k][keyOf(r)];if(!m){continue}cols.forEach((c,i)=>{if(m[i]!==base[i])out.push(`<b>${esc(k.slice(6))}</b> ${txtOf(c[0])}: ${esc(base[i]||"빈칸")} → ${esc(m[i]||"빈칸")}`)})}
+return out.length?out.join("<br>"):`<span class="k">같음</span>`},{t:1}]}
+// 영웅 사이 크게 벌어진 칸: 칸 opt.spread면 숫자의 최대÷최소 ≥ SPREAD일 때 최대·최소 칸에 색 (table). 축대로 일부러 다른 칸은 spread 없이 opt.axis로 칸 이름에 '축' 표시.
+const SPREAD=1.6;

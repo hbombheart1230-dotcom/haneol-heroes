@@ -1,0 +1,193 @@
+{
+ "id": "share-18.1",
+ "section": "피해 몫",
+ "grade": "bot",
+ "build": "test/18.1 cc31f57a",
+ "version": "v18.1",
+ "date": "2026-12-08",
+ "by": "수치표 세션",
+ "title": "기술별 피해 몫 (18.1) — 잡몹·우두머리",
+ "summary": "반격은 광개토(잡몹 30%·우두머리 26%)·사임당(우두머리 26%)에서 이름 있는 기술 1·2위, 세종은 정음진이 앞섬. 한 판 쓴 수는 반격 측정(클라우드)에서 채움.",
+ "share": {
+  "gwanggaeto": {
+   "charge": {
+    "trash": 6.0,
+    "boss": 15.6
+   },
+   "tap": {
+    "trash": 19.9,
+    "boss": 14.1
+   },
+   "counter": {
+    "trash": 30.2,
+    "boss": 25.6
+   },
+   "dash": {
+    "trash": 4.4,
+    "boss": 7.4
+   }
+  },
+  "sejong": {
+   "charge": {
+    "trash": 5.4,
+    "boss": 13.7
+   },
+   "tap": {
+    "trash": 30.9,
+    "boss": 18.8
+   },
+   "counter": {
+    "trash": 27.0,
+    "boss": 11.1
+   },
+   "dash": {
+    "trash": 9.4,
+    "boss": 20.2
+   }
+  },
+  "shin_saimdang": {
+   "tap": {
+    "trash": 23.3,
+    "boss": 7.1
+   },
+   "counter": {
+    "trash": 11.6,
+    "boss": 26.3
+   },
+   "dash": {
+    "trash": 5.1,
+    "boss": 22.0
+   },
+   "charge": {
+    "trash": 5.3,
+    "boss": 15.7
+   }
+  },
+  "yi_sun_sin": {
+   "charge": {
+    "trash": 3.1,
+    "boss": 8.3
+   },
+   "tap": {
+    "trash": 25.4,
+    "boss": 21.2
+   },
+   "counter": {
+    "trash": 18.0,
+    "boss": 20.0
+   },
+   "dash": {
+    "trash": 4.2,
+    "boss": 3.7
+   }
+  }
+ },
+ "table": {
+  "cols": [
+   "영웅",
+   "칸",
+   "잡몹 몫",
+   "우두머리 몫"
+  ],
+  "rows": [
+   [
+    "gwanggaeto",
+    "charge",
+    "6.0%",
+    "15.6%"
+   ],
+   [
+    "gwanggaeto",
+    "tap",
+    "19.9%",
+    "14.1%"
+   ],
+   [
+    "gwanggaeto",
+    "counter",
+    "30.2%",
+    "25.6%"
+   ],
+   [
+    "gwanggaeto",
+    "dash",
+    "4.4%",
+    "7.4%"
+   ],
+   [
+    "sejong",
+    "charge",
+    "5.4%",
+    "13.7%"
+   ],
+   [
+    "sejong",
+    "tap",
+    "30.9%",
+    "18.8%"
+   ],
+   [
+    "sejong",
+    "counter",
+    "27.0%",
+    "11.1%"
+   ],
+   [
+    "sejong",
+    "dash",
+    "9.4%",
+    "20.2%"
+   ],
+   [
+    "shin_saimdang",
+    "tap",
+    "23.3%",
+    "7.1%"
+   ],
+   [
+    "shin_saimdang",
+    "counter",
+    "11.6%",
+    "26.3%"
+   ],
+   [
+    "shin_saimdang",
+    "dash",
+    "5.1%",
+    "22.0%"
+   ],
+   [
+    "shin_saimdang",
+    "charge",
+    "5.3%",
+    "15.7%"
+   ],
+   [
+    "yi_sun_sin",
+    "charge",
+    "3.1%",
+    "8.3%"
+   ],
+   [
+    "yi_sun_sin",
+    "tap",
+    "25.4%",
+    "21.2%"
+   ],
+   [
+    "yi_sun_sin",
+    "counter",
+    "18.0%",
+    "20.0%"
+   ],
+   [
+    "yi_sun_sin",
+    "dash",
+    "4.2%",
+    "3.7%"
+   ]
+  ]
+ },
+ "notes": "사람 봇 miss 0.2, 자기 1장 전장 보통, 세로, 12씨앗 판 합. 몫 = SkillContext.hit을 거친 피해 ÷ 그 등급 적 전체 피해 (나머지 = 평타·기술 탄 등 기타). 패는 봇이 첫 장.",
+ "source": "feel-18.1 런의 [share] 줄 (탐침 92a71e2d 판)"
+}
