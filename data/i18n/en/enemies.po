@@ -1131,3 +1131,11 @@ msgstr "Ink Grasshopper Archer"
 #: data/enemies/mk_mouse.tres:display_name
 msgid "먹 들쥐"
 msgstr "Ink Field Mouse"
+
+#: data/enemies/silla_wae_soldier.tres:display_name
+msgid "왜 망령 졸병"
+msgstr "Wa Ghost Soldier"
+
+#: data/enemies/silla_wae_heavy.tres:display_name
+msgid "왜 망령 중장"
+msgstr "Wa Ghost Heavy"
