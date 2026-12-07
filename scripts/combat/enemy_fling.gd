@@ -119,7 +119,7 @@ func path_hits(enemies: Array) -> int:
 	var hurt := maxi(roundi(dmg * data.path_damage_mult), 1)
 	for e in enemies:
 		var o := e as Enemy
-		if o == null or o == en or not is_instance_valid(o) or o.health == null or o.health.is_dead() or EnemyLeap.is_hidden(o) \n				or (o.data and not o.data.auto_target):  # 숨은 적·목책 같은 세움 것은 안 침
+		if o == null or o == en or not is_instance_valid(o) or o.health == null or o.health.is_dead() or EnemyLeap.is_hidden(o) or (o.data and not o.data.auto_target):  # 숨은 적·목책 같은 세움 것은 안 침
 			continue
 		var id := o.get_instance_id()
 		if _hit.has(id):
