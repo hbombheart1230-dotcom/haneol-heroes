@@ -105,8 +105,8 @@ func price_line() -> String:
 	var rules := FullUnlock.rules()
 	var price := service.price_text if service and service.price_text != "" else ""
 	if price != "":
-		return "한 번만 사면 모두 열립니다 · %s" % price
-	return "한 번만 사면 모두 열립니다 · 출시 기념 %s (원래 %s)" % [rules.launch_price_fallback, rules.price_fallback]
+		return Loc.t("한 번만 사면 모두 열립니다 · %s") % price
+	return Loc.t("한 번만 사면 모두 열립니다 · 출시 기념 %s (원래 %s)") % [Loc.t(rules.launch_price_fallback), Loc.t(rules.price_fallback)]
 
 
 func status_line() -> String:
@@ -138,7 +138,7 @@ func _draw() -> void:
 			p.size.x, Color(0, 0, 0, 0.6), 3)
 	var lines := ["나머지 영웅의 뒤 전장", "원정 (다른 영웅의 전장)", "어려움 · 지옥"]
 	for i in lines.size():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, p.position.y + 214 + i * 40), "· " + lines[i], 28,
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x + 64, p.position.y + 214 + i * 40), "· " + Loc.t(lines[i]), 28,
 			UiStyle.PAPER, p.size.x - 96, Color(0, 0, 0, 0.6), 3)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(p.position.x, p.end.y - 346), price_line(), 22, UiStyle.GOLD, p.size.x,
 		Color(0, 0, 0, 0.6), 3)

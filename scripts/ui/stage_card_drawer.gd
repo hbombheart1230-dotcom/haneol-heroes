@@ -86,7 +86,8 @@ static func _draw_state(c: CanvasItem, r: Rect2, s: CampaignProgress.State) -> v
 				Color(0, 0, 0, 0.6), 3)
 		CampaignProgress.State.PAID:  # 자물쇠 + 사야 열림
 			DifficultyPick.lock_icon(c, ctr + Vector2(0, -26), Color(UiStyle.GOLD, 0.9))
-			UiStyle.text(c, UiStyle.BODY_FONT, ctr + Vector2(-60, 22), FullUnlock.LOCK_LABEL, 20, Color(UiStyle.GOLD, 0.85), 120,
+			UiStyle.text(c, UiStyle.BODY_FONT, ctr + Vector2(-60, 22), FullUnlock.LOCK_LABEL,
+				UiStyle.fit_px(UiStyle.BODY_FONT, FullUnlock.LOCK_LABEL, 20, 120.0), Color(UiStyle.GOLD, 0.85), 120,
 				Color(0, 0, 0, 0.6), 3)
 		CampaignProgress.State.COMING:
 			UiStyle.text(c, UiStyle.BODY_FONT, ctr + Vector2(-60, 10), "곧 열림", 26, Color(UiStyle.PAPER, 0.45), 120,

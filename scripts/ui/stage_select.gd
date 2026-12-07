@@ -218,7 +218,7 @@ func press(w: int) -> bool:
 			var shut := DifficultyPick.next_locked(hero, view_hero, progress)
 			if shut and FullUnlock.difficulty_locked(shut.level):
 				if FullUnlock.would_open(shut, hero, view_hero, progress):
-					_ask_to_buy("%s은 전체판에서 열립니다" % shut.title)
+					_ask_to_buy(Loc.t("%s은 전체판에서 열립니다") % Loc.t(shut.title))
 				else:
 					_say("%s: %s" % [shut.title, shut.unlock_hint])
 			DifficultyPick.press(hero, view_hero, progress)  # 보이는 전장(내 전장·원정)의 열린 단계만

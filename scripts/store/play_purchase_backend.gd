@@ -32,7 +32,7 @@ func prepare(product_id: String) -> void:
 	var types: Variant = script.get_script_constant_map().get("ProductType", {})
 	_inapp = int(types.get("INAPP", 0)) if types is Dictionary else 0
 	_client.connect("connected", _on_connected)
-	_client.connect("connect_error", func(code: int, msg: String) -> void: connect_failed.emit("연결 실패 %d %s" % [code, msg]))
+	_client.connect("connect_error", func(code: int, msg: String) -> void: connect_failed.emit(Loc.t("연결 실패 %d %s") % [code, msg]))
 	_client.connect("query_product_details_response", _on_details)
 	_client.connect("query_purchases_response", _on_purchases.bind(true))
 	_client.connect("on_purchase_updated", _on_purchases.bind(false))
