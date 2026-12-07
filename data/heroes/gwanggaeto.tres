@@ -41,6 +41,7 @@
 [ext_resource type="Script" path="res://scripts/data/hard_hit_data.gd" id="hh_script"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_hard_hit.tres" id="vs_hard_hit"]
 [ext_resource type="Resource" path="res://data/heroes/look/gwanggaeto.tres" id="look_growth"]
+[ext_resource type="Resource" path="res://data/heroes/bite/gwanggaeto_08.tres" id="blade_bite"]
 [sub_resource type="Resource" id="HardHit_gw"]
 script = ExtResource("hh_script")
 stop = 0.04
@@ -236,6 +237,7 @@ hold_threshold = 0.2
 full_charge_time = 1.1
 
 [resource]
+blade_bite = ExtResource("blade_bite")
 script = ExtResource("1_hero")
 hard_hit = SubResource("HardHit_gw")
 voice = ExtResource("vo_voice")

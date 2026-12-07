@@ -28,15 +28,17 @@ func _item(id: StringName) -> Dictionary:
 	return {}
 
 
-## 세 후보가 목록에 있고, 기본 차례 = 끔 = 자원 파일 값 (박힘 없음·물러서기 0) → 스위치를 안 건드리면 지금 게임 그대로.
+## 세 후보가 목록에 있고, 18.2 기본 차례 = 둘째 값 = 자원 파일 값 (사용자 12-08 "기본값 쓰고": 박힘 0.08 켬·붓 탁 켬·뒷걸음 18).
+## 첫 값(끔·0)은 예전 게임.
 func test_three_candidates_default_off() -> void:
 	for id in IDS:
 		var it := _item(id)
 		assert_bool(it.is_empty()).is_false()
-		assert_int(int(it["default"])).is_equal(0)
-	assert_object((load(GW) as HeroData).blade_bite).is_null()
-	assert_object((load(SA) as HeroData).blade_bite).is_null()
-	assert_float((load(SE) as HeroData).attack.throw_backstep).is_equal(0.0)
+		assert_int(int(it["default"])).is_equal(1)
+		assert_that((it["values"] as Array)[0]).is_equal(null if id != IDS[2] else 0.0)
+	assert_object((load(GW) as HeroData).blade_bite).is_same((_item(IDS[0])["values"] as Array)[1])
+	assert_object((load(SA) as HeroData).blade_bite).is_same((_item(IDS[1])["values"] as Array)[1])
+	assert_float((load(SE) as HeroData).attack.throw_backstep).is_equal((_item(IDS[2])["values"] as Array)[1])
 
 
 ## 켜면 들어가고, 끄면(기본) 돌아온다. 화면 글자는 '끔'·자원 이름.
@@ -52,8 +54,9 @@ func test_on_applies_and_off_restores() -> void:
 		GameSettings.test_toggles[String(id)] = 0
 		TestToggles.apply()
 		assert_that((tp[0] as Object).get(tp[1])).is_equal(vals[0])
-	assert_str(TestToggles.value_text(_item(IDS[0]), 0)).is_equal("끔 기본")
-	assert_str(TestToggles.value_text(_item(IDS[0]), 1)).is_equal((_item(IDS[0])["values"] as Array)[1].resource_name)
+	assert_str(TestToggles.value_text(_item(IDS[0]), 0)).is_equal("끔")
+	assert_str(TestToggles.value_text(_item(IDS[0]), 1)).ends_with("기본")
+	assert_str(TestToggles.value_text(_item(IDS[0]), 2)).is_equal((_item(IDS[0])["values"] as Array)[2].resource_name)
 
 
 ## 광개토 박힘: 3타가 가장 길고 마무리와 같으며, 순신보다 느리게 빠진다 (무게 — 순신은 1.5배 빠르게 튕김).

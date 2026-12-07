@@ -65,11 +65,11 @@ func test_damage_lands_on_contact_frame() -> void:
 	assert_float(a.melee_delay()).is_less_equal(Feedback.feel_data().melee_delay_max)  # 사용자: 순신 1·2타 사이 정적 → 휘두르기 조금 더 빠르게 (1.35, 0.14초)
 
 
-## 다른 영웅은 그대로 (데이터가 없으면 꺼짐).
+## 세종은 박힘 없음 (데이터가 없으면 꺼짐). 광개토 무거운 박힘 0.08·사임당 붓 탁은 18.2 기본 켬 (사용자 12-08 "기본값 쓰고").
 func test_other_heroes_off() -> void:
-	for id in ["gwanggaeto", "sejong", "shin_saimdang"]:
-		var h: HeroData = load("res://data/heroes/%s.tres" % id)
-		assert_object(h.blade_bite).is_null()
+	assert_object((load("res://data/heroes/sejong.tres") as HeroData).blade_bite).is_null()
+	assert_object((load("res://data/heroes/gwanggaeto.tres") as HeroData).blade_bite).is_same(load("res://data/heroes/bite/gwanggaeto_08.tres"))
+	assert_object((load("res://data/heroes/shin_saimdang.tres") as HeroData).blade_bite).is_same(load("res://data/heroes/bite/shin_saimdang.tres"))
 	assert_object(YI.blade_bite).is_not_null()
 
 
