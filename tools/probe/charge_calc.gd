@@ -12,16 +12,6 @@ const LEVELS := [0, 1, 3, 6, 9]  # SkillGrowthData.stage_from → 기술 단계 
 const TARGET := "res://data/enemies/heavy.tres"
 const AT := Vector2(0, -180)
 const RUN_FRAMES := 300
-## 패를 다 붙인 끝판 (data/upgrades/<영웅>.tres·_major.tres의 그 기술 패, max_stacks만큼): [속성, 0=더하기 1=곱하기, 값, 겹, 대상 kit?]
-const CARDS := {
-	"gwanggaeto": [["max_bolts", 0, 1.0, 3, false], ["crackle_hits", 0, 1.0, 3, false], ["full_charge_time", 1, 0.75, 3, true],
-		["chain_count", 0, 2.0, 1, false]],
-	"sejong": [["max_stars", 0, 1.0, 3, false], ["line_width", 1, 1.3, 3, false], ["full_charge_time", 1, 0.75, 3, true],
-		["star_burst_radius", 0, 70.0, 1, false]],
-	"shin_saimdang": [["max_radius", 1, 1.2, 2, false], ["max_hold", 0, 0.5, 2, false], ["squeeze_hits", 0, 1.0, 3, false],
-		["damage_mult", 0, 1.0, 1, false]],
-	"yi_sun_sin": [["max_scale", 1, 1.3, 3, false], ["full_charge_time", 1, 0.75, 3, true], ["extra_waves", 0, 2.0, 1, false]],
-}
 
 var main: Node
 var player: Player
@@ -47,7 +37,6 @@ func _run() -> void:
 		var kit := player.hero.kit
 		var def := caster.def_of(SkillCaster.Slot.CHARGE)
 		ChargeOptions.apply(def, OS.get_environment("HH_CHARGE_OPT"))  # 방안 (비면 지금 그대로)
-		var keep := _snapshot(kit, def, hero)
 		for lv in LEVELS:
 			for c in [1.0 / 3.0, 2.0 / 3.0, 1.0]:
 				await _one(hero, "base", kit, def, lv, c)
@@ -55,7 +44,6 @@ func _run() -> void:
 		for lv in [6, 9]:
 			for c in [1.0 / 3.0, 2.0 / 3.0, 1.0]:
 				await _one(hero, "cards", kit, def, lv, c)
-		_restore(kit, def, keep)
 		main.queue_free()
 		for i in 10:
 			await process_frame
@@ -129,36 +117,20 @@ func _measure(c: float) -> Array:
 	return [_dmg, _n]
 
 
-func _snapshot(kit: SkillKit, def: SkillDef, hero: String) -> Dictionary:
-	var out := {"__lv": def.vfx_level}
-	for m: Array in CARDS[hero]:
-		var o: Object = kit if m[4] else def
-		out[m[0]] = o.get(m[0])
-	return out
-
-
 func _apply_cards(kit: SkillKit, def: SkillDef, hero: String) -> void:
-	for m: Array in CARDS[hero]:
-		var o: Object = kit if m[4] else def
-		var v: Variant = o.get(m[0])
-		for i in int(m[3]):
-			var f := float(v) + float(m[2]) if int(m[1]) == 0 else float(v) * float(m[2])
-			v = roundi(f) if typeof(o.get(m[0])) == TYPE_INT else f
-		o.set(m[0], v)
-	caster.input.full_charge_time = kit.full_charge_time  # SkillCaster.apply_kit이 판 시작에 넣는 값
-
-
-func _restore(kit: SkillKit, def: SkillDef, keep: Dictionary) -> void:
-	def.vfx_level = keep["__lv"]
-	for k: String in keep:
-		if k == "__lv":
+	# 실제 판 적용 그대로 (RunBuild.apply: 짝 피해 scale_with 포함). 그 기술(charge) 패와 충전 시간 패를 max_stacks만큼.
+	var build: RunBuild = main.get("build")
+	for pool: UpgradePool in [player.hero.upgrade_pool, player.hero.major_pool]:
+		if pool == null:
 			continue
-		if k == "full_charge_time":
-			kit.set(k, keep[k])
-			caster.input.full_charge_time = kit.full_charge_time
-		elif k in def:
-			def.set(k, keep[k])
-
+		for u: UpgradeDef in pool.upgrades:
+			var mine := false
+			for m: StatMod in u.mods:
+				mine = mine or m.target == &"charge" or (m.target == &"kit" and m.property == &"full_charge_time")
+			if mine:
+				for k in u.max_stacks:
+					build.apply(u)
+					print("[ccalc] %s card %s" % [hero, u.id])
 
 func _open(hero: String) -> void:
 	GameSettings.title_seen = true
