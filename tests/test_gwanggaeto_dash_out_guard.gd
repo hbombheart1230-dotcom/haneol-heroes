@@ -8,11 +8,13 @@ const ID := &"gwanggaeto_dash_out_guard"
 const DT := 1.0 / 60.0
 
 var _keep: SwingGuardData
+var _gw: HeroData  # 잡아 둬야 캐시에 남는다 (안 잡으면 다음 load가 파일 값 = 끔으로 다시 읽음)
 
 
 func before_test() -> void:
-	_keep = (load(GW_PATH) as HeroData).swing_guard
-	(load(GW_PATH) as HeroData).swing_guard = (_item()["values"] as Array)[1]  # 아래 시험은 켬(×0.85)을 본다
+	_gw = load(GW_PATH) as HeroData
+	_keep = _gw.swing_guard
+	_gw.swing_guard = (_item()["values"] as Array)[1]  # 아래 시험은 켬(×0.85)을 본다
 
 
 func after_test() -> void:
