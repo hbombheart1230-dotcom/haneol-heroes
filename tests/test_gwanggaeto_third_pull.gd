@@ -1,0 +1,119 @@
+extends GdUnitTestSuite
+## 광개토 3타 끌어당기기 (사용자 12-08 '오케이', 스위치 없음): 1·2타는 그대로, 3타 내려치기 직전에 둘레 적을 약 50px 당긴 뒤 쾅.
+## 값은 MeleePullData (data/heroes/pull/gwanggaeto_third.tres), 움직임은 EnemyLaunch, 적 배율을 따른다 (우두머리 0.1 = 거의 안 끌림).
+
+const GW := preload("res://data/heroes/gwanggaeto.tres")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
+const CHASER := preload("res://data/enemies/chaser.tres")
+const BOSS := preload("res://data/enemies/boss_general.tres")
+const DT := 1.0 / 60.0
+
+var player: Player
+var atk: AutoAttack
+var enemies: Array = []
+
+
+func before_test() -> void:
+	enemies = []
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	player.hero = GW
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector2.ZERO
+	atk = AutoAttack.new()
+	atk.name = "AutoAttack"
+	atk.player = player
+	atk.data = GW.attack
+	atk.projectile_scene = PROJECTILE_SCENE
+	atk.projectile_parent = self
+	player.add_child(atk)
+	atk.set_physics_process(false)
+
+
+func _enemy_at(pos: Vector2, data: EnemyData = CHASER) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = data
+	add_child(auto_free(e))
+	e.health.max = 9999
+	e.health.current = 9999
+	e.set_physics_process(false)
+	e.global_position = pos
+	enemies.append(e)
+	return e
+
+
+func _pull_at(step: int, delay: float = 0.4) -> int:
+	atk.chain_step = step
+	return MeleePull.on_windup(atk, player.global_position, Vector2.RIGHT, enemies, delay)
+
+
+func _settle(seconds: float) -> void:
+	await get_tree().physics_frame
+	for i in int(seconds / DT) + 2:
+		for e: Enemy in enemies:
+			e._physics_process(DT)
+
+
+func test_data_only_gwanggaeto_third() -> void:
+	var p := GW.attack.melee_pull
+	assert_object(p).is_not_null()
+	assert_int(p.step).is_equal(3)
+	assert_float(p.px).is_equal(50.0)
+	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
+		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).attack.melee_pull).override_failure_message(id).is_null()
+
+
+## 1·2타는 끌지 않는다, 3타만.
+func test_only_third_hit_pulls() -> void:
+	var e := _enemy_at(Vector2(260, 0))
+	assert_int(_pull_at(1)).is_equal(0)
+	assert_int(_pull_at(2)).is_equal(0)
+	assert_bool(e.launch.active()).is_false()
+	assert_int(_pull_at(3)).is_equal(1)
+	assert_bool(e.launch.active()).is_true()
+
+
+## 끌린 적은 당길 점 쪽으로 약 px만큼 (넘지 않음), 칼이 닿기 전에 선다.
+func test_pulls_about_px_toward_the_swing() -> void:
+	var p := GW.attack.melee_pull
+	var e := _enemy_at(Vector2(260, 0))
+	var before := e.global_position
+	_pull_at(3)
+	await _settle(p.time + 0.1)
+	var moved := before.x - e.global_position.x
+	assert_float(moved).is_between(p.px * 0.8, p.px + 1.0)
+
+
+## 이미 당길 점에 붙은 적·반지름 밖 적·우두머리(배율 0.1)는 (거의) 안 끌린다.
+func test_skips_close_far_and_heavy_scaled() -> void:
+	var p := GW.attack.melee_pull
+	var reach := GW.attack.melee_range * ComboSteps.at(GW.attack.step_range_mults, 3, 1.0) * p.reach_share
+	var near := _enemy_at(Vector2(reach, 0))
+	var far := _enemy_at(Vector2(reach + p.radius + 40.0, 0))
+	var boss := _enemy_at(Vector2(reach + 120.0, 0), BOSS)
+	var b0 := boss.global_position
+	_pull_at(3)
+	assert_bool(near.launch.active()).is_false()
+	assert_bool(far.launch.active()).is_false()
+	await _settle(p.time + 0.1)
+	assert_float(b0.distance_to(boss.global_position)).is_less_equal(p.px * BOSS.knockback_scale + 1.0)
+
+
+## 칼이 너무 빨리 닿으면 (end_before 안) 끌지 않는다.
+func test_no_pull_when_strike_is_too_soon() -> void:
+	var e := _enemy_at(Vector2(260, 0))
+	assert_int(_pull_at(3, GW.attack.melee_pull.end_before + 0.01)).is_equal(0)
+	assert_bool(e.launch.active()).is_false()
+
+
+## 진짜 연타 길: 3타 예고(_melee)에서 끌린다.
+func test_real_chain_third_windup_pulls() -> void:
+	var e := _enemy_at(Vector2(260, 0))
+	atk._melee(player.global_position, Vector2.RIGHT, enemies, 2)
+	assert_bool(e.launch.active()).is_false()
+	atk._melee(player.global_position, Vector2.RIGHT, enemies, 3)
+	assert_bool(e.launch.active()).is_true()

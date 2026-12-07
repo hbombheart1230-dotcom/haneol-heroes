@@ -230,6 +230,7 @@ func _melee(from: Vector2, toward: Vector2, enemy_list: Array, step: int = -1) -
 	swing_manual = last_manual
 	melee_windup.emit(_swing_dir)
 	var delay := melee_delay() + step_pause()
+	MeleePull.on_windup(self, from, _swing_dir, enemy_list, delay)  # 3타 직전 끌어당기기 (광개토, 데이터에 있을 때만)
 	if delay > 0.0:
 		_melee_left = delay
 		_melee_src = data
