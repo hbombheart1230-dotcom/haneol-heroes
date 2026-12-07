@@ -84,7 +84,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var big_at := bolt_beat * (count - 1) + last_gap
 	ChargeBuildupFx.release(ctx.player, big_at if has_big else 0.0)  # 하늘을 쾅까지 붙잡는다
 	if has_big and buildup and buildup.pre_still > 0.0 and ctx.hit_stop_enabled:
-		rake.schedule_fx(maxf(big_at - last_gap * 0.5, 0.0), func() -> void:  # 쾅 직전 멈칫
+		rake.schedule_fx(maxf(big_at - 0.005, 0.0), func() -> void:  # 쾅 바로 직전 멈칫 (멈춤이 풀리면 곧바로 쾅)
 			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
 				GameTime.stop(ctx.player.get_tree(), buildup.pre_still, 0.05, 0.0, true))
 	for i in count:

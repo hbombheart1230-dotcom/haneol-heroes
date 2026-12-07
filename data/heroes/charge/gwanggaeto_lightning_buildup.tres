@@ -24,4 +24,4 @@ pre_still = 0.08
 flash_color = Color(1, 0.95, 0.75, 0.5)
 flash_time = 0.18
 fade_time = 0.35
-hold_max = 1.0
+hold_max = 2.5

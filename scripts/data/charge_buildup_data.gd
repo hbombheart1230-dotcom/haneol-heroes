@@ -33,6 +33,6 @@ extends Resource
 ## 큰 벼락 순간 번쩍임 (더하기 빛, 화면 전체 붓 씻김).
 @export var flash_color: Color = Color(1, 0.95, 0.75, 0.5)
 @export var flash_time: float = 0.18
-## 쾅 뒤(또는 다 못 모으고 놓았을 때) 하늘이 밝아지는 시간(초), 놓은 뒤 쾅을 기다리는 최대(초).
+## 쾅 뒤(또는 다 못 모으고 놓았을 때) 하늘이 밝아지는 시간(초), 놓은 뒤 쾅을 기다리는 안전판(실제 초, 보통은 쾅이 먼저).
 @export var fade_time: float = 0.35
-@export var hold_max: float = 1.0
+@export var hold_max: float = 2.5

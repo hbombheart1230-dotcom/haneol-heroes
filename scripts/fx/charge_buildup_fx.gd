@@ -28,7 +28,7 @@ static func drive(c: SkillCaster, charging: bool, ratio: float) -> void:
 	var def := c.def_of(SkillCaster.Slot.CHARGE) if c else null
 	var d: ChargeBuildupData = def.get("buildup") if def and "buildup" in def else null
 	var fx := of(c.player) if c else null
-	if charging and d and c.player.is_inside_tree() and not c.player.is_dead():
+	if charging and d and c.player.is_inside_tree() and not c.player.is_dead() 			and c.cooldown_left(SkillCaster.Slot.CHARGE) <= 0.0:  # 쿨타임이면 떼도 안 나가니 차오르지 않는다
 		if fx == null:
 			fx = _make(c.player, d)
 		fx.charge(ratio)
@@ -43,14 +43,15 @@ static func of(p: Player) -> ChargeBuildupFx:
 	return fx as ChargeBuildupFx if is_instance_valid(fx) else null
 
 
-## 놓은 순간 (LightningSkill.cast): boom_in초 뒤 큰 벼락이 오면 그때까지 하늘을 붙잡고, 아니면 바로 밝아진다.
+## 놓은 순간 (LightningSkill.cast): 큰 벼락이 오면(boom_in > 0) 쾅(boom)까지 하늘을 붙잡고 (안전판 hold_max 실제 초),
+## 아니면 바로 밝아진다. 이미 밝아지는 중이면(이어 치기 다시 시전) 건드리지 않는다.
 static func release(p: Player, boom_in: float) -> void:
 	var fx := of(p)
-	if fx == null:
+	if fx == null or fx.state == State.FADE:
 		return
 	if boom_in > 0.0:
 		fx.state = State.HOLD
-		fx._hold_left = minf(boom_in + 0.3, fx.data.hold_max)
+		fx._hold_left = fx.data.hold_max
 	else:
 		fx.fade()
 
@@ -65,6 +66,7 @@ static func boom(p: Player) -> void:
 
 static func _make(p: Player, d: ChargeBuildupData) -> ChargeBuildupFx:
 	var fx := ChargeBuildupFx.new()
+	fx.process_mode = Node.PROCESS_MODE_ALWAYS  # 판이 멈추면(이김·결과) 스스로 밝아져 사라진다
 	fx.data = d
 	fx.player = p
 	fx.z_index = 6
@@ -76,8 +78,12 @@ static func _make(p: Player, d: ChargeBuildupData) -> ChargeBuildupFx:
 	if d.sky_art:
 		fx._sky = SkyDim.new()
 		fx._sky.owner_fx = fx
+		fx._sky.process_mode = Node.PROCESS_MODE_ALWAYS
 		var arena := p.get_parent().get_node_or_null("Arena")
 		(arena if arena else p.get_parent()).add_child(fx._sky)
+		var low := arena.get_node_or_null("LowHpVignette") if arena else null
+		if low:  # 낮은 체력 먹빛 바로 뒤 = 무대 위험 예고(포 줄 등)보다 아래
+			arena.move_child(fx._sky, low.get_index() + 1)
 	return fx
 
 
@@ -106,6 +112,8 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	global_position = player.global_position
+	if get_tree().paused and state != State.FADE:
+		fade()
 	_flash_left = maxf(_flash_left - dt, 0.0)
 	match state:
 		State.CHARGE:

@@ -118,3 +118,25 @@ func test_full_lightning_cast_booms_on_the_big_bolt() -> void:
 				(n as WaveRake)._physics_process(DT)
 	assert_int(fx.state).is_equal(ChargeBuildupFx.State.FADE)  # 큰 벼락 = 쾅
 	assert_float(fx._flash_left).is_greater(0.0)
+
+
+## 이어 치기로 다시 시전돼도 밝아지는 하늘을 다시 붙잡지 않는다 (검토 361b758e).
+func test_release_after_boom_does_not_hold_again() -> void:
+	var fx := ChargeBuildupFx._make(player, _data())
+	fx.charge(1.0)
+	ChargeBuildupFx.release(player, 0.4)
+	ChargeBuildupFx.boom(player)
+	ChargeBuildupFx.release(player, 0.4)
+	assert_int(fx.state).is_equal(ChargeBuildupFx.State.FADE)
+
+
+## 하늘은 낮은 체력 먹빛 바로 뒤 (무대 위험 예고보다 아래).
+func test_sky_sits_right_after_low_hp_vignette() -> void:
+	var low := Node2D.new()
+	low.name = "LowHpVignette"
+	arena.add_child(low)
+	var hazard := Node2D.new()
+	arena.add_child(hazard)
+	var fx := ChargeBuildupFx._make(player, _data())
+	assert_int(fx._sky.get_index()).is_equal(low.get_index() + 1)
+	assert_int(fx._sky.get_index()).is_less(hazard.get_index())
