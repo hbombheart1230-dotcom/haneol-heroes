@@ -77,6 +77,8 @@ var move_decel_time: float = 0.0
 ## 근접 적중 반동: 남은 이동량(px/s)과 남은 시간.
 var _recoil_vel: Vector2 = Vector2.ZERO
 var _recoil_left: float = 0.0
+## 지금 반동이 맞는 순간 작은 밀림인지 (HurtBeat): 끌림·밀침·묶임이 오거나 내닫기를 시작하면 버린다.
+var _recoil_hurt: bool = false
 ## 영웅별 회피 이펙트·도착 효과 (hero.dash_style이 있을 때).
 var dash_runner: DashStyleRunner
 var _arrive_pending: bool = false
@@ -164,6 +166,7 @@ func apply_recoil(offset: Vector2, seconds: float = -1.0) -> void:
 	var t := maxf(seconds if seconds > 0.0 else Feedback.feel_data().recoil_time, 0.001)
 	_recoil_vel = offset / t
 	_recoil_left = t
+	_recoil_hurt = false
 
 
 ## 이번 프레임 걷기 속도: 목표 속도로 가속·감속 (영웅별 무게감, PlayerMove).
@@ -308,6 +311,8 @@ func compute_velocity(delta: float) -> Vector2:
 		return PlayerMove.step(self, delta)  # 걷기·느려짐·반동·끌림·미끄러짐
 	cc_guard.free_root()  # 내닫기로 묶기가 풀린다
 	cc_guard.break_push()  # 큰 한 방 밀림도 내닫기로 끊긴다 (영웅 제어 B1)
+	if _recoil_hurt:
+		_recoil_left = 0.0  # 맞는 순간 작은 밀림도 (내닫기 뒤에 남은 밀림이 다시 흐르지 않게)
 	return PlayerDash.step(self, delta)
 
 

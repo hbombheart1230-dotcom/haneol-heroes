@@ -4,8 +4,12 @@ extends GdUnitTestSuite
 const DT := 1.0 / 60.0
 
 
+func before_test() -> void:
+	GameTime.reset_all()  # 앞 묶음이 남긴 멈춤 묶기(merge_gap)가 이 멈춤을 삼키지 않게
+
+
 func after_test() -> void:
-	GameTime.reset()
+	GameTime.reset_all()
 
 
 func _player() -> Player:
@@ -75,6 +79,28 @@ func test_no_push_while_pulled() -> void:
 	p.cc_guard.pull(Vector2(-90, 0), 0.3)
 	p.hurt_beat.fire(p, _src(p.global_position + Vector2(-50, 0)), 5000)
 	assert_float(p.compute_velocity(DT).x).is_less(0.0)  # 끌림 그대로, 반대로 안 밀림
+
+
+## 피해 뒤에 걸린 끌림(혀)은 제 거리 그대로: 작은 밀림이 깎지 않는다 (독립 검토 fa634e6d).
+func test_pull_after_hit_keeps_full_distance() -> void:
+	var p := _player()
+	p.hurt_beat.fire(p, _src(p.global_position + Vector2(-50, 0)), 5000)
+	p.cc_guard.pull(Vector2(-90, 0), 0.25)
+	var pos := Vector2.ZERO
+	var t := 0.0
+	while t < 0.5:
+		t += DT
+		pos += p.compute_velocity(DT) * DT
+	assert_float(pos.x).is_equal_approx(-90.0, 1.0)
+
+
+func test_dash_drops_hurt_push() -> void:
+	var p := _player()
+	p.hurt_beat.fire(p, _src(p.global_position + Vector2(-50, 0)), 5000)
+	p.compute_velocity(DT)
+	p._dash_time_left = 0.05  # 내닫기 중
+	p.compute_velocity(DT)
+	assert_float(p._recoil_left).is_equal(0.0)
 
 
 func test_hit_fires_beat_once_per_gap() -> void:
