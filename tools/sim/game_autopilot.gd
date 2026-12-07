@@ -20,6 +20,9 @@ var _stage := "hansan_1592"
 var _limit := 600.0
 var _spawned := 0
 var _game_seed := 0
+## 난이도 목록을 붙잡아 둔다: 붙잡는 곳이 없으면 첫 판에서 캐시가 풀려 다시 읽은 목록은 all_open이 꺼진 채라
+## 어려움·지옥 묶음의 첫 판이 보통으로 돌았다 (스킬 세션 [top4] 12-07, 묶음마다 첫 판 SkillGrowthData.mode 0).
+var _difficulties: DifficultyList = null
 ## 잘하는 봇 (probe 가지의 tests/sim_skilled.gd, 없으면 null): 반격 열리면 반격 — 시뮬 루프와 같게.
 var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exists("res://tests/sim_skilled.gd") else null
 
@@ -132,27 +135,31 @@ func _run() -> void:
 
 
 func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
-	var lab := "%s/%s" % [_stage, hero.get_file().get_basename()]  # 줄의 전장 칸에 영웅도 (vs_compare가 칸별로 나눔)
 	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
 		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
+	var variants := ApVariants.list()  # 같은 러너 짝 비교 (HH_AP_VARIANTS, 측정 전용)
 	for m in misses:
 		for s in seeds:
-			var t0 := Time.get_ticks_msec()
-			var r: Dictionary = await _one(st, hero, int(s), float(m))
-			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
-			var ty: VsTally = r.get("_tally")
-			if ty:
-				print(ty.hits_line("game", lab, float(m), int(s)))
-				print(ty.waves_line("game", lab, float(m), int(s)))
-				print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
-			if r.has("picks"):  # 패 고르기 방식 측정 (ApPick)
-				print("[vs-picks] game %s miss %d%% seed %d: %s %s" % [lab, roundi(float(m) * 100.0), int(s), OS.get_environment("HH_AP_PICK"), r["picks"]])
-				var bl := ty.boss_line("game", lab, float(m), int(s))
-				if bl != "":
-					print(bl)
-				var dl := ty.death_line("game", lab, float(m), int(s))
-				if dl != "":
-					print(dl)
+			for v in variants:
+				ApVariants.apply(hero, st, v)
+				var lab_v := "%s%s/%s" % [_stage, ("~" + v) if v != "" else "", hero.get_file().get_basename()]
+				var t0 := Time.get_ticks_msec()
+				var r: Dictionary = await _one(st, hero, int(s), float(m))
+				print(VsTally.line("game", lab_v, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+				var ty: VsTally = r.get("_tally")
+				if ty:
+					print(ty.hits_line("game", lab_v, float(m), int(s)))
+					print(ty.waves_line("game", lab_v, float(m), int(s)))
+					print(ty.seg_line("game", lab_v, float(m), int(s)))
+					print("[vs-kills] game %s miss %d%% seed %d: k60 %d" % [lab_v, roundi(float(m) * 100.0), int(s), int(r.get("kills60", -1))])
+					var bl := ty.boss_line("game", lab_v, float(m), int(s))
+					if bl != "":
+						print(bl)
+					var dl := ty.death_line("game", lab_v, float(m), int(s))
+					if dl != "":
+						print(dl)
+				if r.has("picks"):  # 패 고르기 방식 측정 (ApPick)
+					print("[vs-picks] game %s miss %d%% seed %d: %s %s" % [lab_v, roundi(float(m) * 100.0), int(s), OS.get_environment("HH_AP_PICK"), r["picks"]])
 
 
 func _settings(hero_path: String) -> void:
@@ -164,7 +171,8 @@ func _settings(hero_path: String) -> void:
 	GameSettings.stage_id = StringName(_stage)
 	GameSettings.stage_picked = true
 	GameSettings.difficulty_id = StringName(plan().get("difficulty", "normal"))  # 어려움·지옥은 아래 all_open으로 연다
-	DifficultyList.get_default().all_open = true  # 시험 판만: 깬 전장 없이도 고른 난이도 (게임 값 파일은 안 바꿈)
+	_difficulties = DifficultyList.get_default()
+	_difficulties.all_open = true  # 시험 판만: 깬 전장 없이도 고른 난이도 (게임 값 파일은 안 바꿈)
 	GameSettings.want_stage_list = false
 	GameSettings.story_enabled = false
 	GameSettings.tutorial_enabled = false
@@ -212,6 +220,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		push_error("[vs-stage] asked %s ran %s" % [st.id, ran])
 		r["result"] = "WRONGSTAGE"
 		return r
+	print("[vs-mode] seed %d level %d growth_mode %d" % [s, BossDraw.level_of(m), SkillGrowthData.mode])  # 고른 난이도가 실제로 들었나
 	if bool(plan().get("portrait", false)):
 		root.size = Vector2i(720, 1280)  # 장면을 연 뒤에 (처음 _initialize에서 건 것은 headless 창이 정사각으로 되돌렸다 — 46833625400)
 		await _ticks(2)
@@ -288,6 +297,15 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var list := bot.enemies()
 	var w: WaveRunner = m.spawner.waves
 	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
+	if tally.wave == "w3" and _mid_alive(list):
+		tally.wave = "mid"  # 3물결 중간 셋 (정예)이 살아 있는 동안 (구간 줄 [vs-seg])
+	if tally.wave == "boss":
+		if not bool(r.get("_frenzy", false)):
+			for e: Enemy in list:
+				if is_instance_valid(e) and e.data and e.data.is_boss and BossFrenzy.on(e):
+					r["_frenzy"] = true
+		if bool(r.get("_frenzy", false)):
+			tally.wave = "frenzy"  # 광폭 뒤 (부른 정예 포함, 메인·사용자 12-07)
 	tally.tick(list, bot.player)
 	if int(r.get("kills60", -1)) < 0 and m.state.elapsed >= 60.0:  # 첫 1분 처치 수 (스킬 세션 2026-12-04 영웅 박자 전/후)
 		r["kills60"] = m.state.kills
@@ -340,3 +358,11 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 ## 잘하는 봇 반격 한 틱 (SimSkilled.tick, 없는 가지면 false).
 func _skill_tick(c: SkillCaster) -> bool:
 	return _skilled != null and bool(_skilled.call("tick", c))
+
+
+## 정예(우두머리 아님)가 살아 있나 — 3물결 중간 셋 구간.
+static func _mid_alive(list: Array) -> bool:
+	for e: Enemy in list:
+		if is_instance_valid(e) and e.data and e.data.is_elite and not e.data.is_boss:
+			return true
+	return false
