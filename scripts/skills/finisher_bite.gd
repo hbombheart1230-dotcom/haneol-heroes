@@ -36,8 +36,9 @@ static func on_contact(ctx: SkillContext, en: Enemy) -> bool:
 
 
 ## 누르는 순간 (TapChain이 마무리 시전 직전에): 짧은 멈칫 (finisher_cast_stop > 0일 때만).
-static func on_cast(p: Player, b: BladeBiteData) -> void:
-	if b == null or b.finisher_cast_stop <= 0.0 or p == null or not p.is_inside_tree():
+## stops: 시전자의 멈춤 켬 (SkillCaster.hit_stop_enabled — 시뮬·같이 싸우는 영웅은 끔, 다른 멈춤과 같은 규칙).
+static func on_cast(p: Player, b: BladeBiteData, stops: bool = true) -> void:
+	if not stops or b == null or b.finisher_cast_stop <= 0.0 or p == null or not p.is_inside_tree():
 		return
 	GameTime.stop(p.get_tree(), b.finisher_cast_stop, b.finisher_cast_stop_scale, 0.0, true)
 

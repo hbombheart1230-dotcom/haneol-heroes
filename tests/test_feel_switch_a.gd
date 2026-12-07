@@ -30,7 +30,7 @@ func test_heavy_bite_is_heavier_than_yi() -> void:
 	for b: BladeBiteData in [(load(GW) as HeroData).blade_bite]:
 		assert_bool(b.enabled and b.finisher).is_true()
 		assert_float(b.stop_for(3)).is_greater(b.stop_for(1))
-		assert_float(b.stop_for(3)).is_equal_approx(b.finisher_stop, 0.0001)  # stop_times는 float32
+		assert_float(b.stop_for(3)).is_less(b.finisher_stop)  # 12-07 4타 '다': 마무리 0.16초가 3타 0.08초보다 길게 (1<2<3<4)
 		assert_float(b.release_speed).is_less(yi.release_speed)
 
 

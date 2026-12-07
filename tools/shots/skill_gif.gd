@@ -158,7 +158,7 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 	if OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
 		if fin and slot == SkillCaster.Slot.TAP:  # 넷째 탭 마무리처럼 (칼 박힘·누르는 순간 멈칫, TapChain과 같은 순서)
 			caster.finisher_bite = FinisherBite.for_hero(player.hero)
-			FinisherBite.on_cast(player, caster.finisher_bite)
+			FinisherBite.on_cast(player, caster.finisher_bite, caster.hit_stop_enabled)
 			caster.cast(slot, 1.0)
 			caster.finisher_bite = null
 		else:

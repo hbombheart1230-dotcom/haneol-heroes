@@ -60,7 +60,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 ## 앞 부채 여러 번 벰: 첫 벰은 누르는 순간, 나머지는 물리 틱 지연. 피해는 cuts로 나누고 남는 몫은 마지막에. 반환: 첫 벰 맞힌 수.
 func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 	var dir := cone_dir(ctx, center)
-	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts))  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
+	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts), ctx.hit_stop_enabled)  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
 	var each := damage / cuts
 	var first := 0
 	var mults := {}  # 누른 순간 배율 (반격·처벌 배율이 첫 벰에 끊겨도 나머지 벰이 그대로 받게 — BeatHits keep_cast_mult와 같음)
