@@ -1,0 +1,148 @@
+class_name ShadowMirror
+extends Node2D
+## 영웅 그림자 사본 (MirrorCopyData, 명량 중간 '그림자' — 적 다양화 4묶음 12-08): 그림자 중간의 자식 (함께 지워진다).
+## 매 틱 영웅 몸 그림(지금 칸·자리·크기)을 적어 두고 delay초 전 것을 먹빛으로 그린다 — 걷기·평타·내닫기 몸짓이 그대로 늦게 되풀이된다.
+## 영웅의 평타(AutoAttack.melee_swung·ranged_windup)와 내닫기 끝(Player.dash_ended)도 적어 두었다가 delay초 뒤 같은 자리에서 되풀이하고,
+## 그때 영웅이 그 자리 hit_radius 안이면 맞힌다. 실시간 3D 영웅은 구운 칸으로 그린다 (DashLookFx 잔상과 같은 방법).
+## 그리기: 사본 그림 한 장 (그림자 중간이 살아 있는 동안만).
+
+const NODE := &"ShadowMirror"
+## 적어 두는 몸 그림 수 (60틱 × 0.5초 = 30, 넉넉히).
+const KEEP := 90
+enum Ev { SWING, DASH }
+
+var data: MirrorCopyData
+var enemy: Enemy
+var player: Player
+var _t := 0.0
+var _cd := 0.0
+## 몸 그림 [시각, 변환, 그림, 그릴 사각(몸 그림 좌표)].
+var _snaps: Array = []
+## 되풀이할 일 [시각, Ev, 자리, 쪽, 시작 자리].
+var _events: Array = []
+var _shown: Array = []
+
+
+static func attach(e: Enemy, d: MirrorCopyData) -> ShadowMirror:
+	var m := ShadowMirror.new()
+	m.name = String(NODE)
+	m.data = d
+	m.enemy = e
+	m.top_level = true  # 전장 좌표 그대로 그린다
+	e.add_child(m)
+	return m
+
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead():
+		_shown = []
+		queue_redraw()
+		set_physics_process(false)
+		return
+	_bind()
+	if player == null:
+		return
+	_t += delta
+	_cd -= delta
+	_snap()
+	var at := _t - data.delay
+	while not _events.is_empty() and float(_events[0][0]) <= at:
+		_replay(_events.pop_front())
+	_shown = []
+	while _snaps.size() > 1 and float(_snaps[1][0]) <= at:
+		_snaps.pop_front()
+	if not _snaps.is_empty() and float(_snaps[0][0]) <= at:
+		_shown = _snaps[0]
+	queue_redraw()
+
+
+## 그 판 영웅에 한 번 잇는다 (나온 뒤 과녁이 정해지면).
+func _bind() -> void:
+	if player != null and is_instance_valid(player):
+		return
+	player = MetaRef.valid(enemy.target) as Player
+	if player == null:
+		return
+	player.dash_ended.connect(_on_dash_ended)
+	var aa := player.get_node_or_null("AutoAttack") as AutoAttack
+	if aa:
+		aa.melee_swung.connect(_on_swing)  # 메서드로 잇는다: 사본이 지워지면 이음도 함께 풀린다
+		aa.ranged_windup.connect(_on_ranged)
+
+
+func _note(kind: int, dir: Vector2, from := Vector2.ZERO) -> void:
+	if player and is_instance_valid(player) and not player.is_dead():
+		_events.append([_t, kind, player.global_position, dir, from])
+
+
+func _on_swing(d: Vector2, _hits: int) -> void:
+	_note(Ev.SWING, d)
+
+
+func _on_ranged(d: Vector2) -> void:
+	_note(Ev.SWING, d)
+
+
+func _on_dash_ended() -> void:
+	if player and is_instance_valid(player):
+		_note(Ev.DASH, Vector2.ZERO, player.dash_start_position())
+
+
+## 적어 둔 평타·내닫기를 사본이 되풀이: 먹 획 + 그 자리에 영웅이 있으면 맞음.
+func _replay(ev: Array) -> void:
+	var pos: Vector2 = ev[2]
+	var center := pos
+	if int(ev[1]) == Ev.SWING:
+		var d: Vector2 = (ev[3] as Vector2).normalized()
+		if d == Vector2.ZERO:
+			d = Vector2.RIGHT
+		center = pos + d * data.strike_reach
+		var side := d.orthogonal() * data.stroke_px * 0.5
+		Feedback.vfx_stroke(center - side, center + side, data.stroke_width, data.stroke_time, data.stroke_color)
+	else:
+		Feedback.vfx_stroke(ev[4], pos, data.stroke_width, data.stroke_time, data.stroke_color)
+	if hits(center, player.global_position, data.hit_radius) and _cd <= 0.0 and player.apply_hit(data.damage):
+		_cd = data.hit_cooldown
+
+
+static func hits(center: Vector2, hero: Vector2, radius: float) -> bool:
+	return center.distance_to(hero) <= radius
+
+
+## 지금 영웅 몸 그림을 적는다 (그림이 없으면 — 시뮬 등 — 적지 않는다: 맞히기는 그대로).
+func _snap() -> void:
+	var view := BodyMotion.view_of(player)
+	var sp := view._sprite if view else null
+	if sp == null or sp.sprite_frames == null or not sp.visible:
+		return
+	var tex := sp.sprite_frames.get_frame_texture(sp.animation, sp.frame)
+	var k := 1.0
+	if tex is ViewportTexture:  # 실시간 3D 판은 늘 지금 자세: 구운 칸으로 (DashLookFx._baked_frame과 같은 방법)
+		var sheet := player.hero.sprite_sheet if player.hero else null
+		var anim := String(sp.animation)
+		if sheet == null:
+			return
+		if not sheet.has_anim(anim):
+			anim = "run"
+		var baked := sheet.frame_texture(anim, sheet.dir_index(player.facing), clampi(sp.frame, 0, maxi(sheet.frame_count(anim) - 1, 0)))
+		if baked == null:
+			return
+		k = tex.get_size().x / maxf(baked.get_size().x, 1.0)
+		tex = baked
+	if tex == null:
+		return
+	var size := tex.get_size() * k
+	var rect := Rect2(sp.offset - (size * 0.5 if sp.centered else Vector2.ZERO), size)
+	if sp.flip_h:
+		rect = Rect2(rect.position.x + rect.size.x, rect.position.y, -rect.size.x, rect.size.y)
+	_snaps.append([_t, sp.global_transform, tex, rect])
+	if _snaps.size() > KEEP:
+		_snaps.pop_front()
+
+
+func _draw() -> void:
+	if _shown.is_empty():
+		return
+	draw_set_transform_matrix(_shown[1])
+	draw_texture_rect(_shown[2], _shown[3], false, data.color)
+	draw_set_transform_matrix(Transform2D.IDENTITY)

@@ -92,6 +92,8 @@ extends Resource
 @export var fire_on_beat: bool = false
 ## 있으면 나오자마자 이 박자로 북을 친다 (보통에서도). 어려움·지옥 성질 '북 박자 일제히'는 따로 (MidBossTraits).
 @export var drum_volley: DrumVolleyData
+## 있으면 그 판 영웅의 먹빛 사본이 영웅 동작을 늦게 되풀이한다 (ShadowMirror, 명량 중간 '그림자', 보통에서도).
+@export var mirror_copy: MirrorCopyData
 @export var display_name: String = ""
 ## 구워진 8방향 스프라이트 (tools/bake). 비어 있으면 코드 그림.
 @export var sprite_sheet: SpriteSheetSet

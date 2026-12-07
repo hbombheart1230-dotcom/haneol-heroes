@@ -60,3 +60,5 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
 	if data.drum_volley and e.get_node_or_null("DrumVolley") == null:
 		DrumVolley.attach(e, data.drum_volley)
+	if data.mirror_copy and e.get_node_or_null(NodePath(String(ShadowMirror.NODE))) == null:
+		ShadowMirror.attach(e, data.mirror_copy)

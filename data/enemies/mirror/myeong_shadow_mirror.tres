@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MirrorCopyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mirror_copy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+delay = 0.5
+strike_reach = 50.0
+hit_radius = 70.0
+damage = 10
+hit_cooldown = 1.2

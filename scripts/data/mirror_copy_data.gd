@@ -1,0 +1,23 @@
+class_name MirrorCopyData
+extends Resource
+## 영웅 그림자 사본 값 (ShadowMirror, 적 다양화 4묶음 12-08 — 명량 중간 '그림자' myeong_shadow):
+## 그 판 영웅의 먹빛 사본이 영웅이 지나간 길을 delay초 늦게 따라오며 평타·내닫기를 그대로 되풀이한다.
+## 되풀이한 평타·내닫기 끝 자리에 영웅이 아직 있으면 맞는다 — 제자리에서 치기만 하면 제 그림자에 맞음 (치고 자리 옮기기, 내닫기 방향 비틀기).
+## 그림자 중간이 쓰러지면 사본도 사라진다 (먼저 잡을 것). 보통에서도 켬 (정체성 장치).
+
+## 사본이 늦는 시간(초). 이 시간이 곧 예고 (영웅 제 동작이 먹 사본으로 되풀이된다).
+@export var delay: float = 0.5
+## 되풀이 평타: 영웅이 쳤던 자리에서 친 쪽으로 이만큼(px) 앞이 가운데.
+@export var strike_reach: float = 50.0
+## 되풀이 평타·내닫기 끝 자리에서 이 거리(px) 안에 영웅이 있으면 맞는다.
+@export var hit_radius: float = 70.0
+@export var damage: int = 10
+## 한 번 맞힌 뒤 이 시간(초)은 다시 맞히지 않는다 (연타 평타가 잇달아 깎지 않게).
+@export var hit_cooldown: float = 1.2
+## 사본 먹빛 (영웅 그림을 이 색으로 물들임 — 빨강은 예고 전용이라 먹만).
+@export var color: Color = Color(0.05, 0.04, 0.07, 0.62)
+## 되풀이 평타·내닫기의 먹 획 (Feedback.vfx_stroke): 길이(평타)·굵기·남는 시간.
+@export var stroke_px: float = 90.0
+@export var stroke_width: float = 12.0
+@export var stroke_time: float = 0.2
+@export var stroke_color: Color = Color(0.08, 0.06, 0.1, 0.75)
