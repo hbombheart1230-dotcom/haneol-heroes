@@ -14,13 +14,18 @@ extends Resource
 @export var tail_color: Color = Color(1.0, 0.78, 0.35, 0.95)
 @export var glow_mult: float = 2.6
 @export var glow_alpha: float = 0.3
+## 구운 붓 그림 (있으면 위 납탄 값 대신 이 그림 한 장, 표창 등 — 적 다양화 12-08). art_rect = 탄 자리 기준 그릴 사각 (오른쪽이 진행 방향).
+@export var art: Texture2D
+@export var art_rect: Rect2 = Rect2(-76, -20, 96, 40)
 
 var _tex: ImageTexture
 
 
 ## 꼬리 + 납탄을 한 장 그림으로 (처음 쓸 때 한 번 만든다): 탄마다 그림 한 장이라 화살처럼 한 번에 그려진다.
 ## 그림 원점 = 탄 자리 = 그림의 오른쪽 끝에서 pad만큼 안 (texture_rect()로 맞춤).
-func texture() -> ImageTexture:
+func texture() -> Texture2D:
+	if art:
+		return art
 	if _tex == null:
 		_tex = ImageTexture.create_from_image(_paint())
 	return _tex
@@ -28,6 +33,8 @@ func texture() -> ImageTexture:
 
 ## 그릴 사각 (탄 자리 기준, 오른쪽이 진행 방향).
 func texture_rect() -> Rect2:
+	if art:
+		return art_rect
 	var h := maxf(ball_radius + 2.0, tail_width * glow_mult * 0.5 + 1.0) * 2.0
 	var pad := ball_radius + 2.0
 	return Rect2(-tail_length, -h * 0.5, tail_length + pad, h)

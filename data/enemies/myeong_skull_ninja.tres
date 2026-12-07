@@ -4,28 +4,34 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/myeong_skull_ninja/myeong_skull_ninja.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/weight/light.tres" id="hit_weight"]
+[ext_resource type="Resource" path="res://data/enemies/look/shuriken.tres" id="4_look"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hansan_scatter.tres" id="trait_hansan_scatter"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
 
-[sub_resource type="Resource" id="Attack_slam"]
+[sub_resource type="Resource" id="Attack_fan"]
 script = ExtResource("2_attack")
-trigger_range = 170.0
-windup = 0.6
-radius = 80.0
+kind = 1
+trigger_range = 230.0
+windup = 0.5
 damage = 15
 cooldown = 1.8
 recovery = 0.35
-kind = 6
-length = 170.0
-width = 50.0
+projectile_speed = 640.0
+projectile_range = 300.0
+projectile_to_edge = false
+projectile_radius = 12.0
+shot_count = 3
+shot_spread = 20.0
+strike_sfx = &"e_swing"
+shot_look = ExtResource("4_look")
 
 [resource]
 script = ExtResource("1_enemy")
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_skull_ninja"
-; 명량: 수치·동작은 waegun_soldier 그대로, 그림은 받은 모델 38을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
+; 명량: 체력·피해·빠르기는 waegun_soldier 그대로, 공격만 표창 부채 3갈래 (적 다양화 4묶음 12-08: 예고 0.5초·사거리 300·부채 20도), 그림은 받은 모델 38을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
 display_name = "왜군 망령 해골 자객"
 stagger_time = 0.3
 hit_resets_attack = true
@@ -35,7 +41,8 @@ move_speed = 221.0
 contact_damage = 0
 body_radius = 20.0
 color = Color(0.75, 0.2, 0.25, 1)
-attack = SubResource("Attack_slam")
+attack = SubResource("Attack_fan")
+preferred_range = 190.0
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.33
 sprite_offset = Vector2(0, -62)
