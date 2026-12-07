@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 신라 구원 적 왜 징 신호 돌격 (전장 사건 12-08, 적 쪽 위협): 징이 울리면 영웅을 지나는 세로 줄로 왜군 돌격 — 빨강, 줄의 적도 밀린다.
+; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_ev")
+first_delay = 24.0
+period = 26.0
+boss_period_mult = 1.6
+warn_time = 1.4
+enemy_damage = 20
+hero_damage = 10
+period_mult_by_level = PackedFloat32Array(1, 1, 0.75)
+min_rest = 1.0
+side = 1
+hits = 2
+shape = 1
+aim = 0
+from_wave = 1
+rest_after = 4.0
+count = 1
+half_width = 65.0
+length = 900.0
+angle_deg = 90.0
+angle_jitter_deg = 25.0
+lead_time = 0.3
+enemy_push = 160.0
+hero_push = 110.0
+hero_push_time = 0.25
+shake = 0.4
+strike_vfx = ExtResource("2_hit")
+warn_sfx = &"gugak_jing"
+strike_sfx = &"e_heavy"
+strike_pitch = 0.9

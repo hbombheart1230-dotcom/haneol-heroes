@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://data/formations/mk_hopper_swarm_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+; 전장 사건 (12-08)
+[ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_ink_pool.tres" id="ev_mukpodo_ink_pool"]
 [ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/mukpodo_vine_3.tres" id="hz_3"]
@@ -158,7 +160,7 @@ script = ExtResource("z_script")
 vignette = 0.5
 vignette_bleed = 0.5
 vignette_reach = 0.0
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_mukpodo_ink_pool")])
 title = "포도 시렁 길"
 waves = 2
 walk_area = PackedVector2Array(-915, -525, -204, -580, 343, -598, 908, -543, 908, 423, 343, 496, -204, 514, -915, 423)
@@ -175,7 +177,7 @@ script = ExtResource("z_script")
 vignette = 0.65
 vignette_bleed = 0.5
 vignette_reach = 0.0
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_mukpodo_ink_pool")])
 title = "늙은 포도 줄기"
 waves = 2
 walk_area = PackedVector2Array(-915, -379, -295, -452, 88, -561, 234, -634, 380, -653, 653, -543, 908, -452, 908, 314, 526, 350, 88, 532, -204, 788, -477, 897, -915, 788)
@@ -188,7 +190,7 @@ look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_mukpodo_ink_pool")])
 id = &"mukpodo_garden"
 telegraph_line_mult = 1.9
 year_label = "그림 속"

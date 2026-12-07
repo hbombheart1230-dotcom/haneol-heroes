@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 묵포도 포도송이 먹물 웅덩이 (전장 사건 12-08, 양날): 적이 몰린 곳에 포도송이 둘이 떨어져 (적·영웅 모두 조금) 5초 먹물 웅덩이 — 안에선 가던 쪽으로 미끄러진다, 먹빛 예고.
+; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배.
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_ink_bloom.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_ev")
+first_delay = 18.0
+period = 26.0
+boss_period_mult = 1.6
+warn_time = 1.3
+enemy_damage = 30
+hero_damage = 6
+period_mult_by_level = PackedFloat32Array(1, 1, 0.75)
+min_rest = 1.0
+side = 2
+hits = 2
+shape = 0
+aim = 1
+from_wave = 1
+rest_after = 4.0
+count = 2
+spread = 260.0
+radius = 120.0
+enemy_push = 80.0
+shake = 0.25
+linger_time = 5.0
+linger_slide = 150.0
+strike_vfx = ExtResource("2_hit")
+warn_sfx = &"gugak_buk"
+strike_sfx = &"mat_ink"
+strike_pitch = 0.8

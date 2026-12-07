@@ -51,6 +51,17 @@ enum Aim { HERO, CROWD, VIEW }
 @export var strike_sfx: StringName = &"e_heavy"
 @export var strike_pitch: float = 0.8
 
+@export_group("남는 자리")
+## 친 뒤 그 자리가 linger_time초 남아 안에 선 것을 움직인다 (0 = 안 남음): 소용돌이 끌림·눈보라 밀림·먹물 미끄러짐.
+## 움직임은 hits가 정한 쪽에만 (양날이면 적·영웅 모두). 몸으로 밀고 걸을 곳 밖으로는 안 나간다.
+@export var linger_time: float = 0.0
+## 가운데로 끄는 빠르기(px/s, 음수면 밀어냄).
+@export var linger_pull: float = 0.0
+## 한쪽으로 미는 바람(px/s, 방향 포함). 바람 방향은 사건 방향(angle_deg ± 흔들림)으로 돌린다.
+@export var linger_wind: Vector2 = Vector2.ZERO
+## 자기 움직임 쪽으로 더 미끄러지는 빠르기(px/s): 멈추려 해도 밀려간다.
+@export var linger_slide: float = 0.0
+
 @export_group("그림")
 ## 예고 색 (편에 맞춰: 적 인주 빨강 / 아군 금 / 양날 먹). 비면 편 기본색.
 @export var warn_color: Color = Color(0, 0, 0, 0)

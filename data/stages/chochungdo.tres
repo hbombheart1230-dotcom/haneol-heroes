@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/stages/hazards/chochungdo_grass.tres" id="h_grass"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+; 전장 사건 (12-08)
+[ext_resource type="Resource" path="res://data/stages/hazards/bamboo_fall.tres" id="ev_bamboo_fall"]
 [ext_resource type="Resource" path="res://data/stages/looks/chochungdo.tres" id="look"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/chochungdo_a.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/chochungdo/brush.png" id="p_brush"]
@@ -140,7 +142,7 @@ script = ExtResource("z_script")
 vignette = 0.5
 vignette_bleed = 0.5
 vignette_reach = 0.0
-hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_poppy")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_poppy"), ExtResource("ev_bamboo_fall")])
 title = "양귀비 꽃밭"
 waves = 2
 walk_area = PackedVector2Array(-108, -1369, 890, -1369, 890, -1207, 685, -1188, 523, -1027, 585, -740, 890, -728, 890, 330, 716, 349, 529, 548, 281, 735, 0, 1058, -242, 1201, -295, 1369, -871, 1369, -871, 1136, -504, 1105, -535, 934, -672, 747, -753, 486, -871, 467, -871, -429, -740, -460, -522, -616, -280, -647, -155, -803, -93, -1020)
@@ -157,7 +159,7 @@ script = ExtResource("z_script")
 vignette = 0.65
 vignette_bleed = 0.5
 vignette_reach = 0.0
-hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_pond")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_grass_pond"), ExtResource("ev_bamboo_fall")])
 title = "연못가"
 waves = 2
 walk_area = PackedVector2Array(-477, -616, 197, -634, 343, -543, 416, -233, 599, 58, 617, 277, 890, 350, 890, 751, 562, 879, 420, 1365, -331, 1365, -477, 1116, -568, 678, -897, 642, -897, 131, -568, 95, -495, -15, -459, -379)
@@ -170,7 +172,7 @@ look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_grass")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_grass"), ExtResource("ev_bamboo_fall")])
 id = &"chochungdo"
 year_label = "그림 속"
 title = "초충도"

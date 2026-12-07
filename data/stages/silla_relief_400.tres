@@ -19,6 +19,9 @@
 [ext_resource type="Resource" path="res://data/formations/silla_wae_arc_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+; 전장 사건 (12-08)
+[ext_resource type="Resource" path="res://data/stages/hazards/silla_cavalry.tres" id="ev_silla_cavalry"]
+[ext_resource type="Resource" path="res://data/stages/hazards/silla_gong_charge.tres" id="ev_silla_gong_charge"]
 [ext_resource type="Resource" path="res://data/stages/hazards/silla_reed_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/silla_reed_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/silla_reed_3.tres" id="hz_3"]
@@ -151,7 +154,7 @@ exits = PackedVector2Array(17, -1532)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_silla_cavalry"), ExtResource("ev_silla_gong_charge")])
 title = "강가"
 look = ExtResource("look_river")
 waves = 2
@@ -164,7 +167,7 @@ exits = PackedVector2Array(105, -1687)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_silla_cavalry"), ExtResource("ev_silla_gong_charge")])
 title = "종발성 언덕"
 look = ExtResource("look_hill")
 waves = 2
@@ -178,7 +181,7 @@ boss_at = Vector2(39, -1312)
 [resource]
 script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_silla_cavalry"), ExtResource("ev_silla_gong_charge")])
 id = &"silla_relief_400"
 year_label = "400년"
 title = "신라 구원"

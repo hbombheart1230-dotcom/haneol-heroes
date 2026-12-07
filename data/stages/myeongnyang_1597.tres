@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://data/formations/hansan_gunner_line_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+; 전장 사건 (12-08)
+[ext_resource type="Resource" path="res://data/stages/hazards/myeongnyang_whirlpool.tres" id="ev_myeongnyang_whirlpool"]
 [ext_resource type="Resource" path="res://data/stages/hazards/myeongnyang_current_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/myeongnyang_current_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/myeongnyang_current_3.tres" id="hz_3"]
@@ -125,7 +127,7 @@ exits = PackedVector2Array(259, -1643)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_myeongnyang_whirlpool")])
 title = "난파선"
 waves = 2
 walk_area = PackedVector2Array(-623, -1180, 281, -1202, 414, -1025, 634, -1003, 766, -805, 810, -298, 855, 143, 921, 474, 921, 804, 788, 1003, 105, 1135, -711, 1025, -755, 694, -843, 363, -843, -77, -821, -518, -667, -739, -623, -959)
@@ -138,7 +140,7 @@ exits = PackedVector2Array(414, -1114)
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
 look = ExtResource("look_flag")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_myeongnyang_whirlpool")])
 title = "대장선"
 waves = 2
 walk_area = PackedVector2Array(-568, -893, -237, -893, -237, -1180, 226, -1180, 226, -893, 568, -893, 810, -651, 921, -298, 987, 143, 965, 584, 855, 915, 634, 1091, 105, 1201, -468, 1091, -733, 915, -909, 584, -954, 143, -909, -298, -777, -651)
@@ -151,7 +153,7 @@ boss_at = Vector2(-1, -1114)
 [resource]
 script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_myeongnyang_whirlpool")])
 id = &"myeongnyang_1597"
 year_label = "1597년"
 title = "명량"

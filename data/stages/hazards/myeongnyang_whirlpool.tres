@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 명량 울돌목 소용돌이 (전장 사건 12-08, 양날): 적이 몰린 곳에 소용돌이가 4초 남아 안의 적·영웅을 모두 가운데로 끈다 (피해 없음) — 먹빛 예고. 큰 박자 '조류' 동안엔 새로 안 뜬다 (BossHush.big_tell).
+; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배.
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_ev")
+first_delay = 16.0
+period = 26.0
+boss_period_mult = 1.6
+warn_time = 1.4
+enemy_damage = 0
+hero_damage = 0
+period_mult_by_level = PackedFloat32Array(1, 1, 0.75)
+min_rest = 1.0
+side = 2
+hits = 2
+shape = 0
+aim = 1
+from_wave = 1
+rest_after = 4.0
+count = 1
+radius = 170.0
+enemy_push = 0.0
+shake = 0.2
+linger_time = 4.0
+linger_pull = 90.0
+strike_vfx = ExtResource("2_hit")
+warn_sfx = &"mat_water"
+strike_sfx = &"mat_water"
+strike_pitch = 0.6

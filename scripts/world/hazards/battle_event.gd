@@ -17,6 +17,7 @@ var enemy_hits_total: int = 0
 var hero_hits_total: int = 0
 var rng := RandomNumberGenerator.new()
 var _flash: float = 0.0
+var _linger: float = 0.0
 var rim := Node2D.new()
 
 
@@ -41,9 +42,14 @@ func warning() -> bool:
 	return clock.warning()
 
 
+## 친 뒤 남는 자리가 아직 있는가 (BattleEventData.linger_time).
+func lingering() -> bool:
+	return _linger > 0.0
+
+
 ## 예고 안(여유 30px)에 선 p가 비킬 방향 (안전하면 ZERO) — 시뮬 봇이 본다 (StageSim._dodge_hazard), 영웅을 치는 사건만.
 func flee_dir(p: Vector2, r: float) -> Vector2:
-	if not clock.warning() or not data.hits_hero():
+	if not (clock.warning() or lingering()) or not data.hits_hero():
 		return Vector2.ZERO
 	var c := _spot_of(p, r + 30.0)
 	return Vector2.ZERO if c == Vector2.INF else EventPlan.push_dir(data, c, angle, p)
@@ -59,7 +65,10 @@ func _physics_process(delta: float) -> void:
 		HazardClock.Event.STRIKE:
 			strike()
 	_flash = maxf(_flash - delta, 0.0)
-	if clock.warning() or _flash > 0.0:
+	if _linger > 0.0:
+		EventField.apply(data, spots, angle, host, delta)
+		_linger = maxf(_linger - delta, 0.0)
+	if clock.warning() or _flash > 0.0 or _linger > 0.0:
 		queue_redraw()
 		rim.queue_redraw()
 
@@ -98,18 +107,20 @@ func strike() -> void:
 				continue
 			last_enemy_hits += 1
 			enemy_hits_total += 1
-			en.health.damage(data.enemy_damage)
+			if data.enemy_damage > 0:
+				en.health.damage(data.enemy_damage)
 			if data.enemy_push != 0.0:
 				en.apply_knockback(EventPlan.push_dir(data, c, angle, en.global_position) * data.enemy_push)
 	var p := host.player
 	if data.hits_hero() and p and is_instance_valid(p):
 		var c := _spot_of(p.global_position, p.body_radius)
-		if c != Vector2.INF:
+		if c != Vector2.INF and data.hero_damage > 0:
 			last_hero_hit = p.apply_hit(data.hero_damage, &"event")
 			hero_hits_total += 1 if last_hero_hit else 0
 			if last_hero_hit and data.hero_push != 0.0:
 				p.cc_guard.push(EventPlan.push_dir(data, c, angle, p.global_position) * data.hero_push, data.hero_push_time)
-	host.note_event_strike(data.rest_after)
+	host.note_event_strike(data.rest_after + data.linger_time)
+	_linger = data.linger_time
 	_flash = data.flash_time
 	for s in spots:
 		Feedback.vfx_burst(data.strike_vfx, s, Vector2.UP, 1)
@@ -138,12 +149,12 @@ func _play(kind: StringName, pitch: float) -> void:
 
 ## 바닥 번짐: 예고 동안 차오르고, 친 순간 밝게 한 번.
 func _draw() -> void:
-	if spots.is_empty() or (not clock.warning() and _flash <= 0.0):
+	if spots.is_empty() or (not clock.warning() and _flash <= 0.0 and _linger <= 0.0):
 		return
 	var c := data.tell_color()
 	var wm := InkUiStyle.default().wash_alpha_mult
 	var a := lerpf(data.fill_alpha.x, data.fill_alpha.y, clock.warn_ratio()) if clock.warning() \
-		else data.fill_alpha.y * _flash / maxf(data.flash_time, 0.001)
+		else maxf(data.fill_alpha.y * _flash / maxf(data.flash_time, 0.001), data.fill_alpha.x * minf(_linger, 1.0))  # 남는 자리는 옅게, 끝 1초에 바랜다
 	for i in spots.size():
 		_shape_fill(self, spots[i], Color(c, a * wm), float(i))
 

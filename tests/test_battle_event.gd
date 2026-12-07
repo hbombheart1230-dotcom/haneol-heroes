@@ -139,3 +139,37 @@ func test_wave_gate_without_waves_is_open() -> void:
 	var hz := _host()
 	assert_bool(hz.wave_at_least(3)).is_true()
 	assert_bool(hz.wave_at_least(-1)).is_true()
+
+
+func test_field_drift_pulls_pushes_and_slides() -> void:
+	var d := _data()
+	d.linger_pull = 90.0
+	assert_vector(EventField.drift(d, Vector2.ZERO, 0.0, Vector2(100, 0), Vector2.ZERO)).is_equal(Vector2(-90, 0))
+	d.linger_pull = 0.0
+	d.linger_wind = Vector2(110, 0)
+	assert_float(EventField.drift(d, Vector2.ZERO, PI * 0.5, Vector2(10, 0), Vector2.ZERO).y).is_equal_approx(110.0, 0.01)
+	d.linger_wind = Vector2.ZERO
+	d.linger_slide = 150.0
+	assert_vector(EventField.drift(d, Vector2.ZERO, 0.0, Vector2(10, 0), Vector2(0, 40))).is_equal(Vector2(0, 150))
+	assert_vector(EventField.drift(d, Vector2.ZERO, 0.0, Vector2(10, 0), Vector2.ZERO)).is_equal(Vector2.ZERO)  # 서 있으면 안 미끄러짐
+
+
+func test_lingering_field_holds_other_events_and_moves_the_hero_in() -> void:
+	var hz := _host()
+	var a := _data()
+	a.hero_damage = 0
+	a.enemy_damage = 0
+	a.linger_time = 2.0
+	a.linger_pull = 120.0
+	a.rest_after = 0.0
+	hz.setup([a, _data()] as Array[StageHazardData])
+	var ea := hz.get_child(0) as BattleEvent
+	hz.player.global_position = Vector2(60, 0)
+	ea.spots = PackedVector2Array([Vector2.ZERO])
+	ea.strike()
+	assert_bool(ea.last_hero_hit).is_false()  # 피해 0이면 맞음 없음
+	assert_bool(ea.lingering()).is_true()
+	assert_bool(hz.event_free(hz.get_child(1))).is_false()  # 남은 소용돌이도 위험 하나
+	ea._physics_process(0.1)
+	assert_float(hz.player.global_position.x).is_less(60.0)  # 가운데로 끌림
+	assert_vector(ea.flee_dir(hz.player.global_position, 20.0)).is_not_equal(Vector2.ZERO)

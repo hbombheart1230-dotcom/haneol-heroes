@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
 [ext_resource type="Resource" path="res://data/stages/hazards/gyeongbok_cover.tres" id="h_cover"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+; 전장 사건 (12-08)
+[ext_resource type="Resource" path="res://data/stages/hazards/gyeongbok_singijeon.tres" id="ev_gyeongbok_singijeon"]
+[ext_resource type="Resource" path="res://data/stages/hazards/gyeongbok_jurchen_fire.tres" id="ev_gyeongbok_jurchen_fire"]
 [ext_resource type="Resource" path="res://data/stages/looks/gyeongbokgung_1433.tres" id="look"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/gyeongbok_a.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/gyeongbokgung/arrows_a.png" id="p_arrows_a"]
@@ -141,7 +144,7 @@ exits = PackedVector2Array(0, -1400)
 
 [sub_resource type="Resource" id="Zone_terrace"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_cover_terrace")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_cover_terrace"), ExtResource("ev_gyeongbok_singijeon"), ExtResource("ev_gyeongbok_jurchen_fire")])
 title = "월대"
 waves = 2
 walk_area = PackedVector2Array(-771, -1400, 847, -1400, 847, -1362, 835, -963, 1130, -809, 1156, -193, 1143, 321, 1130, 681, 603, 706, 603, 1370, -591, 1370, -591, 706, -1130, 681, -1156, 64, -1143, -450, -1092, -912, -809, -976, -809, -1362)
@@ -154,7 +157,7 @@ boss_at = Vector2(30, -1330)
 
 [resource]
 script = ExtResource("1_theme")
-hazards = Array[ExtResource("h_script")]([ExtResource("h_cover")])
+hazards = Array[ExtResource("h_script")]([ExtResource("h_cover"), ExtResource("ev_gyeongbok_singijeon"), ExtResource("ev_gyeongbok_jurchen_fire")])
 id = &"gyeongbokgung_1433"
 year_label = "1433년"
 title = "경복궁"
