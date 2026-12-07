@@ -13,6 +13,8 @@ extends RefCounted
 ##   combo1   fz_rec + fz_long (조합 1안: 짝 결과에서 움직인 손잡이만)
 ##   k_a·k_ad  빠져나오기 A (부르기 D 없이·있이), k_b 거리 맞추기 B, k_c·k_cd 회피 C (D 없이·있이), k_e 광폭 중간 우두머리 E (mid_next_by_level 0·1·2)
 ##   (메인 12-08 사용자 승인, feat/boss-smarts — 데이터는 data/combat/boss_*.tres, 이 짝에서만 우두머리에 단다)
+##   sb_<tier>_<stat>_<k>  능력치 배율 기울기 짝 (설계 stat_bands 12-07, 메인 12-08): StatBands.table에 모든 전장·난이도 줄 하나.
+##     tier elite·mid·boss·frenzy (졸병 없음), stat hp·dmg·as·mv, 예 sb_boss_dmg_1.25. 데이터 파일은 그대로.
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
@@ -33,6 +35,9 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		_restore()
 		return
 	_restore()
+	if v.begins_with("sb_"):
+		_band(v)
+		return
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
@@ -92,6 +97,24 @@ static func _restore() -> void:
 		if is_instance_valid(k[0]):
 			k[0].set(k[1], _base[k])
 	_base.clear()
+	StatBands.table = null
+
+
+const SB_TIER := {"elite": StatBandRow.Tier.ELITE, "mid": StatBandRow.Tier.MID, "boss": StatBandRow.Tier.BOSS, "frenzy": StatBandRow.Tier.FRENZY}
+const SB_STAT := {"hp": "hp", "dmg": "damage", "as": "attack_speed", "mv": "move"}
+
+
+## sb_<tier>_<stat>_<k>: 능력치 배율 표를 줄 하나짜리로 갈아 끼움 (다음 판 앞 _restore가 null로).
+static func _band(v: String) -> void:
+	var p := v.split("_")
+	assert(p.size() == 4 and SB_TIER.has(p[1]) and SB_STAT.has(p[2]) and p[3].is_valid_float(), "모르는 배율 변형 " + v)
+	var r := StatBandRow.new()
+	r.tier = SB_TIER[p[1]]
+	r.set(SB_STAT[p[2]], float(p[3]))
+	var t := EnemyStatBands.new()
+	t.rows.append(r)
+	StatBands.table = t
+	print("[vs-variant] sb %s tier %d %s %.2f" % [v, r.tier, SB_STAT[p[2]], float(p[3])])
 
 
 ## 우두머리 손잡이 A~E (메인 12-08): 그 우두머리 feel에 데이터를 달거나 (A·B·C) 광폭 값을 바꿈 (E). D는 A·C의 부르기 확률.
