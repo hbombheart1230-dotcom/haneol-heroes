@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 var _old_path: String
 var _old_id: StringName
 var _old_cleared: Dictionary
+var _mains: Array[Node] = []
 
 
 func before_test() -> void:
@@ -18,10 +19,24 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	# main.tscn은 새 설정에서 첫 화면·고르기를 기다리며 트리를 멈춘다 (StartFlow._hold). 안 풀면 시험은 다 통과해도
+	# Godot가 끝나지 않는다 (클라우드 60분 시간 넘김, PC도 재현) — 다른 main.tscn 시험처럼 풀고 지운다.
+	get_tree().paused = false
+	for m in _mains:
+		if is_instance_valid(m):
+			m.free()
+	_mains.clear()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.settings_path = _old_path
 	GameSettings.difficulty_id = _old_id
 	GameSettings.level_cleared = _old_cleared
+
+
+## main.tscn을 붙이고 after_test가 풀고 지우게 적어 둔다.
+func _add_main(m: Node) -> Node:
+	add_child(m)
+	_mains.append(m)
+	return m
 
 
 ## 모든 영웅이 모든 전장의 보통·어려움 칸을 깬 것으로 (어려움·지옥이 어디서나 열림).
@@ -72,14 +87,14 @@ func test_run_config_follows_choice_unless_set_by_hand() -> void:
 	_open_everything()
 	GameSettings.difficulty_id = &"hell"
 	var m: Node = load("res://scenes/main.tscn").instantiate()
-	add_child(m)
+	_add_main(m)
 	assert_int(m.run_config.difficulty_level).is_equal(2)  # 판 시작 때 고른 난이도를 따라감
 	m.queue_free()
 	await get_tree().process_frame
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	scene.run_config = scene.run_config.duplicate()
 	scene.run_config.difficulty_level = 1  # 시험이 직접 정하면 그 값
-	add_child(scene)
+	_add_main(scene)
 	assert_int(scene.run_config.difficulty_level).is_equal(1)
 	scene.queue_free()
 
@@ -89,7 +104,7 @@ func test_changing_difficulty_before_the_run_starts_reaches_the_run() -> void:
 	_open_everything()
 	GameSettings.difficulty_id = &"normal"
 	var m: Node = load("res://scenes/main.tscn").instantiate()
-	add_child(m)
+	_add_main(m)
 	assert_int(m.run_config.difficulty_level).is_equal(0)
 	var h: HeroData = m.player.hero
 	DifficultyPick.press(h, h)  # 전장 고르기에서 어려움으로
