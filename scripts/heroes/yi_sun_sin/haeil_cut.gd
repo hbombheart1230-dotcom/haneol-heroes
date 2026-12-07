@@ -31,7 +31,7 @@ static func on_release(s: HaeilSkill, ctx: SkillContext, dir: Vector2, full: boo
 	var big := full or not cut.full_only
 	var at := ctx.player.global_position
 	var d := dir.normalized()
-	if cut.lunge:
+	if cut.lunge and BodyMotion.owns(ctx.player, s):  # 남의 몸(빌린 기술)은 내딛지 않음
 		BodyMotion.lunge(ctx.player, s, d)
 	if big and cut.slash_tex and cut.slash_len_k > 0.0:
 		var w := s.aim_width(1.0 if full else 0.5)
@@ -46,7 +46,14 @@ static func on_release(s: HaeilSkill, ctx: SkillContext, dir: Vector2, full: boo
 			Feedback.vfx_strip(cut.streak_tex, at + off + d * 40.0, at + off + d * (40.0 + cut.streak_len_px), 18.0,
 				cut.streak_time, cut.streak_time * 0.5)
 	if big and cut.hold_time > 0.0 and ctx.hit_stop_enabled and ctx.player.is_inside_tree():
-		GameTime.stop(ctx.player.get_tree(), cut.hold_time, cut.hold_scale, cut.hold_time * 0.4, true)
+		# 가득 놓기 멈춤(ChargeScaling.full_release_stop)이 끝난 뒤에 슬로 — 겹치면 더 긴 슬로가 짧은 멈춤을 덮어 지운다 (검토 12-08)
+		var tree := ctx.player.get_tree()
+		var after := s.charge_scaling.full_release_stop if full and s.charge_scaling else 0.0
+		if after > 0.0:
+			tree.create_timer(after, true, false, true).timeout.connect(func() -> void:
+				GameTime.stop(tree, cut.hold_time, cut.hold_scale, cut.hold_time * 0.4, true))
+		else:
+			GameTime.stop(tree, cut.hold_time, cut.hold_scale, cut.hold_time * 0.4, true)
 	if big and cut.break_vfx and p and is_instance_valid(p):
 		var when := maxf(p.lifetime * cut.break_at, 0.05)
 		TickDelay.after(ctx.player, when, func() -> void:
