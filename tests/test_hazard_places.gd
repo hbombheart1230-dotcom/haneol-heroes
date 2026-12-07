@@ -36,6 +36,8 @@ func test_every_hazard_place_is_inside_its_zone_walk_area() -> void:
 	for id in STAGES:
 		for entry: Array in _areas(_st(id)):
 			for h: StageHazardData in entry[2]:
+				if h is BattleEventData or h is PowderKegData:
+					continue  # 전장 사건·화약통은 판에서 자리를 고른다 (화면·무리·걸을 곳 안, 12-08)
 				assert_int(h.places().size()).override_failure_message("%s %s has no places" % [entry[0], h.resource_path]).is_greater(0)
 				for p in h.places():
 					assert_bool(_fits(entry[1], p)).override_failure_message("%s: %s at %s" % [entry[0], h.resource_path.get_file(), p]).is_true()
