@@ -35,6 +35,9 @@ enum Kind {
 @export var blink_hold_scale: float = 0.05
 ## 몸이 떠나는 자리마다 잔상 하나 (DashLookFx.leave_at, 내닫기 잔상과 같은 색·수명). 끄면 붓 자국만.
 @export var blink_ghost: bool = false
+## 순간이동 잔상 색·처음 진하기 (먹빛: 물빛 바닥에서도 읽히게; a < 0이면 내닫기 잔상 색).
+@export var blink_ghost_color: Color = Color(0.08, 0.07, 0.12, 0.7)
+@export var blink_ghost_life: float = 0.4
 @export_group("내딛어 베기 (LUNGE)")
 @export var lunge_px: float = 46.0
 @export var lunge_out: float = 0.07

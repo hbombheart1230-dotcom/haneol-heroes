@@ -98,7 +98,7 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2]) -> void:
 	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:
 		if is_instance_valid(view):
 			if m.blink_ghost and ghost_fx(view):
-				ghost_fx(view).leave_at(p.global_position + offset(view), String(m.anims[(dirs.size() - 1) % m.anims.size()]) if not m.anims.is_empty() else "")
+				ghost_fx(view).leave_at(p.global_position + offset(view), String(m.anims[(dirs.size() - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
 			move(view, Vector2.ZERO, m))
 
 
@@ -108,7 +108,7 @@ static func _blink_beat(view: PlayerView, m: BodyMotionData, k: int) -> void:
 	if m.blink_ghost and k > 0:
 		var fx := ghost_fx(view)
 		if fx:
-			fx.leave_at(p.global_position + offset(view), String(m.anims[(k - 1) % m.anims.size()]) if not m.anims.is_empty() else "")
+			fx.leave_at(p.global_position + offset(view), String(m.anims[(k - 1) % m.anims.size()]) if not m.anims.is_empty() else "", m.blink_ghost_color, m.blink_ghost_life)
 	if m.blink_hold > 0.0 and p.is_inside_tree():
 		GameTime.stop(p.get_tree(), m.blink_hold, m.blink_hold_scale, 0.0, true)
 
