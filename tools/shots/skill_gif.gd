@@ -5,6 +5,7 @@ extends SceneTree
 ## "SKILL draws <평균> max <최대> frames <n>"으로 낸다.
 ## HH_LOOK_TIER=0~4 = 기술 모습 성장 단계 덮어쓰기 (LookTier.force). HH_LOOK_AB=0-4 = 같은 판에서 단계만 바꿔 차례로 (<폴더>/t0·t4).
 ## HH_GIF_MARKS=1 = 영웅 둘레에 우두머리 예고(BossMark)를 60%에서 멈춰 깔아 둠 (반격이 예고를 가리는지, ShotMarks).
+## HH_HAEIL_AB=now-a-b-c = 해일검기 연출 방안 (tools/probe/haeil_cut_options.gd), 같은 방식.
 ## HH_FIN_AB=now-a-b-c = 4타 마무리·반격 손맛 방안을 같은 장면에서 차례로 (tools/probe/finisher_options.gd, <폴더>/<방안>; tap 칸은 넷째 탭 마무리처럼 칼 박힘까지).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
@@ -117,9 +118,13 @@ func _run() -> void:
 		quit()
 		return
 	var fin := OS.get_environment("HH_FIN_AB").replace("-", ",")  # 예: now-a-b-c — 4타·반격 손맛 방안 (FinisherOptions), 같은 장면에서 차례로 <폴더>/<방안>
-	if fin != "":
-		for opt in fin.split(","):
-			FinisherOptions.apply(player.hero, opt)
+	var hc := OS.get_environment("HH_HAEIL_AB").replace("-", ",")  # 해일검기 '칼로 해일을 벤다' 방안 (HaeilCutOptions)
+	if fin != "" or hc != "":
+		for opt in (fin if fin != "" else hc).split(","):
+			if fin != "":
+				FinisherOptions.apply(player.hero, opt)
+			else:
+				HaeilCutOptions.apply(player.hero, opt)
 			await _reset_scene(slot)
 			var sub := "%s/%s" % [out, opt]
 			DirAccess.make_dir_recursive_absolute(sub)
