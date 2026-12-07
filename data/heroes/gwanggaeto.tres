@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake.tres" id="vs_quake"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_landing.tres" id="vs_quake_land"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/gwanggaeto_leap.tres" id="bm_leap"]
+[ext_resource type="Resource" path="res://data/heroes/charge/gwanggaeto_lightning_buildup.tres" id="cb_bolt"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_thunder_trail.tres" id="vs_thunder_trail"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_lightning.tres" id="vs_lightning"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_conqueror.tres" id="vs_conqueror"]
@@ -203,6 +204,7 @@ charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
 cast_lead = 0.12
+buildup = ExtResource("cb_bolt")
 
 [sub_resource type="Resource" id="Skill_conq"]
 script = ExtResource("7_conq")

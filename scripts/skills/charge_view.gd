@@ -30,6 +30,7 @@ static func tick(c: SkillCaster, delta: float) -> void:
 	var sc := scaling(c)
 	m.tick(delta, charging, k, c.player.global_position, sc.stage_of(k) if sc else 0, sc.stages if sc else 0,
 		c.cooldown_left(SkillCaster.Slot.CHARGE))  # 쿨타임이면 흐린 고리 + 남은 시간 (떼도 안 나감)
+	ChargeBuildupFx.drive(c, charging, k)  # 기 모았다 쾅: 몸 둘레 번개·어두워지는 하늘·차오르는 소리 (낙뢰)
 
 
 static func draw(c: SkillCaster) -> void:

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ChargeBuildupData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charge_buildup_data.gd" id="1_cb"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_bolt.png" id="2_spark"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_wash_rect.png" id="3_sky"]
+
+[resource]
+resource_name = "기 모았다 쾅"
+script = ExtResource("1_cb")
+spark_art = ExtResource("2_spark")
+spark_count = Vector2i(2, 9)
+spark_radius = Vector2(34, 110)
+spark_size = Vector2(36, 96)
+spark_flicker = 0.07
+spark_color = Color(1, 0.85, 0.4, 0.9)
+sky_art = ExtResource("3_sky")
+sky_color = Color(0.04, 0.03, 0.09, 1)
+sky_max = 0.45
+sky_curve = 1.6
+rise_sfx = &"mat_lightning"
+rise_every = Vector2(0.32, 0.09)
+rise_pitch = Vector2(0.8, 1.35)
+pre_still = 0.08
+flash_color = Color(1, 0.95, 0.75, 0.5)
+flash_time = 0.18
+fade_time = 0.35
+hold_max = 1.0
