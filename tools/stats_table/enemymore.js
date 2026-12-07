@@ -42,7 +42,7 @@ const mc=MEAS_COLS.map(ix).find(i=>i>=0),bc=ix("띠");if(mc==null||mc<0)continue
 for(const st of sts)if(stageHit(st,txt))for(const l of ls)put(st.id,l,{m:r[mc],band:bc>=0?r[bc]:"",die:"",ev:e})}}
 const empty=`<span class="bad">빈칸</span>`;
 return table([["전장",s=>`${esc(s.title)}<div class="k">${s.id}</div>`,{t:1}],...MODES.map((m,l)=>[m,s=>{const v=cell[s.id+"/"+l];if(!v)return empty;
-return [`<b>${esc(String(v.m))}</b>${v.band?` <span class="k">띠 ${esc(String(v.band))}</span>`:""}${v.die?`<div>우두머리+광폭 진 몫 ${esc(String(v.die))}</div>`:""}<div class="k">${esc(v.ev.id)} · ${esc(v.ev.build||"")}</div>`,parseFloat(v.m)]},{t:1,g:"b"}])],sts)}
+return [`<b>${esc(String(v.m))}</b>${v.band?` <span class="k">띠 ${esc(String(v.band))}</span>`:""}${v.die?`<div>우두머리+광폭 진 몫 ${esc(String(v.die))}</div>`:""}<div class="k" title="${esc(v.ev.build||"")}">${esc(v.ev.id)} · ${esc((v.ev.build||"").split(" (")[0].split(". ")[0])}</div>`,parseFloat(v.m)]},{t:1,g:"b"}])],sts)}
 // ── 난이도: 보통·어려움·지옥에서 바뀌는 값 한눈에 (데이터에서). 적 체력·피해·속도는 난이도가 아니라 지도 칸 곡선으로만 오른다.
 function modeSummary(){const L=V.res["res://data/difficulty/smarts_ladder.tres"]||{},G=growth(),F=V.res["res://data/combat/boss_frenzy.tres"]||{},P=V.res["res://data/combat/boss_frenzy_pressure.tres"]||{};
 const cap=l=>(G.max_stage_by_mode||[])[l];const fz=(f,l)=>`쿨×${n(l===0&&f.cooldown_mult_normal>=0?f.cooldown_mult_normal:f.cooldown_mult)} · 틈 ${n(l===0&&f.gap_min_normal>=0?f.gap_min_normal:f.gap_min)}초 · 부르기 ${n(l===0?f.summon_every:f.summon_every_hard)}초 · 이어치기 ${l>=(f.chain_min_mode??9)?"예":"아니오"}`;
