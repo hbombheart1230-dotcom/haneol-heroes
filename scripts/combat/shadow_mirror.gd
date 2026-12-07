@@ -21,6 +21,12 @@ var _snaps: Array = []
 ## 되풀이할 일 [시각, Ev, 자리, 쪽, 시작 자리].
 var _events: Array = []
 var _shown: Array = []
+## 구운 칸 동작 시각 (3D 영웅: 화면 판은 칸이 하나라 동작이 바뀐 뒤 흐른 시간으로 칸을 고른다).
+var _anim := ""
+var _anim_t := 0.0
+
+## 3D 영웅 사본이 쓰는 구운 동작 (판 시작 때 이것만 읽는다 — warm). 나머지 동작은 가까운 것으로.
+const BAKED := ["idle", "run", "attack", "dash"]
 
 
 static func attach(e: Enemy, d: MirrorCopyData) -> ShadowMirror:
@@ -28,8 +34,7 @@ static func attach(e: Enemy, d: MirrorCopyData) -> ShadowMirror:
 	m.name = String(NODE)
 	m.data = d
 	m.enemy = e
-	m.top_level = true  # 전장 좌표 그대로 그린다
-	e.add_child(m)
+	e.add_child(m)  # 그림자 중간의 자식: 그 적의 그리기 차례에 그린다 (전장 좌표는 _draw에서 되돌림, 검토 12-08)
 	return m
 
 
@@ -44,7 +49,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_cd -= delta
-	_snap()
+	_snap(delta)
 	var at := _t - data.delay
 	while not _events.is_empty() and float(_events[0][0]) <= at:
 		_replay(_events.pop_front())
@@ -101,30 +106,49 @@ func _replay(ev: Array) -> void:
 		Feedback.vfx_stroke(center - side, center + side, data.stroke_width, data.stroke_time, data.stroke_color)
 	else:
 		Feedback.vfx_stroke(ev[4], pos, data.stroke_width, data.stroke_time, data.stroke_color)
-	if hits(center, player.global_position, data.hit_radius) and _cd <= 0.0 and player.apply_hit(data.damage):
-		_cd = data.hit_cooldown
+	if hits(center, player.global_position, data.hit_radius) and _cd <= 0.0:
+		HitLog.cur = enemy  # 맞은 기록이 그림자 중간으로 셈 (적 공격과 같게)
+		if player.apply_hit(data.damage):
+			_cd = data.hit_cooldown
+		HitLog.cur = null
 
 
 static func hits(center: Vector2, hero: Vector2, radius: float) -> bool:
 	return center.distance_to(hero) <= radius
 
 
-## 지금 영웅 몸 그림을 적는다 (그림이 없으면 — 시뮬 등 — 적지 않는다: 맞히기는 그대로).
-func _snap() -> void:
+## 판 시작 때 (Main.begin_run): 이 전장에 사본을 쓰는 적이 있고 영웅이 3D면 사본이 쓸 구운 동작 그림을 미리 읽는다 (처음 나올 때 끊기지 않게).
+static func warm(h: HeroData, st: StageTheme) -> void:
+	var sheet := h.sprite_sheet if h else null
+	if sheet == null or st == null or st.waves == null or not _uses_mirror(st):
+		return
+	for a in BAKED:
+		var i := sheet.anim_names.find(a)
+		if i >= 0:
+			sheet.texture(i)
+
+
+static func _uses_mirror(st: StageTheme) -> bool:
+	for w in st.waves.waves:
+		for e: EnemyData in w.enemies + w.elite_group:
+			if e and e.mirror_copy:
+				return true
+	return false
+
+
+## 지금 영웅 몸 그림을 적는다 (그림이 없으면 — 시뮬 등 — 적지 않는다: 맞히기는 그대로). 몸이 숨었으면 빈 칸 (사본도 숨음).
+func _snap(delta: float) -> void:
 	var view := BodyMotion.view_of(player)
 	var sp := view._sprite if view else null
-	if sp == null or sp.sprite_frames == null or not sp.visible:
+	if sp == null or sp.sprite_frames == null:
+		return
+	if not sp.is_visible_in_tree():
+		_keep([_t, Transform2D.IDENTITY, null, Rect2()])
 		return
 	var tex := sp.sprite_frames.get_frame_texture(sp.animation, sp.frame)
 	var k := 1.0
 	if tex is ViewportTexture:  # 실시간 3D 판은 늘 지금 자세: 구운 칸으로 (DashLookFx._baked_frame과 같은 방법)
-		var sheet := player.hero.sprite_sheet if player.hero else null
-		var anim := String(sp.animation)
-		if sheet == null:
-			return
-		if not sheet.has_anim(anim):
-			anim = "run"
-		var baked := sheet.frame_texture(anim, sheet.dir_index(player.facing), clampi(sp.frame, 0, maxi(sheet.frame_count(anim) - 1, 0)))
+		var baked := _baked(view, String(sp.animation), delta)
 		if baked == null:
 			return
 		k = tex.get_size().x / maxf(baked.get_size().x, 1.0)
@@ -133,16 +157,46 @@ func _snap() -> void:
 		return
 	var size := tex.get_size() * k
 	var rect := Rect2(sp.offset - (size * 0.5 if sp.centered else Vector2.ZERO), size)
-	if sp.flip_h:
-		rect = Rect2(rect.position.x + rect.size.x, rect.position.y, -rect.size.x, rect.size.y)
-	_snaps.append([_t, sp.global_transform, tex, rect])
+	if sp.flip_h:  # 음수 폭 = 제자리 뒤집기
+		rect.size.x = -rect.size.x
+	_keep([_t, sp.global_transform, tex, rect])
+
+
+func _keep(snap: Array) -> void:
+	_snaps.append(snap)
 	if _snaps.size() > KEEP:
 		_snaps.pop_front()
 
 
+## 3D 영웅: 화면 판 동작 이름 '<동작>_<쪽>'에서 동작을 떼어 미리 읽은 구운 동작(BAKED)의 칸을 고른다 — 쪽은 그려진 몸이 보는 쪽,
+## 칸은 동작이 바뀐 뒤 흐른 시간 × fps (되풀이 동작은 돌고, 아니면 끝 칸에 멈춤).
+func _baked(view: PlayerView, live_anim: String, delta: float) -> Texture2D:
+	var sheet := player.hero.sprite_sheet if player.hero else null
+	if sheet == null:
+		return null
+	var base := live_anim.substr(0, live_anim.rfind("_")) if live_anim.rfind("_") > 0 else live_anim
+	var anim := base if base in BAKED else ("attack" if base.begins_with("attack") or base.begins_with("cast") else ("dash" if base.contains("dash") or base == "backstep" else "run"))
+	if anim != _anim:
+		_anim = anim
+		_anim_t = 0.0
+	else:
+		_anim_t += delta
+	var i := sheet.anim_names.find(anim)
+	if i < 0:  # 그 영웅 시트에 없는 동작이면 달리기
+		anim = "run"
+		i = sheet.anim_names.find(anim)
+	if i < 0:
+		return null
+	var n := maxi(sheet.frame_count(anim), 1)
+	var f := int(_anim_t * maxf(sheet.fps[i], 1.0))
+	f = f % n if sheet.is_loop(anim) else mini(f, n - 1)
+	var look := view.shown_facing() if view.shown_facing() != Vector2.ZERO else player.facing
+	return sheet.frame_texture(anim, sheet.dir_index(look), f)
+
+
 func _draw() -> void:
-	if _shown.is_empty():
+	if _shown.is_empty() or _shown[2] == null:
 		return
-	draw_set_transform_matrix(_shown[1])
+	draw_set_transform_matrix(get_global_transform().affine_inverse() * (_shown[1] as Transform2D))  # 전장 좌표 → 이 노드
 	draw_texture_rect(_shown[2], _shown[3], false, data.color)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
