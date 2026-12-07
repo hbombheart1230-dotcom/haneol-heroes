@@ -1,7 +1,7 @@
 class_name BossPatternPicker
 extends RefCounted
 ## 보스 다음 공격 고르기 (순수 로직, BossFeelData.pick_by_range).
-## 바로 전에 쓴 종류는 빼고 (같은 공격 연속 금지), 지금 거리에서 닿는 공격 가운데 하나를 고른다.
+## 바로 전에 쓴 종류는 빼고 (같은 공격 연속 금지, 다 같은 종류면 꼴로), 지금 거리에서 닿는 공격 가운데 하나를 고른다.
 ## 닿는 것이 없으면 가장 멀리 닿는 것 (돌진처럼 거리를 좁히는 공격). min_range가 있는 공격은 영웅이 그보다 멀 때만.
 
 
@@ -19,7 +19,12 @@ static func pick(list: Array, last_kind: int, dist: float, roll: float) -> Enemy
 	var usable: Array = list.filter(func(a: EnemyAttackData) -> bool: return dist >= a.min_range)  # 멀 때만 쓰는 공격
 	if usable.is_empty():
 		usable = list
-	var pool: Array = usable.filter(func(a: EnemyAttackData) -> bool: return shape_of(a) != last_kind)
+	# 같은 종류 먼저 뺀다 (뛰어들기도 내려치기 종류 — 초충도 개구리 땅 파고 덮치기↔내려치기가 번갈아 '같은 공격 두 번',
+	# test_boss_balance_sim 18.1b). 다 같은 종류뿐일 때만 꼴로 뺀다 (정예 바탕 [내려치기, 뛰어들기]는 번갈아).
+	var last_k := last_kind % 100 if last_kind >= 0 else -1
+	var pool: Array = usable.filter(func(a: EnemyAttackData) -> bool: return int(a.kind) != last_k)
+	if pool.is_empty():
+		pool = usable.filter(func(a: EnemyAttackData) -> bool: return shape_of(a) != last_kind)
 	if pool.is_empty():
 		pool = usable
 	var near: Array = pool.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)
