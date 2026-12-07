@@ -89,6 +89,7 @@ func _build(main: Node, me: Player) -> void:
 	body.add_child(attack)
 	caster = SkillCaster.new()
 	caster.name = "SkillCaster"
+	caster.auto_finish_on = false  # 4타 자동은 고른 영웅만
 	caster.player = body
 	caster.projectile_scene = my_caster.projectile_scene if my_caster else null
 	caster.world = main

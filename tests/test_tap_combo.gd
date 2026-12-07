@@ -175,14 +175,19 @@ func test_whiff_swing_without_enemies_counts() -> void:
 	assert_int(caster.combo.streak).is_equal(1)
 
 
+## 4타 자동(AutoFinishData, 12-08)을 끄면 예전처럼 자동 평타는 셈에 안 든다 (켬은 test_auto_finisher).
 func test_auto_hits_do_not_count_by_default() -> void:
 	_setup(YI)
 	assert_bool(YI.kit.combo_auto_counts).is_false()
+	var af := AutoFinishData.get_default()
+	var keep := af.on
+	af.on = false
 	var e: Enemy = ENEMY_SCENE.instantiate()
 	add_child(auto_free(e))
 	e.set_physics_process(false)
 	e.global_position = Vector2(40, 0)
 	attack.tick(DT, [e])  # 자동 근접
+	af.on = keep
 	assert_int(swings.size()).is_equal(1)
 	assert_int(caster.combo.streak).is_equal(0)
 

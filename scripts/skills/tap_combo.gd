@@ -12,11 +12,14 @@ var streak: int = 0
 var step: int = 0
 var _since: float = INF
 var _buffer: float = 0.0
+## 4타 자동 (AutoFinishData): 자동 3타 뒤 마무리를 기다리는 남은 시간 (0 = 없음).
+var auto_left: float = 0.0
 
 
 func tick(delta: float, window: float) -> void:
 	_since += delta
 	_buffer = maxf(_buffer - delta, 0.0)
+	auto_left = maxf(auto_left - delta, 0.0)
 	if _since > window:
 		streak = 0
 		step = 0
@@ -52,6 +55,7 @@ func on_finish() -> void:
 	step = 0
 	_since = 0.0
 	_buffer = 0.0
+	auto_left = 0.0
 
 
 func buffer(seconds: float) -> void:
