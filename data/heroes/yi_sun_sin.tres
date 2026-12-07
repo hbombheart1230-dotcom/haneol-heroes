@@ -28,6 +28,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_counter.tres" id="vs_counter"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_lunge.tres" id="bm_lunge"]
 [ext_resource type="Resource" path="res://data/heroes/fan/yi_sun_sin_haeryong_fan.tres" id="fan_haeryong"]
+[ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin.tres" id="ink_dragon"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_blink.tres" id="bm_blink"]
 [ext_resource type="Resource" path="res://data/heroes/dash/yi_sun_sin.tres" id="dash_style"]
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_water.png" id="proj_art"]
@@ -121,6 +122,7 @@ cast_lead = 0.04
 hero_over_fx = true
 body_motion = ExtResource("bm_lunge")
 fan = ExtResource("fan_haeryong")
+dragon = ExtResource("ink_dragon")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")

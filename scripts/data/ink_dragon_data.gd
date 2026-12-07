@@ -1,0 +1,32 @@
+class_name InkDragonData
+extends Resource
+## 해룡참 먹 용 (사용자 12-08 "평타랑 비슷하고 비루하다" → 칼끝에서 먹으로 그린 바다 용이 솟아 앞으로 휘감고 지나간다).
+## HaeryongSkill.dragon에 붙인다 (비면 예전 부채 파도). 부채 판정·범위·피해 그대로 — 그림과 맞는 차례(용이 지나가는 각도 순)만.
+## 그림은 붓 그림 둘 (머리 sea_dragon_head, 몸 wave_band를 활처럼 휜 띠): 그리기 호출 2.
+
+@export_group("그림")
+@export var head_tex: Texture2D
+## 머리 그림 크기(px)·목(그림 왼쪽)에서 앞쪽 비율·그림 속 주둥이 각도(라디안, 오른쪽 0에서 아래로 +).
+@export var head_size: Vector2 = Vector2(120, 94)
+@export var head_neck: float = 0.3
+@export var head_angle: float = 0.25
+@export var body_tex: Texture2D
+## 몸 띠 폭(px)·길이(지나가는 길의 비율 0~1).
+@export var body_width: float = 70.0
+@export var body_len: float = 0.6
+@export var tint: Color = Color(0.8, 0.92, 0.96, 0.97)
+
+@export_group("길 (부채 안 활)")
+## 활 반지름 = 부채 닿는 끝 × radius_k. 솟는 구간(길 앞쪽 rise 비율)은 칼끝(rise_from × 반지름)에서 바깥으로.
+@export var radius_k: float = 0.62
+@export var rise: float = 0.18
+@export var rise_from: float = 0.3
+## 몸이 구불거리는 폭(px)·물결 수. 끝을 지나면 안쪽으로 말려 들어온다 (coil_k × 반지름까지).
+@export var wobble_px: float = 14.0
+@export var wobble_waves: float = 1.5
+@export var coil_k: float = 0.45
+
+@export_group("박자 (게임 시간)")
+## 머리가 부채 한쪽 끝에서 다른 끝까지 지나가는 시간 = 판정 차례 (부채 wave_time 대신). 그 뒤 꼬리가 빠지고 fade_time에 옅어진다.
+@export var sweep_time: float = 0.26
+@export var fade_time: float = 0.22

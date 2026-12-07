@@ -1,0 +1,107 @@
+class_name InkDragonFx
+extends Node2D
+## 해룡참 먹 용 그림 (InkDragonData): 부채 한쪽 끝 칼끝에서 솟아 부채 둘레를 활처럼 휘감고 지나가 안쪽으로 말려 사라진다.
+## 몸 = body_tex를 길 따라 휜 띠 (다각형 하나), 머리 = head_tex. 그리기 호출 2. 시간은 _process (멈춤·느린 시간 그대로).
+
+const SEGS := 18
+
+var data: InkDragonData
+var dir: Vector2 = Vector2.RIGHT
+var reach: float = 200.0
+var half: float = 1.3
+## 1이면 각도가 커지는 쪽으로 휘감는다, -1이면 반대 (오른쪽을 볼 때 1).
+var side: float = 1.0
+var _t: float = 0.0
+
+
+static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float) -> InkDragonFx:
+	if d == null or d.body_tex == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return null
+	var fx := InkDragonFx.new()
+	fx.data = d
+	fx.dir = p_dir.normalized()
+	fx.reach = p_reach
+	fx.half = deg_to_rad(deg) * 0.5
+	fx.side = sweep_side(fx.dir)
+	fx.z_index = 5  # 기술 그림 층 (FanWaveFx와 같음)
+	ctx.add_to_world(fx, center)
+	return fx
+
+
+static func sweep_side(d: Vector2) -> float:
+	return 1.0 if d.x >= 0.0 else -1.0
+
+
+## 적이 center에서 d쪽 부채의 rel 각도에 있을 때 머리가 지나가는 시각 (0 ~ sweep_time).
+static func pass_time(dd: InkDragonData, d: Vector2, half_rad: float, rel: float) -> float:
+	var p := (sweep_side(d) * rel + half_rad) / maxf(half_rad * 2.0, 0.001)
+	return dd.sweep_time * clampf(p, 0.0, 1.0)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _t >= life():
+		queue_free()
+		return
+	queue_redraw()
+
+
+func life() -> float:
+	return data.sweep_time * (1.0 + data.body_len) + data.fade_time
+
+
+## 머리가 간 길 비율 (0 = 부채 한쪽 끝, 1 = 다른 끝, 1 + body_len = 꼬리까지 빠짐).
+func head_p() -> float:
+	return _t / maxf(data.sweep_time, 0.001)
+
+
+## 길 위 점 p의 자리 (center 기준).
+func point(p: float) -> Vector2:
+	var r := reach * data.radius_k
+	var rad := r
+	if p < data.rise:
+		rad = lerpf(r * data.rise_from, r, smoothstep(0.0, 1.0, p / maxf(data.rise, 0.001)))
+	elif p > 1.0:
+		rad = lerpf(r, r * data.coil_k, smoothstep(0.0, 1.0, (p - 1.0) / maxf(data.body_len, 0.001)))
+	rad += data.wobble_px * sin(p * data.wobble_waves * TAU)
+	var a := dir.angle() + side * lerpf(-half, half, p)
+	return Vector2.from_angle(a) * rad
+
+
+func _alpha() -> float:
+	var fade_in := minf(_t / 0.04, 1.0)
+	var end := data.sweep_time * (1.0 + data.body_len)
+	var fade_out := clampf(1.0 - (_t - end) / maxf(data.fade_time, 0.001), 0.0, 1.0)
+	return data.tint.a * fade_in * fade_out
+
+
+func _draw() -> void:
+	var h := minf(head_p(), 1.0 + data.body_len)
+	var tail := maxf(h - data.body_len, 0.0)
+	var col := Color(data.tint, _alpha())
+	if h > tail + 0.001:
+		var top := PackedVector2Array()
+		var bot := PackedVector2Array()
+		var uv_top := PackedVector2Array()
+		var uv_bot := PackedVector2Array()
+		for i in SEGS + 1:
+			var q := lerpf(tail, h, float(i) / SEGS)
+			var at := point(q)
+			var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
+			var n := Vector2(-tan.y, tan.x) * side
+			var u := 1.0 - (h - q) / maxf(data.body_len, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
+			var w := data.body_width * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
+			top.append(at - n * w * 0.5)
+			bot.append(at + n * w * 0.5)
+			uv_top.append(Vector2(u, 0.0))
+			uv_bot.append(Vector2(u, 1.0))
+		bot.reverse()
+		uv_bot.reverse()
+		draw_polygon(top + bot, PackedColorArray([col]), uv_top + uv_bot, data.body_tex)
+	if data.head_tex:
+		var at := point(h)
+		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
+		draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
+		var s := data.head_size * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
+		draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

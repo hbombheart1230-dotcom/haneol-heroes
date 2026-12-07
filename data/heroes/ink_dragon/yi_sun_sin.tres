@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="InkDragonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ink_dragon_data.gd" id="1_dr"]
+[ext_resource type="Texture2D" path="res://assets/vfx/sea_dragon_head.png" id="2_head"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="3_body"]
+
+[resource]
+resource_name = "해룡참 먹 용"
+script = ExtResource("1_dr")
+head_tex = ExtResource("2_head")
+body_tex = ExtResource("3_body")
