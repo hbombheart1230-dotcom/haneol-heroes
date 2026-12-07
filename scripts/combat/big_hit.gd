@@ -30,6 +30,7 @@ static func damage(e: Enemy, d: EnemyAttackData, p: Player, data: BigHitData = D
 	var level := sp.difficulty_mode if sp else 0
 	var t := clampf(float(base - data.min_damage) / maxf(float(data.top_damage - data.min_damage), 1.0), 0.0, 1.0)
 	var frac := lerpf(_at(data.frac_low_by_level, level), _at(data.frac_high_by_level, level), t)
+	frac *= float(d.get_meta(&"band_damage", 1.0))  # 능력치 배율 공격력 (StatBands): 큰 한 방도 같이
 	return maxi(d.damage, roundi(p.health.max * frac))  # 데이터 피해보다 약해지지는 않는다
 
 

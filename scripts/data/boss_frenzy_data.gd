@@ -20,6 +20,8 @@ extends Resource
 ## 예고 × . 짧아져도 windup_min초 밑으로는 줄이지 않는다 (우두머리 예고는 이미 0.8초 바닥 — 읽히는 길이).
 @export var windup_mult: float = 1.0
 @export var windup_min: float = 0.8
+## 광폭 중 공격력 × (기본 1 = 그대로). 능력치 배율 표(EnemyStatBands 광폭 줄)가 사본에 넣는다 — 이 .tres 값은 1로 둔다.
+@export var damage_mult: float = 1.0
 @export_group("이어치기")
 ## 켜면 따라치기가 없는 근접 공격에 같은 공격을 한 번 더 이어 붙인다 (chain_gap초 뒤). 쏘기·부르기 공격은 그대로.
 @export var chain_once: bool = false

@@ -70,6 +70,15 @@ func test_big_boss_attack_by_difficulty() -> void:
 		assert_int(mid).is_between(row[1], row[2])
 
 
+## 능력치 배율 공격력 (StatBands meta band_damage)이 큰 한 방에도 먹는다.
+func test_band_damage_scales_big_hit() -> void:
+	var top := _attack(EnemyAttackData.Kind.SLAM, 32)
+	var e := _boss(0)
+	var plain := BigHit.damage(e, top, player)
+	top.set_meta(&"band_damage", 1.5)
+	assert_int(BigHit.damage(e, top, player)).is_equal(roundi(plain * 1.5))
+
+
 func test_small_attacks_shots_and_soldiers_stay() -> void:
 	var e := _boss(2)
 	assert_int(BigHit.damage(e, _attack(EnemyAttackData.Kind.PULL, 12), player)).is_equal(12)  # 작은 공격

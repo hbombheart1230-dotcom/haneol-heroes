@@ -100,6 +100,10 @@ static func _tuned(src: EnemyAttackData, d: BossFrenzyData, chain: bool, cd_mult
 	var a := src.duplicate() as EnemyAttackData
 	a.cooldown = _floor(src.cooldown, d.cooldown_mult if cd_mult < 0.0 else cd_mult, d.gap_min if gap < 0.0 else gap)
 	a.windup = _floor(src.windup, d.windup_mult, d.windup_min)
+	if d.damage_mult != 1.0:  # 능력치 배율 광폭 줄 (StatBands)
+		a.set_meta(&"damage_base", src.get_meta(&"damage_base", src.damage))
+		a.damage = roundi(src.damage * d.damage_mult)
+		a.set_meta(&"band_damage", float(src.get_meta(&"band_damage", 1.0)) * d.damage_mult)
 	if a.follow_up:
 		a.follow_up = _tuned(a.follow_up, d, false, cd_mult, gap)
 		a.recovery *= d.recovery_mult  # 조합 가운데 (끝 틈은 마지막 공격이 지킨다)
