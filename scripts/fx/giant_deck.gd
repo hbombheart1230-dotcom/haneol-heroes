@@ -18,8 +18,7 @@ static func attach(g: FixedGiant) -> GiantDeck:
 	var n := GiantDeck.new()
 	n.name = "GiantDeck"
 	n.giant = g
-	n.z_index = -1  # 우두머리 몸 그림 뒤
-	n.show_behind_parent = true
+	n.show_behind_parent = true  # 우두머리 몸 그림 뒤 (바닥 위 — 첫 자식으로 둠)
 	n.position = d.deck_offset
 	n._high = n._sprite(d.deck, d.deck_scale)
 	n._low = n._sprite(d.deck_low if d.deck_low else d.deck, d.deck_scale)
@@ -35,6 +34,7 @@ static func attach(g: FixedGiant) -> GiantDeck:
 		n._hook.top_level = true  # 줄 끝 자리는 전장 좌표로
 		n._hook.z_index = 1
 	g.boss.add_child(n)
+	g.boss.move_child(n, 0)  # 몸 그림(스프라이트)보다 먼저 그린다
 	return n
 
 
@@ -77,7 +77,8 @@ func _tick_hook() -> void:
 		_hook.visible = on
 	if not on:
 		return
-	var reach := a.data.length
-	var t := 0.15 if a.state == EnemyAttack.State.WINDUP else 1.0 - a.recover_ratio() * 0.5
-	_hook.global_position = a.aim_origin + a.aim_dir * reach * t
+	if a.state == EnemyAttack.State.WINDUP:  # 손에서 겨눈 쪽으로 흔듦
+		_hook.global_position = giant.boss.global_position + a.aim_dir * giant.boss.body_radius * giant.boss.size_mult
+	else:  # 줄 끝에 박혔다 끌려옴
+		_hook.global_position = a.aim_origin + a.aim_dir * a.data.length * (1.0 - a.recover_ratio() * 0.5)
 	_hook.rotation = a.aim_dir.angle() - PI * 0.25  # 그림은 왼쪽 위에서 오른쪽 아래로 (45도)
