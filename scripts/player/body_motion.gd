@@ -11,6 +11,17 @@ const META := &"body_motion_off"
 const META_LIFT := &"body_motion_lift"
 
 
+## 이 기술이 지금 몸 영웅의 제 기술인지 (집 소환으로 다른 영웅 기술을 빌려 쓰면 몸 동작·착지 늦춤 없음). 성장·연타 배율 복사본도 id로 본다.
+static func owns(p: Player, def: SkillDef) -> bool:
+	var k := p.hero.kit if p and p.hero else null
+	if k == null or def == null:
+		return false
+	for s in [k.tap, k.dash, k.charge, k.counter]:
+		if s and (s as SkillDef).id == def.id:
+			return true
+	return false
+
+
 static func view_of(p: Player) -> PlayerView:
 	return p.get_node_or_null("PlayerView") as PlayerView if p else null
 
@@ -20,7 +31,7 @@ static func view_of(p: Player) -> PlayerView:
 static func on_cast(view: PlayerView, def: SkillDef) -> void:
 	var m := def.body_motion if def else null
 	var p := view.player if view else null
-	if m == null or p == null or not p.is_inside_tree():
+	if m == null or p == null or not p.is_inside_tree() or not owns(p, def):
 		return
 	if m.kind == BodyMotionData.Kind.LEAP:
 		_leap(view, m, def.hero_over_fx)

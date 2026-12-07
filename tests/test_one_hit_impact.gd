@@ -150,14 +150,14 @@ func test_impact_grows_and_pitch_rises_by_step() -> void:
 	assert_int(HitImpactData.at_i(d.streak_count, 3, 0)).is_greater(HitImpactData.at_i(d.streak_count, 1, 0))
 
 
-## 해룡참 휘감기: 적마다 멈추지 않고 (SkillHitStop 미룸), 끝날 때 한 번.
+## 해룡참 부채 파도: 적마다 멈추지 않고 (SkillHitStop 미룸), 끝날 때 한 번 (휘감기와 같은 규칙, ctx.sweep_timed).
 func test_haeryong_sweep_defers_stop_to_the_end() -> void:
 	for i in 3:
 		var e: Enemy = ENEMY_SCENE.instantiate()
 		e.data = SOLDIER
 		add_child(auto_free(e))
 		e.set_physics_process(false)
-		e.global_position = Vector2.from_angle(TAU * i / 3.0) * 80.0
+		e.global_position = Vector2.from_angle(deg_to_rad(-30.0 + 30.0 * i)) * (80.0 + 50.0 * i)  # 부채 안, 파도가 차례로 닿는 거리
 		e.health.max = 1000
 		e.health.current = 1000
 		enemies.append(e)

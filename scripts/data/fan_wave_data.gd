@@ -10,6 +10,8 @@ extends Resource
 @export var reach_mult: float = 1.2
 ## 파도가 끝까지 가는 시간(초). 적은 파도가 닿는 순서(거리)대로 베인다 (SweepRun 시각).
 @export var wave_time: float = 0.14
+## 몸 앞 이 몫(닿는 끝 대비) 안의 적은 누르는 순간 (휘감기의 시작 방향처럼 — 칼이 바로 닿는 거리).
+@export var near_share: float = 0.25
 @export_group("그림 (붓 파도 마루)")
 ## 파도 마루 그림 (오른쪽 = 나아가는 쪽).
 @export var art: Texture2D

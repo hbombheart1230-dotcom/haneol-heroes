@@ -162,6 +162,7 @@ func test_one_finale_after_all_beats() -> void:
 func test_beats_one_is_the_old_single_hit() -> void:
 	var s: QuakeSkill = GW.kit.tap.duplicate()
 	s.beats = 1
+	s.body_motion = null  # 누르는 순간 (착지 늦춤은 test_tap_shapes)
 	var e := _enemy_at(Vector2(100, 0))
 	s.cast(ctx, 0.0)
 	assert_int(e.health.current).is_equal(9999 - s.damage)

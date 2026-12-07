@@ -197,6 +197,12 @@ func sweep(center: Vector2, targets: Array[Enemy], strike: Callable, turns: int 
 	return SweepRun.new(strike, center, targets, start, dir_sign, t, ticks, on_tick if ticks > 0 else Callable(), _sweep_done, turns)
 
 
+## 앞으로 펴지는 파도 (해룡참 부채): 적마다 정한 시각(delays)에 벤다. 멈춤은 휘감기와 같이 끝에 한 번 크게 (sweep_final_stop).
+func sweep_timed(center: Vector2, targets: Array[Enemy], strike: Callable, t: float, delays: PackedFloat32Array) -> SweepRun:
+	defer_stop = t > 0.0 and Feedback.feel_data().sweep_final_stop > 0.0
+	return SweepRun.new(strike, center, targets, 0.0, 1.0, t, 0, Callable(), _sweep_done, 1, delays)
+
+
 ## 휘감기가 끝남: 맞힌 적이 있으면 한 번 크게 멈춤 (기술 멈춤 상한 skill_stop_cap × sweep_final_stop 안에서).
 func _sweep_done(hits: int) -> void:
 	var was := defer_stop

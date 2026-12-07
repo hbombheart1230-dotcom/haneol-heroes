@@ -117,6 +117,7 @@ func test_dash_shoves_enemies_aside_once() -> void:
 
 func test_quake_hits_and_stuns_and_aftershock() -> void:
 	var s: QuakeSkill = GW.kit.tap.duplicate()
+	s.body_motion = null  # 누르는 순간 판정 (뛰어 내리찍기 착지는 test_tap_shapes)
 	var near := _enemy_at(Vector2(100, 0))
 	var far := _enemy_at(Vector2(400, 0))
 	var run := s.cast(ctx, 0.0)
@@ -202,7 +203,9 @@ func test_quake_and_conqueror_ignore_dead_enemies() -> void:
 	# Codex 27e25cb 회귀
 	var dead := _enemy_at(Vector2(60, 0))
 	dead.health.kill()
-	assert_int((GW.kit.tap as QuakeSkill).cast(ctx, 0.0).hits).is_equal(0)
+	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
+	q.body_motion = null  # 착지를 기다리지 않고 바로 센다 (빈 통과 방지)
+	assert_int(q.cast(ctx, 0.0).hits).is_equal(0)
 	assert_int((GW.kit.counter as ConquerorSkill).cast(ctx, 0.0).hits).is_equal(0)
 	assert_vector(dead.knockback).is_equal(Vector2.ZERO)
 	# Codex 7549930 회귀: 벽력돌파도 죽은 적을 세지 않는다

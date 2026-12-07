@@ -88,7 +88,7 @@ func test_yi_fan_wave_reaches_near_first() -> void:
 	var near := _enemy(Vector2(20, 0))
 	var far := _enemy(Vector2(s.fan_reach() * 0.95, 0))
 	var run := s.cast(ctx, 0.0)
-	assert_int(_lost(near)).is_equal(s.damage)  # 몸 앞은 누르는 순간
+	assert_int(_lost(near)).is_equal(s.damage)  # 몸 앞(near_share 안)은 누르는 순간
 	assert_int(_lost(far)).is_equal(0)
 	await _run(run, s.fan.wave_time + 0.05)
 	assert_int(_lost(far)).is_equal(s.damage)
@@ -142,6 +142,7 @@ func test_gw_leap_strikes_on_landing() -> void:
 
 ## 구역 넘기로 그만두면 착지 전 충격파는 나가지 않는다.
 func test_gw_leap_cancelled_before_landing_does_not_strike() -> void:
+	player.hero = GW
 	var q := GW.kit.tap as QuakeSkill
 	var e := _enemy(Vector2(q.radius * 0.5, 0))
 	var run := q.cast(ctx, 0.0)
@@ -167,3 +168,15 @@ func test_gw_landing_ring_is_hollow_and_spreads_out() -> void:
 	assert_bool(v.has_ink_shadow()).is_false()
 	assert_float(v.piece_push).is_less(0.0)
 	assert_float(v.piece_pop).is_less(0.0)
+
+
+## 집 소환으로 다른 영웅 몸이 빌려 쓰면 몸 동작·착지 늦춤 없이 누르는 순간 (HomeSummonCast는 시전 동작을 건드리지 않는다).
+func test_borrowed_by_another_hero_body_skips_motion() -> void:
+	player.hero = YI
+	var q := GW.kit.tap as QuakeSkill
+	var e := _enemy(Vector2(q.radius * 0.5, 0))
+	assert_bool(BodyMotion.owns(player, q)).is_false()
+	q.cast(ctx, 0.0)
+	assert_int(_lost(e)).is_greater(0)
+	BodyMotion.on_cast(view, q)
+	assert_float(view.position.y).is_equal(0.0)

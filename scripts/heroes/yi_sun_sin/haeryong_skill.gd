@@ -72,7 +72,8 @@ func _again(ctx: SkillContext, center: Vector2, delay: float) -> void:
 func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	var dir := fan_dir(ctx, center)
 	var reach := fan_reach()
-	BodyMotion.lunge(ctx.player, self, dir)
+	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
+		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
 	FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
 	if fan.burst_vfx:
@@ -94,10 +95,16 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		_fan_again(ctx, center, dir, beat_interval * b)
 	var delays := PackedFloat32Array()
 	for en in targets:
-		delays.append(fan.wave_time * clampf(en.global_position.distance_to(center) / maxf(reach, 1.0), 0.0, 1.0))
-	return SweepRun.new(func(en: Enemy) -> bool:
+		delays.append(wave_delay(en.global_position.distance_to(center)))
+	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
-		return ctx.hit(en, damage), center, targets, 0.0, 1.0, fan.wave_time, 0, Callable(), Callable(), 1, delays)
+		return ctx.hit(en, damage), fan.wave_time, delays)
+
+
+## 파도가 dist(px)에 닿는 시각: 몸 앞 near_share(닿는 끝 대비) 안은 누르는 순간, 그 너머는 끝까지 wave_time에 걸쳐.
+func wave_delay(dist: float) -> float:
+	var k := dist / maxf(fan_reach(), 1.0)
+	return fan.wave_time * clampf((k - fan.near_share) / maxf(1.0 - fan.near_share, 0.001), 0.0, 1.0)
 
 
 func fan_reach() -> float:

@@ -51,7 +51,7 @@ func test_whirlpool_lingers_and_keeps_hitting() -> void:
 	var s: HaeryongSkill = HERO.kit.tap.duplicate()
 	s.whirl_time = 1.0
 	s.whirl_interval = 0.2
-	var e := _enemy_at(Vector2(60, 0))
+	var e := _enemy_at(Vector2(40, 0))  # 부채 파도가 누르는 순간 닿는 몸 앞 (FanWaveData.near_share)
 	var hp0: int = e.health.current
 	s.cast(ctx, 0.0)
 	var zones := get_children().filter(func(c: Node) -> bool: return c is DamageZone)

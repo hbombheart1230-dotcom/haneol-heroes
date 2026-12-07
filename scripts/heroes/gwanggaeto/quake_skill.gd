@@ -27,7 +27,7 @@ extends SkillDef
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
-	if land_delay() > 0.0:
+	if land_delay() > 0.0 and BodyMotion.owns(ctx.player, self):  # 집 소환으로 빌려 쓰면 뛰지 않으니 누르는 순간
 		return LandRun.new(self, ctx)
 	return _strike_now(ctx)
 
@@ -123,11 +123,12 @@ class LandRun extends SkillRun:
 			left -= delta
 			if left > 0.0:
 				return false
-			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
 				finished = true
+				cancelled = true
 				return true
 			after = skill._strike_now(ctx)
-		after.tick(delta if not after.finished else 0.0)
+		after.tick(0.0)  # 착지 프레임은 시작만 (여진 시계가 한 프레임 앞서지 않게)
 		hits = after.hits
 		finished = after.finished
 		return finished
