@@ -93,6 +93,9 @@ func _run() -> void:
 	var mx := 0
 	var n := 0
 	var struck_ms := -1
+	var lay := 0
+	var view := player.get_node_or_null("PlayerView") as Node2D
+	var cam: Camera2D = Feedback.instance.camera if Feedback.instance else null
 	while Time.get_ticks_msec() - t0 < 3400:
 		await RenderingServer.frame_post_draw
 		if struck_ms < 0:
@@ -104,6 +107,11 @@ func _run() -> void:
 		if struck_ms < 0 and boss.attack.state != EnemyAttack.State.WINDUP:
 			struck_ms = Time.get_ticks_msec() - t0
 			boss.attack.hold_left = 9.0  # 한 번만
+			if cam:  # 카메라를 그 자리에 세워 영웅이 날아가는 것이 화면에서 보이게
+				cam.top_level = true
+				cam.global_position = spot + Vector2(0, 80)
+		if view and absf(view.rotation) > 1.0:
+			lay += 1
 		var img := root.get_texture().get_image()
 		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
@@ -114,8 +122,8 @@ func _run() -> void:
 	fl.store_string("\n".join(lines))
 	fl.close()
 	var moved := player.global_position.distance_to(spot)
-	print("[knock-gif] %s %s frames %d struck_ms %d hero_moved %d draws_avg %d draws_max %d" % [stage, skill_id, shots.size(), struck_ms,
-		roundi(moved), roundi(sum / maxi(n, 1)), mx])
+	print("[knock-gif] %s %s frames %d struck_ms %d hero_moved %d lay_frames %d draws_avg %d draws_max %d" % [stage, skill_id, shots.size(), struck_ms,
+		roundi(moved), lay, roundi(sum / maxi(n, 1)), mx])
 	quit()
 
 
