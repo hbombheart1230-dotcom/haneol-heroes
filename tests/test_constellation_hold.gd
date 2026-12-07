@@ -91,7 +91,7 @@ func test_pulses_hit_line_enemies_once_each() -> void:
 	var off: Enemy = (r[1] as Array)[1]
 	_run_out(run)
 	assert_object(run.hold).is_not_null()
-	assert_int(run.hold.pulses).is_between(floori(sk.hold_for(1.0) / sk.hold_pulse) - 1, floori(sk.hold_for(1.0) / sk.hold_pulse + 0.0001))
+	assert_int(run.hold.pulses).is_equal(run.hold.total)  # 프레임과 무관 (12-08)
 	var lost_with := on.health.max - on.health.current
 	var r2 := _rig(1.0, [Vector2(150, 0)] as Array[Vector2], false)
 	_run_out(r2[0])
@@ -155,3 +155,30 @@ func test_hold_ratio_not_scaled_twice() -> void:
 	var base := (load(HERO) as HeroData).kit.charge as ConstellationSkill
 	var s := TapCombo.scaled_def(base, 2.0) as ConstellationSkill
 	assert_float(s.hold_hit_ratio).is_equal_approx(base.hold_hit_ratio, 0.0001)
+
+
+## 펄스 수는 프레임에 묶이지 않는다 (12-08 고침: 60fps에서 0.9초가 2번, 240fps 3번이던 것). 남는 시간 ÷ hold_pulse 번.
+func test_pulse_count_is_frame_independent() -> void:
+	var sk := (ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData).kit.charge as ConstellationSkill
+	for hold: float in [0.55, 0.7, 0.9, 2.4]:
+		var want := floori(hold / sk.hold_pulse + 0.001)
+		for dt: float in [1.0 / 30.0, 1.0 / 60.0, 1.0 / 120.0, 1.0 / 240.0]:
+			var ctx := SkillContext.new()
+			ctx.enemy_source = func() -> Array: return []
+			var h := ConstellationHold.new(sk, ctx, PackedVector2Array([Vector2.ZERO, Vector2(300, 0)]), hold)
+			var guard := 0
+			while not h.done() and guard < 5000:
+				h.tick(dt)
+				guard += 1
+			assert_int(h.pulses).override_failure_message("hold %.2f dt %.4f" % [hold, dt]).is_equal(want)
+
+
+## 가득(0.9초) = 3번: 60fps 고정 틱에서도.
+func test_full_hold_pulses_three_times_at_60fps() -> void:
+	var sk := (ResourceLoader.load(HERO, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as HeroData).kit.charge as ConstellationSkill
+	var ctx := SkillContext.new()
+	ctx.enemy_source = func() -> Array: return []
+	var h := ConstellationHold.new(sk, ctx, PackedVector2Array([Vector2.ZERO, Vector2(300, 0)]), sk.hold_for(1.0))
+	while not h.done():
+		h.tick(DT)
+	assert_int(h.pulses).is_equal(3)
