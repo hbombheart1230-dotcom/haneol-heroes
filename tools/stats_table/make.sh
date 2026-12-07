@@ -11,7 +11,7 @@ COMMON="$(cd "$REPO" && cd "$(git rev-parse --git-common-dir)/.." && pwd)"
 OUT="$REPO/build/stats_table"
 GODOT="${GODOT:-$(ls "$LOCALAPPDATA"/Microsoft/WinGet/Packages/GodotEngine*/Godot_v*_console.exe 2>/dev/null | head -1)}"
 [ -x "$GODOT" ] || { echo "Godot를 못 찾음: GODOT=<console exe 경로> 로 알려 주세요" >&2; exit 1; }
-if [ $# -eq 0 ]; then set -- "v17=32317f62" "v18=e598161e" "v18.1=cc31f57a" "v18.1b=bacde6de" "b18-boltbase=41475cff" "c18.2-auto=e67932f1" "c18.2-herocc=b6939c16" "c18.2-brace=340e6aff" "c18.2-boltlong=81c6c65b" "c18.2-boltwide=4d5ab94f" "v18.2=80efeea5"; fi  # test/17 가지는 치워져 SHA로 고정. c18.2- = 18.2 후보 (calc.js CAND_BASE), b = 후보 바탕
+if [ $# -eq 0 ]; then set -- "v17=32317f62" "v18=e598161e" "v18.1=cc31f57a" "v18.1b=bacde6de" "b18-boltbase=41475cff" "c18.2-auto=e67932f1" "c18.2-herocc=b6939c16" "c18.2-brace=340e6aff" "c18.2-boltlong=81c6c65b" "c18.2-boltwide=4d5ab94f" "v18.2=ade4abdd7e15406c390e10a5928ce430f3b962e2"; fi  # test/17 가지는 치워져 SHA로 고정. c18.2- = 18.2 후보 (calc.js CAND_BASE), b = 후보 바탕
 git -C "$REPO" fetch -q origin || true
 mkdir -p "$OUT/parts"
 for pair in "$@"; do
