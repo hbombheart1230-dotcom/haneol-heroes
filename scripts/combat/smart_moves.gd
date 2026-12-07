@@ -63,7 +63,7 @@ static func shot_dirs(a: EnemyAttack) -> Array[Vector2]:
 ## 맞춰 덤비기를 걸 수 있는지: 쉬는 중이 아님, 사거리 안, 동시 예고 상한 아래 (읽힘 지킴이).
 static func can_sync(a: EnemyAttack, dist: float) -> bool:
 	return a.state == EnemyAttack.State.READY and a.cooldown_left() <= 0.0 and not a.is_shoot() \
-		and dist <= a.data.trigger_range and EnemyAttack.active_windups < EnemyAttack.max_concurrent
+		and dist <= a.data.trigger_range and EnemyAttack.active_windups < EnemyAttack.max_concurrent and EnemyLeap.can_start(a.data)
 
 
 ## 상대가 겨누기 시작한 지 window초 안인지.

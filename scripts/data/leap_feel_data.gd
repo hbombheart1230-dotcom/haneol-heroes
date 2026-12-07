@@ -1,0 +1,36 @@
+class_name LeapFeelData
+extends Resource
+## 뛰기·땅굴 공격(EnemyAttackData.leap, EnemyLeap) 공통 값 (data/combat/leap_feel.tres, 사용자 12-08 "땅굴파기와 점프 공격").
+## 공격마다 다른 값(따라가는 빠르기·멈춤·빈틈 recovery)은 그 공격 자료에, 모두 같은 값은 여기.
+
+const PATH := "res://data/combat/leap_feel.tres"
+static var _cached: LeapFeelData
+
+## 뛰기·땅굴 예고는 동시에 이 수까지 (위험한 예고 2개 이하 규칙). 0 = 제한 없음. 우두머리도 같이 센다.
+@export var max_at_once: int = 2
+@export_group("땅굴 예고")
+## 땅굴: 따라가는 동안은 예고 채움·테두리를 숨기고 (흙 둔덕 자취만), 내려치기 이 초 전부터 빨강 테두리가 뜬다.
+## leap_lock보다 짧으면 leap_lock으로 (멈춘 뒤에는 언제나 보임). 0 이하 = 처음부터 보임 (예전).
+@export var burrow_tell_show: float = 0.8
+## 끄면 우두머리 땅굴(초충도 개구리·사마귀)은 예전처럼 처음부터 예고가 보인다.
+@export var burrow_tell_late_boss: bool = false
+@export_group("땅굴 자취")
+## 지나온 자리에 흙 둔덕 획을 이 간격(px)마다 하나 남긴다.
+@export var trail_every_px: float = 22.0
+## 획 하나가 옅어져 사라지는 시간(초).
+@export var trail_life: float = 0.9
+## 획 길이·굵기(px, 몸 크기 1 기준).
+@export var trail_len: float = 26.0
+@export var trail_width: float = 9.0
+## 획 진하기 (처음 값, 시간이 갈수록 0으로).
+@export var trail_alpha: float = 0.75
+## 한 적이 남기는 획 수 상한 (그리기 비용).
+@export var trail_max: int = 14
+
+
+static func default() -> LeapFeelData:
+	if _cached == null:
+		_cached = load(PATH) as LeapFeelData
+		if _cached == null:
+			_cached = LeapFeelData.new()
+	return _cached

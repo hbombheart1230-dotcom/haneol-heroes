@@ -17,6 +17,12 @@ var radius: float = 60.0
 var _hidden: Array[CanvasItem] = []
 var _was_damageable := true
 var _t := 0.0
+var _counted := false
+## 땅굴 자취: [세계 자리, 방향, 나이] (LeapFeelData 자취 값).
+var _trail: Array = []
+
+## 지금 숨어 있는(뛰기·땅굴 예고 중인) 적 수 — 위험 예고 상한 LeapFeelData.max_at_once.
+static var live: int = 0
 
 
 ## 있으면 그림자가 영웅 대신 이 자리로 간다 (EnemyAttackData.land_behind — on_windup이 넣고, 몸이 나타나면 지움).
@@ -51,6 +57,25 @@ static func start(e: Enemy) -> void:
 		s._was_damageable = e.health.damageable
 		e.health.damageable = false  # 숨은 동안은 맞지 않는다
 	e.add_child(s)
+	live += 1
+	s._counted = true
+
+
+## 뛰기·땅굴 예고를 지금 시작해도 되나 (EnemyAttack 시작 조건): 동시에 LeapFeelData.max_at_once까지.
+static func can_start(d: EnemyAttackData) -> bool:
+	var cap := LeapFeelData.default().max_at_once
+	return d == null or not d.leap or cap <= 0 or live < cap
+
+
+## 땅굴이 따라가는 동안 예고 채움·테두리를 숨기나 (EnemyArt.telegraph_part): 흙 둔덕 자취만 보이다 내려치기 burrow_tell_show초 전부터 빨강.
+static func tell_hidden(e: Enemy) -> bool:
+	var s := of(e)
+	if s == null or s.style != EnemyAttackData.LeapStyle.BURROW or e.attack == null:
+		return false
+	var f := LeapFeelData.default()
+	if f.burrow_tell_show <= 0.0 or (e.data and e.data.is_boss and not f.burrow_tell_late_boss):
+		return false
+	return e.attack.windup_left() > maxf(f.burrow_tell_show, e.attack.data.leap_lock)
 
 
 ## 매 프레임 (Enemy, 공격 틱 앞): 예고 중이면 그림자(=몸 자리)가 영웅을 따라가고, 끝 leap_lock초는 멈춘다. 예고가 아니면 원래대로.
@@ -81,7 +106,18 @@ static func land(e: Enemy) -> void:
 		s._restore()
 
 
+func _uncount() -> void:
+	if _counted:
+		live = maxi(live - 1, 0)
+		_counted = false
+
+
+func _exit_tree() -> void:
+	_uncount()
+
+
 func _restore() -> void:
+	_uncount()
 	if is_instance_valid(enemy):
 		enemy.remove_meta(LEAP_GOAL)
 	for c in _hidden:
@@ -96,10 +132,41 @@ func _restore() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if style == EnemyAttackData.LeapStyle.BURROW:
+		_grow_trail(delta)
 	queue_redraw()
 
 
+## 지나온 자리에 흙 둔덕 획을 남기고 옅게 한다 (그림은 _draw_trail, 같은 붓 결 그림이라 묶음 하나).
+func _grow_trail(delta: float) -> void:
+	var f := LeapFeelData.default()
+	for t: Array in _trail:
+		t[2] += delta
+	while not _trail.is_empty() and (_trail[0][2] >= f.trail_life or _trail.size() > f.trail_max):
+		_trail.pop_front()
+	var at := global_position
+	var last: Vector2 = _trail[-1][0] if not _trail.is_empty() else Vector2.INF
+	if last == Vector2.INF or at.distance_to(last) >= f.trail_every_px:
+		var dir := (at - last).normalized() if last != Vector2.INF else Vector2.RIGHT
+		_trail.append([at, dir, 0.0])
+
+
+func _draw_trail() -> void:
+	var f := LeapFeelData.default()
+	var k := enemy.size_mult if is_instance_valid(enemy) else 1.0
+	for t: Array in _trail:
+		var fade := 1.0 - float(t[2]) / maxf(f.trail_life, 0.01)
+		var d: Vector2 = t[1]
+		var ln := f.trail_len * k
+		var w := f.trail_width * k * (0.6 + 0.4 * fade)
+		draw_set_transform(to_local(t[0]), d.angle(), Vector2(1.0, 0.55))  # 납작한 둔덕 (붓 결 그림, 기본 도형 금지 12-02)
+		draw_texture_rect(InkPaint.EDGE, Rect2(-ln * 0.5, -w * 0.5, ln, w), false, Color(color, f.trail_alpha * fade))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _draw() -> void:
+	if style == EnemyAttackData.LeapStyle.BURROW:
+		_draw_trail()
 	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
 	var r := radius * (0.9 + 0.12 * k)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
