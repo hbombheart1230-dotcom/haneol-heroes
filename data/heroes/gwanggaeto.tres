@@ -37,13 +37,14 @@
 [ext_resource type="Resource" path="res://data/campaigns/gwanggaeto.tres" id="campaign"]
 [ext_resource type="Resource" path="res://data/heroes/dash_look/gwanggaeto.tres" id="dash_look"]
 [ext_resource type="Resource" path="res://data/heroes/dash_dir/gwanggaeto.tres" id="dash_dir"]
-[ext_resource type="Resource" path="res://data/heroes/guard/gwanggaeto_brace_085.tres" id="swing_guard"]
+[ext_resource type="Resource" path="res://data/heroes/guard/gwanggaeto.tres" id="swing_guard"]
 [ext_resource type="Resource" path="res://data/heroes/dash_trail/gwanggaeto.tres" id="dash_trail"]
 
 [ext_resource type="Resource" path="res://data/ui/select_auras/gwanggaeto.tres" id="select_aura"]
 [ext_resource type="Script" path="res://scripts/data/hard_hit_data.gd" id="hh_script"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_hard_hit.tres" id="vs_hard_hit"]
 [ext_resource type="Resource" path="res://data/heroes/look/gwanggaeto.tres" id="look_growth"]
+[ext_resource type="Resource" path="res://data/heroes/bite/gwanggaeto_08.tres" id="blade_bite"]
 [sub_resource type="Resource" id="HardHit_gw"]
 script = ExtResource("hh_script")
 stop = 0.04
@@ -252,6 +253,7 @@ full_charge_time = 1.1
 
 [resource]
 script = ExtResource("1_hero")
+blade_bite = ExtResource("blade_bite")
 hard_hit = SubResource("HardHit_gw")
 voice = ExtResource("vo_voice")
 id = &"gwanggaeto"

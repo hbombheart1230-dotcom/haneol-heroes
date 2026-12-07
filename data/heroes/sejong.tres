@@ -49,6 +49,7 @@
 [ext_resource type="Resource" path="res://data/heroes/look/sejong.tres" id="look_growth"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
+throw_backstep = 18.0
 melee_interval = 0.7
 melee_range = 90.0
 melee_arc_degrees = 120.0

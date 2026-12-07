@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 광개토 '가 버티기' (사용자 12-08): 내닫기를 다 쓴(남은 0) 채 휘두르면 그동안 받는 피해 ↓·끌기/밀치기 거리 ↓(무시는 안 함)·먹빛 테두리.
-## 새 장치 없이 SwingGuardData(11-25 늘 켬 → 12-03 끔)에 only_dash_out 조건을 붙여 다시 씀. 시험판 비교 스위치, 기본 켬.
+## 새 장치 없이 SwingGuardData(11-25 늘 켬 → 12-03 끔)에 only_dash_out 조건을 붙여 다시 씀. 시험판 비교 스위치, 18.2 기본 끔 (짝 시뮬 전, 메인 12-07).
 ## 끔 = guard/gwanggaeto.tres (×1.0, 그림 안 끊김만) = 18.1 게임 그대로. 숫자는 데이터에서 읽는다 (기준 4절).
 
 const GW_PATH := "res://data/heroes/gwanggaeto.tres"
@@ -12,6 +12,7 @@ var _keep: SwingGuardData
 
 func before_test() -> void:
 	_keep = (load(GW_PATH) as HeroData).swing_guard
+	(load(GW_PATH) as HeroData).swing_guard = (_item()["values"] as Array)[1]  # 아래 시험은 켬(×0.85)을 본다
 
 
 func after_test() -> void:
@@ -54,8 +55,8 @@ func _travel(p: Player, seconds: float) -> Vector2:
 	return pos
 
 
-## 스위치: 끔(×1.0·조건 없음) / 켬 둘, 기본 = 켬 = 영웅 파일 값. 켬은 모두 '내닫기 다 썼을 때만'·밀림 줄임·테두리.
-func test_switch_default_on() -> void:
+## 스위치: 끔(×1.0·조건 없음) / 켬 둘, 기본 = 끔 = 영웅 파일 값. 켬은 모두 '내닫기 다 썼을 때만'·밀림 줄임·테두리.
+func test_switch_default_off() -> void:
 	var it := _item()
 	assert_bool(it.is_empty()).is_false()
 	var vals := it["values"] as Array
@@ -64,7 +65,8 @@ func test_switch_default_on() -> void:
 	assert_bool(off.only_dash_out).is_false()
 	assert_float(off.cc_taken_mult).is_equal(1.0)
 	assert_float(off.rim_color.a).is_equal(0.0)
-	assert_object((load(GW_PATH) as HeroData).swing_guard).is_same(vals[int(it["default"])])
+	assert_int(int(it["default"])).is_equal(0)
+	assert_object(_keep).is_same(vals[int(it["default"])])
 	for g: SwingGuardData in vals.slice(1):
 		assert_bool(g.only_dash_out).is_true()
 		assert_float(g.damage_taken_mult).is_less(1.0)
@@ -117,9 +119,11 @@ func test_shorter_push_while_braced() -> void:
 	e.attack.hit_damage = func(_d: EnemyAttackData, _p: Player) -> int: return 30
 	(pa[1] as AutoAttack).busy_for(0.6)
 	var c := HeroCcFeelData.get_default()
-	if c.big_push_px > 0.0:
-		EnemyActions.control(e, d, p)
-		assert_float(_travel(p, c.big_push_time + 0.1).x).is_equal_approx(c.big_push_px * k, 1.0)
+	var px := c.big_push_px
+	c.big_push_px = 120.0  # B1 켬으로 (18.2 기본 끔)
+	EnemyActions.control(e, d, p)
+	assert_float(_travel(p, c.big_push_time + 0.1).x).is_equal_approx(c.big_push_px * k, 1.0)
+	c.big_push_px = px
 
 
 ## 끔(스위치 첫 값) = 18.1 그대로: 내닫기 다 써도 피해·밀림 그대로, 테두리 없음.

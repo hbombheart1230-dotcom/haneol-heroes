@@ -4,4 +4,4 @@
 
 [resource]
 script = ExtResource("1_af")
-on = true
+on = false

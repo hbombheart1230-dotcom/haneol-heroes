@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 영웅 제어 B (사용자 12-08): B0 보이게(움찔·소리·묶임 먹 그물) + B1 큰 한 방 밀림. 시험판 비교 스위치, 기본 켬.
+## 영웅 제어 B (사용자 12-08): B0 보이게(움찔·소리·묶임 먹 그물) + B1 큰 한 방 밀림. 시험판 비교 스위치, 18.2 기본 끔 (짝 시뮬 전, 메인 12-07).
 ## 끄면 지금 게임과 같고 (제어 수·움직임 그대로), 켜면 값이 들어간다. 숫자는 데이터에서 읽는다 (기준 4절).
 
 const DT := 1.0 / 60.0
@@ -13,6 +13,8 @@ func before_test() -> void:
 	var c := HeroCcFeelData.get_default()
 	_keep_show = c.show
 	_keep_px = c.big_push_px
+	c.show = true  # 아래 시험은 켬(스위치 둘째 값)을 본다
+	c.big_push_px = 120.0
 
 
 func after_test() -> void:
@@ -65,16 +67,15 @@ func _travel(p: Player, seconds: float) -> Vector2:
 	return pos
 
 
-## 두 후보가 목록에 있고 기본 = 켬 = 자원 파일 값 (보이게 켬 · 밀림 둘째 값).
-func test_switches_default_on() -> void:
-	var c := HeroCcFeelData.get_default()
+## 두 후보가 목록에 있고 기본 = 끔 = 자원 파일 값 (18.2: 결과 전이라 끔).
+func test_switches_default_off() -> void:
 	for id in IDS:
 		var it := _item(id)
 		assert_bool(it.is_empty()).is_false()
-		assert_int(int(it["default"])).is_equal(1)
+		assert_int(int(it["default"])).is_equal(0)
 		assert_that((it["values"] as Array)[0]).is_equal(false if id == IDS[0] else 0.0)  # 첫 값 = 끔 = 지금 게임
-	assert_bool(c.show).is_true()
-	assert_float(c.big_push_px).is_equal((_item(IDS[1])["values"] as Array)[1])
+	assert_bool(_keep_show).is_false()
+	assert_float(_keep_px).is_equal(0.0)
 	assert_str(TestToggles.value_text(_item(IDS[0]), 0)).is_equal("끔")
 
 

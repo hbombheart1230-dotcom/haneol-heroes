@@ -30,7 +30,9 @@ func test_data() -> void:
 	assert_int(GW.max_hp).is_equal(110)  # 120 → 110 (2026-12-03 클팀장: 시험판 14, 버팀 끔 + 110)
 	# 0.7 → 0.85 → 1.0 (2026-12-03 시험판 14: 늘 켠 피해 버팀 끔 — miss50 시뮬 한산 33·만주 34·경복궁 26·초충도 33).
 	# 12-08 사용자 '가 버티기': 내닫기를 다 썼을 때만 다시 (only_dash_out). 끔 스위치 값(guard/gwanggaeto.tres)은 ×1.0 그대로.
-	assert_bool(GW.swing_guard.only_dash_out).is_true()
+	# 18.2: 스위치 기본 끔 (영웅 파일 = guard/gwanggaeto.tres), 켬 값은 brace_085.
+	assert_bool((load("res://data/heroes/guard/gwanggaeto_brace_085.tres") as SwingGuardData).only_dash_out).is_true()
+	assert_object(GW.swing_guard).is_same(load("res://data/heroes/guard/gwanggaeto.tres"))
 	assert_float((load("res://data/heroes/guard/gwanggaeto.tres") as SwingGuardData).damage_taken_mult).is_equal_approx(1.0, 0.001)
 	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
 		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).swing_guard).override_failure_message(id).is_null()

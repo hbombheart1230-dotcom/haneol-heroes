@@ -49,6 +49,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/shin_saimdang_critter_bite_ink.tres" id="vs_bite_ink"]
 [ext_resource type="Texture2D" path="res://assets/vfx/plum.png" id="t_plum_field"]
 [ext_resource type="Resource" path="res://data/heroes/look/shin_saimdang.tres" id="look_growth"]
+[ext_resource type="Resource" path="res://data/heroes/bite/shin_saimdang.tres" id="blade_bite"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
 swing_move_mult = 0.55
@@ -265,6 +266,7 @@ full_charge_time = 1.0
 
 [resource]
 script = ExtResource("1_hero")
+blade_bite = ExtResource("blade_bite")
 voice = ExtResource("vo_voice")
 id = &"shin_saimdang"
 impact_style = 4
