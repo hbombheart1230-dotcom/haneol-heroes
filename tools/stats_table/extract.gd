@@ -50,6 +50,7 @@ func _init() -> void:
 			"godot": Engine.get_version_info().get("string", "")},
 		"roots": roots,
 		"res": _res,
+		"staged": _staged(roots.get("heroes", [])),
 	}
 	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
 	var f := FileAccess.open(out_path, FileAccess.WRITE)
@@ -61,6 +62,41 @@ func _init() -> void:
 	f.close()
 	print("stats_table: %d resources → %s" % [_res.size(), out_path])
 	quit(0)
+
+
+## 기술 단계 0~4 사본 (메인 12-08 '기술 나란히'): 게임 코드 SkillGrowthData.scaled_def를 그대로 불러 단계별 판정 크기·4단계 '하나 더'를
+## 넣은 사본을 뽑는다 — 표가 단계 배율을 따로 흉내 내지 않게. {영웅 경로: {칸: [단계 0..4 사본]}}. 성장 자료가 없는 옛 판은 빈 사전.
+func _staged(hero_paths: Array) -> Dictionary:
+	var out := {}
+	var gs: Script = load("res://scripts/data/skill_growth_data.gd") if ResourceLoader.exists("res://scripts/data/skill_growth_data.gd") else null
+	if gs == null:
+		return out
+	var g: Resource = gs.call("get_default")
+	if g == null or not g.has_method("scaled_def"):
+		return out
+	# 4단계는 판마다 열려야(top_open) 쓰이고, 난이도 상한(mode)도 건다: 표는 단계 0~4를 다 보이게 열고 상한을 끈다 (어려움·지옥 끝 = 4단계).
+	if "top_open" in gs:
+		gs.set("top_open", true)
+	if "mode" in gs:
+		gs.set("mode", -1)
+	for hp in hero_paths:
+		var h: Resource = load(hp)
+		var kit: Resource = h.get("kit") if h != null and "kit" in h else null
+		if kit == null:
+			continue
+		var slots := {}
+		for slot in ["tap", "dash", "counter", "charge"]:
+			var d: Resource = kit.get(slot) if slot in kit else null
+			if d == null or not ("vfx_level" in d):
+				continue
+			var list: Array = []
+			for lv in g.get("stage_from"):
+				var c: Resource = d.duplicate()
+				c.set("vfx_level", lv)
+				list.append(_ser_res(g.call("scaled_def", c), 1))
+			slots[slot] = list
+		out[hp] = slots
+	return out
 
 
 func _args() -> Dictionary:
@@ -169,7 +205,7 @@ func _obj(r: Resource, cls: String, depth: int) -> Dictionary:
 		if not (usage & PROPERTY_USAGE_SCRIPT_VARIABLE) or not (usage & PROPERTY_USAGE_STORAGE):
 			continue
 		var n: String = prop.name
-		if _skip_re.search(n) != null and not n.ends_with("_radius") and not n.begins_with("trail_slow"):  # 판정 반경은 이름에 glyph·trail이 있어도 남김 (단계 크기 hit_props, 12-06)
+		if _skip_re.search(n) != null and not n.ends_with("_radius") and not n.begins_with("trail_slow") and n != "glyphs":  # 판정 반경은 이름에 glyph·trail이 있어도 남김 (단계 크기 hit_props, 12-06)
 			continue
 		var v: Variant = r.get(n)
 		if prop.hint == PROPERTY_HINT_ENUM and typeof(v) == TYPE_INT:

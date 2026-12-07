@@ -31,6 +31,7 @@ details{margin:4px 0}summary{cursor:pointer;color:var(--acc)}.chip{display:inlin
 <script src="evidence.js"></script>
 <script src="heropower.js"></script>
 <script src="enemymore.js"></script>
+<script src="stages.js"></script>
 <script>
 let S;
 let V,ver,tab="hero",heroOn=new Set();
@@ -55,7 +56,7 @@ const rowsDef=[["이름",x=>esc(nm(x.i.s))],["종류",x=>`<span class="k">${x.i.
 out+=`<h3>${label}</h3><div class="wrap"><table><thead><tr><th class="t"></th>`+infos.map(x=>`<th data-hero="${x.h.id}">${esc(x.h.display_name)}</th>`).join("")+"</tr></thead><tbody>";
 for(const [rl,fn] of rowsDef)out+=`<tr><td class="t"><b>${rl}</b></td>`+infos.map(x=>`<td class="t" data-hero="${x.h.id}">${x.i?fn(x):"—"}</td>`).join("")+"</tr>";
 out+="</tbody></table></div><details><summary>모든 수치 보기</summary>"+infos.map(x=>`<div data-hero="${x.h.id}"><b>${esc(x.h.display_name)} · ${esc(nm(x.i&&x.i.s))}</b> <span class="k">${x.i?Object.entries(x.i.s).filter(([k,v])=>typeof v=="number"||typeof v=="boolean").map(([k,v])=>`${k}=${v}`).join(", "):""}</span></div>`).join("")+"</details>"}
-out+=skillEndSection();
+out+=stageSideSection()+skillEndSection()+chargeSection();
 return out}
 // ── 적
 function appear(){const m={};for(const p of V.roots.stages){const st=V.res[p];for(const e of stageEnemies(st))(m[e]=m[e]||[]).push(st.title||st.id)}return m}

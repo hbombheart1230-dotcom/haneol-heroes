@@ -1,6 +1,6 @@
 // 비교 분석 5장: 기술 단계(0~4)와 패로 무엇이 얼마나 커지나. compare.html이 부른다 (calc.js, compare.html의 slotRow·heroes를 씀).
 const STAGES=[0,1,2,3,4];
-function dimOf(i){const a=i.area[0];if(!a)return i.s.max_scale?`물결 크기 ×${n(i.s.max_scale*i.gk,2)}`:"판정 크기 없음";const nmk={width:"폭",length:"길이",line_width:"선 폭",critter_size:"벌레 그림",splash_radius:"번짐",max_radius:"반경",radius:"반경"}[a[0]]||a[0];return `${nmk} ${n(a[1]*i.gk,0)}`}
+function dimOf(i){const a=i.area[0];if(!a)return i.s.max_scale?`물결 크기 ×${n(i.s.max_scale*i.gk,2)}`:"판정 크기 없음";const nmk={width:"폭",length:"길이",line_width:"선 폭",critter_size:"벌레 그림",splash_radius:"번짐",max_radius:"반경",bite_radius:"무는 반경",radius:"반경"}[a[0]]||a[0];return `${nmk} ${n(a[1]*i.gk,0)}`}
 function stageTable(slot,label){const G=growth(),cap=G.max_stage_by_mode||[3,4,4];
 const head=STAGES.map(k=>`<th>단계 ${k} <span class="k">×${G.size[k]}${k===cap[0]?" 보통 끝":""}${k===cap[1]?" 어려움·지옥 끝":""}</span></th>`).join("");
 const body=heroes().map(h=>{const st=STAGES.map(k=>slotRow(h,slot,undefined,k));if(!st[0])return "";const r=(a,b)=>a&&b&&a.crowd>0?b.crowd/a.crowd:null;

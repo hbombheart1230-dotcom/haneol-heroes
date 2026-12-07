@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path");
 const here = __dirname, dir = process.argv[2] || path.join(here, "..", "..", "build", "stats_table");
 const DATA = JSON.parse(fs.readFileSync(path.join(dir, "stats.json"), "utf8"));
-const src = ["calc.js", "growth.js", "heropower.js"].map(f => fs.readFileSync(path.join(here, f), "utf8")).join(";\n");
+const src = ["calc.js", "growth.js", "heropower.js", "stages.js"].map(f => fs.readFileSync(path.join(here, f), "utf8")).join(";\n");
 global.location = { search: "" };
 const fails = [], ok = [];
 const near = (a, b, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
@@ -28,7 +28,18 @@ for(const h of heroes()){const a=R(h.attack)||{},k=R(h.kit)||{},L=a.chain_len||3
   const after=R(R(withMods(h,[m],u.max_stacks||1).kit)[m.target]);const want=s0[m.scale_with]*(s0[m.property]+m.value*(u.max_stacks||1))/Math.max(s0[m.property],1);
   chk(h.id+" "+u.title+" scale_with",after[m.scale_with],want)}
  // 6) 데이터 원본을 바꾸지 않았나 (withMods는 사본만)
- const s1=R(k.counter);chk(h.id+" 반격 원본 그대로",JSON.stringify(R(R(h.kit).counter)).length,JSON.stringify(s1).length)}`);
+ const s1=R(k.counter);chk(h.id+" 반격 원본 그대로",JSON.stringify(R(R(h.kit).counter)).length,JSON.stringify(s1).length);
+ // 7) 기술 나란히 (단계 사본, extract staged = 게임 scaled_def): 판정 크기 = 원본 × 단계 크기, 2단계(×1) 칸 = 기존 표 값 (크기 두 번 곱하지 않음)
+ const G=growth();for(const [slot] of SLOTS){const d=stagedDefs(h,slot),s0=R(k[slot]);if(!d||!s0||!s0.growth)continue;
+  for(const st of STAGES){for(const p of (G.hit_props||[]))if(typeof s0[p]==="number"&&s0[p]>0&&d[st]&&typeof d[st][p]==="number")chk(h.id+" "+slot+" "+st+"단계 "+p,d[st][p],s0[p]*G.size[st])}
+  const c2=stageCell(h,slot,2),r2=slotRow(h,slot,undefined,2);if(c2&&r2){chk(h.id+" "+slot+" 2단계 한 번",c2.one,r2.i.one);chk(h.id+" "+slot+" 2단계 무리",c2.crowd,r2.crowd)}}
+ // 8) 기 모으기 칸: 가득(3칸) = 기술 최대값, 칸이 오를수록 피해 합이 줄지 않음
+ const dc=stagedDefs(h,"charge");if(dc)for(const st of STAGES){const s=dc[st],cs=csOf(s),v=[1,2,3].map(i=>chargeAt(h,st,i/3));if(!v[2])continue;
+  if(s._class==="LightningSkill")chk(h.id+" "+st+"단계 가득 벼락 수",+v[2].max.match(/[0-9]+/)[0],s.max_bolts+(cs.full_count_bonus||0));
+  if(s._class==="ConstellationSkill")chk(h.id+" "+st+"단계 가득 별 수",+v[2].max.match(/[0-9]+/)[0],s.max_stars);
+  if(s._class==="HaeilSkill")chk(h.id+" "+st+"단계 가득 피해 합",v[2].sum,Math.round(s.max_damage*(cs.full_bonus??1))*(1+(s.extra_waves||0)));
+  if(s._class==="CanvasSkill")chk(h.id+" "+st+"단계 가득 반경",+v[2].range.match(/[0-9.]+/)[0],Math.round(s.max_radius));
+  chk(h.id+" "+st+"단계 칸마다 늘어남",(v[0].sum<=v[1].sum&&v[1].sum<=v[2].sum)?1:0,1)}}`);
 console.log(`[check_sums] 판 ${global.__ver}: 맞음 ${ok.length}, 틀림 ${fails.length}`);
 fails.forEach(f => console.log("  틀림 " + f));
 process.exit(fails.length ? 1 : 0);

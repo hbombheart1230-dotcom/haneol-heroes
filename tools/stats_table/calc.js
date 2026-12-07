@@ -76,13 +76,14 @@ const txtOf=v=>{const t=Array.isArray(v)?v[0]:(typeof v=="number"?n(v):(v??""));
 const CAND_SKIP={"c18.2-yimotion":"순신 4타·광개토 4타 모양 교체 예정 (12-08 사용자: 순신 퍼지는 물결 부채+한 발 베기, 광개토 뛰어올라 내려찍는 고리 — 만드는 중)"};
 const candKeys=()=>((typeof S!=="undefined"&&S&&S.order)||[]).filter(k=>k.startsWith("c18.2-")&&!CAND_SKIP[k]);
 // 후보마다 비교할 바탕 판 (그 가지가 갈라진 곳). 없으면 지금 보는 판. 바탕이 다른 판이면 18→18.1b 같은 남의 바뀜이 후보 몫으로 보이지 않게.
+const CAND_DEF="v18.1b";// 후보 바탕 기본 = 18.1b (18.2가 나와 맨 끝 판이 바뀌어도 후보는 18.1b와 견줌)
 const CAND_BASE={"c18.2-boltlong":"b18-boltbase","c18.2-boltwide":"b18-boltbase","c18.2-brace":"c18.2-herocc"};
 const CAND_NOTE={"c18.2-boltlong":"18 바탕","c18.2-boltwide":"18 바탕","c18.2-brace":"영웅 제어 B 위"};
 // 후보 열: 후보 판마다 같은 줄(keyOf)을 같은 칸 식으로 그 후보와 바탕 판에서 다시 계산해, 후보가 바탕에서 바꾼 칸만 "후보 · 칸 바탕→후보". 없는 줄은 건너뜀.
 function candCol(cols,rowsOf,keyOf){const ks=candKeys(),cur=V,memo={},calcIn=k=>{if(memo[k])return memo[k];V=S.versions[k];const m={};try{for(const r of rowsOf())m[keyOf(r)]=cols.map(c=>{try{return txtOf(c[1](r))}catch(e){return "?"}})}catch(e){}V=cur;return memo[k]=m};
-const curKey=Object.keys(S.versions).find(k=>S.versions[k]===cur);for(const k of ks){calcIn(k);calcIn(CAND_BASE[k]&&S.versions[CAND_BASE[k]]?CAND_BASE[k]:curKey)}V=cur;
+const curKey=Object.keys(S.versions).find(k=>S.versions[k]===cur);for(const k of ks){calcIn(k);calcIn(CAND_BASE[k]&&S.versions[CAND_BASE[k]]?CAND_BASE[k]:(S.versions[CAND_DEF]?CAND_DEF:curKey))}V=cur;
 return [`18.2 후보 (바뀐 칸)<div class="k">${ks.map(k=>k.slice(6)+(CAND_NOTE[k]?` (${CAND_NOTE[k]})`:"")).join(" · ")||"후보 판 없음"}</div>`,r=>{const out=[];
-for(const k of ks){const bk=CAND_BASE[k]&&S.versions[CAND_BASE[k]]?CAND_BASE[k]:curKey,m=memo[k][keyOf(r)],b=memo[bk][keyOf(r)];if(!m||!b)continue;
+for(const k of ks){const bk=CAND_BASE[k]&&S.versions[CAND_BASE[k]]?CAND_BASE[k]:(S.versions[CAND_DEF]?CAND_DEF:curKey),m=memo[k][keyOf(r)],b=memo[bk][keyOf(r)];if(!m||!b)continue;
 cols.forEach((c,i)=>{if(i===cols.length-1&&/18.2 후보/.test(c[0]))return;if(m[i]!==b[i])out.push(`<b>${esc(k.slice(6))}</b> ${txtOf(c[0])}: ${esc(b[i]||"빈칸")} → ${esc(m[i]||"빈칸")}`)})}
 return out.length?out.join("<br>"):`<span class="k">같음</span>`},{t:1}]}
 // 영웅 사이 크게 벌어진 칸: 칸 opt.spread면 숫자의 최대÷최소 ≥ SPREAD일 때 최대·최소 칸에 색 (table). 축대로 일부러 다른 칸은 spread 없이 opt.axis로 칸 이름에 '축' 표시.
