@@ -26,6 +26,12 @@ func cancel() -> bool:
 	return false
 
 
+## 아직 아무 일도 일어나지 않았는지 (맞힘 수가 아니라: 빈 곳에 놓은 별·끌어온 천둥도 나간 것이다). 참이면 그만둘 때 쿨타임을 돌려준다.
+## 기본은 거짓 — 나가기 전 기다리는 기술만 덮어쓴다 (광개토 땅울림 착지 전, 18.2 보고).
+func unfired() -> bool:
+	return false
+
+
 ## 반환: 끝났으면 true.
 func tick(_delta: float) -> bool:
 	return finished
