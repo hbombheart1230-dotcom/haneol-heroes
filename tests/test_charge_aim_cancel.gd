@@ -184,7 +184,7 @@ func test_new_press_during_the_wait_drops_the_old_release() -> void:
 		r.cancel_touch(AT)
 		r.frame(null)
 		r.touch(AT, true)  # 같은 index로 새 누름
-		for i in 30:
+		for i in 60:  # 모으기 시작 + 첫 마디 (12-08)
 			r.frame(null)
 		assert_array(r.casts).override_failure_message("%s: old wait fired" % id).is_empty()
 		assert_bool(r.caster.is_gesture_charging()).override_failure_message("%s: new press should charge" % id).is_true()

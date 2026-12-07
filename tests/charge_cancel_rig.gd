@@ -94,7 +94,9 @@ func frame(p: Variant) -> void:
 ## 제자리 0.5초 → 모으기 (임계 0.3). 모으는 중이면 참.
 func hold_to_charge() -> bool:
 	touch(AT, true)
-	for i in 30:
+	# 모으기 시작(0.45초) + 첫 마디까지 (12-08부터 첫 마디 전에 떼면 안 나감)
+	var need := caster.input.threshold() + SkillGesture.min_charge_time(caster) + 0.05
+	for i in ceili(need / DT):
 		t += DT
 		tick()
 	return caster.is_gesture_charging()
