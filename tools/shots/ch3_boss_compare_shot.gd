@@ -1,7 +1,8 @@
 extends SceneTree
 ## 3장 우두머리 나란히 (12-08 "왜구 보스가 좀 누추하던데, 3장인데"): 각 무대 마지막 구역 바닥에 우두머리를 같은 자리에
 ## 세워 찍고, 신라 왜 장수는 크레딧 0 안(가)의 데이터 값 덮어쓰기 몇 가지를 더 찍는다.
-## godot --path . --resolution 720x1280 -s res://tools/shots/ch3_boss_compare_shot.gd -- <출력 폴더>
+## godot --path . --resolution 720x1280 -s res://tools/shots/ch3_boss_compare_shot.gd -- <출력 폴더> [우두머리 id 하나만]
+## (한 번에 여러 무대를 띄우면 앞 main이 남아 카메라가 엇갈려, 무대 하나씩 돌리는 것을 권함)
 
 const SHIMAZU_GOLD := Color(1, 0.76, 0.28, 1)
 ## [무대, 영웅, 우두머리, 이름 -> EnemyData 덮어쓰기]
@@ -26,7 +27,10 @@ func _initialize() -> void:
 func _run() -> void:
 	var out := OS.get_cmdline_user_args()[0]
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
+	var only := OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""
 	for row: Array in BOSSES:
+		if only != "" and row[2] != only:
+			continue
 		var stage := StringName(row[0])
 		ShotStage.skip_menus(stage, StringName(row[1]))
 		var main: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -41,6 +45,7 @@ func _run() -> void:
 		hop.plan.current = hop.plan.zones.size() - 1
 		hop._apply(hop.plan.zone(), true)
 		player.global_position = hop.plan.zone().entry + Vector2(0, -500)
+		(player.get_node("Camera2D") as Camera2D).make_current()
 		(player.get_node("Camera2D") as Camera2D).reset_smoothing()
 		await create_timer(4.0).timeout
 		var looks: Dictionary = row[3]
@@ -49,7 +54,7 @@ func _run() -> void:
 			for p: String in looks[key]:
 				data.set(p, looks[key][p])
 			var boss := spawner.spawn_at(data, player.global_position + Vector2(0, -230))
-			await create_timer(1.0).timeout
+			await create_timer(4.0).timeout  # 혼 불 등장(흐릿)이 끝난 뒤
 			boss.process_mode = Node.PROCESS_MODE_DISABLED
 			await process_frame
 			await RenderingServer.frame_post_draw
