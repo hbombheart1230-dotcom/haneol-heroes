@@ -4,7 +4,7 @@ extends SceneTree
 ## 1초 안 피해와 끝까지 피해(실제 체력 대비 %)를 잰다. 적은 움직이지 않고 체력은 넉넉히 (피해만 센다).
 ## 줄: [ctier] <영웅> lv=<강화> c=<모음> st=<마디> grid n=.. hit=.. kill=.. dmg=.. maxhit=.. per=.. reach=.. | boss1s=..% bossall=..% bhit=..
 ## godot --headless --fixed-fps 60 --path . -s res://tools/probe/charge_tiers.gd
-## HH_CT_HEROES=gwanggaeto_sejong (기본 넷), HH_CT_LEVELS=0_6_9 (기본), HH_CT_C=0.34_0.67_1.0 (기본, 순신은 0.2_0.6_1.0).
+## HH_CT_HEROES=gwanggaeto_sejong (기본 넷), HH_CT_LEVELS=0_6_9 (기본), HH_CT_C=0.34_0.67_1.0 (기본, 넷 다 같은 칸 시점).
 
 const STAGE := {"yi_sun_sin": &"hansan_1592", "gwanggaeto": &"manchuria_395", "sejong": &"gyeongbokgung_1433",
 	"shin_saimdang": &"chochungdo"}
@@ -31,11 +31,14 @@ func _list(env: String, def: String) -> PackedStringArray:
 
 func _run() -> void:
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings.cfg"
-	var heroes := OS.get_environment("HH_CT_HEROES").split("_") if OS.get_environment("HH_CT_HEROES") != "" else \
-		PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
+	var env := OS.get_environment("HH_CT_HEROES")
+	var heroes := PackedStringArray()
+	for h in ["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"]:  # 이름에 _가 있어 나누지 않고 포함으로
+		if env == "" or env.contains(h):
+			heroes.append(h)
 	for hero in heroes:
 		await _open(hero)
-		var cs := _list("HH_CT_C", "0.2_0.6_1.0" if hero == "yi_sun_sin" else "0.34_0.67_1.0")
+		var cs := _list("HH_CT_C", "0.34_0.67_1.0")
 		for lv_s in _list("HH_CT_LEVELS", "0_6_9"):
 			for c_s in cs:
 				var lv := int(lv_s)
