@@ -160,3 +160,35 @@ func test_shadow_has_a_mirror_copy_and_same_hp() -> void:
 func test_mirror_echo_hits_only_near_the_old_spot() -> void:
 	assert_bool(ShadowMirror.hits(Vector2.ZERO, Vector2(60, 0), 70.0)).is_true()
 	assert_bool(ShadowMirror.hits(Vector2.ZERO, Vector2(180, 0), 70.0)).is_false()
+
+
+func test_volley_next_group_moves_up_when_front_is_blocked() -> void:
+	var d := FormationData.new()
+	d.count = 6
+	d.fire_groups = 3
+	d.group_gap = 0.5
+	var es: Array = []
+	for i in 6:
+		var e: Enemy = auto_free(Enemy.new())
+		e.formation_slot = i
+		es.append(e)
+	var v := FormationVolley.new()
+	v.split(d, es)
+	assert_int(v.next_group().size()).is_equal(2)  # 둘째 무리가 바로
+	assert_int(v.due(0.49).size()).is_equal(0)
+	assert_int(v.due(0.02).size()).is_equal(2)  # 셋째 무리는 그만큼 당겨 0.5초 뒤
+
+
+func test_volley_key_differs_per_fire_group() -> void:
+	var d := FormationData.new()
+	d.count = 4
+	d.fire_groups = 2
+	var f := FormationBrain.new(d, null, Vector2.ZERO, Vector2.DOWN)
+	var a: Enemy = auto_free(Enemy.new())
+	var b: Enemy = auto_free(Enemy.new())
+	var c: Enemy = auto_free(Enemy.new())
+	for x in [[a, 0], [b, 1], [c, 3]]:
+		(x[0] as Enemy).formation = f
+		(x[0] as Enemy).formation_slot = x[1]
+	assert_str(VolleyBeat.key_for(a)).is_equal(VolleyBeat.key_for(b))  # 같은 무리
+	assert_str(VolleyBeat.key_for(a)).is_not_equal(VolleyBeat.key_for(c))  # 다른 줄은 따로 상한
