@@ -35,6 +35,9 @@ var _strikers: Array = []
 var b_threats := 0
 var b_boss_threats := 0
 var b_hits := 0
+## 맞을 때 내닫기 칸이 0이었던 수 (빠지고 치기형 짝, 메인 12-08).
+var hits_nodash := 0
+var hits_n := 0
 var b_taken := 0
 var b_start_hp := -1.0
 var b_min_hp := 2.0
@@ -113,6 +116,9 @@ func _on_hurt(amount: int) -> void:
 		if d < best:
 			best = d
 			who = "%s:%s" % [en.data.id, EnemyAttackData.Kind.find_key(en.attack.data.kind) if en.attack and en.attack.data else "-"]
+	hits_n += 1
+	if _p.dash and not _p.dash.can_consume():
+		hits_nodash += 1
 	hits.append([snappedf(now, 0.1), wave, amount, String(_p.hit_log.last) if _p.hit_log else "?", _p.health.current, who])
 	if hits.size() > 400:
 		hits.pop_front()
@@ -169,3 +175,8 @@ func write(r: Dictionary) -> void:
 	r["taken"] = taken
 	r["bog"] = snappedf(bog, 0.1)
 	r["walls"] = walls
+
+
+## 내닫기 줄: 맞은 수 · 그중 내닫기 칸 0일 때 (빠지고 치기형 짝).
+func dash_line(kind: String, stage: String, miss: float, s: int) -> String:
+	return "[vs-dash] %s %s miss %d%% seed %d: hits %d nodash %d" % [kind, stage, roundi(miss * 100.0), s, hits_n, hits_nodash]
