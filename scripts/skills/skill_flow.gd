@@ -106,6 +106,7 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	if c.kit:
 		c.combo.tick(delta, c.kit.combo_window)
 		TapChain.flush(c)
+		TapChain.auto_finish(c)  # 4타 자동 (AutoFinishData)
 	# 선입력: 버튼을 누른 채(탭 판정 전) 대시가 시작되거나 반격 시간이 열리면 그 기술로 (반격 우선, Codex e593772 지적).
 	if c.input.is_from(SkillInput.Source.BUTTON) and c.input.state == SkillInput.State.PRESSED \
 			and player and (player.is_dashing() or c.is_counter_open()):

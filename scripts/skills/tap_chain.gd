@@ -106,5 +106,41 @@ static func _manual_land(c: SkillCaster, landed: bool) -> void:
 
 
 static func _auto_swing(c: SkillCaster, atk: AutoAttack) -> void:
-	if c.kit and c.kit.combo_auto_counts and not atk.last_manual:
+	var af := AutoFinishData.get_default()
+	if c.kit and (c.kit.combo_auto_counts or af.on) and not atk.last_manual:
 		c.combo.on_auto_hit(c.kit.combo_hits)
+		if af.on and c.combo.streak >= c.kit.combo_hits:
+			c.combo.auto_left = af.wait  # 자동 3타: 닿고 나면 마무리 (auto_finish)
+
+
+## 4타 자동 (AutoFinishData, 매 프레임 SkillFlow): 자동 3타가 닿았고 마무리가 준비됐고 적이 닿는 거리에 있으면
+## 손 탭 넷째와 같은 마무리 (tap). 준비가 안 됐으면(쿨타임) 이번 것은 버린다 — 탭이 평타로 새지 않게. 반환: 냈으면 true.
+static func auto_finish(c: SkillCaster) -> bool:
+	if c.combo.auto_left <= 0.0 or c.kit == null or c.player == null or c.player.is_dead() or c.player.is_dashing():
+		return false
+	if not AutoFinishData.get_default().on or c.combo.streak < c.kit.combo_hits or not finisher_ok(c):
+		c.combo.auto_left = 0.0
+		return false
+	var atk := c.auto_attack()
+	if atk and (atk._release_left >= 0.0 or not ComboSteps.finisher_ready(atk, c.kit.finisher_after_strike)):
+		return false  # 3타가 아직 닿지(던지는 영웅은 손을 떠나지) 않음: 기다림
+	if not foe_in_reach(c):
+		return false  # 허공에 터지지 않게 (기다리다 auto_left가 다하면 없음)
+	c.combo.auto_left = 0.0
+	return tap(c) == SkillCaster.Slot.TAP
+
+
+## 마무리가 닿을 거리에 산 적이 있는지 (AutoFinishData 거리).
+static func foe_in_reach(c: SkillCaster) -> bool:
+	var atk := c.auto_attack()
+	if atk == null or not c.enemy_source.is_valid():
+		return false
+	var af := AutoFinishData.get_default()
+	var d := atk.stats()
+	var reach := d.ranged_range * af.ranged_reach_mult if c.kit.ranged_taps else d.melee_range * af.melee_reach_mult
+	var at := c.player.global_position
+	for e in c.enemy_source.call():
+		var en := e as Enemy
+		if en and is_instance_valid(en) and en.health and not en.health.is_dead() 				and en.global_position.distance_to(at) <= reach + en.body_radius * en.size_mult:
+			return true
+	return false
