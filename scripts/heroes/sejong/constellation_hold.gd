@@ -13,6 +13,9 @@ var left: float = 0.0
 var _until_pulse: float = 0.0
 var _done := false
 var pulses := 0
+## 이번 별자리의 펄스 수 = floor(hold / hold_pulse) (프레임과 무관, 12-08 고침: 60fps에서 0.9초가 2번이던 것).
+var total := 0
+var _t := 0.0
 
 
 func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, hold: float) -> void:
@@ -21,6 +24,7 @@ func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector
 	pts = p_pts
 	left = maxf(hold, 0.0)
 	_until_pulse = skill.hold_pulse
+	total = floori(left / maxf(skill.hold_pulse, 0.05) + 0.001)
 	_done = left <= 0.0 or pts.size() < 2
 	if not _done:
 		_draw_lines(skill.hold_pulse + 0.1, 1.0)
@@ -39,11 +43,14 @@ func tick(delta: float) -> int:
 	if _done:
 		return 0
 	left -= delta
-	_until_pulse -= delta
+	_t += delta
 	var hits := 0
-	while _until_pulse <= 0.0 and left - _until_pulse >= -0.008:  # 펄스가 올 때가 끝 전이면 (틱 반쯤 여유: 0.9초 = 3번이 뜨개 수에 안 흔들림)
+	var step := maxf(skill.hold_pulse, 0.05)
+	# 지난 시간으로 와야 할 펄스 수 (누적 오차 없이), 끝나는 틱엔 남은 몫까지 — 늘 total번 (프레임 수와 무관)
+	var due := total if left <= 0.0 else mini(floori(_t / step + 0.001), total)
+	while pulses < due:
 		hits += _pulse()
-		_until_pulse += maxf(skill.hold_pulse, 0.05)
+	_until_pulse = step * (pulses + 1) - _t
 	if left <= 0.0:
 		_done = true
 		_draw_lines(skill.hold_fade, 0.7)  # 여운: 옅어지며 사라짐
