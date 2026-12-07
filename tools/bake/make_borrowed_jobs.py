@@ -18,12 +18,12 @@ from make_myeong_jobs import ELITE, HEAVY, M, clip, hit, idle, run  # noqa: E402
 
 def drummer(model):
     """북잡이 자리 (부르기·버프 중간): 내려치기 공격 + 자기 Dead로 쓰러짐."""
-    return [idle(), run(), clip("attack", "Heavy_Hammer_Swing", HEAVY, 6, 10.0), hit()] + C.own(model)[:1]
+    return [idle(), run(12.7), clip("attack", "Heavy_Hammer_Swing", HEAVY, 6, 10.0), hit()] + C.own(model)[:1]
 
 
 def rider(model):
     """창 장 자리 (waegun_elite 칸: 돌진 run·찌르기 attack·외침 shout + 쓰러짐·죽음)."""
-    return [idle(ELITE[0]), run(), dict(MJ.THRUST), hit(ELITE[0]), clip("shout", "Idle", ELITE[0], 6, 8.0)] + C.own(model)
+    return [idle(ELITE[0]), run(5.5), dict(MJ.THRUST), hit(ELITE[0]), clip("shout", "Idle", ELITE[0], 6, 8.0)] + C.own(model)
 
 
 def beast(model, attack):
@@ -36,7 +36,9 @@ SLAM = clip("attack", "Heavy_Hammer_Swing", HEAVY, 6, 10.0)
 
 def jobs():
     t = {n: ("waegun_drum_soldier", drummer(n)) for n in ("fg_driver", "silla_shaman", "tsushima_sand", "yodong_horn")}
-    t["tsushima_crossbow"] = ("tsushima_archer", [idle(), run(), C.shot(), hit()] + C.own("tsushima_crossbow")[:1]
+    # 쏘는 칸 = 시위를 놓는 1.0초 (빌리던 tsushima_archer와 같게; 없으면 6칸의 60%인 3칸 — 당기는 중에 화살이 나감, 12-08 검토)
+    shot = dict(C.shot(), strike=1.0, times=[0.0, 0.27, 0.45, 0.64, 0.82, 1.0])
+    t["tsushima_crossbow"] = ("tsushima_archer", [idle(), run(), shot, hit()] + C.own("tsushima_crossbow")[:1]
                               + [C.fly("tsushima_crossbow")] + C.own("tsushima_crossbow")[1:])
     t["fg_rider"] = ("waegun_elite", rider("fg_rider"))
     t["yodong_rider"] = ("waegun_elite", rider("yodong_rider"))

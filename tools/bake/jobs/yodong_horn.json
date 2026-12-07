@@ -28,7 +28,7 @@
       "src": "Walk_Fight_Forward",
       "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
       "frames": 8,
-      "fps": 8.0,
+      "fps": 12.7,
       "loop": true,
       "aim": true
     },
