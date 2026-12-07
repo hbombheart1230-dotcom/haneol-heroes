@@ -20,7 +20,8 @@
    },
    "counter": {
     "trash": 30.2,
-    "boss": 25.6
+    "boss": 25.6,
+    "casts": 26.0
    },
    "dash": {
     "trash": 4.4,
@@ -38,7 +39,8 @@
    },
    "counter": {
     "trash": 27.0,
-    "boss": 11.1
+    "boss": 11.1,
+    "casts": 47.4
    },
    "dash": {
     "trash": 9.4,
@@ -52,7 +54,8 @@
    },
    "counter": {
     "trash": 11.6,
-    "boss": 26.3
+    "boss": 26.3,
+    "casts": 22.2
    },
    "dash": {
     "trash": 5.1,
@@ -74,7 +77,8 @@
    },
    "counter": {
     "trash": 18.0,
-    "boss": 20.0
+    "boss": 20.0,
+    "casts": 30.8
    },
    "dash": {
     "trash": 4.2,
@@ -188,6 +192,6 @@
    ]
   ]
  },
- "notes": "사람 봇 = game_autopilot.gd HH_HUMAN=1 (실제 게임 입력·탭, 스크립트 시뮬 StageSim 아님), miss 0.2, 자기 1장 전장 보통, 세로, 12씨앗 판 합. 3번 반격은 봇이 골라 쓰는 게 아니라 근접 회피 뒤 반격 창(counter_window 1초) 안의 탭이 반격으로 바뀌어 나감 (SkillCaster._instant_slot) — 사람과 같은 길. 몫 = SkillContext.hit을 거친 피해를 ctx.skill.id로 셈 ÷ 그 등급 적 전체 피해 (나머지 = 평타·기술 탄 등 기타). 반격 발동은 [counter-cast] 탐침으로 따로 확인 (한산 순신 한 판 61번). 패는 봇이 첫 장.",
+ "notes": "사람 봇 = game_autopilot.gd HH_HUMAN=1 (실제 게임 입력·탭, 스크립트 시뮬 StageSim 아님), miss 0.2, 자기 1장 전장 보통, 세로, 12씨앗 판 합. 3번 반격은 봇이 골라 쓰는 게 아니라 근접 회피 뒤 반격 창(counter_window 1초) 안의 탭이 반격으로 바뀌어 나감 (SkillCaster._instant_slot) — 사람과 같은 길. 몫 = SkillContext.hit을 거친 피해를 ctx.skill.id로 셈 ÷ 그 등급 적 전체 피해 (나머지 = 평타·기술 탄 등 기타). 반격 발동은 [counter-cast] 탐침으로 따로 확인 (한산 순신 한 판 61번). 패는 봇이 첫 장. 반격 한 판 쓴 수(casts)는 counter-18.1 첫 장 판(사람 봇 miss 20%, 1장 보통, 12판 평균)에서.",
  "source": "feel-18.1 런의 [share] 줄 (탐침 92a71e2d 판)"
 }
