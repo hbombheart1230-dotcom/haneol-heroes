@@ -25,6 +25,8 @@ extends Resource
 
 ## 큰 박자 (BossBigBeat): every초마다 큰 기술 하나 + 주변 예고 멈춤 + 쓰러짐 창. 비면 없음. 모든 난이도.
 @export var big_beat: BigBeatData
+## 고정 거대형 (FixedGiant): 조류·물때·뱃전 낮아짐. 비면 없음.
+@export var fixed_giant: FixedGiantData
 
 @export_group("등장")
 ## 등장 뒤 이 시간(초)은 치지 않는다 (이름 띠·붉은 깜박임이 끝날 즈음 첫 공격).

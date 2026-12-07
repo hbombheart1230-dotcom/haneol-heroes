@@ -1,0 +1,100 @@
+class_name FixedGiant
+extends RefCounted
+## 고정 거대형 우두머리 진행 (FixedGiantData, BossStaging이 붙이고 매 물리 틱 tick).
+##   조류: 영웅에게 늘 current_speed로 미는 힘 (Player 메타 CURRENT, PlayerMove가 걷기에 더함 — 내닫기는 조류를 끊고 지나감).
+##   물때: 큰 박자(BossBigBeat)가 시작될 때마다 조류가 뒤집힌다.
+##   뱃전: open_after 공격을 친 뒤 open_time초 동안만 제대로 맞는다 (EnemyDamage.update_mult가 mult를 곱함), 몸이 내려앉는다.
+
+const META := &"fixed_giant"
+## 영웅에게 거는 조류 (Vector2, px/초).
+const CURRENT := &"arena_current"
+## 우두머리에 쌓는 횟수 (시험·시뮬 기록): 뱃전이 낮아진 수.
+const OPENS := &"giant_opens"
+
+var data: FixedGiantData
+var boss: Enemy
+var spawner: EnemySpawner
+var dir: Vector2 = Vector2.RIGHT
+## 뱃전이 낮아진 채 남은 시간 (초).
+var open_left: float = 0.0
+## 내려앉은 정도 0~1 (그림).
+var sink_k: float = 0.0
+var _last_since: float = -1.0
+var _beat_was_on: bool = false
+
+
+static func attach(e: Enemy, sp: EnemySpawner, d: FixedGiantData) -> FixedGiant:
+	if e == null or d == null:
+		return null
+	var g := FixedGiant.new()
+	g.data = d
+	g.boss = e
+	g.spawner = sp
+	g.dir = d.current_dir.normalized() if d.current_dir != Vector2.ZERO else Vector2.RIGHT
+	e.set_meta(META, g)
+	return g
+
+
+static func of(e: Enemy) -> FixedGiant:
+	if e == null or not is_instance_valid(e) or not e.has_meta(META):
+		return null
+	return e.get_meta(META) as FixedGiant
+
+
+## 받는 피해 배율 (고정 거대형이 아니면 1).
+static func mult(e: Enemy) -> float:
+	var g := of(e)
+	if g == null or g.open_left > 0.0:
+		return 1.0
+	return g.data.closed_mult
+
+
+## 몸이 내려앉는 깊이 (px, 그림만 — EnemySprite).
+static func sink(e: Enemy) -> float:
+	var g := of(e)
+	return g.data.sink_px * g.sink_k if g else 0.0
+
+
+## 영웅에게 걸린 조류 (PlayerMove가 걷기에 더함).
+static func drift(p: Node) -> Vector2:
+	return p.get_meta(CURRENT, Vector2.ZERO) if p else Vector2.ZERO
+
+
+func is_open() -> bool:
+	return open_left > 0.0
+
+
+func open(seconds: float) -> void:
+	if open_left <= 0.0:
+		boss.set_meta(OPENS, int(boss.get_meta(OPENS, 0)) + 1)
+	open_left = maxf(open_left, seconds)
+
+
+func tick(delta: float) -> void:
+	var p := MetaRef.valid(spawner.target if spawner else null) as Node
+	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() \
+			or (spawner and spawner.finale_playing()):
+		stop()
+		return
+	var beat_on := BossBigBeat.active(boss)
+	if beat_on and not _beat_was_on and data.flip_on_beat:
+		dir = -dir  # 물때가 바뀜
+	_beat_was_on = beat_on
+	if p:
+		p.set_meta(CURRENT, dir * data.current_speed)
+	var a := boss.attack
+	if a and a.data and a.since_strike() < _last_since and data.open_after.has(String(a.data.resource_name)):
+		open(data.open_time)
+	_last_since = a.since_strike() if a else INF
+	open_left = maxf(open_left - delta, 0.0)
+	var want := 1.0 if open_left > 0.0 else 0.0
+	sink_k = move_toward(sink_k, want, delta / maxf(data.sink_time, 0.01))
+	EnemyDamage.update_mult(boss)
+
+
+## 우두머리가 쓰러지거나 연출이 시작되면 조류를 거둔다.
+func stop() -> void:
+	var p := MetaRef.valid(spawner.target if spawner else null) as Node
+	if p and p.has_meta(CURRENT):
+		p.remove_meta(CURRENT)
+	open_left = 0.0

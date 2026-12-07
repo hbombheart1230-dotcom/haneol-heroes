@@ -4,12 +4,11 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
 [ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang/volley3.tres" id="2_volley"]
 [ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang/sekibune.tres" id="3_boats"]
-[ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang/bow_leap.tres" id="4_leap"]
 [ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang/cannon.tres" id="5_cannon"]
 
 [resource]
 script = ExtResource("1_pool")
-skills = Array[ExtResource("6_atk")]([ExtResource("2_volley"), ExtResource("3_boats"), ExtResource("4_leap"), ExtResource("5_cannon")])
+skills = Array[ExtResource("6_atk")]([ExtResource("2_volley"), ExtResource("3_boats"), ExtResource("5_cannon")])
 draws_by_level = PackedInt32Array(0, 1, 2)
 max_control = 1
 forbidden = PackedStringArray("control+control", "wall+pull", "root+multi", "field+field", "leap+heavy")

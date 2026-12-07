@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://data/stages/looks/noryang_dawn.tres" id="look_dawn"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
 [sub_resource type="Resource" id="S_slam"]
 script = ExtResource("2_attack")
@@ -375,8 +376,67 @@ seal_art = ExtResource("art_seal")
 look = ExtResource("look_dawn")
 look_fade = 2.0
 
+[sub_resource type="Resource" id="Beat_break3"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"charge"
+trigger_range = 2000.0
+windup = 1.0
+length = 760.0
+width = 100.0
+charge_time = 0.4
+miss_overshoot = 120.0
+damage = 20
+cooldown = 2.0
+recovery = 0.6
+bypass_cap = true
+resource_name = "beat_break3"
+
+[sub_resource type="Resource" id="Beat_break2"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"charge"
+trigger_range = 2000.0
+windup = 1.0
+length = 760.0
+width = 100.0
+charge_time = 0.4
+miss_overshoot = 120.0
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+follow_up = SubResource("Beat_break3")
+follow_gap = 0.35
+resource_name = "beat_break2"
+
+[sub_resource type="Resource" id="Beat_break1"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"charge"
+trigger_range = 2000.0
+windup = 1.0
+length = 760.0
+width = 100.0
+charge_time = 0.4
+miss_overshoot = 120.0
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+follow_up = SubResource("Beat_break2")
+follow_gap = 0.35
+resource_name = "beat_break1"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_break1")
+label = "뚫고 나가라!"
+down_time = 2.5
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+big_beat = SubResource("BigBeat")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("S_cut")
 frenzy = ExtResource("frenzy")

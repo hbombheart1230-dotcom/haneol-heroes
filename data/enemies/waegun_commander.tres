@@ -24,6 +24,9 @@
 [ext_resource type="Resource" path="res://data/combat/slam_pole.tres" id="sw_pole"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_shield_push.tres" id="fz_push"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_chain_pull.tres" id="fz_pull"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
+[ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="bb_cannon_muzzle"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -374,8 +377,70 @@ stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 seal_art = ExtResource("art_boss_phase_seal_1")
 
+[sub_resource type="Resource" id="Beat_volley_mark"]
+script = ExtResource("bb_boss_mark_data")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 120.0
+vfx = ExtResource("bb_cannon_muzzle")
+
+[sub_resource type="Resource" id="Beat_volley3"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.0
+radius = 0.0
+damage = 15
+cooldown = 2.0
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("Beat_volley_mark")
+resource_name = "beat_volley3"
+
+[sub_resource type="Resource" id="Beat_volley2"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.0
+radius = 0.0
+damage = 15
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+marks = SubResource("Beat_volley_mark")
+follow_up = SubResource("Beat_volley3")
+follow_gap = 0.6
+resource_name = "beat_volley2"
+
+[sub_resource type="Resource" id="Beat_volley1"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"shout"
+trigger_range = 2000.0
+windup = 1.2
+radius = 0.0
+damage = 15
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+marks = SubResource("Beat_volley_mark")
+follow_up = SubResource("Beat_volley2")
+follow_gap = 0.6
+resource_name = "beat_volley1"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_volley1")
+label = "깃발을 올려라!"
+down_time = 3.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+big_beat = SubResource("BigBeat")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("Boss_shock_follow")
 frenzy = ExtResource("frenzy")

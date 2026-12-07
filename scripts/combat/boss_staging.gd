@@ -22,6 +22,8 @@ var _summon_left: float = INF
 var chase: BossChaseDash
 ## 큰 박자 (feel.big_beat가 있을 때).
 var big_beat: BossBigBeat
+## 고정 거대형 (feel.fixed_giant가 있을 때).
+var giant: FixedGiant
 
 
 ## 보스에 붙인다 (boss_feel이 없으면 아무것도 하지 않음).
@@ -39,6 +41,7 @@ static func attach(sp: EnemySpawner, e: Enemy) -> BossStaging:
 	s.big_beat = BossBigBeat.attach(e, s.feel.big_beat)
 	if s.big_beat and s.chase:
 		s.big_beat.chase_busy = s.chase.busy
+	s.giant = FixedGiant.attach(e, sp, s.feel.fixed_giant)
 	s._setup_attack()
 	if s.feel.summon_every > 0.0:
 		s._summon_left = s.feel.summon_first if s.feel.summon_first >= 0.0 else s.feel.summon_every
@@ -176,6 +179,8 @@ func _physics_process(delta: float) -> void:
 		FrenzyCry.tick(boss, delta)  # 광폭 중 공격 사이 가끔 외침 (소리만, 게임 장면에서만)
 	if big_beat:
 		big_beat.tick(delta)
+	if giant:
+		giant.tick(delta)  # 큰 박자 뒤 (물때 시작을 같은 틱에 본다)
 	_tick_rhythm(delta)
 	if is_instance_valid(boss) and boss.data and not boss.data.is_boss:  # 중간 우두머리 무리: 졸병에게서 예고 자리를 비워 둔다
 		WindupReserve.note(self, WindupReserve.for_group([boss] + group(), feel.group_windup_cap))

@@ -25,6 +25,7 @@ static func step(p: Player, delta: float) -> Vector2:
 		v_move += p._recoil_vel * (minf(delta, p._recoil_left) / delta if delta > 0.0 else 0.0)
 		p._recoil_left = maxf(p._recoil_left - delta, 0.0)
 	v_move += p.cc_guard.pull_step(delta)  # 혀 끌기·밀치기
+	v_move += FixedGiant.drift(p)  # 고정 거대형 조류 (내닫기 중엔 안 밂)
 	if p._glide_left > 0.0:
 		v_move += p._glide_vel * (p._glide_left / p.dash_glide_time)
 		p._glide_left = maxf(p._glide_left - delta, 0.0)

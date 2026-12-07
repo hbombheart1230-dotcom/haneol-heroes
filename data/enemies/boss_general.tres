@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
 [ext_resource type="Resource" path="res://data/enemies/draw/manchuria/push_spin.tres" id="fz_push"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/manchuria_lasso_pull.tres" id="fz_pull"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
 [sub_resource type="Resource" id="Gu_chop_follow"]
 script = ExtResource("2_attack")
@@ -360,8 +361,67 @@ projectile_speed = 780.0
 projectile_range = 700.0
 projectile_radius = 14.0
 
+[sub_resource type="Resource" id="Beat_ride3"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 2000.0
+windup = 1.0
+length = 560.0
+width = 110.0
+charge_time = 0.3
+miss_overshoot = 60.0
+damage = 20
+cooldown = 2.0
+recovery = 0.6
+bypass_cap = true
+resource_name = "beat_ride3"
+
+[sub_resource type="Resource" id="Beat_ride2"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 2000.0
+windup = 1.0
+length = 560.0
+width = 110.0
+charge_time = 0.3
+miss_overshoot = 60.0
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+follow_up = SubResource("Beat_ride3")
+follow_gap = 0.35
+resource_name = "beat_ride2"
+
+[sub_resource type="Resource" id="Beat_ride1"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"run"
+trigger_range = 2000.0
+windup = 1.0
+length = 560.0
+width = 110.0
+charge_time = 0.3
+miss_overshoot = 60.0
+damage = 20
+cooldown = 2.0
+recovery = 0.3
+bypass_cap = true
+follow_up = SubResource("Beat_ride2")
+follow_gap = 0.35
+resource_name = "beat_ride1"
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("bb_big_beat_data")
+attack = SubResource("Beat_ride1")
+label = "말을 몰아라!"
+down_time = 2.0
+
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+big_beat = SubResource("BigBeat")
 smarts_follow = SubResource("Gu_chop_follow")
 frenzy = ExtResource("frenzy")
 frenzy_push = ExtResource("fz_push")

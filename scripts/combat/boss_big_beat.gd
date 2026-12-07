@@ -69,7 +69,7 @@ func tick(delta: float) -> void:
 			left -= delta
 			if left > 0.0:
 				return
-			waited += delta
+			waited = -left  # 시계가 찬 뒤 지난 시간
 			if waited > data.max_wait:
 				_skip()
 			elif can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
