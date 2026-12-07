@@ -365,3 +365,8 @@ func _draw() -> void:
 func _guard_pose() -> bool:
 	var g := player.hero.swing_guard if player and player.hero else null
 	return g != null and g.keep_pose and player.swing_guarded()
+
+
+## 지금 그려진 몸이 보는 쪽 (부드럽게 도는 중·기술 몸짓 포함). 아직 없으면 ZERO (BehindTell '등 뒤' 기준).
+func shown_facing() -> Vector2:
+	return _shown_facing

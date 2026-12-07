@@ -70,8 +70,11 @@ func test_far_hero_gets_a_telegraphed_dash_that_closes_the_gap() -> void:
 	var c: BossChaseDash = r[1]
 	var s: BossStaging = r[3]
 	assert_float(c.threshold()).is_greater_equal(660.0)  # 먼 돌진(620) + 여유 밖에서만
+	var started := EnemyAttack.windups_started
 	c.tick(DT)
 	assert_int(c.state).is_equal(BossChaseDash.State.WINDUP)
+	assert_int(c.windup_serial).is_equal(1)  # 예고 시작마다 번호 (등 뒤 알림 BehindTell)
+	assert_int(EnemyAttack.windups_started).is_equal(started + 1)
 	assert_bool(s.can_start(e.global_position)).is_false()  # 예고 중엔 공격 시작 안 함
 	assert_object(BossChaseDash.velocity_of(e)).is_equal(Vector2.INF)  # 예고 중엔 걷기 그대로
 	_run(e, c, int(c.data.windup / DT) + 2)

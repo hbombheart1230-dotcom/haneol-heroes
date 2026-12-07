@@ -44,6 +44,9 @@ var _cooldown: float = 0.0
 var _since_strike: float = 0.0
 ## 시계 (비면 실제 시간): 헤드리스 시뮬레이션이 고정 틱 시간을 넣는다 (실행마다 결과가 바뀌지 않게).
 static var clock: Callable
+## 예고를 시작할 때마다 1씩 (적마다·모든 예고 합계 — 우두머리 쫓아 내닫기도 더함, BehindTell이 새 예고를 가린다). 판정에는 안 쓴다.
+var windup_serial: int = 0
+static var windups_started: int = 0
 ## 이번 예고에서 이미 회피 처리됐는지 (타격 때 다시 처리하지 않음).
 var _evaded: bool = false
 ## 이번 타가 맞아서 '피했을 때만 이어 치기'를 건너뛴다 (EnemyAttackData.follow_if_evaded).
@@ -213,6 +216,8 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
 	var turn_from := aim_dir if _chained and data.chain_turn_max_deg > 0.0 and not last_charge_clipped else Vector2.ZERO
 	state = State.WINDUP
+	windup_serial += 1
+	windups_started += 1
 	_chain_hit = _chained
 	_chained = false
 	first_shot_free = false  # 첫 예고에만 박자를 건너뛴다

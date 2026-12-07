@@ -26,6 +26,8 @@ var _luck: float = 0.0
 var _hit_done := false
 ## 몇 번 내달렸나 (시뮬 보고·시험).
 var dashes: int = 0
+## 예고를 시작할 때마다 1씩 (등 뒤 알림 BehindTell이 새 예고를 가린다, EnemyAttack.windup_serial과 같은 쓰임). 판정에는 안 쓴다.
+var windup_serial: int = 0
 ## 예고 테 층 (TelegraphTop, 영웅 기술 효과 위).
 var _top: Node2D
 
@@ -118,6 +120,8 @@ func tick(delta: float) -> void:
 				return
 			_luck -= 1.0
 			state = State.WINDUP
+			windup_serial += 1
+			EnemyAttack.windups_started += 1  # 모든 예고 시작 합계 (알림이 훑을지 정한다)
 			_timer = data.windup
 			_aim()
 			TelegraphTop.redraw(self, _top)
