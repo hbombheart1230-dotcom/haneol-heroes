@@ -19,8 +19,10 @@ static func on_windup(atk: AutoAttack, from: Vector2, dir: Vector2, enemy_list: 
 		var en := e as Enemy
 		if en == null or not is_instance_valid(en) or en.is_queued_for_deletion() or en.health == null or en.health.is_dead():
 			continue
-		if en.data == null or not en.data.auto_target:
-			continue
+		if en.data == null or not en.data.auto_target or en.launch.active():
+			continue  # 이미 날아가는 적(마무리·큰 기술의 크게 날리기)은 그대로 둔다 (검토 1)
+		if (en.global_position - from).dot(dir) < 0.0:
+			continue  # 영웅 뒤 적은 영웅을 뚫고 끌지 않는다 (검토 3)
 		var off := at - en.global_position
 		var dist := off.length()
 		if dist > p.radius:

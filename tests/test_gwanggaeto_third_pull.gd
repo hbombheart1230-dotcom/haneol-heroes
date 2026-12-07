@@ -117,3 +117,13 @@ func test_real_chain_third_windup_pulls() -> void:
 	assert_bool(e.launch.active()).is_false()
 	atk._melee(player.global_position, Vector2.RIGHT, enemies, 3)
 	assert_bool(e.launch.active()).is_true()
+
+
+## 이미 크게 날아가는 적은 다시 끌지 않는다 (마무리·큰 기술 날리기를 끊지 않게), 영웅 뒤 적은 안 끌린다.
+func test_skips_flying_and_behind() -> void:
+	var flying := _enemy_at(Vector2(260, 0))
+	flying.launch.start(Vector2.RIGHT, 120.0, 0.05, 0.3)
+	var behind := _enemy_at(Vector2(-60, 0))
+	assert_int(_pull_at(3)).is_equal(0)
+	assert_float(flying.launch.dir().x).is_greater(0.9)  # 바깥으로 날아가던 그대로
+	assert_bool(behind.launch.active()).is_false()
