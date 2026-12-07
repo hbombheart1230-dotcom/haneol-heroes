@@ -86,7 +86,7 @@ func test_full_charge_clearly_beats_half() -> void:
 	print("[star-shower] half %.1f hit %.0f dmg · full %.1f hit %.0f dmg · old full %.1f hit %.0f dmg" % [half.x, half.y, full.x, full.y, old_full.x, old_full.y])
 	# 넓게 퍼진 뒤(aim_body_reach)로 덜 모음도 더 많이 맞아 맞은 수 차는 줄었다 — 다 모음은 피해로 확실히 (큰 별).
 	assert_float(full.x).is_greater_equal(half.x + 2.0)  # 다 모으면 별 둘 더 + 큰 별
-	assert_float(full.y).is_greater_equal(half.y * 2.0)
+	assert_float(full.y).is_greater_equal(half.y * 1.7)  # 12-08 사용자 '나' 버티기 1.0/1.6/2.4초: 반 모음도 오래 버텨 2배 → 1.7배 (가득 1.79배)
 	assert_float(full.x).is_greater_equal(OLD_FULL_HITS * 2.0)  # 유성우 전 다 모음(3마리, 테스터 "아쉬움")보다 확실히 많이
 	assert_float(full.y).is_greater_equal(old_full.y * 2.0)  # 같은 모양 선만보다 피해 두 배 이상
 
