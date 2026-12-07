@@ -36,7 +36,7 @@ func state(hero: HeroData, i: int) -> State:
 		return State.COMING
 	if has_cleared(hero, id):
 		return State.CLEARED
-	if i == 0 or has_cleared(hero, slots[i - 1].id):
+	if i == 0 or has_cleared(hero, slots[i - 1].id) or OpenAll.on():
 		return State.OPEN
 	return State.LOCKED
 
@@ -54,6 +54,8 @@ func expedition_state(player: HeroData, owner: HeroData, i: int) -> State:
 
 ## 원정이 열렸는지: 원정에 필요한 자기 전장(HeroCampaign.expedition_needs, 만든 것만)을 모두 이겼으면.
 func expedition_open(hero: HeroData) -> bool:
+	if OpenAll.on() and hero != null:
+		return true
 	return not expedition_needed(hero).is_empty() and expedition_missing(hero).is_empty()
 
 

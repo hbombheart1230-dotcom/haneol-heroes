@@ -30,10 +30,10 @@ static func bought() -> bool:
 	return bool(s.call("owned"))
 
 
-## 순서 규칙이 아직 걸려 있나 (꺼짐·다 열림·구매면 false).
+## 순서 규칙이 아직 걸려 있나 (꺼짐·다 열림·구매·시험판 모두 열기면 false).
 static func enforcing() -> bool:
 	var r := rules()
-	return r != null and r.enabled and not GameSettings.heroes_all_open and not bought()
+	return r != null and r.enabled and not GameSettings.heroes_all_open and not bought() and not OpenAll.on()
 
 
 static func is_open(hero: HeroData, heroes: Array) -> bool:

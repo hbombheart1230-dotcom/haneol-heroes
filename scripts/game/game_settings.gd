@@ -36,6 +36,8 @@ static var enemy_hp_bars: bool = true
 static var hit_cue: bool = false
 ## 손맛 비교 스위치 고른 차례 (시험판만, id → 차례, TestToggles).
 static var test_toggles: Dictionary = {}
+## 시험판 '모두 열기' (OpenAll): 영웅·전장·난이도를 기록과 상관없이 열어 보인다. 출시 빌드는 이 값을 무시한다.
+static var test_open_all: bool = false
 ## 연타 글씨 ("1타"~"4타", ComboCounter).
 static var combo_text: bool = true
 ## 조작 안내 (설정 "조작 안내", 저장, 처음엔 켬): 켜 두면 아직 안 본 사람에게만 저절로 한 번 나온다.
@@ -179,6 +181,7 @@ static func load_settings(path: String = "") -> void:
 	hit_cue = bool(cfg.get_value("dev", "hit_cue", false))
 	var tt: Variant = cfg.get_value("dev", "test_toggles", {})
 	test_toggles = tt if tt is Dictionary else {}
+	test_open_all = bool(cfg.get_value("dev", "test_open_all", false))
 	tutorial_enabled = bool(cfg.get_value("game", "tutorial_enabled", true))  # 값이 없으면 (처음·예전 저장) 켬
 	tutorial_seen_heroes = PackedStringArray(cfg.get_value("game", "tutorial_seen_heroes", tutorial_seen_heroes))
 	coach_seen = bool(cfg.get_value("game", "coach_seen", false))
@@ -247,6 +250,7 @@ static func save_settings(path: String = "") -> Error:
 	cfg.set_value("display", "combo_text", combo_text)
 	cfg.set_value("dev", "hit_cue", hit_cue)
 	cfg.set_value("dev", "test_toggles", test_toggles)
+	cfg.set_value("dev", "test_open_all", test_open_all)
 	cfg.set_value("game", "tutorial_enabled", tutorial_enabled)
 	cfg.set_value("game", "tutorial_seen_heroes", tutorial_seen_heroes)
 	cfg.set_value("game", "coach_seen", coach_seen)
