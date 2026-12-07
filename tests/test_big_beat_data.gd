@@ -5,7 +5,8 @@ extends GdUnitTestSuite
 const DIR := "res://data/enemies/"
 ## 큰 박자를 이미 가진 우두머리 (하나씩 늘린다 — 빠지면 시험이 잡는다).
 const WITH_BEAT := ["boss_general", "waegun_commander", "noryang_shimazu", "myeongnyang_kurushima", "chochungdo2_mantis",
-	"tsushima_pirate_chief", "four_garrisons_chief", "yodong_murongxi", "cc_frog", "silla_relief_chief"]
+	"tsushima_pirate_chief", "four_garrisons_chief", "yodong_murongxi", "cc_frog", "silla_relief_chief",
+	"jurchen_chieftain", "mukpodo_squirrel"]
 const MIN_WINDUP := 0.8  ## 단타 0.6~0.9, 장판·돌진 1.0 안팎 — 큰 박자는 아래쪽 문턱만
 const MAX_CHAIN := 6
 
