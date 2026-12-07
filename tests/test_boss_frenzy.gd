@@ -30,8 +30,9 @@ func test_tune_keeps_floors_and_damage() -> void:
 	assert_float(t.recovery).is_equal_approx(0.9, 0.001)  # 1.2 × 0.75 = 0.9 (바닥)
 	assert_int(t.damage).is_equal(20)
 	var short := _attack(EnemyAttackData.Kind.SLAM, 0.8, 1.4, 0.5)
-	var t2: EnemyAttackData = BossFrenzy.tune([short], A)[0]
-	assert_float(t2.cooldown).is_equal_approx(1.2, 0.001)  # gap_min
+	var t2: EnemyAttackData = BossFrenzy.tune([short], A, 1)[0]
+	assert_float(t2.cooldown).is_equal_approx(1.2, 0.001)  # gap_min (어려움)
+	assert_float((BossFrenzy.tune([short], A, 2)[0] as EnemyAttackData).cooldown).is_equal_approx(1.05, 0.001)  # 지옥 바닥 0.9 → 1.4 × 0.75
 	assert_float(t2.recovery).is_equal_approx(0.5, 0.001)  # 원래 바닥보다 짧으면 원래 값
 	assert_float(src.cooldown).is_equal(2.0)  # 원본 그대로
 
