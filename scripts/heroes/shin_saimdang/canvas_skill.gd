@@ -31,6 +31,9 @@ extends SkillDef
 @export_group("모은 만큼 (사용자 2026-12-06 ② A+B)")
 ## 모으기 마디(0 조금·1 반·2 거의·3 다)마다 조이는 박자 수 (비면 squeeze_hits) — 총 피해는 그대로 나눔.
 @export var hits_by_stage: PackedInt32Array = PackedInt32Array()
+## 데이터의 squeeze_hits 처음 값. '화폭 · 조이기' 패가 squeeze_hits를 올린 만큼(squeeze_hits − 이 값) 마디 표 위에 더 조인다
+## (패 설명 "한 번 더 조인다", 짝 피해 scale_with로 한 타 피해 그대로). 0이면 더하지 않음 (예전: 표가 있으면 패가 타수를 못 바꿈, 12-08 고침).
+@export var squeeze_hits_base: int = 0
 ## 마디마다 끝난 자리에 남는 먹 자국 시간(초, 0이면 없음): 그 안 적 느림 mark_slow배, 피해 없음.
 @export var mark_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export var mark_slow: float = 0.7
@@ -87,7 +90,8 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 
 ## 이번 모으기의 조이는 박자 수.
 func hits_for(c: float) -> int:
-	return maxi(roundi(_stage_val(_ints(hits_by_stage), c, float(squeeze_hits))), 1)
+	var extra := maxi(squeeze_hits - squeeze_hits_base, 0) if squeeze_hits_base > 0 and not hits_by_stage.is_empty() else 0
+	return maxi(roundi(_stage_val(_ints(hits_by_stage), c, float(squeeze_hits))) + extra, 1)
 
 
 func _ints(a: PackedInt32Array) -> PackedFloat32Array:
