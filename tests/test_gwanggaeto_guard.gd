@@ -28,7 +28,10 @@ func _player(h: HeroData) -> Array:
 
 func test_data() -> void:
 	assert_int(GW.max_hp).is_equal(110)  # 120 → 110 (2026-12-03 클팀장: 시험판 14, 버팀 끔 + 110)
-	assert_float(GW.swing_guard.damage_taken_mult).is_equal_approx(1.0, 0.001)  # 0.7 → 0.85 → 1.0 (2026-12-03 시험판 14: 피해 버팀 끔, 휘두르는 그림 안 끊김(keep_pose)은 남김 — miss50 시뮬 한산 33·만주 34·경복궁 26·초충도 33)
+	# 0.7 → 0.85 → 1.0 (2026-12-03 시험판 14: 늘 켠 피해 버팀 끔 — miss50 시뮬 한산 33·만주 34·경복궁 26·초충도 33).
+	# 12-08 사용자 '가 버티기': 내닫기를 다 썼을 때만 다시 (only_dash_out). 끔 스위치 값(guard/gwanggaeto.tres)은 ×1.0 그대로.
+	assert_bool(GW.swing_guard.only_dash_out).is_true()
+	assert_float((load("res://data/heroes/guard/gwanggaeto.tres") as SwingGuardData).damage_taken_mult).is_equal_approx(1.0, 0.001)
 	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
 		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).swing_guard).override_failure_message(id).is_null()
 
@@ -47,7 +50,14 @@ func test_less_damage_only_while_swinging() -> void:
 	assert_bool(p.swing_guarded()).is_true()
 	var before := p.health.current
 	p.apply_hit(20)
-	assert_int(before - p.health.current).is_equal(roundi(20 * GW.swing_guard.damage_taken_mult))  # 1.0 → 20 (버팀 끔)
+	assert_int(before - p.health.current).is_equal(20)  # 내닫기가 남아 있으면 그대로 (가 버티기는 다 썼을 때만)
+	p._hurt_cd = 0.0
+	p._hurt_total = 0.0
+	p.dash.charges = 0
+	assert_bool(p.swing_braced()).is_true()
+	before = p.health.current
+	p.apply_hit(20)
+	assert_int(before - p.health.current).is_equal(roundi(20 * GW.swing_guard.damage_taken_mult))
 	a.busy_for(0.0)
 	a._since_strike = 0.05  # 칼이 막 닿은 뒤 (tail 안)
 	assert_bool(p.swing_guarded()).is_true()

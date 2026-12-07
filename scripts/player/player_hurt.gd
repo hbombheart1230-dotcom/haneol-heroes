@@ -26,7 +26,7 @@ static func hit(p: Player, amount: int, cause: StringName) -> bool:
 
 ## 피해 공통: 무적 + 주변 적 밀어내기 + 연출. cause = 맞은 원인(HitLog). 막기로 막았으면 false (빗나감, 제어 없음).
 static func take(p: Player, amount: int, cause: StringName) -> bool:
-	if p.swing_guarded():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard)
+	if p.swing_braced():  # 광개토: 휘두르는 동안 버팀 (HeroData.swing_guard, 내닫기 다 썼을 때만이면 그때만)
 		amount = maxi(roundi(amount * p.hero.swing_guard.damage_taken_mult), 1)
 	amount = p.brace.apply(amount)
 	if PlayerGuard.block(p):  # 막기 (판 안 패): 한 번 막고 깨진다

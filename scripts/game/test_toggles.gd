@@ -58,6 +58,8 @@ static func value_text(it: Dictionary, i: int) -> String:
 static func short(v: Variant) -> String:
 	if v == null:
 		return "끔"
+	if v is bool:
+		return "켬" if v else "끔"
 	if v is Resource:
 		var r := v as Resource
 		return r.resource_name if r.resource_name != "" else r.resource_path.get_file().get_basename()

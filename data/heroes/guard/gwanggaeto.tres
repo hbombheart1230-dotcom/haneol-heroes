@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/swing_guard_data.gd" id="1_g"]
 
 [resource]
+resource_name = "끔"
 script = ExtResource("1_g")
 damage_taken_mult = 1.0
 tail = 0.15
