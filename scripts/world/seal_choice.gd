@@ -67,6 +67,7 @@ func close() -> void:
 		cards.close()
 	if is_inside_tree():
 		get_tree().paused = _was_paused
+		get_tree().call_group(TouchController.GROUP, &"cancel_all")  # 멈춘 동안 뗀 손가락은 안 들어왔다: 다 모은 채 남지 않게 (18.2 보고)
 	_hide_battle_text(false)
 
 

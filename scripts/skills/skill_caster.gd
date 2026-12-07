@@ -244,7 +244,8 @@ func tick(delta: float, time: float) -> void:
 
 
 func cancel_runs() -> void:  # 그만둘 수 있는 기술 진행만 그만둔다 (ZoneHop: 구역을 넘기 전)
-	runs.cancel()
+	for slot in runs.cancel():  # 아직 하나도 안 친 기술은 안 나간 것: 쿨타임을 돌려준다 (18.2 보고)
+		_cd[slot] = 0.0
 
 
 ## 기술 밖(평타 3타 먹 웅덩이 등)에서 쓰는 같은 도구.

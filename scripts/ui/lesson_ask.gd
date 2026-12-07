@@ -104,6 +104,7 @@ func choose(k: int) -> void:
 	hide()
 	if is_inside_tree():
 		get_tree().paused = _was_paused
+		get_tree().call_group(TouchController.GROUP, &"cancel_all")  # 멈춘 동안 뗀 손가락은 안 들어왔다 (18.2 보고)
 	_answer(clampi(k, 0, max_n))
 
 

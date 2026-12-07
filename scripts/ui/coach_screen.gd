@@ -81,6 +81,7 @@ func close() -> void:
 		return
 	hide()
 	get_tree().paused = _was_paused
+	get_tree().call_group(TouchController.GROUP, &"cancel_all")  # 멈춘 동안 뗀 손가락은 안 들어왔다 (18.2 보고)
 	closed.emit()
 
 

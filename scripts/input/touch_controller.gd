@@ -69,6 +69,8 @@ func handle_event(event: InputEvent, time: float) -> bool:
 
 func _on_down(index: int, pos: Vector2, time: float) -> bool:
 	drop_pending_release()  # 새 누름: 기다리던 취소 발동은 버린다 (옛 타이머가 새 누름을 풀지 않게, Codex 541a9e29)
+	if skill_caster and skill_caster.input.is_down() and skill_caster.input.index == index:
+		skill_caster.cancel_input()  # 같은 손가락이 또 눌림 = 그 손 뗌을 놓쳤다 (판이 멈춘 동안 뗌): 옛 모으기를 내지 않고 버린다 (18.2 보고)
 	# 버튼 위에서 시작한 터치는 (스킬이 받지 않더라도) 이동 손가락이 되지 않는다.
 	if is_on_skill_button(pos):
 		skill_caster.on_press(index, time)
