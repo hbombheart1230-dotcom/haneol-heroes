@@ -18,3 +18,5 @@ full_release_kick = 14.0
 full_release_sfx = &"gugak_big"
 full_release_haptic_ms = 45
 full_release_haptic_amp = 0.9
+fill_damage = PackedFloat32Array(1, 1, 1.6, 2.6)
+growth_damage = PackedFloat32Array(1, 1.1, 1.2, 1.4, 1.55)

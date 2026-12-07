@@ -112,7 +112,7 @@ func test_full_lightning_cast_booms_on_the_big_bolt() -> void:
 	ctx.skill = s
 	s.cast(ctx, 1.0)
 	assert_int(fx.state).is_equal(ChargeBuildupFx.State.HOLD)
-	for i in 60:
+	for i in 90:  # 큰 벼락 = 0.065 × 16 + 0.1 = 1.14초 (12-07 '빨리 많이')
 		for n in get_children():
 			if n is WaveRake and not n.is_queued_for_deletion():
 				(n as WaveRake)._physics_process(DT)

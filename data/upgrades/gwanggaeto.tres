@@ -136,13 +136,13 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_bolts"
 op = 0
-value = 1.0
+value = 3.0
 
 [sub_resource type="Resource" id="Up_bolt_more"]
 script = ExtResource("2_up")
 id = &"bolt_more"
 title = "낙뢰 · 많은 벼락"
-description = "최대 벼락 +1"
+description = "최대 벼락 +3"
 icon = ExtResource("icon_bolt_more")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 3

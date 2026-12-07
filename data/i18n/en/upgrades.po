@@ -57,8 +57,8 @@ msgid "낙뢰 · 많은 벼락"
 msgstr "Thunderfall · More Bolts"
 
 #: data/upgrades/gwanggaeto.tres:description
-msgid "최대 벼락 +1"
-msgstr "Max bolts +1"
+msgid "최대 벼락 +3"
+msgstr "Max bolts +3"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "낙뢰 · 지직임"

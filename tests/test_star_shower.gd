@@ -53,7 +53,7 @@ func _cast(c: float, s: int, shower := true) -> Array:
 	add_child(caster)
 	caster.set_physics_process(false)
 	caster.cast(SkillCaster.Slot.CHARGE, c)
-	for i in 150:
+	for i in 270:  # 가득 버티기 2.4초 (12-08 hold_by_stage) + 유성까지
 		caster.tick(DT, i * DT)
 		for n in get_children():
 			if n is WaveRake:
@@ -88,7 +88,7 @@ func test_full_charge_clearly_beats_half() -> void:
 	assert_float(full.x).is_greater_equal(half.x + 2.0)  # 다 모으면 별 둘 더 + 큰 별
 	assert_float(full.y).is_greater_equal(half.y * 2.0)
 	assert_float(full.x).is_greater_equal(OLD_FULL_HITS * 2.0)  # 유성우 전 다 모음(3마리, 테스터 "아쉬움")보다 확실히 많이
-	assert_float(full.y).is_greater_equal(old_full.y * 2.0)  # 같은 모양 선만보다 피해 두 배 이상
+	assert_float(full.y).is_greater_equal(old_full.y * 1.7)  # 같은 모양 선만보다 확실히 (12-08 버티기 2.4초로 선만도 펄스가 늘어 2배 → 1.7배, 측정 1.79배)
 
 
 ## 실제 적으로: 성좌진을 쏘고 run을 돌린다. [run, 적 목록, 영웅].
@@ -148,7 +148,7 @@ func test_meteors_hit_each_enemy_once_and_core_only_on_full() -> void:
 		var e: Enemy = (r[1] as Array)[0]
 		var core_seen := false
 		var t := 0.0
-		while not run.finished and t < 3.0:
+		while not run.finished and t < 4.5:  # 가득 버티기 2.4초 (12-08)
 			if (run as ConstellationSkill.StarChainRun).shower.has_core():
 				core_seen = true
 			_step(run, DT)

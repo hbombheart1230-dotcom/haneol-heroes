@@ -40,6 +40,11 @@ extends Resource
 @export var full_release_haptic_amp: float = 0.0
 ## 다 모았을 때만 더하는 개수 (광개토 벼락 등, 기술이 읽는다). 마디 계단(between)은 그대로라 짧게·중간 마디 값은 안 바뀐다.
 @export var full_count_bonus: int = 0
+@export_group("칸·단계 피해 배율 (메인 12-08 '칸이 찰 때마다 한 대가 커지고, 강화 단계가 오르면 피해도')")
+## 칸(stage_of: 0 = 1칸 전, 1·2칸, stages = 가득)마다 피해 배율. 비면 1. SkillFlow가 기술의 피해 속성(TapCombo.scaled_def)에 곱한다.
+@export var fill_damage: PackedFloat32Array = PackedFloat32Array()
+## 기술 강화 단계(SkillGrowthData.stage_of(vfx_level), 0~4)마다 피해 배율. 비면 1 (지금은 단계가 범위·개수만 키운다).
+@export var growth_damage: PackedFloat32Array = PackedFloat32Array()
 
 
 ## 위력 비율 0~1.
@@ -76,3 +81,13 @@ func stage_of(c: float) -> int:
 	if is_full(c):
 		return n
 	return clampi(floori(clampf(c, 0.0, 1.0) * n), 0, n - 1)
+
+
+## 칸·단계 피해 배율 (fill_damage × growth_damage, 둘 다 비면 1).
+func damage_mult(c: float, vfx_level: int) -> float:
+	var m := 1.0
+	if not fill_damage.is_empty():
+		m *= fill_damage[clampi(stage_of(c), 0, fill_damage.size() - 1)]
+	if not growth_damage.is_empty():
+		m *= growth_damage[clampi(SkillGrowthData.get_default().stage_of(vfx_level), 0, growth_damage.size() - 1)]
+	return m
