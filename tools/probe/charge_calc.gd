@@ -180,3 +180,7 @@ func _open(hero: String) -> void:
 	caster = player.get_node("SkillCaster") as SkillCaster
 	spawner.active = false
 	player.grant_invulnerability(99999.0)
+	SkillGrowthData.top_open = true  # 판 시작(GrowthApply)이 닫은 4단계를 연다 (어려움·지옥 끝판)
+	var aa := player.get_node_or_null("AutoAttack")
+	if aa:
+		aa.process_mode = Node.PROCESS_MODE_DISABLED  # 평타가 세운 적을 쳐서 한 대상 피해에 섞이지 않게
