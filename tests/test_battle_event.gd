@@ -86,12 +86,12 @@ func test_crowd_aim_picks_the_densest_enemy_and_centers_spread_around() -> void:
 
 func test_only_enemy_side_tells_in_red() -> void:
 	var d := _data()
-	d.side = BattleEventData.Side.ENEMY
+	d.side = BattleEventData.Camp.ENEMY
 	var red := d.tell_color()
 	assert_float(red.r).is_greater(red.g + 0.2)
-	d.side = BattleEventData.Side.ALLY
+	d.side = BattleEventData.Camp.ALLY
 	assert_float(d.tell_color().r - d.tell_color().g).is_less(0.3)  # 금
-	d.side = BattleEventData.Side.BOTH
+	d.side = BattleEventData.Camp.BOTH
 	assert_float(d.tell_color().r).is_less(0.2)  # 먹
 
 

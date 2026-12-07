@@ -16,7 +16,7 @@ var chained: int = 0
 var enemy_hits: int = 0
 var hero_hits: int = 0
 var _placed := false
-var _shots: Array[Node2D] = []
+var _shots: Array = []
 var _flash := {}
 var rim := Node2D.new()
 
@@ -34,8 +34,13 @@ func _init(d: PowderKegData) -> void:
 func _ready() -> void:
 	ElementEvents.listen(_on_element)
 	get_tree().node_added.connect(_on_node_added)
+	_hook_melee()
+
+
+## 기본 근접 휘두름을 듣는다. 게임은 무대를 연 뒤(hazards.setup)에 host.player를 넣으므로 첫 프레임에도 다시 본다 (독립 검토).
+func _hook_melee() -> void:
 	var atk := _auto_attack()
-	if atk:
+	if atk and not atk.melee_swung.is_connected(_on_melee):
 		atk.melee_swung.connect(_on_melee)
 
 
@@ -116,9 +121,10 @@ func _lit_fx(at: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if host == null:
+	if host == null or host.player == null:
 		return
 	if not _placed:
+		_hook_melee()
 		_place_all()
 	_scan_shots()
 	var any_lit := false
@@ -137,10 +143,11 @@ func _physics_process(delta: float) -> void:
 ## 날아가는 탄(영웅·적)이 통에 닿으면 붙는다 (탄은 그대로 간다).
 func _scan_shots() -> void:
 	for j in range(_shots.size() - 1, -1, -1):
-		var s := _shots[j]
-		if not is_instance_valid(s) or s.is_queued_for_deletion() or not s.is_inside_tree():
+		var v: Variant = _shots[j]
+		if not is_instance_valid(v) or (v as Node2D).is_queued_for_deletion() or not (v as Node2D).is_inside_tree():
 			_shots.remove_at(j)
 			continue
+		var s := v as Node2D
 		var r := (s as EnemyArrow).radius if s is EnemyArrow else 12.0 * (s as Projectile).size_scale
 		if plan.light_in(s.global_position, r, data.body_radius, data.fuse_time) > 0:
 			_after_light()

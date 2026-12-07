@@ -1,11 +1,12 @@
 class_name FriendlyFire
 extends RefCounted
 ## 적 탄이 다른 적을 맞히는 판정 (FriendlyFireData). EnemyArrow.step이 영웅 판정 다음에 부른다.
-## 적 목록은 물리 프레임마다 한 번만 모은다 (탄 수 × 적 수 거리 비교만 남게).
+## 적 목록은 판 시계(EnemyAttack.now_sec, 시뮬은 시뮬 시간)가 흐를 때마다 한 번만 모은다 (탄 수 × 적 수 거리 비교만 남게).
+## 엔진 프레임 수로 세면 한 프레임에 판 전체를 도는 시뮬에서 목록이 판 내내 그대로였다 (독립 검토).
 
 ## 시뮬·시험 기록: 이 판에 편을 맞힌 수.
 static var hits: int = 0
-static var _frame: int = -1
+static var _frame: float = -1.0
 static var _list: Array = []
 
 
@@ -29,8 +30,10 @@ static func check(a: EnemyArrow, d: FriendlyFireData = null) -> bool:
 ## 점 p(탄 반지름 r)에 닿는 첫 적 (쏜 적·같은 무리·우두머리(설정)·죽은 적·숨은 적 제외). 없으면 null.
 static func touching(p: Vector2, r: float, shooter: Enemy, d: FriendlyFireData, list: Array) -> Enemy:
 	for e in list:
+		if not is_instance_valid(e):  # 시뮬은 죽은 적을 바로 free한다 (as 전에 거른다)
+			continue
 		var en := e as Enemy
-		if en == null or not is_instance_valid(en) or en == shooter or en.health == null or not en.health.is_alive():
+		if en == null or en == shooter or en.health == null or not en.health.is_alive():
 			continue
 		if not d.hit_bosses and en.data and en.data.is_boss:
 			continue
@@ -44,13 +47,13 @@ static func touching(p: Vector2, r: float, shooter: Enemy, d: FriendlyFireData, 
 
 ## 모은 적 목록을 버린다 (시험: 물리 프레임이 안 흐르는 사이 적을 새로 만들 때).
 static func clear_cache() -> void:
-	_frame = -1
+	_frame = -1.0
 	_list = []
 
 
 static func _enemies(n: Node) -> Array:
-	var f := Engine.get_physics_frames()
-	if f != _frame:
+	var f := EnemyAttack.now_sec()
+	if f != _frame or _list.is_empty():
 		_frame = f
 		_list = n.get_tree().get_nodes_in_group(Enemy.GROUP)
 	return _list

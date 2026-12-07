@@ -14,9 +14,9 @@ func after_test() -> void:
 func test_zone_hazard_files_exist_and_sit_inside_each_zone() -> void:
 	for id in KINDS:
 		var st := ResourceLoader.load("res://data/stages/%s.tres" % id, "", ResourceLoader.CACHE_MODE_REUSE) as StageTheme
-		assert_int(st.hazards.size()).override_failure_message("무대 장치 없음: " + id).is_equal(1)
+		assert_int(st.hazards.size()).override_failure_message("무대 장치 없음: " + id).is_greater_equal(1)  # 첫 칸이 자리 장치, 뒤는 전장 사건·화약통 (12-08)
 		for z in st.zones.slice(1):
-			assert_int(z.hazards.size()).override_failure_message("구역 장치 없음: " + id + " " + z.title).is_equal(1)
+			assert_int(z.hazards.size()).override_failure_message("구역 장치 없음: " + id + " " + z.title).is_equal(st.hazards.size())
 			assert_bool(z.hazards[0] != st.hazards[0]).override_failure_message("구역마다 자리가 달라야 함: " + id).is_true()
 
 

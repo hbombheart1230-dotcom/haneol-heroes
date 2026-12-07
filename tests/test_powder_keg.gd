@@ -114,16 +114,18 @@ func test_dashing_hero_is_not_hit() -> void:
 	assert_int(hz.player.health.current).is_equal(100)
 
 
-func test_skill_strike_shape_lights_a_keg_through_element_events() -> void:
+func test_skill_impact_and_hit_light_a_keg_but_target_lookups_do_not() -> void:
 	var hz := _host()
-	var k := _kegs(hz, [Vector2(200, 0)])
+	var k := _kegs(hz, [Vector2(200, 0), Vector2(-600, 0)])
 	var ctx := SkillContext.new()
 	ctx.enemy_source = func() -> Array: return []
-	ctx.enemies_in_radius(Vector2(150, 0), 30.0)
+	ctx.enemies_in_radius(Vector2(150, 0), 300.0)  # 찾기 조회만으로는 안 터진다
+	assert_bool(k.plan.lit(0)).is_false()
+	ctx.impact(Vector2(150, 0), Vector2.ZERO, 30.0)  # 기술이 내리꽂힌 자리
 	assert_bool(k.plan.lit(0)).is_true()
-	var k2 := _kegs(_host(), [Vector2(0, 300)])
-	ctx.enemies_near_segment(Vector2(-400, 290), Vector2(400, 290), 20.0)
-	assert_bool(k2.plan.lit(0)).is_true()
+	var en := _enemy(Vector2(-560, 0))
+	ctx.hit(en, 5, false)  # 통 바로 옆 적을 쳤다
+	assert_bool(k.plan.lit(1)).is_true()
 
 
 func test_placement_keeps_kegs_apart_and_off_the_hero() -> void:

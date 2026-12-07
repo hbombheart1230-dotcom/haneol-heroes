@@ -6,7 +6,7 @@ extends StageHazardData
 ## 우두머리 큰 한 방(BossHush.big_tell, 큰 박자 포함) 동안엔 새 예고를 시작하지 않는다.
 
 ## 누구 편인가: 예고 색이 따른다 (빨강은 적 예고 전용 — ENEMY만 빨강, ALLY 금, BOTH 먹).
-enum Side { ALLY, ENEMY, BOTH }
+enum Camp { ALLY, ENEMY, BOTH }
 ## 누구를 치는가.
 enum Hits { ENEMIES, HERO, ALL }
 ## 어떤 모양으로 떨어지는가: 원(center·radius) / 줄(center를 지나는 length × half_width, 방향 angle) / 영역(rect 크기).
@@ -14,7 +14,7 @@ enum Shape { CIRCLE, LINE, AREA }
 ## 어디를 노리는가: 영웅 자리 / 적이 가장 많이 몰린 곳 / 화면 안 아무 곳.
 enum Aim { HERO, CROWD, VIEW }
 
-@export var side: Side = Side.ENEMY
+@export var side: Camp = Camp.ENEMY
 @export var hits: Hits = Hits.ALL
 @export var shape: Shape = Shape.CIRCLE
 @export var aim: Aim = Aim.HERO
@@ -68,9 +68,9 @@ func tell_color() -> Color:
 	if warn_color.a > 0.0:
 		return warn_color
 	match side:
-		Side.ENEMY:
+		Camp.ENEMY:
 			return TelegraphStyleData.default().seal_dull
-		Side.ALLY:
+		Camp.ALLY:
 			return Color(0.86, 0.66, 0.24)
 	return Color(0.09, 0.09, 0.11)
 

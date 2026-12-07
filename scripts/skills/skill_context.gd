@@ -3,7 +3,8 @@ extends RefCounted
 ## 기술이 세계와 상호작용하는 공통 도구 (대상 찾기, 피해, 투사체, 이펙트).
 ## 영웅별 기술은 이 도구만 사용해 노드 구조에 의존하지 않는다.
 
-## 기술 판정 원·선을 무대 장치에 알리는 성질 이름 (ElementEvents, 화약통이 듣는다).
+## 기술이 실제로 친 자리를 무대 장치에 알리는 성질 이름 (ElementEvents, 화약통이 듣는다): 내리꽂힘(impact)과 적 명중(hit).
+## 겨눔·찾기 조회(enemies_in_radius 등)는 알리지 않는다 (치지 않은 곳의 통이 터지지 않게, 독립 검토).
 const STRIKE := &"strike"
 
 var player: Player
@@ -48,7 +49,6 @@ func enemies() -> Array:
 
 ## 가장자리 판정 (LoL식): 적 몸이 범위에 걸치면 맞는다 (중심점 + 몸 반경 × skill_edge_scale).
 func enemies_in_radius(center: Vector2, radius: float) -> Array[Enemy]:
-	ElementEvents.emit(STRIKE, center, radius)  # 무대 장치도 맞는다 (화약통)
 	var out: Array[Enemy] = []
 	for e in enemies():
 		if not is_instance_valid(e):  # 풀린 적을 as로 바꾸면 SCRIPT ERROR (판이 끝난 뒤 남은 풀벌레)
@@ -65,9 +65,6 @@ static func edge_of(en: Enemy) -> float:
 
 
 func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[Enemy]:
-	var steps := clampi(ceili(a.distance_to(b) / maxf(half_width * 1.5, 40.0)), 1, 12)
-	for i in steps + 1:  # 무대 장치도 맞는다 (화약통): 선을 원 몇 개로
-		ElementEvents.emit(STRIKE, a.lerp(b, float(i) / steps), half_width)
 	var out: Array[Enemy] = []
 	for e in enemies():
 		if not is_instance_valid(e):
@@ -91,6 +88,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true) -> bool:
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	h.damage(dmg)
 	en.hit_power = HitReaction.Power.LIGHT
+	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
 	if stop and player:  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData)
 		EnemyFling.maybe(self, en, dmg, player)
 	if rout:
@@ -156,6 +154,8 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_radius: float = -1.0) -> void:
 	if skill and skill.element != &"":
 		ElementEvents.emit(skill.element, pos, radius)  # 무대 장치 반응 (들불 붙이기·끄기)
+	else:
+		ElementEvents.emit(STRIKE, pos, radius)  # 성질 없는 기술도 무대 장치를 친다 (화약통)
 	if skill == null or skill.vfx_impact == null:
 		return
 	var v := skill.vfx_impact
