@@ -17,3 +17,13 @@ return [["등급",e=>tierOf(e)],
 return [`${Math.round(f.hp_frac*100)}% · 쿨×${cn} · 몸 회복×${n(f.recovery_mult)} · ${n(f.summon_every)}초마다 (어려움 ${n(f.summon_every_hard)}) · 체력 ${Math.round((f.heal_frac||0)*100)}% 되찾음`,f.hp_frac]},{g:"d",t:1,f:"BossFrenzyData: hp_frac·cooldown_mult(_normal)·recovery_mult·summon_every·heal_frac"}],
 ["밀고 당기기",e=>{const f=frenzyOf(e);if(!f)return e.is_boss?empty:"—";const v=Object.entries(f).filter(([k,x])=>/shove|push|pull/.test(k)&&typeof x=="number");return v.length?v.map(([k,x])=>`${k} ${n(x)}`).join(", "):empty},{g:"d",t:1,f:"광폭 데이터의 shove·push·pull 칸 — 아직 없으면 빈칸 (짝 시험 중)"}],
 ...FZ_KNOBS.map(([k,l])=>[`${l} <span class="k">${k}</span>`,e=>{if(!e.is_boss)return "—";const v=kv&&(kv.knobs[base(e._p)]||kv.knobs.all);return v&&v[k]!=null?esc(String(v[k])):empty},{g:"b",f:"난이도 세션 짝 시험 손잡이 — evidence knobs가 오면 채움"}])]}
+// ── 전장 표에 더한 칸: 물결 합 적 수 · 대형 · 우두머리 체력 영웅별 (boss_hp_mult) · 18.2 후보.
+function stageWaveCount(s){const ws=R(s.waves)||{};let k=0;RL(ws.waves).forEach(w=>{k+=(w.enemies||[]).length+(w.elite_group||[]).length;RL(w.formations).forEach(f=>k+=f.count||1)});return k}
+function stageForms(s){const ws=R(s.waves)||{},c={};const add=(f,tag)=>{const m=R(f.member);const k=`${m?nm(m):"?"}×${f.count||1}${f.shape?` ${f.shape}`:""}${tag}`;c[k]=(c[k]||0)+1};
+RL(ws.waves).forEach(w=>{RL(w.formations).forEach(f=>add(f,""));RL(w.smarts_formations).forEach(f=>add(f," (똑똑함)"))});const cf=R(ws.call_formation);if(cf)add(cf," (부르기)");
+return Object.entries(c).map(([k,v])=>`${esc(k)}${v>1?` ×${v}번`:""}`).join(", ")}
+function stageMoreCols(){const C=V.res["res://data/difficulty/curve.tres"]||{},hs=heroes();
+return [["적 수 (물결 합)",s=>stageWaveCount(s),{g:"d",f:"물결마다 enemies + 정예 무리 + 대형 member×count (부르기·똑똑함 대형 빼고)"}],
+["대형",s=>stageForms(s)||"—",{g:"d",t:1}],
+["우두머리 체력 영웅별",s=>{const b=R(s.boss);if(!b)return "—";const t=s._ow?s._ow.step:0,m=(C.hp_mult||[1])[Math.min(t,(C.hp_mult||[1]).length-1)];
+return [hs.map(h=>`${esc(h.display_name)} ${Math.round(b.max_hp*m*(h.boss_hp_mult||1))}`).join(" · "),b.max_hp*m]},{g:"m",t:1,f:"우두머리 max_hp × 지도 칸 체력 배율 × 영웅별 boss_hp_mult"}]]}
