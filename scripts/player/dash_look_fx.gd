@@ -12,6 +12,10 @@ var sprite: AnimatedSprite2D
 var _pos := PackedVector2Array()
 var _age := PackedFloat32Array()
 var _tex: Array[Texture2D] = []
+## 칸마다 색 (a < 0 = 내닫기 잔상 색 afterimage_color·afterimage_alpha 그대로).
+var _col := PackedColorArray()
+## 칸마다 남는 시간 (0 = 내닫기 잔상 afterimage_life).
+var _life := PackedFloat32Array()
 var _next: int = 0
 var _gap_left: float = 0.0
 var _start := Vector2.ZERO
@@ -26,6 +30,8 @@ func _init(p: Player = null, s: AnimatedSprite2D = null) -> void:
 	_age.resize(MAX)
 	_age.fill(-1.0)
 	_tex.resize(MAX)
+	_col.resize(MAX)
+	_life.resize(MAX)
 	if player:
 		player.dash_started.connect(_on_dash_started)
 		player.dash_ended.connect(_on_dash_ended)
@@ -61,7 +67,7 @@ func _process(delta: float) -> void:
 		return
 	for i in MAX:
 		if _age[i] >= 0.0:
-			_age[i] = _age[i] + delta if _age[i] + delta < d.afterimage_life else -1.0
+			_age[i] = _age[i] + delta if _age[i] + delta < _life_of(i, d) else -1.0
 	if DashLook.is_evade(player) and d.afterimages > 0:
 		_gap_left -= delta
 		if _gap_left <= 0.0:
@@ -71,7 +77,7 @@ func _process(delta: float) -> void:
 
 
 ## 지금 자리·칸을 잔상 하나로 (count개를 돌려 쓴다). at: 남길 월드 자리 (비면 플레이어 자리), anim: 구운 칸 동작 (비면 내닫기).
-func _leave(count: int, at: Variant = null, anim: String = "") -> void:
+func _leave(count: int, at: Variant = null, anim: String = "", col := Color(0, 0, 0, -1), life := 0.0) -> void:
 	if sprite == null or sprite.sprite_frames == null:
 		return
 	var tex := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
@@ -83,6 +89,8 @@ func _leave(count: int, at: Variant = null, anim: String = "") -> void:
 	_pos[_next] = at if at is Vector2 else player.global_position
 	_age[_next] = 0.0
 	_tex[_next] = tex
+	_col[_next] = col
+	_life[_next] = life
 
 
 ## 구운 시트의 내닫기 칸 (지금 바라보는 쪽), 3D 화면 판 크기에 맞춰 늘린 그림. 없으면 null.
@@ -112,9 +120,14 @@ static func warm(h: HeroData) -> void:
 
 
 ## 순간이동 벰(BodyMotion.blink) 잔상: 몸이 떠나는 자리 at에 지금 자세(구운 칸은 anim)를 하나 남긴다 (내닫기 잔상과 같은 칸·색·수명).
-func leave_at(at: Vector2, anim: String = "") -> void:
+## col: 이 잔상 색·처음 진하기 (a < 0이면 내닫기 잔상 색).
+func leave_at(at: Vector2, anim: String = "", col := Color(0, 0, 0, -1), life := 0.0) -> void:
 	if DashLook.data(player) != null:
-		_leave(MAX, at, anim)
+		_leave(MAX, at, anim, col, life)
+
+
+func _life_of(i: int, d: DashLookData) -> float:
+	return _life[i] if _life[i] > 0.0 else d.afterimage_life
 
 
 func live_count() -> int:
@@ -131,11 +144,12 @@ func _draw() -> void:
 	for i in MAX:
 		if _age[i] < 0.0 or _tex[i] == null:
 			continue
-		var k := 1.0 - _age[i] / maxf(d.afterimage_life, 0.001)
+		var k := 1.0 - _age[i] / maxf(_life_of(i, d), 0.001)
 		var sc := sprite.scale * (_baked_scale if not (_tex[i] is ViewportTexture) else 1.0)  # 구운 칸은 3D 판 크기로
 		var size := _tex[i].get_size()
 		var at := to_local(_pos[i]) - to_local(player.global_position) + sprite.position + sprite.offset \
 			- (size * 0.5 if sprite.centered else Vector2.ZERO) * sc
 		draw_set_transform(at, 0.0, sc)
-		draw_texture(_tex[i], Vector2.ZERO, Color(d.afterimage_color, d.afterimage_alpha * k * k))
+		var c := _col[i] if _col[i].a >= 0.0 else Color(d.afterimage_color, d.afterimage_alpha)
+		draw_texture(_tex[i], Vector2.ZERO, Color(c, c.a * k * k))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
