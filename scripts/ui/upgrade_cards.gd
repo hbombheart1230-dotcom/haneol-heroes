@@ -239,7 +239,7 @@ func _draw_card(i: int, k: float) -> void:
 	var br := Rect2(r.position + Vector2(6, 6), Vector2(r.size.x - 12, band_height))
 	UpgradeCardFrame.draw_band(self, br, CardTierData.get_default().band_grey, 0.95 * k)  # 종류 띠: 옅은 회색, 글만 종류 색
 	var word_col: Color = UiStyle.GOLD if major else (band[1] as Color).lightened(0.35)
-	var bpx := fit_px(band[0], br.size.x - 8.0, band_px)
+	var bpx := fit_px(band[0], br.size.x, band_px)
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(br.position.x, br.position.y + band_height * 0.5 + bpx * 0.36),
 		band[0], bpx, Color(word_col, k), br.size.x, Color(UiStyle.INK, 0.85 * k), 6)
 	var ir := UpgradeCardLayout.icon_rect(self, r)
