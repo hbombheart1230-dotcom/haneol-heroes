@@ -17,6 +17,11 @@ major_property = &"chain_count"
 major_value = 2.0
 ; 18.2 낙뢰 늘리기(끝 큰 벼락 여운 3타)로 우두머리 하나에 40 → 82: 5.06 × 10.0/17.75 (12-08, test_home_summon_sim)
 damage_scale = 2.85
+props = {
+"bolt_beat": 0.11,
+"max_bolts": 6,
+"spread_bolts": false
+}
 
 [sub_resource type="Resource" id="e_sj"]
 script = ExtResource("2_entry")

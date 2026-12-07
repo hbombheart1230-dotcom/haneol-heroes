@@ -15,13 +15,21 @@ extends Resource
 ## 대표 큰 변형 하나 (그 기술의 속성 이름과 더할 값). 비면 없음. 피해만 바꾸는 변형은 넣지 않는다.
 @export var major_property: StringName = &""
 @export var major_value: float = 0.0
+## 부를 때만 바꿀 속성 (이름 → 값). 플레이어 기술은 그대로. 예: 광개토 낙뢰 흩뿌림(12-07 '빨리 많이')은 우두머리에
+## 바닥 벼락이 들쭉날쭉 닿아 몫이 0.22~0.35로 튀므로, 부른 낙뢰는 예전 모양(적에게만 6개·0.11초)으로 (damage_scale 맞춘 그대로).
+@export var props: Dictionary = {}
 
 
 ## 이 기술의 부르기용 사본: 최종 모습 단계 + 대표 큰 변형 + 성장 배율이 든 판정 (피해 배율은 부른 쪽이 따로 곱한다).
 func final_def(d: SkillDef) -> SkillDef:
-	if d == null or final_level < 0:
+	if d == null or (final_level < 0 and props.is_empty()):
 		return d
 	var c := d.duplicate() as SkillDef
+	for k in props:
+		if k in c:
+			c.set(k, props[k])
+	if final_level < 0:
+		return c
 	c.vfx_level = final_level
 	if major_property != &"" and major_property in c:
 		var v: Variant = c.get(major_property)
