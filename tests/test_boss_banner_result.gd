@@ -3,7 +3,20 @@ extends GdUnitTestSuite
 ## 우두머리 체력 띠 오른끝은 톱니(설정) 단추 그림 왼끝보다 안쪽에서 끝난다.
 
 
+var _old := []
+
+
+func before_test() -> void:
+	_old = [GameSettings.hero_cleared.duplicate(true), GameSettings.level_cleared.duplicate(true),
+		GameSettings.cleared_stages.duplicate(), GameSettings.hero_clears.duplicate(true)]
+
+
 func after_test() -> void:
+	# 순신으로 이긴 판(RunEnd)이 깬 기록을 남기면 뒤 스위트에서 어려움이 열려 보인다 (18.3 전체 시험 test_difficulty_pick·test_full_unlock)
+	GameSettings.hero_cleared = _old[0]
+	GameSettings.level_cleared = _old[1]
+	GameSettings.cleared_stages = _old[2]
+	GameSettings.hero_clears = _old[3]
 	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
 	GameSettings.save_settings(GameSettings.test_path())  # 시험 설정 파일에도 (main.tscn이 열 때 파일에서 다시 읽는다)
 	get_tree().paused = false

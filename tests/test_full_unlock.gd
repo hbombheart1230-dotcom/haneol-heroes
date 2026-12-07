@@ -11,6 +11,7 @@ var _old_level_cleared: Dictionary
 var _old_diff: StringName
 var _old_open_all: bool
 var _old_force: bool
+var _old_hero_cleared: Dictionary
 
 
 func before_test() -> void:
@@ -21,10 +22,13 @@ func before_test() -> void:
 	_old_diff = GameSettings.difficulty_id
 	_old_open_all = GameSettings.test_open_all
 	_old_force = HitRecordLog.force
+	_old_hero_cleared = GameSettings.hero_cleared
 	GameSettings.settings_path = GameSettings.test_path()
 	DirAccess.remove_absolute(GameSettings.settings_path)
 	GameSettings.full_unlocked = false
 	GameSettings.level_cleared = {}
+	GameSettings.hero_cleared = {}  # 보통 깸으로 센다: 전체 시험에서 앞 스위트가 남긴 깸이 난이도를 열지 않게
+	GameSettings.test_open_all = false
 	FullUnlock.rules_override = _on_rules()
 
 
@@ -37,6 +41,7 @@ func after_test() -> void:
 	GameSettings.difficulty_id = _old_diff
 	GameSettings.test_open_all = _old_open_all
 	HitRecordLog.force = _old_force
+	GameSettings.hero_cleared = _old_hero_cleared
 	FullUnlock.rules_override = null
 
 
