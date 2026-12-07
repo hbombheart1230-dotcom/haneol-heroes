@@ -67,6 +67,7 @@ func is_open() -> bool:
 func open(seconds: float) -> void:
 	if open_left <= 0.0:
 		boss.set_meta(OPENS, int(boss.get_meta(OPENS, 0)) + 1)
+		print("[vs-giant] open n %d" % int(boss.get_meta(OPENS, 0)))  # probe 전용
 	open_left = maxf(open_left, seconds)
 
 

@@ -107,6 +107,7 @@ func _arm(a: EnemyAttack) -> void:
 	_started = false
 	waited = 0.0
 	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
+	print("[vs-beat] arm %s n %d hp %.2f" % [boss.data.id, int(boss.get_meta(COUNT, 0)), float(boss.health.current) / maxf(boss.health.max, 1)])  # probe 전용
 	BossChaseDash.interrupt(boss)
 	if data.cue > 0.0:
 		a.hold(data.cue)
@@ -126,6 +127,7 @@ func _finish(a: EnemyAttack) -> void:
 	state = State.DOWN
 	left = data.down_time
 	boss.set_meta(DOWNS, int(boss.get_meta(DOWNS, 0)) + 1)
+	print("[vs-beat] down %s n %d" % [boss.data.id, int(boss.get_meta(DOWNS, 0))])  # probe 전용
 	BossReel.reel(boss, data.down_time)  # 단계 전환 무적·광폭 외침 중이면 휘청은 안 걸리지만 창(주변 멈춤)은 그대로
 
 
