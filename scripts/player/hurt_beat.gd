@@ -33,6 +33,7 @@ func fire(p: Player, src: Object, now_ms: int, d: HurtFeelData = null) -> bool:
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if d.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):  # 멈춤 끈 쪽(시뮬·도우미)은 안 멈춤
 		GameTime.stop(tree, d.stop, d.stop_scale)
-	if d.push_px > 0.0 and not p.cc_guard.pulling():  # 끌리거나 밀리는 중이면 그대로 (겹치지 않게)
+	if d.push_px > 0.0 and not p.cc_guard.pulling() and not p.cc_guard.rooted():  # 끌리거나 밀리거나 묶인 중이면 그대로
 		p.apply_recoil(dir * d.push_px, d.push_time)
+		p._recoil_hurt = true  # 뒤따라 걸리는 제어·내닫기가 버린다 (PlayerMove.step·compute_velocity)
 	return true
