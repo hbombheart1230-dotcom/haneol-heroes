@@ -27,11 +27,11 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	var dist := e.global_position.distance_to(target.global_position)
 	var s: EnemyAttackData = null
 	if not e.has_meta(META):  # 광폭이 켜진 뒤 첫 준비
-		e.set_meta(META, now)
 		if d.shove_enter_mult <= 0.0:
+			e.set_meta(META, now)
 			return  # 첫 걸기도 shove_every초 뒤
 		var mid := (d.shove_near + d.shove_far) * 0.5
-		s = big(pick(dist, feel.frenzy_push, feel.frenzy_pull, mid, mid), d.shove_enter_mult)
+		s = big(pick(dist, feel.frenzy_push, feel.frenzy_pull, mid, mid), d.shove_enter_mult)  # 같은 종류로 건너뛰면 META가 없어 다음 준비 때 크게 다시 (독립 검토 12-07)
 	elif d.shove_every > 0.0 and now - float(e.get_meta(META)) >= d.shove_every:
 		s = pick(dist, feel.frenzy_push, feel.frenzy_pull, d.shove_near, d.shove_far)
 	if s == null or same_kind(s, a.last_kind):
