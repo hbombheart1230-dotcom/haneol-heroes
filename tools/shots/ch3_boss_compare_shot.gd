@@ -12,10 +12,8 @@ const BOSSES := [
 	["mukpodo_garden", "shin_saimdang", "mukpodo_squirrel", {"now": {}}],
 	["silla_relief_400", "gwanggaeto", "silla_relief_chief", {
 		"now": {},
-		"ga_gold": {"rim_color": SHIMAZU_GOLD, "rim_width": 7.0, "ink_px_override": 7.0, "ink_alpha_override": 0.75,
-			"body_contrast": 1.0, "body_lift": -0.04},
-		"ga_gold_big": {"rim_color": SHIMAZU_GOLD, "rim_width": 7.0, "ink_px_override": 7.0, "ink_alpha_override": 0.75,
-			"body_contrast": 1.0, "body_lift": -0.04, "sprite_scale": 1.35 * 1.2},
+		"ga": {"rim_color": SHIMAZU_GOLD, "rim_width": 7.0, "ink_px_override": 7.0, "ink_alpha_override": 0.75,
+			"halo_override": 0.0, "sat_override": 1.0, "body_contrast": 1.0, "body_lift": -0.04, "sprite_scale": 1.35 * 1.2},
 	}],
 ]
 
@@ -51,6 +49,8 @@ func _run() -> void:
 		var looks: Dictionary = row[3]
 		for key: String in looks:
 			var data := (load("res://data/enemies/%s.tres" % row[2]) as EnemyData).duplicate() as EnemyData
+			data.patterns = []  # 공격 예고(빨간 고리)가 그림을 가리지 않게: 서 있기만
+			data.move_speed = 0.0
 			for p: String in looks[key]:
 				data.set(p, looks[key][p])
 			var boss := spawner.spawn_at(data, player.global_position + Vector2(0, -230))
