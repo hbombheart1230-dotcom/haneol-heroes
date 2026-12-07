@@ -22,10 +22,12 @@ const PATH := "res://data/feel/enemy_fling.tres"
 @export var path_damage_mult: float = 0.5
 @export var path_knock: float = 220.0
 @export_group("벽")
-## 날아가다 거의 못 움직이면 (진행 wall_from~wall_to 사이에서 한 프레임 wall_px 미만) 벽에 박힘: 기절 stun초, 흔들림.
+## 날아가다 막히면 (진행 wall_from~wall_to 사이, 이번 프레임 곡선이 wall_min_px 넘게 가려 했는데 그 wall_ratio 미만만 갔으면) 벽에 박힘:
+## 기절 stun초, 흔들림. 얼거나 기절해 곡선이 안 흐른 프레임·멈춤으로 느린 프레임은 '가려던 만큼'도 작아 벽으로 안 본다.
 @export var wall_from: float = 0.15
 @export var wall_to: float = 0.7
-@export var wall_px: float = 0.8
+@export var wall_ratio: float = 0.3
+@export var wall_min_px: float = 1.5
 @export var wall_stun: float = 0.7
 @export var wall_shake: float = 0.25
 @export_group("그림 (붓 그림만, 빨강 없음)")

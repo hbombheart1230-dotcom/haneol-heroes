@@ -108,3 +108,32 @@ func test_wall_stuns_once_and_frees() -> void:
 	assert_bool(e.is_stunned()).is_true()
 	f._process(_d().splat_life + 0.1)
 	assert_bool(f.is_queued_for_deletion()).is_true()
+
+
+## 얼거나 기절해 곡선이 안 흐르는 동안은 벽이 아니다 (독립 검토 bbefee79: 들판 한가운데서 박히던 것).
+func test_frozen_mid_flight_is_not_wall() -> void:
+	var p := _player()
+	var e := _enemy(p.global_position + Vector2(50, 0))
+	EnemyFling.maybe(_ctx(), e, 40, p, _d(), 0.0)
+	var f: EnemyFling = null
+	for c in e.get_parent().get_children():
+		if c is EnemyFling:
+			f = c
+	var t := 0.0
+	while t < _d().fling_time + 0.2:
+		t += 1.0 / 60.0
+		f._physics_process(1.0 / 60.0)  # 곡선(launch.tick)이 안 흐름 = 얼음·기절
+	assert_bool(f.walled()).is_false()
+
+
+func test_hidden_enemies_not_hit() -> void:
+	var p := _player()
+	var e := _enemy(p.global_position + Vector2(50, 0))
+	EnemyFling.maybe(_ctx(), e, 40, p, _d(), 0.0)
+	var f: EnemyFling = null
+	for c in e.get_parent().get_children():
+		if c is EnemyFling:
+			f = c
+	var prop := _enemy(e.global_position + Vector2(15, 0))
+	prop.data.auto_target = false
+	assert_int(f.path_hits([prop])).is_equal(0)

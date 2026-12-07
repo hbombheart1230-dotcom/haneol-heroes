@@ -7,6 +7,8 @@ extends Node2D
 const META_CAST := &"fling_done"
 
 static var _last := -1000.0
+## 날리기 주사위는 따로 (전역 난수를 당기지 않아 시뮬 짝 비교가 덜 흔들리게, 독립 검토).
+static var _rng := _new_rng()
 
 var en: Enemy
 var player: Player
@@ -14,6 +16,7 @@ var dmg := 0
 var data: EnemyFlingData
 var _dir := Vector2.ZERO
 var _prev := Vector2.ZERO
+var _prev_cov := 0.0
 var _hit := {}
 var _walled := false
 var _done := false
@@ -29,7 +32,7 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 	if d.chance <= 0.0 or en == null or not is_instance_valid(en) or p == null or amount < d.min_damage:
 		return false
 	if en.health == null or en.health.is_dead() or (en.data and en.data.is_boss) \
-			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or en.launch.active():
+			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or EnemyLeap.is_hidden(en):
 		return false
 	if ctx and ctx.has_meta(META_CAST):  # 기술 한 번에 하나
 		return false
@@ -38,7 +41,7 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 		_last = -1000.0  # 새 판: 시계가 처음부터
 	if now - _last < d.gap:
 		return false
-	if (randf() if roll < 0.0 else roll) >= d.chance:
+	if (_rng.randf() if roll < 0.0 else roll) >= d.chance:
 		return false
 	var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
 	if k < 0.3:  # 무거운 졸병은 안 날아간다
@@ -56,14 +59,22 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 	f.data = d
 	f._dir = dir
 	f._prev = en.global_position
+	f._prev_cov = en.launch.covered()
 	var parent := en.get_parent()
 	if parent:
 		parent.add_child(f)
 	return true
 
 
+static func _new_rng() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = 1209  # 정해진 씨앗: 시뮬 씨앗마다 같은 흐름
+	return r
+
+
 static func reset() -> void:
 	_last = -1000.0
+	_rng.seed = 1209
 
 
 func _ready() -> void:
@@ -79,10 +90,15 @@ func _physics_process(_delta: float) -> void:
 		return
 	var moved := en.global_position - _prev
 	_prev = en.global_position
+	var cov := en.launch.covered()
+	var want := cov - _prev_cov  # 이번 프레임 곡선이 가려던 거리 (얼음·기절·멈춤이면 작다)
+	_prev_cov = cov
+	_dir = en.launch.dir()  # 기술이 제 밀림으로 다시 날리면 그 쪽
 	var u := en.launch.progress()
-	if not _walled and u >= data.wall_from and u <= data.wall_to and moved.length() < data.wall_px:
+	if u >= data.wall_from and u <= data.wall_to and want > data.wall_min_px and moved.length() < want * data.wall_ratio:
 		_wall()
-	if not _walled and (_last_stamp == Vector2.INF or en.global_position.distance_to(_last_stamp) >= data.trail_gap):
+		return
+	if (_last_stamp == Vector2.INF or en.global_position.distance_to(_last_stamp) >= data.trail_gap):
 		_last_stamp = en.global_position
 		_add(en.global_position, _dir.angle(), 0)
 	path_hits(en.get_tree().get_nodes_in_group(Enemy.GROUP) if en.is_inside_tree() else [])
@@ -90,8 +106,9 @@ func _physics_process(_delta: float) -> void:
 
 func _wall() -> void:
 	_walled = true
+	_done = true  # 박힌 뒤엔 길 치기도 끝 (가만히 선 몸에 다가온 적이 맞지 않게, 독립 검토)
+	en.launch.stop()
 	en.stun(data.wall_stun)
-	en.launch.drop_lift()
 	_add(en.global_position + _dir * en.body_radius * en.size_mult, _dir.angle(), 1)
 	Feedback.shake(data.wall_shake)
 
@@ -102,7 +119,7 @@ func path_hits(enemies: Array) -> int:
 	var hurt := maxi(roundi(dmg * data.path_damage_mult), 1)
 	for e in enemies:
 		var o := e as Enemy
-		if o == null or o == en or not is_instance_valid(o) or o.health == null or o.health.is_dead():
+		if o == null or o == en or not is_instance_valid(o) or o.health == null or o.health.is_dead() or EnemyLeap.is_hidden(o) \n				or (o.data and not o.data.auto_target):  # 숨은 적·목책 같은 세움 것은 안 침
 			continue
 		var id := o.get_instance_id()
 		if _hit.has(id):
