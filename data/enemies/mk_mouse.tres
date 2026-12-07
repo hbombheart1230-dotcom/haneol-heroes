@@ -38,8 +38,9 @@ rim_halo = 0.8
 rim_width = 3.0
 body_lift = 0.05
 body_contrast = 1.1
-army_tint = Color(1, 1, 1, 1)
-tint_mix = 0.0
+army_tint = Color(0.42, 0.5, 1, 1)
+tint_mix = 0.32
 death_style = &"paper"
 ; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
 traits = Array[ExtResource("trait_script")]([ExtResource("trait_chochungdo_burrow"), ExtResource("g_growth_guard_break")])
+sat_override = 1.3
