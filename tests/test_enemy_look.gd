@@ -47,11 +47,12 @@ func test_armies_get_distinct_rims() -> void:
 	for i in rims.size():
 		for k in range(i + 1, rims.size()):
 			assert_bool(rims[i].is_equal_approx(rims[k])).is_false()
-	# 사람 군대는 굽기에서 군대 색으로 다시 칠했다 → 덧칠·밝힘은 끄고 테두리만 (tools/bake/recolor.gdshader)
-	for e in [w, j, b]:
-		assert_float(e.tint_mix).is_equal(0.0)
-		assert_float(e.body_lift).is_equal(0.0)
+	# 역할 색 (사용자 12-07 '적이 흐리멍텅', 안 A): 옅게만 물들이고(0.35 이하) 몸은 밝히지 않는다 (망령 먹빛 그대로)
+	for e in [w, j, b, c]:
+		assert_float(e.tint_mix).is_between(0.01, 0.35)
 		assert_float(e.rim_width).is_greater(0.0)
+	for e in [w, j, b]:
+		assert_float(e.body_lift).is_equal(0.0)
 	assert_str(String(c.death_style)).is_equal("paper")  # 다시 만들어도 초충도 죽는 모양 유지
 
 
@@ -69,3 +70,20 @@ func test_rim_stays_inside_its_sheet_cell() -> void:
 	var d: EnemyData = load("res://data/enemies/cc_mouse.tres")
 	var m := EnemyLook.material_for(d)
 	assert_float(float(m.get_shader_parameter("cell_px"))).is_equal(float(d.sprite_sheet.frame_size))
+
+
+## 역할 색 지킴이 (안 A, 12-07): 물들이는 적은 빨강 쪽 색(예고 전용)을 쓰지 않고 옅게만(0.35 이하) — 먹빛 그대로.
+func test_role_tints_stay_off_red_and_dark() -> void:
+	var n := 0
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		if not f.ends_with(".tres"):
+			continue
+		var d := load("res://data/enemies/" + f) as EnemyData
+		if d == null or d.tint_mix <= 0.0:
+			continue
+		n += 1
+		var h := d.army_tint.h * 360.0
+		assert_bool(h > 30.0 and h < 330.0).override_failure_message("%s 빨강 쪽 색 %.0f°" % [d.id, h]).is_true()
+		assert_float(d.tint_mix).override_failure_message(String(d.id)).is_less_equal(0.35)
+		assert_float(d.ink_px_override).override_failure_message(String(d.id)).is_less_equal(2.0)  # 굵은 테 금지 (12-03)
+	assert_int(n).is_greater_equal(28)

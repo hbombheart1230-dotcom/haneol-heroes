@@ -37,10 +37,11 @@ rim_color = Color(0.45, 1, 0.92, 0.9)
 rim_width = 3.0
 body_lift = 0.0
 body_contrast = 1.05
-army_tint = Color(1, 1, 1, 1)
-tint_mix = 0.0
+army_tint = Color(0.42, 0.5, 1, 1)
+tint_mix = 0.32
 behaviour = ExtResource("beh")
 ghost_color = Color(0.58, 0.78, 0.85, 0.5)
 ghost_fire_scale = 1.0
 ; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
 traits = Array[ExtResource("trait_script")]([ExtResource("trait_gyeongbok_outer_ring"), ExtResource("g_growth_guard_break")])
+sat_override = 1.3
