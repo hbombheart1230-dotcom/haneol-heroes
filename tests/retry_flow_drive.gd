@@ -146,20 +146,24 @@ func _run() -> void:
 	# 지난 판의 가르침: 진 다음 판은 첫 물결 전에 패 한 장 (조작 안내 판에서 진 것은 빼고)
 	var lesson: bool = n.is_choosing() and n.seal_choice.cards.headline == DefeatLesson.HEADLINE
 	_say(lesson != tut, "run 2: 지난 판의 가르침 패 %s (조작 안내 판 %s)" % ["뜸" if lesson else "안 뜸", tut])
-	if lesson:
-		_say(n.state.kills == 0, "run 2: 가르침 패는 첫 물결 전")
+	var lessons := 0
+	while n.is_choosing() and n.seal_choice.cards.headline == DefeatLesson.HEADLINE and lessons < 10:
+		_say(n.state.kills == 0, "run 2: 가르침 패 %d는 첫 물결 전" % (lessons + 1))
 		await _wait(40)
 		n.seal_choice.pick(0)
 		await _wait(10)
-	# 다시 하기로 시작한 판: 이어서 replay_picks장을 한 화면씩 (2026-12-03 "맨 처음부터 고르게")
-	for i in n.run_config.replay_picks:
+		lessons += 1
+	# 다시 하기 덤 replay_picks장 (2026-12-03 "맨 처음부터 고르게")은 가르침 패가 없을 때만.
+	# 7122e224 (사용자 15판 "다시하기 패가 2번 죽었는데 3장"): 가르침 물음을 띄운 판엔 덤을 붙이지 않는다 — 고른 수 = 받는 장 수.
+	var extra: int = 0 if lessons > 0 else n.run_config.replay_picks
+	for i in extra:
 		_say(n.is_choosing() and n.state.kills == 0, "run 2: 다시 하기 패 %d (첫 물결 전, 이어서)" % (i + 1))
 		if not n.is_choosing():
 			break
 		await _wait(40)
 		n.seal_choice.pick(0)
 		await _wait(10)
-	_say(not n.is_choosing(), "run 2: 판 맨 처음 패는 가르침(진 판 뒤) + 다시 하기 %d장" % n.run_config.replay_picks)
+	_say(not n.is_choosing(), "run 2: 판 맨 처음 패는 가르침 %d장 + 다시 하기 덤 %d장, 더 없음" % [lessons, extra])
 	await _play_until_cards("run 2")
 	print("DRIVE DONE fails=%d" % _fails)
 	_quit(1 if _fails > 0 else 0)
