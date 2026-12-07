@@ -33,7 +33,7 @@ const guardOf=h=>{const g=R(h.swing_guard);return g?g.damage_taken_mult??1:1};
 const evadeRoom=h=>(h.max_dash_charges||0)/Math.max(h.dash_recharge_time||1,0.01);
 function heroMoreCols(){return [
 ["영웅 축",h=>HERO_AXIS[h.id]||"빈칸",{t:1}],
-["공격 중 걷기 %",h=>{const v=h._mel?h._a.swing_move_mult:h._a.throw_move_mult;return v==null?"빈칸":[`${Math.round(v*100)}%`,v]},{g:"d",spread:1,f:"휘두르는 동안 이동 속도 배율 (원거리는 throw_move_mult)"}],
+["공격 중 걷기 %",h=>{const v=h._mel?h._a.swing_move_mult:h._a.throw_move_mult;return v==null?"빈칸":[`${Math.round(v*100)}%`,v]},{g:"d",axis:"속도·무게 — 순신 35는 휘두를 때 무게로 일부러 (12-07)",f:"휘두르는 동안 이동 속도 배율 (원거리는 throw_move_mult)"}],
 ["휘두름 느려짐(초)",h=>h._mel?h._a.swing_slow_time:"—",{g:"d"}],
 ["연계 끊김(초)",h=>[`평타 ${n(h._a.chain_window)} · 탭 ${n(h._k.combo_window)}`,h._a.chain_window],{g:"d",f:"chain_window(평타 1·2·3타 이음) · combo_window(4타 탭 이음)"}],
 ["1·2·3타 한 바퀴(초)",h=>[n(h._cyc),h._cyc],{g:"m",f:"Σ 간격×타별 간격 배율",spread:1}],
