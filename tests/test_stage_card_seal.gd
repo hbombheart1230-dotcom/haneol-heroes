@@ -64,19 +64,16 @@ func _select(p: CampaignProgress) -> StageSelect:
 
 func test_no_seal_until_hard_opens_then_one_level_up_per_stage() -> void:
 	var ids := _ids()
-	var p := _progress([ids[0]])
-	assert_object(StageCardSeal.next_level(yi, yi, p, ids[0])).is_null()  # 어려움은 보통 칸을 다 깨야 열림
+	var p := _progress([ids[0]])  # 사용자 2026-12-07: 1장 보통을 이기면 1장 어려움
+	assert_str(String(StageCardSeal.next_level(yi, yi, p, ids[0]).id)).is_equal("hard")
+	assert_object(StageCardSeal.next_level(yi, yi, p, ids[1])).is_null()  # 2장은 보통을 아직 안 이김
 	p = _progress(ids)
 	for sid: String in ids:
 		assert_str(String(StageCardSeal.next_level(yi, yi, p, sid).id)).is_equal("hard")
 	DifficultyUnlock.mark(yi.id, 1, StringName(ids[0]))
-	assert_object(StageCardSeal.next_level(yi, yi, p, ids[0])).is_null()  # 어려움으로 이겼지만 지옥은 아직 닫힘
+	assert_str(String(StageCardSeal.next_level(yi, yi, p, ids[0]).id)).is_equal("hell")  # 1장 어려움을 이기면 1장 지옥
 	assert_str(String(StageCardSeal.next_level(yi, yi, p, ids[1]).id)).is_equal("hard")
-	for sid: String in ids:
-		DifficultyUnlock.mark(yi.id, 1, StringName(sid))
-	assert_str(String(StageCardSeal.next_level(yi, yi, p, ids[0]).id)).is_equal("hell")
-	for sid: String in ids:
-		DifficultyUnlock.mark(yi.id, 2, StringName(sid))
+	DifficultyUnlock.mark(yi.id, 2, StringName(ids[0]))
 	assert_object(StageCardSeal.next_level(yi, yi, p, ids[0])).is_null()  # 다 이김
 
 
@@ -115,12 +112,13 @@ func test_next_stage_glows_after_the_one_before_is_won() -> void:
 	assert_bool(sel.highlight(0)).is_false()
 	assert_bool(sel.highlight(1)).is_true()  # 새로 열린 다음 전장
 	assert_bool(sel.highlight(2)).is_false()  # 잠김
-	assert_object(sel.seal_of(0)).is_null()  # 아직 어려움 안 열림 → 깬 패는 이김 도장만
+	assert_object(sel.seal_of(0)).is_not_null()  # 1장 보통을 이겨 1장 어려움 인장 (사용자 2026-12-07)
+	assert_object(sel.seal_of(1)).is_null()  # 2장은 아직 안 이김
 
 
 func test_seal_hint_only_the_first_time() -> void:
 	var ids := _ids()
-	var sel := _select(_progress([ids[0]]))
+	var sel := _select(_progress([]))
 	assert_object(sel._seal_hint).is_null()  # 인장이 없으면 안내도 없고 본 것으로 치지 않는다
 	assert_bool(GameSettings.tips_seen.has(String(StageCardSeal.TIP))).is_false()
 	sel.open(yi, _progress(ids))

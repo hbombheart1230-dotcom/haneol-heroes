@@ -25,7 +25,7 @@ static func next_level(hero: HeroData, owner: HeroData, progress: CampaignProgre
 			levels.append(e)
 	levels.sort_custom(func(a: DifficultyData, b: DifficultyData) -> bool: return a.level < b.level)
 	for e in levels:
-		if not DifficultyUnlock.is_open(e, hero, owner, progress, list):
+		if not DifficultyUnlock.is_open(e, hero, owner, progress, list, stage_id):
 			return null
 		if not DifficultyUnlock.cleared_at(hero.id, e.level).has(String(stage_id)):
 			return e

@@ -10,7 +10,7 @@ extends Resource
 @export var level: int = 0
 ## 단추 아래 한 줄 풀이 (한국어).
 @export var summary: String = ""
-## 열리는 조건 (사용자 2026-12-01): 그 전장(주인 영웅의 캠페인)의 만든 칸을 이 단계로 다 깨면 열린다. -1 = 처음부터 열림.
+## 열리는 조건 (사용자 2026-12-07): 그 전장 칸을 이 단계로 이기면 그 칸에서 열린다 (DifficultyUnlock). -1 = 처음부터 열림.
 ## 보통 -1, 어려움 0(보통 1~3칸), 지옥 1(어려움 1~3칸). 원정 여는 규칙은 따로 (CampaignProgress).
 @export var opens_after_level: int = -1
 ## 잠겼을 때 단추에 쓰는 한 줄 (한국어).
