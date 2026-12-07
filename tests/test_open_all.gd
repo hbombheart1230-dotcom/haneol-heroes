@@ -92,6 +92,8 @@ func test_records_are_not_touched() -> void:
 func test_release_build_ignores_saved_switch() -> void:
 	GameSettings.test_open_all = true  # 시험판에서 켠 저장을 그대로 출시판이 읽어도
 	HitRecordLog.force = false  # headless = 디버그 빌드 아님과 같은 조건
+	if HitRecordLog.enabled():
+		return  # 화면 있는 디버그 실행(편집기)은 출시와 다른 조건이라 볼 수 없다 — CI(headless)에서 본다
 	assert_bool(OpenAll.on()).is_false()
 	var seen := _seen()
 	assert_int(seen[0]).is_equal(1)
