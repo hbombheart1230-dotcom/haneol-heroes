@@ -31,14 +31,14 @@ func test_pass_time_follows_the_sweep_side() -> void:
 	assert_float(InkDragonFx.pass_time(d, Vector2.RIGHT, half, half + 0.15)).is_equal_approx(d.sweep_time, 0.001)
 
 
-func test_path_rises_from_blade_then_coils_in() -> void:
+func test_path_rises_from_blade_then_leaves_forward() -> void:
 	var fx := InkDragonFx.new()
 	fx.data = _haeryong().dragon
 	fx.reach = 220.0
 	var r := fx.reach * fx.data.radius_k
 	assert_float(fx.point(0.0).length()).is_less(r * 0.6)  # 칼끝 가까이서 솟음
 	assert_float(fx.point(0.5).length()).is_between(r - fx.data.wobble_px - 1.0, r + fx.data.wobble_px + 1.0)
-	assert_float(fx.point(1.0 + fx.data.body_len).length()).is_less(r * 0.7)  # 안쪽으로 말림
+	assert_float(fx.point(1.0 + fx.data.body_len).length()).is_greater(r)  # 끝에서 앞(적 쪽)으로 나감
 	assert_float(fx.point(0.5).length()).is_less(fx.reach)  # 그림이 판정 끝 안
 	fx.free()
 

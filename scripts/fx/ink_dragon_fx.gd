@@ -64,7 +64,7 @@ func point(p: float) -> Vector2:
 	elif p > 1.0:
 		rad = lerpf(r, r * data.coil_k, smoothstep(0.0, 1.0, (p - 1.0) / maxf(data.body_len, 0.001)))
 	rad += data.wobble_px * sin(minf(p, 1.0) * data.wobble_waves * TAU)
-	# 끝을 지나면 부채 끝 각도에서 조금만 더 돌며 안쪽으로 말린다 (부채 밖으로 날아가 보이지 않게)
+	# 끝을 지나면 부채 끝에서 앞(적 쪽)으로 꺾여 나간다 (영웅 뒤로 돌아 남지 않게)
 	var ap := p if p <= 1.0 else 1.0 + data.coil_turn * smoothstep(0.0, 1.0, (p - 1.0) / maxf(data.body_len, 0.001))
 	var a := dir.angle() + side * lerpf(-half, half, ap)
 	return Vector2.from_angle(a) * rad
@@ -74,7 +74,8 @@ func _alpha() -> float:
 	var fade_in := minf(_t / 0.04, 1.0)
 	var end := data.sweep_time * (1.0 + data.body_len)
 	var fade_out := clampf(1.0 - (_t - end) / maxf(data.fade_time, 0.001), 0.0, 1.0)
-	return data.tint.a * fade_in * fade_out
+	var leave := 1.0 - 0.8 * smoothstep(1.0, 1.0 + data.body_len, head_p())  # 꺾여 나가는 동안 옅어짐
+	return data.tint.a * fade_in * fade_out * leave
 
 
 func _draw() -> void:
