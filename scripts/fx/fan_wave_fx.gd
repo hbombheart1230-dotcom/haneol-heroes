@@ -1,6 +1,6 @@
 class_name FanWaveFx
 extends Node2D
-## 부채 파도 그림 (FanWaveData): 붓 파도 마루 여럿이 몸 앞 start_px에서 부채 각도로 퍼지며 닿는 끝까지 커진 뒤 옅어진다.
+## 부채 파도 그림 (FanWaveData): 붓 파도 마루 여럿이 부채 둘레에 나란히 서서(물결 앞줄) 몸 앞 start_px에서 닿는 끝까지 커지며 나간 뒤 옅어진다.
 ## 한 노드가 같은 그림을 여러 번 그려 그리기 호출이 하나로 묶인다. 시간은 _process (멈춤·느린 시간 그대로 따름).
 
 var data: FanWaveData
@@ -48,6 +48,6 @@ func _draw() -> void:
 	for i in count:
 		var a := dir.angle() + lerpf(-half, half, (i + 0.5) / float(count))
 		var size := data.crest_size * sc
-		draw_set_transform(Vector2.from_angle(a) * dist, a, Vector2.ONE)
+		draw_set_transform(Vector2.from_angle(a) * dist, a + PI * 0.5, Vector2.ONE)  # 긴 쪽이 부채 둘레, 마루 꼭대기가 바깥 = 펴지는 물결 앞
 		draw_texture_rect(tex, Rect2(-size * 0.5, size), false, col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
