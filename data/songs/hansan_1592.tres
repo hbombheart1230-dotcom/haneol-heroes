@@ -2,9 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/stage_song.gd" id="1_song"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/hansan_a.ogg" id="full_hansan_a"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/full/hansan_b.ogg" id="full_hansan_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/hansan_boss_a.ogg" id="full_hansan_boss_a"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/full/hansan_boss_b.ogg" id="full_hansan_boss_b"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/hansan_1592/intro.ogg" id="intro"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/hansan_1592/outro.ogg" id="outro"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/hansan_1592/instrumental_stage.ogg" id="vo_stage"]
@@ -19,5 +17,5 @@ bar_beats = 4
 boss_bpm = 152.0
 instrumental_stage = ExtResource("vo_stage")
 instrumental_boss = ExtResource("vo_boss")
-stage_takes = Array[AudioStream]([ExtResource("full_hansan_a"), ExtResource("full_hansan_b")])
-boss_takes = Array[AudioStream]([ExtResource("full_hansan_boss_a"), ExtResource("full_hansan_boss_b")])
+stage_takes = Array[AudioStream]([ExtResource("full_hansan_a")])
+boss_takes = Array[AudioStream]([ExtResource("full_hansan_boss_a")])

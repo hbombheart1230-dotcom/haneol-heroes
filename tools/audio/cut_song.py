@@ -55,10 +55,16 @@ def cut(x: np.ndarray, sr: int, start: float, end: float) -> np.ndarray:
     return seg
 
 
+## 게임 음악 음질: Vorbis 품질 0.2 (이름값 96kbps, 48kHz 스테레오에서 실제 약 92kbps). libsndfile은 1 - 품질로 받는다.
+## 사용자 12-07: 음악이 APK의 1/3이라 128 → 96kbps (비교 샘플을 듣고 고름). 모노로 줄이지 않는다.
+OGG_LEVEL = 0.8
+
+
 def write_ogg(path: str, seg: np.ndarray, sr: int) -> None:
     """libsndfile은 OGG를 한 번에 크게 쓰면 죽는 경우가 있어 조금씩 나눠 쓴다."""
     ch = 1 if seg.ndim == 1 else seg.shape[1]
-    with sf.SoundFile(path, "w", samplerate=sr, channels=ch, format="OGG", subtype="VORBIS") as f:
+    with sf.SoundFile(path, "w", samplerate=sr, channels=ch, format="OGG", subtype="VORBIS",
+                      compression_level=OGG_LEVEL) as f:
         for i in range(0, len(seg), 4096):
             f.write(seg[i:i + 4096])
 

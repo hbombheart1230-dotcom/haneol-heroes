@@ -4,6 +4,7 @@
 
 사용자 규칙 (2026-12-07): "OST는 그냥 다 전체 노래 틀어서 이어 끝까지, 자연스럽게 이어 붙이고".
 구간을 잘라 반복하지 않고, 전장마다 곡 전체를 끝까지 틀고 다음 곡으로 짧게 겹쳐 넘긴다 (StageSong.stage_takes·boss_takes).
+- 음질: cut_song.OGG_LEVEL (Vorbis 96kbps).
 - 크기: 평소 곡은 지금 1절 목표, 우두머리 곡은 지금 우두머리 목표 (prepare_v05.TARGET, LUFS). 원본 품질 그대로 ogg.
 - 앞뒤 무음: -50 dBFS 아래인 머리·꼬리만 자른다 (곡 안은 건드리지 않음). 끝은 cut()의 짧은 딸깍 방지 램프.
 """
@@ -21,24 +22,17 @@ from prepare_v05 import TARGET, lufs_fit  # noqa: E402
 
 SILENCE_DB = -50.0
 
-## (id, 원곡, 종류). 1·2장은 무대마다 두 판 (1장 첫 판 = docs/song_prompts.md "실제 쓰는 판"), 3장은 한 판씩.
+## (id, 원곡, 종류). 무대마다 평소·우두머리 한 판씩 (사용자 12-07: B판은 뺌, 원곡 mp3는 build/music_src에 남김).
+## 1장 = docs/song_prompts.md "실제 쓰는 판", 2장 = A판.
 SONGS = [
     ("hansan_a", "hansan_jindo_v2.mp3", "verse"),
-    ("hansan_b", "hansan_jindo_v1.mp3", "verse"),
     ("hansan_boss_a", "boss/hansan_1592.mp3", "boss"),
-    ("hansan_boss_b", "boss/hansan_1592_v2.mp3", "boss"),
     ("manchuria_a", "manchuria_miryang_v1.mp3", "verse"),
-    ("manchuria_b", "manchuria_miryang_v2.mp3", "verse"),
     ("manchuria_boss_a", "boss/manchuria_395.mp3", "boss"),
-    ("manchuria_boss_b", "boss/manchuria_395_v2.mp3", "boss"),
     ("gyeongbok_a", "gyeongbok_arirang_v1.mp3", "verse"),
-    ("gyeongbok_b", "gyeongbok_arirang_v2.mp3", "verse"),
     ("gyeongbok_boss_a", "boss/gyeongbokgung_1433.mp3", "boss"),
-    ("gyeongbok_boss_b", "boss/gyeongbokgung_1433_v2.mp3", "boss"),
     ("chochungdo_a", "chochungdo_jeongseon_v1.mp3", "verse"),
-    ("chochungdo_b", "chochungdo_jeongseon_v2.mp3", "verse"),
     ("chochungdo_boss_a", "boss/chochungdo.mp3", "boss"),
-    ("chochungdo_boss_b", "boss/chochungdo_v2.mp3", "boss"),
     ("noryang", "v05/noryang_stage_B.mp3", "verse"),
     ("noryang_boss", "v05/noryang_boss_A.mp3", "boss"),
     ("silla", "v05/silla_stage_D.mp3", "verse"),
@@ -47,23 +41,15 @@ SONGS = [
     ("sagun_boss", "v05/sagun_boss_B.mp3", "boss"),
     ("mukpodo", "v05/mukpodo_stage_B.mp3", "verse"),
     ("mukpodo_boss", "v05/mukpodo_boss_B.mp3", "boss"),
-    # 2장 새 곡 (docs/song_prompts_ch2.md, 2026-12-07). 사용자가 고르기 전까지 첫 판 A, 다음 판 B.
+    # 2장 새 곡 (docs/song_prompts_ch2.md, 2026-12-07)
     ("myeongnyang_a", "v05/myeongnyang_stage_A.mp3", "verse"),
-    ("myeongnyang_b", "v05/myeongnyang_stage_B.mp3", "verse"),
     ("myeongnyang_boss_a", "v05/myeongnyang_boss_A.mp3", "boss"),
-    # 명량 우두머리 B판(0:51)은 뺌 — 사용자 12-07 '가': 우두머리는 A판 하나만 반복
     ("yodong_a", "v05/yodong_stage_A.mp3", "verse"),
-    ("yodong_b", "v05/yodong_stage_B.mp3", "verse"),
     ("yodong_boss_a", "v05/yodong_boss_A.mp3", "boss"),
-    ("yodong_boss_b", "v05/yodong_boss_B.mp3", "boss"),
     ("tsushima_a", "v05/tsushima_stage_A.mp3", "verse"),
-    ("tsushima_b", "v05/tsushima_stage_B.mp3", "verse"),
     ("tsushima_boss_a", "v05/tsushima_boss_A.mp3", "boss"),
-    ("tsushima_boss_b", "v05/tsushima_boss_B.mp3", "boss"),
     ("chochungdo2_a", "v05/chochungdo2_stage_A.mp3", "verse"),
-    ("chochungdo2_b", "v05/chochungdo2_stage_B.mp3", "verse"),
     ("chochungdo2_boss_a", "v05/chochungdo2_boss_A.mp3", "boss"),
-    ("chochungdo2_boss_b", "v05/chochungdo2_boss_B.mp3", "boss"),
 ]
 
 

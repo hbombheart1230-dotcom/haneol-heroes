@@ -37,9 +37,9 @@ func test_linked_into_the_game() -> void:
 func test_v05_music_is_wired() -> void:
 	var song: StageSong = STAGE.song
 	assert_object(song).is_not_null()
-	# 2장 새 곡 (12-07): 곡 전체 A → B, 우두머리도 A → B (전주·후주 구간 없음)
-	assert_int(song.stage_takes.size()).is_equal(2)
-	assert_int(song.boss_takes.size()).is_equal(2)
+	# 2장 새 곡 (12-07): 평소·우두머리 모두 A판 하나만 반복 (사용자 12-07: B판 뺌). 전주·후주 구간 없음
+	assert_int(song.stage_takes.size()).is_equal(1)
+	assert_int(song.boss_takes.size()).is_equal(1)
 	assert_str(song.stage_takes[0].resource_path).ends_with("/music/full/yodong_a.ogg")
-	assert_str(song.boss_takes[1].resource_path).ends_with("/music/full/yodong_boss_b.ogg")
+	assert_str(song.boss_takes[0].resource_path).ends_with("/music/full/yodong_boss_a.ogg")
 	assert_object(STAGE.music).is_equal(song.stage_takes[0])

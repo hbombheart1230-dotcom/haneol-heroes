@@ -19,7 +19,7 @@ func test_stage_music_loops() -> void:
 	# 무대 음악은 노래(구간 넘나들기)의 본편: 판 중에 반복된다. music(대체 곡)은 그 무대 노래의 본편 파일.
 	assert_object(STAGE.song).is_not_null()
 	var verse := STAGE.song.interactive().get_clip_stream(1)
-	if verse is AudioStreamPlaylist:  # 1장: 두 판을 잇는 반복 재생 목록 (test_song_two_takes)
+	if verse is AudioStreamPlaylist:  # 곡 전체를 처음으로 겹쳐 잇는 반복 재생 목록 (test_song_full_takes)
 		assert_bool((verse as AudioStreamPlaylist).loop).is_true()
 	else:
 		assert_bool((verse as AudioStreamOggVorbis).loop).is_true()
