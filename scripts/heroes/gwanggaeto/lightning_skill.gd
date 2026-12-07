@@ -172,10 +172,9 @@ func _bolt(ctx: SkillContext, rake: WaveRake, at: Vector2, dmg: int, delay: floa
 		if ctx.fx and range_rings:
 			ctx.fx.add_ring(at, sr, 0.3, Color(1, 1, 1))
 	for en in ctx.enemies_in_radius(at, sr):
-		rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, draw if n == 0 else Callable())
+		rake.schedule(en, delay, _crackle(dmg), _no_push(), Vector2.DOWN, Callable())
 		n += 1
-	if n == 0:  # 맞을 적이 없어도 벼락은 떨어진다
-		rake.schedule_fx(delay, draw)
+	rake.schedule_fx(delay, draw)  # 그림·쾅은 적과 따로 (먼저 맞은 벼락에 그 적이 지워져도 큰 벼락 쾅이 사라지지 않게, 검토 12-08)
 	return n
 
 
