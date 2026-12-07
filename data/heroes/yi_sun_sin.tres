@@ -37,6 +37,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/tidal_crest.png" id="art_tidal_crest_1"]
 
 [ext_resource type="Script" path="res://scripts/data/charge_scaling.gd" id="cs_charge"]
+[ext_resource type="Resource" path="res://data/heroes/haeil_cut/yi_sun_sin.tres" id="haeil_cut"]
 
 [ext_resource type="Resource" path="res://data/heroes/bite/yi_sun_sin.tres" id="blade_bite"]
 [ext_resource type="Texture2D" path="res://assets/ui/portraits/yi_sun_sin.png" id="portrait"]
@@ -204,6 +205,8 @@ cast_anim = &"cast_charge"
 range_rings = false
 hero_over_fx = true
 cast_lead = 0.12
+body_motion = ExtResource("bm_lunge")
+cut = ExtResource("haeil_cut")
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("7_counter")

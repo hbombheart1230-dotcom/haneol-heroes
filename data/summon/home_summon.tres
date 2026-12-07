@@ -9,6 +9,11 @@ hero_id = &"yi_sun_sin"
 major_property = &"extra_waves"
 major_value = 2.0
 damage_scale = 0.93
+; 해일 연출 다(12-08)는 판 주인 순신만 — 불러낸 순신은 예전 물결 그대로 (내딛기·멈칫 없음)
+props = {
+"body_motion": null,
+"cut": null
+}
 
 [sub_resource type="Resource" id="e_gw"]
 script = ExtResource("2_entry")
