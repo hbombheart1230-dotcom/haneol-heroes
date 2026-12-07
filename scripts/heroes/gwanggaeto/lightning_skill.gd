@@ -28,6 +28,10 @@ extends SkillDef
 @export var chain_beat: float = 0.09
 @export var crackle_hits: int = 3
 @export var crackle_interval: float = 0.045
+## 벼락을 넓게 흩뿌림 (사용자 12-07 '빨리 많이 치게, 너무 짧은 느낌'): 켜면 벼락 수가 적 수에 묶이지 않고,
+## 적 몫 벼락은 가까운 적부터 먼 적까지 고르게 고르고 남는 벼락은 둘레 바닥(해바라기 나선 자리)에 떨어진다 (번짐 반경 그대로).
+## 끝 큰 벼락은 가장 가까운 적에게. 끄면 예전대로 가까운 적 순서로 적 수만큼.
+@export var spread_bolts: bool = false
 @export_group("다 모으면 끝 큰 벼락 (사용자 2026-12-06 ② A+B)")
 ## 1보다 크면 다 모았을 때 마지막 벼락만 반경이 이만큼 크고 last_gap초 늦게 '쾅' (흔들림·소리). 피해는 다른 벼락과 같다.
 @export var last_radius_mult: float = 1.0
@@ -78,9 +82,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var rake := WaveRake.standalone(ctx, center, crackle_interval)
 	rake.sfx = &"mat_lightning"
 	var t := 0.0
-	var count := mini(bolt_count(charge), targets.size())
+	var spots := bolt_spots(targets, bolt_count(charge), center, r) if spread_bolts else []
+	var count := spots.size() if spread_bolts else mini(bolt_count(charge), targets.size())
 	var full := charge_scaling.is_full(charge) if charge_scaling else charge >= 0.999
-	var has_big := full and last_radius_mult > 1.0 and count > 0
+	var has_big := full and last_radius_mult > 1.0 and count > 0 and (not spread_bolts or not targets.is_empty())
 	var big_at := bolt_beat * (count - 1) + last_gap
 	ChargeBuildupFx.release(ctx.player, big_at if has_big else 0.0)  # 하늘을 쾅까지 붙잡는다
 	if has_big and buildup and buildup.pre_still > 0.0 and ctx.hit_stop_enabled:
@@ -88,8 +93,12 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			if is_instance_valid(ctx.player) and ctx.player.is_inside_tree():
 				GameTime.stop(ctx.player.get_tree(), buildup.pre_still, 0.05, 0.0, true))
 	for i in count:
-		var tg := targets[i]
-		var big := full and last_radius_mult > 1.0 and i == count - 1
+		var big := has_big and i == count - 1
+		if spread_bolts and spots[i] is Vector2:  # 바닥 벼락: 그 자리 번짐 반경 안 적만 (사슬 없음)
+			hits += _bolt(ctx, rake, spots[i], damage, t, false)
+			t += bolt_beat
+			continue
+		var tg: Enemy = spots[i] if spread_bolts else targets[i]
 		hits += _bolt(ctx, rake, tg.global_position, damage, t + (last_gap if big else 0.0), big)
 		if big:
 			_linger(ctx, tg.global_position, t + last_gap)
@@ -112,6 +121,36 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if hits > 0:
 		ctx.shake(0.3)
 	return SkillRun.instant(hits)
+
+
+## 흩뿌림 차례 (spread_bolts): n개 자리. 적 몫(min(n, 적 수))은 거리순 적을 고르게 건너뛰며 골라 먼 쪽부터,
+## 남는 몫은 center 둘레 반경 r 안 해바라기 나선 바닥 자리(Vector2) — 적 몫 사이사이에 섞고, 가장 가까운 적은 맨 끝(큰 벼락).
+## targets는 가까운 순. 순수 (시험).
+static func bolt_spots(targets: Array[Enemy], n: int, center: Vector2, r: float) -> Array:
+	var m := mini(n, targets.size())
+	var hit: Array = []
+	for k in m:  # 거리순 목록을 고르게: k = 0이 가장 가까운 적
+		hit.append(targets[floori(float(k) * targets.size() / m)])
+	hit.reverse()  # 먼 적부터, 가장 가까운 적은 끝
+	var ground: Array = []
+	var g := n - m
+	for k in g:  # 해바라기 나선 (고르게 퍼짐, 난수 없음 = 시뮬과 같은 자리)
+		ground.append(center + Vector2.from_angle(k * 2.39996) * r * 0.92 * sqrt((k + 0.5) / g))
+	var out: Array = []
+	var gi := 0
+	for k in hit.size():  # 적 벼락 사이에 바닥 벼락을 고르게 섞는다
+		var want := roundi(float(k + 1) * g / maxf(hit.size(), 1.0)) if k < hit.size() - 1 else g
+		while gi < want and gi < g and k < hit.size() - 1:
+			out.append(ground[gi])
+			gi += 1
+		if k == hit.size() - 1:
+			while gi < g:
+				out.append(ground[gi])
+				gi += 1
+		out.append(hit[k])
+	if hit.is_empty():
+		out = ground
+	return out
 
 
 ## 벼락 하나 (delay초 뒤): 줄기·불똥은 떨어질 때, 반경 안 적은 지지직 여러 번. 반환: 맞을 적 수.
