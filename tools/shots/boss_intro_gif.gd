@@ -45,7 +45,7 @@ func _run() -> void:
 	var draws: Array[int] = []
 	var t0 := Time.get_ticks_msec()
 	var spawned := 0
-	while Time.get_ticks_msec() - t0 < 2600.0:
+	while Time.get_ticks_msec() - t0 < 4000.0:  # 카드 3.3초 + 여유
 		await RenderingServer.frame_post_draw
 		var t := Time.get_ticks_msec() - t0
 		if spawned < datas.size() and t > 300 + spawned * 150:
