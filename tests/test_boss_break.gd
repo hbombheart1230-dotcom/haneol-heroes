@@ -77,6 +77,7 @@ func test_break_opens_window_then_cc_works_then_regen() -> void:
 	BossBreak.tick(b, 0.016)
 	assert_bool(BossBreak.broken(b)).is_false()
 	assert_float(BossBreak.mult(b)).is_equal(1.0)
+	b.remove_meta(BossBreak.LOCK_UNTIL)  # 무력화 뒤 잠금(lock_after)은 따로 시험 — 여기선 다시 차기만
 	BossBreak.chip(b, b.poise.gauge_max * 0.5)
 	var low := BossBreak.ratio(b)
 	b.set_meta(BossBreak.LAST, EnemyAttack.now_sec() - 10.0)  # 오래전에 깎임
@@ -127,3 +128,18 @@ func test_lock_after_break() -> void:
 	b.set_meta(BossBreak.LOCK_UNTIL, EnemyAttack.now_sec() - 0.01)
 	BossBreak.chip(b, 10.0, d)
 	assert_float(b.poise.gauge).is_equal(10.0)
+
+
+## 우두머리별 게이지 크기 (BossFeelData.break_gauge_mult, 기본 1): 우두머리가 나올 때 게이지 크기에 곱한다.
+func test_per_boss_gauge_mult() -> void:
+	var d := BOSS.duplicate() as EnemyData
+	d.boss_feel = BOSS.boss_feel.duplicate() as BossFeelData
+	assert_float(BOSS.boss_feel.break_gauge_mult).is_greater(0.0)
+	var plain: Enemy = sp.spawn_at(d, Vector2.ZERO)
+	var size := plain.poise.gauge_max
+	plain.free()
+	d.boss_feel.break_gauge_mult = 2.0
+	sp.boss_data = d
+	var e := sp.spawn_boss()
+	e.set_physics_process(false)
+	assert_float(e.poise.gauge_max).is_equal_approx(size * 2.0, 0.01)

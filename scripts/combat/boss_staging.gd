@@ -42,6 +42,8 @@ static func attach(sp: EnemySpawner, e: Enemy) -> BossStaging:
 	if s.big_beat and s.chase:
 		s.big_beat.chase_busy = s.chase.busy
 	s.giant = FixedGiant.attach(e, sp, s.feel.fixed_giant)
+	if e.data.is_boss and e.poise and s.feel.break_gauge_mult != 1.0:  # 우두머리별 무력화 게이지 크기
+		e.poise.gauge_max *= s.feel.break_gauge_mult
 	s._setup_attack()
 	if s.feel.summon_every > 0.0:
 		s._summon_left = s.feel.summon_first if s.feel.summon_first >= 0.0 else s.feel.summon_every
