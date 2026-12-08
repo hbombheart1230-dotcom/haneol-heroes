@@ -140,10 +140,11 @@ static func frame_camera(p: Player, st: StageTheme) -> void:
 		return
 	cam.zoom = Vector2.ONE * (st.camera_zoom if st.camera_zoom > 0.0 else CAM_ZOOM)
 	if st.background_rect.has_area():
-		cam.limit_left = int(st.background_rect.position.x)
-		cam.limit_top = int(st.background_rect.position.y)
-		cam.limit_right = int(st.background_rect.end.x)
-		cam.limit_bottom = int(st.background_rect.end.y)
+		var r := CameraBounds.limits(st.background_rect, st, cam.zoom.y, Feedback.feel_data())  # 게임과 같은 HUD 여백
+		cam.limit_left = int(r.position.x)
+		cam.limit_top = int(r.position.y)
+		cam.limit_right = int(r.end.x)
+		cam.limit_bottom = int(r.end.y)
 	cam.force_update_scroll()
 
 

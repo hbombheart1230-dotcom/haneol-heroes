@@ -71,6 +71,13 @@ extends Resource
 @export var follow_speed: float = 8.0
 @export var dash_follow_speed: float = 14.0
 @export var follow_return_rate: float = 15.0
+## 전장 끝에서 영웅이 HUD 밑에 깔리지 않게 (메인 12-08): 걸을 수 있는 곳 끝에 선 영웅(발)이 화면 위에서 hud_top_px,
+## 아래에서 hud_bottom_px(화면 px, 720x1280 기준) 안쪽에 보이도록 카메라 한계를 지도 밖까지 넓힌다. 0이면 지도 끝 그대로.
+## 위 = 우두머리 막대·점 줄(~200) + 영웅 몸(~120), 아래 = 기술 단추 줄(~110) + 여유.
+@export var hud_top_px: float = 320.0
+@export var hud_bottom_px: float = 130.0
+## 넓힌 쪽 지도 그림 끝이 한지 종이로 번져 나가는 깊이(지도 px, 그림 안쪽으로, MapFringe). 0이면 번짐 없이 바닥색.
+@export var map_fringe_px: float = 150.0
 ## 흔들림 크기 = trauma^exponent × 최대. 2면 작은 값(처치·작은 기술)이 1px도 안 돼 사라져서 1.5.
 @export var shake_exponent: float = 1.5
 ## 기술 시전 흔들림: 맞힘·헛침·반격 (기술마다 정한 소리가 있는 영웅도 같음).

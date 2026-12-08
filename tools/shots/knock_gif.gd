@@ -2,7 +2,8 @@ extends SceneTree
 ## 영웅 날아감·뜸 gif (메인 12-08): 실제 main에서 그 무대 우두머리에게 공격 하나만 쥐여 주고, 영웅 뒤에 졸병 몇을 세운 채
 ## 예고 시작부터 맞고 날아가 쓰러졌다 일어날 때까지 프레임을 찍는다 (f_000.png… + times.txt, capture.yml gif_dir).
 ## 새 API를 쓰지 않아 고치기 전 가지에서도 같은 장면 (전·후 그리기 호출 비교). 결과 줄에 프레임마다 그리기 호출 평균·최대.
-## godot --path . --resolution 720x1280 -s res://tools/shots/knock_gif.gd -- <out 폴더> [무대 id] [영웅 id] [공격 id] [거리 px] [졸병 수]
+## godot --path . --resolution 720x1280 -s res://tools/shots/knock_gif.gd -- <out 폴더> [무대 id] [영웅 id] [공격 id] [거리 px] [졸병 수] [follow]
+## follow = 카메라를 세우지 않고 게임 그대로 영웅을 따라가게 (휴대폰에서 보이는 그대로).
 
 const SOLDIER := preload("res://data/enemies/jurchen_soldier.tres")
 
@@ -20,6 +21,7 @@ func _run() -> void:
 	var skill_id := String(a[3] if a.size() > 3 else "Boss_charge")
 	var dist := float(a[4]) if a.size() > 4 else 200.0
 	var grunts := int(a[5]) if a.size() > 5 else 3
+	var follow := a.size() > 6 and a[6] == "follow"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	GameSettings.title_seen = true
@@ -107,7 +109,7 @@ func _run() -> void:
 		if struck_ms < 0 and boss.attack.state != EnemyAttack.State.WINDUP:
 			struck_ms = Time.get_ticks_msec() - t0
 			boss.attack.hold_left = 9.0  # 한 번만
-			if cam:  # 카메라를 그 자리에 세워 영웅이 날아가는 것이 화면에서 보이게
+			if cam and not follow:  # 카메라를 그 자리에 세워 영웅이 날아가는 것이 화면에서 보이게 (follow면 게임 그대로)
 				cam.top_level = true
 				cam.global_position = spot + Vector2(0, 80)
 		if view and absf(view.rotation) > 1.0:
@@ -116,6 +118,9 @@ func _run() -> void:
 		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
 		lines.append("%d %d" % [Time.get_ticks_msec() - t0, boss.attack.state])
+		if cam and n % 4 == 1:  # 카메라가 영웅을 따라가나 (화면 중심·영웅 자리)
+			print("[knock-gif-cam] ms %d hero %s screen %s" % [Time.get_ticks_msec() - t0, str(player.global_position.round()),
+				str(cam.get_screen_center_position().round())])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
