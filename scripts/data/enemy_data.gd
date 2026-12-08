@@ -108,6 +108,8 @@ extends Resource
 ## 몸 불투명도 (1 = 안 비침), 발쪽이 사라지는 비율, 발밑 도깨비불 크기 배율.
 @export var ghost_body_alpha: float = 1.0
 @export var ghost_fade: float = 0.1
+## 몸 비침 배율 (−1 = BossInkData.see, 기본 불투명). 실제로 떠다니는 귀신형만 0보다 크게 (사용자 12-08).
+@export var see_through: float = -1.0
 @export var ghost_fire_scale: float = 1.0
 @export_group("잘 보이게 (shaders/enemy_rim.gdshader)")
 ## 몸 둘레 망령 빛 테두리 색. 알파가 0이면 셰이더를 쓰지 않는다.

@@ -15,5 +15,5 @@ size = Vector2(6, 12)
 size_end = 0.3
 align_to_velocity = true
 stretch = 2.0
-color = Color(1, 0.92, 0.6, 1)
+color = Color(0.999, 0.909, 0.512, 1)
 color_end = Color(1, 0.75, 0.25, 0)
