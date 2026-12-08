@@ -240,6 +240,7 @@ func _begin_build() -> void:
 
 ## 렌더 프레임 기준 성능 기록 (플레이 중에만).
 func _process(delta: float) -> void:
+	RunOffers.poll_beat(self)  # 장면 끝 박자 뒤 패 (판 시계)
 	if waiting_pick:
 		return
 	if state.is_playing() and not is_choosing():  # 느린 시간 동안은 프레임 시간이 왜곡돼 제외
