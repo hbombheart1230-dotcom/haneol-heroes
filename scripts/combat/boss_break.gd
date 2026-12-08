@@ -7,6 +7,7 @@ extends RefCounted
 ##   회복: 마지막으로 깎인 뒤 regen_delay초 지나면 regen_per_sec씩 다시 찬다 (BossStaging이 tick).
 
 const DATA := preload("res://data/combat/boss_break.tres")
+static var probe_breaks := 0  # probe 전용: 판마다 센 무력화
 ## 무력화가 끝나는 판 시각 (EnemyAttack.now_sec).
 const UNTIL := &"boss_break_until"
 ## 마지막으로 깎인 판 시각.
@@ -80,6 +81,7 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	e.poise.gauge_max *= d.growth
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.break_time)
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
+	probe_breaks += 1
 	print("[vs-break] %s n %d" % [e.data.id, int(e.get_meta(COUNT, 0))])  # probe 전용
 	e._stun_left = maxf(e._stun_left, d.break_time)
 	if e.attack:

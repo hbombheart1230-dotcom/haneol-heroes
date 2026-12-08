@@ -4,6 +4,9 @@ extends RefCounted
 ## (고리·몸 번쩍·영웅 반격 단추 열기), SkillContext.hit이 on_skill_hit: 창 안에 반격 기술이 맞으면 무력화 게이지 크게 + 휘청.
 
 const DATA := preload("res://data/combat/boss_counter.tres")
+static var probe_cues := 0  # probe 전용
+static var probe_hits := 0
+static var probe_shakes := 0
 ## 금빛 창이 끝나는 판 시각 (EnemyAttack.now_sec).
 const UNTIL := &"boss_counter_until"
 ## 마지막으로 본 예고 번호 (같은 예고에 두 번 열지 않게).
@@ -31,6 +34,7 @@ static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 	e.set_meta(SERIAL, a.windup_serial)
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.window)
 	e.set_meta(CUES, int(e.get_meta(CUES, 0)) + 1)
+	probe_cues += 1
 	print("[vs-counter] cue %s n %d" % [e.data.id, int(e.get_meta(CUES, 0))])  # probe 전용
 	var fb := Feedback.instance
 	if fb and fb.fx:
@@ -56,6 +60,7 @@ static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCou
 	en.remove_meta(ARMED)
 	en.remove_meta(UNTIL)
 	en.set_meta(HITS, int(en.get_meta(HITS, 0)) + 1)
+	probe_hits += 1
 	print("[vs-counter] hit %s n %d" % [en.data.id, int(en.get_meta(HITS, 0))])  # probe 전용
 	if BossBreak.applies(en):
 		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max)
