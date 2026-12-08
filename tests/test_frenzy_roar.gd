@@ -34,6 +34,7 @@ func after_test() -> void:
 
 func _boss(level: int = 0) -> Enemy:
 	sp.difficulty_level = level
+	sp.boss_level = level  # 격노 정예 수는 우두머리 고유 수단 단계 (메인 12-08)
 	sp.boss_data = load(BOSS)
 	var e := sp.spawn_boss()
 	e.set_physics_process(false)
