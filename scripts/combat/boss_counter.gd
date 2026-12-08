@@ -56,7 +56,7 @@ static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCou
 	en.remove_meta(UNTIL)
 	en.set_meta(HITS, int(en.get_meta(HITS, 0)) + 1)
 	if BossBreak.applies(en):
-		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max)
+		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max * BossBreak.hit_mult(en))
 	if not BossBreak.broken(en):
 		BossReel.reel(en, d.reel)
 	var fb := Feedback.instance

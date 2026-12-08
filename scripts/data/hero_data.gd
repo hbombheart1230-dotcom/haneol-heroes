@@ -123,3 +123,5 @@ extends Resource
 @export var victory_time: float = 1.2
 ## 우두머리 무력화 게이지에 묶임·느려짐·떨쳐냄이 채우는 몫 배율 (BossBreak, 영웅마다): 묶음 기술이 많은 영웅이 우두머리를 너무 자주 쓰러뜨리지 않게 (메인 12-09).
 @export var break_cc_mult: float = 1.0
+## 우두머리 무력화 게이지에 피해·받아치기가 채우는 몫 배율 (BossBreak, 영웅마다): 묶음 기술이 없는 영웅도 판당 1~2번 쓰러뜨리게 (메인 12-09).
+@export var break_hit_mult: float = 1.0
