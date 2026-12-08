@@ -2,7 +2,7 @@ class_name SmartsLadder
 extends Resource
 ## 난이도 사다리 (사용자 2026-12-01, build/plan/difficulty_structure.md 8-1장):
 ## 자기 전장 보통은 지도 칸마다 어려워짐 < 원정(다른 영웅의 전장) < 어려움 < 지옥(극악).
-##   똑똑함 단계 s = 지도 칸(0·1·2) + 원정 덤(보통에서만) + 난이도 덤(어려움 +2, 지옥 +3).
+##   똑똑함 단계 s = 지도 칸(0·1·2) + 난이도 덤(어려움 +2, 지옥 +3). 보통은 0 (영리함 끔, 메인 12-08 — 원정 덤도 이제 안 씀).
 ##   적 수치 단계(DifficultyCurve) = 지도 칸 + 원정이면 한 칸 더. 난이도는 수치를 올리지 않는다.
 ## 영웅 영구 성장은 따라가지 않는다 (강해지는 맛). 원정 덤은 고정 — 원정을 몇 번 했는지로 오르지 않는다. 바퀴는 세지 않는다.
 ## s를 읽는 곳: 잡몹 성질(Enemy.difficulty_level → EnemyData.active_traits), 중간 우두머리 성질 수(MidBossTraits.for_level),
@@ -28,8 +28,12 @@ func difficulty_bonus(level: int) -> int:
 
 
 ## 난이도 level, 지도 칸 step, 원정 여부에서 똑똑함 단계.
+## 보통(level 0)은 장·원정과 상관없이 0 — 영리함(이어치기 한 고리·졸병 성질·똑똑 대형·앞질러 겨누기·뽑기)은 끈다 (사용자 규칙
+## '보통은 개성 장치 켬, 영리함 끔', 메인 12-08). 보통에서 장이 깊을수록 어려운 몫은 개성 장치·큰 박자·우두머리 손잡이·능력치 배율 표.
 func smarts(level: int, step: int, expedition: bool = false) -> int:
 	var lv := maxi(level, 0)
+	if lv == 0:
+		return 0
 	return maxi(step, 0) + (expedition_smarts if expedition and lv == 0 else 0) + difficulty_bonus(lv)
 
 
