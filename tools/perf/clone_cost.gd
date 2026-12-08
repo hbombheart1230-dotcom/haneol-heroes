@@ -7,6 +7,8 @@ extends SceneTree
 
 const ASSASSIN := preload("res://data/enemies/noryang_assassin.tres")
 const NINJA := preload("res://data/enemies/noryang_dark_ninja.tres")
+const VETERAN := preload("res://data/enemies/silla_wae_veteran.tres")  # mode cry = 신라 고참 떼 함성 돌격 (넷), nocry = 안 외침
+const SOLDIER := preload("res://data/enemies/silla_wae_soldier.tres")
 
 
 func _initialize() -> void:
@@ -17,10 +19,11 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var out := a[0] if a.size() > 0 else "user://"
 	var mode := a[1] if a.size() > 1 else "on"
-	var on := mode == "on" or mode == "dash"
+	var on := mode == "on" or mode == "dash" or mode == "cry"
+	var cry := mode == "cry" or mode == "nocry"
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
-	var main: Node = await ShotStage.open(self, &"noryang_1598", &"yi_sun_sin")
+	var main: Node = await ShotStage.open(self, &"silla_relief_400" if cry else &"noryang_1598", &"gwanggaeto" if cry else &"yi_sun_sin")
 	for i in 120:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -29,7 +32,10 @@ func _run() -> void:
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	sp.active = false
 	var ninja := mode == "dash" or mode == "nodash"
-	var e := sp.spawn_at(NINJA if ninja else ASSASSIN, player.global_position + Vector2(0, -260 if ninja else -420))
+	var e := sp.spawn_at(VETERAN if cry else (NINJA if ninja else ASSASSIN), player.global_position + Vector2(0, -260 if (ninja or cry) else -420))
+	if cry:
+		for i in 3:
+			sp.spawn_at(SOLDIER, player.global_position + Vector2(-110 + 110 * i, -300))
 	var n := e.get_node_or_null(String(EnemyClones.NODE)) as EnemyClones
 	if n:
 		n.set_physics_process(false)
@@ -37,6 +43,11 @@ func _run() -> void:
 		await process_frame
 	if on and n:
 		n.split(player.global_position)
+	if cry:
+		var gc := e.get_node(String(GroupCharge.NODE)) as GroupCharge
+		gc.set_physics_process(false)
+		if on:
+			gc.charge_now(player)
 	if on and ninja:
 		var dc := e.get_node(String(EnemyDashCopy.NODE)) as EnemyDashCopy
 		dc.on_hero_dash(Vector2.RIGHT)

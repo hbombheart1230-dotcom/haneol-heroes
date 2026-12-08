@@ -137,6 +137,8 @@ extends Resource
 @export var clones: CloneData
 ## 내닫기 따라 하기 (노량 검은 닌자): 가까운 영웅이 내닫으면 조금 뒤 같은 쪽으로 내닫아 붙음 (DashCopyData, EnemyDashCopy). 비면 없음.
 @export var dash_copy: DashCopyData
+## 떼 함성 돌격 (신라 왜병 고참): 외치면 둘레 졸병과 한꺼번에 곧게 돌격 (GroupChargeData, GroupCharge). 비면 없음.
+@export var group_charge: GroupChargeData
 
 func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyTraitData]:
 	return pick_traits(traits, level, wave, mode)

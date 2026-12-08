@@ -4,6 +4,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/group_charge_data.gd" id="cry_script"]
 [ext_resource type="Resource" path="res://assets/sprites/silla_wae_chief/silla_wae_chief.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/manchuria_drive.tres" id="trait_manchuria_drive"]
@@ -18,10 +19,34 @@ damage = 19
 cooldown = 1.8
 recovery = 0.3
 
+[sub_resource type="Resource" id="Cry_charge"]
+script = ExtResource("2_attack")
+kind = 4
+anim = &"attack"
+trigger_range = 600.0
+windup = 0.8
+length = 300.0
+width = 60.0
+damage = 19
+cooldown = 2.0
+recovery = 0.9
+bypass_cap = true
+
+[sub_resource type="Resource" id="Cry"]
+script = ExtResource("cry_script")
+trigger_px = 460.0
+first = 6.0
+every = 14.0
+shout_time = 0.7
+count = 4
+ally_radius = 300.0
+charge = SubResource("Cry_charge")
+
 [resource]
 script = ExtResource("1_enemy")
 id = &"silla_wae_veteran"
 display_name = "왜병 고참 망령"
+group_charge = SubResource("Cry")
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 40
