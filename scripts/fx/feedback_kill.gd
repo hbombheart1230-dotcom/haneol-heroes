@@ -29,7 +29,7 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 	f.add_trauma(feel.kill_trauma, dir)
 	HapticPlayer.cue(f, &"kill")  # 잡몹 처치: 지금(설정 0)은 진동 없음
 	f.kick(dir, feel.kill_kick_px)
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := GameTime.now_ms() / 1000.0  # 게임 시각 (게임은 실제 시각 그대로, 시뮬·자동 조작은 판 시각 — 처치 멈춤 간격이 기계 빠르기를 타지 않게, 12-08)
 	# 돌진 타격 처치는 멈추지 않는다 (지나가며 베기). 칼 박힘 중에도 처치 멈춤은 건다
 	if feel.kill_freeze > 0.0 and now - f._last_kill_freeze >= feel.kill_freeze_min_gap and f.is_inside_tree() \
 			and not DashDirection.striking and _hit_stop_on(f):  # 칼 박힘 중에도 처치 멈춤 (순신만 처치 순간이 밋밋하던 원인, docs/research/yi_swing_frames.md)
