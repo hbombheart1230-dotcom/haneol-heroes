@@ -106,7 +106,7 @@ func _replay(ev: Array) -> void:
 		Feedback.vfx_stroke(center - side, center + side, data.stroke_width, data.stroke_time, data.stroke_color)
 	else:
 		Feedback.vfx_stroke(ev[4], pos, data.stroke_width, data.stroke_time, data.stroke_color)
-	if hits(center, player.global_position, data.hit_radius) and _cd <= 0.0:
+	if (int(ev[1]) == Ev.DASH or data.swing_hits) and hits(center, player.global_position, data.hit_radius) and _cd <= 0.0:
 		HitLog.cur = enemy  # 맞은 기록이 그림자 중간으로 셈 (적 공격과 같게)
 		if player.apply_hit(data.damage):
 			_cd = data.hit_cooldown
