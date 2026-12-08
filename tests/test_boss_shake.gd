@@ -72,3 +72,19 @@ func test_trash_ring_stays_and_broken_boss_keeps_it() -> void:
 	var on_boss := _ring(b, 1.0)
 	BossShake.tick(b)
 	assert_bool(on_boss.is_queued_for_deletion()).is_false()
+
+
+## 우두머리 바로 곁이라도 다른 이를 따라가는 고리(졸병·영웅 자기 고리)는 그대로 (검토 12-08).
+func test_near_rings_owned_by_others_stay() -> void:
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	b.phase_invuln = 0.0
+	var t: Enemy = sp.spawn_at(TRASH, Vector2(60, 0))
+	t.set_physics_process(false)
+	var on_trash := _ring(t, 1.0)
+	player.global_position = Vector2(40, 0)
+	var on_hero := _ring(player, 1.0)
+	BossShake.tick(b)
+	assert_bool(on_trash.is_queued_for_deletion()).is_false()
+	assert_bool(on_hero.is_queued_for_deletion()).is_false()
+	assert_int(int(b.get_meta(BossShake.COUNT, 0))).is_equal(0)

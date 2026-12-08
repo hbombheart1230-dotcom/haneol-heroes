@@ -60,6 +60,8 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s.spawner.set_physics_process(false)
 	s.spawner.difficulty_mode = maxi(s.level, 0)
 	s.spawner.difficulty_level = s.smarts()
+	var lad := SmartsLadder.get_default()
+	s.spawner.boss_level = lad.boss_smarts(s.level, s.map_step, s.expedition) if lad else s.smarts()  # 길막 벽·격노 정예 (게임 StageApply와 같게)
 	s.spawner.mid_traits = MidBossTraits.for_level(s.smarts())
 	if boss_data:
 		boss_data = BossDraw.apply(boss_data, sd, -1, s.smarts(), s.level)  # 보통은 그대로 (뽑기 0)
