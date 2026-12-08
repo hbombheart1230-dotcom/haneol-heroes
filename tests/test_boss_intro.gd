@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 우두머리 등장 소개 카드 (BossIntroCard·BossIntroPlan): 처음은 길게·본 적 있으면 짧게, 무리는 한 카드에 셋까지,
+## 우두머리 등장 소개 카드 (BossIntroCard·BossIntroPlan): 처음 만날 때 한 번만 (본 적 있으면 카드 없이 평소 이름 띠), 무리는 한 카드에 셋까지,
 ## 소개가 없는 적·시뮬(판 시각 시계)·headless는 예전 이름 띠 그대로, 카드가 맡으면 이름 띠는 그리지 않는다.
 
 var _saved_tips: PackedStringArray
@@ -40,30 +40,39 @@ func _card() -> BossIntroCard:
 	return c
 
 
-func test_first_time_is_long_then_short() -> void:
-	var f := BossIntroFeel.new()
-	assert_float(BossIntroPlan.length([&"a"], PackedStringArray(), f)).is_equal(f.first_time)
+func test_first_meet_only() -> void:
+	assert_bool(BossIntroPlan.first_meet([&"a"], PackedStringArray())).is_true()
 	var seen := PackedStringArray([BossIntroPlan.seen_key(&"a")])
-	assert_float(BossIntroPlan.length([&"a"], seen, f)).is_equal(f.seen_time)
-	assert_float(BossIntroPlan.length([&"a", &"b"], seen, f)).is_equal(f.first_time)  # 무리에 처음인 것이 있으면 길게
+	assert_bool(BossIntroPlan.first_meet([&"a"], seen)).is_false()
+	assert_bool(BossIntroPlan.first_meet([&"a", &"b"], seen)).is_true()  # 무리에 처음인 것이 있으면 카드
 
 
 func test_slow_window_fits_user_range() -> void:
 	var f := BossIntroFeel.get_default()
 	assert_float(f.first_time).is_between(1.2, 1.6)
 	assert_float(f.slow_scale).is_equal_approx(0.15, 0.001)
-	assert_float(f.seen_time).is_less_equal(0.6)
 	assert_float(BossIntroPlan.invuln(f.first_time, f)).is_greater(f.first_time * f.slow_scale)  # 느린 동안 다 덮는다
 
 
-func test_offer_marks_seen_and_second_time_is_names_only() -> void:
+## 두 번째 만남: 카드 없음 (false → 평소 이름 띠), 느려짐·무적도 없음 (카드를 열지 않으니 GameTime.stop·무적을 걸지 않는다).
+func test_offer_marks_seen_and_second_time_shows_nothing() -> void:
 	var c := _card()
 	var d := _boss(&"wakizaka")
 	assert_bool(c.offer(_enemy(d))).is_true()
-	assert_bool(c.full).is_true()
 	assert_bool(GameSettings.tips_seen.has(BossIntroPlan.seen_key(&"wakizaka"))).is_true()
-	assert_bool(c.offer(_enemy(d))).is_true()
-	assert_bool(c.full).is_false()
+	c._start_ms = -1  # 첫 카드 끝남
+	assert_bool(c.offer(_enemy(d))).is_false()
+	assert_bool(c.showing()).is_false()
+
+
+func test_banner_takes_seen_boss_as_usual() -> void:
+	var banner: BossBanner = auto_free(BossBanner.new())
+	add_child(banner)
+	banner.card.apply_effects = false
+	GameSettings.tips_seen = PackedStringArray([BossIntroPlan.seen_key(&"chief2")])
+	banner.show_boss(_enemy(_boss(&"chief2")))
+	assert_bool(banner._card_on).is_false()  # 평소 이름 띠
+	assert_bool(banner.card.showing()).is_false()
 
 
 func test_group_joins_one_card_up_to_three() -> void:
@@ -137,11 +146,10 @@ func test_guest_title_gets_gaekgwi_mark() -> void:
 	assert_str(c.title_of(plain)).is_equal("칭호")
 
 
-func test_late_neighbour_joins_short_card_not_new_one() -> void:
+## 처음 카드가 떠 있으면 본 적 있는 이웃도 같은 무리 카드에 (새 카드 아님).
+func test_seen_neighbour_joins_open_first_card() -> void:
 	var c := _card()
-	var a := _boss(&"m_a", "", false)
-	GameSettings.tips_seen = PackedStringArray([BossIntroPlan.seen_key(&"m_a")])  # 본 적 있음 → 0.6초 카드
-	c.offer(_enemy(a))
-	c._start_ms = -1  # 짧은 카드가 이미 끝남 (무리 모으기 0.8초 안)
+	GameSettings.tips_seen = PackedStringArray([BossIntroPlan.seen_key(&"m_b")])
+	assert_bool(c.offer(_enemy(_boss(&"m_a", "", false)))).is_true()
 	assert_bool(c.offer(_enemy(_boss(&"m_b", "", false)), true)).is_true()
-	assert_int(c.entries.size()).is_equal(2)  # 새 카드가 아니라 같은 무리에 더함
+	assert_int(c.entries.size()).is_equal(2)

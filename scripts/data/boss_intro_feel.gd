@@ -5,9 +5,8 @@ extends Resource
 const PATH := "res://data/combat/boss_intro_feel.tres"
 static var _cached: BossIntroFeel
 
-## 처음 볼 때 카드 길이와, 이미 본 적이면 이름만 짧게.
+## 처음 만날 때 카드 길이 (본 적 있으면 카드 없음).
 @export var first_time: float = 1.5
-@export var seen_time: float = 0.6
 ## 카드 동안 게임 시간 배율과 끝에서 1로 돌아오는 구간.
 @export var slow_scale: float = 0.15
 @export var ramp: float = 0.25
