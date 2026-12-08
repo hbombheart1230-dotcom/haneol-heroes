@@ -10,6 +10,7 @@ const BOSSES := {
 	"res://data/enemies/tsushima_pirate_chief.tres": "tsushima_chief",
 	"res://data/enemies/silla_relief_chief.tres": "silla_great_chief",
 	"res://data/enemies/noryang_shimazu.tres": "noryang_shimazu",
+	"res://data/enemies/chochungdo2_mantis.tres": "cc2_mantis",
 }
 
 
