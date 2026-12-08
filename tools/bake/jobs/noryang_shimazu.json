@@ -143,18 +143,18 @@
   "live_clips": [
     {
       "key": "l_leap",
-      "src": "Jump_and_Slam_Back_Down",
-      "from": "res://assets/models/meshy/web_src/yi_sun_sin_web_meshyrig.glb",
+      "src": "Charged_Ground_Slam",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
       "loop": false,
       "aim": true,
       "times": [
-        0.2,
-        0.5,
-        0.9,
-        1.3,
-        1.85,
-        2.1,
-        2.6
+        0.1,
+        0.25,
+        0.4,
+        1.45,
+        1.75,
+        2.2,
+        2.95
       ],
       "strike_i": 4
     },
