@@ -30,7 +30,7 @@ func test_skull_ninja_throws_a_short_three_way_fan() -> void:
 	var a := SKULL.attack
 	assert_int(a.kind).is_equal(EnemyAttackData.Kind.SHOOT)
 	assert_int(a.shot_count).is_equal(3)
-	assert_float(a.windup).is_equal_approx(0.5, 0.001)
+	assert_float(a.windup).is_equal_approx(0.6, 0.001)  # 공통 예고 바닥 min_windup 0.6 (18.8 고침)
 	assert_int(a.damage).is_equal(SOLDIER.attack.damage)
 	assert_float(a.projectile_range).is_less_equal(320.0)  # 사거리 짧음
 	assert_bool(a.projectile_to_edge).is_false()
