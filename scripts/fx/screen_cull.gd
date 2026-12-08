@@ -14,7 +14,7 @@ static func on_screen(node: CanvasItem, p: Vector2, margin: float) -> bool:
 	var vp := node.get_viewport()
 	if vp == null or vp.get_camera_2d() == null:
 		return false
-	var view := vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+	var view := CameraView.rect(vp)  # 흔들림 뺀 화면 (탄 지우기 판정)
 	return view.grow(margin).has_point(p)
 
 
