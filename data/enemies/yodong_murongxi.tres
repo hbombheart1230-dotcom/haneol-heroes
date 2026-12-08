@@ -290,9 +290,9 @@ look_fade = 2.0
 
 [sub_resource type="Resource" id="Beat_snow3_marks"]
 script = ExtResource("9_mark")
-count = 6
+count = 4
 spread = 170.0
-radius = 100.0
+radius = 130.0
 patch = ExtResource("bb_yodong_ice")
 
 [sub_resource type="Resource" id="Beat_snow3"]
@@ -311,9 +311,9 @@ resource_name = "beat_snow3"
 
 [sub_resource type="Resource" id="Beat_snow2_marks"]
 script = ExtResource("9_mark")
-count = 5
+count = 3
 spread = 250.0
-radius = 100.0
+radius = 130.0
 patch = ExtResource("bb_yodong_ice")
 
 [sub_resource type="Resource" id="Beat_snow2"]
@@ -334,9 +334,9 @@ resource_name = "beat_snow2"
 
 [sub_resource type="Resource" id="Beat_snow1_marks"]
 script = ExtResource("9_mark")
-count = 4
+count = 2
 spread = 330.0
-radius = 100.0
+radius = 130.0
 patch = ExtResource("bb_yodong_ice")
 
 [sub_resource type="Resource" id="Beat_snow1"]

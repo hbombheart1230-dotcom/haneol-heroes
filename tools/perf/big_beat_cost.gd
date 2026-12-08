@@ -1,8 +1,8 @@
 extends SceneTree
 ## 우두머리 큰 박자 그리기 비용 (규칙 12-02: 전후 그리기 호출·도형 수). 그 전장 무대에 우두머리를 세우고 영웅(무적)이
 ## 300px 둘레를 천천히 돌게 한 뒤 12초 동안 프레임마다 잰다. on = 큰 박자를 곧바로 (시계 1초), off = 큰 박자 없음 (전).
-## godot --path . --resolution 330x587 -s res://tools/perf/big_beat_cost.gd -- <out(무시)> <stage> <hero> <boss tres 이름> <on|off>
-## 결과 줄: BBCOST <우두머리> <on|off> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> beats <n>
+## godot --path . --resolution 330x587 -s res://tools/perf/big_beat_cost.gd -- <out(무시)> <stage> <hero> <boss tres 이름> <on|off|lines1>
+## 결과 줄: BBCOST <우두머리> <on|off|lines1> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> beats <n>
 
 
 func _initialize() -> void:
@@ -24,8 +24,10 @@ func _run() -> void:
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(9999.0)
 	var d := ResourceLoader.load("res://data/enemies/%s.tres" % boss, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData
-	if mode == "off":
+	if mode == "off" or mode == "lines1":
 		d.boss_feel.big_beat = null
+	if mode == "lines1":  # 체력 줄 눈금 없이 (HUD 그리기 비교)
+		d.boss_feel.hp_lines = 1
 	elif d.boss_feel.big_beat:
 		d.boss_feel.big_beat.first = 1.0
 	sp.boss_data = d
