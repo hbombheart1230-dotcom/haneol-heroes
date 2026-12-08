@@ -62,13 +62,15 @@ def adopt(name: str) -> None:
     """지금 게임 시트(구운 그대로)를 원본 자리로 옮긴다."""
     src, dst = os.path.join(SRC, name), os.path.join(DST, name)
     os.makedirs(src, exist_ok=True)
+    for f in set(pngs(src)) - set(pngs(dst)):  # 다시 구우며 빠진 동작의 옛 원본은 지운다
+        os.remove(os.path.join(src, f))
     for f in pngs(dst):
         shutil.copy2(os.path.join(dst, f), os.path.join(src, f))
 
 
 def build(name: str, p: dict, check: bool) -> bool:
     src, dst = os.path.join(SRC, name), os.path.join(DST, name)
-    same = True
+    same = pngs(src) == pngs(dst) if check else True  # 원본 없는 게임 시트(새로 구운 동작)도 다름
     for f in pngs(src):
         im = Image.open(os.path.join(src, f)).convert("RGBA")
         out = Image.fromarray(recolor(np.asarray(im), p), "RGBA")
@@ -82,10 +84,18 @@ def build(name: str, p: dict, check: bool) -> bool:
 
 def main(argv: list) -> None:
     conf = json.load(open(CONF, encoding="utf-8"))
-    os.makedirs(SRC, exist_ok=True)
-    open(os.path.join(SRC, ".gdignore"), "w").close()
     check = "--check" in argv
-    rebaked = argv[argv.index("--rebaked") + 1] if "--rebaked" in argv else None
+    rebaked = None
+    if "--rebaked" in argv:
+        i = argv.index("--rebaked")
+        if check or i + 1 >= len(argv) or argv[i + 1] not in conf["sheets"]:
+            sys.exit("--rebaked 뒤에 recolor_sheets.json의 시트 이름 하나 (--check와 함께 쓰지 않음)")
+        rebaked = argv[i + 1]
+        if os.path.isdir(os.path.join(SRC, rebaked)) and build(rebaked, dict(conf["defaults"], **conf["sheets"][rebaked]), True):
+            sys.exit(rebaked + ": 지금 시트가 이미 다시 칠한 것과 같다 — 다시 굽지 않았으면 --rebaked 없이 돌린다 (두 번 칠함 막음)")
+    if not check:
+        os.makedirs(SRC, exist_ok=True)
+        open(os.path.join(SRC, ".gdignore"), "w").close()
     bad = []
     for name, extra in conf["sheets"].items():
         p = dict(conf["defaults"], **extra)
