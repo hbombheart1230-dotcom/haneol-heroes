@@ -8,6 +8,7 @@ const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
 	"res://data/enemies/four_garrisons_chief.tres": "four_garrisons_chief",
 	"res://data/enemies/tsushima_pirate_chief.tres": "tsushima_chief",
+	"res://data/enemies/silla_relief_chief.tres": "silla_great_chief",
 }
 
 
