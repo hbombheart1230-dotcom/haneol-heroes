@@ -112,3 +112,12 @@ func test_hp_lines_left() -> void:
 	assert_int(BossHpLines.left(0.0, 12)).is_equal(0)
 	assert_int(BossHpLines.left(0.7, 1)).is_equal(1)
 	assert_int(BOSS.boss_feel.hp_lines).is_equal(12)
+
+
+## 체력 줄 눈금은 한 장 띠 (그리기 한 번): 같은 크기면 같은 그림을 다시 쓴다.
+func test_hp_lines_strip_is_one_cached_texture() -> void:
+	var a := BossHpLines.strip(12, Vector2i(600, 22))
+	if a == null:  # 헤드리스(그림 자료를 못 읽음)에서는 눈금 없이 지나간다
+		return
+	assert_object(BossHpLines.strip(12, Vector2i(600, 22))).is_same(a)
+	assert_vector(Vector2(a.get_size())).is_equal(Vector2(600, 22))
