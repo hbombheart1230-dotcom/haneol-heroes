@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead() or enemy.has_meta(EnemyDeathPose.META):  # 쓰러짐·물러남도 (독립 검토)
 		_clear()
 		return
-	_decoys = _decoys.filter(func(x: Enemy) -> bool: return is_instance_valid(x) and not x.is_queued_for_deletion())
+	_decoys.assign(_decoys.filter(func(x: Variant) -> bool: return is_instance_valid(x) and not (x as Object).is_queued_for_deletion()))  # filter는 형 없는 배열 (assign으로), 풀린 가짜는 형 인자로 받지 않게
 	if not _decoys.is_empty():
 		_life -= delta
 		if _life <= 0.0:

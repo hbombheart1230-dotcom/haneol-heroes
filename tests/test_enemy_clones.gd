@@ -119,3 +119,14 @@ func test_splits_when_hero_near_then_waits() -> void:
 	assert_int(_decoys().size()).is_equal(0)
 	n._physics_process(0.1)
 	assert_int(_decoys().size()).is_equal(0)  # every초 기다림
+
+
+func test_freed_decoy_is_dropped_without_error() -> void:  # 18.8 지옥 노량 시뮬: filter 결과를 Array[Enemy]에 넣다 SCRIPT ERROR (assign으로)
+	var e := _real(Vector2(0, -200))
+	var n := e.get_node(String(EnemyClones.NODE)) as EnemyClones
+	n.split(Vector2.ZERO)
+	var ds := _decoys()
+	(ds[0] as Node).free()
+	n._physics_process(0.016)
+	assert_int(n._decoys.size()).is_equal(1)
+	assert_bool(n._decoys.is_typed()).is_true()
