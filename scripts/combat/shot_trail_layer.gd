@@ -18,7 +18,7 @@ var _items: Array[Node2D] = []
 ## 탄(EnemyArrow) 또는 포탄 예고를 시작한 적을 그 부모(전장)의 층에 맡긴다 (층이 없으면 붙인다, 붙는 프레임 다음부터 그림).
 static func ensure(n: Node2D) -> void:
 	var host := n.get_parent() if n else null
-	if host == null or not (host is EnemySpawner) or not ShotTrailData.default().enabled:
+	if host == null or not (host is EnemySpawner) or not ShotTrailData.default().enabled or host.is_queued_for_deletion():
 		return
 	var l: Variant = host.get_meta(META) if host.has_meta(META) else null
 	var layer: ShotTrailLayer = l if l != null and is_instance_valid(l) else null
@@ -26,9 +26,22 @@ static func ensure(n: Node2D) -> void:
 		layer = ShotTrailLayer.new()
 		layer.name = "ShotTrailLayer"
 		host.set_meta(META, layer)
-		host.add_child.call_deferred(layer)
+		if host.is_inside_tree() and host.is_node_ready():  # 판 중엔 바로 붙인다 — 미루면 판을 한 틀 안에 내리는 시험(시뮬)에서 붙기 전에 고아로 남음 (18.7)
+			host.add_child(layer)
+		else:
+			_attach.call_deferred(host, layer)
 	if not layer._items.has(n):
 		layer._items.append(n)
+
+
+## 다음 틀에 전장에 붙인다. 그새 전장이 내려졌으면(판 끝·시험 정리) 층을 지운다 — 붙지 못한 층이 고아로 남던 것 (18.7 통합: 고아 노드).
+static func _attach(host: Node, layer: ShotTrailLayer) -> void:
+	if not is_instance_valid(layer):
+		return
+	if is_instance_valid(host) and host.is_inside_tree() and not host.is_queued_for_deletion():
+		host.add_child(layer)
+	else:
+		layer.free()
 
 
 ## 적 탄 그림 z (EnemyArrow._ready): 켜져 있으면 기술 효과 위로.
