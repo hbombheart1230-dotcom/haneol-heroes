@@ -2,8 +2,8 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 전장 사건 난이도 짝 (전장 사건 12-08: 사건 틀·화약통·적끼리 맞기·한산 포격). 측정 전용, 게임 코드는 그대로.
 ## 같은 씨앗·같은 러너에서 '켬'(데이터 그대로)과 '끔'(전장 사건·화약통을 무대 장치 목록에서 빼고 적끼리 맞기 비율 0)을 차례로 돈다.
 ## 끔은 자원 값을 판 동안만 바꾸고 판이 끝나면 되돌린다 (헤드리스는 스위치가 안 돎, 게임에 새 스위치 없음).
-## HH_FF_SCALES=1.5_1.3 (선택): 켬을 적끼리 맞기 변형마다 따로 돈다. 값 = 문턱[:arm_px[:ordinary_chance]] (예 1.5:70:0.25)
-##   → 영웅 칸 @on1.5, @on1.5:70:0.25 ….
+## HH_FF_SCALES=1.5_1.3 (선택): 켬을 적끼리 맞기 변형마다 따로 돈다. 값 = 문턱[-arm_px[-ordinary_chance]] (예 1.5-70-0.25, 워크플로가 값에 - . _ 만 받음)
+##   → 영웅 칸 @on1.5, @on1.5-70-0.25 ….
 ## 나머지 env는 game_autopilot 그대로 (HH_AP_STAGE·HH_AP_SEED_BASE·HH_AP_SEED_N·HH_AP_MISS·HH_AP_PORTRAIT·HH_AP_DIFFICULTY).
 ## 줄 (판마다, 영웅 칸에 @on/@off):
 ##   [vs-game] <전장>/<영웅>@on miss ... (VsTally.line 그대로 → miss50)
@@ -81,7 +81,7 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 	var base := [ff.min_shot_scale, ff.arm_px, ff.ordinary_chance]
 	var variants: Array = []  # [이름, 문턱, arm, 확률] — 빈 이름 = 데이터 그대로, "off" = 끔
 	for v in OS.get_environment("HH_FF_SCALES").split("_", false):
-		var p := v.split(":")
+		var p := v.split("-")
 		variants.append([v, float(p[0]), float(p[1]) if p.size() > 1 else base[1], float(p[2]) if p.size() > 2 else base[2]])
 	if variants.is_empty():
 		variants.append(["", base[0], base[1], base[2]])
