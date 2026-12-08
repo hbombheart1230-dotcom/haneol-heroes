@@ -133,6 +133,13 @@ extends Resource
 
 ## 난이도 단계 level에서 켜진 성질 (min_level 이하). 보통(0)은 성질에 normal_from_wave가 있고 wave(1부터)가 그 이상일 때만, 아니면 빈 목록 = 지금 그대로.
 ## level = 똑똑함 단계 (SmartsLadder), mode = 고른 난이도: 지옥 전용 성질(hell_only)은 mode 2에서만.
+## 분신 (노량 붉은 자객): 영웅에게 다가가면 가짜를 세움 (CloneData, EnemyClones). 비면 없음.
+@export var clones: CloneData
+## 내닫기 따라 하기 (노량 검은 닌자): 가까운 영웅이 내닫으면 조금 뒤 같은 쪽으로 내닫아 붙음 (DashCopyData, EnemyDashCopy). 비면 없음.
+@export var dash_copy: DashCopyData
+## 떼 함성 돌격 (신라 왜병 고참): 외치면 둘레 졸병과 한꺼번에 곧게 돌격 (GroupChargeData, GroupCharge). 비면 없음.
+@export var group_charge: GroupChargeData
+
 func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyTraitData]:
 	return pick_traits(traits, level, wave, mode)
 

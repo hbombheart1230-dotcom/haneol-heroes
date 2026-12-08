@@ -1139,3 +1139,11 @@ msgstr "Wa Ghost Soldier"
 #: data/enemies/silla_wae_heavy.tres:display_name
 msgid "왜 망령 중장"
 msgstr "Wa Ghost Heavy"
+
+#: data/enemies/yodong_sapper.tres:display_name
+msgid "후연 망령 땅굴 공병"
+msgstr "Yan Ghost Sapper"
+
+#: data/enemies/silla_wae_jumper.tres:display_name
+msgid "왜 망령 뛰어드는 졸병"
+msgstr "Wa Ghost Leaper"
