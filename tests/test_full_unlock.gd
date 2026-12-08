@@ -69,7 +69,7 @@ func _progress(cleared: Dictionary = {}) -> CampaignProgress:
 
 func test_shipped_rules_are_off_and_describe_the_free_part() -> void:
 	var r := load(FullUnlock.RULES_PATH) as FullUnlockRules
-	assert_bool(r.enabled).is_false()  # 시험판에서는 아무것도 안 잠긴다
+	assert_bool(r.enabled).is_true()  # 결제 시험판 가지만: 잠금 켬 (출시 기본은 끔)
 	assert_str(r.product_id).is_equal("full_unlock")
 	for h in ["gwanggaeto", "sejong", "shin_saimdang"]:
 		assert_bool(r.is_slot_free(StringName(h), 0)).is_true()
@@ -84,7 +84,8 @@ func test_shipped_rules_are_off_and_describe_the_free_part() -> void:
 
 
 func test_rules_off_locks_nothing() -> void:
-	FullUnlock.rules_override = null  # 파일 규칙 (꺼짐)
+	FullUnlock.rules_override = (load(FullUnlock.RULES_PATH) as FullUnlockRules).duplicate() as FullUnlockRules  # 결제 시험판 가지: 파일은 켜져 있어 끈 복사본으로
+	FullUnlock.rules_override.enabled = false
 	assert_bool(FullUnlock.enforcing()).is_false()
 	assert_bool(FullUnlock.slot_locked(&"sejong", 2)).is_false()
 	assert_bool(FullUnlock.difficulty_locked(2)).is_false()

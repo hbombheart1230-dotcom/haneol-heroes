@@ -246,4 +246,4 @@ func test_no_query_when_locks_off_and_flag_off() -> void:
 
 func test_shipped_rules_keep_query_off() -> void:
 	var r := load(FullUnlock.RULES_PATH) as FullUnlockRules
-	assert_bool(r.query_on_start).is_false()  # 출시 기본은 끔 (결제 시험판 가지 release/*-billingtest에서만 켬)
+	assert_bool(r.query_on_start).is_true()  # 결제 시험판 가지만 켬 (출시 기본은 끔)
