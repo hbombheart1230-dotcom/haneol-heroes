@@ -22,6 +22,8 @@ uniform vec4 ghost_color : source_color = vec4(0.0);
 // 망령 몸 불투명도 (1 = 안 비침), 칸 아래에서 사라지는 비율.
 uniform float ghost_body_alpha = 1.0;
 uniform float ghost_fade = 0.1;
+// 몸 비침 배율 (BossInk.see: 기본 0 = 불투명, 떠다니는 귀신형만 EnemyData.see_through).
+uniform float see_mult = 1.0;
 // 망령 테두리에 망령 색을 섞는 비율 (1이면 예전처럼 망령 색만).
 uniform float ghost_rim_mix = 1.0;
 // 테두리 바깥 옅은 번짐 진하기 (0이면 없음).
@@ -123,7 +125,7 @@ void fragment() {
 	float y = clamp(cell_px > 0.0 ? (cell_v.y + cell_px * 0.5) / cell_px : (UV.y - lo.y) / max(hi.y - lo.y, 1e-5), 0.0, 1.0);
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, y) * g;  // 발쪽일수록 1
 	body = mix(body, ghost_color.rgb * 1.2, foot * 0.6);
-	float a = tex.a * mix(1.0, ghost_body_alpha, g) * (1.0 - foot * 0.5);
+	float a = tex.a * mix(1.0, ghost_body_alpha, g * see_mult) * (1.0 - foot * 0.5 * see_mult);  // 비침만 see_mult배 (물듦은 그대로)
 	vec4 col = vec4(clamp(body, 0.0, 1.0), a) * node_color;
 	float wave = 0.7 + 0.3 * sin(TIME * 5.0 + cell_v.y * 0.0469 + cell_v.x * 0.026);  // 일렁이는 테두리: 칸 기준 (시트 1280×960일 때 UV 곱과 같은 간격, 프레임이 바뀌어도 무늬가 튀지 않게)
 	// 망령이면 테두리 색을 망령 색 쪽으로 반쯤 섞고 일렁이게 (진하기는 rim_color 그대로 → 어두운 바닥에서도 보인다)

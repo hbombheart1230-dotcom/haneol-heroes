@@ -24,6 +24,6 @@ size = Vector2(30, 48)
 size_end = 0.4
 align_to_velocity = true
 stretch = 1.2
-color = Color(0.7, 0.9, 1, 0.9)
+color = Color(0.0921, 0.944, 0.993, 0.9)
 color_end = Color(0.2, 0.5, 0.85, 0)
 part_art = Array[Texture2D]([ExtResource("art_spray_1"), ExtResource("art_spray_2"), ExtResource("art_spray_3"), ExtResource("art_spray_4"), ExtResource("art_spray_5"), ExtResource("art_spray_6")])

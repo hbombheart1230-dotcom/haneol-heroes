@@ -8,4 +8,4 @@ strike_anim = &"cast_dash"
 strike_frame = 1
 evade_anim = &"backstep"
 evade_frame = 3
-afterimage_color = Color(0.8, 0.9, 1, 1)
+afterimage_color = Color(0.0921, 0.944, 0.993, 1)

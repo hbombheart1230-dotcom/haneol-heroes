@@ -34,7 +34,15 @@ static func apply(m: ShaderMaterial, d: EnemyData) -> void:
 	m.set_shader_parameter("ink_outline_px", o.x if on else 0.0)
 	m.set_shader_parameter("ink_outline_alpha", o.y if on else 0.0)
 	m.set_shader_parameter("ink_outline_color", data().outline_color)
+	m.set_shader_parameter("see_mult", see(d))
 	apply_contrast(m, d, stage_color)
+
+
+## 몸 비침 배율: 적 자료가 정했으면(떠다니는 귀신형, EnemyData.see_through ≥ 0) 그 값, 아니면 BossInkData.see (기본 0 = 불투명).
+static func see(d: EnemyData) -> float:
+	if d != null and d.see_through >= 0.0:
+		return d.see_through
+	return data().see
 
 
 ## 우두머리·중간 우두머리 대비색: 테두리빛을 전장 대비색 쪽으로, 번짐·채도·밝기 조금 위로. 일반 적·대비색 없음이면 그대로 (채도 1).

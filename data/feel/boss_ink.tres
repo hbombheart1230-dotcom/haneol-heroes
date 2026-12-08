@@ -29,3 +29,4 @@ boss_contrast_lift = 0.04
 mid_contrast_lift = 0.02
 grunt_outline_px = 1.5
 grunt_outline_alpha = 0.75
+see = 0.0

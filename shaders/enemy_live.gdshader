@@ -48,6 +48,8 @@ uniform float tint_mix = 0.0;
 uniform vec4 ghost_color : source_color = vec4(0.0);
 uniform float ghost_body_alpha = 1.0;
 uniform float ghost_fade = 0.1;
+// 몸 비침 배율 (BossInk.see: 기본 0 = 불투명, 떠다니는 귀신형만 EnemyData.see_through).
+uniform float see_mult = 1.0;
 uniform float ghost_rim_mix = 1.0;
 uniform float halo_alpha = 0.0;
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
@@ -147,7 +149,7 @@ void fragment() {
 	float g = ghost_color.a;
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, UV.y) * g;
 	rbody = mix(rbody, ghost_color.rgb * 1.2, foot * 0.6);
-	float ra = inked.a * mix(1.0, ghost_body_alpha, g) * (1.0 - foot * 0.5);
+	float ra = inked.a * mix(1.0, ghost_body_alpha, g * see_mult) * (1.0 - foot * 0.5 * see_mult);  // 비침만 see_mult배 (물듦은 그대로)
 	vec4 rcol = vec4(clamp(rbody, 0.0, 1.0), ra) * v_mod;
 	float wave = 0.7 + 0.3 * sin(TIME * 5.0 + UV.y * 60.0 + UV.x * 25.0);
 	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix);

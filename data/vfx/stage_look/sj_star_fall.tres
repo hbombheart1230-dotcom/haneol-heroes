@@ -14,6 +14,6 @@ decal_time = 0.45
 decal_grow = 0.9
 decal_upright = true
 glow = 0.6
-glow_color = Color(1, 0.9, 0.55, 1)
+glow_color = Color(0.995, 0.889, 0.496, 1)
 art_fill = 0.9
 gold_ring = false
