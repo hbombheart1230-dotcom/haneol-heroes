@@ -158,6 +158,14 @@ func test_play_query_reports_ownership_both_ways() -> void:
 	assert_array(p[1].acked).is_empty()  # 이미 확인된 구매는 다시 확인하지 않는다
 
 
+func test_play_pending_then_purchased_unlocks_and_acknowledges() -> void:
+	var p := _play()
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(2)]}, false)  # 대기
+	p[0]._on_purchases({"response_code": 0, "purchases": [_purchase(PlayPurchaseBackend.PURCHASED)]}, false)  # 나중에 끝남
+	assert_int(p[2]["bought"]).is_equal(1)
+	assert_array(p[1].acked).contains_exactly(["tok"])
+
+
 # --- 서비스 흐름 ---
 
 func test_buy_unlocks_now_and_survives_restart() -> void:
@@ -220,8 +228,9 @@ func test_query_on_start_connects_even_with_locks_off() -> void:
 	var svc := PurchaseService.shared(get_tree())
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_int(svc.status).is_equal(PurchaseService.Status.READY)  # 기기·플러그인 없는 시험이라 가짜 창구로 연결
-	svc.queue_free()
+	var st := svc.status
+	svc.queue_free()  # 단언 전에 치워 실패해도 다음 스위트에 남지 않게
+	assert_int(st).is_equal(PurchaseService.Status.READY)  # 기기·플러그인 없는 시험이라 가짜 창구로 연결
 
 
 func test_no_query_when_locks_off_and_flag_off() -> void:
@@ -230,10 +239,11 @@ func test_no_query_when_locks_off_and_flag_off() -> void:
 	var svc := PurchaseService.shared(get_tree())
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_int(svc.status).is_equal(PurchaseService.Status.IDLE)
+	var st := svc.status
 	svc.queue_free()
+	assert_int(st).is_equal(PurchaseService.Status.IDLE)
 
 
 func test_shipped_rules_keep_query_off() -> void:
 	var r := load(FullUnlock.RULES_PATH) as FullUnlockRules
-	assert_bool(r.query_on_start).is_equal(r.enabled)  # 출시 기본은 둘 다 끔, 결제 시험판 가지는 둘 다 켬
+	assert_bool(r.query_on_start).is_false()  # 출시 기본은 끔 (결제 시험판 가지 release/*-billingtest에서만 켬)
