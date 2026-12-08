@@ -32,11 +32,11 @@ func test_ladder_order() -> void:
 	var away := l.smarts(0, 0, true)
 	var hard := l.smarts(1, 0)
 	var hell := l.smarts(2, 0)
-	assert_array([own, away, hard, hell]).is_equal([0, 1, 2, 3])
+	assert_array([own, away, hard, hell]).is_equal([0, 0, 2, 3])  # 보통은 0 — 영리함 끔 (메인 12-08)
 	assert_int(l.smarts(1, 0, true)).is_equal(hard)  # 어려움은 자기·원정 같음
 	assert_int(l.smarts(2, 0, true)).is_equal(hell)
-	assert_int(l.smarts(0, 2)).is_equal(2)  # 자기 3칸 보통
-	assert_int(l.smarts(0, 2, true)).is_equal(3)  # 원정 3칸 보통
+	assert_int(l.smarts(0, 2)).is_equal(0)  # 자기 3칸 보통도 0
+	assert_int(l.smarts(0, 2, true)).is_equal(0)  # 원정 3칸 보통도 0
 	assert_int(l.smarts(1, 2)).is_equal(4)
 	assert_int(l.smarts(2, 2)).is_equal(5)
 	assert_int(l.smarts(-1, 0)).is_equal(0)  # 판 시작 전(-1) = 보통
@@ -60,7 +60,7 @@ func test_level_of_reads_run_stage_hero_and_difficulty() -> void:
 	m.player.hero = m.heroes[1]  # 광개토가 한산으로 원정
 	assert_bool(RunPick.is_expedition(m)).is_true()
 	var e := SmartsLadder.get_default().expedition_tier
-	assert_int(SmartsLadder.level_of(m)).is_equal(1)
+	assert_int(SmartsLadder.level_of(m)).is_equal(0)  # 보통 원정도 0 (메인 12-08)
 	assert_int(SmartsLadder.tier_of(m)).is_equal(e)
 	m.run_config.difficulty_level = 1
 	assert_int(SmartsLadder.level_of(m)).is_equal(2)

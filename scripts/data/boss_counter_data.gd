@@ -1,0 +1,17 @@
+class_name BossCounterData
+extends Resource
+## 우두머리 카운터 신호 (BossCounter, 사용자 12-08 레이드): EnemyAttackData.counter_cue가 켜진 공격은 예고를 시작할 때
+## window초 동안 금빛으로 번쩍인다 (빨강 아님). 그 창 안에 영웅 반격(3번)이 우두머리에 맞으면 무력화 게이지를 크게 깎고 휘청인다.
+## 창이 열리면 회피 없이도 반격 단추가 나간다 (SkillCaster.open_counter). 반격 피해 자체는 그대로.
+
+## 금빛 창 (초, 0.4~0.6).
+@export var window: float = 0.5
+## 반격이 맞으면 깎는 무력화 게이지 (게이지 크기 비율).
+@export var chip_frac: float = 0.6
+## 반격이 맞으면 휘청 (초, 공격 취소).
+@export var reel: float = 1.0
+## 금빛 고리 (붓 고리 그림)와 몸 번쩍 색.
+@export var color: Color = Color(1.0, 0.82, 0.3)
+@export var ring_radius: float = 150.0
+## 몸을 이 배율로 밝힌다 (금빛 번쩍, EnemySprite.flash_color).
+@export var body_glow: Color = Color(1.7, 1.4, 0.6)

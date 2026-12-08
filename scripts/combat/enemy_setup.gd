@@ -23,6 +23,8 @@ static func apply(e: Enemy) -> void:
 		if e.has_meta(&"sweep"):  # 휩쓸기 무리: 한쪽으로 곧장 지나간다
 			e.brain.sweep_dir = e.get_meta(&"sweep")
 			e.brain.sweep_left = Enemy.AI.wall_time
+		if data.blocks_enemy_shots:
+			e.add_to_group(ShotCover.GROUP)  # 적 탄을 막는 엄폐물
 		if data.is_boss or data.boss_feel:  # 중간 보스도 화면 위 체력 띠
 			e.add_to_group(Enemy.BOSS_GROUP)
 		if data.sprite_sheet:

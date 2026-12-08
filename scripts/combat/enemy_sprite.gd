@@ -189,7 +189,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	size *= float(roar[1])
 	var off := e.data.sprite_offset * e.size_mult
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
-	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + EnemyLeap.lift(e)
+	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + EnemyLeap.lift(e) - FixedGiant.sink(e)
 	var at := off + (r.lean_offset() if r else Vector2.ZERO) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0])) - off  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
@@ -223,5 +223,6 @@ static func flash_color(e: Enemy) -> Color:
 		c = Color(v, v, v)
 	elif e.attack and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)):  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
 		c = base * Enemy.ai_data().strike_flash
+	c *= BossCounter.glow(e)  # 카운터 신호 금빛 번쩍 (창 동안)
 	c.a = e.brain.alpha() if e.brain else 1.0
 	return c

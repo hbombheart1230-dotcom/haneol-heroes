@@ -79,17 +79,35 @@ func test_pool_skills_are_korean_and_never_clash_with_the_base() -> void:
 	var d := load(BOSS) as EnemyData
 	var pool := d.boss_feel.draw_pool
 	var names: Array = pool.skills.map(func(a: EnemyAttackData) -> String: return a.draw_name)
-	assert_array(names).contains_exactly_in_any_order(["물러나며 세 발", "작은 배 에워싸기", "뱃머리 뛰어들기", "화포 한 방"])
+	assert_array(names).contains_exactly_in_any_order(["물러나며 세 발", "작은 배 에워싸기", "화포 한 방"])  # 뱃머리 뛰어들기는 뺌 (고정 거대형, 12-08)
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for n: String in names:
 		assert_object(latin.search(n)).is_null()
 	var base := BossDraw.base_attacks(d)
 	for s: EnemyAttackData in pool.skills:
 		assert_bool(BossDraw.allowed(pool, [], s, base)).override_failure_message("%s clashes with the base" % s.draw_name).is_true()
-	for seed in 60:  # 지옥 두 개: 늘 둘, 뛰어들기 + 화포(둘 다 먼 영웅 큰 원)는 함께 안 뽑는다
+	for seed in 60:  # 지옥 두 개: 늘 둘
 		var got := BossDraw.pick(pool, 2, seed, base).map(func(x: EnemyAttackData) -> String: return x.draw_name)
 		assert_int(got.size()).is_equal(2)
-		assert_bool("뱃머리 뛰어들기" in got and "화포 한 방" in got).is_false()
+
+
+## 고정 거대형 (사용자 12-08): 걷기·쫓기 0, 밀리지 않고, 몸을 옮기는 공격(돌진·뛰어들기)이 없다. 기술은 팔·갈고리·포·조류 4~5.
+func test_fixed_giant_never_moves() -> void:
+	var d := load(BOSS) as EnemyData
+	assert_float(d.move_speed).is_equal(0.0)
+	assert_float(d.boss_feel.chase_speed).is_equal(0.0)
+	assert_object(d.boss_feel.chase_dash).is_null()
+	assert_float(d.knockback_scale).is_equal(0.0)
+	assert_object(d.boss_feel.fixed_giant).is_not_null()
+	for a in all_attacks(d):
+		assert_bool(a.kind == EnemyAttackData.Kind.CHARGE or a.leap).override_failure_message("moves: %s" % a.resource_name).is_false()
+	assert_int(d.patterns.size()).is_between(4, 5)
+	for ph in d.phases:
+		assert_int(ph.patterns.size()).is_between(4, 5)
+	var opens := d.boss_feel.fixed_giant.open_after
+	assert_bool(opens.has(String(d.boss_feel.big_beat.attack.resource_name))).is_true()  # 물때 포격 뒤 뱃전이 낮아짐
+	assert_float(d.boss_feel.big_beat.attack.windup).is_equal(2.0)  # 다수 원 2초 예고
+	assert_float(d.boss_feel.fixed_giant.open_time).is_equal(3.0)
 
 
 func test_phases_tide_turns_and_hell_flag_breaks_the_boss() -> void:

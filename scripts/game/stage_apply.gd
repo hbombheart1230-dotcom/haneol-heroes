@@ -54,7 +54,7 @@ static func stage(m, st: StageTheme) -> void:
 	difficulty(m, st)
 	EnemySprite3D.warm(_live_candidates(st))  # 3D 적 모델은 판 시작에 뒤에서 읽어 둔다 (우두머리 등장 멈칫 없게)
 	if m.spawner:
-		m.spawner.mid_traits = MidBossTraits.for_level(SmartsLadder.level_of(m))  # 중간 우두머리 성질: 똑똑함 단계 (난이도 + 지도 덤). 판마다 새로 뽑음 (stage는 판 시작 때, 적이 나오기 전)
+		m.spawner.mid_traits = MidBossTraits.for_level(MidBossTraits.level_on(SmartsLadder.level_of(m), BossDraw.level_of(m)))  # 중간 우두머리 성질: 똑똑함 단계 (난이도 + 지도 덤). 판마다 새로 뽑음 (stage는 판 시작 때, 적이 나오기 전)
 	if m.hud:
 		m.hud.stage = st
 
@@ -96,6 +96,7 @@ static func _difficulty_level(m) -> void:
 	SkillGrowthData.mode = m.spawner.difficulty_mode  # 기술 맨 위 단계 (보통 3단계까지, SkillGrowthData.max_stage_by_mode)
 	SynergyState.level = m.spawner.difficulty_mode  # 짝패 여는 난이도 (SynergyDef.min_level, 지금 데이터는 보통부터)
 	m.spawner.draw_seed = BossDraw.seed_of(m)  # 중간 우두머리 뽑기도 판 씨앗으로
+	m.spawner.boss_level = SmartsLadder.boss_level_of(m)  # 길막 벽·격노 정예 수 (보통에서도 장을 따름)
 	m.spawner.difficulty_level = level  # 중간 우두머리 성질은 stage()가 MidBossTraits.for_level로 따로 채운다
 
 

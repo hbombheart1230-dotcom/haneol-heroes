@@ -76,6 +76,8 @@ static func holds(e: Enemy, data: BossHushData = DATA) -> bool:
 
 ## 우두머리 b가 큰 한 방을 겨누는 중인가 (또는 친 뒤 tail초 안).
 static func big_tell(b: Enemy, data: BossHushData = DATA) -> bool:
+	if BossBigBeat.active(b):
+		return true  # 큰 박자: 외침부터 쓰러짐 창 끝까지 (BigBeatData)
 	var a := b.attack
 	if a == null or a.data == null or not BigHit.applies_to(b):
 		return false

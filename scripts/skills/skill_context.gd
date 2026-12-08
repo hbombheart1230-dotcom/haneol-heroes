@@ -91,6 +91,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true) -> bool:
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
 	if stop and player:  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData)
 		EnemyFling.maybe(self, en, dmg, player)
+	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:
 		rout.note(self, en)
 	if stop and finisher_bite and player:  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)

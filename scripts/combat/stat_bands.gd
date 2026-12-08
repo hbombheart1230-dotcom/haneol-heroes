@@ -72,7 +72,8 @@ static func scaled(e: EnemyData, stage: StringName, difficulty: int, only_new :=
 static func _feel(src: BossFeelData, m: Dictionary, fz: Dictionary) -> BossFeelData:
 	var dash_hit: bool = src.chase_dash != null and src.chase_dash.contact_damage > 0 and not is_equal_approx(float(m["damage"]), 1.0)
 	var chase: bool = src.chase_speed > 0.0 and not is_equal_approx(float(m["move"]), 1.0)
-	if not dash_hit and not chase and fz.is_empty():
+	var beat: bool = src.big_beat != null and src.big_beat.attack != null and not EnemyStatBands.is_one(m)
+	if not dash_hit and not chase and fz.is_empty() and not beat:
 		return src
 	var feel := src.duplicate() as BossFeelData
 	if chase:
@@ -81,6 +82,8 @@ static func _feel(src: BossFeelData, m: Dictionary, fz: Dictionary) -> BossFeelD
 		var cd := src.chase_dash.duplicate() as ChaseDashData
 		cd.contact_damage = roundi(src.chase_dash.contact_damage * m["damage"])
 		feel.chase_dash = cd
+	if beat:  # 큰 박자 사슬도 같은 배율 (피해·쉬는 시간)
+		feel.big_beat = _res(src.big_beat, m, {}, false) as BigBeatData
 	if not fz.is_empty() and src.frenzy:
 		var f := src.frenzy.duplicate() as BossFrenzyData
 		f.cooldown_mult /= fz["attack_speed"]

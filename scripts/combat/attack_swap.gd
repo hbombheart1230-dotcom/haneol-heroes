@@ -14,7 +14,7 @@ static func blocked(a: EnemyAttack, d: EnemyAttackData) -> bool:
 
 ## d로 바꾼다. 막히면 그대로 두고 false.
 static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
-	if a == null or d == null or blocked(a, d):
+	if a == null or d == null or blocked(a, d) or (a.has_meta(BossBigBeat.LOCK) and a.get_meta(BossBigBeat.LOCK) != d):  # 큰 박자를 끼운 동안은 덮지 않는다
 		return false
 	a.data = d
 	return true
@@ -23,7 +23,7 @@ static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
 ## 바꿔 끼웠던(못 나간) 답 공격을 원래 d로 되돌린다. d는 보통 고르기가 이미 바로 전 종류를 피해 고른 것이라 그대로 되지만,
 ## 혹시 같은 종류면 고르기로 다른 것을 (되돌리기는 거절할 수 없다 — 거절하면 답 공격이 남아 나감). 안전 그물.
 static func restore(a: EnemyAttack, d: EnemyAttackData) -> void:
-	if a == null or d == null:
+	if a == null or d == null or a.has_meta(BossBigBeat.LOCK):  # 큰 박자를 끼운 동안은 되돌리지 않는다
 		return
 	if blocked(a, d):
 		a.data = BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf())

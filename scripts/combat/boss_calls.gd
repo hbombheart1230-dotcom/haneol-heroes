@@ -80,8 +80,8 @@ static func _spawn_now(sp: EnemySpawner, ws: WaveSetData, caller: Callable, stat
 	if (who == null and not held) or not sp.active or _player_down(sp) or sp.zone_gen != int(state.get("gen", sp.zone_gen)):
 		sp.formation_counts["dropped"] += 1
 		return true
-	if (who != null and who.phase_invuln > 0.0) or sp.finale_playing() or _choosing(sp):
-		return false
+	if (who != null and (who.phase_invuln > 0.0 or BossBigBeat.active(who))) or sp.finale_playing() or _choosing(sp):
+		return false  # 큰 박자 동안도 차례를 미룬다
 	var b := FormationSpawn.spawn(sp, ws.call_formation)
 	if b:
 		CallQueue.of(sp).formation_stood()

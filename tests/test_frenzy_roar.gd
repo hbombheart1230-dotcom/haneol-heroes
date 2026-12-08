@@ -28,11 +28,13 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	BossBreak.DATA.set("enabled", true)
 	BossSim.reset_globals()
 
 
 func _boss(level: int = 0) -> Enemy:
 	sp.difficulty_level = level
+	sp.boss_level = level  # 격노 정예 수는 우두머리 고유 수단 단계 (메인 12-08)
 	sp.boss_data = load(BOSS)
 	var e := sp.spawn_boss()
 	e.set_physics_process(false)
@@ -104,6 +106,7 @@ func test_heal_survives_the_invulnerable_damage_mult() -> void:
 
 
 func test_stun_and_stagger_ignored_while_roaring() -> void:
+	BossBreak.DATA.set("enabled", false)  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var e := _boss(0)
 	e.stun(2.0)
 	assert_float(e._stun_left).is_greater(0.0)

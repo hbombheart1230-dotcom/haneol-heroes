@@ -26,6 +26,11 @@ static func level_of(m: Object) -> int:
 
 
 ## 판에 쓸 성질 뽑개: 단계의 성질 수가 0이면 null (보통 = 그대로). 같은 수면 있던 것을 그대로 둔다 (판 고정 유지).
+## 고른 난이도까지 본 중간 성질 단계: 보통(mode 0)은 0 — 영리한 성질 없음 (메인 12-08). 어려움·지옥은 똑똑함 단계 그대로.
+static func level_on(level: int, mode: int) -> int:
+	return 0 if mode == 0 else level
+
+
 static func for_level(level: int, current: MidBossTraits = null, pool: MidBossTraitPool = null) -> MidBossTraits:
 	var p := pool if pool else load(POOL_PATH) as MidBossTraitPool
 	var n := p.count_at(level) if p else 0
