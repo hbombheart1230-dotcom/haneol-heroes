@@ -65,7 +65,6 @@ func test_judges_do_not_read_shaken_view() -> void:
 func test_kill_freeze_gap_uses_game_clock() -> void:
 	var src := FileAccess.get_file_as_string("res://scripts/fx/feedback_kill.gd")
 	assert_bool("GameTime.now_ms()" in src).is_true()
-	for ln in src.split("
-"):
+	for ln in src.split("\n"):
 		if not ln.strip_edges().begins_with("#"):
 			assert_bool("Time.get_ticks" in ln).override_failure_message("처치 멈춤이 실제 시각: " + ln).is_false()
