@@ -17,7 +17,7 @@ extends Resource
 ## 칼선을 물결 위에 그린다 (물결 탄을 그림 띠 층 아래로, Projectile.art_below_strips).
 @export var slash_over: bool = false
 ## 물결이 칼선에서 태어난다 (ArtEmerge): 칼선(slash_ahead_px)보다 뒤 그림은 안 그리고, 칼선이 이 시간(게임 초) 그어진 뒤에 물이 나온다.
-## 가득(또는 full_only 끔)일 때만 — 칼선이 있을 때만. 판정은 그대로.
+## 모든 칸 (칼선이 있을 때). 판정은 그대로.
 @export var emerge: bool = false
 @export var emerge_delay: float = 0.0
 ## 내딛어 베기 몸 동작 (HaeilSkill.body_motion = LUNGE일 때, 놓는 쪽으로).
@@ -50,5 +50,5 @@ extends Resource
 @export var break_sfx: StringName = &""
 
 @export_group("칸")
-## true면 칼선·멈칫·부서짐은 다 모았을 때(가득)만, 1·2칸은 가볍게 (검기 물마루 그림은 늘).
+## true면 멈칫·부서짐은 다 모았을 때(가득)만, 1·2칸은 가볍게 (칼선·칼선에서 솟기·검기 물마루 그림은 늘, 사용자 12-08 '통짜로 나가').
 @export var full_only: bool = true

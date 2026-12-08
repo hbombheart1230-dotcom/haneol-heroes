@@ -3,11 +3,11 @@ extends RefCounted
 ## 해일검기 '칼로 해일을 베어 낸다' 연출 실행 (HaeilCutData, HaeilSkill.cut). 그림·박자·소리만 — 판정·피해·범위는 HaeilSkill 그대로.
 
 
-## 물결을 꾸밀 때 (트리에 들어가기 전): 검기 물마루 그림·겹·잔상, 칼선에서 솟는 늘어남. full = 가득 (칼선이 그어지는 때).
-static func configure(cut: HaeilCutData, pr: Projectile, k: float, full: bool = false) -> void:
+## 물결을 꾸밀 때 (트리에 들어가기 전): 검기 물마루 그림·겹·잔상, 칼선에서 솟는 늘어남. 칼선은 모든 칸 (사용자 12-08 '통짜로 나가').
+static func configure(cut: HaeilCutData, pr: Projectile, k: float, _full: bool = false) -> void:
 	if cut == null:
 		return
-	if (full or not cut.full_only) and cut.slash_tex and cut.slash_len_k > 0.0:  # 칼선이 있을 때만: 물결이 칼선에서 태어남
+	if cut.slash_tex and cut.slash_len_k > 0.0:  # 칼선이 있으면: 물결이 칼선에서 태어남
 		pr.art_below_strips = cut.slash_over
 		if cut.emerge:
 			pr.emerge_px = cut.slash_ahead_px
@@ -38,7 +38,7 @@ static func on_release(s: HaeilSkill, ctx: SkillContext, dir: Vector2, full: boo
 	var d := dir.normalized()
 	if cut.lunge and BodyMotion.owns(ctx.player, s):  # 남의 몸(빌린 기술)은 내딛지 않음
 		BodyMotion.lunge(ctx.player, s, d)
-	if big and cut.slash_tex and cut.slash_len_k > 0.0:
+	if cut.slash_tex and cut.slash_len_k > 0.0:  # 칼선은 모든 칸 (1~3칸도 칼에서 나가게, 사용자 12-08 '통짜로 나가')
 		var w := s.aim_width(1.0 if full else 0.5)
 		var mid := at + d * cut.slash_ahead_px
 		var half := d * w * cut.slash_len_k * 0.5

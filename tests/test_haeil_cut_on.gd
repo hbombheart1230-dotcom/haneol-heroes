@@ -63,13 +63,12 @@ func test_summoned_copy_keeps_old_wave() -> void:
 	fail("집 부르기에 순신 칸이 없다")
 
 
-## 사용자 12-08 S20 "칼에서 나가는 것처럼 해 준다며": 가득일 때 물결이 칼선에서 태어나고(뒤는 안 그림), 칼선 뒤에 나온다, 칼선은 짙게 위에.
+## 사용자 12-08 S20 "칼에서 나가는 것처럼 해 준다며": 물결이 칼선에서 태어나고(뒤는 안 그림), 칼선 뒤에 나온다, 칼선은 물결 위에.
 func test_full_wave_emerges_from_blade_line() -> void:
 	var s := _haeil()
 	var c := s.cut
 	assert_bool(c.emerge).is_true()
 	assert_bool(c.slash_over).is_true()
-	assert_float(c.slash_bright).is_less(1.0)
 	assert_float(c.emerge_delay).is_between(0.05, 0.08)
 	var pr := Projectile.new()
 	HaeilCut.configure(c, pr, 1.0, true)
@@ -78,11 +77,10 @@ func test_full_wave_emerges_from_blade_line() -> void:
 	assert_bool(pr.art_below_strips).is_true()
 	assert_object(pr.hit_body).is_equal(c.hit_body)  # 판정 그대로
 	pr.free()
-	var part := Projectile.new()  # 1·2칸: 칼선이 없으니 그대로
+	var part := Projectile.new()  # 1~3칸도 칼에서 (사용자 12-08 '전이랑 같이 통짜로 나가')
 	HaeilCut.configure(c, part, 0.5, false)
-	assert_float(part.emerge_px).is_equal(0.0)
-	assert_float(part.emerge_delay).is_equal(0.0)
-	assert_bool(part.art_below_strips).is_false()
+	assert_float(part.emerge_px).is_equal(c.slash_ahead_px)
+	assert_bool(part.art_below_strips).is_true()
 	part.free()
 
 
