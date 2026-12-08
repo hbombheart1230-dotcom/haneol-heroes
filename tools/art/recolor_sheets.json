@@ -1,0 +1,25 @@
+{
+ "_설명": "붉은 갑옷 적 시트 다시 칠하기 값 (tools/art/recolor_sheets.py, 사용자 12-08). 색상각 hue_lo 미만·hue_hi 초과이고 채도 c_min 넘는 화소를 target_h(석간주·주황 쪽, 붉은 띠 18~50 밖)로, 채도는 gain배 c_max 이하. 와키자카(waegun_commander)는 실시간 3D라 시트를 칠해도 화면이 안 바뀌어 뺌.",
+ "defaults": {"hue_lo": 55, "hue_hi": 340, "c_min": 14, "ramp": 10, "target_h": 62, "gain": 1.05, "c_max": 44},
+ "sheets": {
+  "myeong_kurushima": {},
+  "waegun_soldier": {},
+  "waegun_elite": {},
+  "waegun_gunner": {},
+  "waegun_heavy": {},
+  "waegun_drum_soldier": {},
+  "myeong_ronin": {"target_h": 74},
+  "myeong_dark_ninja": {},
+  "noryang_gunner": {},
+  "noryang_lantern": {"target_h": 74},
+  "silla_wae_soldier": {},
+  "silla_wae_archer": {},
+  "silla_wae_archer_cpt": {},
+  "silla_wae_shield": {},
+  "tsushima_wako_c": {},
+  "tsushima_chief": {"target_h": 74},
+  "murongxi": {},
+  "biryeo_elite": {},
+  "cc_beetle": {}
+ }
+}
