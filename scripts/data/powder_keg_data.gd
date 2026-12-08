@@ -35,8 +35,20 @@ extends StageHazardData
 @export var fuse_sfx: StringName = &"mat_blunt"
 
 @export_group("그림")
+## 터질 둘레 먹 고리 (붙은 동안).
 @export var ring_color: Color = Color(0.09, 0.09, 0.11, 0.8)
-@export var fuse_flash: Color = Color(1.0, 0.82, 0.45, 1.0)
+## 통 발밑 금빛 위험 고리 (늘, 물약 단지와 다르게 읽히게).
+@export var ring_gold: Color = Color(0.86, 0.66, 0.24, 0.55)
+## 심지: 통 뚜껑 가운데에서의 점들 (통 높이 비율), 굵기, 먹색.
+@export var fuse_shape: PackedVector2Array = PackedVector2Array([Vector2(0, 0), Vector2(0.08, -0.14), Vector2(-0.05, -0.26), Vector2(0.06, -0.38)])
+@export var fuse_width: float = 9.0
+@export var fuse_color: Color = Color(0.1, 0.09, 0.08, 0.95)
+## 심지 끝 불꽃 (먹 방울, 금↔주황 깜박임 — 빨강 아님), 크기(px). 붙으면 거의 두 배.
+@export var spark_size: float = 16.0
+@export var spark_gold: Color = Color(1.0, 0.82, 0.35, 0.95)
+@export var spark_orange: Color = Color(1.0, 0.55, 0.15, 0.95)
+## 쉴 때 다시 그리는 횟수(초당): 불꽃 깜박임만이라 낮게 (끊김 규칙). 붙은 동안은 매 틱.
+@export var idle_redraw_hz: float = 10.0
 
 
 func make() -> Node2D:

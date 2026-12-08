@@ -19,10 +19,12 @@ var _placed := false
 var _shots: Array = []
 var _flash := {}
 var rim := Node2D.new()
+var _pace: RedrawPace
 
 
 func _init(d: PowderKegData) -> void:
 	data = d
+	_pace = RedrawPace.new(d.idle_redraw_hz)
 	rng.seed = 1419
 	rim.name = "KegRim"
 	rim.z_as_relative = false
@@ -138,6 +140,8 @@ func _physics_process(delta: float) -> void:
 	if any_lit:
 		queue_redraw()
 		rim.queue_redraw()
+	elif _pace.due(delta):
+		queue_redraw()  # 쉬는 통: 불꽃 깜박임만 낮은 횟수로
 
 
 ## 날아가는 탄(영웅·적)이 통에 닿으면 붙는다 (탄은 그대로 간다).
@@ -222,19 +226,9 @@ static func _bounds(poly: PackedVector2Array) -> Rect2:
 	return r
 
 
-## 통 그림 (붓으로 그린 소품 한 장). 붙은 통은 깜빡인다.
+## 통 그림: 그을린 통 + 꼰 심지 + 금빛 불꽃 + 금빛 고리 (KegDraw).
 func _draw() -> void:
-	if data.texture == null:
-		return
-	var tex := data.texture
-	var h := data.display_height
-	var w := h * tex.get_width() / maxf(tex.get_height(), 1.0)
-	var blink := 0.5 + 0.5 * sin(EnemyAttack.now_sec() * 40.0)
-	for i in plan.at.size():
-		if not plan.alive(i):
-			continue
-		var col := Color.WHITE.lerp(data.fuse_flash, blink) if plan.lit(i) else Color.WHITE
-		draw_texture_rect(tex, Rect2(plan.at[i] - Vector2(w * 0.5, h * 0.8), Vector2(w, h)), false, col)
+	KegDraw.draw(self, data, plan, EnemyAttack.now_sec())
 
 
 ## 붙은 통의 폭발 둘레 (먹 고리 + 옅은 번짐, 심지가 탈수록 짙게) — 양날 장치라 먹색.
