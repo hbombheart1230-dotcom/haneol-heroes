@@ -71,6 +71,26 @@
         2.34,
         2.97
       ]
+    },
+    {
+      "key": "fly",
+      "src": "Dead",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "yaw": 180,
+      "start": 1.5,
+      "end": 2.0
+    },
+    {
+      "key": "death",
+      "src": "Dead",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "start": 1.4,
+      "end": 2.5
     }
   ],
   "rigid": {

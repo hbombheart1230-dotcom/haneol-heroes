@@ -17,8 +17,10 @@ from make_myeong_jobs import ELITE, HEAVY, M, clip, hit, idle, run  # noqa: E402
 
 
 def drummer(model):
-    """북잡이 자리 (부르기·버프 중간): 내려치기 공격 + 자기 Dead로 쓰러짐."""
-    return [idle(), run(12.7), clip("attack", "Heavy_Hammer_Swing", HEAVY, 6, 10.0), hit()] + C.own(model)[:1]
+    """북잡이 자리 (부르기·버프 중간): 내려치기 공격 + 자기 Dead로 쓰러짐·날아감·죽음
+    (죽음·날아감은 12-08 Meshy 동작 채우기: 정예라 처치 때 쓰러짐이 보인다)."""
+    return ([idle(), run(12.7), clip("attack", "Heavy_Hammer_Swing", HEAVY, 6, 10.0), hit()] + C.own(model)[:1]
+            + [C.fly(model)] + C.own(model)[1:])
 
 
 def rider(model):

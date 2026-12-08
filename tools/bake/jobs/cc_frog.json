@@ -63,6 +63,17 @@
         1.76,
         2.2
       ]
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
     }
   ]
 }

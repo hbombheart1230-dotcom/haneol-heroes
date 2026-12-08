@@ -72,6 +72,12 @@ clips = Array[Dictionary]([{
 "start": 0.1,
 "strike_i": 4,
 "times": [0.1, 0.35, 0.6, 1.0, 1.2, 1.4, 1.7]
+}, {
+"end": 2.5,
+"file": "res://assets/live3d/cc2_mantis/anims/hero_dead.res",
+"key": "death",
+"loop": false,
+"start": 1.4
 }])
 ortho_size = 2.4
 frame = 224
