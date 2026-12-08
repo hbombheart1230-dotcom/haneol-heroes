@@ -27,6 +27,7 @@ static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 	e.set_meta(SERIAL, a.windup_serial)
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.window)
 	e.set_meta(CUES, int(e.get_meta(CUES, 0)) + 1)
+	print("[vs-counter] cue %s n %d" % [e.data.id, int(e.get_meta(CUES, 0))])  # probe 전용
 	var fb := Feedback.instance
 	if fb and fb.fx:
 		fb.fx.add_ring(e.global_position, d.ring_radius, d.window, d.color)
@@ -45,6 +46,7 @@ static func on_skill_hit(en: Enemy, skill: SkillDef, player: Player, d: BossCoun
 		return
 	en.remove_meta(UNTIL)
 	en.set_meta(HITS, int(en.get_meta(HITS, 0)) + 1)
+	print("[vs-counter] hit %s n %d" % [en.data.id, int(en.get_meta(HITS, 0))])  # probe 전용
 	if BossBreak.applies(en):
 		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max)
 	if not BossBreak.broken(en):

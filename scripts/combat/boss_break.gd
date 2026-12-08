@@ -78,6 +78,7 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	e.poise.gauge_max *= d.growth
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.break_time)
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
+	print("[vs-break] %s n %d" % [e.data.id, int(e.get_meta(COUNT, 0))])  # probe 전용
 	e._stun_left = maxf(e._stun_left, d.break_time)
 	if e.attack:
 		e.attack.cancel()
