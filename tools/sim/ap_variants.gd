@@ -40,7 +40,7 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		g.closed_mult = float(p[2]) / 100.0
 		print("[vs-variant] ns %s" % v)
 		return
-	assert(v in ALL, "모르는 변형 " + v)
+	assert(v in ALL or v.begins_with("rk_"), "모르는 변형 " + v)
 	if v == "boss_prev":  # 중복 돌진 짝 (12-08): 우두머리를 빼기 전 자료(큰 박자 가지 4bc200b6)로
 		_keep(st, "boss")
 		st.boss = load("res://tools/sim/probe_data/%s_prev.tres" % st.boss.id)
