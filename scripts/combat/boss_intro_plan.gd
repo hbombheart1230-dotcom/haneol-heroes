@@ -1,7 +1,7 @@
 class_name BossIntroPlan
 extends RefCounted
 ## 등장 소개를 띄울지·얼마나 길게 (순수 계산, BossIntroCard가 쓴다).
-## 만날 때마다 원화·칭호·이름·대사 전체 카드 (first_time, 느려짐·무적 포함 — 줄이지 않음, 사용자 12-08).
+## 만날 때마다 원화·칭호·이름·대사 전체 카드 (BossIntroFeel.total() 약 3.3초, 느려짐·무적 포함 — 줄이지 않음, 사용자 12-08).
 ## 시뮬·headless 시험은 건너뛴다 (판 시각 시계가 걸려 있거나 그리는 화면이 없을 때): 봇 판이 달라지지 않게.
 
 ## 본 기록 열쇠 (GameSettings.tips_seen에 같이 둔다: 저장 칸을 새로 만들지 않으려고).

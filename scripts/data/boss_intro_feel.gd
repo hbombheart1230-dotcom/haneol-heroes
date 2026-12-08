@@ -5,8 +5,15 @@ extends Resource
 const PATH := "res://data/combat/boss_intro_feel.tres"
 static var _cached: BossIntroFeel
 
-## 카드 길이 (만날 때마다 같은 전체 카드).
-@export var first_time: float = 1.5
+## 카드 박자 (실제 초, 사용자 12-08 "너무 짧아, 3초 이상"): 붓 띠 → 원화 펼침 → 칭호·이름·대사가 다 보이는 동안 → 접힘. 합 = total().
+@export var band_time: float = 0.15
+@export var unroll_time: float = 0.6
+@export var read_time: float = 2.4
+@export var fold_time: float = 0.15
+## 대사가 한 글자씩 나오는 시간 (읽는 동안 앞쪽, 그 뒤 끝까지 보임).
+@export var line_type_time: float = 0.8
+## 카드 동안 적은 새 공격을 시작하지 않는다 (게임 초 여유, 카드 몫 위에 더함): 끝나자마자 한꺼번에 터지지 않게.
+@export var hold_pad: float = 0.4
 ## 카드 동안 게임 시간 배율과 끝에서 1로 돌아오는 구간.
 @export var slow_scale: float = 0.15
 @export var ramp: float = 0.25
@@ -27,6 +34,11 @@ static var _cached: BossIntroFeel
 @export var small_px: int = 32
 ## 붓 띠 (CombatFeelData.stroke_art) 진하기.
 @export var band_alpha: float = 0.85
+
+
+## 카드 전체 길이 (실제 초).
+func total() -> float:
+	return band_time + unroll_time + read_time + fold_time
 
 
 static func get_default() -> BossIntroFeel:

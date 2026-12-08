@@ -42,21 +42,22 @@ func _card() -> BossIntroCard:
 
 func test_slow_window_fits_user_range() -> void:
 	var f := BossIntroFeel.get_default()
-	assert_float(f.first_time).is_between(1.2, 1.6)
+	assert_float(f.total()).is_greater_equal(3.0)  # 사용자 12-08 "3초 이상"
+	assert_float(f.read_time).is_greater_equal(2.4)  # 칭호·이름·대사가 다 보이는 동안
 	assert_float(f.slow_scale).is_equal_approx(0.15, 0.001)
-	assert_float(BossIntroPlan.invuln(f.first_time, f)).is_greater(f.first_time * f.slow_scale)  # 느린 동안 다 덮는다
+	assert_float(BossIntroPlan.invuln(f.total(), f)).is_greater(f.total() * f.slow_scale)  # 느린 동안 다 덮는다
 
 
-## 두 번째 만남도 처음과 같은 전체 카드 (길이 first_time — 짧은 이름 카드 없음).
+## 두 번째 만남도 처음과 같은 전체 카드 (길이 total() — 짧은 이름 카드 없음).
 func test_second_meeting_shows_full_card_again() -> void:
 	var c := _card()
 	var d := _boss(&"wakizaka")
 	assert_bool(c.offer(_enemy(d))).is_true()
-	assert_float(c._len).is_equal(c.feel.first_time)
+	assert_float(c._len).is_equal(c.feel.total())
 	c._start_ms = -1  # 첫 카드 끝남
 	assert_bool(c.offer(_enemy(d))).is_true()
 	assert_bool(c.showing()).is_true()
-	assert_float(c._len).is_equal(c.feel.first_time)
+	assert_float(c._len).is_equal(c.feel.total())
 
 
 func test_banner_hands_seen_boss_to_full_card() -> void:
@@ -157,3 +158,25 @@ func test_late_neighbour_after_card_opens_no_second_card() -> void:
 	assert_bool(c.offer(_enemy(_boss(&"m_y", "", false)), true)).is_true()
 	assert_bool(c.showing()).is_false()
 	assert_int(c.entries.size()).is_equal(1)
+
+
+## 대사는 한 글자씩 나오다 끝까지 보인다.
+func test_line_types_out_then_stays() -> void:
+	assert_str(BossIntroCard.typed_text("적장이 왔다", 0.0)).is_empty()
+	assert_str(BossIntroCard.typed_text("적장이 왔다", 0.5)).is_equal("적장이")
+	assert_str(BossIntroCard.typed_text("적장이 왔다", 1.0)).is_equal("적장이 왔다")
+
+
+## 카드 동안 적은 새 공격을 시작하지 않는다 (끝나자마자 한꺼번에 터지지 않게).
+func test_card_holds_enemy_attacks() -> void:
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	var foe: Enemy = sp.spawn_at(preload("res://data/enemies/chaser.tres"), Vector2(300, 0))
+	foe.set_physics_process(false)
+	var c := _card()
+	c.spawner = sp
+	assert_bool(c.offer(_enemy(_boss(&"hold_chief")))).is_true()
+	assert_float(foe.attack.hold_left).is_greater_equal(c.feel.total() * c.feel.slow_scale)

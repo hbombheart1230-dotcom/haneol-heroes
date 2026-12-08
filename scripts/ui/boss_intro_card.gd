@@ -41,22 +41,35 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 			entries.append(e.data)
 			_note_guest(e)
 			GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
+			hold_attacks()  # 늦게 온 이웃도 남은 카드 동안 공격 시작 안 함
 		return true
 	entries = [e.data]
 	guests.clear()
 	_note_guest(e)
-	_len = feel.first_time
+	_len = feel.total()
 	_start_ms = Time.get_ticks_msec()
 	if apply_effects:
 		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true)
 		var p := spawner.target as Player if spawner else null
 		if p:
 			p.grant_invulnerability(BossIntroPlan.invuln(_len, feel))
+	hold_attacks()
 	GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
 	if Feedback.instance:
 		Feedback.instance.add_trauma(0.5)
 		Feedback.instance.haptic(90, 0.8)
 	return true
+
+
+## 카드가 남은 동안(게임 초) 모든 적이 새 공격을 시작하지 않게 (이미 시작한 예고는 느린 시간 그대로 흐름).
+func hold_attacks() -> void:
+	if spawner == null:
+		return
+	var left := (1.0 - progress()) * _len * feel.slow_scale + feel.hold_pad
+	for c in spawner.get_children():
+		var en := c as Enemy
+		if en and en.attack:
+			en.attack.hold(left)
 
 
 func _note_guest(e: Enemy) -> void:
@@ -99,8 +112,8 @@ func _draw() -> void:
 	if not showing():
 		return
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
-	var k := progress()
-	var out := clampf((k - 0.8) / 0.2, 0.0, 1.0)  # 끝 20%: 갈라지며 사라진다
+	var k := progress() * _len  # 카드가 열린 뒤 실제 초
+	var out := clampf((k - (_len - feel.fold_time)) / maxf(feel.fold_time, 0.01), 0.0, 1.0)  # 접힘: 갈라지며 사라진다
 	var a := 1.0 - out
 	var cy := vp.y * (feel.solo_y if entries.size() == 1 else feel.group_y)
 	var art_w := vp.x * (feel.solo_width if entries.size() == 1 else feel.group_width)
@@ -115,7 +128,7 @@ func _band(vp: Vector2, cy: float, h: float, k: float, out: float) -> void:
 	var stroke := Feedback.feel_data().stroke_art
 	if stroke == null:
 		return
-	var ease := 1.0 - pow(1.0 - clampf(k / 0.15, 0.0, 1.0), 3.0)
+	var ease := 1.0 - pow(1.0 - clampf(k / maxf(feel.band_time, 0.01), 0.0, 1.0), 3.0)
 	var tw := float(stroke.get_width())
 	var th := float(stroke.get_height())
 	for half in 2:
@@ -130,7 +143,7 @@ func _art(vp: Vector2, i: int, cy: float, w: float, k: float, a: float) -> void:
 	var tex := entries[i].intro.art
 	if tex == null:
 		return
-	var unroll := 1.0 - pow(1.0 - clampf((k - 0.06 - 0.08 * i) / 0.22, 0.0, 1.0), 2.0)
+	var unroll := 1.0 - pow(1.0 - clampf((k - feel.band_time * 0.5 - 0.1 * i) / maxf(feel.unroll_time, 0.01), 0.0, 1.0), 2.0)
 	if unroll <= 0.0:
 		return
 	var ts := tex.get_size()
@@ -149,7 +162,9 @@ func _art_x(vp: Vector2, i: int, w: float) -> float:
 
 ## 이름은 크게(BossBanner 이름 크기), 칭호는 이름 위·대사는 아래에 작게. 혼자면 원화 오른쪽 아래, 무리면 원화마다 아래.
 func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
-	var stamp := clampf((k - 0.18) / 0.14, 0.0, 1.0)
+	var t0 := feel.band_time + feel.unroll_time * 0.6  # 원화가 거의 펼쳐질 때 글자를 찍는다
+	var stamp := clampf((k - t0) / 0.25, 0.0, 1.0)
+	var typed := clampf((k - t0) / maxf(feel.line_type_time, 0.01), 0.0, 1.0)  # 대사 한 글자씩
 	if stamp <= 0.0:
 		return
 	var grow := lerpf(1.45, 1.0, 1.0 - pow(1.0 - stamp, 3.0))
@@ -166,7 +181,7 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), e.display_name, px, gold, vp.x, shade, 10)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if e.intro.line != "":
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + px * 1.2), e.intro.line, feel.small_px, paper, vp.x, shade, 6)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + px * 1.2), typed_text(e.intro.line, typed), feel.small_px, paper, vp.x, shade, 6)
 		return
 	var cell := vp.x / entries.size()
 	var y0 := cy + art_w * 0.75
@@ -179,7 +194,12 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 	var intros: Array = entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
 	var line := BossIntroPlan.group_line(intros)
 	if line != "":
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y0 + d.group_name_px * 2.1), line, feel.small_px, paper, vp.x, shade, 6)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y0 + d.group_name_px * 2.1), typed_text(line, typed), feel.small_px, paper, vp.x, shade, 6)
+
+
+## 대사 한 글자씩: k(0~1)만큼 앞 글자 (0이면 빈 글).
+static func typed_text(s: String, k: float) -> String:
+	return s.left(ceili(s.length() * clampf(k, 0.0, 1.0)))
 
 
 ## 판 시작 예열 글자: 칭호·대사 (부제와 같은 BODY 32·테두리 6), 무리 카드 이름 (칸 폭에 맞춘 크기 — view_w 0이면 상한 크기).
