@@ -3,6 +3,7 @@
 ; 대마도 우두머리 왜구 두목 (직함 — 기록에 이름 없음; 설계 build 노트 sejong_bosses_12-04.md 2장, 메인 결정 12-04).
 ; 얼굴 = 니로 숲 매복. 제어 = 쇠사슬 묶기 → 큰 칼 내려찍기. 1419년이라 조총 없음 (활·화약 단지·칼). 나뭇잎 그림자 때문에 장판 없음.
 ; 그림은 색인 232 굽기 전까지 한산 장수 그림 (assets/sprites/tsushima_chief).
+[ext_resource type="Resource" path="res://data/enemies/intro/tsushima_pirate_chief.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
@@ -365,6 +366,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")
 id = &"tsushima_pirate_chief"

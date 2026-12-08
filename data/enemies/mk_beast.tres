@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/enemies/intro/mk_beast.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/mk_beast/mk_beast.tres" id="3_sheet"]
@@ -120,6 +121,7 @@ draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
 move_rhythm = 8.0

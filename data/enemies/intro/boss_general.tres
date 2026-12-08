@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BossIntroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+
+[resource]
+script = ExtResource("1_intro")
+title = "비려 벌판의 우두머리"
+line = "이 벌판은 본디 우리 말발굽 땅이었다."

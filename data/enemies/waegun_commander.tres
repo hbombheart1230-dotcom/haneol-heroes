@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/enemies/intro/waegun_commander.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -436,6 +437,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 rim_halo = 1.0
 defeat_retreat = true
 traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_turn"), SubResource("Hell_pin"), SubResource("Hell_low")])

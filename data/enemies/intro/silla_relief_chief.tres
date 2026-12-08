@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BossIntroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+
+[resource]
+script = ExtResource("1_intro")
+title = "바다 건너온 왜의 대수장"
+line = "신라 성은 이미 내 발밑이다."

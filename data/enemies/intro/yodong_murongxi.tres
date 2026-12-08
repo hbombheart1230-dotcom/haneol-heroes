@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BossIntroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+
+[resource]
+script = ExtResource("1_intro")
+title = "후연의 임금"
+line = "요동성은 끝내 내 것이 되리라."

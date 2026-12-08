@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BossIntroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+
+[resource]
+script = ExtResource("1_intro")
+title = "앞장 돌격"
+line = "부족장께 가려면 우리를 먼저 넘어라."

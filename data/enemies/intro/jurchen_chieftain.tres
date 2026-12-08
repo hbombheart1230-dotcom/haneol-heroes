@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BossIntroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+
+[resource]
+script = ExtResource("1_intro")
+title = "북쪽 고개를 넘어온 추장"
+line = "임금의 뜰까지 왔다. 다음은 옥좌다."

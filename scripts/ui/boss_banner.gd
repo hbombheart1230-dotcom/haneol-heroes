@@ -35,18 +35,26 @@ var _collect: float = 0.0
 var _tint: CanvasModulate
 ## 마지막으로 그린 그림에 띠·붉음이 있었는지: 다 빠진 뒤 한 번 더 지워 그리려고 (안 그러면 마지막 흐린 띠가 남는다).
 var _drawn_any: bool = false
+## 등장 소개 카드 (EnemyData.intro가 있는 적이면 이름 띠 대신 뜬다). _card_on = 이번 등장 띠를 카드가 맡았는지.
+var card: BossIntroCard
+var _card_on := false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_PAUSABLE  # 설정 화면 등으로 멈추면 같이 멈춘다 (HUD는 ALWAYS)
+	card = BossIntroCard.new()
+	card.spawner = spawner
+	add_child(card)
 	if spawner:
 		spawner.boss_spawned.connect(show_boss)
 		spawner.elite_spawned.connect(func(e: Enemy) -> void:
 			if not (e.data and e.data.boss_feel):
 				return
-			if _collect > 0.0:  # 같이 나온 이웃: 같은 띠에 이름만 더한다
+			if _collect > 0.0:  # 같이 나온 이웃: 같은 띠에 이름만 더한다 (소개 카드면 카드에)
 				add_name(e)
+				if _card_on:
+					card.offer(e, true)
 			elif not boss_alive():  # 중간 보스 (무리면 처음 하나가 띠를 연다)
 				show_boss(e)
 				_collect = WaveBannerData.default().group_collect_time)
@@ -63,6 +71,7 @@ func show_boss(b: Enemy) -> void:
 	_name = b.data.display_name if b and b.data and b.data.display_name != "" else "적장"
 	_names = PackedStringArray([_name])
 	_collect = 0.0
+	_card_on = card != null and card.offer(b)
 	if b and b.data and b.data.boss_feel:
 		b.killed.connect(_on_boss_killed.bind(b.data.boss_feel), CONNECT_ONE_SHOT)
 	if Feedback.instance:
@@ -80,6 +89,7 @@ func add_name(e: Enemy) -> void:
 ## 처치 띠: 승리 화면이 뜨기 조금 전에 빠지게 (승리하면 멈춘 채 남지 않도록).
 func _on_boss_killed(_e: Enemy, f: BossFeelData) -> void:
 	defeated = true
+	_card_on = false
 	_t = 0.0
 	_len = maxf(f.finale_time - 0.25, 0.8)
 	_sub = f.finale_subtitle
@@ -142,7 +152,7 @@ func _draw() -> void:
 	_drawn_any = mood > 0.0 or banner_visible()
 	if mood > 0.0:
 		_draw_vignette(vp, vignette_alpha * mood)
-	if banner_visible():
+	if banner_visible() and not (_card_on and not defeated):  # 소개 카드가 등장 띠를 맡았다
 		_draw_banner(vp)
 
 
@@ -209,6 +219,7 @@ static func warm_texts(bosses: Array[EnemyData], view_w: float) -> Array:
 			subs.append(b.boss_feel.intro_subtitle)
 			subs.append(b.boss_feel.finale_subtitle)
 	var out: Array = [[UiStyle.BODY_FONT, " ".join(subs), 32, 6], [UiStyle.BODY_FONT, " ".join(subs), 40, 6]]
+	out += BossIntroCard.warm_texts(bosses)
 	for n in names:
 		for base in [px, d.group_name_px]:
 			var fit: int = fit_px(n, base, view_w - d.group_side_margin * 2.0) if view_w > 0.0 else base

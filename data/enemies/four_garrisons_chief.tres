@@ -3,6 +3,7 @@
 ; 4군 6진 우두머리 이만주 (실명, 사용자 '추천대로' 12-05 — 1433년 파저강 정벌의 대추장, 기록상 도주라 쓰러뜨릴 때는 물러남; build/plan/boss_real_names_check.md).
 ; 설계 sejong_bosses_12-04.md 3장: 얼굴 = 치고 빠지는 사냥꾼. 제어 = 쌍칼 회오리 밀기 → 그 줄로 돌진. 장치 = 사냥개 풀기.
 ; 그림은 v3 H 굽기 전까지 경복궁 여진 추장 그림 (assets/sprites/four_garrisons_chief, 외침은 attack2 그림을 빌림).
+[ext_resource type="Resource" path="res://data/enemies/intro/four_garrisons_chief.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
@@ -374,6 +375,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 defeat_retreat = true
 hit_weight = ExtResource("hit_weight")

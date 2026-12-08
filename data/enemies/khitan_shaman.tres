@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/enemies/intro/khitan_shaman.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="2_aura"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
@@ -42,6 +43,7 @@ seal_label = "늪을 불러라!"
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 death_hold = 0.0
 id = &"khitan_shaman"
 display_name = "거란 망령 무당"

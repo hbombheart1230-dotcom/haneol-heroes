@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/enemies/intro/waegun_elite.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/waegun_elite/waegun_elite.tres" id="3_sheet"]
@@ -129,6 +130,7 @@ chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_elite"
@@ -151,7 +153,7 @@ preferred_range = 0.0
 knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
-display_name = "왜군 망령 사무라이 대장"
+display_name = "왜군 망령 무사 대장"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.624
 shot_scale = 1.3
