@@ -7,6 +7,7 @@ extends PurchaseBackend
 const SCRIPT_PATH := "res://addons/GodotGooglePlayBilling/BillingClient.gd"
 const SINGLETON := "GodotGooglePlayBilling"
 const OK := 0  # BillingResponseCode.OK
+const USER_CANCELED := 1  # BillingResponseCode.USER_CANCELED
 const PURCHASED := 1  # PurchaseState.PURCHASED
 const ALREADY_OWNED := 7  # BillingResponseCode.ITEM_ALREADY_OWNED
 
@@ -93,7 +94,14 @@ static func _find_price(v: Variant) -> String:
 
 ## 구매 갱신·조회 응답. 조회(is_query)에서 성공하면 소유 여부를 알린다. 샀으면 확인(acknowledge)을 3일 안에 한다.
 func _on_purchases(r: Dictionary, is_query: bool) -> void:
-	if int(r.get("response_code", -1)) != OK:
+	var code := int(r.get("response_code", -1))
+	if not is_query and code == ALREADY_OWNED:  # 이미 산 것을 다시 사려 함: 조회로 소유를 맞춘다
+		restore()
+		return
+	if not is_query and code == USER_CANCELED:
+		buy_failed.emit("구매를 취소했습니다")
+		return
+	if code != OK:
 		buy_failed.emit("구매하지 못했습니다" if not is_query else "구매 정보를 확인하지 못했습니다")
 		return
 	var have := false
