@@ -18,13 +18,16 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/noryang_fire_3.tres" id="hz_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/noryang.ogg" id="2_music"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="e_waegun_soldier"]
+[ext_resource type="Resource" path="res://data/enemies/ny_drum_signal.tres" id="e_pr_drum"]
+[ext_resource type="Resource" path="res://data/enemies/ny_fire_warrior.tres" id="e_pr_fire"]
+[ext_resource type="Resource" path="res://data/enemies/ny_twin_blade.tres" id="e_pr_twin"]
+[ext_resource type="Resource" path="res://data/enemies/ny_ironclad_elite.tres" id="e_pr_iron"]
 [ext_resource type="Resource" path="res://data/enemies/waegun_heavy.tres" id="e_waegun_heavy"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_captain.tres" id="e_waegun_captain"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_shimazu.tres" id="e_shimazu"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_ashigaru.tres" id="e_ashigaru"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_assassin.tres" id="e_assassin"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_gunner.tres" id="e_gunner"]
-[ext_resource type="Resource" path="res://data/enemies/noryang_ironclad.tres" id="e_ironclad"]
+[ext_resource type="Resource" path="res://data/enemies/ny_flagship_captain.tres" id="e_ironclad"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_ninja.tres" id="e_ninja"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_lantern.tres" id="e_lantern"]
 [ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
@@ -59,7 +62,7 @@ formation_after = PackedInt32Array(999)
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_pr_drum"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier")])
 first_count = 10
 max_alive = 10
 elite_last = false
@@ -77,7 +80,7 @@ elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_ironclad"), ExtResou
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_waegun_heavy"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_pr_fire")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -89,7 +92,7 @@ smarts_formation_after = PackedInt32Array(20)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_myeong_ashigaru"), ExtResource("e_pr_twin"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -99,7 +102,7 @@ smarts_formation_after = PackedInt32Array(12)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_ashigaru"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_assassin"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_waegun_heavy"), ExtResource("e_waegun_heavy"), ExtResource("e_pr_iron")])
 first_count = 14
 max_alive = 14
 elite_last = false

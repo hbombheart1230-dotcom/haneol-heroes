@@ -12,6 +12,15 @@ const ROWS := [
 	["fg_horn_driver", "jurchen_horn", "elite", "four_garrisons_1443"],
 	["fg_driver_elite", "fg_driver", "elite", "four_garrisons_1443"],
 	["fg_clan_chief", "jurchen_chieftain", "mid", "four_garrisons_1443"],
+	["my_raid_warrior", "waegun_elite", "elite", "myeongnyang_1597"],
+	["my_gun_leader", "waegun_gunner_captain", "elite", "myeongnyang_1597"],
+	["my_ronin_elite", "myeong_ronin", "elite", "myeongnyang_1597"],
+	["my_vice_admiral", "waegun_commander", "mid", "myeongnyang_1597"],
+	["ny_drum_signal", "waegun_drummer", "elite", "noryang_1598"],
+	["ny_fire_warrior", "myeong_inferno", "elite", "noryang_1598"],
+	["ny_twin_blade", "myeong_shadow", "elite", "noryang_1598"],
+	["ny_ironclad_elite", "noryang_ironclad", "elite", "noryang_1598"],
+	["ny_flagship_captain", "myeongnyang_kurushima", "mid", "noryang_1598"],
 ]
 
 

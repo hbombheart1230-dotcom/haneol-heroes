@@ -1167,3 +1167,31 @@ msgstr "Jurchen Ghost Drive Hornblower"
 #: data/enemies/fg_clan_chief.tres:display_name
 msgid "여진 망령 족장"
 msgstr "Jurchen Ghost Clan Chief"
+
+#: data/enemies/my_raid_warrior.tres:display_name
+msgid "왜 수군 돌격 무사"
+msgstr "Wa Navy Raider"
+
+#: data/enemies/my_gun_leader.tres:display_name
+msgid "왜 수군 조총 조장"
+msgstr "Wa Navy Musket Sergeant"
+
+#: data/enemies/my_vice_admiral.tres:display_name
+msgid "왜 수군 부장"
+msgstr "Wa Navy Vice Commander"
+
+#: data/enemies/ny_drum_signal.tres:display_name
+msgid "왜 수군 북 신호수"
+msgstr "Wa Navy Drum Signaller"
+
+#: data/enemies/ny_fire_warrior.tres:display_name
+msgid "왜 수군 화염 무사"
+msgstr "Wa Navy Flame Warrior"
+
+#: data/enemies/ny_twin_blade.tres:display_name
+msgid "쌍칼 자객 조장"
+msgstr "Twin-Blade Assassin Leader"
+
+#: data/enemies/ny_flagship_captain.tres:display_name
+msgid "왜 수군 기함 대장"
+msgstr "Wa Navy Flagship Captain"
