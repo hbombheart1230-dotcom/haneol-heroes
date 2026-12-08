@@ -186,4 +186,10 @@ func test_card_holds_enemy_attacks() -> void:
 	var c := _card()
 	c.spawner = sp
 	assert_bool(c.offer(_enemy(_boss(&"hold_chief")))).is_true()
-	assert_float(foe.attack.hold_left).is_greater_equal(c.feel.total() * c.feel.slow_scale)
+	assert_float(foe.attack.hold_left).is_greater_equal(c.feel.hold_pad - 0.001)
+	var late: Enemy = sp.spawn_at(preload("res://data/enemies/chaser.tres"), Vector2(-300, 0))  # 카드 동안 새로 나온 적
+	late.set_physics_process(false)
+	foe.attack.hold_left = 0.0  # 끝의 속도 복귀 구간처럼 줄어든 뒤
+	c._process(0.016)  # 카드가 뜬 틀마다 다시 채움
+	assert_float(late.attack.hold_left).is_greater_equal(c.feel.hold_pad - 0.001)
+	assert_float(foe.attack.hold_left).is_greater_equal(c.feel.hold_pad - 0.001)
