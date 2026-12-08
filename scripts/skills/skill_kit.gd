@@ -36,6 +36,11 @@ extends Resource
 ## (사용자 2026-11-25: 세종만 — 멀리 서서 쓰는 영웅이라 몸으로 닿을 일이 드물다). 켜면(기본) 내닫기 길이 적에 닿아야.
 @export var dash_auto_needs_touch: bool = true
 @export var dash_auto_ahead_range: float = 420.0
+## 0보다 크면: 내닫기가 끝날 때까지 앞쪽 적에 닿지 않았으면(피하는 데 쓴 내닫기) 이 거리(px) 안 가장 가까운 적 쪽으로
+## 둘째 기술을 펼친다 (어느 쪽이든, 아무도 없으면 안 나감). 사용자 12-08 사임당 '발묵이 잘 안 나간다'. 0이면 예전.
+@export var dash_auto_fallback_range: float = 0.0
+## 그때 몸을 그쪽으로 돌려 보이는 시간(초, FaceTarget.look).
+@export var dash_auto_fallback_turn: float = 0.2
 ## 이 시간 이상 누르면 충전으로 본다(초).
 @export var hold_threshold: float = 0.2
 ## 충전 시작 후 최대 충전까지(초).

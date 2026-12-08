@@ -37,7 +37,10 @@ extends SkillDef
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var b := ctx.player.global_position
 	var a := ctx.player.dash_start_position()
-	if a.distance_to(b) < min_length:
+	if ctx.aim_dir.length_squared() > 1.0:  # 피하는 내닫기 뒤 (DashAutoSkill.fallback): 영웅에서 그 적 쪽으로 펼친다 (적 너머 반 폭까지)
+		a = b
+		b = a + ctx.aim_dir.normalized() * maxf(ctx.aim_dir.length() + width * 0.5, min_length)
+	elif a.distance_to(b) < min_length:
 		a = b - ctx.player.facing * min_length
 	ctx.strip(a, b)  # 길을 따라 먹 번짐 띠
 	var steps := maxi(roundi(a.distance_to(b) / width), 1)

@@ -12,6 +12,8 @@ var _prev := Vector2(NAN, NAN)
 ## 걸음 기운 (W1): 걸으면 차고, 가득 찬 채 내닫으면 그 내닫기가 길게 나간다 (WalkChargeData, 긴 내닫기).
 var walk := WalkCharge.new()
 var _player: Player
+## 지난 틱에 내닫는 중이었나 (내닫기가 끝나는 틱을 알아 fallback).
+var _was_dashing := false
 
 
 ## 영웅의 내닫기 시작·끝에 잇는다 (tick이 처음에 부른다, 시험에서도 바로).
@@ -58,12 +60,15 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing(), p.dash.charges)
 	_reserve(p)
 	if not p.is_dashing():
+		var fell := _prev.is_finite() and _was_dashing and fallback(c, p, c.enemy_source.call())
+		_was_dashing = false
 		_fired = false
 		_prev = p.global_position
-		return false
+		return fell
 	if p.dash_kind == DashDirection.Kind.BACK and p.hero and p.hero.dash_dir and p.hero.dash_dir.backstep_enabled:
 		_fired = true  # 백스텝에서는 내닫기 자동 기술이 나가지 않는다
 		return false
+	_was_dashing = true
 	var prev := _prev if _prev.is_finite() else p.dash_start_position()  # 내닫기 첫 틱: 박차고 나간 자리부터
 	_prev = p.global_position
 	var list: Array = c.enemy_source.call()
@@ -90,6 +95,44 @@ func _try_cast(c: SkillCaster, p: Player, list: Array, delta: float, prev: Vecto
 	last_target = hit
 	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.mult())
 	return true
+
+
+## 피하는 데 쓴 내닫기 (끝날 때까지 안 나감): SkillKit.dash_auto_fallback_range 안 가장 가까운 적 쪽으로 둘째 기술을 펼친다.
+## 몸을 그쪽으로 잠깐 돌린다. 아무도 없거나 대기 중이거나 백스텝이면 안 나감. 반환: 냈으면 true.
+func fallback(c: SkillCaster, p: Player, list: Array) -> bool:
+	var r := c.kit.dash_auto_fallback_range
+	if _fired or r <= 0.0 or not c.is_ready(SkillCaster.Slot.DASH):
+		return false
+	if p.dash_kind == DashDirection.Kind.BACK and p.hero and p.hero.dash_dir and p.hero.dash_dir.backstep_enabled:
+		return false
+	var en := nearest(p.global_position, list, r)
+	if en == null:
+		return false
+	_fired = true
+	last_target = en
+	var to := en.global_position - p.global_position
+	FaceTarget.look(p, to, c.kit.dash_auto_fallback_turn)
+	c.dash_aim = to
+	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.mult())
+	c.dash_aim = Vector2.ZERO
+	return true
+
+
+## at에서 range_px 안 가장 가까운 산 적 (어느 쪽이든).
+static func nearest(at: Vector2, list: Array, range_px: float) -> Enemy:
+	var best: Enemy = null
+	var best_d := range_px
+	for e in list:
+		if not is_instance_valid(e):
+			continue
+		var en := e as Enemy
+		if en == null or en.health.is_dead():
+			continue
+		var d := en.global_position.distance_to(at)
+		if d <= best_d:
+			best_d = d
+			best = en
+	return best
 
 
 ## 긴 내닫기가 적에 닿으면 그 자리에서 멈춘다 (사용자 2026-12-01 가안: 빈 곳으로 낼 때만 끝까지 — 적 너머로 지나쳐
