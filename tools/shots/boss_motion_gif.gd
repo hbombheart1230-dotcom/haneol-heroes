@@ -51,10 +51,21 @@ func _run() -> void:
 	var lists: Array = [boss.data.patterns, [boss.data.attack]]
 	for ph: BossPhaseData in boss.data.phases:
 		lists.append(ph.patterns)
+	if boss.data.boss_feel and boss.data.boss_feel.draw_pool:
+		lists.append(boss.data.boss_feel.draw_pool.skills)
+	var flat: Array = []
 	for l: Array in lists:
-		for p: EnemyAttackData in l:
-			if p and (p.resource_scene_unique_id == skill_id or p.resource_path.get_file().get_basename() == skill_id):
-				atk = p
+		flat.append_array(l)
+	var k := 0
+	while k < flat.size():  # 이어치기까지
+		var p := flat[k] as EnemyAttackData
+		k += 1
+		if p == null:
+			continue
+		if p.follow_up and not flat.has(p.follow_up):
+			flat.append(p.follow_up)
+		if p.resource_scene_unique_id == skill_id or p.resource_path.get_file().get_basename() == skill_id:
+			atk = p
 	if atk == null:
 		print("[boss-motion-gif] no attack ", skill_id)
 		quit(1)
