@@ -12,7 +12,7 @@ func test_same_stats_different_moves() -> void:
 		assert_int(d.max_hp).is_equal(PLAIN.max_hp)
 		assert_float(d.move_speed).is_equal(PLAIN.move_speed)
 		assert_int(d.attack.damage).is_equal(PLAIN.attack.damage)
-	assert_bool(PLAIN.attack.leap).is_true()
+	assert_bool(PLAIN.group_charge.charge.leap).is_true()  # 누더기 왜구: 평소엔 찌르기, 무리 박자에 함께 뛰어내림 (사용자 12-08)
 	assert_int(JAR.attack.kind).is_equal(EnemyAttackData.Kind.SLAM)
 	assert_int(NET.attack.kind).is_equal(EnemyAttackData.Kind.SHOOT)
 

@@ -27,6 +27,8 @@ static var live: int = 0
 
 ## 있으면 그림자가 영웅 대신 이 자리로 간다 (EnemyAttackData.land_behind — on_windup이 넣고, 몸이 나타나면 지움).
 const LEAP_GOAL := &"leap_goal"
+## 무리 뛰기 표시 (공격 자료 meta, GroupCharge가 단다): 동시 상한을 한 사건으로 센다.
+const GROUP := &"leap_group"
 
 
 static func of(e: Enemy) -> EnemyLeap:
@@ -49,7 +51,10 @@ static func start(e: Enemy) -> void:
 	s.color = d.leap_shadow_color
 	s.radius = e.body_radius * e.size_mult * 1.3
 	s.z_index = -1
+	var show_body := s.style == EnemyAttackData.LeapStyle.JUMP and LeapFeelData.default().jump_show_body  # 뛰기는 몸이 보이게 떠오름 (lift), 땅굴만 숨김
 	for c in e.get_children():
+		if show_body and c == e.sprite:
+			continue
 		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(StringName(c.name)):
 			(c as CanvasItem).visible = false
 			s._hidden.append(c)
@@ -64,7 +69,25 @@ static func start(e: Enemy) -> void:
 ## 뛰기·땅굴 예고를 지금 시작해도 되나 (EnemyAttack 시작 조건): 동시에 LeapFeelData.max_at_once까지.
 static func can_start(d: EnemyAttackData) -> bool:
 	var cap := LeapFeelData.default().max_at_once
+	if d != null and d.has_meta(GROUP):  # 무리 뛰기(GroupCharge)는 한 사건 = 위험 예고 한 종류로 셈 (사용자 12-08 '물결마다 함께 뛰는 사건')
+		return true
 	return d == null or not d.leap or cap <= 0 or live < cap
+
+
+## 뛰기 몸이 떠 있는 높이(px, EnemySprite가 그림을 올린다): 따라가는 동안 jump_rise 몫에 꼭대기까지 오르고, 끝 멈춤(leap_lock) 동안 떨어진다.
+static func lift(e: Enemy) -> float:
+	var s := of(e)
+	var a := e.attack if e else null
+	if s == null or s.style != EnemyAttackData.LeapStyle.JUMP or a == null or a.state != EnemyAttack.State.WINDUP:
+		return 0.0
+	var f := LeapFeelData.default()
+	var left := a.windup_left()
+	var lock := maxf(a.data.leap_lock, 0.01)
+	if left <= lock:
+		return f.jump_height * pow(left / lock, 2.0)  # 떨어짐 (끝에 빨라짐)
+	var follow := maxf(a.data.windup - lock, 0.01)
+	var u := clampf((a.data.windup - left) / (follow * maxf(f.jump_rise, 0.01)), 0.0, 1.0)
+	return f.jump_height * (1.0 - pow(1.0 - u, 2.0))  # 솟음 (처음 빠름)
 
 
 ## 땅굴이 따라가는 동안 예고 채움·테두리를 숨기나 (EnemyArt.telegraph_part): 흙 둔덕 자취만 보이다 내려치기 burrow_tell_show초 전부터 빨강.
@@ -103,6 +126,9 @@ static func tick(e: Enemy, delta: float) -> void:
 static func land(e: Enemy) -> void:
 	var s := of(e)
 	if s:
+		var f := LeapFeelData.default()
+		if s.style == EnemyAttackData.LeapStyle.JUMP and f.land_vfx:  # 착지 먹 먼지
+			Feedback.vfx_burst(f.land_vfx, e.global_position, Vector2.UP)
 		s._restore()
 
 

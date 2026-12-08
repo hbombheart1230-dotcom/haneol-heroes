@@ -14,6 +14,14 @@ static var _cached: LeapFeelData
 @export var burrow_tell_show: float = 0.8
 ## 끄면 우두머리 땅굴(초충도 개구리·사마귀)은 예전처럼 처음부터 예고가 보인다.
 @export var burrow_tell_late_boss: bool = false
+@export_group("뛰기 몸")
+## 켜면 뛰기(JUMP) 동안 몸을 숨기지 않고 높이 띄운다 (사용자 12-08 '뛰어 들어오는 애들이 안 보임'). 끄면 예전처럼 그림자만.
+@export var jump_show_body: bool = true
+## 가장 높이 뜨는 높이(px), 따라가는 시간 가운데 꼭대기까지 오르는 몫 (0~1).
+@export var jump_height: float = 150.0
+@export var jump_rise: float = 0.3
+## 착지 때 먹 먼지 (비면 없음).
+@export var land_vfx: SkillVfxData
 @export_group("땅굴 자취")
 ## 지나온 자리에 흙 둔덕 획을 이 간격(px)마다 하나 남긴다.
 @export var trail_every_px: float = 22.0
