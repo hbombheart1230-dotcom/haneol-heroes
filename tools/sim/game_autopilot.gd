@@ -20,7 +20,8 @@ var _stage := "hansan_1592"
 var _limit := 600.0
 var _spawned := 0
 var _game_seed := 0
-var _tr := ApTrace.new()  # 같은 씨앗 = 같은 판 찾기·시험 (HH_AP_TRACE·HH_AP_DETCHECK, ApTrace)
+const _ApTrace := preload("res://tools/sim/ap_trace.gd")
+var _tr := _ApTrace.new()  # 같은 씨앗 = 같은 판 찾기·시험 (HH_AP_TRACE·HH_AP_DETCHECK, ApTrace)
 var _det_bad := 0
 ## 잘하는 봇 (probe 가지의 tests/sim_skilled.gd, 없으면 null): 반격 열리면 반격 — 시뮬 루프와 같게.
 var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exists("res://tests/sim_skilled.gd") else null

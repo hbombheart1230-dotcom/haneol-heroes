@@ -34,7 +34,7 @@ func start() -> void:
 
 
 ## 물리 틱마다 (_tick 맨 앞).
-func tick(m: Node, bot: StageSim, miss: float, game_seed: int, cam: Camera2D) -> void:
+func tick(m: Node, bot: Object, miss: float, game_seed: int, cam: Camera2D) -> void:
 	var f := Engine.get_physics_frames() - f0
 	var step := every if every > 0 else STEP
 	if f % step != 0 or (max_f > 0 and f > max_f):
@@ -45,8 +45,8 @@ func tick(m: Node, bot: StageSim, miss: float, game_seed: int, cam: Camera2D) ->
 		print("[vs-trace] " + ln)
 
 
-func line(m: Node, bot: StageSim, miss: float, game_seed: int, f: int, cam: Camera2D) -> String:
-	var list := bot.enemies()
+func line(m: Node, bot: Object, miss: float, game_seed: int, f: int, cam: Camera2D) -> String:
+	var list: Array = bot.enemies()
 	var sp := Vector2.ZERO
 	var ehp := 0
 	for e: Enemy in list:
