@@ -8,6 +8,9 @@ const HEROES := ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]
 var _cam: Camera2D
 
 
+## 짧은 던지기 (사격이지만 사거리가 이 이하 — 대마도 그물): 탄 속도 400~900, 걷기는 떼 규칙.
+const THROW_RANGE := 400.0
+
 func after_test() -> void:
 	if is_instance_valid(_cam):
 		_cam.free()
@@ -105,7 +108,8 @@ func test_shots_fast_and_to_edge_by_default() -> void:
 		for a in found:
 			if a.kind == EnemyAttackData.Kind.SHOOT:
 				shots += 1
-				assert_float(a.projectile_speed).override_failure_message("%s %s" % [f, a.resource_path]).is_between(650.0, 900.0)
+				var throw := a.projectile_range <= THROW_RANGE  # 짧게 던지는 것 (대마도 그물): 느리게 날아 보이는 맛 (적 다양화 12-08)
+				assert_float(a.projectile_speed).override_failure_message("%s %s" % [f, a.resource_path]).is_between(400.0 if throw else 650.0, 900.0)
 	assert_int(shots).is_greater(10)  # 걷기가 제대로 돌았나 (사격 자원이 여럿)
 	assert_bool(EnemyAttackData.new().projectile_to_edge).is_true()
 
@@ -204,8 +208,9 @@ func test_crowd_fast_special_attackers_at_plan_a_speed() -> void:
 		var found: Array[EnemyAttackData] = []  # 제 공격·패턴만: 행동 덮어쓰기(여진 병사·무거운의 돌진 행동)와 성질은 떼로 둠
 		_attacks_in([e.attack, e.patterns], found, {})  # (B2에서 이들까지 되돌리면 우두머리·세종 엄폐 시험이 나빠져 B1로 감)
 		var special := f.contains("captain") or f.contains("drummer") or f.contains("horn")
-		for a in found:
-			special = special or a.kind == EnemyAttackData.Kind.SHOOT or a.kind == EnemyAttackData.Kind.CHARGE
+		for a in found:  # 짧게 던지는 졸병(사거리 THROW_RANGE 이하)은 떼로 둔다 — 던지려면 다가와야 한다 (적 다양화 12-08)
+			var throw := a.kind == EnemyAttackData.Kind.SHOOT and a.projectile_range <= THROW_RANGE
+			special = special or (a.kind == EnemyAttackData.Kind.SHOOT and not throw) or a.kind == EnemyAttackData.Kind.CHARGE
 		if special:
 			checked += 1
 			assert_float(e.move_speed).override_failure_message(f).is_less_equal(150.0)
