@@ -1,10 +1,10 @@
 extends SceneTree
-## 화약통 전후 (사용자 12-08 "깨진 통 같고 물약 단지랑 구분이 안 된다"): 대마도 바닥 위에 물약 단지와 나란히.
-## 위 줄 = 전 (한산 통·항아리 그림을 잘라 쓴 화약통), 아래 줄 = 후 (그을린 통 + 심지 + 금빛 불꽃·고리, 쉴 때 / 붙어 타는 중).
+## 화약통 전후 (사용자 12-08 "깨진 통 같고 물약 단지랑 구분이 안 된다"): 진짜 대마도 판(세종, 왜구 셋) 안에서 물약 단지 옆에 화약통 둘
+## (하나는 붙어서 심지가 타는 중)을 놓고 두 번 찍어 왼쪽(전 = 한산 통·항아리 그림을 잘라 쓴 통)·오른쪽(후)으로 붙인다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/keg_compare_shot.gd -- <출력 폴더>
 
-const JAR := preload("res://data/breakables/hansan_1592.tres")
-const KEG := preload("res://data/stages/hazards/tsushima_keg.tres")
+const STAGE := preload("res://data/stages/tsushima_1419.tres")
+const WAKO := preload("res://data/enemies/tsushima_wako_a.tres")
 const OLD_TEX := preload("res://assets/props/hansan/barrels_jars.png")
 
 
@@ -15,66 +15,73 @@ func _initialize() -> void:
 func _run() -> void:
 	var out: String = OS.get_cmdline_user_args()[0]
 	DirAccess.make_dir_recursive_absolute(out)
-	await process_frame
-	var arena := ShotStage.backdrop(self, load("res://data/stages/tsushima_1419.tres"), true)
-	var zoom := arena.scale.x
-	var holder := Node2D.new()
-	holder.scale = Vector2(zoom, zoom)
-	root.add_child(holder)
-	var old := Node2D.new()
-	holder.add_child(old)
+	ShotStage.skip_menus(&"tsushima_1419", &"sejong")
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	if "stages" in main and not main.stages.has(STAGE):
+		main.stages.append(STAGE)
+	root.add_child(main)
+	for i in 10:
+		await process_frame
+	var sp := main.get_node("EnemySpawner") as EnemySpawner
+	sp.active = false
+	var p := main.get_node("Player") as Player
+	var at := p.global_position + Vector2(0, -260)
+	ShotStage.move_hero(main, at)
+	for i in 20:
+		await physics_frame
+	var kegs := _kegs(main)
+	if kegs == null:
+		push_error("[keg-compare] 화약통 노드 없음")
+		quit(1)
+		return
+	kegs.plan = KegPlan.new()
+	kegs.plan.add(at + Vector2(150, 130))
+	kegs.plan.add(at + Vector2(-60, -230))
+	kegs.plan.fuse[1] = kegs.data.fuse_time * 0.5  # 붙어서 반쯤 탄 심지
+	kegs.set_physics_process(false)
+	var br: BreakableField = main.breakables
+	br.jars = PackedVector2Array([at + Vector2(-170, 120)])
+	br.respawns = PackedFloat32Array([0.0])
+	br._version += 1
+	for q in [Vector2(-200, -120), Vector2(230, -60), Vector2(40, 330)]:
+		var e := sp.spawn_at(WAKO, at + q)
+		if e:
+			e.set_physics_process(false)
+	var old := Node2D.new()  # 전: 화약통 자리에 예전 그림
+	old.z_index = kegs.z_index
+	kegs.get_parent().add_child(old)
 	old.draw.connect(func() -> void:
-		_jar(old, Vector2(220, 420) / zoom)
 		var atlas := AtlasTexture.new()
 		atlas.atlas = OLD_TEX
 		atlas.region = Rect2(0, 0, 166, 177)
 		var h := 84.0
 		var w := h * 166.0 / 177.0
-		old.draw_texture_rect(atlas, Rect2(Vector2(470, 420) / zoom - Vector2(w * 0.5, h * 0.8), Vector2(w, h)), false))
-	var kegs := PowderKegs.new(KEG)  # host 없이 그림만 (물리는 host가 없어 쉰다)
-	holder.add_child(kegs)
-	kegs._placed = true
-	kegs.plan.add(Vector2(380, 880) / zoom)
-	kegs.plan.add(Vector2(570, 880) / zoom)
-	kegs.plan.fuse[1] = KEG.fuse_time * 0.5  # 붙어서 반쯤 탄 심지
-	var jar2 := Node2D.new()
-	holder.add_child(jar2)
-	jar2.draw.connect(func() -> void: _jar(jar2, Vector2(170, 860) / zoom))
-	for t in [["전: 물약 단지 · 화약통", Vector2(40, 250)], ["후: 물약 단지 · 화약통 · 붙은 화약통", Vector2(40, 690)]]:
-		var l := Label.new()
-		l.text = t[0]
-		l.position = t[1]
-		l.add_theme_font_size_override("font_size", 30)
-		l.add_theme_color_override("font_outline_color", Color.BLACK)
-		l.add_theme_constant_override("outline_size", 8)
-		root.add_child(l)
-	for i in 8:
-		await process_frame
-	# 그리기 호출 전후: 통 없이 / 전 화약통 하나만 / 새 화약통 둘(쉼·붙음)만 (물약 단지·글은 늘 있음)
-	var counts := {}
-	for k in [["none", false, false], ["old", true, false], ["new", false, true]]:
-		old.visible = k[1]
-		kegs.visible = k[2]
+		for k in kegs.plan.at:
+			old.draw_texture_rect(atlas, Rect2(k - Vector2(w * 0.5, h * 0.8), Vector2(w, h)), false))
+	var shots := {}
+	for v in [["before", true], ["after", false]]:
+		old.visible = v[1]
+		kegs.visible = not v[1]
 		kegs.queue_redraw()
 		kegs.rim.queue_redraw()
-		for i in 3:
+		old.queue_redraw()
+		for i in 4:
 			await process_frame
 		await RenderingServer.frame_post_draw
-		counts[k[0]] = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	old.visible = true
-	kegs.visible = true
-	for i in 3:
-		await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(out.path_join("keg_compare.png"))
-	print("[keg-compare] draw none=%d old(1통)=%d new(2통)=%d all=%d" % [counts["none"], counts["old"], counts["new"],
-		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
+		shots[v[0]] = [root.get_texture().get_image(), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))]
+	var a: Image = shots["before"][0]
+	var b: Image = shots["after"][0]
+	var both := Image.create(a.get_width() * 2 + 12, a.get_height(), false, a.get_format())
+	both.fill(Color(0.08, 0.07, 0.06))
+	both.blit_rect(a, Rect2i(Vector2i.ZERO, a.get_size()), Vector2i.ZERO)
+	both.blit_rect(b, Rect2i(Vector2i.ZERO, b.get_size()), Vector2i(a.get_width() + 12, 0))
+	both.save_png(out.path_join("keg_compare.png"))
+	print("[keg-compare] 그리기 호출 판 전체: 전 %d · 후 %d (화약통 둘, 하나 붙음)" % [shots["before"][1], shots["after"][1]])
 	quit()
 
 
-## 물약 단지 (BreakableField와 같은 그림·높이).
-func _jar(c: CanvasItem, at: Vector2) -> void:
-	var tex := JAR.texture
-	var h := JAR.display_height
-	var w := h * tex.get_width() / maxf(tex.get_height(), 1.0)
-	c.draw_texture_rect(tex, Rect2(at - Vector2(w * 0.5, h * 0.8), Vector2(w, h)), false)
+func _kegs(main: Node) -> PowderKegs:
+	for n in main.find_children("*", "Node2D", true, false):
+		if n is PowderKegs:
+			return n
+	return null

@@ -238,4 +238,6 @@ func _draw_rim() -> void:
 			continue
 		var k := 1.0 - clampf(plan.fuse[i] / maxf(data.fuse_time, 0.001), 0.0, 1.0)
 		InkPaint.wash(rim, plan.at[i], data.blast_radius, Color(data.ring_color, 0.12 + 0.18 * k))
-		InkPaint.stamp(rim, InkPaint.BRUSH_RING, plan.at[i], float(i) * 1.3, Vector2.ONE * data.blast_radius * 2.0, Color(data.ring_color, 0.5 + 0.4 * k))  # 거친 붓 고리 (매끈한 원 대신, 그림 검사 12-08)
+		for s in 3:  # 끊긴 붓 호 셋 (매끈한 원 대신, 그림 검사 12-08): 심지가 탈수록 짙고 굵게
+			var a0 := float(i) * 1.3 + TAU * s / 3.0
+			InkPaint.arc(rim, plan.at[i], data.blast_radius, a0, a0 + TAU / 3.0 - 0.35, 12.0 + 8.0 * k, Color(data.ring_color, 0.55 + 0.4 * k), 10)

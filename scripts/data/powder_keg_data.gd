@@ -48,7 +48,7 @@ extends StageHazardData
 ## 심지: 통 뚜껑 가운데에서의 점들 (통 높이 비율), 굵기, 먹색.
 @export var fuse_shape: PackedVector2Array = PackedVector2Array([Vector2(0, 0), Vector2(0.08, -0.14), Vector2(-0.05, -0.26), Vector2(0.06, -0.38)])
 @export var fuse_width: float = 11.0
-@export var fuse_color: Color = Color(0.78, 0.62, 0.4, 1.0)
+@export var fuse_color: Color = Color(0.12, 0.1, 0.08, 1.0)
 ## 심지 끝 불꽃 (먹 방울, 금↔주황 깜박임 — 빨강 아님), 크기(px). 붙으면 거의 두 배.
 @export var spark_size: float = 22.0
 @export var spark_gold: Color = Color(1.0, 0.82, 0.35, 0.95)
