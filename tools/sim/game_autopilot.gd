@@ -30,11 +30,12 @@ var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exis
 class CasterTicker extends Node:
 	var caster: SkillCaster
 	var k := 4
+	var clock: Callable  # 판 시계 (초) — 봇 제스처 시각(bot._t)과 같은 시계 (예전 절대 틱은 둘째 판부터 봇 시계와 어긋나 모으기가 달라짐, 12-08)
 
 	func _physics_process(delta: float) -> void:
 		if caster == null or not is_instance_valid(caster):
 			return
-		caster.tick(delta, Engine.get_physics_frames() / 60.0)  # 틱 시계 (= 실제 초 × K, 기계가 바빠도 같은 판)
+		caster.tick(delta, float(clock.call()) if clock.is_valid() else Engine.get_physics_frames() / 60.0)
 		ChargeView.tick(caster, delta)
 		caster.finisher_cue.tick(caster, delta)
 		caster.queue_redraw()
@@ -254,6 +255,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var ticker := CasterTicker.new()
 	ticker.caster = caster
 	ticker.k = K
+	ticker.clock = func() -> float: return _wall_ms() / 1000.0
 	p.add_child(ticker)
 	p.move_child(ticker, caster.get_index() + 1)
 	var tc := m.get_node_or_null("TouchController")
