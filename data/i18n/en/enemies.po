@@ -1147,3 +1147,23 @@ msgstr "Yan Ghost Sapper"
 #: data/enemies/silla_wae_jumper.tres:display_name
 msgid "왜 망령 뛰어드는 졸병"
 msgstr "Wa Ghost Leaper"
+
+#: data/enemies/fg_hunt_archer.tres:display_name
+msgid "여진 망령 사냥꾼"
+msgstr "Jurchen Ghost Hunter"
+
+#: data/enemies/fg_forest_brave.tres:display_name
+msgid "여진 망령 숲 용사"
+msgstr "Jurchen Ghost Forest Brave"
+
+#: data/enemies/fg_hunt_bowman.tres:display_name
+msgid "여진 망령 사냥 명궁"
+msgstr "Jurchen Ghost Hunt Master Archer"
+
+#: data/enemies/fg_horn_driver.tres:display_name
+msgid "여진 망령 몰이 나팔수"
+msgstr "Jurchen Ghost Drive Hornblower"
+
+#: data/enemies/fg_clan_chief.tres:display_name
+msgid "여진 망령 족장"
+msgstr "Jurchen Ghost Clan Chief"
