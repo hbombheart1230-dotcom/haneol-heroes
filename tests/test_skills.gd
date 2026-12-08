@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
+## 예전 해일 물결 (12-08 칼바람 뒤로는 원정 도움 순신만). 물결 규칙 시험은 이것으로, 칼바람은 test_blade_storm.
+const WAVE := preload("res://data/heroes/yi_sun_sin_haeil_wave.tres")
 const DT := 1.0 / 60.0
 
 var player: Player
@@ -180,7 +182,29 @@ func test_pado_on_cooldown_falls_back_to_normal_press() -> void:
 
 # --- 해일검기 ---
 
+## 칼바람 (12-08): 꾹 눌러 다 모았다 떼면 부채 안 적이 칼질 끝에 다 모은 피해 (칸·단계 피해 배율 포함, SkillFlow 경로).
+func test_hold_release_fires_blade_storm() -> void:
+	var e := _enemy_at(Vector2(0, -150))
+	e.health.max = 99999
+	e.health.current = 99999
+	player.facing = Vector2.UP
+	caster.on_press(0, 0.0)
+	var t := caster.input.hold_threshold + caster.input.full_charge_time
+	caster.tick(t, t)
+	assert_int(caster.on_release(0, t)).is_equal(SkillCaster.Slot.CHARGE)
+	var ch: SkillDef = caster.kit.charge
+	assert_object(ch as BladeStormSkill).is_not_null()
+	for i in 90:
+		for n in player.get_children():
+			if n is TickDelay:
+				(n as TickDelay).tick(1.0 / 60.0)
+	var dm := ch.charge_scaling.damage_mult(1.0, ch.vfx_level)
+	var want := ch.charge_scaling.damage_at(maxi(roundi(ch.get("min_damage") * dm), 1), maxi(roundi(ch.get("max_damage") * dm), 1), 1.0)
+	assert_int(e.health.max - e.health.current).is_equal(want)
+
+
 func test_hold_release_fires_haeil_scaled_by_charge() -> void:
+	caster.kit.charge = WAVE
 	caster.on_press(0, 0.0)
 	var t := caster.input.hold_threshold + caster.input.full_charge_time  # 최대 충전
 	caster.tick(t, t)
@@ -216,6 +240,7 @@ func test_hold_release_fires_haeil_scaled_by_charge() -> void:
 
 
 func test_haeil_min_charge_damage() -> void:
+	caster.kit.charge = WAVE
 	caster.on_press(0, 0.0)
 	var t := caster.input.hold_threshold + 0.001
 	var p := (caster.cast(SkillCaster.Slot.CHARGE, 0.0).get_meta(&"projectile") as Projectile)
@@ -238,6 +263,7 @@ func test_charging_while_moving() -> void:
 
 
 func test_haeil_pierces_multiple_enemies() -> void:
+	caster.kit.charge = WAVE
 	var a := _enemy_at(Vector2(120, 0))
 	var b := _enemy_at(Vector2(220, 0))
 	var c := _enemy_at(Vector2(320, 0))
