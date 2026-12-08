@@ -12,6 +12,23 @@ const ROWS := [
 	["fg_horn_driver", "jurchen_horn", "elite", "four_garrisons_1443"],
 	["fg_driver_elite", "fg_driver", "elite", "four_garrisons_1443"],
 	["fg_clan_chief", "jurchen_chieftain", "mid", "four_garrisons_1443"],
+	["my_raid_warrior", "waegun_elite", "elite", "myeongnyang_1597"],
+	["my_gun_leader", "waegun_gunner_captain", "elite", "myeongnyang_1597"],
+	["my_ronin_elite", "myeong_ronin", "elite", "myeongnyang_1597"],
+	["my_vice_admiral", "waegun_commander", "mid", "myeongnyang_1597"],
+	["ny_drum_signal", "waegun_drummer", "elite", "noryang_1598"],
+	["ny_fire_warrior", "myeong_inferno", "elite", "noryang_1598"],
+	["ny_twin_blade", "myeong_shadow", "elite", "noryang_1598"],
+	["ny_ironclad_elite", "noryang_ironclad", "elite", "noryang_1598"],
+	["ny_flagship_captain", "myeongnyang_kurushima", "mid", "noryang_1598"],
+	["cc2_bamboo_mantis", "cc_mantis", "elite", "chochungdo2_garden"],
+	["cc2_hopper_leader", "cc_hopper_captain", "elite", "chochungdo2_garden"],
+	["cc2_frog_elite", "cc2_frog", "elite", "chochungdo2_garden"],
+	["cc2_old_frog", "cc_frog", "mid", "chochungdo2_garden"],
+	["mk_ink_mantis", "cc2_mantis", "elite", "mukpodo_garden"],
+	["mk_beetle_drummer", "cc_beetle_drummer", "elite", "mukpodo_garden"],
+	["mk_squirrel_elite", "mk_squirrel", "elite", "mukpodo_garden"],
+	["mk_mantis_chief", "chochungdo2_mantis", "mid", "mukpodo_garden"],
 ]
 
 
