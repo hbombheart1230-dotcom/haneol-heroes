@@ -7,6 +7,7 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
 	"res://data/enemies/four_garrisons_chief.tres": "four_garrisons_chief",
+	"res://data/enemies/tsushima_pirate_chief.tres": "tsushima_chief",
 }
 
 
