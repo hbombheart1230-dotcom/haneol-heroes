@@ -135,6 +135,8 @@ extends Resource
 ## level = 똑똑함 단계 (SmartsLadder), mode = 고른 난이도: 지옥 전용 성질(hell_only)은 mode 2에서만.
 ## 분신 (노량 붉은 자객): 영웅에게 다가가면 가짜를 세움 (CloneData, EnemyClones). 비면 없음.
 @export var clones: CloneData
+## 내닫기 따라 하기 (노량 검은 닌자): 가까운 영웅이 내닫으면 조금 뒤 같은 쪽으로 내닫아 붙음 (DashCopyData, EnemyDashCopy). 비면 없음.
+@export var dash_copy: DashCopyData
 
 func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyTraitData]:
 	return pick_traits(traits, level, wave, mode)

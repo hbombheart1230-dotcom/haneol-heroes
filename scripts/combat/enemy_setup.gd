@@ -28,6 +28,7 @@ static func apply(e: Enemy) -> void:
 		if data.sprite_sheet:
 			e.sprite = EnemySprite.setup(e)
 		EnemyClones.setup(e)  # 분신 (진짜·가짜)
+		EnemyDashCopy.setup(e)  # 내닫기 따라 하기
 	e.reaction = HitReaction.new(Feedback.feel_data().reaction_data(), HitReaction.tier_of(data, e.affix != null, e.hp_mult))
 	e.reaction.weight = data.hit_weight if data else null
 	e.reaction.stagger_override = data.stagger_time if data else -1.0
