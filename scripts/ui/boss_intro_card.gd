@@ -181,7 +181,7 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), e.display_name, px, gold, vp.x, shade, 10)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if e.intro.line != "":
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + px * 1.2), typed_text(e.intro.line, typed), feel.small_px, paper, vp.x, shade, 6)
+			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + px * 1.2), typed_text(Loc.t(e.intro.line), typed), feel.small_px, paper, vp.x, shade, 6)
 		return
 	var cell := vp.x / entries.size()
 	var y0 := cy + art_w * 0.75
@@ -194,7 +194,7 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 	var intros: Array = entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
 	var line := BossIntroPlan.group_line(intros)
 	if line != "":
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y0 + d.group_name_px * 2.1), typed_text(line, typed), feel.small_px, paper, vp.x, shade, 6)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y0 + d.group_name_px * 2.1), typed_text(Loc.t(line), typed), feel.small_px, paper, vp.x, shade, 6)
 
 
 ## 대사 한 글자씩: k(0~1)만큼 앞 글자 (0이면 빈 글).
