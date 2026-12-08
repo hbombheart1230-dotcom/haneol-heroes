@@ -29,7 +29,8 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 		var o := node as OrbitGlyphs
 		if o == null or o.is_queued_for_deletion() or o.age() < d.shake_delay:
 			continue
-		if o.follow == e or o.global_position.distance_to(at) <= body + o.radius * d.shake_ring_k:
+		var owner_ok := o.follow == e or not is_instance_valid(o.follow)  # 다른 이(졸병·영웅)를 따라가는 고리는 건드리지 않는다 (검토 12-08)
+		if owner_ok and (o.follow == e or o.global_position.distance_to(at) <= body + o.radius * d.shake_ring_k):
 			o.queue_free()
 			n += 1
 	var now := EnemyAttack.now_sec()
@@ -38,9 +39,12 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 	if tree.has_group(CritterSkill.GROUP):
 		for node in tree.get_nodes_in_group(CritterSkill.GROUP):
 			var c := node as SummonCritter
-			if c == null or c.is_queued_for_deletion() or c.global_position.distance_to(at) > body + c.shake_margin:
+			if c == null or c.is_queued_for_deletion():
 				continue
 			var id := c.get_instance_id()
+			if c.target != e or c.global_position.distance_to(at) > body + c.shake_margin:  # 이 우두머리를 무는 풀벌레만 (지나가거나 졸병을 무는 것은 그대로)
+				_seen.erase(id)  # 벗어나면 다시 들어올 때 0.25초부터
+				continue
 			if not _seen.has(id):
 				_seen[id] = now
 			elif now - float(_seen[id]) >= d.shake_delay:

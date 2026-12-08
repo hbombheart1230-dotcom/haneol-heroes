@@ -77,6 +77,7 @@ func test_break_opens_window_then_cc_works_then_regen() -> void:
 	BossBreak.tick(b, 0.016)
 	assert_bool(BossBreak.broken(b)).is_false()
 	assert_float(BossBreak.mult(b)).is_equal(1.0)
+	b.remove_meta(BossBreak.LOCK_UNTIL)  # 무력화 뒤 잠금(lock_after)은 따로 시험 — 여기선 다시 차기만
 	BossBreak.chip(b, b.poise.gauge_max * 0.5)
 	var low := BossBreak.ratio(b)
 	b.set_meta(BossBreak.LAST, EnemyAttack.now_sec() - 10.0)  # 오래전에 깎임
