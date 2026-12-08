@@ -51,12 +51,17 @@ func _run() -> void:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	await _wait(0.5)
 	var dir := Vector2.from_angle(deg_to_rad(deg))
-	var spot := player.global_position
+	var spot := sp.arena_rect.get_center() if sp.arena_rect.has_area() else player.global_position  # 전장 가운데서 (벽까지 여유)
+	print("[fling-gif] arena ", sp.arena_rect)
 	var target := _soldier(sp, spot + dir * 60.0)
 	var line: Array[Enemy] = []
 	for i in grunts:  # 날아갈 길에 졸병
 		line.append(_soldier(sp, spot + dir * (220.0 + 180.0 * i) + dir.orthogonal() * (14.0 if i % 2 == 0 else -14.0)))
-	for i in 20:
+	var keep := {target: true}
+	for g in line:
+		keep[g] = true
+	for i in 30:
+		_clear(sp, keep)
 		player.global_position = spot
 		target.global_position = spot + dir * 60.0
 		await process_frame
@@ -77,6 +82,7 @@ func _run() -> void:
 	while Time.get_ticks_msec() - t0 < 1700:
 		await RenderingServer.frame_post_draw
 		player.global_position = spot
+		_clear(sp, keep)
 		var dc := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		sum += dc
 		mx = maxi(mx, dc)
@@ -102,6 +108,13 @@ func _run() -> void:
 	print("[fling-gif] %s deg %d flung %s frames %d moved %d walled %s path_hit %d/%d draws_avg %d draws_max %d" % [stage, roundi(deg),
 		str(flung), shots.size(), roundi(far), str(walled), path_hit, line.size(), roundi(sum / maxi(n, 1)), mx])
 	quit()
+
+
+## 장면에 끼어든 다른 적을 치운다 (날리는 졸병과 길 졸병만 남김).
+func _clear(sp: Node, keep: Dictionary) -> void:
+	for c in sp.get_children():
+		if c is Enemy and not keep.has(c) and not c.is_queued_for_deletion():
+			c.queue_free()
 
 
 func _soldier(sp: Node, at: Vector2) -> Enemy:
