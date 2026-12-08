@@ -9,6 +9,8 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const WAKO := preload("res://data/enemies/tsushima_wako.tres")
 const JAR := preload("res://data/enemies/tsushima_wako_a.tres")
 const NET := preload("res://data/enemies/tsushima_wako_c.tres")
+const SAPPER := preload("res://data/enemies/yodong_sapper.tres")  # mode sapper = 요동 땅굴 공병 (흙 둔덕 자취, 끝 0.8초 빨강)
+const SOLDIER := preload("res://data/enemies/yodong_soldier.tres")  # mode soldier = 같은 졸병 예전 내려치기
 
 
 func _initialize() -> void:
@@ -42,7 +44,7 @@ func _run() -> void:
 	var es: Array[Enemy] = []
 	for i in 2:
 		var e: Enemy = ENEMY_SCENE.instantiate()
-		e.data = JAR if mode == "jar" else (NET if mode == "net" else WAKO)
+		e.data = {"jar": JAR, "net": NET, "sapper": SAPPER, "soldier": SOLDIER}.get(mode, WAKO)
 		sp.add_child(e)  # 실제 판처럼 전장(EnemySpawner) 자식 — 탄 층이 붙는다
 		e.global_position = Vector2(-140 + 260 * i, -120)
 		e.target = player
