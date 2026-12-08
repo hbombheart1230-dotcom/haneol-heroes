@@ -18,6 +18,9 @@ var _skel: Skeleton3D
 var _cam: Camera3D
 ## 지금 칸이 바라보는 방향(라디안, 동작별 yaw를 더하기 전). 무기 끝 찾기는 이 방향으로 걷는다.
 var _face := 0.0
+## 굽는 모델과 흔들기 전 변환 (BakeWobble: 동작 없는 모델).
+var _model: Node3D
+var _model_rest := Transform3D()
 
 
 func _initialize() -> void:
@@ -106,6 +109,11 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	world.add_child(_pivot)
 	var model: Node3D = (load(job["model"]) as PackedScene).instantiate()
 	_pivot.add_child(model)
+	if job.has("offset"):  # 원점이 몸 가운데인 모델(네 발 Meshy)은 발이 땅에 닿게 올린다 [x, y, z] m
+		var o: Array = job["offset"]
+		model.position = Vector3(float(o[0]), float(o[1]), float(o[2]))
+	_model = model
+	_model_rest = model.transform
 	if job.has("tighten"):  # 팔다리에서 먼 도포·칼집은 몸통에 (rigid보다 먼저: 손에 묶을 무기는 다시 손으로)
 		print("tighten verts: ", SkinTighten.apply(model, job["tighten"]))
 	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
@@ -201,15 +209,18 @@ func _bake(job: Dictionary) -> void:
 			continue
 		var frames: int = int(anim["frames"])
 		var sheet := Image.create(FRAME * frames, FRAME * DIRS, false, Image.FORMAT_RGBA8)
+		var pose := String(anim.get("src", "")) == ""  # 동작 없는 모델: 쉬는 자세 + 통째 흔들기 (BakeWobble)
 		var src := ""
-		if anim.has("from"):
-			src = import_anim(ap, anim["from"], anim["src"], anim["key"], anim.get("aim", false))
-		else:
-			src = find_anim(ap, anim["src"])
-		if src == "":
-			continue
-		var a: Animation = ap.get_animation(src)
-		var win := BakeTip.window(anim, a.length)  # 굽기 구간 (start~end, 없으면 전체)
+		var length := 1.0
+		if not pose:
+			if anim.has("from"):
+				src = import_anim(ap, anim["from"], anim["src"], anim["key"], anim.get("aim", false))
+			else:
+				src = find_anim(ap, anim["src"])
+			if src == "":
+				continue
+			length = ap.get_animation(src).length
+		var win := BakeTip.window(anim, length)  # 굽기 구간 (start~end, 없으면 전체)
 		var want_tips := BakeTip.wants_tips(anim["key"]) and BakeTip.hand_bone(_skel) >= 0
 		var tips := PackedVector2Array()
 		for d in DIRS:
@@ -218,10 +229,13 @@ func _bake(job: Dictionary) -> void:
 			_face = atan2(sd.x, sd.y)
 			_pivot.rotation.y = _face + BakeTip.yaw_offset(anim)
 			for f in frames:
-				ap.play(src)
-				var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
-				ap.seek(minf(t, a.length), true)
-				ap.pause()
+				if pose:
+					_model.transform = BakeWobble.transform(_model_rest, anim.get("wobble", {}), f, frames)
+				else:
+					ap.play(src)
+					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
+					ap.seek(minf(t, length), true)
+					ap.pause()
 				_lock_root(job)
 				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
 					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))

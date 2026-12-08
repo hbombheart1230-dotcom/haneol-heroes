@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+; 그림 (새 모델 다섯, 12-08): 만주풍 방패 시트(shield_biryeo) → 후연 방패병 시트 yodong_shield (새 모델, 동작은 신라 방패병과 같은 짜임). 수치·움직임 그대로.
 
 ; 요동 방패병 '길막이' (2026-12-04, silla_shieldman과 같은 행동·수치 — 왜군 망령 무사 수치, 이 전장 물결도 아직 왜군 무사를 빌려 씀).
 ; 그림은 왜군 동작 세션이 KayKit 둥근 방패를 묶어 구운 북방 방패병 시트 (4군 6진 shield_north·요동 shield_biryeo, 무너짐 동작 포함).
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/shield_biryeo/shield_biryeo.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/yodong_shield/yodong_shield.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/silla_shieldman.tres" id="beh"]
 [ext_resource type="Resource" path="res://data/enemies/weight/heavy.tres" id="hit_weight"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]

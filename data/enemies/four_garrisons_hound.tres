@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+; 그림 (새 모델 다섯, 12-08): 경복궁 여진 전사 시트(사람)를 빌리던 것 → 늑대 시트 fg_hound (커뮤니티 Lobo CC0, 걷기·뛰기 뼈대 동작). 수치·움직임 그대로.
 
 ; 4군 6진 사냥개 (사용자 결정 "사냥개 넣기", 모델 늑대 색인 115~118 받기 전 자리표시): 여진 추장이 영웅 양옆에 푼다.
 ; 작고 빠르고 약하다 — 체력·빠르기는 여진 전사(24·221)를 넘지 않는다 (수치 올리기 없음). 그림은 여진 전사를 작게.
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/jurchen_soldier/jurchen_soldier.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/fg_hound/fg_hound.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/gyeongbok_outer_ring.tres" id="trait_outer_ring"]
 
@@ -31,8 +32,8 @@ body_radius = 17.0
 color = Color(0.55, 0.45, 0.35, 1)
 attack = SubResource("Attack_bite")
 sprite_sheet = ExtResource("3_sheet")
-sprite_scale = 1.0
-sprite_offset = Vector2(0, -47)
+sprite_scale = 1.09
+sprite_offset = Vector2(0, -37.6)
 rim_color = Color(0.45, 1, 0.92, 0.9)
 rim_width = 3.0
 body_lift = 0.0
