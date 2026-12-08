@@ -17,6 +17,9 @@ var guests := {}
 const GUEST_MARK := "객귀"
 var _start_ms: int = -1
 var _len: float = 0.0
+## 이번 무리 카드를 연 실제 시각(ms): 짧은 카드(본 적 있음 0.6초)가 무리 모으는 시간(0.8초)보다 먼저 끝나도 늦게 온 이웃이 새 카드를 열지 않게.
+var _group_ms: int = -1000000
+const JOIN_MS := 1200
 ## 테스트가 느림·무적 걸기를 끈다.
 var apply_effects := true
 
@@ -37,10 +40,11 @@ func showing() -> bool:
 func offer(e: Enemy, joining: bool = false) -> bool:
 	if e == null or not BossIntroPlan.has_intro(e.data) or not (BossIntroPlan.live() or not apply_effects):
 		return false
-	if joining and showing():
+	if joining and (showing() or Time.get_ticks_msec() - _group_ms < JOIN_MS):
 		if entries.size() < 3 and not entries.has(e.data):
 			entries.append(e.data)
 			_note_guest(e)
+			GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
 		return true
 	entries = [e.data]
 	guests.clear()
@@ -49,6 +53,7 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	_len = BossIntroPlan.length(ids, GameSettings.tips_seen, feel)
 	full = _len >= feel.first_time
 	_start_ms = Time.get_ticks_msec()
+	_group_ms = _start_ms
 	if apply_effects:
 		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true)
 		var p := spawner.target as Player if spawner else null

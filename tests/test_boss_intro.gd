@@ -135,3 +135,13 @@ func test_guest_title_gets_gaekgwi_mark() -> void:
 	assert_str(c.title_of(e.data)).is_equal("객귀 · 칭호")
 	var plain := _boss(&"plain2")
 	assert_str(c.title_of(plain)).is_equal("칭호")
+
+
+func test_late_neighbour_joins_short_card_not_new_one() -> void:
+	var c := _card()
+	var a := _boss(&"m_a", "", false)
+	GameSettings.tips_seen = PackedStringArray([BossIntroPlan.seen_key(&"m_a")])  # 본 적 있음 → 0.6초 카드
+	c.offer(_enemy(a))
+	c._start_ms = -1  # 짧은 카드가 이미 끝남 (무리 모으기 0.8초 안)
+	assert_bool(c.offer(_enemy(_boss(&"m_b", "", false)), true)).is_true()
+	assert_int(c.entries.size()).is_equal(2)  # 새 카드가 아니라 같은 무리에 더함
