@@ -9,9 +9,9 @@
 [resource]
 script = ExtResource("1_hc")
 slash_tex = ExtResource("2_crescent")
-slash_len_k = 0.9
+slash_len_k = 0.4
 slash_width_k = 1.5
-slash_bright = 0.35
+slash_bright = 0.45
 slash_over = true
 emerge = true
 emerge_delay = 0.07
