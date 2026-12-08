@@ -111,8 +111,9 @@ func strike() -> void:
 			var c := _spot_of(en.global_position, en.body_radius * en.size_mult)
 			if c == Vector2.INF:
 				continue
-			last_enemy_hits += 1
-			enemy_hits_total += 1
+			if data.enemy_damage > 0 or data.enemy_push != 0.0:  # 피해·밀림이 없는 사건(소용돌이·눈보라)은 맞음으로 안 센다
+				last_enemy_hits += 1
+				enemy_hits_total += 1
 			if data.enemy_damage > 0:
 				en.health.damage(data.enemy_damage)
 			if data.enemy_push != 0.0:

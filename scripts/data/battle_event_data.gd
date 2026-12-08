@@ -61,7 +61,7 @@ enum Aim { HERO, CROWD, VIEW }
 @export var linger_pull: float = 0.0
 ## 한쪽으로 미는 바람(px/s, 방향 포함). 바람 방향은 사건 방향(angle_deg ± 흔들림)으로 돌린다.
 @export var linger_wind: Vector2 = Vector2.ZERO
-## 자기 움직임 쪽으로 더 미끄러지는 빠르기(px/s): 멈추려 해도 밀려간다.
+## 자기 움직임 쪽으로 더 미끄러지는 빠르기(px/s): 움직이면 가던 쪽으로 더 밀려 빨라지고 세우기 어렵다 (서 있으면 안 밀림).
 @export var linger_slide: float = 0.0
 
 @export_group("그림")

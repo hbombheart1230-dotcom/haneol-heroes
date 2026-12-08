@@ -169,9 +169,11 @@ func test_lingering_field_holds_other_events_and_moves_the_hero_in() -> void:
 	ea.strike()
 	assert_bool(ea.last_hero_hit).is_false()  # 피해 0이면 맞음 없음
 	assert_bool(ea.lingering()).is_true()
+	hz._quiet_until = -1000.0  # 쉬는 틈과 따로: 남은 자리 자체가 막는지
 	assert_bool(hz.event_free(hz.get_child(1))).is_false()  # 남은 소용돌이도 위험 하나
 	ea._physics_process(0.1)
-	assert_float(hz.player.global_position.x).is_less(60.0)  # 가운데로 끌림
+	assert_bool(hz.player.cc_guard.pulling()).is_true()  # 가운데로 끌림 (CcGuard 끌림 칸)
+	assert_float(hz.player.cc_guard.pull_dir().x).is_less(0.0)
 	assert_vector(ea.flee_dir(hz.player.global_position, 20.0)).is_not_equal(Vector2.ZERO)
 
 
