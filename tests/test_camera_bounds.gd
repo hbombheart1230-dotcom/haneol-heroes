@@ -52,3 +52,27 @@ func test_real_stages_keep_hero_clear_of_hud() -> void:
 		assert_float((span.x - cam_y) * z + 640.0).is_greater_equal(f.hud_top_px - 0.5)
 		cam_y = minf(span.y, r.end.y - half)
 		assert_float(640.0 - (span.y - cam_y) * z).is_greater_equal(f.hud_bottom_px - 0.5)
+
+
+## 지도 가장자리 한지 번짐 (MapFringe): 띠 그림은 그림 안쪽이 투명, 그림 끝이 종이빛 가득. 넓힌 쪽에만 보인다.
+func test_fringe_strip_and_sides() -> void:
+	var paper := Color(0.9, 0.85, 0.75)
+	var tex := MapFringe.strip(paper, Color(0.1, 0.1, 0.1), false)
+	var img := tex.get_image()
+	var inside := 0.0
+	var edge := 0.0
+	for x in range(0, img.get_width(), 16):
+		inside += img.get_pixel(x, 0).a
+		edge += img.get_pixel(x, img.get_height() - 1).a
+	assert_float(inside).is_less(0.5)
+	assert_float(edge / (img.get_width() / 16.0)).is_greater(0.95)
+	var arena: Arena = auto_free(Arena.new())
+	add_child(arena)
+	var cam: Camera2D = auto_free(Camera2D.new())
+	add_child(cam)
+	arena.apply_theme(load("res://data/stages/chochungdo.tres") as StageTheme)
+	arena.clamp_camera(cam)
+	assert_bool(arena.fringe.visible and arena.fringe.top).is_true()  # 걸을 곳이 지도 끝에 붙은 무대
+	arena.apply_theme(load("res://data/stages/hansan_1592.tres") as StageTheme)
+	arena.clamp_camera(cam)
+	assert_bool(arena.fringe.visible).is_false()  # 여유 있는 무대는 그대로
