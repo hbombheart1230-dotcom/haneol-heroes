@@ -68,13 +68,6 @@ static func cc_mult(e: Enemy) -> float:
 	return p.hero.break_cc_mult if p and p.hero else 1.0
 
 
-## 무력화 동안 걸리는 기절·느려짐 seconds를 무력화 끝 + cc_tail까지로 자른다 (무력화가 아니면 그대로).
-static func cap_cc(e: Enemy, seconds: float, d: BossBreakData = DATA) -> float:
-	if d.cc_tail < 0.0 or not applies(e, d) or not broken(e):
-		return seconds
-	return minf(seconds, float(e.get_meta(UNTIL)) - EnemyAttack.now_sec() + d.cc_tail)
-
-
 ## 받은 피해 applied (heavy = 4타·기술).
 static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DATA) -> void:
 	if applied <= 0 or broken(e):

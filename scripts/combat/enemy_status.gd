@@ -12,7 +12,6 @@ static func stun(e: Enemy, seconds: float) -> void:
 	if BossBreak.immune(e):  # 우두머리: 묶임 면역 — 그 몫이 무력화 게이지를 깎는다 (무력화 동안만 걸림)
 		BossBreak.on_stun(e, seconds)
 		return
-	seconds = BossBreak.cap_cc(e, seconds)  # 무력화 창에 건 묶임은 창 끝 조금 뒤까지만
 	var ai := Enemy.ai_data()
 	var boss := e.data != null and e.data.is_boss
 	var scale := (1.0 if BossBreak.broken(e) else ai.boss_cc_scale) if boss else (e.data.stun_scale if e.data else 1.0)
@@ -40,7 +39,7 @@ static func slow(e: Enemy, factor: float, seconds: float) -> void:
 	if BossBreak.immune(e):  # 우두머리: 느려짐 면역 — 무력화 게이지로
 		BossBreak.on_slow(e, factor, seconds)
 		return
-	var t := BossBreak.cap_cc(e, seconds * (1.0 if BossBreak.broken(e) else (e.data.stun_scale if e.data else 1.0)))
+	var t := seconds * (1.0 if BossBreak.broken(e) else (e.data.stun_scale if e.data else 1.0))
 	if t <= 0.0:
 		return
 	if factor < e._slow_factor or e._slow_left <= 0.0:
