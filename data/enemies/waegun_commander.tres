@@ -342,7 +342,7 @@ seal_art = ExtResource("art_boss_phase_seal_1")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge_combo"), SubResource("Boss_hook_combo"), SubResource("Boss_volley")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge_combo"), SubResource("Boss_hook_combo"), SubResource("Boss_volley")])
 cooldown_mult = 0.75
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
