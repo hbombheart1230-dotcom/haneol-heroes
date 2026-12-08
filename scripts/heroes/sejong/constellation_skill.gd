@@ -1,6 +1,6 @@
 class_name ConstellationSkill
 extends SkillDef
-## 세종 · 성좌진(가칭): 충전할수록 많은 별(3~7)로 앞쪽에 별자리를 그리고, 별을 잇는 선에 닿은 적에게 피해.
+## 세종 · 성좌진(가칭): 충전할수록 많은 별(min_stars~max_stars)로 앞쪽에 별자리를 그리고, 별을 잇는 선에 닿은 적에게 피해.
 
 @export var min_stars: int = 3
 @export var max_stars: int = 7
@@ -59,6 +59,7 @@ extends SkillDef
 @export var hold_core_k: float = 1.0
 @export var hold_band_k: float = 1.0
 @export var hold_star_px: float = 18.0
+@export var hold_look: ConstellationHoldLook  # 먹 테두리·반짝·흐름 (사용자 12-08 "남는 별자리가 잘 안 보여", 비면 없음)
 @export_group("큰 변형 · 북두칠성")
 ## 0보다 크면 별마다 이 반경으로 터진다.
 @export var star_burst_radius: float = 0.0
@@ -71,6 +72,8 @@ extends SkillDef
 ## 유성 하나가 터지는 반경(px, 성장 배율 받음)과 피해 (damage × 배율, 별자리 하나에서 적마다 한 번).
 @export var splash_radius: float = 110.0
 @export var shower_damage_mult: float = 1.0
+## 비지 않으면 유성 피해 배율을 모으기 마디마다 (사용자 12-08 '주인공은 별 내림': 고동 몫을 줄인 만큼 옮김, 총 피해 그대로).
+@export var shower_mult_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 모은 만큼 유성 반경: 바로 놓으면 splash_radius × 이 값, 다 모으면 splash_radius 그대로 (다 모음이 확실히 넓게).
 @export var shower_min_radius_mult: float = 0.6
 ## 떨어지는 그림·크기(px, 성장 배율 받음)·떨어지기 시작하는 자리(별 기준)·그림 방향(도)·별이 박힌 뒤 떨어지기까지(초).
@@ -240,6 +243,10 @@ func _by_stage(table: PackedFloat32Array, c: float, dflt: float) -> float:
 
 
 ## 이 모은 정도의 남는 시간 (hold_by_stage, 마디 없으면 끝 칸).
+func shower_mult_for(charge: float) -> float:
+	return _by_stage(shower_mult_by_stage, charge, shower_damage_mult)
+
+
 func hold_for(charge: float) -> float:
 	return _by_stage(hold_by_stage, charge, hold_by_stage[hold_by_stage.size() - 1] if not hold_by_stage.is_empty() else 0.0)
 
