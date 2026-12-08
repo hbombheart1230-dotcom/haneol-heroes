@@ -51,6 +51,74 @@
       "loop": false,
       "start": 0.0,
       "end": 0.15
+    },
+    {
+      "key": "down",
+      "src": "Walking",
+      "frames": 8,
+      "fps": 10.0,
+      "loop": false,
+      "times": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "wobble": {
+        "arc": {
+          "roll": 82,
+          "up": -0.24
+        }
+      }
+    },
+    {
+      "key": "fly",
+      "src": "Running",
+      "from": "res://assets/models/meshy/fg_hound_lobo/running.glb",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "times": [
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12,
+        0.12
+      ],
+      "wobble": {
+        "ramp": {
+          "pitch": -150
+        },
+        "arc": {
+          "up": 0.35
+        }
+      }
+    },
+    {
+      "key": "death",
+      "src": "Walking",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "times": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "wobble": {
+        "ramp": {
+          "roll": 86,
+          "up": -0.25
+        }
+      }
     }
   ]
 }

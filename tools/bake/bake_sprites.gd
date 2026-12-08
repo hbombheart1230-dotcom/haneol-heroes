@@ -237,6 +237,8 @@ func _bake(job: Dictionary) -> void:
 					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
 					ap.seek(minf(t, length), true)
 					ap.pause()
+					if anim.has("wobble"):  # 클립 자세를 통째로 눕히고 굴리기 (늑대 넘어짐·날아감·죽음, BakeWobble)
+						_model.transform = BakeWobble.transform(_model_rest, anim["wobble"], f, frames)
 				_lock_root(job)
 				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
 					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
