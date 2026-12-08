@@ -18,14 +18,14 @@ var backend: PurchaseBackend
 var _hooked: bool = false
 
 
-## 앱 전체에서 하나 (루트에 붙여 장면을 다시 불러도 남는다). 규칙이 켜진 판이면 만들 때 Play에 연결한다.
+## 앱 전체에서 하나 (루트에 붙여 장면을 다시 불러도 남는다). 규칙이 켜졌거나 query_on_start면 만들 때 Play에 연결한다.
 static func shared(tree: SceneTree) -> PurchaseService:
 	if _shared and is_instance_valid(_shared):
 		return _shared
 	_shared = PurchaseService.new()
 	_shared.process_mode = Node.PROCESS_MODE_ALWAYS
 	tree.root.add_child.call_deferred(_shared)
-	if FullUnlock.rules().enabled:
+	if FullUnlock.rules().enabled or FullUnlock.rules().query_on_start:
 		_shared.start.call_deferred()
 	return _shared
 

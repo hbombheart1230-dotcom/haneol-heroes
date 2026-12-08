@@ -5,6 +5,8 @@ extends Resource
 
 ## 규칙을 걸지 (꺼 두면 모든 칸·난이도·원정이 지금처럼 열림).
 @export var enabled: bool = false
+## 잠금이 꺼져 있어도 시작 때 Play에 연결해 상품·소유를 조회할지 (결제 시험판용, 출시 기본은 끔).
+@export var query_on_start: bool = false
 ## Play Console 인앱 상품 id (만든 뒤에는 바꿀 수 없다).
 @export var product_id: String = "full_unlock"
 ## 사지 않아도 열린 전장 칸: 영웅 id → 칸 번호들 (0부터). "*" = 아래 적지 않은 모든 영웅.
