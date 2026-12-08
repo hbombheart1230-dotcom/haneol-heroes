@@ -118,6 +118,9 @@ func _run() -> void:
 		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
 		lines.append("%d %d" % [Time.get_ticks_msec() - t0, boss.attack.state])
+		if cam and n % 4 == 1:  # 카메라가 영웅을 따라가나 (화면 중심·영웅 자리·한계)
+			print("[knock-gif-cam] ms %d hero %s screen %s limit_top %d bottom %d" % [Time.get_ticks_msec() - t0, str(player.global_position.round()),
+				str(cam.get_screen_center_position().round()), cam.limit_top, cam.limit_bottom])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
