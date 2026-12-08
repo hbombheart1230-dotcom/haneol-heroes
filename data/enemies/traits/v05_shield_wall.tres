@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_t")
 id = &"v05_shield_wall"
-for_ids = PackedStringArray("waegun_soldier", "chaser", "silla_wae_soldier")
+for_ids = PackedStringArray("waegun_soldier", "chaser", "silla_wae_soldier", "silla_wae_jumper", "silla_wae_veteran")
 kind = 1
 label = "방패 벽"
 min_level = 2

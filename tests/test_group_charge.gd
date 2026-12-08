@@ -80,7 +80,23 @@ func test_restores_original_attack() -> void:
 	_run(n, VETERAN.group_charge.shout_time + 0.2)
 	assert_int(m.attack.data.kind).is_equal(EnemyAttackData.Kind.CHARGE)
 	m.attack.state = EnemyAttack.State.READY  # 돌진 끝
-	_run(n, 0.05)
+	var back := m.get_node(String(GroupCharge.Back.NODE))
+	back._physics_process(0.016)
+	assert_object(m.attack.data).is_same(orig)
+
+
+func test_veteran_gone_soldier_still_restores() -> void:  # 고참이 먼저 사라져도 (독립 검토)
+	player.global_position = Vector2.ZERO
+	var v := _spawn(VETERAN, Vector2(0, -300))
+	var m := _spawn(SOLDIER, Vector2(60, -300))
+	var orig := m.attack.data
+	var n := v.get_node(String(GroupCharge.NODE)) as GroupCharge
+	n._wait = 0.0
+	_run(n, VETERAN.group_charge.shout_time + 0.2)
+	v.free()
+	assert_int(m.attack.data.kind).is_equal(EnemyAttackData.Kind.CHARGE)  # 돌진은 끝까지
+	m.attack.state = EnemyAttack.State.READY
+	m.get_node(String(GroupCharge.Back.NODE))._physics_process(0.016)
 	assert_object(m.attack.data).is_same(orig)
 
 

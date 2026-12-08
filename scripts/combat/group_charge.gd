@@ -10,9 +10,6 @@ var enemy: Enemy
 var data: GroupChargeData
 var _wait := 0.0
 var _shout := -1.0
-## [적, 원래 공격, 돌진 자료, 예고를 시작했나] — 돌진이 끝나면 되돌린다.
-var _swapped: Array = []
-## 지금까지 돌격한 수 (시험·재기용).
 var charges: int = 0
 
 
@@ -28,7 +25,6 @@ static func setup(e: Enemy) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_restore_done()
 	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead() or enemy.has_meta(EnemyDeathPose.META):
 		return
 	var hero := MetaRef.valid(enemy.target) as Player
@@ -40,7 +36,7 @@ func _physics_process(delta: float) -> void:
 			charge_now(hero)
 		return
 	_wait -= delta
-	if _wait > 0.0 or enemy.global_position.distance_to(hero.global_position) > data.trigger_px:
+	if _wait > 0.0 or enemy.global_position.distance_to(hero.global_position) > data.trigger_px or BossHush.holds(enemy):  # 우두머리 큰 한 방 숨죽임 동안은 안 외침 (독립 검토)
 		return
 	_shout = data.shout_time
 	_wait = data.every
@@ -61,7 +57,7 @@ func charge_now(hero: Player) -> void:
 	var lane := (hero.global_position - enemy.global_position).normalized()
 	for e in group:
 		var a := e.attack
-		if a == null or a.state != EnemyAttack.State.READY or EnemyLeap.is_hidden(e) or e._stun_left > 0.0 or e.is_frozen():
+		if a == null or a.state != EnemyAttack.State.READY or EnemyLeap.is_hidden(e) or e._stun_left > 0.0 or e.is_frozen() 				or (e.reaction and e.reaction.is_down()) or e.has_node(String(Back.NODE)):  # 넘어진 졸병·다른 고참이 이미 바꾼 졸병은 빼고 (독립 검토)
 			continue
 		var d := data.charge.duplicate() as EnemyAttackData
 		d.damage = a.data.damage if a.data else d.damage
@@ -71,34 +67,32 @@ func charge_now(hero: Player) -> void:
 		a.hold_left = 0.0
 		a._cooldown = 0.0
 		if a.begin_windup(e.global_position, hero):
-			if data.parallel and lane != Vector2.ZERO:  # 나란한 띠 (영웅 쪽으로 모이지 않게)
+			if data.parallel and lane != Vector2.ZERO:  # 나란한 띠 (영웅 쪽으로 모이지 않게) — 띠 시작도 새 방향으로 (독립 검토)
 				a.aim_dir = lane
+				a.aim_origin = e.global_position + lane * a.walkup_px
 				a.target_point = e.global_position + lane * d.length
 			EnemyActions.on_windup(e)
-			_swapped.append([e, was, d, true])
+			var back := Back.new()  # 되돌리기는 졸병이 맡는다 (고참이 먼저 사라져도 돌진이 끝난 뒤 되돌림)
+			back.name = String(Back.NODE)
+			back.charge = d
+			back.orig = was
+			e.add_child(back)
 			charges += 1
 		else:
 			AttackSwap.restore(a, was)
 
 
-## 돌진이 끝나 다시 쉬는(READY) 졸병은 원래 공격으로.
-func _restore_done() -> void:
-	var keep: Array = []
-	for s: Array in _swapped:
-		var e := s[0] as Enemy
-		if not is_instance_valid(e):
-			continue
-		var a := e.attack
-		if a and a.data == s[2] and a.state == EnemyAttack.State.READY:
-			AttackSwap.restore(a, s[1])
-		elif a and a.data == s[2]:
-			keep.append(s)
-	_swapped = keep
+## 바꿔 낀 졸병의 자식: 돌진이 끝나 다시 쉬면(READY) 원래 공격으로 되돌리고 사라진다. 그새 다른 공격으로 바뀌었으면 그냥 사라진다.
+class Back extends Node:
+	const NODE := &"GroupChargeBack"
+	var charge: EnemyAttackData
+	var orig: EnemyAttackData
 
-
-func _exit_tree() -> void:
-	for s: Array in _swapped:
-		var e := s[0] as Enemy
-		if is_instance_valid(e) and e.attack and e.attack.data == s[2]:
-			AttackSwap.restore(e.attack, s[1])
-	_swapped.clear()
+	func _physics_process(_delta: float) -> void:
+		var e := get_parent() as Enemy
+		if e == null or e.attack == null or e.attack.data != charge:
+			queue_free()
+			return
+		if e.attack.state == EnemyAttack.State.READY:
+			AttackSwap.restore(e.attack, orig)
+			queue_free()
