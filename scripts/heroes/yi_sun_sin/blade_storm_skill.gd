@@ -17,6 +17,9 @@ extends SkillDef
 @export var slash_color: Color = Color(0.85, 0.95, 1.0, 1.0)
 @export var slash_color2: Color = Color(0.35, 0.65, 1.0, 1.0)
 @export var slash_tex: Texture2D
+## 잔 칼질 칼선 (가는 흰 붓 줄, 해일 칼선 곁줄 ink_streak). 큰 마지막 칼만 초승달 slash_tex.
+@export var streak_tex: Texture2D
+@export var streak_w: float = 18.0
 @export var slash_w: float = 40.0
 @export var slash_time: float = 0.2
 @export var slash_reveal: float = 0.05
@@ -61,7 +64,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		en.hold(gap * 2.5)
 		if ctx.hit(en, dmg, k == 0):
 			hits += 1
-			if k % 4 == 0:  # 타격 자국은 네 칼에 한 번 (붓 물보라가 쌓여 덮지 않게)
+			if k % 2 == 0:  # 타격 자국은 두 칼에 한 번 (붓 물보라가 쌓여 덮지 않게)
 				SkillMultiHit.tick(ctx, en)
 	if true:
 		var half := deg_to_rad(cone_deg) * 0.5
@@ -69,8 +72,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		var mid := center + a * radius * lerpf(0.35, 0.75, fmod(k * 0.37, 1.0))
 		var cross := a.orthogonal().rotated(0.5 if k % 2 == 0 else -0.5)
 		var L := radius * lerpf(0.45, 0.7, fmod(k * 0.53, 1.0))
-		if slash_tex:  # 해일 칼선과 같은 흰 초승달 붓 칼자국 (Feedback.vfx_strip)
-			Feedback.vfx_strip(slash_tex, mid - cross * L * 0.5, mid + cross * L * 0.5, slash_w * lerpf(0.8, 1.2, float(k) / n),
+		if streak_tex:  # 가는 흰 붓 칼줄 (Feedback.vfx_strip), 길게 부채를 가로지름
+			Feedback.vfx_strip(streak_tex, mid - cross * L * 0.7, mid + cross * L * 0.7, streak_w * lerpf(0.8, 1.3, float(k) / n),
 				slash_time, slash_reveal)
 		else:
 			ctx.fx.add_slash(mid - cross * L * 0.5, mid + cross * L * 0.5, 4.0, 0.2, slash_color if k % 3 != 2 else slash_color2)
