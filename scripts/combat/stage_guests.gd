@@ -69,7 +69,7 @@ static func tick(sp: EnemySpawner) -> void:
 		elif sp.data_scaler.is_valid():
 			d = sp.data_scaler.call(d)
 		var e := sp.spawn_elite(at, d, func(x: Enemy) -> void: x.set_meta(GUEST, true))
-		if e == null:  # 살아 있는 수 상한 등으로 못 냄: 다음 틀에 다시 (독립 검토)
+		if e == null:  # 못 냄 (장면·영웅 없음 등, 정예 길은 살아 있는 수 상한을 안 봄): 다음 틀에 다시 (독립 검토)
 			continue
 		done.append(r)
 		sp.set_meta(SPAWNED, done)
