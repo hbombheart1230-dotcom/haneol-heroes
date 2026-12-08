@@ -8,6 +8,7 @@ const BOSS := preload("res://data/enemies/boss_general.tres")
 
 
 func after_test() -> void:
+	BossBreak.DATA.enabled = true
 	Feedback.instance = null
 	SkillHitStop.reset()
 	GameTime.reset()
@@ -80,6 +81,7 @@ func test_elite_enemy_armor_break_stuns_and_unlocks_knockback() -> void:
 
 
 func test_boss_enemy_ignores_knockback_and_staggers() -> void:
+	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var e := _enemy(BOSS)
 	e.apply_knockback(Vector2(500, 0))
 	assert_vector(e.knockback).is_equal(Vector2.ZERO)

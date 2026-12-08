@@ -16,6 +16,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	BossBreak.DATA.enabled = true
 	SynergyState.reset()
 	SynergyState.level = 0
 	SkillHitStop.reset()
@@ -138,6 +139,7 @@ func test_rumble_aftershock_only_on_dazed() -> void:
 
 ## 정오의 그림자: 느려진 적만 글자에 맞을 때 +0.3초, 최대 3초, 우두머리 절반.
 func test_noon_extends_slow() -> void:
+	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	_on("sejong", "res://data/upgrades/synergies/sejong_noon.tres")
 	var en := _enemy(Vector2.ZERO)
 	_dealt(en, &"jeongeum", 5)
