@@ -3,7 +3,7 @@ extends RefCounted
 ## 고르기 전 미리 보기 (사용자 12-08 카드 개편 '나'): 패 한 장에 '고르면 무엇이 열리는지' 짧은 줄 (순수 계산, 글만).
 ##   기술 단계 문턱: 이 패로 3·4단계가 열리면 "기술 3단계 · 1.3배 · 큰 장면", 한 장 모자라면 "1장 더면 기술 3단계 · …"
 ##   짝 첫 반쪽: 짝의 한쪽인데 아직 상대가 없으면 "짝 반쪽 · <짝 이름>" (짝이 맞는 패는 지금처럼 패 아래 "짝: …")
-##   큰 변형 숫자: 설명 글만 있던 큰 변형에 "<값 이름> +<값>" (UpgradeReadoutData.labels, 초 단위는 seconds)
+##   큰 변형 숫자: 설명 글만 있던 큰 변형에 한 줄 (UpgradeReadoutData.major_labels, 예: "소용돌이 2초")
 ## 갈래 몇 장째(물결 2/3)는 갈래 변형이 생기는 조각에서 붙인다.
 
 
@@ -37,13 +37,20 @@ static func growth_line(u: UpgradeDef, build: RunBuild, steps: int) -> String:
 			break
 	if sk == null or not SkillGrowthData.applies(sk):
 		return ""
-	steps = maxi(steps, 1)
 	var now := g.stage_of(sk.vfx_level)
-	var cards := RunBuild.cards_of(sk) + steps
-	var raw := RunBuild.raw_of(sk) + u.vfx_level_gain * steps
+	var cards := RunBuild.cards_of(sk) + 1
+	var n := 1  # 합친 고르기는 난이도 맨 위 문턱 앞에서 멈춘다 (RunOffers.on_upgrade_chosen의 card_capped와 같게)
+	for i in maxi(steps, 1) - 1:
+		if g.card_blocked(cards, 1):
+			break
+		cards += 1
+		n += 1
+	var raw := RunBuild.raw_of(sk) + u.vfx_level_gain * n
 	var after := g.stage_of(g.gated(raw, cards))
 	if after > now and _gated(g, after):
 		return _stage_text(g, after)
+	if g.card_blocked(cards, 1):
+		return ""  # 다음 한 장은 이 난이도에 안 나온다 (card_capped)
 	var more := g.stage_of(g.gated(raw + u.vfx_level_gain, cards + 1))
 	if more > after and _gated(g, more):
 		return Loc.t("1장 더면 ") + _stage_text(g, more)
@@ -73,15 +80,14 @@ static func pair_half_line(u: UpgradeDef, pool: UpgradePool, stacks: Dictionary)
 	return ""
 
 
-## 큰 변형의 숫자 줄 (값 이름이 있는 것만): "소용돌이 시간 +2초".
+## 큰 변형의 숫자 줄 (UpgradeReadoutData.major_labels가 있는 것만): "소용돌이 2초", 기본 1배 배율은 "피해 ×2".
 static func major_numbers(u: UpgradeDef) -> PackedStringArray:
 	var out := PackedStringArray()
 	var d := UpgradeReadout.data()
 	for m in u.mods:
-		var label := d.label(m.property)
+		var label: String = d.major_labels.get(m.property, "")
 		if label == "" or m.op != StatMod.Op.ADD:
 			continue
-		var v := String.num(float(m.value), 2).trim_suffix("0").trim_suffix(".")
-		var unit := Loc.t("초") if d.seconds.has(m.property) else ""
-		out.append("%s +%s%s" % [Loc.t(label), v, unit])
+		var v := float(m.value) + (1.0 if d.major_times.has(m.property) else 0.0)
+		out.append(Loc.t(label) % String.num(v, 2).trim_suffix("0").trim_suffix("."))
 	return out

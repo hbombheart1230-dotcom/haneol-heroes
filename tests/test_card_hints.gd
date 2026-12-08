@@ -70,7 +70,28 @@ func test_major_cards_get_a_number_line() -> void:
 	for u in YI.major_pool.upgrades:
 		if u.id == &"major_whirl":
 			whirl = u
-	assert_str(UpgradeCardHints.major_numbers(whirl)[0]).contains("+2")
+	assert_str(UpgradeCardHints.major_numbers(whirl)[0]).is_equal(Loc.t("소용돌이 %s초") % "2")
+
+
+func test_times_property_reads_as_multiplier() -> void:
+	var sa := load("res://data/heroes/shin_saimdang.tres") as HeroData
+	var found := false
+	for u in sa.major_pool.upgrades:
+		for line in UpgradeCardHints.major_numbers(u):
+			if line == Loc.t("피해 ×%s") % "2":
+				found = true
+	assert_bool(found).is_true()
+
+
+func test_merged_pick_stops_at_the_cap_like_the_game() -> void:
+	var b := _build()
+	var old := SkillGrowthData.mode
+	SkillGrowthData.mode = 0  # 보통: 맨 위 3단계, 4단계 문턱(4장)에 닿는 패는 안 나옴
+	_set_skill(b, &"tap", 1, 3)
+	# 세 단계를 한 번에 골라도 게임은 3장째에서 멈춘다 (모습 값 5 → 2단계), 다음 한 장은 나오지 않으니 약속도 없음
+	var line := UpgradeCardHints.growth_line(_card(b.hero.upgrade_pool, &"haeryong_wide"), b, 3)
+	SkillGrowthData.mode = old
+	assert_str(line).is_empty()
 
 
 func test_every_major_card_of_every_hero_has_numbers() -> void:

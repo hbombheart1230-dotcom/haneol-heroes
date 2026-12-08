@@ -22,6 +22,11 @@ extends Resource
 @export var seconds: Array[StringName] = []
 ## 비율(0~1)로 읽는 속성 (백분율로).
 @export var percents: Array[StringName] = []
+## 큰 변형 숫자 줄 (UpgradeCardHints, 12-08 카드 개편 '나'): 속성 → "%s"에 값이 들어가는 한 줄 ("소용돌이 %s초").
+## 일반 패 값 줄(labels)과 따로 — 일반 패 줄 이름·대표 크기 줄을 바꾸지 않게.
+@export var major_labels: Dictionary = {}
+## 기본이 1배인 배율 속성: 큰 변형 줄에 더한 값 대신 "×(1 + 값)".
+@export var major_times: Array[StringName] = []
 
 
 func kind_of(prop: StringName) -> StringName:
