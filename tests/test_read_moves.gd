@@ -11,7 +11,7 @@ const STAGES := {
 	"four_garrisons_1443": ["v05_backstab", "fg_soldier"],  # 12-07 겨울 털옷 여진
 	"tsushima_1419": ["v05_hazard_avoid", "tsushima_wako_a"],  # 12-07 왜구 졸병 셋 (성질은 셋 다)
 	"silla_relief_400": ["v05_shield_wall", "silla_wae_soldier"],  # 12-07 신라 전용 왜 졸병 (공용 chaser 사본, 방패벽 for_ids에 있음)
-	"chochungdo2_garden": ["v05_dash_dive", "cc_mantis_captain"],  # 물결 4·6 대장
+	"chochungdo2_garden": ["v05_dash_dive", "cc2_bamboo_mantis"],  # 물결 4·6 대장 (12-08 승급: 1장 사마귀 대장 → 대숲 사마귀 검객)
 }
 
 func after_test() -> void:

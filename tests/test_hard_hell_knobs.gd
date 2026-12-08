@@ -7,6 +7,8 @@ extends GdUnitTestSuite
 const HELL_BOSSES := ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog"]
 const KITERS := ["jurchen_archer", "cc_grasshopper", "khitan_bow_captain", "jurchen_bow_captain", "cc_hopper_captain",
 	"cc2_hopper_a", "mk_hopper"]  # 12-07 2·3장 새 그림 사본 (수치·성질은 cc_grasshopper 그대로)
+## 12-08 승급·객귀 사본 (원본 견제 성질 그대로, 어려움부터)
+const KITER_COPIES := ["cc2_hopper_leader", "fg_hunt_archer", "fg_hunt_bowman", "gu_jurchen_bow", "gu_jurchen_bow_chief", "gu_khitan_bow"]
 
 
 func after_test() -> void:
@@ -92,7 +94,7 @@ func test_shipped_defaults_are_off() -> void:
 		if d == null:
 			continue
 		for t in d.traits:
-			if t.kind == EnemyTraitData.Kind.KITE and KITERS.has(f.get_basename()):  # 원거리 견제 ④ (메인 2026-12-03): 쏘는 적에 어려움부터
+			if t.kind == EnemyTraitData.Kind.KITE and (KITERS.has(f.get_basename()) or KITER_COPIES.has(f.get_basename())):  # 원거리 견제 ④ (메인 2026-12-03): 쏘는 적에 어려움부터
 				assert_int(t.min_level).override_failure_message(f).is_greater_equal(2)
 				continue
 			assert_bool(t.kind in [EnemyTraitData.Kind.SYNC, EnemyTraitData.Kind.KITE, EnemyTraitData.Kind.SURROUND]).override_failure_message(f).is_false()

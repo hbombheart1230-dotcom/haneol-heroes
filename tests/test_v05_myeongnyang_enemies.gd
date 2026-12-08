@@ -33,7 +33,7 @@ func test_stage_uses_them() -> void:
 	var mids := []
 	for e: EnemyData in STAGE.waves.waves[2].elite_group:
 		mids.append(String(e.id))
-	assert_array(mids).is_equal(["myeong_inferno", "myeong_shadow", "myeong_ronin"])
+	assert_array(mids).is_equal(["myeong_inferno", "myeong_shadow", "my_vice_admiral"])  # 12-08 승급: 한산 우두머리 사본 왜 수군 부장이 삿갓 낭인 자리
 	assert_str(String(STAGE.elite.id)).is_equal("myeong_inferno")
 	assert_str(String(STAGE.spawn_table[0].id)).is_equal("myeong_ashigaru")
 	var seen := {}

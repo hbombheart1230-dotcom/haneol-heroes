@@ -46,10 +46,16 @@ func test_frame_texture_matches_built_frames() -> void:
 
 ## 한산 판 시작에 읽는 시트: 그 전장 적(왜군)만, 영웅 시트·다른 전장 적은 없다.
 func test_preload_collects_only_this_stage_enemies() -> void:
-	var sheets := SheetPreload.collect(load(HANSAN) as StageTheme)
+	var st := load(HANSAN) as StageTheme
+	var sheets := SheetPreload.collect(st)
 	assert_int(sheets.size()).is_greater_equal(4)
+	var guests := {}  # 어려움·지옥 객귀(다른 시대 적장, 12-08)는 다른 세력 그림이라 따로 센다
+	for d: EnemyData in StageGuests.candidates(st.waves):
+		if d.sprite_sheet:
+			guests[d.sprite_sheet.resource_path] = true
 	for s: SpriteSheetSet in sheets:
-		assert_str(s.resource_path).contains("/waegun_")
+		if not guests.has(s.resource_path):
+			assert_str(s.resource_path).contains("/waegun_")
 
 
 ## 옛 꼴(그림을 바로 문 시트)도 그대로 그린다 (손으로 만든 시트·시험).
@@ -72,7 +78,7 @@ func test_stage_change_releases_previous_stage_sheets() -> void:
 	var hansan := load(HANSAN) as StageTheme
 	var manchuria := load("res://data/stages/manchuria_395.tres") as StageTheme
 	SheetPreload.stage(hansan)
-	var waegun := SheetPreload.collect(hansan)[0]
+	var waegun: SpriteSheetSet = SheetPreload.collect(hansan).filter(func(x: SpriteSheetSet) -> bool: return x.resource_path.contains("/waegun_"))[0]  # 객귀 그림은 만주와 겹칠 수 있음
 	assert_bool(waegun._loaded.is_empty()).is_false()
 	SheetPreload.stage(manchuria)
 	assert_bool(waegun._loaded.is_empty()).is_true()

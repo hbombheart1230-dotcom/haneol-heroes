@@ -210,8 +210,8 @@ func test_data_and_pools() -> void:
 	for w: WaveData in st.waves.waves:
 		for d: EnemyData in w.elite_group:
 			ids.append(String(d.id))
-	assert_array(ids).contains(["noryang_ironclad", "noryang_ninja", "noryang_lantern"])
-	assert_str(String(st.elite.id)).is_equal("noryang_ironclad")
+	assert_array(ids).contains(["ny_flagship_captain", "noryang_ninja", "noryang_lantern"])  # 12-08 승급: 명량 우두머리 사본 기함 대장이 무쇠 무사 자리 (무쇠 무사는 물결 정예)
+	assert_str(String(st.elite.id)).is_equal("ny_flagship_captain")
 	assert_bool((load(LANTERN) as EnemyData).aura.dry_marks).is_true()
 	assert_int((load(IRONCLAD) as EnemyData).max_hp).is_equal((load("res://data/enemies/waegun_elite.tres") as EnemyData).max_hp)
 	var controls := 0
