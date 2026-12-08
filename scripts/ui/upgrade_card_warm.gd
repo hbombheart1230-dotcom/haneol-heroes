@@ -1,0 +1,100 @@
+class_name UpgradeCardWarm
+extends RefCounted
+## 패 고르기 화면 글자 예열 (TextWarm이 모으고 FxWarmupLayer가 판 시작 때 그린다): 영웅이 받을 수 있는 패(강화·큰 변형)를
+## 패 화면(UpgradeCards)과 같은 배치 함수로 늘어놓아, 그려질 글자를 글꼴·크기·테두리마다 한 번씩 모은다.
+## 글꼴은 글자를 크기·테두리마다 글자판에 그려 넣는다 — 패 창이 열리는 틀에 처음 보는 글자를 그리느라 S20 release에서
+## 52~59ms 멈칫했다 (끊김 12-08, 1판째만: 같은 앱 2판째는 이미 그려 둔 글자). 판 중에 바뀌는 숫자는 크기마다 따로 넣는다.
+
+const NUMBERS := "0123456789.,%+-×→"
+## 패 화면에 패는 셋 (폭이 셋 기준으로 정해진다).
+const CARDS := 3
+
+
+## [글꼴, 글, px, 테두리 px] 목록 (TextWarm과 같은 모양). 글은 그 크기·테두리에 나올 글자를 겹치지 않게 모은 것.
+## view_w = 패 화면 폭 (0이면 720).
+static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
+	if hero == null or (hero.upgrade_pool == null and hero.major_pool == null):
+		return []
+	var c := UpgradeCards.new()
+	var w := view_w if view_w > 0.0 else 720.0
+	c.size = Vector2(w, w * 16.0 / 9.0)
+	var b := RunBuild.new()  # 값 "지금 → 뒤"·미리 보기 줄을 패 화면처럼 (읽기만, 원본 영웅 자료는 건드리지 않게 사본)
+	b.hero = hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
+	c.build = b
+	var sets := {}  # [글꼴, px, 테두리] → {글자: true}
+	for major in [false, true]:
+		var pool: UpgradePool = b.hero.major_pool if major else b.hero.upgrade_pool
+		if pool == null:
+			continue
+		var held := {}  # 다 가진 판 (짝·갈래 변형·"다음 고르기에" 줄이 이때 나온다)
+		for u in pool.upgrades:
+			held[u.id] = maxi(u.max_stacks - 1, 0)
+		for u in pool.upgrades:
+			for have in maxi(u.max_stacks, 1):  # 단계 글·미리 보기는 가진 단계 수마다 다르다
+				_card(c, u, major, {u.id: have} if have > 0 else {}, sets)
+			_card(c, u, major, held, sets)
+			_name_bands(c, u, sets)
+		var r := c.card_rect(0)
+		for s in pool.synergies:  # 패 아래 "짝: …"
+			var line := Loc.t("짝: ") + Loc.t(s.title)
+			_add(sets, UiStyle.BODY_FONT, line, c.fit_px(line, r.size.x, c.desc_px), 5)
+	_add(sets, UiStyle.TITLE_FONT, "큰 변형! 하나를 고르세요", 46, 8)
+	_add(sets, UiStyle.TITLE_FONT, "강화를 하나 고르세요", 46, 8)
+	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_px, 6)
+	var g := SkillGrowthData.get_default()  # 기술 단계 미리 보기: 판 중 패 수에 따라 어느 단계든 (기술 패 수는 판마다 다름)
+	for st in g.size.size():
+		_add(sets, UiStyle.BODY_FONT, Loc.t("1장 더면 ") + UpgradeCardHints._stage_text(g, st), c.value_label_px, 5)
+	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_label_px, 5)
+	c.free()
+	var out: Array = []
+	for key: Array in sets:
+		out.append([key[0], "".join(PackedStringArray((sets[key] as Dictionary).keys())), key[1], key[2]])
+	return out
+
+
+## 패 u 한 장 (가진 패 stacks)의 글을 UpgradeCards._draw_card와 같은 크기·테두리로 모은다.
+static func _card(c: UpgradeCards, u: UpgradeDef, major: bool, stacks: Dictionary, sets: Dictionary) -> void:
+	var list: Array[UpgradeDef] = []
+	for i in CARDS:
+		list.append(u)
+	c.choices = list
+	c.major = major
+	c.stacks = stacks
+	c.gain = 1
+	var r := c.card_rect(0)
+	var band := c.band_of(u)
+	_add(sets, UiStyle.BODY_FONT, band[0], c.fit_px(band[0], r.size.x - 12.0, c.band_px), 6)
+	if u.icon == null:  # 그림 없는 패: 먹 인장에 이름 첫 글자 (테두리 없음)
+		var s := UpgradeCardLayout.icon_rect(c, r).size.x
+		_add(sets, UiStyle.TITLE_FONT, Loc.t(u.title).split(" · ")[-1].left(1), int(s * 0.45), 0)
+	var nb := CardTier.name_band_text(r.size.x, c.tier_of(u), c.level_text(u))
+	_add(sets, UiStyle.BODY_FONT, nb[0], nb[1], 0)
+	for it in UpgradeCardLayout.rows(c, u, r):
+		if it["role"] == UpgradeCardLayout.Role.LEVEL:
+			continue  # 단계 글은 이름 띠 안에 (위)
+		var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
+		_add(sets, it["font"], it["text"], it["px"], 6 if big else 5)
+
+
+## 이름 띠 글 (등급 이름 · 단계 글)은 등급(짝 포함)·가진 단계·한 번에 오르는 단계(gain, 물결 모드 합친 고르기)마다 글이 달라
+## 띠 폭에 맞춘 크기도 달라진다 — 글만 만들어 크기를 잰다 (배치 없이).
+static func _name_bands(c: UpgradeCards, u: UpgradeDef, sets: Dictionary) -> void:
+	var w := c.card_rect(0).size.x
+	var top := maxi(u.max_stacks, 2)
+	for have in maxi(u.max_stacks, 1):
+		c.stacks = {u.id: have} if have > 0 else {}
+		for gain in range(1, top + 1):
+			c.gain = gain
+			var lv := c.level_text(u)
+			for t in CardTier.Tier.values():
+				var nb := CardTier.name_band_text(w, t, lv)
+				_add(sets, UiStyle.BODY_FONT, nb[0], nb[1], 0)
+	c.gain = 1
+
+
+static func _add(sets: Dictionary, font: Font, text: String, px: int, outline: int) -> void:
+	var key := [font, px, outline]
+	var chars: Dictionary = sets.get_or_add(key, {})
+	for ch in Loc.t(text):
+		if ch != " " and ch != "\n":
+			chars[ch] = true

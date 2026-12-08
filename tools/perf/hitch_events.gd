@@ -43,12 +43,12 @@ func _run() -> void:
 	GameSettings.save_settings(GameSettings.settings_path)
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
-	_scan_materials()  # 예열 층(FxWarmupLayer)은 두 프레임만 살아서 곧바로 보아야 데운 셰이더를 '이미 씀'으로 센다
+	_scan_materials()  # 예열 층(FxWarmupLayer)의 재질 갈래는 처음 두어 프레임만 그려서 곧바로 보아야 데운 셰이더를 '이미 씀'으로 센다
 	node_added.connect(func(_n: Node) -> void: _adds += 1)
 	node_removed.connect(func(_n: Node) -> void: _rems += 1)
 	for i in 10:
 		await process_frame
-		_scan_materials()  # 예열(begin_run)은 몇 프레임 뒤에 돌고 층은 두 프레임만 산다
+		_scan_materials()  # 예열(begin_run)은 몇 프레임 뒤에 돌고 재질 갈래는 두어 프레임만 그린다 (글 묶음은 더 오래)
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
 	var caster := player.get_node("SkillCaster") as SkillCaster
