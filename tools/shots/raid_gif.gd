@@ -67,7 +67,7 @@ func _run() -> void:
 			e.attack.begin_windup(e.global_position, player)
 		if cued and not countered and now > 900:  # 창 안에 반격
 			countered = true
-			caster.combo_tap()
+			caster.cast(caster._instant_slot())  # 스킬 단추 누름과 같은 길 (창이 열려 있으면 반격)
 		if countered and not broke and now > 2600:  # 남은 게이지가 깎여 무력화
 			broke = true
 			BossBreak.chip(e, e.poise.gauge_max)
