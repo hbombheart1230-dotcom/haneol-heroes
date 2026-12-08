@@ -50,7 +50,8 @@ static func clamp_in(p: Vector2, view: Rect2, margin: float) -> Vector2:
 	return p.clamp(r.position, r.end)
 
 
-## 자리들을 우두머리 둘레 clear 밖으로 민다 (우두머리 → 자리 방향으로, 겹치면 아래로). clear 0이면 그대로.
+## 자리들을 우두머리 둘레 clear 밖으로 민다: 우두머리 → 자리 방향을 먼저, 화면 끝에 막혀 다시 가까워지면 위·아래·옆 순으로
+## (세로 화면은 폭이 좁아 옆으로는 못 비키는 일이 많다). 다 막히면 가장 먼 자리. clear 0이면 그대로.
 static func keep_off(spots: PackedVector2Array, bosses: PackedVector2Array, clear: float, view: Rect2) -> PackedVector2Array:
 	if clear <= 0.0 or bosses.is_empty():
 		return spots
@@ -58,10 +59,23 @@ static func keep_off(spots: PackedVector2Array, bosses: PackedVector2Array, clea
 	for s in spots:
 		var p := s
 		for b in bosses:
+			if p.distance_to(b) >= clear:
+				continue
 			var v := p - b
-			if v.length() < clear:
-				p = b + (v.normalized() if v.length_squared() > 1.0 else Vector2.DOWN) * clear
-		out.append(clamp_in(p, view, 40.0))
+			var dirs := [v.normalized() if v.length_squared() > 1.0 else Vector2.DOWN, Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]
+			var best := p
+			var best_d := -1.0
+			for d: Vector2 in dirs:
+				var q := clamp_in(b + d * clear, view, 40.0)
+				var dist := q.distance_to(b)
+				if dist >= clear - 0.5:
+					best = q
+					break
+				if dist > best_d:
+					best_d = dist
+					best = q
+			p = best
+		out.append(p)
 	return out
 
 
