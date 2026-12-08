@@ -18,7 +18,7 @@ extends RefCounted
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "noryang_old"]
 
 static var _base := {}
 
@@ -41,6 +41,15 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
+	if v == "noryang_old":  # 노량 분신·내닫기 따라 하기 짝 (중간·정예 12-08): 둘 다 끔
+		var asn := load("res://data/enemies/noryang_assassin.tres") as EnemyData
+		var nin := load("res://data/enemies/noryang_dark_ninja.tres") as EnemyData
+		_keep(asn, "clones")
+		asn.clones = null
+		_keep(nin, "dash_copy")
+		nin.dash_copy = null
+		print("[vs-variant] ns noryang_old")
+		return
 	if v == "nothrow":  # 대마도 왜구 던지기 짝 (중간·정예 12-08): 삿갓·모래빛 왜구를 예전 찌르기로
 		for path in ["res://data/enemies/tsushima_wako_a.tres", "res://data/enemies/tsushima_wako_c.tres"]:
 			var t := (load(path) as EnemyData).attack as EnemyAttackData
