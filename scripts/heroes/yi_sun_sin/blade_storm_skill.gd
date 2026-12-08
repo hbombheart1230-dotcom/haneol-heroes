@@ -41,13 +41,12 @@ extends SkillDef
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	var c := clampf(charge, 0.0, 1.0)
-	var k := charge_scaling.k(c) if charge_scaling else c
 	var n := cut_count(c)
 	var total := cut_total(c)
 	var gap := total / float(n - 1)
 	var center := ctx.player.global_position
 	var dir := aim(ctx)
-	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, k))
+	var dmg := charge_scaling.damage_at(min_damage, max_damage, c) if charge_scaling else roundi(lerpf(min_damage, max_damage, c))
 	var small := maxi(roundi(dmg * (1.0 - final_share) / float(n - 1)), 1)
 	var last := maxi(dmg - small * (n - 1), 1)
 	ctx.player.grant_invulnerability(total + invuln_tail)
@@ -90,13 +89,27 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 	for en in ctx.enemies_in_radius(center, radius):
 		if not in_cone(center, dir, en.global_position):
 			continue
-		en.stun(gap * hold_gaps)  # 묶기: 기절 규칙 (멈춤(freeze)으로 묶으면 그림이 멈춘 채 번쩍임이 남아 크림색 실루엣이 된다, 시안 12-08)
+		_hold(en, k, gap, n)
 		if ctx.hit(en, dmg, k == 0, HitReaction.Power.LIGHT):  # 잔 칼은 가벼운 반응 (넘어짐·먼지 없이 묶인 채 다다닥)
 			BladeStormFx.tick(ctx, en, k, hits)
 			BladeStormFx.flash(self, en, k + hits)
 			hits += 1
 	BladeStormFx.cut(ctx, self, center, dir, k, n)
 	return hits
+
+
+## 묶기 (멈춤(freeze)으로 묶으면 그림이 멈춘 채 번쩍임이 남아 크림색 실루엣이 된다, 시안 12-08 → 기절 규칙):
+## 잡몹은 칼마다 짧게 이어 묶는다. 거듭 걸면 짧아지는 적(CcResist: 정예·중간 우두머리)은 첫 칼에 한 번 칼질 내내,
+## 우두머리는 묶지 않는다 — 칼마다 걸면 CC 저항이 바닥나 4초 동안 다른 기절이 안 걸리고, 우두머리 무력화 게이지가
+## 한 번에 9~16% 차 버린다 (검토 12-08).
+func _hold(en: Enemy, k: int, gap: float, n: int) -> void:
+	if en.data and en.data.is_boss:
+		return
+	if CcResist.applies(en):
+		if k == 0:
+			en.stun(gap * (n - 1) + gap * hold_gaps)
+		return
+	en.stun(gap * hold_gaps)
 
 
 ## 마지막 큰 칼: 엇갈린 두 칼 + 크게 날림 + 큰 멈춤 한 번, 화면 안에서 부서지는 짧은 해일 (세 갈래면 양옆으로 더).

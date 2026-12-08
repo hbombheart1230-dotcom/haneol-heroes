@@ -176,3 +176,20 @@ func test_home_summon_keeps_the_old_wave() -> void:
 	assert_object(entry).is_not_null()
 	assert_object(entry.skill_override as HaeilSkill).is_not_null()
 	assert_int((entry.final_def(entry.skill_override) as HaeilSkill).extra_waves).is_greater(0)
+
+
+## 묶기: 잡몹은 칼마다, 정예(CcResist)는 첫 칼에 한 번 칼질 내내, 우두머리는 안 묶음 (CC 저항·무력화 게이지를 칼 수만큼 쓰지 않게).
+func test_hold_spends_cc_once_on_elites_and_none_on_bosses() -> void:
+	var s := _storm()
+	var elite := _enemy_at(Vector2(0, -140))
+	elite.data = elite.data.duplicate()
+	elite.data.is_elite = true
+	var boss := _enemy_at(Vector2(60, -140))
+	boss.data = boss.data.duplicate()
+	boss.data.is_boss = true
+	s.cast(ctx, 1.0)
+	assert_bool(elite.is_stunned()).is_true()
+	assert_float(elite._stun_left).is_greater(s.cut_total(1.0) * 0.5)
+	assert_bool(boss.is_stunned()).is_false()
+	_run(s.cut_total(1.0) * 0.5)
+	assert_int(CcResist.of(elite).chain).is_less_equal(1)
