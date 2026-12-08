@@ -5,4 +5,4 @@
 
 [resource]
 script = ExtResource("1_grass")
-patches = PackedVector3Array(415, -169, 165, -5, 41, 165, -355, 391, 165)
+patches = PackedVector3Array(415, -101, 165, -5, 81, 165, -355, 470, 165)

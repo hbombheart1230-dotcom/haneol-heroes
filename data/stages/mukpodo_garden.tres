@@ -136,7 +136,7 @@ call_label = "방아깨비 떼!"
 [sub_resource type="Resource" id="Landmark_1"]
 script = ExtResource("lm_script")
 texture = ExtResource("lm_pic")
-position = Vector2(-119, -109)
+position = Vector2(-119, -167)
 height = 380.0
 blockers = PackedVector3Array()
 
@@ -149,9 +149,9 @@ title = "포도 넝쿨 아래"
 landmarks = Array[ExtResource("lm_script")]([SubResource("Landmark_1")])
 waves = 2
 exit_dir = Vector2(1, 0)
-entry = Vector2(-769, 131)
+entry = Vector2(-769, 74)
 prompt = "포도 시렁 길로 내닫기"
-exits = PackedVector2Array(872, -51)
+exits = PackedVector2Array(872, 133)
 
 [sub_resource type="Resource" id="Zone_poppy"]
 script = ExtResource("z_script")
@@ -161,13 +161,13 @@ vignette_reach = 0.0
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
 title = "포도 시렁 길"
 waves = 2
-walk_area = PackedVector2Array(-915, -653, -186, -747, 337, -691, 908, -597, 908, 467, 299, 560, -186, 802, -597, 765, -915, 578)
+walk_area = PackedVector2Array(-915, -928, -186, -1022, 337, -966, 908, -872, 908, 742, 299, 835, -186, 1077, -597, 1040, -915, 853)
 exit_dir = Vector2(1, 0)
-entry = Vector2(-769, -51)
+entry = Vector2(-769, -70)
 prompt = "늙은 포도 줄기로 내닫기"
 background_path = "res://assets/backgrounds/mukpodo_trellis.png"
 props = false
-exits = PackedVector2Array(872, -51)
+exits = PackedVector2Array(872, -44)
 look = ExtResource("look_poppy")
 
 [sub_resource type="Resource" id="Zone_pond"]
@@ -178,12 +178,12 @@ vignette_reach = 0.0
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
 title = "늙은 포도 줄기"
 waves = 2
-walk_area = PackedVector2Array(-915, -467, -485, -616, 38, -728, 234, -691, 380, -653, 653, -543, 908, -452, 908, 299, 635, 373, 299, 541, 19, 784, -261, 1026, -915, 1045)
-entry = Vector2(-769, 204)
+walk_area = PackedVector2Array(-915, -742, -485, -891, 38, -1003, 234, -966, 380, -928, 653, -818, 908, -727, 908, 574, 635, 648, 299, 816, 19, 1059, -261, 1301, -915, 1320)
+entry = Vector2(-769, 184)
 background_path = "res://assets/backgrounds/mukpodo_old_trunk.png"
 props = false
 has_boss_at = true
-boss_at = Vector2(234, -671)
+boss_at = Vector2(234, -937)
 look = ExtResource("look_pond")
 
 [resource]
@@ -229,9 +229,9 @@ picture_props_per_mpx = 2.4
 prop_scale_min = 0.85
 prop_scale_max = 1.2
 background_path = "res://assets/backgrounds/mukpodo_vine_shade.png"
-background_rect = Rect2(-933, -1400, 1867, 2800)
+background_rect = Rect2(-933, -1675, 1867, 3350)
 prop_inset = 300.0
-walk_area = PackedVector2Array(-915, -392, -410, -560, 38, -691, 337, -877, 908, -915, 908, 112, 561, 187, 150, 392, -130, 728, -429, 989, -915, 1008)
+walk_area = PackedVector2Array(-915, -667, -410, -835, 38, -966, 337, -1152, 908, -1190, 908, 387, 561, 462, 150, 667, -130, 1003, -429, 1264, -915, 1283)
 map_blockers = PackedVector3Array()
 occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
