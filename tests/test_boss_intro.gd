@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 우두머리 등장 소개 카드 (BossIntroCard·BossIntroPlan): 처음 만날 때 한 번만 (본 적 있으면 카드 없이 평소 이름 띠), 무리는 한 카드에 셋까지,
+## 우두머리 등장 소개 카드 (BossIntroCard·BossIntroPlan): 만날 때마다 전체 카드 (다시 만나도 같음), 무리는 한 카드에 셋까지,
 ## 소개가 없는 적·시뮬(판 시각 시계)·headless는 예전 이름 띠 그대로, 카드가 맡으면 이름 띠는 그리지 않는다.
 
 var _saved_tips: PackedStringArray
@@ -40,13 +40,6 @@ func _card() -> BossIntroCard:
 	return c
 
 
-func test_first_meet_only() -> void:
-	assert_bool(BossIntroPlan.first_meet([&"a"], PackedStringArray())).is_true()
-	var seen := PackedStringArray([BossIntroPlan.seen_key(&"a")])
-	assert_bool(BossIntroPlan.first_meet([&"a"], seen)).is_false()
-	assert_bool(BossIntroPlan.first_meet([&"a", &"b"], seen)).is_true()  # 무리에 처음인 것이 있으면 카드
-
-
 func test_slow_window_fits_user_range() -> void:
 	var f := BossIntroFeel.get_default()
 	assert_float(f.first_time).is_between(1.2, 1.6)
@@ -54,25 +47,26 @@ func test_slow_window_fits_user_range() -> void:
 	assert_float(BossIntroPlan.invuln(f.first_time, f)).is_greater(f.first_time * f.slow_scale)  # 느린 동안 다 덮는다
 
 
-## 두 번째 만남: 카드 없음 (false → 평소 이름 띠), 느려짐·무적도 없음 (카드를 열지 않으니 GameTime.stop·무적을 걸지 않는다).
-func test_offer_marks_seen_and_second_time_shows_nothing() -> void:
+## 두 번째 만남도 처음과 같은 전체 카드 (길이 first_time — 짧은 이름 카드 없음).
+func test_second_meeting_shows_full_card_again() -> void:
 	var c := _card()
 	var d := _boss(&"wakizaka")
 	assert_bool(c.offer(_enemy(d))).is_true()
-	assert_bool(GameSettings.tips_seen.has(BossIntroPlan.seen_key(&"wakizaka"))).is_true()
+	assert_float(c._len).is_equal(c.feel.first_time)
 	c._start_ms = -1  # 첫 카드 끝남
-	assert_bool(c.offer(_enemy(d))).is_false()
-	assert_bool(c.showing()).is_false()
+	assert_bool(c.offer(_enemy(d))).is_true()
+	assert_bool(c.showing()).is_true()
+	assert_float(c._len).is_equal(c.feel.first_time)
 
 
-func test_banner_takes_seen_boss_as_usual() -> void:
+func test_banner_hands_seen_boss_to_full_card() -> void:
 	var banner: BossBanner = auto_free(BossBanner.new())
 	add_child(banner)
 	banner.card.apply_effects = false
 	GameSettings.tips_seen = PackedStringArray([BossIntroPlan.seen_key(&"chief2")])
 	banner.show_boss(_enemy(_boss(&"chief2")))
-	assert_bool(banner._card_on).is_false()  # 평소 이름 띠
-	assert_bool(banner.card.showing()).is_false()
+	assert_bool(banner._card_on).is_true()
+	assert_bool(banner.card.showing()).is_true()
 
 
 func test_group_joins_one_card_up_to_three() -> void:

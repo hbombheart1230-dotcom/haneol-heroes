@@ -4,7 +4,7 @@ extends Control
 ## BossBanner의 자식: 띠가 뜨려는 적에게 EnemyData.intro가 있으면 띠 대신 이 카드가 뜬다.
 ##   먹 띠가 그어지고 → 한지 원화가 붓질처럼 왼쪽부터 펼쳐지고 → 이름은 크게, 칭호·대사는 작게 찍힌 뒤 → 위아래로 갈라져 사라진다.
 ##   그동안 게임은 느리게 (BossIntroFeel.slow_scale), 영웅은 맞지 않는다. 중간 우두머리 무리는 한 카드에 나란히.
-##   처음 만날 때 한 번만 — 본 적 있는 적은 카드 없이 평소 등장 (이름 띠, 느려짐·무적 없음, 사용자 12-08). 시뮬·headless는 건너뜀 (BossIntroPlan.live).
+##   만날 때마다 전체 카드 (다시 만나도 줄이지 않음, 사용자 12-08). 시뮬·headless는 건너뜀 (BossIntroPlan.live).
 ## 글 크기는 BossBanner와 같은 이름 크기·부제 32 (판 시작 예열 그대로). 붓 그림만 (네모·원 그리기 없음), 빨강 없음.
 
 var spawner: EnemySpawner
@@ -32,7 +32,7 @@ func showing() -> bool:
 	return _start_ms >= 0 and progress() < 1.0
 
 
-## 띠가 뜨려는 적 e: 소개가 있고 처음 만남이면 카드를 열고(joining이면 지금 카드에 더하고) true. 아니면 false (평소 이름 띠).
+## 띠가 뜨려는 적 e: 소개가 있으면 카드를 열고(joining이면 지금 카드에 더하고) true. 아니면 false (띠가 뜬다).
 func offer(e: Enemy, joining: bool = false) -> bool:
 	if e == null or not BossIntroPlan.has_intro(e.data) or not (BossIntroPlan.live() or not apply_effects):
 		return false
@@ -42,8 +42,6 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 			_note_guest(e)
 			GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
 		return true
-	if not BossIntroPlan.first_meet([e.data.id], GameSettings.tips_seen):
-		return false  # 다시 만남: 카드·느려짐·무적 없이 평소 등장
 	entries = [e.data]
 	guests.clear()
 	_note_guest(e)
