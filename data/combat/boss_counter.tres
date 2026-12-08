@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_bc")
+window = 0.0
