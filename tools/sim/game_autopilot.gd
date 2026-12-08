@@ -192,7 +192,7 @@ func _settings(hero_path: String) -> void:
 
 func _clocks() -> void:
 	BossSim.reset_globals()
-	if _g0 < 0:
+	if _g0 < 0 or OS.get_environment("HH_AP_CLOCK") == "game":  # game: 판마다 0에서 (판 사이 남는 상태 찾기용)
 		_g0 = Engine.get_physics_frames()
 	# 판 사이에 남던 정적 상태·씨앗 없는 난수 (비결정 찾기 12-08): 앞 판이 넘어오지 않게, 그림 난수도 판 씨앗으로.
 	EnemyFling.reset()
