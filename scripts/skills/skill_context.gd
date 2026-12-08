@@ -3,6 +3,10 @@ extends RefCounted
 ## 기술이 세계와 상호작용하는 공통 도구 (대상 찾기, 피해, 투사체, 이펙트).
 ## 영웅별 기술은 이 도구만 사용해 노드 구조에 의존하지 않는다.
 
+## 기술이 실제로 친 자리를 무대 장치에 알리는 성질 이름 (ElementEvents, 화약통이 듣는다): 내리꽂힘(impact)과 적 명중(hit).
+## 겨눔·찾기 조회(enemies_in_radius 등)는 알리지 않는다 (치지 않은 곳의 통이 터지지 않게, 독립 검토).
+const STRIKE := &"strike"
+
 var player: Player
 var world: Node
 var fx: FxLayer
@@ -84,6 +88,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true) -> bool:
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	h.damage(dmg)
 	en.hit_power = HitReaction.Power.LIGHT
+	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
 	if stop and player:  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData)
 		EnemyFling.maybe(self, en, dmg, player)
 	if rout:
@@ -149,6 +154,8 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_radius: float = -1.0) -> void:
 	if skill and skill.element != &"":
 		ElementEvents.emit(skill.element, pos, radius)  # 무대 장치 반응 (들불 붙이기·끄기)
+	else:
+		ElementEvents.emit(STRIKE, pos, radius)  # 성질 없는 기술도 무대 장치를 친다 (화약통)
 	if skill == null or skill.vfx_impact == null:
 		return
 	var v := skill.vfx_impact

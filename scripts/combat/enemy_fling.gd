@@ -43,7 +43,7 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 		return false
 	if (_rng.randf() if roll < 0.0 else roll) >= d.chance:
 		return false
-	var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
+	var k := _weight(en)
 	if k < 0.3:  # 무거운 졸병은 안 날아간다
 		return false
 	var dir := en.global_position - p.global_position
@@ -51,7 +51,33 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 	_last = now
 	if ctx:
 		ctx.set_meta(META_CAST, true)
-	en.launch.start(dir, d.fling_px * minf(k, 1.0), d.fling_hold, d.fling_time, 0.04, d.fling_lift)
+	_launch(en, dir, amount, p, d, k, 1.0)
+	return true
+
+
+## 폭발(화약통 등)이 졸병 en을 from에서 바깥으로 날린다: 주사위·간격·기술당 하나 규칙 없이, 날릴 수 있는 졸병이면 늘.
+## dist_mult = fling_px 배율. 날렸으면 true (우두머리·정예·무거운 졸병·숨은 적은 false — 부르는 쪽이 넉백으로 대신).
+static func blast(en: Enemy, from: Vector2, amount: int, p: Player, dist_mult: float = 1.0, d: EnemyFlingData = null) -> bool:
+	if d == null:
+		d = EnemyFlingData.get_default()
+	if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead() or (en.data and en.data.is_boss) \
+			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or EnemyLeap.is_hidden(en):
+		return false
+	var k := _weight(en)
+	if k < 0.3:
+		return false
+	var dir := en.global_position - from
+	dir = dir.normalized() if dir.length_squared() > 0.01 else Vector2.DOWN
+	_launch(en, dir, amount, p, d, k, dist_mult)
+	return true
+
+
+static func _weight(en: Enemy) -> float:
+	return (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
+
+
+static func _launch(en: Enemy, dir: Vector2, amount: int, p: Player, d: EnemyFlingData, k: float, dist_mult: float) -> void:
+	en.launch.start(dir, d.fling_px * minf(k, 1.0) * dist_mult, d.fling_hold, d.fling_time, 0.04, d.fling_lift)
 	var f := EnemyFling.new()
 	f.en = en
 	f.player = p
@@ -63,7 +89,6 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 	var parent := en.get_parent()
 	if parent:
 		parent.add_child(f)
-	return true
 
 
 static func _new_rng() -> RandomNumberGenerator:

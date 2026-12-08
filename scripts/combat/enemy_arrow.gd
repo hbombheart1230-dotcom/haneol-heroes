@@ -64,6 +64,8 @@ func step(delta: float) -> bool:
 			VolleyBeat.note_hit(volley_key)
 			on_hit()
 			return true
+	if FriendlyFire.check(self):  # 적끼리 맞기: 날아가다 다른 적 몸에 닿으면 (FriendlyFireData)
+		return true
 	if stick_at > 0.0 and traveled >= stick_at:
 		StuckBlade.plant(MetaRef.valid(shooter) as Enemy, global_position, direction, get_parent())
 		return true
