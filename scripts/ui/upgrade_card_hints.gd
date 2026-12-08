@@ -15,7 +15,7 @@ static func lines(u: UpgradeDef, build: RunBuild, stacks: Dictionary, steps: int
 	if major:
 		out.append_array(major_numbers(u))
 		return out
-	var br := branch_line(u, build.hero.upgrade_pool, stacks, steps)
+	var br := branch_line(u, build.hero.upgrade_pool, stacks, applied_steps(u, build, steps))
 	if br != "":
 		out.append(br)
 	var g := growth_line(u, build, steps)
@@ -41,13 +41,8 @@ static func growth_line(u: UpgradeDef, build: RunBuild, steps: int) -> String:
 	if sk == null or not SkillGrowthData.applies(sk):
 		return ""
 	var now := g.stage_of(sk.vfx_level)
-	var cards := RunBuild.cards_of(sk) + 1
-	var n := 1  # 합친 고르기는 난이도 맨 위 문턱 앞에서 멈춘다 (RunOffers.on_upgrade_chosen의 card_capped와 같게)
-	for i in maxi(steps, 1) - 1:
-		if g.card_blocked(cards, 1):
-			break
-		cards += 1
-		n += 1
+	var n := applied_steps(u, build, steps)
+	var cards := RunBuild.cards_of(sk) + n
 	var raw := RunBuild.raw_of(sk) + u.vfx_level_gain * n
 	var after := g.stage_of(g.gated(raw, cards))
 	if after > now and _gated(g, after):
@@ -58,6 +53,26 @@ static func growth_line(u: UpgradeDef, build: RunBuild, steps: int) -> String:
 	if more > after and _gated(g, more):
 		return Loc.t("1장 더면 ") + _stage_text(g, more)
 	return ""
+
+
+## 합친 고르기(steps단계)에서 실제로 붙는 단계 수: RunOffers.on_upgrade_chosen처럼 첫 장은 늘, 그 뒤는
+## 난이도 맨 위 문턱(card_capped) 앞에서 멈춘다.
+static func applied_steps(u: UpgradeDef, build: RunBuild, steps: int) -> int:
+	var g := SkillGrowthData.get_default()
+	var sk: SkillDef = null
+	for m in u.mods:
+		sk = build.target_of(m.target) as SkillDef if build else null
+		if sk:
+			break
+	var n := 1
+	var cards := (RunBuild.cards_of(sk) if sk else 0) + 1
+	var counted := sk != null and (u.max_stacks > 1 or g.count_major_cards)
+	for i in maxi(steps, 1) - 1:
+		if counted and g.card_blocked(cards, 1):
+			break
+		cards += 1
+		n += 1
+	return n
 
 
 static func _gated(g: SkillGrowthData, stage: int) -> bool:

@@ -48,9 +48,7 @@ func test_roll_always_offers_it_once_due() -> void:
 		var got := p.roll(rng, stacks, 3)
 		assert_int(got.size()).is_equal(3)
 		assert_int(got.count(p.branches[0].reward)).is_equal(1)
-		for u in got:  # 바꿀 때는 다른 갈래·공용 패 자리를 쓴다: 남은 같은 갈래 패는 그대로
-			if u.branch == &"a" and u != p.branches[0].reward:
-				assert_bool(u.id in [&"a1", &"a2"]).is_true()
+		assert_object(got[0]).is_same(p.branches[0].reward)  # 맨 앞 (첫 장 고르는 시뮬·봇도 받게)
 
 
 func test_inject_replaces_another_branch_and_adds_when_room() -> void:
@@ -58,8 +56,10 @@ func test_inject_replaces_another_branch_and_adds_when_room() -> void:
 	var stacks := {&"a1": 3}
 	var full: Array[UpgradeDef] = [p.upgrades[1], p.upgrades[2], p.upgrades[4]]  # a2, b1, c
 	var out := BranchReward.inject(p, full, stacks, 3)
+	assert_int(out.size()).is_equal(3)
 	assert_bool(out.has(p.upgrades[1])).is_true()  # 같은 갈래 a2는 남김
-	assert_bool(out.has(p.branches[0].reward)).is_true()
+	assert_bool(out.has(p.upgrades[4])).is_false()  # 맨 뒤 다른 갈래(공용 c)를 뺌
+	assert_object(out[0]).is_same(p.branches[0].reward)
 	var short: Array[UpgradeDef] = [p.upgrades[2]]
 	assert_int(BranchReward.inject(p, short, stacks, 3).size()).is_equal(2)
 
@@ -84,6 +84,8 @@ func test_heroes_without_reward_data_roll_as_before() -> void:
 		var big := {}
 		for u in pool.upgrades:
 			big[u.id] = u.max_stacks - 1
+		var r := BranchReward.due(pool, big)
+		assert_bool(r == null or pool.branches.any(func(b: BranchDef) -> bool: return b.reward == r)).is_true()
 		for br in pool.branches:
 			if br.reward == null:
-				assert_object(BranchReward.due(pool, big)).is_null()
+				assert_bool(r != null and r.branch == br.id).is_false()

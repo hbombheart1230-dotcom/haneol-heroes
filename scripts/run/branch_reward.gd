@@ -28,19 +28,19 @@ static func due(pool: UpgradePool, stacks: Dictionary, useful: Callable = Callab
 	return null
 
 
-## 뽑은 패에 갈래 변형을 한 자리 넣는다: 이미 있으면 그대로, 자리가 남으면 더하고, 꽉 찼으면 다른 갈래(없으면 맨 뒤) 패와 바꾼다.
+## 뽑은 패에 갈래 변형을 한 자리 넣는다: 이미 있으면 그대로, 자리가 남으면 더하고, 꽉 찼으면 다른 갈래(없으면 맨 뒤) 패를 뺀다.
+## 갈래 변형은 맨 앞 (첫 장을 고르는 시뮬·봇도 받게, 화면에서도 왼쪽 첫 장).
 static func inject(pool: UpgradePool, picked: Array[UpgradeDef], stacks: Dictionary, count_max: int,
 		useful: Callable = Callable()) -> Array[UpgradeDef]:
 	var r := due(pool, stacks, useful)
 	if r == null or picked.has(r) or count_max <= 0:
 		return picked
-	if picked.size() < count_max:
-		picked.append(r)
-		return picked
-	var at := picked.size() - 1
-	for i in range(picked.size() - 1, -1, -1):  # 같은 갈래 패는 남기고 (모으던 길) 다른 갈래·공용 패 자리를
-		if picked[i].branch != r.branch:
-			at = i
-			break
-	picked[at] = r
+	if picked.size() >= count_max:
+		var at := picked.size() - 1
+		for i in range(picked.size() - 1, -1, -1):  # 같은 갈래 패는 남기고 (모으던 길) 다른 갈래·공용 패를 뺀다
+			if picked[i].branch != r.branch:
+				at = i
+				break
+		picked.remove_at(at)
+	picked.insert(0, r)
 	return picked
