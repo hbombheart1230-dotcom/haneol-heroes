@@ -104,11 +104,24 @@ func tick(delta: float) -> void:
 ## 움직이지 못하니, 끼운 공격이 닿지 않는 채 repick_after초가 지나면 지금 거리로 다시 고른다
 ## (가까울 때 고른 부채 휘두르기를 멀리 물러난 영웅 앞에서 마냥 기다리던 것 — 사임당 씨앗 11 9~18초, 18.9).
 func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
-	var far := a != null and a.data != null and p is Node2D and a.state == EnemyAttack.State.READY 		and not a.has_meta(BossBigBeat.LOCK) and not a.patterns.is_empty() 		and boss.global_position.distance_to((p as Node2D).global_position) > a.data.trigger_range
+	if data.repick_after <= 0.0 or a == null or a.data == null or not (p is Node2D):  # 0 이하 = 끔 (19.0 Codex)
+		_far_left = 0.0
+		return
+	var dist := boss.global_position.distance_to((p as Node2D).global_position)
+	var far := a.state == EnemyAttack.State.READY and not a.has_meta(BossBigBeat.LOCK) and not a.patterns.is_empty() 		and dist > a.data.trigger_range and _reach(a) >= dist  # 닿는 패턴이 하나라도 있을 때만 (모두 밖이면 다시 골라도 같아 되풀이하지 않음)
 	_far_left = (_far_left + delta) if far else 0.0
 	if _far_left >= data.repick_after:
 		_far_left = 0.0
-		a._next_pattern(boss.global_position.distance_to((p as Node2D).global_position), false)
+		a._next_pattern(dist, false)
+
+
+static func _reach(a: EnemyAttack) -> float:
+	var r := 0.0
+	for x in a.patterns:
+		var d := x as EnemyAttackData
+		if d:
+			r = maxf(r, d.trigger_range)
+	return r
 
 ## 우두머리가 쓰러지거나 연출이 시작되면 조류를 거둔다.
 func stop() -> void:
