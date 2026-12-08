@@ -422,6 +422,7 @@ down_time = 2.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("8_feel")
+break_gauge_mult = 0.4
 big_beat = SubResource("BigBeat")
 smarts_follow = SubResource("Gu_chop_follow")
 frenzy = ExtResource("frenzy")
