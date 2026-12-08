@@ -7,6 +7,7 @@ extends SceneTree
 ## HH_GIF_MARKS=1 = 영웅 둘레에 우두머리 예고(BossMark)를 60%에서 멈춰 깔아 둠 (반격이 예고를 가리는지, ShotMarks).
 ## HH_HAEIL_AB=now-a-b-c = 해일검기 연출 방안 (tools/probe/haeil_cut_options.gd), 같은 방식.
 ## HH_FIN_AB=now-a-b-c = 4타 마무리·반격 손맛 방안을 같은 장면에서 차례로 (tools/probe/finisher_options.gd, <폴더>/<방안>; tap 칸은 넷째 탭 마무리처럼 칼 박힘까지).
+## HH_GIF_EVADE=right|left|down = 기술을 바로 쓰지 않고 그쪽으로 내닫기만 (내닫기 뒤 자동 둘째 기술이 스스로 나가는지, 사임당 발묵 12-08).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
 
@@ -160,7 +161,10 @@ func _reset_scene(slot: SkillCaster.Slot) -> void:
 func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -> void:
 	GameTime.set_base(scale)  # 느린 시간 (Engine.time_scale은 GameTime이 1로 되돌려 촘촘히 안 찍혔다)
 	var fin := OS.get_environment("HH_FIN_AB") != ""
-	if OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
+	var evade := {"right": Vector2.RIGHT, "left": Vector2.LEFT, "down": Vector2.DOWN}.get(OS.get_environment("HH_GIF_EVADE"), Vector2.ZERO) as Vector2
+	if evade != Vector2.ZERO:
+		player.request_dash(evade)
+	elif OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
 		if fin and slot == SkillCaster.Slot.TAP:  # 넷째 탭 마무리처럼 (칼 박힘·누르는 순간 멈칫, TapChain과 같은 순서)
 			caster.finisher_bite = FinisherBite.for_hero(player.hero)
 			FinisherBite.on_cast(player, caster.finisher_bite, caster.hit_stop_enabled)
