@@ -287,7 +287,7 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds_slam"), SubResource("F_whirl_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds_slam"), SubResource("F_whirl_charge"), SubResource("F_far")])
 invuln_time = 1.8
 seal_label = "몰아라!"
 stagger_gauge_mult = 1.5
@@ -296,7 +296,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("F_whirl_charge_cut"), SubResource("F_bow_a"), SubResource("F_hounds_slam"), SubResource("F_cut"), SubResource("F_leap_slam")])
+patterns = Array[ExtResource("2_attack")]([SubResource("F_whirl_charge_cut"), SubResource("F_bow_a"), SubResource("F_hounds_slam"), SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_far_cut")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "치고 빠져라!"
@@ -434,7 +434,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds"), SubResource("F_whirl")])
+patterns = Array[ExtResource("2_attack")]([SubResource("F_cut"), SubResource("F_leap_slam"), SubResource("F_charge"), SubResource("F_hounds"), SubResource("F_whirl"), SubResource("F_far")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {
