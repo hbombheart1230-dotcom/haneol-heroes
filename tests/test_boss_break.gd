@@ -112,3 +112,18 @@ func test_hp_lines_left() -> void:
 	assert_int(BossHpLines.left(0.0, 12)).is_equal(0)
 	assert_int(BossHpLines.left(0.7, 1)).is_equal(1)
 	assert_int(BOSS.boss_feel.hp_lines).is_equal(12)
+
+
+## 무력화가 끝난 뒤 lock_after초는 게이지가 깎이지 않는다.
+func test_lock_after_break() -> void:
+	var b := _boss()
+	var d := BossBreak.DATA.duplicate() as BossBreakData
+	d.lock_after = 5.0
+	BossBreak.chip(b, b.poise.gauge_max + 1.0, d)
+	b.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec() - 0.01)
+	BossBreak.tick(b, 0.016, d)
+	BossBreak.chip(b, 10.0, d)
+	assert_float(b.poise.gauge).is_equal(0.0)
+	b.set_meta(BossBreak.LOCK_UNTIL, EnemyAttack.now_sec() - 0.01)
+	BossBreak.chip(b, 10.0, d)
+	assert_float(b.poise.gauge).is_equal(10.0)

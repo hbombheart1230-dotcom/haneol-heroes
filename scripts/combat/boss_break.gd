@@ -13,6 +13,8 @@ const UNTIL := &"boss_break_until"
 const LAST := &"boss_break_last"
 ## 무력화 수 (시험·시뮬 기록).
 const COUNT := &"boss_breaks"
+## 무력화가 끝난 뒤 깎이지 않는 때가 끝나는 판 시각 (lock_after).
+const LOCK_UNTIL := &"boss_break_lock"
 
 
 ## 이 적에게 무력화 규칙이 걸리나 (우두머리, 게이지가 있음).
@@ -63,7 +65,7 @@ static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DA
 
 ## 게이지를 amount만큼 깎는다. 다 깎이면 무력화.
 static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
-	if not applies(e, d) or broken(e) or amount <= 0.0 or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
+	if not applies(e, d) or broken(e) or amount <= 0.0 or EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF)) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
 			or e.poise.immune_left > 0.0:  # 격노 단계 휘청 면역 (BossPhaseData.stagger_immune)
 		return
 	e.set_meta(LAST, EnemyAttack.now_sec())
@@ -100,6 +102,8 @@ static func tick(e: Enemy, delta: float, d: BossBreakData = DATA) -> void:
 	var now := EnemyAttack.now_sec()
 	if e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
+		if d.lock_after > 0.0:
+			e.set_meta(LOCK_UNTIL, now + d.lock_after)
 		EnemyDamage.update_mult(e)
 	if broken(e) or now - float(e.get_meta(LAST, -INF)) < d.regen_delay:
 		return
