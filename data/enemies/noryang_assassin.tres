@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/noryang_assassin/noryang_assassin.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/weight/light.tres" id="hit_weight"]
+[ext_resource type="Resource" path="res://data/enemies/clone/noryang_assassin.tres" id="clones"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hansan_scatter.tres" id="trait_hansan_scatter"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
@@ -50,5 +51,6 @@ ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.0
 reach_px = 30.0
 ; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
+clones = ExtResource("clones")
 traits = Array[ExtResource("trait_script")]([ExtResource("trait_hansan_scatter"), ExtResource("t_v05_hazard_avoid"), ExtResource("g_growth_guard_break")])
 sat_override = 1.3

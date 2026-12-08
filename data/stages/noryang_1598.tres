@@ -47,7 +47,7 @@
 [ext_resource type="Resource" path="res://data/stages/edges/noryang_1598.tres" id="bank"]
 
 [ext_resource type="Resource" path="res://data/enemies/myeong_ashigaru.tres" id="e_myeong_ashigaru"]
-[ext_resource type="Resource" path="res://data/enemies/myeong_dark_ninja.tres" id="e_myeong_dark_ninja"]
+[ext_resource type="Resource" path="res://data/enemies/noryang_dark_ninja.tres" id="e_myeong_dark_ninja"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru")])
