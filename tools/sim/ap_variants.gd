@@ -19,7 +19,7 @@ extends RefCounted
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "v4_off"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "v4_off", "v4_nomirror"]
 
 static var _base := {}
 
@@ -42,6 +42,12 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
+	if v == "v4_nomirror":  # 4묶음 중 그림자 사본만 끔 (닌자·대형은 켬)
+		var sh := load("res://data/enemies/myeong_shadow.tres") as EnemyData
+		_keep(sh, "mirror_copy")
+		sh.mirror_copy = null
+		print("[vs-variant] ns v4_nomirror")
+		return
 	if v == "v4_off":  # 적 다양화 4묶음 짝 (명량·한산 12-08): 예전 닌자 찌르기·대형 한꺼번에·그림자 사본 없음
 		_v4_off()
 		print("[vs-variant] ns v4_off")
