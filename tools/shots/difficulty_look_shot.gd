@@ -49,6 +49,8 @@ func _run() -> void:
 	DifficultyUnlock.mark(&"yi_sun_sin", 0, ids[1])
 	DifficultyUnlock.mark(&"yi_sun_sin", 1, ids[0])
 	var row := Image.create(1080, 640, false, Image.FORMAT_RGBA8)
+	for i in 30:  # 첫 그림 전 셰이더·글꼴 준비 (첫 칸이 비던 것)
+		await process_frame
 	for k in LEVELS.size():
 		GameSettings.difficulty_id = LEVELS[k]
 		var screen := StageSelect.new()
@@ -82,6 +84,7 @@ func _hud(dir: String, ids: Array) -> void:
 		GameSettings.tutorial_enabled = false
 		GameSettings.coach_seen = true
 		GameSettings.difficulty_id = LEVELS[k]
+		GameSettings.test_open_all = true  # 판 중 인장: 어느 전장이든 고른 단계 그대로
 		GameSettings.save_settings()
 		var main: Node = load("res://scenes/main.tscn").instantiate()
 		sv.add_child(main)
