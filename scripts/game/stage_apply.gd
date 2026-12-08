@@ -121,4 +121,5 @@ static func _live_candidates(st: StageTheme) -> Array:
 		for w in st.waves.waves:
 			out.append_array(w.enemies)
 			out.append_array(w.elite_group)
+		out.append_array(StageGuests.candidates(st.waves))
 	return out.filter(func(d: EnemyData) -> bool: return d != null)

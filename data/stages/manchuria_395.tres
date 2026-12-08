@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="StageTheme" format=3]
 
 [ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f_form"]
+[ext_resource type="Resource" path="res://data/stages/guests/manchuria_395.tres" id="g_guests"]
 [ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_wide.tres" id="f_wide"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_w1.tres" id="f_w1"]
@@ -120,6 +121,7 @@ spawn_stagger = 0.06
 xp_mult = 1.3
 call_formation = ExtResource("f_form")
 call_label = "궁수대, 쏴라!"
+guests = ExtResource("g_guests")
 
 [sub_resource type="Resource" id="Zone_field"]
 script = ExtResource("z_script")

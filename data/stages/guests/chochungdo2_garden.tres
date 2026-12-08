@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="StageGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/stage_guest_data.gd" id="1_g"]
+[ext_resource type="Script" path="res://scripts/data/stage_guest_row.gd" id="2_r"]
+[ext_resource type="Resource" path="res://data/enemies/gu_ink_rain_frog.tres" id="e0"]
+[ext_resource type="Resource" path="res://data/enemies/gu_ink_beast.tres" id="e1"]
+
+[sub_resource type="Resource" id="Row_0"]
+script = ExtResource("2_r")
+enemy = ExtResource("e0")
+slot = 1
+chance = PackedFloat32Array(0.0, 0.0, 1.0)
+replace_id = &"cc2_mantis"
+intro = "먹 그림에서 걸어 나온 비 개구리"
+
+[sub_resource type="Resource" id="Row_1"]
+script = ExtResource("2_r")
+enemy = ExtResource("e1")
+slot = 0
+chance = PackedFloat32Array(0.0, 0.35, 0.5)
+wave = 4
+intro = "먹 그림에서 뛰쳐나온 사자 괴물"
+
+[resource]
+script = ExtResource("1_g")
+rows = Array[ExtResource("2_r")]([SubResource("Row_0"), SubResource("Row_1")])
+max_guests = 2

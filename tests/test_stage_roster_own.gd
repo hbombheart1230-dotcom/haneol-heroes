@@ -107,8 +107,9 @@ func test_manchuria_still_uses_its_own_khitan() -> void:
 
 
 ## .tres 글에서 path="res://…"를 끝까지 따라간다 (스크립트·그림은 적기만 하고 들어가지 않는다).
+## 객귀 표(data/stages/guests/)는 따라가지 않는다: 다른 시대에서 끌려온 적장이 일부러 다른 세력 그림이다 (사용자 12-08, 어려움·지옥만).
 func _walk(path: String, seen: Dictionary) -> void:
-	if seen.has(path):
+	if seen.has(path) or path.begins_with("res://data/stages/guests/"):
 		return
 	seen[path] = true
 	if not path.ends_with(".tres"):

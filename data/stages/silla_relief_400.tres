@@ -6,6 +6,7 @@
 ; 바닥 색 입힘(look) 없음 (2026-12-04): 땅 전장이라 한산의 바다 색을 빌리지 않는다.
 ; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
 [ext_resource type="Texture2D" path="res://assets/ui/stage_cards/silla_relief_400.png" id="card"]
+[ext_resource type="Resource" path="res://data/stages/guests/silla_relief_400.tres" id="g_guests"]
 ; 구역 1 표지 (2026-12-07 3장 차별화 ②): 신라 산성 망루 (전장 패 그림 먹 처리본)를 첫 싸움 화면 안 (-273, 541)에 자리 박음 (그림만, 막는 원 없음 — 원이 있으면 적이 돌아가 봇 띠가 쉬워짐 12-07).
 ; 구역 색 입힘 (2026-12-07 3장 차별화 ②): 봄 들판·강가·종발성 언덕 자기 look, 무대 look = 봄 들판.
 [ext_resource type="Resource" path="res://data/stages/looks/silla_field.tres" id="look_field"]
@@ -127,6 +128,7 @@ spawn_stagger = 0.06
 xp_mult = 1.3
 call_formation = ExtResource("f_call_wa")
 call_label = "궁수대, 쏴라!"
+guests = ExtResource("g_guests")
 
 [sub_resource type="Resource" id="Landmark_1"]
 script = ExtResource("lm_script")

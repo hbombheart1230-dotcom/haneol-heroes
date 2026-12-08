@@ -6,6 +6,7 @@
 ; 바닥 색 입힘(look) 없음 (2026-12-04): 땅 전장이라 한산의 바다 색을 빌리지 않는다.
 ; 전장 패 그림 (18.1, 2026-12-07): 전장 상징 하나를 그린 패 그림 (assets/ui/stage_cards, Codex 그림 + ink_prop 먹 마무리, 사용자 고름 — 전엔 1장 거북선을 빌림).
 [ext_resource type="Texture2D" path="res://assets/ui/stage_cards/tsushima_1419.png" id="card"]
+[ext_resource type="Resource" path="res://data/stages/guests/tsushima_1419.tres" id="g_guests"]
 ; 구역 1 표지 (2026-12-07 2장 차별화 ②): 불타는 왜구 배 (전장 패 그림 먹 처리본) 를 포구 들어오는 길 왼쪽(싸움이 시작되는 화면 안)에 자리 박음, 막는 원 둘.
 [ext_resource type="Script" path="res://scripts/data/zone_landmark_data.gd" id="lm_script"]
 [ext_resource type="Texture2D" path="res://assets/props/tsushima/landmark_wako_boat.png" id="lm_boat"]
@@ -127,6 +128,7 @@ spawn_stagger = 0.06
 xp_mult = 1.3
 call_formation = ExtResource("f_gunner_line")
 call_label = "활을 쏴라!"
+guests = ExtResource("g_guests")
 
 [sub_resource type="Resource" id="Landmark_boat"]
 script = ExtResource("lm_script")
