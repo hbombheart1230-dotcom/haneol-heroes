@@ -156,6 +156,7 @@ draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 id = &"gu_yan_rider"
 display_name = "떠도는 후연 돌격 기병 망령"
 max_hp = 1200

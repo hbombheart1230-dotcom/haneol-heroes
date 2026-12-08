@@ -367,6 +367,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 id = &"ny_flagship_captain"
 display_name = "왜 수군 기함 대장"
 max_hp = 1200
