@@ -1147,3 +1147,76 @@ msgstr "the Tale of Haneol again?"
 #: scripts/ui/settings_screen.gd
 msgid "이야기를 다시 볼까요?"
 msgstr "and watch the story again?"
+
+#: 강화 패 미리 보기 (12-08 카드 개편 나)
+msgid "1장 더면 "
+msgstr "1 more: "
+
+msgid "기술 %d단계"
+msgstr "Skill stage %d"
+
+msgid "%s배"
+msgstr "×%s"
+
+msgid "큰 장면"
+msgstr "big scene"
+
+msgid "짝 반쪽 · "
+msgstr "Half a pair · "
+
+msgid "여진 %s초 뒤 한 번 더"
+msgstr "Aftershock after %ss"
+
+msgid "터짐 피해 %s"
+msgstr "Burst damage %s"
+
+msgid "사슬 +%s"
+msgstr "Chain +%s"
+
+msgid "피해 ×%s"
+msgstr "Damage ×%s"
+
+msgid "끝 터짐 반경 %s"
+msgstr "End burst radius %s"
+
+msgid "나비 +%s"
+msgstr "Butterflies +%s"
+
+msgid "별 +%s"
+msgstr "Stars +%s"
+
+msgid "물결 +%s"
+msgstr "Waves +%s"
+
+msgid "%s초 남음"
+msgstr "Lingers %ss"
+
+msgid "함께 사는 벌레 +%s"
+msgstr "Critters at once +%s"
+
+msgid "바깥 고리 반경 %s"
+msgstr "Outer ring radius %s"
+
+msgid "꽃잎 %s초"
+msgstr "Petals %ss"
+
+msgid "별 터짐 반경 %s"
+msgstr "Star burst radius %s"
+
+msgid "소용돌이 %s초"
+msgstr "Whirlpool %ss"
+
+msgid "칼날 +%s"
+msgstr "Blades +%s"
+
+msgid "멈춤 %s초"
+msgstr "Freeze %ss"
+
+msgid "%s 갈래 변형"
+msgstr "%s branch form"
+
+msgid "다음 고르기에 %s 갈래 변형"
+msgstr "Next pick: %s branch form"
+
+msgid "%s %d/%d · %d장이면 갈래 변형"
+msgstr "%s %d/%d · branch form at %d"
