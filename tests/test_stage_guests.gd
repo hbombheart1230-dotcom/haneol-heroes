@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 떠도는 적장 (StageGuestData·StageGuests, 사용자 12-08 "어려움·지옥에서 적들도 다르게 느껴지게. 물론 주적들은 기준을 가지고"):
-## 보통은 손님 없음 (난수도 안 씀), 어려움은 손님 정예, 지옥은 + 손님 중간 (중간 셋 한 자리). 졸병은 손님 안 됨.
-## 사임당 그림 세계는 따로 (그림 전장 손님은 그림에서만, 역사 전장에 그림 벌레 없음).
+## 보통은 객귀 없음 (난수도 안 씀), 어려움은 객귀 정예, 지옥은 + 객귀 중간 (중간 셋 한 자리). 졸병은 객귀 안 됨.
+## 사임당 그림 세계는 따로 (그림 전장 객귀은 그림에서만, 역사 전장에 그림 벌레 없음).
 
 const STAGES := ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo", "myeongnyang_1597", "yodong_402",
 	"tsushima_1419", "chochungdo2_garden", "noryang_1598", "silla_relief_400", "four_garrisons_1443", "mukpodo_garden"]
@@ -27,21 +27,21 @@ func test_tables() -> void:
 		assert_int(g.max_guests).is_less_equal(2)
 		var mids := 0
 		for r: StageGuestRow in g.rows:
-			assert_float(r.chance_for(0)).override_failure_message("%s 보통은 손님 없음" % id).is_equal(0.0)
-			assert_bool(r.enemy.is_elite).override_failure_message("%s 졸병 손님" % id).is_true()
+			assert_float(r.chance_for(0)).override_failure_message("%s 보통은 객귀 없음" % id).is_equal(0.0)
+			assert_bool(r.enemy.is_elite).override_failure_message("%s 졸병 객귀" % id).is_true()
 			assert_bool(r.enemy.is_boss).is_false()
 			assert_str(r.intro).is_not_empty()
 			assert_bool(PAINTING.has(id) == _painted(r.enemy)).override_failure_message("%s 그림 세계 섞임: %s" % [id, r.enemy.id]).is_true()
 			if r.slot == StageGuestRow.Slot.MID:
 				mids += 1
-				assert_float(r.chance_for(1)).is_equal(0.0)  # 손님 중간은 지옥만
+				assert_float(r.chance_for(1)).is_equal(0.0)  # 객귀 중간은 지옥만
 				assert_bool(_in_group(_st(id), r.replace_id)).override_failure_message("%s 바꿀 자리 %s 없음" % [id, r.replace_id]).is_true()
-			assert_float(r.chance_for(2)).override_failure_message(id).is_greater(0.0)  # 지옥엔 모든 손님이 나올 수 있음
+			assert_float(r.chance_for(2)).override_failure_message(id).is_greater(0.0)  # 지옥엔 모든 객귀이 나올 수 있음
 		var hard := 0
 		for r: StageGuestRow in g.rows:
 			if r.slot == StageGuestRow.Slot.ELITE and r.chance_for(1) > 0.0:
 				hard += 1
-		assert_int(hard).override_failure_message("%s 어려움 손님 정예 1종" % id).is_equal(1)
+		assert_int(hard).override_failure_message("%s 어려움 객귀 정예 1종" % id).is_equal(1)
 		assert_int(mids).is_less_equal(1)
 
 
@@ -94,7 +94,7 @@ func test_rolls_once_per_run() -> void:
 	assert_bool(sp.has_meta(StageGuests.ROLLED)).is_false()
 
 
-func test_copies_keep_difficulty_traits() -> void:  # 메인 12-08: 손님·승급 사본도 그 난이도 성질 (어려움·지옥 영리함), 보통엔 지옥 성질 없음
+func test_copies_keep_difficulty_traits() -> void:  # 메인 12-08: 객귀·승급 사본도 그 난이도 성질 (어려움·지옥 영리함), 보통엔 지옥 성질 없음
 	var chief := load("res://data/enemies/gu_khitan_chief.tres") as EnemyData
 	var src := load("res://data/enemies/boss_general.tres") as EnemyData
 	assert_int(chief.traits.size()).is_equal(src.traits.size())

@@ -1,21 +1,23 @@
 class_name StageGuests
 extends RefCounted
 ## 떠도는 적장 (StageGuestData): 판의 첫 물결 전에 난이도별 확률로 한 번 굴리고 (전장 난수 sp.rng, 시뮬 씨앗 그대로),
-## 나온 손님 중간은 그 물결 중간 셋의 replace_id 자리를 바꿔 끼우고 (SpawnWaves가 group()을 부름),
-## 손님 정예는 wave번째 물결이 돌 때 한 번 솟아오른다 (tick). 자료(WaveData)는 고치지 않는다 — 판마다 같은 표에서 새로 굴림.
+## 나온 객귀 중간은 그 물결 중간 셋의 replace_id 자리를 바꿔 끼우고 (SpawnWaves가 group()을 부름),
+## 객귀 정예는 wave번째 물결이 돌 때 한 번 솟아오른다 (tick). 자료(WaveData)는 고치지 않는다 — 판마다 같은 표에서 새로 굴림.
 
-## 전장(EnemySpawner) meta: 이번 판에 나온 줄 [StageGuestRow], 이미 낸 손님 정예 줄.
+## 전장(EnemySpawner) meta: 이번 판에 나온 줄 [StageGuestRow], 이미 낸 객귀 정예 줄.
 const ROLLED := &"stage_guests_rolled"
 const SPAWNED := &"stage_guests_spawned"
-## 손님으로 나온 적 표시 (우두머리 소개 카드가 boss_feel 없는 손님 정예에도 카드를 띄움, feat/boss-intro).
+## 객귀으로 나온 적 표시 (우두머리 소개 카드가 boss_feel 없는 객귀 정예에도 카드를 띄움, feat/boss-intro).
 const GUEST := &"stage_guest"
+## 화면 칭호 앞머리 (사용자 12-08: '객귀' 대신 객귀 — 객지에서 죽어 떠도는 귀신).
+const TAG := "객귀"
 
 
 static func data(sp: EnemySpawner) -> StageGuestData:
 	return sp.waves.data.guests if sp and sp.waves and sp.waves.data else null
 
 
-## 이번 판에 나온 손님 줄 (처음 부를 때 굴림). 보통·확률 0이면 빈 배열.
+## 이번 판에 나온 객귀 줄 (처음 부를 때 굴림). 보통·확률 0이면 빈 배열.
 static func rolled(sp: EnemySpawner) -> Array:
 	if sp.has_meta(ROLLED):
 		return sp.get_meta(ROLLED)
@@ -38,7 +40,7 @@ static func reset(sp: EnemySpawner) -> void:
 	sp.remove_meta(SPAWNED)
 
 
-## 중간 셋: 이번 판 손님 중간이 바꿀 자리가 있으면 바꿔 끼운 새 배열 (원래 배열은 그대로).
+## 중간 셋: 이번 판 객귀 중간이 바꿀 자리가 있으면 바꿔 끼운 새 배열 (원래 배열은 그대로).
 static func group(sp: EnemySpawner, list: Array) -> Array:
 	var out := list.duplicate()
 	for r: StageGuestRow in rolled(sp):
@@ -52,7 +54,7 @@ static func group(sp: EnemySpawner, list: Array) -> Array:
 	return out
 
 
-## 매 틀 (SpawnWaves.tick): 손님 정예의 물결이 돌고 있으면 한 번 솟아오르게 하고 소개 한 줄.
+## 매 틀 (SpawnWaves.tick): 객귀 정예의 물결이 돌고 있으면 한 번 솟아오르게 하고 소개 한 줄.
 static func tick(sp: EnemySpawner) -> void:
 	if data(sp) == null or sp.waves.phase != WaveRunner.Phase.RUN:
 		return
@@ -67,11 +69,12 @@ static func tick(sp: EnemySpawner) -> void:
 			continue
 		done.append(r)
 		sp.set_meta(SPAWNED, done)
-		if r.intro != "" and Feedback.instance and Feedback.instance.fx:
-			Feedback.instance.fx.add_label(at + Vector2(0, -e.body_radius * e.size_mult * 2.4), r.intro, Ink.INK)
+		if Feedback.instance and Feedback.instance.fx:  # 소개 컷 칭호 틀 '객귀 · 이름' (사용자 12-08, 한 줄 대사는 소개 카드에서)
+			var tag := "%s · %s" % [Loc.t(TAG), Loc.t(r.enemy.display_name)]
+			Feedback.instance.fx.add_label(at + Vector2(0, -e.body_radius * e.size_mult * 2.4), tag, Ink.INK)
 
 
-## 이 전장에 손님으로 나올 수 있는 적 (3D 미리 읽기, StageApply).
+## 이 전장에 객귀으로 나올 수 있는 적 (3D 미리 읽기, StageApply).
 static func candidates(ws: WaveSetData) -> Array:
 	var out: Array = []
 	if ws and ws.guests:

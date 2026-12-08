@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-; 떠도는 적장 손님 (사용자 12-08, 어려움·지옥만): 만주 중간 khitan_bow_captain 사본 — 3연발 하나
+; 객귀 (사용자 12-08, 어려움·지옥만): 만주 중간 khitan_bow_captain 사본 — 3연발 하나
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]

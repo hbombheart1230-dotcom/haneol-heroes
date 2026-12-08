@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-; 떠도는 적장 손님 (사용자 12-08, 어려움·지옥만): 만주 우두머리 boss_general 사본, 대마도 지옥 중간 (신호 쇠뇌 자리) — 말 달리기 빼고 내려찍기·밀치기
+; 객귀 (사용자 12-08, 어려움·지옥만): 만주 우두머리 boss_general 사본, 대마도 지옥 중간 (신호 쇠뇌 자리) — 말 달리기 빼고 내려찍기·밀치기
 
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]

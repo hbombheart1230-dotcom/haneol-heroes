@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-; 떠도는 적장 손님 (사용자 12-08, 어려움·지옥만): 오죽헌 중간 cc2_toad 사본 (그림 세계 안), 초충도·묵포도 지옥 중간
+; 객귀 (사용자 12-08, 어려움·지옥만): 오죽헌 중간 cc2_toad 사본 (그림 세계 안), 초충도·묵포도 지옥 중간
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_aura_data.gd" id="2_aura"]

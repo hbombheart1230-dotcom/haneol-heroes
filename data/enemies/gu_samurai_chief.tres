@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
-; 떠도는 적장 손님 (사용자 12-08, 어려움·지옥만): 한산 중간 waegun_elite 사본, 만주 지옥 중간 (무당 자리) — 뱃전 뛰어들기는 땅 뛰어들기로 그대로
+; 객귀 (사용자 12-08, 어려움·지옥만): 한산 중간 waegun_elite 사본, 만주 지옥 중간 (무당 자리) — 뱃전 뛰어들기는 땅 뛰어들기로 그대로
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]

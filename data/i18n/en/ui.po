@@ -1147,3 +1147,7 @@ msgstr "the Tale of Haneol again?"
 #: scripts/ui/settings_screen.gd
 msgid "이야기를 다시 볼까요?"
 msgstr "and watch the story again?"
+
+#: scripts/combat/stage_guests.gd (객귀 칭호 앞머리)
+msgid "객귀"
+msgstr "Wandering Wraith"
