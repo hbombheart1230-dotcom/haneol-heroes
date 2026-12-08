@@ -6,6 +6,7 @@ extends SceneTree
 ##   assets/live3d/<이름>/model.scn    뼈대 + 스킨 메시 (LOD·그림자 메시·동작 없이)
 ##   assets/live3d/<이름>/anims/*.res   동작 원본 (구간 자르기는 게임이 한다: live3d_library.gd)
 ##   data/live3d/<이름>.tres           설정 (굽기 작업 tools/bake/jobs/<이름>.json에서)
+## 작업의 "live3d_model"이 있으면 그 모델로 (실시간용으로 면을 줄인 사본 등, 굽기는 "model" 그대로)
 ## 두 번 돌린다 (사이에 가져오기):
 ##   godot --headless --path . -s res://tools/live3d/pack_model.gd -- yi_sun_sin --stage=1 [--tex=1024 (줄이기)]
 ##   godot --headless --path . --import
@@ -45,7 +46,7 @@ func _initialize() -> void:
 
 ## 텍스처 줄이기 + 재질 (가져오기 전이라 텍스트로 쓴다).
 func _stage1(job: Dictionary, out: String, tex: int) -> void:
-	var model: Node = (load(job["model"]) as PackedScene).instantiate()
+	var model: Node = (load(String(job.get("live3d_model", job["model"]))) as PackedScene).instantiate()
 	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var src := mi.get_active_material(0) as BaseMaterial3D
 	var img := src.albedo_texture.get_image()
@@ -67,7 +68,7 @@ func _stage1(job: Dictionary, out: String, tex: int) -> void:
 
 ## 메시·뼈대 장면, 동작, 설정.
 func _stage2(job: Dictionary, out: String, n: String) -> void:
-	var model: Node3D = (load(job["model"]) as PackedScene).instantiate()
+	var model: Node3D = (load(String(job.get("live3d_model", job["model"]))) as PackedScene).instantiate()
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var d := Live3DHeroData.from_job(job)
 	d.upper_bones = PackedStringArray(UPPER)

@@ -6,6 +6,7 @@ const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
+	"res://data/enemies/four_garrisons_chief.tres": "four_garrisons_chief",
 }
 
 
@@ -18,7 +19,7 @@ func test_data_matches_job_with_live_clips() -> void:
 	for path: String in BOSSES:
 		var e: EnemyData = load(path)
 		var job := _job(BOSSES[path])
-		assert_str(String(job["live3d_id"])).is_equal(String(e.id))
+		assert_str(String(job.get("live3d_id", job["name"]))).is_equal(String(e.id))
 		var d := EnemySprite3D.live_data(e)
 		assert_object(d).override_failure_message(path).is_not_null()
 		assert_bool(d.model_path.begins_with("res://assets/live3d/%s/" % BOSSES[path])).is_true()

@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="Live3DHeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_ynmpy"]
+
+[resource]
+script = ExtResource("1_ynmpy")
+model_path = "res://assets/live3d/four_garrisons_chief/model.scn"
+clips = Array[Dictionary]([{
+"file": "res://assets/live3d/four_garrisons_chief/anims/idle.res",
+"key": "idle",
+"loop": true
+}, {
+"file": "res://assets/live3d/four_garrisons_chief/anims/walkfightforward.res",
+"key": "run",
+"loop": true
+}, {
+"end": 2.67,
+"file": "res://assets/live3d/four_garrisons_chief/anims/chargedspellcast.res",
+"key": "attack",
+"loop": false,
+"start": 0.9,
+"times": [0.9, 1.45, 1.75, 1.95, 2.35, 2.67]
+}, {
+"end": 0.6,
+"file": "res://assets/live3d/four_garrisons_chief/anims/hitreaction.res",
+"key": "hit",
+"loop": false,
+"start": 0.15,
+"times": [0.15, 0.35, 0.6]
+}, {
+"end": 1.4,
+"file": "res://assets/live3d/four_garrisons_chief/anims/chargedslash.res",
+"key": "attack2",
+"loop": false,
+"start": 0.0,
+"times": [0.0, 0.2, 0.39, 0.6, 0.9, 1.4]
+}, {
+"file": "res://assets/live3d/four_garrisons_chief/anims/walkfightforward.res",
+"key": "charge",
+"loop": true
+}, {
+"file": "res://assets/live3d/four_garrisons_chief/anims/heavyhammerswing.res",
+"key": "slam",
+"loop": false
+}, {
+"file": "res://assets/live3d/four_garrisons_chief/anims/chargedspellcast.res",
+"key": "shout",
+"loop": false
+}, {
+"end": 2.5,
+"file": "res://assets/live3d/four_garrisons_chief/anims/dead.res",
+"key": "death",
+"loop": false,
+"start": 1.4
+}, {
+"end": 1.7,
+"file": "res://assets/live3d/four_garrisons_chief/anims/chargedslash.res",
+"key": "l_slash",
+"loop": false,
+"start": 0.1,
+"strike_i": 4,
+"times": [0.1, 0.35, 0.6, 1.0, 1.2, 1.4, 1.7]
+}, {
+"end": 2.6,
+"file": "res://assets/live3d/four_garrisons_chief/anims/jumpandslambackdown.res",
+"key": "l_leap",
+"loop": false,
+"start": 0.2,
+"strike_i": 4,
+"times": [0.2, 0.5, 0.9, 1.3, 1.85, 2.1, 2.6]
+}, {
+"file": "res://assets/live3d/four_garrisons_chief/anims/maleheaddowncharge.res",
+"key": "l_charge",
+"loop": true
+}, {
+"end": 2.6,
+"file": "res://assets/live3d/four_garrisons_chief/anims/swordshout.res",
+"key": "l_shout",
+"loop": false,
+"start": 0.2,
+"strike_i": 4,
+"times": [0.2, 0.45, 0.75, 1.0, 1.2, 2.0, 2.6]
+}, {
+"end": 1.6,
+"file": "res://assets/live3d/four_garrisons_chief/anims/axespinattack.res",
+"key": "l_spin",
+"loop": false,
+"start": 0.0,
+"strike_i": 4,
+"times": [0.0, 0.2, 0.4, 0.6, 0.9, 1.2, 1.6]
+}, {
+"end": 1.7,
+"file": "res://assets/live3d/four_garrisons_chief/anims/archeryshot.res",
+"key": "l_bow",
+"loop": false,
+"start": 0.2,
+"strike_i": 4,
+"times": [0.2, 0.45, 0.7, 0.9, 1.1, 1.4, 1.7]
+}])
+ortho_size = 2.6
+frame = 224
+render_scale = 2.0
+ink = {
+"grain": 0.05,
+"inner_line": 0.1,
+"line_px": 1.6,
+"wash_amount": 0.5
+}
+turn_speed = 6.0
+run_px_per_sec = 74.3
+upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")
