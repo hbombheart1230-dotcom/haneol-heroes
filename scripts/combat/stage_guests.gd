@@ -7,6 +7,8 @@ extends RefCounted
 ## 전장(EnemySpawner) meta: 이번 판에 나온 줄 [StageGuestRow], 이미 낸 손님 정예 줄.
 const ROLLED := &"stage_guests_rolled"
 const SPAWNED := &"stage_guests_spawned"
+## 손님으로 나온 적 표시 (우두머리 소개 카드가 boss_feel 없는 손님 정예에도 카드를 띄움, feat/boss-intro).
+const GUEST := &"stage_guest"
 
 
 static func data(sp: EnemySpawner) -> StageGuestData:
@@ -58,12 +60,14 @@ static func tick(sp: EnemySpawner) -> void:
 	for r: StageGuestRow in rolled(sp):
 		if r.slot != StageGuestRow.Slot.ELITE or done.has(r) or sp.waves.index + 1 < r.wave:
 			continue
-		done.append(r)
-		sp.set_meta(SPAWNED, done)
 		var at := sp.near_point(sp.target.global_position, sp.waves.data.spawn_min, sp.waves.data.spawn_max)
 		var d := sp.data_scaler.call(r.enemy) as EnemyData if sp.data_scaler.is_valid() else r.enemy
-		var e := sp.spawn_at(d, at, Callable(), true)
-		if e and r.intro != "" and Feedback.instance and Feedback.instance.fx:
+		var e := sp.spawn_at(d, at, func(x: Enemy) -> void: x.set_meta(GUEST, true), true)
+		if e == null:  # 살아 있는 수 상한 등으로 못 냄: 다음 틀에 다시 (독립 검토)
+			continue
+		done.append(r)
+		sp.set_meta(SPAWNED, done)
+		if r.intro != "" and Feedback.instance and Feedback.instance.fx:
 			Feedback.instance.fx.add_label(at + Vector2(0, -e.body_radius * e.size_mult * 2.4), r.intro, Ink.INK)
 
 
