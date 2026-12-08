@@ -13,7 +13,10 @@ func test_two_bosses_wear_an_ink_shadow_without_haze() -> void:
 		var m := _material(id)
 		assert_float(float(m.get_shader_parameter("ink_outline_px"))).override_failure_message(id).is_equal(7.0)
 		assert_float(float(m.get_shader_parameter("halo_alpha"))).override_failure_message(id).is_equal(0.0)
-		assert_float(float(m.get_shader_parameter("body_sat"))).override_failure_message(id).is_equal(1.0)
+		# 몸 채도는 데이터 값 그대로 (사용자 12-08 색감: 1.0 → 올림), 허옇게 빠지지 않게 1 아래로는 안 감
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_float(float(m.get_shader_parameter("body_sat"))).override_failure_message(id).is_equal_approx(d.sat_override, 0.001)
+		assert_float(d.sat_override).override_failure_message(id).is_greater_equal(1.0)
 
 
 func test_other_enemies_keep_the_defaults() -> void:
