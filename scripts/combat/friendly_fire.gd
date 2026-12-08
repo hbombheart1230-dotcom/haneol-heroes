@@ -6,6 +6,7 @@ extends RefCounted
 
 ## 시뮬·시험 기록: 이 판에 편을 맞힌 수.
 static var hits: int = 0
+const ROLL := &"ff_roll"
 static var _frame: float = -1.0
 static var _list: Array = []
 
@@ -14,9 +15,11 @@ static var _list: Array = []
 static func check(a: EnemyArrow, d: FriendlyFireData = null) -> bool:
 	if d == null:
 		d = FriendlyFireData.get_default()
-	if d.damage_mult <= 0.0 or a.visual_scale < d.min_shot_scale or a.traveled < d.arm_px or not a.is_inside_tree():
+	if d.damage_mult <= 0.0 or a.traveled < d.arm_px or not a.is_inside_tree():
 		return false
 	var shooter := MetaRef.valid(a.shooter) as Enemy
+	if a.visual_scale < d.min_shot_scale and not ordinary_rolls(a, shooter, d):
+		return false
 	var en := touching(a.global_position, a.radius, shooter, d, _enemies(a))
 	if en == null:
 		return false
@@ -25,6 +28,19 @@ static func check(a: EnemyArrow, d: FriendlyFireData = null) -> bool:
 	if d.push > 0.0:
 		en.apply_knockback(a.direction * d.push)
 	return d.stop_on_hit
+
+
+## 문턱 밑 일반 탄이 편을 맞힐 수 있는 탄인가 (탄마다 한 번 굴려 탄에 적어 둔다, ordinary_chance).
+static func ordinary_rolls(a: EnemyArrow, shooter: Enemy, d: FriendlyFireData) -> bool:
+	if d.ordinary_chance <= 0.0:
+		return false
+	if d.ordinary_chance >= 1.0:
+		return true
+	if not a.has_meta(ROLL):
+		var sid: int = shooter._seed_id() if shooter else 0
+		var k := float(posmod(hash([sid, roundi(EnemyAttack.now_sec() * 60.0), roundi(a.traveled)]), 1000)) / 1000.0
+		a.set_meta(ROLL, k < d.ordinary_chance)
+	return bool(a.get_meta(ROLL))
 
 
 ## 점 p(탄 반지름 r)에 닿는 첫 적 (쏜 적·같은 무리·우두머리(설정)·죽은 적·숨은 적 제외). 없으면 null.

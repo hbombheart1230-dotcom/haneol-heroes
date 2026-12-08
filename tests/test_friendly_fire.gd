@@ -92,3 +92,17 @@ func test_ordinary_shots_never_hit_allies() -> void:
 	a.visual_scale = 1.3  # 정예도 아님
 	assert_bool(FriendlyFire.check(a, _data())).is_false()
 	assert_int(mate.health.current).is_equal(999)
+
+
+func test_ordinary_chance_lets_some_small_shots_hit() -> void:
+	var shooter := _enemy(Vector2(-300, 0))
+	_enemy(Vector2(0, 0))
+	var d := _data()
+	d.ordinary_chance = 1.0
+	var a := _arrow(shooter, Vector2(0, 0), 300.0)
+	a.visual_scale = 1.0
+	assert_bool(FriendlyFire.check(a, d)).is_true()
+	d.ordinary_chance = 0.0
+	var b := _arrow(shooter, Vector2(0, 0), 300.0)
+	b.visual_scale = 1.0
+	assert_bool(FriendlyFire.check(b, d)).is_false()

@@ -2,7 +2,8 @@ extends "res://tools/sim/game_autopilot.gd"
 ## 전장 사건 난이도 짝 (전장 사건 12-08: 사건 틀·화약통·적끼리 맞기·한산 포격). 측정 전용, 게임 코드는 그대로.
 ## 같은 씨앗·같은 러너에서 '켬'(데이터 그대로)과 '끔'(전장 사건·화약통을 무대 장치 목록에서 빼고 적끼리 맞기 비율 0)을 차례로 돈다.
 ## 끔은 자원 값을 판 동안만 바꾸고 판이 끝나면 되돌린다 (헤드리스는 스위치가 안 돎, 게임에 새 스위치 없음).
-## HH_FF_SCALES=1.5_1.3 (선택): 켬을 적끼리 맞기 문턱(FriendlyFireData.min_shot_scale)마다 따로 돈다 → 영웅 칸 @on1.5, @on1.3 ….
+## HH_FF_SCALES=1.5_1.3 (선택): 켬을 적끼리 맞기 변형마다 따로 돈다. 값 = 문턱[:arm_px[:ordinary_chance]] (예 1.5:70:0.25)
+##   → 영웅 칸 @on1.5, @on1.5:70:0.25 ….
 ## 나머지 env는 game_autopilot 그대로 (HH_AP_STAGE·HH_AP_SEED_BASE·HH_AP_SEED_N·HH_AP_MISS·HH_AP_PORTRAIT·HH_AP_DIFFICULTY).
 ## 줄 (판마다, 영웅 칸에 @on/@off):
 ##   [vs-game] <전장>/<영웅>@on miss ... (VsTally.line 그대로 → miss50)
@@ -73,28 +74,34 @@ func _restore(st: StageTheme, saved: Array) -> void:
 
 
 func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
-	var base := "%s/%s" % [_stage, hero.get_file().get_basename()]
+	var base_lab := "%s/%s" % [_stage, hero.get_file().get_basename()]
 	print("[vs-game] start stage %s hero %s events on_off seeds %s miss %s difficulty %s" % [_stage, hero.get_file(), str(seeds),
 		str(misses), plan().get("difficulty", "normal")])
-	var scales := []
-	for v in OS.get_environment("HH_FF_SCALES").split("_", false):
-		scales.append(float(v))
 	var ff := FriendlyFireData.get_default()
-	var base_scale := ff.min_shot_scale
-	var variants: Array = [-1.0] if scales.is_empty() else scales  # -1 = 데이터 그대로
-	variants = variants + [-2.0]  # -2 = 끔
+	var base := [ff.min_shot_scale, ff.arm_px, ff.ordinary_chance]
+	var variants: Array = []  # [이름, 문턱, arm, 확률] — 빈 이름 = 데이터 그대로, "off" = 끔
+	for v in OS.get_environment("HH_FF_SCALES").split("_", false):
+		var p := v.split(":")
+		variants.append([v, float(p[0]), float(p[1]) if p.size() > 1 else base[1], float(p[2]) if p.size() > 2 else base[2]])
+	if variants.is_empty():
+		variants.append(["", base[0], base[1], base[2]])
+	variants.append(["off", base[0], base[1], base[2]])
 	for m in misses:
 		for s in seeds:
-			for vs in variants:
-				var on: bool = vs > -2.0
+			for vs: Array in variants:
+				var on: bool = vs[0] != "off"
 				var saved := [] if on else _turn_off(st)
-				ff.min_shot_scale = float(vs) if vs >= 0.0 else base_scale
-				var tag := ("on" if vs < 0.0 else "on%s" % str(vs)) if on else "off"
-				var lab := "%s@%s" % [base, tag]
+				ff.min_shot_scale = vs[1]
+				ff.arm_px = vs[2]
+				ff.ordinary_chance = vs[3]
+				var tag := ("on" + str(vs[0])) if on else "off"
+				var lab := "%s@%s" % [base_lab, tag]
 				_ev = {}
 				FriendlyFire.hits = 0
 				var r: Dictionary = await _one(st, hero, int(s), float(m))
-				ff.min_shot_scale = base_scale
+				ff.min_shot_scale = base[0]
+				ff.arm_px = base[1]
+				ff.ordinary_chance = base[2]
 				if not on:
 					_restore(st, saved)
 				for n in _live:
