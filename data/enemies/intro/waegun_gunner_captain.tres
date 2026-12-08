@@ -1,8 +1,10 @@
 [gd_resource type="Resource" script_class="BossIntroData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+[ext_resource type="Texture2D" path="res://assets/ui/boss_intro/waegun_gunner_captain.png" id="2_art"]
 
 [resource]
 script = ExtResource("1_intro")
+art = ExtResource("2_art")
 title = "불 뿜는 총잡이"
 line = "북이 울리면 물러설 자는 없다."

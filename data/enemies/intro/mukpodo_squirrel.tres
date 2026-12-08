@@ -1,8 +1,10 @@
 [gd_resource type="Resource" script_class="BossIntroData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+[ext_resource type="Texture2D" path="res://assets/ui/boss_intro/mukpodo_squirrel.png" id="2_art"]
 
 [resource]
 script = ExtResource("1_intro")
+art = ExtResource("2_art")
 title = "포도 넝쿨의 도둑"
 line = "먹 포도알은 한 알도 못 내준다!"
