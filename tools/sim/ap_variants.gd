@@ -40,11 +40,18 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		g.closed_mult = float(p[2]) / 100.0
 		print("[vs-variant] ns %s" % v)
 		return
-	assert(v in ALL or v.begins_with("rk_"), "모르는 변형 " + v)
+	assert(v in ALL or v.begins_with("rk_") or v.begins_with("gm_"), "모르는 변형 " + v)
 	if v == "boss_prev":  # 중복 돌진 짝 (12-08): 우두머리를 빼기 전 자료(큰 박자 가지 4bc200b6)로
 		_keep(st, "boss")
 		st.boss = load("res://tools/sim/probe_data/%s_prev.tres" % st.boss.id)
 		print("[vs-variant] ns boss_prev")
+		return
+	if v.begins_with("gm_"):  # 우두머리별 무력화 게이지 크기 (12-08): gm_<배율 ×100>
+		var feel_g: BossFeelData = st.boss.boss_feel if st.boss else null
+		if feel_g:
+			_keep(feel_g, "break_gauge_mult")
+			feel_g.break_gauge_mult = float(v.split("_")[1]) / 100.0
+		print("[vs-variant] ns %s" % v)
 		return
 	if v.begins_with("rk_"):  # 레이드 손잡이 (12-08): rk_<카운터 깎기 %>_<기술 배율 ×10>_<다시 차기 ‰/초>_<무력화 피해 %>_<무력화 뒤 잠금 초>[_<피해 몫 %>]
 		var q := v.split("_")
