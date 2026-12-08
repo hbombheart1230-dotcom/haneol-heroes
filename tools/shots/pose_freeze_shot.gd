@@ -27,6 +27,8 @@ func _run() -> void:
 			c.queue_free()
 	var player := main.get_node("Player") as Player
 	player.grant_invulnerability(99999.0)
+	player.set_physics_process(false)  # 영웅이 세워 둔 적을 치지 않게
+	player.set_process(false)
 	var d := load("res://data/enemies/%s.tres" % a[2]) as EnemyData
 	var picks: PackedStringArray = a[3].split("+")
 	for i in picks.size():
@@ -35,7 +37,7 @@ func _run() -> void:
 		var frame := int(p[1]) if p.size() > 1 else 0
 		var col := i % 2
 		var row := i / 2
-		var e := spawner.spawn_at(d, player.global_position + Vector2(-150 + col * 300, -260 + row * 260))
+		var e := spawner.spawn_at(d, player.global_position + Vector2(-170 + col * 340, -330 + row * 380))
 		if e == null:
 			continue
 		e.set_physics_process(false)
@@ -55,7 +57,8 @@ func _run() -> void:
 		lb.add_theme_constant_override("outline_size", 6)
 		lb.position = Vector2(-60, 24)
 		e.add_child(lb)
-	for i in 30:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 5000:  # 전장 이름·물결 띠가 걷힐 때까지
 		await process_frame
 	await RenderingServer.frame_post_draw
 	print("POSES %s %s draws %d" % [a[0], a[2], int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
