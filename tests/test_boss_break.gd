@@ -73,6 +73,11 @@ func test_break_opens_window_then_cc_works_then_regen() -> void:
 	assert_int(int(b.get_meta(BossBreak.COUNT, 0))).is_equal(1)
 	b.slow(0.5, 2.0)  # 무력화 동안은 그대로 먹는다
 	assert_float(b.speed_scale()).is_less(1.0)
+	var cap := BossBreak.DATA.break_time + BossBreak.DATA.cc_tail + 0.01
+	b.stun(20.0)  # 긴 묶임은 무력화 끝 + cc_tail까지만
+	assert_float(b._stun_left).is_less_equal(cap)
+	b.slow(0.5, 20.0)
+	assert_float(b._slow_left).is_less_equal(cap)
 	b.set_meta(BossBreak.UNTIL, EnemyAttack.now_sec() - 0.1)  # 끝남
 	BossBreak.tick(b, 0.016)
 	assert_bool(BossBreak.broken(b)).is_false()

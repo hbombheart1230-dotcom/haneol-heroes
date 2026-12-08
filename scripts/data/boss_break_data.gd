@@ -18,6 +18,8 @@ extends Resource
 @export var regen_delay: float = 2.0
 ## 무력화가 끝난 뒤 이만큼(초)은 게이지가 깎이지 않는다 (연달아 무력화 막기, 메인 12-08 '보스는 세게').
 @export var lock_after: float = 0.0
+## 무력화 동안 걸린 기절·느려짐은 무력화가 끝난 뒤 이만큼(초)까지만 남는다 (묶음 영웅이 무력화 창에 긴 묶임을 걸어 우두머리가 오래 못 치는 것 막기, 구루시마 세종 16초). 0보다 작으면 끔.
+@export var cc_tail: float = 0.5
 
 @export_group("깎는 몫 (게이지 크기 비율)")
 ## 기절·붙잡기 1초당.
