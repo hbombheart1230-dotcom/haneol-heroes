@@ -439,6 +439,7 @@ stun_scale = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("Gu_sweep"), SubResource("Gu_chop"), SubResource("Gu_arrow_single"), SubResource("Gu_shove"), SubResource("Gu_ride1")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
+sat_override = 1.5
 boss_hp_by_hero = {
 "gwanggaeto": 0.9,
 "sejong": 1.52,
@@ -454,7 +455,7 @@ launch_scale = 0.4
 rim_color = Color(0.12, 0.07, 0.04, 0.9)
 rim_width = 5.0
 body_lift = 0.0
-body_contrast = 1.2
+body_contrast = 1.35
 army_tint = Color(1, 1, 1, 1)
 tint_mix = 0.0
 ghost_color = Color(0.85, 0.7, 0.45, 0.5)
