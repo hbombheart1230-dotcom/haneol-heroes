@@ -8,9 +8,9 @@
 
 [resource]
 script = ExtResource("1_look")
-streak_tex = ExtResource("2_streak")
-streak_w = 26.0
-streaks_per_cut = 3
+streak_tex = ExtResource("3_crescent")
+streak_w = 34.0
+streaks_per_cut = 2
 streak_len_k = Vector2(0.7, 1.1)
 streak_time = 0.22
 streak_reveal = 0.04

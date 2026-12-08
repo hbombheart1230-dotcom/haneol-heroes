@@ -5,8 +5,8 @@
 
 [resource]
 resource_name = "해일 부서짐 (HaeilCut 끝, 칼바람 마지막 칼)"
-gold_ring = false
 script = ExtResource("1_vfx")
+gold_ring = false
 count = 10
 speed = Vector2(220, 560)
 damping = 5.0
