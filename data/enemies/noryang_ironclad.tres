@@ -34,6 +34,10 @@ script = ExtResource("beh_script")
 zone_stomp = SubResource("Stomp")
 zone_stomp_after = 0.3
 zone_stomp_gap = 4.0
+front_guard_deg = 140.0
+front_guard_mult = 0.3
+guard_opens_on_attack = true
+turn_rate_deg = 70.0
 
 [sub_resource type="Resource" id="El_charge_follow"]
 script = ExtResource("2_attack")

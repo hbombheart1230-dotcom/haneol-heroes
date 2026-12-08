@@ -95,6 +95,20 @@ bypass_cap = true
 follow_up = SubResource("El_charge_follow")
 follow_gap = 0.35
 
+[sub_resource type="Resource" id="El_iai"]
+script = ExtResource("2_attack")
+kind = 6
+anim = &"attack"
+trigger_range = 420.0
+windup = 1.1
+length = 460.0
+width = 36.0
+damage = 20
+cooldown = 3.5
+recovery = 1.4
+bypass_cap = true
+draw_name = "발도 일섬"
+
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")
 hp_frac = 0.7
@@ -105,7 +119,7 @@ seal_label = ""
 [sub_resource type="Resource" id="Phase_rage"]
 script = ExtResource("4_phase")
 hp_frac = 0.4
-patterns = Array[ExtResource("2_attack")]([SubResource("El_cone_combo"), SubResource("El_slam"), SubResource("El_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_cone_combo"), SubResource("El_slam"), SubResource("El_charge"), SubResource("El_iai")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 0.8
 seal_label = "베어라!"
@@ -151,7 +165,7 @@ contact_damage = 0
 reach_px = 20.0
 body_radius = 38.0
 color = Color(0.45, 0.28, 0.6, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("El_slam"), SubResource("El_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_slam"), SubResource("El_charge"), SubResource("El_iai")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_summon"), SubResource("Phase_rage")])
 boss_feel = SubResource("Mid_feel")
 behaviour = SubResource("Beh_att")
