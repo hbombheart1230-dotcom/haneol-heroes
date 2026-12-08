@@ -32,7 +32,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	BossBreak.DATA.enabled = true
+	BossBreak.DATA.set("enabled", true)
 	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
 	GameSettings.save_settings(GameSettings.test_path())  # 시험 설정 파일에도 (main.tscn이 열 때 파일에서 다시 읽는다)
 	GameSettings.want_stage_list = false
@@ -98,7 +98,7 @@ func test_stun_freezes_enemy_and_cancels_windup() -> void:
 
 
 func test_boss_resists_stun() -> void:
-	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
+	BossBreak.DATA.set("enabled", false)  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var b := _enemy_at(Vector2(100, 0), BOSS)
 	b.stun(1.0)
 	assert_float(b._stun_left).is_equal_approx(1.0 * Enemy.ai_data().boss_cc_scale, 0.001)  # 우두머리 기절은 boss_cc_scale (업계 기준 2026-12-01)

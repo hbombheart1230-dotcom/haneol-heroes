@@ -16,7 +16,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	BossBreak.DATA.enabled = true
+	BossBreak.DATA.set("enabled", true)
 	EnemyAttack.clock = Callable()
 	Feedback.instance = null
 
@@ -47,7 +47,7 @@ func test_chain_halves_then_resets() -> void:
 
 
 func test_boss_stun_short_then_shorter_and_fills_poise() -> void:
-	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
+	BossBreak.DATA.set("enabled", false)  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var b := _enemy(BOSS)
 	_t[0] = 5.0
 	var g0 := b.poise.gauge
@@ -83,14 +83,14 @@ func test_mid_and_elite_stun_shrinks_soldier_unchanged() -> void:
 
 
 func test_slow_unchanged_for_boss() -> void:
-	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
+	BossBreak.DATA.set("enabled", false)  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var b := _enemy(BOSS)
 	b.slow(0.5, 2.0)
 	assert_float(b._slow_left).is_equal_approx(2.0 * BOSS.stun_scale, 0.0001)
 
 
 func test_hold_freezes_trash_and_stuns_boss_tier() -> void:
-	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
+	BossBreak.DATA.set("enabled", false)  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var s := _enemy(SOLDIER)
 	s.hold(0.4)
 	assert_bool(s.is_frozen()).is_true()
@@ -110,7 +110,7 @@ func test_boss_hit_freeze_is_zero_but_shakes() -> void:
 
 ## 예고 중 버린 기절은 거듭 셈에 안 들어간다: 예고 뒤 4초 안 기절도 처음 배수.
 func test_dropped_windup_stun_does_not_advance_chain() -> void:
-	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
+	BossBreak.DATA.set("enabled", false)  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var b := _enemy(BOSS)
 	b.attack.state = EnemyAttack.State.WINDUP
 	_t[0] = 40.0
@@ -124,7 +124,7 @@ func test_dropped_windup_stun_does_not_advance_chain() -> void:
 
 ## 줄어든 기절 몫이 게이지를 채워 차면 휘청 (공격 취소), 게이지 증가는 거듭 줄어도 기본 몫만큼.
 func test_lost_stun_fills_gauge_by_base_share_and_can_stagger() -> void:
-	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
+	BossBreak.DATA.set("enabled", false)  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var ai := Enemy.ai_data()
 	var b := _enemy(BOSS)
 	_t[0] = 50.0
