@@ -49,7 +49,7 @@ func test_directional_skills_have_aim_assist() -> void:
 		if k is ConstellationSkill:
 			assert_float(k.aim_assist_deg).is_greater(0.0)
 			found += 1
-		elif k is HaeilSkill:  # 사용자 (b416fc1 폰 의견): 모으는 동안 잡은 방향으로 곧게, 보정 없음 (test_charge_aim)
+		elif k is HaeilSkill or k is BladeStormSkill:  # 사용자 (b416fc1 폰 의견): 모으는 동안 잡은 방향 그대로, 보정 없음 (칼바람도 잡은 쪽 부채)
 			assert_bool(k.charge_aim).is_true()
 			assert_float(k.aim_assist_deg).is_equal(0.0)
 			found += 1

@@ -17,7 +17,7 @@ extends SkillDef
 ## 마지막 큰 칼 몫 (나머지는 잔 칼에 고르게). 이름에 ratio/share가 들어 TapCombo.scaled_def가 키우지 않는다.
 @export var final_share: float = 0.35
 @export var final_knockback: float = 560.0
-@export var final_launch: float = 40.0
+@export var final_launch: float = 0.0  # 0보다 크면 넉백 대신 날리기 px (ComboSteps.push_out은 둘 중 하나)
 ## 잔 칼에 맞은 적을 묶는 시간 = 칼 간격 × 이 값 (Enemy.stun: 우두머리는 무력화 게이지, 정예는 거듭 짧게 — EnemyStatus).
 @export var hold_gaps: float = 2.5
 ## 칼질 동안 무적·제자리 (마지막 칼 뒤 이만큼 더).

@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
+## 예전 해일 물결 (12-08 칼바람 뒤로는 원정 도움 순신만 씀). 물결·조준 길 규칙은 이것으로 잰다.
+const WAVE := preload("res://data/heroes/yi_sun_sin_haeil_wave.tres")
 const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
 const DT := 1.0 / 60.0
 
@@ -33,7 +35,7 @@ func _ctx() -> SkillContext:
 	var ctx := SkillContext.new()
 	ctx.player = p
 	ctx.world = self
-	ctx.skill = YI.kit.charge
+	ctx.skill = WAVE
 	ctx.projectile_scene = PROJECTILE_SCENE
 	ctx.hit_stop_enabled = false
 	ctx.enemy_source = func() -> Array: return enemies
@@ -71,7 +73,7 @@ func test_plan_keeps_totals_and_last_is_biggest() -> void:
 
 
 func test_hit_count_grows_with_charge() -> void:
-	var s := YI.kit.charge as HaeilSkill
+	var s := WAVE as HaeilSkill
 	assert_int(s.rake_count(0.0)).is_equal(s.rake_hits.x)
 	assert_int(s.rake_count(1.0)).is_equal(s.rake_hits.y)
 	assert_int(s.rake_count(0.6)).is_between(s.rake_hits.x, s.rake_hits.y)
@@ -80,7 +82,7 @@ func test_hit_count_grows_with_charge() -> void:
 ## 물결이 닿은 적마다 계획한 타수만큼, 합이 총 피해와 같게 들어간다 (물결이 지나간 뒤에도 남은 타는 이어진다).
 func test_each_caught_enemy_gets_every_hit() -> void:
 	var ctx := _ctx()
-	var s := YI.kit.charge as HaeilSkill
+	var s := WAVE as HaeilSkill
 	var foes := [_enemy(Vector2(0, -100)), _enemy(Vector2(0, -160)), _enemy(Vector2(0, -220))]
 	var p := s._wave(ctx, Vector2.UP, 1.0)
 	var total := s.charge_scaling.damage_at(s.min_damage, s.max_damage, 1.0)

@@ -57,7 +57,8 @@ func test_tags() -> void:
 	assert_bool("attach" in (load("res://data/heroes/sejong.tres") as HeroData).kit.tap.counter_tags).is_true()
 	var sa := (load("res://data/heroes/shin_saimdang.tres") as HeroData).kit.tap
 	assert_bool("attach" in sa.counter_tags and "summon" in sa.counter_tags).is_true()
-	assert_bool("shot" in (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge.counter_tags).is_true()
+	assert_bool("big" in (load("res://data/heroes/yi_sun_sin.tres") as HeroData).kit.charge.counter_tags).is_true()  # 칼바람 (제자리, 탄 아님)
+	assert_bool("shot" in (load("res://data/heroes/yi_sun_sin_haeil_wave.tres") as SkillDef).counter_tags).is_true()  # 원정 도움 물결
 
 
 ## 대마도 녹슨 낭인: 붙는 기술이 0.5초 넘게 붙어 있으면 돌진.

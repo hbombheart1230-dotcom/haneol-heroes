@@ -2,18 +2,14 @@ extends GdUnitTestSuite
 ## 순신 4번 해일검기: 커진 만큼 빨리 지나간다 (사용자 2026-11-27 "커진 만큼 빨리 지나가게" → 정정 "패를 먹어서 커졌을 때").
 ## 많이 모을수록, 그리고 큰 해일 패·모습 단계로 커질수록 빠르다. 가는 거리(조준 길)·판정 폭·피해는 그대로, 지나가는 시간만 짧아진다.
 
-const YI := preload("res://data/heroes/yi_sun_sin.tres")
+const WAVE := preload("res://data/heroes/yi_sun_sin_haeil_wave.tres")
 
 
-## 패 big장(큰 해일) + 모습 단계 vfx_level lv인 판의 해일검기 (발동 때와 같은 사본).
+## 예전 물결 (12-08 칼바람 뒤로는 원정 도움 순신만 씀, data/heroes/yi_sun_sin_haeil_wave.tres): 크기 ×1.3^big장
+## (예전 큰 해일 패와 같은 셈) + 모습 단계 vfx_level lv인 사본 (발동 때와 같은 사본).
 func _haeil(big: int = 0, lv: int = 0) -> HaeilSkill:
-	var b := RunBuild.new()
-	b.hero = YI.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL)
-	for u in b.hero.upgrade_pool.upgrades:
-		if u.id == &"haeil_big":
-			for i in big:
-				b.apply(u)
-	var d := b.hero.kit.charge as HaeilSkill
+	var d := (WAVE as HaeilSkill).duplicate() as HaeilSkill
+	d.max_scale *= pow(1.3, big)
 	d.vfx_level = lv
 	return SkillGrowthData.get_default().scaled_def(d) as HaeilSkill
 

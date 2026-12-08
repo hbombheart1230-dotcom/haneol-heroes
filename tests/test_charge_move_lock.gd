@@ -118,7 +118,7 @@ func test_walk_comes_back_after_charge() -> void:
 	var t := _charge(Vector2(400, 900))
 	_touch(0, Vector2(400, 900), t + DT, false)
 	t += DT
-	for i in 10:
+	for i in 90:  # 순신 칼바람: 칼질 동안 제자리 (Player.stand_left), 그 뒤 걷기
 		t += DT
 		caster.tick(DT, t)
 		player.set_move_input(Vector2.LEFT)

@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 ## 칼 = 4타 마무리(해룡참) 뒤 반격의 순간이동 벰.
 
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
+## 예전 해일 물결 (12-08 칼바람 뒤로는 원정 도움 순신만 씀). 물결·조준 길 규칙은 이것으로 잰다.
+const WAVE := preload("res://data/heroes/yi_sun_sin_haeil_wave.tres")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 
@@ -61,11 +63,11 @@ func test_both_branches_have_their_reward_card() -> void:
 	# 바꾸는 속성이 기술에 있고 기본은 꺼짐
 	assert_float(HERO.kit.charge.get(&"path_time")).is_equal(0.0)
 	assert_float(HERO.kit.tap.get(&"counter_follow_ratio")).is_equal(0.0)
-	assert_object((HERO.kit.charge as HaeilSkill).path_tex).is_not_null()
+	assert_object((HERO.kit.charge as BladeStormSkill).path_tex).is_not_null()  # 칼바람 물길은 test_blade_storm
 
 
 func test_haeil_leaves_a_path_only_with_the_card() -> void:
-	var s: HaeilSkill = HERO.kit.charge.duplicate()
+	var s: HaeilSkill = WAVE.duplicate()  # 예전 물결의 물길 규칙
 	s.cut = null
 	s.full_back = 0
 	s.cast(ctx, 1.0)
