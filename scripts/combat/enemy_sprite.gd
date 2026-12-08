@@ -111,8 +111,9 @@ static func update(e: Enemy, busy: bool) -> void:
 		e.sprite.frame = mini(int(e.reaction.down_progress() * n), n - 1) if anim == "down" else n - 1
 	elif busy and a and anim != "hit" and not sheet.is_loop(anim):  # 무기와 피해 시점 맞추기 (W2): 예고·회복에 맞춰 칸을 직접 고른다 (돌진처럼 되풀이 동작은 그냥 돈다)
 		e.sprite.speed_scale = 0.0
-		e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, a.windup_ratio(),
-			a.recover_ratio(), sheet.strike_frame(anim), sheet.frame_count(anim))
+		var wr := BossMotion.ratios(e)  # 우두머리급: 빨리 치켜들고 버팀, 친 자세 버팀 (BossMotion, 그림만)
+		e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, wr.x,
+			wr.y, sheet.strike_frame(anim), sheet.frame_count(anim))
 	EnemySprite3D.sync(e, anim, face, busy and a != null and anim != "hit" and not sheet.is_loop(anim) and not down)
 	pose(e, EnemyHalt.shake_px(e))  # 우두머리 예고 중 맞음: 멈춤 없이 떨림만
 
@@ -177,9 +178,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	if e.launch and e.is_stunned():
 		e.launch.drop_lift()  # 끌려 뜬 채 기절하지 않게 (Codex b61bcce3)
 	var r := e.reaction
-	var sq := r.squash_mult() if r else Vector2.ONE
+	var bm := BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
+	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2)
 	var size := Vector2.ONE * base_scale(e) * sq
-	var turn := r.tilt() if r else 0.0
+	var turn: float = (r.tilt() if r else 0.0) + float(bm[2])
 	if r and e.launch and e.launch.active() and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(e.launch.progress(), e.launch.dir().x)
 	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
@@ -190,7 +192,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var off := e.data.sprite_offset * e.size_mult
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
 	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0)
-	var at := off + (r.lean_offset() if r else Vector2.ZERO) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
+	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0])) - off  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
 	# 같은 값은 다시 쓰지 않는다 (쓸 때마다 변환·그리기 알림)
