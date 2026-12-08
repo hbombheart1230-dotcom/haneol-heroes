@@ -115,6 +115,32 @@ func test_release_within_link_after_mid_drag_flick_fires_dash_skill() -> void:
 	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_false()
 
 
+
+## 검토 12-08: 모으기 시작(0.35)이 연계(0.45)보다 짧아져, 연계 안에 다시 눌러 0.4초 누르면 모으기 첫 마디 전이라 아무것도 안 나갔다
+## → 첫 마디 전에 떼면 예전처럼 연계 기술 (모으기는 안 나가고 모으기 대기도 그대로).
+func test_rehold_within_link_before_first_mark_fires_dash_skill() -> void:
+	_down(0, Vector2(300, 900), 0.0)
+	var t := 0.0
+	var x := 300.0
+	for i in 5:  # 드래그 도중 플릭 (손은 댄 채)
+		t += DT
+		x += 30.0
+		_drag(0, Vector2(x, 900), t)
+	assert_bool(player.is_dashing()).is_true()
+	t += DT
+	_up(0, Vector2(x, 900), t)
+	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_true()
+	t += DT
+	_down(0, Vector2(x, 900), t)
+	var t0 := t
+	while t - t0 < 0.38:  # 모으기 시작(0.35)은 넘고 첫 마디 전, 연계 0.45 안
+		t += DT
+		_step(t)
+	assert_bool(caster.is_gesture_charging()).is_true()
+	_up(0, Vector2(x, 900), t)
+	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_false()
+	assert_bool(caster.is_ready(SkillCaster.Slot.CHARGE)).is_true()
+
 func test_release_after_link_window_no_dash_skill() -> void:
 	_down(0, Vector2(300, 900), 0.0)
 	var t := 0.0
