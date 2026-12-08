@@ -5,6 +5,9 @@ extends Resource
 @export var hero_id: StringName = &""
 ## 주인 영웅 기술 묶음(SkillKit)의 어느 칸 (SkillCaster.Slot: 1 탭, 2 내닫기, 3 모으기, 4 반격). 기본 = 모으기 기술.
 @export var slot: int = 3
+## 주인 영웅 칸 기술 대신 부를 때 쓸 기술 (비면 그 칸 그대로). 순신: 해일검기가 제자리 칼바람(12-08)이 된 뒤에도
+## 멀리 있는 우두머리를 치는 예전 물결 (data/heroes/yi_sun_sin_haeil_wave.tres, damage_scale이 이 물결에 맞춰져 있다).
+@export var skill_override: SkillDef
 ## 이 기술의 피해 배율 (기본 영웅 배율 1인 우두머리 기준). 우두머리 체력이 영웅·난이도로 늘면 같은 비율로 곱한다
 ## (HomeSummonRules.boss_factor). 한 번에 우두머리 체력의 boss_share 근처가 되게 맞춘다 (tests/test_home_summon_sim.gd).
 @export var damage_scale: float = 1.0

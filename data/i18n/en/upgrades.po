@@ -453,8 +453,8 @@ msgid "해일검기 · 큰 해일"
 msgstr "Tsunami Edge · Great Tsunami"
 
 #: data/upgrades/yi_sun_sin.tres:description
-msgid "물결 크기 +30%"
-msgstr "Wave size +30%"
+msgid "칼바람 범위 +15%"
+msgstr "Blade storm reach +15%"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "해일검기 · 빠른 충전"

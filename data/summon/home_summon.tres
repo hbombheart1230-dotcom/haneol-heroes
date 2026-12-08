@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="HomeSummonData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="HomeSummonData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/home_summon_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://scripts/data/home_summon_entry.gd" id="2_entry"]
+[ext_resource type="Resource" path="res://data/heroes/yi_sun_sin_haeil_wave.tres" id="3_yi_wave"]
 
 [sub_resource type="Resource" id="e_yi"]
 script = ExtResource("2_entry")
 hero_id = &"yi_sun_sin"
+skill_override = ExtResource("3_yi_wave")
 major_property = &"extra_waves"
 major_value = 2.0
 damage_scale = 0.93
