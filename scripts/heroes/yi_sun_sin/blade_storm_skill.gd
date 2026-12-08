@@ -9,7 +9,7 @@ extends SkillDef
 @export var min_damage: int = 14
 @export var max_damage: int = 66
 ## 칼끝 반경 (성장 배율 hit_props "radius"로 커짐)과 부채 각.
-@export var radius: float = 250.0
+@export var radius: float = 300.0
 @export var cone_deg: float = 220.0
 ## 모은 만큼 (charge_scaling 곡선 k): 칼 수 x~y, 걸리는 시간 x~y초 (첫 칼 ~ 마지막 큰 칼).
 @export var cuts: Vector2i = Vector2i(8, 18)
