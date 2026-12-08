@@ -20,7 +20,7 @@ const DATA_META := &"clone_decoy_data"
 static func setup(e: Enemy) -> void:
 	if e.has_meta(DECOY):
 		e.health.killable = false
-		var real := MetaRef.valid(e.get_meta(DECOY)) as Enemy
+		var real := MetaRef.live(e, DECOY) as Enemy
 		if real and real.data and real.data.clones:
 			e.modulate.a = real.data.clones.decoy_alpha  # 가짜는 살짝 비침 (몸 노드 — 그림 노드 색은 맞음 번쩍임이 프레임마다 씀)
 		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _f: float, _g: int) -> void: vanish(e), CONNECT_ONE_SHOT)
@@ -43,7 +43,7 @@ static func is_decoy(e: Node) -> bool:
 static func vanish(e: Enemy) -> void:
 	if not is_instance_valid(e) or e.is_queued_for_deletion():
 		return
-	var real := MetaRef.valid(e.get_meta(DECOY)) as Enemy
+	var real := MetaRef.live(e, DECOY) as Enemy
 	var d := real.data.clones if real and real.data else null
 	if d and d.puff:
 		Feedback.vfx_burst(d.puff, e.global_position, Vector2.UP)

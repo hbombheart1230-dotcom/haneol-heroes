@@ -57,6 +57,10 @@ func test_plain_thrust_group_jump() -> void:
 func test_one_beat_per_field_and_ring_landing() -> void:
 	player.global_position = Vector2.ZERO
 	var ws := _wakos(4)
+	for i in ws.size():  # 졸병마다 씨앗이 달라도 고리 칸은 겹치지 않는다 (통합 18.8 전체 실행에서 인스턴스 id로 겹쳤음)
+		ws[i].ai_seed = 1000 + 157 * i
+	ws[0].ai_seed = 314  # 졸병마다 돌리던 옛 셈이면 둘째(224)가 첫째 칸(3.14 rad)에 그대로 겹치는 씨앗 짝
+	ws[1].ai_seed = 224
 	for e in ws:
 		_gc(e)._wait = 0.0
 	_run(_gc(ws[0]), 0.05)
