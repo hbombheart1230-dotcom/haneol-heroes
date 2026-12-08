@@ -3,7 +3,8 @@ extends Node2D
 ## 앞 가림 층 (PropOccluderData): 영웅이 큰 소품 밑동보다 위(뒤)에 서면 그 소품을 영웅 위에 반투명으로 다시 그린다.
 ## 지도에 그려진 소품은 지도 그림을 가림 틀로 오려(floor_grade 셰이더 use_cut, 지도와 같은 색 보정),
 ## 흩뿌린 그림 소품은 그 그림 그대로. 바뀔 때(켜짐·꺼짐·흐려지는 중)만 다시 그린다.
-## 영웅 하나만 본다 (적은 지금처럼 늘 소품 위).
+## 영웅 하나만 본다 (적은 지금처럼 늘 소품 위). 다시 그리는 곳은 소품 칸과 영웅 둘레 칸(hero_rect)이 겹치는 곳만 —
+## 같은 화소라 영웅 밖은 그대로이고, 그 자리에 선 적·우두머리는 덮이지 않는다 (12-08 메인: 와키자카 다리가 물결처럼 흐려짐).
 
 var data: PropOccluderData
 var player: Node2D
@@ -12,6 +13,8 @@ var _boxes: Array[Rect2] = []
 var _bases: PackedFloat32Array = PackedFloat32Array()
 var _texs: Array[Texture2D] = []
 var _alpha: PackedFloat32Array = PackedFloat32Array()
+## 영웅 둘레 칸 (가림을 이 안만 다시 그림).
+var _hero_rect := Rect2()
 var _map: Node2D
 var _map_tex: Texture2D
 var _map_rect: Rect2
@@ -80,6 +83,20 @@ static func behind(foot: Vector2, box: Rect2, base: float, d: PropOccluderData) 
 		and foot.x > box.position.x - d.side_pad and foot.x < box.end.x + d.side_pad
 
 
+## 순수 계산 (시험용): 발 위치 foot인 영웅 그림을 덮는 칸. 가림은 소품 칸과 이 칸이 겹치는 곳만 다시 그린다.
+static func hero_rect(foot: Vector2, d: PropOccluderData) -> Rect2:
+	var top := foot.y - d.hero_height - d.head_pad
+	return Rect2(foot.x - d.hero_half_width, top, d.hero_half_width * 2.0, foot.y + d.foot_pad - top)
+
+
+## 순수 계산 (시험용): 그림 칸 box를 영웅 칸 hero만큼 잘랐을 때 그릴 곳과 그림 tex_size 안의 원본 칸. 안 겹치면 크기 0.
+static func cut(box: Rect2, hero: Rect2, tex_size: Vector2) -> Array[Rect2]:
+	var at := box.intersection(hero)
+	if not at.has_area() or not box.has_area():
+		return [Rect2(), Rect2()]
+	return [at, Rect2((at.position - box.position) / box.size * tex_size, at.size / box.size * tex_size)]
+
+
 func _physics_process(delta: float) -> void:
 	if player == null or not is_instance_valid(player):
 		var main := get_parent().get_parent() if get_parent() else null
@@ -91,6 +108,15 @@ func _physics_process(delta: float) -> void:
 	var step := delta / maxf(data.fade_time, 0.001)
 	var map_dirty := false
 	var prop_dirty := false
+	var hr := hero_rect(foot, data)
+	if hr != _hero_rect:  # 영웅이 움직이면 켜진 칸은 다시 그린다 (잘라 그리는 곳이 따라감)
+		_hero_rect = hr
+		for i in _boxes.size():
+			if _alpha[i] > 0.0:
+				if _texs[i] == null:
+					map_dirty = true
+				else:
+					prop_dirty = true
 	for i in _boxes.size():
 		var want := data.alpha if behind(foot, _boxes[i], _bases[i], data) else 0.0
 		var a := move_toward(_alpha[i], want, step * data.alpha)
@@ -126,8 +152,13 @@ class CutLayer extends Node2D:
 				continue
 			var box: Rect2 = o._boxes[i]
 			if props:
-				draw_texture_rect(o._texs[i], box, false, Color(1, 1, 1, o._alpha[i]))
+				var c := PropOccluders.cut(box, o._hero_rect, o._texs[i].get_size())
+				if c[0].has_area():
+					draw_texture_rect_region(o._texs[i], c[0], c[1], Color(1, 1, 1, o._alpha[i]))
+				continue
+			var at := box.intersection(o._hero_rect)
+			if not at.has_area():
 				continue
 			var tex_size := o._map_tex.get_size()
-			var src := Rect2((box.position - o._map_rect.position) / o._map_rect.size * tex_size, box.size / o._map_rect.size * tex_size)
-			draw_texture_rect_region(o._map_tex, box, src, Color(1, 1, 1, o._alpha[i]))
+			var src := Rect2((at.position - o._map_rect.position) / o._map_rect.size * tex_size, at.size / o._map_rect.size * tex_size)
+			draw_texture_rect_region(o._map_tex, at, src, Color(1, 1, 1, o._alpha[i]))
