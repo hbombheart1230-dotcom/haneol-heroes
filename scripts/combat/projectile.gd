@@ -246,15 +246,17 @@ func _draw() -> void:
 			var f := 1.0 - float(g) / float(ghosts + 1)
 			draw_set_transform(Vector2(-ghost_gap * g, 0.0), 0.0, Vector2(1.0, lerpf(0.6, 1.0, f)))
 			var gc := Color(0.85, flicker, 0.0, lerpf(0.2, 0.75, f) * back) if flicker > 0.0 else Color(0.75, 0.9, 1.0, 0.45 * f * f * back)
-			ArtEmerge.draw(self, tex, rect, gc, ArtEmerge.hidden(rect, -ghost_gap * g, 1.0, line))
+			gc.a *= ArtEmerge.fade(ArtEmerge.hidden(rect, -ghost_gap * g, 1.0, line))
+			draw_texture_rect(tex, rect, false, gc)
 		for b in range(blades, 0, -1):  # 뒤따르는 날: 저마다 다른 박자로 출렁이며 위아래로 엇갈린다
 			var ph := sin(_age * 19.0 + b * 1.9)
 			var bx := -art_size.x * blade_gap * b
 			var bs := blade_len * (1.0 + 0.1 * ph)
 			draw_set_transform(Vector2(bx, art_size.y * 0.14 * (1.0 if b % 2 else -1.0) * ph),
 				0.0, Vector2(bs, lerpf(0.95, 0.7, float(b) / float(blades + 1))))
-			ArtEmerge.draw(self, tex, rect, VfxRamp.pack(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
-				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back), ArtEmerge.hidden(rect, bx, bs, line))
+			var bf := ArtEmerge.fade(ArtEmerge.hidden(rect, bx, bs, line))
+			draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back * bf)
+				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back * bf))
 		var ss := _surge_scale()
 		draw_set_transform(Vector2.ZERO, 0.0, ss)
 		ArtEmerge.draw(self, tex, rect, VfxRamp.pack(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a),
