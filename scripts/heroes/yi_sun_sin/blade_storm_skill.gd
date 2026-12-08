@@ -17,7 +17,7 @@ extends SkillDef
 @export var slash_color: Color = Color(0.85, 0.95, 1.0, 1.0)
 @export var slash_color2: Color = Color(0.35, 0.65, 1.0, 1.0)
 @export var slash_tex: Texture2D
-@export var slash_w: float = 54.0
+@export var slash_w: float = 40.0
 @export var slash_time: float = 0.2
 @export var slash_reveal: float = 0.05
 @export var break_vfx: SkillVfxData
@@ -61,7 +61,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		en.hold(gap * 2.5)
 		if ctx.hit(en, dmg, k == 0):
 			hits += 1
-			SkillMultiHit.tick(ctx, en)
+			if k % 4 == 0:  # 타격 자국은 네 칼에 한 번 (붓 물보라가 쌓여 덮지 않게)
+				SkillMultiHit.tick(ctx, en)
 	if true:
 		var half := deg_to_rad(cone_deg) * 0.5
 		var a := dir.rotated(lerpf(-half, half, fmod(k * 0.618, 1.0)))
