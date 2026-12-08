@@ -1,11 +1,11 @@
 extends SceneTree
 ## 화약통 전후 (사용자 12-08 "깨진 통 같고 물약 단지랑 구분이 안 된다"): 진짜 대마도 판(세종, 왜구 셋) 안에서 물약 단지 옆에 화약통 둘
-## (하나는 붙어서 심지가 타는 중)을 놓고 두 번 찍어 왼쪽(전 = 한산 통·항아리 그림을 잘라 쓴 통)·오른쪽(후)으로 붙인다.
+## (하나는 붙어서 심지가 타는 중)을 놓고 두 번 찍어 왼쪽(전)·오른쪽(후)으로 붙인다. 전 = e8972220 그림 (사용자 12-08 "너무 튀잖아"),
+## 후 = 작게(70%)·쉴 땐 죽은 금빛·작은 불꽃, 붙으면 밝게.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/keg_compare_shot.gd -- <출력 폴더>
 
 const STAGE := preload("res://data/stages/tsushima_1419.tres")
 const WAKO := preload("res://data/enemies/tsushima_wako_a.tres")
-const OLD_TEX := preload("res://assets/props/hansan/barrels_jars.png")
 
 
 func _initialize() -> void:
@@ -47,24 +47,28 @@ func _run() -> void:
 		var e := sp.spawn_at(WAKO, at + q)
 		if e:
 			e.set_physics_process(false)
-	var old := Node2D.new()  # 전: 화약통 자리에 예전 그림
+	# 전 = 바로 앞 그림 (e8972220: 88px·밝은 금빛 띠·큰 불꽃) — 같은 자리에 같은 판으로 겹쳐 두고 번갈아 보인다
+	var od := kegs.data.duplicate() as PowderKegData
+	od.display_height = 88.0
+	od.ring_gold = Color(0.95, 0.74, 0.28, 0.9)
+	od.spark_idle = 1.0
+	od.spark_idle_alpha = 1.0
+	od.smoke_color = Color(0.35, 0.33, 0.31, 0.45)
+	var old := PowderKegs.new(od)
 	old.z_index = kegs.z_index
 	kegs.get_parent().add_child(old)
-	old.draw.connect(func() -> void:
-		var atlas := AtlasTexture.new()
-		atlas.atlas = OLD_TEX
-		atlas.region = Rect2(0, 0, 166, 177)
-		var h := 84.0
-		var w := h * 166.0 / 177.0
-		for k in kegs.plan.at:
-			old.draw_texture_rect(atlas, Rect2(k - Vector2(w * 0.5, h * 0.8), Vector2(w, h)), false))
+	old._placed = true
+	old.plan = kegs.plan
+	old.set_physics_process(false)
 	var shots := {}
 	for v in [["before", true], ["after", false]]:
 		old.visible = v[1]
+		old.rim.visible = v[1]
 		kegs.visible = not v[1]
 		kegs.queue_redraw()
 		kegs.rim.queue_redraw()
 		old.queue_redraw()
+		old.rim.queue_redraw()
 		for i in 4:
 			await process_frame
 		await RenderingServer.frame_post_draw

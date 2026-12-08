@@ -20,25 +20,29 @@ static func draw(c: CanvasItem, d: PowderKegData, plan: KegPlan, t: float) -> vo
 		c.draw_texture_rect(d.texture, Rect2(plan.at[i] - Vector2(w * 0.5, h * 0.85), Vector2(w, h)), false)
 	for i in live:  # 금빛 띠 둘 (통 높이 비율 d.hoops)
 		var lit := plan.lit(i)
-		var a := d.ring_gold.a * ((0.7 + 0.3 * sin(t * 30.0)) if lit else 1.0)
+		var col := Color(d.ring_gold_lit, d.ring_gold_lit.a * (0.7 + 0.3 * sin(t * 30.0))) if lit else d.ring_gold
 		for y in d.hoops:
 			var yy := plan.at[i].y - h * 0.85 + h * y
-			InkPaint.along(c, InkPaint.STROKE, Vector2(plan.at[i].x - w * 0.47, yy), Vector2(plan.at[i].x + w * 0.47, yy), d.hoop_width, Color(d.ring_gold, a))
+			InkPaint.along(c, InkPaint.STROKE, Vector2(plan.at[i].x - w * 0.47, yy), Vector2(plan.at[i].x + w * 0.47, yy), d.hoop_width * h / 88.0, col)
 	for i in live:  # 심지 (붙으면 끝에서부터 타들어 감)
 		var pts := fuse_points(d, plan.at[i], h, burn(d, plan, i))
 		if pts.size() >= 2:
-			InkPaint.path(c, InkPaint.STROKE, pts, d.fuse_width, d.fuse_color)
+			InkPaint.path(c, InkPaint.STROKE, pts, d.fuse_width * h / 88.0, d.fuse_color)
 	for i in live:  # 연기 한 줄 (불꽃에서 위로, 천천히 흔들림)
 		var pts := fuse_points(d, plan.at[i], h, burn(d, plan, i))
 		var sway := Vector2(sin(t * 2.3 + float(i)) * 0.35, -1.0).normalized()
-		InkPaint.tail(c, pts[pts.size() - 1], sway, d.smoke_length * (1.4 if plan.lit(i) else 1.0), d.smoke_width, d.smoke_color)
+		var lit_s := plan.lit(i)
+		InkPaint.tail(c, pts[pts.size() - 1], sway, d.smoke_length * (1.4 if lit_s else 0.8), d.smoke_width,
+			Color(d.smoke_color, d.smoke_color.a * (2.0 if lit_s else 1.0)))
 	for i in live:  # 심지 끝 불꽃
 		var lit := plan.lit(i)
 		var pts := fuse_points(d, plan.at[i], h, burn(d, plan, i))
 		var tip := pts[pts.size() - 1]
 		var flick := 0.5 + 0.5 * sin(t * (40.0 if lit else 11.0) + float(i) * 1.7)
-		var size := (d.spark_size * (1.8 + 0.6 * flick)) if lit else d.spark_size * (0.8 + 0.4 * flick)
+		var size := (d.spark_size * (1.8 + 0.6 * flick)) if lit else d.spark_size * d.spark_idle * (0.8 + 0.4 * flick)
 		var col := d.spark_gold.lerp(d.spark_orange, flick)
+		if not lit:
+			col.a *= d.spark_idle_alpha
 		InkPaint.stamp(c, InkPaint.DOT, tip, 0.0, Vector2(size, size), col)
 		InkPaint.stamp(c, InkPaint.DOT, tip, 0.0, Vector2(size, size) * 0.45, Color(1, 0.97, 0.85, col.a))
 
