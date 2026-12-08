@@ -175,7 +175,7 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 	var y0 := cy + (art_w * 0.75 if full else 0.0)
 	for i in entries.size():
 		var e := entries[i]
-		var px := BossBanner.fit_px(e.display_name, d.group_name_px, cell - 8.0)
+		var px := BossBanner.fit_px(e.display_name, mini(d.group_name_px, feel.group_name_px), cell - feel.group_name_margin)  # 셋이 나란히: 칸마다 여백 (이름이 옆 칸으로 넘치지 않게)
 		var cx := _art_x(vp, i, art_w) + art_w * 0.5 if full else cell * (i + 0.5)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(cx - cell * 0.5, y0), e.display_name, px, gold, cell, shade, 10)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(cx - cell * 0.5, y0 + px * 0.9), title_of(e), feel.small_px, paper, cell, shade, 6)
@@ -185,11 +185,20 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y0 + d.group_name_px * 2.1), line, feel.small_px, paper, vp.x, shade, 6)
 
 
-## 판 시작 예열 글자: 칭호·대사 (부제와 같은 BODY 32·테두리 6). 이름은 BossBanner.warm_texts가 이미 그린다.
-static func warm_texts(bosses: Array[EnemyData]) -> Array:
+## 판 시작 예열 글자: 칭호·대사 (부제와 같은 BODY 32·테두리 6), 무리 카드 이름 (칸 폭에 맞춘 크기 — view_w 0이면 상한 크기).
+## 혼자 나온 이름은 BossBanner.warm_texts가 이미 그린다.
+static func warm_texts(bosses: Array[EnemyData], view_w: float = 0.0) -> Array:
+	var feel := BossIntroFeel.get_default()
 	var parts := PackedStringArray([GUEST_MARK + " · "])
+	var out: Array = []
+	var cell := view_w / 3.0 - feel.group_name_margin
+	var base := mini(WaveBannerData.default().group_name_px, feel.group_name_px)
 	for b in bosses:
 		if b.intro:
 			parts.append(b.intro.title)
 			parts.append(b.intro.line)
-	return [] if parts.is_empty() else [[UiStyle.BODY_FONT, " ".join(parts), BossIntroFeel.get_default().small_px, 6]]
+			if not b.is_boss:
+				out.append([UiStyle.TITLE_FONT, b.display_name, BossBanner.fit_px(b.display_name, base, cell) if view_w > 0.0 else base, 10])
+	if parts.size() > 1:
+		out.append([UiStyle.BODY_FONT, " ".join(parts), feel.small_px, 6])
+	return out

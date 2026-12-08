@@ -21,6 +21,9 @@ static var _cached: BossIntroFeel
 ## 무리(중간 셋) 원화 하나 폭 (화면 폭 비율)과 세로 가운데.
 @export var group_width: float = 0.31
 @export var group_y: float = 0.3
+## 무리 카드 이름 크기 상한과 칸 양옆 여백(px) — 긴 이름 셋이 서로 겹치지 않게.
+@export var group_name_px: int = 44
+@export var group_name_margin: float = 36.0
 ## 칭호·대사 글 크기 (BossBanner 부제와 같은 32: 판 시작 예열이 같은 크기를 그린다).
 @export var small_px: int = 32
 ## 붓 띠 (CombatFeelData.stroke_art) 진하기.

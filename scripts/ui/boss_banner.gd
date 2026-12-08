@@ -221,7 +221,7 @@ static func warm_texts(bosses: Array[EnemyData], view_w: float) -> Array:
 			subs.append(b.boss_feel.intro_subtitle)
 			subs.append(b.boss_feel.finale_subtitle)
 	var out: Array = [[UiStyle.BODY_FONT, " ".join(subs), 32, 6], [UiStyle.BODY_FONT, " ".join(subs), 40, 6]]
-	out += BossIntroCard.warm_texts(bosses)
+	out += BossIntroCard.warm_texts(bosses, view_w)
 	for n in names:
 		for base in [px, d.group_name_px]:
 			var fit: int = fit_px(n, base, view_w - d.group_side_margin * 2.0) if view_w > 0.0 else base
