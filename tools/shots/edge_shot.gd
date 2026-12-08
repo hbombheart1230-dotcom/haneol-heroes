@@ -48,7 +48,9 @@ func _run() -> void:
 	c /= maxf(poly.size(), 1)
 	best = best.move_toward(c, 20.0)
 	var t := 0.0
-	while t < 2.0:
+	while t < 2.5:
+		if main.is_choosing() and main.seal_choice.is_open():  # 판 시작 강화 패가 뜨면 닫는다 (장면만 찍게)
+			main.seal_choice.pick(0)
 		player.global_position = best
 		for e in sp.get_children():
 			if e is Enemy:
