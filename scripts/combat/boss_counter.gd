@@ -8,6 +8,10 @@ const DATA := preload("res://data/combat/boss_counter.tres")
 const UNTIL := &"boss_counter_until"
 ## 마지막으로 본 예고 번호 (같은 예고에 두 번 열지 않게).
 const SERIAL := &"boss_counter_serial"
+## 창 안에 반격을 낸 뒤 그 반격이 닿기를 기다리는 판 시각 (반격은 순간이동·휘두름이라 창이 닫힌 뒤에 닿을 수 있다).
+const ARMED := &"boss_counter_armed"
+## 반격을 낸 뒤 이만큼(초) 안에 닿은 기술이 '받아침'.
+const ARM_TIME := 1.0
 ## 성공한 반격 수 (시험·시뮬 기록), 열린 창 수.
 const HITS := &"boss_counters"
 const CUES := &"boss_counter_cues"
@@ -36,13 +40,19 @@ static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 		caster.open_counter(d.window)
 
 
-## 기술 skill이 en에 맞았다 (SkillContext.hit). 창 안의 반격이면 무력화 게이지 크게 + 휘청.
-static func on_skill_hit(en: Enemy, skill: SkillDef, player: Player, d: BossCounterData = DATA) -> void:
-	if skill == null or player == null or not open_now(en):
+## 영웅이 반격을 냈다 (SkillCaster.cast COUNTER): 금빛 창이 열린 우두머리를 ARM_TIME초 '받아칠 수 있음'으로.
+static func on_counter_cast(enemies: Array) -> void:
+	for n in enemies:
+		var e := n as Enemy
+		if e and open_now(e):
+			e.set_meta(ARMED, EnemyAttack.now_sec() + ARM_TIME)
+
+
+## 기술이 en에 맞았다 (SkillContext.hit). 창 안에 낸 반격이 닿았으면 무력화 게이지 크게 + 휘청 (한 번).
+static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCounterData = DATA) -> void:
+	if player == null or en == null or not is_instance_valid(en) or EnemyAttack.now_sec() >= float(en.get_meta(ARMED, -INF)):
 		return
-	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
-	if caster == null or caster.kit == null or caster.kit.counter != skill:
-		return
+	en.remove_meta(ARMED)
 	en.remove_meta(UNTIL)
 	en.set_meta(HITS, int(en.get_meta(HITS, 0)) + 1)
 	if BossBreak.applies(en):
