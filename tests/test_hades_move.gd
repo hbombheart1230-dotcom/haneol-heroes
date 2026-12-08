@@ -86,14 +86,17 @@ func test_trash_speed_ratio_near_hades() -> void:
 	for id in ["waegun_soldier", "archer", "waegun_heavy", "jurchen_soldier", "cc_mouse"]:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_float(e.move_speed / hero).override_failure_message(id).is_between(0.35, 0.62)  # 하데스 깡패 0.46·떼 0.56, 예전 한얼 0.19~0.35, 안 A 0.28~0.5 → 안 26 (시험판 8 "몹 이속 더 올려도 돼")
-	# 우두머리는 정체성 속도 (적 다양화 1묶음, 메인 승인 12-08 — 유형마다 0~280/0~340): 영웅보다 빠르지만 않으면 된다.
+	# 우두머리는 정체성 속도 (적 다양화 1묶음, 메인 승인 12-08 — 유형마다 0~280/0~340): 가장 느린 영웅보다 빠르지만 않으면 된다 (Codex 18.7).
+	var slowest := INF
+	for id in HEROES:
+		slowest = minf(slowest, (load("res://data/heroes/%s.tres" % id) as HeroData).move_speed)
 	for f in DirAccess.get_files_at("res://data/enemies"):
 		var b := load("res://data/enemies/" + f) as EnemyData if f.ends_with(".tres") else null
 		if b == null or not b.is_boss:
 			continue
-		assert_float(b.move_speed).override_failure_message(f).is_less_equal(hero)
+		assert_float(b.move_speed).override_failure_message(f).is_less_equal(slowest)
 		if b.boss_feel:
-			assert_float(b.boss_feel.chase_speed).override_failure_message(f).is_less_equal(hero)
+			assert_float(b.boss_feel.chase_speed).override_failure_message(f).is_less_equal(slowest)
 
 
 func test_shots_fast_and_to_edge_by_default() -> void:
