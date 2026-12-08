@@ -9,8 +9,9 @@ static func seen_key(id: StringName) -> String:
 	return "intro:%s" % id
 
 
+## 소개 자료가 있으면 띄운다 (우두머리·중간 우두머리, 어려움·지옥 '떠도는 적장' 손님 정예 — 손님은 생성 때 meta &"stage_guest").
 static func has_intro(d: EnemyData) -> bool:
-	return d != null and d.intro != null and (d.is_boss or d.boss_feel != null)
+	return d != null and d.intro != null
 
 
 ## 띄울 수 있는 판인가: 시뮬(GameTime.clock)·headless에서는 끈다.

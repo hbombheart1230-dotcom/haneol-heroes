@@ -109,3 +109,19 @@ func test_every_stage_boss_and_trio_has_intro_text() -> void:
 				continue
 			assert_str(d.intro.title).override_failure_message("%s %s 칭호 없음" % [st_id, d.id]).is_not_empty()
 			assert_object(d.intro.art).override_failure_message("%s %s 원화 없음" % [st_id, d.id]).is_not_null()
+
+
+func test_stage_guest_elite_gets_card_without_boss_feel() -> void:
+	var banner: BossBanner = auto_free(BossBanner.new())
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	banner.spawner = sp
+	add_child(sp)
+	add_child(banner)
+	banner.card.apply_effects = false
+	var d := _boss(&"guest", "", false)
+	d.boss_feel = null  # 손님 정예: 중간 우두머리 박자 없음
+	var e := _enemy(d)
+	e.set_meta(&"stage_guest", true)
+	sp.elite_spawned.emit(e)
+	assert_bool(banner.card.showing()).is_true()
+	assert_bool(banner._card_on).is_false()  # 이름 띠는 안 뜸 (띠를 맡은 적 없음)

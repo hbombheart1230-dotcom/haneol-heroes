@@ -50,6 +50,8 @@ func _ready() -> void:
 		spawner.boss_spawned.connect(show_boss)
 		spawner.elite_spawned.connect(func(e: Enemy) -> void:
 			if not (e.data and e.data.boss_feel):
+				if e.has_meta(&"stage_guest") and card and not card.showing():  # 손님 정예: 띠 없이 소개 카드만 (중간·정예 세션 12-08)
+					card.offer(e)
 				return
 			if _collect > 0.0:  # 같이 나온 이웃: 같은 띠에 이름만 더한다 (소개 카드면 카드에)
 				add_name(e)
