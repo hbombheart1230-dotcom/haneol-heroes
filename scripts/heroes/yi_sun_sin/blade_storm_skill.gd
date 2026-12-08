@@ -35,6 +35,13 @@ extends SkillDef
 @export var finish_scale: float = 2.4
 @export var finish_speed: float = 420.0
 @export var finish_life: float = 0.4
+## 베는 동안 가장 가까운 적 무리 쪽으로 천천히 미끄러짐 (메인 12-09 '가': 흩어진 중간 우두머리 셋에 반경이 안 닿던 것).
+## 총 slide_px를 칼마다 고르게, 무리까지 slide_near보다 가까우면 그만큼 덜. 무리 = slide_seek 안 가장 가까운 적 둘레
+## slide_group px 안 적들의 가운데. 벽에 닿거나 걸을 수 있는 곳(물·배 밖) 끝이면 멈춘다. 칼 자리도 몸을 따라간다.
+@export var slide_px: float = 120.0
+@export var slide_seek: float = 700.0
+@export var slide_group: float = 220.0
+@export var slide_near: float = 90.0
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
 
@@ -54,16 +61,57 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ctx.player.facing = dir
 	BladeStormFx.body(ctx, self, dir, total)
 	var first := _cut(ctx, center, dir, 0, n, gap, small)
+	var slide := {"step": slide_step(ctx, center, n), "stopped": false}
 	for i in range(1, n):
 		var kk := i
 		TickDelay.after(ctx.player, gap * i, func() -> void:
 			if not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
+			_slide(ctx, slide)
+			var at := ctx.player.global_position
 			if kk == n - 1:
-				_final(ctx, center, dir, last, c)
+				_final(ctx, at, dir, last, c)
 			else:
-				_cut(ctx, center, dir, kk, n, gap, small))
+				_cut(ctx, at, dir, kk, n, gap, small))
 	return SkillRun.instant(first)
+
+
+## 칼 한 번마다 미끄러질 몫 (from에서 가장 가까운 적 무리 쪽, 칼 n-1번에 나눠). 무리가 없거나 이미 가까우면 ZERO.
+func slide_step(ctx: SkillContext, from: Vector2, n: int) -> Vector2:
+	if slide_px <= 0.0 or n < 2:
+		return Vector2.ZERO
+	var near := Targeting.nearest(ctx.enemies(), from, slide_seek) as Node2D
+	if near == null:
+		return Vector2.ZERO
+	var sum := Vector2.ZERO
+	var cnt := 0
+	for e in ctx.enemies():
+		var en := e as Node2D
+		if en and is_instance_valid(en) and en.global_position.distance_to(near.global_position) <= slide_group:
+			sum += en.global_position
+			cnt += 1
+	var to := (sum / float(maxi(cnt, 1))) - from
+	var go := minf(slide_px, to.length() - slide_near)
+	if go <= 1.0:
+		return Vector2.ZERO
+	return to.normalized() * go / float(n - 1)
+
+
+## 한 칼만큼 미끄러짐: 벽에 닿으면 (move_and_collide) 그 뒤로는 멈춤, 걸을 수 있는 곳 밖이면 끝으로 당기고 멈춤.
+func _slide(ctx: SkillContext, slide: Dictionary) -> void:
+	var p := ctx.player
+	var v: Vector2 = slide["step"]
+	if slide["stopped"] or v == Vector2.ZERO or not p.is_inside_tree():
+		return
+	var want := p.global_position + v
+	if p.move_and_collide(v) != null:
+		slide["stopped"] = true
+	if p.walk_area.size() >= 3:
+		p.global_position = WalkArea.clamp_point(p.walk_area, p.global_position)
+	elif p.arena_rect.has_area():
+		p.global_position = p.global_position.clamp(p.arena_rect.position, p.arena_rect.end)
+	if p.global_position.distance_to(want) > 1.0:
+		slide["stopped"] = true
 
 
 ## 충전 c의 칼 수 (첫 칼 + 잔 칼 + 마지막 큰 칼).
