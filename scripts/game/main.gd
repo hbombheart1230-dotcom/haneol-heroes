@@ -87,7 +87,6 @@ func _ready() -> void:
 	SceneBeat.reset()  # 장면 끝 박자 (지난 판 것이 남지 않게)
 	BossShake.reset()  # 떨쳐내기 풀벌레 기록 (시뮬·앞 판 것이 남지 않게, 18.8 Codex)
 	ArrowDeflect.reset()  # 일제 사격 되날림 수·'튕겨내기' 처음 한 번 글을 판마다 (검토: 앱을 켤 때 한 번만 뜨던 것)
-	BossShake.reset()  # 떨쳐내기 풀벌레 기록 (시뮬·앞 판 것이 남지 않게, 18.8 Codex)
 	EnemyAttack.active_windups = 0
 	add_child(FightClock.new())  # 싸움 시계: 멈춤·백그라운드 동안 안 흐름 (EnemyAttack.now_sec, 18.4 Codex high)
 	for c in get_children():
