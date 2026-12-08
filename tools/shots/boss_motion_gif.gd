@@ -48,11 +48,16 @@ func _run() -> void:
 		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	var boss: Enemy = sp.spawn_boss() if who == "" else sp.spawn_at(load("res://data/enemies/%s.tres" % who), player.global_position + Vector2(0, -dist))
 	var atk: EnemyAttackData = null
-	var lists: Array = [boss.data.patterns, [boss.data.attack]]
-	for ph: BossPhaseData in boss.data.phases:
+	var src := load("res://data/enemies/%s.tres" % boss.data.id) as EnemyData  # 원본에서 찾기 (난이도 사본은 id가 빠질 수 있음)
+	if src == null:
+		src = boss.data
+	var lists: Array = [src.patterns, [src.attack]]
+	if src.behaviour:
+		lists.append(src.behaviour.patterns)
+	for ph: BossPhaseData in src.phases:
 		lists.append(ph.patterns)
-	if boss.data.boss_feel and boss.data.boss_feel.draw_pool:
-		lists.append(boss.data.boss_feel.draw_pool.skills)
+	if src.boss_feel and src.boss_feel.draw_pool:
+		lists.append(src.boss_feel.draw_pool.skills)
 	var flat: Array = []
 	for l: Array in lists:
 		flat.append_array(l)
