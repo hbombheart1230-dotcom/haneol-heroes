@@ -7,7 +7,7 @@ extends "res://tools/bake/bake_sprites.gd"
 
 const SIZE_DEFAULT := 512
 ## 상반신 틀: 머리 높이 h 기준 허리(0.42h)~머리 위(1.08h)를 담는다.
-const SPAN := Vector2(0.42, 1.08)
+const SPAN := Vector2(0.4, 1.12)
 const FOV := 28.0
 ## 정면에서 돌린 각 (라디안, 3/4 얼굴).
 const YAW := 0.45
@@ -87,14 +87,16 @@ static func _pick(job: Dictionary, want: String) -> Dictionary:
 	return idle
 
 
-## 머리뼈 높이 (없으면 메시 AABB 꼭대기의 0.93).
+## 머리 높이 h: 머리뼈 + 여유와 메시 꼭대기(투구 장식·관 포함)의 0.93 가운데 큰 것 (뼈 이름이 모델마다 달라 머리뼈만 믿으면 머리가 잘렸다).
 func _head_height() -> float:
+	var head := 0.0
 	if _skel:
 		for b in _skel.get_bone_count():
-			if _skel.get_bone_name(b).to_lower().contains("head") and not _skel.get_bone_name(b).to_lower().contains("end"):
-				return (_skel.global_transform * _skel.get_bone_global_pose(b)).origin.y + 0.12
-	var top := 1.8
+			var bn := _skel.get_bone_name(b).to_lower()
+			if bn.contains("head") and not bn.contains("end") and not bn.contains("top"):
+				head = maxf(head, (_skel.global_transform * _skel.get_bone_global_pose(b)).origin.y + 0.15)
+	var top := 0.0
 	for m: Node in _pivot.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
-		top = maxf(top if top != 1.8 else 0.0, (mi.global_transform * mi.get_aabb()).end.y)
-	return top * 0.93
+		top = maxf(top, (mi.global_transform * mi.get_aabb()).end.y)
+	return maxf(head, top * 0.93)

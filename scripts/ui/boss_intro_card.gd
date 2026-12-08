@@ -12,6 +12,9 @@ var feel: BossIntroFeel
 ## 이번 카드의 적들 [EnemyData] (무리면 나오는 대로 더한다).
 var entries: Array[EnemyData] = []
 var full := true
+## 이번 카드의 객귀(다른 시대에서 끌려온 적장, 생성 때 meta &"stage_guest") id: 칭호 앞에 '객귀 · ' (사용자 12-08).
+var guests := {}
+const GUEST_MARK := "객귀"
 var _start_ms: int = -1
 var _len: float = 0.0
 ## 테스트가 느림·무적 걸기를 끈다.
@@ -37,8 +40,11 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	if joining and showing():
 		if entries.size() < 3 and not entries.has(e.data):
 			entries.append(e.data)
+			_note_guest(e)
 		return true
 	entries = [e.data]
+	guests.clear()
+	_note_guest(e)
 	var ids := [e.data.id]
 	_len = BossIntroPlan.length(ids, GameSettings.tips_seen, feel)
 	full = _len >= feel.first_time
@@ -53,6 +59,19 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 		Feedback.instance.add_trauma(0.5)
 		Feedback.instance.haptic(90, 0.8)
 	return true
+
+
+func _note_guest(e: Enemy) -> void:
+	if e.has_meta(&"stage_guest"):
+		guests[e.data.id] = true
+
+
+## 칭호 줄: 객귀면 앞에 '객귀 · ' (번역은 둘을 따로: "Wandering Wraith · <칭호>").
+func title_of(d: EnemyData) -> String:
+	var t := Loc.t(d.intro.title)
+	if guests.has(d.id):
+		return Loc.t(GUEST_MARK) + (" · " + t if t != "" else "")
+	return t
 
 
 ## 무리에 더해진 적도 본 것으로 (카드에 나온 뒤).
@@ -145,7 +164,7 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 		var e := entries[0]
 		var y := cy + (art_w * 0.62 if full else 0.0)
 		var px := BossBanner.fit_px(e.display_name, BossBanner.NAME_PX, vp.x - d.group_side_margin * 2.0)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y - px * 0.75), e.intro.title, feel.small_px, paper, vp.x, shade, 6)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y - px * 0.75), title_of(e), feel.small_px, paper, vp.x, shade, 6)
 		draw_set_transform(Vector2(vp.x * 0.5, y + px * 0.35), 0.0, Vector2.ONE * grow)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), e.display_name, px, gold, vp.x, shade, 10)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -159,7 +178,7 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 		var px := BossBanner.fit_px(e.display_name, d.group_name_px, cell - 8.0)
 		var cx := _art_x(vp, i, art_w) + art_w * 0.5 if full else cell * (i + 0.5)
 		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(cx - cell * 0.5, y0), e.display_name, px, gold, cell, shade, 10)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(cx - cell * 0.5, y0 + px * 0.9), e.intro.title, feel.small_px, paper, cell, shade, 6)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(cx - cell * 0.5, y0 + px * 0.9), title_of(e), feel.small_px, paper, cell, shade, 6)
 	var intros: Array = entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
 	var line := BossIntroPlan.group_line(intros)
 	if full and line != "":
@@ -168,7 +187,7 @@ func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
 
 ## 판 시작 예열 글자: 칭호·대사 (부제와 같은 BODY 32·테두리 6). 이름은 BossBanner.warm_texts가 이미 그린다.
 static func warm_texts(bosses: Array[EnemyData]) -> Array:
-	var parts := PackedStringArray()
+	var parts := PackedStringArray([GUEST_MARK + " · "])
 	for b in bosses:
 		if b.intro:
 			parts.append(b.intro.title)

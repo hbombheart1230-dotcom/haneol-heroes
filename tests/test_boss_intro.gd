@@ -125,3 +125,13 @@ func test_stage_guest_elite_gets_card_without_boss_feel() -> void:
 	sp.elite_spawned.emit(e)
 	assert_bool(banner.card.showing()).is_true()
 	assert_bool(banner._card_on).is_false()  # 이름 띠는 안 뜸 (띠를 맡은 적 없음)
+
+
+func test_guest_title_gets_gaekgwi_mark() -> void:
+	var c := _card()
+	var e := _enemy(_boss(&"guest2", "", false))
+	e.set_meta(&"stage_guest", true)
+	c.offer(e)
+	assert_str(c.title_of(e.data)).is_equal("객귀 · 칭호")
+	var plain := _boss(&"plain2")
+	assert_str(c.title_of(plain)).is_equal("칭호")
