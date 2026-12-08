@@ -1224,3 +1224,6 @@ msgstr "Next pick: %s branch form"
 
 msgid "%s %d/%d · %d장이면 갈래 변형"
 msgstr "%s %d/%d · branch form at %d"
+
+msgid "객귀"
+msgstr "Wandering Wraith"

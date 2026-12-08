@@ -1,0 +1,159 @@
+extends GdUnitTestSuite
+## 우두머리 등장 소개 카드 (BossIntroCard·BossIntroPlan): 만날 때마다 전체 카드 (다시 만나도 같음), 무리는 한 카드에 셋까지,
+## 소개가 없는 적·시뮬(판 시각 시계)·headless는 예전 이름 띠 그대로, 카드가 맡으면 이름 띠는 그리지 않는다.
+
+var _saved_tips: PackedStringArray
+
+
+func before_test() -> void:
+	_saved_tips = GameSettings.tips_seen.duplicate()
+	GameSettings.tips_seen = PackedStringArray()
+
+
+func after_test() -> void:
+	GameSettings.tips_seen = _saved_tips
+	GameTime.clock = Callable()
+
+
+func _boss(id: StringName, line: String = "대사", boss := true) -> EnemyData:
+	var d := EnemyData.new()
+	d.id = id
+	d.display_name = "장수 %s" % id
+	d.is_boss = boss
+	d.boss_feel = BossFeelData.new()
+	d.intro = BossIntroData.new()
+	d.intro.title = "칭호"
+	d.intro.line = line
+	return d
+
+
+func _enemy(d: EnemyData) -> Enemy:
+	var e := Enemy.new()
+	e.data = d
+	return auto_free(e)
+
+
+func _card() -> BossIntroCard:
+	var c: BossIntroCard = auto_free(BossIntroCard.new())
+	c.apply_effects = false  # 느림·무적 없이 (headless에서도 카드 상태만 본다)
+	add_child(c)
+	return c
+
+
+func test_slow_window_fits_user_range() -> void:
+	var f := BossIntroFeel.get_default()
+	assert_float(f.first_time).is_between(1.2, 1.6)
+	assert_float(f.slow_scale).is_equal_approx(0.15, 0.001)
+	assert_float(BossIntroPlan.invuln(f.first_time, f)).is_greater(f.first_time * f.slow_scale)  # 느린 동안 다 덮는다
+
+
+## 두 번째 만남도 처음과 같은 전체 카드 (길이 first_time — 짧은 이름 카드 없음).
+func test_second_meeting_shows_full_card_again() -> void:
+	var c := _card()
+	var d := _boss(&"wakizaka")
+	assert_bool(c.offer(_enemy(d))).is_true()
+	assert_float(c._len).is_equal(c.feel.first_time)
+	c._start_ms = -1  # 첫 카드 끝남
+	assert_bool(c.offer(_enemy(d))).is_true()
+	assert_bool(c.showing()).is_true()
+	assert_float(c._len).is_equal(c.feel.first_time)
+
+
+func test_banner_hands_seen_boss_to_full_card() -> void:
+	var banner: BossBanner = auto_free(BossBanner.new())
+	add_child(banner)
+	banner.card.apply_effects = false
+	GameSettings.tips_seen = PackedStringArray([BossIntroPlan.seen_key(&"chief2")])
+	banner.show_boss(_enemy(_boss(&"chief2")))
+	assert_bool(banner._card_on).is_true()
+	assert_bool(banner.card.showing()).is_true()
+
+
+func test_group_joins_one_card_up_to_three() -> void:
+	var c := _card()
+	assert_bool(c.offer(_enemy(_boss(&"m1", "", false)))).is_true()
+	for id in [&"m2", &"m3", &"m4"]:
+		c.offer(_enemy(_boss(id, "무리 대사", false)), true)
+	assert_int(c.entries.size()).is_equal(3)
+	var intros: Array = c.entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
+	assert_str(BossIntroPlan.group_line(intros)).is_equal("무리 대사")  # 대사가 있는 첫 것
+
+
+func test_no_intro_keeps_old_banner() -> void:
+	var c := _card()
+	var d := _boss(&"plain")
+	d.intro = null
+	assert_bool(c.offer(_enemy(d))).is_false()
+
+
+func test_sim_and_headless_skip() -> void:
+	GameTime.clock = func() -> int: return 0
+	assert_bool(BossIntroPlan.live()).is_false()
+	var c: BossIntroCard = auto_free(BossIntroCard.new())  # 효과 켠 실제 카드: 시뮬이면 안 뜬다
+	add_child(c)
+	assert_bool(c.offer(_enemy(_boss(&"sim")))).is_false()
+
+
+func test_banner_hands_entry_to_card() -> void:
+	var banner: BossBanner = auto_free(BossBanner.new())
+	add_child(banner)
+	banner.card.apply_effects = false
+	banner.show_boss(_enemy(_boss(&"chief")))
+	assert_bool(banner._card_on).is_true()
+	assert_bool(banner.card.showing()).is_true()
+
+
+func test_every_stage_boss_and_trio_has_intro_text() -> void:
+	for st_id in ["hansan_1592", "myeongnyang_1597", "noryang_1598", "manchuria_395", "yodong_402", "silla_relief_400",
+			"gyeongbokgung_1433", "tsushima_1419", "four_garrisons_1443", "chochungdo", "chochungdo2_garden", "mukpodo_garden"]:
+		var st := load("res://data/stages/%s.tres" % st_id) as StageTheme
+		for d in TextWarm.bosses(st):
+			if d.intro == null:
+				continue
+			assert_str(d.intro.title).override_failure_message("%s %s 칭호 없음" % [st_id, d.id]).is_not_empty()
+			assert_object(d.intro.art).override_failure_message("%s %s 원화 없음" % [st_id, d.id]).is_not_null()
+
+
+func test_stage_guest_elite_gets_card_without_boss_feel() -> void:
+	var banner: BossBanner = auto_free(BossBanner.new())
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	banner.spawner = sp
+	add_child(sp)
+	add_child(banner)
+	banner.card.apply_effects = false
+	var d := _boss(&"guest", "", false)
+	d.boss_feel = null  # 손님 정예: 중간 우두머리 박자 없음
+	var e := _enemy(d)
+	e.set_meta(&"stage_guest", true)
+	sp.elite_spawned.emit(e)
+	assert_bool(banner.card.showing()).is_true()
+	assert_bool(banner._card_on).is_false()  # 이름 띠는 안 뜸 (띠를 맡은 적 없음)
+
+
+func test_guest_title_gets_gaekgwi_mark() -> void:
+	var c := _card()
+	var e := _enemy(_boss(&"guest2", "", false))
+	e.set_meta(&"stage_guest", true)
+	c.offer(e)
+	assert_str(c.title_of(e.data)).is_equal("객귀 · 칭호")
+	var plain := _boss(&"plain2")
+	assert_str(c.title_of(plain)).is_equal("칭호")
+
+
+## 처음 카드가 떠 있으면 본 적 있는 이웃도 같은 무리 카드에 (새 카드 아님).
+func test_seen_neighbour_joins_open_first_card() -> void:
+	var c := _card()
+	GameSettings.tips_seen = PackedStringArray([BossIntroPlan.seen_key(&"m_b")])
+	assert_bool(c.offer(_enemy(_boss(&"m_a", "", false)))).is_true()
+	assert_bool(c.offer(_enemy(_boss(&"m_b", "", false)), true)).is_true()
+	assert_int(c.entries.size()).is_equal(2)
+
+
+## 카드가 끝난 뒤 무리 모으기 안에 늦게 온 이웃: 새 카드(느려짐·무적 두 번)를 열지 않는다.
+func test_late_neighbour_after_card_opens_no_second_card() -> void:
+	var c := _card()
+	assert_bool(c.offer(_enemy(_boss(&"m_x", "", false)))).is_true()
+	c._start_ms = -1  # 카드 끝남
+	assert_bool(c.offer(_enemy(_boss(&"m_y", "", false)), true)).is_true()
+	assert_bool(c.showing()).is_false()
+	assert_int(c.entries.size()).is_equal(1)

@@ -381,8 +381,8 @@ msgid "왜군 망령 등불 무사"
 msgstr "Wae Ghost Lanternbearer"
 
 #: data/enemies/noryang_ninja.tres:display_name
-msgid "왜군 망령 그림자 닌자"
-msgstr "Wae Ghost Shadow Ninja"
+msgid "왜군 망령 그림자 자객"
+msgstr "Wae Ghost Shadow Assassin"
 
 #: data/enemies/noryang_shimazu.tres:seal_label
 msgid "물러서는 척!"
@@ -517,8 +517,8 @@ msgid "왜군 망령 북잡이"
 msgstr "Wae Ghost Drummer"
 
 #: data/enemies/waegun_elite.tres:display_name
-msgid "왜군 망령 사무라이 대장"
-msgstr "Wae Ghost Samurai Chief"
+msgid "왜군 망령 무사 대장"
+msgstr "Wae Ghost Warrior Chief"
 
 #: data/enemies/waegun_flag.tres:display_name
 msgid "왜군 군기"

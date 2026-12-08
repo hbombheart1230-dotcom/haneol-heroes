@@ -61,6 +61,8 @@ extends Resource
 @export var voice: VoiceData
 ## 보스전 박자·연출 (공격 고르기, 등장·전환·처치). 비면 옛 방식.
 @export var boss_feel: BossFeelData
+## 등장 소개 원화·칭호·대사 (BossIntroCard, 우두머리·중간 우두머리). 비면 예전 이름 띠.
+@export var intro: BossIntroData
 ## 보스 체력 궁합 (영웅 id → 배율, HeroData.boss_hp_mult에 곱함). 영웅 배율 하나로 안 맞는 조합만 (BossHpScale).
 @export var boss_hp_by_hero: Dictionary = {}
 ## 둘레에 미치는 힘 (깃발·북잡이: 아군 빠르게, 먹물 장판). 비면 없음.

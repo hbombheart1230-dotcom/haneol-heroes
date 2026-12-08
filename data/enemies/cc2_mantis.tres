@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 ; 그림 (새 모델 다섯, 12-08): 1장 사마귀 검객 시트(cc_mantis) 그대로이던 것 → 같은 모델을 청동 갑옷 빛으로 다시 칠한 cc2_armor_mantis (0 크레딧, 메인 결정). 수치·움직임 그대로.
 
+[ext_resource type="Resource" path="res://data/enemies/intro/cc2_mantis.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/cc2_armor_mantis/cc2_armor_mantis.tres" id="3_sheet"]
@@ -153,6 +154,7 @@ draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
 move_rhythm = 12.0

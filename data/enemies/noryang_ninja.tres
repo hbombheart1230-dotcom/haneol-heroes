@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
+[ext_resource type="Resource" path="res://data/enemies/intro/noryang_ninja.tres" id="intro_card"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/noryang_ninja/noryang_ninja.tres" id="3_sheet"]
@@ -104,6 +105,7 @@ shot_look = ExtResource("ball")
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
 move_rhythm = 8.0
@@ -111,7 +113,7 @@ fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_ninja"
 ; 노량 임시: 수치·동작·그림은 waegun_gunner_captain 그대로 (받은 모델 49을 굽기 전). tools/stages/make_noryang_mids.py
-display_name = "왜군 망령 그림자 닌자"
+display_name = "왜군 망령 그림자 자객"
 max_hp = 1000
 xp = 5
 move_speed = 140.0
