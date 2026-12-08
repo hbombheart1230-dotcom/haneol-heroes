@@ -21,7 +21,8 @@ func test_each_army_has_its_own_ghost_color_and_insects_have_none() -> void:
 	var bug: EnemyData = load("res://data/enemies/cc_beetle.tres")
 	assert_float(bug.ghost_color.a).is_equal(0.0)  # 그림 속 곤충은 망령이 아니다
 	var boss: EnemyData = load("res://data/enemies/waegun_commander.tres")
-	assert_float(boss.ghost_fire_scale).is_greater(w.ghost_fire_scale)
+	assert_float(boss.ghost_fire_scale).is_equal(0.0)  # 3D 우두머리는 발밑 불 없음 (옷자락 위 불꽃이 비침으로 읽힘, 사용자 12-08)
+	assert_float(boss.ghost_color.a).is_greater(0.0)  # 발쪽 물듦·테두리 일렁임은 남김
 
 
 func test_shader_gets_ghost_params() -> void:
@@ -41,6 +42,9 @@ func test_ghost_fire_lists_only_living_ghosts() -> void:
 	var bug: Enemy = ENEMY_SCENE.instantiate()
 	bug.data = load("res://data/enemies/cc_beetle.tres")
 	add_child(auto_free(bug))
+	var boss: Enemy = ENEMY_SCENE.instantiate()  # 불 배율 0인 우두머리는 목록에 없다
+	boss.data = load("res://data/enemies/waegun_commander.tres")
+	add_child(auto_free(boss))
 	await get_tree().process_frame
 	assert_int(gf.fires().size()).is_equal(1)
 	ghost.health.kill()
