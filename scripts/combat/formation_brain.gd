@@ -244,7 +244,7 @@ func _aim_late(list: Array, player: Player) -> void:
 		return
 	_aiming.append_array(started)
 	aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
-	EnemyActions.play_sfx((started[0] as Enemy).attack.data, true)
+	EnemyActions.play_sfx((MetaRef.valid(started[0]) as Enemy).attack.data, true)  # 방금 겨눈 적 (begin_windup 통과)
 	_group_sfx()
 	aimed.emit(started)
 

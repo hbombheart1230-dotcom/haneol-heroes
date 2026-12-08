@@ -81,6 +81,7 @@ func charge_now(hero: Player) -> void:
 	group.append_array(_entry(hero))
 	var lane := (hero.global_position - enemy.global_position).normalized()
 	var ring := 0
+	var turn := float(posmod(enemy._seed_id(), 628)) * 0.01  # 고리 돌림은 무리에 하나 (졸병마다 따로 돌리면 고리 칸이 겹침, 통합 18.8)
 	for e in group:
 		var a := e.attack
 		if a == null or a.state != EnemyAttack.State.READY or EnemyLeap.is_hidden(e) or e._stun_left > 0.0 or e.is_frozen() \
@@ -101,7 +102,7 @@ func charge_now(hero: Player) -> void:
 				a.aim_origin = e.global_position + lane * a.walkup_px
 				a.target_point = e.global_position + lane * d.length
 			if d.leap and data.spread_px > 0.0:  # 떨어질 자리를 영웅 둘레 고리에 나눠 둠 (원이 한데 겹치지 않게, 사이로 빠질 틈)
-				var ang := TAU * ring / float(maxi(data.count + data.entry_count, 1)) + float(posmod(e._seed_id(), 628)) * 0.01
+				var ang := TAU * ring / float(maxi(data.count + data.entry_count, 1)) + turn
 				var goal := hero.global_position + Vector2.from_angle(ang) * data.spread_px
 				goal = WalkArea.clamp_point(hero.walk_area, goal) if hero.walk_area.size() >= 3 else goal  # 걸을 수 있는 곳 안 (벽·물가 밖에 떨어지지 않게, 독립 검토)
 				e.set_meta(EnemyLeap.LEAP_GOAL, goal)

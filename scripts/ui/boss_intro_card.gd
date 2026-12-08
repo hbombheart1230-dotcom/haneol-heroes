@@ -49,7 +49,7 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	_start_ms = Time.get_ticks_msec()
 	if apply_effects:
 		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true)
-		var p := spawner.target as Player if spawner else null
+		var p := MetaRef.valid(spawner.target) as Player if spawner else null
 		if p:
 			p.grant_invulnerability(BossIntroPlan.invuln(_len, feel))
 	GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
