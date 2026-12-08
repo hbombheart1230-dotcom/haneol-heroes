@@ -1,25 +1,47 @@
 {
- "_설명": "붉은 갑옷 적 시트 다시 칠하기 값 (tools/art/recolor_sheets.py, 사용자 12-08). 색상각 hue_lo 미만·hue_hi 초과이고 채도 c_min 넘는 화소를 target_h(석간주·주황 쪽, 붉은 띠 18~50 밖)로, 채도는 gain배 c_max 이하. 와키자카(waegun_commander)는 실시간 3D라 시트를 칠해도 화면이 안 바뀌어 뺌.",
- "defaults": {"hue_lo": 55, "hue_hi": 340, "c_min": 14, "ramp": 10, "target_h": 62, "gain": 1.05, "c_max": 44},
+ "_설명": "붉은 갑옷 적 시트 다시 칠하기 값 (tools/art/recolor_sheets.py). 사용자 12-08: 처음 석간주·주황(h 62)은 '빛바랜 것 같다' → 자주로 확정. 색상각 hue_lo 미만·hue_hi 초과이고 채도 c_min 넘는 화소를 target_h로, 채도는 gain배 c_max 이하(보라가 같은 밝기에서 덜 진해 보여 1.15 — 원래 붉은 갑옷 채도 맞춤). 자주 紫朱色: 국립현대미술관 『한국전통표준색명 및 색상』 2차 시안 먼셀 4.7RP 3.6/10.3 (#9E4574, Lab h 348). 붉은 띠(h 18~50)와 사임당 분홍(h 0~30)에서 더 떨어지게 보라 쪽 h 330으로 두었고, 게임 화면에서 재면 가운데 h 336. 와키자카(waegun_commander)는 실시간 3D라 시트를 칠해도 화면이 안 바뀌어 뺌. 셰이더 채도·역할색이 색상을 붉은 쪽으로 밀어 화면 가운데가 h 343~15로 뜨는 7시트는 시트마다 target_h를 보라 쪽으로 더 둠(화면에서 h 330~340 되게).",
+ "defaults": {
+  "hue_lo": 55,
+  "hue_hi": 340,
+  "c_min": 14,
+  "ramp": 10,
+  "target_h": 330,
+  "gain": 1.15,
+  "c_max": 70
+ },
  "sheets": {
   "myeong_kurushima": {},
   "waegun_soldier": {},
   "waegun_elite": {},
   "waegun_gunner": {},
-  "waegun_heavy": {},
-  "waegun_drum_soldier": {},
-  "myeong_ronin": {"target_h": 74},
+  "waegun_heavy": {
+   "target_h": 307
+  },
+  "waegun_drum_soldier": {
+   "target_h": 296
+  },
+  "myeong_ronin": {
+   "target_h": 318
+  },
   "myeong_dark_ninja": {},
   "noryang_gunner": {},
-  "noryang_lantern": {"target_h": 74},
+  "noryang_lantern": {
+   "target_h": 317
+  },
   "silla_wae_soldier": {},
   "silla_wae_archer": {},
   "silla_wae_archer_cpt": {},
-  "silla_wae_shield": {},
+  "silla_wae_shield": {
+   "target_h": 301
+  },
   "tsushima_wako_c": {},
-  "tsushima_chief": {"target_h": 74},
-  "murongxi": {},
+  "tsushima_chief": {},
+  "murongxi": {
+   "target_h": 318
+  },
   "biryeo_elite": {},
-  "cc_beetle": {}
+  "cc_beetle": {
+   "target_h": 318
+  }
  }
 }

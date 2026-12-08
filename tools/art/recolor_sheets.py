@@ -38,7 +38,7 @@ def recolor(rgba: np.ndarray, p: dict) -> np.ndarray:
     h = (np.degrees(np.arctan2(B, A)) + 360) % 360
     sel = ((h < p["hue_lo"]) | (h > p["hue_hi"])) & (C > p["c_min"])
     w = np.clip((C - p["c_min"]) / p["ramp"], 0, 1) * sel
-    dh = np.where(h > 180, p["target_h"] - (h - 360), p["target_h"] - h)
+    dh = (p["target_h"] - h + 180) % 360 - 180  # 가까운 쪽으로 돈다 (목표가 0/360 너머여도)
     hh = np.radians(h + dh * w)
     cc = C + (np.minimum(C * p["gain"], p["c_max"]) - C) * w
     fy = (L + 16) / 116
@@ -83,7 +83,8 @@ def build(name: str, p: dict, check: bool) -> bool:
 
 
 def main(argv: list) -> None:
-    conf = json.load(open(CONF, encoding="utf-8"))
+    conf_path = argv[argv.index("--conf") + 1] if "--conf" in argv else CONF  # 미리보기 값 파일 (기본은 recolor_sheets.json)
+    conf = json.load(open(conf_path, encoding="utf-8"))
     check = "--check" in argv
     rebaked = None
     if "--rebaked" in argv:
