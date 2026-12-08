@@ -58,4 +58,4 @@ ghost_fire_scale = 1.25
 reach_px = 15.0
 ; 어려움: 길막기(영웅이 걷는 쪽 앞), 지옥: 방패 벽(겨누는 조총수 앞 한 줄, 지옥 전용)
 traits = Array[ExtResource("trait_script")]([ExtResource("t_block_path"), ExtResource("t_shield_wall")])
-sat_override = 1.12
+sat_override = 1.4
