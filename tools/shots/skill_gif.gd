@@ -102,6 +102,19 @@ func _run() -> void:
 		await physics_frame
 	if OS.get_environment("HH_GIF_MARKS") == "1":
 		ShotMarks.place(spawner, player)
+	if OS.get_environment("HH_STORM") == "1":  # 시안: 순신 4번을 제자리 연속 베기로 (BladeStormSkill, probe 가지만)
+		var old_def := caster.kit.charge
+		var st := BladeStormSkill.new()
+		st.id = &"haeil"
+		st.display_name = "칼바람 (시안)"
+		st.cooldown = old_def.cooldown
+		st.color = old_def.color
+		st.element = &"water"
+		st.cast_anim = old_def.cast_anim
+		st.vfx_impact = old_def.vfx_impact
+		st.finish_wave = (old_def as HaeilSkill).wave_art
+		st.charge_aim = true
+		caster.kit.charge = st
 	var def := caster.def_of(slot)
 	def.vfx_level = level
 	_reward(StringName(OS.get_environment("HH_REWARD")))
