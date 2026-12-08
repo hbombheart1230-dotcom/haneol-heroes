@@ -150,3 +150,24 @@ func test_layer_spreads_text_over_frames() -> void:
 	layer.texts = list
 	holder.add_child(layer)
 	assert_int(layer.frames).is_greater_equal(FxWarmupLayer.chunks(list, FxWarmupLayer.TEXT_CHARS_PER_FRAME).size() + 1)
+
+
+## 실제 프레임으로: 층이 사라지기 전에 글 묶음을 모두 그린다 (그리기가 프레임에 몰려 합쳐져도 묶음 수보다 그리기가 많다).
+func test_layer_draws_every_chunk_before_leaving() -> void:
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	var layer := FxWarmupLayer.new()
+	var long := ""
+	for i in 200:
+		long += char(0xAC00 + i)
+	layer.texts = [[UiStyle.BODY_FONT, long, 24, 5]]
+	holder.add_child(layer)
+	var need := FxWarmupLayer.chunks(layer.texts, FxWarmupLayer.TEXT_CHARS_PER_FRAME).size()
+	var seen := 0
+	for i in layer.frames + 10:
+		if not is_instance_valid(layer):
+			break
+		seen = maxi(seen, layer._chunk_i)
+		await get_tree().process_frame
+	assert_bool(is_instance_valid(layer)).is_false()
+	assert_int(seen).is_equal(need)

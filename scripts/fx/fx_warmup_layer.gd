@@ -22,6 +22,9 @@ var frames: int = 2
 ## (패 고르기 글자를 넣자 PC debug에서 한 틀 22~62ms, 끊김 12-08). 글자는 한 번 그리면 글꼴이 쥐고 있다.
 const TEXT_CHARS_PER_FRAME := 32
 var _left: int = 0
+## 그림·재질 갈래를 그리는 프레임 수 (원래 frames): 그 뒤로는 글 묶음만 그린다 (그리기 호출이 판 시작 내내 늘지 않게).
+var _full: int = 0
+var _tick: int = 0
 var _chunks: Array = []  # 프레임마다 그릴 글 [[글꼴, 글 조각, px, 테두리], ...]
 var _chunk_i: int = 0
 var _uv := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
@@ -32,6 +35,7 @@ func _ready() -> void:
 	z_index = 100
 	modulate = Color(1, 1, 1, ALPHA)
 	_chunks = chunks(texts, TEXT_CHARS_PER_FRAME)
+	_full = frames
 	frames = maxi(frames, _chunks.size() + 1)
 	_left = frames
 	for mat in materials():
@@ -60,11 +64,16 @@ func _process(_delta: float) -> void:
 		queue_free()
 		return
 	_left -= 1
-	for c in get_children():
-		(c as CanvasItem).queue_redraw()
+	_tick += 1
+	for c in get_children():  # 재질 갈래는 원래 프레임 수 + 한 번(비우기)만, 글 갈래(null)는 끝까지
+		if (c as CanvasItem).material == null or _tick <= _full + 1:
+			(c as CanvasItem).queue_redraw()
 
 
 func _draw_set(n: Node2D) -> void:
+	if _tick > _full:  # 그림·재질 예열은 끝: 글 묶음만 (재질 갈래는 빈 그리기로 비운다)
+		_draw_text_chunk(n)
+		return
 	var i := 0
 	for t in textures:
 		var tex := t as Texture2D
@@ -80,7 +89,12 @@ func _draw_set(n: Node2D) -> void:
 	if n.material == null and not words.is_empty():  # 기술 이름: 컷인과 같은 크기·테두리로 (글꼴 크기마다 글자 그림을 만든다)
 		var st := SkillStageFeel.get_default()
 		SkillCutin.draw_name(n, Vector2(-40, 0), " ".join(words), st.cutin_font_px if st else 84, 0.05, Color.WHITE)
-	if n.material == null and _chunk_i < _chunks.size():  # 글은 프레임마다 한 묶음씩 (앞 묶음은 이미 글자판에)
+	_draw_text_chunk(n)
+
+
+## 글은 프레임마다 한 묶음씩 (앞 묶음은 이미 글자판에), 글 갈래(재질 없음)만.
+func _draw_text_chunk(n: Node2D) -> void:
+	if n.material == null and _chunk_i < _chunks.size():
 		for t: Array in _chunks[_chunk_i]:
 			UiStyle.text(n, t[0], Vector2(-40, 0), t[1], t[2], Color.WHITE, -1.0, Color.BLACK, t[3])
 		_chunk_i += 1
@@ -88,6 +102,7 @@ func _draw_set(n: Node2D) -> void:
 
 ## 글 목록을 프레임마다 글자 수 per 이하 묶음으로 나눈다 (긴 글은 조각내도 된다: 글자판은 글자마다).
 static func chunks(list: Array, per: int) -> Array:
+	per = maxi(per, 1)
 	var out: Array = []
 	var cur: Array = []
 	var room := per

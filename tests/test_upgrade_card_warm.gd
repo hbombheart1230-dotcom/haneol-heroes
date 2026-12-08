@@ -28,7 +28,7 @@ func _missing(idx: Dictionary, font: Font, text: String, px: int, outline: int) 
 	return miss
 
 
-## 실제로 연 패 화면(셋씩, 처음·가진 단계)의 모든 글 줄·띠·이름 띠 글자가 예열에 있다.
+## 실제로 연 패 화면(셋씩)의 모든 글 줄·띠·이름 띠 글자가 예열에 있다: 처음·가진 단계·무리 모두 가짐(짝·갈래 줄), 한 번에 1·2단계.
 func test_open_cards_are_fully_warmed() -> void:
 	var bad := PackedStringArray()
 	for id in HEROES:
@@ -44,30 +44,38 @@ func test_open_cards_are_fully_warmed() -> void:
 				var pick: Array[UpgradeDef] = []
 				for j in 3:
 					pick.append(pool.upgrades[(i + j) % pool.upgrades.size()])
-				for have in [0, 1]:
-					var c: UpgradeCards = auto_free(UpgradeCards.new())
-					c.size = Vector2(VIEW_W, 1600)
-					c.build = b
-					var stacks := {}
-					if have > 0:
-						for u in pick:
-							stacks[u.id] = mini(have, u.max_stacks - 1)
-					c.open(pick, major, stacks)
-					for k in pick.size():
-						var u := pick[k]
-						var r := c.card_rect(k)
-						var band := c.band_of(u)
-						var m := _missing(idx, UiStyle.BODY_FONT, band[0], c.fit_px(band[0], r.size.x - 12.0, c.band_px), 6)
-						var nb := CardTier.name_band_text(r.size.x, c.tier_of(u), c.level_text(u))
-						m += _missing(idx, UiStyle.BODY_FONT, nb[0], nb[1], 0)
-						for it in UpgradeCardLayout.rows(c, u, r):
-							if it["role"] == UpgradeCardLayout.Role.LEVEL:
-								continue
-							var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
-							m += _missing(idx, it["font"], it["text"], it["px"], 6 if big else 5)
-						if m != "":
-							bad.append("%s %s major=%s have=%d: %s" % [id, u.id, major, have, m])
+				for state in ["new", "held", "all"]:
+					for gain in [1, 2]:
+						bad.append_array(_check(idx, b, pool, pick, major, state, gain, id))
 	assert_array(bad).is_empty()
+
+
+func _check(idx: Dictionary, b: RunBuild, pool: UpgradePool, pick: Array[UpgradeDef], major: bool, state: String, gain: int,
+		id: String) -> PackedStringArray:
+	var bad := PackedStringArray()
+	var c: UpgradeCards = auto_free(UpgradeCards.new())
+	c.size = Vector2(VIEW_W, 1600)
+	c.build = b
+	var stacks := {}
+	var own: Array = pool.upgrades if state == "all" else (pick if state == "held" else [])
+	for u: UpgradeDef in own:
+		stacks[u.id] = maxi(u.max_stacks - 1, 0)
+	c.open(pick, major, stacks, gain)
+	for k in pick.size():
+		var u := pick[k]
+		var r := c.card_rect(k)
+		var band := c.band_of(u)
+		var m := _missing(idx, UiStyle.BODY_FONT, band[0], c.fit_px(band[0], r.size.x - 12.0, c.band_px), 6)
+		var nb := CardTier.name_band_text(r.size.x, c.tier_of(u), c.level_text(u))
+		m += _missing(idx, UiStyle.BODY_FONT, nb[0], nb[1], 0)
+		for it in UpgradeCardLayout.rows(c, u, r):
+			if it["role"] == UpgradeCardLayout.Role.LEVEL:
+				continue
+			var big: bool = it["role"] in [UpgradeCardLayout.Role.NAME, UpgradeCardLayout.Role.VALUE]
+			m += _missing(idx, it["font"], it["text"], it["px"], 6 if big else 5)
+		if m != "":
+			bad.append("%s %s major=%s %s gain=%d: %s" % [id, u.id, major, state, gain, m])
+	return bad
 
 
 ## 원본 영웅 자료는 그대로 (사본으로 계산), 영웅이 없으면 빈 목록, 판 시작 예열(TextWarm)에 들어간다.
@@ -85,3 +93,19 @@ func test_reads_only_and_joins_text_warm() -> void:
 		if int(t[2]) == 34 and int(t[3]) == 6 and String(t[1]).contains(title.left(1)):
 			found = true
 	assert_bool(found).is_true()
+
+
+## 짝 등급 이름 띠는 상대 패를 가져야만 나온다 — 그 글·크기도 예열에 (독립 검토 1).
+func test_pair_tier_name_band_is_warmed() -> void:
+	var hero := _hero("yi_sun_sin")
+	var idx := _index(UpgradeCardWarm.texts(hero, VIEW_W))
+	var c: UpgradeCards = auto_free(UpgradeCards.new())
+	c.size = Vector2(VIEW_W, 1600)
+	var u: UpgradeDef = hero.upgrade_pool.upgrades[0]
+	var list: Array[UpgradeDef] = [u, u, u]
+	c.choices = list
+	var w := c.card_rect(0).size.x
+	for gain in [1, 2, 3]:
+		c.gain = gain
+		var nb := CardTier.name_band_text(w, CardTier.Tier.PAIR, c.level_text(u))
+		assert_str(_missing(idx, UiStyle.BODY_FONT, nb[0], nb[1], 0)).is_empty()
