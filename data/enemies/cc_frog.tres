@@ -146,6 +146,7 @@ level_up = SubResource("Mud_level")
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")
 kind = 3
+counter_cue = true
 anim = &"attack2"
 trigger_range = 220.0
 windup = 0.85

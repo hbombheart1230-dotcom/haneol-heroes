@@ -47,6 +47,7 @@ follow_by_level_gap = 0.4
 [sub_resource type="Resource" id="K_cone"]
 script = ExtResource("2_attack")
 kind = 3
+counter_cue = true
 anim = &"attack2"
 trigger_range = 220.0
 windup = 0.85

@@ -22,6 +22,7 @@
 [sub_resource type="Resource" id="F_cut"]
 script = ExtResource("2_attack")
 kind = 3
+counter_cue = true
 anim = &"attack"
 trigger_range = 220.0
 windup = 0.85

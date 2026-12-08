@@ -179,6 +179,7 @@ func _physics_process(delta: float) -> void:
 		FrenzyCry.tick(boss, delta)  # 광폭 중 공격 사이 가끔 외침 (소리만, 게임 장면에서만)
 	if is_instance_valid(boss):
 		BossBreak.tick(boss, delta)  # 무력화 게이지 다시 차기·끝
+		BossCounter.tick(boss, spawner)  # 카운터 신호 금빛 창
 	if big_beat:
 		big_beat.tick(delta)
 	if giant:

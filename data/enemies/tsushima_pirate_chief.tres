@@ -38,6 +38,7 @@ strike_sfx = &"e_heavy"
 [sub_resource type="Resource" id="T_sweep"]
 script = ExtResource("2_attack")
 kind = 3
+counter_cue = true
 anim = &"attack2"
 trigger_range = 220.0
 windup = 0.85

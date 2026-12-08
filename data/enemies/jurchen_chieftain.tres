@@ -84,6 +84,7 @@ follow_by_level_gap = 0.4
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
 kind = 0
+counter_cue = true
 anim = &"attack"
 trigger_range = 340.0
 windup = 0.9

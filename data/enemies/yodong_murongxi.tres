@@ -89,6 +89,7 @@ follow_by_level_gap = 0.4
 [sub_resource type="Resource" id="M_spin"]
 script = ExtResource("2_attack")
 kind = 3
+counter_cue = true
 anim = &"attack2"
 trigger_range = 210.0
 windup = 0.8
