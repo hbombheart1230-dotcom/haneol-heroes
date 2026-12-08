@@ -11,9 +11,9 @@
 [ext_resource type="Resource" path="res://data/enemies/fg_heavy.tres" id="e_new_fg_heavy"]
 [ext_resource type="Resource" path="res://data/enemies/fg_soldier.tres" id="e_new_fg_soldier"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
-[ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring.tres" id="f_gunner_line"]
+[ext_resource type="Resource" path="res://data/formations/four_garrisons_hunt_ring.tres" id="f_gunner_line"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
-[ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring_w1.tres" id="f_w1"]
+[ext_resource type="Resource" path="res://data/formations/four_garrisons_hunt_ring_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
 [ext_resource type="Resource" path="res://data/stages/hazards/four_garrisons_cover_1.tres" id="hz_1"]
@@ -35,9 +35,12 @@
 [ext_resource type="Texture2D" path="res://assets/props/hansan/planks.png" id="p_planks"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/rope.png" id="p_rope"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/shields.png" id="p_shields"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="e_jurchen_archer"]
+[ext_resource type="Resource" path="res://data/enemies/fg_hunt_archer.tres" id="e_jurchen_archer"]
 [ext_resource type="Resource" path="res://data/enemies/fg_shieldman.tres" id="e_shieldman"]
-[ext_resource type="Resource" path="res://data/enemies/jurchen_elite_captain.tres" id="e_jurchen_captain"]
+[ext_resource type="Resource" path="res://data/enemies/fg_forest_brave.tres" id="e_pr_brave"]
+[ext_resource type="Resource" path="res://data/enemies/fg_horn_driver.tres" id="e_pr_horn"]
+[ext_resource type="Resource" path="res://data/enemies/fg_hunt_bowman.tres" id="e_pr_bow"]
+[ext_resource type="Resource" path="res://data/enemies/fg_driver_elite.tres" id="e_pr_driver"]
 [ext_resource type="Resource" path="res://data/enemies/four_garrisons_chief.tres" id="e_boss_new"]
 [ext_resource type="Resource" path="res://data/breakables/hansan_1592.tres" id="b_hansan_1592"]
 [ext_resource type="Resource" path="res://data/songs/v05_sagun6jin.tres" id="song"]
@@ -52,7 +55,7 @@
 [ext_resource type="Resource" path="res://data/stages/zones/four_garrisons_1443_hop_feel.tres" id="hop_feel"]
 [ext_resource type="Resource" path="res://data/enemies/fg_rider.tres" id="e_fg_rider"]
 [ext_resource type="Resource" path="res://data/enemies/fg_archer.tres" id="e_fg_archer"]
-[ext_resource type="Resource" path="res://data/enemies/fg_driver.tres" id="e_fg_driver"]
+[ext_resource type="Resource" path="res://data/enemies/fg_clan_chief.tres" id="e_fg_driver"]
 [ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/four_garrisons_1443.tres" id="bank"]
 
@@ -70,7 +73,7 @@ formation_after = PackedInt32Array(999)
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_heavy"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_heavy"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_pr_driver"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_heavy"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_heavy"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier")])
 first_count = 10
 max_alive = 10
 elite_last = false
@@ -88,7 +91,7 @@ elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_fg_rider"), ExtResou
 
 [sub_resource type="Resource" id="Wave_4"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_shieldman"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_shieldman"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_heavy"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_jurchen_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_shieldman"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_shieldman"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_heavy"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_pr_brave")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -100,7 +103,7 @@ smarts_formation_after = PackedInt32Array(20)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_5"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_shieldman")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_pr_bow"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_shieldman")])
 first_count = 14
 max_alive = 14
 elite_last = false
@@ -110,7 +113,7 @@ smarts_formation_after = PackedInt32Array(12)
 smarts_formation_from = PackedInt32Array(2)
 [sub_resource type="Resource" id="Wave_6"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_jurchen_captain")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_shieldman"), ExtResource("e_shieldman"), ExtResource("e_pr_horn")])
 first_count = 14
 max_alive = 14
 elite_last = false

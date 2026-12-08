@@ -1,0 +1,66 @@
+extends GdUnitTestSuite
+## 승급 재사용 (사용자 12-08 "1장 중간이 2장 정예나 일반으로, 2장 우두머리가 3장 중간으로 나오게. 이름은 바꾸고"):
+## 앞 장 중간 → 다음 장 물결 정예 (장치 하나, 체력 400~500), 앞 장 우두머리 → 다음 장 중간 (기술 2~3, 체력 1000~1300, 우두머리 아님).
+## 새 사본이라 앞 장 적은 그대로. 이름은 칭호형 (실존 적장 이름은 다른 전장에 안 씀).
+
+const REAL_NAMES := ["와키자카", "구루시마", "시마즈", "모용희", "이만주", "도도"]
+
+## [새 사본, 원래 적, 등급("elite"|"mid"), 들어갈 전장]
+const ROWS := [
+	["fg_forest_brave", "jurchen_elite", "elite", "four_garrisons_1443"],
+	["fg_hunt_bowman", "jurchen_bow_captain", "elite", "four_garrisons_1443"],
+	["fg_horn_driver", "jurchen_horn", "elite", "four_garrisons_1443"],
+	["fg_driver_elite", "fg_driver", "elite", "four_garrisons_1443"],
+	["fg_clan_chief", "jurchen_chieftain", "mid", "four_garrisons_1443"],
+]
+
+
+func _d(id: String) -> EnemyData:
+	return load("res://data/enemies/%s.tres" % id) as EnemyData
+
+
+func _uses(stage: String, d: EnemyData) -> bool:
+	var st := load("res://data/stages/%s.tres" % stage) as StageTheme
+	for w: WaveData in st.waves.waves:
+		if w.enemies.has(d) or w.elite_group.has(d):
+			return true
+	return false
+
+
+func test_rows() -> void:
+	for r in ROWS:
+		var d := _d(r[0])
+		var src := _d(r[1])
+		assert_object(d).override_failure_message(r[0]).is_not_null()
+		assert_str(String(d.id)).is_equal(r[0])
+		assert_bool(d.is_boss).override_failure_message(r[0]).is_false()
+		assert_bool(d.is_elite).is_true()
+		assert_str(d.display_name).is_not_equal(src.display_name if r[2] == "mid" else "_")
+		for n in REAL_NAMES:
+			assert_bool(d.display_name.contains(n)).override_failure_message("%s 실명 %s" % [r[0], n]).is_false()
+		if r[2] == "elite":
+			assert_object(d.boss_feel).override_failure_message(r[0]).is_null()
+			assert_int(d.max_hp).is_between(350, 550)
+			assert_int(d.patterns.size()).is_less_equal(1)
+		else:
+			assert_object(d.boss_feel).override_failure_message(r[0]).is_not_null()
+			assert_int(d.max_hp).is_between(1000, 1300)
+			assert_int(d.patterns.size()).is_between(2, 3)
+			assert_bool(d.phases.is_empty()).is_true()
+		assert_bool(_uses(r[3], d)).override_failure_message("%s가 %s에 안 나옴" % [r[0], r[3]]).is_true()
+
+
+func test_sources_untouched() -> void:
+	assert_bool(_d("jurchen_chieftain").is_boss).is_true()
+	assert_object(_d("jurchen_elite").boss_feel).is_not_null()
+
+
+func test_four_garrisons_borrows_nothing_from_gyeongbok() -> void:
+	var st := load("res://data/stages/four_garrisons_1443.tres") as StageTheme
+	for w: WaveData in st.waves.waves:
+		for e: EnemyData in w.enemies:
+			assert_bool(String(e.id).begins_with("jurchen_")).override_failure_message(String(e.id)).is_false()
+		for f: FormationData in w.formations:
+			assert_bool(String(f.member.id).begins_with("jurchen_")).is_false()
+		for e: EnemyData in w.elite_group:
+			assert_bool(String(e.id).begins_with("jurchen_")).is_false()
