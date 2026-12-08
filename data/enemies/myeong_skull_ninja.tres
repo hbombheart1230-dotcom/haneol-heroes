@@ -13,7 +13,7 @@
 script = ExtResource("2_attack")
 kind = 1
 trigger_range = 230.0
-windup = 0.5
+windup = 0.6
 damage = 15
 cooldown = 1.8
 recovery = 0.35
