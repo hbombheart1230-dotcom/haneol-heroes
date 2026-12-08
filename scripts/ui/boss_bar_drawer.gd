@@ -42,6 +42,7 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 	InkPaint.fill_part(c, r, pct, fill)
 	_frenzy(c, r, b, pct, fill)
 	BossBreakBar.draw(c, r, b)  # 무력화 게이지 (막대 아래 왼쪽)
+	BossHpLines.draw(c, r, b, (b.data.phases.size() + 1) * PIP_R * 2.6 if b.data else 0.0)  # 체력 줄 눈금·남은 줄 ×N
 	var phases: Array = b.data.phases if b.data else []
 	for ph in phases:
 		var x := r.position.x + r.size.x * (ph as BossPhaseData).hp_frac

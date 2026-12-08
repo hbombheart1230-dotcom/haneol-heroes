@@ -101,3 +101,14 @@ func test_bar_draws_only_for_bosses() -> void:
 	var t: Enemy = sp.spawn_at(TRASH, Vector2(200, 0))
 	assert_float(BossBreak.ratio(t)).is_equal(-1.0)
 	assert_array(BossBreakBar.redraw_key(_boss())).is_not_empty()
+
+
+## 체력 줄 (BossHpLines): 남은 줄 수는 올림 — 가득 12, 반 6, 조금 남으면 1, 0이면 0.
+func test_hp_lines_left() -> void:
+	assert_int(BossHpLines.left(1.0, 12)).is_equal(12)
+	assert_int(BossHpLines.left(0.5, 12)).is_equal(6)
+	assert_int(BossHpLines.left(0.49, 12)).is_equal(6)
+	assert_int(BossHpLines.left(0.01, 12)).is_equal(1)
+	assert_int(BossHpLines.left(0.0, 12)).is_equal(0)
+	assert_int(BossHpLines.left(0.7, 1)).is_equal(1)
+	assert_int(BOSS.boss_feel.hp_lines).is_equal(12)
