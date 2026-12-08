@@ -86,7 +86,7 @@ func test_land_stages_use_own_props_not_hansan() -> void:
 			if tex.resource_path.begins_with("res://assets/props/%s/" % own[stage]):
 				mine += 1
 			else:
-				assert_str(tex.resource_path.get_file().get_basename()).is_in(["rocks_big", "rocks_grass"])
+				assert_bool(tex.resource_path.get_file().get_basename() in ["rocks_big", "rocks_grass"]).is_true()
 		assert_int(mine).is_greater_equal(4)
 		for s: String in t.solid_props:  # 단단한 소품 이름은 흩뿌리는 그림 가운데 있어야 한다
 			assert_bool(t.prop_textures.any(func(x: Texture2D) -> bool: return x.resource_path.get_file().get_basename() == s)).is_true()
