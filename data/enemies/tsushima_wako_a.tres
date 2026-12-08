@@ -5,21 +5,25 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/tsushima_wako_a/tsushima_wako_a.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/weight/light.tres" id="hit_weight"]
+[ext_resource type="Resource" path="res://data/combat/jar_lob.tres" id="jar_lob"]
+[ext_resource type="Resource" path="res://data/enemies/patch/tsushima_fire_jar.tres" id="fire_patch"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hansan_scatter.tres" id="trait_hansan_scatter"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
 
 [sub_resource type="Resource" id="Attack_slam"]
 script = ExtResource("2_attack")
-trigger_range = 170.0
-windup = 0.6
-radius = 80.0
+kind = 0
+anim = &"attack"
+trigger_range = 360.0
+min_range = 140.0
+windup = 1.1
+radius = 70.0
 damage = 15
-cooldown = 1.8
-recovery = 0.35
-kind = 6
-length = 170.0
-width = 50.0
+cooldown = 3.6
+recovery = 0.7
+lob = ExtResource("jar_lob")
+patch = ExtResource("fire_patch")
 
 [resource]
 script = ExtResource("1_enemy")
