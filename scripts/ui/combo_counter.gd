@@ -160,6 +160,8 @@ func _under_boss_banner() -> bool:
 	if b != null and b.banner_visible():
 		return true
 	var hud := get_parent() as Hud
+	if hud == null and get_parent():  # 실제 장면: HUD(CanvasLayer) 아래 형제 HudView가 Hud (12-08: 물결 띠 위에 '38타'가 겹쳐 보였음)
+		hud = get_parent().get_node_or_null("HudView") as Hud
 	return hud != null and hud.wave_banner_showing()
 
 

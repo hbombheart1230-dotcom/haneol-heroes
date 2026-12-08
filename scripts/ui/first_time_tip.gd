@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 		return
 	if _left > 0.0:
 		_left = maxf(_left - delta, 0.0)
-	elif not _queue.is_empty() and not (blocked.is_valid() and bool(blocked.call())):
+	elif not _queue.is_empty() and not SceneBeat.busy() and not (blocked.is_valid() and bool(blocked.call())):  # 원인 장면이 끝난 뒤 (SceneBeat)
 		current = _queue.pop_front()
 		if GameSettings.tips_seen.has(String(current.id)) or not GameSettings.tips_enabled:  # 줄 서 있는 사이 취소·끔
 			current = null

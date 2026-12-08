@@ -97,7 +97,7 @@ func test_colors_are_not_red_and_beat_is_short() -> void:
 	for c in [d.light_flash_color, d.mark_color, HeroHpViewData.get_default().edge_color, Feedback.feel_data().reaction_data().edge_color()]:
 		var k := c as Color
 		assert_bool(k.r > k.g * 1.6 and k.r > 0.4).override_failure_message(str(k)).is_false()
-	assert_float(d.slow_time).is_between(0.3, 1.2)
+	assert_float(d.slow_time).is_between(0.3, 2.0)  # 12-08 사용자 "죽은지도 몰랐는데 바로 뜸" → 1.5~2초
 	assert_float(d.zoom).is_between(1.0, 1.3)
 	assert_float(d.light_vignette_mult).is_less(1.0)
 	assert_float(d.edge_dark.get_luminance()).is_less(0.15)  # 두 겹: 바깥 먹빛 (밝은 바닥)

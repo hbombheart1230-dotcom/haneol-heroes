@@ -8,28 +8,57 @@ extends Control
 var _left: float = 0.0
 ## 이번 물듦의 진하기 배율 (가벼운 맞음은 DeathBeatData.light_vignette_mult).
 var _mult: float = 1.0
+## 번짐(spread): 이 시간(실제 초) 동안 가장자리 먹이 차오르다 끝에 빠진다 (물결 끝·쓰러짐 장면 끝 박자). 0이면 맞음 물듦.
+var _span: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group(GROUP)
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	if player:
 		player.hurt.connect(func(_a: int) -> void: flash())
 		player.light_hurt.connect(func(_a: int) -> void: flash(DeathBeatData.get_default().light_vignette_mult))
 
 
+const GROUP := &"hurt_vignette"
+
+
 func flash(mult: float = 1.0) -> void:
-	if _left > 0.0 and _mult > mult:  # 진한 물듦이 걸려 있으면 가벼운 것이 덮지 않는다
+	if _left > 0.0 and (_mult > mult or _span > 0.0):  # 진한 물듦·장면 번짐이 걸려 있으면 가벼운 것이 덮지 않는다
 		return
 	_mult = mult
+	_span = 0.0
 	_left = Feedback.feel_data().reaction_data().vignette_time
 	queue_redraw()
+
+
+## 장면 끝 먹 번짐: seconds(실제 초) 동안 앞 40%에 차올라 머물다 끝 25%에 빠진다. 진하기 = 맞음 물듦 × mult.
+func spread(seconds: float, mult: float) -> void:
+	if seconds <= 0.0 or mult <= 0.0:
+		return
+	_mult = mult
+	_span = seconds
+	_left = seconds
+	queue_redraw()
+
+
+## 장면 안의 가장자리 물듦 모두에 번짐 (없으면 아무 일도 없음 — 시뮬·시험 안전).
+static func spread_all(tree: SceneTree, seconds: float, mult: float) -> void:
+	if tree:
+		for v in tree.get_nodes_in_group(GROUP):
+			(v as HurtVignette).spread(seconds, mult)
 
 
 ## 지금 진하기 (0~1 × vignette_alpha).
 func strength() -> float:
 	var d := Feedback.feel_data().reaction_data()
-	if _left <= 0.0 or d.vignette_time <= 0.0:
+	if _left <= 0.0:
+		return 0.0
+	if _span > 0.0:
+		var u := 1.0 - _left / _span
+		return d.vignette_alpha * _mult * minf(clampf(u / 0.4, 0.0, 1.0), clampf((1.0 - u) / 0.25, 0.0, 1.0))
+	if d.vignette_time <= 0.0:
 		return 0.0
 	return d.vignette_alpha * _mult * _left / d.vignette_time
 

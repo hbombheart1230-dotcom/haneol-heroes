@@ -15,6 +15,7 @@ static func warm_texts() -> Array:
 	var titles := PackedStringArray()
 	for i in d.ordinals.size():
 		titles.append(d.title_for(i))
+	titles.append(d.clear_format % "")  # 물결 끝 글 ("끝")
 	return [[UiStyle.TITLE_FONT, " ".join(titles), d.title_size, 6], [UiStyle.BODY_FONT, d.elite_note, d.note_size, 4]]
 
 
@@ -24,6 +25,15 @@ func request(index: int, elite: bool) -> void:
 	_title = d.title_for(index)
 	_note = d.elite_note if elite else ""
 	_pending = true
+
+
+## 물결을 다 깼다 ("첫째 물결 끝"): 바로 띄운다 (패가 그 뒤에 뜨고, 패가 닫히면 남은 시간만큼 더 보인다).
+func request_clear(index: int) -> void:
+	var d := WaveBannerData.default()
+	_title = d.clear_format % d.title_for(index)
+	_note = ""
+	_pending = false
+	_age = 0.0
 
 
 ## blocked = 다른 문구가 떠 있거나 조작 안내 중. cancel = 안내 중이라 대기 중인 알림을 버린다.

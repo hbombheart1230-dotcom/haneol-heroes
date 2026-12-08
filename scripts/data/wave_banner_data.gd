@@ -11,6 +11,8 @@ static var _cached: WaveBannerData
 @export var ordinals: PackedStringArray = PackedStringArray(["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째", "일곱째", "여덟째", "아홉째", "열째"])
 @export var title_format: String = "%s 물결"
 @export var fallback_format: String = "%d번째 물결"
+## 물결을 다 깼을 때 같은 띠에 ("첫째 물결 끝", 사용자 12-08 장면 끝 박자). %s = 물결 제목.
+@export var clear_format: String = "%s 끝"
 ## 중간 우두머리가 나오는 물결에 붙는 줄.
 @export var elite_note: String = "중간 우두머리"
 @export_group("보이는 모양")

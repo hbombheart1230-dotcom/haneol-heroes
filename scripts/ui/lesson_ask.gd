@@ -14,7 +14,7 @@ static var auto_take_all: bool = false
 @export var button_gap: float = 18.0
 ## 오른쪽·아래 여백 (화면 px, 720 폭 기준).
 @export var margin: Vector2 = Vector2(28, 64)
-@export var input_delay: float = 0.35
+@export var input_delay: float = 0.5
 @export var dim: float = 0.72
 @export var label_px: int = 34
 
