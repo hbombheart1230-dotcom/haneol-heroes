@@ -9,7 +9,7 @@ const SOLDIER := preload("res://data/enemies/jurchen_soldier.tres")
 
 
 func after_test() -> void:
-	BossBreak.DATA.enabled = true
+	BossBreak.DATA.set("enabled", true)
 	Enemy.ai_data().boss_windup_keeps_going = true  # 도중에 멈춘 시험이 공용 자원을 꺼 둔 채 두지 않게
 	Feedback.instance = null
 	GameTime.reset()
@@ -54,7 +54,7 @@ func test_boss_in_windup_shakes_but_does_not_freeze_or_stun() -> void:
 
 
 func test_boss_outside_windup_shakes_and_stuns_short() -> void:
-	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
+	BossBreak.DATA.set("enabled", false)  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var e := _enemy(BOSS)
 	assert_int(e.attack.state).is_equal(EnemyAttack.State.READY)
 	assert_bool(EnemyHalt.keeps_going(e)).is_false()
