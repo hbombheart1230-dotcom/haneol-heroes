@@ -210,4 +210,4 @@ func _wave_configure(pr: Projectile, dir: Vector2, c: float) -> void:
 		pr.hit_body = hit_body
 		var k := charge_scaling.k(c) if charge_scaling else c
 		pr.blades = roundi(lerpf(rake_blades.x, rake_blades.y, k)) if rake_hits.y > 1 else 0
-		HaeilCut.configure(cut, pr, k)  # 검기 물마루 연출 (비면 그대로)
+		HaeilCut.configure(cut, pr, k, charge_scaling.is_full(c) if charge_scaling else c >= 0.999)  # 검기 물마루 연출 (비면 그대로)

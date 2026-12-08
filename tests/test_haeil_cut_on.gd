@@ -61,3 +61,43 @@ func test_summoned_copy_keeps_old_wave() -> void:
 		assert_object(_haeil().cut).is_not_null()  # 판 주인 것은 그대로
 		return
 	fail("집 부르기에 순신 칸이 없다")
+
+
+## 사용자 12-08 S20 "칼에서 나가는 것처럼 해 준다며": 가득일 때 물결이 칼선에서 태어나고(뒤는 안 그림), 칼선 뒤에 나온다, 칼선은 짙게 위에.
+func test_full_wave_emerges_from_blade_line() -> void:
+	var s := _haeil()
+	var c := s.cut
+	assert_bool(c.emerge).is_true()
+	assert_bool(c.slash_over).is_true()
+	assert_float(c.slash_bright).is_less(1.0)
+	assert_float(c.emerge_delay).is_between(0.05, 0.08)
+	var pr := Projectile.new()
+	HaeilCut.configure(c, pr, 1.0, true)
+	assert_float(pr.emerge_px).is_equal(c.slash_ahead_px)
+	assert_float(pr.emerge_delay).is_equal(c.emerge_delay)
+	assert_bool(pr.art_below_strips).is_true()
+	assert_object(pr.hit_body).is_equal(c.hit_body)  # 판정 그대로
+	pr.free()
+	var part := Projectile.new()  # 1·2칸: 칼선이 없으니 그대로
+	HaeilCut.configure(c, part, 0.5, false)
+	assert_float(part.emerge_px).is_equal(0.0)
+	assert_float(part.emerge_delay).is_equal(0.0)
+	assert_bool(part.art_below_strips).is_false()
+	part.free()
+
+
+func test_art_emerge_clips_behind_line() -> void:
+	var rect := Rect2(-60, -20, 100, 40)  # 그림 x -60~40
+	assert_float(ArtEmerge.line_x(0.0, 10.0, 2.0)).is_equal(-INF)
+	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, -INF)).is_equal(0.0)
+	# 칼선 앞 70px, 크기 2배, 아직 안 나아감 → 탄 좌표 35: 그림 -60~35는 안 그림 (95%)
+	var line := ArtEmerge.line_x(70.0, 0.0, 2.0)
+	assert_float(line).is_equal_approx(35.0, 0.001)
+	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, line)).is_equal_approx(0.95, 0.001)
+	# 늘어남 x 0.5배면 그려지는 x는 -30~20 → 다 칼선 뒤
+	assert_float(ArtEmerge.hidden(rect, 0.0, 0.5, line)).is_equal(1.0)
+	# 200px 나아가면 칼선이 탄 뒤로 (-65) → 다 그림
+	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, ArtEmerge.line_x(70.0, 200.0, 2.0))).is_equal(0.0)
+	# 뒤로 30 옮긴 잔상은 같은 칼선에서 더 많이 가려진다
+	var near := ArtEmerge.line_x(70.0, 100.0, 2.0)  # -15
+	assert_float(ArtEmerge.hidden(rect, -30.0, 1.0, near)).is_greater(ArtEmerge.hidden(rect, 0.0, 1.0, near))

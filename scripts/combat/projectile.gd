@@ -59,6 +59,12 @@ var basic := false
 @export var blade_gap: float = 0.42
 ## 뒤따르는 날의 길이 배율 (짧아야 날 사이 틈이 보인다).
 @export var blade_len: float = 0.5
+## 칼선에서 솟는 물결 (ArtEmerge, HaeilCut): 나온 자리에서 이 px 앞 줄보다 뒤 그림은 안 그린다 (0 = 끔), 이 시간(게임 초) 동안은
+## 그림을 숨긴다 (칼선이 먼저 그어진 뒤 물이 터져 나옴). 판정은 그대로. art_below_strips = 기술 그림 층에서 그림 띠(칼선) 아래에.
+@export var emerge_px: float = 0.0
+@export var emerge_delay: float = 0.0
+@export var art_below_strips: bool = false
+var _from := Vector2.ZERO
 ## 비어 있지 않으면 art 대신 이 프레임 시트를 되풀이 재생한다 (칸 수, 초당 장 수, 쓸 장 수 0 = 전부).
 @export var art_sheet: Texture2D
 @export var art_sheet_grid: Vector2i = Vector2i(4, 2)
@@ -82,6 +88,7 @@ func _ready() -> void:
 	action_applied.connect(_on_action_applied)
 	rotation = direction.angle()
 	scale = Vector2.ONE * size_scale
+	_from = global_position
 	if hit_body.has_area() and art_size.x > 0.0:
 		_apply_body_shape()
 	if art_sheet and art == null:
@@ -225,6 +232,9 @@ func _draw() -> void:
 		var w := art_size.y * 0.45 if art else float(glyph_px) * 0.22  # 자모는 글자 칸 안에 작게 그려진다
 		Ink.stroke(self, Vector2(-trail_len, 0), Vector2(-4, 0), w, trail_color)
 	if art:
+		if _age < emerge_delay:
+			return
+		var line := ArtEmerge.line_x(emerge_px, (global_position - _from).dot(direction.normalized()), size_scale)
 		var tex := art
 		if art_sheet:
 			var f := VfxSheets.frame_at(art_sheet, art_sheet_grid.x, art_sheet_grid.y, art_sheet_count, art_sheet_fps, _age, true)
@@ -236,20 +246,25 @@ func _draw() -> void:
 			var f := 1.0 - float(g) / float(ghosts + 1)
 			draw_set_transform(Vector2(-ghost_gap * g, 0.0), 0.0, Vector2(1.0, lerpf(0.6, 1.0, f)))
 			var gc := Color(0.85, flicker, 0.0, lerpf(0.2, 0.75, f) * back) if flicker > 0.0 else Color(0.75, 0.9, 1.0, 0.45 * f * f * back)
-			draw_texture_rect(tex, rect, false, gc)
+			ArtEmerge.draw(self, tex, rect, gc, ArtEmerge.hidden(rect, -ghost_gap * g, 1.0, line))
 		for b in range(blades, 0, -1):  # 뒤따르는 날: 저마다 다른 박자로 출렁이며 위아래로 엇갈린다
 			var ph := sin(_age * 19.0 + b * 1.9)
-			draw_set_transform(Vector2(-art_size.x * blade_gap * b, art_size.y * 0.14 * (1.0 if b % 2 else -1.0) * ph),
-				0.0, Vector2(blade_len * (1.0 + 0.1 * ph), lerpf(0.95, 0.7, float(b) / float(blades + 1))))
-			draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
-				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back))
-		draw_set_transform(Vector2.ZERO, 0.0, _surge_scale())
-		draw_texture_rect(tex, rect, false, VfxRamp.pack(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a))
+			var bx := -art_size.x * blade_gap * b
+			var bs := blade_len * (1.0 + 0.1 * ph)
+			draw_set_transform(Vector2(bx, art_size.y * 0.14 * (1.0 if b % 2 else -1.0) * ph),
+				0.0, Vector2(bs, lerpf(0.95, 0.7, float(b) / float(blades + 1))))
+			ArtEmerge.draw(self, tex, rect, VfxRamp.pack(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
+				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back), ArtEmerge.hidden(rect, bx, bs, line))
+		var ss := _surge_scale()
+		draw_set_transform(Vector2.ZERO, 0.0, ss)
+		ArtEmerge.draw(self, tex, rect, VfxRamp.pack(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a),
+			ArtEmerge.hidden(rect, 0.0, ss.x, line))
 		if crest_reach > 0.0:  # 앞 물마루: 앞 끝·옆 끝 = 판정 원 + 적 몸 (그림 비율 그대로, 앞 끝에 맞춤)
 			var hh := crest_half()
 			var cw := hh * 2.0 * art_size.x / maxf(art_size.y, 1.0)
-			draw_texture_rect(tex, Rect2(hh - cw, -hh, cw, hh * 2.0), false,
-				VfxRamp.pack(1.0, flicker, 0.0, 1.0) if flicker > 0.0 else Color.WHITE)
+			var cr := Rect2(hh - cw, -hh, cw, hh * 2.0)
+			ArtEmerge.draw(self, tex, cr, VfxRamp.pack(1.0, flicker, 0.0, 1.0) if flicker > 0.0 else Color.WHITE,
+				ArtEmerge.hidden(cr, 0.0, ss.x, line))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	if glyph != "":

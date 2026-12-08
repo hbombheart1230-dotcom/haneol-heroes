@@ -65,6 +65,21 @@ func test_art_projectile_moves_before_enemies_plain_one_stays() -> void:
 	assert_bool(plain.z_as_relative).is_true()
 
 
+
+## 해일검기 칼선 (사용자 12-08 S20): 칼선이 물결 위에 보이게 물결 탄은 FxLayer(그림 띠·칼선이 그려지는 VfxDecals) 앞 순서에, 같은 z.
+func test_art_below_strips_goes_before_fx_layer() -> void:
+	var w := _world(true)
+	var world: Node2D = w["world"]
+	var f: Feedback = w["f"]
+	var art: Projectile = PROJECTILE_SCENE.instantiate()
+	art.art = PlaceholderTexture2D.new()
+	art.art_below_strips = true
+	world.add_child(art)
+	SkillArtLayer.place(art, f.fx)
+	assert_int(art.get_index()).is_equal(f.fx.get_index() - 1)
+	assert_bool(art.z_as_relative).is_false()
+	assert_int(art.z_index).is_equal(f.decals.z_index)
+
 func test_damage_zone_moves_under() -> void:
 	var w := _world(true)
 	var world: Node2D = w["world"]

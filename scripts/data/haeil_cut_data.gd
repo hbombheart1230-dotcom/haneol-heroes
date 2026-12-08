@@ -12,6 +12,14 @@ extends Resource
 @export var slash_ahead_px: float = 70.0
 @export var slash_time: float = 0.28
 @export var slash_reveal: float = 0.07
+## 칼선 밝기 (그림 띠 r 채널: 1 = 흰 붓 그대로, 낮을수록 짙은 먹 — 흰 물결 위에서도 보이게, 사용자 12-08 S20).
+@export var slash_bright: float = 1.0
+## 칼선을 물결 위에 그린다 (물결 탄을 그림 띠 층 아래로, Projectile.art_below_strips).
+@export var slash_over: bool = false
+## 물결이 칼선에서 태어난다 (ArtEmerge): 칼선(slash_ahead_px)보다 뒤 그림은 안 그리고, 칼선이 이 시간(게임 초) 그어진 뒤에 물이 나온다.
+## 가득(또는 full_only 끔)일 때만 — 칼선이 있을 때만. 판정은 그대로.
+@export var emerge: bool = false
+@export var emerge_delay: float = 0.0
 ## 내딛어 베기 몸 동작 (HaeilSkill.body_motion = LUNGE일 때, 놓는 쪽으로).
 @export var lunge: bool = false
 ## 물결이 칼선에서 늘어나며 솟는 시간 (Projectile.launch_stretch, 음수면 지금 값 그대로).
