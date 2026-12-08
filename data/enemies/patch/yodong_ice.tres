@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_patch")
-radius = 110.0
+radius = 135.0
 slow_mult = 0.5
 duration = 6.0
 cap = 8
