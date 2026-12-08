@@ -18,7 +18,16 @@ extends RefCounted
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev", "nob3", "nocry", "nogroup"]
+## 승급 사본 → 원래 자리의 적 (nopromo).
+const PROMO_BACK := [
+	["res://data/enemies/fg_forest_brave.tres", "res://data/enemies/jurchen_elite_captain.tres"],
+	["res://data/enemies/fg_horn_driver.tres", "res://data/enemies/jurchen_elite_captain.tres"],
+	["res://data/enemies/fg_hunt_bowman.tres", "res://data/enemies/fg_soldier.tres"],
+	["res://data/enemies/fg_driver_elite.tres", "res://data/enemies/fg_soldier.tres"],
+	["res://data/enemies/fg_clan_chief.tres", "res://data/enemies/fg_driver.tres"],
+]
+
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev", "nob3", "nocry", "nogroup", "nopromo"]
 
 static var _base := {}
 
@@ -41,6 +50,21 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
+	if v == "nopromo":  # 승급 재사용 짝 (12-08): 이 전장 물결·중간 셋의 승급 사본을 원래 적으로 되돌림
+		var back := {}
+		for pr in PROMO_BACK:
+			back[load(pr[0])] = load(pr[1])
+		for w: WaveData in (st.waves.waves if st.waves else []):
+			for prop in ["enemies", "elite_group"]:
+				var arr: Array = w.get(prop)
+				if arr.any(func(x: EnemyData) -> bool: return back.has(x)):
+					_keep(w, prop)
+					var out: Array[EnemyData] = []
+					for x: EnemyData in arr:
+						out.append(back.get(x, x))
+					w.set(prop, out)
+		print("[vs-variant] ns nopromo")
+		return
 	if v == "nogroup":  # 대마도 무리 뛰어내리기 짝 (12-08): 박자 끔 (누더기 왜구 찌르기만)
 		var w := load("res://data/enemies/tsushima_wako.tres") as EnemyData
 		_keep(w, "group_charge")
