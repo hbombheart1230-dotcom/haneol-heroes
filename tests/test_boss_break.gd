@@ -130,16 +130,14 @@ func test_lock_after_break() -> void:
 	assert_float(b.poise.gauge).is_equal(10.0)
 
 
-## 우두머리별 게이지 크기 (BossFeelData.break_gauge_mult, 기본 1): 우두머리가 나올 때 게이지 크기에 곱한다.
+## 우두머리별 게이지 크기 (BossFeelData.break_gauge_mult, 기본 1): 깎는 몫을 이 값으로 나눈다 (2면 두 배 버팀).
 func test_per_boss_gauge_mult() -> void:
 	var d := BOSS.duplicate() as EnemyData
 	d.boss_feel = BOSS.boss_feel.duplicate() as BossFeelData
 	assert_float(BOSS.boss_feel.break_gauge_mult).is_greater(0.0)
-	var plain: Enemy = sp.spawn_at(d, Vector2.ZERO)
-	var size := plain.poise.gauge_max
-	plain.free()
 	d.boss_feel.break_gauge_mult = 2.0
-	sp.boss_data = d
-	var e := sp.spawn_boss()
+	var e: Enemy = sp.spawn_at(d, Vector2.ZERO)
 	e.set_physics_process(false)
-	assert_float(e.poise.gauge_max).is_equal_approx(size * 2.0, 0.01)
+	e.phase_invuln = 0.0
+	BossBreak.chip(e, e.poise.gauge_max * 0.5)
+	assert_float(BossBreak.ratio(e)).is_equal_approx(0.75, 0.01)

@@ -78,6 +78,9 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 		return
 	probe_src[tag] = float(probe_src.get(tag, 0.0)) + amount / e.poise.gauge_max
 	e.set_meta(LAST, EnemyAttack.now_sec())
+	var feel := e.data.boss_feel
+	if feel and feel.break_gauge_mult > 0.0:
+		amount /= feel.break_gauge_mult  # 우두머리별 게이지 크기 (모든 몫을 나눔)
 	e.poise.gauge += amount
 	if e.poise.gauge >= e.poise.gauge_max:
 		open(e, d)
