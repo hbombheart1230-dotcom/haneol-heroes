@@ -18,7 +18,7 @@ extends RefCounted
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow"]
 
 static var _base := {}
 
@@ -41,6 +41,14 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
+	if v == "nothrow":  # 대마도 왜구 던지기 짝 (중간·정예 12-08): 삿갓·모래빛 왜구를 예전 찌르기로
+		for path in ["res://data/enemies/tsushima_wako_a.tres", "res://data/enemies/tsushima_wako_c.tres"]:
+			var t := (load(path) as EnemyData).attack as EnemyAttackData
+			for kv in [["kind", EnemyAttackData.Kind.THRUST], ["trigger_range", 170.0], ["windup", 0.6], ["cooldown", 1.8], ["recovery", 0.35], ["radius", 80.0], ["length", 170.0], ["width", 50.0], ["lob", null], ["patch", null], ["shot_look", null], ["hit_slow", 1.0], ["hit_slow_time", 0.0]]:
+				_keep(t, kv[0])
+				t.set(kv[0], kv[1])
+		print("[vs-variant] ns nothrow")
+		return
 	if v == "nojump":  # 대마도 왜구 뛰어내리기 짝 (중간·정예 12-08): 예전 찌르기
 		var w := load("res://data/enemies/tsushima_wako.tres") as EnemyData
 		var t := w.attack as EnemyAttackData
