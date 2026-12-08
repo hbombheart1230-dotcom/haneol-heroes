@@ -23,7 +23,9 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 			EnemyHits.on_hit(e, e.heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
 		BossPhases.on_damaged(e)  # 보스 단계 (66%·33%)
 		BossCalls.on_damaged(e)  # 체력 40·25·10%에서 그 전장 대형을 부른다
-		if e.poise:
+		if BossBreak.applies(e):  # 우두머리: 피해가 무력화 게이지를 깎는다 (4타·기술은 더)
+			BossBreak.on_damage(e, applied, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)
+		elif e.poise:
 			EnemyHits.on_poise(e, e.poise.on_damage(applied))
 	Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, EnemyHits.number_style(applied, e.heavy_pending),
 		e._bonus if applied > 0 else HitBonus.NONE)
@@ -38,7 +40,7 @@ static func update_mult(e: Enemy) -> void:
 	var facing := ShieldBlock.facing(e, e.attack.aim_dir if e.attack and e.attack.is_busy() else EnemySteer.dir_to_target(e))  # 세운 방패는 고정 앞면
 	e._bonus = EnemyHits.bonus_flags(e)
 	var m := e.brain.damage_mult(e.attack, facing, EnemySteer.dir_to_target(e), e.affix.damage_taken_mult if e.affix else 1.0) \
-		* HitBonus.mult(e._bonus, EnemyHits.impact()) * HeroGrowth.run_damage_mult * (0.0 if e.phase_invuln > 0.0 else 1.0) * FixedGiant.mult(e)  # 영웅 성장 피해 배율 · 고정 거대형 뱃전
+		* HitBonus.mult(e._bonus, EnemyHits.impact()) * HeroGrowth.run_damage_mult * (0.0 if e.phase_invuln > 0.0 else 1.0) * FixedGiant.mult(e) * BossBreak.mult(e)  # 영웅 성장 피해 배율 · 고정 거대형 뱃전
 	if is_equal_approx(m, e._damage_mult):
 		return
 	e._damage_mult = m

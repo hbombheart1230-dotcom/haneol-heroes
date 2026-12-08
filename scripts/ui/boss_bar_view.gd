@@ -27,7 +27,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var b := hud.boss() if hud else null
 	_tick_chip(b, delta)
-	var key := [b.health.current if b else -1, b != null and b.phase_invuln > 0.0]
+	var key := [b.health.current if b else -1, b != null and b.phase_invuln > 0.0, BossBreakBar.redraw_key(b)]
 	if _pace.due(delta, key, hud != null and hud.animating()):
 		queue_redraw()
 
