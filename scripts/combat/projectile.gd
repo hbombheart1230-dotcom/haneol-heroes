@@ -59,7 +59,7 @@ var basic := false
 @export var blade_gap: float = 0.42
 ## 뒤따르는 날의 길이 배율 (짧아야 날 사이 틈이 보인다).
 @export var blade_len: float = 0.5
-## 칼선에서 솟는 물결 (ArtEmerge, HaeilCut): 나온 자리에서 이 px 앞 줄보다 뒤 그림은 안 그린다 (0 = 끔), 이 시간(게임 초) 동안은
+## 칼선에서 솟는 물결 (ArtEmerge, HaeilCut): 나온 자리에서 이 px 앞 줄보다 뒤로는 안 그린다 — 뒤 끝을 줄에 붙여 눌러 그림 (0 = 끔), 이 시간(게임 초) 동안은
 ## 그림을 숨긴다 (칼선이 먼저 그어진 뒤 물이 터져 나옴). 판정은 그대로. art_below_strips = 기술 그림 층에서 그림 띠(칼선) 아래에.
 @export var emerge_px: float = 0.0
 @export var emerge_delay: float = 0.0
@@ -246,7 +246,7 @@ func _draw() -> void:
 			var f := 1.0 - float(g) / float(ghosts + 1)
 			draw_set_transform(Vector2(-ghost_gap * g, 0.0), 0.0, Vector2(1.0, lerpf(0.6, 1.0, f)))
 			var gc := Color(0.85, flicker, 0.0, lerpf(0.2, 0.75, f) * back) if flicker > 0.0 else Color(0.75, 0.9, 1.0, 0.45 * f * f * back)
-			ArtEmerge.draw(self, tex, rect, gc, ArtEmerge.hidden(rect, -ghost_gap * g, 1.0, line), 4.0)
+			ArtEmerge.draw(self, tex, rect, gc, ArtEmerge.hidden(rect, -ghost_gap * g, 1.0, line))
 		for b in range(blades, 0, -1):  # 뒤따르는 날: 저마다 다른 박자로 출렁이며 위아래로 엇갈린다
 			var ph := sin(_age * 19.0 + b * 1.9)
 			var bx := -art_size.x * blade_gap * b
@@ -254,7 +254,7 @@ func _draw() -> void:
 			draw_set_transform(Vector2(bx, art_size.y * 0.14 * (1.0 if b % 2 else -1.0) * ph),
 				0.0, Vector2(bs, lerpf(0.95, 0.7, float(b) / float(blades + 1))))
 			ArtEmerge.draw(self, tex, rect, VfxRamp.pack(1.0, flicker, 0.0, lerpf(0.9, 0.55, float(b) / float(blades + 1)) * back)
-				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back), ArtEmerge.hidden(rect, bx, bs, line), 4.0)
+				if flicker > 0.0 else Color(1, 1, 1, 0.7 * back), ArtEmerge.hidden(rect, bx, bs, line))
 		var ss := _surge_scale()
 		draw_set_transform(Vector2.ZERO, 0.0, ss)
 		ArtEmerge.draw(self, tex, rect, VfxRamp.pack(1.0, flicker, 0.0, main_a) if flicker > 0.0 else Color(1, 1, 1, main_a),

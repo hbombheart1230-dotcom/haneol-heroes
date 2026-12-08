@@ -87,7 +87,7 @@ func test_full_wave_emerges_from_blade_line() -> void:
 func test_art_emerge_clips_behind_line() -> void:
 	var rect := Rect2(-60, -20, 100, 40)  # 그림 x -60~40
 	assert_float(ArtEmerge.line_x(0.0, 10.0, 2.0)).is_equal(-INF)
-	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, -INF)).is_less_equal(-ArtEmerge.FEATHER)  # 자르지 않음 = 다 그림
+	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, -INF)).is_less_equal(0.0)  # 칼선 없음 = 다 그림
 	# 칼선 앞 70px, 크기 2배, 아직 안 나아감 → 탄 좌표 35: 그림 -60~35는 안 그림 (95%)
 	var line := ArtEmerge.line_x(70.0, 0.0, 2.0)
 	assert_float(line).is_equal_approx(35.0, 0.001)
