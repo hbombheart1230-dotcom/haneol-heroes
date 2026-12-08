@@ -127,7 +127,7 @@ func test_lock_after_break() -> void:
 	assert_float(b.poise.gauge).is_equal(0.0)
 	b.set_meta(BossBreak.LOCK_UNTIL, EnemyAttack.now_sec() - 0.01)
 	BossBreak.chip(b, 10.0, d)
-	assert_float(b.poise.gauge).is_equal(10.0)
+	assert_float(b.poise.gauge).is_equal_approx(10.0 / BOSS.boss_feel.break_gauge_mult, 0.001)  # 우두머리별 게이지 크기로 나눔
 
 
 ## 우두머리별 게이지 크기 (BossFeelData.break_gauge_mult, 기본 1): 깎는 몫을 이 값으로 나눈다 (2면 두 배 버팀).
