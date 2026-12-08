@@ -1,7 +1,7 @@
 class_name RecordScroll
 extends Control
 ## 으뜸 다섯 두루마리 (전장 고르기, 사용자 12-08): 패의 기록 줄을 누르면 그 전장·난이도의 으뜸 다섯이 위아래로 펼쳐진다.
-## 줄마다 자리 · 이니셜 · 깬 시간 · 영웅 · 인장(무상). 아무 데나 누르면 말린다. 보기만 (판 밖 성장 없음).
+## 줄마다 자리 · 이니셜 · 깬 시간 · 영웅 · 표시(안 맞음). 아무 데나 누르면 말린다. 보기만 (판 밖 성장 없음).
 ## 붓 그림만: 종이는 붓 획 판(InkPaint.brush_fill), 막대는 붓 획(Ink.stroke).
 
 const W := 580.0
@@ -82,7 +82,7 @@ func _row(i: int, e: Dictionary, at: Vector2) -> void:
 	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(170, 0), RunRecords.clock(float(e.get("t", 0.0))), 28, INK, -1, no, 0)
 	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(270, 0), _hero_name(String(e.get("h", ""))), 22, Color(INK, 0.75), -1, no, 0)
 	if int(e.get("x", 1)) <= 0:
-		StageCardRecord.seal(self, at + Vector2(452, -9), "무상")
+		StageCardRecord.tag(self, at + Vector2(400, -2), "안 맞음", 18, Color(0.45, 0.3, 0.1))
 
 
 static func _hero_name(id: String) -> String:

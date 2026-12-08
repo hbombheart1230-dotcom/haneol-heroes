@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 깬 시간 기록 (사용자 12-08): 오락실 으뜸 다섯(전장 × 난이도, 빠른 순, 이니셜 3자) + 개인 기록(가장 빠름·무패·무상).
+## 깬 시간 기록 (사용자 12-08): 오락실 으뜸 다섯(전장 × 난이도, 빠른 순, 이니셜 3자) + 개인 기록(가장 빠름·첫 도전에 이김·한 대도 안 맞음).
 ## 폰 안 저장만, 판본이 바뀌어도 남고(옛 저장 = 빈 기록), 시뮬·봇은 기록 안 함. 결과 화면 이니셜 새기기·전장 고르기 두루마리.
 
 const HANGUL := "[가-힣]"
@@ -44,7 +44,8 @@ func test_board_order_and_cap() -> void:
 	assert_int(RunRecords.rank_in(list, 299.0)).is_equal(4)
 
 
-## 이긴 판: 다섯 안이면 마지막 이니셜로 넣고, 개인 가장 빠름·인장(무패·무상은 한 번 따면 남음).
+## 이긴 판: 다섯 안이면 마지막 이니셜로 넣고, 개인 가장 빠름·표시. 첫 도전에 이김 = 처음 이긴 판이 진 적 없음 (뒤 판으론 못 땀),
+## 한 대도 안 맞음은 아무 판에서나 따면 남음.
 func test_submit_board_and_personal_best() -> void:
 	var r := RunRecords.submit(&"yi_sun_sin", &"hansan_1592", 1, 230.0, 2, 5)
 	assert_int(r["rank"]).is_equal(0)
@@ -52,12 +53,17 @@ func test_submit_board_and_personal_best() -> void:
 	assert_bool(r["nofall"]).is_false()
 	assert_str(String(RunRecords.board(&"hansan_1592", 1)[0]["i"])).is_equal("AAA")
 	assert_array(RunRecords.board(&"hansan_1592", 0)).is_empty()  # 난이도마다 따로
-	r = RunRecords.submit(&"yi_sun_sin", &"hansan_1592", 1, 260.0, 0, 0)  # 느리지만 무패·무상
+	r = RunRecords.submit(&"yi_sun_sin", &"hansan_1592", 1, 260.0, 0, 0)  # 느리지만 안 맞음 (첫 도전은 이미 지나감)
 	assert_int(r["rank"]).is_equal(1)
 	assert_bool(r["new_best"]).is_false()
 	var b := RunRecords.best(&"yi_sun_sin", &"hansan_1592", 1)
 	assert_float(float(b["t"])).is_equal(230.0)
-	assert_bool(b["nofall"] and b["nohit"]).is_true()
+	assert_bool(r["nofall"]).is_false()
+	assert_bool(b["nofall"]).is_false()
+	assert_bool(b["nohit"]).is_true()
+	r = RunRecords.submit(&"yi_sun_sin", &"hansan_1592", 2, 400.0, 0, 9)  # 지옥 첫 판에 이김
+	assert_bool(r["nofall"]).is_true()
+	assert_bool(RunRecords.best(&"yi_sun_sin", &"hansan_1592", 2)["nofall"]).is_true()
 	assert_dict(RunRecords.best(&"sejong", &"hansan_1592", 1)).is_empty()  # 영웅마다 따로
 
 
@@ -174,7 +180,7 @@ func test_stage_select_record_line_opens_the_scroll() -> void:
 ## 영어: 기록 글에 한글이 남지 않는다.
 func test_record_texts_in_english() -> void:
 	Loc.apply(Loc.EN)
-	var lines := [ResultRecord.line({"t": 200.0, "f": 1, "x": 2}), Loc.t("가장 빨리 %s") % "3:20", Loc.t("무패"), Loc.t("무상"),
+	var lines := [ResultRecord.line({"t": 200.0, "f": 1, "x": 2}), Loc.t("가장 빨리 %s") % "3:20", Loc.t("첫 도전"), Loc.t("안 맞음"), Loc.t("첫 도전에 이김"), Loc.t("한 대도 안 맞음"),
 		Loc.t("으뜸 다섯"), Loc.t("아직 기록이 없다"), Loc.t("새 기록"), Loc.t("으뜸 다섯 %d위 · 이름 새기기") % 1, Loc.t("새겼다"),
 		Loc.t("글자를 위아래로 밀어 바꾼다"), Loc.t("새기기")]
 	for line: String in lines:

@@ -1,13 +1,14 @@
 class_name StageCardRecord
 extends RefCounted
-## 전장 패 아래 기록 한 줄 (사용자 12-08): 고른 난이도로 본 그 영웅의 가장 빠른 시간 + 인장(무패·무상, RunRecords).
+## 전장 패 아래 기록 한 줄 (사용자 12-08): 고른 난이도로 본 그 영웅의 가장 빠른 시간 + 짧은 표시 "첫 도전"·"안 맞음"
+## (RunRecords nofall·nohit, 쉬운 말 — 메인 12-08).
 ## 그 전장·난이도에 으뜸 다섯이 있으면 줄 끝에 작은 두루마리 — 그 줄을 누르면 으뜸 다섯을 펼친다 (RecordScroll).
 ## 그 난이도 기록이 아직 없으면: 보통은 예전 기록 줄 (StageCardDrawer.record_line, 옛 저장 = 보통), 위 단계는 비움.
 
 const PX := 19
-const SEAL_R := 17.0
-## 인장 먹 (금빛 먹 — 붉은 먹은 적 예고 전용).
-const SEAL_INK := Color(0.82, 0.66, 0.3)
+const TAG_PX := 16
+## 표시 먹 (금빛 먹 — 붉은 먹은 적 예고 전용).
+const TAG_INK := Color(0.82, 0.66, 0.3)
 
 
 ## 누를 자리: 패 글 칸 아래쪽 (오른쪽 도장 칸 앞까지), 손가락 높이 48.
@@ -38,20 +39,19 @@ static func draw(c: CanvasItem, r: Rect2, player: HeroData, stage_id: StringName
 		UiStyle.text(c, UiStyle.BODY_FONT, at, text, PX, Color(UiStyle.GOLD, 0.8), -1, Color(0, 0, 0, 0.6), 3)
 		at.x += UiStyle.BODY_FONT.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, PX).x + 12.0
 	var b := RunRecords.best(player.id, stage_id, level) if player else {}
-	for k in [["nofall", "무패"], ["nohit", "무상"]]:
+	for k in [["nofall", "첫 도전"], ["nohit", "안 맞음"]]:
 		if bool(b.get(k[0], false)):
-			seal(c, at + Vector2(SEAL_R, -6.0), k[1])
-			at.x += SEAL_R * 2.0 + 8.0
+			at.x += tag(c, at, k[1], TAG_PX) + 10.0
 	if has_board(stage_id, level):
 		scroll_glyph(c, at + Vector2(14.0, -6.0))
 
 
-## 작은 글 인장: 붓 테 + 가운데 두 글자 (금빛 먹).
-static func seal(c: CanvasItem, ctr: Vector2, word: String, r: float = SEAL_R) -> void:
-	InkPaint.wash(c, ctr, r, Color(0.1, 0.07, 0.05, 0.7))
-	InkPaint.ring(c, ctr, r + 1.0, Color(SEAL_INK, 0.95))
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - r * 1.6, ctr.y + r * 0.3), word, roundi(r * 0.76), SEAL_INK, r * 3.2,
-		Color(0, 0, 0, 0.0), 0)
+## 쉬운 말 표시: 금빛 붓글씨 + 붓 밑줄 (at = 글 왼쪽 아래). 그린 너비를 돌려준다.
+static func tag(c: CanvasItem, at: Vector2, word: String, px: int = TAG_PX, ink: Color = TAG_INK) -> float:
+	var w := UiStyle.TITLE_FONT.get_string_size(Loc.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	Ink.stroke(c, at + Vector2(-2, 5), at + Vector2(w + 2, 3), maxf(px * 0.28, 3.0), Color(ink, 0.6))
+	UiStyle.text(c, UiStyle.TITLE_FONT, at, word, px, ink, -1, Color(0, 0, 0, 0.6), 2)
+	return w
 
 
 ## 말린 두루마리 (누르면 펼침): 굵은 붓 획 하나 + 양 끝 막대.

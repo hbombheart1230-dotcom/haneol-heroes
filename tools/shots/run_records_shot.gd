@@ -1,6 +1,6 @@
 extends SceneTree
 ## 깬 시간 기록 (사용자 12-08) 촬영: (가) 이긴 판 결과 화면 — 기록 띠 + 이니셜 새기기 (새기기 전, 새긴 뒤),
-## (나) 전장 고르기 — 패의 가장 빠름·무패·무상 인장·두루마리 표시, (다) 으뜸 다섯 두루마리 펼침. 그리기 호출은 draws.txt.
+## (나) 전장 고르기 — 패의 가장 빠름·첫 도전·안 맞음 표시·두루마리 표시, (다) 으뜸 다섯 두루마리 펼침. 그리기 호출은 draws.txt.
 ## godot --path . --rendering-driver opengl3 -s res://tools/shots/run_records_shot.gd -- <출력 폴더>
 
 var sv: SubViewport
@@ -32,7 +32,7 @@ func _run() -> void:
 	var yi: HeroData = load("res://data/heroes/yi_sun_sin.tres")
 	var ids := yi.campaign.ids()
 	var s0: StringName = ids[0]
-	for e in [["KSH", 251.0, "sejong", 2], ["JMY", 233.0, "gwanggaeto", 0], ["HHS", 219.0, "yi_sun_sin", 1], ["LEE", 305.0, "shin_saimdang", 3]]:
+	for e in [["KSH", 251.0, "sejong", 2], ["JMY", 233.0, "gwanggaeto", 0], ["SIM", 219.0, "shin_saimdang", 1], ["LEE", 305.0, "shin_saimdang", 3]]:
 		RunRecords.submit(StringName(e[2]), s0, 0, e[1], 0, e[3])
 		RunRecords.carve(s0, 0, RunRecords.board(s0, 0).map(func(x: Dictionary) -> float: return x["t"]).find(e[1]), e[0])
 	for i in 30:

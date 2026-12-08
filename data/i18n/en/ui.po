@@ -1225,11 +1225,17 @@ msgstr "%s %d/%d · branch form at %d"
 msgid "가장 빨리 %s"
 msgstr "Best %s"
 
-msgid "무패"
-msgstr "Unfallen"
+msgid "첫 도전"
+msgstr "1st try"
 
-msgid "무상"
-msgstr "Unhit"
+msgid "첫 도전에 이김"
+msgstr "Won on first try"
+
+msgid "안 맞음"
+msgstr "No hits"
+
+msgid "한 대도 안 맞음"
+msgstr "Not hit once"
 
 #: scripts/ui/record_scroll.gd
 msgid "으뜸 다섯"
