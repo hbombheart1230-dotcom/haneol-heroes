@@ -18,6 +18,9 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/yodong_cover_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/yodong_cover_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/yodong_cover_3.tres" id="hz_3"]
+; 전장 사건 (12-08): 성벽 낙석(양날, 먹) · 적 성벽 궁수 일제 사격(빨강) — 세 구역 모두
+[ext_resource type="Resource" path="res://data/stages/hazards/yodong_rockfall.tres" id="hz_rock"]
+[ext_resource type="Resource" path="res://data/stages/hazards/yodong_wall_volley.tres" id="hz_volley"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/yodong_a.ogg" id="2_music"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_blue.png" id="p_banner_blue"]
 [ext_resource type="Texture2D" path="res://assets/props/hansan/banner_dragon.png" id="p_banner_dragon"]
@@ -141,7 +144,7 @@ exits = PackedVector2Array(-27, -1554)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("hz_rock"), ExtResource("hz_volley")])
 title = "성벽 아래"
 waves = 2
 walk_area = PackedVector2Array(-292, -1047, 281, -1047, 590, -1003, 766, -871, 810, -607, 921, -298, 943, 33, 965, 363, 899, 694, 722, 915, 414, 1201, -27, 1289, -468, 1245, -689, 1091, -799, 804, -843, 363, -843, -77, -733, -430, -579, -695, -468, -915)
@@ -154,7 +157,7 @@ exits = PackedVector2Array(-1, -1091)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("hz_rock"), ExtResource("hz_volley")])
 title = "성벽 위"
 waves = 2
 walk_area = PackedVector2Array(-182, -1091, 193, -1091, 215, -915, 590, -893, 744, -695, 833, -298, 899, 143, 921, 584, 810, 848, 414, 1025, 347, 1223, 347, 1466, -358, 1466, -358, 1223, -402, 1025, -711, 870, -821, 584, -843, 143, -799, -298, -711, -695, -579, -893, -204, -915)
@@ -168,7 +171,7 @@ boss_at = Vector2(6, -1202)
 [resource]
 script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_rock"), ExtResource("hz_volley")])
 id = &"yodong_402"
 enemy_clarity = ExtResource("clarity")
 year_label = "405년"

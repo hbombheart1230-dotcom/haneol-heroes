@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 경복궁 아군 신기전 (전장 사건 12-08, 아군): 적이 몰린 곳에 불화살 다발 넷 — 적만, 금빛 예고.
+; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_ev")
+first_delay = 14.0
+period = 22.0
+boss_period_mult = 1.6
+warn_time = 1.2
+enemy_damage = 45
+hero_damage = 0
+period_mult_by_level = PackedFloat32Array(1, 1, 0.75)
+min_rest = 1.0
+side = 0
+hits = 0
+shape = 0
+aim = 1
+from_wave = 1
+rest_after = 4.0
+count = 4
+spread = 170.0
+radius = 85.0
+enemy_push = 120.0
+shake = 0.35
+strike_vfx = ExtResource("2_hit")
+warn_sfx = &"gugak_buk"
+strike_sfx = &"mat_fire"
+strike_pitch = 0.9

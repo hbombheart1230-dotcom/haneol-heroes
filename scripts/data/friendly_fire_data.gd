@@ -10,6 +10,8 @@ const PATH := "res://data/combat/friendly_fire.tres"
 @export_range(0.0, 2.0) var damage_mult: float = 0.5
 ## 이 그림 배율 이상인 탄만 편을 맞힌다 (EnemyData.shot_scale: 졸병 1.0 · 정예 1.3 · 우두머리·두목 1.6).
 @export var min_shot_scale: float = 1.5
+## 문턱 밑 일반 탄도 이 확률로 편을 맞힌다 (0 = 큰 탄만). 탄마다 한 번 굴림 — 쏜 적 씨앗 + 판 시계로 정해져 시뮬 씨앗마다 같다.
+@export_range(0.0, 1.0) var ordinary_chance: float = 0.0
 ## 쏜 자리에서 이만큼 날아가기 전엔 편을 안 맞힌다 (쏜 적 바로 옆에 붙은 졸병을 쏘자마자 맞히지 않게).
 @export var arm_px: float = 70.0
 ## 같은 무리(FormationBrain) 안에서는 안 맞는다 (횡대 일제 사격은 자기 줄 너머로 쏜다).

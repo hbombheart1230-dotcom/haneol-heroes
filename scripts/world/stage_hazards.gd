@@ -52,6 +52,8 @@ func event_free(asker: Node) -> bool:
 		var k: Variant = c.get(&"clock")
 		if c != asker and k is HazardClock and (k as HazardClock).warning():
 			return false
+		if c != asker and c.has_method(&"lingering") and c.call(&"lingering"):
+			return false  # 남은 소용돌이·눈보라도 보이는 위험 하나
 	return not big_tell_now()
 
 

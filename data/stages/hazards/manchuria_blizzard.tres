@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 만주 눈보라 (전장 사건 12-08, 양날): 영웅 둘레 넓은 자리에 4.5초 바람 — 안의 적·영웅을 모두 한쪽으로 민다 (피해 없음, 방향은 판마다), 먹빛 예고.
+; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배.
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/steam_puff.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_ev")
+first_delay = 16.0
+period = 26.0
+boss_period_mult = 1.6
+warn_time = 1.3
+enemy_damage = 0
+hero_damage = 0
+period_mult_by_level = PackedFloat32Array(1, 1, 0.75)
+min_rest = 1.0
+side = 2
+hits = 2
+shape = 2
+aim = 0
+from_wave = 1
+rest_after = 4.0
+count = 1
+area_size = Vector2(700, 420)
+angle_deg = 0.0
+angle_jitter_deg = 180.0
+enemy_push = 0.0
+shake = 0.15
+linger_time = 4.5
+linger_wind = Vector2(110, 0)
+strike_vfx = ExtResource("2_hit")
+warn_sfx = &"gugak_buk"
+strike_sfx = &"mat_brush"
+strike_pitch = 0.6

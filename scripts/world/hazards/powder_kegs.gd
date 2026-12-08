@@ -1,6 +1,6 @@
 class_name PowderKegs
 extends Node2D
-## 화약통들 (PowderKegData, 대마도부터 — 양날 장치). 누가 치든 (영웅 기본 공격·기술·탄, 적 탄, 다른 통 폭발) 심지가 붙고
+## 화약통들 (PowderKegData, 대마도부터 — 양날 장치). 누가 치든 (영웅 기본 공격·기술·탄·내닫기, 적 탄, 다른 통 폭발) 심지가 붙고
 ## fuse_time 뒤 터져 둘레의 적과 영웅을 모두 날린다. 계산은 KegPlan, 졸병 날리기는 EnemyFling.blast (타격감 세션 것).
 ## 기술이 닿았는지는 ElementEvents로 듣는다 (SkillContext가 판정 원·선을 &"strike"로 알린다 — 기술 파일은 통을 모른다).
 
@@ -19,10 +19,12 @@ var _placed := false
 var _shots: Array = []
 var _flash := {}
 var rim := Node2D.new()
+var _pace: RedrawPace
 
 
 func _init(d: PowderKegData) -> void:
 	data = d
+	_pace = RedrawPace.new(d.idle_redraw_hz)
 	rng.seed = 1419
 	rim.name = "KegRim"
 	rim.z_as_relative = false
@@ -127,6 +129,9 @@ func _physics_process(delta: float) -> void:
 		_hook_melee()
 		_place_all()
 	_scan_shots()
+	var p := host.player
+	if p.is_dashing() and plan.light_in(p.global_position, p.body_radius, data.body_radius, data.fuse_time) > 0:
+		_after_light()  # 내닫기로 지나가도 붙는다 (사용자 12-08: 세종은 기본 공격이 적에게만 쏘는 탄이라 통을 칠 길이 없었다)
 	var any_lit := false
 	for i in plan.at.size():
 		any_lit = any_lit or plan.lit(i)
@@ -138,6 +143,8 @@ func _physics_process(delta: float) -> void:
 	if any_lit:
 		queue_redraw()
 		rim.queue_redraw()
+	elif _pace.due(delta):
+		queue_redraw()  # 쉬는 통: 불꽃 깜박임만 낮은 횟수로
 
 
 ## 날아가는 탄(영웅·적)이 통에 닿으면 붙는다 (탄은 그대로 간다).
@@ -222,19 +229,9 @@ static func _bounds(poly: PackedVector2Array) -> Rect2:
 	return r
 
 
-## 통 그림 (붓으로 그린 소품 한 장). 붙은 통은 깜빡인다.
+## 통 그림: 그을린 통 + 꼰 심지 + 금빛 불꽃 + 금빛 고리 (KegDraw).
 func _draw() -> void:
-	if data.texture == null:
-		return
-	var tex := data.texture
-	var h := data.display_height
-	var w := h * tex.get_width() / maxf(tex.get_height(), 1.0)
-	var blink := 0.5 + 0.5 * sin(EnemyAttack.now_sec() * 40.0)
-	for i in plan.at.size():
-		if not plan.alive(i):
-			continue
-		var col := Color.WHITE.lerp(data.fuse_flash, blink) if plan.lit(i) else Color.WHITE
-		draw_texture_rect(tex, Rect2(plan.at[i] - Vector2(w * 0.5, h * 0.8), Vector2(w, h)), false, col)
+	KegDraw.draw(self, data, plan, EnemyAttack.now_sec())
 
 
 ## 붙은 통의 폭발 둘레 (먹 고리 + 옅은 번짐, 심지가 탈수록 짙게) — 양날 장치라 먹색.
@@ -244,4 +241,6 @@ func _draw_rim() -> void:
 			continue
 		var k := 1.0 - clampf(plan.fuse[i] / maxf(data.fuse_time, 0.001), 0.0, 1.0)
 		InkPaint.wash(rim, plan.at[i], data.blast_radius, Color(data.ring_color, 0.12 + 0.18 * k))
-		InkPaint.ring(rim, plan.at[i], data.blast_radius, Color(data.ring_color, 0.5 + 0.4 * k))
+		for s in 3:  # 끊긴 붓 호 셋 (매끈한 원 대신, 그림 검사 12-08): 심지가 탈수록 짙고 굵게
+			var a0 := float(i) * 1.3 + TAU * s / 3.0
+			InkPaint.arc(rim, plan.at[i], data.blast_radius, a0, a0 + TAU / 3.0 - 0.35, 12.0 + 8.0 * k, Color(data.ring_color, 0.55 + 0.4 * k), 10)

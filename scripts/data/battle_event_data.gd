@@ -37,6 +37,8 @@ enum Aim { HERO, CROWD, VIEW }
 ## 줄 방향(도, 0 = 가로) ± 흔들림(도).
 @export var angle_deg: float = 0.0
 @export var angle_jitter_deg: float = 0.0
+## 우두머리 몸 둘레 이 거리(px) 안에는 자리를 두지 않는다 (0 = 상관없음): 명량 기함 뱃전처럼 큰 고정 우두머리 위에 뜨지 않게.
+@export var boss_clear: float = 0.0
 ## 영웅을 노릴 때 영웅이 걷는 쪽으로 앞당기는 시간(초, 0 = 지금 자리). 예고가 길수록 그대로 서 있으면 맞는다.
 @export var lead_time: float = 0.0
 
@@ -50,6 +52,17 @@ enum Aim { HERO, CROWD, VIEW }
 @export var warn_sfx: StringName = &"gugak_buk"
 @export var strike_sfx: StringName = &"e_heavy"
 @export var strike_pitch: float = 0.8
+
+@export_group("남는 자리")
+## 친 뒤 그 자리가 linger_time초 남아 안에 선 것을 움직인다 (0 = 안 남음): 소용돌이 끌림·눈보라 밀림·먹물 미끄러짐.
+## 움직임은 hits가 정한 쪽에만 (양날이면 적·영웅 모두). 몸으로 밀고 걸을 곳 밖으로는 안 나간다.
+@export var linger_time: float = 0.0
+## 가운데로 끄는 빠르기(px/s, 음수면 밀어냄).
+@export var linger_pull: float = 0.0
+## 한쪽으로 미는 바람(px/s, 방향 포함). 바람 방향은 사건 방향(angle_deg ± 흔들림)으로 돌린다.
+@export var linger_wind: Vector2 = Vector2.ZERO
+## 자기 움직임 쪽으로 더 미끄러지는 빠르기(px/s): 움직이면 가던 쪽으로 더 밀려 빨라지고 세우기 어렵다 (서 있으면 안 밀림).
+@export var linger_slide: float = 0.0
 
 @export_group("그림")
 ## 예고 색 (편에 맞춰: 적 인주 빨강 / 아군 금 / 양날 먹). 비면 편 기본색.

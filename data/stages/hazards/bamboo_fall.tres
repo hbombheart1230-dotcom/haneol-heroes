@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BattleEventData" format=3]
+
+; 초충도·오죽헌 대숲 쓰러짐 (전장 사건 12-08, 양날): 적이 몰린 곳을 지나는 줄로 대나무가 쓰러진다 — 줄의 적·영웅 모두, 먹빛 예고.
+; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
+[ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
+
+[resource]
+script = ExtResource("1_ev")
+first_delay = 18.0
+period = 24.0
+boss_period_mult = 1.6
+warn_time = 1.4
+enemy_damage = 55
+hero_damage = 9
+period_mult_by_level = PackedFloat32Array(1, 1, 0.75)
+min_rest = 1.0
+side = 2
+hits = 2
+shape = 1
+aim = 1
+from_wave = 1
+rest_after = 4.0
+count = 1
+half_width = 45.0
+length = 700.0
+angle_deg = 0.0
+angle_jitter_deg = 60.0
+enemy_push = 120.0
+hero_push = 80.0
+hero_push_time = 0.22
+shake = 0.35
+strike_vfx = ExtResource("2_hit")
+warn_sfx = &"gugak_buk"
+strike_sfx = &"e_heavy"
+strike_pitch = 0.7

@@ -23,6 +23,8 @@
 [ext_resource type="Resource" path="res://data/formations/tsushima_archer_line_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+; 전장 사건 (12-08)
+[ext_resource type="Resource" path="res://data/stages/hazards/tsushima_wako_cannon.tres" id="ev_tsushima_wako_cannon"]
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_fire_3.tres" id="hz_3"]
@@ -154,7 +156,7 @@ exits = PackedVector2Array(83, -1621)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("hz_keg")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon")])
 title = "불타는 어촌"
 look = ExtResource("look_village")
 waves = 2
@@ -167,7 +169,7 @@ exits = PackedVector2Array(105, -1422)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("hz_keg")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon")])
 title = "니로 숲"
 look = ExtResource("look_forest")
 waves = 2
@@ -181,7 +183,7 @@ boss_at = Vector2(61, -1367)
 [resource]
 script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_keg")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon")])
 id = &"tsushima_1419"
 telegraph_fill_mult = 1.3
 year_label = "1419년"

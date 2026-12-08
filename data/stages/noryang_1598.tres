@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://data/formations/noryang_gunner_line_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
 [ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+; 전장 사건 (12-08)
+[ext_resource type="Resource" path="res://data/stages/hazards/noryang_fire_arrows.tres" id="ev_noryang_fire_arrows"]
 [ext_resource type="Resource" path="res://data/stages/hazards/noryang_fire_1.tres" id="hz_1"]
 [ext_resource type="Resource" path="res://data/stages/hazards/noryang_fire_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/noryang_fire_3.tres" id="hz_3"]
@@ -139,7 +141,7 @@ exits = PackedVector2Array(17, -1180)
 
 [sub_resource type="Resource" id="Zone_enemy"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_2")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_2"), ExtResource("ev_noryang_fire_arrows")])
 title = "갯벌"
 waves = 2
 wash = Color(0.2, 0.34, 0.62, 0.12)
@@ -153,7 +155,7 @@ exits = PackedVector2Array(17, -1554)
 
 [sub_resource type="Resource" id="Zone_flag"]
 script = ExtResource("z_script")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_3")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_3"), ExtResource("ev_noryang_fire_arrows")])
 title = "좌초 대장선"
 waves = 2
 wash = Color(0.22, 0.32, 0.6, 0.14)
@@ -168,7 +170,7 @@ boss_at = Vector2(78, -1114)
 [resource]
 script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
-hazards = Array[ExtResource("h_script")]([ExtResource("hz_1")])
+hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_noryang_fire_arrows")])
 id = &"noryang_1598"
 enemy_clarity = ExtResource("clarity")
 year_label = "1598년"
