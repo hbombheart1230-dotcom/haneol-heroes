@@ -192,7 +192,7 @@ func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> 
 	if aim_view_margin < 0.0 or cam == null:
 		return pts
 	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
-	var c := cam.get_screen_center_position()
+	var c := CameraView.center(cam)  # 흔들림 뺀 화면 (겨눔)
 	var n := pts.size() - (1 if keep_last else 0)
 	if view_drop_outside:
 		return drop_outside(pts, n, c - half, c + half)
@@ -388,6 +388,6 @@ func view_reach(node: Node, origin: Vector2, dir: Vector2) -> float:
 	if aim_view_margin < 0.0 or cam == null or dir.length_squared() < 0.0001:
 		return INF
 	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
-	var c := cam.get_screen_center_position()
+	var c := CameraView.center(cam)  # 흔들림 뺀 화면 (겨눔)
 	var k := fit_scale(origin, PackedVector2Array([origin + dir.normalized() * 100000.0]), c - half, c + half)
 	return maxf(k * 100000.0, 0.0)

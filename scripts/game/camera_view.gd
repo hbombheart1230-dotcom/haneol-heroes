@@ -1,0 +1,25 @@
+class_name CameraView
+extends RefCounted
+## 판정용 화면 (메인 12-08 "연출이 판정에 새면 안 됨"): 카메라 연출(화면 흔들림·튕김 = Camera2D.offset, Feedback이 매 프레임 씀)을 뺀
+## 카메라 중심과 보이는 영역. 적 등장 자리·주머니·쏘기 화면 판정·별 겨눔·전장 사건 자리·탄 지우기가 이것을 쓴다.
+## 예전엔 흔들린 화면 중심(get_screen_center_position·canvas transform)을 써서 흔들림 난수가 판정에 새, 같은 씨앗 판이 첫 타격부터
+## 갈렸다 (자동 조작 [vs-trace] f80, 난이도 세션 12-08). 그림(가장자리 표시·끝 연출 등)은 흔들린 화면 그대로 쓴다.
+
+
+## 흔들림을 뺀 카메라 중심 (따라가기·전장 끝 막힘은 그대로).
+static func center(cam: Camera2D) -> Vector2:
+	return cam.get_screen_center_position() - cam.offset
+
+
+## 보이는 화면 반폭·반높이 (월드 px, 줌 반영).
+static func half(vp: Viewport, cam: Camera2D) -> Vector2:
+	return vp.get_visible_rect().size / cam.zoom * 0.5
+
+
+## 흔들림을 뺀 보이는 월드 영역. 카메라가 없으면 빈 Rect2 (부르는 쪽이 먼저 본다).
+static func rect(vp: Viewport) -> Rect2:
+	var cam := vp.get_camera_2d() if vp else null
+	if cam == null:
+		return Rect2()
+	var h := half(vp, cam)
+	return Rect2(center(cam) - h, h * 2.0)
