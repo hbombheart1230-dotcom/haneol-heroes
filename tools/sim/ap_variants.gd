@@ -46,6 +46,15 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		st.boss = load("res://tools/sim/probe_data/%s_prev.tres" % st.boss.id)
 		print("[vs-variant] ns boss_prev")
 		return
+	if v.begins_with("rk_"):  # 레이드 손잡이 (12-08): rk_<카운터 깎기 %>_<기술 배율 ×10>_<다시 차기 ‰/초>_<무력화 피해 %>_<무력화 뒤 잠금 초>
+		var q := v.split("_")
+		for pair in [[BossCounter.DATA, "chip_frac", float(q[1]) / 100.0], [BossBreak.DATA, "heavy_mult", float(q[2]) / 10.0],
+				[BossBreak.DATA, "regen_per_sec", float(q[3]) / 1000.0], [BossBreak.DATA, "break_damage_mult", float(q[4]) / 100.0],
+				[BossBreak.DATA, "lock_after", float(q[5])]]:
+			_keep(pair[0], pair[1])
+			(pair[0] as Resource).set(pair[1], pair[2])
+		print("[vs-variant] ns %s" % v)
+		return
 	if v == "raid_off":  # 레이드 짝 (12-08): 무력화 게이지·카운터 신호 끔 (옛 짧은 기절 규칙)
 		_keep(BossBreak.DATA, "enabled")
 		BossBreak.DATA.set("enabled", false)
