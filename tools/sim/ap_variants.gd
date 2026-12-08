@@ -25,6 +25,23 @@ const PROMO_BACK := [
 	["res://data/enemies/fg_hunt_bowman.tres", "res://data/enemies/fg_soldier.tres"],
 	["res://data/enemies/fg_driver_elite.tres", "res://data/enemies/fg_soldier.tres"],
 	["res://data/enemies/fg_clan_chief.tres", "res://data/enemies/fg_driver.tres"],
+	["res://data/enemies/my_raid_warrior.tres", "res://data/enemies/waegun_captain.tres"],
+	["res://data/enemies/my_gun_leader.tres", "res://data/enemies/waegun_soldier.tres"],
+	["res://data/enemies/my_ronin_elite.tres", "res://data/enemies/waegun_soldier.tres"],
+	["res://data/enemies/my_vice_admiral.tres", "res://data/enemies/myeong_ronin.tres"],
+	["res://data/enemies/ny_drum_signal.tres", "res://data/enemies/waegun_soldier.tres"],
+	["res://data/enemies/ny_fire_warrior.tres", "res://data/enemies/waegun_captain.tres"],
+	["res://data/enemies/ny_twin_blade.tres", "res://data/enemies/waegun_soldier.tres"],
+	["res://data/enemies/ny_ironclad_elite.tres", "res://data/enemies/waegun_captain.tres"],
+	["res://data/enemies/ny_flagship_captain.tres", "res://data/enemies/noryang_ironclad.tres"],
+	["res://data/enemies/cc2_bamboo_mantis.tres", "res://data/enemies/cc_mantis_captain.tres"],
+	["res://data/enemies/cc2_hopper_leader.tres", "res://data/enemies/cc_mantis_captain.tres"],
+	["res://data/enemies/cc2_frog_elite.tres", "res://data/enemies/cc2_mouse.tres"],
+	["res://data/enemies/cc2_old_frog.tres", "res://data/enemies/cc2_frog.tres"],
+	["res://data/enemies/mk_ink_mantis.tres", "res://data/enemies/cc_mantis_captain.tres"],
+	["res://data/enemies/mk_beetle_drummer.tres", "res://data/enemies/cc_mantis_captain.tres"],
+	["res://data/enemies/mk_squirrel_elite.tres", "res://data/enemies/mk_mouse.tres"],
+	["res://data/enemies/mk_mantis_chief.tres", "res://data/enemies/mk_squirrel.tres"],
 ]
 
 const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev", "nob3", "nocry", "nogroup", "nopromo"]
