@@ -34,7 +34,7 @@ var progress: CampaignProgress
 var notice: String = ""
 var _notice_left: float = 0.0
 var _press_index: int = -1
-var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도, -10-i 칸 i 인장, -20-i 칸 i 기록 줄
+var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도, -10-i 칸 i 인장, -100-i 칸 i 기록 줄
 ## 칸마다 인장 단추의 단계 (없으면 null): 열 때·보는 영웅이 바뀔 때 다시 센다.
 var _seals: Array[DifficultyData] = []
 ## 이번에 띄울 처음 한 번 인장 안내 (없으면 null).
@@ -171,7 +171,7 @@ func what_at(pos: Vector2) -> int:
 			return -10 - i
 	for i in slot_count():  # 기록 줄 (으뜸 다섯이 있을 때만 두루마리를 펼친다, 없으면 패 누름)
 		if StageCardRecord.rect(card_rect(i)).has_point(pos) and StageCardRecord.has_board(view_hero.campaign.slots[i].id, shown_level(i)):
-			return -20 - i
+			return -100 - i
 	for i in slot_count():
 		if card_rect(i).has_point(pos):
 			return i
@@ -209,11 +209,11 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	return press(w)
 
 
-## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -10-i 칸 i 인장, -20-i 칸 i 기록 줄, 0.. 전장).
+## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -10-i 칸 i 인장, -100-i 칸 i 기록 줄, 0.. 전장).
 func press(w: int) -> bool:
-	if w <= -20:  # 기록 줄: 그 전장·난이도의 으뜸 다섯 두루마리
-		var id: StringName = view_hero.campaign.slots[-20 - w].id
-		scroll.open(id, shown_level(-20 - w), progress.stage_of(id).title if progress.stage_of(id) else "")
+	if w <= -100:  # 기록 줄: 그 전장·난이도의 으뜸 다섯 두루마리
+		var id: StringName = view_hero.campaign.slots[-100 - w].id
+		scroll.open(id, shown_level(-100 - w), progress.stage_of(id).title if progress.stage_of(id) else "")
 		return true
 	if w <= -10:  # 인장: 그 단계로 바꿔 저장하고 바로 그 전장에 (난이도 단추에도 보인다)
 		var e := seal_of(-10 - w)

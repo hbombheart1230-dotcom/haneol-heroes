@@ -3,7 +3,7 @@ extends RefCounted
 ## 이긴 판 결과 화면 아래 기록 띠 (사용자 12-08): "깬 시간 3:52 · 쓰러짐 0 · 맞음 3" + 새 기록 · 무패 · 무상 인장.
 ## 쓰러짐 = 이 전장·난이도에서 이기기 전 진 판 수, 맞음 = 이 판에 맞은 수 (RunRecords). 으뜸 다섯에 들면 그 아래 InitialsCarve.
 
-const H := 112.0
+const H := 124.0
 const GAP := 16.0
 
 
@@ -31,12 +31,12 @@ static func draw(c: CanvasItem, panel: Rect2, r: Dictionary) -> void:
 		marks.append("무패")
 	if bool(r.get("nohit", false)):
 		marks.append("무상")
-	var x := b.get_center().x - (marks.size() - 1) * 50.0
+	var x := b.get_center().x - (marks.size() - 1) * 55.0
 	for m: String in marks:
-		var ctr := Vector2(x, b.position.y + 80)
+		var ctr := Vector2(x, b.position.y + 86)
 		if m == "새 기록":  # 금빛 붓글씨 + 붓 밑줄
 			Ink.stroke(c, ctr + Vector2(-40, 12), ctr + Vector2(40, 10), 6.0, Color(UiStyle.GOLD, 0.8))
 			UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - 50, ctr.y + 6), m, 24, UiStyle.GOLD, 100.0)
 		else:
-			StageCardRecord.seal(c, ctr, m)
-		x += 100.0
+			StageCardRecord.seal(c, ctr, m, 26.0)
+		x += 110.0

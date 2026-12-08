@@ -82,7 +82,7 @@ func _run() -> void:
 	GameSettings.run_records = kept
 	sel.open(yi, CampaignProgress.new(stages, GameSettings.hero_cleared), all)
 	await _shot(dir.path_join("stage_select_records.png"), "stage_select_records")
-	sel.press(-20)
+	sel.press(-100)
 	for i in 30:
 		await process_frame
 	await _shot(dir.path_join("stage_select_scroll.png"), "stage_select_scroll")

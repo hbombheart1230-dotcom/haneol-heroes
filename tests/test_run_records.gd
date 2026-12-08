@@ -118,6 +118,11 @@ func test_initials_carve_swipe_and_confirm() -> void:
 	c.handle_drag(0, t2 + Vector2(0, 50))  # 아래로 한 글자: A 앞은 Z
 	c.handle_touch(0, t2 + Vector2(0, 50), false)
 	assert_str(c.initials()).is_equal("ACZ")
+	var gap := Vector2(c.tile_rect(0).position.x, c.rect().position.y + 20.0)  # 칸 밖(제목)에서 시작한 밀기는 글자를 안 바꾼다
+	c.handle_touch(0, gap, true)
+	c.handle_drag(0, gap - Vector2(0, 300))
+	c.handle_touch(0, gap - Vector2(0, 300), false)
+	assert_str(c.initials()).is_equal("ACZ")
 	var b := c.button_rect().get_center()
 	c.handle_touch(0, b, true)
 	c.handle_touch(0, b, false)
@@ -151,7 +156,7 @@ func test_stage_select_record_line_opens_the_scroll() -> void:
 	var at := StageCardRecord.rect(sel.card_rect(0)).get_center()
 	assert_int(sel.what_at(at)).is_equal(0)  # 기록 없음 → 패
 	RunRecords.submit(&"yi_sun_sin", s0, 0, 200.0, 0, 0)
-	assert_int(sel.what_at(at)).is_equal(-20)
+	assert_int(sel.what_at(at)).is_equal(-100)
 	var picked: Array = []
 	sel.stage_picked.connect(func(id: StringName) -> void: picked.append(id))
 	sel.handle_touch(0, at, true)

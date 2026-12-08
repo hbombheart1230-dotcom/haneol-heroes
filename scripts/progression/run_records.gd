@@ -96,10 +96,10 @@ static func carve(stage_id: StringName, level: int, rank: int, initials: String)
 	if not valid_initials(initials):
 		return false
 	var root := _root()
-	root["initials"] = initials
 	var list: Array = root["board"].get(board_key(stage_id, level), [])
 	if rank < 0 or rank >= list.size():
 		return false
+	root["initials"] = initials
 	list[rank]["i"] = initials
 	return true
 

@@ -47,10 +47,10 @@ static func draw(c: CanvasItem, r: Rect2, player: HeroData, stage_id: StringName
 
 
 ## 작은 글 인장: 붓 테 + 가운데 두 글자 (금빛 먹).
-static func seal(c: CanvasItem, ctr: Vector2, word: String) -> void:
-	InkPaint.wash(c, ctr, SEAL_R, Color(0.1, 0.07, 0.05, 0.7))
-	InkPaint.ring(c, ctr, SEAL_R + 1.0, Color(SEAL_INK, 0.95))
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - SEAL_R * 1.6, ctr.y + 5.0), word, 13, SEAL_INK, SEAL_R * 3.2,
+static func seal(c: CanvasItem, ctr: Vector2, word: String, r: float = SEAL_R) -> void:
+	InkPaint.wash(c, ctr, r, Color(0.1, 0.07, 0.05, 0.7))
+	InkPaint.ring(c, ctr, r + 1.0, Color(SEAL_INK, 0.95))
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - r * 1.6, ctr.y + r * 0.3), word, roundi(r * 0.76), SEAL_INK, r * 3.2,
 		Color(0, 0, 0, 0.0), 0)
 
 

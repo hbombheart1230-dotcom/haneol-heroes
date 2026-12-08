@@ -20,6 +20,8 @@ var _touch := -1
 var _y0 := 0.0
 var _base := 0
 var _on_button := false
+## 이번 누름이 글자 칸에서 시작했나 (아니면 밀어도 글자가 안 바뀐다, 독립 검토).
+var _on_tile := false
 
 
 static func make(p_hud: Hud, r: Dictionary) -> InitialsCarve:
@@ -97,15 +99,18 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 			return false
 		_touch = index
 		_on_button = button_rect().has_point(pos)
+		_on_tile = false
 		for i in 3:
 			if tile_rect(i).grow(10.0).has_point(pos):
 				selected = i
 				_y0 = pos.y
 				_base = letters[i]
+				_on_tile = true
 		return true
 	if index != _touch:
 		return false
 	_touch = -1
+	_on_tile = false
 	if _on_button and button_rect().has_point(pos):
 		carve()
 	_on_button = false
@@ -114,9 +119,9 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 
 ## 위로 밀면 다음 글자, 아래로 밀면 앞 글자 (STEP_PX마다 한 글자).
 func handle_drag(index: int, pos: Vector2) -> bool:
-	if index != _touch or _on_button or carved:
+	if index != _touch or not _on_tile or carved:
 		return false
-	letters[selected] = posmod(_base + int((_y0 - pos.y) / STEP_PX), RunRecords.LETTERS.length())
+	letters[selected] = posmod(_base + roundi((_y0 - pos.y) / STEP_PX), RunRecords.LETTERS.length())
 	return true
 
 

@@ -4,7 +4,7 @@ extends Control
 ## 줄마다 자리 · 이니셜 · 깬 시간 · 영웅 · 인장(무상). 아무 데나 누르면 말린다. 보기만 (판 밖 성장 없음).
 ## 붓 그림만: 종이는 붓 획 판(InkPaint.brush_fill), 막대는 붓 획(Ink.stroke).
 
-const W := 560.0
+const W := 580.0
 const ROW_H := 62.0
 const OPEN_TIME := 0.28
 const PAPER := Color(0.9, 0.84, 0.7, 0.97)
@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 
 ## 다 펼친 종이 칸 (화면 가운데).
 func paper_rect() -> Rect2:
-	var h := 150.0 + ROW_H * maxi(rows.size(), 1)
+	var h := 176.0 + ROW_H * maxi(rows.size(), 1)
 	return Rect2(size.x * 0.5 - W * 0.5, size.y * 0.42 - h * 0.5, W, h)
 
 
@@ -58,7 +58,7 @@ func _draw() -> void:
 	var k := 1.0 - pow(1.0 - _t / OPEN_TIME, 3.0)
 	var r := Rect2(full.position.x, full.get_center().y - full.size.y * 0.5 * k, W, maxf(full.size.y * k, 1.0))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.6 * k))
-	InkPaint.brush_fill(self, r, PAPER, 0.7, maxi(int(r.size.y / 60.0), 1))
+	InkPaint.brush_fill(self, r.grow_individual(0, -10, 0, -10), PAPER, 0.7, maxi(int(r.size.y / 34.0), 1))  # 촘촘히: 가장자리만 붓 결
 	for y in [r.position.y, r.end.y]:  # 위아래 막대
 		Ink.stroke(self, Vector2(r.position.x - 24, y), Vector2(r.end.x + 24, y), 16.0, Color(0.24, 0.15, 0.08))
 		for x in [r.position.x - 26.0, r.end.x + 26.0]:
@@ -67,12 +67,12 @@ func _draw() -> void:
 		return
 	var lv := DifficultyLook.of_level(level)
 	var head := "%s · %s" % [Loc.t(title), Loc.t(lv.title)] if title != "" and lv else Loc.t(title)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 56), "으뜸 다섯", 38, INK, W, Color(0, 0, 0, 0), 0)
-	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 90), head, 20, Color(INK, 0.75), W, Color(0, 0, 0, 0), 0)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 72), "으뜸 다섯", 38, INK, W, Color(0, 0, 0, 0), 0)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 104), head, 20, Color(INK, 0.75), W, Color(0, 0, 0, 0), 0)
 	if rows.is_empty():
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 140), "아직 기록이 없다", 24, INK, W, Color(0, 0, 0, 0), 0)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 156), "아직 기록이 없다", 24, INK, W, Color(0, 0, 0, 0), 0)
 	for i in rows.size():
-		_row(i, rows[i], Vector2(r.position.x + 40.0, r.position.y + 140.0 + ROW_H * i))
+		_row(i, rows[i], Vector2(r.position.x + 48.0, r.position.y + 156.0 + ROW_H * i))
 
 
 func _row(i: int, e: Dictionary, at: Vector2) -> void:
