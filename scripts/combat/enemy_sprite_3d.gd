@@ -159,8 +159,9 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	rig.set_facing(face, e.get_physics_process_delta_time())
 	var a := e.attack
 	if frame_driven and a and clip.has("times"):
+		var wr := BossMotion.ratios(e)
 		var t := attack_time(clip["times"], e.data.sprite_sheet.strike_frame(anim),
-			a.state == EnemyAttack.State.RECOVER, a.windup_ratio(), a.recover_ratio())
+			a.state == EnemyAttack.State.RECOVER, wr.x, wr.y)
 		rig.play_body(anim, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
 	else:
 		rig.play_body(anim, false, -1.0, e.sprite.speed_scale)
