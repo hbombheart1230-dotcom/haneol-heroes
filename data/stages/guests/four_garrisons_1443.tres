@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="StageGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/stage_guest_data.gd" id="1_g"]
+[ext_resource type="Script" path="res://scripts/data/stage_guest_row.gd" id="2_r"]
+[ext_resource type="Resource" path="res://data/enemies/gu_yan_rider.tres" id="e0"]
+[ext_resource type="Resource" path="res://data/enemies/gu_khitan_shaman.tres" id="e1"]
+
+[sub_resource type="Resource" id="Row_0"]
+script = ExtResource("2_r")
+enemy = ExtResource("e0")
+slot = 1
+chance = PackedFloat32Array(0.0, 0.0, 1.0)
+replace_id = &"fg_archer"
+intro = "북방 숲을 헤매던 후연 돌격 기병"
+
+[sub_resource type="Resource" id="Row_1"]
+script = ExtResource("2_r")
+enemy = ExtResource("e1")
+slot = 0
+chance = PackedFloat32Array(0.0, 0.35, 0.5)
+wave = 4
+intro = "잊힌 싸움터에서 길을 잃은 거란 무당"
+
+[resource]
+script = ExtResource("1_g")
+rows = Array[ExtResource("2_r")]([SubResource("Row_0"), SubResource("Row_1")])
+max_guests = 2

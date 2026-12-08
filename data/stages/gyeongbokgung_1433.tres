@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="StageTheme" format=3]
 
 [ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring.tres" id="f_form"]
+[ext_resource type="Resource" path="res://data/stages/guests/gyeongbokgung_1433.tres" id="g_guests"]
 [ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
 [ext_resource type="Resource" path="res://data/formations/gyeongbok_jurchen_ring_w1.tres" id="f_w1"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
@@ -118,6 +119,7 @@ xp_mult = 1.3
 call_formation = ExtResource("f_form")
 call_label = "궁수 원진!"
 rise_rim = Color(0.96, 0.86, 0.6, 0.85)
+guests = ExtResource("g_guests")
 
 [sub_resource type="Resource" id="Zone_gate"]
 script = ExtResource("z_script")
