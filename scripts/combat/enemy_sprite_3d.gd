@@ -14,9 +14,7 @@ const META := &"live3d_rig"
 const PV3D := preload("res://scripts/player/player_view_3d.gd")
 ## 켜기 설정 (자동 로드 이름은 도구 스크립트(-s)에서 안 보여 경로로).
 const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
-## 동작 묶음 미리 만들기 (3D 클래스를 써서 경로로만).
-const PREBUILD := "res://scripts/art/live3d/live3d_prebuild.gd"
-## 첫 그리기 예열 노드 (3D 클래스를 써서 경로로만).
+## 첫 등장 예열 노드: 동작 묶음 나눠 만들기 + 첫 그리기 (3D 클래스를 써서 경로로만).
 const WARM_RIG := "res://scripts/art/live3d/live3d_warm_rig.gd"
 
 
@@ -51,7 +49,6 @@ static func warm(list: Array) -> void:
 		if not paths.is_empty():
 			_keep.append(load(SHADER))
 			_keep.append(load(RIG_SCRIPT))  # 리그 스크립트도: attach_data가 첫 3D 적이 생길 때 읽던 것 (Codex 5251b784)
-			load(PREBUILD).call("start", jobs)  # 동작 묶음도 뒤에서 (첫 등장 프레임에 만들면 S20 72ms)
 	var have := _pre.pending()
 	if have.size() == paths.size() and paths.all(func(p: String) -> bool: return have.has(p)):
 		return  # 같은 무대를 다시 (main._ready 뒤 begin_run): 읽어 둔 것을 그대로 (다시 읽지 않게, 독립 검토)
@@ -60,7 +57,8 @@ static func warm(list: Array) -> void:
 		_pre.request(p)
 
 
-## 판 시작 (main.begin_run, warm 뒤): 모델·동작 묶음이 준비되면 보이지 않는 리그를 몇 프레임 그려 첫 그리기를 미리 치른다.
+## 판 시작 (main.begin_run, warm 뒤): 모델을 다 읽으면 동작 묶음을 프레임마다 나눠 만들고, 보이지 않는 리그를 몇 프레임 그려
+## 첫 그리기를 미리 치른다 (우두머리 등장 프레임 S20 72ms → 판 시작에 나눔).
 static func warm_rigs(parent: Node) -> void:
 	if parent == null or _jobs.is_empty() or not Switch.enabled():
 		return

@@ -43,6 +43,7 @@ func _run() -> void:
 		out["tree"] = _ms(t)
 		m.free()
 		Lib._cache.clear()
+		Lib._partial.clear()
 	e.sprite_sheet.shared_sprite_frames()  # 게임은 판 시작에 SheetPreload가 시트를 읽어 둔다
 	var grunt: Enemy = ENEMY_SCENE.instantiate()  # 판처럼 졸병이 먼저 나와 공용 비용(장면·스크립트·셰이더)을 치른 뒤
 	grunt.data = load("res://data/enemies/yodong_soldier.tres")

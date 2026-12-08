@@ -113,29 +113,46 @@ func test_boss_gets_3d_when_on_and_sprite_when_off() -> void:
 		assert_int(off.sprite.sprite_frames.get_frame_count(&"idle_0")).is_greater(1)
 
 
-## 등장 끊김 (S20 72ms): 판 시작 warm이 동작 묶음을 뒤에서 미리 만들고, warm_rigs가 준비된 뒤 보이지 않는 리그를
-## 몇 프레임 그리고 스스로 지운다.
-func test_warm_prebuilds_library_and_warm_rig_cleans_up() -> void:
+## 등장 끊김 (S20 72ms): 판 시작 warm_rigs가 모델을 읽은 뒤 동작 묶음을 프레임마다 나눠 만들고
+## 보이지 않는 리그를 몇 프레임 그린 다음 스스로 지운다. 등장이 먼저면 남은 묶음을 그 자리에서 마저 만든다.
+func test_warm_rig_builds_library_over_frames_and_cleans_up() -> void:
 	const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
-	const Prebuild := preload("res://scripts/art/live3d/live3d_prebuild.gd")
 	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
 	ProjectSettings.set_setting(Switch.SETTING, true)
 	var e: EnemyData = load(BOSSES.keys()[0])
 	var d := EnemySprite3D.live_data(e)
 	Lib._cache.clear()
+	Lib._partial.clear()
 	EnemySprite3D.warm([e])
-	Prebuild.finish()
-	assert_bool(Lib.has_built(d)).is_true()
 	var holder := auto_free(Node.new()) as Node
 	add_child(holder)
 	EnemySprite3D.warm_rigs(holder)
 	assert_int(holder.get_child_count()).is_equal(1)
 	var t0 := Time.get_ticks_msec()
-	while holder.get_child_count() > 0 and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 만든다
+	var steps := 0
+	while holder.get_child_count() > 0 and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 시작
 		await get_tree().process_frame
-	assert_int(holder.get_child_count()).is_equal(0)  # 예열 노드가 리그를 그리고 지운 뒤 스스로 빠짐
+		steps += 1
+	assert_int(holder.get_child_count()).is_equal(0)
+	assert_bool(Lib.has_built(d)).is_true()
+	assert_int(steps).is_greater(d.clips.size())  # 한 프레임에 다 만들지 않았다
 	ProjectSettings.set_setting(Switch.SETTING, was)
 	EnemySprite3D.warm([])
+
+
+## 나눠 만드는 중에 등장하면 get_or_build가 남은 것을 마저 만든다 (같은 묶음, 빠진 동작 없음).
+func test_get_or_build_finishes_partial_library() -> void:
+	const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
+	var d := EnemySprite3D.live_data(load(BOSSES.keys()[0]))
+	var m: Node = (load(d.model_path) as PackedScene).instantiate()
+	Lib._cache.clear()
+	Lib._partial.clear()
+	assert_bool(Lib.step(d, m, {}, 2)).is_false()
+	var lib := Lib.get_or_build(d, m, {})
+	assert_int(lib.get_animation_list().size()).is_equal(d.clips.size())
+	assert_bool(Lib._partial.is_empty()).is_true()
+	m.free()
+	Lib._cache.clear()
 
 
 func _patterns(e: EnemyData) -> Array:
