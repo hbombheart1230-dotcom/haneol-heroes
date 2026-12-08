@@ -55,6 +55,8 @@ static var _cached: DeathBeatData
 ## 화면 한지빛 번짐 (ImpactFx.flash) 진하기·빠지는 시간. 0이면 없음.
 @export var flash_alpha: float = 0.22
 @export var flash_fade: float = 0.5
+## 화면 가장자리 먹 번짐 진하기 (맞음 가장자리 × 이 값, 쓰러지는 동안 차올라 머묾). 0이면 없음.
+@export var edge_ink: float = 1.2
 
 
 static func get_default() -> DeathBeatData:

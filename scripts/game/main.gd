@@ -55,6 +55,8 @@ var rng := RandomNumberGenerator.new()
 var major_pending: int = 0
 ## 물결 모드: 이번 숨 고르기에 남은 고르기 횟수 (한 번만 고른다).
 var break_picks: int = 0
+## 장면 끝 박자(SceneBeat)가 끝나길 기다려 패를 열려는 중 (RunOffers.offer_after_beat). 그동안도 고르는 중으로 친다.
+var offer_wait: bool = false
 ## 지난 판의 가르침 (DefeatLesson): 이 판의 key, 판 시작 물음(LessonAsk), 안 받았는지.
 var lesson_key: String = ""
 var lesson_ask: LessonAsk
@@ -81,6 +83,7 @@ func _ready() -> void:
 	GameTime.reset()
 	FinisherBite.reset()
 	EnemyFling.reset()  # 졸병 날리기 주사위·간격을 판마다 처음부터 (같은 씨앗 같은 판)
+	SceneBeat.reset()  # 장면 끝 박자 (지난 판 것이 남지 않게)
 	ArrowDeflect.reset()  # 일제 사격 되날림 수·'튕겨내기' 처음 한 번 글을 판마다 (검토: 앱을 켤 때 한 번만 뜨던 것)
 	EnemyAttack.active_windups = 0
 	add_child(FightClock.new())  # 싸움 시계: 멈춤·백그라운드 동안 안 흐름 (EnemyAttack.now_sec, 18.4 Codex high)
@@ -353,7 +356,7 @@ func pick_gain(major: bool) -> int:
 
 
 func is_choosing() -> bool:
-	return seal_choice != null and seal_choice.is_open()
+	return offer_wait or (seal_choice != null and seal_choice.is_open())
 
 
 ## 대기 중인 고르기를 연다: 큰 변형(정예) → 레벨업 순 (RunOffers).

@@ -10,7 +10,7 @@ signal card_picked(index: int)
 ## 카드 크기와 사이, 열린 뒤 누름을 받기까지(실제 초).
 @export var card_size: Vector2 = Vector2(212, 452)
 @export var gap: float = 16.0
-@export var input_delay: float = 0.35
+@export var input_delay: float = 0.5
 ## 뒤 판을 가리는 어둠 (0~1).
 @export var dim: float = 0.8
 ## 종류 띠 높이, 글자 크기 (화면 px, 720 폭 기준).

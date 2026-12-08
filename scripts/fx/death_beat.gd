@@ -26,6 +26,7 @@ static func start(main: Node, state: GameState, player: Player) -> void:
 	var tree := main.get_tree()
 	GameTime.stop(tree, d.slow_time, d.slow_scale, 0.0, true)
 	_zoom(fb, d)
+	HurtVignette.spread_all(tree, d.slow_time, d.edge_ink)  # 화면 가장자리 먹 번짐 (장면 끝 박자 12-08)
 	var mark := DeathBeat.new()
 	mark.data = d
 	mark.global_position = player.global_position

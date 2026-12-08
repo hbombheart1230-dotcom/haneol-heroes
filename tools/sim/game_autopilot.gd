@@ -71,6 +71,7 @@ func _initialize() -> void:
 	Engine.physics_ticks_per_second = 60 * K
 	Engine.max_physics_steps_per_frame = 8 * K
 	Engine.max_fps = 0
+	SceneBeat.enabled = false  # 장면 끝 박자(패·안내 미룸)는 봇에서 건너뜀 (판정·결과 같음)
 	node_added.connect(_on_node_added)
 	# 엔진 인자(--fixed-fps)는 get_cmdline_args에 안 남는다 → 워크플로가 넘긴 HH_FIXED_FPS로 알림. CPU 이름: 다른 기계끼리는 수학 함수
 	# (FMA 여부)가 끝자리까지 달라 판이 갈릴 수 있다 — 같은 기계 안에서 같은 씨앗 두 번으로 확인.

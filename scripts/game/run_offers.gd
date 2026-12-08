@@ -14,9 +14,11 @@ static func on_enemy_killed(m: Node, e: Enemy) -> void:
 		return
 	if e.data.is_elite:
 		m.major_pending += 1
+	if e.data.is_elite or e.data.boss_feel != null:  # 중간 우두머리 쓰러짐을 다 본 뒤에 패·안내 (SceneBeat)
+		SceneBeat.hold(Feedback.feel_data().elite_beat)
 	m.levels.on_kill(e, m.spawner.xp_mult() if m.spawner else 1.0)
 	if not m.is_choosing() and not one_pick(m) and (m.spawner == null or m.spawner.can_offer()):  # 물결 싸움 중엔 물결 끝까지 쌓아 둔다
-		offer_next(m)
+		offer_after_beat(m)
 
 
 ## 숨 고르기 (물결 끝·보스 단계): 물결 끝이면 마지막 처치 슬로모션, 그리고 쌓인 강화.
@@ -24,12 +26,35 @@ static func on_breather(m: Node, slowmo: bool) -> void:
 	if slowmo and m.is_inside_tree():
 		var f := Feedback.feel_data()
 		GameTime.stop(m.get_tree(), f.wave_end_slow_time + f.wave_end_slow_back, f.wave_end_slow_scale, f.wave_end_slow_back)
+		SceneBeat.hold(f.wave_end_beat)  # 슬로·먹 번짐·'물결 끝' 글을 본 뒤 패
+		if SceneBeat.busy():
+			if m.hud and m.spawner and m.spawner.waves:
+				m.hud.on_wave_clear(m.spawner.waves.index)
+			HurtVignette.spread_all(m.get_tree(), f.wave_end_beat, f.wave_end_ink)
 	if m.state.is_playing() and not m.is_choosing():
 		var last: bool = m.spawner != null and m.spawner.waves != null and m.spawner.waves.phase == WaveRunner.Phase.BOSS_WAIT
 		m.break_picks = m.levels.plan_break(last) + m.major_pending  # 적립 카드: 한 번에 최대 2번 (넘치면 합침), 보스 직전엔 전부. 큰 변형은 따로
 		if m.hud:
 			m.hud.cards_used(LevelRules.used(m.levels.gains))
+		offer_after_beat(m)
+
+
+## 원인 장면 박자(SceneBeat)가 끝난 뒤 offer_next. 박자가 없으면(시뮬·박자 없음) 바로. 기다리는 동안은 고르는 중으로 친다
+## (Main.offer_wait → is_choosing: 다음 물결·구역 화살이 패보다 먼저 나오지 않게).
+static func offer_after_beat(m: Node) -> void:
+	var left := SceneBeat.left()
+	if left <= 0.0 or not m.is_inside_tree():
 		offer_next(m)
+		return
+	if m.offer_wait:
+		return
+	m.offer_wait = true
+	m.get_tree().create_timer(left, false, false, true).timeout.connect(func() -> void:  # 멈추면(설정 창) 기다린다
+		if not is_instance_valid(m):
+			return
+		m.offer_wait = false
+		if m.state.is_playing():
+			offer_after_beat(m))  # 기다리는 사이 박자가 늘었으면 그만큼 더
 
 
 ## 물결 모드인지: 싸움 중엔 고르지 않고 숨 고르기에서 적립 카드를 고른다 (횟수는 break_picks, 단계 수는 pick_gain).

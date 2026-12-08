@@ -116,6 +116,11 @@ extends Resource
 @export var wave_end_slow_time: float = 0.6
 @export var wave_end_slow_scale: float = 0.35
 @export var wave_end_slow_back: float = 0.4
+## 장면 끝 박자 (사용자 12-08 "간격이 너무 짧아", SceneBeat): 물결 끝 슬로·먹 번짐·'N째 물결 끝' 글이 보인 뒤 강화 패가 뜨기까지(실제 초),
+## 중간 우두머리 처치 뒤 패·안내까지(실제 초). 물결 끝 화면 가장자리 먹 번짐 진하기 배율 (맞음 가장자리 × 이 값, 0이면 없음).
+@export var wave_end_beat: float = 0.8
+@export var elite_beat: float = 1.2
+@export var wave_end_ink: float = 0.6
 ## 적 등장 예고 그림을 그릴지 (사용자 0.4.4 "바닥 몹 예고는 없애줘" → 끔). 끄면 그림만 안 보이고 등장 박자
 ## (WaveSetData.warn_time 뒤 등장)는 그대로 — 시뮬·균형이 바뀌지 않는다. 켜면 예전 먹 번짐. 우두머리·장치 예고와는 상관없다.
 @export var spawn_warn_on: bool = false
