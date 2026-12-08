@@ -250,6 +250,15 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			res["strikes"].append(rb.attack.data.kind)
 			res["struck"].append(rb.attack.data)
 		boss_state = st
+		if st == EnemyAttack.State.READY and last_strike >= 0.0 and t - last_strike > 6.0 and fmod(t, 1.0) < DT:  # probe: 긴 쉼 진단
+			var a := rb.attack
+			print("[stall-probe] %s t %.1f gap %.1f cd %.2f hold %.2f dist %.0f trig %.0f stun %s broken %s lock %.1f beat %s beatstate %s giant_open %s data %s chain %s" % [
+				rb.data.id, t, t - last_strike, a.cooldown_left() if a.has_method("cooldown_left") else -1.0, a.hold_left,
+				rb.global_position.distance_to(player.global_position), a.data.trigger_range if a.data else -1.0,
+				rb.is_stunned(), BossBreak.broken(rb), float(rb.get_meta(BossBreak.LOCK_UNTIL, -1.0)) - EnemyAttack.now_sec(),
+				BossBigBeat.active(rb), str(BossBigBeat.of(rb).state) if BossBigBeat.of(rb) else "-",
+				str(FixedGiant.of(rb).is_open()) if FixedGiant.of(rb) and FixedGiant.of(rb).has_method("is_open") else "-",
+				a.data.resource_name if a.data else "-", a._chained])
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
 		if rb.is_stunned():
 			res["boss_stun"] += DT
