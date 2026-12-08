@@ -273,6 +273,10 @@ Claude 개발 스킬: 프로젝트 범위 플러그인 `godot@awesome-gamedev-ag
 | 0.5 전장 지도 `assets/backgrounds/` (요동 1구역 줄 제외) | 2026-11-30 | 사용자 생성 그림. 도구(명량 3장은 만든 이 포함): TODO 사용자 확인 | 원본 `assets/concept/stages/maps/` |
 | 명량·노량 1구역 소품 `assets/props/myeongnyang/`·`noryang/` | 2026-12 | 위 0.5 전장 지도에서 오림 | `tools/`의 소품 자르기 |
 | 신라 나무 방패 `assets/sprites/silla_wood_shield/` | 2026-12-04 | 한산 소품 그림에서 오림 (위 소품판 줄과 같음) | `assets/props/hansan/shields.png` |
+| 4군 6진 사냥개 늑대 구운 시트 (Meshy 커뮤니티 'Lobo' 늑대 모델 + Meshy 네 발 뼈대·걷기·뛰기 동작) | 2026-12-08 구움 (뼈대 Meshy 작업 01a254ae, 5크레딧) | 모델 CC0 (Meshy 커뮤니티 공개), 뼈대·동작은 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음) | `assets/sprites/fg_hound/` ← `tools/bake/jobs/fg_hound.json`. 패치: 장면 뿌리 둘(메시·뼈대)을 하나로 (`tools/art/glb_one_root.py`, JSON만), 원점이 몸 가운데라 굽기 "offset"으로 올림, 대기·맞음은 걷기 앞 구간, 달려들기는 뛰기 |
+| 초충도 올챙이 구운 시트 (Meshy image-to-3d + 네 발 뼈대, 동작 없음) | 2026-12-08 생성·구움 (Meshy 작업 01a25489·01a2548a, 35크레딧) | 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음) | `assets/sprites/cc_tadpole/` ← `tools/bake/jobs/cc_tadpole.json`. 동작이 없어 쉬는 자세를 통째로 흔들어 구움 (`tools/bake/bake_wobble.gd`) |
+| 요동 방패병 구운 시트 (Meshy image-to-3d + 사람 뼈대·Dead 동작, 나머지 동작은 왜군 모델 동작을 옮김) | 2026-12-08 생성·구움 (Meshy 작업 01a2548b·01a2548c, 38크레딧) | 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음) | `assets/sprites/yodong_shield/` ← `tools/bake/jobs/yodong_shield.json` (신라 방패병 작업과 같은 짜임) |
+| 초충도2 갑옷 사마귀·묵포도 먹 사마귀 구운 시트 (1장 사마귀 모델을 청동 갑옷 빛·먹빛으로 다시 칠함, 0크레딧) | 2026-12-08 구움 | 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음) | `assets/sprites/cc2_armor_mantis/`·`assets/sprites/mk_mantis/` ← `tools/bake/jobs/cc2_armor_mantis.json`·`mk_mantis.json` (recolor) |
 
 HH 패치: `health/health.gd`의 피격 로그를 `verbose_debug`(기본 꺼짐)일 때만 출력하도록 변경. 원본은 매 피격마다 출력해 적 30마리 전투에서 성능 부담이 있다.
 

@@ -232,6 +232,7 @@ func _bake(job: Dictionary) -> void:
 				if pose:
 					_model.transform = BakeWobble.transform(_model_rest, anim.get("wobble", {}), f, frames)
 				else:
+					_model.transform = _model_rest  # 흔든 동작 뒤에도 제자리 (검토 12-08)
 					ap.play(src)
 					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
 					ap.seek(minf(t, length), true)
