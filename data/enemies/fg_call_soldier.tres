@@ -20,7 +20,7 @@ recovery = 0.3
 [resource]
 script = ExtResource("1_enemy")
 id = &"fg_call_soldier"
-display_name = "여진 망령 털옷 전사"
+display_name = "여진 망령 몰이 졸병"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 40

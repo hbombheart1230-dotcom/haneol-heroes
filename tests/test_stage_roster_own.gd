@@ -88,6 +88,8 @@ func test_yodong_archers_keep_the_crescent_guard() -> void:
 	var g := load("res://data/enemies/traits/manchuria_crescent_guard.tres") as EnemyTraitData
 	assert_bool(g.ally_ids.has("yodong_bowman")).is_true()
 	assert_bool(g.ally_ids.has("archer")).is_true()  # 만주는 그대로
+	var w := load("res://data/enemies/traits/v05_shield_wall.tres") as EnemyTraitData  # 요동 방패병 (지옥) 앞 엄호
+	assert_bool(w.ally_ids.has("yodong_bowman")).is_true()
 
 
 func test_manchuria_still_uses_its_own_khitan() -> void:
