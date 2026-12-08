@@ -344,7 +344,7 @@ part_attack = "hook"
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
-break_gauge_mult = 0.4
+break_gauge_mult = 1.0
 big_beat = SubResource("BigBeat")
 fixed_giant = SubResource("Giant")
 smarts_follow = SubResource("K_cone")
