@@ -21,6 +21,14 @@ const ROWS := [
 	["ny_twin_blade", "myeong_shadow", "elite", "noryang_1598"],
 	["ny_ironclad_elite", "noryang_ironclad", "elite", "noryang_1598"],
 	["ny_flagship_captain", "myeongnyang_kurushima", "mid", "noryang_1598"],
+	["cc2_bamboo_mantis", "cc_mantis", "elite", "chochungdo2_garden"],
+	["cc2_hopper_leader", "cc_hopper_captain", "elite", "chochungdo2_garden"],
+	["cc2_frog_elite", "cc2_frog", "elite", "chochungdo2_garden"],
+	["cc2_old_frog", "cc_frog", "mid", "chochungdo2_garden"],
+	["mk_ink_mantis", "cc2_mantis", "elite", "mukpodo_garden"],
+	["mk_beetle_drummer", "cc_beetle_drummer", "elite", "mukpodo_garden"],
+	["mk_squirrel_elite", "mk_squirrel", "elite", "mukpodo_garden"],
+	["mk_mantis_chief", "chochungdo2_mantis", "mid", "mukpodo_garden"],
 ]
 
 

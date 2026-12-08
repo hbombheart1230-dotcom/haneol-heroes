@@ -399,4 +399,4 @@ ink_alpha_override = 0.75
 halo_override = 0.0
 sat_override = 1.0
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
-ghost_fire_scale = 1.6
+ghost_fire_scale = 0.0

@@ -1195,3 +1195,27 @@ msgstr "Twin-Blade Assassin Leader"
 #: data/enemies/ny_flagship_captain.tres:display_name
 msgid "왜 수군 기함 대장"
 msgstr "Wa Navy Flagship Captain"
+
+#: data/enemies/cc2_bamboo_mantis.tres:display_name
+msgid "대숲 사마귀 검객"
+msgstr "Bamboo Mantis Swordsman"
+
+#: data/enemies/cc2_hopper_leader.tres:display_name
+msgid "방아깨비 활 대장"
+msgstr "Grasshopper Bow Captain"
+
+#: data/enemies/cc2_old_frog.tres:display_name
+msgid "늙은 개구리 장군"
+msgstr "Old Frog General"
+
+#: data/enemies/mk_ink_mantis.tres:display_name
+msgid "먹 갑옷 사마귀"
+msgstr "Ink Armored Mantis"
+
+#: data/enemies/mk_beetle_drummer.tres:display_name
+msgid "먹 쇠똥벌레 북잡이"
+msgstr "Ink Dung Beetle Drummer"
+
+#: data/enemies/mk_mantis_chief.tres:display_name
+msgid "먹 사마귀 대장"
+msgstr "Ink Mantis Captain"
