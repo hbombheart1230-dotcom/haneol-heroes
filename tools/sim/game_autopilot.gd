@@ -135,8 +135,10 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 	var lab := "%s/%s" % [_stage, hero.get_file().get_basename()]  # 줄의 전장 칸에 영웅도 (vs_compare가 칸별로 나눔)
 	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
 		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
-	for m in misses:
-		for s in seeds:
+	# 씨앗 바깥 (난이도 세션 12-08): 조각이 40분에 잘리면 맨 뒤 씨앗들이 통째로 빠짐 — miss 바깥이면 높은 miss 칸이 통째로 빠져
+	# miss50 맞춤이 한쪽으로 기움 (노량 36씨앗 84/180판, miss 25·30 빔). 씨앗마다 모든 miss가 있으면 잘려도 고르게 남는다.
+	for s in seeds:
+		for m in misses:
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
 			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
