@@ -34,13 +34,12 @@ hero_id = &"sejong"
 major_property = &"star_burst_radius"
 major_value = 70.0
 ; 성좌진 펄스 고침(9f13db37: 60fps 가득 2번 → 의도한 3번)으로 13.4% → 3.0 × 10/13.45 (12-08, test_home_summon_sim)
-; 별 내림 주인공(constellation-rain 12-08)이 남는 별자리 몫을 마디별 유성 배율(1.5~2.4)로 옮겼는데, 불러낸 세종은 별자리를 짧게 남겨(hold_by_stage) 유성 몫만 커져 10% → 25%. 별 하나 몫을 18.7과 같은 1로 (총 피해 18.7 그대로, 별 수·시간·그림은 그대로)
-damage_scale = 2.23
+; 별 내림 주인공(constellation-rain 12-08: 유성 배율 1.5~2.4·별 간격·남는 별자리)으로 불러낸 세종의 우두머리 몫이 10% → 25.2% — 별 하나 피해를 2.23 × 10/25.2 = 0.88로 낮춰 18.7 총 피해(10%)로. 별 수·시간·그림은 그대로 (메인 12-08)
+damage_scale = 0.88
 props = {
 "fall_delay": 0.16,
 "hold_by_stage": PackedFloat32Array(0.4, 0.55, 0.7, 0.9),
 "rain_linger": 0.2,
-"shower_mult_by_stage": PackedFloat32Array(1, 1, 1, 1),
 "star_step": 0.06
 }
 
