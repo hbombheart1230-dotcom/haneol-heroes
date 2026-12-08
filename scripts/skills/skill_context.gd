@@ -84,6 +84,7 @@ func hit(en: Enemy, dmg: int, stop: bool = true) -> bool:
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	h.damage(dmg)
 	en.hit_power = HitReaction.Power.LIGHT
+	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
 	if rout:
 		rout.note(self, en)
 	if stop and finisher_bite and player:  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)

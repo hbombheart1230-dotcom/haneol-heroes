@@ -93,6 +93,12 @@ func on_evade() -> void:
 		EnemyHits.parry_near(enemy_source.call(), player.global_position, pd.stagger_radius, pd.stagger_time, pd.stagger_cooldown)
 
 
+## 우두머리 카운터 신호 (BossCounter): 회피 없이도 seconds초 반격 시간을 연다.
+func open_counter(seconds: float) -> void:
+	if kit and kit.counter:
+		_counter_left = maxf(_counter_left, seconds)
+
+
 func counter_time_left() -> float:
 	return _counter_left
 

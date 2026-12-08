@@ -11,6 +11,7 @@ const DT := 1.0 / 60.0
 
 
 func after_test() -> void:
+	BossBreak.DATA.enabled = true
 	Enemy.ai_data().boss_windup_stun_keep = 0.0
 	BossSim.reset_globals()
 
@@ -215,6 +216,7 @@ func test_marks_vanish_without_striking_when_the_owner_is_cancelled_or_dies() ->
 
 
 func test_marks_vanish_when_a_stunned_boss_keeps_its_windup() -> void:
+	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var r := _rig("res://data/enemies/draw/hansan/powder_jars.tres", 300.0)
 	var e: Enemy = r[0]
 	var p: Player = r[1]

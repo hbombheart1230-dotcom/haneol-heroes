@@ -28,6 +28,7 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	BossBreak.DATA.enabled = true
 	BossSim.reset_globals()
 
 
@@ -104,6 +105,7 @@ func test_heal_survives_the_invulnerable_damage_mult() -> void:
 
 
 func test_stun_and_stagger_ignored_while_roaring() -> void:
+	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var e := _boss(0)
 	e.stun(2.0)
 	assert_float(e._stun_left).is_greater(0.0)

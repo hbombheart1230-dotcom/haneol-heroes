@@ -47,6 +47,7 @@ follow_by_level_gap = 0.4
 [sub_resource type="Resource" id="K_cone"]
 script = ExtResource("2_attack")
 kind = 3
+counter_cue = true
 anim = &"attack2"
 trigger_range = 220.0
 windup = 0.85
@@ -329,7 +330,7 @@ down_time = 3.0
 [sub_resource type="Resource" id="Giant"]
 script = ExtResource("bb_fixed_giant_data")
 open_after = PackedStringArray("cannon", "cannon_big", "cannon_draw")
-closed_mult = 0.0
+closed_mult = 0.3
 deck = ExtResource("deck_hi")
 deck_low = ExtResource("deck_lo")
 deck_scale = 0.95
@@ -339,6 +340,7 @@ cannon_scale = 0.45
 cannon_ports = PackedVector2Array(-212, -131, 208, -131)
 hook = ExtResource("deck_hook")
 hook_scale = 0.35
+part_attack = "hook"
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
@@ -402,7 +404,7 @@ traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("
 hit_weight = ExtResource("hit_weight")
 id = &"myeongnyang_kurushima"
 display_name = "구루시마 미치후사"
-max_hp = 2300
+max_hp = 1000
 xp = 0
 move_speed = 0.0
 contact_damage = 0

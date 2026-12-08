@@ -10,6 +10,7 @@ const DT := 1.0 / 60.0
 
 
 func after_test() -> void:
+	BossBreak.DATA.enabled = true
 	BossSim.reset_globals()
 
 
@@ -145,6 +146,7 @@ func _to_dash(e: Enemy, c: BossChaseDash) -> void:
 ## 우두머리는 맞아도 멈추지 않으니 (EnemyAIData.boss_freeze_scale 0, 2026-12-01 업계 기준) 타격 멈춤으로는 안 끊기고,
 ## 기술 기절(×boss_cc_scale로 짧아도)·휘청 게이지가 찬 휘청·쓰러진 영웅에는 끊긴다 (사용자 OK 업계 기준, 메인 결정).
 func test_stunned_boss_or_fallen_hero_stops_the_dash() -> void:
+	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var r := _rig(COMMANDER, 1100.0)
 	var e: Enemy = r[0]
 	var c: BossChaseDash = r[1]
@@ -173,6 +175,7 @@ func test_stunned_boss_or_fallen_hero_stops_the_dash() -> void:
 
 
 func test_slowed_boss_still_covers_the_aimed_distance() -> void:
+	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var r := _rig(COMMANDER, 1100.0)
 	var e: Enemy = r[0]
 	var c: BossChaseDash = r[1]
@@ -203,6 +206,7 @@ func test_hero_walking_in_stops_the_dash_at_stop_dist() -> void:
 
 
 func test_slowed_mid_dash_still_covers_the_aimed_distance() -> void:
+	BossBreak.DATA.enabled = false  # 옛 우두머리 기절 규칙을 본다 (무력화 끔, after_test가 되돌림 — 새 규칙은 test_boss_break)
 	var r := _rig(COMMANDER, 1100.0)
 	var e: Enemy = r[0]
 	var c: BossChaseDash = r[1]

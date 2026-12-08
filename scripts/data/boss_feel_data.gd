@@ -27,6 +27,8 @@ extends Resource
 @export var big_beat: BigBeatData
 ## 고정 거대형 (FixedGiant): 조류·물때·뱃전 낮아짐. 비면 없음.
 @export var fixed_giant: FixedGiantData
+## 체력 막대를 이만큼 줄로 나눠 보인다 (BossHpLines: 먹 눈금 + 남은 줄 ×N, 사용자 12-08 레이드). 1 이하면 끔.
+@export var hp_lines: int = 12
 
 @export_group("등장")
 ## 등장 뒤 이 시간(초)은 치지 않는다 (이름 띠·붉은 깜박임이 끝날 즈음 첫 공격).

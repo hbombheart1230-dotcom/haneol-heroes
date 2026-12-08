@@ -1,0 +1,59 @@
+class_name BossCounter
+extends RefCounted
+## 우두머리 카운터 신호 (BossCounterData). BossStaging이 매 틱 tick: counter_cue 공격의 예고가 시작되면 금빛 창을 열고
+## (고리·몸 번쩍·영웅 반격 단추 열기), SkillContext.hit이 on_skill_hit: 창 안에 반격 기술이 맞으면 무력화 게이지 크게 + 휘청.
+
+const DATA := preload("res://data/combat/boss_counter.tres")
+## 금빛 창이 끝나는 판 시각 (EnemyAttack.now_sec).
+const UNTIL := &"boss_counter_until"
+## 마지막으로 본 예고 번호 (같은 예고에 두 번 열지 않게).
+const SERIAL := &"boss_counter_serial"
+## 성공한 반격 수 (시험·시뮬 기록), 열린 창 수.
+const HITS := &"boss_counters"
+const CUES := &"boss_counter_cues"
+
+
+static func open_now(e: Enemy) -> bool:
+	return e != null and is_instance_valid(e) and EnemyAttack.now_sec() < float(e.get_meta(UNTIL, -INF))
+
+
+## 매 틱 (BossStaging): 금빛 창 열기.
+static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
+	var a := e.attack if e else null
+	if a == null or a.data == null or a.state != EnemyAttack.State.WINDUP or not a.data.counter_cue:
+		return
+	if int(e.get_meta(SERIAL, -1)) == a.windup_serial:
+		return
+	e.set_meta(SERIAL, a.windup_serial)
+	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.window)
+	e.set_meta(CUES, int(e.get_meta(CUES, 0)) + 1)
+	var fb := Feedback.instance
+	if fb and fb.fx:
+		fb.fx.add_ring(e.global_position, d.ring_radius, d.window, d.color)
+	var p := MetaRef.valid(sp.target if sp else null) as Node
+	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p else null
+	if caster:
+		caster.open_counter(d.window)
+
+
+## 기술 skill이 en에 맞았다 (SkillContext.hit). 창 안의 반격이면 무력화 게이지 크게 + 휘청.
+static func on_skill_hit(en: Enemy, skill: SkillDef, player: Player, d: BossCounterData = DATA) -> void:
+	if skill == null or player == null or not open_now(en):
+		return
+	var caster := player.get_node_or_null("SkillCaster") as SkillCaster
+	if caster == null or caster.kit == null or caster.kit.counter != skill:
+		return
+	en.remove_meta(UNTIL)
+	en.set_meta(HITS, int(en.get_meta(HITS, 0)) + 1)
+	if BossBreak.applies(en):
+		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max)
+	if not BossBreak.broken(en):
+		BossReel.reel(en, d.reel)
+	var fb := Feedback.instance
+	if fb and fb.fx:
+		fb.fx.add_label(en.global_position + Vector2(0, -en.body_radius * en.size_mult * 2.2), "받아쳤다!", d.color)
+
+
+## 몸 금빛 번쩍 배율 (EnemySprite.flash_color, 창 동안만). 아니면 흰색(그대로).
+static func glow(e: Enemy, d: BossCounterData = DATA) -> Color:
+	return d.body_glow if open_now(e) else Color.WHITE

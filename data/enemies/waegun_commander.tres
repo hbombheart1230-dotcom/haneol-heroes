@@ -58,6 +58,7 @@ bypass_cap = true
 [sub_resource type="Resource" id="Boss_cone"]
 script = ExtResource("2_attack")
 kind = 3
+counter_cue = true
 anim = &"attack2"
 trigger_range = 220.0
 windup = 0.85
