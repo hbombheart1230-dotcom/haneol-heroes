@@ -48,9 +48,9 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		return
 	if v == "raid_off":  # 레이드 짝 (12-08): 무력화 게이지·카운터 신호 끔 (옛 짧은 기절 규칙)
 		_keep(BossBreak.DATA, "enabled")
-		BossBreak.DATA.enabled = false
+		BossBreak.DATA.set("enabled", false)
 		_keep(BossCounter.DATA, "window")
-		BossCounter.DATA.window = 0.0
+		BossCounter.DATA.set("window", 0.0)
 		print("[vs-variant] ns raid_off")
 		return
 	if v == "giant_old":  # 큰 박자 짝 (12-08): 명량 구루시마를 18.6 자료로 (고정 거대형 전)
