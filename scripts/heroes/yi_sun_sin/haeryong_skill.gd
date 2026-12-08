@@ -14,6 +14,8 @@ extends SkillDef
 ## 앞으로 펴지는 부채 파도 (사용자 2026-12-08): 있으면 원 대신 앞 부채만 벤다 (닿는 끝 radius × reach_mult, 뒤는 못 맞힘).
 ## 쪽은 반격 부채와 같다 (막 공격한 적 → 가장 가까운 적 → 바라보는 쪽). 비면 예전 원. 몸은 body_motion(내딛어 베기).
 @export var fan: FanWaveData
+## 먹 용 (사용자 12-08): 있으면 부채 파도 그림 대신 칼끝에서 솟아 부채를 휘감고 지나가는 바다 용, 그 각도 순서로 벤다. 판정·피해 그대로.
+@export var dragon: InkDragonData
 @export_group("겹물결 (판 안 패)")
 ## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
 @export var beats: int = 1
@@ -75,8 +77,11 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
-	FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
-	if fan.burst_vfx:
+	if dragon:
+		InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg)
+	else:
+		FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
+	if fan.burst_vfx and (dragon == null or dragon.keep_burst):
 		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
 	if element != &"":
 		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)
@@ -94,11 +99,16 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 	for b in range(1, beats):
 		_fan_again(ctx, center, dir, beat_interval * b)
 	var delays := PackedFloat32Array()
+	var half := deg_to_rad(fan.deg) * 0.5
 	for en in targets:
-		delays.append(wave_delay(en.global_position.distance_to(center)))
+		var dist := en.global_position.distance_to(center)
+		if dragon and dist > fan.near_share * fan_reach():  # 몸 앞(near_share 안, 겨눈 적)은 누르는 순간 그대로, 그 너머는 용 머리가 그 각도를 지날 때
+			delays.append(InkDragonFx.pass_time(dragon, dir, half, dir.angle_to(en.global_position - center)))
+		else:
+			delays.append(wave_delay(dist))
 	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)
-		return ctx.hit(en, damage), fan.wave_time, delays)
+		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)
 
 
 ## 파도가 dist(px)에 닿는 시각: 몸 앞 near_share(닿는 끝 대비) 안은 누르는 순간, 그 너머는 끝까지 wave_time에 걸쳐.
@@ -133,7 +143,10 @@ func _fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) 
 			return
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
-		FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level)
+		if dragon:
+			InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg)
+		else:
+			FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level)
 		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
 			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
 			ctx.hit(en, damage))

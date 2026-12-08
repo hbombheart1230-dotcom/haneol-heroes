@@ -1,0 +1,56 @@
+{
+  "name": "fg_hound",
+  "model": "res://assets/models/meshy/fg_hound_lobo/walking.glb",
+  "offset": [
+    0,
+    0.56,
+    0
+  ],
+  "ortho_size": 2.4,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Walking",
+      "frames": 4,
+      "fps": 4.0,
+      "loop": true,
+      "start": 0.0,
+      "end": 0.3
+    },
+    {
+      "key": "run",
+      "src": "Running",
+      "from": "res://assets/models/meshy/fg_hound_lobo/running.glb",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": true
+    },
+    {
+      "key": "attack",
+      "src": "Running",
+      "from": "res://assets/models/meshy/fg_hound_lobo/running.glb",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "strike": 0.2
+    },
+    {
+      "key": "hit",
+      "src": "Walking",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "start": 0.0,
+      "end": 0.15
+    }
+  ]
+}

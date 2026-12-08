@@ -12,6 +12,8 @@ extends Resource
 @export var max_stacks: int = 3
 ## 선택지에 나올 가중치.
 @export var weight: float = 1.0
+## 갈래 (UpgradePool.branches의 BranchDef.id, 사용자 12-08 카드 개편 '가'). 비면 공용 (발놀림·막기 등).
+@export var branch: StringName = &""
 @export var mods: Array[StatMod] = []
 ## 이 성장이 건드린 기술의 이펙트 강화 단계를 얼마나 올리는지 (큰 변형은 크게).
 @export var vfx_level_gain: int = 1

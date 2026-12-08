@@ -113,11 +113,12 @@ func test_pado_aggregate_hits_count_every_strike_in_range() -> void:
 	assert_array(casts).is_equal([[SkillCaster.Slot.DASH, 3]])
 
 
+## 순신 물 효과 = 청록 (사용자 12-08 색감 '나': 진하게, sRGB 청록 최대 채도 C* 42~46). 진한 파랑 끝색(tap.color)은 그대로.
 func test_skill_fx_colors_match_pre_refactor() -> void:
-	assert_object(HERO.kit.tap.fx_color).is_equal(Color(0.35, 0.75, 1.0))
-	assert_object(HERO.kit.dash.fx_color).is_equal(Color(0.4, 0.9, 1.0))
+	assert_object(HERO.kit.tap.fx_color).is_equal(Color(0.0146, 0.825, 0.869))
+	assert_object(HERO.kit.dash.fx_color).is_equal(Color(0.0921, 0.944, 0.993))
 	assert_object(HERO.kit.tap.color).is_equal(Color(0.2, 0.5, 0.9))
-	assert_object(HERO.kit.dash.color).is_equal(Color(0.2, 0.85, 0.95))
+	assert_object(HERO.kit.dash.color).is_equal(Color(0.0573, 0.884, 0.931))
 
 
 ## 내닫아 치기(kit.dash_auto)를 끈 사본: 내닫는 중·직후 손 떼기·탭·단추 = 둘째 기술 (영웅별로 되돌릴 때의 길).

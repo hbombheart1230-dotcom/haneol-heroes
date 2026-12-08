@@ -66,6 +66,17 @@ func tick(delta: float) -> Vector2:
 	return _dir * ((after - before) / maxf(delta, 0.0001))
 
 
+## 지금까지 간 거리(px, 날아가지 않으면 0) — 바깥에서 '가려던 만큼 갔나'를 볼 때 (EnemyFling 벽).
+func covered() -> float:
+	return _covered(_t) if _t >= 0.0 else 0.0
+
+
+## 그만 날아간다 (벽에 박힘 등).
+func stop() -> void:
+	_t = -1.0
+	_lift = 0.0
+
+
 ## 지금까지 간 거리 (멈춤 구간엔 전체의 _hold_share만).
 func _covered(t: float) -> float:
 	if t <= _hold:

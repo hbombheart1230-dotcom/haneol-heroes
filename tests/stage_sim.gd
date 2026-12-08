@@ -296,6 +296,11 @@ func _dodge_hazard() -> bool:
 				if LanePlan.in_lane(r, ls.data.half_width + 30.0, player.global_position, player.body_radius):
 					player.set_move_input(LanePlan.push_dir(r.x, player.global_position))
 					return true
+			if lane.has_method(&"flee_dir"):  # 전장 사건·화약통: 예고 안이면 바깥으로 (BattleEvent·PowderKegs)
+				var fd: Vector2 = lane.call(&"flee_dir", player.global_position, player.body_radius)
+				if fd != Vector2.ZERO:
+					player.set_move_input(fd)
+					return true
 	return floor_bot.escape(player, DT)  # 보이는 지속 장판(끈끈이 침·타는 칸)에서 걸어 나가기 (SimFloor)
 
 

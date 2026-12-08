@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HurtFeelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hurt_feel_data.gd" id="1_hf"]
+
+[resource]
+script = ExtResource("1_hf")
+stop = 0.06
+stop_scale = 0.05
+gap = 0.35
+push_px = 22.0
+push_time = 0.1
+flinch_deg = 9.0
+flinch_px = 7.0
+flinch_time = 0.14

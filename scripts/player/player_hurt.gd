@@ -39,6 +39,8 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 	if p.is_inside_tree() and not p.is_dead():
 		HurtResponse.breathe(p.global_position, p.get_tree().get_nodes_in_group(Enemy.GROUP), react)
 	Feedback.player_hurt()
+	if not p.is_dead():  # 맞는 순간 멈춤·밀림·움찔 (죽는 타는 쓰러짐 연출이 맡음)
+		p.hurt_beat.fire(p, p.hit_log.src, GameTime.now_ms())
 	p.hurt.emit(amount)
 	return true
 

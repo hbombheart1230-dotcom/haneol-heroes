@@ -18,7 +18,12 @@ var level: int = 0:
 			_apply_tempo(c)
 
 
+## 전장 사건 쉬는 틈 끝 (EnemyAttack.now_sec 기준, 시뮬은 시뮬 시간).
+var _quiet_until: float = -1000.0
+
+
 func setup(list: Array[StageHazardData]) -> void:
+	_quiet_until = -1000.0
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -36,6 +41,40 @@ func _apply_tempo(n: Node) -> void:
 	var d: Variant = n.get(&"data")
 	if c is HazardClock and d is StageHazardData:
 		(c as HazardClock).set_period_mult((d as StageHazardData).period_mult_at(level))
+
+
+## 전장 사건(BattleEvent)이 새 예고를 시작해도 되는가: 다른 장치·사건이 예고 중이 아니고 (위험 예고 동시 2종 이하 —
+## 적 자기 예고 + 장치 하나), 마지막 사건 뒤 쉬는 틈이 지났고, 우두머리 큰 한 방(큰 박자 포함) 중이 아닐 때.
+func event_free(asker: Node) -> bool:
+	if EnemyAttack.now_sec() < _quiet_until:
+		return false
+	for c in get_children():
+		var k: Variant = c.get(&"clock")
+		if c != asker and k is HazardClock and (k as HazardClock).warning():
+			return false
+	return not big_tell_now()
+
+
+## 우두머리가 큰 한 방을 겨누는 중인가 (BossHush.big_tell: 큰 박자 외침부터 쓰러짐 창 끝까지 포함).
+func big_tell_now() -> bool:
+	if not is_inside_tree():
+		return false
+	for b in get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+		if b is Enemy and is_instance_valid(b) and BossHush.big_tell(b):
+			return true
+	return false
+
+
+## 사건이 쳤다: rest초 동안 모든 사건이 쉰다.
+func note_event_strike(rest: float) -> void:
+	_quiet_until = maxf(_quiet_until, EnemyAttack.now_sec() + maxf(rest, 0.0))
+
+
+## 지금 물결이 w(0부터) 이상인가 (w < 0이면 늘 참, 물결 모드가 아니면 참).
+func wave_at_least(w: int) -> bool:
+	if w < 0 or spawner == null or spawner.waves == null:
+		return true
+	return spawner.waves.index >= w
 
 
 func hazard_count() -> int:

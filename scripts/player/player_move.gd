@@ -21,6 +21,8 @@ static func step(p: Player, delta: float) -> Vector2:
 	p._since_dash_end += delta
 	var v_move := (Vector2.ZERO if p.cc_guard.rooted() else walk(p, delta)) * (p._swing_mult if p._swing_left > 0.0 else 1.0)  # 묶이면 걷기만 멈춤
 	p._swing_left = maxf(p._swing_left - delta, 0.0)
+	if p._recoil_hurt and (p.cc_guard.pulling() or p.cc_guard.rooted()):
+		p._recoil_left = 0.0  # 맞는 순간 작은 밀림은 뒤따라 걸린 끌림·밀침·묶임에 양보 (피해 뒤에 걸리므로 여기서 본다, 독립 검토)
 	if p._recoil_left > 0.0:
 		v_move += p._recoil_vel * (minf(delta, p._recoil_left) / delta if delta > 0.0 else 0.0)
 		p._recoil_left = maxf(p._recoil_left - delta, 0.0)

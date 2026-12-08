@@ -10,7 +10,7 @@ const NET := preload("res://data/enemies/tsushima_wako_c.tres")
 func test_same_stats_different_moves() -> void:
 	for d: EnemyData in [JAR, NET]:
 		assert_int(d.max_hp).is_equal(PLAIN.max_hp)
-		assert_float(d.move_speed).is_equal(PLAIN.move_speed)
+		assert_float(d.move_speed).is_equal(PLAIN.move_speed)  # 던지기는 떼 걸음 그대로 (test_hades_move THROW_RANGE)
 		assert_int(d.attack.damage).is_equal(PLAIN.attack.damage)
 	assert_bool(PLAIN.group_charge.charge.leap).is_true()  # 누더기 왜구: 평소엔 찌르기, 무리 박자에 함께 뛰어내림 (사용자 12-08)
 	assert_int(JAR.attack.kind).is_equal(EnemyAttackData.Kind.SLAM)

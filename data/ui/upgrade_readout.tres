@@ -123,3 +123,22 @@ shared_labels = {
 }
 seconds = Array[StringName]([&"freeze_time", &"melee_interval", &"ranged_interval", &"hit_interval", &"cooldown", &"counter_window", &"dash_recharge_time", &"duration", &"full_charge_time", &"lifetime", &"max_hold", &"slow_time", &"stun_time"])
 percents = Array[StringName]([&"slow_factor"])
+major_labels = {
+&"aftershock_delay": "여진 %s초 뒤 한 번 더",
+&"burst_damage": "터짐 피해 %s",
+&"chain_count": "사슬 +%s",
+&"damage_mult": "피해 ×%s",
+&"end_burst_radius": "끝 터짐 반경 %s",
+&"extra_butterflies": "나비 +%s",
+&"extra_stars": "별 +%s",
+&"extra_waves": "물결 +%s",
+&"field_time": "%s초 남음",
+&"max_alive": "함께 사는 벌레 +%s",
+&"outer_radius": "바깥 고리 반경 %s",
+&"petal_time": "꽃잎 %s초",
+&"star_burst_radius": "별 터짐 반경 %s",
+&"whirl_time": "소용돌이 %s초",
+&"radial_blades": "칼날 +%s",
+&"freeze_time": "멈춤 %s초"
+}
+major_times = Array[StringName]([&"damage_mult"])

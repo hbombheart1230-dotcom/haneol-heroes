@@ -42,7 +42,7 @@ func step_danger_at(p: Vector2, r: float) -> bool:
 func _physics_process(delta: float) -> void:
 	if host == null or data.rows.is_empty():
 		return
-	match clock.step(delta, host.running(), host.boss()):
+	match clock.step(delta, host.running() and host.event_free(self), host.boss()):  # 전장 사건과 한 번에 하나만 예고 (StageHazards.event_free)
 		HazardClock.Event.WARN:
 			_begin_warn()
 		HazardClock.Event.STRIKE:

@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+; 그림 (새 모델 다섯, 12-08): 만주풍 방패 시트(shield_biryeo) → 후연 방패병 시트 yodong_shield (새 모델, 동작은 신라 방패병과 같은 짜임). 수치·움직임 그대로.
 
 ; 요동 방패병 '길막이' (2026-12-04, silla_shieldman과 같은 행동·수치 — 왜군 망령 무사 수치, 이 전장 물결도 아직 왜군 무사를 빌려 씀).
 ; 그림은 왜군 동작 세션이 KayKit 둥근 방패를 묶어 구운 북방 방패병 시트 (4군 6진 shield_north·요동 shield_biryeo, 무너짐 동작 포함).
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/shield_biryeo/shield_biryeo.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/yodong_shield/yodong_shield.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/silla_shieldman.tres" id="beh"]
 [ext_resource type="Resource" path="res://data/enemies/weight/heavy.tres" id="hit_weight"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
@@ -49,8 +50,8 @@ launch_scale = 0.6
 rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 3.0
 body_lift = 0.0
-body_contrast = 1.05
-army_tint = Color(0.72, 0.7, 0.45, 1)
+body_contrast = 1.2
+army_tint = Color(1, 0.711, 0.413, 1)
 tint_mix = 0.32
 behaviour = ExtResource("beh")
 ghost_color = Color(0.85, 0.7, 0.45, 0.5)
@@ -58,4 +59,4 @@ ghost_fire_scale = 1.25
 reach_px = 15.0
 ; 어려움: 길막기(영웅이 걷는 쪽 앞), 지옥: 방패 벽(겨누는 조총수 앞 한 줄, 지옥 전용)
 traits = Array[ExtResource("trait_script")]([ExtResource("t_block_path"), ExtResource("t_shield_wall")])
-sat_override = 1.12
+sat_override = 1.4

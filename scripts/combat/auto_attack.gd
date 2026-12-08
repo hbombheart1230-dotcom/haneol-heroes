@@ -99,7 +99,7 @@ func tick(delta: float, enemy_list: Array) -> void:
 	_auto_hold = maxf(_auto_hold - delta, 0.0)
 	if player == null:
 		return
-	if player.is_dead():  # 죽으면 손에 든 탄·휘두르던 칼은 버린다
+	if player.is_dead() or player.knock.active():  # 죽거나 날아가·쓰러지면 손에 든 탄·휘두르던 칼은 버린다
 		_release_left = -1.0
 		_melee_left = -1.0
 		_stepin_left = -1.0
@@ -140,7 +140,7 @@ func tick(delta: float, enemy_list: Array) -> void:
 
 ## 손 평타를 지금 낼 수 있는지: min_gap초가 지났고, 휘두르던 칼·손에 든 탄이 없다.
 func can_manual(min_gap: float) -> bool:
-	return player != null and not player.is_dead() and _since_manual >= min_gap and _melee_left < 0.0 		and _release_left < 0.0 and _since_strike >= stats().cancel_after and _busy_left <= 0.0  # 앞 타가 닿은 뒤에야 끊고 들어간다
+	return player != null and not player.is_dead() and not player.knock.active() and _since_manual >= min_gap and _melee_left < 0.0 		and _release_left < 0.0 and _since_strike >= stats().cancel_after and _busy_left <= 0.0  # 앞 타가 닿은 뒤에야 끊고 들어간다
 
 
 ## 마무리 기술 동작 동안 seconds초 평타를 막는다 (0이면 풀기, 대시가 끊는다).

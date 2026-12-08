@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/gwanggaeto_shock.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/gwanggaeto_aftershock.tres" id="syn_b"]
+[ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [sub_resource type="Resource" id="Mod_quake_wide_0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -37,6 +38,7 @@ icon = ExtResource("icon_quake_wide")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_wide_0")])
 
 [sub_resource type="Resource" id="Mod_quake_heavy_v0"]
@@ -56,6 +58,7 @@ icon = ExtResource("icon_quake_heavy")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_heavy_v0")])
 
 [sub_resource type="Resource" id="Mod_quake_daze_0"]
@@ -74,6 +77,7 @@ icon = ExtResource("icon_quake_daze")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 2
 weight = 0.9
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_daze_0")])
 
 [sub_resource type="Resource" id="Mod_quake_finish_v0"]
@@ -92,6 +96,7 @@ icon = ExtResource("icon_quake_finish")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_finish_v0")])
 
 [sub_resource type="Resource" id="Mod_trail_power_v0"]
@@ -111,6 +116,7 @@ icon = ExtResource("icon_trail_power")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_trail_power_v0")])
 
 [sub_resource type="Resource" id="Mod_trail_wide_0"]
@@ -129,6 +135,7 @@ icon = ExtResource("icon_trail_wide")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_trail_wide_0")])
 
 [sub_resource type="Resource" id="Mod_bolt_more_0"]
@@ -147,6 +154,7 @@ icon = ExtResource("icon_bolt_more")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_more_0")])
 
 [sub_resource type="Resource" id="Mod_bolt_power_v0"]
@@ -166,6 +174,7 @@ icon = ExtResource("icon_bolt_power")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_power_v0")])
 
 [sub_resource type="Resource" id="Mod_bolt_fast_0"]
@@ -184,6 +193,7 @@ icon = ExtResource("icon_bolt_fast")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_fast_0")])
 
 [sub_resource type="Resource" id="Mod_conq_power_v0"]
@@ -211,6 +221,7 @@ icon = ExtResource("icon_conq_power")
 color = Color(0.8, 0.3, 0.2, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_power_v0"), SubResource("Mod_conq_power_v1")])
 
 [sub_resource type="Resource" id="Mod_conq_window_0"]
@@ -229,6 +240,7 @@ icon = ExtResource("icon_conq_window")
 color = Color(0.8, 0.3, 0.2, 1)
 max_stacks = 2
 weight = 0.8
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_window_0")])
 
 [sub_resource type="Resource" id="Mod_dash_breath_0"]
@@ -293,7 +305,20 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_blade_v0"), SubResource("Mod_blade_v1")])
 
+[sub_resource type="Resource" id="Branch_thunder"]
+script = ExtResource("5_branch")
+id = &"thunder"
+title = "벼락"
+color = Color(0.78, 0.72, 1.0, 1)
+
+[sub_resource type="Resource" id="Branch_earth"]
+script = ExtResource("5_branch")
+id = &"earth"
+title = "땅"
+color = Color(0.88, 0.7, 0.42, 1)
+
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_quake_wide"), SubResource("Up_quake_heavy"), SubResource("Up_quake_daze"), SubResource("Up_quake_finish"), SubResource("Up_trail_power"), SubResource("Up_trail_wide"), SubResource("Up_bolt_more"), SubResource("Up_bolt_power"), SubResource("Up_bolt_fast"), SubResource("Up_conq_power"), SubResource("Up_conq_window"), SubResource("Up_dash_breath"), SubResource("Up_vitality"), SubResource("Up_blade")])
 synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])
+branches = Array[ExtResource("5_branch")]([SubResource("Branch_thunder"), SubResource("Branch_earth")])

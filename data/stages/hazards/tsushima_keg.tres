@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PowderKegData" load_steps=6 format=3]
+
+; 대마도 화약통 (전장 사건 12-08, 양날 장치): 누가 치든 터져 둘레의 적·영웅 모두를 날린다, 이어 터짐.
+; 그림은 한산 통·항아리 소품에서 왼쪽 통 둘만 잘라 쓴다 (새 그림 없음). 수치는 첫 값 — 36씨앗 짝 측정으로 다듬는다.
+[ext_resource type="Script" path="res://scripts/data/powder_keg_data.gd" id="1_keg"]
+[ext_resource type="Texture2D" path="res://assets/props/hansan/barrels_jars.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="3_burst"]
+[ext_resource type="Resource" path="res://data/vfx/stage/steam_puff.tres" id="4_smoke"]
+
+[sub_resource type="AtlasTexture" id="Atlas_keg"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 0, 166, 177)
+
+[resource]
+script = ExtResource("1_keg")
+enemy_damage = 70
+hero_damage = 9
+texture = SubResource("Atlas_keg")
+display_height = 84.0
+count = 4
+min_gap = 280.0
+clear_radius = 320.0
+respawn_time = 22.0
+body_radius = 38.0
+fuse_time = 0.45
+chain_fuse = 0.14
+blast_radius = 170.0
+fling_mult = 0.8
+enemy_push = 260.0
+hero_push = 150.0
+hero_push_time = 0.28
+shake = 0.45
+blast_vfx = ExtResource("3_burst")
+smoke_vfx = ExtResource("4_smoke")

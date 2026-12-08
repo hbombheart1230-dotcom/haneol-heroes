@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/run/upgrade_def.gd" id="2_up"]
 [ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="3_mod"]
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="4_syn"]
+[ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_wet.tres" id="syn_wet"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/yi_sun_sin_surge.tres" id="syn_surge"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/yi_sun_sin/haeryong_wide.png" id="icon_haeryong_wide"]
@@ -36,6 +37,7 @@ icon = ExtResource("icon_haeryong_wide")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"blade"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeryong_wide_0")])
 
 [sub_resource type="Resource" id="Mod_haeryong_deep_v0"]
@@ -54,6 +56,7 @@ icon = ExtResource("icon_haeryong_deep")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"blade"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeryong_deep_v0")])
 
 [sub_resource type="Resource" id="Mod_haeryong_finish_v0"]
@@ -72,6 +75,7 @@ icon = ExtResource("icon_haeryong_finish")
 color = Color(0.2, 0.5, 0.9, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"blade"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeryong_finish_v0")])
 
 [sub_resource type="Resource" id="Mod_pado_more_0"]
@@ -90,6 +94,7 @@ icon = ExtResource("icon_pado_more")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"wave"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_more_0")])
 
 [sub_resource type="Resource" id="Mod_pado_long_0"]
@@ -115,6 +120,7 @@ icon = ExtResource("icon_pado_long")
 color = Color(0.2, 0.85, 0.95, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"wave"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_pado_long_0"), SubResource("Mod_pado_long_1")])
 
 [sub_resource type="Resource" id="Mod_haeil_big_v0"]
@@ -133,6 +139,7 @@ icon = ExtResource("icon_haeil_big")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"wave"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_big_v0")])
 
 [sub_resource type="Resource" id="Mod_haeil_fast_0"]
@@ -151,6 +158,7 @@ icon = ExtResource("icon_haeil_fast")
 color = Color(0.3, 0.6, 1, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"wave"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_haeil_fast_0")])
 
 [sub_resource type="Resource" id="Mod_counter_power_v0"]
@@ -177,6 +185,7 @@ icon = ExtResource("icon_counter_power")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"blade"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_power_v0"), SubResource("Mod_counter_power_v1")])
 
 [sub_resource type="Resource" id="Mod_counter_window_0"]
@@ -195,6 +204,7 @@ icon = ExtResource("icon_counter_window")
 color = Color(0.95, 0.75, 0.3, 1)
 max_stacks = 2
 weight = 0.8
+branch = &"blade"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_counter_window_0")])
 
 [sub_resource type="Resource" id="Mod_dash_breath_0"]
@@ -277,7 +287,20 @@ max_stacks = 3
 weight = 0.8
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_swift_0")])
 
+[sub_resource type="Resource" id="Branch_wave"]
+script = ExtResource("5_branch")
+id = &"wave"
+title = "물결"
+color = Color(0.55, 0.8, 1.0, 1)
+
+[sub_resource type="Resource" id="Branch_blade"]
+script = ExtResource("5_branch")
+id = &"blade"
+title = "칼"
+color = Color(0.92, 0.86, 0.6, 1)
+
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_haeryong_wide"), SubResource("Up_haeryong_deep"), SubResource("Up_haeryong_finish"), SubResource("Up_pado_more"), SubResource("Up_pado_long"), SubResource("Up_haeil_big"), SubResource("Up_haeil_fast"), SubResource("Up_counter_power"), SubResource("Up_counter_window"), SubResource("Up_dash_breath"), SubResource("Up_vitality"), SubResource("Up_blade"), SubResource("Up_swift")])
 synergies = Array[ExtResource("4_syn")]([ExtResource("syn_wet"), ExtResource("syn_surge")])
+branches = Array[ExtResource("5_branch")]([SubResource("Branch_wave"), SubResource("Branch_blade")])

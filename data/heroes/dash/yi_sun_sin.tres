@@ -13,7 +13,7 @@ speed = Vector2(160, 320)
 gravity = 200.0
 life = Vector2(0.25, 0.4)
 size = Vector2(14, 26)
-color = Color(0.45, 0.8, 1, 1)
+color = Color(0.109, 0.871, 0.917, 1)
 color_end = Color(0.2, 0.5, 0.9, 0)
 
 [sub_resource type="Resource" id="Trail"]
@@ -26,7 +26,7 @@ speed = Vector2(60, 140)
 gravity = 160.0
 life = Vector2(0.25, 0.4)
 size = Vector2(10, 18)
-color = Color(0.55, 0.85, 1, 1)
+color = Color(0.0308, 0.932, 0.982, 1)
 color_end = Color(0.3, 0.6, 0.95, 0)
 
 [sub_resource type="Resource" id="End"]
@@ -36,7 +36,7 @@ count = 4
 speed = Vector2(80, 200)
 life = Vector2(0.3, 0.5)
 size = Vector2(18, 30)
-color = Color(0.5, 0.82, 1, 0.9)
+color = Color(0.104, 0.895, 0.942, 0.9)
 color_end = Color(0.2, 0.5, 0.9, 0)
 
 [resource]
@@ -45,7 +45,7 @@ start_vfx = SubResource("Start")
 trail_vfx = SubResource("Trail")
 end_vfx = SubResource("End")
 trail_interval = 0.03
-body_tint = Color(0.6, 0.85, 1, 1)
+body_tint = Color(0.0308, 0.932, 0.982, 1)
 body_alpha = 0.85
 trail_color = Color(0.25, 0.6, 0.95, 1)
 end_radius = 100.0

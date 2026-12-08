@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_starlit.tres" id="syn_a"]
 [ext_resource type="Resource" path="res://data/upgrades/synergies/sejong_noon.tres" id="syn_b"]
+[ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [sub_resource type="Resource" id="Mod_jeong_dmg_v0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -38,6 +39,7 @@ icon = ExtResource("icon_jeong_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"letter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_jeong_wide_0"]
@@ -56,6 +58,7 @@ icon = ExtResource("icon_jeong_wide")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"letter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_wide_0")])
 
 [sub_resource type="Resource" id="Mod_jeong_long_0"]
@@ -74,6 +77,7 @@ icon = ExtResource("icon_jeong_long")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"letter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_long_0")])
 
 [sub_resource type="Resource" id="Mod_jeong_quick_0"]
@@ -92,6 +96,7 @@ icon = ExtResource("icon_jeong_quick")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"letter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_jeong_quick_0")])
 
 [sub_resource type="Resource" id="Mod_meteor_dmg_v0"]
@@ -111,6 +116,7 @@ icon = ExtResource("icon_meteor_dmg")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_meteor_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_meteor_wide_0"]
@@ -129,6 +135,7 @@ icon = ExtResource("icon_meteor_wide")
 color = Color(0.3, 0.45, 0.8, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_meteor_wide_0")])
 
 [sub_resource type="Resource" id="Mod_star_more_0"]
@@ -147,6 +154,7 @@ icon = ExtResource("icon_star_more")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_more_0")])
 
 [sub_resource type="Resource" id="Mod_star_dmg_v0"]
@@ -165,6 +173,7 @@ icon = ExtResource("icon_star_dmg")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_star_fast_0"]
@@ -183,6 +192,7 @@ icon = ExtResource("icon_star_fast")
 color = Color(0.86, 0.68, 0.32, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"star"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_star_fast_0")])
 
 [sub_resource type="Resource" id="Mod_sundial_long_0"]
@@ -201,6 +211,7 @@ icon = ExtResource("icon_sundial_long")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"letter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_long_0")])
 
 [sub_resource type="Resource" id="Mod_sundial_dmg_v0"]
@@ -219,6 +230,7 @@ icon = ExtResource("icon_sundial_dmg")
 color = Color(0.72, 0.15, 0.12, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"letter"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_sundial_dmg_v0")])
 
 [sub_resource type="Resource" id="Mod_vitality_v0"]
@@ -301,7 +313,20 @@ max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_splash_0")])
 
+[sub_resource type="Resource" id="Branch_star"]
+script = ExtResource("5_branch")
+id = &"star"
+title = "별"
+color = Color(0.98, 0.88, 0.5, 1)
+
+[sub_resource type="Resource" id="Branch_letter"]
+script = ExtResource("5_branch")
+id = &"letter"
+title = "글자"
+color = Color(0.72, 0.92, 0.78, 1)
+
 [resource]
 script = ExtResource("1_pool")
 upgrades = Array[ExtResource("2_up")]([SubResource("Up_jeong_dmg"), SubResource("Up_jeong_wide"), SubResource("Up_jeong_long"), SubResource("Up_jeong_quick"), SubResource("Up_meteor_dmg"), SubResource("Up_meteor_wide"), SubResource("Up_star_more"), SubResource("Up_star_dmg"), SubResource("Up_star_fast"), SubResource("Up_sundial_long"), SubResource("Up_sundial_dmg"), SubResource("Up_vitality"), SubResource("Up_letters"), SubResource("Up_splash"), SubResource("Up_swift")])
 synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])
+branches = Array[ExtResource("5_branch")]([SubResource("Branch_star"), SubResource("Branch_letter")])

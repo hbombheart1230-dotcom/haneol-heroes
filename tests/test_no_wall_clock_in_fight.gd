@@ -20,6 +20,7 @@ const ALLOWED := {
 	"res://scripts/game/hit_record_log.gd": "맞은 기록 파일 이름 (시험판만, 판 결과에 안 닿음)",
 	"res://scripts/game/run_end.gd": "결과 화면 기술 모습 줄이 떠오르는 그림 시각 (look_at_ms, 판이 끝난 뒤)",
 	"res://scripts/game/game_time.gd": "시계 자체 (clock이 비면 실제 시각)",
+	"res://scripts/heroes/yi_sun_sin/haeil_cut.gd": "해일 가득 놓기 슬로를 멈춤(full_release_stop) 뒤에 거는 연출 타이머 — 멈춤 동안 게임 시간이 거의 안 흘러 실제 시각, 판정·피해 안 닿음 (시뮬은 hit_stop 꺼서 안 탐)",
 	"res://scripts/input/touch_controller.gd": "입력 (사람 손가락 시각)",
 	"res://scripts/player/player_view.gd": "그림 (가벼운 맞음 흰 번쩍임 끝 시각, 판 결과에 안 닿음)",
 	"res://scripts/player/dash_style_runner.gd": "시계 자체 (clock이 비면 실제 시각)",

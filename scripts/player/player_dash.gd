@@ -6,6 +6,8 @@ extends RefCounted
 
 ## 방향이 0이면 현재 이동 방향, 그것도 없으면 바라보는 방향으로 대시한다. 반환: 대시가 시작되면 true.
 static func request(p: Player, direction: Vector2) -> bool:
+	if p.knock.active() and not p.knock.request_tech():  # 날거나 쓰러진 중: 착지 순간이면 낙법 (HeroKnock)
+		return false
 	if p.bite.hold_dash(direction, p.dash.can_consume()):  # 칼이 박혀 멈춘 중: 풀릴 때 바로 (BladeBite)
 		return true
 	var chained := p.is_dashing() or (p.hero != null and p.hero.dash_dir != null and p._since_dash_end < p.hero.dash_dir.chain_gap)

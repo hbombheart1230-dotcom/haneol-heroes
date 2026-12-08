@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+; 그림 (새 모델 다섯, 12-08): 1장 사마귀 검객 시트(cc_mantis) 그대로이던 것 → 같은 모델을 청동 갑옷 빛으로 다시 칠한 cc2_armor_mantis (0 크레딧, 메인 결정). 수치·움직임 그대로.
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/cc_mantis/cc_mantis.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/cc2_armor_mantis/cc2_armor_mantis.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_ranged"]
@@ -186,9 +187,9 @@ rim_color = Color(0.06, 0.05, 0.07, 0.95)
 rim_halo = 0.8
 rim_width = 5.0
 body_lift = 0.05
-body_contrast = 1.1
-army_tint = Color(0.42, 0.5, 1, 1)
+body_contrast = 1.25
+army_tint = Color(0.575, 0.724, 1, 1)
 tint_mix = 0.32
 death_style = &"paper"
 behaviour = SubResource("Beh_fin")
-sat_override = 1.3
+sat_override = 1.62

@@ -49,6 +49,11 @@ extends Resource
 @export var boss_contrast_lift: float = 0.04
 @export var mid_contrast_lift: float = 0.02
 
+@export_group("몸 비침 (망령 반투명, 사용자 12-08 '비침은 다 없게, 진짜 떠다니는 것만')")
+## 모든 적의 몸 비침 배율 (1 = 예전: 발쪽이 망령 세기만큼 비침, 0 = 불투명. 발쪽 망령 색 물듦·테두리 일렁임은 그대로).
+## 떠다니는 귀신형만 EnemyData.see_through로 따로 (지금은 없음). 사라지기·등장·물러남 같은 순간 비침은 modulate라 이 값과 따로.
+@export var see: float = 0.0
+
 @export_group("예고 중")
 ## 그 적이 공격 예고 중일 때 고리 진하기 배율 (예고 채움·테두리를 가리지 않게).
 @export var ring_windup_mult: float = 0.4

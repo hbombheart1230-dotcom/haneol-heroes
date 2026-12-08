@@ -615,3 +615,25 @@ msgstr "Soaked Sea"
 #: data/upgrades/synergies/yi_sun_sin_wet.tres:description
 msgid "파도격에 맞은 적은 4초간 젖는다.\n젖은 적에게 해일검기 피해 1.5배."
 msgstr "Tide Strike soaks enemies for 4s.\nTsunami Edge deals 1.5x to soaked foes."
+
+#: data/upgrades/*.tres:branches (갈래, 12-08)
+msgid "물결"
+msgstr "Wave"
+
+msgid "칼"
+msgstr "Blade"
+
+msgid "벼락"
+msgstr "Thunder"
+
+msgid "땅"
+msgstr "Earth"
+
+msgid "별"
+msgstr "Star"
+
+msgid "글자"
+msgstr "Letter"
+
+msgid "벌레"
+msgstr "Critter"
