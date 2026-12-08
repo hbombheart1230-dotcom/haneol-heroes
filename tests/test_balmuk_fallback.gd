@@ -105,10 +105,10 @@ func test_evade_dash_spreads_ink_toward_enemy_behind() -> void:
 	var e := _enemy_at(Vector2(120, -160))  # 내닫는 길(오른쪽) 위로 비켜 있어 닿지 않음
 	await _flick_right()
 	assert_array(casts).is_equal([SkillCaster.Slot.DASH])
-	var at := player.global_position
-	var want := (e.global_position - at).normalized()
 	var zs := _zones()
 	assert_int(zs.size()).is_greater(1)
+	var at := (zs[0] as DamageZone).global_position  # 첫 웅덩이 = 펼친 순간 영웅 자리 (그 뒤 끝 미끄러짐과 상관없이)
+	var want := (e.global_position - at).normalized()
 	for z: DamageZone in zs:  # 발묵 웅덩이는 영웅에서 그 적 쪽으로 (내닫은 길이 아니라)
 		var off := z.global_position - at
 		if off.length() > 1.0:
