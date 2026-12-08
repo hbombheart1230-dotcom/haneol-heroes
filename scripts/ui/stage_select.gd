@@ -99,6 +99,15 @@ func state_of(i: int) -> CampaignProgress.State:
 	return progress.expedition_state(hero, view_hero, i) if expedition else progress.state(hero, i)
 
 
+## 칸 i에서 뛸 단계와, 그 단계로 본 상태 (이김은 그 단계로 이긴 전장만, StageClearShown — 사용자 12-08).
+func shown_level(i: int) -> int:
+	return StageClearShown.level_of(hero, view_hero, progress, view_hero.campaign.slots[i].id)
+
+
+func shown_state(i: int) -> CampaignProgress.State:
+	return StageClearShown.state(state_of(i), hero, shown_level(i), view_hero.campaign.slots[i].id)
+
+
 ## 새로 열린 다음 전장 패가 빛난다 (처음 하는 사람에겐 첫 전장, 앞 전장을 이긴 뒤엔 그다음 전장).
 func highlight(i: int) -> bool:
 	return not expedition and state_of(i) == CampaignProgress.State.OPEN \
@@ -112,10 +121,12 @@ func seal_of(i: int) -> DifficultyData:
 
 func _refresh_seals() -> void:
 	_seals.clear()
+	if progress == null or hero == null:  # 열기 전 (난이도 단추만 누르는 시험)
+		return
 	for i in slot_count():
 		var e: DifficultyData = null
-		if state_of(i) == CampaignProgress.State.CLEARED:
-			e = StageCardSeal.next_level(hero, view_hero, progress, view_hero.campaign.slots[i].id)
+		if shown_state(i) == CampaignProgress.State.CLEARED:  # 보이는 단계로 이긴 패에 그 위 단계 인장
+			e = StageCardSeal.next_level(hero, view_hero, progress, view_hero.campaign.slots[i].id, shown_level(i))
 		_seals.append(e)
 
 
@@ -226,6 +237,7 @@ func press(w: int) -> bool:
 					_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
 			elif shut and now <= before:  # 닫힌 단계 앞에서 돌아옴 (사용자 18.2 "난이도 안 눌러지네"): 왜 잠겼는지 아래 줄에
 				_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
+			_refresh_seals()  # 이김 표시·인장은 고른 단계로 (12-08)
 			Feedback.ui()
 			return true
 		-3:
@@ -290,7 +302,8 @@ func _draw() -> void:
 	if not visible or hero == null or progress == null:
 		return
 	var vp := _vp()
-	draw_rect(Rect2(Vector2.ZERO, vp), Color(0.05, 0.04, 0.04, 0.97))
+	DifficultyLook.backdrop(self, vp, DifficultyLook.of_level(DifficultyList.get_default().level_of(
+		DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, view_hero, progress))))  # 난이도마다 바탕 (12-08)
 	_draw_head()
 	var top := card_rect(0).position.y
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), Loc.t("원정 · %s의 전장") % Loc.t(view_hero.display_name) if expedition else "전장",
@@ -301,8 +314,8 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, 20, Color(UiStyle.PAPER, 0.7), vp.x, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
-		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, state_of(i), _press_what == i, glow, i == 0,
-			seal_of(i), _press_what == -10 - i)
+		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
+			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))))
 	_draw_expedition()
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
 	if _notice_left > 0.0:

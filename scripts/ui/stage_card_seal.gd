@@ -7,21 +7,20 @@ extends RefCounted
 ## 처음 한 번만 위쪽 안내 줄에 뜻을 알려 준다 (GameSettings.tips_seen의 TIP). 붉은 먹은 쓰지 않는다 (적 위험 전용).
 
 const TIP := &"stage_seal"
-const HARD_INK := Color(0.36, 0.5, 0.73)
-const HELL_INK := Color(0.4, 0.34, 0.66)
 const DOTS := 4
 const RADIUS := 32.0
 
 
-## 이 영웅이 이 전장(owner 캠페인의 stage_id)에서 다음으로 도전할 단계: 보통 위로 열린 단계를 낮은 것부터 보며
-## 아직 이 전장을 그 단계로 안 이긴 첫 단계. 닫힌 단계를 만나면 멈춘다 (없으면 null).
-static func next_level(hero: HeroData, owner: HeroData, progress: CampaignProgress, stage_id: StringName) -> DifficultyData:
+## 이 영웅이 이 전장(owner 캠페인의 stage_id)에서 다음으로 도전할 단계: above(보이는 단계, 12-08) 위로 열린 단계를
+## 낮은 것부터 보며 아직 이 전장을 그 단계로 안 이긴 첫 단계. 닫힌 단계를 만나면 멈춘다 (없으면 null).
+static func next_level(hero: HeroData, owner: HeroData, progress: CampaignProgress, stage_id: StringName,
+		above: int = 0) -> DifficultyData:
 	if hero == null or stage_id == &"":
 		return null
 	var list := DifficultyList.get_default()
 	var levels: Array[DifficultyData] = []
 	for e in list.entries:
-		if e and e.level > 0:
+		if e and e.level > above:
 			levels.append(e)
 	levels.sort_custom(func(a: DifficultyData, b: DifficultyData) -> bool: return a.level < b.level)
 	for e in levels:
@@ -42,17 +41,19 @@ static func rect(r: Rect2) -> Rect2:
 	return Rect2(column_x(r) - 60.0, r.position.y + 96.0, 120.0, 104.0)
 
 
+## 인장 먹 = 그 단계의 인장 먹 (DifficultyData.seal_ink: 어려움 쪽빛, 지옥 숯불 주황, 12-08).
 static func ink_of(e: DifficultyData) -> Color:
-	return HELL_INK if e and e.level >= 2 else HARD_INK
+	return e.seal_ink if e else Color(0.42, 0.56, 0.82)
 
 
-## 이김 도장 (작게, 위) + 인장 (가운데) + 기술 모습 점 넷 (찬 점 = tier만큼 오름, 빈 점 = 남음).
-static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier: int = 0) -> void:
+## 이김 도장 (작게, 위, 보이는 단계의 도장 먹 stamp) + 인장 (가운데) + 기술 모습 점 넷 (찬 점 = tier만큼 오름, 빈 점 = 남음).
+static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier: int = 0,
+		stamp: Color = StageCardDrawer.INK_RED) -> void:
 	var cx := column_x(r)
-	var stamp := Rect2(Vector2(cx - 44.0, r.position.y + 26.0), Vector2(88.0, 64.0))
-	c.draw_rect(stamp, Color(StageCardDrawer.INK_RED, 0.9))
-	c.draw_rect(stamp.grow(-5.0), Color(Ink.PAPER, 0.85), false, 3.0)
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(stamp.position.x, stamp.position.y + 44.0), "이김", 32, Ink.PAPER, stamp.size.x,
+	var box := Rect2(Vector2(cx - 44.0, r.position.y + 26.0), Vector2(88.0, 64.0))
+	c.draw_rect(box, Color(stamp, 0.9))
+	c.draw_rect(box.grow(-5.0), Color(Ink.PAPER, 0.85), false, 3.0)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(box.position.x, box.position.y + 44.0), "이김", 32, Ink.PAPER, box.size.x,
 		Color(0, 0, 0, 0.0), 0)
 	var col := ink_of(e)
 	var ctr := Vector2(cx, r.position.y + 138.0)
@@ -74,5 +75,5 @@ static func draw(c: CanvasItem, r: Rect2, e: DifficultyData, pressed: bool, tier
 
 ## 처음 한 번 위쪽 안내 줄: 인장의 뜻과 보상 (짧은 우리말 한 줄). 보상은 기술 모습 (LookTier) — 이미 끝 단계면 뺀다.
 static func hint_line(e: DifficultyData, tier: int = 0) -> String:
-	var line := Loc.t("푸른 인장은 이 전장을 %s으로 다시") % Loc.t(e.title if e else "어려움")  # 조립 전에 틀·단계 이름을 옮김
+	var line := Loc.t("이 인장은 이 전장을 %s으로 다시") % Loc.t(e.title if e else "어려움")  # 조립 전에 틀·단계 이름을 옮김
 	return line if tier >= LookTier.MAX else line + Loc.t(" · 이기면 기술 모습이 짙어진다")

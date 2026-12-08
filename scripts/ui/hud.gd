@@ -175,6 +175,8 @@ func _paint_badge(c: CanvasItem) -> void:
 		badge.player = player
 		badge.progress = progress
 		badge.draw(c, state.kills if state else 0)
+		if spawner:  # 고른 난이도 작은 인장 (초상 오른쪽 위, 읽기 전용, 12-08)
+			DifficultyLook.hud_seal(c, spawner.difficulty_mode)
 
 
 ## 처치·시간 글: 기술 단추(반격 때 화면 가장자리 띠)보다 위 — 전과 같은 차례.

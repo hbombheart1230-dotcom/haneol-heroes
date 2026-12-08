@@ -40,10 +40,11 @@ static func draw(c: CanvasItem, r: Rect2, pressed: bool, hero: HeroData = null, 
 	var e := list.entry(DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, owner, progress, list))
 	if e == null:
 		return
-	UiStyle.panel(c, r, UiStyle.LACQUER_RED if pressed else UiStyle.LACQUER, UiStyle.GOLD)
+	var ink := e.seal_ink.lightened(0.2) if e.level > 0 else UiStyle.GOLD  # 단계마다 테·이름 먹 (어려움 쪽빛, 지옥 숯불, 12-08)
+	UiStyle.panel(c, r, UiStyle.LACQUER_RED if pressed else UiStyle.LACQUER, ink)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 28), "난이도", 18,
 		Color(UiStyle.PAPER, 0.75), r.size.x, Color(0, 0, 0, 0.6), 3)
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 64), e.title, 36, UiStyle.GOLD, r.size.x)
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 64), e.title, 36, ink, r.size.x)
 	var locked := next_locked(hero, owner, progress)
 	if locked == null:
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 88), "눌러서 바꾼다", 14,

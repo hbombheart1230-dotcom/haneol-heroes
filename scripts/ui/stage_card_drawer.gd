@@ -5,13 +5,14 @@ extends RefCounted
 ## 아래 기록 한 줄 (그 영웅의 가장 높은 경지 · 가장 빨리 이긴 시간, GameSettings.stage_records).
 ## glow ≥ 0이면 패 테두리가 금빛으로 숨 쉬고 (새로 열린 다음 전장), start면 "여기서 시작" (처음 하는 사람).
 ## seal이 있으면 (깬 패의 다음 단계, StageCardSeal) 오른쪽 칸은 작은 이김 도장 + 인장 단추 + 보상 점 (지도 칸 점은 뺀다).
+## 상태 s·도장 먹 stamp은 고른 난이도로 본 것 (StageSelect.shown_state·DifficultyLook.stamp_ink, 사용자 12-08).
 
 const INK_RED := Color(0.66, 0.12, 0.1)
 
 
 static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: CampaignProgress, i: int,
 		s: CampaignProgress.State, pressed: bool, glow: float = -1.0, start: bool = true,
-		seal: DifficultyData = null, seal_pressed: bool = false) -> void:
+		seal: DifficultyData = null, seal_pressed: bool = false, stamp: Color = INK_RED) -> void:
 	var slot: CampaignSlot = owner.campaign.slots[i]
 	var st := p.stage_of(slot.id)
 	var lit := s == CampaignProgress.State.OPEN or s == CampaignProgress.State.CLEARED
@@ -50,9 +51,9 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 182), rec, 19, Color(UiStyle.GOLD, 0.8), -1,
 			Color(0, 0, 0, 0.6), 3)
 	if seal:
-		StageCardSeal.draw(c, r, seal, seal_pressed, LookTier.of(player.id) if player else 0)
+		StageCardSeal.draw(c, r, seal, seal_pressed, LookTier.of(player.id) if player else 0, stamp)
 	else:
-		_draw_state(c, Rect2(r.end.x - 140, r.position.y + 40, 120, r.size.y - 80), s)
+		_draw_state(c, Rect2(r.end.x - 140, r.position.y + 40, 120, r.size.y - 80), s, stamp)
 		StageCardTier.draw_pips(c, r, i + 1, lit)  # 지도 칸 1·2·3
 	if glow >= 0.0 and start:
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.end.x - 140, r.position.y + 36), "여기서 시작", 20,
@@ -71,11 +72,11 @@ static func record_line(player: HeroData, id: StringName) -> String:
 	return out
 
 
-static func _draw_state(c: CanvasItem, r: Rect2, s: CampaignProgress.State) -> void:
+static func _draw_state(c: CanvasItem, r: Rect2, s: CampaignProgress.State, stamp: Color = INK_RED) -> void:
 	var ctr := r.get_center()
 	match s:
 		CampaignProgress.State.CLEARED:  # 인주 도장
-			c.draw_rect(Rect2(ctr - Vector2(46, 46), Vector2(92, 92)), Color(INK_RED, 0.9))
+			c.draw_rect(Rect2(ctr - Vector2(46, 46), Vector2(92, 92)), Color(stamp, 0.9))
 			c.draw_rect(Rect2(ctr - Vector2(40, 40), Vector2(80, 80)), Color(Ink.PAPER, 0.85), false, 3.0)
 			UiStyle.text(c, UiStyle.TITLE_FONT, ctr + Vector2(-46, 15), "이김", 40, Ink.PAPER, 92, Color(0, 0, 0, 0.0), 0)
 		CampaignProgress.State.OPEN:
