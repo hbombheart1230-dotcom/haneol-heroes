@@ -261,9 +261,9 @@ static func vfx_stroke(a: Vector2, b: Vector2, width: float, time: float, color:
 		instance.fx.add_slash(a, b, width, time, color)
 
 
-static func vfx_strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float) -> void:
+static func vfx_strip(tex: Texture2D, a: Vector2, b: Vector2, width: float, time: float, reveal: float, bright: float = 1.0) -> void:
 	if instance and instance.decals:
-		instance.decals.strip(tex, a, b, width, time, reveal)
+		instance.decals.strip(tex, a, b, width, time, reveal, 1.0, bright)
 
 
 ## 공통 타격감 수치 (Feedback이 없으면 기본값 → 테스트 안전).
