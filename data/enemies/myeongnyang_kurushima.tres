@@ -340,6 +340,7 @@ cannon_scale = 0.45
 cannon_ports = PackedVector2Array(-212, -131, 208, -131)
 hook = ExtResource("deck_hook")
 hook_scale = 0.35
+part_attack = "hook"
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")

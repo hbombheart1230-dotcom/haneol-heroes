@@ -109,3 +109,35 @@ func test_other_attack_does_not_open_and_death_clears_current() -> void:
 	g.tick(0.05)
 	assert_bool(player.has_meta(FixedGiant.CURRENT)).is_false()
 	assert_float(FixedGiant.mult(null)).is_equal(1.0)  # 고정 거대형이 아니면 1
+
+
+## 부위 파괴 (GiantPart): 갈고리 팔은 팔 공격 중 맞은 피해가 쌓여 부서지고, 그 뒤 갈고리 공격이 목록에서 빠진다.
+func test_hook_arm_breaks_and_hook_attack_is_gone() -> void:
+	var r := _giant()
+	var b: Enemy = r[0]
+	var g: FixedGiant = r[1]
+	g.data.part_attack = "hook"
+	g.data.part_hp_frac = 0.1
+	var hook: EnemyAttackData = null
+	for a: EnemyAttackData in b.attack.patterns:
+		if a.resource_name == "hook":
+			hook = a
+	assert_object(hook).is_not_null()
+	GiantPart.on_damage(b, 9999)  # 팔이 안 나와 있으면 안 쌓임
+	assert_float(g.part_dmg).is_equal(0.0)
+	b.attack.data = hook
+	b.attack.state = EnemyAttack.State.READY
+	b.phase_invuln = 0.0
+	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+	assert_bool(GiantPart.exposed(g)).is_true()
+	GiantPart.on_damage(b, int(b.health.max * 0.05))
+	assert_bool(g.part_broken).is_false()
+	GiantPart.on_damage(b, int(b.health.max * 0.06))
+	assert_bool(g.part_broken).is_true()
+	assert_int(int(b.get_meta(GiantPart.BROKEN, 0))).is_equal(1)
+	b.attack.cancel()
+	b.attack._chained = false
+	GiantPart.tick(g)
+	for a: EnemyAttackData in b.attack.patterns:
+		assert_str(String(a.resource_name)).is_not_equal("hook")
+	assert_int(b.attack.patterns.size()).is_greater(0)

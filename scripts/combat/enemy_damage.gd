@@ -23,6 +23,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 			EnemyHits.on_hit(e, e.heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
 		BossPhases.on_damaged(e)  # 보스 단계 (66%·33%)
 		BossCalls.on_damaged(e)  # 체력 40·25·10%에서 그 전장 대형을 부른다
+		GiantPart.on_damage(e, applied)  # 고정 거대형 부위 파괴 (팔이 나와 있을 때)
 		if BossBreak.applies(e):  # 우두머리: 피해가 무력화 게이지를 깎는다 (4타·기술은 더)
 			BossBreak.on_damage(e, applied, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)
 		elif e.poise:

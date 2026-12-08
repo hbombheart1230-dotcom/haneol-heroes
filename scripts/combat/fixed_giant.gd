@@ -20,6 +20,9 @@ var open_left: float = 0.0
 ## 내려앉은 정도 0~1 (그림).
 var sink_k: float = 0.0
 var _last_since: float = -1.0
+## 부위 파괴 (GiantPart): 팔에 쌓인 피해·부서졌나.
+var part_dmg: float = 0.0
+var part_broken: bool = false
 var _beat_was_on: bool = false
 
 
@@ -91,6 +94,7 @@ func tick(delta: float) -> void:
 	var want := 1.0 if open_left > 0.0 else 0.0
 	sink_k = move_toward(sink_k, want, delta / maxf(data.sink_time, 0.01))
 	EnemyDamage.update_mult(boss)
+	GiantPart.tick(self)
 
 
 ## 우두머리가 쓰러지거나 연출이 시작되면 조류를 거둔다.

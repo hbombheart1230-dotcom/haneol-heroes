@@ -72,7 +72,7 @@ func _process(_delta: float) -> void:
 func _tick_hook() -> void:
 	var a := giant.boss.attack
 	var on := a != null and a.data != null and a.data.kind == EnemyAttackData.Kind.PULL \
-		and a.state != EnemyAttack.State.READY
+		and a.state != EnemyAttack.State.READY and not giant.part_broken  # 부서진 팔은 그리지 않음
 	if _hook.visible != on:
 		_hook.visible = on
 	if not on:

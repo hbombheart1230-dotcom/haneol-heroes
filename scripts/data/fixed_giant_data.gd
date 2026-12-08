@@ -34,3 +34,12 @@ extends Resource
 ## 갈고리(PULL) 공격 때 줄 끝으로 날아가는 쇠갈고리 그림.
 @export var hook: Texture2D
 @export var hook_scale: float = 0.35
+
+@export_group("부위 파괴 (GiantPart, 사용자 12-08 레이드 시범)")
+## 이 이름(resource_name)의 공격을 쓰는 팔: 그 공격을 겨누거나 거두는 동안(팔이 나와 있을 때) 맞은 피해가 팔에 쌓인다. 비면 끔.
+@export var part_attack: String = ""
+## 팔 체력 (우두머리 최대 체력 비율). 다 깎이면 팔이 부서지고 그 공격이 사라진다.
+@export var part_hp_frac: float = 0.12
+## 부서질 때 우두머리 휘청 (초)과 글자.
+@export var part_reel: float = 1.5
+@export var part_label: String = "갈고리 팔을 꺾었다!"
