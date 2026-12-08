@@ -1211,3 +1211,12 @@ msgstr "Blades +%s"
 
 msgid "멈춤 %s초"
 msgstr "Freeze %ss"
+
+msgid "%s 갈래 변형"
+msgstr "%s branch form"
+
+msgid "다음 고르기에 %s 갈래 변형"
+msgstr "Next pick: %s branch form"
+
+msgid "%s %d/%d · %d장이면 갈래 변형"
+msgstr "%s %d/%d · branch form at %d"

@@ -40,7 +40,7 @@ func roll(rng: RandomNumberGenerator, stacks: Dictionary, count: int, useful: Ca
 				break
 		picked.append(pool[idx])
 		pool.remove_at(idx)
-	return picked
+	return BranchReward.inject(self, picked, stacks, count, useful)  # 갈래 3장째 뒤에는 갈래 변형이 반드시 한 자리
 
 
 ## 뽑기 가중치: 짝 상대를 이미 가졌으면 SynergyDef.partner_weight배 (짝이 맞기 쉽게).

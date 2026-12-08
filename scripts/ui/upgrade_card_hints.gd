@@ -4,7 +4,7 @@ extends RefCounted
 ##   기술 단계 문턱: 이 패로 3·4단계가 열리면 "기술 3단계 · 1.3배 · 큰 장면", 한 장 모자라면 "1장 더면 기술 3단계 · …"
 ##   짝 첫 반쪽: 짝의 한쪽인데 아직 상대가 없으면 "짝 반쪽 · <짝 이름>" (짝이 맞는 패는 지금처럼 패 아래 "짝: …")
 ##   큰 변형 숫자: 설명 글만 있던 큰 변형에 한 줄 (UpgradeReadoutData.major_labels, 예: "소용돌이 2초")
-## 갈래 몇 장째(물결 2/3)는 갈래 변형이 생기는 조각에서 붙인다.
+##   갈래 몇 장째: 갈래 변형(BranchDef.reward)이 있는 갈래만 "물결 2/3 · 3장이면 갈래 변형" (BranchReward)
 
 
 ## 패 u의 미리 보기 줄들 (위에서부터). build가 없으면 빈 목록.
@@ -15,6 +15,9 @@ static func lines(u: UpgradeDef, build: RunBuild, stacks: Dictionary, steps: int
 	if major:
 		out.append_array(major_numbers(u))
 		return out
+	var br := branch_line(u, build.hero.upgrade_pool, stacks, steps)
+	if br != "":
+		out.append(br)
 	var g := growth_line(u, build, steps)
 	if g != "":
 		out.append(g)
@@ -68,6 +71,22 @@ static func _stage_text(g: SkillGrowthData, stage: int) -> String:
 	if stage >= g.cutin_stage:
 		s += " · " + Loc.t("큰 장면")
 	return s
+
+
+## 갈래 몇 장째 (갈래 변형이 있는 갈래만). 이 패가 갈래 변형이면 그렇다고.
+static func branch_line(u: UpgradeDef, pool: UpgradePool, stacks: Dictionary, steps: int) -> String:
+	var br := pool.branch_of(u) if pool else null
+	if br == null or br.reward == null:
+		return ""
+	var name := Loc.t(br.title)
+	if u == br.reward:
+		return Loc.t("%s 갈래 변형") % name
+	if int(stacks.get(br.reward.id, 0)) >= br.reward.max_stacks:
+		return ""
+	var c := BranchReward.count(pool, br, stacks) + mini(maxi(steps, 1), u.max_stacks - int(stacks.get(u.id, 0)))
+	if c >= br.reward_at:
+		return Loc.t("다음 고르기에 %s 갈래 변형") % name
+	return Loc.t("%s %d/%d · %d장이면 갈래 변형") % [name, c, br.reward_at, br.reward_at]
 
 
 ## 짝의 한쪽인데 상대 패를 아직 하나도 못 가졌을 때 (짝이 맞는 패·이미 맞은 짝은 아님).
