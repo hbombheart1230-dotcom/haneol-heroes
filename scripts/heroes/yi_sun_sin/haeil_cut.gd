@@ -44,6 +44,10 @@ static func on_release(s: HaeilSkill, ctx: SkillContext, dir: Vector2, full: boo
 		var half := d * w * cut.slash_len_k * 0.5
 		Feedback.vfx_strip(cut.slash_tex, mid - half, mid + half, w * cut.slash_width_k, cut.slash_time, cut.slash_reveal,
 			cut.slash_bright)
+		if full and s.full_back == HaeilBack.Mode.BOTH:  # 뒤로도 나가는 물결 (앞뒤 쓸기): 뒤 칼선에서 솟게 (몸에서 나가 보이지 않게)
+			var back := at - d * cut.slash_ahead_px
+			Feedback.vfx_strip(cut.slash_tex, back + half, back - half, w * cut.slash_width_k, cut.slash_time, cut.slash_reveal,
+				cut.slash_bright)
 	if cut.streak_tex and cut.streaks > 0:
 		var side := Vector2(-d.y, d.x)
 		var w2 := s.aim_width(1.0 if full else 0.5)

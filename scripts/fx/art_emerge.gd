@@ -4,8 +4,8 @@ extends RefCounted
 ## 칼선은 탄이 나온 자리에서 emerge_px 앞의 줄 (HaeilCutData.slash_ahead_px = 붓 초승달 가운데). 탄이 나아갈수록 줄이 탄 좌표로는 뒤로 물러나
 ## 그림이 칼선에서 솟아 나온다. 그림만 — 판정(hit_body 캡슐)은 그대로. 경계는 FEATHER 몫만큼 SLICES 조각으로 흐리게.
 
-const FEATHER := 0.08
-const SLICES := 3
+const FEATHER := 0.22
+const SLICES := 5
 
 
 ## 칼선의 탄 좌표 x (size_scale 전). emerge_px ≤ 0이면 -INF (자르지 않음). travelled = 나온 뒤 나아간 거리(px, 세상).
