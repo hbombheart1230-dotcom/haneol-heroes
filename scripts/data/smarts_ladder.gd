@@ -34,6 +34,12 @@ func smarts(level: int, step: int, expedition: bool = false) -> int:
 	var lv := maxi(level, 0)
 	if lv == 0:
 		return 0
+	return boss_smarts(lv, step, expedition)
+
+
+## 우두머리 고유 수단의 단계 (길막 벽 수·격노 외침 정예 수): 보통에서도 장·원정을 따른다 (영리함이 아니라 우두머리 손잡이, 메인 12-08).
+func boss_smarts(level: int, step: int, expedition: bool = false) -> int:
+	var lv := maxi(level, 0)
 	return maxi(step, 0) + (expedition_smarts if expedition and lv == 0 else 0) + difficulty_bonus(lv)
 
 
@@ -51,6 +57,13 @@ static func level_of(m: Object) -> int:
 	var l := get_default()
 	var level := BossDraw.level_of(m)
 	return l.smarts(level, RunPick.map_step(m), RunPick.is_expedition(m)) if l else maxi(level, 0)
+
+
+## 판의 우두머리 고유 수단 단계 (boss_smarts).
+static func boss_level_of(m: Object) -> int:
+	var l := get_default()
+	var level := BossDraw.level_of(m)
+	return l.boss_smarts(level, RunPick.map_step(m), RunPick.is_expedition(m)) if l else maxi(level, 0)
 
 
 ## 판의 적 수치 단계.

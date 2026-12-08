@@ -29,6 +29,8 @@ extends Resource
 @export var fixed_giant: FixedGiantData
 ## 체력 막대를 이만큼 줄로 나눠 보인다 (BossHpLines: 먹 눈금 + 남은 줄 ×N, 사용자 12-08 레이드). 1 이하면 끔.
 @export var hp_lines: int = 12
+## 무력화 게이지 크기 배율 (BossBreak, 우두머리마다): 판당 무력화 1~2번이 되게 맞춘다 (메인 12-08). 1 = 공용 크기 (최대 체력 × boss_stagger_frac).
+@export var break_gauge_mult: float = 1.0
 
 @export_group("등장")
 ## 등장 뒤 이 시간(초)은 치지 않는다 (이름 띠·붉은 깜박임이 끝날 즈음 첫 공격).

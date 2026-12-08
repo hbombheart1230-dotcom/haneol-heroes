@@ -32,3 +32,13 @@ func test_mid_traits_off_on_normal() -> void:
 		assert_object(MidBossTraits.for_level(MidBossTraits.level_on(level, 0))).is_null()
 	assert_int(MidBossTraits.level_on(4, 1)).is_equal(4)
 	assert_int(MidBossTraits.level_on(5, 2)).is_equal(5)
+
+
+## 길막 벽 수·격노 외침 정예 수는 우두머리 고유 수단: 보통에서도 장을 따른다 (boss_smarts), 영리함 단계(smarts)는 보통 0.
+func test_boss_own_tools_follow_chapter_on_normal() -> void:
+	var l := SmartsLadder.get_default()
+	assert_int(l.smarts(0, 2)).is_equal(0)
+	assert_int(l.boss_smarts(0, 2)).is_equal(2)  # 3장 보통: 벽 2·정예 2
+	assert_int(l.boss_smarts(0, 1)).is_equal(1)
+	assert_int(l.boss_smarts(1, 0)).is_equal(l.smarts(1, 0))  # 어려움·지옥은 같은 값
+	assert_int(l.boss_smarts(2, 2)).is_equal(l.smarts(2, 2))

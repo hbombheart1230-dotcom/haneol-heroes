@@ -99,6 +99,8 @@ var stage_traits: Array[EnemyTraitData] = []
 var difficulty_mode: int = 0
 ## 판 씨앗 (BossDraw.seed_of, StageApply가 넣는다): 중간 우두머리 뽑기 묶음(boss_feel.draw_pool)도 우두머리처럼 판마다 고정.
 var draw_seed: int = 0
+## 우두머리 고유 수단 단계 (SmartsLadder.boss_level_of — 보통에서도 장을 따름): 길막 벽 수·격노 외침 정예 수.
+var boss_level: int = 0
 var difficulty_level: int = 0:
 	set(v):
 		difficulty_level = v
