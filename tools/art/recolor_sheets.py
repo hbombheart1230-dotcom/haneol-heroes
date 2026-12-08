@@ -1,4 +1,4 @@
-"""붉은 갑옷 적 시트 다시 칠하기 (사용자 12-08 "다시 칠해": 다홍·인주 쪽 빨강 → 석간주·주황 쪽).
+"""붉은 갑옷 적 시트 다시 칠하기 (사용자 12-08: 다홍·인주 쪽 빨강 → 자주. 처음 석간주·주황은 빛바래 보여 바꿈).
 값은 tools/art/recolor_sheets.json. 원본(구운 그대로)은 assets/sprites_src/<시트>/ 에 두고(.gdignore — 가져오기·내보내기 안 함),
 다시 칠한 것을 게임이 읽는 assets/sprites/<시트>/ 에 쓴다. 시트 하위 폴더(예: 구루시마 deck/)는 건드리지 않는다.
 
@@ -7,7 +7,7 @@
   python -I tools/art/recolor_sheets.py --check       # 원본에서 다시 만든 것과 지금 시트가 같은지만 본다 (바꾸지 않음)
 
 색 계산 (CIELAB, D65): 색상각 h가 hue_lo보다 작거나 hue_hi보다 큰(붉은 쪽) 화소 가운데 채도 C*가 c_min 넘는 것을
-c_min~c_min+ramp 사이에서 부드럽게 골라, 색상각을 target_h로, 채도를 min(C×gain, c_max)로 옮긴다. 밝기 L*·알파는 그대로.
+c_min~c_min+ramp 사이에서 부드럽게 골라, 색상각을 가까운 쪽으로 돌려 target_h로, 채도를 min(C×gain, c_max)로 옮긴다. 밝기 L*·알파는 그대로.
 """
 import json
 import os
@@ -83,7 +83,12 @@ def build(name: str, p: dict, check: bool) -> bool:
 
 
 def main(argv: list) -> None:
-    conf_path = argv[argv.index("--conf") + 1] if "--conf" in argv else CONF  # 미리보기 값 파일 (기본은 recolor_sheets.json)
+    conf_path = CONF  # --conf <파일>: 다른 값으로 칠해 보기. --check 없이 쓰면 게임 시트를 덮으니, 보고 나서 --conf 없이 다시 돌린다
+    if "--conf" in argv:
+        i = argv.index("--conf")
+        if i + 1 >= len(argv) or argv[i + 1].startswith("--"):
+            sys.exit("--conf 뒤에 값 파일 경로")
+        conf_path = argv[i + 1]
     conf = json.load(open(conf_path, encoding="utf-8"))
     check = "--check" in argv
     rebaked = None
