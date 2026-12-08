@@ -1,0 +1,137 @@
+extends GdUnitTestSuite
+## 2·3장 우두머리 실시간 3D (시범: 요동 모용희). 1장 우두머리와 같은 방식에 더해 공격마다 3D 동작
+## (EnemyAttackData.live_anim → 설정의 live_clips): 그림만 바뀌고 판정·시간은 시트(anim) 그대로.
+
+const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSSES := {
+	"res://data/enemies/yodong_murongxi.tres": "murongxi",
+}
+
+
+func _job(n: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % n))
+
+
+## 설정 = 굽기 작업 (적 id 이름, 우두머리 화질 2배, 몸 돌림 상한), 3D만의 동작도 다 들어 있고 파일이 있다.
+func test_data_matches_job_with_live_clips() -> void:
+	for path: String in BOSSES:
+		var e: EnemyData = load(path)
+		var job := _job(BOSSES[path])
+		assert_str(String(job["live3d_id"])).is_equal(String(e.id))
+		var d := EnemySprite3D.live_data(e)
+		assert_object(d).override_failure_message(path).is_not_null()
+		assert_bool(d.model_path.begins_with("res://assets/live3d/%s/" % BOSSES[path])).is_true()
+		assert_float(d.render_scale).is_equal(2.0)
+		assert_float(d.turn_speed).is_equal(float(job["live3d_turn"]))
+		assert_float(d.turn_speed).is_less(20.0)  # 나: 몸 돌림에 무게 (1장 기본 20rad/s보다 느리게)
+		for a in job["anims"] + job["live_clips"]:
+			var c := d.clip(String(a["key"]))
+			assert_bool(c.is_empty()).override_failure_message("%s %s" % [path, a["key"]]).is_false()
+			assert_bool(ResourceLoader.exists(String(c["file"]))).override_failure_message(String(c["file"])).is_true()
+			for k in ["times", "strike_i"]:
+				if a.has(k):
+					assert_that(c[k]).override_failure_message("%s %s %s" % [path, a["key"], k]).is_equal(a[k])
+
+
+## 공격마다 3D 동작이 있고, 되풀이가 아닌 동작은 칸 시각 + 맞닿는 칸이 있어 예고·회복 진행으로 놓인다.
+## 같은 동작을 모든 공격이 나눠 쓰지 않는다 (가: 공격마다 다른 몸짓).
+func test_every_attack_has_its_own_frame_driven_clip() -> void:
+	for path: String in BOSSES:
+		var e: EnemyData = load(path)
+		var d := EnemySprite3D.live_data(e)
+		var used := {}
+		for p: EnemyAttackData in _patterns(e):
+			var key := String(p.live_anim)
+			assert_str(key).override_failure_message("%s %s" % [path, p.resource_path]).is_not_empty()
+			var c := d.clip(key)
+			assert_bool(c.is_empty()).override_failure_message("%s %s" % [path, key]).is_false()
+			used[key] = true
+			if bool(c.get("loop", false)):
+				continue
+			assert_bool(c.has("times") and c.has("strike_i")).override_failure_message("%s %s" % [path, key]).is_true()
+			var times: Array = c["times"]
+			assert_int(int(c["strike_i"])).is_between(1, times.size() - 1)
+			for i in range(1, times.size()):
+				assert_float(float(times[i])).is_greater_equal(float(times[i - 1]))
+		assert_int(used.size()).override_failure_message(path).is_greater_equal(5)
+
+
+## 예고 끝(= 피해 순간)은 3D 동작의 맞닿는 칸 시각, 예고 0은 첫 칸.
+func test_windup_end_lands_on_live_strike_time() -> void:
+	for path: String in BOSSES:
+		var d := EnemySprite3D.live_data(load(path))
+		for a in _job(BOSSES[path])["live_clips"]:
+			if not a.has("times"):
+				continue
+			var c := d.clip(String(a["key"]))
+			var s := int(c["strike_i"])
+			assert_float(EnemySprite3D.attack_time(c["times"], s, false, 1.0, 0.0)).is_equal_approx(float(c["times"][s]), 0.0001)
+			assert_float(EnemySprite3D.attack_time(c["times"], s, false, 0.0, 0.0)).is_equal_approx(float(c["times"][0]), 0.0001)
+
+
+## 공격 중에만 3D 동작을 고른다: 쉬는 때·맞음 동작은 시트 이름 그대로, 설정에 없는 동작이면 시트 이름.
+func test_live_key_only_while_attacking() -> void:
+	var e := _enemy(BOSSES.keys()[0], true)
+	var d: Live3DHeroData = EnemySprite3D.rig_of(e).data
+	var atk: EnemyAttackData = (e.data as EnemyData).patterns[0]
+	e.attack.data = atk
+	e.attack.state = EnemyAttack.State.READY
+	assert_str(EnemySprite3D.live_key(e, String(atk.anim), d)).is_equal(String(atk.anim))
+	e.attack.state = EnemyAttack.State.WINDUP
+	assert_str(EnemySprite3D.live_key(e, String(atk.anim), d)).is_equal(String(atk.live_anim))
+	assert_str(EnemySprite3D.live_key(e, "hit", d)).is_equal("hit")
+	var other := atk.duplicate() as EnemyAttackData
+	other.live_anim = &"no_such_clip"
+	e.attack.data = other
+	assert_str(EnemySprite3D.live_key(e, String(atk.anim), d)).is_equal(String(atk.anim))
+
+
+## 나: 걷기 재생 빠르기는 실제 이동 ÷ 1배속 빠르기 (0.4~1.6배로 묶음). 설정이 없으면 스프라이트 속도.
+func test_run_rate_follows_velocity() -> void:
+	var e := _enemy(BOSSES.keys()[0], true)
+	var d: Live3DHeroData = EnemySprite3D.rig_of(e).data
+	assert_float(d.run_px_per_sec).is_greater(0.0)
+	e.velocity = Vector2(d.run_px_per_sec * e.size_mult, 0)
+	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(1.0, 0.001)
+	e.velocity = Vector2(d.run_px_per_sec * e.size_mult * 0.1, 0)
+	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(0.4, 0.001)
+	var plain := Live3DHeroData.new()
+	assert_float(EnemySprite3D.run_rate(e, plain)).is_equal(e.sprite.speed_scale)
+
+
+## 켜면 3D, 끄면 구운 그림 그대로 (3D 동작 필드는 구운 그림에 영향 없음).
+func test_boss_gets_3d_when_on_and_sprite_when_off() -> void:
+	for path: String in BOSSES:
+		assert_object(EnemySprite3D.rig_of(_enemy(path, true))).override_failure_message(path).is_not_null()
+		var off := _enemy(path, false)
+		assert_object(EnemySprite3D.rig_of(off)).is_null()
+		assert_int(off.sprite.sprite_frames.get_frame_count(&"idle_0")).is_greater(1)
+
+
+func _patterns(e: EnemyData) -> Array:
+	var out: Array = [e.attack]
+	out.append_array(e.patterns)
+	for ph in e.phases:
+		out.append_array(ph.patterns)
+	var extra = e.boss_feel.get("extra_phase") if e.boss_feel else null
+	if extra:
+		out.append_array(extra.patterns)
+	var chained: Array = []
+	for p in out:
+		var f = p.follow_up if p else null
+		while f:
+			chained.append(f)
+			f = f.follow_up
+	out.append_array(chained)
+	return out.filter(func(p: Variant) -> bool: return p != null)
+
+
+func _enemy(path: String, live: bool) -> Enemy:
+	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
+	ProjectSettings.set_setting(Switch.SETTING, live)
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load(path)
+	add_child(auto_free(e))
+	ProjectSettings.set_setting(Switch.SETTING, was)
+	return e

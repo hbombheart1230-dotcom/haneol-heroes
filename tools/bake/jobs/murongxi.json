@@ -11,6 +11,10 @@
     "grain": 0.05
   },
   "lossy_quality": 0.5,
+  "live3d_id": "yodong_murongxi",
+  "live3d_render_scale": 2.0,
+  "live3d_turn": 6.0,
+  "live3d_run_px": 72.4,
   "anims": [
     {
       "key": "idle",
@@ -117,6 +121,117 @@
       "yaw": 180,
       "start": 1.4,
       "end": 2.5,
+      "aim": true
+    }
+  ],
+  "live_clips": [
+    {
+      "key": "l_chop",
+      "src": "Charged_Axe_Chop",
+      "from": "res://assets/models/meshy/biryeo_chieftain/animated.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        3.3,
+        3.55,
+        3.8,
+        4.15,
+        4.45,
+        4.8,
+        5.3
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_spin",
+      "src": "Axe_Spin_Attack",
+      "from": "res://assets/models/meshy/jurchen_chieftain/animated.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.2,
+        0.4,
+        0.55,
+        1.03,
+        1.4,
+        1.9
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_thrust",
+      "src": "Thrust_Slash",
+      "from": "res://assets/models/meshy/web_src/waegun_elite_animated.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.2,
+        0.35,
+        0.5,
+        0.75,
+        1.0,
+        1.3
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_upward",
+      "src": "Charged_Upward_Slash",
+      "from": "res://assets/models/meshy/web_src/yi_sun_sin_web_meshyrig.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        1.1,
+        1.4,
+        1.65
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_ground",
+      "src": "Charged_Ground_Slam",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.1,
+        0.25,
+        0.4,
+        1.45,
+        1.75,
+        2.2,
+        2.95
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_shout",
+      "src": "Sword_Shout",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.2,
+        0.5,
+        0.75,
+        0.95,
+        1.2,
+        2.0,
+        2.6
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_charge",
+      "src": "Male_Head_Down_Charge",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
+      "loop": true,
       "aim": true
     }
   ]

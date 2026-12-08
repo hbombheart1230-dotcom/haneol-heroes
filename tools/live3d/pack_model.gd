@@ -15,6 +15,7 @@ extends SceneTree
 ## (구간의 정본은 굽기 작업 JSON. tests/test_live3d.gd가 둘이 다르면 실패한다.)
 
 const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
+const Retarget := preload("res://tools/live3d/retarget_clip.gd")
 ## 달리며 공격할 때 공격 동작을 따르는 윗몸 뼈 (Meshy 자동 뼈대 이름).
 const UPPER := ["Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront",
 	"LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand"]
@@ -71,11 +72,15 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	var d := Live3DHeroData.from_job(job)
 	d.upper_bones = PackedStringArray(UPPER)
 	var saved := {}
+	var aims := {}  # 동작 키 → 다른 모델에서 뼈 방향 맞춰 옮김 (굽기 작업의 "aim", 2·3장 우두머리처럼 웹 뼈대 모델)
+	for a in job.get("anims", []) + job.get("live_clips", []):
+		aims[String(a["key"])] = bool(a.get("aim", false))
 	for c in d.clips:
 		var f := String(c.get("file", ""))
-		var key := f + ":" + String(c["src"])
+		var aim: bool = aims.get(String(c["key"]), false)
+		var key := f + ":" + String(c["src"]) + (":aim" if aim else "")
 		if not saved.has(key):
-			saved[key] = _save_clip(ap, f, String(c["src"]), out)
+			saved[key] = _save_clip(ap, f, String(c["src"]), out, model if aim else null)
 		c["file"] = saved[key]
 		c.erase("src")
 	ap.get_parent().remove_child(ap)
@@ -120,7 +125,7 @@ func _sync(job: Dictionary, n: String) -> void:
 			c["file"] = res
 		else:
 			push_error("%s: clip %s not packed yet (%s) — run stage 1·2" % [n, f.get("src", ""), res])
-		for k in ["start", "end", "times"]:
+		for k in ["start", "end", "times", "strike_i"]:
 			if f.has(k):
 				c[k] = f[k]
 			else:
@@ -146,7 +151,8 @@ static func _plain_mesh(src: ArrayMesh, mat: Material) -> ArrayMesh:
 
 
 ## 동작 하나 → anims/<이름>.res. file이 비면 모델 안 동작, 아니면 그 .glb의 동작 (여럿이면 src 이름으로).
-func _save_clip(ap: AnimationPlayer, file: String, src: String, out: String) -> String:
+## aim_to: 다른 메시의 동작을 이 모델 뼈대로 옮긴다 (retarget_clip.gd aim, 굽기와 같은 식).
+func _save_clip(ap: AnimationPlayer, file: String, src: String, out: String, aim_to: Node = null) -> String:
 	if file.get_extension() == "res":  # 이미 이 뼈대로 옮겨 둔 동작 (retarget_clip.gd, 굽기도 같은 것을 쓴다)
 		return file
 	var s: Node = null
@@ -161,9 +167,14 @@ func _save_clip(ap: AnimationPlayer, file: String, src: String, out: String) -> 
 	if pick == "":
 		push_error("clip not found: %s in %s %s" % [src, file, names])
 		return ""
-	var a := ap.get_animation(pick)
+	var a := ap.get_animation(pick).duplicate(true) as Animation
+	if aim_to and s:
+		var ss := s.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var ds := aim_to.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		a = Retarget.retarget(a, String(s.get_path_to(ss)), ss, Retarget._model_xf(s, ss), ds,
+			Retarget._model_xf(aim_to, ds), 30.0, true)
 	var path := "%s/anims/%s.res" % [out, Lib.norm(_bare(pick))]
-	print(path, " ", ResourceSaver.save(a.duplicate(true), path, ResourceSaver.FLAG_COMPRESS))
+	print(path, " ", ResourceSaver.save(a, path, ResourceSaver.FLAG_COMPRESS))
 	if s:
 		s.free()
 	return path

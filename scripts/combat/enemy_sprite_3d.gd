@@ -155,16 +155,36 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	if rig == null:
 		return
 	var l: Live3DHeroData = rig.data
-	var clip := l.clip(anim)
+	var key := live_key(e, anim, l)
+	var clip := l.clip(key)
 	rig.set_facing(face, e.get_physics_process_delta_time())
 	var a := e.attack
-	if frame_driven and a and clip.has("times"):
+	if frame_driven and a and clip.has("strike_i"):  # 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion)
+		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
+	elif frame_driven and a and clip.has("times"):
 		var wr := BossMotion.ratios(e)
 		var t := attack_time(clip["times"], e.data.sprite_sheet.strike_frame(anim),
 			a.state == EnemyAttack.State.RECOVER, wr.x, wr.y)
-		rig.play_body(anim, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
+		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
 	else:
-		rig.play_body(anim, false, -1.0, e.sprite.speed_scale)
+		rig.play_body(key, false, -1.0, run_rate(e, l) if key == "run" else e.sprite.speed_scale)
+
+
+## 공격 중이면 그 공격의 3D 동작 (EnemyAttackData.live_anim, 설정에 있을 때만), 아니면 시트 동작 그대로.
+static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
+	var a := e.attack
+	if a == null or a.data == null or a.state == EnemyAttack.State.READY or a.data.live_anim == &"":
+		return anim
+	if anim != String(a.data.anim) and anim != "attack":  # 맞음·넘어짐·외침 자세 등 다른 동작이 앞선다
+		return anim
+	return String(a.data.live_anim) if not l.clip(String(a.data.live_anim)).is_empty() else anim
+
+
+## 걷기 재생 빠르기를 실제 이동에 맞춘다 (run_px_per_sec가 있을 때만, 우두머리 포함). 없으면 스프라이트 속도 그대로.
+static func run_rate(e: Enemy, l: Live3DHeroData) -> float:
+	if l.run_px_per_sec <= 0.0:
+		return e.sprite.speed_scale
+	return clampf(e.velocity.length() / (l.run_px_per_sec * e.size_mult), 0.4, 1.6)
 
 
 ## 맞는 동작을 처음부터 (EnemySprite.start_hit 뒤).
