@@ -26,7 +26,7 @@ chain_restart = true
 [sub_resource type="Resource" id="Attack_step"]
 script = ExtResource("2_attack")
 trigger_range = 260.0
-windup = 0.45
+windup = 0.6
 radius = 0.0
 damage = 0
 cooldown = 1.8
