@@ -34,6 +34,10 @@ extends SkillDef
 @export var blade_flicker: float = 0.9
 
 
+## 이어 베기(칼 갈래 변형)로 붙을 때: 큰 터짐 그림(vfx_impact) 없이 칼자국·몸 순간이동만 (그리기 호출 줄임, 메인 12-08). 판 안 사본에만 켠다.
+var light_follow := false
+
+
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var hits := 0
@@ -125,7 +129,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
 		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
 		ctx.fx.add_slash(a, b, 18.0, 0.22, fx_color)
-	if k == 0:
+	if k == 0 and not light_follow:
 		ctx.impact(center + dir * radius * impact_ahead, dir, radius * impact_fit)
 	return n
 

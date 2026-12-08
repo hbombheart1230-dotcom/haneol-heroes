@@ -78,7 +78,9 @@ func counter_follow(ctx: SkillContext) -> bool:
 		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead()):
 			return
 		# 진짜 반격처럼: 성장 단계 사본(반경·벰 수)과 반격 자신의 판 (마무리 칼 박힘·해룡참 그림을 나누지 않음, 검토 12-08)
-		var d := SkillGrowthData.get_default().scaled_def(c) as CounterSlashSkill
+		var d := (SkillGrowthData.get_default().scaled_def(c) as CounterSlashSkill).duplicate() as CounterSlashSkill
+		d.vfx_hit = null  # 가벼운 이어 베기: 적마다 터지는 그림·큰 터짐 없이 칼자국·순간이동·불꽃만 (그리기 호출, 메인 12-08)
+		d.light_follow = true
 		var fc := SkillContext.new()
 		fc.player = ctx.player
 		fc.world = ctx.world
