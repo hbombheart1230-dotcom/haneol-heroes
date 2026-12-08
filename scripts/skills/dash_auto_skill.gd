@@ -69,7 +69,7 @@ func tick(c: SkillCaster, delta: float) -> bool:
 		_was_dashing = false
 		_fired = false
 		_prev = p.global_position
-		if _pending and p._since_dash_end >= minf(_chain_gap(p), c.kit.dash_auto_fallback_delay):
+		if _pending and p._since_dash_end >= _fallback_wait(c, p):
 			_pending = false
 			return fallback(c, p, c.enemy_source.call())
 		return false
@@ -127,8 +127,12 @@ func fallback(c: SkillCaster, p: Player, list: Array) -> bool:
 	return true
 
 
-static func _chain_gap(p: Player) -> float:
-	return p.hero.dash_dir.chain_gap if p.hero and p.hero.dash_dir else 0.0
+## 펼치기 전 기다림: dash_auto_fallback_delay, 이어 내닫기 틈(chain_gap)이 있으면 그보다 길지 않게.
+static func _fallback_wait(c: SkillCaster, p: Player) -> float:
+	var w := c.kit.dash_auto_fallback_delay
+	if p.hero and p.hero.dash_dir and p.hero.dash_dir.chain_gap > 0.0:
+		w = minf(w, p.hero.dash_dir.chain_gap)
+	return w
 
 
 ## at에서 range_px 안 가장 가까운 산 적 (어느 쪽이든).
