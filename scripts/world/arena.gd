@@ -139,7 +139,7 @@ static func first_landmarks(t: StageTheme) -> Array[ZoneLandmarkData]:
 	return t.zones[0].landmarks
 
 
-## 카메라가 지도 밖(맨바닥)을 보지 않게 지도 영역으로 묶는다. 지도가 없으면 풀어 둔다.
+## 카메라가 지도 밖(맨바닥)을 보지 않게 지도 영역으로 묶는다 (위·아래는 HUD 여백만큼 넓힘, CameraBounds). 지도가 없으면 풀어 둔다.
 ## 무대 확대(theme.camera_zoom)도 여기서 (마무리 줌이 돌아올 기준 base_zoom도 같이).
 func clamp_camera(cam: Camera2D) -> void:
 	if cam == null:
@@ -147,6 +147,8 @@ func clamp_camera(cam: Camera2D) -> void:
 	cam.zoom = Vector2.ONE * (theme.camera_zoom if theme else 1.0)
 	cam.set_meta(&"base_zoom", cam.zoom)
 	var r: Rect2 = map.rect if has_map() else Rect2(-10000000, -10000000, 20000000, 20000000)
+	if has_map():  # 전장 끝에 선 영웅이 HUD 밑에 깔리지 않게 위·아래만 넓힘
+		r = CameraBounds.limits(r, theme, cam.zoom.y, Feedback.feel_data())
 	cam.limit_left = int(r.position.x)
 	cam.limit_top = int(r.position.y)
 	cam.limit_right = int(r.end.x)
