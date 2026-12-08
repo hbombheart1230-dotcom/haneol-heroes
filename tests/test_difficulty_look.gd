@@ -88,11 +88,13 @@ func test_hard_win_shows_under_hard_and_hell_falls_back() -> void:
 ## 난이도 단추를 누르면 이김 표시·인장이 바로 그 단계로.
 func test_pressing_the_difficulty_button_redraws_marks() -> void:
 	var sel := _select({"yi_sun_sin": PackedStringArray([String(_s0())])})
+	sel._seal_hint = sel.seal_of(0)  # 처음 한 번 안내가 떠 있는 때
 	assert_object(sel.seal_of(0)).is_not_null()
 	sel.press(-4)  # 보통 → 어려움 (1장 보통을 이겨 열림)
 	assert_str(String(GameSettings.difficulty_id)).is_equal("hard")
 	assert_int(sel.shown_state(0)).is_equal(CampaignProgress.State.OPEN)
 	assert_object(sel.seal_of(0)).is_null()
+	assert_object(sel._seal_hint).is_null()  # 인장이 없어졌으면 처음 한 번 안내도 거둠
 
 
 ## 색: 바탕·인장 먹이 세 단계 모두 다르고, 보통 이김 도장은 예전 인주, 지옥은 원색 빨강이 아닌 숯불 주황(색상 15°~45°).

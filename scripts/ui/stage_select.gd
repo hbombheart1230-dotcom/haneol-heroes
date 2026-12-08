@@ -128,6 +128,9 @@ func _refresh_seals() -> void:
 		if shown_state(i) == CampaignProgress.State.CLEARED:  # 보이는 단계로 이긴 패에 그 위 단계 인장
 			e = StageCardSeal.next_level(hero, view_hero, progress, view_hero.campaign.slots[i].id, shown_level(i))
 		_seals.append(e)
+	if _seal_hint and not _seals.has(_seal_hint):  # 난이도를 바꾸면 처음 한 번 안내도 지금 인장에 맞춘다 (독립 검토)
+		var left := _seals.filter(func(x: DifficultyData) -> bool: return x != null)
+		_seal_hint = left[0] if not left.is_empty() else null
 
 
 func card_rect(i: int) -> Rect2:
