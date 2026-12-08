@@ -172,6 +172,13 @@ func test_card_holds_enemy_attacks() -> void:
 	var sp: EnemySpawner = auto_free(EnemySpawner.new())
 	sp.enemy_scene = preload("res://scenes/enemy.tscn")
 	sp.horde_enabled = false
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	p.set_physics_process(false)
+	sp.target = p
 	add_child(sp)
 	sp.set_physics_process(false)
 	var foe: Enemy = sp.spawn_at(preload("res://data/enemies/chaser.tres"), Vector2(300, 0))
