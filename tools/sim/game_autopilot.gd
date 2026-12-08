@@ -20,6 +20,9 @@ var _stage := "hansan_1592"
 var _limit := 600.0
 var _spawned := 0
 var _game_seed := 0
+## 같은 씨앗 갈림 찾기 (HH_AP_TRACE=N, 측정 전용): 판 첫 틱부터 N틱마다 [vs-trace] 줄 — 두 판의 첫 다른 줄이 갈린 곳.
+var _trace := int(OS.get_environment("HH_AP_TRACE")) if OS.get_environment("HH_AP_TRACE").is_valid_int() else 0
+var _f0 := -1
 ## 잘하는 봇 (probe 가지의 tests/sim_skilled.gd, 없으면 null): 반격 열리면 반격 — 시뮬 루프와 같게.
 var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exists("res://tests/sim_skilled.gd") else null
 
@@ -248,6 +251,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
 	var tap := [0.0]
+	_f0 = Engine.get_physics_frames()
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
 	physics_frame.connect(step)
@@ -278,6 +282,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 
 ## 물리 틱 하나 (노드들의 _physics_process 바로 전): 시뮬 루프와 같은 판단.
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
+	if _trace > 0:
+		_trace_line(m, bot, miss)
 	if paused or not m.state.is_playing() or m.is_choosing():
 		return
 	var dt := 1.0 / 60.0
@@ -337,3 +343,18 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 ## 잘하는 봇 반격 한 틱 (SimSkilled.tick, 없는 가지면 false).
 func _skill_tick(c: SkillCaster) -> bool:
 	return _skilled != null and bool(_skilled.call("tick", c))
+
+
+func _trace_line(m: Node, bot: StageSim, miss: float) -> void:
+	var f := Engine.get_physics_frames() - _f0
+	if f % _trace != 0:
+		return
+	var list := bot.enemies()
+	var sp := Vector2.ZERO
+	var ehp := 0
+	for e: Enemy in list:
+		sp += e.global_position
+		ehp += e.health.current
+	var p: Player = bot.player
+	print("[vs-trace] seed %d miss %d f %d t %.3f ts %.2f p (%.2f,%.2f) hp %d n %d ch %d sp (%.1f,%.1f) ehp %d k %d" % [_game_seed, roundi(miss * 100.0), f,
+		m.state.elapsed, Engine.time_scale, p.global_position.x, p.global_position.y, p.health.current, list.size(), m.spawner.get_child_count(), sp.x, sp.y, ehp, m.state.kills])
