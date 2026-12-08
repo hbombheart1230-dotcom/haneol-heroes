@@ -981,8 +981,8 @@ msgid "한얼"
 msgstr "Haneol"
 
 #: scripts/ui/stage_card_seal.gd:77
-msgid "푸른 인장은 이 전장을 %s으로 다시"
-msgstr "Blue seal: replay this stage on %s"
+msgid "이 인장은 이 전장을 %s으로 다시"
+msgstr "This seal: replay this stage on %s"
 
 #: scripts/ui/stage_card_seal.gd:78
 msgid " · 이기면 기술 모습이 짙어진다"
@@ -1227,3 +1227,46 @@ msgstr "%s %d/%d · branch form at %d"
 
 msgid "객귀"
 msgstr "Wandering Wraith"
+
+#: scripts/ui/stage_card_record.gd
+msgid "가장 빨리 %s"
+msgstr "Best %s"
+
+msgid "첫 도전"
+msgstr "1st try"
+
+msgid "첫 도전에 이김"
+msgstr "Won on first try"
+
+msgid "안 맞음"
+msgstr "No hits"
+
+msgid "한 대도 안 맞음"
+msgstr "Not hit once"
+
+#: scripts/ui/record_scroll.gd
+msgid "으뜸 다섯"
+msgstr "Top Five"
+
+msgid "아직 기록이 없다"
+msgstr "No records yet"
+
+#: scripts/ui/result_record.gd
+msgid "깬 시간 %s   ·   쓰러짐 %d   ·   맞음 %d"
+msgstr "Time %s   ·   Falls %d   ·   Hits %d"
+
+msgid "새 기록"
+msgstr "New record"
+
+#: scripts/ui/initials_carve.gd
+msgid "으뜸 다섯 %d위 · 이름 새기기"
+msgstr "Top Five #%d · Carve your initials"
+
+msgid "새겼다"
+msgstr "Carved"
+
+msgid "글자를 위아래로 밀어 바꾼다"
+msgstr "Swipe a letter up or down"
+
+msgid "새기기"
+msgstr "Carve"

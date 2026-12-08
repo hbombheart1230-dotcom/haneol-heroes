@@ -34,7 +34,7 @@ var progress: CampaignProgress
 var notice: String = ""
 var _notice_left: float = 0.0
 var _press_index: int = -1
-var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도, -10-i 칸 i 인장
+var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도, -10-i 칸 i 인장, -100-i 칸 i 기록 줄
 ## 칸마다 인장 단추의 단계 (없으면 null): 열 때·보는 영웅이 바뀔 때 다시 센다.
 var _seals: Array[DifficultyData] = []
 ## 이번에 띄울 처음 한 번 인장 안내 (없으면 null).
@@ -47,6 +47,8 @@ var _growth: HeroGrowth
 ## 전체판 구매 (Main이 서비스를 넘겨 준다). 사야 열리는 칸·원정·난이도를 누르면 구매 창이 뜬다.
 var purchase_service: PurchaseService
 var purchase_panel: PurchasePanel
+## 으뜸 다섯 두루마리 (기록 줄을 누르면 펼침).
+var scroll: RecordScroll
 
 
 func _ready() -> void:
@@ -55,6 +57,8 @@ func _ready() -> void:
 	purchase_panel = PurchasePanel.new()
 	purchase_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(purchase_panel)
+	scroll = RecordScroll.new()
+	add_child(scroll)
 	hide()
 
 
@@ -99,6 +103,15 @@ func state_of(i: int) -> CampaignProgress.State:
 	return progress.expedition_state(hero, view_hero, i) if expedition else progress.state(hero, i)
 
 
+## 칸 i에서 뛸 단계와, 그 단계로 본 상태 (이김은 그 단계로 이긴 전장만, StageClearShown — 사용자 12-08).
+func shown_level(i: int) -> int:
+	return StageClearShown.level_of(hero, view_hero, progress, view_hero.campaign.slots[i].id)
+
+
+func shown_state(i: int) -> CampaignProgress.State:
+	return StageClearShown.state(state_of(i), hero, shown_level(i), view_hero.campaign.slots[i].id)
+
+
 ## 새로 열린 다음 전장 패가 빛난다 (처음 하는 사람에겐 첫 전장, 앞 전장을 이긴 뒤엔 그다음 전장).
 func highlight(i: int) -> bool:
 	return not expedition and state_of(i) == CampaignProgress.State.OPEN \
@@ -112,11 +125,16 @@ func seal_of(i: int) -> DifficultyData:
 
 func _refresh_seals() -> void:
 	_seals.clear()
+	if progress == null or hero == null:  # 열기 전 (난이도 단추만 누르는 시험)
+		return
 	for i in slot_count():
 		var e: DifficultyData = null
-		if state_of(i) == CampaignProgress.State.CLEARED:
-			e = StageCardSeal.next_level(hero, view_hero, progress, view_hero.campaign.slots[i].id)
+		if shown_state(i) == CampaignProgress.State.CLEARED:  # 보이는 단계로 이긴 패에 그 위 단계 인장
+			e = StageCardSeal.next_level(hero, view_hero, progress, view_hero.campaign.slots[i].id, shown_level(i))
 		_seals.append(e)
+	if _seal_hint and not _seals.has(_seal_hint):  # 난이도를 바꾸면 처음 한 번 안내도 지금 인장에 맞춘다 (독립 검토)
+		var left := _seals.filter(func(x: DifficultyData) -> bool: return x != null)
+		_seal_hint = left[0] if not left.is_empty() else null
 
 
 func card_rect(i: int) -> Rect2:
@@ -151,6 +169,9 @@ func what_at(pos: Vector2) -> int:
 	for i in slot_count():  # 인장이 패보다 먼저 (패 안에 있다)
 		if seal_of(i) and StageCardSeal.rect(card_rect(i)).has_point(pos):
 			return -10 - i
+	for i in slot_count():  # 기록 줄 (으뜸 다섯이 있을 때만 두루마리를 펼친다, 없으면 패 누름)
+		if StageCardRecord.rect(card_rect(i)).has_point(pos) and StageCardRecord.has_board(view_hero.campaign.slots[i].id, shown_level(i)):
+			return -100 - i
 	for i in slot_count():
 		if card_rect(i).has_point(pos):
 			return i
@@ -171,6 +192,8 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 		return false
 	if purchase_panel and purchase_panel.visible:
 		return purchase_panel.handle_touch(index, pos, pressed)
+	if scroll and scroll.visible:
+		return scroll.handle_touch(pressed)
 	if pressed:
 		_press_index = index
 		_press_what = what_at(pos)
@@ -186,8 +209,12 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	return press(w)
 
 
-## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -10-i 칸 i 인장, 0.. 전장).
+## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -10-i 칸 i 인장, -100-i 칸 i 기록 줄, 0.. 전장).
 func press(w: int) -> bool:
+	if w <= -100:  # 기록 줄: 그 전장·난이도의 으뜸 다섯 두루마리
+		var id: StringName = view_hero.campaign.slots[-100 - w].id
+		scroll.open(id, shown_level(-100 - w), progress.stage_of(id).title if progress.stage_of(id) else "")
+		return true
 	if w <= -10:  # 인장: 그 단계로 바꿔 저장하고 바로 그 전장에 (난이도 단추에도 보인다)
 		var e := seal_of(-10 - w)
 		if e == null:
@@ -226,6 +253,7 @@ func press(w: int) -> bool:
 					_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
 			elif shut and now <= before:  # 닫힌 단계 앞에서 돌아옴 (사용자 18.2 "난이도 안 눌러지네"): 왜 잠겼는지 아래 줄에
 				_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
+			_refresh_seals()  # 이김 표시·인장은 고른 단계로 (12-08)
 			Feedback.ui()
 			return true
 		-3:
@@ -290,7 +318,8 @@ func _draw() -> void:
 	if not visible or hero == null or progress == null:
 		return
 	var vp := _vp()
-	draw_rect(Rect2(Vector2.ZERO, vp), Color(0.05, 0.04, 0.04, 0.97))
+	DifficultyLook.backdrop(self, vp, DifficultyLook.of_level(DifficultyList.get_default().level_of(
+		DifficultyUnlock.effective_id(GameSettings.difficulty_id, hero, view_hero, progress))))  # 난이도마다 바탕 (12-08)
 	_draw_head()
 	var top := card_rect(0).position.y
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 62), Loc.t("원정 · %s의 전장") % Loc.t(view_hero.display_name) if expedition else "전장",
@@ -301,9 +330,9 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 12), hint, 20, Color(UiStyle.PAPER, 0.7), vp.x, Color(0, 0, 0, 0.6), 3)
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
-		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, state_of(i), _press_what == i, glow, i == 0,
-			seal_of(i), _press_what == -10 - i)
-	_draw_expedition()
+		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
+			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i))
+	StageSelectExpedition.draw(self)
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
@@ -346,23 +375,11 @@ func _build_head() -> void:
 		_head_uvs.append(Vector2(0.5, 0.5) + d * 0.5)
 
 
+## 지금 누르고 있는 곳 (StageSelect.press 번호, 없으면 -99): 나눈 그리기가 눌림 모양에 쓴다.
+func press_what() -> int:
+	return _press_what
+
+
 ## 잠긴 원정 단추 아래 한 줄 (왜 잠겼는지, 영웅 이름과 전장 이름).
 func locked_line() -> String:
 	return progress.expedition_reason(hero) if progress and not progress.expedition_open(hero) else "다른 영웅이 없습니다"
-
-
-func _draw_expedition() -> void:
-	if expedition:
-		return
-	var r := expedition_rect()
-	var open := progress.expedition_open(hero) and not others.is_empty()
-	UiStyle.panel(self, r, UiStyle.LACQUER_RED if _press_what == -2 else UiStyle.LACQUER,
-		UiStyle.GOLD if open else UiStyle.GOLD_DIM)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 38), "원정", 34,
-		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
-	var sub := Loc.t("다른 영웅의 전장으로" if open else locked_line())  # 여러 줄 그리기는 UiStyle을 안 거친다
-	var col := Color(UiStyle.PAPER, 0.85 if open else 0.55)
-	draw_multiline_string_outline(UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60), sub,
-		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, SUB_PX, 2, 3, Color(0, 0, 0, 0.6))
-	draw_multiline_string(UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60), sub,
-		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, SUB_PX, 2, col)

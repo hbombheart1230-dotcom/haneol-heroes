@@ -24,6 +24,8 @@ var unlock_line: String = ""
 var result_hold := false
 ## 이긴 판에서 기술 모습 단계가 올랐을 때 결과 화면 한 줄 (LookTier.rise_line)과 뜬 때(ms).
 var look_line: String = ""
+## 이긴 판 기록 (RunRecords.submit 결과 + stage·level, RunEnd가 넣는다). 비면 결과 화면 기록 띠 없음.
+var run_record: Dictionary = {}
 var look_at_ms: int = 0
 ## 같이 싸우기 단추 (쓰러짐 화면 안내가 읽는다, MainWiring이 붙인다).
 var summon_button: HomeSummonButton
@@ -180,6 +182,8 @@ func _paint_badge(c: CanvasItem) -> void:
 		badge.player = player
 		badge.progress = progress
 		badge.draw(c, state.kills if state else 0)
+		if spawner:  # 고른 난이도 작은 인장 (초상 오른쪽 위, 읽기 전용, 12-08)
+			DifficultyLook.hud_seal(c, spawner.difficulty_mode)
 
 
 ## 처치·시간 글: 기술 단추(반격 때 화면 가장자리 띠)보다 위 — 전과 같은 차례.
