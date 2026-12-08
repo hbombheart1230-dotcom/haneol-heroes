@@ -52,4 +52,4 @@ ghost_fire_scale = 1.25
 reach_px = 15.0
 ; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
 traits = Array[ExtResource("trait_script")]([ExtResource("trait_hansan_shield"), ExtResource("g_growth_dash_end")])
-sat_override = 1.12
+sat_override = 1.4
