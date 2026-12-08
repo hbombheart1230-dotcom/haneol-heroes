@@ -1139,3 +1139,23 @@ msgstr "Wa Ghost Soldier"
 #: data/enemies/silla_wae_heavy.tres:display_name
 msgid "왜 망령 중장"
 msgstr "Wa Ghost Heavy"
+
+#: data/enemies/yodong_bowman.tres:display_name
+msgid "후연 망령 궁수"
+msgstr "Yan Ghost Archer"
+
+#: data/enemies/yodong_elite_captain.tres:display_name
+msgid "후연 망령 정예병"
+msgstr "Yan Ghost Elite"
+
+#: data/enemies/yodong_ring_rider.tres:display_name
+msgid "후연 망령 기마"
+msgstr "Yan Ghost Rider"
+
+#: data/enemies/silla_elite_captain.tres:display_name
+msgid "왜 망령 정예병"
+msgstr "Wa Ghost Elite"
+
+#: data/enemies/tsushima_elite_captain.tres:display_name
+msgid "왜구 망령 정예병"
+msgstr "Pirate Ghost Elite"
