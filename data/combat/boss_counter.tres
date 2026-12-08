@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_bc")
+chip_frac = 0.3
