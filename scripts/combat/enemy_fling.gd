@@ -1,0 +1,176 @@
+class_name EnemyFling
+extends Node2D
+## 영웅의 센 타격에 졸병이 가끔 날아간다 (EnemyFlingData, 메인 12-08 조각 4). 날리는 것은 EnemyLaunch(정해진 곡선)가 하고,
+## 이 노드는 날아가는 동안 따라 보며 길의 다른 적을 한 번씩 치고 (영웅 공격), 벽에 박히면 기절·먹 튐, 먹 자취를 그린다.
+## 날아가기가 끝나고 자국이 다 마르면 스스로 사라진다. 적 쪽 파일(enemy.gd)은 고치지 않는다.
+
+const META_CAST := &"fling_done"
+
+static var _last := -1000.0
+## 날리기 주사위는 따로 (전역 난수를 당기지 않아 시뮬 짝 비교가 덜 흔들리게, 독립 검토).
+static var _rng := _new_rng()
+
+var en: Enemy
+var player: Player
+var dmg := 0
+var data: EnemyFlingData
+var _dir := Vector2.ZERO
+var _prev := Vector2.ZERO
+var _prev_cov := 0.0
+var _hit := {}
+var _walled := false
+var _done := false
+var _last_stamp := Vector2.INF
+## [자리, 각, 나이, 종류(0 자취·1 튐)]
+var _marks: Array = []
+
+
+## 기술 명중(ctx.hit, 한 번에 끊어 치는 명중)이 졸병 en에게 dmg를 줬다: 조건이 맞으면 날린다. 날렸으면 true.
+static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingData = null, roll: float = -1.0) -> bool:
+	if d == null:
+		d = EnemyFlingData.get_default()
+	if d.chance <= 0.0 or en == null or not is_instance_valid(en) or p == null or amount < d.min_damage:
+		return false
+	if en.health == null or en.health.is_dead() or (en.data and en.data.is_boss) \
+			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or EnemyLeap.is_hidden(en):
+		return false
+	if ctx and ctx.has_meta(META_CAST):  # 기술 한 번에 하나
+		return false
+	var now := EnemyAttack.now_sec()
+	if now < _last:
+		_last = -1000.0  # 새 판: 시계가 처음부터
+	if now - _last < d.gap:
+		return false
+	if (_rng.randf() if roll < 0.0 else roll) >= d.chance:
+		return false
+	var k := (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
+	if k < 0.3:  # 무거운 졸병은 안 날아간다
+		return false
+	var dir := en.global_position - p.global_position
+	dir = dir.normalized() if dir.length_squared() > 0.01 else p.facing
+	_last = now
+	if ctx:
+		ctx.set_meta(META_CAST, true)
+	en.launch.start(dir, d.fling_px * minf(k, 1.0), d.fling_hold, d.fling_time, 0.04, d.fling_lift)
+	var f := EnemyFling.new()
+	f.en = en
+	f.player = p
+	f.dmg = amount
+	f.data = d
+	f._dir = dir
+	f._prev = en.global_position
+	f._prev_cov = en.launch.covered()
+	var parent := en.get_parent()
+	if parent:
+		parent.add_child(f)
+	return true
+
+
+static func _new_rng() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = 1209  # 정해진 씨앗: 시뮬 씨앗마다 같은 흐름
+	return r
+
+
+static func reset() -> void:
+	_last = -1000.0
+	_rng.seed = 1209
+
+
+func _ready() -> void:
+	top_level = true  # 자국은 땅에 남는다
+	z_index = -1
+
+
+func _physics_process(_delta: float) -> void:
+	if _done:
+		return
+	if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead() or not en.launch.active():
+		_done = true
+		return
+	var moved := en.global_position - _prev
+	_prev = en.global_position
+	var cov := en.launch.covered()
+	var want := cov - _prev_cov  # 이번 프레임 곡선이 가려던 거리 (얼음·기절·멈춤이면 작다)
+	_prev_cov = cov
+	_dir = en.launch.dir()  # 기술이 제 밀림으로 다시 날리면 그 쪽
+	var u := en.launch.progress()
+	if u >= data.wall_from and u <= data.wall_to and want > data.wall_min_px and moved.length() < want * data.wall_ratio:
+		_wall()
+		return
+	if (_last_stamp == Vector2.INF or en.global_position.distance_to(_last_stamp) >= data.trail_gap):
+		_last_stamp = en.global_position
+		_add(en.global_position, _dir.angle(), 0)
+	path_hits(en.get_tree().get_nodes_in_group(Enemy.GROUP) if en.is_inside_tree() else [])
+
+
+func _wall() -> void:
+	_walled = true
+	_done = true  # 박힌 뒤엔 길 치기도 끝 (가만히 선 몸에 다가온 적이 맞지 않게, 독립 검토)
+	en.launch.stop()
+	en.stun(data.wall_stun)
+	_add(en.global_position + _dir * en.body_radius * en.size_mult, _dir.angle(), 1)
+	Feedback.shake(data.wall_shake)
+
+
+## 날아가는 적 둘레에 닿은 다른 적을 한 번씩 친다 (영웅 공격). 반환: 이번에 친 수.
+func path_hits(enemies: Array) -> int:
+	var n := 0
+	var hurt := maxi(roundi(dmg * data.path_damage_mult), 1)
+	for e in enemies:
+		var o := e as Enemy
+		if o == null or o == en or not is_instance_valid(o) or o.health == null or o.health.is_dead() or EnemyLeap.is_hidden(o) or (o.data and not o.data.auto_target):  # 숨은 적·목책 같은 세움 것은 안 침
+			continue
+		var id := o.get_instance_id()
+		if _hit.has(id):
+			continue
+		var off := o.global_position - en.global_position
+		if off.length() > en.body_radius * en.size_mult + o.body_radius * o.size_mult + data.path_pad:
+			continue
+		_hit[id] = true
+		o.hit_power = HitReaction.Power.HEAVY
+		o.health.damage(hurt)
+		o.hit_power = HitReaction.Power.LIGHT
+		var side := _dir.orthogonal()
+		if off.dot(side) < 0.0:
+			side = -side
+		o.apply_knockback((side * 0.7 + _dir * 0.5).normalized() * data.path_knock)
+		HitImpact.on_enemy(o, en.global_position, 3, Color(1, 1, 1, 0.9))
+		n += 1
+	return n
+
+
+func walled() -> bool:
+	return _walled
+
+
+func _add(at: Vector2, ang: float, kind: int) -> void:
+	_marks.append([at, ang, 0.0, kind])
+
+
+func _process(delta: float) -> void:
+	var keep: Array = []
+	for m in _marks:
+		m[2] += delta
+		if m[2] < (data.trail_life if int(m[3]) == 0 else data.splat_life):
+			keep.append(m)
+	_marks = keep
+	queue_redraw()
+	if _done and _marks.is_empty():
+		queue_free()
+
+
+func _draw() -> void:
+	for m in _marks:
+		var kind := int(m[3])
+		var life := data.trail_life if kind == 0 else data.splat_life
+		var tex: Texture2D = data.trail_tex if kind == 0 else data.splat_tex
+		if tex == null:
+			continue
+		var col := data.ink
+		col.a *= 1.0 - clampf(float(m[2]) / maxf(life, 0.001), 0.0, 1.0)
+		var w := data.trail_gap * 1.5 if kind == 0 else data.splat_size
+		var h := data.trail_width if kind == 0 else data.splat_size
+		draw_set_transform(m[0] as Vector2, float(m[1]))
+		draw_texture_rect(tex, Rect2(-w * 0.5, -h * 0.5, w, h), false, col)
+	draw_set_transform(Vector2.ZERO)
