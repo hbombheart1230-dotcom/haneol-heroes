@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_t")
 id = &"v05_dash_dive"
-for_ids = PackedStringArray("cc_mantis_captain")
+for_ids = PackedStringArray("cc_mantis_captain", "cc2_bamboo_mantis")
 kind = 5
 label = "내리꽂기"
 min_level = 2
