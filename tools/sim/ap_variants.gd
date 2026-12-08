@@ -18,7 +18,7 @@ extends RefCounted
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev", "nob3"]
 
 static var _base := {}
 
@@ -41,6 +41,27 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
+	if v == "nob3":  # 3묶음 짝 (12-08): 요동 창·공병·기병, 신라 창 장·뛰는 졸병을 예전으로
+		var old := (load("res://data/enemies/yodong_soldier.tres") as EnemyData).attack
+		var old_s := (load("res://data/enemies/silla_wae_soldier.tres") as EnemyData).attack
+		for pr in [["res://data/enemies/yodong_spear.tres", old], ["res://data/enemies/yodong_sapper.tres", old], ["res://data/enemies/silla_wae_jumper.tres", old_s]]:
+			var d := load(pr[0]) as EnemyData
+			_keep(d, "attack")
+			d.attack = pr[1]
+		for path in ["res://data/enemies/yodong_rider.tres", "res://data/enemies/silla_spear.tres"]:
+			var r := load(path) as EnemyData
+			for o: Object in [r] + Array(r.phases):
+				var pats: Array = o.get("patterns")
+				if pats.is_empty():
+					continue
+				_keep(o, "patterns")
+				var keep: Array[EnemyAttackData] = []
+				for x: EnemyAttackData in pats:
+					if x.draw_name != "말 위 회전 베기" and x.draw_name != "3단 찌르기":
+						keep.append(x)
+				o.set("patterns", keep)
+		print("[vs-variant] ns nob3")
+		return
 	if v == "nodev":  # 2장 정예 장치 짝 (12-08): 낭인 발도 일섬 빼기, 철갑 정면 막기·느린 돌기 끔
 		var r := load("res://data/enemies/tsushima_ronin.tres") as EnemyData
 		for o: Object in [r] + Array(r.phases):
