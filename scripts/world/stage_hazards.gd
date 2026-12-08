@@ -108,7 +108,7 @@ func enemies() -> Array:
 func view_rect() -> Rect2:
 	var vp := get_viewport() if is_inside_tree() else null
 	if vp and vp.get_camera_2d():
-		return vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
+		return CameraView.rect(vp)  # 흔들림 뺀 화면 (사건 자리 판정)
 	var size := Vector2(ProjectSettings.get_setting("display/window/size/viewport_width", 720),
 		ProjectSettings.get_setting("display/window/size/viewport_height", 1280))
 	var c := player.global_position if player and is_instance_valid(player) else Vector2.ZERO

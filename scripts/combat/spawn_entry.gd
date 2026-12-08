@@ -89,7 +89,7 @@ static func walk_in_point(sp: EnemySpawner, center: Vector2, w: WaveData, ws: Wa
 	var half := sp.view_half()
 	var ang := sp.rng.randf_range(0.0, TAU)
 	var cam := sp.get_viewport().get_camera_2d() if sp.is_inside_tree() else null
-	var eye := cam.get_screen_center_position() if cam else center  # 카메라가 전장 끝에 걸리면 영웅과 화면 가운데가 다르다
+	var eye := CameraView.center(cam) if cam else center  # 카메라가 전장 끝에 걸리면 영웅과 화면 가운데가 다르다
 	for i in WALK_IN_TRIES:  # 벽 가까이면 전장 안으로 당겨져 화면 안에 떨어질 수 있다 → 다른 방향 (검토)
 		var v := Vector2.from_angle(ang + TAU * i / WALK_IN_TRIES)
 		var k := w.walk_in_dist

@@ -146,7 +146,7 @@ func can_shoot(p: Vector2) -> bool:
 	var cam := spawner.get_viewport().get_camera_2d()
 	if half == Vector2.INF or cam == null:
 		return true
-	var d := p - cam.get_screen_center_position()
+	var d := p - CameraView.center(cam)  # 흔들림 뺀 화면 (판정)
 	return absf(d.x) <= half.x + margin and absf(d.y) <= half.y + margin
 
 
