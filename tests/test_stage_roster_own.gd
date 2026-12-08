@@ -74,7 +74,7 @@ func test_tsushima_scatters_port_props_not_hansan_ship() -> void:
 	assert_bool(text.contains("res://assets/props/tsushima/")).is_true()  # 대마도 포구 소품 (12-08 땅 전장 전용 소품)
 
 
-## 땅 전장은 한산 배 소품을 쓰지 않고 자기 전장 소품(12-08 Codex 원화)이 대부분 + 자연물 바위 둘(만주 그림).
+## 땅 전장은 한산 배 소품을 쓰지 않고 자기 전장 소품(12-08 Codex 원화)만 흩뿌린다.
 func test_land_stages_use_own_props_not_hansan() -> void:
 	var own := {"yodong_402": "yodong", "silla_relief_400": "silla", "four_garrisons_1443": "four_garrisons", "tsushima_1419": "tsushima"}
 	for stage: String in own:
@@ -85,9 +85,7 @@ func test_land_stages_use_own_props_not_hansan() -> void:
 			assert_bool(tex.resource_path.begins_with("res://assets/props/hansan/")).is_false()
 			if tex.resource_path.begins_with("res://assets/props/%s/" % own[stage]):
 				mine += 1
-			else:
-				assert_bool(tex.resource_path.get_file().get_basename() in ["rocks_big", "rocks_grass"]).is_true()
-		assert_int(mine).is_greater_equal(4)
+		assert_int(mine).is_equal(t.prop_textures.size())
 		for s: String in t.solid_props:  # 단단한 소품 이름은 흩뿌리는 그림 가운데 있어야 한다
 			assert_bool(t.prop_textures.any(func(x: Texture2D) -> bool: return x.resource_path.get_file().get_basename() == s)).is_true()
 
