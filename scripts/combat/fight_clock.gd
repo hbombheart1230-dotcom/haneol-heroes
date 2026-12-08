@@ -11,6 +11,9 @@ extends Node
 const MAX_STEP := 0.25
 
 static var _sec := 0.0
+## 화면 박자 시계 (초, SceneBeat): _sec처럼 트리 멈춤·백그라운드(MAX_STEP)에는 안 흐르지만 슬로모션(Engine.time_scale)에는
+## 안 느려진다 — '물결 끝 슬로를 보고 0.8초 뒤 패'처럼 사람이 보는 박자를 판 시계로 잰다 (18.8 Codex high: 실제 시각이면 앱을 내렸다 올리면 박자가 소모됨).
+static var _beat_sec := 0.0
 ## 지금 시계를 돌리는 판의 노드 id (0 = 없음). 판이 둘이면(시험) 먼저 붙은 쪽.
 static var _driver_id := 0
 
@@ -34,18 +37,30 @@ func _process(delta: float) -> void:
 	_claim()  # 새 판이 옛 판보다 먼저 붙었다가 옛 판이 떠나도 실제 시각으로 새지 않게 (독립 검토)
 	if _driver_id == get_instance_id():
 		_sec += step(delta)
+		_beat_sec += beat_step(delta, Engine.time_scale)
 
 
 ## 돌리는 판이 없으면 이 판이 이어 받는다 (실제 시각에서 이어 가 뒤로 가지 않음).
 func _claim() -> void:
 	if not driving():
 		_sec = maxf(_sec, _wall())
+		_beat_sec = maxf(_beat_sec, _sec)
 		_driver_id = get_instance_id()
 
 
 ## 순수 로직: 이 프레임에 셀 시간 (음수·긴 프레임 자름).
 static func step(delta: float) -> float:
 	return clampf(delta, 0.0, MAX_STEP)
+
+
+## 순수 로직: 화면 박자 시계에 셀 시간 — 게임 delta를 배율로 되돌린 뒤(슬로모션 무시) 같은 MAX_STEP로 자름.
+static func beat_step(delta: float, time_scale: float) -> float:
+	return step(delta / maxf(time_scale, 0.01))
+
+
+## 지금 화면 박자 시각 (초): 판이 있으면 멈춤·백그라운드를 뺀 시계, 없으면(단위 시험) now()와 같음.
+static func beat_now() -> float:
+	return _beat_sec if driving() else now()
 
 
 static func driving() -> bool:

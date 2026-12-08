@@ -1,9 +1,18 @@
 extends GdUnitTestSuite
-## 장면 끝 박자 (SceneBeat·HurtVignette 번짐·물결 끝 글, 사용자 12-08 "간격이 너무 짧아"): 박자는 실제 시간으로 늘어나기만 하고,
-## 화면 없는 실행(시험·시뮬)에서는 꺼져 있어 패가 예전처럼 바로 열린다. 숫자는 데이터에서 읽는다.
+## 장면 끝 박자 (SceneBeat·HurtVignette 번짐·물결 끝 글, 사용자 12-08 "간격이 너무 짧아"): 박자는 판 시계로 재어 늘어나기만 하고
+## (멈춤·앱 내림 동안 안 흐름, 슬로모션에 안 느려짐 — 18.8 Codex high), 화면 없는 실행(시험·시뮬)에서는 꺼져 있어 패가 예전처럼 바로 열린다.
+## 숫자는 데이터에서 읽는다.
+
+var _t := 100.0
+
+
+func before_test() -> void:
+	_t = 100.0
+	EnemyAttack.clock = func() -> float: return _t  # 판 시계를 손으로 (시뮬과 같은 결정적 시계)
 
 
 func after_test() -> void:
+	EnemyAttack.clock = Callable()
 	SceneBeat.enabled = DisplayServer.get_name() != "headless"
 	SceneBeat.reset()
 
@@ -21,10 +30,60 @@ func test_hold_takes_longest_and_resets() -> void:
 	SceneBeat.hold(0.3)
 	SceneBeat.hold(1.2)
 	SceneBeat.hold(0.5)  # 짧은 것이 긴 것을 줄이지 않는다
-	assert_float(SceneBeat.left()).is_between(1.0, 1.2)
+	assert_float(SceneBeat.left()).is_equal_approx(1.2, 0.001)
 	assert_bool(SceneBeat.busy()).is_true()
 	SceneBeat.reset()
 	assert_bool(SceneBeat.busy()).is_false()
+
+
+## 판 시계가 멈춰 있으면(일시 정지·앱 내림) 실제 시간이 얼마나 흘러도 박자가 안 줄고, 판 시계가 흐른 만큼만 준다.
+func test_beat_runs_on_fight_clock_not_wall() -> void:
+	SceneBeat.enabled = true
+	SceneBeat.reset()
+	SceneBeat.hold(0.8)
+	await get_tree().create_timer(0.3).timeout  # 실제 시간만 흐름 (판 시계 그대로)
+	assert_float(SceneBeat.left()).is_equal_approx(0.8, 0.001)
+	_t += 0.5
+	assert_float(SceneBeat.left()).is_equal_approx(0.3, 0.001)
+	_t += 0.3
+	assert_bool(SceneBeat.busy()).is_false()
+
+
+## 화면 박자 시계: 슬로모션 배율은 되돌리고(보이는 박자 그대로), 앱 내림 뒤 긴 한 프레임은 MAX_STEP까지만.
+func test_beat_clock_ignores_slowmo_and_caps_long_frame() -> void:
+	assert_float(FightClock.beat_step(0.35 / 60.0, 0.35)).is_equal_approx(1.0 / 60.0, 0.0001)
+	assert_float(FightClock.beat_step(30.0, 1.0)).is_equal(FightClock.MAX_STEP)
+	assert_float(FightClock.beat_step(0.0, 0.0)).is_equal(0.0)
+
+
+## 패는 박자가 끝난 프레임에 열리고, 그 전에는 기다림(고르는 중)으로 친다.
+func test_offer_waits_for_beat_then_opens() -> void:
+	SceneBeat.enabled = true
+	SceneBeat.reset()
+	var m := _FakeMain.new()
+	add_child(m)
+	SceneBeat.hold(0.8)
+	RunOffers.offer_after_beat(m)
+	assert_bool(m.offer_wait).is_true()
+	RunOffers.poll_beat(m)
+	assert_bool(m.offer_wait).is_true()  # 판 시계가 안 흘렀다
+	_t += 0.8
+	m.state.playing = false  # 판이 끝났으면 기다림만 푼다 (offer_next 안 부름)
+	RunOffers.poll_beat(m)
+	assert_bool(m.offer_wait).is_false()
+	m.free()
+
+
+class _FakeState:
+	var playing := true
+
+	func is_playing() -> bool:
+		return playing
+
+
+class _FakeMain extends Node:
+	var offer_wait := false
+	var state := _FakeState.new()
 
 
 func test_spread_rises_holds_and_fades() -> void:
