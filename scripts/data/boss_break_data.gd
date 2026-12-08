@@ -28,3 +28,12 @@ extends Resource
 @export var damage_k: float = 0.5
 ## 4타(강타)·기술(4번 기 모으기 포함) 타격은 피해 몫에 이 배율을 더 곱한다.
 @export var heavy_mult: float = 2.5
+
+@export_group("떨쳐내기 (BossShake, 사용자 12-08 '보스가 아예 캔슬')")
+## 무력화가 아닌 우두머리는 몸에 걸린 영웅 기술(정음진 글자 고리·풀벌레)을 이만큼(초) 뒤 떨쳐낸다 — 그 그림과 효과가 사라진다.
+## 0보다 작으면 끔. 무력화 동안은 다 먹는다.
+@export var shake_delay: float = 0.25
+## 떨쳐낸 기술 하나마다 깎는 무력화 게이지 (게이지 크기 비율) — 깨져도 쓸모가 남게.
+@export var shake_chip: float = 0.06
+## 글자 고리가 우두머리 몸 가운데서 (몸 반경 + 고리 반경 × 이 값) 안이면 우두머리에 걸린 것으로 본다 (따라다니는 고리는 늘).
+@export var shake_ring_k: float = 0.5
