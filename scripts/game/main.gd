@@ -85,6 +85,7 @@ func _ready() -> void:
 	EnemyFling.reset()  # 졸병 날리기 주사위·간격을 판마다 처음부터 (같은 씨앗 같은 판)
 	EnemyLeap.reset()  # 뛰기·땅굴 예고 동시 상한 셈 (앞 판이 넘어오지 않게)
 	SceneBeat.reset()  # 장면 끝 박자 (지난 판 것이 남지 않게)
+	BossShake.reset()  # 떨쳐내기 풀벌레 기록 (시뮬·앞 판 것이 남지 않게, 18.8 Codex)
 	ArrowDeflect.reset()  # 일제 사격 되날림 수·'튕겨내기' 처음 한 번 글을 판마다 (검토: 앱을 켤 때 한 번만 뜨던 것)
 	EnemyAttack.active_windups = 0
 	add_child(FightClock.new())  # 싸움 시계: 멈춤·백그라운드 동안 안 흐름 (EnemyAttack.now_sec, 18.4 Codex high)
