@@ -20,6 +20,8 @@ var _stage := "hansan_1592"
 var _limit := 600.0
 var _spawned := 0
 var _game_seed := 0
+var _tr := ApTrace.new()  # 같은 씨앗 = 같은 판 찾기·시험 (HH_AP_TRACE·HH_AP_DETCHECK, ApTrace)
+var _det_bad := 0
 ## 잘하는 봇 (probe 가지의 tests/sim_skilled.gd, 없으면 null): 반격 열리면 반격 — 시뮬 루프와 같게.
 var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exists("res://tests/sim_skilled.gd") else null
 
@@ -28,11 +30,12 @@ var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exis
 class CasterTicker extends Node:
 	var caster: SkillCaster
 	var k := 4
+	var clock: Callable  # 판 시계 (초) — 봇 제스처 시각(bot._t)과 같은 시계 (예전 절대 틱은 둘째 판부터 봇 시계와 어긋나 모으기가 달라짐, 12-08)
 
 	func _physics_process(delta: float) -> void:
 		if caster == null or not is_instance_valid(caster):
 			return
-		caster.tick(delta, Engine.get_physics_frames() / 60.0)  # 틱 시계 (= 실제 초 × K, 기계가 바빠도 같은 판)
+		caster.tick(delta, float(clock.call()) if clock.is_valid() else Engine.get_physics_frames() / 60.0)
 		ChargeView.tick(caster, delta)
 		caster.finisher_cue.tick(caster, delta)
 		caster.queue_redraw()
@@ -93,6 +96,8 @@ func _on_node_added(n: Node) -> void:
 		(n as Enemy).ai_seed = _spawned
 	elif n is EnemySpawner:
 		(n as EnemySpawner).rng.seed = _game_seed
+	elif n is Feedback:  # 화면 흔들림 난수: 흔들린 화면 중심을 적 등장 자리(SpawnEntry)·주머니(PocketGuard)가 써서 판이 갈렸다
+		(n as Feedback)._rng.seed = _game_seed + 31
 
 
 ## 물리 틱 n개 (그리기 프레임은 기계마다 틱 수가 달라 판 시작이 흔들린다).
@@ -108,8 +113,13 @@ func _wait(n: int) -> void:
 
 ## 게임 시계 = 물리 틱 수 (틱 하나 = 게임 1/60초 = 실제 1/(60K)초). 예전엔 '실제 시각 × K'라 클라우드 기계가 바쁘면
 ## 히트스톱·적 공격 시각·기술 제스처가 판마다 달라졌다 (같은 씨앗 12판 중 3판이 갈림, 끊김 세션 12-04). 기계가 따라오면 둘은 같다.
+## 판 시계 (ms): 첫 판 첫 틱(_g0)부터 센 물리 틱 + 10초 — 프로세스마다 같은 시각에서 시작하고 판 사이엔 늘어나기만 한다
+## (판마다 0으로 되돌리면 앞 판 시각이 남은 곳이 '미래'가 되어 셋째 판부터 갈렸다, 난이도 세션 12-08).
+var _g0 := -1
+
+
 func _wall_ms() -> int:
-	return int(Engine.get_physics_frames() * 1000 / 60)
+	return int((Engine.get_physics_frames() - _g0) * 1000 / 60) + 10000
 
 
 func _run() -> void:
@@ -128,18 +138,26 @@ func _run() -> void:
 	# 게임의 정적 시계에 남은 이 스크립트의 람다를 풀고 끝낸다. 남긴 채 quit하면 스크립트가 먼저 내려간 뒤 람다가 풀려
 	# double free (종료코드 134, 2026-12-04 탐침: 판 없이 람다 하나만 남겨도 같다). -s 스크립트는 모두 같다.
 	BossSim.reset_globals()
-	quit(0)
+	quit(1 if _det_bad > 0 else 0)  # 같은 씨앗 시험(HH_AP_DETCHECK)이 갈렸으면 실패
 
 
 func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
 	var lab := "%s/%s" % [_stage, hero.get_file().get_basename()]  # 줄의 전장 칸에 영웅도 (vs_compare가 칸별로 나눔)
 	print("[vs-game] start stage %s hero %s speed x%d seeds %s miss %s difficulty %s learned %s skilled %s" % [_stage, hero.get_file(), K, str(seeds), str(misses),
 		plan().get("difficulty", "normal"), SimDodge.LEARNED, _skilled != null and bool(_skilled.get("on"))])
-	for m in misses:
-		for s in seeds:
+	# 씨앗 바깥 (난이도 세션 12-08): 조각이 40분에 잘리면 맨 뒤 씨앗들이 통째로 빠짐 — miss 바깥이면 높은 miss 칸이 통째로 빠져
+	# miss50 맞춤이 한쪽으로 기움 (노량 36씨앗 84/180판, miss 25·30 빔). 씨앗마다 모든 miss가 있으면 잘려도 고르게 남는다.
+	for s in seeds:
+		for m in misses:
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
 			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			if _tr.det:  # 같은 프로세스에서 같은 씨앗을 한 번 더 — 결과 줄·상태 줄 해시가 같아야 함
+				var a := [VsTally.line("game", lab, float(m), int(s), r), _tr.digest]
+				var r2: Dictionary = await _one(st, hero, int(s), float(m))
+				var b := [VsTally.line("game", lab, float(m), int(s), r2), _tr.digest]
+				_det_bad += 0 if a == b else 1
+				print("[vs-det-check] seed %d miss %d: %s" % [int(s), roundi(float(m) * 100.0), "same" if a == b else "DIFF %s | %s" % [str(a), str(b)]])
 			var ty: VsTally = r.get("_tally")
 			if ty:
 				print(ty.hits_line("game", lab, float(m), int(s)))
@@ -175,6 +193,18 @@ func _settings(hero_path: String) -> void:
 
 func _clocks() -> void:
 	BossSim.reset_globals()
+	if _g0 < 0 or OS.get_environment("HH_AP_CLOCK") == "game":  # game: 판마다 0에서 (판 사이 남는 상태 찾기용)
+		_g0 = Engine.get_physics_frames()
+	# 판 사이에 남던 정적 상태·씨앗 없는 난수 (비결정 찾기 12-08): 앞 판이 넘어오지 않게, 그림 난수도 판 씨앗으로.
+	EnemyFling.reset()
+	BladeBite.reset()
+	FinisherBite.reset()
+	SkillMultiHit.reset()
+	SkillCutin.reset()
+	LookTier.reset()
+	VfxRng.seed_for_test(_game_seed)
+	if is_instance_valid(Feedback.instance):  # 판 밖에 남아 있는 흔들림 (판 안에 새로 생기면 _on_node_added)
+		Feedback.instance._rng.seed = _game_seed + 31
 	GameTime.clock = func() -> int: return _wall_ms()
 	EnemyAttack.clock = func() -> float: return _wall_ms() / 1000.0
 	DashStyleRunner.clock = func() -> float: return _wall_ms() / 1000.0
@@ -183,14 +213,19 @@ func _clocks() -> void:
 ## 한 판. 반환: VsTally.line이 읽는 사전.
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_settings(hero_path)
+	_game_seed = s
+	# 앞 판 끝에 걸린 늦은 멈춤 타이머(마무리·강타 감속·처치 연출, create_timer 무시-배율)가 다음 판 첫 틱에 터지지 않게
+	# 판 사이에 5초어치 기다린 뒤 비운다 (같은 프로세스 둘째 판이 느린 시간으로 시작해 갈림, 난이도 세션 12-08)
+	await _ticks(300)
 	_clocks()
 	seed(s)
 	_spawned = 0
-	_game_seed = s
 	BossDraw._rng = RandomNumberGenerator.new()  # 우두머리 기술 뽑기 (어려움+): 프로세스마다 섞던 것을 판 씨앗으로
 	BossDraw._rng.seed = s
 	# main.tscn의 stages에 없는 전장(2·3장)은 RunPick이 영웅의 1장으로 되돌린다 — 고른 전장을 목록에 넣고 띄운다 (시험 판만)
 	var node := (load(MAIN) as PackedScene).instantiate()
+	if "rng" in node:
+		(node.rng as RandomNumberGenerator).seed = s + 17  # 패 고르기 난수 (RunOffers가 m.rng로 굴림, 씨앗 없던 것)
 	if "stages" in node and not node.stages.has(st):
 		node.stages.append(st)
 	change_scene_to_node(node)
@@ -220,6 +255,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var ticker := CasterTicker.new()
 	ticker.caster = caster
 	ticker.k = K
+	ticker.clock = func() -> float: return _wall_ms() / 1000.0
 	p.add_child(ticker)
 	p.move_child(ticker, caster.get_index() + 1)
 	var tc := m.get_node_or_null("TouchController")
@@ -246,6 +282,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
 	var tap := [0.0]
+	_tr.start()
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
 	physics_frame.connect(step)
@@ -276,6 +313,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 
 ## 물리 틱 하나 (노드들의 _physics_process 바로 전): 시뮬 루프와 같은 판단.
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
+	if _tr.on():
+		_tr.tick(m, bot, miss, _game_seed, root.get_camera_2d())
 	if paused or not m.state.is_playing() or m.is_choosing():
 		return
 	var dt := 1.0 / 60.0
@@ -335,3 +374,4 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 ## 잘하는 봇 반격 한 틱 (SimSkilled.tick, 없는 가지면 false).
 func _skill_tick(c: SkillCaster) -> bool:
 	return _skilled != null and bool(_skilled.call("tick", c))
+
