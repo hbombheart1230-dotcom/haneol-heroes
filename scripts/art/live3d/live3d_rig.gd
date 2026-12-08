@@ -110,16 +110,15 @@ func set_facing(v: Vector2, delta: float) -> void:
 
 
 ## 숨김 (판 시작 예열 뒤 우두머리마다 하나 대기, Live3DWarmRig): 화면 그리기·동작 트리·처리를 모두 끈다 (평소 프레임 비용 0).
+## 동작 트리는 active 그대로 둔다 (끄면 트랙 캐시를 비워 등장 프레임에 다시 만든다, 독립 검토) — 처리 끔으로 멈춘다.
 func park() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	tree.active = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## 숨김을 풀고 처음 자세로 (등장 때 그대로 쓴다: 만드는 일 0).
 func unpark() -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT
-	tree.active = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_yaw = 0.0
 	pivot.rotation.y = 0.0
@@ -127,7 +126,7 @@ func unpark() -> void:
 
 
 func parked() -> bool:
-	return not tree.active and viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED
+	return process_mode == Node.PROCESS_MODE_DISABLED and viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED
 
 
 static func target_yaw(v: Vector2) -> float:

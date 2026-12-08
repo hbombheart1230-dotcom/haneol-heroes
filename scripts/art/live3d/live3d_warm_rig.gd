@@ -44,6 +44,14 @@ static func take(d: Live3DHeroData) -> Node:
 	return r
 
 
+## 지난 판의 예열 노드(숨긴 리그 포함)를 지운다 (3D 우두머리가 없는 판·3D 끔에서도 남지 않게).
+static func clear_current() -> void:
+	if _current and is_instance_valid(_current):
+		_current.queue_free()
+	_current = null
+	_pool.clear()
+
+
 static func pooled() -> Array:
 	return _pool.keys()
 

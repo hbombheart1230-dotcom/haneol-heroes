@@ -60,6 +60,8 @@ static func warm(list: Array) -> void:
 ## 판 시작 (main.begin_run, warm 뒤): 모델을 다 읽으면 동작 묶음을 프레임마다 나눠 만들고, 보이지 않는 리그를 몇 프레임 그려
 ## 첫 그리기를 미리 치른다 (우두머리 등장 프레임 S20 72ms → 판 시작에 나눔).
 static func warm_rigs(parent: Node) -> void:
+	if ClassDB.class_exists(&"Camera3D"):
+		load(WARM_RIG).call("clear_current")  # 지난 판의 숨긴 리그 (이번 판에 3D 우두머리가 없어도)
 	if parent == null or _jobs.is_empty() or not Switch.enabled():
 		return
 	var seen := {}

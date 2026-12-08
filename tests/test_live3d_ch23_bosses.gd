@@ -160,8 +160,8 @@ func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	assert_int(steps).is_greater(d.clips.size())  # 한 프레임에 다 만들지 않았다
 	await get_tree().process_frame
 	var parked := warm.get_child(0)
-	assert_bool(parked.parked()).is_true()  # 그리기 끔·동작 트리 끔
-	assert_bool(parked.can_process()).is_false()  # 처리 끔
+	assert_bool(parked.parked()).is_true()  # 그리기 끔
+	assert_bool(parked.can_process()).is_false()  # 처리 끔 (동작 트리도 이것으로 멈춤)
 	assert_bool(warm.is_processing()).is_false()  # 일이 끝난 예열 노드도 처리 끔
 	var first := _enemy(path, true)  # 등장: 숨긴 리그를 그대로
 	assert_object(EnemySprite3D.rig_of(first)).is_same(parked)
@@ -171,9 +171,11 @@ func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	var second := _enemy(path, true)  # 같은 설정 둘째·다시 나옴: 새로 만든다
 	assert_object(EnemySprite3D.rig_of(second)).is_not_null()
 	assert_object(EnemySprite3D.rig_of(second)).is_not_same(parked)
-	EnemySprite3D.warm_rigs(holder)  # 다음 판: 지난 예열 노드는 지워진다
+	EnemySprite3D.warm([])  # 다음 판에 3D 우두머리가 없어도 지난 예열 노드는 지워진다
+	EnemySprite3D.warm_rigs(holder)
 	await get_tree().process_frame
 	assert_bool(is_instance_valid(warm)).is_false()
+	assert_bool(Warm.pooled().is_empty()).is_true()
 	ProjectSettings.set_setting(Switch.SETTING, was)
 	EnemySprite3D.warm([])
 
