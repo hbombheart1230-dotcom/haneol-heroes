@@ -68,6 +68,7 @@ kite_while_aiming = 0.5
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot"), ExtResource("g_bow_fan"), ExtResource("g_hard_kite")])
 id = &"gu_jurchen_bow_chief"
 display_name = "떠도는 여진 명궁 대장 망령"
 max_hp = 1100

@@ -415,6 +415,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_turn"), SubResource("Hell_low")])
 id = &"cc2_old_frog"
 display_name = "늙은 개구리 장군"
 max_hp = 1100

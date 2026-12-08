@@ -440,6 +440,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_turn"), SubResource("Hell_pin"), SubResource("Hell_low")])
 id = &"my_vice_admiral"
 display_name = "왜 수군 부장"
 max_hp = 1200

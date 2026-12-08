@@ -133,6 +133,7 @@ chase_dash = ExtResource("chase_dash")
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_growth_late_strike")])
 id = &"gu_samurai_chief"
 display_name = "떠도는 왜군 사무라이 대장 망령"
 max_hp = 1200

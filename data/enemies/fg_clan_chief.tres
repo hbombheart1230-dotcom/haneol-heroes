@@ -492,6 +492,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_turn"), SubResource("Hell_pin")])
 id = &"fg_clan_chief"
 display_name = "여진 망령 족장"
 max_hp = 1200

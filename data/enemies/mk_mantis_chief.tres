@@ -385,6 +385,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 id = &"mk_mantis_chief"
 display_name = "먹 사마귀 대장"
 max_hp = 1100

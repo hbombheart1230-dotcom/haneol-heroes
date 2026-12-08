@@ -92,3 +92,13 @@ func test_rolls_once_per_run() -> void:
 	assert_bool(a == b).is_true()
 	StageGuests.reset(sp)
 	assert_bool(sp.has_meta(StageGuests.ROLLED)).is_false()
+
+
+func test_copies_keep_difficulty_traits() -> void:  # 메인 12-08: 손님·승급 사본도 그 난이도 성질 (어려움·지옥 영리함), 보통엔 지옥 성질 없음
+	var chief := load("res://data/enemies/gu_khitan_chief.tres") as EnemyData
+	var src := load("res://data/enemies/boss_general.tres") as EnemyData
+	assert_int(chief.traits.size()).is_equal(src.traits.size())
+	for t: EnemyTraitData in chief.active_traits(9, 6, 0):
+		assert_bool(t.hell_only).is_false()
+	var hell := chief.active_traits(9, 6, 2).size()
+	assert_int(hell).is_greater_equal(chief.active_traits(9, 6, 0).size())
