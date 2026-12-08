@@ -59,6 +59,8 @@ func _enemy(id: String, tier: String) -> void:
 	if d.attack:
 		list.append(d.attack)
 	list.append_array(d.patterns)
+	for ph in d.phases:
+		list.append_array((ph as BossPhaseData).patterns)
 	if d.behaviour:
 		if d.behaviour.attack:
 			list.append(d.behaviour.attack)
@@ -80,7 +82,7 @@ func _enemy(id: String, tier: String) -> void:
 		var native_wind := float(m[1]) / fps if fps > 0.0 else 0.0
 		var native_rec := float(int(m[0]) - int(m[1])) / fps if fps > 0.0 else 0.0
 		print("[bm] A %s %s %s kind=%s anim=%s frames=%d strike=%d fps=%.0f windup=%.2f native_wind=%.2f stretch=%.1f recovery=%.2f native_rec=%.2f slide=%.0f charge_time=%.2f leap=%s" % [
-			tier, id, a.resource_path.get_file().get_basename() if a.resource_path != "" else "sub", KINDS[a.kind], an,
+			tier, id, a.resource_scene_unique_id if a.resource_scene_unique_id != "" else a.resource_path.get_file().get_basename(), KINDS[a.kind], an,
 			m[0], m[1], fps, a.windup, native_wind, a.windup / native_wind if native_wind > 0.0 else 0.0,
 			a.recovery, native_rec, a.slide_px, a.charge_time, str(a.leap)])
 
