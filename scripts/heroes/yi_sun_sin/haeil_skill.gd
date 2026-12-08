@@ -73,6 +73,8 @@ extends SkillDef
 @export var back_from_px: float = 760.0
 ## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다 (앞 물결 피해에 곱하는 비율).
 @export var back_hit_ratio: float = 1.0
+## '칼로 해일을 베어 낸다' 연출 (HaeilCut, 사용자 18.3 피드백). 비면 지금 그대로. 그림·박자·소리만.
+@export var cut: HaeilCutData
 
 
 func cast(ctx: SkillContext, charge: float) -> SkillRun:
@@ -81,6 +83,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	if ctx.player:
 		ChargeRelease.play(ctx, self, c, ctx.player.global_position, dir, release_shake, full_vfx_level_gain)
 	var p := _rake(ctx, _wave(ctx, dir, c), c)
+	HaeilCut.on_release(self, ctx, dir, charge_scaling.is_full(c) if charge_scaling else c >= 0.999, p)
 	for i in extra_waves:
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var step := float(floori(i / 2.0) + 1)
@@ -207,3 +210,4 @@ func _wave_configure(pr: Projectile, dir: Vector2, c: float) -> void:
 		pr.hit_body = hit_body
 		var k := charge_scaling.k(c) if charge_scaling else c
 		pr.blades = roundi(lerpf(rake_blades.x, rake_blades.y, k)) if rake_hits.y > 1 else 0
+		HaeilCut.configure(cut, pr, k)  # 검기 물마루 연출 (비면 그대로)

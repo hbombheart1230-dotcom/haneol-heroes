@@ -44,6 +44,11 @@ func make() -> Node2D:
 	return LaneStrike.new(self)
 
 
+## 포탄 포물선 (사용자 12-08 "대포알도 안 보인다"): 예고 끝에 양 끝 대포에서 줄 위로 lob_count발이 날아와 발동 때 닿는다. 비면 없음.
+@export var lob: ShotLobData
+@export var lob_count: int = 4
+
+
 ## 포격 줄은 양 끝이 난간 대포라 가운데만 본다.
 func places() -> PackedVector3Array:
 	var out := PackedVector3Array()
