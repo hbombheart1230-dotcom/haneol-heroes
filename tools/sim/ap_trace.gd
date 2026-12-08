@@ -55,7 +55,8 @@ func line(m: Node, bot: StageSim, miss: float, game_seed: int, f: int, cam: Came
 	var p: Player = bot.player
 	var each := ""
 	if max_f > 0:
-		each += " pv (%.2f,%.2f) dash %s ch %d" % [p.velocity.x, p.velocity.y, str(p.is_dashing()), p.dash.charges if p.dash else -1]
+		each += " pv (%.2f,%.2f) dash %s ch %d in (%.3f,%.3f) sw %.3f/%.2f" % [p.velocity.x, p.velocity.y, str(p.is_dashing()), p.dash.charges if p.dash else -1,
+			p.move_input.x, p.move_input.y, float(p.get("_swing_left")), float(p.get("_swing_mult"))]
 		for e: Enemy in list:
 			each += " %d:%.2f,%.2f" % [e.ai_seed, e.global_position.x, e.global_position.y]
 		if cam:
