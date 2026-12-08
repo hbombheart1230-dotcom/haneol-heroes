@@ -22,8 +22,8 @@ uniform vec4 ghost_color : source_color = vec4(0.0);
 // 망령 몸 불투명도 (1 = 안 비침), 칸 아래에서 사라지는 비율.
 uniform float ghost_body_alpha = 1.0;
 uniform float ghost_fade = 0.1;
-// 몸 비침 배율 (BossInk.see: 기본 0 = 불투명, 떠다니는 귀신형만 EnemyData.see_through).
-uniform float see_mult = 1.0;
+// 몸 비침 배율 (BossInk.see: 기본 0 = 불투명, 떠다니는 귀신형만 EnemyData.see_through). 셰이더 기본도 0 — 다른 길로 만든 재질도 불투명.
+uniform float see_mult = 0.0;
 // 망령 테두리에 망령 색을 섞는 비율 (1이면 예전처럼 망령 색만).
 uniform float ghost_rim_mix = 1.0;
 // 테두리 바깥 옅은 번짐 진하기 (0이면 없음).

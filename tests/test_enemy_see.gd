@@ -44,6 +44,6 @@ func test_floating_ghost_keeps_its_own_see_through() -> void:
 func test_both_shaders_scale_only_the_see_through() -> void:
 	for path in SHADERS:
 		var src := FileAccess.get_file_as_string(path)
-		assert_bool(src.contains("uniform float see_mult")).override_failure_message(path).is_true()
+		assert_bool(src.contains("uniform float see_mult = 0.0")).override_failure_message(path).is_true()  # 셰이더 기본도 불투명
 		assert_bool(src.contains("foot * 0.5 * see_mult")).override_failure_message(path).is_true()
 		assert_bool(src.contains("ghost_color.rgb * 1.2, foot * 0.6")).override_failure_message(path).is_true()  # 물듦은 그대로
