@@ -102,3 +102,25 @@ func test_copies_keep_difficulty_traits() -> void:  # 메인 12-08: 객귀·승�
 		assert_bool(t.hell_only).is_false()
 	var hell := chief.active_traits(9, 6, 2).size()
 	assert_int(hell).is_greater_equal(chief.active_traits(9, 6, 0).size())
+
+
+func test_guest_elite_takes_the_elite_path() -> void:  # 통합 18.8 Codex medium: 객귀 정예도 정예 길 (배율·성질·접사), boss_feel 없어도 제 자료로
+	var sp := _spawner("hansan_1592", 2)
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	add_child(p)
+	sp.target = p
+	sp.set_process(false)
+	sp.set_physics_process(false)
+	add_child(sp)
+	var bow := load("res://data/enemies/gu_khitan_bow.tres") as EnemyData
+	assert_object(bow.boss_feel).is_null()
+	var seen: Array = []
+	sp.elite_spawned.connect(func(x: Enemy) -> void: seen.append(x.has_meta(StageGuests.GUEST)))
+	var e := sp.spawn_elite(Vector2(0, -300), bow, func(x: Enemy) -> void: x.set_meta(StageGuests.GUEST, true))
+	assert_str(String(e.data.id)).is_equal("gu_khitan_bow")  # 전엔 elite_data로 바뀌었음
+	assert_array(seen).is_equal([true])  # 소개 카드가 보기 전에 meta
+	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/stage_guests.gd").contains("sp.spawn_elite(")).is_true()

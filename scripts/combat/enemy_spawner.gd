@@ -168,7 +168,8 @@ func spawn_boss() -> Enemy:
 
 
 ## 정예 한 마리 (동시 최대 수와 상관없이 나온다).
-func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null) -> Enemy:
+## configure: add_child 전에 적을 꾸민다 (elite_spawned 전, 예: 객귀 meta).
+func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null, configure: Callable = Callable()) -> Enemy:
 	var ed := d if d else elite_data
 	var traits: Array[MidBossTraitData] = []  # 어려움 이상: 중간 우두머리 성질 (MidBossTraits, 보통은 없음)
 	if ed and ed.boss_feel:  # 중간 보스: 변종 없이, 박자·연출 (BossStaging)
@@ -179,7 +180,7 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null) -> Enemy:
 		var md := MidBossTraits.apply(ed, traits)
 		if band_scaler.is_valid():  # 뽑기·성질이 붙인 공격도 능력치 배율 (이미 받은 공격은 그대로)
 			md = band_scaler.call(md, true)
-		var m := spawn_at(md, at)
+		var m := spawn_at(md, at, configure)
 		if m:
 			if not traits.is_empty():
 				MidBossTraits.after_spawn(m, traits)
@@ -188,9 +189,13 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null) -> Enemy:
 		return m
 	var affixes := Enemy.ai_data().elite_affixes
 	var af: EliteAffixData = affixes[rng.randi() % affixes.size()] if not affixes.is_empty() else null
-	if mid_traits and elite_data:  # 근접 정예 대장(무리의 돌격)도 성질을 받는다
-		traits = mid_traits.pick_for(elite_data)
-	var e := spawn_at(MidBossTraits.apply(elite_data, traits), at, func(en: Enemy) -> void: en.affix = af) if elite_data else null
+	if mid_traits and ed:  # 근접 정예 대장(무리의 돌격)도 성질을 받는다
+		traits = mid_traits.pick_for(ed)
+	var setup := func(en: Enemy) -> void:
+		en.affix = af
+		if configure.is_valid():
+			configure.call(en)
+	var e := spawn_at(MidBossTraits.apply(ed, traits), at, setup) if ed else null  # d(boss_feel 없는 무리·객귀 정예)도 제 자료로 (전엔 elite_data로 바뀌었음, 통합 18.8 Codex)
 	if e:
 		if not traits.is_empty():
 			MidBossTraits.after_spawn(e, traits)

@@ -63,9 +63,13 @@ static func tick(sp: EnemySpawner) -> void:
 		if r.slot != StageGuestRow.Slot.ELITE or done.has(r) or sp.waves.index + 1 < r.wave:
 			continue
 		var at := sp.near_point(sp.target.global_position, sp.waves.data.spawn_min, sp.waves.data.spawn_max)
-		var d := sp.data_scaler.call(r.enemy) as EnemyData if sp.data_scaler.is_valid() else r.enemy
-		var e := sp.spawn_at(d, at, func(x: Enemy) -> void: x.set_meta(GUEST, true), true)
-		if e == null:  # 살아 있는 수 상한 등으로 못 냄: 다음 틀에 다시 (독립 검토)
+		var d: EnemyData = r.enemy  # 정예 길 그대로: 정예 배율(elite_scaler)·성질·접사·boss_feel 연출 (통합 18.8 Codex medium)
+		if sp.elite_scaler.is_valid():
+			d = sp.elite_scaler.call(d)
+		elif sp.data_scaler.is_valid():
+			d = sp.data_scaler.call(d)
+		var e := sp.spawn_elite(at, d, func(x: Enemy) -> void: x.set_meta(GUEST, true))
+		if e == null:  # 못 냄 (장면·영웅 없음 등, 정예 길은 살아 있는 수 상한을 안 봄): 다음 틀에 다시 (독립 검토)
 			continue
 		done.append(r)
 		sp.set_meta(SPAWNED, done)
