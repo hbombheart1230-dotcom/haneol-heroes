@@ -18,5 +18,10 @@ extends Resource
 @export var side_pad: float = 30.0
 ## 영웅 그림 키 — 발이 칸 위쪽보다 이만큼 위여도 머리가 칸에 걸친다.
 @export var hero_height: float = 120.0
+## 다시 그리는 곳은 소품 칸 가운데 영웅 둘레 칸만 (12-08 메인: 소품 칸 전체를 덧그리면 그 자리 적·우두머리 다리까지
+## 반투명 소품에 덮여 물결처럼 흐려졌다). 영웅 그림 폭 절반(px), 머리 위 여유(px), 발밑 여유(px).
+@export var hero_half_width: float = 70.0
+@export var head_pad: float = 40.0
+@export var foot_pad: float = 12.0
 ## 그리는 층 (영웅·적 0 위, 적 체력띠 5 아래).
 @export var z: int = 1
