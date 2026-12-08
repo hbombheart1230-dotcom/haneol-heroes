@@ -42,6 +42,8 @@ func _run() -> void:
 			continue
 		e.set_physics_process(false)
 		e.set_process(false)
+		if e.health:  # 영웅 자동 공격에 쓰러지지 않게 (찍는 동안 그대로)
+			e.health.damageable = false
 		var has := d.sprite_sheet.has_anim(anim)
 		var show := anim if has else ("hit" if d.sprite_sheet.has_anim("hit") else "idle")
 		await process_frame
