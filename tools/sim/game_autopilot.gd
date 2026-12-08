@@ -20,13 +20,8 @@ var _stage := "hansan_1592"
 var _limit := 600.0
 var _spawned := 0
 var _game_seed := 0
-## 같은 씨앗 갈림 찾기 (HH_AP_TRACE=N, 측정 전용): 판 첫 틱부터 N틱마다 [vs-trace] 줄 — 두 판의 첫 다른 줄이 갈린 곳.
-var _trace := int(OS.get_environment("HH_AP_TRACE")) if OS.get_environment("HH_AP_TRACE").is_valid_int() else 0
-var _f0 := -1
-## 갈림 찾기 자세히: HH_AP_TRACE_MAX(틱, 0 = 끝까지)까지만, HH_AP_TRACE_RNG=1이면 전역 난수 한 개를 뽑아 찍음 (모든 판이 똑같이 한 개씩
-## 더 뽑으니 판끼리 견주기는 그대로 — 갈리면 전역 난수를 쓴 횟수가 달랐다는 뜻), 적마다 버릇 씨앗:자리.
-var _trace_max := int(OS.get_environment("HH_AP_TRACE_MAX")) if OS.get_environment("HH_AP_TRACE_MAX").is_valid_int() else 0
-var _trace_rng := OS.get_environment("HH_AP_TRACE_RNG") == "1"
+var _tr := ApTrace.new()  # 같은 씨앗 = 같은 판 찾기·시험 (HH_AP_TRACE·HH_AP_DETCHECK, ApTrace)
+var _det_bad := 0
 ## 잘하는 봇 (probe 가지의 tests/sim_skilled.gd, 없으면 null): 반격 열리면 반격 — 시뮬 루프와 같게.
 var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exists("res://tests/sim_skilled.gd") else null
 
@@ -142,7 +137,7 @@ func _run() -> void:
 	# 게임의 정적 시계에 남은 이 스크립트의 람다를 풀고 끝낸다. 남긴 채 quit하면 스크립트가 먼저 내려간 뒤 람다가 풀려
 	# double free (종료코드 134, 2026-12-04 탐침: 판 없이 람다 하나만 남겨도 같다). -s 스크립트는 모두 같다.
 	BossSim.reset_globals()
-	quit(0)
+	quit(1 if _det_bad > 0 else 0)  # 같은 씨앗 시험(HH_AP_DETCHECK)이 갈렸으면 실패
 
 
 func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> void:
@@ -156,6 +151,12 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 			var t0 := Time.get_ticks_msec()
 			var r: Dictionary = await _one(st, hero, int(s), float(m))
 			print(VsTally.line("game", lab, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+			if _tr.det:  # 같은 프로세스에서 같은 씨앗을 한 번 더 — 결과 줄·상태 줄 해시가 같아야 함
+				var a := [VsTally.line("game", lab, float(m), int(s), r), _tr.digest]
+				var r2: Dictionary = await _one(st, hero, int(s), float(m))
+				var b := [VsTally.line("game", lab, float(m), int(s), r2), _tr.digest]
+				_det_bad += 0 if a == b else 1
+				print("[vs-det-check] seed %d miss %d: %s" % [int(s), roundi(float(m) * 100.0), "same" if a == b else "DIFF %s | %s" % [str(a), str(b)]])
 			var ty: VsTally = r.get("_tally")
 			if ty:
 				print(ty.hits_line("game", lab, float(m), int(s)))
@@ -275,7 +276,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
 	var tap := [0.0]
-	_f0 = Engine.get_physics_frames()
+	_tr.start()
 	var step := func() -> void:
 		_tick(m, bot, zh, tally, tap, miss, r)
 	physics_frame.connect(step)
@@ -306,8 +307,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 
 ## 물리 틱 하나 (노드들의 _physics_process 바로 전): 시뮬 루프와 같은 판단.
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
-	if _trace > 0:
-		_trace_line(m, bot, miss)
+	if _tr.on():
+		_tr.tick(m, bot, miss, _game_seed, root.get_camera_2d())
 	if paused or not m.state.is_playing() or m.is_choosing():
 		return
 	var dt := 1.0 / 60.0
@@ -368,26 +369,3 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 func _skill_tick(c: SkillCaster) -> bool:
 	return _skilled != null and bool(_skilled.call("tick", c))
 
-
-func _trace_line(m: Node, bot: StageSim, miss: float) -> void:
-	var f := Engine.get_physics_frames() - _f0
-	if f % _trace != 0 or (_trace_max > 0 and f > _trace_max):
-		return
-	var list := bot.enemies()
-	var sp := Vector2.ZERO
-	var ehp := 0
-	for e: Enemy in list:
-		sp += e.global_position
-		ehp += e.health.current
-	var p: Player = bot.player
-	var each := ""
-	if _trace_max > 0:
-		for e: Enemy in list:
-			each += " %d:%.2f,%.2f" % [e.ai_seed, e.global_position.x, e.global_position.y]
-	if _trace_rng:
-		each = " r %d" % (randi() % 100000) + each
-	var cam := root.get_camera_2d()
-	if _trace_max > 0 and cam:
-		each = " cam (%.3f,%.3f) sr %d" % [cam.get_screen_center_position().x, cam.get_screen_center_position().y, m.spawner.rng.state % 100000] + each
-	print("[vs-trace] seed %d miss %d f %d t %.3f ts %.2f p (%.2f,%.2f) hp %d n %d ch %d sp (%.1f,%.1f) ehp %d k %d" % [_game_seed, roundi(miss * 100.0), f,
-		m.state.elapsed, Engine.time_scale, p.global_position.x, p.global_position.y, p.health.current, list.size(), m.spawner.get_child_count(), sp.x, sp.y, ehp, m.state.kills] + each)
