@@ -109,6 +109,11 @@ func test_each_hero_art_uses_its_own_ramp() -> void:  # 사용자 결정 2026-12
 					if art.piece_mode == SkillVfxData.PieceMode.SCROLL:  # 두루마리는 그려진 색 그대로 (띠를 입히면 한지가 흰 네모로)
 						assert_object(art.ramp).override_failure_message(fname).is_null()
 						continue
+					if art.ramp and art.ramp.skill_row >= 0:  # 기술 띠 (12-08 광개토 2번 번개·3번 대지): 그 영웅 이름의 띠만
+						assert_bool(art.ramp.resource_path.get_file().begins_with(pair[0] + "_")).override_failure_message(fname).is_true()
+						assert_bool(VfxRamp.SKILL.has(art.ramp.resource_path)).override_failure_message(fname).is_true()
+						n += 1
+						continue
 					assert_object(art.ramp).override_failure_message(fname).is_same(r)
 					n += 1
 		assert_int(n).is_greater(3)
