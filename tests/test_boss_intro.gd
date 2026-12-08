@@ -147,3 +147,13 @@ func test_seen_neighbour_joins_open_first_card() -> void:
 	assert_bool(c.offer(_enemy(_boss(&"m_a", "", false)))).is_true()
 	assert_bool(c.offer(_enemy(_boss(&"m_b", "", false)), true)).is_true()
 	assert_int(c.entries.size()).is_equal(2)
+
+
+## 카드가 끝난 뒤 무리 모으기 안에 늦게 온 이웃: 새 카드(느려짐·무적 두 번)를 열지 않는다.
+func test_late_neighbour_after_card_opens_no_second_card() -> void:
+	var c := _card()
+	assert_bool(c.offer(_enemy(_boss(&"m_x", "", false)))).is_true()
+	c._start_ms = -1  # 카드 끝남
+	assert_bool(c.offer(_enemy(_boss(&"m_y", "", false)), true)).is_true()
+	assert_bool(c.showing()).is_false()
+	assert_int(c.entries.size()).is_equal(1)

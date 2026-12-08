@@ -19,10 +19,6 @@ static func live() -> bool:
 	return not GameTime.clock.is_valid() and DisplayServer.get_name() != "headless"
 
 
-static func is_seen(id: StringName, seen: PackedStringArray) -> bool:
-	return seen.has(seen_key(id))
-
-
 
 ## 카드 동안 영웅 무적 (게임 초): 느린 시간 동안 흐르는 게임 시간 + 여유.
 static func invuln(real_len: float, feel: BossIntroFeel) -> float:

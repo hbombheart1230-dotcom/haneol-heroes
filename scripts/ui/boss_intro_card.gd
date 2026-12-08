@@ -36,8 +36,8 @@ func showing() -> bool:
 func offer(e: Enemy, joining: bool = false) -> bool:
 	if e == null or not BossIntroPlan.has_intro(e.data) or not (BossIntroPlan.live() or not apply_effects):
 		return false
-	if joining and showing():
-		if entries.size() < 3 and not entries.has(e.data):
+	if joining:  # 같은 무리 (띠가 무리를 모으는 동안만 joining): 카드가 끝난 뒤 늦게 온 이웃은 새 카드 없이 조용히 (느려짐 두 번 없게)
+		if showing() and entries.size() < 3 and not entries.has(e.data):
 			entries.append(e.data)
 			_note_guest(e)
 			GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
