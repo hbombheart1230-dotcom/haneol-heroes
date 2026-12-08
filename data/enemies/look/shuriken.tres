@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ShotLookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shot_look_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_shuriken.png" id="2_art"]
+
+[resource]
+script = ExtResource("1")
+art = ExtResource("2_art")
+art_rect = Rect2(-76, -20, 96, 40)

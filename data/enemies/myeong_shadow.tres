@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="smoke"]
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
+[ext_resource type="Resource" path="res://data/enemies/mirror/myeong_shadow_mirror.tres" id="mirror"]
 [sub_resource type="Resource" id="Stuck_marks"]
 script = ExtResource("mark_script")
 place = 3
@@ -120,6 +121,8 @@ knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
 boss_feel = ExtResource("feel")
+; 영웅 그림자 사본 (적 다양화 4묶음 12-08): 체력·공격은 그대로, 살아 있는 동안 영웅 먹빛 사본이 0.5초 늦게 평타·내닫기를 되풀이
+mirror_copy = ExtResource("mirror")
 boss_hp_by_hero = {
 "gwanggaeto": 0.8,
 "shin_saimdang": 1.1

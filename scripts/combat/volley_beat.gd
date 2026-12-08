@@ -20,7 +20,8 @@ static func key_for(e: Enemy) -> String:
 		f.set_meta(META, 0)
 		var wf: WeakRef = weakref(f)  # 대형(RefCounted)을 붙잡지 않게
 		f.fired.connect(func(_m: Array) -> void: _next(wf.get_ref()))
-	return "f%d:%d" % [f.get_instance_id(), int(f.get_meta(META))]
+	var g := FormationLayout.group_of(f.data, e.formation_slot) if f.data else 0  # 차례로 쏘는 무리는 무리마다 따로 (줄마다 한 일제 사격, 12-08)
+	return "f%d:%d:%d" % [f.get_instance_id(), int(f.get_meta(META)), g]
 
 
 static func _next(f: Object) -> void:
