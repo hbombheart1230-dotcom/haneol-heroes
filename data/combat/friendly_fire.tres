@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="FriendlyFireData" format=3]
 
-; 적끼리 맞기 (전장 사건 12-08): 적 화살·조총 탄이 다른 적도 맞힌다. 첫 값 — 36씨앗 짝 측정으로 다듬는다.
+; 적끼리 맞기 (전장 사건 12-08): 우두머리·두목의 큰 탄만 다른 적도 맞힌다 (메인 12-08: 일반 화살·총탄은 안 맞힘, 판당 5~12번 목표).
 [ext_resource type="Script" path="res://scripts/data/friendly_fire_data.gd" id="1_ff"]
 
 [resource]
 script = ExtResource("1_ff")
 damage_mult = 0.5
+min_shot_scale = 1.5
 arm_px = 70.0
 skip_same_formation = true
 hit_bosses = false
