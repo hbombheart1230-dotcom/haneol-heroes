@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="StageGuestData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/stage_guest_data.gd" id="1_g"]
+[ext_resource type="Script" path="res://scripts/data/stage_guest_row.gd" id="2_r"]
+[ext_resource type="Resource" path="res://data/enemies/gu_yan_wall_archer.tres" id="e0"]
+[ext_resource type="Resource" path="res://data/enemies/fg_horn_driver.tres" id="e1"]
+
+[sub_resource type="Resource" id="Row_0"]
+script = ExtResource("2_r")
+enemy = ExtResource("e0")
+slot = 0
+chance = PackedFloat32Array(0.0, 0.0, 1.0)
+wave = 5
+intro = "불타는 바다로 끌려온 후연 성벽 명궁"
+
+[sub_resource type="Resource" id="Row_1"]
+script = ExtResource("2_r")
+enemy = ExtResource("e1")
+slot = 0
+chance = PackedFloat32Array(0.0, 0.35, 0.5)
+wave = 4
+intro = "북방 숲에서 헤매어 온 여진 몰이 나팔수"
+
+[resource]
+script = ExtResource("1_g")
+rows = Array[ExtResource("2_r")]([SubResource("Row_0"), SubResource("Row_1")])
+max_guests = 2

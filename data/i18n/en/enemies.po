@@ -1219,3 +1219,55 @@ msgstr "Ink Dung Beetle Drummer"
 #: data/enemies/mk_mantis_chief.tres:display_name
 msgid "먹 사마귀 대장"
 msgstr "Ink Mantis Captain"
+
+#: data/enemies/gu_khitan_centurion.tres:display_name
+msgid "떠도는 거란 백인장 망령"
+msgstr "Wandering Khitan Centurion Ghost"
+
+#: data/enemies/gu_jurchen_horn.tres:display_name
+msgid "떠도는 여진 뿔나팔수 망령"
+msgstr "Wandering Jurchen Hornblower Ghost"
+
+#: data/enemies/gu_khitan_shaman.tres:display_name
+msgid "떠도는 거란 무당 망령"
+msgstr "Wandering Khitan Shaman Ghost"
+
+#: data/enemies/gu_jurchen_bow.tres:display_name
+msgid "떠도는 여진 명궁 망령"
+msgstr "Wandering Jurchen Master Archer Ghost"
+
+#: data/enemies/gu_ink_beast.tres:display_name
+msgid "떠도는 먹 그림 사자 괴물"
+msgstr "Wandering Ink Lion Beast"
+
+#: data/enemies/gu_khitan_bow.tres:display_name
+msgid "떠도는 거란 명궁 망령"
+msgstr "Wandering Khitan Master Archer Ghost"
+
+#: data/enemies/gu_yan_wall_archer.tres:display_name
+msgid "떠도는 후연 성벽 명궁 망령"
+msgstr "Wandering Yan Wall Archer Ghost"
+
+#: data/enemies/gu_jurchen_bow_chief.tres:display_name
+msgid "떠도는 여진 명궁 대장 망령"
+msgstr "Wandering Jurchen Archer Captain Ghost"
+
+#: data/enemies/gu_samurai_chief.tres:display_name
+msgid "떠도는 왜군 사무라이 대장 망령"
+msgstr "Wandering Wa Samurai Captain Ghost"
+
+#: data/enemies/gu_yan_rider.tres:display_name
+msgid "떠도는 후연 돌격 기병 망령"
+msgstr "Wandering Yan Charge Rider Ghost"
+
+#: data/enemies/gu_painted_toad.tres:display_name
+msgid "떠도는 그림 속 두꺼비"
+msgstr "Wandering Painted Toad"
+
+#: data/enemies/gu_khitan_chief.tres:display_name
+msgid "떠도는 거란 부족장 망령"
+msgstr "Wandering Khitan Chieftain Ghost"
+
+#: data/enemies/gu_ink_rain_frog.tres:display_name
+msgid "떠도는 먹 그림 비 개구리"
+msgstr "Wandering Ink Rain Frog"

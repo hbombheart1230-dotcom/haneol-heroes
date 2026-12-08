@@ -53,3 +53,5 @@ extends Resource
 @export var call_retry: float = 1.0
 @export var call_tries: int = 6
 
+## 떠도는 적장 (어려움·지옥 손님, StageGuests). 비면 손님 없음.
+@export var guests: StageGuestData

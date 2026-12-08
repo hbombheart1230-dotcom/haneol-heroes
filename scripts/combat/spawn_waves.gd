@@ -13,6 +13,7 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 		if nxt != sp._announced and nxt < waves.data.waves.size():
 			sp._announced = nxt
 			sp.wave_announce.emit(nxt, WaveTrack.kinds(waves.data)[nxt] == WaveTrack.Kind.ELITE)
+	StageGuests.tick(sp)  # 어려움·지옥 손님 정예 (그 물결이 돌 때 한 번)
 	match waves.tick(delta, sp.alive_count() + sp._warnings + (1 if sp.finale_playing() else 0), hold):
 		WaveRunner.Event.CLEARED:
 			var healed := WaveBreath.on_cleared(waves, MetaRef.valid(sp.target.get("health") if is_instance_valid(sp.target) else null) as Health)
@@ -29,7 +30,7 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 			sp.formation_counts["wave" if FormationSpawn.spawn(sp, r[0]) else "dropped"] += 1
 			continue
 		var d: EnemyData = r[0]
-		var group := waves.elite_group() if d == null else []
+		var group := StageGuests.group(sp, waves.elite_group()) if d == null else []  # 지옥 손님 중간이 한 자리를 바꿔 낌
 		var w: WaveData = waves.data.waves[waves.index]
 		var center := sp.target.global_position
 		for gi in group.size():  # 중간 우두머리 무리: 한꺼번에 (각자 다른 자리), 만드는 순간은 group_spread씩 나눠 한 프레임에 몰리지 않게
