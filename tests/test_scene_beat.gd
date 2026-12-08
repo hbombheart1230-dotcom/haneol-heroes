@@ -54,3 +54,18 @@ func test_wave_clear_title_and_values() -> void:
 	assert_float(f.elite_beat).is_between(0.8, 2.0)
 	assert_float(DeathBeatData.get_default().slow_time).is_between(1.5, 2.0)
 	assert_float((auto_free(UpgradeCards.new()) as UpgradeCards).input_delay).is_greater_equal(0.5)  # 뜬 뒤 0.5초는 누름 무시
+
+
+## 물결 끝 글 띠 아래로 연타 글씨가 겹치지 않는다 (12-08 촬영: '38타'가 '첫째 물결 끝' 띠 위에 보였음).
+func test_combo_hides_under_wave_clear() -> void:
+	var layer: CanvasLayer = auto_free(CanvasLayer.new())  # main.tscn과 같은 모양: HUD(CanvasLayer) 아래 HudView(Hud)·ComboCounter 형제
+	var hud: Hud = Hud.new()
+	hud.name = "HudView"
+	var combo: ComboCounter = ComboCounter.new()
+	layer.add_child(hud)
+	layer.add_child(combo)
+	add_child(layer)
+	combo.add_hits(5)
+	assert_bool(combo.text_rect().has_area()).is_true()
+	hud.on_wave_clear(0)
+	assert_bool(combo.text_rect().has_area()).is_false()
