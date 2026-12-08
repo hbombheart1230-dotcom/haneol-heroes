@@ -181,3 +181,6 @@ enum LeapStyle { JUMP, BURROW }
 
 ## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
 @export var level_up: AttackLevelData
+
+## 포탄 포물선 그림 (내려치기 예고 끝에 쏜 자리에서 원 가운데로 포탄이 날아옴, ShotLobData·ShotTrailLayer). 비면 없음. 그림만.
+@export var lob: ShotLobData

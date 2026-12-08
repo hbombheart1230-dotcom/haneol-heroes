@@ -153,6 +153,26 @@ func _draw_rim() -> void:
 	InkPaint.edge(rim, r.y, r.z, r.x - hw, w * 2.4, edge)  # 위아래 경계: 거친 붓 획
 	InkPaint.edge(rim, r.y, r.z, r.x + hw, w * 2.4, edge)
 	_draw_offscreen(r.x, c)
+	_draw_lobs(r)
+
+
+## 포탄: 양 끝 대포에서 번갈아 줄 위 고른 자리로 (CannonLob, 붓 그림 셋 ShotInk = 그리기 호출 많아야 셋).
+func _draw_lobs(r: Vector3) -> void:
+	var t := CannonLob.progress(clock.warn, data.lob)
+	if t < 0.0:
+		return
+	var b := ShotInk.new()
+	var n := maxi(data.lob_count, 1)
+	var view := host.view_rect() if host else Rect2(r.y, r.x, r.z - r.y, 1.0)
+	var x0 := clampf(r.y, view.position.x - 40.0, view.end.x)  # 줄이 화면보다 넓으면 화면 가장자리에서 날아와 보이는 자리에 떨어진다
+	var x1 := clampf(r.z, view.position.x, view.end.x + 40.0)
+	for i in n:
+		var from := Vector2(x0 if i % 2 == 0 else x1, r.x - data.lob.muzzle_up)
+		var to := Vector2(lerpf(x0, x1, (i + 0.5) / n), r.x)
+		var u := minf(t * (1.0 + 0.08 * i) - 0.08 * i, 1.0)  # 조금씩 엇갈려 나감, 모두 발동에 닿음
+		if u > 0.0:
+			CannonLob.paint(b, from, to, u, data.lob)
+	b.flush(rim)
 
 
 ## 예고 인주색: (가)는 이 장치 색 그대로, (바)는 탁한 인주 (TelegraphStyleData, 근접 예고와 한 식구).
