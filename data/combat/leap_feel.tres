@@ -1,12 +1,17 @@
-[gd_resource type="Resource" script_class="LeapFeelData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="LeapFeelData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/leap_feel_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_dust"]
 
 [resource]
 script = ExtResource("1")
 max_at_once = 2
 burrow_tell_show = 0.8
 burrow_tell_late_boss = false
+jump_show_body = true
+jump_height = 150.0
+jump_rise = 0.3
+land_vfx = ExtResource("2_dust")
 trail_every_px = 22.0
 trail_life = 0.9
 trail_len = 26.0
