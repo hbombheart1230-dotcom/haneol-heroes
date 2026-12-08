@@ -4,7 +4,8 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/foam.png" id="t_foam"]
 
 [resource]
-resource_name = "해일 부서짐 (HaeilCut 끝)"
+resource_name = "해일 부서짐 (HaeilCut 끝, 칼바람 마지막 칼)"
+gold_ring = false
 script = ExtResource("1_vfx")
 count = 10
 speed = Vector2(220, 560)
