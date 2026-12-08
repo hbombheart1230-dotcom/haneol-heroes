@@ -96,7 +96,7 @@ func _setup_attack() -> void:
 
 ## 공격을 시작해도 되는지: 화면 안이고, 무리 가운데 예고 중인 수가 group_windup_cap 아래.
 func can_start(pos: Vector2) -> bool:
-	if chase and chase.busy():  # 따라붙는 예고·내닫기 중엔 치지 않는다
+	if (chase and chase.busy()) or BossLeap.busy_of(boss):  # 따라붙는 예고·내닫기·짧은 내닫기(BossLeap) 중엔 치지 않는다
 		return false
 	if feel.onscreen_margin >= 0.0 and not on_screen(pos):
 		return false
@@ -166,6 +166,9 @@ func _physics_process(delta: float) -> void:
 		BossPhases.tick(boss)  # 미룬 단계 넘김 (예고 중이었으면 READY에서) — 박자 부르기보다 먼저 (단계 부르기와 겹치지 않게), 광폭보다 먼저
 		BossFrenzy.tick(boss)  # 광폭이 켜질 때 예고·회복 중이었으면 READY에서 공격 목록 갈아 끼우기
 		BossFrenzyShove.tick(boss, MetaRef.valid(spawner.target) as Node2D)  # 광폭 밀고 당기기 (BossFrenzyData.shove_every, 0이면 안 함)
+		BossBreakout.tick(boss, delta)  # 빠져나오기 A (BossFeelData.breakout, 비면 없음)
+		BossSpacing.tick(boss)  # 거리 맞추기 B (광폭 중)
+		BossEvade.tick(boss)  # 회피 C (어려움·지옥)
 		FrenzySummons.tick(boss, spawner, delta)  # 광폭 중 무작위 무리·대형 (BossFrenzyData.summon_every)
 		BossFrenzyRoar.tick(boss, delta)  # 광폭 채우기 외침·정예 부르기
 		FrenzyCry.tick(boss, delta)  # 광폭 중 공격 사이 가끔 외침 (소리만, 게임 장면에서만)
