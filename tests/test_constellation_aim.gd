@@ -124,7 +124,7 @@ func test_view_clamp_pulls_last_star_when_not_on_target() -> void:
 ## 화면 밖 별은 버림 view_drop_outside, 이 시험은 모양 지키기 길만 본다).
 func test_view_pull_keeps_shape_in_narrow_portrait_box() -> void:
 	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
-	assert_bool(sk.view_keep_shape).is_false()
+	assert_bool(sk.view_keep_shape).is_true()  # 12-08 실측: 버리면 세로에서 가득 7 → 4별 → 모양째 줄이기로
 	var origin := Vector2.ZERO
 	var pts := sk.star_points(origin, Vector2.UP.rotated(0.9), sk.max_stars)  # 옆으로 비스듬히, 멀리
 	var lo := Vector2(-250, -550)  # 세로 화면 상자 (가로 좁음)
