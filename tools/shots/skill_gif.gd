@@ -105,9 +105,9 @@ func _run() -> void:
 	var def := caster.def_of(slot)
 	def.vfx_level = level
 	_reward(StringName(OS.get_environment("HH_REWARD")))
-	player.facing = Vector2.UP
+	player.facing = Vector2.RIGHT if OS.get_environment("HH_GIF_DIR") == "right" else Vector2.UP
 	caster.aim.active = true
-	caster.aim.dir = Vector2.UP
+	caster.aim.dir = player.facing
 	if OS.get_environment("HH_GIF_FACE_DOWN") == "1":  # 내닫기 뒤 기술의 길(영웅 뒤쪽)이 앞에 흩어 세운 적 쪽으로 (발묵 영상)
 		player.facing = Vector2.DOWN
 	var ab := OS.get_environment("HH_LOOK_AB").replace("-", ",")  # 예: 0-4 (클라우드 입력은 쉼표로 변수를 나눠 - 로) — 같은 판에서 단계만 바꿔 차례로 (진짜 0→4 비교: <폴더>/t0, <폴더>/t4)
@@ -153,9 +153,9 @@ func _reset_scene(slot: SkillCaster.Slot) -> void:
 	_ring(8)
 	for i in 30:
 		await physics_frame
-	player.facing = Vector2.UP
+	player.facing = Vector2.RIGHT if OS.get_environment("HH_GIF_DIR") == "right" else Vector2.UP
 	caster.aim.active = true
-	caster.aim.dir = Vector2.UP
+	caster.aim.dir = player.facing
 	caster.reset_cooldown(slot)
 
 
@@ -195,10 +195,15 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		img.get_region(Rect2i(Vector2i(Vector2(crop.position) * vk), Vector2i(Vector2(crop.size) * vk))).save_png(
 			"%s/f_%03d.png" % [out, i])
 		lines.append("%d" % roundi(t * 1000.0))
+		_offscreen_probe(t)
 		i += 1
 		await process_frame
 		t += root.get_process_delta_time()
 	GameTime.set_base(1.0)
+	for k in _off:
+		var o: Dictionary = _off[k]
+		print("OFF proj alive %.2fs center_in %.2fs (%.0f%%) art_vis_avg %.0f%% travel %.0f edge_at %.0f past_edge %.0f%% len %.0f w %.0f" % [o.alive, o.cin,
+			100.0 * o.cin / maxf(o.alive, 0.001), 100.0 * o.vis / maxf(o.n, 1), o.travel, o.edge, 100.0 * maxf(o.travel - o.edge, 0.0) / maxf(o.travel, 1.0), o.len, o.w])
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
@@ -237,3 +242,41 @@ func _ring(n: int) -> void:
 			e.speed_mult = 0.0
 			e.health.max = 99999
 			e.health.current = 99999
+
+
+var _off := {}
+var _off_t := 0.0
+
+
+## 탐침 (probe 가지만): 물결(Projectile)이 보이는 화면 안에 얼마나 있나 — 가운데 기준 시간, 그림 길이 중 보이는 몫, 간 거리, 화면 끝까지 거리.
+func _offscreen_probe(t: float) -> void:
+	var dt := t - _off_t
+	_off_t = t
+	var r := CameraView.rect(root)
+	for n in main.find_children("*", "Projectile", true, false):
+		var p := n as Projectile
+		if p == null or p.is_queued_for_deletion():
+			continue
+		var id := p.get_instance_id()
+		if not _off.has(id):
+			var e := 0.0
+			var d := p.direction.normalized()
+			for i in 4000:
+				if not r.has_point(p._from + d * float(i)):
+					e = float(i)
+					break
+			_off[id] = {"alive": 0.0, "cin": 0.0, "vis": 0.0, "n": 0, "travel": 0.0, "edge": e, "len": 0.0, "w": 0.0}
+		var o: Dictionary = _off[id]
+		o.alive += dt
+		if r.has_point(p.global_position):
+			o.cin += dt
+		var L := p.art_size.x * p.size_scale
+		o.len = maxf(o.len, L)
+		o.w = maxf(o.w, p.art_size.y * p.size_scale)
+		var seen := 0
+		for i in 21:
+			if r.has_point(p.global_position + p.direction.normalized() * L * (float(i) / 20.0 - 0.6)):
+				seen += 1
+		o.vis += seen / 21.0
+		o.n += 1
+		o.travel = maxf(o.travel, p.global_position.distance_to(p._from))
