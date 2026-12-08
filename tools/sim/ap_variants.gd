@@ -18,7 +18,7 @@ extends RefCounted
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "orig"]
 
 static var _base := {}
 
@@ -48,6 +48,17 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 			_keep(t, kv[0])
 			t.set(kv[0], kv[1])
 		print("[vs-variant] ns nojump")
+		return
+	if v == "orig":  # 4군6진 거리 두기 짝 (12-08): 속도 조각 전 원래 (85/170, 거리 두기 없음)
+		if st.boss:
+			_keep(st.boss, "move_speed")
+			st.boss.move_speed = 85.0
+			_keep(st.boss, "preferred_range")
+			st.boss.preferred_range = 0.0
+		if feel:
+			_keep(feel, "chase_speed")
+			feel.chase_speed = 170.0
+		print("[vs-variant] ns orig")
 		return
 	if v == "spd_old":  # 우두머리 속도 짝 (중간·정예 12-08): 예전 걷기/쫓기 85/170
 		if st.boss:

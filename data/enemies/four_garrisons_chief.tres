@@ -382,6 +382,7 @@ display_name = "이만주"
 max_hp = 2300
 xp = 0
 move_speed = 150.0
+preferred_range = 340.0
 contact_damage = 0
 body_radius = 46.0
 reach_px = 26.0
