@@ -43,3 +43,5 @@ extends Resource
 ## 부서질 때 우두머리 휘청 (초)과 글자.
 @export var part_reel: float = 1.5
 @export var part_label: String = "갈고리 팔을 꺾었다!"
+## 끼운 공격이 이만큼(초) 닿지 않으면 지금 거리로 다시 고른다 (움직이지 못하는 거인이 멀리 선 영웅 앞에서 마냥 기다리지 않게).
+@export var repick_after: float = 1.0
