@@ -80,6 +80,19 @@ static func rename_stages(cfg: ConfigFile, renames: Dictionary) -> void:
 			var nk: String = str(k) if parts.size() < 2 else "%s/%s" % [parts[0], _renamed(parts[1], renames)]
 			out[nk] = _merge_record(out[nk], records[k]) if out.has(nk) else records[k]
 		cfg.set_value("game", "stage_records", out)
+	if cfg.has_section_key("records", "run_records"):  # 깬 시간 기록 (12-08): 으뜸 다섯 "전장/단계", 개인 "영웅/전장/단계"
+		var rr: Dictionary = cfg.get_value("records", "run_records")
+		for part in ["board", "best"]:
+			var src: Dictionary = rr.get(part, {})
+			var moved := {}
+			for k in src.keys():
+				var bits := str(k).split("/")
+				var at := 0 if part == "board" else 1
+				if bits.size() > at:
+					bits[at] = _renamed(bits[at], renames)
+				moved["/".join(bits)] = src[k]  # 이름이 겹치면 나중 것 (드묾)
+			rr[part] = moved
+		cfg.set_value("records", "run_records", rr)
 
 
 static func _renamed(id: String, renames: Dictionary) -> String:

@@ -34,7 +34,7 @@ var progress: CampaignProgress
 var notice: String = ""
 var _notice_left: float = 0.0
 var _press_index: int = -1
-var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도, -10-i 칸 i 인장
+var _press_what: int = -99  # 칸 번호, -1 영웅 고르기/내 전장, -2 원정, -3 초상(원정 다음 영웅), -4 난이도, -10-i 칸 i 인장, -20-i 칸 i 기록 줄
 ## 칸마다 인장 단추의 단계 (없으면 null): 열 때·보는 영웅이 바뀔 때 다시 센다.
 var _seals: Array[DifficultyData] = []
 ## 이번에 띄울 처음 한 번 인장 안내 (없으면 null).
@@ -47,6 +47,8 @@ var _growth: HeroGrowth
 ## 전체판 구매 (Main이 서비스를 넘겨 준다). 사야 열리는 칸·원정·난이도를 누르면 구매 창이 뜬다.
 var purchase_service: PurchaseService
 var purchase_panel: PurchasePanel
+## 으뜸 다섯 두루마리 (기록 줄을 누르면 펼침).
+var scroll: RecordScroll
 
 
 func _ready() -> void:
@@ -55,6 +57,8 @@ func _ready() -> void:
 	purchase_panel = PurchasePanel.new()
 	purchase_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(purchase_panel)
+	scroll = RecordScroll.new()
+	add_child(scroll)
 	hide()
 
 
@@ -165,6 +169,9 @@ func what_at(pos: Vector2) -> int:
 	for i in slot_count():  # 인장이 패보다 먼저 (패 안에 있다)
 		if seal_of(i) and StageCardSeal.rect(card_rect(i)).has_point(pos):
 			return -10 - i
+	for i in slot_count():  # 기록 줄 (으뜸 다섯이 있을 때만 두루마리를 펼친다, 없으면 패 누름)
+		if StageCardRecord.rect(card_rect(i)).has_point(pos) and StageCardRecord.has_board(view_hero.campaign.slots[i].id, shown_level(i)):
+			return -20 - i
 	for i in slot_count():
 		if card_rect(i).has_point(pos):
 			return i
@@ -185,6 +192,8 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 		return false
 	if purchase_panel and purchase_panel.visible:
 		return purchase_panel.handle_touch(index, pos, pressed)
+	if scroll and scroll.visible:
+		return scroll.handle_touch(pressed)
 	if pressed:
 		_press_index = index
 		_press_what = what_at(pos)
@@ -200,8 +209,12 @@ func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
 	return press(w)
 
 
-## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -10-i 칸 i 인장, 0.. 전장).
+## 칸 w를 누름 (-1 영웅 고르기·내 전장, -2 원정, -3 원정 다음 영웅, -4 난이도, -10-i 칸 i 인장, -20-i 칸 i 기록 줄, 0.. 전장).
 func press(w: int) -> bool:
+	if w <= -20:  # 기록 줄: 그 전장·난이도의 으뜸 다섯 두루마리
+		var id: StringName = view_hero.campaign.slots[-20 - w].id
+		scroll.open(id, shown_level(-20 - w), progress.stage_of(id).title if progress.stage_of(id) else "")
+		return true
 	if w <= -10:  # 인장: 그 단계로 바꿔 저장하고 바로 그 전장에 (난이도 단추에도 보인다)
 		var e := seal_of(-10 - w)
 		if e == null:
@@ -318,8 +331,8 @@ func _draw() -> void:
 	for i in slot_count():
 		var glow := 0.5 + 0.5 * sin(_t * 3.2) if highlight(i) else -1.0
 		StageCardDrawer.draw(self, card_rect(i), view_hero, hero, progress, i, shown_state(i), _press_what == i, glow, i == 0,
-			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))))
-	_draw_expedition()
+			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i))
+	StageSelectExpedition.draw(self)
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
@@ -362,23 +375,11 @@ func _build_head() -> void:
 		_head_uvs.append(Vector2(0.5, 0.5) + d * 0.5)
 
 
+## 지금 누르고 있는 곳 (StageSelect.press 번호, 없으면 -99): 나눈 그리기가 눌림 모양에 쓴다.
+func press_what() -> int:
+	return _press_what
+
+
 ## 잠긴 원정 단추 아래 한 줄 (왜 잠겼는지, 영웅 이름과 전장 이름).
 func locked_line() -> String:
 	return progress.expedition_reason(hero) if progress and not progress.expedition_open(hero) else "다른 영웅이 없습니다"
-
-
-func _draw_expedition() -> void:
-	if expedition:
-		return
-	var r := expedition_rect()
-	var open := progress.expedition_open(hero) and not others.is_empty()
-	UiStyle.panel(self, r, UiStyle.LACQUER_RED if _press_what == -2 else UiStyle.LACQUER,
-		UiStyle.GOLD if open else UiStyle.GOLD_DIM)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 38), "원정", 34,
-		UiStyle.GOLD if open else UiStyle.GOLD_DIM, r.size.x)
-	var sub := Loc.t("다른 영웅의 전장으로" if open else locked_line())  # 여러 줄 그리기는 UiStyle을 안 거친다
-	var col := Color(UiStyle.PAPER, 0.85 if open else 0.55)
-	draw_multiline_string_outline(UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60), sub,
-		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, SUB_PX, 2, 3, Color(0, 0, 0, 0.6))
-	draw_multiline_string(UiStyle.BODY_FONT, Vector2(r.position.x + 8.0, r.position.y + 60), sub,
-		HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16.0, SUB_PX, 2, col)

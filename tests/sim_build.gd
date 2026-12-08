@@ -9,6 +9,7 @@ static func build(s: BossSim, boss_data: EnemyData, sd: int, boss_at: Vector2) -
 	s._t = 0.0
 	s._spawned = 0
 	EnemyAttack.clock = func() -> float: return s._t
+	RunRecords.recording = false  # 시뮬·봇 판은 깬 시간 기록을 남기지 않는다 (12-08)
 	GameTime.clock = func() -> int: return int(s._t * 1000.0)  # 멈춤도 판 시각으로 (실제 시각이면 같은 씨앗이 다른 판)
 	DashStyleRunner.clock = func() -> float: return s._t
 	s._proj_hits.clear()

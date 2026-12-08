@@ -1220,3 +1220,40 @@ msgstr "Next pick: %s branch form"
 
 msgid "%s %d/%d · %d장이면 갈래 변형"
 msgstr "%s %d/%d · branch form at %d"
+
+#: scripts/ui/stage_card_record.gd
+msgid "가장 빨리 %s"
+msgstr "Best %s"
+
+msgid "무패"
+msgstr "Unfallen"
+
+msgid "무상"
+msgstr "Unhit"
+
+#: scripts/ui/record_scroll.gd
+msgid "으뜸 다섯"
+msgstr "Top Five"
+
+msgid "아직 기록이 없다"
+msgstr "No records yet"
+
+#: scripts/ui/result_record.gd
+msgid "깬 시간 %s   ·   쓰러짐 %d   ·   맞음 %d"
+msgstr "Time %s   ·   Falls %d   ·   Hits %d"
+
+msgid "새 기록"
+msgstr "New record"
+
+#: scripts/ui/initials_carve.gd
+msgid "으뜸 다섯 %d위 · 이름 새기기"
+msgstr "Top Five #%d · Carve your initials"
+
+msgid "새겼다"
+msgstr "Carved"
+
+msgid "글자를 위아래로 밀어 바꾼다"
+msgstr "Swipe a letter up or down"
+
+msgid "새기기"
+msgstr "Carve"

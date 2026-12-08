@@ -12,7 +12,7 @@ const INK_RED := Color(0.66, 0.12, 0.1)
 
 static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: CampaignProgress, i: int,
 		s: CampaignProgress.State, pressed: bool, glow: float = -1.0, start: bool = true,
-		seal: DifficultyData = null, seal_pressed: bool = false, stamp: Color = INK_RED) -> void:
+		seal: DifficultyData = null, seal_pressed: bool = false, stamp: Color = INK_RED, level: int = 0) -> void:
 	var slot: CampaignSlot = owner.campaign.slots[i]
 	var st := p.stage_of(slot.id)
 	var lit := s == CampaignProgress.State.OPEN or s == CampaignProgress.State.CLEARED
@@ -46,10 +46,7 @@ static func draw(c: CanvasItem, r: Rect2, owner: HeroData, player: HeroData, p: 
 		var line := st.entry_line(player.display_name if player else owner.display_name).split("\n")[0]
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 148), line, UiStyle.fit_px(UiStyle.BODY_FONT, line, 19, room),
 			Color(UiStyle.PAPER, 0.75 if lit else 0.35), -1, Color(0, 0, 0, 0.6), 3)
-	var rec := record_line(player, slot.id)
-	if rec != "":
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, r.position.y + 182), rec, 19, Color(UiStyle.GOLD, 0.8), -1,
-			Color(0, 0, 0, 0.6), 3)
+	StageCardRecord.draw(c, r, player, slot.id, level)  # 고른 난이도의 가장 빠른 시간·인장·두루마리 (12-08)
 	if seal:
 		StageCardSeal.draw(c, r, seal, seal_pressed, LookTier.of(player.id) if player else 0, stamp)
 	else:

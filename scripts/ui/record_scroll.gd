@@ -1,0 +1,92 @@
+class_name RecordScroll
+extends Control
+## 으뜸 다섯 두루마리 (전장 고르기, 사용자 12-08): 패의 기록 줄을 누르면 그 전장·난이도의 으뜸 다섯이 위아래로 펼쳐진다.
+## 줄마다 자리 · 이니셜 · 깬 시간 · 영웅 · 인장(무상). 아무 데나 누르면 말린다. 보기만 (판 밖 성장 없음).
+## 붓 그림만: 종이는 붓 획 판(InkPaint.brush_fill), 막대는 붓 획(Ink.stroke).
+
+const W := 560.0
+const ROW_H := 62.0
+const OPEN_TIME := 0.28
+const PAPER := Color(0.9, 0.84, 0.7, 0.97)
+const INK := Color(0.16, 0.11, 0.08)
+
+var stage_id: StringName = &""
+var level: int = 0
+var title: String = ""
+var rows: Array = []
+var _t := 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hide()
+
+
+func open(id: StringName, p_level: int, p_title: String = "") -> void:
+	stage_id = id
+	level = p_level
+	title = p_title
+	rows = RunRecords.board(id, p_level)
+	_t = 0.0
+	show()
+	queue_redraw()
+
+
+## 누르면 말린다 (뗄 때). 늘 true (밑의 패가 눌리지 않게).
+func handle_touch(pressed: bool) -> bool:
+	if not pressed:
+		hide()
+	return true
+
+
+func _process(delta: float) -> void:
+	if visible and _t < OPEN_TIME:
+		_t = minf(_t + delta, OPEN_TIME)
+		queue_redraw()
+
+
+## 다 펼친 종이 칸 (화면 가운데).
+func paper_rect() -> Rect2:
+	var h := 150.0 + ROW_H * maxi(rows.size(), 1)
+	return Rect2(size.x * 0.5 - W * 0.5, size.y * 0.42 - h * 0.5, W, h)
+
+
+func _draw() -> void:
+	var full := paper_rect()
+	var k := 1.0 - pow(1.0 - _t / OPEN_TIME, 3.0)
+	var r := Rect2(full.position.x, full.get_center().y - full.size.y * 0.5 * k, W, maxf(full.size.y * k, 1.0))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.6 * k))
+	InkPaint.brush_fill(self, r, PAPER, 0.7, maxi(int(r.size.y / 60.0), 1))
+	for y in [r.position.y, r.end.y]:  # 위아래 막대
+		Ink.stroke(self, Vector2(r.position.x - 24, y), Vector2(r.end.x + 24, y), 16.0, Color(0.24, 0.15, 0.08))
+		for x in [r.position.x - 26.0, r.end.x + 26.0]:
+			InkPaint.wash(self, Vector2(x, y), 11.0, Color(UiStyle.GOLD, 0.95))
+	if k < 0.95:
+		return
+	var lv := DifficultyLook.of_level(level)
+	var head := "%s · %s" % [Loc.t(title), Loc.t(lv.title)] if title != "" and lv else Loc.t(title)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 56), "으뜸 다섯", 38, INK, W, Color(0, 0, 0, 0), 0)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 90), head, 20, Color(INK, 0.75), W, Color(0, 0, 0, 0), 0)
+	if rows.is_empty():
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 140), "아직 기록이 없다", 24, INK, W, Color(0, 0, 0, 0), 0)
+	for i in rows.size():
+		_row(i, rows[i], Vector2(r.position.x + 40.0, r.position.y + 140.0 + ROW_H * i))
+
+
+func _row(i: int, e: Dictionary, at: Vector2) -> void:
+	var no := Color(0, 0, 0, 0)
+	UiStyle.text(self, UiStyle.TITLE_FONT, at, "%d" % (i + 1), 34, Color(INK, 0.6), -1, no, 0)
+	UiStyle.text(self, UiStyle.TITLE_FONT, at + Vector2(52, 0), String(e.get("i", "")), 36, INK, -1, no, 0)
+	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(170, 0), RunRecords.clock(float(e.get("t", 0.0))), 28, INK, -1, no, 0)
+	UiStyle.text(self, UiStyle.BODY_FONT, at + Vector2(270, 0), _hero_name(String(e.get("h", ""))), 22, Color(INK, 0.75), -1, no, 0)
+	if int(e.get("x", 1)) <= 0:
+		StageCardRecord.seal(self, at + Vector2(452, -9), "무상")
+
+
+static func _hero_name(id: String) -> String:
+	var path := "res://data/heroes/%s.tres" % id
+	if id == "" or not ResourceLoader.exists(path):
+		return ""
+	return (load(path) as HeroData).display_name

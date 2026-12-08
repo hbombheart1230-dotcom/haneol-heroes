@@ -117,6 +117,8 @@ static var want_stage_list: bool = false
 static var replay_start: bool = false
 ## 전장 기록 ("hero_id/stage_id" → {"level": 가장 높이 오른 경지, "time": 가장 빨리 이긴 초 (0 = 아직 못 이김)}).
 static var stage_records: Dictionary = {}
+## 깬 시간 기록 (오락실 으뜸 다섯·개인 기록·마지막 이니셜, RunRecords가 꼴을 안다).
+static var run_records: Dictionary = {}
 ## 영웅마다 이긴 무대 (hero_id → PackedStringArray). 전장 목록의 이김·열림 (CampaignProgress).
 ## 옛 저장에 없으면 cleared_stages에서 옮긴다 (CampaignProgress.migrate, Main이 영웅 목록을 알 때).
 static var hero_cleared: Dictionary = {}
@@ -218,6 +220,7 @@ static func load_settings(path: String = "") -> void:
 	level_cleared = cfg.get_value("game", "level_cleared", level_cleared)
 	DifficultyUnlock.mark_legacy(level_cleared, hero_cleared)  # 연 기록 전의 옛 저장: 1장만 만들어졌을 때 연 난이도를 그대로 (다시 잠그지 않음)
 	stage_records = cfg.get_value("game", "stage_records", stage_records)
+	run_records = cfg.get_value("records", "run_records", run_records)
 	heroes_all_open = bool(cfg.get_value("game", "heroes_all_open", String(cfg.get_value("game", "hero_id", "")) != ""))
 	hero_unlock_seen = PackedStringArray(cfg.get_value("game", "hero_unlock_seen", hero_unlock_seen))
 	hero_unlock_pending = String(cfg.get_value("game", "hero_unlock_pending", ""))
@@ -289,6 +292,7 @@ static func save_settings(path: String = "") -> Error:
 	DifficultyUnlock.ensure_opened(level_cleared)
 	cfg.set_value("game", "level_cleared", level_cleared)
 	cfg.set_value("game", "stage_records", stage_records)
+	cfg.set_value("records", "run_records", run_records)
 	cfg.set_value("game", "heroes_all_open", heroes_all_open)
 	cfg.set_value("game", "hero_unlock_seen", hero_unlock_seen)
 	cfg.set_value("game", "hero_unlock_pending", hero_unlock_pending)
