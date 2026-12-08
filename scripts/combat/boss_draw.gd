@@ -28,6 +28,12 @@ static func draws_for(pool: BossDrawPool, level: int) -> int:
 	return maxi(pool.draws_by_level[clampi(level, 0, pool.draws_by_level.size() - 1)], 0)
 
 
+## 고른 난이도까지 보는 뽑기 수: 보통(mode 0)은 장이 깊어도 0 — 고정 (사용자: 보통 고정, 어려움부터 무작위 뽑기, 메인 12-08).
+## mode < 0 (난이도를 모름, 옛 부름)은 똑똑함 단계 표 그대로.
+static func draws_on(pool: BossDrawPool, level: int, mode: int) -> int:
+	return 0 if mode == 0 else draws_for(pool, level)
+
+
 ## 판의 난이도 단계: 판 설정(RunConfig)에 difficulty_level이 있으면 그것 (B1이 넣는다), 없으면 0 (보통).
 static func level_of(m: Object) -> int:
 	var rc: Object = m.get("run_config") if m else null
@@ -109,7 +115,7 @@ static func apply(boss: EnemyData, seed: int, n: int = -1, level: int = 0, mode:
 	var feel := boss.boss_feel
 	var picks: Array[EnemyAttackData] = []
 	if feel.draw_pool:
-		picks = pick(feel.draw_pool, n if n >= 0 else draws_for(feel.draw_pool, level), seed, base_attacks(boss))
+		picks = pick(feel.draw_pool, n if n >= 0 else draws_on(feel.draw_pool, level, mode), seed, base_attacks(boss))
 	var extra := feel.extra_phase if feel.extra_phase and (mode if mode >= 0 else level) >= feel.extra_phase_from else null
 	var follow := feel.smarts_follow if feel.smarts_follow and level >= feel.smarts_follow_from else null
 	# 둘째 고리는 지옥만 (난이도를 알면): 똑똑함 칸은 보통에서도 3까지 올라 읽는 수가 새던 것 (boss_difficulty_tools_12-04)

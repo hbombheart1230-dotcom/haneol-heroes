@@ -54,7 +54,7 @@ static func stage(m, st: StageTheme) -> void:
 	difficulty(m, st)
 	EnemySprite3D.warm(_live_candidates(st))  # 3D 적 모델은 판 시작에 뒤에서 읽어 둔다 (우두머리 등장 멈칫 없게)
 	if m.spawner:
-		m.spawner.mid_traits = MidBossTraits.for_level(SmartsLadder.level_of(m))  # 중간 우두머리 성질: 똑똑함 단계 (난이도 + 지도 덤). 판마다 새로 뽑음 (stage는 판 시작 때, 적이 나오기 전)
+		m.spawner.mid_traits = MidBossTraits.for_level(MidBossTraits.level_on(SmartsLadder.level_of(m), BossDraw.level_of(m)))  # 중간 우두머리 성질: 똑똑함 단계 (난이도 + 지도 덤). 판마다 새로 뽑음 (stage는 판 시작 때, 적이 나오기 전)
 	if m.hud:
 		m.hud.stage = st
 
