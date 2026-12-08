@@ -4,3 +4,11 @@
 
 [resource]
 script = ExtResource("1_bb")
+heavy_mult = 1.2
+regen_per_sec = 0.08
+break_damage_mult = 1.1
+lock_after = 8.0
+damage_k = 0.1
+stun_per_sec = 0.06
+slow_per_sec = 0.0343
+shake_chip = 0.02
