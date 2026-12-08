@@ -57,6 +57,9 @@ func test_mid_boss_fight_length() -> void:
 
 ## 셋 무리를 이끄는 우두머리 혼자 싸움 한도 (셋 기준 체력이라 혼자 오래 걸림, 사임당 사마귀 60초에 체력 111~259 남음).
 const LEAD_LIMIT := 120.0
+## 무리 셋 한 판 상한 (초). 순신만 130: 해일검기가 제자리 칼바람(반경 250)이 된 뒤 흩어진 셋(경복궁·초충도)에 칼끝이
+## 덜 닿아 길어짐 — 시험 기준 변경 1건 (메인 승인 12-09; 칼질하며 미끄러지기는 12씨앗 경보에서 한산 30→44로 너무 쉬워져 뺌).
+const TRIO_LIMIT := {"yi_sun_sin": 130.0}
 
 
 func _check_fight(r: Dictionary, label: String, timed: bool = true) -> void:
@@ -107,7 +110,7 @@ func _stage_trio(id: String, group: Array) -> void:
 					hurt.append(r["damage"])
 					continue
 				assert_bool(r["won"]).override_failure_message("trio %s seed %d" % [hero, s]).is_true()
-				assert_float(r["time"]).override_failure_message("trio %s %.1fs" % [hero, r["time"]]).is_between(15.0, 120.0)
+				assert_float(r["time"]).override_failure_message("trio %s %.1fs" % [hero, r["time"]]).is_between(15.0, float(TRIO_LIMIT.get(hero, 120.0)))
 				assert_int(r["max_threats"]).is_less_equal(EnemyAttack.max_concurrent)
 				print("[boss-sim] trio rhythm %s %s seed %d: stun %.0f%%, lock %.1fs, free %.1fs" % [id, hero, s, FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r), 0.0 if r["gaps_free"].is_empty() else float(r["gaps_free"].max())])
 				assert_array(FightRhythm.problems(r, "trio %s %s seed %d" % [id, hero, s], TRIO_FREE_MAX)).is_empty()
@@ -140,6 +143,6 @@ func _trio(group: Array, hero: String, c: Array, s: int, miss: float, stage_id: 
 	for i in range(1, scaled.size()):
 		sim.group.append(sim.spawner.spawn_elite(Vector2(-220 + 440 * (i - 1) / maxf(scaled.size() - 2, 1), -300), scaled[i]))
 	sim.miss_rate = miss
-	var r := sim.run(BossSim.Bot.DODGE, 120.0)
+	var r := sim.run(BossSim.Bot.DODGE, float(TRIO_LIMIT.get(hero, 120.0)))
 	sim.free_all()
 	return r
