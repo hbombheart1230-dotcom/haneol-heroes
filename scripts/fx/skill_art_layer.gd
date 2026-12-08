@@ -41,6 +41,10 @@ static func place(n: Node2D, fx: Node) -> void:
 	if parent == null or fx.get_parent() != parent:
 		return
 	var below := n is Projectile and (n as Projectile).art_below_strips  # 칼선(그림 띠)이 물결 위에 (해일검기 HaeilCut)
-	parent.move_child(n, fx.get_index() if below and n.get_index() > fx.get_index() else fx.get_index() + 1)
+	if below:
+		if n.get_index() > fx.get_index():
+			parent.move_child(n, fx.get_index())
+	else:
+		parent.move_child(n, fx.get_index() + 1)
 	n.z_as_relative = false
 	n.z_index = Feedback.instance.feel.skill_art_z

@@ -25,6 +25,9 @@ static func _spawn(s: HaeilSkill, ctx: SkillContext, dir: Vector2, c: float, at:
 	if p == null:
 		return
 	p.global_position = at
+	if s.full_back != Mode.BOTH:  # 되밀림은 앞에서 되돌아오는 물이라 칼선이 없다: 칼선에서 솟기 끔 (검토 12-08, 나온 자리도 옮겨져 줄이 어긋남)
+		p.emerge_px = 0.0
+		p.emerge_delay = 0.0
 	if not is_equal_approx(s.back_hit_ratio, 1.0):
 		p.damage = maxi(roundi(p.damage * s.back_hit_ratio), 1)
 	s.rake_for(ctx, p, c)

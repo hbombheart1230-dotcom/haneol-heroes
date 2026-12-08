@@ -79,6 +79,8 @@ func test_art_below_strips_goes_before_fx_layer() -> void:
 	assert_int(art.get_index()).is_equal(f.fx.get_index() - 1)
 	assert_bool(art.z_as_relative).is_false()
 	assert_int(art.z_index).is_equal(f.decals.z_index)
+	SkillArtLayer.place(art, f.fx)  # 이미 앞이면 그대로 (검토 12-08: FxLayer 뒤로 넘어가지 않게)
+	assert_int(art.get_index()).is_less(f.fx.get_index())
 
 func test_damage_zone_moves_under() -> void:
 	var w := _world(true)
