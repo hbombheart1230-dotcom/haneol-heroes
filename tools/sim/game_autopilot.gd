@@ -100,6 +100,8 @@ func _on_node_added(n: Node) -> void:
 		(n as Enemy).ai_seed = _spawned
 	elif n is EnemySpawner:
 		(n as EnemySpawner).rng.seed = _game_seed
+	elif n is Feedback:  # 화면 흔들림 난수: 흔들린 화면 중심을 적 등장 자리(SpawnEntry)·주머니(PocketGuard)가 써서 판이 갈렸다
+		(n as Feedback)._rng.seed = _game_seed + 31
 
 
 ## 물리 틱 n개 (그리기 프레임은 기계마다 틱 수가 달라 판 시작이 흔들린다).
@@ -115,8 +117,13 @@ func _wait(n: int) -> void:
 
 ## 게임 시계 = 물리 틱 수 (틱 하나 = 게임 1/60초 = 실제 1/(60K)초). 예전엔 '실제 시각 × K'라 클라우드 기계가 바쁘면
 ## 히트스톱·적 공격 시각·기술 제스처가 판마다 달라졌다 (같은 씨앗 12판 중 3판이 갈림, 끊김 세션 12-04). 기계가 따라오면 둘은 같다.
+## 판 시계 (ms): 판 첫 틱(_g0)부터 센 물리 틱 + 10초 — 판마다·프로세스마다 같은 시각에서 시작 (예전엔 프로세스 안 누적 틱이라
+## 판마다 시작 시각이 달라 시각을 섞는 곳(BossHush 등)이 갈렸다, 난이도 세션 12-08 비결정 찾기).
+var _g0 := 0
+
+
 func _wall_ms() -> int:
-	return int(Engine.get_physics_frames() * 1000 / 60)
+	return int((Engine.get_physics_frames() - _g0) * 1000 / 60) + 10000
 
 
 func _run() -> void:
@@ -184,6 +191,17 @@ func _settings(hero_path: String) -> void:
 
 func _clocks() -> void:
 	BossSim.reset_globals()
+	_g0 = Engine.get_physics_frames()
+	# 판 사이에 남던 정적 상태·씨앗 없는 난수 (비결정 찾기 12-08): 앞 판이 넘어오지 않게, 그림 난수도 판 씨앗으로.
+	EnemyFling.reset()
+	BladeBite.reset()
+	FinisherBite.reset()
+	SkillMultiHit.reset()
+	SkillCutin.reset()
+	LookTier.reset()
+	VfxRng.seed_for_test(_game_seed)
+	if is_instance_valid(Feedback.instance):  # 판 밖에 남아 있는 흔들림 (판 안에 새로 생기면 _on_node_added)
+		Feedback.instance._rng.seed = _game_seed + 31
 	GameTime.clock = func() -> int: return _wall_ms()
 	EnemyAttack.clock = func() -> float: return _wall_ms() / 1000.0
 	DashStyleRunner.clock = func() -> float: return _wall_ms() / 1000.0
@@ -192,14 +210,16 @@ func _clocks() -> void:
 ## 한 판. 반환: VsTally.line이 읽는 사전.
 func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	_settings(hero_path)
+	_game_seed = s
 	_clocks()
 	seed(s)
 	_spawned = 0
-	_game_seed = s
 	BossDraw._rng = RandomNumberGenerator.new()  # 우두머리 기술 뽑기 (어려움+): 프로세스마다 섞던 것을 판 씨앗으로
 	BossDraw._rng.seed = s
 	# main.tscn의 stages에 없는 전장(2·3장)은 RunPick이 영웅의 1장으로 되돌린다 — 고른 전장을 목록에 넣고 띄운다 (시험 판만)
 	var node := (load(MAIN) as PackedScene).instantiate()
+	if "rng" in node:
+		(node.rng as RandomNumberGenerator).seed = s + 17  # 패 고르기 난수 (RunOffers가 m.rng로 굴림, 씨앗 없던 것)
 	if "stages" in node and not node.stages.has(st):
 		node.stages.append(st)
 	change_scene_to_node(node)
