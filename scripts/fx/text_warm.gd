@@ -18,6 +18,7 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 	if rout.label != "":
 		out.append([UiStyle.TITLE_FONT, rout.label, rout.label_size, im.number_outline])
 	out += RewardFx.warm_texts(hero)
+	out += UpgradeCardWarm.texts(hero, view_w)  # 패 고르기 화면 (패 창이 열리는 틀에 처음 글자를 그리던 멈칫, 끊김 12-08)
 	out += skill_texts(hero, im)  # 기술이 띄우는 글자 (해시계 십이지 등)
 	out += DeathFx.warm_texts(hero)  # 세종 글자 조각
 	if stage:

@@ -38,9 +38,17 @@ static func draw_name_band(c: CanvasItem, r: Rect2, t: Tier, level: String, bott
 	var h := d.name_band_px
 	var band := Rect2(r.position.x + 14.0, r.end.y - bottom_pad - h + 6.0, r.size.x - 28.0, h)
 	c.draw_rect(band, Color(d.color_of(t), 0.92 * k))
+	var tp := name_band_text(r.size.x, t, level)
+	var px: int = tp[1]
+	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(band.position.x, band.position.y + h * 0.5 + px * 0.36), tp[0], px,
+		Color(UiStyle.INK, k), band.size.x, Color(0, 0, 0, 0.0), 0)
+
+
+## 이름 띠 글과 크기 [글, px] (띠 폭에 맞게 줄임): draw_name_band와 패 글자 예열(UpgradeCardWarm)이 같이 쓴다.
+static func name_band_text(card_w: float, t: Tier, level: String) -> Array:
+	var d := CardTierData.get_default()
 	var text := Loc.t(d.name_of(t)) + ("  ·  " + Loc.t(level) if level != "" else "")
 	var px := d.name_px
-	while px > 14 and UiStyle.BODY_FONT.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > band.size.x - 10.0:
+	while px > 14 and UiStyle.BODY_FONT.get_string_size(Loc.t(text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > card_w - 38.0:
 		px -= 1
-	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(band.position.x, band.position.y + h * 0.5 + px * 0.36), text, px,
-		Color(UiStyle.INK, k), band.size.x, Color(0, 0, 0, 0.0), 0)
+	return [text, px]

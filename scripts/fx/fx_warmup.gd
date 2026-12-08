@@ -8,6 +8,7 @@ extends RefCounted
 ##   3. 잡음 텍스처를 만드는 재질 (Projectile.flow_material)
 ##   4. 늦게 불러오는 효과 설정 — 코드가 const PATH(…tres)로 처음 쓸 때 load()하는 설정 자원을 전부 자동으로 (lazy_paths)
 ##   5. 그리기 한 번 (FxWarmupLayer): 모은 그림을 효과 재질(셰이더·더하기 섞기)로 거의 투명하게 — 셰이더·텍스처 첫 사용, 글꼴 크기
+##      (글은 프레임마다 글자 수 상한으로 나눠 그린다: FxWarmupLayer.TEXT_CHARS_PER_FRAME)
 
 ## 측정 도구가 끌 수 있다 (전/후 비교).
 static var enabled: bool = true

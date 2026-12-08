@@ -123,3 +123,30 @@ func test_lazy_paths_collected_and_kept() -> void:
 	FxWarmup.roots(_hero("yi_sun_sin"), null)
 	for p in paths:
 		assert_bool(ResourceLoader.has_cached(p)).is_true()
+
+
+## 글은 프레임마다 글자 수 상한으로 나눠 그린다 (판 시작 한 틀에 글자판 그리기가 몰리지 않게, 끊김 12-08): 조각을 이으면 원래 글,
+## 묶음마다 상한 이하, 층은 묶음을 다 그릴 때까지 산다.
+func test_layer_spreads_text_over_frames() -> void:
+	var font := UiStyle.BODY_FONT
+	var list: Array = [[font, "가나다라마바사아자차카타파하", 24, 5], [font, "0123456789", 32, 6], [font, "짧", 22, 0]]
+	var per := 5
+	var out := FxWarmupLayer.chunks(list, per)
+	var joined := {}
+	for ch: Array in out:
+		var n := 0
+		for t: Array in ch:
+			n += String(t[1]).length()
+			var key := "%d/%d" % [t[2], t[3]]
+			joined[key] = String(joined.get(key, "")) + String(t[1])
+		assert_int(n).is_less_equal(per)
+	assert_str(joined["24/5"]).is_equal("가나다라마바사아자차카타파하")
+	assert_str(joined["32/6"]).is_equal("0123456789")
+	assert_str(joined["22/0"]).is_equal("짧")
+	assert_int(out.size()).is_equal(5)  # 14 + 10 + 1 = 25글자 / 5
+	var holder: Node2D = auto_free(Node2D.new())
+	add_child(holder)
+	var layer := FxWarmupLayer.new()
+	layer.texts = list
+	holder.add_child(layer)
+	assert_int(layer.frames).is_greater_equal(FxWarmupLayer.chunks(list, FxWarmupLayer.TEXT_CHARS_PER_FRAME).size() + 1)

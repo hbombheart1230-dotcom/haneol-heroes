@@ -16,9 +16,14 @@ var textures: Array = []
 var words: PackedStringArray = PackedStringArray()
 ## 미리 그릴 글자 [글꼴, 글, px, 테두리 px] (글꼴은 크기·테두리마다 글자판을 따로 만든다: 싸우는 중 처음 그리면 폰이 멈칫).
 var texts: Array = []
-## 몇 프레임 그리고 사라질지.
+## 몇 프레임 그리고 사라질지 (글이 많으면 글을 다 그릴 때까지 늘어난다).
 var frames: int = 2
+## 한 프레임에 처음 그리는 글자 수 상한: 글자판에 새로 그려 넣는 일이 판 시작 한 틀에 몰리지 않게
+## (패 고르기 글자를 넣자 PC debug에서 한 틀 22~62ms, 끊김 12-08). 글자는 한 번 그리면 글꼴이 쥐고 있다.
+const TEXT_CHARS_PER_FRAME := 32
 var _left: int = 0
+var _chunks: Array = []  # 프레임마다 그릴 글 [[글꼴, 글 조각, px, 테두리], ...]
+var _chunk_i: int = 0
 var _uv := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
 var _cols := PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1)])
 
@@ -26,6 +31,8 @@ var _cols := PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1,
 func _ready() -> void:
 	z_index = 100
 	modulate = Color(1, 1, 1, ALPHA)
+	_chunks = chunks(texts, TEXT_CHARS_PER_FRAME)
+	frames = maxi(frames, _chunks.size() + 1)
 	_left = frames
 	for mat in materials():
 		var n := Node2D.new()
@@ -73,6 +80,28 @@ func _draw_set(n: Node2D) -> void:
 	if n.material == null and not words.is_empty():  # 기술 이름: 컷인과 같은 크기·테두리로 (글꼴 크기마다 글자 그림을 만든다)
 		var st := SkillStageFeel.get_default()
 		SkillCutin.draw_name(n, Vector2(-40, 0), " ".join(words), st.cutin_font_px if st else 84, 0.05, Color.WHITE)
-	if n.material == null:
-		for t: Array in texts:
+	if n.material == null and _chunk_i < _chunks.size():  # 글은 프레임마다 한 묶음씩 (앞 묶음은 이미 글자판에)
+		for t: Array in _chunks[_chunk_i]:
 			UiStyle.text(n, t[0], Vector2(-40, 0), t[1], t[2], Color.WHITE, -1.0, Color.BLACK, t[3])
+		_chunk_i += 1
+
+
+## 글 목록을 프레임마다 글자 수 per 이하 묶음으로 나눈다 (긴 글은 조각내도 된다: 글자판은 글자마다).
+static func chunks(list: Array, per: int) -> Array:
+	var out: Array = []
+	var cur: Array = []
+	var room := per
+	for t: Array in list:
+		var s := String(t[1])
+		while s != "":
+			if room <= 0:
+				out.append(cur)
+				cur = []
+				room = per
+			var piece := s.left(room)
+			s = s.substr(piece.length())
+			cur.append([t[0], piece, t[2], t[3]])
+			room -= piece.length()
+	if not cur.is_empty():
+		out.append(cur)
+	return out
