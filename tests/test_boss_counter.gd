@@ -82,9 +82,25 @@ func test_plain_attack_opens_nothing_and_non_counter_hit_does_nothing() -> void:
 	b.attack.begin_windup(b.global_position, player)
 	BossCounter.tick(b, sp)
 	assert_bool(BossCounter.open_now(b)).is_false()
-	b.set_meta(BossCounter.UNTIL, EnemyAttack.now_sec() + 1.0)
-	BossCounter.on_skill_hit(b, SkillDef.new(), player)  # 영웅에 반격 기술이 없음 → 아무 일 없음
+	BossCounter.on_skill_hit(b, SkillDef.new(), player)  # 반격을 안 냈으면 아무 일 없음
 	assert_int(int(b.get_meta(BossCounter.HITS, 0))).is_equal(0)
+
+
+## 창 안에 반격을 내면 1초 안에 닿은 기술이 받아침 — 게이지가 크게 깎이고 한 번만.
+func test_counter_cast_in_window_then_hit_breaks_gauge() -> void:
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	b.phase_invuln = 0.0
+	BossCounter.on_counter_cast([b])  # 창이 닫혀 있으면 안 걸림
+	BossCounter.on_skill_hit(b, null, player)
+	assert_int(int(b.get_meta(BossCounter.HITS, 0))).is_equal(0)
+	b.set_meta(BossCounter.UNTIL, EnemyAttack.now_sec() + 0.5)
+	BossCounter.on_counter_cast([b])
+	BossCounter.on_skill_hit(b, null, player)
+	assert_int(int(b.get_meta(BossCounter.HITS, 0))).is_equal(1)
+	assert_float(BossBreak.ratio(b)).is_less_equal(1.0 - BossCounter.DATA.chip_frac + 0.01)
+	BossCounter.on_skill_hit(b, null, player)  # 한 번만
+	assert_int(int(b.get_meta(BossCounter.HITS, 0))).is_equal(1)
 
 
 func test_caster_opens_counter_without_evade() -> void:

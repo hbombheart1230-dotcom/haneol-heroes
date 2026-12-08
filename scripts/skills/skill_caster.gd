@@ -241,6 +241,8 @@ func auto_attack() -> AutoAttack:
 ## 쿨타임을 걸고 기술을 발동한다 (SkillFlow.cast). 반환: 진행 상태.
 ## damage_scale: 피해 배율 (탭 연타 마무리), cd: 0 이상이면 이 쿨타임.
 func cast(slot: Slot, charge: float = 0.0, damage_scale: float = 1.0, cd: float = -1.0) -> SkillRun:
+	if slot == Slot.COUNTER:
+		BossCounter.on_counter_cast(enemy_source.call() if enemy_source.is_valid() else [])  # 금빛 창 안의 반격 (우두머리 카운터 신호)
 	return SkillFlow.cast(self, slot, charge, damage_scale, cd)
 
 
