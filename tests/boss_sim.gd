@@ -116,6 +116,7 @@ static func reset_globals() -> void:
 	GrowthApply.reset()  # 판 밖 성장 0 기준
 	SimHuman.reset()  # 사람 닮은 봇이 알아챈 때 (예고별)
 	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
+	EnemyLeap.reset()  # 뛰기·땅굴 예고 동시 상한 셈
 	EnemyFling.reset()  # 졸병 날리기 주사위·간격 (앞 판의 난수 흐름·시각이 넘어오지 않게, 통합 18.7)
 	BossShake.reset()
 	SynergyState.level = 0  # 짝패 난이도 (setup이 level로 다시 넣는다)

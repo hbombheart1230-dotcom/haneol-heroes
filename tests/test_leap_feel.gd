@@ -132,3 +132,10 @@ func test_trail_marks_and_fades() -> void:
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyLeap.live = 0
+
+
+func test_reset_clears_live_count() -> void:  # 통합 18.8 Codex: 판 시작·BossSim이 남은 셈을 비운다
+	EnemyLeap.live = 3
+	BossSim.reset_globals()
+	assert_int(EnemyLeap.live).is_equal(0)
+	assert_str(FileAccess.get_file_as_string("res://scripts/game/main.gd")).contains("EnemyLeap.reset()")
