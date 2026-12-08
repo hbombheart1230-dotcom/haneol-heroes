@@ -200,7 +200,12 @@ func test_warm_rig_keeps_model_in_tree_while_building() -> void:
 	while warm._model == null and Time.get_ticks_msec() - t0 < 8000:
 		await get_tree().process_frame
 	var model: Node3D = warm._model
-	assert_object(model).is_not_null()
+	if model == null:  # 모델을 못 읽음: 노드·설정을 되돌리고 실패 (뒤 시험에 남기지 않게, 독립 검토)
+		holder.free()
+		ProjectSettings.set_setting(Switch.SETTING, was)
+		EnemySprite3D.warm([])
+		fail("8초 안에 모델을 읽지 못함")
+		return
 	assert_bool(model.is_inside_tree()).is_true()
 	assert_bool(model.is_visible_in_tree()).is_false()  # 부모 화면 세계에 그려지지 않는다
 	assert_bool(model.can_process()).is_false()
