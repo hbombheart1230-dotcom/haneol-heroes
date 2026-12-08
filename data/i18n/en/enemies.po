@@ -1136,6 +1136,10 @@ msgstr "Ink Field Mouse"
 msgid "왜 망령 졸병"
 msgstr "Wa Ghost Soldier"
 
+#: data/enemies/silla_wae_veteran.tres:display_name
+msgid "왜병 고참 망령"
+msgstr "Wa Ghost Veteran"
+
 #: data/enemies/silla_wae_heavy.tres:display_name
 msgid "왜 망령 중장"
 msgstr "Wa Ghost Heavy"

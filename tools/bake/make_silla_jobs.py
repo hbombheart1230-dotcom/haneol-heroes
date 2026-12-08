@@ -22,6 +22,8 @@ def jobs():
     own = C.own
     return {
         "silla_wae_chief": ("waegun_commander", C._boss(bo, "silla_wae_chief")),
+        # 새 우두머리 (12-08 사용자 '응 승인', 옛 장수 그림은 졸병 silla_wae_veteran으로): 금동관·남빛 망토 대수장, 칸은 옛 장수와 같게
+        "silla_great_chief": ("waegun_commander", C._boss(bo, "silla_great_chief")),
         "silla_wae_soldier": ("waegun_soldier", C._trash("silla_wae_soldier")),
         "silla_wae_archer": ("waegun_gunner", [idle(), run(), C.shot(), hit()] + own("silla_wae_archer")[:1]
                              + [C.fly("silla_wae_archer")] + own("silla_wae_archer")[1:]),
@@ -42,6 +44,8 @@ def jobs():
 RIGID = {
     "silla_wae_soldier": {"bone": "RightHand", "boxes": [[-0.39, 0.86, -0.07, -0.38, 0.1, 0.22, 0.045]]},
     "silla_wae_chief": {"bone": "RightHand", "boxes": [[-0.11, 0.0, 0.278, -0.11, 1.2, 0.278, 0.04]]},
+    # 칼끝 (-0.88, 0.02, 0.45) → 손 (점 줄 맞추기, 12-08)
+    "silla_great_chief": {"bone": "RightHand", "boxes": [[-0.88, 0.02, 0.452, -0.49, 0.85, 0.06, 0.045]]},
     "silla_wae_archer": {"bone": "LeftHand", "boxes": [[0.25, -0.01, -0.01, 0.39, 1.75, 0.11]]},
     "silla_wae_heavy": {"bone": "RightHand", "boxes": [[-0.212, 0.0, 0.159, -0.216, 1.76, 0.158, 0.04]]},
     "silla_wae_shield": [
@@ -57,4 +61,5 @@ RIGID = {
 
 if __name__ == "__main__":
     table = {n: (like, anims) for n, (like, anims) in jobs().items()}
-    MJ.main(table=table, rigid=RIGID, tighten=(), extra={})
+    # 새 우두머리: 금동관(1.95m)·펼친 망토가 옛 장수 칸(2.6)을 넘어 넓힘
+    MJ.main(table=table, rigid=RIGID, tighten=(), extra={"silla_great_chief": {"ortho_size": 2.9}})
