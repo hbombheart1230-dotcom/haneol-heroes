@@ -31,6 +31,8 @@ extends SkillDef
 ## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
 @export var counter_follow_ratio: float = 0.0
 @export var counter_follow_delay: float = 0.2
+## 이어 베기 사이 최소 간격 (물리 틱): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
+const FOLLOW_GAP_FRAMES := 45
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
@@ -67,10 +69,25 @@ func counter_follow(ctx: SkillContext) -> bool:
 	var c := caster.def_of(SkillCaster.Slot.COUNTER) as CounterSlashSkill if caster else null
 	if c == null or c.cone_deg <= 0.0:
 		return false
+	var now := Engine.get_physics_frames()  # 한 번의 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 이어 베기는 두 번 안 나감, 검토 12-08)
+	if ctx.player.has_meta(&"yi_follow_frame") and now - int(ctx.player.get_meta(&"yi_follow_frame")) < FOLLOW_GAP_FRAMES:
+		return false
+	ctx.player.set_meta(&"yi_follow_frame", now)
 	var ratio := counter_follow_ratio
 	TickDelay.after(ctx.player, counter_follow_delay, func() -> void:
-		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
-			c.follow_cuts(ctx, ratio))
+		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead()):
+			return
+		# 진짜 반격처럼: 성장 단계 사본(반경·벰 수)과 반격 자신의 판 (마무리 칼 박힘·해룡참 그림을 나누지 않음, 검토 12-08)
+		var d := SkillGrowthData.get_default().scaled_def(c) as CounterSlashSkill
+		var fc := SkillContext.new()
+		fc.player = ctx.player
+		fc.world = ctx.world
+		fc.fx = ctx.fx
+		fc.projectile_scene = ctx.projectile_scene
+		fc.enemy_source = ctx.enemy_source
+		fc.hit_stop_enabled = ctx.hit_stop_enabled
+		fc.skill = d
+		d.follow_cuts(fc, ratio))
 	return true
 
 

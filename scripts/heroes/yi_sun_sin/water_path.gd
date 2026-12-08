@@ -11,6 +11,8 @@ var b := Vector2.ZERO
 var width := 100.0
 var life := 4.0
 var tex: Texture2D
+## 남긴 영웅 (그 영웅의 파도격만 이 길을 따라 친다, 검토 12-08).
+var by: Node
 var _age := 0.0
 
 
@@ -24,20 +26,25 @@ static func leave(ctx: SkillContext, p_a: Vector2, p_b: Vector2, p_width: float,
 	w.width = p_width
 	w.life = p_life
 	w.tex = p_tex
+	w.by = ctx.player
 	ctx.add_to_world(w, Vector2.ZERO)
 	return w
 
 
-## 남은 물길마다 그 길 위 적을 한 번씩 친다 (파도격이 부름). 반환: 맞힌 수.
+## 이 영웅이 남긴 물길마다 그 길 위 적을 친다 (파도격이 부름). 길이 겹쳐도 한 적은 한 번. 반환: 맞힌 수.
 static func strike_all(ctx: SkillContext, damage: int, flash_tex: Texture2D) -> int:
 	if ctx == null or ctx.player == null or not ctx.player.is_inside_tree() or damage <= 0:
 		return 0
 	var hits := 0
+	var done := {}
 	for n in ctx.player.get_tree().get_nodes_in_group(GROUP):
 		var w := n as YiWaterPath
-		if w == null or w.is_queued_for_deletion():
+		if w == null or w.is_queued_for_deletion() or w.by != ctx.player:
 			continue
 		for en in ctx.enemies_near_segment(w.a, w.b, w.width * 0.5):
+			if done.has(en.get_instance_id()):
+				continue
+			done[en.get_instance_id()] = true
 			if ctx.hit(en, damage, hits == 0):
 				hits += 1
 		if flash_tex:  # 물길을 따라 물이 다시 밀려간다 (붓 띠)

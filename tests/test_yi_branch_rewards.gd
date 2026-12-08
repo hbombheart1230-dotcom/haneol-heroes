@@ -118,3 +118,18 @@ func test_finisher_follow_needs_the_card_and_a_caster() -> void:
 	assert_bool(s.counter_follow(ctx)).is_false()  # 패 없음
 	s.counter_follow_ratio = 0.6
 	assert_bool(s.counter_follow(ctx)).is_false()  # SkillCaster 없는 몸 (집 소환 등)
+
+
+## 검토 12-08: 길이 겹쳐도 한 번의 파도격에 한 적은 한 번, 남의 물길은 따라 치지 않는다.
+func test_overlapping_paths_hit_once_and_only_own_paths() -> void:
+	var e := _enemy_at(Vector2(0, 300))
+	YiWaterPath.leave(ctx, Vector2(0, 150), Vector2(0, 450), 100.0, 3.0, null)
+	YiWaterPath.leave(ctx, Vector2(0, 160), Vector2(0, 460), 100.0, 3.0, null)
+	assert_int(YiWaterPath.strike_all(ctx, 7, null)).is_equal(1)
+	var other := SkillContext.new()
+	other.player = auto_free(Player.new())
+	add_child(other.player)
+	other.world = self
+	other.enemy_source = func() -> Array: return enemies
+	assert_int(YiWaterPath.strike_all(other, 7, null)).is_equal(0)
+	assert_bool(is_instance_valid(e)).is_true()
