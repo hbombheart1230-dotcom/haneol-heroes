@@ -17,5 +17,14 @@ extends Resource
 @export var ally_ids: PackedStringArray = PackedStringArray(["silla_wae_soldier", "silla_wae_jumper", "silla_wae_veteran"])
 ## 켜면 모두 고참→영웅 방향으로 나란히 돌격 (띠 사이로 빠질 틈, 사용자 계획 '띠 사이로'). 끄면 각자 영웅 쪽 (V자로 모임).
 @export var parallel: bool = true
+## 켜면 전장 하나에 박자 하나 (같은 자료를 가진 여럿 가운데 먼저 영웅 곁에 온 이가 무리를 이끔 — 이끄는 이가 따로 없는 졸병 무리).
+@export var shared: bool = false
+## 바꿔 끼운 공격이 뛰기면 떨어질 자리를 영웅 둘레 이 반지름(px) 고리에 나눠 둠 (0 = 각자 영웅을 따라감).
+@export var spread_px: float = 0.0
+## 물결이 바뀐 뒤 첫 박자에 가까운 구역 표지(왜구 배)에서 새로 나와 같이 뛰는 수, 표지가 영웅에게서 이 거리(px) 안일 때만.
+@export var entry_count: int = 0
+@export var entry_range: float = 900.0
+## 표지 밑 가운데에서 이만큼(px) 앞(아래)에서 나온다 (배 몸통 막는 원 밖).
+@export var entry_ahead_px: float = 110.0
 ## 돌격 한 번 (돌진 띠). 피해는 졸병 공격 피해 그대로 쓴다.
 @export var charge: EnemyAttackData
