@@ -10,8 +10,9 @@ const NET := preload("res://data/enemies/tsushima_wako_c.tres")
 func test_same_stats_different_moves() -> void:
 	for d: EnemyData in [JAR, NET]:
 		assert_int(d.max_hp).is_equal(PLAIN.max_hp)
-		assert_float(d.move_speed).is_equal(PLAIN.move_speed)
 		assert_int(d.attack.damage).is_equal(PLAIN.attack.damage)
+	assert_float(JAR.move_speed).is_equal(PLAIN.move_speed)
+	assert_float(NET.move_speed).is_less_equal(150.0)  # 던지는(쏘는) 졸병은 특수 공격수 속도 (test_hades_move 규칙 B)
 	assert_bool(PLAIN.attack.leap).is_true()
 	assert_int(JAR.attack.kind).is_equal(EnemyAttackData.Kind.SLAM)
 	assert_int(NET.attack.kind).is_equal(EnemyAttackData.Kind.SHOOT)
