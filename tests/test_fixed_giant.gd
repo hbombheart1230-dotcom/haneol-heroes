@@ -161,3 +161,23 @@ func test_far_hero_makes_giant_repick() -> void:
 		g.tick(1.0 / 60.0)
 	assert_object(b.attack.data).is_not_same(cone)
 	assert_float(b.attack.data.trigger_range).is_greater_equal(700.0)
+
+
+
+## 모든 패턴 밖이면 다시 고르지 않고 (되풀이 없음), repick_after 0 이하면 끔 (19.0 Codex).
+func test_no_repick_when_nothing_reaches_or_off() -> void:
+	var r := _giant()
+	var b: Enemy = r[0]
+	var g: FixedGiant = r[1]
+	b.attack.pick_by_range = true
+	var cur := b.attack.data
+	b.attack.state = EnemyAttack.State.READY
+	player.global_position = Vector2(0, FixedGiant._reach(b.attack) + 500.0)
+	for i in 70:
+		g.tick(1.0 / 60.0)
+	assert_object(b.attack.data).is_same(cur)
+	assert_float(g._far_left).is_equal(0.0)
+	g.data.repick_after = 0.0
+	player.global_position = Vector2(0, 700)
+	g.tick(1.0 / 60.0)
+	assert_float(g._far_left).is_equal(0.0)
