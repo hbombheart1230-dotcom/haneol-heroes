@@ -49,7 +49,7 @@ static func draw(c: CanvasItem, r: Rect2, player: HeroData, stage_id: StringName
 ## 쉬운 말 표시: 금빛 붓글씨 + 붓 밑줄 (at = 글 왼쪽 아래). 그린 너비를 돌려준다.
 static func tag(c: CanvasItem, at: Vector2, word: String, px: int = TAG_PX, ink: Color = TAG_INK) -> float:
 	var w := UiStyle.TITLE_FONT.get_string_size(Loc.t(word), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	Ink.stroke(c, at + Vector2(-2, 5), at + Vector2(w + 2, 3), maxf(px * 0.28, 3.0), Color(ink, 0.6))
+	Ink.stroke(c, at + Vector2(-2, px * 0.5 + 2.0), at + Vector2(w + 2, px * 0.5), maxf(px * 0.22, 2.5), Color(ink, 0.55))
 	UiStyle.text(c, UiStyle.TITLE_FONT, at, word, px, ink, -1, Color(0, 0, 0, 0.6), 2)
 	return w
 
