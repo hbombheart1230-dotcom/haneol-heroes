@@ -206,8 +206,9 @@ func _physics_process(delta: float) -> void:
 		_cancel_wait -= delta
 		if _cancel_wait < 0.0 and skill_caster:
 			skill_caster.gesture_up(_cancel_index, _cancel_time)  # 그 사이 포커스를 잃었으면 cancel_all이 이미 지웠다
-	if player:
-		player.set_move_input(touch_input.get_move_vector())
+	if player:  # 제자리 누름 판정 중엔 걷지 않는다 (밀림 허용 안의 손가락 흔들림으로 미끄러지지 않게, 18.7)
+		var hold := skill_caster != null and SkillGesture.pending(skill_caster, touch_input.get_move_index())
+		player.set_move_input(Vector2.ZERO if hold else touch_input.get_move_vector())
 
 
 func _notification(what: int) -> void:

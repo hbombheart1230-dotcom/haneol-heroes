@@ -23,8 +23,20 @@ func move(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
 	if not c.input.is_from(SkillInput.Source.GESTURE) or c.input.index != index:
 		return
 	c.input.update(time)
-	if c.input.state == SkillInput.State.PRESSED and pos.distance_to(origin) > c.kit.gesture_tap_slop:
+	if c.input.state == SkillInput.State.PRESSED and pos.distance_to(origin) > slop(c, time):
 		c.input.reset()
+
+
+## 이동으로 바뀌는 거리: 누른 직후(gesture_slop_grace)는 gesture_tap_slop (빠른 끌기 = 이동), 그 뒤 판정 중은 gesture_hold_slop.
+static func slop(c: SkillCaster, time: float) -> float:
+	if c.input.held(time) < c.kit.gesture_slop_grace:
+		return c.kit.gesture_tap_slop
+	return maxf(c.kit.gesture_hold_slop, c.kit.gesture_tap_slop)
+
+
+## 제자리 누름 판정 중 (제스처, 모으기 시작 전): 이동 손가락이 영웅을 걷게 하지 않는다.
+static func pending(c: SkillCaster, index: int) -> bool:
+	return c.input.is_from(SkillInput.Source.GESTURE) and c.input.index == index and c.input.state == SkillInput.State.PRESSED
 
 
 func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:

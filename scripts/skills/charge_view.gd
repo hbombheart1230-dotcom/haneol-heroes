@@ -41,6 +41,8 @@ static func draw(c: SkillCaster) -> void:
 	var k := c.input.charge_ratio(_now()) if charging else 1.0
 	var m := c._marker()
 	m.draw(c, charging, k)
+	if not charging and c.kit and c.input.is_from(SkillInput.Source.GESTURE):  # 제자리 누름 판정 중: 고리가 옅게 차오름 (시작 시점 그대로)
+		m.draw_pre(c, c.input.pending_ratio(_now(), c.kit.gesture_pre_ring_from))
 	if not charging:
 		_sc = null  # 모을 때마다 새로 (강화로 바뀐 값도 따라간다)
 	if charging and aims(c):

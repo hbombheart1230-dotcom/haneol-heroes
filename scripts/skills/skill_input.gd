@@ -58,6 +58,18 @@ func threshold() -> float:
 	return _threshold
 
 
+## 누른 뒤 지난 시간(초, 누르지 않았으면 0).
+func held(time: float) -> float:
+	return time - _press_time if state != State.IDLE else 0.0
+
+
+## 모으기 시작 전(PRESSED) from초 뒤부터 시작 시간까지 0~1 (모으기 고리가 옅게 차오름). 아니면 0.
+func pending_ratio(time: float, from: float) -> float:
+	if state != State.PRESSED:
+		return 0.0
+	return clampf((time - _press_time - from) / maxf(_threshold - from, 0.001), 0.0, 1.0)
+
+
 ## 0~1 충전량 (충전 중이 아니면 0).
 func charge_ratio(time: float) -> float:
 	if state != State.CHARGING:

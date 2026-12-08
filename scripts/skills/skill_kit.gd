@@ -43,16 +43,24 @@ extends Resource
 
 @export_group("한 손 제스처")
 ## 이동 손가락을 제자리에서 이 시간 이상 누르면 충전 시작(초). 기술 단추는 hold_threshold 그대로
-## (사용자 12-08: 연타 중 조금 길게 누른 한 번이 모으기로 들어가 약한 4번이 나감 → 0.3 → 0.45).
-@export var gesture_hold_threshold: float = 0.45
+## (사용자 12-08: 연타 중 조금 길게 누른 한 번이 모으기로 들어가 약한 4번이 나감 → 0.3 → 0.45;
+## 18.7 "기 모으기가 너무 둔해졌고 미끄러진다" → 0.35, 연타 보호는 아래 mash 값이 맡는다).
+@export var gesture_hold_threshold: float = 0.35
 ## 연타 중 보호: 직전 제스처 탭이 이 시간(초) 안이면 이번 누름의 모으기 시작은 gesture_mash_hold_threshold초.
 @export var gesture_mash_window: float = 0.6
-@export var gesture_mash_hold_threshold: float = 0.7
+@export var gesture_mash_hold_threshold: float = 0.55
 ## 제스처 모으기가 이 마디(ChargeScaling.stage_of, 1 = 첫 칸)까지 차기 전에 떼면 아무것도 나가지 않고 재사용 대기도 안 쓴다.
 ## 0이면 예전 (조금만 모아도 약한 4번). 그 마디를 채운 뒤 떼면 나가는 것은 그대로.
 @export var gesture_min_stage: int = 1
-## 이 거리(px) 이상 움직이면 탭/충전이 아니라 이동으로 본다.
+## 이 거리(px) 이상 움직이면 탭/충전이 아니라 이동으로 본다 (누른 뒤 gesture_slop_grace초 안: 빠른 끌기는 바로 이동).
 @export var gesture_tap_slop: float = 14.0
+## 그 뒤 모으기 시작 전까지(제자리 누름 판정 중)는 천천히 밀리는 손가락을 이 거리(px)까지 봐준다 (18.7 "미끄러진다").
+## 판정 중에는 영웅을 걷게 하지 않는다 (TouchController): 이 거리를 넘어 이동으로 바뀌어야 걷는다.
+@export var gesture_slop_grace: float = 0.12
+@export var gesture_hold_slop: float = 28.0
+## 제자리 누름이 이 시간(초) 넘으면 모으기 고리가 옅게 차오르기 시작 (모으기 시작 전에도 반응이 보이게, 실제 시작 시점은 그대로).
+## 연타 탭(이보다 짧음)에는 보이지 않는다.
+@export var gesture_pre_ring_from: float = 0.12
 
 @export_group("탭 연타 (A안)")
 ## 켜면 제자리 탭 = 평타 한 타 (근접 영웅은 근접 연계 1·2·3타, ranged_taps면 원거리), combo_hits타 뒤 탭 = tap 기술 마무리.

@@ -108,6 +108,19 @@ func draw(canvas: CanvasItem, charging: bool, c: float) -> void:
 		_draw_wait(canvas, size)
 
 
+## 모으기 시작 전 옅은 고리 (p = 0~1, 시작 시간에 가까울수록 진하게): 모으기 고리의 가장 작은 모습을 흐리게.
+func draw_pre(canvas: CanvasItem, p: float) -> void:
+	if p <= 0.0:
+		return
+	if data == null or data.art == null:
+		var art := Feedback.feel_data().ring_art
+		if art:
+			_tex(canvas, art, 36.0 * 2.4 * lerpf(0.7, 1.0, p), 0.0, Color(0.4, 0.8, 1.0, 0.35 * p))
+		return
+	var size := data.size_min * lerpf(0.7, 1.0, p)
+	_tex(canvas, data.art, size, _age * data.spin, Color(data.tint, data.tint.a * data.alpha_min * p))
+
+
 func waiting() -> bool:
 	return wait > 0.0
 
