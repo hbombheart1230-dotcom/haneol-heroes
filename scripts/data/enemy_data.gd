@@ -133,6 +133,9 @@ extends Resource
 
 ## 난이도 단계 level에서 켜진 성질 (min_level 이하). 보통(0)은 성질에 normal_from_wave가 있고 wave(1부터)가 그 이상일 때만, 아니면 빈 목록 = 지금 그대로.
 ## level = 똑똑함 단계 (SmartsLadder), mode = 고른 난이도: 지옥 전용 성질(hell_only)은 mode 2에서만.
+## 분신 (노량 붉은 자객): 영웅에게 다가가면 가짜를 세움 (CloneData, EnemyClones). 비면 없음.
+@export var clones: CloneData
+
 func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyTraitData]:
 	return pick_traits(traits, level, wave, mode)
 
