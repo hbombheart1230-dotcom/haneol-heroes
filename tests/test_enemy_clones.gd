@@ -78,6 +78,23 @@ func test_decoy_vanishes_on_hit_without_kill() -> void:
 	assert_bool(killed[0]).is_false()
 
 
+func test_decoy_vanishes_on_lethal_hit() -> void:  # 체력 이상 한 방: damaged 없이 not_killable만 (독립 검토)
+	var e := _real(Vector2(0, -200))
+	(e.get_node(String(EnemyClones.NODE)) as EnemyClones).split(Vector2.ZERO)
+	var d: Enemy = _decoys()[0]
+	d.health.damage(d.health.current + 50)
+	assert_bool(d.is_queued_for_deletion()).is_true()
+
+
+func test_real_retreat_clears_decoys() -> void:
+	var e := _real(Vector2(0, -200))
+	var n := e.get_node(String(EnemyClones.NODE)) as EnemyClones
+	n.split(Vector2.ZERO)
+	e.set_meta(EnemyDeathPose.META, true)
+	n._physics_process(0.016)
+	assert_int(_decoys().size()).is_equal(0)
+
+
 func test_real_death_clears_decoys() -> void:
 	var e := _real(Vector2(0, -200))
 	var n := e.get_node(String(EnemyClones.NODE)) as EnemyClones

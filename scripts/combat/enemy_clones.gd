@@ -13,7 +13,7 @@ var data: CloneData
 var _decoys: Array[Enemy] = []
 var _wait := 0.0
 var _life := 0.0
-static var _decoy_data := {}
+const DATA_META := &"clone_decoy_data"
 
 
 ## EnemySetup.apply: 분신 자료가 있는 진짜면 노드를 붙이고, 가짜면 죽지 않게·맞으면 사라지게.
@@ -24,6 +24,7 @@ static func setup(e: Enemy) -> void:
 		if real and real.data and real.data.clones:
 			e.modulate.a = real.data.clones.decoy_alpha  # 가짜는 살짝 비침 (몸 노드 — 그림 노드 색은 맞음 번쩍임이 프레임마다 씀)
 		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _f: float, _g: int) -> void: vanish(e), CONNECT_ONE_SHOT)
+		e.health.not_killable.connect(func(_a: Node) -> void: vanish(e), CONNECT_ONE_SHOT)  # 체력 이상 한 방은 damaged 없이 이쪽만 (독립 검토)
 		return
 	if e.data == null or e.data.clones == null:
 		return
@@ -51,10 +52,11 @@ static func vanish(e: Enemy) -> void:
 
 ## 가짜 자료: 진짜 사본에서 치기·닿기 피해·경험치·성질·분신을 뺀다 (걸음·그림은 같음). 진짜 자료마다 한 번.
 static func decoy_data(src: EnemyData) -> EnemyData:
-	if _decoy_data.has(src) and is_instance_valid(_decoy_data[src]):
-		return _decoy_data[src]
+	if src.has_meta(DATA_META):  # 진짜 자료(판마다 새 난이도 사본)에 붙여 둔다 — 정적 표가 판마다 자라지 않게 (독립 검토)
+		return src.get_meta(DATA_META)
 	var d := src.duplicate() as EnemyData
 	d.clones = null
+	d.dash_copy = null
 	d.contact_damage = 0
 	d.xp = 0
 	d.traits = d.traits.duplicate()
@@ -64,12 +66,12 @@ static func decoy_data(src: EnemyData) -> EnemyData:
 		a.trigger_range = 0.0
 		a.damage = 0
 		d.attack = a
-	_decoy_data[src] = d
+	src.set_meta(DATA_META, d)
 	return d
 
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead():
+	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead() or enemy.has_meta(EnemyDeathPose.META):  # 쓰러짐·물러남도 (독립 검토)
 		_clear()
 		return
 	_decoys = _decoys.filter(func(x: Enemy) -> bool: return is_instance_valid(x) and not x.is_queued_for_deletion())
@@ -95,7 +97,7 @@ func split(hero_at: Vector2) -> void:
 	var spots: Array[Vector2] = [here]
 	for i in data.count:
 		spots.append(here + side * (1.0 if i % 2 == 0 else -1.0) * (1 + i / 2))
-	var real_at: Vector2 = spots[randi() % spots.size()]
+	var real_at: Vector2 = spots[sp.rng.randi() % spots.size()]  # 전장 난수 (시뮬 씨앗 그대로)
 	spots.erase(real_at)
 	var src := enemy.data
 	for p in spots:

@@ -88,3 +88,17 @@ func test_windup_skips() -> void:
 	_run(n, 0.6)
 	assert_int(n.copies).is_equal(0)
 	e.attack.state = EnemyAttack.State.READY
+
+
+func test_stun_mid_dash_stops() -> void:  # 내닫는 중 기절하면 멈춤 (독립 검토)
+	player.global_position = Vector2.ZERO
+	var en: Array = _ninja(Vector2(0, -200))
+	var e: Enemy = en[0]
+	var n: EnemyDashCopy = en[1]
+	player.dash_started.emit(Vector2.RIGHT)
+	_run(n, NORYANG.dash_copy.delay + NORYANG.dash_copy.duration * 0.3)
+	var at := e.global_position
+	e._stun_left = 1.0
+	_run(n, NORYANG.dash_copy.duration)
+	assert_vector(e.global_position).is_equal(at)
+	e._stun_left = 0.0
