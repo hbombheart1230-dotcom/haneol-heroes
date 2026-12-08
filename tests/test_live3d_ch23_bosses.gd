@@ -134,13 +134,15 @@ func test_boss_gets_3d_when_on_and_sprite_when_off() -> void:
 		assert_int(off.sprite.sprite_frames.get_frame_count(&"idle_0")).is_greater(1)
 
 
-## 등장 끊김 (S20 72ms): 판 시작 warm_rigs가 모델을 읽은 뒤 동작 묶음을 프레임마다 나눠 만들고
-## 보이지 않는 리그를 몇 프레임 그린 다음 스스로 지운다. 등장이 먼저면 남은 묶음을 그 자리에서 마저 만든다.
-func test_warm_rig_builds_library_over_frames_and_cleans_up() -> void:
+## 등장 끊김 (S20 72ms): 판 시작 warm_rigs가 모델을 읽은 뒤 동작 묶음을 프레임마다 나눠 만들고, 리그를 몇 프레임 그린 뒤
+## 숨겨(그리기·동작 트리·처리 끔 = 평소 비용 0) 둔다. 등장하면 그 리그를 그대로 쓰고, 같은 설정 둘째는 새로 만든다.
+func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
+	const Warm := preload("res://scripts/art/live3d/live3d_warm_rig.gd")
 	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
 	ProjectSettings.set_setting(Switch.SETTING, true)
-	var e: EnemyData = load(BOSSES.keys()[0])
+	var path: String = BOSSES.keys()[0]
+	var e: EnemyData = load(path)
 	var d := EnemySprite3D.live_data(e)
 	Lib._cache.clear()
 	Lib._partial.clear()
@@ -148,15 +150,30 @@ func test_warm_rig_builds_library_over_frames_and_cleans_up() -> void:
 	var holder := auto_free(Node.new()) as Node
 	add_child(holder)
 	EnemySprite3D.warm_rigs(holder)
-	assert_int(holder.get_child_count()).is_equal(1)
+	var warm := holder.get_child(0)
 	var t0 := Time.get_ticks_msec()
 	var steps := 0
-	while holder.get_child_count() > 0 and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 시작
+	while not Warm.pooled().has(d.resource_path) and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 시작
 		await get_tree().process_frame
 		steps += 1
-	assert_int(holder.get_child_count()).is_equal(0)
 	assert_bool(Lib.has_built(d)).is_true()
 	assert_int(steps).is_greater(d.clips.size())  # 한 프레임에 다 만들지 않았다
+	await get_tree().process_frame
+	var parked := warm.get_child(0)
+	assert_bool(parked.parked()).is_true()  # 그리기 끔·동작 트리 끔
+	assert_bool(parked.can_process()).is_false()  # 처리 끔
+	assert_bool(warm.is_processing()).is_false()  # 일이 끝난 예열 노드도 처리 끔
+	var first := _enemy(path, true)  # 등장: 숨긴 리그를 그대로
+	assert_object(EnemySprite3D.rig_of(first)).is_same(parked)
+	assert_bool(parked.parked()).is_false()
+	assert_bool(parked.can_process()).is_true()
+	assert_bool(Warm.pooled().has(d.resource_path)).is_false()
+	var second := _enemy(path, true)  # 같은 설정 둘째·다시 나옴: 새로 만든다
+	assert_object(EnemySprite3D.rig_of(second)).is_not_null()
+	assert_object(EnemySprite3D.rig_of(second)).is_not_same(parked)
+	EnemySprite3D.warm_rigs(holder)  # 다음 판: 지난 예열 노드는 지워진다
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(warm)).is_false()
 	ProjectSettings.set_setting(Switch.SETTING, was)
 	EnemySprite3D.warm([])
 

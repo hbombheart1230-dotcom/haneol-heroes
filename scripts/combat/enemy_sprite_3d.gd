@@ -101,23 +101,34 @@ static func attach(e: Enemy) -> bool:
 
 ## 그 설정으로 리그를 붙인다. 모델을 못 읽으면 아무것도 만들지 않고 false (구운 그림 그대로).
 static func attach_data(e: Enemy, d: Live3DHeroData) -> bool:
+	var rig: Node = load(WARM_RIG).call("take", d) if Switch.enabled() else null  # 판 시작에 만들어 숨겨 둔 리그 (등장 프레임에 만드는 일 0)
+	if rig:
+		rig.name = "Live3DRig"
+		e.add_child(rig)
+		_wire(e, d, rig)
+		return true
 	var rig_script := load(RIG_SCRIPT) as GDScript
 	var _held := _pre.keep(d.model_path)  # 미리 읽은 것이면 기다림 없이 (load_model의 load가 캐시에서 받는다)
 	var model: Node3D = rig_script.call("load_model", d.model_path)  # 리그를 만들기 전에 모델부터 (Codex fc6f2286)
 	if model == null:  # 깨진 모델: 반쯤 만든 리그 없이 구운 그림 그대로
 		push_warning("live3d: 모델을 못 읽음 %s → 구운 그림" % d.model_path)
 		return false
-	var rig: Node = rig_script.new()
+	rig = rig_script.new()
 	rig.name = "Live3DRig"
 	e.add_child(rig)
 	rig.setup(d, durations(e.data.sprite_sheet, d), model)
+	_wire(e, d, rig)
+	return true
+
+
+## 리그 화면을 적 스프라이트에 잇는다 (새로 만든 리그·숨겨 둔 리그 같음).
+static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
 	e.sprite.sprite_frames = PV3D.single_frames(e.data.sprite_sheet, rig.texture())
 	e.sprite.material = material_for(e.data, d, e.affix)
 	(e.sprite.material as ShaderMaterial).set_shader_parameter("texel_scale", d.render_scale)
 	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
 	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
 	e.set_meta(META, rig)
-	return true
 
 
 static func rig_of(e: Enemy) -> Node:
