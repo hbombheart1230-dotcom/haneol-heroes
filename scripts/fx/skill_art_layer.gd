@@ -30,7 +30,7 @@ static func setup(f: Feedback) -> void:
 static func lowers(n: Node) -> bool:
 	if n is Projectile:
 		return (n as Projectile).art != null or (n as Projectile).art_sheet != null
-	return n is DamageZone or n is FanWaveFx or n is InkDragonFx  # 순신 부채 파도 마루·먹 용도 적 아래 (사용자 '스킬 효과 때문에 적이 안 보여')
+	return n is DamageZone or n is FanWaveFx or n is InkDragonFx or n is YiWaterPath  # 순신 부채 파도 마루·먹 용도 적 아래 (사용자 '스킬 효과 때문에 적이 안 보여')
 
 
 ## 트리에 붙은 n을 FxLayer 바로 뒤로 옮긴다 (같은 부모일 때만; 부모는 그대로라 탄 찾기·지우기는 같다).

@@ -26,10 +26,16 @@ extends SkillDef
 @export var whirl_damage: int = 7
 @export var whirl_interval: float = 0.3
 @export var whirl_pull: float = 90.0
+@export_group("갈래 변형 · 마무리 순간이동 벰 (칼 갈래, 카드 개편 4a)")
+## 0보다 크면 4타 마무리(해룡참) 뒤 counter_follow_delay초에 반격의 순간이동 벰이 이어진다 (피해 = 반격 피해 × 이 비율).
+## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
+@export var counter_follow_ratio: float = 0.0
+@export var counter_follow_delay: float = 0.2
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
+	counter_follow(ctx)
 	if fan:
 		return _cast_fan(ctx, center)
 	var targets := ctx.enemies_in_radius(center, radius)  # 대상은 누르는 순간 정해진다
@@ -51,6 +57,21 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return ctx.sweep(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)  # 휘감는 순서대로 한 마리씩 날아간다
 		return ctx.hit(en, damage))
+
+
+## 칼 갈래 변형: delay초 뒤 반격의 순간이동 벰 (반격 기술 데이터 그대로, 피해만 비율). 반환: 예약했는지 (시험).
+func counter_follow(ctx: SkillContext) -> bool:
+	if counter_follow_ratio <= 0.0 or ctx.player == null or not ctx.player.is_inside_tree():
+		return false
+	var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster
+	var c := caster.def_of(SkillCaster.Slot.COUNTER) as CounterSlashSkill if caster else null
+	if c == null or c.cone_deg <= 0.0:
+		return false
+	var ratio := counter_follow_ratio
+	TickDelay.after(ctx.player, counter_follow_delay, func() -> void:
+		if is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead():
+			c.follow_cuts(ctx, ratio))
+	return true
 
 
 ## 겹물결: delay초 뒤 같은 자리를 다시 벤다 (그때 반경 안 적, 넉백 없이 작은 밀기).

@@ -66,6 +66,11 @@ extends SkillDef
 @export var extra_waves: int = 0
 @export var spread_degrees: float = 20.0
 
+@export_group("갈래 변형 · 물길 (물결 갈래, 카드 개편 4a)")
+## 0보다 크면 물결이 지나간 길에 물길이 이 시간(초) 남고, 파도격이 그 길을 따라 다시 친다 (YiWaterPath). 그림 = path_tex.
+@export var path_time: float = 0.0
+@export var path_tex: Texture2D
+
 @export_group("가득 앞뒤 쓸기 (HaeilBack, 메인 12-08 방안)")
 ## 0 = 앞으로만 (지금), 1 = 되밀림 (앞에서 영웅 뒤까지 되돌아오는 물결), 2 = 앞뒤 (놓는 순간 뒤로도 한 줄기). 가득일 때만.
 @export var full_back: int = 0
@@ -89,6 +94,9 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 		var step := float(floori(i / 2.0) + 1)
 		_rake(ctx, _wave(ctx, dir.rotated(deg_to_rad(spread_degrees * step * side)), c), c)
 	HaeilBack.after_front(self, ctx, dir, c)
+	if path_time > 0.0 and ctx.player:  # 물길: 시작·끝·폭만 넘긴다 (물결 몸통 구조와 떼어 둠)
+		var from := ctx.player.global_position
+		YiWaterPath.leave(ctx, from, from + dir.normalized() * aim_length(c), aim_width(c), path_time, path_tex)
 	var run := SkillRun.instant(0)
 	run.set_meta(&"projectile", p)
 	return run

@@ -79,6 +79,18 @@ func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
 	return first
 
 
+## 다른 기술 끝에 붙는 순간이동 벰 (칼 갈래 변형: 4타 마무리 뒤, HaeryongSkill.counter_follow): 반격 부채 그대로, 피해만 ratio배.
+## 반환: 첫 벰 맞힌 수 (부채 벰이 아니면 0).
+func follow_cuts(ctx: SkillContext, ratio: float) -> int:
+	if cone_deg <= 0.0 or cuts <= 0 or ctx == null or ctx.player == null:
+		return 0
+	var keep := damage
+	damage = maxi(roundi(damage * ratio), cuts)  # 벰마다 나눠 줄 몫을 누르는 순간 정하므로 바로 되돌려도 된다
+	var n := _cone_cuts(ctx, ctx.player.global_position)
+	damage = keep
+	return n
+
+
 ## 순간이동 벰(BodyMotion.blink)마다 몸이 나타날 쪽: 부채 왼 끝 → 오른 끝 → 가운데 (넷째부터 되풀이, 견본 12-07).
 func body_dirs(dir: Vector2, n: int) -> Array[Vector2]:
 	var half := deg_to_rad(cone_deg) * 0.5
