@@ -29,9 +29,10 @@ func test_data_matches_job_with_live_clips() -> void:
 			var c := d.clip(String(a["key"]))
 			assert_bool(c.is_empty()).override_failure_message("%s %s" % [path, a["key"]]).is_false()
 			assert_bool(ResourceLoader.exists(String(c["file"]))).override_failure_message(String(c["file"])).is_true()
-			for k in ["times", "strike_i"]:
-				if a.has(k):
-					assert_that(c[k]).override_failure_message("%s %s %s" % [path, a["key"], k]).is_equal(a[k])
+			if a.has("times"):
+				assert_array(c["times"]).override_failure_message("%s %s" % [path, a["key"]]).is_equal(a["times"])
+			if a.has("strike_i"):  # JSON 숫자는 float
+				assert_int(int(c["strike_i"])).override_failure_message("%s %s" % [path, a["key"]]).is_equal(int(a["strike_i"]))
 
 
 ## 공격마다 3D 동작이 있고, 되풀이가 아닌 동작은 칸 시각 + 맞닿는 칸이 있어 예고·회복 진행으로 놓인다.
