@@ -64,6 +64,24 @@ func test_every_attack_has_its_own_frame_driven_clip() -> void:
 		assert_int(used.size()).override_failure_message(path).is_greater_equal(5)
 
 
+## 3D만의 되풀이 동작이 멈춘 시트 동작(되풀이 아님) 위에 있어도 1배로 돈다 (독립 검토: 사마귀 덮치기가 멈춰 있던 것).
+func test_loop_live_clip_on_frame_driven_attack_keeps_playing() -> void:
+	var e := _enemy("res://data/enemies/chochungdo2_mantis.tres", true)
+	var pounce: EnemyAttackData = null
+	for p: EnemyAttackData in _patterns(e.data):
+		if p.live_anim == &"l_pounce":
+			pounce = p
+	assert_object(pounce).is_not_null()
+	assert_bool(e.data.sprite_sheet.is_loop(String(pounce.anim))).is_false()  # 시트 쪽은 칸을 직접 고름 (속도 0)
+	e.attack.data = pounce
+	e.attack.state = EnemyAttack.State.WINDUP
+	e.sprite.speed_scale = 0.0
+	EnemySprite3D.sync(e, String(pounce.anim), Vector2.DOWN, true)
+	var rig := EnemySprite3D.rig_of(e)
+	assert_str(rig.body_anim()).is_equal("l_pounce")
+	assert_float(rig.body_speed()).is_equal(1.0)
+
+
 ## 예고 끝(= 피해 순간)은 3D 동작의 맞닿는 칸 시각, 예고 0은 첫 칸.
 func test_windup_end_lands_on_live_strike_time() -> void:
 	for path: String in BOSSES:

@@ -64,8 +64,8 @@ static func warm_rigs(parent: Node) -> void:
 		return
 	var seen := {}
 	var node: Node = (load(WARM_RIG) as GDScript).new()
-	for j in _jobs:  # 모델마다 하나 (같은 모델을 쓰는 적은 한 번)
-		var path: String = (j[0] as Live3DHeroData).model_path
+	for j in _jobs:  # 설정마다 하나 (동작 묶음은 설정마다 따로라 같은 모델을 써도 각각)
+		var path: String = (j[0] as Live3DHeroData).resource_path
 		if not seen.has(path):
 			seen[path] = true
 			node.jobs.append(j)
@@ -188,6 +188,8 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 		var t := attack_time(clip["times"], e.data.sprite_sheet.strike_frame(anim),
 			a.state == EnemyAttack.State.RECOVER, wr.x, wr.y)
 		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
+	elif key != anim and bool(clip.get("loop", false)):  # 3D만의 되풀이 동작 (덮치기 달리기 등): 시트 칸이 멈춰 있어도 돈다
+		rig.play_body(key, false, -1.0, 1.0)
 	else:
 		rig.play_body(key, false, -1.0, run_rate(e, l) if key == "run" else e.sprite.speed_scale)
 
