@@ -377,6 +377,7 @@ down_time = 2.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
+break_gauge_mult = 1.3
 big_beat = SubResource("BigBeat")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("M_spin")

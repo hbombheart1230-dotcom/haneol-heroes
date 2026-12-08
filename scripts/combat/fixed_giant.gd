@@ -11,6 +11,8 @@ const CURRENT := &"arena_current"
 ## 우두머리에 쌓는 횟수 (시험·시뮬 기록): 뱃전이 낮아진 수.
 const OPENS := &"giant_opens"
 
+## 끼운 공격이 닿지 않은 채 흐른 시간 (_repick).
+var _far_left: float = 0.0
 var data: FixedGiantData
 var boss: Enemy
 var spawner: EnemySpawner
@@ -95,7 +97,17 @@ func tick(delta: float) -> void:
 	sink_k = move_toward(sink_k, want, delta / maxf(data.sink_time, 0.01))
 	EnemyDamage.update_mult(boss)
 	GiantPart.tick(self)
+	_repick(a, p, delta)
 
+
+## 움직이지 못하니, 끼운 공격이 닿지 않는 채 repick_after초가 지나면 지금 거리로 다시 고른다
+## (가까울 때 고른 부채 휘두르기를 멀리 물러난 영웅 앞에서 마냥 기다리던 것 — 사임당 씨앗 11 9~18초, 18.9).
+func _repick(a: EnemyAttack, p: Node, delta: float) -> void:
+	var far := a != null and a.data != null and p is Node2D and a.state == EnemyAttack.State.READY 		and not a.has_meta(BossBigBeat.LOCK) and not a.patterns.is_empty() 		and boss.global_position.distance_to((p as Node2D).global_position) > a.data.trigger_range
+	_far_left = (_far_left + delta) if far else 0.0
+	if _far_left >= data.repick_after:
+		_far_left = 0.0
+		a._next_pattern(boss.global_position.distance_to((p as Node2D).global_position), false)
 
 ## 우두머리가 쓰러지거나 연출이 시작되면 조류를 거둔다.
 func stop() -> void:

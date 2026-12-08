@@ -141,3 +141,23 @@ func test_hook_arm_breaks_and_hook_attack_is_gone() -> void:
 	for a: EnemyAttackData in b.attack.patterns:
 		assert_str(String(a.resource_name)).is_not_equal("hook")
 	assert_int(b.attack.patterns.size()).is_greater(0)
+
+
+## 움직이지 못하는 거인: 끼운 공격(부채 휘두르기)이 멀리 선 영웅에게 닿지 않으면 repick_after초 뒤 지금 거리로 다시 고른다.
+func test_far_hero_makes_giant_repick() -> void:
+	var r := _giant()
+	var b: Enemy = r[0]
+	var g: FixedGiant = r[1]
+	var cone: EnemyAttackData = null
+	for x: EnemyAttackData in b.attack.patterns:
+		if x.kind == EnemyAttackData.Kind.CONE:
+			cone = x
+	assert_object(cone).is_not_null()
+	b.attack.pick_by_range = true  # 게임에서는 BossStaging이 켠다 (BossFeelData.pick_by_range)
+	b.attack.data = cone
+	b.attack.state = EnemyAttack.State.READY
+	player.global_position = Vector2(0, 700)  # 부채 닿는 거리(220) 밖
+	for i in 70:
+		g.tick(1.0 / 60.0)
+	assert_object(b.attack.data).is_not_same(cone)
+	assert_float(b.attack.data.trigger_range).is_greater_equal(700.0)
