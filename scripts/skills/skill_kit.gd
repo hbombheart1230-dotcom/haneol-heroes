@@ -41,6 +41,8 @@ extends Resource
 @export var dash_auto_fallback_range: float = 0.0
 ## 그때 몸을 그쪽으로 돌려 보이는 시간(초, FaceTarget.look).
 @export var dash_auto_fallback_turn: float = 0.2
+## 내닫기가 끝나고 이만큼(초, 이어 내닫기 틈 chain_gap보다 길지 않게) 기다렸다 펼친다: 그 사이 이어 내닫으면 그 내닫기로 (닿으면 거기서).
+@export var dash_auto_fallback_delay: float = 0.15
 ## 이 시간 이상 누르면 충전으로 본다(초).
 @export var hold_threshold: float = 0.2
 ## 충전 시작 후 최대 충전까지(초).

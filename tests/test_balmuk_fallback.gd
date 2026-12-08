@@ -140,3 +140,24 @@ func test_on_cooldown_fallback_does_not_fire() -> void:
 		c.free()
 	await _flick_right()
 	assert_array(casts).is_empty()
+
+
+
+## 검토 12-08: 피한 내닫기 끝에 바로 펼치지 않고 잠깐 기다린다 — 그 사이 이어 내닫아 적에 닿으면 그 내닫기로 한 번만.
+func test_chained_dash_into_enemy_uses_the_touch() -> void:
+	var near := _enemy_at(Vector2(120, -160))
+	await _in_physics_frame()
+	player.request_dash(Vector2.RIGHT)
+	var t := 0.0
+	while player.is_dashing():
+		t += DT
+		player._physics_process(DT)
+		caster.tick(DT, t)
+	assert_array(casts).is_empty()  # 끝난 바로 그 틱엔 아직
+	player.request_dash((near.global_position - player.global_position).normalized())  # 이어 내닫아 그 적에게
+	for i in 30:
+		t += DT
+		player._physics_process(DT)
+		caster.tick(DT, t)
+	assert_array(casts).is_equal([SkillCaster.Slot.DASH])
+	assert_object(caster.dash_auto.last_target).is_same(near)
