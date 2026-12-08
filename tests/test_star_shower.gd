@@ -53,7 +53,7 @@ func _cast(c: float, s: int, shower := true) -> Array:
 	add_child(caster)
 	caster.set_physics_process(false)
 	caster.cast(SkillCaster.Slot.CHARGE, c)
-	for i in 270:  # 가득 버티기 2.4초 (12-08 hold_by_stage) + 유성까지
+	for i in 330:  # 가득 별 내림 약 3초 + 남는 별자리 1.2초 (12-08 비중 조정) + 여유
 		caster.tick(DT, i * DT)
 		for n in get_children():
 			if n is WaveRake:

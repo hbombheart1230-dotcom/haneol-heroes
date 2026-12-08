@@ -69,6 +69,7 @@ func _pulse() -> int:
 				hits += 1
 	if left > skill.hold_pulse * 0.5:
 		_draw_lines(skill.hold_pulse + 0.1, 1.0)
+		_twinkle()
 	if skill.twinkle_sfx != &"" and Feedback.instance:
 		Feedback.instance.play(skill.twinkle_sfx, 0.0, 1.0 + 0.05 * pulses)
 	return hits
@@ -79,8 +80,36 @@ func _draw_lines(duration: float, alpha_k: float) -> void:
 	if ctx.fx == null or duration <= 0.0:
 		return
 	for i in range(1, pts.size()):
+		var look := skill.hold_look
+		if look and look.ink_k > 0.0:  # 먹 테두리 먼저 (금빛 선이 밝은 바닥에 묻히지 않게)
+			ctx.fx.add_slash(pts[i - 1], pts[i], skill.line_core * skill.hold_core_k * look.ink_k, duration,
+				Color(look.ink_color, look.ink_color.a * alpha_k))
 		if skill.band_alpha > 0.0:  # FxLayer 붓 획은 넣은 폭의 2.4배로 그려진다 (ConstellationSkill.link와 같게)
 			ctx.fx.add_slash(pts[i - 1], pts[i], (skill.line_width + skill.line_edge_px * 2.0) / 2.4, duration,
 				Color(skill.fx_color, minf(skill.band_alpha * skill.hold_band_k, 1.0) * alpha_k))
 		ctx.fx.add_slash(pts[i - 1], pts[i], skill.line_core * skill.hold_core_k, duration, Color(skill.fx_color, skill.fx_color.a * alpha_k))
 		ctx.fx.add_ring(pts[i], skill.hold_star_px, duration, Color(1, 1, 1, alpha_k))
+
+
+## 고동 한 번의 반짝임: 박힌 별마다 흰 고리가 잠깐 커지고, 선마다 짧은 흰 획이 앞 별 → 뒤 별로 흐른다 (붓 획·고리, 그림만).
+func _twinkle() -> void:
+	var look := skill.hold_look
+	if look == null or ctx.fx == null or ctx.player == null or not ctx.player.is_inside_tree():
+		return
+	if look.twinkle_k > 0.0:
+		for i in range(1, pts.size()):
+			ctx.fx.add_ring(pts[i], skill.hold_star_px * look.twinkle_k, look.twinkle_time, Color(1, 1, 1, 0.9))
+	var n := look.flow_steps
+	if n <= 0:
+		return
+	var fx := ctx.fx
+	var line := pts.duplicate()
+	var w := skill.line_core * skill.hold_core_k * look.flow_width_k
+	for k in n:  # 흐름: k번째 토막을 k × (시간 / n)초 뒤에 (물리 틱, 멈춤·느림과 같이)
+		var u0 := float(k) / n
+		var u1 := float(k + 1) / n
+		TickDelay.after(ctx.player, look.flow_time * u0, func() -> void:
+			if not is_instance_valid(fx):
+				return
+			for i in range(1, line.size()):
+				fx.add_slash(line[i - 1].lerp(line[i], u0), line[i - 1].lerp(line[i], u1), w, look.flow_time / n + 0.08, look.flow_color))

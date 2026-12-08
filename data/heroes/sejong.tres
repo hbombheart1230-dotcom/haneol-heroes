@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Script" path="res://scripts/data/constellation_hold_look.gd" id="hold_look_s"]
 [ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
 [ext_resource type="Resource" path="res://data/heroes/charge_steps/sejong.tres" id="charge_steps"]
@@ -147,6 +148,13 @@ cast_anim = &"cast_dash"
 range_rings = false
 cast_lead = 0.08
 
+[sub_resource type="Resource" id="HoldLook_constellation"]
+script = ExtResource("hold_look_s")
+ink_k = 1.7
+twinkle_k = 2.2
+flow_steps = 4
+flow_time = 0.24
+
 [sub_resource type="Resource" id="Skill_charge"]
 script = ExtResource("s2")
 counter_tags = PackedStringArray("big")
@@ -166,13 +174,14 @@ star_burst_vfx = ExtResource("vs_star_shower")
 shower = true
 splash_radius = 110.0
 shower_damage_mult = 1.0
+shower_mult_by_stage = PackedFloat32Array(1.5, 2, 2.5, 3)
 shower_min_radius_mult = 0.6
 fall_art = ExtResource("star_fall")
 fall_size = 150.0
 fall_from = Vector2(220, -420)
 fall_angle_deg = 135.0
-fall_delay = 0.22
-star_step = 0.16
+fall_delay = 0.35
+star_step = 0.28
 shower_vfx = ExtResource("vs_star_shower")
 shower_ring_time = 0.35
 shower_ring_color = Color(1, 0.88, 0.5, 0.9)
@@ -197,7 +206,7 @@ rain_scatter = 0.8
 rain_early = 0.55
 rain_head_k = 0.37
 rain_land_vfx = ExtResource("vs_rain_land")
-rain_linger = 0.4
+rain_linger = 0.9
 rain_tail_k = 1.0
 rain_hit_vfx = ExtResource("vs_rain_hit")
 aim_assist_deg = 80.0
@@ -209,21 +218,23 @@ range_rings = false
 charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
+max_stars = 10
 reach = 525.0
 steer_min_reach = 260.0
 steer_max_reach = 820.0
 spread_degrees = 100.0
 aim_body_reach = 1.0
 aim_view_margin = 70.0
-view_keep_shape = false
-view_drop_outside = true
+view_keep_shape = true
+view_drop_outside = false
 view_min_scale = 0.4
 line_width = 62.0
 spread_by_stage = PackedFloat32Array(70, 100, 115, 130)
 spacing_by_stage = PackedFloat32Array(0.75, 0.9, 1.05, 1.2)
-hold_by_stage = PackedFloat32Array(0.4, 1, 1.6, 2.4)
-hold_core_k = 2.5
-hold_band_k = 1.6
+hold_by_stage = PackedFloat32Array(0.2, 0.5, 0.8, 1.2)
+hold_core_k = 3.2
+hold_band_k = 2.0
+hold_look = SubResource("HoldLook_constellation")
 hold_star_px = 34.0
 near_core_scale = 0.6
 line_core = 14.0

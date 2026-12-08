@@ -182,10 +182,12 @@ func test_view_pull_near_edge_does_not_collapse() -> void:
 			assert_bool(absf(q.x - c.x) <= half.x + 0.01 and absf(q.y - c.y) <= half.y + 0.01).is_true()
 
 
-## 화면 밖 별은 버림 (메인 결정 2026-12-02): 상자 안 별만 남고, 겨눈 마지막 별은 그대로, 다 밖이면 하나는 가장자리에. 세종 데이터는 켜져 있다.
+## 화면 밖 별은 버림 (메인 결정 2026-12-02): 상자 안 별만 남고, 겨눈 마지막 별은 그대로, 다 밖이면 하나는 가장자리에.
+## 12-08 실측: 세로 화면에서 가득 7별이 4별만 남아 별 내림이 짧았다 → 세종 데이터는 모양째 줄이기(view_keep_shape)로 (버림 길은 그대로 시험).
 func test_drop_outside_keeps_inside_and_last_star() -> void:
 	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
-	assert_bool(sk.view_drop_outside).is_true()
+	assert_bool(sk.view_drop_outside).is_false()
+	assert_bool(sk.view_keep_shape).is_true()
 	var lo := Vector2(-100, -100)
 	var hi := Vector2(100, 100)
 	var pts := PackedVector2Array([Vector2(10, 0), Vector2(300, 0), Vector2(-50, 50), Vector2(0, -400), Vector2(500, 500)])
