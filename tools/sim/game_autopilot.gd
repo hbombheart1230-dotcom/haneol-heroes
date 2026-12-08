@@ -30,12 +30,14 @@ var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exis
 class CasterTicker extends Node:
 	var caster: SkillCaster
 	var k := 4
-	var clock: Callable  # 판 시계 (초) — 봇 제스처 시각(bot._t)과 같은 시계 (예전 절대 틱은 둘째 판부터 봇 시계와 어긋나 모으기가 달라짐, 12-08)
+	var g0 := -1  # 판 시계 시작 틱 (_g0) — 봇 제스처 시각(bot._t)과 같은 시계 (예전 절대 틱은 둘째 판부터 봇 시계와 어긋나 모으기가 달라짐, 12-08).
+	# Callable 칸 + 람다로 두면 bench_loop가 이 스크립트를 extends로 풀지 못했다 (18.8 test_bench_loop, 클라우드 가르기로 확인)
 
 	func _physics_process(delta: float) -> void:
 		if caster == null or not is_instance_valid(caster):
 			return
-		caster.tick(delta, float(clock.call()) if clock.is_valid() else Engine.get_physics_frames() / 60.0)
+		var now := (int((Engine.get_physics_frames() - g0) * 1000 / 60) + 10000) / 1000.0 if g0 >= 0 else Engine.get_physics_frames() / 60.0
+		caster.tick(delta, now)  # = _wall_ms() / 1000
 		ChargeView.tick(caster, delta)
 		caster.finisher_cue.tick(caster, delta)
 		caster.queue_redraw()
@@ -256,7 +258,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var ticker := CasterTicker.new()
 	ticker.caster = caster
 	ticker.k = K
-	ticker.clock = func() -> float: return _wall_ms() / 1000.0
+	ticker.g0 = _g0
 	p.add_child(ticker)
 	p.move_child(ticker, caster.get_index() + 1)
 	var tc := m.get_node_or_null("TouchController")
