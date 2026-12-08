@@ -141,3 +141,17 @@ func test_per_boss_gauge_mult() -> void:
 	e.phase_invuln = 0.0
 	BossBreak.chip(e, e.poise.gauge_max * 0.5)
 	assert_float(BossBreak.ratio(e)).is_equal_approx(0.75, 0.01)
+
+
+## 영웅별 묶음 몫 (HeroData.break_cc_mult): 묶음 기술이 많은 영웅은 같은 기절로 게이지를 덜 깎는다.
+func test_hero_cc_mult_scales_stun_chip() -> void:
+	var b := _boss()
+	b.stun(1.0)
+	var full := b.poise.gauge
+	b.poise.gauge = 0.0
+	var hd := HeroData.new()
+	hd.break_cc_mult = 0.5
+	player.hero = hd
+	b.stun(1.0)
+	assert_float(b.poise.gauge).is_equal_approx(full * 0.5, 0.001)
+	assert_float((load("res://data/heroes/sejong.tres") as HeroData).break_cc_mult).is_less(1.0)
