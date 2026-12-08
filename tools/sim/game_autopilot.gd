@@ -366,5 +366,8 @@ func _trace_line(m: Node, bot: StageSim, miss: float) -> void:
 			each += " %d:%.2f,%.2f" % [e.ai_seed, e.global_position.x, e.global_position.y]
 	if _trace_rng:
 		each = " r %d" % (randi() % 100000) + each
+	var cam := root.get_camera_2d()
+	if _trace_max > 0 and cam:
+		each = " cam (%.3f,%.3f) sr %d" % [cam.get_screen_center_position().x, cam.get_screen_center_position().y, m.spawner.rng.state % 100000] + each
 	print("[vs-trace] seed %d miss %d f %d t %.3f ts %.2f p (%.2f,%.2f) hp %d n %d ch %d sp (%.1f,%.1f) ehp %d k %d" % [_game_seed, roundi(miss * 100.0), f,
 		m.state.elapsed, Engine.time_scale, p.global_position.x, p.global_position.y, p.health.current, list.size(), m.spawner.get_child_count(), sp.x, sp.y, ehp, m.state.kills] + each)
