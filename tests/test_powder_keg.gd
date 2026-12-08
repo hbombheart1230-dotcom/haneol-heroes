@@ -140,3 +140,15 @@ func test_placement_keeps_kegs_apart_and_off_the_hero() -> void:
 		assert_float(k.plan.at[i].length()).is_greater_equal(KEG.clear_radius)
 		for j in range(i + 1, k.plan.at.size()):
 			assert_float(k.plan.at[i].distance_to(k.plan.at[j])).is_greater_equal(KEG.min_gap)
+
+
+func test_dashing_through_a_keg_lights_it() -> void:
+	var hz := _host()
+	var k := _kegs(hz, [Vector2(0, 0), Vector2(900, 0)])
+	hz.player.global_position = Vector2(20, 0)
+	k._physics_process(1.0 / 60.0)
+	assert_bool(k.plan.lit(0)).is_false()  # 걸어서 닿기만 하면 안 붙음
+	hz.player._dash_time_left = 0.2  # 내닫는 중
+	k._physics_process(1.0 / 60.0)
+	assert_bool(k.plan.lit(0)).is_true()
+	assert_bool(k.plan.lit(1)).is_false()

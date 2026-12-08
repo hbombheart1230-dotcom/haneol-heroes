@@ -1,6 +1,6 @@
 class_name PowderKegs
 extends Node2D
-## 화약통들 (PowderKegData, 대마도부터 — 양날 장치). 누가 치든 (영웅 기본 공격·기술·탄, 적 탄, 다른 통 폭발) 심지가 붙고
+## 화약통들 (PowderKegData, 대마도부터 — 양날 장치). 누가 치든 (영웅 기본 공격·기술·탄·내닫기, 적 탄, 다른 통 폭발) 심지가 붙고
 ## fuse_time 뒤 터져 둘레의 적과 영웅을 모두 날린다. 계산은 KegPlan, 졸병 날리기는 EnemyFling.blast (타격감 세션 것).
 ## 기술이 닿았는지는 ElementEvents로 듣는다 (SkillContext가 판정 원·선을 &"strike"로 알린다 — 기술 파일은 통을 모른다).
 
@@ -129,6 +129,9 @@ func _physics_process(delta: float) -> void:
 		_hook_melee()
 		_place_all()
 	_scan_shots()
+	var p := host.player
+	if p.is_dashing() and plan.light_in(p.global_position, p.body_radius, data.body_radius, data.fuse_time) > 0:
+		_after_light()  # 내닫기로 지나가도 붙는다 (사용자 12-08: 세종은 기본 공격이 적에게만 쏘는 탄이라 통을 칠 길이 없었다)
 	var any_lit := false
 	for i in plan.at.size():
 		any_lit = any_lit or plan.lit(i)
