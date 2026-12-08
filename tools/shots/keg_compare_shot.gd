@@ -34,8 +34,8 @@ func _run() -> void:
 	var kegs := PowderKegs.new(KEG)  # host 없이 그림만 (물리는 host가 없어 쉰다)
 	holder.add_child(kegs)
 	kegs._placed = true
-	kegs.plan.add(Vector2(400, 860) / zoom)
-	kegs.plan.add(Vector2(580, 860) / zoom)
+	kegs.plan.add(Vector2(380, 880) / zoom)
+	kegs.plan.add(Vector2(570, 880) / zoom)
 	kegs.plan.fuse[1] = KEG.fuse_time * 0.5  # 붙어서 반쯤 탄 심지
 	var jar2 := Node2D.new()
 	holder.add_child(jar2)

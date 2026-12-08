@@ -238,4 +238,4 @@ func _draw_rim() -> void:
 			continue
 		var k := 1.0 - clampf(plan.fuse[i] / maxf(data.fuse_time, 0.001), 0.0, 1.0)
 		InkPaint.wash(rim, plan.at[i], data.blast_radius, Color(data.ring_color, 0.12 + 0.18 * k))
-		InkPaint.ring(rim, plan.at[i], data.blast_radius, Color(data.ring_color, 0.5 + 0.4 * k))
+		InkPaint.stamp(rim, InkPaint.BRUSH_RING, plan.at[i], float(i) * 1.3, Vector2.ONE * data.blast_radius * 2.0, Color(data.ring_color, 0.5 + 0.4 * k))  # 거친 붓 고리 (매끈한 원 대신, 그림 검사 12-08)

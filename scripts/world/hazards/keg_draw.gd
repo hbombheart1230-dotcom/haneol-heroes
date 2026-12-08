@@ -1,8 +1,9 @@
 class_name KegDraw
 extends RefCounted
 ## 화약통 그림 (사용자 12-08 "깨진 통 같고 물약 단지랑 구분이 안 된다"): 검게 그을린 원통 나무통 한 장 + 위로 꼰 심지(붓 획) +
-## 심지 끝 금빛·주황 불꽃(먹 방울, 깜박임) + 바닥 금빛 위험 고리(붓 고리). 빨강은 쓰지 않는다 (양날 장치 = 금·먹).
-## 붙으면 심지가 끝에서 통 쪽으로 타들어 가고 불꽃이 커진다. 그림 종류별로 모아 그린다 (고리 → 통 → 심지 → 불꽃: 그리기 호출을 묶기 위해).
+## 통에 두른 금빛 띠 둘(붓 획) + 심지 끝 금빛·주황 불꽃(먹 방울, 깜박임) + 불꽃에서 오르는 연기 한 줄. 빨강은 쓰지 않는다 (양날 = 금·먹).
+## 붙으면 심지가 끝에서 통 쪽으로 타들어 가고 불꽃이 커진다. 그림 종류별로 모아 그린다 (통 → 띠 → 심지 → 연기 → 불꽃: 그리기 호출을 묶기 위해).
+## (바닥 금빛 고리는 황토 바닥에서 안 보여 뺐다 — 12-08 촬영.)
 
 
 ## 통들을 그린다. t = 판 시계(초, 깜박임), lit_k(i) = 붙은 통의 심지 탄 정도 0~1 (안 붙음 = -1).
@@ -15,16 +16,22 @@ static func draw(c: CanvasItem, d: PowderKegData, plan: KegPlan, t: float) -> vo
 		return
 	var h := d.display_height
 	var w := h * d.texture.get_width() / maxf(d.texture.get_height(), 1.0)
-	for i in live:  # 금빛 위험 고리 (통 발밑)
-		var lit := plan.lit(i)
-		var a := d.ring_gold.a * ((0.75 + 0.25 * sin(t * 18.0)) if lit else 1.0)
-		InkPaint.stamp(c, InkPaint.BRUSH_RING, plan.at[i], 0.0, Vector2(d.body_radius * 3.0, d.body_radius * 1.5), Color(d.ring_gold, a))
 	for i in live:  # 통
 		c.draw_texture_rect(d.texture, Rect2(plan.at[i] - Vector2(w * 0.5, h * 0.85), Vector2(w, h)), false)
+	for i in live:  # 금빛 띠 둘 (통 높이 비율 d.hoops)
+		var lit := plan.lit(i)
+		var a := d.ring_gold.a * ((0.7 + 0.3 * sin(t * 30.0)) if lit else 1.0)
+		for y in d.hoops:
+			var yy := plan.at[i].y - h * 0.85 + h * y
+			InkPaint.along(c, InkPaint.STROKE, Vector2(plan.at[i].x - w * 0.47, yy), Vector2(plan.at[i].x + w * 0.47, yy), d.hoop_width, Color(d.ring_gold, a))
 	for i in live:  # 심지 (붙으면 끝에서부터 타들어 감)
 		var pts := fuse_points(d, plan.at[i], h, burn(d, plan, i))
 		if pts.size() >= 2:
 			InkPaint.path(c, InkPaint.STROKE, pts, d.fuse_width, d.fuse_color)
+	for i in live:  # 연기 한 줄 (불꽃에서 위로, 천천히 흔들림)
+		var pts := fuse_points(d, plan.at[i], h, burn(d, plan, i))
+		var sway := Vector2(sin(t * 2.3 + float(i)) * 0.35, -1.0).normalized()
+		InkPaint.tail(c, pts[pts.size() - 1], sway, d.smoke_length * (1.4 if plan.lit(i) else 1.0), d.smoke_width, d.smoke_color)
 	for i in live:  # 심지 끝 불꽃
 		var lit := plan.lit(i)
 		var pts := fuse_points(d, plan.at[i], h, burn(d, plan, i))
