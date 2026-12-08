@@ -23,6 +23,10 @@ var _game_seed := 0
 ## 같은 씨앗 갈림 찾기 (HH_AP_TRACE=N, 측정 전용): 판 첫 틱부터 N틱마다 [vs-trace] 줄 — 두 판의 첫 다른 줄이 갈린 곳.
 var _trace := int(OS.get_environment("HH_AP_TRACE")) if OS.get_environment("HH_AP_TRACE").is_valid_int() else 0
 var _f0 := -1
+## 갈림 찾기 자세히: HH_AP_TRACE_MAX(틱, 0 = 끝까지)까지만, HH_AP_TRACE_RNG=1이면 전역 난수 한 개를 뽑아 찍음 (모든 판이 똑같이 한 개씩
+## 더 뽑으니 판끼리 견주기는 그대로 — 갈리면 전역 난수를 쓴 횟수가 달랐다는 뜻), 적마다 버릇 씨앗:자리.
+var _trace_max := int(OS.get_environment("HH_AP_TRACE_MAX")) if OS.get_environment("HH_AP_TRACE_MAX").is_valid_int() else 0
+var _trace_rng := OS.get_environment("HH_AP_TRACE_RNG") == "1"
 ## 잘하는 봇 (probe 가지의 tests/sim_skilled.gd, 없으면 null): 반격 열리면 반격 — 시뮬 루프와 같게.
 var _skilled: Script = load("res://tests/sim_skilled.gd") if ResourceLoader.exists("res://tests/sim_skilled.gd") else null
 
@@ -347,7 +351,7 @@ func _skill_tick(c: SkillCaster) -> bool:
 
 func _trace_line(m: Node, bot: StageSim, miss: float) -> void:
 	var f := Engine.get_physics_frames() - _f0
-	if f % _trace != 0:
+	if f % _trace != 0 or (_trace_max > 0 and f > _trace_max):
 		return
 	var list := bot.enemies()
 	var sp := Vector2.ZERO
@@ -356,5 +360,11 @@ func _trace_line(m: Node, bot: StageSim, miss: float) -> void:
 		sp += e.global_position
 		ehp += e.health.current
 	var p: Player = bot.player
+	var each := ""
+	if _trace_max > 0:
+		for e: Enemy in list:
+			each += " %d:%.2f,%.2f" % [e.ai_seed, e.global_position.x, e.global_position.y]
+	if _trace_rng:
+		each = " r %d" % (randi() % 100000) + each
 	print("[vs-trace] seed %d miss %d f %d t %.3f ts %.2f p (%.2f,%.2f) hp %d n %d ch %d sp (%.1f,%.1f) ehp %d k %d" % [_game_seed, roundi(miss * 100.0), f,
-		m.state.elapsed, Engine.time_scale, p.global_position.x, p.global_position.y, p.health.current, list.size(), m.spawner.get_child_count(), sp.x, sp.y, ehp, m.state.kills])
+		m.state.elapsed, Engine.time_scale, p.global_position.x, p.global_position.y, p.health.current, list.size(), m.spawner.get_child_count(), sp.x, sp.y, ehp, m.state.kills] + each)
