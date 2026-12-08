@@ -17,6 +17,8 @@ var last_evade_big: bool = false
 ## 방금 회피가 원거리 탄이었나 (EnemyArrow): 반격 시간·둘레 휘청을 열지 않는다 (SkillCaster.on_evade).
 var last_evade_ranged: bool = false
 var hit_log := HitLog.new()  # 이 판에 무엇에 맞았나 (쓰러짐 화면 한 줄용)
+var hurt_beat := HurtBeat.new()  # 맞는 순간 멈춤·밀림·움찔 차례 (HurtFeelData)
+var knock := HeroKnock.new()  # 우두머리 강타에 날아감·뜸·쓰러짐 (HeroKnockData)
 var contact_src: Enemy = null  # 이번 프레임 가장 아프게 닿은 적 (맞은 기록용)
 
 ## 지정하면 _ready에서 아래 수치를 이 데이터로 덮어쓴다.
@@ -75,6 +77,8 @@ var move_decel_time: float = 0.0
 ## 근접 적중 반동: 남은 이동량(px/s)과 남은 시간.
 var _recoil_vel: Vector2 = Vector2.ZERO
 var _recoil_left: float = 0.0
+## 지금 반동이 맞는 순간 작은 밀림인지 (HurtBeat): 끌림·밀침·묶임이 오거나 내닫기를 시작하면 버린다.
+var _recoil_hurt: bool = false
 ## 영웅별 회피 이펙트·도착 효과 (hero.dash_style이 있을 때).
 var dash_runner: DashStyleRunner
 var _arrive_pending: bool = false
@@ -162,6 +166,7 @@ func apply_recoil(offset: Vector2, seconds: float = -1.0) -> void:
 	var t := maxf(seconds if seconds > 0.0 else Feedback.feel_data().recoil_time, 0.001)
 	_recoil_vel = offset / t
 	_recoil_left = t
+	_recoil_hurt = false
 
 
 ## 이번 프레임 걷기 속도: 목표 속도로 가속·감속 (영웅별 무게감, PlayerMove).
@@ -179,7 +184,7 @@ func is_dashing() -> bool:
 
 ## 대시 중, 피격 직후, 회피 무적 중이면 피해를 받지 않는다.
 func is_invulnerable() -> bool:
-	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0
+	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0 or knock.invulnerable()
 
 
 ## 추가 무적 부여 (더 긴 쪽 유지).
@@ -298,10 +303,16 @@ func compute_velocity(delta: float) -> Vector2:
 	_face_hold = maxf(_face_hold - delta, 0.0)
 	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)
+	if knock.active() or knock.invulnerable():
+		var kv := knock.step(delta)  # 날기·쓰러짐 동안은 걷기·내닫기 없음 (일어난 뒤 무적만 흐름)
+		if knock.active():
+			return kv
 	if not is_dashing():
 		return PlayerMove.step(self, delta)  # 걷기·느려짐·반동·끌림·미끄러짐
 	cc_guard.free_root()  # 내닫기로 묶기가 풀린다
 	cc_guard.break_push()  # 큰 한 방 밀림도 내닫기로 끊긴다 (영웅 제어 B1)
+	if _recoil_hurt:
+		_recoil_left = 0.0  # 맞는 순간 작은 밀림도 (내닫기 뒤에 남은 밀림이 다시 흐르지 않게)
 	return PlayerDash.step(self, delta)
 
 
@@ -311,6 +322,7 @@ func halt() -> void:
 	_glide_left = 0.0
 	_recoil_left = 0.0
 	cc_guard.stop_pull()
+	knock.stop()
 	ThrowHold.clear(self)  # 구역 넘기: 던질 때 돌린 몸·느려짐도 새 구역으로 가져가지 않는다
 	_walk_vel = Vector2.ZERO  # 걷던 속도도: 몸무게 그림(MoveBody)·걸음 먼지가 새 자리로 이어지지 않게
 	var view := get_node_or_null("PlayerView") as PlayerView
@@ -339,11 +351,14 @@ func _physics_process(delta: float) -> void:
 		PlayerDash.frame(self, delta, struck_before)
 		contact_src = null  # _touching_damage를 건너뛰므로 내닫기 전 적이 남지 않게 (맞은 기록)
 	apply_contact_damage(delta, 0 if dash_frame else _touching_damage())  # 대시 프레임은 끝 프레임까지 무적
+	var before := global_position
+	var want := velocity * delta  # move_and_slide가 부딪히면 velocity를 바꾸므로 앞에서 (벽 판정, 독립 검토)
 	move_and_slide()
 	if walk_area.size() >= 3:  # 무대의 걸을 수 있는 곳이 사각 경계를 대신한다 (배 밖·지붕 위로 나가지 않게, 경계를 따라 미끄러짐)
 		global_position = WalkArea.clamp_point(walk_area, global_position)
 	elif arena_rect.has_area():
 		global_position = global_position.clamp(arena_rect.position, arena_rect.end)
+	HeroKnockRun.after_move(self, global_position - before, want)  # 날아가다 벽·길의 적
 	if _arrive_pending:
 		_dash_arrived()
 

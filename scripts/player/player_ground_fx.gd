@@ -44,6 +44,9 @@ func _ready() -> void:
 	var cc := HeroCcReact.new()  # 제어당할 때 움찔·소리·묶임 먹 그물 (영웅 제어 B0, 몸 아래)
 	cc.player = player
 	add_child(cc)
+	var knock := HeroKnockFx.new()  # 날아감·뜸: 먹 자취·벽 먹 튐·착지 먼지·눕기 (HeroKnockData)
+	knock.player = player
+	add_child(knock)
 	var voice := HeroVoice.new()  # 영웅 기합 (HeroData.voice, 실제 판에서만)
 	voice.player = player
 	add_child(voice)
