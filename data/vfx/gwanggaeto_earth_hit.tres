@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+[resource]
+script = ExtResource("1_vfx")
+; 광개토 3번 맞은 자리 (12-08): 흙먼지·돌 조각 (번개 불티 대신), 빨강 없음
+gold_ring = false
+shape = 3
+count = 5
+aim = 2
+spread_deg = 110.0
+speed = Vector2(180, 380)
+damping = 3.0
+gravity = 900.0
+life = Vector2(0.22, 0.4)
+size = Vector2(10, 18)
+size_end = 0.5
+spin = 6.0
+color = Color(0.6, 0.48, 0.32, 1)
+color_end = Color(0.36, 0.3, 0.24, 0)
+hit_mark_size = 110.0
+hit_mark_time = 0.22
+hit_mark_color = Color(0.95, 0.85, 0.6, 1)

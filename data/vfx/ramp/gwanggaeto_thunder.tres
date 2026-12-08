@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
+colors = PackedColorArray(0.02, 0.03, 0.08, 1, 0.06, 0.14, 0.38, 1, 0.24, 0.55, 0.98, 1, 0.68, 0.88, 1, 1, 0.95, 0.99, 1, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+; 광개토 2번 벽력돌파 (12-08 사용자 '2번·3번이 비슷'): 번개 = 빠름, 푸른 번개 (보라·금빛 빼고)
+gradient = SubResource("g")
+skill_row = 0
+shape_glow = 0.7
+flash = 0.55
+shape_glow_color = Color(0.6, 0.85, 1, 1)

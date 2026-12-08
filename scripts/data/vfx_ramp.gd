@@ -8,7 +8,9 @@ extends Resource
 ## 영웅마다 두 줄: 기본 띠 (그림 줄 row×2)와 기술 모습 성장 1단계 '물듦' 짙은 띠 (row×2+1, deep — 없으면 기본 그대로).
 
 const HEROES := 4
-const ROWS := HEROES * 2
+## 영웅 띠 뒤에 붙는 기술 띠 (SKILL 차례 = skill_row): 한 영웅 안에서 기술끼리 겉모습을 가를 때 (광개토 2번 번개·3번 대지, 12-08).
+const SKILL: Array[String] = ["res://data/vfx/ramp/gwanggaeto_thunder.tres", "res://data/vfx/ramp/gwanggaeto_earth.tres"]
+const ROWS := HEROES * 2 + 2  # 셰이더 ink_decal의 줄 수와 같게 (SKILL 크기)
 const ATLAS_W := 256
 const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/vfx/ramp/gwanggaeto.tres",
 	"res://data/vfx/ramp/sejong.tres", "res://data/vfx/ramp/shin_saimdang.tres"]  # 영웅 넷 모두 그림에 닮 (2026-12-02)
@@ -17,6 +19,8 @@ const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/v
 @export var gradient: Gradient
 ## 한 장 띠 그림의 몇째 줄 (0~3, 영웅마다 다르게).
 @export_range(0, 3) var row: int = 0
+## 0 이상이면 영웅 줄 대신 기술 띠 줄 (SKILL의 차례). 짙은 띠 없음.
+@export var skill_row: int = -1
 ## 기술 모습 성장 1단계 '물듦'부터 쓰는 짙은 띠 (HeroLookGrowth, LookTier). 비면 기본 띠 그대로.
 @export var deep: Gradient
 ## 안 '다': 그림 모양대로 번지는 더하기 빛 세기 (0 = 끔). 빛 층에 그림 자체를 한 번 더 그려 그림 종류당 그리기 +1.
@@ -47,6 +51,12 @@ static func atlas() -> ImageTexture:
 			var u := float(x) / (ATLAS_W - 1)
 			img.set_pixel(x, base, r.gradient.sample(u))
 			img.set_pixel(x, base + 1, deep_g.sample(u))
+	for p in SKILL:
+		var r := load(p) as VfxRamp
+		if r == null or r.gradient == null or r.skill_row < 0:
+			continue
+		for x in ATLAS_W:
+			img.set_pixel(x, HEROES * 2 + r.skill_row, r.gradient.sample(float(x) / (ATLAS_W - 1)))
 	_atlas = ImageTexture.create_from_image(img)
 	return _atlas
 
@@ -73,5 +83,7 @@ static func pack(bright: float, flicker: float, twist: float, life: float, ramp:
 
 ## 이 띠가 지금 쓰는 한 장 띠 그림의 줄 (영웅 row×2, 물듦 이상이면 +1).
 static func atlas_row(ramp: VfxRamp) -> int:
+	if ramp.skill_row >= 0:
+		return HEROES * 2 + mini(ramp.skill_row, ROWS - HEROES * 2 - 1)
 	var r := clampi(ramp.row, 0, HEROES - 1)
 	return r * 2 + (1 if deep_rows[r] > 0 else 0)

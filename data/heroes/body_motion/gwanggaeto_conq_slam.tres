@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BodyMotionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_motion_data.gd" id="1_bm"]
+
+[resource]
+resource_name = "짧게 뛰어 대검 내려찍기"
+script = ExtResource("1_bm")
+kind = 3
+anims = Array[StringName]([&"jump_leap", &"attack3"])
+leap_px = 40.0
+leap_up = 0.1
+swing_sec = 0.32

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+[resource]
+script = ExtResource("1_vfx")
+; 광개토 3번 시전 (12-08): 뛰어오를 때 발밑 흙먼지 (번개 불티 대신)
+gold_ring = false
+shape = 4
+count = 8
+aim = 0
+speed = Vector2(120, 260)
+damping = 5.0
+life = Vector2(0.3, 0.5)
+size = Vector2(24, 40)
+size_end = 1.2
+color = Color(0.58, 0.48, 0.34, 0.8)
+color_end = Color(0.42, 0.36, 0.28, 0)

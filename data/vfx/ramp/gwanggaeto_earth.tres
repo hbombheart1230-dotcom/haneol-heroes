@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
+colors = PackedColorArray(0.05, 0.04, 0.03, 1, 0.24, 0.18, 0.12, 1, 0.55, 0.43, 0.27, 1, 0.92, 0.74, 0.36, 1, 0.99, 0.93, 0.74, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+; 광개토 3번 정복자의 일격 (12-08): 대지 = 무거움, 흙·돌빛에서 금빛 왕관으로 (번개 빛 없음, 빨강 없음)
+gradient = SubResource("g")
+skill_row = 1
+shape_glow = 0.35
+flash = 0.3
+shape_glow_color = Color(1, 0.82, 0.45, 1)
