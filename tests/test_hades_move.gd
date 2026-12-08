@@ -83,8 +83,14 @@ func test_trash_speed_ratio_near_hades() -> void:
 	for id in ["waegun_soldier", "archer", "waegun_heavy", "jurchen_soldier", "cc_mouse"]:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_float(e.move_speed / hero).override_failure_message(id).is_between(0.35, 0.62)  # 하데스 깡패 0.46·떼 0.56, 예전 한얼 0.19~0.35, 안 A 0.28~0.5 → 안 26 (시험판 8 "몹 이속 더 올려도 돼")
-	var boss := load("res://data/enemies/waegun_commander.tres") as EnemyData
-	assert_float(boss.move_speed).is_equal(85.0)  # 우두머리는 그대로 (B6 측정 따로)
+	# 우두머리는 정체성 속도 (적 다양화 1묶음, 메인 승인 12-08 — 유형마다 0~280/0~340): 영웅보다 빠르지만 않으면 된다.
+	for f in DirAccess.get_files_at("res://data/enemies"):
+		var b := load("res://data/enemies/" + f) as EnemyData if f.ends_with(".tres") else null
+		if b == null or not b.is_boss:
+			continue
+		assert_float(b.move_speed).override_failure_message(f).is_less_equal(hero)
+		if b.boss_feel:
+			assert_float(b.boss_feel.chase_speed).override_failure_message(f).is_less_equal(hero)
 
 
 func test_shots_fast_and_to_edge_by_default() -> void:
@@ -193,8 +199,8 @@ func test_crowd_fast_special_attackers_at_plan_a_speed() -> void:
 		if not f.ends_with(".tres"):
 			continue
 		var e := load("res://data/enemies/" + f) as EnemyData
-		if e == null or e.move_speed <= 90.0:
-			continue  # 우두머리·서 있는 것
+		if e == null or e.move_speed <= 90.0 or e.is_boss:
+			continue  # 서 있는 것, 우두머리 (우두머리는 정체성 속도 — test_trash_speed_ratio_near_hades)
 		var found: Array[EnemyAttackData] = []  # 제 공격·패턴만: 행동 덮어쓰기(여진 병사·무거운의 돌진 행동)와 성질은 떼로 둠
 		_attacks_in([e.attack, e.patterns], found, {})  # (B2에서 이들까지 되돌리면 우두머리·세종 엄폐 시험이 나빠져 B1로 감)
 		var special := f.contains("captain") or f.contains("drummer") or f.contains("horn")
