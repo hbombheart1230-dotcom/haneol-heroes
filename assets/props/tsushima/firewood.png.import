@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/firewood.png-00000000000000000000000000000000.ctex"
+uid="uid://bpmj02y7vkhik"
+path="res://.godot/imported/firewood.png-b30885ac104b3fe6b808f1d9336e8ed9.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/tsushima/firewood.png"
-dest_files=["res://.godot/imported/firewood.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/firewood.png-b30885ac104b3fe6b808f1d9336e8ed9.ctex"]
 
 [params]
 

@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/birch_stump.png-00000000000000000000000000000000.ctex"
+uid="uid://7xg46phs8n3d"
+path="res://.godot/imported/birch_stump.png-674e84ed70259e7905adacae15381303.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/four_garrisons/birch_stump.png"
-dest_files=["res://.godot/imported/birch_stump.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/birch_stump.png-674e84ed70259e7905adacae15381303.ctex"]
 
 [params]
 

@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/fish_rack.png-00000000000000000000000000000000.ctex"
+uid="uid://bbctchgidvi6f"
+path="res://.godot/imported/fish_rack.png-aeedd1b96e664e396e23de98881957ec.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/tsushima/fish_rack.png"
-dest_files=["res://.godot/imported/fish_rack.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/fish_rack.png-aeedd1b96e664e396e23de98881957ec.ctex"]
 
 [params]
 

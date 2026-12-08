@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/wooden_shields.png-00000000000000000000000000000000.ctex"
+uid="uid://4brar2u7uoqi"
+path="res://.godot/imported/wooden_shields.png-3f285857332c857eb5162a3e7915ae32.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/silla/wooden_shields.png"
-dest_files=["res://.godot/imported/wooden_shields.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/wooden_shields.png-3f285857332c857eb5162a3e7915ae32.ctex"]
 
 [params]
 

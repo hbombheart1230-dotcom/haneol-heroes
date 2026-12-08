@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/pottery.png-00000000000000000000000000000000.ctex"
+uid="uid://di6f1ji2o1062"
+path="res://.godot/imported/pottery.png-ff6c1468951e31ecd862f06ec4aa005d.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/silla/pottery.png"
-dest_files=["res://.godot/imported/pottery.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/pottery.png-ff6c1468951e31ecd862f06ec4aa005d.ctex"]
 
 [params]
 

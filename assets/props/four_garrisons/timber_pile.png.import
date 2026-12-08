@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/timber_pile.png-00000000000000000000000000000000.ctex"
+uid="uid://ba4ub2tjcw0qm"
+path="res://.godot/imported/timber_pile.png-5bb365d97d418793ff0b2e05eb73bc70.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/four_garrisons/timber_pile.png"
-dest_files=["res://.godot/imported/timber_pile.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/timber_pile.png-5bb365d97d418793ff0b2e05eb73bc70.ctex"]
 
 [params]
 

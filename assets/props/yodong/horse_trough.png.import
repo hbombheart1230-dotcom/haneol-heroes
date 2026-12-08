@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/horse_trough.png-00000000000000000000000000000000.ctex"
+uid="uid://uusaofrbype5"
+path="res://.godot/imported/horse_trough.png-5598badb368529e1341a56d93b101d82.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/yodong/horse_trough.png"
-dest_files=["res://.godot/imported/horse_trough.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/horse_trough.png-5598badb368529e1341a56d93b101d82.ctex"]
 
 [params]
 

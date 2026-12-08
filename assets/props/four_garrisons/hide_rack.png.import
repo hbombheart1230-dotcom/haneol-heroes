@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/hide_rack.png-00000000000000000000000000000000.ctex"
+uid="uid://30o72j3ors7"
+path="res://.godot/imported/hide_rack.png-3421d01852af343ca77cef3b1dd90fcd.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/four_garrisons/hide_rack.png"
-dest_files=["res://.godot/imported/hide_rack.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/hide_rack.png-3421d01852af343ca77cef3b1dd90fcd.ctex"]
 
 [params]
 

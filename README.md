@@ -277,6 +277,7 @@ Claude 개발 스킬: 프로젝트 범위 플러그인 `godot@awesome-gamedev-ag
 | 초충도 올챙이 구운 시트 (Meshy image-to-3d + 네 발 뼈대, 동작 없음) | 2026-12-08 생성·구움 (Meshy 작업 01a25489·01a2548a, 35크레딧) | 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음) | `assets/sprites/cc_tadpole/` ← `tools/bake/jobs/cc_tadpole.json`. 동작이 없어 쉬는 자세를 통째로 흔들어 구움 (`tools/bake/bake_wobble.gd`) |
 | 요동 방패병 구운 시트 (Meshy image-to-3d + 사람 뼈대·Dead 동작, 나머지 동작은 왜군 모델 동작을 옮김) | 2026-12-08 생성·구움 (Meshy 작업 01a2548b·01a2548c, 38크레딧) | 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음) | `assets/sprites/yodong_shield/` ← `tools/bake/jobs/yodong_shield.json` (신라 방패병 작업과 같은 짜임) |
 | 초충도2 갑옷 사마귀·묵포도 먹 사마귀 구운 시트 (1장 사마귀 모델을 청동 갑옷 빛·먹빛으로 다시 칠함, 0크레딧) | 2026-12-08 구움 | 유료 플랜 산출물 — Meshy 약관 (원본 .glb는 저장소에 없음) | `assets/sprites/cc2_armor_mantis/`·`assets/sprites/mk_mantis/` ← `tools/bake/jobs/cc2_armor_mantis.json`·`mk_mantis.json` (recolor) |
+| Claude Code Game Studios (Donchitos, 출시 절차 참고) | v1.3.0 abc0de79 | MIT | 출시 뒤 대응·버그 분류·긴 시간 시험·점검표 보강의 생각만 참고 (build/plan/post_launch_runbook.md 등), 코드·글 복사 없음 |
 
 HH 패치: `health/health.gd`의 피격 로그를 `verbose_debug`(기본 꺼짐)일 때만 출력하도록 변경. 원본은 매 피격마다 출력해 적 30마리 전투에서 성능 부담이 있다.
 

@@ -12,6 +12,7 @@ const BOSSES := {
 	"res://data/enemies/noryang_shimazu.tres": "noryang_shimazu",
 	"res://data/enemies/chochungdo2_mantis.tres": "cc2_mantis",
 	"res://data/enemies/mukpodo_squirrel.tres": "mukpodo_squirrel",
+	"res://data/enemies/myeongnyang_kurushima.tres": "myeong_kurushima",
 }
 
 

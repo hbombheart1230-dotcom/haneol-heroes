@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/cut_stones.png-00000000000000000000000000000000.ctex"
+uid="uid://d13o5dpegbhs7"
+path="res://.godot/imported/cut_stones.png-4835b33591ae3755d0bbeaa7285660f1.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/four_garrisons/cut_stones.png"
-dest_files=["res://.godot/imported/cut_stones.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/cut_stones.png-4835b33591ae3755d0bbeaa7285660f1.ctex"]
 
 [params]
 

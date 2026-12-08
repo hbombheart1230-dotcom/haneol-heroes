@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/wattle_fence.png-00000000000000000000000000000000.ctex"
+uid="uid://je4br0atwg2a"
+path="res://.godot/imported/wattle_fence.png-7c8aabcf5bbbbd5f5a93c034850412cb.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/silla/wattle_fence.png"
-dest_files=["res://.godot/imported/wattle_fence.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/wattle_fence.png-7c8aabcf5bbbbd5f5a93c034850412cb.ctex"]
 
 [params]
 

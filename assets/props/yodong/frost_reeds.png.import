@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/frost_reeds.png-00000000000000000000000000000000.ctex"
+uid="uid://dxlx5xpm33m2m"
+path="res://.godot/imported/frost_reeds.png-baf6f4612a8eaac3bf672ef637d64f09.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/yodong/frost_reeds.png"
-dest_files=["res://.godot/imported/frost_reeds.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/frost_reeds.png-baf6f4612a8eaac3bf672ef637d64f09.ctex"]
 
 [params]
 

@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/boat_overturned.png-00000000000000000000000000000000.ctex"
+uid="uid://coelbbxcbd8a3"
+path="res://.godot/imported/boat_overturned.png-99461276f5eae6ad92ad9fd68ec5bad8.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/tsushima/boat_overturned.png"
-dest_files=["res://.godot/imported/boat_overturned.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/boat_overturned.png-99461276f5eae6ad92ad9fd68ec5bad8.ctex"]
 
 [params]
 

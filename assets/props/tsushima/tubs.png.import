@@ -2,7 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-path="res://.godot/imported/tubs.png-00000000000000000000000000000000.ctex"
+uid="uid://jcese3usnsvx"
+path="res://.godot/imported/tubs.png-91f7a34eec0c90fc251759480b2e089b.ctex"
 metadata={
 "vram_texture": false
 }
@@ -10,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/props/tsushima/tubs.png"
-dest_files=["res://.godot/imported/tubs.png-00000000000000000000000000000000.ctex"]
+dest_files=["res://.godot/imported/tubs.png-91f7a34eec0c90fc251759480b2e089b.ctex"]
 
 [params]
 
