@@ -12,6 +12,10 @@ var _prev := Vector2(NAN, NAN)
 ## 걸음 기운 (W1): 걸으면 차고, 가득 찬 채 내닫으면 그 내닫기가 길게 나간다 (WalkChargeData, 긴 내닫기).
 var walk := WalkCharge.new()
 var _player: Player
+## 지난 틱에 내닫는 중이었나 (내닫기가 끝나는 틱을 알아 fallback).
+var _was_dashing := false
+## 안 나간 내닫기가 끝났고, 이어 내닫기 틈이 지나기를 기다리는 중 (fallback).
+var _pending := false
 
 
 ## 영웅의 내닫기 시작·끝에 잇는다 (tick이 처음에 부른다, 시험에서도 바로).
@@ -51,6 +55,8 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	if p == null or c.kit == null or not c.kit.dash_auto:
 		return false
 	if p.is_dead():
+		_was_dashing = false
+		_pending = false
 		walk.reset_all()  # 쓰러지면 고리·쌓인 긴 내닫기를 비운다 (Codex 10c0b185)
 		p.dash.reserved = 0
 		return false
@@ -58,12 +64,20 @@ func tick(c: SkillCaster, delta: float) -> bool:
 	walk.tick(delta, p.walk_velocity(), p.move_speed, p.is_dashing(), p.dash.charges)
 	_reserve(p)
 	if not p.is_dashing():
+		if _was_dashing and not _fired:
+			_pending = true  # 피하는 데 쓴 내닫기: 잠깐(fallback_delay) 이어 내닫기를 기다린 뒤 가까운 적 쪽으로 (검토 12-08)
+		_was_dashing = false
 		_fired = false
 		_prev = p.global_position
+		if _pending and p._since_dash_end >= _fallback_wait(c, p):
+			_pending = false
+			return fallback(c, p, c.enemy_source.call())
 		return false
 	if p.dash_kind == DashDirection.Kind.BACK and p.hero and p.hero.dash_dir and p.hero.dash_dir.backstep_enabled:
 		_fired = true  # 백스텝에서는 내닫기 자동 기술이 나가지 않는다
 		return false
+	_was_dashing = true
+	_pending = false  # 이어 내닫기: 앞 내닫기의 대신 펼침은 버리고 이번 내닫기로 (닿으면 그대로, 안 닿으면 끝난 뒤 다시)
 	var prev := _prev if _prev.is_finite() else p.dash_start_position()  # 내닫기 첫 틱: 박차고 나간 자리부터
 	_prev = p.global_position
 	var list: Array = c.enemy_source.call()
@@ -90,6 +104,52 @@ func _try_cast(c: SkillCaster, p: Player, list: Array, delta: float, prev: Vecto
 	last_target = hit
 	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.mult())
 	return true
+
+
+## 피하는 데 쓴 내닫기 (끝날 때까지 안 나감): SkillKit.dash_auto_fallback_range 안 가장 가까운 적 쪽으로 둘째 기술을 펼친다.
+## 몸을 그쪽으로 잠깐 돌린다. 아무도 없거나 대기 중이거나 백스텝이면 안 나감. 반환: 냈으면 true.
+func fallback(c: SkillCaster, p: Player, list: Array) -> bool:
+	var r := c.kit.dash_auto_fallback_range
+	if _fired or r <= 0.0 or not c.is_ready(SkillCaster.Slot.DASH):
+		return false
+	if p.dash_kind == DashDirection.Kind.BACK and p.hero and p.hero.dash_dir and p.hero.dash_dir.backstep_enabled:
+		return false
+	var en := nearest(p.global_position, list, r)
+	if en == null:
+		return false
+	_fired = true
+	last_target = en
+	var to := en.global_position - p.global_position
+	FaceTarget.look(p, to, c.kit.dash_auto_fallback_turn)
+	c.dash_aim = to
+	c.cast(SkillCaster.Slot.DASH, 0.0, c.kit.dash_auto_damage_mult * walk.mult())
+	c.dash_aim = Vector2.ZERO
+	return true
+
+
+## 펼치기 전 기다림: dash_auto_fallback_delay, 이어 내닫기 틈(chain_gap)이 있으면 그보다 길지 않게.
+static func _fallback_wait(c: SkillCaster, p: Player) -> float:
+	var w := c.kit.dash_auto_fallback_delay
+	if p.hero and p.hero.dash_dir and p.hero.dash_dir.chain_gap > 0.0:
+		w = minf(w, p.hero.dash_dir.chain_gap)
+	return w
+
+
+## at에서 range_px 안 가장 가까운 산 적 (어느 쪽이든).
+static func nearest(at: Vector2, list: Array, range_px: float) -> Enemy:
+	var best: Enemy = null
+	var best_d := range_px
+	for e in list:
+		if not is_instance_valid(e):
+			continue
+		var en := e as Enemy
+		if en == null or en.health.is_dead():
+			continue
+		var d := en.global_position.distance_to(at)
+		if d <= best_d:
+			best_d = d
+			best = en
+	return best
 
 
 ## 긴 내닫기가 적에 닿으면 그 자리에서 멈춘다 (사용자 2026-12-01 가안: 빈 곳으로 낼 때만 끝까지 — 적 너머로 지나쳐

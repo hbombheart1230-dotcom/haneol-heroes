@@ -49,6 +49,8 @@ var dash_auto := DashAutoSkill.new()
 var _attack: AutoAttack
 ## 마지막으로 낸 충전 기술의 모은 정도 (0~1): 다 모아 맞히면 점수 (ScoreFeed).
 var last_charge: float = 0.0
+## 내닫기 뒤 자동 둘째 기술이 겨눌 쪽 (영웅 → 적 벡터, DashAutoSkill 대신 겨눔). 다음 DASH 발동 한 번에 쓰고 비운다.
+var dash_aim := Vector2.ZERO
 ## 이번 cast가 칼 박힘 마무리면 그 데이터 (TapChain이 cast 동안만 넣는다 → SkillContext·시전 흔들림).
 var finisher_bite: BladeBiteData
 
