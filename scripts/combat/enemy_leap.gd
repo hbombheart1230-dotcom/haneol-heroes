@@ -25,6 +25,11 @@ var _trail: Array = []
 static var live: int = 0
 
 
+## 판 시작·시뮬 (main.gd, BossSim.reset_globals): 앞 판에서 _exit_tree를 못 타고 남은 셈을 비운다 (통합 18.8 Codex).
+static func reset() -> void:
+	live = 0
+
+
 ## 있으면 그림자가 영웅 대신 이 자리로 간다 (EnemyAttackData.land_behind — on_windup이 넣고, 몸이 나타나면 지움).
 const LEAP_GOAL := &"leap_goal"
 ## 무리 뛰기 표시 (공격 자료 meta, GroupCharge가 단다): 동시 상한을 한 사건으로 센다.

@@ -83,6 +83,7 @@ func _ready() -> void:
 	GameTime.reset()
 	FinisherBite.reset()
 	EnemyFling.reset()  # 졸병 날리기 주사위·간격을 판마다 처음부터 (같은 씨앗 같은 판)
+	EnemyLeap.reset()  # 뛰기·땅굴 예고 동시 상한 셈 (앞 판이 넘어오지 않게)
 	SceneBeat.reset()  # 장면 끝 박자 (지난 판 것이 남지 않게)
 	ArrowDeflect.reset()  # 일제 사격 되날림 수·'튕겨내기' 처음 한 번 글을 판마다 (검토: 앱을 켤 때 한 번만 뜨던 것)
 	EnemyAttack.active_windups = 0
