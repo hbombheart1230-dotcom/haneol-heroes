@@ -109,7 +109,7 @@ func _run() -> void:
 		if struck_ms < 0 and boss.attack.state != EnemyAttack.State.WINDUP:
 			struck_ms = Time.get_ticks_msec() - t0
 			boss.attack.hold_left = 9.0  # 한 번만
-			if cam:  # 카메라를 그 자리에 세워 영웅이 날아가는 것이 화면에서 보이게
+			if cam and not follow:  # 카메라를 그 자리에 세워 영웅이 날아가는 것이 화면에서 보이게 (follow면 게임 그대로)
 				cam.top_level = true
 				cam.global_position = spot + Vector2(0, 80)
 		if view and absf(view.rotation) > 1.0:
@@ -118,11 +118,9 @@ func _run() -> void:
 		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
 		lines.append("%d %d" % [Time.get_ticks_msec() - t0, boss.attack.state])
-		if cam and n % 4 == 1:  # 카메라가 영웅을 따라가나 (화면 중심·영웅 자리·한계)
-			print("[knock-gif-cam] ms %d hero %s screen %s cam %s off %s smooth %s/%.1f cur %s top %s ts %.2f dt %.3f pm %d" % [Time.get_ticks_msec() - t0,
-				str(player.global_position.round()), str(cam.get_screen_center_position().round()), str(cam.global_position.round()),
-				str(cam.offset.round()), str(cam.position_smoothing_enabled), cam.position_smoothing_speed, str(cam.is_current()), str(cam.top_level),
-				Engine.time_scale, get_root().get_process_delta_time() if false else 0.0, cam.process_mode])
+		if cam and n % 4 == 1:  # 카메라가 영웅을 따라가나 (화면 중심·영웅 자리)
+			print("[knock-gif-cam] ms %d hero %s screen %s" % [Time.get_ticks_msec() - t0, str(player.global_position.round()),
+				str(cam.get_screen_center_position().round())])
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
 	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)

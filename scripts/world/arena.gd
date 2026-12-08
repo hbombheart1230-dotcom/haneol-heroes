@@ -13,6 +13,8 @@ var props: StageProps
 ## 구역 표지 (ZoneData.landmarks, 흩뿌림 소품 바로 위·적 아래).
 var landmarks: LandmarkLayer
 var map: MapLayer
+## 지도 그림 끝이 한지로 번져 나가는 가장자리 (카메라가 지도 밖을 볼 수 있는 쪽만, MapFringe).
+var fringe: MapFringe
 ## 바닥 빛 웅덩이 (무대 look이 있을 때만).
 var lights: LightPools
 ## 가장자리 겹침 그림 (무대 look.overlay_texture, 지도 위·빛 아래).
@@ -46,6 +48,8 @@ func _ready() -> void:
 	map = MapLayer.new()
 	map.use_parent_material = false
 	add_child(map)
+	fringe = MapFringe.new()
+	add_child(fringe)
 	edge = MapLayer.new()
 	edge.use_parent_material = false
 	add_child(edge)
@@ -147,8 +151,14 @@ func clamp_camera(cam: Camera2D) -> void:
 	cam.zoom = Vector2.ONE * (theme.camera_zoom if theme else 1.0)
 	cam.set_meta(&"base_zoom", cam.zoom)
 	var r: Rect2 = map.rect if has_map() else Rect2(-10000000, -10000000, 20000000, 20000000)
-	if has_map():  # 전장 끝에 선 영웅이 HUD 밑에 깔리지 않게 위·아래만 넓힘
+	if has_map():  # 전장 끝에 선 영웅이 HUD 밑에 깔리지 않게 위·아래만 넓힘 → 넓힌 쪽은 그림 끝이 한지로 번져 나감
 		r = CameraBounds.limits(r, theme, cam.zoom.y, Feedback.feel_data())
+		var paper := theme.floor_base * 0.98 if theme else Ink.PAPER  # 한지 셰이더 평균 밝기
+		paper.a = 1.0
+		fringe.setup(map.rect, r.position.y < map.rect.position.y - 0.5, r.end.y > map.rect.end.y + 0.5, paper,
+			theme.floor_stain if theme else Ink.INK, Feedback.feel_data().map_fringe_px)
+	elif fringe:
+		fringe.setup(Rect2(), false, false, Ink.PAPER, Ink.INK)
 	cam.limit_left = int(r.position.x)
 	cam.limit_top = int(r.position.y)
 	cam.limit_right = int(r.end.x)
