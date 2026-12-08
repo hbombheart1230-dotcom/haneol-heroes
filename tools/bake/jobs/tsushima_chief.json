@@ -1,6 +1,7 @@
 {
   "name": "tsushima_chief",
   "model": "res://assets/models/meshy/tsushima_chief/web.glb",
+  "live3d_model": "res://assets/models/meshy/tsushima_chief/live.glb",
   "ortho_size": 2.6,
   "frame": 224,
   "style": "ink",
@@ -11,6 +12,10 @@
     "grain": 0.05
   },
   "lossy_quality": 0.5,
+  "live3d_id": "tsushima_pirate_chief",
+  "live3d_render_scale": 2.0,
+  "live3d_turn": 6.0,
+  "live3d_run_px": 98.8,
   "anims": [
     {
       "key": "idle",
@@ -116,6 +121,100 @@
       "yaw": 180,
       "start": 1.4,
       "end": 2.5
+    }
+  ],
+  "live_clips": [
+    {
+      "key": "l_chop",
+      "src": "Charged_Axe_Chop",
+      "from": "res://assets/models/meshy/biryeo_chieftain/animated.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        3.3,
+        3.55,
+        3.8,
+        4.15,
+        4.45,
+        4.8,
+        5.3
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_sweep",
+      "src": "Right_Hand_Sword_Slash",
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.15,
+        0.3,
+        0.4,
+        0.55,
+        0.9,
+        1.3
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_charge",
+      "src": "Male_Head_Down_Charge",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
+      "loop": true,
+      "aim": true
+    },
+    {
+      "key": "l_shout",
+      "src": "Sword_Shout",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.2,
+        0.5,
+        0.75,
+        0.95,
+        1.2,
+        2.0,
+        2.6
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_thrust",
+      "src": "Thrust_Slash",
+      "from": "res://assets/models/meshy/web_src/waegun_elite_animated.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.2,
+        0.35,
+        0.5,
+        0.75,
+        1.0,
+        1.3
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_cast",
+      "src": "Charged_Spell_Cast",
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.15,
+        0.3,
+        0.42,
+        0.62,
+        0.9,
+        1.3
+      ],
+      "strike_i": 4
     }
   ]
 }

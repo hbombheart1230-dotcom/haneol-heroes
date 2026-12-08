@@ -29,6 +29,8 @@ extends Resource
 @export var upper_blend_time: float = 0.08
 ## 바라보는 방향으로 도는 빠르기 (rad/s). 8방향 칸 없이 부드럽게.
 @export var turn_speed: float = 20.0
+## 걷기 동작이 1배속일 때 몸이 가는 빠르기 (화면 px/초). 0이 아니면 걷기 재생을 실제 이동에 맞춘다 (발 미끄럼 없게).
+@export var run_px_per_sec: float = 0.0
 ## 달리며 공격: 이 뼈들만 공격 동작을 따르고 다리는 달리기 그대로 (빈 배열이면 끔).
 @export var upper_bones: PackedStringArray = PackedStringArray()
 ## 뿌리 뼈 (수평 위치를 쉬는 자세로 고정: 굽기의 lock_root).
@@ -54,9 +56,14 @@ static func from_job(job: Dictionary) -> Live3DHeroData:
 	d.light = job.get("light", {})
 	d.ink = job.get("ink", {}) if job.get("style", "") == "ink" else {}
 	d.rigid = job.get("rigid", {})
-	for a in job.get("anims", []):
+	d.turn_speed = float(job.get("live3d_turn", d.turn_speed))
+	d.run_px_per_sec = float(job.get("live3d_run_px", 0.0))
+	# live_clips: 3D에만 있는 동작 (공격마다 고른 동작, EnemyAttackData.live_anim). 굽기는 anims만 굽는다.
+	for a in job.get("anims", []) + job.get("live_clips", []):
 		var c := {"key": String(a["key"]), "src": String(a.get("src", "")), "file": String(a.get("from", "")),
 			"loop": bool(a.get("loop", false))}
+		if a.has("strike_i"):  # 3D만의 동작: 맞닿는 칸 (times의 번호) — 시트에 없으니 여기서
+			c["strike_i"] = int(a["strike_i"])
 		if a.has("start"):
 			c["start"] = float(a["start"])
 		if a.has("end"):

@@ -4,22 +4,37 @@ extends RefCounted
 ## 3D 클래스를 쓰므로 3D를 끈 엔진(커스텀 안드로이드 템플릿)에서는 불러오지 않는다.
 
 static var _cache: Dictionary = {}
+## 만드는 중인 것 (판 시작에 프레임마다 조금씩, Live3DWarmRig — 우두머리 등장 72ms 끊김 12-08): 키 → 상태.
+## 일꾼 스레드로 만들면 끝낼 때 기다리지 않은 일 때문에 엔진이 멈춰 (클라우드 촬영 종료 abort) 주 스레드에서 나눠 만든다.
+static var _partial: Dictionary = {}
 
 
-## durations: 동작 키 → 초 (구운 시트의 칸 수 ÷ fps). 없으면 원본 구간 길이 그대로.
+## durations: 동작 키 → 초 (구운 시트의 칸 수 ÷ fps). 없으면 원본 구간 길이 그대로. 만드는 중이면 남은 것을 마저.
 static func get_or_build(d: Live3DHeroData, model: Node, durations: Dictionary) -> AnimationLibrary:
-	var key := d.resource_path if d.resource_path != "" else str(d.get_instance_id())
+	while not step(d, model, durations, d.clips.size()):
+		pass
+	return _cache[_key(d)]
+
+
+## 동작을 n개까지 더 만든다. 다 만들었으면 true (그 뒤 get_or_build는 바로 돌려준다).
+static func step(d: Live3DHeroData, model: Node, durations: Dictionary, n: int = 1) -> bool:
+	var key := _key(d)
 	if _cache.has(key):
-		return _cache[key]
-	var lib := AnimationLibrary.new()
+		return true
+	if not _partial.has(key):
+		var skel := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var bi := skel.find_bone(d.root_bone)
+		_partial[key] = {"lib": AnimationLibrary.new(), "i": 0, "sources": {},  # 파일 → 동작 (추가 파일은 동작 하나씩)
+			"root": NodePath("%s:%s" % [d.skeleton_path, d.root_bone]),
+			"rest": skel.get_bone_rest(bi).origin if bi >= 0 else Vector3.ZERO}
+	var st: Dictionary = _partial[key]
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	var skel := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var root_track := NodePath("%s:%s" % [d.skeleton_path, d.root_bone])
-	var bi := skel.find_bone(d.root_bone)
-	var rest := skel.get_bone_rest(bi).origin if bi >= 0 else Vector3.ZERO
-	var sources: Dictionary = {}  # 파일 → 동작 (추가 파일은 동작 하나씩)
-	for c in d.clips:
-		var src := _source(ap, String(c.get("file", "")), String(c.get("src", "")), sources)
+	var lib: AnimationLibrary = st["lib"]
+	while n > 0 and int(st["i"]) < d.clips.size():
+		var c: Dictionary = d.clips[st["i"]]
+		st["i"] = int(st["i"]) + 1
+		n -= 1
+		var src := _source(ap, String(c.get("file", "")), String(c.get("src", "")), st["sources"])
 		if src == null:
 			push_warning("live3d: no clip for %s" % c["key"])
 			continue
@@ -28,9 +43,21 @@ static func get_or_build(d: Live3DHeroData, model: Node, durations: Dictionary) 
 		# 칸 시각표는 구운 시트 길이로 맞추는 동작(영웅)에만. 적 공격은 원본 시각 그대로 두고 직접 놓는다 (EnemySprite3D).
 		var times: Array = c.get("times", []) if durations.has(c["key"]) else []
 		lib.add_animation(StringName(c["key"]), ClipSlicer.slice(src, win, out_len, bool(c.get("loop", false)),
-			root_track, rest, times))
+			st["root"], st["rest"], times))
+	if int(st["i"]) < d.clips.size():
+		return false
 	_cache[key] = lib
-	return lib
+	_partial.erase(key)
+	return true
+
+
+## 다 만들어 둔 것이 있나.
+static func has_built(d: Live3DHeroData) -> bool:
+	return _cache.has(_key(d))
+
+
+static func _key(d: Live3DHeroData) -> String:
+	return d.resource_path if d.resource_path != "" else str(d.get_instance_id())
 
 
 static func _source(ap: AnimationPlayer, file: String, src: String, sources: Dictionary) -> Animation:

@@ -28,7 +28,7 @@ func fires() -> Array:
 		return out
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
-		if e == null or not is_instance_valid(e) or e.data == null or e.data.ghost_color.a <= 0.0:
+		if e == null or not is_instance_valid(e) or e.data == null or e.data.ghost_color.a <= 0.0 				or e.data.ghost_fire_scale <= 0.0:  # 0 = 불 없음 (몸 불투명 규칙 12-08: 3D 우두머리 옷자락 위 불꽃이 비침으로 읽힘)
 			continue
 		if e.health and e.health.is_dead():
 			continue
