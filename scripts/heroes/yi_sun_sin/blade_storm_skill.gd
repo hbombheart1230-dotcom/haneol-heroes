@@ -16,6 +16,11 @@ extends SkillDef
 @export var final_launch: float = 40.0
 @export var slash_color: Color = Color(0.85, 0.95, 1.0, 1.0)
 @export var slash_color2: Color = Color(0.35, 0.65, 1.0, 1.0)
+@export var slash_tex: Texture2D
+@export var slash_w: float = 54.0
+@export var slash_time: float = 0.2
+@export var slash_reveal: float = 0.05
+@export var break_vfx: SkillVfxData
 @export var finish_wave: Texture2D
 @export var finish_wave_size: Vector2 = Vector2(154, 56)
 @export var finish_scale: float = 2.4
@@ -57,14 +62,17 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, k: int, n: int, gap:
 		if ctx.hit(en, dmg, k == 0):
 			hits += 1
 			SkillMultiHit.tick(ctx, en)
-	if is_instance_valid(ctx.fx):
+	if true:
 		var half := deg_to_rad(cone_deg) * 0.5
 		var a := dir.rotated(lerpf(-half, half, fmod(k * 0.618, 1.0)))
 		var mid := center + a * radius * lerpf(0.35, 0.75, fmod(k * 0.37, 1.0))
 		var cross := a.orthogonal().rotated(0.5 if k % 2 == 0 else -0.5)
 		var L := radius * lerpf(0.45, 0.7, fmod(k * 0.53, 1.0))
-		ctx.fx.add_slash(mid - cross * L * 0.5, mid + cross * L * 0.5, lerpf(9.0, 14.0, float(k) / n), 0.2,
-			slash_color if k % 3 != 2 else slash_color2)
+		if slash_tex:  # 해일 칼선과 같은 흰 초승달 붓 칼자국 (Feedback.vfx_strip)
+			Feedback.vfx_strip(slash_tex, mid - cross * L * 0.5, mid + cross * L * 0.5, slash_w * lerpf(0.8, 1.2, float(k) / n),
+				slash_time, slash_reveal)
+		else:
+			ctx.fx.add_slash(mid - cross * L * 0.5, mid + cross * L * 0.5, 4.0, 0.2, slash_color if k % 3 != 2 else slash_color2)
 	return hits
 
 
@@ -77,13 +85,18 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2) -> void:
 		ComboSteps.push_out(en, center, final_launch, final_knockback)
 		ctx.hit(en, dmg, true)
 	SkillMultiHit.finale(ctx)
-	if is_instance_valid(ctx.fx):
+	if true:
 		var side := dir.orthogonal()
 		for s: float in [-1.0, 1.0]:
 			var a := center + dir * radius * 0.15 + side * radius * 0.9 * s
 			var b := center + dir * radius * 0.95 - side * radius * 0.5 * s
-			ctx.fx.add_slash(a, b, 36.0, 0.35, slash_color)
+			if slash_tex:
+				Feedback.vfx_strip(slash_tex, a, b, slash_w * 2.6, slash_time * 1.8, slash_reveal * 1.5)
+			else:
+				ctx.fx.add_slash(a, b, 10.0, 0.35, slash_color)
 	ctx.impact(center + dir * radius * 0.55, dir, radius * 0.6)
+	if break_vfx:  # 해일 부서짐 (해일 칼선 마무리 그림 그대로)
+		Feedback.vfx_burst(break_vfx, center + dir * radius * 0.55, dir, vfx_level)
 	if finish_wave:
 		ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 			pr.direction = dir

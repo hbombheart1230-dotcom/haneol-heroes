@@ -113,6 +113,8 @@ func _run() -> void:
 		st.cast_anim = old_def.cast_anim
 		st.vfx_impact = old_def.vfx_impact
 		st.finish_wave = (old_def as HaeilSkill).wave_art
+		st.slash_tex = (old_def as HaeilSkill).cut.slash_tex
+		st.break_vfx = (old_def as HaeilSkill).cut.break_vfx
 		st.charge_aim = true
 		caster.kit.charge = st
 	var def := caster.def_of(slot)
