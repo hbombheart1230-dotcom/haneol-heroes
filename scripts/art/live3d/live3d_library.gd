@@ -4,11 +4,33 @@ extends RefCounted
 ## 3D 클래스를 쓰므로 3D를 끈 엔진(커스텀 안드로이드 템플릿)에서는 불러오지 않는다.
 
 static var _cache: Dictionary = {}
+## 판 시작에 뒤(일꾼 스레드)에서 미리 만들기 (EnemySprite3D.warm, 우두머리 등장 72ms 끊김 12-08): 같은 설정을
+## 두 곳에서 동시에 만들지 않게 잠근다. 등장이 미리 만들기보다 빠르면 끝날 때까지 기다렸다 받는다.
+static var _lock := Mutex.new()
 
 
 ## durations: 동작 키 → 초 (구운 시트의 칸 수 ÷ fps). 없으면 원본 구간 길이 그대로.
 static func get_or_build(d: Live3DHeroData, model: Node, durations: Dictionary) -> AnimationLibrary:
-	var key := d.resource_path if d.resource_path != "" else str(d.get_instance_id())
+	_lock.lock()
+	var lib := _get_or_build(d, model, durations)
+	_lock.unlock()
+	return lib
+
+
+## 이미 만들어 둔 것이 있나 (시험·도구용).
+static func has_built(d: Live3DHeroData) -> bool:
+	_lock.lock()
+	var yes := _cache.has(_key(d))
+	_lock.unlock()
+	return yes
+
+
+static func _key(d: Live3DHeroData) -> String:
+	return d.resource_path if d.resource_path != "" else str(d.get_instance_id())
+
+
+static func _get_or_build(d: Live3DHeroData, model: Node, durations: Dictionary) -> AnimationLibrary:
+	var key := _key(d)
 	if _cache.has(key):
 		return _cache[key]
 	var lib := AnimationLibrary.new()

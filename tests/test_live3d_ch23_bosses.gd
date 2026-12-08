@@ -110,6 +110,31 @@ func test_boss_gets_3d_when_on_and_sprite_when_off() -> void:
 		assert_int(off.sprite.sprite_frames.get_frame_count(&"idle_0")).is_greater(1)
 
 
+## 등장 끊김 (S20 72ms): 판 시작 warm이 동작 묶음을 뒤에서 미리 만들고, warm_rigs가 준비된 뒤 보이지 않는 리그를
+## 몇 프레임 그리고 스스로 지운다.
+func test_warm_prebuilds_library_and_warm_rig_cleans_up() -> void:
+	const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
+	const Prebuild := preload("res://scripts/art/live3d/live3d_prebuild.gd")
+	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
+	ProjectSettings.set_setting(Switch.SETTING, true)
+	var e: EnemyData = load(BOSSES.keys()[0])
+	var d := EnemySprite3D.live_data(e)
+	Lib._cache.clear()
+	EnemySprite3D.warm([e])
+	Prebuild.finish()
+	assert_bool(Lib.has_built(d)).is_true()
+	var holder := auto_free(Node.new()) as Node
+	add_child(holder)
+	EnemySprite3D.warm_rigs(holder)
+	assert_int(holder.get_child_count()).is_equal(1)
+	var t0 := Time.get_ticks_msec()
+	while holder.get_child_count() > 0 and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 만든다
+		await get_tree().process_frame
+	assert_int(holder.get_child_count()).is_equal(0)  # 예열 노드가 리그를 그리고 지운 뒤 스스로 빠짐
+	ProjectSettings.set_setting(Switch.SETTING, was)
+	EnemySprite3D.warm([])
+
+
 func _patterns(e: EnemyData) -> Array:
 	var out: Array = [e.attack]
 	out.append_array(e.patterns)

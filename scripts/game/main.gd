@@ -147,6 +147,7 @@ func begin_run() -> void:
 	FxWarmup.run(self, player.hero if player else null, stage_by_id(run_stage_id()))  # 효과 첫 사용 멈칫을 판 시작 때 미리
 	SheetPreload.stage(stage_by_id(run_stage_id()))  # 이 전장에서 나올 적 그림만 지금 읽는다 (시트 그림은 처음 쓸 때 읽음, 끊김 12-04)
 	DashLookFx.warm(player.hero if player else null)  # 고른 영웅의 내닫기 잔상 그림 (3D 영웅은 구운 그림을 이것만 쓴다)
+	EnemySprite3D.warm_rigs(self)  # 3D 우두머리 첫 그리기를 판 시작에 (등장 끊김 12-08)
 	_begin_build()
 	levels.begin()
 	GameSettings.want_stage_list = false  # 판이 시작됐다 (다시 켜거나 판이 끝나야 다시 목록)
