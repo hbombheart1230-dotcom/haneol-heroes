@@ -26,6 +26,7 @@ func _arrow(shooter: Enemy, at: Vector2, traveled: float) -> EnemyArrow:
 	a.damage = 20
 	a.radius = 14.0
 	a.direction = Vector2.RIGHT
+	a.visual_scale = 1.6  # 우두머리·두목 큰 탄
 	add_child(a)
 	a.global_position = at
 	a.traveled = traveled
@@ -80,3 +81,14 @@ func test_default_data_loads_from_tres() -> void:
 	var d := FriendlyFireData.get_default()
 	assert_str(d.resource_path).is_equal(FriendlyFireData.PATH)
 	assert_float(d.damage_mult).is_greater(0.0)
+
+
+func test_ordinary_shots_never_hit_allies() -> void:
+	var shooter := _enemy(Vector2(-300, 0))
+	var mate := _enemy(Vector2(0, 0))
+	var a := _arrow(shooter, Vector2(0, 0), 300.0)
+	a.visual_scale = 1.0  # 졸병 화살·총탄
+	assert_bool(FriendlyFire.check(a, _data())).is_false()
+	a.visual_scale = 1.3  # 정예도 아님
+	assert_bool(FriendlyFire.check(a, _data())).is_false()
+	assert_int(mate.health.current).is_equal(999)

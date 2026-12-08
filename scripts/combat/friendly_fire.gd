@@ -14,7 +14,7 @@ static var _list: Array = []
 static func check(a: EnemyArrow, d: FriendlyFireData = null) -> bool:
 	if d == null:
 		d = FriendlyFireData.get_default()
-	if d.damage_mult <= 0.0 or a.traveled < d.arm_px or not a.is_inside_tree():
+	if d.damage_mult <= 0.0 or a.visual_scale < d.min_shot_scale or a.traveled < d.arm_px or not a.is_inside_tree():
 		return false
 	var shooter := MetaRef.valid(a.shooter) as Enemy
 	var en := touching(a.global_position, a.radius, shooter, d, _enemies(a))
