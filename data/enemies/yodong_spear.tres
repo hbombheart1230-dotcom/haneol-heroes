@@ -10,12 +10,14 @@
 
 [sub_resource type="Resource" id="Attack_slam"]
 script = ExtResource("2_attack")
-trigger_range = 170.0
-windup = 0.6
-radius = 80.0
+kind = 6
+trigger_range = 280.0
+windup = 0.75
+length = 270.0
+width = 44.0
 damage = 19
-cooldown = 1.8
-recovery = 0.3
+cooldown = 2.0
+recovery = 0.6
 
 [resource]
 script = ExtResource("1_enemy")
