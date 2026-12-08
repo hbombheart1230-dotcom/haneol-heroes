@@ -314,3 +314,4 @@ blade_bite = ExtResource("blade_bite")
 dash_dir = ExtResource("dash_dir")
 combo_lock = ExtResource("combo_lock")
 hit_sfx = Array[StringName]([&"mat_water", &"mat_blade"])
+break_hit_mult = 1.5

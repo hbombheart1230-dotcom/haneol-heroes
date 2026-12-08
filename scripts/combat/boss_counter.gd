@@ -64,7 +64,7 @@ static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCou
 	print("[vs-counter] hit %s n %d" % [en.data.id, int(en.get_meta(HITS, 0))])  # probe 전용
 	if BossBreak.applies(en):
 		BossBreak.probe_tag = "counter"
-		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max)
+		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max * BossBreak.hit_mult(en))
 	if not BossBreak.broken(en):
 		BossReel.reel(en, d.reel)
 	var fb := Feedback.instance
