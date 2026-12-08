@@ -44,7 +44,7 @@ const PROMO_BACK := [
 	["res://data/enemies/mk_mantis_chief.tres", "res://data/enemies/mk_squirrel.tres"],
 ]
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev", "nob3", "nocry", "nogroup", "nopromo"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev", "nob3", "nocry", "nogroup", "nopromo", "noguest"]
 
 static var _base := {}
 
@@ -67,6 +67,12 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
+	if v == "noguest":  # 떠도는 적장 짝 (12-08): 이 전장 손님 표 끔
+		if st.waves:
+			_keep(st.waves, "guests")
+			st.waves.guests = null
+		print("[vs-variant] ns noguest")
+		return
 	if v == "nopromo":  # 승급 재사용 짝 (12-08): 이 전장 물결·중간 셋의 승급 사본을 원래 적으로 되돌림
 		var back := {}
 		for pr in PROMO_BACK:
