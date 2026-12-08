@@ -160,7 +160,7 @@ func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	assert_bool(Lib.has_built(d)).is_true()
 	assert_int(steps).is_greater(d.clips.size())  # 한 프레임에 다 만들지 않았다
 	await get_tree().process_frame
-	var parked := warm.get_child(0)
+	var parked := warm.get_node("Live3DWarm")
 	assert_bool(parked.parked()).is_true()  # 그리기 끔
 	assert_bool(parked.can_process()).is_false()  # 처리 끔 (동작 트리도 이것으로 멈춤)
 	assert_bool(warm.is_processing()).is_false()  # 일이 끝난 예열 노드도 처리 끔
@@ -177,6 +177,39 @@ func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	await get_tree().process_frame
 	assert_bool(is_instance_valid(warm)).is_false()
 	assert_bool(Warm.pooled().is_empty()).is_true()
+	ProjectSettings.set_setting(Switch.SETTING, was)
+	EnemySprite3D.warm([])
+
+
+## 묶음을 나눠 만드는 동안 모델은 트리 안 숨긴 곳에 (고아 노드 0 — 18.8 튜토리얼 시험 고아 4개), 판을 내리면 함께 지워진다.
+func test_warm_rig_keeps_model_in_tree_while_building() -> void:
+	const Lib := preload("res://scripts/art/live3d/live3d_library.gd")
+	const Warm := preload("res://scripts/art/live3d/live3d_warm_rig.gd")
+	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
+	ProjectSettings.set_setting(Switch.SETTING, true)
+	var e: EnemyData = load(BOSSES.keys()[0])
+	Lib._cache.clear()
+	Lib._partial.clear()
+	EnemySprite3D.warm([e])
+	var orphans := Node.get_orphan_node_ids().size()
+	var holder := Node.new()
+	add_child(holder)
+	EnemySprite3D.warm_rigs(holder)
+	var warm := holder.get_child(0)
+	var t0 := Time.get_ticks_msec()
+	while warm._model == null and Time.get_ticks_msec() - t0 < 8000:
+		await get_tree().process_frame
+	var model: Node3D = warm._model
+	assert_object(model).is_not_null()
+	assert_bool(model.is_inside_tree()).is_true()
+	assert_bool(model.is_visible_in_tree()).is_false()  # 부모 화면 세계에 그려지지 않는다
+	assert_bool(model.can_process()).is_false()
+	assert_int(Node.get_orphan_node_ids().size()).is_equal(orphans)
+	holder.free()  # 만드는 중 판이 끝남
+	assert_bool(is_instance_valid(model)).is_false()
+	assert_bool(Warm.pooled().is_empty()).is_true()
+	assert_int(Node.get_orphan_node_ids().size()).is_equal(orphans)
+	Lib._partial.clear()
 	ProjectSettings.set_setting(Switch.SETTING, was)
 	EnemySprite3D.warm([])
 

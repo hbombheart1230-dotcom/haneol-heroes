@@ -21,6 +21,8 @@ var jobs: Array = []
 static var _pool: Dictionary = {}
 static var _current: Node = null
 var _model: Node3D = null
+## 묶음 만드는 동안 모델을 둘 곳 (숨김·처리 끔): 모델을 트리 밖에 쥐면 판을 바로 내린 시험에 고아 노드 4개로 잡혔다 (18.8).
+var _hold: Node3D = null
 var _rig: Node = null
 var _left: int = 0
 var _waited: float = 0.0
@@ -82,8 +84,10 @@ func _process(delta: float) -> void:
 		if _model == null:
 			jobs.pop_front()
 			return
+		_holder().add_child(_model)  # 판이 끝나면 이 노드와 함께 지워진다
 	if not Library.step(d, _model, jobs[0][1], CLIPS_PER_FRAME):  # 1) 동작 묶음
 		return
+	_hold.remove_child(_model)  # 리그가 자기 화면 세계로 가져간다
 	_rig = (load(RIG_SCRIPT) as GDScript).new()
 	_rig.name = "Live3DWarm"
 	add_child(_rig)
@@ -99,9 +103,17 @@ func _exit_tree() -> void:
 			_pool.erase(k)
 	if _current == self:
 		_current = null
-	if _model and not _model.is_inside_tree():
-		_model.free()  # 묶음 만드는 중 판이 끝남
-		_model = null
+
+
+## 모델 둘 곳: 숨긴 3D 노드 (부모 화면 세계에 그려지지 않고, 처리 끔이라 모델의 동작 재생기도 멈춤).
+func _holder() -> Node3D:
+	if _hold == null:
+		_hold = Node3D.new()
+		_hold.name = "ModelHold"
+		_hold.visible = false
+		_hold.process_mode = Node.PROCESS_MODE_DISABLED
+		add_child(_hold)
+	return _hold
 
 
 ## 모델을 다 읽었나 (뒤에서 읽기 끝, 또는 이미 캐시에).
