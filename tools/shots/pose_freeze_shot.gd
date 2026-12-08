@@ -36,6 +36,8 @@ func _run() -> void:
 		var col := i % 2
 		var row := i / 2
 		var e := spawner.spawn_at(d, player.global_position + Vector2(-150 + col * 300, -260 + row * 260))
+		if e == null:
+			continue
 		e.set_physics_process(false)
 		e.set_process(false)
 		var has := d.sprite_sheet.has_anim(anim)

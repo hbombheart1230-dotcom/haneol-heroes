@@ -63,3 +63,10 @@ func test_wobble_lunge_goes_out_and_back() -> void:
 	var cfg := {"lunge": 0.5}
 	assert_float(BakeWobble.transform(Transform3D(), cfg, 3, 6).origin.z).is_equal_approx(0.5, 0.001)
 	assert_float(BakeWobble.transform(Transform3D(), cfg, 0, 6).origin.z).is_equal_approx(0.0, 0.001)
+
+
+func test_hold_lies_flat_through_the_middle() -> void:
+	assert_float(BakeWobble.hold_curve(0.0)).is_equal_approx(0.0, 0.001)
+	assert_float(BakeWobble.hold_curve(0.25)).is_equal_approx(1.0, 0.001)
+	assert_float(BakeWobble.hold_curve(0.5)).is_equal_approx(1.0, 0.001)
+	assert_float(BakeWobble.hold_curve(1.0)).is_equal_approx(0.0, 0.001)
