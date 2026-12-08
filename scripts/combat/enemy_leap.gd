@@ -85,8 +85,9 @@ static func lift(e: Enemy) -> float:
 	var lock := maxf(a.data.leap_lock, 0.01)
 	if left <= lock:
 		return f.jump_height * pow(left / lock, 2.0)  # 떨어짐 (끝에 빨라짐)
-	var follow := maxf(a.data.windup - lock, 0.01)
-	var u := clampf((a.data.windup - left) / (follow * maxf(f.jump_rise, 0.01)), 0.0, 1.0)
+	var total := maxf(a._windup_total, a.data.windup)  # 처음 쓰는 기술의 늘어난 예고까지 (독립 검토)
+	var follow := maxf(total - lock, 0.01)
+	var u := clampf((total - left) / (follow * maxf(f.jump_rise, 0.01)), 0.0, 1.0)
 	return f.jump_height * (1.0 - pow(1.0 - u, 2.0))  # 솟음 (처음 빠름)
 
 

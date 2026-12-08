@@ -32,6 +32,9 @@ static func setup(e: Enemy) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(enemy) or enemy.health == null or enemy.health.is_dead() or enemy.has_meta(EnemyDeathPose.META):
+		if _shout >= 0.0:  # 외치다 쓰러짐: 맡은 박자를 돌려준다 (다른 이가 곧 이끔, 독립 검토)
+			_shout = -1.0
+			_release()
 		return
 	var hero := MetaRef.valid(enemy.target) as Player
 	if hero == null:
@@ -56,8 +59,16 @@ func _physics_process(delta: float) -> void:
 	enemy.set_meta(&"pose", ["shout", EnemyAttack.now_sec() + data.shout_time])  # 외치는 몸짓 (EnemySprite.pose_anim, 칸이 없으면 그대로)
 
 
+## 공유 박자를 곧 다시 열어 둔다 (맡았는데 아무도 못 뛰었을 때).
+func _release() -> void:
+	var host := enemy.get_parent() if is_instance_valid(enemy) else null
+	if data.shared and host:
+		host.set_meta(NEXT, EnemyAttack.now_sec() + 1.0)
+
+
 ## 둘레 졸병(고참 포함) count명이 한꺼번에 돌진 예고를 시작한다.
 func charge_now(hero: Player) -> void:
+	var before := charges
 	var group: Array[Enemy] = [enemy]
 	var host := enemy.get_parent()
 	if host:
@@ -91,7 +102,9 @@ func charge_now(hero: Player) -> void:
 				a.target_point = e.global_position + lane * d.length
 			if d.leap and data.spread_px > 0.0:  # 떨어질 자리를 영웅 둘레 고리에 나눠 둠 (원이 한데 겹치지 않게, 사이로 빠질 틈)
 				var ang := TAU * ring / float(maxi(data.count + data.entry_count, 1)) + float(posmod(e._seed_id(), 628)) * 0.01
-				e.set_meta(EnemyLeap.LEAP_GOAL, hero.global_position + Vector2.from_angle(ang) * data.spread_px)
+				var goal := hero.global_position + Vector2.from_angle(ang) * data.spread_px
+				goal = WalkArea.clamp_point(hero.walk_area, goal) if hero.walk_area.size() >= 3 else goal  # 걸을 수 있는 곳 안 (벽·물가 밖에 떨어지지 않게, 독립 검토)
+				e.set_meta(EnemyLeap.LEAP_GOAL, goal)
 				ring += 1
 			EnemyActions.on_windup(e)
 			var back := Back.new()  # 되돌리기는 졸병이 맡는다 (고참이 먼저 사라져도 돌진이 끝난 뒤 되돌림)
@@ -102,6 +115,8 @@ func charge_now(hero: Player) -> void:
 			charges += 1
 		else:
 			AttackSwap.restore(a, was)
+	if charges == before:
+		_release()
 
 
 ## 물결이 바뀐 뒤 첫 박자: 영웅에게서 entry_range 안의 가장 가까운 구역 표지(왜구 배) 자리에 entry_count명을 새로 낸다 (같이 뛰어내림).
@@ -116,11 +131,12 @@ func _entry(hero: Player) -> Array[Enemy]:
 	var at := _landmark_near(sp, hero.global_position)
 	if at == Vector2.INF:
 		return out
-	sp.set_meta(ENTRY_WAVE, wave)
 	for i in data.entry_count:
 		var e := sp.spawn_at(enemy.data, at + Vector2(-50.0 + 50.0 * i, data.entry_ahead_px), Callable(), true)  # 표지 앞 (배 몸통 막는 원 밖)
 		if e:
 			out.append(e)
+	if not out.is_empty():  # 하나도 못 냈으면(살아 있는 수 상한) 다음 박자에 다시 (독립 검토)
+		sp.set_meta(ENTRY_WAVE, wave)
 	return out
 
 
