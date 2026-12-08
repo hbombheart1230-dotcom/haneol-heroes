@@ -53,7 +53,8 @@ func on_hero_dash(dir: Vector2) -> void:
 
 func _blocked() -> bool:
 	return enemy.health == null or enemy.health.is_dead() or EnemyLeap.is_hidden(enemy) or enemy._stun_left > 0.0 \
-		or enemy.is_frozen() or (enemy.attack != null and enemy.attack.state == EnemyAttack.State.WINDUP)
+		or enemy.is_frozen() or (enemy.attack != null and enemy.attack.state == EnemyAttack.State.WINDUP) \
+		or (enemy.launch != null and enemy.launch.lift() > 0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -71,12 +72,17 @@ func _physics_process(delta: float) -> void:
 			_cool = data.cooldown
 			copies += 1
 	if _left > 0.0:
-		var step := minf(delta, _left)
-		_left -= step
-		var next := enemy.global_position + _dir * _dist * step / maxf(data.duration, 0.001)
-		var sp := enemy.get_parent() as EnemySpawner
-		enemy.global_position = sp.bounded(next) if sp else next
-		_streak = data.streak_life
+		if _blocked() or enemy.has_meta(EnemyDeathPose.META):  # 내닫는 중에 기절·밀림·쓰러짐이면 멈춤 (독립 검토)
+			_left = 0.0
+		else:
+			var step := minf(delta, _left)
+			_left -= step
+			var next := enemy.global_position + _dir * _dist * step / maxf(data.duration, 0.001)
+			var stop := EnemyActions.charge_stop(enemy, next)  # 벽·장애물 앞에서 멈춤
+			if stop.distance_to(next) > 0.5:
+				_left = 0.0
+			enemy.global_position = stop
+			_streak = data.streak_life
 	if _streak > 0.0 or _left > 0.0:
 		queue_redraw()
 
