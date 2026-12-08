@@ -84,6 +84,12 @@ func begin_warn() -> void:
 	var vel := p.velocity if p else Vector2.ZERO
 	var view := host.view_rect()
 	spots = EventPlan.centers(data, EventPlan.first_center(data, hero, vel, pts, view, rng), view, rng)
+	if data.boss_clear > 0.0:
+		var bosses := PackedVector2Array()
+		for b in get_tree().get_nodes_in_group(Enemy.BOSS_GROUP):
+			if b is Node2D and is_instance_valid(b):
+				bosses.append((b as Node2D).global_position)
+		spots = EventPlan.keep_off(spots, bosses, data.boss_clear, view)
 	angle = deg_to_rad(data.angle_deg + rng.randf_range(-data.angle_jitter_deg, data.angle_jitter_deg))
 	_play(data.warn_sfx, 1.0)
 	queue_redraw()

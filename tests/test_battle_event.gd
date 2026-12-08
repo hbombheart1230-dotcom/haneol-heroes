@@ -173,3 +173,9 @@ func test_lingering_field_holds_other_events_and_moves_the_hero_in() -> void:
 	ea._physics_process(0.1)
 	assert_float(hz.player.global_position.x).is_less(60.0)  # 가운데로 끌림
 	assert_vector(ea.flee_dir(hz.player.global_position, 20.0)).is_not_equal(Vector2.ZERO)
+
+
+func test_spots_keep_off_a_big_boss() -> void:
+	var out := EventPlan.keep_off(PackedVector2Array([Vector2(100, 0), Vector2(0, -600)]), PackedVector2Array([Vector2.ZERO]), 420.0, VIEW)
+	assert_float(out[0].length()).is_greater_equal(419.0)
+	assert_vector(out[1]).is_equal(Vector2(0, -600))

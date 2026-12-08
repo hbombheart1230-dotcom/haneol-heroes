@@ -50,6 +50,21 @@ static func clamp_in(p: Vector2, view: Rect2, margin: float) -> Vector2:
 	return p.clamp(r.position, r.end)
 
 
+## 자리들을 우두머리 둘레 clear 밖으로 민다 (우두머리 → 자리 방향으로, 겹치면 아래로). clear 0이면 그대로.
+static func keep_off(spots: PackedVector2Array, bosses: PackedVector2Array, clear: float, view: Rect2) -> PackedVector2Array:
+	if clear <= 0.0 or bosses.is_empty():
+		return spots
+	var out := PackedVector2Array()
+	for s in spots:
+		var p := s
+		for b in bosses:
+			var v := p - b
+			if v.length() < clear:
+				p = b + (v.normalized() if v.length_squared() > 1.0 else Vector2.DOWN) * clear
+		out.append(clamp_in(p, view, 40.0))
+	return out
+
+
 ## 점 p(몸 반지름 r)가 자리 c(줄이면 방향 angle)의 모양에 걸치는가.
 static func covers(d: BattleEventData, c: Vector2, angle: float, p: Vector2, r: float) -> bool:
 	match d.shape:
