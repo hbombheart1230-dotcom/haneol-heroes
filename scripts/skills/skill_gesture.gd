@@ -23,8 +23,20 @@ func move(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
 	if not c.input.is_from(SkillInput.Source.GESTURE) or c.input.index != index:
 		return
 	c.input.update(time)
-	if c.input.state == SkillInput.State.PRESSED and pos.distance_to(origin) > c.kit.gesture_tap_slop:
+	if c.input.state == SkillInput.State.PRESSED and pos.distance_to(origin) > slop(c, time):
 		c.input.reset()
+
+
+## 이동으로 바뀌는 거리: 누른 직후(gesture_slop_grace)는 gesture_tap_slop (빠른 끌기 = 이동), 그 뒤 판정 중은 gesture_hold_slop.
+static func slop(c: SkillCaster, time: float) -> float:
+	if c.input.held(time) < c.kit.gesture_slop_grace:
+		return c.kit.gesture_tap_slop
+	return maxf(c.kit.gesture_hold_slop, c.kit.gesture_tap_slop)
+
+
+## 제자리 누름 판정 중 (제스처, 모으기 시작 전): 이동 손가락이 영웅을 걷게 하지 않는다.
+static func pending(c: SkillCaster, index: int) -> bool:
+	return c.input.is_from(SkillInput.Source.GESTURE) and c.input.index == index and c.input.state == SkillInput.State.PRESSED
 
 
 func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
@@ -34,8 +46,11 @@ func up(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
 	if c.input.state == SkillInput.State.PRESSED:
 		last_tap = time
 	elif c.input.state == SkillInput.State.CHARGING and too_short(c, time):
-		c.input.reset()  # 첫 마디 전에 뗌: 아무것도 안 나가고 재사용 대기도 그대로
-		return SkillCaster.Slot.NONE
+		c.input.reset()  # 첫 마디 전에 뗌: 모으기는 안 나가고 재사용 대기도 그대로
+		var linked := link_slot(c)  # 내닫기 연계 안이면 예전처럼 파도격·반격 (시작 0.35 < 연계 0.45, 검토 12-08)
+		if linked != SkillCaster.Slot.NONE:
+			c.cast(linked)
+		return linked
 	return c.on_release(index, time)
 
 
@@ -69,11 +84,7 @@ static func min_charge_time(c: SkillCaster) -> float:
 ## 이동 손가락을 뗄 때 대시 중·직후면 dash 기술, 반격 시간이면 반격
 ## (실기기 피드백: 튕기고 탭은 너무 안 나옴). 반환: 발동했으면 true.
 func dash_release(c: SkillCaster) -> bool:
-	if c.player == null or c.player.is_dead():
-		return false
-	var slot := SkillCaster.Slot.COUNTER if c.is_counter_open() and c._dash_link() else SkillCaster.Slot.NONE
-	if slot == SkillCaster.Slot.NONE and c._dash_link_casts() and c.is_ready(SkillCaster.Slot.DASH):
-		slot = SkillCaster.Slot.DASH
+	var slot := link_slot(c)
 	if slot == SkillCaster.Slot.NONE:
 		return false
 	c.cast(slot)
@@ -81,6 +92,17 @@ func dash_release(c: SkillCaster) -> bool:
 	if c.input.is_from(SkillInput.Source.BUTTON) and c.input.state == SkillInput.State.PRESSED:
 		c.input.consume()
 	return true
+
+
+## 지금 손을 떼면 나갈 내닫기 연계 기술 (반격 시간이면 반격, 대시 중·직후면 dash 기술), 없으면 NONE.
+static func link_slot(c: SkillCaster) -> SkillCaster.Slot:
+	if c.player == null or c.player.is_dead():
+		return SkillCaster.Slot.NONE
+	if c.is_counter_open() and c._dash_link():
+		return SkillCaster.Slot.COUNTER
+	if c._dash_link_casts() and c.is_ready(SkillCaster.Slot.DASH):
+		return SkillCaster.Slot.DASH
+	return SkillCaster.Slot.NONE
 
 
 ## 플릭(대시) 등으로 이 제스처를 스킬 없이 끝낸다.

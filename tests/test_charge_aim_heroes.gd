@@ -86,7 +86,7 @@ func _charge_and_release(drag: bool) -> void:
 	var at := Vector2(400, 900)
 	_touch(at, 0.0, true)
 	var t := 0.0
-	for i in 50:  # 0.45초 시작 + 첫 마디 (12-08)
+	while t < caster.kit.gesture_hold_threshold + 0.38:  # 모으기 시작 + 첫 마디 (12-08), 모은 양은 시작 시간과 상관없이 같게
 		t += DT
 		_step(t)
 	assert_bool(caster.is_charging()).is_true()
