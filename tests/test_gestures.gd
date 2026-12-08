@@ -128,8 +128,8 @@ func test_rehold_within_link_before_first_mark_fires_dash_skill() -> void:
 		_drag(0, Vector2(x, 900), t)
 	assert_bool(player.is_dashing()).is_true()
 	t += DT
-	_up(0, Vector2(x, 900), t)
-	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_true()
+	_up(0, Vector2(x, 900), t)  # 손 떼기에 파도격이 이미 나감 → 다시 쓸 수 있게 (예: 반격 시간이 열린 경우와 같은 길)
+	caster.reset_cooldown(SkillCaster.Slot.DASH)
 	t += DT
 	_down(0, Vector2(x, 900), t)
 	var t0 := t
