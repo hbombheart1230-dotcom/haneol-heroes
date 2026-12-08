@@ -15,6 +15,8 @@ var pulses := 0
 ## 이번 별자리의 펄스 수 = floor(hold / hold_pulse) (프레임과 무관, 12-08 고침: 60fps에서 0.9초가 2번이던 것).
 var total := 0
 var _t := 0.0
+## 고동마다 선 따라 흐르는 빛의 예약 (cancel이 지운다).
+var _flow_timers: Array[Node] = []
 
 
 func _init(p_skill: ConstellationSkill, p_ctx: SkillContext, p_pts: PackedVector2Array, hold: float) -> void:
@@ -34,6 +36,10 @@ func done() -> bool:
 
 func cancel() -> void:
 	_done = true
+	for t in _flow_timers:  # 구역 넘기·쓰러짐: 예약해 둔 흐름 획도 그리지 않는다 (검토 12-08, StarShower._tail_timers와 같게)
+		if is_instance_valid(t):
+			t.queue_free()
+	_flow_timers.clear()
 
 
 ## 한 틱: 맞힌 수.
@@ -108,8 +114,10 @@ func _twinkle() -> void:
 	for k in n:  # 흐름: k번째 토막을 k × (시간 / n)초 뒤에 (물리 틱, 멈춤·느림과 같이)
 		var u0 := float(k) / n
 		var u1 := float(k + 1) / n
-		TickDelay.after(ctx.player, look.flow_time * u0, func() -> void:
+		var td := TickDelay.after(ctx.player, look.flow_time * u0, func() -> void:
 			if not is_instance_valid(fx):
 				return
 			for i in range(1, line.size()):
 				fx.add_slash(line[i - 1].lerp(line[i], u0), line[i - 1].lerp(line[i], u1), w, look.flow_time / n + 0.08, look.flow_color))
+		if td:
+			_flow_timers.append(td)

@@ -152,7 +152,7 @@ cast_lead = 0.08
 script = ExtResource("hold_look_s")
 ink_k = 1.7
 twinkle_k = 2.2
-flow_steps = 4
+flow_steps = 3
 flow_time = 0.24
 
 [sub_resource type="Resource" id="Skill_charge"]

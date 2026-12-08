@@ -272,6 +272,8 @@ func test_values_are_data_and_not_seal_red() -> void:
 	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
 	assert_float(sk.core_radius_mult).is_greater(1.0)
 	assert_float(sk.core_damage_mult).is_greater(sk.shower_damage_mult)
+	for m in sk.shower_mult_by_stage:  # 12-08 마디별 유성 몫도 큰 별보다 작게
+		assert_float(sk.core_damage_mult).is_greater(m)
 	assert_object(sk.fall_art).is_not_null()
 	assert_object(sk.shower_vfx).is_not_null()
 	var c: Color = sk.fx_color
