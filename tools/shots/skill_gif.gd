@@ -7,6 +7,7 @@ extends SceneTree
 ## HH_GIF_MARKS=1 = 영웅 둘레에 우두머리 예고(BossMark)를 60%에서 멈춰 깔아 둠 (반격이 예고를 가리는지, ShotMarks).
 ## HH_HAEIL_AB=now-a-b-c = 해일검기 연출 방안 (tools/probe/haeil_cut_options.gd), 같은 방식.
 ## HH_FIN_AB=now-a-b-c = 4타 마무리·반격 손맛 방안을 같은 장면에서 차례로 (tools/probe/finisher_options.gd, <폴더>/<방안>; tap 칸은 넷째 탭 마무리처럼 칼 박힘까지).
+## HH_REWARD=<패 id> = 그 영웅 갈래 변형 패(BranchDef.reward)를 켜고 찍음 (예: reward_path, reward_blink). HH_GIF_THEN=dash = 0.35초 뒤 그 칸도 씀 (물길 → 파도격).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
 
@@ -102,6 +103,7 @@ func _run() -> void:
 		ShotMarks.place(spawner, player)
 	var def := caster.def_of(slot)
 	def.vfx_level = level
+	_reward(StringName(OS.get_environment("HH_REWARD")))
 	player.facing = Vector2.UP
 	caster.aim.active = true
 	caster.aim.dir = Vector2.UP
@@ -169,11 +171,16 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 		else:
 			caster.cast(slot, 1.0)
 	var t := 0.0
+	var then := {"dash": SkillCaster.Slot.DASH, "tap": SkillCaster.Slot.TAP}.get(OS.get_environment("HH_GIF_THEN"), -1) as int
 	var lines: PackedStringArray = []
 	var i := 0
 	var draws := 0.0
 	var peak := 0
 	while t < seconds:
+		if then >= 0 and t >= 0.35:
+			caster.reset_cooldown(then)
+			caster.cast(then, 1.0)
+			then = -1
 		await RenderingServer.frame_post_draw
 		var dc := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 		draws += dc
@@ -191,6 +198,20 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 	print("SKILL draws %.1f max %d frames %d" % [draws / maxf(i, 1.0), peak, i])
 	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
+
+
+## 갈래 변형 패 하나를 켠다 (판 안 강화처럼 그 칸 기술 값에 mods를 더함). 빈 id면 그대로.
+func _reward(id: StringName) -> void:
+	if id == &"" or player.hero.upgrade_pool == null:
+		return
+	var slots := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE,
+		&"counter": SkillCaster.Slot.COUNTER}
+	for br in player.hero.upgrade_pool.branches:
+		if br.reward and br.reward.id == id:
+			for m in br.reward.mods:
+				var d := caster.def_of(slots[m.target])
+				d.set(m.property, m.apply_to(d.get(m.property)))
+			print("REWARD %s on" % id)
 
 
 ## 영웅 둘레 n마리 (살아 있는 적이 n보다 적으면 채운다, 체력 넉넉히).

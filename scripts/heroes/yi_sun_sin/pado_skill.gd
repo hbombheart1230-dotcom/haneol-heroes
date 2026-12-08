@@ -16,6 +16,10 @@ extends SkillDef
 ## 물보라 그림 (물길 끝, 반경 + 적 몸에 맞춤; 비면 그림 없음). 강화 패 점검 #229 "물보라 그림 없음".
 @export var end_burst_vfx: SkillVfxData
 @export var end_burst_edge_px: float = 20.0
+@export_group("갈래 변형 · 물길 따라 (물결 갈래, 카드 개편 4a)")
+## 남은 물길(YiWaterPath, 해일검기 물길 패)마다 그 길 위 적을 한 번 친다: 피해 = 이 파도격 한 번 총 피해 × 이 비율.
+@export var path_follow_ratio: float = 0.6
+
 @export_group("연타 그림 (연파)")
 ## 한 타마다 물결 띠 한 줄 (vfx_impact.strip 그림): 판정 폭 × 이 배율 굵기, 줄 사이 간격(px), 남는 시간(초).
 ## 강화 패 "연파"(타수 +)가 줄 수로 보이게 (예전엔 가는 선 한 줄).
@@ -42,6 +46,8 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		ctx.fx.add_slash(a, b, width * 0.5, 0.3, fx_color)
 	var run := PadoRun.new(self, ctx, a, b)
 	run.strike()
+	run.hits += YiWaterPath.strike_all(ctx, roundi(damage_per_hit * hit_count * path_follow_ratio),
+		vfx_impact.strip if vfx_impact else null)
 	return run
 
 

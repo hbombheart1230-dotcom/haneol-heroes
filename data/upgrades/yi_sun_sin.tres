@@ -287,17 +287,61 @@ max_stacks = 3
 weight = 0.8
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_swift_0")])
 
+[sub_resource type="Resource" id="Mod_reward_path_0"]
+script = ExtResource("3_mod")
+target = &"charge"
+property = &"path_time"
+op = 0
+value = 4.0
+
+[sub_resource type="Resource" id="Up_reward_path"]
+script = ExtResource("2_up")
+vfx_level_gain = 3
+id = &"reward_path"
+title = "해일검기 · 물길"
+description = "물결이 지나간 길에 4초간 물길이 남고
+파도격이 그 길을 따라 다시 친다"
+icon = ExtResource("icon_pado_long")
+color = Color(0.3, 0.6, 1, 1)
+max_stacks = 1
+weight = 1.0
+branch = &"wave"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_reward_path_0")])
+
+[sub_resource type="Resource" id="Mod_reward_blink_0"]
+script = ExtResource("3_mod")
+target = &"tap"
+property = &"counter_follow_ratio"
+op = 0
+value = 0.6
+
+[sub_resource type="Resource" id="Up_reward_blink"]
+script = ExtResource("2_up")
+vfx_level_gain = 3
+id = &"reward_blink"
+title = "해룡참 · 이어 베기"
+description = "4타 마무리 뒤에 반격처럼
+순간이동하며 세 번 벤다"
+icon = ExtResource("icon_counter_power")
+color = Color(0.92, 0.86, 0.6, 1)
+max_stacks = 1
+weight = 1.0
+branch = &"blade"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_reward_blink_0")])
+
 [sub_resource type="Resource" id="Branch_wave"]
 script = ExtResource("5_branch")
 id = &"wave"
 title = "물결"
 color = Color(0.55, 0.8, 1.0, 1)
+reward = SubResource("Up_reward_path")
 
 [sub_resource type="Resource" id="Branch_blade"]
 script = ExtResource("5_branch")
 id = &"blade"
 title = "칼"
 color = Color(0.92, 0.86, 0.6, 1)
+reward = SubResource("Up_reward_blink")
 
 [resource]
 script = ExtResource("1_pool")

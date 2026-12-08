@@ -637,3 +637,19 @@ msgstr "Letter"
 
 msgid "벌레"
 msgstr "Critter"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "해일검기 · 물길"
+msgstr "Tsunami Edge · Waterway"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "물결이 지나간 길에 4초간 물길이 남고\n파도격이 그 길을 따라 다시 친다"
+msgstr "The wave leaves a waterway for 4s;\nTide Strike surges along it again"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "해룡참 · 이어 베기"
+msgstr "Dragon Cleave · Follow-up Cuts"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "4타 마무리 뒤에 반격처럼\n순간이동하며 세 번 벤다"
+msgstr "After the 4-hit finisher, blink\nand cut three times like a Counter"
