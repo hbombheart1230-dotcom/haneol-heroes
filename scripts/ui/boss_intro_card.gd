@@ -61,11 +61,13 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	return true
 
 
-## 카드가 남은 동안(게임 초) 모든 적이 새 공격을 시작하지 않게 (이미 시작한 예고는 느린 시간 그대로 흐름).
+## 카드가 떠 있는 동안 모든 적이 새 공격을 시작하지 않게 (이미 시작한 예고는 느린 시간 그대로 흐름).
+## 카드가 뜬 매 틀마다 hold_pad(게임 초)로 다시 채운다 — 끝의 보통 속도 복귀 구간과 카드 동안 새로 나온 적까지 덮고,
+## 카드가 접힌 뒤 hold_pad만큼만 남는다 (18.9 Codex medium).
 func hold_attacks() -> void:
 	if spawner == null:
 		return
-	var left := (1.0 - progress()) * _len * feel.slow_scale + feel.hold_pad
+	var left := feel.hold_pad
 	for c in spawner.get_children():
 		var en := c as Enemy
 		if en and en.attack:
@@ -100,6 +102,7 @@ func progress() -> float:
 func _process(_delta: float) -> void:
 	if _start_ms < 0:
 		return
+	hold_attacks()
 	if progress() >= 1.0:
 		_mark_all()
 		_start_ms = -1
