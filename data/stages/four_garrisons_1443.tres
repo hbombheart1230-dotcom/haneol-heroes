@@ -21,18 +21,6 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/four_garrisons_cover_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/four_garrisons_cover_3.tres" id="hz_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/sagun.ogg" id="2_music"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/cart.png" id="p_cart"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/fence.png" id="p_fence"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/flags.png" id="p_flags"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/grass.png" id="p_grass"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/planks.png" id="p_planks"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/rack.png" id="p_rack"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/rock_sharp.png" id="p_rock_sharp"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_big.png" id="p_rocks_big"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_grass.png" id="p_rocks_grass"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/spear_grass.png" id="p_spear_grass"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/spears.png" id="p_spears"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/wheel.png" id="p_wheel"]
 [ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="e_jurchen_archer"]
 [ext_resource type="Resource" path="res://data/enemies/fg_shieldman.tres" id="e_shieldman"]
 [ext_resource type="Resource" path="res://data/enemies/jurchen_elite_captain.tres" id="e_jurchen_captain"]
@@ -57,6 +45,13 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_backstab.tres" id="gt_1"]
 [ext_resource type="Resource" path="res://data/stages/four_garrisons_clarity.tres" id="clarity"]
+[ext_resource type="Texture2D" path="res://assets/props/four_garrisons/cut_stones.png" id="lp_cut_stones"]
+[ext_resource type="Texture2D" path="res://assets/props/four_garrisons/timber_pile.png" id="lp_timber_pile"]
+[ext_resource type="Texture2D" path="res://assets/props/four_garrisons/birch_stump.png" id="lp_birch_stump"]
+[ext_resource type="Texture2D" path="res://assets/props/four_garrisons/scaffold.png" id="lp_scaffold"]
+[ext_resource type="Texture2D" path="res://assets/props/four_garrisons/hide_rack.png" id="lp_hide_rack"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_big.png" id="lp_rocks_big"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_grass.png" id="lp_rocks_grass"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier"), ExtResource("e_new_fg_soldier")])
@@ -208,7 +203,7 @@ rock_per_mpx = 0.0
 rock_color = Color(0.3, 0.26, 0.22, 0.5)
 clear_radius = 260.0
 seed = 6559
-prop_textures = Array[Texture2D]([ExtResource("p_cart"), ExtResource("p_fence"), ExtResource("p_flags"), ExtResource("p_grass"), ExtResource("p_planks"), ExtResource("p_rack"), ExtResource("p_rock_sharp"), ExtResource("p_rocks_big"), ExtResource("p_rocks_grass"), ExtResource("p_spear_grass"), ExtResource("p_spears"), ExtResource("p_wheel")])
+prop_textures = Array[Texture2D]([ExtResource("lp_cut_stones"), ExtResource("lp_timber_pile"), ExtResource("lp_birch_stump"), ExtResource("lp_scaffold"), ExtResource("lp_hide_rack"), ExtResource("lp_rocks_big"), ExtResource("lp_rocks_grass")])
 picture_props_per_mpx = 2.0
 background_path = "res://assets/backgrounds/four_garrisons_forest.png"
 background_rect = Rect2(-1130, -1841, 2258, 3386)
@@ -217,5 +212,5 @@ walk_area = PackedVector2Array(-72, -1488, 105, -1488, 237, -1268, 502, -1114, 6
 map_blockers = PackedVector3Array()
 occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
-solid_props = PackedStringArray("cart", "rack", "rock_sharp", "rocks_big")
+solid_props = PackedStringArray("cut_stones", "timber_pile", "scaffold", "rocks_big")
 step_fx = ExtResource("step_fx")

@@ -71,15 +71,23 @@ func test_stages_reach_no_borrowed_faction_or_ship_props() -> void:
 func test_tsushima_scatters_port_props_not_hansan_ship() -> void:
 	var text := FileAccess.get_file_as_string("res://data/stages/tsushima_1419.tres")
 	assert_bool(text.contains("res://assets/props/hansan/")).is_false()
-	assert_bool(text.contains("res://assets/props/myeongnyang/")).is_true()
+	assert_bool(text.contains("res://assets/props/tsushima/")).is_true()  # 대마도 포구 소품 (12-08 땅 전장 전용 소품)
 
 
-func test_land_stages_use_manchuria_props_breakable_and_steps() -> void:
-	for stage: String in ["yodong_402", "silla_relief_400", "four_garrisons_1443"]:
+## 땅 전장은 한산 배 소품을 쓰지 않고 자기 전장 소품(12-08 Codex 원화)이 대부분 + 자연물 바위 둘(만주 그림).
+func test_land_stages_use_own_props_not_hansan() -> void:
+	var own := {"yodong_402": "yodong", "silla_relief_400": "silla", "four_garrisons_1443": "four_garrisons", "tsushima_1419": "tsushima"}
+	for stage: String in own:
 		var t := load("res://data/stages/%s.tres" % stage) as StageTheme
 		assert_int(t.prop_textures.size()).is_greater(0)
+		var mine := 0
 		for tex: Texture2D in t.prop_textures:
-			assert_str(tex.resource_path).starts_with("res://assets/props/manchuria/")
+			assert_bool(tex.resource_path.begins_with("res://assets/props/hansan/")).is_false()
+			if tex.resource_path.begins_with("res://assets/props/%s/" % own[stage]):
+				mine += 1
+			else:
+				assert_str(tex.resource_path.get_file().get_basename()).is_in(["rocks_big", "rocks_grass"])
+		assert_int(mine).is_greater_equal(4)
 		for s: String in t.solid_props:  # 단단한 소품 이름은 흩뿌리는 그림 가운데 있어야 한다
 			assert_bool(t.prop_textures.any(func(x: Texture2D) -> bool: return x.resource_path.get_file().get_basename() == s)).is_true()
 

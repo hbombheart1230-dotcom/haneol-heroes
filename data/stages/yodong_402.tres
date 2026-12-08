@@ -20,18 +20,6 @@
 [ext_resource type="Resource" path="res://data/stages/hazards/yodong_cover_2.tres" id="hz_2"]
 [ext_resource type="Resource" path="res://data/stages/hazards/yodong_cover_3.tres" id="hz_3"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/yodong_a.ogg" id="2_music"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/cart.png" id="p_cart"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/fence.png" id="p_fence"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/flags.png" id="p_flags"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/grass.png" id="p_grass"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/planks.png" id="p_planks"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/rack.png" id="p_rack"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/rock_sharp.png" id="p_rock_sharp"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_big.png" id="p_rocks_big"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_grass.png" id="p_rocks_grass"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/spear_grass.png" id="p_spear_grass"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/spears.png" id="p_spears"]
-[ext_resource type="Texture2D" path="res://assets/props/manchuria/wheel.png" id="p_wheel"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_bowman.tres" id="e_archer"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_shieldman.tres" id="e_shieldman"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_elite_captain.tres" id="e_warrior_captain"]
@@ -55,6 +43,13 @@
 [ext_resource type="Resource" path="res://data/stages/edges/yodong_402.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/stages/yodong_clarity.tres" id="clarity"]
 
+[ext_resource type="Texture2D" path="res://assets/props/yodong/siege_ladder.png" id="lp_siege_ladder"]
+[ext_resource type="Texture2D" path="res://assets/props/yodong/ram_broken.png" id="lp_ram_broken"]
+[ext_resource type="Texture2D" path="res://assets/props/yodong/stone_pile.png" id="lp_stone_pile"]
+[ext_resource type="Texture2D" path="res://assets/props/yodong/frost_reeds.png" id="lp_frost_reeds"]
+[ext_resource type="Texture2D" path="res://assets/props/yodong/horse_trough.png" id="lp_horse_trough"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_big.png" id="lp_rocks_big"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_grass.png" id="lp_rocks_grass"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear")])
@@ -199,7 +194,7 @@ rock_per_mpx = 0.0
 rock_color = Color(0.3, 0.26, 0.22, 0.5)
 clear_radius = 260.0
 seed = 6559
-prop_textures = Array[Texture2D]([ExtResource("p_cart"), ExtResource("p_fence"), ExtResource("p_flags"), ExtResource("p_grass"), ExtResource("p_planks"), ExtResource("p_rack"), ExtResource("p_rock_sharp"), ExtResource("p_rocks_big"), ExtResource("p_rocks_grass"), ExtResource("p_spear_grass"), ExtResource("p_spears"), ExtResource("p_wheel")])
+prop_textures = Array[Texture2D]([ExtResource("lp_siege_ladder"), ExtResource("lp_ram_broken"), ExtResource("lp_stone_pile"), ExtResource("lp_frost_reeds"), ExtResource("lp_horse_trough"), ExtResource("lp_rocks_big"), ExtResource("lp_rocks_grass")])
 picture_props_per_mpx = 2.0
 background_path = "res://assets/backgrounds/yodong_frozen_river.png"
 background_rect = Rect2(-1130, -1841, 2258, 3386)
@@ -208,5 +203,5 @@ walk_area = PackedVector2Array(-248, -1334, 105, -1334, 414, -1290, 766, -1202, 
 map_blockers = PackedVector3Array()
 occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
-solid_props = PackedStringArray("cart", "rack", "rock_sharp", "rocks_big")
+solid_props = PackedStringArray("ram_broken", "horse_trough", "stone_pile", "rocks_big")
 step_fx = ExtResource("step_fx")

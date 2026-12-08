@@ -30,12 +30,6 @@
 ; 화약통 (전장 사건 12-08, 양날): 세 구역 모두
 [ext_resource type="Resource" path="res://data/stages/hazards/tsushima_keg.tres" id="hz_keg"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/full/tsushima_a.ogg" id="2_music"]
-[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/rope_coil.png" id="p_rope_coil"]
-[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/jar.png" id="p_jar"]
-[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/crate.png" id="p_crate"]
-[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/oar.png" id="p_oar"]
-[ext_resource type="Texture2D" path="res://assets/props/myeongnyang/oar_broken.png" id="p_oar_broken"]
-[ext_resource type="Texture2D" path="res://assets/props/noryang/drum.png" id="p_drum"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_archer.tres" id="e_wako_archer"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_elite_captain.tres" id="e_waegun_captain"]
 [ext_resource type="Resource" path="res://data/enemies/tsushima_pirate_chief.tres" id="e_boss_new"]
@@ -55,6 +49,13 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_hazard_avoid.tres" id="gt_1"]
+[ext_resource type="Texture2D" path="res://assets/props/tsushima/net_rack.png" id="lp_net_rack"]
+[ext_resource type="Texture2D" path="res://assets/props/tsushima/tubs.png" id="lp_tubs"]
+[ext_resource type="Texture2D" path="res://assets/props/tsushima/boat_overturned.png" id="lp_boat_overturned"]
+[ext_resource type="Texture2D" path="res://assets/props/tsushima/firewood.png" id="lp_firewood"]
+[ext_resource type="Texture2D" path="res://assets/props/tsushima/fish_rack.png" id="lp_fish_rack"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_big.png" id="lp_rocks_big"]
+[ext_resource type="Texture2D" path="res://assets/props/manchuria/rocks_grass.png" id="lp_rocks_grass"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
@@ -206,10 +207,8 @@ rock_per_mpx = 0.0
 rock_color = Color(0.3, 0.26, 0.22, 0.5)
 clear_radius = 260.0
 seed = 6559
-prop_textures = Array[Texture2D]([ExtResource("p_rope_coil"), ExtResource("p_jar"), ExtResource("p_crate"), ExtResource("p_oar"), ExtResource("p_oar_broken"), ExtResource("p_drum")])
+prop_textures = Array[Texture2D]([ExtResource("lp_net_rack"), ExtResource("lp_tubs"), ExtResource("lp_boat_overturned"), ExtResource("lp_firewood"), ExtResource("lp_fish_rack"), ExtResource("lp_rocks_big"), ExtResource("lp_rocks_grass")])
 picture_props_per_mpx = 2.0
-prop_scale_min = 0.45
-prop_scale_max = 0.65
 background_path = "res://assets/backgrounds/tsushima_cove.png"
 background_rect = Rect2(-1130, -1841, 2258, 3386)
 prop_inset = 260.0
@@ -217,5 +216,5 @@ walk_area = PackedVector2Array(-27, -1753, 193, -1753, 325, -1400, 458, -1180, 5
 map_blockers = PackedVector3Array()
 occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
-solid_props = PackedStringArray("jar", "crate", "drum")
+solid_props = PackedStringArray("boat_overturned", "tubs", "firewood", "rocks_big")
 step_fx = ExtResource("step_fx")
