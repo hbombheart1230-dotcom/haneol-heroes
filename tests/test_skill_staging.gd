@@ -163,7 +163,7 @@ func test_constellation_stars_land_one_by_one() -> void:
 	_run_beats(run, 0.12)  # 첫 별: 선 + 별빛 두 타 (BeatHits)
 	assert_int(first.health.current).is_equal(1000 - s.damage)
 	assert_int(last.health.current).is_equal(1000)  # 마지막 별은 아직
-	_run_beats(run, 4.0)  # 12-08 별 사이 0.28초·가득 10별
+	_run_beats(run, 2.0)
 	assert_bool(run.finished).is_true()
 	assert_int(last.health.current).is_equal(1000 - s.damage)
 	assert_int(first.health.current).is_equal(1000 - s.damage)  # 같은 적은 한 번만

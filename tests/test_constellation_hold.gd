@@ -117,7 +117,7 @@ func test_cancel_during_hold() -> void:
 	var r := _rig(1.0, [Vector2(150, 0)] as Array[Vector2])
 	var run := r[0] as ConstellationSkill.StarChainRun
 	var t := 0.0
-	while run.hold == null and t < 5.0:  # 12-08 가득 별 내림 약 3초 뒤에 남는 별자리
+	while run.hold == null and t < 3.0:
 		run.tick(DT)
 		t += DT
 	assert_object(run.hold).is_not_null()

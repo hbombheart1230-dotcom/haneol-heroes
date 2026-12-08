@@ -53,7 +53,7 @@ func _cast(c: float, s: int, shower := true) -> Array:
 	add_child(caster)
 	caster.set_physics_process(false)
 	caster.cast(SkillCaster.Slot.CHARGE, c)
-	for i in 330:  # 가득 별 내림 약 3초 + 남는 별자리 1.2초 (12-08 비중 조정) + 여유
+	for i in 270:  # 가득 버티기 2.4초 (12-08 hold_by_stage) + 유성까지
 		caster.tick(DT, i * DT)
 		for n in get_children():
 			if n is WaveRake:
@@ -148,7 +148,7 @@ func test_meteors_hit_each_enemy_once_and_core_only_on_full() -> void:
 		var e: Enemy = (r[1] as Array)[0]
 		var core_seen := false
 		var t := 0.0
-		while not run.finished and t < 6.0:  # 가득 별 내림 약 3초 + 남는 별자리 1.2초 (12-08)
+		while not run.finished and t < 4.5:  # 가득 버티기 2.4초 (12-08)
 			if (run as ConstellationSkill.StarChainRun).shower.has_core():
 				core_seen = true
 			_step(run, DT)
@@ -156,7 +156,7 @@ func test_meteors_hit_each_enemy_once_and_core_only_on_full() -> void:
 		assert_bool(run.finished).override_failure_message("charge %.1f" % c).is_true()
 		assert_bool(core_seen).override_failure_message("core at charge %.1f" % c).is_equal(c >= 1.0)
 		var line := sk.damage  # 선(별빛 두 타 합)
-		var meteor := roundi(sk.damage * sk.shower_mult_for(c))  # 12-08 마디별 유성 몫 (고동 몫을 옮김)
+		var meteor := roundi(sk.damage * sk.shower_damage_mult)
 		var most := line + meteor + (roundi(sk.damage * sk.core_damage_mult) if c >= 1.0 else 0)
 		var held := (run as ConstellationSkill.StarChainRun).hold
 		if held:  # 남는 별자리 (사용자 2026-12-07): 별빛이 다시 흐를 때마다 한 타
@@ -272,8 +272,6 @@ func test_values_are_data_and_not_seal_red() -> void:
 	var sk := (load(HERO) as HeroData).kit.charge as ConstellationSkill
 	assert_float(sk.core_radius_mult).is_greater(1.0)
 	assert_float(sk.core_damage_mult).is_greater(sk.shower_damage_mult)
-	for m in sk.shower_mult_by_stage:  # 12-08 마디별 유성 몫도 큰 별보다 작게
-		assert_float(sk.core_damage_mult).is_greater(m)
 	assert_object(sk.fall_art).is_not_null()
 	assert_object(sk.shower_vfx).is_not_null()
 	var c: Color = sk.fx_color
