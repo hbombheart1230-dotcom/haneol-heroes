@@ -98,6 +98,28 @@ func test_body_lifts_then_drops() -> void:
 	assert_bool(e.sprite == null or e.sprite.visible).is_true()  # 몸이 보임
 
 
+func test_ring_goal_inside_walk_area() -> void:  # 벽 곁 영웅: 떨어질 자리가 걸을 곳 안 (독립 검토)
+	player.walk_area = PackedVector2Array([Vector2(-50, -600), Vector2(400, -600), Vector2(400, 400), Vector2(-50, 400)])
+	player.global_position = Vector2(-20, 0)
+	var ws := _wakos(4)
+	_gc(ws[0])._wait = 0.0
+	_run(_gc(ws[0]), WAKO.group_charge.shout_time + 0.05)
+	for e in ws:
+		if e.has_meta(EnemyLeap.LEAP_GOAL):
+			assert_float((e.get_meta(EnemyLeap.LEAP_GOAL) as Vector2).x).is_greater_equal(-51.0)
+
+
+func test_no_one_jumps_releases_beat() -> void:
+	player.global_position = Vector2.ZERO
+	var ws := _wakos(1)
+	ws[0].attack.state = EnemyAttack.State.WINDUP  # 바빠서 못 뜀
+	_gc(ws[0])._wait = 0.0
+	_run(_gc(ws[0]), WAKO.group_charge.shout_time + 0.05)
+	assert_int(_gc(ws[0]).charges).is_equal(0)
+	assert_float(float(sp.get_meta(GroupCharge.NEXT))).is_less(EnemyAttack.now_sec() + 2.0)  # 곧 다시 열림
+	ws[0].attack.state = EnemyAttack.State.READY
+
+
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyLeap.live = 0
