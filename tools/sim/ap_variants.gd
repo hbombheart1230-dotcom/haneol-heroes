@@ -18,7 +18,7 @@ extends RefCounted
 ##   dash_first  게임 그대로, 사람 봇만 빠지고 치기형 (SimDashFirst, 사용자 12-08)
 ## 이어치기(chain_once)는 보통에 쓰지 않음 (사용자 12-04) — 어려움 이상은 이미 켜져 있어 손잡이에서 뺌.
 
-const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev", "nob3"]
+const ALL := ["base", "fz_gap", "fz_rec", "fz_sum", "fz_mid", "bs_pre", "fz_long", "combo1", "dash_first", "k_a", "k_ad", "k_b", "k_c", "k_cd", "k_e", "spd_old", "nojump", "nothrow", "nodev", "nob3", "nocry"]
 
 static var _base := {}
 
@@ -41,6 +41,12 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 	assert(v in ALL, "모르는 변형 " + v)
 	var feel: BossFeelData = st.boss.boss_feel if st.boss else null
 	var fz: BossFrenzyData = feel.frenzy if feel else null
+	if v == "nocry":  # 신라 떼 함성 돌격 짝 (12-08): 고참 외침 끔
+		var vet := load("res://data/enemies/silla_wae_veteran.tres") as EnemyData
+		_keep(vet, "group_charge")
+		vet.group_charge = null
+		print("[vs-variant] ns nocry")
+		return
 	if v == "nob3":  # 3묶음 짝 (12-08): 요동 창·공병·기병, 신라 창 장·뛰는 졸병을 예전으로
 		var old := (load("res://data/enemies/yodong_soldier.tres") as EnemyData).attack
 		var old_s := (load("res://data/enemies/silla_wae_soldier.tres") as EnemyData).attack
