@@ -188,6 +188,7 @@ func test_cancelled_windup_restores_normal_attack() -> void:
 	while b.attack.state != EnemyAttack.State.WINDUP and t < 1.5:
 		_run(bb, b, 0.05)
 		t += 0.05
+	bb.tick(0.0)  # 예고 시작을 본다
 	assert_bool(BossBigBeat.started(b)).is_true()
 	b.attack.cancel()  # 휘청
 	bb.tick(0.05)
