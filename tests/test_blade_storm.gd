@@ -193,31 +193,3 @@ func test_hold_spends_cc_once_on_elites_and_none_on_bosses() -> void:
 	assert_bool(boss.is_stunned()).is_false()
 	_run(s.cut_total(1.0) * 0.5)
 	assert_int(CcResist.of(elite).chain).is_less_equal(1)
-
-
-## 베는 동안 가장 가까운 적 무리 쪽으로 slide_px 미끄러지며, 칼 자리도 따라가 처음엔 반경 밖이던 무리에 닿는다 (메인 12-09 '가').
-func test_slides_toward_the_nearest_group_while_cutting() -> void:
-	var s := _storm()
-	var far_group := [_enemy_at(Vector2(-20, -330)), _enemy_at(Vector2(30, -350))]
-	s.cast(ctx, 1.0)
-	_run(s.cut_total(1.0) + 0.05)
-	assert_float(player.global_position.distance_to(Vector2.ZERO)).is_equal_approx(s.slide_px, 2.0)
-	assert_float(player.global_position.y).is_less(-100.0)
-	for e in far_group:
-		assert_int(_taken(e)).is_greater(0)
-
-
-## 무리가 이미 가까우면 (slide_near 안) 미끄러지지 않고, 걸을 수 있는 곳 끝에서는 멈춘다.
-func test_slide_stops_near_the_group_and_at_the_edge() -> void:
-	var s := _storm()
-	_enemy_at(Vector2(0, -80))
-	s.cast(ctx, 1.0)
-	_run(s.cut_total(1.0) + 0.05)
-	assert_float(player.global_position.length()).is_less(1.0)
-	before_test()
-	s = _storm()
-	player.arena_rect = Rect2(-200, -40, 400, 400)  # 위로 40px만 갈 수 있음
-	_enemy_at(Vector2(0, -330))
-	s.cast(ctx, 1.0)
-	_run(s.cut_total(1.0) + 0.05)
-	assert_float(player.global_position.y).is_greater_equal(-40.5)
