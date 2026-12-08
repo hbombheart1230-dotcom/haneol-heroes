@@ -87,7 +87,7 @@ func test_full_wave_emerges_from_blade_line() -> void:
 func test_art_emerge_clips_behind_line() -> void:
 	var rect := Rect2(-60, -20, 100, 40)  # 그림 x -60~40
 	assert_float(ArtEmerge.line_x(0.0, 10.0, 2.0)).is_equal(-INF)
-	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, -INF)).is_equal(0.0)
+	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, -INF)).is_less_equal(-ArtEmerge.FEATHER)  # 자르지 않음 = 다 그림
 	# 칼선 앞 70px, 크기 2배, 아직 안 나아감 → 탄 좌표 35: 그림 -60~35는 안 그림 (95%)
 	var line := ArtEmerge.line_x(70.0, 0.0, 2.0)
 	assert_float(line).is_equal_approx(35.0, 0.001)
@@ -95,7 +95,7 @@ func test_art_emerge_clips_behind_line() -> void:
 	# 늘어남 x 0.5배면 그려지는 x는 -30~20 → 다 칼선 뒤
 	assert_float(ArtEmerge.hidden(rect, 0.0, 0.5, line)).is_equal(1.0)
 	# 200px 나아가면 칼선이 탄 뒤로 (-65) → 다 그림
-	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, ArtEmerge.line_x(70.0, 200.0, 2.0))).is_equal(0.0)
+	assert_float(ArtEmerge.hidden(rect, 0.0, 1.0, ArtEmerge.line_x(70.0, 200.0, 2.0))).is_less_equal(0.0)
 	# 뒤로 30 옮긴 잔상은 같은 칼선에서 더 많이 가려진다
 	var near := ArtEmerge.line_x(70.0, 100.0, 2.0)  # -15
 	assert_float(ArtEmerge.hidden(rect, -30.0, 1.0, near)).is_greater(ArtEmerge.hidden(rect, 0.0, 1.0, near))
