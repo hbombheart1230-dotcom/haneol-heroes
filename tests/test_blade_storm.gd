@@ -201,16 +201,16 @@ func test_slides_toward_the_nearest_group_while_cutting() -> void:
 	var far_group := [_enemy_at(Vector2(-20, -330)), _enemy_at(Vector2(30, -350))]
 	s.cast(ctx, 1.0)
 	_run(s.cut_total(1.0) + 0.05)
-	assert_float(player.global_position.distance_to(Vector2.ZERO)).is_equal_approx(s.slide_px, 2.0)
+	assert_float(player.global_position.distance_to(Vector2.ZERO)).is_equal_approx(minf(s.slide_px, 330.0 - s.radius * s.slide_reach_k), 2.0)
 	assert_float(player.global_position.y).is_less(-100.0)
 	for e in far_group:
 		assert_int(_taken(e)).is_greater(0)
 
 
-## 무리가 이미 가까우면 (slide_near 안) 미끄러지지 않고, 걸을 수 있는 곳 끝에서는 멈춘다.
+## 가장 가까운 적이 이미 칼끝 안이면 (반경 × slide_reach_k) 미끄러지지 않고, 걸을 수 있는 곳 끝에서는 멈춘다.
 func test_slide_stops_near_the_group_and_at_the_edge() -> void:
 	var s := _storm()
-	_enemy_at(Vector2(0, -80))
+	_enemy_at(Vector2(0, -180))
 	s.cast(ctx, 1.0)
 	_run(s.cut_total(1.0) + 0.05)
 	assert_float(player.global_position.length()).is_less(1.0)

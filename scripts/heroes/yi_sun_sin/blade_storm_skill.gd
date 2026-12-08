@@ -36,12 +36,13 @@ extends SkillDef
 @export var finish_speed: float = 420.0
 @export var finish_life: float = 0.4
 ## 베는 동안 가장 가까운 적 무리 쪽으로 천천히 미끄러짐 (메인 12-09 '가': 흩어진 중간 우두머리 셋에 반경이 안 닿던 것).
-## 총 slide_px를 칼마다 고르게, 무리까지 slide_near보다 가까우면 그만큼 덜. 무리 = slide_seek 안 가장 가까운 적 둘레
-## slide_group px 안 적들의 가운데. 벽에 닿거나 걸을 수 있는 곳(물·배 밖) 끝이면 멈춘다. 칼 자리도 몸을 따라간다.
+## 가장 가까운 적이 칼끝(반경 × slide_reach_k) 밖일 때만, 그 적이 칼끝 안에 들 만큼 (최대 slide_px) 무리 쪽으로 칼마다 고르게.
+## 이미 닿는 적이 있으면 제자리 (12씨앗 경보: 늘 무리 가운데로 미끄러지면 한산 30→44·명량 28→46으로 너무 쉬워짐, 12-09).
+## 무리 = slide_seek 안 가장 가까운 적 둘레 slide_group px 안 적들의 가운데. 벽·걸을 곳 끝이면 멈춘다. 칼 자리도 몸을 따라간다.
 @export var slide_px: float = 120.0
 @export var slide_seek: float = 700.0
 @export var slide_group: float = 220.0
-@export var slide_near: float = 90.0
+@export var slide_reach_k: float = 0.8
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
 
@@ -91,7 +92,7 @@ func slide_step(ctx: SkillContext, from: Vector2, n: int) -> Vector2:
 			sum += en.global_position
 			cnt += 1
 	var to := (sum / float(maxi(cnt, 1))) - from
-	var go := minf(slide_px, to.length() - slide_near)
+	var go := minf(slide_px, from.distance_to(near.global_position) - radius * slide_reach_k)
 	if go <= 1.0:
 		return Vector2.ZERO
 	return to.normalized() * go / float(n - 1)
