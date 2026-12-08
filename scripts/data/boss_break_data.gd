@@ -16,6 +16,8 @@ extends Resource
 @export var regen_per_sec: float = 0.04
 ## 마지막으로 깎인 뒤 이만큼(초)은 다시 차지 않는다.
 @export var regen_delay: float = 2.0
+## 무력화가 끝난 뒤 이만큼(초)은 게이지가 깎이지 않는다 (연달아 무력화 막기, 메인 12-08 '보스는 세게').
+@export var lock_after: float = 0.0
 
 @export_group("깎는 몫 (게이지 크기 비율)")
 ## 기절·붙잡기 1초당.
