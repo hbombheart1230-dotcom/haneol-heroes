@@ -8,6 +8,8 @@ extends RefCounted
 
 const DATA := preload("res://data/combat/boss_break.tres")
 static var probe_breaks := 0  # probe 전용: 판마다 센 무력화
+static var probe_boss_t := 0.0  # probe 전용
+static var probe_stun_t := 0.0  # probe 전용
 static var probe_tag := "other"  # probe 전용: 다음 chip의 출처
 static var probe_src := {}  # probe 전용: 출처별 깎은 게이지 (게이지 크기 배)
 ## 무력화가 끝나는 판 시각 (EnemyAttack.now_sec).
