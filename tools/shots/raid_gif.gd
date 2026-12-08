@@ -36,8 +36,11 @@ func _run() -> void:
 		player.global_position = e.global_position + Vector2(0, 170)
 		await process_frame
 	e.phase_invuln = 0.0
-	e.health.damage(int(e.health.max * 0.2))  # 체력 줄이 몇 줄 깎인 모습
+	e.health.current = int(e.health.max * 0.8)  # 체력 줄이 몇 줄 깎인 모습 (피해 신호 없이: 단계·고르기가 안 열리게)
 	BossBreak.chip(e, e.poise.gauge_max * 0.3)
+	if main.is_choosing():
+		main.seal_choice.pick(0)
+		paused = false
 	var t0 := Time.get_ticks_msec()
 	var shots: Array[Image] = []
 	var lines: Array[String] = []
@@ -46,6 +49,11 @@ func _run() -> void:
 	var broke := false
 	var n := 0
 	while true:
+		if main.is_choosing():  # 레벨이 올라 고르기가 열렸으면 첫 카드 (찍지 않고 넘김)
+			main.seal_choice.pick(0)
+			paused = false
+			await process_frame
+			continue
 		var now := Time.get_ticks_msec() - t0
 		if now > SECONDS * 1000.0:
 			break
