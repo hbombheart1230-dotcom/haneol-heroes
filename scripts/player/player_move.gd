@@ -6,7 +6,7 @@ extends RefCounted
 
 ## 이번 프레임 걷기 속도.
 static func walk(p: Player, delta: float) -> Vector2:
-	var want := Vector2.ZERO if p.walk_locked else p.move_input * p.move_speed
+	var want := Vector2.ZERO if p.walk_locked else p.move_input * p.move_speed * p.press_walk_mult
 	var speeding_up := want.length() >= p._walk_vel.length() - 0.01
 	var t := p.move_accel_time if speeding_up else p.move_decel_time
 	if t <= 0.0:

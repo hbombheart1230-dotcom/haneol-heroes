@@ -46,6 +46,8 @@ var move_input: Vector2 = Vector2.ZERO
 var walk_locked: bool = false
 ## 기술이 세운 제자리 시간 (해일검기 칼바람: 칼질 동안 걷지 않음). SkillFlow.tick이 줄이고 walk_locked에 더한다.
 var stand_left: float = 0.0
+## 기술 단추를 누른 첫 순간(탭인지 모으기인지 갈리기 전) 걷기 배율 (SkillFlow.tick이 매 틱 정함, 사용자 12-10 C안).
+var press_walk_mult: float = 1.0
 var _swing_left: float = 0.0
 var _swing_mult: float = 1.0
 ## 남은 시간 동안 facing을 걷는 쪽으로 바꾸지 않는다 (ThrowHold.face: 던지는 순간 몸을 탄 쪽으로).

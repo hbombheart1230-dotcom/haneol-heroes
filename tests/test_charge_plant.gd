@@ -69,3 +69,52 @@ func test_plant_sec_from_data() -> void:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		var d: SkillDef = h.kit.charge
 		assert_float(ChargePlant.plant_sec(d.charge_scaling)).override_failure_message(id).is_between(0.1, 0.4)
+
+
+func _caster(p: Player) -> SkillCaster:
+	var c: SkillCaster = SkillCaster.new()
+	c.player = p
+	c.kit = p.hero.kit
+	c.world = self
+	c.hit_stop_enabled = false
+	c.enemy_source = func() -> Array: return []
+	add_child(c)
+	auto_free(c)
+	c.set_physics_process(false)
+	return c
+
+
+## C안 (사용자 12-10): 단추를 누른 첫 0.2초는 반 걸음, 모으기가 되면 딱 멈춤, 떼면 다시 온 걸음.
+func test_press_walks_half_then_stops() -> void:
+	var p := _player()
+	var c := _caster(p)
+	var half: float = c.kit.charge.charge_scaling.press_walk
+	assert_float(half).is_equal_approx(0.5, 0.001)
+	p.move_input = Vector2.RIGHT
+	c.tick(0.016, 0.0)
+	assert_float(p.press_walk_mult).is_equal(1.0)
+	c.on_press(0, 1.0)
+	c.tick(0.016, 1.05)
+	assert_float(p.press_walk_mult).is_equal_approx(half, 0.001)
+	assert_bool(p.walk_locked).is_false()
+	for i in 120:
+		PlayerMove.walk(p, 0.016)
+	assert_float(p.walk_velocity().length()).is_equal_approx(p.move_speed * half, 1.0)
+	c.tick(0.016, 1.3)  # 0.2초 넘음 → 모으기 (상태는 틱 끝에 바뀜)
+	c.tick(0.016, 1.32)
+	assert_bool(c.is_charging_alive()).is_true()
+	assert_bool(p.walk_locked).is_true()
+	assert_vector(p.walk_velocity()).is_equal(Vector2.ZERO)  # 딱 멈춤
+	assert_float(p.press_walk_mult).is_equal(1.0)
+
+
+## 짧게 눌렀다 떼면(탭) 배율이 바로 1로 돌아온다.
+func test_tap_restores_full_walk() -> void:
+	var p := _player()
+	var c := _caster(p)
+	c.on_press(0, 1.0)
+	c.tick(0.016, 1.05)
+	assert_float(p.press_walk_mult).is_less(1.0)
+	c.on_release(0, 1.1)
+	c.tick(0.016, 1.12)
+	assert_float(p.press_walk_mult).is_equal(1.0)
