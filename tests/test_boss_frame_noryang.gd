@@ -115,8 +115,8 @@ func test_shimazu_has_his_own_frame_and_waki_keeps_base() -> void:
 	assert_float(FRAME.guard_radius).is_greater(0.0)
 	assert_bool(FRAME.guard_ids.has(PLANK.id)).is_true()
 	assert_bool(FRAME.guard_ids.has(SOLDIER.id)).is_false()
-	for k: StringName in BASE_FRAME.check_k:  # 처음엔 같은 수 (재고는 측정 뒤)
-		assert_float(FRAME.check_k[k]).is_equal(BASE_FRAME.check_k[k])
+	for k: StringName in BASE_FRAME.check_k:  # 노량은 빠른 우두머리·불길 막음이라 깎을 틈이 적어 k가 와키자카 이상 (측정 12-10)
+		assert_float(FRAME.check_k[k]).is_greater_equal(BASE_FRAME.check_k[k])
 	assert_float(FRAME.hp_mult).is_equal(BASE_FRAME.hp_mult)
 	assert_float(FRAME.frenzy_at).is_equal(0.5)
 	var bb := SHIMAZU.boss_feel.big_beat
