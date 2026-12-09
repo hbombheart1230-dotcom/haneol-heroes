@@ -44,8 +44,9 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	if s == null or same_kind(s, a.last_kind):
 		return  # 바로 전과 같은 종류면 이번 준비는 건너뜀 (같은 공격 연속 금지, BossPatternPicker 규칙 — 다음 준비 때 다시 봄)
 	e.set_meta(META, now)
-	if s.draw_name != "" and not e.has_meta(&"shove_named_" + s.draw_name):
-		e.set_meta(&"shove_named_" + s.draw_name, true)
+	var named := named_key(s.draw_name)
+	if s.draw_name != "" and not e.has_meta(named):
+		e.set_meta(named, true)
 		var pool := feel.draw_pool
 		a.first_use[s.draw_name] = pool.first_windup_extra if pool else 0.3
 	AttackSwap.to(a, settled(s, d.shove_settle))  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
@@ -88,3 +89,9 @@ static func settled(s: EnemyAttackData, settle: float) -> EnemyAttackData:
 	var c := s.duplicate() as EnemyAttackData
 	c.cooldown = maxf(settle, 0.0) if settle > 0.0 else s.cooldown
 	return c
+
+
+## 처음 쓴 밀기·당기기 기록 메타 열쇠. 메타 이름은 영문·숫자만 받으므로 한글 이름은 해시로
+## (예전 "shove_named_<한글>"은 Godot가 거부해 기록이 안 남아 첫 사용 덤 준비가 매번 붙었다 — 검토 12-10).
+static func named_key(draw_name: String) -> StringName:
+	return StringName("shove_named_%d" % absi(hash(draw_name)))

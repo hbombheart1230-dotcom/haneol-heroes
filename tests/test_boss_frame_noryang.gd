@@ -210,3 +210,14 @@ func _moves(d: EnemyData) -> Array:
 		if p.level_up:
 			todo.append_array(p.level_up.follow_by_level)
 	return all
+
+
+## 검토 12-10: 한글 이름 밀기·당기기의 '처음 씀' 기록 열쇠가 메타 이름으로 쓸 수 있는 꼴이다 (덤 준비는 처음 한 번만).
+func test_shove_named_key_is_valid_meta() -> void:
+	var o := Node.new()
+	var k := BossFrenzyShove.named_key("어깨 밀치기")
+	o.set_meta(k, true)
+	assert_bool(o.has_meta(k)).is_true()
+	assert_bool(BossFrenzyShove.named_key("어깨 밀치기") == k).is_true()
+	assert_bool(BossFrenzyShove.named_key("갈고리 끌기") != k).is_true()
+	o.free()
