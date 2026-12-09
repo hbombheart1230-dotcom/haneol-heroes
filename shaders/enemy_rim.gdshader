@@ -43,7 +43,8 @@ varying float flash_v;
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 // 칙칙함 고치기 (12-09 Codex 검토 2·5번, EnemyData.color_fix): 0이면 예전 그대로.
-// color_fix 1: 군대 색을 곱한 뒤 원래 밝기로 되돌린다 (곱하기로 어두워지지 않게) + 그림자 쪽 따뜻한 채움 (Codex 2차 3%).
+// color_fix 1: 군대 색을 곱한 뒤 원래 밝기로 되돌린다 (곱하기로 어두워지지 않게), 섞는 양은 반 (밝기 지킨 파랑이 신라 따뜻한 몸을 잿빛으로, Codex 12-09)
+// + 그림자 쪽 따뜻한 채움 (Codex 2차 3%).
 uniform float color_fix = 0.0;
 uniform float warm_fill = 0.03;
 // 1이면 테두리가 일렁이지 않고 망령 색도 섞지 않는 깨끗한 띠 (정예 색 테두리).
@@ -133,7 +134,7 @@ void fragment() {
 	vec3 tinted = body * army_tint.rgb * 1.25;
 	float lb = dot(body, vec3(0.299, 0.587, 0.114));
 	vec3 kept = tinted * (lb / max(dot(tinted, vec3(0.299, 0.587, 0.114)), 0.02));  // 색만 바꾸고 밝기는 그대로
-	body = mix(body, mix(tinted, kept, color_fix), tint_mix * (1.0 - red_keep) * (1.0 - 0.3 * color_fix));
+	body = mix(body, mix(tinted, kept, color_fix), tint_mix * (1.0 - red_keep) * (1.0 - 0.5 * color_fix));
 	body += vec3(1.0, 0.82, 0.6) * warm_fill * color_fix * (1.0 - smoothstep(0.08, 0.45, lb));  // 그림자 검은 구멍 없게
 	body = mix(body, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;

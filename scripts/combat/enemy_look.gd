@@ -72,17 +72,24 @@ static func _override(m: ShaderMaterial, d: EnemyData) -> void:
 			m.set_shader_parameter(pair[0], pair[1])
 
 
-## 칙칙함 고치기 (EnemyData.color_fix): 셰이더 color_fix·바깥 번짐 없음. 색 테두리(채도 0.25 넘음, 정예)는
+## color_fix 적: 예전 보정 중 남기는 몫 — 밝힘·바깥 번짐 / 채도·대비 (Codex 12-09: 반만이면 4군·신라·묵포도 창백, 채도·대비 65~70%)
+const FIX_KEEP := 0.5
+const FIX_KEEP_COLOR := 0.7
+
+
+## 칙칙함 고치기 (EnemyData.color_fix): 셰이더 color_fix. 정예 이상의 색 테두리(채도 0.25 넘음)는
 ## 화면 1.25px 깨끗한 띠, 채도 0.78·밝기 0.85 이상·진하기 0.85 (먹빛 어두운 테두리는 폭·색 그대로).
-## 몸 채도·대비·밝힘은 상한 (새 굽기가 이미 밝고 맑다).
+## 졸병 색 테두리는 전장 빛 그대로 (4군 청록 빛). 몸 보정은 예전 값의 FIX_KEEP·FIX_KEEP_COLOR만 (새 굽기가 이미 밝고 맑다).
 static func apply_color_fix(m: ShaderMaterial, d: EnemyData, rim: Color) -> void:
 	m.set_shader_parameter("color_fix", 1.0)
-	m.set_shader_parameter("halo_alpha", 0.0)
-	# 예전 칙칙한 굽기를 메우던 값(몸 채도 1.6·대비 1.2·전장 밝힘 0.26)은 새 굽기 위에서 겹쳐 지나치다 → 상한
-	m.set_shader_parameter("body_sat", minf(float(m.get_shader_parameter("body_sat")), 1.1))
-	m.set_shader_parameter("body_contrast", minf(float(m.get_shader_parameter("body_contrast")), 1.05))
-	m.set_shader_parameter("body_lift", minf(float(m.get_shader_parameter("body_lift")), 0.04))
-	if rim.s <= 0.25:
+	# 예전 칙칙한 굽기를 메우던 값(몸 채도 1.6·대비 1.2·전장 밝힘 0.26·노량 금빛 번짐)은 새 굽기 위에서 겹쳐 지나치다 → 반만.
+	# (상한 1.1·1.05·0.04·번짐 0은 노량·4군에서 색이 빠져 창백 — 12-09 전체 펴기 전후 그림)
+	m.set_shader_parameter("halo_alpha", float(m.get_shader_parameter("halo_alpha")) * FIX_KEEP)
+	var lift := float(m.get_shader_parameter("body_lift"))
+	m.set_shader_parameter("body_lift", lift * FIX_KEEP if lift > 0.0 else lift)  # 어둡게 하는 전장(4군 -0.07)은 그대로
+	for key: String in ["body_sat", "body_contrast"]:
+		m.set_shader_parameter(key, 1.0 + (float(m.get_shader_parameter(key)) - 1.0) * FIX_KEEP_COLOR)
+	if rim.s <= 0.25 or TierLookData.tier(d) == 0:
 		return
 	m.set_shader_parameter("rim_clean", 1.0)
 	m.set_shader_parameter("rim_color", Color.from_hsv(rim.h, 0.78, maxf(rim.v, 0.85), 0.85))
