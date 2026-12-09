@@ -1,11 +1,14 @@
 extends SceneTree
-## 장면 끝 박자 gif (메인 12-08 "간격이 너무 짧아"): 실제 main에서
-##   wave  = 보이는 적을 하나만 남기고 치운 뒤 마지막 적 처치 → 물결 끝 (슬로·먹 번짐·'N째 물결 끝' 글) → 강화 패가 뜨는 데까지
-##   death = 영웅 쓰러짐 → 슬로·쓰러지는 자세·가장자리 먹 번짐 → 결과창까지
-## 프레임 f_000.png… + times.txt (capture.yml gif_dir). 결과 줄에 패·결과창이 뜬 시각(ms)과 그리기 호출 평균·최대.
-## godot --path . --resolution 720x1280 -s res://tools/shots/beat_gif.gd -- <out 폴더> <wave|death> [무대 id] [영웅 id]
+## 큰 박자 지금 vs 무력화 체크 C안 gif (12-09, 사용자 "필살이 어떤거야? 티도 안 나드라"): 한산 와키자카 앞에서 순신이 계속 치고,
+## 0.8초에 큰 박자가 걸린다.  today = 지금 그대로 (외침 → 사슬)
+##   c_ok = C안 (기 모으기 3초 체크 연출) → 2초에 게이지가 차 깨짐 (기세를 꺾었다)   c_fail = 체크를 못 깨 큰 박자가 그대로 (더 세게)
+## godot --path . --resolution 330x587 -s res://tools/shots/beat_gif.gd -- <출력 폴더> <today|c_ok|c_fail>
+## 프레임은 <출력>/f_000.png… + times.txt.
 
-var main: Node
+const BOSS := "res://data/enemies/waegun_commander.tres"
+const SECONDS := 9.0
+const BEAT_AT := 800
+const OK_AFTER := 2000  # 체크가 걸린 뒤 이만큼에 깸
 
 
 func _initialize() -> void:
@@ -14,83 +17,82 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var a := OS.get_cmdline_user_args()
-	var out: String = a[0]
-	var mode: String = a[1] if a.size() > 1 else "wave"
+	var out: String = a[0] if a.size() > 0 else "user://beat_gif"
+	var mode: String = a[1] if a.size() > 1 else "today"
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
-	GameSettings.title_seen = true
-	GameSettings.intro_seen = true
-	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
-	GameSettings.stage_picked = true
-	GameSettings.stage_id = StringName(a[2] if a.size() > 2 else "hansan_1592")
-	GameSettings.hero_id = StringName(a[3] if a.size() > 3 else "yi_sun_sin")
-	GameSettings.tutorial_done = true
-	GameSettings.tutorial_enabled = false
-	GameSettings.hero_picked = true
-	GameSettings.opening_seen = true
-	GameSettings.story_enabled = false
+	if mode != "today":
+		for kv in [["armor_mult", 0.75], ["check_armor", 0.4], ["check_time", 3.0], ["check_chip_k", 1.0], ["break_damage_mult", 1.6],
+				["break_time", 3.5], ["break_hp_cap", 0.16], ["growth", 1.15], ["lock_after", 2.0]]:
+			BossBreak.DATA.set(kv[0], kv[1])
 	seed(5)
-	main = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
-	for i in 10:
+	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
+	for i in 240:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
 	var player := main.get_node("Player") as Player
-	player.health.max = 99999
-	player.health.current = 99999
-	await _wait(5.0)  # 첫 물결 적이 나올 때까지
-	var last: Enemy = null
-	for c in sp.get_children():  # 영웅에게 가장 가까운 하나만 남긴다
-		if c is Enemy and (last == null or c.global_position.distance_to(player.global_position) < last.global_position.distance_to(player.global_position)):
-			last = c
+	var caster := player.get_node("SkillCaster") as SkillCaster
+	player.grant_invulnerability(9999.0)
 	for c in sp.get_children():
-		if c is Enemy and c != last:
-			c.queue_free()
-	sp.set_process(false)  # 이 장면 동안 새 적이 끼어들지 않게 (물결 끝은 아래에서 직접 알림)
-	await process_frame
-	main.major_pending = maxi(main.major_pending, 1)  # 물결 끝에 고를 패가 꼭 있게 (금빛 큰 변형 패)
-	var shots: Array[Image] = []
-	var lines := PackedStringArray()
+		if c is Enemy:
+			c.free()
+	sp.boss_data = load(BOSS) as EnemyData
+	sp.waves.phase = WaveRunner.Phase.BOSS
+	sp.active = true
+	var e := sp.spawn_boss()
+	e.attack.hold(9999.0)
+	for i in 120:
+		player.global_position = e.global_position + Vector2(0, 130)
+		await process_frame
+	e.phase_invuln = 0.0
+	e.attack.hold_left = 0.0
+	if main.is_choosing():
+		main.seal_choice.pick(0)
+		paused = false
 	var t0 := Time.get_ticks_msec()
-	var sum := 0.0
-	var mx := 0
+	var shots: Array[Image] = []
+	var lines: Array[String] = []
+	var armed := false
+	var forced := false
+	var last_tap := -1000
+	var arm_ms := -1
 	var n := 0
-	var shown_ms := -1
-	var trigger_ms := 250
-	var fired := false
-	var hud: Hud = main.get(&"hud")
-	while Time.get_ticks_msec() - t0 < (2600 if mode == "wave" else 3200):
+	while true:
+		if main.is_choosing():
+			main.seal_choice.pick(0)
+			paused = false
+			await process_frame
+			continue
+		var now := Time.get_ticks_msec() - t0
+		if now > SECONDS * 1000.0:
+			break
+		if now - last_tap > 260:
+			last_tap = now
+			caster.combo_tap()
+		var bb := BossBigBeat.of(e)
+		if not armed and now > BEAT_AT and bb and bb.state == BossBigBeat.State.WAIT:
+			armed = true
+			bb.left = 0.0
+		if mode == "c_ok" and not forced and arm_ms >= 0 and now > arm_ms + OK_AFTER and BossBreakCheck.checking(e):
+			forced = true
+			BossBreak.chip(e, e.poise.gauge_max * 2.0)
+		if arm_ms < 0 and int(e.get_meta(BossBigBeat.COUNT, 0)) > 0:
+			arm_ms = now  # 큰 박자가 걸린 때 (gif 두 칸을 여기 맞춘다)
+		FxLayer.numbers_hidden = false
 		await RenderingServer.frame_post_draw
-		var ms := Time.get_ticks_msec() - t0
-		if not fired and ms >= trigger_ms:
-			fired = true
-			if mode == "death":
-				player.health.current = 1
-				player.health.kill()
-			else:
-				if is_instance_valid(last):
-					last.health.kill()
-				sp.breather.emit(true)  # 물결 끝 (SpawnWaves CLEARED와 같은 알림)
-		var dc := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
-		sum += dc
-		mx = maxi(mx, dc)
+		if n % 2 == 0:
+			shots.append(root.get_texture().get_image())
+			lines.append(str(now))
 		n += 1
-		var up: bool = (main.is_choosing() and not main.offer_wait) if mode == "wave" else (hud != null and not hud.result_hold and not main.state.is_playing())
-		if fired and shown_ms < 0 and up:
-			shown_ms = ms - trigger_ms
-		var img := root.get_texture().get_image()
-		img.resize(360, 640, Image.INTERPOLATE_BILINEAR)
-		shots.append(img)
-		lines.append("%d 0" % ms)
+		await process_frame
 	for i in shots.size():
 		shots[i].save_png("%s/f_%03d.png" % [out, i])
-	var fl := FileAccess.open(out + "/times.txt", FileAccess.WRITE)
-	fl.store_string("\n".join(lines))
-	fl.close()
-	print("[beat-gif] %s %s frames %d shown_after_ms %d enabled %s draws_avg %d draws_max %d" % [mode, GameSettings.stage_id, shots.size(), shown_ms,
-		str(SceneBeat.enabled), roundi(sum / maxi(n, 1)), mx])
+	var f := FileAccess.open("%s/times.txt" % out, FileAccess.WRITE)
+	f.store_string("\n".join(lines))
+	f.close()
+	var g := FileAccess.open("%s/arm.txt" % out, FileAccess.WRITE)
+	g.store_string(str(arm_ms))
+	g.close()
+	print("BEATGIF %s frames %d beats %d downs %d breaks %d" % [mode, shots.size(), int(e.get_meta(BossBigBeat.COUNT, 0)),
+		int(e.get_meta(BossBigBeat.DOWNS, 0)), int(e.get_meta(BossBreak.COUNT, 0))])
 	quit()
-
-
-func _wait(seconds: float) -> void:
-	await create_timer(seconds, true, false, true).timeout

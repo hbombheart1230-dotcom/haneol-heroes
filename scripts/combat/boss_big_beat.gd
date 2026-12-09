@@ -136,7 +136,7 @@ func _arm(a: EnemyAttack) -> void:
 	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
 	print("[vs-beat] arm %s n %d hp %.2f" % [boss.data.id, int(boss.get_meta(COUNT, 0)), float(boss.health.current) / maxf(boss.health.max, 1)])  # probe 전용
 	BossChaseDash.interrupt(boss)
-	_cue = maxf(data.cue, BossBreakCheck.start(boss))  # 무력화 체크 (C안 시험, 끄면 0)
+	_cue = maxf(data.cue, BossBreakCheck.start(boss, data.label))  # 무력화 체크 (C안 시험, 끄면 0)
 	if _cue > 0.0:
 		a.hold(_cue)
 		if data.cue_anim != &"":

@@ -56,7 +56,7 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 		e.attack.tell_level = e.difficulty_mode  # 고른 난이도의 예고 보이기 (스포너가 _ready 전에 넣는다, 첫 예고부터)
 		e.attack.shot_gate = PocketGuard.shot_ok.bind(e)  # 주머니·화면 밖에서는 쏘지 않음 (우두머리급은 shot_ok가 통과)
 	if e.attack and BigHit.applies_to(e):  # 큰 한 방: 예고 있는 큰 공격은 영웅 최대 체력 대비 (BigHitData)
-		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return BigHit.damage(e, d, p)
+		e.attack.hit_damage = func(d: EnemyAttackData, p: Player) -> int: return roundi(BigHit.damage(e, d, p) * BossBreakCheck.fail_mult(e))  # 무력화 체크를 못 깬 큰 박자는 더 세게 (C안 시험, 끄면 1)
 	if e.attack and data.is_boss:  # 다른 적 예고가 떠 있으면 큰 한 방 예고를 잠깐 미룸 (BossHushData.defer_max, 안 '가')
 		e.attack.big_defer = func() -> bool: return BossHush.defer(e)
 	if e.attack and not data.is_boss:  # 우두머리 큰 한 방 동안 새 공격 멈춤 (BossHushData)

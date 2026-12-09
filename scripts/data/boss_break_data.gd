@@ -21,6 +21,8 @@ extends Resource
 @export var check_armor: float = 0.4
 ## 체크 동안 게이지 깎기 배율.
 @export var check_chip_k: float = 1.0
+## 체크를 못 깨면 그 큰 박자 사슬이 주는 피해 배율.
+@export var check_fail_mult: float = 1.5
 ## 무력화 뒤 다음 게이지 크기 배율 (EnemyAIData.boss_stagger_growth 대신).
 @export var growth: float = 1.3
 ## 게이지가 다시 차는 빠르기 (게이지 크기 비율/초). 깎인 것이 이만큼씩 돌아온다.
