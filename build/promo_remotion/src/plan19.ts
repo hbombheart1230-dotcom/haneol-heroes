@@ -77,3 +77,28 @@ export const plan19v2: Plan19 = {
   recruit: 0.7,
   mid: "안드로이드 · 무료로 시작 · 광고 없음",
 };
+
+// v3: 네 영웅 모두 — v2에서 '네 영웅, 네 전장' 분위기 컷을 빼고, 세종·사임당 (제미나이 세로 1.3초 → 게임 3.5초)을 결승 앞에
+const SJ = "#ffd98a", SD = "#dcb8ff";
+const p2 = plan19v2.shots;
+export const plan19v3: Plan19 = {
+  shots: [
+    ...p2.slice(0, 14),
+    // 14: 제미나이 — 세종이 별자리를 불러낸다
+    { src: g("sj_vs"), from: 2.6, len: 1.3, flash: false, fx: [["mat_glyph_1", 0.1, 0.7]] },
+    // 15: 게임 — 세종 대사 컷인, 정음진 고리, 별비
+    { src: v("sj_cut"), from: 1.5, len: 3.5, top: "세종", bottom: "정음진에 묶고 별을 내린다", color: SJ, textAt: 1.4,
+      fx: [["mat_glyph_1", 1.5, 0.85], ["hit_3", 1.6, 0.8], ["mat_lightning_2", 2.6, 0.6], ["hit_4", 2.9, 0.8]] },
+    // 16: 제미나이 — 사임당 먹 붓질
+    { src: g("sd_vs"), from: 2.2, len: 1.3, flash: false, fx: [["mat_ink_1", 0.1, 0.8]] },
+    // 17: 게임 — 사임당 대사 컷인, 먹 고리, 붓 베기
+    { src: v("sd_cut"), from: 1.2, len: 3.4, top: "사임당", bottom: "붓 한 획에 떼가 쓸린다", color: SD, textAt: 1.0,
+      fx: [["mat_ink_1", 1.2, 0.85], ["slash_1", 2.0, 0.8], ["hit_3", 2.1, 0.8], ["mat_ink_1", 2.6, 0.7]] },
+    // 18–19: 게임 — 광폭한 적장과 떼 속 난전, 적장 퇴각 · 승리
+    ...p2.slice(16),
+  ],
+  bossShot: 8,
+  title: 3.4,
+  recruit: 0.7,
+  mid: "안드로이드 · 무료로 시작 · 광고 없음",
+};
