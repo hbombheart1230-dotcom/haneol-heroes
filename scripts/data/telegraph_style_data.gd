@@ -91,9 +91,9 @@ static var stage_line_mult: float = 1.0
 @export var big_width_mult: float = 1.6
 @export_range(0.0, 1.0) var big_gap_mult: float = 0.35
 ## 주인 테: 붉은 예고 테 바깥에 등급 색 붓 띠 (정예·중간 우두머리) — 누구 공격인지. 빨강 계열이 아닌 색만.
-@export var elite_rim: Color = Color(0.93, 0.76, 0.32)
-@export var mid_rim: Color = Color(0.5, 0.86, 0.76)
-@export var owner_rim_width: float = 5.0
+@export var elite_rim: Color = Color(1.0, 0.78, 0.12)
+@export var mid_rim: Color = Color(0.22, 0.88, 0.72)
+@export var owner_rim_width: float = 7.0
 @export_range(0.0, 1.0) var owner_rim_alpha: float = 0.95
 
 @export_group("치기 직전 (먹 선 짙어짐)")
