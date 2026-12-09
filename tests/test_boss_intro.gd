@@ -204,9 +204,13 @@ func test_card_clock_and_dead_foe_fold() -> void:
 	e.add_child(h)
 	assert_bool(c.offer(e)).is_true()
 	assert_float(c.progress()).is_equal(0.0)
-	c._last_ms -= 500
-	c._process(0.0)
-	assert_float(c._elapsed).is_between(0.45, 0.6)
+	c._process(0.5)
+	assert_float(c._elapsed).is_equal_approx(0.5, 0.001)  # 틀 시간 합만 (실제 시계 차이 아님)
+	var ts := Engine.time_scale
+	Engine.time_scale = 0.25  # 카드의 느린 시간: delta가 줄어도 실제 초로 센다
+	c._process(0.05)
+	Engine.time_scale = ts
+	assert_float(c._elapsed).is_equal_approx(0.7, 0.001)
 	h.current = 0
 	c._process(0.0)
 	assert_float(c._elapsed).is_greater_equal(c._len - c.feel.fold_time - 0.001)
