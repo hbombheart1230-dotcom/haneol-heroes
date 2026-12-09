@@ -13,7 +13,7 @@ func test_three_zones_each_two_waves() -> void:
 
 
 func test_boss_is_named_and_maps_exist() -> void:
-	assert_str(STAGE.boss.display_name).is_equal("다람쥐 대왕")
+	assert_str(STAGE.boss.display_name).is_equal("다라미 대왕 · 묵포공")
 	assert_str(String(STAGE.id)).is_equal("mukpodo_garden")
 	assert_bool(ResourceLoader.exists(STAGE.background_path)).is_true()
 	for i in [1, 2]:

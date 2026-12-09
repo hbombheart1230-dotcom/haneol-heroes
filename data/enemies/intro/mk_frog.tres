@@ -6,5 +6,5 @@
 [resource]
 script = ExtResource("1_intro")
 art = ExtResource("2_art")
-title = "비 부르는 개구리"
+title = "비 부르는 머구리"
 line = "먹물이 마르기 전에 다 먹어 치워라!"

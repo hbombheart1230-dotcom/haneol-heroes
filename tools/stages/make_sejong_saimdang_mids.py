@@ -20,12 +20,12 @@ MIDS = [
     ("fg_rider", "waegun_elite", "여진 기마", "85"),
     ("fg_archer", "waegun_gunner_captain", "여진 털가죽 궁수", "82"),
     ("fg_driver", "waegun_drummer", "여진 몰이꾼", "u16"),
-    ("cc2_mantis", "cc_mantis", "갑옷 사마귀", "75"),
-    ("cc2_frog", "cc_hopper_captain", "창 개구리", "91"),
-    ("cc2_toad", "cc_beetle_drummer", "큰 두꺼비", "u21~24"),
-    ("mk_beast", "cc_mantis", "먹 사자", "u32"),
-    ("mk_frog", "cc_hopper_captain", "비 개구리", "92"),
-    ("mk_squirrel", "cc_beetle_drummer", "도적 다람쥐", "빈 자리"),
+    ("cc2_mantis", "cc_mantis", "갑옷 버마재비 · 철갑동", "75"),
+    ("cc2_frog", "cc_hopper_captain", "창 머구리", "91"),
+    ("cc2_toad", "cc_beetle_drummer", "큰 두텁 · 덕바위", "u21~24"),
+    ("mk_beast", "cc_mantis", "먹 사자 · 흑산이", "u32"),
+    ("mk_frog", "cc_hopper_captain", "비 머구리 · 빗방울", "92"),
+    ("mk_squirrel", "cc_beetle_drummer", "도적 다라미", "빈 자리"),
 ]
 
 

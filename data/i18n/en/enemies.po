@@ -29,15 +29,15 @@ msgid "버릇 읽기"
 msgstr "Read Habits"
 
 #: data/enemies/boss_general.tres:display_name
-msgid "거란 부족장"
-msgstr "Khitan Chieftain"
+msgid "거란 부족장 · 갈로한"
+msgstr "Khitan Chieftain · Galohan"
 
 #: data/enemies/cc2_beetle.tres:display_name
 msgid "가지색 쇠똥벌레"
 msgstr "Eggplant Dung Beetle"
 
 #: data/enemies/cc2_frog.tres:display_name
-msgid "창 개구리"
+msgid "창 머구리"
 msgstr "Spear Frog"
 
 #: data/enemies/cc2_hopper_a.tres:display_name
@@ -61,8 +61,8 @@ msgid "정예 격파"
 msgstr "Elite Defeated"
 
 #: data/enemies/cc2_mantis.tres:display_name
-msgid "갑옷 사마귀"
-msgstr "Armored Mantis"
+msgid "갑옷 버마재비 · 철갑동"
+msgstr "Armored Mantis · Cheolgapdong"
 
 #: data/enemies/cc2_mouse.tres:display_name
 msgid "가지밭 들쥐"
@@ -77,8 +77,8 @@ msgid "북을 울려라!"
 msgstr "Beat the Drums!"
 
 #: data/enemies/cc2_toad.tres:display_name
-msgid "큰 두꺼비"
-msgstr "Great Toad"
+msgid "큰 두텁 · 덕바위"
+msgstr "Great Toad · Deokbawi"
 
 #: data/enemies/cc_beetle.tres:display_name
 msgid "맨드라미 쇠똥벌레"
@@ -97,8 +97,8 @@ msgid "덮쳐라!"
 msgstr "Pounce!"
 
 #: data/enemies/cc_frog.tres:display_name
-msgid "청개구리 장수"
-msgstr "Tree Frog General"
+msgid "청머구리 장수 · 오이당"
+msgstr "Tree Frog General · Oidang"
 
 #: data/enemies/cc_grasshopper.tres:display_name
 msgid "방아깨비 궁수"
@@ -109,7 +109,7 @@ msgid "방아깨비 명궁"
 msgstr "Grasshopper Marksman"
 
 #: data/enemies/cc_mantis.tres:display_name
-msgid "사마귀 검객"
+msgid "버마재비 검객"
 msgstr "Mantis Swordsman"
 
 #: data/enemies/cc_mantis_captain.tres:display_name
@@ -145,16 +145,16 @@ msgid "그림이 찢어진다"
 msgstr "Painting Tears!"
 
 #: data/enemies/chochungdo2_mantis.tres:display_name
-msgid "사마귀 대왕"
-msgstr "Mantis King"
+msgid "당랑 대왕 · 죽림공"
+msgstr "Mantis King · Lord Bamboo"
 
 #: data/enemies/elite_warrior.tres:seal_label
 msgid "꿰뚫어라!"
 msgstr "Pierce Them!"
 
 #: data/enemies/elite_warrior.tres:display_name
-msgid "거란 백인장"
-msgstr "Khitan Centurion"
+msgid "거란 백인장 · 사발로"
+msgstr "Khitan Centurion · Sabalo"
 
 #: data/enemies/elite_warrior_captain.tres:display_name
 msgid "거란 정예병"
@@ -229,8 +229,8 @@ msgid "여진 궁수"
 msgstr "Jurchen Archer"
 
 #: data/enemies/jurchen_bow_captain.tres:display_name
-msgid "여진 명궁"
-msgstr "Jurchen Marksman"
+msgid "여진 명궁 · 아라손"
+msgstr "Jurchen Marksman · Arason"
 
 #: data/enemies/jurchen_chieftain.tres:seal_label
 msgid "돌격!"
@@ -241,12 +241,12 @@ msgid "밀어붙여라!"
 msgstr "Push Forward!"
 
 #: data/enemies/jurchen_chieftain.tres:display_name
-msgid "여진 추장"
-msgstr "Jurchen Chieftain"
+msgid "여진 추장 · 갈다합"
+msgstr "Jurchen Chieftain · Galdahap"
 
 #: data/enemies/jurchen_elite.tres:display_name
-msgid "여진 용사"
-msgstr "Jurchen Brave"
+msgid "여진 용사 · 파사보"
+msgstr "Jurchen Brave · Pasabo"
 
 #: data/enemies/jurchen_elite_captain.tres:display_name
 msgid "여진 정예병"
@@ -261,24 +261,24 @@ msgid "뿔나팔을 불어라!"
 msgstr "Sound the Horn!"
 
 #: data/enemies/jurchen_horn.tres:display_name
-msgid "여진 뿔나팔수"
-msgstr "Jurchen Hornblower"
+msgid "여진 뿔나팔수 · 투랑거"
+msgstr "Jurchen Hornblower · Turanggeo"
 
 #: data/enemies/jurchen_soldier.tres:display_name
 msgid "여진 전사"
 msgstr "Jurchen Warrior"
 
 #: data/enemies/khitan_bow_captain.tres:display_name
-msgid "거란 명궁"
-msgstr "Khitan Marksman"
+msgid "거란 명궁 · 우니"
+msgstr "Khitan Marksman · Uni"
 
 #: data/enemies/khitan_shaman.tres:seal_label
 msgid "늪을 불러라!"
 msgstr "Summon the Bog!"
 
 #: data/enemies/khitan_shaman.tres:display_name
-msgid "거란 무당"
-msgstr "Khitan Shaman"
+msgid "거란 무당 · 아쇼"
+msgstr "Khitan Shaman · Asho"
 
 #: data/enemies/kurushima_flag.tres:display_name
 msgid "구루시마 대장기"
@@ -289,15 +289,15 @@ msgid "거란 기마"
 msgstr "Khitan Rider"
 
 #: data/enemies/mk_beast.tres:display_name
-msgid "먹 사자"
-msgstr "Ink Lion"
+msgid "먹 사자 · 흑산이"
+msgstr "Ink Lion · Heuksani"
 
 #: data/enemies/mk_frog.tres:display_name
-msgid "비 개구리"
-msgstr "Rain Frog"
+msgid "비 머구리 · 빗방울"
+msgstr "Rain Frog · Raindrop"
 
 #: data/enemies/mk_squirrel.tres:display_name
-msgid "도적 다람쥐"
+msgid "도적 다라미"
 msgstr "Thief Squirrel"
 
 #: data/enemies/mukpodo_squirrel.tres:seal_label
@@ -313,8 +313,8 @@ msgid "먹이 번진다"
 msgstr "Ink Spreads!"
 
 #: data/enemies/mukpodo_squirrel.tres:display_name
-msgid "다람쥐 대왕"
-msgstr "Squirrel King"
+msgid "다라미 대왕 · 묵포공"
+msgstr "Squirrel King · Lord Mukpo"
 
 #: data/enemies/myeongnyang_kurushima.tres:seal_label
 msgid "에워싸라!"
@@ -401,8 +401,8 @@ msgid "시마즈 요시히로"
 msgstr "Shimazu Yoshihiro"
 
 #: data/enemies/silla_archer.tres:display_name
-msgid "왜 궁대장"
-msgstr "Wa Archer Captain"
+msgid "왜 궁대장 · 사쓰오"
+msgstr "Wa Archer Captain · Satsuo"
 
 #: data/enemies/silla_boss_shield.tres:display_name
 msgid "큰 나무 방패"
@@ -425,20 +425,20 @@ msgid "끝까지 버텨라!"
 msgstr "Hold the Line!"
 
 #: data/enemies/silla_relief_chief.tres:display_name
-msgid "왜군 총대장"
-msgstr "Wa Supreme General"
+msgid "왜군 총대장 · 오시와케"
+msgstr "Wa Supreme General · Oshiwake"
 
 #: data/enemies/silla_shaman.tres:display_name
-msgid "왜 무당"
-msgstr "Wa Shaman"
+msgid "왜 무당 · 가무나기"
+msgstr "Wa Shaman · Kamunagi"
 
 #: data/enemies/silla_shieldman.tres:display_name
 msgid "왜군 방패병"
 msgstr "Wae Shieldman"
 
 #: data/enemies/silla_spear.tres:display_name
-msgid "왜 창대장"
-msgstr "Wa Spear Captain"
+msgid "왜 창대장 · 사키노 스쿠네"
+msgstr "Wa Spear Captain · Saki no Sukune"
 
 #: data/enemies/silla_wood_shield.tres:
 msgid "허접"
@@ -749,7 +749,7 @@ msgid "큰 포도알 떨어뜨리기"
 msgstr "Giant Grape Drop"
 
 #: data/enemies/draw/mukpodo_squirrel/squirrel_pack.tres:draw_name
-msgid "다람쥐 무리 부르기"
+msgid "다라미 무리 부르기"
 msgstr "Call Squirrel Pack"
 
 #: data/enemies/draw/mukpodo_squirrel/trunk_pounces.tres:draw_name
@@ -1233,8 +1233,8 @@ msgid "방아깨비 활 대장"
 msgstr "Grasshopper Bow Captain"
 
 #: data/enemies/cc2_old_frog.tres:display_name
-msgid "늙은 개구리 장군"
-msgstr "Old Frog General"
+msgid "머구리 장군 · 개골옹"
+msgstr "Frog General · Old Gaegol"
 
 #: data/enemies/mk_ink_mantis.tres:display_name
 msgid "먹 갑옷 무사"
@@ -1245,8 +1245,8 @@ msgid "먹물 풍뎅이"
 msgstr "Ink Beetle"
 
 #: data/enemies/mk_mantis_chief.tres:display_name
-msgid "먹 사마귀 대장"
-msgstr "Ink Mantis Captain"
+msgid "먹 버마재비 · 묵암"
+msgstr "Ink Mantis · Mugam"
 
 #: data/enemies/gu_khitan_centurion.tres:display_name
 msgid "객귀 거란 백인장"
@@ -1289,7 +1289,7 @@ msgid "객귀 후연 기병"
 msgstr "Wandering Yan Rider"
 
 #: data/enemies/gu_painted_toad.tres:display_name
-msgid "객귀 두꺼비"
+msgid "객귀 두텁"
 msgstr "Wandering Toad"
 
 #: data/enemies/gu_khitan_chief.tres:display_name
@@ -1297,7 +1297,7 @@ msgid "객귀 거란 부족장"
 msgstr "Wandering Khitan Chieftain"
 
 #: data/enemies/gu_ink_rain_frog.tres:display_name
-msgid "객귀 비 개구리"
+msgid "객귀 비 머구리"
 msgstr "Wandering Rain Frog"
 
 #: data/enemies/intro/mk_beast.tres:title
