@@ -17,7 +17,7 @@ static func draw(e: Enemy) -> void:
 	var y := -e.body_radius * 3.2 - 10.0  # 체력 막대(EnemyBars) 바로 위
 	if shows_name(e):
 		var boss := e.data.is_boss
-		var px := BOSS_PX if boss else NAME_PX
+		var px := BossBanner.fit_px(e.data.display_name, BOSS_PX if boss else NAME_PX, 360.0)  # 긴 "칭호 · 이름"·영어가 360 칸을 넘지 않게
 		UiStyle.text(e, UiStyle.TITLE_FONT, Vector2(-180, y), e.data.display_name, px,
 			BOSS_COLOR if boss else UiStyle.GOLD, 360.0, Color(0, 0, 0, 0.9), 8)
 		y -= px + 4.0
