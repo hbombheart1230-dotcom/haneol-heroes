@@ -25,7 +25,7 @@ leap_follow_speed = 300.0
 [resource]
 script = ExtResource("1_enemy")
 id = &"silla_wae_jumper"
-display_name = "왜 망령 뛰어드는 졸병"
+display_name = "왜 뛰어드는 졸병"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 40

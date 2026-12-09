@@ -155,7 +155,7 @@ draw_pool = ExtResource("draw_pool")
 [resource]
 script = ExtResource("1_enemy")
 id = &"mk_ink_mantis"
-display_name = "먹 갑옷 사마귀"
+display_name = "먹 갑옷 무사"
 max_hp = 450
 xp = 12
 is_elite = true

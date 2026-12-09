@@ -449,28 +449,28 @@ msgid "길이 +25%, 폭 +15%"
 msgstr "Length +25%, width +15%"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "해일검기 · 큰 해일"
-msgstr "Tsunami Edge · Great Tsunami"
+msgid "칼바람 · 넓은 바람"
+msgstr "Blade Gale · Wide Gale"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "칼바람 범위 +15%"
 msgstr "Blade storm reach +15%"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "해일검기 · 빠른 충전"
-msgstr "Tsunami Edge · Quick Charge"
+msgid "칼바람 · 빠른 충전"
+msgstr "Blade Gale · Quick Charge"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "반격 · 칼물결"
-msgstr "Counter · Blade Wave"
+msgid "울돌목 · 칼물결"
+msgstr "Uldolmok · Blade Wave"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "반격 때 칼날 두 줄이 사방으로\n범위 +15%"
 msgstr "Two lines of blades burst out on Counter\nArea +15%"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "반격 · 기회"
-msgstr "Counter · Opening"
+msgid "울돌목 · 기회"
+msgstr "Uldolmok · Opening"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "무영보 · 고른 숨"
@@ -501,16 +501,16 @@ msgid "물길 끝에서 크게 터진다"
 msgstr "Bursts hard at the end of the current"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
-msgid "해일검기 · 세 갈래"
-msgstr "Tsunami Edge · Trident"
+msgid "칼바람 · 세 갈래"
+msgstr "Blade Gale · Trident"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
 msgid "물결이 세 갈래로 퍼진다"
 msgstr "The wave splits three ways"
 
 #: data/upgrades/yi_sun_sin_major.tres:title
-msgid "반격 · 사방 검기"
-msgstr "Counter · Blade Storm"
+msgid "울돌목 · 사방 검기"
+msgstr "Uldolmok · Blade Storm"
 
 #: data/upgrades/yi_sun_sin_major.tres:description
 msgid "반격 때 여덟 방향으로\n관통 검기"
@@ -613,8 +613,8 @@ msgid "젖은 바다"
 msgstr "Soaked Sea"
 
 #: data/upgrades/synergies/yi_sun_sin_wet.tres:description
-msgid "파도격에 맞은 적은 4초간 젖는다.\n젖은 적에게 해일검기 피해 1.5배."
-msgstr "Tide Strike soaks enemies for 4s.\nTsunami Edge deals 1.5x to soaked foes."
+msgid "파도격에 맞은 적은 4초간 젖는다.\n젖은 적에게 칼바람 피해 1.5배."
+msgstr "Tide Strike soaks enemies for 4s.\nBlade Gale deals 1.5x to soaked foes."
 
 #: data/upgrades/*.tres:branches (갈래, 12-08)
 msgid "물결"
@@ -639,8 +639,8 @@ msgid "벌레"
 msgstr "Critter"
 
 #: data/upgrades/yi_sun_sin.tres:title
-msgid "해일검기 · 물길"
-msgstr "Tsunami Edge · Waterway"
+msgid "칼바람 · 물길"
+msgstr "Blade Gale · Waterway"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "물결이 지나간 길에 4초간 물길이 남고\n파도격이 그 길을 따라 다시 친다"

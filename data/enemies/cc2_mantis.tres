@@ -178,7 +178,7 @@ knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 cc_mantis 그대로 (모델 75, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
-display_name = "그림 속 갑옷 사마귀"
+display_name = "갑옷 사마귀"
 sprite_sheet = ExtResource("3_sheet")
 sprite_tint = Color(1, 0.95, 0.8, 1)
 sprite_scale = 1.624

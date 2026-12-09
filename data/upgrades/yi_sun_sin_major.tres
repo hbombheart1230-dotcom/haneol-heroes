@@ -58,7 +58,7 @@ value = 2.0
 script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"major_triple"
-title = "해일검기 · 세 갈래"
+title = "칼바람 · 세 갈래"
 description = "물결이 세 갈래로 퍼진다"
 icon = ExtResource("icon_major_triple")
 color = Color(0.3, 0.6, 1, 1)
@@ -77,7 +77,7 @@ value = 8.0
 script = ExtResource("2_up")
 vfx_level_gain = 3
 id = &"major_radial"
-title = "반격 · 사방 검기"
+title = "울돌목 · 사방 검기"
 description = "반격 때 여덟 방향으로
 관통 검기"
 icon = ExtResource("icon_major_radial")

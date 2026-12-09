@@ -20,7 +20,7 @@ recovery = 0.3
 [resource]
 script = ExtResource("1_enemy")
 id = &"yodong_soldier"
-display_name = "후연 망령 쇠비늘 졸병"
+display_name = "후연 쇠비늘 졸병"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 40

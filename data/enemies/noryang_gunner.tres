@@ -34,7 +34,7 @@ death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_gunner"
 ; 노량: 수치·동작은 waegun_gunner 그대로, 그림은 받은 모델 58을 구운 것 (tools/bake/jobs). tools/stages/make_noryang_enemies.py
-display_name = "왜군 망령 조총 무사"
+display_name = "왜군 조총 무사"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 60

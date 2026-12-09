@@ -80,7 +80,7 @@ curtain_life = 3.0
 [resource]
 script = ExtResource("1_enemy")
 id = &"gu_ink_rain_frog"
-display_name = "떠도는 먹 그림 비 개구리"
+display_name = "객귀 비 개구리"
 max_hp = 1100
 xp = 20
 is_elite = true

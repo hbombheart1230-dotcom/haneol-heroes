@@ -19,7 +19,7 @@ recovery = 0.3
 [resource]
 script = ExtResource("1_enemy")
 id = &"silla_wae_soldier"
-display_name = "왜 망령 졸병"
+display_name = "왜 졸병"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 40

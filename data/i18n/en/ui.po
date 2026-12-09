@@ -653,10 +653,6 @@ msgid "개발 수치"
 msgstr "Dev Stats"
 
 #: scripts/ui/settings_screen.gd:15
-msgid "진동 무늬 (시험)"
-msgstr "Haptics (Test)"
-
-#: scripts/ui/settings_screen.gd:15
 msgid "처음 만나면 알림"
 msgstr "First-Time Tips"
 

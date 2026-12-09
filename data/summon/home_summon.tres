@@ -68,5 +68,5 @@ ally_exit = &"dash"
 ally_skill_times = PackedFloat32Array(0)
 ally_hit_scale = 0.3
 ally_skill_scale = 0.2
-; 순신 해일검기 · 광개토 낙뢰 · 세종 성좌진 · 사임당 화폭 펼치기 (모두 모으기 칸, 다 모은 세기)
+; 순신 칼바람(옛 물결) · 광개토 낙뢰 · 세종 성좌진 · 사임당 화폭 펼치기 (모두 모으기 칸, 다 모은 세기)
 entries = Array[ExtResource("2_entry")]([SubResource("e_yi"), SubResource("e_gw"), SubResource("e_sj"), SubResource("e_ss")])

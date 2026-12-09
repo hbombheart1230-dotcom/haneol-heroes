@@ -123,7 +123,7 @@ draw_pool = ExtResource("draw_pool")
 [resource]
 script = ExtResource("1_enemy")
 id = &"gu_ink_beast"
-display_name = "떠도는 먹 그림 사자 괴물"
+display_name = "객귀 먹 사자"
 max_hp = 500
 xp = 12
 is_elite = true

@@ -32,7 +32,7 @@ death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_skull_ninja"
 ; 명량: 체력·피해·빠르기는 waegun_soldier 그대로, 공격만 표창 부채 3갈래 (적 다양화 4묶음 12-08: 예고 0.5초·사거리 300·부채 20도), 그림은 받은 모델 38을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
-display_name = "왜군 망령 해골 자객"
+display_name = "왜군 해골 자객"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 26

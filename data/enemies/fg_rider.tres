@@ -161,7 +161,7 @@ knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 waegun_elite 그대로 (모델 85, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
-display_name = "여진 망령 기마"
+display_name = "여진 기마"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 2.03
 shot_scale = 1.3

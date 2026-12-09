@@ -85,12 +85,12 @@ msgid "파도격"
 msgstr "Tide Strike"
 
 #: data/heroes/yi_sun_sin.tres:display_name
-msgid "해일검기"
-msgstr "Tsunami Edge"
+msgid "칼바람"
+msgstr "Blade Gale"
 
 #: data/heroes/yi_sun_sin.tres:display_name
-msgid "강화 반격"
-msgstr "Power Counter"
+msgid "울돌목"
+msgstr "Uldolmok"
 
 #: data/heroes/yi_sun_sin.tres:display_name
 msgid "순신"

@@ -20,7 +20,7 @@ recovery = 0.3
 [resource]
 script = ExtResource("1_enemy")
 id = &"jurchen_soldier"
-display_name = "여진 망령 전사"
+display_name = "여진 전사"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 24

@@ -26,7 +26,7 @@ death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_ashigaru"
 ; 노량: 수치·동작은 waegun_soldier 그대로, 그림은 받은 모델 69을 구운 것 (tools/bake/jobs). tools/stages/make_noryang_enemies.py
-display_name = "왜군 망령 갑주 보병"
+display_name = "왜군 갑주 보병"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 26

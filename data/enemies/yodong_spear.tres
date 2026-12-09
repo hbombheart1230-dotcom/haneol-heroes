@@ -22,7 +22,7 @@ recovery = 0.6
 [resource]
 script = ExtResource("1_enemy")
 id = &"yodong_spear"
-display_name = "후연 망령 창병"
+display_name = "후연 창병"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 40
