@@ -7,6 +7,7 @@
 """
 import io
 import json
+import bright_look as BL
 
 import make_myeong_jobs as base
 import make_noryang_jobs as noryang
@@ -55,6 +56,10 @@ def main():
     for name, (like, shield_cfg) in table.items():
         job = json.load(io.open("tools/bake/jobs/%s.json" % like, encoding="utf-8"))
         job["name"] = name
+        if like in BL.SHEETS:  # 빌린 본 작업이 밝은 굽기(256px)로 바뀌어도 방패병은 예전 굽기 그대로 (적 자료 배율이 160px 기준)
+            job.pop("light", None)
+            job.update(frame=BL.OLD_FRAME, lossy_quality=0.5,
+                       ink={"inner_line": 0.1, "line_px": 1.6, "wash_amount": 0.5, "grain": 0.05})
         anims = north_anims(like) if shield_cfg is NORTH else job["anims"]
         for a in anims:
             if a.get("from", "").endswith("myeong_skull_ninja/web.glb"):
