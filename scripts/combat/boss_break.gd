@@ -7,6 +7,13 @@ extends RefCounted
 ##   회복: 마지막으로 깎인 뒤 regen_delay초 지나면 regen_per_sec씩 다시 찬다 (BossStaging이 tick).
 
 const DATA := preload("res://data/combat/boss_break.tres")
+static var probe_breaks := 0  # probe 전용: 판마다 센 무력화
+static var probe_boss_t := 0.0  # probe 전용
+static var probe_stun_t := 0.0  # probe 전용
+static var probe_tag := "other"  # probe 전용: 다음 chip의 출처
+static var probe_src := {}  # probe 전용: 출처별 깎은 게이지 (게이지 크기 배)
+static var probe_hp_broken := 0.0  # probe 전용: 무력화 동안 깎인 체력
+static var probe_hp_all := 0.0  # probe 전용: 우두머리가 잃은 체력 전부
 ## 무력화가 끝나는 판 시각 (EnemyAttack.now_sec).
 const UNTIL := &"boss_break_until"
 ## 마지막으로 깎인 판 시각.
@@ -34,7 +41,15 @@ static func immune(e: Enemy, d: BossBreakData = DATA) -> bool:
 
 ## 받는 피해 배율 (무력화 동안만).
 static func mult(e: Enemy, d: BossBreakData = DATA) -> float:
-	return d.break_damage_mult if applies(e, d) and broken(e) else 1.0
+	if not applies(e, d):
+		return 1.0
+	return d.break_damage_mult if broken(e) else armor(e, d)
+
+
+## 무력화가 아닐 때 받는 체력 피해 배율 (갑옷, 레이드 1안 시험 12-09). 고정 거대형(구루시마)은 뱃전이 이미 갑옷이라 1.
+static func armor(e: Enemy, d: BossBreakData = DATA) -> float:
+	var feel := e.data.boss_feel if e and e.data else null
+	return 1.0 if feel and feel.fixed_giant else d.armor_mult
 
 
 ## 남은 게이지 비율 1 → 0 (무력화 중이면 0). 막대 그림용. 규칙이 없으면 -1.
@@ -48,11 +63,13 @@ static func ratio(e: Enemy, d: BossBreakData = DATA) -> float:
 
 ## 기절·붙잡기 seconds초가 막혔다: 게이지를 깎는다.
 static func on_stun(e: Enemy, seconds: float, d: BossBreakData = DATA) -> void:
+	probe_tag = "cc"
 	chip(e, seconds * d.stun_per_sec * e.poise.gauge_max * cc_mult(e), d)
 
 
 ## 느려짐(factor, seconds)이 막혔다.
 static func on_slow(e: Enemy, factor: float, seconds: float, d: BossBreakData = DATA) -> void:
+	probe_tag = "cc"
 	chip(e, seconds * clampf(1.0 - factor, 0.0, 1.0) * d.slow_per_sec * e.poise.gauge_max * cc_mult(e), d)
 
 
@@ -70,16 +87,25 @@ static func cc_mult(e: Enemy) -> float:
 
 ## 받은 피해 applied (heavy = 4타·기술).
 static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DATA) -> void:
+	if applied > 0:
+		probe_hp_all += applied
+		if broken(e):
+			probe_hp_broken += applied
 	if applied <= 0 or broken(e):
 		return
+	applied = roundi(applied / maxf(armor(e, d), 0.01))  # 게이지는 갑옷 전 피해로 (갑옷이 게이지까지 줄이지 않게)
+	probe_tag = "heavy" if heavy else "dmg"
 	chip(e, float(applied) * d.damage_k * (d.heavy_mult if heavy else 1.0) * hit_mult(e), d)  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
 
 
 ## 게이지를 amount만큼 깎는다. 다 깎이면 무력화.
 static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
+	var tag := probe_tag
+	probe_tag = "other"
 	if not applies(e, d) or broken(e) or amount <= 0.0 or EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF)) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
 			or e.poise.immune_left > 0.0:  # 격노 단계 휘청 면역 (BossPhaseData.stagger_immune)
 		return
+	probe_src[tag] = float(probe_src.get(tag, 0.0)) + amount / e.poise.gauge_max
 	e.set_meta(LAST, EnemyAttack.now_sec())
 	var feel := e.data.boss_feel
 	if feel and feel.break_gauge_mult > 0.0:
@@ -95,6 +121,8 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	e.poise.gauge_max *= d.growth
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.break_time)
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
+	probe_breaks += 1
+	print("[vs-break] %s n %d" % [e.data.id, int(e.get_meta(COUNT, 0))])  # probe 전용
 	e._stun_left = maxf(e._stun_left, d.break_time)
 	if e.attack:
 		e.attack.cancel()

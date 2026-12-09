@@ -10,6 +10,8 @@ extends Resource
 @export var break_time: float = 3.0
 ## 무력화 동안 받는 피해 배율.
 @export var break_damage_mult: float = 1.3
+## 무력화가 아닐 때 받는 체력 피해 배율 (갑옷). 1 = 끔. 레이드 1안 시험 (사용자 12-09 "무력화가 아니어도 피가 쭉쭉 빠진다").
+@export var armor_mult: float = 1.0
 ## 무력화 뒤 다음 게이지 크기 배율 (EnemyAIData.boss_stagger_growth 대신).
 @export var growth: float = 1.3
 ## 게이지가 다시 차는 빠르기 (게이지 크기 비율/초). 깎인 것이 이만큼씩 돌아온다.
