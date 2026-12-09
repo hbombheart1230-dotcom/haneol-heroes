@@ -88,5 +88,29 @@
     "contrast": 1.2,
     "roughness": 0.7,
     "specular": 0.2
-  }
+  },
+  "prop": [
+    {
+      "shape": "glow",
+      "bone": "Head",
+      "pos": [
+        26,
+        23,
+        78
+      ],
+      "radius": 5,
+      "color": "#ffc83a"
+    },
+    {
+      "shape": "glow",
+      "bone": "Head",
+      "pos": [
+        -26,
+        23,
+        72
+      ],
+      "radius": 5,
+      "color": "#ffc83a"
+    }
+  ]
 }

@@ -117,6 +117,8 @@ extends Resource
 ## 몸 비침 배율 (−1 = BossInkData.see, 기본 불투명). 실제로 떠다니는 귀신형만 0보다 크게 (사용자 12-08).
 @export var see_through: float = -1.0
 @export var ghost_fire_scale: float = 1.0
+## 발 도깨비불 색만 (알파 0이면 ghost_color). 몸 발쪽 물듦·테두리는 ghost_color 그대로 — 정예 진영 불꽃 (12-09 사용자 '추천대로').
+@export var fire_color: Color = Color(0, 0, 0, 0)
 @export_group("잘 보이게 (shaders/enemy_rim.gdshader)")
 ## 몸 둘레 망령 빛 테두리 색. 알파가 0이면 셰이더를 쓰지 않는다.
 @export var rim_color: Color = Color(0, 0, 0, 0)
