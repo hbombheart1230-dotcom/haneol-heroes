@@ -144,6 +144,8 @@ func _can_start(a: EnemyAttack) -> bool:
 
 
 func _arm(a: EnemyAttack) -> void:
+	var pp := MetaRef.valid(boss.target) as Player if boss else null  # probe 전용
+	boss.set_meta(&"probe_hp_at_arm", pp.health.current if pp and pp.health else -1)  # probe 전용
 	a.set_meta(LOCK, data.attack)
 	if not AttackSwap.to(a, data.attack):  # 바로 전과 같은 종류: 다음 공격 뒤에 다시
 		a.remove_meta(LOCK)
@@ -177,6 +179,9 @@ func finish_now() -> void:
 
 ## 사슬 끝: 쓰러짐 창.
 func _finish(a: EnemyAttack) -> void:
+	var pq := MetaRef.valid(boss.target) as Player if boss else null  # probe 전용
+	if pq and pq.health:
+		print("[vs-pilsal] %s hp %.2f lost %.3f" % [boss.data.id, float(boss.health.current) / maxf(boss.health.max, 1), (float(boss.get_meta(&"probe_hp_at_arm", pq.health.current)) - pq.health.current) / maxf(pq.health.max, 1)])  # probe 전용
 	a.remove_meta(LOCK)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
 		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
