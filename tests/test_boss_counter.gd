@@ -111,35 +111,23 @@ func test_caster_opens_counter_without_evade() -> void:
 	assert_float(c.counter_time_left()).is_equal_approx(0.5, 0.001)
 
 
-func test_next_window_waits_min_interval_after_a_counter() -> void:
+func test_counter_reels_again_only_after_min_interval() -> void:
 	var now := [100.0]
 	EnemyAttack.clock = func() -> float: return now[0]
 	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
 	b.set_physics_process(false)
 	b.phase_invuln = 0.0
 	b.attack.data = _cue_attack(BOSS)
-	b.attack.state = EnemyAttack.State.READY
-	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
-	BossCounter.tick(b, sp)
-	assert_int(int(b.get_meta(BossCounter.CUES, 0))).is_equal(1)
-	b.attack.cancel()  # 안 받아쳤다: 다음 창을 막지 않음
-	now[0] += 1.0
-	b.attack.state = EnemyAttack.State.READY
-	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
-	BossCounter.tick(b, sp)
-	assert_int(int(b.get_meta(BossCounter.CUES, 0))).is_equal(2)
-	BossCounter.on_counter_cast([b])  # 이번엔 받아침
-	BossCounter.on_skill_hit(b, null, player)
-	assert_int(int(b.get_meta(BossCounter.HITS, 0))).is_equal(1)
-	b.attack.cancel()  # 받아쳐 취소, 곧장 다시 건다
-	now[0] += 1.0
-	b.attack.state = EnemyAttack.State.READY
-	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
-	BossCounter.tick(b, sp)
-	assert_int(int(b.get_meta(BossCounter.CUES, 0))).is_equal(2)  # min_interval 안: 창 없음
-	b.attack.cancel()
-	now[0] += BossCounter.DATA.min_interval
-	b.attack.state = EnemyAttack.State.READY
-	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
-	BossCounter.tick(b, sp)
-	assert_int(int(b.get_meta(BossCounter.CUES, 0))).is_equal(3)
+	for step in [[0.0, true], [1.0, false], [BossCounter.DATA.min_interval, true]]:
+		now[0] += float(step[0])
+		b._stun_left = 0.0
+		b.poise.gauge = 0.0
+		b.attack.state = EnemyAttack.State.READY
+		assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+		BossCounter.tick(b, sp)
+		assert_bool(BossCounter.open_now(b)).is_true()  # 창은 늘 열린다
+		BossCounter.on_counter_cast([b])
+		BossCounter.on_skill_hit(b, null, player)
+		assert_bool(b.is_stunned()).is_equal(step[1])  # 휘청은 min_interval 뒤에만
+		b.attack.cancel()
+	assert_int(int(b.get_meta(BossCounter.HITS, 0))).is_equal(3)
