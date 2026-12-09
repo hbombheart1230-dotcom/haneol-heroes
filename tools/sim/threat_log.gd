@@ -184,15 +184,25 @@ func _time(e: Enemy, tr: String, pp: Vector2, dt: float) -> void:
 				c["cap"] += dt
 
 
+## 끝 줄: 큰 JSON 한 덩이 대신 줄 여럿 (예고 하나·적장 하나마다 한 줄, 요약은 작은 JSON) — 한 덩이 stringify 뒤 메모리가 5GB로 터진 판이 있었음 (12-09).
 func line(stage: String, miss: float, s: int, total_t: float, result: String, max_hp: int) -> String:
-	var cm: Array = []
-	for e in _cmd:
-		var c: Dictionary = (_cmd[e] as Dictionary).duplicate()
-		for k in c:
-			if c[k] is float:
-				c[k] = snappedf(float(c[k]), 0.01)
-		cm.append(c)
+	var tag := "game %s miss %d%% seed %d" % [stage, roundi(miss * 100.0), s]
+	print("[vs-threat-n] %s: atk %d cmd %d" % [tag, atk.size(), _cmd.size()])
+	for rec: Array in atk:
+		var parts := PackedStringArray()
+		for v in rec:
+			parts.append(("\"%s\"" % v) if v is String else str(v))
+		print("[vs-threat-atk] %s: [%s]" % [tag, ",".join(parts)])
+	for e in _cmd.keys():
+		var c: Dictionary = _cmd[e]
+		var parts := PackedStringArray()
+		for k in ["t", "wu", "rec", "dis", "walk", "idle", "held", "cap", "off", "dist"]:
+			parts.append("\"%s\":%.2f" % [k, float(c[k])])
+		var seq := PackedStringArray()
+		for x in (c["seq"] as Array):
+			seq.append("\"%s\"" % x)
+		print("[vs-threat-cmd] %s: {\"tier\":\"%s\",\"id\":\"%s\",\"wave\":\"%s\",\"hp\":%d,%s,\"seq\":[%s]}" % [tag, c["tier"], c["id"], c["wave"], int(c["hp"]), ",".join(parts), ",".join(seq)])
 	var out := {"t": snappedf(total_t, 0.1), "res": result, "max_hp": max_hp, "dmg": dmg, "hits": hits, "dmg_boss": dmg_boss,
 		"contact": contact, "light": light, "cause": cause, "low": low, "tt": tt, "hp_min": snappedf(hp_min, 0.01), "hp_min_boss": snappedf(hp_min_boss, 0.01),
-		"dashes": dashes, "dash_punish": dash_punish, "cmd": cm, "atk": atk}
-	return "[vs-threat] game %s miss %d%% seed %d: %s" % [stage, roundi(miss * 100.0), s, JSON.stringify(out)]
+		"dashes": dashes, "dash_punish": dash_punish}
+	return "[vs-threat] %s: %s" % [tag, JSON.stringify(out)]
