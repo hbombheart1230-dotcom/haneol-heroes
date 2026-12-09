@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.26, 0.46, 0.62, 0.68, 0.74, 0.8, 1)
+colors = PackedColorArray(0.04, 0.03, 0.02, 1, 0.34, 0.2, 0.05, 1, 0.98, 0.7, 0.16, 1, 1, 0.9, 0.48, 1, 0.66, 0.84, 1, 1, 1, 0.92, 0.56, 1, 1, 0.97, 0.76, 1, 1, 1, 0.94, 1)
+
+[sub_resource type="Gradient" id="deep"]
+offsets = PackedFloat32Array(0, 0.26, 0.46, 0.62, 0.68, 0.74, 0.8, 1)
+colors = PackedColorArray(0.04, 0.02, 0.01, 1, 0.4, 0.2, 0.04, 1, 1, 0.64, 0.1, 1, 1, 0.86, 0.38, 1, 0.6, 0.8, 1, 1, 1, 0.88, 0.46, 1, 1, 0.95, 0.68, 1, 1, 0.99, 0.9, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+gradient = SubResource("g")
+; 광개토 금빛 띠 (사용자 12-09 '푸른 번개는 아주 포인트만, 노란 번개 중심으로'): 1번 금 가르기·2번 길 번개·타격 그림.
+; 먹 → 구리 → 금 → 밝은 금, 그 사이 밝기 0.65~0.71에만 얇은 푸른 흰 줄 (금빛 번개 사이로 튀는 푸른 잔번개). 4번 낙뢰만 기본 푸른 띠.
+deep = SubResource("deep")
+row = 1
+slot = 4
+shape_glow = 0.7
+flash = 0.55
+shape_glow_color = Color(1, 0.86, 0.45, 1)
