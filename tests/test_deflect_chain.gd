@@ -6,6 +6,7 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const ARCHER := preload("res://data/enemies/archer.tres")
 const BOW_ELITE := preload("res://data/enemies/gu_khitan_bow.tres")
 const MELEE := preload("res://data/enemies/chaser.tres")
+const MELEE_ELITE := preload("res://data/enemies/waegun_elite.tres")
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
 const DT := 1.0 / 60.0
 
@@ -110,10 +111,8 @@ func test_pick_next_rules() -> void:
 	assert_bool(DeflectChain.is_ranged(near)).is_true()
 	assert_bool(DeflectChain.is_ranged(nearer_melee)).is_false()
 	assert_object(DeflectChain.pick_next(list, Vector2.ZERO, 260.0, [near.get_instance_id()], true)).is_same(nearer_melee)  # 원거리 없으면 근접 졸병
-	var ed := BOW_ELITE.duplicate() as EnemyData
-	ed.attack = MELEE.attack
-	ed.behaviour = null
-	var el := _enemy(ed, Vector2(40, 0))
+	var el := _enemy(MELEE_ELITE, Vector2(40, 0))
+	assert_bool(DeflectChain.is_ranged(el)).is_false()
 	assert_object(DeflectChain.pick_next([el], Vector2.ZERO, 260.0, [], true)).is_null()  # 근접 정예는 안 튐
 
 
