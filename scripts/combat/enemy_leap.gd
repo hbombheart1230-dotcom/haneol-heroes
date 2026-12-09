@@ -20,6 +20,7 @@ var _t := 0.0
 var _counted := false
 ## 땅굴 자취: [세계 자리, 방향, 나이] (LeapFeelData 자취 값).
 var _trail: Array = []
+var _trail_on := false
 
 ## 지금 숨어 있는(뛰기·땅굴 예고 중인) 적 수 — 위험 예고 상한 LeapFeelData.max_at_once.
 static var live: int = 0
@@ -63,8 +64,8 @@ static func start(e: Enemy) -> void:
 		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(StringName(c.name)):
 			(c as CanvasItem).visible = false
 			s._hidden.append(c)
-	if d.leap_behind_px > 0.0:  # 그림자 걸음: 사라지는 자리에 연기
-		puff(e)
+	s._trail_on = s.style == EnemyAttackData.LeapStyle.BURROW or d.leap_behind_px > 0.0  # 땅굴 둔덕 · 그림자 걸음 먹 자취 (12-09 보이게)
+	puff(e)  # 사라지는(뛰어오르는) 자리에 연기·흙 (smoke_vfx 있을 때만)
 	if e.health:
 		s._was_damageable = e.health.damageable
 		e.health.damageable = false  # 숨은 동안은 맞지 않는다
@@ -169,8 +170,8 @@ func _restore() -> void:
 	_uncount()
 	if is_instance_valid(enemy):
 		enemy.remove_meta(LEAP_GOAL)
-		if enemy.attack and enemy.attack.data and enemy.attack.data.leap_behind_px > 0.0:
-			puff(enemy)  # 나타나는 자리에 연기
+		if enemy.attack and enemy.attack.data \n				and (style != EnemyAttackData.LeapStyle.JUMP or enemy.attack.data.leap_behind_px > 0.0):
+			puff(enemy)  # 나타나는 자리에 연기 (그림자 걸음)·흙 터짐 (땅굴). 뛰기는 착지 먼지가 따로
 	for c in _hidden:
 		if is_instance_valid(c):
 			c.visible = true
@@ -183,7 +184,7 @@ func _restore() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if style == EnemyAttackData.LeapStyle.BURROW:
+	if _trail_on:
 		_grow_trail(delta)
 	queue_redraw()
 
@@ -216,7 +217,7 @@ func _draw_trail() -> void:
 
 
 func _draw() -> void:
-	if style == EnemyAttackData.LeapStyle.BURROW:
+	if _trail_on:
 		_draw_trail()
 	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
 	var r := radius * (0.9 + 0.12 * k)

@@ -21,6 +21,7 @@ recovery = 0.6
 
 [resource]
 script = ExtResource("1_enemy")
+meet_tip = &"meet_yodong_spear"
 id = &"yodong_spear"
 display_name = "후연 창병"
 stagger_time = 0.3

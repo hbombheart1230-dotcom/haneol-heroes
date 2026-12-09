@@ -34,6 +34,78 @@ event = &"boss_wall"
 text = "벽 사이 빈틈으로
 빠져나가세요"
 
+[sub_resource type="Resource" id="meet_myeong_dark_ninja"]
+script = ExtResource("2_tip")
+id = &"meet_myeong_dark_ninja"
+event = &"meet_myeong_dark_ninja"
+text = "왜군 검은 자객 — 그림자 걸음
+먹 연기로 사라졌다가 등 뒤에서 찌릅니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="meet_myeong_skull_ninja"]
+script = ExtResource("2_tip")
+id = &"meet_myeong_skull_ninja"
+event = &"meet_myeong_skull_ninja"
+text = "왜군 해골 자객 — 표창
+떨어져서 표창 셋을 부채꼴로 던집니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="meet_noryang_assassin"]
+script = ExtResource("2_tip")
+id = &"meet_noryang_assassin"
+event = &"meet_noryang_assassin"
+text = "왜군 붉은 자객 — 분신
+셋으로 갈라집니다. 발밑 그림자가 진짜입니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="meet_noryang_dark_ninja"]
+script = ExtResource("2_tip")
+id = &"meet_noryang_dark_ninja"
+event = &"meet_noryang_dark_ninja"
+text = "왜군 검은 자객 — 내닫기 따라 하기
+내닫으면 따라붙습니다. 내닫고 바로 돌아 치세요"
+seconds = 5.0
+
+[sub_resource type="Resource" id="meet_yodong_sapper"]
+script = ExtResource("2_tip")
+id = &"meet_yodong_sapper"
+event = &"meet_yodong_sapper"
+text = "후연 땅굴 공병 — 땅굴
+흙 둔덕이 다가오면 발밑에서 솟습니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="meet_yodong_spear"]
+script = ExtResource("2_tip")
+id = &"meet_yodong_spear"
+event = &"meet_yodong_spear"
+text = "후연 창병 — 긴 찌르기
+긴 줄로 찌릅니다. 옆으로 비키세요"
+seconds = 5.0
+
+[sub_resource type="Resource" id="meet_silla_wae_jumper"]
+script = ExtResource("2_tip")
+id = &"meet_silla_wae_jumper"
+event = &"meet_silla_wae_jumper"
+text = "왜 뛰어드는 졸병 — 뛰어 덮치기
+높이 뛰어 그림자 자리에 내려찍습니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="meet_tsushima_wako"]
+script = ExtResource("2_tip")
+id = &"meet_tsushima_wako"
+event = &"meet_tsushima_wako"
+text = "왜구 누더기 졸병 — 무리 뛰어내리기
+여럿이 한꺼번에 뛰어 덮칩니다"
+seconds = 5.0
+
+[sub_resource type="Resource" id="meet_tsushima_wako_a"]
+script = ExtResource("2_tip")
+id = &"meet_tsushima_wako_a"
+event = &"meet_tsushima_wako_a"
+text = "왜구 삿갓 졸병 — 불 단지
+불 단지를 던져 바닥을 태웁니다"
+seconds = 5.0
+
 [resource]
 script = ExtResource("1_list")
-tips = Array[ExtResource("2_tip")]([SubResource("walk_filled"), SubResource("pair_candidate"), SubResource("summon_ready"), SubResource("boss_wall")])
+tips = Array[ExtResource("2_tip")]([SubResource("walk_filled"), SubResource("pair_candidate"), SubResource("summon_ready"), SubResource("boss_wall"), SubResource("meet_myeong_dark_ninja"), SubResource("meet_myeong_skull_ninja"), SubResource("meet_noryang_assassin"), SubResource("meet_noryang_dark_ninja"), SubResource("meet_yodong_sapper"), SubResource("meet_yodong_spear"), SubResource("meet_silla_wae_jumper"), SubResource("meet_tsushima_wako"), SubResource("meet_tsushima_wako_a")])

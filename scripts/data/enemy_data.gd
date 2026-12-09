@@ -147,6 +147,8 @@ extends Resource
 @export var dash_copy: DashCopyData
 ## 떼 함성 돌격 (신라 왜병 고참): 외치면 둘레 졸병과 한꺼번에 곧게 돌격 (GroupChargeData, GroupCharge). 비면 없음.
 @export var group_charge: GroupChargeData
+## 처음 만나 재주를 부릴 때 띄울 안내 이벤트 (data/tips/tips.tres의 event, TraitTips). 비면 없음.
+@export var meet_tip: StringName = &""
 
 func active_traits(level: int = 0, wave: int = 0, mode: int = 0) -> Array[EnemyTraitData]:
 	return pick_traits(traits, level, wave, mode)

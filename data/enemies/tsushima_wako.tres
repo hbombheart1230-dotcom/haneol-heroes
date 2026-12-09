@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/hansan_scatter.tres" id="trait_hansan_scatter"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/trait_earth_burst.tres" id="earth_burst"]
 [sub_resource type="Resource" id="Attack_slam"]
 script = ExtResource("2_attack")
 trigger_range = 170.0
@@ -34,6 +35,7 @@ recovery = 0.9
 leap = true
 leap_lock = 0.45
 leap_follow_speed = 520.0
+smoke_vfx = ExtResource("earth_burst")
 
 [sub_resource type="Resource" id="Group_leap"]
 script = ExtResource("gc_script")
@@ -52,6 +54,7 @@ charge = SubResource("Leap_jump")
 
 [resource]
 script = ExtResource("1_enemy")
+meet_tip = &"meet_tsushima_wako"
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"tsushima_wako"
