@@ -22,8 +22,8 @@ func after_test() -> void:
 	BossSim.reset_globals()
 
 
-func _run(hero_id: String, s: int, hz: bool, dodge: bool = true) -> Dictionary:
-	var st := ResourceLoader.load("res://data/stages/hansan_1592.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme
+func _run(hero_id: String, s: int, hz: bool, dodge: bool = true, stage_id: String = "hansan_1592") -> Dictionary:
+	var st := ResourceLoader.load("res://data/stages/%s.tres" % stage_id, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme
 	st.hero_hint = HINTS[hero_id]
 	var sim := StageSim.new(self)
 	sim.contact = false
@@ -34,8 +34,8 @@ func _run(hero_id: String, s: int, hz: bool, dodge: bool = true) -> Dictionary:
 	sim.free_all()
 	var hp := float((load("res://data/heroes/%s.tres" % hero_id) as HeroData).max_hp)
 	r["share"] = r["damage"] / hp
-	print("[hazard-sim] %s seed %d %s: %s at %.1fs, damage %d (%.2f of hp), strikes %d, enemies hit %d, hero hit %d" % [
-		hero_id, s, ("hazard dodge" if dodge else "hazard ignore") if hz else "no hazard",
+	print("[hazard-sim] %s %s seed %d %s: %s at %.1fs, damage %d (%.2f of hp), strikes %d, enemies hit %d, hero hit %d" % [
+		stage_id, hero_id, s, ("hazard dodge" if dodge else "hazard ignore") if hz else "no hazard",
 		"BOSS" if r["boss"] else ("LOSE" if r["lost"] else "TIMEOUT"), r["time"], r["damage"], r["share"],
 		r["hz_strikes"], r["hz_enemy_hits"], r["hz_hero_hits"]])
 	return r
@@ -67,10 +67,24 @@ func test_cannon_line_keeps_hansan_winnable_and_not_slower() -> void:
 	assert_float(_mean(raw, "share")).is_less(0.8)  # 줄을 무시해도 포격만으로 죽지 않는다 (한 번 10)
 
 
+## 광개토는 한산 포격선 원정에서 뺀다 (메인 12-10 승인): 1번 뇌진격이 앞 부채가 된 뒤(사용자 12-09 너프, a40a26f1)
+## 줄을 비키다 구석에 몰리면 뒤 무리를 못 쳐 씨앗 셋 중 둘에서 95초쯤 쓰러진다 (포격엔 0번 맞음). '둘러싸이면 약함'은 알려진 성격.
+## 대신 자기 전장(만주 불·눈보라, 요동 엄폐, 신라 풀)에서 장치를 켜고 비키며 세 씨앗 모두 우두머리까지 가는지 본다.
+const OWN_STAGES := {"gwanggaeto": ["manchuria_395", "yodong_402", "silla_relief_400"]}
+
+
+func test_gwanggaeto_hazards_on_own_stages(timeout := 1800000) -> void:
+	for stage_id in OWN_STAGES["gwanggaeto"]:
+		for s in SEEDS:
+			var r: Dictionary = await _run("gwanggaeto", s, true, true, stage_id)
+			assert_bool(r["boss"]).override_failure_message("gwanggaeto %s seed %d" % [stage_id, s]).is_true()
+			assert_float(r["share"]).override_failure_message("gwanggaeto %s seed %d" % [stage_id, s]).is_less(0.6)
+
+
 ## 씨앗 하나로는 판 길이가 ±20% 흔들린다 (세종 씨앗 11: 장치 없음 100.4초 ↔ 비킴 124.0초 +23.5%, 씨앗 23은 141.5 ↔ 111.3초 −21%,
 ## 세 씨앗 평균은 120.4 ↔ 120.1초) — 영웅마다 세 씨앗 평균으로 견준다.
 func test_other_heroes_on_hansan_with_the_cannon_line() -> void:
-	for hero_id in ["gwanggaeto", "sejong", "shin_saimdang"]:
+	for hero_id in ["sejong", "shin_saimdang"]:  # 광개토는 위 OWN_STAGES 시험으로 (메인 12-10)
 		var off := []
 		var on := []
 		for s in SEEDS:

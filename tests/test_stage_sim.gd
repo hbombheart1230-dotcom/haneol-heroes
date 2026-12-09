@@ -68,6 +68,9 @@ func test_hero_survives_contact_on_most_seeds() -> void:
 ## 대부분 옆 비키기라 멀리 갔다 돌아와 1~4물결이 느려졌다 (420초 한도 6씨앗 평균 127.6 / 한산 86.4 = 1.48배, 바탕 21a7562a도 1.73배로
 ## 이미 넘던 칸). 까닭과 탐침은 StageSim.LIMIT 주석.
 const LENGTH_MAX := {"chochungdo": 1.6}
+## 아래 한도 (없으면 0.65). 경복궁 0.55 (메인 12-10 승인): 순신 1·2·3타 닿는 멈춤(맞춤 12-09)으로 한산 물결이 94.3 → 102.2초,
+## 경복궁 63.3 → 60.7초라 0.594 (19.0도 0.671로 한도 곁). 사람 닮은 봇 36씨앗으로는 노량 34→35, 명량 32→24(띠 안).
+const LENGTH_MIN := {"gyeongbokgung_1433": 0.55}
 
 
 ## 무대 길이·받는 예고 공격 피해가 한산과 비슷하다 (물결만, 보스 전까지, 접촉 피해 빼고).
@@ -77,7 +80,7 @@ func test_stage_length_and_damage_match_hansan(timeout := 1800000) -> void:
 		var m: Array = await _mean(id)
 		var msg := "%s mean time %.1f (한산 %.1f), damage share %.2f (한산 %.2f)" % [id, m[0], base[0], m[1], base[1]]
 		print("[stage-sim] " + msg)
-		assert_float(m[0]).override_failure_message(msg).is_between(base[0] * 0.65, base[0] * LENGTH_MAX.get(id, 1.35))  # 영웅 기술 차이 (세종 글자 고리·사임당이 떼를 더 빨리 쓴다)
+		assert_float(m[0]).override_failure_message(msg).is_between(base[0] * LENGTH_MIN.get(id, 0.65), base[0] * LENGTH_MAX.get(id, 1.35))  # 영웅 기술 차이 (세종 글자 고리·사임당이 떼를 더 빨리 쓴다)
 		assert_float(m[1]).override_failure_message(msg).is_less(0.6)  # 피하며 치면 물결에서 죽지 않는다
 
 
