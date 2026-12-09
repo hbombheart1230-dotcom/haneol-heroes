@@ -6,8 +6,14 @@ extends SceneTree
 ## godot --path . --resolution 330x587 -s res://tools/shots/frame_gif.gd -- <출력 폴더>
 ## 프레임 <출력>/f_000.png… + times.txt + marks.txt (순간 이름·시각).
 
-const BOSS := "res://data/enemies/waegun_commander.tres"
-const FLAG := "res://data/enemies/waegun_flag.tres"
+## 기본 = 한산 와키자카 (군기). 인자로 다른 우두머리: -- <출력> <무대> <영웅> <우두머리 .tres> <세운 것 .tres> <세운 자리 x> <세운 자리 y> <막는 이름>
+## 예 노량: -- out noryang_1598 yi_sun_sin res://data/enemies/noryang_shimazu.tres res://data/enemies/noryang_burning_plank.tres 60 20 불길
+var BOSS := "res://data/enemies/waegun_commander.tres"
+var FLAG := "res://data/enemies/waegun_flag.tres"
+var STAGE := &"hansan_1592"
+var HERO := &"yi_sun_sin"
+var PLANT_AT := Vector2(-130, 30)
+var GUARD_NAME := "군기"
 const SECONDS := 42.0
 
 
@@ -21,7 +27,14 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	seed(5)
-	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
+	if a.size() >= 8:
+		STAGE = StringName(a[1])
+		HERO = StringName(a[2])
+		BOSS = a[3]
+		FLAG = a[4]
+		PLANT_AT = Vector2(float(a[5]), float(a[6]))
+		GUARD_NAME = a[7]
+	var main: Node = await ShotStage.open(self, STAGE, HERO)
 	for i in 240:
 		await process_frame
 	var sp := main.get_node("EnemySpawner") as EnemySpawner
@@ -71,19 +84,19 @@ func _run() -> void:
 		match step:
 			0:
 				if now > 4000:  # 등장 카드 뒤
-					flag = sp.spawn_at(load(FLAG) as EnemyData, e.global_position + Vector2(-130, 30))  # 화면 안 왼쪽 (영웅 효과와 안 겹치게)
+					flag = sp.spawn_at(load(FLAG) as EnemyData, e.global_position + PLANT_AT)  # 화면 안 (영웅 효과와 안 겹치게)
 					if flag:
 						flag.health.max = 999999  # gif 전용: 영웅 타격에 바로 쓰러지지 않게 (4초 뒤 직접 벰)
 						flag.health.current = 999999
 						BossFrame.note_plant(e, flag)
-					marks.append("%d 군기: 막힘 ×0.2" % now)
+					marks.append("%d %s: 막힘 ×0.2" % [now, GUARD_NAME])
 					plant_ms = now
 					step = 1
 			1:
 				if now > plant_ms + 4000:
 					if is_instance_valid(flag):
 						flag.health.damage(flag.health.current)  # 다 깎아 쓰러뜨림
-					marks.append("%d 군기 벰: 평소 ×0.9" % now)
+					marks.append("%d %s 걷힘: 평소 ×0.9" % [now, GUARD_NAME])
 					step = 2
 			2:
 				if now > plant_ms + 6000:
@@ -108,7 +121,7 @@ func _run() -> void:
 				if now > arm_ms + 15000:
 					var f := BossFrame.of(e)
 					if f:
-						f.check_k["yi_sun_sin"] = 0.5  # gif 전용: 마지막 체크는 못 깨는 모습 (영웅 곁 효과까지 ×27이면 저절로 깨짐)
+						f.check_k[HERO] = 0.5  # gif 전용: 마지막 체크는 못 깨는 모습 (영웅 곁 효과까지 ×27이면 저절로 깨짐)
 					e.health.current = int(hp * 0.355)
 					step = 5
 			5:
