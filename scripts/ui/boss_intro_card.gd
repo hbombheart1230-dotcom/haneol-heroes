@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 	if _start_ms < 0:
 		return
 	if not (is_inside_tree() and get_tree().paused):  # 멈춤 화면 동안은 카드도 적 멈춤도 그대로
-		_elapsed += delta  # 틀 시간의 합 (멎거나 뒤로 갔다 온 실제 시간은 안 셈, 19.0 Codex)
+		_elapsed += real_delta(delta)  # 틀 시간의 합 (멎거나 뒤로 갔다 온 실제 시간은 안 셈, 19.0 Codex)
 	if not _foes.is_empty() and _foes.all(func(f) -> bool: return not is_instance_valid(f) or (f as Enemy).health == null or (f as Enemy).health.is_dead()):
 		_elapsed = maxf(_elapsed, _len - feel.fold_time)  # 다 쓰러졌으면 바로 접는다
 	if not (is_inside_tree() and get_tree().paused):
@@ -121,6 +121,11 @@ func _process(delta: float) -> void:
 		if apply_effects:  # 본 기록 (시험은 설정 파일을 건드리지 않는다)
 			GameSettings.save_settings()
 	queue_redraw()
+
+
+## 틀 시간을 실제 초로: 카드가 거는 느린 시간(GameTime → Engine.time_scale)이 delta를 줄이므로 되돌린다.
+static func real_delta(delta: float) -> float:
+	return delta / maxf(Engine.time_scale, 0.001)
 
 
 func _draw() -> void:
