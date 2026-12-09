@@ -44,15 +44,18 @@ func test_meet_tips_exist_once_each() -> void:
 		assert_int(n).override_failure_message(id).is_equal(1)
 
 
-func test_vanish_and_appear_have_bursts() -> void:
-	assert_object((load("res://data/enemies/yodong_sapper.tres") as EnemyData).attack.smoke_vfx).is_not_null()
-	var ninja := load("res://data/enemies/myeong_dark_ninja.tres") as EnemyData
-	var step: EnemyAttackData = null
-	for a in [ninja.attack] + ninja.patterns:
-		if a and a.leap:
-			step = a
-	if step == null and ninja.attack:
-		step = ninja.attack
-	assert_object(step.smoke_vfx).is_not_null()
-	assert_object((load("res://data/enemies/noryang_assassin.tres") as EnemyData).clones.puff).is_not_null()
-	assert_object((load("res://data/enemies/noryang_dark_ninja.tres") as EnemyData).dash_copy.burst_vfx).is_not_null()
+func test_each_trait_has_its_own_mark_not_dust() -> void:  # 12-09 Codex: 재주마다 모양 하나 (그림자 = 검은 잔상, 땅굴 = 금, 분신 = 먹 사본)
+	var sapper := (load("res://data/enemies/yodong_sapper.tres") as EnemyData).attack
+	assert_int(sapper.leap_style).is_equal(EnemyAttackData.LeapStyle.BURROW)
+	assert_object(sapper.smoke_vfx).is_null()  # 흙먼지 없이 금만
+	var step := (load("res://data/enemies/myeong_dark_ninja.tres") as EnemyData).attack
+	assert_float(step.leap_behind_px).is_greater(0.0)
+	assert_object(step.smoke_vfx).is_null()  # 연기 없이 검은 잔상만
+	assert_object((load("res://data/enemies/noryang_assassin.tres") as EnemyData).clones.puff).is_null()
+	var parent: Node2D = auto_free(Node2D.new())
+	add_child(parent)
+	var c := CrackMark.spawn(parent, Vector2(10, 20))
+	assert_object(c).is_not_null()
+	assert_vector(c.global_position).is_equal(Vector2(10, 20))
+	c._process(c.life + 0.01)
+	assert_bool(c.is_queued_for_deletion()).is_true()

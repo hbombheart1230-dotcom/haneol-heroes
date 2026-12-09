@@ -22,6 +22,8 @@ const PATH := "res://data/feel/enemy_fling.tres"
 @export var kill_fling: bool = true
 ## 한꺼번에 날아가는 처치 몸 상한 (그리기·길 치기 비용). 넘으면 그대로 눕는다.
 @export var kill_max_live: int = 3
+## 날아가는 처치 몸의 그리기 층 (기술 효과 5~21 위, 처치 표시 30 아래).
+@export var kill_z: int = 25
 @export_group("길의 적")
 ## 날아가는 적 몸 둘레 이 거리(px, 서로의 몸 크기 더함) 안의 적을 한 번씩: 처음 명중 피해 × path_damage_mult, 옆으로 path_knock.
 @export var path_pad: float = 8.0
