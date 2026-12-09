@@ -126,6 +126,8 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 	var n := c.entries.size()
 	var cell := vp.x / n
 	var d := WaveBannerData.default()
+	var wash_h := d.group_name_px * 3.2 + (vp.y * feel.flank_drop if n >= 3 else 0.0) + feel.small_px * 1.6
+	InkPaint.wash_rect(c, Rect2(-vp.x * 0.1, y - d.group_name_px * 1.2, vp.x * 1.2, wash_h), Color(0.02, 0.02, 0.04, 0.62 * a * stamp))  # 아래 글 뒤 먹 번짐 (Codex 12-09 "보조 문구가 배경과 섞임")
 	for i in n:
 		var e := c.entries[i]
 		var parts := split_name(e.display_name)
