@@ -60,7 +60,7 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	for i in range(1, n):
 		var kk := i
 		TickDelay.after(ctx.player, gap * i, func() -> void:
-			if run.cancelled or not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			if run.finished or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			if kk == n - 1:
 				_final(ctx, center, dir, last, c)
