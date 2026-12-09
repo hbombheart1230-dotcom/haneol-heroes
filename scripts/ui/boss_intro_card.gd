@@ -2,7 +2,7 @@ class_name BossIntroCard
 extends Control
 ## 우두머리 등장 소개 컷 (사용자 12-08 "적장·중간장 나올 때 원화 넣고 소개 대사 한 번 딱 때리자").
 ## BossBanner의 자식: 띠가 뜨려는 적에게 EnemyData.intro가 있으면 띠 대신 이 카드가 뜬다.
-##   먹 띠가 그어지고 → 한지 원화가 붓질처럼 왼쪽부터 펼쳐지고 → 이름은 크게, 칭호·대사는 작게 찍힌 뒤 → 위아래로 갈라져 사라진다.
+##   화면을 가로지르는 먹 띠 위로 누끼 인물이 화면 폭 가득 밀려 들어오고 이름이 붓글씨로 크게 찍힌다 (그리기: BossIntroDraw, 사용자 12-09).
 ##   그동안 게임은 느리게 (BossIntroFeel.slow_scale), 영웅은 맞지 않는다. 중간 우두머리 무리는 한 카드에 나란히.
 ##   만날 때마다 전체 카드 (다시 만나도 줄이지 않음, 사용자 12-08). 시뮬·headless는 건너뜀 (BossIntroPlan.live).
 ## 글 크기는 BossBanner와 같은 이름 크기·부제 32 (판 시작 예열 그대로). 붓 그림만 (네모·원 그리기 없음), 빨강 없음.
@@ -133,88 +133,8 @@ func _draw() -> void:
 		return
 	var vp := size if size.x > 0.0 else get_viewport_rect().size
 	var k := progress() * _len  # 카드가 열린 뒤 실제 초
-	var out := clampf((k - (_len - feel.fold_time)) / maxf(feel.fold_time, 0.01), 0.0, 1.0)  # 접힘: 갈라지며 사라진다
-	var a := 1.0 - out
-	var cy := vp.y * (feel.solo_y if entries.size() == 1 else feel.group_y)
-	var art_w := vp.x * (feel.solo_width if entries.size() == 1 else feel.group_width)
-	_band(vp, cy, art_w * 1.15, k, out)
-	for i in entries.size():
-		_art(vp, i, cy, art_w, k, a)
-	_texts(vp, cy, art_w, k, a)
-
-
-## 먹 띠: 붓 획 그림이 왼쪽에서 오른쪽으로 그어진다 (SkillCutin과 같은 붓 그림).
-func _band(vp: Vector2, cy: float, h: float, k: float, out: float) -> void:
-	var stroke := Feedback.feel_data().stroke_art
-	if stroke == null:
-		return
-	var ease := 1.0 - pow(1.0 - clampf(k / maxf(feel.band_time, 0.01), 0.0, 1.0), 3.0)
-	var tw := float(stroke.get_width())
-	var th := float(stroke.get_height())
-	for half in 2:
-		var dy := out * h * 0.3 * (1.0 if half == 1 else -1.0)
-		var src := Rect2(tw * (1.0 - ease), th * 0.5 * half, tw * ease, th * 0.5)
-		var dst := Rect2(-vp.x * 0.1, cy - h * 0.5 + h * 0.5 * half + dy, vp.x * 1.2 * ease, h * 0.5)
-		draw_texture_rect_region(stroke, dst, src, Color(0.04, 0.04, 0.06, feel.band_alpha * (1.0 - out)))
-
-
-## 원화 i: 왼쪽부터 붓질처럼 펼쳐진다 (그림 영역을 넓혀 가며). 무리는 0.08씩 늦게.
-func _art(vp: Vector2, i: int, cy: float, w: float, k: float, a: float) -> void:
-	var tex := entries[i].intro.art
-	if tex == null:
-		return
-	var unroll := 1.0 - pow(1.0 - clampf((k - feel.band_time * 0.5 - 0.1 * i) / maxf(feel.unroll_time, 0.01), 0.0, 1.0), 2.0)
-	if unroll <= 0.0:
-		return
-	var ts := tex.get_size()
-	var h := w * ts.y / ts.x
-	var x := _art_x(vp, i, w)
-	var src := Rect2(0, 0, ts.x * unroll, ts.y)
-	draw_texture_rect_region(tex, Rect2(x, cy - h * 0.5, w * unroll, h), src, Color(1, 1, 1, a))
-
-
-func _art_x(vp: Vector2, i: int, w: float) -> float:
-	if entries.size() == 1:
-		return vp.x * 0.05
-	var gap := (vp.x - w * entries.size()) / (entries.size() + 1)
-	return gap + i * (w + gap)
-
-
-## 이름은 크게(BossBanner 이름 크기), 칭호는 이름 위·대사는 아래에 작게. 혼자면 원화 오른쪽 아래, 무리면 원화마다 아래.
-func _texts(vp: Vector2, cy: float, art_w: float, k: float, a: float) -> void:
-	var t0 := feel.band_time + feel.unroll_time * 0.6  # 원화가 거의 펼쳐질 때 글자를 찍는다
-	var stamp := clampf((k - t0) / 0.25, 0.0, 1.0)
-	var typed := clampf((k - t0) / maxf(feel.line_type_time, 0.01), 0.0, 1.0)  # 대사 한 글자씩
-	if stamp <= 0.0:
-		return
-	var grow := lerpf(1.45, 1.0, 1.0 - pow(1.0 - stamp, 3.0))
-	var gold := Color(UiStyle.GOLD.lightened(0.25), a * stamp)
-	var paper := Color(UiStyle.PAPER, a * stamp)
-	var shade := Color(0, 0, 0, 0.85 * a * stamp)
-	var d := WaveBannerData.default()
-	if entries.size() == 1:
-		var e := entries[0]
-		var y := cy + art_w * 0.62
-		var px := BossBanner.fit_px(e.display_name, BossBanner.NAME_PX, vp.x - d.group_side_margin * 2.0)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y - px * 0.75), title_of(e), feel.small_px, paper, vp.x, shade, 6)
-		draw_set_transform(Vector2(vp.x * 0.5, y + px * 0.35), 0.0, Vector2.ONE * grow)
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), e.display_name, px, gold, vp.x, shade, 10)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		if e.intro.line != "":
-			UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y + px * 1.2), typed_text(Loc.t(e.intro.line), typed), feel.small_px, paper, vp.x, shade, 6)
-		return
-	var cell := vp.x / entries.size()
-	var y0 := cy + art_w * 0.75
-	for i in entries.size():
-		var e := entries[i]
-		var px := BossBanner.fit_px(e.display_name, mini(d.group_name_px, feel.group_name_px), cell - feel.group_name_margin)  # 셋이 나란히: 칸마다 여백 (이름이 옆 칸으로 넘치지 않게)
-		var cx := _art_x(vp, i, art_w) + art_w * 0.5
-		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(cx - cell * 0.5, y0), e.display_name, px, gold, cell, shade, 10)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(cx - cell * 0.5, y0 + px * 0.9), title_of(e), feel.small_px, paper, cell, shade, 6)
-	var intros: Array = entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
-	var line := BossIntroPlan.group_line(intros)
-	if line != "":
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, y0 + d.group_name_px * 2.1), typed_text(Loc.t(line), typed), feel.small_px, paper, vp.x, shade, 6)
+	var out := clampf((k - (_len - feel.fold_time)) / maxf(feel.fold_time, 0.01), 0.0, 1.0)  # 접힘
+	BossIntroDraw.draw(self, vp, k, out)
 
 
 ## 대사 한 글자씩: k(0~1)만큼 앞 글자 (0이면 빈 글).
@@ -223,7 +143,7 @@ static func typed_text(s: String, k: float) -> String:
 
 
 ## 판 시작 예열 글자: 칭호·대사 (부제와 같은 BODY 32·테두리 6), 무리 카드 이름 (칸 폭에 맞춘 크기 — view_w 0이면 상한 크기).
-## 혼자 나온 이름은 BossBanner.warm_texts가 이미 그린다.
+## 혼자 나온 이름은 BossIntroDraw.name_px 크기 (BossBanner 이름보다 큼).
 static func warm_texts(bosses: Array[EnemyData], view_w: float = 0.0) -> Array:
 	var feel := BossIntroFeel.get_default()
 	var parts := PackedStringArray([GUEST_MARK + " · "])
@@ -234,6 +154,7 @@ static func warm_texts(bosses: Array[EnemyData], view_w: float = 0.0) -> Array:
 		if b.intro:
 			parts.append(b.intro.title)
 			parts.append(b.intro.line)
+			out.append([UiStyle.TITLE_FONT, b.display_name, BossIntroDraw.name_px(b.display_name, view_w), 12])  # 혼자 나온 큰 이름
 			if not b.is_boss:
 				out.append([UiStyle.TITLE_FONT, b.display_name, BossBanner.fit_px(b.display_name, base, cell) if view_w > 0.0 else base, 10])
 	if parts.size() > 1:

@@ -21,12 +21,21 @@ static var _cached: BossIntroFeel
 @export var invuln_pad: float = 0.35
 
 @export_group("그리기")
-## 혼자 나온 우두머리 원화 폭 (화면 폭 비율)과 세로 가운데 (화면 높이 비율).
-@export var solo_width: float = 0.66
+## 혼자 나온 누끼 인물 폭 (화면 폭 비율, 1 넘으면 양옆이 잘림)과 세로 가운데 (화면 높이 비율).
+@export var solo_width: float = 1.05
 @export var solo_y: float = 0.36
-## 무리(중간 셋) 원화 하나 폭 (화면 폭 비율)과 세로 가운데.
-@export var group_width: float = 0.31
-@export var group_y: float = 0.3
+## 무리(중간 둘~셋) 인물 하나 폭·세로 가운데·가운데 사이 간격 (화면 폭 비율). 옆 인물은 0.86배, 조금 어둡게.
+@export var group_width: float = 0.62
+@export var group_y: float = 0.36
+@export var group_spread: float = 0.3
+## 인물이 밀려 들어오는 거리 (화면 폭 비율).
+@export var slide: float = 0.25
+## 먹 띠 높이 (화면 높이 비율)와 기울기 (라디안).
+@export var band_height: float = 0.5
+@export var band_tilt: float = -0.12
+## 이름 줄 높이 (화면 높이 비율)와 혼자 나온 이름 크기 (BossBanner 이름 크기 배율).
+@export var name_y: float = 0.68
+@export var name_scale: float = 1.3
 ## 무리 카드 이름 크기 상한과 칸 양옆 여백(px) — 긴 이름 셋이 서로 겹치지 않게.
 @export var group_name_px: int = 44
 @export var group_name_margin: float = 36.0
