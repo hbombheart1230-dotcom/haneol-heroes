@@ -10,6 +10,7 @@
 import io
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -103,35 +104,40 @@ def all_jobs():
     return t
 
 
-## 다시 칠하기 (12-09 사용자: Agent 몸이 어둡고 탁함 → 한복 색으로 다시 칠해 다시 굽기). tools/bake/recolor.gdshader 4단 밝기 사다리.
-## 역할 색 출처: 노트 color_dull/revive_12-08.md 전통색 표 (감색·비색·토황·천청·연두). 붉은 갑옷 왜 수군은 빨강 그대로
-## (빌리던 waegun_elite 붉은 갑옷 평균 141,51,57; 사용자 12-08 "빨강이 차라리 나아"). 보라·다홍·주홍 쓰지 않음.
-## 4군 6진 바닥이 모래빛이라 그 무대 적에는 토황을 쓰지 않음. 먹 그림 괴물(묵포도·객귀 먹)은 무대 동료(mk_*)처럼 먹 사다리, 밝기만 올림. Agent 텍스처가 어두워(밝은 4분위 ~100/255) gain을 키움.
-PALETTES = {
-    "gam": ["#12151c", "#2f3d58", "#5d7299", "#d9d6cc"],      # 감색 紺色 (칼·갑옷)
-    "bi": ["#101716", "#2e4d48", "#6fa49a", "#dcdccd"],       # 비색 翡色 (활·총)
-    "toh": ["#17120e", "#5a3e26", "#a4774a", "#e6dcc6"],      # 토황 土黃色 (털옷·청동·무거움)
-    "cheon": ["#10151b", "#33506a", "#79a6c8", "#e0e2da"],    # 천청 天靑色 (무당)
-    "yeon": ["#121610", "#3f5a2a", "#93b862", "#e4e6cc"],     # 연두 軟豆色 (그림 속 두꺼비)
-    "red": ["#141110", "#4a1a18", "#ae2e2e", "#e8c890"],      # 왜 수군: 따뜻한 먹 → 검붉음 → 붉은 갑옷(색상 0°) + 금빛 끝.
-    # 게임 정예 army_tint(파랑)는 붉은 화소에 곱하지 않음 (enemy_live·enemy_rim.gdshader red_keep) → 구운 빨강 그대로 보임
-    "meok": ["#0c0d10", "#33373f", "#80858d", "#dcd8ce"],     # 먹
-}
-COLOR_OF = {
-    "yodong_elite_captain": "gam", "tsushima_elite_captain": "gam", "silla_elite_captain": "toh",
-    "gu_khitan_shaman": "cheon", "gu_khitan_bow": "bi", "gu_jurchen_horn": "toh", "gu_yan_wall_archer": "bi",
-    "gu_ink_beast": "meok", "gu_ink_rain_frog": "meok", "gu_painted_toad": "yeon",
-    "my_raid_warrior": "red", "my_gun_leader": "red", "ny_fire_warrior": "red", "ny_twin_blade": "gam", "ny_drum_signal": "red",
-    "fg_hunt_bowman": "bi", "fg_forest_brave": "gam", "fg_horn_driver": "cheon",
-    "mk_ink_mantis": "meok", "mk_beetle_drummer": "meok",
-}
+## 색 (12-09 사용자 "원화 색감대로 다 돌려"): 다시 칠하기를 모두 뺀다. 원래 텍스처 색 그대로, 굽기 빛만 원화 밝기에 맞춘다.
+## 첫 굽기가 어둡고 탁했던 까닭: Agent 텍스처 albedo가 원래 어둡고(밝기 중앙 0.22~0.33) 굽기 빛(주광 1.2·주변 0.6)이 약했고,
+## 빌린 작업의 먹 번짐(wash 0.5, 영웅 0.25)이 종이·먹 색으로 섞었음. Agent 원화 실측 밝기 중앙 0.28~0.34·상위 0.56~0.67.
+LIGHT = {"key": 1.7, "ambient": 1.1}
+## 칸 크기 (12-09 사용자 승인: 세부가 살게 영웅처럼, APK +25~30MB 감수): 160 → 256px, 같은 ortho 2.4라 화면 크기를 지키려면
+## 적 자료 sprite_scale을 160/256배로 (tools/bake/make_variety_jobs.py --scale 이 한 번 고침, 굽기 전에만). 저장 품질 0.75 (먹 시트 기본 0.5).
+## 테두리 폭(rim_width·ink_px_override)은 텍스처 화소 단위라 256/160배로 따로 올림 (5→8, 먹선 1.5·2.0→2.4·3.2, 독립 검토 12-09).
+FRAME = 256
+INK = {"inner_line": 0.0, "line_px": 1.6, "wash_amount": 0.25, "grain": 0.0}  # 영웅 순신 작업과 같음
 
 
-def recolor(name):
-    return {"recolor": {"stops": PALETTES[COLOR_OF[name]], "mix": 0.9, "gain": 1.8, "contrast": 1.15,
-                        "roughness": 0.65, "specular": 0.25}}
+def look(name, base_ink):
+    ink = dict(base_ink or {})
+    ink.update(INK)
+    return {"light": LIGHT, "ink": ink, "frame": FRAME, "lossy_quality": 0.75}
+
+
+def rescale_enemy_data(old=160, new=FRAME):
+    """적 자료 sprite_scale을 old/new배로 (한 번만: 이미 바뀐 것은 시트 frame_size로 알아서 건너뜀)."""
+    for n in all_jobs():
+        p = "data/enemies/%s.tres" % n
+        t = io.open(p, encoding="utf-8").read()
+        m = re.search(r"^sprite_scale = ([0-9.]+)$", t, re.M)
+        sheet = io.open("assets/sprites/%s/%s.tres" % (n, n), encoding="utf-8").read()
+        if not m or ("frame_size = %d" % new) in sheet:
+            continue
+        v = round(float(m.group(1)) * old / new, 4)
+        io.open(p, "w", encoding="utf-8", newline="\n").write(t.replace(m.group(0), "sprite_scale = %s" % v))
+        print(n, m.group(1), "->", v)
 
 
 if __name__ == "__main__":
+    if "--scale" in sys.argv:
+        rescale_enemy_data()
+        sys.exit(0)
     t = all_jobs()
-    MJ.main(table=t, rigid={}, tighten=(), extra={n: recolor(n) for n in t})
+    MJ.main(table=t, rigid={}, tighten=(), extra={n: look(n, None) for n in t})
