@@ -63,6 +63,12 @@ extends Resource
 @export var spark_reach: float = 0.55
 @export var spark_lift: float = 40.0
 
+## 모양별 닿는 자리 심·빛 번짐·물결 굵기 배율 (Style 순서: ink, water, thunder, gold, petal; 비면 1).
+## 12-09 Codex: 순신(물)·사임당(붓) 심과 빛이 커서 칼 닿는 자리를 가림 → 줄인다.
+@export var style_core_scale: PackedFloat32Array = PackedFloat32Array()
+@export var style_glow_scale: PackedFloat32Array = PackedFloat32Array()
+@export var water_thick: float = 2.6
+
 @export_group("3타·큰 기술 줄기 색")
 @export var water_color: Color = Color(0.75, 0.92, 1.0)
 @export var water_drop_color: Color = Color(0.85, 0.96, 1.0)
@@ -86,6 +92,11 @@ extends Resource
 
 
 ## 타 번호(1~3)의 값 (배열이 짧으면 마지막 값).
+## 모양(Style)별 배율, 없으면 1.
+static func style_k(arr: PackedFloat32Array, style: int) -> float:
+	return arr[style] if style >= 0 and style < arr.size() else 1.0
+
+
 static func at_f(arr: PackedFloat32Array, step: int, fallback: float) -> float:
 	if arr.is_empty():
 		return fallback

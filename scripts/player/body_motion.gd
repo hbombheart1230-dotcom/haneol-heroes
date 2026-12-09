@@ -34,7 +34,7 @@ static func on_cast(view: PlayerView, def: SkillDef) -> void:
 	if m == null or p == null or not p.is_inside_tree() or not owns(p, def):
 		return
 	if m.kind == BodyMotionData.Kind.LEAP:
-		_leap(view, m, def.hero_over_fx)
+		_leap(view, m, def.hero_over_fx, def.cast_lead)
 	elif m.kind == BodyMotionData.Kind.SPIN:
 		_spin(view, m, def)
 
@@ -42,7 +42,7 @@ static func on_cast(view: PlayerView, def: SkillDef) -> void:
 ## 바라보는 쪽부터 휘감는 그림(vfx_impact.piece_dir)과 같은 쪽으로 spin_steps칸 돈다.
 static func _spin(view: PlayerView, m: BodyMotionData, def: SkillDef) -> void:
 	var p := view.player
-	_play(view, m, 0, m.spin_sec, def.hero_over_fx)
+	_play(view, m, 0, m.spin_sec, def.hero_over_fx, def.cast_lead)
 	var start := p.facing.angle() if p.facing.length_squared() > 0.0001 else -PI * 0.5
 	var sgn := 1.0 if def.vfx_impact == null or def.vfx_impact.piece_dir >= 0.0 else -1.0
 	var n := maxi(m.spin_steps, 1)
@@ -55,13 +55,13 @@ static func _spin(view: PlayerView, m: BodyMotionData, def: SkillDef) -> void:
 
 
 ## 뛰어올라 내리찍기: 뜀 동작으로 leap_up초 동안 몸 그림이 leap_px 떴다가(우리 몫 y) 착지에 내리찍기 동작.
-static func _leap(view: PlayerView, m: BodyMotionData, over_fx: bool) -> void:
+static func _leap(view: PlayerView, m: BodyMotionData, over_fx: bool, lead: float = -1.0) -> void:
 	_play(view, m, 0, m.leap_up, over_fx)
 	move(view, Vector2(0, -m.leap_px), null, META_LIFT)
 	_at(view.player, m.leap_up, func() -> void:
 		if is_instance_valid(view):
 			move(view, Vector2.ZERO, null, META_LIFT)
-			_play(view, m, 1, m.swing_sec, over_fx))
+			_play(view, m, 1, m.swing_sec, over_fx, lead))
 
 
 ## 내딛어 베기 (기술이 쪽을 정한 뒤 부른다): 평타 내딛기 곡선(PlayerPose)으로 dir 쪽 lunge_px 나갔다가 동작이 끝나면 돌아온다.
@@ -71,7 +71,7 @@ static func lunge(p: Player, def: SkillDef, dir: Vector2) -> void:
 	if m == null or m.kind != BodyMotionData.Kind.LUNGE or view == null or dir.length_squared() < 0.0001:
 		return
 	var d := dir.normalized()
-	_play(view, m, 0, m.swing_sec, def.hero_over_fx)
+	_play(view, m, 0, m.swing_sec, def.hero_over_fx, def.cast_lead)
 	look(view, d, m.swing_sec)
 	view._lunge_from = view._lunge_now
 	view._lunge = d * m.lunge_px
@@ -94,7 +94,7 @@ static func blink(p: Player, def: SkillDef, dirs: Array[Vector2], stops: bool = 
 				_blink_beat(view, m, k, stops)
 				move(view, d * m.blink_px, m)
 				look(view, d, m.blink_step + 0.1)
-				_play(view, m, k, m.blink_step, def.hero_over_fx))
+				_play(view, m, k, m.blink_step, def.hero_over_fx, def.cast_lead))
 	_at(p, m.blink_step * dirs.size() + m.blink_return, func() -> void:
 		if is_instance_valid(view):
 			if m.blink_ghost and ghost_fx(view):
@@ -158,10 +158,14 @@ static func _streak(p: Player, from: Vector2, to: Vector2, m: BodyMotionData) ->
 
 
 ## 몸 동작 한 번. play_oneshot이 '기술 그림 위' 표시를 끄므로 그 기술 값으로 다시 켠다.
-static func _play(view: PlayerView, m: BodyMotionData, k: int, sec: float, over_fx: bool) -> void:
+## 부르는 순간이 피해 순간이라 맞닿는 칸에서 lead초 앞 칸부터 튼다 (CastAnim.start_frame, 사용자 12-09 '몸이 피해와 같이 닿게').
+## lead < 0이거나 시트를 모르면 첫 칸 (예전 그대로).
+static func _play(view: PlayerView, m: BodyMotionData, k: int, sec: float, over_fx: bool, lead: float = -1.0) -> void:
 	if m.anims.is_empty():
 		return
-	view.play_oneshot(String(m.anims[k % m.anims.size()]), sec)
+	var anim := String(m.anims[k % m.anims.size()])
+	var from := contact_from(view, anim, lead)
+	view.play_oneshot(anim, trimmed_sec(view, anim, sec, from), from)
 	view._over_fx = over_fx
 
 
@@ -173,3 +177,23 @@ static func _at(p: Player, sec: float, f: Callable) -> void:
 	TickDelay.after(p, sec, func() -> void:
 		if is_instance_valid(p):
 			f.call())
+
+
+## 늦은 칸부터 틀면 건너뛴 칸만큼 짧게 (CastAnim.of와 같이) — 안 그러면 마지막 칸에 멈춰 남은 시간을 서 있는다 (12-10 검토).
+static func trimmed_sec(view: PlayerView, anim: String, sec: float, from: int) -> float:
+	if from <= 0:
+		return sec
+	var sheet := view.player.hero.sprite_sheet
+	var i := sheet.anim_names.find(anim)
+	var fps := sheet.fps[i] if i < sheet.fps.size() else 12.0
+	return maxf(sec - from / maxf(fps, 1.0), 1.0 / maxf(fps, 1.0))
+
+
+## 몸 동작을 맞닿는 칸 lead초 앞부터 틀 칸 (시트·동작이 없거나 lead < 0이면 0).
+static func contact_from(view: PlayerView, anim: String, lead: float) -> int:
+	var sheet := view.player.hero.sprite_sheet if view and view.player and view.player.hero else null
+	if sheet == null or lead < 0.0 or not sheet.has_anim(anim):
+		return 0
+	var i := sheet.anim_names.find(anim)
+	var fps := sheet.fps[i] if i < sheet.fps.size() else 12.0
+	return CastAnim.start_frame(sheet.strike_frame(anim), fps, lead, sheet.frame_count(anim))

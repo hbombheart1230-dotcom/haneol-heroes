@@ -13,6 +13,7 @@ release_speed = 1.3
 release_max = 0.3
 release_sfx = &""
 contact_max = 0.15
+swing_speed = 1.25
 finisher_cast_stop = 0.1
 finisher_stop_scale = 0.02
 finisher_contact_trauma = 0.7
