@@ -1,25 +1,25 @@
 [gd_resource type="Resource" script_class="BladeStormLook" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/blade_storm_look.gd" id="1_look"]
-[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="2_streak"]
-[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="3_crescent"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_strip.png" id="6_wave"]
+[ext_resource type="Texture2D" path="res://assets/vfx/proj_water.png" id="7_water"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil_break.tres" id="4_break"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_storm.tres" id="5_body"]
 
 [resource]
 script = ExtResource("1_look")
-streak_tex = ExtResource("3_crescent")
-streak_w = 34.0
+streak_tex = ExtResource("6_wave")
+streak_w = 40.0
 streaks_per_cut = 2
 streak_len_k = Vector2(0.7, 1.1)
 streak_time = 0.22
 streak_reveal = 0.04
-streak_bright = 1.4
+streak_bright = 1.1
 tick_every = 2
 flash_every = 4
 flash_time = 0.05
-final_tex = ExtResource("3_crescent")
-final_w = 110.0
+final_tex = ExtResource("7_water")
+final_w = 140.0
 final_time = 0.32
 final_reveal = 0.06
 break_vfx = ExtResource("4_break")

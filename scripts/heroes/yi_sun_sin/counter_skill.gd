@@ -19,6 +19,11 @@ extends SkillDef
 ## 0.5·0.5면 그림 뒤 끝이 몸 한가운데라 첫 0.4초 몸을 덮었다 (사용자 2026-12-08 '튀는 효과를 몸에서 떼고') → 앞으로 밀고 줄여 몸 밖에서 시작.
 @export var impact_ahead: float = 0.5
 @export var impact_fit: float = 0.5
+## 물줄기 (사용자 12-09 '반격도 금빛을 물총처럼'): 있으면 첫 벰에 막은 자리에서 칼끝까지 쏘아 나가는 물줄기 그림 (붓 그림 띠, 오른쪽 = 앞).
+## 판정 그대로 (그림만). 울돌목 소용돌이는 vfx_impact(물결 고리 회전).
+@export var jet_tex: Texture2D
+@export var jet_width: float = 70.0
+@export var jet_time: float = 0.45
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
@@ -131,6 +136,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		ctx.fx.add_slash(a, b, 18.0, 0.22, fx_color)
 	if k == 0 and not light_follow:
 		ctx.impact(center + dir * radius * impact_ahead, dir, radius * impact_fit)
+		if jet_tex:
+			Feedback.vfx_strip(jet_tex, center + dir * 24.0, center + dir * (radius + ring_edge_px), jet_width, jet_time, 0.06, 1.3)
 	return n
 
 
