@@ -54,6 +54,7 @@ static func succeed(b: Enemy) -> void:
 		return
 	var v := of(b)
 	var tw := push(PUSH_OK, 0.1, 1.0, 0.45)
+	_fx_dim(false)  # 흐림은 기 모으기 동안만: 깨는 순간 바로 걷는다 (그로기에 몰아치는 타격이 흐리지 않게, 검토 12-10)
 	if v:
 		v._done = 1.4
 		v._tw = tw

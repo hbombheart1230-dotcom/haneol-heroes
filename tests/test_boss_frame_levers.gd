@@ -236,3 +236,19 @@ func test_framed_frenzy_bar_is_not_gold() -> void:
 	var f := load("res://data/combat/boss_frame.tres") as BossFrameData
 	assert_bool(f.frenzy_bar_color.is_equal_approx(UiStyle.GOLD)).is_false()
 	assert_float(f.frenzy_bar_color.r - f.frenzy_bar_color.b).is_less(0.2)  # 붉거나 노랗지 않은 한지빛
+
+
+## 검토 12-10: 지옥에서도 늦게 치기가 다음 예고로 번지지 않는다 (와키자카엔 지옥 늦춤 수 FEINT_LATE가 없음).
+func test_late_hold_does_not_carry_over_on_hell() -> void:
+	var b := _boss()
+	b.difficulty_mode = 2
+	var a := b.attack
+	a.data = BOSS.patterns[1]  # 돌진 (늦게 치기 0.25)
+	a.begin_windup(b.global_position, player)
+	EnemyActions.on_windup(b)
+	assert_float(a.late_hold).is_equal_approx(0.25, 0.001)
+	a.cancel()
+	a.data = BOSS.patterns[3]  # 늦게 치기 없는 수
+	a.begin_windup(b.global_position, player)
+	EnemyActions.on_windup(b)
+	assert_float(a.late_hold).is_equal(0.0)

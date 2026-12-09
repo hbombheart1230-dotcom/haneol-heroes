@@ -34,7 +34,17 @@ static func late(e: Enemy) -> void:
 	var a := e.attack if BossFrame.of(e) else null
 	if a == null or a.data == null or a._chain_hit or a.is_shoot():
 		return
-	a.late_hold = maxf(a.late_hold if e.difficulty_mode >= 2 else 0.0, a.data.late_hold)
+	a.late_hold = maxf(a.late_hold if _hell_feint(e) else 0.0, a.data.late_hold)  # 지옥 늦춤 수가 실제로 있을 때만 그 값을 잇는다 (없으면 지난 예고의 늦춤이 남아 번짐 — 검토 12-10)
+
+
+## 지옥 늦게 치기 수(FEINT_LATE)가 지금 걸려 있나 (BossHell.on_windup이 이번 예고의 late_hold를 썼는지).
+static func _hell_feint(e: Enemy) -> bool:
+	if e.difficulty_mode < 2 or e.data == null:
+		return false
+	for t in e.data.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode):
+		if t.kind == EnemyTraitData.Kind.FEINT_LATE:
+			return true
+	return false
 
 
 ## 읽은 이어치기 예고 길이: 남은 무적 + slack, [read_min_windup, 원래 예고] 안 (순수 계산).
