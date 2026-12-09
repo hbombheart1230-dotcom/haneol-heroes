@@ -61,6 +61,9 @@ def tone_jobs(names, root="."):
             continue
         p = os.path.join(root, "tools/bake/jobs/%s.json" % n)
         j = json.load(io.open(p, encoding="utf-8"))
+        if j.get("ink_note"):  # 시트 하나만 따로 맞춘 값 (Codex 한 번 더): 덮어쓰지 않는다
+            print("keep (ink_note)", n)
+            continue
         j["ink"] = tone_ink(j.get("ink"))
         io.open(p, "w", encoding="utf-8", newline="\n").write(json.dumps(j, ensure_ascii=False, indent=2) + "\n")
         print("tone", n)

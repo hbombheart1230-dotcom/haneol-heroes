@@ -159,6 +159,7 @@ body_lift = 0.05
 body_contrast = 1.1
 army_tint = Color(0.42, 0.5, 1, 1)
 tint_mix = 0.32
+color_fix = true
 death_style = &"paper"
 behaviour = SubResource("Beh_guard")
 sat_override = 1.3
