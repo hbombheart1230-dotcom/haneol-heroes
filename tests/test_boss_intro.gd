@@ -193,3 +193,20 @@ func test_card_holds_enemy_attacks() -> void:
 	c._process(0.016)  # 카드가 뜬 틀마다 다시 채움
 	assert_float(late.attack.hold_left).is_greater_equal(c.feel.hold_pad - 0.001)
 	assert_float(foe.attack.hold_left).is_greater_equal(c.feel.hold_pad - 0.001)
+
+
+## 카드 시계는 _process가 센 실제 초 (멈춤 화면 동안은 안 흐름), 적이 다 쓰러지면 접힘으로 건너뛴다 (19.0 Codex).
+func test_card_clock_and_dead_foe_fold() -> void:
+	var c := _card()
+	var e := _enemy(_boss(&"fold_chief"))
+	var h := Health.new()
+	e.health = h
+	e.add_child(h)
+	assert_bool(c.offer(e)).is_true()
+	assert_float(c.progress()).is_equal(0.0)
+	c._last_ms -= 500
+	c._process(0.0)
+	assert_float(c._elapsed).is_between(0.45, 0.6)
+	h.current = 0
+	c._process(0.0)
+	assert_float(c._elapsed).is_greater_equal(c._len - c.feel.fold_time - 0.001)

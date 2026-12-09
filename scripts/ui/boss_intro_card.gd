@@ -15,6 +15,11 @@ var entries: Array[EnemyData] = []
 var guests := {}
 const GUEST_MARK := "객귀"
 var _start_ms: int = -1
+## 카드가 흐른 실제 초 (멈춤 화면 동안은 안 흐름 — 19.0 Codex medium: 틱 시계로 세면 멈춤 중에도 흐르고 적 멈춤을 다시 채웠다).
+var _elapsed: float = 0.0
+var _last_ms: int = 0
+## 이번 카드의 적들 (다 쓰러지면 카드를 접는다).
+var _foes: Array = []
 var _len: float = 0.0
 ## 테스트가 느림·무적 걸기를 끈다.
 var apply_effects := true
@@ -39,15 +44,19 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	if joining:  # 같은 무리 (띠가 무리를 모으는 동안만 joining): 카드가 끝난 뒤 늦게 온 이웃은 새 카드 없이 조용히 (느려짐 두 번 없게)
 		if showing() and entries.size() < 3 and not entries.has(e.data):
 			entries.append(e.data)
+			_foes.append(e)
 			_note_guest(e)
 			GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
 			hold_attacks()  # 늦게 온 이웃도 남은 카드 동안 공격 시작 안 함
 		return true
 	entries = [e.data]
+	_foes = [e]
 	guests.clear()
 	_note_guest(e)
 	_len = feel.total()
 	_start_ms = Time.get_ticks_msec()
+	_last_ms = _start_ms
+	_elapsed = 0.0
 	if apply_effects:
 		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true)
 		var p := MetaRef.valid(spawner.target) as Player if spawner else null
@@ -96,13 +105,20 @@ func _mark_all() -> void:
 func progress() -> float:
 	if _start_ms < 0:
 		return 1.0
-	return clampf((Time.get_ticks_msec() - _start_ms) / 1000.0 / maxf(_len, 0.05), 0.0, 1.0)
+	return clampf(_elapsed / maxf(_len, 0.05), 0.0, 1.0)
 
 
 func _process(_delta: float) -> void:
 	if _start_ms < 0:
 		return
-	hold_attacks()
+	var now := Time.get_ticks_msec()
+	if not (is_inside_tree() and get_tree().paused):  # 멈춤 화면 동안은 카드도 적 멈춤도 그대로
+		_elapsed += (now - _last_ms) / 1000.0
+	_last_ms = now
+	if not _foes.is_empty() and _foes.all(func(f) -> bool: return not is_instance_valid(f) or (f as Enemy).health == null or (f as Enemy).health.is_dead()):
+		_elapsed = maxf(_elapsed, _len - feel.fold_time)  # 다 쓰러졌으면 바로 접는다
+	if not (is_inside_tree() and get_tree().paused):
+		hold_attacks()
 	if progress() >= 1.0:
 		_mark_all()
 		_start_ms = -1
