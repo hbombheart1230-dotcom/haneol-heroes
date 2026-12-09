@@ -97,6 +97,7 @@ static func kill(en: Enemy, d: EnemyFlingData = null) -> bool:
 	_launch(en, dir, en._last_damage, p, d, k, 1.0)
 	en.set_physics_process(false)  # 죽은 몸은 이 노드가 옮긴다 (게임·손으로 굴리는 시뮬 같게)
 	en.z_index = d.kill_z  # 날아가는 몸이 번개·먼지·숫자 효과에 묻히지 않게 위로 (12-09 Codex: 몸 윤곽 먼저)
+	AfterImage.outline(en, AfterImage.BLACK, d.kill_outline, d.fling_hold + d.fling_time + 0.1)  # 뒤에 굵은 검은 테두리: 파란 타격 효과 한가운데서도 윤곽이 먼저
 	return true
 
 
