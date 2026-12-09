@@ -40,6 +40,17 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		g.closed_mult = float(p[2]) / 100.0
 		print("[vs-variant] ns %s" % v)
 		return
+	if v.begins_with("ag_"):  # 갑옷 손잡이 (12-09): ag_<갑옷 %>_<무력화 피해 %>_<무력화 ×10초>_<게이지 깎기 ×10배>_<커짐 %>_<잠금 초>[_<무력화 한 번 체력 상한 %>]
+		var g := v.split("_")
+		var k := float(g[4]) / 10.0
+		for pair in [["armor_mult", float(g[1]) / 100.0], ["break_damage_mult", float(g[2]) / 100.0], ["break_time", float(g[3]) / 10.0],
+				["damage_k", BossBreak.DATA.damage_k * k], ["stun_per_sec", BossBreak.DATA.stun_per_sec * k], ["slow_per_sec", BossBreak.DATA.slow_per_sec * k],
+				["shake_chip", BossBreak.DATA.shake_chip * k], ["growth", float(g[5]) / 100.0], ["lock_after", float(g[6])],
+				["break_hp_cap", float(g[7]) / 100.0 if g.size() > 7 else 0.0]]:
+			_keep(BossBreak.DATA, pair[0])
+			BossBreak.DATA.set(pair[0], pair[1])
+		print("[vs-variant] ns %s" % v)
+		return
 	assert(v in ALL or v.begins_with("rk_") or v.begins_with("gm_"), "모르는 변형 " + v)
 	if v == "boss_prev":  # 중복 돌진 짝 (12-08): 우두머리를 빼기 전 자료(큰 박자 가지 4bc200b6)로
 		_keep(st, "boss")
@@ -51,16 +62,6 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		if feel_g:
 			_keep(feel_g, "break_gauge_mult")
 			feel_g.break_gauge_mult = float(v.split("_")[1]) / 100.0
-		print("[vs-variant] ns %s" % v)
-		return
-	if v.begins_with("ag_"):  # 갑옷 손잡이 (12-09): ag_<갑옷 %>_<무력화 피해 %>_<무력화 ×10초>_<게이지 깎기 ×10배>_<커짐 %>_<잠금 초>
-		var g := v.split("_")
-		var k := float(g[4]) / 10.0
-		for pair in [["armor_mult", float(g[1]) / 100.0], ["break_damage_mult", float(g[2]) / 100.0], ["break_time", float(g[3]) / 10.0],
-				["damage_k", BossBreak.DATA.damage_k * k], ["stun_per_sec", BossBreak.DATA.stun_per_sec * k], ["slow_per_sec", BossBreak.DATA.slow_per_sec * k],
-				["shake_chip", BossBreak.DATA.shake_chip * k], ["growth", float(g[5]) / 100.0], ["lock_after", float(g[6])]]:
-			_keep(BossBreak.DATA, pair[0])
-			BossBreak.DATA.set(pair[0], pair[1])
 		print("[vs-variant] ns %s" % v)
 		return
 	if v.begins_with("rk_"):  # 레이드 손잡이 (12-08): rk_<카운터 깎기 %>_<기술 배율 ×10>_<다시 차기 ‰/초>_<무력화 피해 %>_<무력화 뒤 잠금 초>[_<피해 몫 %>]

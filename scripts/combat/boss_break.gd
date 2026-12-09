@@ -22,6 +22,8 @@ const LAST := &"boss_break_last"
 const COUNT := &"boss_breaks"
 ## 무력화가 끝난 뒤 깎이지 않는 때가 끝나는 판 시각 (lock_after).
 const LOCK_UNTIL := &"boss_break_lock"
+## 무력화가 열릴 때 체력 (break_hp_cap).
+const HP0 := &"boss_break_hp0"
 
 
 ## 이 적에게 무력화 규칙이 걸리나 (우두머리, 게이지가 있음).
@@ -91,6 +93,9 @@ static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DA
 		probe_hp_all += applied
 		if broken(e):
 			probe_hp_broken += applied
+	if broken(e) and d.break_hp_cap > 0.0 and float(e.get_meta(HP0, e.health.current)) - e.health.current >= d.break_hp_cap * e.health.max:
+		e.set_meta(UNTIL, EnemyAttack.now_sec())  # 상한까지 깎였다: 갑옷이 돌아온다 (tick이 끝을 처리)
+		e._stun_left = minf(e._stun_left, 0.05)
 	if applied <= 0 or broken(e):
 		return
 	applied = roundi(applied / maxf(armor(e, d), 0.01))  # 게이지는 갑옷 전 피해로 (갑옷이 게이지까지 줄이지 않게)
@@ -120,6 +125,8 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	e.poise.gauge = 0.0
 	e.poise.gauge_max *= d.growth
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + d.break_time)
+	e.set_meta(HP0, e.health.current)
+	e.set_meta(&"boss_break_t0", EnemyAttack.now_sec())  # probe 전용
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 	probe_breaks += 1
 	print("[vs-break] %s n %d" % [e.data.id, int(e.get_meta(COUNT, 0))])  # probe 전용
@@ -146,6 +153,8 @@ static func tick(e: Enemy, delta: float, d: BossBreakData = DATA) -> void:
 	var now := EnemyAttack.now_sec()
 	if e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
+		print("[vs-brk-hp] %s %.4f secs %.2f" % [e.data.id, (float(e.get_meta(HP0, e.health.current)) - e.health.current) / maxf(e.health.max, 1.0),
+			now - float(e.get_meta(&"boss_break_t0", now))])  # probe 전용: 이 무력화에 깎인 체력 (최대 체력 비율)·실제 길이
 		if d.lock_after > 0.0:
 			e.set_meta(LOCK_UNTIL, now + d.lock_after)
 		EnemyDamage.update_mult(e)
