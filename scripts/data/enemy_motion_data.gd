@@ -22,6 +22,11 @@ static var _cache: EnemyMotionData
 @export var busy_turn_rate_deg: float = 900.0
 ## 8방향 칸 경계를 이만큼(°) 넘어야 그림 방향을 바꾼다 (경계에서 깜빡임 없게).
 @export var sticky_deg: float = 10.0
+@export_group("밀린 뒤 다시 서기")
+## 밀려나는 동안 몸이 밀림 반대로 젖히고 낮아졌다가 밀림이 잦아들며 곧게 선다 (밀림 빠르기 recover_full_speed px/s에서 최대).
+@export var recover_tilt_deg: float = 9.0
+@export var recover_crouch: float = 0.09
+@export var recover_full_speed: float = 320.0
 @export_group("무리 박자 흩기")
 ## 걷기·쉬기 그림을 새로 틀 때 적마다 다른 칸에서 시작하고, 재생 빠르기를 ±이만큼 다르게.
 @export var desync: bool = true
