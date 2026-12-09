@@ -24,6 +24,10 @@ const PATH := "res://data/feel/enemy_fling.tres"
 @export var kill_max_live: int = 3
 ## 날아가는 처치 몸의 그리기 층 (기술 효과 5~21 위, 처치 표시 30 아래).
 @export var kill_z: int = 25
+## 날아가는 처치 몸을 밝게·크게 (효과 사이에서 윤곽이 먼저 읽히게) 그리고 걸음마다 검은 잔상 (힘·방향).
+@export var kill_bright: float = 1.35
+@export var kill_scale: float = 1.12
+@export var kill_ghost_every: int = 3
 @export_group("길의 적")
 ## 날아가는 적 몸 둘레 이 거리(px, 서로의 몸 크기 더함) 안의 적을 한 번씩: 처음 명중 피해 × path_damage_mult, 옆으로 path_knock.
 @export var path_pad: float = 8.0
