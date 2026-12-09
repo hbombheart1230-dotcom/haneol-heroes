@@ -200,6 +200,8 @@ func _clocks() -> void:
 		_g0 = Engine.get_physics_frames()
 	# 판 사이에 남던 정적 상태·씨앗 없는 난수 (비결정 찾기 12-08): 앞 판이 넘어오지 않게, 그림 난수도 판 씨앗으로.
 	EnemyFling.reset()
+	SimDeflect.reset()
+	DeflectOld.apply_if_asked()  # 짝 측정 '전' (HH_AP_DEFLECT_OLD=1, 시험 판만)
 	BladeBite.reset()
 	FinisherBite.reset()
 	SkillMultiHit.reset()
@@ -284,6 +286,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if zh:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
+	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
+	tell.start(self)
+	r["_tell"] = tell
 	var tap := [0.0]
 	_tr.start()
 	var step := func() -> void:
@@ -310,6 +315,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
 	tally.write(r)
 	r["_tally"] = tally
+	tell.stop()
+	if tell.on:
+		print(tell.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"])))
 	GameTime.set_base(1.0)
 	return r
 
@@ -368,6 +376,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			bot._dash_attack(near)
 		charging = _skill_tick(bot.caster) or bot.charge.tick(bot, list, miss > 0.0, dt, hz or bot._standing_danger())
 		target = near
+	(r["_tell"] as TellLog).tick(tally.wave, list, bot.player, charging, bot.tap_range)
 	tap[0] -= dt
 	if target and not charging and tap[0] <= 0.0 and bot.player.global_position.distance_to(target.global_position) <= bot.tap_range:
 		tap[0] = BossSim.TAP_GAP

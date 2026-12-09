@@ -8,6 +8,8 @@ extends RefCounted
 
 ## 판마다 처음 한 번 (판이 바뀌면 ArrowDeflect.reset이 지움).
 static var label_shown: bool = false
+## 이 판에서 글을 띄운 수 (label_times까지).
+static var label_count: int = 0
 
 
 ## A: 튕긴 순간 (ArrowDeflect.spawn).
@@ -19,17 +21,22 @@ static func on_deflect(d: ArrowDeflectData, ctx: SkillContext, at: Vector2, dir:
 	var p := _player(ctx)
 	if d.cue_stop > 0.0 and p and ctx.hit_stop_enabled:  # 멈춤 끈 쪽 (시뮬·도우미 영웅)은 멈추지 않음 (검토)
 		GameTime.stop(p.get_tree(), d.cue_stop, d.stop_scale, 0.0, true)
-	if d.first_label != "" and not label_shown and p and ctx.fx:
+	if d.flash_len > 0.0 and ctx and ctx.fx:  # 금빛 번쩍: 엇갈린 붓 획 둘 (돌아서는 탄 자리)
+		var u := dir.normalized() * d.flash_len * 0.5
+		ctx.fx.add_slash(at - u, at + u, d.flash_width, d.flash_time, d.color)
+		ctx.fx.add_slash(at - u.orthogonal(), at + u.orthogonal(), d.flash_width * 0.7, d.flash_time, d.color)
+	if d.first_label != "" and label_count < maxi(d.label_times, 1) and p and ctx.fx:
 		label_shown = true
+		label_count += 1
 		ctx.fx.add_label(p.global_position + Vector2(0, -d.label_lift), d.first_label, d.color, d.label_size, d.label_dur)
 
 
 ## C: 쏜 적이 맞은 순간 (ArrowDeflect._hit, 피해 뒤). from = 되날아온 방향(획 dir).
-static func on_hit(d: ArrowDeflectData, ctx: SkillContext, en: Enemy, from: Vector2) -> void:
+static func on_hit(d: ArrowDeflectData, ctx: SkillContext, en: Enemy, from: Vector2, hop: int = 0) -> void:
 	if not is_instance_valid(en):
 		return
 	var p := _player(ctx)
-	if d.hit_stop > 0.0 and p and ctx.hit_stop_enabled:
+	if d.hit_stop > 0.0 and hop == 0 and p and ctx.hit_stop_enabled:  # 멈칫은 처음 맞음만 (사슬 다섯이 잇따라 멈추면 늘어짐)
 		GameTime.stop(p.get_tree(), d.hit_stop, d.stop_scale, 0.0, true)
 	if d.hit_shake > 0.0 and p and ctx.hit_stop_enabled:
 		ctx.shake(d.hit_shake)

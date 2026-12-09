@@ -16,6 +16,18 @@ var dir: Vector2 = Vector2.RIGHT
 var hit_done: bool = false
 var _age: float = 0.0
 var _fade: float = -1.0
+## 처치·사슬 (DeflectChain): 처음 탄 피해, 남은 이음 수, 이미 맞은 적 id.
+var base_damage: int = 0
+var hops_left: int = 0
+var hit_ids: Array = []
+## 몇 번째 이음인지 (0 = 처음 획): 소리 높이·멈칫은 처음만.
+var hop_i: int = 0
+
+
+## 내닫는 영웅에게 탄이 닿는 거리 덤 (EnemyArrow).
+static func catch_px() -> float:
+	var d := get_default()
+	return d.dash_catch_px if d and d.enabled else 0.0
 
 
 static func get_default() -> ArrowDeflectData:
@@ -33,6 +45,8 @@ static func is_hard(en: Enemy) -> bool:
 static func damage_for(arrow_damage: int, shooter: Variant, d: ArrowDeflectData) -> int:
 	var en: Enemy = MetaRef.valid(shooter) as Enemy
 	var k := d.elite_mult if is_hard(en) else 1.0
+	if is_hard(en) and not en.data.is_boss and d.hard_frac > 0.0 and en.health:  # 정예·중간: 큰 몫 (12-09 '더 죽여')
+		return maxi(maxi(roundi(arrow_damage * k), roundi(en.health.max * d.hard_frac)), 1)
 	return maxi(roundi(arrow_damage * k), 1)
 
 
@@ -53,6 +67,7 @@ static func volley_ok(key: String, cap: int) -> bool:
 static func reset() -> void:
 	_volley.clear()
 	DeflectCue.label_shown = false
+	DeflectCue.label_count = 0
 
 
 ## 화살 자리에서 쏜 적에게 튕겨낸다. 반환: 만든 노드 (꺼졌거나 쏜 적·영웅이 없으면 null).
@@ -69,6 +84,8 @@ static func spawn(arrow: EnemyArrow) -> ArrowDeflect:
 	n.ctx = c._context()
 	n.shooter_ref = weakref(en)
 	n.damage = damage_for(arrow.damage, en, d)
+	n.base_damage = arrow.damage
+	n.hops_left = d.chain_count
 	n.dir = (en.global_position - arrow.global_position).normalized()
 	arrow.get_parent().add_child(n)
 	n.global_position = arrow.global_position
@@ -110,15 +127,18 @@ func step(delta: float) -> bool:
 
 func _hit(en: Enemy) -> void:
 	hit_done = true
+	var dmg := DeflectChain.damage_on(en, damage, data)  # 졸병은 한 방 (12-09 A)
 	if ctx and is_instance_valid(ctx.player) and not ctx.player.is_dead():
-		ctx.hit(en, damage, false)  # 영웅 공격으로 (피해 숫자·짝패), 멈춤 없음
+		ctx.hit(en, dmg, false)  # 영웅 공격으로 (피해 숫자·짝패), 멈춤 없음
 	elif en.health:
-		en.health.damage(damage)  # 영웅이 먼저 풀렸으면 피해만 (풀린 영웅·그림 층에 손대지 않게, 검토)
+		en.health.damage(dmg)  # 영웅이 먼저 풀렸으면 피해만 (풀린 영웅·그림 층에 손대지 않게, 검토)
+	DeflectChain.after_hit(en, global_position, data)
+	DeflectChain.hop(self, en)  # 둘레 원거리 적에게 이어 날아감
 	if data.hit_vfx:
 		Feedback.vfx_burst(data.hit_vfx, en.global_position, dir, 0)
 	if data.hit_sfx != &"" and Feedback.instance:
-		Feedback.instance.play(data.hit_sfx, 0.0)
-	DeflectCue.on_hit(data, ctx, en, dir)
+		Feedback.instance.play(data.hit_sfx, 0.0, 1.0 + data.hop_pitch_step * hop_i)  # 이음마다 높아짐
+	DeflectCue.on_hit(data, ctx, en, dir, hop_i)
 
 
 func _draw() -> void:
