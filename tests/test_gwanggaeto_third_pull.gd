@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 ## 광개토 3타 끌어당기기 (사용자 12-08 '오케이', 스위치 없음): 1·2타는 그대로, 3타 내려치기 직전에 둘레 적을 약 50px 당긴 뒤 쾅.
+## 12-09 약하게 (사용자 '1번 너무 강력', 끌기 맛은 남김): 반지름·거리 줄이고 졸병만 (정예·우두머리 안 끌림).
 ## 값은 MeleePullData (data/heroes/pull/gwanggaeto_third.tres), 움직임은 EnemyLaunch, 적 배율을 따른다 (우두머리 0.1 = 거의 안 끌림).
 
 const GW := preload("res://data/heroes/gwanggaeto.tres")
@@ -7,6 +8,7 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const CHASER := preload("res://data/enemies/chaser.tres")
 const BOSS := preload("res://data/enemies/boss_general.tres")
+const ELITE := preload("res://data/enemies/cc2_frog_elite.tres")
 const DT := 1.0 / 60.0
 
 var player: Player
@@ -46,6 +48,12 @@ func _enemy_at(pos: Vector2, data: EnemyData = CHASER) -> Enemy:
 	return e
 
 
+## 당길 점에서 반지름 0.6만큼 바깥 (끌릴 자리).
+func _pull_x() -> float:
+	var p := GW.attack.melee_pull
+	return GW.attack.melee_range * ComboSteps.at(GW.attack.step_range_mults, 3, 1.0) * p.reach_share + p.radius * 0.6
+
+
 func _pull_at(step: int, delay: float = 0.4) -> int:
 	atk.chain_step = step
 	return MeleePull.on_windup(atk, player.global_position, Vector2.RIGHT, enemies, delay)
@@ -62,14 +70,16 @@ func test_data_only_gwanggaeto_third() -> void:
 	var p := GW.attack.melee_pull
 	assert_object(p).is_not_null()
 	assert_int(p.step).is_equal(3)
-	assert_float(p.px).is_equal(50.0)
+	assert_float(p.px).is_less(50.0)  # 12-08 50px → 12-09 약하게
+	assert_float(p.radius).is_less(210.0)
+	assert_bool(p.grunts_only).is_true()
 	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
 		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).attack.melee_pull).override_failure_message(id).is_null()
 
 
 ## 1·2타는 끌지 않는다, 3타만.
 func test_only_third_hit_pulls() -> void:
-	var e := _enemy_at(Vector2(260, 0))
+	var e := _enemy_at(Vector2(_pull_x(), 0))
 	assert_int(_pull_at(1)).is_equal(0)
 	assert_int(_pull_at(2)).is_equal(0)
 	assert_bool(e.launch.active()).is_false()
@@ -80,7 +90,7 @@ func test_only_third_hit_pulls() -> void:
 ## 끌린 적은 당길 점 쪽으로 약 px만큼 (넘지 않음), 칼이 닿기 전에 선다.
 func test_pulls_about_px_toward_the_swing() -> void:
 	var p := GW.attack.melee_pull
-	var e := _enemy_at(Vector2(260, 0))
+	var e := _enemy_at(Vector2(_pull_x(), 0))
 	var before := e.global_position
 	_pull_at(3)
 	await _settle(p.time + 0.1)
@@ -105,14 +115,14 @@ func test_skips_close_far_and_heavy_scaled() -> void:
 
 ## 칼이 너무 빨리 닿으면 (end_before 안) 끌지 않는다.
 func test_no_pull_when_strike_is_too_soon() -> void:
-	var e := _enemy_at(Vector2(260, 0))
+	var e := _enemy_at(Vector2(_pull_x(), 0))
 	assert_int(_pull_at(3, GW.attack.melee_pull.end_before + 0.01)).is_equal(0)
 	assert_bool(e.launch.active()).is_false()
 
 
 ## 진짜 연타 길: 3타 예고(_melee)에서 끌린다.
 func test_real_chain_third_windup_pulls() -> void:
-	var e := _enemy_at(Vector2(260, 0))
+	var e := _enemy_at(Vector2(_pull_x(), 0))
 	atk._melee(player.global_position, Vector2.RIGHT, enemies, 2)
 	assert_bool(e.launch.active()).is_false()
 	atk._melee(player.global_position, Vector2.RIGHT, enemies, 3)
@@ -121,9 +131,18 @@ func test_real_chain_third_windup_pulls() -> void:
 
 ## 이미 크게 날아가는 적은 다시 끌지 않는다 (마무리·큰 기술 날리기를 끊지 않게), 영웅 뒤 적은 안 끌린다.
 func test_skips_flying_and_behind() -> void:
-	var flying := _enemy_at(Vector2(260, 0))
+	var flying := _enemy_at(Vector2(_pull_x(), 0))
 	flying.launch.start(Vector2.RIGHT, 120.0, 0.05, 0.3)
 	var behind := _enemy_at(Vector2(-60, 0))
 	assert_int(_pull_at(3)).is_equal(0)
 	assert_float(flying.launch.dir().x).is_greater(0.9)  # 바깥으로 날아가던 그대로
 	assert_bool(behind.launch.active()).is_false()
+
+
+## 졸병만: 정예는 같은 자리여도 안 끌린다 (12-09).
+func test_elite_not_pulled() -> void:
+	var elite := _enemy_at(Vector2(_pull_x(), 0), ELITE)
+	var grunt := _enemy_at(Vector2(_pull_x(), 40), CHASER)
+	assert_int(_pull_at(3)).is_equal(1)
+	assert_bool(elite.launch.active()).is_false()
+	assert_bool(grunt.launch.active()).is_true()

@@ -12,6 +12,8 @@ extends Resource
 @export var reach_share: float = 0.55
 ## 당길 점 둘레 이 반지름(px) 안의 적만.
 @export var radius: float = 210.0
+## 켜면 졸병만 끌린다 (정예·우두머리는 그대로). 사용자 12-09 '1번 너무 강력' → 3타 끌기를 없애지 않고 약하게 (메인).
+@export var grunts_only: bool = false
 ## 끌리는 시간(초). 칼이 닿기 end_before초 전에 끝나게 더 줄인다.
 @export var time: float = 0.16
 @export var end_before: float = 0.03
