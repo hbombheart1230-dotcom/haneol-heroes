@@ -271,7 +271,7 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
 	if tier > 0:  # 주인 테: 먹 획 바로 바깥 등급 색 붓 띠, 한지 밑획 위에 (밑획에 묻히던 것, 12-10 gif) (끊김 없이, 같은 묶음 = 그리기 호출 그대로)
 		var oc := Color(s.elite_rim if tier == 1 else s.mid_rim, s.owner_rim_alpha)
-		var out := -_inward(pts) * (w * BAND_HALF_MAX + s.owner_rim_width * 0.5)
+		var out := -_inward(pts) * ((w + extra) * 0.5 + s.owner_rim_width * 0.5)  # 한지 밑획 바깥 가장자리 (크림 밑획에 묻히지 않게)
 		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_rim_width, oc, s, seed + 9.0, out, true)
 	# 판정 경계 속심: 매끈한 꺾은선 대신 끊김 없는 가는 붓 획 (같은 묶음 → 그리기 호출 하나 줄어듦, 2026-12-03 그림 검사 '매끈한 원')
 	var core := Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha)

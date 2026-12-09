@@ -194,6 +194,7 @@ func test_commander_tell_look() -> void:
 	assert_float(s.big_width_mult).is_greater(1.2)
 	for c: Color in [s.elite_rim, s.mid_rim]:
 		assert_bool(c.r > c.g * 1.6).override_failure_message("주인 테가 빨강 계열").is_false()
+		assert_bool(c.r > 0.85 and c.g > 0.6 and c.b < 0.4).override_failure_message("주인 테가 금빛 (무력화 몫)").is_false()
 	TelegraphPaint.owner(true, 2)
 	TelegraphPaint.owner(false, 0)
 	assert_bool(TelegraphPaint._big).is_false()

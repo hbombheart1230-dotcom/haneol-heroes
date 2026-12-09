@@ -90,9 +90,10 @@ static var stage_line_mult: float = 1.0
 ## 큰 공격(CommanderKit.BIG): 붓 획 굵기 배율, 끊김 배율 (작을수록 길게 이어진 획). 작은 공격은 기본 획 그대로.
 @export var big_width_mult: float = 1.6
 @export_range(0.0, 1.0) var big_gap_mult: float = 0.35
-## 주인 테: 붉은 예고 테 바깥에 등급 색 붓 띠 (정예 보라·중간 우두머리 금빛) — 누구 공격인지. 빨강 계열이 아니고 푸른 바닥에서 뜨는 색만 (옥색은 한산 갑판에 묻힘, 12-10 gif).
+## 주인 테: 붉은 예고 테 바깥에 등급 색 붓 띠 (정예 보라·중간 우두머리 짙은 먹흰빛) — 누구 공격인지.
+## 빨강(예고)·금빛(무력화·반격, 우두머리 틀 규칙) 아닌 색만. 옥색은 한산 갑판에 묻혀 뺌 (12-10 gif). 한지 밑획 바깥 가장자리에 (어두운 바닥 위).
 @export var elite_rim: Color = Color(0.72, 0.52, 1.0)
-@export var mid_rim: Color = Color(1.0, 0.78, 0.12)
+@export var mid_rim: Color = Color(0.98, 0.97, 0.93)
 @export var owner_rim_width: float = 7.0
 @export_range(0.0, 1.0) var owner_rim_alpha: float = 0.95
 
