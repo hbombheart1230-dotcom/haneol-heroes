@@ -258,7 +258,8 @@ func test_charging_while_moving() -> void:
 	var moved := Vector2.ZERO
 	for i in 30:
 		moved += player.compute_velocity(DT) * DT
-	assert_float(moved.x).is_less(-100.0)
+	# 틱 한 번은 아직 누름(PRESSED) 몫이라 반 걸음 (4번 C안, 사용자 12-10). 다음 틱부터는 모으기라 멈춤 (ChargePlant).
+	assert_float(moved.x).is_less(-100.0 * caster.kit.charge.charge_scaling.press_walk if caster.kit.charge.charge_scaling else -100.0)
 	assert_int(caster.input.state).is_equal(SkillInput.State.CHARGING)
 
 
