@@ -42,6 +42,15 @@ varying float flash_v;
 // 맞은 순간 몸을 덮는 색 (기본 흰색)과 테두리 색 (알파 0이면 테두리는 그대로). HitReactionData.hit_flash_style.
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
+// 칙칙함 고치기 (12-09 Codex 검토 2·5번, EnemyData.color_fix): 0이면 예전 그대로.
+// color_fix 1: 군대 색을 곱한 뒤 원래 밝기로 되돌린다 (곱하기로 어두워지지 않게), 섞는 양은 반 (밝기 지킨 파랑이 신라 따뜻한 몸을 잿빛으로, Codex 12-09)
+// + 그림자 쪽 따뜻한 채움 (Codex 2차 3%).
+uniform float color_fix = 0.0;
+uniform float warm_fill = 0.03;
+// 1이면 테두리가 일렁이지 않고 망령 색도 섞지 않는 깨끗한 띠 (정예 색 테두리).
+uniform float rim_clean = 0.0;
+// 1이면 바깥 옅은 빛이 숨 쉬듯 일렁인다 (우두머리 등급, TierLookData).
+uniform float halo_pulse = 0.0;
 
 // 노드 modulate (피격 번쩍임 등). fragment의 COLOR는 텍스처가 이미 곱해져 있을 수 있어 vertex에서 따로 받는다.
 varying vec4 node_color;
@@ -113,7 +122,8 @@ void fragment() {
 	vec2 q4 = UV - vec2(0.0, o.y * 2.0);
 	float far = texture(TEXTURE, q1).a * in_cell(q1, lo, hi) + texture(TEXTURE, q2).a * in_cell(q2, lo, hi)
 		+ texture(TEXTURE, q3).a * in_cell(q3, lo, hi) + texture(TEXTURE, q4).a * in_cell(q4, lo, hi);
-	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside) * halo_alpha;
+	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside) * halo_alpha
+		* mix(1.0, 0.55 + 0.45 * sin(TIME * 3.0), halo_pulse);
 	vec3 body = (tex.rgb - 0.5) * body_contrast + 0.5 + body_lift;
 	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
 		body = mix(vec3(dot(body, vec3(0.299, 0.587, 0.114))), body, body_sat);
@@ -121,7 +131,11 @@ void fragment() {
 	// 붉은 갑옷은 군대색(정예 파랑)을 곱하지 않는다: 곱하면 빨강이 자홍으로 보인다 (12-09 사용자: 빨강은 빨강, 보라·다홍 안 됨).
 	// 붉은 정도 = (R - 큰 G·B) / R: 붉은 갑옷 0.65~0.75, 살갗 ~0.25·가죽 ~0.33은 그대로 군대색을 받는다 (독립 검토 12-09).
 	float red_keep = smoothstep(0.45, 0.6, (body.r - max(body.g, body.b)) / max(body.r, 0.02));
-	body = mix(body, body * army_tint.rgb * 1.25, tint_mix * (1.0 - red_keep));
+	vec3 tinted = body * army_tint.rgb * 1.25;
+	float lb = dot(body, vec3(0.299, 0.587, 0.114));
+	vec3 kept = tinted * (lb / max(dot(tinted, vec3(0.299, 0.587, 0.114)), 0.02));  // 색만 바꾸고 밝기는 그대로
+	body = mix(body, mix(tinted, kept, color_fix), tint_mix * (1.0 - red_keep) * (1.0 - 0.5 * color_fix));
+	body += vec3(1.0, 0.82, 0.6) * warm_fill * color_fix * (1.0 - smoothstep(0.08, 0.45, lb));  // 그림자 검은 구멍 없게
 	body = mix(body, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;
 	// 칸 안 세로 위치 (0 위, 1 아래): 칸 크기(cell_px)가 있으면 칸 안 자리로 바로 (칸 가운데가 0; 큰 칸 동작도 몸은 가운데 cell_px), 없으면 그림 전체 기준.
@@ -132,8 +146,8 @@ void fragment() {
 	vec4 col = vec4(clamp(body, 0.0, 1.0), a) * node_color;
 	float wave = 0.7 + 0.3 * sin(TIME * 5.0 + cell_v.y * 0.0469 + cell_v.x * 0.026);  // 일렁이는 테두리: 칸 기준 (시트 1280×960일 때 UV 곱과 같은 간격, 프레임이 바뀌어도 무늬가 튀지 않게)
 	// 망령이면 테두리 색을 망령 색 쪽으로 반쯤 섞고 일렁이게 (진하기는 rim_color 그대로 → 어두운 바닥에서도 보인다)
-	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix);
-	float rim_a = rim_color.a * mix(1.0, wave, g);
+	vec3 rim_rgb = mix(rim_color.rgb, ghost_color.rgb, g * ghost_rim_mix * (1.0 - rim_clean));
+	float rim_a = rim_color.a * mix(1.0, wave, g * (1.0 - rim_clean));
 	float fr = clamp(flash_v, 0.0, 1.0) * flash_rim.a;  // 맞은 순간 테두리 (먹 실루엣 + 인주색 테두리 안)
 	rim_rgb = mix(rim_rgb, flash_rim.rgb, fr);
 	rim_a = max(rim_a, fr);

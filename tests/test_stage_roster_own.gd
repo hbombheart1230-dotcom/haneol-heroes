@@ -38,7 +38,13 @@ func test_copies_keep_numbers_and_take_own_sheet() -> void:
 		assert_float(n.move_speed).is_equal(o.move_speed)
 		assert_bool(n.is_elite).is_equal(o.is_elite)
 		# 화면 크기 = 배율 × 칸 크기 (자기 시트가 256px로 구워져 배율이 160/256배가 된 것도 같은 크기)
-		assert_float(n.sprite_scale * n.sprite_sheet.frame_size).is_equal_approx(o.sprite_scale * o.sprite_sheet.frame_size, 0.05)
+		# 새 정예는 존재감 ×1.15 (사용자 12-09 대장 모습)라 원본보다 클 수 있다 — 작아지지만 않게
+		var size_n := n.sprite_scale * n.sprite_sheet.frame_size
+		var size_o := o.sprite_scale * o.sprite_sheet.frame_size
+		if n.is_elite:
+			assert_float(size_n).override_failure_message(c[0]).is_greater_equal(size_o - 0.05)
+		else:
+			assert_float(size_n).override_failure_message(c[0]).is_equal_approx(size_o, 0.05)
 		assert_float(n.preferred_range).is_equal(o.preferred_range)
 		assert_int(n.attack.kind).is_equal(o.attack.kind)
 		assert_int(n.attack.damage).is_equal(o.attack.damage)

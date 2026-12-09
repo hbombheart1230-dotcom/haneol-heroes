@@ -53,6 +53,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/yodong/stone_pile.png" id="lp_stone_pile"]
 [ext_resource type="Texture2D" path="res://assets/props/yodong/frost_reeds.png" id="lp_frost_reeds"]
 [ext_resource type="Texture2D" path="res://assets/props/yodong/horse_trough.png" id="lp_horse_trough"]
+[ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear")])
@@ -164,6 +165,7 @@ boss_at = Vector2(6, -1202)
 
 [resource]
 script = ExtResource("1_theme")
+tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_rock"), ExtResource("hz_volley")])
 id = &"yodong_402"

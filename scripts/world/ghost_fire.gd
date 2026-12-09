@@ -28,14 +28,27 @@ func fires() -> Array:
 		return out
 	for n in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var e := n as Enemy
-		if e == null or not is_instance_valid(e) or e.data == null or e.data.ghost_color.a <= 0.0 				or e.data.ghost_fire_scale <= 0.0:  # 0 = 불 없음 (몸 불투명 규칙 12-08: 3D 우두머리 옷자락 위 불꽃이 비침으로 읽힘)
+		if e == null or not is_instance_valid(e) or e.data == null or e.data.ghost_color.a <= 0.0 				or _scale(e.data) <= 0.0:  # 0 = 불 없음 (몸 불투명 규칙 12-08: 3D 우두머리 옷자락 위 불꽃이 비침으로 읽힘)
 			continue
 		if e.health and e.health.is_dead():
 			continue
-		var r := e.body_radius * e.data.ghost_fire_scale
-		out.append([to_local(e.global_position) + Vector2(0, e.body_radius * 0.55), r, Color(e.data.ghost_color, e.data.ghost_color.a * k),
+		var r := e.body_radius * _scale(e.data)
+		out.append([to_local(e.global_position) + Vector2(0, e.body_radius * 0.55), r, _color(e.data, k),
 			float(e.get_instance_id() % 997) * 0.37])
 	return out
+
+
+## 불 크기: 전장 등급 사다리(TierLookData)가 있으면 그 등급 값, 아니면 적 자료 값.
+static func _scale(d: EnemyData) -> float:
+	if d.ghost_fire_scale <= 0.0:  # 불 없음으로 정한 적 (3D 우두머리 옷자락 위 불꽃이 비침으로 읽힘, 12-08)은 그대로
+		return 0.0
+	return EnemyLook.tier_look.fire(d) if EnemyLook.tier_look else d.ghost_fire_scale
+
+
+## 불 색: 정예 진영 불꽃(fire_color)이 있으면 그것, 아니면 군대 색.
+static func _color(d: EnemyData, k: float) -> Color:
+	var c := d.fire_color if d.fire_color.a > 0.0 else d.ghost_color
+	return Color(c, c.a * k)
 
 
 func _draw() -> void:

@@ -192,6 +192,7 @@ body_lift = 0.05
 body_contrast = 1.25
 army_tint = Color(0.575, 0.724, 1, 1)
 tint_mix = 0.32
+color_fix = true
 death_style = &"paper"
 behaviour = SubResource("Beh_fin")
 sat_override = 1.62

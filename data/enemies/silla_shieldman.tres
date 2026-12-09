@@ -52,6 +52,7 @@ body_lift = 0.0
 body_contrast = 1.2
 army_tint = Color(1, 0.711, 0.413, 1)
 tint_mix = 0.32
+color_fix = true
 behaviour = ExtResource("beh")
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.25
