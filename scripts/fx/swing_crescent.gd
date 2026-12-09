@@ -17,7 +17,7 @@ static func draw(ci: CanvasItem, art: Texture2D, angle: float, r: float, half: f
 	# 바깥 가장자리(물마루)를 판정 사거리에 맞춘다: 배율은 옆 폭과 두께에만 (예전엔 사거리의 1.65배까지 나가 실타격과 어긋남)
 	var depth := r * feel.crescent_depth * ks
 	var cr := Rect2(r * feel.crescent_reach - depth, -h * 0.9 * k, depth, h * 1.8 * k)
-	ci.draw_set_transform(Vector2.ZERO, angle, Vector2(1.0, flip))
+	ci.draw_set_transform(lift_of(aa.player if aa else null, feel), angle, Vector2(1.0, flip))
 	if feel.fx_ink_outline > 0.0:  # 먹 외곽선 (조금 크게 먼저)
 		ci.draw_texture_rect(art, cr.grow(r * 0.06), false, Color(Ink.INK, col.a * alpha * feel.fx_ink_outline))
 	ci.draw_texture_rect(art, cr, false, Color(col.lightened(feel.crescent_lighten), col.a * alpha))
@@ -26,3 +26,9 @@ static func draw(ci: CanvasItem, art: Texture2D, angle: float, r: float, half: f
 		var c := col.lerp(Color.WHITE, feel.crescent_core_white)
 		ci.draw_texture_rect(art, core, false, Color(c, feel.crescent_core_alpha * alpha))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 검기를 칼 높이로 (영웅 몸 그림 sprite_offset.y × crescent_lift). 영웅을 모르면 발 높이.
+static func lift_of(player: Node, feel: CombatFeelData) -> Vector2:
+	var h: HeroData = player.get("hero") if player else null
+	return Vector2(0.0, h.sprite_offset.y * feel.crescent_lift) if h else Vector2.ZERO
