@@ -26,6 +26,8 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 		GiantPart.on_damage(e, applied)  # 고정 거대형 부위 파괴 (팔이 나와 있을 때)
 		if BossBreak.applies(e):  # 우두머리: 피해가 무력화 게이지를 깎는다 (4타·기술은 더)
 			BossBreak.on_damage(e, applied, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)
+			if not BossBreak.broken(e):
+				BossArmorFx.on_blocked_hit(e)  # 갑옷 (armor_mult < 1일 때만)
 		elif e.poise:
 			EnemyHits.on_poise(e, e.poise.on_damage(applied))
 	Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, EnemyHits.number_style(applied, e.heavy_pending),

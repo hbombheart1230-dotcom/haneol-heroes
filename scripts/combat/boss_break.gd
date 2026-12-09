@@ -135,6 +135,7 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	if fb and fb.feel.impact_data().stagger_gugak != &"":
 		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)
 	Feedback.poise_broken(e.global_position, true)
+	BossArmorFx.on_break(e, d.break_time)
 	EnemyDamage.update_mult(e)
 
 
