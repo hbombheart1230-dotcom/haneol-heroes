@@ -47,6 +47,7 @@
 [ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/myeongnyang_1597.tres" id="bank"]
 [ext_resource type="Resource" path="res://data/stages/looks/myeongnyang_flagship.tres" id="look_flag"]
+[ext_resource type="Resource" path="res://data/stages/myeongnyang_clarity.tres" id="clarity"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -155,6 +156,7 @@ has_boss_at = true
 boss_at = Vector2(-1, -1114)
 
 [resource]
+enemy_clarity = ExtResource("clarity")
 script = ExtResource("1_theme")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_myeongnyang_whirlpool")])

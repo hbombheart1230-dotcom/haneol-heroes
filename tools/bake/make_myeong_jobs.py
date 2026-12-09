@@ -8,6 +8,7 @@
 """
 import io
 import json
+import bright_look as BL
 
 M = "res://assets/models/meshy/"
 DEAD = M + "myeong_skull_ninja/web.glb"
@@ -129,6 +130,8 @@ def main(table=None, rigid=RIGID, tighten=TIGHTEN, extra=None):
         if name in rigid:
             job["rigid"] = rigid[name]
         job.update((extra or {}).get(name, {}))
+        if name in BL.SHEETS:  # 1장보다 칙칙했던 시트: 밝은 굽기 (tools/bake/bright_look.py)
+            job.update(BL.look(job))
         io.open("tools/bake/jobs/%s.json" % name, "w", encoding="utf-8", newline="\n").write(
             json.dumps(job, ensure_ascii=False, indent=2) + "\n")
         print(name, [a["key"] for a in anims])

@@ -35,7 +35,8 @@ func test_every_enemy_has_a_rim_and_elites_bosses_thicker() -> void:
 		if d.is_boss or d.is_elite:
 			assert_float(d.rim_width).override_failure_message("%s thick" % d.id).is_greater(3.0)
 		else:
-			assert_float(d.rim_width).override_failure_message("%s thin" % d.id).is_equal(3.0)
+			# 테두리 폭은 텍스처 화소 단위: 256px 칸(12-09 밝은 굽기)은 같은 화면 두께가 ×256/160. 160px 칸 기준으로 비교
+			assert_float(d.rim_width * _px160(d)).override_failure_message("%s thin" % d.id).is_equal_approx(3.0, 0.01)
 
 
 func test_armies_get_distinct_rims() -> void:
@@ -85,9 +86,15 @@ func test_role_tints_stay_off_red_and_dark() -> void:
 		var h := d.army_tint.h * 360.0
 		assert_bool(h > 30.0 and h < 330.0).override_failure_message("%s 빨강 쪽 색 %.0f°" % [d.id, h]).is_true()
 		assert_float(d.tint_mix).override_failure_message(String(d.id)).is_less_equal(0.35)
-		assert_float(d.ink_px_override).override_failure_message(String(d.id)).is_less_equal(2.0)  # 굵은 테 금지 (12-03)
+		assert_float(d.ink_px_override * _px160(d)).override_failure_message(String(d.id)).is_less_equal(2.0)  # 굵은 테 금지 (12-03), 160px 칸 기준 화면 두께
 		# 셰이더는 body·tint·1.25를 섞는다 → 물들이는 색의 밝기×1.25가 1 이하여야 몸이 밝아지지 않는다 (먹빛)
 		var tl := d.army_tint.r * 0.299 + d.army_tint.g * 0.587 + d.army_tint.b * 0.114
 		assert_float(tl * 1.25).override_failure_message("%s 밝힘" % d.id).is_less_equal(1.005)
 	assert_int(n).is_greater_equal(28)
 	assert_float(BossInk.data().outline(1).x).is_less_equal(2.0)  # 중간 우두머리 공용 먹도 2px 이하
+
+
+## 텍스처 화소 → 160px 칸 기준 화소: 160px에서 256px로 다시 구운 시트(12-09, tools/bake/bright_look.py·make_variety_jobs.py,
+## 배율 ×160/256)만 같은 화면 두께에 화소가 1.6배 든다. 다른 칸 크기 시트는 예전 규칙 그대로.
+func _px160(d: EnemyData) -> float:
+	return 160.0 / 256.0 if d.sprite_sheet and d.sprite_sheet.frame_size == 256 else 1.0
