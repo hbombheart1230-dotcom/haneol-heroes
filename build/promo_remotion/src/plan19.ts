@@ -42,3 +42,38 @@ export const plan19: Plan19 = {
   title: 3.4,
   recruit: 0.7,
 };
+
+// v2 (12-09 사용자 "광고에 제미나이 영상 넣어 줘야지"): 제미나이 장면 → 게임 장면 박자로 엮은 30초. 게임 장면 20초 (67%).
+// 제미나이는 표시(오른쪽 아래)를 남긴다: 세로는 통째로, 가로는 오른쪽 끝에 붙여 자르거나(right) 흐린 바탕 위 통째로(letterbox).
+const g = (n: string) => `gem/${n}.mp4`;
+const p1 = plan19.shots;
+export const plan19v2: Plan19 = {
+  // v1 순서·박자 그대로 + 세로 제미나이 장면만 사이사이 (자르기·확대 없음, 워터마크 그대로)
+  shots: [
+    // 0: 제미나이 — 순신이 물소용돌이로 망령을 벤다, 0.9초 뒤 게임으로
+    { src: g("yi_vs"), from: 4.1, len: 0.9, flash: false, fx: [["mat_water_1", 0.05, 0.8]] },
+    // 1: 게임 — 떼 한가운데 베기 + 엄지 튕김
+    { ...p1[0], thumb: [{ kind: "flick", at: 0.0 }, { kind: "flick", at: 0.9 }] },
+    // 2: 제미나이 — 만주 벌판으로 몰려오는 망령 기병
+    { src: g("manchuria"), from: 6.2, len: 1.3, bottom: "만주 벌판에 망령이 몰려온다", color: GW },
+    // 3: 제미나이 — 광개토가 벼락을 내린다
+    { src: g("gw_vs"), from: 1.0, len: 1.5, flash: false, fx: [["mat_lightning_1", 0.2, 0.8]] },
+    // 4–6: 게임 — 王 도장 반격, 앞으로 번개 금, 벼락 길 (엄지 튕김)
+    p1[1], p1[2], p1[3],
+    // 7: 제미나이 — 노량 밤바다, 불화살
+    { src: g("noryang"), from: 5.5, len: 1.5, bottom: "망령의 함대가 깨어났다", color: "#bfe9e0", fx: [["mat_fire_1", 0.1, 0.6]] },
+    // 8–10: 게임 — 적장 등장 카드, 순신 대사, 칼바람
+    p1[4], p1[5], p1[6],
+    // 11–13: 게임 — 갈로한 등장 카드, 광개토 대사, 적장 곁 王 도장
+    p1[7], p1[8], p1[9],
+    // 14–15: 제미나이 — 경복궁 별자리, 초충도 (다음 전장)
+    { src: g("gyeongbok"), from: 7.0, len: 1.2, bottom: "네 영웅, 네 전장", color: "#ffe9a8", fx: [["mat_glyph_1", 0.05, 0.6]] },
+    { src: g("chochung"), from: 7.4, len: 1.2, flash: false, fx: [["mat_ink_1", 0.1, 0.6]] },
+    // 16–17: 게임 — 광폭한 적장과 떼 속 난전, 적장 퇴각 · 승리
+    p1[10], p1[11],
+  ],
+  bossShot: 8,
+  title: 3.4,
+  recruit: 0.7,
+  mid: "안드로이드 · 무료로 시작 · 광고 없음",
+};
