@@ -21,7 +21,7 @@ func _painted(d: SkillDef, lv: int, fit: float) -> float:
 
 func test_ring_skills_end_at_the_reach() -> void:
 	var cap := SkillGrowthData.get_default().cap_at(FxCoverage.TOP_LEVEL) * 720.0
-	for d in [_kit().tap, _kit().counter]:
+	for d in [_kit().counter]:  # 1번 뇌진격은 12-09부터 앞 금 가르기 (원 고리 아님) — test_tap_shapes가 앞 부채 끝을 본다
 		for lv in [0, 1, 3, 6]:
 			d.vfx_level = lv
 			var r: float = SkillGrowthData.get_default().scaled_def(d).get("radius")
