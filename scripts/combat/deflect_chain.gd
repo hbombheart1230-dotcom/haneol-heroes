@@ -27,6 +27,8 @@ static func pick_next(list: Array, at: Vector2, radius: float, exclude: Array, m
 			continue
 		if e.data == null or e.data.is_boss or e.health == null or not e.health.is_alive() or not e.data.auto_target:
 			continue
+		if e.phase_invuln > 0.0 or SpawnEntry.rising(e) or EnemyLeap.is_hidden(e):  # 못 맞는 적엔 안 튐 (독립 검토)
+			continue
 		var d := e.global_position.distance_to(at)
 		if is_ranged(e):
 			if d <= bd:
@@ -53,7 +55,7 @@ static func after_hit(en: Enemy, from: Vector2, d: ArrowDeflectData) -> void:
 		en.health.kill()  # 막기·배율을 거치지 않음 (damage는 정면 방패 배율로 남았다, 독립 검토); 무적 틈·죽지 않는 가짜는 그대로
 	var sec := d.hard_stagger if ArrowDeflect.is_hard(en) and d.hard_stagger > 0.0 else d.chain_stagger
 	if sec > 0.0 and en.health.is_alive():
-		EnemyHits.parry_stagger(en, sec, 0.0, from)
+		EnemyHits.parry_stagger(en, sec, 0.0, from, ArrowDeflect.is_hard(en))  # 정예도 실제로 묶임 (독립 검토)
 
 
 ## 다음 이음을 띄운다. 반환: 새 획 (이음이 없거나 대상이 없으면 null).

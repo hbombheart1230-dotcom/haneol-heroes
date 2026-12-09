@@ -114,6 +114,9 @@ func test_pick_next_rules() -> void:
 	var el := _enemy(MELEE_ELITE, Vector2(40, 0))
 	assert_bool(DeflectChain.is_ranged(el)).is_false()
 	assert_object(DeflectChain.pick_next([el], Vector2.ZERO, 260.0, [], true)).is_null()  # 근접 정예는 안 튐
+	var inv := _enemy(ARCHER, Vector2(20, 0))
+	inv.phase_invuln = 1.0
+	assert_object(DeflectChain.pick_next([inv], Vector2.ZERO, 260.0, [])).is_null()  # 무적 틈엔 안 튐
 
 
 func test_grunt_shooter_dies_and_chain_hits_two_more() -> void:
@@ -145,8 +148,8 @@ func test_elite_takes_chunk_and_staggers() -> void:
 	_deflect_from(el)
 	assert_bool(el.health.is_alive()).is_true()
 	assert_int(el.health.current).is_less(hp0)
-	if not EnemyHits.is_armored(el):  # 슈퍼아머면 움찔만 (parry_stagger 규칙)
-		assert_bool(el.reaction.is_staggered()).is_true()
+	assert_bool(EnemyHits.is_armored(el)).is_true()  # 정예라도
+	assert_bool(el.reaction.is_staggered()).is_true()  # 실제로 묶임
 
 
 func test_dash_catches_wider() -> void:
