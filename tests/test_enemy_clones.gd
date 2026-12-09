@@ -130,3 +130,15 @@ func test_freed_decoy_is_dropped_without_error() -> void:  # 18.8 지옥 노량 
 	n._physics_process(0.016)
 	assert_int(n._decoys.size()).is_equal(1)
 	assert_bool(n._decoys.is_typed()).is_true()
+
+
+func test_clear_skips_freed_decoy() -> void:  # 19.0 노량 보통 시뮬: 풀린 가짜에 vanish → SCRIPT ERROR로 _clear가 멈춰 남은 가짜가 안 사라짐
+	var e := _real(Vector2(0, -200))
+	var n := e.get_node(String(EnemyClones.NODE)) as EnemyClones
+	n.split(Vector2.ZERO)
+	assert_int(n._decoys.size()).is_equal(2)
+	var last: Enemy = n._decoys[1]
+	(n._decoys[0] as Node).free()
+	n._clear()
+	assert_bool(last.is_queued_for_deletion()).is_true()
+	assert_int(n._decoys.size()).is_equal(0)
