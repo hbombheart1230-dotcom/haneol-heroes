@@ -25,6 +25,8 @@ static func _late(e: Enemy, d: CommanderThreatData, big: bool) -> void:
 	if not d.two_speed_on:
 		return
 	var a := e.attack
+	if EnemyTraits.active(e).any(func(t: EnemyTraitData) -> bool: return t.kind == EnemyTraitData.Kind.LATE_STRIKE):
+		return  # 늦게 치기 성질이 있는 정예는 그 성질대로 (독립 검토)
 	if big and late_roll(e._seed_id(), a.windup_serial, d.late_share):
 		a.late_hold = d.late_hold
 		e.set_meta(LATE, true)
@@ -77,4 +79,6 @@ static func can_join(o: Enemy, hero: Vector2, d: CommanderThreatData) -> bool:
 	var a := o.attack
 	if a.state != EnemyAttack.State.READY or a.is_chaining() or a.cooldown_left() > d.join_cooldown_slack:
 		return false
+	if o.formation != null or (a.start_check.is_valid() and not bool(a.start_check.call(o.global_position))) 			or (a.beat_hold.is_valid() and bool(a.beat_hold.call())) or (a.hush_hold.is_valid() and bool(a.hush_hold.call())):
+		return false  # 대형·북 박자·우두머리 큰 한 방 동안은 그 규칙대로 (독립 검토)
 	return o.global_position.distance_to(hero) <= a.data.trigger_range * d.join_range_mult
