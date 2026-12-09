@@ -47,17 +47,23 @@ static func on_hit(e: Enemy) -> void:
 	EnemyActions.on_windup(e)
 
 
-## 친 뒤 (EnemyActions.on_attack_result): 밀쳐내기였으면 원래 공격으로.
+## 친 뒤 (EnemyActions.on_attack_result): 밀쳐내기였으면 원래 공격으로 — 회복이 끝나면 미뤄 둔 그 공격이 바로 나오게
+## (차례 한 칸 되돌림, 밀쳐내기가 이어치기를 열지 않게: 독립 검토 — 큰 공격 없이 피한 자리 이어치기만 나가던 것).
 static func on_strike(e: Enemy) -> void:
 	if e.has_meta(BEFORE) and e.attack:
-		AttackSwap.restore(e.attack, e.get_meta(BEFORE))
+		var a := e.attack
+		AttackSwap.restore(a, e.get_meta(BEFORE))
 		e.remove_meta(BEFORE)
+		a._skip_follow = true
+		if a.patterns.size() > 1 and not a.pick_by_range:
+			a._pattern_index = posmod(a._pattern_index - 1, a.patterns.size())
 
 
 ## 밀쳐내기 예고가 끊겨 준비로 돌아왔으면 원래 공격으로.
 static func restore_if_dropped(e: Enemy) -> void:
 	if e.has_meta(BEFORE) and e.attack and e.attack.state == EnemyAttack.State.READY:
-		on_strike(e)
+		AttackSwap.restore(e.attack, e.get_meta(BEFORE))  # 아직 안 친 차례 그대로 (되돌림·이어치기 손대지 않음)
+		e.remove_meta(BEFORE)
 
 
 ## 순수 로직: 이번 맞음까지 이어진 연타의 시작 시각 (앞 맞음이 gap초보다 오래면 지금부터 새로).

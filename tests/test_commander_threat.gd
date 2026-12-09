@@ -144,3 +144,24 @@ func test_late_roll_share() -> void:
 			n += 1 if CommanderBeat.late_roll(seed_id, serial, 0.4) else 0
 	assert_int(n).is_between(60, 100)
 	assert_bool(CommanderBeat.late_roll(3, 5, 0.0)).is_false()
+
+
+## 밀쳐내기 뒤: 미뤄 둔 공격(큰 공격)이 바로 나오고, 큰 공격 없이 피한 자리 이어치기만 나가지 않는다 (독립 검토).
+func test_shove_restores_pending_attack() -> void:
+	var small := _atk(EnemyAttackData.Kind.SLAM, 0.5, 10)
+	var big := _atk(EnemyAttackData.Kind.CONE, 1.1, 25)
+	big.follow_up = _atk(EnemyAttackData.Kind.SLAM, 0.4, 8)
+	big.follow_if_evaded = true
+	var at := EnemyAttack.new(small)
+	at.set_patterns([small, big])
+	at._next_pattern(INF)
+	assert_object(at.data).is_same(big)
+	var e: Enemy = auto_free(Enemy.new())
+	e.attack = at
+	e.set_meta(EliteBrace.BEFORE, big)
+	at.data = _d().shove
+	EliteBrace.on_strike(e)
+	at._next_pattern(INF)
+	assert_object(at.data).is_same(big)
+	assert_bool(at.is_chaining()).is_false()
+	assert_bool(e.has_meta(EliteBrace.BEFORE)).is_false()
