@@ -132,6 +132,10 @@ def make(name: str, role: str, label: str, tint, boss_scale: float) -> str:
         t = t.replace("\nsprite_scale = ", f"\nsprite_tint = {tint}\nsprite_scale = ", 1)
     t = apply_look(t, name, role)
     dest = os.path.join(ROOT, f"data/enemies/{name}.tres")
+    if os.path.exists(dest):  # 화면 이름은 지금 파일 것을 지킨다 (12-09 이름 다듬기 뒤 아래 표의 옛 이름으로 되돌리지 않게)
+        cur = re.search(r'\ndisplay_name = "([^"]*)"', open(dest, encoding="utf-8").read())
+        if cur:
+            t = re.sub(r'\ndisplay_name = "[^"]*"', lambda _m: f'\ndisplay_name = "{cur.group(1)}"', t)
     with open(dest, "w", encoding="utf-8", newline="\n") as f:
         f.write(t)
     return dest

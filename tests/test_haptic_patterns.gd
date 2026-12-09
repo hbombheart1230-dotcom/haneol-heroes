@@ -109,7 +109,9 @@ func test_settings_row_gone_and_old_choice_ignored() -> void:
 	assert_bool(SettingsScreen.ROWS.has(&"haptic_pattern")).is_false()
 	assert_bool(SettingsScreen.CYCLES.has(&"haptic_pattern")).is_false()
 	# 옛 저장에 가·나(1·2)가 있어도 읽지 않고, 다음 저장에서 지운다.
+	GameSettings.save_settings()  # 지금 값을 다 적어 두고 옛 칸만 더한다 (읽기가 다른 값을 바꿔 다음 시험에 새지 않게)
 	var cfg := ConfigFile.new()
+	cfg.load(GameSettings.settings_path)
 	cfg.set_value("dev", "haptic_pattern", 2)
 	cfg.save(GameSettings.settings_path)
 	GameSettings.load_settings()

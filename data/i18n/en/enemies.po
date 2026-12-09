@@ -1299,3 +1299,7 @@ msgstr "Wandering Khitan Chieftain"
 #: data/enemies/gu_ink_rain_frog.tres:display_name
 msgid "객귀 비 개구리"
 msgstr "Wandering Rain Frog"
+
+#: data/enemies/intro/mk_beast.tres:title
+msgid "넝쿨 밑 먹 짐승"
+msgstr "Ink Beast Under the Vines"
