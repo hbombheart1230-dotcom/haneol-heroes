@@ -36,6 +36,10 @@ enum Aim { RADIAL, FORWARD, UP }
 ## 모든 터짐에 걸쳐 센다 (터짐 하나가 작아도 비율이 맞는다). 끝 색은 accent_color의 투명.
 @export var accent_every: int = 0
 @export var accent_color: Color = Color(0.72, 0.86, 1.0)
+## 번개 옆 푸른 갈래 (SkillContext._accent_arc): 굵기 배율, 시작 자리 (줄기 0~1, 클수록 짧게), 시간 배율.
+@export var accent_arc_width: float = 0.22
+@export var accent_arc_from: float = 0.7
+@export var accent_arc_time: float = 0.7
 
 @export_group("번개 줄기")
 ## 0보다 크면 impact 때 하늘에서 내리꽂는 번개 줄기를 그린다 (꺾이는 마디 수).

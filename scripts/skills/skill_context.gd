@@ -238,7 +238,7 @@ func _accent_arc(v: SkillVfxData, a: Vector2, b: Vector2, width: float, duration
 	if v.accent_every <= 0 or fx == null:
 		return
 	var side := (b - a).orthogonal().normalized() * v.bolt_jitter * 0.6 * VfxRng.range_f(-1.0, 1.0)
-	fx.add_bolt(a.lerp(b, 0.7) + side, b, maxf(width * 0.22, 2.0), duration * 0.7, v.accent_color,
+	fx.add_bolt(a.lerp(b, v.accent_arc_from) + side, b, maxf(width * v.accent_arc_width, 2.0), duration * v.accent_arc_time, v.accent_color,
 		maxi(v.bolt_segments / 3, 2), v.bolt_jitter * 0.8, _bolt_alpha(v))
 
 
