@@ -57,7 +57,7 @@ static func start(e: Enemy) -> void:
 	s.style = d.leap_style
 	s.color = d.leap_shadow_color
 	s.radius = e.body_radius * e.size_mult * 1.3
-	s.z_index = -1
+	s.show_behind_parent = true  # 몸 뒤, 바닥 위 (z -1은 바닥 아래로 들어가 금·둔덕이 안 보였다, 12-09)
 	var show_body := s.style == EnemyAttackData.LeapStyle.JUMP and LeapFeelData.default().jump_show_body  # 뛰기는 몸이 보이게 떠오름 (lift), 땅굴만 숨김
 	for c in e.get_children():
 		if show_body and c == e.sprite:
