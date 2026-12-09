@@ -21,9 +21,9 @@ static func spawn(parent: Node, at: Vector2, radius_px: float = 60.0, life_s: fl
 	c.life = life_s
 	c.seed_i = int(at.x * 7.0 + at.y * 13.0)
 	c.top_level = true
-	c.z_index = -1
 	c.global_position = at
 	parent.add_child(c)
+	parent.move_child(c, 0)  # 같은 층 맨 앞 = 적 몸 아래, 바닥 위 (z -1은 바닥 아래로 들어가 안 보였다)
 	return c
 
 
