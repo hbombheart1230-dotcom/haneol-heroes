@@ -241,3 +241,10 @@ func test_red_mood_waits_for_card() -> void:
 func test_split_title_and_name() -> void:
 	assert_array(Array(BossIntroDraw.split_name("거란 부족장 · 갈로한"))).is_equal(["거란 부족장", "갈로한"])
 	assert_array(Array(BossIntroDraw.split_name("와키자카 야스하루"))).is_equal(["", "와키자카 야스하루"])
+
+
+## 느려짐은 0.15초에 걸쳐 들어간다 (사용자 12-09 "서서히"), 무적은 그 구간에 더 흐르는 게임 시간까지 덮는다.
+func test_slow_eases_in() -> void:
+	var f := BossIntroFeel.new()
+	assert_float(f.slow_in).is_equal_approx(0.15, 0.001)
+	assert_float(BossIntroPlan.invuln(f.total(), f)).is_greater(f.total() * f.slow_scale + f.slow_in * (1.0 - f.slow_scale) * 0.5)
