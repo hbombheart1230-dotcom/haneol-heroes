@@ -32,3 +32,22 @@ static func default() -> HeroLineLook:
 	if _default == null:
 		_default = load(PATH) as HeroLineLook if ResourceLoader.exists(PATH) else HeroLineLook.new()
 	return _default
+
+@export_group("대사 컷인 (싸우는 중, 사용자 12-09 '컷인은 영웅 대사할 때 조금 길게 1.5~2초')")
+## 적 등장(BossIntroDraw)과 짝: 영웅은 왼쪽에서 들어오고 띠는 반대로 기울고 쪽빛 먹. 판을 멈추지 않고 입력도 막지 않는다.
+@export var cutin_time: float = 1.8
+## 띠 가운데 높이·두께 (화면 높이 비율)와 기울기 (라디안, 적 쪽 반대).
+@export var cutin_y: float = 0.3
+@export var cutin_band: float = 0.2
+@export var cutin_tilt: float = 0.1
+@export var cutin_tint: Color = Color(0.04, 0.08, 0.2, 0.9)
+## 누끼 인물 폭 (화면 폭 비율)과 밀려 들어오는 거리.
+@export var cutin_art_w: float = 0.66
+@export var cutin_slide: float = 0.25
+## 대사 글 크기 (붓글씨, 두 줄까지 감싼다)와 글이 들어갈 오른쪽 칸 (화면 폭 비율).
+@export var cutin_font_px: int = 54
+@export var cutin_text_x: float = 0.4
+@export var cutin_text_w: float = 0.56
+## 띠가 그어지는·사라지는 시간 (초).
+@export var cutin_in: float = 0.18
+@export var cutin_out: float = 0.25

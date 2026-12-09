@@ -99,7 +99,7 @@ func _on_boss_killed(_e: Enemy, f: BossFeelData) -> void:
 
 
 func banner_visible() -> bool:
-	return _t < _len
+	return _t < _len or (card != null and card.showing())  # 소개 카드 동안도 (영웅 대사 컷인이 겹치지 않게)
 
 
 ## 판이 끝났다 (Main._on_ended): 띠·붉음을 바로 지운다. 판 끝엔 나무가 멈춰(paused) 이 노드의 시계가 안 흘러

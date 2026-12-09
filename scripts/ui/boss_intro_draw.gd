@@ -24,30 +24,44 @@ static func draw(c: BossIntroCard, vp: Vector2, k: float, out: float) -> void:
 
 ## 넓은 먹 띠: 화면을 비스듬히 가로질러 왼쪽부터 그어진다 + 이름 자리에 먹 번짐 한 번.
 static func _band(c: BossIntroCard, vp: Vector2, cy: float, k: float, out: float) -> void:
-	var fd := Feedback.feel_data()
-	var stroke := fd.stroke_art
-	if stroke == null:
-		return
 	var feel := c.feel
 	var ease := 1.0 - pow(1.0 - clampf(k / maxf(feel.band_time, 0.01), 0.0, 1.0), 3.0)
-	var tw := float(stroke.get_width())
-	var th := float(stroke.get_height())
-	var h := vp.y * feel.band_height
-	var col := Color(0.03, 0.03, 0.05, feel.band_alpha * (1.0 - out))
-	c.draw_set_transform(Vector2(vp.x * 0.5, cy), feel.band_tilt, Vector2.ONE)
-	for half in 2:  # 접힐 때 위아래로 갈라짐
-		var dy := out * h * 0.35 * (1.0 if half == 1 else -1.0)
-		var src := Rect2(tw * (1.0 - ease), th * 0.5 * half, tw * ease, th * 0.5)
-		var w := vp.x * 1.6
-		c.draw_texture_rect_region(stroke, Rect2(-w * 0.5, -h * 0.5 + h * 0.5 * half + dy, w * ease, h * 0.5), src, col)
-	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var splat := fd.splat_art
+	ink_band(c, Vector2(vp.x * 0.5, cy), vp.x * 1.6, vp.y * feel.band_height, feel.band_tilt,
+		Color(feel.band_tint, feel.band_alpha), ease, out, false)
+	var splat := Feedback.feel_data().splat_art
 	if splat:  # 이름 뒤 먹 번짐 (글자가 싸움 화면 위에서도 읽히게)
 		var s := clampf((k - feel.band_time) / 0.2, 0.0, 1.0)
 		var sw := vp.x * 1.1 * lerpf(0.7, 1.0, s)
 		var sh := sw * 0.42
 		c.draw_texture_rect(splat, Rect2(vp.x * 0.5 - sw * 0.5, vp.y * feel.name_y - sh * 0.55, sw, sh), false,
-			Color(0.03, 0.03, 0.05, feel.band_alpha * 0.8 * s * (1.0 - out)))
+			Color(feel.band_tint, feel.band_alpha * 0.8 * s * (1.0 - out)))
+
+
+## 띠 몸: 가장자리가 먹처럼 번진 넓은 바림 (붓 그림, 네모 그리기 아님) + 그 위에 붓 획 한 줄.
+const WASH := preload("res://assets/vfx/ink_wash_rect.png")
+
+
+## 먹 띠 하나 (적 등장·영웅 대사 컷인이 같이 씀): center 가운데, w×h, tilt 기울기, ease 0→1 그어짐(from_right면 오른쪽부터),
+## out 0→1 위아래로 갈라지며 사라짐. 바림(WASH)이 띠 몸, 붓 획(CombatFeelData.stroke_art)이 위에서 기세를.
+static func ink_band(c: CanvasItem, center: Vector2, w: float, h: float, tilt: float, col: Color, ease: float, out: float,
+		from_right: bool) -> void:
+	if ease <= 0.0:
+		return
+	var stroke := Feedback.feel_data().stroke_art
+	c.draw_set_transform(center, tilt, Vector2(-1.0 if from_right else 1.0, 1.0))
+	for half in 2:  # 사라질 때 위·아래 반쪽이 벌어진다
+		var dy := out * h * 0.35 * (1.0 if half == 1 else -1.0)
+		var ws := WASH.get_size()
+		var src := Rect2(0, ws.y * 0.5 * half, ws.x * ease, ws.y * 0.5)
+		c.draw_texture_rect_region(WASH, Rect2(-w * 0.5, -h * 0.5 + h * 0.5 * half + dy, w * ease, h * 0.5), src,
+			Color(col.r, col.g, col.b, col.a * (1.0 - out)))
+		if stroke:
+			var ss := stroke.get_size()
+			var sh := h * 0.75
+			var ssrc := Rect2(ss.x * (1.0 - ease), ss.y * 0.5 * half, ss.x * ease, ss.y * 0.5)
+			c.draw_texture_rect_region(stroke, Rect2(-w * 0.5, -sh * 0.5 + sh * 0.5 * half + dy - h * 0.05, w * ease, sh * 0.5), ssrc,
+				Color(col.r * 0.6, col.g * 0.6, col.b * 0.6, (1.0 - out)))
+	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## 인물 i: 옆에서 밀려 들어와 자리 잡고, 접힐 때 반대쪽으로 빠진다.

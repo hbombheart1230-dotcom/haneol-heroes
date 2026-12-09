@@ -36,6 +36,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/glyphs.png" id="ring_art"]
 [ext_resource type="Resource" path="res://data/heroes/charge/sejong.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/ui/portraits/sejong.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/ui/hero_cut/sejong.png" id="line_art"]
 [ext_resource type="Resource" path="res://data/heroes/levels/sejong_level_up.tres" id="lv_up"]
 [ext_resource type="Resource" path="res://data/campaigns/sejong.tres" id="campaign"]
 [ext_resource type="Resource" path="res://data/heroes/dash_look/sejong.tres" id="dash_look"]
@@ -296,6 +297,7 @@ card_art = ExtResource("card_art")
 select_art = ExtResource("select_art")
 select_aura = ExtResource("select_aura")
 portrait = ExtResource("portrait")
+line_art = ExtResource("line_art")
 tagline = "천문의 지배자\n문자와 별의 마법"
 playable = true
 body_color = Color(0.72, 0.15, 0.12, 1)

@@ -33,6 +33,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/proj_spear.png" id="proj_art"]
 [ext_resource type="Resource" path="res://data/heroes/charge/gwanggaeto.tres" id="charge_marker"]
 [ext_resource type="Texture2D" path="res://assets/ui/portraits/gwanggaeto.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/ui/hero_cut/gwanggaeto.png" id="line_art"]
 [ext_resource type="Resource" path="res://data/heroes/levels/gwanggaeto_level_up.tres" id="lv_up"]
 [ext_resource type="Resource" path="res://data/campaigns/gwanggaeto.tres" id="campaign"]
 [ext_resource type="Resource" path="res://data/heroes/dash_look/gwanggaeto.tres" id="dash_look"]
@@ -269,6 +270,7 @@ card_art = ExtResource("card_art")
 select_art = ExtResource("select_art")
 select_aura = ExtResource("select_aura")
 portrait = ExtResource("portrait")
+line_art = ExtResource("line_art")
 tagline = "천둥의 정복자
 들어가서 터뜨린다"
 body_color = Color(0.55, 0.25, 0.15, 1)

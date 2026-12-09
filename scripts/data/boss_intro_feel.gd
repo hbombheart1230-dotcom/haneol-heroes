@@ -22,7 +22,7 @@ static var _cached: BossIntroFeel
 
 @export_group("그리기")
 ## 혼자 나온 누끼 인물 폭 (화면 폭 비율, 1 넘으면 양옆이 잘림)과 세로 가운데 (화면 높이 비율).
-@export var solo_width: float = 1.05
+@export var solo_width: float = 0.95
 @export var solo_y: float = 0.36
 ## 무리(중간 둘~셋) 인물 하나 폭·세로 가운데·가운데 사이 간격 (화면 폭 비율). 옆 인물은 0.86배, 조금 어둡게.
 @export var group_width: float = 0.62
@@ -31,7 +31,7 @@ static var _cached: BossIntroFeel
 ## 인물이 밀려 들어오는 거리 (화면 폭 비율).
 @export var slide: float = 0.25
 ## 먹 띠 높이 (화면 높이 비율)와 기울기 (라디안).
-@export var band_height: float = 0.5
+@export var band_height: float = 0.42
 @export var band_tilt: float = -0.12
 ## 이름 줄 높이 (화면 높이 비율)와 혼자 나온 이름 크기 (BossBanner 이름 크기 배율).
 @export var name_y: float = 0.68
@@ -41,8 +41,9 @@ static var _cached: BossIntroFeel
 @export var group_name_margin: float = 36.0
 ## 칭호·대사 글 크기 (BossBanner 부제와 같은 32: 판 시작 예열이 같은 크기를 그린다).
 @export var small_px: int = 32
-## 붓 띠 (CombatFeelData.stroke_art) 진하기.
-@export var band_alpha: float = 0.85
+## 붓 띠 (CombatFeelData.stroke_art) 진하기와 먹색 (적 쪽: 검은 먹 — 영웅 대사 컷인은 쪽빛, HeroLineLook.cutin_tint).
+@export var band_alpha: float = 0.92
+@export var band_tint: Color = Color(0.03, 0.03, 0.05)
 
 
 ## 카드 전체 길이 (실제 초).
