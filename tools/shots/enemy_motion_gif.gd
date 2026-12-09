@@ -27,7 +27,8 @@ func _run() -> void:
 		EnemyMotionData.get_default().enabled = false
 		BossMotionData.get_default().grunt_mult = 0.0
 		BossMotionData.get_default().elite_mult = 0.0
-		Enemy.AI.flank_level = 1  # 19.0: 둘러싸기는 어려움부터
+		var ai: EnemyAIData = Enemy.AI
+		ai.flank_level = 1  # 19.0: 둘러싸기는 어려움부터
 	var stage := &"manchuria_395" if mode == "riders" else &"hansan_1592"
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	await _wait(5.0)
