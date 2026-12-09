@@ -1,0 +1,52 @@
+class_name BossFrameRead
+extends RefCounted
+## 보스 틀 우두머리의 '내닫기 읽기'와 늦게 치기 (BossFrameData.read_*, EnemyAttackData.late_hold — 12-09 적장 위협 분석 1·2번, 보통부터).
+##   내닫기 읽기: 이어치기 다음 타(필살 사슬 포함)를 겨누기 시작할 때 영웅이 read_window초 안에 내닫았으면, 내닫기 끝 자리를 다시 겨누고
+##     예고를 '영웅 무적(내닫기·회피 무적)이 끝나는 때 + read_slack'에 맞춰 줄인다 (read_min_windup 밑으로는 안, 데이터 예고보다 늘이지 않음).
+##     내닫기 하나로 사슬 전체가 풀리던 것 (내닫기한 공격 맞힘 0.5~1.4%, 필살 40% 이상 맞음 253번 중 5번).
+##   늦게 치기: 자기 첫 타(이어치기 다음 타·사격 아님)는 데이터 late_hold만큼 다 찬 예고를 쥐고 있다 친다 (큰 수 속임).
+## 틀이 없으면 아무것도 안 함 — 다른 우두머리는 그대로. EnemyActions.on_windup이 예고를 여는 모든 길에서 부른다.
+
+
+## 예고 시작 (표시·함께 터질 띠를 깔기 전에): 내닫기 읽기.
+static func aim(e: Enemy) -> void:
+	var f := BossFrame.of(e)
+	var a := e.attack if f else null
+	if a == null or a.data == null or not a._chain_hit or a.is_shoot() or a.data.strike_at_self:
+		return
+	var p := MetaRef.valid(e.target) as Player
+	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
+		return
+	var w := read_windup(a._timer, invuln_left(p), f)
+	a._timer = w
+	a._windup_total = w
+	var end := dash_end(p)
+	a.target_point = end
+	if a.data.kind != EnemyAttackData.Kind.SHOCKWAVE:  # 충격파는 제 자리 그대로 (aim_origin이 몸을 따라감)
+		var to_p := end - a.aim_origin
+		if to_p.length_squared() > 0.01:
+			a.aim_dir = to_p.normalized()
+	a._was_inside = a.contains(p.global_position)
+
+
+## 예고 시작 (지옥 늦춤 BossHell.on_windup 뒤): 데이터 늦게 치기. 지옥이면 지옥 늦춤과 큰 쪽.
+static func late(e: Enemy) -> void:
+	var a := e.attack if BossFrame.of(e) else null
+	if a == null or a.data == null or a._chain_hit or a.is_shoot():
+		return
+	a.late_hold = maxf(a.late_hold if e.difficulty_mode >= 2 else 0.0, a.data.late_hold)
+
+
+## 읽은 이어치기 예고 길이: 남은 무적 + slack, [read_min_windup, 원래 예고] 안 (순수 계산).
+static func read_windup(windup: float, invuln: float, f: BossFrameData) -> float:
+	return clampf(invuln + f.read_slack, minf(f.read_min_windup, windup), windup)
+
+
+## 영웅이 아직 맞지 않는 남은 초 (내닫기 중 + 회피·기술 무적 가운데 긴 쪽, 맞은 뒤 무적은 빼고).
+static func invuln_left(p: Player) -> float:
+	return maxf(p.skill_invuln_left(), p._dash_time_left if p.is_dashing() else 0.0)
+
+
+## 내닫기 끝 자리 (내닫기 중이면 남은 시간만큼 앞, 아니면 지금 자리).
+static func dash_end(p: Player) -> Vector2:
+	return p.global_position + (p.velocity * p._dash_time_left if p.is_dashing() else Vector2.ZERO)

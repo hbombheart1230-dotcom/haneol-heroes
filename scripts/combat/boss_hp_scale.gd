@@ -14,9 +14,18 @@ static func for_hero(boss: EnemyData, hero: HeroData) -> EnemyData:
 	return c
 
 
-## 영웅 배율 × 보스별 궁합 (보스가 아니거나 영웅이 없으면 1).
+## 영웅 배율 × 보스별 궁합 × 보스 틀 체력 배율 (보스가 아니면 1, 영웅이 없으면 틀 배율만).
 static func mult(boss: EnemyData, hero: HeroData) -> float:
-	if boss == null or hero == null or not (boss.is_boss or boss.boss_feel):  # 보스·중간 보스
+	if boss == null or not (boss.is_boss or boss.boss_feel):  # 보스·중간 보스
 		return 1.0
+	var fr := frame_mult(boss)
+	if hero == null:
+		return fr
 	var k := hero.boss_hp_mult if boss.is_boss or hero.mid_boss_hp_mult < 0.0 else hero.mid_boss_hp_mult  # 중간은 따로 (0.4.5)
-	return k * float(boss.boss_hp_by_hero.get(String(hero.id), 1.0))
+	return k * float(boss.boss_hp_by_hero.get(String(hero.id), 1.0)) * fr
+
+
+## 보스 틀 체력 배율 (BossFrameData.hp_mult — 틀이 35% 채우기를 빼 짧아진 싸움을 체력으로 되돌림, 사용자 '띠는 체력으로'). 틀이 없으면 1.
+static func frame_mult(boss: EnemyData) -> float:
+	var f := boss.boss_feel.frame if boss and boss.boss_feel else null
+	return f.hp_mult if f else 1.0

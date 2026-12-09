@@ -59,6 +59,7 @@ static func on_windup(e: Enemy) -> void:
 		Feedback.instance.play(own, 0.06)
 	else:
 		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
+	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
 	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
@@ -66,6 +67,7 @@ static func on_windup(e: Enemy) -> void:
 	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
 	if e.data and e.data.is_boss:
 		BossHell.on_windup(e)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만; 예고를 여는 모든 길이 여기를 지난다 — 통합 검토)
+		BossFrameRead.late(e)  # 보스 틀: 큰 수 늦게 치기 (데이터 late_hold)
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 

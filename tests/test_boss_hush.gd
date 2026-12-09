@@ -151,7 +151,7 @@ var _t := 100.0
 func test_boss_defers_big_tell_while_others_tell() -> void:
 	EnemyAttack.clock = func() -> float: return _t
 	var d := BossHushData.new()  # 안 '가'만 (pre_hush 0)
-	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	var b: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2.ZERO)  # 공용 규칙 (보스 틀은 hold_scale로 절반, test_boss_frame_levers)
 	b.set_physics_process(false)
 	for p: EnemyAttackData in b.attack.patterns:
 		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
@@ -223,7 +223,7 @@ func test_pre_hush_waits_and_holds_others() -> void:
 	EnemyAttack.clock = func() -> float: return _t
 	var d := BossHushData.new()
 	d.pre_hush = 0.5
-	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	var b: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2.ZERO)  # 공용 규칙 (보스 틀은 hold_scale로 절반, test_boss_frame_levers)
 	b.set_physics_process(false)
 	for p: EnemyAttackData in b.attack.patterns:
 		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:
@@ -266,7 +266,7 @@ func test_pre_hush_survives_hitstop() -> void:
 	EnemyAttack.clock = func() -> float: return _t
 	var d := BossHushData.new()
 	d.pre_hush = 0.5
-	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	var b: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2.ZERO)  # 공용 규칙 (보스 틀은 hold_scale로 절반, test_boss_frame_levers)
 	b.set_physics_process(false)
 	for p: EnemyAttackData in b.attack.patterns:
 		if BigHit.is_big(p) and p.kind != EnemyAttackData.Kind.SHOOT:

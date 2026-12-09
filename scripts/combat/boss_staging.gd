@@ -125,7 +125,8 @@ func on_screen(pos: Vector2) -> bool:
 	if half == Vector2.INF or p == null:
 		return true
 	var off := (pos - p.global_position).abs()
-	return off.x <= half.x - feel.onscreen_margin and off.y <= half.y - feel.onscreen_margin
+	var m := feel.onscreen_margin * BossHush.hold_scale(boss)  # 보스 틀: 화면 가장자리 문턱도 붙잡기 배율만큼 (BossFrameData.hold_scale)
+	return off.x <= half.x - m and off.y <= half.y - m
 
 
 ## 단계 전환: 치지도 맞지도 않는 한 박자 → 강화 → 부하.

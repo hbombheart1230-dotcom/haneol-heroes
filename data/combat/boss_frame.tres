@@ -5,6 +5,13 @@
 [resource]
 script = ExtResource("1_bf")
 armor = 0.9
+hp_mult = 1.15
+big_hit_frac = 0.4
+read_level = 1
+read_window = 1.0
+read_slack = 0.1
+read_min_windup = 0.35
+hold_scale = 0.5
 pilsal_lines = PackedFloat32Array(0.7, 0.35)
 pilsal_repeat = 27.0
 pilsal_hit_frac = 0.5
