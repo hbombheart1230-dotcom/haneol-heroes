@@ -193,3 +193,25 @@ func test_hold_spends_cc_once_on_elites_and_none_on_bosses() -> void:
 	assert_bool(boss.is_stunned()).is_false()
 	_run(s.cut_total(1.0) * 0.5)
 	assert_int(CcResist.of(elite).chain).is_less_equal(1)
+
+
+## 구역 넘기 전 그만두기 (ZoneHop → SkillCaster.cancel_runs, Codex 19.0): 남은 칼·마지막 칼이 치지 않고 제자리 묶임도 풀린다.
+## 그만두지 않으면 마지막 칼까지 쳐서 끝난다.
+func test_cancel_stops_the_late_cuts() -> void:
+	var s := _storm()
+	var e := _enemy_at(Vector2(30, -140))
+	var run := s.cast(ctx, 1.0)
+	assert_bool(run.finished).is_false()
+	assert_int(run.announce_hits).is_equal(1)
+	var after_first := _taken(e)
+	assert_bool(run.cancel()).is_true()
+	assert_float(player.stand_left).is_equal(0.0)
+	_run(s.cut_total(1.0) + 0.1)
+	assert_int(_taken(e)).is_equal(after_first)
+	assert_float(e.knockback.length()).is_less(1.0)
+	assert_bool(run.tick(DT)).is_true()
+	var run2 := s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.1)
+	assert_bool(run2.finished).is_true()
+	assert_bool(run2.cancel()).is_false()
+	assert_int(run2.hits).is_equal(s.cut_count(1.0) - 1)
