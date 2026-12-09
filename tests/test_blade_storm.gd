@@ -215,3 +215,14 @@ func test_cancel_stops_the_late_cuts() -> void:
 	assert_bool(run2.finished).is_true()
 	assert_bool(run2.cancel()).is_false()
 	assert_int(run2.hits).is_equal(s.cut_count(1.0) - 1)
+
+
+## 칼질 도중 쓰러지면 진행이 끝나고 제자리 묶임도 풀린다 (Codex 19.0 둘째).
+func test_death_releases_the_stand() -> void:
+	var s := _storm()
+	_enemy_at(Vector2(30, -140))
+	var run := s.cast(ctx, 1.0)
+	assert_float(player.stand_left).is_greater(0.0)
+	player.health.current = 0
+	assert_bool(run.tick(DT)).is_true()
+	assert_float(player.stand_left).is_equal(0.0)
