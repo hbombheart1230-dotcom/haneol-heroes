@@ -9,4 +9,4 @@ trigger_px = 300.0
 side_px = 120.0
 life = 9.0
 every = 12.0
-decoy_alpha = 0.6
+decoy_alpha = 0.5

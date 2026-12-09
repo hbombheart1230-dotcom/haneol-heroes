@@ -65,6 +65,10 @@ func _run() -> void:
 		var t := float(Time.get_ticks_msec() - t0) / 1000.0
 		if mode == "group":
 			player.set_move_input(Vector2.RIGHT.rotated(t * 0.8) * 0.75)  # 천천히 돌며 걸어 나간다 (따라 걷기·몸 돌림 보이게)
+		if mode == "group":  # 걷기 박자만 보이게: 무리는 치지 않고 따라 걷기만
+			for e in foes:
+				if is_instance_valid(e) and e.attack:
+					e.attack.hold(0.1)
 		var flag := ""
 		for e in foes:
 			if not is_instance_valid(e) or e.attack == null:

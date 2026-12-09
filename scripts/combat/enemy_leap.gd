@@ -165,7 +165,7 @@ static func mark(e: Enemy, d: EnemyAttackData) -> void:
 	if d == null:
 		return
 	if d.leap_style == EnemyAttackData.LeapStyle.BURROW:
-		CrackMark.spawn(e.get_parent(), e.global_position, e.body_radius * e.size_mult * 2.4)
+		CrackMark.spawn(e.get_parent(), e.global_position, e.body_radius * e.size_mult * 3.6, 1.2)
 	elif d.leap_behind_px > 0.0:
 		AfterImage.spawn(e, AfterImage.BLACK)
 
@@ -229,7 +229,7 @@ func _draw_trail() -> void:  # 지나온 자리 금: 점을 이어 꺾인 먹 �
 			var p: Vector2 = seg[0]
 			var d: Vector2 = (seg[1] as Vector2) - p
 			draw_set_transform(p, d.angle(), Vector2.ONE)
-			draw_texture_rect(InkPaint.STROKE, Rect2(0.0, -w * 0.5, d.length() * 1.15, w), false, Color(color, f.trail_alpha * fade))
+			draw_texture_rect(InkPaint.STROKE, Rect2(0.0, -w * 0.5, d.length() * 1.15, w), false, Color(CrackMark.COLOR, f.trail_alpha * fade))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
