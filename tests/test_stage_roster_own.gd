@@ -8,10 +8,10 @@ const E := "res://data/enemies/"
 ## [사본, 원본, 그 전장 시트 폴더]
 const COPIES := [
 	["yodong_bowman", "archer", "yodong_archer"],
-	["yodong_elite_captain", "elite_warrior_captain", "yodong_heavy"],
+	["yodong_elite_captain", "elite_warrior_captain", "yodong_elite_captain"],
 	["yodong_ring_rider", "manchuria_ring_rider", "yodong_rider"],
-	["silla_elite_captain", "elite_warrior_captain", "silla_wae_heavy"],
-	["tsushima_elite_captain", "waegun_captain", "tsushima_wako_heavy"],
+	["silla_elite_captain", "elite_warrior_captain", "silla_elite_captain"],
+	["tsushima_elite_captain", "waegun_captain", "tsushima_elite_captain"],
 	["fg_call_soldier", "chaser", "fg_soldier"],
 ]
 ## 전장마다 (끝까지 따라간 자료에) 나오면 안 되는 경로 조각.
