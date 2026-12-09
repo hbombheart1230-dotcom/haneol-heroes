@@ -109,7 +109,7 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 	for a: EnemyAttackData in _all_attacks(boss):
 		assert_bool(a.bypass_cap).is_true()
 		assert_bool(boss.sprite_sheet.has_anim(a.anim)).override_failure_message("%s: no clip %s" % [boss.id, a.anim]).is_true()
-		assert_float(a.windup).is_greater_equal(maxf(ai.min_windup, 0.8))  # 보스 예고 0.8초 이상 (한 손 세로 화면에서 읽히는 길이)
+		assert_float(a.windup).is_greater_equal(minf(ai.min_windup, 0.45) if UnframedBoss.min_windup(boss, a) < 0.8 else maxf(ai.min_windup, 0.8))  # 보스 예고 0.8초 이상 (한 손 세로 화면에서 읽히는 길이) — 보스 틀은 큰 수만, 작은 수 0.45
 		if a.follow_up == null:
 			assert_float(a.recovery).is_greater_equal(0.9)  # 조합 끝·홑공격 뒤엔 반드시 때릴 틈
 			assert_float(maxf(a.cooldown, a.recovery)).is_greater_equal(1.6)  # 타격 → 다음 예고

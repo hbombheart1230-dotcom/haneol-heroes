@@ -49,8 +49,9 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 	assert_float(shove.push_distance).is_greater(0.0)
 	assert_object(spit.patch).is_not_null()
 	assert_float(spit.patch.slow_mult).is_less(1.0)
+	var wd := load("res://data/enemies/waegun_commander.tres") as EnemyData
 	for a: EnemyAttackData in [hook, shove, spear, spit]:
-		assert_float(a.windup).is_greater_equal(0.8)
+		assert_float(a.windup).is_greater_equal(UnframedBoss.min_windup(wd if a == hook else null, a))  # 보스 틀: 작은 수는 0.45 바닥 (두 박자)
 
 
 ## 0.4.4 보통 후반 (나): 3단계에선 멀리서 쓰는 돌진·쓸기도 이어치기 (피해 달아난 자리로 다시 겨눈다). 초충도는 혀 두 번이 이미 그 몫.
@@ -79,5 +80,6 @@ func test_late_phase_follow_gaps_leave_room_to_dodge() -> void:
 					assert_float(real).override_failure_message(msg).is_between(0.2, 0.7)
 				else:
 					assert_float(real).override_failure_message(msg).is_between(0.3, 0.7)
-				assert_float(x.follow_up.windup).override_failure_message(msg).is_greater_equal(0.8)
+				var bd := load("res://data/enemies/%s.tres" % boss) as EnemyData
+				assert_float(x.follow_up.windup).override_failure_message(msg).is_greater_equal(UnframedBoss.min_windup(bd, x.follow_up))
 				x = x.follow_up
