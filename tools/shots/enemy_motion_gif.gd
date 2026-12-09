@@ -43,8 +43,9 @@ func _run() -> void:
 			foes.append(spawner.spawn_at(d, spot + Vector2.RIGHT.rotated(a) * 300.0))
 	else:
 		var d := load(GRUNT) as EnemyData
-		for i in 10:
-			foes.append(spawner.spawn_at(d, spot + Vector2(-420.0 + float(i % 2) * 50.0, -150.0 + float(i) * 34.0)))
+		for i in 10:  # 화면 위쪽 넓은 부채꼴에서 걸어 들어온다 (걸음·박자·몸 돌림이 보이게)
+			var a := deg_to_rad(-150.0 + 120.0 * float(i) / 9.0)
+			foes.append(spawner.spawn_at(d, spot + Vector2.RIGHT.rotated(a) * (520.0 + float(i % 3) * 70.0)))
 	for e in foes:
 		e.health.max = 999999
 		e.health.current = 999999
@@ -56,7 +57,7 @@ func _run() -> void:
 	while Time.get_ticks_msec() - t0 < int(seconds * 1000.0):
 		var t := float(Time.get_ticks_msec() - t0) / 1000.0
 		if mode == "group":
-			player.set_move_input(Vector2.RIGHT.rotated(t * 0.9) * 0.6 if t > 2.5 else Vector2.ZERO)  # 서 있다가 천천히 돈다 (몸 돌림 보이게)
+			player.set_move_input(Vector2.RIGHT.rotated(t * 0.9) * 0.6 if t > 3.5 else Vector2.ZERO)  # 서 있다가 천천히 돈다 (몸 돌림 보이게)
 		var flag := ""
 		for e in foes:
 			if not is_instance_valid(e) or e.attack == null:

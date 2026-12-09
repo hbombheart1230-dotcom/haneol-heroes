@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="GallopData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/gallop_data.gd" id="1_gallop"]
-[ext_resource type="Resource" path="res://data/vfx/step/manchuria_dash.tres" id="2_dust"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/hoof_dust.tres" id="2_dust"]
 
 [resource]
 script = ExtResource("1_gallop")
