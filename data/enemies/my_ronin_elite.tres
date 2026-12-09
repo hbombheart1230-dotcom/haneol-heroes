@@ -48,7 +48,7 @@ seal_label = "북을 울려라!"
 [resource]
 script = ExtResource("1_enemy")
 id = &"my_ronin_elite"
-display_name = "왜군 삿갓 낭인"
+display_name = "왜군 삿갓 낭인 · 니시무라 한베에"
 max_hp = 400
 xp = 12
 is_elite = true

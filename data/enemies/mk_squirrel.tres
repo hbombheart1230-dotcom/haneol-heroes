@@ -51,7 +51,7 @@ move_ally_from = 2
 move_rhythm = 8.0
 id = &"mk_squirrel"
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 cc_beetle_drummer 그대로 (모델 빈 자리, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
-display_name = "도적 다라미"
+display_name = "도적 다라미 · 알밤이"
 max_hp = 1200
 xp = 3
 move_speed = 120.0

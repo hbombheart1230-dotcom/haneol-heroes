@@ -12,6 +12,7 @@ slot = 1
 chance = PackedFloat32Array(0.0, 0.0, 1.0)
 replace_id = &"yodong_archer"
 intro = "바다 건너 끌려온 왜 수군 부장"
+name_override = "객귀 왜 수군 부장"
 
 [sub_resource type="Resource" id="Row_1"]
 script = ExtResource("2_r")

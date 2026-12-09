@@ -102,7 +102,7 @@ stick_on_miss = true
 [resource]
 script = ExtResource("1_enemy")
 id = &"ny_twin_blade"
-display_name = "왜군 쌍칼 조장"
+display_name = "왜군 쌍칼 조장 · 다카하시 무네마스"
 max_hp = 450
 xp = 12
 is_elite = true

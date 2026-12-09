@@ -105,7 +105,7 @@ fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"fg_archer"
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 waegun_gunner_captain 그대로 (모델 82, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
-display_name = "여진 털가죽 궁수"
+display_name = "여진 털가죽 궁수 · 보을가"
 max_hp = 1000
 xp = 5
 move_speed = 140.0

@@ -47,7 +47,7 @@ seal_label = "북을 울려라!"
 [resource]
 script = ExtResource("1_enemy")
 id = &"ny_drum_signal"
-display_name = "왜 수군 북 신호수"
+display_name = "왜 수군 북 신호수 · 마치다 히사마사"
 max_hp = 400
 xp = 12
 is_elite = true

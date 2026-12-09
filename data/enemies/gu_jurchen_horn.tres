@@ -45,7 +45,7 @@ seal_label = "뿔나팔을 불어라!"
 [resource]
 script = ExtResource("1_enemy")
 id = &"gu_jurchen_horn"
-display_name = "객귀 여진 나팔수"
+display_name = "객귀 여진 나팔수 · 투랑거"
 max_hp = 400
 xp = 12
 is_elite = true

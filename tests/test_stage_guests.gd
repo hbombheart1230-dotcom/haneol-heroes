@@ -124,3 +124,24 @@ func test_guest_elite_takes_the_elite_path() -> void:  # 통합 18.8 Codex mediu
 	assert_str(String(e.data.id)).is_equal("gu_khitan_bow")  # 전엔 elite_data로 바뀌었음
 	assert_array(seen).is_equal([true])  # 소개 카드가 보기 전에 meta
 	assert_bool(FileAccess.get_file_as_string("res://scripts/combat/stage_guests.gd").contains("sp.spawn_elite(")).is_true()
+
+
+## 이름 (이름 세션 12-10): 모든 객귀가 "칭호 · 이름". 실존 인물이 다른 시대 객귀로 가면 판별 이름으로 가림 (요동의 가토 요시아키),
+## 소개 띠는 "객귀"를 한 번만.
+const REAL_GUESTS := ["가토 요시아키", "와타나베", "마나베", "와키자카", "모리 다카마사", "도도", "모용귀", "소 사다모리", "소 요시토시"]
+
+
+func test_guest_names() -> void:
+	for id in STAGES:
+		for r: StageGuestRow in _st(id).waves.guests.rows:
+			var shown := r.shown_enemy().display_name
+			assert_bool(shown.begins_with(StageGuests.TAG) or shown.contains(" · ")).override_failure_message("%s %s" % [id, shown]).is_true()
+			for n in REAL_GUESTS:
+				assert_bool(shown.contains(n)).override_failure_message("%s 실명 객귀 %s" % [id, shown]).is_false()
+			assert_int(StageGuests.label(shown).count(StageGuests.TAG)).is_equal(1)
+	var yo: StageGuestRow = _st("yodong_402").waves.guests.rows[0]
+	assert_str(yo.enemy.display_name).is_equal("왜 수군 부장 · 가토 요시아키")  # 명량에서는 실명
+	assert_str(yo.shown_enemy().display_name).is_equal("객귀 왜 수군 부장")
+	assert_object(yo.shown_enemy()).is_same(yo.shown_enemy())  # 사본은 한 번만
+	assert_str(StageGuests.label("여진 족장 · 아다랑가")).is_equal("객귀 여진 족장 · 아다랑가")
+	assert_str(StageGuests.label("객귀 거란 무당 · 아쇼")).is_equal("객귀 거란 무당 · 아쇼")

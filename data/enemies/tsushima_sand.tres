@@ -54,7 +54,7 @@ drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")
 id = &"tsushima_sand"
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 waegun_drummer 그대로 (모델 87, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
-display_name = "왜구 모래바람 무사"
+display_name = "왜구 모래바람 무사 · 소 사다모리"
 max_hp = 1000
 xp = 5
 move_speed = 120.0

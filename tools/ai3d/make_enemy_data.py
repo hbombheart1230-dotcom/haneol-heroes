@@ -19,8 +19,8 @@ ENEMIES = [
     ("waegun_soldier", "soldier", "왜군 졸병", None, 1.0),
     ("waegun_gunner", "archer", "왜군 철포병", None, 1.0),
     ("waegun_heavy", "heavy", "왜군 무사", None, 1.0),
-    ("waegun_elite", "elite", "와타나베 시치에몬", None, 1.0),
-    ("waegun_commander", "boss", "와키자카 야스하루", None, 1.2),
+    ("waegun_elite", "elite", "왜군 무사 대장 · 와타나베 시치에몬", None, 1.0),
+    ("waegun_commander", "boss", "왜 수군 대장 · 와키자카 야스하루", None, 1.2),
     ("jurchen_soldier", "soldier", "여진 전사", None, 1.0),
     ("jurchen_archer", "archer", "여진 궁수", None, 1.0),
     ("jurchen_heavy", "heavy", "여진 장사", None, 1.0),
@@ -29,7 +29,7 @@ ENEMIES = [
     ("cc_mouse", "soldier", "수박 들쥐", None, 1.0),
     ("cc_grasshopper", "archer", "방아깨비 궁수", None, 1.0),
     ("cc_beetle", "heavy", "맨드라미 쇠똥벌레", None, 1.0),
-    ("cc_mantis", "elite", "버마재비 검객", "Color(1, 0.95, 0.8, 1)", 1.0),
+    ("cc_mantis", "elite", "버마재비 검객 · 쌍낫", "Color(1, 0.95, 0.8, 1)", 1.0),
     ("cc_frog", "boss", "청머구리 장수 · 오이당", None, 1.2),
 ]
 
