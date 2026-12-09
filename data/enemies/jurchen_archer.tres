@@ -49,4 +49,3 @@ tint_mix = 0.32
 ghost_color = Color(0.58, 0.78, 0.85, 0.5)
 ghost_fire_scale = 1.0
 sat_override = 1.62
-death_hold = 0.6
