@@ -82,3 +82,15 @@ static func start_frame(e: Enemy, anim: String) -> void:
 	var n := sheet.frame_count(anim)
 	if n > 1:
 		e.sprite.frame = int(e.get_instance_id() / 7) % n
+
+
+## 밀린 뒤 다시 서기 [눌림 Vector2, 기울기 rad]: 밀림 빠르기에 비례 (상태 없이 밀림이 잦아들면 저절로 선다).
+static func recover_pose(e: Enemy) -> Array:
+	var d := EnemyMotionData.get_default()
+	var kb := e.knockback
+	if not d.enabled or kb.length_squared() < 400.0:
+		return [Vector2.ONE, 0.0]
+	var k := clampf(kb.length() / maxf(d.recover_full_speed, 1.0), 0.0, 1.0)
+	k = k * (2.0 - k)  # 빨리 젖히고 천천히 선다
+	var side := -signf(kb.x) if absf(kb.x) > 1.0 else 0.0
+	return [Vector2(1.0 + d.recover_crouch * 0.5 * k, 1.0 - d.recover_crouch * k), deg_to_rad(d.recover_tilt_deg) * side * k]
