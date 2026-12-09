@@ -11,6 +11,8 @@ var speed := 0.0
 ## 이번 걸음에 돈 각속도 (rad/s, 부호 = 도는 쪽): 기울기에 쓴다.
 var turn_w := 0.0
 var _loop_prev := 0.0
+## 빠져나가는 중 (곧게 달려 멀어진 뒤 돈다).
+var run_out := false
 
 
 ## 머리를 want 쪽으로 상한만큼 돌리고, 줄이 맞을수록 빠르게 (base = 이 적의 지금 걷기 빠르기).
@@ -30,6 +32,15 @@ func steer(want: Vector2, dt: float, d: GallopData, base: float) -> void:
 
 func approach(target: float, dt: float, d: GallopData) -> void:
 	speed = move_toward(speed, target, (d.accel if target > speed else d.decel) * dt)
+
+
+## 빠져나가기를 이어 갈지: 멀어지면 끝, 너무 붙으면 시작 (머리가 아직 없으면 안 함).
+func break_off(dist: float, d: GallopData) -> bool:
+	if heading == Vector2.ZERO:
+		return false
+	if run_out:
+		return dist < d.runout_px
+	return dist < d.close_px
 
 
 ## 줄이 맞았는지 (영웅 쪽과 align_deg 안).
@@ -60,9 +71,14 @@ static func velocity_of(e: Enemy) -> Vector2:
 		return Vector2.INF
 	var g := of(e)
 	var dt := e.get_physics_process_delta_time()
-	var want := EnemySteer.dir_to_target(e)
+	var to_hero := EnemySteer.dir_to_target(e)
+	var dist := e.global_position.distance_to(e.target.global_position) if e.target else 0.0
+	g.run_out = g.break_off(dist, d)
+	if g.run_out and g.speed > 60.0 and e.get_real_velocity().length() < g.speed * 0.35:
+		g.run_out = false  # 벽·가장자리에 막힘: 그 자리에서 돌아선다
+	var want := g.heading if g.run_out else to_hero
 	g.steer(want, dt, d, e.move_speed * e.speed_scale())
-	if e.attack and e.attack.state == EnemyAttack.State.READY and not g.aligned(want, d):
+	if e.attack and e.attack.state == EnemyAttack.State.READY and (g.run_out or not g.aligned(to_hero, d)):
 		e.attack.hold(dt * 1.5)  # 줄이 안 맞으면 겨누지 않는다 (옆으로 겨눠 몸이 휙 돌지 않게)
 	hooves(e, g, d)
 	return g.heading * g.speed
@@ -80,6 +96,7 @@ static func busy_velocity(e: Enemy) -> Vector2:
 	g.turn_w = 0.0
 	if e.is_charging():  # 돌진 미끄러짐(트윈)이 몸을 옮긴다: 끝나면 달리던 빠르기 그대로 넘쳐 나간다
 		g.heading = a.aim_dir
+		g.run_out = true
 		g.speed = base * d.run_mult
 		hooves(e, g, d)
 		return Vector2.ZERO
