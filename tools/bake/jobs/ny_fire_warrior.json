@@ -103,8 +103,8 @@
   "recolor": {
     "regions": {
       "head": "#23201f",
-      "coat": "#ae2e2e",
-      "armor": "#23201f",
+      "coat": "#23201f",
+      "armor": "#ae2e2e",
       "belt": "#c9a25a",
       "legs": "#6e3a5e",
       "hands": "#8a8f96"
