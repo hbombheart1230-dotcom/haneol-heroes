@@ -172,7 +172,7 @@ jobs:
         run: |
           for d in $(find cap_out -type d -name frames); do
             if ls "$d"/f_*.jpg >/dev/null 2>&1; then
-              ffmpeg -v error -y -framerate 30 -i "$d/f_%05d.jpg" -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p "$(dirname "$d")/promo.mp4"
+              ffmpeg -v error -y -framerate 30 -i "$d/f_%05d.jpg" -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p "$(dirname "$d")/promo.mp4"
               ls "$d" | wc -l > "$(dirname "$d")/frames_count.txt"
               rm -rf "$d"
             fi

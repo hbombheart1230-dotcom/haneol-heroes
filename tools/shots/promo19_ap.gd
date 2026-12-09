@@ -44,6 +44,7 @@ func _settings(hero_path: String) -> void:
 	GameSettings.intro_seen = true
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.tips_seen = PackedStringArray()  # 처음 보는 판 (소개 카드)
+	GameSettings.tips_enabled = false  # 처음 안내 띠는 끔 (싸움을 가림)
 	GameSettings.enemy_hp_bars = false
 	GameSettings.save_settings()
 
@@ -64,6 +65,8 @@ func _skill_tick(c: SkillCaster) -> bool:
 
 
 func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss: float, r: Dictionary) -> void:
+	if _done:
+		return
 	bot.dash_attack = true
 	if not _rec and not _done:
 		var w: WaveRunner = m.spawner.waves
@@ -92,6 +95,8 @@ func _on_drawn() -> void:
 	if not _rec or _done:
 		return
 	var img := root.get_texture().get_image()
+	if img.get_width() != 1080:
+		img.resize(1080, 1920, Image.INTERPOLATE_LANCZOS)
 	img.save_jpg("%s/frames/f_%05d.jpg" % [_out, _n], 0.93)
 	_n += 1
 	if _n % 150 == 0:
