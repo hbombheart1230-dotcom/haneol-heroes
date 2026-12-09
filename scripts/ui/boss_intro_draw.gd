@@ -136,6 +136,9 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 		var late := 1.0 if mid or n < 3 else clampf((k - t0 - feel.flank_delay) / 0.25, 0.0, 1.0)  # 양옆 이름은 늦게
 		var x := cell * i
 		var yy := y + (0.0 if mid or n < 3 else vp.y * feel.flank_drop)
+		if not mid and n >= 3:  # 셋의 양옆: 이름만 작고 흐리게 (Codex 12-09 "가운데 하나만 강하게, 나머지는 보조")
+			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy), parts[1], feel.small_px, Color(paper, paper.a * late * 0.75), cell, Color(shade, shade.a * late), 6)
+			continue
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, yy), parts[1], px, Color(gold, gold.a * late), cell, Color(shade, shade.a * late), 10)
 		var sub := parts[0] if parts[0] != "" else c.title_of(e)  # 칭호가 있으면 칭호, 없으면 별호
 		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy + px * 0.9), sub, feel.small_px, Color(paper, paper.a * late), cell, Color(shade, shade.a * late), 6)
