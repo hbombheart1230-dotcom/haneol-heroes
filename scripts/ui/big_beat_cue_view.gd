@@ -143,7 +143,7 @@ func _exit_tree() -> void:
 
 
 ## 기 모으기 동안만 영웅 타격 불똥·숫자(FxLayer)를 흐리게 (메인 12-09 "기 모으기 동안만, 싸움 내내는 아님") — 경고가 한 가지 강한 정보로.
-const FX_DIM := 0.4
+const FX_DIM := 0.22  # 메인 12-10 "기 모으기 동안만 더 흐리게"
 static func _fx_dim(on: bool) -> void:
 	var fb := Feedback.instance
 	if fb == null:

@@ -7,6 +7,7 @@ const EVERY := 0.6
 const INK := Color(0.04, 0.04, 0.07, 0.85)
 const NEXT := &"frenzy_mark_next"
 const SAID := &"frenzy_mark_said"
+const WASH := preload("res://assets/vfx/ink_wash_rect.png")
 
 
 static func tick(e: Enemy) -> void:
@@ -17,7 +18,9 @@ static func tick(e: Enemy) -> void:
 		return
 	if not e.has_meta(SAID) and fb.fx:  # 처음 한 번: '광폭 · 무적' 붓글씨 (무적이라는 걸 바로 읽게, Codex 12-10)
 		e.set_meta(SAID, true)
-		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 1.2), "광폭 · 무적", Color(1.0, 0.98, 0.94), 60, 2.6)
+		var at := e.global_position + Vector2(0, -e.body_radius * e.size_mult * 1.2)
+		fb.fx.add_fall(WASH, at + Vector2(0, -40), at + Vector2(0, -40), 2.6, 360.0, 0.0, Color(0.02, 0.02, 0.04, 0.78))  # 글 뒤 먹 번짐 (메인 12-10)
+		fb.fx.add_label(at, "광폭 · 무적", Color(1.0, 0.98, 0.94), 72, 2.6)
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < float(e.get_meta(NEXT, 0.0)):
 		return
