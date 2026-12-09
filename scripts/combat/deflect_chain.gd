@@ -53,8 +53,14 @@ static func after_hit(en: Enemy, from: Vector2, d: ArrowDeflectData) -> void:
 		return
 	if d.grunt_kill and not ArrowDeflect.is_hard(en) and en.health.is_alive() and en.health.killable and en.phase_invuln <= 0.0:
 		en.health.kill()  # 막기·배율을 거치지 않음 (damage는 정면 방패 배율로 남았다, 독립 검토); 무적 틈·죽지 않는 가짜는 그대로
+	if not en.health.is_alive():
+		return
+	if ArrowDeflect.is_mid(en):  # 지휘관은 묶지 않는다: 짧게 움찔, 쿨 동안 다시 안 걸림 (12-10 메인)
+		if d.mid_stagger > 0.0:
+			EnemyHits.parry_stagger(en, d.mid_stagger, d.mid_stagger_cd, from, true)
+		return
 	var sec := d.hard_stagger if ArrowDeflect.is_hard(en) and d.hard_stagger > 0.0 else d.chain_stagger
-	if sec > 0.0 and en.health.is_alive():
+	if sec > 0.0:
 		EnemyHits.parry_stagger(en, sec, 0.0, from, ArrowDeflect.is_hard(en))  # 정예도 실제로 묶임 (독립 검토)
 
 

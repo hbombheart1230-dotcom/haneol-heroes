@@ -39,6 +39,10 @@ extends Resource
 ## 정예·중간 우두머리 (우두머리 빼고): 되날린 피해를 적어도 최대 체력 × 이만큼 (0 = 끔, elite_mult만). 그 적의 휘청은 hard_stagger초 (0 = chain_stagger).
 @export var hard_frac: float = 0.0
 @export var hard_stagger: float = 0.0
+## 중간 우두머리(boss_feel, 우두머리 아님): 큰 몫 없음·갑옷대로 피해, 묶지 않고 이만큼(초)만 움찔 (지휘관은 묶지 않는다, 12-10 메인).
+## 같은 적은 mid_stagger_cd초 안에 다시 안 걸린다 (연달아 받아쳐도 못 묶게).
+@export var mid_stagger: float = 0.0
+@export var mid_stagger_cd: float = 0.0
 ## 사슬 반경 안에 원거리 적이 없으면 근접 졸병(정예·우두머리·세운 것 빼고)에게도 튄다.
 @export var chain_melee: bool = false
 ## 이음마다 맞는 소리 높이 + 이만큼 (점점 높아짐).
