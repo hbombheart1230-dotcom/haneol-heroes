@@ -110,7 +110,7 @@ func test_hero_data_uses_option_b() -> void:
 	assert_bool(s.wait_landing).is_true()
 	assert_float(s.land_hold).is_equal_approx(0.22, 0.001)
 	assert_float(s.land_gap).is_equal_approx(0.0, 0.001)
-	assert_float(s.land_ring).is_equal_approx(110.0, 0.01)
+	assert_float(s.land_ring).is_equal(0.0)  # 둥근 먹 고리 뺌: 2번은 줄 (12-09, test_gw_line_stamp)
 	assert_float(s.land_stop).is_equal_approx(0.06, 0.001)
 
 
