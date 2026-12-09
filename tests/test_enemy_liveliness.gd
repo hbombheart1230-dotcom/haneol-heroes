@@ -22,7 +22,7 @@ func test_gallop_speeds_up_when_lined_up() -> void:
 	g.speed = 130.0
 	for i in 60:
 		g.steer(Vector2.RIGHT, 1.0 / 60.0, d, 260.0)
-	assert_float(g.speed).is_greater(130.0 + d.accel * 0.9 - 1.0)
+	assert_float(g.speed).is_greater(130.0 + 100.0)  # 1초 안에 줄 맞추고 빨라짐
 	assert_bool(g.aligned(Vector2.RIGHT, d)).is_true()
 	for i in 120:
 		g.steer(Vector2.RIGHT, 1.0 / 60.0, d, 260.0)

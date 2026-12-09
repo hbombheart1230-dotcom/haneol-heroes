@@ -34,6 +34,9 @@ func _run() -> void:
 	ShotStage.move_hero(main, spot)
 	player.health.max = 99999
 	player.health.current = 99999
+	var aa := player.get_node_or_null("AutoAttack")
+	if aa:  # 영웅이 치면 적이 휘청여 움직임이 끊긴다: 움직임만 보이게
+		aa.process_mode = Node.PROCESS_MODE_DISABLED
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	var foes: Array[Enemy] = []
 	if mode == "riders":
