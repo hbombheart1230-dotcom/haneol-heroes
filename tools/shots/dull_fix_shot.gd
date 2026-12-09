@@ -11,6 +11,9 @@ const ROWS := {
 		"ref": ["waegun_soldier", "waegun_elite"]},
 	"yodong": {"stage": &"yodong_402", "hero": &"gwanggaeto", "fix": ["yodong_archer", "yodong_horn"],
 		"ref": ["chaser", "archer"]},
+	# 1장은 고치지 않는다 (사용자 12-09 '한산 애들은 좋은 것 같은데'): 제 전장에서 전후가 같아야 한다
+	"hansan": {"stage": &"hansan_1592", "fix": ["waegun_gunner_captain", "waegun_drummer"],
+		"ref": ["waegun_soldier", "waegun_elite"]},
 }
 
 var _out := ""
