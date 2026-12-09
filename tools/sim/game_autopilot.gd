@@ -81,6 +81,15 @@ func _initialize() -> void:
 	# 엔진 인자(--fixed-fps)는 get_cmdline_args에 안 남는다 → 워크플로가 넘긴 HH_FIXED_FPS로 알림. CPU 이름: 다른 기계끼리는 수학 함수
 	# (FMA 여부)가 끝자리까지 달라 판이 갈릴 수 있다 — 같은 기계 안에서 같은 씨앗 두 번으로 확인.
 	print("[vs-det] fixed-fps %s, cpu %s" % [OS.get_environment("HH_FIXED_FPS") if OS.get_environment("HH_FIXED_FPS") != "" else "OFF", OS.get_processor_name()])
+	if OS.get_environment("HH_CT") != "":  # 적장 위협 고치기 켜기·끄기 (측정 전용): s 버티기, r 이어치기, t 두 속도, j 졸병. none = 다 끔
+		var ct := (load("res://data/combat/commander_threat.tres") as CommanderThreatData).duplicate() as CommanderThreatData
+		var f := OS.get_environment("HH_CT")
+		ct.stagger_on = f.contains("s")
+		ct.read_on = f.contains("r")
+		ct.two_speed_on = f.contains("t")
+		ct.join_on = f.contains("j")
+		CommanderKit.override = ct
+		print("[vs-ct] %s" % f)
 	_run()
 
 
