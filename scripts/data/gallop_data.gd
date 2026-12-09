@@ -16,6 +16,9 @@ extends Resource
 @export var turn_rate_deg: float = 100.0
 ## 영웅 쪽과 이 각도(°) 안으로 줄을 맞춰야 돌진 예고를 시작한다 (옆으로 비스듬히 겨누지 않게).
 @export var align_deg: float = 28.0
+## 빠져나가기: 돌진 뒤나 영웅에게 close_px 안으로 붙으면 곧게 달려 runout_px 밖까지 나간 뒤에야 돈다 (곁에서 좁게 맴돌지 않게).
+@export var close_px: float = 120.0
+@export var runout_px: float = 300.0
 @export_group("공격 중")
 ## 예고 동안 통로 안으로 달려 들어가는 빠르기 (move_speed 배율): 서서 기다리지 않고 모아 달린다.
 @export var windup_run: float = 0.55

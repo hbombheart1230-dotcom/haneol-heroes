@@ -63,3 +63,13 @@ func test_grunts_get_small_step_in() -> void:
 	var d := BossMotionData.get_default()
 	assert_float(d.grunt_mult).is_greater(0.0)
 	assert_float(d.grunt_mult).is_less(d.mid_mult)
+
+
+func test_gallop_breaks_off_before_turning() -> void:
+	var d := GallopData.new()
+	var g := GallopRun.new()
+	g.heading = Vector2.RIGHT
+	assert_bool(g.break_off(d.close_px - 1.0, d)).is_true()  # 붙으면 빠져나감
+	g.run_out = true
+	assert_bool(g.break_off(d.runout_px - 1.0, d)).is_true()  # 멀어질 때까지 곧게
+	assert_bool(g.break_off(d.runout_px + 1.0, d)).is_false()
