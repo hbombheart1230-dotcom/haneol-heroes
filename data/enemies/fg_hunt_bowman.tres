@@ -4,7 +4,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/jurchen_archer/jurchen_archer.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/fg_hunt_bowman/fg_hunt_bowman.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/feel/gyeongbok_mid_group_feel.tres" id="feel"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]

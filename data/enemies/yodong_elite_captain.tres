@@ -3,7 +3,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/yodong_heavy/yodong_heavy.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/yodong_elite_captain/yodong_elite_captain.tres" id="3_sheet"]
 
 [sub_resource type="Resource" id="Attack_elite_slam"]
 script = ExtResource("2_attack")
