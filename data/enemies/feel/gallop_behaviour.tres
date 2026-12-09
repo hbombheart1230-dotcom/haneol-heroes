@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EnemyBehaviourData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="1_beh"]
+[ext_resource type="Resource" path="res://data/enemies/feel/gallop_rider.tres" id="2_gallop"]
+
+[resource]
+script = ExtResource("1_beh")
+uses_token = false
+gallop = ExtResource("2_gallop")

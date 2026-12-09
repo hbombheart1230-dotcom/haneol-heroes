@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
-[ext_resource type="Resource" path="res://data/enemies/feel/gallop_rider.tres" id="gallop"]
+[ext_resource type="Resource" path="res://data/enemies/feel/gallop_behaviour.tres" id="gallop_beh"]
 [ext_resource type="Resource" path="res://assets/sprites/biryeo_soldier/biryeo_soldier.tres" id="3_sheet"]
 
 [sub_resource type="Resource" id="Attack_slam"]
@@ -20,11 +19,6 @@ recovery = 0.35
 charge_time = 0.3
 slide_px = 70.0
 
-[sub_resource type="Resource" id="Beh_gallop"]
-script = ExtResource("beh_script")
-uses_token = false
-gallop = ExtResource("gallop")
-
 [resource]
 script = ExtResource("1_enemy")
 id = &"manchuria_ring_rider"
@@ -39,7 +33,7 @@ contact_damage = 0
 body_radius = 20.0
 color = Color(0.75, 0.2, 0.25, 1)
 attack = SubResource("Attack_slam")
-behaviour = SubResource("Beh_gallop")
+behaviour = ExtResource("gallop_beh")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.33
 sprite_offset = Vector2(0, -62)
