@@ -33,6 +33,10 @@ var _dash_end := -9.0
 var _was_dash := false
 var dash_punish := 0  # 내닫기 끝 0.6초 안에 적장에게 맞음
 var dashes := 0
+var _inv_end := -9.0
+var _was_inv := false
+var inv_punish := 0  # 피하기 무적이 풀린 뒤 0.6초 안에 적장에게 맞음 (12-10)
+var invs := 0  # 무적이 풀린 횟수
 ## 예고 기록 칸
 enum { A_T, A_TIER, A_ID, A_KIND, A_WU, A_DMG, A_R, A_ANG, A_LEN, A_WID, A_REC, A_CD, A_CHAIN, A_DIST, A_ON, A_GW, A_GN, A_DASH, A_HIT, A_HDMG, A_WAVE, A_FOL, A_CTR, A_PH, A_ACT }
 
@@ -82,6 +86,8 @@ func _on_hurt(amount: int) -> void:
 	rec[A_HDMG] = int(rec[A_HDMG]) + amount
 	if now - _dash_end < 0.6:
 		dash_punish += 1
+	if now - _inv_end < 0.6:
+		inv_punish += 1
 
 
 func tick(wv: String, list: Array, p: Player) -> void:
@@ -107,6 +113,11 @@ func tick(wv: String, list: Array, p: Player) -> void:
 	if _was_dash and not dash:
 		_dash_end = now
 	_was_dash = dash
+	var inv := p.skill_invuln_left() > 0.0
+	if _was_inv and not inv:
+		_inv_end = now
+		invs += 1
+	_was_inv = inv
 	var pp := p.global_position
 	var gw := 0
 	var gn := 0
@@ -204,5 +215,5 @@ func line(stage: String, miss: float, s: int, total_t: float, result: String, ma
 		print("[vs-threat-cmd] %s: {\"tier\":\"%s\",\"id\":\"%s\",\"wave\":\"%s\",\"hp\":%d,%s,\"seq\":[%s]}" % [tag, c["tier"], c["id"], c["wave"], int(c["hp"]), ",".join(parts), ",".join(seq)])
 	var out := {"t": snappedf(total_t, 0.1), "res": result, "max_hp": max_hp, "dmg": dmg, "hits": hits, "dmg_boss": dmg_boss,
 		"contact": contact, "light": light, "cause": cause, "low": low, "tt": tt, "hp_min": snappedf(hp_min, 0.01), "hp_min_boss": snappedf(hp_min_boss, 0.01),
-		"dashes": dashes, "dash_punish": dash_punish}
+		"dashes": dashes, "dash_punish": dash_punish, "invs": invs, "inv_punish": inv_punish}
 	return "[vs-threat] %s: %s" % [tag, JSON.stringify(out)]

@@ -164,6 +164,7 @@ def run_stats(rs):
             "hp_min": med([r["hp_min"] for r in rs]), "hp_min_boss": med([r["hp_min_boss"] for r in rs]),
             "win": pct(sum(1 for r in rs if r["res"] == "WIN"), len(rs)),
             "dash_punish": sum(r["dash_punish"] for r in rs), "dashes": sum(r["dashes"] for r in rs),
+            "inv_punish": sum(r.get("inv_punish", 0) for r in rs), "invs": sum(r.get("invs", 0) for r in rs),
             "dmg_total_pct": med([100.0 * sum(r["dmg"].values()) / r["max_hp"] for r in rs])}
 
 
