@@ -188,4 +188,5 @@ func _draw() -> void:
 	var r := Rect2(vp.x * (1.0 - BAR_W) * 0.5, vp.y * 0.63, vp.x * BAR_W, BAR_H)  # 우두머리·영웅 아래 빈 곳 (머리 위는 겹침)
 	InkPaint.bar(self, r, clampf(boss.poise.gauge / maxf(boss.poise.gauge_max, 0.01), 0.0, 1.0), UiStyle.GOLD, Color(1, 1, 1, 0.9 * k), 5.0)
 	var left := maxf(float(boss.get_meta(BossBreakCheck.UNTIL, 0.0)) - EnemyAttack.now_sec(), 0.0)
-	UiStyle.text(self, font, Vector2(0, r.end.y + 8.0), str(ceili(left)), 40, Color(UiStyle.GOLD, k), vp.x, Color(UiStyle.INK, 0.9 * k), 8)
+	var cpx := 84 if left < 1.0 else 56  # 남은 초 크게, 마지막 1초는 더 크게 경고 (Codex 12-10, 빨강 없이, 크기 두 개만 — 글자 그림 캐시)
+	UiStyle.text(self, font, Vector2(0, r.end.y + 8.0 + cpx * 0.6), str(ceili(left)), cpx, Color(UiStyle.GOLD, k), vp.x, Color(UiStyle.INK, 0.9 * k), 8)
