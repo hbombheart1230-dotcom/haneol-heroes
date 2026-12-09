@@ -193,6 +193,7 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
 	if clock:
 		clock.pending = true  # 시작 못 한 필살은 다시 건다
+	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
 	_skip()
 
 

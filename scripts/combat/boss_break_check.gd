@@ -41,3 +41,15 @@ static func tick(e: Enemy) -> void:
 	if e.has_meta(UNTIL) and not checking(e):
 		e.remove_meta(UNTIL)
 		BigBeatCueView.fail(e)
+
+
+## 필살이 시작 전에 접혔다 (BossBigBeat._abort — 단계 넘김·광폭 외침이 기 모으기 중에): 체크도 조용히 끝낸다.
+## 그 뒤 무력화는 체크 밖 휘청 (공짜 그로기 없음), 실패 북·흔들림도 없음. 받는 피해 배율도 평소로.
+static func cancel(e: Enemy) -> void:
+	if e == null or not is_instance_valid(e) or not e.has_meta(UNTIL):
+		return
+	e.remove_meta(UNTIL)
+	BigBeatCueView.dismiss(e)
+	var f := BossFrame.of(e)
+	if f:
+		BossFrame.tick(e, f)

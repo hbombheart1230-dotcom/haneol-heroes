@@ -12,8 +12,13 @@ const BAR_W := 0.62
 const BAR_H := 26.0
 const PUSH := 1.1
 const PUSH_OK := 1.2
+## 우두머리에 거는 지금 연출 (BossBreakCheck가 성공·실패·접기 때 찾는다). 연출이 사라지면 지운다.
+const META := &"big_beat_cue_view"
 
 var boss: Enemy
+## 당긴 카메라와 그 줌 트윈: 끝날 때 아직 우리 트윈이면 되돌린다 (그사이 마무리 줌 등이 가져갔으면 손대지 않음).
+var cam: Camera2D
+var _tw: Tween
 var label := ""
 var total := 3.0
 var _t := 0.0
@@ -24,6 +29,7 @@ var _cam_left := false
 static func show_for(b: Enemy, seconds: float, text: String) -> void:
 	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree():
 		return
+	dismiss(b)  # 남은 옛 연출이 있으면 먼저 걷는다
 	var layer := CanvasLayer.new()
 	layer.layer = 4
 	var v := BigBeatCueView.new()
@@ -33,9 +39,10 @@ static func show_for(b: Enemy, seconds: float, text: String) -> void:
 	layer.add_child(v)
 	var host: Node = b.get_tree().current_scene if b.get_tree().current_scene else b.get_tree().root
 	host.add_child(layer)
-	b.set_meta(&"big_beat_cue_view", v)
-	push(PUSH, 0.35, maxf(seconds - 0.35, 0.0), 0.0)
+	b.set_meta(META, v)
 	var fb := Feedback.instance
+	v.cam = fb.camera if fb else null
+	v._tw = push(PUSH, 0.35, maxf(seconds - 0.35, 0.0), 0.0, v.cam)
 	if fb:
 		fb.play(&"gugak_jing", 0.0)
 
@@ -44,10 +51,12 @@ static func show_for(b: Enemy, seconds: float, text: String) -> void:
 static func succeed(b: Enemy) -> void:
 	if GameTime.clock.is_valid():  # 시뮬
 		return
-	var v := b.get_meta(&"big_beat_cue_view") as BigBeatCueView if b and b.has_meta(&"big_beat_cue_view") else null
-	if v and is_instance_valid(v):
+	var v := of(b)
+	var tw := push(PUSH_OK, 0.1, 1.0, 0.45)
+	if v:
 		v._done = 1.4
-	push(PUSH_OK, 0.1, 1.0, 0.45)
+		v._tw = tw
+		v._cam_left = true  # 성공 당김이 스스로 돌아온다
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_big", 0.0)
@@ -59,9 +68,10 @@ static func succeed(b: Enemy) -> void:
 static func fail(b: Enemy) -> void:
 	if GameTime.clock.is_valid():  # 시뮬
 		return
-	var v := b.get_meta(&"big_beat_cue_view") as BigBeatCueView if b and b.has_meta(&"big_beat_cue_view") else null
-	if v and is_instance_valid(v):
-		v.get_parent().queue_free()
+	var v := of(b)
+	if v:
+		v._cam_left = true
+		v._close()
 	push(1.0, 0.25, 0.0, 0.0)
 	var fb := Feedback.instance
 	if fb:
@@ -69,12 +79,32 @@ static func fail(b: Enemy) -> void:
 		fb.add_trauma(fb.feel.poise_trauma * 2.0)
 
 
+## 체크가 접혔다 (BossBreakCheck.cancel — 단계 넘김·광폭 외침): 실패 북·흔들림 없이 조용히 걷는다.
+static func dismiss(b: Enemy) -> void:
+	var v := of(b)
+	if v:
+		v._close()
+
+
+## 우두머리 b에 걸린 연출 (없거나 이미 사라졌으면 null — 사라진 것은 메타도 지움). 꺼내기 전에 살아 있는지 본다.
+static func of(b: Enemy) -> BigBeatCueView:
+	if b == null or not is_instance_valid(b) or not b.has_meta(META):
+		return null
+	var o: Variant = b.get_meta(META)
+	if not is_instance_valid(o):
+		b.remove_meta(META)
+		return null
+	return o as BigBeatCueView
+
+
 ## 카메라 줌을 기준(base_zoom 메타) × mult로 t_in초에, hold초 머문 뒤 back초에 기준으로 (실제 시간). back 0이면 머문 채.
-static func push(mult: float, t_in: float, hold: float, back: float) -> void:
-	var fb := Feedback.instance
-	var cam := fb.camera if fb else null
+## cam이 비면 Feedback 카메라. 건 트윈을 돌려준다 (카메라가 없으면 null).
+static func push(mult: float, t_in: float, hold: float, back: float, cam: Camera2D = null) -> Tween:
+	if cam == null or not is_instance_valid(cam):
+		var fb := Feedback.instance
+		cam = fb.camera if fb else null
 	if cam == null:
-		return
+		return null
 	var base: Vector2 = cam.get_meta(&"base_zoom", cam.zoom)
 	cam.set_meta(&"base_zoom", base)
 	var old: Tween = cam.get_meta(&"zoom_tween") if cam.has_meta(&"zoom_tween") else null
@@ -87,6 +117,26 @@ static func push(mult: float, t_in: float, hold: float, back: float) -> void:
 	if back > 0.0:
 		tw.tween_property(cam, "zoom", base, back).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	cam.set_meta(&"zoom_tween", tw)
+	return tw
+
+
+## 연출을 걷는다: 카메라가 아직 우리 당김이면 되돌리고, 우두머리 메타를 지우고, 층째 지운다.
+func _close() -> void:
+	if not _cam_left:
+		_cam_left = true
+		if cam and is_instance_valid(cam) and _tw and cam.get_meta(&"zoom_tween", null) == _tw:  # 마무리 줌 등이 가져갔으면 그대로
+			_tw = push(1.0, 0.2, 0.0, 0.0, cam)
+	if is_instance_valid(boss) and of(boss) == self:
+		boss.remove_meta(META)
+	if get_parent():
+		get_parent().queue_free()
+	else:
+		queue_free()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(boss) and of(boss) == self:
+		boss.remove_meta(META)
 
 
 func _process(delta: float) -> void:
@@ -95,12 +145,9 @@ func _process(delta: float) -> void:
 	if _done > 0.0:
 		_done -= real
 		if _done <= 0.0:
-			get_parent().queue_free()
-	elif not is_instance_valid(boss) or not BossBreakCheck.checking(boss):
-		if not _cam_left:
-			_cam_left = true
-			push(1.0, 0.3, 0.0, 0.0)
-		get_parent().queue_free()
+			_close()
+	elif not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or not BossBreakCheck.checking(boss):
+		_close()  # 체크 끝·우두머리 죽음: 덮개·당김을 곧바로
 	queue_redraw()
 
 
