@@ -15,8 +15,8 @@ const ARM_TIME := 1.0
 ## 성공한 반격 수 (시험·시뮬 기록), 열린 창 수.
 const HITS := &"boss_counters"
 const CUES := &"boss_counter_cues"
-## 마지막으로 창을 연 판 시각 (min_interval).
-const OPENED := &"boss_counter_opened"
+## 마지막으로 받아치기가 맞은 판 시각 (min_interval: 이 뒤 그만큼은 창을 안 연다).
+const LAST_HIT := &"boss_counter_last_hit"
 
 
 static func open_now(e: Enemy) -> bool:
@@ -32,9 +32,8 @@ static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 		return
 	e.set_meta(SERIAL, a.windup_serial)
 	var now := EnemyAttack.now_sec()
-	if now - float(e.get_meta(OPENED, -INF)) < d.min_interval:
+	if now - float(e.get_meta(LAST_HIT, -INF)) < d.min_interval:  # 방금 받아쳤다: 곧장 다시 건 공격엔 창 없음
 		return
-	e.set_meta(OPENED, now)
 	e.set_meta(UNTIL, now + d.window)
 	e.set_meta(CUES, int(e.get_meta(CUES, 0)) + 1)
 	var fb := Feedback.instance
@@ -60,6 +59,7 @@ static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCou
 		return
 	en.remove_meta(ARMED)
 	en.remove_meta(UNTIL)
+	en.set_meta(LAST_HIT, EnemyAttack.now_sec())
 	en.set_meta(HITS, int(en.get_meta(HITS, 0)) + 1)
 	if BossBreak.applies(en):
 		BossBreak.chip(en, d.chip_frac * en.poise.gauge_max * BossBreak.hit_mult(en))
