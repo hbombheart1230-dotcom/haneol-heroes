@@ -50,7 +50,7 @@ seal_label = "북을 울려라!"
 [resource]
 script = ExtResource("1_enemy")
 id = &"gu_painted_toad"
-display_name = "떠도는 그림 속 두꺼비"
+display_name = "객귀 두꺼비"
 max_hp = 1100
 xp = 20
 is_elite = true

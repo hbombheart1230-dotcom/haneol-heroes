@@ -45,7 +45,7 @@ charge = SubResource("Cry_charge")
 [resource]
 script = ExtResource("1_enemy")
 id = &"silla_wae_veteran"
-display_name = "왜병 고참 망령"
+display_name = "왜병 고참"
 group_charge = SubResource("Cry")
 stagger_time = 0.3
 hit_resets_attack = true

@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 ## load_settings가 덮는 값들 (test_save_migration과 같은 꼴로 되돌린다).
 const STATE_FIELDS := [
-	"skill_button_enabled", "sfx_volume", "music_volume", "haptics_enabled", "haptic_pattern", "vocals_enabled",
+	"skill_button_enabled", "sfx_volume", "music_volume", "haptics_enabled", "vocals_enabled",
 	"story_enabled", "difficulty_id", "show_stats", "enemy_hp_bars", "combo_text", "tutorial_enabled",
 	"tutorial_seen_heroes", "coach_seen", "tips_seen", "tips_enabled", "hero_id", "stage_id", "intro_seen",
 	"seen_stories", "cleared_stages", "hero_clears", "hero_cleared", "level_cleared", "stage_records",

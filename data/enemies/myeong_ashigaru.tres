@@ -26,7 +26,7 @@ death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_ashigaru"
 ; 명량: 수치·동작은 waegun_soldier 그대로, 그림은 받은 모델 56을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
-display_name = "왜군 망령 창병"
+display_name = "왜군 창병"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 26

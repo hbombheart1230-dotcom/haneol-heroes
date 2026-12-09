@@ -22,7 +22,7 @@ recovery = 0.6
 [resource]
 script = ExtResource("1_enemy")
 id = &"fg_heavy"
-display_name = "여진 망령 털옷 장사"
+display_name = "여진 털옷 장사"
 max_hp = 140
 xp = 4
 move_speed = 143.0

@@ -47,7 +47,7 @@ seal_label = "북을 울려라!"
 [resource]
 script = ExtResource("1_enemy")
 id = &"mk_squirrel_elite"
-display_name = "먹 그림 도적 다람쥐"
+display_name = "도적 다람쥐"
 max_hp = 400
 xp = 12
 is_elite = true

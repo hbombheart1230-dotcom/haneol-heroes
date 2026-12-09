@@ -16,7 +16,7 @@ recovery = 0.3
 [resource]
 script = ExtResource("1_enemy")
 id = &"manchuria_ring_rider"
-display_name = "거란 망령 기마"
+display_name = "거란 기마"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 40

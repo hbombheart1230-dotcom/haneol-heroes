@@ -209,7 +209,7 @@ knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
 ; 광개토 2·3장 임시: 수치·동작·그림은 waegun_elite 그대로 (모델 빈 자리, 굽기 전). tools/stages/make_gwanggaeto_mids.py
-display_name = "왜 망령 창 장"
+display_name = "왜 창대장"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.624
 shot_scale = 1.3

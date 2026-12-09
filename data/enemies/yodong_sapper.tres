@@ -27,7 +27,7 @@ leap_follow_speed = 260.0
 [resource]
 script = ExtResource("1_enemy")
 id = &"yodong_sapper"
-display_name = "후연 망령 땅굴 공병"
+display_name = "후연 땅굴 공병"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 40

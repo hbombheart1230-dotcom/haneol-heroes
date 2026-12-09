@@ -1,19 +1,17 @@
 extends GdUnitTestSuite
 ## 진동 무늬 (feel_program ④): 짧은 진동을 이어 붙인 무늬를 데이터로, 상황마다 후보 2개(가·나),
-## 설정 "진동 무늬 (시험)"으로 지금 그대로·가·나를 고른다. 진동 끄기는 그대로 따른다.
+## 설정 "진동 무늬 (시험)" 줄은 12-09에 뺐다: 늘 지금 그대로(HapticPlayer.CHOICE 0), 가·나 무늬는 데이터로만 남는다.
 
 const CUES: Array[StringName] = [&"kill", &"counter", &"dash", &"finisher", &"skill", &"hurt"]
 ## 지금(0)에서 예전에 진동이 없던 상황 (새로 생긴 자리).
 const NEW_CUES: Array[StringName] = [&"kill", &"counter", &"dash"]
 
 var _was_on := true
-var _was_choice := 0
 var screen: SettingsScreen
 
 
 func before_test() -> void:
 	_was_on = GameSettings.haptics_enabled
-	_was_choice = GameSettings.haptic_pattern
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.haptics_enabled = true
 	Haptics.last = []
@@ -21,7 +19,6 @@ func before_test() -> void:
 
 func after_test() -> void:
 	GameSettings.haptics_enabled = _was_on
-	GameSettings.haptic_pattern = _was_choice
 	get_tree().paused = false
 	Feedback.instance = null
 
@@ -67,7 +64,7 @@ func test_steps_time_from_gaps() -> void:
 
 
 func test_choice_zero_keeps_old_behaviour() -> void:
-	GameSettings.haptic_pattern = 0
+	assert_int(HapticPlayer.CHOICE).is_equal(0)  # 무늬는 고정 (사용자가 가·나를 고르지 않음)
 	for id in CUES:
 		assert_object(HapticPlayer.chosen(id)).is_null()
 	var fb := _feedback()
@@ -78,31 +75,27 @@ func test_choice_zero_keeps_old_behaviour() -> void:
 	assert_array(Haptics.last).is_equal([40, 0.6])
 
 
-func test_choices_pick_a_and_b() -> void:
+func test_book_still_picks_a_and_b() -> void:
 	var c := HapticPlayer.book().cue(&"kill")
-	GameSettings.haptic_pattern = 1
-	assert_object(HapticPlayer.chosen(&"kill")).is_same(c.choice_a)
-	GameSettings.haptic_pattern = 2
-	assert_object(HapticPlayer.chosen(&"kill")).is_same(c.choice_b)
-	var fb := _feedback()
-	assert_bool(HapticPlayer.cue(fb, &"kill", 99, 1.0)).is_true()
+	assert_object(HapticPlayer.book().pattern_for(&"kill", 1)).is_same(c.choice_a)
+	assert_object(HapticPlayer.book().pattern_for(&"kill", 2)).is_same(c.choice_b)
+	assert_object(HapticPlayer.book().pattern_for(&"kill", 0)).is_null()
+	assert_bool(HapticPlayer.play(null, c.choice_b)).is_true()
 	var first: Array = c.choice_b.steps()[0]
-	assert_array(Haptics.last).is_equal([first[1], first[2]])  # 무늬의 첫 진동 (예전 값이 아니라)
+	assert_array(Haptics.last).is_equal([first[1], first[2]])  # 무늬의 첫 진동
 
 
 func test_haptics_off_silences_patterns() -> void:
 	GameSettings.haptics_enabled = false
-	GameSettings.haptic_pattern = 1
 	var fb := _feedback()
 	for id in CUES:
 		assert_bool(HapticPlayer.cue(fb, id, 40, 0.6)).is_false()
-	assert_bool(HapticPlayer.play(null, HapticPlayer.chosen(&"counter"))).is_false()
+	assert_bool(HapticPlayer.play(null, HapticPlayer.book().pattern_for(&"counter", 1))).is_false()
 	assert_array(Haptics.last).is_empty()
 
 
 func test_rest_of_pattern_follows_in_real_time() -> void:
-	GameSettings.haptic_pattern = 1
-	var p := HapticPlayer.chosen(&"finisher")
+	var p := HapticPlayer.book().pattern_for(&"finisher", 1)
 	assert_int(p.steps().size()).is_greater(1)
 	assert_bool(HapticPlayer.play(null, p)).is_true()
 	Engine.time_scale = 0.05  # 멈춤·느려짐 중에도 실제 시간으로
@@ -112,19 +105,24 @@ func test_rest_of_pattern_follows_in_real_time() -> void:
 	assert_array(Haptics.last).is_equal([last[1], last[2]])
 
 
-func test_settings_row_cycles_and_persists() -> void:
+func test_settings_row_gone_and_old_choice_ignored() -> void:
+	assert_bool(SettingsScreen.ROWS.has(&"haptic_pattern")).is_false()
+	assert_bool(SettingsScreen.CYCLES.has(&"haptic_pattern")).is_false()
+	# 옛 저장에 가·나(1·2)가 있어도 읽지 않고, 다음 저장에서 지운다.
+	GameSettings.save_settings()  # 지금 값을 다 적어 두고 옛 칸만 더한다 (읽기가 다른 값을 바꿔 다음 시험에 새지 않게)
+	var cfg := ConfigFile.new()
+	cfg.load(GameSettings.settings_path)
+	cfg.set_value("dev", "haptic_pattern", 2)
+	cfg.save(GameSettings.settings_path)
+	GameSettings.load_settings()
+	assert_object(HapticPlayer.chosen(&"kill")).is_null()
+	GameSettings.save_settings()
+	var back := ConfigFile.new()
+	back.load(GameSettings.settings_path)
+	assert_bool(back.has_section_key("dev", "haptic_pattern")).is_false()
 	screen = auto_free(SettingsScreen.new())
 	screen.size = Vector2(720, 1280)
 	add_child(screen)
 	screen.open()
-	GameSettings.haptic_pattern = 0
-	var at := screen.row_rect(SettingsScreen.ROWS.find(&"haptic_pattern")).get_center()
-	for want in [1, 2, 0, 1]:
-		screen.handle_touch(0, at, true)
-		screen.handle_touch(0, at, false)
-		assert_int(GameSettings.haptic_pattern).is_equal(want)
-	GameSettings.haptic_pattern = 0
-	GameSettings.load_settings()
-	assert_int(GameSettings.haptic_pattern).is_equal(1)
 	assert_float(screen.row_rect(SettingsScreen.ROWS.size() - 1).end.y).is_less_equal(screen.close_rect().position.y)
 	assert_bool(Rect2(Vector2.ZERO, screen.size).encloses(screen.panel_rect())).is_true()

@@ -21,7 +21,7 @@ recovery = 0.6
 [resource]
 script = ExtResource("1_enemy")
 id = &"yodong_heavy"
-display_name = "후연 망령 중장"
+display_name = "후연 중장"
 max_hp = 140
 xp = 4
 move_speed = 143.0

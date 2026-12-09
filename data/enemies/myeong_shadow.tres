@@ -109,7 +109,7 @@ fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_shadow"
 ; 명량: 수치·동작은 waegun_gunner_captain 그대로, 그림은 받은 모델 6을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
-display_name = "왜군 망령 쌍칼 무사"
+display_name = "모리 다카마사"
 max_hp = 1000
 xp = 5
 move_speed = 140.0

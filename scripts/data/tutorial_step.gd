@@ -17,7 +17,7 @@ extends Resource
 @export var amount: float = 1.0
 ## 이 단계 동안 세워 둘 연습 상대 (비우면 없음). 이어진 단계가 같은 상대면 그대로 둔다 (TutorialSparring).
 @export var practice_enemy: EnemyData
-## 안내 띠를 화면 위쪽에 (아래쪽 게임 안내, 예: 반격 신호 "강화 반격!"을 가리지 않게).
+## 안내 띠를 화면 위쪽에 (아래쪽 게임 안내, 예: 반격 신호 "반격!"을 가리지 않게).
 @export var banner_top: bool = false
 ## 이 단계가 시작된 뒤 이 시간(초)이 차기 전에는 해냈어도 넘기지 않는다 (피한 직후 우연한 톡으로 안내 글을 읽기도 전에
 ## 지나가지 않게). 해낸 것으로는 쳐서, 시간이 차면 바로 넘어간다. 0이면 바로.

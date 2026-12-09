@@ -45,7 +45,7 @@ seal_label = "북을 울려라!"
 [resource]
 script = ExtResource("1_enemy")
 id = &"mk_beetle_drummer"
-display_name = "먹 쇠똥벌레 북잡이"
+display_name = "먹물 풍뎅이"
 max_hp = 400
 xp = 12
 is_elite = true

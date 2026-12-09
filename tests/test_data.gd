@@ -63,7 +63,7 @@ func test_skill_caster_uses_hero_kit_by_default() -> void:
 	c.player = p
 	add_child(c)
 	assert_object(c.kit).is_same(HERO.kit)
-	assert_str(c.display_name(SkillCaster.Slot.CHARGE)).is_equal("해일검기")
+	assert_str(c.display_name(SkillCaster.Slot.CHARGE)).is_equal("칼바람")
 	assert_float(c.input.hold_threshold).is_equal(HERO.kit.hold_threshold)
 
 

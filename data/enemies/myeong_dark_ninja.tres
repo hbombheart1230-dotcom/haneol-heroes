@@ -48,7 +48,7 @@ death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_dark_ninja"
 ; 명량: 체력·피해·빠르기·찌르기는 waegun_soldier 그대로, 그림자 걸음을 앞에 붙임 (적 다양화 4묶음 12-08: 연기 → 0.45초에 영웅 등 뒤 95px → 찌르기, 등 뒤 알림), 그림은 받은 모델 39을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
-display_name = "왜군 망령 검은 자객"
+display_name = "왜군 검은 자객"
 stagger_time = 0.3
 hit_resets_attack = true
 max_hp = 26

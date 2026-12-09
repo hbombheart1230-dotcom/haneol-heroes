@@ -52,7 +52,7 @@ func test_home_hero_is_the_stage_owner_only_away() -> void:
 
 func test_each_home_hero_uses_its_full_charge_skill() -> void:
 	var hs := _heroes()
-	var want := {"yi_sun_sin": "해일검기", "gwanggaeto": "낙뢰", "sejong": "성좌진", "shin_saimdang": "화폭 펼치기"}
+	var want := {"yi_sun_sin": "칼바람", "gwanggaeto": "낙뢰", "sejong": "성좌진", "shin_saimdang": "화폭 펼치기"}
 	for owner in HEROES:
 		var me := "sejong" if owner != "sejong" else "yi_sun_sin"
 		var r := HomeSummonRules.new()

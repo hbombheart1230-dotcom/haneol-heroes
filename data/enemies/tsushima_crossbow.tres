@@ -100,7 +100,7 @@ fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"tsushima_crossbow"
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 waegun_gunner_captain 그대로 (모델 u15, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
-display_name = "왜구 망령 신호 쇠뇌"
+display_name = "왜구 쇠뇌수"
 max_hp = 1000
 xp = 5
 move_speed = 140.0

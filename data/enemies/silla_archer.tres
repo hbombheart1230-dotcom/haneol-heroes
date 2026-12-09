@@ -104,7 +104,7 @@ fire_on_beat = true
 hit_weight = ExtResource("hit_weight")
 id = &"silla_archer"
 ; 광개토 2·3장 임시: 수치·동작·그림은 waegun_gunner_captain 그대로 (모델 빈 자리, 굽기 전). tools/stages/make_gwanggaeto_mids.py
-display_name = "왜 망령 궁수 장"
+display_name = "왜 궁대장"
 max_hp = 1000
 xp = 5
 move_speed = 140.0
