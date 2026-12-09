@@ -57,7 +57,7 @@ static func on_hit(e: Enemy, heavy: bool) -> void:
 ## 같은 적은 cooldown초 안에 다시 안 걸린다 (EnemyAttack.now_sec: 시뮬은 고정 틱 시간), 예고는 기존 끊기 규칙(쿨·다시 걸림),
 ## 경직은 HitReaction.add_stagger(이어진 경직 상한·쉼). 걸렸으면 true.
 ## through_armor: 정예·중간 우두머리도 묶음 (받아치기 사슬, 우두머리는 그대로 움찔).
-static func parry_stagger(e: Enemy, seconds: float, cooldown: float = 0.0, from := Vector2.ZERO), through_armor: bool = false) -> bool:
+static func parry_stagger(e: Enemy, seconds: float, cooldown: float = 0.0, from := Vector2.ZERO, through_armor: bool = false) -> bool:
 	if e == null or not is_instance_valid(e) or e.health.is_dead() or seconds <= 0.0:
 		return false
 	var dir := e.global_position - from
