@@ -17,7 +17,6 @@ const GUEST_MARK := "객귀"
 var _start_ms: int = -1
 ## 카드가 흐른 실제 초 (멈춤 화면 동안은 안 흐름 — 19.0 Codex medium: 틱 시계로 세면 멈춤 중에도 흐르고 적 멈춤을 다시 채웠다).
 var _elapsed: float = 0.0
-var _last_ms: int = 0
 ## 이번 카드의 적들 (다 쓰러지면 카드를 접는다).
 var _foes: Array = []
 var _len: float = 0.0
@@ -55,7 +54,6 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	_note_guest(e)
 	_len = feel.total()
 	_start_ms = Time.get_ticks_msec()
-	_last_ms = _start_ms
 	_elapsed = 0.0
 	if apply_effects:
 		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true)
@@ -108,13 +106,11 @@ func progress() -> float:
 	return clampf(_elapsed / maxf(_len, 0.05), 0.0, 1.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _start_ms < 0:
 		return
-	var now := Time.get_ticks_msec()
 	if not (is_inside_tree() and get_tree().paused):  # 멈춤 화면 동안은 카드도 적 멈춤도 그대로
-		_elapsed += (now - _last_ms) / 1000.0
-	_last_ms = now
+		_elapsed += delta  # 틀 시간의 합 (멎거나 뒤로 갔다 온 실제 시간은 안 셈, 19.0 Codex)
 	if not _foes.is_empty() and _foes.all(func(f) -> bool: return not is_instance_valid(f) or (f as Enemy).health == null or (f as Enemy).health.is_dead()):
 		_elapsed = maxf(_elapsed, _len - feel.fold_time)  # 다 쓰러졌으면 바로 접는다
 	if not (is_inside_tree() and get_tree().paused):

@@ -204,9 +204,8 @@ func test_card_clock_and_dead_foe_fold() -> void:
 	e.add_child(h)
 	assert_bool(c.offer(e)).is_true()
 	assert_float(c.progress()).is_equal(0.0)
-	c._last_ms -= 500
-	c._process(0.0)
-	assert_float(c._elapsed).is_between(0.45, 0.6)
+	c._process(0.5)
+	assert_float(c._elapsed).is_equal_approx(0.5, 0.001)  # 틀 시간 합만 (실제 시계 차이 아님)
 	h.current = 0
 	c._process(0.0)
 	assert_float(c._elapsed).is_greater_equal(c._len - c.feel.fold_time - 0.001)
