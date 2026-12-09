@@ -103,5 +103,34 @@ def all_jobs():
     return t
 
 
+## 다시 칠하기 (12-09 사용자: Agent 몸이 어둡고 탁함 → 한복 색으로 다시 칠해 다시 굽기). tools/bake/recolor.gdshader 4단 밝기 사다리.
+## 역할 색 출처: 노트 color_dull/revive_12-08.md 전통색 표 (감색·비색·토황·천청·연두). 붉은 갑옷 왜 수군은 빨강 그대로
+## (빌리던 waegun_elite 붉은 갑옷 평균 141,51,57; 사용자 12-08 "빨강이 차라리 나아"). 보라·다홍·주홍 쓰지 않음.
+## 4군 6진 바닥이 모래빛이라 그 무대 적에는 토황을 쓰지 않음. 먹 그림 괴물(묵포도·객귀 먹)은 무대 동료(mk_*)처럼 먹 사다리, 밝기만 올림. Agent 텍스처가 어두워(밝은 4분위 ~100/255) gain을 키움.
+PALETTES = {
+    "gam": ["#12151c", "#2f3d58", "#5d7299", "#d9d6cc"],      # 감색 紺色 (칼·갑옷)
+    "bi": ["#101716", "#2e4d48", "#6fa49a", "#dcdccd"],       # 비색 翡色 (활·총)
+    "toh": ["#17120e", "#5a3e26", "#a4774a", "#e6dcc6"],      # 토황 土黃色 (털옷·청동·무거움)
+    "cheon": ["#10151b", "#33506a", "#79a6c8", "#e0e2da"],    # 천청 天靑色 (무당)
+    "yeon": ["#121610", "#3f5a2a", "#93b862", "#e4e6cc"],     # 연두 軟豆色 (그림 속 두꺼비)
+    "red": ["#121014", "#2c2226", "#a8353a", "#e3c7a0"],      # 왜 수군: 어두운 데는 검은 옻칠, 밝은 데만 붉은 갑옷 + 금빛 끝
+    "meok": ["#0c0d10", "#33373f", "#80858d", "#dcd8ce"],     # 먹
+}
+COLOR_OF = {
+    "yodong_elite_captain": "gam", "tsushima_elite_captain": "gam", "silla_elite_captain": "toh",
+    "gu_khitan_shaman": "cheon", "gu_khitan_bow": "bi", "gu_jurchen_horn": "toh", "gu_yan_wall_archer": "bi",
+    "gu_ink_beast": "meok", "gu_ink_rain_frog": "meok", "gu_painted_toad": "yeon",
+    "my_raid_warrior": "red", "my_gun_leader": "red", "ny_fire_warrior": "red", "ny_twin_blade": "gam", "ny_drum_signal": "red",
+    "fg_hunt_bowman": "bi", "fg_forest_brave": "gam", "fg_horn_driver": "cheon",
+    "mk_ink_mantis": "meok", "mk_beetle_drummer": "meok",
+}
+
+
+def recolor(name):
+    return {"recolor": {"stops": PALETTES[COLOR_OF[name]], "mix": 0.9, "gain": 1.8, "contrast": 1.15,
+                        "roughness": 0.65, "specular": 0.25}}
+
+
 if __name__ == "__main__":
-    MJ.main(table=all_jobs(), rigid={}, tighten=(), extra={})
+    t = all_jobs()
+    MJ.main(table=t, rigid={}, tighten=(), extra={n: recolor(n) for n in t})

@@ -92,5 +92,18 @@
       "start": 1.0,
       "end": 2.4
     }
-  ]
+  ],
+  "recolor": {
+    "stops": [
+      "#121014",
+      "#2c2226",
+      "#a8353a",
+      "#e3c7a0"
+    ],
+    "mix": 0.9,
+    "gain": 1.8,
+    "contrast": 1.15,
+    "roughness": 0.65,
+    "specular": 0.25
+  }
 }
