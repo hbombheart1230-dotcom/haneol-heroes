@@ -5,7 +5,8 @@ extends Resource
 ##   2 필살 (큰 박자): 35초 시계 대신 체력 줄(pilsal_lines)을 처음 넘을 때, 마지막 줄 아래에서는 pilsal_repeat초마다.
 ##   3 무력화 체크: 필살 앞 check_time초 기 모으기 — 그 안에 게이지를 깨면 필살 취소 + 그로기, 못 깨면 필살이 그대로.
 ##     체크 밖 무력화는 plain_break_time초 휘청뿐 (피해 배율·잠금 없음).
-##   4 막는 상태: 우두머리가 세운 것(spawn_on_strike, 와키자카 군기)이 하나라도 살아 있으면 체력 피해 × guard_mult.
+##   4 막는 상태: 우두머리가 세운 것(spawn_on_strike, 와키자카 군기)이 하나라도 살아 있으면 체력 피해 × guard_mult
+##     (guard_radius > 0이면 그 거리 안에 서 있을 때만 — 시마즈 불붙은 널판).
 ##   5 광폭: frenzy_at에서 한 번, frenzy_invuln초 무적 + 그동안만 부르기, 채우기 없음, 돌아오면 쿨타임·이동 배율 + 밀고 당기기 한 번.
 ## 비면(null) 지금 규칙 그대로.
 
@@ -62,6 +63,11 @@ extends Resource
 @export_group("막는 상태")
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
 @export var guard_mult: float = 0.2
+## 0이면 세운 것이 어디 있든 살아 있으면 막음 (와키자카 군기). 0보다 크면 우두머리가 살아 있는 세운 것에서 이 거리(px) 안에
+## 서 있을 때만 막음 (시마즈 "불길 속에서는 칼이 안 박힌다" — 불 밖으로 끌어내면 풀림).
+@export var guard_radius: float = 0.0
+## 막는 상태를 거는 세운 것 (EnemyData.id). 비면 세운 것 모두 (시마즈: 불붙은 널판만, 매복 졸병은 아님).
+@export var guard_ids: Array[StringName] = []
 
 @export_group("광폭")
 ## 체력 비율이 이 값 이하가 되면 한 번.

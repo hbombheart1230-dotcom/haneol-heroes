@@ -2,7 +2,8 @@ class_name BossFrame
 extends RefCounted
 ## 보스 틀 (BossFrameData, BossFeelData.frame): 틀이 걸린 우두머리의 받는 피해 배율·필살 피해·막는 상태·광폭 돌아옴.
 ## 틀이 없으면(null) 여기 함수는 모두 지금 규칙을 돌려준다 — 다른 우두머리는 그대로.
-##   받는 피해: 그로기 groggy_mult / 휘청 1 / 체크 check_armor / 평소 armor, 그로기가 아니면 세운 것이 살아 있는 동안 × guard_mult.
+##   받는 피해: 그로기 groggy_mult / 휘청 1 / 체크 check_armor / 평소 armor, 그로기가 아니면 세운 것이 살아 있는 동안 × guard_mult
+##   (guard_radius > 0이면 우두머리가 그 거리 안에 서 있을 때만).
 ##   필살 사슬(BossBigBeat.in_chain)은 영웅 최대 체력 × pilsal_hit_frac, 큰 수(BigHit.is_big)는 × big_hit_frac, 작은 수는 데이터 피해 그대로.
 
 ## 세운 것들 (WeakRef 배열, EnemyActions.plant).
@@ -38,23 +39,35 @@ static func guard(e: Enemy, f: BossFrameData) -> float:
 	return f.guard_mult if f.guard_mult < 1.0 and guarded(e) else 1.0
 
 
-## 이 우두머리가 세운 것이 하나라도 살아 있나. 죽은 것은 지운다.
+## 이 우두머리를 지금 막고 있는 세운 것이 있나 (guards).
 static func guarded(e: Enemy) -> bool:
+	return not guards(e).is_empty()
+
+
+## 지금 막고 있는 세운 것들: 살아 있고, guard_radius > 0이면 우두머리가 그 거리 안에 서 있는 것만. 죽은 것은 지운다.
+static func guards(e: Enemy) -> Array[Enemy]:
+	var out: Array[Enemy] = []
 	if e == null or not e.has_meta(PLANTS):
-		return false
+		return out
+	var f := of(e)
+	var r := f.guard_radius if f else 0.0
 	var live: Array = []
 	for w: WeakRef in e.get_meta(PLANTS):
 		var p := w.get_ref() as Enemy
 		if p and is_instance_valid(p) and p.health and not p.health.is_dead():
 			live.append(w)
+			if r <= 0.0 or e.global_position.distance_to(p.global_position) <= r:
+				out.append(p)
 	e.set_meta(PLANTS, live)
-	return not live.is_empty()
+	return out
 
 
-## 우두머리가 w를 세웠다 (EnemyActions.plant).
+## 우두머리가 w를 세웠다 (EnemyActions.plant). guard_ids가 있으면 그 id만 (매복 졸병 같은 부르기는 막지 않음).
 static func note_plant(e: Enemy, w: Enemy) -> void:
 	var f := of(e)
 	if f == null or w == null or f.guard_mult >= 1.0:
+		return
+	if not f.guard_ids.is_empty() and (w.data == null or not f.guard_ids.has(w.data.id)):
 		return
 	var list: Array = e.get_meta(PLANTS, [])
 	list.append(weakref(w))
@@ -111,8 +124,9 @@ static func end_break(e: Enemy) -> void:
 
 ## 매 물리 틱 (BossBreak.tick): 배율이 바뀌었으면 (군기가 쓰러짐·체크 끝) 받는 피해 배율을 새로.
 static func tick(e: Enemy, f: BossFrameData) -> void:
-	if guarded(e):
-		BossGuardTether.tick(e)  # 군기 → 우두머리 먹 줄 (막는 원인)
+	var g := guards(e)
+	if not g.is_empty():
+		BossGuardTether.tick(e, g)  # 막는 것 → 우두머리 먹 줄 (막는 원인, 실제로 막는 것만)
 	BossFrenzyMark.tick(e)  # 광폭 외침 동안 먹 고리
 	var m := hp_mult(e, f)
 	if not is_equal_approx(m, float(e.get_meta(LAST_MULT, -1.0))):

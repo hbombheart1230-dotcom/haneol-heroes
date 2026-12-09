@@ -9,8 +9,9 @@ const WIDTH := 11.0
 const NEXT := &"guard_tether_next"
 
 
-static func tick(e: Enemy) -> void:
-	if GameTime.clock.is_valid() or e == null or not e.has_meta(BossFrame.PLANTS):
+## g = 지금 막고 있는 세운 것들 (BossFrame.guards — 거리 밖 널판엔 줄을 긋지 않는다).
+static func tick(e: Enemy, g: Array[Enemy]) -> void:
+	if GameTime.clock.is_valid() or e == null or g.is_empty():
 		return
 	var fb := Feedback.instance
 	if fb == null or fb.fx == null:
@@ -19,7 +20,6 @@ static func tick(e: Enemy) -> void:
 	if now < float(e.get_meta(NEXT, 0.0)):
 		return
 	e.set_meta(NEXT, now + EVERY)
-	for w: WeakRef in e.get_meta(BossFrame.PLANTS):
-		var p := w.get_ref() as Enemy
-		if p and is_instance_valid(p) and p.health and not p.health.is_dead():
+	for p: Enemy in g:
+		if is_instance_valid(p):
 			fb.fx.add_slash(p.global_position, e.global_position, WIDTH, EVERY * 1.4, INK)
