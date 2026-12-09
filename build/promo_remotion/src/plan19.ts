@@ -83,7 +83,9 @@ const SJ = "#ffd98a", SD = "#dcb8ff";
 const p2 = plan19v2.shots;
 export const plan19v3: Plan19 = {
   shots: [
-    ...p2.slice(0, 14),
+    // 0: 첫 제미나이 컷은 0.5초로 (Codex: 게임을 더 빨리)
+    { ...p2[0], len: 0.5 },
+    ...p2.slice(1, 14),
     // 14: 제미나이 — 세종이 별자리를 불러낸다
     { src: g("sj_vs"), from: 2.6, len: 1.3, flash: false, fx: [["mat_glyph_1", 0.1, 0.7]] },
     // 15: 게임 — 세종 대사 컷인, 정음진 고리, 별비
