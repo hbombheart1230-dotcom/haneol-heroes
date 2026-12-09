@@ -23,8 +23,9 @@
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit.tres" id="vfx_hit"]
 [ext_resource type="Resource" path="res://data/vfx/gwanggaeto_impact.tres" id="vfx_impact"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake.tres" id="vs_quake"]
-[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_landing.tres" id="vs_quake_land"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/gwanggaeto_leap.tres" id="bm_leap"]
+[ext_resource type="Resource" path="res://data/heroes/fan/gwanggaeto_quake_fan.tres" id="fan_quake"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_fan_land.tres" id="vs_quake_fan"]
 [ext_resource type="Resource" path="res://data/heroes/charge/gwanggaeto_lightning_buildup.tres" id="cb_bolt"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_thunder_trail.tres" id="vs_thunder_trail"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_lightning.tres" id="vs_lightning"]
@@ -112,18 +113,20 @@ cooldown = 4.5
 color = Color(0.85, 0.7, 0.2, 1)
 fx_color = Color(1, 0.88, 0.35, 1)
 radius = 180.0
-damage = 30
-stun_time = 0.5
+damage = 33
+stun_time = 0.35
+boss_stun_mult = 0.4
 knockback = 160.0
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
-vfx_impact = ExtResource("vs_quake_land")
+vfx_impact = ExtResource("vs_quake_fan")
 impact_sfx = &"gugak_buk"
 cast_anim = &"cast_tap"
 body_motion = ExtResource("bm_leap")
 range_rings = false
 hero_over_fx = true
 cast_lead = 0.1
+fan = ExtResource("fan_quake")
 
 [sub_resource type="Resource" id="Skill_trail"]
 script = ExtResource("5_trail")

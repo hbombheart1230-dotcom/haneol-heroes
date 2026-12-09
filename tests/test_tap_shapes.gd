@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 1번 4타 모양 (사용자 2026-12-08 '응 그러자'): 순신 해룡참 = 앞으로 펴지는 부채 파도 + 내딛어 베기 (뒤는 못 맞힘),
-## 광개토 뇌진격 = 뛰어올라 내리찍고 착지한 자리에서 가운데가 빈 원 충격파. 둘 다 스위치로 끄면 예전 원. 숫자는 데이터에서 읽는다.
+## 광개토 뇌진격 = 뛰어올라 내리찍고 착지한 자리에서 앞으로 땅이 갈라짐 (12-09, 원은 3번만). 순신은 스위치로 끄면 예전 원. 숫자는 데이터에서 읽는다.
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
 const GW := preload("res://data/heroes/gwanggaeto.tres")
@@ -175,14 +175,25 @@ func test_gw_without_leap_strikes_at_once() -> void:
 	assert_int(_lost(e)).is_greater(0)
 
 
-## 착지 충격파 그림: 가운데를 비운 띠(몸이 보이게), 먹 그림자 없음, 조각이 안에서 바깥으로 퍼짐.
-func test_gw_landing_ring_is_hollow_and_spreads_out() -> void:
-	var v := (GW.kit.tap as QuakeSkill).vfx_impact
-	assert_bool(v.band_hollow).is_true()
-	assert_float(v.band_inner_uv).is_greater(0.1)
-	assert_bool(v.has_ink_shadow()).is_false()
-	assert_float(v.piece_push).is_less(0.0)
-	assert_float(v.piece_pop).is_less(0.0)
+## 광개토 뇌진격 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원' + '1번 너무 강력'): 겨눈 쪽 부채 (순신 해룡참보다 좁고 길게) —
+## 뒤 적은 예전 원 안이어도 안 맞고, 앞 먼 적은 예전 원 밖이어도 맞는다. 그림은 앞으로 뻗는 금. 우두머리 기절은 줄였다.
+func test_gw_quake_cracks_forward_only() -> void:
+	player.hero = GW
+	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
+	q.body_motion = null
+	assert_object(q.fan).is_not_null()
+	assert_bool(q.fan.radial).is_true()
+	assert_float(q.fan.deg).is_less((YI.kit.tap as HaeryongSkill).fan.deg)
+	assert_float(q.reach()).is_greater(q.radius)
+	assert_float(q.boss_stun_mult).is_less(1.0)
+	var near := _enemy(Vector2(q.radius * 0.5, 0))  # 가장 가까운 적 = 겨눔 (SkillAim.cone_dir)
+	var far := _enemy(Vector2(q.reach() * 0.9, 0))
+	var back := _enemy(Vector2(-q.radius * 0.9, 0))
+	q.cast(ctx, 0.0)
+	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
+	assert_int(_lost(near)).is_greater(0)
+	assert_int(_lost(far)).is_greater(0)
+	assert_int(_lost(back)).is_equal(0)
 
 
 ## 집 소환으로 다른 영웅 몸이 빌려 쓰면 몸 동작·착지 늦춤 없이 누르는 순간 (HomeSummonCast는 시전 동작을 건드리지 않는다).
@@ -196,3 +207,16 @@ func test_borrowed_by_another_hero_body_skips_motion() -> void:
 	assert_int(_lost(e)).is_greater(0)
 	BodyMotion.on_cast(view, q)
 	assert_float(view.position.y).is_equal(0.0)
+
+
+## 여진은 첫 내리찍기 쪽 그대로 (검토 12-09): 그사이 뒤에 가장 가까운 적이 생겨도 뒤로 갈라지지 않는다.
+func test_gw_aftershock_keeps_first_direction() -> void:
+	player.hero = GW
+	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
+	q.body_motion = null
+	q.aftershock_delay = 0.1
+	var back := _enemy(Vector2(-q.radius * 0.5, 0))
+	var run := QuakeSkill.AftershockRun.new(q, ctx, player.global_position, Vector2.RIGHT)
+	await _run(run, 0.2)
+	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
+	assert_int(_lost(back)).is_equal(0)
