@@ -10,6 +10,10 @@ const SEEDS := [11, 23, 37]
 ## 초충도2 사마귀가 바탕(f1614edb)부터 세 씨앗 모두, 노량은 보통 이어치기 뗀 뒤(12-05) 씨앗 37이 147.9초 → 넘음.
 ## 멈춤 점검이라 균형은 안 보므로 우두머리 시뮬과 같은 200초.
 const BOSS_LIMIT := 200.0
+## 시험 기준 변경 (메인 12-09 '다'): 명량 순신 우두머리 뼈대는 알림 줄만. 관문은 실제 게임 사람형 봇 (tools/sim/game_autopilot.gd,
+## 명량 끝까지 12씨앗 보통 세로, 반드시 이김·우두머리전 시간 적음): 칼바람(반경 250) + 고친 봇 682b69e8 → miss 0% 12/12 승 평균 89.9초.
+## 이 뼈대 판은 성장 없는 영웅 대 체력 1803 우두머리라 200초 안에 못 끝냄 (hp 372~554 남음, 칼바람 전엔 먼 물결로 잡음).
+const INFO_ONLY := ["myeongnyang_1597/yi_sun_sin"]
 ## 주인 영웅별 [hero 파일, 붙는 거리, 탭 거리] (StageSim.HEROES와 같은 값).
 var _rows: PackedStringArray = []
 var _problems: PackedStringArray = []
@@ -82,5 +86,8 @@ func test_boss_fight_runs_to_an_end(timeout := 900000) -> void:
 			print("[v05-smoke] boss ", BossSim.line("%s seed %d" % [id, s], r))
 			sim.free_all()
 			if not (r["won"] or r["lost"]):
+				if INFO_ONLY.has("%s/%s" % [id, h[0]]):
+					print("[v05-smoke] boss %s seed %d %s: 끝나지 않음 — 알림만 (관문 아님, INFO_ONLY)" % [id, s, h[0]])
+					continue
 				probs.append("%s seed %d: 끝나지 않음 (시간 한도)" % [id, s])
 	assert_str("\n".join(probs)).override_failure_message("우두머리전 문제:\n" + "\n".join(probs)).is_empty()
