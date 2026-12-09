@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_pull")
-px = 25.0
-radius = 150.0
+px = 35.0
+radius = 180.0
 grunts_only = true
