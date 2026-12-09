@@ -1,0 +1,194 @@
+class_name ThreatLog
+extends RefCounted
+## 적장 위협·박자 측정 (자동 조작 전용, 읽기만 — 게임 값은 그대로; 위협 분석 세션 12-09).
+##   HH_AP_THREAT=1 이면 판마다 [vs-threat] 한 줄 (JSON).
+## 적장 = 정예(is_elite)·중장(boss_feel)·대장(is_boss). 등급 이름은 TellLog.tier와 같음.
+## 공격 하나 = WINDUP에 들어간 순간부터. 맞힘 = 그 적장이 src인 hurt 신호 (HitLog.src).
+## 시간 몫 (적장별 틱): 예고·회복·기절(묶임·얼음)·준비 중 걷기·준비 중 서 있기. 준비 중 '막힘' = 쿨다운 0·사거리 안인데 안 침,
+## 그중 '상한 막힘' = 동시 예고 상한(EnemyAttack.max_concurrent) 때문 (bypass_cap·volley 아님).
+
+const TIERS := ["grunt", "elite", "mid", "boss"]
+const LOW := 0.4
+
+var on := OS.get_environment("HH_AP_THREAT") == "1"
+var now := 0.0
+var _p: Player
+var _last := {}  # 적 → 지난 틱 공격 상태
+var _cur := {}  # 적 → 지금 예고 기록 (Array, 아래 A_*)
+var _prev := {}  # 적 → 바로 앞 끝난 기록 (회복 중 맞힘 붙이기)
+var _cmd := {}  # 적 → 시간 몫 Dictionary
+var atk: Array = []  # 끝난(또는 진행) 예고 기록
+var dmg := {"grunt": 0, "elite": 0, "mid": 0, "boss": 0, "other": 0}
+var hits := {"grunt": 0, "elite": 0, "mid": 0, "boss": 0, "other": 0}
+var dmg_boss := {"grunt": 0, "elite": 0, "mid": 0, "boss": 0, "other": 0}  # 우두머리전만
+var contact := {"elite": 0, "mid": 0, "boss": 0}  # 적장 몸통 닿기 피해
+var light := 0
+var low := {"pre": 0.0, "w3": 0.0, "boss": 0.0}
+var tt := {"pre": 0.0, "w3": 0.0, "boss": 0.0}
+var hp_min := 1.0
+var hp_min_boss := 1.0
+var wave := ""
+var _dash_end := -9.0
+var _was_dash := false
+var dash_punish := 0  # 내닫기 끝 0.6초 안에 적장에게 맞음
+var dashes := 0
+## 예고 기록 칸
+enum { A_T, A_TIER, A_ID, A_KIND, A_WU, A_DMG, A_R, A_ANG, A_LEN, A_WID, A_REC, A_CD, A_CHAIN, A_DIST, A_ON, A_GW, A_GN, A_DASH, A_HIT, A_HDMG, A_WAVE, A_FOL, A_CTR, A_PH, A_ACT }
+
+
+func start(p: Player) -> void:
+	if not on or _p == p:
+		return
+	_p = p
+	p.hurt.connect(_on_hurt)
+	p.light_hurt.connect(func(a: int) -> void: light += a)
+
+
+static func tier(e: Enemy) -> String:
+	if e.data == null:
+		return "grunt"
+	if e.data.is_boss:
+		return "boss"
+	if e.data.boss_feel != null:
+		return "mid"
+	return "elite" if e.data.is_elite else "grunt"
+
+
+func _tier(e: Object) -> String:
+	return tier(e as Enemy) if e is Enemy else "other"
+
+
+func _on_hurt(amount: int) -> void:
+	var src: Object = _p.hit_log.src
+	var tr := _tier(src) if is_instance_valid(src) else "other"
+	dmg[tr] += amount
+	hits[tr] += 1
+	if wave == "boss":
+		dmg_boss[tr] += amount
+	if tr == "grunt" or tr == "other":
+		return
+	if String(_p.hit_log.last) == "contact" and not _cur.has(src) and not _prev.has(src):
+		contact[tr] += amount
+		return
+	var rec: Array = _cur.get(src, _prev.get(src, []))
+	if rec.is_empty():
+		contact[tr] += amount
+		return
+	rec[A_HIT] = int(rec[A_HIT]) + 1
+	rec[A_HDMG] = int(rec[A_HDMG]) + amount
+	if now - _dash_end < 0.6:
+		dash_punish += 1
+
+
+func tick(wv: String, list: Array, p: Player) -> void:
+	if not on or p == null or not is_instance_valid(p):
+		return
+	start(p)
+	wave = wv
+	var dt := 1.0 / 60.0
+	now += dt
+	var grp := "boss" if wv == "boss" else ("w3" if wv == "w3" else "pre")
+	tt[grp] += dt
+	var f := float(p.health.current) / maxf(float(p.health.max), 1.0)
+	if f < LOW:
+		low[grp] += dt
+	hp_min = minf(hp_min, f)
+	if wv == "boss":
+		hp_min_boss = minf(hp_min_boss, f)
+	var dash := p.is_dashing()
+	if dash and not _was_dash:
+		dashes += 1
+		for e in _cur:
+			(_cur[e] as Array)[A_DASH] = 1
+	if _was_dash and not dash:
+		_dash_end = now
+	_was_dash = dash
+	var pp := p.global_position
+	var gw := 0
+	var gn := 0
+	for e: Enemy in list:
+		if not is_instance_valid(e) or e.attack == null or e.data == null:
+			continue
+		if tier(e) == "grunt":
+			if e.attack.state == EnemyAttack.State.WINDUP:
+				gw += 1
+			if e.global_position.distance_to(pp) < 220.0:
+				gn += 1
+	for e: Enemy in list:
+		if not is_instance_valid(e) or e.attack == null or e.data == null:
+			continue
+		var tr := tier(e)
+		if tr == "grunt":
+			continue
+		_time(e, tr, pp, dt)
+		var st: int = e.attack.state
+		var was: int = int(_last.get(e, -1))
+		if st == EnemyAttack.State.WINDUP and was != EnemyAttack.State.WINDUP:
+			_begin(e, tr, pp, gw, gn, wv)
+		elif st != EnemyAttack.State.WINDUP and was == EnemyAttack.State.WINDUP and _cur.has(e):
+			_prev[e] = _cur[e]
+			_cur.erase(e)
+		elif st == EnemyAttack.State.READY and was == EnemyAttack.State.RECOVER and _prev.has(e):
+			var r: Array = _prev[e]
+			r[A_ACT] = snappedf(now - float(r[A_T]), 0.01)  # 예고 시작 → 회복 끝
+		_last[e] = st
+	for e in _prev.keys():
+		if not is_instance_valid(e) or now - float((_prev[e] as Array)[A_T]) > 6.0:
+			_prev.erase(e)
+
+
+func _begin(e: Enemy, tr: String, pp: Vector2, gw: int, gn: int, wv: String) -> void:
+	var a: EnemyAttack = e.attack
+	var d: EnemyAttackData = a.data
+	var id := e.data.id if e.data.id != &"" else StringName(e.data.resource_path.get_file().get_basename())
+	var rec := [snappedf(now, 0.01), tr, String(id), int(d.kind), snappedf(a._windup_total + maxf(a.late_hold, 0.0), 0.01),
+		roundi(d.damage * e.damage_mult()), roundi(d.radius), roundi(d.angle_degrees), roundi(d.length), roundi(d.width),
+		snappedf(d.recovery, 0.01), snappedf(d.cooldown, 0.01), 1 if a._chain_hit else 0, roundi(e.global_position.distance_to(pp)),
+		1 if VsTally.on_screen(e.global_position, pp) else 0, gw, gn, 0, 0, 0, wv, 1 if d.follow_up else 0,
+		1 if d.counter_cue else 0, e.phase_index, 0.0]
+	_cur[e] = rec
+	atk.append(rec)
+	var c: Dictionary = _cmd[e]
+	(c["seq"] as Array).append("%d:%d:%d" % [int(d.kind), roundi(d.radius), roundi(d.windup * 100)])
+
+
+func _time(e: Enemy, tr: String, pp: Vector2, dt: float) -> void:
+	if not _cmd.has(e):
+		_cmd[e] = {"tier": tr, "id": String(e.data.id), "wave": wave, "born": snappedf(now, 0.1), "t": 0.0, "wu": 0.0, "rec": 0.0,
+			"dis": 0.0, "walk": 0.0, "idle": 0.0, "held": 0.0, "cap": 0.0, "off": 0.0, "dist": 0.0, "seq": [], "hp": e.data.max_hp}
+	var c: Dictionary = _cmd[e]
+	c["t"] += dt
+	var a: EnemyAttack = e.attack
+	var dist := e.global_position.distance_to(pp)
+	c["dist"] += dist * dt
+	if not VsTally.on_screen(e.global_position, pp):
+		c["off"] += dt
+	if e.is_stunned() or e.is_frozen():
+		c["dis"] += dt
+	elif a.state == EnemyAttack.State.WINDUP:
+		c["wu"] += dt
+	elif a.state == EnemyAttack.State.RECOVER:
+		c["rec"] += dt
+	else:
+		if e.velocity.length() > 8.0:
+			c["walk"] += dt
+		else:
+			c["idle"] += dt
+		if a._cooldown <= 0.0 and a.data and dist <= a.data.trigger_range:
+			c["held"] += dt
+			if not a.data.bypass_cap and not a.data.volley and EnemyAttack.active_windups + WindupReserve.slots() >= EnemyAttack.max_concurrent:
+				c["cap"] += dt
+
+
+func line(stage: String, miss: float, s: int, total_t: float, result: String, max_hp: int) -> String:
+	var cm: Array = []
+	for e in _cmd:
+		var c: Dictionary = (_cmd[e] as Dictionary).duplicate()
+		for k in c:
+			if c[k] is float:
+				c[k] = snappedf(float(c[k]), 0.01)
+		cm.append(c)
+	var out := {"t": snappedf(total_t, 0.1), "res": result, "max_hp": max_hp, "dmg": dmg, "hits": hits, "dmg_boss": dmg_boss,
+		"contact": contact, "light": light, "low": low, "tt": tt, "hp_min": snappedf(hp_min, 0.01), "hp_min_boss": snappedf(hp_min_boss, 0.01),
+		"dashes": dashes, "dash_punish": dash_punish, "cmd": cm, "atk": atk}
+	return "[vs-threat] game %s miss %d%% seed %d: %s" % [stage, roundi(miss * 100.0), s, JSON.stringify(out)]
