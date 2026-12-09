@@ -322,3 +322,4 @@ dash_trail = ExtResource("dash_trail")
 dash_dir = ExtResource("dash_dir")
 charge_marker = ExtResource("charge_marker")
 hit_sfx = Array[StringName]([&"mat_ink", &"mat_brush"])
+break_cc_mult = 0.4

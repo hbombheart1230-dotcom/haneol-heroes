@@ -109,3 +109,27 @@ func test_caster_opens_counter_without_evade() -> void:
 	c.kit.counter = SkillDef.new()
 	c.open_counter(0.5)
 	assert_float(c.counter_time_left()).is_equal_approx(0.5, 0.001)
+
+
+func test_next_window_waits_min_interval() -> void:
+	var now := [100.0]
+	EnemyAttack.clock = func() -> float: return now[0]
+	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	b.set_physics_process(false)
+	b.attack.data = _cue_attack(BOSS)
+	b.attack.state = EnemyAttack.State.READY
+	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+	BossCounter.tick(b, sp)
+	assert_int(int(b.get_meta(BossCounter.CUES, 0))).is_equal(1)
+	b.attack.cancel()  # 받아쳐 취소, 곧장 다시 건다
+	now[0] += 1.0
+	b.attack.state = EnemyAttack.State.READY
+	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+	BossCounter.tick(b, sp)
+	assert_int(int(b.get_meta(BossCounter.CUES, 0))).is_equal(1)  # min_interval 안: 창 없음
+	b.attack.cancel()
+	now[0] += BossCounter.DATA.min_interval
+	b.attack.state = EnemyAttack.State.READY
+	assert_bool(b.attack.begin_windup(b.global_position, player)).is_true()
+	BossCounter.tick(b, sp)
+	assert_int(int(b.get_meta(BossCounter.CUES, 0))).is_equal(2)

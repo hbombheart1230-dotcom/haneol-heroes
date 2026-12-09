@@ -49,7 +49,6 @@ follow_by_level_gap = 0.4
 [sub_resource type="Resource" id="K_cone"]
 script = ExtResource("2_attack")
 kind = 3
-counter_cue = true
 anim = &"attack2"
 live_anim = &"l_slash"
 trigger_range = 220.0
@@ -264,6 +263,7 @@ resource_name = "cannon"
 
 [sub_resource type="Resource" id="K_hook"]
 script = ExtResource("2_attack")
+counter_cue = true
 kind = 5
 anim = &"attack2"
 live_anim = &"l_upward"
@@ -359,7 +359,7 @@ part_attack = "hook"
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
-break_gauge_mult = 1.7
+break_gauge_mult = 1.0
 big_beat = SubResource("BigBeat")
 fixed_giant = SubResource("Giant")
 smarts_follow = SubResource("K_cone")

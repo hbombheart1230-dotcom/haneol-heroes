@@ -48,19 +48,31 @@ static func ratio(e: Enemy, d: BossBreakData = DATA) -> float:
 
 ## 기절·붙잡기 seconds초가 막혔다: 게이지를 깎는다.
 static func on_stun(e: Enemy, seconds: float, d: BossBreakData = DATA) -> void:
-	chip(e, seconds * d.stun_per_sec * e.poise.gauge_max, d)
+	chip(e, seconds * d.stun_per_sec * e.poise.gauge_max * cc_mult(e), d)
 
 
 ## 느려짐(factor, seconds)이 막혔다.
 static func on_slow(e: Enemy, factor: float, seconds: float, d: BossBreakData = DATA) -> void:
-	chip(e, seconds * clampf(1.0 - factor, 0.0, 1.0) * d.slow_per_sec * e.poise.gauge_max, d)
+	chip(e, seconds * clampf(1.0 - factor, 0.0, 1.0) * d.slow_per_sec * e.poise.gauge_max * cc_mult(e), d)
+
+
+## 이 우두머리를 상대하는 영웅의 피해·받아치기 몫 배율 (HeroData.break_hit_mult, 없으면 1).
+static func hit_mult(e: Enemy) -> float:
+	var p := MetaRef.valid(e.target) as Player if e else null
+	return p.hero.break_hit_mult if p and p.hero else 1.0
+
+
+## 이 우두머리를 상대하는 영웅의 묶음 몫 배율 (HeroData.break_cc_mult, 없으면 1).
+static func cc_mult(e: Enemy) -> float:
+	var p := MetaRef.valid(e.target) as Player if e else null
+	return p.hero.break_cc_mult if p and p.hero else 1.0
 
 
 ## 받은 피해 applied (heavy = 4타·기술).
 static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DATA) -> void:
 	if applied <= 0 or broken(e):
 		return
-	chip(e, float(applied) * d.damage_k * (d.heavy_mult if heavy else 1.0), d)  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
+	chip(e, float(applied) * d.damage_k * (d.heavy_mult if heavy else 1.0) * hit_mult(e), d)  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
 
 
 ## 게이지를 amount만큼 깎는다. 다 깎이면 무력화.

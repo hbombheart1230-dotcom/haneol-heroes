@@ -54,7 +54,7 @@ static func tick(e: Enemy, d: BossBreakData = DATA) -> void:
 	if n <= 0:
 		return
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + n)
-	BossBreak.chip(e, d.shake_chip * n * e.poise.gauge_max, d)
+	BossBreak.chip(e, d.shake_chip * n * e.poise.gauge_max * BossBreak.cc_mult(e), d)
 	if e.reaction and e.sprite:  # 짧은 떨쳐내기 몸짓 (맞은 몸짓 한 박자)
 		e.reaction.anim_left = minf(e.reaction.data.hit_anim_time, 0.25)
 		EnemySprite.start_hit(e)
