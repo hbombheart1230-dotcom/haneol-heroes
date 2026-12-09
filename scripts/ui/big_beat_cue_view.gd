@@ -146,8 +146,12 @@ func _exit_tree() -> void:
 const FX_DIM := 0.4
 static func _fx_dim(on: bool) -> void:
 	var fb := Feedback.instance
-	if fb and fb.fx and is_instance_valid(fb.fx):
-		fb.fx.modulate.a = FX_DIM if on else 1.0
+	if fb == null:
+		return
+	for n in [fb.fx, fb.get("skill_vfx"), fb.get("decals")]:  # 타격 불똥·숫자 + 기술 그림 (흰 잔상까지, Codex 12-10)
+		var ci := n as CanvasItem
+		if ci and is_instance_valid(ci):
+			ci.modulate.a = FX_DIM if on else 1.0
 
 
 func _process(delta: float) -> void:

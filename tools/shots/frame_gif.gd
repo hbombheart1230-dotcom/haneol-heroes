@@ -8,7 +8,7 @@ extends SceneTree
 
 const BOSS := "res://data/enemies/waegun_commander.tres"
 const FLAG := "res://data/enemies/waegun_flag.tres"
-const SECONDS := 31.0
+const SECONDS := 42.0
 
 
 func _initialize() -> void:
@@ -48,6 +48,7 @@ func _run() -> void:
 	var lines: Array[String] = []
 	var marks: Array[String] = []
 	var flag: Enemy = null
+	var plant_ms := 0
 	var step := 0
 	var arm_ms := -1
 	var beats := 0
@@ -69,20 +70,23 @@ func _run() -> void:
 		var hp := float(e.health.max)
 		match step:
 			0:
-				if now > 600:
-					flag = sp.spawn_at(load(FLAG) as EnemyData, e.global_position + Vector2(70, 100))  # 화면 안 (영웅과 우두머리 사이)
-					BossFrame.note_plant(e, flag)
+				if now > 4000:  # 등장 카드 뒤
+					flag = sp.spawn_at(load(FLAG) as EnemyData, e.global_position + Vector2(-130, 30))  # 화면 안 왼쪽 (영웅 효과와 안 겹치게)
+					if flag:
+						flag.health.max = 999999  # gif 전용: 영웅 타격에 바로 쓰러지지 않게 (4초 뒤 직접 벰)
+						flag.health.current = 999999
+						BossFrame.note_plant(e, flag)
 					marks.append("%d 군기: 막힘 ×0.2" % now)
-					e.attack.hold_left = 0.0
+					plant_ms = now
 					step = 1
 			1:
-				if now > 4000:
+				if now > plant_ms + 4000:
 					if is_instance_valid(flag):
 						flag.health.damage(99999)
 					marks.append("%d 군기 벰: 평소 ×0.9" % now)
 					step = 2
 			2:
-				if now > 6000:
+				if now > plant_ms + 6000:
 					e.health.current = int(hp * 0.705)
 					step = 3
 			3:

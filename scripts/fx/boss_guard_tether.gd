@@ -5,7 +5,7 @@ extends RefCounted
 
 const EVERY := 0.3
 const INK := Color(0.06, 0.06, 0.09, 0.8)
-const WIDTH := 7.0
+const WIDTH := 11.0
 const NEXT := &"guard_tether_next"
 
 
