@@ -105,7 +105,7 @@ func test_every_skill_has_a_painted_effect() -> void:
 			var d: SkillDef = h.kit.get(slot)
 			if d == null:
 				continue
-			var painted := (d.vfx_impact and (d.vfx_impact.decal or d.vfx_impact.strip)) 				or (d.vfx_cast and d.vfx_cast.decal) or (d is HaeilSkill and (d as HaeilSkill).wave_art != null) or (d is BladeStormSkill and (d as BladeStormSkill).look != null and (d as BladeStormSkill).look.final_tex != null) or (d is QuakeSkill and (d as QuakeSkill).fan != null and (d as QuakeSkill).fan.art != null)  # 광개토 앞 금 가르기 (12-09)
+			var painted := (d.vfx_impact and (d.vfx_impact.decal or d.vfx_impact.strip)) 				or (d.vfx_cast and d.vfx_cast.decal) or (d is HaeilSkill and (d as HaeilSkill).wave_art != null) or (d is BladeStormSkill and (d as BladeStormSkill).look != null and ((d as BladeStormSkill).look.final_tex != null or (d as BladeStormSkill).look.final_cross != null)) or (d is QuakeSkill and (d as QuakeSkill).fan != null and (d as QuakeSkill).fan.art != null)  # 광개토 앞 금 가르기 (12-09)
 			assert_bool(painted).override_failure_message("%s %s" % [id, slot]).is_true()
 
 
