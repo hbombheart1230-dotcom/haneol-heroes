@@ -7,6 +7,8 @@ extends Node2D
 const META_CAST := &"fling_done"
 
 static var _last := -1000.0
+## 지금 날아가는 처치 몸 수 (kill_max_live).
+static var kill_live := 0
 ## 날리기 주사위는 따로 (전역 난수를 당기지 않아 시뮬 짝 비교가 덜 흔들리게, 독립 검토).
 static var _rng := _new_rng()
 
@@ -23,6 +25,9 @@ var _done := false
 var _last_stamp := Vector2.INF
 ## [자리, 각, 나이, 종류(0 자취·1 튐)]
 var _marks: Array = []
+## 처치 날림: 죽은 몸이 날아간다 (끝나면 몸을 지운다).
+var dead := false
+var _age := 0.0
 
 
 ## 기술 명중(ctx.hit, 한 번에 끊어 치는 명중)이 졸병 en에게 dmg를 줬다: 조건이 맞으면 날린다. 날렸으면 true.
@@ -72,6 +77,26 @@ static func blast(en: Enemy, from: Vector2, amount: int, p: Player, dist_mult: f
 	return true
 
 
+## 처치 날림 (Enemy._on_died): 센 타격에 죽은, 쓰러지는 동작이 있는 졸병이면 몸을 날리고 true (부른 쪽은 몸을 남긴다).
+static func kill(en: Enemy, d: EnemyFlingData = null) -> bool:
+	if d == null:
+		d = EnemyFlingData.get_default()
+	if not d.kill_fling or en == null or en.launch == null or en.hit_power == HitReaction.Power.LIGHT or kill_live >= d.kill_max_live:
+		return false
+	if en.data == null or en.data.is_boss or en.data.is_elite or en.data.boss_feel or EnemyDeathPose.hold_time(en.data) <= 0.0 			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or EnemyLeap.is_hidden(en) or en.get_parent() == null:
+		return false
+	var k := _weight(en)
+	if k < 0.3:
+		return false
+	var p := MetaRef.valid(en.target) as Player
+	var dir := en.last_hit_dir()
+	if dir.length_squared() < 0.01 and p:
+		dir = en.global_position - p.global_position
+	dir = dir.normalized() if dir.length_squared() > 0.01 else Vector2.DOWN
+	_launch(en, dir, en._last_damage, p, d, k, 1.0)
+	return true
+
+
 static func _weight(en: Enemy) -> float:
 	return (en.data.knockback_scale if en.data else 1.0) * (en.poise.knockback_mult() if en.poise else 1.0)
 
@@ -86,6 +111,9 @@ static func _launch(en: Enemy, dir: Vector2, amount: int, p: Player, d: EnemyFli
 	f._dir = dir
 	f._prev = en.global_position
 	f._prev_cov = en.launch.covered()
+	f.dead = en.health != null and en.health.is_dead()
+	if f.dead:
+		kill_live += 1
 	var parent := en.get_parent()
 	if parent:
 		parent.add_child(f)
@@ -99,6 +127,7 @@ static func _new_rng() -> RandomNumberGenerator:
 
 static func reset() -> void:
 	_last = -1000.0
+	kill_live = 0
 	_rng.seed = 1209
 
 
@@ -107,11 +136,15 @@ func _ready() -> void:
 	z_index = -1
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _done:
 		return
-	if en == null or not is_instance_valid(en) or en.health == null or en.health.is_dead() or not en.launch.active():
-		_done = true
+	_age += delta
+	if dead and _age > data.fling_hold + data.fling_time + 0.6:  # 넘어짐·멈춤으로 곡선이 안 흘러도 몸은 사라진다
+		_finish()
+		return
+	if en == null or not is_instance_valid(en) or en.health == null or (en.health.is_dead() and not dead) or not en.launch.active():
+		_finish()
 		return
 	var moved := en.global_position - _prev
 	_prev = en.global_position
@@ -131,11 +164,24 @@ func _physics_process(_delta: float) -> void:
 
 func _wall() -> void:
 	_walled = true
-	_done = true  # 박힌 뒤엔 길 치기도 끝 (가만히 선 몸에 다가온 적이 맞지 않게, 독립 검토)
 	en.launch.stop()
-	en.stun(data.wall_stun)
+	if not dead:
+		en.stun(data.wall_stun)
 	_add(en.global_position + _dir * en.body_radius * en.size_mult, _dir.angle(), 1)
 	Feedback.shake(data.wall_shake)
+	_finish()  # 박힌 뒤엔 길 치기도 끝 (가만히 선 몸에 다가온 적이 맞지 않게, 독립 검토)
+
+
+## 날아가기 끝: 처치 몸이면 그 자리에서 군대별 죽음 모양으로 사라진다.
+func _finish() -> void:
+	if _done:
+		return
+	_done = true
+	if dead:
+		kill_live = maxi(kill_live - 1, 0)
+		if en and is_instance_valid(en):
+			Feedback.enemy_dissolved(en)
+			en.queue_free()
 
 
 ## 날아가는 적 둘레에 닿은 다른 적을 한 번씩 친다 (영웅 공격). 반환: 이번에 친 수.
@@ -171,6 +217,12 @@ func walled() -> bool:
 
 func _add(at: Vector2, ang: float, kind: int) -> void:
 	_marks.append([at, ang, 0.0, kind])
+
+
+func _exit_tree() -> void:
+	if dead and not _done:  # 판이 끝나 함께 지워짐
+		_done = true
+		kill_live = maxi(kill_live - 1, 0)
 
 
 func _process(delta: float) -> void:
