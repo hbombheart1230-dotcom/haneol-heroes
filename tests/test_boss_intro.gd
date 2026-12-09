@@ -282,3 +282,25 @@ func test_group_card_opens_when_first_member_has_no_intro() -> void:
 	sp.elite_spawned.emit(_enemy(_boss(&"second", "대사", false)))
 	assert_bool(banner.card.showing()).is_true()
 	assert_bool(banner._card_on).is_true()
+
+
+## 무리 카드 가운데는 이름 난·계급 높은 중장 (사용자 12-09 "한산 가운데가 조총 명수, 와타나베가 옆"): 모든 무대 셋이 가운데에 intro.lead·최대 체력이 가장 큰 것.
+func test_trio_centre_is_the_named_lead() -> void:
+	var want := {"hansan_1592": &"waegun_elite", "myeongnyang_1597": &"myeong_inferno", "noryang_1598": &"ny_flagship_captain",
+		"four_garrisons_1443": &"fg_clan_chief", "chochungdo2_garden": &"cc2_old_frog"}
+	for f in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + f) as StageTheme if f.ends_with(".tres") else null
+		if st == null or st.waves == null:
+			continue
+		for w: WaveData in st.waves.waves:
+			var group: Array = w.elite_group.filter(func(d: EnemyData) -> bool: return d and d.intro)
+			if group.size() != 3:
+				continue
+			for perm in [[0, 1, 2], [2, 1, 0], [1, 2, 0]]:  # 나온 차례와 상관없이
+				var order: Array = BossIntroCard.lead_order([group[perm[0]], group[perm[1]], group[perm[2]]])
+				var id := String(f.get_basename())
+				if want.has(id):
+					assert_str(String(order[1].id)).override_failure_message("%s 가운데" % id).is_equal(String(want[id]))
+				for d: EnemyData in group:
+					var lc: int = order[1].intro.lead
+					assert_bool(lc > d.intro.lead or (lc == d.intro.lead and order[1].max_hp >= d.max_hp)).override_failure_message(id).is_true()
