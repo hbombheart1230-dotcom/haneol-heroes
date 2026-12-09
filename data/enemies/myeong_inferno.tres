@@ -164,6 +164,7 @@ body_lift = 0.14
 body_contrast = 1.55
 army_tint = Color(0.575, 0.724, 1, 1)
 tint_mix = 0.32
+color_fix = true
 ghost_color = Color(0.78, 0.48, 0.7, 0.5)
 ghost_fire_scale = 1.6
 fire_color = Color(1, 0.3, 0.75, 0.6)

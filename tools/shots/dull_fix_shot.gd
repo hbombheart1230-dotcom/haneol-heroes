@@ -14,6 +14,15 @@ const ROWS := {
 	# 1장은 고치지 않는다 (사용자 12-09 '한산 애들은 좋은 것 같은데'): 제 전장에서 전후가 같아야 한다
 	"hansan": {"stage": &"hansan_1592", "fix": ["waegun_gunner_captain", "waegun_drummer"],
 		"ref": ["waegun_soldier", "waegun_elite"]},
+	# 전체 펴기 (12-09): 나머지 전장도 1장 기준 줄과 함께
+	"noryang": {"stage": &"noryang_1598", "fix": ["noryang_ashigaru", "noryang_ninja"], "ref": ["waegun_soldier", "waegun_elite"]},
+	"four_garrisons": {"stage": &"four_garrisons_1443", "hero": &"sejong", "fix": ["fg_soldier", "fg_driver"],
+		"ref": ["jurchen_soldier", "jurchen_archer"]},
+	"silla": {"stage": &"silla_relief_400", "hero": &"gwanggaeto", "fix": ["silla_wae_soldier", "silla_wae_heavy"],
+		"ref": ["chaser", "archer"]},
+	"ojukheon": {"stage": &"chochungdo2_garden", "hero": &"shin_saimdang", "fix": ["cc2_mantis", "cc2_toad"],
+		"ref": ["cc_mantis", "cc_beetle"]},
+	"mukpodo": {"stage": &"mukpodo_garden", "hero": &"shin_saimdang", "fix": ["mk_mouse", "mk_frog"], "ref": ["cc_mouse", "cc_frog"]},
 	# 등급 사다리 (12-09): 한 줄에 졸병·정예·중간 우두머리·우두머리 (왼쪽부터)
 	"tiers": {"stage": &"myeongnyang_1597", "fix": ["myeong_ashigaru", "my_raid_warrior", "myeong_inferno", "myeongnyang_kurushima"],
 		"ref": [], "xs": [-290.0, -170.0, -20.0, 200.0], "top": 160.0, "hold": 1.1},

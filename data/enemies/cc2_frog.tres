@@ -124,5 +124,6 @@ body_lift = 0.05
 body_contrast = 1.25
 army_tint = Color(0.581, 0.896, 0.838, 1)
 tint_mix = 0.32
+color_fix = true
 death_style = &"paper"
 sat_override = 1.62
