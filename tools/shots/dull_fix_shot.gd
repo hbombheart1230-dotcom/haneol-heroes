@@ -26,6 +26,21 @@ const ROWS := {
 	# 등급 사다리 (12-09): 한 줄에 졸병·정예·중간 우두머리·우두머리 (왼쪽부터)
 	"tiers": {"stage": &"myeongnyang_1597", "fix": ["myeong_ashigaru", "my_raid_warrior", "myeong_inferno", "myeongnyang_kurushima"],
 		"ref": [], "xs": [-290.0, -170.0, -20.0, 200.0], "top": 160.0, "hold": 1.1},
+	# 등급 사다리 전체 펴기 (12-09): 전장마다 네 등급 한 줄
+	"tiers_noryang": {"stage": &"noryang_1598", "fix": ["noryang_ashigaru", "ny_twin_blade", "noryang_lantern", "noryang_shimazu"],
+		"ref": [], "xs": [-190.0, 150.0, -170.0, 160.0], "ys": [-260.0, -260.0, 110.0, 110.0], "hold": 0.9},
+	"tiers_tsushima": {"stage": &"tsushima_1419", "hero": &"sejong", "fix": ["tsushima_wako_a", "tsushima_elite_captain", "tsushima_ronin", "tsushima_pirate_chief"],
+		"ref": [], "xs": [-190.0, 150.0, -170.0, 160.0], "ys": [-260.0, -260.0, 110.0, 110.0], "hold": 0.9},
+	"tiers_four_garrisons": {"stage": &"four_garrisons_1443", "hero": &"sejong", "fix": ["fg_soldier", "fg_driver_elite", "fg_rider", "four_garrisons_chief"],
+		"ref": [], "xs": [-190.0, 150.0, -170.0, 160.0], "ys": [-260.0, -260.0, 110.0, 110.0], "hold": 0.9},
+	"tiers_yodong": {"stage": &"yodong_402", "hero": &"gwanggaeto", "fix": ["yodong_soldier", "yodong_elite_captain", "yodong_rider", "yodong_murongxi"],
+		"ref": [], "xs": [-190.0, 150.0, -170.0, 160.0], "ys": [-260.0, -260.0, 110.0, 110.0], "hold": 0.9},
+	"tiers_silla": {"stage": &"silla_relief_400", "hero": &"gwanggaeto", "fix": ["silla_wae_soldier", "silla_elite_captain", "silla_spear", "silla_relief_chief"],
+		"ref": [], "xs": [-190.0, 150.0, -170.0, 160.0], "ys": [-260.0, -260.0, 110.0, 110.0], "hold": 0.9},
+	"tiers_ojukheon": {"stage": &"chochungdo2_garden", "hero": &"shin_saimdang", "fix": ["cc2_mouse", "cc2_frog_elite", "cc2_mantis", "chochungdo2_mantis"],
+		"ref": [], "xs": [-190.0, 150.0, -170.0, 160.0], "ys": [-260.0, -260.0, 110.0, 110.0], "hold": 0.9},
+	"tiers_mukpodo": {"stage": &"mukpodo_garden", "hero": &"shin_saimdang", "fix": ["mk_mouse", "mk_squirrel_elite", "mk_frog", "mukpodo_squirrel"],
+		"ref": [], "xs": [-190.0, 150.0, -170.0, 160.0], "ys": [-260.0, -260.0, 110.0, 110.0], "hold": 0.9},
 }
 
 var _out := ""
@@ -71,6 +86,8 @@ func _scene(row: String, cfg: Dictionary) -> void:
 		for i in ids.size():
 			var d := load("res://data/enemies/%s.tres" % ids[i]) as EnemyData
 			var at := player.global_position + Vector2(float(cfg.xs[i]) if cfg.has("xs") and line == 0 else (i - (ids.size() - 1) * 0.5) * float(cfg.get("gap", 220.0)), float(cfg.get("top", -260.0)) + line * float(cfg.get("line", 300.0)))
+			if cfg.has("ys") and line == 0:
+				at.y = player.global_position.y + float(cfg.ys[i])  # 큰 등급은 아랫줄 (겹치지 않게)
 			var e := spawner.spawn_at(d, at)
 			if e:
 				enemies.append(e)

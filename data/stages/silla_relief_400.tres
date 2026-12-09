@@ -57,6 +57,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/silla/wooden_shields.png" id="lp_wooden_shields"]
 [ext_resource type="Texture2D" path="res://assets/props/silla/cairn.png" id="lp_cairn"]
 [ext_resource type="Texture2D" path="res://assets/props/silla/wattle_fence.png" id="lp_wattle_fence"]
+[ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_chaser"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser")])
@@ -175,6 +176,7 @@ boss_at = Vector2(39, -1312)
 
 [resource]
 script = ExtResource("1_theme")
+tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_silla_cavalry"), ExtResource("ev_silla_gong_charge")])
 id = &"silla_relief_400"
