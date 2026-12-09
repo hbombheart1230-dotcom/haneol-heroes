@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BossIntroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+[ext_resource type="Texture2D" path="res://assets/ui/boss_intro/myeongnyang_kurushima.png" id="2_art"]
+
+[resource]
+script = ExtResource("1_intro")
+art = ExtResource("2_art")
+title = "서군의 명장"
+line = "물러설 바다는 없다."

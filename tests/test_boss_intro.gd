@@ -248,3 +248,33 @@ func test_slow_eases_in() -> void:
 	var f := BossIntroFeel.new()
 	assert_float(f.slow_in).is_equal_approx(0.15, 0.001)
 	assert_float(BossIntroPlan.invuln(f.total(), f)).is_greater(f.total() * f.slow_scale + f.slow_in * (1.0 - f.slow_scale) * 0.5)
+
+
+## 사용자 12-09 "중장들 소개가 안 나오는 것 같은데" (19.0 노량: 무리 첫째 다치바나가 소개 자료가 없어 무리 카드가 통째로 빠짐):
+## 모든 무대 물결의 중간 우두머리 무리(boss_feel 있는 elite_group)는 하나하나 소개 자료가 있다.
+func test_every_stage_mid_group_member_has_intro() -> void:
+	for f in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + f) as StageTheme if f.ends_with(".tres") else null
+		if st == null or st.waves == null:
+			continue
+		for w: WaveData in st.waves.waves:
+			for d: EnemyData in w.elite_group:
+				if d and d.boss_feel:
+					assert_object(d.intro).override_failure_message("%s %s 소개 없음" % [f, d.id]).is_not_null()
+
+
+## 무리 첫째에 소개 자료가 없어도 (이름 띠만 열림) 뒤따른 이웃에게 있으면 무리 카드가 뜬다.
+func test_group_card_opens_when_first_member_has_no_intro() -> void:
+	var banner: BossBanner = auto_free(BossBanner.new())
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	banner.spawner = sp
+	add_child(sp)
+	add_child(banner)
+	banner.card.apply_effects = false
+	var plain := _boss(&"plain", "", false)
+	plain.intro = null
+	sp.elite_spawned.emit(_enemy(plain))
+	assert_bool(banner.card.showing()).is_false()
+	sp.elite_spawned.emit(_enemy(_boss(&"second", "대사", false)))
+	assert_bool(banner.card.showing()).is_true()
+	assert_bool(banner._card_on).is_true()

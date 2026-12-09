@@ -59,6 +59,8 @@ func _ready() -> void:
 				add_name(e)
 				if _card_on:
 					card.offer(e, true)
+				elif card and not card.showing() and card.offer(e):  # 무리 첫째가 소개 자료 없이 띠만 열었어도 이웃에게 있으면 카드 (노량 19.0: 첫째 다치바나가 자료 없어 무리 카드가 통째로 빠짐)
+					_card_on = true
 			elif not boss_alive():  # 중간 보스 (무리면 처음 하나가 띠를 연다)
 				show_boss(e)
 				_collect = WaveBannerData.default().group_collect_time)

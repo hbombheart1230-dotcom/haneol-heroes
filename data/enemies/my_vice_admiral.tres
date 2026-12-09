@@ -28,6 +28,7 @@
 [ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_chain_pull.tres" id="fz_pull"]
 
 [ext_resource type="Resource" path="res://data/enemies/feel/myeong_ronin_feel.tres" id="pr_feel"]
+[ext_resource type="Resource" path="res://data/enemies/intro/my_vice_admiral.tres" id="intro_card"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -440,6 +441,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_turn"), SubResource("Hell_pin"), SubResource("Hell_low")])
 id = &"my_vice_admiral"
 display_name = "왜 수군 부장"
