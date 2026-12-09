@@ -36,6 +36,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(_out + "/frames")
 	RenderingServer.frame_post_draw.connect(_on_drawn)
 	super._initialize()
+	SceneBeat.enabled = true  # 진짜 판처럼 장면 끝 박자도
 
 
 func _settings(hero_path: String) -> void:
@@ -51,10 +52,10 @@ func _settings(hero_path: String) -> void:
 
 func _clocks() -> void:
 	super._clocks()
-	var ms := func() -> int: return PromoClock.msec()
-	GameTime.clock = ms
-	EnemyAttack.clock = func() -> float: return PromoClock.msec() / 1000.0
-	DashStyleRunner.clock = func() -> float: return PromoClock.msec() / 1000.0
+	# 게임 시계 칸은 비운다: 비어 있어야 소개 카드가 '진짜 판'으로 뜬다 (BossIntroPlan.live). 기본 시계가 PromoClock이라 같은 시각.
+	GameTime.clock = Callable()
+	EnemyAttack.clock = Callable()
+	DashStyleRunner.clock = Callable()
 
 
 func _skill_tick(c: SkillCaster) -> bool:
