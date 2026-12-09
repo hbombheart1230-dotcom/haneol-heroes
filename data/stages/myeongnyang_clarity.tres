@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_clarity.gd" id="1_clarity"]
 
-; 명량 (12-09 사용자: 1장보다 칙칙한 적 — 전장 빛이 어두워 1장 왜군 졸병도 여기서 밝기 중앙 0.35, 1장 띠 0.41~0.57). 몸만 밝게.
+; 명량 (12-09 사용자: 1장보다 칙칙한 적 — 전장 빛이 어두워 1장 왜군 졸병도 여기서 밝기 중앙 0.35, 1장 띠 0.41~0.57). 몸만 밝게 (채도는 적마다 sat_override가 이겨 안 넣음).
 [resource]
 script = ExtResource("1_clarity")
 lift_add = 0.08
-saturation = 1.1
