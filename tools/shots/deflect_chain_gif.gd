@@ -3,12 +3,13 @@ extends SceneTree
 ## 곁의 둘은 자리에 묶고 예고를 끊어 쏘지 않게. HH_AP_DEFLECT_OLD=1이면 처치·사슬·넓힘을 끈 '전' 장면 (같은 SHA 짝).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/deflect_chain_gif.gd -- <출력 폴더> <무대 id> <영웅 id> <적 .tres> [시간 배율=0.5]
 
-const CROP := Rect2i(0, 120, 720, 960)
+const CROP := Rect2i(0, 60, 720, 1020)
 ## 시작 간판이 사라질 때까지 기다리는 물리 틱, 쏘는 적과의 거리(px).
 const SETTLE := 300
 const GAP := 300.0
-## 곁의 원거리 적 자리 (영웅 기준): 쏜 적에서 약 165px, 둘째는 첫째에서 약 160px (사슬 반경 260 안).
-const SIDES := [Vector2(-160, -260), Vector2(-150, -420)]
+## 곁의 적 (영웅 기준 자리, .tres — 빈 칸 = 쏘는 적과 같은 것): 원거리 둘·원거리 정예 하나·근접 졸병 하나 (사슬 차례: 원거리 먼저, 근접은 튐).
+const SIDES := [[Vector2(-160, -260), ""], [Vector2(-150, -420), "res://data/enemies/my_gun_leader.tres"], [Vector2(120, -480), ""],
+	[Vector2(150, -330), "res://data/enemies/waegun_soldier.tres"]]
 var main: Node
 
 
@@ -47,8 +48,9 @@ func _run() -> void:
 	var d := load(a[3]) as EnemyData
 	var e := sp.spawn_at(d, player.global_position + Vector2(0, -GAP), Callable(), true)
 	var sides: Array[Enemy] = []
-	for off: Vector2 in SIDES:
-		sides.append(sp.spawn_at(d, player.global_position + off, Callable(), true))
+	for sd: Array in SIDES:
+		var sdata: EnemyData = d if str(sd[1]) == "" else load(str(sd[1])) as EnemyData
+		sides.append(sp.spawn_at(sdata, player.global_position + (sd[0] as Vector2), Callable(), true))
 	var arrows: Array = []
 	e.get_parent().child_entered_tree.connect(func(n: Node) -> void:
 		if n is EnemyArrow:
@@ -70,7 +72,7 @@ func _run() -> void:
 				continue
 			var sd := sv as Enemy
 			if sd.health.is_alive() and not sd.has_meta(EnemyDeathPose.META):
-				sd.global_position = player.global_position + (SIDES[i] as Vector2)
+				sd.global_position = player.global_position + ((SIDES[i] as Array)[0] as Vector2)
 				if sd.attack and sd.attack.state == EnemyAttack.State.WINDUP:
 					sd.attack.cancel()  # 곁의 둘은 쏘지 않음
 		if not dashed:
