@@ -89,7 +89,7 @@ func test_hard_shooter_takes_half() -> void:
 	var trash := _enemy(ARCHER, Vector2(300, 0))
 	var elite := _enemy(ELITE, Vector2(300, 100))
 	assert_int(ArrowDeflect.damage_for(12, trash, d)).is_equal(12)
-	assert_int(ArrowDeflect.damage_for(12, elite, d)).is_equal(roundi(12 * d.elite_mult))
+	assert_int(ArrowDeflect.damage_for(12, elite, d)).is_equal(maxi(roundi(12 * d.elite_mult), roundi(elite.health.max * d.hard_frac)))  # 정예: 큰 몫 (12-09)
 	assert_int(ArrowDeflect.damage_for(12, null, d)).is_equal(12)
 
 

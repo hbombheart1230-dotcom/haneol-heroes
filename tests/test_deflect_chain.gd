@@ -73,9 +73,13 @@ func _deflect_from(shooter: Enemy) -> int:
 func test_data_is_on() -> void:
 	var d := ArrowDeflect.get_default()
 	assert_bool(d.grunt_kill).is_true()
-	assert_int(d.chain_count).is_equal(2)
-	assert_float(d.chain_radius).is_equal(260.0)
+	assert_int(d.chain_count).is_equal(4)
+	assert_float(d.chain_radius).is_equal(360.0)
 	assert_float(d.chain_stagger).is_equal(1.0)
+	assert_float(d.hard_stagger).is_equal(1.5)
+	assert_float(d.hard_frac).is_greater(0.0)
+	assert_bool(d.chain_melee).is_true()
+	assert_float(d.elite_mult).is_equal(1.0)
 	assert_float(d.dash_catch_px).is_greater(0.0)
 	assert_float(d.color.r - maxf(d.color.g, d.color.b)).is_less(0.3)  # 금빛, 빨강 아님
 
@@ -86,6 +90,11 @@ func test_damage_on_kills_grunt_not_elite() -> void:
 	var el := _enemy(BOW_ELITE, Vector2(300, 100))
 	assert_int(DeflectChain.damage_on(g, 15, d)).is_greater_equal(g.health.current)
 	assert_int(DeflectChain.damage_on(el, 7, d)).is_equal(7)
+	assert_int(ArrowDeflect.damage_for(12, el, d)).is_equal(roundi(el.health.max * d.hard_frac))  # 정예: 최대 체력의 몫
+	var boss_data := BOW_ELITE.duplicate() as EnemyData
+	boss_data.is_boss = true
+	var boss := _enemy(boss_data, Vector2(0, 300))
+	assert_int(ArrowDeflect.damage_for(12, boss, d)).is_equal(roundi(12 * d.elite_mult))  # 우두머리는 몫 없음
 
 
 func test_pick_next_rules() -> void:
@@ -100,13 +109,19 @@ func test_pick_next_rules() -> void:
 	assert_object(DeflectChain.pick_next(list, Vector2.ZERO, 260.0, [near.get_instance_id()])).is_null()
 	assert_bool(DeflectChain.is_ranged(near)).is_true()
 	assert_bool(DeflectChain.is_ranged(nearer_melee)).is_false()
+	assert_object(DeflectChain.pick_next(list, Vector2.ZERO, 260.0, [near.get_instance_id()], true)).is_same(nearer_melee)  # 원거리 없으면 근접 졸병
+	var ed := BOW_ELITE.duplicate() as EnemyData
+	ed.attack = MELEE.attack
+	ed.behaviour = null
+	var el := _enemy(ed, Vector2(40, 0))
+	assert_object(DeflectChain.pick_next([el], Vector2.ZERO, 260.0, [], true)).is_null()  # 근접 정예는 안 튐
 
 
 func test_grunt_shooter_dies_and_chain_hits_two_more() -> void:
 	var shooter := _enemy(ARCHER, Vector2(400, 0))
 	var b := _enemy(ARCHER, Vector2(400, 150))
 	var c := _enemy(ARCHER, Vector2(400, 300))
-	var out_of_reach := _enemy(ARCHER, Vector2(400, 900))
+	var out_of_reach := _enemy(ARCHER, Vector2(400, 1200))
 	var made := _deflect_from(shooter)
 	assert_int(made).is_equal(3)  # 처음 획 + 이음 둘
 	assert_bool(shooter.health.is_alive()).is_false()

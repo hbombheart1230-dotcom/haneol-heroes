@@ -12,21 +12,30 @@ static func is_ranged(en: Enemy) -> bool:
 	return a != null and a.kind == EnemyAttackData.Kind.SHOOT
 
 
-## 사슬 다음 대상: at에서 radius 안, 살아 있는 원거리 적 (우두머리·이미 맞은 것 빼고) 가운데 가장 가까운 것. 없으면 null.
-static func pick_next(list: Array, at: Vector2, radius: float, exclude: Array) -> Enemy:
+## 사슬 다음 대상: at에서 radius 안, 살아 있는 원거리 적 (우두머리·이미 맞은 것 빼고) 가운데 가장 가까운 것.
+## 없고 melee면 근접 졸병 (정예·중간·세운 것·과녁 아닌 것 빼고) 가운데 가장 가까운 것. 없으면 null.
+static func pick_next(list: Array, at: Vector2, radius: float, exclude: Array, melee: bool = false) -> Enemy:
 	var best: Enemy = null
 	var bd := radius
+	var near_melee: Enemy = null
+	var md := radius
 	for x in list:
-		var e := x as Enemy
-		if e == null or not is_instance_valid(e) or e.is_queued_for_deletion() or exclude.has(e.get_instance_id()):
+		if not is_instance_valid(x):
 			continue
-		if e.data == null or e.data.is_boss or e.health == null or not e.health.is_alive() or not is_ranged(e):
+		var e := x as Enemy
+		if e == null or e.is_queued_for_deletion() or exclude.has(e.get_instance_id()):
+			continue
+		if e.data == null or e.data.is_boss or e.health == null or not e.health.is_alive() or not e.data.auto_target:
 			continue
 		var d := e.global_position.distance_to(at)
-		if d <= bd:
-			bd = d
-			best = e
-	return best
+		if is_ranged(e):
+			if d <= bd:
+				bd = d
+				best = e
+		elif melee and not ArrowDeflect.is_hard(e) and e.data.move_speed > 0.0 and d <= md:
+			md = d
+			near_melee = e
+	return best if best else near_melee
 
 
 ## 이 적에게 줄 피해: 졸병이고 grunt_kill이면 남은 체력 이상, 아니면 그대로.
@@ -42,8 +51,9 @@ static func after_hit(en: Enemy, from: Vector2, d: ArrowDeflectData) -> void:
 		return
 	if d.grunt_kill and not ArrowDeflect.is_hard(en) and en.health.is_alive():
 		en.health.damage(en.health.current)
-	if d.chain_stagger > 0.0 and en.health.is_alive():
-		EnemyHits.parry_stagger(en, d.chain_stagger, 0.0, from)
+	var sec := d.hard_stagger if ArrowDeflect.is_hard(en) and d.hard_stagger > 0.0 else d.chain_stagger
+	if sec > 0.0 and en.health.is_alive():
+		EnemyHits.parry_stagger(en, sec, 0.0, from)
 
 
 ## 다음 이음을 띄운다. 반환: 새 획 (이음이 없거나 대상이 없으면 null).
@@ -52,7 +62,7 @@ static func hop(prev: ArrowDeflect, hit: Enemy) -> ArrowDeflect:
 		return null
 	var ids: Array = prev.hit_ids.duplicate()
 	ids.append(hit.get_instance_id())
-	var next := pick_next(prev.get_tree().get_nodes_in_group(Enemy.GROUP), hit.global_position, prev.data.chain_radius, ids)
+	var next := pick_next(prev.get_tree().get_nodes_in_group(Enemy.GROUP), hit.global_position, prev.data.chain_radius, ids, prev.data.chain_melee)
 	if next == null:
 		return null
 	var n := ArrowDeflect.new()
@@ -62,6 +72,7 @@ static func hop(prev: ArrowDeflect, hit: Enemy) -> ArrowDeflect:
 	n.base_damage = prev.base_damage
 	n.damage = ArrowDeflect.damage_for(prev.base_damage, next, prev.data)
 	n.hops_left = prev.hops_left - 1
+	n.hop_i = prev.hop_i + 1
 	n.hit_ids = ids
 	n.dir = (next.global_position - hit.global_position).normalized()
 	prev.get_parent().add_child(n)

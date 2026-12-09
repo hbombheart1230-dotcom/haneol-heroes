@@ -36,6 +36,17 @@ extends Resource
 @export var chain_stagger: float = 0.0
 ## 영웅이 내닫는 중이면 탄 닿는 거리에 이만큼(px) 더 (튕기기 쉽게).
 @export var dash_catch_px: float = 0.0
+## 정예·중간 우두머리 (우두머리 빼고): 되날린 피해를 적어도 최대 체력 × 이만큼 (0 = 끔, elite_mult만). 그 적의 휘청은 hard_stagger초 (0 = chain_stagger).
+@export var hard_frac: float = 0.0
+@export var hard_stagger: float = 0.0
+## 사슬 반경 안에 원거리 적이 없으면 근접 졸병(정예·우두머리·세운 것 빼고)에게도 튄다.
+@export var chain_melee: bool = false
+## 이음마다 맞는 소리 높이 + 이만큼 (점점 높아짐).
+@export var hop_pitch_step: float = 0.0
+## 튕기는 순간 탄 자리 금빛 번쩍 (붓 획 둘 엇갈림): 길이(px, 0 = 끔)·굵기·남는 시간.
+@export var flash_len: float = 0.0
+@export var flash_width: float = 40.0
+@export var flash_time: float = 0.12
 
 @export_group("튕기는 순간 (사용자 2026-12-07 '추천대로' A)")
 ## 탄 자리 붓 터짐 그림·단계, 멈칫(초, 0 = 끔)·그동안 시간 배율, 소리·높이.
@@ -54,6 +65,8 @@ extends Resource
 @export var label_lift: float = 110.0
 @export var label_size: int = -1
 @export var label_dur: float = 1.4
+## 판마다 처음 몇 번 글을 띄울지.
+@export var label_times: int = 1
 @export_group("화면 밖 가장자리 (쏜 적이 화면 밖에서 맞으면)")
 ## 가장자리 금빛 붓 획: 남는 시간(초, 0 = 끔)·길이·굵기(px, 세계)·화면 안쪽 여백·색 (빨강 없음).
 @export var edge_time: float = 0.0

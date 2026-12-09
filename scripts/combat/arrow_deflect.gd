@@ -20,6 +20,8 @@ var _fade: float = -1.0
 var base_damage: int = 0
 var hops_left: int = 0
 var hit_ids: Array = []
+## 몇 번째 이음인지 (0 = 처음 획): 소리 높이·멈칫은 처음만.
+var hop_i: int = 0
 
 
 ## 내닫는 영웅에게 탄이 닿는 거리 덤 (EnemyArrow).
@@ -43,6 +45,8 @@ static func is_hard(en: Enemy) -> bool:
 static func damage_for(arrow_damage: int, shooter: Variant, d: ArrowDeflectData) -> int:
 	var en: Enemy = MetaRef.valid(shooter) as Enemy
 	var k := d.elite_mult if is_hard(en) else 1.0
+	if is_hard(en) and not en.data.is_boss and d.hard_frac > 0.0 and en.health:  # 정예·중간: 큰 몫 (12-09 '더 죽여')
+		return maxi(maxi(roundi(arrow_damage * k), roundi(en.health.max * d.hard_frac)), 1)
 	return maxi(roundi(arrow_damage * k), 1)
 
 
@@ -63,6 +67,7 @@ static func volley_ok(key: String, cap: int) -> bool:
 static func reset() -> void:
 	_volley.clear()
 	DeflectCue.label_shown = false
+	DeflectCue.label_count = 0
 
 
 ## 화살 자리에서 쏜 적에게 튕겨낸다. 반환: 만든 노드 (꺼졌거나 쏜 적·영웅이 없으면 null).
@@ -132,8 +137,8 @@ func _hit(en: Enemy) -> void:
 	if data.hit_vfx:
 		Feedback.vfx_burst(data.hit_vfx, en.global_position, dir, 0)
 	if data.hit_sfx != &"" and Feedback.instance:
-		Feedback.instance.play(data.hit_sfx, 0.0)
-	DeflectCue.on_hit(data, ctx, en, dir)
+		Feedback.instance.play(data.hit_sfx, 0.0, 1.0 + data.hop_pitch_step * hop_i)  # 이음마다 높아짐
+	DeflectCue.on_hit(data, ctx, en, dir, hop_i)
 
 
 func _draw() -> void:
