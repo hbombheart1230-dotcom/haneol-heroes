@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/manchuria_drive.tres" id="trait_manchuria_drive"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/trait_earth_burst.tres" id="earth_burst"]
 [sub_resource type="Resource" id="Attack_slam"]
 script = ExtResource("2_attack")
 kind = 0
@@ -21,9 +22,11 @@ recovery = 0.85
 leap = true
 leap_lock = 0.4
 leap_follow_speed = 300.0
+smoke_vfx = ExtResource("earth_burst")
 
 [resource]
 script = ExtResource("1_enemy")
+meet_tip = &"meet_silla_wae_jumper"
 id = &"silla_wae_jumper"
 display_name = "왜 뛰어드는 졸병"
 stagger_time = 0.3

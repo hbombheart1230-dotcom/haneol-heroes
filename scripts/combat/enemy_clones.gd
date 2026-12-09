@@ -93,6 +93,7 @@ func split(hero_at: Vector2) -> void:
 	if sp == null:
 		return
 	var here := enemy.global_position
+	TraitTips.meet(enemy)  # 처음 갈라질 때 이름 + 한 줄
 	var side := (hero_at - here).normalized().orthogonal() * data.side_px
 	var spots: Array[Vector2] = [here]
 	for i in data.count:

@@ -27,6 +27,7 @@ patch = ExtResource("fire_patch")
 
 [resource]
 script = ExtResource("1_enemy")
+meet_tip = &"meet_tsushima_wako_a"
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"tsushima_wako_a"
