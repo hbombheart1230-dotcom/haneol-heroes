@@ -1158,8 +1158,6 @@ msgstr "Skill stage %d"
 msgid "%s배"
 msgstr "×%s"
 
-msgid "큰 장면"
-msgstr "big scene"
 
 msgid "짝 반쪽 · "
 msgstr "Half a pair · "

@@ -25,12 +25,12 @@ static func on_hit(d: SkillVfxData, pos: Vector2, dir: Vector2, damage: int, lev
 	f.add_trauma(ImpactFx.capped_trauma(f.trauma, st.trauma_for(damage), im.trauma_cap), dir)
 
 
-## 발동 순간: 큰 기술 컷인 + 기술 소리 층.
+## 발동 순간: 기술 소리 층 + 강화 단계 흔들림 (기술 컷인은 없음 — 컷인은 영웅 대사 때 HeroLineView, 사용자 12-09).
 static func on_cast(tree: SceneTree, d: SkillDef, hero: HeroData) -> void:
 	if d == null:
 		return
-	var grown := SkillGrowthData.get_default().on_cast(d)  # 강화 단계: 흔들림·소리 층, 높으면 컷인
-	SkillCutin.play(tree, d, hero, grown)
+	SkillGrowthData.get_default().on_cast(d)
+	SkillCutin.play(tree, d, hero)  # SkillDef.cutin인 기술만 (지금은 없음)
 	play_all(d.sfx_layers)
 
 

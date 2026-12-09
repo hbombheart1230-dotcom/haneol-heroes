@@ -257,7 +257,6 @@ fx_color = Color(1, 0.8, 0.4, 1)
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_sundial")
-cutin = true
 sfx_layers = Array[StringName]([&"gugak_jing"])
 cast_anim = &"cast_counter"
 range_rings = false

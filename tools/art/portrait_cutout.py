@@ -31,9 +31,10 @@ def noise(h, w, rng, scale, octaves=3):
     return out / total
 
 
-def cutout(src: str, seed: int = 7) -> Image.Image:
+def cutout(src, seed: int = 7) -> Image.Image:
+    """src = 경로 또는 RGBA 그림."""
     rng = np.random.default_rng(seed)
-    im = Image.open(src).convert("RGBA")
+    im = (src if isinstance(src, Image.Image) else Image.open(src)).convert("RGBA")
     w, h = im.size
     a = np.asarray(im, float)
     yy = np.mgrid[0:h, 0:w][0].astype(float)

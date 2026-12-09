@@ -1,7 +1,7 @@
 class_name UpgradeCardHints
 extends RefCounted
 ## 고르기 전 미리 보기 (사용자 12-08 카드 개편 '나'): 패 한 장에 '고르면 무엇이 열리는지' 짧은 줄 (순수 계산, 글만).
-##   기술 단계 문턱: 이 패로 3·4단계가 열리면 "기술 3단계 · 1.3배 · 큰 장면", 한 장 모자라면 "1장 더면 기술 3단계 · …"
+##   기술 단계 문턱: 이 패로 3·4단계가 열리면 "기술 3단계 · 1.3배", 한 장 모자라면 "1장 더면 기술 3단계 · …"
 ##   짝 첫 반쪽: 짝의 한쪽인데 아직 상대가 없으면 "짝 반쪽 · <짝 이름>" (짝이 맞는 패는 지금처럼 패 아래 "짝: …")
 ##   큰 변형 숫자: 설명 글만 있던 큰 변형에 한 줄 (UpgradeReadoutData.major_labels, 예: "소용돌이 2초")
 ##   갈래 몇 장째: 갈래 변형(BranchDef.reward)이 있는 갈래만 "물결 2/3 · 3장이면 갈래 변형" (BranchReward)
@@ -83,8 +83,6 @@ static func _stage_text(g: SkillGrowthData, stage: int) -> String:
 	var s := Loc.t("기술 %d단계") % stage
 	if stage < g.size.size():
 		s += " · " + Loc.t("%s배") % String.num(g.size[stage], 2).trim_suffix("0").trim_suffix(".")
-	if stage >= g.cutin_stage:
-		s += " · " + Loc.t("큰 장면")
 	return s
 
 

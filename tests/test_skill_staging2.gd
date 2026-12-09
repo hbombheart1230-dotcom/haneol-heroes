@@ -138,20 +138,13 @@ func test_flowing_skills_have_flow() -> void:
 
 # --- 컷인 ---
 
-func test_cutin_only_for_big_skills_with_gap() -> void:
+func test_no_skill_cutin_left() -> void:  # 기술 컷인은 없앰 (사용자 12-09: 컷인은 영웅 대사 때)
 	for id in HEROES:
-		var h := _hero(id)
-		assert_bool(h.kit.counter.cutin).is_true()
-		assert_bool(h.kit.tap.cutin or h.kit.dash.cutin or h.kit.charge.cutin).is_false()
+		for s in _skills(_hero(id)):
+			assert_bool(s.cutin).override_failure_message("%s %s" % [id, s.id]).is_false()
 	assert_bool(SkillCutin.can_play(10000, 0, 8.0)).is_true()
 	assert_bool(SkillCutin.can_play(5000, 0, 8.0)).is_false()
-	var counter := _hero("yi_sun_sin").kit.counter
-	assert_bool(SkillCutin.play(get_tree(), _hero("yi_sun_sin").kit.tap, null)).is_false()
-	assert_bool(SkillCutin.play(get_tree(), counter, _hero("yi_sun_sin"))).is_true()
-	assert_bool(SkillCutin.play(get_tree(), counter, _hero("yi_sun_sin"))).is_false()  # 연속 발동에 과하지 않게
-	for i in 3:
-		await get_tree().process_frame
-	_free_cutins()
+	assert_bool(SkillCutin.play(get_tree(), _hero("yi_sun_sin").kit.counter, _hero("yi_sun_sin"))).is_false()
 
 
 func _free_cutins() -> void:
@@ -160,14 +153,6 @@ func _free_cutins() -> void:
 		if c is SkillCutin:
 			root.remove_child(c)
 			c.free()
-
-
-func test_cutin_names_are_in_the_brush_font() -> void:
-	var font: FontFile = UiStyle.TITLE_FONT
-	for id in HEROES:
-		for ch in _hero(id).kit.counter.display_name:
-			if ch != " ":
-				assert_bool(font.has_char(ch.unicode_at(0))).override_failure_message("글꼴에 없음: " + ch).is_true()
 
 
 # --- 소리 층 ---

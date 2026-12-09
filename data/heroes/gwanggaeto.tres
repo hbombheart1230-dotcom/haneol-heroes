@@ -232,7 +232,6 @@ core_stop = 0.1
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_conqueror")
-cutin = true
 sfx_layers = Array[StringName]([&"gugak_jing"])
 impact_sfx = &"gugak_buk"
 cast_anim = &"cast_counter"
