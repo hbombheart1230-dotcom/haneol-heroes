@@ -25,7 +25,7 @@ func test_every_hero_has_the_full_release_feel_and_full_haptic() -> void:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		var sc: ChargeScaling = h.kit.charge.charge_scaling if h.kit and h.kit.charge else null
 		assert_object(sc).override_failure_message(id).is_not_null()
-		assert_float(sc.full_release_stop).override_failure_message(id).is_between(0.05, 0.12)
+		assert_float(sc.full_release_stop).override_failure_message(id).is_between(0.02, 0.12)  # 12-09 맞춤 A5: 광개토·세종·사임당 0.03
 		assert_float(sc.full_release_kick).override_failure_message(id).is_greater(0.0)
 		assert_str(String(sc.full_release_sfx)).override_failure_message(id).is_not_empty()
 		assert_int(sc.full_release_haptic_ms).override_failure_message(id).is_greater(0)
