@@ -52,7 +52,8 @@ static func apply(e: Enemy) -> void:
 static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
 	if src.is_empty() or t == Tier.NONE:
 		return src
-	var big_i := _strongest(src)
+	var chained := has_chain(src)
+	var big_i := _strongest(src, chained)
 	if big_i < 0:
 		return src
 	var out: Array = src.duplicate()
@@ -63,40 +64,50 @@ static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
 		var small_i := _quick(out, d.small_if_under, big_i)
 		if small_i >= 0:
 			out[small_i] = mark_small(out[small_i], d)
-		else:
-			out.insert(big_i, make_small(big, d))
-			big_i += 1
+		elif not chained:  # 짜 둔 사슬이 있는 적은 차례를 건드리지 않는다 (사슬 순서 시험, 독자 기술)
+			out.insert(big_i + 1, make_small(big, d))  # 큰 공격 뒤에: 첫 공격·짜 둔 차례 앞머리는 그대로
 	if d.read_on and d.read_attack:
 		for i in out.size():
 			var a := out[i] as EnemyAttackData
-			var mine := i == big_i or (t == Tier.MID and BigHit.is_big(a))
+			var mine := i == big_i or (t == Tier.MID and BigHit.is_big(a) and plain(a))
 			if mine and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
 				out[i] = with_read(a, d)
 	return out
 
 
-## 큰 공격 자리: 사격이 아닌 공격 가운데 피해가 가장 큰 것, 사격만 있으면 첫 사격. 없으면 -1.
-static func _strongest(src: Array) -> int:
+## 큰 공격 자리: 맨 공격(plain) 가운데 사격이 아니고 피해가 가장 큰 것, 그런 것이 없고 사슬도 없으면 첫 맨 사격. 없으면 -1.
+static func _strongest(src: Array, chained: bool) -> int:
 	var best := -1
 	for i in src.size():
 		var a := src[i] as EnemyAttackData
-		if a == null or a.kind == EnemyAttackData.Kind.SHOOT:
+		if a == null or a.kind == EnemyAttackData.Kind.SHOOT or not plain(a):
 			continue
 		if best < 0 or _base(a) > _base(src[best]):
 			best = i
-	if best >= 0:
+	if best >= 0 or chained:
 		return best
 	for i in src.size():
-		if src[i] is EnemyAttackData:
+		if src[i] is EnemyAttackData and plain(src[i]):
 			return i
 	return -1
+
+
+## 순수 로직: 피해만 주는 맨 공격인가 (방패 세우기·장판·당기기·밀기·장막·깨우기 같은 독자 기술은 건드리지 않는다).
+static func plain(a: EnemyAttackData) -> bool:
+	return a != null and a.damage > 0 and a.spawn_on_strike == null and a.patch == null and a.pull_distance <= 0.0 			and a.push_distance <= 0.0 and a.curtain_px <= 0.0 and a.wake_stun_mult >= 1.0 and a.path_walls == null
+
+
+## 순수 로직: 목록에 짜 둔 사슬(이어치기·사슬 처음으로)이 있나.
+static func has_chain(src: Array) -> bool:
+	return src.any(func(x: Variant) -> bool:
+		return x is EnemyAttackData and ((x as EnemyAttackData).follow_up != null or (x as EnemyAttackData).chain_restart))
 
 
 ## 큰 공격이 아닌 것 가운데 예고가 under초보다 짧은 첫 공격 자리. 없으면 -1.
 static func _quick(src: Array, under: float, skip: int) -> int:
 	for i in src.size():
 		var a := src[i] as EnemyAttackData
-		if i != skip and a and a.windup < under:
+		if i != skip and a and a.windup < under and plain(a):
 			return i
 	return -1
 
