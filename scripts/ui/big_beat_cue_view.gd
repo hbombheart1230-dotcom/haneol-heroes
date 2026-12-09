@@ -179,6 +179,7 @@ func _draw() -> void:
 	var font := UiStyle.TITLE_FONT
 	if _done > 0.0:
 		var a := clampf(_done / 0.4, 0.0, 1.0)
+		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 먹 번짐 (Codex 12-10 "타격 연출에 묻힘")
 		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
 		return
 	var s := 1.25 - 0.25 * k

@@ -17,7 +17,7 @@ static func tick(e: Enemy) -> void:
 		return
 	if not e.has_meta(SAID) and fb.fx:  # 처음 한 번: '광폭 · 무적' 붓글씨 (무적이라는 걸 바로 읽게, Codex 12-10)
 		e.set_meta(SAID, true)
-		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 1.2), "광폭 · 무적", UiStyle.PAPER, 44, 2.2)
+		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 1.2), "광폭 · 무적", Color(1.0, 0.98, 0.94), 60, 2.6)
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < float(e.get_meta(NEXT, 0.0)):
 		return
