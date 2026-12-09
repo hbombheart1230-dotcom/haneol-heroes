@@ -28,6 +28,7 @@ var _marks: Array = []
 ## 처치 날림: 죽은 몸이 날아간다 (끝나면 몸을 지운다).
 var dead := false
 var _age := 0.0
+var _ghost_n := 0
 
 
 ## 기술 명중(ctx.hit, 한 번에 끊어 치는 명중)이 졸병 en에게 dmg를 줬다: 조건이 맞으면 날린다. 날렸으면 true.
@@ -151,6 +152,11 @@ func _physics_process(delta: float) -> void:
 		WalkArea.keep_enemy(en)
 		if en.sprite:
 			EnemySprite.tick(en, false)
+			en.sprite.modulate = Color(data.kill_bright, data.kill_bright, data.kill_bright)  # 효과 사이에서 몸이 먼저
+			en.sprite.scale *= data.kill_scale
+			_ghost_n += 1
+			if data.kill_ghost_every > 0 and _ghost_n % data.kill_ghost_every == 0:
+				AfterImage.spawn(en, AfterImage.BLACK, 0.25)
 	if en == null or not is_instance_valid(en) or en.health == null or (en.health.is_dead() and not dead) or not en.launch.active():
 		_finish()
 		return

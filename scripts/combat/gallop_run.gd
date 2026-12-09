@@ -70,6 +70,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 	if d == null:
 		return Vector2.INF
 	var g := of(e)
+	e.z_index = 0
 	var dt := e.get_physics_process_delta_time()
 	var to_hero := EnemySteer.dir_to_target(e)
 	var dist := e.global_position.distance_to(e.target.global_position) if e.target else 0.0
@@ -94,6 +95,7 @@ static func busy_velocity(e: Enemy) -> Vector2:
 	var dt := e.get_physics_process_delta_time()
 	var base := e.move_speed * e.speed_scale()
 	g.turn_w = 0.0
+	e.z_index = d.charge_z  # 돌진 예고·돌진 동안 앞 층 (velocity_of에서 되돌림)
 	if e.is_charging():  # 돌진 미끄러짐(트윈)이 몸을 옮긴다: 끝나면 달리던 빠르기 그대로 넘쳐 나간다
 		g.heading = a.aim_dir
 		g.run_out = true

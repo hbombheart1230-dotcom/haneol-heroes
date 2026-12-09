@@ -24,7 +24,9 @@ extends Resource
 @export var windup_run: float = 0.55
 ## 돌진·예고 달림 중 앞길의 졸병을 옆으로 밀친다 (말과 사람이 한 덩어리로 겹쳐 안 읽히던 것, Codex 12-09). 0이면 끔.
 @export var shove_px: float = 34.0
-@export var shove_knock: float = 260.0
+@export var shove_knock: float = 420.0
+## 돌진 예고·돌진 동안 기마를 둘레 졸병 위 층으로 (겹쳐도 말이 앞에 보이게).
+@export var charge_z: int = 3
 @export_group("그림 (판정 그대로)")
 ## 도는 쪽으로 기울기 (°, 가장 빨리 돌 때).
 @export var lean_deg: float = 11.0

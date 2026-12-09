@@ -45,7 +45,7 @@ func _draw() -> void:
 		for j in 3:  # 꺾이며 뻗는 금 세 마디, 끝으로 갈수록 가늘게
 			var seg := Vector2.RIGHT.rotated(ang + rng.randf_range(-0.5, 0.5)) * len / 3.0
 			seg.y *= 0.55  # 바닥에 납작하게
-			var w := 7.0 - 2.0 * j
+			var w := 11.0 - 3.0 * j
 			draw_set_transform(p, seg.angle(), Vector2.ONE)
 			draw_texture_rect(InkPaint.STROKE, Rect2(0.0, -w * 0.5, seg.length() * 1.1, w), false, Color(COLOR, a))
 			p += seg
