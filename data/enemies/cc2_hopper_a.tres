@@ -52,3 +52,4 @@ tint_mix = 0.32
 death_style = &"paper"
 behaviour = ExtResource("beh")
 sat_override = 1.62
+death_hold = 0.6

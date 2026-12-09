@@ -47,3 +47,4 @@ ghost_fire_scale = 1.25
 ; 난이도 어려움부터 켜지는 성질 (EnemyData.active_traits, 보통은 꺼짐)
 traits = Array[ExtResource("trait_script")]([ExtResource("trait_manchuria_crescent_guard"), ExtResource("g_growth_dash_end_normal")])
 sat_override = 1.4
+death_hold = 0.6
