@@ -20,6 +20,22 @@ static func plant_sec(cs: ChargeScaling) -> float:
 	return cs.release_plant
 
 
+## 단추를 누르고 아직 모으기 전(PRESSED, 단추 입력만)이면 모으기 기술의 press_walk, 아니면 1.
+## 이동 손가락 몸짓(GESTURE)은 걷는 손가락 자체라 늦추지 않는다.
+static func press_mult(c: SkillCaster) -> float:
+	if c.input.state != SkillInput.State.PRESSED or c.input.source != SkillInput.Source.BUTTON or c.kit == null:
+		return 1.0
+	var d: SkillDef = c.kit.charge
+	if d == null:
+		return 1.0
+	var cs := d.charge_scaling
+	if cs == null:
+		if _default_scaling == null:
+			_default_scaling = ChargeScaling.new()
+		cs = _default_scaling
+	return clampf(cs.press_walk, 0.0, 1.0)
+
+
 ## 걷기·내닫기 끝 미끄러짐을 지우고 sec초 제자리. dust면 발밑 먼지 (걷던 쪽으로).
 static func stop(p: Player, sec: float, dust: bool) -> void:
 	if p == null:

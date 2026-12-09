@@ -55,7 +55,7 @@ static func step(p: Player, delta: float) -> Vector2:
 			p._glide_vel = p._dash_dir * speed * p.dash_glide_ratio
 			p._glide_left = p.dash_glide_time
 		# 대시 직후엔 가속을 다시 기다리지 않는다 (대시 → 걷기 끊김 없이).
-		p._walk_vel = p.move_input * p.move_speed
+		p._walk_vel = p.move_input * p.move_speed * p.press_walk_mult  # 단추를 누른 채면 반 걸음 그대로 (12-10 C안 검토)
 		p._arrive_pending = true
 		p.dash_ended.emit()
 	return v

@@ -105,6 +105,7 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 		player.stand_left = maxf(player.stand_left - delta, 0.0)
 		ChargePlant.on_tick(player, c._is_charging_alive())  # 모으기 시작: 미끄러짐 없이 그 자리 (12-09)
 		player.walk_locked = c._is_charging_alive() or player.stand_left > 0.0  # 모으는 동안 이동 잠금 (끌기는 조준만), 칼바람 칼질 동안 제자리
+		player.press_walk_mult = ChargePlant.press_mult(c)  # 누른 첫 0.2초는 반 걸음 (12-10 C안)
 	for k in c._cd.keys():
 		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
 	c._counter_left = maxf(c._counter_left - delta, 0.0)

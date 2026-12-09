@@ -36,6 +36,8 @@ extends Resource
 @export var full_release_stop: float = 0.0
 ## 놓은 뒤 발이 박히는 시간(초, ChargePlant): 스틱을 쥐고 있어도 이만큼 걷지 않는다 + 먹 먼지. 0 = 예전 (바로 걸음).
 @export var release_plant: float = 0.22
+## 단추를 누른 첫 순간(모으기로 넘어가기 전, hold_threshold 0.2초) 걷기 배율 (사용자 12-10 C안: 반 걸음 → 모으기가 되면 딱 멈춤). 1 = 예전.
+@export var press_walk: float = 0.5
 @export var full_release_kick: float = 0.0
 @export var full_release_sfx: StringName = &""
 @export var full_release_haptic_ms: int = 0
