@@ -57,6 +57,6 @@ func _cut_slam_pairs(b: EnemyData) -> int:
 
 
 func test_shimazu_cut_and_slam_stand_alone_on_normal_only() -> void:
-	var src := load(SHIMAZU) as EnemyData
+	var src := UnframedBoss.of(load(SHIMAZU) as EnemyData)  # 보통 이어치기 문 공용 규칙 (시마즈 보스 틀은 read_level 1로 보통에도 이어침, test_boss_frame_levers)
 	assert_int(_cut_slam_pairs(BossLevels.apply(src, 0))).override_failure_message("보통에 가르기↔내려찍기 이어치기가 남음").is_equal(0)
 	assert_int(_cut_slam_pairs(BossLevels.apply(src, 1))).override_failure_message("어려움에 가르기↔내려찍기 이어치기가 없음").is_greater(0)

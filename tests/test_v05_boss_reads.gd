@@ -39,7 +39,7 @@ func test_normal_has_no_reads() -> void:
 		for level in [0, 2, 5]:
 			var ids := _ids(e.active_traits(level, 9, 0))
 			assert_bool(ids.has(&"boss_dash_punish") or ids.has(&"boss_habit")).override_failure_message("%s 보통 %d" % [id, level]).is_false()
-		for a in _all(BossLevels.apply(e, 0)):
+		for a in _all(BossLevels.apply(UnframedBoss.of(e), 0)):  # 보통 공용 규칙 (보스 틀은 read_level로 보통에도 피한 자리 이어치기, test_boss_frame_levers)
 			assert_bool(a.follow_if_evaded).override_failure_message(id).is_false()
 
 
@@ -60,7 +60,7 @@ func test_hard_and_hell_read_the_hero() -> void:
 
 
 func test_noryang_cut_slam_by_mode() -> void:
-	var e := _d("noryang_shimazu")
+	var e := UnframedBoss.of(_d("noryang_shimazu"))  # 단계 사다리 공용 규칙 (시마즈 보스 틀은 보통에도 피한 자리 이어치기, read_level)
 	var pairs := func(b: EnemyData, only_evaded: bool) -> int:
 		var n := 0
 		for a in _all(b):
