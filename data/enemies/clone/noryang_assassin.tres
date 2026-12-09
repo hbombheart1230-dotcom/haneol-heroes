@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="CloneData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/clone_data.gd" id="1"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/trait_ink_burst.tres" id="2_smoke"]
 
 [resource]
 script = ExtResource("1")
@@ -10,5 +9,4 @@ trigger_px = 300.0
 side_px = 120.0
 life = 9.0
 every = 12.0
-decoy_alpha = 0.7
-puff = ExtResource("2_smoke")
+decoy_alpha = 0.6

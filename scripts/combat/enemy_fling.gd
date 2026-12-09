@@ -95,6 +95,7 @@ static func kill(en: Enemy, d: EnemyFlingData = null) -> bool:
 	dir = dir.normalized() if dir.length_squared() > 0.01 else Vector2.DOWN
 	_launch(en, dir, en._last_damage, p, d, k, 1.0)
 	en.set_physics_process(false)  # 죽은 몸은 이 노드가 옮긴다 (게임·손으로 굴리는 시뮬 같게)
+	en.z_index = d.kill_z  # 날아가는 몸이 번개·먼지·숫자 효과에 묻히지 않게 위로 (12-09 Codex: 몸 윤곽 먼저)
 	return true
 
 

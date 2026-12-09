@@ -72,7 +72,8 @@ func _physics_process(delta: float) -> void:
 			_cool = data.cooldown
 			copies += 1
 			if data.burst_vfx:
-				Feedback.vfx_burst(data.burst_vfx, _from, -_dir)  # 떠난 자리 먹 터짐 (12-09)
+				Feedback.vfx_burst(data.burst_vfx, _from, -_dir)
+			AfterImage.spawn(enemy, AfterImage.BLACK, 0.35)  # 떠난 자리 검은 잔상 (12-09 Codex: 검은 자객 = 검은 잔상)
 			TraitTips.meet(enemy)
 	if _left > 0.0:
 		if _blocked() or enemy.has_meta(EnemyDeathPose.META):  # 내닫는 중에 기절·밀림·쓰러짐이면 멈춤 (독립 검토)

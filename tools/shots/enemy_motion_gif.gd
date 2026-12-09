@@ -7,6 +7,7 @@ extends SceneTree
 
 const RIDER := "res://data/enemies/manchuria_ring_rider.tres"
 const GRUNT := "res://data/enemies/waegun_soldier.tres"
+const LEADER := "res://data/enemies/waegun_elite.tres"
 const OUT_SIZE := Vector2i(360, 640)
 
 var _strikes := 0
@@ -51,6 +52,7 @@ func _run() -> void:
 		var d := load(GRUNT) as EnemyData
 		for i in 6:  # 영웅 왼쪽 가까이 한 무리: 영웅이 천천히 걸어 나가면 따라 걷는다 (걸음·박자·몸 돌림이 가까이 보이게)
 			foes.append(spawner.spawn_at(d, spot + Vector2(-170.0 - float(i % 2) * 60.0, -120.0 + float(i) * 48.0)))
+		foes.append(spawner.spawn_at(load(LEADER) as EnemyData, spot + Vector2(-300.0, 0.0)))  # 무리 우두머리 (정예): 엇박
 	for e in foes:
 		e.health.max = 999999
 		e.health.current = 999999

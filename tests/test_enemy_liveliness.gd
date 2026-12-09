@@ -78,3 +78,17 @@ func test_gallop_breaks_off_before_turning() -> void:
 	g.run_out = true
 	assert_bool(g.break_off(d.runout_px - 1.0, d)).is_true()  # 멀어질 때까지 곧게
 	assert_bool(g.break_off(d.runout_px + 1.0, d)).is_false()
+
+
+func test_rhythm_groups_and_off_beat_leader() -> void:
+	var d := EnemyMotionData.new()
+	var grunt: Enemy = auto_free(Enemy.new())
+	grunt.data = EnemyData.new()
+	var lead: Enemy = auto_free(Enemy.new())
+	lead.data = EnemyData.new()
+	lead.data.is_elite = true
+	assert_bool(EnemyMotion.leader(lead)).is_true()
+	assert_float(EnemyMotion.jitter(lead, d)).is_equal(d.leader_rate)
+	var g := EnemyMotion.group(grunt, d)
+	assert_int(g).is_between(0, d.rhythm_groups - 1)
+	assert_float(EnemyMotion.jitter(grunt, d)).is_between(1.0 - d.rate_jitter, 1.0 + d.rate_jitter)
