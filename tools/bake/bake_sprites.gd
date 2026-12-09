@@ -127,10 +127,7 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	if job.has("prop"):  # 뼈에 붙이는 소품 (북)
 		BoneProp.apply(model, job["prop"])
 	if job.has("recolor"):
-		if job["recolor"].has("regions"):  # 부위별 색 (tools/bake/recolor_regions.gd)
-			RecolorRegions.apply(model, job["recolor"])
-		else:
-			_recolor(model, job["recolor"])
+		_recolor(model, job["recolor"])
 	_post = _make_post(job) if job.get("style", "") == "ink" else null
 	_skel = _find_skeleton(model)
 	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer

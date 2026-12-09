@@ -5,10 +5,10 @@
   "frame": 160,
   "style": "ink",
   "ink": {
-    "inner_line": 0.1,
+    "inner_line": 0.0,
     "line_px": 1.6,
-    "wash_amount": 0.5,
-    "grain": 0.05
+    "wash_amount": 0.25,
+    "grain": 0.0
   },
   "lossy_quality": 0.5,
   "anims": [
@@ -75,17 +75,8 @@
       "end": 2.4
     }
   ],
-  "recolor": {
-    "stops": [
-      "#12151c",
-      "#2f3d58",
-      "#5d7299",
-      "#d9d6cc"
-    ],
-    "mix": 0.9,
-    "gain": 1.8,
-    "contrast": 1.15,
-    "roughness": 0.65,
-    "specular": 0.25
+  "light": {
+    "key": 1.7,
+    "ambient": 1.1
   }
 }
