@@ -170,7 +170,7 @@ func _restore() -> void:
 	_uncount()
 	if is_instance_valid(enemy):
 		enemy.remove_meta(LEAP_GOAL)
-		if enemy.attack and enemy.attack.data \n				and (style != EnemyAttackData.LeapStyle.JUMP or enemy.attack.data.leap_behind_px > 0.0):
+		if enemy.attack and enemy.attack.data and (style != EnemyAttackData.LeapStyle.JUMP or enemy.attack.data.leap_behind_px > 0.0):
 			puff(enemy)  # 나타나는 자리에 연기 (그림자 걸음)·흙 터짐 (땅굴). 뛰기는 착지 먼지가 따로
 	for c in _hidden:
 		if is_instance_valid(c):
