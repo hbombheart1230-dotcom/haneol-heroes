@@ -5,7 +5,7 @@ extends Node2D
 ## move_to가 있으면 그 자리로 미끄러지며 흐려진다 (분신이 진짜 자리에서 갈라져 나감).
 
 const BLACK := Color(0.03, 0.02, 0.05, 0.85)
-const INK := Color(0.5, 0.66, 1.0, 0.5)
+const INK := Color(0.38, 0.58, 1.0, 0.42)
 
 var tex: Texture2D
 var flip := false
@@ -15,6 +15,9 @@ var color := BLACK
 var life := 0.45
 var from := Vector2.ZERO
 var to := Vector2.INF
+## 따라 그리기: 이 적의 지금 칸을 grow배로 매 프레임 (날아가는 몸 뒤 검은 테두리).
+var follow: Enemy
+var grow := 1.0
 var _t := 0.0
 
 
@@ -43,10 +46,30 @@ static func spawn(e: Enemy, col: Color, life_s: float = 0.45, move_to: Vector2 =
 	return a
 
 
+## en 뒤에 grow배 검은 몸을 life초 동안 붙인다 (윤곽 대비, 효과 한가운데서도 몸이 먼저 읽히게).
+static func outline(en: Enemy, col: Color, grow_k: float, life_s: float) -> AfterImage:
+	var a := spawn(en, col, life_s)
+	if a:
+		a.follow = en
+		a.grow = grow_k
+		a.z_index = en.z_index - 1
+	return a
+
+
 func _process(delta: float) -> void:
 	_t += delta
-	if _t >= life:
+	if _t >= life or (follow != null and not is_instance_valid(follow)):
 		queue_free()
+		return
+	if follow != null and follow.sprite and follow.sprite.sprite_frames and follow.sprite.sprite_frames.has_animation(follow.sprite.animation):
+		var s := follow.sprite
+		tex = s.sprite_frames.get_frame_texture(s.animation, s.frame)
+		flip = s.flip_h
+		scale_v = s.global_scale * grow
+		offset_v = s.offset
+		global_position = s.global_position
+		z_index = follow.z_index - 1
+		queue_redraw()
 		return
 	if to != Vector2.INF:
 		var k := 1.0 - pow(1.0 - minf(_t / (life * 0.5), 1.0), 3.0)
@@ -58,7 +81,8 @@ func _draw() -> void:
 	if tex == null:
 		return
 	var c := color
-	c.a *= 1.0 - _t / maxf(life, 0.001)
+	if follow == null:
+		c.a *= 1.0 - _t / maxf(life, 0.001)
 	var sz := tex.get_size() * scale_v
 	var r := Rect2(offset_v * scale_v - sz * 0.5, sz)
 	if flip:
