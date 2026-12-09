@@ -88,14 +88,16 @@ static var stage_line_mult: float = 1.0
 
 @export_group("적장 예고 (메인 12-10, 적장 위협 고치기)")
 ## 큰 공격(CommanderKit.BIG): 붓 획 굵기 배율, 끊김 배율 (작을수록 길게 이어진 획). 작은 공격은 기본 획 그대로.
-@export var big_width_mult: float = 1.6
-@export_range(0.0, 1.0) var big_gap_mult: float = 0.35
+@export var big_width_mult: float = 2.2
+@export_range(0.0, 1.0) var big_gap_mult: float = 0.1
 ## 주인 테: 붉은 예고 테 바깥에 등급 색 붓 띠 (정예 보라·중간 우두머리 짙은 먹흰빛) — 누구 공격인지.
 ## 빨강(예고)·금빛(무력화·반격, 우두머리 틀 규칙) 아닌 색만. 옥색은 한산 갑판에 묻혀 뺌 (12-10 gif). 한지 밑획 바깥 가장자리에 (어두운 바닥 위).
 @export var elite_rim: Color = Color(0.72, 0.52, 1.0)
 @export var mid_rim: Color = Color(0.98, 0.97, 0.93)
-@export var owner_rim_width: float = 7.0
-@export_range(0.0, 1.0) var owner_rim_alpha: float = 0.95
+@export var owner_rim_width: float = 10.0
+## 주인 테 바깥 가는 먹 선 (밝은 바닥·기술 효과 위에서도 테가 뜨게, Codex 12-10 '테가 너무 옅다').
+@export var owner_edge_width: float = 3.0
+@export_range(0.0, 1.0) var owner_rim_alpha: float = 1.0
 
 @export_group("치기 직전 (먹 선 짙어짐)")
 ## 붓 획 굵기 배율, 진하기.
