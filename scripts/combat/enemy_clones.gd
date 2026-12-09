@@ -114,8 +114,9 @@ func split(hero_at: Vector2) -> void:
 
 
 func _clear() -> void:
-	for d in _decoys:
-		vanish(d)
+	for d: Variant in _decoys:  # 이미 풀린 가짜는 형 인자(Enemy)로 넘기면 SCRIPT ERROR라 먼저 거른다 (노량 보통 시뮬 12-09)
+		if is_instance_valid(d):
+			vanish(d as Enemy)
 	_decoys.clear()
 
 
