@@ -60,7 +60,15 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 	var near_max := NEAR_MAX
 	var far := FAR
 	var long := false
-	if sloppy:
+	var close := close_reach(c)
+	if close > 0.0:  # 제자리 칼질 4번 (순신 칼바람 12-09): 사람처럼 적이 칼끝 안에 들 때 다 모아 쓴다 (멀리 쏘는 4번 규칙은 빗나감만 남김)
+		if is_instance_valid(sim.boss) and not sim.boss.health.is_dead() 				and sim.boss.global_position.distance_to(sim.player.global_position) <= close:
+			near = sim.boss  # 우두머리가 칼끝 안이면 그쪽으로 (부채 뒤에 두지 않게)
+			d = 0.0
+		if d > close:
+			return false
+		long = not sloppy
+	elif sloppy:
 		if d > near_max:
 			return false
 	elif _volley(sim, list) or d > far:
@@ -80,6 +88,12 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 	casts += 1
 	long_casts += 1 if long else 0
 	return true
+
+
+## 4번이 제자리 가까이 베는 기술이면 그 닿는 거리(px, 칼끝 85%), 아니면 -1 (멀리 쏘는 4번).
+static func close_reach(c: SkillCaster) -> float:
+	var ch := c.kit.charge if c.kit else null
+	return (ch as BladeStormSkill).radius * 0.85 if ch is BladeStormSkill else -1.0
 
 
 static func _nearest(sim: BossSim, list: Array) -> Enemy:
