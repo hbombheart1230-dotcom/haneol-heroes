@@ -2,7 +2,11 @@
 usage: python -I threat_table.py <dir> [out.json]
 """
 import collections, json, math, os, re, statistics as stt, sys
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
+# atk fields (defined early)
+T, TIER, ID, KD, WU, DMG, R, ANG, LEN, WID, REC, CD, CHAIN, DIST, ON, GW, GN, DASH, HIT, HDMG, WAVE, FOL, CTR, PH, ACT = range(25)
 LINE = re.compile(r"\[vs-threat\] game (\S+) miss (\d+)% seed (\d+): (\{.*\})")
 ORDER = ["hansan_1592", "manchuria_395", "gyeongbokgung_1433", "chochungdo", "myeongnyang_1597", "yodong_402", "tsushima_1419",
          "chochungdo2_garden", "noryang_1598", "silla_relief_400", "four_garrisons_1443", "mukpodo_garden"]
@@ -12,24 +16,35 @@ KO = {"hansan_1592": "한산", "manchuria_395": "만주", "gyeongbokgung_1433": 
 KIND = ["내려찍기", "사격", "충격파", "부채꼴", "돌진", "끌기", "찌르기"]
 TIERS = ["elite", "mid", "boss"]
 TKO = {"elite": "정예", "mid": "중장", "boss": "대장", "grunt": "졸병", "other": "기타"}
-# atk fields
-T, TIER, ID, KD, WU, DMG, R, ANG, LEN, WID, REC, CD, CHAIN, DIST, ON, GW, GN, DASH, HIT, HDMG, WAVE, FOL, CTR, PH, ACT = range(25)
 
+LINE_A = re.compile(r"\[vs-threat-atk\] game (\S+) miss (\d+)% seed (\d+): (\[.*\])")
+LINE_C = re.compile(r"\[vs-threat-cmd\] game (\S+) miss (\d+)% seed (\d+): (\{.*\})")
 runs = collections.defaultdict(list)
-seen = set()
+part = collections.defaultdict(lambda: {"atk": {}, "cmd": {}, "sum": None})
 for root, _, files in os.walk(sys.argv[1]):
     for f in files:
+        if not f.endswith(".txt") or f == "tag_lines.txt":
+            continue
         try:
             txt = open(os.path.join(root, f), encoding="utf-8", errors="replace").read()
         except OSError:
             continue
         for m in LINE.finditer(txt):
-            st = m.group(1).split("/")[0]
-            key = (st, m.group(2), m.group(3))
-            if key in seen:
-                continue
-            seen.add(key)
-            runs[st].append(json.loads(m.group(4)))
+            part[(m.group(1).split("/")[0], m.group(2), m.group(3))]["sum"] = json.loads(m.group(4))
+        for m in LINE_A.finditer(txt):
+            a = json.loads(m.group(4).replace("inf", "1e9"))
+            part[(m.group(1).split("/")[0], m.group(2), m.group(3))]["atk"][(a[T], a[ID])] = a
+        for m in LINE_C.finditer(txt):
+            c = json.loads(m.group(4))
+            part[(m.group(1).split("/")[0], m.group(2), m.group(3))]["cmd"][(c["id"], c["wave"], c["t"])] = c
+for (st, _, _), d in part.items():
+    if d["sum"] is None:
+        continue
+    r = d["sum"]
+    if "atk" not in r:
+        r["atk"] = sorted(d["atk"].values(), key=lambda a: a[T])
+        r["cmd"] = list(d["cmd"].values())
+    runs[st].append(r)
 
 med = lambda xs: stt.median(xs) if xs else float("nan")
 pct = lambda a, b: 100.0 * a / b if b else float("nan")
