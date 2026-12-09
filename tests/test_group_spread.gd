@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 나오는 순간이 프레임 몇 개에 흩어진다. 나오는 수는 그대로 (사용자 폴드 7 "몹이 갑자기 많이 확 뜰 때" 끊김).
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const COMMANDER := "res://data/enemies/waegun_commander.tres"
+const COMMANDER := "res://data/enemies/jurchen_chieftain.tres"  # 단계 부하를 부르는 우두머리 (와키자카는 보스 틀: 부르기는 광폭 때만, 12-09)
 
 var player: Player
 var sp: EnemySpawner

@@ -55,18 +55,14 @@ func test_commander_chases_and_rage_grows_stagger_gauge() -> void:
 	assert_float(b.move_speed).is_equal(b.data.boss_feel.chase_speed)
 	assert_float(b.move_speed).is_greater(b.data.move_speed)
 	var g0 := b.poise.gauge_max
-	BossPhases.enter(b, b.data.phases[0])  # 66% 전환
+	BossPhases.enter(b, b.data.phases[0])  # 50% 전환 (보스 틀: 두 단계, 12-09)
 	assert_float(b.poise.gauge_max).is_equal_approx(g0 * 1.5, 0.01)
-	BossPhases.enter(b, b.data.phases[1])  # 33% 격노
-	assert_float(b.poise.immune_left).is_greater(7.0)
-	assert_int(b.poise.on_damage(b.health.max)).is_equal(EnemyPoise.Event.NONE)  # 격노 동안 휘청 없음
-	b.poise.tick(9.0)
-	assert_int(b.poise.on_damage(roundi(b.poise.gauge_max) + 1)).is_equal(EnemyPoise.Event.STAGGER)
+	assert_float(b.poise.immune_left).is_equal(0.0)  # 보스 틀: 휘청 면역 없음
 
 
 func test_rage_triple_charge_reaims_each_time() -> void:
 	var d := _d(COMMANDER_PATH)
-	var rage: BossPhaseData = d.phases[1]
+	var rage: BossPhaseData = d.phases.back()
 	var first: EnemyAttackData = null
 	for a: EnemyAttackData in rage.patterns:
 		if a.follow_up and a.follow_up.kind == a.kind:
@@ -79,7 +75,7 @@ func test_rage_triple_charge_reaims_each_time() -> void:
 		a = a.follow_up
 		n += 1
 	assert_int(n).is_equal(3)
-	assert_float(rage.cooldown_mult).is_equal(0.75)
+	assert_float(rage.cooldown_mult).is_equal(1.0)  # 보스 틀: 빨라짐은 광폭(frenzy_cooldown_mult) 한 곳
 
 
 func test_flag_slows_hero_inside_and_speeds_allies() -> void:

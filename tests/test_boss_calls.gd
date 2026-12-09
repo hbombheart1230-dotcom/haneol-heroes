@@ -36,7 +36,7 @@ func _wait_ms(ms: int) -> void:
 func test_boss_calls_formations_at_40_25_10() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	boss.health.current = roundi(boss.health.max * 0.5)
 	BossCalls.on_damaged(boss)
 	assert_int(sp.formations.size()).is_equal(0)  # 50%: 아직
@@ -104,7 +104,7 @@ func test_every_stage_mid_trio_calls_on_each_death_but_last() -> void:
 func test_boss_call_waits_out_phase_invuln() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	boss.phase_invuln = 10.0
 	boss.health.current = roundi(boss.health.max * 0.39)
 	BossCalls.on_damaged(boss)
@@ -119,7 +119,7 @@ func test_no_call_during_finale() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	sp.waves.data.call_tries = 2
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	sp.finale_until_ms = GameTime.now_ms() + 100000
 	boss.health.current = roundi(boss.health.max * 0.39)
 	BossCalls.on_damaged(boss)
@@ -150,7 +150,7 @@ func test_calls_ignore_the_alive_cap() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
 	sp.waves.data.call_tries = 1
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	var n := sp.waves.data.call_formation.count
 	sp.max_alive = 1 + n * 2 - 1 - sp.waves.data.alive_cap_add  # 우두머리 + 한 묶음만 들어가는 상한
 	boss.health.current = roundi(boss.health.max * 0.09)
@@ -166,7 +166,7 @@ func test_calls_ignore_the_alive_cap() -> void:
 func test_waiting_call_dropped_when_caller_dies() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	boss.phase_invuln = 10.0  # 잠깐 막힘 (단계 전환 무적)
 	boss.health.current = roundi(boss.health.max * 0.39)
 	BossCalls.on_damaged(boss)
@@ -182,7 +182,7 @@ func test_waiting_call_dropped_when_caller_dies() -> void:
 func test_waiting_call_dropped_after_zone_hop() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	boss.phase_invuln = 10.0
 	boss.health.current = roundi(boss.health.max * 0.39)
 	BossCalls.on_damaged(boss)
@@ -198,7 +198,7 @@ func test_waiting_call_dropped_after_zone_hop() -> void:
 func test_fully_blocked_formation_counts_as_dropped() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	sp.blocked_check = func(_p: Vector2, _r: float) -> bool: return true  # 어디든 막힘
 	boss.health.current = roundi(boss.health.max * 0.39)
 	BossCalls.on_damaged(boss)
@@ -211,7 +211,7 @@ func test_fully_blocked_formation_counts_as_dropped() -> void:
 func test_queued_call_waits_out_phase_invuln() -> void:
 	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
 	var sp := _spawner("hansan_1592")
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	boss.health.current = roundi(boss.health.max * 0.09)
 	BossCalls.on_damaged(boss)  # 40·25·10% 한꺼번에: 1 + 1 + 2 = 넷, 대형 하나만 바로
 	assert_int(sp.formations.size()).is_equal(1)
@@ -260,7 +260,7 @@ func test_call_flashes_edge_on_hud() -> void:
 	sp.target = hero
 	sp.max_alive = 40
 	sp.set_waves(st.waves.duplicate() as WaveSetData)
-	var boss := _enemy(sp, st.boss)
+	var boss := _enemy(sp, UnframedBoss.of(st.boss))  # 문턱 부르기 공용 규칙 (와키자카 보스 틀은 부르지 않는다, test_boss_frame_frenzy)
 	boss.health.current = roundi(boss.health.max * 0.39)
 	BossCalls.on_damaged(boss)
 	var edge := hud.get_node_or_null("CallEdge") as CallEdge

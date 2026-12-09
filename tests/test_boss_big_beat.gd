@@ -49,7 +49,7 @@ func _beat() -> BigBeatData:
 
 
 func _boss() -> Enemy:
-	var b: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	var b: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2.ZERO)  # 공용 규칙 (와키자카 보스 틀은 test_boss_frame)
 	b.set_physics_process(false)
 	b.attack.state = EnemyAttack.State.READY
 	b.attack.hold_left = 0.0

@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 켜면 첫 시각 뒤 외침 한 박자 → 먹 번짐 예고 → 부하. max_minions를 넘지 않는다.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const COMMANDER := "res://data/enemies/waegun_commander.tres"
+const COMMANDER := "res://data/enemies/jurchen_chieftain.tres"  # 단계마다 부하를 부르는 우두머리 (와키자카는 보스 틀: 부르기는 광폭 때만, 12-09)
 const BOSSES := ["waegun_commander", "boss_general", "jurchen_chieftain", "cc_frog"]
 const DT := 1.0 / 60.0
 

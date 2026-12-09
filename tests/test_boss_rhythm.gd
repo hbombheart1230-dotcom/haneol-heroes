@@ -117,7 +117,7 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 			assert_int(int(a.follow_up.kind)).is_not_equal(int(a.kind))  # 이어치기도 같은 종류 연속 아님
 	for a: EnemyAttackData in boss.patterns:
 		assert_object(a.follow_up).is_null()  # 1단계는 홑공격만
-	assert_int(boss.phases.size()).is_equal(2)  # 3단계 (66%·33%)
+	assert_int(boss.phases.size()).is_equal(1 if boss.boss_feel and boss.boss_feel.frame else 2)  # 3단계 (66%·33%), 보스 틀은 2단계 (50%)
 	var combos := 0
 	for ph: BossPhaseData in boss.phases:
 		combos = 0
@@ -175,8 +175,9 @@ func test_other_bosses_keep_old_rotation() -> void:
 ## --- 단계 전환 ---
 
 func test_phase_transition_beat_then_pick_then_summons_behind_boss() -> void:
-	var b := _boss()
-	var f: BossFeelData = COMMANDER.boss_feel
+	var d := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData  # 단계 부하를 부르는 우두머리 (와키자카는 보스 틀: 부르기는 광폭 때만)
+	var b := _boss(d)
+	var f: BossFeelData = d.boss_feel
 	var picks := [0]
 	sp.breather.connect(func(_s: bool) -> void: picks[0] += 1)
 	b.health.damage(roundi(b.health.max * 0.4))
@@ -188,7 +189,7 @@ func test_phase_transition_beat_then_pick_then_summons_behind_boss() -> void:
 	assert_int(picks[0]).is_equal(1)
 	assert_int(sp._warnings).is_equal(0)
 	_step(b, f.summon_delay - f.pick_delay)
-	assert_int(sp._warnings).is_equal(COMMANDER.phases[0].summon.size())
+	assert_int(sp._warnings).is_equal(d.phases[0].summon.size())
 	for c in sp.get_children():
 		if c is SpawnWarning:  # 보스 뒤(영웅 반대편)
 			assert_float((c as Node2D).global_position.distance_to(player.global_position)) \
@@ -197,7 +198,7 @@ func test_phase_transition_beat_then_pick_then_summons_behind_boss() -> void:
 
 
 func test_summons_capped_by_max_minions() -> void:
-	var b := _boss()
+	var b := _boss(UnframedBoss.of(COMMANDER))  # 공용 부하 상한 (보스 틀은 부르지 않는다)
 	var stg := BossStaging.of(b)
 	var soldier: EnemyData = load("res://data/enemies/waegun_soldier.tres")
 	for i in 2:
