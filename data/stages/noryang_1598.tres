@@ -54,6 +54,7 @@
 
 [ext_resource type="Resource" path="res://data/enemies/myeong_ashigaru.tres" id="e_myeong_ashigaru"]
 [ext_resource type="Resource" path="res://data/enemies/noryang_dark_ninja.tres" id="e_myeong_dark_ninja"]
+[ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_dark_ninja"), ExtResource("e_waegun_soldier"), ExtResource("e_myeong_ashigaru")])
@@ -174,6 +175,7 @@ boss_at = Vector2(78, -1114)
 
 [resource]
 script = ExtResource("1_theme")
+tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_noryang_fire_arrows")])
 id = &"noryang_1598"

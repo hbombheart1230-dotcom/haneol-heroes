@@ -63,6 +63,7 @@
 [ext_resource type="Resource" path="res://data/enemies/mk_mantis_chief.tres" id="e_mk_squirrel"]
 [ext_resource type="Resource" path="res://data/stages/occluders/props_only.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/mukpodo_garden.tres" id="bank"]
+[ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -194,6 +195,7 @@ look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
+tier_look = ExtResource("tier_look")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_mukpodo_ink_pool")])
 id = &"mukpodo_garden"
 telegraph_line_mult = 1.9

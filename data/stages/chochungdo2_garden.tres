@@ -58,6 +58,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="gt_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/v05_dash_dive.tres" id="gt_1"]
+[ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect"), ExtResource("e_cc2_stalker"), ExtResource("e_cc2_mouse"), ExtResource("e_cc2_insect")])
@@ -180,6 +181,7 @@ look = ExtResource("look_pond")
 
 [resource]
 script = ExtResource("1_theme")
+tier_look = ExtResource("tier_look")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_bamboo_fall")])
 id = &"chochungdo2_garden"
 year_label = "사임당이 자란 오죽헌 뒤뜰"
