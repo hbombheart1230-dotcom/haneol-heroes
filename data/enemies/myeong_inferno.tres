@@ -151,7 +151,7 @@ knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
 ; 명량: 수치·동작은 waegun_elite 그대로, 그림은 받은 모델 5을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
-display_name = "도도 다카토라"
+display_name = "왜 수군 대장 · 도도 다카토라"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.1223
 shot_scale = 1.3

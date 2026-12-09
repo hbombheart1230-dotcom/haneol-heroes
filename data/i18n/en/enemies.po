@@ -37,8 +37,8 @@ msgid "가지색 쇠똥벌레"
 msgstr "Eggplant Dung Beetle"
 
 #: data/enemies/cc2_frog.tres:display_name
-msgid "창 머구리"
-msgstr "Spear Frog"
+msgid "창 머구리 · 뾰족이"
+msgstr "Spear Frog · Pointy"
 
 #: data/enemies/cc2_hopper_a.tres:display_name
 msgid "풀숲 메뚜기 궁수"
@@ -85,8 +85,8 @@ msgid "맨드라미 쇠똥벌레"
 msgstr "Cockscomb Dung Beetle"
 
 #: data/enemies/cc_beetle_drummer.tres:display_name
-msgid "쇠똥벌레 북잡이"
-msgstr "Dung Beetle Drummer"
+msgid "쇠똥벌레 북잡이 · 구르미"
+msgstr "Dung Beetle Drummer · Rolly"
 
 #: data/enemies/cc_frog.tres:seal_label
 msgid "끌어와라!"
@@ -105,16 +105,16 @@ msgid "방아깨비 궁수"
 msgstr "Grasshopper Archer"
 
 #: data/enemies/cc_hopper_captain.tres:display_name
-msgid "방아깨비 명궁"
-msgstr "Grasshopper Marksman"
+msgid "방아깨비 명궁 · 콩닥이"
+msgstr "Grasshopper Marksman · Pitter-Pat"
 
 #: data/enemies/cc_mantis.tres:display_name
-msgid "버마재비 검객"
-msgstr "Mantis Swordsman"
+msgid "버마재비 검객 · 쌍낫"
+msgstr "Mantis Swordsman · Twin Sickle"
 
 #: data/enemies/cc_mantis_captain.tres:display_name
-msgid "풀숲 칼잡이"
-msgstr "Grass Blade"
+msgid "풀숲 칼잡이 · 풀잎날"
+msgstr "Grass Blade · Leafedge"
 
 #: data/enemies/cc_mouse.tres:display_name
 msgid "수박 들쥐"
@@ -157,8 +157,8 @@ msgid "거란 백인장 · 사발로"
 msgstr "Khitan Centurion · Sabalo"
 
 #: data/enemies/elite_warrior_captain.tres:display_name
-msgid "거란 정예병"
-msgstr "Khitan Elite"
+msgid "거란 정예병 · 구발"
+msgstr "Khitan Elite · Gubal"
 
 #: data/enemies/enemy_ai.tres:label
 msgid "철갑"
@@ -173,16 +173,16 @@ msgid "분열"
 msgstr "Split"
 
 #: data/enemies/fg_archer.tres:display_name
-msgid "여진 털가죽 궁수"
-msgstr "Jurchen Fur Archer"
+msgid "여진 털가죽 궁수 · 보을가"
+msgstr "Jurchen Fur Archer · Boeulga"
 
 #: data/enemies/fg_driver.tres:display_name
-msgid "여진 몰이꾼"
-msgstr "Jurchen Herder"
+msgid "여진 몰이꾼 · 후란두"
+msgstr "Jurchen Herder · Hurandu"
 
 #: data/enemies/fg_rider.tres:display_name
-msgid "여진 기마"
-msgstr "Jurchen Rider"
+msgid "여진 기마 · 다라치"
+msgstr "Jurchen Rider · Darachi"
 
 #: data/enemies/fg_shieldman.tres:display_name
 msgid "여진 방패병"
@@ -201,8 +201,8 @@ msgid "적장 퇴각"
 msgstr "Enemy Commander Retreats"
 
 #: data/enemies/four_garrisons_chief.tres:display_name
-msgid "이만주"
-msgstr "Li Manzhu"
+msgid "건주 추장 · 이만주"
+msgstr "Jianzhou Chieftain · Li Manzhu"
 
 #: data/enemies/four_garrisons_hound.tres:
 msgid "사냥개 넣기"
@@ -249,8 +249,8 @@ msgid "여진 용사 · 파사보"
 msgstr "Jurchen Brave · Pasabo"
 
 #: data/enemies/jurchen_elite_captain.tres:display_name
-msgid "여진 정예병"
-msgstr "Jurchen Elite"
+msgid "여진 정예병 · 고롱개"
+msgstr "Jurchen Elite · Gorongge"
 
 #: data/enemies/jurchen_heavy.tres:display_name
 msgid "여진 장사"
@@ -297,8 +297,8 @@ msgid "비 머구리 · 빗방울"
 msgstr "Rain Frog · Raindrop"
 
 #: data/enemies/mk_squirrel.tres:display_name
-msgid "도적 다라미"
-msgstr "Thief Squirrel"
+msgid "도적 다라미 · 알밤이"
+msgstr "Thief Squirrel · Chestnut"
 
 #: data/enemies/mukpodo_squirrel.tres:seal_label
 msgid "알은 다 내 것이다!"
@@ -329,8 +329,8 @@ msgid "대장기를 세워라!"
 msgstr "Raise the Flag!"
 
 #: data/enemies/myeongnyang_kurushima.tres:display_name
-msgid "구루시마 미치후사"
-msgstr "Kurushima Michifusa"
+msgid "왜 수군 선봉장 · 구루시마 미치후사"
+msgstr "Wa Navy Vanguard · Kurushima Michifusa"
 
 #: data/enemies/myeong_ashigaru.tres:display_name
 msgid "왜군 창병"
@@ -341,16 +341,16 @@ msgid "왜군 검은 자객"
 msgstr "Wae Black Assassin"
 
 #: data/enemies/myeong_inferno.tres:display_name
-msgid "도도 다카토라"
-msgstr "Todo Takatora"
+msgid "왜 수군 대장 · 도도 다카토라"
+msgstr "Wa Navy Commander · Todo Takatora"
 
 #: data/enemies/myeong_ronin.tres:display_name
-msgid "왜군 삿갓 낭인"
-msgstr "Wae Hatted Ronin"
+msgid "왜군 삿갓 낭인 · 니시무라 한베에"
+msgstr "Wae Hatted Ronin · Nishimura Hanbei"
 
 #: data/enemies/myeong_shadow.tres:display_name
-msgid "모리 다카마사"
-msgstr "Mori Takamasa"
+msgid "왜군 쌍칼 검객 · 모리 다카마사"
+msgstr "Wae Twin-Blade Swordsman · Mori Takamasa"
 
 #: data/enemies/myeong_skull_ninja.tres:display_name
 msgid "왜군 해골 자객"
@@ -373,16 +373,16 @@ msgid "왜군 조총 무사"
 msgstr "Wae Musketeer"
 
 #: data/enemies/noryang_ironclad.tres:display_name
-msgid "왜군 철갑병"
-msgstr "Wae Ironclad"
+msgid "왜군 철갑병 · 가바야마 히사타카"
+msgstr "Wae Ironclad · Kabayama Hisataka"
 
 #: data/enemies/noryang_lantern.tres:display_name
-msgid "소 요시토시"
-msgstr "So Yoshitoshi"
+msgid "왜군 등불 무사 · 소 요시토시"
+msgstr "Wae Lantern Warrior · So Yoshitoshi"
 
 #: data/enemies/noryang_ninja.tres:display_name
-msgid "왜군 그림자 자객"
-msgstr "Wae Shadow Assassin"
+msgid "왜군 그림자 자객 · 쓰지 겐파치"
+msgstr "Wae Shadow Assassin · Tsuji Genpachi"
 
 #: data/enemies/noryang_shimazu.tres:seal_label
 msgid "물러서는 척!"
@@ -397,8 +397,8 @@ msgid "길이 막혔다!"
 msgstr "Path Blocked!"
 
 #: data/enemies/noryang_shimazu.tres:display_name
-msgid "시마즈 요시히로"
-msgstr "Shimazu Yoshihiro"
+msgid "왜 수군 총대장 · 시마즈 요시히로"
+msgstr "Wa Navy Supreme Commander · Shimazu Yoshihiro"
 
 #: data/enemies/silla_archer.tres:display_name
 msgid "왜 궁대장 · 사쓰오"
@@ -453,8 +453,8 @@ msgid "왜구 궁수"
 msgstr "Pirate Archer"
 
 #: data/enemies/tsushima_crossbow.tres:display_name
-msgid "왜구 쇠뇌수"
-msgstr "Pirate Crossbowman"
+msgid "왜구 쇠뇌수 · 니이 야타로"
+msgstr "Pirate Crossbowman · Nii Yataro"
 
 #: data/enemies/tsushima_pirate_chief.tres:seal_label
 msgid "불을 질러라!"
@@ -469,16 +469,16 @@ msgid "비바람 속으로!"
 msgstr "Into the Storm!"
 
 #: data/enemies/tsushima_pirate_chief.tres:display_name
-msgid "소다 사에몬타로"
-msgstr "Soda Saemontaro"
+msgid "왜구 두목 · 소다 사에몬타로"
+msgstr "Pirate Chief · Soda Saemontaro"
 
 #: data/enemies/tsushima_ronin.tres:display_name
-msgid "왜구 녹슨 낭인"
-msgstr "Pirate Rusty Ronin"
+msgid "왜구 녹슨 낭인 · 아비루 마고지로"
+msgstr "Pirate Rusty Ronin · Abiru Magojiro"
 
 #: data/enemies/tsushima_sand.tres:display_name
-msgid "왜구 모래바람 무사"
-msgstr "Pirate Sand Blade"
+msgid "왜구 모래바람 무사 · 소 사다모리"
+msgstr "Pirate Sand Blade · So Sadamori"
 
 #: data/enemies/tsushima_wako.tres:display_name
 msgid "왜구 누더기 졸병"
@@ -497,8 +497,8 @@ msgid "왜구 무사"
 msgstr "Pirate Warrior"
 
 #: data/enemies/waegun_captain.tres:display_name
-msgid "왜군 검객"
-msgstr "Wae Swordsman"
+msgid "왜군 검객 · 이마이 곤로쿠"
+msgstr "Wae Swordsman · Imai Gonroku"
 
 #: data/enemies/waegun_commander.tres:seal_label
 msgid "진격!"
@@ -509,16 +509,16 @@ msgid "총공격!"
 msgstr "All-Out Attack!"
 
 #: data/enemies/waegun_commander.tres:display_name
-msgid "와키자카 야스하루"
-msgstr "Wakisaka Yasuharu"
+msgid "왜 수군 대장 · 와키자카 야스하루"
+msgstr "Wa Navy Commander · Wakisaka Yasuharu"
 
 #: data/enemies/waegun_drummer.tres:display_name
-msgid "왜군 북잡이"
-msgstr "Wae Drummer"
+msgid "왜군 북잡이 · 와키자카 사헤에"
+msgstr "Wae Drummer · Wakisaka Sahei"
 
 #: data/enemies/waegun_elite.tres:display_name
-msgid "와타나베 시치에몬"
-msgstr "Watanabe Shichiemon"
+msgid "왜군 무사 대장 · 와타나베 시치에몬"
+msgstr "Wae Warrior Captain · Watanabe Shichiemon"
 
 #: data/enemies/waegun_flag.tres:display_name
 msgid "왜군 군기"
@@ -529,8 +529,8 @@ msgid "왜군 철포병"
 msgstr "Wae Gunner"
 
 #: data/enemies/waegun_gunner_captain.tres:display_name
-msgid "왜군 조총 명수"
-msgstr "Wae Sharpshooter"
+msgid "왜군 조총 명수 · 마나베 사마노조"
+msgstr "Wae Sharpshooter · Manabe Samanojo"
 
 #: data/enemies/waegun_heavy.tres:display_name
 msgid "왜군 무사"
@@ -541,16 +541,16 @@ msgid "왜군 졸병"
 msgstr "Wae Footsoldier"
 
 #: data/enemies/yodong_archer.tres:display_name
-msgid "후연 성벽 명궁"
-msgstr "Yan Wall Marksman"
+msgid "후연 성벽 명궁 · 모용귀"
+msgstr "Yan Wall Marksman · Murong Gui"
 
 #: data/enemies/yodong_heavy.tres:display_name
 msgid "후연 중장"
 msgstr "Yan Brute"
 
 #: data/enemies/yodong_horn.tres:display_name
-msgid "후연 뿔나팔수"
-msgstr "Yan Hornblower"
+msgid "후연 뿔나팔수 · 흘간사"
+msgstr "Yan Hornblower · Hegan Si"
 
 #: data/enemies/yodong_murongxi.tres:seal_label
 msgid "성벽을 무너뜨려라!"
@@ -565,12 +565,12 @@ msgid "눈보라 속으로!"
 msgstr "Into the Snow!"
 
 #: data/enemies/yodong_murongxi.tres:display_name
-msgid "모용희"
-msgstr "Murong Xi"
+msgid "후연 천왕 · 모용희"
+msgstr "Heavenly King of Yan · Murong Xi"
 
 #: data/enemies/yodong_rider.tres:display_name
-msgid "후연 돌격 기병"
-msgstr "Yan Charger"
+msgid "후연 돌격 기병 · 단구진"
+msgstr "Yan Charger · Duan Juzhen"
 
 #: data/enemies/yodong_shieldman.tres:display_name
 msgid "후연 방패병"
@@ -1157,20 +1157,20 @@ msgid "후연 궁수"
 msgstr "Yan Archer"
 
 #: data/enemies/yodong_elite_captain.tres:display_name
-msgid "후연 정예병"
-msgstr "Yan Elite"
+msgid "후연 정예병 · 가두발"
+msgstr "Yan Elite · Ga Dubal"
 
 #: data/enemies/yodong_ring_rider.tres:display_name
 msgid "후연 기마"
 msgstr "Yan Rider"
 
 #: data/enemies/silla_elite_captain.tres:display_name
-msgid "왜 정예병"
-msgstr "Wa Elite"
+msgid "왜 정예병 · 이와와케"
+msgstr "Wa Elite · Iwawake"
 
 #: data/enemies/tsushima_elite_captain.tres:display_name
-msgid "왜구 정예병"
-msgstr "Pirate Elite"
+msgid "왜구 정예병 · 사스 겐조"
+msgstr "Pirate Elite · Sasu Genzo"
 
 #: data/enemies/fg_call_soldier.tres:display_name
 msgid "여진 몰이 졸병"
@@ -1181,125 +1181,129 @@ msgid "여진 사냥꾼"
 msgstr "Jurchen Hunter"
 
 #: data/enemies/fg_forest_brave.tres:display_name
-msgid "여진 숲 용사"
-msgstr "Jurchen Forest Brave"
+msgid "여진 숲 용사 · 올라쿠"
+msgstr "Jurchen Forest Brave · Olaku"
 
 #: data/enemies/fg_hunt_bowman.tres:display_name
-msgid "여진 사냥 명궁"
-msgstr "Jurchen Hunt Master Archer"
+msgid "여진 사냥 명궁 · 시랑개"
+msgstr "Jurchen Hunt Master Archer · Sirangge"
 
 #: data/enemies/fg_horn_driver.tres:display_name
-msgid "여진 뿔피리꾼"
-msgstr "Jurchen Horn Piper"
+msgid "여진 뿔피리꾼 · 두을비"
+msgstr "Jurchen Horn Piper · Dueulbi"
 
 #: data/enemies/fg_clan_chief.tres:display_name
-msgid "여진 족장"
-msgstr "Jurchen Clan Chief"
+msgid "여진 족장 · 아다랑가"
+msgstr "Jurchen Clan Chief · Adarangga"
 
 #: data/enemies/my_raid_warrior.tres:display_name
-msgid "왜 수군 돌격 무사"
-msgstr "Wa Navy Raider"
+msgid "왜 수군 돌격 무사 · 간 마타시로"
+msgstr "Wa Navy Raider · Kan Matashiro"
 
 #: data/enemies/my_gun_leader.tres:display_name
-msgid "왜 수군 조총 조장"
-msgstr "Wa Navy Musket Sergeant"
+msgid "왜 수군 조총 조장 · 도도 마고하치로"
+msgstr "Wa Navy Musket Sergeant · Todo Magohachiro"
 
 #: data/enemies/my_vice_admiral.tres:display_name
-msgid "왜 수군 부장"
-msgstr "Wa Navy Vice Commander"
+msgid "왜 수군 부장 · 가토 요시아키"
+msgstr "Wa Navy Vice Commander · Kato Yoshiaki"
 
 #: data/enemies/ny_drum_signal.tres:display_name
-msgid "왜 수군 북 신호수"
-msgstr "Wa Navy Drum Signaller"
+msgid "왜 수군 북 신호수 · 마치다 히사마사"
+msgstr "Wa Navy Drum Signaller · Machida Hisamasa"
 
 #: data/enemies/ny_fire_warrior.tres:display_name
-msgid "왜 수군 화공병"
-msgstr "Wa Navy Fire Raider"
+msgid "왜 수군 화공병 · 데라자와 마사나리"
+msgstr "Wa Navy Fire Raider · Terazawa Masanari"
 
 #: data/enemies/ny_twin_blade.tres:display_name
-msgid "왜군 쌍칼 조장"
-msgstr "Wae Twin-Blade Leader"
+msgid "왜군 쌍칼 조장 · 다카하시 무네마스"
+msgstr "Wae Twin-Blade Leader · Takahashi Munemasu"
 
 #: data/enemies/ny_flagship_captain.tres:display_name
-msgid "다치바나 무네시게"
-msgstr "Tachibana Muneshige"
+msgid "왜 수군 기함 대장 · 다치바나 무네시게"
+msgstr "Wa Flagship Captain · Tachibana Muneshige"
 
 #: data/enemies/cc2_bamboo_mantis.tres:display_name
-msgid "대숲 검객"
-msgstr "Bamboo Swordsman"
+msgid "대숲 검객 · 댓잎"
+msgstr "Bamboo Swordsman · Bamboo Leaf"
 
 #: data/enemies/cc2_hopper_leader.tres:display_name
-msgid "방아깨비 활 대장"
-msgstr "Grasshopper Bow Captain"
+msgid "방아깨비 활 대장 · 활방아"
+msgstr "Grasshopper Bow Captain · Bowpestle"
 
 #: data/enemies/cc2_old_frog.tres:display_name
 msgid "머구리 장군 · 개골옹"
 msgstr "Frog General · Old Gaegol"
 
 #: data/enemies/mk_ink_mantis.tres:display_name
-msgid "먹 갑옷 무사"
-msgstr "Ink Armored Warrior"
+msgid "먹 갑옷 무사 · 묵갑"
+msgstr "Ink Armored Warrior · Inkshell"
 
 #: data/enemies/mk_beetle_drummer.tres:display_name
-msgid "먹물 풍뎅이"
-msgstr "Ink Beetle"
+msgid "먹물 풍뎅이 · 까망이"
+msgstr "Ink Beetle · Inky"
 
 #: data/enemies/mk_mantis_chief.tres:display_name
 msgid "먹 버마재비 · 묵암"
 msgstr "Ink Mantis · Mugam"
 
 #: data/enemies/gu_khitan_centurion.tres:display_name
-msgid "객귀 거란 백인장"
-msgstr "Wandering Khitan Centurion"
+msgid "객귀 거란 백인장 · 사발로"
+msgstr "Wandering Khitan Centurion · Sabalo"
 
 #: data/enemies/gu_jurchen_horn.tres:display_name
-msgid "객귀 여진 나팔수"
-msgstr "Wandering Jurchen Hornblower"
+msgid "객귀 여진 나팔수 · 투랑거"
+msgstr "Wandering Jurchen Hornblower · Turanggeo"
 
 #: data/enemies/gu_khitan_shaman.tres:display_name
-msgid "객귀 거란 무당"
-msgstr "Wandering Khitan Shaman"
+msgid "객귀 거란 무당 · 아쇼"
+msgstr "Wandering Khitan Shaman · Asho"
 
 #: data/enemies/gu_jurchen_bow.tres:display_name
-msgid "객귀 여진 명궁"
-msgstr "Wandering Jurchen Marksman"
+msgid "객귀 여진 명궁 · 아라손"
+msgstr "Wandering Jurchen Marksman · Arason"
 
 #: data/enemies/gu_ink_beast.tres:display_name
-msgid "객귀 먹 사자"
-msgstr "Wandering Ink Lion"
+msgid "객귀 먹 사자 · 흑산이"
+msgstr "Wandering Ink Lion · Heuksani"
 
 #: data/enemies/gu_khitan_bow.tres:display_name
-msgid "객귀 거란 명궁"
-msgstr "Wandering Khitan Marksman"
+msgid "객귀 거란 명궁 · 우니"
+msgstr "Wandering Khitan Marksman · Uni"
 
 #: data/enemies/gu_yan_wall_archer.tres:display_name
-msgid "객귀 후연 명궁"
-msgstr "Wandering Yan Marksman"
+msgid "객귀 후연 명궁 · 우문타"
+msgstr "Wandering Yan Marksman · Yuwen Ta"
 
 #: data/enemies/gu_jurchen_bow_chief.tres:display_name
-msgid "객귀 여진 궁대장"
-msgstr "Wandering Jurchen Archer Captain"
+msgid "객귀 여진 궁대장 · 아라손"
+msgstr "Wandering Jurchen Archer Captain · Arason"
 
 #: data/enemies/gu_samurai_chief.tres:display_name
-msgid "객귀 왜군 무사장"
-msgstr "Wandering Wae Warlord"
+msgid "객귀 왜군 무사장 · 가와무라 진에몬"
+msgstr "Wandering Wae Warlord · Kawamura Jin'emon"
 
 #: data/enemies/gu_yan_rider.tres:display_name
-msgid "객귀 후연 기병"
-msgstr "Wandering Yan Rider"
+msgid "객귀 후연 기병 · 단구진"
+msgstr "Wandering Yan Rider · Duan Juzhen"
 
 #: data/enemies/gu_painted_toad.tres:display_name
-msgid "객귀 두텁"
-msgstr "Wandering Toad"
+msgid "객귀 두텁 · 덕바위"
+msgstr "Wandering Toad · Deokbawi"
 
 #: data/enemies/gu_khitan_chief.tres:display_name
-msgid "객귀 거란 부족장"
-msgstr "Wandering Khitan Chieftain"
+msgid "객귀 거란 부족장 · 갈로한"
+msgstr "Wandering Khitan Chieftain · Galohan"
 
 #: data/enemies/gu_ink_rain_frog.tres:display_name
-msgid "객귀 비 머구리"
-msgstr "Wandering Rain Frog"
+msgid "객귀 비 머구리 · 빗방울"
+msgstr "Wandering Rain Frog · Raindrop"
 
 #: data/enemies/intro/mk_beast.tres:title
 msgid "넝쿨 밑 먹 짐승"
 msgstr "Ink Beast Under the Vines"
+
+#: data/stages/guests/yodong_402.tres:name_override
+msgid "객귀 왜 수군 부장"
+msgstr "Wandering Wa Navy Vice Commander"

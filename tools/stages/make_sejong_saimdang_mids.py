@@ -14,18 +14,18 @@ import sys
 
 # (새 id, 본, 화면 이름, 받은 모델 번호)
 MIDS = [
-    ("tsushima_ronin", "waegun_elite", "왜구 녹슨 낭인", "90"),
-    ("tsushima_crossbow", "waegun_gunner_captain", "왜구 쇠뇌수", "u15"),
-    ("tsushima_sand", "waegun_drummer", "왜구 모래바람 무사", "87"),
-    ("fg_rider", "waegun_elite", "여진 기마", "85"),
-    ("fg_archer", "waegun_gunner_captain", "여진 털가죽 궁수", "82"),
-    ("fg_driver", "waegun_drummer", "여진 몰이꾼", "u16"),
+    ("tsushima_ronin", "waegun_elite", "왜구 녹슨 낭인 · 아비루 마고지로", "90"),
+    ("tsushima_crossbow", "waegun_gunner_captain", "왜구 쇠뇌수 · 니이 야타로", "u15"),
+    ("tsushima_sand", "waegun_drummer", "왜구 모래바람 무사 · 소 사다모리", "87"),
+    ("fg_rider", "waegun_elite", "여진 기마 · 다라치", "85"),
+    ("fg_archer", "waegun_gunner_captain", "여진 털가죽 궁수 · 보을가", "82"),
+    ("fg_driver", "waegun_drummer", "여진 몰이꾼 · 후란두", "u16"),
     ("cc2_mantis", "cc_mantis", "갑옷 버마재비 · 철갑동", "75"),
-    ("cc2_frog", "cc_hopper_captain", "창 머구리", "91"),
+    ("cc2_frog", "cc_hopper_captain", "창 머구리 · 뾰족이", "91"),
     ("cc2_toad", "cc_beetle_drummer", "큰 두텁 · 덕바위", "u21~24"),
     ("mk_beast", "cc_mantis", "먹 사자 · 흑산이", "u32"),
     ("mk_frog", "cc_hopper_captain", "비 머구리 · 빗방울", "92"),
-    ("mk_squirrel", "cc_beetle_drummer", "도적 다라미", "빈 자리"),
+    ("mk_squirrel", "cc_beetle_drummer", "도적 다라미 · 알밤이", "빈 자리"),
 ]
 
 
