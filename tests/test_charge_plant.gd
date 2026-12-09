@@ -89,7 +89,7 @@ func test_press_walks_half_then_stops() -> void:
 	var p := _player()
 	var c := _caster(p)
 	var half: float = c.kit.charge.charge_scaling.press_walk
-	assert_float(half).is_equal_approx(0.5, 0.001)
+	assert_float(half).is_between(0.05, 0.95)  # 반 걸음 (값은 데이터)
 	p.move_input = Vector2.RIGHT
 	c.tick(0.016, 0.0)
 	assert_float(p.press_walk_mult).is_equal(1.0)
@@ -117,4 +117,13 @@ func test_tap_restores_full_walk() -> void:
 	assert_float(p.press_walk_mult).is_less(1.0)
 	c.on_release(0, 1.1)
 	c.tick(0.016, 1.12)
+	assert_float(p.press_walk_mult).is_equal(1.0)
+
+
+## 이동 손가락 몸짓(GESTURE) 누름은 걷는 손가락 자체라 늦추지 않는다.
+func test_gesture_press_keeps_full_walk() -> void:
+	var p := _player()
+	var c := _caster(p)
+	c.input.press(0, 1.0, SkillInput.Source.GESTURE)
+	c.tick(0.016, 1.05)
 	assert_float(p.press_walk_mult).is_equal(1.0)
