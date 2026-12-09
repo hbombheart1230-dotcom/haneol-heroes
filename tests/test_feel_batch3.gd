@@ -146,6 +146,23 @@ func test_short_strong_stop_applies_inside_a_long_slow_one() -> void:
 	assert_float(Engine.time_scale).is_equal(1.0)
 
 
+## 느린 시간으로 부드럽게 들어가기 (ease_in, 소개 카드 slow_in 초안): 처음엔 1 가까이, ease_in 뒤엔 scale.
+func test_ease_in_slides_into_the_slow() -> void:
+	var now := [10000]
+	GameTime.clock = func() -> int: return now[0]
+	GameTime.reset()
+	GameTime.stop(get_tree(), 3.0, 0.15, 0.25, true, 0.2)
+	assert_float(GameTime.current_scale(10000)).is_equal_approx(1.0, 0.001)
+	var mid := GameTime.current_scale(10100)
+	assert_bool(mid < 1.0 and mid > 0.15).is_true()
+	assert_float(GameTime.current_scale(10300)).is_equal_approx(0.15, 0.001)
+	GameTime.reset()
+	GameTime.stop(get_tree(), 3.0, 0.15)  # ease_in 없으면 바로 (예전 그대로)
+	assert_float(GameTime.current_scale(10000)).is_equal_approx(0.15, 0.001)
+	GameTime.reset()
+	GameTime.clock = Callable()
+
+
 func test_short_weak_stop_inside_a_long_strong_one_is_ignored() -> void:
 	GameTime.reset()
 	GameTime.stop(get_tree(), 0.5, 0.05)

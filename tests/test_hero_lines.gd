@@ -69,6 +69,23 @@ func test_every_hero_has_all_six_lines() -> void:
 	assert_str(HeroLines.for_hero(&"shin_saimdang").line(HeroLines.Case.SUMMON)).is_equal("매화여, 피어나라!")
 
 
+## 싸우는 중 대사는 컷인 (누끼 영웅 + 쪽빛 먹 띠, 1.5~2초, 사용자 12-09) — 머리 위 글과 두 번 나오지 않는다.
+func test_line_during_fight_is_a_cutin() -> void:
+	var v := await _run(&"yi_sun_sin")
+	_after_title(v)
+	assert_str(v.text).is_not_empty()
+	assert_bool(v._cut).is_true()
+	assert_float(v._len).is_between(1.5, 2.0)
+	for id in HEROES:
+		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).line_art).is_not_null()
+	# 컷인은 실제 초로 센다: 느림(time_scale 0.25) 동안 받은 delta 0.125 = 실제 0.5초.
+	var left := v._left
+	Engine.time_scale = 0.25
+	v.step(0.125)
+	Engine.time_scale = 1.0
+	assert_float(v._left).is_equal_approx(left - 0.5, 0.001)
+
+
 func test_enter_waits_for_stage_title_then_own_line() -> void:
 	var v := await _run(&"yi_sun_sin")
 	main.state.elapsed = 1.0

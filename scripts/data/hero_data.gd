@@ -15,6 +15,8 @@ extends Resource
 @export var select_aura: HeroSelectAura
 ## HUD 초상 (지금 게임 속 모델과 같은 얼굴, tools/art/make_portraits.py가 새 원화에서 자름). 비면 body_color 원.
 @export var portrait: Texture2D
+## 대사 컷인 누끼 상반신 (투명 바탕, tools/art/make_hero_cutouts.py). 비면 컷인 없이 머리 위 글만 (HeroLineView).
+@export var line_art: Texture2D
 ## false면 고르기 화면에 "준비 중"으로만 보인다 (아직 기술·모델이 없는 영웅).
 @export var playable: bool = true
 ## 한 타 충격 줄기 모양 (HitImpactLayer.Style, 1·2타부터): 순신 물결, 광개토 번개, 세종 금빛 획과 별빛, 사임당 먹 붓 (3타·큰 기술은 같은 모양이 더 큼).

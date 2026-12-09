@@ -22,6 +22,8 @@ const NAME_PX := 78
 
 var boss: Enemy
 var mood: float = 0.0
+## 붉은 분위기 깜박임 시계: 소개 카드가 떠 있는 동안은 멈추고 분위기는 빠졌다가, 카드가 접힌 뒤 처음부터 (사용자 12-09: 빨강은 예고에만 — 카드 위엔 없음).
+var _pulse_t: float = 0.0
 var _t: float = INF
 ## 처치 띠 ("적장 격파", BossFeelData가 있는 보스만): 이름 띠를 다시 띄우되 붉게 깜박이지 않는다.
 var defeated: bool = false
@@ -65,6 +67,7 @@ func _ready() -> void:
 func show_boss(b: Enemy) -> void:
 	boss = b
 	_t = 0.0
+	_pulse_t = 0.0
 	_len = banner_time
 	defeated = false
 	_sub = subtitle
@@ -99,7 +102,7 @@ func _on_boss_killed(_e: Enemy, f: BossFeelData) -> void:
 
 
 func banner_visible() -> bool:
-	return _t < _len
+	return _t < _len or (card != null and card.showing())  # 소개 카드 동안도 (영웅 대사 컷인이 겹치지 않게)
 
 
 ## 판이 끝났다 (Main._on_ended): 띠·붉음을 바로 지운다. 판 끝엔 나무가 멈춰(paused) 이 노드의 시계가 안 흘러
@@ -120,8 +123,11 @@ func boss_alive() -> bool:
 func step(delta: float) -> void:
 	_t += delta
 	_collect = maxf(_collect - delta, 0.0)
-	if _t < pulse_time and boss_alive() and not defeated:  # 0 → 1 → 0을 pulses번 (깜박임)
-		mood = 0.5 - 0.5 * cos(TAU * pulses * _t / maxf(pulse_time, 0.01))
+	var carded := card != null and card.showing()
+	if not carded:
+		_pulse_t += delta
+	if not carded and _pulse_t < pulse_time and boss_alive() and not defeated:  # 0 → 1 → 0을 pulses번 (깜박임)
+		mood = 0.5 - 0.5 * cos(TAU * pulses * _pulse_t / maxf(pulse_time, 0.01))
 	else:
 		mood = move_toward(mood, 0.0, delta / maxf(mood_fade, 0.01))
 	if mood > 0.0 or _tint:

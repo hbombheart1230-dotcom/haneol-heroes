@@ -15,6 +15,9 @@ static var _inner_until_ms: int = 0
 static var _inner_scale: float = 1.0
 ## 긴 멈춤 끝의 되돌아오는 구간(ms): 이 동안 배율이 _stop_scale에서 1로 부드럽게 올라간다 (하데스 LerpTime).
 static var _ramp_ms: int = 0
+## 긴 멈춤 처음의 들어가는 구간(ms): 이 동안 배율이 1에서 _stop_scale로 부드럽게 내려간다 (뚝 끊기지 않게, 소개 카드 slow_in).
+static var _ease_ms: int = 0
+static var _start_ms: int = 0
 ## 시각(ms) 공급자: 비면 실제 시각. 시뮬레이션은 판 시각을 넣는다 (실제 시각이면 기계 속도에 따라 멈춤 길이가 달라져
 ## 같은 씨앗이 다른 판이 됐다: 멈춤 중이면 칼 박힘이 안 걸리는 등).
 static var clock: Callable
@@ -60,6 +63,7 @@ static func reset() -> void:
 	_stop_scale = 1.0
 	_inner_until_ms = 0
 	_ramp_ms = 0
+	_ease_ms = 0
 	_unwatch()
 	set_base(1.0)
 
@@ -69,10 +73,11 @@ static func is_stopped() -> bool:
 
 
 ## 히트스톱·슬로모션: duration초(실제 시간) 동안 게임 시간을 base × scale로. tree가 없으면 아무 일도 안 함.
-## ramp초(duration 안의 마지막 구간) 동안은 1로 부드럽게 돌아온다.
+## ramp초(duration 안의 마지막 구간) 동안은 1로 부드럽게 돌아온다. ease_in초(처음 구간) 동안은 1에서 scale로 부드럽게 들어간다.
 ## 해제는 매 프레임 실제 시각으로 확인한다 (SceneTreeTimer의 ignore_time_scale는 느린 시간에서 일찍 끝났다).
 ## important: 한 박자 묶기에서도 늘 건다 (반격·넷째 탭 마무리·마무리 처치·기술 컷인·보스 끝 — 이름 붙은 순간).
-static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: float = 0.0, important: bool = false) -> void:
+static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: float = 0.0, important: bool = false,
+		ease_in: float = 0.0) -> void:
 	if tree == null or duration <= 0.0:
 		return
 	var merged := merge_gap_ms > 0 and not important and not is_stopped() and duration < merge_keep_s and now_ms() - _last_end_ms < merge_gap_ms
@@ -95,6 +100,8 @@ static func stop(tree: SceneTree, duration: float, scale: float = 0.05, ramp: fl
 	_stop_until_ms = until
 	_stop_scale = scale
 	_ramp_ms = int(clampf(ramp, 0.0, duration) * 1000.0)
+	_ease_ms = int(clampf(ease_in, 0.0, maxf(duration - ramp, 0.0)) * 1000.0)
+	_start_ms = now_ms()
 	_apply()
 	if _tree != tree:
 		_unwatch()
@@ -115,6 +122,8 @@ static func current_scale(at_ms: int) -> float:
 	var outer := _stop_scale
 	if _ramp_ms > 0 and at_ms > _stop_until_ms - _ramp_ms:
 		outer = lerpf(_stop_scale, 1.0, float(at_ms - (_stop_until_ms - _ramp_ms)) / _ramp_ms)
+	elif _ease_ms > 0 and at_ms < _start_ms + _ease_ms:
+		outer = lerpf(1.0, _stop_scale, smoothstep(0.0, 1.0, float(at_ms - _start_ms) / _ease_ms))
 	return minf(outer, _inner_scale) if at_ms < _inner_until_ms else outer
 
 
@@ -125,6 +134,7 @@ static func _on_frame() -> void:
 	_stop_scale = 1.0
 	_inner_until_ms = 0
 	_ramp_ms = 0
+	_ease_ms = 0
 	Engine.time_scale = base
 	_unwatch()
 

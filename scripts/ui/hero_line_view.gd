@@ -2,7 +2,8 @@ class_name HeroLineView
 extends Control
 ## 영웅 머리 위 한 줄 대사 (HeroLines 데이터): 전장에 들어설 때(무대 시작 문구가 사라진 뒤, 자기 전장/원정),
 ## 우두머리가 나올 때(등장 띠가 사라진 뒤), 이겼을 때(처치 띠가 사라진 뒤), 쓰러졌을 때.
-## 붓글씨 글꼴·먹 테두리, show_time초 떴다가 끝 fade_time초 동안 흐려진다. 입력을 막지 않고 판을 멈추지 않는다.
+## 싸우는 중이면 컷인 (HeroLineCutin: 누끼 영웅 + 쪽빛 먹 띠 + 붓글씨 대사, cutin_time초, 사용자 12-09), 아니면(결과 화면)
+## 붓글씨 글꼴·먹 테두리 한 줄이 show_time초 떴다가 끝 fade_time초 동안 흐려진다. 입력을 막지 않고 판을 멈추지 않는다.
 ## 띄우지 않을 때: 설정 "이야기" 끔, 조작 안내 중. 결과 화면이 떠 있으면 머리 대신 결과 판 바로 위에 띄운다.
 ## 소환 대사(SUMMON)는 주인 영웅 부르기 단추(HomeSummonButton)가 단추 옆에 띄운다.
 
@@ -20,6 +21,9 @@ var font_px := look.font_px
 var main: Node
 var text := ""
 var _left := 0.0
+## 이번 줄의 길이(초)와 컷인으로 띄우는지 (say 때 정함).
+var _len := 0.0
+var _cut := false
 var _pending := -1
 var _said := {}
 var _lines: HeroLines
@@ -85,8 +89,15 @@ func say(c: HeroLines.Case) -> void:
 	_said[c] = true
 	_pending = -1
 	text = lines().line(c) if lines() else ""
-	_left = show_time if text != "" else 0.0
+	_cut = cutin_on()
+	_len = look.cutin_time if _cut else show_time
+	_left = _len if text != "" else 0.0
 	_clear = 0.0  # 다음 대사는 이 줄이 끝나고 다시 settle_time을 기다린다 (예전엔 바로 덮었다)
+
+
+## 컷인으로 띄울지: 싸우는 중이고 영웅 누끼가 있을 때 (결과 화면에선 머리 위 글 대신 결과 판 위 글).
+func cutin_on() -> bool:
+	return main != null and main.state.is_playing() and main.player and main.player.hero and main.player.hero.line_art != null
 
 
 func alpha() -> float:
@@ -99,7 +110,7 @@ func step(delta: float) -> void:
 	# 이 틀 시작에 떠 있었으면 기다림은 다음 틀부터 센다. 판 끝 줄(이김·짐)은 떠 있는 줄을 바로 바꾼다.
 	var ending := _pending == HeroLines.Case.VICTORY or _pending == HeroLines.Case.DEFEAT
 	var showing := _left > 0.0 and not ending
-	_left = maxf(_left - delta, 0.0)
+	_left = maxf(_left - (BossIntroCard.real_delta(delta) if _cut else delta), 0.0)  # 컷인은 실제 초 (히트스톱·느림에 늘어나지 않게)
 	var enter := HeroLines.enter_case(main.player.hero, main.run_stage_id())
 	if main.state.is_playing() and not _said.has(enter) and _pending == -1 \
 			and main.state.elapsed >= Hud.STAGE_TITLE_TIME:
@@ -142,6 +153,10 @@ func avoid_combo(at: Vector2, vp: Vector2) -> Vector2:
 
 func _draw() -> void:
 	if text == "" or _left <= 0.0 or main == null:
+		return
+	if _cut:
+		var vp := size if size.x > 0.0 else get_viewport_rect().size
+		HeroLineCutin.draw(self, vp, main.player.hero, text, look, _len - _left, _len)
 		return
 	var a := alpha()
 	var at := line_pos()

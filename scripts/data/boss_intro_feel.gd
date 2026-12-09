@@ -17,23 +17,35 @@ static var _cached: BossIntroFeel
 ## 카드 동안 게임 시간 배율과 끝에서 1로 돌아오는 구간.
 @export var slow_scale: float = 0.15
 @export var ramp: float = 0.25
+## 느린 시간으로 들어가는 구간 (실제 초, 0 = 뚝): 사용자 12-09 "서서히" — 뚝 느려지던 순간이 끊김처럼 보이던 것.
+@export var slow_in: float = 0.15
 ## 영웅 무적 여유 (게임 초, 카드 동안 느린 시간 몫 위에 더한다): 끝나자마자 맞지 않게.
 @export var invuln_pad: float = 0.35
 
 @export_group("그리기")
-## 혼자 나온 우두머리 원화 폭 (화면 폭 비율)과 세로 가운데 (화면 높이 비율).
-@export var solo_width: float = 0.66
+## 혼자 나온 누끼 인물 폭 (화면 폭 비율, 1 넘으면 양옆이 잘림)과 세로 가운데 (화면 높이 비율).
+@export var solo_width: float = 0.95
 @export var solo_y: float = 0.36
-## 무리(중간 셋) 원화 하나 폭 (화면 폭 비율)과 세로 가운데.
-@export var group_width: float = 0.31
-@export var group_y: float = 0.3
+## 무리(중간 둘~셋) 인물 하나 폭·세로 가운데·가운데 사이 간격 (화면 폭 비율). 옆 인물은 0.86배, 조금 어둡게.
+@export var group_width: float = 0.62
+@export var group_y: float = 0.36
+@export var group_spread: float = 0.3
+## 인물이 밀려 들어오는 거리 (화면 폭 비율).
+@export var slide: float = 0.25
+## 먹 띠 높이 (화면 높이 비율)와 기울기 (라디안).
+@export var band_height: float = 0.42
+@export var band_tilt: float = -0.12
+## 이름 줄 높이 (화면 높이 비율)와 혼자 나온 이름 크기 (BossBanner 이름 크기 배율).
+@export var name_y: float = 0.68
+@export var name_scale: float = 1.3
 ## 무리 카드 이름 크기 상한과 칸 양옆 여백(px) — 긴 이름 셋이 서로 겹치지 않게.
 @export var group_name_px: int = 44
 @export var group_name_margin: float = 36.0
 ## 칭호·대사 글 크기 (BossBanner 부제와 같은 32: 판 시작 예열이 같은 크기를 그린다).
 @export var small_px: int = 32
-## 붓 띠 (CombatFeelData.stroke_art) 진하기.
-@export var band_alpha: float = 0.85
+## 붓 띠 (CombatFeelData.stroke_art) 진하기와 먹색 (적 쪽: 검은 먹 — 영웅 대사 컷인은 쪽빛, HeroLineLook.cutin_tint).
+@export var band_alpha: float = 0.92
+@export var band_tint: Color = Color(0.03, 0.03, 0.05)
 
 
 ## 카드 전체 길이 (실제 초).

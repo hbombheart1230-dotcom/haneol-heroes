@@ -46,8 +46,6 @@ const PATH := "res://data/feel/skill_growth.tres"
 @export var cast_shake: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.08, 0.16, 0.16])
 ## 발동 순간 더 겹쳐 울리는 소리 (단계별, 빈 이름 = 없음).
 @export var cast_sfx: Array[StringName] = [&"", &"", &"gugak_buk", &"gugak_big", &"gugak_big"]
-## 이 단계부터 컷인 (먹 띠 + 영웅 그림 + 기술 이름). 기술이 cutin이면 늘.
-@export var cutin_stage: int = 3
 
 static var _cached: SkillGrowthData
 ## 이번 판에 맨 위 단계(gated_stages)가 열렸나. 판마다 GrowthApply가 정하고, 시뮬은 reset_globals가 닫는다.
@@ -130,16 +128,15 @@ static func applies(d: SkillDef) -> bool:
 	return d != null and d.growth
 
 
-## 발동 순간: 단계별 흔들림·소리 층. 반환: 이 단계에서 컷인을 띄울지.
-func on_cast(d: SkillDef) -> bool:
+## 발동 순간: 단계별 흔들림·소리 층 (기술 컷인은 없앰 — 컷인은 영웅 대사 때, 사용자 12-09).
+func on_cast(d: SkillDef) -> void:
 	if not applies(d):
-		return false
+		return
 	var s := stage_of(d.vfx_level)
 	if s < cast_shake.size() and cast_shake[s] > 0.0:
 		Feedback.shake(cast_shake[s])
 	if s < cast_sfx.size() and cast_sfx[s] != &"" and Feedback.instance:
 		Feedback.instance.play(cast_sfx[s], 0.0)
-	return s >= cutin_stage
 
 
 ## 발동할 기술: 성장 단계면 판정 크기 속성을 단계 배율로 키운(줄인) 사본, 아니면 그대로.

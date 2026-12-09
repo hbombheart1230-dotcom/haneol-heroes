@@ -19,6 +19,7 @@ static func texts(hero: HeroData = null, stage: StageTheme = null, view_w: float
 		out.append([UiStyle.TITLE_FONT, rout.label, rout.label_size, im.number_outline])
 	out += RewardFx.warm_texts(hero)
 	out += UpgradeCardWarm.texts(hero, view_w)  # 패 고르기 화면 (패 창이 열리는 틀에 처음 글자를 그리던 멈칫, 끊김 12-08)
+	out += hero_line_texts(hero)
 	out += skill_texts(hero, im)  # 기술이 띄우는 글자 (해시계 십이지 등)
 	out += DeathFx.warm_texts(hero)  # 세종 글자 조각
 	if stage:
@@ -84,3 +85,12 @@ static func bosses(stage: StageTheme) -> Array[EnemyData]:
 			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY or p["type"] == TYPE_DICTIONARY):
 				todo.append((v as Object).get(p["name"]))
 	return out
+
+
+## 영웅 대사 컷인 글 (HeroLineCutin: 붓글씨 cutin_font_px, 테두리 outline_px).
+static func hero_line_texts(hero: HeroData) -> Array:
+	var hl := HeroLines.for_hero(hero.id) if hero else null
+	if hl == null or hl.lines.is_empty():
+		return []
+	var look := HeroLineLook.default()
+	return [[UiStyle.TITLE_FONT, " ".join(hl.lines), look.cutin_font_px, look.outline_px]]

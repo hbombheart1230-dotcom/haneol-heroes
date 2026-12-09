@@ -22,7 +22,7 @@ static func live() -> bool:
 
 ## 카드 동안 영웅 무적 (게임 초): 느린 시간 동안 흐르는 게임 시간 + 여유.
 static func invuln(real_len: float, feel: BossIntroFeel) -> float:
-	return real_len * feel.slow_scale + feel.invuln_pad
+	return real_len * feel.slow_scale + feel.slow_in * (1.0 - feel.slow_scale) * 0.5 + feel.invuln_pad  # 들어가는 구간에 더 흐르는 게임 시간도
 
 
 ## 무리 대사: 대사가 있는 첫 소개.

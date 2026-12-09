@@ -64,13 +64,3 @@ func test_vfx_follows_stage() -> void:
 	assert_int(v.layers_for(9)).is_greater(v.layers_for(0))
 	assert_bool(v.ring_for(0)).is_false()
 	assert_bool(v.ring_for(9)).is_true()
-
-
-## 발동: 최대 단계에서 컷인, 기본에선 없음.
-func test_cutin_at_top_stage() -> void:
-	var d := HaeryongSkill.new()
-	d.growth = true
-	d.vfx_level = 0
-	assert_bool(_g().on_cast(d)).is_false()
-	d.vfx_level = 9
-	assert_bool(_g().on_cast(d)).is_true()

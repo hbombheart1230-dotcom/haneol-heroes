@@ -47,7 +47,7 @@ func test_level_ups_alone_stop_at_stage_two() -> void:
 		var sk := b.hero.kit.get(slot) as SkillDef
 		assert_int(g.stage_of(sk.vfx_level)).override_failure_message(String(slot)).is_equal(2)
 		assert_float(g.size_at(sk.vfx_level)).is_equal_approx(1.0, 0.001)
-	assert_bool(g.on_cast(b.hero.kit.tap)).is_false()  # 컷인(3단계)도 없음
+	g.on_cast(b.hero.kit.tap)  # 컷인(3단계)은 없어졌다: 불러도 아무 일 없음 (void)
 
 
 func test_three_cards_open_stage_three_four_open_stage_four_with_level_15() -> void:
