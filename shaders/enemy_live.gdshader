@@ -145,7 +145,8 @@ void fragment() {
 		rbody = mix(vec3(dot(rbody, vec3(0.299, 0.587, 0.114))), rbody, body_sat);
 	}
 	// 붉은 갑옷은 군대색(정예 파랑)을 곱하지 않는다: 곱하면 빨강이 자홍으로 보인다 (12-09 사용자: 빨강은 빨강, 보라·다홍 안 됨).
-	float red_keep = smoothstep(0.08, 0.25, rbody.r - max(rbody.g, rbody.b));
+	// 붉은 정도 = (R - 큰 G·B) / R: 붉은 갑옷 0.65~0.75, 살갗 ~0.25·가죽 ~0.33은 그대로 군대색을 받는다 (독립 검토 12-09).
+	float red_keep = smoothstep(0.45, 0.6, (rbody.r - max(rbody.g, rbody.b)) / max(rbody.r, 0.02));
 	rbody = mix(rbody, rbody * army_tint.rgb * 1.25, tint_mix * (1.0 - red_keep));
 	rbody = mix(rbody, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;
