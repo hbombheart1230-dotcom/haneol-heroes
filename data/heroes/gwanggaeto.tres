@@ -215,7 +215,7 @@ hero_over_fx = true
 charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
-cast_lead = 0.05
+cast_lead = 0.12
 buildup = ExtResource("cb_bolt")
 
 [sub_resource type="Resource" id="Skill_conq"]
@@ -245,7 +245,7 @@ impact_sfx = &"gugak_buk"
 cast_anim = &"cast_counter"
 range_rings = false
 hero_over_fx = true
-cast_lead = 0.06
+cast_lead = 0.2
 
 [sub_resource type="Resource" id="Kit_gw"]
 script = ExtResource("3_kit")
