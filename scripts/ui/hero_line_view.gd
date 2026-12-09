@@ -24,6 +24,8 @@ var _left := 0.0
 ## 이번 줄의 길이(초)와 컷인으로 띄우는지 (say 때 정함).
 var _len := 0.0
 var _cut := false
+## 우두머리 등장 대사 컷인 중 (적 새 공격 멈춤, BossIntroCard.hold_attacks).
+var _boss_beat := false
 var _pending := -1
 var _said := {}
 var _lines: HeroLines
@@ -90,6 +92,7 @@ func say(c: HeroLines.Case) -> void:
 	_pending = -1
 	text = lines().line(c) if lines() else ""
 	_cut = cutin_on()
+	_boss_beat = _cut and c == HeroLines.Case.BOSS
 	_len = look.cutin_time if _cut else show_time
 	_left = _len if text != "" else 0.0
 	_clear = 0.0  # 다음 대사는 이 줄이 끝나고 다시 settle_time을 기다린다 (예전엔 바로 덮었다)
@@ -119,7 +122,15 @@ func step(delta: float) -> void:
 	_unblocked = 0.0 if b else _unblocked + delta
 	_clear = 0.0 if b or showing else _clear + delta
 	# 보통 줄: 떠 있는 줄이 끝나고 settle_time 뒤 (덮지 않음). 판 끝 줄: 띠만 settle_time 기다리고 떠 있는 줄을 바로 바꾼다.
-	var ready := _unblocked >= settle_time if ending else (_clear >= settle_time and _left <= 0.0)
+	var settle := look.boss_settle if _pending == HeroLines.Case.BOSS else settle_time  # 등장 대사는 카드 바로 뒤 한 박자
+	var ready := _unblocked >= settle_time if ending else (_clear >= settle and _left <= 0.0)
+	if _left <= 0.0:
+		_boss_beat = false
+	var banner := main.get_node_or_null("HUD/BossBanner") as BossBanner
+	if banner:
+		banner.mood_hold = _boss_beat  # 등장 대사 컷인은 제 박자: 붉은 분위기 멈춤
+		if _boss_beat and banner.card:
+			banner.card.hold_attacks()  # 그동안 적이 새 예고를 시작하지 않는다 (붉은 예고가 대사와 겹치지 않게)
 	if _pending != -1 and ready and allowed():
 		say(_pending)
 	queue_redraw()

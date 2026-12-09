@@ -43,6 +43,7 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	if joining:  # 같은 무리 (띠가 무리를 모으는 동안만 joining): 카드가 끝난 뒤 늦게 온 이웃은 새 카드 없이 조용히 (느려짐 두 번 없게)
 		if showing() and entries.size() < 3 and not entries.has(e.data):
 			entries.append(e.data)
+			entries.assign(lead_order(entries))  # 우두머리급(이름 난·계급 높은)이 가운데
 			_foes.append(e)
 			_note_guest(e)
 			GameSettings.mark_tip_seen(StringName(BossIntroPlan.seen_key(e.data.id)))
@@ -66,6 +67,16 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 		Feedback.instance.add_trauma(0.5)
 		Feedback.instance.haptic(90, 0.8)
 	return true
+
+
+## 무리 자리 순서: 가장 높은 것(intro.lead, 같으면 max_hp)을 가운데(셋이면 1번 자리)에, 나머지는 높은 순으로 왼쪽·오른쪽.
+static func lead_order(list: Array) -> Array:
+	var s := list.duplicate()
+	s.sort_custom(func(a: EnemyData, b: EnemyData) -> bool:
+		var la := a.intro.lead if a and a.intro else 0
+		var lb := b.intro.lead if b and b.intro else 0
+		return la > lb if la != lb else a.max_hp > b.max_hp)
+	return [s[1], s[0], s[2]] if s.size() == 3 else s
 
 
 ## 카드가 떠 있는 동안 모든 적이 새 공격을 시작하지 않게 (이미 시작한 예고는 느린 시간 그대로 흐름).
@@ -158,6 +169,8 @@ static func warm_texts(bosses: Array[EnemyData], view_w: float = 0.0) -> Array:
 			if not b.is_boss:
 				for n in [2, 3]:  # 무리 칸 (둘·셋)
 					out.append([UiStyle.TITLE_FONT, nm[1], BossIntroDraw.group_px(b.display_name, view_w / n if view_w > 0.0 else 0.0), 10])
+				out.append([UiStyle.TITLE_FONT, nm[1], int(BossIntroDraw.group_px(b.display_name, view_w / 3.0 if view_w > 0.0 else 0.0) * feel.front_name_scale), 10])  # 셋 가운데 큰 이름
+				out.append([UiStyle.BODY_FONT, nm[1], feel.small_px, 6])  # 셋 양옆 작은 이름
 	if parts.size() > 1:
 		out.append([UiStyle.BODY_FONT, " ".join(parts), feel.small_px, 6])
 	return out

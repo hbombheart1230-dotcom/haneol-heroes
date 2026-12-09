@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 
 [ext_resource type="Resource" path="res://data/enemies/feel/mk_squirrel_feel.tres" id="pr_feel"]
+[ext_resource type="Resource" path="res://data/enemies/intro/mk_mantis_chief.tres" id="intro_card"]
 
 [sub_resource type="Resource" id="Tear"]
 script = ExtResource("9_mark")
@@ -385,6 +386,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 id = &"mk_mantis_chief"
 display_name = "먹 버마재비 · 묵암"
