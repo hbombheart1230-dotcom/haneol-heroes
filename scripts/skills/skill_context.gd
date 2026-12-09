@@ -153,11 +153,15 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 ## radius > 0이면 그림을 그 판정 반경에 맞춘다 (판정과 그림 크기가 같아야 "맞을 것 같은" 대로 맞는다).
 ## fit_radius ≥ 0이면 그림만 그 반지름에 맞춘다 (판정·무대 반응은 radius 그대로; 해룡참 고리 = 칼이 닿는 끝),
 ## 고리 띠 두께는 radius에 맞췄을 때 그대로 (SkillVfxData.band_inner_uv가 켜진 그림만).
-func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_radius: float = -1.0) -> void:
+## device_radius >= 0이면 무대 장치는 그림 자리 대신 device_pos·device_radius로 친다 (그림만 옮겨도 판정 그대로).
+func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_radius: float = -1.0,
+		device_pos: Vector2 = Vector2.ZERO, device_radius: float = -1.0) -> void:
+	var dp := device_pos if device_radius >= 0.0 else pos
+	var dr := device_radius if device_radius >= 0.0 else radius
 	if skill and skill.element != &"":
-		ElementEvents.emit(skill.element, pos, radius)  # 무대 장치 반응 (들불 붙이기·끄기)
+		ElementEvents.emit(skill.element, dp, dr)  # 무대 장치 반응 (들불 붙이기·끄기)
 	else:
-		ElementEvents.emit(STRIKE, pos, radius)  # 성질 없는 기술도 무대 장치를 친다 (화약통)
+		ElementEvents.emit(STRIKE, dp, dr)  # 성질 없는 기술도 무대 장치를 친다 (화약통)
 	if skill == null or skill.vfx_impact == null:
 		return
 	var v := skill.vfx_impact
