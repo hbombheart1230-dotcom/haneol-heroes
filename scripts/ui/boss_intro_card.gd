@@ -57,7 +57,7 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	_elapsed = 0.0
 	if apply_effects:
 		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true, feel.slow_in)
-		var p := spawner.target as Player if spawner else null
+		var p := MetaRef.valid(spawner.target) as Player if spawner else null  # 담아 둔 값은 살아 있는지 먼저 (test_freed_cast)
 		if p:
 			p.grant_invulnerability(BossIntroPlan.invuln(_len, feel))
 	hold_attacks()
