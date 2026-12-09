@@ -232,14 +232,14 @@ func strip(a: Vector2, b: Vector2, hit_width: float = -1.0) -> void:
 		Feedback.vfx_strip_for(skill.vfx_impact, a, b, skill.vfx_level, hit_width)
 
 
-## 덧색 잔번개 (SkillVfxData.accent_every > 0): 번개 가운데서 갈라져 끝으로 가는 가는 줄 하나 (굵기 0.22배·길이 절반, 면적 ≈ 10%).
+## 덧색 잔번개 (SkillVfxData.accent_every > 0): 번개 가운데서 갈라져 끝으로 가는 가는 줄 하나 (굵기 0.22배·길이 30%, 면적 ≈ 6%; 12-09 Codex '푸른 호 짧게').
 ## 광개토 금빛 번개 사이 푸른 잔번개 (사용자 12-09 '푸른 번개는 아주 포인트만').
 func _accent_arc(v: SkillVfxData, a: Vector2, b: Vector2, width: float, duration: float) -> void:
 	if v.accent_every <= 0 or fx == null:
 		return
-	var side := (b - a).orthogonal().normalized() * v.bolt_jitter * VfxRng.range_f(-1.0, 1.0)
-	fx.add_bolt(a.lerp(b, 0.5) + side, b, maxf(width * 0.22, 2.0), duration * 0.9, v.accent_color,
-		maxi(v.bolt_segments / 2, 2), v.bolt_jitter * 0.8, _bolt_alpha(v))
+	var side := (b - a).orthogonal().normalized() * v.bolt_jitter * 0.6 * VfxRng.range_f(-1.0, 1.0)
+	fx.add_bolt(a.lerp(b, 0.7) + side, b, maxf(width * 0.22, 2.0), duration * 0.7, v.accent_color,
+		maxi(v.bolt_segments / 3, 2), v.bolt_jitter * 0.8, _bolt_alpha(v))
 
 
 ## a→b 번개 줄기 (vfx_impact에 번개 설정이 있으면 꺾인 번개, 없으면 붓 획). 연쇄·벼락길에 쓴다.
