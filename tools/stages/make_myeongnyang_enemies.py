@@ -14,12 +14,12 @@ import sys
 
 # (새 id, 본, 화면 이름, 받은 모델 번호)
 ENEMIES = [
-    ("myeong_ashigaru", "waegun_soldier", "왜군 망령 창병", "56"),
-    ("myeong_skull_ninja", "waegun_soldier", "왜군 망령 해골 자객", "38"),
-    ("myeong_dark_ninja", "waegun_soldier", "왜군 망령 검은 자객", "39"),
-    ("myeong_inferno", "waegun_elite", "왜군 망령 화염 무사", "5"),
-    ("myeong_shadow", "waegun_gunner_captain", "왜군 망령 쌍칼 무사", "6"),
-    ("myeong_ronin", "waegun_drummer", "왜군 망령 삿갓 낭인", "41"),
+    ("myeong_ashigaru", "waegun_soldier", "왜군 창병", "56"),
+    ("myeong_skull_ninja", "waegun_soldier", "왜군 해골 자객", "38"),
+    ("myeong_dark_ninja", "waegun_soldier", "왜군 검은 자객", "39"),
+    ("myeong_inferno", "waegun_elite", "도도 다카토라", "5"),
+    ("myeong_shadow", "waegun_gunner_captain", "모리 다카마사", "6"),
+    ("myeong_ronin", "waegun_drummer", "왜군 삿갓 낭인", "41"),
 ]
 # 구운 그림이 검게 뭉치는 적은 몸을 밝힌다 (게임 화면 확인 2026-12-04)
 BODY_LIFT = {"myeong_inferno": "0.14", "myeong_skull_ninja": "0.14"}

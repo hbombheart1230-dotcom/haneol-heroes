@@ -16,21 +16,21 @@ PX_PER_M = 97.0
 
 ## (시트 이름, 역할, 화면 이름, 색 보정 또는 None, 보스면 크기 배율)
 ENEMIES = [
-    ("waegun_soldier", "soldier", "왜군 망령 졸병", None, 1.0),
-    ("waegun_gunner", "archer", "왜군 망령 철포병", None, 1.0),
-    ("waegun_heavy", "heavy", "왜군 망령 무사", None, 1.0),
-    ("waegun_elite", "elite", "왜군 망령 사무라이 대장", None, 1.0),
-    ("waegun_commander", "boss", "왜군 망령 수군 장수", None, 1.2),
-    ("jurchen_soldier", "soldier", "여진 망령 전사", None, 1.0),
-    ("jurchen_archer", "archer", "여진 망령 궁수", None, 1.0),
-    ("jurchen_heavy", "heavy", "여진 망령 장사", None, 1.0),
-    ("jurchen_elite", "elite", "여진 망령 용사", None, 1.0),
-    ("jurchen_chieftain", "boss", "여진 망령 추장", None, 1.2),
+    ("waegun_soldier", "soldier", "왜군 졸병", None, 1.0),
+    ("waegun_gunner", "archer", "왜군 철포병", None, 1.0),
+    ("waegun_heavy", "heavy", "왜군 무사", None, 1.0),
+    ("waegun_elite", "elite", "와타나베 시치에몬", None, 1.0),
+    ("waegun_commander", "boss", "와키자카 야스하루", None, 1.2),
+    ("jurchen_soldier", "soldier", "여진 전사", None, 1.0),
+    ("jurchen_archer", "archer", "여진 궁수", None, 1.0),
+    ("jurchen_heavy", "heavy", "여진 장사", None, 1.0),
+    ("jurchen_elite", "elite", "여진 용사", None, 1.0),
+    ("jurchen_chieftain", "boss", "여진 추장", None, 1.2),
     ("cc_mouse", "soldier", "수박 들쥐", None, 1.0),
     ("cc_grasshopper", "archer", "방아깨비 궁수", None, 1.0),
     ("cc_beetle", "heavy", "맨드라미 쇠똥벌레", None, 1.0),
     ("cc_mantis", "elite", "사마귀 검객", "Color(1, 0.95, 0.8, 1)", 1.0),
-    ("cc_frog", "boss", "오이 덩굴 개구리 장군", None, 1.2),
+    ("cc_frog", "boss", "청개구리 장수", None, 1.2),
 ]
 
 
