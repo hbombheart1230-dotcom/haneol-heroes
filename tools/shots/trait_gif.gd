@@ -19,7 +19,7 @@ func _run() -> void:
 	var each := float(args[1]) if args.size() > 1 else 4.5
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.tips_seen = PackedStringArray()  # 처음 만남 안내가 보이게
-	GameSettings.tips_enabled = true
+	GameSettings.tips_enabled = OS.get_environment("HH_NO_TIPS") != "1"  # 1 = 안내 띠 없이 (그리기 호출 나눠 재기)
 	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
 	await _wait(5.0)
 	var player := main.get_node("Player") as Player
@@ -55,8 +55,10 @@ func _run() -> void:
 		draws.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGBA8)
-		var c := (img.get_size() / 2 - OUT_SIZE / 2).clamp(Vector2i.ZERO, img.get_size() - OUT_SIZE)
-		img = img.get_region(Rect2i(c, OUT_SIZE))  # 영웅 둘레를 원래 크기로 (2배 확대처럼, 재주가 작게 보이지 않게)
+		var crop := Vector2i(600, 1066)  # 영웅 둘레 1.2배 확대 (안내 띠 글이 잘리지 않게)
+		var c := (img.get_size() / 2 - crop / 2).clamp(Vector2i.ZERO, img.get_size() - crop)
+		img = img.get_region(Rect2i(c, crop))
+		img.resize(OUT_SIZE.x, OUT_SIZE.y, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
 		lines.append("%d %s" % [Time.get_ticks_msec() - t0, ORDER[idx][0]])
 		await process_frame
