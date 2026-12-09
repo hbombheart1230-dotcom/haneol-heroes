@@ -50,12 +50,14 @@ func _run() -> void:
 			foes.append(spawner.spawn_at(d, spot + Vector2.RIGHT.rotated(a) * 300.0))
 	else:
 		var d := load(GRUNT) as EnemyData
-		for i in 6:  # 영웅 왼쪽 가까이 한 무리: 영웅이 천천히 걸어 나가면 따라 걷는다 (걸음·박자·몸 돌림이 가까이 보이게)
-			foes.append(spawner.spawn_at(d, spot + Vector2(-170.0 - float(i % 2) * 60.0, -120.0 + float(i) * 48.0)))
-		foes.append(spawner.spawn_at(load(LEADER) as EnemyData, spot + Vector2(-300.0, 0.0)))  # 무리 우두머리 (정예): 엇박
+		for i in 6:  # 영웅 아래 멀리서 한 무리가 걸어 올라온다 (닿기 전까지만 찍음: 걸음 박자·몸 돌림이 가까이 보이게)
+			foes.append(spawner.spawn_at(d, spot + Vector2(-90.0 + float(i % 3) * 90.0, 620.0 + float(i / 3) * 80.0)))
+		foes.append(spawner.spawn_at(load(LEADER) as EnemyData, spot + Vector2(0.0, 560.0)))  # 무리 우두머리 (정예): 엇박
 	for e in foes:
 		e.health.max = 999999
 		e.health.current = 999999
+		if mode == "group" and e.attack:
+			e.attack.hold(99.0)  # 걷기만
 	var prev := {}
 	var lines: PackedStringArray = []
 	var shots: Array[Image] = []
@@ -63,8 +65,6 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < int(seconds * 1000.0):
 		var t := float(Time.get_ticks_msec() - t0) / 1000.0
-		if mode == "group":
-			player.set_move_input(Vector2.RIGHT.rotated(t * 0.8) * 0.75)  # 천천히 돌며 걸어 나간다 (따라 걷기·몸 돌림 보이게)
 		if mode == "group":  # 걷기 박자만 보이게: 무리는 치지 않고 따라 걷기만
 			for e in foes:
 				if is_instance_valid(e) and e.attack:
@@ -82,8 +82,15 @@ func _run() -> void:
 		draws.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGBA8)
-		if mode == "group":  # 가까이: 영웅 둘레를 원래 크기로 잘라 (2배 확대처럼)
-			var c := (img.get_size() / 2 - OUT_SIZE / 2).clamp(Vector2i.ZERO, img.get_size() - OUT_SIZE)
+		if mode == "group":  # 가까이: 무리 가운데를 원래 크기로 잘라 (2배 확대처럼)
+			var mid := Vector2.ZERO
+			var n := 0
+			for e in foes:
+				if is_instance_valid(e):
+					mid += e.global_position
+					n += 1
+			var at := main.get_viewport().get_canvas_transform() * (mid / maxf(n, 1)) if n > 0 else Vector2(img.get_size() / 2)
+			var c := (Vector2i(at) - OUT_SIZE / 2).clamp(Vector2i.ZERO, img.get_size() - OUT_SIZE)
 			img = img.get_region(Rect2i(c, OUT_SIZE))
 		else:
 			img.resize(OUT_SIZE.x, OUT_SIZE.y, Image.INTERPOLATE_BILINEAR)
