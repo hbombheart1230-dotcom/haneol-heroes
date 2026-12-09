@@ -37,8 +37,8 @@ func test_single_attack_elite_gets_two_speeds() -> void:
 	var src := _atk(EnemyAttackData.Kind.CONE, 0.8, 25)
 	var out := CommanderKit.shape([src], CommanderKit.Tier.ELITE, d)
 	assert_int(out.size()).is_equal(2)
-	var small := out[0] as EnemyAttackData
-	var big := out[1] as EnemyAttackData
+	var big := out[0] as EnemyAttackData
+	var small := out[1] as EnemyAttackData
 	assert_float(small.windup).is_equal(d.small_windup)
 	assert_bool(BigHit.is_big(small)).is_false()
 	assert_bool(small.has_meta(CommanderKit.BIG)).is_false()
@@ -88,10 +88,27 @@ func test_shooter_gets_snap_shot() -> void:
 	shot.shot_count = 3
 	var out := CommanderKit.shape([shot], CommanderKit.Tier.ELITE, d)
 	assert_int(out.size()).is_equal(2)
-	assert_float((out[0] as EnemyAttackData).windup).is_equal(d.small_windup)
-	assert_int((out[0] as EnemyAttackData).shot_count).is_equal(1)
-	assert_float((out[1] as EnemyAttackData).windup).is_equal(d.big_windup_min)
-	assert_object((out[1] as EnemyAttackData).follow_up).is_null()
+	assert_float((out[1] as EnemyAttackData).windup).is_equal(d.small_windup)
+	assert_int((out[1] as EnemyAttackData).shot_count).is_equal(1)
+	assert_float((out[0] as EnemyAttackData).windup).is_equal(d.big_windup_min)
+	assert_object((out[0] as EnemyAttackData).follow_up).is_null()
+
+
+## 독자 기술(방패 세우기 등)은 큰 공격이 아니고, 짜 둔 사슬이 있으면 작은 공격을 끼우지 않는다.
+func test_special_moves_and_chains_kept() -> void:
+	var d := _d()
+	var plant := _atk(EnemyAttackData.Kind.SLAM, 0.8, 0)
+	plant.spawn_on_strike = EnemyData.new()
+	var shot := _atk(EnemyAttackData.Kind.SHOOT, 0.9, 12)
+	shot.follow_up = _atk(EnemyAttackData.Kind.SHOOT, 0.55, 12)
+	var out := CommanderKit.shape([plant, shot], CommanderKit.Tier.MID, d)
+	assert_int(out.size()).is_equal(2)
+	assert_object(out[0]).is_same(plant)
+	assert_object(out[1]).is_same(shot)
+	var slam := _atk(EnemyAttackData.Kind.SLAM, 0.9, 25)
+	var chain := CommanderKit.shape([slam, shot], CommanderKit.Tier.ELITE, d)
+	assert_int(chain.size()).is_equal(2)  # 사슬이 있어 끼우지 않음, 큰 공격만 늦춤
+	assert_float((chain[0] as EnemyAttackData).windup).is_equal(d.big_windup_min)
 
 
 func test_none_tier_and_toggles_leave_list() -> void:
