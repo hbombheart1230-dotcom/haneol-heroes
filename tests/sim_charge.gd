@@ -62,9 +62,9 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 	var long := false
 	var close := close_reach(c)
 	if close > 0.0:  # 제자리 칼질 4번 (순신 칼바람 12-09): 사람처럼 적이 칼끝 안에 들 때 다 모아 쓴다 (멀리 쏘는 4번 규칙은 빗나감만 남김)
-		if is_instance_valid(sim.boss) and not sim.boss.health.is_dead() 				and sim.boss.global_position.distance_to(sim.player.global_position) <= close:
-			near = sim.boss  # 우두머리가 칼끝 안이면 그쪽으로 (부채 뒤에 두지 않게)
-			d = 0.0
+		if is_instance_valid(sim.aim) and not sim.aim.health.is_dead():
+			near = sim.aim  # 봇이 싸우는 상대 (우두머리·이끄는 정예) 쪽으로, 그가 칼끝 안일 때만 (곁의 졸병에 헛쓰지 않게)
+			d = near.global_position.distance_to(sim.player.global_position)
 		if d > close:
 			return false
 		long = not sloppy
