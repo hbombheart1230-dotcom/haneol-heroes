@@ -5,7 +5,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Clip, Flash, InkBar, Slam, useShake } from "./fx";
 import { HERO_NAMES, NameMark } from "./namemark";
-import { Band, TOP_Y } from "./parts";
+import { Band, TOP_Y, Thumb } from "./parts";
 import { Recruit } from "./recruit";
 import { SLOT_END } from "./slots";
 import { Fx } from "./sound7";
@@ -14,7 +14,7 @@ const s = (x: number) => Math.round(x * 30);
 
 export type Shot19 = {
   src: string; from: number; len: number; top?: string; bottom?: string; color?: string;
-  fx?: Fx[]; punch?: number; flash?: boolean; textAt?: number;
+  fx?: Fx[]; punch?: number; flash?: boolean; textAt?: number; thumb?: { kind: "drag" | "flick"; at: number }[];
 };
 export type Plan19 = { shots: Shot19[]; bossShot: number; title: number; recruit: number };
 
@@ -36,6 +36,7 @@ const View: React.FC<{ shot: Shot19 }> = ({ shot }) => {
         {shot.top && (HERO_NAMES.includes(shot.top) ? <NameMark text={shot.top} y={TOP_Y} /> : <Band text={shot.top} pos="top" size={84} color={shot.color} />)}
         {shot.bottom && <Band text={shot.bottom} pos="bottom" at={2} size={78} color={shot.color} />}
       </Sequence>
+      {(shot.thumb ?? []).map((t, i) => <Thumb key={i} kind={t.kind} at={s(t.at)} />)}
     </AbsoluteFill>
   );
 };

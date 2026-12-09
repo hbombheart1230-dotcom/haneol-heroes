@@ -7,7 +7,7 @@ const v = (n: string) => `v19/${n}.mp4`;
 export const plan19: Plan19 = {
   shots: [
     // 0: 첫 2초 — 왜군 떼 한가운데 베기, 순신 대사 컷인, 하얀 터짐
-    { src: v("yi_waves"), from: 3.0, len: 2.0, bottom: "한 손으로 떼를 쓸어 낸다", color: YI, punch: 1.25, flash: false,
+    { src: v("yi_waves"), from: 3.0, len: 2.0, bottom: "한 손으로 떼를 쓸어 낸다", color: YI, punch: 1.25, flash: false, thumb: [{ kind: "flick", at: 0.0 }, { kind: "flick", at: 0.9 }],
       fx: [["w_sword_1", 0.05, 0.85], ["hit_1", 0.05, 0.85], ["slash_1", 0.45, 0.85], ["hit_3", 0.45, 0.8], ["w_heavy_1", 1.25, 0.6], ["hit_4", 1.25, 0.85], ["mat_water_1", 1.3, 0.8]] },
     // 1: 광개토 3번 — 王 도장 반격
     { src: v("gw_waves"), from: 29.6, len: 1.5, top: "광개토", bottom: "王 도장으로 되받고", color: GW, punch: 0.45,
@@ -16,7 +16,7 @@ export const plan19: Plan19 = {
     { src: v("gw_waves"), from: 31.6, len: 1.3, bottom: "앞으로 번개를 가르고", color: GW, punch: 0.4,
       fx: [["w_spear_2", 0.05, 0.85], ["mat_blunt_2", 0.1, 0.85], ["mat_lightning_2", 0.4, 0.9], ["hit_4", 0.4, 0.85]] },
     // 3: 광개토 — 벼락 줄
-    { src: v("gw_waves"), from: 13.1, len: 1.2, bottom: "벼락 길로 내닫는다", color: GW,
+    { src: v("gw_waves"), from: 13.1, len: 1.2, bottom: "벼락 길로 내닫는다", color: GW, thumb: [{ kind: "flick", at: 0.0 }],
       fx: [["dash_1", 0.0, 0.9], ["mat_lightning_1", 0.15, 0.9], ["mat_lightning_2", 0.55, 0.85]] },
     // 4: 우두머리 등장 — 화면 가득 누끼 + 칭호·이름 (음악이 우두머리 곡으로)
     { src: v("yi_boss2"), from: 2.4, len: 2.9, flash: false, fx: [["e_heavy_2", 0.15, 0.9]] },
