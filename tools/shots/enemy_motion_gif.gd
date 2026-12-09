@@ -46,9 +46,8 @@ func _run() -> void:
 			foes.append(spawner.spawn_at(d, spot + Vector2.RIGHT.rotated(a) * 300.0))
 	else:
 		var d := load(GRUNT) as EnemyData
-		for i in 10:  # 화면 위쪽 넓은 부채꼴에서 걸어 들어온다 (걸음·박자·몸 돌림이 보이게)
-			var a := deg_to_rad(-150.0 + 120.0 * float(i) / 9.0)
-			foes.append(spawner.spawn_at(d, spot + Vector2.RIGHT.rotated(a) * (520.0 + float(i % 3) * 70.0)))
+		for i in 6:  # 영웅 왼쪽 가까이 한 무리: 영웅이 천천히 걸어 나가면 따라 걷는다 (걸음·박자·몸 돌림이 가까이 보이게)
+			foes.append(spawner.spawn_at(d, spot + Vector2(-170.0 - float(i % 2) * 60.0, -120.0 + float(i) * 48.0)))
 	for e in foes:
 		e.health.max = 999999
 		e.health.current = 999999
@@ -60,7 +59,7 @@ func _run() -> void:
 	while Time.get_ticks_msec() - t0 < int(seconds * 1000.0):
 		var t := float(Time.get_ticks_msec() - t0) / 1000.0
 		if mode == "group":
-			player.set_move_input(Vector2.RIGHT.rotated(t * 0.9) * 0.6 if t > 3.5 else Vector2.ZERO)  # 서 있다가 천천히 돈다 (몸 돌림 보이게)
+			player.set_move_input(Vector2.RIGHT.rotated(t * 0.8) * 0.75)  # 천천히 돌며 걸어 나간다 (따라 걷기·몸 돌림 보이게)
 		var flag := ""
 		for e in foes:
 			if not is_instance_valid(e) or e.attack == null:
@@ -74,7 +73,11 @@ func _run() -> void:
 		draws.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGBA8)
-		img.resize(OUT_SIZE.x, OUT_SIZE.y, Image.INTERPOLATE_BILINEAR)
+		if mode == "group":  # 가까이: 영웅 둘레를 원래 크기로 잘라 (2배 확대처럼)
+			var c := (img.get_size() / 2 - OUT_SIZE / 2).clamp(Vector2i.ZERO, img.get_size() - OUT_SIZE)
+			img = img.get_region(Rect2i(c, OUT_SIZE))
+		else:
+			img.resize(OUT_SIZE.x, OUT_SIZE.y, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
 		lines.append("%d %s" % [Time.get_ticks_msec() - t0, flag])
 		await process_frame
