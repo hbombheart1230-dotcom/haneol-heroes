@@ -10,6 +10,10 @@ extends SkillDef
 @export var damage: int = 35
 ## 대시 경로가 이보다 짧으면 바라보는 방향으로 이 길이를 쓴다.
 @export var min_length: float = 200.0
+## 길 번개 붓 획 (사용자 18.9 "2번·3번이 둘 다 둥근 원"): 쾅 때 길을 따라 꺾인 붓 번개를 한 번 더 긋는다 — 2번은 '줄'로 읽힌다.
+@export var line_tex: Texture2D
+@export var line_width: float = 70.0
+@export var line_time: float = 0.6
 @export_group("박자 (BeatHits, 우르릉-쾅)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중.
 @export var beats: int = 2
@@ -130,6 +134,8 @@ func gather(ctx: SkillContext, a: Vector2, b: Vector2, out: Array = []) -> int:
 ## 굵은 벼락 (마지막 쾅, 또는 한 번에 칠 때).
 func thunder(ctx: SkillContext, a: Vector2, b: Vector2) -> void:
 	ctx.strip(a, b, width + 2.0 * strip_edge_px)  # 길을 따라 번개 줄기 (폭 = 판정 폭 + 적 몸 둘)
+	if line_tex:
+		Feedback.vfx_strip(line_tex, a, b, line_width, line_time, 0.05, 1.3)  # 길 붓 번개 (그림만)
 	ctx.bolt(a, b, width * 0.5, 0.3, fx_color)
 	ctx.impact(b, b - a)
 	ctx.shake(0.25)
