@@ -6,21 +6,26 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil_break.tres" id="4_break"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_storm.tres" id="5_body"]
 
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_storm_spray.tres" id="8_spray"]
+
 [resource]
 script = ExtResource("1_look")
 streak_tex = ExtResource("6_wave")
-streak_w = 40.0
+streak_w = 20.0
 streaks_per_cut = 2
-streak_len_k = Vector2(0.7, 1.1)
-streak_time = 0.22
+streak_len_k = Vector2(0.6, 0.95)
+streak_time = 0.12
 streak_reveal = 0.04
 streak_bright = 1.1
 tick_every = 2
 flash_every = 4
 flash_time = 0.05
 final_tex = ExtResource("7_water")
-final_w = 140.0
+final_w = 165.0
 final_time = 0.32
 final_reveal = 0.06
 break_vfx = ExtResource("4_break")
+final_bright = 1.35
+final_spray = ExtResource("8_spray")
+final_shake = 0.18
 body_motion = ExtResource("5_body")

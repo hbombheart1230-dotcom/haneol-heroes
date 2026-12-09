@@ -24,6 +24,8 @@ extends SkillDef
 @export var jet_tex: Texture2D
 @export var jet_width: float = 70.0
 @export var jet_time: float = 0.45
+## 물줄기 밝은 심 (나가는 쪽 좁고 밝게, 12-09 Codex '쏘는 순간 심을 밝게'): 폭 배율, 0 = 끔. 소용돌이 앞까지만.
+@export var jet_core: float = 0.0
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
@@ -138,6 +140,8 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		ctx.impact(center + dir * radius * impact_ahead, dir, radius * impact_fit)
 		if jet_tex:
 			Feedback.vfx_strip(jet_tex, center + dir * 24.0, center + dir * (radius + ring_edge_px), jet_width, jet_time, 0.06, 1.3)
+			if jet_core > 0.0:
+				Feedback.vfx_strip(jet_tex, center + dir * 16.0, center + dir * radius * impact_ahead, jet_width * jet_core, jet_time * 0.6, 0.03, 1.9)
 	return n
 
 

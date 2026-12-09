@@ -21,5 +21,9 @@ extends Resource
 @export var final_time: float = 0.32
 @export var final_reveal: float = 0.06
 @export var break_vfx: SkillVfxData
+## 마지막 칼 밝기·부서질 때 물보라·화면 흔들림 (12-09 Codex: 마지막 칼이 잔 칼과 갈리게). 0·빈 값이면 예전.
+@export var final_bright: float = 1.0
+@export var final_spray: SkillVfxData
+@export var final_shake: float = 0.0
 ## 몸: 순간이동 벰 (BodyMotionData BLINK). 비면 제자리.
 @export var body_motion: BodyMotionData

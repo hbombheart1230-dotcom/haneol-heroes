@@ -232,6 +232,7 @@ cast_lead = 0.06
 body_motion = ExtResource("bm_blink")
 jet_tex = ExtResource("jet_wave")
 jet_width = 170.0
+jet_core = 0.35
 
 [sub_resource type="Resource" id="Kit_yi"]
 script = ExtResource("3_kit")
