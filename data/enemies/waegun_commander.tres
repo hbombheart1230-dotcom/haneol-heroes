@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="bb_cannon_muzzle"]
+[ext_resource type="Resource" path="res://data/combat/boss_frame.tres" id="frame"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -333,24 +334,12 @@ level_up = SubResource("Volley_level")
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
-hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge"), SubResource("Boss_hook_combo"), SubResource("Boss_volley")])
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
-invuln_time = 1.8
-seal_label = "진격!"
-stagger_gauge_mult = 1.5
-seal_art = ExtResource("art_boss_phase_seal_1")
-
-[sub_resource type="Resource" id="Phase_3"]
-script = ExtResource("4_phase")
-hp_frac = 0.33
+hp_frac = 0.5
 patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge_combo"), SubResource("Boss_hook_combo"), SubResource("Boss_volley")])
-cooldown_mult = 0.75
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("5_soldier"), ExtResource("6_gunner")])
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
 seal_label = "총공격!"
 stagger_gauge_mult = 1.5
-stagger_immune = 8.0
 seal_art = ExtResource("art_boss_phase_seal_1")
 
 [sub_resource type="Resource" id="Boss_hell_cone"]
@@ -372,11 +361,9 @@ follow_gap = 0.35
 script = ExtResource("4_phase")
 hp_frac = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("Boss_hell_cone"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_hook"), SubResource("Boss_volley")])
-cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "끝장내라!"
 stagger_gauge_mult = 1.5
-stagger_immune = 8.0
 seal_art = ExtResource("art_boss_phase_seal_1")
 
 [sub_resource type="Resource" id="Beat_volley_mark"]
@@ -444,6 +431,7 @@ down_time = 3.0
 script = ExtResource("7_feel")
 break_gauge_mult = 0.8
 big_beat = SubResource("BigBeat")
+frame = ExtResource("frame")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("Boss_shock_follow")
 frenzy = ExtResource("frenzy")
@@ -522,7 +510,7 @@ color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
 patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone"), SubResource("Boss_charge"), SubResource("Boss_far_charge"), SubResource("Boss_hook")])
-phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
+phases = Array[ExtResource("4_phase")]([SubResource("Phase_2")])
 is_boss = true
 boss_hp_by_hero = {
 "gwanggaeto": 0.95,
