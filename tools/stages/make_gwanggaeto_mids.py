@@ -17,9 +17,9 @@ MIDS = [
     ("yodong_rider", "waegun_elite", "후연 돌격 기병", "v3 F"),
     ("yodong_archer", "waegun_gunner_captain", "후연 성벽 명궁", "59"),
     ("yodong_horn", "waegun_drummer", "후연 뿔나팔수", "빈 자리"),
-    ("silla_spear", "waegun_elite", "왜 창대장", "빈 자리"),
-    ("silla_archer", "waegun_gunner_captain", "왜 궁대장", "빈 자리"),
-    ("silla_shaman", "waegun_drummer", "왜 무당", "빈 자리"),
+    ("silla_spear", "waegun_elite", "왜 창대장 · 사키노 스쿠네", "빈 자리"),
+    ("silla_archer", "waegun_gunner_captain", "왜 궁대장 · 사쓰오", "빈 자리"),
+    ("silla_shaman", "waegun_drummer", "왜 무당 · 가무나기", "빈 자리"),
 ]
 
 

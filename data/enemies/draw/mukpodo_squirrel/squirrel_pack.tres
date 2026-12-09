@@ -19,5 +19,5 @@ spawn_cap = 2
 spawn_count = 2
 spawn_gap = 220.0
 spawn_arc = 140.0
-draw_name = "다람쥐 무리 부르기"
+draw_name = "다라미 무리 부르기"
 draw_tags = PackedStringArray("summon")

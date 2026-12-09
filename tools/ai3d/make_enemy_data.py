@@ -24,13 +24,13 @@ ENEMIES = [
     ("jurchen_soldier", "soldier", "여진 전사", None, 1.0),
     ("jurchen_archer", "archer", "여진 궁수", None, 1.0),
     ("jurchen_heavy", "heavy", "여진 장사", None, 1.0),
-    ("jurchen_elite", "elite", "여진 용사", None, 1.0),
-    ("jurchen_chieftain", "boss", "여진 추장", None, 1.2),
+    ("jurchen_elite", "elite", "여진 용사 · 파사보", None, 1.0),
+    ("jurchen_chieftain", "boss", "여진 추장 · 갈다합", None, 1.2),
     ("cc_mouse", "soldier", "수박 들쥐", None, 1.0),
     ("cc_grasshopper", "archer", "방아깨비 궁수", None, 1.0),
     ("cc_beetle", "heavy", "맨드라미 쇠똥벌레", None, 1.0),
-    ("cc_mantis", "elite", "사마귀 검객", "Color(1, 0.95, 0.8, 1)", 1.0),
-    ("cc_frog", "boss", "청개구리 장수", None, 1.2),
+    ("cc_mantis", "elite", "버마재비 검객", "Color(1, 0.95, 0.8, 1)", 1.0),
+    ("cc_frog", "boss", "청머구리 장수 · 오이당", None, 1.2),
 ]
 
 

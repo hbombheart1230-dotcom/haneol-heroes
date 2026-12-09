@@ -88,7 +88,7 @@ kite_while_aiming = 0.5
 [resource]
 script = ExtResource("1_enemy")
 id = &"cc2_frog_elite"
-display_name = "창 개구리"
+display_name = "창 머구리"
 max_hp = 400
 xp = 12
 is_elite = true
