@@ -103,5 +103,6 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "albedo_override": "res://assets/models/meshy/ny_fire_warrior/restyle_albedo.png"
 }
