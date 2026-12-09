@@ -66,9 +66,13 @@ static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 	if l.final_tex:
 		var side := dir.orthogonal()
 		for sgn: float in [-1.0, 1.0]:
-			var a := center + dir * s.radius * 0.15 + side * s.radius * 0.85 * sgn
-			var b := center + dir * s.radius * 0.95 - side * s.radius * 0.45 * sgn
+			var a := center + dir * s.radius * l.final_x.x + side * s.radius * l.final_x.y * sgn
+			var b := center + dir * s.radius * l.final_x.z - side * s.radius * l.final_x.y * sgn
 			Feedback.vfx_strip(l.final_tex, a, b, l.final_w * s.radius / 250.0, l.final_time, l.final_reveal, l.final_bright)
+	if l.final_cross:
+		for sgn: float in [-1.0, 1.0]:
+			var d := dir.rotated(deg_to_rad(l.final_cross_deg) * sgn)
+			Feedback.vfx_burst(l.final_cross, center + dir * s.radius * l.final_cross_ahead - d * l.final_cross_back, d, s.vfx_level)
 	if l.break_vfx:
 		Feedback.vfx_burst(l.break_vfx, center + dir * s.radius * 0.55, dir, s.vfx_level)
 	if l.final_spray:

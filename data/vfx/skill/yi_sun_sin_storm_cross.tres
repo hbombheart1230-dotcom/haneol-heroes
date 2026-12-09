@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="t_blade"]
+
+[resource]
+resource_name = "칼바람 마지막 엇갈린 물 초승달 (한 장, 12-09 Codex '세로 물기둥 말고 엇갈린 초승달')"
+script = ExtResource("1_vfx")
+gold_ring = false
+count = 0
+decal = ExtResource("t_blade")
+decal_size = 280.0
+decal_grow = 1.15
+decal_time = 0.34
+decal_fade_in = 0.03
+decal_align = true

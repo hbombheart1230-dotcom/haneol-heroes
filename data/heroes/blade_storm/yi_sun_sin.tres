@@ -2,11 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/data/blade_storm_look.gd" id="1_look"]
 [ext_resource type="Texture2D" path="res://assets/vfx/wave_strip.png" id="6_wave"]
-[ext_resource type="Texture2D" path="res://assets/vfx/proj_water.png" id="7_water"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil_break.tres" id="4_break"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_storm.tres" id="5_body"]
 
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_storm_spray.tres" id="8_spray"]
+
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_storm_cross.tres" id="9_cross"]
 
 [resource]
 script = ExtResource("1_look")
@@ -22,8 +23,11 @@ streak_shadow_size = 1.35
 tick_every = 2
 flash_every = 4
 flash_time = 0.05
-final_tex = ExtResource("7_water")
-final_w = 165.0
+final_w = 170.0
+final_cross = ExtResource("9_cross")
+final_cross_deg = 50.0
+final_cross_ahead = 0.6
+final_cross_back = 85.0
 final_time = 0.32
 final_reveal = 0.06
 break_vfx = ExtResource("4_break")
