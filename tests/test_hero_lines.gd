@@ -78,6 +78,12 @@ func test_line_during_fight_is_a_cutin() -> void:
 	assert_float(v._len).is_between(1.5, 2.0)
 	for id in HEROES:
 		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).line_art).is_not_null()
+	# 컷인은 실제 초로 센다: 느림(time_scale 0.25) 동안 받은 delta 0.125 = 실제 0.5초.
+	var left := v._left
+	Engine.time_scale = 0.25
+	v.step(0.125)
+	Engine.time_scale = 1.0
+	assert_float(v._left).is_equal_approx(left - 0.5, 0.001)
 
 
 func test_enter_waits_for_stage_title_then_own_line() -> void:

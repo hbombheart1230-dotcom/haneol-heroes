@@ -110,7 +110,7 @@ func step(delta: float) -> void:
 	# 이 틀 시작에 떠 있었으면 기다림은 다음 틀부터 센다. 판 끝 줄(이김·짐)은 떠 있는 줄을 바로 바꾼다.
 	var ending := _pending == HeroLines.Case.VICTORY or _pending == HeroLines.Case.DEFEAT
 	var showing := _left > 0.0 and not ending
-	_left = maxf(_left - delta, 0.0)
+	_left = maxf(_left - (BossIntroCard.real_delta(delta) if _cut else delta), 0.0)  # 컷인은 실제 초 (히트스톱·느림에 늘어나지 않게)
 	var enter := HeroLines.enter_case(main.player.hero, main.run_stage_id())
 	if main.state.is_playing() and not _said.has(enter) and _pending == -1 \
 			and main.state.elapsed >= Hud.STAGE_TITLE_TIME:
