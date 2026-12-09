@@ -201,12 +201,7 @@ func _clocks() -> void:
 	# 판 사이에 남던 정적 상태·씨앗 없는 난수 (비결정 찾기 12-08): 앞 판이 넘어오지 않게, 그림 난수도 판 씨앗으로.
 	EnemyFling.reset()
 	SimDeflect.reset()
-	if OS.get_environment("HH_AP_DEFLECT_OLD") == "1":  # 짝 측정 바탕 (12-09 A 전 튕겨내기): 처치·사슬·넓힘 끔 (시험 판만)
-		var dd := ArrowDeflect.get_default()
-		dd.grunt_kill = false
-		dd.chain_count = 0
-		dd.chain_stagger = 0.0
-		dd.dash_catch_px = 0.0
+	DeflectOld.apply_if_asked()  # 짝 측정 '전' (HH_AP_DEFLECT_OLD=1, 시험 판만)
 	BladeBite.reset()
 	FinisherBite.reset()
 	SkillMultiHit.reset()

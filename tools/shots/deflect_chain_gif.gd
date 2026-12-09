@@ -43,12 +43,7 @@ func _run() -> void:
 	for i in SETTLE:  # 판 시작 간판이 사라지게
 		await physics_frame
 		_clear(null)
-	if OS.get_environment("HH_AP_DEFLECT_OLD") == "1":  # 전 (12-09 A 이전 값)
-		var dd := ArrowDeflect.get_default()
-		dd.grunt_kill = false
-		dd.chain_count = 0
-		dd.chain_stagger = 0.0
-		dd.dash_catch_px = 0.0
+	DeflectOld.apply_if_asked()  # 짝 측정 '전' (HH_AP_DEFLECT_OLD=1, 시험 판만)
 	var d := load(a[3]) as EnemyData
 	var e := sp.spawn_at(d, player.global_position + Vector2(0, -GAP), Callable(), true)
 	var sides: Array[Enemy] = []
