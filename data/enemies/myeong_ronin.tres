@@ -54,7 +54,7 @@ drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_ronin"
 ; 명량: 수치·동작은 waegun_drummer 그대로, 그림은 받은 모델 41을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
-display_name = "왜군 삿갓 낭인"
+display_name = "왜군 삿갓 낭인 · 니시무라 한베에"
 max_hp = 1000
 xp = 5
 move_speed = 120.0

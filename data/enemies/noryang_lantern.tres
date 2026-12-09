@@ -54,7 +54,7 @@ drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")
 id = &"noryang_lantern"
 ; 노량 임시: 수치·동작·그림은 waegun_drummer 그대로 (받은 모델 37을 굽기 전). tools/stages/make_noryang_mids.py
-display_name = "소 요시토시"
+display_name = "왜군 등불 무사 · 소 요시토시"
 max_hp = 1000
 xp = 5
 move_speed = 120.0

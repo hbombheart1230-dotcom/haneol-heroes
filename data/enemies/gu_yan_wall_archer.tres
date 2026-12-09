@@ -128,7 +128,7 @@ shot_look = ExtResource("ball")
 [resource]
 script = ExtResource("1_enemy")
 id = &"gu_yan_wall_archer"
-display_name = "객귀 후연 명궁"
+display_name = "객귀 후연 명궁 · 우문타"
 max_hp = 450
 xp = 12
 is_elite = true

@@ -81,6 +81,8 @@ static func bosses(stage: StageTheme) -> Array[EnemyData]:
 		seen[id] = true
 		if v is EnemyData and ((v as EnemyData).is_boss or (v as EnemyData).boss_feel != null):
 			out.append(v as EnemyData)
+		if v is StageGuestRow and (v as StageGuestRow).name_override != "":  # 판별 객귀 이름(이름 세션 12-10)도 미리 그림
+			todo.append((v as StageGuestRow).shown_enemy())
 		for p in (v as Object).get_property_list():
 			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY or p["type"] == TYPE_DICTIONARY):
 				todo.append((v as Object).get(p["name"]))

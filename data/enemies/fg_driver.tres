@@ -54,7 +54,7 @@ drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")
 id = &"fg_driver"
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 waegun_drummer 그대로 (모델 u16, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
-display_name = "여진 몰이꾼"
+display_name = "여진 몰이꾼 · 후란두"
 max_hp = 1000
 xp = 5
 move_speed = 120.0
