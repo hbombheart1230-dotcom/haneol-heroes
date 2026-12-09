@@ -15,10 +15,14 @@ static func shows_name(e: Enemy) -> bool:
 
 static func draw(e: Enemy) -> void:
 	var y := -e.body_radius * 3.2 - 10.0  # 체력 막대(EnemyBars) 바로 위
-	if shows_name(e):
+	var style := OS.get_environment("HH_NAME_STYLE")  # 시험 촬영(probe)
+	var shown := e.data.display_name if e.data else ""
+	if style.begins_with("name"):
+		shown = BossIntroDraw.split_name(shown)[1]
+	if shows_name(e) and not (style == "name_noelite" and not e.data.is_boss and e.data.boss_feel == null):
 		var boss := e.data.is_boss
-		var px := BossBanner.fit_px(e.data.display_name, BOSS_PX if boss else NAME_PX, 360.0)  # 긴 "칭호 · 이름"·영어가 360 칸을 넘지 않게
-		UiStyle.text(e, UiStyle.TITLE_FONT, Vector2(-180, y), e.data.display_name, px,
+		var px := BossBanner.fit_px(shown, BOSS_PX if boss else NAME_PX, 360.0)  # 긴 "칭호 · 이름"·영어가 360 칸을 넘지 않게
+		UiStyle.text(e, UiStyle.TITLE_FONT, Vector2(-180, y), shown, px,
 			BOSS_COLOR if boss else UiStyle.GOLD, 360.0, Color(0, 0, 0, 0.9), 8)
 		y -= px + 4.0
 	var traits := String(e.get_meta(&"trait_label", ""))

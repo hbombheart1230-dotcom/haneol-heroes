@@ -60,6 +60,8 @@ static func draw(c: CanvasItem, b: Enemy, chip: float, width: float, top: float 
 			c.draw_arc(p, PIP_R - 1.0, 0.0, TAU, 16, Color(TICK, 0.7), 2.0)
 	var name_w := r.size.x - (130.0 if BossFrenzy.on(b) else 0.0)  # 광폭 중엔 오른쪽에 '광폭' 자리를 비운다
 	var name_text := b.data.display_name if b.data and b.data.display_name != "" else "우두머리"
+	if OS.get_environment("HH_NAME_STYLE").begins_with("name"):  # 시험 촬영(probe): 막대에는 이름만
+		name_text = BossIntroDraw.split_name(name_text)[1]
 	var more := _others_alive(b)
 	if more > 0:  # 같이 나온 중간 우두머리가 더 있다: "이름 외 2"
 		name_text = Loc.t(WaveBannerData.default().more_format) % [Loc.t(name_text), more]
