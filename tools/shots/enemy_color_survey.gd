@@ -88,7 +88,10 @@ func _stage(st: String, out: String) -> void:
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		for i in batch.size():
-			_measure(st, names[i], batch[i], img, bg, out)
+			if is_instance_valid(batch[i]):
+				_measure(st, names[i], batch[i], img, bg, out)
+			else:
+				print("SURVEY %s %s gone" % [st, names[i]])
 		_clear(spawner)
 		for i in 10:
 			await process_frame
@@ -103,7 +106,7 @@ func _clear(spawner: EnemySpawner) -> void:
 			c.queue_free()
 
 
-func _measure(st: String, id: String, e: Enemy, img: Image, bg: Image, out: String) -> void:
+func _measure(st: String, id: String, e: Variant, img: Image, bg: Image, out: String) -> void:
 	if not is_instance_valid(e) or e.sprite == null:
 		return
 	var tex := e.sprite.sprite_frames.get_frame_texture(e.sprite.animation, e.sprite.frame)
