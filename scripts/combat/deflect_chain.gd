@@ -23,7 +23,7 @@ static func pick_next(list: Array, at: Vector2, radius: float, exclude: Array, m
 		if not is_instance_valid(x):
 			continue
 		var e := x as Enemy
-		if e == null or e.is_queued_for_deletion() or exclude.has(e.get_instance_id()):
+		if e == null or e.is_queued_for_deletion() or exclude.has(e.get_instance_id()) or EnemyClones.is_decoy(e):  # 분신 가짜엔 안 튐
 			continue
 		if e.data == null or e.data.is_boss or e.health == null or not e.health.is_alive() or not e.data.auto_target:
 			continue
@@ -49,8 +49,8 @@ static func damage_on(en: Enemy, dmg: int, d: ArrowDeflectData) -> int:
 static func after_hit(en: Enemy, from: Vector2, d: ArrowDeflectData) -> void:
 	if not is_instance_valid(en) or en.health == null:
 		return
-	if d.grunt_kill and not ArrowDeflect.is_hard(en) and en.health.is_alive():
-		en.health.damage(en.health.current)
+	if d.grunt_kill and not ArrowDeflect.is_hard(en) and en.health.is_alive() and en.health.killable and en.phase_invuln <= 0.0:
+		en.health.kill()  # 막기·배율을 거치지 않음 (damage는 정면 방패 배율로 남았다, 독립 검토); 무적 틈·죽지 않는 가짜는 그대로
 	var sec := d.hard_stagger if ArrowDeflect.is_hard(en) and d.hard_stagger > 0.0 else d.chain_stagger
 	if sec > 0.0 and en.health.is_alive():
 		EnemyHits.parry_stagger(en, sec, 0.0, from)

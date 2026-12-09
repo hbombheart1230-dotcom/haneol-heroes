@@ -140,7 +140,7 @@ func test_chain_stops_at_count() -> void:
 	assert_int(alive).is_equal(4 - ArrowDeflect.get_default().chain_count)
 
 
-func test_elite_takes_half_and_staggers() -> void:
+func test_elite_takes_chunk_and_staggers() -> void:
 	var el := _enemy(BOW_ELITE, Vector2(400, 0))
 	var hp0 := el.health.current
 	_deflect_from(el)
@@ -160,3 +160,18 @@ func test_dash_catches_wider() -> void:
 	assert_float(a._catch()).is_equal(0.0)
 	player.request_dash(Vector2.UP)
 	assert_float(a._catch()).is_equal(ArrowDeflect.get_default().dash_catch_px)
+
+
+func test_shielded_grunt_still_dies() -> void:  # 독립 검토: 정면 방패 배율(0.3)이면 damage로는 남았다 → kill()
+	var g := _enemy(ARCHER, Vector2(400, 0))
+	g.health.modifiers[HealthActionType.Enum.NONE] = HealthModifier.new(0, 0.3)
+	g.health.modifiers[HealthActionType.Enum.KINETIC] = HealthModifier.new(0, 0.3)
+	DeflectChain.after_hit(g, Vector2.ZERO, ArrowDeflect.get_default())
+	assert_bool(g.health.is_alive()).is_false()
+
+
+func test_decoy_is_not_a_chain_target() -> void:
+	var real := _enemy(ARCHER, Vector2(600, 0))
+	var fake := _enemy(ARCHER, Vector2(100, 0))
+	fake.set_meta(EnemyClones.DECOY, real)
+	assert_object(DeflectChain.pick_next([fake], Vector2.ZERO, 360.0, [], true)).is_null()
