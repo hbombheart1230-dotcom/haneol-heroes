@@ -73,7 +73,7 @@ func test_bite_keeps_hit_timing() -> void:
 	var cap := Feedback.feel_data().melee_delay_max
 	for b in _bites():
 		# 12-09 맞춤: 피해가 칼·붓 닿는 칸에 (사임당 붓은 0.25초에 닿음 → 상한 0.25), 동작 1.25배 빠르게
-		assert_float(b.contact_max).is_less_equal(maxf(cap, 0.25))
+		assert_float(b.contact_max).is_less_equal(maxf(cap, 0.25) if b == (load(SA) as HeroData).blade_bite else cap)
 		assert_float(b.swing_speed).is_between(1.0, 1.25)
 
 

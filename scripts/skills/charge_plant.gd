@@ -6,6 +6,20 @@ extends RefCounted
 ## 놓자마자 잠금이 풀려 쥔 스틱대로 걸어 나갔다 (0.3초에 60~100px). 맞아서 밀리는 것(피격 반동·넉백)은 그대로 둔다.
 
 
+## 걷던 빠르기가 이 몫(이동 속도 대비)보다 크면 모으기 시작에 먼지. 모양 값이라 여기 둔다.
+const DUST_SPEED_FRAC := 0.3
+static var _default_scaling: ChargeScaling
+
+
+## 놓은 뒤 박힘 초 (모으기 값이 없으면 ChargeScaling 기본값).
+static func plant_sec(cs: ChargeScaling) -> float:
+	if cs == null:
+		if _default_scaling == null:
+			_default_scaling = ChargeScaling.new()
+		cs = _default_scaling
+	return cs.release_plant
+
+
 ## 걷기·내닫기 끝 미끄러짐을 지우고 sec초 제자리. dust면 발밑 먼지 (걷던 쪽으로).
 static func stop(p: Player, sec: float, dust: bool) -> void:
 	if p == null:
@@ -25,7 +39,7 @@ static func stop(p: Player, sec: float, dust: bool) -> void:
 ## 이번 틱 모으기가 막 시작됐으면 바로 선다 (SkillFlow.tick이 잠금을 켜기 전에 부른다).
 static func on_tick(p: Player, charging: bool) -> void:
 	if p and charging and not p.walk_locked:
-		stop(p, 0.0, p.walk_velocity().length() > p.move_speed * 0.3)
+		stop(p, 0.0, p.walk_velocity().length() > p.move_speed * DUST_SPEED_FRAC)
 
 
 static func _dust(p: Player, v: Vector2) -> void:

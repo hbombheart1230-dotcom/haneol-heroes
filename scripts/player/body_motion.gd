@@ -164,7 +164,8 @@ static func _play(view: PlayerView, m: BodyMotionData, k: int, sec: float, over_
 	if m.anims.is_empty():
 		return
 	var anim := String(m.anims[k % m.anims.size()])
-	view.play_oneshot(anim, sec, contact_from(view, anim, lead))
+	var from := contact_from(view, anim, lead)
+	view.play_oneshot(anim, trimmed_sec(view, anim, sec, from), from)
 	view._over_fx = over_fx
 
 
@@ -176,6 +177,16 @@ static func _at(p: Player, sec: float, f: Callable) -> void:
 	TickDelay.after(p, sec, func() -> void:
 		if is_instance_valid(p):
 			f.call())
+
+
+## 늦은 칸부터 틀면 건너뛴 칸만큼 짧게 (CastAnim.of와 같이) — 안 그러면 마지막 칸에 멈춰 남은 시간을 서 있는다 (12-10 검토).
+static func trimmed_sec(view: PlayerView, anim: String, sec: float, from: int) -> float:
+	if from <= 0:
+		return sec
+	var sheet := view.player.hero.sprite_sheet
+	var i := sheet.anim_names.find(anim)
+	var fps := sheet.fps[i] if i < sheet.fps.size() else 12.0
+	return maxf(sec - from / maxf(fps, 1.0), 1.0 / maxf(fps, 1.0))
 
 
 ## 몸 동작을 맞닿는 칸 lead초 앞부터 틀 칸 (시트·동작이 없거나 lead < 0이면 0).
