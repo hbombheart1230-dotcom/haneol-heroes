@@ -229,3 +229,10 @@ func test_hold_scale_halves_own_defer_only_framed() -> void:
 				held += 0.05
 		var want := BossHush.DATA.pre_hush * BossHush.hold_scale(e)
 		assert_float(held).override_failure_message(str(e.data.id)).is_equal_approx(want, 0.051)
+
+
+## 표시 정리 (Codex 12-09 "금빛이 상태·게이지·장식에 겹침"): 틀 우두머리의 광폭 막대 색은 금빛이 아니다 (금빛은 무력화만).
+func test_framed_frenzy_bar_is_not_gold() -> void:
+	var f := load("res://data/combat/boss_frame.tres") as BossFrameData
+	assert_bool(f.frenzy_bar_color.is_equal_approx(UiStyle.GOLD)).is_false()
+	assert_float(f.frenzy_bar_color.r - f.frenzy_bar_color.b).is_less(0.2)  # 붉거나 노랗지 않은 한지빛

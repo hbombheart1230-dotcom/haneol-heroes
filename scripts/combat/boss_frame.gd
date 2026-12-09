@@ -111,6 +111,8 @@ static func end_break(e: Enemy) -> void:
 
 ## 매 물리 틱 (BossBreak.tick): 배율이 바뀌었으면 (군기가 쓰러짐·체크 끝) 받는 피해 배율을 새로.
 static func tick(e: Enemy, f: BossFrameData) -> void:
+	if guarded(e):
+		BossGuardTether.tick(e)  # 군기 → 우두머리 먹 줄 (막는 원인)
 	var m := hp_mult(e, f)
 	if not is_equal_approx(m, float(e.get_meta(LAST_MULT, -1.0))):
 		e.set_meta(LAST_MULT, m)

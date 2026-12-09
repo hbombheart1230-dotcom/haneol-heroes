@@ -30,6 +30,7 @@ static func show_for(b: Enemy, seconds: float, text: String) -> void:
 	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree():
 		return
 	dismiss(b)  # 남은 옛 연출이 있으면 먼저 걷는다
+	_fx_dim(true)
 	var layer := CanvasLayer.new()
 	layer.layer = 4
 	var v := BigBeatCueView.new()
@@ -122,6 +123,7 @@ static func push(mult: float, t_in: float, hold: float, back: float, cam: Camera
 
 ## 연출을 걷는다: 카메라가 아직 우리 당김이면 되돌리고, 우두머리 메타를 지우고, 층째 지운다.
 func _close() -> void:
+	_fx_dim(false)
 	if not _cam_left:
 		_cam_left = true
 		if cam and is_instance_valid(cam) and _tw and cam.get_meta(&"zoom_tween", null) == _tw:  # 마무리 줌 등이 가져갔으면 그대로
@@ -135,8 +137,17 @@ func _close() -> void:
 
 
 func _exit_tree() -> void:
+	_fx_dim(false)
 	if is_instance_valid(boss) and of(boss) == self:
 		boss.remove_meta(META)
+
+
+## 기 모으기 동안만 영웅 타격 불똥·숫자(FxLayer)를 흐리게 (메인 12-09 "기 모으기 동안만, 싸움 내내는 아님") — 경고가 한 가지 강한 정보로.
+const FX_DIM := 0.4
+static func _fx_dim(on: bool) -> void:
+	var fb := Feedback.instance
+	if fb and fb.fx and is_instance_valid(fb.fx):
+		fb.fx.modulate.a = FX_DIM if on else 1.0
 
 
 func _process(delta: float) -> void:

@@ -50,7 +50,7 @@ extends Resource
 @export var check_armor: float = 0.4
 ## 체크 동안 게이지 깎기 배율 (영웅 id → 배율, 없으면 check_k_default).
 ## 12-09 보통·사람 봇 성공률 목표 65~75%: k 14·20·35·14에서 광개토 40%·세종 85%·순신 85%·사임당 100% → 28·16·27·9.
-@export var check_k: Dictionary[StringName, float] = {&"yi_sun_sin": 27.0, &"gwanggaeto": 28.0, &"sejong": 16.0, &"shin_saimdang": 9.0}
+@export var check_k: Dictionary[StringName, float] = {&"yi_sun_sin": 35.0, &"gwanggaeto": 22.0, &"sejong": 20.0, &"shin_saimdang": 6.0}
 @export var check_k_default: float = 20.0
 ## 체크 안에 깨면 그로기: 기절 groggy_time초, 받는 피해 × groggy_mult, 최대 체력의 groggy_cap만큼 깎이면 일찍 끝.
 @export var groggy_time: float = 3.2
@@ -71,3 +71,5 @@ extends Resource
 ## 돌아온 뒤 공격 쿨타임 배율·이동 속도 배율.
 @export var frenzy_cooldown_mult: float = 0.85
 @export var frenzy_speed_mult: float = 1.15
+## 광폭 막대 테두리·'광폭' 글자 색 (Codex 12-09 "금빛이 상태·게이지·장식에 겹쳐 쓰임" — 금빛은 무력화만). 한지빛 먹.
+@export var frenzy_bar_color: Color = Color(0.93, 0.9, 0.84)

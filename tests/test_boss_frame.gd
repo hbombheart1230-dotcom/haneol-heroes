@@ -179,8 +179,8 @@ func test_check_chip_uses_hero_k() -> void:
 		BossBreak.chip(b, 0.001 * b.poise.gauge_max)
 		got[id] = b.poise.gauge / b.poise.gauge_max
 		b.queue_free()
-	assert_float(float(got["yi_sun_sin"]) / float(got["gwanggaeto"])).is_equal_approx(27.0 / 28.0, 0.01)
-	assert_float(float(got["sejong"]) / float(got["shin_saimdang"])).is_equal_approx(16.0 / 9.0, 0.01)
+	assert_float(float(got["yi_sun_sin"]) / float(got["gwanggaeto"])).is_equal_approx(35.0 / 22.0, 0.01)
+	assert_float(float(got["sejong"]) / float(got["shin_saimdang"])).is_equal_approx(20.0 / 6.0, 0.01)
 	var hd := HeroData.new()
 	hd.id = &"someone"
 	player.hero = hd
