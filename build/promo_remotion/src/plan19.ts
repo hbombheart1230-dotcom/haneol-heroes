@@ -57,9 +57,9 @@ export const plan19v2: Plan19 = {
     // 2: 제미나이 — 만주 벌판으로 몰려오는 망령 기병
     { src: g("manchuria"), from: 6.2, len: 1.3, bottom: "만주 벌판에 망령이 몰려온다", color: GW },
     // 3: 제미나이 — 광개토가 벼락을 내린다
-    { src: g("gw_vs"), from: 1.0, len: 1.5, flash: false, fx: [["mat_lightning_1", 0.2, 0.8]] },
-    // 4–6: 게임 — 王 도장 반격, 앞으로 번개 금, 벼락 길 (엄지 튕김)
-    p1[1], p1[2], p1[3],
+    { src: g("gw_vs"), from: 1.1, len: 1.2, flash: false, fx: [["mat_lightning_1", 0.2, 0.8]] },
+    // 4–6: 게임 — 앞으로 번개 금(영상 벼락을 바로 게임 기술로 받음), 王 도장 반격, 벼락 길 (엄지 튕김)
+    { ...p1[2], top: "광개토" }, { ...p1[1], top: undefined }, p1[3],
     // 7: 제미나이 — 노량 밤바다, 불화살
     { src: g("noryang"), from: 5.5, len: 1.5, bottom: "망령의 함대가 깨어났다", color: "#bfe9e0", fx: [["mat_fire_1", 0.1, 0.6]] },
     // 8–10: 게임 — 적장 등장 카드, 순신 대사, 칼바람
