@@ -25,6 +25,36 @@ GRUNT_INK = 1.5
 MID_INK = 2.0
 
 
+## 칙칙함 고치기 (12-09 Codex 검토 1·3번, 사용자 '진행해, 검토 받고'): ink_post.gdshader의 tone·고른 먹선 값.
+## 번짐(wash)은 35% 줄이고, 안쪽 먹선은 35% 옅게, 바깥 먹선은 #16131A 85% 고른 굵기.
+TONE = {"tone": 1.0, "mid_lift": 0.15, "sat_boost": 0.28, "shadow_hue": 0.5,
+        "line_uniform": 1.0, "line_alpha": 0.85, "ink": [0.086, 0.075, 0.102, 1.0]}
+WASH_CUT = 0.65
+## 먼저 고치는 시료 (Codex가 가장 칙칙하다고 꼽은 여섯) — 사용자 확인 뒤 전부로
+TONE_SHEETS = {"tsushima_wako_a", "tsushima_ronin", "myeong_skull_ninja", "my_gun_leader", "yodong_archer", "yodong_horn"}
+
+
+def tone_ink(ink):
+    """작업의 ink 값에 칙칙함 고치기를 얹는다 (이미 얹었으면 그대로)."""
+    out = dict(ink or {})
+    if out.get("tone"):
+        return out
+    out["wash_amount"] = round(float(out.get("wash_amount", 1.0)) * WASH_CUT, 3)
+    out["inner_line"] = round(float(out.get("inner_line", 0.9)) * WASH_CUT, 3)
+    out.update(TONE)
+    return out
+
+
+def tone_jobs(names, root="."):
+    import json
+    for n in sorted(names):
+        p = os.path.join(root, "tools/bake/jobs/%s.json" % n)
+        j = json.load(io.open(p, encoding="utf-8"))
+        j["ink"] = tone_ink(j.get("ink"))
+        io.open(p, "w", encoding="utf-8", newline="\n").write(json.dumps(j, ensure_ascii=False, indent=2) + "\n")
+        print("tone", n)
+
+
 def look(job=None):
     ink = dict((job or {}).get("ink") or {})
     ink.update(INK)
@@ -71,3 +101,5 @@ def _mul(t, key, k, default):
 if __name__ == "__main__":
     if "--scale" in sys.argv:
         rescale_users(SHEETS)
+    if "--tone" in sys.argv:
+        tone_jobs(TONE_SHEETS)
