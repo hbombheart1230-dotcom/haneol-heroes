@@ -126,7 +126,7 @@ func test_check_success_cancels_pilsal_and_opens_groggy() -> void:
 	_hero("yi_sun_sin")
 	var b := _boss()
 	var bb := _armed(b)
-	BossBreak.chip(b, b.poise.gauge_max)  # ×35: 넉넉히 깬다
+	BossBreak.chip(b, b.poise.gauge_max)  # ×27: 넉넉히 깬다
 	assert_bool(BossBreak.broken(b)).is_true()
 	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)  # 필살 취소 → 쓰러짐 창
 	assert_bool(BossBreakCheck.checking(b)).is_false()
@@ -177,8 +177,8 @@ func test_check_chip_uses_hero_k() -> void:
 		BossBreak.chip(b, 0.001 * b.poise.gauge_max)
 		got[id] = b.poise.gauge / b.poise.gauge_max
 		b.queue_free()
-	assert_float(float(got["yi_sun_sin"]) / float(got["gwanggaeto"])).is_equal_approx(35.0 / 14.0, 0.01)
-	assert_float(float(got["sejong"]) / float(got["shin_saimdang"])).is_equal_approx(20.0 / 14.0, 0.01)
+	assert_float(float(got["yi_sun_sin"]) / float(got["gwanggaeto"])).is_equal_approx(27.0 / 28.0, 0.01)
+	assert_float(float(got["sejong"]) / float(got["shin_saimdang"])).is_equal_approx(16.0 / 9.0, 0.01)
 	var hd := HeroData.new()
 	hd.id = &"someone"
 	player.hero = hd
