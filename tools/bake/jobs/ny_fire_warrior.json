@@ -101,12 +101,15 @@
     }
   ],
   "recolor": {
-    "stops": [
-      "#141110",
-      "#4a1a18",
-      "#ae2e2e",
-      "#e8c890"
-    ],
+    "regions": {
+      "head": "#23201f",
+      "coat": "#ae2e2e",
+      "armor": "#23201f",
+      "belt": "#c9a25a",
+      "legs": "#6e3a5e",
+      "hands": "#8a8f96"
+    },
+    "armor_rough": 0.6,
     "mix": 0.9,
     "gain": 1.8,
     "contrast": 1.15,

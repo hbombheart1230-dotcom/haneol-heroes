@@ -127,7 +127,22 @@ COLOR_OF = {
 }
 
 
+## 부위별 색 (12-09 사용자 "단일색 말고 다양한 색", 보라·다홍도 옷에 써도 됨 — 몸 전체를 한 색으로만 하지 않음): 무리마다 대표 색 하나 + 부위마다 다른 한복 색 (tools/bake/recolor_regions.gd).
+## head 머리·투구, coat 몸통 옷, armor 몸통·다리의 매끈한 곳(갑옷·옻칠), belt 허리띠, legs 바지·각반, hands 손·무기.
+REGIONS = {
+    # 묵포도: 먹 무리 — 자주 겉옷 + 먹 갑옷 + 연두 머리 + 토황 띠 + 비색 다리
+    "mk_ink_mantis": {"head": "#7d9a5a", "coat": "#9e4574", "armor": "#2a2c30", "belt": "#a4774a", "legs": "#4f7d74", "hands": "#3a3d44"},
+    # 4군 6진 여진: 감색 무리 — 감색 옷 + 옻칠 갑옷 + 다홍 허리띠 + 털모자 + 가죽 다리 + 나무 무기
+    "fg_forest_brave": {"head": "#8a7058", "coat": "#495c7f", "armor": "#1e1c1a", "belt": "#d8603e", "legs": "#5a4632", "hands": "#6b5a48"},
+    # 노량 왜 수군: 붉은 갑옷 그대로 + 검은 옻칠 + 금빛 띠 + 자주 바지 + 쇠 무기
+    "ny_fire_warrior": {"head": "#23201f", "coat": "#ae2e2e", "armor": "#23201f", "belt": "#c9a25a", "legs": "#6e3a5e", "hands": "#8a8f96"},
+}
+
+
 def recolor(name):
+    if name in REGIONS:
+        return {"recolor": {"regions": REGIONS[name], "armor_rough": 0.6, "mix": 0.9, "gain": 1.8, "contrast": 1.15,
+                            "roughness": 0.65, "specular": 0.25}}
     return {"recolor": {"stops": PALETTES[COLOR_OF[name]], "mix": 0.9, "gain": 1.8, "contrast": 1.15,
                         "roughness": 0.65, "specular": 0.25}}
 
