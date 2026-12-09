@@ -103,13 +103,20 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 	var y := vp.y * feel.name_y
 	if c.entries.size() == 1:
 		var e := c.entries[0]
+		var parts := split_name(e.display_name)
 		var px := name_px(e.display_name, vp.x)
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y - px * 0.8), c.title_of(e), feel.small_px, paper, vp.x, shade, 6)
+		# 칭호 · 이름 (이름 세션 12-09): 칭호는 이름 위 작게, 별호(intro.title)는 이름 아래로. 칭호가 없으면 별호가 이름 위.
+		var above := parts[0] if parts[0] != "" else c.title_of(e)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y - px * 0.8), above, feel.small_px, gold if parts[0] != "" else paper, vp.x, shade, 6)
 		c.draw_set_transform(Vector2(vp.x * 0.5, y + px * 0.3), 0.0, Vector2.ONE * grow)
-		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), e.display_name, px, gold, vp.x, shade, 12)
+		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(-vp.x * 0.5, 0), parts[1], px, gold, vp.x, shade, 12)
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var below := y + px * 1.05
+		if parts[0] != "" and c.title_of(e) != "":
+			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), c.title_of(e), feel.small_px, paper, vp.x, shade, 6)
+			below += feel.small_px * 1.3
 		if e.intro.line != "":
-			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y + px * 1.05), BossIntroCard.typed_text(Loc.t(e.intro.line), typed),
+			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, below), BossIntroCard.typed_text(Loc.t(e.intro.line), typed),
 				feel.small_px, paper, vp.x, shade, 6)
 		return
 	var n := c.entries.size()
@@ -117,10 +124,12 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 	var d := WaveBannerData.default()
 	for i in n:
 		var e := c.entries[i]
-		var px := BossBanner.fit_px(e.display_name, mini(d.group_name_px, feel.group_name_px), cell - feel.group_name_margin)
+		var parts := split_name(e.display_name)
+		var px := group_px(e.display_name, cell)
 		var x := cell * i
-		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, y), e.display_name, px, gold, cell, shade, 10)
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y + px * 0.9), c.title_of(e), feel.small_px, paper, cell, shade, 6)
+		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, y), parts[1], px, gold, cell, shade, 10)
+		var sub := parts[0] if parts[0] != "" else c.title_of(e)  # 칭호가 있으면 칭호, 없으면 별호
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y + px * 0.9), sub, feel.small_px, paper, cell, shade, 6)
 	var intros: Array = c.entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
 	var line := BossIntroPlan.group_line(intros)
 	if line != "":
@@ -128,8 +137,28 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 			feel.small_px, paper, vp.x, shade, 6)
 
 
-## 혼자 나온 이름의 크기 (화면 폭에 맞춤) — 판 시작 예열(BossIntroCard.warm_texts)과 같은 셈.
-static func name_px(name: String, view_w: float) -> int:
+## "칭호 · 이름" → [칭호, 이름] (번역 뒤에 나눔: en도 같은 " · "). " · "가 없으면 ["", 통째].
+static func split_name(display: String) -> PackedStringArray:
+	var s := Loc.t(display)
+	var at := s.find(NAME_SEP)
+	if at < 0:
+		return PackedStringArray(["", s])
+	return PackedStringArray([s.left(at), s.substr(at + NAME_SEP.length())])
+
+
+const NAME_SEP := " · "
+
+
+## 혼자 나온 이름(큰 줄)의 크기 (화면 폭에 맞춤) — 판 시작 예열(BossIntroCard.warm_texts)과 같은 셈.
+static func name_px(display: String, view_w: float) -> int:
 	var feel := BossIntroFeel.get_default()
 	var base := int(BossBanner.NAME_PX * feel.name_scale)
+	var name := split_name(display)[1]
 	return BossBanner.fit_px(name, base, view_w - WaveBannerData.default().group_side_margin * 2.0) if view_w > 0.0 else base
+
+
+## 무리 칸 이름(큰 줄)의 크기 (칸 폭에 맞춤).
+static func group_px(display: String, cell: float) -> int:
+	var feel := BossIntroFeel.get_default()
+	var base := mini(WaveBannerData.default().group_name_px, feel.group_name_px)
+	return BossBanner.fit_px(split_name(display)[1], base, cell - feel.group_name_margin) if cell > 0.0 else base

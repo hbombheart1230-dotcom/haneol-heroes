@@ -17,6 +17,8 @@ static var _cached: BossIntroFeel
 ## 카드 동안 게임 시간 배율과 끝에서 1로 돌아오는 구간.
 @export var slow_scale: float = 0.15
 @export var ramp: float = 0.25
+## 느린 시간으로 들어가는 구간 (실제 초, 0 = 뚝): 사용자 확인 전 초안 (12-09 "갑자기 느려지는 게 끊김처럼") — 기본 0.
+@export var slow_in: float = 0.0
 ## 영웅 무적 여유 (게임 초, 카드 동안 느린 시간 몫 위에 더한다): 끝나자마자 맞지 않게.
 @export var invuln_pad: float = 0.35
 

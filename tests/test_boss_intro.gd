@@ -214,3 +214,30 @@ func test_card_clock_and_dead_foe_fold() -> void:
 	h.current = 0
 	c._process(0.0)
 	assert_float(c._elapsed).is_greater_equal(c._len - c.feel.fold_time - 0.001)
+
+
+## 붉은 분위기는 카드가 떠 있는 동안 빠지고, 카드가 접힌 뒤 깜박인다 (빨강은 예고에만, 사용자 12-09).
+func test_red_mood_waits_for_card() -> void:
+	var banner: BossBanner = auto_free(BossBanner.new())
+	add_child(banner)
+	banner.card.apply_effects = false
+	var e := _enemy(_boss(&"mood_chief"))
+	var h := Health.new()
+	e.health = h
+	e.add_child(h)
+	banner.show_boss(e)
+	assert_bool(banner.card.showing()).is_true()
+	for i in 20:
+		banner.step(0.05)
+	assert_float(banner.mood).is_equal(0.0)
+	banner.card._elapsed = banner.card._len  # 카드 끝
+	banner.card._process(0.0)
+	assert_bool(banner.card.showing()).is_false()
+	banner.step(banner.pulse_time / (2.0 * banner.pulses))
+	assert_float(banner.mood).is_greater(0.5)
+
+
+## "칭호 · 이름"은 이름을 큰 줄, 칭호를 작은 줄로 (이름 세션 12-09). " · "가 없으면 통째.
+func test_split_title_and_name() -> void:
+	assert_array(Array(BossIntroDraw.split_name("거란 부족장 · 갈로한"))).is_equal(["거란 부족장", "갈로한"])
+	assert_array(Array(BossIntroDraw.split_name("와키자카 야스하루"))).is_equal(["", "와키자카 야스하루"])

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 우두머리 등장 소개 카드 확인 gif (12-08 "적장·중간장 나올 때 원화 넣고 소개 대사"): 처음 보는 판으로 우두머리 하나(boss) 또는
 ## 중간 우두머리 셋(mids)을 내고 카드가 펼쳐지고 사라질 때까지 프레임(f_000.png…) + times.txt → frames_to_gif.py.
-## HH_INTRO_OFF=1이면 소개 자료를 떼고 같은 장면 (그리기 호출 '전'). HH_INTRO_PERF=1이면 그림 없이 틀 시간만 (끊김 재기).
+## HH_INTRO_OFF=1이면 소개 자료를 떼고 같은 장면 (그리기 호출 '전'). HH_INTRO_PERF=1이면 그림 없이 틀 시간만 (끊김 재기). HH_SLOW_IN=초면 느려짐 들어가기 초안.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/boss_intro_gif.gd -- <out 폴더> <무대 id> <영웅 id> <boss|mids> [초]
 
 
@@ -50,6 +50,8 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	var spawned := 0
 	var perf := OS.get_environment("HH_INTRO_PERF") == "1"
+	if OS.get_environment("HH_SLOW_IN") != "":  # 느려짐 들어가기 초안 비교 (기본값은 BossIntroFeel.slow_in)
+		BossIntroFeel.get_default().slow_in = float(OS.get_environment("HH_SLOW_IN"))
 	var frame_ms: Array[float] = []
 	var last_us := 0
 	while Time.get_ticks_msec() - t0 < secs * 1000.0:  # 카드 3.3초 + 여유

@@ -56,7 +56,7 @@ func offer(e: Enemy, joining: bool = false) -> bool:
 	_start_ms = Time.get_ticks_msec()
 	_elapsed = 0.0
 	if apply_effects:
-		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true)
+		GameTime.stop(get_tree(), _len, feel.slow_scale, minf(feel.ramp, _len * 0.5), true, feel.slow_in)
 		var p := spawner.target as Player if spawner else null
 		if p:
 			p.grant_invulnerability(BossIntroPlan.invuln(_len, feel))
@@ -148,15 +148,16 @@ static func warm_texts(bosses: Array[EnemyData], view_w: float = 0.0) -> Array:
 	var feel := BossIntroFeel.get_default()
 	var parts := PackedStringArray([GUEST_MARK + " · "])
 	var out: Array = []
-	var cell := view_w / 3.0 - feel.group_name_margin
-	var base := mini(WaveBannerData.default().group_name_px, feel.group_name_px)
 	for b in bosses:
 		if b.intro:
+			var nm := BossIntroDraw.split_name(b.display_name)
 			parts.append(b.intro.title)
 			parts.append(b.intro.line)
-			out.append([UiStyle.TITLE_FONT, b.display_name, BossIntroDraw.name_px(b.display_name, view_w), 12])  # 혼자 나온 큰 이름
+			parts.append(nm[0])  # 칭호 줄 (작은 글)
+			out.append([UiStyle.TITLE_FONT, nm[1], BossIntroDraw.name_px(b.display_name, view_w), 12])  # 혼자 나온 큰 이름
 			if not b.is_boss:
-				out.append([UiStyle.TITLE_FONT, b.display_name, BossBanner.fit_px(b.display_name, base, cell) if view_w > 0.0 else base, 10])
+				for n in [2, 3]:  # 무리 칸 (둘·셋)
+					out.append([UiStyle.TITLE_FONT, nm[1], BossIntroDraw.group_px(b.display_name, view_w / n if view_w > 0.0 else 0.0), 10])
 	if parts.size() > 1:
 		out.append([UiStyle.BODY_FONT, " ".join(parts), feel.small_px, 6])
 	return out
