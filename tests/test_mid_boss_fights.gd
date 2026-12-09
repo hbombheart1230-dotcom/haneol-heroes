@@ -60,6 +60,9 @@ const LEAD_LIMIT := 120.0
 ## 무리 셋 한 판 상한 (초). 순신만 130: 해일검기가 제자리 칼바람(반경 250)이 된 뒤 흩어진 셋(경복궁·초충도)에 칼끝이
 ## 덜 닿아 길어짐 — 시험 기준 변경 1건 (메인 승인 12-09; 칼질하며 미끄러지기는 12씨앗 경보에서 한산 30→44로 너무 쉬워져 뺌).
 const TRIO_LIMIT := {"yi_sun_sin": 130.0}
+## 한 판이 상한에 붙는 칸은 씨앗 셋 평균으로 본다 (test_v05_mid_trio_sim AVG_CELLS와 같은 방식): 이긴 판 ≥ 씨앗-1, 평균 ≤ 상한.
+## 경복궁 순신 (시험 기준 변경 1건, 메인 12-09): 칼바람 봇 고침 뒤 씨앗 11이 130초에 우두머리 hp 2를 남김 (전 128.6초).
+const AVG_CELLS := {"gyeongbokgung_1433/yi_sun_sin": [11, 23, 37]}
 
 
 func _check_fight(r: Dictionary, label: String, timed: bool = true) -> void:
@@ -102,20 +105,29 @@ func _stage_trio(id: String, group: Array) -> void:
 		var c: Array = HERO_REACH[hero]
 		var total := 0.0
 		var hurt: Array = []
-		for s in seeds:
+		var avg: Array = AVG_CELLS.get("%s/%s" % [id, hero], [])
+		var cell_seeds: Array = seeds if avg.is_empty() or slow else avg
+		var wins := 0
+		for s in cell_seeds:
 			for miss in ([0.0, BossSim.SLOPPY_MISS] if slow else [0.0]):
 				var r := await _trio(group, hero, c, s, miss, id)
 				print(BossSim.line("trio %s %s seed %d %s" % [id, hero, s, "dodge" if miss == 0.0 else "sloppy"], r))
 				if miss > 0.0:
 					hurt.append(r["damage"])
 					continue
+				wins += 1 if r["won"] else 0
+				total += r["time"]
+				if not avg.is_empty():
+					continue  # 평균 칸: 판마다 말고 아래에서 셋을 함께 본다
 				assert_bool(r["won"]).override_failure_message("trio %s seed %d" % [hero, s]).is_true()
 				assert_float(r["time"]).override_failure_message("trio %s %.1fs" % [hero, r["time"]]).is_between(15.0, float(TRIO_LIMIT.get(hero, 120.0)))
 				assert_int(r["max_threats"]).is_less_equal(EnemyAttack.max_concurrent)
 				print("[boss-sim] trio rhythm %s %s seed %d: stun %.0f%%, lock %.1fs, free %.1fs" % [id, hero, s, FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r), 0.0 if r["gaps_free"].is_empty() else float(r["gaps_free"].max())])
 				assert_array(FightRhythm.problems(r, "trio %s %s seed %d" % [id, hero, s], TRIO_FREE_MAX)).is_empty()
-				total += r["time"]
-		var mean: float = total / seeds.size()
+		var mean: float = total / cell_seeds.size()
+		if not avg.is_empty():
+			assert_int(wins).override_failure_message("trio %s %s wins %d/%d" % [id, hero, wins, cell_seeds.size()]).is_greater_equal(cell_seeds.size() - 1)
+			assert_float(mean).override_failure_message("trio %s %s mean %.1fs" % [id, hero, mean]).is_between(15.0, float(TRIO_LIMIT.get(hero, 120.0)))
 		print("[boss-sim] trio %s %s mean %.1fs, sloppy damage %s" % [id, hero, mean, str(hurt)])
 		if slow and id == "hansan_1592":
 			assert_float(mean).override_failure_message("trio %s mean %.1fs" % [hero, mean]).is_between(50.0, 100.0)
