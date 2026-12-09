@@ -180,3 +180,20 @@ func test_read_waits_for_invuln() -> void:
 	assert_float(CommanderBeat.read_wait(0.1, 1.0, 0.45, 0.05)).is_equal_approx(0.6, 0.001)
 	assert_float(CommanderBeat.read_wait(0.1, 0.0, 0.45, 0.05)).is_equal(0.1)
 	assert_float(_d().read_attack.windup).is_between(0.45, 0.6)  # 읽으면 피할 수 있는 길이 (작은 공격 띠)
+
+
+## 예고 그림 (메인 12-10): 큰 공격은 굵고 덜 끊긴 획, 주인 테는 같은 묶음에 등급 색 띠 하나 더 (그리기 호출 그대로). 색은 빨강 계열 아님.
+func test_commander_tell_look() -> void:
+	var s := TelegraphStyleData.default()
+	var pts := TelegraphPaint._rim_pts(TelegraphPaint.Rim.CIRCLE, 120.0, 0.0, s)
+	var plain := TelegraphPaint._brush(pts, s, false, false, 4.0)
+	var big := TelegraphPaint._brush(pts, s, false, false, 4.0, true, true, 0)
+	var rim := TelegraphPaint._brush(pts, s, false, false, 4.0, true, false, 1)
+	assert_int((rim[1] as PackedVector2Array).size()).is_greater((plain[1] as PackedVector2Array).size())
+	assert_int((big[1] as PackedVector2Array).size()).is_greater_equal((plain[1] as PackedVector2Array).size())  # 끊김이 적어 획이 더 길다
+	assert_float(s.big_width_mult).is_greater(1.2)
+	for c: Color in [s.elite_rim, s.mid_rim]:
+		assert_bool(c.r > c.g * 1.6).override_failure_message("주인 테가 빨강 계열").is_false()
+	TelegraphPaint.owner(true, 2)
+	TelegraphPaint.owner(false, 0)
+	assert_bool(TelegraphPaint._big).is_false()

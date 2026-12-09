@@ -15,6 +15,16 @@ const GRAIN_UV := Rect2(0.08, 0.2, 0.84, 0.6)
 const CACHE_MAX := 256
 enum Rim { CIRCLE, CONE, BAND }
 static var _cache := {}
+## 지금 그리는 예고의 적장 표시 (EnemyArt.telegraph_part가 그리기 전 owner()로 넣고 끝나면 비운다):
+## 큰 공격이면 굵고 길게 이어진 획, 주인 등급(0 없음·1 정예·2 중간 우두머리)이면 바깥에 등급 색 테.
+static var _big := false
+static var _owner := 0
+
+
+## 그리기 전 적장 표시 넣기 (big = 큰 공격, owner = CommanderKit.Tier 값). 끝나면 owner(false, 0).
+static func owner(big: bool, tier: int) -> void:
+	_big = big
+	_owner = tier
 
 
 static func circle(c: CanvasItem, center: Vector2, radius: float, k: float, flash: bool, fill: bool, rim: bool, seed: float, stamp := true) -> void:
@@ -115,12 +125,13 @@ static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angl
 		seed: float, harm: bool = true, thin: bool = false) -> void:
 	var dark := s.dark_floor()
 	var look := ((roundi(s.rim_tint * 1000.0) * 4 + int(flash) + 2 * int(dark)) * 4 + kind) * 2 + int(harm)  # 0 이상 (채움 키는 음수)
-	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), look * 2 + int(thin))
+	var mark := 0 if thin else _owner * 2 + int(_big)  # 적장 표시 (큰 공격·주인 테)
+	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), ((look * 2 + int(thin)) * 6 + mark))
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
-		e = _thin(_rim_pts(kind, a, b, s), s, seed) if thin else _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm)
+		e = _thin(_rim_pts(kind, a, b, s), s, seed) if thin else _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm, _big, _owner)
 		_cache[key] = e
 	c.draw_set_transform(at, angle, Vector2.ONE)
 	if not (e[0] as PackedInt32Array).is_empty():
@@ -220,8 +231,9 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 
 ## 마른 붓 테 묶음: pts(판정 경계를 따라 촘촘한 점)를 짧은 붓 획으로. 끊김·굵기는 자리마다 고정 (프레임마다 같은 모양).
 ## [삼각형 번호, 점, 색, 그림 좌표]. 겹: 종이 밑획(라: halo_*) → 인주 띠(라) → 먹 획 → 속심 (판정 경계 위 끊김 없는 가는 붓 획).
-static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float, harm: bool = true) -> Array:
-	var w := s.brush_width * (s.flash_width_mult if flash else 1.0)
+static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float, harm: bool = true,
+		big := false, tier := 0) -> Array:
+	var w := s.brush_width * (s.flash_width_mult if flash else 1.0) * (s.big_width_mult if big else 1.0)
 	var col := Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.flash_alpha if flash else s.brush_alpha)
 	# 어두운 바닥: 한지색 밑획·속심을 키워 먹 선을 띄운다
 	var under := Color(Ink.PAPER, s.dark_under_alpha if dark else s.under_alpha)
@@ -229,7 +241,7 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	if s.halo_alpha > 0.0:  # 라: 바닥과 상관없이 넓고 진한 종이 테 (기술 효과 위에서도 먹 선이 뜬다)
 		under = Color(Ink.PAPER, maxf(under.a, s.halo_alpha))
 		extra = maxf(extra, s.halo_extra)
-	var gaps := s.gap_rate * (0.3 if flash else 1.0)  # 짙어질 땐 끊김도 줄어든다
+	var gaps := s.gap_rate * (0.3 if flash else 1.0) * (s.big_gap_mult if big else 1.0)  # 짙어질 땐·큰 공격은 끊김이 줄어든다 (길게 이어진 획)
 	var runs: Array = []  # 끊기지 않은 토막 묶음 [시작, 끝] (점 번호)
 	var start := -1
 	for i in pts.size() - 1:
@@ -249,6 +261,10 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	var bi := PackedInt32Array()
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w + extra, under, s, seed)
+	if tier > 0:  # 주인 테: 먹 획 바로 바깥 등급 색 붓 띠 (끊김 없이, 같은 묶음 = 그리기 호출 그대로)
+		var oc := Color(s.elite_rim if tier == 1 else s.mid_rim, s.owner_rim_alpha)
+		var out := -_inward(pts) * (w * BAND_HALF_MAX + s.owner_rim_width * 0.5)
+		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_rim_width, oc, s, seed + 9.0, out, true)
 	if s.seal_band_width > 0.0 and harm:  # 라: 먹 획 안쪽 인주 띠 (판정 경계 밖으로 번지지 않게 안쪽으로만, 피해 있는 예고만)
 		var seal := Color(s.seal_bright, minf(s.seal_band_alpha * (1.3 if flash else 1.0), 1.0))
 		var bw := w * 0.5 + s.seal_band_width  # 경계에서 안쪽으로 이만큼 (먹 획 안쪽 반이 그 위를 덮고 seal_band_width만 남는다)

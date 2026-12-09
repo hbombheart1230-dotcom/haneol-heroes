@@ -135,6 +135,12 @@ static func telegraph_part(e: Enemy, c: CanvasItem, part: int) -> void:
 	var do_fill := part & FILL != 0
 	var do_rim := part & RIM != 0
 	var origin := e.to_local(a.aim_origin)
+	TelegraphPaint.owner(a.data.has_meta(CommanderKit.BIG), CommanderKit.tier_of(e))  # 적장: 큰 공격 굵은 획 + 등급 색 테
+	_tell_shape(e, c, a, origin, k, flash, do_fill, do_rim)
+	TelegraphPaint.owner(false, 0)
+
+
+static func _tell_shape(e: Enemy, c: CanvasItem, a: EnemyAttack, origin: Vector2, k: float, flash: bool, do_fill: bool, do_rim: bool) -> void:
 	match a.data.kind:
 		EnemyAttackData.Kind.SHOOT:  # 조준선 자체가 테두리
 			if do_rim and not RangedTelegraphLayer.claim(e):  # 전장 한 층이 모아 그린다 (InkBatch)
