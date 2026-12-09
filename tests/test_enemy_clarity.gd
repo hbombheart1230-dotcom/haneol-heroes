@@ -3,7 +3,9 @@ extends GdUnitTestSuite
 
 const NORYANG := preload("res://data/stages/noryang_1598.tres")
 const HANSAN := preload("res://data/stages/hansan_1592.tres")
-const ENEMY := preload("res://data/enemies/noryang_ashigaru.tres")
+## 노량에 빌려 온 1장 졸병 (color_fix 없음): 전장 보정이 그대로 실린다. color_fix 적은 아래 따로.
+const ENEMY := preload("res://data/enemies/waegun_soldier.tres")
+const FIXED := preload("res://data/enemies/noryang_ashigaru.tres")
 
 
 func after_test() -> void:
@@ -73,3 +75,15 @@ func test_noryang_deck_fire_draws_embers_not_grass() -> void:
 	for i in [1, 2, 3]:
 		var d := load("res://data/stages/hazards/noryang_fire_%d.tres" % i) as FireData
 		assert_bool(d.dry_embers).override_failure_message(str(i)).is_true()
+
+
+## color_fix 적 (12-09 칙칙함 전체 펴기): 전장 보정 중 밝힘·번짐은 FIX_KEEP, 채도·대비는 FIX_KEEP_COLOR 몫만, 어둡게 하는 밝힘은 그대로.
+func test_color_fix_keeps_a_share_of_stage_compensation() -> void:
+	var c := NORYANG.enemy_clarity
+	EnemyLook.clarity = c
+	var m := EnemyLook.material_for(FIXED, null)
+	assert_float(m.get_shader_parameter("color_fix")).is_equal(1.0)
+	assert_float(m.get_shader_parameter("body_lift")).is_equal_approx((FIXED.body_lift + c.lift_add) * EnemyLook.FIX_KEEP, 0.001)
+	var sat := 1.0 + (FIXED.sat_override - 1.0) * EnemyLook.FIX_KEEP_COLOR
+	assert_float(m.get_shader_parameter("body_sat")).is_equal_approx(sat, 0.001)
+	EnemyLook.clarity = null
