@@ -109,6 +109,14 @@ func test_special_moves_and_chains_kept() -> void:
 	var chain := CommanderKit.shape([slam, shot], CommanderKit.Tier.ELITE, d)
 	assert_int(chain.size()).is_equal(2)  # 사슬이 있어 끼우지 않음, 큰 공격만 늦춤
 	assert_float((chain[0] as EnemyAttackData).windup).is_equal(d.big_windup_min)
+	var jab := _atk(EnemyAttackData.Kind.THRUST, 0.85, 20)
+	jab.follow_up = _atk(EnemyAttackData.Kind.CHARGE, 0.8, 20)
+	var two := CommanderKit.shape([slam, jab], CommanderKit.Tier.ELITE, d)  # 사슬 정예: 약한 쪽을 제자리에서 빠르게
+	assert_int(two.size()).is_equal(2)
+	assert_float((two[0] as EnemyAttackData).windup).is_equal(d.big_windup_min)
+	assert_float((two[1] as EnemyAttackData).windup).is_equal(d.small_windup)
+	assert_object((two[1] as EnemyAttackData).follow_up).is_same(jab.follow_up)
+	assert_bool(BigHit.is_big(two[1])).is_false()
 
 
 func test_none_tier_and_toggles_leave_list() -> void:
