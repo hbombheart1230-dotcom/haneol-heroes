@@ -35,6 +35,8 @@ static func apply(model: Node, cfg: Dictionary) -> void:
 				if reg.has(k):
 					mat.set_shader_parameter("c_" + k, Color(reg[k]))
 			mat.set_shader_parameter("armor_rough", float(cfg.get("armor_rough", 0.6)))
+			mat.set_shader_parameter("highlight", float(cfg.get("highlight", 0.55)))
+			mat.set_shader_parameter("shadow_hue", float(cfg.get("shadow_hue", 0.0)))
 			mat.set_shader_parameter("mix_amount", float(cfg.get("mix", 0.9)))
 			mat.set_shader_parameter("contrast", float(cfg.get("contrast", 1.15)))
 			mat.set_shader_parameter("gain", float(cfg.get("gain", 1.8)))

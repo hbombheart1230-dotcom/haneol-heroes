@@ -69,17 +69,19 @@
   ],
   "recolor": {
     "regions": {
-      "head": "#7d9a5a",
-      "coat": "#3a3d44",
-      "armor": "#9e4574",
-      "belt": "#a4774a",
-      "legs": "#4f7d74",
-      "hands": "#3a3d44"
+      "head": "#8fcf52",
+      "coat": "#24324a",
+      "armor": "#3fa36b",
+      "belt": "#e0a63a",
+      "legs": "#7a4fa0",
+      "hands": "#2a2a30"
     },
     "armor_rough": 0.6,
-    "mix": 0.9,
-    "gain": 1.8,
-    "contrast": 1.15,
+    "highlight": 0.6,
+    "shadow_hue": 1.0,
+    "mix": 0.95,
+    "gain": 2.0,
+    "contrast": 1.25,
     "roughness": 0.65,
     "specular": 0.25
   }

@@ -127,22 +127,24 @@ COLOR_OF = {
 }
 
 
-## 부위별 색 (12-09 사용자 "단일색 말고 다양한 색", 보라·다홍도 옷에 써도 됨 — 몸 전체를 한 색으로만 하지 않음): 무리마다 대표 색 하나 + 부위마다 다른 한복 색 (tools/bake/recolor_regions.gd).
+## 부위별 색 (12-09 사용자 "단일색 말고 다양한 색" → "한복색 규칙 빼자, 영웅이랑 너무 다르잖아"): 영웅 색 무리에 맞춤.
+## 영웅 idle 시트 실측 (순신·광개토·세종): 채도 중앙 0.35~0.77, 밝기 중앙 0.50~0.77·상위 10% 0.86~0.95, 큰 색 2~3개
+## (따뜻한 빨강·금빛 + 차가운 파랑). 그래서 부위 색을 채도·밝기 높게, 하이라이트를 밝게(highlight 0.7, gain 2.0).
 ## 시료로 보니 몸통은 대부분 매끈한 곳(armor)으로 잡혀 armor가 대표 색, coat는 그 사이 천.
 ## head 머리·투구, coat 몸통 옷, armor 몸통·다리의 매끈한 곳(갑옷·옻칠), belt 허리띠, legs 바지·각반, hands 손·무기.
 REGIONS = {
-    # 묵포도: 먹 무리 — 자주 겉옷 + 먹 갑옷 + 연두 머리 + 토황 띠 + 비색 다리
-    "mk_ink_mantis": {"head": "#7d9a5a", "coat": "#3a3d44", "armor": "#9e4574", "belt": "#a4774a", "legs": "#4f7d74", "hands": "#3a3d44"},
-    # 4군 6진 여진: 감색 무리 — 감색 옷 + 옻칠 갑옷 + 다홍 허리띠 + 털모자 + 가죽 다리 + 나무 무기
-    "fg_forest_brave": {"head": "#8a7058", "coat": "#2a2826", "armor": "#495c7f", "belt": "#d8603e", "legs": "#5a4632", "hands": "#6b5a48"},
-    # 노량 왜 수군: 붉은 갑옷 그대로 + 검은 옻칠 + 금빛 띠 + 자주 바지 + 쇠 무기
-    "ny_fire_warrior": {"head": "#23201f", "coat": "#23201f", "armor": "#ae2e2e", "belt": "#c9a25a", "legs": "#6e3a5e", "hands": "#8a8f96"},
+    # 묵포도 (먹 그림 벌레): 옥빛 초록 갑옷 + 먹 남색 옷 + 금빛 띠 + 보라 다리 + 밝은 연두 머리
+    "mk_ink_mantis": {"head": "#8fcf52", "coat": "#24324a", "armor": "#3fa36b", "belt": "#e0a63a", "legs": "#7a4fa0", "hands": "#2a2a30"},
+    # 4군 6진 여진: 짙은 파랑 갑옷 + 털옷 갈색 + 주황 띠 + 크림 털모자 + 가죽 다리 + 나무 무기
+    "fg_forest_brave": {"head": "#d9c7a0", "coat": "#8a5a32", "armor": "#2f5fa8", "belt": "#e07a2a", "legs": "#4a3424", "hands": "#a0703c"},
+    # 노량 왜 수군: 참빨강 갑옷 + 검은 투구 + 짙은 남색 옷 + 금빛 띠 + 남색 바지 + 밝은 쇠 무기
+    "ny_fire_warrior": {"head": "#1c1a1c", "coat": "#22284a", "armor": "#c42a2a", "belt": "#e2b04a", "legs": "#3a3f8a", "hands": "#b8c0c8"},
 }
 
 
 def recolor(name):
     if name in REGIONS:
-        return {"recolor": {"regions": REGIONS[name], "armor_rough": 0.6, "mix": 0.9, "gain": 1.8, "contrast": 1.15,
+        return {"recolor": {"regions": REGIONS[name], "armor_rough": 0.6, "highlight": 0.6, "shadow_hue": 1.0, "mix": 0.95, "gain": 2.0, "contrast": 1.25,
                             "roughness": 0.65, "specular": 0.25}}
     return {"recolor": {"stops": PALETTES[COLOR_OF[name]], "mix": 0.9, "gain": 1.8, "contrast": 1.15,
                         "roughness": 0.65, "specular": 0.25}}

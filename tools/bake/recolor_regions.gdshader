@@ -12,6 +12,8 @@ uniform vec4 c_belt : source_color = vec4(0.79, 0.56, 0.33, 1.0);
 uniform vec4 c_legs : source_color = vec4(0.35, 0.3, 0.26, 1.0);
 uniform vec4 c_hands : source_color = vec4(0.55, 0.45, 0.35, 1.0);
 uniform float armor_rough = 0.6;
+uniform float shadow_hue = 0.0; // 0 = 그림자는 먹, 1 = 그림자도 그 색의 어두운 빛
+uniform float highlight = 0.55; // 밝은 끝을 상아빛 쪽으로 (영웅처럼 밝은 하이라이트는 0.7)
 uniform float mix_amount = 0.9;
 uniform float contrast = 1.15;
 uniform float gain = 1.8;
@@ -22,8 +24,10 @@ const vec3 INK = vec3(0.07, 0.065, 0.06);
 const vec3 IVORY = vec3(0.9, 0.86, 0.78);
 
 vec3 shade(vec3 c, float l) {
-	if (l < 0.5) return mix(INK, c, l * 2.0);
-	return mix(c, mix(c, IVORY, 0.55), (l - 0.5) * 2.0);
+	if (l < 0.5) return mix(mix(INK, c * 0.3, shadow_hue), c, l * 2.0);  // 그림자에도 그 색이 남게 (영웅처럼 채도 유지)
+	vec3 lit = min(c * 1.35, vec3(1.0));  // 밝은 쪽은 먼저 같은 색을 밝게 (채도 유지)
+	if (l < 0.8) return mix(c, lit, (l - 0.5) / 0.3);
+	return mix(lit, mix(lit, IVORY, highlight), (l - 0.8) / 0.2);  // 맨 위만 상아빛
 }
 
 void fragment() {
