@@ -33,9 +33,15 @@ func fires() -> Array:
 		if e.health and e.health.is_dead():
 			continue
 		var r := e.body_radius * e.data.ghost_fire_scale
-		out.append([to_local(e.global_position) + Vector2(0, e.body_radius * 0.55), r, Color(e.data.ghost_color, e.data.ghost_color.a * k),
+		out.append([to_local(e.global_position) + Vector2(0, e.body_radius * 0.55), r, _color(e.data, k),
 			float(e.get_instance_id() % 997) * 0.37])
 	return out
+
+
+## 불 색: 정예 진영 불꽃(fire_color)이 있으면 그것, 아니면 군대 색.
+static func _color(d: EnemyData, k: float) -> Color:
+	var c := d.fire_color if d.fire_color.a > 0.0 else d.ghost_color
+	return Color(c, c.a * k)
 
 
 func _draw() -> void:
