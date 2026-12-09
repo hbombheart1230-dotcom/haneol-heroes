@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 1번 4타 모양 (사용자 2026-12-08 '응 그러자'): 순신 해룡참 = 앞으로 펴지는 부채 파도 + 내딛어 베기 (뒤는 못 맞힘),
-## 광개토 뇌진격 = 뛰어올라 내리찍고 착지한 자리에서 앞으로 땅이 갈라짐 (12-09, 원은 3번만). 둘 다 스위치로 끄면 예전 원. 숫자는 데이터에서 읽는다.
+## 광개토 뇌진격 = 뛰어올라 내리찍고 착지한 자리에서 앞으로 땅이 갈라짐 (12-09, 원은 3번만). 순신은 스위치로 끄면 예전 원. 숫자는 데이터에서 읽는다.
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
 const GW := preload("res://data/heroes/gwanggaeto.tres")
@@ -207,3 +207,16 @@ func test_borrowed_by_another_hero_body_skips_motion() -> void:
 	assert_int(_lost(e)).is_greater(0)
 	BodyMotion.on_cast(view, q)
 	assert_float(view.position.y).is_equal(0.0)
+
+
+## 여진은 첫 내리찍기 쪽 그대로 (검토 12-09): 그사이 뒤에 가장 가까운 적이 생겨도 뒤로 갈라지지 않는다.
+func test_gw_aftershock_keeps_first_direction() -> void:
+	player.hero = GW
+	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
+	q.body_motion = null
+	q.aftershock_delay = 0.1
+	var back := _enemy(Vector2(-q.radius * 0.5, 0))
+	var run := QuakeSkill.AftershockRun.new(q, ctx, player.global_position, Vector2.RIGHT)
+	await _run(run, 0.2)
+	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
+	assert_int(_lost(back)).is_equal(0)

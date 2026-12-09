@@ -98,7 +98,7 @@ func test_pulls_about_px_toward_the_swing() -> void:
 	assert_float(moved).is_between(p.px * 0.8, p.px + 1.0)
 
 
-## 이미 당길 점에 붙은 적·반지름 밖 적·우두머리(배율 0.1)는 (거의) 안 끌린다.
+## 이미 당길 점에 붙은 적·반지름 밖 적·우두머리는 안 끌린다 (우두머리는 12-09부터 졸병만 규칙으로 빠짐, 그 전엔 배율 0.1).
 func test_skips_close_far_and_heavy_scaled() -> void:
 	var p := GW.attack.melee_pull
 	var reach := GW.attack.melee_range * ComboSteps.at(GW.attack.step_range_mults, 3, 1.0) * p.reach_share
