@@ -19,6 +19,7 @@ align_to_velocity = true
 stretch = 2.8
 color = Color(1, 0.72, 0.15, 1)
 color_end = Color(0.3, 0.18, 0.05, 0)
+accent_every = 5
 bolt_segments = 7
 bolt_jitter = 28.0
 bolt_width = 14.0

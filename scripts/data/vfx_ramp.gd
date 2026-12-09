@@ -8,15 +8,20 @@ extends Resource
 ## 영웅마다 두 줄: 기본 띠 (그림 줄 row×2)와 기술 모습 성장 1단계 '물듦' 짙은 띠 (row×2+1, deep — 없으면 기본 그대로).
 
 const HEROES := 4
-const ROWS := HEROES * 2
+## 영웅 줄 넷 + 덧띠 칸 (같은 영웅의 둘째 띠, slot). 칸마다 기본·짙은 두 줄. 셰이더 ink_decal의 10.0과 같이 바꾼다.
+const SLOTS := 5
+const ROWS := SLOTS * 2
 const ATLAS_W := 256
 const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/vfx/ramp/gwanggaeto.tres",
-	"res://data/vfx/ramp/sejong.tres", "res://data/vfx/ramp/shin_saimdang.tres"]  # 영웅 넷 모두 그림에 닮 (2026-12-02)
+	"res://data/vfx/ramp/sejong.tres", "res://data/vfx/ramp/shin_saimdang.tres",  # 영웅 넷 모두 그림에 닮 (2026-12-02)
+	"res://data/vfx/ramp/gwanggaeto_gold.tres"]  # 광개토 금빛 띠 (1·2번·타격, 4번 낙뢰만 푸른 기본 띠, 사용자 12-09)
 
 ## 띠 (왼쪽 = 어두운 곳 색, 오른쪽 = 밝은 곳 색).
 @export var gradient: Gradient
 ## 한 장 띠 그림의 몇째 줄 (0~3, 영웅마다 다르게).
 @export_range(0, 3) var row: int = 0
+## 덧띠 칸 (-1 = 영웅 줄 row 그대로, 4~ = 같은 영웅의 둘째 띠). 성장 단계·짙은 띠 여부는 row(영웅)를 따른다.
+@export_range(-1, 4) var slot: int = -1
 ## 기술 모습 성장 1단계 '물듦'부터 쓰는 짙은 띠 (HeroLookGrowth, LookTier). 비면 기본 띠 그대로.
 @export var deep: Gradient
 ## 안 '다': 그림 모양대로 번지는 더하기 빛 세기 (0 = 끔). 빛 층에 그림 자체를 한 번 더 그려 그림 종류당 그리기 +1.
@@ -41,7 +46,7 @@ static func atlas() -> ImageTexture:
 		var r := load(p) as VfxRamp
 		if r == null or r.gradient == null:
 			continue
-		var base := clampi(r.row, 0, HEROES - 1) * 2
+		var base := _slot_of(r) * 2
 		var deep_g := r.deep if r.deep else r.gradient
 		for x in ATLAS_W:
 			var u := float(x) / (ATLAS_W - 1)
@@ -74,4 +79,8 @@ static func pack(bright: float, flicker: float, twist: float, life: float, ramp:
 ## 이 띠가 지금 쓰는 한 장 띠 그림의 줄 (영웅 row×2, 물듦 이상이면 +1).
 static func atlas_row(ramp: VfxRamp) -> int:
 	var r := clampi(ramp.row, 0, HEROES - 1)
-	return r * 2 + (1 if deep_rows[r] > 0 else 0)
+	return _slot_of(ramp) * 2 + (1 if deep_rows[r] > 0 else 0)
+
+
+static func _slot_of(ramp: VfxRamp) -> int:
+	return clampi(ramp.slot, HEROES, SLOTS - 1) if ramp.slot >= 0 else clampi(ramp.row, 0, HEROES - 1)

@@ -12,6 +12,7 @@ var feel: CombatFeelData
 ## {data, pos, vel, t, life, size, rot, spin, glyph}
 var _parts: Array[Dictionary] = []
 var _glyph_i: int = 0
+var _accent_i: int = 0  # SkillVfxData.accent_every 셈 (모든 터짐에 걸쳐)
 
 
 func _init(p_feel: CombatFeelData = null) -> void:
@@ -49,10 +50,14 @@ func burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.ZERO, level:
 		if data.shape == SkillVfxData.Shape.GLYPH and data.glyphs != "":
 			glyph = data.glyphs[_glyph_i % data.glyphs.length()]
 			_glyph_i += 1
+		var acc := false
+		if data.accent_every > 0:
+			acc = _accent_i % data.accent_every == 0
+			_accent_i += 1
 		_parts.append({"data": data, "pos": pos + Vector2.from_angle(VfxRng.f() * TAU) * VfxRng.f() * data.spawn_radius,
 			"vel": v, "t": 0.0, "life": VfxRng.range_f(data.life.x, data.life.y),
 			"size": VfxRng.range_f(data.size.x, data.size.y) * size_k, "rot": VfxRng.f() * TAU,
-			"spin": VfxRng.range_f(-data.spin, data.spin), "glyph": glyph,
+			"spin": VfxRng.range_f(-data.spin, data.spin), "glyph": glyph, "acc": acc,
 			"tex": data.part_art[i % data.part_art.size()] if not data.part_art.is_empty() else null})
 	while _parts.size() > maxi(feel.max_vfx_particles, 0):
 		_parts.pop_front()
@@ -96,6 +101,8 @@ func _draw() -> void:
 		var k := float(p["t"]) / float(p["life"])
 		var s := float(p["size"]) * lerpf(1.0, d.size_end, k)
 		var col := d.color.lerp(d.color_end, k)
+		if p.get("acc", false):
+			col = d.accent_color.lerp(Color(d.accent_color, 0.0), k)
 		var rot := float(p["rot"])
 		if d.shape == SkillVfxData.Shape.GLYPH:  # 글자는 똑바로 시작해 천천히 돈다
 			rot = float(p["spin"]) * float(p["t"])

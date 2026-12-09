@@ -156,3 +156,18 @@ func test_empty_layer_stops_redrawing_after_one_clear() -> void:
 	assert_bool(k._shown).is_false()
 	var d: DeathFx = auto_free(DeathFx.new())
 	assert_bool(d._alive()).is_false()
+
+
+## 덧색 불똥 (광개토 푸른 잔번개 12-09): 터짐이 작아도 모든 터짐에 걸쳐 accent_every개에 하나.
+func test_accent_every_marks_one_in_n_across_bursts() -> void:
+	var v: SkillVfx = auto_free(SkillVfx.new())
+	var d := SkillVfxData.new()
+	d.count = 3
+	d.accent_every = 4
+	for i in 4:
+		v.burst(d, Vector2.ZERO)
+	var acc := 0
+	for p in v._parts:
+		if p["acc"]:
+			acc += 1
+	assert_int(acc).is_equal(3)  # 12개 중 3개

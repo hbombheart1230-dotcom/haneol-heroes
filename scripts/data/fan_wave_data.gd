@@ -42,3 +42,7 @@ func targets(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float) -> 
 		if absf(dir.angle_to(en.global_position - center)) <= half + 0.15:
 			out.append(en)
 	return out
+## 가운데 금 하나에 겹치는 가는 덧색 금 (알파 0 = 끔): 광개토 금빛 금 사이 푸른 잔번개 (사용자 12-09). 같은 그림이라 그리기 그대로.
+## 1보다 큰 값은 그림을 밝게 물들인다 (금빛 갈색 그림 → 푸른 흰빛).
+@export var accent_tint: Color = Color(0, 0, 0, 0)
+@export var accent_width: float = 0.3

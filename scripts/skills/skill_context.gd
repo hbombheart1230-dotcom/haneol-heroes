@@ -165,6 +165,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
 		fx.add_bolt(pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time, bs[0], v.bolt_segments,
 			v.bolt_jitter, _bolt_alpha(v), bs[1], bs[2])
+		_accent_arc(v, pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time)
 	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
 		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
 	Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
@@ -231,6 +232,16 @@ func strip(a: Vector2, b: Vector2, hit_width: float = -1.0) -> void:
 		Feedback.vfx_strip_for(skill.vfx_impact, a, b, skill.vfx_level, hit_width)
 
 
+## 덧색 잔번개 (SkillVfxData.accent_every > 0): 번개 가운데서 갈라져 끝으로 가는 가는 줄 하나 (굵기 0.22배·길이 절반, 면적 ≈ 10%).
+## 광개토 금빛 번개 사이 푸른 잔번개 (사용자 12-09 '푸른 번개는 아주 포인트만').
+func _accent_arc(v: SkillVfxData, a: Vector2, b: Vector2, width: float, duration: float) -> void:
+	if v.accent_every <= 0 or fx == null:
+		return
+	var side := (b - a).orthogonal().normalized() * v.bolt_jitter * VfxRng.range_f(-1.0, 1.0)
+	fx.add_bolt(a.lerp(b, 0.5) + side, b, maxf(width * 0.22, 2.0), duration * 0.9, v.accent_color,
+		maxi(v.bolt_segments / 2, 2), v.bolt_jitter * 0.8, _bolt_alpha(v))
+
+
 ## a→b 번개 줄기 (vfx_impact에 번개 설정이 있으면 꺾인 번개, 없으면 붓 획). 연쇄·벼락길에 쓴다.
 func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -> void:
 	if fx == null:
@@ -239,6 +250,7 @@ func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -
 	if v and v.has_bolt():
 		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
 		fx.add_bolt(a, b, width, duration, bs[0], v.bolt_segments, v.bolt_jitter, _bolt_alpha(v), bs[1], bs[2])
+		_accent_arc(v, a, b, width, duration)
 	else:
 		fx.add_slash(a, b, width, duration, color)
 

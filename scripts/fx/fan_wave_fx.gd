@@ -74,4 +74,8 @@ func _draw_cracks(tex: Texture2D, k: float, half: float, col: Color) -> void:
 			var len_k := 1.0 - 0.15 * absf(f * 2.0 - 1.0)
 			draw_set_transform(Vector2.from_angle(a) * data.start_px, a, Vector2.ONE)
 			draw_texture_rect_region(tex, Rect2(0.0, -hh * 0.5, full * len_k * k, hh), src, ink if pass_i == 0 else col)
+	if data.accent_tint.a > 0.0:  # 가운데 금 위 가는 덧색 금 (같은 그림이라 묶여 그리기 그대로)
+		var ah := h * data.accent_width
+		draw_set_transform(Vector2.from_angle(dir.angle()) * data.start_px, dir.angle(), Vector2.ONE)
+		draw_texture_rect_region(tex, Rect2(0.0, -ah * 0.5, full * k, ah), src, Color(data.accent_tint, data.accent_tint.a * col.a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

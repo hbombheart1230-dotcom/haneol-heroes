@@ -32,6 +32,10 @@ enum Aim { RADIAL, FORWARD, UP }
 @export var stretch: float = 1.0
 @export var color: Color = Color(1, 1, 1)
 @export var color_end: Color = Color(1, 1, 1, 0)
+## 몇 개에 하나꼴로 다른 색 불똥 (0 = 끔): 광개토 금빛 번개 사이 푸른 잔번개 (사용자 12-09 '푸른 번개는 아주 포인트만').
+## 모든 터짐에 걸쳐 센다 (터짐 하나가 작아도 비율이 맞는다). 끝 색은 accent_color의 투명.
+@export var accent_every: int = 0
+@export var accent_color: Color = Color(0.72, 0.86, 1.0)
 
 @export_group("번개 줄기")
 ## 0보다 크면 impact 때 하늘에서 내리꽂는 번개 줄기를 그린다 (꺾이는 마디 수).
