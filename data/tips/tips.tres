@@ -39,7 +39,7 @@ script = ExtResource("2_tip")
 id = &"meet_myeong_dark_ninja"
 event = &"meet_myeong_dark_ninja"
 text = "왜군 검은 자객 — 그림자 걸음
-먹 연기로 사라졌다가 등 뒤에서 찌릅니다"
+검은 잔상만 남기고 사라져 등 뒤에서 찌릅니다"
 seconds = 5.0
 
 [sub_resource type="Resource" id="meet_myeong_skull_ninja"]
@@ -71,7 +71,7 @@ script = ExtResource("2_tip")
 id = &"meet_yodong_sapper"
 event = &"meet_yodong_sapper"
 text = "후연 땅굴 공병 — 땅굴
-흙 둔덕이 다가오면 발밑에서 솟습니다"
+땅에 금이 다가오면 발밑에서 솟습니다"
 seconds = 5.0
 
 [sub_resource type="Resource" id="meet_yodong_spear"]
