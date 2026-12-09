@@ -118,6 +118,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		var w := sp.spawn_at(sp.band_scaler.call(d.spawn_on_strike, false) if sp.band_scaler.is_valid() else d.spawn_on_strike,sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 else at)
 		if w:
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
+			BossFrame.note_plant(e, w)  # 보스 틀: 세운 것이 살아 있는 동안 막는 상태
 		n += 1
 		if d.tip_event != &"":  # 벽이면 처음 한 번 빈틈으로 빠지라고 알린다 (FirstTimeTip)
 			FirstTimeTip.notify(d.tip_event)

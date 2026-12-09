@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BossFrameData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
+
+[resource]
+script = ExtResource("1_bf")
+armor = 0.9
+pilsal_lines = PackedFloat32Array(0.7, 0.35)
+pilsal_repeat = 27.0
+pilsal_hit_frac = 0.5
+check_time = 3.0
+check_armor = 0.4
+check_k = Dictionary[StringName, float]({
+&"gwanggaeto": 14.0,
+&"sejong": 20.0,
+&"shin_saimdang": 14.0,
+&"yi_sun_sin": 35.0
+})
+check_k_default = 20.0
+groggy_time = 3.2
+groggy_mult = 2.75
+groggy_cap = 0.18
+plain_break_time = 1.0
+guard_mult = 0.2
+frenzy_at = 0.5
+frenzy_invuln = 7.0
+frenzy_cooldown_mult = 0.85
+frenzy_speed_mult = 1.15

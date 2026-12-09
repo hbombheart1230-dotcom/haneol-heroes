@@ -25,6 +25,8 @@ extends Resource
 
 ## 큰 박자 (BossBigBeat): every초마다 큰 기술 하나 + 주변 예고 멈춤 + 쓰러짐 창. 비면 없음. 모든 난이도.
 @export var big_beat: BigBeatData
+## 보스 틀 (BossFrame): 평소 갑옷·필살(체력 줄)·무력화 체크·막는 상태·광폭 한 번. 비면 지금 규칙 그대로.
+@export var frame: BossFrameData
 ## 고정 거대형 (FixedGiant): 조류·물때·뱃전 낮아짐. 비면 없음.
 @export var fixed_giant: FixedGiantData
 ## 체력 막대를 이만큼 줄로 나눠 보인다 (BossHpLines: 먹 눈금 + 남은 줄 ×N, 사용자 12-08 레이드). 1 이하면 끔.

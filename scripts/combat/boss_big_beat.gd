@@ -5,6 +5,8 @@ extends RefCounted
 ##   RUN : 시계가 차고 우두머리가 쉬는 틈(준비·이어치기 아님·단계 넘김 대기 아님·광폭 외침 아님·기절 아님)이면
 ##         다음 공격을 큰 기술로 바꿔 끼우고(AttackSwap 문) 외침 한 박자 → 사슬 끝까지.
 ##   DOWN: 사슬이 끝나면 down_time초 쓰러짐 창 (BossReel 휘청).
+## 틀이 걸린 우두머리 (BossFrame): 시계 대신 필살 시계(BossPilsalClock, 체력 줄·되풀이)가 걸어 두고, 외침 대신
+## 무력화 체크(BossBreakCheck, check_time초)를 한다 — 그 안에 깨면 finish_now로 곧장 쓰러짐 창.
 ## RUN·DOWN 동안 active() — BossHush가 다른 적의 새 예고를 멈추고, BossCalls가 부르기 차례를 미룬다 ('하나만' 규칙: 동시 위험 예고 2종 이하).
 
 enum State { WAIT, RUN, DOWN }
@@ -29,6 +31,10 @@ var _started: bool = false
 var chase_busy: Callable
 ## 사슬을 시작한 뒤 지난 시간 (RUN, max_run 상한).
 var run_t: float = 0.0
+## 이번 외침 길이 (무력화 체크면 더 길다).
+var _cue: float = 0.0
+## 필살 시계 (틀이 걸린 우두머리만, 없으면 every초 시계).
+var clock: BossPilsalClock
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -38,6 +44,10 @@ static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
 	b.data = d
 	b.boss = e
 	b.left = d.first if d.first >= 0.0 else d.every
+	var f := BossFrame.of(e)
+	if f:
+		b.clock = BossPilsalClock.new(f.pilsal_lines, f.pilsal_repeat)
+		b.left = 0.0
 	e.set_meta(META, b)
 	return b
 
@@ -82,6 +92,8 @@ func tick(delta: float) -> void:
 	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or boss.attack == null:
 		return
 	var a := boss.attack
+	if clock and boss.phase_invuln <= 0.0:
+		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)
 	match state:
 		State.WAIT:
 			if boss.phase_invuln > 0.0:
@@ -89,12 +101,14 @@ func tick(delta: float) -> void:
 			left -= delta
 			if left > 0.0:
 				return
+			if clock:  # 틀: 걸린 필살이 있으면 틈이 날 때까지 (접지 않음)
+				if clock.pending and _can_start(a):
+					_arm(a)
+				return
 			waited = -left  # 시계가 찬 뒤 지난 시간
 			if waited > data.max_wait:
 				_skip()
-			elif can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
-					chase_busy.is_valid() and bool(chase_busy.call())) \
-			and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position))):  # 화면 밖이면 외치지 않음
+			elif _can_start(a):
 				_arm(a)
 		State.RUN:
 			if not _started:
@@ -106,7 +120,7 @@ func tick(delta: float) -> void:
 					return
 				else:
 					waited += delta
-					if waited > data.cue + data.max_wait:  # 화면 밖 등으로 못 시작
+					if waited > _cue + data.max_wait:  # 화면 밖 등으로 못 시작
 						_abort(a, true)
 					return
 			run_t += delta
@@ -118,8 +132,15 @@ func tick(delta: float) -> void:
 			left -= delta
 			if left <= 0.0:
 				state = State.WAIT
-				left = data.every
+				left = 0.0 if clock else data.every
 				waited = 0.0
+
+
+## 지금 큰 기술을 시작해도 되나 (쉬는 틈·화면 안).
+func _can_start(a: EnemyAttack) -> bool:
+	return can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
+			chase_busy.is_valid() and bool(chase_busy.call())) \
+		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position)))  # 화면 밖이면 외치지 않음
 
 
 func _arm(a: EnemyAttack) -> void:
@@ -132,17 +153,26 @@ func _arm(a: EnemyAttack) -> void:
 	_started = false
 	waited = 0.0
 	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
+	if clock:
+		clock.take()
 	BossChaseDash.interrupt(boss)
-	if data.cue > 0.0:
-		a.hold(data.cue)
+	_cue = maxf(data.cue, BossBreakCheck.start(boss, data.label))  # 틀: 무력화 체크 (없으면 0)
+	if _cue > 0.0:
+		a.hold(_cue)
 		if data.cue_anim != &"":
-			EnemySprite.show_pose(boss, data.cue_anim, data.cue)
+			EnemySprite.show_pose(boss, data.cue_anim, _cue)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
 		if fb.fx and data.label != "":
 			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * boss.size_mult * 2.4), data.label, Ink.SEAL)
+
+
+## 무력화 체크 성공 (BossBreakCheck): 필살을 접고 쓰러짐 창으로.
+func finish_now() -> void:
+	if boss and boss.attack:
+		_finish(boss.attack)
 
 
 ## 사슬 끝: 쓰러짐 창.
@@ -161,6 +191,8 @@ func _abort(a: EnemyAttack, restore: bool) -> void:
 	a.remove_meta(LOCK)
 	if restore and a.data == data.attack and not a.patterns.is_empty():
 		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+	if clock:
+		clock.pending = true  # 시작 못 한 필살은 다시 건다
 	_skip()
 
 
