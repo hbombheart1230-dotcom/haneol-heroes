@@ -2,7 +2,7 @@
   "name": "gu_khitan_shaman",
   "model": "res://assets/models/meshy/gu_khitan_shaman/web.glb",
   "ortho_size": 2.2,
-  "frame": 160,
+  "frame": 256,
   "style": "ink",
   "ink": {
     "inner_line": 0.0,
@@ -10,7 +10,7 @@
     "wash_amount": 0.25,
     "grain": 0.0
   },
-  "lossy_quality": 0.5,
+  "lossy_quality": 0.75,
   "anims": [
     {
       "key": "idle",

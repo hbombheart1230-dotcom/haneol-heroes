@@ -128,8 +128,6 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 		BoneProp.apply(model, job["prop"])
 	if job.has("recolor"):
 		_recolor(model, job["recolor"])
-	if job.has("albedo_override"):  # 텍스처를 고친 그림으로 바꿔 끼움 (경로: 프로젝트 안 PNG, 가져오기 없이 읽음)
-		_override_albedo(model, String(job["albedo_override"]))
 	_post = _make_post(job) if job.get("style", "") == "ink" else null
 	_skel = _find_skeleton(model)
 	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -156,18 +154,6 @@ static func _recolor(model: Node, cfg: Dictionary) -> void:
 			mat.set_shader_parameter("roughness_v", float(cfg.get("roughness", 0.55)))
 			mat.set_shader_parameter("specular_v", float(cfg.get("specular", 0.45)))
 			m.set_surface_override_material(i, mat)
-
-
-static func _override_albedo(model: Node, path: String) -> void:
-	var tex := ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(path)))
-	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		for i in m.mesh.get_surface_count():
-			var src := m.get_active_material(i) as BaseMaterial3D
-			if src:
-				var mat := src.duplicate() as BaseMaterial3D
-				mat.albedo_texture = tex
-				m.set_surface_override_material(i, mat)
 
 
 static func locked_root_position(rest: Vector3, pose: Vector3) -> Vector3:

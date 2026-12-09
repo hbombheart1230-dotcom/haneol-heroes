@@ -2,7 +2,7 @@
   "name": "ny_fire_warrior",
   "model": "res://assets/models/meshy/ny_fire_warrior/web.glb",
   "ortho_size": 2.4,
-  "frame": 160,
+  "frame": 256,
   "style": "ink",
   "ink": {
     "inner_line": 0.0,
@@ -10,7 +10,7 @@
     "wash_amount": 0.25,
     "grain": 0.0
   },
-  "lossy_quality": 0.5,
+  "lossy_quality": 0.75,
   "anims": [
     {
       "key": "idle",
@@ -103,6 +103,5 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  },
-  "albedo_override": "res://assets/models/meshy/ny_fire_warrior/restyle_albedo.png"
+  }
 }

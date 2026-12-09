@@ -10,6 +10,7 @@
 import io
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -107,15 +108,35 @@ def all_jobs():
 ## 첫 굽기가 어둡고 탁했던 까닭: Agent 텍스처 albedo가 원래 어둡고(밝기 중앙 0.22~0.33) 굽기 빛(주광 1.2·주변 0.6)이 약했고,
 ## 빌린 작업의 먹 번짐(wash 0.5, 영웅 0.25)이 종이·먹 색으로 섞었음. Agent 원화 실측 밝기 중앙 0.28~0.34·상위 0.56~0.67.
 LIGHT = {"key": 1.7, "ambient": 1.1}
+## 칸 크기 (12-09 사용자 승인: 세부가 살게 영웅처럼, APK +25~30MB 감수): 160 → 256px, 같은 ortho 2.4라 화면 크기를 지키려면
+## 적 자료 sprite_scale을 160/256배로 (tools/bake/make_variety_jobs.py --scale 이 한 번 고침). 저장 품질 0.75 (먹 시트 기본 0.5).
+FRAME = 256
 INK = {"inner_line": 0.0, "line_px": 1.6, "wash_amount": 0.25, "grain": 0.0}  # 영웅 순신 작업과 같음
 
 
 def look(name, base_ink):
     ink = dict(base_ink or {})
     ink.update(INK)
-    return {"light": LIGHT, "ink": ink}
+    return {"light": LIGHT, "ink": ink, "frame": FRAME, "lossy_quality": 0.75}
+
+
+def rescale_enemy_data(old=160, new=FRAME):
+    """적 자료 sprite_scale을 old/new배로 (한 번만: 이미 바뀐 것은 시트 frame_size로 알아서 건너뜀)."""
+    for n in all_jobs():
+        p = "data/enemies/%s.tres" % n
+        t = io.open(p, encoding="utf-8").read()
+        m = re.search(r"^sprite_scale = ([0-9.]+)$", t, re.M)
+        sheet = io.open("assets/sprites/%s/%s.tres" % (n, n), encoding="utf-8").read()
+        if not m or ("frame_size = %d" % new) in sheet:
+            continue
+        v = round(float(m.group(1)) * old / new, 4)
+        io.open(p, "w", encoding="utf-8", newline="\n").write(t.replace(m.group(0), "sprite_scale = %s" % v))
+        print(n, m.group(1), "->", v)
 
 
 if __name__ == "__main__":
+    if "--scale" in sys.argv:
+        rescale_enemy_data()
+        sys.exit(0)
     t = all_jobs()
     MJ.main(table=t, rigid={}, tighten=(), extra={n: look(n, None) for n in t})
