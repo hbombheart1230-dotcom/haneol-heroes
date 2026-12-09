@@ -349,8 +349,8 @@ msgid "왜군 삿갓 낭인"
 msgstr "Wae Hatted Ronin"
 
 #: data/enemies/myeong_shadow.tres:display_name
-msgid "왜군 쌍칼 검객"
-msgstr "Wae Twin Blade"
+msgid "모리 다카마사"
+msgstr "Mori Takamasa"
 
 #: data/enemies/myeong_skull_ninja.tres:display_name
 msgid "왜군 해골 자객"
@@ -377,8 +377,8 @@ msgid "왜군 철갑병"
 msgstr "Wae Ironclad"
 
 #: data/enemies/noryang_lantern.tres:display_name
-msgid "왜군 등불 무사"
-msgstr "Wae Lanternbearer"
+msgid "소 요시토시"
+msgstr "So Yoshitoshi"
 
 #: data/enemies/noryang_ninja.tres:display_name
 msgid "왜군 그림자 자객"
@@ -469,8 +469,8 @@ msgid "비바람 속으로!"
 msgstr "Into the Storm!"
 
 #: data/enemies/tsushima_pirate_chief.tres:display_name
-msgid "왜구 두목"
-msgstr "Pirate Captain"
+msgid "소다 사에몬타로"
+msgstr "Soda Saemontaro"
 
 #: data/enemies/tsushima_ronin.tres:display_name
 msgid "왜구 녹슨 낭인"
@@ -517,8 +517,8 @@ msgid "왜군 북잡이"
 msgstr "Wae Drummer"
 
 #: data/enemies/waegun_elite.tres:display_name
-msgid "왜군 무사 대장"
-msgstr "Wae Warrior Chief"
+msgid "와타나베 시치에몬"
+msgstr "Watanabe Shichiemon"
 
 #: data/enemies/waegun_flag.tres:display_name
 msgid "왜군 군기"
@@ -1221,8 +1221,8 @@ msgid "왜군 쌍칼 조장"
 msgstr "Wae Twin-Blade Leader"
 
 #: data/enemies/ny_flagship_captain.tres:display_name
-msgid "왜 수군 기함 대장"
-msgstr "Wa Navy Flagship Captain"
+msgid "다치바나 무네시게"
+msgstr "Tachibana Muneshige"
 
 #: data/enemies/cc2_bamboo_mantis.tres:display_name
 msgid "대숲 검객"
