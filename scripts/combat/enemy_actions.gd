@@ -28,6 +28,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
 		CritterSwat.swat(e, e.attack.contains)
 	CritterSwat.shake(e)  # 공격마다 몸 둘레 풀벌레 털기 (사격 포함)
+	EliteBrace.on_strike(e)  # 정예 밀쳐내기였으면 원래 공격으로
 	if BossMark.marks_for(e):  # 함께 터질 표시 (화약 단지·불배·화살 비·빠질 길 막기): 이 공격이 칠 때 같이
 		BossMark.fire(e)
 	if d.patch and e.get_parent():
@@ -66,6 +67,7 @@ static func on_windup(e: Enemy) -> void:
 	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
 	if e.data and e.data.is_boss:
 		BossHell.on_windup(e)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만; 예고를 여는 모든 길이 여기를 지난다 — 통합 검토)
+	CommanderBeat.on_windup(e)  # 적장 큰 공격: 늦게 치기 차례 + 둘레 졸병 같은 박자 (CommanderThreatData)
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 

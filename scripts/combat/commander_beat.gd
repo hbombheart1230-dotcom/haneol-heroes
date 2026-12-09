@@ -1,0 +1,80 @@
+class_name CommanderBeat
+extends RefCounted
+## 적장 큰 공격 예고의 박자 (사용자 12-09 승인, 적장 위협 고치기 2·4). EnemyActions.on_windup이 부른다.
+##   늦게 치기: 큰 공격(CommanderKit.BIG) 가운데 late_share만큼은 고리가 다 찬 뒤 late_hold초 더 숨 고르고 친다
+##     (고리 다 차자마자 내닫는 버릇에 맞섬). 성질 LATE_STRIKE가 있는 적은 그 성질이 매 프레임 덮는다.
+##   졸병 함께 치기: 큰 공격 예고가 뜨면 영웅 둘레 준비된 졸병 join_count마리가 같은 박자에 친다
+##     (졸병 예고를 적장 남은 예고 길이로 늘려 같이 떨어지게 — 적장이 홀로 치던 것, 겹침 10~29%).
+## 우두머리는 해당 없음 (CommanderKit.tier_of).
+
+## 늦게 치기를 걸어 둔 적 (다음 예고에서 풀기).
+const LATE := &"beat_late_set"
+
+
+static func on_windup(e: Enemy) -> void:
+	if CommanderKit.tier_of(e) == CommanderKit.Tier.NONE or e.attack == null:
+		return
+	var d := CommanderKit.data()
+	var big := e.attack.data.has_meta(CommanderKit.BIG) and not e.attack.is_shoot()
+	_late(e, d, big)
+	if big and d.join_on:
+		join(e, d)
+
+
+static func _late(e: Enemy, d: CommanderThreatData, big: bool) -> void:
+	if not d.two_speed_on:
+		return
+	var a := e.attack
+	if big and late_roll(e._seed_id(), a.windup_serial, d.late_share):
+		a.late_hold = d.late_hold
+		e.set_meta(LATE, true)
+	elif e.has_meta(LATE):
+		a.late_hold = 0.0
+		e.remove_meta(LATE)
+
+
+## 순수 로직: 이번 예고(serial)를 늦게 칠까 — 적마다 다른 고정 차례 (시뮬레이션이 실행마다 같게).
+static func late_roll(seed_id: int, serial: int, share: float) -> bool:
+	return float(posmod(seed_id * 7 + serial * 3, 10)) < share * 10.0
+
+
+## 둘레 졸병을 같은 박자에.
+static func join(e: Enemy, d: CommanderThreatData) -> void:
+	var p := MetaRef.valid(e.target) as Player
+	if p == null or not e.is_inside_tree():
+		return
+	var left := e.attack.windup_left() + e.attack.late_hold
+	var picks := pick(EnemySteer.peers(e.get_tree()), p.global_position, d)
+	for o: Enemy in picks:
+		var a := o.attack
+		if not a.begin_windup(o.global_position, p):
+			continue
+		if left > a._timer:  # 같은 박자에 떨어지게: 졸병 고리를 적장 남은 예고 길이로 (더 읽기 쉬워짐)
+			a._timer = left
+			a._windup_total = left
+		EnemyActions.on_windup(o)
+
+
+## 함께 칠 졸병: 살아 있고, 멈춤·기절이 아니고, 준비(쉬는 시간 join_cooldown_slack 안)이고,
+## 영웅이 닿는 거리 × join_range_mult 안. 가까운 순 join_count마리.
+static func pick(peers: Array, hero: Vector2, d: CommanderThreatData) -> Array[Enemy]:
+	var cands: Array[Enemy] = []
+	for n in peers:
+		var o := n as Enemy
+		if o == null or not is_instance_valid(o) or not can_join(o, hero, d):
+			continue
+		cands.append(o)
+	cands.sort_custom(func(x: Enemy, y: Enemy) -> bool:
+		return x.global_position.distance_squared_to(hero) < y.global_position.distance_squared_to(hero))
+	return cands.slice(0, maxi(d.join_count, 0))
+
+
+static func can_join(o: Enemy, hero: Vector2, d: CommanderThreatData) -> bool:
+	if o.data == null or o.data.is_boss or o.data.is_elite or o.data.boss_feel or o.attack == null:
+		return false
+	if o.health == null or o.health.is_dead() or o.is_frozen() or o.is_stunned() or SpawnEntry.rising(o):
+		return false
+	var a := o.attack
+	if a.state != EnemyAttack.State.READY or a.is_chaining() or a.cooldown_left() > d.join_cooldown_slack:
+		return false
+	return o.global_position.distance_to(hero) <= a.data.trigger_range * d.join_range_mult

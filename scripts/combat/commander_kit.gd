@@ -1,0 +1,162 @@
+class_name CommanderKit
+extends RefCounted
+## 적장 공격 꾸러미 (사용자 12-09 승인, 적장 위협 고치기 1·2): 정예·중간 우두머리가 나올 때 (EnemySetup._attack 끝)
+## 공격 목록 사본을 두 속도로 다시 짠다 — 원본 .tres·배율 사본은 그대로.
+##   두 속도: 가장 센 근접 공격 = 큰 공격 (예고 big_windup_min~max, 영웅 최대 체력 big_frac), 그 앞에 빠른 작은 공격
+##     (예고 small_windup, small_frac). 예고가 small_if_under보다 짧은 공격이 이미 있으면 그것을 작은 공격으로 쓴다.
+##     사격만 하는 적장: 사격은 큰 쪽 예고로 늦추고, 빠른 한 발(작은 공격)을 앞에 끼운다.
+##   피한 자리 이어치기: 큰 공격을 피하면 (맞으면 없음, follow_if_evaded) read_attack이 내닫기 끝을 다시 겨눈다.
+##     중간 우두머리는 이어치기 없는 큰 근접 공격 모두, 정예는 큰 공격 하나만.
+## 우두머리는 건드리지 않는다 (우두머리 세션 몫). 값은 CommanderThreatData.
+
+const DATA := preload("res://data/combat/commander_threat.tres")
+## 공격 사본 표시: 영웅 최대 체력 대비 피해 (난이도별 배열). BigHit.damage가 본다.
+const FRAC := &"threat_frac"
+## 큰 공격 표시 (늦게 치기·졸병 함께 치기가 본다).
+const BIG := &"threat_big"
+
+enum Tier { NONE, ELITE, MID }
+
+## 시험·측정용으로 갈아 끼울 수 있다 (null = DATA).
+static var override: CommanderThreatData = null
+
+
+static func data() -> CommanderThreatData:
+	return override if override else DATA
+
+
+static func tier_of(e: Enemy) -> Tier:
+	if e == null or e.data == null or e.data.is_boss:
+		return Tier.NONE
+	if e.data.boss_feel:
+		return Tier.MID
+	return Tier.ELITE if e.data.is_elite else Tier.NONE
+
+
+## EnemySetup._attack 끝: 적장이면 공격 목록을 다시 짠다.
+static func apply(e: Enemy) -> void:
+	var d := data()
+	var t := tier_of(e)
+	if t == Tier.NONE or e.attack == null or not (d.two_speed_on or d.read_on):
+		return
+	var src: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
+	if src.any(func(a: Variant) -> bool: return a is EnemyAttackData and (a as EnemyAttackData).has_meta(BIG)):
+		return  # 이미 짰다 (단계·성질이 목록을 갈아 끼운 뒤 다시 부를 때만 새로 짠다)
+	var out := shape(src, t, d)
+	if out != src:
+		e.attack.set_patterns(out)
+		e.attack.root_data = out[0]
+
+
+## 순수 로직: 공격 목록 src를 두 속도·피한 자리 이어치기로 다시 짠 새 목록 (바꿀 것이 없으면 src 그대로).
+static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
+	if src.is_empty() or t == Tier.NONE:
+		return src
+	var big_i := _strongest(src)
+	if big_i < 0:
+		return src
+	var out: Array = src.duplicate()
+	var big := out[big_i] as EnemyAttackData
+	if d.two_speed_on:
+		big = make_big(big, d)
+		out[big_i] = big
+		var small_i := _quick(out, d.small_if_under, big_i)
+		if small_i >= 0:
+			out[small_i] = mark_small(out[small_i], d)
+		else:
+			out.insert(big_i, make_small(big, d))
+			big_i += 1
+	if d.read_on and d.read_attack:
+		for i in out.size():
+			var a := out[i] as EnemyAttackData
+			var mine := i == big_i or (t == Tier.MID and BigHit.is_big(a))
+			if mine and a.kind != EnemyAttackData.Kind.SHOOT and a.follow_up == null:
+				out[i] = with_read(a, d)
+	return out
+
+
+## 큰 공격 자리: 사격이 아닌 공격 가운데 피해가 가장 큰 것, 사격만 있으면 첫 사격. 없으면 -1.
+static func _strongest(src: Array) -> int:
+	var best := -1
+	for i in src.size():
+		var a := src[i] as EnemyAttackData
+		if a == null or a.kind == EnemyAttackData.Kind.SHOOT:
+			continue
+		if best < 0 or _base(a) > _base(src[best]):
+			best = i
+	if best >= 0:
+		return best
+	for i in src.size():
+		if src[i] is EnemyAttackData:
+			return i
+	return -1
+
+
+## 큰 공격이 아닌 것 가운데 예고가 under초보다 짧은 첫 공격 자리. 없으면 -1.
+static func _quick(src: Array, under: float, skip: int) -> int:
+	for i in src.size():
+		var a := src[i] as EnemyAttackData
+		if i != skip and a and a.windup < under:
+			return i
+	return -1
+
+
+static func _base(a: EnemyAttackData) -> int:
+	return int(a.get_meta(&"damage_base", a.damage))
+
+
+## 큰 공격 사본: 예고를 big_windup_min~max로, 사격이 아니면 영웅 최대 체력 big_frac.
+static func make_big(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
+	var c := a.duplicate() as EnemyAttackData
+	c.windup = clampf(a.windup, d.big_windup_min, d.big_windup_max)
+	c.set_meta(BIG, true)
+	if a.kind != EnemyAttackData.Kind.SHOOT:
+		c.set_meta(FRAC, d.big_frac_by_level)
+	return c
+
+
+## 이미 빠른 공격을 작은 공격으로: 예고는 그대로, 피해만 small_frac (사격은 그대로).
+static func mark_small(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
+	var c := a.duplicate() as EnemyAttackData
+	if a.kind != EnemyAttackData.Kind.SHOOT:
+		c.set_meta(FRAC, d.small_frac_by_level)
+	return c
+
+
+## 큰 공격에서 빠른 작은 공격을 만든다: 같은 꼴·그림, 예고 small_windup, 넓이 × small_area, 피해 small_frac (사격은 한 발).
+static func make_small(big: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
+	var c := big.duplicate() as EnemyAttackData
+	c.remove_meta(BIG)
+	c.windup = d.small_windup
+	c.recovery = d.small_recovery
+	c.cooldown = minf(big.cooldown, d.small_cooldown)
+	c.radius = big.radius * d.small_area
+	c.length = big.length * d.small_area
+	c.width = big.width * d.small_area
+	c.angle_degrees = big.angle_degrees * d.small_area
+	c.follow_up = null
+	c.draw_name = ""
+	c.leap = false
+	c.drop_weight = null
+	c.spawn_on_strike = null
+	c.patch = null
+	c.miss_recovery = 0.0
+	c.shot_count = 1
+	if big.kind != EnemyAttackData.Kind.SHOOT:
+		c.set_meta(FRAC, d.small_frac_by_level)
+		c.set_meta(&"damage_base", 0)  # 큰 한 방 문턱 밑 (BigHit.is_big = false)
+	return c
+
+
+## 피한 자리 이어치기를 붙인 사본: 큰 공격을 피하면 read_gap 뒤 read_attack (내닫기 끝을 겨눈 작은 원).
+static func with_read(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
+	var c := a.duplicate() as EnemyAttackData
+	var r := d.read_attack.duplicate() as EnemyAttackData
+	r.anim = a.anim
+	r.cooldown = a.cooldown
+	r.set_meta(FRAC, d.small_frac_by_level)
+	c.follow_up = r
+	c.follow_if_evaded = true
+	c.follow_gap = d.read_gap
+	c.recovery = minf(a.recovery, d.read_base_recovery)
+	return c
