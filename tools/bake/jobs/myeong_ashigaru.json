@@ -2,15 +2,15 @@
   "name": "myeong_ashigaru",
   "model": "res://assets/models/meshy/myeong_ashigaru/web.glb",
   "ortho_size": 2.2,
-  "frame": 160,
+  "frame": 256,
   "style": "ink",
   "ink": {
-    "inner_line": 0.1,
+    "inner_line": 0.0,
     "line_px": 1.6,
-    "wash_amount": 0.5,
-    "grain": 0.05
+    "wash_amount": 0.25,
+    "grain": 0.0
   },
-  "lossy_quality": 0.5,
+  "lossy_quality": 0.75,
   "anims": [
     {
       "key": "idle",
@@ -136,5 +136,9 @@
         0.09
       ]
     ]
+  },
+  "light": {
+    "key": 1.7,
+    "ambient": 1.1
   }
 }

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_set")
-frame_size = 160
+frame_size = 256
 directions = 8
 anim_names = PackedStringArray("idle", "run", "attack", "hit", "down", "death")
 texture_paths = PackedStringArray("res://assets/sprites/myeong_ronin/idle.png", "res://assets/sprites/myeong_ronin/run.png", "res://assets/sprites/myeong_ronin/attack.png", "res://assets/sprites/myeong_ronin/hit.png", "res://assets/sprites/myeong_ronin/down.png", "res://assets/sprites/myeong_ronin/death.png")
@@ -12,4 +12,4 @@ frame_counts = PackedInt32Array(4, 8, 6, 3, 8, 6)
 fps = PackedFloat32Array(6.0, 9.0, 10.0, 12.0, 10.0, 10.0)
 loops = Array[bool]([true, true, false, false, false, false])
 strike_frames = PackedInt32Array(-1, -1, 3, -1, -1, -1)
-tips = Array[PackedVector2Array]([PackedVector2Array(), PackedVector2Array(), PackedVector2Array(33.5, -36.1, 17.8, -72.8, 39.7, -67.9, -14.3, -64.7, 28.1, -28.7, 49.9, -7.8, 57.5, -10.7, 57.5, -54.5, 67.9, -41.1, 30.8, -60.6, 31.6, -19.6, 42.7, 14.7, 34.3, 13.4, 63.5, -22.4, 53.9, -7.3, 57.8, -26.6, 38.9, -3.0, 10.7, 75.4, -40.8, 36.7, -32.3, 36.5, -41.6, 33.2, -31.0, 35.7, 30.3, 8.7, -39.6, 30.8, -37.5, 4.3, -43.8, 2.0, -42.7, -4.4, -40.7, 3.4, -13.1, 17.1, -49.9, 4.8, -46.3, -14.6, -58.3, -16.8, -67.9, -31.2, -52.4, -13.4, -24.7, 12.0, -43.6, -18.2, -34.3, -35.2, -63.5, -50.4, -53.9, -62.0, -57.8, -25.7, -38.9, 0.4, -10.7, -39.4, 5.5, -47.7, -30.7, -70.2, -8.3, -76.1, -49.2, -49.8, 4.2, -40.7, 29.3, -27.7), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()])
+tips = Array[PackedVector2Array]([PackedVector2Array(), PackedVector2Array(), PackedVector2Array(52.4, -57.8, 26.8, -116.5, 63.9, -108.6, -23.4, -103.5, 45.6, -45.9, 78.2, -12.5, 90.5, -17.9, 91.6, -87.3, 106.3, -67.0, 48.5, -97.5, 44.9, -34.7, 66.8, 22.7, 54.9, 21.0, 101.6, -38.2, 86.2, -15.8, 92.5, -45.1, 62.2, -7.7, 17.2, 118.5, -51.7, 50.7, -53.0, 59.2, -65.4, 52.5, -40.1, 51.6, 52.6, 11.6, -62.4, 48.6, -58.4, 6.9, -67.8, 3.2, -67.9, -7.1, -63.6, 5.4, -21.6, 27.4, -78.2, 7.7, -73.3, -22.9, -94.2, -27.4, -107.2, -49.2, -82.9, -20.9, -27.7, 26.2, -66.8, -27.4, -54.9, -55.9, -101.6, -79.0, -86.2, -99.8, -92.5, -36.9, -62.2, 2.1, -17.2, -63.3, 7.7, -75.7, -50.4, -111.6, -14.7, -120.9, -80.6, -78.6, 6.0, -64.7, 46.8, -44.3), PackedVector2Array(), PackedVector2Array(), PackedVector2Array()])
