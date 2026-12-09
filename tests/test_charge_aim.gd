@@ -5,6 +5,8 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
+## 예전 해일 물결 (12-08 칼바람 뒤로는 원정 도움 순신만 씀). 물결·조준 길 규칙은 이것으로 잰다.
+const WAVE := preload("res://data/heroes/yi_sun_sin_haeil_wave.tres")
 const DT := 1.0 / 60.0
 
 var player: Player
@@ -24,7 +26,8 @@ func before_test() -> void:
 	player.global_position = Vector2.ZERO
 	caster = auto_free(SkillCaster.new())
 	caster.player = player
-	caster.kit = HERO.kit
+	caster.kit = HERO.kit.duplicate()
+	caster.kit.charge = WAVE  # 조준 길·물결 규칙은 예전 물결로 (순신 칼바람은 test_blade_storm)
 	caster.projectile_scene = PROJECTILE_SCENE
 	caster.world = self
 	caster.enemy_source = func() -> Array: return enemies
@@ -90,7 +93,7 @@ func test_no_drag_uses_facing_not_nearest_enemy() -> void:
 
 ## 바로 놓음은 예전(20·1.6배)보다 약하고, 다 모음은 예전(60·3.2배)보다 세다. 덜 모은 중간은 직선보다 약하다 (끝으로 가파른 곡선).
 func test_scaling_min_weaker_max_stronger() -> void:
-	var h: HaeilSkill = HERO.kit.charge
+	var h: HaeilSkill = WAVE
 	var s := h.charge_scaling
 	assert_object(s).is_not_null()
 	assert_int(s.damage_at(h.min_damage, h.max_damage, 0.0)).is_less(20)
@@ -108,7 +111,7 @@ func test_scaling_min_weaker_max_stronger() -> void:
 
 ## 다 모은 물결: 피해·폭·사거리·넉백이 다 크다. 길 표시 길이 = 물결이 실제로 가는 거리.
 func test_full_charge_wave_and_path_length() -> void:
-	var h: HaeilSkill = HERO.kit.charge
+	var h: HaeilSkill = WAVE
 	var lo := caster.cast(SkillCaster.Slot.CHARGE, 0.0).get_meta(&"projectile") as Projectile
 	var hi := caster.cast(SkillCaster.Slot.CHARGE, 1.0).get_meta(&"projectile") as Projectile
 	var rlo := WaveRake.of(lo)  # 긁기: 피해·넉백은 타마다 나뉜다 (합으로 비교)

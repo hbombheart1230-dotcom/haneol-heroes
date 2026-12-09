@@ -92,6 +92,8 @@ func skill() -> SkillDef:
 func base_skill() -> SkillDef:
 	if home == null or home.kit == null or entry == null:
 		return null
+	if entry.skill_override:
+		return entry.skill_override
 	match entry.slot:
 		1:
 			return home.kit.tap

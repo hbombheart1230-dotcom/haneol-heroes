@@ -27,7 +27,8 @@ func _run() -> void:
 	player.grant_invulnerability(999.0)
 	player.facing = Vector2.UP
 	var caster := player.get_node("SkillCaster") as SkillCaster
-	var def := caster.kit.charge as HaeilSkill
+	var def := load("res://data/heroes/yi_sun_sin_haeil_wave.tres") as HaeilSkill  # 예전 물결 (칼바람 뒤로는 원정 도움만)
+	caster.kit.charge = def
 	if OS.get_environment("HH_POWER") != "":
 		def.speed_size_power = float(OS.get_environment("HH_POWER"))
 	await process_frame

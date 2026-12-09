@@ -3,10 +3,12 @@ extends GdUnitTestSuite
 ## 그림만 바뀌고 판정 px·피해는 그대로, 불러낸 순신(집 부르기)은 예전 물결 그대로.
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
+## 예전 해일 물결 (12-08 칼바람 뒤로는 원정 도움 순신만 씀). 물결·조준 길 규칙은 이것으로 잰다.
+const WAVE := preload("res://data/heroes/yi_sun_sin_haeil_wave.tres")
 
 
 func _haeil() -> HaeilSkill:
-	return YI.kit.charge as HaeilSkill
+	return WAVE as HaeilSkill
 
 
 func test_option_da_is_on_in_data() -> void:

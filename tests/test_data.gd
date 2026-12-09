@@ -12,7 +12,7 @@ func test_hero_data_loads_with_kit_and_attack() -> void:
 	assert_object(HERO.attack).is_instanceof(BasicAttackData)
 	assert_object(HERO.kit.tap).is_instanceof(HaeryongSkill)
 	assert_object(HERO.kit.dash).is_instanceof(PadoSkill)
-	assert_object(HERO.kit.charge).is_instanceof(HaeilSkill)
+	assert_object(HERO.kit.charge).is_instanceof(BladeStormSkill)
 	assert_str(HERO.kit.tap.display_name).is_equal("해룡참")
 	assert_float(HERO.kit.tap.cooldown).is_equal(4.0)
 

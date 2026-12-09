@@ -101,7 +101,8 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	var player := c.player
 	if player:
-		player.walk_locked = c._is_charging_alive()  # 모으는 동안 이동 잠금, 끌기는 조준만 (네 영웅 모두, 손가락·버튼 모두)
+		player.stand_left = maxf(player.stand_left - delta, 0.0)
+		player.walk_locked = c._is_charging_alive() or player.stand_left > 0.0  # 모으는 동안 이동 잠금 (끌기는 조준만), 칼바람 칼질 동안 제자리
 	for k in c._cd.keys():
 		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
 	c._counter_left = maxf(c._counter_left - delta, 0.0)

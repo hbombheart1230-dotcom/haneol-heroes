@@ -66,7 +66,7 @@ func test_data_with_sheet_draws_frames_instead_of_still() -> void:
 
 
 func test_haeil_wave_sheet_reaches_projectile() -> void:
-	var s: HaeilSkill = _hero("yi_sun_sin").kit.charge.duplicate()
+	var s: HaeilSkill = (load("res://data/heroes/yi_sun_sin_haeil_wave.tres") as HaeilSkill).duplicate()  # 예전 물결 (원정 도움 순신)
 	s.wave_sheet = _sheet(4, 2)
 	var p: Projectile = PROJECTILE_SCENE.instantiate()
 	s._wave_configure(p, Vector2.RIGHT, 1.0)
@@ -133,7 +133,7 @@ func test_flowing_skills_have_flow() -> void:
 	assert_float(yi.kit.tap.vfx_impact.twist).is_greater(0.0)
 	assert_float(yi.kit.counter.vfx_impact.flicker).is_greater(0.0)
 	assert_float(yi.kit.dash.vfx_impact.flicker).is_greater(0.0)
-	assert_float((yi.kit.charge as HaeilSkill).wave_flicker).is_greater(0.0)
+	assert_float((load("res://data/heroes/yi_sun_sin_haeil_wave.tres") as HaeilSkill).wave_flicker).is_greater(0.0)  # 예전 물결 (원정 도움 순신)
 
 
 # --- 컷인 ---

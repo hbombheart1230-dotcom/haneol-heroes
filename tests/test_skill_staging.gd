@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 ## 해일검기 잔상·물보라. 대상·피해·쿨타임(밸런스)은 그대로이고 맞는 "순간"과 그림만 바뀐다.
 
 const YI := preload("res://data/heroes/yi_sun_sin.tres")
+## 예전 해일 물결 (12-08 칼바람 뒤로는 원정 도움 순신만 씀). 물결·조준 길 규칙은 이것으로 잰다.
+const WAVE := preload("res://data/heroes/yi_sun_sin_haeil_wave.tres")
 const SJ := preload("res://data/heroes/sejong.tres")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
@@ -282,13 +284,13 @@ func test_yi_skills_are_staged() -> void:
 	assert_int(YI.kit.tap.vfx_impact.piece_count).is_greater(0)  # 해룡참: 휘감기
 	assert_int(YI.kit.counter.vfx_impact.piece_count).is_greater(0)  # 반격: 터지며 펼침
 	assert_float(YI.kit.tap.vfx_hit.hit_mark_size).is_greater(0.0)  # 맞은 적마다 베인 자국
-	var h: HaeilSkill = YI.kit.charge
+	var h: HaeilSkill = WAVE
 	assert_object(h.wave_wake).is_not_null()
 	assert_int(h.wave_ghosts).is_greater(0)
 
 
 func test_haeil_wave_carries_ghosts_and_wake() -> void:
-	var s: HaeilSkill = YI.kit.charge.duplicate()
+	var s: HaeilSkill = WAVE.duplicate()
 	ctx.skill = s
 	var run := s.cast(ctx, 1.0)
 	var p: Projectile = run.get_meta(&"projectile")

@@ -80,11 +80,12 @@ func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[En
 
 ## 살아 있는 적에게 피해. 반환: 실제로 맞았으면 true.
 ## stop: 기술 명중 멈춤 공통 규칙(SkillHitStop)에 알림. 계속 닿는 장판·도는 글자·벌레는 false.
-func hit(en: Enemy, dmg: int, stop: bool = true) -> bool:
+## power = 맞은 반응 세기 (기본 4타·기술 = 가장 큰 반응, 칼바람 잔 칼처럼 잘게 많이 치는 타는 LIGHT: 넘어짐·큰 움찔 없이).
+func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.BIG) -> bool:
 	var h := en.get_node_or_null("Health") as Health
 	if h == null or not h.is_alive():
 		return false
-	en.hit_power = HitReaction.Power.BIG  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
+	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	h.damage(dmg)
 	en.hit_power = HitReaction.Power.LIGHT

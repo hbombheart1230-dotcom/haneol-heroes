@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BodyMotionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_motion_data.gd" id="1_bm"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_streak.png" id="2_streak"]
+
+[resource]
+resource_name = "칼바람 순간이동 벰"
+script = ExtResource("1_bm")
+kind = 1
+anims = Array[StringName]([&"attack", &"attack2", &"attack3"])
+blink_step = 0.12
+blink_px = 70.0
+blink_return = 0.05
+streak_tex = ExtResource("2_streak")
+streak_width = 14.0
+streak_time = 0.16
+blink_hold = 0.0
+blink_ghost = true

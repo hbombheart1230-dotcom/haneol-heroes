@@ -1,0 +1,73 @@
+class_name BladeStormFx
+extends RefCounted
+## 해일검기 '칼바람' 그림만 (BladeStormSkill이 부른다, 판정·피해 없음): 몸 순간이동 벰, 잔 칼줄, 타격 자국, 마지막 큰 칼·해일 부서짐.
+## 값은 BladeStormLook (비면 그리지 않음).
+
+
+## 칼질 동안 몸이 부채 안을 번쩍이며 벤다 (BodyMotion.blink, 멈칫 없이 — 큰 멈춤은 첫 칼·마지막 칼만).
+static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: float) -> void:
+	var m := s.look.body_motion if s.look else null
+	if m == null or ctx.player == null or m.blink_step <= 0.0:
+		return
+	var half := deg_to_rad(s.cone_deg) * 0.35
+	var dirs: Array[Vector2] = []
+	for k in maxi(floori(total / m.blink_step), 1):
+		dirs.append(dir.rotated([-half, half, 0.0][k % 3]))
+	var keep := s.body_motion
+	s.body_motion = m
+	BodyMotion.blink(ctx.player, s, dirs, false)
+	s.body_motion = keep
+
+
+## 잔 칼에 맞은 적 하나: tick_every 칼마다, 그 칼의 첫 적에게만 접점 섬광·퍽 (SkillMultiHit). 맞은 적마다 찍으면
+## 순신 타격 자국(붓 물보라)이 무리 수만큼 겹쳐 크림색 조각으로 쌓인다 (시안 12-08).
+static func tick(ctx: SkillContext, en: Enemy, k: int, nth: int) -> void:
+	var every := s_look_every(ctx)
+	if nth == 0 and every > 0 and k % every == 0:
+		SkillMultiHit.tick(ctx, en)
+
+
+## 맞은 번쩍임 (한지 먹 번쩍임)은 적마다 flash_every 칼에 한 번, 짧게 (flash_time): 칼마다 켜거나 다 같이 켜면 묶인 무리가
+## 크림색 실루엣으로 덮인다 (시안 12-08). slot = 칼 번호 + 그 칼에서 몇째로 맞았나 → 적마다 엇갈려 깜빡인다.
+static func flash(s: BladeStormSkill, en: Enemy, slot: int) -> void:
+	var l := s.look
+	if l == null or l.flash_every <= 1:
+		return
+	en._flash = minf(en._flash, l.flash_time) if slot % l.flash_every == 0 else 0.0
+
+
+static func s_look_every(ctx: SkillContext) -> int:
+	var s := ctx.skill as BladeStormSkill
+	return s.look.tick_every if s and s.look else 1
+
+
+## 잔 칼 한 번의 칼줄: 부채 안 엇갈린 각·자리에 가는 흰 붓 줄 streaks_per_cut개 (황금비로 고르게 흩음).
+static func cut(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int) -> void:
+	var l := s.look
+	if l == null or l.streak_tex == null:
+		return
+	var half := deg_to_rad(s.cone_deg) * 0.5
+	for j in l.streaks_per_cut:
+		var q := k * l.streaks_per_cut + j
+		var a := dir.rotated(lerpf(-half, half, fmod(q * 0.618034, 1.0)))
+		var mid := center + a * s.radius * lerpf(0.3, 0.8, fmod(q * 0.381966 + 0.2, 1.0))
+		var cross := a.orthogonal().rotated(0.55 if q % 2 == 0 else -0.55)
+		var len := s.radius * lerpf(l.streak_len_k.x, l.streak_len_k.y, fmod(q * 0.7548, 1.0))
+		var w := l.streak_w * lerpf(0.85, 1.25, float(k) / maxf(n - 1, 1))
+		Feedback.vfx_strip(l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
+			l.streak_bright)
+
+
+## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
+static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2) -> void:
+	var l := s.look
+	if l == null:
+		return
+	if l.final_tex:
+		var side := dir.orthogonal()
+		for sgn: float in [-1.0, 1.0]:
+			var a := center + dir * s.radius * 0.15 + side * s.radius * 0.85 * sgn
+			var b := center + dir * s.radius * 0.95 - side * s.radius * 0.45 * sgn
+			Feedback.vfx_strip(l.final_tex, a, b, l.final_w * s.radius / 250.0, l.final_time, l.final_reveal)
+	if l.break_vfx:
+		Feedback.vfx_burst(l.break_vfx, center + dir * s.radius * 0.55, dir, s.vfx_level)

@@ -1,0 +1,25 @@
+class_name BladeStormLook
+extends Resource
+## 해일검기 '칼바람' 그림 값 (BladeStormFx). 칼선은 붓 그림만 (해일 칼선 ink_streak·brush_crescent), 몸은 순간이동 벰.
+
+## 잔 칼 칼줄: 가는 흰 붓 줄 그림, 폭(px), 칼마다 줄 수, 남는 시간, 그어지는 시간, 밝기.
+@export var streak_tex: Texture2D
+@export var streak_w: float = 22.0
+@export var streaks_per_cut: int = 2
+@export var streak_len_k: Vector2 = Vector2(0.55, 0.95)
+@export var streak_time: float = 0.18
+@export var streak_reveal: float = 0.04
+@export var streak_bright: float = 1.0
+## 타격 자국·퍽 (SkillMultiHit.tick)은 이 칼마다 한 번 (붓 물보라가 쌓여 덮지 않게).
+@export var tick_every: int = 3
+## 맞은 적 번쩍임은 이 칼마다 한 번 (사이 칼은 꺼서 깜빡이게).
+@export var flash_every: int = 4
+@export var flash_time: float = 0.05
+## 마지막 큰 칼: 초승달 붓 칼자국 폭·시간·그어지는 시간, 해일 부서짐 그림.
+@export var final_tex: Texture2D
+@export var final_w: float = 110.0
+@export var final_time: float = 0.32
+@export var final_reveal: float = 0.06
+@export var break_vfx: SkillVfxData
+## 몸: 순간이동 벰 (BodyMotionData BLINK). 비면 제자리.
+@export var body_motion: BodyMotionData

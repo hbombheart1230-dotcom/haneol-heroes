@@ -44,6 +44,8 @@ var walk_area: PackedVector2Array = PackedVector2Array()
 var move_input: Vector2 = Vector2.ZERO
 ## 기술을 모으는 동안 걷지 않는다 (SkillCaster.tick이 매 틱 정함, 사용자 2026-11-24: 모으는 중 걸음이 나와 애매하게 취소됨). 이동 입력은 조준(ChargeAim)에만 쓴다.
 var walk_locked: bool = false
+## 기술이 세운 제자리 시간 (해일검기 칼바람: 칼질 동안 걷지 않음). SkillFlow.tick이 줄이고 walk_locked에 더한다.
+var stand_left: float = 0.0
 var _swing_left: float = 0.0
 var _swing_mult: float = 1.0
 ## 남은 시간 동안 facing을 걷는 쪽으로 바꾸지 않는다 (ThrowHold.face: 던지는 순간 몸을 탄 쪽으로).
