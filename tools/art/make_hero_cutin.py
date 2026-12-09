@@ -11,7 +11,8 @@ import argparse
 import os
 import sys
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_hero_chosen import HEROES, INK_GAP_BOX, SRC, cut_soft  # noqa: E402
@@ -23,10 +24,28 @@ OUT_W = 768
 CROP_H = 0.74  # 원본 높이 가운데 위쪽 비율 (머리·무기 끝 ~ 허벅지)
 
 
+def defringe(img: Image.Image, r: float = 2.5) -> Image.Image:
+    """흰 바탕이 남긴 가장자리 흰 테 지우기 (Codex 12-09): 반투명 가장자리 색을 안쪽 색으로 (미리 곱한 흐림 ÷ 알파 흐림),
+    단단한 가장자리(알파 경계)는 1px 안으로. 옅은 효과 번짐(알파 < 200 넓은 곳)은 색만 바꾸고 알파는 그대로."""
+    a = np.asarray(img, np.float32)
+    al = a[..., 3:4] / 255.0
+    pre = Image.fromarray(np.clip(a[..., :3] * al, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))
+    ab = Image.fromarray((al[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))
+    inside = np.asarray(pre, np.float32) / np.maximum(np.asarray(ab, np.float32)[..., None] / 255.0, 1e-3)
+    edge = (al[..., 0] > 0.0) & (al[..., 0] < 0.98)
+    rgb = a[..., :3].copy()
+    rgb[edge] = np.clip(inside[edge], 0, 255)
+    alpha = a[..., 3]
+    shrunk = np.asarray(Image.fromarray(alpha.astype(np.uint8)).filter(ImageFilter.MinFilter(3)), np.float32)
+    hard = np.asarray(Image.fromarray(alpha.astype(np.uint8)).filter(ImageFilter.MaxFilter(5)), np.float32) > 200
+    alpha = np.where(hard, shrunk, alpha)
+    return Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8), "RGBA")
+
+
 def make(src_dir: str, hero: str) -> Image.Image:
     fname, reach, light = HEROES[hero]
     img = Image.open(os.path.join(src_dir, fname)).convert("RGB")
-    cut = cut_soft(img, reach, light, INK_GAP_BOX.get(hero))
+    cut = defringe(cut_soft(img, reach, light, INK_GAP_BOX.get(hero)))
     w, h = cut.size
     part = cut.crop((0, 0, w, int(h * CROP_H)))
     part = cutout(part)  # 아래가 먹 번짐처럼 투명해짐

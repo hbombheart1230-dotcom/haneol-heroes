@@ -44,11 +44,11 @@ static func default() -> HeroLineLook:
 @export var cutin_tilt: float = 0.1
 @export var cutin_tint: Color = Color(0.04, 0.08, 0.2, 0.9)
 ## 누끼 인물 폭 (화면 폭 비율)과 밀려 들어오는 거리.
-@export var cutin_art_w: float = 0.66
+@export var cutin_art_w: float = 0.58
 @export var cutin_slide: float = 0.25
 ## 대사 글 크기 (붓글씨, 두 줄까지 감싼다)와 글이 들어갈 오른쪽 칸 (화면 폭 비율).
 @export var cutin_font_px: int = 54
-@export var cutin_text_x: float = 0.4
+@export var cutin_text_x: float = 0.42
 @export var cutin_text_w: float = 0.56
 ## 띠가 그어지는·사라지는 시간 (초).
 @export var cutin_in: float = 0.18

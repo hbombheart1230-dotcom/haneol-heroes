@@ -83,11 +83,13 @@ static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, 
 	w *= lerpf(1.08, 1.0, e)
 	var ts := tex.get_size()
 	var h := w * ts.y / ts.x
-	var cx := vp.x * (0.5 + (i - (n - 1) * 0.5) * feel.group_spread) if n > 1 else vp.x * 0.5
+	var spread := feel.group_spread * (feel.flank_out if not front and n >= 3 else 1.0)
+	var cx := vp.x * (0.5 + (i - (n - 1) * 0.5) * spread) if n > 1 else vp.x * 0.5
+	var fy := cy + (vp.y * feel.flank_drop if not front and n >= 3 else 0.0)
 	cx += side * (1.0 - e) * vp.x * feel.slide - side * out * vp.x * feel.slide * 1.5
 	var a := e * (1.0 - out)
 	var shade := 1.0 if front else feel.flank_shade  # 뒤에 선 것은 어둡게 (빨강 없이)
-	c.draw_texture_rect(tex, Rect2(cx - w * 0.5, cy - h * 0.5, w, h), false, Color(shade, shade, shade, a))
+	c.draw_texture_rect(tex, Rect2(cx - w * 0.5, fy - h * 0.5, w, h), false, Color(shade, shade, shade, a))
 
 
 ## 이름은 붓글씨로 크게, 칭호는 이름 위·대사는 아래 (혼자), 무리는 칸마다 이름·칭호 + 대사 한 줄.
@@ -127,15 +129,21 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 	for i in n:
 		var e := c.entries[i]
 		var parts := split_name(e.display_name)
+		var mid := absf(i - (n - 1) * 0.5) < 0.6
 		var px := group_px(e.display_name, cell)
+		if mid and n >= 3:
+			px = int(px * feel.front_name_scale)  # 가운데 이름 먼저·크게
+		var late := 1.0 if mid or n < 3 else clampf((k - t0 - feel.flank_delay) / 0.25, 0.0, 1.0)  # 양옆 이름은 늦게
 		var x := cell * i
-		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, y), parts[1], px, gold, cell, shade, 10)
+		var yy := y + (0.0 if mid or n < 3 else vp.y * feel.flank_drop)
+		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, yy), parts[1], px, Color(gold, gold.a * late), cell, Color(shade, shade.a * late), 10)
 		var sub := parts[0] if parts[0] != "" else c.title_of(e)  # 칭호가 있으면 칭호, 없으면 별호
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y + px * 0.9), sub, feel.small_px, paper, cell, shade, 6)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy + px * 0.9), sub, feel.small_px, Color(paper, paper.a * late), cell, Color(shade, shade.a * late), 6)
 	var intros: Array = c.entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
 	var line := BossIntroPlan.group_line(intros)
 	if line != "":
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y + d.group_name_px * 2.0), BossIntroCard.typed_text(Loc.t(line), typed),
+		var ly := y + d.group_name_px * 2.0 + (vp.y * feel.flank_drop if n >= 3 else 0.0)  # 셋이면 내려간 양옆 이름 아래로
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, ly), BossIntroCard.typed_text(Loc.t(line), typed),
 			feel.small_px, paper, vp.x, shade, 6)
 
 

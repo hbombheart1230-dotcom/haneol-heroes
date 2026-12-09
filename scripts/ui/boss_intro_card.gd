@@ -158,6 +158,7 @@ static func warm_texts(bosses: Array[EnemyData], view_w: float = 0.0) -> Array:
 			if not b.is_boss:
 				for n in [2, 3]:  # 무리 칸 (둘·셋)
 					out.append([UiStyle.TITLE_FONT, nm[1], BossIntroDraw.group_px(b.display_name, view_w / n if view_w > 0.0 else 0.0), 10])
+				out.append([UiStyle.TITLE_FONT, nm[1], int(BossIntroDraw.group_px(b.display_name, view_w / 3.0 if view_w > 0.0 else 0.0) * feel.front_name_scale), 10])  # 셋 가운데 큰 이름
 	if parts.size() > 1:
 		out.append([UiStyle.BODY_FONT, " ".join(parts), feel.small_px, 6])
 	return out
