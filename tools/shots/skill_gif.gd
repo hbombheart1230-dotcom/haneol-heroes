@@ -233,8 +233,10 @@ func _ring(n: int) -> void:
 		var at := player.global_position + Vector2.from_angle(TAU * i / n) * 170.0
 		if OS.get_environment("HH_GIF_SPREAD") == "1":  # 앞쪽에 90px 간격으로 흩어 세움 (평타 갈래가 옆 적으로 튀는 게 보이게), 멈춰 둠
 			at = player.global_position + Vector2((i % 4 - 1.5) * 95.0, -210.0 - (i / 4) * 95.0)
+		if OS.get_environment("HH_GIF_NEAR") == "1":  # 평타 사거리 안 앞줄 (검기·칼 높이 맞춤 보기, 12-09)
+			at = player.global_position + Vector2((i % 4 - 1.5) * 70.0, -95.0 - (i / 4) * 80.0)
 		var e := spawner.spawn_at(d, at)
-		if e and OS.get_environment("HH_GIF_SPREAD") == "1":
+		if e and (OS.get_environment("HH_GIF_SPREAD") == "1" or OS.get_environment("HH_GIF_NEAR") == "1"):
 			e.set_physics_process(false)
 		if e:
 			e.speed_mult = 0.0
