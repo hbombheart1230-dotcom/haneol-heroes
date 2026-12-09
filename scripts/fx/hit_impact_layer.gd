@@ -135,7 +135,7 @@ func _draw_glow() -> void:
 			continue
 		var k := clampf(_t[i] / maxf(data.duration * data.core_share, 0.001), 0.0, 1.0)
 		if k < 1.0 and not _is_crowded(i):  # 붐비면 빛 번짐 없이 (흰 원이 겹쳐 적 떼를 덮지 않게)
-			var r := HitImpactData.at_f(data.core_radius, _step[i], 24.0) * data.glow_mult
+			var r := HitImpactData.at_f(data.core_radius, _step[i], 24.0) * data.glow_mult * HitImpactData.style_k(data.style_glow_scale, _style[i])
 			_glow_b.stamp(Transform2D.IDENTITY, _around(_pos[i], r * (0.7 + 0.3 * k)), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k)))
 	_glow_b.flush(_glow, InkPaint.WASH)
 
@@ -153,8 +153,8 @@ func _draw_one(i: int) -> void:
 	var s := _step[i]
 	var p := _pos[i]
 	var d := _dir[i]
-	var core := HitImpactData.at_f(data.core_radius, s, 24.0)
-	var style := _style[i]  # 영웅별 모양은 1·2타부터 (3타는 같은 모양이 더 굵고 크다)
+	var style := _style[i]
+	var core := HitImpactData.at_f(data.core_radius, s, 24.0) * HitImpactData.style_k(data.style_core_scale, style)  # 영웅별 모양은 1·2타부터 (3타는 같은 모양이 더 굵고 크다)
 	var n := HitImpactData.at_i(data.streak_count, s, 5)
 	_lite = _is_crowded(i)  # 한 번에 많이 맞을 때 오래된 충격은 간단히 (그리기 호출 급증 상한, 2026-12-02)
 	var lite_k := data.crowd_scale if _lite else 1.0  # 붐비면 줄기도 작게
@@ -178,7 +178,7 @@ func _draw_one(i: int) -> void:
 			Style.THUNDER:  # 번개: 끊기지 않고 이어지는 지그재그 줄기, 3타는 곁가지 하나
 				_draw_bolt(from, to, v, length, thick, col, ink, fade, j, s >= 3)
 			Style.WATER:  # 물결: 획 전체가 S자로 굽이치고 끝에 물마루·물방울 (획마다 뒤집어 섞는다)
-				_brush(from, to, thick * 2.6, col, ink, fade, InkPaint.WAVE, j % 2 == 1)
+				_brush(from, to, thick * data.water_thick, col, ink, fade, InkPaint.WAVE, j % 2 == 1)
 				_draw_drop_at(to + v * w * 1.5, w * 0.5, fade, data.water_drop_color)
 			Style.PETAL:  # 붓: 뿌리에 먹 번짐 + 획 + 삐침
 				_wash.stamp(Transform2D.IDENTITY, _around(from, thick * 0.9), Color(data.ink_color, 0.35 * fade))

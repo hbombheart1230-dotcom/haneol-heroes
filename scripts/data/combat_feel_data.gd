@@ -205,6 +205,9 @@ extends Resource
 ## 초승달 바깥 가장자리 = 판정 사거리 × crescent_reach, 두께 = 사거리 × crescent_depth × 타별 배율 (그림을 판정에 맞춘다).
 @export var crescent_reach: float = 1.05
 @export var crescent_depth: float = 0.85
+## 검기를 몸 그림 높이로 올리는 몫 (영웅 sprite_offset.y × 이 값, 그림만 — 판정은 발 자리 그대로). 0 = 예전 (발 높이).
+## 사용자 12-09 '검기도 잘 맞는지': 발에 그려져 칼(몸 그림, 59~67px 위)보다 낮았다. 적 몸 그림도 같이 올라가 있어 겹침이 맞는다.
+@export var crescent_lift: float = 0.5
 ## 검기 영웅색을 밝히는 정도, 밝은 심의 진하기와 흰빛 섞는 비율 (어두운 바닥에서 보이게).
 @export var crescent_lighten: float = 0.25
 @export var crescent_core_alpha: float = 0.85

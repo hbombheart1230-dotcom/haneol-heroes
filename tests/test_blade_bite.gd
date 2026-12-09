@@ -95,13 +95,14 @@ func test_one_stop_per_swing_for_hero_and_all_hit() -> void:
 
 func test_heavy_third_hit_stops_longer() -> void:
 	assert_float(YI.blade_bite.stop_for(3)).is_greater(YI.blade_bite.stop_for(1))
-	assert_float(YI.blade_bite.stop_for(3)).is_equal_approx(0.02, 0.001)  # 쾌검 (사용자 2026-11-24): 1·2타 멈춤 없음, 3타 아주 살짝 (2→3 멈칫 없게), 무게는 4타 마무리(finisher_stop)
-	assert_float(YI.blade_bite.stop_for(1)).is_equal(0.0)
-	assert_float(YI.blade_bite.stop_for(2)).is_equal(0.0)
+	# 쾌검 + 닿는 맛 (12-09 맞춤 A4, 메인 '진행해'): 1·2타 아주 살짝 0.02, 3타 0.04 (예전 0·0·0.02), 무게는 4타 마무리(finisher_stop)
+	assert_float(YI.blade_bite.stop_for(3)).is_equal_approx(0.04, 0.001)
+	assert_float(YI.blade_bite.stop_for(1)).is_equal_approx(0.02, 0.001)
+	assert_float(YI.blade_bite.stop_for(2)).is_equal_approx(0.02, 0.001)
 	assert_float(YI.blade_bite.finisher_stop).is_equal_approx(0.18, 0.001)  # 4타 '다' 2026-12-07: 닿는 순간 0.18초·0.02배 (FinisherBite, 예전 0.12·0.05)
 
 
-## 쾌검: 1·2타는 칼이 박히지 않고 지나간다 (멈춤 없이 다음 타로). 그림도 일반 역경직으로 돌아가 멈추지 않는다.
+## 쾌검: 1·2타는 아주 짧게만 (0.02초 안) 멈추고 다음 타로 (12-09 맞춤 A4). 박힘은 오래 남지 않는다.
 func test_light_hits_do_not_bite() -> void:
 	var r := _rig()
 	var p: Player = r[0]
@@ -115,9 +116,9 @@ func test_light_hits_do_not_bite() -> void:
 	a.manual_strike(1, false, r[2])
 	for i in 30:
 		a.tick(DT, r[2])
-	assert_bool(p.bite.active()).is_false()
+	assert_float(p.bite.left()).is_less_equal(YI.blade_bite.stop_for(1) + 0.001)  # 박혀도 1타 몫(0.02초)만
 	assert_array(stops).is_not_empty()
-	assert_float(float(stops[0])).is_equal(0.0)
+	assert_float(float(stops[0])).is_less_equal(YI.blade_bite.stop_for(1) + 0.001)
 
 
 ## 3. 멈춤 → 밀림: 멈춘 동안 몹은 제자리, 풀린 뒤에 밀린다. 영웅 동작은 멈춤 0 → 풀림 빠르게 → 평소.

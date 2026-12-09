@@ -34,11 +34,11 @@ func test_heavy_bite_is_heavier_than_yi() -> void:
 		assert_float(b.release_speed).is_less(yi.release_speed)
 
 
-## 사임당 붓 탁: 손 휘두름만 — 넷째 탭 마무리는 예전 기술 멈춤 그대로 (for_hero null). 순신은 마무리 박힘 그대로.
+## 사임당 붓 탁도 넷째 탭은 무거운 마무리 박힘 (12-09 사용자, 예전엔 for_hero null). 순신은 마무리 박힘 그대로.
 func test_brush_tap_leaves_finisher() -> void:
 	var sa := (load(SA) as HeroData).duplicate() as HeroData
 	assert_bool(sa.blade_bite.enabled).is_true()
-	assert_object(FinisherBite.for_hero(sa)).is_null()
+	assert_object(FinisherBite.for_hero(sa)).is_not_null()  # 12-09 사용자: 사임당 4타도 무거운 마무리 (북·진동·0.14초)
 	assert_object(FinisherBite.for_hero(load(YI) as HeroData)).is_not_null()
 	assert_object(FinisherBite.for_hero(null)).is_null()
 
@@ -72,8 +72,9 @@ func test_backstep_away_from_near_target() -> void:
 func test_bite_keeps_hit_timing() -> void:
 	var cap := Feedback.feel_data().melee_delay_max
 	for b in _bites():
-		assert_float(b.contact_max).is_less_equal(cap)
-		assert_float(b.swing_speed).is_equal(1.0)  # 동작 재생 빠르기도 그대로
+		# 12-09 맞춤: 피해가 칼·붓 닿는 칸에 (사임당 붓은 0.25초에 닿음 → 상한 0.25), 동작 1.25배 빠르게
+		assert_float(b.contact_max).is_less_equal(maxf(cap, 0.25) if b == (load(SA) as HeroData).blade_bite else cap)
+		assert_float(b.swing_speed).is_between(1.0, 1.25)
 
 
 ## 실제 던지기(RangedShot.release)를 거쳐도 물러서기가 쏜 반동에 덮이지 않는다 (검토 12-07: 반동은 덮어쓰기).
