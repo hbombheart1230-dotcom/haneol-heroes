@@ -30,7 +30,7 @@ func _run() -> void:
 		BossMotionData.get_default().elite_mult = 0.0
 		var ai: EnemyAIData = Enemy.AI
 		ai.flank_level = 1  # 19.0: 둘러싸기는 어려움부터
-	var stage := &"manchuria_395" if mode == "riders" else &"hansan_1592"
+	var stage := &"manchuria_395"  # 맨 모래 바닥 (무리 걸음·기마가 잘 보이게)
 	var main: Node = await ShotStage.open(self, stage, &"yi_sun_sin")
 	await _wait(5.0)
 	var player := main.get_node("Player") as Player
@@ -50,9 +50,9 @@ func _run() -> void:
 			foes.append(spawner.spawn_at(d, spot + Vector2.RIGHT.rotated(a) * 300.0))
 	else:
 		var d := load(GRUNT) as EnemyData
-		for i in 6:  # 영웅 아래 멀리서 한 무리가 걸어 올라온다 (닿기 전까지만 찍음: 걸음 박자·몸 돌림이 가까이 보이게)
-			foes.append(spawner.spawn_at(d, spot + Vector2(-90.0 + float(i % 3) * 90.0, 620.0 + float(i / 3) * 80.0)))
-		foes.append(spawner.spawn_at(load(LEADER) as EnemyData, spot + Vector2(0.0, 560.0)))  # 무리 우두머리 (정예): 엇박
+		for i in 6:  # 왼쪽 멀리서 한 무리가 옆으로 걸어 온다 (닿기 전까지만 찍음: 옆모습이라 걸음 박자가 잘 보임)
+			foes.append(spawner.spawn_at(d, spot + Vector2(-560.0 - float(i % 2) * 90.0, -170.0 + float(i / 2) * 150.0)))
+		foes.append(spawner.spawn_at(load(LEADER) as EnemyData, spot + Vector2(-800.0, -20.0)))  # 무리 우두머리 (정예): 뒤에서 엇박
 	for e in foes:
 		e.health.max = 999999
 		e.health.current = 999999
@@ -90,8 +90,10 @@ func _run() -> void:
 					mid += e.global_position
 					n += 1
 			var at := main.get_viewport().get_canvas_transform() * (mid / maxf(n, 1)) if n > 0 else Vector2(img.get_size() / 2)
-			var c := (Vector2i(at) - OUT_SIZE / 2).clamp(Vector2i.ZERO, img.get_size() - OUT_SIZE)
-			img = img.get_region(Rect2i(c, OUT_SIZE))
+			var crop := Vector2i(600, 1066)  # 1.2배
+			var c := (Vector2i(at) - crop / 2).clamp(Vector2i.ZERO, img.get_size() - crop)
+			img = img.get_region(Rect2i(c, crop))
+			img.resize(OUT_SIZE.x, OUT_SIZE.y, Image.INTERPOLATE_BILINEAR)
 		else:
 			img.resize(OUT_SIZE.x, OUT_SIZE.y, Image.INTERPOLATE_BILINEAR)
 		shots.append(img)
