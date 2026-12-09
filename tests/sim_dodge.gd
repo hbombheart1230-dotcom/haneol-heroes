@@ -6,6 +6,8 @@ extends RefCounted
 static func dodge(sim: BossSim, list: Array) -> bool:
 	if sim.player.is_dashing():
 		return false
+	if SimDeflect.tick(sim):  # 가끔 화살 쪽으로 내닫아 튕김 (HH_BOT_DEFLECT, 기본 꺼짐)
+		return true
 	var p := sim.player.global_position
 	for e in list:
 		var a: EnemyAttack = e.attack
@@ -24,6 +26,8 @@ static func dodge(sim: BossSim, list: Array) -> bool:
 		var hit := SimHuman.threat(a, p) if SimHuman.ON else sees(a, p)  # 사람 닮은 봇: 바닥 예고가 없으면 몸짓으로 짐작
 		if not (hit or _in_marks(marks, p)):
 			continue
+		if a.is_shoot() and SimDeflect.wants(sim, e):
+			continue  # 피하지 않고 탄을 기다렸다 뚫고 내닫음 (SimDeflect.tick)
 		var dir := side(a.aim_dir, p - a.aim_origin) if a.is_shoot() else escape_dir(a, p)
 		if SimHuman.ON:
 			dir = SimHuman.aim(dir)  # 한 방향 + 오차 (24방향 훑기 없음)

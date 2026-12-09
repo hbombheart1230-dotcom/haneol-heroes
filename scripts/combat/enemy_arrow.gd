@@ -59,7 +59,7 @@ func step(delta: float) -> bool:
 	if is_inside_tree() and ShotCover.blocks(get_tree(), global_position, radius):
 		return true  # 방패 뒤로 숨음 (엄폐)
 	if target and is_instance_valid(target) and not target.is_dead() \
-			and global_position.distance_to(target.global_position) <= radius + player_radius:
+			and global_position.distance_to(target.global_position) <= radius + player_radius + _catch():
 		if target.is_dashing():
 			if not evaded:
 				evaded = true
@@ -106,3 +106,8 @@ func _draw() -> void:
 		draw_texture_rect(look.texture(), look.texture_rect(), false)
 		return
 	draw_texture_rect(InkPaint.ARROW, Rect2(-96.0, -15.0, 120.0, 30.0), false)
+
+
+## 내닫는 영웅이면 닿는 거리 덤 (ArrowDeflectData.dash_catch_px, 12-09 A).
+func _catch() -> float:
+	return ArrowDeflect.catch_px() if target and is_instance_valid(target) and target.is_dashing() else 0.0

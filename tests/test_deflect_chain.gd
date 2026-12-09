@@ -1,0 +1,147 @@
+extends GdUnitTestSuite
+## 튕겨내기 처치·사슬 (사용자 12-09 A, DeflectChain): 졸병 쏜 적은 한 방, 단단한 적은 elite_mult, 맞힌 뒤 chain_radius 안
+## 다른 원거리 적에게 chain_count번 이어 날아감 (우두머리·근접·먼 적 빼고), 맞은 적 휘청, 내닫는 중엔 탄 받는 거리 덤.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const ARCHER := preload("res://data/enemies/archer.tres")
+const BOW_ELITE := preload("res://data/enemies/gu_khitan_bow.tres")
+const MELEE := preload("res://data/enemies/chaser.tres")
+const HERO := preload("res://data/heroes/yi_sun_sin.tres")
+const DT := 1.0 / 60.0
+
+var player: Player
+
+
+func before_test() -> void:
+	EnemyAttack.active_windups = 0
+	ArrowDeflect.reset()
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	var caster := SkillCaster.new()
+	caster.name = "SkillCaster"
+	caster.player = player
+	caster.kit = HERO.kit
+	player.add_child(caster)
+	add_child(player)
+	player.global_position = Vector2.ZERO
+
+
+func after_test() -> void:
+	EnemyAttack.active_windups = 0
+	ArrowDeflect.reset()
+
+
+func _enemy(data: EnemyData, pos: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = data
+	e.target = player
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = pos
+	return e
+
+
+func _live() -> Array:
+	return get_children().filter(func(c: Node) -> bool: return c is ArrowDeflect and not c.is_queued_for_deletion())
+
+
+## 내닫아 탄을 튕기고, 생긴 획(이음 포함)이 모두 끝날 때까지 굴린다. 반환: 만들어진 획 수.
+func _deflect_from(shooter: Enemy) -> int:
+	var a: EnemyArrow = auto_free(EnemyArrow.new())
+	a.direction = Vector2.LEFT
+	a.setup(player, Vector2(60, 0), ARCHER.attack)
+	a.shooter = shooter
+	add_child(a)
+	player.request_dash(Vector2.UP)
+	for i in 12:
+		if a.step(DT):
+			break
+	var made := {}
+	for i in 400:
+		var ds := _live()
+		if ds.is_empty():
+			break
+		for d: ArrowDeflect in ds:
+			made[d.get_instance_id()] = true
+			if d.step(DT):
+				d.queue_free()
+	return made.size()
+
+
+func test_data_is_on() -> void:
+	var d := ArrowDeflect.get_default()
+	assert_bool(d.grunt_kill).is_true()
+	assert_int(d.chain_count).is_equal(2)
+	assert_float(d.chain_radius).is_equal(260.0)
+	assert_float(d.chain_stagger).is_equal(1.0)
+	assert_float(d.dash_catch_px).is_greater(0.0)
+	assert_float(d.color.r - maxf(d.color.g, d.color.b)).is_less(0.3)  # 금빛, 빨강 아님
+
+
+func test_damage_on_kills_grunt_not_elite() -> void:
+	var d := ArrowDeflect.get_default()
+	var g := _enemy(ARCHER, Vector2(300, 0))
+	var el := _enemy(BOW_ELITE, Vector2(300, 100))
+	assert_int(DeflectChain.damage_on(g, 15, d)).is_greater_equal(g.health.current)
+	assert_int(DeflectChain.damage_on(el, 7, d)).is_equal(7)
+
+
+func test_pick_next_rules() -> void:
+	var near := _enemy(ARCHER, Vector2(100, 0))
+	var nearer_melee := _enemy(MELEE, Vector2(50, 0))
+	var far := _enemy(ARCHER, Vector2(400, 0))
+	var boss_data := ARCHER.duplicate() as EnemyData
+	boss_data.is_boss = true
+	var boss := _enemy(boss_data, Vector2(30, 0))
+	var list := [near, nearer_melee, far, boss]
+	assert_object(DeflectChain.pick_next(list, Vector2.ZERO, 260.0, [])).is_same(near)
+	assert_object(DeflectChain.pick_next(list, Vector2.ZERO, 260.0, [near.get_instance_id()])).is_null()
+	assert_bool(DeflectChain.is_ranged(near)).is_true()
+	assert_bool(DeflectChain.is_ranged(nearer_melee)).is_false()
+
+
+func test_grunt_shooter_dies_and_chain_hits_two_more() -> void:
+	var shooter := _enemy(ARCHER, Vector2(400, 0))
+	var b := _enemy(ARCHER, Vector2(400, 150))
+	var c := _enemy(ARCHER, Vector2(400, 300))
+	var out_of_reach := _enemy(ARCHER, Vector2(400, 900))
+	var made := _deflect_from(shooter)
+	assert_int(made).is_equal(3)  # 처음 획 + 이음 둘
+	assert_bool(shooter.health.is_alive()).is_false()
+	assert_bool(b.health.is_alive()).is_false()
+	assert_bool(c.health.is_alive()).is_false()
+	assert_bool(out_of_reach.health.is_alive()).is_true()
+
+
+func test_chain_stops_at_count() -> void:
+	var shooter := _enemy(ARCHER, Vector2(400, 0))
+	var others: Array[Enemy] = []
+	for i in 4:
+		others.append(_enemy(ARCHER, Vector2(400 + 60 * (i + 1), 0)))
+	_deflect_from(shooter)
+	var alive := others.filter(func(e: Enemy) -> bool: return e.health.is_alive()).size()
+	assert_int(alive).is_equal(4 - ArrowDeflect.get_default().chain_count)
+
+
+func test_elite_takes_half_and_staggers() -> void:
+	var el := _enemy(BOW_ELITE, Vector2(400, 0))
+	var hp0 := el.health.current
+	_deflect_from(el)
+	assert_bool(el.health.is_alive()).is_true()
+	assert_int(el.health.current).is_less(hp0)
+	if not EnemyHits.is_armored(el):  # 슈퍼아머면 움찔만 (parry_stagger 규칙)
+		assert_bool(el.reaction.is_staggered()).is_true()
+
+
+func test_dash_catches_wider() -> void:
+	var shooter := _enemy(ARCHER, Vector2(400, 0))
+	var a: EnemyArrow = auto_free(EnemyArrow.new())
+	a.direction = Vector2.LEFT
+	a.setup(player, Vector2(200, 0), ARCHER.attack)
+	a.shooter = shooter
+	add_child(a)
+	assert_float(a._catch()).is_equal(0.0)
+	player.request_dash(Vector2.UP)
+	assert_float(a._catch()).is_equal(ArrowDeflect.get_default().dash_catch_px)

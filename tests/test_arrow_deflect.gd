@@ -80,7 +80,8 @@ func test_dashing_through_arrow_sends_it_back_to_the_shooter() -> void:
 	for i in 120:
 		if not is_instance_valid(d) or d.step(DT):
 			break
-	assert_int(archer.health.current).is_equal(hp0 - ARCHER.attack.damage)
+	assert_int(hp0).is_greater(ARCHER.attack.damage)
+	assert_bool(archer.health.is_alive()).is_false()  # 졸병 궁수는 한 방 (12-09 A, DeflectChain)
 
 
 func test_hard_shooter_takes_half() -> void:

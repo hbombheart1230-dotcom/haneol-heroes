@@ -26,6 +26,17 @@ extends Resource
 @export var hit_sfx: StringName = &"w_heavy"
 @export var hit_vfx: SkillVfxData
 
+@export_group("처치·사슬 (사용자 12-09 A)")
+## 켜면 정예·중간 우두머리·우두머리가 아닌 쏜 적(졸병 궁수·철포병)은 되날린 탄 한 방에 쓰러진다 (단단한 적은 elite_mult 그대로).
+@export var grunt_kill: bool = false
+## 맞힌 뒤 chain_radius(px) 안의 다른 원거리 적(우두머리 빼고)에게 이어 날아가는 수 (0 = 끔). 이음마다 붓 획 하나.
+@export var chain_count: int = 0
+@export var chain_radius: float = 260.0
+## 맞은 적마다 휘청(초, 0 = 끔). 슈퍼아머 적은 움찔만 (EnemyHits.parry_stagger 규칙 그대로).
+@export var chain_stagger: float = 0.0
+## 영웅이 내닫는 중이면 탄 닿는 거리에 이만큼(px) 더 (튕기기 쉽게).
+@export var dash_catch_px: float = 0.0
+
 @export_group("튕기는 순간 (사용자 2026-12-07 '추천대로' A)")
 ## 탄 자리 붓 터짐 그림·단계, 멈칫(초, 0 = 끔)·그동안 시간 배율, 소리·높이.
 @export var cue_vfx: SkillVfxData
