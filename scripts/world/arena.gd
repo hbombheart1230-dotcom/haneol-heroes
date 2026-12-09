@@ -91,6 +91,7 @@ func apply_theme(t: StageTheme) -> void:
 	TelegraphStyleData.stage_line_mult = t.telegraph_line_mult
 	BossInk.stage_color = t.boss_contrast_color  # 우두머리 대비색 (이 뒤에 나오는 적 재질)
 	EnemyLook.clarity = t.enemy_clarity  # 어두운 바닥 전장의 적 또렷하게
+	EnemyLook.tier_look = t.tier_look  # 등급 사다리 (없으면 예전 그대로)
 	var mat := material as ShaderMaterial
 	if mat:
 		mat.set_shader_parameter("paper", t.floor_base)

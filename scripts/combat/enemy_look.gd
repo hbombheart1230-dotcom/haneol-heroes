@@ -9,6 +9,8 @@ static var _cache: Dictionary = {}
 
 ## 지금 전장의 적 또렷하게 값 (Arena.apply_theme가 넣는다, 없으면 그대로). 이 뒤에 만드는 적 재질·도깨비불에.
 static var clarity: EnemyClarity
+## 지금 전장의 등급 사다리 (StageTheme.tier_look, 없으면 그대로). 재질·도깨비불에.
+static var tier_look: TierLookData
 
 
 ## 맞은 순간 몸 색·테두리 색 (HitReactionData.hit_flash_style, 모든 적이 같다 → 재질 하나에 고정값).
@@ -30,6 +32,8 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 	var c := clarity
 	if c:
 		key += "~%d" % c.get_instance_id()  # 어두운 전장의 또렷하게 값도 전장마다
+	if tier_look:
+		key += "^%d" % tier_look.get_instance_id()
 	if not _cache.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = SHADER
@@ -53,6 +57,8 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		_override(m, d)
 		if d.color_fix:
 			apply_color_fix(m, d, affix.rim_color if affix else d.rim_color)
+		if tier_look:
+			tier_look.apply(m, d)
 		apply_flash_style(m)
 		_cache[key] = m
 	return _cache[key]

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="TierLookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tier_look_data.gd" id="1_tier"]
+
+; 등급 사다리 (12-09 Codex 대장 모습 검토 표, 사용자 '응'). 값은 TierLookData 기본값 그대로 — 전장이 이 파일을 공유한다.
+[resource]
+script = ExtResource("1_tier")
