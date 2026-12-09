@@ -48,11 +48,13 @@ func faction_rim(d: EnemyData) -> Color:
 
 
 ## 재질에 이 등급 값을 넣는다 (EnemyLook이 다른 값을 다 넣은 뒤에 부른다).
-func apply(m: ShaderMaterial, d: EnemyData) -> void:
+## 정예 성질(affix)이 있으면 그 테두리 색·더 두께가 이긴다 (성질이 보이는 표시, 독립 검토 12-09).
+func apply(m: ShaderMaterial, d: EnemyData, affix: EliteAffixData = null) -> void:
 	var t := tier(d)
 	m.set_shader_parameter("rim_clean", 1.0)
-	m.set_shader_parameter("rim_color", grunt_rim if t == 0 else faction_rim(d))
-	m.set_shader_parameter("rim_width", rim_px[t] / maxf(d.sprite_scale, 0.1))
+	m.set_shader_parameter("rim_color", affix.rim_color if affix else (grunt_rim if t == 0 else faction_rim(d)))
+	var add := affix.rim_width_add * d.sprite_scale if affix else 0.0  # 성질 더 두께(텍스처 px)를 화면 px로
+	m.set_shader_parameter("rim_width", (rim_px[t] + add) / maxf(d.sprite_scale, 0.1))
 	m.set_shader_parameter("halo_alpha", halo[t])
 	m.set_shader_parameter("halo_pulse", halo_pulse[t])
 	m.set_shader_parameter("body_sat", float(m.get_shader_parameter("body_sat")) * body_sat[t])
