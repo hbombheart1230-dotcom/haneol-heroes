@@ -29,6 +29,8 @@ var _started: bool = false
 var chase_busy: Callable
 ## 사슬을 시작한 뒤 지난 시간 (RUN, max_run 상한).
 var run_t: float = 0.0
+## 이번 외침 길이 (cue, 무력화 체크면 더 길다).
+var _cue: float = 0.0
 
 
 static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
@@ -106,7 +108,7 @@ func tick(delta: float) -> void:
 					return
 				else:
 					waited += delta
-					if waited > data.cue + data.max_wait:  # 화면 밖 등으로 못 시작
+					if waited > _cue + data.max_wait:  # 화면 밖 등으로 못 시작
 						_abort(a, true)
 					return
 			run_t += delta
@@ -134,16 +136,23 @@ func _arm(a: EnemyAttack) -> void:
 	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
 	print("[vs-beat] arm %s n %d hp %.2f" % [boss.data.id, int(boss.get_meta(COUNT, 0)), float(boss.health.current) / maxf(boss.health.max, 1)])  # probe 전용
 	BossChaseDash.interrupt(boss)
-	if data.cue > 0.0:
-		a.hold(data.cue)
+	_cue = maxf(data.cue, BossBreakCheck.start(boss))  # 무력화 체크 (C안 시험, 끄면 0)
+	if _cue > 0.0:
+		a.hold(_cue)
 		if data.cue_anim != &"":
-			EnemySprite.show_pose(boss, data.cue_anim, data.cue)
+			EnemySprite.show_pose(boss, data.cue_anim, _cue)
 	var fb := Feedback.instance
 	if fb:
 		fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
 		if fb.fx and data.label != "":
 			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * boss.size_mult * 2.4), data.label, Ink.SEAL)
+
+
+## 무력화 체크 성공 (BossBreakCheck): 큰 기술을 접고 쓰러짐 창으로.
+func finish_now() -> void:
+	if boss and boss.attack:
+		_finish(boss.attack)
 
 
 ## 사슬 끝: 쓰러짐 창.

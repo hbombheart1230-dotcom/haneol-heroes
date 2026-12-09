@@ -160,15 +160,17 @@ func _hero_runs(st: StageTheme, hero: String, seeds: Array, misses: Array) -> vo
 				var t0 := Time.get_ticks_msec()
 				var r: Dictionary = await _one(st, hero, int(s), float(m))
 				print(VsTally.line("game", lab_v, float(m), int(s), r) + " | wall %.0fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
-				print("[vs-raid] %s miss %d%% seed %d: breaks %d cues %d hits %d shakes %d stun %.3f bossT %.1f hpbrk %.3f src %s" % [lab_v, roundi(float(m) * 100.0), int(s),
+				print("[vs-raid] %s miss %d%% seed %d: breaks %d cues %d hits %d shakes %d stun %.3f bossT %.1f hpbrk %.3f chk %d/%d src %s" % [lab_v, roundi(float(m) * 100.0), int(s),
 					BossBreak.probe_breaks, BossCounter.probe_cues, BossCounter.probe_hits, BossCounter.probe_shakes, BossBreak.probe_stun_t / maxf(BossBreak.probe_boss_t, 0.1),
-					BossBreak.probe_boss_t, BossBreak.probe_hp_broken / maxf(BossBreak.probe_hp_all, 1.0),
+					BossBreak.probe_boss_t, BossBreak.probe_hp_broken / maxf(BossBreak.probe_hp_all, 1.0), BossBreakCheck.probe_ok, BossBreakCheck.probe_ok + BossBreakCheck.probe_fail,
 					" ".join(BossBreak.probe_src.keys().map(func(k): return "%s=%.2f" % [k, BossBreak.probe_src[k]]))])  # probe 전용
 				BossBreak.probe_breaks = 0
 				BossBreak.probe_boss_t = 0.0
 				BossBreak.probe_stun_t = 0.0
 				BossBreak.probe_hp_broken = 0.0
 				BossBreak.probe_hp_all = 0.0
+				BossBreakCheck.probe_ok = 0
+				BossBreakCheck.probe_fail = 0
 				BossBreak.probe_src = {}
 				BossCounter.probe_cues = 0
 				BossCounter.probe_hits = 0

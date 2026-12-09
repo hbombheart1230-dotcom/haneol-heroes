@@ -40,6 +40,15 @@ static func apply(_hero_path: String, st: StageTheme, v: String) -> void:
 		g.closed_mult = float(p[2]) / 100.0
 		print("[vs-variant] ns %s" % v)
 		return
+	if v.begins_with("ac_"):  # 무력화 체크 손잡이 (C안 12-09): ac_<평소 갑옷 %>_<체크 갑옷 %>_<체크 ×10초>_<체크 깎기 배>_<무력화 피해 %>_<무력화 ×10초>_<상한 %>
+		var c := v.split("_")
+		for pair in [["armor_mult", float(c[1]) / 100.0], ["check_armor", float(c[2]) / 100.0], ["check_time", float(c[3]) / 10.0],
+				["check_chip_k", float(c[4])], ["break_damage_mult", float(c[5]) / 100.0], ["break_time", float(c[6]) / 10.0],
+				["break_hp_cap", float(c[7]) / 100.0], ["growth", 1.15], ["lock_after", 2.0]]:
+			_keep(BossBreak.DATA, pair[0])
+			BossBreak.DATA.set(pair[0], pair[1])
+		print("[vs-variant] ns %s" % v)
+		return
 	if v.begins_with("ag_"):  # 갑옷 손잡이 (12-09): ag_<갑옷 %>_<무력화 피해 %>_<무력화 ×10초>_<게이지 깎기 ×10배>_<커짐 %>_<잠금 초>[_<무력화 한 번 체력 상한 %>]
 		var g := v.split("_")
 		var k := float(g[4]) / 10.0

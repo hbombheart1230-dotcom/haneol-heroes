@@ -14,6 +14,13 @@ extends Resource
 @export var armor_mult: float = 1.0
 ## 무력화 한 번에 깎일 수 있는 체력 (최대 체력 비율). 넘으면 갑옷이 곧장 돌아온다 (센 영웅이 한 번에 녹이지 않게). 0 = 상한 없음.
 @export var break_hp_cap: float = 0.0
+@export_group("무력화 체크 (C안 시험, BossBreakCheck)")
+## 큰 박자 앞 기 모으기 (초). 0 = 끔 (지금 규칙).
+@export var check_time: float = 0.0
+## 체크 동안 받는 체력 피해 배율.
+@export var check_armor: float = 0.4
+## 체크 동안 게이지 깎기 배율.
+@export var check_chip_k: float = 1.0
 ## 무력화 뒤 다음 게이지 크기 배율 (EnemyAIData.boss_stagger_growth 대신).
 @export var growth: float = 1.3
 ## 게이지가 다시 차는 빠르기 (게이지 크기 비율/초). 깎인 것이 이만큼씩 돌아온다.

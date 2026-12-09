@@ -51,7 +51,9 @@ static func mult(e: Enemy, d: BossBreakData = DATA) -> float:
 ## 무력화가 아닐 때 받는 체력 피해 배율 (갑옷, 레이드 1안 시험 12-09). 고정 거대형(구루시마)은 뱃전이 이미 갑옷이라 1.
 static func armor(e: Enemy, d: BossBreakData = DATA) -> float:
 	var feel := e.data.boss_feel if e and e.data else null
-	return 1.0 if feel and feel.fixed_giant else d.armor_mult
+	if feel and feel.fixed_giant:
+		return 1.0
+	return d.check_armor if BossBreakCheck.checking(e) else d.armor_mult
 
 
 ## 남은 게이지 비율 1 → 0 (무력화 중이면 0). 막대 그림용. 규칙이 없으면 -1.
@@ -107,7 +109,10 @@ static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DA
 static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 	var tag := probe_tag
 	probe_tag = "other"
-	if not applies(e, d) or broken(e) or amount <= 0.0 or EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF)) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
+	var chk := BossBreakCheck.checking(e)
+	if chk:
+		amount *= d.check_chip_k
+	if not applies(e, d) or broken(e) or amount <= 0.0 or (not chk and EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF))) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
 			or e.poise.immune_left > 0.0:  # 격노 단계 휘청 면역 (BossPhaseData.stagger_immune)
 		return
 	probe_src[tag] = float(probe_src.get(tag, 0.0)) + amount / e.poise.gauge_max
@@ -143,6 +148,7 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)
 	Feedback.poise_broken(e.global_position, true)
 	BossArmorFx.on_break(e, d.break_time)
+	BossBreakCheck.on_break(e)
 	EnemyDamage.update_mult(e)
 
 
@@ -150,6 +156,7 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 static func tick(e: Enemy, delta: float, d: BossBreakData = DATA) -> void:
 	if not applies(e, d):
 		return
+	BossBreakCheck.tick(e)
 	var now := EnemyAttack.now_sec()
 	if e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):
 		e.remove_meta(UNTIL)
