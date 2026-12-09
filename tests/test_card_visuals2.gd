@@ -20,5 +20,5 @@ func test_radial_blades_have_art_inside_their_hit() -> void:
 
 
 func test_big_rings_mark_their_edge() -> void:
-	for d in [GW.kit.tap, GW.kit.counter]:
+	for d in [GW.kit.counter]:  # 1번 뇌진격은 12-09부터 앞 금 가르기 (원 고리 아님, FanWaveFx 금 그림)
 		assert_object((d as SkillDef).vfx_impact.edge_mark_vfx).is_not_null()
