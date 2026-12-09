@@ -10,6 +10,9 @@ extends Resource
 @export var streak_time: float = 0.18
 @export var streak_reveal: float = 0.04
 @export var streak_bright: float = 1.0
+## 잔 줄기 밑 먹 그림자 (같은 모양, 조금 넓게; 12-09 Codex '줄기 가장자리 대비'). 투명이면 끔.
+@export var streak_shadow: Color = Color(0, 0, 0, 0)
+@export var streak_shadow_size: float = 1.3
 ## 타격 자국·퍽 (SkillMultiHit.tick)은 이 칼마다 한 번 (붓 물보라가 쌓여 덮지 않게).
 @export var tick_every: int = 3
 ## 맞은 적 번쩍임은 이 칼마다 한 번 (사이 칼은 꺼서 깜빡이게).

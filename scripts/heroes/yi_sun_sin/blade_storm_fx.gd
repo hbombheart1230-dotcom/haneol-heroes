@@ -55,7 +55,7 @@ static func cut(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 		var len := s.radius * lerpf(l.streak_len_k.x, l.streak_len_k.y, fmod(q * 0.7548, 1.0))
 		var w := l.streak_w * lerpf(0.85, 1.25, float(k) / maxf(n - 1, 1))
 		Feedback.vfx_strip(l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
-			l.streak_bright)
+			l.streak_bright, l.streak_shadow, l.streak_shadow_size)
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
