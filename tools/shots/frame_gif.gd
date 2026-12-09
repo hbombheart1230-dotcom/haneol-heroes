@@ -82,7 +82,7 @@ func _run() -> void:
 			1:
 				if now > plant_ms + 4000:
 					if is_instance_valid(flag):
-						flag.health.damage(99999)
+						flag.health.damage(flag.health.current)  # 다 깎아 쓰러뜨림
 					marks.append("%d 군기 벰: 평소 ×0.9" % now)
 					step = 2
 			2:

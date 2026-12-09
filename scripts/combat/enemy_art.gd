@@ -33,7 +33,7 @@ static func draw(e: Enemy) -> void:
 			to_target = d.normalized()
 	if e.data and e.data.aura and e.data.move_speed <= 0.0:  # 깃발 (서 있기만 하는 적): 왜군 노보리 — 붓 획 깃대 + 한지빛 붓 깃폭 + 먹 문장 고리
 		# (메인 12-10 "깃대에 단 깃발로, 붓 그림" — 예전 가는 선 + 붉은 세모는 도형·빨강이라 그림 검사에서 걸림)
-		var u := r * 1.5
+		var u := r * 2.6
 		var hit := e.flash_left() > 0.0
 		var pole := Color(1, 1, 1) if hit else Ink.INK.lerp(body, 0.25)
 		_brush(e, InkPaint.STREAK, Vector2(0, r * 0.6), Vector2(0, -u * 3.0), u * 0.22, pole)
