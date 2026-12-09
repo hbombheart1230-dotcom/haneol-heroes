@@ -64,8 +64,12 @@ static func shape(src: Array, t: Tier, d: CommanderThreatData) -> Array:
 		var small_i := _quick(out, d.small_if_under, big_i)
 		if small_i >= 0:
 			out[small_i] = mark_small(out[small_i], d)
-		elif not chained:  # 짜 둔 사슬이 있는 적은 차례를 건드리지 않는다 (사슬 순서 시험, 독자 기술)
+		elif not chained:
 			out.insert(big_i + 1, make_small(big, d))  # 큰 공격 뒤에: 첫 공격·짜 둔 차례 앞머리는 그대로
+		else:  # 짜 둔 사슬이 있는 적은 차례를 건드리지 않고, 큰 공격 말고 가장 약한 맨 근접 공격을 제자리에서 빠르게
+			var q := _weakest(out, big_i)
+			if q >= 0:
+				out[q] = make_quick(out[q], d)
 	if d.read_on and d.read_attack:
 		for i in out.size():
 			var a := out[i] as EnemyAttackData
@@ -101,6 +105,27 @@ static func plain(a: EnemyAttackData) -> bool:
 static func has_chain(src: Array) -> bool:
 	return src.any(func(x: Variant) -> bool:
 		return x is EnemyAttackData and ((x as EnemyAttackData).follow_up != null or (x as EnemyAttackData).chain_restart))
+
+
+## 큰 공격(skip)이 아닌 맨 근접 공격 가운데 피해가 가장 작은 자리. 없으면 -1.
+static func _weakest(src: Array, skip: int) -> int:
+	var best := -1
+	for i in src.size():
+		var a := src[i] as EnemyAttackData
+		if i == skip or a == null or a.kind == EnemyAttackData.Kind.SHOOT or not plain(a):
+			continue
+		if best < 0 or _base(a) < _base(src[best]):
+			best = i
+	return best
+
+
+## 이미 있는 근접 공격을 제자리에서 작은 공격으로: 꼴·넓이·이어치기 그대로, 예고 small_windup·피해 small_frac.
+static func make_quick(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttackData:
+	var c := mark_small(a, d)
+	c.windup = minf(a.windup, d.small_windup)
+	c.recovery = minf(a.recovery, d.small_recovery)
+	c.set_meta(&"damage_base", 0)  # 큰 한 방 문턱 밑
+	return c
 
 
 ## 큰 공격이 아닌 것 가운데 예고가 under초보다 짧은 첫 공격 자리. 없으면 -1.
