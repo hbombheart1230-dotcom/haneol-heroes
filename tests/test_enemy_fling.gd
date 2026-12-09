@@ -44,7 +44,7 @@ func _ctx() -> RefCounted:
 
 func test_data_file() -> void:
 	var d := _d()
-	assert_float(d.chance).is_between(0.01, 0.5)  # 가끔
+	assert_float(d.chance).is_between(0.01, 0.7)  # 자주 (12-09 사용자 승인 0.5~0.6)
 	assert_float(d.gap).is_greater(0.0)
 	assert_object(d.trail_tex).is_not_null()
 	assert_object(d.splat_tex).is_not_null()
@@ -137,3 +137,56 @@ func test_hidden_enemies_not_hit() -> void:
 	var prop := _enemy(e.global_position + Vector2(15, 0))
 	prop.data.auto_target = false
 	assert_int(f.path_hits([prop])).is_equal(0)
+
+
+## 처치 날림 (12-09): 센 타격에 죽은, 쓰러지는 동작이 있는 졸병은 몸이 날아가고 끝나면 사라진다. 약한 타격 처치는 눕는다.
+func _dying(p: Player, hold: float) -> Enemy:
+	var e := _enemy(p.global_position + Vector2(50, 0))
+	e.data.death_hold = hold
+	e.target = p
+	return e
+
+
+func _fling_of(e: Enemy) -> EnemyFling:
+	for c in e.get_parent().get_children():
+		if c is EnemyFling and (c as EnemyFling).en == e:
+			return c
+	return null
+
+
+func test_strong_kill_flings_body_then_frees_it() -> void:
+	var p := _player()
+	var e := _dying(p, 0.6)
+	e.hit_power = HitReaction.Power.HEAVY
+	e.health.damage(99999)
+	var f := _fling_of(e)
+	assert_object(f).is_not_null()
+	assert_bool(f.dead).is_true()
+	assert_bool(e.is_queued_for_deletion()).is_false()  # 몸은 날아가는 동안 남는다
+	assert_int(EnemyFling.kill_live).is_equal(1)
+	var t := 0.0
+	while t < _d().fling_hold + _d().fling_time + 0.8 and not e.is_queued_for_deletion():
+		t += 1.0 / 60.0
+		e.launch.tick(1.0 / 60.0)
+		e.global_position += e.launch.dir() * 8.0  # 막히지 않고 날아감
+		f._physics_process(1.0 / 60.0)
+	assert_bool(e.is_queued_for_deletion()).is_true()
+	assert_int(EnemyFling.kill_live).is_equal(0)
+
+
+func test_weak_kill_and_first_chapter_do_not_fling() -> void:
+	var p := _player()
+	var weak := _dying(p, 0.6)
+	weak.hit_power = HitReaction.Power.LIGHT
+	assert_bool(EnemyFling.kill(weak)).is_false()
+	var first := _dying(p, 0.0)  # 1장 졸병: 쓰러지는 동작 없음 → 지금처럼 그림이 날아간다
+	first.hit_power = HitReaction.Power.HEAVY
+	assert_bool(EnemyFling.kill(first)).is_false()
+
+
+func test_kill_fling_cap() -> void:
+	var p := _player()
+	EnemyFling.kill_live = _d().kill_max_live
+	var e := _dying(p, 0.6)
+	e.hit_power = HitReaction.Power.HEAVY
+	assert_bool(EnemyFling.kill(e)).is_false()

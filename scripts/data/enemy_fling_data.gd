@@ -16,6 +16,12 @@ const PATH := "res://data/feel/enemy_fling.tres"
 @export var fling_time: float = 0.5
 @export var fling_hold: float = 0.04
 @export var fling_lift: float = 26.0
+@export_group("처치 날림 (12-09 사용자 승인)")
+## 센 타격(4타·기술·반격, hit_power가 가볍지 않음)으로 죽은 졸병 중 쓰러지는 동작(death_hold)이 있는 것(2·3장)은
+## 눕지 않고 몸이 날아간다 (같은 곡선·길의 적 치기·벽 먹 튐, 끝나면 사라짐). 약한 타격 처치는 그대로 눕는다.
+@export var kill_fling: bool = true
+## 한꺼번에 날아가는 처치 몸 상한 (그리기·길 치기 비용). 넘으면 그대로 눕는다.
+@export var kill_max_live: int = 3
 @export_group("길의 적")
 ## 날아가는 적 몸 둘레 이 거리(px, 서로의 몸 크기 더함) 안의 적을 한 번씩: 처음 명중 피해 × path_damage_mult, 옆으로 path_knock.
 @export var path_pad: float = 8.0
