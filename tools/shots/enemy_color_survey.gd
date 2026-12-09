@@ -106,7 +106,7 @@ func _clear(spawner: EnemySpawner) -> void:
 			c.queue_free()
 
 
-func _measure(st: String, id: String, e: Variant, img: Image, bg: Image, out: String) -> void:
+func _measure(st: String, id: String, e: Enemy, img: Image, bg: Image, out: String) -> void:
 	if not is_instance_valid(e) or e.sprite == null:
 		return
 	var tex := e.sprite.sprite_frames.get_frame_texture(e.sprite.animation, e.sprite.frame)
