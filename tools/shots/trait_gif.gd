@@ -19,7 +19,7 @@ func _run() -> void:
 	var each := float(args[1]) if args.size() > 1 else 4.5
 	DirAccess.make_dir_recursive_absolute(out)
 	GameSettings.tips_seen = PackedStringArray()  # 처음 만남 안내가 보이게
-	GameSettings.tips_enabled = true
+	GameSettings.tips_enabled = OS.get_environment("HH_NO_TIPS") != "1"  # 1 = 안내 띠 없이 (그리기 호출 나눠 재기)
 	var main: Node = await ShotStage.open(self, &"hansan_1592", &"yi_sun_sin")
 	await _wait(5.0)
 	var player := main.get_node("Player") as Player
