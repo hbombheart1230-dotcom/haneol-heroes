@@ -66,9 +66,9 @@ func _run() -> void:
 	Engine.time_scale = scale
 	for f in 1500:
 		await physics_frame
-		if e and is_instance_valid(e):
+		if is_instance_valid(e):
 			e.global_position = player.global_position + Vector2(0, -GAP)
-		_clear(e, sides)  # 물결 적은 치워 튕겨내기만 보이게
+		_clear(e if is_instance_valid(e) else null, sides)  # 물결 적은 치워 튕겨내기만 보이게
 		for i in sides.size():
 			var sv: Variant = sides[i]  # 풀린 적을 형 있는 변수에 넣지 않게
 			if not is_instance_valid(sv):
