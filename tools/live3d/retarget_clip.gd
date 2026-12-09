@@ -136,13 +136,25 @@ static func stand_lift(src: Skeleton3D, src_rest: Array, src_xf: Transform3D, ds
 	return maxf(dst_foot + src_stand * ratio - dst_hip, 0.0)
 
 
-## 뼈대가 움직이는 메시의 키 (모델 공간, m).
+## 뼈대가 움직이는 메시의 키 (모델 공간, m). 뼈에 붙인 소품(BoneProp·북·금빛 눈, BoneAttachment3D 아래)은
+## 단위(cm)가 달라 키를 망치므로 뺀다 (12-09: 눈 공 하나로 mk_beast 쉬기·공격·맞기가 칸 아래로 내려감).
 static func mesh_height(sk: Skeleton3D) -> float:
 	var root := sk.owner if sk.owner else sk.get_parent()
 	var h := 0.0
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		if _on_bone_attachment(mi, root):
+			continue
 		h = maxf(h, ((mi as MeshInstance3D).get_aabb().size.y))
 	return h
+
+
+static func _on_bone_attachment(n: Node, stop: Node) -> bool:
+	var p := n.get_parent()
+	while p and p != stop:
+		if p is BoneAttachment3D:
+			return true
+		p = p.get_parent()
+	return false
 
 
 static func _global_rests(sk: Skeleton3D) -> Array:
