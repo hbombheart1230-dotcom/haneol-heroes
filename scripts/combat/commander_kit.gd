@@ -14,6 +14,8 @@ const DATA := preload("res://data/combat/commander_threat.tres")
 const FRAC := &"threat_frac"
 ## 큰 공격 표시 (늦게 치기·졸병 함께 치기가 본다).
 const BIG := &"threat_big"
+## 피한 자리 이어치기 표시 (CommanderBeat.on_result가 무적 끝에 맞춘다).
+const READ := &"threat_read"
 
 enum Tier { NONE, ELITE, MID }
 
@@ -191,6 +193,7 @@ static func with_read(a: EnemyAttackData, d: CommanderThreatData) -> EnemyAttack
 	r.anim = a.anim
 	r.cooldown = a.cooldown
 	r.set_meta(FRAC, d.small_frac_by_level)
+	r.set_meta(READ, true)
 	c.follow_up = r
 	c.follow_if_evaded = true
 	c.follow_gap = d.read_gap

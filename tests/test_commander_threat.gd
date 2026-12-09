@@ -173,3 +173,10 @@ func test_shove_restores_pending_attack() -> void:
 	assert_object(at.data).is_same(big)
 	assert_bool(at.is_chaining()).is_false()
 	assert_bool(e.has_meta(EliteBrace.BEFORE)).is_false()
+
+
+## 피한 자리 이어치기: 피하기 무적(1.0초)이 끝나고 조금 뒤 떨어지게 기다린다. 무적이 없으면 원래 틈.
+func test_read_waits_for_invuln() -> void:
+	assert_float(CommanderBeat.read_wait(0.1, 1.0, 0.45, 0.05)).is_equal_approx(0.6, 0.001)
+	assert_float(CommanderBeat.read_wait(0.1, 0.0, 0.45, 0.05)).is_equal(0.1)
+	assert_float(_d().read_attack.windup).is_between(0.45, 0.6)  # 읽으면 피할 수 있는 길이 (작은 공격 띠)

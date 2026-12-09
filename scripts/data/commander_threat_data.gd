@@ -48,8 +48,11 @@ extends Resource
 @export var read_attack: EnemyAttackData
 ## 큰 공격 친 뒤 이어치기 예고까지 (초).
 @export var read_gap: float = 0.1
-## 이어치기가 붙은 큰 공격의 회복 상한 (초): 내닫기 무적이 풀릴 무렵 치게.
+## 이어치기가 붙은 큰 공격의 회복 상한 (초).
 @export var read_base_recovery: float = 0.2
+## 피한 뒤 영웅 무적(Player 피하기 무적 1.0초)이 풀리고 이만큼(초) 뒤에 이어치기가 떨어지게 예고 시작을 미룬다.
+## 무적 안에 떨어지면 맞을 수 없다 (12-10 측정: 내닫기 끝 맞음 1.0% 그대로였던 까닭).
+@export var read_after_invuln: float = 0.05
 
 @export_group("졸병 함께 치기 (GruntJoin)")
 @export var join_count: int = 3

@@ -7,6 +7,24 @@ extends RefCounted
 ##     (졸병 예고를 적장 남은 예고 길이로 늘려 같이 떨어지게 — 적장이 홀로 치던 것, 겹침 10~29%).
 ## 우두머리는 해당 없음 (CommanderKit.tier_of).
 
+## 큰 공격을 친 뒤 (EnemyActions.on_attack_result): 피했고 피한 자리 이어치기가 붙어 있으면, 영웅의 피하기 무적이
+## 풀리고 read_after_invuln초 뒤에 떨어지게 이어치기 예고 시작을 미룬다 (예고는 그대로 다 보임 — 읽으면 피할 수 있다).
+static func on_result(e: Enemy, r: EnemyAttack.Result) -> void:
+	if r == EnemyAttack.Result.HIT or e.attack == null or CommanderKit.tier_of(e) == CommanderKit.Tier.NONE:
+		return
+	var a := e.attack
+	var f := a.data.follow_up
+	var p := MetaRef.valid(e.target) as Player
+	if f == null or not f.has_meta(CommanderKit.READ) or p == null:
+		return
+	a._cooldown = read_wait(a._cooldown, p.skill_invuln_left(), f.windup, CommanderKit.data().read_after_invuln)
+
+
+## 순수 로직: 이어치기 예고 시작까지 기다릴 초 — 무적이 끝나고 after초 뒤에 떨어지게 (원래 틈보다 짧게는 안 함).
+static func read_wait(gap: float, invuln_left: float, windup: float, after: float) -> float:
+	return maxf(gap, invuln_left + after - windup)
+
+
 ## 늦게 치기를 걸어 둔 적 (다음 예고에서 풀기).
 const LATE := &"beat_late_set"
 
