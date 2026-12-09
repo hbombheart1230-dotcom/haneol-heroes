@@ -23,6 +23,7 @@ var hits := {"grunt": 0, "elite": 0, "mid": 0, "boss": 0, "other": 0}
 var dmg_boss := {"grunt": 0, "elite": 0, "mid": 0, "boss": 0, "other": 0}  # 우두머리전만
 var contact := {"elite": 0, "mid": 0, "boss": 0}  # 적장 몸통 닿기 피해
 var light := 0
+var cause := {}  # '기타' 피해 원인 이름 (HitLog.last) → 피해
 var low := {"pre": 0.0, "w3": 0.0, "boss": 0.0}
 var tt := {"pre": 0.0, "w3": 0.0, "boss": 0.0}
 var hp_min := 1.0
@@ -63,6 +64,9 @@ func _on_hurt(amount: int) -> void:
 	var tr := _tier(src) if is_instance_valid(src) else "other"
 	dmg[tr] += amount
 	hits[tr] += 1
+	if tr == "other":
+		var ck := String(_p.hit_log.last) + ("@boss" if wave == "boss" else "")
+		cause[ck] = int(cause.get(ck, 0)) + amount
 	if wave == "boss":
 		dmg_boss[tr] += amount
 	if tr == "grunt" or tr == "other":
@@ -189,6 +193,6 @@ func line(stage: String, miss: float, s: int, total_t: float, result: String, ma
 				c[k] = snappedf(float(c[k]), 0.01)
 		cm.append(c)
 	var out := {"t": snappedf(total_t, 0.1), "res": result, "max_hp": max_hp, "dmg": dmg, "hits": hits, "dmg_boss": dmg_boss,
-		"contact": contact, "light": light, "low": low, "tt": tt, "hp_min": snappedf(hp_min, 0.01), "hp_min_boss": snappedf(hp_min_boss, 0.01),
+		"contact": contact, "light": light, "cause": cause, "low": low, "tt": tt, "hp_min": snappedf(hp_min, 0.01), "hp_min_boss": snappedf(hp_min_boss, 0.01),
 		"dashes": dashes, "dash_punish": dash_punish, "cmd": cm, "atk": atk}
 	return "[vs-threat] game %s miss %d%% seed %d: %s" % [stage, roundi(miss * 100.0), s, JSON.stringify(out)]
