@@ -23,25 +23,31 @@ static func roaring(e: Enemy) -> bool:
 
 
 ## 광폭 시작 (BossFrenzy._swap, READY에서): 외침·채우기 시작.
+## 보스 틀(BossFrame)이면 frenzy_invuln초 무적 외침 (채우기·정예 없음, 그동안만 FrenzySummons), 끝나면 BossFrame.on_frenzy_return.
 static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
+	var f := BossFrame.of(e)
 	var want := 0
-	if not d.elite_by_level.is_empty():
+	if not d.elite_by_level.is_empty() and f == null:
 		want = d.elite_by_level[clampi(level, 0, d.elite_by_level.size() - 1)]
 	e.set_meta(WANT, want)
 	e.set_meta(CALLED, 0)
-	if d.heal_frac <= 0.0 or d.heal_time <= 0.0:
+	var heal_time := f.frenzy_invuln if f else d.heal_time
+	if f == null and (d.heal_frac <= 0.0 or d.heal_time <= 0.0):
 		_call_elite(e, d)  # 채우기 없이 바로 첫 정예
 		_call_mids(e, d)
 		return
-	e.set_meta(ROAR, {"left": d.heal_time, "per_s": d.heal_frac * e.health.max / d.heal_time, "acc": 0.0})
-	e.set_meta(REFILL, {"from": e.health.percent(), "age": 0.0})  # 체력 막대가 채워지는 몫을 밝게 (BossBarDrawer) — 나이는 판 시간 (tick)
-	e.phase_invuln = maxf(e.phase_invuln, d.heal_time)
+	if f:
+		e.set_meta(ROAR, {"left": heal_time, "per_s": 0.0, "acc": 0.0})  # 보스 틀: 채우기 없음
+	else:
+		e.set_meta(ROAR, {"left": heal_time, "per_s": d.heal_frac * e.health.max / heal_time, "acc": 0.0})
+		e.set_meta(REFILL, {"from": e.health.percent(), "age": 0.0})  # 체력 막대가 채워지는 몫을 밝게 (BossBarDrawer) — 나이는 판 시간 (tick)
+	e.phase_invuln = maxf(e.phase_invuln, heal_time)
 	e._stun_left = 0.0  # 외침은 기절을 털어 낸다
 	if e.attack:
-		e.attack.hold(d.heal_time + d.enter_hold)
+		e.attack.hold(heal_time + d.enter_hold)
 	var feel := e.data.boss_feel if e.data else null
 	if feel and feel.phase_anim != &"":
-		EnemySprite.show_pose(e, feel.phase_anim, d.heal_time)
+		EnemySprite.show_pose(e, feel.phase_anim, heal_time)
 	var fb := Feedback.instance
 	if fb:
 		if d.roar_sfx.is_empty():
@@ -54,7 +60,7 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 			fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.6), d.label, Ink.GOLD, d.roar_label_size, 2.0)
 	var aura := e.get_node_or_null(^"BossFrenzyAura") as BossFrenzyAura
 	if aura:
-		aura.flare(d.heal_time)
+		aura.flare(heal_time)
 
 
 ## 매 프레임: 외침 중이면 채우고, 끝나면 첫 정예. 그 뒤 둘째부터는 체력 문턱 아래에서.
@@ -82,8 +88,14 @@ static func tick(e: Enemy, delta: float) -> void:
 		r["left"] = float(r["left"]) - delta
 		if float(r["left"]) <= 0.0:
 			e.remove_meta(ROAR)
-			_call_elite(e, d)
-			_call_mids(e, d)
+			var f := BossFrame.of(e)
+			if f:
+				BossFrame.on_frenzy_return(e, f)  # 보스 틀: 빨라지고 밀고 당기기 한 번, 정예 없음
+			else:
+				_call_elite(e, d)
+				_call_mids(e, d)
+		return
+	if BossFrame.of(e):  # 보스 틀: 외침 뒤 더 부르지 않는다
 		return
 	var called: int = e.get_meta(CALLED, -1)
 	if called >= 1 and called < int(e.get_meta(WANT, 0)) and e.health.percent() <= d.elite_next_hp:

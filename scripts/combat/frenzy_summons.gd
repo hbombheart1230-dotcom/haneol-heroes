@@ -16,6 +16,8 @@ static func tick(boss: Enemy, sp: EnemySpawner, delta: float) -> void:
 	var d := BossFrenzy.data_of(boss)
 	if d == null or d.summon_every <= 0.0 or not BossFrenzy.on(boss) or sp == null or not sp.active or boss.health.is_dead():
 		return  # 생성기가 꺼졌으면 (구역 넘기 중·결과) 부르지 않는다
+	if BossFrame.of(boss) and not BossFrenzyRoar.roaring(boss):
+		return  # 보스 틀: 광폭 무적 동안만 부른다
 	var left: float = boss.get_meta(TIMER, 0.0)  # 처음(켜지는 순간)은 0 → 바로
 	left -= delta
 	if left <= 0.0:
@@ -38,7 +40,10 @@ static func _turn(boss: Enemy, sp: EnemySpawner, d: BossFrenzyData, gen: int) ->
 		return true
 	if boss == null or not is_instance_valid(boss) or boss.health.is_dead() or not BossFrenzy.on(boss) 			or not sp.active or BossCalls._player_down(sp) or sp.zone_gen != gen:
 		return true
-	if boss.phase_invuln > 0.0 or sp.finale_playing() or BossCalls._choosing(sp):
+	var framed := BossFrame.of(boss) != null
+	if framed and not BossFrenzyRoar.roaring(boss):
+		return true  # 보스 틀: 무적이 끝났으면 남은 부르기는 버린다
+	if (boss.phase_invuln > 0.0 and not framed) or sp.finale_playing() or BossCalls._choosing(sp):  # 보스 틀은 무적 동안 부른다
 		return false
 	call_once(boss, sp, d)
 	return true

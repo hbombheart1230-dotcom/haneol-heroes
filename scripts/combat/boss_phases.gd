@@ -66,13 +66,14 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 		if not ph.patterns.is_empty():
 			var list := scaled_patterns(ph.patterns, ph.cooldown_mult)
 			if BossFrenzy.on(e):  # 광폭은 단계가 아니라 상태: 새 단계 공격에도 그대로
-				list = BossFrenzy.tune(BossFrenzy.with_skill(list, e), BossFrenzy.data_of(e), e.difficulty_mode)
+				list = BossFrenzy.tuned_for(e, list)
 				BossFrenzy.phase_swapped(e)
 			e.attack.set_patterns(list)
 	e.phase_invuln = maxf(e.phase_invuln, ph.invuln_time)  # 광폭 외침 무적(1.2초)을 줄이지 않게
 	if e.poise:  # 단계마다 휘청 게이지를 키우고, 격노면 잠깐 휘청 면역
 		e.poise.gauge_max *= ph.stagger_gauge_mult
-		e.poise.immune_left = maxf(e.poise.immune_left, ph.stagger_immune)
+		if BossFrame.of(e) == null:  # 보스 틀은 휘청 면역 없음
+			e.poise.immune_left = maxf(e.poise.immune_left, ph.stagger_immune)
 	var stg := BossStaging.of(e)
 	var sp := e.get_parent() as EnemySpawner
 	if ph.look:  # 바닥 색 입힘 바꾸기 (노량 지옥 "동틀 녘")
@@ -80,7 +81,7 @@ static func enter(e: Enemy, ph: BossPhaseData) -> void:
 	if stg:
 		stg.on_phase(ph)  # 한 박자 쉬고 강화 → 부하 (BossFeelData)
 		var pm := e.data.boss_feel.phase_mids_by_mode if e.data and e.data.boss_feel else PackedInt32Array()
-		if sp and not pm.is_empty():  # 단계 넘김마다 중간 우두머리 (지옥 손잡이, 기본 꺼짐)
+		if sp and not pm.is_empty() and BossFrame.of(e) == null:  # 단계 넘김마다 중간 우두머리 (지옥 손잡이, 기본 꺼짐, 보스 틀은 광폭 때만)
 			BossFrenzyRoar.queue_mids(e, pm[clampi(sp.difficulty_mode, 0, pm.size() - 1)])
 	elif sp:
 		for i in ph.summon.size():
