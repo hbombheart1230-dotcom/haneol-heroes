@@ -23,8 +23,8 @@ extends Resource
 ## 예고 동안 통로 안으로 달려 들어가는 빠르기 (move_speed 배율): 서서 기다리지 않고 모아 달린다.
 @export var windup_run: float = 0.55
 ## 돌진·예고 달림 중 앞길의 졸병을 옆으로 밀친다 (말과 사람이 한 덩어리로 겹쳐 안 읽히던 것, Codex 12-09). 0이면 끔.
-@export var shove_px: float = 34.0
-@export var shove_knock: float = 420.0
+@export var shove_px: float = 64.0
+@export var shove_knock: float = 540.0
 ## 돌진 예고·돌진 동안 기마를 둘레 졸병 위 층으로 (겹쳐도 말이 앞에 보이게).
 @export var charge_z: int = 3
 @export_group("그림 (판정 그대로)")

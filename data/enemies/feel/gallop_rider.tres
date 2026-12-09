@@ -5,5 +5,5 @@
 
 [resource]
 script = ExtResource("1_gallop")
-runout_px = 280.0
+runout_px = 360.0
 dust_vfx = ExtResource("2_dust")

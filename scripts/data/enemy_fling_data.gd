@@ -28,6 +28,8 @@ const PATH := "res://data/feel/enemy_fling.tres"
 @export var kill_bright: float = 1.35
 @export var kill_scale: float = 1.12
 @export var kill_ghost_every: int = 3
+## 날아가는 몸 뒤 검은 테두리 배율 (1이면 없음과 같음).
+@export var kill_outline: float = 1.14
 @export_group("길의 적")
 ## 날아가는 적 몸 둘레 이 거리(px, 서로의 몸 크기 더함) 안의 적을 한 번씩: 처음 명중 피해 × path_damage_mult, 옆으로 path_knock.
 @export var path_pad: float = 8.0
