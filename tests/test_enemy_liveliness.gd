@@ -59,10 +59,14 @@ func test_turn_toward_caps_the_step() -> void:
 	assert_vector(EnemyMotion.turn_toward(Vector2.ZERO, Vector2.UP * 3.0, 0.1)).is_equal_approx(Vector2.UP, Vector2.ONE * 0.001)
 
 
-func test_grunts_get_small_step_in() -> void:
+func test_elites_get_step_in_grunts_stay_minimal() -> void:
 	var d := BossMotionData.get_default()
-	assert_float(d.grunt_mult).is_greater(0.0)
-	assert_float(d.grunt_mult).is_less(d.mid_mult)
+	assert_float(d.elite_mult).is_greater(0.0)
+	assert_float(d.grunt_mult).is_equal(0.0)
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = EnemyData.new()
+	e.data.is_elite = true
+	assert_float(BossMotion.weight(e)).is_equal_approx(d.elite_mult, 0.0001)
 
 
 func test_gallop_breaks_off_before_turning() -> void:

@@ -30,8 +30,9 @@ static var _cache: BossMotionData
 @export_group("등급")
 ## 중간 우두머리(우두머리 아님)는 이만큼만.
 @export var mid_mult: float = 0.7
-## 졸병·정예는 이만큼 (12-09 생기: 예고 웅크림·칠 때 내딛기를 작게). 0이면 예전처럼 안 씀.
-@export var grunt_mult: float = 0.4
+## 정예(적장)는 이만큼, 졸병은 grunt_mult (12-09 사용자: "적장들은 움직임 신경 써 줘, 잡몹은 칙칙함만"). 0이면 안 씀.
+@export var elite_mult: float = 0.7
+@export var grunt_mult: float = 0.0
 
 
 static func get_default() -> BossMotionData:
