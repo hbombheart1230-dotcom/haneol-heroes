@@ -1,6 +1,6 @@
 extends SceneTree
 ## 중간 우두머리 셋 등장 띠 + 위쪽 체력 띠 이름 찍기: 실제 main 장면에서 무대의 우두머리 무리를 한꺼번에 세운다.
-## 시험 촬영(probe/name-fit): elite_names_shot + 정예 몇을 아래에 세움. -- <무대 id> <출력 폴더> <정예 id,정예 id> [접두]
+## 시험 촬영(probe/name-fit): elite_names_shot + 정예 몇을 아래에 세움. -- <무대 id> <출력 폴더> <정예 id+정예 id> [접두]
 
 
 func _initialize() -> void:
@@ -40,7 +40,7 @@ func _run() -> void:
 		var a := Vector2.from_angle(TAU * (i + 0.25) / group.size()) * 200.0
 		var e := spawner.spawn_elite(player.global_position + a, group[i])
 		e.set_physics_process(false)
-	var extra := args[2].split(",", false) if args.size() > 2 else PackedStringArray()
+	var extra := args[2].split("+", false) if args.size() > 2 else PackedStringArray()
 	for i in extra.size():
 		var d := load("res://data/enemies/%s.tres" % extra[i]) as EnemyData
 		var at := player.global_position + Vector2((i - (extra.size() - 1) * 0.5) * 230.0, 330.0)
