@@ -143,5 +143,7 @@ func test_guest_names() -> void:
 	assert_str(yo.enemy.display_name).is_equal("왜 수군 부장 · 가토 요시아키")  # 명량에서는 실명
 	assert_str(yo.shown_enemy().display_name).is_equal("객귀 왜 수군 부장")
 	assert_object(yo.shown_enemy()).is_same(yo.shown_enemy())  # 사본은 한 번만
+	var warm := TextWarm.bosses(_st("yodong_402"))  # 판별 이름도 판 시작 예열에
+	assert_bool(warm.any(func(d: EnemyData) -> bool: return d.display_name == "객귀 왜 수군 부장")).is_true()
 	assert_str(StageGuests.label("여진 족장 · 아다랑가")).is_equal("객귀 여진 족장 · 아다랑가")
 	assert_str(StageGuests.label("객귀 거란 무당 · 아쇼")).is_equal("객귀 거란 무당 · 아쇼")

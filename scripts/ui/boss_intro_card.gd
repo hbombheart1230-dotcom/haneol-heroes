@@ -98,9 +98,10 @@ func _note_guest(e: Enemy) -> void:
 
 
 ## 칭호 줄: 객귀면 앞에 '객귀 · ' (번역은 둘을 따로: "Wandering Wraith · <칭호>").
+## 이름이 이미 "객귀 …"이면 붙이지 않는다 (두 번 찍힘, 이름 세션 12-10).
 func title_of(d: EnemyData) -> String:
 	var t := Loc.t(d.intro.title)
-	if guests.has(d.id):
+	if guests.has(d.id) and not d.display_name.begins_with(GUEST_MARK):
 		return Loc.t(GUEST_MARK) + (" · " + t if t != "" else "")
 	return t
 

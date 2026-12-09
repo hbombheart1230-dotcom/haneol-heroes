@@ -139,6 +139,12 @@ func test_guest_title_gets_gaekgwi_mark() -> void:
 	assert_str(c.title_of(e.data)).is_equal("객귀 · 칭호")
 	var plain := _boss(&"plain2")
 	assert_str(c.title_of(plain)).is_equal("칭호")
+	var named := _boss(&"guest3", "", false)  # 이름이 이미 "객귀 …"면 칭호 줄에 또 붙이지 않음 (이름 세션 12-10)
+	named.display_name = "객귀 거란 명궁 · 우니"
+	var ge := _enemy(named)
+	ge.set_meta(&"stage_guest", true)
+	c.offer(ge)
+	assert_str(c.title_of(named)).is_equal("칭호")
 
 
 ## 처음 카드가 떠 있으면 본 적 있는 이웃도 같은 무리 카드에 (새 카드 아님).
