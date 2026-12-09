@@ -6,14 +6,7 @@
 script = ExtResource("1_bite")
 resource_name = "켬"
 stop_times = PackedFloat32Array(0.03, 0.03, 0.06)
-finisher = true
-finisher_stop = 0.14
-finisher_stop_scale = 0.02
-finisher_contact_trauma = 0.5
-finisher_haptic_ms = 60
-finisher_haptic_amp = 0.9
-finisher_contact_sfx = &"gugak_buk"
+finisher = false
 jitter_px = 1.5
 release_sfx = &""
-contact_max = 0.25
-swing_speed = 1.25
+contact_max = 0.15
