@@ -284,6 +284,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if zh:
 		zh.hopped.connect(func(_i: int) -> void: r["hops"] += 1)
 	var tally := VsTally.new()
+	r["_threat"] = ThreatLog.new()  # HH_AP_THREAT=1: 적장 위협·박자 [vs-threat] (12-09)
 	var tap := [0.0]
 	_tr.start()
 	var step := func() -> void:
@@ -310,6 +311,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
 	tally.write(r)
 	r["_tally"] = tally
+	var th: ThreatLog = r["_threat"]
+	if th.on:
+		print(th.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"]), String(r["result"]), p.health.max))
 	GameTime.set_base(1.0)
 	return r
 
@@ -326,6 +330,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var w: WaveRunner = m.spawner.waves
 	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
 	tally.tick(list, bot.player)
+	(r["_threat"] as ThreatLog).tick(tally.wave, list, bot.player)
 	if int(r.get("kills60", -1)) < 0 and m.state.elapsed >= 60.0:  # 첫 1분 처치 수 (스킬 세션 2026-12-04 영웅 박자 전/후)
 		r["kills60"] = m.state.kills
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
