@@ -80,14 +80,18 @@ class StormRun extends SkillRun:
 			return false
 		finished = true
 		cancelled = true
-		if is_instance_valid(player):
-			player.stand_left = 0.0
+		_release()
 		return true
 
 	func tick(_delta: float) -> bool:
 		if not finished and (not is_instance_valid(player) or player.is_dead()):
 			finished = true
+			_release()  # 쓰러지면 제자리 묶임도 푼다 (Codex 19.0 둘째: 죽은 동안 묶임이 남아 다음 판·되살리기에 묶인 채 시작)
 		return finished
+
+	func _release() -> void:
+		if is_instance_valid(player):
+			player.stand_left = 0.0
 
 
 ## 충전 c의 칼 수 (첫 칼 + 잔 칼 + 마지막 큰 칼).
