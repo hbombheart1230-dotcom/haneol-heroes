@@ -43,9 +43,9 @@ varying float flash_v;
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 flash_rim : source_color = vec4(0.0, 0.0, 0.0, 0.0);
 // 칙칙함 고치기 (12-09 Codex 검토 2·5번, EnemyData.color_fix): 0이면 예전 그대로.
-// color_fix 1: 군대 색을 곱한 뒤 원래 밝기로 되돌린다 (곱하기로 어두워지지 않게) + 그림자 쪽 따뜻한 채움.
+// color_fix 1: 군대 색을 곱한 뒤 원래 밝기로 되돌린다 (곱하기로 어두워지지 않게) + 그림자 쪽 따뜻한 채움 (Codex 2차 3%).
 uniform float color_fix = 0.0;
-uniform float warm_fill = 0.06;
+uniform float warm_fill = 0.03;
 // 1이면 테두리가 일렁이지 않고 망령 색도 섞지 않는 깨끗한 띠 (정예 색 테두리).
 uniform float rim_clean = 0.0;
 
