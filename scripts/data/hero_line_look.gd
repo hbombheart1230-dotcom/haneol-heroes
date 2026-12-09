@@ -19,6 +19,8 @@ const PATH := "res://data/ui/hero_line.tres"
 @export var combo_reach: float = 140.0
 ## 다른 문구가 사라지고 더 기다리는 시간(초).
 @export var settle_time: float = 0.6
+## 우두머리 등장 대사: 소개 카드가 접힌 뒤 이만큼만 비우고 컷인 (Codex 12-09 "카드 뒤 0.2초 빈 박자, 컷인은 따로 한 박자"). 컷인 동안 적은 새 공격을 시작하지 않는다.
+@export var boss_settle: float = 0.2
 ## 글 뒤 먹 바탕 띠 (양 끝이 가는 붓 획 두 겹: 바깥 옅게, 안쪽 진하게). 글 폭 + pad_x, 높이 = 글자 × band_height.
 @export var band_color: Color = Color(0.06, 0.05, 0.05, 0.55)
 @export var band_soft_alpha: float = 0.28

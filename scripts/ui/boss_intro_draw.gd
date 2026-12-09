@@ -71,20 +71,22 @@ static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, 
 		return
 	var feel := c.feel
 	var n := c.entries.size()
-	var u := clampf((k - feel.band_time * 0.5 - 0.08 * i) / maxf(feel.unroll_time, 0.01), 0.0, 1.0)
+	var front := n == 1 or absf(i - (n - 1) * 0.5) < 0.6
+	var delay := 0.0 if front or n < 3 else feel.flank_delay  # 셋이면 가운데가 먼저 서고 양옆이 두 번째로
+	var u := clampf((k - feel.band_time * 0.5 - delay) / maxf(feel.unroll_time, 0.01), 0.0, 1.0)
 	if u <= 0.0:
 		return
 	var e := 1.0 - pow(1.0 - u, 3.0)
 	var side := -1.0 if n > 1 and i < (n - 1) * 0.5 else 1.0  # 무리 왼쪽은 왼쪽에서, 나머지는 오른쪽에서
-	var front := n == 1 or absf(i - (n - 1) * 0.5) < 0.6
-	var w := vp.x * (feel.solo_width if n == 1 else feel.group_width) * (1.0 if front else 0.86)
+	var scale := 1.0 if n == 1 else (feel.front_scale if front and n >= 3 else (1.0 if front else feel.flank_scale))
+	var w := vp.x * (feel.solo_width if n == 1 else feel.group_width) * scale
 	w *= lerpf(1.08, 1.0, e)
 	var ts := tex.get_size()
 	var h := w * ts.y / ts.x
 	var cx := vp.x * (0.5 + (i - (n - 1) * 0.5) * feel.group_spread) if n > 1 else vp.x * 0.5
 	cx += side * (1.0 - e) * vp.x * feel.slide - side * out * vp.x * feel.slide * 1.5
 	var a := e * (1.0 - out)
-	var shade := 1.0 if front else 0.82  # 뒤에 선 것은 조금 어둡게 (빨강 없이)
+	var shade := 1.0 if front else feel.flank_shade  # 뒤에 선 것은 어둡게 (빨강 없이)
 	c.draw_texture_rect(tex, Rect2(cx - w * 0.5, cy - h * 0.5, w, h), false, Color(shade, shade, shade, a))
 
 

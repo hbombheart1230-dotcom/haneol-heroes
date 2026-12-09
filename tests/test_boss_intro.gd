@@ -233,6 +233,10 @@ func test_red_mood_waits_for_card() -> void:
 	banner.card._elapsed = banner.card._len  # 카드 끝
 	banner.card._process(0.0)
 	assert_bool(banner.card.showing()).is_false()
+	banner.mood_hold = true  # 영웅 등장 대사 컷인 동안도 멈춤 (Codex 12-09)
+	banner.step(banner.pulse_time / (2.0 * banner.pulses))
+	assert_float(banner.mood).is_equal(0.0)
+	banner.mood_hold = false
 	banner.step(banner.pulse_time / (2.0 * banner.pulses))
 	assert_float(banner.mood).is_greater(0.5)
 

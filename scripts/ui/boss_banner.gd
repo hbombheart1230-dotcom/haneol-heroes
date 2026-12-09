@@ -24,6 +24,8 @@ var boss: Enemy
 var mood: float = 0.0
 ## 붉은 분위기 깜박임 시계: 소개 카드가 떠 있는 동안은 멈추고 분위기는 빠졌다가, 카드가 접힌 뒤 처음부터 (사용자 12-09: 빨강은 예고에만 — 카드 위엔 없음).
 var _pulse_t: float = 0.0
+## 영웅 등장 대사 컷인 동안 (HeroLineView): 붉은 분위기를 멈춘다 (Codex 12-09 "한 순간에 하나", 빨강은 예고만).
+var mood_hold := false
 var _t: float = INF
 ## 처치 띠 ("적장 격파", BossFeelData가 있는 보스만): 이름 띠를 다시 띄우되 붉게 깜박이지 않는다.
 var defeated: bool = false
@@ -125,7 +127,7 @@ func boss_alive() -> bool:
 func step(delta: float) -> void:
 	_t += delta
 	_collect = maxf(_collect - delta, 0.0)
-	var carded := card != null and card.showing()
+	var carded := (card != null and card.showing()) or mood_hold  # 소개 카드·등장 대사 컷인 동안 붉은 분위기 멈춤
 	if not carded:
 		_pulse_t += delta
 	if not carded and _pulse_t < pulse_time and boss_alive() and not defeated:  # 0 → 1 → 0을 pulses번 (깜박임)

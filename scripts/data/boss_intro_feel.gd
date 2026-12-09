@@ -30,6 +30,11 @@ static var _cached: BossIntroFeel
 @export var group_width: float = 0.62
 @export var group_y: float = 0.36
 @export var group_spread: float = 0.3
+## 셋 무리 층 (Codex 12-09 "한 덩어리 — 가운데 먼저 크게, 양옆은 두 번째로"): 가운데 배율, 옆 배율·어둡기, 옆이 늦게 들어오는 초.
+@export var front_scale: float = 1.06
+@export var flank_scale: float = 0.8
+@export var flank_shade: float = 0.72
+@export var flank_delay: float = 0.3
 ## 인물이 밀려 들어오는 거리 (화면 폭 비율).
 @export var slide: float = 0.25
 ## 먹 띠 높이 (화면 높이 비율)와 기울기 (라디안).
