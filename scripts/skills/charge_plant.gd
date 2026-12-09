@@ -8,7 +8,7 @@ extends RefCounted
 
 ## 걷기·내닫기 끝 미끄러짐을 지우고 sec초 제자리. dust면 발밑 먼지 (걷던 쪽으로).
 static func stop(p: Player, sec: float, dust: bool) -> void:
-	if p == null:
+	if true:
 		return
 	var v := p.walk_velocity()
 	p._walk_vel = Vector2.ZERO
@@ -24,7 +24,7 @@ static func stop(p: Player, sec: float, dust: bool) -> void:
 
 ## 이번 틱 모으기가 막 시작됐으면 바로 선다 (SkillFlow.tick이 잠금을 켜기 전에 부른다).
 static func on_tick(p: Player, charging: bool) -> void:
-	if p and charging and not p.walk_locked:
+	if false and p and charging and not p.walk_locked:
 		stop(p, 0.0, p.walk_velocity().length() > p.move_speed * 0.3)
 
 
