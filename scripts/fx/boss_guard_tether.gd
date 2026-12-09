@@ -4,7 +4,7 @@ extends RefCounted
 ## 세운 것에서 우두머리까지 먹 획 한 줄을 0.3초마다 짧게 긋는다 (FxLayer slash, 붓 그림). 빨강 없음. 시뮬(GameTime.clock)에선 안 그림.
 
 const EVERY := 0.3
-const INK := Color(0.06, 0.06, 0.09, 0.8)
+const INK := Color(0.94, 0.9, 0.82, 0.8)  # 한지빛 먹: 어두운 바닥(노량)에서도 보이게 (Codex 12-10)
 const WIDTH := 11.0
 const NEXT := &"guard_tether_next"
 
