@@ -134,6 +134,9 @@ extends Resource
 ## 군대 색과 섞는 비율 (0 = 원래 색).
 @export var army_tint: Color = Color(1, 1, 1)
 @export var tint_mix: float = 0.0
+## 칙칙함 고치기 (12-09 Codex 검토, EnemyLook.apply_color_fix): 밝기 지키는 군대 색·그림자 따뜻한 채움·바깥 번짐 없앰,
+## 색 테두리는 1.25px 깨끗한 띠. 굽기 쪽(tools/bake/bright_look.py TONE)과 짝 — 그 시트를 다시 구운 적만 켠다.
+@export var color_fix: bool = false
 ## 우두머리 읽힘 덮어쓰기 (음수 = 등급·전장 기본값): 몸 바깥 먹 그림자 두께(텍스처 px)·진하기, 대비 번짐, 몸 채도.
 @export var ink_px_override: float = -1.0
 @export var ink_alpha_override: float = -1.0

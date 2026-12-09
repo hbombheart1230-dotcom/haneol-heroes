@@ -13,6 +13,16 @@ uniform float color_keep = 0.55;
 uniform float grain = 0.35;
 // 0이면 원래 색 그대로 (먹선만), 1이면 3단 농담 담채 전부. 영웅처럼 무늬가 세밀한 모델은 낮춘다.
 uniform float wash_amount = 1.0;
+// 칙칙함 고치기 (12-09 Codex 검토, 사용자 '진행해'): 0이면 예전 그대로. 원래 색상(hue)은 그대로 두고 밝기 구조만 바꾼다.
+// 중간톤 올림 → 3단 명도(그림자 0.18~0.32 · 몸 0.48~0.68 · 밝은 곳 0.75~0.90, 0.35~0.55 진흙 띠를 줄임) → 색 있는 곳 채도 올림,
+// 그림자는 무채 검정이 아니라 그 자리 색의 짙은 판.
+uniform float tone = 0.0;
+uniform float mid_lift = 0.15;
+uniform float sat_boost = 0.28;
+uniform float shadow_hue = 0.5;
+// 바깥 먹선 고르게 (0이면 예전 붓 흔들림·마른 붓): 굵기 line_px 고정, 진하기 line_alpha.
+uniform float line_uniform = 0.0;
+uniform float line_alpha = 0.85;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -29,12 +39,33 @@ float lum(vec3 c) {
 	return dot(c, vec3(0.299, 0.587, 0.114));
 }
 
+vec3 tone_map(vec3 c) {
+	float L0 = lum(c);
+	float L = clamp(L0 + mid_lift * 4.0 * L0 * (1.0 - L0), 0.0, 1.0);
+	float sh = 0.18 + clamp(L / 0.3, 0.0, 1.0) * 0.14;
+	float bd = 0.48 + clamp((L - 0.3) / 0.4, 0.0, 1.0) * 0.20;
+	float hi = 0.75 + clamp((L - 0.7) / 0.3, 0.0, 1.0) * 0.15;
+	float T = mix(sh, bd, smoothstep(0.24, 0.34, L));
+	T = mix(T, hi, smoothstep(0.66, 0.76, L));
+	T = mix(L0, T, tone);
+	vec3 c2 = c * (T / max(L0, 0.02));
+	float mx = max(max(c.r, c.g), c.b);
+	float sat = (mx - min(min(c.r, c.g), c.b)) / max(mx, 0.02);
+	float key = smoothstep(0.08, 0.25, sat);  // 색이 있는 곳만 (무채 쇠·먹은 그대로)
+	float boost = 1.0 + tone * key * (sat_boost + shadow_hue * (1.0 - smoothstep(0.22, 0.42, T)));
+	c2 = mix(vec3(lum(c2)), c2, boost);
+	return clamp(c2, 0.0, 1.0);
+}
+
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE;
 	vec4 src = texture(TEXTURE, UV);
+	if (tone > 0.0) {
+		src.rgb = tone_map(src.rgb);
+	}
 	vec2 cell = UV / px;
 	// 붓 굵기 흔들림
-	float w = line_px * (0.7 + 0.6 * vnoise(cell * 0.15));
+	float w = mix(line_px * (0.7 + 0.6 * vnoise(cell * 0.15)), line_px, line_uniform);
 	float reach = 0.0;
 	for (int i = 0; i < 12; i++) {
 		float ang = float(i) * 0.5236;
@@ -67,7 +98,7 @@ void fragment() {
 	vec3 col = mix(body, ink.rgb, max(edge, 0.0));
 	// 바깥 먹선은 마른 붓처럼 끝이 갈라진다
 	float dry = step(0.25, vnoise(cell * 0.35 + 7.0));
-	float line_a = outer * mix(0.55, 1.0, dry);
+	float line_a = outer * mix(mix(0.55, 1.0, dry), line_alpha, line_uniform);
 	vec3 out_col = mix(ink.rgb, col, src.a / max(src.a + line_a, 0.001));
 	COLOR = vec4(out_col, clamp(src.a + line_a, 0.0, 1.0));
 }

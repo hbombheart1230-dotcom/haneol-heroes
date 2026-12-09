@@ -51,6 +51,8 @@ static func material_for(d: EnemyData, affix: EliteAffixData = null) -> ShaderMa
 		if body:  # BossInk가 채도를 넣은 뒤에 (일반 적은 1로 되돌린다), 둘 중 큰 쪽
 			m.set_shader_parameter("body_sat", maxf(float(m.get_shader_parameter("body_sat")), body.saturation))
 		_override(m, d)
+		if d.color_fix:
+			apply_color_fix(m, d, affix.rim_color if affix else d.rim_color)
 		apply_flash_style(m)
 		_cache[key] = m
 	return _cache[key]
@@ -62,3 +64,20 @@ static func _override(m: ShaderMaterial, d: EnemyData) -> void:
 			["halo_alpha", d.halo_override], ["body_sat", d.sat_override]]:
 		if float(pair[1]) >= 0.0:
 			m.set_shader_parameter(pair[0], pair[1])
+
+
+## 칙칙함 고치기 (EnemyData.color_fix): 셰이더 color_fix·바깥 번짐 없음. 색 테두리(채도 0.25 넘음, 정예)는
+## 화면 1.25px 깨끗한 띠, 채도 0.78·밝기 0.85 이상·진하기 0.85 (먹빛 어두운 테두리는 폭·색 그대로).
+## 몸 채도·대비·밝힘은 상한 (새 굽기가 이미 밝고 맑다).
+static func apply_color_fix(m: ShaderMaterial, d: EnemyData, rim: Color) -> void:
+	m.set_shader_parameter("color_fix", 1.0)
+	m.set_shader_parameter("halo_alpha", 0.0)
+	# 예전 칙칙한 굽기를 메우던 값(몸 채도 1.6·대비 1.2·전장 밝힘 0.26)은 새 굽기 위에서 겹쳐 지나치다 → 상한
+	m.set_shader_parameter("body_sat", minf(float(m.get_shader_parameter("body_sat")), 1.1))
+	m.set_shader_parameter("body_contrast", minf(float(m.get_shader_parameter("body_contrast")), 1.05))
+	m.set_shader_parameter("body_lift", minf(float(m.get_shader_parameter("body_lift")), 0.04))
+	if rim.s <= 0.25:
+		return
+	m.set_shader_parameter("rim_clean", 1.0)
+	m.set_shader_parameter("rim_color", Color.from_hsv(rim.h, 0.78, maxf(rim.v, 0.85), 0.85))
+	m.set_shader_parameter("rim_width", 1.25 / maxf(d.sprite_scale, 0.1))

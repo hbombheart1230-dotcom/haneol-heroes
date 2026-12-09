@@ -7,8 +7,20 @@
   "ink": {
     "inner_line": 0.0,
     "line_px": 1.6,
-    "wash_amount": 0.25,
-    "grain": 0.0
+    "wash_amount": 0.163,
+    "grain": 0.0,
+    "tone": 1.0,
+    "mid_lift": 0.15,
+    "sat_boost": 0.28,
+    "shadow_hue": 0.5,
+    "line_uniform": 1.0,
+    "line_alpha": 0.85,
+    "ink": [
+      0.086,
+      0.075,
+      0.102,
+      1.0
+    ]
   },
   "lossy_quality": 0.75,
   "anims": [

@@ -190,7 +190,8 @@ func _make_post(job: Dictionary) -> SubViewport:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://tools/bake/ink_post.gdshader")
 	for key in job.get("ink", {}):
-		mat.set_shader_parameter(key, job["ink"][key])
+		var v: Variant = job["ink"][key]
+		mat.set_shader_parameter(key, Color(v[0], v[1], v[2], v[3]) if v is Array else v)  # 색은 [r,g,b,a]
 	rect.material = mat
 	vp.add_child(rect)
 	return vp
