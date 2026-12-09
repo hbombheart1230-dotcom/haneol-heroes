@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CloneData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/clone_data.gd" id="1"]
-[ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="2_smoke"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/trait_ink_burst.tres" id="2_smoke"]
 
 [resource]
 script = ExtResource("1")
