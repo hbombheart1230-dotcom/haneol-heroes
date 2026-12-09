@@ -4,13 +4,14 @@ extends RefCounted
 ## 예고: 진행을 휘어 빨리 치켜들고 꼭대기에서 버팀(웅크림·물러섬). 침: 내딛고 늘어남. 회복: 친 자세를 버티다 천천히.
 
 
-## 이 적에 쓸 세기 (0 = 안 씀): 우두머리 1, 중간 우두머리 mid_mult, 나머지 0.
+## 이 적에 쓸 세기 (0 = 안 씀): 우두머리 1, 중간 우두머리 mid_mult, 졸병·정예 grunt_mult (생기 12-09).
 static func weight(e: Enemy) -> float:
 	if e == null or e.data == null:
 		return 0.0
 	if e.data.is_boss:
 		return 1.0
-	return BossMotionData.get_default().mid_mult if e.data.boss_feel != null else 0.0
+	var d := BossMotionData.get_default()
+	return d.mid_mult if e.data.boss_feel != null else d.grunt_mult
 
 
 ## 예고 진행 r(0~1) → 그림 진행: apex까지 빠르게(감속) hold_at에 닿고, 그 뒤 1까지 천천히.

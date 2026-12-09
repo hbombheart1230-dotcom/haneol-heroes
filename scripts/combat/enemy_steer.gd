@@ -12,6 +12,9 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		return dash
 	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
 		return e.formation.steer(e)
+	var gallop := GallopRun.velocity_of(e)  # 기마 돌진 지나가기 (둘레 돌기 대신)
+	if gallop != Vector2.INF:
+		return gallop
 	var to_target := e.target.global_position - e.global_position
 	var dir := to_target.normalized() if to_target.length_squared() > 1.0 else Vector2.ZERO
 	var speed_k := 1.0
@@ -84,6 +87,9 @@ static func busy(e: Enemy) -> Vector2:
 	if e.brain == null:
 		return Vector2.ZERO
 	var a := e.attack
+	var gallop := GallopRun.busy_velocity(e)  # 기마: 예고 동안 통로로 모아 달림, 돌진 뒤 넘쳐 나감
+	if gallop != Vector2.INF:
+		return gallop
 	if a and a.state == EnemyAttack.State.WINDUP and a.slam_leap and a.windup_left() <= Enemy.AI.slam_leap_time:
 		return slam_leap(e, a)
 	if a and a.state == EnemyAttack.State.WINDUP and a.walkup_px > 0.0:  # 접근 중 공격 준비: 예고 동안 도착 자리로 걷는다

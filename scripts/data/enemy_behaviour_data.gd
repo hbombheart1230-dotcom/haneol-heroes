@@ -12,6 +12,8 @@ enum Style { CHASE, HOP, AMBUSH }
 @export var patterns: Array[EnemyAttackData] = []
 ## 공격권(EnemyAIData.max_melee_tokens)을 받아야 다가오는지. false면 늘 바로 덤빈다.
 @export var uses_token: bool = true
+## 비어 있지 않으면 기마 돌진 지나가기로 움직인다 (GallopRun: 둘레 돌기 대신 가속·지나감·넓게 돌기).
+@export var gallop: GallopData
 
 @export_group("쏜 뒤 자리 옮기기")
 ## 0보다 크면 사격 묶음(이어치기 끝 한 발)을 쏜 뒤 회복 동안 옆으로 걷는다 (걷기 빠르기 배율). 묶음마다 좌우를 바꾼다.
