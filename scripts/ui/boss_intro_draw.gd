@@ -164,6 +164,11 @@ static func split_name(display: String) -> PackedStringArray:
 const NAME_SEP := " · "
 
 
+## 칭호를 뗀 이름만 (번역된 글). 위 체력 띠·머리 위 이름표용 — 칭호는 소개 카드에만 (사용자 12-10 안 가: 긴 "칭호 · 이름"이 띠에서 26px로 줄고 이름표끼리 겹침).
+static func name_only(display: String) -> String:
+	return split_name(display)[1]
+
+
 ## 혼자 나온 이름(큰 줄)의 크기 (화면 폭에 맞춤) — 판 시작 예열(BossIntroCard.warm_texts)과 같은 셈.
 static func name_px(display: String, view_w: float) -> int:
 	var feel := BossIntroFeel.get_default()
