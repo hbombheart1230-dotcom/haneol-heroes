@@ -146,7 +146,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		if jet_tex:
 			Feedback.vfx_strip(jet_tex, center + dir * 24.0, center + dir * (radius + ring_edge_px), jet_width, jet_time, 0.06, 1.3)
 			if jet_core > 0.0:
-				Feedback.vfx_strip(jet_tex, center + dir * 16.0, center + dir * radius * va, jet_width * jet_core, jet_time * 0.6, 0.03, 1.9)
+				Feedback.vfx_strip(jet_tex, center + dir * 16.0, center + dir * (radius + ring_edge_px), jet_width * jet_core, jet_time * 0.85, 0.03, 2.1)
 	return n
 
 

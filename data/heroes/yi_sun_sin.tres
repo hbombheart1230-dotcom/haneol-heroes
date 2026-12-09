@@ -222,7 +222,7 @@ cut_gap = 0.08
 impact_ahead = 0.62
 impact_fit = 0.4
 vfx_ahead = 0.78
-vfx_fit = 0.3
+vfx_fit = 0.36
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_counter")
@@ -233,8 +233,8 @@ hero_over_fx = true
 cast_lead = 0.06
 body_motion = ExtResource("bm_blink")
 jet_tex = ExtResource("jet_wave")
-jet_width = 170.0
-jet_core = 0.35
+jet_width = 200.0
+jet_core = 0.5
 
 [sub_resource type="Resource" id="Kit_yi"]
 script = ExtResource("3_kit")
