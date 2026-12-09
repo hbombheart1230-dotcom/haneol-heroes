@@ -61,12 +61,11 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 	var far := FAR
 	var long := false
 	var close := close_reach(c)
-	if close > 0.0:  # 제자리 칼질 4번 (순신 칼바람 12-09): 사람처럼 적이 칼끝 안에 들 때 다 모아 쓴다 (멀리 쏘는 4번 규칙은 빗나감만 남김)
-		var ad := sim.aim.global_position.distance_to(sim.player.global_position) if is_instance_valid(sim.aim) and not sim.aim.health.is_dead() else INF
-		if ad <= far:  # 봇이 싸우는 상대 (우두머리·이끄는 정예)가 곁에 있으면 그 쪽으로, 그가 칼끝 안일 때만 (곁의 졸병에 헛쓰지 않게)
-			near = sim.aim
-			d = ad
-		# 싸우는 상대가 멀면 (물결 동안 저 멀리 있는 우두머리, 통합 12-09 한산 물결 104초) 가장 가까운 적이 칼끝 안일 때
+	var head := _head(sim)
+	# 4번 칼바람: 졸병 물결은 예전 규칙 (멀리 무리에 쏘면 칼바람이 뛰어들어 벤다 — 통합 12-09 한산 물결 시험이 이 규칙 기준)
+	if close > 0.0 and head:  # 제자리 칼질 4번 (순신 칼바람 12-09): 우두머리·정예와 싸울 때는 사람처럼 그가 칼끝 안에 들 때 다 모아 쓴다
+		d = head.global_position.distance_to(sim.player.global_position)  # 곁의 졸병에 헛쓰지 않게 (경복궁·묵포도 셋)
+		near = head
 		if d > close:
 			return false
 		long = not sloppy
@@ -90,6 +89,14 @@ func tick(sim: BossSim, list: Array, sloppy: bool, dt: float, danger: bool = fal
 	casts += 1
 	long_casts += 1 if long else 0
 	return true
+
+
+## 봇이 싸우는 상대가 우두머리·정예면 그 적 (아니면 null: 졸병 물결).
+static func _head(sim: BossSim) -> Enemy:
+	var a := sim.aim
+	if not is_instance_valid(a) or a.health.is_dead() or a.data == null:
+		return null
+	return a if a.data.is_boss or a.data.is_elite else null
 
 
 ## 4번이 제자리 가까이 베는 기술이면 그 닿는 거리(px, 칼끝 85%), 아니면 -1 (멀리 쏘는 4번).
