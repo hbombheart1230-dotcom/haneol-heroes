@@ -109,7 +109,8 @@ def all_jobs():
 ## 빌린 작업의 먹 번짐(wash 0.5, 영웅 0.25)이 종이·먹 색으로 섞었음. Agent 원화 실측 밝기 중앙 0.28~0.34·상위 0.56~0.67.
 LIGHT = {"key": 1.7, "ambient": 1.1}
 ## 칸 크기 (12-09 사용자 승인: 세부가 살게 영웅처럼, APK +25~30MB 감수): 160 → 256px, 같은 ortho 2.4라 화면 크기를 지키려면
-## 적 자료 sprite_scale을 160/256배로 (tools/bake/make_variety_jobs.py --scale 이 한 번 고침). 저장 품질 0.75 (먹 시트 기본 0.5).
+## 적 자료 sprite_scale을 160/256배로 (tools/bake/make_variety_jobs.py --scale 이 한 번 고침, 굽기 전에만). 저장 품질 0.75 (먹 시트 기본 0.5).
+## 테두리 폭(rim_width·ink_px_override)은 텍스처 화소 단위라 256/160배로 따로 올림 (5→8, 먹선 1.5·2.0→2.4·3.2, 독립 검토 12-09).
 FRAME = 256
 INK = {"inner_line": 0.0, "line_px": 1.6, "wash_amount": 0.25, "grain": 0.0}  # 영웅 순신 작업과 같음
 
