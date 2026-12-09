@@ -3,16 +3,28 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
+[ext_resource type="Resource" path="res://data/enemies/feel/gallop_rider.tres" id="gallop"]
 [ext_resource type="Resource" path="res://assets/sprites/yodong_rider/yodong_rider.tres" id="3_sheet"]
 
 [sub_resource type="Resource" id="Attack_slam"]
 script = ExtResource("2_attack")
-trigger_range = 170.0
+kind = 4
+anim = &"run"
+trigger_range = 300.0
 windup = 0.6
-radius = 80.0
+length = 430.0
+width = 80.0
 damage = 15
 cooldown = 1.8
-recovery = 0.3
+recovery = 0.35
+charge_time = 0.3
+slide_px = 70.0
+
+[sub_resource type="Resource" id="Beh_gallop"]
+script = ExtResource("beh_script")
+uses_token = false
+gallop = ExtResource("gallop")
 
 [resource]
 script = ExtResource("1_enemy")
@@ -28,6 +40,7 @@ contact_damage = 0
 body_radius = 20.0
 color = Color(0.75, 0.2, 0.25, 1)
 attack = SubResource("Attack_slam")
+behaviour = SubResource("Beh_gallop")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.33
 sprite_offset = Vector2(0, -44.94)

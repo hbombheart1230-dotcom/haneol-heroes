@@ -1,0 +1,65 @@
+extends GdUnitTestSuite
+## 적 생기 (12-09, 사용자 "기마병은 회전목마"): 기마 돌진 지나가기(GallopRun)·걸음 맞춤·몸 돌림 무게 (EnemyMotion).
+
+const RIDERS := ["manchuria_ring_rider", "yodong_ring_rider"]
+
+
+func test_gallop_turns_with_a_cap_and_slows_in_the_turn() -> void:
+	var d := GallopData.new()
+	var g := GallopRun.new()
+	g.heading = Vector2.RIGHT
+	g.speed = 300.0
+	g.steer(Vector2.LEFT, 0.1, d, 260.0)  # 등 뒤로: 한 걸음에 상한만큼만 돈다
+	assert_float(rad_to_deg(Vector2.RIGHT.angle_to(g.heading)) * signf(Vector2.RIGHT.angle_to(g.heading))).is_equal_approx(d.turn_rate_deg * 0.1, 0.5)
+	assert_float(g.speed).is_less(300.0)  # 등지면 느려진다
+	assert_bool(g.aligned(Vector2.LEFT, d)).is_false()
+
+
+func test_gallop_speeds_up_when_lined_up() -> void:
+	var d := GallopData.new()
+	var g := GallopRun.new()
+	g.heading = Vector2.RIGHT
+	g.speed = 130.0
+	for i in 60:
+		g.steer(Vector2.RIGHT, 1.0 / 60.0, d, 260.0)
+	assert_float(g.speed).is_greater(130.0 + d.accel * 0.9 - 1.0)
+	assert_bool(g.aligned(Vector2.RIGHT, d)).is_true()
+	for i in 120:
+		g.steer(Vector2.RIGHT, 1.0 / 60.0, d, 260.0)
+	assert_float(g.speed).is_equal_approx(260.0 * d.run_mult, 0.01)
+
+
+func test_wide_turn_radius() -> void:
+	var d := GallopData.new()
+	var r := 260.0 * d.turn_mult / deg_to_rad(d.turn_rate_deg)
+	assert_float(r).is_greater(60.0)  # 도는 중 가장 느릴 때도 제자리 휙 돌기가 아님
+
+
+func test_riders_gallop_and_charge_through() -> void:
+	for id in RIDERS:
+		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_object(e.behaviour).override_failure_message(id).is_not_null()
+		assert_object(e.behaviour.gallop).override_failure_message(id).is_not_null()
+		assert_bool(e.behaviour.uses_token).is_false()
+		assert_int(e.attack.kind).is_equal(EnemyAttackData.Kind.CHARGE)
+		assert_float(e.attack.length).is_greater(e.attack.trigger_range)  # 영웅을 지나 넘쳐 나간다
+		assert_int(e.attack.damage).is_equal(15)
+
+
+func test_stride_fix_only_moves_outliers() -> void:
+	var d := EnemyMotionData.new()
+	assert_float(EnemyMotion.stride_fix(0.8, d)).is_equal(1.0)
+	assert_float(EnemyMotion.stride_fix(2.3, d)).is_equal_approx(2.0, 0.001)  # 미끄러짐: 빨리 걷는다
+	assert_float(EnemyMotion.stride_fix(0.275, d)).is_equal_approx(0.5, 0.001)  # 제자리 뜀: 천천히
+
+
+func test_turn_toward_caps_the_step() -> void:
+	var out := EnemyMotion.turn_toward(Vector2.RIGHT, Vector2.LEFT, deg_to_rad(30.0))
+	assert_float(absf(rad_to_deg(Vector2.RIGHT.angle_to(out)))).is_equal_approx(30.0, 0.01)
+	assert_vector(EnemyMotion.turn_toward(Vector2.ZERO, Vector2.UP * 3.0, 0.1)).is_equal_approx(Vector2.UP, Vector2.ONE * 0.001)
+
+
+func test_grunts_get_small_step_in() -> void:
+	var d := BossMotionData.get_default()
+	assert_float(d.grunt_mult).is_greater(0.0)
+	assert_float(d.grunt_mult).is_less(d.mid_mult)

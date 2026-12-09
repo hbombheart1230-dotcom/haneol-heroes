@@ -1,0 +1,132 @@
+class_name GallopRun
+extends RefCounted
+## 기마 돌진 지나가기 (GallopData): 머리 방향·빠르기를 들고 가며 머리 돌리기에 상한을 둔다.
+## 영웅 쪽으로 줄이 맞으면 빨라지고, 지나쳐 등지면 느려지며 넓게 돈다. 줄이 안 맞은 동안은 돌진 예고를 미룬다.
+## EnemySteer.chase·busy가 묻고, EnemySprite가 몸 방향·기울기·뜸을 묻는다. steer()는 노드 없이 시험한다.
+
+const META := &"gallop_run"
+
+var heading := Vector2.ZERO
+var speed := 0.0
+## 이번 걸음에 돈 각속도 (rad/s, 부호 = 도는 쪽): 기울기에 쓴다.
+var turn_w := 0.0
+var _loop_prev := 0.0
+
+
+## 머리를 want 쪽으로 상한만큼 돌리고, 줄이 맞을수록 빠르게 (base = 이 적의 지금 걷기 빠르기).
+func steer(want: Vector2, dt: float, d: GallopData, base: float) -> void:
+	if want == Vector2.ZERO:
+		return
+	if heading == Vector2.ZERO:
+		heading = want
+		speed = base * d.turn_mult
+	var lim := deg_to_rad(d.turn_rate_deg) * dt
+	var step := clampf(heading.angle_to(want), -lim, lim)
+	heading = heading.rotated(step).normalized()
+	turn_w = step / maxf(dt, 0.0001)
+	var align := maxf(heading.dot(want), 0.0)
+	approach(base * lerpf(d.turn_mult, d.run_mult, align * align), dt, d)
+
+
+func approach(target: float, dt: float, d: GallopData) -> void:
+	speed = move_toward(speed, target, (d.accel if target > speed else d.decel) * dt)
+
+
+## 줄이 맞았는지 (영웅 쪽과 align_deg 안).
+func aligned(want: Vector2, d: GallopData) -> bool:
+	return heading != Vector2.ZERO and absf(heading.angle_to(want)) <= deg_to_rad(d.align_deg)
+
+
+static func data_of(e: Enemy) -> GallopData:
+	return e.brain.beh.gallop if e != null and e.brain != null and e.brain.beh != null else null
+
+
+static func of(e: Enemy) -> GallopRun:
+	var g: GallopRun = e.get_meta(META, null)
+	if g == null:
+		g = GallopRun.new()
+		e.set_meta(META, g)
+	return g
+
+
+static func active(e: Enemy) -> bool:
+	return data_of(e) != null and e.has_meta(META)
+
+
+## 쉬는 동안 이동 (EnemySteer.chase). 기마가 아니면 INF.
+static func velocity_of(e: Enemy) -> Vector2:
+	var d := data_of(e)
+	if d == null:
+		return Vector2.INF
+	var g := of(e)
+	var dt := e.get_physics_process_delta_time()
+	var want := EnemySteer.dir_to_target(e)
+	g.steer(want, dt, d, e.move_speed * e.speed_scale())
+	if e.attack and e.attack.state == EnemyAttack.State.READY and not g.aligned(want, d):
+		e.attack.hold(dt * 1.5)  # 줄이 안 맞으면 겨누지 않는다 (옆으로 겨눠 몸이 휙 돌지 않게)
+	hooves(e, g, d)
+	return g.heading * g.speed
+
+
+## 공격 중 이동 (EnemySteer.busy): 예고 동안 통로 안으로 모아 달리고, 돌진 뒤엔 앞으로 미끄러지며 느려진다. 기마가 아니면 INF.
+static func busy_velocity(e: Enemy) -> Vector2:
+	var d := data_of(e)
+	var a := e.attack
+	if d == null or a == null:
+		return Vector2.INF
+	var g := of(e)
+	var dt := e.get_physics_process_delta_time()
+	var base := e.move_speed * e.speed_scale()
+	g.turn_w = 0.0
+	if e.is_charging():  # 돌진 미끄러짐(트윈)이 몸을 옮긴다: 끝나면 달리던 빠르기 그대로 넘쳐 나간다
+		g.heading = a.aim_dir
+		g.speed = base * d.run_mult
+		hooves(e, g, d)
+		return Vector2.ZERO
+	if a.state == EnemyAttack.State.WINDUP:
+		g.heading = a.aim_dir
+		g.approach(base * d.windup_run, dt, d)
+	else:
+		g.approach(base * d.turn_mult, dt, d)
+	hooves(e, g, d)
+	return g.heading * g.speed
+
+
+## 몸이 볼 쪽 (달리는 쪽). 기마가 아니면 ZERO.
+static func face(e: Enemy) -> Vector2:
+	return of(e).heading if active(e) else Vector2.ZERO
+
+
+## 달리기 한 바퀴 안 자리 0~1 (그림 칸에서, 다리와 박자가 맞게).
+static func loop_pos(e: Enemy) -> float:
+	var s := e.sprite
+	if s == null or s.sprite_frames == null or not s.sprite_frames.has_animation(s.animation):
+		return 0.0
+	var n := maxi(s.sprite_frames.get_frame_count(s.animation), 1)
+	return (float(s.frame) + s.frame_progress) / float(n)
+
+
+## 그림 자세 [뜸 px, 기울기 rad] (판정 그대로).
+static func pose(e: Enemy) -> Vector2:
+	var d := data_of(e)
+	if d == null or not e.has_meta(META):
+		return Vector2.ZERO
+	var g := of(e)
+	var k := clampf(g.speed / maxf(e.move_speed * d.run_mult, 1.0), 0.0, 1.0)
+	var lift := absf(sin(PI * float(d.bounces_per_loop) * loop_pos(e))) * d.bob_px * k
+	var lean := clampf(g.turn_w / maxf(deg_to_rad(d.turn_rate_deg), 0.01), -1.0, 1.0) * deg_to_rad(d.lean_deg)
+	return Vector2(lift, lean)
+
+
+## 디딤 (한 바퀴의 뜸이 바닥에 닿는 순간)마다 말발굽 먼지·소리.
+static func hooves(e: Enemy, g: GallopRun, d: GallopData) -> void:
+	var p := fmod(loop_pos(e) * float(maxi(d.bounces_per_loop, 1)), 1.0)
+	var landed := p < g._loop_prev
+	g._loop_prev = p
+	if not landed or g.speed < e.move_speed * d.run_mult * d.fx_min_ratio or Feedback.instance == null:
+		return
+	var foot := e.global_position + Vector2(0, e.body_radius * 0.8) - g.heading * 14.0
+	if d.dust_vfx:
+		Feedback.vfx_burst(d.dust_vfx, foot, -g.heading)
+	if d.hoof_sfx != &"":
+		Feedback.instance.play(d.hoof_sfx, 0.08, d.hoof_pitch * randf_range(0.94, 1.06))
