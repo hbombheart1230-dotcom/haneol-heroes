@@ -94,6 +94,7 @@ static func kill(en: Enemy, d: EnemyFlingData = null) -> bool:
 		dir = en.global_position - p.global_position
 	dir = dir.normalized() if dir.length_squared() > 0.01 else Vector2.DOWN
 	_launch(en, dir, en._last_damage, p, d, k, 1.0)
+	en.set_physics_process(false)  # 죽은 몸은 이 노드가 옮긴다 (게임·손으로 굴리는 시뮬 같게)
 	return true
 
 
@@ -143,6 +144,12 @@ func _physics_process(delta: float) -> void:
 	if dead and _age > data.fling_hold + data.fling_time + 0.6:  # 넘어짐·멈춤으로 곡선이 안 흘러도 몸은 사라진다
 		_finish()
 		return
+	if dead and en and is_instance_valid(en) and en.launch.active():  # 죽은 몸: 곡선대로 옮기고(벽에 막힘) 날아가는 그림
+		en.velocity = en.launch.tick(delta)
+		en.move_and_slide()
+		WalkArea.keep_enemy(en)
+		if en.sprite:
+			EnemySprite.tick(en, false)
 	if en == null or not is_instance_valid(en) or en.health == null or (en.health.is_dead() and not dead) or not en.launch.active():
 		_finish()
 		return
