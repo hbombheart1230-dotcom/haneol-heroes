@@ -5,7 +5,7 @@ extends Node2D
 ## move_to가 있으면 그 자리로 미끄러지며 흐려진다 (분신이 진짜 자리에서 갈라져 나감).
 
 const BLACK := Color(0.03, 0.02, 0.05, 0.85)
-const INK := Color(0.32, 0.38, 0.62, 0.55)
+const INK := Color(0.62, 0.74, 1.0, 0.5)
 
 var tex: Texture2D
 var flip := false
