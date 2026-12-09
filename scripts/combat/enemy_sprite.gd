@@ -192,7 +192,10 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2)
 	var size := Vector2.ONE * base_scale(e) * sq
 	var gp := GallopRun.pose(e)  # 기마: 뜸 (다리 박자) · 도는 쪽 기울기
-	var turn: float = (r.tilt() if r else 0.0) + float(bm[2]) + gp.y
+	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기
+	sq *= rp[0] as Vector2
+	size *= rp[0] as Vector2
+	var turn: float = (r.tilt() if r else 0.0) + float(bm[2]) + gp.y + float(rp[1])
 	if r and e.launch and e.launch.active() and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
 		turn += r.launch_spin(e.launch.progress(), e.launch.dir().x)
 	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
