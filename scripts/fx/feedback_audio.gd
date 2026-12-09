@@ -34,7 +34,7 @@ static func play(f: Feedback, kind: StringName, min_gap: float, pitch: float, mi
 	var bank := f.bank
 	if not f.sfx_enabled or not (f._sounds.has(kind) or (bank and bank.has(kind))):
 		return
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	if now - float(f._last_played.get(kind, -INF)) < min_gap:
 		return
 	if bank and not f._voices.admit(kind, bank.prio(kind), Engine.get_process_frames(), bank.frame_max_same,

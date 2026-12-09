@@ -171,7 +171,7 @@ static func windup_shake(e: Enemy) -> float:
 	var px := ts.shake_px_for(e.difficulty_level, ai.windup_shake_px)
 	if px <= 0.0 or e.attack == null or not e.attack.is_flashing(ts.flash_time_for(e.difficulty_level, ai.strike_flash_time)):
 		return 0.0
-	return sin(Time.get_ticks_msec() * 0.001 * TAU * ai.windup_shake_hz) * px
+	return sin(PromoClock.msec() * 0.001 * TAU * ai.windup_shake_hz) * px
 
 
 static func pose(e: Enemy, shake_px: float) -> void:

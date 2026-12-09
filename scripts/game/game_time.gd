@@ -36,7 +36,7 @@ static var merge_keep_s: float = 0.2
 
 ## 지금 시각(ms): 멈춤·멈춤 간격을 재는 모든 곳이 이것을 쓴다 (BladeBite·SkillHitStop·SkillMultiHit).
 static func now_ms() -> int:
-	return int(clock.call()) if clock.is_valid() else Time.get_ticks_msec()
+	return int(clock.call()) if clock.is_valid() else PromoClock.msec()
 
 
 ## 기준 배율 바꾸기 (인장 고르기 느린 시간). 걸려 있던 멈춤은 지우지 않고 새 기준 위에서 이어 간다

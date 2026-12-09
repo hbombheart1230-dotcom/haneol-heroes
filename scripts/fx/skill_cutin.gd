@@ -37,7 +37,7 @@ static func play(tree: SceneTree, p_def: SkillDef, p_hero: HeroData, force: bool
 	if tree == null or p_def == null or not (p_def.cutin or force):  # force = 성장 단계가 높아 컷인 (SkillGrowthData)
 		return false
 	var st := SkillStageFeel.get_default()
-	var now := Time.get_ticks_msec()
+	var now := PromoClock.msec()
 	if not can_play(now, _last_ms, st.cutin_min_gap):
 		return false
 	_last_ms = now
@@ -54,7 +54,7 @@ static func play(tree: SceneTree, p_def: SkillDef, p_hero: HeroData, force: bool
 func _ready() -> void:
 	layer = LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_start_ms = Time.get_ticks_msec()
+	_start_ms = PromoClock.msec()
 	_canvas = Node2D.new()
 	_canvas.draw.connect(_draw_cutin)
 	add_child(_canvas)
@@ -69,7 +69,7 @@ func _process(_delta: float) -> void:
 
 ## 0~1 진행 (실제 시간).
 func progress() -> float:
-	return clampf((Time.get_ticks_msec() - _start_ms) / 1000.0 / maxf(stage.cutin_time, 0.05), 0.0, 1.0)
+	return clampf((PromoClock.msec() - _start_ms) / 1000.0 / maxf(stage.cutin_time, 0.05), 0.0, 1.0)
 
 
 func _draw_cutin() -> void:
