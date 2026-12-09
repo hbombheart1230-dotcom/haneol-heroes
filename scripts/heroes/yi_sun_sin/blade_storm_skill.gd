@@ -53,17 +53,41 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 	ctx.player.stand_left = maxf(ctx.player.stand_left, total + invuln_tail)
 	ctx.player.facing = dir
 	BladeStormFx.body(ctx, self, dir, total)
-	var first := _cut(ctx, center, dir, 0, n, gap, small)
+	var run := StormRun.new()
+	run.player = ctx.player
+	run.hits = _cut(ctx, center, dir, 0, n, gap, small)
+	run.announce_hits = run.hits  # 누르는 순간 알림 (예전 instant와 같이), 끝날 때 다시 알리지 않는다
 	for i in range(1, n):
 		var kk := i
 		TickDelay.after(ctx.player, gap * i, func() -> void:
-			if not is_instance_valid(ctx.player) or ctx.player.is_dead():
+			if run.cancelled or not is_instance_valid(ctx.player) or ctx.player.is_dead():
 				return
 			if kk == n - 1:
 				_final(ctx, center, dir, last, c)
+				run.finished = true
 			else:
-				_cut(ctx, center, dir, kk, n, gap, small))
-	return SkillRun.instant(first)
+				run.hits += _cut(ctx, center, dir, kk, n, gap, small))
+	return run
+
+
+## 칼질 진행 (늦은 칼은 영웅 아래 TickDelay가 친다): 구역 넘기 전 (ZoneHop → SkillCaster.cancel_runs) 그만두면
+## 남은 칼·마지막 칼·끝 해일을 버리고 제자리 묶임도 푼다 (Codex 19.0: 넘은 뒤 새 구역에서 치지 않게).
+class StormRun extends SkillRun:
+	var player: Player
+
+	func cancel() -> bool:
+		if finished:
+			return false
+		finished = true
+		cancelled = true
+		if is_instance_valid(player):
+			player.stand_left = 0.0
+		return true
+
+	func tick(_delta: float) -> bool:
+		if not finished and (not is_instance_valid(player) or player.is_dead()):
+			finished = true
+		return finished
 
 
 ## 충전 c의 칼 수 (첫 칼 + 잔 칼 + 마지막 큰 칼).
