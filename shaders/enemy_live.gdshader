@@ -144,7 +144,9 @@ void fragment() {
 	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
 		rbody = mix(vec3(dot(rbody, vec3(0.299, 0.587, 0.114))), rbody, body_sat);
 	}
-	rbody = mix(rbody, rbody * army_tint.rgb * 1.25, tint_mix);
+	// 붉은 갑옷은 군대색(정예 파랑)을 곱하지 않는다: 곱하면 빨강이 자홍으로 보인다 (12-09 사용자: 빨강은 빨강, 보라·다홍 안 됨).
+	float red_keep = smoothstep(0.08, 0.25, rbody.r - max(rbody.g, rbody.b));
+	rbody = mix(rbody, rbody * army_tint.rgb * 1.25, tint_mix * (1.0 - red_keep));
 	rbody = mix(rbody, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;
 	float foot = smoothstep(1.0 - ghost_fade - 0.12, 1.0, UV.y) * g;

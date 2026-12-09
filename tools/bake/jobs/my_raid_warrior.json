@@ -1,0 +1,119 @@
+{
+  "name": "my_raid_warrior",
+  "model": "res://assets/models/meshy/my_raid_warrior/web.glb",
+  "ortho_size": 2.4,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.1,
+    "line_px": 1.6,
+    "wash_amount": 0.5,
+    "grain": 0.05
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true,
+      "start": 0.0,
+      "end": 0.8,
+      "from": "res://assets/models/meshy/waegun_elite/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "run",
+      "src": "Walk_Fight_Forward",
+      "frames": 8,
+      "fps": 5.5,
+      "loop": true,
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "attack",
+      "src": "Right-hand Sword Slash",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_elite/animated_extra1.glb",
+      "strike": 0.6,
+      "times": [
+        0.1,
+        0.3,
+        0.45,
+        0.6,
+        0.85,
+        1.25
+      ],
+      "aim": true
+    },
+    {
+      "key": "hit",
+      "src": "Hit Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "times": [
+        0.15,
+        0.35,
+        0.6
+      ],
+      "from": "res://assets/models/meshy/waegun_elite/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "shout",
+      "src": "Sword_Shout",
+      "frames": 8,
+      "fps": 8.0,
+      "loop": false,
+      "from": "res://assets/live3d/waegun_elite/anims/web_swordshout.res",
+      "start": 0.6,
+      "end": 2.4,
+      "strike": 1.8,
+      "aim": true
+    },
+    {
+      "key": "death",
+      "src": "Fall_Down",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "start": 1.0,
+      "end": 2.4
+    },
+    {
+      "key": "down",
+      "src": "Fall_Down",
+      "frames": 8,
+      "fps": 10.0,
+      "loop": false,
+      "times": [
+        0.0,
+        1.0,
+        1.7,
+        2.4,
+        2.4,
+        1.7,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "recolor": {
+    "stops": [
+      "#141110",
+      "#4a1a18",
+      "#ae2e2e",
+      "#e8c890"
+    ],
+    "mix": 0.9,
+    "gain": 1.8,
+    "contrast": 1.15,
+    "roughness": 0.65,
+    "specular": 0.25
+  }
+}

@@ -118,7 +118,9 @@ void fragment() {
 	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
 		body = mix(vec3(dot(body, vec3(0.299, 0.587, 0.114))), body, body_sat);
 	}
-	body = mix(body, body * army_tint.rgb * 1.25, tint_mix);
+	// 붉은 갑옷은 군대색(정예 파랑)을 곱하지 않는다: 곱하면 빨강이 자홍으로 보인다 (12-09 사용자: 빨강은 빨강, 보라·다홍 안 됨).
+	float red_keep = smoothstep(0.08, 0.25, body.r - max(body.g, body.b));
+	body = mix(body, body * army_tint.rgb * 1.25, tint_mix * (1.0 - red_keep));
 	body = mix(body, flash_color.rgb, clamp(flash_v, 0.0, 1.0));
 	float g = ghost_color.a;
 	// 칸 안 세로 위치 (0 위, 1 아래): 칸 크기(cell_px)가 있으면 칸 안 자리로 바로 (칸 가운데가 0; 큰 칸 동작도 몸은 가운데 cell_px), 없으면 그림 전체 기준.
