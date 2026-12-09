@@ -68,7 +68,8 @@ static func in_arc(nodes: Array, from: Vector2, facing: Vector2, radius: float, 
 			continue
 		var offset := node.global_position - from
 		var d := offset.length()
-		if d > radius:
+		var body := (node as Enemy).data.body_radius if node is Enemy and (node as Enemy).data else 0.0
+		if d > radius + body:  # 몸 가장자리가 닿으면 맞는다 (가운데가 아니라)
 			continue
 		# 몸에 붙어 있는 적은 방향과 무관하게 맞는다.
 		if d < 1.0 or dir.dot(offset / d) >= cos_half:
