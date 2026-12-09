@@ -1,0 +1,37 @@
+class_name ChargePlant
+extends RefCounted
+## 모으기 박힘 (사용자 12-09 '이동하다가 딱 박히지가 않는다'): 걷다 모으기를 시작하면 미끄러짐 없이 그 자리에 서고,
+## 놓으면 release_plant초 동안 발이 박혀 스틱을 쥐고 있어도 걷지 않는다 (그 순간 먹 먼지 한 번).
+## 예전: 모으기 잠금(walk_locked)이 걷기 감속(move_decel_time 0.08~0.13초)으로 13~27px 미끄러졌고,
+## 놓자마자 잠금이 풀려 쥔 스틱대로 걸어 나갔다 (0.3초에 60~100px). 맞아서 밀리는 것(피격 반동·넉백)은 그대로 둔다.
+
+
+## 걷기·내닫기 끝 미끄러짐을 지우고 sec초 제자리. dust면 발밑 먼지 (걷던 쪽으로).
+static func stop(p: Player, sec: float, dust: bool) -> void:
+	if p == null:
+		return
+	var v := p.walk_velocity()
+	p._walk_vel = Vector2.ZERO
+	p.velocity = Vector2.ZERO
+	p._glide_left = 0.0
+	if not p._recoil_hurt:
+		p._recoil_left = 0.0
+	p.stand_left = maxf(p.stand_left, sec)
+	p.walk_locked = true
+	if dust:
+		_dust(p, v)
+
+
+## 이번 틱 모으기가 막 시작됐으면 바로 선다 (SkillFlow.tick이 잠금을 켜기 전에 부른다).
+static func on_tick(p: Player, charging: bool) -> void:
+	if p and charging and not p.walk_locked:
+		stop(p, 0.0, p.walk_velocity().length() > p.move_speed * 0.3)
+
+
+static func _dust(p: Player, v: Vector2) -> void:
+	var parent := p.get_parent()
+	if parent == null:
+		return
+	for n in parent.get_children():
+		if n is PlayerGroundFx and (n as PlayerGroundFx).player == p:
+			(n as PlayerGroundFx).plant_dust(v)

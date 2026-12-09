@@ -164,7 +164,10 @@ func _shoot(slot: SkillCaster.Slot, out: String, seconds: float, scale: float) -
 	GameTime.set_base(scale)  # 느린 시간 (Engine.time_scale은 GameTime이 1로 되돌려 촘촘히 안 찍혔다)
 	var fin := OS.get_environment("HH_FIN_AB") != ""
 	var evade := {"right": Vector2.RIGHT, "left": Vector2.LEFT, "down": Vector2.DOWN}.get(OS.get_environment("HH_GIF_EVADE"), Vector2.ZERO) as Vector2
-	if evade != Vector2.ZERO:
+	var plant := OS.get_environment("HH_GIF_PLANT")  # 1 = 걷다 모으기·떼기 (스틱 계속), 2 = 누를 때 스틱 뗌: 미끄러짐 px 찍음
+	if plant != "":
+		_plant_probe(plant == "1")
+	elif evade != Vector2.ZERO:
 		player.request_dash(evade)
 	elif OS.get_environment("HH_GIF_NO_CAST") != "1":  # 1 = 기술 없이 평타만 (세종 문자탄 갈래)
 		if fin and slot == SkillCaster.Slot.TAP:  # 넷째 탭 마무리처럼 (칼 박힘·누르는 순간 멈칫, TapChain과 같은 순서)
@@ -237,3 +240,32 @@ func _ring(n: int) -> void:
 			e.speed_mult = 0.0
 			e.health.max = 99999
 			e.health.current = 99999
+
+
+## 걷다 모으기·떼기 (사용자 12-09 '이동하다가 딱 박히지 않는다'): 0.5초 오른쪽으로 걷고 누름, 1.4초 모은 뒤 뗌.
+## 미끄러짐 = 누른 뒤 0.4초 동안 간 거리, 뗀 뒤 = 뗀 뒤 0.3초 동안 간 거리 (스틱을 계속 쥐면 걷기가 섞인다). PLANT 줄로 찍는다.
+func _plant_probe(hold_stick: bool) -> void:
+	var t0 := Time.get_ticks_usec() / 1_000_000.0
+	var marks := {}
+	var phase := 0
+	while true:
+		var now := Time.get_ticks_usec() / 1_000_000.0 - t0
+		var stick := now < 0.5 or (hold_stick and now < 2.6)
+		player.move_input = Vector2.RIGHT if stick else Vector2.ZERO
+		if phase == 0 and now >= 0.5:
+			marks["press"] = player.global_position.x
+			caster.on_press(0, Time.get_ticks_usec() / 1_000_000.0)
+			phase = 1
+		elif phase == 1 and now >= 0.9:
+			marks["press_end"] = player.global_position.x
+			phase = 2
+		elif phase == 2 and now >= 1.9:
+			marks["release"] = player.global_position.x
+			caster.on_release(0, Time.get_ticks_usec() / 1_000_000.0)
+			phase = 3
+		elif phase == 3 and now >= 2.2:
+			marks["release_end"] = player.global_position.x
+			print("PLANT %s stick=%s press_slide=%.1f release_drift=%.1f" % [player.hero.id, hold_stick,
+				float(marks["press_end"]) - float(marks["press"]), float(marks["release_end"]) - float(marks["release"])])
+			return
+		await physics_frame

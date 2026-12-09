@@ -75,6 +75,7 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 		ctx.aim_power = c.aim.power
 		ctx.aim_reach_chosen = ctx.aim_steered
 		c.last_charge = charge
+		ChargePlant.stop(player, d.charge_scaling.release_plant if d.charge_scaling else 0.22, true)  # 놓는 순간 박힘 (12-09)
 	elif slot == SkillCaster.Slot.DASH and c.dash_aim != Vector2.ZERO:  # 내닫기 뒤 자동이 뒤·옆 적 쪽으로 (DashAutoSkill.fallback)
 		ctx.set_meta(&"dash_aim", c.dash_aim)  # 다른 겨눔(aim_dir, 집 소환 등)과 섞이지 않는 따로 된 칸 (검토 12-08)
 	c.dash_aim = Vector2.ZERO
@@ -102,6 +103,7 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	var player := c.player
 	if player:
 		player.stand_left = maxf(player.stand_left - delta, 0.0)
+		ChargePlant.on_tick(player, c._is_charging_alive())  # 모으기 시작: 미끄러짐 없이 그 자리 (12-09)
 		player.walk_locked = c._is_charging_alive() or player.stand_left > 0.0  # 모으는 동안 이동 잠금 (끌기는 조준만), 칼바람 칼질 동안 제자리
 	for k in c._cd.keys():
 		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
