@@ -2,15 +2,15 @@
   "name": "my_raid_warrior",
   "model": "res://assets/models/meshy/my_raid_warrior/web.glb",
   "ortho_size": 2.4,
-  "frame": 160,
+  "frame": 256,
   "style": "ink",
   "ink": {
-    "inner_line": 0.1,
+    "inner_line": 0.0,
     "line_px": 1.6,
-    "wash_amount": 0.5,
-    "grain": 0.05
+    "wash_amount": 0.25,
+    "grain": 0.0
   },
-  "lossy_quality": 0.5,
+  "lossy_quality": 0.75,
   "anims": [
     {
       "key": "idle",
@@ -103,17 +103,8 @@
       ]
     }
   ],
-  "recolor": {
-    "stops": [
-      "#141110",
-      "#4a1a18",
-      "#ae2e2e",
-      "#e8c890"
-    ],
-    "mix": 0.9,
-    "gain": 1.8,
-    "contrast": 1.15,
-    "roughness": 0.65,
-    "specular": 0.25
+  "light": {
+    "key": 1.7,
+    "ambient": 1.1
   }
 }

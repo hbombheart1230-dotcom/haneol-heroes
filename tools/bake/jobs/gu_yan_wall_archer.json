@@ -2,15 +2,15 @@
   "name": "gu_yan_wall_archer",
   "model": "res://assets/models/meshy/gu_yan_wall_archer/web.glb",
   "ortho_size": 2.2,
-  "frame": 160,
+  "frame": 256,
   "style": "ink",
   "ink": {
-    "inner_line": 0.1,
+    "inner_line": 0.0,
     "line_px": 1.6,
-    "wash_amount": 0.5,
-    "grain": 0.05
+    "wash_amount": 0.25,
+    "grain": 0.0
   },
-  "lossy_quality": 0.5,
+  "lossy_quality": 0.75,
   "anims": [
     {
       "key": "idle",
@@ -82,17 +82,8 @@
       "end": 2.4
     }
   ],
-  "recolor": {
-    "stops": [
-      "#101716",
-      "#2e4d48",
-      "#6fa49a",
-      "#dcdccd"
-    ],
-    "mix": 0.9,
-    "gain": 1.8,
-    "contrast": 1.15,
-    "roughness": 0.65,
-    "specular": 0.25
+  "light": {
+    "key": 1.7,
+    "ambient": 1.1
   }
 }
