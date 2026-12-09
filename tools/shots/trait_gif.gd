@@ -3,9 +3,9 @@ extends SceneTree
 ##   땅굴 공병(요동) → 검은 자객 그림자 걸음(명량) → 붉은 자객 분신(노량). 영웅은 서서 치지 않는다 (재주만 보이게).
 ## '전'은 19.0 코드 위에 이 도구만 얹은 가지에서, '후'는 작업 가지에서 같은 명령으로 찍는다.
 ## godot --path . --resolution 720x1280 -s res://tools/shots/trait_gif.gd -- <출력 폴더> [한 적 초=4.5]
-## 출력: <폴더>/f_000.png… (360×640) + times.txt + 콘솔 "TRAIT ... draws avg/max".
+## 출력: <폴더>/f_000.png… (영웅 둘레 360×640 원래 크기) + times.txt + 콘솔 "TRAIT ... draws avg/max".
 
-const ORDER := [["yodong_sapper", 380.0], ["myeong_dark_ninja", 300.0], ["noryang_assassin", 430.0]]
+const ORDER := [["yodong_sapper", 260.0], ["myeong_dark_ninja", 230.0], ["noryang_assassin", 330.0]]
 const OUT_SIZE := Vector2i(360, 640)
 
 
@@ -55,7 +55,8 @@ func _run() -> void:
 		draws.append(int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)))
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGBA8)
-		img.resize(OUT_SIZE.x, OUT_SIZE.y, Image.INTERPOLATE_BILINEAR)
+		var c := (img.get_size() / 2 - OUT_SIZE / 2).clamp(Vector2i.ZERO, img.get_size() - OUT_SIZE)
+		img = img.get_region(Rect2i(c, OUT_SIZE))  # 영웅 둘레를 원래 크기로 (2배 확대처럼, 재주가 작게 보이지 않게)
 		shots.append(img)
 		lines.append("%d %s" % [Time.get_ticks_msec() - t0, ORDER[idx][0]])
 		await process_frame
