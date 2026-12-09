@@ -241,6 +241,9 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	if s.halo_alpha > 0.0:  # 라: 바닥과 상관없이 넓고 진한 종이 테 (기술 효과 위에서도 먹 선이 뜬다)
 		under = Color(Ink.PAPER, maxf(under.a, s.halo_alpha))
 		extra = maxf(extra, s.halo_extra)
+	var oc := Color(s.elite_rim if tier == 1 else s.mid_rim, s.owner_rim_alpha)
+	if tier > 0:  # 적장: 한지 밑획도 주인 색 (크림 밑획이 횃불 빛과 섞여 금빛으로 읽히던 것, Codex 12-10)
+		under = Color(oc, under.a)
 	var gaps := s.gap_rate * (0.3 if flash else 1.0) * (s.big_gap_mult if big else 1.0)  # 짙어질 땐·큰 공격은 끊김이 줄어든다 (길게 이어진 획)
 	var runs: Array = []  # 끊기지 않은 토막 묶음 [시작, 끝] (점 번호)
 	var start := -1
@@ -270,7 +273,8 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
 	if tier > 0:  # 주인 테: 먹 획 바로 바깥 등급 색 붓 띠, 한지 밑획 위에 (밑획에 묻히던 것, 12-10 gif) (끊김 없이, 같은 묶음 = 그리기 호출 그대로)
-		var oc := Color(s.elite_rim if tier == 1 else s.mid_rim, s.owner_rim_alpha)
+		var edge := -_inward(pts) * ((w + extra) * 0.5 + s.owner_rim_width + s.owner_edge_width * 0.5)  # 바깥 먹 선: 밝은 바닥·효과 위에서도 테가 뜨게
+		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_edge_width, Color(Ink.INK, s.owner_rim_alpha), s, seed + 11.0, edge, true)
 		var out := -_inward(pts) * ((w + extra) * 0.5 + s.owner_rim_width * 0.5)  # 한지 밑획 바깥 가장자리 (크림 밑획에 묻히지 않게)
 		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_rim_width, oc, s, seed + 9.0, out, true)
 	# 판정 경계 속심: 매끈한 꺾은선 대신 끊김 없는 가는 붓 획 (같은 묶음 → 그리기 호출 하나 줄어듦, 2026-12-03 그림 검사 '매끈한 원')
