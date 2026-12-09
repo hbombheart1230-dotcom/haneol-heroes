@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 ##  - 해룡참·파도격·해일검기·반격: 시전 동작 동안 영웅을 기술 그림 위에 (#183 hero_over_fx).
 
 const HERO := "res://data/heroes/yi_sun_sin.tres"
+const WAVE := "res://data/heroes/yi_sun_sin_haeil_wave.tres"
 
 
 func _kit() -> SkillKit:
@@ -43,7 +44,7 @@ func test_big_skills_draw_the_hero_over_their_art() -> void:
 ## 해일검기 (사용자 9e19cfb "맞는 범위도 그림에 맞추긴 해야지"): 판정 = 물결 그림의 눈에 보이는 몸통 캡슐 (Projectile.hit_body).
 ## 바로 놓음·다 모음 모두 캡슐 폭 = 그림 몸통 높이, 앞 끝 = 그림 앞 끝 근처. 뒤 날·잔상은 흐리게 (back_alpha).
 func test_haeil_hit_is_the_visible_wave_body() -> void:
-	var haeil := _kit().charge as HaeilSkill
+	var haeil := load(WAVE) as HaeilSkill  # 4번은 칼바람이 되었고, 예전 물결은 원정 도움(home_summon)에 남음
 	assert_bool(haeil.hit_body.has_area()).is_true()
 	assert_float(haeil.crest_reach).is_equal(0.0)
 	assert_float(haeil.back_alpha).is_less(1.0)
