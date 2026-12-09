@@ -14,6 +14,8 @@ static func apply_if_asked() -> void:
 	d.dash_catch_px = 0.0
 	d.hard_frac = 0.0
 	d.hard_stagger = 0.0
+	d.mid_stagger = 0.0
+	d.mid_stagger_cd = 0.0
 	d.chain_melee = false
 	d.hop_pitch_step = 0.0
 	d.flash_len = 0.0

@@ -41,11 +41,16 @@ static func is_hard(en: Enemy) -> bool:
 	return en != null and en.data != null and (en.data.is_elite or en.data.is_boss or en.data.boss_feel != null)
 
 
+## 중간 우두머리 (지휘관 느낌, 우두머리 아님): 큰 몫·긴 묶임 없음.
+static func is_mid(en: Enemy) -> bool:
+	return en != null and en.data != null and en.data.boss_feel != null and not en.data.is_boss
+
+
 ## 탄 피해 → 되날아가는 피해 (쏜 적이 단단하면 elite_mult배, 적어도 1).
 static func damage_for(arrow_damage: int, shooter: Variant, d: ArrowDeflectData) -> int:
 	var en: Enemy = MetaRef.valid(shooter) as Enemy
 	var k := d.elite_mult if is_hard(en) else 1.0
-	if is_hard(en) and not en.data.is_boss and d.hard_frac > 0.0 and en.health:  # 정예·중간: 큰 몫 (12-09 '더 죽여')
+	if is_hard(en) and not en.data.is_boss and not is_mid(en) and d.hard_frac > 0.0 and en.health:  # 정예만 큰 몫 (12-09 '더 죽여'; 중간은 12-10 뺌)
 		return maxi(maxi(roundi(arrow_damage * k), roundi(en.health.max * d.hard_frac)), 1)
 	return maxi(roundi(arrow_damage * k), 1)
 

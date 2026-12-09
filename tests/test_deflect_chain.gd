@@ -7,6 +7,7 @@ const ARCHER := preload("res://data/enemies/archer.tres")
 const BOW_ELITE := preload("res://data/enemies/gu_khitan_bow.tres")
 const MELEE := preload("res://data/enemies/chaser.tres")
 const MELEE_ELITE := preload("res://data/enemies/waegun_elite.tres")
+const BOW_MID := preload("res://data/enemies/khitan_bow_captain.tres")
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
 const DT := 1.0 / 60.0
 
@@ -150,6 +151,23 @@ func test_elite_takes_chunk_and_staggers() -> void:
 	assert_int(el.health.current).is_less(hp0)
 	assert_bool(EnemyHits.is_armored(el)).is_true()  # 정예라도
 	assert_bool(el.reaction.is_staggered()).is_true()  # 실제로 묶임
+	assert_float(el.reaction.stagger_left).is_greater(ArrowDeflect.get_default().hard_stagger - 0.1)  # 1.5초
+
+
+## 지휘관(중간 우두머리)은 묶지 않는다 (12-10 메인): 큰 몫 없음, 0.4초 움찔만, 쿨 동안 다시 안 걸림.
+func test_mid_boss_flinches_only() -> void:
+	var d := ArrowDeflect.get_default()
+	assert_float(d.mid_stagger).is_equal_approx(0.4, 0.001)
+	assert_float(d.mid_stagger_cd).is_equal_approx(2.0, 0.001)
+	var mid := _enemy(BOW_MID, Vector2(400, 0))
+	assert_bool(ArrowDeflect.is_mid(mid)).is_true()
+	assert_bool(ArrowDeflect.is_mid(_enemy(BOW_ELITE, Vector2(400, 300)))).is_false()
+	var hp0 := mid.health.current
+	_deflect_from(mid)
+	assert_bool(mid.health.is_alive()).is_true()
+	assert_int(hp0 - mid.health.current).is_less(roundi(mid.health.max * d.hard_frac))  # 20% 덩어리 없음
+	assert_float(mid.reaction.stagger_left).is_less_equal(d.mid_stagger + 0.001)
+	assert_bool(EnemyHits.parry_stagger(mid, d.mid_stagger, 0.0, Vector2.ZERO, true)).is_false()  # 쿨 안: 다시 안 묶임
 
 
 func test_dash_catches_wider() -> void:
