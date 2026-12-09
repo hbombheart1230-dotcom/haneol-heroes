@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_bc")
 chip_frac = 0.3
-min_interval = 3.0
+min_interval = 1.2
