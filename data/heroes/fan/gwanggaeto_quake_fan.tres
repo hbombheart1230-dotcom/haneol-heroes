@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FanWaveData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fan_wave_data.gd" id="1_fan"]
+[ext_resource type="Texture2D" path="res://assets/vfx/lightning_strip.png" id="2_art"]
+
+[resource]
+resource_name = "앞 금 가르기"
+script = ExtResource("1_fan")
+deg = 90.0
+reach_mult = 1.35
+wave_time = 0.12
+radial = true
+art = ExtResource("2_art")
+crests = 3
+crest_size = Vector2(0, 48)
+crest_start_scale = 0.6
+start_px = 20.0
+fade_time = 0.7
+tint = Color(1, 0.95, 0.8, 1)
+ink_under = Color(0.08, 0.05, 0.04, 0.85)
+ink_width = 1.5

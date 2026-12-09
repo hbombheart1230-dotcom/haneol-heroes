@@ -12,6 +12,12 @@ extends Resource
 @export var wave_time: float = 0.14
 ## 몸 앞 이 몫(닿는 끝 대비) 안의 적은 누르는 순간 (휘감기의 시작 방향처럼 — 칼이 바로 닿는 거리).
 @export var near_share: float = 0.25
+## 금 가르기 (광개토 뇌진격, 사용자 12-09 '1번·3번 둘 다 제자리 원'): 켜면 그림이 부채 둘레에 서지 않고 몸에서 바깥으로 뻗어
+## 앞으로 갈라져 나간다 (그림 오른쪽 = 나아가는 쪽, 닿는 끝까지 드러남). crest_size.y = 굵기, crest_size.x는 안 씀.
+@export var radial: bool = false
+## 금 밑 먹 (radial만): 알파가 0보다 크면 같은 그림을 이 색·ink_width배 굵기로 먼저 깔아 모래 바닥에서도 금이 읽힌다.
+@export var ink_under: Color = Color(0, 0, 0, 0)
+@export var ink_width: float = 1.7
 @export_group("그림 (붓 파도 마루)")
 ## 파도 마루 그림 (오른쪽 = 나아가는 쪽).
 @export var art: Texture2D
@@ -26,3 +32,13 @@ extends Resource
 @export var tint: Color = Color(1, 1, 1, 0.95)
 ## 부채 가운데쯤 터지는 물보라·바닥 물 자국 (판 그림 없음, 입자·바닥만). 비면 없음.
 @export var burst_vfx: SkillVfxData
+
+
+## 부채 안 적 (닿는 끝 reach + 적 몸, 각도는 반각 + 0.15 여유 — 반격 부채와 같음). 해룡참·뇌진격이 같이 쓴다.
+func targets(ctx: SkillContext, center: Vector2, dir: Vector2, reach: float) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	var half := deg_to_rad(deg) * 0.5
+	for en in ctx.enemies_in_radius(center, reach):
+		if absf(dir.angle_to(en.global_position - center)) <= half + 0.15:
+			out.append(en)
+	return out

@@ -1,6 +1,6 @@
 class_name QuakeSkill
 extends SkillDef
-## 광개토대왕 · 뇌진격(가칭): 대검으로 땅을 내리찍어 주변에 충격파 + 기절.
+## 광개토대왕 · 뇌진격(가칭): 대검으로 땅을 내리찍어 충격파 + 기절. fan이 있으면 앞으로만 땅이 갈라진다 (원은 3번 정복자의 일격).
 ## 충격파는 적마다 쿵-쾅 (beats번, BeatHits): 적은 타수에 무게, 총 피해는 그대로 나눠 마지막 타가 크게, 밀기·날리기는 마지막 타에.
 
 @export var radius: float = 180.0
@@ -14,6 +14,9 @@ extends SkillDef
 @export var launch_px: float = 0.0
 ## 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
+## 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원 + 날리기'): 있으면 원 대신 겨눈 쪽(SkillAim.cone_dir) 부채만 친다 —
+## 닿는 끝 radius × fan.reach_mult (성장 배율 그대로), 뒤는 못 맞힘. 그림은 FanWaveFx 금(radial). 비면 예전 원.
+@export var fan: FanWaveData
 @export_group("박자 (BeatHits, 쿵-쾅)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중.
 @export var beats: int = 2
@@ -49,7 +52,8 @@ func _strike_now(ctx: SkillContext) -> SkillRun:
 
 ## 충격파 한 번 (적마다 beats타). 맞을 적 수.
 func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
-	var targets := BeatHits.alive(ctx.enemies_in_radius(center, radius))
+	var dir := SkillAim.cone_dir(ctx, center) if fan else Vector2.ZERO
+	var targets := BeatHits.alive(fan.targets(ctx, center, dir, reach()) if fan else ctx.enemies_in_radius(center, radius))
 	if beats <= 1:
 		for en in targets:
 			ComboSteps.push_out(en, center, launch_px, knockback)
@@ -63,14 +67,23 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
 		for b in range(1, beats):
 			var last := b == beats - 1
 			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
-	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	if fan:
+		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
+		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.5)  # 쿵 소리·떨림·무대 장치는 부채 가운데
+	else:
+		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()
 
 
+## 닿는 끝 (px, 성장 배율 전): 부채면 radius × reach_mult.
+func reach() -> float:
+	return radius * (fan.reach_mult if fan else 1.0)
+
+
 ## 충격파 고리 + 흔들림 (박자마다, 마지막이 크다).
 func _ring(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> void:
-	if ctx.fx and range_rings:
+	if ctx.fx and range_rings and fan == null:
 		ctx.fx.add_ring(center, radius * scale, 0.4, fx_color)
 		ctx.fx.add_ring(center, radius * 0.5 * scale, 0.25, Color(1, 1, 1))
 	ctx.shake(shake)

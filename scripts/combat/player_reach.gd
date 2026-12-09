@@ -25,7 +25,11 @@ static func now(p: Player) -> float:
 static func tap_radius(d: SkillDef) -> float:
 	if d == null or not ("radius" in d):
 		return 0.0
-	var r := (d as HaeryongSkill).fan_reach() if d is HaeryongSkill else float(d.get("radius"))  # 부채 파도는 반경 × reach_mult
+	var r := float(d.get("radius"))
+	if d is HaeryongSkill:
+		r = (d as HaeryongSkill).fan_reach()  # 부채 파도는 반경 × reach_mult
+	elif d is QuakeSkill:
+		r = (d as QuakeSkill).reach()  # 앞 금 가르기도 같음
 	if SkillGrowthData.applies(d):
 		r *= SkillGrowthData.get_default().size_at(d.vfx_level)
 	return r

@@ -45,9 +45,33 @@ func _draw() -> void:
 	var dist := lerpf(data.start_px, reach - data.crest_size.x * 0.25, k)
 	var sc := lerpf(data.crest_start_scale, 1.0, k)
 	var col := Color(data.tint, data.tint.a * fade * minf(_t / 0.04, 1.0))
+	if data.radial:
+		_draw_cracks(tex, k, half, col)
+		return
 	for i in count:
 		var a := dir.angle() + lerpf(-half, half, (i + 0.5) / float(count))
 		var size := data.crest_size * sc
 		draw_set_transform(Vector2.from_angle(a) * dist, a + PI * 0.5, Vector2.ONE)  # 긴 쪽이 부채 둘레, 마루 꼭대기가 바깥 = 펴지는 물결 앞
 		draw_texture_rect(tex, Rect2(-size * 0.5, size), false, col)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 금 가르기 (FanWaveData.radial): 갈래마다 몸 앞 start_px에서 바깥으로, 그림 왼쪽부터 닿는 끝까지 드러난다 (늘이지 않고 잘라 보임).
+## 가운데 갈래가 가장 길고 바깥 갈래는 조금 짧다.
+func _draw_cracks(tex: Texture2D, k: float, half: float, col: Color) -> void:
+	var full := maxf(reach - data.start_px, 1.0)
+	var h := data.crest_size.y * lerpf(data.crest_start_scale, 1.0, k)
+	var ts := tex.get_size()
+	var src := Rect2(0.0, 0.0, ts.x * k, ts.y)
+	var ink := Color(data.ink_under, data.ink_under.a * col.a)
+	for pass_i in 2:
+		if pass_i == 0 and data.ink_under.a <= 0.0:
+			continue
+		var hh := h * (data.ink_width if pass_i == 0 else 1.0)
+		for i in count:
+			var f := (i + 0.5) / float(count)
+			var a := dir.angle() + lerpf(-half, half, f)
+			var len_k := 1.0 - 0.15 * absf(f * 2.0 - 1.0)
+			draw_set_transform(Vector2.from_angle(a) * data.start_px, a, Vector2.ONE)
+			draw_texture_rect_region(tex, Rect2(0.0, -hh * 0.5, full * len_k * k, hh), src, ink if pass_i == 0 else col)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

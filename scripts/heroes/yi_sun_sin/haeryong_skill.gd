@@ -168,12 +168,7 @@ func fan_dir(ctx: SkillContext, center: Vector2) -> Vector2:
 
 ## 부채 안 적 (닿는 끝 + 적 몸, 각도는 반각 + 0.15 여유 — 반격 부채와 같음).
 func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enemy]:
-	var out: Array[Enemy] = []
-	var half := deg_to_rad(fan.deg) * 0.5
-	for en in ctx.enemies_in_radius(center, fan_reach()):
-		if absf(dir.angle_to(en.global_position - center)) <= half + 0.15:
-			out.append(en)
-	return out
+	return fan.targets(ctx, center, dir, fan_reach())
 
 
 ## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
