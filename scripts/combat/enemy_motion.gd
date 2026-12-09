@@ -33,11 +33,24 @@ static func run_rate(e: Enemy, speed: float) -> float:
 	return clampf(base * stride_fix(ratio, d) * jitter(e, d), d.rate_min, d.rate_max)
 
 
-## 적마다 다른 재생 배율 (1 ± rate_jitter), 같은 적이면 늘 같다.
+## 무리의 우두머리 (정예·중간 우두머리): 반 박자 엇갈려 느리게.
+static func leader(e: Enemy) -> bool:
+	return e.data != null and (e.data.is_elite or e.data.boss_feel != null) and not e.data.is_boss
+
+
+## 박자 무리 번호 0..n-1 (같은 적이면 늘 같다).
+static func group(e: Enemy, d: EnemyMotionData) -> int:
+	return int(e.get_instance_id() / 3) % maxi(d.rhythm_groups, 1)
+
+
+## 적의 재생 배율: 박자 무리마다 -rate_jitter·0·+rate_jitter, 우두머리는 leader_rate.
 static func jitter(e: Enemy, d: EnemyMotionData) -> float:
 	if not d.desync:
 		return 1.0
-	return 1.0 + d.rate_jitter * (float(e.get_instance_id() % 1000) / 500.0 - 1.0)
+	if leader(e):
+		return d.leader_rate
+	var n := maxi(d.rhythm_groups, 1)
+	return 1.0 + d.rate_jitter * (float(group(e, d)) / maxf(n - 1, 1) * 2.0 - 1.0) if n > 1 else 1.0
 
 
 ## 보는 쪽을 want 쪽으로 상한만큼만 돌린다 (from이 없으면 바로).
@@ -80,8 +93,9 @@ static func start_frame(e: Enemy, anim: String) -> void:
 	if not d.enabled or not d.desync or not sheet.is_loop(anim) or e.sprite == null:
 		return
 	var n := sheet.frame_count(anim)
-	if n > 1:
-		e.sprite.frame = int(e.get_instance_id() / 7) % n
+	if n > 1:  # 박자 무리마다 한 바퀴의 1/n씩, 우두머리는 반 바퀴 엇갈림
+		var k := 0.5 if leader(e) else float(group(e, d)) / float(maxi(d.rhythm_groups, 1))
+		e.sprite.frame = int(k * n) % n
 
 
 ## 밀린 뒤 다시 서기 [눌림 Vector2, 기울기 rad]: 밀림 빠르기에 비례 (상태 없이 밀림이 잦아들면 저절로 선다).

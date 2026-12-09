@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="DashCopyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/dash_copy_data.gd" id="1"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/trait_ink_burst.tres" id="2_burst"]
 
 [resource]
 script = ExtResource("1")
@@ -13,4 +12,3 @@ cooldown = 2.0
 streak_width = 26.0
 streak_color = Color(0.05, 0.04, 0.07, 0.55)
 streak_life = 0.35
-burst_vfx = ExtResource("2_burst")

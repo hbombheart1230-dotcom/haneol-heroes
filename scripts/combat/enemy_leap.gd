@@ -64,7 +64,8 @@ static func start(e: Enemy) -> void:
 		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(StringName(c.name)):
 			(c as CanvasItem).visible = false
 			s._hidden.append(c)
-	s._trail_on = s.style == EnemyAttackData.LeapStyle.BURROW or d.leap_behind_px > 0.0  # 땅굴 둔덕 · 그림자 걸음 먹 자취 (12-09 보이게)
+	s._trail_on = s.style == EnemyAttackData.LeapStyle.BURROW  # 땅굴: 지나온 자리 금 (12-09)
+	mark(e, d)  # 재주 하나에 모양 하나 (Codex 12-09): 그림자 걸음 = 검은 잔상, 땅굴 = 땅 갈라짐
 	puff(e)  # 사라지는(뛰어오르는) 자리에 연기·흙 (smoke_vfx 있을 때만)
 	if e.health:
 		s._was_damageable = e.health.damageable
@@ -159,6 +160,16 @@ static func behind_goal(p: Player, gap: float) -> Vector2:
 	return WalkArea.clamp_point(p.walk_area, goal) if p.walk_area.size() >= 3 else goal
 
 
+## 재주 표시: 그림자 걸음(뒤로 돌아 나타남)은 검은 잔상, 땅굴은 땅 갈라짐. 뛰기는 없음 (착지 먼지가 따로).
+static func mark(e: Enemy, d: EnemyAttackData) -> void:
+	if d == null:
+		return
+	if d.leap_style == EnemyAttackData.LeapStyle.BURROW:
+		CrackMark.spawn(e.get_parent(), e.global_position, e.body_radius * e.size_mult * 2.4)
+	elif d.leap_behind_px > 0.0:
+		AfterImage.spawn(e, AfterImage.BLACK)
+
+
 ## 그림자 걸음 연기 (공격의 smoke_vfx, 없으면 없음).
 static func puff(e: Enemy) -> void:
 	var d := e.attack.data if e.attack else null
@@ -172,6 +183,7 @@ func _restore() -> void:
 		enemy.remove_meta(LEAP_GOAL)
 		if enemy.attack and enemy.attack.data and (style != EnemyAttackData.LeapStyle.JUMP or enemy.attack.data.leap_behind_px > 0.0):
 			puff(enemy)  # 나타나는 자리에 연기 (그림자 걸음)·흙 터짐 (땅굴). 뛰기는 착지 먼지가 따로
+			mark(enemy, enemy.attack.data)
 	for c in _hidden:
 		if is_instance_valid(c):
 			c.visible = true
@@ -203,16 +215,21 @@ func _grow_trail(delta: float) -> void:
 		_trail.append([at, dir, 0.0])
 
 
-func _draw_trail() -> void:
+func _draw_trail() -> void:  # 지나온 자리 금: 점을 이어 꺾인 먹 금 한 줄 (12-09 Codex: 땅굴 = 또렷한 금, 둔덕 덩어리 대신)
 	var f := LeapFeelData.default()
 	var k := enemy.size_mult if is_instance_valid(enemy) else 1.0
-	for t: Array in _trail:
-		var fade := 1.0 - float(t[2]) / maxf(f.trail_life, 0.01)
-		var d: Vector2 = t[1]
-		var ln := f.trail_len * k
-		var w := f.trail_width * k * (0.6 + 0.4 * fade)
-		draw_set_transform(to_local(t[0]), d.angle(), Vector2(1.0, 0.55))  # 납작한 둔덕 (붓 결 그림, 기본 도형 금지 12-02)
-		draw_texture_rect(InkPaint.EDGE, Rect2(-ln * 0.5, -w * 0.5, ln, w), false, Color(color, f.trail_alpha * fade))
+	for i in range(1, _trail.size()):
+		var a: Vector2 = to_local(_trail[i - 1][0])
+		var b: Vector2 = to_local(_trail[i][0])
+		var fade := 1.0 - float(_trail[i][2]) / maxf(f.trail_life, 0.01)
+		var side := (b - a).orthogonal().normalized() * (4.0 if i % 2 == 0 else -4.0) * k  # 지그재그
+		var m := (a + b) * 0.5 + side
+		var w := f.trail_width * k * (0.5 + 0.5 * fade)
+		for seg in [[a, m], [m, b]]:
+			var p: Vector2 = seg[0]
+			var d: Vector2 = (seg[1] as Vector2) - p
+			draw_set_transform(p, d.angle(), Vector2.ONE)
+			draw_texture_rect(InkPaint.STROKE, Rect2(0.0, -w * 0.5, d.length() * 1.15, w), false, Color(color, f.trail_alpha * fade))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

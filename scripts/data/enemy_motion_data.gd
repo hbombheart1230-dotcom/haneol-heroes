@@ -28,9 +28,12 @@ static var _cache: EnemyMotionData
 @export var recover_crouch: float = 0.09
 @export var recover_full_speed: float = 320.0
 @export_group("무리 박자 흩기")
-## 걷기·쉬기 그림을 새로 틀 때 적마다 다른 칸에서 시작하고, 재생 빠르기를 ±이만큼 다르게.
+## 걷기·쉬기 그림을 박자 무리 rhythm_groups개로 나눠 (시작 칸을 한 바퀴의 1/n씩, 빠르기를 무리마다 ±rate_jitter) 같이 나온 적이
+## 발맞춰 걷지 않게. 정예·중간 우두머리(무리의 우두머리)는 반 박자 엇갈려 leader_rate로 (12-09 Codex: 우두머리 하나 엇박 + 2~3 박자 무리).
 @export var desync: bool = true
-@export var rate_jitter: float = 0.08
+@export var rate_jitter: float = 0.1
+@export var rhythm_groups: int = 3
+@export var leader_rate: float = 0.82
 
 
 static func get_default() -> EnemyMotionData:

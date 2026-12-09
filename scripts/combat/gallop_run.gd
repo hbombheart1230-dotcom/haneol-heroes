@@ -99,10 +99,12 @@ static func busy_velocity(e: Enemy) -> Vector2:
 		g.run_out = true
 		g.speed = base * d.run_mult
 		hooves(e, g, d)
+		shove(e, g, d)
 		return Vector2.ZERO
 	if a.state == EnemyAttack.State.WINDUP:
 		g.heading = a.aim_dir
 		g.approach(base * d.windup_run, dt, d)
+		shove(e, g, d)
 	else:
 		g.approach(base * d.turn_mult, dt, d)
 	hooves(e, g, d)
@@ -147,3 +149,23 @@ static func hooves(e: Enemy, g: GallopRun, d: GallopData) -> void:
 		Feedback.vfx_burst(d.dust_vfx, foot, -g.heading)
 	if d.hoof_sfx != &"":
 		Feedback.instance.play(d.hoof_sfx, 0.08, d.hoof_pitch * randf_range(0.94, 1.06))
+
+
+## 앞길의 졸병을 달리는 쪽 옆으로 밀친다 (말이 사람 무리를 가르며 지나감, 그림이 겹쳐 안 읽히던 것). 기마·정예 이상은 안 민다.
+static func shove(e: Enemy, g: GallopRun, d: GallopData) -> void:
+	if d.shove_px <= 0.0 or not e.is_inside_tree():
+		return
+	var reach := e.body_radius * e.size_mult + d.shove_px
+	for n in EnemySteer.peers(e.get_tree()):
+		var o := n as Enemy
+		if o == null or o == e or not is_instance_valid(o) or o.data == null or o.data.is_elite or o.data.boss_feel or o.data.is_boss 				or active(o) or o.health == null or o.health.is_dead():
+			continue
+		var off := o.global_position - e.global_position
+		var along := off.dot(g.heading)
+		if along < -8.0 or along > reach * 1.6 or absf(off.cross(g.heading)) > reach:
+			continue
+		var side := g.heading.orthogonal()
+		if off.dot(side) < 0.0:
+			side = -side
+		if o.knockback.dot(side) < d.shove_knock * 0.5:  # 한 번 밀린 적은 밀림이 잦아들 때까지 다시 안 민다
+			o.apply_knockback(side * d.shove_knock)

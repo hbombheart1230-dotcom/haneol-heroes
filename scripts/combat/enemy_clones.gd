@@ -22,7 +22,7 @@ static func setup(e: Enemy) -> void:
 		e.health.killable = false
 		var real := MetaRef.live(e, DECOY) as Enemy
 		if real and real.data and real.data.clones:
-			e.modulate.a = real.data.clones.decoy_alpha  # 가짜는 살짝 비침 (몸 노드 — 그림 노드 색은 맞음 번쩍임이 프레임마다 씀)
+			e.modulate = Color(AfterImage.INK.r * 1.6, AfterImage.INK.g * 1.6, AfterImage.INK.b * 1.4, real.data.clones.decoy_alpha)  # 가짜는 비치는 먹빛 사본 (12-09 Codex: 분신 = 먹 사본) (몸 노드 — 그림 노드 색은 맞음 번쩍임이 프레임마다 씀)
 		e.health.damaged.connect(func(_a: Node, _b: int, _c: int, _d: int, _f: float, _g: int) -> void: vanish(e), CONNECT_ONE_SHOT)
 		e.health.not_killable.connect(func(_a: Node) -> void: vanish(e), CONNECT_ONE_SHOT)  # 체력 이상 한 방은 damaged 없이 이쪽만 (독립 검토)
 		return
@@ -47,6 +47,7 @@ static func vanish(e: Enemy) -> void:
 	var d := real.data.clones if real and real.data else null
 	if d and d.puff:
 		Feedback.vfx_burst(d.puff, e.global_position, Vector2.UP)
+	AfterImage.spawn(e, AfterImage.INK, 0.35)  # 먹 사본이 흩어진다
 	e.queue_free()
 
 
@@ -102,6 +103,7 @@ func split(hero_at: Vector2) -> void:
 	spots.erase(real_at)
 	var src := enemy.data
 	for p in spots:
+		AfterImage.spawn(enemy, AfterImage.INK, 0.4, p)  # 진짜 자리에서 먹 사본이 갈라져 나간다
 		var d := sp.spawn_at(decoy_data(src), p, func(x: Enemy) -> void: x.set_meta(DECOY, enemy), true)
 		if d:
 			_decoys.append(d)

@@ -10,15 +10,15 @@
 script = ExtResource("2_attack")
 kind = 4
 anim = &"run"
-trigger_range = 300.0
+trigger_range = 340.0
 windup = 0.6
-length = 430.0
+length = 480.0
 width = 80.0
 damage = 15
 cooldown = 1.8
 recovery = 0.35
 charge_time = 0.3
-slide_px = 70.0
+slide_px = 120.0
 
 [resource]
 script = ExtResource("1_enemy")

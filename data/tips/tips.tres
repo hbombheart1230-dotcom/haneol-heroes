@@ -55,7 +55,7 @@ script = ExtResource("2_tip")
 id = &"meet_noryang_assassin"
 event = &"meet_noryang_assassin"
 text = "왜군 붉은 자객 — 분신
-셋으로 갈라집니다. 발밑 그림자가 진짜입니다"
+셋으로 갈라집니다. 비치는 먹빛은 가짜입니다"
 seconds = 5.0
 
 [sub_resource type="Resource" id="meet_noryang_dark_ninja"]
