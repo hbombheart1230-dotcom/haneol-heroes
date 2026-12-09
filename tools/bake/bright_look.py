@@ -61,8 +61,11 @@ def _mul(t, key, k, default):
     m = re.search(r"^%s = ([0-9.\-]+)$" % key, t, re.M)
     if m:
         return t.replace(m.group(0), "%s = %s" % (key, round(float(m.group(1)) * k, 4)))
-    # 기본값이면 [resource] 바로 아래에 줄을 새로 넣는다 (하위 자원 줄이 아니라)
-    return t.replace("\n[resource]\n", "\n[resource]\n%s = %s\n" % (key, round(default * k, 4)), 1) if default else t
+    # 기본값이면 [resource]의 script 줄 바로 아래에 새로 넣는다 (script보다 먼저 오면 Godot이 버린다)
+    s = re.search(r"^\[resource\]\nscript = .*$", t, re.M)
+    if not default or s is None:
+        return t
+    return t[:s.end()] + "\n%s = %s" % (key, round(default * k, 4)) + t[s.end():]
 
 
 if __name__ == "__main__":

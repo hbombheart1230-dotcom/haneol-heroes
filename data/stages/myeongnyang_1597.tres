@@ -156,8 +156,8 @@ has_boss_at = true
 boss_at = Vector2(-1, -1114)
 
 [resource]
-enemy_clarity = ExtResource("clarity")
 script = ExtResource("1_theme")
+enemy_clarity = ExtResource("clarity")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("ev_myeongnyang_whirlpool")])
 id = &"myeongnyang_1597"

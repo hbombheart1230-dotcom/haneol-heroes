@@ -7,6 +7,6 @@
 script = ExtResource("1_clarity")
 ghost_scale = 0.6
 halo_scale = 0.3
-lift_add = 0.18
+lift_add = 0.26
 contrast_mult = 1.2
 saturation = 1.15
