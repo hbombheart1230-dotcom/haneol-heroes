@@ -96,6 +96,11 @@ func test_ramped_art_packs_ramp_flag() -> void:
 	assert_float(d.ink_color(1.0, 1.0).g).is_greater_equal(0.5)
 
 
+## 띠 없이 그려진 색 그대로 쓰는 그림: 광개토 3번 갈라짐·도장은 금·먹색만 (12-09 사용자 승인 "2·3번 보라·금 둥근 원" →
+## 2번 보랏빛 줄과 색으로도 갈리게). 기술 모습 성장 꾸밈(물듦·먹 꼬리·4단계 표지)도 이 둘에는 안 붙는다.
+const OWN_COLOUR := ["gwanggaeto_conqueror.tres", "gwanggaeto_conqueror_stamp.tres"]
+
+
 func test_each_hero_art_uses_its_own_ramp() -> void:  # 사용자 결정 2026-12-02: 광개토·세종 띠 켬 (안 다)
 	for pair in [["gwanggaeto", "gw"], ["sejong", "sj"], ["shin_saimdang", "sa"]]:  # 사임당 띠 켬 2026-12-02
 		var r := load("res://data/vfx/ramp/%s.tres" % pair[0]) as VfxRamp
@@ -106,7 +111,7 @@ func test_each_hero_art_uses_its_own_ramp() -> void:  # 사용자 결정 2026-12
 				var fname := f.trim_suffix(".remap")
 				if fname.begins_with(dir_prefix[1]) and fname.ends_with(".tres"):
 					var art := load(dir_prefix[0] + fname) as SkillVfxData
-					if art.piece_mode == SkillVfxData.PieceMode.SCROLL:  # 두루마리는 그려진 색 그대로 (띠를 입히면 한지가 흰 네모로)
+					if art.piece_mode == SkillVfxData.PieceMode.SCROLL or OWN_COLOUR.has(fname):  # 두루마리는 그려진 색 그대로 (띠를 입히면 한지가 흰 네모로)
 						assert_object(art.ramp).override_failure_message(fname).is_null()
 						continue
 					assert_object(art.ramp).override_failure_message(fname).is_same(r)

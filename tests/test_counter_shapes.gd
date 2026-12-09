@@ -91,7 +91,7 @@ func test_gwanggaeto_conqueror_close_and_heavy() -> void:
 	assert_float(s.radius).is_less(280.0)
 	assert_float(s.radius).is_greater(s.core_radius)
 	assert_int(s.damage).is_equal(70)
-	assert_float(s.core_stop).is_equal_approx(0.1, 0.001)
+	assert_float(s.core_stop).is_equal_approx(0.13, 0.001)  # 도장 쾅 조금 더 무겁게 (12-09)
 	var near := _enemy_at(Vector2(100, 0))
 	var far := _enemy_at(Vector2(200, 0))
 	assert_float(s.core_mult(near, Vector2.ZERO)).is_equal_approx(1.3, 0.001)

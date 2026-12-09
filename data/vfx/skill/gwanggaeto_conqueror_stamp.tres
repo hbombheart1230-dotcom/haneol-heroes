@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/gw_seal.png" id="2_seal"]
+
+[resource]
+script = ExtResource("1_vfx")
+; 광개토 3번 정복자의 일격 마지막 쾅에 찍는 네모 정복 도장 (사용자 18.9 "2번·3번이 둘 다 둥근 원", 메인 12-09).
+; 가운데에 크게 찍혔다가 그대로 남아 식는다 (돌지 않음·커지지 않음). 그림: Codex $imagegen (README 외부 자산).
+gold_ring = false
+count = 0
+decal = ExtResource("2_seal")
+decal_size = 260.0
+decal_grow = 1.0
+decal_time = 0.9
+decal_fade_in = 0.03
+decal_spin = 0.0
+decal_layers = 1
+ink_shadow = Color(0.07, 0.05, 0.03, 0.55)
+ink_shadow_width = 1.8
+ink_shadow_size = 1.08

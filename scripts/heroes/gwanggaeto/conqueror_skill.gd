@@ -14,6 +14,8 @@ extends SkillDef
 @export var launch_px: float = 0.0
 ## 고리 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
 @export var ring_edge_px: float = 20.0
+## 마지막 쾅에 가운데 찍는 정복 도장 (사용자 18.9 "2번·3번이 둘 다 둥근 원" → 3번은 도장). 있으면 사방 직선 획 대신.
+@export var stamp_vfx: SkillVfxData
 @export_group("가까이 무겁게 (사용자 2026-12-07 ④A+⑤ 광개토 무게 축)")
 ## 가운데 이 반경(px, 단계 배율 안 받음) 안 적은 날림 × core_launch_mult, 마지막 쾅에 그 적이 있으면 멈춤 core_stop초.
 @export var core_radius: float = 0.0
@@ -103,6 +105,9 @@ func _burst(ctx: SkillContext, center: Vector2) -> void:
 	if range_rings:
 		ctx.fx.add_ring(center, radius, 0.5, fx_color)
 		ctx.fx.add_ring(center, radius * 0.7, 0.35, Color(1, 1, 1))
+	if stamp_vfx:
+		Feedback.vfx_burst(stamp_vfx, center, Vector2.ZERO, vfx_level)
+		return
 	for i in 6:
 		var d := Vector2.from_angle(TAU * i / 6.0) * (radius + ring_edge_px)  # 사방 획 끝 = 닿는 끝
 		ctx.fx.add_slash(center, center + d, 8.0, 0.3, fx_color)
