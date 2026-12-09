@@ -48,6 +48,8 @@ uniform float color_fix = 0.0;
 uniform float warm_fill = 0.03;
 // 1이면 테두리가 일렁이지 않고 망령 색도 섞지 않는 깨끗한 띠 (정예 색 테두리).
 uniform float rim_clean = 0.0;
+// 1이면 바깥 옅은 빛이 숨 쉬듯 일렁인다 (우두머리 등급, TierLookData).
+uniform float halo_pulse = 0.0;
 
 // 노드 modulate (피격 번쩍임 등). fragment의 COLOR는 텍스처가 이미 곱해져 있을 수 있어 vertex에서 따로 받는다.
 varying vec4 node_color;
@@ -119,7 +121,8 @@ void fragment() {
 	vec2 q4 = UV - vec2(0.0, o.y * 2.0);
 	float far = texture(TEXTURE, q1).a * in_cell(q1, lo, hi) + texture(TEXTURE, q2).a * in_cell(q2, lo, hi)
 		+ texture(TEXTURE, q3).a * in_cell(q3, lo, hi) + texture(TEXTURE, q4).a * in_cell(q4, lo, hi);
-	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside) * halo_alpha;
+	float halo = clamp(far * 0.5, 0.0, 1.0) * (1.0 - tex.a) * (1.0 - outside) * halo_alpha
+		* mix(1.0, 0.55 + 0.45 * sin(TIME * 3.0), halo_pulse);
 	vec3 body = (tex.rgb - 0.5) * body_contrast + 0.5 + body_lift;
 	if (body_sat != 1.0) {  // 우두머리 대비: 채도 (일반 적 1 → 건너뜀, 재질 값 갈래라 모든 화소가 같은 길)
 		body = mix(vec3(dot(body, vec3(0.299, 0.587, 0.114))), body, body_sat);

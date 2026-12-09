@@ -14,6 +14,9 @@ const ROWS := {
 	# 1장은 고치지 않는다 (사용자 12-09 '한산 애들은 좋은 것 같은데'): 제 전장에서 전후가 같아야 한다
 	"hansan": {"stage": &"hansan_1592", "fix": ["waegun_gunner_captain", "waegun_drummer"],
 		"ref": ["waegun_soldier", "waegun_elite"]},
+	# 등급 사다리 (12-09): 한 줄에 졸병·정예·중간 우두머리·우두머리 (왼쪽부터)
+	"tiers": {"stage": &"myeongnyang_1597", "fix": ["myeong_ashigaru", "my_raid_warrior", "myeong_inferno", "myeongnyang_kurushima"],
+		"ref": [], "xs": [-290.0, -170.0, -20.0, 200.0], "top": 160.0, "hold": 1.1},
 }
 
 var _out := ""
@@ -58,7 +61,7 @@ func _scene(row: String, cfg: Dictionary) -> void:
 		var ids: Array = cfg.fix if line == 0 else cfg.ref
 		for i in ids.size():
 			var d := load("res://data/enemies/%s.tres" % ids[i]) as EnemyData
-			var at := player.global_position + Vector2((i - (ids.size() - 1) * 0.5) * 220.0, -260.0 + line * 300.0)
+			var at := player.global_position + Vector2(float(cfg.xs[i]) if cfg.has("xs") and line == 0 else (i - (ids.size() - 1) * 0.5) * float(cfg.get("gap", 220.0)), float(cfg.get("top", -260.0)) + line * float(cfg.get("line", 300.0)))
 			var e := spawner.spawn_at(d, at)
 			if e:
 				enemies.append(e)
@@ -69,7 +72,7 @@ func _scene(row: String, cfg: Dictionary) -> void:
 		cam.set_physics_process(false)
 		cam.set_process(false)
 		cam.global_position = keep
-	await _wait(1.6)
+	await _wait(float(cfg.get("hold", 1.6)))
 	for e in enemies:
 		if is_instance_valid(e):
 			e.process_mode = Node.PROCESS_MODE_DISABLED  # 자세·자리 고정
