@@ -57,6 +57,26 @@ static func warm(list: Array) -> void:
 		_pre.request(p)
 
 
+## 판 시작 (main.begin_run, warm 뒤·warm_rigs 전): 3D 영웅 하나도 같은 예열에 (원정 판에 불려 올 영웅, 첫 부르기 멈칫 12-10).
+## 모델·동작 파일·영웅 셰이더를 뒤에서 읽고, warm_rigs가 리그를 만들어 숨겨 둔다 → PlayerView3D가 take로 그대로 쓴다.
+static func warm_hero(h: HeroData) -> void:
+	if h == null or not Switch.enabled():
+		return
+	var l: Live3DHeroData = PV3D.live_data(h)
+	if l == null:
+		return
+	_keep.append(l)
+	for c in l.clips:
+		var f := String((c as Dictionary).get("file", ""))
+		if f != "" and ResourceLoader.exists(f):
+			_keep.append(load(f))
+	_keep.append(load(PV3D.INK_SHADER))
+	_keep.append(load(RIG_SCRIPT))
+	_jobs.append([l, PV3D.durations(h.sprite_sheet)])
+	if not _pre.pending().has(l.model_path):
+		_pre.request(l.model_path)
+
+
 ## 판 시작 (main.begin_run, warm 뒤): 모델을 다 읽으면 동작 묶음을 프레임마다 나눠 만들고, 보이지 않는 리그를 몇 프레임 그려
 ## 첫 그리기를 미리 치른다 (우두머리 등장 프레임 S20 72ms → 판 시작에 나눔).
 static func warm_rigs(parent: Node) -> void:
