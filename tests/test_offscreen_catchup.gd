@@ -107,7 +107,9 @@ func test_exempt_and_hidden_stay_normal() -> void:
 	var fixed := _enemy(fixed_data, _above(0))
 	var inv := _enemy(MELEE, _above(100))
 	inv.phase_invuln = 5.0
-	assert_array(_roll([ex, fixed, inv], 1.0)).contains_exactly([1.0, 1.0, 1.0])
+	var chk := _enemy(MELEE, _above(200))  # 보스 틀 깨기 중: 제자리 (19.2 합치기)
+	chk.set_meta(BossBreakCheck.UNTIL, EnemyAttack.now_sec() + 60.0)
+	assert_array(_roll([ex, fixed, inv, chk], 1.0)).contains_exactly([1.0, 1.0, 1.0, 1.0])
 
 
 func test_disabled_is_plain() -> void:

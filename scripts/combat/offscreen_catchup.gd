@@ -38,6 +38,8 @@ static func eligible(e: Enemy) -> bool:
 		return false
 	if e.health == null or e.health.is_dead() or e.phase_invuln > 0.0:
 		return false
+	if BossBreakCheck.checking(e):  # 보스 틀 깨기 동안은 제자리·읽히게 (19.2 합치기, Codex 192 high)
+		return false
 	if SpawnEntry.rising(e) or EnemyLeap.is_hidden(e):
 		return false
 	if e.brain and e.brain.sweep_left > 0.0:  # 휩쓸기(무리 사건)는 일부러 화면을 가로질러 나간다
