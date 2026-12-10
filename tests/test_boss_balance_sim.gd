@@ -144,9 +144,10 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 			for s in (range(SEED_N).map(func(i: int) -> int: return 11 + 12 * i) if SEED_N > 0 else SEEDS):
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
 				assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
-				assert_int(r["phase"]).is_equal(2)
+				var bd := load(BOSSES[boss]) as EnemyData
+				assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
 				assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
-				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s])
+				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0))
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
 				chase += int(r.get("chase", 0))
@@ -183,13 +184,13 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 ## 부하 수는 예전 "3 이하"를 풀었다 (메인 결정 2026-12-01: 사용자 "몹 막 불러, 정하지 말고"·바쁜 싸움을 좋아함 —
 ## 광폭 정예·광폭 부르기로 10마리 넘게 선다). 폭주만 잡는다: MINION_CAP (무대 동시 최대 14를 광폭 정예·그 부르기가
 ## 겹쳐 15~16까지 넘는 것은 받아들임, 메인 결정 16).
-func _check_rhythm(r: Dictionary, label: String) -> void:
+func _check_rhythm(r: Dictionary, label: String, stall: float = 9.0) -> void:
 	var w: Array = r["struck"]
 	for i in range(1, w.size()):
 		var prev: EnemyAttackData = w[i - 1]
 		if prev.follow_up != w[i]:
 			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("%s same attack twice" % label).is_not_equal(int(prev.kind))
-	assert_array(FightRhythm.problems(r, label, 9.0)).is_empty()  # 막힘 (휘청 뺀 간격) · 묶임 (맨 간격) · 휘청 비율
+	assert_array(FightRhythm.problems(r, label, stall)).is_empty()  # 막힘 (휘청 뺀 간격) · 묶임 (맨 간격) · 휘청 비율
 	assert_int(r["max_minions"]).override_failure_message("%s minions %d > cap %d" % [label, r["max_minions"], MINION_CAP]).is_less_equal(MINION_CAP)
 
 
@@ -198,6 +199,7 @@ func test_tier_scaling_keeps_the_fight_working() -> void:
 	for boss in BOSSES:
 		var r: Dictionary = await _run(boss, "yi_sun_sin", 11, 0.0, 3)
 		print("[boss-balance] tier 3 %s yi_sun_sin: %s %.1fs, damage %d, stun %.0f%%, lock %.1fs" % [boss, "WIN" if r["won"] else "LOSE", r["time"], r["damage"], FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r)])
+		var bd := load(BOSSES[boss]) as EnemyData
 		assert_bool(r["won"]).is_true()
-		assert_int(r["phase"]).is_equal(2)
-		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, 8.0)).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터
+		assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))
+		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, UnframedBoss.stall_limit(bd, 8.0))).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터

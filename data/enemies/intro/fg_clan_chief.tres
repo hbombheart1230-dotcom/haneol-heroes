@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BossIntroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_intro_data.gd" id="1_intro"]
+[ext_resource type="Texture2D" path="res://assets/ui/boss_intro/jurchen_chieftain.png" id="2_art"]
+
+[resource]
+script = ExtResource("1_intro")
+art = ExtResource("2_art")
+title = "건주 여진의 족장"
+line = "이 땅은 우리 사냥터다."
+lead = 1

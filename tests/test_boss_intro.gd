@@ -139,6 +139,12 @@ func test_guest_title_gets_gaekgwi_mark() -> void:
 	assert_str(c.title_of(e.data)).is_equal("객귀 · 칭호")
 	var plain := _boss(&"plain2")
 	assert_str(c.title_of(plain)).is_equal("칭호")
+	var named := _boss(&"guest3", "", false)  # 이름이 이미 "객귀 …"면 칭호 줄에 또 붙이지 않음 (이름 세션 12-10)
+	named.display_name = "객귀 거란 명궁 · 우니"
+	var ge := _enemy(named)
+	ge.set_meta(&"stage_guest", true)
+	c.offer(ge)
+	assert_str(c.title_of(named)).is_equal("칭호")
 
 
 ## 처음 카드가 떠 있으면 본 적 있는 이웃도 같은 무리 카드에 (새 카드 아님).
@@ -233,6 +239,10 @@ func test_red_mood_waits_for_card() -> void:
 	banner.card._elapsed = banner.card._len  # 카드 끝
 	banner.card._process(0.0)
 	assert_bool(banner.card.showing()).is_false()
+	banner.mood_hold = true  # 영웅 등장 대사 컷인 동안도 멈춤 (Codex 12-09)
+	banner.step(banner.pulse_time / (2.0 * banner.pulses))
+	assert_float(banner.mood).is_equal(0.0)
+	banner.mood_hold = false
 	banner.step(banner.pulse_time / (2.0 * banner.pulses))
 	assert_float(banner.mood).is_greater(0.5)
 
@@ -248,3 +258,55 @@ func test_slow_eases_in() -> void:
 	var f := BossIntroFeel.new()
 	assert_float(f.slow_in).is_equal_approx(0.15, 0.001)
 	assert_float(BossIntroPlan.invuln(f.total(), f)).is_greater(f.total() * f.slow_scale + f.slow_in * (1.0 - f.slow_scale) * 0.5)
+
+
+## 사용자 12-09 "중장들 소개가 안 나오는 것 같은데" (19.0 노량: 무리 첫째 다치바나가 소개 자료가 없어 무리 카드가 통째로 빠짐):
+## 모든 무대 물결의 중간 우두머리 무리(boss_feel 있는 elite_group)는 하나하나 소개 자료가 있다.
+func test_every_stage_mid_group_member_has_intro() -> void:
+	for f in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + f) as StageTheme if f.ends_with(".tres") else null
+		if st == null or st.waves == null:
+			continue
+		for w: WaveData in st.waves.waves:
+			for d: EnemyData in w.elite_group:
+				if d and d.boss_feel:
+					assert_object(d.intro).override_failure_message("%s %s 소개 없음" % [f, d.id]).is_not_null()
+
+
+## 무리 첫째에 소개 자료가 없어도 (이름 띠만 열림) 뒤따른 이웃에게 있으면 무리 카드가 뜬다.
+func test_group_card_opens_when_first_member_has_no_intro() -> void:
+	var banner: BossBanner = auto_free(BossBanner.new())
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	banner.spawner = sp
+	add_child(sp)
+	add_child(banner)
+	banner.card.apply_effects = false
+	var plain := _boss(&"plain", "", false)
+	plain.intro = null
+	sp.elite_spawned.emit(_enemy(plain))
+	assert_bool(banner.card.showing()).is_false()
+	sp.elite_spawned.emit(_enemy(_boss(&"second", "대사", false)))
+	assert_bool(banner.card.showing()).is_true()
+	assert_bool(banner._card_on).is_true()
+
+
+## 무리 카드 가운데는 이름 난·계급 높은 중장 (사용자 12-09 "한산 가운데가 조총 명수, 와타나베가 옆"): 모든 무대 셋이 가운데에 intro.lead·최대 체력이 가장 큰 것.
+func test_trio_centre_is_the_named_lead() -> void:
+	var want := {"hansan_1592": &"waegun_elite", "myeongnyang_1597": &"myeong_inferno", "noryang_1598": &"ny_flagship_captain",
+		"four_garrisons_1443": &"fg_clan_chief", "chochungdo2_garden": &"cc2_old_frog"}
+	for f in DirAccess.get_files_at("res://data/stages"):
+		var st := load("res://data/stages/" + f) as StageTheme if f.ends_with(".tres") else null
+		if st == null or st.waves == null:
+			continue
+		for w: WaveData in st.waves.waves:
+			var group: Array = w.elite_group.filter(func(d: EnemyData) -> bool: return d and d.intro)
+			if group.size() != 3:
+				continue
+			for perm in [[0, 1, 2], [2, 1, 0], [1, 2, 0]]:  # 나온 차례와 상관없이
+				var order: Array = BossIntroCard.lead_order([group[perm[0]], group[perm[1]], group[perm[2]]])
+				var id := String(f.get_basename())
+				if want.has(id):
+					assert_str(String(order[1].id)).override_failure_message("%s 가운데" % id).is_equal(String(want[id]))
+				for d: EnemyData in group:
+					var lc: int = order[1].intro.lead
+					assert_bool(lc > d.intro.lead or (lc == d.intro.lead and order[1].max_hp >= d.max_hp)).override_failure_message(id).is_true()

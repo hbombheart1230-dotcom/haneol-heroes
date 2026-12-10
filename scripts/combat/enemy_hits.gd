@@ -56,11 +56,13 @@ static func on_hit(e: Enemy, heavy: bool) -> void:
 ## 우두머리·정예·슈퍼아머(is_armored)는 자세·단계 면역 그대로 — 묶지 않고 그림만 움찔(HitReaction.jolt).
 ## 같은 적은 cooldown초 안에 다시 안 걸린다 (EnemyAttack.now_sec: 시뮬은 고정 틱 시간), 예고는 기존 끊기 규칙(쿨·다시 걸림),
 ## 경직은 HitReaction.add_stagger(이어진 경직 상한·쉼). 걸렸으면 true.
-static func parry_stagger(e: Enemy, seconds: float, cooldown: float = 0.0, from := Vector2.ZERO) -> bool:
+## through_armor: 정예도 묶음 (받아치기 사슬만 정예일 때 씀; 중간 우두머리·우두머리는 안 넘김).
+static func parry_stagger(e: Enemy, seconds: float, cooldown: float = 0.0, from := Vector2.ZERO, through_armor: bool = false) -> bool:
 	if e == null or not is_instance_valid(e) or e.health.is_dead() or seconds <= 0.0:
 		return false
 	var dir := e.global_position - from
-	if is_armored(e):
+	var armored := is_armored(e) and not (through_armor and e.reaction != null and e.data != null and not e.data.is_boss)
+	if armored:
 		if e.reaction:
 			e.reaction.jolt(dir)
 		return false

@@ -131,7 +131,7 @@ func test_new_line_waits_for_the_shown_one() -> void:
 	assert_int(v.font_px).is_equal(44)
 	var raw := FileAccess.get_file_as_string(HeroLineLook.PATH)  # 값은 데이터 파일에 (스크립트 기본값이 아니라)
 	assert_str(raw).contains("show_time = 3.0").contains("font_px = 44")
-	v.queue(HeroLines.Case.BOSS)
+	v.queue(HeroLines.Case.SUMMON)
 	v.step(v.settle_time + 0.05)
 	assert_str(v.text).is_equal(first)  # 아직 떠 있음 → 기다림
 	v.step(v._left + 0.01)
@@ -139,6 +139,20 @@ func test_new_line_waits_for_the_shown_one() -> void:
 	assert_str(v.text).is_equal(first)  # 끝난 뒤에도 settle_time은 다시 기다림
 	v.step(v.settle_time)
 	assert_str(v.text).is_not_equal(first)
+
+
+## 우두머리 등장 대사는 카드·띠가 걷힌 뒤 boss_settle(0.2초)만 비우고 컷인 (Codex 12-09 "한 순간에 하나") — 보통 줄의 0.6초보다 짧게.
+func test_boss_line_follows_card_after_short_beat() -> void:
+	var v := await _run(&"gwanggaeto")
+	_after_title(v)
+	v.step(v._left + 0.01)
+	v.queue(HeroLines.Case.BOSS)
+	v.step(v.look.boss_settle * 0.5)
+	var before := v.text
+	v.step(v.look.boss_settle)
+	assert_float(v.look.boss_settle).is_less(v.settle_time)
+	assert_str(v.text).is_not_equal(before)
+	assert_bool(v._boss_beat).is_equal(v._cut)
 
 
 func test_defeat_line_sits_above_result_panel() -> void:

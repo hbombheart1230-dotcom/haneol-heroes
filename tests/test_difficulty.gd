@@ -34,6 +34,7 @@ func test_scaled_copy_leaves_original() -> void:
 ## 보스 단계 공격·이어치기도 단계 배율을 받는다 (원본은 그대로, 같은 이어치기는 같은 사본).
 func test_scaled_boss_phases_and_follow_ups() -> void:
 	var boss: EnemyData = load("res://data/enemies/waegun_commander.tres")
+	var d0: int = boss.phases[0].patterns[0].damage
 	var c := CURVE.scaled(boss, 3)
 	var k := CURVE.damage(3)
 	for i in boss.phases.size():
@@ -46,12 +47,12 @@ func test_scaled_boss_phases_and_follow_ups() -> void:
 			if a.follow_up:
 				assert_int(b.follow_up.damage).is_equal(roundi(a.follow_up.damage * k))
 				assert_object(b.follow_up).is_not_same(a.follow_up)
-	assert_int(boss.phases[0].patterns[0].damage).is_equal(20)  # 원본 그대로
+	assert_int(boss.phases[0].patterns[0].damage).is_equal(d0)  # 원본 그대로 (값은 보스 틀 두 박자 데이터로 바뀔 수 있어 처음 값과 비교)
 
 
 ## 영웅별 보스 체력 배율과 난이도 단계는 곱으로 겹친다.
 func test_hero_boss_hp_mult_composes_with_tier() -> void:
-	var boss: EnemyData = load("res://data/enemies/waegun_commander.tres")
+	var boss: EnemyData = UnframedBoss.of(load("res://data/enemies/waegun_commander.tres"))  # 공용 규칙: 틀 체력 배율 없는 사본
 	var hero := HeroData.new()
 	hero.boss_hp_mult = 1.5
 	var c := CURVE.scaled(BossHpScale.for_hero(boss, hero), 2)

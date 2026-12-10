@@ -49,10 +49,11 @@ func test_atlas_holds_each_hero_row() -> void:
 	for p in VfxRamp.ALL:
 		var r := load(p) as VfxRamp
 		assert_object(r).is_not_null()
-		assert_bool(rows.has(r.row)).override_failure_message("row %d twice" % r.row).is_false()
-		rows[r.row] = true
+		var at := VfxRamp.atlas_row(r) - (VfxRamp.atlas_row(r) % 2)  # 칸 첫 줄 (덧띠 slot이면 영웅 줄 뒤 칸)
+		assert_bool(rows.has(at)).override_failure_message("atlas row %d twice" % at).is_false()
+		rows[at] = true
 		var img := tex.get_image()
-		for y in [r.row * 2, r.row * 2 + 1]:  # 기본 띠·물듦 짙은 띠
+		for y in [at, at + 1]:  # 기본 띠·물듦 짙은 띠
 			var dark := img.get_pixel(0, y)
 			var light := img.get_pixel(VfxRamp.ATLAS_W - 1, y)
 			assert_float(light.get_luminance()).is_greater(dark.get_luminance())
@@ -114,7 +115,8 @@ func test_each_hero_art_uses_its_own_ramp() -> void:  # 사용자 결정 2026-12
 					if art.piece_mode == SkillVfxData.PieceMode.SCROLL or OWN_COLOUR.has(fname):  # 두루마리는 그려진 색 그대로 (띠를 입히면 한지가 흰 네모로)
 						assert_object(art.ramp).override_failure_message(fname).is_null()
 						continue
-					assert_object(art.ramp).override_failure_message(fname).is_same(r)
+					assert_object(art.ramp).override_failure_message(fname).is_not_null()
+					assert_int(art.ramp.row).override_failure_message(fname).is_equal(r.row)  # 제 띠 또는 같은 영웅 덧띠 (광개토 금빛 12-09)
 					n += 1
 		assert_int(n).is_greater(3)
 
@@ -126,3 +128,19 @@ func test_ramp_rows_in_range_and_no_red_hue_in_any_ramp() -> void:
 		for c in r.gradient.colors + (r.deep.colors if r.deep else PackedColorArray()):  # 빨강·주황(색상 0~25°·335°~, 채도 있음)만 막음 — 금·청동(40° 안팎)은 괜찮다
 			var red := c.s > 0.35 and c.v > 0.25 and (c.h < 25.0 / 360.0 or c.h > 335.0 / 360.0)
 			assert_bool(red).override_failure_message("%s %s h=%.0f" % [p, c, c.h * 360.0]).is_false()
+
+
+## 광개토 금빛 덧띠 (12-09): 제 칸(4)에 담기고, 성장 단계는 광개토 줄(row 1)을 따른다. 4번 낙뢰만 푸른 기본 띠.
+func test_gold_slot_follows_gwanggaeto_tier() -> void:
+	var gold := load("res://data/vfx/ramp/gwanggaeto_gold.tres") as VfxRamp
+	var base := load("res://data/vfx/ramp/gwanggaeto.tres") as VfxRamp
+	VfxRamp.deep_rows = PackedInt32Array([0, 0, 0, 0])
+	assert_int(VfxRamp.atlas_row(gold)).is_equal(8)
+	VfxRamp.deep_rows[base.row] = 1
+	assert_int(VfxRamp.atlas_row(gold)).is_equal(9)
+	VfxRamp.deep_rows = PackedInt32Array([0, 0, 0, 0])
+	var bolt := load("res://data/vfx/skill/gwanggaeto_lightning.tres") as SkillVfxData
+	var trail := load("res://data/vfx/skill/gwanggaeto_thunder_trail.tres") as SkillVfxData
+	assert_object(bolt.ramp).is_same(base)
+	assert_object(trail.ramp).is_same(gold)
+	assert_int(trail.accent_every).is_greater(0)

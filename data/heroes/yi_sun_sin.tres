@@ -27,6 +27,7 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado_burst.tres" id="vs_pado_burst"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_haeil.tres" id="vs_haeil"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_counter.tres" id="vs_counter"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave_band.png" id="jet_wave"]
 [ext_resource type="Resource" path="res://data/heroes/body_motion/yi_sun_sin_lunge.tres" id="bm_lunge"]
 [ext_resource type="Resource" path="res://data/heroes/fan/yi_sun_sin_haeryong_fan.tres" id="fan_haeryong"]
 [ext_resource type="Resource" path="res://data/heroes/ink_dragon/yi_sun_sin.tres" id="ink_dragon"]
@@ -195,7 +196,7 @@ sfx_layers = Array[StringName]([&"gugak_buk"])
 cast_anim = &"cast_charge"
 range_rings = false
 hero_over_fx = true
-cast_lead = 0.12
+cast_lead = 0.05
 finish_wave = ExtResource("art_tidal_crest_1")
 path_tex = ExtResource("wave_band")
 look = ExtResource("storm_look")
@@ -211,7 +212,7 @@ display_name = "울돌목"
 icon = ExtResource("i_counter")
 cooldown = 0.0
 color = Color(1, 0.85, 0.35, 1)
-fx_color = Color(1, 0.9, 0.5, 1)
+fx_color = Color(0.75, 0.92, 1, 1)
 radius = 260.0
 damage = 60
 knockback = 520.0
@@ -220,6 +221,8 @@ cuts = 3
 cut_gap = 0.08
 impact_ahead = 0.62
 impact_fit = 0.4
+vfx_ahead = 0.78
+vfx_fit = 0.36
 vfx_cast = ExtResource("vfx_cast")
 vfx_hit = ExtResource("vfx_hit")
 vfx_impact = ExtResource("vs_counter")
@@ -229,6 +232,9 @@ cast_anim = &"cast_counter"
 hero_over_fx = true
 cast_lead = 0.06
 body_motion = ExtResource("bm_blink")
+jet_tex = ExtResource("jet_wave")
+jet_width = 200.0
+jet_core = 0.5
 
 [sub_resource type="Resource" id="Kit_yi"]
 script = ExtResource("3_kit")

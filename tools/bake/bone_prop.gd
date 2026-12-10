@@ -1,7 +1,7 @@
 class_name BoneProp
 extends RefCounted
 ## 굽기 때 뼈에 단단히 붙이는 간단한 소품 (북·북채). 작업의 "prop": 항목 하나 또는 목록.
-## 항목: {"shape": "drum"|"stick", "bone", "pos": [x,y,z], "rot": [x,y,z 도], ...}. 길이 단위는 메시 뼈대 단위(Meshy 뼈대는 cm).
+## 항목: {"shape": "drum"|"stick"|"glb"|"glow", "bone", "pos": [x,y,z], "rot": [x,y,z 도], ...}. 길이 단위는 메시 뼈대 단위(Meshy 뼈대는 cm).
 ##  drum : radius, depth, color, head_color, rope_color — 몸통(나무 결)·가죽 면·밧줄 테두리 둘.
 ##  stick: radius, length, color — 북채 (뼈에서 위(+Y)로 뻗음).
 ##  glb  : path(res://…glb), scale — 내려받은 소품 모델을 그대로 얹음 (요동 뿔나팔, 2026-12-08).
@@ -29,6 +29,8 @@ static func apply(model: Node, cfg) -> void:
 			_stick(root, item)
 		elif shape == "glb":
 			_glb(root, item)
+		elif shape == "glow":
+			_glow(root, item)
 		else:
 			_drum(root, item)
 
@@ -46,6 +48,22 @@ static func _drum(root: Node3D, c: Dictionary) -> void:
 static func _stick(root: Node3D, c: Dictionary) -> void:
 	var len := float(c.get("length", 45.0))
 	_cyl(root, float(c.get("radius", 1.4)), len, Vector3(0, len * 0.5, 0), _mat(Color(c.get("color", "#a9814f"))))
+
+
+## 빛 한 점 (12-09 대장 서명 색: 먹 단색 대장의 금빛 눈): 그림자·빛을 받지 않는 작은 공. radius, color.
+static func _glow(root: Node3D, c: Dictionary) -> void:
+	var m := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	var r := float(c.get("radius", 3.0))
+	sph.radius = r
+	sph.height = r * 2.0
+	m.mesh = sph
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(c.get("color", "#ffc83a"))
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(m)
 
 
 static func _glb(root: Node3D, c: Dictionary) -> void:

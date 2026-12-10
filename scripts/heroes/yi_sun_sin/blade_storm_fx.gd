@@ -55,7 +55,7 @@ static func cut(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 		var len := s.radius * lerpf(l.streak_len_k.x, l.streak_len_k.y, fmod(q * 0.7548, 1.0))
 		var w := l.streak_w * lerpf(0.85, 1.25, float(k) / maxf(n - 1, 1))
 		Feedback.vfx_strip(l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
-			l.streak_bright)
+			l.streak_bright, l.streak_shadow, l.streak_shadow_size)
 
 
 ## 마지막 큰 칼: 부채를 가로지르는 엇갈린 큰 초승달 두 칼 + 해일 부서짐.
@@ -66,8 +66,12 @@ static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 	if l.final_tex:
 		var side := dir.orthogonal()
 		for sgn: float in [-1.0, 1.0]:
-			var a := center + dir * s.radius * 0.15 + side * s.radius * 0.85 * sgn
-			var b := center + dir * s.radius * 0.95 - side * s.radius * 0.45 * sgn
-			Feedback.vfx_strip(l.final_tex, a, b, l.final_w * s.radius / 250.0, l.final_time, l.final_reveal)
+			var a := center + dir * s.radius * l.final_x.x + side * s.radius * l.final_x.y * sgn
+			var b := center + dir * s.radius * l.final_x.z - side * s.radius * l.final_x.y * sgn
+			Feedback.vfx_strip(l.final_tex, a, b, l.final_w * s.radius / 250.0, l.final_time, l.final_reveal, l.final_bright)
 	if l.break_vfx:
 		Feedback.vfx_burst(l.break_vfx, center + dir * s.radius * 0.55, dir, s.vfx_level)
+	if l.final_spray:
+		Feedback.vfx_burst(l.final_spray, center + dir * s.radius * 0.55, dir, s.vfx_level)
+	if l.final_shake > 0.0:
+		Feedback.shake(l.final_shake)

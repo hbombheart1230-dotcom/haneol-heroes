@@ -31,12 +31,18 @@ static func on_counter(fb: Feedback, d: ParryFeelData) -> void:
 	if fb == null or d == null or fb.player == null:
 		return
 	var pos := fb.player.global_position
-	if d.slash_len > 0.0:
+	if d.slash_len > 0.0 and not own_jet(fb):
 		var dir := _toward_nearest(fb.get_tree(), pos)
 		if fb.fx:  # 폭발 그림 위에 (FxLayer 획은 그 아래에 그려져 가려졌다)
 			ParrySlash.spawn(fb.fx, pos - dir * d.slash_len * 0.15, pos + dir * d.slash_len * 0.85, d.slash_width, d.slash_time, d.slash_color)
 	if d.counter_stop_time > 0.0 and stop_allowed(fb):
 		GameTime.stop(fb.get_tree(), d.counter_stop_time, d.counter_stop_scale, 0.0, true)  # 반격 = 이름 붙은 순간
+
+
+## 반격 기술이 제 물줄기 그림(jet_tex, 순신 울돌목 12-09 '금빛을 물총처럼')을 쏘면 공통 금빛 칼자국 대신 그것만.
+static func own_jet(fb: Feedback) -> bool:
+	var def := fb.skill_caster.def_of(SkillCaster.Slot.COUNTER) if fb.skill_caster else null
+	return def != null and def.get("jet_tex") != null
 
 
 ## 멈춤을 걸어도 되나: 이 영웅의 SkillCaster.hit_stop_enabled (시뮬·같이 싸우기 도우미는 끔, FeedbackKill과 같은 규칙).

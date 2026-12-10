@@ -153,11 +153,15 @@ func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
 ## radius > 0이면 그림을 그 판정 반경에 맞춘다 (판정과 그림 크기가 같아야 "맞을 것 같은" 대로 맞는다).
 ## fit_radius ≥ 0이면 그림만 그 반지름에 맞춘다 (판정·무대 반응은 radius 그대로; 해룡참 고리 = 칼이 닿는 끝),
 ## 고리 띠 두께는 radius에 맞췄을 때 그대로 (SkillVfxData.band_inner_uv가 켜진 그림만).
-func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_radius: float = -1.0) -> void:
+## device_radius >= 0이면 무대 장치는 그림 자리 대신 device_pos·device_radius로 친다 (그림만 옮겨도 판정 그대로).
+func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_radius: float = -1.0,
+		device_pos: Vector2 = Vector2.ZERO, device_radius: float = -1.0) -> void:
+	var dp := device_pos if device_radius >= 0.0 else pos
+	var dr := device_radius if device_radius >= 0.0 else radius
 	if skill and skill.element != &"":
-		ElementEvents.emit(skill.element, pos, radius)  # 무대 장치 반응 (들불 붙이기·끄기)
+		ElementEvents.emit(skill.element, dp, dr)  # 무대 장치 반응 (들불 붙이기·끄기)
 	else:
-		ElementEvents.emit(STRIKE, pos, radius)  # 성질 없는 기술도 무대 장치를 친다 (화약통)
+		ElementEvents.emit(STRIKE, dp, dr)  # 성질 없는 기술도 무대 장치를 친다 (화약통)
 	if skill == null or skill.vfx_impact == null:
 		return
 	var v := skill.vfx_impact
@@ -165,6 +169,7 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
 		fx.add_bolt(pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time, bs[0], v.bolt_segments,
 			v.bolt_jitter, _bolt_alpha(v), bs[1], bs[2])
+		_accent_arc(v, pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time)
 	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
 		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
 	Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
@@ -231,6 +236,16 @@ func strip(a: Vector2, b: Vector2, hit_width: float = -1.0) -> void:
 		Feedback.vfx_strip_for(skill.vfx_impact, a, b, skill.vfx_level, hit_width)
 
 
+## 덧색 잔번개 (SkillVfxData.accent_every > 0): 번개 가운데서 갈라져 끝으로 가는 가는 줄 하나 (굵기 0.22배·길이 30%, 면적 ≈ 6%; 12-09 Codex '푸른 호 짧게').
+## 광개토 금빛 번개 사이 푸른 잔번개 (사용자 12-09 '푸른 번개는 아주 포인트만').
+func _accent_arc(v: SkillVfxData, a: Vector2, b: Vector2, width: float, duration: float) -> void:
+	if v.accent_every <= 0 or fx == null:
+		return
+	var side := (b - a).orthogonal().normalized() * v.bolt_jitter * 0.6 * VfxRng.range_f(-1.0, 1.0)
+	fx.add_bolt(a.lerp(b, v.accent_arc_from) + side, b, maxf(width * v.accent_arc_width, 2.0), duration * v.accent_arc_time, v.accent_color,
+		maxi(v.bolt_segments / 3, 2), v.bolt_jitter * 0.8, _bolt_alpha(v))
+
+
 ## a→b 번개 줄기 (vfx_impact에 번개 설정이 있으면 꺾인 번개, 없으면 붓 획). 연쇄·벼락길에 쓴다.
 func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -> void:
 	if fx == null:
@@ -239,6 +254,7 @@ func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -
 	if v and v.has_bolt():
 		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
 		fx.add_bolt(a, b, width, duration, bs[0], v.bolt_segments, v.bolt_jitter, _bolt_alpha(v), bs[1], bs[2])
+		_accent_arc(v, a, b, width, duration)
 	else:
 		fx.add_slash(a, b, width, duration, color)
 

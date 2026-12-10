@@ -59,7 +59,7 @@ func test_retreat_moves_away_fades_and_leaves_count() -> void:
 
 func test_wakizaka_retreats_with_retreat_banner() -> void:
 	var d := load("res://data/enemies/waegun_commander.tres") as EnemyData
-	assert_str(d.display_name).is_equal("와키자카 야스하루")
+	assert_str(d.display_name).is_equal("왜 수군 대장 · 와키자카 야스하루")
 	assert_bool(d.defeat_retreat).is_true()
 	assert_str(d.boss_feel.finale_subtitle).is_equal("적장 퇴각")
 

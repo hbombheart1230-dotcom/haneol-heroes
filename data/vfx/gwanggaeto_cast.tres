@@ -16,4 +16,5 @@ size_end = 0.3
 align_to_velocity = true
 stretch = 2.6
 color = Color(1, 0.72, 0.15, 1)
-color_end = Color(0.55, 0.4, 0.95, 0)
+color_end = Color(0.5, 0.26, 0.06, 0)
+accent_every = 5

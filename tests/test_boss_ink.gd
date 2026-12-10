@@ -10,6 +10,18 @@ const SOLDIER := "res://data/enemies/waegun_soldier.tres"
 const SHADERS := ["res://shaders/enemy_rim.gdshader", "res://shaders/enemy_live.gdshader"]
 
 
+## 전장이 남긴 겉모습 전역 값(또렷하게·등급 사다리)을 비운다: 등급 사다리는 지금 구운 재질에만 들어가 (3D는 19.2)
+## 켜진 채 남으면 구운·3D 비교가 앞 시험 순서에 따라 갈린다 (19.1.1 lane 48440783643).
+func before_test() -> void:
+	EnemyLook.clarity = null
+	EnemyLook.tier_look = null
+
+
+func after_test() -> void:
+	EnemyLook.clarity = null
+	EnemyLook.tier_look = null
+
+
 func test_tiers_boss_mid_and_plain() -> void:
 	assert_int(BossInk.tier(load(BOSS))).is_equal(2)
 	assert_int(BossInk.tier(load(MID))).is_equal(1)

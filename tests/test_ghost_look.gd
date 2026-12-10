@@ -91,3 +91,19 @@ func test_ghost_fire_frames_match_the_formula() -> void:
 	order.sort()
 	assert_int(order[order.size() - 1]).is_equal((again[0] as PackedVector2Array).size() - 1)
 
+
+
+func test_elite_fire_color_overrides_only_the_foot_fire() -> void:
+	var d := EnemyData.new()
+	d.ghost_color = Color(0.2, 0.4, 0.6, 0.5)
+	assert_that(GhostFire._color(d, 0.5)).is_equal(Color(0.2, 0.4, 0.6, 0.25))  # 진영 불꽃 없으면 군대 색
+	d.fire_color = Color(1, 0.3, 0.75, 0.6)
+	assert_that(GhostFire._color(d, 0.5)).is_equal(Color(1, 0.3, 0.75, 0.3))
+	assert_that(d.ghost_color).is_equal(Color(0.2, 0.4, 0.6, 0.5))  # 몸 물듦·테두리 색은 그대로
+
+
+func test_new_elites_have_faction_fire_and_presence() -> void:
+	for id in ["my_raid_warrior", "ny_twin_blade", "fg_forest_brave", "gu_khitan_bow", "yodong_elite_captain"]:
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_float(d.fire_color.a).override_failure_message(id).is_greater(0.0)
+		assert_float(d.ghost_fire_scale).override_failure_message(id).is_equal(1.6)

@@ -73,6 +73,8 @@ func entry_line(hero_name: String) -> String:
 
 ## 어두운 바닥 전장: 망령 효과를 약하게·적 색을 맑게 (비우면 그대로).
 @export var enemy_clarity: EnemyClarity
+## 등급 사다리 (졸병·정예·중간·우두머리 테두리·불·빛, TierLookData). 비우면 예전 그대로.
+@export var tier_look: TierLookData
 ## 예고가 바닥에 묻히는 전장: 근접 예고 채움 진하기·원거리 조준 획 굵기 배율 (1 = 그대로).
 @export var telegraph_fill_mult: float = 1.0
 @export var telegraph_line_mult: float = 1.0

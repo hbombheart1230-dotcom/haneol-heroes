@@ -7,8 +7,21 @@
   "ink": {
     "inner_line": 0.0,
     "line_px": 1.6,
-    "wash_amount": 0.25,
-    "grain": 0.0
+    "wash_amount": 0.191,
+    "grain": 0.0,
+    "tone": 0.8,
+    "mid_lift": 0.0,
+    "sat_boost": 0.3,
+    "shadow_hue": 0.6,
+    "line_uniform": 1.0,
+    "line_alpha": 0.85,
+    "ink": [
+      0.086,
+      0.075,
+      0.102,
+      1.0
+    ],
+    "wash_cut": 0.76
   },
   "lossy_quality": 0.75,
   "anims": [
@@ -105,5 +118,6 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "ink_note": "12-09 Codex 2차 'better but not there' 한 번 더: 시료 값 위에 이 시트만 덮어씀"
 }

@@ -139,7 +139,7 @@ display_name = "벽력돌파"
 element = &"thunder"
 cooldown = 3.0
 color = Color(0.55, 0.45, 0.9, 1)
-fx_color = Color(0.75, 0.7, 1, 1)
+fx_color = Color(1, 0.84, 0.36, 1)
 delay = 0.3
 width = 110.0
 damage = 35
@@ -151,6 +151,8 @@ brace_mult = 0.5
 brace_invuln = 0.0
 brace_rim_color = Color(0.84, 0.925, 1, 0.9)
 gather_line_color = Color(0.08, 0.07, 0.12, 0.7)
+dash_ink_color = Color(0.09, 0.06, 0.03, 0.95)
+dash_ink_edge = Color(0.95, 0.72, 0.22, 0.55)
 gather_lines_max = 8
 gather_line_width = 10.0
 gather_lift_px = 26.0
@@ -215,7 +217,7 @@ hero_over_fx = true
 charge_scaling = ExtResource("charge_steps")
 charge_aim = true
 charge_aim_auto = true
-cast_lead = 0.12
+cast_lead = 0.05
 buildup = ExtResource("cb_bolt")
 
 [sub_resource type="Resource" id="Skill_conq"]
@@ -245,7 +247,7 @@ impact_sfx = &"gugak_buk"
 cast_anim = &"cast_counter"
 range_rings = false
 hero_over_fx = true
-cast_lead = 0.2
+cast_lead = 0.06
 
 [sub_resource type="Resource" id="Kit_gw"]
 script = ExtResource("3_kit")

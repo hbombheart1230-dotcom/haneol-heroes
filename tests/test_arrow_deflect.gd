@@ -80,7 +80,8 @@ func test_dashing_through_arrow_sends_it_back_to_the_shooter() -> void:
 	for i in 120:
 		if not is_instance_valid(d) or d.step(DT):
 			break
-	assert_int(archer.health.current).is_equal(hp0 - ARCHER.attack.damage)
+	assert_int(hp0).is_greater(ARCHER.attack.damage)
+	assert_bool(archer.health.is_alive()).is_false()  # 졸병 궁수는 한 방 (12-09 A, DeflectChain)
 
 
 func test_hard_shooter_takes_half() -> void:
@@ -88,7 +89,10 @@ func test_hard_shooter_takes_half() -> void:
 	var trash := _enemy(ARCHER, Vector2(300, 0))
 	var elite := _enemy(ELITE, Vector2(300, 100))
 	assert_int(ArrowDeflect.damage_for(12, trash, d)).is_equal(12)
-	assert_int(ArrowDeflect.damage_for(12, elite, d)).is_equal(roundi(12 * d.elite_mult))
+	var chunk := 0 if ArrowDeflect.is_mid(elite) else roundi(elite.health.max * d.hard_frac)  # 정예만 큰 몫 (12-09), 중간 우두머리는 없음 (12-10)
+	assert_int(ArrowDeflect.damage_for(12, elite, d)).is_equal(maxi(roundi(12 * d.elite_mult), chunk))
+	var bow := _enemy(preload("res://data/enemies/gu_khitan_bow.tres"), Vector2(300, 200))  # 순수 정예
+	assert_int(ArrowDeflect.damage_for(12, bow, d)).is_equal(maxi(roundi(12 * d.elite_mult), roundi(bow.health.max * d.hard_frac)))
 	assert_int(ArrowDeflect.damage_for(12, null, d)).is_equal(12)
 
 

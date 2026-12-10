@@ -57,6 +57,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/tsushima/boat_overturned.png" id="lp_boat_overturned"]
 [ext_resource type="Texture2D" path="res://assets/props/tsushima/firewood.png" id="lp_firewood"]
 [ext_resource type="Texture2D" path="res://assets/props/tsushima/fish_rack.png" id="lp_fish_rack"]
+[ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b"), ExtResource("e_wako_a"), ExtResource("e_wako_c"), ExtResource("e_wako_b")])
@@ -175,6 +176,7 @@ boss_at = Vector2(61, -1367)
 
 [resource]
 script = ExtResource("1_theme")
+tier_look = ExtResource("tier_look")
 zone_hop = ExtResource("hop_feel")
 hazards = Array[ExtResource("h_script")]([ExtResource("hz_1"), ExtResource("hz_keg"), ExtResource("ev_tsushima_wako_cannon")])
 id = &"tsushima_1419"

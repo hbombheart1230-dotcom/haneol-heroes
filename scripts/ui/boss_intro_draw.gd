@@ -71,21 +71,25 @@ static func _figure(c: BossIntroCard, vp: Vector2, i: int, cy: float, k: float, 
 		return
 	var feel := c.feel
 	var n := c.entries.size()
-	var u := clampf((k - feel.band_time * 0.5 - 0.08 * i) / maxf(feel.unroll_time, 0.01), 0.0, 1.0)
+	var front := n == 1 or absf(i - (n - 1) * 0.5) < 0.6
+	var delay := 0.0 if front or n < 3 else feel.flank_delay  # 셋이면 가운데가 먼저 서고 양옆이 두 번째로
+	var u := clampf((k - feel.band_time * 0.5 - delay) / maxf(feel.unroll_time, 0.01), 0.0, 1.0)
 	if u <= 0.0:
 		return
 	var e := 1.0 - pow(1.0 - u, 3.0)
 	var side := -1.0 if n > 1 and i < (n - 1) * 0.5 else 1.0  # 무리 왼쪽은 왼쪽에서, 나머지는 오른쪽에서
-	var front := n == 1 or absf(i - (n - 1) * 0.5) < 0.6
-	var w := vp.x * (feel.solo_width if n == 1 else feel.group_width) * (1.0 if front else 0.86)
+	var scale := 1.0 if n == 1 else (feel.front_scale if front and n >= 3 else (1.0 if front else feel.flank_scale))
+	var w := vp.x * (feel.solo_width if n == 1 else feel.group_width) * scale
 	w *= lerpf(1.08, 1.0, e)
 	var ts := tex.get_size()
 	var h := w * ts.y / ts.x
-	var cx := vp.x * (0.5 + (i - (n - 1) * 0.5) * feel.group_spread) if n > 1 else vp.x * 0.5
+	var spread := feel.group_spread * (feel.flank_out if not front and n >= 3 else 1.0)
+	var cx := vp.x * (0.5 + (i - (n - 1) * 0.5) * spread) if n > 1 else vp.x * 0.5
+	var fy := cy + (vp.y * feel.flank_drop if not front and n >= 3 else 0.0)
 	cx += side * (1.0 - e) * vp.x * feel.slide - side * out * vp.x * feel.slide * 1.5
 	var a := e * (1.0 - out)
-	var shade := 1.0 if front else 0.82  # 뒤에 선 것은 조금 어둡게 (빨강 없이)
-	c.draw_texture_rect(tex, Rect2(cx - w * 0.5, cy - h * 0.5, w, h), false, Color(shade, shade, shade, a))
+	var shade := 1.0 if front else feel.flank_shade  # 뒤에 선 것은 어둡게 (빨강 없이)
+	c.draw_texture_rect(tex, Rect2(cx - w * 0.5, fy - h * 0.5, w, h), false, Color(shade, shade, shade, a))
 
 
 ## 이름은 붓글씨로 크게, 칭호는 이름 위·대사는 아래 (혼자), 무리는 칸마다 이름·칭호 + 대사 한 줄.
@@ -122,18 +126,29 @@ static func _texts(c: BossIntroCard, vp: Vector2, k: float, a: float) -> void:
 	var n := c.entries.size()
 	var cell := vp.x / n
 	var d := WaveBannerData.default()
+	var wash_h := d.group_name_px * 3.2 + (vp.y * feel.flank_drop if n >= 3 else 0.0) + feel.small_px * 1.6
+	InkPaint.wash_rect(c, Rect2(-vp.x * 0.1, y - d.group_name_px * 1.2, vp.x * 1.2, wash_h), Color(0.02, 0.02, 0.04, 0.62 * a * stamp))  # 아래 글 뒤 먹 번짐 (Codex 12-09 "보조 문구가 배경과 섞임")
 	for i in n:
 		var e := c.entries[i]
 		var parts := split_name(e.display_name)
+		var mid := absf(i - (n - 1) * 0.5) < 0.6
 		var px := group_px(e.display_name, cell)
+		if mid and n >= 3:
+			px = int(px * feel.front_name_scale)  # 가운데 이름 먼저·크게
+		var late := 1.0 if mid or n < 3 else clampf((k - t0 - feel.flank_delay) / 0.25, 0.0, 1.0)  # 양옆 이름은 늦게
 		var x := cell * i
-		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, y), parts[1], px, gold, cell, shade, 10)
+		var yy := y + (0.0 if mid or n < 3 else vp.y * feel.flank_drop)
+		if not mid and n >= 3:  # 셋의 양옆: 이름만 작고 흐리게 (Codex 12-09 "가운데 하나만 강하게, 나머지는 보조")
+			UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy), parts[1], feel.small_px, Color(paper, paper.a * late * 0.75), cell, Color(shade, shade.a * late), 6)
+			continue
+		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(x, yy), parts[1], px, Color(gold, gold.a * late), cell, Color(shade, shade.a * late), 10)
 		var sub := parts[0] if parts[0] != "" else c.title_of(e)  # 칭호가 있으면 칭호, 없으면 별호
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, y + px * 0.9), sub, feel.small_px, paper, cell, shade, 6)
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(x, yy + px * 0.9), sub, feel.small_px, Color(paper, paper.a * late), cell, Color(shade, shade.a * late), 6)
 	var intros: Array = c.entries.map(func(x: EnemyData) -> BossIntroData: return x.intro)
 	var line := BossIntroPlan.group_line(intros)
 	if line != "":
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, y + d.group_name_px * 2.0), BossIntroCard.typed_text(Loc.t(line), typed),
+		var ly := y + d.group_name_px * 2.0 + (vp.y * feel.flank_drop if n >= 3 else 0.0)  # 셋이면 내려간 양옆 이름 아래로
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(0, ly), BossIntroCard.typed_text(Loc.t(line), typed),
 			feel.small_px, paper, vp.x, shade, 6)
 
 
@@ -147,6 +162,12 @@ static func split_name(display: String) -> PackedStringArray:
 
 
 const NAME_SEP := " · "
+
+
+## 칭호를 뗀 이름만 (번역된 글). 위 체력 띠·머리 위 이름표용 — 칭호는 소개 카드에만 (사용자 12-10 안 가: 긴 "칭호 · 이름"이 띠에서 26px로 줄고 이름표끼리 겹침).
+static func name_only(display: String) -> String:
+	var nm := split_name(display)[1].strip_edges()
+	return nm if nm != "" else Loc.t(display)  # "칭호 · "처럼 이름 쪽이 비면 통째 (통합 19.1.1 Codex low)
 
 
 ## 혼자 나온 이름(큰 줄)의 크기 (화면 폭에 맞춤) — 판 시작 예열(BossIntroCard.warm_texts)과 같은 셈.

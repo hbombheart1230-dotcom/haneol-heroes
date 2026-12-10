@@ -14,9 +14,9 @@ import sys
 
 # (새 id, 본, 화면 이름, 받은 모델 번호)
 MIDS = [
-    ("noryang_ironclad", "waegun_elite", "왜군 철갑병", "52"),
-    ("noryang_ninja", "waegun_gunner_captain", "왜군 그림자 자객", "49"),
-    ("noryang_lantern", "waegun_drummer", "소 요시토시", "37"),
+    ("noryang_ironclad", "waegun_elite", "왜군 철갑병 · 가바야마 히사타카", "52"),
+    ("noryang_ninja", "waegun_gunner_captain", "왜군 그림자 자객 · 쓰지 겐파치", "49"),
+    ("noryang_lantern", "waegun_drummer", "왜군 등불 무사 · 소 요시토시", "37"),
 ]
 
 

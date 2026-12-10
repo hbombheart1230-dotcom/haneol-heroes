@@ -4,4 +4,6 @@
 
 [resource]
 script = ExtResource("1_hit")
-
+style_core_scale = PackedFloat32Array(1, 0.45, 1, 1, 0.45)
+style_glow_scale = PackedFloat32Array(1, 0.35, 1, 1, 0.35)
+water_thick = 1.9

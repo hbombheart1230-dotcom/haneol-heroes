@@ -92,7 +92,7 @@ move_ally_from = 2
 move_rhythm = 8.0
 id = &"cc2_frog"
 ; 세종·사임당 2·3장 임시: 수치·동작·그림은 cc_hopper_captain 그대로 (모델 91, 굽기 전). tools/stages/make_sejong_saimdang_mids.py
-display_name = "창 머구리"
+display_name = "창 머구리 · 뾰족이"
 max_hp = 1200
 xp = 3
 move_speed = 140.0
@@ -124,5 +124,6 @@ body_lift = 0.05
 body_contrast = 1.25
 army_tint = Color(0.581, 0.896, 0.838, 1)
 tint_mix = 0.32
+color_fix = true
 death_style = &"paper"
 sat_override = 1.62

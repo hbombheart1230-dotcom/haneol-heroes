@@ -13,7 +13,8 @@ func test_values_are_data_and_not_red() -> void:
 	assert_float(d.cue_stop).is_less_equal(0.1)
 	assert_object(d.hit_big_vfx).is_not_null()
 	assert_float(d.hit_stop).is_greater(0.0)
-	assert_str(d.first_label).is_equal("튕겨내기")
+	assert_str(d.first_label).is_equal("받아치기!")
+	assert_int(d.label_times).is_equal(3)  # 판마다 처음 세 번 (12-09 '티 확 나게')
 	assert_float(d.edge_time).is_greater(0.0)
 	for c in [d.edge_color, d.color]:  # 빨강은 적 예고에만: 금빛 (초록이 넉넉)
 		assert_float((c as Color).g).is_greater(0.6)
@@ -41,8 +42,10 @@ func test_label_once_per_run() -> void:
 	DeflectCue.on_deflect(d, SkillContext.new(), Vector2.ZERO, Vector2.RIGHT)  # 영웅 없음: 그대로
 	assert_bool(DeflectCue.label_shown).is_false()
 	DeflectCue.label_shown = true
+	DeflectCue.label_count = 3
 	ArrowDeflect.reset()
 	assert_bool(DeflectCue.label_shown).is_false()
+	assert_int(DeflectCue.label_count).is_equal(0)
 
 
 ## 긴 글 (튕겨내기 64px)은 칸을 넓혀 끝 글자까지 그린다 (숫자 칸 160에서 '기'가 잘리던 것).

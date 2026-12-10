@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## 성장 단계를 켠 기술이 있는 영웅만 (SkillVfxData.growth).
 
 const RATIOS := [1.0, 0.75, 0.7, 0.6]
-const SEEDS := [11, 23]
+const SEEDS := [11, 23, 37, 41, 53, 67]  # 둘 → 여섯 (메인 12-10 승인, 잣대 그대로 측정만 안정: 같은 코드에서 순신 1.0 첫 물결 14.1 ↔ 16.2초)
 const FIRST_WAVE_SLACK := 1.25
 const STAGES := {"yi_sun_sin": "hansan_1592", "gwanggaeto": "manchuria_395", "sejong": "gyeongbokgung_1433",
 	"shin_saimdang": "chochungdo"}
@@ -43,7 +43,7 @@ func _run(stage_id: String, ratio: float, s: int) -> Dictionary:
 	return r
 
 
-func test_base_ratio_keeps_early_clear_speed() -> void:
+func test_base_ratio_keeps_early_clear_speed(timeout := 3600000) -> void:
 	for hero_id in STAGES:
 		var hero: HeroData = load("res://data/heroes/%s.tres" % hero_id)
 		if not _grows(hero):

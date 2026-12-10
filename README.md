@@ -77,6 +77,9 @@ P0 제외: 영웅 4인 전체, 스토리 캠페인, 수집, 장비, 성장, 서�
 - 영문판: `card_tier.gd`·`combo_counter.gd`가 `Loc.t(Loc.t(x))`로 두 번 감싼다. 영어 결과는 열쇠가 아니라 해는 없으나 한 번으로 줄이면 깔끔 (18.2 검토 low)
 - 18.5 알려진 실패 (메인 12-08): 바탕(18.1b)부터 `test_mid_boss_fights` 한산 셋, `test_cover_sim` 경복궁 사임당(오락가락). 18.5에서 고침: 싸움 시계 멈춤 시간(fight-clock-pause), 같은 공격 연속 금지를 모든 바꿔 끼우기 길에(AttackSwap), 등 뒤 알림 그리는 순서. 나중 할 일: `test_boss.gd` 이긴 판 시험·`test_difficulty::test_run_tier_follows_map_step_not_clears`가 깬 기록을 되돌리지 않음, silla_chief·waegun_commander PNG 공유 시 한쪽 --repack 막는 검사
 - 시험판 '모두 열기'(`OpenAll`)를 끈 직후 결과 화면 '다시 하기'는 그 판의 영웅·전장(`hero_picked`·`stage_picked`)을 그대로 다시 시작한다. 앱을 다시 켜면 정상. 시험판 전용이라 미룸 (2026-12-08)
+- 광개토 '둘러싸이면 약함' (알려진 성격, 메인 12-10): 1번 뇌진격이 앞 부채가 된 뒤(12-09 너프) 뒤 무리를 못 친다. 한산 포격선 원정 시험에서 비키다 구석에 몰려 씨앗 셋 중 둘에서 95초쯤 쓰러짐 → 그 시험에서 빼고 자기 전장(만주·요동·신라) 장치 시험으로 바꿈 (`test_hazard_sim`)
+- 19.2 순신 물 그림 (12-10 메인, 19.1은 지금 모양으로 냄): 4번 칼바람 마지막 칼용 엇갈린 X 베기 그림판, 3번 울돌목 끝의 깔끔한 물결 소용돌이 고리. 붓 그림만, 판정(마무리 해일 투사체 그림 크기 = 판정)은 그대로. Codex 3회 'NEEDS WORK': 띠는 머리만 보여 초승달로 안 읽히고, 고리는 물보라처럼 읽힘
+- 머리 위 이름표가 화면 끝에서 잘림 (12-10 메인, 이름 세션 Codex 그림 검토): 적이 화면 가장자리에 서면 `enemy_name_tag.gd`의 360칸 이름표가 화면 밖으로 나간다. 이름 길이와 무관한 예전 동작. 고치려면 이름표 x를 화면 안으로 당기기
 
 ## 시작하기
 
@@ -213,6 +216,7 @@ Claude 개발 스킬: 프로젝트 범위 플러그인 `godot@awesome-gamedev-ag
 | (임시 효과음) | — | 자체 합성 (`scripts/fx/sfx_synth.gd`) | 엔진 AudioStreamWAV. 정식 효과음은 아트·사운드 단계에서 교체 |
 | KayKit Character Pack: Adventurers (Knight·Barbarian, 임시 캐릭터) | 1.0 | CC0 (`assets/models/kaykit/LICENSE.txt`) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (Kay Lousberg) |
 | KayKit Character Pack: Skeletons (Minion·Rogue·Warrior, 임시 적) | 1.0 | CC0 (`assets/models/kaykit_skeletons/LICENSE.txt`) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 (Kay Lousberg) |
+| 영웅 대사 컷인 누끼 `assets/ui/hero_cut/<영웅>.png` (768px, 머리~허벅지, 아래 먹 번짐) | 2026-12-09 | 사용자 제공 원화 (영웅 고르기 '고른 뒤 그림' select_art와 같은 원본, 1024×1536 흰 바탕 — 저장소 밖 `build/stage_src/hero_select_src/chosen`) | 사용자 12-09 "고른 뒤 원화를 컷인으로". `tools/art/make_hero_cutin.py` (make_hero_chosen 누끼 기준 + portrait_cutout 아래 번짐, 미리 곱한 알파로 줄임) |
 | 입장 배경 `assets/ui/title_bg.png`(941×1672)·이야기 마지막 장면 `assets/intro/s5_four_heroes.png`(1024×1536)·스플래시 `assets/ui/splash.png`(앞 그림에 제목을 얹음, `tools/art/korean_title_art.py`) | 2026-11-24 (같은 날 다시 그린 판으로 교체) | 사용자 제공 그림 (사용자가 GPT로 만듦, 한지 수묵풍). 원본 그대로, 무손실 가져오기 | 사용자. 입장 화면은 제목·낙관을 화면에서 글꼴로 그린다 |
 | 요동 구역 1 바닥 `assets/backgrounds/yodong_frozen_river.png` (+ `assets/concept/stages/maps/` 1024×1536 원본) | 2026-12-02 | Codex `$imagegen`(gpt-image-2)으로 사용자 ChatGPT 로그인으로 생성, 이전 그림을 구도 참고로 얼어붙은 요하 어두운 푸른 얼음·붉은 깃발 없음으로 다시 그림. 2048×3072로 늘려 씀 (`build/plan/yodong_ice/`) | 사용자 요청 |
 | 광개토 3번 정복 도장 `assets/vfx/gw_seal.png` (384px, 원본 1024px 두 장 중 b안) | 2026-12-09 | Codex `$imagegen`으로 사용자 ChatGPT 로그인으로 생성 (검은 바탕·위에서 본 금빛 네모 '王' 도장·삼족오, 빨강 없음) → `tools/vfx/black_to_vfx.py one --fill`로 투명 따기 | 사용자 승인 (메인 12-09, 2·3번 둥근 원 구분) |

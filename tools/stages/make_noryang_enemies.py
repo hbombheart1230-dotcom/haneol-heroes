@@ -12,9 +12,9 @@ base.ENEMIES = [
     ("noryang_ashigaru", "waegun_soldier", "왜군 갑주 보병", "69"),
     ("noryang_assassin", "waegun_soldier", "왜군 붉은 자객", "40"),
     ("noryang_gunner", "waegun_gunner", "왜군 조총 무사", "58"),
-    ("noryang_ironclad", "waegun_elite", "왜군 철갑병", "52"),
-    ("noryang_ninja", "waegun_gunner_captain", "왜군 그림자 자객", "49"),
-    ("noryang_lantern", "waegun_drummer", "소 요시토시", "37"),
+    ("noryang_ironclad", "waegun_elite", "왜군 철갑병 · 가바야마 히사타카", "52"),
+    ("noryang_ninja", "waegun_gunner_captain", "왜군 그림자 자객 · 쓰지 겐파치", "49"),
+    ("noryang_lantern", "waegun_drummer", "왜군 등불 무사 · 소 요시토시", "37"),
 ]
 
 if __name__ == "__main__":

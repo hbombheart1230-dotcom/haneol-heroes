@@ -85,6 +85,14 @@ func _dust(v: SkillVfxData, at: Vector2, dir: Vector2) -> void:
 		_burst(v, at + Vector2(0, player.body_radius * (step.foot_down if step else 0.8)), dir)
 
 
+## 모으기 박힘 먼지 (ChargePlant): 멈춤 먼지를 걷던 쪽으로 + 무거운 발소리. 걷지 않았으면 제자리 먼지.
+func plant_dust(v: Vector2) -> void:
+	if step == null or player == null:
+		return
+	_dust(step.stop_vfx if step.stop_vfx else step.dash_vfx, player.global_position, v.normalized() if v.length_squared() > 1.0 else Vector2.DOWN)
+	_sound(0.8)
+
+
 ## Feedback.vfx_burst와 같은 두 층 (그림 + 조각), 다만 영웅 아래.
 func _burst(v: SkillVfxData, at: Vector2, dir: Vector2) -> void:
 	if _decals:

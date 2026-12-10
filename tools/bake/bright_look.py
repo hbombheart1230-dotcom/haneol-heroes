@@ -25,6 +25,50 @@ GRUNT_INK = 1.5
 MID_INK = 2.0
 
 
+## 칙칙함 고치기 (12-09 Codex 검토 1·3번, 사용자 '진행해, 검토 받고'): ink_post.gdshader의 tone·고른 먹선 값.
+## Codex 2차(시료 전후 그림): 1차(올림 0.15·채도 28%·3단 전부)는 창백·파스텔 → 올림 0.09·채도 17%·3단 60%·번짐 24% 줄임.
+## 번짐(wash)은 24% 줄이고, 안쪽 먹선은 24% 옅게, 바깥 먹선은 #16131A 85% 고른 굵기.
+TONE = {"tone": 0.6, "mid_lift": 0.09, "sat_boost": 0.17, "shadow_hue": 0.35,
+        "line_uniform": 1.0, "line_alpha": 0.85, "ink": [0.086, 0.075, 0.102, 1.0]}
+WASH_CUT = 0.76
+## 먼저 고치는 시료 (Codex가 가장 칙칙하다고 꼽은 여섯) — 사용자 확인 뒤 전부로
+TONE_SHEETS = {"tsushima_wako_a", "tsushima_ronin", "myeong_skull_ninja", "my_gun_leader", "yodong_archer", "yodong_horn"}
+
+
+## 1장 시트는 기준이라 고치지 않는다 (사용자 12-09 '한산 애들은 좋은 것 같은데'): 왜군·비려·여진·초충도 1장.
+KEEP_PREFIXES = ("waegun_", "biryeo_", "jurchen_", "cc_")
+
+
+def tone_ink(ink):
+    """작업의 ink 값에 칙칙함 고치기를 얹는다 (이미 얹었으면 그대로)."""
+    out = dict(ink or {})
+    if out.get("tone"):  # 이미 얹음: 번짐·안쪽 먹선을 원래 값으로 되돌린 뒤 다시
+        k = float(out.get("wash_cut", WASH_CUT))
+        out["wash_amount"] = round(float(out["wash_amount"]) / k, 3)
+        out["inner_line"] = round(float(out["inner_line"]) / k, 3)
+    out["wash_amount"] = round(float(out.get("wash_amount", 1.0)) * WASH_CUT, 3)
+    out["inner_line"] = round(float(out.get("inner_line", 0.9)) * WASH_CUT, 3)
+    out.update(TONE)
+    out["wash_cut"] = WASH_CUT  # 다시 얹을 때 되돌릴 값 (셰이더에는 없는 값이라 무시된다)
+    return out
+
+
+def tone_jobs(names, root="."):
+    import json
+    for n in sorted(names):
+        if n.startswith(KEEP_PREFIXES):
+            print("keep (1장 기준)", n)
+            continue
+        p = os.path.join(root, "tools/bake/jobs/%s.json" % n)
+        j = json.load(io.open(p, encoding="utf-8"))
+        if j.get("ink_note"):  # 시트 하나만 따로 맞춘 값 (Codex 한 번 더): 덮어쓰지 않는다
+            print("keep (ink_note)", n)
+            continue
+        j["ink"] = tone_ink(j.get("ink"))
+        io.open(p, "w", encoding="utf-8", newline="\n").write(json.dumps(j, ensure_ascii=False, indent=2) + "\n")
+        print("tone", n)
+
+
 def look(job=None):
     ink = dict((job or {}).get("ink") or {})
     ink.update(INK)
@@ -71,3 +115,5 @@ def _mul(t, key, k, default):
 if __name__ == "__main__":
     if "--scale" in sys.argv:
         rescale_users(SHEETS)
+    if "--tone" in sys.argv:
+        tone_jobs(TONE_SHEETS)
