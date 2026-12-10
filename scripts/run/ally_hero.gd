@@ -104,7 +104,8 @@ func _build(main: Node, me: Player) -> void:
 	body.global_position = me.global_position + data.ally_offset
 	main.add_child(body)
 	build.begin(body, caster, attack, false)  # 고른 영웅과 같은 사본 길 (Main._begin_build)
-	GrowthApply.apply_hero(build, HeroGrowth.points(GameSettings.hero_cleared, hero.id))  # 그 영웅 자신이 깬 만큼
+	if not manual:  # 시뮬은 성장 0 기준 그대로 (GrowthApply 머리말, 검토 12-10)
+		GrowthApply.apply_hero(build, HeroGrowth.points(GameSettings.hero_cleared, hero.id))  # 그 영웅 자신이 깬 만큼
 	body.grant_invulnerability(data.ally_time + 1.0)
 	_ink(body.global_position)
 
