@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="bb_cannon_muzzle"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame.tres" id="frame"]
+[ext_resource type="Resource" path="res://data/combat/boss_duel.tres" id="duel"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -471,6 +472,7 @@ script = ExtResource("7_feel")
 break_gauge_mult = 0.8
 big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
+duel = ExtResource("duel")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("Boss_shock_follow")
 frenzy = ExtResource("frenzy")
