@@ -78,7 +78,7 @@ msgstr "Charge time -25%"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "정복자의 일격 · 거듭 내리찍기"
-msgstr "Conqueror Slam · Second Slam"
+msgstr "Seal Slam · Second Slam"
 
 #: data/upgrades/gwanggaeto.tres:description
 msgid "한 번 더 내리찍는다\n범위 +15%"
@@ -86,7 +86,7 @@ msgstr "Slams down once more\nArea +15%"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "정복자의 일격 · 기회"
-msgstr "Conqueror Slam · Opening"
+msgstr "Seal Slam · Opening"
 
 #: data/upgrades/gwanggaeto.tres:description data/upgrades/yi_sun_sin.tres:description
 msgid "반격 가능 시간 +0.35초"
@@ -138,7 +138,7 @@ msgstr "Each bolt jumps to\ntwo nearby enemies"
 
 #: data/upgrades/gwanggaeto_major.tres:title
 msgid "정복자의 일격 · 천둥 군림"
-msgstr "Conqueror Slam · Thunder Reign"
+msgstr "Seal Slam · Thunder Reign"
 
 #: data/upgrades/gwanggaeto_major.tres:description
 msgid "내리찍은 자리에 3초\n천둥 지대"

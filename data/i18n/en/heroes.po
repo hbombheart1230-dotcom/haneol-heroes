@@ -18,7 +18,7 @@ msgstr "Thunderfall"
 
 #: data/heroes/gwanggaeto.tres:display_name
 msgid "정복자의 일격"
-msgstr "Conqueror Slam"
+msgstr "Seal Slam"
 
 #: data/heroes/gwanggaeto.tres:display_name
 msgid "광개토"
@@ -42,7 +42,7 @@ msgstr "Constellation"
 
 #: data/heroes/sejong.tres:display_name
 msgid "해시계 멈춤"
-msgstr "Sundial Halt"
+msgstr "Sundial"
 
 #: data/heroes/sejong.tres:display_name
 msgid "세종"
@@ -66,7 +66,7 @@ msgstr "Unroll Canvas"
 
 #: data/heroes/shin_saimdang.tres:display_name
 msgid "매화 만개"
-msgstr "Plum Blossom"
+msgstr "Full Bloom"
 
 #: data/heroes/shin_saimdang.tres:display_name
 msgid "사임당"
