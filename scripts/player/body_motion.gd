@@ -56,8 +56,23 @@ static func _spin(view: PlayerView, m: BodyMotionData, def: SkillDef) -> void:
 
 ## 뛰어올라 내리찍기: 뜀 동작으로 leap_up초 동안 몸 그림이 leap_px 떴다가(우리 몫 y) 착지에 내리찍기 동작.
 static func _leap(view: PlayerView, m: BodyMotionData, over_fx: bool, lead: float = -1.0) -> void:
-	_play(view, m, 0, m.leap_up, over_fx)
-	move(view, Vector2(0, -m.leap_px), null, META_LIFT)
+	if m.leap_from_frame >= 0 and m.leap_peak_frame > m.leap_from_frame and not m.anims.is_empty():  # 박차기 → 공중 칸을 뜀 시간에 훑는다
+		var anim := String(m.anims[0])
+		var fps := 12.0
+		var sheet := view.player.hero.sprite_sheet if view.player and view.player.hero else null
+		if sheet and sheet.has_anim(anim):
+			fps = sheet.fps[sheet.anim_names.find(anim)]
+		view.play_oneshot(anim, m.leap_up, m.leap_from_frame, float(m.leap_peak_frame - m.leap_from_frame) / fps / maxf(m.leap_up, 0.01))
+		view._over_fx = over_fx
+	else:
+		_play(view, m, 0, m.leap_up, over_fx)
+	if m.leap_rise_share > 0.0:  # 부드럽게 떠올랐다 내려온다 (위로 감속, 아래로 가속), 착지는 leap_up 그대로
+		var up := m.leap_up * m.leap_rise_share
+		var tw := view.create_tween()
+		tw.tween_method(func(y: float) -> void: move(view, Vector2(0, y), null, META_LIFT), 0.0, -m.leap_px, up) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_method(func(y: float) -> void: move(view, Vector2(0, y), null, META_LIFT), -m.leap_px, 0.0, maxf(m.leap_up - up, 0.01)) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	else:
+		move(view, Vector2(0, -m.leap_px), null, META_LIFT)
 	_at(view.player, m.leap_up, func() -> void:
 		if is_instance_valid(view):
 			move(view, Vector2.ZERO, null, META_LIFT)

@@ -21,6 +21,8 @@ static func apply(v: PlayerView, delta: float, feel: CombatFeelData) -> void:
 	if v.z_index != z:
 		v.z_index = z
 	var speed := v.run_anim_speed() if cur == "run" else (feel.idle_anim_speed if cur == "idle" 		else (v._oneshot_speed if cur == v._oneshot else 1.0))
+	if cur == v._oneshot and v._oneshot_left > 0.0:  # 평타 재생 곡선: 칼 닿은 칸부터 느리게 (SwingFollow)
+		speed = SwingFollow.speed_at(v._sprite.frame, v._follow_from, speed, v._follow_speed)
 	var frame := -1
 	if v._posing and v._oneshot_left <= 0.0:  # 모으는 자세: 첫 칸에 멈춤
 		frame = 0
