@@ -66,3 +66,27 @@ func test_feet_follow_live_boss() -> void:
 	assert_int(f.size()).is_equal(1)
 	assert_float(f[0].x).is_equal(40.0)
 	assert_float(f[0].z).is_greater(e.body_radius)
+
+
+## 영웅 타격·기술 그림이 우두머리 몸 원을 덮으면: 작은 것은 0.1초 뒤 0.35로, 몸보다 큰 것은 처음부터 0.6, 먼 것은 그대로.
+func test_body_overlap_fades_hero_bursts() -> void:
+	var d := BossInk.data()
+	var body := PackedVector3Array([Vector3(0, 0, 50)])
+	assert_float(BossClearView.body_alpha(Vector2(10, 0), 40.0, 0.05, body, d)).is_equal(1.0)
+	var done := d.body_clear_time + d.body_clear_fade
+	assert_float(d.body_clear_time).is_less_equal(0.1)
+	assert_float(BossClearView.body_alpha(Vector2(10, 0), 40.0, done, body, d)).is_equal_approx(d.body_clear_alpha, 0.001)
+	assert_float(BossClearView.body_alpha(Vector2(10, 0), 200.0, 0.0, body, d)).is_equal_approx(d.body_big_alpha, 0.001)
+	assert_float(BossClearView.body_alpha(Vector2(400, 0), 40.0, done, body, d)).is_equal(1.0)
+	assert_float(BossClearView.body_alpha(Vector2(10, 0), 40.0, done, PackedVector3Array(), d)).is_equal(1.0)
+
+
+func test_bodies_only_in_boss_fight_not_sims() -> void:
+	BossClearView._frame = -1
+	assert_int(BossClearView.bodies(self).size()).is_equal(0)
+	var e := _boss()
+	assert_int(BossClearView.bodies(self).size()).is_equal(1)
+	assert_float(BossClearView.bodies(self)[0].z).is_greater(e.body_radius * e.size_mult)
+	GameTime.clock = func() -> float: return 0.0
+	BossClearView._frame = -1
+	assert_int(BossClearView.bodies(self).size()).is_equal(0)

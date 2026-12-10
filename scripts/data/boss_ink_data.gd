@@ -62,6 +62,13 @@ extends Resource
 @export var foot_clear_time: float = 0.15
 @export var foot_clear_fade: float = 0.08
 @export var foot_clear_alpha: float = 0.25
+## 몸 원 (반지름 = 몸 반지름 × size_mult × body_clear_k)과 겹친 영웅 타격·기술 그림: body_clear_time초 뒤 body_clear_fade초에
+## 걸쳐 body_clear_alpha로, 몸보다 큰 그림은 처음부터 body_big_alpha (HitImpactLayer·SkillVfx·VfxDecals).
+@export var body_clear_k: float = 1.5
+@export var body_clear_time: float = 0.1
+@export var body_clear_fade: float = 0.06
+@export var body_clear_alpha: float = 0.35
+@export var body_big_alpha: float = 0.6
 
 @export_group("예고 중")
 ## 그 적이 공격 예고 중일 때 고리 진하기 배율 (예고 채움·테두리를 가리지 않게).

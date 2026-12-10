@@ -91,11 +91,14 @@ func step(delta: float) -> void:
 func _draw() -> void:
 	var lift := VfxTextures.parts()  # 붓 밝기 표·모양 그림은 그리기마다 한 번 (조각마다 부르던 것)
 	var brushes: Dictionary = {}
+	var clear := BossClearView.bodies(self)  # 우두머리 몸을 덮은 조각은 옅게 (BossClearView, 우두머리 싸움에만)
 	for p in _parts:
 		var d: SkillVfxData = p["data"]
 		var k := float(p["t"]) / float(p["life"])
 		var s := float(p["size"]) * lerpf(1.0, d.size_end, k)
 		var col := d.color.lerp(d.color_end, k)
+		if not clear.is_empty():
+			col.a *= BossClearView.body_alpha(p["pos"], s, float(p["t"]), clear, BossInk.data())
 		var rot := float(p["rot"])
 		if d.shape == SkillVfxData.Shape.GLYPH:  # 글자는 똑바로 시작해 천천히 돈다
 			rot = float(p["spin"]) * float(p["t"])

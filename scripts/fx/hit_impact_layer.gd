@@ -20,6 +20,7 @@ var _seed := PackedFloat32Array()
 var _next: int = 0
 var _active: int = 0
 var _glow: Node2D
+var _clear := PackedVector3Array()  ## 이번 그리기의 우두머리 몸 원 (BossClearView, 우두머리 싸움에만)
 var _lite := false  ## 지금 그리는 충격이 붐빌 때의 간단한 모양인가 (_draw_one이 정한다)
 
 
@@ -114,6 +115,7 @@ var _glow_b := InkBatch.new()
 
 
 func _draw() -> void:
+	_clear = BossClearView.bodies(self)
 	for i in _t.size():
 		if _t[i] >= 0.0:
 			if _step[i] == SPARK:
@@ -130,13 +132,14 @@ func _draw() -> void:
 
 ## 빛 번짐 (더하기): 심 둘레 옅은 빛, 앞 core_share 동안만.
 func _draw_glow() -> void:
+	_clear = BossClearView.bodies(self)
 	for i in _t.size():
 		if _t[i] < 0.0 or _step[i] == SPARK:
 			continue
 		var k := clampf(_t[i] / maxf(data.duration * data.core_share, 0.001), 0.0, 1.0)
 		if k < 1.0 and not _is_crowded(i):  # 붐비면 빛 번짐 없이 (흰 원이 겹쳐 적 떼를 덮지 않게)
 			var r := HitImpactData.at_f(data.core_radius, _step[i], 24.0) * data.glow_mult
-			_glow_b.stamp(Transform2D.IDENTITY, _around(_pos[i], r * (0.7 + 0.3 * k)), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k)))
+			_glow_b.stamp(Transform2D.IDENTITY, _around(_pos[i], r * (0.7 + 0.3 * k)), Color(_color[i].lightened(0.5), data.glow_alpha * (1.0 - k) * _clear_k(i)))
 	_glow_b.flush(_glow, InkPaint.WASH)
 
 
@@ -165,7 +168,8 @@ func _draw_one(i: int) -> void:
 	var length := HitImpactData.at_f(data.streak_length, s, 40.0) * (0.55 + 0.45 * sqrt(k)) * lite_k
 	var w := data.streak_width * (1.0 - k) * (1.3 if style == Style.GOLD else 1.0) * lite_k
 	var spread := deg_to_rad(data.streak_spread_deg)
-	var fade := 1.0 - k
+	var m := _clear_k(i)  # 우두머리 몸을 덮으면 옅게 (BossClearView)
+	var fade := (1.0 - k) * m
 	var col := _stroke_color(style, _color[i])
 	var ink := Color(data.ink_color, data.ink_color.a * fade)
 	for j in n:
@@ -202,7 +206,15 @@ func _draw_one(i: int) -> void:
 		_ring.stamp(rx, _around(Vector2.ZERO, ring_r), Color(col, data.ring_color_alpha * fade))
 	var ck := clampf(k / maxf(data.core_share, 0.001), 0.0, 1.0)
 	if ck < 1.0:
-		_put_dot(p, core * (1.0 - 0.6 * ck) * lite_k, Color(data.core_color.lerp(_color[i], data.core_tint), 1.0 - ck), _seed[i])
+		_put_dot(p, core * (1.0 - 0.6 * ck) * lite_k, Color(data.core_color.lerp(_color[i], data.core_tint), (1.0 - ck) * m), _seed[i])
+
+
+## 우두머리 몸 원과 겹친 충격의 진하기 배율 (고리 지름 기준). 우두머리 없으면 1.
+func _clear_k(i: int) -> float:
+	if _clear.is_empty():
+		return 1.0
+	var r := HitImpactData.at_f(data.core_radius, _step[i], 24.0) * data.ring_mult
+	return BossClearView.body_alpha(_pos[i], r * 2.0, _t[i], _clear, BossInk.data())
 
 
 static func _around(center: Vector2, radius: float) -> Rect2:

@@ -185,7 +185,8 @@ func _draw() -> void:
 		var d: SkillVfxData = it["data"]
 		var sh := _shape(it)
 		if not feet.is_empty():
-			sh.z *= BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data())
+			sh.z *= minf(BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data()),
+				BossClearView.body_alpha(it["pos"], sh.y, float(it["t"]), BossClearView.bodies(self), BossInk.data()))
 		var b := float(it["bright"])
 		var tex := d.decal_at(float(it["t"]))
 		if tex == null:
