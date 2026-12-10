@@ -39,7 +39,7 @@ on:
         type: boolean
         default: false
       check:
-        description: "찍힌 그림을 Claude가 검사 (돈이 든다: 장당 약 0.01~0.05달러, run 0.5·달 15달러 상한)"
+        description: "찍힌 그림을 Claude가 검사 (돈이 든다: 장당 약 0.01~0.05달러, run 0.5·달 40달러 상한)"
         type: boolean
         default: false
       check_dry:

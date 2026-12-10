@@ -3,7 +3,7 @@ python tools/ci/image_check.py <그림/폴더 ...> --out <폴더> --spent-month 
 
 돈 지키기 (키에 콘솔 한도를 걸 수 없어 여기서 막는다):
 - 한 run 상한 --max-run-usd (0.5): 다음 호출의 최악 비용까지 더해 넘으면 멈춘다.
-- 달 상한 --max-month-usd (15): 장부의 이번 달 누계 + 이번 run 최악 비용이 넘으면 검사를 건너뛴다.
+- 달 상한 --max-month-usd (40): 장부의 이번 달 누계 + 이번 run 최악 비용이 넘으면 검사를 건너뛴다.
 - 비용은 응답 usage로 계산한다. 키는 환경 변수로만 읽고 어디에도 적지 않는다.
 출력: <out>/image_check.json, <out>/image_check.md (job 요약), <out>/cost.txt (이번 run USD). 종료 코드는 늘 0 (검사는 알림).
 """
@@ -118,7 +118,7 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--spent-month", type=float, required=True)
     ap.add_argument("--max-run-usd", type=float, default=0.5)
-    ap.add_argument("--max-month-usd", type=float, default=15.0)
+    ap.add_argument("--max-month-usd", type=float, default=40.0)
     ap.add_argument("--compare", action="store_true")
     ap.add_argument("--note", default="")
     ap.add_argument("--dry-run", action="store_true")
