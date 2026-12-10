@@ -81,6 +81,13 @@ func _initialize() -> void:
 	# 엔진 인자(--fixed-fps)는 get_cmdline_args에 안 남는다 → 워크플로가 넘긴 HH_FIXED_FPS로 알림. CPU 이름: 다른 기계끼리는 수학 함수
 	# (FMA 여부)가 끝자리까지 달라 판이 갈릴 수 있다 — 같은 기계 안에서 같은 씨앗 두 번으로 확인.
 	print("[vs-det] fixed-fps %s, cpu %s" % [OS.get_environment("HH_FIXED_FPS") if OS.get_environment("HH_FIXED_FPS") != "" else "OFF", OS.get_processor_name()])
+	if OS.get_environment("HH_CT") != "":  # 적장 간격 켜기·끄기 (측정 전용): p 몸 간격·둘레 각, g 차례 엇갈림. none = 다 끔
+		var f := OS.get_environment("HH_CT")
+		var cs := (load("res://data/combat/commander_spacing.tres") as CommanderSpacingData).duplicate() as CommanderSpacingData
+		cs.spread_on = f.contains("p")  # p 적장 몸 간격·둘레 각
+		cs.stagger_on = f.contains("g")  # g 적장 차례 엇갈림
+		CommanderSpacing.override = cs
+		print("[vs-ct] %s" % f)
 	_run()
 
 
@@ -289,6 +296,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
 	tell.start(self)
 	r["_tell"] = tell
+	r["_threat"] = ThreatLog.new()  # HH_AP_THREAT=1: 적장 위협·박자 [vs-threat] (12-09)
 	var tap := [0.0]
 	_tr.start()
 	var step := func() -> void:
@@ -318,6 +326,9 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	tell.stop()
 	if tell.on:
 		print(tell.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"])))
+	var th: ThreatLog = r["_threat"]
+	if th.on:
+		print(th.line("%s/%s" % [_stage, hero_path.get_file().get_basename()], miss, s, float(r["total"]), String(r["result"]), p.health.max))
 	GameTime.set_base(1.0)
 	return r
 
@@ -334,6 +345,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	var w: WaveRunner = m.spawner.waves
 	tally.wave = "boss" if m.spawner.boss_spawned_once or (w and w.phase in [WaveRunner.Phase.BOSS_WAIT, WaveRunner.Phase.BOSS]) else "w%d" % (maxi(w.index, 0) + 1 if w else 0)
 	tally.tick(list, bot.player)
+	(r["_threat"] as ThreatLog).tick(tally.wave, list, bot.player)
 	if int(r.get("kills60", -1)) < 0 and m.state.elapsed >= 60.0:  # 첫 1분 처치 수 (스킬 세션 2026-12-04 영웅 박자 전/후)
 		r["kills60"] = m.state.kills
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
