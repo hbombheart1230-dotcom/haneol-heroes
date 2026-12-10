@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="smoke"]
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 [sub_resource type="Resource" id="Stuck_marks"]
 script = ExtResource("mark_script")
 place = 3
@@ -101,6 +102,7 @@ stick_on_miss = true
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_waegun")
 id = &"ny_twin_blade"
 display_name = "왜군 쌍칼 조장 · 다카하시 무네마스"
 max_hp = 450

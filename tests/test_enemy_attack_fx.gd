@@ -108,3 +108,13 @@ func test_waegun_set_covers_shapes_without_red_or_gold() -> void:
 func test_boss_uses_set_and_attack_data_untouched() -> void:
 	var boss := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
 	assert_object(boss.attack_fx).is_same(load(WAEGUN))
+
+
+## 왜군 정예·중장 (1단계 넓힘): 모두 같은 벌. 우두머리 셋(시마즈·쓰시마 해적왕·왜군 대장)은 우두머리 작업과 맞춘 뒤.
+func test_waegun_elites_share_the_set() -> void:
+	var fx := load(WAEGUN)
+	for id in ["waegun_elite", "waegun_captain", "waegun_gunner_captain", "my_ronin_elite", "my_vice_admiral",
+			"ny_flagship_captain", "ny_ironclad_elite", "tsushima_elite_captain", "noryang_ninja"]:
+		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_bool(e.is_elite or e.is_boss).override_failure_message(id).is_true()
+		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)

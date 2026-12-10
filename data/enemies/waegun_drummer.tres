@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/hansan_mid_group_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_normal.tres" id="drum_normal"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -45,6 +46,7 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_waegun")
 intro = ExtResource("intro_card")
 drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")

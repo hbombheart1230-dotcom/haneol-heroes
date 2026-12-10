@@ -29,6 +29,7 @@
 
 [ext_resource type="Resource" path="res://data/enemies/feel/myeong_ronin_feel.tres" id="pr_feel"]
 [ext_resource type="Resource" path="res://data/enemies/intro/my_vice_admiral.tres" id="intro_card"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -441,6 +442,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_waegun")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_turn"), SubResource("Hell_pin"), SubResource("Hell_low")])
 id = &"my_vice_admiral"

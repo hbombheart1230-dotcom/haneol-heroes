@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
 kind = 1
@@ -79,6 +80,7 @@ shot_look = ExtResource("ball")
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_waegun")
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot")])
 id = &"my_gun_leader"
 display_name = "왜 수군 조총 조장 · 도도 마고하치로"

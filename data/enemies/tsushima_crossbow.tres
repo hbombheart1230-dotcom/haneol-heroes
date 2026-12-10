@@ -9,6 +9,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 
 [sub_resource type="Resource" id="Flare_m"]
 script = ExtResource("mark_script")
@@ -92,6 +93,7 @@ kite_while_aiming = 0.5
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_waegun")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
