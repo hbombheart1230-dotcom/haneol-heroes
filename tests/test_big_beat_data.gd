@@ -9,6 +9,13 @@ const WITH_BEAT := ["boss_general", "waegun_commander", "noryang_shimazu", "myeo
 	"jurchen_chieftain", "mukpodo_squirrel"]
 const MIN_WINDUP := 0.8  ## 단타 0.6~0.9, 장판·돌진 1.0 안팎 — 큰 박자는 아래쪽 문턱만
 const MAX_CHAIN := 6
+## 빠른 작은 수 (제 몫 피해 frame_hp_frac 0~SMALL_FRAC): 예고 바닥 (와키자카 빠름 필살 잡기·빠른 두 타, 12-10).
+const SMALL_MIN_WINDUP := 0.35
+const SMALL_FRAC := 0.15
+
+
+static func small(a: EnemyAttackData) -> bool:
+	return a.frame_hp_frac > 0.0 and a.frame_hp_frac <= SMALL_FRAC
 
 
 func _bosses() -> Dictionary:
@@ -31,7 +38,15 @@ func test_listed_bosses_have_beat() -> void:
 
 
 func test_beat_rules() -> void:
+	var list: Array = []
 	for d: EnemyData in _bosses().values():
+		list.append(d)
+	var waki: EnemyData = _bosses().get("waegun_commander")
+	for md: BossModeData in BossModePick.mode_set().modes:  # 와키자카 시험 설정 (빠름·아주 빠름 필살 사슬)
+		var w := BossModePick.with_mode(waki, md)
+		if w != waki:
+			list.append(w)
+	for d: EnemyData in list:
 		var bb := d.boss_feel.big_beat if d.boss_feel else null
 		if bb == null:
 			continue
@@ -44,7 +59,8 @@ func test_beat_rules() -> void:
 		var n := 0
 		while a != null:
 			n += 1
-			assert_float(a.windup).override_failure_message("%s step %d windup" % [id, n]).is_greater_equal(MIN_WINDUP)
+			var lo := SMALL_MIN_WINDUP if small(a) else MIN_WINDUP  # 12-10 메인: 0.8 문턱은 큰 수만
+			assert_float(a.windup).override_failure_message("%s step %d windup" % [id, n]).is_greater_equal(lo)
 			assert_float(a.trigger_range).override_failure_message("%s step %d range" % [id, n]).is_greater_equal(1000.0)
 			assert_bool(a.bypass_cap).override_failure_message("%s step %d cap" % [id, n]).is_true()
 			assert_bool(d.sprite_sheet.has_anim(String(a.anim))).override_failure_message("%s step %d anim %s" % [id, n, a.anim]).is_true()

@@ -2,7 +2,7 @@ class_name CommanderThreatData
 extends Resource
 ## 적장 위협 (사용자 12-09 승인, 적장 위협 분석 고치기 1~4): 정예·중간 우두머리의 리듬 손잡이.
 ## 우두머리는 건드리지 않는다 (우두머리 틀은 우두머리 세션 몫). 값은 data/combat/commander_threat.tres.
-## 쓰는 곳: CommanderKit(두 속도·피한 자리 이어치기)·EliteBrace(정예 버티기·밀쳐내기)·GruntJoin(졸병 함께 치기)·BigHit(FRAC).
+## 쓰는 곳: CommanderKit(두 속도·피한 자리 이어치기)·Brace(정예 버티기·밀쳐내기)·GruntJoin(졸병 함께 치기)·BigHit(FRAC).
 
 @export_group("켜기 (측정 짝을 같은 SHA로 돌리려고 나눔)")
 @export var stagger_on: bool = true  ## 고치기 3: 정예 짧은 멈춤·예고 중 버티기·연타 밀쳐내기
@@ -10,19 +10,13 @@ extends Resource
 @export var two_speed_on: bool = true  ## 고치기 2: 빠른 작은 공격 + 느린 큰 공격 + 늦게 치기
 @export var join_on: bool = true  ## 고치기 4: 큰 공격 예고에 둘레 졸병이 같은 박자로
 
-@export_group("정예 버티기 (EliteBrace)")
+@export_group("정예 버티기 (Brace)")
 ## 정예 개별 멈춤 길이 배수 (중간 우두머리 EnemyAIData.mid_freeze_scale과 같은 생각). 1 = 그대로.
 @export var elite_freeze_scale: float = 0.5
 ## 정예가 예고 중엔 멈추지 않고 떨기만 (우두머리급 boss_windup_keeps_going과 같은 규칙).
 @export var elite_windup_brace: bool = true
-## 맞는 사이가 이만큼(초)보다 벌어지면 연타가 끊긴 것.
-@export var streak_gap: float = 0.6
-## 이만큼(초) 이어 맞으면 멈춤을 털고 밀쳐낸다.
-@export var streak_shove: float = 2.0
-## 밀쳐낸 뒤 이만큼(초)은 다시 밀쳐내지 않는다.
-@export var shove_lock: float = 3.5
-## 밀쳐내기 공격 (짧은 충격파, 피해 작음, 밀기만).
-@export var shove: EnemyAttackData
+## 연타 털기 (Brace, 12-10 보스 틀 욕심 벌과 하나로): 이어 맞으면 멈춤을 털고 짧은 밀쳐내기 (피해 작음, 밀기만).
+@export var brace: BraceData
 
 @export_group("두 속도 (CommanderKit)")
 ## 큰 공격 예고 길이 (초) 사이로 맞춘다.

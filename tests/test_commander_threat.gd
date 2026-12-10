@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 적장 위협 고치기 1~4 (사용자 12-09 승인): CommanderKit 두 속도·피한 자리 이어치기, EliteBrace 연타 밀쳐내기,
+## 적장 위협 고치기 1~4 (사용자 12-09 승인): CommanderKit 두 속도·피한 자리 이어치기, Brace 연타 밀쳐내기,
 ## CommanderBeat 늦게 치기·졸병 고르기, BigHit 정한 몫. 우두머리는 그대로.
 
 
@@ -26,7 +26,7 @@ func test_data_values_in_brief_bands() -> void:
 	assert_float(d.big_frac_by_level[0]).is_between(0.35, 0.45)
 	assert_float(d.small_frac_by_level[0]).is_between(0.10, 0.15)
 	assert_float(d.late_hold).is_between(0.2, 0.3)
-	assert_object(d.shove).is_not_null()
+	assert_object(d.brace.attack).is_not_null()
 	assert_object(d.read_attack).is_not_null()
 	assert_int(int(d.read_attack.kind)).is_equal(int(EnemyAttackData.Kind.SLAM))  # 내닫기 끝 자리를 다시 겨누는 원
 
@@ -137,11 +137,11 @@ func test_copies_keep_band_meta() -> void:
 
 func test_streak_and_shove_rules() -> void:
 	var d := _d()
-	assert_float(EliteBrace.streak_start(10.0, 11.0, 11.3, d.streak_gap)).is_equal(10.0)  # 이어 맞음
-	assert_float(EliteBrace.streak_start(10.0, 11.0, 12.0, d.streak_gap)).is_equal(12.0)  # 끊겼다 다시
-	assert_bool(EliteBrace.should_shove(10.0, -INF, 10.0 + d.streak_shove, d)).is_true()
-	assert_bool(EliteBrace.should_shove(10.0, -INF, 10.0 + d.streak_shove - 0.1, d)).is_false()
-	assert_bool(EliteBrace.should_shove(10.0, 11.0, 12.5, d)).is_false()  # 밀쳐낸 지 얼마 안 됨
+	assert_float(Brace.streak_start(10.0, 11.0, 11.3, d.brace.streak_gap)).is_equal(10.0)  # 이어 맞음
+	assert_float(Brace.streak_start(10.0, 11.0, 12.0, d.brace.streak_gap)).is_equal(12.0)  # 끊겼다 다시
+	assert_bool(Brace.should_shove(10.0, -INF, 10.0 + d.brace.streak_time, d.brace)).is_true()
+	assert_bool(Brace.should_shove(10.0, -INF, 10.0 + d.brace.streak_time - 0.1, d.brace)).is_false()
+	assert_bool(Brace.should_shove(10.0, 11.0, 12.5, d.brace)).is_false()  # 밀쳐낸 지 얼마 안 됨
 
 
 ## 늦게 치기: 적마다 고정 차례, 몫이 late_share 근처.
@@ -166,13 +166,13 @@ func test_shove_restores_pending_attack() -> void:
 	assert_object(at.data).is_same(big)
 	var e: Enemy = auto_free(Enemy.new())
 	e.attack = at
-	e.set_meta(EliteBrace.BEFORE, big)
-	at.data = _d().shove
-	EliteBrace.on_strike(e)
+	e.set_meta(Brace.BEFORE, big)
+	at.data = _d().brace.attack
+	Brace.on_strike(e)
 	at._next_pattern(INF)
 	assert_object(at.data).is_same(big)
 	assert_bool(at.is_chaining()).is_false()
-	assert_bool(e.has_meta(EliteBrace.BEFORE)).is_false()
+	assert_bool(e.has_meta(Brace.BEFORE)).is_false()
 
 
 ## 피한 자리 이어치기: 피하기 무적(1.0초)이 끝나고 조금 뒤 떨어지게 기다린다. 무적이 없으면 원래 틈.

@@ -30,6 +30,10 @@ extends Resource
 @export var read_slack: float = 0.1
 ## 그래도 예고는 이 초보다 짧게 줄이지 않는다 (데이터 예고보다 길게 늘이지도 않음).
 @export var read_min_windup: float = 0.35
+## 착지 맞춤 (12-10 '빠름', 메인 결정): 0보다 크면 읽은 이어치기는 영웅 무적(내닫기·회피 무적 가운데 지금 지키는 것)이 끝난 뒤
+## 이 초에 내닫기 끝 자리에 떨어진다 (영웅마다 실제 무적 길이로, 데이터 예고보다 길어질 수 있음, read_min_windup 밑으로는 안).
+## 남은 내닫기로 다시 내닫으면 피한다. 0이면 무적 끝 + read_slack 규칙 (데이터 예고 상한).
+@export var read_land_slack: float = 0.0
 
 @export_group("붙잡기 (12-09 적장 위협)")
 ## 우두머리 자신의 '사거리 안·쿨다운 끝인데 안 침' 붙잡기 배율: 큰 한 방 미루기(BossHush.defer의 pre_hush·defer_max)와
@@ -37,14 +41,8 @@ extends Resource
 @export var hold_scale: float = 0.5
 
 @export_group("욕심 벌 (12-10 적장 이빨)")
-## 영웅이 쉬지 않고 이 초 동안 때리면 (내닫기·틈이 끊음) 우두머리가 몸 둘레를 털어 낸다 (BossFrameGreed, 정예 버티기와 같은 꼴).
-@export var greed_time: float = 1.2
-## 맞음 사이가 이 초보다 길면 사슬이 끊긴다. 평타 틈 순신 0.25초·광개토·세종·사임당 0.41~0.7초라 0.75 (0.35면 순신만 걸림).
-@export var greed_gap: float = 0.75
-## 한 번 턴 뒤 다시 털 때까지 (초, 정예 버티기 shove_lock과 같은 몫).
-@export var greed_cooldown: float = 4.0
-## 털기 공격 (충격파, 붉은 예고, 피해는 frame_hp_frac, 밀치기만 — 묶기·기절 없음). 비면 욕심 벌 끔.
-@export var greed_attack: EnemyAttackData
+## 버티기 (Brace, 12-10 정예 버티기와 하나로): 영웅이 쉬지 않고 이어 때리면 (내닫기·틈이 끊음) 몸 둘레를 털어 낸다. 비면 끔.
+@export var brace: BraceData
 
 @export_group("몰아치기 (12-10 적장 이빨)")
 ## 공격 사이 쿨타임·마지막 타 회복 배율 (BossLevels가 우두머리 데이터 사본에, 이어치기 안 틈·빗나간 돌진 회복은 그대로).
@@ -69,6 +67,20 @@ extends Resource
 @export var pilsal_repeat: float = 27.0
 ## 필살 사슬 한 타 피해 = 영웅 최대 체력 × 이 값.
 @export var pilsal_hit_frac: float = 0.5
+
+@export_group("필살 피하기 (12-10 필살이 시험)")
+## 필살 마지막 칼을 피하면 그로기 (BossPilsalDodge): 칠 때 − dodge_lookback초의 영웅 자리가 칼 영역 안이었고, 칠 때 내닫기로 피했으면 (EVADED).
+## 끄면 (false) 필살은 그냥 사슬 — 무력화 체크(check_time)가 있으면 그쪽.
+@export var pilsal_dodge: bool = false
+@export var pilsal_dodge_lookback: float = 0.25
+## 마지막 칼 예고 (초, 0 이하면 데이터 windup). 시뮬 피하기 비율 맞추는 손잡이.
+@export var pilsal_final_windup: float = 0.8
+## 늦은 다시 겨눔: 칠 때까지 이 초 남으면 영웅 지금 자리로 다시 겨눈다 (일찍 내닫거나 서 있으면 맞음). 0이면 안 함.
+@export var pilsal_reaim_at: float = 0.3
+## 잡기(사슬 첫 타)가 맞으면: hold초 붙잡힘 (아무것도 못 함, 무적) → throw_px를 throw_time초에 트인 쪽으로 던짐 → 곧장 마지막 칼.
+@export var pilsal_grab_hold: float = 0.8
+@export var pilsal_throw_px: float = 200.0
+@export var pilsal_throw_time: float = 0.3
 
 @export_group("무력화 체크")
 ## 필살 앞 기 모으기 (초).
@@ -105,6 +117,8 @@ extends Resource
 @export var check_lock_color: Color = Color(0.22, 0.21, 0.23, 0.9)
 @export var check_window_k_mult: float = 4.0
 ## 셈 시작에 영웅 반대쪽으로 뒤로 내닫기 (px, 0이면 끔)·빠르기 (이동 × 배율). 창이 열릴 때 작은 헛몸짓 (px, 빠르기).
+## 셈 시작 밀치기 (사용자 12-10 "확 밀어내고 거리 벌리고"): 붙어 있는 영웅을 충격파로 밀쳐 낸 뒤 뒤로 내닫는다. 붉은 예고, 핀 고정 없음 (비면 끔).
+@export var check_shove_attack: EnemyAttackData
 @export var check_backdash_px: float = 0.0
 @export var check_backdash_speed: float = 3.0
 @export var check_feint_px: float = 0.0

@@ -29,7 +29,7 @@ func _init(p: Player = null, s: AnimatedSprite2D = null) -> void:
 	m.shader = SHADER
 	material = m
 	if player:
-		player.evaded.connect(func() -> void: _total = maxf(player.evade_invuln_time, 0.001))
+		player.evaded.connect(func() -> void: _total = maxf(EvadeInvulnData.time(player.evade_invuln_time), 0.001))
 
 
 static var _data: EvadeRimData

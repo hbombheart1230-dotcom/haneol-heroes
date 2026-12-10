@@ -8,6 +8,7 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
 const FRAME := preload("res://data/combat/boss_frame.tres")
+const SHOVE := preload("res://data/combat/check_shove_attack.tres")  # 셈 시작 밀치기 (기본 틀엔 없음, 19.2 그대로)
 
 var player: Player
 var sp: EnemySpawner
@@ -49,10 +50,17 @@ func _boss(d: EnemyData = BOSS) -> Enemy:
 	return b
 
 
-func _armed(b: Enemy) -> BossBigBeat:
+## finish_shove: 셈 시작 밀치기를 친 것으로 끝내고 뒤로 내닫기까지 (밀치기 자체를 보는 시험은 false).
+func _armed(b: Enemy, finish_shove := true) -> BossBigBeat:
 	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
 	b.health.current = int(b.health.max * 0.69)
 	bb.tick(0.05)
+	if finish_shove and b.has_meta(BossCheckWindows.BACK_PENDING):
+		bb.tick(0.01)  # 밀치기 예고 동안 큰 박자가 한 틱 (게임은 매 틱)
+		Brace.on_strike(b)
+		b.attack.state = EnemyAttack.State.READY  # 친 뒤 준비로 (물리 없이)
+		Brace.restore_if_dropped(b)  # 게임은 매 틱 (BossFrame.tick)
+		BossBreakCheck.tick(b)
 	return bb
 
 
@@ -89,6 +97,49 @@ func test_backdash_away_on_countdown_start() -> void:
 	assert_float((s["dir"] as Vector2).dot(Vector2.UP)).is_greater(0.99)  # 영웅(아래) 반대쪽
 	assert_bool(BossFrameStep.can_step(b, true)).is_true()  # 체크 중에도 이어짐
 	assert_vector(BossFrameStep.velocity_of(b)).is_not_equal(Vector2.INF)
+
+
+## 셈 시작 밀치기를 켠 틀 (데이터 고르기).
+func _shove_boss() -> Enemy:
+	var d := BOSS.duplicate() as EnemyData
+	d.boss_feel = BOSS.boss_feel.duplicate()
+	var f := FRAME.duplicate() as BossFrameData
+	f.check_shove_attack = SHOVE
+	d.boss_feel.frame = f
+	return _boss(d)
+
+
+## 사용자 12-10: 셈 시작에 붙어 있으면 먼저 밀쳐 내고 (붉은 충격파 예고), 친 뒤에야 뒤로 내닫는다. 그동안 창은 안 열린다.
+func test_countdown_start_shoves_close_hero_then_backdashes() -> void:
+	var sh: EnemyAttackData = SHOVE
+	assert_object(sh).is_not_null()
+	assert_int(sh.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)  # 붉은 예고가 있는 충격파
+	assert_float(sh.windup).is_greater_equal(0.4)
+	assert_float(sh.push_distance).is_greater(FRAME.brace.attack.push_distance)  # 털기보다 크게
+	assert_float(sh.pull_time).is_less_equal(0.4)  # 짧게 비틀거림 (묶기 없음)
+	var b := _shove_boss()
+	_armed(b, false)
+	assert_bool(BossBreakCheck.checking(b)).is_true()
+	assert_object(b.attack.data).is_same(sh)
+	assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
+	assert_bool(b.has_meta(BossFrameStep.STEP)).is_false()  # 밀치기 전엔 안 물러남
+	now += FRAME.check_window_gap + 1.0
+	player.global_position = b.global_position + Vector2(0, 50)
+	BossBreakCheck.tick(b)
+	assert_int(int(b.get_meta(BossCheckWindows.OPENED, 0))).is_equal(0)  # 밀치는 중엔 창 없음
+	Brace.on_strike(b)  # 쳤다
+	assert_object(b.attack.data).is_not_same(sh)  # 원래 (필살) 공격으로
+	BossBreakCheck.tick(b)
+	assert_bool(b.has_meta(BossCheckWindows.BACK_PENDING)).is_false()
+	assert_bool(b.has_meta(BossFrameStep.STEP)).is_true()  # 이제 뒤로 내닫기
+
+
+func test_countdown_start_no_shove_when_hero_far() -> void:
+	player.global_position = Vector2(0, SHOVE.trigger_range + 60.0)
+	var b := _shove_boss()
+	_armed(b, false)
+	assert_bool(b.has_meta(BossCheckWindows.BACK_PENDING)).is_false()
+	assert_bool(b.has_meta(BossFrameStep.STEP)).is_true()  # 멀면 곧장 뒤로 내닫기만
 
 
 func test_backdash_bends_into_view() -> void:
@@ -204,7 +255,7 @@ func test_projectile_released_inside_window_counts_after_close() -> void:
 	player.grant_invulnerability(0.1)
 	BossFrame.on_hit(b)
 	assert_bool(bool(b.get_meta(BossCheckWindows.LOCK_NEXT, false))).is_false()
-	assert_int(int(b.get_meta(BossFrameGreed.COUNT, 0))).is_equal(0)
+	assert_int(int(b.get_meta(Brace.COUNT, 0))).is_equal(0)
 	BossBreak.chip(b, 0.001 * b.poise.gauge_max)
 	assert_float(b.poise.gauge).is_greater(0.0)
 	now = opened + FRAME.check_window_time + FRAME.check_window_grace + 0.05  # grace 뒤
@@ -303,20 +354,20 @@ func test_outside_hit_triggers_greed_once_per_gap() -> void:
 	var bb := _armed(b)
 	var pilsal := b.data.boss_feel.big_beat.attack
 	BossFrame.on_hit(b)
-	assert_object(b.attack.data).is_same(FRAME.greed_attack)
+	assert_object(b.attack.data).is_same(FRAME.brace.attack)
 	assert_int(b.attack.state).is_equal(EnemyAttack.State.WINDUP)
-	assert_bool(b.has_meta(BossFrameGreed.PUNISH)).is_true()
+	assert_bool(b.has_meta(Brace.PUNISH)).is_true()
 	bb.tick(0.05)
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 털기는 필살 시작이 아님
-	BossFrameGreed.on_strike(b)  # 친 뒤: 필살 공격·잠금 되돌림
+	Brace.on_strike(b)  # 친 뒤: 필살 공격·잠금 되돌림
 	assert_object(b.attack.data).is_same(pilsal)
 	assert_bool(b.attack.has_meta(BossBigBeat.LOCK)).is_true()
 	b.attack.state = EnemyAttack.State.READY
-	BossFrameGreed.restore_if_dropped(b)
-	assert_bool(b.has_meta(BossFrameGreed.PUNISH)).is_false()
-	var n := int(b.get_meta(BossFrameGreed.COUNT, 0))
+	Brace.restore_if_dropped(b)
+	assert_bool(b.has_meta(Brace.PUNISH)).is_false()
+	var n := int(b.get_meta(Brace.COUNT, 0))
 	BossFrame.on_hit(b)  # 같은 칸: 두 번째는 없음
-	assert_int(int(b.get_meta(BossFrameGreed.COUNT, 0))).is_equal(n)
+	assert_int(int(b.get_meta(Brace.COUNT, 0))).is_equal(n)
 	bb.tick(0.05)
 	assert_bool(bb._started).is_false()
 
@@ -326,11 +377,11 @@ func test_inside_window_hit_does_not_punish_and_invulnerable_hero_is_safe() -> v
 	_armed(b)
 	b.set_meta(BossCheckWindows.UNTIL, now + 0.4)
 	BossFrame.on_hit(b)
-	assert_int(int(b.get_meta(BossFrameGreed.COUNT, 0))).is_equal(0)
+	assert_int(int(b.get_meta(Brace.COUNT, 0))).is_equal(0)
 	b.remove_meta(BossCheckWindows.UNTIL)
 	player.grant_invulnerability(1.0)
 	BossFrame.on_hit(b)  # 내닫기 무적: 빠져나갈 수 있다
-	assert_int(int(b.get_meta(BossFrameGreed.COUNT, 0))).is_equal(0)
+	assert_int(int(b.get_meta(Brace.COUNT, 0))).is_equal(0)
 
 
 func test_frame_without_windows_keeps_old_rule() -> void:
@@ -345,4 +396,4 @@ func test_frame_without_windows_keeps_old_rule() -> void:
 	BossBreakCheck.tick(b)
 	assert_int(int(b.get_meta(BossCheckWindows.OPENED, 0))).is_equal(0)
 	BossFrame.on_hit(b)
-	assert_int(int(b.get_meta(BossFrameGreed.COUNT, 0))).is_equal(0)
+	assert_int(int(b.get_meta(Brace.COUNT, 0))).is_equal(0)

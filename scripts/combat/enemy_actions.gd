@@ -29,8 +29,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if r != EnemyAttack.Result.FIRED:  # 우두머리급이 친 범위의 풀벌레 (한 방 최대 수, CritterSwat)
 		CritterSwat.swat(e, e.attack.contains)
 	CritterSwat.shake(e)  # 공격마다 몸 둘레 풀벌레 털기 (사격 포함)
-	EliteBrace.on_strike(e)  # 정예 밀쳐내기였으면 원래 공격으로
-	BossFrameGreed.on_strike(e)  # 보스 틀 욕심 벌 털기였으면 원래 공격으로
+	Brace.on_strike(e)  # 버티기 털기(정예·보스 틀)였으면 원래 공격으로
 	CommanderBeat.on_result(e, r)  # 적장 피한 자리 이어치기: 영웅 피하기 무적이 끝날 때 떨어지게
 	if BossMark.marks_for(e):  # 함께 터질 표시 (화약 단지·불배·화살 비·빠질 길 막기): 이 공격이 칠 때 같이
 		BossMark.fire(e)
@@ -38,6 +37,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 		GroundPatch.lay(e.get_parent(), d.patch, BossBinds.patch_point(e, d), MetaRef.valid(e.target) as Player, e)  # 초충도 늪은 입 앞
 	if r == EnemyAttack.Result.HIT and MetaRef.valid(e.target) is Player:
 		control(e, d, MetaRef.valid(e.target) as Player)
+	BossPilsalDodge.on_strike(e, r)  # 필살: 잡기 → 붙잡아 던지기 (제어 뒤에 덮어씀), 마지막 칼 → 피하기 판정
 
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).
@@ -63,6 +63,7 @@ static func on_windup(e: Enemy) -> void:
 		Feedback.instance.play(own, 0.06)
 	else:
 		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
+	BossPilsalDodge.on_windup(e)  # 필살 마지막 칼: 예고 길이 손잡이 (내닫기 읽기보다 먼저 — 마지막 칼은 읽기가 건너뜀)
 	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)

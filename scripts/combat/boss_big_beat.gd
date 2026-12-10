@@ -112,7 +112,7 @@ func tick(delta: float) -> void:
 				_arm(a)
 		State.RUN:
 			if not _started:
-				if boss.has_meta(BossFrameGreed.PUNISH):  # 체크 셈 동안 털기 (BossCheckWindows): 필살 시작이 아님
+				if boss.has_meta(Brace.PUNISH):  # 체크 셈 동안 털기 (BossCheckWindows): 필살 시작이 아님
 					_serial = a.windup_serial
 					return
 				if a.windup_serial != _serial:

@@ -7,7 +7,7 @@ extends RefCounted
 ##     check_window_count개, 창 사이 check_window_gap초, 셈 시작 min_at초 뒤부터. 영웅이 안 오면 fallback_at초에 하나.
 ##     창 안 맞음만 × check_k × check_window_k_mult.
 ##   잠금: 창 밖에서 일부러 친 맞음(손 탭·기술, 자동 평타 아님)은 다음 창을 잠근다 — 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 표시.
-##   C 창 밖에서 때리면 (자동 평타 포함) 곧장 욕심 벌 털기 (BossFrameGreed.punish_now), 창 사이 칸마다 한 번.
+##   C 창 밖에서 때리면 (자동 평타 포함) 곧장 욕심 벌 털기 (Brace.punish_now), 창 사이 칸마다 한 번.
 ## check_window_count가 0이면 아무것도 안 함 (노량 등 지금 규칙). 영웅은 언제든 내닫아 빠질 수 있다 (묶기 없음).
 
 const START := &"check_win_start"
@@ -28,6 +28,8 @@ const PUNISHED := &"check_win_punished"
 const OPENED := &"check_windows_opened"
 const LOCKS := &"check_windows_locked"
 const HITS := &"check_window_hits"
+## 셈 시작 밀치기가 나가는 중: 끝나면 뒤로 내닫고, 그때까지 창을 열지 않는다.
+const BACK_PENDING := &"check_win_back_pending"
 
 
 static func on(f: BossFrameData) -> bool:
@@ -40,6 +42,13 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 		return
 	stop(e)
 	e.set_meta(START, EnemyAttack.now_sec())
+	if f.check_shove_attack and Brace.punish_now(e, f, f.check_shove_attack):
+		e.set_meta(BACK_PENDING, true)  # 밀친 뒤 (tick) 뒤로 내닫는다
+		return
+	_backdash(e, f)
+
+
+static func _backdash(e: Enemy, f: BossFrameData) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if p and f.check_backdash_px > 0.0:
 		var off := backdash(e.global_position, p.global_position, f.check_backdash_px, view_of(e))
@@ -48,7 +57,7 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 
 ## 체크가 끝났다 (성공·실패·접힘).
 static func stop(e: Enemy) -> void:
-	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED, SPAN, DRAINED]:
+	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED, SPAN, DRAINED, BACK_PENDING]:
 		e.remove_meta(k)
 
 
@@ -84,6 +93,12 @@ static func take(e: Enemy, f: BossFrameData, amount: float) -> float:
 ## 매 틱 (BossBreakCheck.tick, 체크 중): 영웅이 다가오면 창을 연다.
 static func tick(e: Enemy, f: BossFrameData) -> void:
 	if not on(f) or not e.has_meta(START):
+		return
+	if e.has_meta(BACK_PENDING):
+		if e.has_meta(Brace.BEFORE):
+			return  # 밀치기 예고·치기 중: 창 없음
+		e.remove_meta(BACK_PENDING)
+		_backdash(e, f)
 		return
 	var p := MetaRef.valid(e.target) as Player
 	var now := EnemyAttack.now_sec()
@@ -198,7 +213,7 @@ static func on_hit(e: Enemy, f: BossFrameData) -> void:
 	var gap := int(e.get_meta(NEXT, 0))  # 창 사이 칸 (0 = 첫 창 앞)
 	if int(e.get_meta(PUNISHED, -1)) == gap:
 		return
-	if BossFrameGreed.punish_now(e, f):
+	if Brace.punish_now(e, f):
 		e.set_meta(PUNISHED, gap)
 
 

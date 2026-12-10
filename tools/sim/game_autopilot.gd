@@ -314,6 +314,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	r["level"] = m.progress.level if m.progress else 1
 	if r["result"] == "LOSE":
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
+	if r["boss_at"] >= 0.0:
+		print("[vs-bosscc] %s fight %.1f cc %.1f max %.1f" % [hero_path.get_file().get_basename(), float(r["boss"]), float(r.get("boss_cc_t", 0.0)), float(r.get("boss_cc_max", 0.0))])
 	tally.write(r)
 	r["_tally"] = tally
 	tell.stop()
@@ -339,6 +341,13 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		r["kills60"] = m.state.kills
 	if m.spawner.boss_spawned_once and r["boss_at"] < 0.0:
 		r["boss_at"] = snappedf(m.state.elapsed, 0.1)
+	for e: Enemy in list:  # 우두머리가 기절·무력화로 묶인 시간 (핀 고정 점검 12-10): 합·최장 연속
+		if e.data and e.data.is_boss:
+			var run := float(r.get("_cc_run", 0.0)) + dt if e.is_stunned() else 0.0
+			r["_cc_run"] = run
+			r["boss_cc_t"] = float(r.get("boss_cc_t", 0.0)) + (dt if run > 0.0 else 0.0)
+			r["boss_cc_max"] = maxf(float(r.get("boss_cc_max", 0.0)), run)
+			break
 	if zh and zh.state != ZoneHop.State.FIGHT:  # 구역 넘기: 난간 자리로 걸어가 그쪽으로 내닫는다 (시뮬엔 없는 단계)
 		if zh.state == ZoneHop.State.AWAIT:  # 물결은 이미 깸 (남은 건 세운 것·깃발뿐일 수 있어 적 수는 안 본다)
 			# 난간 자리가 걸을 곳 밖(경계 너머)일 수 있다 → 넘기 판정 거리(exit_reach)의 80% 안이면 내닫고, 3초 넘게 못 넘었으면 그냥 그쪽으로 내닫는다

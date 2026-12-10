@@ -246,6 +246,21 @@ func _landed(p: Player, art: Node2D) -> void:
 	hopped.emit(plan.current)
 
 
+## 대장 바로 (시험판, BossRush): 넘기 연출 없이 마지막 구역(우두머리 구역)에 바로 선다.
+## 이 전장으로 아직 안 세웠을 때만 _reset (이미 세웠으면 구역 상태를 두 번 만들지 않는다).
+func jump_last() -> void:
+	var st: StageTheme = main.run_config.stage if main.run_config else null
+	if st != _stage:
+		_reset(st)
+	if not plan.active():
+		return
+	plan.current = plan.zones.size() - 1
+	_apply(plan.zone(), true)
+	var p := _player()
+	if p:
+		p.global_position = plan.zone().entry
+
+
 ## 구역 입히기: 배경 색, 걸을 수 있는 곳, (넘어올 때) 남은 탄 지우기.
 func _apply(z: ZoneData, clear_shots: bool) -> void:
 	var arena := main.get_node_or_null("Arena") as Arena

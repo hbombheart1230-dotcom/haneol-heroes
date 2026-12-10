@@ -179,6 +179,8 @@ func what_at(pos: Vector2) -> int:
 		return -1
 	if DifficultyPick.rect(_vp()).has_point(pos):
 		return -4
+	if StageSelectRush.shown() and StageSelectRush.rect(_vp()).has_point(pos):
+		return -5  # 대장 바로 (시험판)
 	if expedition_rect().has_point(pos) and not expedition:
 		return -2
 	if expedition and (head_rect().has_point(pos) or next_rect().has_point(pos)):
@@ -255,6 +257,9 @@ func press(w: int) -> bool:
 				_say("%s: %s" % [Loc.t(shut.title), Loc.t(shut.unlock_hint)])
 			_refresh_seals()  # 이김 표시·인장은 고른 단계로 (12-08)
 			Feedback.ui()
+			return true
+		-5:
+			StageSelectRush.press()
 			return true
 		-3:
 			view_hero = others[(others.find(view_hero) + 1) % others.size()]
@@ -334,6 +339,7 @@ func _draw() -> void:
 			seal_of(i), _press_what == -10 - i, DifficultyLook.stamp_ink(DifficultyLook.of_level(shown_level(i))), shown_level(i))
 	StageSelectExpedition.draw(self)
 	DifficultyPick.draw(self, DifficultyPick.rect(vp), _press_what == -4, hero, view_hero, progress)
+	StageSelectRush.draw(self, vp, _press_what == -5)
 	if _notice_left > 0.0:
 		var a := clampf(_notice_left, 0.0, 1.0)
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, vp.y - 24), notice, 24, Color(UiStyle.PAPER, a), vp.x)

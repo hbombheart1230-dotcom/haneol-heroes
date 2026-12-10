@@ -12,13 +12,15 @@ extends RefCounted
 static func aim(e: Enemy) -> void:
 	var f := BossFrame.of(e)
 	var a := e.attack if f else null
-	if a == null or a.data == null or not a._chain_hit or a.is_shoot() or a.data.strike_at_self:
-		return
+	if a == null or a.data == null or not a._chain_hit or a.is_shoot() or a.data.strike_at_self or BossPilsalDodge.final(e, a.data):
+		return  # 필살 마지막 칼은 예고를 줄이지 않고 늦게 다시 겨눈다 (reaim)
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
 	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
 	var w := read_windup(a._timer, invuln_left(p), f, lo)
+	if f.read_land_slack > 0.0:  # 착지 맞춤 ('빠름'): 무적 끝 + read_land_slack초에 내닫기 끝 자리
+		w = land_windup(invuln_left(p), f)
 	a._timer = w
 	a._windup_total = w
 	var end := dash_end(p)
@@ -27,6 +29,19 @@ static func aim(e: Enemy) -> void:
 		var to_p := end - a.aim_origin
 		if to_p.length_squared() > 0.01:
 			a.aim_dir = to_p.normalized()
+	a._was_inside = a.contains(p.global_position)
+
+
+## 늦은 다시 겨눔 (필살 마지막 칼, BossPilsalDodge.tick): 영웅 지금 자리로 방향·자리를 다시 잡고, 그 전에 빠져나간 회피는 무른다
+## (일찍 내닫은 것은 피한 것이 아님 — 다시 겨눈 뒤 내닫아야 피함).
+static func reaim(e: Enemy, p: Player) -> void:
+	var a := e.attack
+	a.target_point = p.global_position
+	if a.data.kind != EnemyAttackData.Kind.SHOCKWAVE:
+		var to_p := p.global_position - a.aim_origin
+		if to_p.length_squared() > 0.01:
+			a.aim_dir = to_p.normalized()
+	a._evaded = false
 	a._was_inside = a.contains(p.global_position)
 
 
@@ -51,6 +66,11 @@ static func _hell_feint(e: Enemy) -> bool:
 ## 읽은 이어치기 예고 길이: 남은 무적 + slack, [read_min_windup(또는 lo), 원래 예고] 안 (순수 계산).
 static func read_windup(windup: float, invuln: float, f: BossFrameData, lo: float = -1.0) -> float:
 	return clampf(invuln + f.read_slack, minf(f.read_min_windup if lo < 0.0 else lo, windup), windup)
+
+
+## 착지 맞춤 예고 길이: 남은 무적 + read_land_slack, read_min_windup 이상 (데이터 예고 상한 없음 — 무적 안에 떨어지지 않게, 순수 계산).
+static func land_windup(invuln: float, f: BossFrameData) -> float:
+	return maxf(invuln + f.read_land_slack, f.read_min_windup)
 
 
 ## 영웅이 아직 맞지 않는 남은 초 (내닫기 중 + 회피·기술 무적 가운데 긴 쪽, 맞은 뒤 무적은 빼고).

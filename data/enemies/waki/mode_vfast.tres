@@ -1,0 +1,116 @@
+[gd_resource type="Resource" script_class="BossModeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_mode_data.gd" id="1_mode"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="3_beat"]
+[ext_resource type="Resource" path="res://data/combat/boss_frame_vfast.tres" id="4_frame"]
+
+[sub_resource type="Resource" id="Pilsal_final"]
+script = ExtResource("2_attack")
+resource_name = "pilsal_final"
+kind = 4
+anim = &"charge"
+trigger_range = 2000.0
+windup = 0.8
+length = 620.0
+width = 150.0
+damage = 25
+cooldown = 2.0
+recovery = 1.0
+bypass_cap = true
+
+[sub_resource type="Resource" id="Pilsal_quick2"]
+script = ExtResource("2_attack")
+resource_name = "pilsal_quick2"
+kind = 3
+anim = &"attack2"
+trigger_range = 2000.0
+windup = 0.35
+radius = 230.0
+angle_degrees = 100.0
+damage = 10
+cooldown = 1.6
+recovery = 0.2
+frame_hp_frac = 0.08
+bypass_cap = true
+hero_knock = 1
+follow_up = SubResource("Pilsal_final")
+follow_gap = 0.15
+
+[sub_resource type="Resource" id="Pilsal_quick1"]
+script = ExtResource("2_attack")
+resource_name = "pilsal_quick1"
+kind = 3
+anim = &"attack"
+trigger_range = 2000.0
+windup = 0.35
+radius = 230.0
+angle_degrees = 100.0
+damage = 10
+cooldown = 1.6
+recovery = 0.2
+frame_hp_frac = 0.08
+bypass_cap = true
+hero_knock = 1
+follow_up = SubResource("Pilsal_quick2")
+follow_gap = 0.15
+
+[sub_resource type="Resource" id="Pilsal_grab"]
+script = ExtResource("2_attack")
+resource_name = "pilsal_grab"
+kind = 3
+anim = &"attack"
+trigger_range = 2000.0
+windup = 0.45
+radius = 230.0
+angle_degrees = 40.0
+damage = 8
+cooldown = 1.6
+recovery = 0.25
+frame_hp_frac = 0.05
+bypass_cap = true
+hero_knock = 1
+follow_up = SubResource("Pilsal_quick1")
+follow_gap = 0.15
+
+[sub_resource type="Resource" id="Pilsal_shove"]
+script = ExtResource("2_attack")
+resource_name = "pilsal_shove"
+kind = 2
+anim = &"slam"
+trigger_range = 2000.0
+windup = 0.45
+radius = 210.0
+damage = 8
+cooldown = 1.6
+recovery = 0.35
+frame_hp_frac = 0.05
+bypass_cap = true
+hero_knock = 1
+pull_time = 0.35
+push_distance = 320.0
+follow_up = SubResource("Pilsal_quick1")
+follow_gap = 0.15
+
+[sub_resource type="Resource" id="BigBeat"]
+script = ExtResource("3_beat")
+attack = SubResource("Pilsal_grab")
+label = "칼을 받아라!"
+down_time = 3.0
+
+[resource]
+script = ExtResource("1_mode")
+resource_name = "아주 빠름"
+id = &"vfast"
+big_beat = SubResource("BigBeat")
+frame = ExtResource("4_frame")
+speed_mult = 1.35
+tempo_on = true
+small_under = 0.7
+small_windup = Vector2(0.45, 0.5)
+small_frac = 0.13
+big_windup_min = 0.8
+big_late_hold = 0.35
+big_late_every = 2
+gap = Vector2(1.2, 1.6)
+recovery_mult = 0.7

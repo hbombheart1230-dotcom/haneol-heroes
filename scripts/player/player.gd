@@ -247,7 +247,7 @@ func dashed_within(within: float) -> bool:
 func register_evade(big: bool = false, ranged: bool = false) -> void:
 	last_evade_ranged = ranged
 	last_evade_big = last_evade_big or big  # 같은 내닫기에서 화살·작은 공격을 함께 피해도 지우지 않는다 (반격 시간이 끝나면 SkillFlow가 지움, 독립 검토 8cd7cd3f)
-	grant_invulnerability(evade_invuln_time)
+	grant_invulnerability(EvadeInvulnData.time(evade_invuln_time))  # 시험 화면·HH_EVADE_INVULN으로 바뀔 수 있다
 	evaded.emit()
 
 func _touching_damage() -> int:
