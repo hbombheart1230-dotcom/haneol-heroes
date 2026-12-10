@@ -142,7 +142,7 @@ msgstr "It Waits!"
 
 #: data/enemies/chochungdo2_mantis.tres:seal_label
 msgid "그림이 찢어진다"
-msgstr "Painting Tears!"
+msgstr "The Painting Rips!"
 
 #: data/enemies/chochungdo2_mantis.tres:display_name
 msgid "당랑 대왕 · 죽림공"
@@ -330,7 +330,7 @@ msgstr "Raise the Flag!"
 
 #: data/enemies/myeongnyang_kurushima.tres:display_name
 msgid "왜 수군 선봉장 · 구루시마 미치후사"
-msgstr "Wa Navy Vanguard · Kurushima Michifusa"
+msgstr "Wae Navy Vanguard · Kurushima Michifusa"
 
 #: data/enemies/myeong_ashigaru.tres:display_name
 msgid "왜군 창병"
@@ -342,7 +342,7 @@ msgstr "Wae Black Assassin"
 
 #: data/enemies/myeong_inferno.tres:display_name
 msgid "왜 수군 대장 · 도도 다카토라"
-msgstr "Wa Navy Commander · Todo Takatora"
+msgstr "Wae Navy Commander · Todo Takatora"
 
 #: data/enemies/myeong_ronin.tres:display_name
 msgid "왜군 삿갓 낭인 · 니시무라 한베에"
@@ -350,7 +350,7 @@ msgstr "Wae Hatted Ronin · Nishimura Hanbei"
 
 #: data/enemies/myeong_shadow.tres:display_name
 msgid "왜군 쌍칼 검객 · 모리 다카마사"
-msgstr "Wae Twin-Blade Swordsman · Mori Takamasa"
+msgstr "Wae Twin Blade · Mori Takamasa"
 
 #: data/enemies/myeong_skull_ninja.tres:display_name
 msgid "왜군 해골 자객"
@@ -358,7 +358,7 @@ msgstr "Wae Skull Assassin"
 
 #: data/enemies/noryang_ashigaru.tres:display_name
 msgid "왜군 갑주 보병"
-msgstr "Wae Armored Foot"
+msgstr "Wae Armored Infantry"
 
 #: data/enemies/noryang_assassin.tres:display_name
 msgid "왜군 붉은 자객"
@@ -398,7 +398,7 @@ msgstr "Path Blocked!"
 
 #: data/enemies/noryang_shimazu.tres:display_name
 msgid "왜 수군 총대장 · 시마즈 요시히로"
-msgstr "Wa Navy Supreme Commander · Shimazu Yoshihiro"
+msgstr "Wae Navy Admiral · Shimazu Yoshihiro"
 
 #: data/enemies/silla_archer.tres:display_name
 msgid "왜 궁대장 · 사쓰오"
@@ -474,7 +474,7 @@ msgstr "Pirate Chief · Soda Saemontaro"
 
 #: data/enemies/tsushima_ronin.tres:display_name
 msgid "왜구 녹슨 낭인 · 아비루 마고지로"
-msgstr "Pirate Rusty Ronin · Abiru Magojiro"
+msgstr "Rusty Pirate Ronin · Abiru Magojiro"
 
 #: data/enemies/tsushima_sand.tres:display_name
 msgid "왜구 모래바람 무사 · 소 사다모리"
@@ -510,7 +510,7 @@ msgstr "All-Out Attack!"
 
 #: data/enemies/waegun_commander.tres:display_name
 msgid "왜 수군 대장 · 와키자카 야스하루"
-msgstr "Wa Navy Commander · Wakisaka Yasuharu"
+msgstr "Wae Navy Commander · Wakisaka Yasuharu"
 
 #: data/enemies/waegun_drummer.tres:display_name
 msgid "왜군 북잡이 · 와키자카 사헤에"
@@ -562,11 +562,11 @@ msgstr "Open the Gates!"
 
 #: data/enemies/yodong_murongxi.tres:seal_label
 msgid "눈보라 속으로!"
-msgstr "Into the Snow!"
+msgstr "Into the Blizzard!"
 
 #: data/enemies/yodong_murongxi.tres:display_name
 msgid "후연 천왕 · 모용희"
-msgstr "Heavenly King of Yan · Murong Xi"
+msgstr "Yan Heavenly King · Murong Xi"
 
 #: data/enemies/yodong_rider.tres:display_name
 msgid "후연 돌격 기병 · 단구진"
@@ -598,7 +598,7 @@ msgstr "Daylily Leaf Sweep"
 
 #: data/enemies/draw/cc2_mantis/wing_threat.tres:draw_name
 msgid "날개 펴 위협"
-msgstr "Wing Flare Threat"
+msgstr "Wing Flare"
 
 #: data/enemies/draw/chochungdo/leaf_pounce.tres:draw_name
 msgid "연잎 뛰어 덮치기"
@@ -802,7 +802,7 @@ msgstr "Fall Back Throw"
 
 #: data/enemies/draw/myeongnyang_mid/fire_cut_back.tres:draw_name
 msgid "불 베기 되돌이"
-msgstr "Fire Slash Return"
+msgstr "Returning Fire Slash"
 
 #: data/enemies/draw/myeongnyang_mid/fire_rush_twice.tres:draw_name
 msgid "화염 돌진 둘"
@@ -1130,7 +1130,7 @@ msgstr "Ink Grasshopper Archer"
 
 #: data/enemies/mk_mouse.tres:display_name
 msgid "먹 들쥐"
-msgstr "Ink Field Mouse"
+msgstr "Ink Field Rat"
 
 #: data/enemies/silla_wae_soldier.tres:display_name
 msgid "왜 졸병"
@@ -1142,7 +1142,7 @@ msgstr "Wa Veteran"
 
 #: data/enemies/silla_wae_heavy.tres:display_name
 msgid "왜 중장"
-msgstr "Wa Heavy"
+msgstr "Wa Brute"
 
 #: data/enemies/yodong_sapper.tres:display_name
 msgid "후연 땅굴 공병"
@@ -1186,7 +1186,7 @@ msgstr "Jurchen Forest Brave · Olaku"
 
 #: data/enemies/fg_hunt_bowman.tres:display_name
 msgid "여진 사냥 명궁 · 시랑개"
-msgstr "Jurchen Hunt Master Archer · Sirangge"
+msgstr "Jurchen Hunt Marksman · Sirangge"
 
 #: data/enemies/fg_horn_driver.tres:display_name
 msgid "여진 뿔피리꾼 · 두을비"
@@ -1198,23 +1198,23 @@ msgstr "Jurchen Clan Chief · Adarangga"
 
 #: data/enemies/my_raid_warrior.tres:display_name
 msgid "왜 수군 돌격 무사 · 간 마타시로"
-msgstr "Wa Navy Raider · Kan Matashiro"
+msgstr "Wae Navy Raider · Kan Matashiro"
 
 #: data/enemies/my_gun_leader.tres:display_name
 msgid "왜 수군 조총 조장 · 도도 마고하치로"
-msgstr "Wa Navy Musket Sergeant · Todo Magohachiro"
+msgstr "Wae Navy Gun Sergeant · Todo Magohachiro"
 
 #: data/enemies/my_vice_admiral.tres:display_name
 msgid "왜 수군 부장 · 가토 요시아키"
-msgstr "Wa Navy Vice Commander · Kato Yoshiaki"
+msgstr "Wae Navy Deputy · Kato Yoshiaki"
 
 #: data/enemies/ny_drum_signal.tres:display_name
 msgid "왜 수군 북 신호수 · 마치다 히사마사"
-msgstr "Wa Navy Drum Signaller · Machida Hisamasa"
+msgstr "Wae Navy Drummer · Machida Hisamasa"
 
 #: data/enemies/ny_fire_warrior.tres:display_name
 msgid "왜 수군 화공병 · 데라자와 마사나리"
-msgstr "Wa Navy Fire Raider · Terazawa Masanari"
+msgstr "Wae Navy Fire Raider · Terazawa Masanari"
 
 #: data/enemies/ny_twin_blade.tres:display_name
 msgid "왜군 쌍칼 조장 · 다카하시 무네마스"
@@ -1222,11 +1222,11 @@ msgstr "Wae Twin-Blade Leader · Takahashi Munemasu"
 
 #: data/enemies/ny_flagship_captain.tres:display_name
 msgid "왜 수군 기함 대장 · 다치바나 무네시게"
-msgstr "Wa Flagship Captain · Tachibana Muneshige"
+msgstr "Wae Flagship Captain · Tachibana Muneshige"
 
 #: data/enemies/cc2_bamboo_mantis.tres:display_name
 msgid "대숲 검객 · 댓잎"
-msgstr "Bamboo Swordsman · Bamboo Leaf"
+msgstr "Grove Swordsman · Bamboo Leaf"
 
 #: data/enemies/cc2_hopper_leader.tres:display_name
 msgid "방아깨비 활 대장 · 활방아"
@@ -1234,7 +1234,7 @@ msgstr "Grasshopper Bow Captain · Bowpestle"
 
 #: data/enemies/cc2_old_frog.tres:display_name
 msgid "머구리 장군 · 개골옹"
-msgstr "Frog General · Old Gaegol"
+msgstr "Frog General · Old Croaker"
 
 #: data/enemies/mk_ink_mantis.tres:display_name
 msgid "먹 갑옷 무사 · 묵갑"
@@ -1282,7 +1282,7 @@ msgstr "Wandering Jurchen Archer Captain · Arason"
 
 #: data/enemies/gu_samurai_chief.tres:display_name
 msgid "객귀 왜군 무사장 · 가와무라 진에몬"
-msgstr "Wandering Wae Warlord · Kawamura Jin'emon"
+msgstr "Wandering Wae Captain · Kawamura Jin'emon"
 
 #: data/enemies/gu_yan_rider.tres:display_name
 msgid "객귀 후연 기병 · 단구진"
@@ -1306,4 +1306,416 @@ msgstr "Ink Beast Under the Vines"
 
 #: data/stages/guests/yodong_402.tres:name_override
 msgid "객귀 왜 수군 부장"
-msgstr "Wandering Wa Navy Vice Commander"
+msgstr "Wandering Wae Navy Deputy"
+
+#: data/enemies/yodong_rider.tres:draw_name data/enemies/gu_yan_rider.tres:draw_name
+msgid "말 위 회전 베기"
+msgstr "Mounted Spin Slash"
+
+#: data/enemies/tsushima_ronin.tres:draw_name
+msgid "발도 일섬"
+msgstr "Quickdraw Flash"
+
+#: data/enemies/noryang_shimazu.tres:label
+msgid "뚫고 나가라!"
+msgstr "Break Through!"
+
+#: data/enemies/waegun_commander.tres:label
+msgid "깃발을 올려라!"
+msgstr "Hoist the Banners!"
+
+#: data/enemies/jurchen_chieftain.tres:label
+msgid "활 고리를 조여라!"
+msgstr "Close the Archer Ring!"
+
+#: data/enemies/myeongnyang_kurushima.tres:label
+msgid "물때가 바뀐다!"
+msgstr "The Tide Shifts!"
+
+#: data/enemies/tsushima_pirate_chief.tres:label
+msgid "연기를 피워라!"
+msgstr "Raise the Smoke!"
+
+#: data/enemies/silla_relief_chief.tres:label
+msgid "징을 울려라!"
+msgstr "Sound the Gong!"
+
+#: data/enemies/cc_frog.tres:label
+msgid "연못이 넘친다!"
+msgstr "The Pond Overflows!"
+
+#: data/enemies/silla_wae_veteran.tres:
+msgid "구대장은 졸병으로 쓰고"
+msgstr "Veteran captain reused as a footsoldier"
+
+#: data/enemies/silla_spear.tres:draw_name
+msgid "3단 찌르기"
+msgstr "Triple Thrust"
+
+#: data/enemies/four_garrisons_chief.tres:label
+msgid "사냥개를 풀어라!"
+msgstr "Loose the Hounds!"
+
+#: data/enemies/mukpodo_squirrel.tres:label
+msgid "덩굴에 숨는다!"
+msgstr "Into the Vines!"
+
+#: data/enemies/yodong_murongxi.tres:label
+msgid "눈보라가 친다!"
+msgstr "Blizzard Strikes!"
+
+#: data/enemies/boss_general.tres:label
+msgid "말을 몰아라!"
+msgstr "Spur the Horses!"
+
+#: data/enemies/chochungdo2_mantis.tres:label
+msgid "앞발을 세운다!"
+msgstr "Forelegs Raised!"
+
+#: data/enemies/frenzy/chochungdo_tongue_pull.tres:draw_name
+msgid "긴 혀 끌기"
+msgstr "Long Tongue Grab"
+
+#: data/enemies/frenzy/manchuria_lasso_pull.tres:draw_name
+msgid "올가미 던지기"
+msgstr "Lasso Throw"
+
+#: data/enemies/frenzy/hansan_shield_push.tres:draw_name
+msgid "방패 밀치기"
+msgstr "Shield Shove"
+
+#: data/enemies/frenzy/hansan_chain_pull.tres:draw_name
+msgid "쇠사슬 끌기"
+msgstr "Chain Drag"
+
+#: data/enemies/frenzy/gyeongbok_axe_push.tres:draw_name
+msgid "도끼 자루 밀치기"
+msgstr "Axe Haft Shove"
+
+#: data/enemies/frenzy/chochungdo_belly_push.tres:draw_name
+msgid "배 튕기기"
+msgstr "Belly Bounce"
+
+#: data/enemies/intro/fg_clan_chief.tres:title
+msgid "건주 여진의 족장"
+msgstr "Jianzhou Jurchen Chief"
+
+#: data/enemies/intro/fg_clan_chief.tres:line
+msgid "이 땅은 우리 사냥터다."
+msgstr "This land is our hunting ground."
+
+#: data/enemies/intro/mk_mantis_chief.tres:title
+msgid "먹물 덩굴의 주인"
+msgstr "Lord of the Ink Vines"
+
+#: data/enemies/intro/mk_mantis_chief.tres:line
+msgid "먹에 물든 칼날을 받아라."
+msgstr "Taste my ink-stained blade."
+
+#: data/enemies/intro/yodong_rider.tres:title
+msgid "말굽 앞장"
+msgstr "Vanguard of Hooves"
+
+#: data/enemies/intro/yodong_rider.tres:line data/enemies/intro/yodong_horn.tres:line data/enemies/intro/yodong_archer.tres:line
+msgid "성문은 우리 말굽이 연다."
+msgstr "Our hooves will open the gates."
+
+#: data/enemies/intro/noryang_ironclad.tres:title
+msgid "무쇠 갑옷"
+msgstr "Iron Armor"
+
+#: data/enemies/intro/noryang_ironclad.tres:line data/enemies/intro/noryang_lantern.tres:line data/enemies/intro/noryang_ninja.tres:line
+msgid "등불이 꺼지기 전에 끝내라."
+msgstr "Finish it before the lanterns die."
+
+#: data/enemies/intro/tsushima_ronin.tres:title
+msgid "녹슨 칼"
+msgstr "Rusted Blade"
+
+#: data/enemies/intro/tsushima_ronin.tres:line data/enemies/intro/tsushima_crossbow.tres:line data/enemies/intro/tsushima_sand.tres:line
+msgid "포구의 불길을 잊지 않았다."
+msgstr "We have not forgotten the harbor fires."
+
+#: data/enemies/intro/noryang_shimazu.tres:title
+msgid "노량 바다 왜 수군 대장"
+msgstr "Wae Commander at Noryang"
+
+#: data/enemies/intro/noryang_shimazu.tres:line
+msgid "이 물목만 빠져나가면 살아 돌아간다."
+msgstr "Clear this strait and we go home alive."
+
+#: data/enemies/intro/myeong_inferno.tres:title
+msgid "불길의 장수"
+msgstr "General of Flames"
+
+#: data/enemies/intro/myeong_inferno.tres:line data/enemies/intro/myeong_ronin.tres:line data/enemies/intro/myeong_shadow.tres:line
+msgid "물살이 너희 배를 삼키리라."
+msgstr "The current will swallow your ships."
+
+#: data/enemies/intro/myeong_ronin.tres:title
+msgid "떠돌이 칼"
+msgstr "Masterless Blade"
+
+#: data/enemies/intro/waegun_commander.tres:title
+msgid "한산 바다 왜 수군 대장"
+msgstr "Wae Commander at Hansan"
+
+#: data/enemies/intro/waegun_commander.tres:line
+msgid "한산에서 잃은 배, 오늘 되찾으리라."
+msgstr "Today I take back the ships lost at Hansan."
+
+#: data/enemies/intro/khitan_shaman.tres:title
+msgid "망령 부르는 이"
+msgstr "Caller of Ghosts"
+
+#: data/enemies/intro/khitan_shaman.tres:line data/enemies/intro/khitan_bow_captain.tres:line data/enemies/intro/elite_warrior.tres:line
+msgid "부족장께 가려면 우리를 먼저 넘어라."
+msgstr "To reach the chieftain, get past us first."
+
+#: data/enemies/intro/khitan_bow_captain.tres:title
+msgid "백 걸음 화살"
+msgstr "Hundred-Pace Arrow"
+
+#: data/enemies/intro/waegun_gunner_captain.tres:title
+msgid "불 뿜는 총잡이"
+msgstr "Fire-Spitting Gunner"
+
+#: data/enemies/intro/waegun_gunner_captain.tres:line data/enemies/intro/waegun_drummer.tres:line data/enemies/intro/waegun_elite.tres:line
+msgid "북이 울리면 물러설 자는 없다."
+msgstr "When the drum sounds, none fall back."
+
+#: data/enemies/intro/ny_flagship_captain.tres:title
+msgid "서군의 명장"
+msgstr "Great General of the West"
+
+#: data/enemies/intro/ny_flagship_captain.tres:line
+msgid "물러설 바다는 없다."
+msgstr "There is no sea to retreat to."
+
+#: data/enemies/intro/jurchen_chieftain.tres:title
+msgid "북쪽 고개를 넘어온 추장"
+msgstr "Chief from the Northern Pass"
+
+#: data/enemies/intro/jurchen_chieftain.tres:line
+msgid "임금의 뜰까지 왔다. 다음은 옥좌다."
+msgstr "I've reached the king's court. The throne is next."
+
+#: data/enemies/intro/myeongnyang_kurushima.tres:title
+msgid "울돌목 앞장 수군 대장"
+msgstr "Uldolmok Vanguard Commander"
+
+#: data/enemies/intro/myeongnyang_kurushima.tres:line
+msgid "고작 배 몇 척으로 이 물목을 막겠다고?"
+msgstr "You'd hold this strait with a handful of ships?"
+
+#: data/enemies/intro/fg_rider.tres:title
+msgid "숲 말발굽"
+msgstr "Forest Hoofbeats"
+
+#: data/enemies/intro/fg_rider.tres:line data/enemies/intro/fg_archer.tres:line data/enemies/intro/fg_driver.tres:line
+msgid "이 숲은 우리 사냥터다."
+msgstr "This forest is our hunting ground."
+
+#: data/enemies/intro/mk_frog.tres:title
+msgid "비 부르는 머구리"
+msgstr "Rain-Calling Frog"
+
+#: data/enemies/intro/mk_frog.tres:line data/enemies/intro/mk_squirrel.tres:line data/enemies/intro/mk_beast.tres:line
+msgid "먹물이 마르기 전에 다 먹어 치워라!"
+msgstr "Eat it all before the ink dries!"
+
+#: data/enemies/intro/cc_beetle_drummer.tres:title
+msgid "굴리는 북"
+msgstr "Rolling Drum"
+
+#: data/enemies/intro/cc_beetle_drummer.tres:line data/enemies/intro/cc_mantis.tres:line data/enemies/intro/cc_hopper_captain.tres:line
+msgid "꽃밭 주인은 이제 우리다!"
+msgstr "This garden is ours now!"
+
+#: data/enemies/intro/tsushima_pirate_chief.tres:title
+msgid "대마도 소굴의 두목"
+msgstr "Chief of the Tsushima Den"
+
+#: data/enemies/intro/tsushima_pirate_chief.tres:line
+msgid "우리 포구를 태운 값, 피로 받겠다."
+msgstr "You burned our harbor. Now pay in blood."
+
+#: data/enemies/intro/mk_squirrel.tres:title
+msgid "넝쿨 도둑"
+msgstr "Vine Thief"
+
+#: data/enemies/intro/silla_relief_chief.tres:title
+msgid "바다 건너온 왜의 대수장"
+msgstr "Wa Warchief from Overseas"
+
+#: data/enemies/intro/silla_relief_chief.tres:line
+msgid "신라 성은 이미 내 발밑이다."
+msgstr "Silla's fortress is already under my heel."
+
+#: data/enemies/intro/jurchen_horn.tres:title
+msgid "무리 부르는 나팔"
+msgstr "Horn of the Horde"
+
+#: data/enemies/intro/jurchen_horn.tres:line data/enemies/intro/jurchen_bow_captain.tres:line data/enemies/intro/jurchen_elite.tres:line
+msgid "뿔나팔 소리 들리느냐, 추장이 오신다."
+msgstr "Hear the horn? The chieftain comes."
+
+#: data/enemies/intro/jurchen_bow_captain.tres:title
+msgid "처마 위 화살"
+msgstr "Arrows from the Eaves"
+
+#: data/enemies/intro/cc2_toad.tres:title
+msgid "뜰의 무게"
+msgstr "Weight of the Garden"
+
+#: data/enemies/intro/cc2_toad.tres:line data/enemies/intro/cc2_frog.tres:line data/enemies/intro/cc2_mantis.tres:line
+msgid "그림 속 뜰은 우리가 지킨다."
+msgstr "We guard this painted garden."
+
+#: data/enemies/intro/cc_frog.tres:title
+msgid "오이밭 덩굴의 장군"
+msgstr "Cucumber Vine General"
+
+#: data/enemies/intro/cc_frog.tres:line
+msgid "그림 밖으로 나온 몸, 다시는 안 들어간다!"
+msgstr "I'm out of the painting, and I'm never going back!"
+
+#: data/enemies/intro/noryang_lantern.tres:title
+msgid "등불 칼"
+msgstr "Lantern Blade"
+
+#: data/enemies/intro/yodong_horn.tres:title
+msgid "기병 부르는 나팔"
+msgstr "Horn of the Riders"
+
+#: data/enemies/intro/silla_spear.tres:title
+msgid "창 무리 우두머리"
+msgstr "Leader of the Spears"
+
+#: data/enemies/intro/silla_spear.tres:line data/enemies/intro/silla_archer.tres:line data/enemies/intro/silla_shaman.tres:line
+msgid "대수장의 길을 막지 마라."
+msgstr "Stay out of the Warchief's way."
+
+#: data/enemies/intro/yodong_archer.tres:title
+msgid "성가퀴 화살"
+msgstr "Battlement Arrows"
+
+#: data/enemies/intro/waegun_drummer.tres:title
+msgid "나아가라는 북"
+msgstr "Drum of the Advance"
+
+#: data/enemies/intro/cc2_frog.tres:title
+msgid "창 든 문지기"
+msgstr "Gatekeeper with a Spear"
+
+#: data/enemies/intro/cc2_old_frog.tres:title
+msgid "연못의 늙은 장군"
+msgstr "Old General of the Pond"
+
+#: data/enemies/intro/cc2_old_frog.tres:line
+msgid "개골, 이 연못은 내 것이다."
+msgstr "Croak! This pond is mine."
+
+#: data/enemies/intro/cc2_mantis.tres:title
+msgid "갑옷 칼잡이"
+msgstr "Armored Blade"
+
+#: data/enemies/intro/jurchen_elite.tres:title
+msgid "도끼 앞장"
+msgstr "Axe Vanguard"
+
+#: data/enemies/intro/four_garrisons_chief.tres:title
+msgid "건주 여진의 추장"
+msgstr "Jianzhou Jurchen Chieftain"
+
+#: data/enemies/intro/four_garrisons_chief.tres:line
+msgid "두만강 너머는 너희 땅이 아니다."
+msgstr "The land past the Tumen is not yours."
+
+#: data/enemies/intro/mukpodo_squirrel.tres:title
+msgid "포도 넝쿨의 도둑"
+msgstr "Thief of the Grapevines"
+
+#: data/enemies/intro/mukpodo_squirrel.tres:line
+msgid "먹 포도알은 한 알도 못 내준다!"
+msgstr "You won't get a single ink grape!"
+
+#: data/enemies/intro/myeong_shadow.tres:title
+msgid "두 칼"
+msgstr "Two Blades"
+
+#: data/enemies/intro/cc_mantis.tres:title
+msgid "넝쿨 칼잡이"
+msgstr "Vine Swordsman"
+
+#: data/enemies/intro/yodong_murongxi.tres:title
+msgid "후연의 임금"
+msgstr "King of Later Yan"
+
+#: data/enemies/intro/yodong_murongxi.tres:line
+msgid "요동성은 끝내 내 것이 되리라."
+msgstr "Liaodong Fortress will be mine in the end."
+
+#: data/enemies/intro/boss_general.tres:title
+msgid "비려 벌판의 우두머리"
+msgstr "Lord of the Biryeo Plains"
+
+#: data/enemies/intro/boss_general.tres:line
+msgid "이 벌판은 본디 우리 말발굽 땅이었다."
+msgstr "These plains were ever the land of our hooves."
+
+#: data/enemies/intro/cc_hopper_captain.tres:title
+msgid "풀숲 화살"
+msgstr "Arrow in the Grass"
+
+#: data/enemies/intro/silla_archer.tres:title
+msgid "활 무리 우두머리"
+msgstr "Leader of the Bows"
+
+#: data/enemies/intro/waegun_elite.tres:title
+msgid "앞장 칼잡이"
+msgstr "Vanguard Blade"
+
+#: data/enemies/intro/tsushima_crossbow.tres:title
+msgid "불화살 신호"
+msgstr "Fire Arrow Signal"
+
+#: data/enemies/intro/silla_shaman.tres:title
+msgid "북 치는 무당"
+msgstr "Drumming Shaman"
+
+#: data/enemies/intro/fg_archer.tres:title
+msgid "사냥 활"
+msgstr "Hunting Bow"
+
+#: data/enemies/intro/noryang_ninja.tres:title
+msgid "밤 그림자"
+msgstr "Night Shadow"
+
+#: data/enemies/intro/elite_warrior.tres:title
+msgid "앞장 돌격"
+msgstr "Leads the Charge"
+
+#: data/enemies/intro/tsushima_sand.tres:title
+msgid "모래 칼"
+msgstr "Blade of Sand"
+
+#: data/enemies/intro/my_vice_admiral.tres:title
+msgid "구루시마의 부장"
+msgstr "Kurushima's Second"
+
+#: data/enemies/intro/my_vice_admiral.tres:line
+msgid "부장의 칼이 먼저 닿으리라."
+msgstr "My blade will reach you before his."
+
+#: data/enemies/intro/chochungdo2_mantis.tres:title
+msgid "오죽 숲의 칼잡이"
+msgstr "Blade of the Black Bamboo"
+
+#: data/enemies/intro/chochungdo2_mantis.tres:line
+msgid "두 낫이 바람보다 빠르다."
+msgstr "Two sickles, swifter than the wind."
+
+#: data/enemies/intro/fg_driver.tres:title
+msgid "짐승 몰이"
+msgstr "Beast Driver"

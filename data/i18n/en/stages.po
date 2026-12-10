@@ -130,7 +130,7 @@ msgstr "1443"
 
 #: data/stages/four_garrisons_1443.tres:title
 msgid "4군 6진"
-msgstr "Four Garrisons"
+msgstr "4 Counties, 6 Garrisons"
 
 #: data/stages/four_garrisons_1443.tres:subtitle
 msgid "얼음 밑 진터가 깨어난다"
@@ -150,7 +150,7 @@ msgstr "Palace Gate Road"
 
 #: data/stages/gyeongbokgung_1433.tres:prompt
 msgid "궁문 넘어 마당으로 내닫기"
-msgstr "Dash past the gate to the court"
+msgstr "Dash Through the Gate"
 
 #: data/stages/gyeongbokgung_1433.tres:title
 msgid "경복궁 마당"
@@ -354,7 +354,7 @@ msgstr "Relief of Silla"
 
 #: data/stages/silla_relief_400.tres:subtitle
 msgid "비문 글자 틈으로 왜가 스몄다"
-msgstr "The Wae seeped through the stele's words"
+msgstr "The Wa seeped through the stele's words"
 
 #: data/stages/silla_relief_400.tres:victory_line
 msgid "성을 에워싼 무리가 걷혔다"
@@ -390,7 +390,7 @@ msgstr "1419"
 
 #: data/stages/tsushima_1419.tres:title
 msgid "대마도 정벌"
-msgstr "Tsushima Expedition"
+msgstr "Tsushima Campaign"
 
 #: data/stages/tsushima_1419.tres:subtitle
 msgid "노략의 불길이 포구를 태운다"
@@ -426,7 +426,7 @@ msgstr "405"
 
 #: data/stages/yodong_402.tres:title
 msgid "요동 후연"
-msgstr "Yodong: Later Yan"
+msgstr "Liaodong: Later Yan"
 
 #: data/stages/yodong_402.tres:subtitle
 msgid "말발굽 소리가 다시 울린다"
@@ -451,3 +451,83 @@ msgstr "Ambush in the Flames"
 #: data/stages/looks/yodong_snow.tres:
 msgid "목저성 눈보라"
 msgstr "Mokjeo Blizzard"
+
+#: data/stages/guests/noryang_1598.tres:intro
+msgid "불타는 바다로 끌려온 후연 성벽 명궁"
+msgstr "A Yan wall marksman dragged into the burning sea"
+
+#: data/stages/guests/noryang_1598.tres:intro
+msgid "북방 숲에서 헤매어 온 여진 몰이 나팔수"
+msgstr "A Jurchen hornblower strayed from northern woods"
+
+#: data/stages/guests/silla_relief_400.tres:intro data/stages/guests/myeongnyang_1597.tres:intro
+msgid "바다 건너 끌려온 여진 족장"
+msgstr "A Jurchen clan chief dragged across the sea"
+
+#: data/stages/guests/silla_relief_400.tres:intro
+msgid "잊힌 싸움터에서 길을 잃은 거란 명궁"
+msgstr "A Khitan marksman lost from a forgotten battlefield"
+
+#: data/stages/guests/tsushima_1419.tres:intro
+msgid "바다 건너 끌려온 거란 부족장"
+msgstr "A Khitan chieftain dragged across the sea"
+
+#: data/stages/guests/tsushima_1419.tres:intro
+msgid "바다 건너 끌려온 여진 명궁"
+msgstr "A Jurchen marksman dragged across the sea"
+
+#: data/stages/guests/hansan_1592.tres:intro
+msgid "바다 건너 끌려온 여진 명궁 대장"
+msgstr "A Jurchen archer captain dragged across the sea"
+
+#: data/stages/guests/hansan_1592.tres:intro
+msgid "잊힌 싸움터에서 길을 잃은 거란 백인장"
+msgstr "A Khitan centurion lost from a forgotten battlefield"
+
+#: data/stages/guests/manchuria_395.tres:intro
+msgid "바다 건너 끌려온 왜군 사무라이 대장"
+msgstr "A Wae samurai captain dragged across the sea"
+
+#: data/stages/guests/manchuria_395.tres:intro data/stages/guests/yodong_402.tres:intro
+msgid "이웃 땅에서 헤매어 온 여진 뿔나팔수"
+msgstr "A Jurchen hornblower strayed from a neighboring land"
+
+#: data/stages/guests/myeongnyang_1597.tres:intro data/stages/guests/four_garrisons_1443.tres:intro data/stages/guests/gyeongbokgung_1433.tres:intro
+msgid "잊힌 싸움터에서 길을 잃은 거란 무당"
+msgstr "A Khitan shaman lost from a forgotten battlefield"
+
+#: data/stages/guests/chochungdo2_garden.tres:intro
+msgid "먹 그림에서 걸어 나온 비 머구리"
+msgstr "A rain frog that walked out of an ink painting"
+
+#: data/stages/guests/chochungdo2_garden.tres:intro
+msgid "먹 그림에서 뛰쳐나온 사자 괴물"
+msgstr "A lion beast that leapt from an ink painting"
+
+#: data/stages/guests/yodong_402.tres:intro
+msgid "바다 건너 끌려온 왜 수군 부장"
+msgstr "A Wae navy vice commander dragged across the sea"
+
+#: data/stages/guests/four_garrisons_1443.tres:intro
+msgid "북방 숲을 헤매던 후연 돌격 기병"
+msgstr "A Yan charger who roamed the northern woods"
+
+#: data/stages/guests/gyeongbokgung_1433.tres:intro
+msgid "궁문을 두드리는 먼 나라 후연 기병"
+msgstr "A rider from distant Yan, pounding the palace gate"
+
+#: data/stages/guests/chochungdo.tres:intro data/stages/guests/mukpodo_garden.tres:intro
+msgid "다른 그림에서 기어 나온 두텁"
+msgstr "A toad that crawled out of another painting"
+
+#: data/stages/guests/chochungdo.tres:intro
+msgid "먹 그림에서 굴러 나온 쇠똥벌레"
+msgstr "A dung beetle that rolled out of an ink painting"
+
+#: data/stages/guests/mukpodo_garden.tres:intro
+msgid "색칠 그림에서 뛰어 들어온 방아깨비 활 대장"
+msgstr "A grasshopper bow captain who leapt from a color painting"
+
+#: data/stages/hazards/tsushima_keg.tres:
+msgid "물약 단지랑 구분이 안 된다"
+msgstr "Can't tell it apart from a potion jar"

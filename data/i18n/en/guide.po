@@ -34,7 +34,7 @@ msgstr "Flick to Dash"
 
 #: data/coach/first_run.tres:sub
 msgid "빠르게 튕기면 내닫습니다"
-msgstr "A quick flick makes you Dash"
+msgstr "Flick quickly to Dash"
 
 #: data/coach/first_run.tres:title
 msgid "기술"
@@ -122,7 +122,7 @@ msgstr "Flick toward an enemy, even out of reach,\nto Dash and auto-cast a Skill
 
 #: data/tutorial/controls.tres:
 msgid "적 쪽으로 튕기면 베며 내닫고 기술이 저절로,\n반대쪽으로 튕기면 뒤로 빠지기"
-msgstr "Flick at a foe to slash-Dash and auto-Skill;\nflick away to fall back"
+msgstr "Flick at a foe to slash in and auto-cast a Skill;\nflick away to fall back"
 
 #: data/tutorial/controls.tres:caption
 msgid "모아 치기"
@@ -142,7 +142,7 @@ msgstr "Dodge"
 
 #: data/tutorial/controls.tres:hint
 msgid "바닥에 붉은 먹이 번지면 곧 칩니다\n번쩍이기 전에 내달려 빠져나가세요"
-msgstr "Red ink spreading on the ground = attack\nDash out before it flashes"
+msgstr "Red ink on the ground means an attack is coming\nDash clear before it flashes"
 
 #: data/tutorial/controls.tres:caption
 msgid "반격"
@@ -154,7 +154,7 @@ msgstr "For 1s after a dodge you can't be hit (gold rim)\nTap in that window for
 
 #: data/tutorial/controls.tres:button_hint
 msgid "피한 뒤 1초 동안은 맞지 않습니다 (금빛 테두리)\n그 안에 기술 단추를 누르면 반격이 나갑니다"
-msgstr "For 1s after a dodge you can't be hit (gold rim)\nPress the Skill Button then to Counter"
+msgstr "For 1s after a dodge you can't be hit (gold rim)\nPress the Skill Button in that window to Counter"
 
 #: data/tutorial/controls.tres:done_hint
 msgid "번쩍! 이것이 반격입니다\n피한 뒤 바로 톡 치면 나갑니다"

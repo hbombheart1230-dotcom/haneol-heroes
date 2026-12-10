@@ -58,15 +58,15 @@ msgstr "Warlords draw more skills"
 
 #: data/difficulty/hard.tres:unlock_hint
 msgid "보통으로 이긴 전장부터 열림"
-msgstr "Opens on Battlefields won on Normal"
+msgstr "Unlocks on Battlefields won on Normal"
 
 #: data/difficulty/hell.tres:summary
 msgid "우두머리가 더 많이, 더 영리하게 싸운다"
-msgstr "Warlords fight harder and smarter"
+msgstr "More Warlords, fighting smarter"
 
 #: data/difficulty/hell.tres:unlock_hint
 msgid "어려움으로 이긴 전장부터 열림"
-msgstr "Opens on Battlefields won on Hard"
+msgstr "Unlocks on Battlefields won on Hard"
 
 #: data/difficulty/normal.tres:title data/ui/card_tier.tres:names
 msgid "보통"
@@ -186,7 +186,7 @@ msgstr "Charge-Up Time"
 
 #: data/ui/upgrade_readout.tres:
 msgid "반격 회복"
-msgstr "Counter Recovery"
+msgstr "Counter Heal"
 
 #: data/ui/upgrade_readout.tres:
 msgid "길이"
@@ -318,7 +318,7 @@ msgstr "Slam!"
 
 #: scripts/data/boss_feel_data.gd:79
 msgid "적장 격파"
-msgstr "Commander Defeated"
+msgstr "Enemy Commander Defeated"
 
 #: scripts/data/combo_text_data.gd:7
 msgid "%d타"
@@ -470,7 +470,7 @@ msgstr "Clear %s's Battlefield (%s) first"
 
 #: scripts/run/defeat_hint.gd:11
 msgid "이번엔 %s%s 부르지 못했습니다"
-msgstr "You never called %s%s this time"
+msgstr "You didn't call %s%s this time"
 
 #: scripts/run/defeat_hint.gd:11
 msgid "충전이 차면 초상을 누르세요"
@@ -742,7 +742,7 @@ msgstr "Expedition · %s's Battlefields"
 
 #: scripts/ui/stage_select.gd:224
 msgid "%s, 다른 영웅의 전장에 나선다 · 단추나 초상을 누르면 다음 영웅"
-msgstr "%s joins another hero's Battlefield · Tap button or portrait for next"
+msgstr "%s joins another hero's Battlefield · Tap button or portrait for next hero"
 
 #: scripts/ui/stage_select.gd:225
 msgid "앞 전장을 이기면 다음 전장이 열린다"
@@ -978,7 +978,7 @@ msgstr "Haneol"
 
 #: scripts/ui/stage_card_seal.gd:77
 msgid "이 인장은 이 전장을 %s으로 다시"
-msgstr "This seal: replay this stage on %s"
+msgstr "This seal replays this Battlefield on %s"
 
 #: scripts/ui/stage_card_seal.gd:78
 msgid " · 이기면 기술 모습이 짙어진다"
@@ -986,7 +986,7 @@ msgstr " · win to deepen your skill look"
 
 #: scripts/ui/test_settings_screen.gd
 msgid "시험 설정"
-msgstr "Test settings"
+msgstr "Test Settings"
 
 #: scripts/ui/test_settings_screen.gd
 msgid "시험판에만 있음 · 값은 다음 판부터"
@@ -994,11 +994,11 @@ msgstr "Test builds only · applies from the next run"
 
 #: scripts/ui/test_settings_screen.gd
 msgid "맞은 까닭 보기"
-msgstr "Show what hit you"
+msgstr "Show What Hit You"
 
 #: scripts/ui/test_settings_screen.gd
 msgid "모두 열기 (영웅·전장·난이도)"
-msgstr "Open all (heroes, battlefields, difficulty)"
+msgstr "Unlock All (Heroes, Battlefields, Difficulty)"
 
 #: data/monetization/full_unlock_rules.tres
 msgid "3,900원"
@@ -1010,7 +1010,7 @@ msgstr "₩4,900"
 
 #: scripts/progression/full_unlock.gd
 msgid "전체판에서 열림"
-msgstr "Full version"
+msgstr "Full Version Only"
 
 #: scripts/store/fake_purchase_backend.gd
 msgid "3,900원 (가짜 구매)"
@@ -1146,21 +1146,20 @@ msgstr "the Tale of Haneol again?"
 
 #: scripts/ui/settings_screen.gd
 msgid "이야기를 다시 볼까요?"
-msgstr "and watch the story again?"
+msgstr "Watch the story again?"
 
 #: 강화 패 미리 보기 (12-08 카드 개편 나)
 msgid "1장 더면 "
 msgstr "1 more: "
 
 msgid "기술 %d단계"
-msgstr "Skill stage %d"
+msgstr "Skill Stage %d"
 
 msgid "%s배"
 msgstr "×%s"
 
-
 msgid "짝 반쪽 · "
-msgstr "Half a pair · "
+msgstr "Half a Pair · "
 
 msgid "여진 %s초 뒤 한 번 더"
 msgstr "Aftershock after %ss"
@@ -1272,3 +1271,51 @@ msgstr "Momentum broken!"
 #: scripts/fx/boss_frenzy_mark.gd
 msgid "광폭 · 무적"
 msgstr "Frenzy · Invulnerable"
+
+#: data/combat/arrow_deflect.tres:first_label
+msgid "받아치기!"
+msgstr "Parry!"
+
+#: data/vfx/skill/gwanggaeto_conqueror_stamp.tres:
+msgid "2번·3번이 둘 다 둥근 원"
+msgstr "Both #2 and #3 are plain circles"
+
+#: scripts/data/wave_banner_data.gd:15
+msgid "%s 끝"
+msgstr "%s Cleared"
+
+#: scripts/data/fixed_giant_data.gd:45
+msgid "갈고리 팔을 꺾었다!"
+msgstr "Hook Arm Broken!"
+
+#: scripts/data/enemy_attack_data.gd:162
+msgid "규칙대로"
+msgstr "Default"
+
+#: scripts/data/enemy_attack_data.gd:162
+msgid "없음"
+msgstr "None"
+
+#: scripts/data/enemy_attack_data.gd:162
+msgid "날아감"
+msgstr "Knocked Back"
+
+#: scripts/data/enemy_attack_data.gd:162
+msgid "뜸"
+msgstr "Launched"
+
+#: scripts/combat/boss_counter.gd:68
+msgid "받아쳤다!"
+msgstr "Parried!"
+
+#: scripts/ui/boss_break_bar.gd:11
+msgid "무력화"
+msgstr "Break"
+
+#: data/combat/commander_brain.tres:label
+msgid "끝 자리 내려치기 (적장 근접)"
+msgstr "Dash End Slam (Commander Melee)"
+
+#: data/combat/commander_brain.tres:label
+msgid "끝 자리 달려들기 (적장 돌격)"
+msgstr "Dash End Lunge (Commander Charge)"

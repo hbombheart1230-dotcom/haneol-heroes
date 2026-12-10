@@ -78,7 +78,7 @@ msgstr "Charge time -25%"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "정복자의 일격 · 거듭 내리찍기"
-msgstr "Conqueror Slam · Re-Slam"
+msgstr "Conqueror Slam · Second Slam"
 
 #: data/upgrades/gwanggaeto.tres:description
 msgid "한 번 더 내리찍는다\n범위 +15%"
@@ -94,7 +94,7 @@ msgstr "Counter window +0.35s"
 
 #: data/upgrades/gwanggaeto.tres:title
 msgid "돌격 · 숨 고르기"
-msgstr "Rush · Breather"
+msgstr "Rush · Second Wind"
 
 #: data/upgrades/gwanggaeto.tres:description data/upgrades/yi_sun_sin.tres:description
 msgid "내닫기 충전 시간 -20%"
@@ -454,7 +454,7 @@ msgstr "Blade Gale · Wide Gale"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "칼바람 범위 +15%"
-msgstr "Blade storm reach +15%"
+msgstr "Blade Gale area +15%"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "칼바람 · 빠른 충전"
@@ -466,7 +466,7 @@ msgstr "Uldolmok · Blade Wave"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "반격 때 칼날 두 줄이 사방으로\n범위 +15%"
-msgstr "Two lines of blades burst out on Counter\nArea +15%"
+msgstr "On Counter, two lines of blades fly every way\nArea +15%"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "울돌목 · 기회"
@@ -648,8 +648,8 @@ msgstr "The wave leaves a waterway for 4s;\nTide Strike surges along it again"
 
 #: data/upgrades/yi_sun_sin.tres:title
 msgid "해룡참 · 이어 베기"
-msgstr "Dragon Cleave · Follow-up Cuts"
+msgstr "Dragon Cleave · Follow-Up"
 
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "4타 마무리 뒤에 반격처럼\n순간이동하며 세 번 벤다"
-msgstr "After the 4-hit finisher, blink\nand cut three times like a Counter"
+msgstr "After the 4-Hit Finisher, blink\nand cut three times like a Counter"

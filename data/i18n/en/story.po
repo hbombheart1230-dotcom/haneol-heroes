@@ -18,7 +18,7 @@ msgstr "The Biryeo army he crushed"
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "천육백 년의 잠에서 깨어"
-msgstr "woke from 1,600 years asleep"
+msgstr "woke from a 1,600-year sleep"
 
 #: data/intro/story_gwanggaeto.tres:lines
 msgid "다시 벌판을 덮었다."
@@ -66,7 +66,7 @@ msgstr "The fallen became dust,"
 
 #: data/intro/story_intro.tres:lines
 msgid "그 원한은 끝내 흩어지지 않았다."
-msgstr "but its grudge never faded."
+msgstr "but their grudge never faded."
 
 #: data/intro/story_intro.tres:caption
 msgid "그리고 지금"
@@ -86,11 +86,11 @@ msgstr "It spread to the Jurchens,"
 
 #: data/intro/story_intro.tres:lines
 msgid "바다의 왜군, 그림 속 들판까지 번졌다."
-msgstr "Wae at sea, painted fields."
+msgstr "the Wae at sea, even painted fields."
 
 #: data/intro/story_intro.tres:lines
 msgid "시대는 달라도 영웅의 혼은 이어진다."
-msgstr "Eras pass; heroes' souls live."
+msgstr "Eras change; heroic spirit endures."
 
 #: data/intro/story_intro.tres:lines
 msgid "한얼이 영웅들을 불러"
@@ -102,11 +102,11 @@ msgstr "to stand against the Ghosts."
 
 #: data/intro/story_intro.tres:lines
 msgid "물결의 순신, 문자의 세종,"
-msgstr "Yi of tides, Sejong of script,"
+msgstr "Yi Sun-sin of tides, Sejong of letters,"
 
 #: data/intro/story_intro.tres:lines
 msgid "수묵의 사임당, 천둥의 광개토."
-msgstr "Saimdang of ink, Gwanggaeto."
+msgstr "Shin Saimdang of ink, Gwanggaeto of thunder."
 
 #: data/intro/story_intro.tres:caption
 msgid "역사가 전설이 된다"
@@ -130,7 +130,7 @@ msgstr "The year General Choe Yun-deok"
 
 #: data/intro/story_sejong.tres:lines
 msgid "북방 파저강의 여진을 토벌한 해."
-msgstr "routed Pajeo River Jurchens."
+msgstr "routed the Pajeo River Jurchens."
 
 #: data/intro/story_sejong.tres:lines
 msgid "그 여진의 망령이 오랜 잠에서 깨어"
@@ -182,7 +182,7 @@ msgstr "Haneol dwelt in her brush."
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "먹 한 획이 칼이 되고, 꽃이 방패가 된다."
-msgstr "Strokes cut, flowers shield."
+msgstr "Each stroke a blade, each flower a shield."
 
 #: data/intro/story_shin_saimdang.tres:lines
 msgid "그림 속으로 들어가라."

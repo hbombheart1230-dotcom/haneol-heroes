@@ -26,7 +26,7 @@ msgstr "Gwanggaeto"
 
 #: data/heroes/gwanggaeto.tres:tagline
 msgid "천둥의 정복자\n들어가서 터뜨린다"
-msgstr "Conqueror of Thunder\nCharges in, blows it apart"
+msgstr "Conqueror of Thunder\nCharges in and blasts foes apart"
 
 #: data/heroes/sejong.tres:display_name
 msgid "정음진"
@@ -138,7 +138,7 @@ msgstr "The land has its name back."
 
 #: data/heroes/lines/gwanggaeto.tres:lines
 msgid "여기서 멈출 내가 아니다"
-msgstr "I do not stop here."
+msgstr "This is not where I stop."
 
 #: data/heroes/lines/gwanggaeto.tres:lines
 msgid "벼락이여, 떨어져라!"
@@ -154,7 +154,7 @@ msgstr "Steady waters. I trust you with my back."
 
 #: data/heroes/lines/pairs.tres:lines
 msgid "전장을 끝까지 지키십시오."
-msgstr "Hold the field to the very end, Majesty."
+msgstr "Hold the field to the very end, Great King."
 
 #: data/heroes/lines/pairs.tres:lines
 msgid "전하, 파도가 거칩니다. 제 뒤로 서십시오."
@@ -210,7 +210,7 @@ msgstr "You with the brush, can you paint thunder?"
 
 #: data/heroes/lines/pairs.tres:lines
 msgid "그려 두었사옵니다, 벼락 한 폭."
-msgstr "It is done, Majesty. One bolt, in ink."
+msgstr "It is done, Great King. One bolt, in ink."
 
 #: data/heroes/lines/pairs.tres:lines
 msgid "고운 솜씨다. 오래 남기라."
@@ -242,7 +242,7 @@ msgstr "A battle written together will long be told."
 
 #: data/heroes/lines/pairs.tres:lines
 msgid "그림과 글은 한 뿌리라, 함께 쓰고 그립시다."
-msgstr "Painting and letters share one root. Let us create."
+msgstr "Painting and letters share one root. Let us write and paint together."
 
 #: data/heroes/lines/pairs.tres:lines
 msgid "전하의 글자 위에 꽃을 얹겠나이다."
