@@ -8,6 +8,15 @@ extends Resource
 ## 몸 크기 배율 (그림·몸 판정): 우두머리 boss_size_mult(1.6) 대신.
 @export var size_mult: float = 1.25
 
+@export_group("존재감 (BossDuelPresence, 그림만)")
+## 간판 큰 쓸기(받아치기 신호) 예고·무력화 체크 동안 그림만 이 크기로 (몸 판정·body_radius·공격 범위는 size_mult 그대로).
+@export var presence_scale: float = 1.55
+## 커지는·돌아오는 시간 (초).
+@export var presence_in: float = 0.15
+@export var presence_out: float = 0.2
+## 그동안 발밑 먹 고리 굵기 배율 (먹빛 그대로 — 빨강·금빛 아님).
+@export var presence_ring_width_mult: float = 1.6
+
 @export_group("발밑 먹 고리 (BossInk)")
 ## 고리 반지름·진하기·굵기 배율 (우두머리 등급 값에 곱함, 작은 몸에도 우두머리로 보이게).
 @export var ring_scale: float = 1.35

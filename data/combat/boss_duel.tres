@@ -11,3 +11,7 @@ ring_width_mult = 1.4
 backdash_after = PackedStringArray("duel_combo3")
 backdash_px = 240.0
 backdash_speed_mult = 3.0
+presence_scale = 1.55
+presence_in = 0.15
+presence_out = 0.2
+presence_ring_width_mult = 1.6

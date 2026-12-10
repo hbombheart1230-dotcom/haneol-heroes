@@ -153,3 +153,39 @@ func test_hero_reach_still_connects() -> void:
 	for id in ["yi_sun_sin", "gwanggaeto", "shin_saimdang"]:  # 칼 영웅: 서로 선 거리에서 평타가 닿음 (판정은 몸 중심 거리)
 		var hero := load("res://data/heroes/%s.tres" % id) as HeroData
 		assert_float(hero.attack.melee_range).override_failure_message(id).is_greater(stop)
+
+
+## 존재감 (Codex 12-10): 간판 큰 쓸기 예고·무력화 체크 동안 그림만 1.55로, 몸 판정은 1.25 그대로. 다른 우두머리·시뮬은 그대로.
+func test_presence_bump_picture_only() -> void:
+	var b := _boss()
+	var a := b.attack
+	var big := DUEL.presence_scale / DUEL.size_mult
+	assert_float(BossDuelPresence.scale_for(1.0, DUEL.size_mult, DUEL)).is_equal_approx(big, 0.001)
+	assert_float(BossDuelPresence.step(b, 0.05)).is_equal(1.0)  # 쉬는 중
+	a.data = BOSS.patterns[0]  # 간판 큰 쓸기
+	a.state = EnemyAttack.State.WINDUP
+	assert_float(BossDuelPresence.step(b, 0.075)).is_between(1.01, big - 0.01)  # 커지는 중
+	assert_float(BossDuelPresence.step(b, 0.1)).is_equal_approx(big, 0.001)  # 0.15초에 다 큼
+	assert_float(b.size_mult).is_equal_approx(DUEL.size_mult, 0.001)  # 몸 판정 그대로
+	assert_float(SkillContext.edge_of(b)).is_equal_approx(b.body_radius * DUEL.size_mult, 0.001)
+	a.state = EnemyAttack.State.READY
+	assert_float(BossDuelPresence.step(b, 0.1)).is_between(1.01, big - 0.01)
+	assert_float(BossDuelPresence.step(b, 0.1)).is_equal(1.0)  # 0.2초에 돌아옴
+	a.data = _combo()[1]  # 연타 예고는 그대로
+	a.state = EnemyAttack.State.WINDUP
+	assert_float(BossDuelPresence.step(b, 0.3)).is_equal(1.0)
+	a.state = EnemyAttack.State.READY
+	b.set_meta(BossBreakCheck.UNTIL, now + 2.0)  # 무력화 체크
+	assert_float(BossDuelPresence.step(b, 0.3)).is_equal_approx(big, 0.001)
+	b.remove_meta(BossBreakCheck.UNTIL)
+	BossDuelPresence.step(b, 0.3)
+	for d: EnemyData in [_giant(BOSS), UnframedBoss.of(_giant(BOSS))]:  # 거대 우두머리·틀 없는 우두머리는 그대로
+		var g := _boss(d)
+		g.attack.data = BOSS.patterns[0]
+		g.attack.state = EnemyAttack.State.WINDUP
+		assert_float(BossDuelPresence.step(g, 0.3)).is_equal(1.0)
+	GameTime.clock = func() -> int: return 0  # 시뮬: 아무것도 안 함
+	a.data = BOSS.patterns[0]
+	a.state = EnemyAttack.State.WINDUP
+	assert_float(BossDuelPresence.step(b, 0.3)).is_equal(1.0)
+	GameTime.clock = Callable()

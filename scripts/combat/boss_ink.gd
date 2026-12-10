@@ -86,7 +86,7 @@ static func draw_ring(e: Enemy, center: Vector2, shadow_r: float) -> void:
 	var r := data().ring(tier(e.data))
 	var duel := BossDuelData.of_data(e.data)  # 맞서는 장수: 작은 몸에 넓고 진한 고리
 	if duel:
-		r = Vector3(r.x * duel.ring_scale, r.y, r.z * duel.ring_width_mult)
+		r = Vector3(r.x * duel.ring_scale, r.y, r.z * duel.ring_width_mult * lerpf(1.0, duel.presence_ring_width_mult, BossDuelPresence.k_of(e)))  # 존재감 동안 굵게 (먹빛)
 		a = minf(a * duel.ring_alpha_mult, 1.0)
 	var c := data().outline_color
 	e.draw_set_transform(center, 0.0, Vector2(1.0, SQUASH))  # 그림자(Ink.weight_shadow)와 같은 납작한 바닥 원
