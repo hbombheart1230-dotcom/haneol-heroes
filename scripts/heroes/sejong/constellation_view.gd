@@ -38,7 +38,7 @@ static func edge_mark(canvas: Node2D, end_world: Vector2, margin: float, d: Char
 	var k := ConstellationSkill.fit_scale(from.clamp(b.position, b.end), PackedVector2Array([from.clamp(b.position, b.end) + dir]), b.position, b.end)
 	var at := from.clamp(b.position, b.end) + dir * k - from
 	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
-	var sz := Vector2.ONE * d.aim_line_width * 12.0
+	var sz := Vector2.ONE * d.aim_line_width * 20.0
 	InkPaint.stamp(canvas, InkPaint.SPLAT, at, dir.angle(), sz * 1.3, Color(d.aim_fill, minf(d.aim_fill.a * a * 2.5, 0.8)))
 	InkPaint.stamp(canvas, InkPaint.ARROW_HEAD, at, dir.angle(), sz, Color(d.aim_ink, d.aim_ink.a * a))
 	return true
