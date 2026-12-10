@@ -118,6 +118,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 		BossGuardTether.tick(e)  # 군기 → 우두머리 먹 줄 (막는 원인)
 	BossFrenzyMark.tick(e)  # 광폭 외침 동안 먹 고리
 	BossFrameGreed.restore_if_dropped(e)  # 욕심 벌 털기가 끊겼으면 원래 공격으로
+	BossFrameStep.tick(e, f)  # 회복 끝에 옆으로 비켜 섬
 	var m := hp_mult(e, f)
 	if not is_equal_approx(m, float(e.get_meta(LAST_MULT, -1.0))):
 		e.set_meta(LAST_MULT, m)
