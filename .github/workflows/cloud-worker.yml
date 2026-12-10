@@ -5,6 +5,7 @@
 #   gate    — 입력 검사(out_branch 금지 이름) + 장부(ops/api-ledger)의 이번 달 cloud-worker 누계 + $8 > $80 이면 거절
 #   work    — 읽기 토큰만. base_ref를 받고 Godot을 깔고 Claude가 일하고 커밋 → git bundle 산출물
 #   publish — 쓰기 토큰. bundle을 out_branch에만 push (강제 push 없음) + 장부에 who=cloud-worker 한 줄
+# Claude는 claude-code-action이 아니라 CLI(@anthropic-ai/claude-code, 판 고정)로 부른다 — 12-10 액션 경로 크레딧 오류.
 # 비용: 한 run --max-budget-usd 7.5 (+ 턴 상한, 시간 상한). 비용을 못 읽으면(시간 초과 등) 장부에 $8로 적는다.
 # 장부 형식은 capture.yml과 같다: date_utc,run_id,usd,images,who (cloud-worker 줄의 images 칸 = Claude 턴 수).
 name: cloud-worker
@@ -37,6 +38,7 @@ permissions:
 
 env:
   RUN_CAP_USD: "8"        # 한 run 예약액 (달 상한 계산·비용 모를 때 장부 값)
+  CLAUDE_CODE_VERSION: 2.1.337  # 12-10 탐침에서 이 키로 확인한 판
   BUDGET_FLAG_USD: "7.5"  # Claude Code --max-budget-usd (턴 사이에서 멈추므로 조금 넘을 수 있어 예약액보다 낮게)
   MONTH_CAP_USD: "80"     # cloud-worker 달 상한
   GODOT_VERSION: 4.7.2-stable
@@ -141,49 +143,61 @@ jobs:
           # 가져오기가 바꾼 파일 목록 (.import·.uid 등): 나중에 '커밋 안 된 변경'을 묶을 때 뺀다
           git status --porcelain=v1 -z --no-renames --untracked-files=all | tr '\0' '\n' | cut -c4- | sort -u > "$RUNNER_TEMP/import_dirty.txt"
           echo "가져오기가 바꾼 파일 $(wc -l < "$RUNNER_TEMP/import_dirty.txt")개"
+      - name: Claude Code CLI 깔기 (판 고정)
+        shell: bash
+        run: npm i -g @anthropic-ai/claude-code@${{ env.CLAUDE_CODE_VERSION }} >/dev/null 2>&1 && claude --version
+      # claude-code-action 대신 CLI를 바로 부른다: 12-10 액션 경로만 첫 호출에서 "Credit balance is too low"
+      # (같은 키·같은 러너의 CLI는 정상, 탐침 run 48515252814·48515766288). 덤으로 Claude 세션에 GitHub 토큰이 전혀 없다.
       - name: Claude Code
         id: claude
         continue-on-error: true   # 실패·시간 초과여도 비용 읽기·장부는 한다
         timeout-minutes: 90
-        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          github_token: ${{ github.token }}
-          prompt: |
-            You are a cloud worker for this repository (Godot 4.7 mobile game, Korean text).
-            Follow CLAUDE.md in the repository root. Files you write stay at or under 400 lines.
+        shell: bash
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TASK: ${{ inputs.task }}
+          BASE: ${{ needs.gate.outputs.base_sha }}
+          OUT: ${{ inputs.out_branch }}
+          MODEL: ${{ inputs.model }}
+          TURNS: ${{ inputs.max_turns }}
+        run: |
+          cat > "$RUNNER_TEMP/prompt.txt" <<EOF
+          You are a cloud worker for this repository (Godot 4.7 mobile game, Korean text).
+          Follow CLAUDE.md in the repository root. Files you write stay at or under 400 lines.
 
-            Environment:
-            - The checkout is at base ${{ needs.gate.outputs.base_sha }}. Work on the current HEAD (detached is fine).
-            - Godot binary: ${{ env.GODOT_BIN }} (project already imported). Headless tests:
-              python3 tools/test/parallel_gdunit.py --tier full --exact --only <suite names> --shards 1 --godot "${{ env.GODOT_BIN }}" --out /tmp/pg
-              Direct gdUnit runs always take --remote-debug tcp://127.0.0.1:0. Run only the suites your change touches.
-            - Files the import step changed before you started are left out of the push; commit only your own work.
-            - Commit your finished work with `git add` + `git commit` (clear message, Korean or English).
-              Do NOT push: you have no write token. The workflow pushes your commits to branch "${{ inputs.out_branch }}".
-            - Never edit .github/workflows/ (the push would be refused). Never read or print .env or secrets.
-            - End with a short summary: what changed, which tests you ran and their result.
+          Environment:
+          - The checkout is at base $BASE. Work on the current HEAD (detached is fine).
+          - Godot binary: $GODOT_BIN (project already imported). Headless tests:
+            python3 tools/test/parallel_gdunit.py --tier full --exact --only <suite names> --shards 1 --godot "$GODOT_BIN" --out /tmp/pg
+            Direct gdUnit runs always take --remote-debug tcp://127.0.0.1:0. Run only the suites your change touches.
+          - Files the import step changed before you started are left out of the push; commit only your own work.
+          - Commit your finished work with git add + git commit (clear message, Korean or English).
+            Do NOT push: you have no token. The workflow pushes your commits to branch "$OUT".
+          - Never edit .github/workflows/ (the push would be refused). Never read or print .env or secrets.
+          - End with a short summary: what changed, which tests you ran and their result.
 
-            Task:
-            ${{ inputs.task }}
-          claude_args: >-
-            --model ${{ inputs.model }}
-            --max-turns ${{ inputs.max_turns }}
-            --max-budget-usd ${{ env.BUDGET_FLAG_USD }}
-            --allowedTools "Read,Edit,MultiEdit,Write,Glob,Grep,Bash(${{ env.GODOT_BIN }}:*),Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(python3:*),Bash(ls:*),Bash(grep:*)"
-            --disallowedTools "Bash(git push:*),WebFetch,WebSearch"
+          Task:
+          EOF
+          printf '%s\n' "$TASK" >> "$RUNNER_TEMP/prompt.txt"
+          timeout -k 30s 88m claude -p "$(cat "$RUNNER_TEMP/prompt.txt")" \
+            --model "$MODEL" --max-turns "$TURNS" --max-budget-usd "$BUDGET_FLAG_USD" \
+            --permission-mode auto --output-format stream-json --verbose \
+            --allowedTools "Read,Edit,MultiEdit,Write,Glob,Grep,Bash($GODOT_BIN:*),Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(python3:*),Bash(ls:*),Bash(grep:*)" \
+            --disallowedTools "Bash(git push:*),WebFetch,WebSearch" \
+            > "$RUNNER_TEMP/claude.jsonl"
       - id: cost
         name: 비용 읽기
         if: always()
         shell: bash
-        env:
-          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
-          usd=""; turns=0; f="${EXEC_FILE:-$RUNNER_TEMP/claude-execution-output.json}"
+          usd=""; turns=0; f="$RUNNER_TEMP/claude.jsonl"
           if [ -f "$f" ]; then
-            usd=$(jq -r '[.[]|select(.type=="result")]|last|.total_cost_usd // empty' "$f" 2>/dev/null || true)
-            turns=$(jq -r '[.[]|select(.type=="result")]|last|.num_turns // 0' "$f" 2>/dev/null || echo 0)
-            jq -r '[.[]|select(.type=="result")]|last|.result // empty' "$f" 2>/dev/null | head -c 6000 > "$RUNNER_TEMP/result.txt" || true
+            r=$(grep '"type":"result"' "$f" | tail -1 || true)
+            if [ -n "$r" ]; then
+              usd=$(echo "$r" | jq -r '.total_cost_usd // empty' || true)
+              turns=$(echo "$r" | jq -r '.num_turns // 0' || echo 0)
+              echo "$r" | jq -r '.result // empty' | head -c 6000 > "$RUNNER_TEMP/result.txt" || true
+            fi
           fi
           if [ -z "$usd" ]; then usd="$RUN_CAP_USD"; echo "::warning::비용을 못 읽음 → 장부에 예약액 \$$RUN_CAP_USD"; fi
           echo "usd=$usd" >> "$GITHUB_OUTPUT"; echo "turns=${turns:-0}" >> "$GITHUB_OUTPUT"
@@ -219,7 +233,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: claude-execution
-          path: ${{ steps.claude.outputs.execution_file || format('{0}/claude-execution-output.json', runner.temp) }}
+          path: ${{ runner.temp }}/claude.jsonl
           retention-days: 7
           if-no-files-found: ignore
 
