@@ -20,7 +20,6 @@ static var _cache := {}
 static var _big := false
 static var _owner := 0
 
-
 ## 그리기 전 적장 표시 넣기 (big = 큰 공격, owner = CommanderKit.Tier 값). 끝나면 owner(false, 0).
 static func owner(big: bool, tier: int) -> void:
 	_big = big
