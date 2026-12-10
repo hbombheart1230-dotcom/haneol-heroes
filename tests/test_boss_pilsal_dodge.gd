@@ -4,9 +4,10 @@ extends GdUnitTestSuite
 ## 맞으면 피해만. 셈 막대·받아치기 창 없음. 다른 틀(피하기 꺼짐)은 그대로. 버티기 하나로 (우두머리·정예), 시뮬 우두머리 기절 칸.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const BOSS := preload("res://data/enemies/waegun_commander.tres")
+## 빠름 설정을 건 와키자카 (BossModePick, 12-10 — 원본 파일은 19.2 '지금').
+var BOSS: EnemyData = BossModePick.with_mode(preload("res://data/enemies/waegun_commander.tres"), preload("res://data/enemies/waki/mode_fast.tres"))
 const ELITE := preload("res://data/enemies/cc2_frog_elite.tres")
-const FRAME := preload("res://data/combat/boss_frame.tres")
+const FRAME := preload("res://data/combat/boss_frame_fast.tres")
 
 var player: Player
 var sp: EnemySpawner
@@ -114,9 +115,9 @@ func test_no_countdown_check_or_windows() -> void:
 	assert_bool(BossBreakCheck.checking(b)).is_false()
 	assert_bool(b.has_meta(BossBreakCheck.UNTIL)).is_false()
 	assert_float(b.attack.hold_left).is_less_equal(BOSS.boss_feel.big_beat.cue + 0.01)  # 외침 한 박자만 (3초 셈 없음)
-	assert_bool(ResourceLoader.exists("res://scripts/combat/boss_check_windows.gd")).is_false()
-	assert_bool("check_window_count" in FRAME).is_false()
-	assert_bool("check_shove_attack" in FRAME).is_false()
+	assert_bool(BossCheckWindows.on(BossFrame.of(b))).is_false()  # 받아치기 창은 '지금' 틀만 (데이터로 고름)
+	assert_float(float(FRAME.get("check_time"))).is_equal(0.0)
+	assert_object(FRAME.get("check_shove_attack")).is_null()
 
 
 func test_grab_holds_throws_then_final() -> void:

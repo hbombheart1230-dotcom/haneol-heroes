@@ -1,7 +1,17 @@
 [gd_resource type="Resource" script_class="TestTogglesData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/test_toggles_data.gd" id="1_tt"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="2_now"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="3_fast"]
+[ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="4_vfast"]
 
 [resource]
 script = ExtResource("1_tt")
-items = Array[Dictionary]([])
+items = Array[Dictionary]([{
+"default": 1,
+"id": &"waki_mode",
+"label": "와키자카",
+"prop": "pick",
+"res": "res://data/enemies/waki/waki_modes.tres",
+"values": [ExtResource("2_now"), ExtResource("3_fast"), ExtResource("4_vfast")]
+}])

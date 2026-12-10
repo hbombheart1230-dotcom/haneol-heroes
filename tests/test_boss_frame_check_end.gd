@@ -9,10 +9,6 @@ const FRAME := preload("res://data/combat/boss_frame.tres")
 var player: Player
 var sp: EnemySpawner
 var now := 100.0
-var _check0 := 0.0
-## 시험에서 켜는 셈 길이 (const 자원 칸은 컴파일 때 굳어 FRAME.check_time이 0으로 읽힘).
-const CHECK_TIME := 3.0
-var _dodge0 := false
 
 
 func before_test() -> void:
@@ -33,17 +29,11 @@ func before_test() -> void:
 	sp.set_physics_process(false)
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
-	_check0 = float(FRAME.get("check_time"))
-	_dodge0 = bool(FRAME.get("pilsal_dodge"))
-	FRAME.set("check_time", CHECK_TIME)  # 셈 막대 체크 (노량 틀과 같은 일반 길 — 1장 와키자카는 12-10부터 피하기 시험, test_boss_pilsal_dodge)
-	FRAME.set("pilsal_dodge", false)
 
 
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
-	FRAME.set("check_time", _check0)
-	FRAME.set("pilsal_dodge", _dodge0)
 
 
 func _armed() -> Array:
@@ -56,6 +46,12 @@ func _armed() -> Array:
 	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
 	b.health.current = int(b.health.max * 0.69)
 	bb.tick(0.05)
+	if b.has_meta(BossCheckWindows.BACK_PENDING):  # 셈 시작 밀치기를 친 것으로 끝냄 (사용자 12-10)
+		bb.tick(0.01)  # 밀치기 예고 동안 큰 박자가 한 틱 (게임은 매 틱)
+		Brace.on_strike(b)
+		b.attack.state = EnemyAttack.State.READY
+		Brace.restore_if_dropped(b)
+		BossBreakCheck.tick(b)
 	return [b, bb]
 
 
@@ -78,7 +74,7 @@ func test_abort_mid_check_ends_check_quietly() -> void:
 	assert_bool(BossBreak.broken(b)).is_true()
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()
 	assert_float(b._stun_left).is_equal_approx(FRAME.plain_break_time, 0.01)
-	now += CHECK_TIME + 0.1
+	now += FRAME.check_time + 0.1
 	BossBreak.tick(b, 0.016)  # 시간이 지나도 실패 처리 없음 (UNTIL이 없다)
 	assert_bool(b.has_meta(BossBreakCheck.UNTIL)).is_false()
 	assert_bool(bb.clock.pending).is_true()  # 접힌 필살은 다시 걸린다

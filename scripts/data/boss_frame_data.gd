@@ -30,6 +30,9 @@ extends Resource
 @export var read_slack: float = 0.1
 ## 그래도 예고는 이 초보다 짧게 줄이지 않는다 (데이터 예고보다 길게 늘이지도 않음).
 @export var read_min_windup: float = 0.35
+## 착지 맞춤 (12-10 '빠름'): 0보다 크면 읽은 이어치기는 내닫기 시작 이 초 뒤(내닫기 무적이 끝날 때)에 떨어지게 예고를 맞춘다
+## (내닫기 끝 자리 겨눔, read_min_windup 밑으로는 안, 데이터 예고보다 늘이지 않음). 0이면 무적 끝 + read_slack 규칙.
+@export var read_land_after_dash: float = 0.0
 
 @export_group("붙잡기 (12-09 적장 위협)")
 ## 우두머리 자신의 '사거리 안·쿨다운 끝인데 안 침' 붙잡기 배율: 큰 한 방 미루기(BossHush.defer의 pre_hush·defer_max)와
@@ -91,6 +94,34 @@ extends Resource
 @export var groggy_time: float = 3.2
 @export var groggy_mult: float = 2.75
 @export var groggy_cap: float = 0.18
+## 받아치기 창 (BossCheckWindows, 12-10 "셈 동안 붙어서 치면 됨" → "마구 치면 풀림"): 셈 동안 창을 최대 이 수만큼. 0이면 지금 규칙
+## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
+@export var check_window_count: int = 0
+## 창이 열리는 때: 뒤로 내닫기가 끝난 뒤 영웅이 이 거리(px) 안으로 다가오면 칼을 들어 받는다 (셈 시작 min_at초 뒤부터, 창 사이 gap초).
+## 영웅이 안 오면 fallback_at초에 하나 (아직 하나도 안 열렸을 때만, 0이면 없음).
+@export var check_window_reach: float = 160.0
+## 창 거리 = max(check_window_reach, 영웅 평타 사거리 + 이 값) — 원거리 영웅은 자기 사거리에서 창을 연다 (영웅별 값 없음).
+@export var check_window_reach_margin: float = 30.0
+## 창 하나가 깎을 수 있는 게이지 몫 상한 (게이지 크기 비율) — 깨려면 두 창이 다 필요. 0 이하면 상한 없음.
+@export var check_window_cap: float = 0.55
+@export var check_window_min_at: float = 0.5
+@export var check_window_gap: float = 0.8
+@export var check_window_fallback_at: float = 2.0
+@export var check_window_time: float = 0.4
+## 낸 때로 판단 (12-10 세종 화살): 잠기지 않은 창 안에서 낸 손 탭·기술이 창이 닫힌 뒤 이 초 안에 닿으면 창 안 맞음으로 친다.
+@export var check_window_grace: float = 0.5
+## 잠금: 셈 동안 창 밖에서 일부러 친 맞음(손 탭 lock_input초 안·기술 진행 중 — 자동 평타는 아님)은 다음 창을 잠근다.
+## 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 엇갈린 획·흐린 고리 (check_lock_color, 빨강·금빛 아님).
+@export var check_lock_input: float = 0.5
+@export var check_lock_color: Color = Color(0.22, 0.21, 0.23, 0.9)
+@export var check_window_k_mult: float = 4.0
+## 셈 시작에 영웅 반대쪽으로 뒤로 내닫기 (px, 0이면 끔)·빠르기 (이동 × 배율). 창이 열릴 때 작은 헛몸짓 (px, 빠르기).
+## 셈 시작 밀치기 (사용자 12-10 "확 밀어내고 거리 벌리고"): 붙어 있는 영웅을 충격파로 밀쳐 낸 뒤 뒤로 내닫는다. 붉은 예고, 핀 고정 없음 (비면 끔).
+@export var check_shove_attack: EnemyAttackData
+@export var check_backdash_px: float = 0.0
+@export var check_backdash_speed: float = 3.0
+@export var check_feint_px: float = 0.0
+@export var check_feint_speed: float = 2.5
 ## 체크 밖 무력화 (휘청, 초).
 @export var plain_break_time: float = 1.0
 

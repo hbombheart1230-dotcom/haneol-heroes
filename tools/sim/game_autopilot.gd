@@ -370,12 +370,13 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 			boss = e
 	var target: Enemy
 	var charging := false
+	var may := SimHuman.may_hit(boss, EnemyAttack.now_sec()) if boss else true  # 사람 봇 7번 (HH_HUMAN_READ_CHECK): 필살 셈엔 창 안에서만 치고 기술도 아낌
 	if boss:
 		bot.boss = boss
 		var hz := bot._extra_dodge()
 		if not hz:
 			bot._steer(BossSim.Bot.DODGE, list)
-		charging = _skill_tick(bot.caster) or bot.charge.tick(bot, list, miss > 0.0, dt, hz or bot._standing_danger())
+		charging = may and (_skill_tick(bot.caster) or bot.charge.tick(bot, list, miss > 0.0, dt, hz or bot._standing_danger()))
 		target = boss
 	else:
 		var near := bot._nearest(list)
@@ -388,7 +389,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 		target = near
 	(r["_tell"] as TellLog).tick(tally.wave, list, bot.player, charging, bot.tap_range)
 	tap[0] -= dt
-	if target and not charging and tap[0] <= 0.0 and bot.player.global_position.distance_to(target.global_position) <= bot.tap_range:
+	if target and not charging and may and tap[0] <= 0.0 and bot.player.global_position.distance_to(target.global_position) <= bot.tap_range:
 		tap[0] = BossSim.TAP_GAP
 		bot.caster.combo_tap()
 

@@ -202,10 +202,11 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		caster.tick(DT, _t)
 		caster.finisher_cue.tick(caster, DT)  # 발밑 마무리 고리 (게임은 SkillCaster._physics_process): 흩어짐 성질이 본다
 		tap_t -= DT
-		if bot != Bot.IDLE and not charging and tap_t <= 0.0 and player.global_position.distance_to(aim.global_position) <= tap_range:
+		var may := SimHuman.may_hit(aim as Enemy, EnemyAttack.now_sec())  # 사람 봇 7번: 필살 셈엔 창을 읽고 친다 (끄면 늘 true)
+		if bot != Bot.IDLE and not charging and may and tap_t <= 0.0 and player.global_position.distance_to(aim.global_position) <= tap_range:
 			tap_t = TAP_GAP
 			caster.combo_tap()
-		if use_charge and bot != Bot.IDLE and caster.is_ready(SkillCaster.Slot.CHARGE) 				and player.global_position.distance_to(aim.global_position) <= tap_range:
+		if use_charge and may and bot != Bot.IDLE and caster.is_ready(SkillCaster.Slot.CHARGE) 				and player.global_position.distance_to(aim.global_position) <= tap_range:
 			player.facing = (aim.global_position - player.global_position).normalized()
 			caster.cast(SkillCaster.Slot.CHARGE, 1.0)
 		atk.tick(DT, list)
@@ -332,8 +333,10 @@ func _steer(bot: Bot, list: Array) -> void:
 	var busy := tgt.attack != null and tgt.attack.state == EnemyAttack.State.WINDUP and not bool(_missed.get(tgt.attack, false))  # 못 본 예고는 없는 셈
 	if bot == Bot.DODGE and busy:
 		player.set_move_input(Vector2.ZERO)  # 예고 중엔 그 자리에서 계속 치다가 끝 무렵 대시 (위)
-	elif to_boss.length() > want:
+	elif to_boss.length() > SimHuman.hold_dist(tgt as Enemy, want, tap_range):  # 사람 봇 7번: 셈 동안 창 거리에서 기다림
 		player.set_move_input(to_boss.normalized())
+	elif SimHuman.reading(tgt as Enemy) and to_boss.length() < SimHuman.hold_dist(tgt as Enemy, want, tap_range) - 30.0:  # 너무 붙었으면 (자동 평타 거리) 물러남 — 7번만
+		player.set_move_input(-to_boss.normalized())
 	else:
 		player.set_move_input(Vector2.ZERO)
 		player.facing = to_boss.normalized()
