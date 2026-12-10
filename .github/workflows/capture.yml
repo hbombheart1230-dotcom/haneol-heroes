@@ -272,8 +272,8 @@ jobs:
           if git fetch -q origin ops/api-ledger; then git checkout -q -b ops/api-ledger FETCH_HEAD
           else git checkout -q --orphan ops/api-ledger; echo "date_utc,run_id,usd,images,who" > ledger.csv; fi
           month=$(date -u +%Y-%m)
-          spent=$(awk -F, -v m="$month" 'index($1,m)==1{s+=$3} END{printf "%.6f", s}' ledger.csv)
-          echo "SPENT_MONTH=$spent" >> "$GITHUB_ENV"; echo "이번 달 누계 \$$spent"
+          spent=$(awk -F, -v m="$month" 'index($1,m)==1 && index($5,"review")!=1 {s+=$3} END{printf "%.6f", s}' ledger.csv)
+          echo "SPENT_MONTH=$spent" >> "$GITHUB_ENV"; echo "이번 달 그림 검사 누계 \$$spent (review: 줄 제외)"
       - name: 그림 검사
         shell: bash
         env:
