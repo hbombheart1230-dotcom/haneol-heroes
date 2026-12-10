@@ -37,6 +37,10 @@ extends SkillDef
 @export var ring_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 단계마다 새로 얹는 모양 (StageLookFx.play_growth, 첫 벰에 몸 자리 기준 · 반경 배수). 물보라와 겹치지 않는 자리로. 비면 없음.
 @export var accents: Array[StageAccent] = []
+## 이 단계부터 소용돌이 뒤에 해룡참 먹물 용이 부채를 휘감으며 솟는다 (dragon_delay초 뒤, 그림만, 12-10 Codex '용 머리·목'). -1 = 끔.
+@export var dragon: InkDragonData
+@export var dragon_from_stage: int = -1
+@export var dragon_delay: float = 0.2
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
@@ -154,6 +158,10 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		if jet_tex:
 			_jet(center, dir)
 		StageLookFx.play_growth(accents, vfx_level, center, dir, radius)
+		if dragon and GrowthStep.on(dragon_from_stage, vfx_level):
+			var lv := vfx_level
+			TickDelay.after(ctx.player, dragon_delay, func() -> void:
+				InkDragonFx.spawn(ctx, dragon, center, dir, radius + ring_edge_px, cone_deg, lv))
 	return n
 
 

@@ -44,7 +44,7 @@ static func s_look_every(ctx: SkillContext) -> int:
 
 
 ## 잔 칼 한 번의 칼줄: 부채 안 엇갈린 각·자리에 가는 흰 붓 줄 streaks_per_cut개 (황금비로 고르게 흩음).
-static func cut(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int) -> void:
+static func cut(ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Vector2, k: int, n: int) -> void:
 	var l := s.look
 	if l == null or l.streak_tex == null:
 		return
@@ -62,10 +62,14 @@ static func cut(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 			var o := along * w * l.streak_bundle * (j - (per - 1) * 0.5)
 			Feedback.vfx_strip(l.streak_tex, mid + o - cross * len * 0.5, mid + o + cross * len * 0.5, w, l.streak_time,
 				l.streak_reveal, l.streak_bright, l.streak_shadow, l.streak_shadow_size)
-		if GrowthStep.on(l.ghost_from_stage, s.vfx_level):  # 잔상: 몸 쪽으로 물러난 넓고 옅은 한 줄
-			var g := mid - a * s.radius * l.ghost_back
-			Feedback.vfx_strip(l.streak_tex, g - cross * len * 0.45, g + cross * len * 0.45, w * per * 0.55, l.streak_time * 1.6,
-				l.streak_reveal, l.ghost_bright)
+		if GrowthStep.on(l.ghost_from_stage, s.vfx_level) and ctx and ctx.player:  # 잔상: 덩어리 양옆 ghost_gap_px 밖 가는 평행 두 줄, 조금 늦게
+			var edge := w * l.streak_bundle * (per - 1) * 0.5 + w * 0.5 + l.ghost_gap_px
+			var tex := l.streak_tex
+			var t := l.streak_time * 2.0
+			TickDelay.after(ctx.player, l.ghost_delay, func() -> void:
+				for sgn: float in [-1.0, 1.0]:
+					var g := mid + along * edge * sgn
+					Feedback.vfx_strip(tex, g - cross * len * 0.45, g + cross * len * 0.45, w * 0.45, t, l.streak_reveal, l.ghost_bright))
 		return
 	for j in per:
 		var q := k * per + j

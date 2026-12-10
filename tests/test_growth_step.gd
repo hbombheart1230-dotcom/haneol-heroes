@@ -46,7 +46,7 @@ func test_every_stage_adds_an_element() -> void:
 			+ GrowthStep.n(dragon.extra_by_stage, lv, 0)
 		var storm_skill: BladeStormSkill = hero.kit.charge
 		var storm := int(GrowthStep.on(look.ghost_from_stage, lv)) + int(GrowthStep.on(look.final_x_from_stage, lv)) 			+ _accents_on(look.accents, lv) + _accents_on(look.final_accents, lv) + int(GrowthStep.k(storm_skill.finish_tail_by_stage, lv) > 1.0)
-		var jet := _accents_on(counter.accents, lv)
+		var jet := _accents_on(counter.accents, lv) + int(GrowthStep.on(counter.dragon_from_stage, lv))
 		var now := [tap, storm, jet]
 		for i in 3:
 			assert_int(now[i]).override_failure_message("skill %d level %d: %s -> %s" % [i, lv, prev, now]).is_greater(prev[i])
