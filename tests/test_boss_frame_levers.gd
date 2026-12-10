@@ -83,7 +83,7 @@ func _all_attacks(d: EnemyData) -> Array[EnemyAttackData]:
 func test_hp_mult_framed_only() -> void:
 	var hero := load("res://data/heroes/yi_sun_sin.tres") as HeroData
 	var u := UnframedBoss.of(BOSS)
-	assert_float(FRAME.hp_mult).is_equal_approx(1.44, 0.001)  # 1.15 × 1.25 (12-10 적장 이빨)
+	assert_float(FRAME.hp_mult).is_equal_approx(1.3, 0.001)  # 1장 띠로 낮춤 (12-10 측정: 1.44는 순신 이김 95→53/108)
 	assert_float(BossHpScale.mult(BOSS, hero)).is_equal_approx(BossHpScale.mult(u, hero) * FRAME.hp_mult, 0.001)
 	assert_int(BossHpScale.for_hero(BOSS, hero).max_hp).is_equal(roundi(BOSS.max_hp * BossHpScale.mult(u, hero) * FRAME.hp_mult))
 	assert_float(BossHpScale.mult(BOSS, null)).is_equal_approx(FRAME.hp_mult, 0.001)
@@ -182,7 +182,7 @@ func test_late_hold_from_data_on_own_first_hit() -> void:
 
 func test_big_normal_move_damage_scales_to_hero_hp() -> void:
 	var b := _boss()
-	assert_float(FRAME.big_hit_frac).is_between(0.35, 0.45)
+	assert_float(FRAME.big_hit_frac).is_between(0.28, 0.45)  # 1장 띠로 0.32 (12-10)
 	var big: EnemyAttackData = BOSS.patterns[1]
 	assert_int(BossFrame.hit_damage(b, big, player)).is_equal(roundi(200 * FRAME.big_hit_frac))
 	var small: EnemyAttackData = BOSS.patterns[3]

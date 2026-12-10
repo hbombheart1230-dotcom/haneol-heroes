@@ -70,7 +70,7 @@ angle_degrees = 60.0
 damage = 15
 cooldown = 1.6
 recovery = 0.9
-frame_hp_frac = 0.25
+frame_hp_frac = 0.18
 bypass_cap = true
 chain_repeat = true
 

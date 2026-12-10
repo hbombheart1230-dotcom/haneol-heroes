@@ -162,7 +162,7 @@ func test_greed_attack_damage_and_no_bind() -> void:
 	assert_float(g.root_time).is_equal(0.0)
 	assert_float(g.wall_slam_root).is_equal(0.0)
 	assert_int(g.hero_knock).is_equal(0)
-	assert_float(g.frame_hp_frac).is_between(0.15, 0.2)
+	assert_float(g.frame_hp_frac).is_between(0.09, 0.13)  # 1장 띠로 낮춤 (12-10)
 	assert_int(BossFrame.hit_damage(b, g, player)).is_equal(roundi(200 * g.frame_hp_frac))
 	assert_bool(BigHit.is_big(g)).is_false()  # 큰 한 방 밀림(big_push)이 아니라 제 밀치기만
 
@@ -182,21 +182,21 @@ func test_unframed_greed_and_step_untouched() -> void:
 
 
 func test_gap_mult_framed() -> void:
-	assert_float(FRAME.gap_mult).is_equal_approx(0.7, 0.001)
+	assert_float(FRAME.gap_mult).is_equal_approx(0.85, 0.001)  # 1장 띠로 낮춤 (12-10)
 	var c := BossLevels.apply(BOSS, 0)
 	for i in BOSS.patterns.size():
 		var o: EnemyAttackData = BOSS.patterns[i]
 		var n: EnemyAttackData = c.patterns[i]
-		assert_float(n.cooldown).is_equal_approx(o.cooldown * 0.7, 0.001)
+		assert_float(n.cooldown).is_equal_approx(o.cooldown * FRAME.gap_mult, 0.001)
 		if o.follow_up == null or n.follow_if_evaded:
-			assert_float(n.recovery).is_equal_approx(o.recovery * 0.7, 0.001)
+			assert_float(n.recovery).is_equal_approx(o.recovery * FRAME.gap_mult, 0.001)
 		else:
 			assert_float(n.recovery).is_equal_approx(o.recovery, 0.001)  # 이어치기 안 틈은 그대로
 		assert_float(n.miss_recovery).is_equal(o.miss_recovery)  # 빗나간 돌진 빈틈 그대로
 	var dash: EnemyAttackData = c.patterns[4]  # 내닫기 연타 마무리 (duel_combo3)
-	assert_float(dash.follow_up.follow_up.follow_up.recovery).is_equal_approx(BOSS.patterns[4].follow_up.follow_up.follow_up.recovery * 0.7, 0.001)
+	assert_float(dash.follow_up.follow_up.follow_up.recovery).is_equal_approx(BOSS.patterns[4].follow_up.follow_up.follow_up.recovery * FRAME.gap_mult, 0.001)
 	var ph: EnemyAttackData = c.phases[0].patterns[2]
-	assert_float(ph.cooldown).is_equal_approx((BOSS.phases[0].patterns[2] as EnemyAttackData).cooldown * 0.7, 0.001)
+	assert_float(ph.cooldown).is_equal_approx((BOSS.phases[0].patterns[2] as EnemyAttackData).cooldown * FRAME.gap_mult, 0.001)
 
 
 func test_chain_read_keeps_min_tell() -> void:

@@ -101,7 +101,7 @@ func test_dash_in_three_hit_combo() -> void:
 		assert_bool(h.chain_repeat).is_true()
 		assert_int(BossFrame.hit_damage(b, h, player)).is_equal(roundi(200 * h.frame_hp_frac))
 		fracs.append(h.frame_hp_frac)
-	assert_float(fracs[2]).is_between(0.23, 0.27)  # 셋째가 가장 무거움
+	assert_float(fracs[2]).is_between(0.16, 0.2)  # 셋째가 가장 무거움 (1장 띠로 낮춤 12-10)
 	assert_float(fracs[2]).is_greater(fracs[1])
 	assert_float(fracs[2]).is_greater(fracs[0])
 	assert_bool(c[3].resource_name in DUEL.backdash_after).is_true()

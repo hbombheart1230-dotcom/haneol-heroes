@@ -15,15 +15,15 @@ bypass_cap = true
 damage = 15
 cooldown = 1.6
 recovery = 0.6
-frame_hp_frac = 0.18
+frame_hp_frac = 0.11
 pull_time = 0.25
 push_distance = 180.0
 
 [resource]
 script = ExtResource("1_bf")
 armor = 0.9
-hp_mult = 1.44
-big_hit_frac = 0.4
+hp_mult = 1.3
+big_hit_frac = 0.32
 read_level = 1
 read_window = 1.0
 read_slack = 0.1
@@ -32,7 +32,7 @@ greed_time = 1.2
 greed_gap = 0.75
 greed_cooldown = 4.0
 greed_attack = SubResource("Greed_shrug")
-gap_mult = 0.7
+gap_mult = 0.85
 chain_min_tell = 0.45
 step_px = 180.0
 step_speed_mult = 1.5
