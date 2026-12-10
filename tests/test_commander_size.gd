@@ -17,6 +17,8 @@ func after_test() -> void:
 	HitRecordLog.force = false
 	GameSettings.test_toggles.erase("commander_size")
 	TestToggles.restore_all()
+	CommanderSize._data = null
+	EvadeInvulnData._data = null
 
 
 func test_one_x_matches_soldier_height_in_test_builds_only() -> void:
@@ -41,6 +43,7 @@ func test_one_x_shrinks_body_and_blade_reach_only() -> void:
 	HitRecordLog.force = true
 	TestToggles.apply()
 	var k := CommanderSize.art(WAKI)
+	assert_array(CommanderSize._data.blade_kinds if CommanderSize._data else []).is_equal([3, 6])
 	var c := CommanderSize.shape(WAKI)
 	assert_object(c).is_not_same(WAKI)
 	for i in WAKI.patterns.size():
@@ -48,7 +51,7 @@ func test_one_x_shrinks_body_and_blade_reach_only() -> void:
 		var b: EnemyAttackData = c.patterns[i]
 		if a.kind == EnemyAttackData.Kind.CONE:
 			assert_float(b.radius).is_equal_approx(a.radius * k, 0.01)  # 쓸기·연타: 칼을 따라
-			assert_float(b.trigger_range).is_equal_approx(a.trigger_range * k, 0.01)
+			assert_float(b.trigger_range).is_equal(a.trigger_range)  # 시작 거리는 그대로
 		else:
 			assert_float(b.length).is_equal(a.length)  # 돌진·먼 돌진·갈고리 그대로
 			assert_float(b.trigger_range).is_equal(a.trigger_range)

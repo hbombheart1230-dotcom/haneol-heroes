@@ -2,14 +2,14 @@ class_name CommanderSize
 extends Resource
 ## 대장 크기 (시험 화면 '대장 크기: 지금 / 1배', 사용자 12-11 일기토 느낌): 켜면 사람 대장(EnemyData.duel_scale > 0, 와키자카부터)을
 ## 졸병 키로 — 크기 배율(Enemy.size_mult, EnemySetup)에 곱해 그림·몸 판정·그림자·고리가 같이 작아지고 (판정이 보이는 몸을 따라감),
-## 칼로 닿는 공격(쓸기·연타 부채·찌르기)의 거리도 같은 몫으로 (shape). 돌진·먼 돌진·충격파·갈고리·사격·내려치기 거리는 그대로.
+## 칼로 닿는 공격(쓸기·연타 부채·필살 잡기·빠른 두 타)의 닿는 거리도 같은 몫으로 (shape). 시작 거리(trigger_range)는 줄이지 않고,
+## 돌진·먼 돌진·필살 마지막 칼(돌진꼴)·충격파·갈고리·사격·내려치기 거리는 그대로.
 ## 시험판(TestToggles.enabled)에서만, 출시 빌드는 늘 '지금'.
 
 const PATH := "res://data/feel/commander_size.tres"
-## 칼로 닿는 공격 종류 (그림을 따라 줄어듦).
-const BLADE := [EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.THRUST]
-
 @export var one_x: bool = true
+## 칼로 닿는 공격 종류 (EnemyAttackData.Kind 번호, 그림을 따라 줄어듦): 3 부채 (radius), 6 찌르기 (length).
+@export var blade_kinds: Array[int] = [3, 6]
 
 static var _data: CommanderSize
 
@@ -23,7 +23,7 @@ static func art(d: EnemyData) -> float:
 	return d.duel_scale if _data and _data.one_x else 1.0
 
 
-## 판 시작 (StageApply, 모든 공격 사본이 선 뒤): 칼로 닿는 공격의 닿는 거리·시작 거리를 art배로 한 사본. 1이면 e 그대로.
+## 판 시작 (StageApply, 모든 공격 사본이 선 뒤): 칼로 닿는 공격의 닿는 거리를 art배로 한 사본 (필살 사슬 포함). 1이면 e 그대로.
 static func shape(e: EnemyData) -> EnemyData:
 	var k := art(e)
 	if is_equal_approx(k, 1.0):
@@ -52,7 +52,7 @@ static func _list(src: Array[EnemyAttackData], k: float, done: Dictionary) -> Ar
 	return out
 
 
-## 공격 하나 (이어치기까지): 칼 공격이면 radius·length·trigger_range × k. 같은 공격은 같은 사본.
+## 공격 하나 (이어치기까지): 칼 공격이면 닿는 거리(부채 radius, 찌르기 length) × k. 시작 거리는 그대로. 같은 공격은 같은 사본.
 static func blade(a: EnemyAttackData, k: float, done: Dictionary) -> EnemyAttackData:
 	if a == null:
 		return null
@@ -60,9 +60,11 @@ static func blade(a: EnemyAttackData, k: float, done: Dictionary) -> EnemyAttack
 		return done[a]
 	var c := a.duplicate() as EnemyAttackData
 	done[a] = c
-	if int(a.kind) in BLADE and not a.leap:
-		c.radius = a.radius * k
-		c.length = a.length * k
-		c.trigger_range = a.trigger_range * k
+	var kinds: Array[int] = _data.blade_kinds if _data else [3, 6]
+	if int(a.kind) in kinds and not a.leap:
+		if a.kind == EnemyAttackData.Kind.THRUST:
+			c.length = a.length * k
+		else:
+			c.radius = a.radius * k
 	c.follow_up = blade(a.follow_up, k, done)
 	return c
