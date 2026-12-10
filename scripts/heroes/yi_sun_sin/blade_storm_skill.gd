@@ -162,9 +162,9 @@ func _final(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, c: float
 		YiWaterPath.leave(ctx, center, center + dir * (radius + finish_reach()), radius * 0.5, path_time, path_tex)
 
 
-## 끝 해일이 가는 거리(px).
+## 끝 해일이 피해를 주며 가는 거리(px). 옅어지는 꼬리(finish_harm 뒤)는 넣지 않는다 (물길 피해도 같은 길이).
 func finish_reach() -> float:
-	return finish_speed * finish_life
+	return finish_speed * (minf(finish_life, finish_harm) if finish_harm > 0.0 else finish_life)
 
 
 ## 끝 해일 하나: dmg 0이면 그림만 (부딪힘 없음, 총 피해는 칼에 다 들어 있다).
