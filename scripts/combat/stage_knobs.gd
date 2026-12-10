@@ -32,6 +32,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 					e.attack.set_patterns(c.patterns)
 				elif c.attack:
 					e.attack.data = c.attack
+				CommanderKit.apply(e)  # 적장 두 속도·피한 자리 이어치기 다시 (CommanderKit)
 
 
 ## c(사본)의 patterns·attack·phases 안 이어치기(둘 이상) 끝에 tail을 단다 (같은 꼴도 — 정예 연속 돌진). 바꿨으면 true.

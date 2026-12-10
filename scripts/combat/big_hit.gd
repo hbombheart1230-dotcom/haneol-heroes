@@ -22,6 +22,10 @@ static func is_big(d: EnemyAttackData, data: BigHitData = DATA) -> bool:
 static func damage(e: Enemy, d: EnemyAttackData, p: Player, data: BigHitData = DATA) -> int:
 	if d == null:
 		return 0
+	if d.has_meta(CommanderKit.FRAC) and p != null and p.health != null and applies_to(e):  # 적장 두 속도 (CommanderThreatData): 정한 몫 그대로
+		var lv := e.difficulty_mode
+		var f := CommanderThreatData.frac_at(d.get_meta(CommanderKit.FRAC), lv) * float(d.get_meta(&"band_damage", 1.0))
+		return maxi(roundi(p.health.max * f), 1)
 	var base: int = d.get_meta(&"damage_base", d.damage)  # 난이도 단계 배율 전 피해 (DifficultyCurve): 단계가 작은 공격을 문턱 위로 올리지 않게 (독립 검토 2075b127)
 	if data == null or p == null or p.health == null or base < data.min_damage \
 			or d.kind == EnemyAttackData.Kind.SHOOT or not applies_to(e):

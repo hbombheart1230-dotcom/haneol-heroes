@@ -48,7 +48,7 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 		return chase
 	var list := active(e)
 	if list.is_empty() or e.target == null or not is_instance_valid(e.target):
-		return chase
+		return CommanderBrain.tick(e, chase)  # 적장 머리: 큰 기술 뒤 노리기·비켜서기 (메인 12-10)
 	var out := chase
 	for t in list:
 		match t.kind:
@@ -83,7 +83,7 @@ static func adjust(e: Enemy, chase: Vector2) -> Vector2:
 					var goal := shield_goal(ally.global_position, e.target.global_position, t.gap)
 					goal += wall_offset(ally.global_position, e.target.global_position, t.wall_spread, ReadMoves.wall_slot(e, ally, t) if t.wall_spread > 0.0 else 0)
 					out = shield_velocity(e.global_position, goal, e.data.move_speed, t.hold_radius)
-	return out
+	return CommanderBrain.tick(e, out)
 
 
 ## 켜진 성질 (자료 성질 + 전장 성질): 고르는 조건이 그대로면 적에 담아 둔 목록을 다시 쓴다 (매 물리 틀 새 목록 만들던 것, S20 끊김 12-07).
@@ -97,6 +97,7 @@ static func active(e: Enemy) -> Array[EnemyTraitData]:
 	var list := d.active_traits(e.difficulty_level, e.wave_number, e.difficulty_mode)
 	if not e.stage_traits.is_empty():
 		list.append_array(EnemyData.pick_traits(e.stage_traits, e.difficulty_level, e.wave_number, e.difficulty_mode))
+	list.append_array(CommanderBrain.traits_for(e, list))  # 적장: 보통부터 꼴에 맞는 읽기 성질 (메인 12-10)
 	e.trait_cache = [d, d.traits, d.traits.size(), e.stage_traits, e.stage_traits.size(), e.difficulty_level, e.wave_number,
 		e.difficulty_mode, list]
 	return list

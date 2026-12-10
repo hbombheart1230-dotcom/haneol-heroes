@@ -15,6 +15,16 @@ const GRAIN_UV := Rect2(0.08, 0.2, 0.84, 0.6)
 const CACHE_MAX := 256
 enum Rim { CIRCLE, CONE, BAND }
 static var _cache := {}
+## 지금 그리는 예고의 적장 표시 (EnemyArt.telegraph_part가 그리기 전 owner()로 넣고 끝나면 비운다):
+## 큰 공격이면 굵고 길게 이어진 획, 주인 등급(0 없음·1 정예·2 중간 우두머리)이면 바깥에 등급 색 테.
+static var _big := false
+static var _owner := 0
+
+
+## 그리기 전 적장 표시 넣기 (big = 큰 공격, owner = CommanderKit.Tier 값). 끝나면 owner(false, 0).
+static func owner(big: bool, tier: int) -> void:
+	_big = big
+	_owner = tier
 
 
 static func circle(c: CanvasItem, center: Vector2, radius: float, k: float, flash: bool, fill: bool, rim: bool, seed: float, stamp := true) -> void:
@@ -115,12 +125,13 @@ static func _rim(c: CanvasItem, kind: Rim, a: float, b: float, at: Vector2, angl
 		seed: float, harm: bool = true, thin: bool = false) -> void:
 	var dark := s.dark_floor()
 	var look := ((roundi(s.rim_tint * 1000.0) * 4 + int(flash) + 2 * int(dark)) * 4 + kind) * 2 + int(harm)  # 0 이상 (채움 키는 음수)
-	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), look * 2 + int(thin))
+	var mark := 0 if thin else _owner * 2 + int(_big)  # 적장 표시 (큰 공격·주인 테)
+	var key := Vector4i(roundi(a), roundi(b * 100.0), roundi(seed), ((look * 2 + int(thin)) * 6 + mark))
 	var e: Array = _cache.get(key, [])
 	if e.is_empty():
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
-		e = _thin(_rim_pts(kind, a, b, s), s, seed) if thin else _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm)
+		e = _thin(_rim_pts(kind, a, b, s), s, seed) if thin else _brush(_rim_pts(kind, a, b, s), s, flash, dark, seed, harm, _big, _owner)
 		_cache[key] = e
 	c.draw_set_transform(at, angle, Vector2.ONE)
 	if not (e[0] as PackedInt32Array).is_empty():
@@ -220,8 +231,9 @@ static func _cone_pts(radius: float, half: float, step: float) -> PackedVector2A
 
 ## 마른 붓 테 묶음: pts(판정 경계를 따라 촘촘한 점)를 짧은 붓 획으로. 끊김·굵기는 자리마다 고정 (프레임마다 같은 모양).
 ## [삼각형 번호, 점, 색, 그림 좌표]. 겹: 종이 밑획(라: halo_*) → 인주 띠(라) → 먹 획 → 속심 (판정 경계 위 끊김 없는 가는 붓 획).
-static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float, harm: bool = true) -> Array:
-	var w := s.brush_width * (s.flash_width_mult if flash else 1.0)
+static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, dark: bool, seed: float, harm: bool = true,
+		big := false, tier := 0) -> Array:
+	var w := s.brush_width * (s.flash_width_mult if flash else 1.0) * (s.big_width_mult if big else 1.0)
 	var col := Color(s.ink_color.lerp(s.seal_dull, s.rim_tint), s.flash_alpha if flash else s.brush_alpha)
 	# 어두운 바닥: 한지색 밑획·속심을 키워 먹 선을 띄운다
 	var under := Color(Ink.PAPER, s.dark_under_alpha if dark else s.under_alpha)
@@ -229,7 +241,10 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 	if s.halo_alpha > 0.0:  # 라: 바닥과 상관없이 넓고 진한 종이 테 (기술 효과 위에서도 먹 선이 뜬다)
 		under = Color(Ink.PAPER, maxf(under.a, s.halo_alpha))
 		extra = maxf(extra, s.halo_extra)
-	var gaps := s.gap_rate * (0.3 if flash else 1.0)  # 짙어질 땐 끊김도 줄어든다
+	var oc := Color(s.elite_rim if tier == 1 else s.mid_rim, s.owner_rim_alpha)
+	if tier > 0:  # 적장: 한지 밑획도 주인 색 (크림 밑획이 횃불 빛과 섞여 금빛으로 읽히던 것, Codex 12-10)
+		under = Color(oc, under.a)
+	var gaps := s.gap_rate * (0.3 if flash else 1.0) * (s.big_gap_mult if big else 1.0)  # 짙어질 땐·큰 공격은 끊김이 줄어든다 (길게 이어진 획)
 	var runs: Array = []  # 끊기지 않은 토막 묶음 [시작, 끝] (점 번호)
 	var start := -1
 	for i in pts.size() - 1:
@@ -257,6 +272,11 @@ static func _brush(pts: PackedVector2Array, s: TelegraphStyleData, flash: bool, 
 			_ribbon(bp, bc, bu, bi, pts, r[0], r[1], bw, seal, s, seed, shift)
 	for r in runs:
 		_ribbon(bp, bc, bu, bi, pts, r[0], r[1], w, col, s, seed)
+	if tier > 0:  # 주인 테: 먹 획 바로 바깥 등급 색 붓 띠, 한지 밑획 위에 (밑획에 묻히던 것, 12-10 gif) (끊김 없이, 같은 묶음 = 그리기 호출 그대로)
+		var edge := -_inward(pts) * ((w + extra) * 0.5 + s.owner_rim_width + s.owner_edge_width * 0.5)  # 바깥 먹 선: 밝은 바닥·효과 위에서도 테가 뜨게
+		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_edge_width, Color(Ink.INK, s.owner_rim_alpha), s, seed + 11.0, edge, true)
+		var out := -_inward(pts) * ((w + extra) * 0.5 + s.owner_rim_width * 0.5)  # 한지 밑획 바깥 가장자리 (크림 밑획에 묻히지 않게)
+		_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, s.owner_rim_width, oc, s, seed + 9.0, out, true)
 	# 판정 경계 속심: 매끈한 꺾은선 대신 끊김 없는 가는 붓 획 (같은 묶음 → 그리기 호출 하나 줄어듦, 2026-12-03 그림 검사 '매끈한 원')
 	var core := Color(Ink.PAPER, s.dark_core_alpha if dark else s.core_alpha)
 	_ribbon(bp, bc, bu, bi, pts, 0, pts.size() - 1, (s.dark_core_width if dark else s.core_width) * CORE_BRUSH_K, core, s, seed + 5.0,
