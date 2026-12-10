@@ -2,7 +2,7 @@ class_name EvadeInvulnData
 extends Resource
 ## 회피 무적 바꾸기 (시험 화면 '회피 무적: 1.0 / 0.4 / 0', 12-10): 예고를 내닫기로 빠져나갔을 때 주는 무적 (Player.register_evade)만.
 ## 내닫기 무적(dash_duration)·evaded 신호(반격 시간)·last_evade_big은 그대로. 모든 영웅·모든 적.
-## 시험판(TestToggles.enabled)에서만 override를 쓴다 (기본 1.0 = 지금 네 영웅 값), 릴리스는 늘 영웅 값 (HeroData.evade_invuln_time).
+## 시험판(TestToggles.enabled)에서만 override를 쓴다 (시험판 기본 0 — 사용자 19.2b 12-11, 파일 data/feel/evade_invuln.tres), 릴리스는 늘 영웅 값 (HeroData.evade_invuln_time).
 ## 시뮬은 HH_EVADE_INVULN=0.4 처럼 (먼저 본다).
 
 const PATH := "res://data/feel/evade_invuln.tres"

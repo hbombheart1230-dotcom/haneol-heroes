@@ -10,4 +10,4 @@
 script = ExtResource("1_set")
 boss_id = &"waegun_commander"
 modes = Array[ExtResource("5_md")]([ExtResource("2_now"), ExtResource("3_fast"), ExtResource("4_vfast")])
-pick = ExtResource("3_fast")
+pick = ExtResource("4_vfast")
