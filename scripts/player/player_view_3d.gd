@@ -7,6 +7,7 @@ extends PlayerView
 
 const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
 const INK_SHADER := "res://shaders/ink_live.gdshader"
+const WARM_RIG := "res://scripts/art/live3d/live3d_warm_rig.gd"
 
 var live: Live3DHeroData
 var rig: Node
@@ -58,10 +59,14 @@ func _attach_live(h: HeroData) -> void:
 	if d == null:
 		return
 	live = d
-	rig = (load(RIG_SCRIPT) as GDScript).new()
+	rig = (load(WARM_RIG) as GDScript).call("take", d)  # 판 시작에 만들어 숨겨 둔 리그 (불려 올 영웅, EnemySprite3D.warm_hero)
+	var fresh := rig == null
+	if fresh:
+		rig = (load(RIG_SCRIPT) as GDScript).new()
 	rig.name = "Live3DRig"
 	add_child(rig)
-	rig.setup(d, durations(_sheet))
+	if fresh:
+		rig.setup(d, durations(_sheet))
 	_sprite.sprite_frames = single_frames(_sheet, rig.texture())
 	var mat := ShaderMaterial.new()
 	mat.shader = load(INK_SHADER)

@@ -16,7 +16,8 @@ static var enabled: bool = true
 static var last_ms: float = 0.0
 ## 그 가운데 const PATH 설정 자원을 미리 불러온 시간(ms).
 static var lazy_ms: float = 0.0
-## 원인 나누기 (측정 도구): 건너뛸 부분 — "sheets" 시트 자르기, "shapes" 입자 그림, "flow" 잡음 재질, "draw" 그리기 한 번.
+## 원인 나누기 (측정 도구): 건너뛸 부분 — "sheets" 시트 자르기, "shapes" 입자 그림, "flow" 잡음 재질, "draw" 그리기 한 번,
+## "extra" 불려 올 영웅 (tools/perf/summon_first_perf.gd 전후).
 static var skip: PackedStringArray = PackedStringArray()
 static var last_counts: String = ""
 ## 미리 불러온 설정 자원을 판 내내 쥔다 (캐시는 약한 참조라 놓으면 해제돼 싸우는 중 다시 디스크에서 읽는다).
@@ -26,11 +27,13 @@ const MAX_DEPTH := 6
 
 
 ## 이 판 예열: 모으고, 미리 만들고, 그리기 한 번을 parent 밑에 건다. 반환: 모은 것 (없으면 빈 사전).
-static func run(parent: Node, hero: HeroData, stage: StageTheme) -> Dictionary:
+## extra: 더 따라갈 시작점 (원정 판에 불려 올 영웅·부르기 기술 — HomeSummonRules.warm_roots, 첫 부르기 멈칫 12-10).
+static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = []) -> Dictionary:
 	if not enabled or parent == null:
 		return {}
 	var t0 := Time.get_ticks_usec()
-	var found := collect(roots(hero, stage))
+	var more := extra.filter(func(r: Variant) -> bool: return r != null) if not skip.has("extra") else []
+	var found := collect(roots(hero, stage) + more)
 	prepare(found)
 	if not skip.has("draw"):
 		var layer := FxWarmupLayer.new()

@@ -91,3 +91,23 @@ func test_warm_also_holds_the_clip_files() -> void:
 		var f := String((c as Dictionary).get("file", ""))
 		if f != "":
 			assert_bool(EnemySprite3D._keep.has(load(f))).override_failure_message("동작 파일 %s를 판 시작에 쥔다" % f).is_true()
+
+
+## 원정 판에 불려 올 영웅 (첫 부르기 멈칫 12-10): 모델을 같은 예열에 넣고, 리그 일감(jobs)이 생긴다. 3D를 끄면 없음.
+func test_summoned_hero_model_is_warmed_with_the_stage() -> void:
+	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, true)
+	var yi := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	var l: Live3DHeroData = EnemySprite3D.PV3D.live_data(yi)
+	if l == null:
+		print("[skip] test_summoned_hero_model_is_warmed_with_the_stage: 순신 3D 모델 없음")  # 모델 파일 빠진 PC
+		return
+	EnemySprite3D.warm([])
+	EnemySprite3D.warm_hero(yi)
+	assert_array(EnemySprite3D._pre_hero.pending()).contains([l.model_path])
+	assert_object(EnemySprite3D._jobs[0][0]).is_same(l)  # 영웅 리그를 먼저
+	EnemySprite3D.warm_hero(null)  # 부를 영웅 없는 판: 쥔 모델을 놓는다
+	assert_array(EnemySprite3D._pre_hero.pending()).is_empty()
+	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, false)
+	EnemySprite3D.warm([])
+	EnemySprite3D.warm_hero(yi)
+	assert_bool(EnemySprite3D._jobs.is_empty()).is_true()

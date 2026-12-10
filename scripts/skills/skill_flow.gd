@@ -48,7 +48,13 @@ static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.S
 ## 쿨타임을 걸고 기술을 발동한다. 반환: 진행 상태.
 ## damage_scale: 피해 배율 (탭 연타 마무리), cd: 0 이상이면 이 쿨타임.
 static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_scale: float, cd: float) -> SkillRun:
-	var d := c.def_of(slot)
+	return cast_def(c, slot, c.def_of(slot), charge, damage_scale, cd)
+
+
+## 기술 d를 slot 칸 기술로 발동 (같이 싸우는 영웅의 부르기 기술도 이 길: 시전 동작·성장 단계·칼 박힘·몸 돌림이 고른 영웅과 같다).
+## aim이 ZERO가 아니면 그쪽으로 겨눈 것으로 (부르기: 우두머리 쪽).
+static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge: float, damage_scale: float, cd: float,
+		aim: Vector2 = Vector2.ZERO) -> SkillRun:
 	var player := c.player
 	if d == null or player == null or player.is_dead() or player.knock.active():  # 날거나 쓰러진 동안은 기술 없음
 		return null
@@ -79,11 +85,15 @@ static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_s
 	elif slot == SkillCaster.Slot.DASH and c.dash_aim != Vector2.ZERO:  # 내닫기 뒤 자동이 뒤·옆 적 쪽으로 (DashAutoSkill.fallback)
 		ctx.set_meta(&"dash_aim", c.dash_aim)  # 다른 겨눔(aim_dir, 집 소환 등)과 섞이지 않는 따로 된 칸 (검토 12-08)
 	c.dash_aim = Vector2.ZERO
+	if aim != Vector2.ZERO:
+		ctx.aim_dir = aim
+		ctx.aim_steered = true
+		player.facing = aim  # 영웅 앞쪽으로 펼치는 기술(낙뢰·화폭)도 그쪽으로
 	if d.vfx_cast:
 		Feedback.vfx_burst(d.vfx_cast, d.cast_point(ctx), player.facing, d.vfx_level)  # 세종 정음진은 겨눈 적 자리
 	SkillStageFx.on_cast(c.get_tree() if c.is_inside_tree() else null, d, player.hero)  # 컷인 + 소리 층
 	LookTier.cast_layer(player.hero)  # 기술 모습 성장 4단계: 소리 겹
-	var echo := SynergyState.on_cast(ctx, charge)  # 강화 패 짝: 이어 치기·여진 (발동 직전 상태를 본다)
+	var echo := SynergyState.on_cast(ctx, charge) if not player.has_meta(&"ally_hero") else null  # 강화 패 짝: 이어 치기·여진 (발동 직전 상태를 본다)
 	if echo:
 		c.runs.add(slot, echo)
 	var run := d.cast(ctx, charge)

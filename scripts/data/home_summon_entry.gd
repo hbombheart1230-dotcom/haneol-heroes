@@ -5,8 +5,8 @@ extends Resource
 @export var hero_id: StringName = &""
 ## 주인 영웅 기술 묶음(SkillKit)의 어느 칸 (SkillCaster.Slot: 1 탭, 2 내닫기, 3 모으기, 4 반격). 기본 = 모으기 기술.
 @export var slot: int = 3
-## 주인 영웅 칸 기술 대신 부를 때 쓸 기술 (비면 그 칸 그대로). 순신: 해일검기가 제자리 칼바람(12-08)이 된 뒤에도
-## 멀리 있는 우두머리를 치는 예전 물결 (data/heroes/yi_sun_sin_haeil_wave.tres, damage_scale이 이 물결에 맞춰져 있다).
+## 주인 영웅 칸 기술 대신 부를 때 쓸 기술 (비면 그 칸 그대로). 지금은 아무도 쓰지 않는다: 불려 온 영웅도 고른 영웅과
+## 같은 지금 기술 (사용자 12-10 '옛날 판', 순신 예전 물결 없앰).
 @export var skill_override: SkillDef
 ## 이 기술의 피해 배율 (기본 영웅 배율 1인 우두머리 기준). 우두머리 체력이 영웅·난이도로 늘면 같은 비율로 곱한다
 ## (HomeSummonRules.boss_factor). 한 번에 우두머리 체력의 boss_share 근처가 되게 맞춘다 (tests/test_home_summon_sim.gd).
@@ -23,7 +23,7 @@ extends Resource
 @export var props: Dictionary = {}
 
 
-## 이 기술의 부르기용 사본: 최종 모습 단계 + 대표 큰 변형 + 성장 배율이 든 판정 (피해 배율은 부른 쪽이 따로 곱한다).
+## 이 기술의 부르기용 사본: 최종 모습 단계 + 대표 큰 변형 (성장 배율 판정·피해 배율은 쓰는 길 SkillFlow.cast_def가 곱한다).
 func final_def(d: SkillDef) -> SkillDef:
 	if d == null or (final_level < 0 and props.is_empty()):
 		return d
@@ -37,4 +37,4 @@ func final_def(d: SkillDef) -> SkillDef:
 	if major_property != &"" and major_property in c:
 		var v: Variant = c.get(major_property)
 		c.set(major_property, roundi(float(v) + major_value) if typeof(v) == TYPE_INT else float(v) + major_value)
-	return SkillGrowthData.get_default().scaled_def(c)
+	return c

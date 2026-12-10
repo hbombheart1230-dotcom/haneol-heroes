@@ -22,6 +22,8 @@ const WARM_RIG := "res://scripts/art/live3d/live3d_warm_rig.gd"
 ## 한 프레임이 ~110ms 멈췄다 (클라우드 헤드리스, mass_kill_perf BOSSLOAD — 만들기는 0.1ms). 판 시작에 그 무대 적들의
 ## 모델을 뒤에서 읽어 판 내내 쥐고 있다 (캐시에서 빠지지 않게). 무대가 바뀌면 warm이 비우고 새로 부탁한다.
 static var _pre := ZonePreload.new()
+## 불려 올 영웅 모델은 따로 (warm의 "같은 무대 다시" 비교에 섞이면 다시 시작할 때 적 모델까지 지우고 다시 읽었다, 검토 12-10).
+static var _pre_hero := ZonePreload.new()
 ## 3D 설정(.tres)과 3D 적 셰이더도 판 내내 쥔다: 캐시는 약한 참조라 놓으면 우두머리가 나오는 순간 다시 디스크에서 읽는다.
 static var _keep: Array = []
 ## 이 판 3D 적 [설정, durations] (warm이 모으고 warm_rigs가 쓴다).
@@ -55,6 +57,27 @@ static func warm(list: Array) -> void:
 	_pre.clear()
 	for p in paths:
 		_pre.request(p)
+
+
+## 판 시작 (main.begin_run, warm 뒤·warm_rigs 전): 3D 영웅 하나도 같은 예열에 (원정 판에 불려 올 영웅, 첫 부르기 멈칫 12-10).
+## 모델·동작 파일·영웅 셰이더를 뒤에서 읽고, warm_rigs가 리그를 만들어 숨겨 둔다 → PlayerView3D가 take로 그대로 쓴다.
+## null이면 (부를 영웅 없는 판) 지난 판에 쥔 영웅 모델을 놓는다.
+static func warm_hero(h: HeroData) -> void:
+	var l: Live3DHeroData = PV3D.live_data(h) if h and Switch.enabled() else null
+	if l == null:
+		_pre_hero.clear()
+		return
+	_keep.append(l)
+	for c in l.clips:
+		var f := String((c as Dictionary).get("file", ""))
+		if f != "" and ResourceLoader.exists(f):
+			_keep.append(load(f))
+	_keep.append(load(PV3D.INK_SHADER))
+	_keep.append(load(RIG_SCRIPT))
+	_jobs.push_front([l, PV3D.durations(h.sprite_sheet)])  # 먼저: 부르기는 무대 띠 뒤 바로 쓸 수 있고 우두머리는 늦게 나온다
+	if not _pre_hero.pending().has(l.model_path):
+		_pre_hero.clear()
+		_pre_hero.request(l.model_path)
 
 
 ## 판 시작 (main.begin_run, warm 뒤): 모델을 다 읽으면 동작 묶음을 프레임마다 나눠 만들고, 보이지 않는 리그를 몇 프레임 그려
