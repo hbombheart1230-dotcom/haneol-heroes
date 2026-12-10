@@ -6,10 +6,14 @@ extends RefCounted
 ##   - 공정함 상한: 읽기는 사람 반응(0.25~0.45초) 뒤에만, 예고가 많으면 놓치기도 (sees·react_left).
 ## 정해진 값만 (randf 없음): 적 ai_seed와 계기 시각·예고 번호로 고른다. 우두머리는 아직 아님 (CommanderKit.tier_of).
 
-const DATA := preload("res://data/combat/commander_brain.tres")
+## 자료는 처음 쓸 때 읽는다 (preload면 성질 .tres → enemy_trait_data.gd 컴파일 중 되돌아와 순환, 12-10).
+const PATH := "res://data/combat/commander_brain.tres"
+static var _data: CommanderBrainData = null
 ## 앞질러 쏘기 겨눔 오차(도): EnemyAttack.begin_windup이 SmartMoves.shot_lead에 넘긴다.
 const LEAD_ERR := &"lead_err_deg"
 const BIG_USED := &"brain_big_used"
+## 계기를 이만큼(초) 넘게 못 봤으면 새 계기 (바빴던 사이).
+const SEEN_GAP := 0.1
 
 enum Shape { MELEE, CHARGER, SHOOTER }
 
@@ -17,7 +21,11 @@ static var override: CommanderBrainData = null
 
 
 static func data() -> CommanderBrainData:
-	return override if override else DATA
+	if override:
+		return override
+	if _data == null:
+		_data = load(PATH) as CommanderBrainData
+	return _data
 
 
 static func is_commander(e: Enemy) -> bool:
@@ -86,24 +94,29 @@ static func sees(e: Enemy, key: StringName, active: bool) -> bool:
 
 
 ## 계기 key를 처음 본 뒤 반응까지 남은 초: 0 = 읽음, -1 = 놓침 (적장 아니면 0). 처음 부르면 지금을 본 시각으로 적는다.
+## 보는 사이가 SEEN_GAP초보다 끊겼으면 (적장이 바빴던 사이 새 계기) 새 계기로 다시 본다 — 옛 계기의 반응·놓침을 물려받지 않게 (검토 12-10).
 static func react_left(e: Enemy, key: StringName) -> float:
 	if not is_commander(e):
 		return 0.0
 	var now := EnemyAttack.now_sec()
 	var d := data()
-	if not e.has_meta(key):
+	if not e.has_meta(key) or now - float((e.get_meta(key) as Array)[3]) > SEEN_GAP:
 		var n := int(now * 100.0)
 		var skip := misses(e._seed_id(), n, EnemyAttack.active_windups, d)
-		e.set_meta(key, [now, react_time(e._seed_id(), n, d), skip])
+		e.set_meta(key, [now, react_time(e._seed_id(), n, d), skip, now])
 	var m: Array = e.get_meta(key)
+	m[3] = now
 	if m[2]:
 		return -1.0
 	return maxf(float(m[0]) + float(m[1]) - now, 0.0)
 
 
-## 읽기 성질이 내려앉음을 기다려 줄 덤 (적장은 반응 시간만큼).
-static func extra_window(e: Enemy) -> float:
-	return data().react_max if is_commander(e) else 0.0
+## 내려앉은 뒤 기다려 줄 덤: 내려앉은 시각 seen에 아직 남아 있던 반응 시간만 (적장 아니면 0, 반응이 내닫기 중에 끝났으면 0).
+static func late_by(e: Enemy, key: StringName, seen: float) -> float:
+	if not is_commander(e) or not e.has_meta(key):
+		return 0.0
+	var m: Array = e.get_meta(key)
+	return maxf(float(m[0]) + float(m[1]) - seen, 0.0)
 
 
 ## EnemyTraits.adjust 맨 앞 (공격 중이 아닐 때): 큰 기술 뒤 노리기·겨눔 오차·비켜서기. chase를 바꿔 돌려준다.

@@ -31,12 +31,13 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			if not e.has_meta(&"long_dash_seen") or p.is_dashing():
 				return
 			var seen: float = e.get_meta(&"long_dash_seen")
+			var window := LANDED_WINDOW + CommanderBrain.late_by(e, &"see_dash", seen)  # 적장: 내려앉을 때 남은 반응만큼 더
 			var wait := CommanderBrain.react_left(e, &"see_dash")  # 적장은 사람 반응 뒤에만 (0 = 읽음, -1 = 놓침, 그 밖은 늘 0)
-			if wait > 0.0 and EnemyAttack.now_sec() - seen <= LANDED_WINDOW + CommanderBrain.extra_window(e):
+			if wait > 0.0 and EnemyAttack.now_sec() - seen <= window:
 				return  # 아직 반응 중: 내려앉은 자리 기억한 채 기다림
 			e.remove_meta(&"long_dash_seen")
 			e.remove_meta(&"see_dash")
-			if wait != 0.0 or EnemyAttack.now_sec() - seen > LANDED_WINDOW + CommanderBrain.extra_window(e):  # 바빴던 사이 내려앉은 건 늦게 치지 않는다
+			if wait != 0.0 or EnemyAttack.now_sec() - seen > window:  # 바빴던 사이 내려앉은 건 늦게 치지 않는다
 				return
 			e.attack.shot_lead_k = 0.0  # 끝 자리는 그 자리 그대로 (내닫기 끝 미끄럼으로 앞질러 겨누지 않게, 다음 틱 성질이 되돌림)
 			if e.attack.is_shoot() and not shot_gates_open(e):  # 끝 자리 겨누기도 대형 박자·시작 조건·우두머리 큰 한 방·동시 예고 상한은 지킨다 (검토 12-03)

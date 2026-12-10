@@ -61,7 +61,7 @@ func test_traits_dedupe_style_and_toggle() -> void:
 	e.data.behaviour.style = EnemyBehaviourData.Style.HOP
 	var none: Array[EnemyTraitData] = []
 	assert_array(_kinds(CommanderBrain.traits_for(e, none))).not_contains([EnemyTraitData.Kind.BACKSTAB])
-	var d := (CommanderBrain.DATA as CommanderBrainData).duplicate() as CommanderBrainData
+	var d := CommanderBrain.data().duplicate() as CommanderBrainData
 	d.reads_on = false
 	CommanderBrain.override = d
 	assert_array(CommanderBrain.traits_for(e, none)).is_empty()
@@ -88,10 +88,28 @@ func test_sees_waits_for_reaction() -> void:
 	var e := _enemy(EnemyAttackData.Kind.SLAM, true)
 	EnemyAttack.clock = func() -> float: return 10.0
 	assert_bool(CommanderBrain.sees(e, &"k", true)).is_false()
-	EnemyAttack.clock = func() -> float: return 10.5
+	var t := 10.0
+	for i in 10:  # 매 틀 보는 중 (끊기면 새 계기)
+		t += 0.05
+		EnemyAttack.clock = func() -> float: return t
+		CommanderBrain.sees(e, &"k", true)
 	assert_bool(CommanderBrain.sees(e, &"k", true)).is_true()
 	assert_bool(CommanderBrain.sees(e, &"k", false)).is_false()
 	assert_bool(e.has_meta(&"k")).is_false()
+	EnemyAttack.clock = Callable()
+
+
+## 바빴던 사이(보는 사이 끊김) 새 계기는 다시 반응한다 — 옛 계기의 반응을 물려받지 않음 (검토 12-10).
+func test_gap_means_new_cue_and_late_by() -> void:
+	var e := _enemy(EnemyAttackData.Kind.SLAM, true)
+	EnemyAttack.clock = func() -> float: return 10.0
+	CommanderBrain.react_left(e, &"d")
+	var m: Array = e.get_meta(&"d")
+	assert_float(CommanderBrain.late_by(e, &"d", 10.0)).is_equal_approx(float(m[1]), 0.001)
+	assert_float(CommanderBrain.late_by(e, &"d", 11.0)).is_equal(0.0)
+	EnemyAttack.clock = func() -> float: return 12.0
+	assert_float(CommanderBrain.react_left(e, &"d")).is_greater(0.0)
+	assert_float(float((e.get_meta(&"d") as Array)[0])).is_equal(12.0)
 	EnemyAttack.clock = Callable()
 
 
