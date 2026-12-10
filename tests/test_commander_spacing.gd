@@ -62,3 +62,20 @@ func test_toggles_and_grunts_untouched() -> void:
 	CommanderSpacing.override = null
 	assert_vector(CommanderSpacing.push(_enemy(false))).is_equal(Vector2.ZERO)
 	assert_bool(CommanderSpacing.holds(_enemy(false))).is_false()
+
+
+## 치는 시각: 늦게 치기 머묾을 내 쪽엔 더하고, 상대가 머묾 중이면 두 번 세지 않는다 (검토 12-10).
+func test_strike_time_counts_late_hold_once() -> void:
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.SLAM
+	d.windup = 0.85
+	var mine := EnemyAttack.new(d)
+	mine.late_hold = 0.3
+	assert_float(CommanderSpacing.strike_in_new(mine)).is_equal_approx(TellShowData.get_default().windup_for(d, 0) + 0.3, 0.001)
+	var other := EnemyAttack.new(d)
+	other.late_hold = 0.3
+	other._timer = 0.4
+	assert_float(CommanderSpacing.strike_in(other)).is_equal_approx(0.7, 0.001)
+	other._holding = true
+	other._timer = 0.1
+	assert_float(CommanderSpacing.strike_in(other)).is_equal_approx(0.1, 0.001)
