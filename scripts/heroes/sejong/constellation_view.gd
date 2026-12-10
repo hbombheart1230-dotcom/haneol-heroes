@@ -11,7 +11,7 @@ static func box(node: Node, margin: float, wide: float = 1.0) -> Rect2:
 	var cam := vp.get_camera_2d() if vp else null
 	if margin < 0.0 or cam == null:
 		return Rect2()
-	var half := (CameraView.half(vp, cam) - Vector2.ONE * margin).maxf(0.0)
+	var half := (CameraView.half(vp, cam) - Vector2.ONE * margin).maxf(1.0)  # 0이면 빈 상자로 읽혀 자르기를 건너뛴다 (검토)
 	half.x *= maxf(wide, 1.0)
 	return Rect2(CameraView.center(cam) - half, half * 2.0)
 
@@ -29,7 +29,7 @@ static func reach(node: Node, origin: Vector2, dir: Vector2, margin: float, wide
 ## 반환: 그렸는지. 색은 조준 먹 (빨강·금 없음).
 static func edge_mark(canvas: Node2D, end_world: Vector2, margin: float, d: ChargeMarkerData, c: float) -> bool:
 	var b := box(canvas, maxf(margin, 0.0))
-	if not b.has_area() or b.has_point(end_world):
+	if not b.has_area() or b.grow(0.5).has_point(end_world):  # 끝이 가장자리에 붙은 경우(오른쪽·아래 끝 미포함) 헛표시 막기
 		return false
 	var from := canvas.global_position
 	var dir := end_world - from
