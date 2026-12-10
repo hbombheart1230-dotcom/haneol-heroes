@@ -49,9 +49,10 @@ var _attack: AutoAttack
 ## 기술 시전 동작: 시작 칸·재생 속도 (CastAnim), 충전 중 모으는 자세를 붙잡는지.
 var _oneshot_from: int = 0
 var _oneshot_speed: float = 1.0
-## 평타 재생 곡선 (SwingFollow): 이 칸부터 _follow_speed로 (-1 = 안 씀).
-var _follow_from: int = -1
+## 평타 재생 곡선 (SwingFollow): 휘두른 지 _follow_at초부터 _follow_speed로 (-1 = 안 씀). _oneshot_total = 이번 한 번 동작 길이.
+var _follow_at: float = -1.0
 var _follow_speed: float = 1.0
+var _oneshot_total: float = 0.0
 var _caster: SkillCaster
 var _posing: bool = false
 var _over_hurt: bool = false
@@ -150,13 +151,20 @@ func _on_auto_swing(_d: Vector2, _h: int) -> void:
 		var follow := player.hero.blade_bite.follow_speed if player.hero and player.hero.blade_bite and player.hero.blade_bite.enabled else -1.0
 		var strike := _sheet.strike_frame(anim) if _sheet and follow > 0.0 and _sheet.has_anim(anim) else -1
 		var secs := anim_seconds(anim, 0.35) / speed
-		if strike >= 0:  # 닿을 때까지 빠르게, 뒤는 다음 탭까지 흐르게 (SwingFollow, 그림만)
-			var fps := _sheet.fps[_sheet.anim_names.find(anim)]
-			follow = SwingFollow.fit(_sheet.frame_count(anim), fps, strike, speed, _caster.tap_gap() if _caster else -1.0, follow)
-			secs = SwingFollow.seconds(_sheet.frame_count(anim), fps, strike, speed, follow)
+		var at := -1.0
+		if strike >= 0 and strike < _sheet.frame_count(anim):  # 닿을 때까지 빠르게, 뒤는 다음 탭까지 흐르게 (SwingFollow, 그림만)
+			var fps := maxf(_sheet.fps[_sheet.anim_names.find(anim)], 1.0)
+			var hit := float(strike) / fps
+			var ct := player.contact.contact_time(StringName(anim)) if player.contact else -1.0
+			if ct > 0.0:
+				hit = ct  # 칼이 몸에 닿는 진짜 때 (3D·구운 그림 같게)
+			var rest := maxf(float(_sheet.frame_count(anim)) / fps - hit, 1.0 / fps)
+			at = hit / speed
+			follow = SwingFollow.fit(at, rest, speed, _caster.tap_gap() if _caster else -1.0, follow)
+			secs = SwingFollow.seconds(at, rest, follow)
 		play_oneshot(anim, secs)
 		_oneshot_speed = speed
-		_follow_from = strike
+		_follow_at = at
 		_follow_speed = follow
 		var pause := _attack.step_pause() if _attack else 0.0
 		if pause > 0.0:  # 3타 앞 모으기: 첫 칸에서 잠깐 멈춤
@@ -224,7 +232,8 @@ func play_oneshot(anim: String, seconds: float, from_frame: int = 0, speed: floa
 	_hold_left = 0.0
 	_oneshot_from = from_frame
 	_oneshot_speed = speed
-	_follow_from = -1
+	_follow_at = -1.0
+	_oneshot_total = seconds
 	_over_hurt = player != null and player.hurt_time_left() > 0.0
 	_over_fx = false
 	_restart = true  # 같은 이름 동작이 연달아 와도 처음부터

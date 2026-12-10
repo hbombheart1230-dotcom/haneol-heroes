@@ -3,19 +3,19 @@ extends GdUnitTestSuite
 
 
 func test_seconds_fast_to_contact_slow_after() -> void:
-	assert_float(SwingFollow.seconds(6, 16.0, 3, 1.25, -1.0)).is_equal_approx(0.3, 0.0001)  # 예전: 한 빠르기
-	var s := SwingFollow.seconds(6, 16.0, 3, 1.25, 0.65)
-	assert_float(s).is_equal_approx(3.0 / 16.0 / 1.25 + 3.0 / 16.0 / 0.65, 0.0001)
-	assert_float(SwingFollow.speed_at(2, 3, 1.25, 0.65)).is_equal(1.25)
-	assert_float(SwingFollow.speed_at(3, 3, 1.25, 0.65)).is_equal(0.65)
-	assert_float(SwingFollow.speed_at(5, -1, 1.25, 0.65)).is_equal(1.25)
-	var f := SwingFollow.fit(6, 16.0, 3, 1.25, 0.44, 0.45)  # 0.15초에 닿고 남은 0.29초에 3칸
-	assert_float(f).is_equal_approx(3.0 / 16.0 / 0.29, 0.01)
-	assert_float(SwingFollow.fit(6, 16.0, 3, 1.25, 5.0, 0.45)).is_equal(0.45)  # 너무 길면 하한
-	assert_float(SwingFollow.fit(6, 16.0, 3, 1.25, 0.1, 0.45)).is_equal(1.25)  # 짧으면 swing_speed
+	assert_float(SwingFollow.seconds(0.15, 0.1875, 0.65)).is_equal_approx(0.15 + 0.1875 / 0.65, 0.0001)
+	assert_float(SwingFollow.speed_at(0.10, 0.15, 1.25, 0.65)).is_equal(1.25)  # 닿기 전
+	assert_float(SwingFollow.speed_at(0.15, 0.15, 1.25, 0.65)).is_equal(0.65)  # 닿은 뒤 (지난 시간으로: 3D는 칸이 늘 0)
+	assert_float(SwingFollow.speed_at(0.30, -1.0, 1.25, 0.65)).is_equal(1.25)  # 안 쓰는 영웅
+	var f := SwingFollow.fit(0.15, 0.1875, 1.25, 0.44, 0.4)  # 0.15초에 닿고 남은 0.29초에 남은 동작
+	assert_float(f).is_equal_approx(0.1875 / 0.29, 0.01)
+	assert_float(SwingFollow.fit(0.15, 0.1875, 1.25, 5.0, 0.4)).is_equal(0.4)  # 너무 길면 하한
+	assert_float(SwingFollow.fit(0.15, 0.1875, 1.25, 0.1, 0.4)).is_equal(1.25)  # 짧으면 swing_speed
 
 
-func test_swing_fills_the_tap_gap_without_freezing() -> void:  # 휘두르는 그림이 다음 탭 간격을 채운다 (얼어 있는 끝 자세 ≤ 0.05초)
+## 휘두르는 그림이 '이 타 다음 탭까지' 간격을 채운다 (얼어 있는 끝 자세 ≤ 0.05초). 간격은 게임과 같게:
+## 이 타(k+1번)를 친 뒤 TapChain.gap = 간격 × step_gap_mults[(다음 타 번호) - 1] (독립 검토 12-10: 앞 타 간격과 짝짓던 것).
+func test_swing_fills_the_tap_gap_without_freezing() -> void:
 	for id in ["gwanggaeto", "shin_saimdang"]:
 		var h := load("res://data/heroes/%s.tres" % id) as HeroData
 		var b := h.blade_bite
@@ -24,9 +24,13 @@ func test_swing_fills_the_tap_gap_without_freezing() -> void:  # 휘두르는 �
 		for k in 3:
 			var anim: String = ["attack", "attack2", "attack3"][k]
 			var i := sheet.anim_names.find(anim)
-			var gap := a.melee_interval * a.step_gap_mults[mini(k, a.step_gap_mults.size() - 1)]
-			var fol := SwingFollow.fit(sheet.frame_count(anim), sheet.fps[i], sheet.strike_frame(anim), b.swing_speed, gap, b.follow_speed)
-			var secs := SwingFollow.seconds(sheet.frame_count(anim), sheet.fps[i], sheet.strike_frame(anim), b.swing_speed, fol)
+			var fps := sheet.fps[i]
+			var hit := float(sheet.strike_frame(anim)) / fps
+			var rest := float(sheet.frame_count(anim)) / fps - hit
+			var at := hit / b.swing_speed
+			var next := (k + 1) % maxi(a.chain_len, 1) + 1
+			var gap := a.melee_interval * ComboSteps.at(a.step_gap_mults, next, h.kit.tap_min_gap_mult)
+			var secs := SwingFollow.seconds(at, rest, SwingFollow.fit(at, rest, b.swing_speed, gap, b.follow_speed))
 			assert_float(gap - secs).override_failure_message("%s %s gap %.3f swing %.3f" % [id, anim, gap, secs]).is_less_equal(0.05)
 			assert_float(secs).override_failure_message("%s %s" % [id, anim]).is_less(gap + 0.25)  # 너무 늘이지 않음
 
