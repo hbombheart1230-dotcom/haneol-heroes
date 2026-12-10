@@ -68,7 +68,7 @@ static func _leap(view: PlayerView, m: BodyMotionData, over_fx: bool, lead: floa
 		_play(view, m, 0, m.leap_up, over_fx)
 	if m.leap_rise_share > 0.0:  # 부드럽게 떠올랐다 내려온다 (위로 감속, 아래로 가속), 착지는 leap_up 그대로
 		var up := m.leap_up * m.leap_rise_share
-		var tw := view.create_tween()
+		var tw := view.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)  # 착지(TickDelay)와 같은 물리 박자
 		tw.tween_method(func(y: float) -> void: move(view, Vector2(0, y), null, META_LIFT), 0.0, -m.leap_px, up) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_method(func(y: float) -> void: move(view, Vector2(0, y), null, META_LIFT), -m.leap_px, 0.0, maxf(m.leap_up - up, 0.01)) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	else:
