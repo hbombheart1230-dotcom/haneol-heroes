@@ -105,7 +105,7 @@ static func windup(e: Enemy) -> void:
 	var v := pick(d, fx, EnemyFxSet.Slot.WINDUP)
 	if v:
 		var sc := _scale(e, fx)
-		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
+		play(timed(v, d.windup), plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
 
 
 ## 타격(발사) 순간 (EnemyActions.on_attack_result, 몸이 돌진하기 전).
@@ -124,6 +124,21 @@ static func strike(e: Enemy) -> void:
 	var sc := _scale(e, fx)
 	play(s, plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
 	play(i, plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
+
+
+## 예고 기운은 예고 내내 (그림 시간 = 예고 시간, 데이터보다 짧아지지는 않음). 사본은 (그림, 시간)마다 한 번만 만든다.
+static var _timed: Dictionary = {}
+
+
+static func timed(v: SkillVfxData, t: float) -> SkillVfxData:
+	if v == null or t <= v.decal_time:
+		return v
+	var key := Vector2i(v.get_instance_id(), roundi(t * 100.0))
+	if not _timed.has(key):
+		var c := v.duplicate() as SkillVfxData
+		c.decal_time = t
+		_timed[key] = c
+	return _timed[key]
 
 
 static func _body(e: Enemy) -> float:

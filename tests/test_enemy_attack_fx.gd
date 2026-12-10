@@ -62,6 +62,16 @@ func test_slam_lands_on_tell_and_cone_faces_aim() -> void:
 	assert_bool(EnemyAttackFx.plan(SLOT.IMPACT, _attack(KIND.SHOOT), Vector2.ZERO, Vector2.ZERO, Vector2.UP).is_empty()).is_true()
 
 
+func test_windup_ring_lasts_the_whole_windup() -> void:
+	var v := _vfx()
+	v.decal_time = 0.5
+	assert_object(EnemyAttackFx.timed(v, 0.3)).is_same(v)  # 짧은 예고: 데이터 그대로
+	var long := EnemyAttackFx.timed(v, 1.5)
+	assert_float(long.decal_time).is_equal(1.5)
+	assert_float(v.decal_time).is_equal(0.5)  # 원본은 그대로
+	assert_object(EnemyAttackFx.timed(v, 1.5)).is_same(long)  # 한 번만 만든다
+
+
 func test_windup_ring_follows_body_size() -> void:
 	var small := EnemyAttackFx.plan(SLOT.WINDUP, _attack(KIND.CONE), Vector2.ZERO, Vector2.ZERO, Vector2.UP, 1.0, 26.0)
 	var big := EnemyAttackFx.plan(SLOT.WINDUP, _attack(KIND.CONE), Vector2.ZERO, Vector2.ZERO, Vector2.UP, 1.0, 70.0)
