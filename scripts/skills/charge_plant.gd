@@ -8,6 +8,8 @@ extends RefCounted
 
 ## 걷던 빠르기가 이 몫(이동 속도 대비)보다 크면 모으기 시작에 먼지. 모양 값이라 여기 둔다.
 const DUST_SPEED_FRAC := 0.3
+## 누름 반 걸음 하한 (데이터에 0이 들어와도 누르는 동안 멈추지 않게, Codex 19.1.1).
+const PRESS_WALK_MIN := 0.2
 static var _default_scaling: ChargeScaling
 
 
@@ -33,7 +35,7 @@ static func press_mult(c: SkillCaster) -> float:
 		if _default_scaling == null:
 			_default_scaling = ChargeScaling.new()
 		cs = _default_scaling
-	return clampf(cs.press_walk, 0.0, 1.0)
+	return clampf(cs.press_walk, PRESS_WALK_MIN, 1.0)
 
 
 ## 걷기·내닫기 끝 미끄러짐을 지우고 sec초 제자리. dust면 발밑 먼지 (걷던 쪽으로).

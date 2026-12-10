@@ -127,3 +127,30 @@ func test_gesture_press_keeps_full_walk() -> void:
 	c.input.press(0, 1.0, SkillInput.Source.GESTURE)
 	c.tick(0.016, 1.05)
 	assert_float(p.press_walk_mult).is_equal(1.0)
+
+
+## 누름 느림과 휘두름·진흙 느림은 겹치지 않고 더 느린 하나만 (Codex 19.1.1).
+func test_press_slow_does_not_stack_with_swing_slow() -> void:
+	var p := _player()
+	p.press_walk_mult = 0.5
+	p._swing_left = 0.3
+	p._swing_mult = 0.45
+	assert_float(PlayerMove.slow_factor(p) * p.press_walk_mult).is_equal_approx(0.45, 0.001)
+	p._swing_mult = 0.8
+	assert_float(PlayerMove.slow_factor(p) * p.press_walk_mult).is_equal_approx(0.5, 0.001)
+	p._swing_left = 0.0
+	assert_float(PlayerMove.slow_factor(p)).is_equal(1.0)
+
+
+## 데이터에 0이 들어와도 누르는 동안 멈추지 않는다 (하한).
+func test_press_walk_has_floor() -> void:
+	var p := _player()
+	var c := _caster(p)
+	var cs := ChargeScaling.new()
+	cs.press_walk = 0.0
+	var keep: ChargeScaling = c.kit.charge.charge_scaling
+	c.kit.charge.charge_scaling = cs
+	c.on_press(0, 1.0)
+	c.tick(0.016, 1.05)
+	assert_float(p.press_walk_mult).is_equal_approx(ChargePlant.PRESS_WALK_MIN, 0.001)
+	c.kit.charge.charge_scaling = keep
