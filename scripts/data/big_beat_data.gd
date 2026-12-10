@@ -17,6 +17,8 @@ extends Resource
 @export var cue_anim: StringName = &"shout"
 ## 사슬이 끝난 뒤 쓰러짐 창 (초, 벤치마크 2~3).
 @export var down_time: float = 2.5
+## 0 이상이면 마지막 칼을 못 피했을 때(맞음) 휘청 없이 이만큼(초)만 쉬고 돌아온다 (BossPilsalDodge가 판정한 사슬만, 메인 12-11). −1 = 늘 휘청.
+@export var fail_recover: float = -1.0
 ## 시계가 찼는데 이만큼(초) 안에 큰 기술을 시작하지 못하면 (화면 밖 등) 이번은 접고 retry초 뒤 다시.
 @export var max_wait: float = 4.0
 ## 시작한 사슬이 이만큼(초) 넘게 안 끝나면 (다음 단계가 화면 밖 등으로 못 시작) 접는다 — 주변 멈춤이 끝없이 이어지지 않게.

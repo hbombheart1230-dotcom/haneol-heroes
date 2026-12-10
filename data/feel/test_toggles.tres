@@ -8,17 +8,25 @@
 [resource]
 script = ExtResource("1_tt")
 items = Array[Dictionary]([{
-"default": 1,
+"default": 2,
 "id": &"waki_mode",
 "label": "와키자카",
 "prop": "pick",
 "res": "res://data/enemies/waki/waki_modes.tres",
 "values": [ExtResource("2_now"), ExtResource("3_fast"), ExtResource("4_vfast")]
 }, {
-"default": 0,
+"default": 2,
 "id": &"evade_invuln",
 "label": "회피 무적",
 "prop": "override",
 "res": "res://data/feel/evade_invuln.tres",
 "values": [1.0, 0.4, 0.0]
+}, {
+"default": 1,
+"id": &"commander_size",
+"label": "대장 크기",
+"names": ["지금", "1배"],
+"prop": "one_x",
+"res": "res://data/feel/commander_size.tres",
+"values": [false, true]
 }])

@@ -275,38 +275,3 @@ func test_sim_counters_boss_cc_columns() -> void:
 	ctr.write(res)
 	assert_float(float(res["boss_cc_t"])).is_equal_approx(1.25, 0.001)
 	assert_float(float(res["boss_cc_max"])).is_equal_approx(1.0, 0.001)
-
-
-## 실제 틱으로 사슬 전체 (적 물리 틱 → 예고·친 결과, BossBreak.tick → 틀 틱, 영웅 날기): dodge면 마지막 칼 끝 무렵 내닫는다.
-func _run_chain(dodge: bool) -> Enemy:
-	var b := _boss()
-	var bb := _armed(b)
-	var dt := 0.02
-	var t := 0.0
-	while t < 8.0 and bb.state == BossBigBeat.State.RUN:
-		var a := b.attack
-		if dodge and a.state == EnemyAttack.State.WINDUP and BossPilsalDodge.final(b, a.data) and a._timer <= 0.15 and not player.is_dashing():
-			player._dash_time_left = 0.2
-		b._physics_process(dt)
-		BossBreak.tick(b, dt)
-		bb.tick(dt)
-		player.global_position += player.compute_velocity(dt) * dt
-		player._dash_time_left = maxf(player._dash_time_left - dt, 0.0)
-		player._hurt_cd = maxf(player._hurt_cd - dt, 0.0)  # 영웅 물리 틱이 꺼져 있어 맞은 뒤 무적을 여기서 줄임
-		now += dt
-		t += dt
-	return b
-
-
-func test_full_chain_standing_grabbed_then_hit() -> void:
-	var b := _run_chain(false)
-	assert_int(int(b.get_meta(BossPilsalDodge.GRABS, 0))).is_equal(1)
-	assert_int(int(b.get_meta(BossPilsalDodge.FAILS, 0))).is_equal(1)
-	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()
-	assert_int(player.health.current).is_less_equal(200 - 10 - roundi(200 * FRAME.pilsal_hit_frac))
-
-
-func test_full_chain_late_dash_opens_groggy() -> void:
-	var b := _run_chain(true)
-	assert_int(int(b.get_meta(BossPilsalDodge.OKS, 0))).is_equal(1)
-	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()

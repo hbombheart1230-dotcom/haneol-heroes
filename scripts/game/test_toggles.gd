@@ -48,6 +48,8 @@ static func cycle(it: Dictionary) -> void:
 ## 값 글자 (기본이면 ' 기본').
 static func value_text(it: Dictionary, i: int) -> String:
 	var v: Variant = (it["values"] as Array)[i]
+	if it.has("names"):  # 값마다 보일 이름 (예: 대장 크기 '지금 / 1배')
+		return String((it["names"] as Array)[i]) + (" 기본" if i == int(it.get("default", 0)) else "")
 	var s := str(roundi(v)) if v is float and is_equal_approx(v, roundf(v)) else short(v)
 	if bool(it.get("pct", false)) and (v is float or v is int):
 		s = "%d%%" % roundi(float(v) * 100.0)

@@ -23,6 +23,10 @@ extends Resource
 @export var big_windup_min: float = 0.8
 @export var big_late_hold: float = 0.3
 @export var big_late_every: int = 2
+## 큰 수 예고를 원래 big_src(초, x~y) 범위에서 이 범위로 줄인다 (순서 그대로, 긴 것 → y, 짧은 것 → x, 밖은 자름). (0, 0) = big_windup_min 바닥만.
+## 사용자 12-11 '가': 아주 빠름 0.7~0.8, 빠름 같은 몫으로 0.85~0.95.
+@export var big_windup: Vector2 = Vector2.ZERO
+@export var big_src: Vector2 = Vector2(1.0, 1.2)
 ## 공격 사이 쉬는 시간 (쿨타임, 초, x~y로 자름)·회복 배율.
 @export var gap: Vector2 = Vector2(1.5, 2.0)
 @export var recovery_mult: float = 1.0

@@ -44,7 +44,7 @@ static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 	e.phase_invuln = maxf(e.phase_invuln, heal_time)
 	e._stun_left = 0.0  # 외침은 기절을 털어 낸다
 	if e.attack:
-		e.attack.hold(heal_time + d.enter_hold)
+		e.attack.hold(heal_time + (f.frenzy_hold_extra if f and f.frenzy_hold_extra >= 0.0 else d.enter_hold))
 	var feel := e.data.boss_feel if e.data else null
 	if feel and feel.phase_anim != &"":
 		EnemySprite.show_pose(e, feel.phase_anim, heal_time)

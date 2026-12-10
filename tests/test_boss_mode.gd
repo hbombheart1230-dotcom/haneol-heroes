@@ -41,7 +41,7 @@ func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 	BossModePick.set_override = null
-	(load(EvadeInvulnData.PATH) as EvadeInvulnData).override = 1.0
+	(load(EvadeInvulnData.PATH) as EvadeInvulnData).override = 0.0  # 파일 값 (시험판 기본 0)
 	HitRecordLog.force = false
 
 
@@ -60,11 +60,12 @@ func _attacks(d: EnemyData) -> Array[EnemyAttackData]:
 
 
 func test_picker_selects_data() -> void:
-	assert_object(SET.pick).is_same(FAST)  # 기본 빠름 (Play 빌드도 이 값)
-	assert_object(BossModePick.chosen(SET, "")).is_same(FAST)
+	assert_object(SET.pick).is_same(VFAST)  # 시험판 기본 아주 빠름 (사용자 19.2b 12-11, 출시 빌드는 지금)
+	assert_object(BossModePick.chosen(SET, "")).is_same(VFAST)
 	assert_object(BossModePick.chosen(SET, "now")).is_same(NOW)
 	assert_object(BossModePick.chosen(SET, "vfast")).is_same(VFAST)
-	assert_object(BossModePick.chosen(SET, "zzz")).is_same(FAST)
+	assert_object(BossModePick.chosen(SET, "zzz")).is_same(VFAST)
+	assert_object(BossModePick.chosen(SET, "fast")).is_same(FAST)
 	var s := SET.duplicate() as BossModeSet
 	s.pick = VFAST
 	BossModePick.set_override = s
@@ -80,7 +81,7 @@ func test_picker_selects_data() -> void:
 	var item: Dictionary = TestToggles.data().items.filter(func(it: Dictionary) -> bool: return it["id"] == &"waki_mode")[0]
 	assert_str(String(item["label"])).is_equal("와키자카")
 	assert_array((item["values"] as Array).map(func(r: Resource) -> String: return r.resource_name)).is_equal(["지금", "빠름", "아주 빠름"])
-	assert_int(int(item["default"])).is_equal(1)
+	assert_int(int(item["default"])).is_equal(2)
 
 
 func test_now_matches_19_2() -> void:
@@ -113,7 +114,7 @@ func test_fast_two_speed_tells_and_gaps() -> void:
 		assert_float(a.cooldown).is_between(FAST.gap.x, FAST.gap.y)
 		if not CommanderKit.plain(a) or a.kind == EnemyAttackData.Kind.SHOOT:
 			continue
-		if a.windup < 0.8:
+		if a.windup < 0.7:  # 작은 수 0.45~0.6, 큰 수 0.85 이상
 			assert_float(a.windup).is_between(0.449, 0.601)
 			assert_float(a.frame_hp_frac).is_between(0.1, 0.15)
 			smalls += 1
@@ -125,6 +126,39 @@ func test_fast_two_speed_tells_and_gaps() -> void:
 	assert_float(VFAST.gap.y).is_less(FAST.gap.y)
 	assert_float(v.boss_feel.frame.hold_scale).is_less(d.boss_feel.frame.hold_scale)
 	assert_float(v.boss_feel.big_beat.attack.windup).is_less(d.boss_feel.big_beat.attack.windup)
+
+
+## 사용자 12-11 '가': 큰 수 예고 아주 빠름 0.7~0.8, 빠름 0.85~0.95 (원래 1.0~1.2에서 순서 그대로), 늦게 치기 셋째마다 (아주 빠름 +0.25, 빠름 +0.2).
+## 필살 마지막 칼 0.8 그대로, 지금(19.2)은 그대로.
+func test_big_tells_shortened_in_order() -> void:
+	assert_float(BossModeTempo.big_windup(1.0, VFAST)).is_equal_approx(0.7, 0.0001)
+	assert_float(BossModeTempo.big_windup(1.1, VFAST)).is_equal_approx(0.75, 0.0001)
+	assert_float(BossModeTempo.big_windup(1.2, VFAST)).is_equal_approx(0.8, 0.0001)
+	assert_float(BossModeTempo.big_windup(1.0, FAST)).is_equal_approx(0.85, 0.0001)
+	assert_float(BossModeTempo.big_windup(1.1, FAST)).is_equal_approx(0.9, 0.0001)
+	assert_float(BossModeTempo.big_windup(1.2, FAST)).is_equal_approx(0.95, 0.0001)
+	assert_int(VFAST.big_late_every).is_equal(3)
+	assert_int(FAST.big_late_every).is_equal(3)
+	assert_float(VFAST.big_late_hold).is_equal_approx(0.25, 0.0001)
+	assert_float(FAST.big_late_hold).is_equal_approx(0.2, 0.0001)
+	for pair in [[FAST, 0.85, 0.95, 0.2], [VFAST, 0.7, 0.8, 0.25]]:
+		var m: BossModeData = pair[0]
+		var d := BossModePick.with_mode(BASE, m)
+		for a in _attacks(d):
+			if a.spawn_on_strike:
+				assert_float(a.windup).is_equal_approx(float(pair[1]), 0.0001)  # 깃발 1.0 →
+		var sweep: EnemyAttackData = d.patterns[0]
+		assert_float(sweep.windup).is_equal_approx(float(pair[1]), 0.0001)  # 간판 쓸기 1.0 →
+		assert_float((d.patterns[1] as EnemyAttackData).windup).is_equal_approx(snappedf((float(pair[1]) + float(pair[2])) * 0.5, 0.01), 0.0001)  # 돌진 1.1 →
+		assert_float((d.patterns[2] as EnemyAttackData).windup).is_equal_approx(float(pair[2]), 0.0001)  # 먼 돌진 1.2 →
+		assert_float((d.patterns[2] as EnemyAttackData).late_hold).is_equal_approx(float(pair[3]), 0.0001)  # 셋째 큰 수
+		assert_float((d.patterns[1] as EnemyAttackData).late_hold).is_equal_approx(0.0, 0.0001)
+		var last := d.boss_feel.big_beat.attack
+		while last.follow_up:
+			last = last.follow_up
+		assert_float(last.windup).is_equal_approx(0.8, 0.0001)  # 필살 마지막 칼
+	assert_float((BASE.patterns[0] as EnemyAttackData).windup).is_equal_approx(1.0, 0.0001)  # 지금 그대로
+	assert_float((BASE.patterns[2] as EnemyAttackData).windup).is_equal_approx(1.2, 0.0001)
 
 
 func test_second_blade_lands_after_iframes_per_hero() -> void:
@@ -141,7 +175,8 @@ func test_second_blade_lands_after_iframes_per_hero() -> void:
 			var h := load("res://data/heroes/%s.tres" % id) as HeroData
 			HitRecordLog.force = true  # 시험판에서만 바뀐다
 			for ov in [1.0, 0.4, 0.0]:  # 회피 무적 시험 단추: 영웅 값(1.0) / 0.4 / 0 — 둘째 칼이 저절로 따라간다
-				(load(EvadeInvulnData.PATH) as EvadeInvulnData).override = ov
+				EvadeInvulnData._data = load(EvadeInvulnData.PATH) as EvadeInvulnData  # 앞 시험이 캐시를 갈았어도 같은 자원을 보게
+				EvadeInvulnData._data.override = ov
 				for evade in [false, true]:  # 내닫기 무적만 / 회피 무적도 (그때 지키는 것)
 					var guard := maxf(h.dash_duration, ov if evade else 0.0)  # 지키는 무적 (회피 0이면 내닫기 무적)
 					_second_case(d, f, second, h.dash_duration, evade, maxf(guard + f.read_land_slack, f.read_min_windup))
@@ -194,7 +229,7 @@ func _second_case(d: EnemyData, f: BossFrameData, second: EnemyAttackData, dash:
 func test_release_hides_picker() -> void:
 	assert_bool(TestToggles.enabled()).is_false()  # headless = Play 빌드처럼: 시험 화면 단추 없음
 	TestToggles.apply()
-	assert_object(SET.pick).is_same(FAST)
+	assert_object(SET.pick).is_same(VFAST)
 	var ss := SettingsScreen.new()
 	assert_bool(TestToggles.enabled() and ss != null).is_false()
 	ss.free()
@@ -210,7 +245,7 @@ func test_evade_invuln_toggle_and_env() -> void:
 		GameSettings.test_toggles["evade_invuln"] = i
 		TestToggles.apply()
 		assert_float(EvadeInvulnData.time(1.0, "")).is_equal_approx([1.0, 0.4, 0.0][i], 0.001)
-	assert_str(TestToggles.value_text(it, 0)).is_equal("1 기본")
+	assert_str(TestToggles.value_text(it, 2)).is_equal("0 기본")  # 시험판 기본 0 (사용자 19.2b 12-11)
 	TestToggles.restore_all()
 	GameSettings.test_toggles.erase("evade_invuln")
 	HitRecordLog.force = false

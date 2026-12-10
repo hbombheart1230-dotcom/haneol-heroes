@@ -97,6 +97,7 @@ script = ExtResource("3_beat")
 attack = SubResource("Pilsal_grab")
 label = "칼을 받아라!"
 down_time = 3.0
+fail_recover = 0.6
 
 [resource]
 script = ExtResource("1_mode")
@@ -110,7 +111,8 @@ small_under = 0.7
 small_windup = Vector2(0.45, 0.5)
 small_frac = 0.13
 big_windup_min = 0.8
-big_late_hold = 0.35
-big_late_every = 2
+big_late_hold = 0.25
+big_late_every = 3
+big_windup = Vector2(0.7, 0.8)
 gap = Vector2(1.2, 1.6)
 recovery_mult = 0.7

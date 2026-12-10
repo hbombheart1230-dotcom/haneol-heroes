@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CommanderSize" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/commander_size.gd" id="1_cs"]
+
+[resource]
+script = ExtResource("1_cs")
+one_x = true
+blade_kinds = Array[int]([3, 6])
