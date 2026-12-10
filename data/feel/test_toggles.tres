@@ -21,4 +21,12 @@ items = Array[Dictionary]([{
 "prop": "override",
 "res": "res://data/feel/evade_invuln.tres",
 "values": [1.0, 0.4, 0.0]
+}, {
+"default": 1,
+"id": &"commander_size",
+"label": "대장 크기",
+"names": ["지금", "1배"],
+"prop": "one_x",
+"res": "res://data/feel/commander_size.tres",
+"values": [false, true]
 }])

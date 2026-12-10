@@ -9,16 +9,16 @@ const FLASH_BASE := 2.0
 const TEX_RATIO := &"tex_ratio"
 
 
-## 쉬는 자리 스프라이트 배율: 데이터 배율 × 크기 배율 ÷ 텍스처 배율.
+## 쉬는 자리 스프라이트 배율: 데이터 배율 × 크기 배율 × 대장 크기(CommanderSize, 그림만) ÷ 텍스처 배율.
 static func base_scale(e: Enemy) -> float:
-	return e.data.sprite_scale * e.size_mult / float(e.get_meta(TEX_RATIO, 1.0))
+	return e.data.sprite_scale * e.size_mult * CommanderSize.of(e) / float(e.get_meta(TEX_RATIO, 1.0))
 
 
 static func setup(e: Enemy) -> AnimatedSprite2D:
 	var s := AnimatedSprite2D.new()
 	s.sprite_frames = e.data.sprite_sheet.shared_sprite_frames()
-	s.scale = Vector2.ONE * e.data.sprite_scale * e.size_mult
-	s.position = e.data.sprite_offset
+	s.scale = Vector2.ONE * e.data.sprite_scale * e.size_mult * CommanderSize.of(e)
+	s.position = e.data.sprite_offset * CommanderSize.of(e)
 	s.modulate = e.data.sprite_tint
 	s.material = EnemyLook.material_for(e.data, e.affix)  # 군대별 테두리·밝기 (잘 보이게)
 	e.add_child(s)
@@ -146,8 +146,9 @@ static func weapon_tip(e: Enemy, anim: String, dir: Vector2) -> Vector2:
 	var px := sheet.tip(anim, sheet.dir_index(dir), sheet.strike_frame(anim))
 	# 그림 자세(떨림·눌림·젖힘)는 빼고 쉬는 자리에서 (판정은 그대로, pose 머리말): 예고 끝 떨림은 실제 시계라
 	# 같은 씨앗 시뮬에서도 탄이 나가는 자리가 달라졌다.
-	var rest := Vector2.ONE * e.data.sprite_scale * e.size_mult
-	return e.global_position + AttackTiming.tip_offset(px, e.data.sprite_offset * e.size_mult, rest, fallback)
+	var art := e.size_mult * CommanderSize.of(e)  # 그림 크기 (대장 크기 1배면 칼끝도 그림을 따라 작게)
+	var rest := Vector2.ONE * e.data.sprite_scale * art
+	return e.global_position + AttackTiming.tip_offset(px, e.data.sprite_offset * art, rest, fallback)
 
 
 ## 맞는 동작을 첫 프레임부터 (개별 멈춤 동안은 이 프레임에 멈춘 채 떤다).
@@ -191,7 +192,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	size *= float(roar[1])
 	var presence := BossDuelPresence.step(e, e.get_physics_process_delta_time())  # 맞서는 장수: 간판 쓸기 예고·체크 동안 그림만 크게
 	size *= presence
-	var off := e.data.sprite_offset * e.size_mult * presence
+	var off := e.data.sprite_offset * e.size_mult * CommanderSize.of(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
 	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + EnemyLeap.lift(e) - FixedGiant.sink(e)
 	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)

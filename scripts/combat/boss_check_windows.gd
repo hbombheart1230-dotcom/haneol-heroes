@@ -139,7 +139,7 @@ static func lock_mark(e: Enemy, fx: FxLayer, _p: Player, f: BossFrameData) -> vo
 	var d := BossCounter.DATA
 	var br := e.body_radius * e.size_mult
 	fx.add_ring(e.global_position, br * d.cue_ring_k, d.cue_time, f.check_lock_color)
-	var c := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * 0.6)
+	var c := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * CommanderSize.of(e) * 0.6)
 	var h := br * 0.9
 	fx.add_slash(c + Vector2(-h, -h), c + Vector2(h, h), d.cue_glint_width, d.cue_time, f.check_lock_color)
 	fx.add_slash(c + Vector2(h, -h), c + Vector2(-h, h), d.cue_glint_width, d.cue_time, f.check_lock_color)

@@ -9,7 +9,7 @@ static func draw(e: Enemy) -> void:
 		_telegraph(e)
 		return
 	EnemyAura.draw(e)  # 먹물 장판은 맨 아래
-	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * e.size_mult * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
+	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * e.size_mult * CommanderSize.of(e) * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
 	_telegraph(e)
 	var r := e.body_radius
 	var id: StringName = e.data.id if e.data else &"chaser"
@@ -17,7 +17,7 @@ static func draw(e: Enemy) -> void:
 		id = &"boss"
 	var seed := float(e.get_instance_id() % 97)
 	var feel := Feedback.feel_data()  # 큰 적일수록 넓고 진한 먹 그림자 (무게감)
-	var rr := r * e.size_mult
+	var rr := r * e.size_mult * CommanderSize.of(e)  # 그림자는 그림을 따라 (대장 크기 1배)
 	var big := clampf((rr - 18.0) / maxf(feel.enemy_shadow_big_radius - 18.0, 1.0), 0.0, 1.0)
 	var boss := e.data != null and e.data.is_boss  # 우두머리는 더 크고 진하게
 	if not EnemyClones.is_decoy(e):  # 분신 가짜는 발밑 그림자 없음 (진짜를 가려낼 단서)

@@ -26,9 +26,9 @@ static func feet(n: Node) -> PackedVector3Array:
 	for node in tree.get_nodes_in_group(Enemy.BOSS_GROUP):
 		var e := node as Enemy
 		if e and e.data and e.data.is_boss and e.health and not e.health.is_dead():
-			var r := e.body_radius * e.size_mult * Feedback.feel_data().enemy_shadow_scale * BossInk.data().ring(2).x
+			var r := e.body_radius * e.size_mult * CommanderSize.of(e) * Feedback.feel_data().enemy_shadow_scale * BossInk.data().ring(2).x
 			_feet.append(Vector3(e.global_position.x, e.global_position.y + e.body_radius * 0.7, r))
-			var up := (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * 0.5
+			var up := (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * CommanderSize.of(e) * 0.5
 			_bodies.append(Vector3(e.global_position.x, e.global_position.y + up, e.body_radius * e.size_mult * BossInk.data().body_clear_k))
 	return _feet
 
