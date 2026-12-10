@@ -1,0 +1,7 @@
+{
+ "_about": "아직 이 가지에 합쳐지지 않은 다음 묶음(19.2) 가지의 화면 글. translate_batch.py가 번역 목록에 더한다. 가지가 합쳐지면 여기서 지운다.",
+ "strings": [
+  {"cat": "ui", "ko": "끝 자리 내려치기 (적장 근접)", "src": "data/combat/commander_brain.tres:label (feat/commander-threat)"},
+  {"cat": "ui", "ko": "끝 자리 달려들기 (적장 돌격)", "src": "data/combat/commander_brain.tres:label (feat/commander-threat)"}
+ ]
+}

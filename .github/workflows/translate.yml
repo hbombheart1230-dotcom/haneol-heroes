@@ -1,0 +1,84 @@
+# 영문 번역 한 번에 (Claude API, 사용자 12-10 승인: 번역 10달러 상한). 키는 비밀값 ANTHROPIC_API_KEY로만 — 로컬 파일에 닿지 않는다.
+# 결과(new.json·review.json·log.md)는 아티팩트로 받아 로컬에서 tools/i18n/apply_translations.py로 .po에 얹는다.
+# 장부: ops/api-ledger 가지 ledger.csv에 run_id "translate-<id>"로 한 줄. 상한은 translate 줄의 누계 포함 10달러.
+# push 트리거는 워크플로를 GitHub에 등록만 한다 (작업은 workflow_dispatch일 때만 돈다).
+name: translate
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "both | missing | review"
+        required: false
+        default: "both"
+      dry:
+        description: "연습 (API 호출 없음, 최악 비용만)"
+        type: boolean
+        default: true
+  push:
+    branches: [feat/en-translate-1210]
+    paths: [.github/workflows/translate.yml]
+
+jobs:
+  translate:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write  # 장부 가지(ops/api-ledger)에 한 줄 더하기
+    env:
+      MODE_IN: ${{ inputs.mode }}
+      DRY_IN: ${{ inputs.dry }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 입력 검사
+        shell: bash
+        run: |
+          case "$MODE_IN" in both|missing|review) ;; *) echo "mode 거절: $MODE_IN"; exit 1;; esac
+      - name: 도구
+        run: pip install -q anthropic
+      - name: 장부 읽기 (translate 누계)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q _ledger && cd _ledger
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q origin ops/api-ledger; then git checkout -q -b ops/api-ledger FETCH_HEAD
+          else git checkout -q --orphan ops/api-ledger; echo "date_utc,run_id,usd,images,who" > ledger.csv; fi
+          spent=$(awk -F, 'index($2,"translate-")==1{s+=$3} END{printf "%.6f", s}' ledger.csv)
+          echo "SPENT=$spent" >> "$GITHUB_ENV"; echo "translate 누계 \$$spent"
+      - name: 번역
+        shell: bash
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          extra=(); if [ "$DRY_IN" = "true" ]; then extra+=(--dry-run); fi
+          python3 tools/i18n/translate_batch.py --out tr_out --spent "$SPENT" --cap 10 --mode "$MODE_IN" "${extra[@]}"
+          cat tr_out/log.md >> "$GITHUB_STEP_SUMMARY"
+      - name: 장부에 적기
+        if: always()
+        shell: bash
+        run: |
+          [ -f tr_out/cost.txt ] || exit 0
+          read -r usd n < tr_out/cost.txt
+          awk -v u="$usd" 'BEGIN{exit !(u > 0)}' || exit 0
+          cd _ledger
+          git config user.name "translate"; git config user.email "translate@users.noreply.github.com"
+          line="$(date -u +%Y-%m-%dT%H:%M:%SZ),translate-${GITHUB_RUN_ID},${usd},${n},${GITHUB_ACTOR}"
+          for t in 1 2 3 4 5; do
+            if git fetch -q origin ops/api-ledger; then git reset -q --hard FETCH_HEAD; fi
+            echo "$line" >> ledger.csv
+            git add ledger.csv && git commit -qm "ledger: translate-${GITHUB_RUN_ID}"
+            git push -q origin ops/api-ledger && exit 0
+            sleep $((t * 5))
+          done
+          echo "장부 적기 실패"; exit 1
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: translate
+          path: tr_out/
+          retention-days: 14

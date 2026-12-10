@@ -64,7 +64,13 @@
     "출전": "Deploy",
     "입장": "Enter",
     "망령": "Ghost",
-    "왜군": "Wae Raiders"
+    "왜군": "Wae Army",
+    "왜": "Wae (Joseon era); Wa (Gwanggaeto era, c. 400)",
+    "왜 수군": "Wae Navy",
+    "객귀": "Wandering Wraith (title prefix \"객귀 · X\"); in unit names the adjective \"Wandering\"",
+    "대장": "Commander",
+    "중장": "Captain",
+    "무력화": "Break"
   },
   "style": [
     "UI labels: Title Case, short. Battle shouts: one or two words with '!'.",
@@ -72,5 +78,21 @@
     "Historical places: romanized (Hansan, Myeongnyang, Noryang, Tsushima, Gyeongbokgung); real commanders keep real names.",
     "Keep every %d, %s, %%, {hero}, {stage}, {hero_reul} placeholder and every line break; %d and %s must stay in the same order (GDScript % is positional); {named} ones may move.",
     "Korean particles are dropped in English (Josa returns empty)."
-  ]
+  ],
+  "real_names": {
+    "이순신": "Yi Sun-sin",
+    "구루시마 미치후사": "Kurushima Michifusa",
+    "와키자카 야스하루": "Wakisaka Yasuharu",
+    "와키자카 사헤에": "Wakisaka Sahei",
+    "시마즈 요시히로": "Shimazu Yoshihiro",
+    "도도 다카토라": "Todo Takatora",
+    "도도 마고하치로": "Todo Magohachiro",
+    "다치바나 무네시게": "Tachibana Muneshige",
+    "소 요시토시": "So Yoshitoshi",
+    "모리 다카마사": "Mori Takamasa",
+    "와타나베 시치에몬": "Watanabe Shichiemon",
+    "소다 사에몬타로": "Soda Saemontaro",
+    "이만주": "Li Manzhu",
+    "모용희": "Murong Xi"
+  }
 }
