@@ -48,3 +48,8 @@ enum Kind {
 ## 뜨는 높이(px)와 떠 있는 시간(초) = 착지 시각. 판정이 착지에 맞춰 늦게 나가는 기술(QuakeSkill.land_delay)은 이 값과 같게.
 @export var leap_px: float = 48.0
 @export var leap_up: float = 0.1
+## 뜀 동작을 이 칸부터 lift_frame까지 leap_up초에 훑는다 (-1이면 첫 칸부터 제 빠르기, 예전). 광개토 runandleap: 5 박차기 → 8 공중 (12-10 '뇌진격 뜀이 서 있는 칸만 보임').
+@export var leap_from_frame: int = -1
+@export var leap_peak_frame: int = -1
+## leap_up은 착지 = 피해 시각(QuakeSkill.land_delay)이라 그림만 바꿀 땐 그대로 둔다. 몸이 떠오르는 몫 (leap_up 중 앞쪽 비율, 나머지는 내려오기): 한 칸에 확 뜨고 내리던 것 대신 부드럽게 (그림만). 0이면 예전처럼 한 번에.
+@export_range(0.0, 1.0) var leap_rise_share: float = 0.0

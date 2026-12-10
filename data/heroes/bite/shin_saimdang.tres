@@ -17,3 +17,4 @@ jitter_px = 1.5
 release_sfx = &""
 contact_max = 0.25
 swing_speed = 1.25
+follow_speed = 0.4
