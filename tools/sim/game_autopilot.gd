@@ -202,6 +202,7 @@ func _clocks() -> void:
 	EnemyFling.reset()
 	SimDeflect.reset()
 	DeflectOld.apply_if_asked()  # 짝 측정 '전' (HH_AP_DEFLECT_OLD=1, 시험 판만)
+	CatchupOff.apply_if_asked()  # 짝 측정 '전' (HH_AP_CATCHUP_OFF=1, 화면 밖 따라붙기 끔)
 	BladeBite.reset()
 	FinisherBite.reset()
 	SkillMultiHit.reset()

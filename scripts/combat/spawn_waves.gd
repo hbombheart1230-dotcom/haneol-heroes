@@ -43,7 +43,7 @@ static func tick(sp: EnemySpawner, delta: float) -> void:
 			if w.first_rise and (d == null or waves.in_first_group()):  # 첫 무리·정예: 먹 번짐에서 솟아오름
 				SpawnEntry.rise(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), d == null, w)
 			elif w.rest_walk_in and d != null:  # 이어 나오는 잡몹: 화면 밖에서 걸어 들어옴 (예고 박자 없이 바로)
-				var at := SpawnEntry.walk_in_point(sp, center, w, waves.data)
+				var at := SpawnEntry.walk_in_point(sp, center, w, waves.data, d)
 				if at == Vector2.INF:  # 화면 밖 자리가 없음 (벽에 붙은 영웅): 예전처럼 예고 뒤 등장
 					warn(sp, dd, sp.near_point(center, waves.data.spawn_min, waves.data.spawn_max), false)
 				else:

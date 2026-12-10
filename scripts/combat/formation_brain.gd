@@ -28,6 +28,10 @@ var volley := FormationVolley.new()
 var members: Array = []
 var _joined := 0
 var _waited := 0.0
+## 대형 가운데가 화면 밖에 이어서 있은 초 (OffscreenCatchup.anchor_mult).
+var _off_for := 0.0
+## 제자리 대형이 한 번 섰는지 (그 뒤로는 화면 밖이 돼도 걸어 들어오지 않음).
+var _held := false
 var _aiming: Array = []
 var _aim_wait := -1.0
 ## 마지막 겨눔 시작 시각 (EnemyAttack.now_sec, 다른 대형이 박자를 엇갈리게 본다).
@@ -138,7 +142,7 @@ func steer(e: Enemy) -> Vector2:
 	var d := to.length()
 	if d <= data.slot_tolerance:
 		return Vector2.ZERO
-	return to / d * e.move_speed * e.speed_scale() * clampf(d / maxf(data.steer_slow_dist, 1.0), data.steer_min_mult, 1.0)
+	return to / d * e.move_speed * e.speed_scale() * clampf(d / maxf(data.steer_slow_dist, 1.0), data.steer_min_mult, 1.0) * OffscreenCatchup.mult(e)  # 화면 밖이면 자리로 빨리 (12-10)
 
 
 ## HOP 구성원이 뛸 방향 (Enemy → EnemyBrain.tick_hop): 자기 자리 쪽, 길이 = 남은 거리 ÷ 한 번 뛰는 거리 (넘어 뛰지 않게).
@@ -173,6 +177,12 @@ func _move_anchor(delta: float, player: Node2D) -> bool:
 	var to := player.global_position - anchor
 	var dist := to.length()
 	var speed := (data.member.move_speed if data.member else 0.0) * data.speed_mult
+	var cu := OffscreenCatchup.get_default()
+	if cu and cu.enabled and spawner and spawner.is_inside_tree() and OffscreenCatchup.is_off(spawner.get_viewport(), anchor, cu.margin):
+		_off_for += delta
+	else:
+		_off_for = 0.0
+	speed *= OffscreenCatchup.anchor_mult(data.member, dist > data.stop_range, _off_for)  # 화면 밖 가운데: 다가올 때만 빨리 (12-10, 물러날 땐 그대로)
 	match data.move:
 		FormationData.Move.ADVANCE, FormationData.Move.HOP:
 			if dist <= data.stop_range:
@@ -183,8 +193,11 @@ func _move_anchor(delta: float, player: Node2D) -> bool:
 			if absf(gap) <= data.kite_band:
 				return true
 			anchor = spawner.bounded(anchor + to / maxf(dist, 1.0) * signf(gap) * minf(speed * delta, absf(gap)))
-		FormationData.Move.HOLD:
-			return true
+		FormationData.Move.HOLD:  # 화면 밖에 생긴 제자리 대형: 화면 안쪽까지 걸어 들어온 뒤 선다 (12-10)
+			if _held or not spawner.is_inside_tree() or OffscreenCatchup.hold_ready(spawner.get_viewport(), anchor) or dist < 1.0:
+				_held = true  # 한 번 섰으면 다시 따라오지 않는다 (둘레 덫은 영웅이 벗어날 수 있게, 독립 검토)
+				return true
+			anchor = spawner.bounded(anchor + to / dist * minf(speed * delta, dist))
 	return false
 
 

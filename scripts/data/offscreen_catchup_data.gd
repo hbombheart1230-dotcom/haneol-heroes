@@ -1,0 +1,21 @@
+class_name OffscreenCatchupData
+extends Resource
+## 화면 밖 적 따라붙기 (사용자 12-10 "적들 카메라 밖에 있으면 빨리 영웅한테 붙게, 특히 원거리나 적장들").
+## 판정 화면(CameraView, 흔들림 뺌) 밖에 delay초 넘게 있는 적은 영웅 쪽으로 빨리 걷는다. 순간이동 아님.
+## 화면에 들어오면(여유 margin px) 곧 평소 속도. 쏘기는 그대로 화면 안에서만 (PocketGuard.shot_ok) — 예고 규칙 그대로.
+
+@export var enabled: bool = true
+## 화면 밖으로 치는 여유 (px): 화면 가장자리에서 이만큼 더 나가야 '밖'. 쏘기 판정 여유(shot_screen_margin)와 같게.
+@export var margin: float = 24.0
+## 밖에 이만큼(초) 넘게 있어야 빨라짐 (가장자리에서 잠깐 나갔다 들어오는 것은 그대로).
+@export var delay: float = 0.5
+## 이동 배율: 졸병 / 원거리 / 단단한 적 (정예·중장·중간 우두머리·우두머리). 여럿이면 큰 쪽.
+@export var mult_normal: float = 1.8
+@export var mult_ranged: float = 2.5
+@export var mult_hard: float = 2.5
+## 원거리(거리 유지형)가 화면 안 가장자리 이만큼(px) 안쪽에 있으면 물러나지 않는다 (물러나다 화면 밖으로 다시 나가 서성이지 않게).
+@export var edge_keep: float = 60.0
+## 원거리는 화면 안쪽으로 이만큼(px) 들어와야 따라붙기가 끝난다 (가장자리 바깥 여유 띠에서 반쯤 보인 채 서지 않게).
+@export var ranged_inset: float = 30.0
+## 원거리가 걸어 들어오는 등장 자리: 화면 가장자리 밖 이만큼(px) (물결 walk_in_margin보다 가깝게, 음수 = 물결 값 그대로).
+@export var ranged_walk_in_margin: float = 30.0

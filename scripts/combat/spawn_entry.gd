@@ -85,7 +85,8 @@ static func tick_rise(e: Enemy, delta: float) -> bool:
 
 
 ## 화면 바로 밖 자리 (영웅에게서 아무 방향). 카메라가 없으면(시뮬) walk_in_dist. 전장 안으로 줄인다.
-static func walk_in_point(sp: EnemySpawner, center: Vector2, w: WaveData, ws: WaveSetData) -> Vector2:
+## 원거리(OffscreenCatchup.ranged_data)는 화면 가장자리 바로 밖 (ranged_walk_in_margin, 걸어 들어오는 시간 줄이기, 12-10).
+static func walk_in_point(sp: EnemySpawner, center: Vector2, w: WaveData, ws: WaveSetData, d: EnemyData = null) -> Vector2:
 	var half := sp.view_half()
 	var ang := sp.rng.randf_range(0.0, TAU)
 	var cam := sp.get_viewport().get_camera_2d() if sp.is_inside_tree() else null
@@ -94,7 +95,9 @@ static func walk_in_point(sp: EnemySpawner, center: Vector2, w: WaveData, ws: Wa
 		var v := Vector2.from_angle(ang + TAU * i / WALK_IN_TRIES)
 		var k := w.walk_in_dist
 		if half.x < INF:
-			k = minf((half.x + w.walk_in_margin) / maxf(absf(v.x), 0.001), (half.y + w.walk_in_margin) / maxf(absf(v.y), 0.001))
+			var mg := OffscreenCatchup.walk_in_margin(d, w.walk_in_margin)
+			var pad := OffscreenCatchup.sprite_pad(d) if mg < w.walk_in_margin else Vector2.ZERO  # 가까이 낼 때만 그림 높이만큼 더 (발 기준이라 아래 가장자리에서 몸이 보이지 않게)
+			k = minf((half.x + mg + pad.x) / maxf(absf(v.x), 0.001), (half.y + mg + (pad.y if v.y > 0.0 else 0.0)) / maxf(absf(v.y), 0.001))
 		var p := SpawnPlace.safe_point(sp, eye + v * k, center, ws.spawn_min, ws.spawn_max)
 		var off := p - eye
 		if half.x >= INF or absf(off.x) > half.x or absf(off.y) > half.y:
