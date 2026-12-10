@@ -72,7 +72,7 @@ func test_data_on_for_wakizaka_only_and_default_off() -> void:
 	assert_bool(BossCheckWindows.on(FRAME)).is_true()
 	assert_bool(BossCheckWindows.on(BossFrameData.new())).is_false()  # 스크립트 기본은 지금 규칙
 	assert_float(FRAME.check_window_time).is_equal_approx(0.8, 0.001)
-	assert_float(FRAME.check_window_cap).is_between(0.5, 0.99)
+	assert_float(FRAME.check_window_cap).is_equal_approx(1.0, 0.001)  # 메인 12-10: 창당 상한 끔 (0.55는 읽는 봇을 더 잃게 함), 사용자 폰 판단
 	assert_int(FRAME.check_window_count).is_equal(2)
 	assert_float(FRAME.check_window_reach).is_between(150.0, 170.0)
 	assert_float(FRAME.check_window_gap).is_greater_equal(0.8)
@@ -263,16 +263,20 @@ func test_ranged_hero_gets_both_windows_at_standoff() -> void:
 ## 창 하나는 게이지의 check_window_cap까지만 — 두 창을 다 채워야 깸.
 func test_one_window_cannot_break_two_can() -> void:
 	var b := _boss()
+	var fr: BossFrameData = BossFrame.of(b)  # 이 우두머리가 쓰는 틀
+	var was := fr.check_window_cap
+	fr.check_window_cap = 0.55  # 상한 장치 시험 (1장 데이터는 1.0 = 끔)
 	_armed(b)
 	_open_by_approach(b)
 	BossBreak.chip(b, 10.0 * b.poise.gauge_max)
 	assert_bool(BossBreak.broken(b)).is_false()
-	assert_float(b.poise.gauge / b.poise.gauge_max).is_equal_approx(FRAME.check_window_cap, 0.001)
+	assert_float(b.poise.gauge / b.poise.gauge_max).is_equal_approx(0.55, 0.001)
 	now += FRAME.check_window_time + FRAME.check_window_grace + 0.01
 	_open_by_approach(b)
 	assert_bool(BossCheckWindows.live(b)).is_true()
 	BossBreak.chip(b, 10.0 * b.poise.gauge_max)
 	assert_bool(BossBreak.broken(b)).is_true()
+	fr.check_window_cap = was
 
 
 ## 사람 봇 7번: 셈 동안 창 밖엔 안 치고, 잠기지 않은 창이 열려도 반응 지연 뒤에 친다. 끄면 늘 친다.
