@@ -1,0 +1,69 @@
+extends GdUnitTestSuite
+## 대장 바로 (시험판, BossRush): 표 요약·원정 대체 줄, 경지·패 입히기, 물결 건너 우두머리 기다림, 릴리스 숨김.
+
+
+func after_test() -> void:
+	BossRush.armed = false
+	HitRecordLog.force = false
+
+
+func test_summarize_average_level_and_nearest_seed_picks() -> void:
+	var row := BossRushTable.summarize([[6, {&"a": 1}], [8, {&"b": 2}], [9, {&"c": 1}]])
+	assert_int(row["level"]).is_equal(8)  # 23/3 = 7.67 → 8
+	assert_dict(row["stacks"]).is_equal({"b": 2})  # 평균에 가장 가까운 씨앗 (8)
+	assert_int(row["seeds"]).is_equal(3)
+	assert_dict(BossRushTable.summarize([])).is_empty()
+
+
+func test_row_falls_back_to_stage_level_for_expedition() -> void:
+	var t := BossRushTable.new()
+	t.rows = {"yi_sun_sin/hansan_1592": {"level": 7, "stacks": {"x": 1}}}
+	assert_int(t.row(&"yi_sun_sin", &"hansan_1592")["level"]).is_equal(7)
+	var other := t.row(&"sejong", &"hansan_1592")
+	assert_int(other["level"]).is_equal(7)
+	assert_dict(other["stacks"]).is_empty()  # 패는 영웅마다 달라 뺀다
+	assert_dict(t.row(&"sejong", &"tsushima_1419")).is_empty()
+
+
+func test_shipped_table_loads() -> void:
+	assert_object(BossRush.table()).is_not_null()
+
+
+func test_grow_reaches_level_and_applies_picks() -> void:
+	var p: Player = auto_free(Player.new())
+	p.hero = load("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	var build := RunBuild.new()
+	build.begin(p, null, null)
+	var progress := RunProgress.new(load("res://data/runs/default_run.tres") as RunConfig)
+	var u: UpgradeDef = build.hero.upgrade_pool.upgrades[0]
+	BossRush.grow(progress, build, {"level": 6, "stacks": {String(u.id): 1, "no_such_card": 3}})
+	assert_int(progress.level).is_equal(6)
+	assert_int(progress.pending).is_equal(0)  # 남은 고르기는 버린다
+	assert_int(int(progress.stacks.get(u.id, 0))).is_equal(1)
+	assert_bool(progress.stacks.has(&"no_such_card")).is_false()
+	assert_object(BossRush.find(build.hero, u.id)).is_same(u)
+
+
+func test_wave_runner_jumps_to_boss_wait() -> void:
+	var d := WaveSetData.new()
+	d.waves = [WaveData.new(), WaveData.new()] as Array[WaveData]
+	d.boss_delay = 0.5
+	var w := WaveRunner.new(d)
+	w.jump_to_boss()
+	assert_int(w.phase).is_equal(WaveRunner.Phase.BOSS_WAIT)
+	assert_bool(w.is_last()).is_true()
+	assert_int(w.tick(0.3, 0, false)).is_equal(WaveRunner.Event.NONE)
+	assert_int(w.tick(0.3, 0, false)).is_equal(WaveRunner.Event.BOSS)
+
+
+func test_release_hides_button_and_rush() -> void:
+	BossRush.armed = true
+	assert_bool(StageSelectRush.shown()).is_false()  # 헤드리스 = 릴리스처럼 꺼짐
+	assert_bool(BossRush.on()).is_false()
+	HitRecordLog.force = true  # 시험판
+	assert_bool(StageSelectRush.shown()).is_true()
+	assert_bool(BossRush.on()).is_true()
+	StageSelectRush.press()
+	assert_bool(BossRush.armed).is_false()
+	assert_str(StageSelectRush.label()).is_equal("대장 바로: 끔")

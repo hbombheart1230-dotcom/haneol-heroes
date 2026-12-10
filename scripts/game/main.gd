@@ -181,6 +181,9 @@ func begin_run() -> void:
 			if tutorial_overlay and coach_screen.is_open():  # 아래 조작 안내 띠가 밝힌 기술 단추 위로 비친다: 닫힐 때까지 감춤
 				tutorial_overlay.modulate.a = 0.0
 				coach_screen.closed.connect(func() -> void: tutorial_overlay.modulate.a = 1.0, CONNECT_ONE_SHOT)
+	if tutorial_director == null and BossRush.begin(self):  # 대장 바로 (시험판): 우두머리 기다림에서, 덤·가르침 패 없이
+		GameSettings.replay_start = false
+		return
 	var st_id: StringName = run_config.stage.id if run_config and run_config.stage else &""
 	lesson_key = DefeatLesson.key(hero_id, st_id, run_config.difficulty_level if run_config else 0)
 	var lesson := DefeatLesson.cards(lesson_key, tutorial_director != null, run_config.lesson_cards if run_config else PackedInt32Array())  # 연패 수만큼 (상한), 첫 물결 전

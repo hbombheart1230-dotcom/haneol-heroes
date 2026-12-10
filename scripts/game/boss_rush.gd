@@ -1,0 +1,64 @@
+class_name BossRush
+extends RefCounted
+## 대장 바로 (시험판 전용): 전장 고르기의 "대장 바로" 단추로 켜면 판이 물결 없이 우두머리 기다림에서 시작한다.
+## 영웅은 표(BossRushTable)의 그 전장 평균 경지·패를 입고 시작한다 (게임과 같은 길: 경지 오름 = RunLevels, 패 = RunBuild.apply).
+## 결과 화면 "다시 하기"는 같은 전장·같은 표·같은 와키자카 설정(BossModePick)으로 같은 우두머리 싸움을 다시 연다.
+## 켬은 저장하지 않는다 (다시 켜면 꺼짐). 이 판은 기록·이김 표시·연패에 넣지 않는다 (RunEnd.record).
+## 릴리스에서는 TestToggles.enabled()가 거짓이라 단추도 판 바꿈도 없다.
+
+const PATH := "res://data/runs/boss_rush_table.tres"
+
+static var armed := false
+
+
+static func on() -> bool:
+	return armed and TestToggles.enabled()
+
+
+static func table() -> BossRushTable:
+	return load(PATH) as BossRushTable
+
+
+## 판 시작 (Main.begin_run, 영웅 사본·물결이 선 뒤). 바꿨으면 true.
+static func begin(m: Node) -> bool:
+	var sp: EnemySpawner = m.spawner
+	if not on() or sp == null or sp.waves == null or m.player == null or m.run_config == null or m.run_config.stage == null:
+		return false
+	var t := table()
+	grow(m.progress, m.build, t.row(m.player.hero.id, m.run_config.stage.id) if t else {})
+	for c in m.get_children():
+		if c is ZoneHop:
+			(c as ZoneHop).jump_last()  # 구역이 여럿인 전장: 우두머리 구역에 바로
+	sp.waves.jump_to_boss()
+	return true
+
+
+## 경지를 표까지 올리고 (오를 때마다 게임과 같은 능력치·기술 모습·회복) 표의 패를 입힌다. 남은 고르기는 버린다.
+static func grow(progress: RunProgress, build: RunBuild, row: Dictionary) -> void:
+	var level := int(row.get("level", 1))
+	while progress.level < level:
+		progress.add_xp(maxi(progress.xp_to_next() - progress.xp, 1), &"rush")
+	progress.pending = 0
+	var stacks: Dictionary = row.get("stacks", {})
+	for id in stacks:
+		var u := find(build.hero if build else null, StringName(id))
+		if u == null:
+			continue
+		for i in int(stacks[id]):
+			if build.card_capped(u, 1):
+				break
+			build.apply(u)
+			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
+
+
+## 영웅의 패 더미(보통·큰 변형)에서 id로 찾는다.
+static func find(h: HeroData, id: StringName) -> UpgradeDef:
+	if h == null:
+		return null
+	for pool: UpgradePool in [h.upgrade_pool, h.major_pool]:
+		if pool == null:
+			continue
+		for u in pool.upgrades:
+			if u.id == id:
+				return u
+	return null
