@@ -34,6 +34,8 @@ REGIONS = {
 }
 HOLLOW = {"aura": (0.16, 0.34)}  # 가운데 비우기: uv 반지름 안쪽 → 바깥까지 서서히
 DARKEN = {"mark": 0.45}
+## 먹 속심 옅게: 어두운(먹) 픽셀의 알파를 이 값까지 낮춘다 (보라 가장자리는 그대로) — 휘두름 자취가 영웅을 덜 덮게 (Codex 12-10).
+THIN_CORE = {"crescent": 0.5, "band": 0.5, "impact": 0.7}
 
 
 def fit(img: Image.Image, w: int, h: int, mode: str) -> Image.Image:
@@ -67,6 +69,13 @@ def hollow(rgba: np.ndarray, r0: float, r1: float) -> np.ndarray:
     return rgba
 
 
+def thin_core(rgba: np.ndarray, k: float) -> np.ndarray:
+    lum = rgba[..., :3].max(axis=2)
+    t = np.clip((lum - 0.12) / 0.33, 0, 1)  # 먹(어두움) 0 → 보라 빛(밝음) 1
+    rgba[..., 3] *= k + (1 - k) * t * t * (3 - 2 * t)
+    return rgba
+
+
 def pack(src_dir: str, faction: str, prefix: str) -> None:
     atlas = Image.new("RGBA", (SIZE, SIZE))
     keep = os.path.join(ROOT, "assets/concept/vfx_src/enemy")
@@ -78,6 +87,8 @@ def pack(src_dir: str, faction: str, prefix: str) -> None:
         cell = np.asarray(fit(_clean(no_red(raw)), w, h, mode)).astype(np.float32) / 255.0
         if name in HOLLOW:
             cell = hollow(cell, *HOLLOW[name])
+        if name in THIN_CORE:
+            cell = thin_core(cell, THIN_CORE[name])
         if name in DARKEN:
             cell[..., :3] *= DARKEN[name]
         atlas.paste(Image.fromarray((np.clip(cell, 0, 1) * 255).astype(np.uint8), "RGBA"), (x, y))

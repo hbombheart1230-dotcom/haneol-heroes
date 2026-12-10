@@ -5,8 +5,8 @@ extends RefCounted
 ## 그림 고르기: 공격 제 칸(EnemyAttackData.windup_vfx…) → 적의 군대 벌(EnemyData.attack_fx, 꼴마다).
 
 const K := EnemyAttackData.Kind
-## 띠(직선) 자취 두께 = 판정 폭 × 이 배율 (판정보다 조금 넓게, 몸 둘레 먹이 판정 끝을 보이게).
-const STRIP_WIDTH_K := 1.5
+## 띠(직선) 자취 두께 = 판정 폭 × 이 배율 (판정 길에 맞게, 조금만 넓게).
+const STRIP_WIDTH_K := 1.2
 ## 부채꼴 자취: 그림 가운데가 판정 길이의 이 비율 자리, 칠해진 지름 = 길이 × FAN_SIZE_K (초승달 앞끝이 판정 끝 근처).
 const FAN_CENTER_K := 0.35
 const FAN_SIZE_K := 1.3
