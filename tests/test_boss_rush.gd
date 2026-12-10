@@ -26,7 +26,12 @@ func test_row_falls_back_to_stage_level_for_expedition() -> void:
 
 
 func test_shipped_table_loads() -> void:
-	assert_object(BossRush.table()).is_not_null()
+	var t := BossRush.table()
+	assert_int(t.rows.size()).is_equal(12)  # 네 영웅 × 자기 전장 셋
+	for k: String in t.rows:  # 표의 패 id가 모두 그 영웅 패 더미에 있다
+		var h := load("res://data/heroes/%s.tres" % k.get_slice("/", 0)) as HeroData
+		for id in (t.rows[k] as Dictionary)["stacks"]:
+			assert_object(BossRush.find(h, StringName(id))).override_failure_message("%s %s" % [k, id]).is_not_null()
 
 
 func test_grow_reaches_level_and_applies_picks() -> void:

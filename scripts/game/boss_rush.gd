@@ -51,7 +51,7 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary) -> voi
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 
 
-## 영웅의 패 더미(보통·큰 변형)에서 id로 찾는다.
+## 영웅의 패 더미(보통·큰 변형·갈래 변형)에서 id로 찾는다.
 static func find(h: HeroData, id: StringName) -> UpgradeDef:
 	if h == null:
 		return null
@@ -61,4 +61,7 @@ static func find(h: HeroData, id: StringName) -> UpgradeDef:
 		for u in pool.upgrades:
 			if u.id == id:
 				return u
+		for br in pool.branches:  # 갈래 변형 (BranchReward가 띄우는 큰 패)
+			if br and br.reward and br.reward.id == id:
+				return br.reward
 	return null
