@@ -180,6 +180,58 @@ func test_outside_deliberate_hit_locks_next_window() -> void:
 	assert_bool(c.r < 0.5 and c.g < 0.5 and c.b < 0.5).override_failure_message("먹빛 (빨강·금빛·흰빛 아님)").is_true()
 
 
+## 낸 때로 판단 (12-10 세종 화살): 창 안에서 낸 손 탭이 닫힌 뒤 0.3초에 닿으면 깎고 안 잠금, grace 뒤면 안 깎음,
+## 창 열리기 전에 낸 것은 여전히 잠금. 붙어 치는 칼(창 안에 닿음)은 그대로.
+func _manual(atk: AutoAttack, at: float) -> void:
+	atk._since_manual = now - at
+
+
+func test_projectile_released_inside_window_counts_after_close() -> void:
+	player.hero = load("res://data/heroes/sejong.tres") as HeroData
+	var atk := AutoAttack.new()
+	atk.name = "AutoAttack"
+	player.add_child(atk)
+	var b := _boss()
+	_armed(b)
+	_open_by_approach(b)
+	var opened := now
+	var shot := opened + 0.2  # 창 안에서 쏨
+	now = opened + FRAME.check_window_time + 0.3  # 닫힌 뒤 0.3초에 닿음
+	_manual(atk, shot)
+	assert_bool(BossCheckWindows.live(b)).is_false()
+	assert_bool(BossCheckWindows.drains(b, FRAME)).is_true()
+	player.grant_invulnerability(0.1)
+	BossFrame.on_hit(b)
+	assert_bool(bool(b.get_meta(BossCheckWindows.LOCK_NEXT, false))).is_false()
+	assert_int(int(b.get_meta(BossFrameGreed.COUNT, 0))).is_equal(0)
+	BossBreak.chip(b, 0.001 * b.poise.gauge_max)
+	assert_float(b.poise.gauge).is_greater(0.0)
+	now = opened + FRAME.check_window_time + FRAME.check_window_grace + 0.05  # grace 뒤
+	_manual(atk, shot)
+	var g := b.poise.gauge
+	assert_bool(BossCheckWindows.drains(b, FRAME)).is_false()
+	BossBreak.chip(b, 0.001 * b.poise.gauge_max)
+	assert_float(b.poise.gauge).is_equal(g)
+
+
+func test_input_before_window_still_locks_and_melee_unchanged() -> void:
+	var atk := AutoAttack.new()
+	atk.name = "AutoAttack"
+	player.add_child(atk)
+	var b := _boss()
+	_armed(b)
+	_open_by_approach(b)
+	var opened := now
+	now = opened + FRAME.check_window_time + 0.02
+	_manual(atk, opened - 0.05)  # 열리기 전에 낸 것 (손 탭 lock_input 안)
+	player.grant_invulnerability(0.1)
+	BossFrame.on_hit(b)
+	assert_bool(bool(b.get_meta(BossCheckWindows.LOCK_NEXT, false))).is_true()
+	assert_bool(BossCheckWindows.released(Vector3(1.0, 1.4, 0.0), 1.2, 1.5, 0.5)).is_true()
+	assert_bool(BossCheckWindows.released(Vector3(1.0, 1.4, 1.0), 1.2, 1.5, 0.5)).is_false()  # 잠긴 창
+	assert_bool(BossCheckWindows.released(Vector3(1.0, 1.4, 0.0), 0.9, 1.2, 0.5)).is_false()  # 열리기 전
+
+
 ## 사람 봇 7번: 셈 동안 창 밖엔 안 치고, 잠기지 않은 창이 열려도 반응 지연 뒤에 친다. 끄면 늘 친다.
 func test_reading_bot_holds_taps_outside_windows() -> void:
 	var was := SimHuman.READ_CHECK

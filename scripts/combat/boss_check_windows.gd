@@ -18,6 +18,8 @@ const LAST_OPEN := &"check_win_last"
 ## 지금 열린 창이 잠긴 창인가, 다음 창을 잠글지.
 const LOCKED := &"check_win_locked"
 const LOCK_NEXT := &"check_win_lock_next"
+## 마지막 창 (열린 판 시각, 닫히는 판 시각, 잠김 1·0) — 낸 때로 판단할 때.
+const SPAN := &"check_win_span"
 ## 털기를 한 창 사이 칸 번호 (칸마다 한 번).
 const PUNISHED := &"check_win_punished"
 ## 연 창 수·잠긴 창 수·창 안 맞음 수 (시험·시뮬 기록, 판 내내).
@@ -44,7 +46,7 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 
 ## 체크가 끝났다 (성공·실패·접힘).
 static func stop(e: Enemy) -> void:
-	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED]:
+	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED, SPAN]:
 		e.remove_meta(k)
 
 
@@ -72,6 +74,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	e.set_meta(LAST_OPEN, now)
 	e.set_meta(UNTIL, now + f.check_window_time)
 	e.set_meta(LOCKED, locked)
+	e.set_meta(SPAN, Vector3(now, now + f.check_window_time, 1.0 if locked else 0.0))
 	e.set_meta(OPENED, int(e.get_meta(OPENED, 0)) + 1)
 	if locked:
 		e.set_meta(LOCKS, int(e.get_meta(LOCKS, 0)) + 1)
@@ -113,7 +116,34 @@ static func live(e: Enemy) -> bool:
 
 ## 체크 동안 이 깎기가 들어가나 (BossBreak.chip): 창 모드가 아니면 늘, 창 모드면 잠기지 않은 창 안에서만.
 static func drains(e: Enemy, f: BossFrameData) -> bool:
-	return not on(f) or live(e)
+	return not on(f) or live(e) or released_in(e, f)
+
+
+## 영웅이 마지막으로 일부러 낸 때 (손 탭, 또는 진행 중인 기술을 낸 때 중 늦은 것). 없으면 -INF.
+static func input_at(p: Player) -> float:
+	if p == null:
+		return -INF
+	var t := -INF
+	var atk := p.get_node_or_null("AutoAttack") as AutoAttack
+	if atk and atk._since_manual < INF:
+		t = EnemyAttack.now_sec() - atk._since_manual
+	var caster := p.get_node_or_null("SkillCaster") as SkillCaster
+	if caster and caster.runs.size() > 0:
+		t = maxf(t, caster.cast_at)
+	return t
+
+
+## 창이 닫힌 뒤 닿았지만 잠기지 않은 창 안에서 낸 것인가 (화살·날아가는 기술): 낸 때가 창 안이고 닫힌 뒤 grace초 안.
+static func released_in(e: Enemy, f: BossFrameData) -> bool:
+	if e == null or not e.has_meta(SPAN):
+		return false
+	var s: Vector3 = e.get_meta(SPAN)
+	return released(s, input_at(MetaRef.valid(e.target) as Player), EnemyAttack.now_sec(), f.check_window_grace)
+
+
+## 순수: 창 s(열림, 닫힘, 잠김)에 대해 input초에 낸 것이 now초에 닿을 때 창 안 맞음인가.
+static func released(s: Vector3, input: float, now: float, grace: float) -> bool:
+	return s.z < 0.5 and input >= s.x and input <= s.y and now <= s.y + grace
 
 
 ## 체크 동안 깎기 배율 (창 안 맞음은 × check_window_k_mult).
@@ -135,7 +165,7 @@ static func deliberate(p: Player, f: BossFrameData) -> bool:
 static func on_hit(e: Enemy, f: BossFrameData) -> void:
 	if not on(f) or not e.has_meta(START):
 		return
-	if live(e):
+	if live(e) or released_in(e, f):  # 창 안, 또는 창 안에서 낸 것이 늦게 닿음 (잠그지도 털지도 않음)
 		e.set_meta(HITS, int(e.get_meta(HITS, 0)) + 1)
 		return
 	if deliberate(MetaRef.valid(e.target) as Player, f):

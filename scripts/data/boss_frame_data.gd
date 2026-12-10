@@ -93,6 +93,8 @@ extends Resource
 @export var check_window_gap: float = 0.8
 @export var check_window_fallback_at: float = 2.0
 @export var check_window_time: float = 0.4
+## 낸 때로 판단 (12-10 세종 화살): 잠기지 않은 창 안에서 낸 손 탭·기술이 창이 닫힌 뒤 이 초 안에 닿으면 창 안 맞음으로 친다.
+@export var check_window_grace: float = 0.5
 ## 잠금: 셈 동안 창 밖에서 일부러 친 맞음(손 탭 lock_input초 안·기술 진행 중 — 자동 평타는 아님)은 다음 창을 잠근다.
 ## 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 엇갈린 획·흐린 고리 (check_lock_color, 빨강·금빛 아님).
 @export var check_lock_input: float = 0.5

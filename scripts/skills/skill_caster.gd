@@ -49,6 +49,8 @@ var dash_auto := DashAutoSkill.new()
 var _attack: AutoAttack
 ## 마지막으로 낸 충전 기술의 모은 정도 (0~1): 다 모아 맞히면 점수 (ScoreFeed).
 var last_charge: float = 0.0
+## 마지막으로 기술을 낸 판 시각 (EnemyAttack.now_sec, 무력화 체크 창이 낸 때로 맞음을 판단 — BossCheckWindows).
+var cast_at: float = -INF
 ## 내닫기 뒤 자동 둘째 기술이 겨눌 쪽 (영웅 → 적 벡터, DashAutoSkill 대신 겨눔). 다음 DASH 발동 한 번에 쓰고 비운다.
 var dash_aim := Vector2.ZERO
 ## 이번 cast가 칼 박힘 마무리면 그 데이터 (TapChain이 cast 동안만 넣는다 → SkillContext·시전 흔들림).
@@ -243,6 +245,7 @@ func auto_attack() -> AutoAttack:
 ## 쿨타임을 걸고 기술을 발동한다 (SkillFlow.cast). 반환: 진행 상태.
 ## damage_scale: 피해 배율 (탭 연타 마무리), cd: 0 이상이면 이 쿨타임.
 func cast(slot: Slot, charge: float = 0.0, damage_scale: float = 1.0, cd: float = -1.0) -> SkillRun:
+	cast_at = EnemyAttack.now_sec()
 	if slot == Slot.COUNTER:
 		BossCounter.on_counter_cast(enemy_source.call() if enemy_source.is_valid() else [])  # 금빛 창 안의 반격 (우두머리 카운터 신호)
 	return SkillFlow.cast(self, slot, charge, damage_scale, cd)
