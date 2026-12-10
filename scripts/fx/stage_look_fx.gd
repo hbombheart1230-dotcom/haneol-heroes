@@ -53,3 +53,36 @@ static func play(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, fit_ra
 			go.call()
 		else:
 			f.get_tree().create_timer(float(it["delay"]), false).timeout.connect(go)
+
+
+## 성장 단계마다 기술에 새 모양을 얹는다 (순신 12-10 '단계마다 새 요소'): accents 중 from_stage 이하를 pos에서 터뜨린다.
+## 자리는 기술 방향 기준 (points.x = 앞, y = 오른쪽, 반경 r 배수) — 본 그림·물보라와 겹치지 않는 자리를 데이터로 정한다.
+static func play_growth(accents: Array[StageAccent], level: int, pos: Vector2, dir: Vector2, r: float) -> void:
+	var f := Feedback.instance
+	if f == null:
+		return
+	for it in plan_growth(accents, GrowthStep.stage(level), pos, dir, r):
+		var v: SkillVfxData = it["vfx"]
+		var at: Vector2 = it["pos"]
+		var to: Vector2 = it["dir"]
+		var fit: float = it["fit"]
+		var go := func() -> void: Feedback.vfx_burst(v, at, to, 0, fit)
+		if float(it["delay"]) <= 0.0:
+			go.call()
+		else:
+			f.get_tree().create_timer(float(it["delay"]), false).timeout.connect(go)
+
+
+## 얹을 그림 목록 (순수): [{vfx, pos, dir, fit, delay}].
+static func plan_growth(accents: Array[StageAccent], stage: int, pos: Vector2, dir: Vector2, r: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var fwd := dir.normalized() if dir.length_squared() > 0.0001 else Vector2.RIGHT
+	var side := fwd.orthogonal()
+	for acc in accents:
+		if acc == null or acc.vfx == null or stage < acc.from_stage:
+			continue
+		for i in acc.points.size():
+			var off := fwd * acc.points[i].x + side * acc.points[i].y
+			var d := off.normalized() if acc.dir_mode == StageAccent.Dir.OUT and off.length_squared() > 0.0001 else fwd
+			out.append({"vfx": acc.vfx, "pos": pos + off * r, "dir": d, "fit": r * acc.size_k, "delay": acc.delay + acc.step * i})
+	return out
