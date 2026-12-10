@@ -74,7 +74,7 @@ func test_hero_charge_is_the_blade_storm() -> void:
 	assert_object(s).is_not_null()
 	assert_str(String(s.id)).is_equal("haeil")  # 젖음 짝·패가 id로 찾는다
 	assert_object(s.look).is_not_null()
-	assert_float(s.radius).is_equal(250.0)
+	assert_float(s.radius).is_equal(330.0)
 	assert_float(s.cone_deg).is_equal(220.0)
 	assert_int(s.cut_count(0.0)).is_equal(8)
 	assert_int(s.cut_count(1.0)).is_equal(18)
