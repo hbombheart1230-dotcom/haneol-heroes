@@ -155,7 +155,7 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 	var ok := dodged(r, snap != null and a.contains(snap as Vector2))
 	e.set_meta(OKS if ok else FAILS, int(e.get_meta(OKS if ok else FAILS, 0)) + 1)
 	if GameTime.clock.is_valid():  # 시뮬 기록 (피하기 비율 맞추기)
-		print("[vs-dodge] %s %s" % ["ok" if ok else "fail", String(p.hero.id) if p and p.hero else "?"])
+		print("[vs-dodge] %s %s %s in %s" % ["ok" if ok else "fail", String(p.hero.id) if p and p.hero else "?", EnemyAttack.Result.keys()[r], snap != null and a.contains(snap as Vector2)])
 	if not ok:
 		return
 	e.set_meta(OPEN, true)
