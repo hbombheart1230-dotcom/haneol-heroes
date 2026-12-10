@@ -105,6 +105,8 @@ extends Resource
 @export var check_lock_color: Color = Color(0.22, 0.21, 0.23, 0.9)
 @export var check_window_k_mult: float = 4.0
 ## 셈 시작에 영웅 반대쪽으로 뒤로 내닫기 (px, 0이면 끔)·빠르기 (이동 × 배율). 창이 열릴 때 작은 헛몸짓 (px, 빠르기).
+## 셈 시작 밀치기 (사용자 12-10 "확 밀어내고 거리 벌리고"): 붙어 있는 영웅을 충격파로 밀쳐 낸 뒤 뒤로 내닫는다. 붉은 예고, 핀 고정 없음 (비면 끔).
+@export var check_shove_attack: EnemyAttackData
 @export var check_backdash_px: float = 0.0
 @export var check_backdash_speed: float = 3.0
 @export var check_feint_px: float = 0.0

@@ -50,24 +50,27 @@ static func on_hit(e: Enemy, f: BossFrameData) -> void:
 
 ## 무력화 체크 셈 동안 창 밖 맞음 (BossCheckWindows.on_hit): 연타 길이·쿨다운 없이 곧장 털기. 큰 박자 잠금·멈춤을 잠깐 풀고 끼운 뒤,
 ## 친 뒤·끊긴 뒤 큰 박자 공격과 잠금을 되돌린다. 우두머리가 준비(뒤로 내닫는 중 포함)이고 영웅이 무적이 아니며 털기 거리 안일 때만.
-static func punish_now(e: Enemy, f: BossFrameData) -> bool:
+static func punish_now(e: Enemy, f: BossFrameData, atk: EnemyAttackData = null) -> bool:
 	var a := e.attack
 	var p := MetaRef.valid(e.target) as Player
-	if f == null or f.greed_attack == null or a == null or p == null or p.is_dead() or p.is_invulnerable() or e.has_meta(BEFORE):
+	if atk == null and f:
+		atk = f.greed_attack  # 셈 시작 밀치기는 check_shove_attack을 넘긴다
+	if f == null or atk == null or a == null or p == null or p.is_dead() or p.is_invulnerable() or e.has_meta(BEFORE):
 		return false
 	if a.state != EnemyAttack.State.READY or a.is_chaining() or BossBreak.broken(e) or e.is_stunned():
 		return false
-	if e.global_position.distance_to(p.global_position) > f.greed_attack.trigger_range:
+	if e.global_position.distance_to(p.global_position) > atk.trigger_range:
 		return false
 	var lock: Variant = a.get_meta(BossBigBeat.LOCK) if a.has_meta(BossBigBeat.LOCK) else null
 	a.remove_meta(BossBigBeat.LOCK)
 	var before := a.data
-	if not AttackSwap.to(a, f.greed_attack) or not a.begin_windup(e.global_position, p):
+	if not AttackSwap.to(a, atk) or not a.begin_windup(e.global_position, p):
 		AttackSwap.relock(a, before, lock != null)  # 잠금을 잠깐 푼 것을 되돌림
 		return false
 	e.set_meta(BEFORE, before)
 	e.set_meta(PUNISH, before)
-	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
+	if atk == f.greed_attack:  # 셈 시작 밀치기는 털기 수에 안 셈
+		e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 	BossFrameStep.stop(e)
 	EnemyActions.on_windup(e)
 	return true

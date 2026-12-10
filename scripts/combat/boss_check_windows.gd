@@ -28,6 +28,8 @@ const PUNISHED := &"check_win_punished"
 const OPENED := &"check_windows_opened"
 const LOCKS := &"check_windows_locked"
 const HITS := &"check_window_hits"
+## 셈 시작 밀치기가 나가는 중: 끝나면 뒤로 내닫고, 그때까지 창을 열지 않는다.
+const BACK_PENDING := &"check_win_back_pending"
 
 
 static func on(f: BossFrameData) -> bool:
@@ -40,6 +42,13 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 		return
 	stop(e)
 	e.set_meta(START, EnemyAttack.now_sec())
+	if f.check_shove_attack and BossFrameGreed.punish_now(e, f, f.check_shove_attack):
+		e.set_meta(BACK_PENDING, true)  # 밀친 뒤 (tick) 뒤로 내닫는다
+		return
+	_backdash(e, f)
+
+
+static func _backdash(e: Enemy, f: BossFrameData) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if p and f.check_backdash_px > 0.0:
 		var off := backdash(e.global_position, p.global_position, f.check_backdash_px, view_of(e))
@@ -48,7 +57,7 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 
 ## 체크가 끝났다 (성공·실패·접힘).
 static func stop(e: Enemy) -> void:
-	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED, SPAN, DRAINED]:
+	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED, SPAN, DRAINED, BACK_PENDING]:
 		e.remove_meta(k)
 
 
@@ -84,6 +93,12 @@ static func take(e: Enemy, f: BossFrameData, amount: float) -> float:
 ## 매 틱 (BossBreakCheck.tick, 체크 중): 영웅이 다가오면 창을 연다.
 static func tick(e: Enemy, f: BossFrameData) -> void:
 	if not on(f) or not e.has_meta(START):
+		return
+	if e.has_meta(BACK_PENDING):
+		if e.has_meta(BossFrameGreed.BEFORE):
+			return  # 밀치기 예고·치기 중: 창 없음
+		e.remove_meta(BACK_PENDING)
+		_backdash(e, f)
 		return
 	var p := MetaRef.valid(e.target) as Player
 	var now := EnemyAttack.now_sec()
