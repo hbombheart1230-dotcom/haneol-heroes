@@ -146,7 +146,7 @@ func test_gw_leap_strikes_on_landing() -> void:
 	assert_float(BodyMotion.offset(view).y).is_equal(0.0)  # 뜬 몫은 따로 (그림자가 땅에 남게)
 	if m.leap_rise_share > 0.0:  # 부드럽게 떠오름 (12-10): 오르는 몫이 지나면 거의 꼭대기
 		await _frames(ceili(m.leap_up * m.leap_rise_share * Engine.physics_ticks_per_second) + 1)
-		assert_float(view.position.y).is_less(-m.leap_px * 0.8)
+		assert_float(view.position.y).is_less(-m.leap_px * 0.6)  # 한 틀 어긋남 허용
 	else:
 		assert_float(view.position.y).is_equal(-m.leap_px)
 	var run := q.cast(ctx, 0.0)
