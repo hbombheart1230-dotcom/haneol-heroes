@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 보스 틀 적장 이빨 (12-10, 틀이 걸린 우두머리만): 욕심 벌 털기 (쉬지 않고 때리면 충격파, 내닫기·틈이 사슬을 끊음, 허락된 상태만,
-## 영웅 체력 몫 피해·밀치기만), 몰아치기 (공격 사이 틈 ×gap_mult, 큰 쓸기 3연 — 다음 타 예고 0.45초 이상), 회복 끝 비켜서기.
+## 영웅 체력 몫 피해·밀치기만), 몰아치기 (공격 사이 틈 ×gap_mult, 몫 피해 이어치기 예고 바닥 0.45초), 회복 끝 비켜서기.
 ## 틀 없는 우두머리는 그대로.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
@@ -193,36 +193,10 @@ func test_gap_mult_framed() -> void:
 		else:
 			assert_float(n.recovery).is_equal_approx(o.recovery, 0.001)  # 이어치기 안 틈은 그대로
 		assert_float(n.miss_recovery).is_equal(o.miss_recovery)  # 빗나간 돌진 빈틈 그대로
-	var cone: EnemyAttackData = c.patterns[0]
-	assert_float(cone.follow_up.follow_up.recovery).is_equal_approx(BOSS.patterns[0].follow_up.follow_up.recovery * 0.7, 0.001)
+	var dash: EnemyAttackData = c.patterns[4]  # 내닫기 연타 마무리 (duel_combo3)
+	assert_float(dash.follow_up.follow_up.follow_up.recovery).is_equal_approx(BOSS.patterns[4].follow_up.follow_up.follow_up.recovery * 0.7, 0.001)
 	var ph: EnemyAttackData = c.phases[0].patterns[2]
 	assert_float(ph.cooldown).is_equal_approx((BOSS.phases[0].patterns[2] as EnemyAttackData).cooldown * 0.7, 0.001)
-
-
-func test_big_swing_chain() -> void:
-	var cone: EnemyAttackData = BOSS.patterns[0]
-	assert_bool(cone.counter_cue).is_true()
-	assert_float(cone.angle_degrees).is_equal(110.0)
-	var hits: Array[EnemyAttackData] = []
-	var x := cone.follow_up
-	while x:
-		hits.append(x)
-		x = x.follow_up
-	assert_int(hits.size()).is_between(1, 2)  # 2~3연
-	var b := _boss()
-	assert_int(BossFrame.hit_damage(b, cone, player)).is_equal(roundi(200 * FRAME.big_hit_frac))  # 첫 타 큰 수 그대로
-	for i in hits.size():
-		var h := hits[i]
-		assert_bool(h.counter_cue).is_false()  # 받아치기 신호는 첫 타에만
-		assert_float(h.windup).is_greater_equal(0.45)
-		var last := i == hits.size() - 1
-		if last:
-			assert_float(h.frame_hp_frac).is_between(0.23, 0.27)
-		else:
-			assert_float(h.frame_hp_frac).is_between(0.1, 0.12)
-		assert_int(BossFrame.hit_damage(b, h, player)).is_equal(roundi(200 * h.frame_hp_frac))
-	var u := _boss(UnframedBoss.of(BOSS))
-	assert_int(BossFrame.hit_damage(u, hits[0], player)).is_equal(BigHit.damage(u, hits[0], player))  # 틀 없으면 몫 없음
 
 
 func test_chain_read_keeps_min_tell() -> void:
@@ -230,7 +204,7 @@ func test_chain_read_keeps_min_tell() -> void:
 	player._since_dash_start = 0.3
 	player.grant_invulnerability(0.15)
 	var a := b.attack
-	a.data = BOSS.patterns[0].follow_up
+	a.data = BOSS.patterns[4].follow_up.follow_up.follow_up  # 연타 셋째 (예고 0.6)
 	a._chained = true
 	assert_bool(a.begin_windup(b.global_position, player)).is_true()
 	EnemyActions.on_windup(b)

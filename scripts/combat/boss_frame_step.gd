@@ -4,6 +4,7 @@ extends RefCounted
 ## 우두머리가 영웅 옆으로 (조금 뒤로 섞어) step_px만큼 빠르게 비켜 선다 — 끝난 자리에 서서 맞아 주지 않게. 옆은 번갈아.
 ## 이동은 EnemySteer.chase가 velocity_of로 가져간다 (따라붙는 내닫기와 같은 길: 걷기 대신, move_and_slide·걸을 곳 안 그대로).
 ## 다음 공격 예고가 열리면(바쁨) 걷기 계산을 안 하므로 저절로 끝난다. 무력화·기절·체크·광폭 외침·단계 무적·큰 박자면 그만.
+## 맞서는 장수(BossDuelData)는 backdash_after 공격(연타 마무리) 뒤엔 옆걸음 대신 영웅 반대쪽으로 빠르게 뒤로 내닫는다.
 ## 틀이 없으면 아무것도 안 함.
 
 ## 진행 중인 비켜서기 {dir, left, last, stuck}.
@@ -11,6 +12,8 @@ const STEP := &"frame_step"
 ## 지난 틱의 공격 상태 (회복 → 쉼 넘어감을 본다), 다음 옆 (1·-1).
 const LAST_STATE := &"frame_step_state"
 const SIDE := &"frame_step_side"
+## 회복 중인 공격 이름 (회복이 끝날 때 무엇 뒤인지 — 그때는 이미 다음 공격으로 바뀌어 있다).
+const LAST_NAME := &"frame_step_last"
 ## 비켜 선 수 (시험·시뮬 기록).
 const COUNT := &"frame_steps"
 
@@ -40,6 +43,8 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 		return
 	var prev := int(e.get_meta(LAST_STATE, -1))
 	e.set_meta(LAST_STATE, int(a.state))
+	if a.state == EnemyAttack.State.RECOVER and a.data:
+		e.set_meta(LAST_NAME, a.data.resource_name)
 	if e.has_meta(STEP):
 		_advance(e, f)
 	elif prev == EnemyAttack.State.RECOVER and a.state == EnemyAttack.State.READY and can_step(e):
@@ -51,10 +56,17 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if p == null:
 		return
+	var duel := BossDuelData.of_data(e.data)
+	var to_hero := p.global_position - e.global_position
+	if duel and String(e.get_meta(LAST_NAME, "")) in duel.backdash_after:  # 연타 마무리 뒤: 곧장 뒤로 내닫아 빠짐
+		e.set_meta(STEP, {"dir": step_dir(to_hero, 0.0, 1.0), "left": duel.backdash_px, "last": e.global_position, "stuck": 0.0,
+			"speed": duel.backdash_speed_mult})
+		e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
+		return
 	var side := float(e.get_meta(SIDE, 1.0))
 	e.set_meta(SIDE, -side)
-	e.set_meta(STEP, {"dir": step_dir(p.global_position - e.global_position, side, f.step_back), "left": f.step_px,
-		"last": e.global_position, "stuck": 0.0})
+	e.set_meta(STEP, {"dir": step_dir(to_hero, side, f.step_back), "left": f.step_px,
+		"last": e.global_position, "stuck": 0.0, "speed": f.step_speed_mult})
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 
 
@@ -84,7 +96,7 @@ static func velocity_of(e: Enemy) -> Vector2:
 	if f == null:
 		return Vector2.INF
 	var s: Dictionary = e.get_meta(STEP)
-	var v := e.move_speed * f.step_speed_mult * e.speed_scale()
+	var v := e.move_speed * float(s.get("speed", f.step_speed_mult)) * e.speed_scale()
 	var dt := e.get_physics_process_delta_time()
 	if dt > 0.0:
 		v = minf(v, float(s["left"]) / dt)  # 남은 거리를 넘지 않는다

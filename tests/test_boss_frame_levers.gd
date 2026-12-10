@@ -202,6 +202,8 @@ func test_two_speed_tells_in_data() -> void:
 		var msg := "%s windup %.2f dmg %d" % [a.resource_name, a.windup, a.damage]
 		if BigHit.is_big(a):
 			assert_float(a.windup).override_failure_message(msg).is_between(1.0, 1.3)
+		elif a.resource_name == "duel_dash":  # 맞서는 장수 내닫아 들어오기: 짧은 붉은 줄 0.3~0.35초 (12-10)
+			assert_float(a.windup).override_failure_message(msg).is_between(0.3, 0.35)
 		elif a.windup < 0.8:
 			small += 1
 			assert_float(a.windup).override_failure_message(msg).is_between(0.45, 0.6)
