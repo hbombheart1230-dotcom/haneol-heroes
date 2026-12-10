@@ -99,11 +99,14 @@ func test_summoned_hero_model_is_warmed_with_the_stage() -> void:
 	var yi := load("res://data/heroes/yi_sun_sin.tres") as HeroData
 	var l: Live3DHeroData = EnemySprite3D.PV3D.live_data(yi)
 	if l == null:
-		return  # 3D 모델이 없는 판 (모델 파일 빠진 PC)
+		print("[skip] test_summoned_hero_model_is_warmed_with_the_stage: 순신 3D 모델 없음")  # 모델 파일 빠진 PC
+		return
 	EnemySprite3D.warm([])
 	EnemySprite3D.warm_hero(yi)
-	assert_array(EnemySprite3D.warmed()).contains([l.model_path])
-	assert_bool(EnemySprite3D._jobs.any(func(j: Array) -> bool: return j[0] == l)).is_true()
+	assert_array(EnemySprite3D._pre_hero.pending()).contains([l.model_path])
+	assert_object(EnemySprite3D._jobs[0][0]).is_same(l)  # 영웅 리그를 먼저
+	EnemySprite3D.warm_hero(null)  # 부를 영웅 없는 판: 쥔 모델을 놓는다
+	assert_array(EnemySprite3D._pre_hero.pending()).is_empty()
 	ProjectSettings.set_setting(EnemySprite3D.Switch.SETTING, false)
 	EnemySprite3D.warm([])
 	EnemySprite3D.warm_hero(yi)

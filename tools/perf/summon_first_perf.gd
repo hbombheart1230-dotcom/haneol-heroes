@@ -1,9 +1,9 @@
 extends SceneTree
 ## 첫 부르기 멈칫 재기 (같이 싸우는 영웅, 12-10): 실제 main 장면 원정 판에서 무대 띠가 지난 뒤 부르기를 누르고
 ## 그 뒤 FRAMES프레임의 최대 프레임(ms)·그리기 CPU(ms)를 적는다. skip=extra면 판 시작 예열에서 불려 올 영웅을 뺀다 (전).
-## godot --path . --resolution 720x1280 -s res://tools/perf/summon_first_perf.gd -- <고른 영웅 id> <전장 id> [skip=extra|warm] [nocutin] [twice]
+## godot --path . --resolution 720x1280 -s res://tools/perf/summon_first_perf.gd -- <고른 영웅 id> <전장 id> [skip=extra] [nocutin] [twice]
 ## nocutin: 컷인 빼고 (원인 나누기), twice: 물러간 뒤 한 번 더 (첫 사용 비용인지 늘 드는 비용인지). SLOW 줄 = 33ms 넘는 프레임.
-## 결과 줄: SUMMONFIRST <고른 영웅> <주인 영웅> <warm|nowarm> max_ms <ms> render_ms <ms> frame <n> warmup_ms <ms>
+## 결과 줄: SUMMON<n> <고른 영웅> <주인 영웅> <warm|nowarm> ok <bool> call_ms <누른 틀 ms> max_ms <ms> render_ms <ms> frame <n> warmup_ms <ms>
 
 const FRAMES := 60
 
