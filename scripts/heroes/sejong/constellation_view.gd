@@ -1,0 +1,44 @@
+class_name ConstellationView
+extends RefCounted
+## 성좌진 겨눔 화면 상자 (ConstellationSkill에서 뗌): 카메라에 보이는 곳에서 margin만큼 안쪽.
+## wide > 1이면 가로만 그만큼 넓힌다 — 끌어서 거리를 고른 조준만 (사용자 12-10 '기 모으며 조준할 때 가로가 답답해').
+## 부르기(끌지 않음)는 wide 1 그대로 (끈 세기 1 = 820px가 우두머리 위로 몰리던 14.1 문제, SkillContext.aim_reach_chosen).
+
+
+## 화면 상자 (월드 좌표). 카메라가 없거나 margin < 0이면 빈 Rect2 (= 자르지 않음).
+static func box(node: Node, margin: float, wide: float = 1.0) -> Rect2:
+	var vp := node.get_viewport() if node and node.is_inside_tree() else null
+	var cam := vp.get_camera_2d() if vp else null
+	if margin < 0.0 or cam == null:
+		return Rect2()
+	var half := (CameraView.half(vp, cam) - Vector2.ONE * margin).maxf(0.0)
+	half.x *= maxf(wide, 1.0)
+	return Rect2(CameraView.center(cam) - half, half * 2.0)
+
+
+## origin에서 dir로 상자 끝까지의 거리 (상자가 없으면 끝 없음).
+static func reach(node: Node, origin: Vector2, dir: Vector2, margin: float, wide: float = 1.0) -> float:
+	var b := box(node, margin, wide)
+	if not b.has_area() or dir.length_squared() < 0.0001:
+		return INF
+	var k := ConstellationSkill.fit_scale(origin, PackedVector2Array([origin + dir.normalized() * 100000.0]), b.position, b.end)
+	return maxf(k * 100000.0, 0.0)
+
+
+## 조준 끝(월드)이 보이는 화면(margin 안쪽, 넓히지 않은 상자) 밖이면, 그 방향 화면 가장자리에 붓 화살촉 하나 (canvas 기준 자리).
+## 반환: 그렸는지. 색은 조준 먹 (빨강·금 없음).
+static func edge_mark(canvas: Node2D, end_world: Vector2, margin: float, d: ChargeMarkerData, c: float) -> bool:
+	var b := box(canvas, maxf(margin, 0.0))
+	if not b.has_area() or b.has_point(end_world):
+		return false
+	var from := canvas.global_position
+	var dir := end_world - from
+	if dir.length_squared() < 0.0001:
+		return false
+	var k := ConstellationSkill.fit_scale(from.clamp(b.position, b.end), PackedVector2Array([from.clamp(b.position, b.end) + dir]), b.position, b.end)
+	var at := from.clamp(b.position, b.end) + dir * k - from
+	var a := lerpf(d.aim_alpha_min, d.aim_alpha_max, c)
+	var sz := Vector2.ONE * d.aim_line_width * 12.0
+	InkPaint.stamp(canvas, InkPaint.SPLAT, at, dir.angle(), sz * 1.3, Color(d.aim_fill, minf(d.aim_fill.a * a * 2.5, 0.8)))
+	InkPaint.stamp(canvas, InkPaint.ARROW_HEAD, at, dir.angle(), sz, Color(d.aim_ink, d.aim_ink.a * a))
+	return true

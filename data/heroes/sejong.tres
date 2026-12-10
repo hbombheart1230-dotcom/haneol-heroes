@@ -223,6 +223,7 @@ max_stars = 10
 reach = 525.0
 steer_min_reach = 260.0
 steer_max_reach = 820.0
+aim_view_wide = 1.5
 spread_degrees = 100.0
 aim_body_reach = 1.0
 aim_view_margin = 70.0
