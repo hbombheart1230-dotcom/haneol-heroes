@@ -25,6 +25,8 @@ extends SkillDef
 ## (사용자 14.1 "사정거리가 짧아 — 끌어서 조정하게, 결정권을 길게"). 화면 안쪽(aim_view_margin)에서 자른다. 끌지 않으면 예전 자동.
 @export var steer_min_reach: float = 0.0
 @export var steer_max_reach: float = 0.0
+## 끌어 거리를 고른 조준만 화면 상자 가로를 이 배로 (세로 그대로, ConstellationView — 사용자 12-10 '가로가 답답해'). 1 = 화면 안.
+@export var aim_view_wide: float = 1.0
 @export var line_width: float = 50.0
 @export var damage: int = 30
 ## 별 사이 맞는 띠 그림: 선 판정 폭 그대로 (line_width + 적 몸 둘) 옅게 깔고, 그 위에 가는 별빛 선.
@@ -175,10 +177,10 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 			far = to.length()  # 마지막 별(큰 별)은 겨눈 적에게 정확히
 	var exact := steers_reach() and charge_aim and ctx.aim_steered and ctx.aim_reach_chosen  # 부르기는 거리를 고르지 않음
 	if exact:  # 끌어 고른 거리 (화면 끝에서 자름)
-		far = minf(steer_far(ctx.aim_power), view_reach(ctx.player, from, dir))
+		far = minf(steer_far(ctx.aim_power), view_reach(ctx.player, from, dir, aim_view_wide))
 	var pts := star_points(from, dir, star_count(charge), far, reach * 0.45, exact, charge)  # 가운데 별은 가까워도 reach의 0.45 이상
 	var last := pts[pts.size() - 1]
-	var shown := in_view(ctx, pts, far > 0.0)
+	var shown := in_view(ctx, pts, far > 0.0, aim_view_wide if exact else 1.0)
 	# 버림: 큰 별(다 모은 마지막 별)이 화면 밖이라 버려졌으면 큰 별도 없다 (남은 별에 옮겨 박지 않음 — 부르기에서 우두머리 위로 몰림)
 	var core := not view_drop_outside or shown[shown.size() - 1] == last
 	var run := StarChainRun.new(self, ctx, shown, _is_full(charge) and core, charge)
@@ -189,13 +191,12 @@ func cast(ctx: SkillContext, charge: float) -> SkillRun:
 
 ## 별들을 보이는 화면 안 (aim_view_margin만큼 안쪽)으로. 카메라가 없으면 그대로.
 ## keep_last: 마지막 별이 겨눈 적 자리면(far > 0) 그대로 (가장자리 적도 맞게). 끌어 겨눔·대상 없음이면 마지막 별도 당긴다.
-func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false) -> PackedVector2Array:
-	var vp := ctx.player.get_viewport() if ctx.player and ctx.player.is_inside_tree() else null
-	var cam := vp.get_camera_2d() if vp else null
-	if aim_view_margin < 0.0 or cam == null:
+func in_view(ctx: SkillContext, pts: PackedVector2Array, keep_last := false, wide := 1.0) -> PackedVector2Array:
+	var b := ConstellationView.box(ctx.player, aim_view_margin, wide)  # 흔들림 뺀 화면 (겨눔), 끌어 고른 조준만 가로 wide배
+	if not b.has_area():
 		return pts
-	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
-	var c := CameraView.center(cam)  # 흔들림 뺀 화면 (겨눔)
+	var half := b.size * 0.5
+	var c := b.get_center()
 	var n := pts.size() - (1 if keep_last else 0)
 	if view_drop_outside:
 		return drop_outside(pts, n, c - half, c + half)
@@ -372,10 +373,12 @@ func draw_aim(canvas: CanvasItem, c: float, dir: Vector2, d: ChargeMarkerData, p
 	var pts := PackedVector2Array([Vector2.ZERO])
 	if steers_reach():
 		var at := (canvas as Node2D).global_position if canvas is Node2D else Vector2.ZERO
-		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), minf(steer_far(power), view_reach(canvas, at, dir)), -1.0, true, c))
+		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), minf(steer_far(power), view_reach(canvas, at, dir, aim_view_wide)), -1.0, true, c))
 	else:
 		pts.append_array(star_points(Vector2.ZERO, dir, star_count(c), -1.0, -1.0, false, c))
 	ChargeAim.draw_polyline_aim(canvas, pts, line_width, c, d)
+	if canvas is Node2D and aim_view_wide > 1.0:  # 끝이 화면 밖이면 가장자리에 방향 표시
+		ConstellationView.edge_mark(canvas as Node2D, (canvas as Node2D).global_position + pts[pts.size() - 1], aim_view_margin, d, c)
 	return true
 
 
@@ -389,12 +392,5 @@ func steer_far(power: float) -> float:
 
 
 ## origin에서 dir로 화면 안쪽(aim_view_margin) 상자 끝까지의 거리 (카메라가 없거나 당기지 않으면 끝 없음).
-func view_reach(node: Node, origin: Vector2, dir: Vector2) -> float:
-	var vp := node.get_viewport() if node and node.is_inside_tree() else null
-	var cam := vp.get_camera_2d() if vp else null
-	if aim_view_margin < 0.0 or cam == null or dir.length_squared() < 0.0001:
-		return INF
-	var half := (vp.get_visible_rect().size / cam.zoom * 0.5 - Vector2.ONE * aim_view_margin).maxf(0.0)
-	var c := CameraView.center(cam)  # 흔들림 뺀 화면 (겨눔)
-	var k := fit_scale(origin, PackedVector2Array([origin + dir.normalized() * 100000.0]), c - half, c + half)
-	return maxf(k * 100000.0, 0.0)
+func view_reach(node: Node, origin: Vector2, dir: Vector2, wide := 1.0) -> float:
+	return ConstellationView.reach(node, origin, dir, aim_view_margin, wide)
