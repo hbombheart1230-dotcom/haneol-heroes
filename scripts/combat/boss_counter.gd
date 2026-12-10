@@ -36,10 +36,22 @@ static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 	var fb := Feedback.instance
 	if fb and fb.fx:
 		fb.fx.add_ring(e.global_position, d.ring_radius, d.window, d.color)
+		cue_flash(e, fb.fx, sp.target if sp else null, d)
 	var p := MetaRef.valid(sp.target if sp else null) as Node
 	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p else null
 	if caster:
 		caster.open_counter(d.window)
+
+
+## '지금 받아쳐라' 흰 먹 번쩍 (창 여는 순간 한 번): 몸에 붙은 흰 붓 고리 + 영웅 쪽 칼 높이 흰 획. 시뮬에선 안 함.
+static func cue_flash(e: Enemy, fx: FxLayer, target: Node2D, d: BossCounterData) -> void:
+	if d.cue_time <= 0.0 or GameTime.clock.is_valid():
+		return
+	var br := e.body_radius * e.size_mult
+	fx.add_ring(e.global_position, br * d.cue_ring_k, d.cue_time, d.cue_color)
+	var to := (target.global_position - e.global_position) if target and is_instance_valid(target) else Vector2.RIGHT
+	var chest := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * 0.6)
+	fx.add_slash(chest, chest + to.normalized() * br * d.cue_glint_len, d.cue_glint_width, d.cue_time, d.cue_color)
 
 
 ## 영웅이 반격을 냈다 (SkillCaster.cast COUNTER): 금빛 창이 열린 우두머리를 ARM_TIME초 '받아칠 수 있음'으로.
