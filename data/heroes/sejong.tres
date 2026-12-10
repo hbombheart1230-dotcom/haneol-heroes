@@ -1,9 +1,13 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Script" path="res://scripts/data/constellation_hold_look.gd" id="hold_look_s"]
+[ext_resource type="Resource" path="res://data/voice/sejong.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
+[ext_resource type="Resource" path="res://data/heroes/charge_steps/sejong.tres" id="charge_steps"]
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/skills/skill_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/sejong.png" id="card_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/heroes/sejong_chosen.png" id="select_art"]
 [ext_resource type="Resource" path="res://data/upgrades/sejong.tres" id="9_upgrades"]
 [ext_resource type="Resource" path="res://data/upgrades/sejong_major.tres" id="10_major"]
 [ext_resource type="Resource" path="res://assets/sprites/sejong/sejong.tres" id="8_sheet"]
@@ -16,23 +20,91 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/constellation.png" id="i_constellation"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/sundial.png" id="i_sundial"]
 [ext_resource type="Resource" path="res://data/intro/story_sejong.tres" id="story"]
+[ext_resource type="Resource" path="res://data/vfx/sejong_cast.tres" id="vfx_cast"]
+[ext_resource type="Resource" path="res://data/vfx/sejong_hit.tres" id="vfx_hit"]
+[ext_resource type="Resource" path="res://data/vfx/sejong_impact.tres" id="vfx_impact"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_jeongeum.tres" id="vs_jeongeum"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_meteor.tres" id="vs_meteor"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_rain.png" id="t_star_rain"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_land.tres" id="vs_rain_land"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_rain_hit.tres" id="vs_rain_hit"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_constellation.tres" id="vs_constellation"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_star_shower.tres" id="vs_star_shower"]
+[ext_resource type="Resource" path="res://data/vfx/skill/sejong_sundial.tres" id="vs_sundial"]
+[ext_resource type="Resource" path="res://data/heroes/dash/sejong.tres" id="dash_style"]
+[ext_resource type="Texture2D" path="res://assets/vfx/meteor.png" id="fall_art"]
+[ext_resource type="Texture2D" path="res://assets/vfx/star_fall.png" id="star_fall"]
+[ext_resource type="Texture2D" path="res://assets/vfx/glyphs.png" id="ring_art"]
+[ext_resource type="Resource" path="res://data/heroes/charge/sejong.tres" id="charge_marker"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/sejong.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/ui/hero_cut/sejong.png" id="line_art"]
+[ext_resource type="Resource" path="res://data/heroes/levels/sejong_level_up.tres" id="lv_up"]
+[ext_resource type="Resource" path="res://data/campaigns/sejong.tres" id="campaign"]
+[ext_resource type="Resource" path="res://data/heroes/dash_look/sejong.tres" id="dash_look"]
+[ext_resource type="Resource" path="res://data/heroes/dash_dir/sejong.tres" id="dash_dir"]
+[ext_resource type="Resource" path="res://data/heroes/dash_trail/sejong.tres" id="dash_trail"]
 
+[ext_resource type="Resource" path="res://data/ui/select_auras/sejong.tres" id="select_aura"]
+[ext_resource type="Resource" path="res://data/vfx/sejong_splash.tres" id="vfx_splash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/sundial_hand.png" id="t_sundial_hand"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ink_edge.png" id="t_ink_edge"]
+[ext_resource type="Resource" path="res://data/heroes/look/sejong.tres" id="look_growth"]
 [sub_resource type="Resource" id="Attack"]
 script = ExtResource("2_attack")
+throw_backstep = 18.0
 melee_interval = 0.7
 melee_range = 90.0
 melee_arc_degrees = 120.0
 melee_damage = 8
+use_melee = false
+step_gap_mults = PackedFloat32Array(0.764, 0.655, 0.727)
 melee_knockback = 100.0
-ranged_interval = 0.55
+swing_color = Color(0.9, 0.6, 0.15, 0.95)
+melee_recoil = 3.0
+ranged_interval = 0.5
 ranged_range = 600.0
-ranged_damage = 14
-ranged_speed = 760.0
-ranged_lifetime = 0.85
+manual_aim_far = 1100.0
+aim_back_penalty = 1.5
+throw_face_time = 0.3
+skill_face_time = 0.3
+face_turn_speed = 900.0
+throw_move_mult = 0.9
+throw_while_moving = true
+ranged_damage = 12
+ranged_speed = 1600.0
+ranged_lifetime = 0.4
+ranged_knockback = 120.0
+ranged_splash_radius = 130.0
+ranged_splash_mult = 0.5
+ranged_splash_vfx = ExtResource("vfx_splash")
+ranged_splash_forks = 2
+ranged_splash_ring = 60.0
+ranged_splash_fork_gap = 0.07
+ranged_splash_fork_width = 16.0
+ranged_splash_fork_time = 0.32
+ranged_splash_fork_sfx = &"mat_glyph"
+glyph_px = 110
+proj_trail_color = Color(1, 0.8, 0.3, 0.5)
+proj_trail_len = 70.0
+release_delay = -1.0
+ranged_anim = &"throw"
+ranged_anim_time = 0.44
+release_offset = Vector2(30, 52)
 ranged_glyphs = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"
-
+melee_delay = -1.0
+engage_mult = 1.0
+melee_hit_sfx = &"w_scroll"
+heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_tap"]
 script = ExtResource("s0")
+counter_tags = PackedStringArray("auto", "attach")
+growth = true
+top_plus_props = PackedStringArray("glyphs")
+top_plus_text = "ㅈ"
+launch_px = 0.0
+glyph_hit_radius = 46.0
+max_rings = 2
+boss_soft = true
 sfx = &"magic"
 icon = ExtResource("i_jeongeum")
 id = &"jeongeum"
@@ -40,42 +112,184 @@ display_name = "정음진"
 cooldown = 6.0
 color = Color(0.86, 0.68, 0.32, 1)
 fx_color = Color(1, 0.85, 0.45, 1)
+vfx_cast = ExtResource("vs_jeongeum")
+vfx_hit = ExtResource("vfx_hit")
+vfx_impact = ExtResource("vfx_impact")
+ring_art = ExtResource("ring_art")
+over_z = 5
+glyph_scale = 1.3
+write_sfx = &"mat_glyph"
+sfx_layers = Array[StringName]([&"gugak_pyeon"])
+first_tick_buzz = true
+open_stop = 0.04
+cast_anim = &"cast_tap"
+range_rings = false
+cast_lead = -1.0
 
 [sub_resource type="Resource" id="Skill_dash"]
 script = ExtResource("s1")
+counter_tags = PackedStringArray("auto")
+growth = true
+top_plus_props = PackedStringArray("extra_stars")
 sfx = &"magic"
 icon = ExtResource("i_meteor")
 id = &"meteor"
 display_name = "유성"
+element = &"meteor"
 cooldown = 3.0
 color = Color(0.3, 0.45, 0.8, 1)
 fx_color = Color(0.75, 0.85, 1, 1)
+vfx_cast = ExtResource("vfx_cast")
+vfx_hit = ExtResource("vfx_hit")
+vfx_impact = ExtResource("vs_meteor")
+fall_art = ExtResource("fall_art")
+fall_size = 220.0
+impact_sfx = &"gugak_jing"
+cast_anim = &"cast_dash"
+range_rings = false
+cast_lead = 0.08
+
+[sub_resource type="Resource" id="HoldLook_constellation"]
+script = ExtResource("hold_look_s")
+ink_k = 1.7
+twinkle_k = 2.2
+flow_steps = 3
+flow_time = 0.24
 
 [sub_resource type="Resource" id="Skill_charge"]
 script = ExtResource("s2")
+counter_tags = PackedStringArray("big")
+growth = true
+top_plus_props = PackedStringArray("max_stars")
 sfx = &"magic"
 icon = ExtResource("i_constellation")
 id = &"constellation"
 display_name = "성좌진"
 cooldown = 5.0
 color = Color(0.86, 0.68, 0.32, 1)
-fx_color = Color(1, 0.92, 0.6, 1)
+fx_color = Color(0.999, 0.909, 0.512, 1)
+vfx_cast = ExtResource("vfx_cast")
+vfx_hit = ExtResource("vfx_hit")
+vfx_impact = ExtResource("vs_constellation")
+star_burst_vfx = ExtResource("vs_star_shower")
+shower = true
+splash_radius = 110.0
+shower_damage_mult = 1.0
+shower_mult_by_stage = PackedFloat32Array(1.5, 2.4, 2.2, 2)
+shower_min_radius_mult = 0.6
+fall_art = ExtResource("star_fall")
+fall_size = 150.0
+fall_from = Vector2(220, -420)
+fall_angle_deg = 135.0
+fall_delay = 0.35
+star_step = 0.28
+shower_vfx = ExtResource("vs_star_shower")
+shower_ring_time = 0.35
+shower_ring_color = Color(1, 0.88, 0.5, 0.9)
+star_shake = 0.12
+star_sfx = &"gugak_pyeon"
+star_pitch = 0.9
+star_pitch_step = 0.06
+core_radius_mult = 2.6
+core_damage_mult = 2.6
+core_fall_scale = 2.0
+core_delay = 0.14
+core_shake = 0.45
+core_stop = 0.06
+core_vfx_gain = 2
+core_sfx = Array[StringName]([&"gugak_jing", &"gugak_big"])
+rain_art = ExtResource("t_star_rain")
+rain_counts = PackedInt32Array(4, 5, 6, 7, 8)
+rain_sizes = PackedFloat32Array(224, 245, 266, 294, 322)
+rain_color = Color(0.991, 0.909, 0.511, 1)
+rain_height = 300.0
+rain_scatter = 0.8
+rain_early = 0.55
+rain_head_k = 0.37
+rain_land_vfx = ExtResource("vs_rain_land")
+rain_linger = 0.9
+rain_tail_k = 1.0
+rain_hit_vfx = ExtResource("vs_rain_hit")
+aim_assist_deg = 80.0
+aim_assist_range = 600.0
+aim_fallback_nearest = true
+impact_sfx = &"gugak_pyeon"
+cast_anim = &"cast_charge"
+range_rings = false
+charge_scaling = ExtResource("charge_steps")
+charge_aim = true
+charge_aim_auto = true
+max_stars = 10
+reach = 525.0
+steer_min_reach = 260.0
+steer_max_reach = 820.0
+spread_degrees = 100.0
+aim_body_reach = 1.0
+aim_view_margin = 70.0
+view_keep_shape = true
+view_drop_outside = false
+view_min_scale = 0.4
+line_width = 62.0
+spread_by_stage = PackedFloat32Array(70, 100, 115, 130)
+spacing_by_stage = PackedFloat32Array(0.75, 0.9, 1.05, 1.2)
+hold_by_stage = PackedFloat32Array(0.2, 0.5, 0.8, 1.2)
+hold_core_k = 3.2
+hold_band_k = 2.0
+hold_look = SubResource("HoldLook_constellation")
+hold_star_px = 34.0
+near_core_scale = 0.6
+line_core = 14.0
+band_alpha = 0.45
+cast_lead = 0.05
 
 [sub_resource type="Resource" id="Skill_counter"]
 script = ExtResource("s3")
+counter_tags = PackedStringArray("big")
+growth = true
+top_plus_props = PackedStringArray("sweeps")
 icon = ExtResource("i_sundial")
 id = &"sundial"
 display_name = "해시계 멈춤"
+radius = 360.0
+slow_time = 3.0
+zodiac = "자축인묘진사오미신유술해"
+zodiac_size = 40
+mark_art = ExtResource("t_sundial_hand")
+mark_time = 2.0
+mark_size = 84.0
+mark_color = Color(1, 0.84, 0.4, 0.95)
+edge_thick = 110.0
+edge_color = Color(0.06, 0.05, 0.08, 0.7)
+edge_art = ExtResource("t_ink_edge")
+edge_time = 1.0
+release_sfx = &"mat_glyph"
 cooldown = 0.0
-color = Color(0.72, 0.15, 0.12, 1)
+color = Color(0.82, 0.6, 0.2, 1)
 fx_color = Color(1, 0.8, 0.4, 1)
+vfx_cast = ExtResource("vfx_cast")
+vfx_hit = ExtResource("vfx_hit")
+vfx_impact = ExtResource("vs_sundial")
+sfx_layers = Array[StringName]([&"gugak_jing"])
+cast_anim = &"cast_counter"
+range_rings = false
+cast_lead = 0.15
 
 [sub_resource type="Resource" id="Kit"]
 script = ExtResource("3_kit")
+tap_buffer = 0.45
+ranged_taps = true
 tap = SubResource("Skill_tap")
+finisher_recover = 0.35
+dash_auto = true
+dash_auto_cone_deg = 360.0
+dash_auto_needs_touch = false
 dash = SubResource("Skill_dash")
 charge = SubResource("Skill_charge")
 counter = SubResource("Skill_counter")
+combo_finisher_free = true
+skills_at_target = true
+target_default = 400.0
+target_range = 680.0
 counter_window = 1.0
 dash_link_window = 0.45
 hold_threshold = 0.2
@@ -83,26 +297,60 @@ full_charge_time = 1.1
 
 [resource]
 script = ExtResource("1_hero")
+voice = ExtResource("vo_voice")
 id = &"sejong"
+impact_style = 3
 story = ExtResource("story")
 home_stage = &"gyeongbokgung_1433"
+campaign = ExtResource("campaign")
 display_name = "세종"
 card_art = ExtResource("card_art")
+select_art = ExtResource("select_art")
+select_aura = ExtResource("select_aura")
+portrait = ExtResource("portrait")
+line_art = ExtResource("line_art")
 tagline = "천문의 지배자\n문자와 별의 마법"
 playable = true
 body_color = Color(0.72, 0.15, 0.12, 1)
 sprite_sheet = ExtResource("8_sheet")
 sprite_scale = 0.87
 sprite_offset = Vector2(0, -59)
-max_hp = 85
-move_speed = 330.0
+look_growth = ExtResource("look_growth")
+idle_rim_color = Color(1, 0.84, 0.4, 0.7)
+idle_rim_px = 3.0
+idle_rim_jitter = 0.5
+max_hp = 95
+move_speed = 380.0
+move_accel_time = 0.035
+move_decel_time = 0.09
 hurt_invuln_time = 0.6
 evade_invuln_time = 1.0
 dash_distance = 220.0
 dash_duration = 0.12
 max_dash_charges = 3
-dash_recharge_time = 1.0
+dash_recharge_time = 1.2
+shadow_scale = 1.15
+shadow_alpha = 0.34
+run_anim_scale = 0.85
+land_squash = Vector2(1.1, 0.88)
+land_time = 0.12
+land_hold = 0.04
+land_drops = 4
+land_trauma = 0.0
+land_kick_px = 0.0
+stop_slide_px = 6.0
+stop_slide_time = 0.14
 attack = SubResource("Attack")
 kit = SubResource("Kit")
+boss_hp_mult = 1.55
+mid_boss_hp_mult = 1.65
 upgrade_pool = ExtResource("9_upgrades")
 major_pool = ExtResource("10_major")
+level_up = ExtResource("lv_up")
+dash_style = ExtResource("dash_style")
+dash_look = ExtResource("dash_look")
+dash_trail = ExtResource("dash_trail")
+dash_dir = ExtResource("dash_dir")
+charge_marker = ExtResource("charge_marker")
+hit_sfx = Array[StringName]([&"mat_lightning", &"mat_glyph"])
+break_cc_mult = 0.4

@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+; 대마도 어려움+ 뽑기: 물러나며 활 세 발 (1419년 — 조총 없음, 활). 쏠 때 서 있지 않음 R1~R4: 뒷걸음 1.2, 회복 ≤ 0.4,
+; 멀 때만 (min_range 280), 셋째 발 뒤 쓸기 이어치기.
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="Sweep"]
+script = ExtResource("1_atk")
+kind = 3
+anim = &"attack2"
+trigger_range = 220.0
+windup = 0.85
+radius = 240.0
+angle_degrees = 140.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="V3"]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 640.0
+windup = 0.8
+damage = 12
+cooldown = 2.4
+recovery = 0.4
+bypass_cap = true
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.2
+strike_sfx = &"e_bow"
+follow_up = SubResource("Sweep")
+follow_gap = 0.35
+draw_tags = PackedStringArray("ranged")
+
+[sub_resource type="Resource" id="V2"]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 640.0
+windup = 0.8
+damage = 12
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+chain_repeat = true
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.2
+strike_sfx = &"e_bow"
+follow_up = SubResource("V3")
+follow_gap = 0.3
+draw_tags = PackedStringArray("ranged")
+
+[resource]
+script = ExtResource("1_atk")
+kind = 1
+anim = &"attack"
+trigger_range = 640.0
+windup = 0.9
+damage = 12
+cooldown = 2.4
+recovery = 0.3
+bypass_cap = true
+min_range = 280.0
+chain_repeat = true
+projectile_speed = 680.0
+projectile_range = 720.0
+projectile_radius = 14.0
+kite_while_aiming = 1.2
+strike_sfx = &"e_bow"
+follow_up = SubResource("V2")
+follow_gap = 0.3
+draw_name = "물러나며 활 세 발"
+draw_tags = PackedStringArray("ranged")

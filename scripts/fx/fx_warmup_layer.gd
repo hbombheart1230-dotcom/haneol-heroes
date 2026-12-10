@@ -1,0 +1,122 @@
+class_name FxWarmupLayer
+extends Node2D
+## 예열 그리기 (FxWarmup): 모은 그림을 효과가 쓰는 재질마다(그냥·더하기 빛·수묵 셰이더 둘) 사각형·다각형·선으로
+## 거의 투명하게 frames프레임 그리고 사라진다. 셰이더 갈래 컴파일·텍스처 첫 사용·글꼴 크기 그리기를 판 시작 때 치른다.
+## 화면 안(카메라 가운데)에 그려야 잘리지 않는다 (화면 밖은 그리기에서 빠진다). 3D 화면에서도 같은 2D 효과 층이다.
+
+const INK_DECAL := preload("res://shaders/ink_decal.gdshader")
+const INK_VFX := preload("res://shaders/ink_vfx.gdshader")
+const ENEMY_RIM := preload("res://shaders/enemy_rim.gdshader")
+const ENEMY_LIVE := preload("res://shaders/enemy_live.gdshader")  # 3D 우두머리 (등장 순간 첫 컴파일 방지)
+## 거의 안 보이는 불투명도 (0이면 그리기에서 빠질 수 있다).
+const ALPHA := 0.012
+
+var textures: Array = []
+## 기술 이름 (컷인 글씨).
+var words: PackedStringArray = PackedStringArray()
+## 미리 그릴 글자 [글꼴, 글, px, 테두리 px] (글꼴은 크기·테두리마다 글자판을 따로 만든다: 싸우는 중 처음 그리면 폰이 멈칫).
+var texts: Array = []
+## 몇 프레임 그리고 사라질지 (글이 많으면 글을 다 그릴 때까지 늘어난다).
+var frames: int = 2
+## 한 프레임에 처음 그리는 글자 수 상한: 글자판에 새로 그려 넣는 일이 판 시작 한 틀에 몰리지 않게
+## (패 고르기 글자를 넣자 PC debug에서 한 틀 22~62ms, 끊김 12-08). 글자는 한 번 그리면 글꼴이 쥐고 있다.
+const TEXT_CHARS_PER_FRAME := 32
+var _left: int = 0
+## 그림·재질 갈래를 그리는 프레임 수 (원래 frames): 그 뒤로는 글 묶음만 그린다 (그리기 호출이 판 시작 내내 늘지 않게).
+var _full: int = 0
+var _tick: int = 0
+var _chunks: Array = []  # 프레임마다 그릴 글 [[글꼴, 글 조각, px, 테두리], ...]
+var _chunk_i: int = 0
+var _uv := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+var _cols := PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 1)])
+
+
+func _ready() -> void:
+	z_index = 100
+	modulate = Color(1, 1, 1, ALPHA)
+	_chunks = chunks(texts, TEXT_CHARS_PER_FRAME)
+	_full = frames
+	frames = maxi(frames, _chunks.size() + 1)
+	_left = frames
+	for mat in materials():
+		var n := Node2D.new()
+		n.material = mat
+		n.draw.connect(_draw_set.bind(n))
+		add_child(n)
+
+
+## 효과가 쓰는 재질 갈래: 그냥(null), 더하기 빛, 수묵 자국(ink_decal), 기술 입자(ink_vfx), 적 테두리.
+static func materials() -> Array:
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var out: Array = [null, add]
+	for sh in [INK_DECAL, INK_VFX, ENEMY_RIM, ENEMY_LIVE]:
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		out.append(m)
+	return out
+
+
+func _process(_delta: float) -> void:
+	var cam := get_viewport().get_camera_2d()
+	global_position = cam.get_screen_center_position() if cam else Vector2.ZERO
+	if _left <= 0:
+		queue_free()
+		return
+	_left -= 1
+	_tick += 1
+	for c in get_children():  # 재질 갈래는 원래 프레임 수 + 한 번(비우기)만, 글 갈래(null)는 끝까지
+		if (c as CanvasItem).material == null or _tick <= _full + 1:
+			(c as CanvasItem).queue_redraw()
+
+
+func _draw_set(n: Node2D) -> void:
+	if _tick > _full:  # 그림·재질 예열은 끝: 글 묶음만 (재질 갈래는 빈 그리기로 비운다)
+		_draw_text_chunk(n)
+		return
+	var i := 0
+	for t in textures:
+		var tex := t as Texture2D
+		if tex == null:
+			continue
+		var p := Vector2((i % 16) * 6.0, (i / 16) * 6.0) - Vector2(48, 48)
+		n.draw_texture_rect(tex, Rect2(p, Vector2(4, 4)), false)
+		n.draw_polygon(PackedVector2Array([p, p + Vector2(4, 0), p + Vector2(4, 4), p + Vector2(0, 4)]), _cols, _uv, tex)
+		i += 1
+	n.draw_line(Vector2(-8, 0), Vector2(8, 0), Color.WHITE, 2.0)
+	n.draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(4, 0), Vector2(0, 4)]), Color.WHITE)
+	n.draw_circle(Vector2.ZERO, 3.0, Color.WHITE)
+	if n.material == null and not words.is_empty():  # 기술 이름: 컷인과 같은 크기·테두리로 (글꼴 크기마다 글자 그림을 만든다)
+		var st := SkillStageFeel.get_default()
+		SkillCutin.draw_name(n, Vector2(-40, 0), " ".join(words), st.cutin_font_px if st else 84, 0.05, Color.WHITE)
+	_draw_text_chunk(n)
+
+
+## 글은 프레임마다 한 묶음씩 (앞 묶음은 이미 글자판에), 글 갈래(재질 없음)만.
+func _draw_text_chunk(n: Node2D) -> void:
+	if n.material == null and _chunk_i < _chunks.size():
+		for t: Array in _chunks[_chunk_i]:
+			UiStyle.text(n, t[0], Vector2(-40, 0), t[1], t[2], Color.WHITE, -1.0, Color.BLACK, t[3])
+		_chunk_i += 1
+
+
+## 글 목록을 프레임마다 글자 수 per 이하 묶음으로 나눈다 (긴 글은 조각내도 된다: 글자판은 글자마다).
+static func chunks(list: Array, per: int) -> Array:
+	per = maxi(per, 1)
+	var out: Array = []
+	var cur: Array = []
+	var room := per
+	for t: Array in list:
+		var s := String(t[1])
+		while s != "":
+			if room <= 0:
+				out.append(cur)
+				cur = []
+				room = per
+			var piece := s.left(room)
+			s = s.substr(piece.length())
+			cur.append([t[0], piece, t[2], t[3]])
+			room -= piece.length()
+	if not cur.is_empty():
+		out.append(cur)
+	return out

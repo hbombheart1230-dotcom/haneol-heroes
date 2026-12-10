@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyBehaviourData" format=3]
+
+; 신라 구원 '왜 궁수 장'이 세우는 나무 방패 (ShieldBlock, 2026-12-04): 앞면(영웅 쪽, 세울 때 고정) 120°는 막고(0.3배, 왜군 방패 무사와 같은 값) '막힘' + 궁수 장이 되쏨(2.5초에 한 번),
+; 뒤에서 치면 한 방에 쓰러지고 궁수 장이 0.5초 멈칫.
+[ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="1_beh"]
+
+[resource]
+script = ExtResource("1_beh")
+uses_token = false
+front_guard_deg = 120.0
+front_guard_mult = 0.3
+hold_facing = true
+back_break = true
+back_break_stun = 0.5
+block_riposte_gap = 2.5

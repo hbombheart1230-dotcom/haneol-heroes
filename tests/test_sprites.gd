@@ -12,12 +12,14 @@ func test_sheets_are_assigned_and_complete() -> void:
 		var s := sheet as SpriteSheetSet
 		assert_object(s).is_not_null()
 		assert_int(s.directions).is_equal(8)
-		assert_int(s.textures.size()).is_equal(s.anim_names.size())
+		assert_int(s.texture_count()).is_equal(s.anim_names.size())
 		assert_bool(s.has_anim("idle") and s.has_anim("run") and s.has_anim("attack")).is_true()
-		for i in s.textures.size():
-			var tex := s.textures[i]
-			assert_int(tex.get_width()).is_equal(s.frame_size * s.frame_counts[i])
-			assert_int(tex.get_height()).is_equal(s.frame_size * s.directions)
+		for i in s.texture_count():
+			if s.is_packed(i):  # 빽빽하게 담은 시트는 격자가 아니다 (test_packed_sheets가 따로 본다)
+				continue
+			var tex := s.texture(i)
+			assert_int(tex.get_width()).is_equal(s.cell_size(i) * s.frame_counts[i])
+			assert_int(tex.get_height()).is_equal(s.cell_size(i) * s.directions)
 
 
 func test_direction_index_mapping() -> void:
@@ -52,8 +54,8 @@ func test_player_view_picks_animation_by_state() -> void:
 	assert_str(v.current_anim()).is_equal("run")
 	v.play_oneshot("attack", 0.3)
 	assert_str(v.current_anim()).is_equal("attack")
-	p.request_dash(Vector2.UP)
-	assert_str(v.current_anim()).is_equal("dash")
+	p.request_dash(Vector2.UP)  # 적 없음 = 피하는 내닫기: 낮춘 자세 (DashLookData), 없으면 dash
+	assert_str(v.current_anim()).is_equal(String(HERO.dash_look.evade_anim) if HERO.dash_look else "dash")
 	p.health.kill()
 	assert_str(v.current_anim()).is_equal("death")
 
@@ -117,3 +119,23 @@ func test_bake_name_normalisation_matches_import_renames() -> void:
 func test_bake_root_lock_returns_to_rest_horizontally_keeps_height() -> void:
 	var bake := preload("res://tools/bake/bake_sprites.gd")
 	assert_vector(bake.locked_root_position(Vector3(3, 0, 4), Vector3(9, 5, 7))).is_equal(Vector3(3, 5, 4))
+
+
+## 넘어질 수 없는 적(슈퍼아머·정예·보스)은 넘어짐 시트를 싣지 않는다 (APK 용량: 보이지 않는 그림).
+func test_unfallable_enemies_ship_no_down_sheet() -> void:
+	var shared_with_fallers := {}  # 넘어지는 잡몹과 같이 쓰는 시트 (한산 북잡이·조총 명수가 졸병·철포병 시트를 빌림)는 어차피 실린다
+	var all: Array[EnemyData] = []
+	for file in DirAccess.get_files_at("res://data/enemies"):
+		if file.ends_with(".tres"):
+			var e := load("res://data/enemies/" + file) as EnemyData
+			if e and e.sprite_sheet:
+				all.append(e)
+				if HitReaction.tier_of(e, false) == HitReaction.Tier.TRASH and not e.super_armor:
+					shared_with_fallers[e.sprite_sheet] = true
+	for d: EnemyData in all:
+		var file := d.resource_path.get_file()
+		# 넘어지는 적: 잡몹(슈퍼아머 아님) + 무게 등급이 큰 타에 넘어뜨리는 적 (HitWeightData.down_power, 한산 무사)
+		# + 갑옷 깨질 때 넘어졌다 일어나는 정예 (EnemyHits.on_poise, 무게 등급이 있는 한산 정예)
+		var falls := (HitReaction.tier_of(d, false) == HitReaction.Tier.TRASH and not d.super_armor) 			or (d.hit_weight != null and (d.hit_weight.down_power >= 0 or d.is_elite))
+		if not falls and not shared_with_fallers.has(d.sprite_sheet):
+			assert_bool(d.sprite_sheet.has_anim("down")).override_failure_message(file + " never falls but has a down sheet").is_false()

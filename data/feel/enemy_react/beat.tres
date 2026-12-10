@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyReactData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_react_data.gd" id="1_react"]
+
+[resource]
+script = ExtResource("1_react")
+label = "안 나: 처치 한 박자 (멈춤+약간 날림)"
+feel_overrides = {
+"kill_freeze": 0.07, "kill_freeze_min_gap": 0.12, "launch_base": 120.0, "launch_max": 400.0, "launch_height": 90.0, "launch_spins": 1.0, "launch_time": 0.5, "kill_trauma": 0.1, "kill_kick_px": 6.0
+}
+enemy_overrides = {
+"death_hold": 0.0
+}
+knock_mult = 1.5
+knock_damping_mult = 0.8

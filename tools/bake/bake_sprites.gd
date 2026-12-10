@@ -3,66 +3,24 @@ extends SceneTree
 ## 창 모드로 실행해야 한다 (GPU 렌더링 필요):
 ##   godot --path . -s res://tools/bake/bake_sprites.gd
 ## 결과: assets/sprites/<name>/<anim>.png (행 = 방향 8개, 열 = 프레임) + <name>.tres (SpriteSheetSet)
-## 모델·애니메이션 설정은 아래 JOBS에서 바꾼다. 새 모델(AI·외주)도 같은 방식으로 굽는다.
+## 모델·애니메이션 설정은 tools/bake/jobs/<이름>.json에서 바꾼다. 새 모델(AI·외주)도 같은 방식으로 굽는다.
 
 const DIRS := 8
-## 굽기 대상. frame = 프레임 한 칸 크기(px). 적은 화면에서 작으니 작게 굽는다 (APK 용량).
-const JOBS := [
-	{
-		"name": "knight", "model": "res://assets/models/kaykit/Knight.glb", "ortho_size": 3.2, "frame": 192,
-		"anims": [
-			{"key": "idle", "src": "Idle", "frames": 8, "fps": 8.0, "loop": true},
-			{"key": "run", "src": "Running_A", "frames": 8, "fps": 14.0, "loop": true},
-			{"key": "dash", "src": "Dodge_Forward", "frames": 6, "fps": 20.0, "loop": false},
-			{"key": "attack", "src": "1H_Melee_Attack_Slice_Diagonal", "frames": 6, "fps": 16.0, "loop": false},
-			{"key": "hit", "src": "Hit_A", "frames": 4, "fps": 12.0, "loop": false},
-			{"key": "death", "src": "Death_A", "frames": 6, "fps": 10.0, "loop": false},
-		],
-	},
-	{
-		"name": "skeleton_minion", "model": "res://assets/models/kaykit_skeletons/Skeleton_Minion.glb", "ortho_size": 3.2, "frame": 128,
-		"anims": [
-			{"key": "idle", "src": "Idle", "frames": 4, "fps": 6.0, "loop": true},
-			{"key": "run", "src": "Running_A", "frames": 6, "fps": 12.0, "loop": true},
-			{"key": "attack", "src": "1H_Melee_Attack_Chop", "frames": 5, "fps": 10.0, "loop": false},
-			{"key": "hit", "src": "Hit_A", "frames": 3, "fps": 12.0, "loop": false},
-		],
-	},
-	{
-		"name": "skeleton_rogue", "model": "res://assets/models/kaykit_skeletons/Skeleton_Rogue.glb", "ortho_size": 3.2, "frame": 128,
-		"anims": [
-			{"key": "idle", "src": "Idle", "frames": 4, "fps": 6.0, "loop": true},
-			{"key": "run", "src": "Running_A", "frames": 6, "fps": 12.0, "loop": true},
-			{"key": "attack", "src": "1H_Ranged_Shoot", "frames": 5, "fps": 10.0, "loop": false},
-			{"key": "hit", "src": "Hit_A", "frames": 3, "fps": 12.0, "loop": false},
-		],
-	},
-	{
-		"name": "skeleton_warrior", "model": "res://assets/models/kaykit_skeletons/Skeleton_Warrior.glb", "ortho_size": 3.2, "frame": 144,
-		"anims": [
-			{"key": "idle", "src": "2H_Melee_Idle", "frames": 4, "fps": 6.0, "loop": true},
-			{"key": "run", "src": "Walking_A", "frames": 6, "fps": 10.0, "loop": true},
-			{"key": "attack", "src": "2H_Melee_Attack_Chop", "frames": 6, "fps": 8.0, "loop": false},
-			{"key": "hit", "src": "Hit_A", "frames": 3, "fps": 12.0, "loop": false},
-		],
-	},
-	{
-		"name": "barbarian_boss", "model": "res://assets/models/kaykit/Barbarian.glb", "ortho_size": 3.2, "frame": 192,
-		"anims": [
-			{"key": "idle", "src": "2H_Melee_Idle", "frames": 4, "fps": 6.0, "loop": true},
-			{"key": "run", "src": "Running_A", "frames": 6, "fps": 10.0, "loop": true},
-			{"key": "attack", "src": "2H_Melee_Attack_Spin", "frames": 6, "fps": 10.0, "loop": false},
-			{"key": "hit", "src": "Hit_A", "frames": 3, "fps": 12.0, "loop": false},
-		],
-	},
-]
+const Anims := preload("res://tools/bake/bake_anims.gd")
 
 ## 명령줄 인자 --only=<name>이면 그 하나만 굽는다.
 var _vp: SubViewport
 var _pivot: Node3D
+var _shield: Node3D  # 방패병 방패 (ShieldProp, 몸 앞에 똑바로)
 ## "style": "ink"이면 3D 렌더를 수묵 후처리 셰이더로 한 번 더 그린 화면 (없으면 null).
 var _post: SubViewport
 var _skel: Skeleton3D
+var _cam: Camera3D
+## 지금 칸이 바라보는 방향(라디안, 동작별 yaw를 더하기 전). 무기 끝 찾기는 이 방향으로 걷는다.
+var _face := 0.0
+## 굽는 모델과 흔들기 전 변환 (BakeWobble: 동작 없는 모델).
+var _model: Node3D
+var _model_rest := Transform3D()
 
 
 func _initialize() -> void:
@@ -81,9 +39,9 @@ func _bake_all() -> void:
 	quit()
 
 
-## JOBS + tools/bake/jobs/*.json (AI 3D 도구 tools/ai3d가 만든 굽기 설정).
+## tools/bake/jobs/*.json (AI 3D 도구 tools/ai3d가 만든 굽기 설정, 예전 코드 안 KayKit 작업도 json으로 옮김).
 func _all_jobs() -> Array:
-	var jobs: Array = JOBS.duplicate()
+	var jobs: Array = []
 	var dir := "res://tools/bake/jobs"
 	for file in DirAccess.get_files_at(dir):
 		if file.ends_with(".json"):
@@ -93,63 +51,21 @@ func _all_jobs() -> Array:
 	return jobs
 
 
-## 애니메이션 이름 찾기. src는 "a|b|c" 후보 목록일 수 있다 (앞 후보 우선).
-## 후보마다 정확히 같은 이름 → 대소문자 무시 포함 순으로 찾는다 (가져오기 때 이름이 조금 바뀌는 경우).
+## 동작 이름 찾기·맞추기·가져오기는 bake_anims.gd (나눔). 같은 이름으로 넘겨 준다.
 static func find_anim(ap: AnimationPlayer, src: String, quiet: bool = false) -> String:
-	for cand in src.split("|", false):
-		if ap.has_animation(cand):
-			return cand
-		for anim_name in ap.get_animation_list():  # 가져오기 때 바뀐 이름 ("Run 2" → "Run_02")
-			if normalize_name(anim_name) == normalize_name(cand):
-				return anim_name
-		for anim_name in ap.get_animation_list():
-			if name_matches(anim_name, cand):
-				return anim_name
-	if not quiet:
-		push_error("animation not found: %s (have %s)" % [src, ap.get_animation_list()])
-	return ""
+	return Anims.find_anim(ap, src, quiet)
 
 
-## 비교용 이름: 소문자, 영문·숫자만, 숫자 앞 0 제거 ("Run_02" = "Run 2", "Left_Slash" = "Left Slash").
 static func normalize_name(n: String) -> String:
-	var re := RegEx.create_from_string("[a-z]+|[0-9]+")
-	var out := ""
-	for m in re.search_all(n.to_lower()):
-		var part := m.get_string()
-		out += str(part.to_int()) if part.is_valid_int() else part
-	return out
+	return Anims.normalize_name(n)
 
 
-## 후보가 이름 속 어떤 단어의 앞부분이면 일치 (Running_A ← run, Soldier_Idle ← die 아님).
-## 단어 = 영문자 덩어리, 낙타 표기도 나눈다 (HitReaction → hit, reaction). tools/ai3d의 name_matches와 같다.
 static func name_matches(anim_name: String, cand: String) -> bool:
-	var re := RegEx.create_from_string("[A-Z]?[a-z]+|[A-Z]+(?![a-z])")
-	for m in re.search_all(anim_name):
-		if m.get_string().to_lower().begins_with(cand.to_lower()):
-			return true
-	return false
+	return Anims.name_matches(anim_name, cand)
 
 
-## 동작이 다른 .glb에 따로 있으면 (웹에서 동작별로 받은 파일) 같은 뼈대로 보고 가져와 붙인다.
-static func import_anim(ap: AnimationPlayer, from_path: String, src: String, key: String) -> String:
-	var other: Node = (load(from_path) as PackedScene).instantiate()
-	var oap := other.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	var found := ""
-	if oap:
-		found = find_anim(oap, src, true)
-		var clips := Array(oap.get_animation_list()).filter(func(n: StringName) -> bool: return n != &"RESET")
-		if found == "" and clips.size() == 1:
-			found = clips[0]  # 동작 하나만 든 파일이면 이름과 상관없이 그것
-		if found == "":
-			push_error("animation not found in %s: %s (have %s)" % [from_path, src, clips])
-	var result := ""
-	if found != "":
-		if not ap.has_animation_library(&"ext"):
-			ap.add_animation_library(&"ext", AnimationLibrary.new())
-		ap.get_animation_library(&"ext").add_animation(key, oap.get_animation(found).duplicate(true))
-		result = "ext/" + key
-	other.free()
-	return result
+static func import_anim(ap: AnimationPlayer, from_path: String, src: String, key: String, aim: bool = false) -> String:
+	return Anims.import_anim(ap, from_path, src, key, aim)
 
 
 func _setup(job: Dictionary) -> AnimationPlayer:
@@ -168,23 +84,76 @@ func _setup(job: Dictionary) -> AnimationPlayer:
 	cam.transform = Transform3D(Basis.looking_at(Vector3(0, 0.9, 0) - cam_pos, Vector3.UP), cam_pos)
 	world.add_child(cam)
 	cam.current = true
+	_cam = cam
+	# 조명 (작업의 "light"로 바꿀 수 있다): 주광 + 주변광 + 뒤쪽 테두리 빛. 기본값은 예전 그대로.
+	var light: Dictionary = job.get("light", {})
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, -30, 0)
-	sun.light_energy = 1.2
+	sun.rotation_degrees = Vector3(float(light.get("key_pitch", -50.0)), float(light.get("key_yaw", -30.0)), 0)
+	sun.light_energy = float(light.get("key", 1.2))
+	sun.light_color = Color(light.get("key_color", "#ffffff"))
 	world.add_child(sun)
+	var rim_energy := float(light.get("rim", 0.0))
+	if rim_energy > 0.0:
+		var rim := DirectionalLight3D.new()
+		rim.rotation_degrees = Vector3(-25, 160, 0)  # 뒤 위쪽에서: 윤곽이 빛나 입체감
+		rim.light_energy = rim_energy
+		rim.light_color = Color(light.get("rim_color", "#cfe0ff"))
+		world.add_child(rim)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.9, 0.88, 0.85)
-	env.environment.ambient_light_energy = 0.6
+	env.environment.ambient_light_energy = float(light.get("ambient", 0.6))
 	world.add_child(env)
 	_pivot = Node3D.new()
 	world.add_child(_pivot)
 	var model: Node3D = (load(job["model"]) as PackedScene).instantiate()
 	_pivot.add_child(model)
+	if job.has("offset"):  # 원점이 몸 가운데인 모델(네 발 Meshy)은 발이 땅에 닿게 올린다 [x, y, z] m
+		var o: Array = job["offset"]
+		model.position = Vector3(float(o[0]), float(o[1]), float(o[2]))
+	_model = model
+	_model_rest = model.transform
+	if job.has("tighten"):  # 팔다리에서 먼 도포·칼집은 몸통에 (rigid보다 먼저: 손에 묶을 무기는 다시 손으로)
+		print("tighten verts: ", SkinTighten.apply(model, job["tighten"]))
+	if job.has("rigid"):  # 무기를 손뼈에만 묶어 구겨지지 않게
+		for one: Dictionary in (job["rigid"] if job["rigid"] is Array else [job["rigid"]]):  # 두 손 무기면 목록
+			print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	_shield = null
+	if job.has("shield"):
+		_shield = ShieldProp.make(job["shield"])
+		world.add_child(_shield)
+		model.visible = not job["shield"].get("hide_model", false)  # 방패만 찍기 (세워 두는 방패)
+	if job.has("prop"):  # 뼈에 붙이는 소품 (북)
+		BoneProp.apply(model, job["prop"])
+	if job.has("recolor"):
+		_recolor(model, job["recolor"])
 	_post = _make_post(job) if job.get("style", "") == "ink" else null
 	_skel = _find_skeleton(model)
 	return model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+
+## 작업의 "recolor": {"stops": [어둠, 중간, 밝음, 빛 (#rrggbb)], "mix", "contrast", "roughness", "specular"}
+## 모든 메시 표면을 원래 텍스처를 쓰는 다시 칠하기 셰이더로 바꾼다 (recolor.gdshader).
+static func _recolor(model: Node, cfg: Dictionary) -> void:
+	var shader := load("res://tools/bake/recolor.gdshader") as Shader
+	var stops: Array = cfg.get("stops", [])
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for i in m.mesh.get_surface_count():
+			var src := m.get_active_material(i) as BaseMaterial3D
+			var mat := ShaderMaterial.new()
+			mat.shader = shader
+			if src and src.albedo_texture:
+				mat.set_shader_parameter("albedo_tex", src.albedo_texture)
+			for k in mini(stops.size(), 4):
+				mat.set_shader_parameter("c%d" % k, Color(stops[k]))
+			mat.set_shader_parameter("mix_amount", float(cfg.get("mix", 0.85)))
+			mat.set_shader_parameter("contrast", float(cfg.get("contrast", 1.25)))
+			mat.set_shader_parameter("gain", float(cfg.get("gain", 1.0)))
+			mat.set_shader_parameter("roughness_v", float(cfg.get("roughness", 0.55)))
+			mat.set_shader_parameter("specular_v", float(cfg.get("specular", 0.45)))
+			m.set_surface_override_material(i, mat)
 
 
 static func locked_root_position(rest: Vector3, pose: Vector3) -> Vector3:
@@ -221,7 +190,8 @@ func _make_post(job: Dictionary) -> SubViewport:
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://tools/bake/ink_post.gdshader")
 	for key in job.get("ink", {}):
-		mat.set_shader_parameter(key, job["ink"][key])
+		var v: Variant = job["ink"][key]
+		mat.set_shader_parameter(key, Color(v[0], v[1], v[2], v[3]) if v is Array else v)  # 색은 [r,g,b,a]
 	rect.material = mat
 	vp.add_child(rect)
 	return vp
@@ -229,47 +199,79 @@ func _make_post(job: Dictionary) -> SubViewport:
 
 func _bake(job: Dictionary) -> void:
 	var ap := _setup(job)
+	if _shield:  # 방패 자리는 뼈의 세계 좌표가 필요: 장면에 든 뒤부터
+		await process_frame
 	var FRAME: int = int(job["frame"])
 	var out_dir := "res://assets/sprites/%s" % job["name"]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out_dir))
 	var meta: Array = []
 	for anim in job["anims"]:
+		if anim.get("live3d_only", false):  # 3D에서만 쓰는 동작 (예: 대장 사망 — 넘어지지 않아 그림이 나올 일이 없다)
+			continue
 		var frames: int = int(anim["frames"])
 		var sheet := Image.create(FRAME * frames, FRAME * DIRS, false, Image.FORMAT_RGBA8)
+		var pose := String(anim.get("src", "")) == ""  # 동작 없는 모델: 쉬는 자세 + 통째 흔들기 (BakeWobble)
 		var src := ""
-		if anim.has("from"):
-			src = import_anim(ap, anim["from"], anim["src"], anim["key"])
-		else:
-			src = find_anim(ap, anim["src"])
-		if src == "":
-			continue
-		var a: Animation = ap.get_animation(src)
+		var length := 1.0
+		if not pose:
+			if anim.has("from"):
+				src = import_anim(ap, anim["from"], anim["src"], anim["key"], anim.get("aim", false))
+			else:
+				src = find_anim(ap, anim["src"])
+			if src == "":
+				continue
+			length = ap.get_animation(src).length
+		var win := BakeTip.window(anim, length)  # 굽기 구간 (start~end, 없으면 전체)
+		var want_tips := BakeTip.wants_tips(anim["key"]) and BakeTip.hand_bone(_skel) >= 0
+		var tips := PackedVector2Array()
 		for d in DIRS:
 			# 방향 d: 화면 오른쪽(0)부터 시계 방향 45도씩 (화면 y는 아래)
 			var sd := Vector2.from_angle(d * TAU / DIRS)
-			_pivot.rotation.y = atan2(sd.x, sd.y)
+			_face = atan2(sd.x, sd.y)
+			_pivot.rotation.y = _face + BakeTip.yaw_offset(anim)
 			for f in frames:
-				ap.play(src)
-				var t := a.length * f / float(frames if anim["loop"] else maxi(frames - 1, 1))
-				ap.seek(minf(t, a.length), true)
-				ap.pause()
+				if pose:
+					_model.transform = BakeWobble.transform(_model_rest, anim.get("wobble", {}), f, frames)
+				else:
+					_model.transform = _model_rest  # 흔든 동작 뒤에도 제자리 (검토 12-08)
+					ap.play(src)
+					var t := BakeTip.sample_time(anim, win, f, frames, anim["loop"])
+					ap.seek(minf(t, length), true)
+					ap.pause()
+					if anim.has("wobble"):  # 클립 자세를 통째로 눕히고 굴리기 (늑대 넘어짐·날아감·죽음, BakeWobble)
+						_model.transform = BakeWobble.transform(_model_rest, anim["wobble"], f, frames)
 				_lock_root(job)
+				if anim.has("level"):  # 겨누는 것의 끝을 앞쪽 수평으로 (총병)
+					LevelWeapon.apply(_pivot, _skel, anim["level"], Basis(Vector3.UP, _face) * Vector3(0, 0, 1))
+				if _shield:
+					ShieldProp.place(_shield, _skel, job["shield"], String(anim.get("shield", "hold")), float(f) / maxi(frames - 1, 1), _face)
 				await RenderingServer.frame_post_draw
 				await RenderingServer.frame_post_draw
 				if _post:
 					await RenderingServer.frame_post_draw
 				var img := (_post if _post else _vp).get_texture().get_image()
 				img.convert(Image.FORMAT_RGBA8)
+				if want_tips:
+					tips.append(_tip(img))
 				sheet.blit_rect(img, Rect2i(0, 0, FRAME, FRAME), Vector2i(f * FRAME, d * FRAME))
 		var png := "%s/%s.png" % [out_dir, anim["key"]]
 		sheet.save_png(ProjectSettings.globalize_path(png))
 		_write_import(png, float(job.get("lossy_quality", 0.5 if _post else 0.75)))
-		meta.append({"key": anim["key"], "png": png, "frames": frames, "fps": float(anim["fps"]), "loop": anim["loop"]})
+		meta.append({"key": anim["key"], "png": png, "frames": frames, "fps": float(anim["fps"]), "loop": anim["loop"],
+			"strike": BakeTip.strike_frame(anim, win, frames, anim["loop"]), "tips": tips})
 		print("baked ", png)
 	_write_set(job["name"], out_dir, meta, FRAME)
 	_vp.queue_free()
 	if _post:
 		_post.queue_free()
+
+
+## 무기 끝 (칸 가운데 기준 px): 오른손에서 모델 앞쪽(+Z)으로 걸어 마지막 불투명 픽셀.
+func _tip(img: Image) -> Vector2:
+	var hand := _skel.global_transform * _skel.get_bone_global_pose(BakeTip.hand_bone(_skel)).origin
+	var fwd := Basis(Vector3.UP, _face) * Vector3(0, 0, 1)
+	var pr := BakeTip.project(_cam, hand, fwd, Vector2.ONE)
+	return BakeTip.find_tip(img, pr[0], pr[1])
 
 
 ## 처음 구운 시트는 손실 압축으로 가져오게 한다 (APK 30 MiB 제한). 이미 있으면 그대로 둔다.
@@ -289,8 +291,6 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	var lines := PackedStringArray()
 	lines.append('[gd_resource type="Resource" script_class="SpriteSheetSet" format=3]\n')
 	lines.append('[ext_resource type="Script" path="res://scripts/art/sprite_sheet_set.gd" id="1_set"]')
-	for i in meta.size():
-		lines.append('[ext_resource type="Texture2D" path="%s" id="t%d"]' % [meta[i]["png"], i])
 	lines.append("\n[resource]")
 	lines.append('script = ExtResource("1_set")')
 	lines.append("frame_size = %d" % frame_px)
@@ -300,17 +300,26 @@ func _write_set(name: String, out_dir: String, meta: Array, frame_px: int) -> vo
 	var counts: Array = []
 	var fps: Array = []
 	var loops: Array = []
+	var strikes: Array = []
+	var tips: Array = []
 	for i in meta.size():
+		strikes.append(str(meta[i].get("strike", -1)))
+		var pts := PackedStringArray()
+		for v in (meta[i].get("tips", PackedVector2Array()) as PackedVector2Array):
+			pts.append("%.1f, %.1f" % [v.x, v.y])
+		tips.append("PackedVector2Array(%s)" % ", ".join(pts))
 		keys.append('"%s"' % meta[i]["key"])
-		tex.append('ExtResource("t%d")' % i)
+		tex.append('"%s"' % meta[i]["png"])
 		counts.append(str(meta[i]["frames"]))
 		fps.append(str(meta[i]["fps"]))
 		loops.append("true" if meta[i]["loop"] else "false")
 	lines.append("anim_names = PackedStringArray(%s)" % ", ".join(keys))
-	lines.append("textures = Array[Texture2D]([%s])" % ", ".join(tex))
+	lines.append("texture_paths = PackedStringArray(%s)" % ", ".join(tex))  # 그림은 처음 쓸 때 읽는다 (SpriteSheetSet.texture)
 	lines.append("frame_counts = PackedInt32Array(%s)" % ", ".join(counts))
 	lines.append("fps = PackedFloat32Array(%s)" % ", ".join(fps))
 	lines.append("loops = Array[bool]([%s])" % ", ".join(loops))
+	lines.append("strike_frames = PackedInt32Array(%s)" % ", ".join(strikes))
+	lines.append("tips = Array[PackedVector2Array]([%s])" % ", ".join(tips))
 	var f := FileAccess.open("%s/%s.tres" % [out_dir, name], FileAccess.WRITE)
 	f.store_string("\n".join(lines) + "\n")
 	f.close()

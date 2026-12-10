@@ -3,6 +3,8 @@
   "model": "res://assets/models/meshy/biryeo_chieftain/animated.glb",
   "ortho_size": 2.6,
   "frame": 224,
+  "live3d_id": "boss_general",
+  "live3d_render_scale": 2.0,
   "style": "ink",
   "ink": {
     "inner_line": 0.1,
@@ -31,7 +33,18 @@
       "src": "Axe Spin Attack",
       "frames": 6,
       "fps": 10.0,
-      "loop": false
+      "loop": false,
+      "start": 0.33,
+      "end": 1.83,
+      "strike": 1.17,
+      "times": [
+        0.33,
+        0.63,
+        0.93,
+        1.23,
+        1.53,
+        1.83
+      ]
     },
     {
       "key": "hit",
@@ -42,10 +55,33 @@
     },
     {
       "key": "attack2",
-      "src": "Charged Axe Chop",
+      "src": "Reaping Swing",
       "frames": 6,
       "fps": 10.0,
-      "loop": false
+      "loop": false,
+      "from": "res://assets/models/meshy/biryeo_chieftain/animated_extra1.glb",
+      "start": 1.98,
+      "end": 4.35,
+      "strike": 3.56,
+      "times": [
+        1.98,
+        2.454,
+        2.928,
+        3.402,
+        3.876,
+        4.35
+      ]
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
     }
   ]
 }

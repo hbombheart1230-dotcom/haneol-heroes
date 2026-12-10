@@ -1,0 +1,282 @@
+class_name FormationBrain
+extends RefCounted
+## 대형 한 묶음의 머리 (FormationData, 생성기가 tick): 구성원 자리 배정·줄 유지, 사격 주기(FormationCycle),
+## 겨눔은 같은 순간 모두에게 시작해 각자 예고가 같은 순간 끝나고 같은 순간 쏜다. 구성원은 스스로 겨누지 않는다 (start_check).
+## 신호로 예고·소리·그림을 붙인다 (다른 파일): aimed(구성원들) · fired(구성원들) · phase_changed · member_lost · broken · routed.
+
+signal phase_changed(phase: int)
+## 같은 순간 겨눔 시작 (구성원 각자 EnemyAttack이 WINDUP, 남은 시간이 모두 같다).
+signal aimed(members: Array)
+## 겨눈 구성원이 모두 쏘았다 (또는 끊겼다).
+signal fired(members: Array)
+signal member_lost(slot: int)
+## 구성원이 모두 쓰러졌다.
+signal broken
+## 다 모은 한 방이 줄을 꿰뚫어 한꺼번에 무너졌다 (FormationRout, 0.4.5 C3).
+signal routed
+
+
+var data: FormationData
+var spawner: EnemySpawner
+## 대형 가운데 (전장 좌표)와 영웅 쪽 방향.
+var anchor: Vector2
+var facing: Vector2
+var cycle: FormationCycle
+## 무리 차례 사격 (FormationData.fire_groups): 뒤 무리를 늦춰 둔다.
+var volley := FormationVolley.new()
+## 자리 번호 → 적 (비면 null).
+var members: Array = []
+var _joined := 0
+var _waited := 0.0
+var _aiming: Array = []
+var _aim_wait := -1.0
+## 마지막 겨눔 시작 시각 (EnemyAttack.now_sec, 다른 대형이 박자를 엇갈리게 본다).
+var aimed_at := -INF
+var _offsets := PackedVector2Array()
+var _done := false
+
+
+func _init(d: FormationData, sp: EnemySpawner, p_anchor: Vector2, p_facing: Vector2) -> void:
+	data = d
+	spawner = sp
+	anchor = p_anchor
+	facing = p_facing
+	cycle = FormationCycle.new(d)
+	members.resize(d.count)
+	_offsets = FormationLayout.offsets(d, d.count, facing, int(p_anchor.x * 7.0 + p_anchor.y))
+
+
+## 구성원 하나가 나왔다 (생성기 warn_spawn의 configure).
+func join(e: Enemy, slot: int) -> void:
+	if _done or slot < 0 or slot >= members.size():
+		return  # 대형이 이미 깨졌다 (먼저 온 사람이 다 쓰러짐): 늦게 온 사람은 보통 적처럼 혼자 싸운다
+	members[slot] = e
+	e.formation = self
+	e.formation_slot = slot
+	if e.attack:
+		_hold(e)
+	else:  # 생성기 configure는 add_child 전 (_ready 전)이라 attack이 아직 없다: _ready 뒤에 건다
+		e.ready.connect(func() -> void: _hold(e), CONNECT_ONE_SHOT)
+	_joined += 1
+
+
+## 구성원 하나를 내지 않았다 (자리 둘레가 다 막힘): 온 것으로 세어 모이기를 form_timeout까지 기다리지 않는다. 자리는 비어 있다.
+func skip() -> void:
+	_joined += 1
+
+
+## 구성원 하나를 대형에서 뺀다 (상자 뒤에 가려 제자리, EnemyUnstick 2026-12-04): 자리는 비우고, 그 뒤로는 보통 적처럼 혼자 겨눈다.
+func release(e: Enemy) -> void:
+	var i := members.find(e)
+	if i < 0:
+		return
+	members[i] = null
+	_aiming.erase(e)
+	e.formation = null
+	e.formation_slot = -1
+	if e.attack:
+		e.attack.start_check = Callable()
+
+
+## 혼자 겨누지 않는다 (대형이 같은 순간 시작).
+func _hold(e: Enemy) -> void:
+	if e.attack:
+		e.attack.start_check = func(_p: Vector2) -> bool: return false
+
+
+## 자리의 전장 좌표 (걸을 수 있는 곳 안).
+func slot_point(slot: int) -> Vector2:
+	var off := _offsets[slot] if slot < _offsets.size() else Vector2.ZERO
+	return spawner.pockets.out(spawner.bounded(anchor + off)) if spawner else anchor + off  # 자리가 주머니면 가까운 열린 곳 (한산 짐 상자 너머 총수)
+
+
+func alive() -> Array:
+	return members.filter(func(e: Variant) -> bool: return e != null and is_instance_valid(e) and not (e as Enemy).health.is_dead())
+
+
+func is_over() -> bool:
+	return _done
+
+
+func tick(delta: float) -> void:
+	if _done:
+		return
+	_prune()
+	_waited += delta
+	var ready := _joined >= data.count or _waited >= data.form_timeout
+	if ready and alive().is_empty():
+		_done = true
+		broken.emit()
+		return
+	var player := MetaRef.valid(spawner.target if spawner else null) as Node2D
+	var arrived := _move_anchor(delta, player)
+	cycle.tick(delta, arrived, ready)
+	if cycle.entered == FormationCycle.Phase.MOVE and player:
+		_face(player.global_position)
+	if cycle.entered == FormationCycle.Phase.AIM:
+		_aim_wait = 0.0
+		if not volley_blocked():
+			_aim_all(player as Player)
+	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.is_empty():
+		if not volley_blocked():  # 다른 대형 일제 사격과 엇갈릴 때까지는 기다림도 세지 않는다
+			_aim_wait += delta
+			_aim_all(player as Player)
+	elif cycle.phase == FormationCycle.Phase.AIM and volley.pending():  # 뒤 무리 차례를 기다리는 중 (앞 무리가 다 쏘았어도)
+		_aim_late(volley.due(delta), player as Player)
+	elif cycle.phase == FormationCycle.Phase.AIM and _aiming.all(func(e: Variant) -> bool:
+			return not is_instance_valid(e) or (e as Enemy).attack.state != EnemyAttack.State.WINDUP):
+		fired.emit(_aiming)
+		_aiming = []
+		cycle.aim_done()
+	if cycle.entered != -1:
+		phase_changed.emit(cycle.entered)
+
+
+## 구성원 이동 속도 (EnemySteer.chase가 대형 구성원이면 이것을 쓴다): 자기 자리로, 가까우면 선다.
+func steer(e: Enemy) -> Vector2:
+	var to := slot_point(e.formation_slot) - e.global_position
+	var d := to.length()
+	if d <= data.slot_tolerance:
+		return Vector2.ZERO
+	return to / d * e.move_speed * e.speed_scale() * clampf(d / maxf(data.steer_slow_dist, 1.0), data.steer_min_mult, 1.0)
+
+
+## HOP 구성원이 뛸 방향 (Enemy → EnemyBrain.tick_hop): 자기 자리 쪽, 길이 = 남은 거리 ÷ 한 번 뛰는 거리 (넘어 뛰지 않게).
+func hop_dir(e: Enemy) -> Vector2:
+	var to := slot_point(e.formation_slot) - e.global_position
+	var beh := e.data.behaviour if e.data else null
+	var reach := beh.hop_distance if beh else data.hop_reach
+	return to / maxf(reach, 1.0) if to.length() < reach else to.normalized()
+
+
+func _prune() -> void:
+	var lost := false
+	for i in members.size():
+		var e: Variant = members[i]
+		if e != null and (not is_instance_valid(e) or (e as Enemy).health.is_dead()):
+			members[i] = null
+			member_lost.emit(i)
+			lost = true
+	if lost and data.close_ranks:  # 빈자리 좁히기: 남은 사람을 앞쪽 자리부터 다시
+		var left := alive()
+		members.fill(null)
+		_offsets = FormationLayout.offsets(data, left.size(), facing)
+		for i in left.size():
+			members[i] = left[i]
+			(left[i] as Enemy).formation_slot = i
+
+
+## 대형 가운데 옮기기. 반환: 움직임을 끝낼 만큼 왔는지.
+func _move_anchor(delta: float, player: Node2D) -> bool:
+	if player == null or not cycle.is_moving() or cycle.phase == FormationCycle.Phase.FORM:
+		return false
+	var to := player.global_position - anchor
+	var dist := to.length()
+	var speed := (data.member.move_speed if data.member else 0.0) * data.speed_mult
+	match data.move:
+		FormationData.Move.ADVANCE, FormationData.Move.HOP:
+			if dist <= data.stop_range:
+				return true
+			anchor = spawner.bounded(anchor + to / dist * minf(speed * delta, dist - data.stop_range))
+		FormationData.Move.KITE:  # 거리 띠를 지킨다: 멀면 다가오고 (쏴도 닿게), 가까우면 물러난다
+			var gap := dist - data.stop_range
+			if absf(gap) <= data.kite_band:
+				return true
+			anchor = spawner.bounded(anchor + to / maxf(dist, 1.0) * signf(gap) * minf(speed * delta, absf(gap)))
+		FormationData.Move.HOLD:
+			return true
+	return false
+
+
+func _face(target: Vector2) -> void:
+	if data.shape == FormationData.Shape.RING:
+		return
+	var f := target - anchor
+	if f.length_squared() > 1.0:
+		facing = f.normalized()
+		_offsets = FormationLayout.offsets(data, members.size() if not data.close_ranks else alive().size(), facing)
+
+
+## 같은 순간 모두 겨눔 시작. 못 겨누는 사람(회복·기절·경직·넘어짐)이 있으면 data.aim_gather까지 기다려 다 같이,
+## 그 뒤엔 준비된 사람만. 아무도 못 겨누면 AIM에 남아 다시 (data.aim_retry까지) — 겨눔 없이 장전으로 넘어가지 않게.
+func _aim_all(player: Player) -> void:
+	_aiming = []
+	if player == null or player.is_dead():
+		cycle.aim_done()
+		return
+	var al := alive()
+	var able := al.filter(func(e: Enemy) -> bool: return why_not(e) == "")
+	if able.is_empty():
+		if _aim_wait >= data.aim_retry:  # 끝내 아무도 못 겨눴다: 이번 주기는 넘긴다
+			cycle.aim_done()
+		return
+	if able.size() < al.size() and _aim_wait < data.aim_gather:
+		return  # 남은 사람이 준비되기를 조금 기다린다
+	var now := volley.split(data, able)  # 무리 차례면 앞 무리만 지금, 나머지는 늦춰 둔다 (FormationVolley)
+	while true:
+		for e: Enemy in now:
+			if is_instance_valid(e) and e.attack.begin_windup(e.global_position, player):
+				_aiming.append(e)
+		if not _aiming.is_empty() or not volley.pending():
+			break
+		now = volley.next_group()  # 앞 무리가 아무도 못 쏨 (가림·화면 밖): 다음 무리가 바로
+	if _aiming.is_empty():
+		volley.clear()
+		if _aim_wait >= data.aim_retry:  # 끝내 아무도 못 겨눔 (모두 가림): 이번 주기는 넘긴다 — 겨눔에 갇혀 움직이지 않던 것 (검토 12-08)
+			cycle.aim_done()
+		return
+	aimed_at = EnemyAttack.now_sec()
+	EnemyActions.play_sfx((_aiming[0] as Enemy).attack.data, true)  # 예고 소리는 한 번 (여럿이 겹치지 않게)
+	_group_sfx()
+	aimed.emit(_aiming)
+
+
+## 늦춘 무리 차례: 아직 겨눌 수 있는 사람만 겨눔 시작 (예고 소리·무리 소리 한 번).
+func _aim_late(list: Array, player: Player) -> void:
+	if player == null or player.is_dead():
+		volley.clear()
+		return
+	var started: Array = []
+	for e: Enemy in list:
+		if e.formation == self and not e.health.is_dead() and why_not(e) == "" and e.attack.begin_windup(e.global_position, player):
+			started.append(e)
+	if started.is_empty():
+		return
+	_aiming.append_array(started)
+	aimed_at = EnemyAttack.now_sec()  # 다른 대형은 이 무리 겨눔에서도 volley_gap을 띄운다
+	EnemyActions.play_sfx((MetaRef.valid(started[0]) as Enemy).attack.data, true)  # 방금 겨눈 적 (begin_windup 통과)
+	_group_sfx()
+	aimed.emit(started)
+
+
+func _group_sfx() -> void:
+	if data.group_sfx != &"" and Feedback.instance:
+		Feedback.instance.play(data.group_sfx, 0.0)
+
+
+## 같이 있는 다른 대형이 겨눈 지 volley_gap초가 안 됐다 (박자 엇갈림).
+func volley_blocked() -> bool:
+	if spawner == null:
+		return false
+	var now := EnemyAttack.now_sec()
+	for o: FormationBrain in spawner.formations:
+		if o != self and not o.is_over() and now - o.aimed_at < data.volley_gap:
+			return true
+	return false
+
+
+## 이 구성원이 지금 겨눌 수 없는 까닭 (겨눌 수 있으면 ""). 탐침·시험이 빠진 사람을 볼 때도 쓴다.
+func why_not(e: Enemy) -> String:
+	if e.attack == null:
+		return "no_attack"
+	if e.attack.state != EnemyAttack.State.READY:
+		return EnemyAttack.State.keys()[e.attack.state].to_lower()
+	if e.is_stunned():
+		return "stunned"
+	if e.reaction and e.reaction.is_down():
+		return "down"
+	if e.reaction and e.reaction.is_staggered():
+		return "staggered"
+	if BossHush.holds(e):
+		return "hush"  # 우두머리 큰 한 방 동안 (BossHushData)
+	return ""

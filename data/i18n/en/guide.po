@@ -1,0 +1,181 @@
+# 한얼: 영웅들 — English (guide). msgid = 한국어 원문 그대로 (Loc.t 열쇠). 용어: data/ui/wording_en.json
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: data/coach/first_run.tres:title
+msgid "체력 · 경지"
+msgstr "HP · Mastery"
+
+#: data/coach/first_run.tres:sub
+msgid "띠가 체력, 숫자가 경지"
+msgstr "The bar is HP, the number is Mastery"
+
+#: data/coach/first_run.tres:title
+msgid "끌면 걷기"
+msgstr "Drag to Walk"
+
+#: data/coach/first_run.tres:sub
+msgid "화면 아무 데나 대고 끕니다"
+msgstr "Touch anywhere on the screen and drag"
+
+#: data/coach/first_run.tres:title
+msgid "톡 → 치기"
+msgstr "Tap → Attack"
+
+#: data/coach/first_run.tres:sub
+msgid "제자리에서 톡톡톡"
+msgstr "Tap, tap, tap in place"
+
+#: data/coach/first_run.tres:title
+msgid "튕기면 내닫기"
+msgstr "Flick to Dash"
+
+#: data/coach/first_run.tres:sub
+msgid "빠르게 튕기면 내닫습니다"
+msgstr "A quick flick makes you Dash"
+
+#: data/coach/first_run.tres:title
+msgid "기술"
+msgstr "Skill"
+
+#: data/coach/first_run.tres:sub
+msgid "오른쪽 아래, 쓸 수 있으면 밝아집니다"
+msgstr "Bottom right; lights up when ready"
+
+#: data/coach/first_run.tres:title
+msgid "설정"
+msgstr "Settings"
+
+#: data/coach/first_run.tres:sub
+msgid "소리·진동·기술 단추"
+msgstr "Sound · Vibration · Skill Buttons"
+
+#: data/coach/first_run.tres:footer
+msgid "화면을 누르면 시작합니다"
+msgstr "Touch the screen to begin"
+
+#: data/tips/tips.tres:text
+msgid "기운이 찼습니다\n내닫으면 길게 나갑니다"
+msgstr "Energy full\nYour Dash now goes farther"
+
+#: data/tips/tips.tres:text
+msgid "금실 테두리 패는 짝이 있습니다\n이으면 더 센 힘이 깨어납니다"
+msgstr "Gold-trimmed Talismans have a Pair\nLink them to awaken greater power"
+
+#: data/tips/tips.tres:text
+msgid "전장 주인이 부름을 기다립니다\n초상을 누르면 같이 싸웁니다"
+msgstr "This Battlefield's hero awaits your Call\nTap the portrait to Fight Together"
+
+#: data/tips/tips.tres:text
+msgid "벽 사이 빈틈으로\n빠져나가세요"
+msgstr "Slip out through\nthe gap in the walls"
+
+#: data/tutorial/controls.tres:caption
+msgid "걷기"
+msgstr "Walk"
+
+#: data/tutorial/controls.tres:hint
+msgid "화면에 손가락을 대고 끌면\n그쪽으로 걸어갑니다"
+msgstr "Put a finger on the screen and drag\nto walk that way"
+
+#: data/tutorial/controls.tres:caption
+msgid "연타 마무리"
+msgstr "Combo Finisher"
+
+#: data/tutorial/controls.tres:hint
+msgid "톡톡톡 이어 치고 한 번 더 톡\n기술로 마무리합니다"
+msgstr "Tap, tap, tap to chain hits, then Tap again\nto finish with a Skill"
+
+#: data/tutorial/controls.tres:button_hint
+msgid "기술 단추를 톡 누르면\n기술이 바로 나갑니다"
+msgstr "Tap the Skill Button\nto use the Skill at once"
+
+#: data/tutorial/controls.tres:
+msgid "톡톡톡 창으로 세 번 찌른 뒤 또 톡\n기술로 마무리합니다"
+msgstr "Tap x3 to thrust the spear, then Tap again\nto finish with a Skill"
+
+#: data/tutorial/controls.tres:
+msgid "톡톡톡 글자를 던진 뒤 또 톡\n기술로 마무리합니다"
+msgstr "Tap x3 to hurl letters, then Tap again\nto finish with a Skill"
+
+#: data/tutorial/controls.tres:
+msgid "톡톡톡 붓으로 먹을 날린 뒤 또 톡\n기술로 마무리합니다"
+msgstr "Tap x3 to fling ink, then Tap again\nto finish with a Skill"
+
+#: data/tutorial/controls.tres:
+msgid "톡톡톡 칼로 세 번 벤 뒤 또 톡\n기술로 마무리합니다"
+msgstr "Tap x3 to slash, then Tap again\nto finish with a Skill"
+
+#: data/tutorial/controls.tres:caption
+msgid "내닫기"
+msgstr "Dash"
+
+#: data/tutorial/controls.tres:hint
+msgid "적 쪽으로 화면을 빠르게 튕기면\n내닫으며 기술이 저절로 나갑니다"
+msgstr "Flick quickly toward an enemy\nto Dash and auto-cast a Skill"
+
+#: data/tutorial/controls.tres:
+msgid "적 쪽으로 튕기면 닿지 않아도\n내달으며 기술이 저절로 나갑니다"
+msgstr "Flick toward an enemy, even out of reach,\nto Dash and auto-cast a Skill"
+
+#: data/tutorial/controls.tres:
+msgid "적 쪽으로 튕기면 베며 내닫고 기술이 저절로,\n반대쪽으로 튕기면 뒤로 빠지기"
+msgstr "Flick at a foe to slash-Dash and auto-Skill;\nflick away to fall back"
+
+#: data/tutorial/controls.tres:caption
+msgid "모아 치기"
+msgstr "Charged Strike"
+
+#: data/tutorial/controls.tres:hint
+msgid "꾹 눌렀다 떼면 모은 힘으로 칩니다\n오래 누를수록 더 셉니다"
+msgstr "Hold, then release for a charged strike\nThe longer you Hold, the stronger"
+
+#: data/tutorial/controls.tres:button_hint
+msgid "단추를 꾹 눌렀다 떼면 칩니다\n오래 누를수록 더 셉니다"
+msgstr "Hold the button, then release to strike\nThe longer you Hold, the stronger"
+
+#: data/tutorial/controls.tres:caption
+msgid "회피"
+msgstr "Dodge"
+
+#: data/tutorial/controls.tres:hint
+msgid "바닥에 붉은 먹이 번지면 곧 칩니다\n번쩍이기 전에 내달려 빠져나가세요"
+msgstr "Red ink spreading on the ground = attack\nDash out before it flashes"
+
+#: data/tutorial/controls.tres:caption
+msgid "반격"
+msgstr "Counter"
+
+#: data/tutorial/controls.tres:hint
+msgid "피한 뒤 1초 동안은 맞지 않습니다 (금빛 테두리)\n그 안에 톡 치면 강한 반격이 나갑니다"
+msgstr "For 1s after a dodge you can't be hit (gold rim)\nTap in that window for a strong Counter"
+
+#: data/tutorial/controls.tres:button_hint
+msgid "피한 뒤 1초 동안은 맞지 않습니다 (금빛 테두리)\n그 안에 기술 단추를 누르면 반격이 나갑니다"
+msgstr "For 1s after a dodge you can't be hit (gold rim)\nPress the Skill Button then to Counter"
+
+#: data/tutorial/controls.tres:done_hint
+msgid "번쩍! 이것이 반격입니다\n피한 뒤 바로 톡 치면 나갑니다"
+msgstr "Flash! That's a Counter\nTap right after a dodge to trigger it"
+
+#: data/tutorial/controls.tres:caption
+msgid "강화 고르기"
+msgstr "Choose a Talisman"
+
+#: data/tutorial/controls.tres:hint
+msgid "경지가 오르면 패 한 장이 나옵니다\n셋 중 하나를 눌러 고르세요"
+msgstr "Each Mastery Up brings a Talisman\nTap one of the three to choose"
+
+#: data/tutorial/controls.tres:wave_hint
+msgid "공력이 차면 경지가 오르고 패 한 장\n패는 물결 사이 숨 고르기에서 고른다"
+msgstr "Full power: Mastery Up and a Talisman\nPick Talismans in the Breather between Waves"
+
+#: data/tutorial/practice_dummy.tres:display_name
+msgid "허수아비"
+msgstr "Scarecrow"
+
+#: data/tutorial/practice_enemy.tres:display_name
+msgid "연습 망령"
+msgstr "Practice Ghost"

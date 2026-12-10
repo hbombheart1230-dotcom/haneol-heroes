@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FinaleStampData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/finale_stamp_data.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+delay = 0.75
+hold_time = 1.95
+fade_time = 0.7
+ink_time = 1.35

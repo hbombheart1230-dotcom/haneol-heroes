@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 2단계 첫 보스: 영역 모양(부채꼴·돌진·충격파), 패턴 순환, 등장·처치 승리.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const BOSS := preload("res://data/enemies/boss_general.tres")
+const BOSS := preload("res://tests/fixtures/legacy_boss.tres")  ## 옛 방식 보스 (쓸기·돌진·충격파 차례, boss_feel 없음)
 const CHASER := preload("res://data/enemies/chaser.tres")
 const DT := 1.0 / 60.0
 
@@ -20,6 +20,8 @@ func before_test() -> void:
 
 
 func after_test() -> void:
+	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
+	GameSettings.save_settings(GameSettings.test_path())  # 시험 설정 파일에도 (main.tscn이 열 때 파일에서 다시 읽는다)
 	EnemyAttack.active_windups = 0
 
 
@@ -171,8 +173,21 @@ func test_main_scene_boss_kill_ends_with_victory() -> void:
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	var boss := spawner.spawn_boss()
 	assert_object(boss).is_not_null()
+	var feel := boss.data.boss_feel
 	boss.health.kill()
 	await get_tree().physics_frame
+	if feel:  # 처치 연출(실제 시간) → 영웅 승리 동작(HeroVictory, 판 시각) → 승리
+		await get_tree().create_timer(feel.finale_time + 0.1, true, false, true).timeout
+		var v := main.get_node_or_null("HeroVictory") as HeroVictory
+		assert_object(v).is_not_null()
+		assert_int(main.state.result).is_equal(GameState.Result.PLAYING)  # 승리 동작 중엔 아직 결과 화면이 아니다
+		# 승리 동작은 판 시각(GameTime)으로 잰다: 느린 기계에선 판 시각이 실제 시간보다 늦게 흘러 고정 실제 시간 기다림이 모자란다
+		# (통합 기계 12초 판에서 3D 우두머리 뒤로 매번 실패). 결과가 날 때까지 프레임마다 보되, 판 시각으로 동작 길이 + 3초를 넘으면 실패.
+		var t0 := GameTime.now_ms()
+		var limit_ms := int((HeroVictory.time_for(main.player) + 3.0) * 1000.0)
+		var real0 := Time.get_ticks_msec()  # 판 시각이 아예 멈춰도 시험이 끝나게 (실제 30초)
+		while main.state.result == GameState.Result.PLAYING and GameTime.now_ms() - t0 < limit_ms and Time.get_ticks_msec() - real0 < 30000:
+			await get_tree().process_frame
 	assert_int(main.state.result).is_equal(GameState.Result.VICTORY)
 	assert_bool(main.state.boss_killed).is_true()
 	get_tree().paused = false
@@ -193,7 +208,10 @@ func _skip_hero_select() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.hero_picked = true
 	GameSettings.title_seen = true
+	GameSettings.opening_seen = true
 	GameSettings.intro_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_clears = {}
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.stage_picked = true
 	GameSettings.stage_id = &"manchuria_395"

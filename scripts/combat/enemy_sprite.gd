@@ -1,0 +1,233 @@
+class_name EnemySprite
+extends RefCounted
+## 적 스프라이트 만들기·고르기·색 (enemy.gd가 400줄을 넘지 않게 나눔).
+
+
+## modulate 알파에 번쩍임 양을 싣는 밑값 (셰이더 enemy_rim·enemy_live의 vertex가 1.5 이상이면 번쩍임으로 푼다).
+const FLASH_BASE := 2.0
+## 그림 텍스처가 구운 칸보다 몇 배 큰가 (3D 화면 render_scale, EnemySprite3D가 넣는다). 없으면 1.
+const TEX_RATIO := &"tex_ratio"
+
+
+## 쉬는 자리 스프라이트 배율: 데이터 배율 × 크기 배율 ÷ 텍스처 배율.
+static func base_scale(e: Enemy) -> float:
+	return e.data.sprite_scale * e.size_mult / float(e.get_meta(TEX_RATIO, 1.0))
+
+
+static func setup(e: Enemy) -> AnimatedSprite2D:
+	var s := AnimatedSprite2D.new()
+	s.sprite_frames = e.data.sprite_sheet.shared_sprite_frames()
+	s.scale = Vector2.ONE * e.data.sprite_scale * e.size_mult
+	s.position = e.data.sprite_offset
+	s.modulate = e.data.sprite_tint
+	s.material = EnemyLook.material_for(e.data, e.affix)  # 군대별 테두리·밝기 (잘 보이게)
+	e.add_child(s)
+	e.sprite = s
+	EnemySprite3D.attach(e)  # 3D가 준비된 적(보스부터)은 3D 화면 한 칸으로 (끄면·없으면 구운 그림 그대로)
+	return s
+
+
+## 물리 걸음마다 Enemy가 부른다. 잡몹은 두 걸음에 한 번만 동작·방향을 고른다 (S20 몰릴 때 적 물리의 약 3할이 여기,
+## 2026-12-03). 그림 재생은 AnimatedSprite2D가 스스로 하므로 그대로 흐른다. 공격 상태가 바뀐 걸음(예고 시작·침·되돌림)과
+## 맞음 반응·날아감·맞기 직전은 바로.
+const SNAP_WINDUP := 0.25  ## 예고가 이만큼(초) 남으면 매 걸음. 난이도의 번쩍임·떨림이 더 일찍이면 그때부터
+
+
+static func tick(e: Enemy, busy: bool) -> void:
+	var now := lively(e)
+	var state := e.attack.state if e.attack else EnemyAttack.State.READY
+	var due := now or e.sprite_lively or state != e.sprite_state  # 반응이 끝난 걸음도 한 번 더 (자세가 남지 않게)
+	e.sprite_lively = now
+	if due or (Engine.get_physics_frames() + e.get_instance_id()) % 2 == 0:
+		e.sprite_state = state
+		update(e, busy)
+
+
+## 매 걸음 골라야 하는 때: 정예·중간·우두머리·변종·3D 몸, 그리고 잡몹이라도 맞음 반응·날아감·뛰기·정해진 자세·맞기 직전.
+static func lively(e: Enemy) -> bool:
+	if e.data.is_elite or e.affix != null or CritterSwat.is_boss_tier(e) or EnemySprite3D.rig_of(e) != null:
+		return true
+	if e.flash_left() > 0.0 or (e.launch != null and e.launch.active()) or (e.reaction != null and e.reaction.is_moving()):
+		return true
+	if e.attack != null and e.attack.state == EnemyAttack.State.WINDUP:
+		var tell := TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)
+		if e.attack.windup_left() <= maxf(SNAP_WINDUP, tell + e.get_physics_process_delta_time()):
+			return true
+	return (e.brain != null and e.brain.is_hopping()) or e.has_meta(&"pose")
+
+
+## 걷기 재생 배율: 제 이동 속도면 1, 느리면 느리게 (너무 느리거나 빠르지 않게 0.4~1.3).
+static func walk_rate(speed: float, full: float) -> float:
+	return clampf(speed / maxf(full, 1.0), 0.4, 1.3)
+
+
+## 상태 → 애니메이션 (맞는 동작 > 공격 중 > 이동 > 대기), 방향은 대상 쪽.
+static func update(e: Enemy, busy: bool) -> void:
+	var sheet := e.data.sprite_sheet
+	var a := e.attack
+	var anim := "idle"
+	var down := e.reaction != null and e.reaction.is_down()
+	var posed := pose_anim(e)
+	if posed != "" and not down:  # 정해진 시간 동안 보이는 동작 (보스 단계 전환 외침 등, BossStaging)
+		anim = posed
+		busy = false
+	elif down:  # 넘어짐 (B8): 넘어짐 동작이 있으면 그것, 없으면 맞는 동작 마지막 칸을 눕힌다 (pose)
+		anim = "down" if sheet.has_anim("down") else ("hit" if sheet.has_anim("hit") else "idle")
+	elif e.launch and e.launch.active() and sheet.has_anim("fly"):  # 크게 날아가는 동안 (가벼운 적, HitWeightData)
+		anim = "fly"
+	elif e.reaction and e.reaction.shows_hit_anim() and sheet.has_anim("hit") 			and not (busy and e.reaction.tier != HitReaction.Tier.TRASH):  # 정예·우두머리는 공격 중이면 공격 자세 (맞음은 번쩍임·흔들림만)
+		anim = "hit"
+	elif busy and a and sheet.has_anim(String(a.data.anim)):
+		anim = String(a.data.anim)
+	elif busy and sheet.has_anim("attack"):
+		anim = "attack"
+	elif e.velocity.length() > 10.0:
+		anim = "run"
+	var face := Vector2.DOWN
+	if busy and a:
+		face = a.aim_dir
+	elif e.has_meta(ShieldBlock.FACE) and ShieldGrunt.active(e):
+		face = e.get_meta(ShieldBlock.FACE)  # 방패병: 그림도 막는 앞면 쪽 (천천히 도는 것이 보여야 돌아가 칠 수 있다)
+	elif e.target and is_instance_valid(e.target):
+		face = e.target.global_position - e.global_position
+	var dir := sheet.dir_index(face)
+	if anim != e.sprite_anim or dir != e.sprite_dir:  # 이름은 동작·방향이 바뀔 때만 새로 만든다 (걸음마다 글자 만들기, 2026-12-03)
+		e.sprite_anim = anim
+		e.sprite_dir = dir
+		e.sprite_name = StringName("%s_%d" % [anim, dir])
+	if e.sprite.animation != e.sprite_name:
+		e.sprite.play(e.sprite_name)
+	e.sprite.speed_scale = 1.0
+	# 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게). 돌진 공격의 "run"·우두머리는 그대로
+	if anim == "run" and not busy and not e.data.is_boss:
+		e.sprite.speed_scale = walk_rate(e.velocity.length(), e.data.move_speed)
+	if anim == "fly":  # 날아간 만큼 칸을 고른다
+		var nf := sheet.frame_count(anim)
+		e.sprite.speed_scale = 0.0
+		e.sprite.frame = mini(int(e.launch.progress() * nf), nf - 1)
+	elif down:
+		var n := sheet.frame_count(anim)
+		e.sprite.speed_scale = 0.0
+		e.sprite.frame = mini(int(e.reaction.down_progress() * n), n - 1) if anim == "down" else n - 1
+	elif busy and a and anim != "hit" and not sheet.is_loop(anim):  # 무기와 피해 시점 맞추기 (W2): 예고·회복에 맞춰 칸을 직접 고른다 (돌진처럼 되풀이 동작은 그냥 돈다)
+		e.sprite.speed_scale = 0.0
+		var wr := BossMotion.ratios(e)  # 우두머리급: 빨리 치켜들고 버팀, 친 자세 버팀 (BossMotion, 그림만)
+		e.sprite.frame = AttackTiming.enemy_frame(a.state == EnemyAttack.State.RECOVER, wr.x,
+			wr.y, sheet.strike_frame(anim), sheet.frame_count(anim))
+	EnemySprite3D.sync(e, anim, face, busy and a != null and anim != "hit" and not sheet.is_loop(anim) and not down)
+	pose(e, EnemyHalt.shake_px(e))  # 우두머리 예고 중 맞음: 멈춤 없이 떨림만
+
+
+## 정해진 시간(초, 시뮬 시계도 따르는 EnemyAttack.now_sec) 동안 anim을 보인다 (시트에 있을 때만). 처음부터 튼다.
+static func show_pose(e: Enemy, anim: StringName, seconds: float) -> void:
+	if e == null or e.data == null or e.data.sprite_sheet == null or not e.data.sprite_sheet.has_anim(String(anim)):
+		return
+	e.set_meta(&"pose", [String(anim), EnemyAttack.now_sec() + seconds])
+	if e.sprite:
+		e.sprite.stop()
+
+
+static func pose_anim(e: Enemy) -> String:
+	if not e.has_meta(&"pose"):
+		return ""
+	var p: Array = e.get_meta(&"pose")
+	if EnemyAttack.now_sec() >= float(p[1]):
+		e.remove_meta(&"pose")
+		return ""
+	return p[0]
+
+
+## 공격 동작의 맞닿는 프레임에서 무기 끝 (월드 좌표). 기록이 없으면 몸 가운데 + 겨눈 방향 × 몸 반경.
+static func weapon_tip(e: Enemy, anim: String, dir: Vector2) -> Vector2:
+	var fallback := dir.normalized() * e.body_radius * e.size_mult
+	if e.sprite == null or e.data == null or e.data.sprite_sheet == null:
+		return e.global_position + fallback
+	var sheet := e.data.sprite_sheet
+	var px := sheet.tip(anim, sheet.dir_index(dir), sheet.strike_frame(anim))
+	# 그림 자세(떨림·눌림·젖힘)는 빼고 쉬는 자리에서 (판정은 그대로, pose 머리말): 예고 끝 떨림은 실제 시계라
+	# 같은 씨앗 시뮬에서도 탄이 나가는 자리가 달라졌다.
+	var rest := Vector2.ONE * e.data.sprite_scale * e.size_mult
+	return e.global_position + AttackTiming.tip_offset(px, e.data.sprite_offset * e.size_mult, rest, fallback)
+
+
+## 맞는 동작을 첫 프레임부터 (개별 멈춤 동안은 이 프레임에 멈춘 채 떤다).
+static func start_hit(e: Enemy) -> void:
+	var sheet := e.data.sprite_sheet
+	if not sheet.has_anim("hit"):
+		return
+	var face := Vector2.DOWN
+	if e.target and is_instance_valid(e.target):
+		face = e.target.global_position - e.global_position
+	e.sprite.play(StringName("hit_%d" % sheet.dir_index(face)))
+	e.sprite.frame = 0
+	EnemySprite3D.restart_hit(e)
+
+
+## 그림 자세: 발 기준 눌림·젖힘·기울기 (판정은 그대로) + 멈춤 떨림(shake_px) + 뛰기 높이 + 색.
+## 예고 끝 몸 떨림 (px, 번쩍이는 동안만): 맞기 직전임을 몸으로도 알린다.
+static func windup_shake(e: Enemy) -> float:
+	var ai := Enemy.ai_data()
+	var ts := TellShowData.get_default()  # ③ 가: 더 일찍·세게 (아니면 그대로)
+	var px := ts.shake_px_for(e.difficulty_level, ai.windup_shake_px)
+	if px <= 0.0 or e.attack == null or not e.attack.is_flashing(ts.flash_time_for(e.difficulty_level, ai.strike_flash_time)):
+		return 0.0
+	return sin(Time.get_ticks_msec() * 0.001 * TAU * ai.windup_shake_hz) * px
+
+
+static func pose(e: Enemy, shake_px: float) -> void:
+	if e.launch and e.is_stunned():
+		e.launch.drop_lift()  # 끌려 뜬 채 기절하지 않게 (Codex b61bcce3)
+	var r := e.reaction
+	var bm := BossMotion.pose(e)  # 우두머리급 예고 웅크림·침 내딛기 (그림만)
+	var sq: Vector2 = (r.squash_mult() if r else Vector2.ONE) * (bm[0] as Vector2)
+	var size := Vector2.ONE * base_scale(e) * sq
+	var turn: float = (r.tilt() if r else 0.0) + float(bm[2])
+	if r and e.launch and e.launch.active() and not e.data.sprite_sheet.has_anim("fly"):  # 날아가는 동작이 없으면 그림을 돌린다 (launch_spin_deg)
+		turn += r.launch_spin(e.launch.progress(), e.launch.dir().x)
+	if r and r.is_down() and not e.data.sprite_sheet.has_anim("down"):
+		turn = r.down_tilt(Feedback.feel_data().impact_data().down_tilt_deg)
+	var roar := FrenzyRoarMotion.offset(e)  # 광폭 포효 몸짓: 젖힘·커짐·떨림 (없으면 [0, 1, 0])
+	turn += float(roar[0])
+	size *= float(roar[1])
+	var off := e.data.sprite_offset * e.size_mult
+	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
+	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + EnemyLeap.lift(e) - FixedGiant.sink(e)
+	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
+	at += off.rotated(float(roar[0])) - off  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
+	var col := flash_color(e)
+	# 같은 값은 다시 쓰지 않는다 (쓸 때마다 변환·그리기 알림)
+	if e.sprite.scale != size:
+		e.sprite.scale = size
+	if e.sprite.rotation != turn:
+		e.sprite.rotation = turn
+	if e.sprite.position != at:
+		e.sprite.position = at
+	if e.sprite.modulate != col:
+		e.sprite.modulate = col
+
+
+## 피격 번쩍임 > 곧 친다는 번쩍임 > 원래 색. 매복 중이면 흐릿하게.
+static func flash_color(e: Enemy) -> Color:
+	var base := e.data.sprite_tint if e.data else Color.WHITE
+	var feel := Feedback.feel_data()
+	var f := e.flash_left()
+	var c := base
+	if f > 0.0 and e.sprite and e.sprite.material:
+		# 셰이더가 번쩍임 색을 섞는다. 양은 modulate 알파에 (FLASH_BASE + 양) — 적마다 다른 값을 재질·instance uniform 없이 넘긴다.
+		# 곱하기 밝기는 어두운 그림을 하얗게 못 만든다
+		var r := e.reaction
+		var amount := r.flash_amount(f, feel.flash_time, feel.flash_peak_time) if r else 0.0
+		var fr := BossFrame.of(e)
+		if fr and BossBreak.broken(e):  # 보스 틀 그로기: 번쩍임을 짧고 옅게 (흰 실루엣이 필살처럼 보이지 않게, 메인 12-10 — 맞음 반응은 남김)
+			amount = amount * fr.groggy_flash if f > feel.flash_time * 0.5 else 0.0
+		if amount > 0.0:
+			c.a = FLASH_BASE + amount
+			return c
+	elif f > 0.0:
+		var v := 2.6 if f > feel.flash_time - feel.flash_peak_time else 1.8
+		c = Color(v, v, v)
+	elif e.attack and e.attack.is_flashing(TellShowData.get_default().flash_time_for(e.difficulty_level, Enemy.ai_data().strike_flash_time)):  # 공통 규칙: 맞기 직전 번쩍 (③ 가: 더 일찍)
+		c = base * Enemy.ai_data().strike_flash
+	c *= BossCounter.glow(e)  # 카운터 신호 금빛 번쩍 (창 동안)
+	c.a = e.brain.alpha() if e.brain else 1.0
+	return c

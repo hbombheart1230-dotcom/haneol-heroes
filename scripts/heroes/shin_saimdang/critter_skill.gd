@@ -1,30 +1,175 @@
 class_name CritterSkill
 extends SkillDef
-## 사임당 · 풀벌레 부르기(가칭): 초충도 속 나비·방아깨비를 불러 lifetime초 동안 알아서 적을 공격.
+## 사임당 · 풀벌레 부르기(가칭): 초충도 속 나비·방아깨비를 불러 알아서 적을 공격. 한 마리가 bites번 물면 사라진다.
+## 사용자 2026-11-26 "사임당 풀벌레 너프해야되는데 초가 아니라 타격 횟수로": 끝을 시간이 아니라 무는 횟수로.
+
+const GROUP := &"hero_critters"
 
 @export var count: int = 2
+## 한 마리가 무는 횟수 (다 물면 사라진다, 마지막 물기는 크게). 0이면 횟수 상한 없음 (시간으로만).
+@export var bites: int = 6
+## 안전용 긴 상한(초): 물 적이 없어 떠도는 풀벌레가 영원히 남지 않게. 끝은 보통 bites가 정한다.
 @export var lifetime: float = 8.0
+## 물 때 적이 멈칫하는 물기 (멈춤·움찔·예고 끊김). 사용자 2026-11-26 "짧게 멈추는거도 걸리고".
+## 0 = 모든 물기, 1 = 마리마다 첫 물기와 마지막 큰 물기만 (사이는 피해만), 2 = 잡몹은 모든 물기·정예 이상은 마지막 큰 물기만.
+## 사용자 결정 2026-11-26 "나로하자" → 2 (다 갖춘 판에서 우두머리가 풀벌레 때문에 서 있던 37% → 5%, 잡몹을 무는 맛은 그대로).
+@export_range(0, 2) var flinch: int = 0
 @export var damage: int = 8
 @export var hit_interval: float = 0.5
 @export var speed: float = 380.0
+## 그려 넣은 나비·방아깨비 그림 (B안, 비면 꽃잎 모양으로 그림)과 크기(px).
+@export var butterfly_art: Texture2D
+@export var grasshopper_art: Texture2D
+@export var critter_size: float = 64.0
 @export_group("큰 변형 · 화접도")
 ## 소환 수에 더해지는 나비 수 (큰 변형).
 @export var extra_butterflies: int = 0
+## 0보다 크면 큰 변형으로 더해진 나비는 이만큼만 문다 (무는 횟수 패 보너스를 받지 않음). 사용자 2026-11-30:
+## 화접도까지 다 모은 판 한도 약 90 — 나비가 많이 날아오는 맛은 두고 오래 물어뜯는 몫만 던다. 0이면 bites와 같게.
+@export var extra_bites: int = 0
+## 켜면 풀벌레가 서로 다른 적을 고른다 (남는 적이 없으면 가장 가까운 적). 사용자 2026-11-30 (시험판 6 "풀벌레 너무 셈"):
+## 우두머리 하나에 다 몰리지 않게, 떼를 물어뜯는 맛은 그대로.
+@export var spread_targets: bool = false
+## 우두머리·중간 우두머리를 물 때 피해 배율 (1 = 그대로). 사용자 2026-12-01 "풀벌레 아직도 우두머리한테 강력" → 나 안 0.5:
+## 붙는 마리는 그대로라 마릿수·턱 패가 우두머리에게도 같은 비율로 듬 (한 적 상한 안은 패를 무의미하게 해서 버림). 물결 정예·잡몹은 그대로.
+@export var boss_bite_scale: float = 1.0
+## 모든 물기 피해 배율 (1 = 그대로). 사용자 2026-12-02 시험판 11 "풀벌레 딜 확 내려" → 0.5.
+## 기본 피해(damage)가 정수라 ×0.5를 데이터 값으로는 못 맞춰 (5 → 2.5) 남는 소수를 다음 물기로 넘기는 배율로 둔다.
+## 패(마릿수·턱·간격)와 '먹 먹은 풀벌레'(×1.4)는 모두 이 위에 곱해지니 같은 비율로 내려간다.
+@export var bite_scale: float = 1.0
+## 우두머리·중간 우두머리의 한 방(휘두름·충격파·돌진·장판)이 그 범위의 풀벌레를 이만큼까지 지운다 (0 = 끔).
+## 사용자 2026-12-01 시험판 9 "대장이 나비를 죽여 줘 — 한 방에 두세 개씩" (CritterSwat).
+@export var boss_swat_max: int = 0
+## 우두머리급이 공격할 때마다 (사격 포함) 몸 둘레(몸 반경 + boss_shake_margin px)의 풀벌레를 이만큼 털어 낸다 (0 = 끔, 한 방 몫과 따로).
+## 사용자 2026-12-01 '가': 몸에 붙어 무는 풀벌레는 영웅을 겨눈 범위에 잘 안 들어서.
+@export var boss_shake_max: int = 0
+@export var boss_shake_margin: float = 40.0
+## 공격과 상관없이 몸 털기 간격(초, 0 = 끔): 우두머리급 몸 둘레에 풀벌레가 있으면 이 간격마다 boss_shake_max마리를 털어 낸다.
+## 사용자 2026-12-01 "우두머리가 풀벌레를 못 털어 낸다": 공격 끝에만 털면 3~4초에 한 번이라 (풀벌레는 초당 1마리 넘게 나옴) 늘 덮여 보였다
+## (탐침: 털린 몫 2~27%). 기절·멈춤 중엔 안 턴다.
+@export var boss_shake_every: float = 0.0
+## 맞거나 털려 사라질 때 먹물 튀김 (사용자 2026-12-01 '나', 없으면 그냥 사라짐).
+@export var swat_vfx: SkillVfxData
+@export_group("한꺼번에 남는 수")
+## 0보다 크면 이 영웅의 풀벌레가 한꺼번에 이만큼까지만 남는다 (새로 부르면 가장 오래된 것부터 사라진다).
+## 사용자 2026-11-30: '한 마리 더' 패를 고를 때마다 이 상한도 같이 늘린다 (패 효과가 상한에 막히지 않게, data/upgrades).
+## 사용자 9e19cfb "사임당 나비 너무 세. 사기야": 수명(8초)보다 자주 불러 겹겹이 쌓였다 (성장하면 한 번에 7마리 × 쌓임).
+@export var max_alive: int = 0
+## 수명 상한: 다음 부르기(4타 마무리 간격 = cooldown × combo_finisher_cd_ratio)보다 이만큼(초) 먼저 사라진다.
+## 사용자 결정 2026-11-26 (패 점검 #229): 긴 숨·빠른 붓 패로 수명이 간격을 넘어 다시 겹겹이 쌓이던 것을 막는다.
+## 빠른 붓으로 간격이 줄면 상한도 같이 준다. 상한에 닿아 헛된 패는 후보에서 빠진다 (UpgradeEffect.useful).
+## 무는 횟수로 끝나게 바꾸며 (2026-11-26) 기본은 끔: 켜면 안전 상한도 다음 마무리 간격 − lifetime_margin까지.
+@export var cap_lifetime: bool = false
+@export_group("범위로 물기 (사용자 2026-12-06 안 가, 영역 축)")
+## 0보다 크면 물 때마다 문 적 둘레 이 반경(px, 성장 단계 크기 배율을 받음) 안 다른 적도 같은 한 입 (피해 숫자 그대로).
+@export var bite_radius: float = 0.0
+## 켜면 우두머리·중간 우두머리는 어떤 물기에도 멈칫하지 않는다 (사용자 2026-12-06 "보스에 너무 강해서 — 몰아 패고 경직시키고").
+@export var boss_soft: bool = false
+## 단계로 크는 판정 (사용자 2026-12-06 ①): 무는 거리(px, 몸까지), 지나간 자리 느림 (반경·배율·시간, 반경 0이면 끔),
+## 우두머리급은 멈칫 대신 물 때마다 느림 (배율·시간, 1이면 끔). 피해 숫자 그대로.
+@export var touch_radius: float = 34.0
+@export var trail_slow_radius: float = 0.0
+@export var trail_slow: float = 0.85
+@export var trail_slow_time: float = 0.4
+## 꼬리 점 사이가 이 거리(px)보다 짧으면 머무는 중 (느림 안 걸음).
+@export var trail_fly_min: float = 8.0
+@export var boss_bite_slow: float = 1.0
+@export var boss_bite_slow_time: float = 0.5
+@export_group("숏폼 연출 (사용자 2026-12-05 풀벌레 A+C, 그림만)")
+## A: 위에서 아래로 그려지며 나옴(초), 날 때 먹 꼬리 (점 수·굵기·색), 물 때마다 먹 꽃.
+@export var reveal_time: float = 0.0
+@export var trail_points: int = 0
+@export var trail_width: float = 14.0
+@export var trail_color: Color = Color(0.12, 0.09, 0.14, 0.45)
+@export var bite_vfx: SkillVfxData
+## C: 부르는 순간 나비 그림 swarm_extra마리가 원을 그리며 퍼졌다가 swarm_time초에 꽃잎으로 흩어짐 (판정 없음).
+## 4타가 자주 나와도 한꺼번에 swarm_max_alive무리까지만.
+@export var swarm_extra: int = 0
+@export var swarm_time: float = 0.5
+@export var swarm_radius: float = 140.0
+@export var swarm_petal_vfx: SkillVfxData
+@export var swarm_max_alive: int = 1
+@export var lifetime_margin: float = 0.3
+@export var lifetime_floor: float = 1.0
+
+
+## 다음 부르기까지 (4타 마무리 간격, 단추로만 쓰면 쿨타임) 빼기 여유.
+func lifetime_cap(kit: SkillKit) -> float:
+	var gap := cooldown
+	if kit and kit.tap_combo and not kit.combo_finisher_free:
+		gap *= kit.combo_finisher_cd_ratio
+	return maxf(gap - lifetime_margin, lifetime_floor)
+
+
+func effective(prop: StringName, v: Variant, kit: SkillKit) -> Variant:
+	if prop == &"lifetime" and cap_lifetime:
+		return minf(float(v), lifetime_cap(kit))
+	return v
+
+
+func capped_props() -> Array[StringName]:
+	return [&"lifetime"] if cap_lifetime else []
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
+	var kit: SkillKit = ctx.player.hero.kit if ctx.player and ctx.player.hero else null
+	var life := float(effective(&"lifetime", lifetime, kit))
 	var n := count + extra_butterflies
+	if max_alive > 0:
+		n = mini(n, max_alive)
+		_trim(ctx, max_alive - n)
 	for i in n:
 		var c := SummonCritter.new()
 		c.ctx = ctx
 		c.owner_node = ctx.player
 		c.kind = SummonCritter.Kind.GRASSHOPPER if i % 2 == 1 and i < count else SummonCritter.Kind.BUTTERFLY
-		c.lifetime = lifetime
+		c.lifetime = life
+		c.bites = extra_bites if extra_bites > 0 and i >= count else bites
+		c.flinch = flinch
+		c.spread = spread_targets
+		c.boss_scale = boss_bite_scale
+		c.bite_scale = bite_scale
+		c.swat_max = boss_swat_max
+		c.shake_max = boss_shake_max
+		c.shake_margin = boss_shake_margin
+		c.shake_every = boss_shake_every
+		c.swat_vfx = swat_vfx
 		c.damage = damage
 		c.hit_interval = hit_interval
 		c.speed = speed
 		c.color = fx_color
+		c.art = grasshopper_art if c.kind == SummonCritter.Kind.GRASSHOPPER else butterfly_art
+		c.art_size = critter_size
+		c.bite_radius = bite_radius
+		c.touch_radius = touch_radius
+		c.trail_slow_radius = trail_slow_radius
+		c.trail_slow = trail_slow
+		c.trail_slow_time = trail_slow_time
+		c.trail_fly_min = trail_fly_min
+		c.boss_bite_slow = boss_bite_slow
+		c.boss_bite_slow_time = boss_bite_slow_time
+		c.boss_soft = boss_soft
+		c.reveal_time = reveal_time
+		c.trail_points = trail_points
+		c.trail_width = trail_width
+		c.trail_color = trail_color
+		c.bite_vfx = bite_vfx
+		c.add_to_group(GROUP)
 		ctx.add_to_world(c, ctx.player.global_position + Vector2.from_angle(TAU * i / n) * 40.0)
 	if ctx.fx:
 		ctx.fx.add_ring(ctx.player.global_position, 70.0, 0.4, fx_color)
+	if swarm_extra > 0:
+		CritterSwarm.spawn(ctx.player.get_parent(), ctx.player.global_position, butterfly_art, swarm_extra, swarm_time,
+			swarm_radius, critter_size * 0.85, swarm_petal_vfx, swarm_max_alive)
 	return SkillRun.instant(0)
+
+
+## 남아 있는 이 영웅의 풀벌레를 keep마리만 남기고 오래된 것부터 지운다.
+func _trim(ctx: SkillContext, keep: int) -> void:
+	if ctx.player == null or not ctx.player.is_inside_tree():
+		return
+	var mine: Array = ctx.player.get_tree().get_nodes_in_group(GROUP).filter(func(n: Node) -> bool:
+		return n is SummonCritter and (n as SummonCritter).owner_node == ctx.player and not n.is_queued_for_deletion())
+	mine.sort_custom(func(a: SummonCritter, b: SummonCritter) -> bool: return a.age() > b.age())
+	for i in maxi(mine.size() - maxi(keep, 0), 0):
+		(mine[i] as SummonCritter).queue_free()

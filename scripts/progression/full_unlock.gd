@@ -1,0 +1,51 @@
+class_name FullUnlock
+extends RefCounted
+## '한 번 사면 전체판' 잠금 판정 (순수 로직). 규칙은 data/monetization/full_unlock_rules.tres (FullUnlockRules),
+## 샀는지는 GameSettings.full_unlocked (저장, PurchaseService가 Play 기록으로 맞춘다).
+## 규칙이 꺼져 있거나 이미 샀으면 아무것도 잠기지 않는다.
+
+const RULES_PATH := "res://data/monetization/full_unlock_rules.tres"
+const LOCK_LABEL := "전체판에서 열림"
+
+static var _rules: FullUnlockRules
+## 시험에서 규칙을 바꿔 끼운다 (null이면 파일 규칙).
+static var rules_override: FullUnlockRules = null
+
+
+static func rules() -> FullUnlockRules:
+	if rules_override:
+		return rules_override
+	if _rules == null:
+		_rules = load(RULES_PATH)
+	return _rules
+
+
+static func owned() -> bool:
+	return GameSettings.full_unlocked
+
+
+## 잠금이 지금 걸려 있나: 규칙을 켰고 아직 안 샀다.
+static func enforcing() -> bool:
+	var r := rules()
+	return r != null and r.enabled and not owned()
+
+
+static func slot_locked(hero_id: StringName, slot_index: int) -> bool:
+	return enforcing() and not rules().is_slot_free(hero_id, slot_index)
+
+
+static func difficulty_locked(level: int) -> bool:
+	return enforcing() and not rules().is_difficulty_free(level)
+
+
+static func expedition_locked() -> bool:
+	return enforcing() and not rules().expedition_free
+
+
+## 이 난이도가 사면 바로 열리는지 (산 것으로 치고 원래 조건을 본다). 구매 창을 띄울지 정할 때.
+static func would_open(e: DifficultyData, hero: HeroData, owner: HeroData, progress: CampaignProgress) -> bool:
+	var was := GameSettings.full_unlocked
+	GameSettings.full_unlocked = true
+	var ok := DifficultyUnlock.is_open(e, hero, owner, progress)
+	GameSettings.full_unlocked = was
+	return ok

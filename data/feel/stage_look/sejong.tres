@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SkillStageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_stage_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="2_acc"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_sundial.tres" id="v_sj_sundial"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_star_fall.tres" id="v_sj_star_fall"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_constellation.tres" id="v_sj_constellation"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/sj_glyph_ring.tres" id="v_sj_glyph_ring"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_acc")
+from_stage = 3
+vfx = ExtResource("v_sj_sundial")
+points = PackedVector2Array(0, 0.05)
+size_k = 1.25
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_sj_star_fall")
+points = PackedVector2Array(0, 0)
+size_k = 1.6
+delay = 0.15
+
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2_acc")
+from_stage = 3
+vfx = ExtResource("v_sj_constellation")
+points = PackedVector2Array(0, 0)
+size_k = 0.8
+delay = 0.1
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2_acc")
+from_stage = 4
+vfx = ExtResource("v_sj_glyph_ring")
+points = PackedVector2Array(0, 0)
+size_k = 1.3
+
+[resource]
+script = ExtResource("1_look")
+pick = 1
+base_radius = 200.0
+a = Array[ExtResource("2_acc")]([SubResource("a1"), SubResource("a2")])
+b = Array[ExtResource("2_acc")]([SubResource("b1"), SubResource("b2")])

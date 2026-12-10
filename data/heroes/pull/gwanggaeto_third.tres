@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MeleePullData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/melee_pull_data.gd" id="1_pull"]
+
+[resource]
+script = ExtResource("1_pull")
+px = 25.0
+radius = 150.0
+grunts_only = true

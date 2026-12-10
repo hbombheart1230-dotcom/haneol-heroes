@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/wave.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/vfx/water_stain.png" id="art_scorch_1"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_1.png" id="art_ember_1_2"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_2.png" id="art_ember_2_3"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_3.png" id="art_ember_3_4"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_4.png" id="art_ember_4_5"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_5.png" id="art_ember_5_6"]
+[ext_resource type="Texture2D" path="res://assets/vfx/parts/spray_6.png" id="art_ember_6_7"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="ramp_yi"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_yi")
+shape = 4
+count = 6
+aim = 0
+speed = Vector2(80, 220)
+damping = 3.5
+gravity = 60.0
+spawn_radius = 48.0
+life = Vector2(0.4, 0.7)
+size = Vector2(21.6, 40.8)
+size_end = 0.3
+spin = 2.0
+color = Color(0.0146, 0.825, 0.869, 0.95)
+color_end = Color(0.2, 0.45, 0.85, 0)
+decal = ExtResource("2_tex")
+decal_size = 520.0
+decal_spin = 5.0
+decal_layers = 2
+glow = 0.3
+glow_color = Color(0.7, 0.9, 1, 1)
+piece_count = 8
+piece_sweep = 0.09
+piece_spin_in = 1.8
+piece_pop = 0.0
+piece_push = 0.0
+piece_scatter = 70.0
+piece_flash = 1.0
+ground_time = 1.6
+ground_size = 380.0
+ground_color = Color(0.08, 0.2, 0.32, 0.45)
+flicker = 1.0
+twist = 1.2
+art_fill = 0.91
+fit_exact = true
+ground_art = ExtResource("art_scorch_1")
+part_art = Array[Texture2D]([ExtResource("art_ember_1_2"), ExtResource("art_ember_2_3"), ExtResource("art_ember_3_4"), ExtResource("art_ember_4_5"), ExtResource("art_ember_5_6"), ExtResource("art_ember_6_7")])
+growth = true
+gold_ring = false

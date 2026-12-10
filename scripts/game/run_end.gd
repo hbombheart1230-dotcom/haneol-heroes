@@ -1,0 +1,87 @@
+class_name RunEnd
+extends RefCounted
+## 판이 끝났을 때 (Main에서 나눔): 기록 남기기, 결과 화면 단추 ("다시 하기" · "전장 목록") 처리.
+## 이기면 그 영웅의 이긴 전장(GameSettings.hero_cleared)에 넣어 다음 전장이 열리고, 처음 이긴 전장이면
+## 깬 수(hero_clears)가 하나 오른다. 자기 전장이든 원정(다른 영웅의 전장)이든 처음 이긴 전장마다 +1
+## (사용자 2026-11-24: 깰수록 성장). 같은 전장을 다시 이기면 오르지 않는다. 적 수치 단계는 이제 이 값이 아니라 지도 차례 (RunPick).
+
+
+## 판 끝 기록: 이김·경지·시간. 저장까지.
+static func record(main: Node, won: bool) -> void:
+	var st: StageTheme = main.run_config.stage if main.run_config else null
+	var hero: HeroData = main.player.hero if main.player else null
+	if st == null or hero == null:
+		return
+	var level: int = main.progress.level if main.progress else 0
+	var difficulty: int = maxi(int(main.run_config.difficulty_level), 0) if main.run_config else 0
+	var was_open := HeroUnlock.open_ids(main.heroes)
+	var look_before := LookTier.of(hero.id)
+	apply(hero, st.id, level, won, main.state.elapsed, difficulty)
+	var look := LookTier.rise_line(hero, look_before) if won else ""
+	if look != "" and main.hud:  # 기술 모습이 올랐다: 결과 한 줄 + 그 영웅 소리 한 번
+		main.hud.look_line = look
+		main.hud.look_at_ms = Time.get_ticks_msec()
+		if Feedback.instance and hero.look_growth.sfx_layer != &"":
+			Feedback.instance.play(hero.look_growth.sfx_layer, 0.0, hero.look_growth.sfx_pitch)
+	var called := HeroUnlock.after_record(was_open, main.heroes)  # 순서대로 열기: 이 승리로 다음 영웅이 열렸나
+	if called and main.hud:
+		main.hud.unlock_line = HeroUnlock.call_line(called)
+		if Feedback.instance:
+			Feedback.instance.play(HeroUnlock.rules().call_sound, 0.0)
+	_record_time(main, hero, st.id, difficulty, won)  # 깬 시간·쓰러짐·맞음 (연패를 지우기 전에 센다)
+	DefeatLesson.record(DefeatLesson.key(hero.id, st.id, difficulty), won, main.tutorial_director != null,
+		main.lesson_skipped)  # 지면 연패 +1 (다음 판 맨 처음 패), 이기면 0 (조작 안내 판은 빼고)
+	GameSettings.save_settings()
+
+
+## 이긴 판: 으뜸 다섯·개인 기록 (RunRecords). 쓰러짐 = 이 전장·난이도에서 이기기 전 진 판 수 (DefeatLesson 연패),
+## 맞음 = 이 판에 맞은 수. 조작 안내 판은 빼고. 결과 화면 기록 띠·이니셜 새기기(다섯 안이면)를 띄운다.
+static func _record_time(main: Node, hero: HeroData, stage_id: StringName, difficulty: int, won: bool) -> void:
+	if not won or main.tutorial_director != null or main.hud == null or not RunRecords.recording:
+		return
+	var falls := DefeatLesson.streak(DefeatLesson.key(hero.id, stage_id, difficulty))
+	var r := RunRecords.submit(hero.id, stage_id, difficulty, main.state.elapsed, falls, main.player.hit_log.total)
+	r["stage"] = stage_id
+	r["level"] = difficulty
+	main.hud.run_record = r
+	if int(r["rank"]) >= 0:
+		main.hud.add_child(InitialsCarve.make(main.hud, r))
+
+
+## 기록만 (저장 없이): 이긴 전장·난이도 단계·경지와 시간. difficulty = 이번 판 난이도 (0 보통·1 어려움·2 지옥):
+## 이기면 그 난이도로 이긴 무대에 넣는다 (어려움·지옥 열림, DifficultyUnlock).
+static func apply(hero: HeroData, stage_id: StringName, level: int, won: bool, elapsed: float, difficulty: int = 0) -> void:
+	if won:
+		DifficultyUnlock.mark(hero.id, difficulty, stage_id)
+		GameSettings.mark_cleared(stage_id)
+		if GameSettings.mark_hero_cleared(hero.id, stage_id):  # 처음 이긴 전장 (원정 포함): 다음 전장이 열리고 단계 +1
+			var hid := String(hero.id)
+			GameSettings.hero_clears[hid] = int(GameSettings.hero_clears.get(hid, 0)) + 1
+	GameSettings.record_run(hero.id, stage_id, level, won, elapsed)
+
+
+## 결과 화면에서 누른 곳: &"replay" (같은 전장 다시), &"list" (전장 목록), &"" (아무것도 아님).
+static func action_at(view: Vector2, pos: Vector2) -> StringName:
+	if ResultDrawer.replay_rect(view).has_point(pos):
+		return &"replay"
+	if ResultDrawer.list_rect(view).has_point(pos):
+		return &"list"
+	return &""
+
+
+## 결과 화면 단추 처리. 무언가 했으면 true.
+static func press(main: Node, action: StringName) -> bool:
+	match action:
+		&"replay":
+			if main.run_config and main.run_config.stage:
+				GameSettings.stage_id = main.run_config.stage.id
+				GameSettings.stage_picked = true
+			GameSettings.want_stage_list = false
+			GameSettings.replay_start = true  # 다시 하기로 시작한 판: 첫 물결 전에 패를 고른다 (RunConfig.replay_picks)
+		&"list":
+			GameSettings.replay_start = false
+			GameSettings.back_to_stage_list()
+		_:
+			return false
+	main.restart()
+	return true

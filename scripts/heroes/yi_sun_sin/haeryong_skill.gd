@@ -1,28 +1,48 @@
 class_name HaeryongSkill
 extends SkillDef
 ## 이순신 · 해룡참: 주변 광역 베기 + 넉백 (푸른 물결 고리).
+## 해룡 그림이 바라보는 방향부터 한 바퀴 휘감기며 펼쳐지고, 그 붓이 지나는 순서대로 적이 베인다 (SweepRun).
 
 @export var radius: float = 170.0
 @export var damage: int = 25
 @export var knockback: float = 420.0
+## 0보다 크면 넉백 대신 이만큼(px) 바깥으로 크게 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
+@export var launch_px: float = 0.0
+## 물결 고리 그림(vfx_impact)의 바깥 끝 = 칼이 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of).
+## 예전엔 반경에만 맞춰 몸이 고리 밖에 있어도 베였다 (사용자 07f0d8f "원 둘레 크기를 칼질에 맞게").
+@export var ring_edge_px: float = 20.0
+## 앞으로 펴지는 부채 파도 (사용자 2026-12-08): 있으면 원 대신 앞 부채만 벤다 (닿는 끝 radius × reach_mult, 뒤는 못 맞힘).
+## 쪽은 반격 부채와 같다 (막 공격한 적 → 가장 가까운 적 → 바라보는 쪽). 비면 예전 원. 몸은 body_motion(내딛어 베기).
+@export var fan: FanWaveData
+## 먹 용 (사용자 12-08): 있으면 부채 파도 그림 대신 칼끝에서 솟아 부채를 휘감고 지나가는 바다 용, 그 각도 순서로 벤다. 판정·피해 그대로.
+@export var dragon: InkDragonData
+@export_group("겹물결 (판 안 패)")
+## 베기 횟수. 2 이상이면 beat_interval초마다 같은 자리를 다시 한 바퀴 벤다 (한 번에 피해 damage 그대로, 고리도 다시).
+@export var beats: int = 1
+@export var beat_interval: float = 0.22
 @export_group("큰 변형 · 소용돌이")
 ## 0보다 크면 베기 뒤 그 자리에 소용돌이가 이 시간(초) 남는다 (정예 보상으로 켜진다).
 @export var whirl_time: float = 0.0
 @export var whirl_damage: int = 7
 @export var whirl_interval: float = 0.3
 @export var whirl_pull: float = 90.0
+@export_group("갈래 변형 · 마무리 순간이동 벰 (칼 갈래, 카드 개편 4a)")
+## 0보다 크면 4타 마무리(해룡참) 뒤 counter_follow_delay초에 반격의 순간이동 벰이 이어진다 (피해 = 반격 피해 × 이 비율).
+## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
+@export var counter_follow_ratio: float = 0.0
+@export var counter_follow_delay: float = 0.2
+## 이어 베기 사이 최소 간격 (물리 틱): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
+const FOLLOW_GAP_FRAMES := 45
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
-	var hits := 0
-	for en in ctx.enemies_in_radius(center, radius):
-		var off := en.global_position - center
-		var dir := off.normalized() if off.length_squared() > 0.01 else Vector2.RIGHT
-		en.apply_knockback(dir * knockback)
-		ctx.hit(en, damage)
-		hits += 1  # 범위 안 대상 수 (리팩터링 전과 동일한 집계)
-	if ctx.fx:
+	counter_follow(ctx)
+	if fan:
+		return _cast_fan(ctx, center)
+	var targets := ctx.enemies_in_radius(center, radius)  # 대상은 누르는 순간 정해진다
+	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.35, fx_color)
 	if whirl_time > 0.0:
 		var z := DamageZone.new()
@@ -34,4 +54,134 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		z.pull = whirl_pull
 		z.color = fx_color
 		ctx.add_to_world(z, center)
-	return SkillRun.instant(hits)
+	for b in range(1, beats):
+		_again(ctx, center, beat_interval * b)
+	return ctx.sweep(center, targets, func(en: Enemy) -> bool:
+		ComboSteps.push_out(en, center, launch_px, knockback)  # 휘감는 순서대로 한 마리씩 날아간다
+		return ctx.hit(en, damage))
+
+
+## 칼 갈래 변형: delay초 뒤 반격의 순간이동 벰 (반격 기술 데이터 그대로, 피해만 비율). 반환: 예약했는지 (시험).
+func counter_follow(ctx: SkillContext) -> bool:
+	if counter_follow_ratio <= 0.0 or ctx.player == null or not ctx.player.is_inside_tree():
+		return false
+	var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster
+	var c := caster.def_of(SkillCaster.Slot.COUNTER) as CounterSlashSkill if caster else null
+	if c == null or c.cone_deg <= 0.0:
+		return false
+	var now := Engine.get_physics_frames()  # 한 번의 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 이어 베기는 두 번 안 나감, 검토 12-08)
+	if ctx.player.has_meta(&"yi_follow_frame") and now - int(ctx.player.get_meta(&"yi_follow_frame")) < FOLLOW_GAP_FRAMES:
+		return false
+	ctx.player.set_meta(&"yi_follow_frame", now)
+	var ratio := counter_follow_ratio
+	TickDelay.after(ctx.player, counter_follow_delay, func() -> void:
+		if not (is_instance_valid(ctx.player) and ctx.player.is_inside_tree() and not ctx.player.is_dead()):
+			return
+		# 진짜 반격처럼: 성장 단계 사본(반경·벰 수)과 반격 자신의 판 (마무리 칼 박힘·해룡참 그림을 나누지 않음, 검토 12-08)
+		var d := (SkillGrowthData.get_default().scaled_def(c) as CounterSlashSkill).duplicate() as CounterSlashSkill
+		d.vfx_hit = null  # 가벼운 이어 베기: 적마다 터지는 그림·큰 터짐 없이 칼자국·순간이동·불꽃만 (그리기 호출, 메인 12-08)
+		d.light_follow = true
+		var fc := SkillContext.new()
+		fc.player = ctx.player
+		fc.world = ctx.world
+		fc.fx = ctx.fx
+		fc.projectile_scene = ctx.projectile_scene
+		fc.enemy_source = ctx.enemy_source
+		fc.hit_stop_enabled = ctx.hit_stop_enabled
+		fc.skill = d
+		d.follow_cuts(fc, ratio))
+	return true
+
+
+## 겹물결: delay초 뒤 같은 자리를 다시 벤다 (그때 반경 안 적, 넉백 없이 작은 밀기).
+func _again(ctx: SkillContext, center: Vector2, delay: float) -> void:
+	if not is_instance_valid(ctx.player):
+		return
+	TickDelay.after(ctx.player, delay, func() -> void:  # 물리 틱으로 (SceneTree 타이머는 시뮬에서 안 돎, sim_parity #2)
+		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+			return
+		if ctx.player.global_position.distance_to(center) > radius * 3.0:
+			return  # 구역 넘기(ZoneHop.cancel_runs가 못 끊는 타이머) 뒤에는 옛 자리에서 베지 않는다
+		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+		if ctx.fx and range_rings:
+			ctx.fx.add_ring(center, radius * 1.05, 0.3, fx_color)
+		for en in BeatHits.alive(ctx.enemies_in_radius(center, radius)):
+			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
+			ctx.hit(en, damage))
+
+
+## 부채 파도: 누르는 순간 부채 안 적을 정하고, 파도가 닿는 거리 순서로 wave_time 안에 벤다.
+func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
+	var dir := fan_dir(ctx, center)
+	var reach := fan_reach()
+	if BodyMotion.owns(ctx.player, self):  # 집 소환·다른 영웅 몸으로 쓸 때는 몸을 내딛지 않는다 (HomeSummonCast)
+		BodyMotion.lunge(ctx.player, self, dir)
+	var targets := fan_targets(ctx, center, dir)
+	if dragon:
+		InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg)
+	else:
+		FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
+	if fan.burst_vfx and (dragon == null or dragon.keep_burst):
+		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
+	if element != &"":
+		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)
+	Feedback.impact_haptic()
+	if whirl_time > 0.0:
+		var z := DamageZone.new()
+		z.ctx = ctx
+		z.radius = reach * 0.5
+		z.duration = whirl_time
+		z.interval = whirl_interval
+		z.damage = whirl_damage
+		z.pull = whirl_pull
+		z.color = fx_color
+		ctx.add_to_world(z, center + dir * reach * 0.5)
+	for b in range(1, beats):
+		_fan_again(ctx, center, dir, beat_interval * b)
+	var delays := PackedFloat32Array()
+	var half := deg_to_rad(fan.deg) * 0.5
+	for en in targets:
+		var dist := en.global_position.distance_to(center)
+		if dragon and dist > fan.near_share * fan_reach():  # 몸 앞(near_share 안, 겨눈 적)은 누르는 순간 그대로, 그 너머는 용 머리가 그 각도를 지날 때
+			delays.append(InkDragonFx.pass_time(dragon, dir, half, dir.angle_to(en.global_position - center)))
+		else:
+			delays.append(wave_delay(dist))
+	return ctx.sweep_timed(center, targets, func(en: Enemy) -> bool:
+		ComboSteps.push_out(en, center, launch_px, knockback)
+		return ctx.hit(en, damage), dragon.sweep_time if dragon else fan.wave_time, delays)
+
+
+## 파도가 dist(px)에 닿는 시각: 몸 앞 near_share(닿는 끝 대비) 안은 누르는 순간, 그 너머는 끝까지 wave_time에 걸쳐.
+func wave_delay(dist: float) -> float:
+	var k := dist / maxf(fan_reach(), 1.0)
+	return fan.wave_time * clampf((k - fan.near_share) / maxf(1.0 - fan.near_share, 0.001), 0.0, 1.0)
+
+
+func fan_reach() -> float:
+	return radius * (fan.reach_mult if fan else 1.0)
+
+
+## 부채 쪽: 반격 부채와 같은 규칙 (SkillAim.cone_dir).
+func fan_dir(ctx: SkillContext, center: Vector2) -> Vector2:
+	return SkillAim.cone_dir(ctx, center)
+
+
+## 부채 안 적 (닿는 끝 + 적 몸, 각도는 반각 + 0.15 여유 — 반격 부채와 같음).
+func fan_targets(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enemy]:
+	return fan.targets(ctx, center, dir, fan_reach())
+
+
+## 겹물결 (부채): delay초 뒤 같은 자리·쪽으로 다시 한 번 (그때 부채 안 적, 작은 밀기).
+func _fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) -> void:
+	TickDelay.after(ctx.player, delay, func() -> void:
+		if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree():
+			return
+		if ctx.player.global_position.distance_to(center) > radius * 3.0:
+			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
+		if dragon:
+			InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg)
+		else:
+			FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level)
+		for en in BeatHits.alive(fan_targets(ctx, center, dir)):
+			ComboSteps.push_out(en, center, 0.0, knockback * 0.4)
+			ctx.hit(en, damage))

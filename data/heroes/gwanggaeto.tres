@@ -1,7 +1,10 @@
 [gd_resource type="Resource" script_class="HeroData" format=3]
 
+[ext_resource type="Resource" path="res://data/voice/gwanggaeto.tres" id="vo_voice"]
 [ext_resource type="Script" path="res://scripts/data/hero_data.gd" id="1_hero"]
+[ext_resource type="Resource" path="res://data/heroes/charge_steps/gwanggaeto.tres" id="charge_steps"]
 [ext_resource type="Texture2D" path="res://assets/ui/heroes/gwanggaeto.png" id="card_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/heroes/gwanggaeto_chosen.png" id="select_art"]
 [ext_resource type="Script" path="res://scripts/data/basic_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/skills/skill_kit.gd" id="3_kit"]
 [ext_resource type="Script" path="res://scripts/heroes/gwanggaeto/quake_skill.gd" id="4_quake"]
@@ -16,22 +19,93 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/lightning.png" id="i_lightning"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/conqueror.png" id="i_conqueror"]
 [ext_resource type="Resource" path="res://data/intro/story_gwanggaeto.tres" id="story"]
+[ext_resource type="Resource" path="res://data/vfx/gwanggaeto_cast.tres" id="vfx_cast"]
+[ext_resource type="Resource" path="res://data/vfx/gwanggaeto_hit.tres" id="vfx_hit"]
+[ext_resource type="Resource" path="res://data/vfx/gwanggaeto_impact.tres" id="vfx_impact"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake.tres" id="vs_quake"]
+[ext_resource type="Resource" path="res://data/heroes/body_motion/gwanggaeto_leap.tres" id="bm_leap"]
+[ext_resource type="Resource" path="res://data/heroes/fan/gwanggaeto_quake_fan.tres" id="fan_quake"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_fan_land.tres" id="vs_quake_fan"]
+[ext_resource type="Resource" path="res://data/heroes/charge/gwanggaeto_lightning_buildup.tres" id="cb_bolt"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_thunder_trail.tres" id="vs_thunder_trail"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_lightning.tres" id="vs_lightning"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_conqueror.tres" id="vs_conqueror"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_conqueror_stamp.tres" id="vs_conq_stamp"]
+[ext_resource type="Resource" path="res://data/heroes/dash/gwanggaeto.tres" id="dash_style"]
+[ext_resource type="Texture2D" path="res://assets/vfx/proj_spear.png" id="proj_art"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_bolt.png" id="trail_line"]
+[ext_resource type="Resource" path="res://data/heroes/charge/gwanggaeto.tres" id="charge_marker"]
+[ext_resource type="Texture2D" path="res://assets/ui/portraits/gwanggaeto.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/ui/hero_cut/gwanggaeto.png" id="line_art"]
+[ext_resource type="Resource" path="res://data/heroes/levels/gwanggaeto_level_up.tres" id="lv_up"]
+[ext_resource type="Resource" path="res://data/campaigns/gwanggaeto.tres" id="campaign"]
+[ext_resource type="Resource" path="res://data/heroes/dash_look/gwanggaeto.tres" id="dash_look"]
+[ext_resource type="Resource" path="res://data/heroes/dash_dir/gwanggaeto.tres" id="dash_dir"]
+[ext_resource type="Resource" path="res://data/heroes/guard/gwanggaeto_brace_085.tres" id="swing_guard"]
+[ext_resource type="Resource" path="res://data/heroes/dash_trail/gwanggaeto.tres" id="dash_trail"]
+
+[ext_resource type="Resource" path="res://data/ui/select_auras/gwanggaeto.tres" id="select_aura"]
+[ext_resource type="Script" path="res://scripts/data/hard_hit_data.gd" id="hh_script"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_hard_hit.tres" id="vs_hard_hit"]
+[ext_resource type="Resource" path="res://data/heroes/look/gwanggaeto.tres" id="look_growth"]
+[ext_resource type="Resource" path="res://data/heroes/bite/gwanggaeto_08.tres" id="blade_bite"]
+[ext_resource type="Resource" path="res://data/heroes/pull/gwanggaeto_third.tres" id="melee_pull"]
+
+[sub_resource type="Resource" id="HardHit_gw"]
+script = ExtResource("hh_script")
+stop = 0.04
+stop_scale = 0.05
+gap = 0.25
+push_px = 40.0
+vfx = ExtResource("vs_hard_hit")
+sfx = &"w_heavy"
+mid_freeze_scale = 0.8
 
 [sub_resource type="Resource" id="Attack_gw"]
 script = ExtResource("2_attack")
-melee_interval = 0.8
-melee_range = 140.0
-melee_arc_degrees = 180.0
-melee_damage = 22
+melee_pull = ExtResource("melee_pull")
+swing_move_mult = 0.55
+step_in_px = PackedFloat32Array(32, 40, 52)
+step_in_max = 62.0
+finisher_step_in_px = 46.0
+step_in_no_target_mult = 0.35
+step_in_against_input = -0.3
+lunge_px = PackedFloat32Array(26, 31, 39)
+melee_interval = 0.7
+melee_range = 175.0
+melee_arc_degrees = 100.0
+melee_damage = 21
+use_ranged = false
+strike_face_time = 0.3
+skill_face_time = 0.3
+face_turn_speed = 900.0
+step_gap_mults = PackedFloat32Array(0.921, 0.592, 0.658)
 melee_knockback = 220.0
+swing_color = Color(0.95, 0.62, 0.14, 0.95)
+melee_recoil = 6.0
 ranged_interval = 1.2
 ranged_range = 320.0
 ranged_damage = 12
-ranged_speed = 800.0
-ranged_lifetime = 0.45
-
+ranged_speed = 1500.0
+ranged_lifetime = 0.24
+ranged_knockback = 90.0
+proj_art = ExtResource("proj_art")
+proj_size = Vector2(170, 52)
+proj_trail_color = Color(1, 0.85, 0.3, 0.6)
+proj_trail_len = 90.0
+release_delay = -1.0
+ranged_anim = &"throw"
+ranged_anim_time = 0.375
+release_offset = Vector2(36, 44)
+melee_delay = -1.0
+engage_mult = 1.8
+melee_hit_sfx = &"w_spear"
+heavy_hit_sfx = &"w_heavy"
 [sub_resource type="Resource" id="Skill_quake"]
 script = ExtResource("4_quake")
+growth = true
+top_plus_props = PackedStringArray("beats")
+launch_px = 110.0
 icon = ExtResource("i_quake")
 id = &"quake"
 display_name = "뇌진격"
@@ -39,49 +113,150 @@ cooldown = 4.5
 color = Color(0.85, 0.7, 0.2, 1)
 fx_color = Color(1, 0.88, 0.35, 1)
 radius = 180.0
-damage = 30
-stun_time = 0.5
+damage = 33
+stun_time = 0.35
+boss_stun_mult = 0.4
 knockback = 160.0
+vfx_cast = ExtResource("vfx_cast")
+vfx_hit = ExtResource("vfx_hit")
+vfx_impact = ExtResource("vs_quake_fan")
+impact_sfx = &"gugak_buk"
+cast_anim = &"cast_tap"
+body_motion = ExtResource("bm_leap")
+range_rings = false
+hero_over_fx = true
+cast_lead = 0.1
+fan = ExtResource("fan_quake")
 
 [sub_resource type="Resource" id="Skill_trail"]
 script = ExtResource("5_trail")
+counter_tags = PackedStringArray("line", "linger", "gather")
+growth = true
+top_plus_props = PackedStringArray("beats")
 icon = ExtResource("i_thunder_trail")
 id = &"thunder_trail"
 display_name = "벽력돌파"
+element = &"thunder"
 cooldown = 3.0
 color = Color(0.55, 0.45, 0.9, 1)
-fx_color = Color(0.75, 0.7, 1, 1)
+fx_color = Color(1, 0.84, 0.36, 1)
 delay = 0.3
 width = 110.0
 damage = 35
+line_tex = ExtResource("trail_line")
+gather_radius = 200.0
+gather_max_px = 240.0
+brace_time = 1.5
+brace_mult = 0.5
+brace_invuln = 0.0
+brace_rim_color = Color(0.84, 0.925, 1, 0.9)
+gather_line_color = Color(0.08, 0.07, 0.12, 0.7)
+dash_ink_color = Color(0.09, 0.06, 0.03, 0.95)
+dash_ink_edge = Color(0.95, 0.72, 0.22, 0.55)
+gather_lines_max = 8
+gather_line_width = 10.0
+gather_lift_px = 26.0
+gather_stop = 0.05
+gather_sfx = &"thud"
+wait_landing = true
+land_gap = 0.0
+land_hold = 0.22
+land_ring = 0.0
+land_stop = 0.06
+dash_ink_width = 16.0
+dash_ink_time = 0.55
+dash_ink_shake = 0.12
+dash_ink_sfx = &"mat_lightning"
+vfx_cast = ExtResource("vfx_cast")
+vfx_hit = ExtResource("vfx_hit")
+vfx_impact = ExtResource("vs_thunder_trail")
+impact_sfx = &"gugak_big"
+cast_anim = &"cast_dash"
+range_rings = false
+hero_over_fx = true
+cast_lead = 0.06
 
 [sub_resource type="Resource" id="Skill_bolt"]
 script = ExtResource("6_bolt")
+counter_tags = PackedStringArray("auto", "big")
+growth = true
+top_plus_props = PackedStringArray("max_bolts")
 icon = ExtResource("i_lightning")
 id = &"lightning"
 display_name = "낙뢰"
+last_radius_mult = 1.5
+last_gap = 0.1
+last_shake = 0.35
+last_sfx = &"gugak_big"
+last_vfx_gain = 1
+bolt_beat = 0.065
+spread_bolts = true
+last_stop = 0.1
+last_ground_vfx = ExtResource("vs_quake")
+last_ground_sfx = &"gugak_buk"
+linger_pulses = 3
+linger_delay = 0.2
+linger_interval = 0.2
+linger_radius_k = 1.0
+linger_hit_ratio = 0.34
+element = &"thunder"
 cooldown = 5.0
 color = Color(0.55, 0.45, 0.9, 1)
 fx_color = Color(0.85, 0.85, 1, 1)
 min_bolts = 1
-max_bolts = 6
+max_bolts = 16
+splash_radius = 80.0
 damage = 40
+vfx_cast = ExtResource("vfx_cast")
+vfx_hit = ExtResource("vfx_hit")
+vfx_impact = ExtResource("vs_lightning")
+impact_sfx = &"gugak_big"
+cast_anim = &"cast_charge"
+range_rings = false
+hero_over_fx = true
+charge_scaling = ExtResource("charge_steps")
+charge_aim = true
+charge_aim_auto = true
+cast_lead = 0.05
+buildup = ExtResource("cb_bolt")
 
 [sub_resource type="Resource" id="Skill_conq"]
 script = ExtResource("7_conq")
+counter_tags = PackedStringArray("linger", "big")
+growth = true
+top_plus_props = PackedStringArray("beats")
+launch_px = 120.0
 icon = ExtResource("i_conqueror")
 id = &"conqueror"
 display_name = "정복자의 일격"
 cooldown = 0.0
-color = Color(0.8, 0.3, 0.2, 1)
+color = Color(0.85, 0.6, 0.15, 1)
 fx_color = Color(1, 0.8, 0.35, 1)
-radius = 280.0
+radius = 250.0
 damage = 70
 stun_time = 1.2
+core_radius = 120.0
+core_launch_mult = 1.3
+core_stop = 0.13
+stamp_vfx = ExtResource("vs_conq_stamp")
+vfx_cast = ExtResource("vfx_cast")
+vfx_hit = ExtResource("vfx_hit")
+vfx_impact = ExtResource("vs_conqueror")
+sfx_layers = Array[StringName]([&"gugak_jing"])
+impact_sfx = &"gugak_buk"
+cast_anim = &"cast_counter"
+range_rings = false
+hero_over_fx = true
+cast_lead = 0.06
 
 [sub_resource type="Resource" id="Kit_gw"]
 script = ExtResource("3_kit")
+tap_buffer = 0.75
+combo_finisher_free = true
 tap = SubResource("Skill_quake")
+finisher_recover = 0.3
+dash_auto = true
+dash_auto_cone_deg = 90.0
 dash = SubResource("Skill_trail")
 charge = SubResource("Skill_bolt")
 counter = SubResource("Skill_conq")
@@ -92,28 +267,62 @@ full_charge_time = 1.1
 
 [resource]
 script = ExtResource("1_hero")
+blade_bite = ExtResource("blade_bite")
+hard_hit = SubResource("HardHit_gw")
+voice = ExtResource("vo_voice")
 id = &"gwanggaeto"
+impact_style = 2
 story = ExtResource("story")
 home_stage = &"manchuria_395"
+campaign = ExtResource("campaign")
 display_name = "광개토"
 card_art = ExtResource("card_art")
+select_art = ExtResource("select_art")
+select_aura = ExtResource("select_aura")
+portrait = ExtResource("portrait")
+line_art = ExtResource("line_art")
 tagline = "천둥의 정복자
 들어가서 터뜨린다"
 body_color = Color(0.55, 0.25, 0.15, 1)
 sprite_sheet = ExtResource("8_sheet")
-sprite_scale = 0.98
-sprite_offset = Vector2(0, -62)
-max_hp = 140
-move_speed = 300.0
+sprite_scale = 1.06
+sprite_offset = Vector2(0, -67)
+look_growth = ExtResource("look_growth")
+max_hp = 110
+swing_guard = ExtResource("swing_guard")
+move_speed = 342.0
+move_accel_time = 0.06
+move_decel_time = 0.13
 hurt_invuln_time = 0.6
 evade_invuln_time = 1.0
 dash_distance = 200.0
 dash_duration = 0.14
 max_dash_charges = 2
-dash_recharge_time = 1.1
+dash_recharge_time = 1.4
+shadow_scale = 1.3
+shadow_alpha = 0.42
+run_anim_scale = 0.8
+land_squash = Vector2(1.18, 0.8)
+land_time = 0.16
+land_hold = 0.07
+land_drops = 8
+land_trauma = 0.2
+land_kick_px = 7.0
+stop_slide_px = 9.0
+stop_slide_time = 0.18
 dash_shove = 520.0
 dash_shove_radius = 80.0
 attack = SubResource("Attack_gw")
 kit = SubResource("Kit_gw")
+boss_hp_mult = 2.45
+mid_boss_hp_mult = 1.9
 upgrade_pool = ExtResource("9_upgrades")
 major_pool = ExtResource("10_major")
+level_up = ExtResource("lv_up")
+dash_style = ExtResource("dash_style")
+dash_look = ExtResource("dash_look")
+dash_trail = ExtResource("dash_trail")
+dash_dir = ExtResource("dash_dir")
+charge_marker = ExtResource("charge_marker")
+hit_sfx = Array[StringName]([&"mat_fire", &"mat_blunt"])
+break_hit_mult = 1.5

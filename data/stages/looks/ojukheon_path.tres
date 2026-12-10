@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/textures/grain/hanji_paper.png" id="2_grain"]
+
+; 오죽헌 뜰 구역 1 오죽 숲길 (2026-12-07 초충도 2 그림을 바꿈): 먹빛 대숲 그늘 — 짙은 대나무 초록 그림자, 옅은 청자빛 밝은 곳. 묵포도(채도 0.12 먹 회색)와 겹치지 않게 채도를 남김.
+
+[resource]
+script = ExtResource("1_look")
+detail_texture = ExtResource("2_grain")
+detail_px = 600.0
+detail_strength = 0.45
+pivot = 0.5
+tint_split = 0.3
+value_mult = 1.2
+saturation = 1.0
+contrast = 1.2
+shadow_tint = Color(0.14, 0.22, 0.17, 1)
+light_tint = Color(0.94, 0.97, 0.9, 1)
+tint_mix = 0.22

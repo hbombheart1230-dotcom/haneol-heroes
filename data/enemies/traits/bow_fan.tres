@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyTraitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"bow_fan"
+kind = 13
+label = "부채 화살"
+min_level = 2
+normal_from_wave = 4
+fan_count = 3
+fan_deg = 15.0

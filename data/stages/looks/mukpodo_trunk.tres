@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/textures/grain/hanji_paper.png" id="2_grain"]
+
+; 묵포도 구역 3 늙은 포도 줄기 (우두머리): 먹빛, 조금 어둡게.
+
+[resource]
+script = ExtResource("1_look")
+detail_texture = ExtResource("2_grain")
+detail_px = 600.0
+detail_strength = 0.55
+value_mult = 0.94
+saturation = 0.12
+contrast = 1.35
+pivot = 0.5
+shadow_tint = Color(0.1, 0.1, 0.1, 1)
+light_tint = Color(0.97, 0.96, 0.93, 1)
+tint_mix = 0.25
+tint_split = 0.3

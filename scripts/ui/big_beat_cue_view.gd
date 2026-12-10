@@ -1,0 +1,194 @@
+class_name BigBeatCueView
+extends Node2D
+## 필살 앞 무력화 체크 연출 (BossBreakCheck, 보스 틀 — 사용자 12-09 "필살이 어떤거야? 티도 안 나드라"): 체크 동안 화면 가장자리 먹 번짐,
+## 우두머리 외침을 큰 붓글씨로, 금빛 체크 막대(채운 게이지) + 남은 초 3·2·1, 카메라가 우두머리 쪽으로 당김.
+## 깨면 '기세를 꺾었다!' 크게 + 더 당김, 못 깨면 화면 크게 흔들림. 붓 그림·글자만, 빨강 없음 (예고 전용).
+## 시뮬(GameTime.clock)에서는 만들지 않는다.
+
+const EDGE_INK := Color(0.03, 0.03, 0.05, 0.62)
+const LINE_PX := 58
+const DONE_PX := 64
+const BAR_W := 0.62
+const BAR_H := 26.0
+const PUSH := 1.1
+const PUSH_OK := 1.2
+## 우두머리에 거는 지금 연출 (BossBreakCheck가 성공·실패·접기 때 찾는다). 연출이 사라지면 지운다.
+const META := &"big_beat_cue_view"
+
+var boss: Enemy
+## 당긴 카메라와 그 줌 트윈: 끝날 때 아직 우리 트윈이면 되돌린다 (그사이 마무리 줌 등이 가져갔으면 손대지 않음).
+var cam: Camera2D
+var _tw: Tween
+var label := ""
+var total := 3.0
+var _t := 0.0
+var _done := 0.0  # 깬 뒤 남은 글 시간
+var _cam_left := false
+
+
+static func show_for(b: Enemy, seconds: float, text: String) -> void:
+	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree():
+		return
+	dismiss(b)  # 남은 옛 연출이 있으면 먼저 걷는다
+	_fx_dim(true)
+	var layer := CanvasLayer.new()
+	layer.layer = 4
+	var v := BigBeatCueView.new()
+	v.boss = b
+	v.label = text
+	v.total = seconds
+	layer.add_child(v)
+	var host: Node = b.get_tree().current_scene if b.get_tree().current_scene else b.get_tree().root
+	host.add_child(layer)
+	b.set_meta(META, v)
+	var fb := Feedback.instance
+	v.cam = fb.camera if fb else null
+	v._tw = push(PUSH, 0.35, maxf(seconds - 0.35, 0.0), 0.0, v.cam)
+	if fb:
+		fb.play(&"gugak_jing", 0.0)
+
+
+## 체크 성공 (BossBreakCheck.on_break): 필살 취소.
+static func succeed(b: Enemy) -> void:
+	if GameTime.clock.is_valid():  # 시뮬
+		return
+	var v := of(b)
+	var tw := push(PUSH_OK, 0.1, 1.0, 0.45)
+	_fx_dim(false)  # 흐림은 기 모으기 동안만: 깨는 순간 바로 걷는다 (그로기에 몰아치는 타격이 흐리지 않게, 검토 12-10)
+	if v:
+		v._done = 1.4
+		v._tw = tw
+		v._cam_left = true  # 성공 당김이 스스로 돌아온다
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"gugak_big", 0.0)
+		fb.add_trauma(fb.feel.poise_trauma * 1.5)
+		fb.haptic(fb.feel.haptic_impact_ms * 2, 1.0)
+
+
+## 체크 실패: 필살이 그대로 나간다 — 화면 크게 흔들림·북.
+static func fail(b: Enemy) -> void:
+	if GameTime.clock.is_valid():  # 시뮬
+		return
+	var v := of(b)
+	if v:
+		v._cam_left = true
+		v._close()
+	push(1.0, 0.25, 0.0, 0.0)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"gugak_buk", 0.0)
+		fb.add_trauma(fb.feel.poise_trauma * 2.0)
+
+
+## 체크가 접혔다 (BossBreakCheck.cancel — 단계 넘김·광폭 외침): 실패 북·흔들림 없이 조용히 걷는다.
+static func dismiss(b: Enemy) -> void:
+	var v := of(b)
+	if v:
+		v._close()
+
+
+## 우두머리 b에 걸린 연출 (없거나 이미 사라졌으면 null — 사라진 것은 메타도 지움). 꺼내기 전에 살아 있는지 본다.
+static func of(b: Enemy) -> BigBeatCueView:
+	if b == null or not is_instance_valid(b) or not b.has_meta(META):
+		return null
+	var o: Variant = b.get_meta(META)
+	if not is_instance_valid(o):
+		b.remove_meta(META)
+		return null
+	return o as BigBeatCueView
+
+
+## 카메라 줌을 기준(base_zoom 메타) × mult로 t_in초에, hold초 머문 뒤 back초에 기준으로 (실제 시간). back 0이면 머문 채.
+## cam이 비면 Feedback 카메라. 건 트윈을 돌려준다 (카메라가 없으면 null).
+static func push(mult: float, t_in: float, hold: float, back: float, cam: Camera2D = null) -> Tween:
+	if cam == null or not is_instance_valid(cam):
+		var fb := Feedback.instance
+		cam = fb.camera if fb else null
+	if cam == null:
+		return null
+	var base: Vector2 = cam.get_meta(&"base_zoom", cam.zoom)
+	cam.set_meta(&"base_zoom", base)
+	var old: Tween = cam.get_meta(&"zoom_tween") if cam.has_meta(&"zoom_tween") else null
+	if old and old.is_valid():
+		old.kill()
+	var tw := cam.create_tween().set_ignore_time_scale(true)
+	tw.tween_property(cam, "zoom", base * mult, maxf(t_in, 0.01)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if hold > 0.0:
+		tw.tween_interval(hold)
+	if back > 0.0:
+		tw.tween_property(cam, "zoom", base, back).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	cam.set_meta(&"zoom_tween", tw)
+	return tw
+
+
+## 연출을 걷는다: 카메라가 아직 우리 당김이면 되돌리고, 우두머리 메타를 지우고, 층째 지운다.
+func _close() -> void:
+	_fx_dim(false)
+	if not _cam_left:
+		_cam_left = true
+		if cam and is_instance_valid(cam) and _tw and cam.get_meta(&"zoom_tween", null) == _tw:  # 마무리 줌 등이 가져갔으면 그대로
+			_tw = push(1.0, 0.2, 0.0, 0.0, cam)
+	if is_instance_valid(boss) and of(boss) == self:
+		boss.remove_meta(META)
+	if get_parent():
+		get_parent().queue_free()
+	else:
+		queue_free()
+
+
+func _exit_tree() -> void:
+	_fx_dim(false)
+	if is_instance_valid(boss) and of(boss) == self:
+		boss.remove_meta(META)
+
+
+## 기 모으기 동안만 영웅 타격 불똥·숫자(FxLayer)를 흐리게 (메인 12-09 "기 모으기 동안만, 싸움 내내는 아님") — 경고가 한 가지 강한 정보로.
+const FX_DIM := 0.22  # 메인 12-10 "기 모으기 동안만 더 흐리게"
+static func _fx_dim(on: bool) -> void:
+	var fb := Feedback.instance
+	if fb == null:
+		return
+	for n in [fb.fx, fb.get("skill_vfx"), fb.get("decals")]:  # 타격 불똥·숫자 + 기술 그림 (흰 잔상까지, Codex 12-10)
+		var ci := n as CanvasItem
+		if ci and is_instance_valid(ci):
+			ci.modulate.a = FX_DIM if on else 1.0
+
+
+func _process(delta: float) -> void:
+	var real := delta / maxf(Engine.time_scale, 0.001)
+	_t += real
+	if _done > 0.0:
+		_done -= real
+		if _done <= 0.0:
+			_close()
+	elif not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or not BossBreakCheck.checking(boss):
+		_close()  # 체크 끝·우두머리 죽음: 덮개·당김을 곧바로
+	queue_redraw()
+
+
+func _draw() -> void:
+	var vp := get_viewport_rect().size
+	var k := clampf(_t / 0.25, 0.0, 1.0)
+	var ink := Color(EDGE_INK, EDGE_INK.a * k)
+	var ew := vp.x * 0.16
+	var eh := vp.y * 0.1
+	InkPaint.wash_rect(self, Rect2(-ew * 0.4, -eh * 0.4, vp.x + ew * 0.8, eh * 1.4), ink)
+	InkPaint.wash_rect(self, Rect2(-ew * 0.4, vp.y - eh, vp.x + ew * 0.8, eh * 1.4), ink)
+	InkPaint.wash_rect(self, Rect2(-ew * 0.5, -eh, ew * 1.2, vp.y + eh * 2.0), ink)
+	InkPaint.wash_rect(self, Rect2(vp.x - ew * 0.7, -eh, ew * 1.2, vp.y + eh * 2.0), ink)
+	var font := UiStyle.TITLE_FONT
+	if _done > 0.0:
+		var a := clampf(_done / 0.4, 0.0, 1.0)
+		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, vp.y * 0.62 - DONE_PX * 1.3, vp.x * 1.1, DONE_PX * 1.9), Color(0.02, 0.02, 0.04, 0.7 * a))  # 글 뒤 먹 번짐 (Codex 12-10 "타격 연출에 묻힘")
+		UiStyle.text(self, font, Vector2(0, vp.y * 0.62), Loc.t("기세를 꺾었다!"), DONE_PX, Color(UiStyle.GOLD, a), vp.x, Color(UiStyle.INK, 0.95 * a), 10)
+		return
+	var s := 1.25 - 0.25 * k
+	UiStyle.text(self, font, Vector2(0, vp.y * 0.6), Loc.t(label), int(LINE_PX * s), Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.95 * k), 10)
+	if not is_instance_valid(boss) or boss.poise == null:
+		return
+	var r := Rect2(vp.x * (1.0 - BAR_W) * 0.5, vp.y * 0.63, vp.x * BAR_W, BAR_H)  # 우두머리·영웅 아래 빈 곳 (머리 위는 겹침)
+	InkPaint.bar(self, r, clampf(boss.poise.gauge / maxf(boss.poise.gauge_max, 0.01), 0.0, 1.0), UiStyle.GOLD, Color(1, 1, 1, 0.9 * k), 5.0)
+	var left := maxf(float(boss.get_meta(BossBreakCheck.UNTIL, 0.0)) - EnemyAttack.now_sec(), 0.0)
+	var cpx := 84 if left < 1.0 else 56  # 남은 초 크게, 마지막 1초는 더 크게 경고 (Codex 12-10, 빨강 없이, 크기 두 개만 — 글자 그림 캐시)
+	UiStyle.text(self, font, Vector2(0, r.end.y + 8.0 + cpx * 0.6), str(ceili(left)), cpx, Color(UiStyle.GOLD, k), vp.x, Color(UiStyle.INK, 0.9 * k), 8)

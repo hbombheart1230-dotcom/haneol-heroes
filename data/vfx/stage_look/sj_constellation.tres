@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/constellation.png" id="2_tex"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/sejong.tres" id="ramp_sj"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_sj")
+count = 0
+decal = ExtResource("2_tex")
+decal_size = 200.0
+decal_time = 0.9
+decal_grow = 1.2
+decal_fade_in = 0.2
+glow = 0.4
+glow_color = Color(1, 0.85, 0.45, 1)
+art_fill = 0.9
+gold_ring = false

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+
+; 초충도 다른 폭 지옥 국면 "그림이 찢어진다" (BossPhaseData.look): 종이 결을 조금 밝고 거칠게 — 셰이더 값만, 그리기 호출 그대로.
+
+[resource]
+script = ExtResource("1_look")
+value_mult = 1.12
+saturation = 0.6
+contrast = 1.3
+pivot = 0.5
+shadow_tint = Color(0.4, 0.3, 0.2, 1)
+light_tint = Color(1, 0.96, 0.86, 1)
+tint_mix = 0.2
+tint_split = 0.3
+hero_light_color = Color(1, 0.9, 0.65, 0)
+hero_light_radius = 130.0

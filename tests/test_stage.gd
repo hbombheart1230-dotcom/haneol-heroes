@@ -38,7 +38,7 @@ func test_stage_title_fades_after_start() -> void:
 	hud.stage = STAGE
 	hud.state = GameState.new(0.0)
 	assert_float(hud.stage_title_alpha()).is_equal(1.0)
-	hud.state.tick(2.7)
+	hud.state.tick(Hud.STAGE_TITLE_TIME - 0.5)  # 끝 1초 동안 흐려진다 (시간은 상수에서)
 	assert_float(hud.stage_title_alpha()).is_equal_approx(0.5, 0.01)
 	hud.state.tick(1.0)
 	assert_float(hud.stage_title_alpha()).is_equal(0.0)

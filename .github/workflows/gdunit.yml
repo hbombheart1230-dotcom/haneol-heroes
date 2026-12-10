@@ -1,0 +1,400 @@
+# gdUnit4 시험을 GitHub 러너에서 돌린다 (사용자 PC 메모리를 덜려고). 쓰는 법: docs/ci.md
+# - 시험할 코드는 입력 ref(가지·SHA). 시험 도구 parallel_gdunit.py는 이 워크플로가 있는 커밋 것을 덮어 쓴다
+#   (옛 SHA에도 --exact·리눅스 user:// 고침이 들게).
+# - 비시뮬(only)은 러너 하나에서 조각 3개, sim은 스위트 하나당 러너 하나 (동시에).
+# - 비밀키·서명·APK·셰이더 검사 없음 (headless는 셰이더를 컴파일 못 한다).
+name: gdunit
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "시험할 가지나 SHA (비우면 이 워크플로를 돌린 가지)"
+        required: false
+        default: ""
+      only:
+        description: "비시뮬 스위트, 쉼표로 (정확한 이름, 예: test_korean_wording,test_fonts)"
+        required: false
+        default: ""
+      sims:
+        description: "sim 스위트, 쉼표로 — 하나당 러너 하나. 비우면 tiers.json의 sim 전부, none이면 sim 없음"
+        required: false
+        default: ""
+      scripts:
+        description: "덤 스크립트, 쉼표로: res://tools/....gd 는 -s로 돌리고, check:res://tools/....gd 는 --check-only (탐침·구문 확인)"
+        required: false
+        default: ""
+      hh_env:
+        description: "시험용 환경 변수, 쉼표로 (HH_로 시작하는 이름만, 예: HH_CHARGE_AI=1,HH_NO_CHASE=1)"
+        required: false
+        default: ""
+      seeds6:
+        description: "씨앗 여섯 (HH_SLOW=1 HH_SEEDS=6, 균형 확정용 — 로컬 A8과 같게)"
+        type: boolean
+        default: false
+      seed_shards:
+        description: "측정 하나를 씨앗 구간별 작업 N개로 (1~16). hh_env에 HH_AP_SEED_BASE(+N) 또는 HH_AP_SEEDS=a_b / HH_SEEDS=a_b"
+        required: false
+        default: "1"
+  push:  # 이 파일을 ci/ 가지에 올릴 때 한 번 확인 (가벼운 스위트 하나)
+    branches: ["ci/**"]
+    paths: [".github/workflows/gdunit.yml"]
+
+permissions:
+  contents: read
+
+# 같은 부탁을 다시 돌릴 때만 앞 것을 끈다: 입력을 통째로 이름에 붙이면 스위트가 많을 때 그룹 이름이 길이 한도(400자)를 넘어
+# job 0개 'workflow file issue'로 실패했다 (2026-12-01) → prepare가 입력의 짧은 해시(key)를 내고, 시험 job마다 그 key로 묶는다.
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  GODOT_BIN: ${{ github.workspace }}/../godot/Godot_v4.7.2-stable_linux.x86_64
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      only: ${{ steps.plan.outputs.only }}
+      sha: ${{ steps.plan.outputs.sha }}
+      import_key: ${{ steps.plan.outputs.import_key }}
+      scripts: ${{ steps.plan.outputs.scripts }}
+      hh_env: ${{ steps.plan.outputs.hh_env }}
+      key: ${{ steps.plan.outputs.key }}
+      shards: ${{ steps.plan.outputs.shards }}
+      shard_env: ${{ steps.plan.outputs.shard_env }}
+      nshards: ${{ steps.plan.outputs.nshards }}
+    steps:
+      - id: ref
+        name: ref를 온전한 SHA로 (짧은 SHA·가지 이름도 받게)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_IN: ${{ inputs.ref || github.sha }}
+        run: echo "sha=$(gh api "repos/${{ github.repository }}/commits/$REF_IN" --jq .sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.ref.outputs.sha }}
+          lfs: false
+          persist-credentials: false  # 토큰을 .git/config에 남기지 않음
+      - &seed_tool
+        name: 씨앗 나누기 도구 (이 워크플로 커밋 것)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          path: _ci
+          sparse-checkout: tools/test/ci_seeds.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: plan
+        name: 돌릴 목록
+        shell: bash
+        env:
+          ONLY_IN: ${{ inputs.only }}
+          SIMS_IN: ${{ inputs.sims }}
+          SCRIPTS_IN: ${{ inputs.scripts }}
+          HH_ENV_IN: ${{ inputs.hh_env }}
+          SHARDS_IN: ${{ inputs.seed_shards || '1' }}
+        run: |
+          only="$ONLY_IN"; sims="$SIMS_IN"
+          if [ "${{ github.event_name }}" = "push" ]; then only="test_korean_wording"; sims="none"; fi
+          # 비우면 tiers.json의 sim 전부 (새 sim이 조용히 빠지지 않게), none이면 없음
+          if [ -z "$(echo "$sims" | tr -d ', ')" ]; then
+            sims=$(python3 -c 'import json; print(",".join(json.load(open("tools/test/tiers.json", encoding="utf-8"))["sim"]))')
+          elif [ "$sims" = "none" ]; then sims=""; fi
+          echo "sim: ${sims:-없음}"
+          # 스위트 이름: test_ 로 시작하는 글자·숫자·_ 만 (셸에 넘기므로)
+          python3 -c '
+          import re,sys
+          for x in (sys.argv[1]+","+sys.argv[2]).replace(" ",",").split(","):
+              if x and not re.fullmatch(r"test_[A-Za-z0-9_]+", x):
+                  sys.exit("스위트 이름 거절: "+repr(x))' "$only" "$sims"
+          # 적은 이름이 이 ref에 없으면 실패 (없는 이름은 조용히 빠지고 나머지만 돌아 '통과'로 보였다). 비운 sims의 전체 목록은 보지 않는다.
+          asked="$only"; [ -n "$(echo "$SIMS_IN" | tr -d ', ')" ] && [ "$sims" != "" ] && asked="$asked,$sims"
+          for x in $(echo "$asked" | tr ',' ' '); do
+            [ -f "tests/$x.gd" ] || { echo "::error::이 ref에 없는 시험: $x (tests/$x.gd)"; exit 1; }; done
+          # 덤 스크립트: tools/ 아래 .gd만 (그 밖은 거절)
+          scripts=$(python3 -c '
+          import re,sys
+          ok=[]
+          for x in sys.argv[1].split(","):
+              x=x.strip()
+              if not x: continue
+              if not re.fullmatch(r"(check:)?res://tools/[A-Za-z0-9_/.-]+\.gd", x) or ".." in x:
+                  sys.exit("덤 스크립트 거절: "+repr(x))
+              ok.append(x)
+          print(" ".join(ok))' "$SCRIPTS_IN")
+          echo "scripts=$scripts" >> "$GITHUB_OUTPUT"
+          # 환경 변수: HH_이름=값 만 (값은 글자·숫자·. _ - 만)
+          hh_env=$(python3 -c '
+          import re,sys
+          ok=[]
+          for x in sys.argv[1].split(","):
+              x=x.strip()
+              if not x: continue
+              if not re.fullmatch(r"HH_[A-Z0-9_]+=[A-Za-z0-9._-]*", x):
+                  sys.exit("환경 변수 거절: "+repr(x))
+              ok.append(x)
+          print(" ".join(ok))' "$HH_ENV_IN")
+          echo "hh_env=$hh_env" >> "$GITHUB_OUTPUT"
+          echo "환경 변수: ${hh_env:-없음}"
+          # 씨앗 나누기: 작업마다 덧씌울 환경 (JSON 목록). 측정(sim·덤 스크립트)에만.
+          case "$SHARDS_IN" in *[!0-9]*|"") echo "::error::seed_shards는 숫자"; exit 1;; esac
+          shard_env=$(python3 _ci/tools/test/ci_seeds.py plan --shards "$SHARDS_IN" --env "$hh_env")
+          nshards=$(python3 -c 'import json,sys; print(len(json.loads(sys.argv[1])))' "$shard_env")
+          if [ "$nshards" != "1" ] && [ -n "$(echo "$only" | tr -d ', ')" ]; then
+            echo "::error::seed_shards는 측정용: only를 비우고 sims(또는 none)·scripts만"; exit 1; fi
+          if [ "$nshards" != "1" ] && [ -z "$(echo "$SIMS_IN" | tr -d ', ')" ]; then  # 비우면 sim 전부 × 작업 수가 된다
+            echo "::error::seed_shards를 쓸 땐 sims에 이름을 적거나 none"; exit 1; fi
+          echo "shard_env=$shard_env" >> "$GITHUB_OUTPUT"
+          echo "nshards=$nshards" >> "$GITHUB_OUTPUT"
+          echo "shards=$(python3 -c 'import json,sys; print(json.dumps(list(range(int(sys.argv[1])))))' "$nshards")" >> "$GITHUB_OUTPUT"
+          echo "씨앗 작업 $nshards: $shard_env"
+          rm -rf _ci
+          # 행렬: 비시뮬 묶음 "@nonsim"(only가 있으면) + sim 스위트마다 하나
+          m=$(python3 -c 'import json,sys; o,s=sys.argv[1:]; print(json.dumps((["@nonsim"] if o.strip(", ") else []) + [x.strip() for x in s.split(",") if x.strip()]))' "$only" "$sims")
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"
+          # 시험도 덤 스크립트도 없으면 모두 건너뛰고 '통과'로 보인다 → 실패. 비시뮬이 빠진 것은 알린다.
+          if [ "$m" = "[]" ] && [ -z "$scripts" ]; then
+            echo "::error::0 tests ran — only 비었음? (only에 비시뮬 스위트 이름, sims에 sim 이름, 또는 scripts를 적을 것)"
+            echo "### 0 tests ran — only 비었음?" >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          if [ -z "$(echo "$only" | tr -d ', ')" ]; then
+            echo "::warning::only가 비어 비시뮬 시험은 돌지 않는다"
+            echo "> **비시뮬 시험 0개** — only가 비었다. 이 실행의 통과는 비시뮬 통과가 아니다." >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "only=$(echo "$only" | tr ',' ' ' | xargs)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # 같은 부탁 묶음 이름 (짧은 해시): ref·only·sims·seeds6·hh_env·scripts
+          echo "key=$(printf '%s|%s|%s|%s|%s|%s' "$(git rev-parse HEAD)" "$ONLY_IN" "$SIMS_IN" "${{ inputs.seeds6 }}" "$HH_ENV_IN" "$SCRIPTS_IN|$SHARDS_IN" | sha256sum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+          echo "import_key=godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', '**/*.import') }}" >> "$GITHUB_OUTPUT"
+          [ -f tools/test/tiers.py ] || { echo "::error::이 ref에 tools/test/가 없다 (int/0.4.4 이후 가지를 쓸 것)"; exit 1; }
+      # Godot: ZIP을 캐시하고 쓸 때마다 공식 SHA512로 확인한 뒤 푼다 (캐시가 더럽혀져도 확인에서 막힘).
+      # 캐시 저장은 prepare에서 ref 코드를 돌리기 전에만.
+      - &godot_cache
+        name: Godot ZIP 캐시 (읽기만)
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ github.workspace }}/../godot_zip
+          key: godot-zip-${{ env.GODOT_VERSION }}-linux-sha512-9aa00f7a6052
+      - &godot_get
+        name: Godot 받기·확인·풀기
+        shell: bash
+        run: |
+          mkdir -p ../godot_zip ../godot
+          z=../godot_zip/g.zip
+          if ! echo "${GODOT_SHA512}  $z" | sha512sum -c - >/dev/null 2>&1; then
+            curl -fsSL -o "$z" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          fi
+          echo "${GODOT_SHA512}  $z" | sha512sum -c -  # 공식 SHA512-SUMS.txt 값 (버전을 올리면 같이 고친다)
+          unzip -o -q "$z" -d ../godot && chmod +x ../godot/Godot_v*
+      - name: Godot ZIP 캐시 저장 (확인된 것만, ref 코드 돌리기 전)
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        continue-on-error: true  # 이미 있으면 저장 안 됨
+        with:
+          path: ${{ github.workspace }}/../godot_zip
+          key: godot-zip-${{ env.GODOT_VERSION }}-linux-sha512-9aa00f7a6052
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .godot
+          key: ${{ steps.plan.outputs.import_key }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: 가져오기 (--headless --import)
+        shell: bash
+        run: |
+          start=$(date +%s)
+          "$GODOT_BIN" --headless --path . --import > import.log 2>&1 || { tail -50 import.log; exit 1; }
+          echo "가져오기 $(( $(date +%s) - start ))s, .godot $(du -sh .godot | cut -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: always()
+        continue-on-error: true  # 같은 키가 이미 있으면 저장 안 됨 — 괜찮다
+        with:
+          path: .godot
+          key: ${{ steps.plan.outputs.import_key }}
+
+  tests:
+    needs: prepare
+    if: needs.prepare.outputs.matrix != '[]'
+    concurrency:
+      group: gdunit-${{ needs.prepare.outputs.key }}-${{ matrix.suite }}-${{ matrix.shard }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120  # 가장 긴 sim(boss_balance 씨앗 6 ≈ 25~33분)의 약 3배 + 준비
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+        shard: ${{ fromJSON(needs.prepare.outputs.shards) }}
+    name: ${{ matrix.suite == '@nonsim' && '비시뮬' || matrix.suite }}${{ needs.prepare.outputs.nshards != '1' && format(' 씨앗{0}', matrix.shard) || '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          lfs: false
+          persist-credentials: false  # 토큰을 .git/config에 남기지 않음
+      - name: 시험 도구를 이 워크플로 커밋 것으로
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          path: _ci
+          sparse-checkout: tools/test/parallel_gdunit.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - shell: bash
+        run: cp _ci/tools/test/parallel_gdunit.py tools/test/ && rm -rf _ci
+      - *godot_cache
+      - *godot_get
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .godot
+          key: ${{ needs.prepare.outputs.import_key }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: 시험
+        shell: bash
+        env:
+          HH_SLOW: ${{ inputs.seeds6 && '1' || '' }}
+          HH_SEEDS: ${{ inputs.seeds6 && '6' || '' }}
+          HH_ENV_LIST: ${{ needs.prepare.outputs.hh_env }}
+          HH_SHARD_ENV: ${{ fromJSON(needs.prepare.outputs.shard_env)[matrix.shard] }}
+          SUITE: ${{ matrix.suite }}
+          ONLY_LIST: ${{ needs.prepare.outputs.only }}
+        run: |
+          if [ "$SUITE" = "@nonsim" ]; then names="$ONLY_LIST"; shards=3; tmo=60
+          else names="$SUITE"; shards=1; tmo=90; fi
+          echo "free -g:"; free -g
+          for kv in $HH_ENV_LIST $HH_SHARD_ENV; do export "$kv"; echo "env $kv"; done  # 뒤의 씨앗 구간이 덮는다
+          set +e
+          python3 tools/test/parallel_gdunit.py --tier full --exact --only $names --shards $shards \
+            --godot "$GODOT_BIN" --out "$RUNNER_TEMP/pg" --lock-file "$RUNNER_TEMP/gdunit.lock" \
+            --shard-timeout-minutes $tmo 2>&1 | tee "$RUNNER_TEMP/pg_run.txt"
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+      - name: 요약
+        if: always()
+        shell: bash
+        env:
+          SUITE: ${{ matrix.suite }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+          SEEDS6: ${{ inputs.seeds6 && 'yes' || 'no' }}
+          HH_ENV_LIST: ${{ needs.prepare.outputs.hh_env }} ${{ fromJSON(needs.prepare.outputs.shard_env)[matrix.shard] }}
+        run: |
+          out="$RUNNER_TEMP/pg"; s="$GITHUB_STEP_SUMMARY"
+          mkdir -p "$out"
+          # 측정 줄: 로그에서 [태그] 로 시작하는 줄 모두 ([boss-balance]·[boss-sim]·[stage-sim] 등)
+          cat "$out"/shard_*/log.txt 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -E '^\[[a-z][a-z0-9-]*[] ]' > "$out/tag_lines.txt" || true
+          {
+            echo "### $SUITE @ \`$SHA\` (씨앗6: $SEEDS6, 환경: ${HH_ENV_LIST:-없음})"
+            echo '```'
+            grep -E '^(층|조각|  조각|시험 |  실패)' "$RUNNER_TEMP/pg_run.txt" || echo "(요약 줄 없음 — 로그 artifact 보기)"
+            echo '```'
+            echo "<details><summary>측정 줄 $(wc -l < "$out/tag_lines.txt")개</summary>"; echo; echo '```'
+            head -400 "$out/tag_lines.txt"; echo '```'; echo "</details>"
+          } >> "$s"
+          cp "$RUNNER_TEMP/pg_run.txt" "$out/" 2>/dev/null || true
+      - name: 로그 올리기
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gdunit-${{ matrix.suite == '@nonsim' && 'nonsim' || matrix.suite }}${{ needs.prepare.outputs.nshards != '1' && format('-s{0}', matrix.shard) || '' }}
+          path: |
+            ${{ runner.temp }}/pg/pg_run.txt
+            ${{ runner.temp }}/pg/sim_lines.txt
+            ${{ runner.temp }}/pg/tag_lines.txt
+            ${{ runner.temp }}/pg/shard_*/log.txt
+            ${{ runner.temp }}/pg/shard_*/reports/**
+          retention-days: 14
+      - name: 결과
+        shell: bash
+        run: '[ "${rc:-1}" = "0" ] || { echo "시험 실패 (종료코드 ${rc:-?})"; exit 1; }'
+
+  scripts:
+    needs: prepare
+    if: needs.prepare.outputs.scripts != ''
+    concurrency:
+      group: gdunit-${{ needs.prepare.outputs.key }}-scripts-${{ matrix.shard }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.prepare.outputs.shards) }}
+    name: 덤 스크립트${{ needs.prepare.outputs.nshards != '1' && format(' 씨앗{0}', matrix.shard) || '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          lfs: false
+          persist-credentials: false  # 토큰을 .git/config에 남기지 않음
+      - *godot_cache
+      - *godot_get
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .godot
+          key: ${{ needs.prepare.outputs.import_key }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: 덤 스크립트 돌리기
+        shell: bash
+        env:
+          SCRIPTS: ${{ needs.prepare.outputs.scripts }}
+          HH_ENV_LIST: ${{ needs.prepare.outputs.hh_env }}
+          HH_SHARD_ENV: ${{ fromJSON(needs.prepare.outputs.shard_env)[matrix.shard] }}
+        run: |
+          for kv in $HH_ENV_LIST $HH_SHARD_ENV; do export "$kv"; echo "env $kv"; done  # 덤 스크립트도 HH_ 환경을 받는다 (진짜 게임 자동 조작 tools/sim/game_autopilot.gd)
+          "$GODOT_BIN" --headless --path . --import > /dev/null 2>&1 || { echo "--import 실패"; exit 1; }
+          out="$RUNNER_TEMP/scripts"; mkdir -p "$out"; fail=0; i=0
+          for x in $SCRIPTS; do
+            i=$((i+1)); log="$out/$i.txt"
+            if [ "${x#check:}" != "$x" ]; then args=(--check-only -s "${x#check:}"); else args=(-s "$x"); fi
+            if [ -n "${HH_FIXED_FPS:-}" ]; then args=(--fixed-fps "$HH_FIXED_FPS" "${args[@]}"); fi  # 결정 모드: 실제 시각과 안 맞춤 → 같은 씨앗 같은 판 (자동 조작은 60×속도)
+            start=$(date +%s)
+            rc=0; timeout -k 30s 40m "$GODOT_BIN" --headless --path . "${args[@]}" > "$log" 2>&1 || rc=$?
+            errs=$(grep -c "SCRIPT ERROR\|Parse Error" "$log" || true)
+            if [ $rc -ne 0 ] || [ "$errs" != "0" ]; then fail=1; fi
+            {
+              echo "### $x — 종료코드 $rc, SCRIPT ERROR/Parse Error $errs, $(( $(date +%s) - start ))s"
+              echo '```'; grep -v "^$" "$log" | tail -40; echo '```'
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          cat "$out"/[0-9]*.txt | sed 's/\x1b\[[0-9;]*m//g' | grep -E '^\[[a-z][a-z0-9-]*[] ]' > "$out/tag_lines.txt" || true
+          exit $fail
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gdunit-scripts${{ needs.prepare.outputs.nshards != '1' && format('-s{0}', matrix.shard) || '' }}
+          path: ${{ runner.temp }}/scripts/
+          retention-days: 14
+
+  # 씨앗으로 나눈 측정의 줄을 한 산출물(gdunit-merged)로. 작업·씨앗이 빠지거나 같은 판이 겹치면 실패.
+  collect:
+    needs: [prepare, tests, scripts]
+    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.nshards != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *seed_tool
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: gdunit-*
+          path: _a
+      - name: 줄 모으기
+        shell: bash
+        env:
+          SHARD_ENV: ${{ needs.prepare.outputs.shard_env }}
+          SUITES: ${{ needs.prepare.outputs.matrix }}
+          SCRIPTS: ${{ needs.prepare.outputs.scripts }}
+        run: |
+          expect=$(python3 -c 'import json,os; print(" ".join(["gdunit-"+x for x in json.loads(os.environ["SUITES"])] + (["gdunit-scripts"] if os.environ["SCRIPTS"] else [])))')
+          rc=0; python3 _ci/tools/test/ci_seeds.py merge --in _a --out merged --shard-env "$SHARD_ENV" --expect $expect > summary.txt || rc=$?
+          {
+            echo "### 씨앗 모음"; echo '```'; cat summary.txt; echo '```'
+            for f in merged/*.txt; do [ -f "$f" ] || continue
+              echo "<details><summary>$(basename "$f") $(wc -l < "$f")줄</summary>"; echo; echo '```'; head -300 "$f"; echo '```'; echo "</details>"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat summary.txt; cp summary.txt merged/ 2>/dev/null || true
+          exit $rc
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gdunit-merged
+          path: merged/
+          retention-days: 14

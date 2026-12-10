@@ -1,0 +1,203 @@
+class_name BossBigBeat
+extends RefCounted
+## 우두머리 큰 박자 진행 (BigBeatData, BossStaging이 붙이고 매 물리 틱 tick). 한 우두머리에 하나.
+##   WAIT: 시계(every, 첫 번은 first)가 준다 (단계 전환 무적 동안은 멈춤).
+##   RUN : 시계가 차고 우두머리가 쉬는 틈(준비·이어치기 아님·단계 넘김 대기 아님·광폭 외침 아님·기절 아님)이면
+##         다음 공격을 큰 기술로 바꿔 끼우고(AttackSwap 문) 외침 한 박자 → 사슬 끝까지.
+##   DOWN: 사슬이 끝나면 down_time초 쓰러짐 창 (BossReel 휘청).
+## 틀이 걸린 우두머리 (BossFrame): 시계 대신 필살 시계(BossPilsalClock, 체력 줄·되풀이)가 걸어 두고, 외침 대신
+## 무력화 체크(BossBreakCheck, check_time초)를 한다 — 그 안에 깨면 finish_now로 곧장 쓰러짐 창.
+## RUN·DOWN 동안 active() — BossHush가 다른 적의 새 예고를 멈추고, BossCalls가 부르기 차례를 미룬다 ('하나만' 규칙: 동시 위험 예고 2종 이하).
+
+enum State { WAIT, RUN, DOWN }
+
+const META := &"boss_big_beat"
+## 바꿔 끼운 큰 기술을 다른 바꿔 끼우기(버릇 읽기·광폭 밀고 당기기 등)가 덮지 못하게 EnemyAttack에 거는 표시 (AttackSwap.to가 본다).
+const LOCK := &"big_beat_lock"
+## 우두머리에 쌓는 횟수 (시뮬·시험 기록): 시작한 큰 박자, 끝나 쓰러짐 창이 열린 수.
+const COUNT := &"big_beats"
+const DOWNS := &"big_beat_downs"
+
+var data: BigBeatData
+var boss: Enemy
+var state: State = State.WAIT
+## 다음 큰 박자까지 (WAIT) / 쓰러짐 창 남은 시간 (DOWN).
+var left: float = INF
+## 시계가 찬 뒤 시작을 기다린 시간 (WAIT·RUN 시작 전).
+var waited: float = 0.0
+var _serial: int = 0
+var _started: bool = false
+## 따라붙는 내닫기가 바쁜지 (BossStaging.chase.busy, 없으면 비움).
+var chase_busy: Callable
+## 사슬을 시작한 뒤 지난 시간 (RUN, max_run 상한).
+var run_t: float = 0.0
+## 이번 외침 길이 (무력화 체크면 더 길다).
+var _cue: float = 0.0
+## 필살 시계 (틀이 걸린 우두머리만, 없으면 every초 시계).
+var clock: BossPilsalClock
+
+
+static func attach(e: Enemy, d: BigBeatData) -> BossBigBeat:
+	if e == null or d == null or d.attack == null or d.every <= 0.0:
+		return null
+	var b := BossBigBeat.new()
+	b.data = d
+	b.boss = e
+	b.left = d.first if d.first >= 0.0 else d.every
+	var f := BossFrame.of(e)
+	if f:
+		b.clock = BossPilsalClock.new(f.pilsal_lines, f.pilsal_repeat)
+		b.left = 0.0
+	e.set_meta(META, b)
+	return b
+
+
+static func of(e: Enemy) -> BossBigBeat:
+	if e == null or not is_instance_valid(e) or not e.has_meta(META):
+		return null
+	return e.get_meta(META) as BossBigBeat
+
+
+## 우두머리 e가 큰 박자 중인가 (외침부터 쓰러짐 창 끝까지).
+static func active(e: Enemy) -> bool:
+	var b := of(e)
+	return b != null and b.state != State.WAIT
+
+
+## 큰 기술 예고가 실제로 시작됐나 (외침만 하고 접힌 것은 아님 — 고정 거대형 물때 뒤집기).
+static func started(e: Enemy) -> bool:
+	var b := of(e)
+	return b != null and ((b.state == State.RUN and b._started) or b.state == State.DOWN)
+
+
+## d가 이 큰 박자 사슬 안의 공격인가.
+func in_chain(d: EnemyAttackData) -> bool:
+	var x := data.attack
+	for i in 8:
+		if x == null:
+			return false
+		if x == d:
+			return true
+		x = x.follow_up
+	return false
+
+
+## 시계가 찬 뒤 큰 기술을 시작해도 되는 틈인가 (순수 조건, 시험용으로 따로).
+static func can_arm(a: EnemyAttack, pending_phase: bool, roaring: bool, stunned: bool, chasing: bool) -> bool:
+	return a != null and a.state == EnemyAttack.State.READY and not a.is_chaining() and not pending_phase \
+		and not roaring and not stunned and not chasing
+
+
+func tick(delta: float) -> void:
+	if not is_instance_valid(boss) or boss.health == null or boss.health.is_dead() or boss.attack == null:
+		return
+	var a := boss.attack
+	if clock and boss.phase_invuln <= 0.0:
+		clock.tick(float(boss.health.current) / maxf(boss.health.max, 1), delta)
+	match state:
+		State.WAIT:
+			if boss.phase_invuln > 0.0:
+				return
+			left -= delta
+			if left > 0.0:
+				return
+			if clock:  # 틀: 걸린 필살이 있으면 틈이 날 때까지 (접지 않음)
+				if clock.pending and _can_start(a):
+					_arm(a)
+				return
+			waited = -left  # 시계가 찬 뒤 지난 시간
+			if waited > data.max_wait:
+				_skip()
+			elif _can_start(a):
+				_arm(a)
+		State.RUN:
+			if not _started:
+				if a.windup_serial != _serial:
+					_started = true
+					run_t = 0.0
+				elif a.data != data.attack or a.state != EnemyAttack.State.READY:  # 단계 넘김·광폭이 공격 목록을 갈아 끼움 / 끊김
+					_abort(a, false)
+					return
+				else:
+					waited += delta
+					if waited > _cue + data.max_wait:  # 화면 밖 등으로 못 시작
+						_abort(a, true)
+					return
+			run_t += delta
+			if a.state == EnemyAttack.State.READY and not a.is_chaining():
+				_finish(a)
+			elif run_t > data.max_run and a.state == EnemyAttack.State.READY:  # 다음 단계를 못 시작한 채 너무 오래
+				_finish(a)
+		State.DOWN:
+			left -= delta
+			if left <= 0.0:
+				state = State.WAIT
+				left = 0.0 if clock else data.every
+				waited = 0.0
+
+
+## 지금 큰 기술을 시작해도 되나 (쉬는 틈·화면 안).
+func _can_start(a: EnemyAttack) -> bool:
+	return can_arm(a, boss.has_meta(BossPhases.PENDING), BossFrenzyRoar.roaring(boss), boss.is_stunned(),
+			chase_busy.is_valid() and bool(chase_busy.call())) \
+		and (not a.start_check.is_valid() or bool(a.start_check.call(boss.global_position)))  # 화면 밖이면 외치지 않음
+
+
+func _arm(a: EnemyAttack) -> void:
+	a.set_meta(LOCK, data.attack)
+	if not AttackSwap.to(a, data.attack):  # 바로 전과 같은 종류: 다음 공격 뒤에 다시
+		a.remove_meta(LOCK)
+		return
+	state = State.RUN
+	_serial = a.windup_serial
+	_started = false
+	waited = 0.0
+	boss.set_meta(COUNT, int(boss.get_meta(COUNT, 0)) + 1)
+	if clock:
+		clock.take()
+	BossChaseDash.interrupt(boss)
+	_cue = maxf(data.cue, BossBreakCheck.start(boss, data.label))  # 틀: 무력화 체크 (없으면 0)
+	if _cue > 0.0:
+		a.hold(_cue)
+		if data.cue_anim != &"":
+			EnemySprite.show_pose(boss, data.cue_anim, _cue)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
+		fb.add_trauma(fb.feel.poise_trauma * 0.5)
+		if fb.fx and data.label != "":
+			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * boss.size_mult * 2.4), data.label, Ink.SEAL)
+
+
+## 무력화 체크 성공 (BossBreakCheck): 필살을 접고 쓰러짐 창으로.
+func finish_now() -> void:
+	if boss and boss.attack:
+		_finish(boss.attack)
+
+
+## 사슬 끝: 쓰러짐 창.
+func _finish(a: EnemyAttack) -> void:
+	a.remove_meta(LOCK)
+	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
+		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+	state = State.DOWN
+	left = data.down_time
+	boss.set_meta(DOWNS, int(boss.get_meta(DOWNS, 0)) + 1)
+	BossReel.reel(boss, data.down_time)  # 단계 전환 무적·광폭 외침 중이면 휘청은 안 걸리지만 창(주변 멈춤)은 그대로
+
+
+## 시작 전에 접는다. restore면 끼워 둔 큰 기술을 평소 고르기로 되돌린다.
+func _abort(a: EnemyAttack, restore: bool) -> void:
+	a.remove_meta(LOCK)
+	if restore and a.data == data.attack and not a.patterns.is_empty():
+		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+	if clock:
+		clock.pending = true  # 시작 못 한 필살은 다시 건다
+	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
+	_skip()
+
+
+func _skip() -> void:
+	state = State.WAIT
+	left = data.retry
+	waited = 0.0

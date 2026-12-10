@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/textures/grain/hanji_paper.png" id="2_grain"]
+
+; 묵포도 구역 1 포도 넝쿨 아래 (2026-12-07 3장 차별화 ②, 초충도 색 look 대신): 완전 흑백 먹빛 — 채도 거의 0, 대비 올림.
+
+[resource]
+script = ExtResource("1_look")
+detail_texture = ExtResource("2_grain")
+detail_px = 600.0
+detail_strength = 0.55
+value_mult = 1.0
+saturation = 0.12
+contrast = 1.35
+pivot = 0.5
+shadow_tint = Color(0.1, 0.1, 0.1, 1)
+light_tint = Color(0.97, 0.96, 0.93, 1)
+tint_mix = 0.25
+tint_split = 0.3

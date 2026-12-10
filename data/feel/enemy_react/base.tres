@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyReactData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_react_data.gd" id="1_react"]
+
+[resource]
+script = ExtResource("1_react")
+label = "지금"
+feel_overrides = {}
+enemy_overrides = {}
+knock_mult = 1.0
+knock_damping_mult = 1.0

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GlyphStripData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/glyph_strip_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/glyph_strip.png" id="t_strip"]
+
+[resource]
+script = ExtResource("1_s")
+tex = ExtResource("t_strip")
+chars = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ"
+cols = 4
+cell_px = 288
+cell_k = 1.5

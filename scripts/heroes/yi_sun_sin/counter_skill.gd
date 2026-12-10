@@ -6,38 +6,167 @@ extends SkillDef
 @export var radius: float = 230.0
 @export var damage: int = 60
 @export var knockback: float = 520.0
-## 히트스톱 길이(실시간 초).
-@export var hit_stop: float = 0.08
+## 0보다 크면 넉백 대신 이만큼(px) 바깥으로 크게 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
+@export var launch_px: float = 0.0
+## 고리 그림(vfx_impact)·X자 칼자국의 끝 = 칼이 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참과 같음.
+@export var ring_edge_px: float = 20.0
+@export_group("좁고 빠르게 여러 번 (사용자 2026-12-07 ⑤ 순신 속도 축)")
+## 0보다 크면 원 대신 막 공격한 적 쪽(없으면 가장 가까운 적, 그것도 없으면 바라보는 쪽, cone_dir) 이 각도(도) 부채를 cuts번 cut_gap초 간격으로 벤다 (피해 합 그대로 나눔, 날림은 마지막 벰에).
+@export var cone_deg: float = 0.0
+@export var cuts: int = 1
+@export var cut_gap: float = 0.08
+## 부채 터짐 그림(vfx_impact) 자리·크기 = 반경 × 이 비율 (앞으로 얼마나, 판정 반경 얼마에 맞춤).
+## 0.5·0.5면 그림 뒤 끝이 몸 한가운데라 첫 0.4초 몸을 덮었다 (사용자 2026-12-08 '튀는 효과를 몸에서 떼고') → 앞으로 밀고 줄여 몸 밖에서 시작.
+@export var impact_ahead: float = 0.5
+@export var impact_fit: float = 0.5
+## 그림만 앞으로 (−1 = impact_ahead·impact_fit 그대로). 무대 장치(화약통 등)는 impact_* 자리를 친다 (검토 12-09: 그림 옮겨도 판정 그대로).
+@export var vfx_ahead: float = -1.0
+@export var vfx_fit: float = -1.0
+## 물줄기 (사용자 12-09 '반격도 금빛을 물총처럼'): 있으면 첫 벰에 막은 자리에서 칼끝까지 쏘아 나가는 물줄기 그림 (붓 그림 띠, 오른쪽 = 앞).
+## 판정 그대로 (그림만). 울돌목 소용돌이는 vfx_impact(물결 고리 회전).
+@export var jet_tex: Texture2D
+@export var jet_width: float = 70.0
+@export var jet_time: float = 0.45
+## 물줄기 밝은 심 (나가는 쪽 좁고 밝게, 12-09 Codex '쏘는 순간 심을 밝게'): 폭 배율, 0 = 끔. 소용돌이 앞까지만.
+@export var jet_core: float = 0.0
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
 @export var blade_damage: int = 25
+## 검기 긁기 (WaveRake, 해일검기와 같은 방식): 검기가 닿은 적을 blade_rake_interval초마다 blade_rake_hits번 잘게,
+## 총 피해 blade_damage·총 밀기 blade_push는 나눠 마지막 타가 크게. 1이면 예전처럼 한 번에.
+@export var blade_rake_hits: int = 3
+@export var blade_rake_interval: float = 0.05
+@export var blade_push: float = 90.0
+## 사방 검기 그림 (오른쪽 = 진행 방향; 비면 먹 획). 판정 원(12px × 1.3 + 적 몸) 안에 들게 작은 물결 날 (#229 "기본 획").
+@export var blade_art: Texture2D
+@export var blade_art_size: Vector2 = Vector2(72, 40)
+@export var blade_flicker: float = 0.9
+
+
+## 이어 베기(칼 갈래 변형)로 붙을 때: 큰 터짐 그림(vfx_impact) 없이 칼자국·몸 순간이동만 (그리기 호출 줄임, 메인 12-08). 판 안 사본에만 켠다.
+var light_follow := false
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	var hits := 0
+	if cone_deg > 0.0 and cuts > 0:
+		hits = _cone_cuts(ctx, center)
+		_blades(ctx)
+		return SkillRun.instant(hits)
 	for en in ctx.enemies_in_radius(center, radius):
-		var off := en.global_position - center
-		var dir := off.normalized() if off.length_squared() > 0.01 else Vector2.RIGHT
-		en.apply_knockback(dir * knockback)
+		ComboSteps.push_out(en, center, launch_px, knockback)
 		ctx.hit(en, damage)
 		hits += 1
-	if ctx.fx:
+	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.45, fx_color)
 		ctx.fx.add_ring(center, radius * 0.6, 0.3, Color(1, 1, 1))
-		for i in 4:
-			var d := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * radius * 0.9
+	if ctx.fx:
+		for i in 4:  # X자 칼자국: 끝이 칼끝 (예전 반경 × 0.9 → 칼끝의 0.83배)
+			var d := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * (radius + ring_edge_px)
 			ctx.fx.add_slash(center - d, center + d, 16.0, 0.25, fx_color)
+	_blades(ctx)
+	return SkillRun.instant(hits)  # 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
+
+
+## 앞 부채 여러 번 벰: 첫 벰은 누르는 순간, 나머지는 물리 틱 지연. 피해는 cuts로 나누고 남는 몫은 마지막에. 반환: 첫 벰 맞힌 수.
+func _cone_cuts(ctx: SkillContext, center: Vector2) -> int:
+	var dir := cone_dir(ctx, center)
+	BodyMotion.blink(ctx.player, self, body_dirs(dir, cuts), ctx.hit_stop_enabled)  # 몸이 벰마다 그 쪽으로 번쩍 (그림만)
+	var each := damage / cuts
+	var first := 0
+	var mults := {}  # 누른 순간 배율 (반격·처벌 배율이 첫 벰에 끊겨도 나머지 벰이 그대로 받게 — BeatHits keep_cast_mult와 같음)
+	for en in ctx.enemies_in_radius(center, radius):
+		mults[en.get_instance_id()] = en._damage_mult
+	for k in cuts:
+		var last := k == cuts - 1
+		var dmg := damage - each * (cuts - 1) if last else each
+		var cut := func() -> int: return _cut(ctx, center, dir, dmg, last, k, mults)
+		if k == 0:
+			first = cut.call()
+		elif ctx.player.is_inside_tree():
+			TickDelay.after(ctx.player.get_parent(), cut_gap * k, func() -> void:
+				if is_instance_valid(ctx.player):
+					cut.call())
+	return first
+
+
+## 다른 기술 끝에 붙는 순간이동 벰 (칼 갈래 변형: 4타 마무리 뒤, HaeryongSkill.counter_follow): 반격 부채 그대로, 피해만 ratio배.
+## 반환: 첫 벰 맞힌 수 (부채 벰이 아니면 0).
+func follow_cuts(ctx: SkillContext, ratio: float) -> int:
+	if cone_deg <= 0.0 or cuts <= 0 or ctx == null or ctx.player == null:
+		return 0
+	var keep := damage
+	damage = maxi(roundi(damage * ratio), cuts)  # 벰마다 나눠 줄 몫을 누르는 순간 정하므로 바로 되돌려도 된다
+	var n := _cone_cuts(ctx, ctx.player.global_position)
+	damage = keep
+	return n
+
+
+## 순간이동 벰(BodyMotion.blink)마다 몸이 나타날 쪽: 부채 왼 끝 → 오른 끝 → 가운데 (넷째부터 되풀이, 견본 12-07).
+func body_dirs(dir: Vector2, n: int) -> Array[Vector2]:
+	var half := deg_to_rad(cone_deg) * 0.5
+	var out: Array[Vector2] = []
+	for k in n:
+		out.append(dir.rotated([-half, half, 0.0][k % 3]))
+	return out
+
+
+## 부채 방향: 막 공격한 적 → 가장 가까운 적 → 바라보는 쪽 (회피는 공격한 적에게서 멀어지는 내닫기라 내닫은 쪽은 등이 된다).
+func cone_dir(ctx: SkillContext, center: Vector2) -> Vector2:
+	return SkillAim.cone_dir(ctx, center)
+
+
+## 부채 한 번: 칼끝 반경 안·부채 안 적을 베고 붓 칼자국 (번갈아 좌우로 비스듬히).
+func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool, k: int, mults: Dictionary) -> int:
+	var n := 0
+	var half := deg_to_rad(cone_deg) * 0.5
+	for en in ctx.enemies_in_radius(center, radius):
+		if absf(dir.angle_to(en.global_position - center)) > half + 0.15:
+			continue
+		if last:
+			ComboSteps.push_out(en, center, launch_px, knockback)
+		var amount := dmg
+		var m0: float = mults.get(en.get_instance_id(), 0.0)
+		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:
+			amount = roundi(dmg * m0 / en._damage_mult)
+		if ctx.hit(en, amount, k == 0 or last):  # 멈춤은 첫 벰·마지막 벰만 (가운데는 흘려 다다닥)
+			n += 1
+	if is_instance_valid(ctx.fx):
+		var side := 0.5 if k % 2 == 0 else -0.5
+		var a := center + dir.rotated(-half * side * 2.0) * (radius + ring_edge_px)
+		var b := center + dir.rotated(half * side * 2.0) * (radius + ring_edge_px)
+		ctx.fx.add_slash(a, b, 18.0, 0.22, fx_color)
+	if k == 0 and not light_follow:
+		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
+		var vf := vfx_fit if vfx_fit >= 0.0 else impact_fit
+		ctx.impact(center + dir * radius * va, dir, radius * vf, -1.0, center + dir * radius * impact_ahead, radius * impact_fit)
+		if jet_tex:
+			Feedback.vfx_strip(jet_tex, center + dir * 24.0, center + dir * (radius + ring_edge_px), jet_width, jet_time, 0.06, 1.3)
+			if jet_core > 0.0:
+				Feedback.vfx_strip(jet_tex, center + dir * 16.0, center + dir * (radius + ring_edge_px), jet_width * jet_core, jet_time * 0.85, 0.03, 2.1)
+	return n
+
+
+func _blades(ctx: SkillContext) -> void:
 	for i in radial_blades:
 		var dir := Vector2.from_angle(TAU * i / float(radial_blades))
-		ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
+		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 			pr.direction = dir
 			pr.speed = 760.0
 			pr.lifetime = 0.6
 			pr.pierce = true
 			pr.damage = blade_damage
-			pr.size_scale = 1.3)
-	if hits > 0:
-		ctx.hit_stop(hit_stop)
-	return SkillRun.instant(hits)
+			pr.knockback = blade_push
+			pr.size_scale = 1.3
+			if blade_art:  # 작은 물결 날 (해일검기 물결 그림)
+				pr.art = blade_art
+				pr.art_size = blade_art_size
+				pr.wave_style = true
+				pr.flicker = blade_flicker)
+		if p and blade_rake_hits > 1:  # 사방 검기도 지나가며 잘게 긁는다 (다다닥)
+			var rake := WaveRake.attach(ctx, p, WaveRake.plan(blade_damage, blade_rake_hits, 2.0, blade_push, 0.35),
+				blade_rake_interval, 24)
+			rake.finale = false  # 멈춤은 반격 자신의 한 번만 (검기가 사라질 때 또 멈추지 않는다)

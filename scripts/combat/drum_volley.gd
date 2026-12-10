@@ -1,0 +1,115 @@
+class_name DrumVolley
+extends Node
+## 북 박자 맞춰 일제히 치기 (DrumVolleyData): 북잡이 중간 우두머리의 자식 노드 — 북잡이와 함께 지워진다.
+## 박자마다 북소리 + 커지는 먹 고리, 마지막 박자에 둘레 잡몹이 한꺼번에 겨눔을 시작한다
+## (대형 FormationBrain과 같은 EnemyAttack.begin_windup — 몹마다 제 예고가 그대로 보인다). 닿지 않는 몹은 영웅 쪽으로 뛰어든다.
+
+const GROUP := &"drum_volleys"
+var data: DrumVolleyData
+var drummer: Enemy
+var _wait := 0.0
+var _beat := 0  # 이번 묶음에서 친 박자 수 (0 = 쉬는 중)
+## 북이 끊겼다 (북잡이 휘청·얼음): 다음 마지막 박자까지는 박자 맞춰 쏘는 정예를 붙잡지 않는다 — 끊긴 북을 기다리느라
+## 철포 대장이 solo_after(8초)까지 서 있던 것 (한산 셋 세종 막힘 9.55초, 2026-12-03 탐침). 북을 끊으면 대장은 혼자 쏜다.
+var broken := false
+
+
+static func attach(e: Enemy, d: DrumVolleyData) -> DrumVolley:
+	var v := DrumVolley.new()
+	v.name = "DrumVolley"
+	v.data = d
+	v.drummer = e
+	v._wait = d.first_delay
+	v.add_to_group(GROUP)
+	e.add_child(v)
+	return v
+
+
+## e 둘레(그 북의 radius 안)에서 살아 있는 북잡이가 북을 치고 있는지 (EnemyData.fire_on_beat).
+## 박자를 놓쳐 마지막으로 친 뒤 solo_after초가 지났으면 그 북은 붙잡지 않는다 (혼자 쏨 — 박자에 맞춰 쏘는 모습은 그대로, 놓쳤을 때만 받침).
+## 북이 끊겼거나(broken — 북잡이가 휘청·얼음이면 쉬는 동안이라도, 다음 마지막 박자까지) 북잡이가 지금 휘청·얼음이어도 붙잡지 않는다.
+static func drumming_near(e: Enemy) -> bool:
+	if e == null or not e.is_inside_tree():
+		return false
+	var since := e.attack.since_strike() if e.attack else 0.0
+	for n in e.get_tree().get_nodes_in_group(GROUP):
+		var v := n as DrumVolley
+		if v and v.data and is_instance_valid(v.drummer) and not v.drummer.health.is_dead() \
+				and v.drummer.global_position.distance_to(e.global_position) <= v.data.radius \
+				and not v.broken and not v.drummer.is_stunned() and not v.drummer.is_frozen() \
+				and not (v.data.solo_after > 0.0 and since >= v.data.solo_after):
+			return true
+	return false
+
+
+func _physics_process(delta: float) -> void:
+	tick(delta)
+
+
+## 한 틱 (시험에서 직접 부른다). 친 박자 번호(1부터)를 돌려준다, 없으면 0.
+func tick(delta: float) -> int:
+	if data == null or drummer == null or drummer.health.is_dead():
+		return 0
+	if drummer.is_stunned() or drummer.is_frozen():
+		_beat = 0  # 끊기면 처음부터 (반쯤 친 박자로 덤비지 않게)
+		broken = true  # 다음 마지막 박자까지 박자 정예는 혼자 쏜다
+		_wait = maxf(_wait, data.beat_gap)
+		return 0
+	_wait -= delta
+	if _wait > 0.0:
+		return 0
+	_beat += 1
+	_ring(drummer.global_position, data.ring_radius * pow(data.ring_grow, _beat - 1), data.beat_color)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(data.sfx, 0.0, 1.0 + 0.08 * (_beat - 1))
+	var hit := _beat
+	if _beat >= data.beats:
+		strike()
+		_beat = 0
+		_wait = maxf(data.every - data.beat_gap * (data.beats - 1), data.beat_gap)
+	else:
+		_wait = data.beat_gap
+	return hit
+
+
+## 마지막 박자: 둘레 잡몹이 함께 덤빈다. 덤빈 몹 수.
+func strike() -> int:
+	broken = false  # 북이 다시 끝까지 쳤다: 다음부터 박자 정예는 다시 박자를 기다린다
+	var p := MetaRef.valid(drummer.target) as Player
+	if p == null or p.is_dead():
+		return 0
+	var n := 0
+	for node in drummer.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := node as Enemy
+		var on_beat := o != null and o.data != null and o.data.fire_on_beat  # 박자 맞춰 쏘는 정예 (철포 대장): 잡몹 수에 안 셈
+		if n >= data.max_joiners and not on_beat:
+			continue
+		if o == null or o == drummer or o.health.is_dead() or o.data == null or ((o.data.is_elite or o.data.is_boss) and not on_beat):
+			continue
+		if o.formation:
+			continue  # 대형 몹은 대형 박자(FormationBrain 일제 사격)를 따른다
+		if o.global_position.distance_to(drummer.global_position) > data.radius or o.is_stunned() or o.attack == null:
+			continue
+		var reach := o.global_position.distance_to(p.global_position) <= o.attack.data.trigger_range
+		if reach:
+			if BossHush.holds(o):
+				continue  # 우두머리 큰 한 방 동안 (BossHushData)
+			if not o.attack.begin_windup(o.global_position, p):
+				continue  # 이미 치는 중
+			EnemyActions.on_windup(o)  # 예고 소리·함께 터질 표시·예고 자리 옮기기 (tick 밖에서 시작해 Enemy가 못 본다 — 독립 검토 88207363)
+		elif on_beat:
+			continue  # 박자 맞춰 쏘는 정예는 닿지 않으면 뛰어들지 않는다 (다음 박자에)
+		elif BossHush.holds(o):
+			continue  # 멈춘 적은 뛰어들지도 않는다 (몸이 닿아 접촉 피해, 독립 검토)
+		else:
+			o.apply_knockback((p.global_position - o.global_position).normalized() * data.pounce_impulse)
+		_ring(o.global_position, data.joiner_ring, data.final_color)
+		n += 0 if on_beat else 1
+	return n
+
+
+func _ring(at: Vector2, r: float, c: Color) -> void:
+	var fb := Feedback.instance
+	if fb and fb.fx:
+		fb.fx.add_ring(at, r, data.ring_time, c)

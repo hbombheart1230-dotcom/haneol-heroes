@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/lightning_strip.png" id="3_strip"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_gold.tres" id="ramp_gw"]
+
+[resource]
+script = ExtResource("1_vfx")
+ramp = ExtResource("ramp_gw")
+shape = 3
+count = 7
+aim = 0
+speed = Vector2(260, 560)
+damping = 6.0
+spawn_radius = 48.0
+life = Vector2(0.25, 0.45)
+size = Vector2(14.4, 24)
+size_end = 0.3
+align_to_velocity = true
+stretch = 2.8
+color = Color(1, 0.8, 0.3, 1)
+color_end = Color(0.5, 0.26, 0.06, 0)
+accent_every = 4
+bolt_segments = 7
+bolt_jitter = 28.0
+bolt_width = 14.0
+bolt_time = 0.22
+bolt_height = 220.0
+bolt_color = Color(1, 0.84, 0.32, 1)
+strip = ExtResource("3_strip")
+strip_width = 150.0
+strip_time = 0.4
+strip_reveal = 0.08
+gather_time = 0.3
+gather_count = 0
+gather_radius = 200.0
+gather_color = Color(1, 0.95, 0.6, 0.9)
+flicker = 0.8
+growth = true
+gold_ring = false
+ink_shadow = Color(0.07, 0.05, 0.1, 0.5)
+ink_shadow_width = 1.8
+ink_shadow_size = 1.12

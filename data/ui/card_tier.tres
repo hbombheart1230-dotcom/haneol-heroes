@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardTierData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/card_tier_data.gd" id="1_tier"]
+
+[resource]
+script = ExtResource("1_tier")
+names = PackedStringArray("보통", "솜씨", "짝", "큰 변형", "비움")
+colors = Array[Color]([Color(0.92, 0.91, 0.86, 1), Color(0.43, 0.67, 1, 1), Color(1, 0.84, 0.25, 1), Color(0.69, 0.47, 0.27, 1), Color(0.7, 0.47, 0.9, 1)])
+glow = PackedFloat32Array(0, 0.55, 0.6, 0.55, 0.55)
+glow_px = 14.0
+edge_px = 5.0
+name_band_px = 40.0
+name_px = 26
+band_grey = Color(0.42, 0.41, 0.4, 1)

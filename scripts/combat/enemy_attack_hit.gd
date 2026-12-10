@@ -1,0 +1,63 @@
+class_name EnemyAttackHit
+extends RefCounted
+## EnemyAttack의 맞힘·회피 판정 (순수 로직, enemy_attack.gd 400줄 넘어 나눔 — 동작 같음).
+## 영역 모양: 원(SLAM: 플레이어 위치 / SHOCKWAVE: 자기 위치), 부채꼴(CONE), 직사각형(CHARGE·PULL·THRUST).
+
+
+## 예고 중 원 밖으로 대시해 나가는 순간 바로 회피 처리.
+static func check_escape(a: EnemyAttack, player: Player) -> void:
+	if a._evaded or player == null or player.is_dead():
+		return
+	var inside := contains(a, player.global_position)
+	if a._was_inside and not inside and (player.is_dashing() or (player.dashed_within(EnemyAttack.escape_window) and contains(a, player.dash_start_position()))) \
+			and not into_block(a, player):
+		a._evaded = true
+		player.register_evade(a.is_big_hit())
+	a._was_inside = inside
+
+
+## 타격 판정. 이미 대시로 빠져나갔거나, 대시 무적으로 원 안에서 버텼으면 회피.
+static func strike(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
+	if player == null or player.is_dead():
+		return EnemyAttack.Result.MISSED
+	if a._evaded:
+		return EnemyAttack.Result.EVADED
+	var inside := contains(a, player.global_position)
+	if inside and player.is_dashing():
+		player.register_evade(a.is_big_hit())
+		return EnemyAttack.Result.EVADED
+	if not inside and player.dashed_within(EnemyAttack.escape_window) and contains(a, player.dash_start_position()) and not into_block(a, player):
+		player.register_evade(a.is_big_hit())
+		return EnemyAttack.Result.EVADED
+	if inside:
+		return EnemyAttack.Result.HIT if player.apply_hit(a.damage_for(player)) else EnemyAttack.Result.MISSED
+	return EnemyAttack.Result.MISSED
+
+
+## 이 예고와 함께 깔린 다른 예고(빠질 길 막기 BossMark) 안으로 내닫았는지: 그러면 빠져나간 것이 아니다 (회피·회피 무적 없음).
+## escape_blocked는 표시를 깐 쪽이 넣는다 (BossMark.spawn), 내닫기가 내려앉을 자리로 본다.
+static func into_block(a: EnemyAttack, player: Player) -> bool:
+	if not a.escape_blocked.is_valid():
+		return false
+	var land := player.dash_start_position() + player.get_dash_direction() * PlayerDash.reach_now(player)  # 끝 미끄러짐·뒤로 빠지기 배수까지
+	return bool(a.escape_blocked.call(land))
+
+
+## 예고 영역 안인지 (모양별).
+static func contains(a: EnemyAttack, pos: Vector2) -> bool:
+	var data := a.data
+	match data.kind:
+		EnemyAttackData.Kind.SHOCKWAVE:
+			return pos.distance_to(a.aim_origin) <= data.radius
+		EnemyAttackData.Kind.CONE:
+			var off := pos - a.aim_origin
+			var d := off.length()
+			if d > data.radius:
+				return false
+			return d < 1.0 or a.aim_dir.dot(off / d) >= cos(deg_to_rad(data.angle_degrees * 0.5))
+		EnemyAttackData.Kind.CHARGE, EnemyAttackData.Kind.PULL, EnemyAttackData.Kind.THRUST:
+			var off := pos - a.aim_origin
+			var along := off.dot(a.aim_dir)
+			var side := absf(off.dot(a.aim_dir.orthogonal()))
+			return along >= -data.width * 0.5 and along <= data.length and side <= data.width * 0.5
+	return pos.distance_to(a.target_point) <= data.radius

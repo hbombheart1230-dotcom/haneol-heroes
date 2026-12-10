@@ -1,0 +1,79 @@
+{
+  "name": "mk_mantis",
+  "model": "res://assets/models/meshy/cc_mantis/animated.glb",
+  "ortho_size": 2.4,
+  "frame": 160,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.0,
+    "line_px": 1.6,
+    "wash_amount": 0.3,
+    "grain": 0.0
+  },
+  "lossy_quality": 0.5,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true
+    },
+    {
+      "key": "run",
+      "src": "Run 2",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": true
+    },
+    {
+      "key": "attack",
+      "src": "Thrust Slash",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false
+    },
+    {
+      "key": "hit",
+      "src": "Hit Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false
+    },
+    {
+      "key": "fly",
+      "src": "BeHit_FlyUp",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.05,
+      "end": 0.45
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
+    }
+  ],
+  "recolor": {
+    "stops": [
+      "#0a0a0a",
+      "#353535",
+      "#7e7e7e",
+      "#dedad0"
+    ],
+    "mix": 1.0,
+    "gain": 1.25,
+    "contrast": 1.15,
+    "roughness": 0.65,
+    "specular": 0.25
+  }
+}

@@ -6,12 +6,16 @@ extends Resource
 ##   SHOCKWAVE : 자기 주변 원 → 충격파
 ##   CONE  : 플레이어 방향 부채꼴 → 베기
 ##   CHARGE: 플레이어 방향 직사각형 → 그 끝까지 돌진
+##   PULL  : 플레이어 방향 직사각형 → 맞으면 적 쪽으로 끌어당김 (개구리 혀)
+##   THRUST: 플레이어 방향 좁고 긴 직사각형 → 제자리 찌르기 (창, 타격감 2차 E3)
 
-enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE }
+enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 
 @export var kind: Kind = Kind.SLAM
 ## 예고·공격 중 보여 줄 스프라이트 동작 (시트에 없으면 "attack"). 보스 패턴마다 다르게.
 @export var anim: StringName = &"attack"
+## 실시간 3D 적이면 이 동작 (data/live3d/<적>.tres의 clips 키). 비거나 없으면 anim. 그림만 (판정·시간은 anim·시트 그대로).
+@export var live_anim: StringName = &""
 
 ## 플레이어가 이 거리(px) 안에 오면 공격을 시작한다.
 @export var trigger_range: float = 130.0
@@ -31,9 +35,162 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE }
 @export var cooldown: float = 2.5
 ## 타격 후 경직(초). 이 동안 움직이지 않는다.
 @export var recovery: float = 0.3
+## 늦게 치기 (초): 예고가 다 찬 뒤 이만큼 숨을 고르고 친다 (EnemyAttack.late_hold, 이어치기 다음 타·사격은 없음).
+## 지금은 보스 틀 우두머리만 읽는다 (BossFrameRead.late — 큰 수 속임, 12-09 적장 위협). 0 = 바로.
+@export var late_hold: float = 0.0
+
+@export_group("고르기 조건 (보스)")
+## 0보다 크면 영웅이 이 거리(px)보다 멀 때만 고른다 (원거리 대응: 뒷걸음질만으로 이기지 못하게, 근접 영웅 판은 그대로).
+@export var min_range: float = 0.0
+## 타격 순간 예고 자리(target_point)에 이 적을 세운다 (깃발 꽂기). 같은 적이 spawn_cap 이상 있으면 세우지 않는다.
+@export var spawn_on_strike: EnemyData
+@export var spawn_cap: int = 2
+
+@export_group("이어치기 (보스 조합)")
+## 있으면 이 공격 뒤 바로 이어 쓰는 공격 (쓸기 → 돌진). 이어치기는 거리와 상관없이 나간다.
+## 이 공격의 cooldown 대신 follow_gap초 뒤 이어치기 예고가 시작된다 (recovery가 더 길면 그 뒤).
+@export var follow_up: EnemyAttackData
+@export var follow_gap: float = 0.3
+## 같은 공격을 일부러 잇는 이어치기 (격노 3연 돌진, 3연사): 다시 겨눈다. 시험의 "이어치기 종류 다름" 규칙에서 뺀다.
+@export var chain_repeat: bool = false
+## 이어치기를 이 난이도 단계(0 보통·1 어려움·2 지옥)부터만 (0 = 늘). 아래 단계에선 BossLevels가 사본에서 이어치기를 떼고
+## 회복을 solo_recovery 이상으로 (규칙 build/plan/boss_difficulty_tools_12-04.md: 이어치기는 어려움 수단, 보통은 두 공격 사이 틈 — 노량 시마즈 12-05).
+@export var follow_min_level: int = 0
+@export var solo_recovery: float = 1.0
+## 켜면 이 고리를 지난 사슬이 끝나면 묶음 처음(patterns[0], 없으면 처음 공격)으로 돌아간다. 패턴이 하나뿐인 사슬은
+## 끝 고리에 머물러 그 고리만 되풀이하기 때문 (1장 3연발 대장: 첫 묶음 뒤 셋째 발 0.55초만). 뒤에 고리가 덧붙어도(StageKnobs) 사슬 끝에서 돈다.
+@export var chain_restart: bool = false
+## 켜면 예고 자리가 영웅이 아니라 제 발밑 (노량 무쇠 무사 '소용돌이 밟기', EnemyActions.on_windup이 예고 시작 때 옮긴다).
+@export var strike_at_self: bool = false
+## 1보다 작으면 예고 자리를 제 자리→영웅 사이 이 비율 자리로 (신라 궁수 장 나무 방패: 0.45 = 둘 사이). on_windup이 옮긴다.
+@export var aim_frac: float = 1.0
+## 1보다 작으면 이 공격이 칠 때 제 오라(aura) 안 아군의 남은 기절을 이 배율로 (요동 뿔나팔수 '깨우기', 피해 없음).
+@export var wake_stun_mult: float = 1.0
+## 0보다 크면 칠 때 제 자리에서 영웅 쪽 이만큼(px)에 먹비 장막(RainCurtain: 반경 curtain_radius, curtain_life초)을 친다 (묵포도도 비 개구리).
+@export var curtain_px: float = 0.0
+@export var curtain_radius: float = 140.0
+@export var curtain_life: float = 4.0
+## 켜면 예고 자리를 영웅 뒤 벽 쪽(MidCues.WALL_DIR × wall_land_px)으로 (초충도2 창 개구리 뛰어들기).
+@export var land_behind: bool = false
+## 켜면 이 공격이 맞았을 때는 이어치기를 하지 않는다 (피하거나 빗나갔을 때만 둘째 타가 피한 자리를 다시 겨눔 — 어려움 읽는 수 '이어 치기',
+## BossLevels가 AttackLevelData.follow_by_level로 켬. 원본 .tres에는 쓰지 않는다).
+@export var follow_if_evaded: bool = false
+## 우두머리 카운터 신호 (BossCounter): 켜면 예고 시작 때 금빛 창이 열려 그 안에 맞은 반격이 무력화를 크게 깎는다.
+@export var counter_cue: bool = false
+
+@export_group("소리·이펙트 (타격감 2차 E1)")
+## 예고 시작·타격(발사) 순간 소리 (SoundBank 종류). 비우면 EnemyAIData.attack_sfx의 종류별 기본값.
+@export var windup_sfx: StringName = &""
+@export var strike_sfx: StringName = &""
+## 내려찍기(SLAM)를 하늘에서 떨어지는 쇳덩이 추로 보인다 (SlamWeight, 시험판 12 "보스 무게추"). 비면 예전처럼 원 + 낙관.
+@export var drop_weight: SlamWeightData
+## 발사 순간 무기 끝에서 터지는 이펙트 (조총 불꽃·연기). 비우면 없음.
+@export var fire_vfx: SkillVfxData
+## 쏜 자리에 남는 흰 화약 연기 (조총, 비우면 없음). 일제 사격이면 횡대 앞에 연기 줄이 핀다.
+@export var smoke_vfx: SkillVfxData
+## 탄 겉모습 (비우면 화살 그림). 조총 = data/enemies/look/musket_ball.tres.
+@export var shot_look: ShotLookData
 
 @export_group("사격 (SHOOT)")
 @export var projectile_speed: float = 520.0
+## 예고 획 길이이자 최소로 나는 거리. projectile_to_edge면 그 뒤에도 화면 안인 동안 계속 난다.
 @export var projectile_range: float = 650.0
+@export var projectile_to_edge: bool = true
 ## 화살 판정 반지름(px).
 @export var projectile_radius: float = 14.0
+## 데이터로 정한 여러 발 (우두머리 원거리 견제, build/plan/boss_ranged_12-03.md — 한산 조총 부채 일제 사격): 1보다 크면 늘 이만큼
+## 부채꼴로 (가운데가 겨눈 쪽, 이웃 탄 사이 shot_spread도). 성질 부채 화살(FAN_SHOT)보다 먼저 (SmartMoves.shot_dirs).
+@export var shot_count: int = 1
+@export var shot_spread: float = 12.0
+
+@export_group("군대별 동작")
+## 사격 예고 중에도 뒤로 물러나며 쏜다 (비려 기마 궁수, 파르티아식). 물러나는 속도 배율 (0 = 멈춰서 쏨).
+@export var kite_while_aiming: float = 0.0
+## 쏜 뒤 경직(RECOVER) 동안에도 물러난다 (우두머리 원거리 견제: 쏘고 선 과녁이 되지 않게). 물러나는 속도 배율 (0 = 제자리).
+@export var kite_after_shot: float = 0.0
+## 일제 사격: 같은 박자(EnemyAIData.volley_interval)에만 조준을 시작해 여럿이 함께 쏜다 (왜군 철포).
+@export var volley: bool = false
+## 돌진이 빗나가면 이만큼(px) 더 미끄러지고, 경직이 miss_recovery초로 길어진다 (여진 기병).
+@export var miss_overshoot: float = 0.0
+@export var miss_recovery: float = 0.0
+## 돌진 움직임 (우두머리마다 다르게, 사용자 시험판 11 "돌진도 보스마다 특색을 주자, 다 너무 비슷해" — boss_identity_options.md §2):
+## 돌진에 걸리는 시간(초, 길수록 미끄러지듯), 맞든 빗나가든 끝에서 더 미끄러지는 거리(px, 벽·장애물 앞에서 멈춤),
+## 이어치기 다음 돌진이 앞 돌진 방향에서 영웅 쪽으로 꺾을 수 있는 최대 각도(도, 0 = 제한 없이 다시 겨눔).
+@export var charge_time: float = 0.15
+@export var slide_px: float = 0.0
+@export var chain_turn_max_deg: float = 0.0
+@export_group("묶기 (BossBinds, 우두머리 고유)")
+## 만주 밀어내기: 밀친 영웅(push_distance)이 벽·장애물에 막혀 덜 밀렸으면 이 초 동안 묶인다 (0 = 끔).
+@export var wall_slam_root: float = 0.0
+## 경복궁 막아 두기: 돌진이 끝나면 지나간 길 양옆에 이 적(목책)을 한쪽 path_wall_count개씩 세운다 (길 폭 바깥 path_wall_side px),
+## path_wall_life초 뒤 사라짐, 그 벽 전체 수 path_wall_cap까지. 예고 동안 그 자리에 path_wall_tell 색 그림자 (먹).
+@export var path_walls: EnemyData
+@export var path_wall_count: int = 3
+@export var path_wall_side: float = 60.0
+@export var path_wall_life: float = 3.0
+@export var path_wall_cap: int = 8
+@export var path_wall_tell: Color = Color(0.06, 0.05, 0.07, 0.5)
+## 가리개 (어려움+, boss_difficulty_tools "영웅 읽기"): 돌진이 끝날 때 영웅이 path_wall_screen_min px보다 멀리 있으면 (원거리 영웅)
+## 우두머리–영웅 사이(영웅 쪽 path_wall_screen_at 비율)에 가로로 이 수만큼 더 세운다 (똑똑함 단계 difficulty_level마다 — 뽑기와 같은 칸: 보통·어려움·지옥, 끝 값이 그 위).
+## 간격 path_wall_screen_gap px (사이로 지나갈 틈은 남김). 전체 수 path_wall_cap 안. 비면 없음.
+@export var path_wall_screen_by_level: PackedInt32Array = PackedInt32Array()
+@export var path_wall_screen_min: float = 300.0
+@export var path_wall_screen_at: float = 0.6
+@export var path_wall_screen_gap: float = 95.0
+## 초충도 늪: 장판(patch)을 예고 자리 대신 적 입 앞(영웅 쪽)에 깐다 (혀로 끌어온 자리).
+@export var patch_at_mouth: bool = false
+@export_group("솟기·뛰기 (EnemyLeap)")
+## 켜면 (내려치기 SLAM) 예고 동안 몸이 사라지고 먹 그림자가 영웅을 leap_follow_speed(px/초)로 따라가다, 끝 leap_lock초는 멈춘 뒤
+## 그 자리에 나타나며 내려친다. 숨은 동안은 맞지 않는다. JUMP = 뛰어오름, BURROW = 땅에 숨음 (그림자 모양만 다름).
+## 초충도 개구리 땅굴 솟기·사마귀 굴착·한산 정예 뱃전 뛰어들기가 함께 쓴다 (boss_identity_options.md).
+enum LeapStyle { JUMP, BURROW }
+@export var leap: bool = false
+@export var leap_style: LeapStyle = LeapStyle.JUMP
+@export var leap_lock: float = 0.35
+@export var leap_follow_speed: float = 380.0
+## 그림자 색 (먹, 빨강은 예고 고리에만).
+@export var leap_shadow_color: Color = Color(0.05, 0.04, 0.06, 0.55)
+## 0보다 크면 그림자가 영웅 대신 영웅 등 뒤 이 거리(px) 자리로 간다 (영웅이 보는 쪽 반대, 매 프레임 다시). 사라질 때·나타날 때
+## smoke_vfx를 터뜨린다. 명량 검은 자객 그림자 걸음: 반지름 0(떨어지는 것 없음) 이 동작 + 이어치기 찌르기 (등 뒤 알림이 그 예고를 알림).
+@export var leap_behind_px: float = 0.0
+## PULL: 맞은 플레이어를 적 쪽으로 끌어오는 거리(px)와 시간(초).
+@export var pull_distance: float = 0.0
+@export var pull_time: float = 0.25
+## 맞은 영웅을 이 적에게서 바깥으로 미는 거리(px, 0이면 없음). 시간은 pull_time. 종류와 상관없이 (충격파 밀쳐내기).
+@export var push_distance: float = 0.0
+## 맞은 영웅을 날리나·띄우나 (HeroKnockData.Knock 번호): 규칙대로(우두머리 큰 한 방, 종류별) / 없음 / 날아감 / 뜸.
+@export_enum("규칙대로", "없음", "날아감", "뜸") var hero_knock: int = 0
+## 타격 순간 예고 자리(target_point)에 남는 느리게 장판 (끈끈이 침, GroundPatch). 비면 없음.
+@export var patch: GroundPatchData
+
+@export_group("묶기·여러 자리·세우기 (우두머리 뽑기 기술)")
+## 맞은 영웅을 이만큼(초) 묶는다: 걷기만 멈추고 내닫기로 풀린다 (CcGuard 버팀: 버팀 중엔 누구의 묶기도 안 걸림). 0이면 없음.
+@export var root_time: float = 0.0
+## 예고와 같은 시각에 다른 자리에서도 터지는 표시 (화약 단지·불배, BossMark). 비면 없음.
+@export var marks: BossMarkData
+## spawn_on_strike를 몇 개 세우나 (방패벽), 그 사이 빈틈(px): 예고 자리에서 보스→영웅 방향에 가로로 나란히.
+@export var spawn_count: int = 1
+@export var spawn_gap: float = 0.0
+## 0보다 크면 줄 대신 예고 자리 둘레 반지름 spawn_gap의 호(도)에 놓는다: 영웅 뒤(보스 반대쪽)가 가운데, 보스 쪽이 빈틈 (기마 에워싸기).
+@export var spawn_arc: float = 0.0
+## 처음 한 번 뜨는 안내 신호 (FirstTimeTip): 세우기 기술이 진짜 벽일 때만 (올챙이 떼·기마 에워싸기는 비움).
+@export var tip_event: StringName = &""
+
+@export_group("우두머리 뽑기 (BossDrawPool)")
+## 처음 쓸 때 외치는 이름 (인장 글, 화면 글은 한국어만). 비면 뽑기 기술이 아니다.
+@export var draw_name: String = ""
+## 금지 짝·제어 수를 가르는 꼴: control, root, pull, push, wall, multi, field.
+@export var draw_tags: PackedStringArray = PackedStringArray()
+
+## SHOOT: 이 탄이 맞으면 영웅을 이 배율로 hit_slow_time초 느리게 (1이면 없음, 버팀 CcGuard 따름. 중간 우두머리 성질 '발 묶는 화살').
+@export var hit_slow: float = 1.0
+@export var hit_slow_time: float = 0.0
+## SHOOT: 빗나간 탄이 쏠 때 영웅이 있던 자리에 꽂혀 남는다 (StuckBlade). 이어치기의 marks(Place.STUCK)가 그 자리들에서 터진다.
+## 명량 쌍칼 무사 '꽂힌 칼 터뜨리기' — 피한 뒤 제자리 반격에 맞서는 적 (myeongnyang_mid_moves.md).
+@export var stick_on_miss: bool = false
+
+## 어려움·지옥판 (간판 기술 키우기, BossLevels가 우두머리 데이터 사본에 입힌다). 비면 모든 난이도 같음.
+@export var level_up: AttackLevelData
+
+## 포탄 포물선 그림 (내려치기 예고 끝에 쏜 자리에서 원 가운데로 포탄이 날아옴, ShotLobData·ShotTrailLayer). 비면 없음. 그림만.
+@export var lob: ShotLobData

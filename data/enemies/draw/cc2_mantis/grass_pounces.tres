@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="C3"]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"attack2"
+trigger_range = 300.0
+windup = 0.8
+length = 460.0
+width = 110.0
+miss_overshoot = 80.0
+miss_recovery = 0.8
+bypass_cap = true
+damage = 20
+cooldown = 3.4
+recovery = 0.5
+
+[sub_resource type="Resource" id="C2"]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"attack2"
+trigger_range = 300.0
+windup = 0.8
+length = 460.0
+width = 110.0
+bypass_cap = true
+damage = 20
+cooldown = 3.4
+recovery = 0.2
+chain_repeat = true
+follow_up = SubResource("C3")
+follow_gap = 0.3
+draw_tags = PackedStringArray("charge")
+
+[resource]
+script = ExtResource("1_atk")
+kind = 4
+anim = &"attack2"
+trigger_range = 300.0
+windup = 0.9
+length = 460.0
+width = 110.0
+bypass_cap = true
+damage = 20
+cooldown = 3.4
+recovery = 0.2
+chain_repeat = true
+follow_up = SubResource("C2")
+follow_gap = 0.3
+draw_name = "풀숲 3연 덮치기"
+draw_tags = PackedStringArray("charge")

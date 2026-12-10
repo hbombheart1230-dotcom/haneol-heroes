@@ -1,0 +1,177 @@
+class_name InitialsCarve
+extends Control
+## 이니셜 새기기 (오락실 으뜸 다섯, 사용자 12-08): 이긴 판이 그 전장·난이도의 다섯 안에 들면 결과 화면 기록 띠 아래에 뜬다.
+## 영문 대문자 3자: 글자 칸을 위아래로 밀어 넘기고(엄지 하나), 오른쪽 "새기기"로 확인 — 붓 도장처럼 찍힌다.
+## 처음 글자는 마지막 이니셜 (RunRecords.last_initials). 새기지 않고 나가도 그 이니셜로 기록은 남아 있다.
+
+const H := 236.0
+const TILE := Vector2(96, 120)
+const STEP_PX := 46.0  # 이만큼 밀면 한 글자
+const STAMP_TIME := 0.45
+const SEAL_INK := Color(0.1, 0.07, 0.05, 0.92)
+
+var hud: Hud
+var record: Dictionary = {}
+var letters := PackedInt32Array([0, 0, 0])
+var selected := 0
+var carved := false
+var _carve_t := 0.0
+var _touch := -1
+var _y0 := 0.0
+var _base := 0
+var _on_button := false
+## 이번 누름이 글자 칸에서 시작했나 (아니면 밀어도 글자가 안 바뀐다, 독립 검토).
+var _on_tile := false
+
+
+static func make(p_hud: Hud, r: Dictionary) -> InitialsCarve:
+	var c := InitialsCarve.new()
+	c.hud = p_hud
+	c.record = r
+	var ini := RunRecords.last_initials()
+	for i in 3:
+		c.letters[i] = RunRecords.LETTERS.find(ini[i])
+	return c
+
+
+func _ready() -> void:
+	name = "InitialsCarve"
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+func initials() -> String:
+	var s := ""
+	for i in 3:
+		s += RunRecords.LETTERS[posmod(letters[i], RunRecords.LETTERS.length())]
+	return s
+
+
+## 띠 자리: 결과 기록 띠 아래.
+func rect() -> Rect2:
+	var b := ResultRecord.rect(ResultDrawer._panel(size))
+	return Rect2(b.position.x, b.end.y + 12.0, b.size.x, H)
+
+
+func tile_rect(i: int) -> Rect2:
+	var r := rect()
+	return Rect2(r.position.x + 36.0 + i * (TILE.x + 18.0), r.position.y + 96.0, TILE.x, TILE.y)
+
+
+## "새기기" 단추 (오른쪽, 엄지 자리).
+func button_rect() -> Rect2:
+	var r := rect()
+	return Rect2(r.end.x - 214.0, r.position.y + 112.0, 184.0, 88.0)
+
+
+func shown() -> bool:
+	return hud != null and hud.state != null and not hud.state.is_playing() and not hud.result_hold
+
+
+func _process(delta: float) -> void:
+	visible = shown()
+	if carved and _carve_t < STAMP_TIME:
+		_carve_t = minf(_carve_t + delta, STAMP_TIME)
+	if visible:
+		queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if not shown() or carved:
+		return
+	if event is InputEventScreenTouch:
+		var t := event as InputEventScreenTouch
+		if handle_touch(t.index, t.position, t.pressed):
+			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		var d := event as InputEventScreenDrag
+		if handle_drag(d.index, d.position):
+			get_viewport().set_input_as_handled()
+
+
+## 누름·뗌 (시험에서 직접 부른다). 이 띠 안이면 true.
+func handle_touch(index: int, pos: Vector2, pressed: bool) -> bool:
+	if carved:
+		return false
+	if pressed:
+		if not rect().has_point(pos):
+			return false
+		_touch = index
+		_on_button = button_rect().has_point(pos)
+		_on_tile = false
+		for i in 3:
+			if tile_rect(i).grow(10.0).has_point(pos):
+				selected = i
+				_y0 = pos.y
+				_base = letters[i]
+				_on_tile = true
+		return true
+	if index != _touch:
+		return false
+	_touch = -1
+	_on_tile = false
+	if _on_button and button_rect().has_point(pos):
+		carve()
+	_on_button = false
+	return true
+
+
+## 위로 밀면 다음 글자, 아래로 밀면 앞 글자 (STEP_PX마다 한 글자).
+func handle_drag(index: int, pos: Vector2) -> bool:
+	if index != _touch or not _on_tile or carved:
+		return false
+	letters[selected] = posmod(_base + roundi((_y0 - pos.y) / STEP_PX), RunRecords.LETTERS.length())
+	return true
+
+
+func carve() -> void:
+	if carved:
+		return
+	carved = true
+	_carve_t = 0.0
+	RunRecords.carve(record.get("stage", &""), int(record.get("level", 0)), int(record.get("rank", -1)), initials())
+	GameSettings.save_settings()
+	if Feedback.instance:
+		Feedback.ui()
+
+
+func _draw() -> void:
+	var r := rect()
+	UiStyle.panel(self, r, UiStyle.LACQUER, UiStyle.GOLD)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(r.position.x, r.position.y + 44),
+		Loc.t("으뜸 다섯 %d위 · 이름 새기기") % (int(record.get("rank", 0)) + 1), 30, UiStyle.GOLD, r.size.x)
+	UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, r.position.y + 72),
+		"새겼다" if carved else "글자를 위아래로 밀어 바꾼다", 18, Color(UiStyle.PAPER, 0.7), r.size.x)
+	var k := 1.0 - pow(1.0 - _carve_t / STAMP_TIME, 3.0) if carved else 0.0
+	for i in 3:
+		_tile(i, k)
+	if carved:
+		if _carve_t < STAMP_TIME * 0.6:  # 찍히는 순간 먹 튐
+			Ink.splash(self, button_rect().get_center(), 40.0 * (1.0 + k), Color(SEAL_INK, 0.6 * (1.0 - k)), 3.0)
+	else:
+		UiStyle.button(self, button_rect(), "새기기", 34, _on_button)
+
+
+func _tile(i: int, k: float) -> void:
+	var t := tile_rect(i)
+	var ch := RunRecords.LETTERS[posmod(letters[i], RunRecords.LETTERS.length())]
+	if carved:  # 붓 도장: 먹 번짐 판 위 금빛 글자, 크게 찍혀 제자리로
+		var s := lerpf(1.6, 1.0, k)
+		var c := t.get_center()
+		InkPaint.wash(self, c, TILE.x * 0.62 * s, Color(SEAL_INK, k))
+		InkPaint.ring(self, c, TILE.x * 0.6 * s, Color(UiStyle.GOLD, 0.9 * k))
+		UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(t.position.x - 20, c.y + 26 * s), ch, int(72 * s), Color(UiStyle.GOLD, k),
+			TILE.x + 40)
+		return
+	var sel := i == selected
+	UiStyle.panel(self, t, UiStyle.LACQUER_RED if sel and _touch >= 0 and not _on_button else UiStyle.LACQUER,
+		UiStyle.GOLD if sel else UiStyle.GOLD_DIM)
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(t.position.x, t.position.y + 88), ch, 72, UiStyle.PAPER if sel else Color(UiStyle.PAPER, 0.7),
+		t.size.x)
+	if sel:  # 위아래 붓 꺾쇠: 밀어 바꾼다
+		var c := t.get_center()
+		for s in [-1.0, 1.0]:
+			var tip := Vector2(c.x, c.y + s * (TILE.y * 0.5 + 16.0))
+			Ink.stroke(self, tip + Vector2(-14, -s * 8.0), tip, 5.0, Color(UiStyle.GOLD, 0.9))
+			Ink.stroke(self, tip, tip + Vector2(14, -s * 8.0), 5.0, Color(UiStyle.GOLD, 0.9))

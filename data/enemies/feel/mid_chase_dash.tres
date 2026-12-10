@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ChaseDashData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chase_dash_data.gd" id="1_cd"]
+
+[resource]
+script = ExtResource("1_cd")
+trigger_dist = 420.0
+windup = 0.45
+speed = 650.0
+max_dist = 240.0
+stop_dist = 160.0
+cooldown = 4.0

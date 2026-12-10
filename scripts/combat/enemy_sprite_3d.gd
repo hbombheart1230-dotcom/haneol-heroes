@@ -1,0 +1,243 @@
+class_name EnemySprite3D
+extends EnemySprite
+## 실시간 3D 적 그림 (보스부터, docs/research/live3d_spike.md): 구운 칸 대신 3D 모델을 매 프레임 그린 화면(SubViewport)을
+## 적의 2D 스프라이트가 쓴다. 상태·자세·번쩍임·판정은 EnemySprite 그대로 (구운 시트의 칸 수·fps·맞닿는 칸·무기 끝).
+## data/live3d/<적 id>.tres와 모델이 있고 hh/art/live3d가 켜져 있을 때만. 아니면 구운 그림 그대로 (EnemySprite).
+## 공격 동작은 시트의 칸마다 시각(times)을 따라 예고·회복 진행에 맞춰 원본 시각으로 바로 놓는다:
+## 예고 끝 = 맞닿는 칸의 시각 = 피해 순간 (구운 그림의 AttackTiming.enemy_frame과 같은 박자, 칸 없이 부드럽게).
+## 3D 클래스는 쓰지 않는다 (리그는 경로로만 부른다: 3D를 끈 엔진에서도 이 파일은 불러올 수 있다).
+
+const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
+const SHADER := "res://shaders/enemy_live.gdshader"
+const META := &"live3d_rig"
+## 영웅 3D 그림의 공용 계산 (시트 길이, 한 칸 SpriteFrames). class_name이 없어 경로로.
+const PV3D := preload("res://scripts/player/player_view_3d.gd")
+## 켜기 설정 (자동 로드 이름은 도구 스크립트(-s)에서 안 보여 경로로).
+const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
+## 첫 등장 예열 노드: 동작 묶음 나눠 만들기 + 첫 그리기 (3D 클래스를 써서 경로로만).
+const WARM_RIG := "res://scripts/art/live3d/live3d_warm_rig.gd"
+
+
+## 3D 모델 미리 읽기 (2026-12-02 우두머리 등장 띠 끊김): 우두머리가 나오는 순간 model.scn을 디스크에서 읽느라
+## 한 프레임이 ~110ms 멈췄다 (클라우드 헤드리스, mass_kill_perf BOSSLOAD — 만들기는 0.1ms). 판 시작에 그 무대 적들의
+## 모델을 뒤에서 읽어 판 내내 쥐고 있다 (캐시에서 빠지지 않게). 무대가 바뀌면 warm이 비우고 새로 부탁한다.
+static var _pre := ZonePreload.new()
+## 3D 설정(.tres)과 3D 적 셰이더도 판 내내 쥔다: 캐시는 약한 참조라 놓으면 우두머리가 나오는 순간 다시 디스크에서 읽는다.
+static var _keep: Array = []
+## 이 판 3D 적 [설정, durations] (warm이 모으고 warm_rigs가 쓴다).
+static var _jobs: Array = []
+
+
+## 판 시작 (StageApply): 이 적들 가운데 3D가 준비된 것의 모델을 뒤에서 읽기 시작한다.
+static func warm(list: Array) -> void:
+	var paths: Array = []
+	var jobs: Array = []
+	_keep.clear()
+	_jobs = jobs
+	if Switch.enabled():
+		for d in list:
+			var l := live_data(d as EnemyData)
+			if l:
+				_keep.append(l)  # 같은 모델을 쓰는 적도 설정은 따로
+				jobs.append([l, durations((d as EnemyData).sprite_sheet, l)])
+				for c in l.clips:  # 동작 파일(.res 등)도: 동작 묶음을 처음 만들 때(첫 3D 적) 읽던 것 (독립 검토 fee5b417)
+					var f := String((c as Dictionary).get("file", ""))
+					if f != "" and ResourceLoader.exists(f):
+						_keep.append(load(f))
+				if not paths.has(l.model_path):
+					paths.append(l.model_path)
+		if not paths.is_empty():
+			_keep.append(load(SHADER))
+			_keep.append(load(RIG_SCRIPT))  # 리그 스크립트도: attach_data가 첫 3D 적이 생길 때 읽던 것 (Codex 5251b784)
+	var have := _pre.pending()
+	if have.size() == paths.size() and paths.all(func(p: String) -> bool: return have.has(p)):
+		return  # 같은 무대를 다시 (main._ready 뒤 begin_run): 읽어 둔 것을 그대로 (다시 읽지 않게, 독립 검토)
+	_pre.clear()
+	for p in paths:
+		_pre.request(p)
+
+
+## 판 시작 (main.begin_run, warm 뒤): 모델을 다 읽으면 동작 묶음을 프레임마다 나눠 만들고, 보이지 않는 리그를 몇 프레임 그려
+## 첫 그리기를 미리 치른다 (우두머리 등장 프레임 S20 72ms → 판 시작에 나눔).
+static func warm_rigs(parent: Node) -> void:
+	if ClassDB.class_exists(&"Camera3D"):
+		load(WARM_RIG).call("clear_current")  # 지난 판의 숨긴 리그 (이번 판에 3D 우두머리가 없어도)
+	if parent == null or _jobs.is_empty() or not Switch.enabled():
+		return
+	var seen := {}
+	var node: Node = (load(WARM_RIG) as GDScript).new()
+	for j in _jobs:  # 설정마다 하나 (동작 묶음은 설정마다 따로라 같은 모델을 써도 각각)
+		var path: String = (j[0] as Live3DHeroData).resource_path
+		if not seen.has(path):
+			seen[path] = true
+			node.jobs.append(j)
+	parent.add_child(node)
+
+
+## 미리 읽어 쥔 모델 경로들 (시험용).
+static func warmed() -> Array:
+	return _pre.pending()
+
+
+static func data_path(id: StringName) -> String:
+	return "res://data/live3d/%s.tres" % id
+
+
+## 그 적의 3D 설정 (없거나 모델이 없으면 null).
+static func live_data(d: EnemyData) -> Live3DHeroData:
+	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)):
+		return null
+	var l := load(data_path(d.id)) as Live3DHeroData
+	return l if l and ResourceLoader.exists(l.model_path) else null
+
+
+## EnemySprite.setup 뒤: 켜져 있고 3D가 준비된 적이면 리그를 붙이고 스프라이트를 3D 화면 한 칸으로 바꾼다.
+static func attach(e: Enemy) -> bool:
+	if not Switch.enabled() or e.sprite == null:
+		return false
+	var d := live_data(e.data)
+	if d == null:
+		return false
+	return attach_data(e, d)
+
+
+## 그 설정으로 리그를 붙인다. 모델을 못 읽으면 아무것도 만들지 않고 false (구운 그림 그대로).
+static func attach_data(e: Enemy, d: Live3DHeroData) -> bool:
+	var rig: Node = load(WARM_RIG).call("take", d) if Switch.enabled() else null  # 판 시작에 만들어 숨겨 둔 리그 (등장 프레임에 만드는 일 0)
+	if rig:
+		rig.name = "Live3DRig"
+		e.add_child(rig)
+		_wire(e, d, rig)
+		return true
+	var rig_script := load(RIG_SCRIPT) as GDScript
+	var _held := _pre.keep(d.model_path)  # 미리 읽은 것이면 기다림 없이 (load_model의 load가 캐시에서 받는다)
+	var model: Node3D = rig_script.call("load_model", d.model_path)  # 리그를 만들기 전에 모델부터 (Codex fc6f2286)
+	if model == null:  # 깨진 모델: 반쯤 만든 리그 없이 구운 그림 그대로
+		push_warning("live3d: 모델을 못 읽음 %s → 구운 그림" % d.model_path)
+		return false
+	rig = rig_script.new()
+	rig.name = "Live3DRig"
+	e.add_child(rig)
+	rig.setup(d, durations(e.data.sprite_sheet, d), model)
+	_wire(e, d, rig)
+	return true
+
+
+## 리그 화면을 적 스프라이트에 잇는다 (새로 만든 리그·숨겨 둔 리그 같음).
+static func _wire(e: Enemy, d: Live3DHeroData, rig: Node) -> void:
+	e.sprite.sprite_frames = PV3D.single_frames(e.data.sprite_sheet, rig.texture())
+	e.sprite.material = material_for(e.data, d, e.affix)
+	(e.sprite.material as ShaderMaterial).set_shader_parameter("texel_scale", d.render_scale)
+	e.set_meta(EnemySprite.TEX_RATIO, d.render_scale)  # 화면이 render_scale배 크니 스프라이트는 그만큼 작게 (EnemySprite.base_scale)
+	e.sprite.scale = Vector2.ONE * EnemySprite.base_scale(e)
+	e.set_meta(META, rig)
+
+
+static func rig_of(e: Enemy) -> Node:
+	return e.get_meta(META) if e.has_meta(META) else null
+
+
+## 처치 때 날아가는 시체 그림. 3D 적의 화면(ViewportTexture)은 적과 함께 지워져 흰 사각형이 되니 같은 동작의 구운 칸을 준다.
+static func corpse_texture(e: Enemy) -> Texture2D:
+	if e == null or e.sprite == null or e.sprite.sprite_frames == null:
+		return null
+	var anim := e.sprite.animation
+	if rig_of(e) == null:
+		return e.sprite.sprite_frames.get_frame_texture(anim, e.sprite.frame)
+	var baked: SpriteFrames = e.data.sprite_sheet.shared_sprite_frames() if e.data and e.data.sprite_sheet else null
+	if baked == null or not baked.has_animation(anim) or baked.get_frame_count(anim) == 0:
+		return null  # 구운 칸이 없으면 시체 없이 터지는 효과만
+	return baked.get_frame_texture(anim, 0)
+
+
+## 동작 키 → 구운 시트의 한 번 길이(초). 칸마다 시각(times)이 있는 공격은 넣지 않는다 (원본 시각 그대로 두고 직접 놓는다).
+static func durations(sheet: SpriteSheetSet, d: Live3DHeroData) -> Dictionary:
+	var out := PV3D.durations(sheet)
+	for c in d.clips:
+		if c.has("times") and c["key"] != "hit":
+			out.erase(c["key"])
+	return out
+
+
+## 수묵(Live3DHeroData.ink) + 테두리·망령(EnemyData, EnemyLook과 같은 값). 변종이면 변종 색 테두리.
+static func material_for(d: EnemyData, l: Live3DHeroData, affix: EliteAffixData) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load(SHADER)
+	for key in l.ink:
+		m.set_shader_parameter(key, l.ink[key])
+	if d.rim_color.a > 0.0:
+		m.set_shader_parameter("rim_color", affix.rim_color if affix else d.rim_color)
+		m.set_shader_parameter("rim_width", d.rim_width + (affix.rim_width_add if affix else 0.0))
+	else:
+		m.set_shader_parameter("rim_color", Color(0, 0, 0, 0))
+	m.set_shader_parameter("body_lift", d.body_lift)
+	m.set_shader_parameter("body_contrast", d.body_contrast)
+	m.set_shader_parameter("army_tint", d.army_tint)
+	m.set_shader_parameter("tint_mix", d.tint_mix)
+	m.set_shader_parameter("ghost_color", d.ghost_color)
+	m.set_shader_parameter("ghost_body_alpha", d.ghost_body_alpha)
+	m.set_shader_parameter("ghost_fade", d.ghost_fade)
+	m.set_shader_parameter("halo_alpha", d.rim_halo)
+	m.set_shader_parameter("ghost_rim_mix", d.ghost_rim_mix)
+	BossInk.apply(m, d)  # 우두머리 먹 테두리 (구운 그림과 같은 값)
+	EnemyLook.apply_flash_style(m)
+	return m
+
+
+## EnemySprite.update가 고른 동작·방향을 3D에 넘긴다. 공격은 예고·회복 진행 → 원본 시각, 나머지는 스프라이트 속도(멈춤 포함).
+static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> void:
+	var rig := rig_of(e)
+	if rig == null:
+		return
+	var l: Live3DHeroData = rig.data
+	var key := live_key(e, anim, l)
+	var clip := l.clip(key)
+	rig.set_facing(face, e.get_physics_process_delta_time())
+	var a := e.attack
+	if frame_driven and a and clip.has("strike_i"):  # 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion)
+		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
+	elif frame_driven and a and clip.has("times"):
+		var wr := BossMotion.ratios(e)
+		var t := attack_time(clip["times"], e.data.sprite_sheet.strike_frame(anim),
+			a.state == EnemyAttack.State.RECOVER, wr.x, wr.y)
+		rig.play_body(key, false, maxf(t - float(clip.get("start", 0.0)), 0.0), 0.0)
+	elif key != anim and bool(clip.get("loop", false)):  # 3D만의 되풀이 동작 (덮치기 달리기 등): 시트 칸이 멈춰 있어도 돈다
+		rig.play_body(key, false, -1.0, 1.0)
+	else:
+		rig.play_body(key, false, -1.0, run_rate(e, l) if key == "run" else e.sprite.speed_scale)
+
+
+## 공격 중이면 그 공격의 3D 동작 (EnemyAttackData.live_anim, 설정에 있을 때만), 아니면 시트 동작 그대로.
+static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
+	var a := e.attack
+	if a == null or a.data == null or a.state == EnemyAttack.State.READY or a.data.live_anim == &"":
+		return anim
+	if anim != String(a.data.anim) and anim != "attack":  # 맞음·넘어짐·외침 자세 등 다른 동작이 앞선다
+		return anim
+	return String(a.data.live_anim) if not l.clip(String(a.data.live_anim)).is_empty() else anim
+
+
+## 걷기 재생 빠르기를 실제 이동에 맞춘다 (run_px_per_sec가 있을 때만, 우두머리 포함). 없으면 스프라이트 속도 그대로.
+static func run_rate(e: Enemy, l: Live3DHeroData) -> float:
+	if l.run_px_per_sec <= 0.0:
+		return e.sprite.speed_scale
+	return clampf(e.velocity.length() / (l.run_px_per_sec * e.size_mult), 0.4, 1.6)
+
+
+## 맞는 동작을 처음부터 (EnemySprite.start_hit 뒤).
+static func restart_hit(e: Enemy) -> void:
+	var rig := rig_of(e)
+	if rig:
+		rig.play_body("hit", true, 0.0, e.sprite.speed_scale)
+
+
+## 예고(0→1)는 첫 칸 시각 → 맞닿는 칸 시각, 회복(0→1)은 맞닿는 칸 → 끝 칸. 칸 사이는 곧게 잇는다 (순수 계산).
+static func attack_time(times: Array, strike: int, recovering: bool, windup: float, recover: float) -> float:
+	if times.is_empty():
+		return 0.0
+	var last := times.size() - 1
+	var s := clampi(strike, 0, last)
+	var f := lerpf(s, last, clampf(recover, 0.0, 1.0)) if recovering else s * clampf(windup, 0.0, 1.0)
+	var i := mini(int(f), last)
+	var j := mini(i + 1, last)
+	return lerpf(float(times[i]), float(times[j]), f - i)

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SlamWeightData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/slam_weight_data.gd" id="1_sw"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_dust"]
+
+[resource]
+script = ExtResource("1_sw")
+; 그림자만 (몸이 덮치는 기술 — 개구리 내려치기·덮치기, 2026-12-04): 그림자가 커지며 짙어지고 닿으면 쿵. 낙관 없음.
+falls = 1
+cracks = 5
+trauma = 0.24
+dust = ExtResource("2_dust")

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
+
+[sub_resource type="Resource" id="M"]
+script = ExtResource("2_mark")
+shape = 0
+place = 0
+count = 3
+spread = 175.0
+radius = 75.0
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack"
+trigger_range = 600.0
+windup = 1.0
+radius = 75.0
+damage = 18
+cooldown = 3.2
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("M")
+draw_name = "먹비 화살 비"
+draw_tags = PackedStringArray("multi")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+resource_name = "얼어붙은 요하: 서리 앉은 갈대 (희뿌연 은빛, 성기게) + 차가운 푸른 그림자"
+tuft_spacing = 34.0
+blades = 3
+blade_min = 50.0
+blade_max = 96.0
+lean = 0.15
+blade_width = 4.0
+back_color = Color(0.55, 0.6, 0.64, 0.55)
+front_color = Color(0.84, 0.88, 0.92, 0.5)
+shadow_color = Color(0.2, 0.28, 0.4, 0.2)
+jitter = 16.0
+skip_chance = 0.3
+seed = 29

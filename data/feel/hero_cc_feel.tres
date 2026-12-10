@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HeroCcFeelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hero_cc_feel_data.gd" id="1_cc"]
+[ext_resource type="Texture2D" path="res://assets/vfx/brush_line.png" id="2_line"]
+
+[resource]
+script = ExtResource("1_cc")
+show = true
+net_tex = ExtResource("2_line")
+big_push_px = 120.0

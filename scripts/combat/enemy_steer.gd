@@ -1,0 +1,158 @@
+class_name EnemySteer
+extends RefCounted
+## 적의 이동 (Enemy에서 나눔): 쫓기·거리 유지·서로 밀어내기, 공격 중 움직임, 장애물 돌아가기. 상태는 Enemy에 그대로.
+
+
+## 이번 프레임 이동 속도. neighbors는 분리 계산용 주변 적 목록.
+static func chase(e: Enemy, neighbors: Array) -> Vector2:
+	if e.target == null or not is_instance_valid(e.target) or e.health.is_dead():
+		return Vector2.ZERO
+	var dash := BossChaseDash.velocity_of(e)  # 따라붙는 내닫기 중 (우두머리·중간 우두머리)
+	if dash != Vector2.INF:
+		return dash
+	if e.formation:  # 대형 구성원: 자기 자리로 (줄 유지는 FormationBrain)
+		return e.formation.steer(e)
+	var to_target := e.target.global_position - e.global_position
+	var dir := to_target.normalized() if to_target.length_squared() > 1.0 else Vector2.ZERO
+	var speed_k := 1.0
+	# 거리 유지형(궁수): 너무 가까우면 물러나고, 적당하면 멈춘다.
+	if e.data and e.data.preferred_range > 0.0:
+		var d := to_target.length()
+		if d < e.data.preferred_range - 40.0:
+			dir = -dir
+		elif d <= e.data.preferred_range + 40.0:
+			dir = Vector2.ZERO
+	if e.brain:
+		dir = e.brain.steer(dir, to_target.length())
+		speed_k = e.brain.speed_k
+		if e.brain.sweep_left <= 0.0 and Enemy.AI.stand_off_band > 0.0:
+			var stop: float = e.body_radius * e.size_mult + ((MetaRef.valid(e.target) as Player).body_radius if MetaRef.valid(e.target) is Player else 22.0) \
+				+ Enemy.AI.stand_off_margin + (e.data.reach_px if e.data else 0.0)
+			stop = maxf(stop, BossHush.keep_dist(e))  # 우두머리 큰 한 방 동안 멈춘 적: 닿지 않는 거리에서 기다림
+			stop = maxf(stop, outside_reach(e))  # 손 밖에서 드나들기 (명량 화염 무사)
+			dir = EnemyBrain.stand_off(dir, to_target.normalized(), to_target.length(), stop, Enemy.AI.stand_off_band)
+		var g := guard_goal(e)
+		if g != Vector2.INF:  # 덩치로 막아서기 (묵포도도 괴물): 영웅과 지킬 아군 사이로
+			var to_g := g - e.global_position
+			dir = to_g.normalized() if to_g.length() > 24.0 else Vector2.ZERO
+	var push := Vector2.ZERO
+	var me := e.global_position  # 적마다 둘레 적 모두를 돈다 (무리²): 내 자리·반경은 한 번만 읽고, 먼 적은 제곱 거리로 먼저 거른다
+	var r := e.separation_radius
+	var gate := r * r * 1.0001  # 거름은 넉넉히 — 아래 원래 판정(d < r)이 그대로 정한다 (값 그대로, 끊김 12-07)
+	for n in neighbors:
+		if not is_instance_valid(n):  # 같이 쓰는 목록: 지워진 적은 형 바꾸기 전에 건너뜀
+			continue
+		var other := n as Node2D
+		if other == null or other == e:
+			continue
+		var off := me - other.global_position
+		if off.length_squared() >= gate:
+			continue
+		var d := off.length()
+		if d > 0.001 and d < r:
+			push += off / d * (1.0 - d / r)
+	return (dir + push * e.separation_strength).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k
+
+
+## 손 밖에서 드나들기: 쉬는 동안 머물 거리 (영웅 중심에서). 꺼져 있거나 공격이 곧이면 0.
+static func outside_reach(e: Enemy) -> float:
+	var beh := e.brain.beh if e.brain else null
+	if beh == null or beh.keep_outside_reach <= 0.0 or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
+		return 0.0
+	var reach := PlayerReach.now(MetaRef.valid(e.target) as Player) if MoveTier.reads(e) else beh.keep_outside_fixed  # 보통: 영웅 손 길이를 안 보고 늘 같은 거리
+	return reach + e.body_radius * e.size_mult + beh.keep_outside_reach
+
+
+## 덩치로 막아서기: 쉬는 동안 영웅과 지킬 아군(무리의 다른 중간 우두머리 중 영웅에게 가장 가까운 것) 사이 guard_frac 자리.
+## 꺼져 있거나 공격이 곧이거나 지킬 아군이 없으면 INF.
+static func guard_goal(e: Enemy) -> Vector2:
+	var beh := e.brain.beh if e.brain else null
+	if beh == null or not beh.guard_ally or not MoveTier.allies(e) or e.brain.ready_in <= beh.keep_outside_lead or not (MetaRef.valid(e.target) is Player):
+		return Vector2.INF  # 덩치로 막아서기 = 아군과 합 (지옥부터)
+	var p := (MetaRef.valid(e.target) as Player).global_position
+	var best: Enemy = null
+	for n in e.get_tree().get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o and o != e and o.data and o.data.boss_feel and not o.data.is_boss and not o.health.is_dead() \
+				and (best == null or o.global_position.distance_squared_to(p) < best.global_position.distance_squared_to(p)):
+			best = o
+	return p.lerp(best.global_position, beh.guard_frac) if best else Vector2.INF
+
+
+## 공격 중 움직임 (물러나며 쏘기만, 나머지는 제자리).
+static func busy(e: Enemy) -> Vector2:
+	if e.brain == null:
+		return Vector2.ZERO
+	var a := e.attack
+	if a and a.state == EnemyAttack.State.WINDUP and a.slam_leap and a.windup_left() <= Enemy.AI.slam_leap_time:
+		return slam_leap(e, a)
+	if a and a.state == EnemyAttack.State.WINDUP and a.walkup_px > 0.0:  # 접근 중 공격 준비: 예고 동안 도착 자리로 걷는다
+		return a.aim_dir * a.walkup_px / maxf(a.data.windup, 0.1)
+	return e.brain.busy_dir(e.attack, dir_to_target(e)) * e.move_speed * e.speed_scale()
+
+
+## 내려치기 뛰어들기 (EnemyAIData.slam_leap): 남은 예고 동안 겨눈 원 가장자리(반지름 + gap)에 닿을 속도. 이미 그 안이면 서 있음.
+## 영웅 지금 자리에서 slam_leap_keep 안으로는 안 들어간다 (영웅을 밀지 않게). 막히면 move_and_slide가 거기 세운다.
+const LEAP_FROM := &"slam_leap_from"
+
+
+static func slam_leap(e: Enemy, a: EnemyAttack) -> Vector2:
+	var ai := Enemy.AI
+	var to := a.target_point - e.global_position
+	var d := to.length()
+	var step := d - (a.data.radius + ai.slam_leap_gap)
+	if d < 1.0 or step <= 0.0:
+		return Vector2.ZERO
+	var dir := to / d
+	var from: Array = e.get_meta(LEAP_FROM, [])
+	if from.size() != 2 or from[1] != a.target_point:  # 이번 예고의 뛰기 시작 자리 (예고마다 겨눈 자리가 새로)
+		from = [e.global_position, a.target_point]
+		e.set_meta(LEAP_FROM, from)
+	step = minf(step, maxf(ai.slam_leap_max_px - (from[0] as Vector2).distance_to(e.global_position), 0.0))  # 한 번 뛰기 합이 이만큼 (먼 내려치기는 거기서 휘두름)
+	var p := MetaRef.valid(e.target) as Node2D
+	if p:  # 뛰는 줄 위·곁의 영웅에게 keep 안으로 들어가지 않는다 (가운데 서 있어도 뚫고 지나가지 않게, 검토)
+		var rel := p.global_position - e.global_position
+		var along := rel.dot(dir)
+		var side := absf(rel.cross(dir))
+		if along > 0.0 and side < ai.slam_leap_keep:
+			step = minf(step, maxf(along - sqrt(ai.slam_leap_keep * ai.slam_leap_keep - side * side), 0.0))
+	if step <= 0.0:
+		return Vector2.ZERO
+	var speed := minf(step / maxf(a.windup_left(), 1.0 / 60.0), e.move_speed * ai.slam_leap_speed_mult)  # 밀려났다 돌아와도 한 틀에 날아오지 않게 (못 닿으면 그 자리에서 휘두름)
+	return dir * speed
+
+
+static func dir_to_target(e: Enemy) -> Vector2:
+	if e.target == null or not is_instance_valid(e.target):
+		return Vector2.ZERO
+	var d := e.target.global_position - e.global_position
+	return d.normalized() if d.length_squared() > 1.0 else Vector2.ZERO
+
+
+## 장애물에 부딪혔으면 잠시 가장자리를 따라 돈다 (길 찾기 없이 직진하는 적이 끼지 않게).
+static func note_obstacle(e: Enemy) -> void:
+	for i in e.get_slide_collision_count():
+		var col := e.get_slide_collision(i)
+		var body := col.get_collider() as Node
+		if body and body.is_in_group(Obstacles.GROUP):
+			e._detour_normal = col.get_normal()
+			e._detour_left = 0.4
+			return
+
+
+## 모든 적 목록 (무리가 바뀔 때만 새로 만든다: 적마다 걸음마다 새 배열을 만들던 것, 2026-12-03 한가한 틀).
+## roster는 Enemy가 무리에 들고(add_to_group)·죽고(remove_from_group)·나무에서 빠질 때 올린다 — 시뮬처럼 한 틀에 여러 걸음을
+## 손으로 돌려도, 죽은 자리에 새 적이 나와 수가 같아도 맞게 (검토). 다른 나무(시험)면 새로.
+static var roster := 0
+static var _peers: Array[Node] = []
+static var _peers_roster := -1
+static var _peers_tree: SceneTree
+
+
+static func peers(tree: SceneTree) -> Array[Node]:
+	var n := tree.get_node_count_in_group(Enemy.GROUP)  # 적 스크립트 밖에서 무리를 바꾼 것(시험)도 잡게
+	if roster != _peers_roster or tree != _peers_tree or n != _peers.size():
+		_peers = tree.get_nodes_in_group(Enemy.GROUP)
+		_peers_roster = roster
+		_peers_tree = tree
+	return _peers

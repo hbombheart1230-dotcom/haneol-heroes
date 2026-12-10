@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="2_patch"]
+
+[sub_resource type="Resource" id="Ice"]
+script = ExtResource("2_patch")
+radius = 150.0
+slow_mult = 0.7
+duration = 5.0
+cap = 2
+color = Color(0.72, 0.86, 0.95, 1)
+alpha = 0.34
+fade = 0.6
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack"
+trigger_range = 560.0
+windup = 0.85
+radius = 150.0
+bypass_cap = true
+damage = 12
+cooldown = 3.2
+recovery = 0.4
+patch = SubResource("Ice")
+draw_name = "얼음 땅"
+draw_tags = PackedStringArray("field")

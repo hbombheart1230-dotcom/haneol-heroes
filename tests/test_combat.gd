@@ -5,6 +5,11 @@ const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 
 
+func after_test() -> void:
+	GameSettings.lesson_heroes = PackedStringArray()  # 판을 끝낸 시험이 '지난 판의 가르침' 표시를 다음 시험에 남기지 않게
+	GameSettings.save_settings(GameSettings.test_path())  # 시험 설정 파일에도 (main.tscn이 열 때 파일에서 다시 읽는다)
+
+
 func _node_at(pos: Vector2) -> Node2D:
 	var n: Node2D = auto_free(Node2D.new())
 	add_child(n)
@@ -46,6 +51,15 @@ func test_in_arc_only_front() -> void:
 	var far := _node_at(Vector2(300, 0))
 	var hits := Targeting.in_arc([front, back, far], Vector2.ZERO, Vector2.RIGHT, 110, 140)
 	assert_array(hits).contains_exactly([front])
+
+
+## 360° 넘는 부채꼴(사임당 3타 110 × 3.3 = 363°)은 바로 뒤의 적도 맞힌다.
+func test_in_arc_full_circle_hits_directly_behind() -> void:
+	var front := _node_at(Vector2(60, 0))
+	var back := _node_at(Vector2(-60, 0))
+	var far := _node_at(Vector2(-300, 0))
+	var hits := Targeting.in_arc([front, back, far], Vector2.ZERO, Vector2.RIGHT, 200, 363)
+	assert_array(hits).contains_exactly_in_any_order([front, back])
 
 
 # --- Enemy ---
@@ -266,8 +280,11 @@ func test_main_scene_spawns_and_ends_on_player_death() -> void:
 	var player := main.get_node("Player") as Player
 	player.health.kill()
 	await get_tree().physics_frame
-	assert_int(main.state.result).is_equal(GameState.Result.DEFEAT)
+	assert_int(main.state.result).is_equal(GameState.Result.DEFEAT)  # 판은 쓰러진 순간 끝
+	# 멈춤·결과 판은 쓰러지는 한 박자(DeathBeat, 16.1 사용자 안 '다') 뒤 — 예전엔 바로 멈췄다
+	await get_tree().create_timer(DeathBeatData.get_default().slow_time + 0.4, true, false, true).timeout
 	assert_bool(get_tree().paused).is_true()
+	assert_bool(main.hud.result_hold).is_false()
 	get_tree().paused = false
 	main.queue_free()
 
@@ -277,7 +294,10 @@ func _skip_hero_select() -> void:
 	GameSettings.settings_path = GameSettings.test_path()
 	GameSettings.hero_picked = true
 	GameSettings.title_seen = true
+	GameSettings.opening_seen = true
 	GameSettings.intro_seen = true
+	GameSettings.tutorial_done = true
+	GameSettings.hero_clears = {}
 	GameSettings.seen_stories = PackedStringArray(["gwanggaeto", "sejong", "shin_saimdang", "yi_sun_sin"])
 	GameSettings.stage_picked = true
 	GameSettings.stage_id = &"manchuria_395"

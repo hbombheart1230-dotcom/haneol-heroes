@@ -1,0 +1,41 @@
+class_name PhaseLook
+extends RefCounted
+## 우두머리 단계 전환 때 바닥 색 입힘 바꾸기 (BossPhaseData.look, 노량 지옥 "동틀 녘").
+## 바닥 지도(Arena.map)의 floor_grade 셰이더 값만 fade초에 걸쳐 옮긴다: 그리기 호출·노드는 늘지 않는다.
+## 지도에 셰이더가 없으면 (색 입힘이 꺼진 무대) 새로 입힌다. 빛 웅덩이·소품 빛은 그대로.
+
+const FLOATS := ["value_mult", "saturation", "contrast", "pivot", "tint_mix", "tint_split"]
+const COLORS := ["shadow_tint", "light_tint"]
+
+
+static func apply(sp: Node, look: StageLook, fade: float) -> void:
+	if look == null or sp == null or sp.get_parent() == null:
+		return
+	var arena := sp.get_parent().get_node_or_null("Arena") as Arena
+	if arena == null or arena.map == null:
+		return
+	var m := arena.map.material as ShaderMaterial
+	if m == null:  # 색 입힘이 꺼진 무대: 새로 입힌다
+		arena.map.grade(look.value_mult, look.saturation, look)
+		return
+	var tw := arena.create_tween().set_parallel(true) if fade > 0.0 else null
+	for p in FLOATS + COLORS:  # 같은 재질에 값만 (바닥 결 detail_texture 등 다른 값은 그대로)
+		var to: Variant = look.get(p)
+		var from: Variant = m.get_shader_parameter(p)
+		if tw == null or from == null or typeof(from) != typeof(to):  # 처음 입히는 값(look 없이 입힌 지도)은 바로
+			m.set_shader_parameter(p, to)
+		elif to is Color:
+			tw.tween_method(func(v: Color) -> void: m.set_shader_parameter(p, v), from, to, fade)
+		else:
+			tw.tween_method(func(v: float) -> void: m.set_shader_parameter(p, v), float(from), float(to), fade)
+
+
+## 시험·보고용: 지금 지도에 입힌 값 (없으면 빈 사전).
+static func current(sp: Node) -> Dictionary:
+	var arena := sp.get_parent().get_node_or_null("Arena") as Arena if sp and sp.get_parent() else null
+	var m := arena.map.material as ShaderMaterial if arena and arena.map else null
+	var out := {}
+	if m:
+		for p in FLOATS + COLORS:
+			out[p] = m.get_shader_parameter(p)
+	return out

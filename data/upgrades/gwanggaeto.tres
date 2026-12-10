@@ -3,11 +3,25 @@
 [ext_resource type="Script" path="res://scripts/run/upgrade_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://scripts/run/upgrade_def.gd" id="2_up"]
 [ext_resource type="Script" path="res://scripts/run/stat_mod.gd" id="3_mod"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/conqueror.png" id="i_conqueror"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/lightning.png" id="i_lightning"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/quake.png" id="i_quake"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/thunder_trail.png" id="i_thunder_trail"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/quake_wide.png" id="icon_quake_wide"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/quake_heavy.png" id="icon_quake_heavy"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/quake_daze.png" id="icon_quake_daze"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/quake_finish.png" id="icon_quake_finish"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/trail_power.png" id="icon_trail_power"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/trail_wide.png" id="icon_trail_wide"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/bolt_more.png" id="icon_bolt_more"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/bolt_power.png" id="icon_bolt_power"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/bolt_fast.png" id="icon_bolt_fast"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/conq_power.png" id="icon_conq_power"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/conq_window.png" id="icon_conq_window"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/dash_breath.png" id="icon_dash_breath"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/guard.png" id="icon_vitality"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/upgrades/gwanggaeto/blade.png" id="icon_blade"]
 
+[ext_resource type="Script" path="res://scripts/run/synergy_def.gd" id="9_syn"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/gwanggaeto_shock.tres" id="syn_a"]
+[ext_resource type="Resource" path="res://data/upgrades/synergies/gwanggaeto_aftershock.tres" id="syn_b"]
+[ext_resource type="Script" path="res://scripts/run/branch_def.gd" id="5_branch"]
 [sub_resource type="Resource" id="Mod_quake_wide_0"]
 script = ExtResource("3_mod")
 target = &"tap"
@@ -18,31 +32,34 @@ value = 1.25
 [sub_resource type="Resource" id="Up_quake_wide"]
 script = ExtResource("2_up")
 id = &"quake_wide"
-icon = ExtResource("i_quake")
 title = "뇌진격 · 넓은 진동"
 description = "충격파 범위 +25%"
+icon = ExtResource("icon_quake_wide")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_wide_0")])
 
-[sub_resource type="Resource" id="Mod_quake_heavy_0"]
+[sub_resource type="Resource" id="Mod_quake_heavy_v0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"damage"
-op = 1
-value = 1.4
+property = &"beats"
+op = 0
+value = 1.0
+scale_with = &"damage"
 
 [sub_resource type="Resource" id="Up_quake_heavy"]
 script = ExtResource("2_up")
 id = &"quake_heavy"
-icon = ExtResource("i_quake")
-title = "뇌진격 · 무거운 검"
-description = "피해 +40%"
+title = "뇌진격 · 거듭 울림"
+description = "충격이 한 번 더 울린다"
+icon = ExtResource("icon_quake_heavy")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_heavy_0")])
+branch = &"earth"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_heavy_v0")])
 
 [sub_resource type="Resource" id="Mod_quake_daze_0"]
 script = ExtResource("3_mod")
@@ -54,49 +71,53 @@ value = 0.3
 [sub_resource type="Resource" id="Up_quake_daze"]
 script = ExtResource("2_up")
 id = &"quake_daze"
-icon = ExtResource("i_quake")
 title = "뇌진격 · 혼절"
 description = "기절 +0.3초"
+icon = ExtResource("icon_quake_daze")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 2
 weight = 0.9
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_daze_0")])
 
-[sub_resource type="Resource" id="Mod_quake_quick_0"]
+[sub_resource type="Resource" id="Mod_quake_finish_v0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"cooldown"
+property = &"launch_px"
 op = 1
-value = 0.8
+value = 1.4
 
-[sub_resource type="Resource" id="Up_quake_quick"]
+[sub_resource type="Resource" id="Up_quake_finish"]
 script = ExtResource("2_up")
-id = &"quake_quick"
-icon = ExtResource("i_quake")
-title = "뇌진격 · 연타"
-description = "재사용 대기 -20%"
+id = &"quake_finish"
+title = "뇌진격 · 날려 보냄"
+description = "맞은 적이 더 멀리 날아간다"
+icon = ExtResource("icon_quake_finish")
 color = Color(0.85, 0.7, 0.2, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_quick_0")])
+branch = &"earth"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_quake_finish_v0")])
 
-[sub_resource type="Resource" id="Mod_trail_power_0"]
+[sub_resource type="Resource" id="Mod_trail_power_v0"]
 script = ExtResource("3_mod")
 target = &"dash"
-property = &"damage"
-op = 1
-value = 1.4
+property = &"beats"
+op = 0
+value = 1.0
+scale_with = &"damage"
 
 [sub_resource type="Resource" id="Up_trail_power"]
 script = ExtResource("2_up")
 id = &"trail_power"
-icon = ExtResource("i_thunder_trail")
-title = "벽력돌파 · 굉음"
-description = "피해 +40%"
+title = "벽력돌파 · 거듭 벼락"
+description = "길 위에 벼락이 한 번 더 친다"
+icon = ExtResource("icon_trail_power")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_trail_power_0")])
+branch = &"thunder"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_trail_power_v0")])
 
 [sub_resource type="Resource" id="Mod_trail_wide_0"]
 script = ExtResource("3_mod")
@@ -108,12 +129,13 @@ value = 1.3
 [sub_resource type="Resource" id="Up_trail_wide"]
 script = ExtResource("2_up")
 id = &"trail_wide"
-icon = ExtResource("i_thunder_trail")
 title = "벽력돌파 · 넓은 벼락"
 description = "폭 +30%"
+icon = ExtResource("icon_trail_wide")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 2
 weight = 1.0
+branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_trail_wide_0")])
 
 [sub_resource type="Resource" id="Mod_bolt_more_0"]
@@ -121,36 +143,39 @@ script = ExtResource("3_mod")
 target = &"charge"
 property = &"max_bolts"
 op = 0
-value = 1.0
+value = 3.0
 
 [sub_resource type="Resource" id="Up_bolt_more"]
 script = ExtResource("2_up")
 id = &"bolt_more"
-icon = ExtResource("i_lightning")
 title = "낙뢰 · 많은 벼락"
-description = "최대 벼락 +1"
+description = "최대 벼락 +3"
+icon = ExtResource("icon_bolt_more")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 3
 weight = 1.0
+branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_more_0")])
 
-[sub_resource type="Resource" id="Mod_bolt_power_0"]
+[sub_resource type="Resource" id="Mod_bolt_power_v0"]
 script = ExtResource("3_mod")
 target = &"charge"
-property = &"damage"
-op = 1
-value = 1.35
+property = &"crackle_hits"
+op = 0
+value = 1.0
+scale_with = &"damage"
 
 [sub_resource type="Resource" id="Up_bolt_power"]
 script = ExtResource("2_up")
 id = &"bolt_power"
-icon = ExtResource("i_lightning")
-title = "낙뢰 · 강한 벼락"
-description = "피해 +35%"
+title = "낙뢰 · 지직임"
+description = "맞은 자리에 번개가 한 번 더 튄다"
+icon = ExtResource("icon_bolt_power")
 color = Color(0.55, 0.45, 0.9, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_power_0")])
+branch = &"thunder"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_power_v0")])
 
 [sub_resource type="Resource" id="Mod_bolt_fast_0"]
 script = ExtResource("3_mod")
@@ -162,22 +187,24 @@ value = 0.75
 [sub_resource type="Resource" id="Up_bolt_fast"]
 script = ExtResource("2_up")
 id = &"bolt_fast"
-icon = ExtResource("i_lightning")
 title = "낙뢰 · 빠른 충전"
 description = "충전 시간 -25%"
+icon = ExtResource("icon_bolt_fast")
 color = Color(0.55, 0.45, 0.9, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
+branch = &"thunder"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_bolt_fast_0")])
 
-[sub_resource type="Resource" id="Mod_conq_power_0"]
+[sub_resource type="Resource" id="Mod_conq_power_v0"]
 script = ExtResource("3_mod")
 target = &"counter"
-property = &"damage"
-op = 1
-value = 1.5
+property = &"beats"
+op = 0
+value = 1.0
+scale_with = &"damage"
 
-[sub_resource type="Resource" id="Mod_conq_power_1"]
+[sub_resource type="Resource" id="Mod_conq_power_v1"]
 script = ExtResource("3_mod")
 target = &"counter"
 property = &"radius"
@@ -187,14 +214,15 @@ value = 1.15
 [sub_resource type="Resource" id="Up_conq_power"]
 script = ExtResource("2_up")
 id = &"conq_power"
-icon = ExtResource("i_conqueror")
-title = "정복자의 일격 · 위엄"
-description = "반격 피해 +50%
+title = "정복자의 일격 · 거듭 내리찍기"
+description = "한 번 더 내리찍는다
 범위 +15%"
+icon = ExtResource("icon_conq_power")
 color = Color(0.8, 0.3, 0.2, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_power_0"), SubResource("Mod_conq_power_1")])
+branch = &"earth"
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_power_v0"), SubResource("Mod_conq_power_v1")])
 
 [sub_resource type="Resource" id="Mod_conq_window_0"]
 script = ExtResource("3_mod")
@@ -206,12 +234,13 @@ value = 0.35
 [sub_resource type="Resource" id="Up_conq_window"]
 script = ExtResource("2_up")
 id = &"conq_window"
-icon = ExtResource("i_conqueror")
 title = "정복자의 일격 · 기회"
 description = "반격 가능 시간 +0.35초"
+icon = ExtResource("icon_conq_window")
 color = Color(0.8, 0.3, 0.2, 1)
 max_stacks = 2
 weight = 0.8
+branch = &"earth"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_conq_window_0")])
 
 [sub_resource type="Resource" id="Mod_dash_breath_0"]
@@ -225,53 +254,71 @@ value = 0.8
 script = ExtResource("2_up")
 id = &"dash_breath"
 title = "돌격 · 숨 고르기"
-description = "돌격 충전 시간 -20%"
+description = "내닫기 충전 시간 -20%"
+icon = ExtResource("icon_dash_breath")
 color = Color(0.25, 0.55, 0.85, 1)
-max_stacks = 2
+max_stacks = 3
 weight = 1.0
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_dash_breath_0")])
 
-[sub_resource type="Resource" id="Mod_vitality_0"]
+[sub_resource type="Resource" id="Mod_vitality_v0"]
 script = ExtResource("3_mod")
 target = &"hero"
-property = &"max_hp"
+property = &"guard_charges"
 op = 0
-value = 30.0
+value = 1.0
 
 [sub_resource type="Resource" id="Up_vitality"]
 script = ExtResource("2_up")
 id = &"vitality"
-title = "강건"
-description = "최대 체력 +30 (그만큼 회복)"
+title = "막기"
+description = "먹 고리가 공격을 한 번 막아 준다
+숨 고르기마다 다시 찬다"
+icon = ExtResource("icon_vitality")
 color = Color(0.72, 0.13, 0.1, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_vitality_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_vitality_v0")])
 
-[sub_resource type="Resource" id="Mod_blade_0"]
+[sub_resource type="Resource" id="Mod_blade_v0"]
 script = ExtResource("3_mod")
 target = &"attack"
-property = &"melee_damage"
+property = &"melee_interval"
 op = 1
-value = 1.3
+value = 0.83
 
-[sub_resource type="Resource" id="Mod_blade_1"]
+[sub_resource type="Resource" id="Mod_blade_v1"]
 script = ExtResource("3_mod")
 target = &"attack"
-property = &"ranged_damage"
+property = &"ranged_interval"
 op = 1
-value = 1.3
+value = 0.83
 
 [sub_resource type="Resource" id="Up_blade"]
 script = ExtResource("2_up")
 id = &"blade"
-title = "대검 · 날 세우기"
-description = "기본 공격 피해 +30%"
+title = "대검 · 빠른 칼"
+description = "기본 공격 속도 +20%"
+icon = ExtResource("icon_blade")
 color = Color(0.5, 0.5, 0.55, 1)
 max_stacks = 3
 weight = 1.0
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_blade_0"), SubResource("Mod_blade_1")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_blade_v0"), SubResource("Mod_blade_v1")])
+
+[sub_resource type="Resource" id="Branch_thunder"]
+script = ExtResource("5_branch")
+id = &"thunder"
+title = "벼락"
+color = Color(0.78, 0.72, 1.0, 1)
+
+[sub_resource type="Resource" id="Branch_earth"]
+script = ExtResource("5_branch")
+id = &"earth"
+title = "땅"
+color = Color(0.88, 0.7, 0.42, 1)
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_up")]([SubResource("Up_quake_wide"), SubResource("Up_quake_heavy"), SubResource("Up_quake_daze"), SubResource("Up_quake_quick"), SubResource("Up_trail_power"), SubResource("Up_trail_wide"), SubResource("Up_bolt_more"), SubResource("Up_bolt_power"), SubResource("Up_bolt_fast"), SubResource("Up_conq_power"), SubResource("Up_conq_window"), SubResource("Up_dash_breath"), SubResource("Up_vitality"), SubResource("Up_blade")])
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_quake_wide"), SubResource("Up_quake_heavy"), SubResource("Up_quake_daze"), SubResource("Up_quake_finish"), SubResource("Up_trail_power"), SubResource("Up_trail_wide"), SubResource("Up_bolt_more"), SubResource("Up_bolt_power"), SubResource("Up_bolt_fast"), SubResource("Up_conq_power"), SubResource("Up_conq_window"), SubResource("Up_dash_breath"), SubResource("Up_vitality"), SubResource("Up_blade")])
+synergies = Array[ExtResource("9_syn")]([ExtResource("syn_a"), ExtResource("syn_b")])
+branches = Array[ExtResource("5_branch")]([SubResource("Branch_thunder"), SubResource("Branch_earth")])

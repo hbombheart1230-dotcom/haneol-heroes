@@ -15,6 +15,10 @@ var dead_zone: float = 12.0
 var full_speed_radius: float = 90.0
 ## 앵커가 손가락에서 이 거리 이상 멀어지면 손가락 쪽으로 끌려온다 (방향 전환을 빠르게).
 var anchor_follow_radius: float = 140.0
+## 밀기 → 빠르기 곡선 지수 (1 = 곧은 줄). TouchMoveData로 바꾼다.
+var curve_exponent: float = 1.0
+## 최고 속도 거리 밖에 멈춰 있던 손가락은 쉬운 기준을 쓰지 않는다 (걷는 중 방향 전환이 내닫기로 새지 않게, F2).
+var rest_ignores_full_push: bool = false
 ## 플릭 판정: 최근 flick_window 초 안의 이동 거리·속도. 손가락 상태에 따라 기준이 다르다
 ## (실기기 피드백: "처음 터치 후 튕기기는 잘 안 되고, 이동 중 방향 전환은 너무 쉽게 대시된다").
 var flick_window: float = 0.10
@@ -34,6 +38,13 @@ var chain_window: float = 0.4
 var chain_max_dot: float = 0.5
 var chain_min_distance: float = 40.0
 var chain_min_speed: float = 500.0
+## 기술을 모으며 조준하는 중의 튕기기 (모으기 버리고 내닫기): 손가락이 멈춰 있다가 움직이므로 쉬운 기준이면 조준을
+## 휙 돌리는 손짓도 내닫기가 된다 (사용자 7ce32eb "각도를 돌리다가 취소"). 연속·다시 잡기 쉬운 기준도 쓰지 않는다.
+var charge_min_distance: float = 140.0
+var charge_min_speed: float = 1600.0
+## 그 튕김은 누른 자리(앵커)에서 이만큼(px) 이상 바깥으로 멀어져야 한다: 조준을 반대쪽으로 넘기거나(180° 넘김)
+## 둘레를 도는 손짓은 앵커에서 거리가 거의 그대로라 내닫기가 아니다 (사용자 단서 "돌리다가 180도가 넘었을 때쯤").
+var charge_min_outward: float = 60.0
 ## 손 떼고 다시 튕기기: 직전 플릭 후 이 시간(초) 안에 새로 댄 손가락의 첫 플릭은 방향과 상관없이 연속 기준.
 var retouch_chain_window: float = 0.5
 ## 그 첫 플릭의 기준 (다시 잡고 이동하려는 손짓과 구분되도록 꺾기 연속보다는 조금 높게).
@@ -59,6 +70,10 @@ var _retouch_chain: bool = false
 ## {"dist", "speed", "need", "prev", "result"} — 실기기에서 대시가 왜 안 나갔는지 보여주기 위함.
 var last_check: Dictionary = {}
 var _last_flick_dir: Vector2 = Vector2.ZERO
+## 손가락이 최고 속도 거리 밖으로 나간 시각·마지막으로 밖에 있던 시각 (걷는 중이었는지, rest_ignores_full_push).
+var _full_since: float = INF
+var _full_push_time: float = -INF
+var _was_full := false
 ## 최근 샘플 [time, position] 목록 (flick_window 동안만 유지).
 var _samples: Array = []
 
@@ -88,7 +103,18 @@ func get_move_vector() -> Vector2:
 	if dist < dead_zone:
 		return Vector2.ZERO
 	var strength := clampf((dist - dead_zone) / maxf(full_speed_radius - dead_zone, 0.001), 0.0, 1.0)
-	return offset / dist * strength
+	return offset / dist * pow(strength, curve_exponent)
+
+
+## 손가락 → 이동 값 넣기 (꺼져 있으면 그대로).
+func apply(d: TouchMoveData) -> void:
+	if d == null or not d.enabled:
+		return
+	dead_zone = d.dead_zone
+	full_speed_radius = d.full_speed_radius
+	curve_exponent = d.curve_exponent
+	anchor_follow_radius = d.anchor_follow_radius
+	rest_ignores_full_push = d.rest_ignores_full_push
 
 
 ## 반환: 이 터치가 이동 손가락으로 채택됐으면 true.
@@ -96,6 +122,9 @@ func touch_down(index: int, pos: Vector2, time: float) -> bool:
 	if _move_index != -1:
 		return false
 	_stroke_flick_time = -INF
+	_full_push_time = -INF
+	_full_since = INF
+	_was_full = false
 	_retouch_chain = time - _last_flick_time <= retouch_chain_window
 	_move_index = index
 	_anchor = pos
@@ -105,18 +134,30 @@ func touch_down(index: int, pos: Vector2, time: float) -> bool:
 	return true
 
 
-## 반환: 플릭이 발생하면 방향(단위벡터), 아니면 Vector2.ZERO.
-func touch_move(index: int, pos: Vector2, time: float) -> Vector2:
+## 반환: 플릭이 발생하면 방향(단위벡터), 아니면 Vector2.ZERO. aiming: 기술을 모으며 조준 중 (charge_min_* 기준).
+func touch_move(index: int, pos: Vector2, time: float, aiming: bool = false) -> Vector2:
 	if index != _move_index:
 		return Vector2.ZERO
 	_current = pos
 	_push_sample(time, pos)
+	var held := _anchor  # 따라붙기 전 앵커 (바깥으로 멀어졌는지 재는 기준)
 	var offset := _current - _anchor
+	var prev_t := float(_samples[_samples.size() - 2][0])
+	var full := (_samples[_samples.size() - 2][1] as Vector2).distance_to(_anchor) >= full_speed_radius
+	if full:
+		if not _was_full:  # 안쪽에 있다가 다시 밀기 시작 (가운데로 돌아와 멈췄다가 튕김 = 새로 셈). 가만히 누르고 있는 동안은 이벤트가 없어도 이어진다
+			_full_since = prev_t
+		_full_push_time = prev_t  # 마지막으로 밀던 시각: 방향을 틀며 앵커 안쪽을 지나는 동안(두 구간 안)도 걷는 중으로 본다.
+		# 다만 반대쪽으로 다시 나가면 _full_since가 새로 시작되므로, 멈췄다가 아주 빠르게(약 1100px/s 넘게) 뒤집으면 내닫기가 될 수 있다 (의도한 튕김으로 본다)
+	_was_full = full
 	if offset.length() > anchor_follow_radius:
 		_anchor = _current - offset.normalized() * anchor_follow_radius
-	var dir := _detect_flick(time)
+	var dir := _detect_flick(time, false, aiming, held)
 	if dir != Vector2.ZERO and reanchor_after_flick:
 		_anchor = _current
+		_full_since = INF  # 내닫은 뒤엔 걷던 기억도 새로
+		_full_push_time = -INF
+		_was_full = false
 		_samples.clear()
 		_push_sample(time, pos)
 	return dir
@@ -149,7 +190,7 @@ func _push_sample(time: float, pos: Vector2) -> void:
 		_samples.pop_front()
 
 
-func _detect_flick(time: float, releasing: bool = false) -> Vector2:
+func _detect_flick(time: float, releasing: bool = false, aiming: bool = false, held := Vector2.ZERO) -> Vector2:
 	if time - _stroke_flick_time < flick_cooldown:
 		return Vector2.ZERO
 	if _samples.size() < 2:
@@ -169,11 +210,18 @@ func _detect_flick(time: float, releasing: bool = false) -> Vector2:
 	var prev_speed := _path_length(prev, base) / prev_dt if prev_dt > 0.0 else 0.0
 	var turned := time - _last_flick_time <= chain_window and (delta / dist).dot(_last_flick_dir) < chain_max_dot
 	var retouch := _retouch_chain and time - _last_flick_time <= retouch_chain_window + 0.3
-	var chained := turned or retouch
-	var easy := prev_speed < rest_speed or chained
+	var chained := (turned or retouch) and not aiming
+	# 걷는 중(판정 두 구간 안에 손가락이 최고 속도 거리 밖에 있었다)이면 멈춰 있었어도 쉬운 기준을 쓰지 않는다 (F2)
+	# 이번 튕김 안에서 처음 최고 속도 거리를 넘은 것(멈춰 있다가 바로 튕김)은 걷기가 아니다: 판정 두 구간보다 먼저부터 밀고 있었어야.
+	var walking := rest_ignores_full_push and time - _full_push_time <= flick_window * 2.0
+	walking = walking and _full_since <= time - flick_window * 2.0
+	var easy := ((prev_speed < rest_speed and not walking) or chained) and not aiming
 	var need_dist := rest_min_distance if easy else move_min_distance
 	var need_speed := rest_min_speed if easy else move_min_speed
-	if retouch and not turned:
+	if aiming:  # 급가속 조건도 함께 (아래 not easy): 조준을 돌리던 속도에서 확 빨라져야 내닫기
+		need_dist = charge_min_distance
+		need_speed = charge_min_speed
+	elif retouch and not turned:
 		need_dist = retouch_min_distance
 		need_speed = retouch_min_speed
 	elif chained:
@@ -187,6 +235,8 @@ func _detect_flick(time: float, releasing: bool = false) -> Vector2:
 		reason = "속도 부족"
 	elif not easy and flick_burst_ratio > 0.0 and speed < prev_speed * flick_burst_ratio:
 		reason = "급가속 부족"
+	elif aiming and _current.distance_to(held) - (base[1] as Vector2).distance_to(held) < charge_min_outward:
+		reason = "조준 돌리기"
 	if reason != "":
 		if dist >= need_dist * 0.5 or (releasing and dist >= 20.0):
 			check["result"] = reason + ("" if easy else " (이동 중)")

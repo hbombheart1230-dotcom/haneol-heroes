@@ -1,0 +1,228 @@
+extends GdUnitTestSuite
+## 순신 해일검기 '칼바람' (사용자 12-08 승인): 제자리 연속 베기 + 마지막 큰 두 칼·화면 안 해일.
+## 적 하나당 총 피해 = 예전 물결 셈 (charge_scaling.damage_at), 잔 칼 동안 묶고 넉백 없음, 마지막에 크게 날림,
+## 칼질 동안 무적·제자리, 갈래 변형(세 갈래·물길·큰 해일 패)과 원정 도움(예전 물결)이 그대로 이어진다.
+
+const HERO := preload("res://data/heroes/yi_sun_sin.tres")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
+const HEAVY := preload("res://data/enemies/heavy.tres")
+const DT := 1.0 / 60.0
+
+var player: Player
+var enemies: Array = []
+var ctx: SkillContext
+
+
+func before_test() -> void:
+	enemies = []
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector2.ZERO
+	player.facing = Vector2.UP
+	ctx = SkillContext.new()
+	ctx.player = player
+	ctx.world = self
+	ctx.projectile_scene = PROJECTILE_SCENE
+	ctx.hit_stop_enabled = false
+	ctx.enemy_source = func() -> Array: return enemies
+
+
+func after_test() -> void:
+	for c in get_children():
+		if c is YiWaterPath or c is Projectile:
+			remove_child(c)
+			c.free()
+
+
+func _enemy_at(pos: Vector2) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = HEAVY
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = pos
+	e.health.max = 99999
+	e.health.current = 99999
+	enemies.append(e)
+	return e
+
+
+func _storm() -> BladeStormSkill:
+	var s: BladeStormSkill = (HERO.kit.charge as BladeStormSkill).duplicate()
+	s.look = null  # 그림 없이 판정만
+	return s
+
+
+## 영웅 아래 TickDelay를 seconds초 굴린다 (물리 틱).
+func _run(seconds: float) -> void:
+	for i in ceili(seconds / DT):
+		for n in player.get_children():
+			if n is TickDelay:
+				(n as TickDelay).tick(DT)
+
+
+func _taken(e: Enemy) -> int:
+	return e.health.max - e.health.current
+
+
+func test_hero_charge_is_the_blade_storm() -> void:
+	var s := HERO.kit.charge as BladeStormSkill
+	assert_object(s).is_not_null()
+	assert_str(String(s.id)).is_equal("haeil")  # 젖음 짝·패가 id로 찾는다
+	assert_object(s.look).is_not_null()
+	assert_float(s.radius).is_equal(250.0)
+	assert_float(s.cone_deg).is_equal(220.0)
+	assert_int(s.cut_count(0.0)).is_equal(8)
+	assert_int(s.cut_count(1.0)).is_equal(18)
+	assert_float(s.cut_total(0.0)).is_equal_approx(0.6, 0.001)
+	assert_float(s.cut_total(1.0)).is_equal_approx(1.1, 0.001)
+
+
+## 적 하나당 총 피해 = 예전 물결 한 줄기 셈 (바로 놓음·반·가득), 부채 밖·반경 밖은 안 맞음.
+func test_total_damage_matches_the_old_wave() -> void:
+	for c in [0.0, 0.5, 1.0]:
+		before_test()
+		var s := _storm()
+		var front := _enemy_at(Vector2(0, -150))
+		var behind := _enemy_at(Vector2(0, 150))  # 220° 부채 밖 (등 뒤)
+		var far := _enemy_at(Vector2(0, -420))
+		s.cast(ctx, c)
+		_run(s.cut_total(c) + 0.2)
+		assert_int(_taken(front)).override_failure_message("c=%s" % c).is_equal(s.charge_scaling.damage_at(s.min_damage, s.max_damage, c))
+		assert_int(_taken(behind)).is_equal(0)
+		assert_int(_taken(far)).is_equal(0)
+
+
+## 잔 칼 동안 묶이고 밀리지 않다가, 마지막 큰 칼에서 크게 날아간다.
+func test_held_then_flung_on_the_last_cut() -> void:
+	var s := _storm()
+	var e := _enemy_at(Vector2(30, -140))
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) * 0.5)
+	assert_bool(e.is_stunned()).is_true()
+	assert_float(e.knockback.length()).is_less(1.0)
+	_run(s.cut_total(1.0) * 0.5 + 0.05)
+	assert_float(e.knockback.length()).is_greater(100.0)
+
+
+## 칼질 동안 무적·제자리 (마지막 칼 뒤 invuln_tail까지).
+func test_invulnerable_and_standing_while_cutting() -> void:
+	var s := _storm()
+	s.cast(ctx, 1.0)
+	assert_bool(player.is_invulnerable()).is_true()
+	assert_float(player.skill_invuln_left()).is_equal_approx(s.cut_total(1.0) + s.invuln_tail, 0.001)
+	assert_float(player.stand_left).is_equal_approx(s.cut_total(1.0) + s.invuln_tail, 0.001)
+
+
+## 세 갈래 (extra_waves): 끝 해일이 양옆으로 더, 더한 해일만 부딪힘. 기본 한 줄기는 그림만.
+func test_extra_waves_add_damaging_side_waves() -> void:
+	var s := _storm()
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.05)
+	var waves := get_children().filter(func(n: Node) -> bool: return n is Projectile)
+	assert_int(waves.size()).is_equal(1)
+	assert_bool((waves[0] as Projectile).ignore_collisions).is_true()
+	after_test()
+	s.extra_waves = 2
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.05)
+	waves = get_children().filter(func(n: Node) -> bool: return n is Projectile)
+	assert_int(waves.size()).is_equal(3)
+	assert_int(waves.filter(func(p: Projectile) -> bool: return p.damage > 0).size()).is_equal(2)
+
+
+## 물길 갈래 변형: 끝 해일이 간 길에 물길 (패가 있을 때만).
+func test_path_reward_leaves_a_path_along_the_finish_wave() -> void:
+	var s := _storm()
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.05)
+	assert_int(get_children().filter(func(n: Node) -> bool: return n is YiWaterPath).size()).is_equal(0)
+	after_test()
+	s.path_time = 4.0
+	s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.05)
+	var paths := get_children().filter(func(n: Node) -> bool: return n is YiWaterPath)
+	assert_int(paths.size()).is_equal(1)
+	var w: YiWaterPath = paths[0]
+	assert_float(w.a.distance_to(Vector2.ZERO)).is_less(1.0)
+	assert_float(w.b.y).is_less(-s.radius)  # 앞(위)으로
+
+
+## 큰 해일 패 = 범위(radius), 성장 단계도 범위를 키운다 (hit_props "radius").
+func test_card_and_growth_widen_the_reach() -> void:
+	var big: UpgradeDef = null
+	for u in HERO.upgrade_pool.upgrades:
+		if u.id == &"haeil_big":
+			big = u
+	assert_object(big).is_not_null()
+	assert_str(String(big.mods[0].property)).is_equal("radius")
+	var s := HERO.kit.charge.duplicate() as BladeStormSkill
+	s.vfx_level = 6
+	var g := SkillGrowthData.get_default().scaled_def(s) as BladeStormSkill
+	assert_float(g.radius).is_greater(s.radius)
+
+
+## 원정 도움으로 불려 온 순신은 예전 물결 (멀리 있는 우두머리를 치는 몫이 그대로).
+func test_home_summon_keeps_the_old_wave() -> void:
+	var data := load("res://data/summon/home_summon.tres") as HomeSummonData
+	var entry: HomeSummonEntry = null
+	for en in data.entries:
+		if en.hero_id == &"yi_sun_sin":
+			entry = en
+	assert_object(entry).is_not_null()
+	assert_object(entry.skill_override as HaeilSkill).is_not_null()
+	assert_int((entry.final_def(entry.skill_override) as HaeilSkill).extra_waves).is_greater(0)
+
+
+## 묶기: 잡몹은 칼마다, 정예(CcResist)는 첫 칼에 한 번 칼질 내내, 우두머리는 안 묶음 (CC 저항·무력화 게이지를 칼 수만큼 쓰지 않게).
+func test_hold_spends_cc_once_on_elites_and_none_on_bosses() -> void:
+	var s := _storm()
+	var elite := _enemy_at(Vector2(0, -140))
+	elite.data = elite.data.duplicate()
+	elite.data.is_elite = true
+	var boss := _enemy_at(Vector2(60, -140))
+	boss.data = boss.data.duplicate()
+	boss.data.is_boss = true
+	s.cast(ctx, 1.0)
+	assert_bool(elite.is_stunned()).is_true()
+	assert_float(elite._stun_left).is_greater(s.cut_total(1.0) * 0.5)
+	assert_bool(boss.is_stunned()).is_false()
+	_run(s.cut_total(1.0) * 0.5)
+	assert_int(CcResist.of(elite).chain).is_less_equal(1)
+
+
+## 구역 넘기 전 그만두기 (ZoneHop → SkillCaster.cancel_runs, Codex 19.0): 남은 칼·마지막 칼이 치지 않고 제자리 묶임도 풀린다.
+## 그만두지 않으면 마지막 칼까지 쳐서 끝난다.
+func test_cancel_stops_the_late_cuts() -> void:
+	var s := _storm()
+	var e := _enemy_at(Vector2(30, -140))
+	var run := s.cast(ctx, 1.0)
+	assert_bool(run.finished).is_false()
+	assert_int(run.announce_hits).is_equal(1)
+	var after_first := _taken(e)
+	assert_bool(run.cancel()).is_true()
+	assert_float(player.stand_left).is_equal(0.0)
+	_run(s.cut_total(1.0) + 0.1)
+	assert_int(_taken(e)).is_equal(after_first)
+	assert_float(e.knockback.length()).is_less(1.0)
+	assert_bool(run.tick(DT)).is_true()
+	var run2 := s.cast(ctx, 1.0)
+	_run(s.cut_total(1.0) + 0.1)
+	assert_bool(run2.finished).is_true()
+	assert_bool(run2.cancel()).is_false()
+	assert_int(run2.hits).is_equal(s.cut_count(1.0) - 1)
+
+
+## 칼질 도중 쓰러지면 진행이 끝나고 제자리 묶임도 풀린다 (Codex 19.0 둘째).
+func test_death_releases_the_stand() -> void:
+	var s := _storm()
+	_enemy_at(Vector2(30, -140))
+	var run := s.cast(ctx, 1.0)
+	assert_float(player.stand_left).is_greater(0.0)
+	player.health.current = 0
+	assert_bool(run.tick(DT)).is_true()
+	assert_float(player.stand_left).is_equal(0.0)

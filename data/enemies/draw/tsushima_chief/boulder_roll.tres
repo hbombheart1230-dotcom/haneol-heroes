@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+; 대마도 어려움+ 뽑기: 돌계단 바위 굴리기 (니로 숲 우두머리 자리) — 띠 하나가 영웅을 가로지른다.
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="3_vfx"]
+
+[sub_resource type="Resource" id="Lane"]
+script = ExtResource("2_mark")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 110.0
+vfx = ExtResource("3_vfx")
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"shout"
+trigger_range = 700.0
+windup = 1.1
+radius = 0.0
+bypass_cap = true
+damage = 20
+cooldown = 3.4
+recovery = 0.4
+marks = SubResource("Lane")
+draw_name = "바위 굴리기"
+draw_tags = PackedStringArray("lane")

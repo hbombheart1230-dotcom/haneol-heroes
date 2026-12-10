@@ -1,0 +1,127 @@
+extends GdUnitTestSuite
+## 광폭 멈춤 연출 (FrenzyFreeze, 사용자 시험판 12 "광폭에서는 다 멈춰야겠어 플레이 멈추고 보스에 줌"):
+## 판 전체 멈춤 → 카메라 우두머리로 확대 → 풀리며 원래 시야, 풀린 직후 resume_guard초 새 공격 금지. 네 우두머리 공통 데이터.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSSES := ["res://data/enemies/waegun_commander.tres", "res://data/enemies/boss_general.tres",
+	"res://data/enemies/jurchen_chieftain.tres", "res://data/enemies/cc_frog.tres"]
+
+var sp: EnemySpawner
+var player: Player
+var cam: Camera2D
+
+
+func before_test() -> void:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	cam = auto_free(Camera2D.new())
+	add_child(cam)
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	if is_instance_valid(FrenzyFreeze.current):
+		FrenzyFreeze.current.finish()
+	get_tree().paused = false
+	BossSim.reset_globals()
+
+
+func _boss() -> Enemy:
+	sp.boss_data = load(BOSSES[0])
+	var e := sp.spawn_boss()
+	e.set_physics_process(false)
+	e.global_position = Vector2(0, -300)
+	player.global_position = Vector2(0, 300)
+	return e
+
+
+func _short() -> BossFrenzyData:
+	var d := (load(BOSSES[0]) as EnemyData).boss_feel.frenzy.duplicate() as BossFrenzyData
+	d.freeze_time = 0.4
+	d.freeze_zoom_in = 0.05
+	d.freeze_zoom_out = 0.05
+	return d
+
+
+func test_four_bosses_share_a_freeze_within_range() -> void:
+	for path: String in BOSSES:
+		var d := (load(path) as EnemyData).boss_feel.frenzy
+		assert_object(d).is_not_null()
+		assert_float(d.freeze_time).is_between(1.2, 1.8)
+		assert_float(d.resume_guard).is_greater_equal(0.3)
+		assert_float(d.freeze_zoom).is_greater(1.0)
+
+
+func test_freeze_pauses_zooms_then_resumes_with_guard() -> void:
+	var e := _boss()
+	var d := _short()
+	cam.zoom = Vector2.ONE
+	for i in 3:
+		await get_tree().process_frame  # 무거운 첫 프레임(우두머리 읽기)의 긴 시간을 멈춤이 먹지 않게
+	e._flash = 0.2  # 문턱을 넘긴 한 대의 번쩍임
+	var f := FrenzyFreeze.begin(e, d, self, cam)
+	assert_object(f).is_not_null()
+	assert_bool(get_tree().paused).is_true()
+	assert_float(e.sprite.modulate.a).is_less(EnemySprite.FLASH_BASE - 0.5)  # 멈춘 내내 번쩍인 채 남지 않는다
+	assert_int(e.sprite.process_mode).is_equal(Node.PROCESS_MODE_ALWAYS)  # 우두머리 그림만 돈다
+	assert_object(FrenzyFreeze.begin(e, d, self, cam)).is_null()  # 겹쳐 걸지 않는다
+	f.set_process(false)  # 멈춤 시계는 손으로 (헤드리스 프레임 시간이 고르지 않다), 카메라 트윈은 그대로 돈다
+	await get_tree().create_timer(0.1, true, false, true).timeout
+	assert_float(cam.zoom.x).is_greater(1.0)  # 멈춘 동안 확대
+	f._process(d.freeze_time * 0.5)
+	assert_bool(get_tree().paused).is_true()
+	e.attack.hold_left = 0.0
+	var tc: TouchController = auto_free(TouchController.new())
+	tc.player = player
+	add_child(tc)
+	tc.set_physics_process(false)
+	player.set_move_input(Vector2.RIGHT)  # 멈추기 전부터 밀던 엄지 (멈춘 동안 뗀 것은 안 들어온다)
+	f._process(d.freeze_time * 0.6)
+	assert_vector(player.move_input).is_equal(Vector2.ZERO)  # 풀리며 손 입력을 비운다
+	assert_bool(get_tree().paused).is_false()
+	assert_float(cam.zoom.x).is_equal_approx(1.0, 0.001)  # 원래 시야
+	assert_vector(cam.offset).is_equal(Vector2.ZERO)
+	assert_int(e.sprite.process_mode).is_equal(Node.PROCESS_MODE_INHERIT)
+	assert_float(e.attack.hold_left).is_greater_equal(d.resume_guard - 0.02)  # 풀린 직후 새 공격 금지
+
+
+func test_waits_while_a_pause_screen_is_open() -> void:
+	var e := _boss()
+	var screen: Control = auto_free(Control.new())
+	screen.add_to_group(FrenzyFreeze.SCREENS)
+	add_child(screen)
+	screen.hide()
+	var f := FrenzyFreeze.begin(e, _short(), self, cam)
+	assert_object(f).is_not_null()
+	f.set_process(false)
+	screen.show()  # 멈춘 동안 설정 화면을 열었다
+	f._process(1.0)
+	assert_bool(get_tree().paused).is_true()  # 화면이 열려 있는 동안 풀지 않는다
+	screen.hide()
+	get_tree().paused = true  # 화면이 닫으며 '멈춤'으로 되돌려 놓은 것처럼
+	f._process(0.016)
+	assert_bool(get_tree().paused).is_false()
+
+
+func test_no_freeze_when_already_paused_or_in_sim() -> void:
+	var e := _boss()
+	get_tree().paused = true
+	assert_object(FrenzyFreeze.begin(e, _short(), self, cam)).is_null()
+	get_tree().paused = false
+	assert_bool(FrenzyFreeze.sim_clock()).is_false()
+	EnemyAttack.clock = func() -> float: return 0.0
+	assert_bool(FrenzyFreeze.sim_clock()).is_true()  # 시뮬 시계: start가 걸지 않는다
+	EnemyAttack.clock = Callable()
+	GameTime.clock = func() -> int: return 0
+	assert_bool(FrenzyFreeze.sim_clock()).is_true()
+	GameTime.clock = Callable()
+	assert_bool(get_tree().paused).is_false()

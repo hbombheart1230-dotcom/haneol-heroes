@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
+## 예전 해일 물결 (12-08 칼바람 뒤로는 원정 도움 순신만). 물결 규칙 시험은 이것으로, 칼바람은 test_blade_storm.
+const WAVE := preload("res://data/heroes/yi_sun_sin_haeil_wave.tres")
 const DT := 1.0 / 60.0
 
 var player: Player
@@ -21,7 +23,7 @@ func before_test() -> void:
 	player.global_position = Vector2.ZERO
 	caster = auto_free(SkillCaster.new())
 	caster.player = player
-	caster.kit = HERO.kit
+	caster.kit = _old_rule_kit(HERO.kit)  # 예전 "내닫고 떼기" 규칙 (dash_auto 끔). 새 규칙은 test_dash_auto_skill
 	caster.projectile_scene = PROJECTILE_SCENE
 	caster.world = self
 	caster.enemy_source = func() -> Array: return enemies
@@ -79,8 +81,9 @@ func test_tap_casts_haeryong_damage_and_knockback_in_radius() -> void:
 	var far := _enemy_at(Vector2(400, 0))
 	caster.on_press(0, 0.0)
 	assert_int(caster.on_release(0, 0.1)).is_equal(SkillCaster.Slot.TAP)
+	caster.tick(0.3, 0.4)  # 해룡 붓이 한 바퀴 휘감는 동안 차례로 베인다 (SweepRun)
 	assert_int(near.health.current).is_equal(near.health.max - caster.kit.tap.damage)
-	assert_float(near.knockback.x).is_greater(0.0)
+	assert_float(near.knockback.x + (near.launch._dir.x if near.launch.active() else 0.0)).is_greater(0.0)  # 바깥으로 (크게 날리기)
 	assert_int(far.health.current).is_equal(far.health.max)
 
 
@@ -95,6 +98,7 @@ func test_haeryong_cooldown_4s() -> void:
 	caster.tick(caster.kit.tap.cooldown, 4.5)
 	caster.on_press(0, 4.5)
 	assert_int(caster.on_release(0, 4.55)).is_equal(SkillCaster.Slot.TAP)
+	caster.tick(0.3, 4.9)
 	assert_int(e.health.current).is_equal(1000 - 2 * caster.kit.tap.damage)
 
 
@@ -178,7 +182,29 @@ func test_pado_on_cooldown_falls_back_to_normal_press() -> void:
 
 # --- 해일검기 ---
 
+## 칼바람 (12-08): 꾹 눌러 다 모았다 떼면 부채 안 적이 칼질 끝에 다 모은 피해 (칸·단계 피해 배율 포함, SkillFlow 경로).
+func test_hold_release_fires_blade_storm() -> void:
+	var e := _enemy_at(Vector2(0, -150))
+	e.health.max = 99999
+	e.health.current = 99999
+	player.facing = Vector2.UP
+	caster.on_press(0, 0.0)
+	var t := caster.input.hold_threshold + caster.input.full_charge_time
+	caster.tick(t, t)
+	assert_int(caster.on_release(0, t)).is_equal(SkillCaster.Slot.CHARGE)
+	var ch: SkillDef = caster.kit.charge
+	assert_object(ch as BladeStormSkill).is_not_null()
+	for i in 90:
+		for n in player.get_children():
+			if n is TickDelay:
+				(n as TickDelay).tick(1.0 / 60.0)
+	var dm := ch.charge_scaling.damage_mult(1.0, ch.vfx_level)
+	var want := ch.charge_scaling.damage_at(maxi(roundi(ch.get("min_damage") * dm), 1), maxi(roundi(ch.get("max_damage") * dm), 1), 1.0)
+	assert_int(e.health.max - e.health.current).is_equal(want)
+
+
 func test_hold_release_fires_haeil_scaled_by_charge() -> void:
+	caster.kit.charge = WAVE
 	caster.on_press(0, 0.0)
 	var t := caster.input.hold_threshold + caster.input.full_charge_time  # 최대 충전
 	caster.tick(t, t)
@@ -192,16 +218,35 @@ func test_hold_release_fires_haeil_scaled_by_charge() -> void:
 			proj = c
 	assert_object(proj).is_not_null()
 	assert_bool(proj.pierce).is_true()
-	assert_int(proj.damage).is_equal(caster.kit.charge.max_damage)
-	assert_float(proj.size_scale).is_equal_approx(caster.kit.charge.max_scale, 0.001)
+	var rake: WaveRake = null  # 긁기: 물결 첫 타 + 나머지 타 = 다 모은 피해
+	for c in get_children():
+		if c is WaveRake:
+			rake = c
+	assert_object(rake).is_not_null()
+	var sum := 0
+	for v in rake.damages:
+		sum += v
+	assert_int(proj.damage).is_equal(rake.damages[0])
+	var ch: SkillDef = caster.kit.charge  # 다 모은 피해 = 최대 피해 × 다 모음 보너스 (ChargeScaling.damage_at, 0.4.5 C1 full_bonus)
+	var dm := ch.charge_scaling.damage_mult(1.0, ch.vfx_level) if ch.charge_scaling else 1.0  # 칸·단계 피해 (12-08, SkillFlow가 scaled_def로)
+	var lo := maxi(roundi(ch.get("min_damage") * dm), 1)
+	var hi := maxi(roundi(ch.get("max_damage") * dm), 1)
+	assert_int(sum).is_equal(ch.charge_scaling.damage_at(lo, hi, 1.0) if ch.charge_scaling else hi)
+	rake.queue_free()
+	var g := SkillGrowthData.get_default()  # 성장 단계: 판정(물결 크기)도 단계 배율
+	var k := g.size_at(caster.kit.charge.vfx_level) if SkillGrowthData.applies(caster.kit.charge) else 1.0
+	assert_float(proj.size_scale).is_equal_approx(caster.kit.charge.max_scale * k, 0.001)
 	proj.queue_free()
 
 
 func test_haeil_min_charge_damage() -> void:
+	caster.kit.charge = WAVE
 	caster.on_press(0, 0.0)
 	var t := caster.input.hold_threshold + 0.001
 	var p := (caster.cast(SkillCaster.Slot.CHARGE, 0.0).get_meta(&"projectile") as Projectile)
-	assert_int(p.damage).is_equal(caster.kit.charge.min_damage)
+	var rake := WaveRake.of(p)  # 긁기: 타마다 나눈 피해의 합 = 바로 놓은 피해
+	assert_int(rake.total_damage()).is_equal(caster.kit.charge.min_damage)
+	rake.queue_free()
 	p.queue_free()
 	caster.cancel_input()
 
@@ -213,11 +258,13 @@ func test_charging_while_moving() -> void:
 	var moved := Vector2.ZERO
 	for i in 30:
 		moved += player.compute_velocity(DT) * DT
-	assert_float(moved.x).is_less(-100.0)
+	# 틱 한 번은 아직 누름(PRESSED) 몫이라 반 걸음 (4번 C안, 사용자 12-10). 다음 틱부터는 모으기라 멈춤 (ChargePlant).
+	assert_float(moved.x).is_less(-100.0 * caster.kit.charge.charge_scaling.press_walk if caster.kit.charge.charge_scaling else -100.0)
 	assert_int(caster.input.state).is_equal(SkillInput.State.CHARGING)
 
 
 func test_haeil_pierces_multiple_enemies() -> void:
+	caster.kit.charge = WAVE
 	var a := _enemy_at(Vector2(120, 0))
 	var b := _enemy_at(Vector2(220, 0))
 	var c := _enemy_at(Vector2(320, 0))
@@ -288,3 +335,22 @@ func test_flick_dash_then_button_press_is_pado() -> void:
 	c.handle_event(_touch(1, c.skill_button_center(), true), 0.08)
 	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_false()
 	assert_int(e.health.current).is_less(e.health.max)
+
+
+func test_haeryong_announces_once_at_press_then_sweeps() -> void:
+	var got: Array = []
+	caster.skill_cast.connect(func(s: SkillCaster.Slot, h: int) -> void: got.append([s, h]))
+	_enemy_at(Vector2(-100, 0))  # 붓이 나중에 지나는 자리
+	caster.on_press(0, 0.0)
+	caster.on_release(0, 0.1)
+	assert_int(got.size()).is_equal(1)  # 소리·흔들림은 누르는 순간
+	assert_int(got[0][1]).is_equal(1)
+	caster.tick(0.5, 0.6)
+	assert_int(got.size()).is_equal(1)  # 끝날 때 다시 울리지 않는다
+
+
+## 내닫아 치기(kit.dash_auto)를 끈 사본: 내닫는 중·직후 손 떼기·탭·단추 = 둘째 기술 (영웅별로 되돌릴 때의 길).
+static func _old_rule_kit(k: SkillKit) -> SkillKit:
+	var c := k.duplicate() as SkillKit
+	c.dash_auto = false
+	return c

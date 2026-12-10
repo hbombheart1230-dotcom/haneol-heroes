@@ -1,0 +1,34 @@
+class_name BossIntroPlan
+extends RefCounted
+## 등장 소개를 띄울지·얼마나 길게 (순수 계산, BossIntroCard가 쓴다).
+## 만날 때마다 원화·칭호·이름·대사 전체 카드 (BossIntroFeel.total() 약 3.3초, 느려짐·무적 포함 — 줄이지 않음, 사용자 12-08).
+## 시뮬·headless 시험은 건너뛴다 (판 시각 시계가 걸려 있거나 그리는 화면이 없을 때): 봇 판이 달라지지 않게.
+
+## 본 기록 열쇠 (GameSettings.tips_seen에 같이 둔다: 저장 칸을 새로 만들지 않으려고).
+static func seen_key(id: StringName) -> String:
+	return "intro:%s" % id
+
+
+## 소개 자료가 있으면 띄운다 (우두머리·중간 우두머리, 어려움·지옥 '떠도는 적장' 손님 정예 — 손님은 생성 때 meta &"stage_guest").
+static func has_intro(d: EnemyData) -> bool:
+	return d != null and d.intro != null
+
+
+## 띄울 수 있는 판인가: 시뮬(GameTime.clock)·headless에서는 끈다.
+static func live() -> bool:
+	return not GameTime.clock.is_valid() and DisplayServer.get_name() != "headless"
+
+
+
+## 카드 동안 영웅 무적 (게임 초): 느린 시간 동안 흐르는 게임 시간 + 여유.
+static func invuln(real_len: float, feel: BossIntroFeel) -> float:
+	return real_len * feel.slow_scale + feel.slow_in * (1.0 - feel.slow_scale) * 0.5 + feel.invuln_pad  # 들어가는 구간에 더 흐르는 게임 시간도
+
+
+## 무리 대사: 대사가 있는 첫 소개.
+static func group_line(intros: Array) -> String:
+	for i in intros:
+		var bi := i as BossIntroData
+		if bi and bi.line != "":
+			return bi.line
+	return ""

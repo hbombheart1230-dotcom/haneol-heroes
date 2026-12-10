@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.95
+radius = 120.0
+damage = 20
+cooldown = 3.4
+recovery = 0.9
+bypass_cap = true
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.95
+radius = 120.0
+damage = 20
+cooldown = 3.4
+recovery = 0.35
+bypass_cap = true
+follow_up = SubResource("B")
+follow_gap = 0.35
+draw_name = "두 번 내려찍기"
+draw_tags = PackedStringArray("combo")

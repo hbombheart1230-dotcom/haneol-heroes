@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 3
+anim = &"attack"
+trigger_range = 210.0
+windup = 0.8
+radius = 210.0
+angle_degrees = 360.0
+damage = 20
+cooldown = 3.4
+recovery = 0.8
+bypass_cap = true
+draw_name = "돌아 베기"
+draw_tags = PackedStringArray("spin")

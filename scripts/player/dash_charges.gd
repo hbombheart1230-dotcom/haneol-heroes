@@ -9,6 +9,8 @@ var max_charges: int = 2
 var recharge_time: float = 1.2
 
 var charges: int = 2
+## 지켜 둔 찬 칸 수 (파란 칸, 긴 내닫기: DashAutoSkill이 정한다). 덤 비용(try_consume_spare)은 이만큼은 건드리지 않는다.
+var reserved: int = 0
 var _progress: float = 0.0
 
 
@@ -20,6 +22,13 @@ func _init(p_max_charges: int = 2, p_recharge_time: float = 1.2) -> void:
 
 func is_full() -> bool:
 	return charges >= max_charges
+
+
+## 덤 비용 (내닫아 친 대가 등): 지켜 둔 칸(파란 칸) 밖의 찬 칸(노란 칸)이 있을 때만 하나 쓴다. 없으면 이번엔 받지 않는다.
+func try_consume_spare() -> bool:
+	if charges <= reserved:
+		return false
+	return try_consume()
 
 
 func can_consume() -> bool:

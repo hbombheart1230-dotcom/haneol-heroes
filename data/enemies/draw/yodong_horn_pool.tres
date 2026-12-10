@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/call_riders.tres" id="s0"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/frozen_stones.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/enemies/draw/gwanggaeto_mid/one_stone.tres" id="s2"]
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("6_atk")]([ExtResource("s0"), ExtResource("s1"), ExtResource("s2")])
+draws_by_level = PackedInt32Array(0, 0, 1, 2, 2, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control", "wall+pull", "root+multi", "field+field", "root+lane", "summon+summon", "field+lane")
+first_windup_extra = 0.3

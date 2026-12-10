@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShotLobData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shot_lob_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+flight = 0.6
+height = 130.0
+muzzle_up = 50.0
+ball_radius = 13.0
+ball_color = Color(0.36, 0.22, 0.12, 1)
+trail_part = 0.1
+trail_width = 8.0

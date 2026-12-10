@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DashTrailData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dash_trail_data.gd" id="1_trail"]
+[ext_resource type="Resource" path="res://data/heroes/dash_trail/gwanggaeto_flavor.tres" id="2_flavor"]
+
+[resource]
+script = ExtResource("1_trail")
+style = 2
+ink_color = Color(0.1, 0.06, 0.02, 0.5)
+stroke_color = Color(1, 0.86, 0.36, 1)
+bolt_segments = 9
+bolt_jitter = 30.0
+flavor_vfx = ExtResource("2_flavor")

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ZoneHopFxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/zone_hop_fx_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_dust"]
+[ext_resource type="Resource" path="res://data/vfx/stage/hop_land_bloom.tres" id="4_bloom"]
+[ext_resource type="Resource" path="res://data/vfx/stage/steam_puff.tres" id="5_puff"]
+[ext_resource type="Resource" path="res://data/vfx/stage/hop_land_shock.tres" id="9_shock"]
+
+[resource]
+script = ExtResource("1")
+takeoff_vfx = ExtResource("2_dust")
+takeoff_puff_vfx = ExtResource("4_bloom")
+trail_puff_vfx = ExtResource("5_puff")
+land_bloom_vfx = ExtResource("4_bloom")
+land_vfx = ExtResource("2_dust")
+land_trauma = 0.7
+land_trauma_cap = 0.7
+land_stop = 0.16
+land_zoom_punch = 1.3
+land_zoom_in = 0.08
+zoom_back = 0.5
+land_shock_vfx = ExtResource("9_shock")
+break_sfx = PackedStringArray("slash", "mat_brush", "gugak_big")
+break_pitch = 0.9

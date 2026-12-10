@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="2_mark"]
+
+[sub_resource type="Resource" id="M"]
+script = ExtResource("2_mark")
+shape = 1
+place = 1
+count = 1
+band_length = 1500.0
+band_width = 100.0
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack"
+trigger_range = 700.0
+windup = 0.9
+radius = 0.0
+damage = 18
+cooldown = 3.4
+recovery = 0.4
+bypass_cap = true
+marks = SubResource("M")
+draw_name = "잎 쓸기"
+draw_tags = PackedStringArray("lane")

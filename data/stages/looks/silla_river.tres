@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/textures/grain/steppe_grass.png" id="2_grain"]
+
+; 신라 구원 구역 2 강가: 물빛 푸른 그림자 + 맑은 빛.
+
+[resource]
+script = ExtResource("1_look")
+detail_texture = ExtResource("2_grain")
+detail_px = 700.0
+detail_strength = 0.3
+value_mult = 0.9
+saturation = 0.95
+contrast = 1.7
+pivot = 0.3
+shadow_tint = Color(0.06, 0.16, 0.2, 1)
+light_tint = Color(0.92, 0.98, 1, 1)
+tint_mix = 0.55
+tint_split = 0.35
+pools_per_mpx = 0.6
+pool_color = Color(0.8, 0.95, 1, 0.4)
+pool_radius_min = 180.0
+pool_radius_max = 300.0

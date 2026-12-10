@@ -23,7 +23,7 @@ func before_test() -> void:
 	add_child(player)
 	caster = auto_free(SkillCaster.new())
 	caster.player = player
-	caster.kit = HERO.kit
+	caster.kit = _old_rule_kit(HERO.kit)  # 예전 "내닫고 떼기" 규칙 (dash_auto 끔). 새 규칙은 test_dash_auto_skill
 	caster.projectile_scene = PROJECTILE_SCENE
 	caster.world = self
 	caster.enemy_source = func() -> Array: return enemies
@@ -115,6 +115,32 @@ func test_release_within_link_after_mid_drag_flick_fires_dash_skill() -> void:
 	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_false()
 
 
+
+## 검토 12-08: 모으기 시작(0.35)이 연계(0.45)보다 짧아져, 연계 안에 다시 눌러 0.4초 누르면 모으기 첫 마디 전이라 아무것도 안 나갔다
+## → 첫 마디 전에 떼면 예전처럼 연계 기술 (모으기는 안 나가고 모으기 대기도 그대로).
+func test_rehold_within_link_before_first_mark_fires_dash_skill() -> void:
+	_down(0, Vector2(300, 900), 0.0)
+	var t := 0.0
+	var x := 300.0
+	for i in 5:  # 드래그 도중 플릭 (손은 댄 채)
+		t += DT
+		x += 30.0
+		_drag(0, Vector2(x, 900), t)
+	assert_bool(player.is_dashing()).is_true()
+	t += DT
+	_up(0, Vector2(x, 900), t)  # 손 떼기에 파도격이 이미 나감 → 다시 쓸 수 있게 (예: 반격 시간이 열린 경우와 같은 길)
+	caster.reset_cooldown(SkillCaster.Slot.DASH)
+	t += DT
+	_down(0, Vector2(x, 900), t)
+	var t0 := t
+	while t - t0 < 0.38:  # 모으기 시작(0.35)은 넘고 첫 마디 전, 연계 0.45 안
+		t += DT
+		_step(t)
+	assert_bool(caster.is_gesture_charging()).is_true()
+	_up(0, Vector2(x, 900), t)
+	assert_bool(caster.is_ready(SkillCaster.Slot.DASH)).is_false()
+	assert_bool(caster.is_ready(SkillCaster.Slot.CHARGE)).is_true()
+
 func test_release_after_link_window_no_dash_skill() -> void:
 	_down(0, Vector2(300, 900), 0.0)
 	var t := 0.0
@@ -156,19 +182,21 @@ func test_tap_after_link_window_is_tap_skill() -> void:
 	assert_array(casts).is_equal([SkillCaster.Slot.DASH, SkillCaster.Slot.TAP])
 
 
-func test_hold_in_place_charges_then_move_and_release_fires_charge() -> void:
+## 모으는 중 끌기 = 조준만 (걷지 않음, 이동 잠금은 tests/test_charge_move_lock.gd).
+func test_hold_in_place_charges_then_drag_aims_and_release_fires_charge() -> void:
 	_down(0, Vector2(400, 900), 0.0)
 	var t := 0.0
-	for i in 24:  # 0.4초 정지 → 충전 시작 (임계 0.3)
+	for i in 30:  # 0.5초 정지 → 충전 시작 (임계 0.45, 12-08)
 		t += DT
 		_step(t)
 	assert_bool(caster.is_gesture_charging()).is_true()
 	assert_vector(player.move_input).is_equal(Vector2.ZERO)
-	for i in 20:  # 충전한 채 왼쪽으로 이동
+	for i in 20:  # 충전한 채 왼쪽으로 끌기 (천천히: 튕기기 아님)
 		t += DT
 		_drag(0, Vector2(400 - i * 6, 900), t)
 		_step(t)
 	assert_float(player.move_input.x).is_less(-0.5)
+	assert_vector(player.walk_velocity()).is_equal(Vector2.ZERO)
 	assert_bool(caster.is_gesture_charging()).is_true()
 	_up(0, Vector2(280, 900), t + DT)
 	assert_array(casts).is_equal([SkillCaster.Slot.CHARGE])
@@ -178,10 +206,11 @@ func test_hold_in_place_charges_then_move_and_release_fires_charge() -> void:
 
 func test_fast_release_while_charging_does_not_dash() -> void:
 	_down(0, Vector2(400, 900), 0.0)
-	caster.tick(0.35, 0.35)
+	caster.tick(0.5, 0.5)
 	assert_bool(caster.is_gesture_charging()).is_true()
-	_drag(0, Vector2(440, 900), 0.37)
-	_up(0, Vector2(560, 900), 0.40)  # 플릭처럼 빠르게 놓기
+	caster.tick(0.35, 0.85)  # 첫 마디(1/3)를 넘겨야 나간다 (12-08)
+	_drag(0, Vector2(440, 900), 0.87)
+	_up(0, Vector2(560, 900), 0.90)  # 플릭처럼 빠르게 놓기
 	assert_bool(player.is_dashing()).is_false()
 	assert_array(casts).is_equal([SkillCaster.Slot.CHARGE])
 	_cleanup_projectiles()
@@ -210,17 +239,6 @@ func test_button_hit_area_larger_than_visual() -> void:
 	assert_bool(ctrl.is_on_skill_button(edge)).is_true()
 	var outside := ctrl.skill_button_center() + Vector2(ctrl.skill_button_radius * 1.4, 0)
 	assert_bool(ctrl.is_on_skill_button(outside)).is_false()
-
-
-func test_toggle_area_switches_button() -> void:
-	var p := ctrl.toggle_rect().get_center()
-	_down(0, p, 0.0)
-	assert_bool(ctrl.skill_button_enabled).is_true()
-	assert_bool(ctrl.touch_input.is_active()).is_false()
-	_up(0, p, 0.05)
-	_down(1, p, 0.2)
-	assert_bool(ctrl.skill_button_enabled).is_false()
-	GameSettings.skill_button_enabled = false
 
 
 func test_button_press_overrides_pending_gesture() -> void:
@@ -258,24 +276,12 @@ func test_dead_player_releasing_pending_gesture_never_casts() -> void:
 
 func test_dead_player_charge_release_never_casts() -> void:
 	_down(0, Vector2(300, 900), 0.0)
-	caster.tick(0.35, 0.35)
+	caster.tick(0.9, 0.9)  # 0.45초 시작 + 첫 마디 (12-08)
 	assert_bool(caster.is_gesture_charging()).is_true()
 	player.health.damage(player.health.max)
-	_up(0, Vector2(300, 900), 0.5)
+	_up(0, Vector2(300, 900), 0.95)
 	assert_array(casts).is_empty()
 	assert_bool(caster.input.is_down()).is_false()
-
-
-func test_second_finger_on_toggle_does_not_toggle_back() -> void:
-	var p := ctrl.toggle_rect().get_center()
-	_down(0, p, 0.0)
-	_down(1, p, 0.01)
-	assert_bool(ctrl.skill_button_enabled).is_true()
-	_up(1, p, 0.05)
-	_up(0, p, 0.06)
-	_down(2, p, 0.3)  # 손을 다 뗀 뒤 다시 누르면 정상 전환
-	assert_bool(ctrl.skill_button_enabled).is_false()
-	GameSettings.skill_button_enabled = false
 
 
 func test_button_held_then_release_flick_casts_only_dash_skill() -> void:
@@ -290,3 +296,10 @@ func test_button_held_then_release_flick_casts_only_dash_skill() -> void:
 		caster.tick(DT, 0.1 + DT * i)
 	assert_array(casts).is_equal([SkillCaster.Slot.DASH])
 	assert_bool(caster.is_ready(SkillCaster.Slot.TAP)).is_true()
+
+
+## 내닫아 치기(kit.dash_auto)를 끈 사본: 내닫는 중·직후 손 떼기·탭·단추 = 둘째 기술 (영웅별로 되돌릴 때의 길).
+static func _old_rule_kit(k: SkillKit) -> SkillKit:
+	var c := k.duplicate() as SkillKit
+	c.dash_auto = false
+	return c

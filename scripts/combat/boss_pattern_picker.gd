@@ -1,0 +1,43 @@
+class_name BossPatternPicker
+extends RefCounted
+## 보스 다음 공격 고르기 (순수 로직, BossFeelData.pick_by_range).
+## 바로 전에 쓴 종류는 빼고 (같은 공격 연속 금지, 다 같은 종류면 꼴로), 지금 거리에서 닿는 공격 가운데 하나를 고른다.
+## 닿는 것이 없으면 가장 멀리 닿는 것 (돌진처럼 거리를 좁히는 공격). min_range가 있는 공격은 영웅이 그보다 멀 때만.
+
+
+## 공격 꼴 열쇠: 종류, 뛰어들기·솟기(leap)는 같은 내려치기 종류라도 다른 수로 (그림자가 따라와 내 자리에 떨어짐).
+## 정예 바탕이 [내려치기, 뛰어들기]뿐일 때 둘 다 같은 종류로 빠져 같은 공격을 연달아 고르던 것 (1장 한 수, test_mid_boss_fights).
+## 뛰지 않는 공격은 종류 번호 그대로 (옛 last_kind와 같음), leap은 100·200을 더한다.
+static func shape_of(a: EnemyAttackData) -> int:
+	return int(a.kind) + (100 * (1 + int(a.leap_style)) if a.leap else 0)
+
+
+## a가 바로 전 공격(last_kind = shape_of, -1 = 없음)과 같은 종류인가 — 고르기 밖에서 공격을 바로 넣는 곳(버릇 읽기 등)도
+## 같은 종류 연속 금지를 지키게 (test_boss_sim 'same attack twice').
+static func repeats(a: EnemyAttackData, last_kind: int) -> bool:
+	return a != null and last_kind >= 0 and int(a.kind) == last_kind % 100
+
+
+## list: EnemyAttackData 배열, last_kind: 바로 전 공격 꼴 (shape_of, -1 = 없음), dist: 영웅까지 거리, roll: 0~1 난수.
+static func pick(list: Array, last_kind: int, dist: float, roll: float) -> EnemyAttackData:
+	if list.is_empty():
+		return null
+	var usable: Array = list.filter(func(a: EnemyAttackData) -> bool: return dist >= a.min_range)  # 멀 때만 쓰는 공격
+	if usable.is_empty():
+		usable = list
+	# 같은 종류 먼저 뺀다 (뛰어들기도 내려치기 종류 — 초충도 개구리 땅 파고 덮치기↔내려치기가 번갈아 '같은 공격 두 번',
+	# test_boss_balance_sim 18.1b). 다 같은 종류뿐일 때만 꼴로 뺀다 (정예 바탕 [내려치기, 뛰어들기]는 번갈아).
+	var last_k := last_kind % 100 if last_kind >= 0 else -1
+	var pool: Array = usable.filter(func(a: EnemyAttackData) -> bool: return int(a.kind) != last_k)
+	if pool.is_empty():
+		pool = usable.filter(func(a: EnemyAttackData) -> bool: return shape_of(a) != last_kind)
+	if pool.is_empty():
+		pool = usable
+	var near: Array = pool.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)
+	if near.is_empty():
+		var far: EnemyAttackData = pool[0]
+		for a in pool:
+			if (a as EnemyAttackData).trigger_range > far.trigger_range:
+				far = a
+		return far
+	return near[mini(int(roll * near.size()), near.size() - 1)]

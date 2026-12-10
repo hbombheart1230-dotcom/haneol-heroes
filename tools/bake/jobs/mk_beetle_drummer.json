@@ -1,0 +1,74 @@
+{
+  "name": "mk_beetle_drummer",
+  "model": "res://assets/models/meshy/mk_beetle_drummer/web.glb",
+  "ortho_size": 2.4,
+  "frame": 256,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.0,
+    "line_px": 1.6,
+    "wash_amount": 0.25,
+    "grain": 0.0
+  },
+  "lossy_quality": 0.75,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/cc_beetle/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "run",
+      "src": "Walk Fight Forward",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/cc_beetle/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "attack",
+      "src": "Heavy Hammer Swing",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/cc_beetle/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "hit",
+      "src": "Hit Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/cc_beetle/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "fly",
+      "src": "Fall_Down",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "start": 1.0,
+      "end": 1.7
+    },
+    {
+      "key": "death",
+      "src": "Fall_Down",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "start": 1.0,
+      "end": 2.4
+    }
+  ],
+  "light": {
+    "key": 1.7,
+    "ambient": 1.1
+  }
+}

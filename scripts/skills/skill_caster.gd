@@ -6,8 +6,14 @@ extends Node2D
 ##   짧게 눌렀다 뗌            → kit.tap
 ##   길게 눌러 충전 후 뗌      → kit.charge (이동하며 충전 가능)
 ##   회피 성공 후 counter_window 안 누름 → kit.counter (최우선, 기획서 §6.3)
+## 탭 연타 (kit.tap_combo, 한 손 제스처만): 제자리 탭 = 평타 한 타, combo_hits타 뒤 탭 = kit.tap 마무리 (TapCombo).
+## 나눈 것: 진행 목록 SkillRuns, 한 손 제스처 SkillGesture, 탭 연타 TapChain, 누름·뗌·발동·매 프레임 SkillFlow (바깥에서 부르는 이름은 여기 그대로).
 
 signal skill_cast(slot: Slot, hits: int)
+## 누르는 순간 (여러 프레임 기술도 시작할 때 한 번): 영웅 시전 동작용. def = 실제로 쓰인 기술.
+signal skill_started(slot: Slot, def: SkillDef)
+## 손 연타가 이어진 타 수 (평타가 적에 닿을 때 1·2·3, 원거리 평타는 쏠 때, 마무리 = combo_hits + 1): 연타 글씨용.
+signal combo_count(n: int)
 
 enum Slot { NONE, TAP, DASH, CHARGE, COUNTER }
 
@@ -22,17 +28,47 @@ enum Slot { NONE, TAP, DASH, CHARGE, COUNTER }
 @export var hit_stop_enabled: bool = true
 
 var input := SkillInput.new()
+## 4타 자동(AutoFinishData)을 쓰는지 — 부른 동료 영웅(AllyHero)은 끈다.
+var auto_finish_on: bool = true
+var _charge_marker: ChargeMarker
+var finisher_cue := FinisherCue.new()  # 다음 탭이 마무리면 발밑 금빛 고리
+## 충전 조준 (charge_aim 기술): 모으는 동안 잡은 방향과 바닥 길 표시.
+var aim := ChargeAim.new()
 ## 적 목록 공급자. 테스트에서 교체할 수 있다.
 var enemy_source: Callable = func() -> Array: return get_tree().get_nodes_in_group(Enemy.GROUP)
 
 var _cd := {Slot.TAP: 0.0, Slot.DASH: 0.0, Slot.CHARGE: 0.0, Slot.COUNTER: 0.0}
 ## 회피 성공 후 남은 반격 가능 시간(초).
 var _counter_left: float = 0.0
-## 진행 중인 기술: [[slot, SkillRun], ...]
-var _runs: Array = []
+## 진행 중인 기술 (SkillRuns).
+var runs := SkillRuns.new()
+## 탭 연타 상태와 손 평타를 낼 자동 공격 (영웅의 AutoAttack).
+var combo := TapCombo.new()
+## 내닫아 치기: 내닫기가 적에 닿으면 둘째 기술 (kit.dash_auto).
+var dash_auto := DashAutoSkill.new()
+var _attack: AutoAttack
+## 마지막으로 낸 충전 기술의 모은 정도 (0~1): 다 모아 맞히면 점수 (ScoreFeed).
+var last_charge: float = 0.0
+## 내닫기 뒤 자동 둘째 기술이 겨눌 쪽 (영웅 → 적 벡터, DashAutoSkill 대신 겨눔). 다음 DASH 발동 한 번에 쓰고 비운다.
+var dash_aim := Vector2.ZERO
+## 이번 cast가 칼 박힘 마무리면 그 데이터 (TapChain이 cast 동안만 넣는다 → SkillContext·시전 흔들림).
+var finisher_bite: BladeBiteData
+
+
+const GROUP := &"skill_casters"
+
+
+## 이 영웅의 캐스터가 멈춤을 껐는지 (영웅 자식이든 옆에 두든 player로 찾는다, 없으면 켬).
+static func hit_stop_on_for(tree: SceneTree, who: Node) -> bool:
+	for c in tree.get_nodes_in_group(GROUP):
+		if (c as SkillCaster).player == who and not (c as SkillCaster).hit_stop_enabled:
+			return false
+	return true
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	show_behind_parent = true  # 충전 표시는 바닥 (영웅 그림 아래)
 	if kit == null and player and player.hero:
 		kit = player.hero.kit
 	apply_kit(kit)
@@ -50,8 +86,19 @@ func apply_kit(k: SkillKit) -> void:
 
 ## 회피 성공 (Player.evaded). 반격 시간을 연다.
 func on_evade() -> void:
+	if player and player.last_evade_ranged:
+		return  # 원거리 회피는 튕겨내기만 (ArrowDeflect) — 반격 시간·휘청은 근접 회피에만 (사용자 2026-12-05 '다')
 	if kit and kit.counter:
 		_counter_left = kit.counter_window
+	var pd := ParryFeelData.get_default()  # 회피 성공 둘레 적 휘청 (전투 쪽이라 시뮬에도 들어감, 연출은 ParryFx)
+	if player and pd.stagger_radius > 0.0 and pd.stagger_time > 0.0:
+		EnemyHits.parry_near(enemy_source.call(), player.global_position, pd.stagger_radius, pd.stagger_time, pd.stagger_cooldown)
+
+
+## 우두머리 카운터 신호 (BossCounter): 회피 없이도 seconds초 반격 시간을 연다.
+func open_counter(seconds: float) -> void:
+	if kit and kit.counter:
+		_counter_left = maxf(_counter_left, seconds)
 
 
 func counter_time_left() -> float:
@@ -66,7 +113,7 @@ func is_counter_open() -> bool:
 func _instant_slot() -> Slot:
 	if is_counter_open():
 		return Slot.COUNTER
-	if _dash_link() and is_ready(Slot.DASH):
+	if _dash_link_casts() and is_ready(Slot.DASH):
 		return Slot.DASH
 	return Slot.NONE
 
@@ -95,6 +142,15 @@ func is_ready(slot: Slot) -> bool:
 	return def_of(slot) != null and float(_cd[slot]) <= 0.0
 
 
+func cooldown_left(slot: Slot) -> float:
+	return float(_cd[slot])
+
+
+## 쿨타임을 바로 끝낸다 (조작 안내가 그 기술 단계를 열 때: 앞서 쓴 쿨타임에 막혀 기다리지 않게).
+func reset_cooldown(slot: Slot) -> void:
+	_cd[slot] = 0.0
+
+
 ## 0~1, 남은 쿨타임 비율.
 func cooldown_ratio(slot: Slot) -> float:
 	var d := def_of(slot)
@@ -107,6 +163,11 @@ func _dash_link() -> bool:
 	return player != null and kit != null and player.in_dash_link(kit.dash_link_window)
 
 
+## 내닫는 중·직후 입력이 둘째 기술이 되는지 (내닫아 치기를 켜면 아니다: 둘째 기술은 닿을 때 저절로).
+func _dash_link_casts() -> bool:
+	return _dash_link() and not kit.dash_auto
+
+
 ## 지금 버튼을 누르거나 떼면 발동할 기술 (버튼 표시용).
 func preview_slot() -> Slot:
 	if input.state == SkillInput.State.CHARGING:
@@ -115,138 +176,91 @@ func preview_slot() -> Slot:
 	return instant if instant != Slot.NONE else Slot.TAP
 
 
-## 스킬 버튼 누름. 반환: 이 터치를 스킬 손가락으로 받았으면 true.
+## 스킬 버튼 누름·뗌 (SkillFlow). 누름 반환: 이 터치를 스킬 손가락으로 받았으면 true.
 func on_press(index: int, time: float) -> bool:
-	# 버튼이 우선: 아직 판정 전인 제스처 누름은 버린다.
-	if input.is_from(SkillInput.Source.GESTURE) and input.state == SkillInput.State.PRESSED:
-		input.reset()
-	if player == null or kit == null or player.is_dead() or not input.press(index, time):
-		return false
-	var instant := _instant_slot()
-	if instant != Slot.NONE:
-		input.consume()
-		cast(instant)
-	return true
+	return SkillFlow.on_press(self, index, time)
 
 
 func on_release(index: int, time: float) -> Slot:
-	# 죽은 뒤에는 누르고 있던 입력을 떼도 발동하지 않는다 (Codex edeb579 지적).
-	if player == null or player.is_dead():
-		input.reset()
-		return Slot.NONE
-	var r := input.release(index, time)
-	match r["kind"]:
-		"tap":
-			# 반격 시간이거나, 누른 뒤 탭 판정 전에 대시가 나갔다면 그 기술 (선입력).
-			var instant := _instant_slot()
-			if instant != Slot.NONE:
-				cast(instant)
-				return instant
-			if is_ready(Slot.TAP):
-				cast(Slot.TAP)
-				return Slot.TAP
-		"charge":
-			if is_ready(Slot.CHARGE):
-				cast(Slot.CHARGE, float(r["charge"]))
-				return Slot.CHARGE
-	return Slot.NONE
+	return SkillFlow.on_release(self, index, time)
 
 
 func cancel_input() -> void:
 	input.reset()
 
 
-# --- 한 손 제스처 (이동 손가락) ---
-#   제자리 짧게 탭            → tap (대시 직후면 dash 기술)
-#   제자리 꾹 누르기 → 충전   → 그대로 드래그해 이동 가능 → 떼면 charge
-#   tap_slop 이상 움직이면 그 누름은 이동이므로 스킬 없음
+# --- 한 손 제스처 (이동 손가락, SkillGesture) ---
 
-var _gesture_origin: Vector2 = Vector2.ZERO
+var gesture := SkillGesture.new()
 
 
 func gesture_down(index: int, pos: Vector2, time: float) -> bool:
-	if player == null or kit == null or player.is_dead():
-		return false
-	if not input.press(index, time, SkillInput.Source.GESTURE, kit.gesture_hold_threshold):
-		return false
-	_gesture_origin = pos
-	return true
+	return gesture.down(self, index, pos, time)
 
 
 func gesture_move(index: int, pos: Vector2, time: float) -> void:
-	if not input.is_from(SkillInput.Source.GESTURE) or input.index != index:
-		return
-	input.update(time)
-	if input.state == SkillInput.State.PRESSED and pos.distance_to(_gesture_origin) > kit.gesture_tap_slop:
-		input.reset()
+	gesture.move(self, index, pos, time)
 
 
 func gesture_up(index: int, time: float) -> Slot:
-	if not input.is_from(SkillInput.Source.GESTURE) or input.index != index:
-		return Slot.NONE
-	return on_release(index, time)
+	return gesture.up(self, index, time)
 
 
-## 이동 손가락을 뗄 때 대시 중·직후면 dash 기술, 반격 시간이면 반격
-## (실기기 피드백: 튕기고 탭은 너무 안 나옴). 반환: 발동했으면 true.
+## 이동 손가락을 뗄 때 대시 중·직후면 dash 기술, 반격 시간이면 반격. 반환: 발동했으면 true.
 func try_dash_release() -> bool:
-	if player == null or player.is_dead():
-		return false
-	var slot := Slot.COUNTER if is_counter_open() and _dash_link() else Slot.NONE
-	if slot == Slot.NONE and _dash_link() and is_ready(Slot.DASH):
-		slot = Slot.DASH
-	if slot == Slot.NONE:
-		return false
-	cast(slot)
-	# 판정 전인 버튼 누름은 이 파도격에 합쳐진다 (손 뗄 때 해룡참 추가 발동 방지, Codex dc73e07 지적).
-	if input.is_from(SkillInput.Source.BUTTON) and input.state == SkillInput.State.PRESSED:
-		input.consume()
-	return true
+	return gesture.dash_release(self)
 
 
 ## 플릭(대시) 등으로 이 제스처를 스킬 없이 끝낸다.
 func gesture_cancel(index: int) -> void:
-	if input.is_from(SkillInput.Source.GESTURE) and input.index == index:
-		input.reset()
+	gesture.cancel(self, index)
 
 
 func is_gesture_charging() -> bool:
-	return input.is_from(SkillInput.Source.GESTURE) and input.state == SkillInput.State.CHARGING
+	return gesture.is_charging(self)
 
 
-## 쿨타임을 걸고 기술을 발동한다. 반환: 진행 상태.
-func cast(slot: Slot, charge: float = 0.0) -> SkillRun:
-	var d := def_of(slot)
-	if d == null or player == null or player.is_dead():
-		return null
-	_cd[slot] = d.cooldown
+# --- 탭 연타 (A안) ---
+
+## 제자리 탭 하나 (TapChain): 평타 한 타, 연계가 찼으면 tap 기술 마무리, 너무 빠르면 잠깐 기억.
+func combo_tap() -> Slot:
+	return TapChain.tap(self)
+
+
+## 손 평타 최소 간격(초) (TapChain).
+func tap_gap() -> float:
+	return TapChain.gap(self)
+
+
+func auto_attack() -> AutoAttack:
+	if _attack == null and player:
+		_attack = player.get_node_or_null("AutoAttack") as AutoAttack
+		if _attack:
+			TapChain.wire(self, _attack)  # 자동 평타·손 평타·내닫기를 연타 수에 잇는다
+	return _attack
+
+
+## 쿨타임을 걸고 기술을 발동한다 (SkillFlow.cast). 반환: 진행 상태.
+## damage_scale: 피해 배율 (탭 연타 마무리), cd: 0 이상이면 이 쿨타임.
+func cast(slot: Slot, charge: float = 0.0, damage_scale: float = 1.0, cd: float = -1.0) -> SkillRun:
 	if slot == Slot.COUNTER:
-		_counter_left = 0.0
-	var run := d.cast(_context(), charge)
-	if run.finished:
-		skill_cast.emit(slot, run.hits)
-	else:
-		_runs.append([slot, run])
-	return run
+		BossCounter.on_counter_cast(enemy_source.call() if enemy_source.is_valid() else [])  # 금빛 창 안의 반격 (우두머리 카운터 신호)
+	return SkillFlow.cast(self, slot, charge, damage_scale, cd)
 
 
+## 매 프레임: 쿨타임·반격 시간·연타·선입력·진행 (SkillFlow.tick).
 func tick(delta: float, time: float) -> void:
-	for k in _cd.keys():
-		_cd[k] = maxf(float(_cd[k]) - delta, 0.0)
-	_counter_left = maxf(_counter_left - delta, 0.0)
-	# 선입력: 버튼을 누른 채(탭 판정 전) 대시가 시작되거나 반격 시간이 열리면 그 기술로 (반격 우선, Codex e593772 지적).
-	if input.is_from(SkillInput.Source.BUTTON) and input.state == SkillInput.State.PRESSED \
-			and player and (player.is_dashing() or is_counter_open()):
-		var instant := _instant_slot()
-		if instant != Slot.NONE:
-			input.consume()
-			cast(instant)
-	input.update(time)
-	for entry in _runs.duplicate():
-		var run: SkillRun = entry[1]
-		if run.tick(delta):
-			_runs.erase(entry)
-			skill_cast.emit(entry[0], run.hits)
+	SkillFlow.tick(self, delta, time)
+
+
+func cancel_runs() -> void:  # 그만둘 수 있는 기술 진행만 그만둔다 (ZoneHop: 구역을 넘기 전)
+	for slot in runs.cancel():  # 아직 하나도 안 친 기술은 안 나간 것: 쿨타임을 돌려준다 (18.2 보고)
+		_cd[slot] = 0.0
+
+
+## 기술 밖(평타 3타 먹 웅덩이 등)에서 쓰는 같은 도구.
+func context() -> SkillContext:
+	return _context()
 
 
 func _context() -> SkillContext:
@@ -260,14 +274,37 @@ func _context() -> SkillContext:
 	return ctx
 
 
+## 충전 중인지 (영웅 모으는 자세용).
+func is_charging() -> bool:
+	return _is_charging_alive()
+
+
+## 살아서 모으는 중인지 (죽으면 손을 떼기 전이라도 표시·입자·번쩍임 없음).
+func is_charging_alive() -> bool:
+	return _is_charging_alive()
+
+
+func _is_charging_alive() -> bool:
+	return input.state == SkillInput.State.CHARGING and player != null and not player.is_dead()
+
+
+## 영웅별 충전 표시 (영웅이 바뀌면 다시 만든다).
+func _marker() -> ChargeMarker:
+	var d := player.hero.charge_marker if player and player.hero else null
+	if _charge_marker == null or _charge_marker.data != d:
+		var m := ChargeMarker.new(d)
+		m.carry_from(_charge_marker)
+		_charge_marker = m
+	return _charge_marker
+
+
 func _physics_process(delta: float) -> void:
 	tick(delta, Time.get_ticks_usec() / 1_000_000.0)
+	ChargeView.tick(self, delta)
+	finisher_cue.tick(self, delta)
 	queue_redraw()
 
 
 func _draw() -> void:
-	# 충전 중 표시: 플레이어 발밑 고리
-	if input.state != SkillInput.State.CHARGING:
-		return
-	var c := input.charge_ratio(Time.get_ticks_usec() / 1_000_000.0)
-	draw_arc(Vector2.ZERO, 36.0 + 20.0 * c, -PI / 2, -PI / 2 + TAU * maxf(c, 0.02), 32, Color(0.4, 0.8, 1.0, 0.9), 5.0)
+	ChargeView.draw(self)  # 충전 중 표시: 플레이어 발밑 (show_behind_parent로 영웅 그림 아래)
+	finisher_cue.draw(self)

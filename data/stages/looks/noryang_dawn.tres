@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StageLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stage_look.gd" id="1_look"]
+
+; 노량 지옥 국면 "동틀 녘" (BossPhaseData.look): 밤 보정(noryang_night)에서 바닥 색 입힘 값만 밝고 따뜻하게 — 그리기 호출 그대로.
+; 붉은 예고가 묻히지 않게 붉은 쪽이 아니라 금빛·분홍 기운만 조금.
+
+[resource]
+script = ExtResource("1_look")
+value_mult = 0.96
+saturation = 0.72
+contrast = 1.25
+pivot = 0.3
+shadow_tint = Color(0.12, 0.1, 0.2, 1)
+light_tint = Color(1, 0.9, 0.78, 1)
+tint_mix = 0.4
+tint_split = 0.3
+hero_light_color = Color(1, 0.9, 0.7, 0.28)
+hero_light_radius = 130.0

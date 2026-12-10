@@ -1,0 +1,241 @@
+class_name EnemyLeap
+extends Node2D
+## 솟기·뛰기 한 동작 (EnemyAttackData.leap, boss_identity_options.md — 초충도 개구리 땅굴 솟기·사마귀 굴착·한산 정예 뱃전 뛰어들기):
+## 예고가 시작되면 몸이 사라지고 (뛰어오름 JUMP / 땅에 숨음 BURROW) 먹 그림자만 남아 영웅을 leap_follow_speed로 따라간다.
+## 끝 leap_lock초는 그 자리에 멈추고 (피할 틈), 예고가 끝나면 그 자리에 몸이 다시 나타나며 내려친다 (SLAM 반경 그대로).
+## 그동안 몸은 맞지 않는다 (Health.damageable 끔). 예고가 끊기거나 죽으면 바로 원래대로. 그림자는 먹 (빨강은 예고 고리에만).
+## 이 노드가 그림자이자 상태다 (적의 자식, 예고 동안만).
+
+const NODE := &"EnemyLeap"
+## 숨기지 않는 자식 (예고 고리 테두리).
+const KEEP := [&"TelegraphRim"]
+
+var enemy: Enemy
+var style: int = 0
+var color: Color = Color(0.05, 0.04, 0.06, 0.55)
+var radius: float = 60.0
+var _hidden: Array[CanvasItem] = []
+var _was_damageable := true
+var _t := 0.0
+var _counted := false
+## 땅굴 자취: [세계 자리, 방향, 나이] (LeapFeelData 자취 값).
+var _trail: Array = []
+
+## 지금 숨어 있는(뛰기·땅굴 예고 중인) 적 수 — 위험 예고 상한 LeapFeelData.max_at_once.
+static var live: int = 0
+
+
+## 판 시작·시뮬 (main.gd, BossSim.reset_globals): 앞 판에서 _exit_tree를 못 타고 남은 셈을 비운다 (통합 18.8 Codex).
+static func reset() -> void:
+	live = 0
+
+
+## 있으면 그림자가 영웅 대신 이 자리로 간다 (EnemyAttackData.land_behind — on_windup이 넣고, 몸이 나타나면 지움).
+const LEAP_GOAL := &"leap_goal"
+## 무리 뛰기 표시 (공격 자료 meta, GroupCharge가 단다): 동시 상한을 한 사건으로 센다.
+const GROUP := &"leap_group"
+
+
+static func of(e: Enemy) -> EnemyLeap:
+	return e.get_node_or_null(NodePath(String(NODE))) as EnemyLeap if e else null
+
+
+static func is_hidden(e: Enemy) -> bool:
+	return of(e) != null
+
+
+## 예고 시작 (EnemyActions.on_windup): 이 공격이 솟기·뛰기면 몸을 숨기고 그림자를 깐다.
+static func start(e: Enemy) -> void:
+	var d := e.attack.data if e.attack else null
+	if d == null or not d.leap or of(e) != null:
+		return
+	var s := EnemyLeap.new()
+	s.name = String(NODE)
+	s.enemy = e
+	s.style = d.leap_style
+	s.color = d.leap_shadow_color
+	s.radius = e.body_radius * e.size_mult * 1.3
+	s.z_index = -1
+	var show_body := s.style == EnemyAttackData.LeapStyle.JUMP and LeapFeelData.default().jump_show_body  # 뛰기는 몸이 보이게 떠오름 (lift), 땅굴만 숨김
+	for c in e.get_children():
+		if show_body and c == e.sprite:
+			continue
+		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(StringName(c.name)):
+			(c as CanvasItem).visible = false
+			s._hidden.append(c)
+	if d.leap_behind_px > 0.0:  # 그림자 걸음: 사라지는 자리에 연기
+		puff(e)
+	if e.health:
+		s._was_damageable = e.health.damageable
+		e.health.damageable = false  # 숨은 동안은 맞지 않는다
+	e.add_child(s)
+	live += 1
+	s._counted = true
+
+
+## 뛰기·땅굴 예고를 지금 시작해도 되나 (EnemyAttack 시작 조건): 동시에 LeapFeelData.max_at_once까지.
+static func can_start(d: EnemyAttackData) -> bool:
+	var cap := LeapFeelData.default().max_at_once
+	if d != null and d.has_meta(GROUP):  # 무리 뛰기(GroupCharge)는 한 사건 = 위험 예고 한 종류로 셈 (사용자 12-08 '물결마다 함께 뛰는 사건')
+		return true
+	return d == null or not d.leap or cap <= 0 or live < cap
+
+
+## 뛰기 몸이 떠 있는 높이(px, EnemySprite가 그림을 올린다): 따라가는 동안 jump_rise 몫에 꼭대기까지 오르고, 끝 멈춤(leap_lock) 동안 떨어진다.
+static func lift(e: Enemy) -> float:
+	var s := of(e)
+	var a := e.attack if e else null
+	if s == null or s.style != EnemyAttackData.LeapStyle.JUMP or a == null or a.state != EnemyAttack.State.WINDUP:
+		return 0.0
+	var f := LeapFeelData.default()
+	var left := a.windup_left()
+	var lock := maxf(a.data.leap_lock, 0.01)
+	if left <= lock:
+		return f.jump_height * pow(left / lock, 2.0)  # 떨어짐 (끝에 빨라짐)
+	var total := maxf(a._windup_total, a.data.windup)  # 처음 쓰는 기술의 늘어난 예고까지 (독립 검토)
+	var follow := maxf(total - lock, 0.01)
+	var u := clampf((total - left) / (follow * maxf(f.jump_rise, 0.01)), 0.0, 1.0)
+	return f.jump_height * (1.0 - pow(1.0 - u, 2.0))  # 솟음 (처음 빠름)
+
+
+## 땅굴이 따라가는 동안 예고 채움·테두리를 숨기나 (EnemyArt.telegraph_part): 흙 둔덕 자취만 보이다 내려치기 burrow_tell_show초 전부터 빨강.
+static func tell_hidden(e: Enemy) -> bool:
+	var s := of(e)
+	if s == null or s.style != EnemyAttackData.LeapStyle.BURROW or e.attack == null:
+		return false
+	var f := LeapFeelData.default()
+	if f.burrow_tell_show <= 0.0 or (e.data and e.data.is_boss and not f.burrow_tell_late_boss):
+		return false
+	return e.attack.windup_left() > maxf(f.burrow_tell_show, e.attack.data.leap_lock)
+
+
+## 매 프레임 (Enemy, 공격 틱 앞): 예고 중이면 그림자(=몸 자리)가 영웅을 따라가고, 끝 leap_lock초는 멈춘다. 예고가 아니면 원래대로.
+static func tick(e: Enemy, delta: float) -> void:
+	var s := of(e)
+	if s == null:
+		return
+	var a := e.attack
+	if a == null or a.state != EnemyAttack.State.WINDUP or e.health == null or e.health.is_dead():
+		s._restore()
+		return
+	var p := MetaRef.valid(e.target) as Node2D
+	if a.windup_left() > a.data.leap_lock:  # 따라가는 동안
+		if p and e._stun_left <= 0.0 and not e.is_frozen():  # 기절·멈춤 중엔 그림자도 멈춤 (예고 시간도 멈추니, 독립 검토 40dc9dbb)
+			if a.data.leap_behind_px > 0.0 and p is Player:  # 그림자 걸음: 영웅 등 뒤 (돌면 따라 돈다)
+				e.set_meta(LEAP_GOAL, behind_goal(p as Player, a.data.leap_behind_px))
+			var goal: Vector2 = e.get_meta(LEAP_GOAL) if e.has_meta(LEAP_GOAL) else p.global_position  # 정해 둔 착지 자리 (창 개구리: 영웅 뒤)
+			var next := e.global_position.move_toward(goal, a.data.leap_follow_speed * delta)
+			e.global_position = EnemyActions.charge_stop(e, next) if e.data and e.data.boss_feel else next  # 벽·장애물 앞에서 멈춤
+		a._evaded = false  # 피하기는 멈춘 뒤(leap_lock)부터: 일찍 빠져나가 '피함'이 굳던 것 (독립 검토 40dc9dbb)
+		a._was_inside = false
+	a.target_point = e.global_position  # 내려칠 자리 = 그림자 자리 (예고 고리도 따라감)
+	a.aim_origin = e.global_position
+
+
+## 내려침 (EnemyActions.on_attack_result): 몸이 다시 나타난다.
+static func land(e: Enemy) -> void:
+	var s := of(e)
+	if s:
+		var f := LeapFeelData.default()
+		if s.style == EnemyAttackData.LeapStyle.JUMP and f.land_vfx:  # 착지 먹 먼지
+			Feedback.vfx_burst(f.land_vfx, e.global_position, Vector2.UP)
+		s._restore()
+
+
+func _uncount() -> void:
+	if _counted:
+		live = maxi(live - 1, 0)
+		_counted = false
+
+
+func _exit_tree() -> void:
+	_uncount()
+
+
+## 영웅 등 뒤 gap 자리 (영웅이 보는 쪽 반대, 걸을 수 있는 곳 안).
+static func behind_goal(p: Player, gap: float) -> Vector2:
+	var goal := ReadMoves.back_spot(p.global_position, ReadMoves.hero_look(p), gap)
+	return WalkArea.clamp_point(p.walk_area, goal) if p.walk_area.size() >= 3 else goal
+
+
+## 그림자 걸음 연기 (공격의 smoke_vfx, 없으면 없음).
+static func puff(e: Enemy) -> void:
+	var d := e.attack.data if e.attack else null
+	if d and d.smoke_vfx:
+		Feedback.vfx_burst(d.smoke_vfx, e.global_position, Vector2.UP)
+
+
+func _restore() -> void:
+	_uncount()
+	if is_instance_valid(enemy):
+		enemy.remove_meta(LEAP_GOAL)
+		if enemy.attack and enemy.attack.data and enemy.attack.data.leap_behind_px > 0.0:
+			puff(enemy)  # 나타나는 자리에 연기
+	for c in _hidden:
+		if is_instance_valid(c):
+			c.visible = true
+	_hidden.clear()
+	if is_instance_valid(enemy) and enemy.health:
+		enemy.health.damageable = _was_damageable
+	queue_free()
+	name = String(NODE) + "_done"  # 같은 프레임에 다시 찾지 않게
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if style == EnemyAttackData.LeapStyle.BURROW:
+		_grow_trail(delta)
+	queue_redraw()
+
+
+## 지나온 자리에 흙 둔덕 획을 남기고 옅게 한다 (그림은 _draw_trail, 같은 붓 결 그림이라 묶음 하나).
+func _grow_trail(delta: float) -> void:
+	var f := LeapFeelData.default()
+	for t: Array in _trail:
+		t[2] += delta
+	while not _trail.is_empty() and (_trail[0][2] >= f.trail_life or _trail.size() >= maxi(f.trail_max, 1)):
+		_trail.pop_front()
+	var at := global_position
+	var last: Vector2 = _trail[-1][0] if not _trail.is_empty() else Vector2.INF
+	if last == Vector2.INF or at.distance_to(last) >= f.trail_every_px:
+		var dir := (at - last).normalized() if last != Vector2.INF else Vector2.RIGHT
+		_trail.append([at, dir, 0.0])
+
+
+func _draw_trail() -> void:
+	var f := LeapFeelData.default()
+	var k := enemy.size_mult if is_instance_valid(enemy) else 1.0
+	for t: Array in _trail:
+		var fade := 1.0 - float(t[2]) / maxf(f.trail_life, 0.01)
+		var d: Vector2 = t[1]
+		var ln := f.trail_len * k
+		var w := f.trail_width * k * (0.6 + 0.4 * fade)
+		draw_set_transform(to_local(t[0]), d.angle(), Vector2(1.0, 0.55))  # 납작한 둔덕 (붓 결 그림, 기본 도형 금지 12-02)
+		draw_texture_rect(InkPaint.EDGE, Rect2(-ln * 0.5, -w * 0.5, ln, w), false, Color(color, f.trail_alpha * fade))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw() -> void:
+	if style == EnemyAttackData.LeapStyle.BURROW:
+		_draw_trail()
+	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
+	var r := radius * (0.9 + 0.12 * k)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)
+	InkPaint.wash(self, Vector2.ZERO, r, Color(color, color.a * (0.7 + 0.3 * k)))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if style == EnemyAttackData.LeapStyle.BURROW:  # 땅 밑: 솟은 흙 둔덕 — 끊긴 붓 획 셋 (온 고리는 매끈한 원으로 읽힘, 그림 검사 46850370632)
+		for i in 3:
+			var a0 := _t * 0.6 + i * TAU / 3.0 + 0.35 * sin(_t * 1.7 + i)
+			var rr := r * (0.82 + 0.1 * i)
+			var pts := PackedVector2Array()
+			for j in 7:
+				var a := a0 + TAU * 0.22 * j / 6.0
+				pts.append(Vector2(cos(a) * rr, sin(a) * rr * 0.55))  # 그림자처럼 납작하게
+			var th := 7.0 - i
+			var col := Color(color, color.a * (0.95 - 0.15 * i))
+			for j in range(1, pts.size()):  # 마디마다 붓 결 그림 (InkPaint.EDGE)
+				var d := pts[j] - pts[j - 1]
+				var w := th * (1.0 - 0.5 * float(j) / pts.size())  # 끝으로 갈수록 가늘게
+				draw_set_transform(pts[j - 1], d.angle(), Vector2.ONE)
+				draw_texture_rect(InkPaint.EDGE, Rect2(-d.length() * 0.12, -w * 0.5, d.length() * 1.24, w), false, col)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

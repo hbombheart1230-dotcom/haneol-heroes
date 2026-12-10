@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/enemies/cc_tadpole.tres" id="2_tad"]
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack2"
+bypass_cap = true
+trigger_range = 500.0
+windup = 0.9
+radius = 0.0
+damage = 0
+cooldown = 4.0
+recovery = 0.6
+spawn_on_strike = ExtResource("2_tad")
+spawn_cap = 6
+spawn_count = 4
+spawn_gap = 190.0
+spawn_arc = 300.0
+draw_name = "올챙이 떼"
+draw_tags = PackedStringArray("summon")

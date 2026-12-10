@@ -1,12 +1,26 @@
 [gd_resource type="Resource" script_class="StageTheme" format=3]
 
+[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc.tres" id="f_form"]
+[ext_resource type="Resource" path="res://data/stages/guests/manchuria_395.tres" id="g_guests"]
+[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_wide.tres" id="f_wide"]
+[ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="f_script"]
+[ext_resource type="Resource" path="res://data/formations/manchuria_khitan_arc_w1.tres" id="f_w1"]
 [ext_resource type="Resource" path="res://data/breakables/manchuria_395.tres" id="b_manchuria_395"]
+[ext_resource type="Resource" path="res://data/stages/looks/manchuria_395.tres" id="look"]
+[ext_resource type="Resource" path="res://data/stages/looks/manchuria_field.tres" id="look_field"]
 [ext_resource type="Script" path="res://scripts/world/stage_theme.gd" id="1_theme"]
+[ext_resource type="Resource" path="res://data/stages/hazards/manchuria_fire.tres" id="h_fire"]
+[ext_resource type="Script" path="res://scripts/data/stage_hazard_data.gd" id="h_script"]
+; 전장 사건 (12-08)
+[ext_resource type="Resource" path="res://data/stages/hazards/manchuria_blizzard.tres" id="ev_manchuria_blizzard"]
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="3_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/elite_warrior_captain.tres" id="e_elite_warrior_captain"]
 [ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="e_chaser"]
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="e_archer"]
 [ext_resource type="Resource" path="res://data/enemies/heavy.tres" id="e_heavy"]
 [ext_resource type="Resource" path="res://data/enemies/elite_warrior.tres" id="e_elite"]
+[ext_resource type="Resource" path="res://data/enemies/khitan_bow_captain.tres" id="e_bow_captain"]
+[ext_resource type="Resource" path="res://data/enemies/khitan_shaman.tres" id="e_shaman"]
 [ext_resource type="Resource" path="res://data/enemies/boss_general.tres" id="e_boss"]
 [ext_resource type="Texture2D" path="res://assets/props/manchuria/cart.png" id="p_cart"]
 [ext_resource type="Texture2D" path="res://assets/props/manchuria/fence.png" id="p_fence"]
@@ -20,10 +34,136 @@
 [ext_resource type="Texture2D" path="res://assets/props/manchuria/spear_grass.png" id="p_spear_grass"]
 [ext_resource type="Texture2D" path="res://assets/props/manchuria/spears.png" id="p_spears"]
 [ext_resource type="Texture2D" path="res://assets/props/manchuria/wheel.png" id="p_wheel"]
-[ext_resource type="AudioStream" path="res://assets/audio/music/manchuria_395.ogg" id="2_music"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/full/manchuria_a.ogg" id="2_music"]
+[ext_resource type="Resource" path="res://data/songs/manchuria_395.tres" id="song"]
+
+[ext_resource type="Resource" path="res://data/stages/hazards/manchuria_fire_palisade.tres" id="h_fire_palisade"]
+[ext_resource type="Resource" path="res://data/stages/hazards/manchuria_fire_camp.tres" id="h_fire_camp"]
+[ext_resource type="Script" path="res://scripts/data/zone_data.gd" id="z_script"]
+[ext_resource type="Resource" path="res://data/stages/looks/manchuria_palisade.tres" id="look_palisade"]
+[ext_resource type="Resource" path="res://data/stages/looks/manchuria_camp.tres" id="look_camp"]
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="w_wave"]
+[ext_resource type="Script" path="res://scripts/data/wave_set_data.gd" id="w_set"]
+[ext_resource type="Resource" path="res://data/stages/zones/manchuria_hop_feel.tres" id="hop_feel"]
+[ext_resource type="Resource" path="res://data/vfx/step/manchuria_step_fx.tres" id="step_fx"]
+[ext_resource type="Resource" path="res://data/stages/occluders/manchuria_395.tres" id="occ"]
+[ext_resource type="Resource" path="res://data/stages/edges/manchuria_395.tres" id="bank"]
+
+[sub_resource type="Resource" id="Wave_1"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser")])
+first_count = 8
+max_alive = 8
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_w1")])
+formation_after = PackedInt32Array(999)
+
+[sub_resource type="Resource" id="Wave_2"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser")])
+first_count = 10
+max_alive = 10
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+formation_after = PackedInt32Array(8, 26)
+
+[sub_resource type="Resource" id="Wave_3"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser")])
+first_count = 6
+max_alive = 8
+elite_last = true
+elite_when_left = 2
+elite_group = Array[ExtResource("3_enemy")]([ExtResource("e_elite"), ExtResource("e_bow_captain"), ExtResource("e_shaman")])
+
+[sub_resource type="Resource" id="Wave_4"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_elite_warrior_captain")])
+first_count = 14
+max_alive = 14
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form"), ExtResource("f_form")])
+formation_after = PackedInt32Array(8, 26, 44)
+
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form"), ExtResource("f_form")])
+smarts_formation_after = PackedInt32Array(16, 26)
+smarts_formation_from = PackedInt32Array(2, 2)
+[sub_resource type="Resource" id="Wave_5"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_heavy"), ExtResource("e_heavy"), ExtResource("e_heavy")])
+first_count = 14
+max_alive = 14
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_wide"), ExtResource("f_wide")])
+formation_after = PackedInt32Array(8, 22)
+
+[sub_resource type="Resource" id="Wave_6"]
+script = ExtResource("w_wave")
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_heavy"), ExtResource("e_elite_warrior_captain")])
+first_count = 14
+max_alive = 14
+elite_last = false
+formations = Array[ExtResource("f_script")]([ExtResource("f_wide"), ExtResource("f_wide")])
+formation_after = PackedInt32Array(8, 22)
+
+smarts_formations = Array[ExtResource("f_script")]([ExtResource("f_form")])
+smarts_formation_after = PackedInt32Array(12)
+smarts_formation_from = PackedInt32Array(2)
+[sub_resource type="Resource" id="Waves"]
+script = ExtResource("w_set")
+waves = Array[ExtResource("w_wave")]([SubResource("Wave_1"), SubResource("Wave_2"), SubResource("Wave_3"), SubResource("Wave_4"), SubResource("Wave_5"), SubResource("Wave_6")])
+max_alive = 14
+next_when_left = 2
+refill_each = true
+melee_count_mult = 1.5
+alive_cap_add = 8
+spawn_stagger = 0.06
+xp_mult = 1.3
+call_formation = ExtResource("f_form")
+call_label = "궁수대, 쏴라!"
+guests = ExtResource("g_guests")
+
+[sub_resource type="Resource" id="Zone_field"]
+script = ExtResource("z_script")
+title = "만주 벌판"
+waves = 2
+entry = Vector2(0, 900)
+prompt = "목책으로 내닫기"
+wash = Color(1, 0.84, 0.4, 0.09)
+look = ExtResource("look_field")
+exits = PackedVector2Array(-6, -1330)
+
+[sub_resource type="Resource" id="Zone_palisade"]
+script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("h_fire_palisade"), ExtResource("ev_manchuria_blizzard")])
+title = "목책 방어선"
+waves = 2
+walk_area = PackedVector2Array(-446, -1141, 508, -1141, 591, -840, 664, -518, 654, -135, 654, 156, 737, 488, 571, 737, 508, 985, 425, 1400, -591, 1400, -632, 903, -466, 840, -466, 612, -653, 280, -736, 11, -736, -384, -508, -487, -498, -819)
+entry = Vector2(-6, 1255)
+prompt = "적 본진으로 내닫기"
+background_path = "res://assets/backgrounds/manchuria_palisade.png"
+props = false
+exits = PackedVector2Array(38, -1151)
+look = ExtResource("look_palisade")
+wash = Color(0.6, 0.68, 0.76, 0.17)
+
+[sub_resource type="Resource" id="Zone_camp"]
+script = ExtResource("z_script")
+hazards = Array[ExtResource("h_script")]([ExtResource("h_fire_camp"), ExtResource("ev_manchuria_blizzard")])
+title = "적 본진"
+waves = 2
+walk_area = PackedVector2Array(-384, -1047, 384, -1047, 467, -819, 508, -757, 508, -218, 757, -114, 799, 280, 654, 301, 654, 571, 674, 799, 260, 861, 218, 1442, -301, 1442, -342, 861, -549, 799, -549, -10, -736, -135, -778, -259, -674, -404, -674, -632, -570, -736, -446, -881)
+entry = Vector2(-41, 1276)
+background_path = "res://assets/backgrounds/manchuria_camp.png"
+props = false
+has_boss_at = true
+boss_at = Vector2(-6, -1006)
+look = ExtResource("look_camp")
+wash = Color(0.28, 0.1, 0.42, 0.2)
 
 [resource]
 script = ExtResource("1_theme")
+hazards = Array[ExtResource("h_script")]([ExtResource("h_fire"), ExtResource("ev_manchuria_blizzard")])
 id = &"manchuria_395"
 year_label = "395년"
 title = "만주 벌판"
@@ -33,11 +173,18 @@ spawn_table = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResourc
 spawn_weights = PackedFloat32Array(6, 2, 1)
 unlock_times = PackedFloat32Array(0, 10, 20)
 elite = ExtResource("e_elite")
+waves = SubResource("Waves")
+boss_contrast_color = Color(0.75, 0.88, 1, 1)
+zones = Array[ExtResource("z_script")]([SubResource("Zone_field"), SubResource("Zone_palisade"), SubResource("Zone_camp")])
+zone_hop = ExtResource("hop_feel")
 boss = ExtResource("e_boss")
 card_art = ExtResource("p_flags")
 subtitle = "광개토대왕릉비에 새겨진 비려 정벌의 전장"
 floor_base = Color(0.666, 0.560, 0.473, 1)
 floor_stain = Color(0.28, 0.3, 0.18, 1)
+vignette = 0.4
+look = ExtResource("look")
+camera_zoom = 1.09
 grass_per_mpx = 0.0
 rock_per_mpx = 0.0
 grass_color = Color(0.3, 0.31, 0.17, 0.75)
@@ -46,9 +193,14 @@ clear_radius = 260.0
 seed = 395
 prop_textures = Array[Texture2D]([ExtResource("p_cart"), ExtResource("p_fence"), ExtResource("p_flags"), ExtResource("p_grass"), ExtResource("p_planks"), ExtResource("p_rack"), ExtResource("p_rock_sharp"), ExtResource("p_rocks_big"), ExtResource("p_rocks_grass"), ExtResource("p_spear_grass"), ExtResource("p_spears"), ExtResource("p_wheel")])
 picture_props_per_mpx = 2.0
+song = ExtResource("song")
 music = ExtResource("2_music")
 background_path = "res://assets/backgrounds/manchuria_395.png"
 background_rect = Rect2(-1068, -1711, 2124, 3186)
 prop_inset = 260.0
+walk_area = PackedVector2Array(-870, -1370, 870, -1370, 870, 1370, -870, 1370)
 map_blockers = PackedVector3Array(-695, -1275, 187, -363, -1400, 166, 799, -1213, 228, 457, -1134, 93, 892, -570, 124, -923, -736, 135, -1006, -435, 93, 934, 156, 145, 892, 436, 93, -881, 820, 124, -622, 913, 83, -612, 1120, 73, -944, 1276, 145, 799, 1110, 228, 342, 1276, 145, 965, 1338, 166)
+occluder = ExtResource("occ")
+edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("cart", "rack", "rock_sharp", "rocks_big")
+step_fx = ExtResource("step_fx")

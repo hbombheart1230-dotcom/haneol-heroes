@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="2_patch"]
+
+[sub_resource type="Resource" id="P"]
+script = ExtResource("2_patch")
+radius = 130.0
+slow_mult = 0.7
+duration = 4.5
+color = Color(0.78, 0.68, 0.48, 1)
+alpha = 0.32
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"attack"
+trigger_range = 400.0
+windup = 0.85
+radius = 130.0
+damage = 12
+cooldown = 3.2
+recovery = 0.4
+bypass_cap = true
+patch = SubResource("P")
+draw_name = "모래 장판"
+draw_tags = PackedStringArray("field")

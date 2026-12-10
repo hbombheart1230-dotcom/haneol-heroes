@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SkillGrowthData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_growth_data.gd" id="1_growth"]
+
+[resource]
+script = ExtResource("1_growth")
+card_gate = PackedInt32Array(0, 0, 0, 3, 4)
+max_stage_by_mode = PackedInt32Array(3, 4, 4)
+count_major_cards = false

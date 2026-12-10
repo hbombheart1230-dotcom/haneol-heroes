@@ -21,24 +21,77 @@
     },
     {
       "key": "run",
-      "src": "Run 2",
-      "frames": 6,
-      "fps": 10.0,
-      "loop": true
+      "src": "Walk_Fight_Forward",
+      "frames": 8,
+      "fps": 7.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb"
     },
     {
       "key": "attack",
-      "src": "Draw and Shoot from Back",
+      "src": "Side Shot",
       "frames": 6,
       "fps": 10.0,
-      "loop": false
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_gunner/animated_extra1.glb",
+      "start": 0.9,
+      "end": 2.7,
+      "strike": 2.4,
+      "yaw": 180
     },
     {
       "key": "hit",
       "src": "Hit Reaction",
       "frames": 3,
       "fps": 12.0,
-      "loop": false
+      "loop": false,
+      "times": [
+        0.15,
+        0.35,
+        0.6
+      ]
+    },
+    {
+      "key": "down",
+      "src": "Rightward_Spin",
+      "frames": 8,
+      "fps": 8.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_gunner/animated_extra2.glb",
+      "start": 0.5,
+      "end": 7.1,
+      "times": [
+        0.5,
+        0.9,
+        1.4,
+        1.9,
+        5.3,
+        5.9,
+        6.5,
+        7.1
+      ]
+    },
+    {
+      "key": "fly",
+      "src": "BeHit_FlyUp",
+      "frames": 6,
+      "fps": 12.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_gunner/animated_extra3.glb",
+      "start": 0.05,
+      "end": 0.45
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_gunner/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
     }
   ]
 }

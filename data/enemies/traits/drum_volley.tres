@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MidBossTraitData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/mid_boss_trait_data.gd" id="1_trait"]
+[ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_beat.tres" id="2_beat"]
+
+[resource]
+script = ExtResource("1_trait")
+label = "북 박자 일제히"
+drum_volley = ExtResource("2_beat")

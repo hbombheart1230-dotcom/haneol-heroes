@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+resource_name = "오죽헌 뜰: 먹빛 대숲 (먹청록 뒤 줄, 댓잎 초록 앞 줄) — 2026-12-07 초충도 2 그림을 바꿈"
+blades = 5
+back_color = Color(0.11, 0.18, 0.14, 0.6)
+front_color = Color(0.3, 0.42, 0.28, 0.55)
+shadow_color = Color(0.07, 0.11, 0.09, 0.15)
+jitter = 16.0
+skip_chance = 0.3
+seed = 33

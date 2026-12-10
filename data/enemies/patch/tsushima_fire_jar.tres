@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GroundPatchData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="1_patch"]
+
+[resource]
+script = ExtResource("1_patch")
+radius = 75.0
+slow_mult = 0.85
+duration = 2.0
+cap = 1
+color = Color(0.86, 0.56, 0.18, 1)
+alpha = 0.45
+fade = 0.4
+hurt_frac = 0.015
+hurt_every = 0.5

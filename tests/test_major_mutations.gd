@@ -51,7 +51,7 @@ func test_whirlpool_lingers_and_keeps_hitting() -> void:
 	var s: HaeryongSkill = HERO.kit.tap.duplicate()
 	s.whirl_time = 1.0
 	s.whirl_interval = 0.2
-	var e := _enemy_at(Vector2(60, 0))
+	var e := _enemy_at(Vector2(40, 0))  # 부채 파도가 누르는 순간 닿는 몸 앞 (FanWaveData.near_share)
 	var hp0: int = e.health.current
 	s.cast(ctx, 0.0)
 	var zones := get_children().filter(func(c: Node) -> bool: return c is DamageZone)
@@ -95,7 +95,9 @@ func test_pado_end_burst_hits_at_path_end() -> void:
 
 
 func test_haeil_triple_waves_fan_out() -> void:
-	var s: HaeilSkill = HERO.kit.charge.duplicate()
+	var s: HaeilSkill = (load("res://data/heroes/yi_sun_sin_haeil_wave.tres") as HaeilSkill).duplicate()  # 예전 물결 (원정 도움 순신의 대표 변형). 칼바람 세 갈래는 test_blade_storm
+	s.cut = null
+	s.full_back = HaeilBack.Mode.NONE
 	player.facing = Vector2.RIGHT
 	s.cast(ctx, 1.0)
 	assert_int(_projectiles().size()).is_equal(1)
@@ -119,4 +121,7 @@ func test_counter_radial_blades() -> void:
 	assert_int(ps.size()).is_equal(8)
 	for p in ps:
 		assert_bool((p as Projectile).pierce).is_true()
-		assert_int((p as Projectile).damage).is_equal(s.blade_damage)
+		var r := WaveRake.of(p as Projectile)  # 검기 긁기: 타마다 나눈 합 = 검기 피해
+		assert_int(r.total_damage() if r else (p as Projectile).damage).is_equal(s.blade_damage)
+		if r:
+			assert_bool(r.finale).is_false()  # 멈춤은 반격 자신의 한 번만 (검기가 사라질 때 마무리 멈춤 없음)

@@ -12,7 +12,7 @@ func test_hero_data_loads_with_kit_and_attack() -> void:
 	assert_object(HERO.attack).is_instanceof(BasicAttackData)
 	assert_object(HERO.kit.tap).is_instanceof(HaeryongSkill)
 	assert_object(HERO.kit.dash).is_instanceof(PadoSkill)
-	assert_object(HERO.kit.charge).is_instanceof(HaeilSkill)
+	assert_object(HERO.kit.charge).is_instanceof(BladeStormSkill)
 	assert_str(HERO.kit.tap.display_name).is_equal("해룡참")
 	assert_float(HERO.kit.tap.cooldown).is_equal(4.0)
 
@@ -63,7 +63,7 @@ func test_skill_caster_uses_hero_kit_by_default() -> void:
 	c.player = p
 	add_child(c)
 	assert_object(c.kit).is_same(HERO.kit)
-	assert_str(c.display_name(SkillCaster.Slot.CHARGE)).is_equal("해일검기")
+	assert_str(c.display_name(SkillCaster.Slot.CHARGE)).is_equal("칼바람")
 	assert_float(c.input.hold_threshold).is_equal(HERO.kit.hold_threshold)
 
 
@@ -100,7 +100,7 @@ func test_pado_aggregate_hits_count_every_strike_in_range() -> void:
 	e.health.current = 10
 	var c: SkillCaster = auto_free(SkillCaster.new())
 	c.player = p
-	c.kit = HERO.kit
+	c.kit = _old_rule_kit(HERO.kit)  # 예전 "내닫고 떼기" 규칙 (dash_auto 끔). 새 규칙은 test_dash_auto_skill
 	c.enemy_source = func() -> Array: return [e]
 	add_child(c)
 	c.set_physics_process(false)
@@ -113,8 +113,16 @@ func test_pado_aggregate_hits_count_every_strike_in_range() -> void:
 	assert_array(casts).is_equal([[SkillCaster.Slot.DASH, 3]])
 
 
+## 순신 물 효과 = 청록 (사용자 12-08 색감 '나': 진하게, sRGB 청록 최대 채도 C* 42~46). 진한 파랑 끝색(tap.color)은 그대로.
 func test_skill_fx_colors_match_pre_refactor() -> void:
-	assert_object(HERO.kit.tap.fx_color).is_equal(Color(0.35, 0.75, 1.0))
-	assert_object(HERO.kit.dash.fx_color).is_equal(Color(0.4, 0.9, 1.0))
+	assert_object(HERO.kit.tap.fx_color).is_equal(Color(0.0146, 0.825, 0.869))
+	assert_object(HERO.kit.dash.fx_color).is_equal(Color(0.0921, 0.944, 0.993))
 	assert_object(HERO.kit.tap.color).is_equal(Color(0.2, 0.5, 0.9))
-	assert_object(HERO.kit.dash.color).is_equal(Color(0.2, 0.85, 0.95))
+	assert_object(HERO.kit.dash.color).is_equal(Color(0.0573, 0.884, 0.931))
+
+
+## 내닫아 치기(kit.dash_auto)를 끈 사본: 내닫는 중·직후 손 떼기·탭·단추 = 둘째 기술 (영웅별로 되돌릴 때의 길).
+static func _old_rule_kit(k: SkillKit) -> SkillKit:
+	var c := k.duplicate() as SkillKit
+	c.dash_auto = false
+	return c

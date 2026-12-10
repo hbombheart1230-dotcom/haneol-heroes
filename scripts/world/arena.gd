@@ -3,15 +3,32 @@ extends Node2D
 ## 쿼터뷰 바닥: 무대에 배경 지도가 있으면 그 그림, 없으면 한지 셰이더(shaders/hanji.gdshader) + 먹선 경계.
 
 const HANJI := preload("res://shaders/hanji.gdshader")
+const FLOOR_GRADE := preload("res://shaders/floor_grade.gdshader")
 
 @export var rect: Rect2 = Rect2(-900, -1400, 1800, 2800)
 ## 무대 겉모습 (바닥 색·수묵 소품). 비어 있으면 기본 한지.
 @export var theme: StageTheme
 
 var props: StageProps
+## 구역 표지 (ZoneData.landmarks, 흩뿌림 소품 바로 위·적 아래).
+var landmarks: LandmarkLayer
 var map: MapLayer
+## 지도 그림 끝이 한지로 번져 나가는 가장자리 (카메라가 지도 밖을 볼 수 있는 쪽만, MapFringe).
+var fringe: MapFringe
+## 바닥 빛 웅덩이 (무대 look이 있을 때만).
+var lights: LightPools
+## 가장자리 겹침 그림 (무대 look.overlay_texture, 지도 위·빛 아래).
+var edge: MapLayer
 var border: Node2D
 var obstacles: Obstacles
+## 큰 소품 앞 가림 (StageTheme.occluder).
+var occluders: PropOccluders
+## 전장 끝 둑 (StageTheme.edge_bank, 지도 위·소품 아래).
+var bank: EdgeBank
+## 무대 장치 (StageTheme.hazards: 한산 포격선 등). 바닥 위·적 아래.
+var hazards: StageHazards
+## 화면 가장자리 먹 비네트 (HUD 아래, 무대 vignette가 0이면 숨김).
+var vignette: Vignette
 ## 지도 밖 바닥 (카메라가 전장 끝에서 보는 곳)을 덮는 여유.
 const OUTSIDE := 2000.0
 
@@ -31,14 +48,37 @@ func _ready() -> void:
 	map = MapLayer.new()
 	map.use_parent_material = false
 	add_child(map)
+	fringe = MapFringe.new()
+	add_child(fringe)
+	edge = MapLayer.new()
+	edge.use_parent_material = false
+	add_child(edge)
+	bank = EdgeBank.new()
+	add_child(bank)
+	lights = LightPools.new()
+	add_child(lights)
 	props = StageProps.new()
 	props.use_parent_material = false
 	add_child(props)
+	landmarks = LandmarkLayer.new()
+	landmarks.use_parent_material = false
+	add_child(landmarks)
 	obstacles = Obstacles.new()
 	add_child(obstacles)
+	occluders = PropOccluders.new()
+	add_child(occluders)
+	hazards = StageHazards.new()
+	hazards.obstacles = obstacles
+	add_child(hazards)
+	var low_hp := get_node_or_null("LowHpVignette")  # 장면이 Arena 아래에 둔 낮은 체력 가장자리: 무대 장치(포격선 예고 등) 바로 아래로
+	if low_hp:
+		move_child(low_hp, hazards.get_index())
+		move_child(hazards, low_hp.get_index() + 1)  # 어느 쪽이 앞이었든 가장자리 바로 뒤가 무대 장치
 	border = Border.new()
 	border.rect = rect
 	add_child(border)
+	vignette = Vignette.new()
+	add_child(vignette)
 	if theme:
 		apply_theme(theme)
 
@@ -46,6 +86,12 @@ func _ready() -> void:
 ## 무대 바꾸기: 바닥 셰이더 색과 소품을 다시 정한다.
 func apply_theme(t: StageTheme) -> void:
 	theme = t
+	TelegraphStyleData.floor_luma = t.floor_base.get_luminance()  # 적 예고 붓 테: 어두운 바닥이면 밑획을 키운다
+	TelegraphStyleData.stage_fill_mult = t.telegraph_fill_mult  # 예고가 묻히는 전장만 더 진하게·굵게
+	TelegraphStyleData.stage_line_mult = t.telegraph_line_mult
+	BossInk.stage_color = t.boss_contrast_color  # 우두머리 대비색 (이 뒤에 나오는 적 재질)
+	EnemyLook.clarity = t.enemy_clarity  # 어두운 바닥 전장의 적 또렷하게
+	EnemyLook.tier_look = t.tier_look  # 등급 사다리 (없으면 예전 그대로)
 	var mat := material as ShaderMaterial
 	if mat:
 		mat.set_shader_parameter("paper", t.floor_base)
@@ -54,26 +100,66 @@ func apply_theme(t: StageTheme) -> void:
 	if t.background_path != "" and ResourceLoader.exists(t.background_path):
 		tex = load(t.background_path) as Texture2D
 	if map:
+		map.grade(t.floor_value, t.floor_saturation, t.look)
 		map.texture = tex
 		map.rect = t.background_rect if t.background_rect.has_area() else rect
+		if map.material:
+			(map.material as ShaderMaterial).set_shader_parameter("map_px", map.rect.size)
 		map.queue_redraw()
+	if edge:
+		edge.texture = t.look.overlay_texture if t.look else null
+		edge.rect = map.rect if map else rect
+		edge.modulate = Color(1, 1, 1, t.look.overlay_alpha if t.look else 1.0)
+		edge.queue_redraw()
+	if vignette:
+		vignette.set_shape(t.vignette_bleed, t.vignette_reach)
+		vignette.set_strength(t.vignette)
 	if border:
 		border.visible = tex == null  # 지도에는 벽·난간·물가가 그려져 있다
 	if props:
 		props.setup(t, rect.grow(-t.prop_inset))
+	if lights:
+		lights.setup(t.look, map.rect if map else rect, props.items if props else [], t.prop_textures, t.seed)
 	if obstacles:
 		var list := t.map_blockers.duplicate() if tex else PackedVector3Array()
 		if props:
 			list.append_array(Obstacles.from_props(props.items, t))
+		list.append_array(ZoneLandmarkData.all_blockers(first_landmarks(t)))
 		obstacles.build(list)
+	if landmarks:
+		landmarks.setup(first_landmarks(t))
+	if bank:
+		bank.setup(t.edge_bank, t.walk_area)
+	if occluders and map:
+		occluders.setup(t.occluder, map, tex, map.rect, map.material, props.items if props else [], t, first_landmarks(t))
+	if hazards:
+		hazards.setup(t.hazards)
 	queue_redraw()
 
 
-## 카메라가 지도 밖(맨바닥)을 보지 않게 지도 영역으로 묶는다. 지도가 없으면 풀어 둔다.
+## 무대 시작 때 쓰는 구역 표지 (첫 구역 것, 구역이 없으면 없음).
+static func first_landmarks(t: StageTheme) -> Array[ZoneLandmarkData]:
+	if t == null or t.zones.is_empty() or t.zones[0] == null:
+		return [] as Array[ZoneLandmarkData]
+	return t.zones[0].landmarks
+
+
+## 카메라가 지도 밖(맨바닥)을 보지 않게 지도 영역으로 묶는다 (위·아래는 HUD 여백만큼 넓힘, CameraBounds). 지도가 없으면 풀어 둔다.
+## 무대 확대(theme.camera_zoom)도 여기서 (마무리 줌이 돌아올 기준 base_zoom도 같이).
 func clamp_camera(cam: Camera2D) -> void:
 	if cam == null:
 		return
+	cam.zoom = Vector2.ONE * (theme.camera_zoom if theme else 1.0)
+	cam.set_meta(&"base_zoom", cam.zoom)
 	var r: Rect2 = map.rect if has_map() else Rect2(-10000000, -10000000, 20000000, 20000000)
+	if has_map():  # 전장 끝에 선 영웅이 HUD 밑에 깔리지 않게 위·아래만 넓힘 → 넓힌 쪽은 그림 끝이 한지로 번져 나감
+		r = CameraBounds.limits(r, theme, cam.zoom.y, Feedback.feel_data())
+		var paper := theme.floor_base * 0.98 if theme else Ink.PAPER  # 한지 셰이더 평균 밝기
+		paper.a = 1.0
+		fringe.setup(map.rect, r.position.y < map.rect.position.y - 0.5, r.end.y > map.rect.end.y + 0.5, paper,
+			theme.floor_stain if theme else Ink.INK, Feedback.feel_data().map_fringe_px)
+	elif fringe:
+		fringe.setup(Rect2(), false, false, Ink.PAPER, Ink.INK)
 	cam.limit_left = int(r.position.x)
 	cam.limit_top = int(r.position.y)
 	cam.limit_right = int(r.end.x)
@@ -89,14 +175,65 @@ func _draw() -> void:
 	draw_rect(r, theme.floor_base if theme else Ink.PAPER)
 
 
-## 배경 지도 한 장 (셰이더 없이 그대로).
+## 배경 지도 한 장 (명도·채도 배율이 1이 아니면 floor_grade 셰이더).
 class MapLayer extends Node2D:
 	var texture: Texture2D
 	var rect: Rect2
 
+	func grade(value: float, sat: float, look: StageLook = null) -> void:
+		if look == null and is_equal_approx(value, 1.0) and is_equal_approx(sat, 1.0):
+			material = null
+			return
+		var m := ShaderMaterial.new()
+		m.shader = FLOOR_GRADE
+		m.set_shader_parameter("value_mult", look.value_mult if look else value)
+		m.set_shader_parameter("saturation", look.saturation if look else sat)
+		if look:
+			m.set_shader_parameter("contrast", look.contrast)
+			m.set_shader_parameter("pivot", look.pivot)
+			m.set_shader_parameter("shadow_tint", look.shadow_tint)
+			m.set_shader_parameter("light_tint", look.light_tint)
+			m.set_shader_parameter("tint_mix", look.tint_mix)
+			m.set_shader_parameter("tint_split", look.tint_split)
+			if look.detail_texture and look.detail_strength > 0.0:
+				m.set_shader_parameter("detail_tex", look.detail_texture)
+				m.set_shader_parameter("detail_strength", look.detail_strength)
+				m.set_shader_parameter("detail_px", look.detail_px)
+		material = m
+
 	func _draw() -> void:
 		if texture:
 			draw_texture_rect(texture, rect, false)
+
+
+## 화면 가장자리 먹 비네트: 가운데 투명 → 가장자리 먹. 그라디언트 그림 한 장을 화면에 늘린다.
+class Vignette extends CanvasLayer:
+	var _rect: TextureRect
+	var _bleed := -1.0
+	var _reach := -1.0
+
+	func _init() -> void:
+		layer = 1  # HUD(같은 1)보다 먼저 트리에 있어 아래에 그려진다
+		_rect = TextureRect.new()
+		_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_rect.stretch_mode = TextureRect.STRETCH_SCALE
+		add_child(_rect)
+		set_shape(0.0)
+		visible = false
+
+	func set_strength(a: float) -> void:
+		visible = a > 0.0
+		_rect.modulate = Color(1, 1, 1, clampf(a, 0.0, 1.0))
+
+	## 가장자리 번짐·먹이 들어오는 폭 (StageTheme·ZoneData vignette_bleed·vignette_reach, 0 = 둥근 기울기). 같은 값이면 다시 그리지 않는다.
+	func set_shape(b: float, reach: float = 0.0) -> void:
+		if is_equal_approx(b, _bleed) and is_equal_approx(reach, _reach):
+			return
+		_bleed = b
+		_reach = reach
+		_rect.texture = InkBleedTex.make(b, 192, 7, reach)
 
 
 ## 경계는 셰이더 없이 먹선으로 (자식 노드라 부모 셰이더를 물려받지 않게 use_parent_material 끔).

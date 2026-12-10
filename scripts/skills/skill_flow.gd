@@ -1,0 +1,127 @@
+class_name SkillFlow
+extends RefCounted
+## SkillCaster의 흐름 (상황 반응형 단일 버튼, 영웅 공통): 버튼 누름·뗌 판정, 기술 발동(쿨타임·연타 끊기·성장 배율·조준·시전 그림·
+## 강화 패 짝 메아리·진행 등록), 매 프레임 쿨타임·반격 시간·선입력. 상태(_cd·_counter_left·input·runs·combo…)와 신호는 SkillCaster에.
+## skill_caster.gd에서 나눔 (400줄 규칙, 동작 같음). SkillCaster의 on_press·on_release·cast·tick이 여기로 넘긴다.
+
+
+## 스킬 버튼 누름. 반환: 이 터치를 스킬 손가락으로 받았으면 true.
+static func on_press(c: SkillCaster, index: int, time: float) -> bool:
+	# 버튼이 우선: 아직 판정 전인 제스처 누름은 버린다.
+	if c.input.is_from(SkillInput.Source.GESTURE) and c.input.state == SkillInput.State.PRESSED:
+		c.input.reset()
+	if c.player == null or c.kit == null or c.player.is_dead() or not c.input.press(index, time):
+		return false
+	var instant := c._instant_slot()
+	if instant != SkillCaster.Slot.NONE:
+		c.input.consume()
+		c.cast(instant)
+	return true
+
+
+static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.Slot:
+	# 죽은 뒤에는 누르고 있던 입력을 떼도 발동하지 않는다 (Codex edeb579 지적).
+	if c.player == null or c.player.is_dead():
+		c.input.reset()
+		return SkillCaster.Slot.NONE
+	var src := c.input.source
+	var r := c.input.release(index, time)
+	match r["kind"]:
+		"tap":
+			# 반격 시간이거나, 누른 뒤 탭 판정 전에 대시가 나갔다면 그 기술 (선입력).
+			var instant := c._instant_slot()
+			if instant != SkillCaster.Slot.NONE:
+				c.cast(instant)
+				return instant
+			if src == SkillInput.Source.GESTURE and c.kit.tap_combo and c.auto_attack() != null:  # 평타가 없으면 예전대로
+				return c.combo_tap()
+			if c.is_ready(SkillCaster.Slot.TAP):
+				c.cast(SkillCaster.Slot.TAP)
+				return SkillCaster.Slot.TAP
+		"charge":
+			if c.is_ready(SkillCaster.Slot.CHARGE):
+				c.cast(SkillCaster.Slot.CHARGE, float(r["charge"]))
+				return SkillCaster.Slot.CHARGE
+	return SkillCaster.Slot.NONE
+
+
+## 쿨타임을 걸고 기술을 발동한다. 반환: 진행 상태.
+## damage_scale: 피해 배율 (탭 연타 마무리), cd: 0 이상이면 이 쿨타임.
+static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_scale: float, cd: float) -> SkillRun:
+	var d := c.def_of(slot)
+	var player := c.player
+	if d == null or player == null or player.is_dead() or player.knock.active():  # 날거나 쓰러진 동안은 기술 없음
+		return null
+	c._cd[slot] = cd if cd >= 0.0 else d.cooldown
+	ThrowHold.clear(player)  # 기술이 평타 던지기의 몸 돌림·느려짐을 끊는다 (Codex b270cda7)
+	if slot == SkillCaster.Slot.CHARGE and d.charge_scaling:  # 칸·단계 피해 배율 (비면 1)
+		damage_scale *= d.charge_scaling.damage_mult(charge, d.vfx_level)
+	d = TapCombo.scaled_def(d, damage_scale)
+	d = SkillGrowthData.get_default().scaled_def(d)  # 성장 단계: 판정도 그림과 같은 비율로
+	if slot == SkillCaster.Slot.COUNTER:
+		c._counter_left = 0.0
+	if slot != SkillCaster.Slot.TAP:  # 다른 기술이 연타를 끊는다 (1·2·3 뒤 해일검기 → 다음 탭이 마무리로 새던 경로)
+		c.combo.on_finish()
+	c.skill_started.emit(slot, d)
+	var ctx := c._context()
+	ctx.skill = d
+	HeroCues.note_cast(player, d)  # 큰 기술(counter_tags "big") 쓴 시각 (신라 창 장)
+	if slot == SkillCaster.Slot.TAP:
+		HeroCues.note_finisher(player)  # 4타 마무리 (초충도2 갑옷 사마귀)
+	ctx.finisher_bite = c.finisher_bite if slot == SkillCaster.Slot.TAP else null
+	if slot == SkillCaster.Slot.CHARGE:
+		ctx.aim_dir = c.aim.aim_dir()
+		ctx.aim_steered = c.aim.active and c.aim.steered
+		ctx.aim_power = c.aim.power
+		ctx.aim_reach_chosen = ctx.aim_steered
+		c.last_charge = charge
+		ChargePlant.stop(player, ChargePlant.plant_sec(d.charge_scaling), true)  # 놓는 순간 박힘 (12-09)
+	elif slot == SkillCaster.Slot.DASH and c.dash_aim != Vector2.ZERO:  # 내닫기 뒤 자동이 뒤·옆 적 쪽으로 (DashAutoSkill.fallback)
+		ctx.set_meta(&"dash_aim", c.dash_aim)  # 다른 겨눔(aim_dir, 집 소환 등)과 섞이지 않는 따로 된 칸 (검토 12-08)
+	c.dash_aim = Vector2.ZERO
+	if d.vfx_cast:
+		Feedback.vfx_burst(d.vfx_cast, d.cast_point(ctx), player.facing, d.vfx_level)  # 세종 정음진은 겨눈 적 자리
+	SkillStageFx.on_cast(c.get_tree() if c.is_inside_tree() else null, d, player.hero)  # 컷인 + 소리 층
+	LookTier.cast_layer(player.hero)  # 기술 모습 성장 4단계: 소리 겹
+	var echo := SynergyState.on_cast(ctx, charge)  # 강화 패 짝: 이어 치기·여진 (발동 직전 상태를 본다)
+	if echo:
+		c.runs.add(slot, echo)
+	var run := d.cast(ctx, charge)
+	if player.hero:  # 쓴 뒤 몸을 겨눈 쪽·가까운 적 쪽으로 (skill_face_time, 0이면 끔; 시전 방향은 이미 정해짐)
+		FaceTarget.on_skill(player, ctx.aim_dir if slot == SkillCaster.Slot.CHARGE else Vector2.ZERO,
+			c.enemy_source.call() if c.enemy_source.is_valid() else [], player.hero.attack)
+	if run.finished:
+		c.skill_cast.emit(slot, run.hits if run.announce_hits < 0 else run.announce_hits)
+	else:
+		if run.announce_hits >= 0:
+			c.skill_cast.emit(slot, run.announce_hits)
+		c.runs.add(slot, run)
+	return run
+
+
+static func tick(c: SkillCaster, delta: float, time: float) -> void:
+	var player := c.player
+	if player:
+		player.stand_left = maxf(player.stand_left - delta, 0.0)
+		ChargePlant.on_tick(player, c._is_charging_alive())  # 모으기 시작: 미끄러짐 없이 그 자리 (12-09)
+		player.walk_locked = c._is_charging_alive() or player.stand_left > 0.0  # 모으는 동안 이동 잠금 (끌기는 조준만), 칼바람 칼질 동안 제자리
+		player.press_walk_mult = ChargePlant.press_mult(c)  # 누른 첫 0.2초는 반 걸음 (12-10 C안)
+	for k in c._cd.keys():
+		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
+	c._counter_left = maxf(c._counter_left - delta, 0.0)
+	if player and c._counter_left <= 0.0:
+		player.last_evade_big = false  # 반격 시간이 닫히면 큰 회피 표시도 끝 (사임당 매화 회복 조건)
+	c.dash_auto.tick(c, delta)
+	if c.kit:
+		c.combo.tick(delta, c.kit.combo_window)
+		TapChain.flush(c)
+		TapChain.auto_finish(c)  # 4타 자동 (AutoFinishData)
+	# 선입력: 버튼을 누른 채(탭 판정 전) 대시가 시작되거나 반격 시간이 열리면 그 기술로 (반격 우선, Codex e593772 지적).
+	if c.input.is_from(SkillInput.Source.BUTTON) and c.input.state == SkillInput.State.PRESSED \
+			and player and (player.is_dashing() or c.is_counter_open()):
+		var instant := c._instant_slot()
+		if instant != SkillCaster.Slot.NONE:
+			c.input.consume()
+			c.cast(instant)
+	c.input.update(time)
+	c.runs.tick(delta, c.skill_cast.emit)

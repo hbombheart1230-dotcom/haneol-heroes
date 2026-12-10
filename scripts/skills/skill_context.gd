@@ -3,63 +3,267 @@ extends RefCounted
 ## 기술이 세계와 상호작용하는 공통 도구 (대상 찾기, 피해, 투사체, 이펙트).
 ## 영웅별 기술은 이 도구만 사용해 노드 구조에 의존하지 않는다.
 
+## 기술이 실제로 친 자리를 무대 장치에 알리는 성질 이름 (ElementEvents, 화약통이 듣는다): 내리꽂힘(impact)과 적 명중(hit).
+## 겨눔·찾기 조회(enemies_in_radius 등)는 알리지 않는다 (치지 않은 곳의 통이 터지지 않게, 독립 검토).
+const STRIKE := &"strike"
+
 var player: Player
 var world: Node
 var fx: FxLayer
 var projectile_scene: PackedScene
 var enemy_source: Callable
 var hit_stop_enabled: bool = true
-## 겹친 히트스톱 중 가장 마지막 것만 시간을 되돌린다 (Codex e593772 지적).
-static var _hit_stop_token: int = 0
+## 지금 발동 중인 기술 (이펙트 데이터를 읽는다). 없으면 이펙트 없음.
+var skill: SkillDef
+## 휘감는 기술(sweep) 중: 적마다 멈추지 않고 휘감기가 끝날 때 한 번 크게 (CombatFeelData.sweep_final_stop).
+var defer_stop: bool = false
+## 충전 조준 (SkillDef.charge_aim): 모으는 동안 잡은 방향. ZERO면 없음.
+var aim_dir: Vector2 = Vector2.ZERO
+## 모으는 동안 끌어서 잡았는지 (끌지 않았으면 자동인 기술은 예전처럼, SkillDef.charge_aim_auto).
+var aim_steered: bool = false
+## 끈 세기 0~1 (ChargeAim.power): 거리를 고르는 기술(세종 성좌진)이 끝점 거리로.
+var aim_power: float = 1.0
+## 손가락으로 끌어 거리까지 골랐는지 (SkillFlow 모으기만). 부르기(HomeSummonCast)는 방향만 잡아 aim_steered는 켜도 이건 끈다
+## — 켜 두면 성좌진이 끈 세기 1(820px)로 화면 끝까지 뻗어 우두머리 위로 몰렸다 (부르기 18.8%, 14.1 e870a96f부터).
+var aim_reach_chosen: bool = false
+var _thud_done: bool = false
+## 계속 치는 기술의 첫 닿음 진동을 냈는지 (first_tick_buzz; _thud_done과 따로 → 마지막 닿음 hit()의 퍽·진동이 남는다).
+var _tick_buzz_done: bool = false
+## 넷째 탭 마무리의 칼 박힘 (BladeBiteData 마무리 칸, TapChain → SkillCaster.finisher_bite). 없으면 예전대로.
+var finisher_bite: BladeBiteData
+var bite_done: bool = false
+## 다 모아 놓은 시전만: 맞힌 대형 구성원을 세어 대형을 무너뜨린다 (FormationRout, 0.4.5 C3). 없으면 아무것도 안 함.
+var rout: FormationRout
 
 
-## 히트스톱: 아주 짧게 게임 시간을 거의 멈춘다 (엔진 기본 time_scale + 실시간 타이머).
+## 히트스톱: 아주 짧게 게임 시간을 거의 멈춘다 (엔진 기본 time_scale + 실시간 타이머, GameTime 공용).
 func hit_stop(duration: float, scale: float = 0.05) -> void:
 	if not hit_stop_enabled or duration <= 0.0 or player == null or not player.is_inside_tree():
 		return
-	Engine.time_scale = scale
-	_hit_stop_token += 1
-	var token := _hit_stop_token
-	var timer := player.get_tree().create_timer(duration, true, false, true)
-	timer.timeout.connect(func() -> void:
-		if token == _hit_stop_token:
-			Engine.time_scale = GameTime.base)
+	GameTime.stop(player.get_tree(), duration, scale)
 
 
 func enemies() -> Array:
 	return enemy_source.call() if enemy_source.is_valid() else []
 
 
+## 가장자리 판정 (LoL식): 적 몸이 범위에 걸치면 맞는다 (중심점 + 몸 반경 × skill_edge_scale).
 func enemies_in_radius(center: Vector2, radius: float) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for e in enemies():
+		if not is_instance_valid(e):  # 풀린 적을 as로 바꾸면 SCRIPT ERROR (판이 끝난 뒤 남은 풀벌레)
+			continue
 		var en := e as Enemy
-		if en and is_instance_valid(en) and en.global_position.distance_to(center) <= radius:
+		if en and en.global_position.distance_to(center) <= radius + edge_of(en):
 			out.append(en)
 	return out
+
+
+## 적 몸이 판정에 더해지는 폭(px).
+static func edge_of(en: Enemy) -> float:
+	return en.body_radius * en.size_mult * Feedback.feel_data().skill_edge_scale
 
 
 func enemies_near_segment(a: Vector2, b: Vector2, half_width: float) -> Array[Enemy]:
 	var out: Array[Enemy] = []
 	for e in enemies():
+		if not is_instance_valid(e):
+			continue
 		var en := e as Enemy
-		if en == null or not is_instance_valid(en):
+		if en == null:
 			continue
 		var p := Geometry2D.get_closest_point_to_segment(en.global_position, a, b)
-		if p.distance_to(en.global_position) <= half_width:
+		if p.distance_to(en.global_position) <= half_width + edge_of(en):
 			out.append(en)
 	return out
 
 
 ## 살아 있는 적에게 피해. 반환: 실제로 맞았으면 true.
-func hit(en: Enemy, dmg: int) -> bool:
+## stop: 기술 명중 멈춤 공통 규칙(SkillHitStop)에 알림. 계속 닿는 장판·도는 글자·벌레는 false.
+## power = 맞은 반응 세기 (기본 4타·기술 = 가장 큰 반응, 칼바람 잔 칼처럼 잘게 많이 치는 타는 LIGHT: 넘어짐·큰 움찔 없이).
+func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.BIG) -> bool:
 	var h := en.get_node_or_null("Health") as Health
 	if h == null or not h.is_alive():
 		return false
+	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
+	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
 	h.damage(dmg)
+	en.hit_power = HitReaction.Power.LIGHT
+	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
+	if stop and player:  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData)
+		EnemyFling.maybe(self, en, dmg, player)
+	BossCounter.on_skill_hit(en, skill, player)  # 금빛 창 안의 반격 → 무력화 크게
+	if rout:
+		rout.note(self, en)
+	if stop and finisher_bite and player:  # 마무리: 첫 닿음에 칼 박힘 멈춤·흔들림·소리·진동 한 번 (기술 멈춤 규칙 대신)
+		FinisherBite.on_contact(self, en)
+	elif stop and not defer_stop and hit_stop_enabled and player and player.is_inside_tree():
+		SkillHitStop.request(player.get_tree(), dmg)
+	if stop and player:  # 한 번에 끊어 치는 명중: 닿는 자리 섬광·튐 줄기 + 퍽 소리 (평타와 같은 한 타 충격)
+		HardHit.on_hit(player, en, player.global_position)  # 단단한 적: 묵직함 (영웅 데이터, 피해 그대로)
+		HitImpact.on_enemy(en, player.global_position, HitImpact.data().skill_step, spark_color())
+		if not _thud_done:  # 퍽 소리·진동은 발동 한 번에 한 번 (기술 소리 층과 겹쳐 한꺼번에 울리지 않게)
+			_thud_done = true
+			HitImpact.on_swing(HitImpact.data().skill_step)
 	if fx:
-		fx.add_spark(en.global_position)
+		fx.add_spark(en.global_position, spark_color())  # 흰 불꽃 대신 영웅색 (밝은 바닥에서 묻히지 않게)
+	if skill and skill.vfx_hit and player:
+		var dir := en.global_position - player.global_position
+		Feedback.vfx_burst(skill.vfx_hit, en.global_position, dir, skill.vfx_level)
+		if stop:  # 한 번에 끊어 치는 명중만 (계속 닿는 장판·글자는 자국·밀림 없음)
+			SkillStageFx.on_hit(skill.vfx_hit, en.global_position, dir, dmg, skill.vfx_level, skill.hit_layer_sfx)
 	return true
+
+
+## 계속 닿는 장판·도는 글자·벌레·여러 번 치는 기술의 한 번 닿음 (SkillMultiHit): 평소엔 가벼운 타격(멈춤 없음),
+## last = 그 원천의 마지막 타 → 한 번에 끊어 치는 명중 + 큰 멈춤 한 번.
+func tick_hit(en: Enemy, dmg: int, last: bool = false) -> bool:
+	if last:
+		var ok := hit(en, dmg, true)
+		if ok:
+			SkillMultiHit.finale(self)
+		return ok
+	var ok2 := hit(en, dmg, false)
+	if ok2:
+		SkillMultiHit.tick(self, en)
+		if not _tick_buzz_done and skill and skill.first_tick_buzz:  # 발동의 첫 닿음은 한 번에 끊어 치는 명중만큼 진동 (세종 정음진 4타: 틱엔 진동이 없어 4초 뒤 마지막 타까지 조용했다)
+			_tick_buzz_done = true
+			HitImpact.on_swing(HitImpact.data().skill_step)
+	return ok2
+
+
+## 기술 탄(해일검기·사방 검기)이 적에게 닿을 때마다 한 번에 끊어 치는 명중처럼 (섬광·자국·밀림·퍽). 피해는 탄이 넣었다.
+func on_projectile_hit(p: Projectile, hb: HurtBox2D) -> void:
+	var en := hb.get_parent() as Enemy if hb else null
+	if en == null or not is_instance_valid(en) or player == null:
+		return
+	SynergyState.on_projectile_hit(self, p, en)
+	if rout:
+		rout.note(self, en)
+	var from := en.global_position - p.direction * 200.0
+	HitImpact.on_enemy(en, from, HitImpact.data().skill_step, spark_color())
+	if not _thud_done:
+		_thud_done = true
+		HitImpact.on_swing(HitImpact.data().skill_step)
+	if skill and skill.vfx_hit:  # 멈춤은 없다: 관통하는 물결이 적마다 끊기지 않고 밀고 나간다
+		SkillStageFx.on_hit(skill.vfx_hit, en.global_position, p.direction, p.damage, skill.vfx_level, skill.hit_layer_sfx)
+
+
+## 기술이 내리꽂히는 자리: vfx_impact 입자 + (설정돼 있으면) 하늘에서 번개 줄기.
+## radius > 0이면 그림을 그 판정 반경에 맞춘다 (판정과 그림 크기가 같아야 "맞을 것 같은" 대로 맞는다).
+## fit_radius ≥ 0이면 그림만 그 반지름에 맞춘다 (판정·무대 반응은 radius 그대로; 해룡참 고리 = 칼이 닿는 끝),
+## 고리 띠 두께는 radius에 맞췄을 때 그대로 (SkillVfxData.band_inner_uv가 켜진 그림만).
+## device_radius >= 0이면 무대 장치는 그림 자리 대신 device_pos·device_radius로 친다 (그림만 옮겨도 판정 그대로).
+func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_radius: float = -1.0,
+		device_pos: Vector2 = Vector2.ZERO, device_radius: float = -1.0) -> void:
+	var dp := device_pos if device_radius >= 0.0 else pos
+	var dr := device_radius if device_radius >= 0.0 else radius
+	if skill and skill.element != &"":
+		ElementEvents.emit(skill.element, dp, dr)  # 무대 장치 반응 (들불 붙이기·끄기)
+	else:
+		ElementEvents.emit(STRIKE, dp, dr)  # 성질 없는 기술도 무대 장치를 친다 (화약통)
+	if skill == null or skill.vfx_impact == null:
+		return
+	var v := skill.vfx_impact
+	if v.has_bolt() and fx:
+		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
+		fx.add_bolt(pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time, bs[0], v.bolt_segments,
+			v.bolt_jitter, _bolt_alpha(v), bs[1], bs[2])
+		_accent_arc(v, pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time)
+	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
+		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
+	Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
+		radius if fit_radius >= 0.0 else 0.0)
+	_edge_marks(v, pos, fit_radius if fit_radius >= 0.0 else radius)
+	Feedback.impact_haptic()
+	SkillStageFx.play(skill.impact_sfx, 0.06)
+
+
+## 판정 끝 그림이 화면 상한에 막혀 작으면 판정 둘레에 작은 그림을 찍는다 (SkillVfxData.edge_mark_vfx).
+func _edge_marks(v: SkillVfxData, pos: Vector2, reach: float) -> void:
+	if v.edge_mark_vfx == null or reach <= 0.0 or Feedback.instance == null or Feedback.instance.decals == null:
+		return
+	var dec := Feedback.instance.decals
+	var pl := FxCoverage.plan(v, skill.vfx_level, reach, dec.pieces.stage, FxCoverage.view_width(dec))
+	if float(pl["size"]) * v.art_fill * 0.5 >= reach * 0.97:
+		return  # 그림이 판정 끝까지 닿는다
+	var n := maxi(ceili(TAU * reach / maxf(v.edge_mark_spacing, 10.0)), 6)
+	for i in n:
+		var d := Vector2.from_angle(TAU * i / n)
+		Feedback.vfx_burst(v.edge_mark_vfx, pos + d * reach, d, skill.vfx_level)
+
+
+## 지연 기술의 예고 (vfx_impact.gather_*): 떨어질·펼쳐질 자리로 기운이 모인다.
+func foretell(pos: Vector2) -> void:
+	if skill and skill.vfx_impact:
+		SkillStageFx.gather(skill.vfx_impact, pos, skill.vfx_level)
+
+
+## 휘감는 기술: 바라보는 방향부터 vfx_impact.piece_sweep초에 한 바퀴 돌며 targets를 차례로 strike.
+## 그림(조각 등장·바늘)도 같은 방향·같은 시간으로 펼친다. 눈금이 있으면 지날 때마다 번쩍.
+func sweep(center: Vector2, targets: Array[Enemy], strike: Callable, turns: int = 1) -> SweepRun:
+	var v := skill.vfx_impact if skill else null
+	var start := player.facing.angle() if player and player.facing.length_squared() > 0.0001 else -PI * 0.5
+	var dir_sign := v.piece_dir if v else 1.0
+	var t := v.piece_sweep if v and v.piece_count > 0 else 0.0
+	var ticks := v.tick_count if v else 0
+	var level := skill.vfx_level if skill else 0
+	var on_tick := func(i: int) -> void: SkillStageFx.tick(v, center, start, i, level)
+	defer_stop = t > 0.0 and Feedback.feel_data().sweep_final_stop > 0.0  # 시작 방향 적(누르는 순간)부터 미룬다
+	return SweepRun.new(strike, center, targets, start, dir_sign, t, ticks, on_tick if ticks > 0 else Callable(), _sweep_done, turns)
+
+
+## 앞으로 펴지는 파도 (해룡참 부채): 적마다 정한 시각(delays)에 벤다. 멈춤은 휘감기와 같이 끝에 한 번 크게 (sweep_final_stop).
+func sweep_timed(center: Vector2, targets: Array[Enemy], strike: Callable, t: float, delays: PackedFloat32Array) -> SweepRun:
+	defer_stop = t > 0.0 and Feedback.feel_data().sweep_final_stop > 0.0
+	return SweepRun.new(strike, center, targets, 0.0, 1.0, t, 0, Callable(), _sweep_done, 1, delays)
+
+
+## 휘감기가 끝남: 맞힌 적이 있으면 한 번 크게 멈춤 (기술 멈춤 상한 skill_stop_cap × sweep_final_stop 안에서).
+func _sweep_done(hits: int) -> void:
+	var was := defer_stop
+	defer_stop = false
+	var f := Feedback.feel_data()
+	if was and hits > 0 and hit_stop_enabled and player and player.is_inside_tree() and not FinisherBite.skips_sweep_slow(self):
+		GameTime.stop(player.get_tree(), f.skill_stop_cap * clampf(f.sweep_final_stop, 0.0, 1.0), f.sweep_final_scale)
+
+
+## 직선 기술 경로 a→b에 그림 띠 (vfx_impact.strip). 띠가 없으면 아무것도 안 한다.
+## hit_width > 0이면 띠 폭 = 그 값 (판정 폭 + 적 몸; 강화 패로 폭이 커지면 그림도 — #229 "긴 물길·넓은 벼락 폭 안 보임").
+func strip(a: Vector2, b: Vector2, hit_width: float = -1.0) -> void:
+	HeroLine.note(player, skill, a, b)  # 줄 기술(counter_tags "line")이면 그 줄을 적어 둔다 (노량 그림자 닌자)
+	if skill and skill.vfx_impact:
+		Feedback.vfx_strip_for(skill.vfx_impact, a, b, skill.vfx_level, hit_width)
+
+
+## 덧색 잔번개 (SkillVfxData.accent_every > 0): 번개 가운데서 갈라져 끝으로 가는 가는 줄 하나 (굵기 0.22배·길이 30%, 면적 ≈ 6%; 12-09 Codex '푸른 호 짧게').
+## 광개토 금빛 번개 사이 푸른 잔번개 (사용자 12-09 '푸른 번개는 아주 포인트만').
+func _accent_arc(v: SkillVfxData, a: Vector2, b: Vector2, width: float, duration: float) -> void:
+	if v.accent_every <= 0 or fx == null:
+		return
+	var side := (b - a).orthogonal().normalized() * v.bolt_jitter * 0.6 * VfxRng.range_f(-1.0, 1.0)
+	fx.add_bolt(a.lerp(b, v.accent_arc_from) + side, b, maxf(width * v.accent_arc_width, 2.0), duration * v.accent_arc_time, v.accent_color,
+		maxi(v.bolt_segments / 3, 2), v.bolt_jitter * 0.8, _bolt_alpha(v))
+
+
+## a→b 번개 줄기 (vfx_impact에 번개 설정이 있으면 꺾인 번개, 없으면 붓 획). 연쇄·벼락길에 쓴다.
+func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -> void:
+	if fx == null:
+		return
+	var v := skill.vfx_impact if skill else null
+	if v and v.has_bolt():
+		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
+		fx.add_bolt(a, b, width, duration, bs[0], v.bolt_segments, v.bolt_jitter, _bolt_alpha(v), bs[1], bs[2])
+		_accent_arc(v, a, b, width, duration)
+	else:
+		fx.add_slash(a, b, width, duration, color)
+
+
+## 번개 줄기 진하기: 기술 모습 단계 모양(SkillStageLook.bolt_alpha)이 그 단계에서 흐리게 하면 낮춘다 (보통 1).
+func _bolt_alpha(v: SkillVfxData) -> float:
+	if v.stage_look == null or skill == null:
+		return 1.0
+	return v.stage_look.bolt_alpha_at(SkillGrowthData.get_default().stage_of(skill.vfx_level))
 
 
 ## 화면 흔들림 (Feedback이 없으면 아무 일도 안 함).
@@ -72,6 +276,7 @@ func add_to_world(node: Node2D, at: Vector2) -> void:
 	var parent := world if world else player.get_parent()
 	parent.add_child(node)
 	node.global_position = at
+	SkillArtLayer.place(node, fx)  # 바닥 웅덩이는 적 아래 층
 
 
 ## 투사체 생성. configure는 트리에 들어가기 전(_ready 전)에 호출된다.
@@ -80,7 +285,17 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 		return null
 	var p := projectile_scene.instantiate() as Projectile
 	configure.call(p)
+	if skill and skill.element != &"":
+		p.set_meta(&"element", skill.element)  # 날아가는 길에 무대 장치 반응 (물결이 불을 끈다)
+	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_projectile_hit(p, hb))  # 기술 탄도 맞을 때마다 타격감
 	p.global_position = player.global_position
 	var parent := world if world else player.get_parent()
 	parent.add_child(p)
+	SkillArtLayer.place(p, fx)  # 그림 탄(해일검기 물결 등)은 적 아래 층
 	return p
+
+
+## 타격 불꽃 색: 영웅 근접 색 (없으면 흰색).
+func spark_color() -> Color:
+	var a := player.hero.attack if player and player.hero else null
+	return Color(a.swing_color, 1.0) if a else Color.WHITE

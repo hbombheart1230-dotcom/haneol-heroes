@@ -1,0 +1,255 @@
+{
+  "name": "mukpodo_squirrel",
+  "model": "res://assets/models/meshy/mukpodo_squirrel/web.glb",
+  "live3d_model": "res://assets/models/meshy/mukpodo_squirrel/live.glb",
+  "ortho_size": 4.2,
+  "frame": 224,
+  "style": "ink",
+  "ink": {
+    "inner_line": 0.076,
+    "line_px": 1.6,
+    "wash_amount": 0.38,
+    "grain": 0.05,
+    "tone": 0.6,
+    "mid_lift": 0.09,
+    "sat_boost": 0.17,
+    "shadow_hue": 0.35,
+    "line_uniform": 1.0,
+    "line_alpha": 0.85,
+    "ink": [
+      0.086,
+      0.075,
+      0.102,
+      1.0
+    ],
+    "wash_cut": 0.76
+  },
+  "lossy_quality": 0.5,
+  "live3d_render_scale": 2.0,
+  "live3d_turn": 6.0,
+  "live3d_run_px": 34.1,
+  "anims": [
+    {
+      "key": "idle",
+      "src": "Idle",
+      "frames": 4,
+      "fps": 6.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "run",
+      "src": "Walk_Fight_Forward",
+      "frames": 8,
+      "fps": 5.0,
+      "loop": true,
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "attack",
+      "src": "Charged_Spell_Cast",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "strike": 2.35,
+      "times": [
+        0.9,
+        1.45,
+        1.75,
+        1.95,
+        2.35,
+        2.67
+      ],
+      "aim": true
+    },
+    {
+      "key": "hit",
+      "src": "Hit_Reaction",
+      "frames": 3,
+      "fps": 12.0,
+      "loop": false,
+      "times": [
+        0.15,
+        0.35,
+        0.6
+      ],
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "attack2",
+      "src": "Charged_Slash",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "strike": 0.6,
+      "times": [
+        0.0,
+        0.2,
+        0.39,
+        0.6,
+        0.9,
+        1.4
+      ],
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "aim": true
+    },
+    {
+      "key": "charge",
+      "src": "Walk_Fight_Forward",
+      "from": "res://assets/models/meshy/waegun_commander/animated.glb",
+      "frames": 8,
+      "fps": 12.0,
+      "loop": true,
+      "aim": true
+    },
+    {
+      "key": "slam",
+      "src": "Heavy_Hammer_Swing",
+      "from": "res://assets/models/meshy/waegun_heavy/animated.glb",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "aim": true
+    },
+    {
+      "key": "shout",
+      "src": "Charged_Spell_Cast",
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "frames": 6,
+      "fps": 8.0,
+      "loop": false,
+      "aim": true
+    },
+    {
+      "key": "death",
+      "src": "Dead",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "start": 1.4,
+      "end": 2.5
+    }
+  ],
+  "recolor": {
+    "stops": [
+      "#0a0a0a",
+      "#333333",
+      "#6e6e6e",
+      "#cfcbc2"
+    ],
+    "mix": 1.0,
+    "gain": 1.15,
+    "contrast": 1.25,
+    "roughness": 0.7,
+    "specular": 0.2
+  },
+  "live_clips": [
+    {
+      "key": "l_claw",
+      "src": "Right_Hand_Sword_Slash",
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.15,
+        0.3,
+        0.4,
+        0.55,
+        0.9,
+        1.3
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_leap",
+      "src": "Charged_Ground_Slam",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.1,
+        0.25,
+        0.4,
+        1.45,
+        1.75,
+        2.2,
+        2.95
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_spin",
+      "src": "Axe_Spin_Attack",
+      "from": "res://assets/models/meshy/jurchen_chieftain/animated.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.2,
+        0.4,
+        0.6,
+        0.9,
+        1.2,
+        1.6
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_cast",
+      "src": "Charged_Spell_Cast",
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.0,
+        0.15,
+        0.3,
+        0.42,
+        0.62,
+        0.9,
+        1.3
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_ground",
+      "src": "Charged_Ground_Slam",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.1,
+        0.25,
+        0.4,
+        1.45,
+        1.75,
+        2.2,
+        2.95
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l_shout",
+      "src": "Sword_Shout",
+      "from": "res://assets/models/meshy/web_src/waegun_commander_web_meshyrig.glb",
+      "loop": false,
+      "aim": true,
+      "times": [
+        0.2,
+        0.5,
+        0.75,
+        0.95,
+        1.2,
+        2.0,
+        2.6
+      ],
+      "strike_i": 4
+    }
+  ]
+}

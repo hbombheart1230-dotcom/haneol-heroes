@@ -1,0 +1,144 @@
+[gd_resource type="Resource" script_class="UpgradeReadoutData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_readout_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kinds = {
+&"combo_finisher_mult": &"strong",
+&"cooldown": &"fast",
+&"bites": &"more",
+&"count": &"more",
+&"counter_window": &"long",
+&"damage": &"strong",
+&"dash_recharge_time": &"fast",
+&"duration": &"long",
+&"full_charge_time": &"fast",
+&"heal": &"heal",
+&"hit_count": &"more",
+&"length": &"wide",
+&"lifetime": &"long",
+&"max_bolts": &"more",
+&"max_damage": &"strong",
+&"max_hold": &"long",
+&"max_hp": &"tough",
+&"max_radius": &"wide",
+&"max_stars": &"more",
+&"melee_damage": &"strong",
+&"move_speed": &"swift",
+&"radius": &"wide",
+&"ranged_splash_radius": &"wide",
+&"ranged_damage": &"strong",
+&"slow_factor": &"slow",
+&"slow_time": &"long",
+&"stun_time": &"long",
+&"width": &"wide",
+&"beats": &"more",
+&"launch_px": &"wide",
+&"radial_blades": &"more",
+&"crackle_hits": &"more",
+&"twinkle_hits": &"more",
+&"line_width": &"wide",
+&"squeeze_hits": &"more",
+&"freeze_time": &"long",
+&"guard_charges": &"tough",
+&"melee_interval": &"fast",
+&"ranged_interval": &"fast",
+&"hit_interval": &"fast",
+&"max_scale": &"wide"
+}
+default_kind = &"strong"
+kind_words = {
+&"fast": "빠르게",
+&"heal": "낫게",
+&"long": "오래",
+&"more": "많이",
+&"slow": "느리게",
+&"strong": "세게",
+&"swift": "날쌔게",
+&"tough": "튼튼히",
+&"wide": "넓게"
+}
+kind_colors = {
+&"fast": Color(0.2, 0.5, 0.85, 1),
+&"heal": Color(0.2, 0.6, 0.45, 1),
+&"long": Color(0.5, 0.32, 0.72, 1),
+&"more": Color(0.72, 0.58, 0.12, 1),
+&"slow": Color(0.3, 0.36, 0.7, 1),
+&"strong": Color(0.86, 0.5, 0.14, 1),
+&"swift": Color(0.14, 0.6, 0.62, 1),
+&"tough": Color(0.72, 0.7, 0.64, 1),
+&"wide": Color(0.24, 0.6, 0.3, 1)
+}
+major_word = "큰 변형"
+major_color = Color(0.78, 0.6, 0.18, 1)
+labels = {
+&"combo_finisher_mult": "마무리 피해",
+&"cooldown": "재사용 대기",
+&"bites": "무는 횟수",
+&"count": "소환 수",
+&"counter_window": "반격 시간",
+&"damage": "피해",
+&"dash_recharge_time": "충전 시간",
+&"duration": "지속",
+&"full_charge_time": "모으는 시간",
+&"heal": "반격 회복",
+&"hit_count": "연타",
+&"length": "길이",
+&"lifetime": "소환 시간",
+&"max_bolts": "벼락 수",
+&"max_damage": "최대 피해",
+&"max_hold": "가두는 시간",
+&"max_hp": "최대 체력",
+&"max_radius": "최대 범위",
+&"max_scale": "최대 크기",
+&"max_stars": "별 수",
+&"melee_damage": "베기 피해",
+&"move_speed": "이동 속도",
+&"radius": "범위",
+&"ranged_splash_radius": "번짐 범위",
+&"ranged_damage": "날림 피해",
+&"slow_factor": "적 빠르기",
+&"slow_time": "느려짐",
+&"stun_time": "기절",
+&"width": "폭",
+&"beats": "타수",
+&"launch_px": "날리는 거리",
+&"radial_blades": "칼날",
+&"crackle_hits": "지직임",
+&"twinkle_hits": "반짝임",
+&"line_width": "줄 폭",
+&"squeeze_hits": "조이는 횟수",
+&"freeze_time": "멈춤",
+&"guard_charges": "막기",
+&"melee_interval": "베기 간격",
+&"ranged_interval": "날림 간격",
+&"hit_interval": "치는 간격"
+}
+shared_labels = {
+&"melee_damage": "평타 피해",
+&"ranged_damage": "평타 피해",
+&"melee_interval": "평타 간격",
+&"ranged_interval": "평타 간격"
+}
+seconds = Array[StringName]([&"freeze_time", &"melee_interval", &"ranged_interval", &"hit_interval", &"cooldown", &"counter_window", &"dash_recharge_time", &"duration", &"full_charge_time", &"lifetime", &"max_hold", &"slow_time", &"stun_time"])
+percents = Array[StringName]([&"slow_factor"])
+major_labels = {
+&"aftershock_delay": "여진 %s초 뒤 한 번 더",
+&"burst_damage": "터짐 피해 %s",
+&"chain_count": "사슬 +%s",
+&"damage_mult": "피해 ×%s",
+&"end_burst_radius": "끝 터짐 반경 %s",
+&"extra_butterflies": "나비 +%s",
+&"extra_stars": "별 +%s",
+&"extra_waves": "물결 +%s",
+&"field_time": "%s초 남음",
+&"max_alive": "함께 사는 벌레 +%s",
+&"outer_radius": "바깥 고리 반경 %s",
+&"petal_time": "꽃잎 %s초",
+&"star_burst_radius": "별 터짐 반경 %s",
+&"whirl_time": "소용돌이 %s초",
+&"radial_blades": "칼날 +%s",
+&"freeze_time": "멈춤 %s초"
+}
+major_times = Array[StringName]([&"damage_mult"])

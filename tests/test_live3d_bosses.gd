@@ -1,0 +1,118 @@
+extends GdUnitTestSuite
+## 만주·경복궁·초충도 우두머리 실시간 3D (한산 대장과 같은 방식, EnemySprite3D): 설정 = 굽기 작업,
+## 공격은 칸 시각(times)으로 놓아 예고 끝 = 구운 그림의 맞닿는 칸 시각 (예고 시점·맞는 판정 그대로), 끄면 구운 그림.
+
+const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+## 적 데이터 → 굽기 작업 이름 (시트 이름).
+const BOSSES := {
+	"res://data/enemies/boss_general.tres": "biryeo_chieftain",
+	"res://data/enemies/jurchen_chieftain.tres": "jurchen_chieftain",
+	"res://data/enemies/cc_frog.tres": "cc_frog",
+}
+
+
+func _job(n: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % n))
+
+
+## 설정은 적 id 이름으로 있고 (만주는 시트 이름이 달라 live3d_id), 칸 크기·시야·칸 시각이 굽기 작업과 같다.
+func test_boss_data_matches_bake_job() -> void:
+	for path: String in BOSSES:
+		var e: EnemyData = load(path)
+		var job := _job(BOSSES[path])
+		assert_str(String(job.get("live3d_id", job["name"]))).override_failure_message(path).is_equal(String(e.id))
+		var d := EnemySprite3D.live_data(e)
+		assert_object(d).override_failure_message(path).is_not_null()
+		assert_bool(d.model_path.begins_with("res://assets/live3d/%s/" % BOSSES[path])).is_true()
+		assert_int(d.frame).is_equal(int(job["frame"]))
+		assert_float(d.ortho_size).is_equal(float(job["ortho_size"]))
+		assert_float(d.render_scale).is_equal(2.0)  # 한산 대장과 같은 화질
+		assert_int(d.upper_bones.size()).is_greater(0)
+		for a in job["anims"]:
+			var c := d.clip(String(a["key"]))
+			assert_bool(c.is_empty()).override_failure_message("%s %s" % [path, a["key"]]).is_false()
+			assert_bool(ResourceLoader.exists(String(c["file"]))).override_failure_message(String(c["file"])).is_true()
+			if a.has("times"):
+				assert_array(c["times"]).is_equal(a["times"])
+
+
+## 그 우두머리가 쓰는 공격 동작은 모두 칸 시각이 있다 → 예고·회복 진행으로 직접 놓인다 (원본 길이로 흘러가지 않음).
+func test_every_attack_anim_the_boss_uses_is_frame_driven() -> void:
+	for path: String in BOSSES:
+		var e: EnemyData = load(path)
+		var d := EnemySprite3D.live_data(e)
+		var used := {}
+		for p in _patterns(e):
+			used[String(p.anim)] = true
+		for k: String in used:
+			if k == "run":
+				continue
+			var c := d.clip(k)
+			assert_bool(c.has("times")).override_failure_message("%s %s" % [path, k]).is_true()
+			assert_bool(EnemySprite3D.durations(e.sprite_sheet, d).has(k)).is_false()
+
+
+## 예고 끝(= 피해 순간)의 3D 시각 = 구운 그림이 맞닿는 칸으로 굽은 시각. 굽기 작업의 strike가 있으면 그 칸이 그 순간에 가장 가깝다.
+func test_windup_end_lands_on_the_baked_strike_frame() -> void:
+	for path: String in BOSSES:
+		var e: EnemyData = load(path)
+		var d := EnemySprite3D.live_data(e)
+		for a in _job(BOSSES[path])["anims"]:
+			if not a.has("times"):
+				continue
+			var times: Array = a["times"]
+			var sf := e.sprite_sheet.strike_frame(String(a["key"]))
+			var t := EnemySprite3D.attack_time(d.clip(String(a["key"]))["times"], sf, false, 1.0, 0.0)
+			assert_float(t).override_failure_message("%s %s" % [path, a["key"]]).is_equal_approx(float(times[sf]), 0.0001)
+			assert_float(EnemySprite3D.attack_time(times, sf, false, 0.0, 0.0)).is_equal_approx(float(times[0]), 0.0001)
+			if a.has("strike"):
+				var best := 0
+				for i in times.size():
+					if absf(float(times[i]) - float(a["strike"])) < absf(float(times[best]) - float(a["strike"])):
+						best = i
+				assert_int(sf).override_failure_message("%s %s" % [path, a["key"]]).is_equal(best)
+
+
+## 켜면 셋 다 3D (적 3D 셰이더, 한 칸), 끄면 구운 그림 그대로.
+func test_bosses_get_3d_when_on_and_sprites_when_off() -> void:
+	for path: String in BOSSES:
+		var on := _enemy(path, true)
+		assert_object(EnemySprite3D.rig_of(on)).override_failure_message(path).is_not_null()
+		assert_str((on.sprite.material as ShaderMaterial).shader.resource_path).is_equal(EnemySprite3D.SHADER)
+		var rig := EnemySprite3D.rig_of(on)
+		assert_int(rig.viewport.size.x).is_equal(roundi(rig.data.frame * rig.data.render_scale))
+		var off := _enemy(path, false)
+		assert_object(EnemySprite3D.rig_of(off)).is_null()
+		assert_int(off.sprite.sprite_frames.get_frame_count(&"idle_0")).is_greater(1)
+		assert_float(on.sprite.scale.x * rig.viewport.size.x).is_equal_approx(off.sprite.scale.x * rig.data.frame, 0.01)  # 화면 크기 같음
+
+
+## 그 적의 모든 공격 (기본·패턴·단계별·이어치기 뒤 고리). 지옥 단계(boss_feel.extra_phase)가 있는 가지면 그것도.
+func _patterns(e: EnemyData) -> Array:
+	var out: Array = [e.attack]
+	out.append_array(e.patterns)
+	for ph in e.phases:
+		out.append_array(ph.patterns)
+	var extra = e.boss_feel.get("extra_phase") if e.boss_feel else null
+	if extra:
+		out.append_array(extra.patterns)
+	out = out.filter(func(p: Variant) -> bool: return p != null)
+	var chained: Array = []
+	for p in out:
+		var f = p.follow_up
+		while f:
+			chained.append(f)
+			f = f.follow_up
+	out.append_array(chained)
+	return out.filter(func(p: Variant) -> bool: return p != null)
+
+
+func _enemy(path: String, live: bool) -> Enemy:
+	var was: Variant = ProjectSettings.get_setting(Switch.SETTING, true)
+	ProjectSettings.set_setting(Switch.SETTING, live)
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = load(path)
+	add_child(auto_free(e))
+	ProjectSettings.set_setting(Switch.SETTING, was)
+	return e

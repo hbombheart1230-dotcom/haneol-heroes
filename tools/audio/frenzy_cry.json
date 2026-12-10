@@ -1,0 +1,5 @@
+{
+  "boss_cry": {"takes": [["3yell2.wav", -4, 1.2, 1]], "bank": {"db": -6.0, "prio": 4, "max": 1}},
+  "boss_taunt": {"takes": [["3yell8.wav", -4, 0.5, 1], ["yell8.wav", -4, 0.45, 1], ["3yell5.wav", -3, 0.55, 1]], "bank": {"db": -9.0, "prio": 3, "max": 1}},
+  "minion_cry": {"takes": [["3yell8.wav", -1, 0.6, 0], ["yell8.wav", -2, 0.5, 0], ["3yell5.wav", 0, 0.6, 0], ["yell7.wav", -1.5, 0.6, 0], ["1yell14.wav", -2, 0.5, 0], ["yell13.wav", -1, 0.5, 0]], "bank": {"db": -13.0, "prio": 2, "max": 4}}
+}

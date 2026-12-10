@@ -8,6 +8,10 @@ const GROUP := &"obstacle"
 
 ## 지금 놓인 원들 (x, y, 반지름) — 테스트·다른 배치(물건 놓기)가 피할 때 쓴다.
 var circles: PackedVector3Array = PackedVector3Array()
+## build마다 하나씩 (PocketGuard가 칸 지도를 다시 만들 때를 안다).
+var version: int = 0
+## 원을 다시 지은 뒤 (PocketGuard가 칸 지도를 일꾼 스레드에서 미리 만든다).
+signal rebuilt
 
 
 func build(list: PackedVector3Array) -> void:
@@ -15,6 +19,8 @@ func build(list: PackedVector3Array) -> void:
 		remove_child(c)
 		c.queue_free()
 	circles = list
+	version += 1
+	rebuilt.emit()
 	for c in list:
 		var body := StaticBody2D.new()
 		body.collision_layer = LAYER
@@ -27,6 +33,21 @@ func build(list: PackedVector3Array) -> void:
 		shape.shape = circle
 		body.add_child(shape)
 		add_child(body)
+
+
+## 원 하나 더하기·빼기 (무대 장치: 엄폐 기둥이 생기고 깨진다). 나머지 원은 그대로 다시 만든다.
+func add_circle(c: Vector3) -> void:
+	var list := circles.duplicate()
+	list.append(c)
+	build(list)
+
+
+func remove_circle(c: Vector3) -> void:
+	var list := PackedVector3Array()
+	for x in circles:
+		if not x.is_equal_approx(c):
+			list.append(x)
+	build(list)
 
 
 ## 흩뿌린 소품 중 막히는 것의 발밑 원. items = StageProps.scatter 결과 [위치, 종류, 배율, 그림 번호].

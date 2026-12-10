@@ -1,0 +1,193 @@
+class_name SkillGrowthData
+extends Resource
+## 강화할수록 기술 모습이 단계적으로 커지고 화려해진다 (사용자: "초반엔 작게 나중엔 크고 화려하게").
+## 입력은 SkillDef.vfx_level 하나. 오르는 길: 그 기술 패 한 장마다 +vfx_level_gain(보통 1), 경지 2에 모든 기술 +1 뒤 2경지마다 +1 (LevelRules).
+## 경지 오름만으로는 2단계(금빛 고리, 1.0배)까지: 3단계(1.3배·컷인)·4단계(1.45배)는 그 기술 패를 card_gate장 골라야 열리고,
+## 4단계는 경지 15(top_open)도 필요하다 (사용자 '다', 2026-12-01). 막힌 몫은 RunBuild가 gated()로 자른다.
+## vfx_level → 단계 (stage_from [0,1,3,6,9]): 0 기본 · 1 (1~2) · 2 (3~5) · 3 (6~8) · 4 (9 이상) (판 흐름: 숨① 뒤 1단계, 숨② 뒤 2단계, 숨④ 뒤 최대 — docs/research/skill_growth.md). 단계마다 크기·입자·빛·겹·화면 상한.
+## 판정은 SkillDef.growth가 켜진 기술, 그림 단계는 SkillVfxData.growth가 켜진 효과에 (켜지 않은 효과는 예전 level_size 방식).
+## 판정도 같은 비율로 (사용자 결정: 보이는 대로 맞게, 성장이 손에도) — 발동 때 hit_props 수치를 size배 한 기술 사본 (scaled_def).
+
+const PATH := "res://data/feel/skill_growth.tres"
+
+## 이 vfx_level부터 그 단계 (오름차순, 첫 값 0).
+@export var stage_from: PackedInt32Array = PackedInt32Array([0, 1, 3, 6, 9])
+## 단계마다 그 기술 패를 몇 장 골라야 열리나 (stage_from과 같은 칸, 쌓인 수). 3단계 3장·4단계 4장: 예전 고른 패 기록으로
+## 우두머리 앞 3단계 기술 44%·4단계 27% (목표 40~55%·15~30%, build/plan 메인 결정 2026-12-01).
+@export var card_gate: PackedInt32Array = PackedInt32Array([0, 0, 0, 3, 4])
+## 큰 변형(한 판 한 번, max_stacks 1)도 패 수에 넣을지. 끔: 몰아준 기술만 튀게.
+@export var count_major_cards: bool = false
+## 판정·그림 크기 배율 (기본 0.75는 tests/test_growth_sim.gd 근거). 기본은 지금보다 작게 시작한다.
+@export var size: PackedFloat32Array = PackedFloat32Array([0.75, 0.88, 1.0, 1.3, 1.45])
+## 입자 수 배율, 빛 세기 배율, 밝기 배율.
+@export var count: PackedFloat32Array = PackedFloat32Array([0.6, 1.0, 1.5, 2.2, 2.6])
+@export var glow: PackedFloat32Array = PackedFloat32Array([0.6, 1.0, 1.4, 1.9, 2.2])
+@export var bright: PackedFloat32Array = PackedFloat32Array([0.9, 1.0, 1.15, 1.3, 1.35])
+## 그림 겹 추가 (돌며 겹치는 그림 한 장씩 더).
+@export var layers: PackedInt32Array = PackedInt32Array([0, 0, 1, 2, 2])
+## 이 단계부터 금빛 고리.
+@export var ring_stage: int = 2
+## 맨 위 이 수만큼의 단계는 많이 깬 영웅의 판에서만 열린다 (top_open, HeroGrowth가 판 시작에 정한다).
+## 성장 0인 판은 우두머리 때 이미 vfx_level 7~14라, 닫아 두지 않으면 성장 0 기준 균형이 바뀐다.
+@export var gated_stages: int = 1
+## 난이도(보통·어려움·지옥 = EnemySpawner.difficulty_mode)마다 오를 수 있는 맨 위 단계 (모양·판정 크기 모두).
+## 사용자 시험판 12: "보통에서 스킬 효과 끝까지 열지 말자" → 보통 3, 어려움·지옥 4. 이 단계를 넘기는 패는 그 난이도에 나오지 않는다 (card_blocked).
+@export var max_stage_by_mode: PackedInt32Array = PackedInt32Array([3, 4, 4])
+## 화면 너비 대비 상한 (SkillStageFeel.screen_cap 대신). 마지막 단계는 지금(0.58)보다 크게.
+@export var screen_cap: PackedFloat32Array = PackedFloat32Array([0.36, 0.46, 0.58, 0.75, 0.75])
+
+## 판정 크기 속성 이름 (있는 것만, 숫자면 size배). 기술 vfx_impact.growth가 켜진 기술에만.
+@export var hit_props: PackedStringArray = PackedStringArray(["radius", "outer_radius", "end_burst_radius",
+	"star_burst_radius", "min_radius", "max_radius", "width", "length", "line_width", "splash_radius", "fall_size",
+	"critter_size", "min_scale", "max_scale", "steer_radius", "bite_radius", "glyph_hit_radius", "touch_radius", "trail_slow_radius", "gather_radius"])
+
+@export_group("발동 연출")
+## 발동 순간 화면 흔들림 (단계별, 0이면 없음).
+@export var cast_shake: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.08, 0.16, 0.16])
+## 발동 순간 더 겹쳐 울리는 소리 (단계별, 빈 이름 = 없음).
+@export var cast_sfx: Array[StringName] = [&"", &"", &"gugak_buk", &"gugak_big", &"gugak_big"]
+
+static var _cached: SkillGrowthData
+## 이번 판에 맨 위 단계(gated_stages)가 열렸나. 판마다 GrowthApply가 정하고, 시뮬은 reset_globals가 닫는다.
+static var top_open: bool = false
+## 이번 판 난이도 (StageApply가 판마다 넣는다). -1 = 모름 (시험): 난이도 상한을 걸지 않는다.
+static var mode: int = -1
+
+
+static func get_default() -> SkillGrowthData:
+	if _cached == null:
+		_cached = load(PATH) as SkillGrowthData if ResourceLoader.exists(PATH) else null
+		if _cached == null:
+			_cached = SkillGrowthData.new()
+	return _cached
+
+
+## vfx_level → 단계 번호 (0 ~ stage_from.size() - 1).
+func stage_of(level: int) -> int:
+	var s := 0
+	var last := mini(stage_from.size() - 1 - (0 if top_open else maxi(gated_stages, 0)), mode_cap())
+	for i in mini(stage_from.size(), last + 1):
+		if level >= stage_from[i]:
+			s = i
+	return s
+
+
+## 이번 난이도의 맨 위 단계 (상한 없으면 마지막 단계).
+func mode_cap() -> int:
+	var top := stage_from.size() - 1
+	if mode < 0 or max_stage_by_mode.is_empty():
+		return top
+	return clampi(max_stage_by_mode[mini(mode, max_stage_by_mode.size() - 1)], 0, top)
+
+
+## 그 기술에 cards장 고른 뒤 steps장 더 고르면 이번 난이도 상한 위 단계의 패 문턱(card_gate)에 닿는지:
+## 닿는 패는 이 난이도에 내지 않는다 (모습은 상한에 막혀 빈 패, 위력만 더 오르지 않게).
+func card_blocked(cards: int, steps: int) -> bool:
+	var next := mode_cap() + 1
+	if next >= stage_from.size() or next >= card_gate.size() or card_gate[next] <= 0:
+		return false
+	return cards + steps >= card_gate[next]
+
+
+func size_at(level: int) -> float:
+	return _f(size, level, 1.0)
+
+
+func count_at(level: int) -> float:
+	return _f(count, level, 1.0)
+
+
+func glow_at(level: int) -> float:
+	return _f(glow, level, 1.0)
+
+
+func bright_at(level: int) -> float:
+	return _f(bright, level, 1.0)
+
+
+func cap_at(level: int) -> float:
+	return _f(screen_cap, level, 0.58)
+
+
+func layers_at(level: int) -> int:
+	var s := stage_of(level)
+	return layers[s] if s < layers.size() else 0
+
+
+func ring_at(level: int) -> bool:
+	return stage_of(level) >= ring_stage
+
+
+func _f(arr: PackedFloat32Array, level: int, fallback: float) -> float:
+	var s := stage_of(level)
+	return arr[s] if s < arr.size() else (arr[arr.size() - 1] if not arr.is_empty() else fallback)
+
+
+## 이 기술이 성장 단계를 쓰는지 (SkillDef.growth).
+static func applies(d: SkillDef) -> bool:
+	return d != null and d.growth
+
+
+## 발동 순간: 단계별 흔들림·소리 층 (기술 컷인은 없앰 — 컷인은 영웅 대사 때, 사용자 12-09).
+func on_cast(d: SkillDef) -> void:
+	if not applies(d):
+		return
+	var s := stage_of(d.vfx_level)
+	if s < cast_shake.size() and cast_shake[s] > 0.0:
+		Feedback.shake(cast_shake[s])
+	if s < cast_sfx.size() and cast_sfx[s] != &"" and Feedback.instance:
+		Feedback.instance.play(cast_sfx[s], 0.0)
+
+
+## 발동할 기술: 성장 단계면 판정 크기 속성을 단계 배율로 키운(줄인) 사본, 아니면 그대로.
+func scaled_def(d: SkillDef) -> SkillDef:
+	if not applies(d):
+		return d
+	var k := size_at(d.vfx_level)
+	var top := is_top(d)
+	if is_equal_approx(k, 1.0) and not top:
+		return d
+	var c := d.duplicate() as SkillDef
+	for n in hit_props:
+		if not (n in c):
+			continue
+		var v: Variant = c.get(n)
+		if typeof(v) == TYPE_FLOAT and float(v) > 0.0:
+			c.set(n, float(v) * k)
+	if top:
+		add_top(c)
+	return c
+
+
+## 맨 위 단계(4단계)이고 '하나 더' 칸이 있나.
+func is_top(d: SkillDef) -> bool:
+	return not d.top_plus_props.is_empty() and stage_of(d.vfx_level) >= stage_from.size() - 1
+
+
+## '하나 더': top_plus_props 칸마다 개수 +top_plus (int), 끝 칸 +top_plus (PackedInt32Array), 글 덧붙임 (String).
+## 사본(c)에만 — 데이터 원본은 그대로.
+static func add_top(c: SkillDef) -> void:
+	for n in c.top_plus_props:
+		if not (n in c):
+			push_warning("top_plus: %s 칸 없음 (%s)" % [n, c.id])
+			continue
+		var v: Variant = c.get(n)
+		match typeof(v):
+			TYPE_INT:
+				c.set(n, int(v) + c.top_plus)
+			TYPE_PACKED_INT32_ARRAY:
+				var a: PackedInt32Array = (v as PackedInt32Array).duplicate()  # 묶음 배열은 참조로 넘어간다: 원본 데이터를 바꾸지 않게 사본에
+				if not a.is_empty():
+					a[a.size() - 1] += c.top_plus
+					c.set(n, a)
+			TYPE_STRING:
+				c.set(n, str(v) + c.top_plus_text)
+
+
+## 패 문턱으로 자른 모습 단계 (순수): raw = 경지·패로 쌓인 값, cards = 그 기술에 고른 패 수.
+## 아직 못 연 단계의 바로 아래 값까지만.
+func gated(raw: int, cards: int) -> int:
+	for s in mini(stage_from.size(), card_gate.size()):
+		if cards < card_gate[s]:
+			return mini(raw, maxi(stage_from[s] - 1, 0))
+	return raw

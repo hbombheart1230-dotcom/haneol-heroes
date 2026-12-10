@@ -1,11 +1,28 @@
 class_name QuakeSkill
 extends SkillDef
-## 광개토대왕 · 뇌진격(가칭): 대검으로 땅을 내리찍어 주변에 충격파 + 기절.
+## 광개토대왕 · 뇌진격(가칭): 대검으로 땅을 내리찍어 충격파 + 기절. fan이 있으면 앞으로만 땅이 갈라진다 (원은 3번 정복자의 일격).
+## 충격파는 적마다 쿵-쾅 (beats번, BeatHits): 적은 타수에 무게, 총 피해는 그대로 나눠 마지막 타가 크게, 밀기·날리기는 마지막 타에.
 
 @export var radius: float = 180.0
 @export var damage: int = 30
 @export var stun_time: float = 0.5
+## 우두머리에게는 기절을 이만큼만 (1 = 그대로). 광개토는 4타 마무리·반격마다 기절을 다시 걸어, 공격 속도 패가 겹치면
+## 우두머리가 싸움의 절반을 휘청였다 (0.4.5 우두머리 균형 seeds6, 37~52%). 잡몹·정예 기절은 그대로.
+@export var boss_stun_mult: float = 1.0
 @export var knockback: float = 160.0
+## 0보다 크면 넉백 대신 이만큼(px) 바깥으로 크게 날린다 (큰 기술 = 크게 날림, EnemyLaunch).
+@export var launch_px: float = 0.0
+## 그림 끝 = 닿는 끝 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of): 원이면 고리 그림(vfx_impact), 부채면 금 길이 — 해룡참·반격과 같음.
+@export var ring_edge_px: float = 20.0
+## 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원 + 날리기'): 있으면 원 대신 겨눈 쪽(SkillAim.cone_dir) 부채만 친다 —
+## 닿는 끝 radius × fan.reach_mult (성장 배율 그대로), 뒤는 못 맞힘. 그림은 FanWaveFx 금(radial). 비면 예전 원.
+@export var fan: FanWaveData
+@export_group("박자 (BeatHits, 쿵-쾅)")
+## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중.
+@export var beats: int = 2
+@export var beat_interval: float = 0.12
+@export var beat_last_weight: float = 2.0
+@export var beat_sfx: StringName = &"thud"
 @export_group("큰 변형 · 여진")
 ## 0보다 크면 이 시간(초) 뒤 같은 자리에 한 번 더 충격파 (피해 aftershock_ratio배).
 @export var aftershock_delay: float = 0.0
@@ -13,48 +30,137 @@ extends SkillDef
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
+	if land_delay() > 0.0 and BodyMotion.owns(ctx.player, self):  # 집 소환으로 빌려 쓰면 뛰지 않으니 누르는 순간
+		return LandRun.new(self, ctx)
+	return _strike_now(ctx)
+
+
+## 뛰어올라 내리찍기(body_motion LEAP, 사용자 2026-12-08 안 '나')면 착지(BodyMotionData.leap_up초)에 판정·충격파. 아니면 0.
+func land_delay() -> float:
+	return body_motion.leap_up if body_motion and body_motion.kind == BodyMotionData.Kind.LEAP else 0.0
+
+
+func _strike_now(ctx: SkillContext) -> SkillRun:
 	var center := ctx.player.global_position
-	var hits := strike(ctx, center, damage)
+	var dir := aim_dir(ctx, center)
+	var hits := strike(ctx, center, damage, dir)
 	if aftershock_delay > 0.0:
-		var run := AftershockRun.new(self, ctx, center)
+		var run := AftershockRun.new(self, ctx, center, dir)
 		run.hits = hits
 		return run
 	return SkillRun.instant(hits)
 
 
-## 충격파 한 번. 맞은 적 수.
-func strike(ctx: SkillContext, center: Vector2, dmg: int) -> int:
-	var hits := 0
-	for en in ctx.enemies_in_radius(center, radius):
-		if not en.health.is_alive():
-			continue  # 죽어서 지워지기 전인 적은 밀지도 세지도 않는다
-		var off := en.global_position - center
-		en.apply_knockback((off.normalized() if off.length_squared() > 0.01 else Vector2.RIGHT) * knockback)
-		if ctx.hit(en, dmg):
-			en.stun(stun_time)
-		hits += 1
-	if ctx.fx:
-		ctx.fx.add_ring(center, radius, 0.4, fx_color)
-		ctx.fx.add_ring(center, radius * 0.5, 0.25, Color(1, 1, 1))
-	ctx.shake(0.35)
-	return hits
+## 충격파 한 번 (적마다 beats타). 맞을 적 수.
+## dir = 앞 금 가르기 쪽 (여진은 첫 내리찍기 쪽 그대로 — 그사이 내닫아도 뒤로 갈라지지 않게, 검토 12-09). 비면 지금 겨눈 쪽.
+func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2.ZERO) -> int:
+	if fan and dir.length_squared() < 0.0001:
+		dir = aim_dir(ctx, center)
+	var targets := BeatHits.alive(targets_at(ctx, center, dir))
+	if beats <= 1:
+		for en in targets:
+			ComboSteps.push_out(en, center, launch_px, knockback)
+			if ctx.hit(en, dmg):
+				en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
+	else:
+		var rake := BeatHits.start(ctx, center, targets, dmg, beats, beat_interval, beat_last_weight, true, beat_sfx,
+			func(en: Enemy) -> void: ComboSteps.push_out(en, center, launch_px, knockback))
+		for en in targets:  # 맡긴 뒤 묶는다 (기절이 공격을 끊어 처벌 배율이 사라지기 전에 판정을 잡는다)
+			en.stun(stun_time * (boss_stun_mult if en.data and en.data.is_boss else 1.0))
+		for b in range(1, beats):
+			var last := b == beats - 1
+			rake.schedule_fx(beat_interval * b, func() -> void: _ring(ctx, center, 1.15 if last else 0.8, 0.35 if last else 0.2))
+	if fan:
+		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
+		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
+	else:
+		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
+	return targets.size()
+
+
+## 앞 금 가르기 쪽 (해룡참 부채와 같은 규칙, SkillAim.cone_dir). 원이면 0.
+func aim_dir(ctx: SkillContext, center: Vector2) -> Vector2:
+	return SkillAim.cone_dir(ctx, center) if fan else Vector2.ZERO
+
+
+## 맞을 적 (부채면 앞만, 아니면 원).
+func targets_at(ctx: SkillContext, center: Vector2, dir: Vector2) -> Array[Enemy]:
+	return fan.targets(ctx, center, dir, reach()) if fan else ctx.enemies_in_radius(center, radius)
+
+
+## 닿는 끝 (px, 성장 배율 전): 부채면 radius × reach_mult.
+func reach() -> float:
+	return radius * (fan.reach_mult if fan else 1.0)
+
+
+## 충격파 고리 + 흔들림 (박자마다, 마지막이 크다).
+func _ring(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> void:
+	if ctx.fx and range_rings and fan == null:
+		ctx.fx.add_ring(center, radius * scale, 0.4, fx_color)
+		ctx.fx.add_ring(center, radius * 0.5 * scale, 0.25, Color(1, 1, 1))
+	ctx.shake(shake)
 
 
 class AftershockRun extends SkillRun:
 	var skill: QuakeSkill
 	var ctx: SkillContext
 	var center: Vector2
+	var dir: Vector2
 	var left: float
 
-	func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2) -> void:
+	func _init(p_skill: QuakeSkill, p_ctx: SkillContext, p_center: Vector2, p_dir: Vector2 = Vector2.ZERO) -> void:
 		skill = p_skill
 		ctx = p_ctx
 		center = p_center
+		dir = p_dir
 		left = p_skill.aftershock_delay
 
 	func tick(delta: float) -> bool:
 		left -= delta
 		if left <= 0.0 and not finished:
-			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio))
+			hits += skill.strike(ctx, center, roundi(skill.damage * skill.aftershock_ratio), dir)
 			finished = true
+		return finished
+
+
+## 착지까지 기다렸다가 그 자리(착지한 곳 = 지금 플레이어 자리)에서 충격파. 여진이 있으면 이어서 그 진행으로.
+class LandRun extends SkillRun:
+	var skill: QuakeSkill
+	var ctx: SkillContext
+	var left: float
+	var after: SkillRun
+
+	func _init(p_skill: QuakeSkill, p_ctx: SkillContext) -> void:
+		skill = p_skill
+		ctx = p_ctx
+		left = p_skill.land_delay()
+
+	## 착지 전 (아직 내리찍지 않음): 구역 넘기로 그만두면 쿨타임을 돌려준다.
+	func unfired() -> bool:
+		return after == null and not finished
+
+	## 구역 넘기: 착지 전이면 새 구역에서 내리찍지 않는다.
+	func cancel() -> bool:
+		if after == null and not finished:
+			finished = true
+			cancelled = true
+			return true
+		return after.cancel() if after else false
+
+	func tick(delta: float) -> bool:
+		if finished:
+			return true
+		if after == null:
+			left -= delta
+			if left > 0.0:
+				return false
+			if not is_instance_valid(ctx.player) or not ctx.player.is_inside_tree() or ctx.player.is_dead():
+				finished = true
+				cancelled = true
+				return true
+			after = skill._strike_now(ctx)
+		after.tick(0.0)  # 착지 프레임은 시작만 (여진 시계가 한 프레임 앞서지 않게)
+		hits = after.hits
+		finished = after.finished
 		return finished

@@ -1,33 +1,93 @@
 class_name SundialSkill
 extends SkillDef
 ## 세종 · 해시계 멈춤(가칭, 앙부일구): 회피 직후 주변 적의 시간을 크게 느리게 하고 피해.
+## 느려짐·멈춤은 누르는 순간 모두에게 (지키는 힘 그대로). 해시계 판이 조각으로 펼쳐지는 동안 그림자 바늘이
+## 한 바퀴 돌며 눈금마다 번쩍이고, 바늘이 지나는 적부터 차례로 피해 (SweepRun).
 
 @export var radius: float = 300.0
+## 그림(vfx_impact) 끝 = 닿는 끝: 반경 + 적 몸 (왜군 병사 몸 20px, SkillContext.edge_of) — 해룡참·반격과 같음.
+@export var ring_edge_px: float = 20.0
 @export var damage: int = 30
 @export var slow_factor: float = 0.3
 @export var slow_time: float = 2.0
-@export var hit_stop: float = 0.06
+## 바늘이 도는 바퀴 수 (4단계 '하나 더', 사용자 2026-12-07 — SkillDef.top_plus_props): 바퀴마다 같은 적을 한 번씩,
+## 총 피해는 그대로 나눔 (남는 몫은 마지막 바퀴). 뒤 바퀴는 발동 순간의 피해 배율을 지킨다 (반격 배율이 도중에 풀려도).
+@export var sweeps: int = 1
 @export_group("큰 변형 · 멈춘 시간")
 ## 0보다 크면 느려진 적이 이 초 동안 완전히 멈춘다 (기절).
 @export var freeze_time: float = 0.0
+@export_group("숏폼 연출 (사용자 2026-12-05 해시계 A+C, 그림·소리만)")
+## A: 눈금마다 떠오르는 글자 (차례대로, 비면 끔 — 게임 붓 글꼴에 한자가 없어 한글 읽기로, 검토), 판 반경 대비 자리, 색·크기·남는 시간 배율.
+@export var zodiac: String = ""
+@export var zodiac_reach: float = 0.78
+@export var zodiac_color: Color = Color(1.0, 0.82, 0.35, 1.0)
+@export var zodiac_size: int = -1
+@export var zodiac_dur: float = 1.0
+## C: 느려진 적 머리 위 금빛 시계 바늘 (그림·남는 시간·크기·높이·도는 빠르기·색), 화면 가장자리 먹 번짐, 끝 '째깍'.
+@export var mark_art: Texture2D
+@export var mark_time: float = 0.0
+@export var mark_size: float = 46.0
+@export var mark_lift: float = 70.0
+@export var mark_spin: float = 2.5
+@export var mark_color: Color = Color(0.1, 0.08, 0.12, 0.85)
+@export var edge_art: Texture2D
+@export var edge_time: float = 0.0
+@export var edge_color: Color = Color(0.06, 0.05, 0.08, 0.7)
+@export var edge_thick: float = 70.0
+@export var release_sfx: StringName = &""
+@export var release_pitch: float = 1.6
 
 
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
-	var center := ctx.player.global_position
-	var hits := 0
+	var center := SkillAim.point(ctx, true) if SkillAim.enabled(ctx) else ctx.player.global_position  # 세종: 공격한 적 자리에
+	var targets: Array[Enemy] = []
 	for en in ctx.enemies_in_radius(center, radius):
 		if not en.health.is_alive():
 			continue
 		en.slow(slow_factor, slow_time)
 		if freeze_time > 0.0:
 			en.stun(freeze_time)
-		if ctx.hit(en, damage):
-			hits += 1
-	if ctx.fx:
+		targets.append(en)
+	ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
+	if ctx.fx and range_rings:
 		ctx.fx.add_ring(center, radius, 0.6, fx_color)
-		for i in 12:  # 해시계 눈금
-			var d := Vector2.from_angle(TAU * i / 12.0)
-			ctx.fx.add_slash(center + d * radius * 0.8, center + d * radius, 4.0, 0.6, fx_color)
-	if hits > 0:
-		ctx.hit_stop(hit_stop)
-	return SkillRun.instant(hits)
+	# 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
+	var run := ctx.sweep(center, targets, _striker(ctx, targets), sweeps)
+	SundialFx.start(ctx, self, center, targets, run)
+	return run
+
+
+## 바퀴마다 나눈 피해로 치는 함수 (적마다 몇 번째 바퀴인지 센다). 한 바퀴면 예전 그대로 damage.
+func _striker(ctx: SkillContext, targets: Array[Enemy]) -> Callable:
+	var turns := maxi(sweeps, 1)
+	if turns == 1:
+		return func(en: Enemy) -> bool: return ctx.hit(en, damage)
+	var seen := {}
+	var mults := {}
+	for en in targets:
+		mults[en.get_instance_id()] = en._damage_mult
+	var total := damage
+	return func(en: Enemy) -> bool:
+		var id := en.get_instance_id()
+		var k := int(seen.get(id, 0))
+		seen[id] = k + 1
+		var dmg := turn_damage(total, turns, k)
+		var m0 := float(mults.get(id, en._damage_mult))
+		if k > 0 and m0 > 0.0 and en._damage_mult > 0.0:  # 발동 때 무적(배율 0)이었으면 지금 배율 그대로
+			dmg = roundi(dmg * m0 / en._damage_mult)
+		return ctx.hit(en, dmg)
+
+
+## k번째 바퀴(0부터)의 몫: 총 피해를 바퀴 수로 나누고 남는 몫은 마지막 바퀴에 (순수 계산, 시험).
+static func turn_damage(total: int, turns: int, k: int) -> int:
+	var n := maxi(turns, 1)
+	var each := total / n
+	return each if k < n - 1 else total - each * (n - 1)
+
+
+## 판 시작 예열(TextWarm)이 미리 그릴 글자 [글꼴, 글, px, 테두리 px]: 눈금 글자(FxLayer.add_label → 숫자와 같은 그리기, 크기 없으면 label_size).
+## 첫 해시계 때 이 크기의 글자판을 새로 만들어 올리지 않게 (폰 멈칫, 끊김 12-06).
+func warm_texts(im: ImpactFeelData) -> Array:
+	if zodiac == "":
+		return []
+	return [[UiStyle.TITLE_FONT, zodiac, zodiac_size if zodiac_size > 0 else im.label_size, im.number_outline]]

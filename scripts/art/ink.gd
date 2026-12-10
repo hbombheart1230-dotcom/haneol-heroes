@@ -6,7 +6,9 @@ extends RefCounted
 const PAPER := Color(0.92, 0.88, 0.79)
 const INK := Color(0.09, 0.09, 0.11)
 const INK_SOFT := Color(0.09, 0.09, 0.11, 0.35)
-## 인주(낙관) 빨강: 적·위험 표시.
+## 인주(낙관) 빨강: 적·위험 표시 **전용** (색 규칙, 사용자 2026-11-24 A안).
+## 영웅 쪽(기술·검기·반격 글자·연타 글자·피해 숫자·기술 단추)은 이 계열(r≥0.6, g≤0.35, b≤0.3)을 쓰지 않고
+## 금빛(GOLD)·흰색·영웅 대표색으로. test_color_rules가 영웅 데이터에 순적색이 다시 들어오면 잡는다.
 const SEAL := Color(0.72, 0.13, 0.1)
 ## 이순신 쪽빛.
 const INDIGO := Color(0.13, 0.27, 0.55)
@@ -61,3 +63,14 @@ static func splash(canvas: CanvasItem, center: Vector2, radius: float, color: Co
 ## 바닥 그림자 (옅은 먹 번짐).
 static func shadow(canvas: CanvasItem, center: Vector2, radius: float) -> void:
 	blob(canvas, center, radius, Color(INK, 0.18), 1.3, 0.08, 0.4)
+
+
+## 무게감 그림자: 번진 옅은 가장자리 + 진한 먹 속 (발이 땅을 누르는 느낌). alpha = 속 진하기. 그림 판 하나라 매 프레임 할당 없음.
+## F3 (사용자: "그림자가 너무 단순해서 무게감·질감이 없다"): 단색 다각형 대신 먹 번짐 판(InkPaint.WASH)을 납작하게 두 겹 —
+## 넓고 옅게 번진 가장자리 + 좁고 진한 속. 납작함·두 겹 크기·진하기는 CombatFeelData (shadow_*).
+static func weight_shadow(canvas: CanvasItem, center: Vector2, radius: float, alpha: float) -> void:
+	var f := Feedback.feel_data()
+	canvas.draw_set_transform(center, 0.0, Vector2(1.0, f.shadow_squash))
+	InkPaint.wash(canvas, Vector2.ZERO, radius * f.shadow_soft_scale, Color(INK, alpha * f.shadow_soft_alpha))
+	InkPaint.wash(canvas, Vector2.ZERO, radius * f.shadow_core_scale, Color(INK, alpha * f.shadow_core_alpha))
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

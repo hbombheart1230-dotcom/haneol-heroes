@@ -13,10 +13,36 @@ var color: Color = Color(0.35, 0.75, 1.0)
 var pull: float = 0.0
 ## 1 미만이면 영역 안 적을 이 배율의 속도로 느리게 (발묵).
 var slow_factor: float = 1.0
+## 0보다 크면 사는 동안 반경이 radius → radius_end로, 느려짐이 slow_factor → slow_end로 점점 바뀐다 (사임당 발묵 '넓게 번짐').
+var radius_end: float = 0.0
+var slow_end: float = -1.0
+## 사라지기 직전 한 번 부른다 (이 노드를 넘김): 마무리 한 방 (발묵 꽃 '팍').
+var on_end: Callable
+## true = 마지막 틱도 작은 틱 (끝 멈춤·큰 진동 없음, 사임당 먹 독처럼 늦게 끝나는 약한 영역)
+var quiet_end: bool = false
+## 있으면 공통 웅덩이(pool_art) 대신 이 붓 그림 (사임당 매화 꽃자리 = 꽃잎 그림).
+var art: Texture2D
 
 var ticks: int = 0
 var _age: float = 0.0
 var _next: float = 0.0
+
+
+## 지금 반경 (점점 넓어지면 그만큼).
+func cur_radius() -> float:
+	return lerpf(radius, radius_end, clampf(_age / maxf(duration, 0.001), 0.0, 1.0)) if radius_end > 0.0 else radius
+
+
+## 지금 느려짐 배율.
+func cur_slow() -> float:
+	return lerpf(slow_factor, slow_end, clampf(_age / maxf(duration, 0.001), 0.0, 1.0)) if slow_end >= 0.0 else slow_factor
+## 영웅이 남긴 머무는 영역 무리 (기술 counter_tags "linger"만, 노량 무쇠 무사 '소용돌이 밟기'가 읽는다).
+const GROUP := &"hero_linger_zones"
+
+
+func _ready() -> void:
+	if ctx and ctx.skill and "linger" in ctx.skill.counter_tags:
+		add_to_group(GROUP)
 
 
 func _physics_process(delta: float) -> void:
@@ -25,23 +51,36 @@ func _physics_process(delta: float) -> void:
 	if _next <= 0.0 and ctx:
 		_next += interval
 		ticks += 1
-		for en in ctx.enemies_in_radius(global_position, radius):
+		var last := _age + interval > duration and not on_end.is_valid() and not quiet_end  # 다음 틱 전에 사라진다 = 마지막 타 (크게 한 번). 마무리(on_end)가 있으면 그쪽이 큰 한 번
+		var sf := cur_slow()
+		for en in ctx.enemies_in_radius(global_position, cur_radius()):
 			if not en.health.is_alive():
 				continue  # 죽어서 지워지기 전인 적은 끌지 않는다
-			if slow_factor < 1.0:
-				en.slow(slow_factor, interval + 0.1)
+			if sf < 1.0:
+				en.slow(sf, interval + 0.1)
 			if pull > 0.0:
+				HeroCues.note_pull(en, ctx.skill)  # 끌어당기는 영역 (요동 돌격 기병)
 				en.apply_knockback((global_position - en.global_position).normalized() * pull)
-			ctx.hit(en, damage)
+			if damage > 0:  # 피해 0 = 느려짐·끌기만 (사임당 그림 속 먹)
+				ctx.tick_hit(en, damage, last)
 	if _age >= duration:
+		if on_end.is_valid():
+			on_end.call(self)
+			on_end = Callable()
 		queue_free()
 	queue_redraw()
 
 
 func _draw() -> void:
 	var k := clampf(1.0 - _age / maxf(duration, 0.001), 0.0, 1.0)
+	var tex: Texture2D = art if art else Feedback.feel_data().pool_art
+	if tex:  # 붓으로 그린 웅덩이가 천천히 돈다 (기술 색)
+		var s := cur_radius() * 2.2
+		draw_set_transform(Vector2.ZERO, _age * 0.8, Vector2.ONE)
+		draw_texture_rect(tex, Rect2(-s * 0.5, -s * 0.5, s, s), false, Color(color, 0.8 * k))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var spin := _age * 6.0
 	for i in 3:
 		var a := spin + i * TAU / 3.0
-		draw_arc(Vector2.ZERO, radius * (0.45 + 0.2 * i), a, a + PI * 0.9, 24, Color(color, 0.55 * k), 6.0 - i)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(Ink.INK, 0.25 * k), 2.0)
+		InkPaint.arc(self, Vector2.ZERO, cur_radius() * (0.45 + 0.2 * i), a, a + PI * 0.9, 14.0 - 2.0 * i, Color(color, 0.6 * k))

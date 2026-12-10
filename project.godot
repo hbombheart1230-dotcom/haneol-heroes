@@ -7,12 +7,17 @@ config_version=5
 
 config/name="한얼: 영웅들"
 config/description="HANEOL: HEROES — P0 전투 프로토타입"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/ui/icon/project_256.png"
+config/quit_on_go_back=false
 boot_splash/image="res://assets/ui/splash.png"
 boot_splash/stretch_mode=1
 boot_splash/bg_color=Color(0.04, 0.035, 0.05, 1)
+
+[autoload]
+
+Live3DSwitch="*res://scripts/art/live3d/live3d_switch.gd"
 
 [display]
 
@@ -26,7 +31,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/health_hitbox_hurtbox/plugin.cfg")
+enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://addons/health_hitbox_hurtbox/plugin.cfg")
 
 [layer_names]
 
@@ -38,7 +43,12 @@ enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg", "res://addons/healt
 
 [gui]
 
-theme/custom_font="res://assets/fonts/jeongeum_body.ttf"
+theme/custom_font="res://assets/fonts/DeogonPrincess.ttf"
+
+[hh]
+
+; 영웅 그림: true = 3D가 준비된 영웅(data/live3d/<id>.tres)은 실시간 3D, 나머지는 구운 그림. false = 모두 구운 그림 (docs/research/live3d_spike.md)
+art/live3d=true
 
 [input_devices]
 
@@ -49,3 +59,4 @@ pointing/emulate_touch_from_mouse=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+textures/webp_compression/lossless_compression_factor=100.0

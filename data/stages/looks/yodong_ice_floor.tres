@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="IceFloorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ice_floor_data.gd" id="1_ice"]
+
+; 요동 구역 1 '얼어붙은 요하' 얼음 (2026-12-02 사용자 '나': 적만 미끄러짐). 값은 시안(ice_slide_options.gif '나')에 맞춘 첫 값.
+; ⚠ 바닥 그림은 아직 모래 — 얼음 그림이 필요하다.
+
+[resource]
+script = ExtResource("1_ice")

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EdgeBankData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/edge_bank_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+resource_name = "바닷가 진지: 모래 둔덕의 갯그령 (회녹색, 바람에 크게 눕고 짧게)"
+tuft_spacing = 26.0
+blades = 4
+blade_min = 34.0
+blade_max = 70.0
+lean = 0.6
+back_color = Color(0.33, 0.37, 0.3, 0.6)
+front_color = Color(0.6, 0.6, 0.48, 0.55)
+shadow_color = Color(0.3, 0.24, 0.14, 0.16)
+jitter = 16.0
+skip_chance = 0.3
+seed = 21

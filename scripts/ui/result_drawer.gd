@@ -1,40 +1,97 @@
 class_name ResultDrawer
 extends RefCounted
 ## 결과 화면 (하데스 참고): 어둡게 덮고 가운데 옻칠 판, 붓글씨 제목, 기록, 단추 모양 안내.
-## 터치 판정은 Main이 한다 (아무 곳 = 다시 시작·이겼으면 다음 전장, 아래 띠 = 영웅 바꾸기, Hud.CHANGE_HERO_BAND).
+## 단추 둘: "다시 하기" (같은 전장), "전장 목록" (그 영웅의 전장 고르기). 터치 판정은 RunEnd.action_at.
 
 
-static func draw(hud: Hud) -> void:
+## c = 그리는 곳 (Hud의 맨 위 층, 비면 Hud 자신).
+static func draw(hud: Hud, c: CanvasItem = null) -> void:
+	var cv: CanvasItem = c if c else hud
 	var s := hud.size
 	var state := hud.state
-	hud.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.62))
+	cv.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.62))
 	var victory := state.result == GameState.Result.VICTORY
-	var title := ("보스 격파" if state.boss_killed else "생존 성공") if victory else "쓰러졌다"
-	var panel := Rect2(s.x * 0.5 - 300.0, s.y * 0.26, 600.0, 470.0)
-	UiStyle.panel(hud, panel, UiStyle.LACQUER, UiStyle.GOLD)
+	var title := (("적장 퇴각" if state.boss_retreated else "우두머리 격파") if state.boss_killed else "생존 성공") if victory else "쓰러졌다"
+	var panel := _panel(s)
+	UiStyle.panel(cv, panel, UiStyle.LACQUER, UiStyle.GOLD)
 	var cx := panel.position.x
 	var w := panel.size.x
-	UiStyle.text(hud, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, 96,
+	UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, panel.position.y + 110), title, 96,
 		UiStyle.GOLD if victory else Color(0.9, 0.3, 0.25), w)
-	UiStyle.gold_rule(hud, Vector2(panel.get_center().x, panel.position.y + 145), w * 0.34)
-	var stats := "처치 %d   ·   %d:%02d" % [state.kills, floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
+	UiStyle.gold_rule(cv, Vector2(panel.get_center().x, panel.position.y + 145), w * 0.34)
+	var stats := Loc.t("처치 %d   ·   %d:%02d") % [state.kills, floori(state.elapsed / 60.0), floori(state.elapsed) % 60]
 	if hud.progress:
-		stats = "단계 %d   ·   " % hud.progress.level + stats
-	UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), stats, 30, UiStyle.PAPER, w)
+		stats = Loc.t("경지 %d   ·   ") % hud.progress.level + stats
+	UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 205), stats, 30, UiStyle.PAPER, w)
 	if hud.stage:
-		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
-			"%s · %s" % [hud.stage.year_label, hud.stage.title], 22, Color(UiStyle.PAPER, 0.7), w)
-	var btn := Rect2(panel.get_center().x - 150.0, panel.end.y - 150.0, 300.0, 84.0)
-	if victory and hud.next_stage:
-		UiStyle.button(hud, btn, "다음 전장 ›", 42)
-		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, btn.position.y - 16),
-			"%s · %s" % [hud.next_stage.year_label, hud.next_stage.title], 22, Color(UiStyle.GOLD, 0.85), w)
-	else:
-		UiStyle.button(hud, btn, "다시 시작", 42)
-	if hud.perf and hud.show_touch_debug:
-		UiStyle.text(hud, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 30), hud.perf.summary(), 18,
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.position.y + 250),
+			"%s · %s" % [Loc.t(hud.stage.year_label), Loc.t(hud.stage.title)], 22, Color(UiStyle.PAPER, 0.7), w)
+	if not victory and hud.player:  # 쓰러짐: 마지막 한 방 (16.1 안 '다') + 가장 많이 맞은 것
+		var y := panel.position.y + 292
+		for line in [DefeatHint.final_line(hud.player.hit_log), DefeatHint.cause_line(hud.player.hit_log)]:
+			if line != "":
+				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), line, 24, UiStyle.PAPER, w)
+				y += 36
+	UiStyle.button(cv, replay_rect(s), "다시 하기", 36)
+	UiStyle.button(cv, list_rect(s), "전장 목록", 36)
+	if not victory and hud.summon_button:  # 쓰러짐: 같이 싸우기를 안 불렀으면 다시 데려오는 두 줄
+		var lines := hud.summon_button.defeat_lines()
+		for i in lines.size():
+			UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 185 + i * 28), lines[i], 22, Color(UiStyle.GOLD, 0.9), w)
+	if victory:
+		_victory_lines(hud, cv, panel)
+		ResultRecord.draw(cv, panel, hud.run_record)  # 판 아래 기록 띠: 깬 시간·쓰러짐·맞음·새 기록·인장 (12-08)
+	if hud.perf and hud.show_touch_debug and GameSettings.show_stats:
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 30), hud.perf.summary(), 18,
 			Color(1, 1, 0.6, 0.8), w, Color(0, 0, 0, 0.6), 3)
-	if hud.can_change_hero:
-		var band := Rect2(0, s.y - Hud.CHANGE_HERO_BAND, s.x, Hud.CHANGE_HERO_BAND)
-		var b := Rect2(band.get_center() - Vector2(170, 42), Vector2(340, 84))
-		UiStyle.button(hud, b, "영웅 바꾸기", 38)
+
+
+## 결과 판 위쪽 끝 y (영웅 대사가 판을 가리지 않게 그 위에 뜬다).
+static func panel_top(view: Vector2) -> float:
+	return _panel(view).position.y
+
+
+static func _panel(view: Vector2) -> Rect2:
+	return Rect2(view.x * 0.5 - 300.0, view.y * 0.26, 600.0, 510.0)
+
+
+## "다시 하기" 단추 (결과 판 아래 왼쪽).
+static func replay_rect(view: Vector2) -> Rect2:
+	var p := _panel(view)
+	return Rect2(p.position.x + 30.0, p.end.y - 140.0, 255.0, 84.0)
+
+
+## "전장 목록" 단추 (결과 판 아래 오른쪽, 엄지 쪽).
+static func list_rect(view: Vector2) -> Rect2:
+	var p := _panel(view)
+	return Rect2(p.end.x - 285.0, p.end.y - 140.0, 255.0, 84.0)
+
+
+## 이긴 판 아래 줄 두 자리 (겹쳤다, Codex 18): 다음 영웅 열림(HeroUnlock) > 기술 모습 성장(LookTier) > 전장 이긴 말(victory_line).
+## 둘이면 '다음 전장이 열렸다' 안내는 뺀다 (그 자리 y+340을 줄이 쓴다).
+static func _victory_lines(hud: Hud, cv: CanvasItem, panel: Rect2) -> void:
+	var cx := panel.position.x
+	var w := panel.size.x
+	var rows: Array = []
+	if hud.unlock_line != "":
+		rows.append("unlock")
+	if hud.look_line != "":
+		rows.append("look")
+	if hud.stage and hud.stage.victory_line != "" and rows.size() < 2:  # 셋은 단추 위에 안 들어간다 (글자 높이로 재면 겹침, Codex 18) — 드문 판이라 전장 이긴 말을 뺀다
+		rows.append("stage")
+	if hud.stage and rows.size() < 2:
+		UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, panel.end.y - 170), "전장 목록에서 다음 전장이 열렸다", 22,
+			Color(UiStyle.GOLD, 0.85), w)
+	for i in rows.size():
+		var y := panel.position.y + 300.0 + 48.0 * i  # 떠오르는 둘째 줄 위 끝 ≥ 첫 줄 아래 끝 +1px, 단추 윗변 y+370 (Codex 18 글자 높이)
+		match rows[i]:
+			"unlock":  # 순서대로 열기: 다음 영웅이 열렸다
+				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.unlock_line, 34, UiStyle.GOLD, w, Color(0, 0, 0, 0.7), 4)
+			"look":  # 붓글씨 한 줄이 1.2초 동안 떠오르고 금빛 줄이 펼쳐진다
+				var k := clampf(float(Time.get_ticks_msec() - hud.look_at_ms) / 1200.0, 0.0, 1.0)
+				var e := 1.0 - pow(1.0 - k, 3.0)
+				y -= 10.0 * (1.0 - e)
+				UiStyle.text(cv, UiStyle.TITLE_FONT, Vector2(cx, y), hud.look_line, 30, Color(UiStyle.GOLD, e), w, Color(0, 0, 0, 0.7 * e), 4)
+				UiStyle.gold_rule(cv, Vector2(panel.get_center().x, y + 16.0), w * 0.3 * e, e)
+			"stage":
+				UiStyle.text(cv, UiStyle.BODY_FONT, Vector2(cx, y), hud.stage.victory_line, 26, UiStyle.PAPER, w)

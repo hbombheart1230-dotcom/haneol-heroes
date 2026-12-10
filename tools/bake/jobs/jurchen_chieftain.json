@@ -3,6 +3,7 @@
   "model": "res://assets/models/meshy/jurchen_chieftain/animated.glb",
   "ortho_size": 2.6,
   "frame": 224,
+  "live3d_render_scale": 2.0,
   "style": "ink",
   "ink": {
     "inner_line": 0.1,
@@ -31,7 +32,18 @@
       "src": "Axe Spin Attack",
       "frames": 6,
       "fps": 10.0,
-      "loop": false
+      "loop": false,
+      "start": 0.33,
+      "end": 1.83,
+      "strike": 1.17,
+      "times": [
+        0.33,
+        0.63,
+        0.93,
+        1.23,
+        1.53,
+        1.83
+      ]
     },
     {
       "key": "hit",
@@ -42,10 +54,33 @@
     },
     {
       "key": "attack2",
-      "src": "Charged Slash",
+      "src": "Heavy Hammer Swing",
       "frames": 6,
       "fps": 10.0,
-      "loop": false
+      "loop": false,
+      "from": "res://assets/models/meshy/jurchen_chieftain/animated_extra1.glb",
+      "start": 0.5,
+      "end": 1.87,
+      "strike": 1.62,
+      "times": [
+        0.5,
+        0.774,
+        1.048,
+        1.322,
+        1.596,
+        1.87
+      ]
+    },
+    {
+      "key": "death",
+      "src": "dying_backwards",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": false,
+      "yaw": 180,
+      "from": "res://assets/models/meshy/waegun_soldier/animated_extra3.glb",
+      "start": 0.5,
+      "end": 1.6
     }
   ]
 }

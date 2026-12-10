@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="HomeSummonData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/home_summon_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/home_summon_entry.gd" id="2_entry"]
+[ext_resource type="Resource" path="res://data/heroes/yi_sun_sin_haeil_wave.tres" id="3_yi_wave"]
+
+[sub_resource type="Resource" id="e_yi"]
+script = ExtResource("2_entry")
+hero_id = &"yi_sun_sin"
+skill_override = ExtResource("3_yi_wave")
+major_property = &"extra_waves"
+major_value = 2.0
+damage_scale = 0.93
+; 해일 연출 다(12-08)는 판 주인 순신만 — 불러낸 순신은 예전 물결 그대로 (내딛기·멈칫 없음)
+props = {
+"body_motion": null,
+"cut": null
+}
+
+[sub_resource type="Resource" id="e_gw"]
+script = ExtResource("2_entry")
+hero_id = &"gwanggaeto"
+major_property = &"chain_count"
+major_value = 2.0
+; 18.2 낙뢰 늘리기(끝 큰 벼락 여운 3타)로 우두머리 하나에 40 → 82: 5.06 × 10.0/17.75 (12-08, test_home_summon_sim)
+damage_scale = 2.85
+props = {
+"bolt_beat": 0.11,
+"max_bolts": 6,
+"spread_bolts": false
+}
+
+[sub_resource type="Resource" id="e_sj"]
+script = ExtResource("2_entry")
+hero_id = &"sejong"
+major_property = &"star_burst_radius"
+major_value = 70.0
+; 성좌진 펄스 고침(9f13db37: 60fps 가득 2번 → 의도한 3번)으로 13.4% → 3.0 × 10/13.45 (12-08, test_home_summon_sim)
+; 별 내림 주인공(constellation-rain 12-08: 유성 배율 1.5~2.4·별 간격·남는 별자리)으로 불러낸 세종의 우두머리 몫이 10% → 25.2% — 별 하나 피해를 2.23 × 10/25.2 = 0.88로 낮춰 18.7 총 피해(10%)로. 별 수·시간·그림은 그대로 (메인 12-08)
+damage_scale = 0.88
+props = {
+"fall_delay": 0.16,
+"hold_by_stage": PackedFloat32Array(0.4, 0.55, 0.7, 0.9),
+"rain_linger": 0.2,
+"star_step": 0.06
+}
+
+[sub_resource type="Resource" id="e_ss"]
+script = ExtResource("2_entry")
+hero_id = &"shin_saimdang"
+damage_scale = 6.15
+props = {
+"mark_damage": 0
+}
+
+[resource]
+script = ExtResource("1_data")
+charges_start = 1
+charges_boss = 0
+charges_max = 1
+recharge_time = 60.0
+hint_text = "%s 부르기 · 누르면 같이 싸운다"
+hint_more_text = "%s 부르기 다시 찼다"
+; 같이 싸우기 시안 D (사용자 2026-11-27 "같이싸우기 d"): 10초, 우두머리·중간 우두머리가 있으면 그쪽·없으면 곁 지키기, 나올 때 기술 한 번, 내달려 물러감
+ally_time = 10.0
+ally_focus = &"guard_boss"
+ally_exit = &"dash"
+ally_skill_times = PackedFloat32Array(0)
+ally_hit_scale = 0.3
+ally_skill_scale = 0.2
+; 순신 칼바람(옛 물결) · 광개토 낙뢰 · 세종 성좌진 · 사임당 화폭 펼치기 (모두 모으기 칸, 다 모은 세기)
+entries = Array[ExtResource("2_entry")]([SubResource("e_yi"), SubResource("e_gw"), SubResource("e_sj"), SubResource("e_ss")])

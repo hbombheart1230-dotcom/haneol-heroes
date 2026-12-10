@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FormationRoutData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/formation_rout_data.gd" id="1_fr"]
+
+[resource]
+script = ExtResource("1_fr")
+min_hits = 2
+ranged_only = true
+topple_all = true
+label = "멀리 꿰뚫음"
+label_color = Color(0.78, 0.6, 0.18, 1)
+label_size = 46
+label_dur_mult = 1.6
+label_rise = 70.0
+slash_time = 0.5
+slash_width = 30.0
+slash_extend = 90.0
+slash_color = Color(0.09, 0.09, 0.11, 1)
+beat_stop = 0.06
+sfx = &""
