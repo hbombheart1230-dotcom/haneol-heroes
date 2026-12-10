@@ -165,6 +165,7 @@ def run_stats(rs):
             "win": pct(sum(1 for r in rs if r["res"] == "WIN"), len(rs)),
             "dash_punish": sum(r["dash_punish"] for r in rs), "dashes": sum(r["dashes"] for r in rs),
             "inv_punish": sum(r.get("inv_punish", 0) for r in rs), "invs": sum(r.get("invs", 0) for r in rs),
+            **{k: sum(r.get(k, 0) for r in rs) for k in ("sp_sum", "sp_n", "sp_over", "strikes", "co_strikes", "cmd_hits", "pile")},
             "dmg_total_pct": med([100.0 * sum(r["dmg"].values()) / r["max_hp"] for r in rs])}
 
 

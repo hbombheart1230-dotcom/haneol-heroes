@@ -37,6 +37,16 @@ var _inv_end := -9.0
 var _was_inv := false
 var inv_punish := 0  # 피하기 무적이 풀린 뒤 0.6초 안에 적장에게 맞음 (12-10)
 var invs := 0  # 무적이 풀린 횟수
+## 적장끼리 겹침 (12-10 몰매): 적장 둘 이상이 영웅 500 안일 때 틀마다 가장 가까운 두 적장 몸 사이 틈(px, 몸 반지름 뺌).
+var sp_sum := 0.0
+var sp_n := 0
+var sp_over := 0.0  # 몸이 겹친(틈 < 0) 초
+var strikes := 0  # 적장 치기 (예고 끝)
+var co_strikes := 0  # 다른 적장 치기와 0.2초 안
+var _last_strike := -9.0
+var cmd_hits := 0
+var pile := 0  # 적장 맞음이 다른 적장 맞음과 0.4초 안 (몰매)
+var _last_cmd_hit := -9.0
 ## 예고 기록 칸
 enum { A_T, A_TIER, A_ID, A_KIND, A_WU, A_DMG, A_R, A_ANG, A_LEN, A_WID, A_REC, A_CD, A_CHAIN, A_DIST, A_ON, A_GW, A_GN, A_DASH, A_HIT, A_HDMG, A_WAVE, A_FOL, A_CTR, A_PH, A_ACT }
 
@@ -75,6 +85,11 @@ func _on_hurt(amount: int) -> void:
 		dmg_boss[tr] += amount
 	if tr == "grunt" or tr == "other":
 		return
+	cmd_hits += 1
+	if now - _last_cmd_hit <= 0.4 and src != _p.get_meta(&"tl_last_cmd", null):
+		pile += 1
+	_last_cmd_hit = now
+	_p.set_meta(&"tl_last_cmd", src)
 	if String(_p.hit_log.last) == "contact" and not _cur.has(src) and not _prev.has(src):
 		contact[tr] += amount
 		return
@@ -129,12 +144,30 @@ func tick(wv: String, list: Array, p: Player) -> void:
 				gw += 1
 			if e.global_position.distance_to(pp) < 220.0:
 				gn += 1
+	var cs: Array[Enemy] = []
+	for e: Enemy in list:
+		if is_instance_valid(e) and e.data and tier(e) != "grunt" and e.global_position.distance_to(pp) < 500.0:
+			cs.append(e)
+	if cs.size() >= 2:
+		var best := INF
+		for i in cs.size():
+			for j in range(i + 1, cs.size()):
+				best = minf(best, cs[i].global_position.distance_to(cs[j].global_position) - cs[i].body_radius * cs[i].size_mult - cs[j].body_radius * cs[j].size_mult)
+		sp_sum += best
+		sp_n += 1
+		if best < 0.0:
+			sp_over += dt
 	for e: Enemy in list:
 		if not is_instance_valid(e) or e.attack == null or e.data == null:
 			continue
 		var tr := tier(e)
 		if tr == "grunt":
 			continue
+		if e.attack.state == EnemyAttack.State.RECOVER and int(_last.get(e, -1)) == EnemyAttack.State.WINDUP:
+			strikes += 1
+			if now - _last_strike <= 0.2:
+				co_strikes += 1
+			_last_strike = now
 		_time(e, tr, pp, dt)
 		var st: int = e.attack.state
 		var was: int = int(_last.get(e, -1))
@@ -215,5 +248,6 @@ func line(stage: String, miss: float, s: int, total_t: float, result: String, ma
 		print("[vs-threat-cmd] %s: {\"tier\":\"%s\",\"id\":\"%s\",\"wave\":\"%s\",\"hp\":%d,%s,\"seq\":[%s]}" % [tag, c["tier"], c["id"], c["wave"], int(c["hp"]), ",".join(parts), ",".join(seq)])
 	var out := {"t": snappedf(total_t, 0.1), "res": result, "max_hp": max_hp, "dmg": dmg, "hits": hits, "dmg_boss": dmg_boss,
 		"contact": contact, "light": light, "cause": cause, "low": low, "tt": tt, "hp_min": snappedf(hp_min, 0.01), "hp_min_boss": snappedf(hp_min_boss, 0.01),
-		"dashes": dashes, "dash_punish": dash_punish, "invs": invs, "inv_punish": inv_punish}
+		"dashes": dashes, "dash_punish": dash_punish, "invs": invs, "inv_punish": inv_punish,
+		"sp_sum": snappedf(sp_sum, 0.1), "sp_n": sp_n, "sp_over": snappedf(sp_over, 0.01), "strikes": strikes, "co_strikes": co_strikes, "cmd_hits": cmd_hits, "pile": pile}
 	return "[vs-threat] %s: %s" % [tag, JSON.stringify(out)]

@@ -93,6 +93,10 @@ func _initialize() -> void:
 		cb.reads_on = f.contains("b")  # b 적장 머리 읽기 (보통부터)
 		cb.sidestep_on = f.contains("d")  # d 비켜서기 (어려움부터)
 		CommanderBrain.override = cb
+		var cs := (load("res://data/combat/commander_spacing.tres") as CommanderSpacingData).duplicate() as CommanderSpacingData
+		cs.spread_on = f.contains("p")  # p 적장 몸 간격·둘레 각
+		cs.stagger_on = f.contains("g")  # g 적장 차례 엇갈림
+		CommanderSpacing.override = cs
 		print("[vs-ct] %s" % f)
 	_run()
 
