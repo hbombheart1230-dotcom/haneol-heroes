@@ -1,28 +1,19 @@
 class_name HomeSummonCast
 extends RefCounted
-## 주인 영웅 기술 한 번 (HomeSummonButton이 부른다): 원정 온 영웅 자리에서, 가장 가까운 우두머리(없으면 적)를 향해
-## 주인 영웅의 기술을 다 모은 세기로 쓴다. 영웅 쿨타임·연타·시전 동작은 건드리지 않는다 (SkillCaster.cast를 거치지 않음).
-## 컷인은 주인 영웅 카드로 (누가 왔는지), 기술 소리 층도 함께.
+## 주인 영웅 기술 한 번 (같이 싸우는 영웅 AllyHero가 부른다): 그 영웅 자리에서, 가장 가까운 우두머리(없으면 적)를 향해
+## 주인 영웅의 기술을 다 모은 세기로 쓴다. 고른 영웅이 기술을 쓰는 길(SkillFlow.cast_def) 그대로 — 시전 동작·성장 단계·
+## 칼 박힘·몸 돌림·소리 겹이 같다 (사용자 12-10 '불려 온 영웅이 옛날 판'). 컷인은 주인 영웅 카드로 (누가 왔는지).
 
 
-## 쓴 진행 상태 (끝나지 않았으면 부른 쪽이 tick). 쓸 수 없으면 null.
-static func cast(caster: SkillCaster, home: HeroData, d: SkillDef, charge: float, damage_scale: float) -> SkillRun:
+## 쓴 진행 상태 (끝나지 않았으면 caster가 굴린다, 고른 영웅 기술과 같게). 쓸 수 없으면 null.
+## slot: 그 기술의 칸 (SkillCaster.Slot, HomeSummonEntry.slot).
+static func cast(caster: SkillCaster, home: HeroData, d: SkillDef, charge: float, damage_scale: float,
+		slot: int = SkillCaster.Slot.CHARGE) -> SkillRun:
 	if caster == null or caster.player == null or caster.player.is_dead() or d == null:
 		return null
-	var sd := TapCombo.scaled_def(d, damage_scale)
-	var ctx := caster._context()
-	ctx.skill = sd
-	var dir := aim_dir(ctx)
-	if dir != Vector2.ZERO:
-		ctx.aim_dir = dir
-		ctx.aim_steered = true
-		caster.player.facing = dir  # 영웅 앞쪽으로 펼치는 기술(낙뢰·화폭)도 적 쪽으로
-	if sd.vfx_cast:
-		Feedback.vfx_burst(sd.vfx_cast, sd.cast_point(ctx), caster.player.facing, sd.vfx_level)
 	var tree := caster.get_tree() if caster.is_inside_tree() else null
-	SkillCutin.play(tree, sd, home, true)
-	SkillStageFx.play_all(sd.sfx_layers)
-	return sd.cast(ctx, charge)
+	SkillCutin.play(tree, d, home, true)
+	return SkillFlow.cast_def(caster, slot as SkillCaster.Slot, d, charge, damage_scale, -1.0, aim_dir(caster._context()))
 
 
 ## 겨눌 쪽: 가장 가까운 우두머리, 없으면 가장 가까운 적. 적이 없으면 ZERO (영웅이 보던 쪽).

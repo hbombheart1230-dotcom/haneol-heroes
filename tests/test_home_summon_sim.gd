@@ -34,7 +34,7 @@ func _share(player_id: String, stage_id: String) -> Array:
 	var rules := HomeSummonRules.new()
 	assert_bool(rules.begin(heroes, me, StringName(stage_id))).is_true()
 	var k := rules.damage_scale(boss_data, stage.boss)
-	var run := HomeSummonCast.cast(sim.caster, rules.home, rules.skill(), rules.data.charge, k)
+	var run := HomeSummonCast.cast(sim.caster, rules.home, rules.skill(), rules.data.charge, k, rules.entry.slot)
 	assert_object(run).is_not_null()
 	var t := 0.0
 	while t < LIMIT and is_instance_valid(sim.boss) and not sim.boss.health.is_dead():

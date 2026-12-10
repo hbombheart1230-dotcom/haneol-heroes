@@ -52,19 +52,6 @@ func test_configure_sets_projectile_art_only() -> void:
 	pr.free()
 
 
-func test_summoned_copy_keeps_old_wave() -> void:
-	var d := HomeSummonData.get_default()
-	for e: HomeSummonEntry in d.entries:
-		if e.hero_id != &"yi_sun_sin":
-			continue
-		var c := e.final_def(_haeil())
-		assert_object(c.get("cut")).is_null()
-		assert_object(c.get("body_motion")).is_null()
-		assert_object(_haeil().cut).is_not_null()  # 판 주인 것은 그대로
-		return
-	fail("집 부르기에 순신 칸이 없다")
-
-
 ## 사용자 12-08 S20 "칼에서 나가는 것처럼 해 준다며": 물결이 칼선에서 태어나고(뒤는 안 그림), 칼선 뒤에 나온다, 칼선은 물결 위에.
 func test_full_wave_emerges_from_blade_line() -> void:
 	var s := _haeil()

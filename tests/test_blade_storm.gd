@@ -166,16 +166,17 @@ func test_card_and_growth_widen_the_reach() -> void:
 	assert_float(g.radius).is_greater(s.radius)
 
 
-## 원정 도움으로 불려 온 순신은 예전 물결 (멀리 있는 우두머리를 치는 몫이 그대로).
-func test_home_summon_keeps_the_old_wave() -> void:
+## 원정 도움으로 불려 온 순신도 칼바람 (사용자 12-10 '불려 온 영웅이 옛날 판': 예전 물결 없앰), 대표 변형 = 물결 더.
+func test_home_summon_uses_blade_storm() -> void:
 	var data := load("res://data/summon/home_summon.tres") as HomeSummonData
 	var entry: HomeSummonEntry = null
 	for en in data.entries:
 		if en.hero_id == &"yi_sun_sin":
 			entry = en
 	assert_object(entry).is_not_null()
-	assert_object(entry.skill_override as HaeilSkill).is_not_null()
-	assert_int((entry.final_def(entry.skill_override) as HaeilSkill).extra_waves).is_greater(0)
+	assert_object(entry.skill_override).is_null()
+	var yi := load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	assert_int((entry.final_def(yi.kit.charge) as BladeStormSkill).extra_waves).is_greater(yi.kit.charge.get("extra_waves"))
 
 
 ## 묶기: 잡몹은 칼마다, 정예(CcResist)는 첫 칼에 한 번 칼질 내내, 우두머리는 안 묶음 (CC 저항·무력화 게이지를 칼 수만큼 쓰지 않게).

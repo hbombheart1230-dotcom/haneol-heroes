@@ -23,7 +23,7 @@ extends Resource
 @export var props: Dictionary = {}
 
 
-## 이 기술의 부르기용 사본: 최종 모습 단계 + 대표 큰 변형 + 성장 배율이 든 판정 (피해 배율은 부른 쪽이 따로 곱한다).
+## 이 기술의 부르기용 사본: 최종 모습 단계 + 대표 큰 변형 (성장 배율 판정·피해 배율은 쓰는 길 SkillFlow.cast_def가 곱한다).
 func final_def(d: SkillDef) -> SkillDef:
 	if d == null or (final_level < 0 and props.is_empty()):
 		return d
@@ -37,4 +37,4 @@ func final_def(d: SkillDef) -> SkillDef:
 	if major_property != &"" and major_property in c:
 		var v: Variant = c.get(major_property)
 		c.set(major_property, roundi(float(v) + major_value) if typeof(v) == TYPE_INT else float(v) + major_value)
-	return SkillGrowthData.get_default().scaled_def(c)
+	return c
