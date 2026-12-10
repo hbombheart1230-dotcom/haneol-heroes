@@ -238,7 +238,7 @@ func begin_windup(self_pos: Vector2, player: Player) -> bool:
 	if lead_k > 0.0 and not is_shoot() and w >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리, 실제 예고 길이로)
 		target_point += (player.velocity * w * lead_k).limit_length(lead_max)
 	elif shot_lead_k > 0.0 and is_shoot():
-		target_point += SmartMoves.shot_lead(player.velocity, w, self_pos.distance_to(target_point), data.projectile_speed, shot_lead_k, shot_lead_max)
+		target_point += SmartMoves.shot_lead(player.velocity, w, self_pos.distance_to(target_point), data.projectile_speed, shot_lead_k, shot_lead_max, float(get_meta(&"lead_err_deg", 0.0)))
 	aim_origin = self_pos
 	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
 	if walkup_px > 0.0 and ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)

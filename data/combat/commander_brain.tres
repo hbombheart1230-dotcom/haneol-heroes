@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CommanderBrainData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/commander_brain_data.gd" id="1_brain"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="2_t"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_punish_charge.tres" id="3_punish"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_dash_end_shot.tres" id="4_dash_shot"]
+[ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="5_lead"]
+[ext_resource type="Resource" path="res://data/enemies/traits/v05_backstab.tres" id="6_back"]
+[ext_resource type="Resource" path="res://data/enemies/traits/v05_block_path.tres" id="7_block"]
+
+[sub_resource type="Resource" id="Dash_melee"]
+script = ExtResource("2_t")
+id = &"commander_dash_end_melee"
+kind = 5
+label = "끝 자리 내려치기 (적장 근접)"
+dash_end_range = 240.0
+dash_end_kinds = PackedInt32Array(0, 2, 3)
+
+[sub_resource type="Resource" id="Dash_charge"]
+script = ExtResource("2_t")
+id = &"commander_dash_end_charge"
+kind = 5
+label = "끝 자리 달려들기 (적장 돌격)"
+dash_end_range = 420.0
+dash_end_kinds = PackedInt32Array(4, 6)
+
+[resource]
+script = ExtResource("1_brain")
+shooter_traits = Array[ExtResource("2_t")]([ExtResource("4_dash_shot"), ExtResource("3_punish"), ExtResource("5_lead")])
+charger_traits = Array[ExtResource("2_t")]([SubResource("Dash_charge"), ExtResource("3_punish"), ExtResource("7_block")])
+melee_traits = Array[ExtResource("2_t")]([SubResource("Dash_melee"), ExtResource("3_punish"), ExtResource("6_back")])

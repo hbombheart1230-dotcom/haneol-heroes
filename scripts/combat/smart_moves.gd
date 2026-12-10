@@ -37,9 +37,10 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 
 
 ## 앞질러 쏘기 자리 보정: 영웅 속도 × (예고 + 날아갈 시간) × k, 최대 max_px. speed 0이면 날아갈 시간은 0.
-static func shot_lead(vel: Vector2, windup: float, dist: float, speed: float, k: float, max_px: float) -> Vector2:
+## err_deg: 적장 겨눔 오차 (사람 한계 ±20°, CommanderBrain.LEAD_ERR) — 앞지른 몫만 돌린다.
+static func shot_lead(vel: Vector2, windup: float, dist: float, speed: float, k: float, max_px: float, err_deg: float = 0.0) -> Vector2:
 	var fly := dist / speed if speed > 0.0 else 0.0
-	return (vel * (windup + fly) * k).limit_length(max_px)
+	return (vel * (windup + fly) * k).limit_length(max_px).rotated(deg_to_rad(err_deg))
 
 
 ## 사격 방향들: 부채 화살이 켜졌고 이어 쏘기 마지막 발(뒤에 사격이 없음 — 성질이 사격 아닌 꼬리를 달아도)이면 aim에서 ±deg로 count발, 아니면 aim 하나.
