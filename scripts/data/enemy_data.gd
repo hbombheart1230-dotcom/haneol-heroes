@@ -73,6 +73,8 @@ extends Resource
 @export var blocks_hero: bool = false
 ## 거짓이면 영웅 자동 공격(평타 조준·번짐)이 이 적을 고르지 않는다 (목책: 사용자 2026-12-04 "자동 공격 대상에서 빼기, 기술·대시로만 부숨").
 @export var auto_target: bool = true
+## 화면 밖 따라붙기(OffscreenCatchup)에서 뺀다: 거대 고정형·땅 밑/숨기처럼 일부러 화면 밖에 있는 적.
+@export var offscreen_exempt: bool = false
 ## 참이면 영웅 평타 탄(세종 글자 탄 등 Projectile.basic)이 닿을 때 피해 없이 막힌다 — 엄폐물. 기술·내닫기는 그대로 맞는다.
 @export var blocks_basic_shots: bool = false
 ## 참이면 적 탄(화살·조총)도 몸에 닿으면 막힌다 — 영웅이 뒤에 숨는 엄폐물 (ShotCover, 신라 큰 나무 방패).

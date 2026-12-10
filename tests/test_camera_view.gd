@@ -9,6 +9,7 @@ const JUDGES := [
 	"res://scripts/heroes/sejong/constellation_skill.gd",
 	"res://scripts/world/stage_hazards.gd",
 	"res://scripts/fx/screen_cull.gd",
+	"res://scripts/combat/offscreen_catchup.gd",
 ]
 
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="OffscreenCatchupData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/offscreen_catchup_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+enabled = true
+margin = 24.0
+delay = 0.5
+mult_normal = 1.8
+mult_ranged = 2.5
+mult_hard = 2.5
+edge_keep = 60.0

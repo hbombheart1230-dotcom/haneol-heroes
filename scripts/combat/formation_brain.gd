@@ -138,7 +138,7 @@ func steer(e: Enemy) -> Vector2:
 	var d := to.length()
 	if d <= data.slot_tolerance:
 		return Vector2.ZERO
-	return to / d * e.move_speed * e.speed_scale() * clampf(d / maxf(data.steer_slow_dist, 1.0), data.steer_min_mult, 1.0)
+	return to / d * e.move_speed * e.speed_scale() * clampf(d / maxf(data.steer_slow_dist, 1.0), data.steer_min_mult, 1.0) * OffscreenCatchup.mult(e)  # 화면 밖이면 자리로 빨리 (12-10)
 
 
 ## HOP 구성원이 뛸 방향 (Enemy → EnemyBrain.tick_hop): 자기 자리 쪽, 길이 = 남은 거리 ÷ 한 번 뛰는 거리 (넘어 뛰지 않게).
@@ -173,6 +173,9 @@ func _move_anchor(delta: float, player: Node2D) -> bool:
 	var to := player.global_position - anchor
 	var dist := to.length()
 	var speed := (data.member.move_speed if data.member else 0.0) * data.speed_mult
+	var cu := OffscreenCatchup.get_default()
+	if cu and cu.enabled and spawner and spawner.is_inside_tree() and OffscreenCatchup.is_off(spawner.get_viewport(), anchor, cu.margin):
+		speed *= cu.mult_ranged  # 대형 가운데가 화면 밖이면 빨리 다가옴 (원거리 대형, 12-10)
 	match data.move:
 		FormationData.Move.ADVANCE, FormationData.Move.HOP:
 			if dist <= data.stop_range:
