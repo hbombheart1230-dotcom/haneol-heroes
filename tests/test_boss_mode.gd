@@ -125,34 +125,63 @@ func test_fast_two_speed_tells_and_gaps() -> void:
 	assert_float(v.boss_feel.big_beat.attack.windup).is_less(d.boss_feel.big_beat.attack.windup)
 
 
-func test_second_blade_lands_at_dash_end_as_iframes_end() -> void:
-	var d := BossModePick.with_mode(BASE, FAST)
+func test_second_blade_lands_after_iframes_per_hero() -> void:
+	for mode: BossModeData in [FAST, VFAST]:
+		var d := BossModePick.with_mode(BASE, mode)
+		var f := d.boss_feel.frame
+		var second: EnemyAttackData = null
+		for x in _attacks(d):
+			if x.follow_up and CommanderKit.plain(x.follow_up) and x.follow_up.kind != EnemyAttackData.Kind.SHOOT:
+				second = x.follow_up
+				break
+		assert_object(second).is_not_null()
+		for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
+			var h := load("res://data/heroes/%s.tres" % id) as HeroData
+			for evade in [false, true]:  # 내닫기 무적만 / 피하기 무적 1.0초 (그때 지키는 것)
+				_second_case(d, f, second, h.dash_duration, evade)
+
+
+## 영웅이 막 내닫음 (dash초 무적, evade면 피하기 무적 1.0초도): 둘째 칼은 무적이 끝난 뒤 slack초에 내닫기 끝 자리에 떨어지고,
+## 그 자리에 서 있으면 맞고, 남은 내닫기로 다시 내닫으면 피한다.
+func _second_case(d: EnemyData, f: BossFrameData, second: EnemyAttackData, dash: float, evade: bool) -> void:
+	for c in sp.get_children():
+		c.free()
+	player.global_position = Vector2(0, 150)
+	player.health.current = 200
+	player._skill_invuln = 0.0
+	player._hurt_cd = 0.0
 	var b: Enemy = sp.spawn_at(d, Vector2.ZERO)
 	b.set_physics_process(false)
 	b.phase_invuln = 0.0
 	b.attack.state = EnemyAttack.State.READY
 	b.attack.hold_left = 0.0
 	b.attack._cooldown = 0.0
-	var second: EnemyAttackData = null
-	for a in _attacks(d):
-		if a.follow_up and CommanderKit.plain(a.follow_up) and a.follow_up.kind != EnemyAttackData.Kind.SHOOT:
-			second = a.follow_up
-			break
-	assert_object(second).is_not_null()
-	player._since_dash_start = 0.1  # 0.1초 전에 내닫기 시작, 아직 내닫는 중
-	player._dash_time_left = 0.08
-	player.velocity = Vector2(1000, 0)
+	player._since_dash_start = 0.02
+	player._dash_time_left = dash
+	player.velocity = Vector2(900, 0)
+	if evade:
+		player.grant_invulnerability(1.0)
+	var invuln := BossFrameRead.invuln_left(player)
+	var end := BossFrameRead.dash_end(player)
 	var a := b.attack
 	AttackSwap.relock(a, second, false)
 	a._chained = true
 	assert_bool(a.begin_windup(b.global_position, player)).is_true()
 	EnemyActions.on_windup(b)
-	var land := 0.1 + a._windup_total
-	assert_float(land).is_between(0.35, 0.5)
-	assert_float(land).is_equal_approx(FRAME_FAST.read_land_after_dash, 0.01)
-	assert_vector(a.target_point).is_equal_approx(player.global_position + Vector2(80, 0), Vector2(1, 1))
-	assert_float(BossFrameRead.land_windup(1.0, 0.0, FRAME_FAST)).is_equal_approx(0.42, 0.001)
-	assert_float(BossFrameRead.land_windup(1.0, 0.9, FRAME_FAST)).is_equal_approx(FRAME_FAST.read_min_windup, 0.001)
+	assert_float(a._windup_total).is_equal_approx(maxf(invuln + f.read_land_slack, f.read_min_windup), 0.001)
+	assert_float(a._windup_total).is_greater(invuln)  # 무적 끝 뒤에 떨어짐
+	assert_bool(a.contains(end)).is_true()  # 내닫기 끝 자리
+	player.global_position = end  # 무적이 끝나고 그 자리에 서 있음
+	player._dash_time_left = 0.0
+	player._skill_invuln = 0.0
+	player._since_dash_start = 99.0
+	assert_int(EnemyAttackHit.strike(a, player)).is_equal(EnemyAttack.Result.HIT)
+	a._evaded = false
+	player._hurt_cd = 0.0
+	player._dash_time_left = 0.1  # 다시 내닫음 (남은 내닫기)
+	assert_int(EnemyAttackHit.strike(a, player)).is_equal(EnemyAttack.Result.EVADED)
+	player._dash_time_left = 0.0
+	b.free()
 
 
 func test_release_hides_picker() -> void:

@@ -30,9 +30,10 @@ extends Resource
 @export var read_slack: float = 0.1
 ## 그래도 예고는 이 초보다 짧게 줄이지 않는다 (데이터 예고보다 길게 늘이지도 않음).
 @export var read_min_windup: float = 0.35
-## 착지 맞춤 (12-10 '빠름'): 0보다 크면 읽은 이어치기는 내닫기 시작 이 초 뒤(내닫기 무적이 끝날 때)에 떨어지게 예고를 맞춘다
-## (내닫기 끝 자리 겨눔, read_min_windup 밑으로는 안, 데이터 예고보다 늘이지 않음). 0이면 무적 끝 + read_slack 규칙.
-@export var read_land_after_dash: float = 0.0
+## 착지 맞춤 (12-10 '빠름', 메인 결정): 0보다 크면 읽은 이어치기는 영웅 무적(내닫기·회피 무적 가운데 지금 지키는 것)이 끝난 뒤
+## 이 초에 내닫기 끝 자리에 떨어진다 (영웅마다 실제 무적 길이로, 데이터 예고보다 길어질 수 있음, read_min_windup 밑으로는 안).
+## 남은 내닫기로 다시 내닫으면 피한다. 0이면 무적 끝 + read_slack 규칙 (데이터 예고 상한).
+@export var read_land_slack: float = 0.0
 
 @export_group("붙잡기 (12-09 적장 위협)")
 ## 우두머리 자신의 '사거리 안·쿨다운 끝인데 안 침' 붙잡기 배율: 큰 한 방 미루기(BossHush.defer의 pre_hush·defer_max)와

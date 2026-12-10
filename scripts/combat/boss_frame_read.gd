@@ -19,8 +19,8 @@ static func aim(e: Enemy) -> void:
 		return
 	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
 	var w := read_windup(a._timer, invuln_left(p), f, lo)
-	if f.read_land_after_dash > 0.0:  # 착지 맞춤: 내닫기 시작 read_land_after_dash초 뒤에 떨어지게 ('빠름', 무적 끝)
-		w = land_windup(a._timer, p._since_dash_start, f)
+	if f.read_land_slack > 0.0:  # 착지 맞춤 ('빠름'): 무적 끝 + read_land_slack초에 내닫기 끝 자리
+		w = land_windup(invuln_left(p), f)
 	a._timer = w
 	a._windup_total = w
 	var end := dash_end(p)
@@ -68,9 +68,9 @@ static func read_windup(windup: float, invuln: float, f: BossFrameData, lo: floa
 	return clampf(invuln + f.read_slack, minf(f.read_min_windup if lo < 0.0 else lo, windup), windup)
 
 
-## 착지 맞춤 예고 길이: 내닫기 시작 land초 뒤 − 지난 초, [read_min_windup, 원래 예고] 안 (순수 계산).
-static func land_windup(windup: float, since_dash: float, f: BossFrameData) -> float:
-	return clampf(f.read_land_after_dash - since_dash, minf(f.read_min_windup, windup), windup)
+## 착지 맞춤 예고 길이: 남은 무적 + read_land_slack, read_min_windup 이상 (데이터 예고 상한 없음 — 무적 안에 떨어지지 않게, 순수 계산).
+static func land_windup(invuln: float, f: BossFrameData) -> float:
+	return maxf(invuln + f.read_land_slack, f.read_min_windup)
 
 
 ## 영웅이 아직 맞지 않는 남은 초 (내닫기 중 + 회피·기술 무적 가운데 긴 쪽, 맞은 뒤 무적은 빼고).
