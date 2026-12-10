@@ -111,12 +111,16 @@ static func _anim(sheet: SpriteSheetSet, d: DashLookData) -> String:
 	return String(d.evade_anim) if sheet.has_anim(String(d.evade_anim)) else "run"
 
 
-## 영웅 h의 잔상 구운 동작 그림을 미리 읽는다 (처음 내닫을 때 읽느라 끊기지 않게, 그 동작 하나만).
+## 영웅 h의 잔상 구운 동작 그림을 미리 읽는다 (처음 쓸 때 읽느라 끊기지 않게, 잔상이 쓰는 동작만 — 시트 전체가 아니라).
+## 내닫기 잔상 동작 + 기술 몸 동작의 순간이동 잔상(BodyMotionData.blink_ghost)이 쓰는 동작들 (순신 4타 세 벰: 첫 공격 때
+## attack·attack2·attack3를 읽느라 S20에서 60~100ms 세 번 끊겼다, 끊김 12-11). 영웅 자료를 따라가 모으므로 영웅·기술이 늘어도 그대로.
 ## 판 시작(Main.begin_run: 고른 영웅)·같이 싸우기 준비(HomeSummonButton.begin: 불려 올 영웅) 때 부른다.
 static func warm(h: HeroData) -> void:
 	var sheet := h.sprite_sheet if h else null
-	if sheet and h.dash_look:
-		sheet.texture(sheet.anim_names.find(_anim(sheet, h.dash_look)))
+	if sheet == null:
+		return
+	for anim in HeroGhostAnims.anims(h):
+		sheet.texture(sheet.anim_names.find(anim))
 
 
 ## 순간이동 벰(BodyMotion.blink) 잔상: 몸이 떠나는 자리 at에 지금 자세(구운 칸은 anim)를 하나 남긴다 (내닫기 잔상과 같은 칸·색·수명).

@@ -22,8 +22,8 @@ static var skip: PackedStringArray = PackedStringArray()
 static var last_counts: String = ""
 ## 미리 불러온 설정 자원을 판 내내 쥔다 (캐시는 약한 참조라 놓으면 해제돼 싸우는 중 다시 디스크에서 읽는다).
 static var _keep: Array = []
-## 따라 내려갈 깊이 상한 (영웅 → 기술 → 효과 → 그림이면 충분).
-const MAX_DEPTH := 6
+## 따라 내려갈 깊이 상한: 영웅 → 기술 → 효과 → 단계 모습 → 얹는 그림 배열 → 그림까지 (6이면 단계 모습 그림이 빠졌다, 끊김 12-11).
+const MAX_DEPTH := 10
 
 
 ## 이 판 예열: 모으고, 미리 만들고, 그리기 한 번을 parent 밑에 건다. 반환: 모은 것 (없으면 빈 사전).
