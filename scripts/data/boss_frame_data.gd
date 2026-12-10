@@ -89,6 +89,10 @@ extends Resource
 ## 창이 열리는 때: 뒤로 내닫기가 끝난 뒤 영웅이 이 거리(px) 안으로 다가오면 칼을 들어 받는다 (셈 시작 min_at초 뒤부터, 창 사이 gap초).
 ## 영웅이 안 오면 fallback_at초에 하나 (아직 하나도 안 열렸을 때만, 0이면 없음).
 @export var check_window_reach: float = 160.0
+## 창 거리 = max(check_window_reach, 영웅 평타 사거리 + 이 값) — 원거리 영웅은 자기 사거리에서 창을 연다 (영웅별 값 없음).
+@export var check_window_reach_margin: float = 30.0
+## 창 하나가 깎을 수 있는 게이지 몫 상한 (게이지 크기 비율) — 깨려면 두 창이 다 필요. 0 이하면 상한 없음.
+@export var check_window_cap: float = 0.55
 @export var check_window_min_at: float = 0.5
 @export var check_window_gap: float = 0.8
 @export var check_window_fallback_at: float = 2.0

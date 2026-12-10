@@ -71,7 +71,8 @@ func _plain_frame_boss() -> Enemy:
 func test_data_on_for_wakizaka_only_and_default_off() -> void:
 	assert_bool(BossCheckWindows.on(FRAME)).is_true()
 	assert_bool(BossCheckWindows.on(BossFrameData.new())).is_false()  # 스크립트 기본은 지금 규칙
-	assert_float(FRAME.check_window_time).is_equal_approx(0.4, 0.001)
+	assert_float(FRAME.check_window_time).is_equal_approx(0.8, 0.001)
+	assert_float(FRAME.check_window_cap).is_between(0.5, 0.99)
 	assert_int(FRAME.check_window_count).is_equal(2)
 	assert_float(FRAME.check_window_reach).is_between(150.0, 170.0)
 	assert_float(FRAME.check_window_gap).is_greater_equal(0.8)
@@ -223,13 +224,55 @@ func test_input_before_window_still_locks_and_melee_unchanged() -> void:
 	_open_by_approach(b)
 	var opened := now
 	now = opened + FRAME.check_window_time + 0.02
-	_manual(atk, opened - 0.05)  # 열리기 전에 낸 것 (손 탭 lock_input 안)
+	_manual(atk, opened - 0.05)  # 열리기 전에 낸 것
+	var li := FRAME.check_lock_input
+	(FRAME as BossFrameData).set("check_lock_input", 1.0)  # 창이 0.8초라 그 뒤에 닿는 것도 '일부러'로 보게 (시험만)
 	player.grant_invulnerability(0.1)
 	BossFrame.on_hit(b)
+	(FRAME as BossFrameData).set("check_lock_input", li)
 	assert_bool(bool(b.get_meta(BossCheckWindows.LOCK_NEXT, false))).is_true()
 	assert_bool(BossCheckWindows.released(Vector3(1.0, 1.4, 0.0), 1.2, 1.5, 0.5)).is_true()
 	assert_bool(BossCheckWindows.released(Vector3(1.0, 1.4, 1.0), 1.2, 1.5, 0.5)).is_false()  # 잠긴 창
 	assert_bool(BossCheckWindows.released(Vector3(1.0, 1.4, 0.0), 0.9, 1.2, 0.5)).is_false()  # 열리기 전
+
+
+## 원거리 영웅(세종, 칼 없음)은 자기 사거리 + margin이 창 거리: 280px에 서서도 두 창. 사람 봇은 자기 사거리(탭 거리)에서 기다림.
+func test_ranged_hero_gets_both_windows_at_standoff() -> void:
+	player.hero = load("res://data/heroes/sejong.tres") as HeroData
+	var r := BossCheckWindows.reach(player, FRAME)
+	assert_float(r).is_equal_approx(player.hero.attack.ranged_range + FRAME.check_window_reach_margin, 0.01)
+	player.hero = load("res://data/heroes/yi_sun_sin.tres") as HeroData
+	assert_float(BossCheckWindows.reach(player, FRAME)).is_greater_equal(FRAME.check_window_reach)
+	player.hero = load("res://data/heroes/sejong.tres") as HeroData
+	var b := _boss()
+	_armed(b)
+	b.remove_meta(BossFrameStep.STEP)
+	for k in 2:
+		player.global_position = b.global_position + Vector2(0, 280)
+		now += FRAME.check_window_gap + 0.01
+		BossBreakCheck.tick(b)
+		b.remove_meta(BossFrameStep.STEP)
+	assert_int(int(b.get_meta(BossCheckWindows.OPENED, 0))).is_equal(2)
+	var was := SimHuman.READ_CHECK
+	SimHuman.READ_CHECK = true
+	b.remove_meta(BossCheckWindows.UNTIL)
+	assert_float(SimHuman.hold_dist(b, 280.0, 520.0)).is_equal(520.0)
+	SimHuman.READ_CHECK = was
+
+
+## 창 하나는 게이지의 check_window_cap까지만 — 두 창을 다 채워야 깸.
+func test_one_window_cannot_break_two_can() -> void:
+	var b := _boss()
+	_armed(b)
+	_open_by_approach(b)
+	BossBreak.chip(b, 10.0 * b.poise.gauge_max)
+	assert_bool(BossBreak.broken(b)).is_false()
+	assert_float(b.poise.gauge / b.poise.gauge_max).is_equal_approx(FRAME.check_window_cap, 0.001)
+	now += FRAME.check_window_time + FRAME.check_window_grace + 0.01
+	_open_by_approach(b)
+	assert_bool(BossCheckWindows.live(b)).is_true()
+	BossBreak.chip(b, 10.0 * b.poise.gauge_max)
+	assert_bool(BossBreak.broken(b)).is_true()
 
 
 ## 사람 봇 7번: 셈 동안 창 밖엔 안 치고, 잠기지 않은 창이 열려도 반응 지연 뒤에 친다. 끄면 늘 친다.

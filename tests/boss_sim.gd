@@ -333,9 +333,9 @@ func _steer(bot: Bot, list: Array) -> void:
 	var busy := tgt.attack != null and tgt.attack.state == EnemyAttack.State.WINDUP and not bool(_missed.get(tgt.attack, false))  # 못 본 예고는 없는 셈
 	if bot == Bot.DODGE and busy:
 		player.set_move_input(Vector2.ZERO)  # 예고 중엔 그 자리에서 계속 치다가 끝 무렵 대시 (위)
-	elif to_boss.length() > SimHuman.hold_dist(tgt as Enemy, want):  # 사람 봇 7번: 셈 동안 창 거리에서 기다림
+	elif to_boss.length() > SimHuman.hold_dist(tgt as Enemy, want, tap_range):  # 사람 봇 7번: 셈 동안 창 거리에서 기다림
 		player.set_move_input(to_boss.normalized())
-	elif SimHuman.reading(tgt as Enemy) and to_boss.length() < SimHuman.hold_dist(tgt as Enemy, want) - 30.0:  # 너무 붙었으면 (자동 평타 거리) 물러남 — 7번만
+	elif SimHuman.reading(tgt as Enemy) and to_boss.length() < SimHuman.hold_dist(tgt as Enemy, want, tap_range) - 30.0:  # 너무 붙었으면 (자동 평타 거리) 물러남 — 7번만
 		player.set_move_input(-to_boss.normalized())
 	else:
 		player.set_move_input(Vector2.ZERO)

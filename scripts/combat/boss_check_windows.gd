@@ -20,6 +20,8 @@ const LOCKED := &"check_win_locked"
 const LOCK_NEXT := &"check_win_lock_next"
 ## 마지막 창 (열린 판 시각, 닫히는 판 시각, 잠김 1·0) — 낸 때로 판단할 때.
 const SPAN := &"check_win_span"
+## 지금 창이 깎은 게이지 (창마다 새로, check_window_cap 상한).
+const DRAINED := &"check_win_drained"
 ## 털기를 한 창 사이 칸 번호 (칸마다 한 번).
 const PUNISHED := &"check_win_punished"
 ## 연 창 수·잠긴 창 수·창 안 맞음 수 (시험·시뮬 기록, 판 내내).
@@ -46,15 +48,37 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 
 ## 체크가 끝났다 (성공·실패·접힘).
 static func stop(e: Enemy) -> void:
-	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED, SPAN]:
+	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED, SPAN, DRAINED]:
 		e.remove_meta(k)
 
 
 ## 창을 열 때인가 (순수): 셈 elapsed초, 지난 창에서 since초, 연 창 opened개, 영웅 거리 dist, 뒤로 내닫는 중 moving.
-static func should_open(elapsed: float, since: float, opened: int, dist: float, moving: bool, f: BossFrameData) -> bool:
+static func should_open(elapsed: float, since: float, opened: int, dist: float, moving: bool, f: BossFrameData,
+		r: float = -1.0) -> bool:
 	if opened >= f.check_window_count or moving or elapsed < f.check_window_min_at or since < f.check_window_gap:
 		return false
-	return dist <= f.check_window_reach or (opened == 0 and f.check_window_fallback_at > 0.0 and elapsed >= f.check_window_fallback_at)
+	return dist <= (r if r > 0.0 else f.check_window_reach) or (opened == 0 and f.check_window_fallback_at > 0.0 and elapsed >= f.check_window_fallback_at)
+
+
+## 창 거리: max(check_window_reach, 영웅 평타 사거리 + margin). 평타 사거리 = 칼을 안 쓰는 원거리 영웅은 쏘는 거리, 아니면 칼 거리.
+static func reach(p: Player, f: BossFrameData) -> float:
+	var atk := p.get_node_or_null("AutoAttack") as AutoAttack if p else null
+	var d: BasicAttackData = atk.stats() if atk else (p.hero.attack if p and p.hero else null)
+	if d == null:
+		return f.check_window_reach
+	var r := d.ranged_range if d.use_ranged and not d.use_melee else d.melee_range
+	return maxf(f.check_window_reach, r + f.check_window_reach_margin)
+
+
+## 창 하나가 깎는 몫 (BossBreak.chip, 게이지 단위): 이번 창이 이미 깎은 것과 합쳐 게이지 × check_window_cap을 넘지 않게.
+## 창이 닫힌 뒤 닿은 것(낸 때 판단)도 그 창 몫 — 다음 창이 열리면 새로.
+static func take(e: Enemy, f: BossFrameData, amount: float) -> float:
+	if not on(f) or f.check_window_cap <= 0.0:
+		return amount
+	var done := float(e.get_meta(DRAINED, 0.0))
+	var got := clampf(f.check_window_cap * e.poise.gauge_max - done, 0.0, amount)
+	e.set_meta(DRAINED, done + got)
+	return got
 
 
 ## 매 틱 (BossBreakCheck.tick, 체크 중): 영웅이 다가오면 창을 연다.
@@ -66,7 +90,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	var i := int(e.get_meta(NEXT, 0))
 	var dist := e.global_position.distance_to(p.global_position) if p else INF
 	var moving := e.has_meta(BossFrameStep.STEP)
-	if not should_open(now - float(e.get_meta(START)), now - float(e.get_meta(LAST_OPEN, -INF)), i, dist, moving, f):
+	if not should_open(now - float(e.get_meta(START)), now - float(e.get_meta(LAST_OPEN, -INF)), i, dist, moving, f, reach(p, f)):
 		return
 	var locked := bool(e.get_meta(LOCK_NEXT, false))
 	e.remove_meta(LOCK_NEXT)
@@ -74,6 +98,7 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	e.set_meta(LAST_OPEN, now)
 	e.set_meta(UNTIL, now + f.check_window_time)
 	e.set_meta(LOCKED, locked)
+	e.set_meta(DRAINED, 0.0)
 	e.set_meta(SPAN, Vector3(now, now + f.check_window_time, 1.0 if locked else 0.0))
 	e.set_meta(OPENED, int(e.get_meta(OPENED, 0)) + 1)
 	if locked:

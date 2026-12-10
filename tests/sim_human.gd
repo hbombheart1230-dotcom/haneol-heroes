@@ -172,11 +172,12 @@ static func may_hit(boss: Enemy, now: float) -> bool:
 	return now >= float(w[1])
 
 
-## 7번: 서 있을 거리 (읽기 모드 셈 동안엔 창 거리 바로 안쪽에서 기다림, 창이 살아 있으면 평소 거리).
-static func hold_dist(boss: Enemy, want: float) -> float:
+## 7번: 서 있을 거리 (읽기 모드 셈 동안엔 창 거리(게임과 같은 BossCheckWindows.reach) 바로 안쪽, 탭 거리 넘지 않게 — 원거리 영웅은
+## 자기 사거리에서 기다림. 창이 살아 있으면 평소 거리).
+static func hold_dist(boss: Enemy, want: float, tap: float = INF) -> float:
 	if not reading(boss) or BossCheckWindows.live(boss):
 		return want
-	return maxf(BossFrame.of(boss).check_window_reach - READ_IN, want)
+	return minf(BossCheckWindows.reach(MetaRef.valid(boss.target) as Player, BossFrame.of(boss)) - READ_IN, tap)
 
 
 static func reading(boss: Enemy) -> bool:

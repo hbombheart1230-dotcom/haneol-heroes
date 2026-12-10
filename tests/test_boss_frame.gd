@@ -127,7 +127,10 @@ func test_check_success_cancels_pilsal_and_opens_groggy() -> void:
 	var b := _boss()
 	var bb := _armed(b)
 	b.set_meta(BossCheckWindows.UNTIL, now + 1.0)  # 1장은 흰 받아치기 창 안에서만 깎인다 (BossCheckWindows)
-	BossBreak.chip(b, b.poise.gauge_max)  # ×27: 넉넉히 깬다
+	BossBreak.chip(b, b.poise.gauge_max)  # 창 하나는 check_window_cap까지
+	assert_bool(BossBreak.broken(b)).is_false()
+	b.set_meta(BossCheckWindows.DRAINED, 0.0)  # 둘째 창
+	BossBreak.chip(b, b.poise.gauge_max)
 	assert_bool(BossBreak.broken(b)).is_true()
 	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)  # 필살 취소 → 쓰러짐 창
 	assert_bool(BossBreakCheck.checking(b)).is_false()

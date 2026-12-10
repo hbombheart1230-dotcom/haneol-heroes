@@ -100,6 +100,8 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 	var feel := e.data.boss_feel
 	if feel and feel.break_gauge_mult > 0.0:
 		amount /= feel.break_gauge_mult  # 우두머리별 게이지 크기 (모든 몫을 나눔)
+	if chk:
+		amount = BossCheckWindows.take(e, BossFrame.of(e), amount)  # 창 하나가 깎는 몫 상한 (두 창이 있어야 깸)
 	e.poise.gauge += amount
 	if e.poise.gauge >= e.poise.gauge_max:
 		open(e, d)
