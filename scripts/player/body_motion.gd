@@ -9,6 +9,7 @@ extends RefCounted
 const META := &"body_motion_off"
 ## 뛰어오른 몫 (따로 적는다: 그림자는 이 몫을 '뜬 것'으로 읽어 땅에 남는다 — PlayerViewDraw).
 const META_LIFT := &"body_motion_lift"
+const META_LIFT_TW := &"body_motion_lift_tw"
 
 
 ## 이 기술이 지금 몸 영웅의 제 기술인지 (집 소환으로 다른 영웅 기술을 빌려 쓰면 몸 동작·착지 늦춤 없음). 성장·연타 배율 복사본도 id로 본다.
@@ -69,13 +70,20 @@ static func _leap(view: PlayerView, m: BodyMotionData, over_fx: bool, lead: floa
 	if m.leap_rise_share > 0.0:  # 부드럽게 떠올랐다 내려온다 (위로 감속, 아래로 가속), 착지는 leap_up 그대로
 		var up := m.leap_up * m.leap_rise_share
 		var tw := view.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)  # 착지(TickDelay)와 같은 물리 박자
-		tw.tween_method(func(y: float) -> void: move(view, Vector2(0, y), null, META_LIFT), 0.0, -m.leap_px, up) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_method(func(y: float) -> void: move(view, Vector2(0, y), null, META_LIFT), -m.leap_px, 0.0, maxf(m.leap_up - up, 0.01)) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_method(func(y: float) -> void: lift(view, y), 0.0, -m.leap_px, up).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_method(func(y: float) -> void: lift(view, y), -m.leap_px, 0.0, maxf(m.leap_up - up, 0.01)) 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		view.set_meta(META_LIFT_TW, tw)
 	else:
 		move(view, Vector2(0, -m.leap_px), null, META_LIFT)
 	_at(view.player, m.leap_up, func() -> void:
 		if is_instance_valid(view):
-			move(view, Vector2.ZERO, null, META_LIFT)
+			var tw0: Tween = view.get_meta(META_LIFT_TW, null)
+			if tw0 and tw0.is_valid():
+				tw0.kill()
+			if m.leap_rise_share > 0.0:
+				lift(view, 0.0)  # 착지: 뜬 몫을 반드시 0으로 (그림이 몸 위에 남지 않게)
+			else:
+				move(view, Vector2.ZERO, null, META_LIFT)
 			_play(view, m, 1, m.swing_sec, over_fx, lead))
 
 
@@ -151,6 +159,15 @@ static func move(view: PlayerView, off: Vector2, m: BodyMotionData = null, key: 
 	view.set_meta(key, off)
 	if m:
 		_streak(p, p.global_position + prev, p.global_position + off, m)
+
+
+## 뜬 높이(y, 위가 음수)를 그림에 바로 (부드러운 뜸 전용): move와 달리 물리가 쉬는 틈에도 몫을 버리지 않고 늘 맞춘다.
+static func lift(view: PlayerView, y: float) -> void:
+	if not is_instance_valid(view):
+		return
+	var prev: Vector2 = view.get_meta(META_LIFT, Vector2.ZERO)
+	view.position.y += y - prev.y
+	view.set_meta(META_LIFT, Vector2(prev.x, y))
 
 
 ## 몸 그림만 dir 쪽으로 sec초 (플레이어 look_dir은 그대로 — 적 판단에 안 섞인다).

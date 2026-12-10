@@ -37,3 +37,13 @@ func test_gwanggaeto_leap_shows_takeoff_and_air() -> void:
 	assert_int(m.leap_peak_frame).is_greater(m.leap_from_frame)
 	assert_float(m.leap_up).is_equal_approx(0.12, 0.001)  # 착지 = 피해 시각 (QuakeSkill.land_delay): 그대로
 	assert_float(m.leap_rise_share).is_between(0.3, 0.9)
+
+
+func test_lift_always_returns_to_ground() -> void:  # 부드러운 뜸이 물리가 쉬는 틈에도 몫을 버리지 않는다 (그림이 몸 위에 남던 것)
+	var view: PlayerView = auto_free(PlayerView.new())
+	view.position = Vector2(5, 7)
+	BodyMotion.lift(view, -30.0)
+	assert_float(view.position.y).is_equal_approx(-23.0, 0.001)
+	BodyMotion.lift(view, -64.0)
+	BodyMotion.lift(view, 0.0)
+	assert_vector(view.position).is_equal_approx(Vector2(5, 7), Vector2.ONE * 0.001)
