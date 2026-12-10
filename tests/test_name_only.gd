@@ -6,6 +6,7 @@ extends GdUnitTestSuite
 func test_name_only_drops_title() -> void:
 	assert_str(BossIntroDraw.name_only("왜 수군 기함 대장 · 다치바나 무네시게")).is_equal("다치바나 무네시게")
 	assert_str(BossIntroDraw.name_only("객귀 왜 수군 부장")).is_equal("객귀 왜 수군 부장")  # 칭호 없는 이름은 통째
+	assert_str(BossIntroDraw.name_only("왜 수군 부장 · ")).is_equal("왜 수군 부장 · ")  # 이름 쪽이 비면 통째 (빈 이름표 안 됨)
 
 
 ## 모든 적장 이름이 이름만으로는 줄지 않는다: 체력 띠 "이름 외 2" 46px 그대로, 머리 위 이름표 기준 크기 그대로.
