@@ -92,6 +92,7 @@ static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 				var a := center + o + dir * s.radius * l.final_x.x + side * s.radius * l.final_x.y * sgn
 				var b := center + o + dir * s.radius * l.final_x.z - side * s.radius * l.final_x.y * sgn
 				Feedback.vfx_strip(l.final_tex, a, b, w * pow(0.8, pair), l.final_time, l.final_reveal, l.final_bright)
+	StageLookFx.play_growth(l.final_accents, s.vfx_level, center, dir, s.radius)
 	if l.break_vfx:
 		Feedback.vfx_burst(l.break_vfx, center + dir * s.radius * 0.55, dir, s.vfx_level)
 	if l.final_spray:

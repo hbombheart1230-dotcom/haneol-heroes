@@ -10,13 +10,24 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_crescent.png" id="9_crescent"]
 [ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="10_acc"]
 [ext_resource type="Resource" path="res://data/vfx/stage_look/yi_ring_reverse.tres" id="11_ring"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/yi_tidal_crest.tres" id="12_crest"]
+
+[sub_resource type="Resource" id="acc_band"]
+script = ExtResource("10_acc")
+from_stage = 4
+vfx = ExtResource("12_crest")
+points = PackedVector2Array(1.25, -0.6, 1.35, 0, 1.25, 0.6)
+size_k = 0.45
+delay = 0.45
+step = 0.05
+dir_mode = 1
 
 [sub_resource type="Resource" id="acc_ring"]
 script = ExtResource("10_acc")
 from_stage = 3
 vfx = ExtResource("11_ring")
-points = PackedVector2Array(0, 0)
-size_k = 0.42
+points = PackedVector2Array(-0.25, 0)
+size_k = 0.85
 
 [resource]
 script = ExtResource("1_look")
@@ -31,6 +42,7 @@ ghost_from_stage = 1
 final_x_from_stage = 2
 ghost_bright = 1.15
 accents = Array[ExtResource("10_acc")]([SubResource("acc_ring")])
+final_accents = Array[ExtResource("10_acc")]([SubResource("acc_band")])
 streak_len_k = Vector2(0.6, 0.95)
 streak_time = 0.12
 streak_reveal = 0.04

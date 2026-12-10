@@ -72,8 +72,8 @@ size_k = 0.3
 script = ExtResource("acc_script")
 from_stage = 2
 vfx = ExtResource("acc_pillar")
-points = PackedVector2Array(0.4, -0.75, 0.4, 0.75)
-size_k = 0.28
+points = PackedVector2Array(0.2, -1.0, 0.2, 1.0)
+size_k = 0.55
 delay = 0.08
 step = 0.05
 
@@ -91,8 +91,8 @@ dir_mode = 1
 script = ExtResource("acc_script")
 from_stage = 4
 vfx = ExtResource("acc_dragon")
-points = PackedVector2Array(-0.35, 0)
-size_k = 0.5
+points = PackedVector2Array(-0.6, 0)
+size_k = 1.0
 delay = 0.22
 
 [sub_resource type="Resource" id="Attack_yi"]

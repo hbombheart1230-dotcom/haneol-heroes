@@ -27,6 +27,8 @@ extends Resource
 @export var final_x_from_stage: int = -1
 ## 단계마다 새로 얹는 모양 (StageLookFx.play_growth, 칼질 시작에 몸 둘레·부채 밖 자리). 비면 없음.
 @export var accents: Array[StageAccent] = []
+## 마지막 칼 때 얹는 모양 (같은 방식, 자리는 마지막 칼 기준 — 예: 4단계 파도 끝 물마루 띠).
+@export var final_accents: Array[StageAccent] = []
 ## 단계마다 마지막 X 겹 수 (둘째 겹부터 final_pair_ahead×반경씩 앞, 폭 0.8배씩). 비면 1.
 @export var final_pairs_by_stage: PackedInt32Array = PackedInt32Array()
 @export var final_pair_ahead: float = 0.22

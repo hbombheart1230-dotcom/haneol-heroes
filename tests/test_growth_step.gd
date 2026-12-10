@@ -45,7 +45,7 @@ func test_every_stage_adds_an_element() -> void:
 		var tap := int(GrowthStep.on(dragon.crests_from_stage, lv)) + int(GrowthStep.on(dragon.burst_from_stage, lv)) \
 			+ GrowthStep.n(dragon.extra_by_stage, lv, 0)
 		var storm_skill: BladeStormSkill = hero.kit.charge
-		var storm := int(GrowthStep.on(look.ghost_from_stage, lv)) + int(GrowthStep.on(look.final_x_from_stage, lv)) 			+ _accents_on(look.accents, lv) + int(GrowthStep.k(storm_skill.finish_tail_by_stage, lv) > 1.0)
+		var storm := int(GrowthStep.on(look.ghost_from_stage, lv)) + int(GrowthStep.on(look.final_x_from_stage, lv)) 			+ _accents_on(look.accents, lv) + _accents_on(look.final_accents, lv) + int(GrowthStep.k(storm_skill.finish_tail_by_stage, lv) > 1.0)
 		var jet := _accents_on(counter.accents, lv)
 		var now := [tap, storm, jet]
 		for i in 3:
