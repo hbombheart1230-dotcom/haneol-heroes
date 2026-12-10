@@ -67,6 +67,9 @@ func test_small_attack_does_not_hold() -> void:
 
 
 func test_held_enemy_does_not_start_but_started_one_keeps_going() -> void:
+	var sp := CommanderSpacing.data().duplicate() as CommanderSpacingData
+	sp.stagger_on = false  # 우두머리 숨죽임만 본다 (정예 둘의 차례 엇갈림은 test_commander_spacing)
+	CommanderSpacing.override = sp
 	var t := _other(ELITE)
 	t.attack.state = EnemyAttack.State.READY
 	assert_bool(t.attack.begin_windup(t.global_position, player)).is_true()  # 먼저 시작한 예고
@@ -85,6 +88,7 @@ func test_held_enemy_does_not_start_but_started_one_keeps_going() -> void:
 	assert_float(u.attack.hold_left).is_less_equal(BossHush.DATA.release_spread)
 	u.attack.tick(BossHush.DATA.release_spread + 0.05, u.global_position, player)
 	assert_int(u.attack.state).is_equal(EnemyAttack.State.WINDUP)  # 흩음이 지나면 시작
+	CommanderSpacing.override = null
 
 
 func test_radius_limits_and_off_switch() -> void:

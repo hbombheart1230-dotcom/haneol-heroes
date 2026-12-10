@@ -36,7 +36,7 @@ static func tick(e: Enemy, t: EnemyTraitData) -> void:
 			e.attack.shot_lead_k = 0.0  # 끝 자리는 그 자리 그대로 (내닫기 끝 미끄럼으로 앞질러 겨누지 않게, 다음 틱 성질이 되돌림)
 			if e.attack.is_shoot() and not shot_gates_open(e):  # 끝 자리 겨누기도 대형 박자·시작 조건·우두머리 큰 한 방·동시 예고 상한은 지킨다 (검토 12-03)
 				return
-			if want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range, t.dash_end_kinds, t.dash_end_shoot) and e.attack.begin_windup(e.global_position, p):
+			if not CommanderSpacing.holds(e) and want_dash_end(e.attack, true, e.global_position, p.global_position, t.dash_end_range, t.dash_end_kinds, t.dash_end_shoot) and e.attack.begin_windup(e.global_position, p):
 				e.set_meta(&"ctr_tag", &"dash_end")  # 맞은 기록: 반격 버릇 표시
 				EnemyActions.on_windup(e)  # 예고 소리·함께 터질 표시 (tick 밖에서 시작해 Enemy가 못 본다)
 		EnemyTraitData.Kind.GUARD_BREAK:
