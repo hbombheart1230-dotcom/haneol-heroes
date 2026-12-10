@@ -94,6 +94,7 @@ func test_growth_accents_sit_in_aim_frame() -> void:
 	var out := StageLookFx.plan_growth(list, 2, Vector2(10, 10), Vector2.UP, 100.0)
 	assert_int(out.size()).is_equal(2)
 	assert_vector(out[0]["pos"]).is_equal_approx(Vector2(10, -90), Vector2.ONE * 0.01)  # 앞 = 겨눈 쪽
+	assert_vector(out[1]["pos"]).is_equal_approx(Vector2(-90, 10), Vector2.ONE * 0.01)  # y = 겨눈 쪽의 왼쪽 (위를 겨누면 왼쪽)
 	assert_float(out[0]["fit"]).is_equal(50.0)
 
 

@@ -56,7 +56,7 @@ static func play(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, fit_ra
 
 
 ## 성장 단계마다 기술에 새 모양을 얹는다 (순신 12-10 '단계마다 새 요소'): accents 중 from_stage 이하를 pos에서 터뜨린다.
-## 자리는 기술 방향 기준 (points.x = 앞, y = 오른쪽, 반경 r 배수) — 본 그림·물보라와 겹치지 않는 자리를 데이터로 정한다.
+## 자리는 기술 방향 기준 (points.x = 앞, y = 겨눈 쪽의 왼쪽 (fwd.orthogonal), 반경 r 배수) — 본 그림·물보라와 겹치지 않는 자리를 데이터로 정한다.
 static func play_growth(accents: Array[StageAccent], level: int, pos: Vector2, dir: Vector2, r: float) -> void:
 	var f := Feedback.instance
 	if f == null:

@@ -177,7 +177,7 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir
 		pr.speed = finish_speed
-		pr.lifetime = finish_life * GrowthStep.k(finish_tail_by_stage, vfx_level)
+		pr.lifetime = finish_life * (GrowthStep.k(finish_tail_by_stage, vfx_level) if finish_harm > 0.0 else 1.0)  # 꼬리는 판정 끈 뒤만
 		pr.harm_time = finish_harm
 		pr.pierce = true
 		pr.damage = dmg
