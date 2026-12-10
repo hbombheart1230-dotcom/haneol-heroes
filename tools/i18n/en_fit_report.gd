@@ -54,6 +54,7 @@ func _enemies() -> void:
 		_check("name_tag", UiStyle.TITLE_FONT, nm, EnemyNameTag.BOSS_PX if d.is_boss else EnemyNameTag.NAME_PX, 360.0, true)
 		if d.is_boss or d.boss_feel:
 			_check("hp_bar", UiStyle.TITLE_FONT, fmt % [nm, 2], 46, bar_w, true)
+			_check("boss_banner", UiStyle.TITLE_FONT, d.display_name, BossBanner.NAME_PX, name_w, true)  # 소개 카드 없는 옛 띠
 		_check("intro_name", UiStyle.TITLE_FONT, parts[1], big, name_w, true)
 		_check("intro_rank", UiStyle.BODY_FONT, parts[0], feel.small_px, VW, false)
 		if d.intro:
