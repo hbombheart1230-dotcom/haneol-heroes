@@ -96,7 +96,7 @@ func test_now_matches_19_2() -> void:
 	assert_float(f.brace.streak_gap).is_equal(0.75)
 	assert_float(f.brace.cooldown).is_equal(4.0)
 	assert_float(f.brace.attack.frame_hp_frac).is_equal(0.11)
-	assert_object(f.get("check_shove_attack")).is_not_null()
+	assert_object(f.get("check_shove_attack")).is_null()  # 19.2엔 셈 시작 밀치기 없음 (검토 12-10)
 	var bb := BASE.boss_feel.big_beat
 	assert_str(bb.label).is_equal("깃발을 올려라!")
 	assert_float(bb.attack.windup).is_equal(1.2)

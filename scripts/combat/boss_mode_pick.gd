@@ -24,6 +24,10 @@ static func chosen(s: BossModeSet, env: String = OS.get_environment("HH_WAKI_MOD
 		for m in s.modes:
 			if m and String(m.id) == env:
 				return m
+	if not OS.is_debug_build() and not TestToggles.enabled():  # 출시 빌드: 시험 고르기 없음 → 19.2 그대로 (검토 12-10)
+		for m in s.modes:
+			if m and m.id == &"now":
+				return m
 	return s.pick
 
 

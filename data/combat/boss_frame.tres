@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BossFrameData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BossFrameData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
@@ -19,22 +19,6 @@ recovery = 0.6
 frame_hp_frac = 0.11
 pull_time = 0.25
 push_distance = 180.0
-
-[sub_resource type="Resource" id="Check_shove"]
-script = ExtResource("2_atk")
-resource_name = "check_shove"
-kind = 2
-anim = &"slam"
-trigger_range = 240.0
-windup = 0.45
-radius = 210.0
-bypass_cap = true
-damage = 8
-cooldown = 1.6
-recovery = 0.35
-frame_hp_frac = 0.05
-pull_time = 0.35
-push_distance = 320.0
 
 [sub_resource type="Resource" id="Brace_boss"]
 script = ExtResource("3_brace")
@@ -85,7 +69,6 @@ check_window_fallback_at = 2.0
 check_window_time = 0.8
 check_window_grace = 0.5
 check_window_k_mult = 4.0
-check_shove_attack = SubResource("Check_shove")
 check_backdash_px = 270.0
 check_backdash_speed = 3.0
 check_feint_px = 60.0

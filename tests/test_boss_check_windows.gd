@@ -8,6 +8,7 @@ extends GdUnitTestSuite
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
 const FRAME := preload("res://data/combat/boss_frame.tres")
+const SHOVE := preload("res://data/combat/check_shove_attack.tres")  # 셈 시작 밀치기 (기본 틀엔 없음, 19.2 그대로)
 
 var player: Player
 var sp: EnemySpawner
@@ -98,15 +99,25 @@ func test_backdash_away_on_countdown_start() -> void:
 	assert_vector(BossFrameStep.velocity_of(b)).is_not_equal(Vector2.INF)
 
 
+## 셈 시작 밀치기를 켠 틀 (데이터 고르기).
+func _shove_boss() -> Enemy:
+	var d := BOSS.duplicate() as EnemyData
+	d.boss_feel = BOSS.boss_feel.duplicate()
+	var f := FRAME.duplicate() as BossFrameData
+	f.check_shove_attack = SHOVE
+	d.boss_feel.frame = f
+	return _boss(d)
+
+
 ## 사용자 12-10: 셈 시작에 붙어 있으면 먼저 밀쳐 내고 (붉은 충격파 예고), 친 뒤에야 뒤로 내닫는다. 그동안 창은 안 열린다.
 func test_countdown_start_shoves_close_hero_then_backdashes() -> void:
-	var sh: EnemyAttackData = FRAME.check_shove_attack
+	var sh: EnemyAttackData = SHOVE
 	assert_object(sh).is_not_null()
 	assert_int(sh.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)  # 붉은 예고가 있는 충격파
 	assert_float(sh.windup).is_greater_equal(0.4)
 	assert_float(sh.push_distance).is_greater(FRAME.brace.attack.push_distance)  # 털기보다 크게
 	assert_float(sh.pull_time).is_less_equal(0.4)  # 짧게 비틀거림 (묶기 없음)
-	var b := _boss()
+	var b := _shove_boss()
 	_armed(b, false)
 	assert_bool(BossBreakCheck.checking(b)).is_true()
 	assert_object(b.attack.data).is_same(sh)
@@ -124,8 +135,8 @@ func test_countdown_start_shoves_close_hero_then_backdashes() -> void:
 
 
 func test_countdown_start_no_shove_when_hero_far() -> void:
-	player.global_position = Vector2(0, FRAME.check_shove_attack.trigger_range + 60.0)
-	var b := _boss()
+	player.global_position = Vector2(0, SHOVE.trigger_range + 60.0)
+	var b := _shove_boss()
 	_armed(b, false)
 	assert_bool(b.has_meta(BossCheckWindows.BACK_PENDING)).is_false()
 	assert_bool(b.has_meta(BossFrameStep.STEP)).is_true()  # 멀면 곧장 뒤로 내닫기만
