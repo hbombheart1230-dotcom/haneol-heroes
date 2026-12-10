@@ -35,6 +35,32 @@ extends Resource
 ## 화면 안 문턱(onscreen_margin). 다른 적의 숨죽임(hush)은 그대로.
 @export var hold_scale: float = 0.5
 
+@export_group("욕심 벌 (12-10 적장 이빨)")
+## 영웅이 쉬지 않고 이 초 동안 때리면 (내닫기·틈이 끊음) 우두머리가 몸 둘레를 털어 낸다 (BossFrameGreed, 정예 버티기와 같은 꼴).
+@export var greed_time: float = 1.2
+## 맞음 사이가 이 초보다 길면 사슬이 끊긴다. 평타 틈 순신 0.25초·광개토·세종·사임당 0.41~0.7초라 0.75 (0.35면 순신만 걸림).
+@export var greed_gap: float = 0.75
+## 한 번 턴 뒤 다시 털 때까지 (초, 정예 버티기 shove_lock과 같은 몫).
+@export var greed_cooldown: float = 4.0
+## 털기 공격 (충격파, 붉은 예고, 피해는 frame_hp_frac, 밀치기만 — 묶기·기절 없음). 비면 욕심 벌 끔.
+@export var greed_attack: EnemyAttackData
+
+@export_group("몰아치기 (12-10 적장 이빨)")
+## 공격 사이 쿨타임·마지막 타 회복 배율 (BossLevels가 우두머리 데이터 사본에, 이어치기 안 틈·빗나간 돌진 회복은 그대로).
+@export var gap_mult: float = 0.7
+## 몫 피해(frame_hp_frac) 이어치기 다음 타는 내닫기 읽기로도 예고를 이 초보다 짧게 줄이지 않는다.
+@export var chain_min_tell: float = 0.45
+
+@export_group("자리 옮기기 (12-10 적장 이빨)")
+## 공격 회복이 끝나면 영웅 옆·뒤로 이만큼(px) 비켜 선다 (BossFrameStep, 무력화·체크·광폭 외침 밖).
+@export var step_px: float = 180.0
+## 비켜 서는 빠르기 = 이동 속도 × 이 값.
+@export var step_speed_mult: float = 1.5
+## 옆걸음에 섞는 뒤로 물러남 (0 = 바로 옆, 1 = 45도 뒤).
+@export var step_back: float = 0.4
+## 벽에 막혀 이 초 동안 못 움직이면 그만.
+@export var step_stuck: float = 0.2
+
 @export_group("필살 (큰 박자)")
 ## 체력 비율이 이 줄들을 처음 넘을 때 필살 (높은 줄부터).
 @export var pilsal_lines: PackedFloat32Array = PackedFloat32Array([0.7, 0.35])

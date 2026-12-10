@@ -1,6 +1,23 @@
-[gd_resource type="Resource" script_class="BossFrameData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BossFrameData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+
+[sub_resource type="Resource" id="Greed_shrug"]
+script = ExtResource("2_atk")
+resource_name = "greed_shrug"
+kind = 2
+anim = &"slam"
+trigger_range = 150.0
+windup = 0.35
+radius = 150.0
+bypass_cap = true
+damage = 15
+cooldown = 1.6
+recovery = 0.6
+frame_hp_frac = 0.18
+pull_time = 0.25
+push_distance = 180.0
 
 [resource]
 script = ExtResource("1_bf")
@@ -11,6 +28,16 @@ read_level = 1
 read_window = 1.0
 read_slack = 0.1
 read_min_windup = 0.35
+greed_time = 1.2
+greed_gap = 0.75
+greed_cooldown = 4.0
+greed_attack = SubResource("Greed_shrug")
+gap_mult = 0.7
+chain_min_tell = 0.45
+step_px = 180.0
+step_speed_mult = 1.5
+step_back = 0.4
+step_stuck = 0.2
 hold_scale = 0.5
 pilsal_lines = PackedFloat32Array(0.7, 0.35)
 pilsal_repeat = 27.0

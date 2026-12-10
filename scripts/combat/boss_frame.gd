@@ -3,7 +3,8 @@ extends RefCounted
 ## 보스 틀 (BossFrameData, BossFeelData.frame): 틀이 걸린 우두머리의 받는 피해 배율·필살 피해·막는 상태·광폭 돌아옴.
 ## 틀이 없으면(null) 여기 함수는 모두 지금 규칙을 돌려준다 — 다른 우두머리는 그대로.
 ##   받는 피해: 그로기 groggy_mult / 휘청 1 / 체크 check_armor / 평소 armor, 그로기가 아니면 세운 것이 살아 있는 동안 × guard_mult.
-##   필살 사슬(BossBigBeat.in_chain)은 영웅 최대 체력 × pilsal_hit_frac, 큰 수(BigHit.is_big)는 × big_hit_frac, 작은 수는 데이터 피해 그대로.
+##   필살 사슬(BossBigBeat.in_chain)은 영웅 최대 체력 × pilsal_hit_frac, 몫을 정한 수(frame_hp_frac)는 그 몫,
+##   큰 수(BigHit.is_big)는 × big_hit_frac, 작은 수는 데이터 피해 그대로.
 
 ## 세운 것들 (WeakRef 배열, EnemyActions.plant).
 const PLANTS := &"boss_frame_plants"
@@ -72,6 +73,8 @@ static func hit_damage(e: Enemy, d: EnemyAttackData, p: Player) -> int:
 	var b := BossBigBeat.of(e)
 	if b and p and p.health and b.in_chain(d):
 		return maxi(d.damage, roundi(p.health.max * f.pilsal_hit_frac))
+	if d.frame_hp_frac > 0.0 and p and p.health:  # 몫을 따로 정한 수 (몰아치기 다음 타·욕심 벌 털기)
+		return maxi(d.damage, roundi(p.health.max * d.frame_hp_frac * float(d.get_meta(&"band_damage", 1.0))))
 	if f.big_hit_frac > 0.0 and p and p.health and BigHit.is_big(d):  # 큰 수: 영웅 최대 체력 대비 (빠른 작은 수는 데이터 피해)
 		return maxi(d.damage, roundi(p.health.max * f.big_hit_frac * float(d.get_meta(&"band_damage", 1.0))))
 	return d.damage
@@ -114,15 +117,18 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	if guarded(e):
 		BossGuardTether.tick(e)  # 군기 → 우두머리 먹 줄 (막는 원인)
 	BossFrenzyMark.tick(e)  # 광폭 외침 동안 먹 고리
+	BossFrameGreed.restore_if_dropped(e)  # 욕심 벌 털기가 끊겼으면 원래 공격으로
 	var m := hp_mult(e, f)
 	if not is_equal_approx(m, float(e.get_meta(LAST_MULT, -1.0))):
 		e.set_meta(LAST_MULT, m)
 		EnemyDamage.update_mult(e)
 
 
-## 맞음 (EnemyDamage): 막는 상태면 '막힘' (BossArmorFx, 틈마다 한 번).
+## 맞음 (EnemyDamage): 욕심 벌 사슬, 막는 상태면 '막힘' (BossArmorFx, 틈마다 한 번).
 static func on_hit(e: Enemy) -> void:
 	var f := of(e)
+	if f:
+		BossFrameGreed.on_hit(e, f)  # 욕심 벌: 쉬지 않고 때리면 털어 냄
 	if f and not BossBreak.broken(e) and guard(e, f) < 1.0:
 		BossArmorFx.on_blocked_hit(e)
 

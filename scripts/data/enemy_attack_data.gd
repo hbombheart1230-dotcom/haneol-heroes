@@ -38,6 +38,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 늦게 치기 (초): 예고가 다 찬 뒤 이만큼 숨을 고르고 친다 (EnemyAttack.late_hold, 이어치기 다음 타·사격은 없음).
 ## 지금은 보스 틀 우두머리만 읽는다 (BossFrameRead.late — 큰 수 속임, 12-09 적장 위협). 0 = 바로.
 @export var late_hold: float = 0.0
+## 보스 틀 우두머리만 (BossFrame.hit_damage): 0보다 크면 피해 = 영웅 최대 체력 × 이 값 (데이터 피해보다 약해지지 않음).
+## 큰 쓸기 몰아치기 다음 타·욕심 벌 털기처럼 '작은 수/큰 수' 문턱과 따로 정한 몫 (12-10 적장 이빨). 0 = 끔.
+@export var frame_hp_frac: float = 0.0
 
 @export_group("고르기 조건 (보스)")
 ## 0보다 크면 영웅이 이 거리(px)보다 멀 때만 고른다 (원거리 대응: 뒷걸음질만으로 이기지 못하게, 근접 영웅 판은 그대로).
