@@ -87,11 +87,25 @@ static func holds(e: Enemy) -> bool:
 	var d := data()
 	if not d.stagger_on or not yields(e) or e.attack == null or not e.is_inside_tree():
 		return false
-	var mine := e.attack.data.windup
+	var mine := strike_in_new(e.attack)
 	for o in commanders(e.get_tree()):
-		if o != e and o.attack and o.attack.state == EnemyAttack.State.WINDUP and clashes(mine, o.attack._timer + o.attack.late_hold, d.strike_gap):
+		if o != e and o.attack and o.attack.state == EnemyAttack.State.WINDUP and clashes(mine, strike_in(o.attack), d.strike_gap):
 			return true
 	return false
+
+
+## 지금 새 예고를 시작하면 몇 초 뒤 치나: 보이는 예고 길이 + 늦게 치기 (사격·이어치기 아님, EnemyAttack.strike_progress와 같은 규칙, 검토 12-10).
+static func strike_in_new(a: EnemyAttack) -> float:
+	var hold := a.late_hold if a.late_hold > 0.0 and not a.is_shoot() else 0.0
+	return TellShowData.get_default().windup_for(a.data, a.tell_level) + hold
+
+
+## 예고 중인 공격이 몇 초 뒤 치나: 늦게 치기 머묾 중이면 _timer가 남은 머묾, 아니면 남은 예고 + (늦게 치기가 붙으면) 머묾.
+static func strike_in(a: EnemyAttack) -> float:
+	if a._holding:
+		return a._timer
+	var hold := a.late_hold if a.late_hold > 0.0 and not a._chain_hit and not a.is_shoot() else 0.0
+	return a._timer + hold
 
 
 ## 순수: 지금 시작하면 mine초 뒤 치고, 상대는 theirs초 뒤 친다 — gap 안이면 겹침.
