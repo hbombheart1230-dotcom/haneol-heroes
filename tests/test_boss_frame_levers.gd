@@ -83,7 +83,7 @@ func _all_attacks(d: EnemyData) -> Array[EnemyAttackData]:
 func test_hp_mult_framed_only() -> void:
 	var hero := load("res://data/heroes/yi_sun_sin.tres") as HeroData
 	var u := UnframedBoss.of(BOSS)
-	assert_float(FRAME.hp_mult).is_equal_approx(1.3, 0.001)  # 1장 띠로 낮춤 (12-10 측정: 1.44는 순신 이김 95→53/108)
+	assert_float(FRAME.hp_mult).is_equal_approx(1.15, 0.001)  # 1장 띠 (12-10 측정: 1.44 → 순신 53/108, 1.3 → 72/108)
 	assert_float(BossHpScale.mult(BOSS, hero)).is_equal_approx(BossHpScale.mult(u, hero) * FRAME.hp_mult, 0.001)
 	assert_int(BossHpScale.for_hero(BOSS, hero).max_hp).is_equal(roundi(BOSS.max_hp * BossHpScale.mult(u, hero) * FRAME.hp_mult))
 	assert_float(BossHpScale.mult(BOSS, null)).is_equal_approx(FRAME.hp_mult, 0.001)

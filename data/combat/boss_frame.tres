@@ -22,7 +22,7 @@ push_distance = 180.0
 [resource]
 script = ExtResource("1_bf")
 armor = 0.9
-hp_mult = 1.3
+hp_mult = 1.15
 big_hit_frac = 0.32
 read_level = 1
 read_window = 1.0
