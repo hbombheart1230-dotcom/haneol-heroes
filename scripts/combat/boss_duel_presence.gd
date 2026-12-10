@@ -26,7 +26,7 @@ static func step(e: Enemy, delta: float) -> float:
 	if k != k0:
 		e.set_meta(K, k)
 		e.queue_redraw()  # 발밑 고리 굵기
-	return scale_for(k, e.size_mult, duel)
+	return scale_for(k, duel.size_mult, duel)  # 평소 크기 기준 몫 (대장 크기 1배로 작아져도 같은 비율로만 커진다)
 
 
 ## 순수 로직: 커짐 정도를 들어갈 때 presence_in초, 나올 때 presence_out초에 걸쳐.

@@ -79,6 +79,7 @@ static func difficulty(m, st: StageTheme) -> void:
 		boss = BossModePick.apply(boss)  # 와키자카 시험 설정 (지금·빠름·아주 빠름, 12-10) — 뽑기 전에
 		boss = BossDraw.apply(BossHpScale.for_hero(boss, _hero(m)), BossDraw.seed_of(m), -1, SmartsLadder.level_of(m), maxi(BossDraw.level_of(m), 0))
 		boss = BossLevels.apply(boss, maxi(BossDraw.level_of(m), 0))  # 간판 기술 어려움·지옥판 (AttackLevelData) + 단계별 이어치기 떼기 (follow_min_level, 보통도 사본일 수 있음)
+		boss = CommanderSize.shape(boss)  # 대장 크기 1배 (시험판): 칼 닿는 거리도 몸을 따라
 	m.spawner.boss_data = StatBands.scaled(m.difficulty.scaled(boss, tier), sid, dif)  # 영웅 배율 × 단계 × 능력치 배율
 	_difficulty_level(m)
 	m.spawner.interval_start = m._base_spawn["start"] * m.difficulty.interval(tier)

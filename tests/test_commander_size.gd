@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## 대장 크기 (시험 화면 '대장 크기: 지금 / 1배', 12-11): 1배면 와키자카 그림이 졸병 키로 (그림·그림자 배율만), 판정·공격 거리는 그대로.
+## 대장 크기 (시험 화면 '대장 크기: 지금 / 1배', 12-11): 1배면 와키자카가 졸병 키로 — 그림·몸 판정·칼 닿는 거리가 같이 줄고,
+## 돌진·충격파·갈고리 거리는 그대로.
 ## 출시 빌드(TestToggles 꺼짐)는 늘 '지금'. 다른 우두머리(duel_scale 0)는 그대로.
 
 const WAKI := preload("res://data/enemies/waegun_commander.tres")
@@ -36,9 +37,21 @@ func test_one_x_matches_soldier_height_in_test_builds_only() -> void:
 	assert_float(CommanderSize.art(WAKI)).is_equal(1.0)  # 지금
 
 
-func test_sprite_scales_but_hitbox_and_reach_stay() -> void:
+func test_one_x_shrinks_body_and_blade_reach_only() -> void:
 	HitRecordLog.force = true
 	TestToggles.apply()
+	var k := CommanderSize.art(WAKI)
+	var c := CommanderSize.shape(WAKI)
+	assert_object(c).is_not_same(WAKI)
+	for i in WAKI.patterns.size():
+		var a: EnemyAttackData = WAKI.patterns[i]
+		var b: EnemyAttackData = c.patterns[i]
+		if a.kind == EnemyAttackData.Kind.CONE:
+			assert_float(b.radius).is_equal_approx(a.radius * k, 0.01)  # 쓸기·연타: 칼을 따라
+			assert_float(b.trigger_range).is_equal_approx(a.trigger_range * k, 0.01)
+		else:
+			assert_float(b.length).is_equal(a.length)  # 돌진·먼 돌진·갈고리 그대로
+			assert_float(b.trigger_range).is_equal(a.trigger_range)
 	var p: Player = auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -53,15 +66,12 @@ func test_sprite_scales_but_hitbox_and_reach_stay() -> void:
 	sp.horde_enabled = false
 	add_child(sp)
 	sp.set_physics_process(false)
-	var e: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
+	var e: Enemy = sp.spawn_at(c, Vector2.ZERO)
 	e.set_physics_process(false)
-	var k := CommanderSize.of(e)
-	assert_float(k).is_less(1.0)
-	var ratio := float(e.get_meta(EnemySprite.TEX_RATIO, 1.0))  # 3D 화면 배율 (와키자카 2)
-	assert_float(EnemySprite.base_scale(e)).is_equal_approx(WAKI.sprite_scale * e.size_mult * k / ratio, 0.001)
-	assert_float(e.sprite.scale.x).is_equal_approx(WAKI.sprite_scale * e.size_mult * k / ratio, 0.001)
-	assert_float(e.body_radius).is_equal(WAKI.body_radius)  # 몸 판정 그대로
-	for x in e.data.patterns:  # 공격 거리는 데이터 그대로 (그림만 작아짐)
-		assert_float(x.trigger_range).is_greater(0.0)
-	assert_float(e.data.patterns[1].length).is_equal(460.0)  # 돌진 길이 그대로
+	assert_float(e.size_mult).is_equal_approx(BOSS_SIZE * k, 0.001)  # 그림·몸 판정 같이
+	assert_float(e.body_radius * e.size_mult).is_equal_approx(WAKI.body_radius * BOSS_SIZE * k, 0.01)
+	assert_float(BossDuelPresence.scale_for(1.0, BOSS_SIZE, BossDuelData.of_data(c))).is_less(1.3)  # 체크 때 커짐은 평소 몫 그대로
 	e.free()
+	GameSettings.test_toggles["commander_size"] = 0
+	TestToggles.apply()
+	assert_object(CommanderSize.shape(WAKI)).is_same(WAKI)  # 지금

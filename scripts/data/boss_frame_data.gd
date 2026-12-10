@@ -135,6 +135,10 @@ extends Resource
 @export var frenzy_at: float = 0.5
 ## 무적·부르기 시간 (초).
 @export var frenzy_invuln: float = 7.0
+## 무적 뒤 공격을 더 미루는 초 (−1 = BossFrenzyData.enter_hold). 빠름·아주 빠름 0: 외침 2초 동안만 멈춤 (메인 12-11).
+@export var frenzy_hold_extra: float = -1.0
+## 참이면 돌아온 뒤에도 BossFrenzyData.shove_every초마다 밀고 당기기 (거짓 = 돌아온 뒤 한 번만, 19.2).
+@export var frenzy_shove_repeat: bool = false
 ## 돌아온 뒤 공격 쿨타임 배율·이동 속도 배율.
 @export var frenzy_cooldown_mult: float = 0.85
 @export var frenzy_speed_mult: float = 1.15

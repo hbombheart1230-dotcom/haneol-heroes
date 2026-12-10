@@ -35,7 +35,7 @@ static func contact_point(e: Enemy, from: Vector2) -> Vector2:
 	var to := e.global_position - from
 	var dir := to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
 	var r := e.body_radius * e.size_mult
-	var up := (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * CommanderSize.of(e) * data().body_height_ratio
+	var up := (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * data().body_height_ratio
 	return e.global_position - dir * r + Vector2(0, up)
 
 

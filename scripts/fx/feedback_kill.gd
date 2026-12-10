@@ -13,8 +13,8 @@ static func on_enemy_died(f: Feedback, e: Enemy, dir: Vector2, last_damage: int,
 	var elem := DeathCause.burst(f, e, last_damage, finisher)  # 처치한 영웅의 속성 모습 (물·번개·글자·먹)
 	if f.kill_fx and not posed:
 		var tex := EnemySprite3D.corpse_texture(e)  # 3D 적은 구운 칸 (화면 텍스처는 적과 함께 지워진다)
-		f.kill_fx.launch(e.global_position, dir, last_damage, tex, d.sprite_scale * CommanderSize.art(d) if d else 1.0,
-			d.sprite_offset * CommanderSize.art(d) if d else Vector2.ZERO, d.sprite_tint if d else Color.WHITE,
+		f.kill_fx.launch(e.global_position, dir, last_damage, tex, d.sprite_scale if d else 1.0,
+			d.sprite_offset if d else Vector2.ZERO, d.sprite_tint if d else Color.WHITE,
 			&"none" if elem else (d.death_style if d else &"smoke"), d.launch_scale if d else 1.0, finisher)
 	if finisher:
 		f.play(&"confirm_kill", 0.0)

@@ -19,6 +19,7 @@ const OPEN := &"pilsal_dodge_open"
 ## 기록 (시험·시뮬): 피함, 못 피함, 붙잡음.
 const OKS := &"pilsal_dodge_ok"
 const FAILS := &"pilsal_dodge_fail"
+const LAST_OK := &"pilsal_last_ok"
 const GRABS := &"pilsal_grabs"
 
 
@@ -155,6 +156,7 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 	e.remove_meta(SNAP)
 	var ok := dodged(r, snap != null and a.contains(snap as Vector2))
 	e.set_meta(OKS if ok else FAILS, int(e.get_meta(OKS if ok else FAILS, 0)) + 1)
+	e.set_meta(LAST_OK, ok)  # 사슬 끝(BossBigBeat._finish)이 휘청을 걸지 본다
 	if GameTime.clock.is_valid():  # 시뮬 기록 (피하기 비율 맞추기)
 		print("[vs-dodge] %s %s %s in %s" % ["ok" if ok else "fail", String(p.hero.id) if p and p.hero else "?", EnemyAttack.Result.keys()[r], snap != null and a.contains(snap as Vector2)])
 	if not ok:
@@ -163,6 +165,13 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 	BossBreak.open(e)  # 그로기 (BossFrame.open_break가 OPEN을 본다)
 	e.remove_meta(OPEN)
 	BigBeatCueView.dodge_success(e)
+
+
+## 방금 마지막 칼을 못 피했나 (판정이 없었으면 거짓). 한 번 읽으면 지운다.
+static func take_failed(e: Enemy) -> bool:
+	var r: Variant = e.get_meta(LAST_OK, null)
+	e.remove_meta(LAST_OK)
+	return r != null and not bool(r)
 
 
 ## 순수 로직: 피했나 (그때 자리가 영역 안 + 내닫기로 피함).

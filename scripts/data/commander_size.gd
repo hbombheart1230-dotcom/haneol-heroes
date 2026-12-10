@@ -1,17 +1,20 @@
 class_name CommanderSize
 extends Resource
-## 대장 크기 (시험 화면 '대장 크기: 지금 / 1배', 사용자 19.2b 12-11 일기토 느낌): 켜면 사람 대장(EnemyData.duel_scale > 0,
-## 와키자카부터)의 그림을 졸병과 같은 키로 — 스프라이트·발밑 그림자·먹 고리·머리 위 표시 높이만. 몸 판정·공격 거리는 그대로.
+## 대장 크기 (시험 화면 '대장 크기: 지금 / 1배', 사용자 12-11 일기토 느낌): 켜면 사람 대장(EnemyData.duel_scale > 0, 와키자카부터)을
+## 졸병 키로 — 크기 배율(Enemy.size_mult, EnemySetup)에 곱해 그림·몸 판정·그림자·고리가 같이 작아지고 (판정이 보이는 몸을 따라감),
+## 칼로 닿는 공격(쓸기·연타 부채·찌르기)의 거리도 같은 몫으로 (shape). 돌진·먼 돌진·충격파·갈고리·사격·내려치기 거리는 그대로.
 ## 시험판(TestToggles.enabled)에서만, 출시 빌드는 늘 '지금'.
 
 const PATH := "res://data/feel/commander_size.tres"
+## 칼로 닿는 공격 종류 (그림을 따라 줄어듦).
+const BLADE := [EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.THRUST]
 
 @export var one_x: bool = true
 
 static var _data: CommanderSize
 
 
-## 그림 배율 (1 = 그대로).
+## 크기 배율 (1 = 그대로).
 static func art(d: EnemyData) -> float:
 	if d == null or d.duel_scale <= 0.0 or not TestToggles.enabled():
 		return 1.0
@@ -20,5 +23,46 @@ static func art(d: EnemyData) -> float:
 	return d.duel_scale if _data and _data.one_x else 1.0
 
 
-static func of(e: Enemy) -> float:
-	return art(e.data) if e else 1.0
+## 판 시작 (StageApply, 모든 공격 사본이 선 뒤): 칼로 닿는 공격의 닿는 거리·시작 거리를 art배로 한 사본. 1이면 e 그대로.
+static func shape(e: EnemyData) -> EnemyData:
+	var k := art(e)
+	if is_equal_approx(k, 1.0):
+		return e
+	var c := e.duplicate() as EnemyData
+	var done := {}
+	c.patterns = _list(e.patterns, k, done)
+	var phases: Array[BossPhaseData] = []
+	for ph in e.phases:
+		var pc := ph.duplicate() as BossPhaseData if ph else null
+		if pc:
+			pc.patterns = _list(ph.patterns, k, done)
+		phases.append(pc)
+	c.phases = phases
+	if e.boss_feel and e.boss_feel.big_beat:
+		c.boss_feel = e.boss_feel.duplicate() as BossFeelData
+		c.boss_feel.big_beat = e.boss_feel.big_beat.duplicate() as BigBeatData
+		c.boss_feel.big_beat.attack = blade(e.boss_feel.big_beat.attack, k, done)
+	return c
+
+
+static func _list(src: Array[EnemyAttackData], k: float, done: Dictionary) -> Array[EnemyAttackData]:
+	var out: Array[EnemyAttackData] = []
+	for a in src:
+		out.append(blade(a, k, done))
+	return out
+
+
+## 공격 하나 (이어치기까지): 칼 공격이면 radius·length·trigger_range × k. 같은 공격은 같은 사본.
+static func blade(a: EnemyAttackData, k: float, done: Dictionary) -> EnemyAttackData:
+	if a == null:
+		return null
+	if done.has(a):
+		return done[a]
+	var c := a.duplicate() as EnemyAttackData
+	done[a] = c
+	if int(a.kind) in BLADE and not a.leap:
+		c.radius = a.radius * k
+		c.length = a.length * k
+		c.trigger_range = a.trigger_range * k
+	c.follow_up = blade(a.follow_up, k, done)
+	return c

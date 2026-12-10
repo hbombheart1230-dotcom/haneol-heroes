@@ -141,3 +141,32 @@ func test_unframed_boss_unchanged() -> void:
 		assert_bool(BossFrenzy.check(e, f.hp_frac - 0.01)).is_true()
 		if f.heal_frac > 0.0:
 			assert_bool(e.has_meta(BossFrenzyRoar.REFILL)).is_true()
+
+
+## 빠름·아주 빠름 (메인 12-11): 외침 2초 (그동안만 무적·멈춤), 돌아온 뒤 shove_every초마다 밀고 당기기.
+func test_fast_frames_short_roar_then_repeat_shove() -> void:
+	for mode in ["fast", "vfast"]:
+		var d := BossModePick.with_mode(BOSS, load("res://data/enemies/waki/mode_%s.tres" % mode))
+		var f := d.boss_feel.frame
+		assert_float(f.frenzy_invuln).is_equal(2.0)
+		sp.boss_spawned_once = false
+		var e := _boss(d)
+		e.health.current = int(e.health.max * 0.5)
+		BossFrenzy.check(e, 0.5)
+		assert_float(e.attack.hold_left).is_equal_approx(2.0, 0.01)  # 외침 2초만 멈춤 (enter_hold 없음)
+		_roar_through(e, 2.2)
+		assert_bool(BossFrenzyRoar.roaring(e)).is_false()
+		e.attack.hold_left = 0.0
+		e.attack.last_kind = -1
+		BossFrenzyShove.tick(e, player)
+		var at := float(e.get_meta(BossFrenzyShove.META))
+		var every := BossFrenzy.data_of(e).shove_every
+		e.attack.state = EnemyAttack.State.READY
+		e.attack.last_kind = -1
+		e.attack.data = d.patterns[0]
+		EnemyAttack.clock = func() -> float: return at + every + 0.1
+		BossFrenzyShove.tick(e, player)
+		assert_float(float(e.get_meta(BossFrenzyShove.META))).is_greater(at)  # 다시 밀거나 당김
+		assert_object(e.attack.data).is_not_same(d.patterns[0])
+		EnemyAttack.clock = Callable()
+		e.free()

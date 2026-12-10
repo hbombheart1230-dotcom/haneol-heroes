@@ -184,8 +184,12 @@ func _finish(a: EnemyAttack) -> void:
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
 		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
 	state = State.DOWN
-	left = data.down_time
+	var failed := data.fail_recover >= 0.0 and BossPilsalDodge.take_failed(boss)  # 마지막 칼을 못 피함: 휘청 없이 짧게 쉼
+	left = data.fail_recover if failed else data.down_time
 	boss.set_meta(DOWNS, int(boss.get_meta(DOWNS, 0)) + 1)
+	if failed:
+		a.hold(data.fail_recover)
+		return
 	BossReel.reel(boss, data.down_time)  # 단계 전환 무적·광폭 외침 중이면 휘청은 안 걸리지만 창(주변 멈춤)은 그대로
 
 

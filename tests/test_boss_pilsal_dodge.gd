@@ -310,3 +310,23 @@ func test_full_chain_late_dash_opens_groggy() -> void:
 	var b := _run_chain(true)
 	assert_int(int(b.get_meta(BossPilsalDodge.OKS, 0))).is_equal(1)
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
+
+
+## 메인 12-11: 마지막 칼을 맞으면 휘청 없이 fail_recover초(0.6)만, 피했으면 휘청(down_time) + 그로기.
+func test_failed_final_short_recover() -> void:
+	assert_float(BOSS.boss_feel.big_beat.fail_recover).is_equal_approx(0.6, 0.001)
+	var b := _run_chain(false)
+	var bb := BossBigBeat.of(b)
+	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)
+	assert_float(bb.left).is_less_equal(0.6)
+	assert_float(b._stun_left).is_equal(0.0)  # 휘청 없음
+	assert_float(b.attack.hold_left).is_less_equal(0.6)
+
+
+func test_dodged_final_reels() -> void:
+	var c := _run_chain(true)
+	assert_int(int(c.get_meta(BossPilsalDodge.OKS, 0))).is_equal(1)
+	var cb := BossBigBeat.of(c)
+	assert_int(cb.state).is_equal(BossBigBeat.State.DOWN)
+	assert_float(cb.left).is_greater(2.0)  # down_time 휘청 창
+	assert_float(c._stun_left).is_greater(2.0)
