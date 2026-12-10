@@ -1,7 +1,7 @@
 extends SceneTree
 ## 적장 간격 전후 gif (사용자 12-10 "중장 셋이 겹쳐 몰매", 측정 가지 전용 — commander_rhythm_gif에서 나눔).
 ## 중간 우두머리 셋을 영웅 한쪽에 몰아 세우고 진짜 두뇌로 싸우게 둔다. 영웅·적은 죽지 않게 체력만 크게, 영웅은 2초 연타 → 2초 쉼.
-## godot --path . --resolution 720x1280 -s res://tools/shots/commander_spacing_gif.gd -- <전장 id> <영웅 id> <적 .tres,적 .tres,…> <출력 폴더> [초=16] [on|off]
+## godot --path . --resolution 720x1280 -s res://tools/shots/commander_spacing_gif.gd -- <전장 id> <영웅 id> <적 .tres+적 .tres+…> <출력 폴더> [초=16] [on|off]
 ## 표시 (times.txt): d = 가장 가까운 두 적장 몸 틈(px), x = 적장 둘이 0.2초 안에 침, h = 영웅이 맞음.
 
 const CROP := Vector2i(720, 960)
@@ -36,7 +36,7 @@ func _run() -> void:
 	var spawner := main.get_node("EnemySpawner") as EnemySpawner
 	var list: Array[Enemy] = []
 	var offs: Array[Vector2] = [Vector2(190, -40), Vector2(220, 30), Vector2(170, 90)]  # 한쪽에 몰아서 시작
-	var paths := args[2].split(",")
+	var paths := args[2].split("+")
 	for i in paths.size():
 		var e := spawner.spawn_at(load(paths[i]), spot + offs[i % offs.size()])
 		e.target = player
