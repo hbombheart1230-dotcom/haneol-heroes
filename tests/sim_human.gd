@@ -36,11 +36,21 @@ static var _seen_dir := {}
 static var _turn := {}
 ## 6번을 끄려면 HH_HUMAN_TURN=0 (12-06 전 사람 봇과 견줄 때).
 static var TURN_ON: bool = OS.get_environment("HH_HUMAN_TURN") != "0"
+## 7. 무력화 체크 읽기 (HH_HUMAN_READ_CHECK=1, 메인 12-10 "마구 치면 풀림"): 틀 우두머리의 필살 셈 동안 창 거리(check_window_reach)
+##    바로 밖에서 기다리다, 잠기지 않은 받아치기 창이 열리면 READ_MIN~READ_MAX초 뒤에야 친다 (창 0.4초라 늦으면 놓침). 끄면 예전 마구 치기.
+static var READ_CHECK: bool = OS.get_environment("HH_HUMAN_READ_CHECK") == "1"
+const READ_MIN := 0.2
+const READ_MAX := 0.4
+## 창 기다릴 때 창 거리보다 이만큼 안쪽에 선다 (px).
+const READ_IN := 15.0
+## 우두머리 → [본 창 번호, 쳐도 되는 판 시각].
+static var _win := {}
 ## 이보다 덜 틀어졌으면 꺾임으로 안 봄 (도).
 const TURN_SEE_DEG := 5.0
 
 
 static func reset() -> void:
+	_win.clear()
 	_notice.clear()
 	_judge.clear()
 	_seen_dir.clear()
@@ -146,3 +156,29 @@ static func edge(a: EnemyAttack, c: Vector2, u: Vector2) -> float:
 			r = k
 		k += 10.0
 	return r
+
+
+## 7번: 지금 쳐도 되나 (손 탭·모으기). 읽기 모드에서 틀 우두머리 셈 동안엔 잠기지 않은 창이 열리고 반응 지연이 지난 뒤만.
+static func may_hit(boss: Enemy, now: float) -> bool:
+	if not reading(boss):
+		return true
+	if not BossCheckWindows.live(boss):
+		return false
+	var n := int(boss.get_meta(BossCheckWindows.OPENED, 0))
+	var w: Array = _win.get(boss, [-1, INF])
+	if int(w[0]) != n:
+		w = [n, now + randf_range(READ_MIN, READ_MAX)]
+		_win[boss] = w
+	return now >= float(w[1])
+
+
+## 7번: 서 있을 거리 (읽기 모드 셈 동안엔 창 거리 바로 안쪽에서 기다림, 창이 살아 있으면 평소 거리).
+static func hold_dist(boss: Enemy, want: float) -> float:
+	if not reading(boss) or BossCheckWindows.live(boss):
+		return want
+	return maxf(BossFrame.of(boss).check_window_reach - READ_IN, want)
+
+
+static func reading(boss: Enemy) -> bool:
+	return READ_CHECK and boss != null and is_instance_valid(boss) and BossBreakCheck.checking(boss) 		and BossCheckWindows.on(BossFrame.of(boss))
+

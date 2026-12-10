@@ -1,36 +1,41 @@
 class_name BossCheckWindows
 extends RefCounted
-## 무력화 체크를 받아치기 창으로 (BossFrameData.check_windows, 사용자·메인 12-10 "3 2 1 동안 붙어서 계속 치면 됨"):
+## 무력화 체크를 받아치기 창으로 (BossFrameData.check_window_*, 사용자·메인 12-10 "3 2 1 동안 붙어서 계속 치면 됨" → "마구 치면 풀림"):
 ##   A 기 모으기가 시작되면 우두머리가 영웅 반대쪽으로 check_backdash_px 뒤로 내닫아 거리를 벌린다 (화면 안으로 꺾음, BossFrameStep 길).
-##     셈은 그대로 흐르고 영웅이 다가와야 한다.
-##   B 셈 동안 평소 맞음은 게이지를 안 깎는다. check_windows초(셈 시작부터)마다 check_window_time초 흰 받아치기 창이 열리고
-##     (흰 먹 고리 + 칼 획 BossCounter.cue_flash, 작은 헛몸짓 check_feint_px, 반격 단추 열림), 그 안의 맞음만 × check_k × check_window_k_mult.
-##   C 창 밖에서 때리면 곧장 욕심 벌 털기 (BossFrameGreed.punish_now), 창 사이 한 칸에 한 번.
-## check_windows가 비면 아무것도 안 함 (노량 등 지금 규칙). 영웅은 언제든 내닫아 빠질 수 있다 (묶기 없음).
+##   B 셈 동안 평소 맞음은 게이지를 안 깎는다. 뒤로 내닫기가 끝난 뒤 영웅이 check_window_reach 안으로 다가오면 우두머리가 칼을 들어 받는다:
+##     작은 헛몸짓 + 흰 받아치기 창 check_window_time초 (흰 먹 고리 + 칼 획 BossCounter.cue_flash, 반격 단추 열림). 셈마다 최대
+##     check_window_count개, 창 사이 check_window_gap초, 셈 시작 min_at초 뒤부터. 영웅이 안 오면 fallback_at초에 하나.
+##     창 안 맞음만 × check_k × check_window_k_mult.
+##   잠금: 창 밖에서 일부러 친 맞음(손 탭·기술, 자동 평타 아님)은 다음 창을 잠근다 — 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 표시.
+##   C 창 밖에서 때리면 (자동 평타 포함) 곧장 욕심 벌 털기 (BossFrameGreed.punish_now), 창 사이 칸마다 한 번.
+## check_window_count가 0이면 아무것도 안 함 (노량 등 지금 규칙). 영웅은 언제든 내닫아 빠질 수 있다 (묶기 없음).
 
 const START := &"check_win_start"
-## 다음에 열 창 번호, 열린 창이 닫히는 판 시각.
+## 연 창 수(이번 셈), 열린 창이 닫히는 판 시각, 마지막 창을 연 판 시각.
 const NEXT := &"check_win_next"
 const UNTIL := &"check_win_until"
+const LAST_OPEN := &"check_win_last"
+## 지금 열린 창이 잠긴 창인가, 다음 창을 잠글지.
+const LOCKED := &"check_win_locked"
+const LOCK_NEXT := &"check_win_lock_next"
 ## 털기를 한 창 사이 칸 번호 (칸마다 한 번).
 const PUNISHED := &"check_win_punished"
-## 연 창 수·창 안 맞음 수 (시험·시뮬 기록).
+## 연 창 수·잠긴 창 수·창 안 맞음 수 (시험·시뮬 기록, 판 내내).
 const OPENED := &"check_windows_opened"
+const LOCKS := &"check_windows_locked"
 const HITS := &"check_window_hits"
 
 
 static func on(f: BossFrameData) -> bool:
-	return f != null and not f.check_windows.is_empty()
+	return f != null and f.check_window_count > 0
 
 
 ## 체크 시작 (BossBreakCheck.start): 창 셈을 새로 하고 뒤로 내닫는다.
 static func start(e: Enemy, f: BossFrameData) -> void:
 	if not on(f):
 		return
+	stop(e)
 	e.set_meta(START, EnemyAttack.now_sec())
-	e.set_meta(NEXT, 0)
-	e.remove_meta(UNTIL)
-	e.remove_meta(PUNISHED)
 	var p := MetaRef.valid(e.target) as Player
 	if p and f.check_backdash_px > 0.0:
 		var off := backdash(e.global_position, p.global_position, f.check_backdash_px, view_of(e))
@@ -39,39 +44,76 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 
 ## 체크가 끝났다 (성공·실패·접힘).
 static func stop(e: Enemy) -> void:
-	for k in [START, NEXT, UNTIL, PUNISHED]:
+	for k in [START, NEXT, UNTIL, LAST_OPEN, LOCKED, LOCK_NEXT, PUNISHED]:
 		e.remove_meta(k)
 
 
-## 매 틱 (BossBreakCheck.tick, 체크 중): 때가 된 창을 연다.
+## 창을 열 때인가 (순수): 셈 elapsed초, 지난 창에서 since초, 연 창 opened개, 영웅 거리 dist, 뒤로 내닫는 중 moving.
+static func should_open(elapsed: float, since: float, opened: int, dist: float, moving: bool, f: BossFrameData) -> bool:
+	if opened >= f.check_window_count or moving or elapsed < f.check_window_min_at or since < f.check_window_gap:
+		return false
+	return dist <= f.check_window_reach or (opened == 0 and f.check_window_fallback_at > 0.0 and elapsed >= f.check_window_fallback_at)
+
+
+## 매 틱 (BossBreakCheck.tick, 체크 중): 영웅이 다가오면 창을 연다.
 static func tick(e: Enemy, f: BossFrameData) -> void:
 	if not on(f) or not e.has_meta(START):
 		return
-	var i := int(e.get_meta(NEXT, 0))
-	if i >= f.check_windows.size() or EnemyAttack.now_sec() - float(e.get_meta(START)) < f.check_windows[i]:
-		return
-	e.set_meta(NEXT, i + 1)
-	e.set_meta(UNTIL, EnemyAttack.now_sec() + f.check_window_time)
-	e.set_meta(OPENED, int(e.get_meta(OPENED, 0)) + 1)
 	var p := MetaRef.valid(e.target) as Player
-	if f.check_feint_px > 0.0 and p:  # 작은 헛몸짓: 영웅 옆으로 한 걸음 (창이 열린 때를 몸으로)
+	var now := EnemyAttack.now_sec()
+	var i := int(e.get_meta(NEXT, 0))
+	var dist := e.global_position.distance_to(p.global_position) if p else INF
+	var moving := e.has_meta(BossFrameStep.STEP)
+	if not should_open(now - float(e.get_meta(START)), now - float(e.get_meta(LAST_OPEN, -INF)), i, dist, moving, f):
+		return
+	var locked := bool(e.get_meta(LOCK_NEXT, false))
+	e.remove_meta(LOCK_NEXT)
+	e.set_meta(NEXT, i + 1)
+	e.set_meta(LAST_OPEN, now)
+	e.set_meta(UNTIL, now + f.check_window_time)
+	e.set_meta(LOCKED, locked)
+	e.set_meta(OPENED, int(e.get_meta(OPENED, 0)) + 1)
+	if locked:
+		e.set_meta(LOCKS, int(e.get_meta(LOCKS, 0)) + 1)
+	if f.check_feint_px > 0.0 and p:  # 칼을 들어 받는 작은 헛몸짓 (창이 열린 때를 몸으로)
 		var side := 1.0 if i % 2 == 0 else -1.0
 		BossFrameStep.dash(e, BossFrameStep.step_dir(p.global_position - e.global_position, side, 0.3) * f.check_feint_px, f.check_feint_speed)
 	var fb := Feedback.instance
 	if fb and fb.fx:
-		BossCounter.cue_flash(e, fb.fx, p, BossCounter.DATA)  # 흰 먹 신호 (금빛 아님)
-	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p else null
+		if locked:
+			lock_mark(e, fb.fx, p, f)  # 잠긴 창: 먹빛 엇갈린 획·흐린 고리
+		else:
+			BossCounter.cue_flash(e, fb.fx, p, BossCounter.DATA)  # 흰 먹 신호 (금빛 아님)
+	var caster := p.get_node_or_null("SkillCaster") as SkillCaster if p and not locked else null
 	if caster:
 		caster.open_counter(f.check_window_time)
+
+
+## 잠긴 창 표시 (시뮬에선 안 그림): 흰 신호와 같은 자리에 먹빛 흐린 고리 + 엇갈린 두 획.
+static func lock_mark(e: Enemy, fx: FxLayer, _p: Player, f: BossFrameData) -> void:
+	if GameTime.clock.is_valid():
+		return
+	var d := BossCounter.DATA
+	var br := e.body_radius * e.size_mult
+	fx.add_ring(e.global_position, br * d.cue_ring_k, d.cue_time, f.check_lock_color)
+	var c := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * 0.6)
+	var h := br * 0.9
+	fx.add_slash(c + Vector2(-h, -h), c + Vector2(h, h), d.cue_glint_width, d.cue_time, f.check_lock_color)
+	fx.add_slash(c + Vector2(h, -h), c + Vector2(-h, h), d.cue_glint_width, d.cue_time, f.check_lock_color)
 
 
 static func window_open(e: Enemy) -> bool:
 	return e != null and EnemyAttack.now_sec() < float(e.get_meta(UNTIL, -INF))
 
 
-## 체크 동안 이 깎기가 들어가나 (BossBreak.chip): 창 모드가 아니면 늘, 창 모드면 창 안에서만.
+## 열린 창이 깎을 수 있는 창인가 (열려 있고 잠기지 않음).
+static func live(e: Enemy) -> bool:
+	return window_open(e) and not bool(e.get_meta(LOCKED, false))
+
+
+## 체크 동안 이 깎기가 들어가나 (BossBreak.chip): 창 모드가 아니면 늘, 창 모드면 잠기지 않은 창 안에서만.
 static func drains(e: Enemy, f: BossFrameData) -> bool:
-	return not on(f) or window_open(e)
+	return not on(f) or live(e)
 
 
 ## 체크 동안 깎기 배율 (창 안 맞음은 × check_window_k_mult).
@@ -79,13 +121,25 @@ static func k_mult(f: BossFrameData) -> float:
 	return f.check_window_k_mult if on(f) else 1.0
 
 
-## 체크 중 맞음 (BossFrame.on_hit): 창 안이면 기록, 창 밖이면 이 칸에서 처음일 때 곧장 털기.
+## 영웅이 일부러 친 맞음인가 (손 탭 check_lock_input초 안, 또는 기술 진행 중 — 자동 평타는 아님).
+static func deliberate(p: Player, f: BossFrameData) -> bool:
+	if p == null:
+		return false
+	var atk := p.get_node_or_null("AutoAttack") as AutoAttack
+	var caster := p.get_node_or_null("SkillCaster") as SkillCaster
+	return (atk != null and atk._since_manual <= f.check_lock_input) or (caster != null and caster.runs.size() > 0)
+
+
+## 체크 중 맞음 (BossFrame.on_hit): 살아 있는 창 안이면 기록, 아니면 (잠긴 창 포함) 일부러 친 것은 다음 창을 잠그고,
+## 이 칸에서 처음이면 곧장 털기.
 static func on_hit(e: Enemy, f: BossFrameData) -> void:
 	if not on(f) or not e.has_meta(START):
 		return
-	if window_open(e):
+	if live(e):
 		e.set_meta(HITS, int(e.get_meta(HITS, 0)) + 1)
 		return
+	if deliberate(MetaRef.valid(e.target) as Player, f):
+		e.set_meta(LOCK_NEXT, true)
 	var gap := int(e.get_meta(NEXT, 0))  # 창 사이 칸 (0 = 첫 창 앞)
 	if int(e.get_meta(PUNISHED, -1)) == gap:
 		return
