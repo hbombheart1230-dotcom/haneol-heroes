@@ -248,8 +248,9 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		if st == EnemyAttack.State.RECOVER and boss_state == EnemyAttack.State.WINDUP:
 			last_strike = t
 			stun_gap = 0.0
-			res["strikes"].append(rb.attack.data.kind)
-			res["struck"].append(rb.attack.data)
+			var hit_d: EnemyAttackData = rb.attack.last_struck if rb.attack.last_struck else rb.attack.data  # 친 공격 (털기 뒤 Brace가 같은 틱에 data를 되돌려도)
+			res["strikes"].append(hit_d.kind)
+			res["struck"].append(hit_d)
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
 		if rb.is_stunned():

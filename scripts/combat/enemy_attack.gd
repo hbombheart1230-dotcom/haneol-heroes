@@ -60,9 +60,8 @@ var guard_next: bool = false
 var pick_by_range: bool = false
 ## 보스: 비어 있지 않으면 이 함수(자기 위치) → true일 때만 예고를 시작한다 (화면 안에서만).
 var start_check: Callable
-## 참이면 지금은 스스로 예고를 시작하지 않는다 (박자 맞춰 쏘는 정예: 북잡이가 북 치는 동안, DrumVolley.strike가 겨눔을 연다).
-## start_check와 따로 둔다 (중간 우두머리 무리는 BossStaging이 start_check를 쓴다).
-## 이어치기 다음 타(_chained)는 붙잡지 않는다: 박자 한 번에 묶음 전체 (철포 대장 3연발, 메인 결정 2026-12-01).
+## 참이면 지금은 스스로 예고를 시작하지 않는다 (박자 맞춰 쏘는 정예: 북잡이가 북 치는 동안, DrumVolley.strike가 겨눔을 연다; start_check와 따로,
+## 중간 우두머리 무리는 BossStaging이 start_check를 쓴다). 이어치기 다음 타(_chained)는 붙잡지 않는다 (철포 대장 3연발, 메인 결정 2026-12-01).
 var beat_hold: Callable
 ## 참이면 새 예고를 시작하지 않는다 (우두머리 큰 한 방 동안, BossHush). 이어치기 다음 타는 붙잡지 않는다 (이미 시작한 묶음).
 var hush_hold: Callable
@@ -74,10 +73,10 @@ var big_defer: Callable
 var hit_damage: Callable
 ## 이 시간(초) 동안은 새 예고를 시작하지 않는다 (등장·단계 전환).
 var hold_left: float = 0.0
-## 이어치기 대기 중 (거리 검사 없이 나간다).
-var _chained: bool = false
-## 바로 전에 실제로 친 공격 종류 (-1 = 아직 없음, 끊긴 예고는 세지 않음).
+var _chained: bool = false  # 이어치기 대기 중 (거리 검사 없이 나간다)
+## 바로 전에 실제로 친 공격 종류 (-1 = 아직 없음, 끊긴 예고는 세지 않음)와 그 공격 (친 직후 Brace.on_strike가 data를 되돌려도 남는다, 시뮬 기록).
 var last_kind: int = -1
+var last_struck: EnemyAttackData
 ## 마지막 틱의 영웅 거리 (끊길 때 다음 공격 고르기에 쓴다).
 var _last_dist: float = INF
 ## 우두머리 뽑기 기술(BossDraw)을 처음 쓸 때: 아직 안 쓴 draw_name → 더할 예고(초). on_first_use(data)가 이름을 외친다.
@@ -295,6 +294,7 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 				_cooldown = data.follow_gap if data.follow_up and not _skip_follow else data.cooldown
 				_since_strike = 0.0
 				last_kind = BossPatternPicker.shape_of(data)
+				last_struck = data
 				return r
 		State.RECOVER:
 			_timer -= delta
