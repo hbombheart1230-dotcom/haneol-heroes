@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## 지휘관 공격 이펙트 (EnemyAttackFx · EnemyFxSet): 칸 고르기, 꼴마다 그릴 자리, 겉모습만 (판정 데이터는 그대로).
 
 const WAEGUN := "res://data/vfx/enemy/waegun_fx.tres"
+const NORTH := "res://data/vfx/enemy/north_fx.tres"
 const KIND := EnemyAttackData.Kind
 const SLOT := EnemyFxSet.Slot
 
@@ -102,9 +103,13 @@ func test_play_draws_on_enemy_layer_above_bodies() -> void:
 	EnemyAttackFx.play(null, {}, 1.0)  # 빈 칸·빈 계획은 아무것도 안 함
 
 
-## 왜군 벌: 모든 꼴에 휘두름 또는 맞닿음, 빨강·금 없음 (빨강 = 예고, 금 = 무력화).
-func test_waegun_set_covers_shapes_without_red_or_gold() -> void:
-	var fx := load(WAEGUN) as EnemyFxSet
+## 군대 벌마다: 모든 꼴에 휘두름 또는 맞닿음, 빨강·금 없음 (빨강 = 예고, 금 = 무력화).
+func test_faction_sets_cover_shapes_without_red_or_gold() -> void:
+	for path in [WAEGUN, NORTH]:
+		_check_set(load(path) as EnemyFxSet)
+
+
+func _check_set(fx: EnemyFxSet) -> void:
 	assert_object(fx).is_not_null()
 	for k in KIND.values():
 		var any := fx.get_slot(SLOT.STRIKE, k) != null or fx.get_slot(SLOT.IMPACT, k) != null
@@ -132,3 +137,18 @@ func test_waegun_elites_share_the_set() -> void:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite or e.is_boss).override_failure_message(id).is_true()
 		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
+	# 신라 구원의 정예는 왜 (이와와케·사키노 스쿠네…) — 왜군 벌
+	for id in ["silla_elite_captain", "silla_spear", "silla_archer", "silla_shaman"]:
+		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_same(fx)
+
+
+## 북방 (거란·여진·후연, 객귀 포함) 정예·중장 (2단계): 얼음 청록 벌. 우두머리는 각 boss-frame 뒤.
+func test_north_elites_share_the_north_set() -> void:
+	var fx := load(NORTH)
+	for id in ["yodong_elite_captain", "yodong_rider", "elite_warrior_captain", "khitan_shaman", "jurchen_elite_captain",
+			"fg_clan_chief", "fg_forest_brave", "gu_khitan_chief", "gu_yan_wall_archer"]:
+		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_bool(e.is_elite).override_failure_message(id).is_true()
+		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
+	for id in ["yodong_murongxi", "boss_general", "four_garrisons_chief", "jurchen_chieftain"]:
+		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_null()

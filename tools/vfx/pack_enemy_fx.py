@@ -1,12 +1,14 @@
 """지휘관 공격 이펙트 군대 벌 그림 (코덱스 image_gen 붓 그림 4장)을 한 장의 아틀라스로 담는다 (12-10, commander-fx 1단계).
 
-  python tools/vfx/pack_enemy_fx.py <원본 폴더> <군대 이름>
+  python tools/vfx/pack_enemy_fx.py <원본 폴더> <군대 이름> [원본 접두 (w)]
+  예: waegun w (보라 혼불) · north n (북방 거란·여진·후연, 얼음 청록 혼불 — 2단계)
 원본 폴더 안: <접두>_aura/<접두>_aura.png · _crescent · _band · _impact (build/commander_fx/out/, 부탁 글은 build/commander_fx/prompts/).
 결과: assets/vfx/enemy/<군대>_fx.png (1024 × 1024) + 원본 사본 assets/concept/vfx_src/enemy/<군대>_*.png.
 칸 자리는 REGIONS (data/vfx/enemy/<군대>_fx.tres의 AtlasTexture region과 같아야 함 — 실행하면 줄마다 찍는다).
 
 - 한 장에 담는 까닭: 지휘관 이펙트가 한 프레임에 여럿 떠도 같은 텍스처라 그리기가 묶인다 (그리기 양 늘지 않게).
-- 색은 그림 그대로 (군대 혼불 빛 + 먹). 빨강·금 없음은 부탁 글이 정하고, 여기서는 붉은 쪽 색상이 있으면 보라 쪽으로 민다.
+- 색은 그림 그대로 (군대 혼불 빛 + 먹). 빨강·금 없음은 부탁 글이 정하고, 여기서는 붉은 쪽 색상이 있으면
+  왜군은 보라 쪽으로 밀고 (RED_TO_VIOLET), 다른 군대는 붉은 기만 빼 무채색으로 (그 군대 색을 흐리지 않게).
 - aura는 가운데를 비운다 (그림이 적 위에 그려져도 몸이 보이게, HOLLOW).
 - 칸마다 둘레 PAD px는 비운다 (흐린 거르기가 옆 칸을 읽지 않게).
 """
@@ -52,11 +54,17 @@ def fit(img: Image.Image, w: int, h: int, mode: str) -> Image.Image:
     return out
 
 
-def no_red(rgba: np.ndarray) -> np.ndarray:
-    """붉은 색상(빨강~주황)은 같은 밝기의 자주로 (빨강은 적 예고 전용)."""
+RED_TO_VIOLET = {"waegun"}
+
+
+def no_red(rgba: np.ndarray, faction: str) -> np.ndarray:
+    """붉은 색상(빨강~주황)은 빼낸다 (빨강은 적 예고 전용): 왜군은 같은 밝기의 자주로, 그 밖은 붉은 기만 뺀 회색으로."""
     r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
     red = (r > g + 0.12) & (r > b + 0.12)
-    rgba[..., 2] = np.where(red, np.maximum(b, r * 0.85), b)
+    if faction in RED_TO_VIOLET:
+        rgba[..., 2] = np.where(red, np.maximum(b, r * 0.85), b)
+    else:
+        rgba[..., 0] = np.where(red, np.maximum(g, b), r)
     return rgba
 
 
@@ -84,7 +92,7 @@ def pack(src_dir: str, faction: str, prefix: str) -> None:
         path = os.path.join(src_dir, f"{prefix}_{src}", f"{prefix}_{src}.png")
         shutil.copyfile(path, os.path.join(keep, f"{faction}_{src}.png"))
         raw = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32) / 255.0
-        cell = np.asarray(fit(_clean(no_red(raw)), w, h, mode)).astype(np.float32) / 255.0
+        cell = np.asarray(fit(_clean(no_red(raw, faction)), w, h, mode)).astype(np.float32) / 255.0
         if name in HOLLOW:
             cell = hollow(cell, *HOLLOW[name])
         if name in THIN_CORE:

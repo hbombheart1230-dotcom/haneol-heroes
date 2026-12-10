@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/gyeongbok_mid_group_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -43,6 +44,7 @@ seal_label = "뿔나팔을 불어라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_north")
 intro = ExtResource("intro_card")
 death_hold = 0.0
 id = &"jurchen_horn"

@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot_normal.tres" id="g_lead_shot_normal"]
 [ext_resource type="Resource" path="res://data/enemies/traits/bow_fan.tres" id="g_bow_fan"]
 [ext_resource type="Resource" path="res://data/enemies/traits/hard_kite.tres" id="g_hard_kite"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Rain"]
 script = ExtResource("mark")
@@ -73,6 +74,7 @@ marks = SubResource("Rain")
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_north")
 intro = ExtResource("intro_card")
 death_hold = 0.0
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal"), ExtResource("g_bow_fan"), ExtResource("g_hard_kite")])

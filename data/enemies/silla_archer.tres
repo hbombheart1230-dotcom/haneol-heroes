@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/vfx/musket_smoke.tres" id="smoke"]
 [ext_resource type="Resource" path="res://data/enemies/look/musket_ball.tres" id="ball"]
 [ext_resource type="Resource" path="res://data/enemies/silla_wood_shield.tres" id="shield"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -96,6 +97,7 @@ aim_frac = 0.45
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_waegun")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
