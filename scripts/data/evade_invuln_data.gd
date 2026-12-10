@@ -9,10 +9,14 @@ const PATH := "res://data/feel/evade_invuln.tres"
 
 @export var override: float = 1.0
 
+static var _data: EvadeInvulnData
+
 
 ## 지금 쓸 회피 무적 (초).
 static func time(hero_value: float, env: String = OS.get_environment("HH_EVADE_INVULN")) -> float:
 	if env != "" and env.is_valid_float():
 		return maxf(env.to_float(), 0.0)
-	var d := load(PATH) as EvadeInvulnData
+	if _data == null:
+		_data = load(PATH) as EvadeInvulnData  # 한 번만 읽는다 (같은 자원이라 시험 단추 값도 그대로 보인다)
+	var d := _data
 	return maxf(d.override, 0.0) if d and TestToggles.enabled() else hero_value

@@ -143,12 +143,13 @@ func test_second_blade_lands_after_iframes_per_hero() -> void:
 			for ov in [1.0, 0.4, 0.0]:  # 회피 무적 시험 단추: 영웅 값(1.0) / 0.4 / 0 — 둘째 칼이 저절로 따라간다
 				(load(EvadeInvulnData.PATH) as EvadeInvulnData).override = ov
 				for evade in [false, true]:  # 내닫기 무적만 / 회피 무적도 (그때 지키는 것)
-					_second_case(d, f, second, h.dash_duration, evade)
+					var guard := maxf(h.dash_duration, ov if evade else 0.0)  # 지키는 무적 (회피 0이면 내닫기 무적)
+					_second_case(d, f, second, h.dash_duration, evade, maxf(guard + f.read_land_slack, f.read_min_windup))
 
 
-## 영웅이 막 내닫음 (dash초 무적, evade면 피하기 무적 1.0초도): 둘째 칼은 무적이 끝난 뒤 slack초에 내닫기 끝 자리에 떨어지고,
+## 영웅이 막 내닫음 (dash초 무적, evade면 회피 무적도): 둘째 칼은 land초(시험이 따로 셈한 착지 시각)에, 곧 무적이 끝난 뒤 slack초에 내닫기 끝 자리에 떨어지고,
 ## 그 자리에 서 있으면 맞고, 남은 내닫기로 다시 내닫으면 피한다.
-func _second_case(d: EnemyData, f: BossFrameData, second: EnemyAttackData, dash: float, evade: bool) -> void:
+func _second_case(d: EnemyData, f: BossFrameData, second: EnemyAttackData, dash: float, evade: bool, land: float) -> void:
 	for c in sp.get_children():
 		c.free()
 	player.global_position = Vector2(0, 150)
@@ -174,7 +175,7 @@ func _second_case(d: EnemyData, f: BossFrameData, second: EnemyAttackData, dash:
 	a._chained = true
 	assert_bool(a.begin_windup(b.global_position, player)).is_true()
 	EnemyActions.on_windup(b)
-	assert_float(a._windup_total).is_equal_approx(maxf(invuln + f.read_land_slack, f.read_min_windup), 0.001)
+	assert_float(a._windup_total).override_failure_message("dash %.2f evade %s land %.3f got %.3f" % [dash, evade, land, a._windup_total]).is_equal_approx(land, 0.001)
 	assert_float(a._windup_total).is_greater(invuln)  # 무적 끝 뒤에 떨어짐
 	assert_bool(a.contains(end)).is_true()  # 내닫기 끝 자리
 	player.global_position = end  # 무적이 끝나고 그 자리에 서 있음
