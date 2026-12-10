@@ -87,7 +87,7 @@ func test_mult_after_delay_by_kind() -> void:
 	var on := _enemy(MELEE, _rect().get_center() + Vector2(40, 40))
 	for e: Enemy in [g, a, el, on]:
 		assert_float(OffscreenCatchup.mult(e)).is_equal(1.0)  # 처음 본 순간은 평소
-	assert_array(_roll([g], 0.3)).contains_exactly([1.0])  # 아직 delay 전
+	assert_array(_roll([g, a, el, on], 0.3)).contains_exactly([1.0, 1.0, 1.0, 1.0])  # 아직 delay 전 (모두 틱마다 물음: 틈이 생기면 처음부터)
 	var k := _roll([g, a, el, on], 0.6)
 	assert_float(k[0]).is_equal_approx(1.8, 0.001)
 	assert_float(k[1]).is_equal_approx(2.5, 0.001)
