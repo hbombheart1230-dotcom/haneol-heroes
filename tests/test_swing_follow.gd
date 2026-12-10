@@ -35,5 +35,5 @@ func test_gwanggaeto_leap_shows_takeoff_and_air() -> void:
 	var m := load("res://data/heroes/body_motion/gwanggaeto_leap.tres") as BodyMotionData
 	assert_int(m.leap_from_frame).is_greater_equal(0)
 	assert_int(m.leap_peak_frame).is_greater(m.leap_from_frame)
-	assert_float(m.leap_up).is_equal_approx(0.18, 0.001)
+	assert_float(m.leap_up).is_equal_approx(0.12, 0.001)  # 착지 = 피해 시각 (QuakeSkill.land_delay): 그대로
 	assert_float(m.leap_rise_share).is_between(0.3, 0.9)
