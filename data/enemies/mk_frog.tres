@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/mk_frog/mk_frog.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mk_frog_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -76,6 +77,7 @@ curtain_life = 3.0
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2

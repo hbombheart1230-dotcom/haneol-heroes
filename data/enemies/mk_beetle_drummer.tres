@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/enemies/cc_mouse.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/cc_grasshopper.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/chochung_mid_group_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -44,6 +45,7 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 id = &"mk_beetle_drummer"
 display_name = "먹물 풍뎅이 · 까망이"
 max_hp = 400

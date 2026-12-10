@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/silla_elite_captain/silla_elite_captain.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 
 [sub_resource type="Resource" id="Attack_elite_slam"]
 script = ExtResource("2_attack")
@@ -19,6 +20,7 @@ width = 70.0
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_waegun")
 id = &"silla_elite_captain"
 max_hp = 400
 xp = 12

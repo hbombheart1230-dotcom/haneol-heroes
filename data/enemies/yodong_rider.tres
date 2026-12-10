@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 [sub_resource type="Resource" id="Rider_charge"]
 script = ExtResource("2_attack")
 kind = 4
@@ -153,6 +154,7 @@ draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_north")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2

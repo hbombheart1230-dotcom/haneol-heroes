@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 
 [ext_resource type="Resource" path="res://data/enemies/draw/mk_beast_pool.tres" id="draw_pool"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Beh_guard"]
 script = ExtResource("beh_script")
@@ -122,6 +123,7 @@ draw_pool = ExtResource("draw_pool")
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 id = &"gu_ink_beast"
 display_name = "객귀 먹 사자 · 흑산이"
 max_hp = 500

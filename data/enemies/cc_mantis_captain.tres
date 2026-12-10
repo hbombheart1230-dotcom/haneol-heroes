@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://assets/sprites/cc_mantis/cc_mantis.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/cc_ambush.tres" id="beh"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Attack_elite_slam"]
 script = ExtResource("2_attack")
@@ -19,6 +20,7 @@ recovery = 0.6
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 id = &"cc_mantis_captain"
 max_hp = 400
 xp = 12

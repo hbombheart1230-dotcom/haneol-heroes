@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/fg_driver_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_normal.tres" id="drum_normal"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -47,6 +48,7 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_north")
 id = &"fg_driver_elite"
 display_name = "여진 몰이꾼 · 후란두"
 max_hp = 400

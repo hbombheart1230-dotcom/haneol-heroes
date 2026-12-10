@@ -24,6 +24,7 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/hook_spear.tres" id="fz_pull"]
 [ext_resource type="Resource" path="res://data/enemies/feel/fg_driver_feel.tres" id="pr_feel"]
 [ext_resource type="Resource" path="res://data/enemies/intro/fg_clan_chief.tres" id="intro_card"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
@@ -493,6 +494,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_north")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_turn"), SubResource("Hell_pin")])
 id = &"fg_clan_chief"

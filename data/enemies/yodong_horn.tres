@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/yodong_horn_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_normal.tres" id="drum_normal"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 
 [sub_resource type="Resource" id="Horn_call"]
 script = ExtResource("2_attack")
@@ -62,6 +63,7 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_north")
 intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2

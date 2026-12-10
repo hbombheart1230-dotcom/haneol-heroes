@@ -1,0 +1,22 @@
+class_name EnemyFxSet
+extends Resource
+## 군대 한 벌의 지휘관 공격 이펙트 (정예·중장·대장, 겉모습만 — 판정·시간은 EnemyAttackData 그대로).
+## 공격 꼴(EnemyAttackData.Kind)마다 세 칸: 예고 꾸밈(windup) · 휘두름 자취(strike) · 맞닿음 터짐(impact, 바닥 자국은 그 ground_*).
+## 배열 순서 = Kind (SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST). 빈 칸(null)이면 그 꼴은 없음.
+## 공격 하나에 제 칸(EnemyAttackData.windup_vfx…)이 있으면 그것이 이 벌보다 먼저다. 색: 빨강(예고 전용)·금(무력화 전용) 금지.
+
+enum Slot { WINDUP, STRIKE, IMPACT }
+
+@export var windup: Array[SkillVfxData] = []
+@export var strike: Array[SkillVfxData] = []
+@export var impact: Array[SkillVfxData] = []
+## 뛰어내려 찍기(SLAM + leap, 제 몸이 예고 자리에 떨어짐)의 맞닿음: 몸 아래 바닥에서 바깥으로 번지는 고리 (가운데는 몸이 가리니).
+## 비면 impact의 SLAM 칸을 몸 아래에.
+@export var landing: SkillVfxData
+## 그림 크기 배율 (덩치: 정예 < 중장 < 대장). 판정에 맞추는 그림은 판정 그대로.
+@export var size_scale: float = 1.0
+
+
+func get_slot(slot: Slot, kind: int) -> SkillVfxData:
+	var arr: Array[SkillVfxData] = windup if slot == Slot.WINDUP else (strike if slot == Slot.STRIKE else impact)
+	return arr[kind] if kind >= 0 and kind < arr.size() else null

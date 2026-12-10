@@ -108,6 +108,9 @@ extends Resource
 ## 스프라이트 색 보정 (보스 금빛 등).
 @export var sprite_tint: Color = Color(1, 1, 1)
 
+## 지휘관 공격 이펙트 한 벌 (군대마다, EnemyFxSet). 비우면 없음 (잡몹).
+@export var attack_fx: EnemyFxSet
+
 @export_group("망령 (사람 모습 + 수묵·후처리)")
 ## 망령 빛 색 (군대마다). 알파 0이면 망령 처리 없음 (곤충 등). 알파 = 세기.
 @export var ghost_color: Color = Color(0, 0, 0, 0)

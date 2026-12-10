@@ -8,6 +8,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	EnemyLeap.land(e)  # 솟기·뛰기: 그림자 자리에 몸이 나타나며 내려친다
 	SlamWeight.land(e)  # 떨어지던 추가 닿는다: 쿵 (땅 갈라짐·돌먼지·흔들림)
 	play_sfx(d, false, e.formation != null)  # 휘두름·내려침·발사 소리 (E1)
+	EnemyAttackFx.strike(e)  # 지휘관 휘두름 자취·맞닿음 터짐 (겉모습만, 돌진 전 자리에서)
 	if r == EnemyAttack.Result.FIRED:
 		fire_arrow(e)
 	elif d.kind == EnemyAttackData.Kind.CHARGE:
@@ -62,6 +63,7 @@ static func on_windup(e: Enemy) -> void:
 	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
+	EnemyAttackFx.windup(e)  # 지휘관 예고 꾸밈 (군대 벌, 겉모습만)
 	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
 	BossBinds.tell(e)  # 경복궁 막아 두기: 벽 설 자리 먹 그림자
 	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)

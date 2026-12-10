@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/gunwale_low.png" id="deck_lo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/cannon.png" id="deck_cannon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/hook_arm.png" id="deck_hook"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 
 [sub_resource type="Resource" id="K_cone_read_follow"]
 script = ExtResource("2_attack")
@@ -419,6 +420,7 @@ script = ExtResource("1_enemy")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")
+attack_fx = ExtResource("fx_waegun")
 id = &"myeongnyang_kurushima"
 display_name = "왜 수군 선봉장 · 구루시마 미치후사"
 max_hp = 1000
