@@ -94,8 +94,9 @@ static func layer() -> VfxDecals:
 	var f := Feedback.instance
 	if f == null or f.fx == null:
 		return null
-	if f.has_meta(LAYER_META) and is_instance_valid(f.get_meta(LAYER_META)):
-		return f.get_meta(LAYER_META) as VfxDecals
+	var kept := MetaRef.live(f, LAYER_META)
+	if kept:
+		return kept as VfxDecals
 	var dec := VfxDecals.new(f.feel)
 	dec.name = "EnemyAttackDecals"
 	f.fx.add_child(dec)

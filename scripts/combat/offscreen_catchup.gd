@@ -15,7 +15,7 @@ static var _data: OffscreenCatchupData
 
 static func get_default() -> OffscreenCatchupData:
 	if _data == null:
-		_data = load(DATA_PATH) as OffscreenCatchupData
+		_data = (load(DATA_PATH) as OffscreenCatchupData).duplicate()  # 사본: 시험이 바꾼 값이 캐시에 남지 않게 (reset이 정말 되돌림)
 	return _data
 
 
