@@ -89,6 +89,10 @@ func _initialize() -> void:
 		ct.two_speed_on = f.contains("t")
 		ct.join_on = f.contains("j")
 		CommanderKit.override = ct
+		var cb := (load("res://data/combat/commander_brain.tres") as CommanderBrainData).duplicate() as CommanderBrainData
+		cb.reads_on = f.contains("b")  # b 적장 머리 읽기 (보통부터)
+		cb.sidestep_on = f.contains("d")  # d 비켜서기 (어려움부터)
+		CommanderBrain.override = cb
 		print("[vs-ct] %s" % f)
 	_run()
 
