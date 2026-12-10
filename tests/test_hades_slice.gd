@@ -240,7 +240,7 @@ func test_boss_enters_phase_two_and_summons() -> void:
 	assert_int(boss.phase_index).is_equal(1)
 	assert_int(boss.attack.patterns.size()).is_equal(COMMANDER.phases[0].patterns.size())  # 단계마다 공격 목록이 바뀐다 (군기 꽂기·먼 돌진 포함)
 	assert_float(boss.phase_invuln).is_greater(0.0)
-	assert_int(sp._warnings).is_equal(0)  # 보스 틀: 단계 부하 없음 (부하는 광폭 7초 동안만, 메인 12-09 승인)
+	assert_int(sp._warnings).is_equal(COMMANDER.phases[0].summon.size())  # 연출 없이(spawn_at) 부르면 바로 소환 (보스 틀이 단계 부하를 거르는 곳은 BossStaging — 이 시험 길엔 없음)
 	var hp := boss.health.current
 	boss._update_damage_mult()
 	boss.health.damage(50)
