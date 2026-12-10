@@ -7,10 +7,12 @@ extends RefCounted
 const K := EnemyAttackData.Kind
 ## 띠(직선) 자취 두께 = 판정 폭 × 이 배율 (판정 길에 맞게, 조금만 넓게).
 const STRIP_WIDTH_K := 1.2
+## 띠가 영웅 자리 이만큼(px) 앞에서 멈춘다.
+const STRIP_HERO_GAP := 60.0
 ## 부채꼴 자취: 그림 가운데가 판정 길이의 이 비율 자리, 칠해진 지름 = 길이 × FAN_SIZE_K (초승달 앞끝이 판정 끝 근처).
 const FAN_CENTER_K := 0.35
 const FAN_SIZE_K := 1.3
-## 예고 기운 고리의 칠해진 반지름 = 몸 반지름 × 이 배율 (정예는 작게, 대장은 크게 — 덩치 따라). 예고·영웅을 덮지 않게 몸 둘레만 (Codex 12-10).
+## 예고 기운 고리의 칠해진 반지름 = 몸 반지름 × 이 배율 (정예는 작게, 대장은 크게 — 덩치 따라). 예고 시작에 짧게 번쩍 (0.18초, 메인 12-10: 예고 읽힘 우선).
 const AURA_BODY_K := 1.25
 ## 판정에 안 맞추는 그림(맞닿음·총구)의 크기 기준 몸 반지름 (중장·대장 46px = 배율 1). 배율 상·하한.
 const REF_BODY := 46.0
@@ -38,8 +40,12 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 	if slot == EnemyFxSet.Slot.WINDUP:  # 몸 둘레에 모이는 기운 (body = 몸 반지름, 0이면 데이터 크기)
 		return {"strip": false, "pos": origin, "dir": aim, "fit": body * AURA_BODY_K}
 	if slot == EnemyFxSet.Slot.STRIKE:
-		if line:  # 찌르기·돌진·끌기: 판정 길을 따라 펼쳐지는 띠
-			return {"strip": true, "a": origin, "b": origin + aim * d.length, "w": d.width * STRIP_WIDTH_K}
+		if line:  # 찌르기·돌진·끌기: 판정 길을 따라 펼쳐지는 띠, 영웅 자리(예고 끝 겨눈 곳) 앞에서 멈춤 (영웅을 덮지 않게, 메인 12-10)
+			var reach := d.length
+			var to_target := (target - origin).dot(aim)
+			if to_target > 0.0 and to_target < reach + STRIP_HERO_GAP:
+				reach = maxf(to_target - STRIP_HERO_GAP, d.length * 0.25)
+			return {"strip": true, "a": origin, "b": origin + aim * reach, "w": d.width * STRIP_WIDTH_K}
 		if kind == K.CONE:  # 부채꼴 베기: 초승달이 겨눈 쪽에
 			return {"strip": false, "pos": origin + aim * d.radius * FAN_CENTER_K, "dir": aim,
 				"fit": d.radius * FAN_SIZE_K * 0.5}
@@ -105,7 +111,7 @@ static func windup(e: Enemy) -> void:
 	var v := pick(d, fx, EnemyFxSet.Slot.WINDUP)
 	if v:
 		var sc := _scale(e, fx)
-		play(timed(v, d.windup), plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
+		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
 
 
 ## 타격(발사) 순간 (EnemyActions.on_attack_result, 몸이 돌진하기 전).
@@ -124,21 +130,6 @@ static func strike(e: Enemy) -> void:
 	var sc := _scale(e, fx)
 	play(s, plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
 	play(i, plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
-
-
-## 예고 기운은 예고 내내 (그림 시간 = 예고 시간, 데이터보다 짧아지지는 않음). 사본은 (그림, 시간)마다 한 번만 만든다.
-static var _timed: Dictionary = {}
-
-
-static func timed(v: SkillVfxData, t: float) -> SkillVfxData:
-	if v == null or t <= v.decal_time:
-		return v
-	var key := Vector2i(v.get_instance_id(), roundi(t * 100.0))
-	if not _timed.has(key):
-		var c := v.duplicate() as SkillVfxData
-		c.decal_time = t
-		_timed[key] = c
-	return _timed[key]
 
 
 static func _body(e: Enemy) -> float:

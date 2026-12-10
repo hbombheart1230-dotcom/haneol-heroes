@@ -62,14 +62,18 @@ func test_slam_lands_on_tell_and_cone_faces_aim() -> void:
 	assert_bool(EnemyAttackFx.plan(SLOT.IMPACT, _attack(KIND.SHOOT), Vector2.ZERO, Vector2.ZERO, Vector2.UP).is_empty()).is_true()
 
 
-func test_windup_ring_lasts_the_whole_windup() -> void:
-	var v := _vfx()
-	v.decal_time = 0.5
-	assert_object(EnemyAttackFx.timed(v, 0.3)).is_same(v)  # 짧은 예고: 데이터 그대로
-	var long := EnemyAttackFx.timed(v, 1.5)
-	assert_float(long.decal_time).is_equal(1.5)
-	assert_float(v.decal_time).is_equal(0.5)  # 원본은 그대로
-	assert_object(EnemyAttackFx.timed(v, 1.5)).is_same(long)  # 한 번만 만든다
+func test_windup_ring_is_a_short_flash() -> void:
+	var fx := load(WAEGUN) as EnemyFxSet
+	for v: SkillVfxData in fx.windup:
+		assert_float(v.decal_time).is_less_equal(0.2)  # 예고 읽힘 우선 (메인 12-10)
+
+
+func test_line_strip_stops_before_hero() -> void:
+	var d := _attack(KIND.PULL)
+	var p := EnemyAttackFx.plan(SLOT.STRIKE, d, Vector2.ZERO, Vector2(0, 200), Vector2.DOWN)
+	assert_vector(p["b"]).is_equal(Vector2(0, 200 - EnemyAttackFx.STRIP_HERO_GAP))
+	var far := EnemyAttackFx.plan(SLOT.STRIKE, d, Vector2.ZERO, Vector2(0, 900), Vector2.DOWN)
+	assert_vector(far["b"]).is_equal(Vector2(0, 400))  # 영웅이 판정 밖이면 판정 길이 그대로
 
 
 func test_windup_ring_follows_body_size() -> void:
