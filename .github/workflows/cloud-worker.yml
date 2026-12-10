@@ -1,0 +1,276 @@
+# 클라우드 일꾼: GitHub 러너에서 Claude Code를 API 키(ANTHROPIC_API_KEY)로 돌린다 → 구독 대신 API 크레딧을 쓴다.
+# 쓰는 법: build/plan/cloud_worker.md
+#   gh workflow run cloud-worker.yml -f task="..." -f base_ref=<가지|SHA> -f out_branch=<새 가지>
+# 구조 (Claude가 쓰기 토큰에 닿지 않게 job을 나눈다):
+#   gate    — 입력 검사(out_branch 금지 이름) + 장부(ops/api-ledger)의 이번 달 cloud-worker 누계 + $8 > $80 이면 거절
+#   work    — 읽기 토큰만. base_ref를 받고 Godot을 깔고 Claude가 일하고 커밋 → git bundle 산출물
+#   publish — 쓰기 토큰. bundle을 out_branch에만 push (강제 push 없음) + 장부에 who=cloud-worker 한 줄
+# 비용: 한 run --max-budget-usd 7.5 (+ 턴 상한, 시간 상한). 비용을 못 읽으면(시간 초과 등) 장부에 $8로 적는다.
+# 장부 형식은 capture.yml과 같다: date_utc,run_id,usd,images,who (cloud-worker 줄의 images 칸 = Claude 턴 수).
+name: cloud-worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "할 일 (Claude에게 줄 글)"
+        required: true
+      base_ref:
+        description: "시작할 가지나 SHA"
+        required: true
+        default: main
+      out_branch:
+        description: "결과를 올릴 가지 (main·master·test/*·int/*·ops/*·privacy-policy 금지). 있으면 fast-forward만"
+        required: true
+      model:
+        description: "모델"
+        type: choice
+        default: claude-sonnet-5-5
+        options: [claude-sonnet-5-5, claude-opus-5-5]
+      max_turns:
+        description: "최대 턴 (1~200)"
+        required: false
+        default: "60"
+
+permissions:
+  contents: read
+
+env:
+  RUN_CAP_USD: "8"        # 한 run 예약액 (달 상한 계산·비용 모를 때 장부 값)
+  BUDGET_FLAG_USD: "7.5"  # Claude Code --max-budget-usd (턴 사이에서 멈추므로 조금 넘을 수 있어 예약액보다 낮게)
+  MONTH_CAP_USD: "80"     # cloud-worker 달 상한
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  GODOT_BIN: ${{ github.workspace }}/../godot/Godot_v4.7.2-stable_linux.x86_64
+
+concurrency:
+  group: cloud-worker-${{ inputs.out_branch }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      base_sha: ${{ steps.ref.outputs.sha }}
+    steps:
+      - name: 입력 검사 (out_branch 금지 이름, max_turns)
+        shell: bash
+        env:
+          OUT: ${{ inputs.out_branch }}
+          TURNS: ${{ inputs.max_turns }}
+        run: |
+          python3 - "$OUT" "$TURNS" <<'PY'
+          import re, sys
+          out, turns = sys.argv[1], sys.argv[2]
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,99}", out) or ".." in out or out.endswith((".lock", "/", ".")) or "//" in out:
+              sys.exit(f"::error::out_branch 이름 거절: {out!r}")
+          low = out.lower()
+          if low in ("main", "master", "head", "privacy-policy") or low.startswith(("test/", "int/", "ops/", "refs/")):
+              sys.exit(f"::error::out_branch 금지: {out!r} (main·master·test/*·int/*·ops/*·privacy-policy)")
+          if not turns.isdigit() or not 1 <= int(turns) <= 200:
+              sys.exit(f"::error::max_turns는 1~200: {turns!r}")
+          PY
+      - id: ref
+        name: base_ref를 온전한 SHA로
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_IN: ${{ inputs.base_ref }}
+        run: |
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits/$REF_IN" --jq .sha) || { echo "::error::base_ref 없음: $REF_IN"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"; echo "base $REF_IN = $sha"
+      - name: 달 상한 확인 (장부의 이번 달 cloud-worker 누계 + 예약액)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q _ledger && cd _ledger
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth=1 origin ops/api-ledger; then git show FETCH_HEAD:ledger.csv > ledger.csv; else echo "date_utc,run_id,usd,images,who" > ledger.csv; fi
+          month=$(date -u +%Y-%m)
+          spent=$(awk -F, -v m="$month" 'index($1,m)==1 && $5=="cloud-worker"{s+=$3} END{printf "%.4f", s}' ledger.csv)
+          all=$(awk -F, -v m="$month" 'index($1,m)==1{s+=$3} END{printf "%.4f", s}' ledger.csv)
+          echo "### 클라우드 일꾼 — 이번 달 cloud-worker \$$spent / \$$MONTH_CAP_USD (장부 전체 \$$all)" >> "$GITHUB_STEP_SUMMARY"
+          if awk -v s="$spent" -v r="$RUN_CAP_USD" -v c="$MONTH_CAP_USD" 'BEGIN{exit !(s + r > c)}'; then
+            echo "::error::달 상한: 누계 \$$spent + 이번 run \$$RUN_CAP_USD > \$$MONTH_CAP_USD — 시작하지 않음"; exit 1; fi
+
+  work:
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    permissions:
+      contents: read   # Claude 세션에는 읽기 토큰만: push는 publish job이 한다
+    outputs:
+      usd: ${{ steps.cost.outputs.usd }}
+      turns: ${{ steps.cost.outputs.turns }}
+      commits: ${{ steps.pack.outputs.commits }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.gate.outputs.base_sha }}
+          fetch-depth: 50
+          lfs: false
+          persist-credentials: false
+      # Godot: gdunit.yml과 같은 캐시·SHA512 확인
+      - name: Godot ZIP 캐시 (읽기만)
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ github.workspace }}/../godot_zip
+          key: godot-zip-${{ env.GODOT_VERSION }}-linux-sha512-9aa00f7a6052
+      - name: Godot 받기·확인·풀기
+        shell: bash
+        run: |
+          mkdir -p ../godot_zip ../godot
+          z=../godot_zip/g.zip
+          if ! echo "${GODOT_SHA512}  $z" | sha512sum -c - >/dev/null 2>&1; then
+            curl -fsSL -o "$z" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          fi
+          echo "${GODOT_SHA512}  $z" | sha512sum -c -
+          unzip -o -q "$z" -d ../godot && chmod +x ../godot/Godot_v*
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('project.godot', '**/*.import') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: 가져오기 (--headless --import)
+        shell: bash
+        run: |
+          "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || { tail -50 "$RUNNER_TEMP/import.log"; exit 1; }
+          git config user.name "cloud-worker"; git config user.email "cloud-worker@users.noreply.github.com"
+          # 가져오기가 바꾼 파일 목록 (.import·.uid 등): 나중에 '커밋 안 된 변경'을 묶을 때 뺀다
+          git status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | cut -c4- | sort -u > "$RUNNER_TEMP/import_dirty.txt"
+          echo "가져오기가 바꾼 파일 $(wc -l < "$RUNNER_TEMP/import_dirty.txt")개"
+      - name: Claude Code
+        id: claude
+        continue-on-error: true   # 실패·시간 초과여도 비용 읽기·장부는 한다
+        timeout-minutes: 90
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            You are a cloud worker for this repository (Godot 4.7 mobile game, Korean text).
+            Follow CLAUDE.md in the repository root. Files you write stay at or under 400 lines.
+
+            Environment:
+            - The checkout is at base ${{ needs.gate.outputs.base_sha }}. Work on the current HEAD (detached is fine).
+            - Godot binary: ${{ env.GODOT_BIN }} (project already imported). Headless tests:
+              python3 tools/test/parallel_gdunit.py --tier full --exact --only <suite names> --shards 1 --godot "${{ env.GODOT_BIN }}" --out /tmp/pg
+              Direct gdUnit runs always take --remote-debug tcp://127.0.0.1:0. Run only the suites your change touches.
+            - Files the import step changed before you started are left out of the push; commit only your own work.
+            - Commit your finished work with `git add` + `git commit` (clear message, Korean or English).
+              Do NOT push: you have no write token. The workflow pushes your commits to branch "${{ inputs.out_branch }}".
+            - Never edit .github/workflows/ (the push would be refused). Never read or print .env or secrets.
+            - End with a short summary: what changed, which tests you ran and their result.
+
+            Task:
+            ${{ inputs.task }}
+          claude_args: >-
+            --model ${{ inputs.model }}
+            --max-turns ${{ inputs.max_turns }}
+            --max-budget-usd ${{ env.BUDGET_FLAG_USD }}
+            --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(python3:*),Bash(ls:*),Bash(grep:*)"
+            --disallowedTools "Bash(git push:*),WebFetch,WebSearch"
+      - id: cost
+        name: 비용 읽기
+        if: always()
+        shell: bash
+        env:
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          usd=""; turns=0; f="${EXEC_FILE:-$RUNNER_TEMP/claude-execution-output.json}"
+          if [ -f "$f" ]; then
+            usd=$(jq -r '[.[]|select(.type=="result")]|last|.total_cost_usd // empty' "$f" 2>/dev/null || true)
+            turns=$(jq -r '[.[]|select(.type=="result")]|last|.num_turns // 0' "$f" 2>/dev/null || echo 0)
+            jq -r '[.[]|select(.type=="result")]|last|.result // empty' "$f" 2>/dev/null | head -c 6000 > "$RUNNER_TEMP/result.txt" || true
+          fi
+          if [ -z "$usd" ]; then usd="$RUN_CAP_USD"; echo "::warning::비용을 못 읽음 → 장부에 예약액 \$$RUN_CAP_USD"; fi
+          echo "usd=$usd" >> "$GITHUB_OUTPUT"; echo "turns=${turns:-0}" >> "$GITHUB_OUTPUT"
+          { echo "### Claude (${{ inputs.model }}) — \$$usd, 턴 ${turns}, 결과 ${{ steps.claude.outcome }}"
+            echo '```'; cat "$RUNNER_TEMP/result.txt" 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - id: pack
+        name: 커밋 묶기 (남은 변경도 커밋)
+        if: always()
+        shell: bash
+        env:
+          BASE: ${{ needs.gate.outputs.base_sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          # Claude가 커밋하지 않고 남긴 변경만 (가져오기가 만든 변경은 빼고)
+          git status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | cut -c4- | sort -u \
+            | comm -23 - "$RUNNER_TEMP/import_dirty.txt" | grep -v '^\.godot/' > "$RUNNER_TEMP/left.txt" || true
+          [ -s "$RUNNER_TEMP/left.txt" ] && git add -A --pathspec-from-file="$RUNNER_TEMP/left.txt"
+          if ! git diff --cached --quiet; then git commit -qm "cloud-worker: 커밋 안 된 변경 (run ${GITHUB_RUN_ID})"; fi
+          n=$(git rev-list --count "$BASE..HEAD")
+          echo "commits=$n" >> "$GITHUB_OUTPUT"
+          if git diff --name-only "$BASE..HEAD" | grep -q '^\.github/workflows/'; then
+            echo "::error::.github/workflows/ 변경은 올리지 않는다"; echo "commits=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$n" = "0" ] && { echo "새 커밋 없음"; exit 0; }
+          git bundle create "$RUNNER_TEMP/out/work.bundle" "$BASE..HEAD"
+          git log --oneline "$BASE..HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always() && steps.pack.outputs.commits != '0' && steps.pack.outputs.commits != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: work-bundle
+          path: ${{ runner.temp }}/out/work.bundle
+          retention-days: 7
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: claude-execution
+          path: ${{ steps.claude.outputs.execution_file }}
+          retention-days: 7
+          if-no-files-found: ignore
+
+  publish:
+    needs: [gate, work]
+    if: always() && needs.gate.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write  # out_branch push + 장부 한 줄
+    steps:
+      - name: 장부에 적기 (who=cloud-worker)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          USD: ${{ needs.work.outputs.usd }}
+          TURNS: ${{ needs.work.outputs.turns }}
+        run: |
+          usd="${USD:-$RUN_CAP_USD}"; turns="${TURNS:-0}"   # work가 통째로 죽으면 예약액으로
+          git init -q _ledger && cd _ledger
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git config user.name "cloud-worker"; git config user.email "cloud-worker@users.noreply.github.com"
+          line="$(date -u +%Y-%m-%dT%H:%M:%SZ),${GITHUB_RUN_ID},${usd},${turns},cloud-worker"
+          for t in 1 2 3 4 5; do
+            if git fetch -q origin ops/api-ledger; then git checkout -q -B ops/api-ledger FETCH_HEAD
+            else git checkout -q --orphan ops/api-ledger; echo "date_utc,run_id,usd,images,who" > ledger.csv; fi
+            echo "$line" >> ledger.csv
+            git add ledger.csv && git commit -qm "ledger: cloud-worker ${GITHUB_RUN_ID}"
+            git push -q origin ops/api-ledger && { echo "장부: $line" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+            sleep $((t * 5))
+          done
+          echo "::error::장부 적기 실패 ($line)"; exit 1
+      - if: needs.work.outputs.commits != '0' && needs.work.outputs.commits != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: work-bundle
+          path: _b
+      - name: out_branch에 push (강제 없음)
+        if: needs.work.outputs.commits != '0' && needs.work.outputs.commits != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ inputs.out_branch }}
+          BASE: ${{ needs.gate.outputs.base_sha }}
+        run: |
+          git init -q _push && cd _push
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "$BASE"
+          git bundle verify -q ../_b/work.bundle
+          git fetch -q ../_b/work.bundle "HEAD:refs/heads/w" 2>/dev/null || git fetch -q ../_b/work.bundle "+refs/*:refs/x/*"
+          tip=$(git rev-parse --verify -q refs/heads/w || git for-each-ref --format='%(objectname)' refs/x | head -1)
+          # 금지 이름은 gate에서 막았다. 여기서는 refs/heads/ 로만, + 없이 (fast-forward 아니면 GitHub가 거절)
+          git push origin "$tip:refs/heads/$OUT"
+          echo "### push: \`$OUT\` ← \`$tip\` (https://github.com/${GITHUB_REPOSITORY}/tree/$OUT)" >> "$GITHUB_STEP_SUMMARY"
