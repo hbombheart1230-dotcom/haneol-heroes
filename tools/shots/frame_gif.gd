@@ -134,6 +134,8 @@ func _run() -> void:
 				if not BossBreakCheck.checking(e) and int(e.get_meta(BossBreak.COUNT, 0)) < 2:
 					marks.append("%d 못 깸 → 필살" % now)
 					step = 7
+		if OS.has_environment("HH_GIF_DEBUG") and n % 30 == 0 and step == 1:
+			print("GUARDDBG t %d guarded %s dist %.0f" % [now, BossFrame.guarded(e), e.global_position.distance_to(flag.global_position) if is_instance_valid(flag) else -1.0])
 		FxLayer.numbers_hidden = false
 		player.global_position = player.global_position.lerp(e.global_position + Vector2(0, 130), 0.05)
 		await RenderingServer.frame_post_draw

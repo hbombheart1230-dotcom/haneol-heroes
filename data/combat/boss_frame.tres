@@ -33,3 +33,4 @@ frenzy_at = 0.5
 frenzy_invuln = 7.0
 frenzy_cooldown_mult = 0.85
 frenzy_speed_mult = 1.15
+guard_label = "군기: 막힘"

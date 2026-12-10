@@ -9,6 +9,7 @@ static func draw(e: Enemy) -> void:
 		_telegraph(e)
 		return
 	EnemyAura.draw(e)  # 먹물 장판은 맨 아래
+	BossGuardTether.draw(e)  # 막는 것 → 우두머리 한지빛 줄 (보스 틀, 막는 동안만)
 	BossInk.draw_ring(e, Vector2(0, e.body_radius * 0.7), e.body_radius * e.size_mult * Feedback.feel_data().enemy_shadow_scale)  # 우두머리 먹 고리: 예고 채움 아래
 	_telegraph(e)
 	var r := e.body_radius

@@ -81,3 +81,5 @@ extends Resource
 @export var frenzy_bar_color: Color = Color(0.93, 0.9, 0.84)
 ## 그로기 동안 맞음 번쩍임 세기 (1 = 그대로). 앞 절반만 번쩍 (짧게).
 @export var groggy_flash: float = 0.5
+## 막는 상태가 걸리는 순간 우두머리 위에 한 번 띄우는 글 (원인을 바로 읽게, Codex 12-10). 비면 안 띄움.
+@export var guard_label: String = ""

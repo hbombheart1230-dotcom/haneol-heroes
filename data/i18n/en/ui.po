@@ -1272,3 +1272,11 @@ msgstr "Momentum broken!"
 #: scripts/fx/boss_frenzy_mark.gd
 msgid "광폭 · 무적"
 msgstr "Frenzy · Invulnerable"
+
+#: data/combat/boss_frame.tres:guard_label
+msgid "군기: 막힘"
+msgstr "Banner: guarded"
+
+#: data/combat/boss_frame_noryang.tres:guard_label
+msgid "불길 속: 막힘"
+msgstr "In the flames: guarded"
