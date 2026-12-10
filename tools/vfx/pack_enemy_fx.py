@@ -35,7 +35,7 @@ REGIONS = {
 HOLLOW = {"aura": (0.16, 0.34)}  # 가운데 비우기: uv 반지름 안쪽 → 바깥까지 서서히
 DARKEN = {"mark": 0.45}
 ## 먹 속심 옅게: 어두운(먹) 픽셀의 알파를 이 값까지 낮춘다 (보라 가장자리는 그대로) — 휘두름 자취가 영웅을 덜 덮게 (Codex 12-10).
-THIN_CORE = {"crescent": 0.5, "band": 0.85, "impact": 0.7}
+THIN_CORE = {"crescent": 0.5, "band": 0.85, "impact": 0.4}
 
 
 def fit(img: Image.Image, w: int, h: int, mode: str) -> Image.Image:
