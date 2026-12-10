@@ -94,6 +94,14 @@ static func walk_in_margin(d: EnemyData, base: float) -> float:
 	return base
 
 
+## 발 기준 자리에서 그림이 화면 쪽으로 넘어오는 만큼 (옆, 아래 가장자리): 그림 가운데가 발 위 |sprite_offset.y|라 옆 반폭 ≈ 그만큼, 위로 두 배.
+static func sprite_pad(d: EnemyData) -> Vector2:
+	if d == null:
+		return Vector2.ZERO
+	var oy := absf(d.sprite_offset.y)
+	return Vector2(oy, oy * 2.0)
+
+
 ## 제자리 대형(HOLD)의 가운데가 화면 안쪽 ranged_inset까지 들어왔는지 (아니면 먼저 걸어 들어온 뒤 선다, 12-10). 끔이면 true.
 static func hold_ready(vp: Viewport, anchor: Vector2) -> bool:
 	var c := get_default()

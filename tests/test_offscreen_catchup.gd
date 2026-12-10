@@ -184,3 +184,11 @@ func test_hold_ready_needs_inside() -> void:
 	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), _above())).is_false()
 	OffscreenCatchup.get_default().enabled = false
 	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), _above())).is_true()
+
+
+## 가까이 낼 때 그림 높이만큼 더 (발 기준: 아래 가장자리에서 몸이 보이지 않게, 독립 검토).
+func test_sprite_pad() -> void:
+	var d := ARCHER.duplicate() as EnemyData
+	d.sprite_offset = Vector2(0, -63)
+	assert_vector(OffscreenCatchup.sprite_pad(d)).is_equal(Vector2(63, 126))
+	assert_vector(OffscreenCatchup.sprite_pad(null)).is_equal(Vector2.ZERO)

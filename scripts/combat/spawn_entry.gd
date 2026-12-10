@@ -96,7 +96,8 @@ static func walk_in_point(sp: EnemySpawner, center: Vector2, w: WaveData, ws: Wa
 		var k := w.walk_in_dist
 		if half.x < INF:
 			var mg := OffscreenCatchup.walk_in_margin(d, w.walk_in_margin)
-			k = minf((half.x + mg) / maxf(absf(v.x), 0.001), (half.y + mg) / maxf(absf(v.y), 0.001))
+			var pad := OffscreenCatchup.sprite_pad(d) if mg < w.walk_in_margin else Vector2.ZERO  # 가까이 낼 때만 그림 높이만큼 더 (발 기준이라 아래 가장자리에서 몸이 보이지 않게)
+			k = minf((half.x + mg + pad.x) / maxf(absf(v.x), 0.001), (half.y + mg + (pad.y if v.y > 0.0 else 0.0)) / maxf(absf(v.y), 0.001))
 		var p := SpawnPlace.safe_point(sp, eye + v * k, center, ws.spawn_min, ws.spawn_max)
 		var off := p - eye
 		if half.x >= INF or absf(off.x) > half.x or absf(off.y) > half.y:
