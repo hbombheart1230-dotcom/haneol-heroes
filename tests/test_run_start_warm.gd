@@ -12,7 +12,7 @@ func _hero(id: String) -> HeroData:
 
 
 func test_sun_sin_blink_ghost_anims_are_warmed() -> void:
-	var anims := DashLookFx.warm_anims(_hero("yi_sun_sin"))
+	var anims := HeroGhostAnims.anims(_hero("yi_sun_sin"))
 	for a in ["attack", "attack2", "attack3"]:
 		assert_bool(anims.has(a)).override_failure_message("%s 없음: %s" % [a, anims]).is_true()
 
@@ -20,8 +20,8 @@ func test_sun_sin_blink_ghost_anims_are_warmed() -> void:
 func test_every_blink_ghost_anim_of_every_hero_is_in_the_list() -> void:
 	for id in HEROES:
 		var h := _hero(id)
-		var anims := DashLookFx.warm_anims(h)
-		for m in DashLookFx._ghost_motions(h):
+		var anims := HeroGhostAnims.anims(h)
+		for m in HeroGhostAnims.motions(h):
 			for a in m.anims:
 				if h.sprite_sheet.has_anim(String(a)):
 					assert_bool(anims.has(String(a))).override_failure_message("%s: %s" % [id, a]).is_true()
@@ -32,7 +32,7 @@ func test_every_blink_ghost_anim_of_every_hero_is_in_the_list() -> void:
 func test_list_has_no_duplicates_and_only_sheet_anims() -> void:
 	for id in HEROES:
 		var h := _hero(id)
-		var anims := DashLookFx.warm_anims(h)
+		var anims := HeroGhostAnims.anims(h)
 		var seen := {}
 		for a in anims:
 			assert_bool(seen.has(a)).override_failure_message("%s 겹침 %s" % [id, a]).is_false()
@@ -45,10 +45,9 @@ func test_warm_loads_only_the_ghost_anims() -> void:
 	var sheet := h.sprite_sheet
 	sheet.release()
 	DashLookFx.warm(h)
-	var want := DashLookFx.warm_anims(h)
+	var want := HeroGhostAnims.anims(h)
 	for i in sheet.anim_names.size():
-		var loaded: bool = i < sheet._loaded.size() and sheet._loaded[i] != null
-		assert_bool(loaded).override_failure_message(sheet.anim_names[i]).is_equal(want.has(sheet.anim_names[i]))
+		assert_bool(sheet.is_loaded(i)).override_failure_message(sheet.anim_names[i]).is_equal(want.has(sheet.anim_names[i]))
 	sheet.release()
 
 

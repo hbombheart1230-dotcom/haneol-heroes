@@ -31,7 +31,7 @@ func _run() -> void:
 	DashLookFx.warm(h)  # 이미 읽었으면 거의 0 (판 시작에서 했는지 보는 값은 ghost 목록)
 	var ghost_ms := (Time.get_ticks_usec() - t0) / 1000.0
 	print("RUNSTART %s %s warm_ms %.1f ghost_ms %.2f ghost %s max_ms %.1f static_mb %.1f tex_mb %.1f vram_mb %.1f" % [hero, stage,
-		FxWarmup.last_ms, ghost_ms, _ghost(h), worst,
+		FxWarmup.last_ms, ghost_ms, ",".join(HeroGhostAnims.anims(h)), worst,
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
@@ -39,11 +39,3 @@ func _run() -> void:
 	await process_frame
 	quit()
 
-
-## 잔상 미리 읽기 목록 (예전 코드에는 없어 "-").
-func _ghost(h: HeroData) -> String:
-	var s: Script = DashLookFx
-	for m in s.get_script_method_list():
-		if m["name"] == "warm_anims":
-			return ",".join(s.call("warm_anims", h))
-	return "-"

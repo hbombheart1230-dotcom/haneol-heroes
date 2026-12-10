@@ -119,53 +119,8 @@ static func warm(h: HeroData) -> void:
 	var sheet := h.sprite_sheet if h else null
 	if sheet == null:
 		return
-	for anim in warm_anims(h):
+	for anim in HeroGhostAnims.anims(h):
 		sheet.texture(sheet.anim_names.find(anim))
-
-
-## 잔상이 쓸 구운 동작 이름 (시트에 있는 것만, 겹침 없이). 순수 계산.
-static func warm_anims(h: HeroData) -> PackedStringArray:
-	var out := PackedStringArray()
-	var sheet := h.sprite_sheet if h else null
-	if sheet == null:
-		return out
-	if h.dash_look:
-		out.append(_anim(sheet, h.dash_look))
-	for m in _ghost_motions(h):
-		for a in m.anims:
-			if sheet.has_anim(String(a)) and not out.has(String(a)):
-				out.append(String(a))
-	return out
-
-
-## h에서 자료 연결을 따라 닿는 잔상 남기는 순간이동 몸 동작 (그림·장면·스크립트·시트로는 내려가지 않는다).
-static func _ghost_motions(h: HeroData) -> Array[BodyMotionData]:
-	var out: Array[BodyMotionData] = []
-	var seen := {}
-	var todo: Array = [h]
-	while not todo.is_empty():
-		var v: Variant = todo.pop_back()
-		if v is Array:
-			todo.append_array(v)
-			continue
-		if v is Dictionary:
-			todo.append_array((v as Dictionary).values())
-			continue
-		if not (v is Resource) or v is Texture or v is PackedScene or v is Script or v is SpriteSheetSet or v is AudioStream or v is Mesh:
-			continue
-		var id := (v as Object).get_instance_id()
-		if seen.has(id):
-			continue
-		seen[id] = true
-		if v is BodyMotionData:
-			var m := v as BodyMotionData
-			if m.kind == BodyMotionData.Kind.BLINK and m.blink_ghost and not out.has(m):
-				out.append(m)
-			continue
-		for p in (v as Object).get_property_list():
-			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY or p["type"] == TYPE_DICTIONARY):
-				todo.append((v as Object).get(p["name"]))
-	return out
 
 
 ## 순간이동 벰(BodyMotion.blink) 잔상: 몸이 떠나는 자리 at에 지금 자세(구운 칸은 anim)를 하나 남긴다 (내닫기 잔상과 같은 칸·색·수명).
