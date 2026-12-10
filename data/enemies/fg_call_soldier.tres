@@ -3,7 +3,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
-[ext_resource type="Resource" path="res://assets/sprites/fg_soldier/fg_soldier.tres" id="3_sheet"]
+[ext_resource type="Resource" path="res://assets/sprites/fg_call_soldier/fg_call_soldier.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/manchuria_drive.tres" id="trait_manchuria_drive"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_guard_break.tres" id="g_growth_guard_break"]
