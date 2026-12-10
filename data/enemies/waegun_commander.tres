@@ -25,9 +25,7 @@
 [ext_resource type="Resource" path="res://data/combat/slam_pole.tres" id="sw_pole"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_shield_push.tres" id="fz_push"]
 [ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_chain_pull.tres" id="fz_pull"]
-[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
-[ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="bb_cannon_muzzle"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/combat/boss_duel.tres" id="duel"]
 
@@ -440,65 +438,97 @@ seal_label = "끝장내라!"
 stagger_gauge_mult = 1.5
 seal_art = ExtResource("art_boss_phase_seal_1")
 
-[sub_resource type="Resource" id="Beat_volley_mark"]
-script = ExtResource("bb_boss_mark_data")
-shape = 1
-place = 1
-count = 1
-band_length = 1500.0
-band_width = 120.0
-vfx = ExtResource("bb_cannon_muzzle")
-
-[sub_resource type="Resource" id="Beat_volley3"]
+[sub_resource type="Resource" id="Pilsal_final"]
 script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
+resource_name = "pilsal_final"
+kind = 4
+anim = &"charge"
 trigger_range = 2000.0
-windup = 1.0
-radius = 0.0
-damage = 15
+windup = 0.8
+length = 620.0
+width = 150.0
+damage = 25
 cooldown = 2.0
-recovery = 0.4
+recovery = 1.0
 bypass_cap = true
-marks = SubResource("Beat_volley_mark")
-resource_name = "beat_volley3"
 
-[sub_resource type="Resource" id="Beat_volley2"]
+[sub_resource type="Resource" id="Pilsal_quick2"]
 script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
+resource_name = "pilsal_quick2"
+kind = 3
+anim = &"attack2"
 trigger_range = 2000.0
-windup = 1.0
-radius = 0.0
-damage = 15
-cooldown = 2.0
-recovery = 0.3
+windup = 0.4
+radius = 230.0
+angle_degrees = 100.0
+damage = 10
+cooldown = 1.6
+recovery = 0.2
+frame_hp_frac = 0.08
 bypass_cap = true
-marks = SubResource("Beat_volley_mark")
-follow_up = SubResource("Beat_volley3")
-follow_gap = 0.6
-resource_name = "beat_volley2"
+hero_knock = 1
+follow_up = SubResource("Pilsal_final")
+follow_gap = 0.15
 
-[sub_resource type="Resource" id="Beat_volley1"]
+[sub_resource type="Resource" id="Pilsal_quick1"]
 script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
+resource_name = "pilsal_quick1"
+kind = 3
+anim = &"attack"
 trigger_range = 2000.0
-windup = 1.2
-radius = 0.0
-damage = 15
-cooldown = 2.0
-recovery = 0.3
+windup = 0.4
+radius = 230.0
+angle_degrees = 100.0
+damage = 10
+cooldown = 1.6
+recovery = 0.2
+frame_hp_frac = 0.08
 bypass_cap = true
-marks = SubResource("Beat_volley_mark")
-follow_up = SubResource("Beat_volley2")
-follow_gap = 0.6
-resource_name = "beat_volley1"
+hero_knock = 1
+follow_up = SubResource("Pilsal_quick2")
+follow_gap = 0.15
+
+[sub_resource type="Resource" id="Pilsal_grab"]
+script = ExtResource("2_attack")
+resource_name = "pilsal_grab"
+kind = 3
+anim = &"attack"
+trigger_range = 2000.0
+windup = 0.5
+radius = 230.0
+angle_degrees = 40.0
+damage = 8
+cooldown = 1.6
+recovery = 0.25
+frame_hp_frac = 0.05
+bypass_cap = true
+hero_knock = 1
+follow_up = SubResource("Pilsal_quick1")
+follow_gap = 0.15
+
+[sub_resource type="Resource" id="Pilsal_shove"]
+script = ExtResource("2_attack")
+resource_name = "pilsal_shove"
+kind = 2
+anim = &"slam"
+trigger_range = 2000.0
+windup = 0.45
+radius = 210.0
+damage = 8
+cooldown = 1.6
+recovery = 0.35
+frame_hp_frac = 0.05
+bypass_cap = true
+hero_knock = 1
+pull_time = 0.35
+push_distance = 320.0
+follow_up = SubResource("Pilsal_quick1")
+follow_gap = 0.15
 
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
-attack = SubResource("Beat_volley1")
-label = "깃발을 올려라!"
+attack = SubResource("Pilsal_grab")
+label = "칼을 받아라!"
 down_time = 3.0
 
 [sub_resource type="Resource" id="Boss_feel"]

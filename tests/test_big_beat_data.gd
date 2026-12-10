@@ -8,6 +8,8 @@ const WITH_BEAT := ["boss_general", "waegun_commander", "noryang_shimazu", "myeo
 	"tsushima_pirate_chief", "four_garrisons_chief", "yodong_murongxi", "cc_frog", "silla_relief_chief",
 	"jurchen_chieftain", "mukpodo_squirrel"]
 const MIN_WINDUP := 0.8  ## 단타 0.6~0.9, 장판·돌진 1.0 안팎 — 큰 박자는 아래쪽 문턱만
+## 필살 피하기 틀 (BossFrameData.pilsal_dodge, 와키자카 12-10): 잡기 0.5·빠른 두 타 0.4초, 마지막 칼만 0.8초 (그 칼이 시험).
+const DODGE_MIN_WINDUP := 0.4
 const MAX_CHAIN := 6
 
 
@@ -44,7 +46,8 @@ func test_beat_rules() -> void:
 		var n := 0
 		while a != null:
 			n += 1
-			assert_float(a.windup).override_failure_message("%s step %d windup" % [id, n]).is_greater_equal(MIN_WINDUP)
+			var lo := DODGE_MIN_WINDUP if d.boss_feel.frame and d.boss_feel.frame.pilsal_dodge else MIN_WINDUP  # 필살이 시험: 빠른 잡기·두 타 (12-10)
+			assert_float(a.windup).override_failure_message("%s step %d windup" % [id, n]).is_greater_equal(lo)
 			assert_float(a.trigger_range).override_failure_message("%s step %d range" % [id, n]).is_greater_equal(1000.0)
 			assert_bool(a.bypass_cap).override_failure_message("%s step %d cap" % [id, n]).is_true()
 			assert_bool(d.sprite_sheet.has_anim(String(a.anim))).override_failure_message("%s step %d anim %s" % [id, n, a.anim]).is_true()

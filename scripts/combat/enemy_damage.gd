@@ -21,7 +21,8 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 			if e.reaction and e.reaction.is_staggered():
 				e._stop_charge()  # 잡몹 돌진은 맞으면 멈춘다 (정예·보스는 그대로 밀고 온다)
 			EnemyHits.on_hit(e, e.heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
-			EliteBrace.on_hit(e)  # 정예: 오래 이어 맞으면 털고 밀쳐내기 (CommanderThreatData)
+			if Brace.elite(e):
+				Brace.on_hit(e)  # 정예: 오래 이어 맞으면 털고 밀쳐내기 (CommanderThreatData.brace)
 		BossPhases.on_damaged(e)  # 보스 단계 (66%·33%)
 		BossCalls.on_damaged(e)  # 체력 40·25·10%에서 그 전장 대형을 부른다
 		GiantPart.on_damage(e, applied)  # 고정 거대형 부위 파괴 (팔이 나와 있을 때)

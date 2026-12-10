@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -19,21 +20,12 @@ frame_hp_frac = 0.11
 pull_time = 0.25
 push_distance = 180.0
 
-[sub_resource type="Resource" id="Check_shove"]
-script = ExtResource("2_atk")
-resource_name = "check_shove"
-kind = 2
-anim = &"slam"
-trigger_range = 240.0
-windup = 0.45
-radius = 210.0
-bypass_cap = true
-damage = 8
-cooldown = 1.6
-recovery = 0.35
-frame_hp_frac = 0.05
-pull_time = 0.35
-push_distance = 320.0
+[sub_resource type="Resource" id="Brace_boss"]
+script = ExtResource("3_brace")
+streak_time = 1.2
+streak_gap = 0.75
+cooldown = 4.0
+attack = SubResource("Greed_shrug")
 
 [resource]
 script = ExtResource("1_bf")
@@ -44,10 +36,7 @@ read_level = 1
 read_window = 1.0
 read_slack = 0.1
 read_min_windup = 0.35
-greed_time = 1.2
-greed_gap = 0.75
-greed_cooldown = 4.0
-greed_attack = SubResource("Greed_shrug")
+brace = SubResource("Brace_boss")
 gap_mult = 0.85
 chain_min_tell = 0.45
 step_px = 180.0
@@ -58,7 +47,14 @@ hold_scale = 0.5
 pilsal_lines = PackedFloat32Array(0.7, 0.35)
 pilsal_repeat = 27.0
 pilsal_hit_frac = 0.35
-check_time = 3.0
+pilsal_dodge = true
+pilsal_dodge_lookback = 0.25
+pilsal_final_windup = 0.8
+pilsal_reaim_at = 0.3
+pilsal_grab_hold = 0.8
+pilsal_throw_px = 200.0
+pilsal_throw_time = 0.3
+check_time = 0.0
 check_armor = 0.4
 check_k = Dictionary[StringName, float]({
 &"gwanggaeto": 22.0,
@@ -70,23 +66,6 @@ check_k_default = 20.0
 groggy_time = 3.2
 groggy_mult = 2.75
 groggy_cap = 0.18
-check_window_count = 2
-check_window_reach = 160.0
-check_window_reach_margin = 30.0
-check_window_cap = 1.0
-check_window_min_at = 0.5
-check_window_gap = 0.8
-check_window_fallback_at = 2.0
-check_window_time = 0.8
-check_window_grace = 0.5
-check_window_k_mult = 4.0
-check_shove_attack = SubResource("Check_shove")
-check_backdash_px = 270.0
-check_backdash_speed = 3.0
-check_feint_px = 60.0
-check_feint_speed = 2.5
-check_lock_input = 0.5
-check_lock_color = Color(0.22, 0.21, 0.23, 0.9)
 plain_break_time = 1.0
 guard_mult = 0.2
 frenzy_at = 0.5

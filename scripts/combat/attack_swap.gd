@@ -31,7 +31,7 @@ static func restore(a: EnemyAttack, d: EnemyAttackData) -> void:
 		a.data = d
 
 
-## 큰 박자 공격 d를 다시 끼우고 잠근다 (같은 박자 안 되돌림: 무력화 체크 셈 동안 낸 털기 뒤, BossFrameGreed). 잠금이 없던 것이면 잠그지 않음.
+## 큰 박자 공격 d를 다시 끼우고 잠근다 (같은 박자 안 건너뛰기: 필살 잡기가 붙잡으면 마지막 칼 앞 칸으로, BossPilsalDodge). lock이 거짓이면 잠그지 않음.
 static func relock(a: EnemyAttack, d: EnemyAttackData, lock: bool = true) -> void:
 	if a == null or d == null:
 		return

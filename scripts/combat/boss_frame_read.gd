@@ -12,8 +12,8 @@ extends RefCounted
 static func aim(e: Enemy) -> void:
 	var f := BossFrame.of(e)
 	var a := e.attack if f else null
-	if a == null or a.data == null or not a._chain_hit or a.is_shoot() or a.data.strike_at_self:
-		return
+	if a == null or a.data == null or not a._chain_hit or a.is_shoot() or a.data.strike_at_self or BossPilsalDodge.final(e, a.data):
+		return  # 필살 마지막 칼은 예고를 줄이지 않고 늦게 다시 겨눈다 (reaim)
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
@@ -27,6 +27,19 @@ static func aim(e: Enemy) -> void:
 		var to_p := end - a.aim_origin
 		if to_p.length_squared() > 0.01:
 			a.aim_dir = to_p.normalized()
+	a._was_inside = a.contains(p.global_position)
+
+
+## 늦은 다시 겨눔 (필살 마지막 칼, BossPilsalDodge.tick): 영웅 지금 자리로 방향·자리를 다시 잡고, 그 전에 빠져나간 회피는 무른다
+## (일찍 내닫은 것은 피한 것이 아님 — 다시 겨눈 뒤 내닫아야 피함).
+static func reaim(e: Enemy, p: Player) -> void:
+	var a := e.attack
+	a.target_point = p.global_position
+	if a.data.kind != EnemyAttackData.Kind.SHOCKWAVE:
+		var to_p := p.global_position - a.aim_origin
+		if to_p.length_squared() > 0.01:
+			a.aim_dir = to_p.normalized()
+	a._evaded = false
 	a._was_inside = a.contains(p.global_position)
 
 

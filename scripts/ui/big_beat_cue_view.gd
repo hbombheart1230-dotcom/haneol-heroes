@@ -29,8 +29,25 @@ var _cam_left := false
 static func show_for(b: Enemy, seconds: float, text: String) -> void:
 	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree():
 		return
-	dismiss(b)  # 남은 옛 연출이 있으면 먼저 걷는다
+	var v := _make(b, seconds, text)  # 남은 옛 연출을 걷은 뒤 흐림
 	_fx_dim(true)
+	v._tw = push(PUSH, 0.35, maxf(seconds - 0.35, 0.0), 0.0, v.cam)
+	var fb := Feedback.instance
+	if fb:
+		fb.play(&"gugak_jing", 0.0)
+
+
+## 필살 마지막 칼을 피했다 (BossPilsalDodge, 셈 막대 없음): 금빛 '기세를 꺾었다!'만 (성공 때만 보임).
+static func dodge_success(b: Enemy) -> void:
+	if GameTime.clock.is_valid() or b == null or not b.is_inside_tree():
+		return
+	_make(b, 0.0, "")
+	succeed(b)
+
+
+## 연출 층을 만들어 우두머리에 건다 (남은 옛 연출은 먼저 걷는다).
+static func _make(b: Enemy, seconds: float, text: String) -> BigBeatCueView:
+	dismiss(b)
 	var layer := CanvasLayer.new()
 	layer.layer = 4
 	var v := BigBeatCueView.new()
@@ -43,9 +60,7 @@ static func show_for(b: Enemy, seconds: float, text: String) -> void:
 	b.set_meta(META, v)
 	var fb := Feedback.instance
 	v.cam = fb.camera if fb else null
-	v._tw = push(PUSH, 0.35, maxf(seconds - 0.35, 0.0), 0.0, v.cam)
-	if fb:
-		fb.play(&"gugak_jing", 0.0)
+	return v
 
 
 ## 체크 성공 (BossBreakCheck.on_break): 필살 취소.

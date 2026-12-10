@@ -18,7 +18,6 @@ static func start(e: Enemy, label: String = "") -> float:
 	e.remove_meta(BossBreak.LOCK_UNTIL)
 	BossFrame.tick(e, f)
 	BigBeatCueView.show_for(e, f.check_time, label)
-	BossCheckWindows.start(e, f)  # 창 모드: 뒤로 내닫고 흰 창 셈 (없으면 지금 규칙)
 	return f.check_time
 
 
@@ -31,7 +30,6 @@ static func on_break(e: Enemy) -> void:
 	if not checking(e):
 		return
 	e.remove_meta(UNTIL)
-	BossCheckWindows.stop(e)
 	BigBeatCueView.succeed(e)
 	var b := BossBigBeat.of(e)
 	if b and b.state == BossBigBeat.State.RUN:
@@ -42,10 +40,7 @@ static func on_break(e: Enemy) -> void:
 static func tick(e: Enemy) -> void:
 	if e.has_meta(UNTIL) and not checking(e):
 		e.remove_meta(UNTIL)
-		BossCheckWindows.stop(e)
 		BigBeatCueView.fail(e)
-	elif checking(e):
-		BossCheckWindows.tick(e, BossFrame.of(e))
 
 
 ## 필살이 시작 전에 접혔다 (BossBigBeat._abort — 단계 넘김·광폭 외침이 기 모으기 중에): 체크도 조용히 끝낸다.
@@ -54,7 +49,6 @@ static func cancel(e: Enemy) -> void:
 	if e == null or not is_instance_valid(e) or not e.has_meta(UNTIL):
 		return
 	e.remove_meta(UNTIL)
-	BossCheckWindows.stop(e)
 	BigBeatCueView.dismiss(e)
 	var f := BossFrame.of(e)
 	if f:

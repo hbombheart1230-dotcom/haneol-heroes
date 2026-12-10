@@ -10,6 +10,10 @@ const FRAME := preload("res://data/combat/boss_frame.tres")
 var player: Player
 var sp: EnemySpawner
 var now := 100.0
+var _check0 := 0.0
+## 시험에서 켜는 셈 길이 (const 자원 칸은 컴파일 때 굳어 FRAME.check_time이 0으로 읽힘).
+const CHECK_TIME := 3.0
+var _dodge0 := false
 
 
 func before_test() -> void:
@@ -30,11 +34,17 @@ func before_test() -> void:
 	sp.set_physics_process(false)
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
+	_check0 = float(FRAME.get("check_time"))
+	_dodge0 = bool(FRAME.get("pilsal_dodge"))
+	FRAME.set("check_time", CHECK_TIME)  # 셈 막대 체크 (노량 틀과 같은 일반 길 — 1장 와키자카는 12-10부터 피하기 시험, test_boss_pilsal_dodge)
+	FRAME.set("pilsal_dodge", false)
 
 
 func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
+	FRAME.set("check_time", _check0)
+	FRAME.set("pilsal_dodge", _dodge0)
 
 
 func _boss(d: EnemyData = BOSS) -> Enemy:
@@ -111,7 +121,7 @@ func test_pilsal_arms_at_line_not_timer() -> void:
 	bb.tick(0.05)
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)
 	assert_bool(BossBreakCheck.checking(b)).is_true()
-	assert_float(b.attack.hold_left).is_greater_equal(FRAME.check_time - 0.01)
+	assert_float(b.attack.hold_left).is_greater_equal(CHECK_TIME - 0.01)
 
 
 func test_check_resets_gauge_and_armors() -> void:
@@ -126,7 +136,6 @@ func test_check_success_cancels_pilsal_and_opens_groggy() -> void:
 	_hero("yi_sun_sin")
 	var b := _boss()
 	var bb := _armed(b)
-	b.set_meta(BossCheckWindows.UNTIL, now + 1.0)  # 1장은 흰 받아치기 창 안에서만 깎인다 (BossCheckWindows)
 	BossBreak.chip(b, b.poise.gauge_max)  # 창 안 맞음 (1장 창당 상한 끔 = 메인 12-10)
 	assert_bool(BossBreak.broken(b)).is_true()
 	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)  # 필살 취소 → 쓰러짐 창
@@ -144,7 +153,7 @@ func test_check_success_cancels_pilsal_and_opens_groggy() -> void:
 func test_check_fail_pilsal_hits_half_hero_hp() -> void:
 	var b := _boss()
 	var bb := _armed(b)
-	now += FRAME.check_time + 0.1
+	now += CHECK_TIME + 0.1
 	BossBreak.tick(b, 0.016)
 	assert_bool(BossBreakCheck.checking(b)).is_false()
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 필살은 그대로
@@ -177,7 +186,6 @@ func test_check_chip_uses_hero_k() -> void:
 		_hero(id)
 		var b := _boss()
 		_armed(b)
-		b.set_meta(BossCheckWindows.UNTIL, now + 1.0)  # 창 안
 		BossBreak.chip(b, 0.001 * b.poise.gauge_max)
 		got[id] = b.poise.gauge / b.poise.gauge_max
 		b.queue_free()

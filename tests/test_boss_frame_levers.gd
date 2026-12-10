@@ -142,10 +142,7 @@ func test_pilsal_chain_reads_dash_too() -> void:
 	player.global_position = Vector2(-180, 60)
 	var a := _chain_windup(b, v2)
 	assert_float(a._windup_total).is_equal_approx(0.4, 0.001)
-	var marks := sp.get_children().filter(func(n: Node) -> bool: return n is BossMark)
-	assert_int(marks.size()).is_greater(0)  # 띠도 내닫기 끝 자리에 (ACROSS: 영웅 자리 가로)
-	var m: BossMark = marks[0]
-	assert_bool(m.contains(player.global_position)).is_true()
+	assert_bool(a.contains(player.global_position)).is_true()  # 필살 빠른 타도 내닫기 끝 자리로 (12-10 사슬: 잡기 → 두 타 → 마지막 칼)
 
 
 func test_first_hit_and_unframed_not_read() -> void:

@@ -52,67 +52,67 @@ func _boss(d: EnemyData = BOSS) -> Enemy:
 func _hits(b: Enemy, secs: float, every: float = 0.3) -> void:
 	var t := 0.0
 	while t <= secs + 0.001:
-		BossFrameGreed.on_hit(b, FRAME)
+		Brace.on_hit(b)
 		now += every
 		t += every
 	now -= every
 
 
 func test_greed_streak_pure() -> void:
-	assert_float(BossFrameGreed.streak_start(5.0, -INF, 5.0, 0.75)).is_equal(5.0)  # 처음
-	assert_float(BossFrameGreed.streak_start(4.0, 4.5, 5.0, 0.75)).is_equal(4.0)  # 이어짐
-	assert_float(BossFrameGreed.streak_start(4.0, 4.0, 5.0, 0.75)).is_equal(5.0)  # 틈
-	assert_float(BossFrameGreed.streak_start(4.0, 4.8, 5.0, 0.75, true)).is_equal(5.0)  # 내닫기
-	assert_bool(BossFrameGreed.should_shove(4.0, -INF, 5.2, FRAME)).is_true()
-	assert_bool(BossFrameGreed.should_shove(4.5, -INF, 5.6, FRAME)).is_false()  # 1.1초뿐
-	assert_bool(BossFrameGreed.should_shove(4.0, 3.0, 5.2, FRAME)).is_false()  # 지난 털기 4초 안
+	assert_float(Brace.streak_start(5.0, -INF, 5.0, 0.75)).is_equal(5.0)  # 처음
+	assert_float(Brace.streak_start(4.0, 4.5, 5.0, 0.75)).is_equal(4.0)  # 이어짐
+	assert_float(Brace.streak_start(4.0, 4.0, 5.0, 0.75)).is_equal(5.0)  # 틈
+	assert_float(Brace.streak_start(4.0, 4.8, 5.0, 0.75, true)).is_equal(5.0)  # 내닫기
+	assert_bool(Brace.should_shove(4.0, -INF, 5.2, FRAME.brace)).is_true()
+	assert_bool(Brace.should_shove(4.5, -INF, 5.6, FRAME.brace)).is_false()  # 1.1초뿐
+	assert_bool(Brace.should_shove(4.0, 3.0, 5.2, FRAME.brace)).is_false()  # 지난 털기 4초 안
 
 
 func test_greed_streak_resets_on_dash_and_gap() -> void:
 	var b := _boss()
 	_hits(b, 0.9)
-	assert_float(float(b.get_meta(BossFrameGreed.START))).is_equal_approx(100.0, 0.001)
+	assert_float(float(b.get_meta(Brace.START))).is_equal_approx(100.0, 0.001)
 	player._since_dash_start = 0.1  # 지난 맞음 뒤 내닫음
 	now += 0.3
-	BossFrameGreed.on_hit(b, FRAME)
-	assert_float(float(b.get_meta(BossFrameGreed.START))).is_equal_approx(now, 0.001)
+	Brace.on_hit(b)
+	assert_float(float(b.get_meta(Brace.START))).is_equal_approx(now, 0.001)
 	player._since_dash_start = INF
-	now += FRAME.greed_gap + 0.1  # 쉬었다
-	BossFrameGreed.on_hit(b, FRAME)
-	assert_float(float(b.get_meta(BossFrameGreed.START))).is_equal_approx(now, 0.001)
+	now += FRAME.brace.streak_gap + 0.1  # 쉬었다
+	Brace.on_hit(b)
+	assert_float(float(b.get_meta(Brace.START))).is_equal_approx(now, 0.001)
 	_hits(b, 1.5)  # 내닫고 치고 내닫기: 0.6초마다 내닫으면 털기 없음
 	var b2 := _boss()
 	for i in 8:
 		player._since_dash_start = 0.05 if i % 2 == 0 else INF
-		BossFrameGreed.on_hit(b2, FRAME)
+		Brace.on_hit(b2)
 		now += 0.3
-	assert_object(b2.attack.data).is_not_same(FRAME.greed_attack)
+	assert_object(b2.attack.data).is_not_same(FRAME.brace.attack)
 
 
 func test_greed_fires_after_greed_time() -> void:
 	var b := _boss()
 	_hits(b, 0.9)
-	assert_object(b.attack.data).is_not_same(FRAME.greed_attack)  # 0.9초는 아직
+	assert_object(b.attack.data).is_not_same(FRAME.brace.attack)  # 0.9초는 아직
 	var before := b.attack.data
 	now += 0.3
-	BossFrameGreed.on_hit(b, FRAME)
+	Brace.on_hit(b)
 	now += 0.3
-	BossFrameGreed.on_hit(b, FRAME)
+	Brace.on_hit(b)
 	var a := b.attack
-	assert_object(a.data).is_same(FRAME.greed_attack)
+	assert_object(a.data).is_same(FRAME.brace.attack)
 	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
 	assert_float(a._windup_total).is_equal_approx(0.35, 0.001)
-	assert_int(int(b.get_meta(BossFrameGreed.COUNT))).is_equal(1)
-	assert_float(float(b.get_meta(BossFrameGreed.SHOVED))).is_equal_approx(now, 0.001)
+	assert_int(int(b.get_meta(Brace.COUNT))).is_equal(1)
+	assert_float(float(b.get_meta(Brace.SHOVED))).is_equal_approx(now, 0.001)
 	_hits(b, 1.5)  # 4초 잠금 안에는 또 안 턴다
-	assert_int(int(b.get_meta(BossFrameGreed.COUNT))).is_equal(1)
+	assert_int(int(b.get_meta(Brace.COUNT))).is_equal(1)
 	a.tick(0.4, b.global_position, player)  # 친다: 맞고 밀림
 	assert_int(a.state).is_equal(EnemyAttack.State.RECOVER)
-	assert_int(player.health.current).is_equal(200 - roundi(200 * FRAME.greed_attack.frame_hp_frac))
+	assert_int(player.health.current).is_equal(200 - roundi(200 * FRAME.brace.attack.frame_hp_frac))
 	EnemyActions.on_attack_result(b, EnemyAttack.Result.HIT)
 	assert_object(a.data).is_same(before)  # 원래 공격으로
 	assert_bool(a._skip_follow).is_true()
-	assert_bool(b.has_meta(BossFrameGreed.BEFORE)).is_false()
+	assert_bool(b.has_meta(Brace.BEFORE)).is_false()
 
 
 func test_greed_only_in_allowed_states() -> void:
@@ -133,7 +133,7 @@ func test_greed_only_in_allowed_states() -> void:
 			"hold": b.attack.hold(1.0)
 		var before := b.attack.data
 		now += 0.3
-		BossFrameGreed.on_hit(b, FRAME)
+		Brace.on_hit(b)
 		assert_object(b.attack.data).override_failure_message(c).is_same(before)
 		player._dash_time_left = 0.0
 		player._skill_invuln = 0.0
@@ -145,16 +145,16 @@ func test_greed_restores_when_dropped() -> void:
 	var b := _boss()
 	var before := b.attack.data
 	_hits(b, 1.5)
-	assert_object(b.attack.data).is_same(FRAME.greed_attack)
+	assert_object(b.attack.data).is_same(FRAME.brace.attack)
 	b.attack.cancel()  # 무력화 등으로 예고가 끊김
 	BossFrame.tick(b, FRAME)
 	assert_object(b.attack.data).is_same(before)
-	assert_bool(b.has_meta(BossFrameGreed.BEFORE)).is_false()
+	assert_bool(b.has_meta(Brace.BEFORE)).is_false()
 
 
 func test_greed_attack_damage_and_no_bind() -> void:
 	var b := _boss()
-	var g: EnemyAttackData = FRAME.greed_attack
+	var g: EnemyAttackData = FRAME.brace.attack
 	assert_int(g.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)
 	assert_float(g.windup).is_equal_approx(0.35, 0.001)
 	assert_float(g.radius).is_between(150.0, 180.0)
@@ -172,7 +172,7 @@ func test_unframed_greed_and_step_untouched() -> void:
 	for i in 10:
 		BossFrame.on_hit(u)
 		now += 0.2
-	assert_bool(u.has_meta(BossFrameGreed.START)).is_false()
+	assert_bool(u.has_meta(Brace.START)).is_false()
 	u.set_meta(BossFrameStep.STEP, {"dir": Vector2.RIGHT, "left": 100.0, "last": Vector2.ZERO, "stuck": 0.0})
 	assert_vector(BossFrameStep.velocity_of(u)).is_equal(Vector2.INF)
 	var c := BossLevels.apply(UnframedBoss.of(BOSS), 0)

@@ -37,14 +37,8 @@ extends Resource
 @export var hold_scale: float = 0.5
 
 @export_group("욕심 벌 (12-10 적장 이빨)")
-## 영웅이 쉬지 않고 이 초 동안 때리면 (내닫기·틈이 끊음) 우두머리가 몸 둘레를 털어 낸다 (BossFrameGreed, 정예 버티기와 같은 꼴).
-@export var greed_time: float = 1.2
-## 맞음 사이가 이 초보다 길면 사슬이 끊긴다. 평타 틈 순신 0.25초·광개토·세종·사임당 0.41~0.7초라 0.75 (0.35면 순신만 걸림).
-@export var greed_gap: float = 0.75
-## 한 번 턴 뒤 다시 털 때까지 (초, 정예 버티기 shove_lock과 같은 몫).
-@export var greed_cooldown: float = 4.0
-## 털기 공격 (충격파, 붉은 예고, 피해는 frame_hp_frac, 밀치기만 — 묶기·기절 없음). 비면 욕심 벌 끔.
-@export var greed_attack: EnemyAttackData
+## 버티기 (Brace, 12-10 정예 버티기와 하나로): 영웅이 쉬지 않고 이어 때리면 (내닫기·틈이 끊음) 몸 둘레를 털어 낸다. 비면 끔.
+@export var brace: BraceData
 
 @export_group("몰아치기 (12-10 적장 이빨)")
 ## 공격 사이 쿨타임·마지막 타 회복 배율 (BossLevels가 우두머리 데이터 사본에, 이어치기 안 틈·빗나간 돌진 회복은 그대로).
@@ -70,6 +64,20 @@ extends Resource
 ## 필살 사슬 한 타 피해 = 영웅 최대 체력 × 이 값.
 @export var pilsal_hit_frac: float = 0.5
 
+@export_group("필살 피하기 (12-10 필살이 시험)")
+## 필살 마지막 칼을 피하면 그로기 (BossPilsalDodge): 칠 때 − dodge_lookback초의 영웅 자리가 칼 영역 안이었고, 칠 때 내닫기로 피했으면 (EVADED).
+## 끄면 (false) 필살은 그냥 사슬 — 무력화 체크(check_time)가 있으면 그쪽.
+@export var pilsal_dodge: bool = false
+@export var pilsal_dodge_lookback: float = 0.25
+## 마지막 칼 예고 (초, 0 이하면 데이터 windup). 시뮬 피하기 비율 맞추는 손잡이.
+@export var pilsal_final_windup: float = 0.8
+## 늦은 다시 겨눔: 칠 때까지 이 초 남으면 영웅 지금 자리로 다시 겨눈다 (일찍 내닫거나 서 있으면 맞음). 0이면 안 함.
+@export var pilsal_reaim_at: float = 0.3
+## 잡기(사슬 첫 타)가 맞으면: hold초 붙잡힘 (아무것도 못 함, 무적) → throw_px를 throw_time초에 트인 쪽으로 던짐 → 곧장 마지막 칼.
+@export var pilsal_grab_hold: float = 0.8
+@export var pilsal_throw_px: float = 200.0
+@export var pilsal_throw_time: float = 0.3
+
 @export_group("무력화 체크")
 ## 필살 앞 기 모으기 (초).
 @export var check_time: float = 3.0
@@ -83,34 +91,6 @@ extends Resource
 @export var groggy_time: float = 3.2
 @export var groggy_mult: float = 2.75
 @export var groggy_cap: float = 0.18
-## 받아치기 창 (BossCheckWindows, 12-10 "셈 동안 붙어서 치면 됨" → "마구 치면 풀림"): 셈 동안 창을 최대 이 수만큼. 0이면 지금 규칙
-## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
-@export var check_window_count: int = 0
-## 창이 열리는 때: 뒤로 내닫기가 끝난 뒤 영웅이 이 거리(px) 안으로 다가오면 칼을 들어 받는다 (셈 시작 min_at초 뒤부터, 창 사이 gap초).
-## 영웅이 안 오면 fallback_at초에 하나 (아직 하나도 안 열렸을 때만, 0이면 없음).
-@export var check_window_reach: float = 160.0
-## 창 거리 = max(check_window_reach, 영웅 평타 사거리 + 이 값) — 원거리 영웅은 자기 사거리에서 창을 연다 (영웅별 값 없음).
-@export var check_window_reach_margin: float = 30.0
-## 창 하나가 깎을 수 있는 게이지 몫 상한 (게이지 크기 비율) — 깨려면 두 창이 다 필요. 0 이하면 상한 없음.
-@export var check_window_cap: float = 0.55
-@export var check_window_min_at: float = 0.5
-@export var check_window_gap: float = 0.8
-@export var check_window_fallback_at: float = 2.0
-@export var check_window_time: float = 0.4
-## 낸 때로 판단 (12-10 세종 화살): 잠기지 않은 창 안에서 낸 손 탭·기술이 창이 닫힌 뒤 이 초 안에 닿으면 창 안 맞음으로 친다.
-@export var check_window_grace: float = 0.5
-## 잠금: 셈 동안 창 밖에서 일부러 친 맞음(손 탭 lock_input초 안·기술 진행 중 — 자동 평타는 아님)은 다음 창을 잠근다.
-## 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 엇갈린 획·흐린 고리 (check_lock_color, 빨강·금빛 아님).
-@export var check_lock_input: float = 0.5
-@export var check_lock_color: Color = Color(0.22, 0.21, 0.23, 0.9)
-@export var check_window_k_mult: float = 4.0
-## 셈 시작에 영웅 반대쪽으로 뒤로 내닫기 (px, 0이면 끔)·빠르기 (이동 × 배율). 창이 열릴 때 작은 헛몸짓 (px, 빠르기).
-## 셈 시작 밀치기 (사용자 12-10 "확 밀어내고 거리 벌리고"): 붙어 있는 영웅을 충격파로 밀쳐 낸 뒤 뒤로 내닫는다. 붉은 예고, 핀 고정 없음 (비면 끔).
-@export var check_shove_attack: EnemyAttackData
-@export var check_backdash_px: float = 0.0
-@export var check_backdash_speed: float = 3.0
-@export var check_feint_px: float = 0.0
-@export var check_feint_speed: float = 2.5
 ## 체크 밖 무력화 (휘청, 초).
 @export var plain_break_time: float = 1.0
 

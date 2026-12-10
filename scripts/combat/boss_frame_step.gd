@@ -24,13 +24,13 @@ static func step_dir(to_hero: Vector2, side: float, back: float) -> Vector2:
 	return (n.orthogonal() * side - n * back).normalized()
 
 
-## 비켜 서도 되는 때. in_check면 무력화 체크 셈 동안의 내닫기 (BossCheckWindows: 체크·큰 박자 중에도 됨).
-static func can_step(e: Enemy, in_check: bool = false) -> bool:
+## 비켜 서도 되는 때.
+static func can_step(e: Enemy) -> bool:
 	var a := e.attack
 	if a == null or a.state != EnemyAttack.State.READY or a.is_chaining():
 		return false
-	if BossBreak.broken(e) or e.is_stunned() or (not in_check and BossBreakCheck.checking(e)) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
-			or (not in_check and BossBigBeat.active(e)):
+	if BossBreak.broken(e) or e.is_stunned() or BossBreakCheck.checking(e) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
+			or BossBigBeat.active(e):
 		return false
 	var p := MetaRef.valid(e.target) as Player
 	return p != null and not p.is_dead()
@@ -70,15 +70,6 @@ static func start(e: Enemy, f: BossFrameData) -> void:
 	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
 
 
-## 무력화 체크 셈의 내닫기 (BossCheckWindows): off만큼 speed 배율로 (체크 중에도 이어짐).
-static func dash(e: Enemy, off: Vector2, speed: float) -> void:
-	if off.length_squared() < 1.0:
-		return
-	e.set_meta(STEP, {"dir": off.normalized(), "left": off.length(), "last": e.global_position, "stuck": 0.0, "speed": speed,
-		"check": true})
-	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
-
-
 static func stop(e: Enemy) -> void:
 	e.remove_meta(STEP)
 
@@ -86,7 +77,7 @@ static func stop(e: Enemy) -> void:
 ## 움직인 만큼 남은 거리를 줄이고, 다 갔거나 막혔거나 그만둘 때면 끝.
 static func _advance(e: Enemy, f: BossFrameData) -> void:
 	var s: Dictionary = e.get_meta(STEP)
-	if not can_step(e, bool(s.get("check", false))):
+	if not can_step(e):
 		stop(e)
 		return
 	var moved := e.global_position.distance_to(s["last"])

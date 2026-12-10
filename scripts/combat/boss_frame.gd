@@ -71,8 +71,9 @@ static func hit_damage(e: Enemy, d: EnemyAttackData, p: Player) -> int:
 	if d == null:
 		return 0
 	var b := BossBigBeat.of(e)
-	if b and p and p.health and b.in_chain(d):
-		return maxi(d.damage, roundi(p.health.max * f.pilsal_hit_frac))
+	if b and p and p.health and b.in_chain(d):  # 필살 사슬: 피하기 시험이면 잡기·빠른 타는 제 몫 (frame_hp_frac), 마지막 칼은 pilsal_hit_frac
+		var frac := d.frame_hp_frac if f.pilsal_dodge and d.frame_hp_frac > 0.0 else f.pilsal_hit_frac
+		return maxi(d.damage, roundi(p.health.max * frac))
 	if d.frame_hp_frac > 0.0 and p and p.health:  # 몫을 따로 정한 수 (몰아치기 다음 타·욕심 벌 털기)
 		return maxi(d.damage, roundi(p.health.max * d.frame_hp_frac * float(d.get_meta(&"band_damage", 1.0))))
 	if f.big_hit_frac > 0.0 and p and p.health and BigHit.is_big(d):  # 큰 수: 영웅 최대 체력 대비 (빠른 작은 수는 데이터 피해)
@@ -89,7 +90,7 @@ static func check_k(e: Enemy, f: BossFrameData) -> float:
 
 ## 무력화 길이 (BossBreak.open, 틀이 있을 때): 체크 안이면 그로기, 아니면 휘청.
 static func open_break(e: Enemy, f: BossFrameData) -> float:
-	if BossBreakCheck.checking(e):
+	if BossBreakCheck.checking(e) or BossPilsalDodge.opening(e):  # 체크 안에 깸 / 필살 마지막 칼을 피함
 		e.set_meta(GROGGY, true)
 		e.set_meta(HP0, e.health.current)
 		return f.groggy_time
@@ -117,7 +118,8 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	if guarded(e):
 		BossGuardTether.tick(e)  # 군기 → 우두머리 먹 줄 (막는 원인)
 	BossFrenzyMark.tick(e)  # 광폭 외침 동안 먹 고리
-	BossFrameGreed.restore_if_dropped(e)  # 욕심 벌 털기가 끊겼으면 원래 공격으로
+	Brace.restore_if_dropped(e)  # 버티기 털기가 끊겼으면 원래 공격으로
+	BossPilsalDodge.tick(e, f)  # 필살 마지막 칼: 늦은 다시 겨눔·피하기 판정 자리
 	BossFrameStep.tick(e, f)  # 회복 끝에 옆으로 비켜 섬
 	var m := hp_mult(e, f)
 	if not is_equal_approx(m, float(e.get_meta(LAST_MULT, -1.0))):
@@ -125,13 +127,11 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 		EnemyDamage.update_mult(e)
 
 
-## 맞음 (EnemyDamage): 욕심 벌 사슬, 막는 상태면 '막힘' (BossArmorFx, 틈마다 한 번).
+## 맞음 (EnemyDamage): 버티기 연타, 막는 상태면 '막힘' (BossArmorFx, 틈마다 한 번).
 static func on_hit(e: Enemy) -> void:
 	var f := of(e)
-	if f and BossBreakCheck.checking(e):
-		BossCheckWindows.on_hit(e, f)  # 창 모드: 창 밖 맞음은 곧장 털기
-	elif f:
-		BossFrameGreed.on_hit(e, f)  # 욕심 벌: 쉬지 않고 때리면 털어 냄
+	if f:
+		Brace.on_hit(e)  # 버티기 (BossFrameData.brace): 쉬지 않고 때리면 털어 냄
 	if f and not BossBreak.broken(e) and guard(e, f) < 1.0:
 		BossArmorFx.on_blocked_hit(e)
 
