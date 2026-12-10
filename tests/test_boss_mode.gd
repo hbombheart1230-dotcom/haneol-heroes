@@ -41,6 +41,8 @@ func after_test() -> void:
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 	BossModePick.set_override = null
+	(load(EvadeInvulnData.PATH) as EvadeInvulnData).override = 1.0
+	HitRecordLog.force = false
 
 
 func _attacks(d: EnemyData) -> Array[EnemyAttackData]:
@@ -137,8 +139,11 @@ func test_second_blade_lands_after_iframes_per_hero() -> void:
 		assert_object(second).is_not_null()
 		for id in ["yi_sun_sin", "gwanggaeto", "sejong", "shin_saimdang"]:
 			var h := load("res://data/heroes/%s.tres" % id) as HeroData
-			for evade in [false, true]:  # 내닫기 무적만 / 피하기 무적 1.0초 (그때 지키는 것)
-				_second_case(d, f, second, h.dash_duration, evade)
+			HitRecordLog.force = true  # 시험판에서만 바뀐다
+			for ov in [1.0, 0.4, 0.0]:  # 회피 무적 시험 단추: 영웅 값(1.0) / 0.4 / 0 — 둘째 칼이 저절로 따라간다
+				(load(EvadeInvulnData.PATH) as EvadeInvulnData).override = ov
+				for evade in [false, true]:  # 내닫기 무적만 / 회피 무적도 (그때 지키는 것)
+					_second_case(d, f, second, h.dash_duration, evade)
 
 
 ## 영웅이 막 내닫음 (dash초 무적, evade면 피하기 무적 1.0초도): 둘째 칼은 무적이 끝난 뒤 slack초에 내닫기 끝 자리에 떨어지고,
@@ -160,7 +165,8 @@ func _second_case(d: EnemyData, f: BossFrameData, second: EnemyAttackData, dash:
 	player._dash_time_left = dash
 	player.velocity = Vector2(900, 0)
 	if evade:
-		player.grant_invulnerability(1.0)
+		player.register_evade()  # 회피 무적 (EvadeInvulnData: 시험 단추·HH_EVADE_INVULN)
+		assert_float(player.skill_invuln_left()).is_equal_approx(EvadeInvulnData.time(player.evade_invuln_time), 0.001)
 	var invuln := BossFrameRead.invuln_left(player)
 	var end := BossFrameRead.dash_end(player)
 	var a := b.attack
@@ -191,3 +197,20 @@ func test_release_hides_picker() -> void:
 	var ss := SettingsScreen.new()
 	assert_bool(TestToggles.enabled() and ss != null).is_false()
 	ss.free()
+
+
+func test_evade_invuln_toggle_and_env() -> void:
+	assert_float(EvadeInvulnData.time(1.0, "")).is_equal(1.0)  # 기본 = 영웅 값
+	assert_float(EvadeInvulnData.time(1.0, "0.4")).is_equal_approx(0.4, 0.001)  # 시뮬 HH_EVADE_INVULN
+	assert_float(EvadeInvulnData.time(1.0, "0")).is_equal(0.0)
+	HitRecordLog.force = true
+	var it: Dictionary = TestToggles.items().filter(func(x: Dictionary) -> bool: return x["id"] == &"evade_invuln")[0]
+	for i in 3:
+		GameSettings.test_toggles["evade_invuln"] = i
+		TestToggles.apply()
+		assert_float(EvadeInvulnData.time(1.0, "")).is_equal_approx([1.0, 0.4, 0.0][i], 0.001)
+	assert_str(TestToggles.value_text(it, 0)).is_equal("1 기본")
+	TestToggles.restore_all()
+	GameSettings.test_toggles.erase("evade_invuln")
+	HitRecordLog.force = false
+	assert_float(EvadeInvulnData.time(1.0, "")).is_equal(1.0)
