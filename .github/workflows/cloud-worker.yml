@@ -139,7 +139,7 @@ jobs:
           "$GODOT_BIN" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1 || { tail -50 "$RUNNER_TEMP/import.log"; exit 1; }
           git config user.name "cloud-worker"; git config user.email "cloud-worker@users.noreply.github.com"
           # 가져오기가 바꾼 파일 목록 (.import·.uid 등): 나중에 '커밋 안 된 변경'을 묶을 때 뺀다
-          git status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | cut -c4- | sort -u > "$RUNNER_TEMP/import_dirty.txt"
+          git status --porcelain=v1 -z --no-renames --untracked-files=all | tr '\0' '\n' | cut -c4- | sort -u > "$RUNNER_TEMP/import_dirty.txt"
           echo "가져오기가 바꾼 파일 $(wc -l < "$RUNNER_TEMP/import_dirty.txt")개"
       - name: Claude Code
         id: claude
@@ -170,7 +170,7 @@ jobs:
             --model ${{ inputs.model }}
             --max-turns ${{ inputs.max_turns }}
             --max-budget-usd ${{ env.BUDGET_FLAG_USD }}
-            --allowedTools "Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(python3:*),Bash(ls:*),Bash(grep:*)"
+            --allowedTools "Read,Edit,MultiEdit,Write,Glob,Grep,Bash(${{ env.GODOT_BIN }}:*),Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(python3:*),Bash(ls:*),Bash(grep:*)"
             --disallowedTools "Bash(git push:*),WebFetch,WebSearch"
       - id: cost
         name: 비용 읽기
@@ -198,14 +198,14 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           # Claude가 커밋하지 않고 남긴 변경만 (가져오기가 만든 변경은 빼고)
-          git status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | cut -c4- | sort -u \
+          git status --porcelain=v1 -z --no-renames --untracked-files=all | tr '\0' '\n' | cut -c4- | sort -u \
             | comm -23 - "$RUNNER_TEMP/import_dirty.txt" | grep -v '^\.godot/' > "$RUNNER_TEMP/left.txt" || true
-          [ -s "$RUNNER_TEMP/left.txt" ] && git add -A --pathspec-from-file="$RUNNER_TEMP/left.txt"
+          [ -s "$RUNNER_TEMP/left.txt" ] && git --literal-pathspecs add -A --pathspec-from-file="$RUNNER_TEMP/left.txt"
           if ! git diff --cached --quiet; then git commit -qm "cloud-worker: 커밋 안 된 변경 (run ${GITHUB_RUN_ID})"; fi
           n=$(git rev-list --count "$BASE..HEAD")
-          echo "commits=$n" >> "$GITHUB_OUTPUT"
           if git diff --name-only "$BASE..HEAD" | grep -q '^\.github/workflows/'; then
-            echo "::error::.github/workflows/ 변경은 올리지 않는다"; echo "commits=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "::error::.github/workflows/ 변경은 올리지 않는다"; n=0; fi
+          echo "commits=$n" >> "$GITHUB_OUTPUT"
           [ "$n" = "0" ] && { echo "새 커밋 없음"; exit 0; }
           git bundle create "$RUNNER_TEMP/out/work.bundle" "$BASE..HEAD"
           git log --oneline "$BASE..HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -219,7 +219,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: claude-execution
-          path: ${{ steps.claude.outputs.execution_file }}
+          path: ${{ steps.claude.outputs.execution_file || format('{0}/claude-execution-output.json', runner.temp) }}
           retention-days: 7
           if-no-files-found: ignore
 
@@ -231,27 +231,6 @@ jobs:
     permissions:
       contents: write  # out_branch push + 장부 한 줄
     steps:
-      - name: 장부에 적기 (who=cloud-worker)
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          USD: ${{ needs.work.outputs.usd }}
-          TURNS: ${{ needs.work.outputs.turns }}
-        run: |
-          usd="${USD:-$RUN_CAP_USD}"; turns="${TURNS:-0}"   # work가 통째로 죽으면 예약액으로
-          git init -q _ledger && cd _ledger
-          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git config user.name "cloud-worker"; git config user.email "cloud-worker@users.noreply.github.com"
-          line="$(date -u +%Y-%m-%dT%H:%M:%SZ),${GITHUB_RUN_ID},${usd},${turns},cloud-worker"
-          for t in 1 2 3 4 5; do
-            if git fetch -q origin ops/api-ledger; then git checkout -q -B ops/api-ledger FETCH_HEAD
-            else git checkout -q --orphan ops/api-ledger; echo "date_utc,run_id,usd,images,who" > ledger.csv; fi
-            echo "$line" >> ledger.csv
-            git add ledger.csv && git commit -qm "ledger: cloud-worker ${GITHUB_RUN_ID}"
-            git push -q origin ops/api-ledger && { echo "장부: $line" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
-            sleep $((t * 5))
-          done
-          echo "::error::장부 적기 실패 ($line)"; exit 1
       - if: needs.work.outputs.commits != '0' && needs.work.outputs.commits != ''
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -274,3 +253,25 @@ jobs:
           # 금지 이름은 gate에서 막았다. 여기서는 refs/heads/ 로만, + 없이 (fast-forward 아니면 GitHub가 거절)
           git push origin "$tip:refs/heads/$OUT"
           echo "### push: \`$OUT\` ← \`$tip\` (https://github.com/${GITHUB_REPOSITORY}/tree/$OUT)" >> "$GITHUB_STEP_SUMMARY"
+      - name: 장부에 적기 (who=cloud-worker)
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          USD: ${{ needs.work.outputs.usd }}
+          TURNS: ${{ needs.work.outputs.turns }}
+        run: |
+          usd="${USD:-$RUN_CAP_USD}"; turns="${TURNS:-0}"   # work가 통째로 죽으면 예약액으로
+          git init -q _ledger && cd _ledger
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git config user.name "cloud-worker"; git config user.email "cloud-worker@users.noreply.github.com"
+          line="$(date -u +%Y-%m-%dT%H:%M:%SZ),${GITHUB_RUN_ID},${usd},${turns},cloud-worker"
+          for t in 1 2 3 4 5; do
+            if git fetch -q origin ops/api-ledger; then git checkout -q -B ops/api-ledger FETCH_HEAD
+            else git checkout -q --orphan "new$t"; git rm -rqf --ignore-unmatch . ; echo "date_utc,run_id,usd,images,who" > ledger.csv; fi
+            echo "$line" >> ledger.csv
+            git add ledger.csv && git commit -qm "ledger: cloud-worker ${GITHUB_RUN_ID}"
+            git push -q origin HEAD:refs/heads/ops/api-ledger && { echo "장부: $line" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+            sleep $((t * 5))
+          done
+          echo "::error::장부 적기 실패 ($line)"; exit 1
