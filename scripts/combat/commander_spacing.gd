@@ -10,8 +10,6 @@ const PATH := "res://data/combat/commander_spacing.tres"
 
 static var override: CommanderSpacingData = null
 static var _data: CommanderSpacingData = null
-static var _frame := -1
-static var _list: Array[Enemy] = []
 
 
 static func data() -> CommanderSpacingData:
@@ -32,17 +30,15 @@ static func yields(e: Enemy) -> bool:
 	return is_commander(e) and not e.data.is_boss
 
 
-## 이번 물리 틀의 살아 있는 적장 목록 (틀마다 한 번 모음).
+## 살아 있는 적장 목록. 틀마다 담아 두지 않는다: 같은 틀 안에서 풀린 적·시험의 손 틱(틀 번호 그대로)에 낡은 목록이 남던 것 (12-10).
+## 적장만 부르므로 (몇 마리) 무리 한 바퀴는 싸다.
 static func commanders(tree: SceneTree) -> Array[Enemy]:
-	var f := Engine.get_physics_frames()
-	if f != _frame:
-		_frame = f
-		_list.clear()
-		for n in tree.get_nodes_in_group(Enemy.GROUP):
-			var o := n as Enemy
-			if o and is_commander(o) and not o.health.is_dead():
-				_list.append(o)
-	return _list
+	var out: Array[Enemy] = []
+	for n in tree.get_nodes_in_group(Enemy.GROUP):
+		var o := n as Enemy
+		if o and is_instance_valid(o) and is_commander(o) and o.health and not o.health.is_dead():
+			out.append(o)
+	return out
 
 
 ## EnemySteer.chase: 이동 방향(길이 1 기준)에 더할 밀어내기. 우두머리 아닌 적장만, 꺼져 있으면 ZERO.
