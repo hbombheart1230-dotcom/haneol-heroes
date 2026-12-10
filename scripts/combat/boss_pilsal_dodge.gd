@@ -5,7 +5,7 @@ extends RefCounted
 ##     던진 뒤 빠른 두 타를 건너뛰고 곧장 마지막 칼 (회복 = 붙잡기 + 던지기, 사슬은 마지막 칼 앞 칸으로).
 ##   마지막 칼: 예고 pilsal_final_windup초 (내닫기 읽기로 줄이지 않음), 칠 때까지 reaim_at초 남으면 영웅 지금 자리로 다시 겨눔
 ##     (일찍 내닫았거나 서 있으면 맞음). 피해는 pilsal_hit_frac (BossFrame.hit_damage).
-##   피하기 판정 (무력화 = 피하기): 칠 때 − dodge_lookback초의 영웅 자리가 (다시 겨눈) 칼 영역 안이었고, 친 결과가 EVADED
+##   피하기 판정 (무력화 = 피하기): 다시 겨눈 때 영웅 자리가 (다시 겨눈) 칼 영역 안이었고, 친 결과가 EVADED·MISSED
 ##     (내닫기 무적으로 버팀 또는 내닫아 빠져나감 — EnemyAttackHit)면 성공 → 그로기 (BossFrame.open_break, 금빛 '기세를 꺾었다').
 ##     그 밖엔 그로기 없음 (맞으면 피해).
 ## 틀이 없거나 pilsal_dodge가 꺼져 있으면 아무것도 안 함 (노량 등 다른 틀은 그대로).
@@ -65,8 +65,9 @@ static func tick(e: Enemy, f: BossFrameData) -> void:
 	if f.pilsal_reaim_at > 0.0 and left <= f.pilsal_reaim_at and int(e.get_meta(REAIMED, -1)) != a.windup_serial:
 		e.set_meta(REAIMED, a.windup_serial)
 		BossFrameRead.reaim(e, p)
-	if left <= f.pilsal_dodge_lookback and not e.has_meta(SNAP):
-		e.set_meta(SNAP, p.global_position)
+		e.set_meta(SNAP, p.global_position)  # 다시 겨눈 때 자리 (측정 12-10: 칠 때 − 0.25초로 보면 다시 겨눔 뒤 곧장 피한 내닫기를 못 셈)
+	elif f.pilsal_reaim_at <= 0.0 and left <= f.pilsal_dodge_lookback and not e.has_meta(SNAP):
+		e.set_meta(SNAP, p.global_position)  # 다시 겨눔이 꺼졌으면 예전처럼
 
 
 ## 친 뒤 (EnemyActions.on_attack_result 끝): 잡기가 맞았으면 붙잡아 던지고 마지막 칼로, 마지막 칼이면 피하기 판정.
@@ -166,4 +167,4 @@ static func judge(e: Enemy, r: EnemyAttack.Result, a: EnemyAttack, p: Player) ->
 
 ## 순수 로직: 피했나 (그때 자리가 영역 안 + 내닫기로 피함).
 static func dodged(r: EnemyAttack.Result, was_inside: bool) -> bool:
-	return was_inside and r == EnemyAttack.Result.EVADED
+	return was_inside and (r == EnemyAttack.Result.EVADED or r == EnemyAttack.Result.MISSED)  # 내닫기로 빠졌거나 칼 길에서 벗어남

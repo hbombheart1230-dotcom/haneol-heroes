@@ -220,6 +220,8 @@ func test_early_dash_out_is_reaimed_and_hit() -> void:
 	assert_bool(BossPilsalDodge.dodged(r, true)).is_false()
 	assert_bool(BossPilsalDodge.dodged(EnemyAttack.Result.EVADED, false)).is_false()  # 그때 칼 밖: 피한 것 아님
 	assert_bool(BossPilsalDodge.dodged(EnemyAttack.Result.EVADED, true)).is_true()
+	assert_bool(BossPilsalDodge.dodged(EnemyAttack.Result.MISSED, true)).is_true()  # 다시 겨눈 뒤 칼 길에서 벗어남도 피함 (측정 12-10)
+	assert_bool(BossPilsalDodge.dodged(EnemyAttack.Result.MISSED, false)).is_false()  # 처음부터 닿지 않던 자리
 
 
 ## 피하기가 꺼진 틀 (노량처럼): 사슬은 그냥 필살 피해, 마지막 칼 판정·잡기 없음 (지금 규칙 그대로).
