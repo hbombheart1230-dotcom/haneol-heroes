@@ -57,6 +57,40 @@ cooldown = 2.0
 recovery = 1.3
 bypass_cap = true
 
+[sub_resource type="Resource" id="Boss_cone_f2"]
+script = ExtResource("2_attack")
+resource_name = "cone_chain_last"
+kind = 3
+anim = &"attack2"
+trigger_range = 220.0
+windup = 0.6
+radius = 250.0
+angle_degrees = 130.0
+damage = 15
+cooldown = 1.6
+recovery = 0.9
+frame_hp_frac = 0.25
+bypass_cap = true
+chain_repeat = true
+
+[sub_resource type="Resource" id="Boss_cone_f1"]
+script = ExtResource("2_attack")
+resource_name = "cone_chain_mid"
+kind = 3
+anim = &"attack2"
+trigger_range = 220.0
+windup = 0.5
+radius = 240.0
+angle_degrees = 110.0
+damage = 12
+cooldown = 1.6
+recovery = 0.35
+frame_hp_frac = 0.11
+bypass_cap = true
+chain_repeat = true
+follow_up = SubResource("Boss_cone_f2")
+follow_gap = 0.35
+
 [sub_resource type="Resource" id="Boss_cone"]
 script = ExtResource("2_attack")
 kind = 3
@@ -68,8 +102,11 @@ radius = 240.0
 angle_degrees = 110.0
 damage = 20
 cooldown = 1.6
-recovery = 0.9
+recovery = 0.4
 bypass_cap = true
+chain_repeat = true
+follow_up = SubResource("Boss_cone_f1")
+follow_gap = 0.35
 
 [sub_resource type="Resource" id="Boss_charge_read_follow"]
 script = ExtResource("2_attack")

@@ -3,6 +3,7 @@ extends RefCounted
 ## 간판 기술 어려움·지옥판 (AttackLevelData, EnemyAttackData.level_up): 우두머리 데이터 사본의 공격 가운데 level_up이 있는 것만
 ## 난이도 배율로 키운다. 또 follow_min_level이 이 단계보다 높은 이어치기는 떼어 홑공격으로 (보통 = 틈, 이어치기는 어려움 수단).
 ## 보스 틀(BossFrameData.read_level)이 걸린 우두머리는 피한 자리 이어치기(follow_by_level)만 그 단계 것부터 (보통에서도, 키우기는 그대로).
+## 보스 틀 몰아치기(BossFrameData.gap_mult): 모든 공격 쿨타임과 마지막 타 회복(이어치기 안 틈·빗나간 돌진 회복은 그대로) × gap_mult.
 ## 할 것이 없으면 원본 그대로. 원본 .tres는 건드리지 않는다.
 ## StageApply.difficulty가 무작위 기술 뽑기(BossDraw) 뒤, 단계 배율(DifficultyCurve) 전에 부른다.
 
@@ -12,15 +13,16 @@ const MIN_FOLLOW_GAP := 0.3
 
 static func apply(e: EnemyData, level: int) -> EnemyData:
 	var rl := read_level(e, level)
-	if e == null or not ((rl > 0 and _has_level_up(e)) or _has_gate_above(e, level)):
+	var gm := gap_mult(e)
+	if e == null or not ((rl > 0 and _has_level_up(e)) or _has_gate_above(e, level) or gm != 1.0):
 		return e
 	var c := e.duplicate() as EnemyData
 	var done := {}
 	if e.attack:
-		c.attack = _attack(e.attack, level, done, rl)
+		c.attack = _attack(e.attack, level, done, rl, gm)
 	var pats: Array[EnemyAttackData] = []
 	for p in e.patterns:
-		pats.append(_attack(p, level, done, rl))
+		pats.append(_attack(p, level, done, rl, gm))
 	c.patterns = pats
 	var phases: Array[BossPhaseData] = []
 	for ph in e.phases:
@@ -30,7 +32,7 @@ static func apply(e: EnemyData, level: int) -> EnemyData:
 		var pc := ph.duplicate() as BossPhaseData
 		var pp: Array[EnemyAttackData] = []
 		for p in ph.patterns:
-			pp.append(_attack(p, level, done, rl))
+			pp.append(_attack(p, level, done, rl, gm))
 		pc.patterns = pp
 		phases.append(pc)
 	c.phases = phases
@@ -41,6 +43,12 @@ static func apply(e: EnemyData, level: int) -> EnemyData:
 static func read_level(e: EnemyData, level: int) -> int:
 	var f := e.boss_feel.frame if e and e.boss_feel else null
 	return maxi(level, f.read_level) if f else level
+
+
+## 공격 사이 틈 배율: 보스 틀이면 gap_mult, 아니면 1.
+static func gap_mult(e: EnemyData) -> float:
+	var f := e.boss_feel.frame if e and e.boss_feel else null
+	return f.gap_mult if f else 1.0
 
 
 static func _has_level_up(e: EnemyData) -> bool:
@@ -69,8 +77,8 @@ static func _any(e: EnemyData, f: Callable) -> bool:
 	return false
 
 
-## 공격 사본 (같은 공격·이어치기는 같은 사본: 데이터 비교가 그대로 맞게). rl = 피한 자리 이어치기 단계 (read_level).
-static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = -1) -> EnemyAttackData:
+## 공격 사본 (같은 공격·이어치기는 같은 사본: 데이터 비교가 그대로 맞게). rl = 피한 자리 이어치기 단계 (read_level), gm = 틈 배율 (gap_mult).
+static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = -1, gm: float = 1.0) -> EnemyAttackData:
 	rl = maxi(rl, level)
 	if a == null:
 		return null
@@ -100,7 +108,7 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = 
 			c.marks = u.marks_by_level[level]
 		if not u.shots_add_by_level.is_empty():
 			c.shot_count = a.shot_count + u.shots_add_by_level[mini(level, u.shots_add_by_level.size() - 1)]
-	c.follow_up = _attack(a.follow_up, level, done, rl)
+	c.follow_up = _attack(a.follow_up, level, done, rl, gm)
 	if a.follow_up and level < a.follow_min_level:  # 이 단계에선 홑공격: 이어치기 떼고 때릴 틈
 		c.follow_up = null
 		c.recovery = maxf(c.recovery, a.solo_recovery)
@@ -113,8 +121,12 @@ static func _attack(a: EnemyAttackData, level: int, done: Dictionary, rl: int = 
 		c.chain_repeat = true
 	var fu := a.level_up if rl > 0 else null  # 보스 틀: 보통에서도 피한 자리 이어치기 (키우기 u는 level 그대로)
 	if fu and c.follow_up == null and rl < fu.follow_by_level.size() and fu.follow_by_level[rl]:
-		c.follow_up = _attack(fu.follow_by_level[rl], level, done, rl)
+		c.follow_up = _attack(fu.follow_by_level[rl], level, done, rl, gm)
 		c.follow_gap = maxf(fu.follow_by_level_gap, MIN_FOLLOW_GAP)
 		c.follow_if_evaded = true
 		c.chain_repeat = c.follow_up.kind == c.kind  # 같은 꼴은 일부러 잇는 다시 겨눔 (리듬 규칙 '종류 다름'에서 뺌, 격노가 또 잇지 않게)
+	if gm != 1.0:  # 보스 틀 몰아치기: 공격 사이 틈만 (이어치기 안 틈은 follow_gap이라 그대로)
+		c.cooldown *= gm
+		if c.follow_up == null or c.follow_if_evaded:
+			c.recovery *= gm
 	return c
