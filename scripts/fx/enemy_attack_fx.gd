@@ -10,6 +10,12 @@ const STRIP_WIDTH_K := 1.5
 ## 부채꼴 자취: 그림 가운데가 판정 길이의 이 비율 자리, 칠해진 지름 = 길이 × FAN_SIZE_K (초승달 앞끝이 판정 끝 근처).
 const FAN_CENTER_K := 0.35
 const FAN_SIZE_K := 1.3
+## 예고 기운 고리의 칠해진 반지름 = 몸 반지름 × 이 배율 (정예는 작게, 대장은 크게 — 덩치 따라).
+const AURA_BODY_K := 2.2
+## 판정에 안 맞추는 그림(맞닿음·총구)의 크기 기준 몸 반지름 (중장·대장 46px = 배율 1). 배율 상·하한.
+const REF_BODY := 46.0
+const BODY_SCALE_MIN := 0.6
+const BODY_SCALE_MAX := 1.6
 
 
 ## 공격 하나의 칸 그림 (제 칸 → 군대 벌).
@@ -26,11 +32,11 @@ static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> S
 ## 그릴 자리 (순수 계산, 시험용): {strip: bool, a, b, w} 또는 {pos, dir, fit}. fit = 그림 반지름(px, 판정 맞춤).
 ## origin = 공격을 겨눈 자리(몸), target = 예고 자리, aim = 겨눈 방향.
 static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, target: Vector2, aim: Vector2,
-		scale: float = 1.0) -> Dictionary:
+		scale: float = 1.0, body: float = 0.0) -> Dictionary:
 	var kind := int(d.kind)
 	var line := kind == K.CHARGE or kind == K.THRUST or kind == K.PULL
-	if slot == EnemyFxSet.Slot.WINDUP:  # 몸 둘레에 모이는 기운
-		return {"strip": false, "pos": origin, "dir": aim, "fit": 0.0}
+	if slot == EnemyFxSet.Slot.WINDUP:  # 몸 둘레에 모이는 기운 (body = 몸 반지름, 0이면 데이터 크기)
+		return {"strip": false, "pos": origin, "dir": aim, "fit": body * AURA_BODY_K}
 	if slot == EnemyFxSet.Slot.STRIKE:
 		if line:  # 찌르기·돌진·끌기: 판정 길을 따라 펼쳐지는 띠
 			return {"strip": true, "a": origin, "b": origin + aim * d.length, "w": d.width * STRIP_WIDTH_K}
@@ -98,7 +104,8 @@ static func windup(e: Enemy) -> void:
 	var fx := _fx_of(e)
 	var v := pick(d, fx, EnemyFxSet.Slot.WINDUP)
 	if v:
-		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir), _scale(fx))
+		var sc := _scale(e, fx)
+		play(v, plan(EnemyFxSet.Slot.WINDUP, d, e.global_position, e.attack.target_point, e.attack.aim_dir, sc, _body(e)), sc)
 
 
 ## 타격(발사) 순간 (EnemyActions.on_attack_result, 몸이 돌진하기 전).
@@ -114,10 +121,15 @@ static func strike(e: Enemy) -> void:
 		origin = e.global_position
 	elif d.kind == K.SHOOT:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
-	var sc := _scale(fx)
+	var sc := _scale(e, fx)
 	play(s, plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
 	play(i, plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
 
 
-static func _scale(fx: EnemyFxSet) -> float:
-	return fx.size_scale if fx else 1.0
+static func _body(e: Enemy) -> float:
+	return e.body_radius * e.size_mult
+
+
+## 그림 배율 = 벌 배율 × 덩치 (몸 반지름 / REF_BODY, 상·하한).
+static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
+	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, BODY_SCALE_MAX)

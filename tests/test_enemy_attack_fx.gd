@@ -62,6 +62,13 @@ func test_slam_lands_on_tell_and_cone_faces_aim() -> void:
 	assert_bool(EnemyAttackFx.plan(SLOT.IMPACT, _attack(KIND.SHOOT), Vector2.ZERO, Vector2.ZERO, Vector2.UP).is_empty()).is_true()
 
 
+func test_windup_ring_follows_body_size() -> void:
+	var small := EnemyAttackFx.plan(SLOT.WINDUP, _attack(KIND.CONE), Vector2.ZERO, Vector2.ZERO, Vector2.UP, 1.0, 26.0)
+	var big := EnemyAttackFx.plan(SLOT.WINDUP, _attack(KIND.CONE), Vector2.ZERO, Vector2.ZERO, Vector2.UP, 1.0, 70.0)
+	assert_float(float(big["fit"])).is_equal(70.0 * EnemyAttackFx.AURA_BODY_K)
+	assert_float(float(small["fit"])).is_less(float(big["fit"]))
+
+
 func test_play_draws_on_enemy_layer_above_bodies() -> void:
 	var fb: Feedback = auto_free(Feedback.new())
 	fb.fx = FxLayer.new()
