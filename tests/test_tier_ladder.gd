@@ -79,3 +79,17 @@ func test_affix_rim_survives_the_ladder() -> void:
 	var m := EnemyLook.material_for(d, affix)
 	assert_that(m.get_shader_parameter("rim_color")).is_equal(affix.rim_color)
 	assert_float(float(m.get_shader_parameter("rim_width")) * d.sprite_scale).is_equal_approx(LADDER.rim_px[1] + 2.0 * d.sprite_scale, 0.001)
+
+
+## 판이 끝나 Main이 나가면 전장 겉모습 전역 값(또렷하게·등급 사다리·우두머리 대비색)이 모두 비워진다 (19.1.1 Codex low).
+func test_main_exit_clears_stage_look_globals() -> void:
+	var main := Node2D.new()
+	main.set_script(load("res://scripts/game/main.gd"))
+	EnemyLook.clarity = load("res://data/stages/noryang_1598.tres").enemy_clarity
+	EnemyLook.tier_look = LADDER
+	BossInk.stage_color = Color(0.8, 0.6, 0.2, 1.0)
+	main.notification(Node.NOTIFICATION_EXIT_TREE)
+	main.free()
+	assert_object(EnemyLook.clarity).is_null()
+	assert_object(EnemyLook.tier_look).is_null()
+	assert_that(BossInk.stage_color).is_equal(Color(0, 0, 0, 0))
