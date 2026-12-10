@@ -13,7 +13,8 @@ extends Resource
 ## 무력화가 아닐 때 받는 체력 피해 배율.
 @export var armor: float = 0.9
 ## 우두머리 체력 배율 (BossHpScale, 영웅 배율에 곱함). 12-09: 틀이 35% 채우기를 빼 싸움이 7~13초 짧아짐(60 vs 68~73초) → +15%.
-@export var hp_mult: float = 1.15
+## 12-10 적장 이빨 (욕심 벌·몰아치기·비켜서기로 맞는 틈이 줄어든 뒤) 다시 +25% → 1.15 × 1.25 ≈ 1.44.
+@export var hp_mult: float = 1.44
 
 @export_group("평소 공격 두 박자 (12-09 적장 위협)")
 ## 큰 수 (큰 한 방 문턱 BigHit.is_big 이상, 필살 사슬 밖) 피해 = 영웅 최대 체력 × 이 값 (데이터 피해보다 약해지지 않음).

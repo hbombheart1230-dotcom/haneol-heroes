@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 보스 틀 적장 위협 수단 (12-09, 보통부터 — 틀이 걸린 우두머리만): 내닫기 읽기 (피한 자리 이어치기·내닫기 끝 다시 겨눔·무적 끝에 침,
 ## 필살 사슬 포함), 자기 붙잡기 절반 (hold_scale), 두 박자 예고 (작은 수 0.45~0.6초·큰 수 1.0~1.3초 + 늦게 치기, 큰 수 피해 영웅 체력 40%),
-## 체력 +15% (hp_mult). 틀 없는 우두머리는 그대로.
+## 체력 배율 (hp_mult 1.44 = +15% × +25%). 틀 없는 우두머리는 그대로.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const BOSS := preload("res://data/enemies/waegun_commander.tres")
@@ -83,10 +83,10 @@ func _all_attacks(d: EnemyData) -> Array[EnemyAttackData]:
 func test_hp_mult_framed_only() -> void:
 	var hero := load("res://data/heroes/yi_sun_sin.tres") as HeroData
 	var u := UnframedBoss.of(BOSS)
-	assert_float(FRAME.hp_mult).is_equal_approx(1.15, 0.001)
-	assert_float(BossHpScale.mult(BOSS, hero)).is_equal_approx(BossHpScale.mult(u, hero) * 1.15, 0.001)
-	assert_int(BossHpScale.for_hero(BOSS, hero).max_hp).is_equal(roundi(BOSS.max_hp * BossHpScale.mult(u, hero) * 1.15))
-	assert_float(BossHpScale.mult(BOSS, null)).is_equal_approx(1.15, 0.001)
+	assert_float(FRAME.hp_mult).is_equal_approx(1.44, 0.001)  # 1.15 × 1.25 (12-10 적장 이빨)
+	assert_float(BossHpScale.mult(BOSS, hero)).is_equal_approx(BossHpScale.mult(u, hero) * FRAME.hp_mult, 0.001)
+	assert_int(BossHpScale.for_hero(BOSS, hero).max_hp).is_equal(roundi(BOSS.max_hp * BossHpScale.mult(u, hero) * FRAME.hp_mult))
+	assert_float(BossHpScale.mult(BOSS, null)).is_equal_approx(FRAME.hp_mult, 0.001)
 	assert_float(BossHpScale.mult(u, null)).is_equal(1.0)
 	var other := load("res://data/enemies/boss_general.tres") as EnemyData
 	assert_float(BossHpScale.frame_mult(other)).is_equal(1.0)
