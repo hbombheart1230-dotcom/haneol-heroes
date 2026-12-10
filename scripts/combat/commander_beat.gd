@@ -67,6 +67,8 @@ static func join(e: Enemy, d: CommanderThreatData) -> void:
 	var picks := pick(EnemySteer.peers(e.get_tree()), p.global_position, d)
 	for o: Enemy in picks:
 		var a := o.attack
+		if not a.data.bypass_cap and EnemyAttack.active_windups + WindupReserve.slots() >= EnemyAttack.max_concurrent:
+			break  # 동시 예고 상한은 지킨다 (평소 시작 문과 같음, 시험 trio max_threats 12-10)
 		if not a.begin_windup(o.global_position, p):
 			continue
 		if left > a._timer:  # 같은 박자에 떨어지게: 졸병 고리를 적장 남은 예고 길이로 (더 읽기 쉬워짐)
