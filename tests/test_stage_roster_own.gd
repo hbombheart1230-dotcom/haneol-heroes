@@ -12,7 +12,7 @@ const COPIES := [
 	["yodong_ring_rider", "manchuria_ring_rider", "yodong_rider"],
 	["silla_elite_captain", "elite_warrior_captain", "silla_elite_captain"],
 	["tsushima_elite_captain", "waegun_captain", "tsushima_elite_captain"],
-	["fg_call_soldier", "chaser", "fg_soldier"],
+	["fg_call_soldier", "chaser", "fg_call_soldier"],  # 12-10 밝기 고름: fg_soldier 사본 시트 (빌려 쓰는 전장 밝기 따로)
 ]
 ## 전장마다 (끝까지 따라간 자료에) 나오면 안 되는 경로 조각.
 const BANNED := {
