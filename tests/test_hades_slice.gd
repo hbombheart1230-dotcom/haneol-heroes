@@ -189,7 +189,8 @@ func test_unified_telegraph_rule() -> void:
 			atks.append_array(ph.patterns)
 		for a in atks:
 			if a:
-				assert_float((a as EnemyAttackData).windup).override_failure_message(f).is_greater_equal(ai.min_windup)
+				var lo := ai.min_windup if not (d.boss_feel and d.boss_feel.frame) else UnframedBoss.min_windup(d, a)  # 보스 틀은 두 박자 (작은 수 0.45, 메인 12-09 승인)
+				assert_float((a as EnemyAttackData).windup).override_failure_message(f).is_greater_equal(lo)
 	for k in ai.attack_sfx.keys():
 		assert_str(String(ai.attack_sfx[k][0])).is_equal("e_windup")
 	var atk := EnemyAttack.new(SOLDIER.attack)
@@ -212,14 +213,15 @@ func test_waegun_hits_are_10_to_30_percent() -> void:
 
 
 func test_boss_phase_thresholds() -> void:
+	# 와키자카는 보스 틀 (메인 12-09 승인): 단계 하나 50% (광폭과 같은 때), 빨라짐은 광폭 한 곳이라 쿨타임 배율 1.
 	var ph: Array[BossPhaseData] = COMMANDER.phases
-	assert_int(ph.size()).is_equal(2)
+	assert_int(ph.size()).is_equal(1)
+	assert_float(ph[0].hp_frac).is_equal(0.5)
 	assert_int(BossPhases.due(ph, 0, 0.9)).is_equal(0)
-	assert_int(BossPhases.due(ph, 0, 0.6)).is_equal(1)
-	assert_int(BossPhases.due(ph, 1, 0.6)).is_equal(1)
-	assert_int(BossPhases.due(ph, 0, 0.2)).is_equal(2)  # 한 번에 두 단계
-	var scaled := BossPhases.scaled_patterns(ph[1].patterns, ph[1].cooldown_mult)
-	assert_float((scaled[0] as EnemyAttackData).cooldown).is_less((ph[1].patterns[0] as EnemyAttackData).cooldown)
+	assert_int(BossPhases.due(ph, 0, 0.4)).is_equal(1)
+	assert_int(BossPhases.due(ph, 1, 0.2)).is_equal(1)
+	var scaled := BossPhases.scaled_patterns(ph[0].patterns, ph[0].cooldown_mult)
+	assert_float((scaled[0] as EnemyAttackData).cooldown).is_less_equal((ph[0].patterns[0] as EnemyAttackData).cooldown)
 
 
 ## 보스가 66% 아래로: 공격이 셋으로 늘고, 잠깐 무적, 부하 넷이 예고 뒤 온다.
@@ -234,11 +236,11 @@ func test_boss_enters_phase_two_and_summons() -> void:
 	var boss := sp.spawn_at(COMMANDER, Vector2(200, 0))
 	boss.set_physics_process(false)
 	assert_int(boss.attack.patterns.size()).is_equal(COMMANDER.patterns.size())
-	boss.health.damage(roundi(boss.health.max * 0.4))
+	boss.health.damage(roundi(boss.health.max * 0.55))  # 보스 틀 단계는 50% (메인 12-09 승인)
 	assert_int(boss.phase_index).is_equal(1)
 	assert_int(boss.attack.patterns.size()).is_equal(COMMANDER.phases[0].patterns.size())  # 단계마다 공격 목록이 바뀐다 (군기 꽂기·먼 돌진 포함)
 	assert_float(boss.phase_invuln).is_greater(0.0)
-	assert_int(sp._warnings).is_equal(COMMANDER.phases[0].summon.size())  # 연출 없이(spawn_at) 부르면 바로 소환
+	assert_int(sp._warnings).is_equal(0)  # 보스 틀: 단계 부하 없음 (부하는 광폭 7초 동안만, 메인 12-09 승인)
 	var hp := boss.health.current
 	boss._update_damage_mult()
 	boss.health.damage(50)
