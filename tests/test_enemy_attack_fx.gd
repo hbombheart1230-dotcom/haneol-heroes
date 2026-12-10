@@ -62,16 +62,22 @@ func test_slam_lands_on_tell_and_cone_faces_aim() -> void:
 	assert_bool(EnemyAttackFx.plan(SLOT.IMPACT, _attack(KIND.SHOOT), Vector2.ZERO, Vector2.ZERO, Vector2.UP).is_empty()).is_true()
 
 
-func test_play_draws_through_hero_decals() -> void:
+func test_play_draws_on_enemy_layer_above_bodies() -> void:
 	var fb: Feedback = auto_free(Feedback.new())
 	fb.fx = FxLayer.new()
 	fb.add_child(fb.fx)
 	add_child(fb)
 	var v := _vfx()
 	EnemyAttackFx.play(v, EnemyAttackFx.plan(SLOT.STRIKE, _attack(KIND.CHARGE), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT), 1.0)
-	assert_int(fb.decals.strip_count()).is_equal(1)
+	var dec := EnemyAttackFx.layer()
+	assert_object(dec).is_not_same(fb.decals)  # 몸 위 층 (기술 그림은 몸 아래)
+	assert_object(dec.get_parent()).is_same(fb.fx)
+	assert_bool(dec.z_as_relative).is_true()
+	assert_int(dec.strip_count()).is_equal(1)
+	assert_int(fb.decals.strip_count()).is_equal(0)
 	EnemyAttackFx.play(v, EnemyAttackFx.plan(SLOT.IMPACT, _attack(KIND.SLAM), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT), 1.0)
-	assert_int(fb.decals.count()).is_greater_equal(1)
+	assert_int(dec.count()).is_greater_equal(1)
+	assert_object(EnemyAttackFx.layer()).is_same(dec)  # 한 번만 만든다
 	EnemyAttackFx.play(null, {}, 1.0)  # 빈 칸·빈 계획은 아무것도 안 함
 
 

@@ -1,6 +1,6 @@
 class_name EnemyAttackFx
 extends RefCounted
-## 지휘관 공격 이펙트 (정예·중장·대장, 겉모습만): 영웅 기술과 같은 길(Feedback.vfx_burst·vfx_strip_for → VfxDecals)로
+## 지휘관 공격 이펙트 (정예·중장·대장, 겉모습만): 영웅 기술과 같은 그리기(VfxDecals.burst·strip_for, 같은 수묵 셰이더)로
 ## 예고 꾸밈 · 휘두름 자취 · 맞닿음 터짐을 그린다. 판정·시간은 건드리지 않는다 (EnemyAttack이 정한 자리·방향을 읽기만).
 ## 그림 고르기: 공격 제 칸(EnemyAttackData.windup_vfx…) → 적의 군대 벌(EnemyData.attack_fx, 꼴마다).
 
@@ -57,15 +57,35 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 
 ## 그림 하나를 계획대로 (fit이 0이면 데이터 크기 × 벌 배율).
 static func play(v: SkillVfxData, p: Dictionary, scale: float) -> void:
-	if v == null or p.is_empty():
+	var dec := layer()
+	if v == null or p.is_empty() or dec == null:
 		return
 	if bool(p["strip"]):
-		Feedback.vfx_strip_for(v, p["a"], p["b"], 0, float(p["w"]))
+		dec.strip_for(v, p["a"], p["b"], 0, float(p["w"]))
 		return
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:
 		fit = v.decal_size * scale * v.art_fill * 0.5
-	Feedback.vfx_burst(v, p["pos"], p["dir"], 0, fit)
+	dec.burst(v, p["pos"], p["dir"], 0, fit)
+
+
+## 지휘관 이펙트 층: 영웅 기술 그림(Feedback.decals)과 같은 VfxDecals를 하나 더, FxLayer 높이에 (적·영웅 몸 위).
+## 기술 그림은 몸 아래로 내리지만(SkillArtLayer) 적 공격은 몸 위여야 보인다 (명량 구루시마는 갑판이 바닥 층을 덮음).
+## 바닥 자국(VfxGround)은 그 안에서 늘 바닥 층. 비어 있으면 그리지 않는다 (그리기 호출 0).
+const LAYER_META := &"enemy_attack_decals"
+
+
+static func layer() -> VfxDecals:
+	var f := Feedback.instance
+	if f == null or f.fx == null:
+		return null
+	if f.has_meta(LAYER_META) and is_instance_valid(f.get_meta(LAYER_META)):
+		return f.get_meta(LAYER_META) as VfxDecals
+	var dec := VfxDecals.new(f.feel)
+	dec.name = "EnemyAttackDecals"
+	f.fx.add_child(dec)
+	f.set_meta(LAYER_META, dec)
+	return dec
 
 
 static func _fx_of(e: Enemy) -> EnemyFxSet:
