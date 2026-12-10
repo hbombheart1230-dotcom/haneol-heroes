@@ -55,6 +55,36 @@
 [ext_resource type="Resource" path="res://data/ui/select_auras/yi_sun_sin.tres" id="select_aura"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_sun_sin_pado_pillar.tres" id="vs_pado_pillar"]
 [ext_resource type="Resource" path="res://data/heroes/look/yi_sun_sin.tres" id="look_growth"]
+[ext_resource type="Script" path="res://scripts/data/stage_accent.gd" id="acc_script"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/yi_ring_reverse.tres" id="acc_ring"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/yi_water_pillar.tres" id="acc_pillar"]
+[ext_resource type="Resource" path="res://data/vfx/stage_look/yi_tidal_crest_bright.tres" id="acc_crest"]
+
+[sub_resource type="Resource" id="acc_c1"]
+script = ExtResource("acc_script")
+from_stage = 1
+vfx = ExtResource("acc_ring")
+points = PackedVector2Array(0, 0)
+size_k = 0.3
+
+[sub_resource type="Resource" id="acc_c2"]
+script = ExtResource("acc_script")
+from_stage = 2
+vfx = ExtResource("acc_pillar")
+points = PackedVector2Array(0.2, -1.0, 0.2, 1.0)
+size_k = 0.55
+delay = 0.08
+step = 0.05
+
+[sub_resource type="Resource" id="acc_c3"]
+script = ExtResource("acc_script")
+from_stage = 3
+vfx = ExtResource("acc_crest")
+points = PackedVector2Array(0.95, -1.15, 1.25, -0.65, 1.4, 0, 1.25, 0.65, 0.95, 1.15)
+size_k = 0.32
+step = 0.02
+dir_mode = 1
+
 [sub_resource type="Resource" id="Attack_yi"]
 script = ExtResource("2_attack")
 step_in_against_input = -0.3
@@ -198,6 +228,9 @@ range_rings = false
 hero_over_fx = true
 cast_lead = 0.05
 finish_wave = ExtResource("art_tidal_crest_1")
+finish_life = 0.6
+finish_harm = 0.4
+finish_tail_by_stage = PackedFloat32Array(1, 1, 1, 1, 1.6)
 path_tex = ExtResource("wave_band")
 look = ExtResource("storm_look")
 
@@ -235,6 +268,11 @@ body_motion = ExtResource("bm_blink")
 jet_tex = ExtResource("jet_wave")
 jet_width = 200.0
 jet_core = 0.5
+jet_by_stage = PackedFloat32Array(1.3, 1.35, 1.4, 1.45, 1.5)
+ring_by_stage = PackedFloat32Array(1.1, 1.15, 1.2, 1.25, 1.3)
+dragon = ExtResource("ink_dragon")
+dragon_from_stage = 4
+accents = Array[ExtResource("acc_script")]([SubResource("acc_c1"), SubResource("acc_c2"), SubResource("acc_c3")])
 
 [sub_resource type="Resource" id="Kit_yi"]
 script = ExtResource("3_kit")

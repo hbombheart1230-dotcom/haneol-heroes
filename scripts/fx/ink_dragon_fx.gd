@@ -12,10 +12,12 @@ var reach: float = 200.0
 var half: float = 1.3
 ## 1이면 각도가 커지는 쪽으로 휘감는다, -1이면 반대 (오른쪽을 볼 때 1).
 var side: float = 1.0
+## 성장 단계 크기 배율 (InkDragonData.size_by_stage).
+var size_k: float = 1.0
 var _t: float = 0.0
 
 
-static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float) -> InkDragonFx:
+static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: Vector2, p_reach: float, deg: float, level: int = 0) -> InkDragonFx:
 	if d == null or d.body_tex == null or ctx == null or ctx.player == null or not ctx.player.is_inside_tree():
 		return null
 	var fx := InkDragonFx.new()
@@ -23,6 +25,7 @@ static func spawn(ctx: SkillContext, d: InkDragonData, center: Vector2, p_dir: V
 	fx.dir = p_dir.normalized()
 	fx.reach = p_reach
 	fx.half = deg_to_rad(deg) * 0.5
+	fx.size_k = GrowthStep.k(d.size_by_stage, level)
 	fx.side = sweep_side(fx.dir, fx.half)
 	fx.z_index = 5  # 기술 그림 층 (FanWaveFx와 같음)
 	ctx.add_to_world(fx, center)
@@ -95,7 +98,7 @@ func _draw() -> void:
 			var tan := (point(q + 0.01) - point(q - 0.01)).normalized()
 			var n := Vector2(-tan.y, tan.x) * side
 			var u := 1.0 - (h - q) / maxf(data.body_len, 0.001)  # 머리 쪽 = 띠 그림의 큰 물마루
-			var w := data.body_width * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
+			var w := data.body_width * size_k * (0.5 + 0.5 * clampf(u, 0.0, 1.0))
 			pts.append(at - n * w * 0.5)
 			pts.append(at + n * w * 0.5)
 			uvs.append(Vector2(u, 0.0))
@@ -111,6 +114,6 @@ func _draw() -> void:
 		var at := point(h)
 		var tan := (point(h + 0.01) - point(h - 0.01)).normalized()
 		draw_set_transform(at, tan.angle() - data.head_angle * side, Vector2(1.0, side))
-		var s := data.head_size * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
+		var s := data.head_size * size_k * lerpf(0.5, 1.0, clampf(h / maxf(data.rise, 0.001), 0.0, 1.0))
 		draw_texture_rect(data.head_tex, Rect2(Vector2(-s.x * data.head_neck, -s.y * 0.5), s), false, col)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

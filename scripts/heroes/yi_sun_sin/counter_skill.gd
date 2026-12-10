@@ -29,6 +29,18 @@ extends SkillDef
 @export var jet_time: float = 0.45
 ## 물줄기 밝은 심 (나가는 쪽 좁고 밝게, 12-09 Codex '쏘는 순간 심을 밝게'): 폭 배율, 0 = 끔. 소용돌이 앞까지만.
 @export var jet_core: float = 0.0
+## 성장 단계(0~4)마다 물줄기 폭 배율, 양옆 갈래 물줄기 수 (짝수, jet_fork_deg씩 벌림). 그림만 (12-10).
+@export var jet_by_stage: PackedFloat32Array = PackedFloat32Array()
+@export var jet_forks_by_stage: PackedInt32Array = PackedInt32Array()
+@export var jet_fork_deg: float = 12.0
+## 성장 단계마다 끝 소용돌이(맞춤 반경 vfx_fit) 배율. 무대 장치 반응 반경은 그대로. 비면 1.
+@export var ring_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 단계마다 새로 얹는 모양 (StageLookFx.play_growth, 첫 벰에 몸 자리 기준 · 반경 배수). 물보라와 겹치지 않는 자리로. 비면 없음.
+@export var accents: Array[StageAccent] = []
+## 이 단계부터 소용돌이 뒤에 해룡참 먹물 용이 부채를 휘감으며 솟는다 (dragon_delay초 뒤, 그림만, 12-10 Codex '용 머리·목'). -1 = 끔.
+@export var dragon: InkDragonData
+@export var dragon_from_stage: int = -1
+@export var dragon_delay: float = 0.2
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
@@ -141,13 +153,28 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		ctx.fx.add_slash(a, b, 18.0, 0.22, fx_color)
 	if k == 0 and not light_follow:
 		var va := vfx_ahead if vfx_ahead >= 0.0 else impact_ahead
-		var vf := vfx_fit if vfx_fit >= 0.0 else impact_fit
+		var vf := (vfx_fit if vfx_fit >= 0.0 else impact_fit) * GrowthStep.k(ring_by_stage, vfx_level)
 		ctx.impact(center + dir * radius * va, dir, radius * vf, -1.0, center + dir * radius * impact_ahead, radius * impact_fit)
 		if jet_tex:
-			Feedback.vfx_strip(jet_tex, center + dir * 24.0, center + dir * (radius + ring_edge_px), jet_width, jet_time, 0.06, 1.3)
-			if jet_core > 0.0:
-				Feedback.vfx_strip(jet_tex, center + dir * 16.0, center + dir * (radius + ring_edge_px), jet_width * jet_core, jet_time * 0.85, 0.03, 2.1)
+			_jet(center, dir)
+		StageLookFx.play_growth(accents, vfx_level, center, dir, radius)
+		if dragon and GrowthStep.on(dragon_from_stage, vfx_level):
+			var lv := vfx_level
+			TickDelay.after(ctx.player, dragon_delay, func() -> void:
+				InkDragonFx.spawn(ctx, dragon, center, dir, radius + ring_edge_px, cone_deg, lv))
 	return n
+
+
+## 울돌목 물줄기: 단계마다 굵게, jet_fork_from_stage부터 양옆 갈래 둘 (그림만).
+func _jet(center: Vector2, dir: Vector2) -> void:
+	var w := jet_width * GrowthStep.k(jet_by_stage, vfx_level)
+	var end := radius + ring_edge_px
+	Feedback.vfx_strip(jet_tex, center + dir * 24.0, center + dir * end, w, jet_time, 0.06, 1.3)
+	if jet_core > 0.0:
+		Feedback.vfx_strip(jet_tex, center + dir * 16.0, center + dir * end, w * jet_core, jet_time * 0.85, 0.03, 2.1)
+	for i in GrowthStep.n(jet_forks_by_stage, vfx_level, 0):
+		var d := dir.rotated(deg_to_rad(jet_fork_deg) * (i / 2 + 1) * (1.0 if i % 2 == 0 else -1.0))
+		Feedback.vfx_strip(jet_tex, center + d * 30.0, center + d * end * (0.92 - 0.08 * (i / 2)), w * 0.55, jet_time * 0.9, 0.06, 1.5)
 
 
 func _blades(ctx: SkillContext) -> void:
