@@ -7,6 +7,8 @@ extends RefCounted
 
 const DATA_PATH := "res://data/combat/offscreen_catchup.tres"
 const SINCE := &"offscreen_since"
+## 이 초보다 오래 안 물었으면 밖에 있던 시간을 처음부터 다시 센다.
+const GAP := 0.1
 
 static var _data: OffscreenCatchupData
 
@@ -60,20 +62,39 @@ static func is_ranged(e: Enemy) -> bool:
 	return a != null and a.kind == EnemyAttackData.Kind.SHOOT
 
 
-## 이번 틱 이동 배율 (1 = 평소). 밖에 delay초 넘게 있으면 mult_for. 화면 안이면 시각을 지운다.
+## 이번 틱 이동 배율 (1 = 평소). 밖에 delay초 넘게 '이어서' 있으면 mult_for. 화면 안이면 시각을 지운다.
+## 원거리는 화면 안쪽 ranged_inset px까지 와야 '안' (가장자리 바깥 띠에 반쯤 걸쳐 서지 않게, 독립 검토).
+## meta = Vector2(밖에서 센 처음 시각, 마지막으로 본 시각): 공격·내닫기 등으로 이 길을 안 지난 틈이 GAP초를 넘으면 처음부터 다시 센다
+## (그 사이 화면에 들어왔다 나갔을 수 있으니, 독립 검토).
 static func mult(e: Enemy) -> float:
 	var d := get_default()
 	if d == null or not d.enabled or not e.is_inside_tree():
 		return 1.0
-	if not eligible(e) or not is_off(e.get_viewport(), e.global_position, d.margin):
+	var m := -d.ranged_inset if e.data and is_ranged(e) else d.margin
+	if not eligible(e) or not is_off(e.get_viewport(), e.global_position, m):
 		if e.has_meta(SINCE):
 			e.remove_meta(SINCE)
 		return 1.0
 	var now := EnemyAttack.now_sec()
-	if not e.has_meta(SINCE):
-		e.set_meta(SINCE, now)
+	var s: Vector2 = e.get_meta(SINCE, Vector2(now, now))
+	if now - s.y > GAP:
+		s.x = now
+	e.set_meta(SINCE, Vector2(s.x, now))
+	return mult_for(e, d) if now - s.x >= d.delay else 1.0
+
+
+## 대형 가운데 (FormationBrain._move_anchor): 다가올 때만, 구성원 종류 배율, delay는 대형이 센다. 끔·뺀 구성원이면 1.
+static func anchor_mult(member: EnemyData, approaching: bool, off_for: float) -> float:
+	var d := get_default()
+	if d == null or not d.enabled or member == null or member.offscreen_exempt or not approaching or off_for < d.delay:
 		return 1.0
-	return mult_for(e, d) if now - float(e.get_meta(SINCE)) >= d.delay else 1.0
+	var k := d.mult_normal
+	var a := member.attack
+	if member.preferred_range > 0.0 or (a != null and a.kind == EnemyAttackData.Kind.SHOOT):
+		k = maxf(k, d.mult_ranged)
+	if member.is_elite or member.boss_feel != null or member.super_armor:
+		k = maxf(k, d.mult_hard)
+	return k
 
 
 ## 거리 유지형이 화면 안 가장자리(edge_keep 안쪽)에 있어 물러나면 화면 밖으로 나갈 때: 물러나지 않고 선다.

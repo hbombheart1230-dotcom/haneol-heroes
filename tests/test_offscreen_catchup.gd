@@ -57,6 +57,15 @@ func _enemy(data: EnemyData, pos: Vector2) -> Enemy:
 	return e
 
 
+## 틱마다(1/60초) list 모두에 mult를 물으며 시각을 to까지 굴린다. 반환: 마지막 배율들.
+func _roll(list: Array, to: float) -> Array:
+	var out := []
+	while t < to - 0.0001:
+		t = minf(t + 1.0 / 60.0, to)
+		out = list.map(func(e: Enemy) -> float: return OffscreenCatchup.mult(e))
+	return out
+
+
 ## 화면 위쪽 밖 (여유 넘어) 자리.
 func _above(dx: float = 0.0) -> Vector2:
 	return Vector2(_rect().get_center().x + dx, _rect().position.y - 200.0)
@@ -78,13 +87,12 @@ func test_mult_after_delay_by_kind() -> void:
 	var on := _enemy(MELEE, _rect().get_center() + Vector2(40, 40))
 	for e: Enemy in [g, a, el, on]:
 		assert_float(OffscreenCatchup.mult(e)).is_equal(1.0)  # 처음 본 순간은 평소
-	t = 0.3
-	assert_float(OffscreenCatchup.mult(g)).is_equal(1.0)  # 아직 delay 전
-	t = 0.6
-	assert_float(OffscreenCatchup.mult(g)).is_equal_approx(1.8, 0.001)
-	assert_float(OffscreenCatchup.mult(a)).is_equal_approx(2.5, 0.001)
-	assert_float(OffscreenCatchup.mult(el)).is_equal_approx(2.5, 0.001)
-	assert_float(OffscreenCatchup.mult(on)).is_equal(1.0)  # 화면 안
+	assert_array(_roll([g], 0.3)).contains_exactly([1.0])  # 아직 delay 전
+	var k := _roll([g, a, el, on], 0.6)
+	assert_float(k[0]).is_equal_approx(1.8, 0.001)
+	assert_float(k[1]).is_equal_approx(2.5, 0.001)
+	assert_float(k[2]).is_equal_approx(2.5, 0.001)
+	assert_float(k[3]).is_equal(1.0)  # 화면 안
 	g.global_position = _rect().get_center()  # 들어오면 곧 평소, 시각 지움
 	assert_float(OffscreenCatchup.mult(g)).is_equal(1.0)
 	assert_bool(g.has_meta(OffscreenCatchup.SINCE)).is_false()
@@ -99,19 +107,13 @@ func test_exempt_and_hidden_stay_normal() -> void:
 	var fixed := _enemy(fixed_data, _above(0))
 	var inv := _enemy(MELEE, _above(100))
 	inv.phase_invuln = 5.0
-	for e: Enemy in [ex, fixed, inv]:
-		OffscreenCatchup.mult(e)
-	t = 1.0
-	for e: Enemy in [ex, fixed, inv]:
-		assert_float(OffscreenCatchup.mult(e)).is_equal(1.0)
+	assert_array(_roll([ex, fixed, inv], 1.0)).contains_exactly([1.0, 1.0, 1.0])
 
 
 func test_disabled_is_plain() -> void:
 	var g := _enemy(MELEE, _above())
 	OffscreenCatchup.get_default().enabled = false
-	OffscreenCatchup.mult(g)
-	t = 1.0
-	assert_float(OffscreenCatchup.mult(g)).is_equal(1.0)
+	assert_array(_roll([g], 1.0)).contains_exactly([1.0])
 
 
 func test_chase_faster_offscreen_not_teleport() -> void:
@@ -119,9 +121,10 @@ func test_chase_faster_offscreen_not_teleport() -> void:
 	OffscreenCatchup.get_default().enabled = false
 	var v0 := EnemySteer.chase(a, [])
 	OffscreenCatchup.get_default().enabled = true
-	EnemySteer.chase(a, [])
-	t = 0.6
-	var v1 := EnemySteer.chase(a, [])
+	var v1 := Vector2.ZERO
+	while t < 0.6:
+		t += 1.0 / 60.0
+		v1 = EnemySteer.chase(a, [])
 	assert_float(v1.length()).is_equal_approx(v0.length() * 2.5, 0.5)
 	assert_float(v1.normalized().dot((player.global_position - a.global_position).normalized())).is_greater(0.99)  # 영웅 쪽으로 걸음
 	assert_float(v1.length()).is_less(a.move_speed * 2.5 + 0.5)  # 걸음 (한 틀 순간이동 아님)
@@ -133,3 +136,32 @@ func test_ranged_does_not_back_out_of_screen() -> void:
 	player.global_position = a.global_position - Vector2(80, 0)  # 너무 가까움 → 원래는 오른쪽(밖)으로 물러남
 	var v := EnemySteer.chase(a, [])
 	assert_float(v.x).is_less_equal(0.01)
+
+
+## 공격 등으로 한동안 안 물었으면(GAP) 밖에 있던 시간을 처음부터 (그 사이 화면에 들어왔을 수 있음, 독립 검토).
+func test_gap_restarts_count() -> void:
+	var g := _enemy(MELEE, _above())
+	_roll([g], 0.4)
+	t = 1.0  # 0.6초 안 물음
+	assert_float(OffscreenCatchup.mult(g)).is_equal(1.0)
+	assert_array(_roll([g], 1.3)).contains_exactly([1.0])
+	assert_float(_roll([g], 1.6)[0]).is_equal_approx(1.8, 0.001)
+
+
+## 원거리는 화면 안쪽 ranged_inset까지 와야 끝 (가장자리 바깥 띠에서 반쯤 보인 채 서지 않게).
+func test_ranged_needs_inset_inside() -> void:
+	var r := _rect()
+	var edge := Vector2(r.get_center().x, r.position.y + 10.0)  # 화면 안 10px
+	var a := _enemy(ARCHER, edge)
+	var g := _enemy(MELEE, edge + Vector2(60, 0))
+	var k := _roll([a, g], 0.7)
+	assert_float(k[0]).is_equal_approx(2.5, 0.001)
+	assert_float(k[1]).is_equal(1.0)
+
+
+## 대형 가운데: 다가올 때만, delay 뒤, 구성원 종류 배율.
+func test_anchor_mult() -> void:
+	assert_float(OffscreenCatchup.anchor_mult(ARCHER, true, 0.6)).is_equal_approx(2.5, 0.001)
+	assert_float(OffscreenCatchup.anchor_mult(MELEE, true, 0.6)).is_equal_approx(1.8, 0.001)
+	assert_float(OffscreenCatchup.anchor_mult(ARCHER, false, 0.6)).is_equal(1.0)  # 물러날 땐 그대로
+	assert_float(OffscreenCatchup.anchor_mult(ARCHER, true, 0.2)).is_equal(1.0)  # delay 전

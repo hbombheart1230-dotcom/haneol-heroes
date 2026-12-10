@@ -28,6 +28,8 @@ var volley := FormationVolley.new()
 var members: Array = []
 var _joined := 0
 var _waited := 0.0
+## 대형 가운데가 화면 밖에 이어서 있은 초 (OffscreenCatchup.anchor_mult).
+var _off_for := 0.0
 var _aiming: Array = []
 var _aim_wait := -1.0
 ## 마지막 겨눔 시작 시각 (EnemyAttack.now_sec, 다른 대형이 박자를 엇갈리게 본다).
@@ -175,7 +177,10 @@ func _move_anchor(delta: float, player: Node2D) -> bool:
 	var speed := (data.member.move_speed if data.member else 0.0) * data.speed_mult
 	var cu := OffscreenCatchup.get_default()
 	if cu and cu.enabled and spawner and spawner.is_inside_tree() and OffscreenCatchup.is_off(spawner.get_viewport(), anchor, cu.margin):
-		speed *= cu.mult_ranged  # 대형 가운데가 화면 밖이면 빨리 다가옴 (원거리 대형, 12-10)
+		_off_for += delta
+	else:
+		_off_for = 0.0
+	speed *= OffscreenCatchup.anchor_mult(data.member, dist > data.stop_range, _off_for)  # 화면 밖 가운데: 다가올 때만 빨리 (12-10, 물러날 땐 그대로)
 	match data.move:
 		FormationData.Move.ADVANCE, FormationData.Move.HOP:
 			if dist <= data.stop_range:

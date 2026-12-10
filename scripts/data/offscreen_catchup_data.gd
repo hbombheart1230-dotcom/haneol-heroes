@@ -15,3 +15,5 @@ extends Resource
 @export var mult_hard: float = 2.5
 ## 원거리(거리 유지형)가 화면 안 가장자리 이만큼(px) 안쪽에 있으면 물러나지 않는다 (물러나다 화면 밖으로 다시 나가 서성이지 않게).
 @export var edge_keep: float = 60.0
+## 원거리는 화면 안쪽으로 이만큼(px) 들어와야 따라붙기가 끝난다 (가장자리 바깥 여유 띠에서 반쯤 보인 채 서지 않게).
+@export var ranged_inset: float = 30.0
