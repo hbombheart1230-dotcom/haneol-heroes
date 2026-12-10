@@ -1,0 +1,97 @@
+extends GdUnitTestSuite
+## 지휘관 공격 이펙트 (EnemyAttackFx · EnemyFxSet): 칸 고르기, 꼴마다 그릴 자리, 겉모습만 (판정 데이터는 그대로).
+
+const WAEGUN := "res://data/vfx/enemy/waegun_fx.tres"
+const KIND := EnemyAttackData.Kind
+const SLOT := EnemyFxSet.Slot
+
+
+func after_test() -> void:
+	Feedback.instance = null
+
+
+func _vfx() -> SkillVfxData:
+	var v := SkillVfxData.new()
+	v.decal = PlaceholderTexture2D.new()
+	v.strip = PlaceholderTexture2D.new()
+	return v
+
+
+func _attack(kind: int) -> EnemyAttackData:
+	var d := EnemyAttackData.new()
+	d.kind = kind
+	d.radius = 200.0
+	d.length = 400.0
+	d.width = 60.0
+	return d
+
+
+func test_own_slot_wins_over_faction_set() -> void:
+	var own := _vfx()
+	var faction := _vfx()
+	var fx := EnemyFxSet.new()
+	fx.strike.assign([null, null, null, faction, null, null, null])
+	var d := _attack(KIND.CONE)
+	assert_object(EnemyAttackFx.pick(d, fx, SLOT.STRIKE)).is_same(faction)
+	d.strike_vfx = own
+	assert_object(EnemyAttackFx.pick(d, fx, SLOT.STRIKE)).is_same(own)
+	assert_object(EnemyAttackFx.pick(d, null, SLOT.IMPACT)).is_null()
+	assert_object(EnemyAttackFx.pick(_attack(KIND.CHARGE), fx, SLOT.STRIKE)).is_null()  # 빈 칸
+	assert_object(fx.get_slot(SLOT.WINDUP, 99)).is_null()  # 배열 밖
+
+
+func test_line_attacks_strip_along_hit_path() -> void:
+	for k in [KIND.CHARGE, KIND.THRUST, KIND.PULL]:
+		var p := EnemyAttackFx.plan(SLOT.STRIKE, _attack(k), Vector2(10, 0), Vector2.ZERO, Vector2.DOWN)
+		assert_bool(bool(p["strip"])).is_true()
+		assert_vector(p["a"]).is_equal(Vector2(10, 0))
+		assert_vector(p["b"]).is_equal(Vector2(10, 400))  # 판정 길이 그대로
+		assert_float(float(p["w"])).is_equal(60.0 * EnemyAttackFx.STRIP_WIDTH_K)
+
+
+func test_slam_lands_on_tell_and_cone_faces_aim() -> void:
+	var slam := EnemyAttackFx.plan(SLOT.IMPACT, _attack(KIND.SLAM), Vector2.ZERO, Vector2(300, 0), Vector2.RIGHT)
+	assert_vector(slam["pos"]).is_equal(Vector2(300, 0))
+	assert_float(float(slam["fit"])).is_equal(200.0)  # 예고 원 반지름에 맞춤
+	var empty := _attack(KIND.SLAM)
+	empty.radius = 0.0  # 판정 없는 내려찍기 (함께 터질 표시만)
+	assert_bool(EnemyAttackFx.plan(SLOT.IMPACT, empty, Vector2.ZERO, Vector2.ZERO, Vector2.UP).is_empty()).is_true()
+	var cone := EnemyAttackFx.plan(SLOT.STRIKE, _attack(KIND.CONE), Vector2.ZERO, Vector2.ZERO, Vector2.UP)
+	assert_vector(cone["pos"]).is_equal(Vector2(0, -200.0 * EnemyAttackFx.FAN_CENTER_K))
+	assert_vector(cone["dir"]).is_equal(Vector2.UP)
+	assert_bool(EnemyAttackFx.plan(SLOT.IMPACT, _attack(KIND.SHOOT), Vector2.ZERO, Vector2.ZERO, Vector2.UP).is_empty()).is_true()
+
+
+func test_play_draws_through_hero_decals() -> void:
+	var fb: Feedback = auto_free(Feedback.new())
+	fb.fx = FxLayer.new()
+	fb.add_child(fb.fx)
+	add_child(fb)
+	var v := _vfx()
+	EnemyAttackFx.play(v, EnemyAttackFx.plan(SLOT.STRIKE, _attack(KIND.CHARGE), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT), 1.0)
+	assert_int(fb.decals.strip_count()).is_equal(1)
+	EnemyAttackFx.play(v, EnemyAttackFx.plan(SLOT.IMPACT, _attack(KIND.SLAM), Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT), 1.0)
+	assert_int(fb.decals.count()).is_greater_equal(1)
+	EnemyAttackFx.play(null, {}, 1.0)  # 빈 칸·빈 계획은 아무것도 안 함
+
+
+## 왜군 벌: 모든 꼴에 휘두름 또는 맞닿음, 빨강·금 없음 (빨강 = 예고, 금 = 무력화).
+func test_waegun_set_covers_shapes_without_red_or_gold() -> void:
+	var fx := load(WAEGUN) as EnemyFxSet
+	assert_object(fx).is_not_null()
+	for k in KIND.values():
+		var any := fx.get_slot(SLOT.STRIKE, k) != null or fx.get_slot(SLOT.IMPACT, k) != null
+		assert_bool(any).override_failure_message("꼴 %d 비었음" % k).is_true()
+	for arr in [fx.windup, fx.strike, fx.impact]:
+		for v: SkillVfxData in arr:
+			if v == null:
+				continue
+			assert_bool(v.gold_ring).is_false()
+			for c: Color in [v.color, v.glow_color, v.ground_color, v.gather_color]:
+				var redish := c.a > 0.05 and c.r > 0.6 and c.g < 0.35 and c.b < 0.35
+				assert_bool(redish).override_failure_message("빨강 %s" % c).is_false()
+
+
+func test_boss_uses_set_and_attack_data_untouched() -> void:
+	var boss := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
+	assert_object(boss.attack_fx).is_same(load(WAEGUN))

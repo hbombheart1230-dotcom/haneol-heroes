@@ -1,0 +1,92 @@
+"""지휘관 공격 이펙트 군대 벌 그림 (코덱스 image_gen 붓 그림 4장)을 한 장의 아틀라스로 담는다 (12-10, commander-fx 1단계).
+
+  python tools/vfx/pack_enemy_fx.py <원본 폴더> <군대 이름>
+원본 폴더 안: <접두>_aura/<접두>_aura.png · _crescent · _band · _impact (build/commander_fx/out/, 부탁 글은 build/commander_fx/prompts/).
+결과: assets/vfx/enemy/<군대>_fx.png (1024 × 1024) + 원본 사본 assets/concept/vfx_src/enemy/<군대>_*.png.
+칸 자리는 REGIONS (data/vfx/enemy/<군대>_fx.tres의 AtlasTexture region과 같아야 함 — 실행하면 줄마다 찍는다).
+
+- 한 장에 담는 까닭: 지휘관 이펙트가 한 프레임에 여럿 떠도 같은 텍스처라 그리기가 묶인다 (그리기 양 늘지 않게).
+- 색은 그림 그대로 (군대 혼불 빛 + 먹). 빨강·금 없음은 부탁 글이 정하고, 여기서는 붉은 쪽 색상이 있으면 보라 쪽으로 민다.
+- aura는 가운데를 비운다 (그림이 적 위에 그려져도 몸이 보이게, HOLLOW).
+- 칸마다 둘레 PAD px는 비운다 (흐린 거르기가 옆 칸을 읽지 않게).
+"""
+import os
+import shutil
+import sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(__file__))
+from gpt_to_vfx import _clean  # noqa: E402  안개 깎기·색 물듦 제거·여백 자르기
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SIZE = 1024
+PAD = 6
+## 이름: (원본 접미, 칸 x, y, w, h, 맞춤). 그림(decal)은 게임이 정사각형으로 그리므로 정사각형 칸, 띠(strip)만 가로로 긴 칸.
+## "fit" = 비율 유지해 가운데, "stretch" = 칸에 맞춰 늘임, (w, h) 튜플 = 그 크기로 늘여 가운데 (초승달: 2:1 그림을 부채꼴 폭에 맞게 세로로 조금 늘림).
+REGIONS = {
+    "aura": ("aura", 0, 0, 512, 512, "fit"),
+    "impact": ("impact", 512, 0, 512, 512, "fit"),
+    "crescent": ("crescent", 0, 512, 512, 512, (500, 390)),
+    "band": ("band", 512, 512, 512, 128, "stretch"),
+    "mark": ("impact", 512, 640, 256, 256, "fit"),  # 바닥 자국: 터짐 그림을 어둡게 (흙에 밴 먹)
+}
+HOLLOW = {"aura": (0.16, 0.34)}  # 가운데 비우기: uv 반지름 안쪽 → 바깥까지 서서히
+DARKEN = {"mark": 0.45}
+
+
+def fit(img: Image.Image, w: int, h: int, mode: str) -> Image.Image:
+    w, h = w - 2 * PAD, h - 2 * PAD
+    if isinstance(mode, tuple):
+        small = img.resize((mode[0] - 2 * PAD, mode[1] - 2 * PAD), Image.LANCZOS)
+    elif mode == "stretch":
+        small = img.resize((w, h), Image.LANCZOS)
+    else:
+        s = min(w / img.width, h / img.height)
+        small = img.resize((max(round(img.width * s), 1), max(round(img.height * s), 1)), Image.LANCZOS)
+    out = Image.new("RGBA", (w + 2 * PAD, h + 2 * PAD))
+    out.paste(small, (PAD + (w - small.width) // 2, PAD + (h - small.height) // 2))
+    return out
+
+
+def no_red(rgba: np.ndarray) -> np.ndarray:
+    """붉은 색상(빨강~주황)은 같은 밝기의 자주로 (빨강은 적 예고 전용)."""
+    r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
+    red = (r > g + 0.12) & (r > b + 0.12)
+    rgba[..., 2] = np.where(red, np.maximum(b, r * 0.85), b)
+    return rgba
+
+
+def hollow(rgba: np.ndarray, r0: float, r1: float) -> np.ndarray:
+    h, w = rgba.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.hypot((xx + 0.5) / w - 0.5, (yy + 0.5) / h - 0.5)
+    t = np.clip((d - r0) / (r1 - r0), 0, 1)
+    rgba[..., 3] *= t * t * (3 - 2 * t)
+    return rgba
+
+
+def pack(src_dir: str, faction: str, prefix: str) -> None:
+    atlas = Image.new("RGBA", (SIZE, SIZE))
+    keep = os.path.join(ROOT, "assets/concept/vfx_src/enemy")
+    os.makedirs(keep, exist_ok=True)
+    for name, (src, x, y, w, h, mode) in REGIONS.items():
+        path = os.path.join(src_dir, f"{prefix}_{src}", f"{prefix}_{src}.png")
+        shutil.copyfile(path, os.path.join(keep, f"{faction}_{src}.png"))
+        raw = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32) / 255.0
+        cell = np.asarray(fit(_clean(no_red(raw)), w, h, mode)).astype(np.float32) / 255.0
+        if name in HOLLOW:
+            cell = hollow(cell, *HOLLOW[name])
+        if name in DARKEN:
+            cell[..., :3] *= DARKEN[name]
+        atlas.paste(Image.fromarray((np.clip(cell, 0, 1) * 255).astype(np.uint8), "RGBA"), (x, y))
+        print(f"{name}: Rect2({x}, {y}, {w}, {h})")
+    out = os.path.join(ROOT, "assets/vfx/enemy")
+    os.makedirs(out, exist_ok=True)
+    atlas.save(os.path.join(out, f"{faction}_fx.png"), optimize=True)
+    print("ok", os.path.join(out, f"{faction}_fx.png"))
+
+
+if __name__ == "__main__":
+    pack(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "w")
