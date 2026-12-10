@@ -8,8 +8,8 @@ extends Resource
 
 const PATH := "res://data/feel/commander_size.tres"
 @export var one_x: bool = true
-## 칼로 닿는 공격 종류 (EnemyAttackData.Kind 번호, 그림을 따라 줄어듦): 3 부채 (radius), 6 찌르기 (length).
-@export var blade_kinds: Array[int] = [3, 6]
+## 칼로 닿는 공격 종류 (EnemyAttackData.Kind, 그림을 따라 줄어듦): 부채 CONE (radius), 찌르기 THRUST (length). 돌진꼴(CHARGE)은 그대로.
+@export var blade_kinds: Array[int] = [EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.THRUST]
 
 static var _data: CommanderSize
 
@@ -60,7 +60,9 @@ static func blade(a: EnemyAttackData, k: float, done: Dictionary) -> EnemyAttack
 		return done[a]
 	var c := a.duplicate() as EnemyAttackData
 	done[a] = c
-	var kinds: Array[int] = _data.blade_kinds if _data else [3, 6]
+	if _data == null:
+		_data = load(PATH) as CommanderSize
+	var kinds: Array[int] = _data.blade_kinds if _data else []
 	if int(a.kind) in kinds and not a.leap:
 		if a.kind == EnemyAttackData.Kind.THRUST:
 			c.length = a.length * k

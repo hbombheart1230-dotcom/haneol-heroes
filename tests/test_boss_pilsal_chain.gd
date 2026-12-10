@@ -140,7 +140,7 @@ func test_one_x_chain_keeps_final_and_dodge_groggy() -> void:
 	while src:
 		assert_float(x.trigger_range).is_equal(src.trigger_range)
 		if src.follow_up == null:
-			assert_float(x.length).is_equal(src.length)  # 마지막 칼 620 그대로
+			assert_float(x.length).is_equal(src.length)  # 마지막 칼 (돌진꼴): 데이터 길이 그대로
 		elif src.kind == EnemyAttackData.Kind.CONE:
 			assert_float(x.radius).is_equal_approx(src.radius * k, 0.01)
 		src = src.follow_up
@@ -148,3 +148,18 @@ func test_one_x_chain_keeps_final_and_dodge_groggy() -> void:
 	var b := _run_chain(true, d)
 	assert_int(int(b.get_meta(BossPilsalDodge.OKS, 0))).is_equal(1)
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_true()
+
+
+## 아주 빠름 사본도 1배에서 마지막 칼 길이 = 데이터 길이 (검토 12-11: 마지막 칼은 칼 종류(blade_kinds)가 아님).
+func test_one_x_vfast_final_blade_keeps_length() -> void:
+	HitRecordLog.force = true
+	TestToggles.apply()
+	var vf := BossModePick.with_mode(preload("res://data/enemies/waegun_commander.tres"), preload("res://data/enemies/waki/mode_vfast.tres"))
+	var src := vf.boss_feel.big_beat.attack
+	var x := CommanderSize.shape(vf).boss_feel.big_beat.attack
+	while src.follow_up:
+		src = src.follow_up
+		x = x.follow_up
+	assert_bool(int(src.kind) in (load(CommanderSize.PATH) as CommanderSize).blade_kinds).is_false()
+	assert_float(x.length).is_equal(src.length)
+	assert_float(x.trigger_range).is_equal(src.trigger_range)

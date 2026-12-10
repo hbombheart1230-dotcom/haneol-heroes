@@ -43,7 +43,7 @@ func test_one_x_shrinks_body_and_blade_reach_only() -> void:
 	HitRecordLog.force = true
 	TestToggles.apply()
 	var k := CommanderSize.art(WAKI)
-	assert_array(CommanderSize._data.blade_kinds if CommanderSize._data else []).is_equal([3, 6])
+	assert_array((load(CommanderSize.PATH) as CommanderSize).blade_kinds).is_equal([EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.THRUST])  # 데이터에서 바로 (차례 무관)
 	var c := CommanderSize.shape(WAKI)
 	assert_object(c).is_not_same(WAKI)
 	for i in WAKI.patterns.size():
