@@ -18,7 +18,12 @@ func _run() -> void:
 	var guest := StringName(args[2]) if args.size() > 2 else &"yi_sun_sin"
 	var main: Node = await ShotStage.open(self, stage, hero_id)
 	await _wait(0.8)
-	var mine := _dump(main.get_node("Player") as Player)
+	var me := main.get_node("Player") as Player
+	if me.hero.id != hero_id:  # 저장된 마지막 영웅이 이긴다: Main이 하는 길로 바꾼다 (change_hero → 판 사본)
+		me.change_hero(load("res://data/heroes/%s.tres" % hero_id) as HeroData)
+		main._begin_build()
+		await _wait(0.3)
+	var mine := _dump(me)
 	main.queue_free()
 	await process_frame
 	await process_frame
@@ -54,6 +59,7 @@ func _run() -> void:
 
 
 func _dump(p: Player) -> Dictionary:
+	print("[ally-compare] dump %s %s" % [p.name, p.hero.id if p.hero else &""])
 	var out := {}
 	_props(out, "Player", p)
 	_props(out, "Hero", p.hero)
