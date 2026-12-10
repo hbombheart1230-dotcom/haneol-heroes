@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/cc2_toad_feel.tres" id="feel"]
 
 [ext_resource type="Resource" path="res://data/enemies/feel/cc2_toad_feel.tres" id="pr_feel"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
@@ -49,6 +50,7 @@ seal_label = "북을 울려라!"
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 id = &"gu_painted_toad"
 display_name = "객귀 두텁 · 덕바위"
 max_hp = 1100

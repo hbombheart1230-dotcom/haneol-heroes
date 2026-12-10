@@ -30,6 +30,7 @@
 
 [ext_resource type="Resource" path="res://data/enemies/feel/cc2_frog_feel.tres" id="pr_feel"]
 [ext_resource type="Resource" path="res://data/enemies/intro/cc2_old_frog.tres" id="intro_card"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
@@ -416,6 +417,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_turn"), SubResource("Hell_low")])
 id = &"cc2_old_frog"

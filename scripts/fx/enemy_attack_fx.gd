@@ -18,6 +18,9 @@ const AURA_BODY_K := 1.0
 const REF_BODY := 46.0
 const BODY_SCALE_MIN := 0.6
 const BODY_SCALE_MAX := 1.6
+## 뛰어내려 찍기 터짐(몸 아래)의 칠해진 반지름 = max(판정 반지름, 몸 반지름) × 이 배율 (몸 그림 밖으로 번져 보이게 —
+## 머구리 장군은 그림이 몸 반지름보다 훨씬 커서 판정 반지름 기준).
+const LANDING_K := 1.7
 
 
 ## 공격 하나의 칸 그림 (제 칸 → 군대 벌).
@@ -67,9 +70,9 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 	return {"strip": false, "pos": origin + aim * d.length, "dir": aim, "fit": 0.0}
 
 
-## 그림 하나를 계획대로 (fit이 0이면 데이터 크기 × 벌 배율).
-static func play(v: SkillVfxData, p: Dictionary, scale: float) -> void:
-	var dec := layer()
+## 그림 하나를 계획대로 (fit이 0이면 데이터 크기 × 벌 배율). on_floor = 몸 아래 바닥 층(영웅 기술 그림 층)에.
+static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = false) -> void:
+	var dec := floor_layer() if on_floor else layer()
 	if v == null or p.is_empty() or dec == null:
 		return
 	if bool(p["strip"]):
@@ -98,6 +101,13 @@ static func layer() -> VfxDecals:
 	f.fx.add_child(dec)
 	f.set_meta(LAYER_META, dec)
 	return dec
+
+
+## 몸 아래 바닥 층: 뛰어내려 찍는 적은 제 몸이 터짐 한가운데라, 위 층에 그리면 몸을 덮는다 (Codex 12-10 초충도 머구리 장군).
+## 영웅 기술 그림과 같은 Feedback.decals (SkillArtLayer가 몸 아래로 내린 층). 없으면 위 층.
+static func floor_layer() -> VfxDecals:
+	var f := Feedback.instance
+	return f.decals if f and f.decals else layer()
 
 
 static func _fx_of(e: Enemy) -> EnemyFxSet:
@@ -129,7 +139,18 @@ static func strike(e: Enemy) -> void:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
 	play(s, plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
-	play(i, plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
+	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
+	var own := lands_on_self(d)
+	if own and fx and fx.landing and d.impact_vfx == null:
+		i = fx.landing
+	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
+		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
+	play(i, ip, sc, own)
+
+
+## 뛰어내려 제 몸이 예고 자리에 떨어지는 내려찍기 (맞닿음 터짐을 몸 아래 바닥에).
+static func lands_on_self(d: EnemyAttackData) -> bool:
+	return d.kind == K.SLAM and d.leap
 
 
 static func _body(e: Enemy) -> float:

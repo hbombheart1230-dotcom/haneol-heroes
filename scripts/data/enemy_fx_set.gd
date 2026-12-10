@@ -10,6 +10,9 @@ enum Slot { WINDUP, STRIKE, IMPACT }
 @export var windup: Array[SkillVfxData] = []
 @export var strike: Array[SkillVfxData] = []
 @export var impact: Array[SkillVfxData] = []
+## 뛰어내려 찍기(SLAM + leap, 제 몸이 예고 자리에 떨어짐)의 맞닿음: 몸 아래 바닥에서 바깥으로 번지는 고리 (가운데는 몸이 가리니).
+## 비면 impact의 SLAM 칸을 몸 아래에.
+@export var landing: SkillVfxData
 ## 그림 크기 배율 (덩치: 정예 < 중장 < 대장). 판정에 맞추는 그림은 판정 그대로.
 @export var size_scale: float = 1.0
 

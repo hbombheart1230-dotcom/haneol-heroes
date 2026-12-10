@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/enemies/feel/cc2_frog_feel.tres" id="feel"]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Wall_leap"]
 script = ExtResource("2_attack")
@@ -87,6 +88,7 @@ kite_while_aiming = 0.5
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_garden")
 id = &"cc2_frog_elite"
 display_name = "창 머구리 · 뾰족이"
 max_hp = 400

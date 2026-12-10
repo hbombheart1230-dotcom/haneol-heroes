@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const WAEGUN := "res://data/vfx/enemy/waegun_fx.tres"
 const NORTH := "res://data/vfx/enemy/north_fx.tres"
+const GARDEN := "res://data/vfx/enemy/garden_fx.tres"
 const KIND := EnemyAttackData.Kind
 const SLOT := EnemyFxSet.Slot
 
@@ -101,11 +102,19 @@ func test_play_draws_on_enemy_layer_above_bodies() -> void:
 	assert_int(dec.count()).is_greater_equal(1)
 	assert_object(EnemyAttackFx.layer()).is_same(dec)  # 한 번만 만든다
 	EnemyAttackFx.play(null, {}, 1.0)  # 빈 칸·빈 계획은 아무것도 안 함
+	# 뛰어내려 찍기: 맞닿음은 몸 아래 바닥 층 (제 몸을 덮지 않게)
+	var leap := _attack(KIND.SLAM)
+	leap.leap = true
+	assert_bool(EnemyAttackFx.lands_on_self(leap)).is_true()
+	assert_bool(EnemyAttackFx.lands_on_self(_attack(KIND.SLAM))).is_false()
+	var before := fb.decals.count()
+	EnemyAttackFx.play(v, EnemyAttackFx.plan(SLOT.IMPACT, leap, Vector2.ZERO, Vector2.ZERO, Vector2.RIGHT), 1.0, true)
+	assert_int(fb.decals.count()).is_greater(before)
 
 
 ## 군대 벌마다: 모든 꼴에 휘두름 또는 맞닿음, 빨강·금 없음 (빨강 = 예고, 금 = 무력화).
 func test_faction_sets_cover_shapes_without_red_or_gold() -> void:
-	for path in [WAEGUN, NORTH]:
+	for path in [WAEGUN, NORTH, GARDEN]:
 		_check_set(load(path) as EnemyFxSet)
 
 
@@ -114,7 +123,7 @@ func _check_set(fx: EnemyFxSet) -> void:
 	for k in KIND.values():
 		var any := fx.get_slot(SLOT.STRIKE, k) != null or fx.get_slot(SLOT.IMPACT, k) != null
 		assert_bool(any).override_failure_message("꼴 %d 비었음" % k).is_true()
-	for arr in [fx.windup, fx.strike, fx.impact]:
+	for arr in [fx.windup, fx.strike, fx.impact, [fx.landing]]:
 		for v: SkillVfxData in arr:
 			if v == null:
 				continue
@@ -151,4 +160,16 @@ func test_north_elites_share_the_north_set() -> void:
 		assert_bool(e.is_elite).override_failure_message(id).is_true()
 		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
 	for id in ["yodong_murongxi", "boss_general", "four_garrisons_chief", "jurchen_chieftain"]:
+		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_null()
+
+
+## 그림 속 무리 (초충도·묵포도 곤충·머구리·먹 짐승, 객귀 포함) 정예·중장 (3단계): 잎 초록 벌. 발 불꽃이 없는 무리라 원화 잎 색. 우두머리는 각 boss-frame 뒤.
+func test_garden_elites_share_the_garden_set() -> void:
+	var fx := load(GARDEN)
+	assert_object((fx as EnemyFxSet).landing).is_not_null()  # 머구리 장군 땅파기 내려찍기: 몸 둘레 풀 고리
+	for id in ["cc_mantis_captain", "cc2_old_frog", "cc_beetle_drummer", "mk_mantis_chief", "mk_beast", "gu_painted_toad"]:
+		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
+		assert_bool(e.is_elite).override_failure_message(id).is_true()
+		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
+	for id in ["cc_frog", "chochungdo2_mantis", "mukpodo_squirrel"]:
 		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_null()
