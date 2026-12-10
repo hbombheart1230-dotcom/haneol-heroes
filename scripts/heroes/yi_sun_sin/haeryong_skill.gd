@@ -118,10 +118,15 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		BodyMotion.lunge(ctx.player, self, dir)
 	var targets := fan_targets(ctx, center, dir)
 	if dragon:
-		InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg)
-	else:
+		InkDragonFx.spawn(ctx, dragon, center, dir, reach + ring_edge_px, fan.deg, vfx_level)
+		for i in GrowthStep.n(dragon.extra_by_stage, vfx_level, 0):  # 높은 단계: 번갈아 반대로 휘감는 용이 더 붙는다 (12-10)
+			var twin := InkDragonFx.spawn(ctx, dragon, center, dir, (reach + ring_edge_px) * (0.9 - 0.1 * (i / 2)), fan.deg, vfx_level)
+			if twin:
+				twin.side = -twin.side if i % 2 == 0 else twin.side
+				twin.size_k *= pow(dragon.twin_size, 1 + i / 2)
+	if dragon == null or GrowthStep.on(dragon.crests_from_stage, vfx_level):  # 단계가 오르면 용 뒤로 물마루 (12-10)
 		FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
-	if fan.burst_vfx and (dragon == null or dragon.keep_burst):
+	if fan.burst_vfx and (dragon == null or dragon.keep_burst or GrowthStep.on(dragon.burst_from_stage, vfx_level)):
 		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
 	if element != &"":
 		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)

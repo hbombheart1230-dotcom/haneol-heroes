@@ -35,6 +35,8 @@ extends SkillDef
 @export var finish_scale: float = 2.4
 @export var finish_speed: float = 420.0
 @export var finish_life: float = 0.4
+## 마지막 파도가 피해를 주는 시간 (그 뒤 finish_life까지는 옅어지는 그림만, 사용자 12-10 '마지막 파도는 조금 더 길게' — 메인: 판정은 그대로). 0 = 끝까지.
+@export var finish_harm: float = 0.0
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
 
@@ -174,6 +176,7 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 		pr.direction = dir
 		pr.speed = finish_speed
 		pr.lifetime = finish_life
+		pr.harm_time = finish_harm
 		pr.pierce = true
 		pr.damage = dmg
 		pr.knockback = 0.0

@@ -47,13 +47,15 @@ static func cut(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 	if l == null or l.streak_tex == null:
 		return
 	var half := deg_to_rad(s.cone_deg) * 0.5
-	for j in l.streaks_per_cut:
-		var q := k * l.streaks_per_cut + j
+	var per := GrowthStep.n(l.streaks_by_stage, s.vfx_level, l.streaks_per_cut)
+	var wk := GrowthStep.k(l.streak_w_by_stage, s.vfx_level)
+	for j in per:
+		var q := k * per + j
 		var a := dir.rotated(lerpf(-half, half, fmod(q * 0.618034, 1.0)))
 		var mid := center + a * s.radius * lerpf(0.3, 0.8, fmod(q * 0.381966 + 0.2, 1.0))
 		var cross := a.orthogonal().rotated(0.55 if q % 2 == 0 else -0.55)
 		var len := s.radius * lerpf(l.streak_len_k.x, l.streak_len_k.y, fmod(q * 0.7548, 1.0))
-		var w := l.streak_w * lerpf(0.85, 1.25, float(k) / maxf(n - 1, 1))
+		var w := l.streak_w * wk * lerpf(0.85, 1.25, float(k) / maxf(n - 1, 1))
 		Feedback.vfx_strip(l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
 			l.streak_bright, l.streak_shadow, l.streak_shadow_size)
 
@@ -65,10 +67,13 @@ static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 		return
 	if l.final_tex:
 		var side := dir.orthogonal()
-		for sgn: float in [-1.0, 1.0]:
-			var a := center + dir * s.radius * l.final_x.x + side * s.radius * l.final_x.y * sgn
-			var b := center + dir * s.radius * l.final_x.z - side * s.radius * l.final_x.y * sgn
-			Feedback.vfx_strip(l.final_tex, a, b, l.final_w * s.radius / 250.0, l.final_time, l.final_reveal, l.final_bright)
+		var w := l.final_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) * s.radius / 250.0
+		for pair in GrowthStep.n(l.final_pairs_by_stage, s.vfx_level, 1):
+			var o := dir * s.radius * l.final_pair_ahead * pair
+			for sgn: float in [-1.0, 1.0]:
+				var a := center + o + dir * s.radius * l.final_x.x + side * s.radius * l.final_x.y * sgn
+				var b := center + o + dir * s.radius * l.final_x.z - side * s.radius * l.final_x.y * sgn
+				Feedback.vfx_strip(l.final_tex, a, b, w * pow(0.8, pair), l.final_time, l.final_reveal, l.final_bright)
 	if l.break_vfx:
 		Feedback.vfx_burst(l.break_vfx, center + dir * s.radius * 0.55, dir, s.vfx_level)
 	if l.final_spray:

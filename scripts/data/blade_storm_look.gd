@@ -13,6 +13,13 @@ extends Resource
 ## 잔 줄기 밑 먹 그림자 (같은 모양, 조금 넓게; 12-09 Codex '줄기 가장자리 대비'). 투명이면 끔.
 @export var streak_shadow: Color = Color(0, 0, 0, 0)
 @export var streak_shadow_size: float = 1.3
+## 성장 단계(0~4)마다 (사용자 12-10 '검기를 많이 하거나 크게'): 칼마다 줄 수, 줄 폭·마지막 칼 폭 배율. 비면 위 값 그대로.
+@export var streaks_by_stage: PackedInt32Array = PackedInt32Array()
+@export var streak_w_by_stage: PackedFloat32Array = PackedFloat32Array()
+@export var final_w_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 단계마다 마지막 X 겹 수 (둘째 겹부터 final_pair_ahead×반경씩 앞, 폭 0.8배씩). 비면 1.
+@export var final_pairs_by_stage: PackedInt32Array = PackedInt32Array()
+@export var final_pair_ahead: float = 0.22
 ## 타격 자국·퍽 (SkillMultiHit.tick)은 이 칼마다 한 번 (붓 물보라가 쌓여 덮지 않게).
 @export var tick_every: int = 3
 ## 맞은 적 번쩍임은 이 칼마다 한 번 (사이 칼은 꺼서 깜빡이게).
