@@ -165,3 +165,22 @@ func test_anchor_mult() -> void:
 	assert_float(OffscreenCatchup.anchor_mult(MELEE, true, 0.6)).is_equal_approx(1.8, 0.001)
 	assert_float(OffscreenCatchup.anchor_mult(ARCHER, false, 0.6)).is_equal(1.0)  # 물러날 땐 그대로
 	assert_float(OffscreenCatchup.anchor_mult(ARCHER, true, 0.2)).is_equal(1.0)  # delay 전
+
+
+## 원거리는 걸어 들어오는 등장 자리가 화면 가장자리 바로 밖 (12-10 ①), 근접은 물결 값 그대로.
+func test_ranged_walk_in_margin_closer() -> void:
+	assert_float(OffscreenCatchup.walk_in_margin(ARCHER, 60.0)).is_equal_approx(30.0, 0.001)
+	assert_float(OffscreenCatchup.walk_in_margin(MELEE, 60.0)).is_equal_approx(60.0, 0.001)
+	assert_float(OffscreenCatchup.walk_in_margin(ARCHER, 20.0)).is_equal_approx(20.0, 0.001)  # 물결이 더 가까우면 그대로
+	OffscreenCatchup.get_default().enabled = false
+	assert_float(OffscreenCatchup.walk_in_margin(ARCHER, 60.0)).is_equal_approx(60.0, 0.001)
+
+
+## 제자리 대형은 가운데가 화면 안쪽(ranged_inset)에 들어와야 선다 (12-10 ③).
+func test_hold_ready_needs_inside() -> void:
+	var r := _rect()
+	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), r.get_center())).is_true()
+	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), Vector2(r.get_center().x, r.position.y + 10.0))).is_false()
+	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), _above())).is_false()
+	OffscreenCatchup.get_default().enabled = false
+	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), _above())).is_true()

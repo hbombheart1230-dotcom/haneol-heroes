@@ -191,8 +191,10 @@ func _move_anchor(delta: float, player: Node2D) -> bool:
 			if absf(gap) <= data.kite_band:
 				return true
 			anchor = spawner.bounded(anchor + to / maxf(dist, 1.0) * signf(gap) * minf(speed * delta, absf(gap)))
-		FormationData.Move.HOLD:
-			return true
+		FormationData.Move.HOLD:  # 화면 밖에 생긴 제자리 대형: 화면 안쪽까지 걸어 들어온 뒤 선다 (12-10)
+			if not spawner.is_inside_tree() or OffscreenCatchup.hold_ready(spawner.get_viewport(), anchor) or dist < 1.0:
+				return true
+			anchor = spawner.bounded(anchor + to / dist * minf(speed * delta, dist))
 	return false
 
 

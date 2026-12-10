@@ -17,3 +17,5 @@ extends Resource
 @export var edge_keep: float = 60.0
 ## 원거리는 화면 안쪽으로 이만큼(px) 들어와야 따라붙기가 끝난다 (가장자리 바깥 여유 띠에서 반쯤 보인 채 서지 않게).
 @export var ranged_inset: float = 30.0
+## 원거리가 걸어 들어오는 등장 자리: 화면 가장자리 밖 이만큼(px) (물결 walk_in_margin보다 가깝게, 음수 = 물결 값 그대로).
+@export var ranged_walk_in_margin: float = 30.0

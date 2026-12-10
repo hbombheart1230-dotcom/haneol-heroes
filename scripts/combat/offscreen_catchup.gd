@@ -83,6 +83,23 @@ static func mult(e: Enemy) -> float:
 	return mult_for(e, d) if now - s.x >= d.delay else 1.0
 
 
+## 걸어 들어오는 등장 자리의 화면 밖 여유 (SpawnEntry.walk_in_point): 원거리면 ranged_walk_in_margin (더 가깝게), 아니면 base.
+static func walk_in_margin(d: EnemyData, base: float) -> float:
+	var c := get_default()
+	if c == null or not c.enabled or d == null or c.ranged_walk_in_margin < 0.0:
+		return base
+	var a := d.attack
+	if d.preferred_range > 0.0 or (a != null and a.kind == EnemyAttackData.Kind.SHOOT):
+		return minf(base, c.ranged_walk_in_margin)
+	return base
+
+
+## 제자리 대형(HOLD)의 가운데가 화면 안쪽 ranged_inset까지 들어왔는지 (아니면 먼저 걸어 들어온 뒤 선다, 12-10). 끔이면 true.
+static func hold_ready(vp: Viewport, anchor: Vector2) -> bool:
+	var c := get_default()
+	return c == null or not c.enabled or not is_off(vp, anchor, -c.ranged_inset)
+
+
 ## 대형 가운데 (FormationBrain._move_anchor): 다가올 때만, 구성원 종류 배율, delay는 대형이 센다. 끔·뺀 구성원이면 1.
 static func anchor_mult(member: EnemyData, approaching: bool, off_for: float) -> float:
 	var d := get_default()
