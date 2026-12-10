@@ -54,6 +54,15 @@ extends Resource
 ## 떠다니는 귀신형만 EnemyData.see_through로 따로 (지금은 없음). 사라지기·등장·물러남 같은 순간 비침은 modulate라 이 값과 따로.
 @export var see: float = 0.0
 
+@export_group("우두머리 가리지 않기 (BossClearView, 12-10)")
+## 우두머리가 살아 있는 동안 가운데 안내 띠 자리 (화면 높이 비율, 체력 막대 바로 아래)와 진하기 배율.
+@export var band_boss_y_ratio: float = 0.17
+@export var band_boss_alpha: float = 0.6
+## 발밑 먹 고리를 덮은 기술 그림: 이 초 뒤부터 foot_clear_fade초에 걸쳐 진하기를 foot_clear_alpha로.
+@export var foot_clear_time: float = 0.15
+@export var foot_clear_fade: float = 0.08
+@export var foot_clear_alpha: float = 0.25
+
 @export_group("예고 중")
 ## 그 적이 공격 예고 중일 때 고리 진하기 배율 (예고 채움·테두리를 가리지 않게).
 @export var ring_windup_mult: float = 0.4

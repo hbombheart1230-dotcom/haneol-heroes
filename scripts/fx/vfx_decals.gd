@@ -180,9 +180,12 @@ func _shape(it: Dictionary) -> Vector3:
 
 
 func _draw() -> void:
+	var feet := BossClearView.feet(self)  # 우두머리 발밑 고리를 오래 덮지 않게 (BossClearView)
 	for it in _items:
 		var d: SkillVfxData = it["data"]
 		var sh := _shape(it)
+		if not feet.is_empty():
+			sh.z *= BossClearView.decal_alpha(it["pos"], sh.y, float(it["t"]), feet, BossInk.data())
 		var b := float(it["bright"])
 		var tex := d.decal_at(float(it["t"]))
 		if tex == null:
