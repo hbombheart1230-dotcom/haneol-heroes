@@ -184,7 +184,7 @@ func _fan_again(ctx: SkillContext, center: Vector2, dir: Vector2, delay: float) 
 		if ctx.player.global_position.distance_to(center) > radius * 3.0:
 			return  # 구역 넘기 뒤에는 옛 자리에서 베지 않는다
 		if dragon:
-			InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg)
+			InkDragonFx.spawn(ctx, dragon, center, dir, fan_reach() + ring_edge_px, fan.deg, vfx_level)
 		else:
 			FanWaveFx.spawn(ctx, fan, center, dir, fan_reach() + ring_edge_px, vfx_level)
 		for en in BeatHits.alive(fan_targets(ctx, center, dir)):

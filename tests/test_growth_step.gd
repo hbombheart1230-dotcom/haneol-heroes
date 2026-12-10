@@ -6,15 +6,19 @@ const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const LEVELS := [0, 1, 3, 6, 9]  # 단계 0~4의 첫 vfx_level
 
 var _top_open := false
+var _mode := -1
 
 
 func before_test() -> void:
 	_top_open = SkillGrowthData.top_open
+	_mode = SkillGrowthData.mode
 	SkillGrowthData.top_open = true
+	SkillGrowthData.mode = -1  # 난이도 상한 없이 (보통 3단계 상한은 test_hero_growth)
 
 
 func after_test() -> void:
 	SkillGrowthData.top_open = _top_open
+	SkillGrowthData.mode = _mode
 
 
 func test_reads_stage_cell_and_defaults() -> void:
@@ -69,4 +73,11 @@ func test_final_wave_harms_only_first_part() -> void:
 	assert_float(p.modulate.a).is_between(0.4, 0.6)  # 남은 0.2초 동안 옅어짐
 	assert_bool(p.is_queued_for_deletion()).is_false()
 	p.free()
+
+
+func test_final_reach_counts_only_harm_part() -> void:  # 물길(피해) 길이도 0.4초 몫만
+	var hero: HeroData = load("res://data/heroes/yi_sun_sin.tres")
+	var s: Variant = hero.kit.charge
+	assert_float(s.finish_reach()).is_equal_approx(s.finish_speed * s.finish_harm, 0.01)
+	assert_float(s.finish_harm).is_less(s.finish_life)
 
