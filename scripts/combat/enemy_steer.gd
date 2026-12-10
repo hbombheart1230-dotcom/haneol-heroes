@@ -51,7 +51,8 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 		var d := off.length()
 		if d > 0.001 and d < r:
 			push += off / d * (1.0 - d / r)
-	return (dir + push * e.separation_strength).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k
+	push = push * e.separation_strength + CommanderSpacing.push(e)  # 적장끼리 몸 간격·영웅 둘레 각 (사용자 12-10 몰매)
+	return (dir + push).limit_length(1.0) * e.move_speed * e.speed_scale() * speed_k
 
 
 ## 손 밖에서 드나들기: 쉬는 동안 머물 거리 (영웅 중심에서). 꺼져 있거나 공격이 곧이면 0.

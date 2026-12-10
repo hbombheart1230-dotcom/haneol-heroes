@@ -61,7 +61,7 @@ static func _attack(e: Enemy, data: EnemyData) -> void:
 	if e.attack and data.is_boss:  # 다른 적 예고가 떠 있으면 큰 한 방 예고를 잠깐 미룸 (BossHushData.defer_max, 안 '가')
 		e.attack.big_defer = func() -> bool: return BossHush.defer(e)
 	if e.attack and not data.is_boss:  # 우두머리 큰 한 방 동안 새 공격 멈춤 (BossHushData)
-		e.attack.hush_hold = func() -> bool: return BossHush.gate(e)
+		e.attack.hush_hold = func() -> bool: return BossHush.gate(e) or CommanderSpacing.holds(e)  # + 적장끼리 같은 순간 치지 않게 (12-10)
 	if e.attack and data.fire_on_beat:  # 북잡이가 치는 동안은 마지막 박자에만 (DrumVolley.strike가 겨눔을 시작)
 		e.attack.beat_hold = func() -> bool: return DrumVolley.drumming_near(e)
 	if data.drum_volley and e.get_node_or_null("DrumVolley") == null:
