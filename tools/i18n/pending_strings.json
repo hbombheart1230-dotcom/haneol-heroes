@@ -1,7 +1,25 @@
 {
- "_about": "아직 이 가지에 합쳐지지 않은 다음 묶음(19.2) 가지의 화면 글. translate_batch.py가 번역 목록에 더한다. 가지가 합쳐지면 여기서 지운다.",
+ "_about": "아직 이 가지에 합쳐지지 않은 다음 묶음(19.2) 가지의 화면 글. 영어는 이 가지의 .po에 미리 넣었다. 가지가 합쳐지면 여기서 지운다. (feat/boss-frame-noryang의 '군기: 막힘'·'불길 속: 막힘'은 그 가지가 영어를 같이 가져오므로 여기 없음)",
  "strings": [
-  {"cat": "ui", "ko": "끝 자리 내려치기 (적장 근접)", "src": "data/combat/commander_brain.tres:label (feat/commander-threat)"},
-  {"cat": "ui", "ko": "끝 자리 달려들기 (적장 돌격)", "src": "data/combat/commander_brain.tres:label (feat/commander-threat)"}
+  {
+   "cat": "ui",
+   "ko": "끝 자리 내려치기 (적장 근접)",
+   "src": "data/combat/commander_brain.tres:label (feat/commander-threat)"
+  },
+  {
+   "cat": "ui",
+   "ko": "끝 자리 달려들기 (적장 돌격)",
+   "src": "data/combat/commander_brain.tres:label (feat/commander-threat)"
+  },
+  {
+   "cat": "enemies",
+   "ko": "갈고리 끌기",
+   "src": "data/enemies/frenzy/noryang_hook_pull.tres:draw_name (feat/boss-frame-noryang)"
+  },
+  {
+   "cat": "enemies",
+   "ko": "어깨 밀치기",
+   "src": "data/enemies/frenzy/noryang_shoulder_push.tres:draw_name (feat/boss-frame-noryang)"
+  }
  ]
 }

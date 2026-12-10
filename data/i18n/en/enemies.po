@@ -1719,3 +1719,11 @@ msgstr "Two sickles, swifter than the wind."
 #: data/enemies/intro/fg_driver.tres:title
 msgid "짐승 몰이"
 msgstr "Beast Driver"
+
+#: data/enemies/frenzy/noryang_hook_pull.tres:draw_name
+msgid "갈고리 끌기"
+msgstr "Hook Drag"
+
+#: data/enemies/frenzy/noryang_shoulder_push.tres:draw_name
+msgid "어깨 밀치기"
+msgstr "Shoulder Shove"
