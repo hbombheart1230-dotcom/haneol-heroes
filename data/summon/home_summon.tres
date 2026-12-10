@@ -17,8 +17,8 @@ hero_id = &"gwanggaeto"
 major_property = &"chain_count"
 major_value = 2.0
 ; 18.2 낙뢰 늘리기(끝 큰 벼락 여운 3타)로 우두머리 하나에 40 → 82: 5.06 × 10.0/17.75 (12-08, test_home_summon_sim)
-; 12-10 맞춤 (예전 낙뢰 모양 props 없앰 + 모으기 피해 배율): 36.1% → 2.85 × 10/36.1
-damage_scale = 0.79
+; 12-10 맞춤 (예전 낙뢰 모양 props 없앰 + 모으기 피해 배율): 36.1% → 2.85 × 10/36.1 = 0.79 → 21.6% (작은 타 1 바닥) → 0.79 × 10/21.6
+damage_scale = 0.37
 
 [sub_resource type="Resource" id="e_sj"]
 script = ExtResource("2_entry")
@@ -33,8 +33,8 @@ damage_scale = 0.56
 [sub_resource type="Resource" id="e_ss"]
 script = ExtResource("2_entry")
 hero_id = &"shin_saimdang"
-; 12-10 맞춤 (mark_damage 0 없앰 + 모으기 피해 배율): 44.6% → 6.15 × 10/44.6
-damage_scale = 1.38
+; 12-10 맞춤 (mark_damage 0 없앰 + 모으기 피해 배율): 44.6% → 6.15 × 10/44.6 = 1.38 → 15.6% → 1.38 × 10/15.6
+damage_scale = 0.88
 
 [resource]
 script = ExtResource("1_data")
