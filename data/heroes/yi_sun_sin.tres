@@ -198,6 +198,8 @@ range_rings = false
 hero_over_fx = true
 cast_lead = 0.05
 finish_wave = ExtResource("art_tidal_crest_1")
+finish_life = 0.6
+finish_harm = 0.4
 path_tex = ExtResource("wave_band")
 look = ExtResource("storm_look")
 
@@ -235,6 +237,9 @@ body_motion = ExtResource("bm_blink")
 jet_tex = ExtResource("jet_wave")
 jet_width = 200.0
 jet_core = 0.5
+jet_by_stage = PackedFloat32Array(1.3, 1.4, 1.55, 1.7, 1.9)
+jet_forks_by_stage = PackedInt32Array(0, 2, 4, 6, 8)
+ring_by_stage = PackedFloat32Array(1.1, 1.25, 1.4, 1.6, 1.85)
 
 [sub_resource type="Resource" id="Kit_yi"]
 script = ExtResource("3_kit")

@@ -6,6 +6,8 @@ extends HitBox2D
 
 @export var speed: float = 700.0
 @export var lifetime: float = 0.8
+## 이 초가 지나면 판정을 끄고 남은 시간 동안 옅어지며 그림만 남는다 (물결이 빠져나가는 꼬리, 메인 12-10). 0 이하 = 끝까지 판정.
+@export var harm_time: float = 0.0
 ## 참이면 lifetime이 다 돼도 화면 안에 있는 동안 계속 난다 (기본 원거리 탄, ScreenCull).
 @export var to_edge: bool = false
 @export var damage: int = 10
@@ -116,6 +118,11 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	if ScreenCull.done(self, global_position, _age, lifetime, to_edge):
 		queue_free()
+	if harm_time > 0.0 and _age >= harm_time:
+		if not ignore_collisions:
+			ignore_collisions = true
+			set_deferred("monitoring", false)
+		modulate.a = clampf(1.0 - (_age - harm_time) / maxf(lifetime - harm_time, 0.001), 0.0, 1.0)
 	if wake:
 		_wake_left -= delta
 		if _wake_left <= 0.0:
