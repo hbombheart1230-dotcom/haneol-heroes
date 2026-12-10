@@ -35,6 +35,8 @@ extends SkillDef
 @export var jet_fork_deg: float = 12.0
 ## 성장 단계마다 끝 소용돌이(맞춤 반경 vfx_fit) 배율. 무대 장치 반응 반경은 그대로. 비면 1.
 @export var ring_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 단계마다 새로 얹는 모양 (StageLookFx.play_growth, 첫 벰에 몸 자리 기준 · 반경 배수). 물보라와 겹치지 않는 자리로. 비면 없음.
+@export var accents: Array[StageAccent] = []
 @export_group("큰 변형 · 사방 검기")
 ## 반격과 함께 사방으로 날리는 관통 검기 수 (0이면 없음).
 @export var radial_blades: int = 0
@@ -151,6 +153,7 @@ func _cut(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int, last: bool
 		ctx.impact(center + dir * radius * va, dir, radius * vf, -1.0, center + dir * radius * impact_ahead, radius * impact_fit)
 		if jet_tex:
 			_jet(center, dir)
+		StageLookFx.play_growth(accents, vfx_level, center, dir, radius)
 	return n
 
 

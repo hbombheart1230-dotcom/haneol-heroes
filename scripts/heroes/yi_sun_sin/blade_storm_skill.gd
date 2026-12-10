@@ -37,6 +37,8 @@ extends SkillDef
 @export var finish_life: float = 0.4
 ## 마지막 파도가 피해를 주는 시간 (그 뒤 finish_life까지는 옅어지는 그림만, 사용자 12-10 '마지막 파도는 조금 더 길게' — 메인: 판정은 그대로). 0 = 끝까지.
 @export var finish_harm: float = 0.0
+## 성장 단계마다 마지막 파도가 보이는 시간 배율 (피해 시간 finish_harm은 그대로, 뒤 꼬리만 길게). 비면 1.
+@export var finish_tail_by_stage: PackedFloat32Array = PackedFloat32Array()
 ## 칼선·끝 그림 (BladeStormFx).
 @export var look: BladeStormLook
 
@@ -175,7 +177,7 @@ func _finish_wave(ctx: SkillContext, center: Vector2, dir: Vector2, dmg: int) ->
 	ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 		pr.direction = dir
 		pr.speed = finish_speed
-		pr.lifetime = finish_life
+		pr.lifetime = finish_life * GrowthStep.k(finish_tail_by_stage, vfx_level)
 		pr.harm_time = finish_harm
 		pr.pierce = true
 		pr.damage = dmg

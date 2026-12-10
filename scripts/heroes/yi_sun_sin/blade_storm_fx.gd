@@ -13,6 +13,8 @@ static func body(ctx: SkillContext, s: BladeStormSkill, dir: Vector2, total: flo
 	var dirs: Array[Vector2] = []
 	for k in maxi(floori(total / m.blink_step), 1):
 		dirs.append(dir.rotated([-half, half, 0.0][k % 3]))
+	if s.look:
+		StageLookFx.play_growth(s.look.accents, s.vfx_level, ctx.player.global_position, dir, s.radius)
 	var keep := s.body_motion
 	s.body_motion = m
 	BodyMotion.blink(ctx.player, s, dirs, false)
@@ -49,13 +51,28 @@ static func cut(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: Ve
 	var half := deg_to_rad(s.cone_deg) * 0.5
 	var per := GrowthStep.n(l.streaks_by_stage, s.vfx_level, l.streaks_per_cut)
 	var wk := GrowthStep.k(l.streak_w_by_stage, s.vfx_level)
+	var w := l.streak_w * wk * lerpf(0.85, 1.25, float(k) / maxf(n - 1, 1))
+	if l.streak_bundle > 0.0:  # 한 칼 = 한 방향 덩어리: 몸이 번쩍이는 쪽(왼 → 오른 → 가운데)에 나란한 굵은 줄
+		var a := dir.rotated([-half, half, 0.0][k % 3] * 0.6)
+		var mid := center + a * s.radius * 0.55
+		var cross := a.orthogonal().rotated(0.55 if k % 2 == 0 else -0.55)
+		var len := s.radius * l.streak_len_k.y
+		var along := cross.orthogonal()
+		for j in per:
+			var o := along * w * l.streak_bundle * (j - (per - 1) * 0.5)
+			Feedback.vfx_strip(l.streak_tex, mid + o - cross * len * 0.5, mid + o + cross * len * 0.5, w, l.streak_time,
+				l.streak_reveal, l.streak_bright, l.streak_shadow, l.streak_shadow_size)
+		if GrowthStep.on(l.ghost_from_stage, s.vfx_level):  # 잔상: 몸 쪽으로 물러난 넓고 옅은 한 줄
+			var g := mid - a * s.radius * l.ghost_back
+			Feedback.vfx_strip(l.streak_tex, g - cross * len * 0.45, g + cross * len * 0.45, w * per * 0.55, l.streak_time * 1.6,
+				l.streak_reveal, l.ghost_bright)
+		return
 	for j in per:
 		var q := k * per + j
 		var a := dir.rotated(lerpf(-half, half, fmod(q * 0.618034, 1.0)))
 		var mid := center + a * s.radius * lerpf(0.3, 0.8, fmod(q * 0.381966 + 0.2, 1.0))
 		var cross := a.orthogonal().rotated(0.55 if q % 2 == 0 else -0.55)
 		var len := s.radius * lerpf(l.streak_len_k.x, l.streak_len_k.y, fmod(q * 0.7548, 1.0))
-		var w := l.streak_w * wk * lerpf(0.85, 1.25, float(k) / maxf(n - 1, 1))
 		Feedback.vfx_strip(l.streak_tex, mid - cross * len * 0.5, mid + cross * len * 0.5, w, l.streak_time, l.streak_reveal,
 			l.streak_bright, l.streak_shadow, l.streak_shadow_size)
 
@@ -70,7 +87,8 @@ static func final(_ctx: SkillContext, s: BladeStormSkill, center: Vector2, dir: 
 		var w := l.final_w * GrowthStep.k(l.final_w_by_stage, s.vfx_level) * s.radius / 250.0
 		for pair in GrowthStep.n(l.final_pairs_by_stage, s.vfx_level, 1):
 			var o := dir * s.radius * l.final_pair_ahead * pair
-			for sgn: float in [-1.0, 1.0]:
+			var x := l.final_x_from_stage < 0 or GrowthStep.on(l.final_x_from_stage, s.vfx_level)
+			for sgn: float in ([-1.0, 1.0] if x else [1.0]):
 				var a := center + o + dir * s.radius * l.final_x.x + side * s.radius * l.final_x.y * sgn
 				var b := center + o + dir * s.radius * l.final_x.z - side * s.radius * l.final_x.y * sgn
 				Feedback.vfx_strip(l.final_tex, a, b, w * pow(0.8, pair), l.final_time, l.final_reveal, l.final_bright)

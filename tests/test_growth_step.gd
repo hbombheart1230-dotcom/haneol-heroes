@@ -44,8 +44,9 @@ func test_every_stage_adds_an_element() -> void:
 	for lv: int in LEVELS:
 		var tap := int(GrowthStep.on(dragon.crests_from_stage, lv)) + int(GrowthStep.on(dragon.burst_from_stage, lv)) \
 			+ GrowthStep.n(dragon.extra_by_stage, lv, 0)
-		var storm := GrowthStep.n(look.streaks_by_stage, lv, 0) + GrowthStep.n(look.final_pairs_by_stage, lv, 1)
-		var jet := GrowthStep.n(counter.jet_forks_by_stage, lv, 0)
+		var storm_skill: BladeStormSkill = hero.kit.charge
+		var storm := int(GrowthStep.on(look.ghost_from_stage, lv)) + int(GrowthStep.on(look.final_x_from_stage, lv)) 			+ _accents_on(look.accents, lv) + int(GrowthStep.k(storm_skill.finish_tail_by_stage, lv) > 1.0)
+		var jet := _accents_on(counter.accents, lv)
 		var now := [tap, storm, jet]
 		for i in 3:
 			assert_int(now[i]).override_failure_message("skill %d level %d: %s -> %s" % [i, lv, prev, now]).is_greater(prev[i])
@@ -81,3 +82,23 @@ func test_final_reach_counts_only_harm_part() -> void:  # 물길(피해) 길이�
 	assert_float(s.finish_reach()).is_equal_approx(s.finish_speed * s.finish_harm, 0.01)
 	assert_float(s.finish_harm).is_less(s.finish_life)
 
+
+func test_growth_accents_sit_in_aim_frame() -> void:
+	var acc := StageAccent.new()
+	acc.from_stage = 2
+	acc.vfx = SkillVfxData.new()
+	acc.points = PackedVector2Array([Vector2(1, 0), Vector2(0, 1)])
+	acc.size_k = 0.5
+	var list: Array[StageAccent] = [acc]
+	assert_int(StageLookFx.plan_growth(list, 1, Vector2.ZERO, Vector2.UP, 100.0).size()).is_equal(0)
+	var out := StageLookFx.plan_growth(list, 2, Vector2(10, 10), Vector2.UP, 100.0)
+	assert_int(out.size()).is_equal(2)
+	assert_vector(out[0]["pos"]).is_equal_approx(Vector2(10, -90), Vector2.ONE * 0.01)  # 앞 = 겨눈 쪽
+	assert_float(out[0]["fit"]).is_equal(50.0)
+
+
+func _accents_on(list: Array[StageAccent], lv: int) -> int:
+	var n := 0
+	for a in list:
+		n += int(GrowthStep.stage(lv) >= a.from_stage)
+	return n

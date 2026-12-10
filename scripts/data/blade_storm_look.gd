@@ -17,6 +17,16 @@ extends Resource
 @export var streaks_by_stage: PackedInt32Array = PackedInt32Array()
 @export var streak_w_by_stage: PackedFloat32Array = PackedFloat32Array()
 @export var final_w_by_stage: PackedFloat32Array = PackedFloat32Array()
+## 0보다 크면 한 칼의 줄을 한 방향으로 묶어 나란히 (줄 사이 = 폭 × 이 값). 0이면 예전처럼 부채 안에 흩음 (12-10 Codex '흩어짐').
+@export var streak_bundle: float = 0.0
+## 이 단계부터 칼마다 잔상 줄 하나 (몸 쪽으로 ghost_back × 반경 물러나, 넓고 옅게). -1 = 끔.
+@export var ghost_from_stage: int = -1
+@export var ghost_back: float = 0.18
+@export var ghost_bright: float = 0.6
+## 이 단계부터 마지막 칼이 X (두 획). 아래 단계는 한 획. -1 = 늘 X.
+@export var final_x_from_stage: int = -1
+## 단계마다 새로 얹는 모양 (StageLookFx.play_growth, 칼질 시작에 몸 둘레·부채 밖 자리). 비면 없음.
+@export var accents: Array[StageAccent] = []
 ## 단계마다 마지막 X 겹 수 (둘째 겹부터 final_pair_ahead×반경씩 앞, 폭 0.8배씩). 비면 1.
 @export var final_pairs_by_stage: PackedInt32Array = PackedInt32Array()
 @export var final_pair_ahead: float = 0.22
