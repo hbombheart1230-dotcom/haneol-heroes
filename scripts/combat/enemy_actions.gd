@@ -59,6 +59,7 @@ static func on_windup(e: Enemy) -> void:
 		Feedback.instance.play(own, 0.06)
 	else:
 		play_sfx(e.attack.data, true)  # 예고 소리 (E1)
+	BossFrameRead.aim(e)  # 보스 틀: 내닫기 끝 자리 다시 겨눔·무적 끝에 맞춘 예고 (띠도 그 자리에 깔리게 먼저)
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
 	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
@@ -66,6 +67,7 @@ static func on_windup(e: Enemy) -> void:
 	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
 	if e.data and e.data.is_boss:
 		BossHell.on_windup(e)  # 지옥 반 박자 늦춤·방향 틀기 차례 (지옥만; 예고를 여는 모든 길이 여기를 지난다 — 통합 검토)
+		BossFrameRead.late(e)  # 보스 틀: 큰 수 늦게 치기 (데이터 late_hold)
 	if e.data and e.data.voice:  # 우두머리 기합: 공격 예고 (4초 간격이라 큰 공격 위주로 들림, VoiceData.gaps)
 		e.data.voice.say(e, &"windup")
 
@@ -118,6 +120,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		var w := sp.spawn_at(sp.band_scaler.call(d.spawn_on_strike, false) if sp.band_scaler.is_valid() else d.spawn_on_strike,sp.safe_point(at, e.global_position, 60.0, 200.0) if count == 1 else at)
 		if w:
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
+			BossFrame.note_plant(e, w)  # 보스 틀: 세운 것이 살아 있는 동안 막는 상태
 		n += 1
 		if d.tip_event != &"":  # 벽이면 처음 한 번 빈틈으로 빠지라고 알린다 (FirstTimeTip)
 			FirstTimeTip.notify(d.tip_event)

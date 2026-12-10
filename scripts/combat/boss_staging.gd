@@ -125,7 +125,8 @@ func on_screen(pos: Vector2) -> bool:
 	if half == Vector2.INF or p == null:
 		return true
 	var off := (pos - p.global_position).abs()
-	return off.x <= half.x - feel.onscreen_margin and off.y <= half.y - feel.onscreen_margin
+	var m := feel.onscreen_margin * BossHush.hold_scale(boss)  # 보스 틀: 화면 가장자리 문턱도 붙잡기 배율만큼 (BossFrameData.hold_scale)
+	return off.x <= half.x - m and off.y <= half.y - m
 
 
 ## 단계 전환: 치지도 맞지도 않는 한 박자 → 강화 → 부하.
@@ -145,7 +146,7 @@ func on_phase(ph: BossPhaseData) -> void:
 
 ## 부하 부르기: 보스 뒤(영웅 반대편) 부채꼴에, 이미 있는 부하·예고와 합쳐 max_minions까지.
 func summon(list: Array) -> void:
-	if not is_instance_valid(boss) or boss.health.is_dead():
+	if not is_instance_valid(boss) or boss.health.is_dead() or BossFrame.of(boss):  # 보스 틀: 부르기는 광폭 때만
 		return
 	var room := feel.max_minions - minion_count()
 	var n := mini(list.size(), maxi(room, 0))
@@ -235,7 +236,7 @@ func play_finale(done: Callable, final: bool = true) -> void:
 
 ## 주기 소환 (BossFeelData.summon_every): 우두머리가 새 공격을 시작할 수 있을 때 외침 한 박자 → 부하.
 func _tick_rhythm(delta: float) -> void:
-	if _summon_left == INF or not is_instance_valid(boss) or boss.health.is_dead():
+	if _summon_left == INF or not is_instance_valid(boss) or boss.health.is_dead() or BossFrame.of(boss):  # 보스 틀: 부르기는 광폭 때만
 		return
 	_summon_left -= delta
 	if _summon_left > 0.0 or (boss.attack and boss.attack.state != EnemyAttack.State.READY) or (chase and chase.busy()) or BossBigBeat.active(boss):

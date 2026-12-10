@@ -34,7 +34,7 @@ func after_test() -> void:
 
 func _boss(mode: int) -> Enemy:
 	sp.difficulty_mode = mode
-	sp.boss_data = load(BOSS)
+	sp.boss_data = UnframedBoss.of(load(BOSS))  # 큰 한 방 공용 규칙 (와키자카는 보스 틀: 필살 사슬만)
 	var e := sp.spawn_boss()
 	e.set_physics_process(false)
 	return e

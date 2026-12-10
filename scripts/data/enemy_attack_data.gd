@@ -35,6 +35,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var cooldown: float = 2.5
 ## 타격 후 경직(초). 이 동안 움직이지 않는다.
 @export var recovery: float = 0.3
+## 늦게 치기 (초): 예고가 다 찬 뒤 이만큼 숨을 고르고 친다 (EnemyAttack.late_hold, 이어치기 다음 타·사격은 없음).
+## 지금은 보스 틀 우두머리만 읽는다 (BossFrameRead.late — 큰 수 속임, 12-09 적장 위협). 0 = 바로.
+@export var late_hold: float = 0.0
 
 @export_group("고르기 조건 (보스)")
 ## 0보다 크면 영웅이 이 거리(px)보다 멀 때만 고른다 (원거리 대응: 뒷걸음질만으로 이기지 못하게, 근접 영웅 판은 그대로).

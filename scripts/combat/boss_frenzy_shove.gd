@@ -26,7 +26,14 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	var feel := e.data.boss_feel
 	var dist := e.global_position.distance_to(target.global_position)
 	var s: EnemyAttackData = null
-	if not e.has_meta(META):  # 광폭이 켜진 뒤 첫 준비
+	if BossFrame.of(e):  # 보스 틀: 광폭 무적에서 돌아온 뒤 한 번만
+		if e.has_meta(META) or not e.has_meta(BossFrame.RETURNED) or BossFrenzyRoar.roaring(e):
+			return
+		var half := (d.shove_near + d.shove_far) * 0.5
+		s = pick(dist, feel.frenzy_push, feel.frenzy_pull, half, half)
+		if d.shove_enter_mult > 0.0:
+			s = big(s, d.shove_enter_mult)
+	elif not e.has_meta(META):  # 광폭이 켜진 뒤 첫 준비
 		if d.shove_enter_mult <= 0.0:
 			e.set_meta(META, now)
 			return  # 첫 걸기도 shove_every초 뒤

@@ -36,7 +36,7 @@ func test_three_lane_bosses_have_flanks_and_frog_has_none() -> void:
 		assert_int(d.boss_feel.lane_flanks.place).is_equal(BossMarkData.Place.FLANKS)
 		assert_int(_lane_attacks(d).size()).override_failure_message(path).is_greater(0)
 		for a: EnemyAttackData in _lane_attacks(d):
-			assert_float(a.windup).is_greater_equal(0.8)  # 예고 바닥 그대로
+			assert_float(a.windup).is_greater_equal(UnframedBoss.min_windup(d, a))  # 예고 바닥 그대로 (보스 틀: 큰 수만 0.8)
 	assert_object((load("res://data/enemies/cc_frog.tres") as EnemyData).boss_feel.lane_flanks).is_null()  # 줄 공격 없음
 
 

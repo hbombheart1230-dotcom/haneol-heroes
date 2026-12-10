@@ -41,7 +41,7 @@ func test_data_is_loud_and_not_red() -> void:
 
 
 func test_roar_marks_the_refill_and_rings_the_body() -> void:
-	sp.boss_data = load(BOSS)
+	sp.boss_data = UnframedBoss.of(load(BOSS))  # 공용 광폭 (보스 틀 광폭은 test_boss_frame_frenzy)
 	var e := sp.spawn_boss()
 	e.set_physics_process(false)
 	e.health.current = int(e.health.max * 0.24)

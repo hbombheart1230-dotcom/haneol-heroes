@@ -21,7 +21,8 @@ static func on(e: Enemy) -> bool:
 ## 맞은 뒤 (BossPhases.on_damaged): 문턱을 넘었으면 켠다. 켰으면 true.
 static func check(e: Enemy, hp_frac: float) -> bool:
 	var d := data_of(e)
-	if d == null or on(e) or hp_frac >= d.hp_frac:  # 문턱 "아래" (정확히 25%는 아직)
+	var f := BossFrame.of(e)
+	if d == null or on(e) or (hp_frac > f.frenzy_at if f else hp_frac >= d.hp_frac):  # 문턱 "아래" (정확히 25%는 아직), 보스 틀은 frenzy_at 이하 (단계 넘김과 같은 타)
 		return false
 	e.set_meta(META, true)
 	if e.attack:
@@ -42,7 +43,7 @@ static func check(e: Enemy, hp_frac: float) -> bool:
 static func _swap(e: Enemy, d: BossFrenzyData) -> void:
 	e.remove_meta(PENDING)
 	var now: Array = e.attack.patterns if not e.attack.patterns.is_empty() else [e.attack.data]
-	e.attack.set_patterns(tune(with_skill(now, e), d, e.difficulty_mode))
+	e.attack.set_patterns(tuned_for(e, now))
 	if d.enter_hold > 0.0:
 		e.attack.hold(d.enter_hold)
 	_roar(e, d)
@@ -81,6 +82,14 @@ static func phase_swapped(e: Enemy) -> void:
 		var d := data_of(e)
 		if d:
 			_roar(e, d)  # 단계가 광폭 사본을 걸었다: 외침·채우기는 여기서
+
+
+## 광폭 공격 목록 사본: 보스 틀이면 쿨타임만 frenzy_cooldown_mult배, 아니면 새 기술 + tune.
+static func tuned_for(e: Enemy, list: Array) -> Array:
+	var f := BossFrame.of(e)
+	if f:
+		return BossPhases.scaled_patterns(list, f.frenzy_cooldown_mult)
+	return tune(with_skill(list, e), data_of(e), e.difficulty_mode)
 
 
 ## 광폭 새 기술 (BossFrenzyData.add_tag): 목록에 뽑기 묶음의 그 꼴 기술을 더한 사본 (없거나 이미 있으면 그대로).
@@ -158,7 +167,7 @@ static func _chains(a: EnemyAttackData) -> bool:
 
 
 static func _chase(e: Enemy, d: BossFrenzyData) -> void:
-	if d.chase_cooldown_mult == 1.0:
+	if d.chase_cooldown_mult == 1.0 or BossFrame.of(e):  # 보스 틀: 돌아온 뒤 바뀌는 것은 쿨타임·이동뿐
 		return
 	var c := MetaRef.live(e, BossChaseDash.META) as BossChaseDash
 	if c and c.data:

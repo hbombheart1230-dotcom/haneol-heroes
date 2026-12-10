@@ -217,6 +217,9 @@ static func flash_color(e: Enemy) -> Color:
 		# 곱하기 밝기는 어두운 그림을 하얗게 못 만든다
 		var r := e.reaction
 		var amount := r.flash_amount(f, feel.flash_time, feel.flash_peak_time) if r else 0.0
+		var fr := BossFrame.of(e)
+		if fr and BossBreak.broken(e):  # 보스 틀 그로기: 번쩍임을 짧고 옅게 (흰 실루엣이 필살처럼 보이지 않게, 메인 12-10 — 맞음 반응은 남김)
+			amount = amount * fr.groggy_flash if f > feel.flash_time * 0.5 else 0.0
 		if amount > 0.0:
 			c.a = FLASH_BASE + amount
 			return c

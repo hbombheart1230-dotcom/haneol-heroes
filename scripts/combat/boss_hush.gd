@@ -120,17 +120,25 @@ static func defer(b: Enemy, data: BossHushData = DATA) -> bool:
 	var from: float = b.get_meta(DEFER_FROM, -INF)
 	var last: float = b.get_meta(DEFER_LAST, -INF)
 	b.set_meta(DEFER_LAST, now)
+	var hs := hold_scale(b)  # 보스 틀: 자기 붙잡기를 짧게 (BossFrameData.hold_scale)
+	var pre := data.pre_hush * hs
 	var telling := data.defer_max > 0.0 and others_telling(b, data)
-	if data.pre_hush <= 0.0 and not telling:
+	if pre <= 0.0 and not telling:
 		b.remove_meta(DEFER_FROM)
 		return false
 	if from == -INF or now - last > data.defer_gap:  # 처음이거나 매 틱 이어 부른 게 아니면 (그사이 다른 문이 닫혀 있었음) 새로 잰다
 		from = now
 		b.set_meta(DEFER_FROM, from)
 	var waited := now - from
-	if waited < data.pre_hush:
+	if waited < pre:
 		return true
-	return telling and waited < maxf(data.defer_max, data.pre_hush)  # 다 되면 이어지는 동안은 계속 거짓 (그냥 시작)
+	return telling and waited < maxf(data.defer_max * hs, pre)  # 다 되면 이어지는 동안은 계속 거짓 (그냥 시작)
+
+
+## 우두머리 b 자신의 붙잡기 배율 (보스 틀 hold_scale, 틀이 없으면 1).
+static func hold_scale(b: Enemy) -> float:
+	var f := BossFrame.of(b)
+	return clampf(f.hold_scale, 0.0, 1.0) if f else 1.0
 
 
 ## b 말고 다른 적이 지금 예고 중인가 (범위 radius, 0이면 전장 전체).

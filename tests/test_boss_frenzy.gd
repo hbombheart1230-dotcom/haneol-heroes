@@ -89,7 +89,7 @@ func test_existing_combo_is_tuned_not_lengthened() -> void:
 
 
 func _boss(frenzy: BossFrenzyData) -> Enemy:
-	var d := SimBuild.with_frenzy(BOSS, "none")
+	var d := SimBuild.with_frenzy(UnframedBoss.of(BOSS), "none")  # 공용 광폭 (보스 틀 광폭은 test_boss_frame_frenzy)
 	d.boss_feel.frenzy = frenzy
 	var e: Enemy = ENEMY_SCENE.instantiate()
 	e.data = d

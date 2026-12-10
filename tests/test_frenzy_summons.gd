@@ -37,7 +37,7 @@ func after_test() -> void:
 
 
 func _boss(path: String) -> Enemy:
-	var d := load(path) as EnemyData
+	var d := UnframedBoss.of(load(path) as EnemyData)  # 공용 광폭 부르기 (보스 틀은 무적 동안만, test_boss_frame_frenzy)
 	sp.boss_data = d
 	var st := SimBuild.stage_of(d)
 	sp.set_meta(FrenzySummons.POOL, st.waves)

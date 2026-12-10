@@ -1,0 +1,143 @@
+extends GdUnitTestSuite
+## 보스 틀 광폭 (BossFrameData.frenzy_*): 체력 50%에서 한 번, 7초 무적 + 그동안만 부르기, 채우기 없음,
+## 돌아오면 쿨타임 ×0.85·이동 ×1.15·밀고 당기기 한 번. 체력 문턱 대형 부르기(BossCalls) 없음. 틀 없는 우두머리는 그대로.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const BOSS := preload("res://data/enemies/waegun_commander.tres")
+const FRAME := preload("res://data/combat/boss_frame.tres")
+
+var sp: EnemySpawner
+var player: Player
+
+
+func before_test() -> void:
+	player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	player.add_child(h)
+	add_child(player)
+	player.set_physics_process(false)
+	sp = auto_free(EnemySpawner.new())
+	sp.enemy_scene = ENEMY_SCENE
+	sp.target = player
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+
+
+func after_test() -> void:
+	BossSim.reset_globals()
+
+
+func _boss(d: EnemyData = BOSS) -> Enemy:
+	sp.boss_data = d
+	var e := sp.spawn_boss()
+	e.set_physics_process(false)
+	e.global_position = Vector2.ZERO
+	e.phase_invuln = 0.0
+	e.attack.state = EnemyAttack.State.READY
+	e.attack.hold_left = 0.0
+	player.global_position = Vector2(0, 60)  # 붙어 있음 → 밀기
+	return e
+
+
+func _roar_through(e: Enemy, secs: float) -> void:
+	var t := 0.0
+	while t < secs:
+		BossFrenzyRoar.tick(e, 0.1)
+		t += 0.1
+
+
+func test_frenzy_at_half_invuln_no_heal_then_faster() -> void:
+	var e := _boss()
+	var cds: Array = e.attack.patterns.map(func(p: EnemyAttackData) -> float: return p.cooldown)
+	var speed := e.move_speed
+	e.health.current = int(e.health.max * 0.5)
+	var hp := e.health.current
+	assert_bool(BossFrenzy.check(e, 0.5)).is_true()  # 50%에서 (틀 없는 광폭은 25% 아래)
+	assert_bool(BossFrenzyRoar.roaring(e)).is_true()
+	assert_float(e.phase_invuln).is_greater_equal(FRAME.frenzy_invuln - 0.01)
+	EnemyDamage.update_mult(e)
+	assert_float(e._damage_mult).is_equal(0.0)  # 무적
+	for i in cds.size():
+		assert_float((e.attack.patterns[i] as EnemyAttackData).cooldown).is_equal_approx(float(cds[i]) * FRAME.frenzy_cooldown_mult, 0.001)
+	_roar_through(e, FRAME.frenzy_invuln - 0.5)
+	assert_bool(BossFrenzyRoar.roaring(e)).is_true()  # 아직 7초 안
+	_roar_through(e, 0.7)
+	assert_bool(BossFrenzyRoar.roaring(e)).is_false()
+	assert_int(e.health.current).is_equal(hp)  # 채우기 없음
+	assert_float(e.move_speed).is_equal_approx(speed * FRAME.frenzy_speed_mult, 0.01)
+	assert_int(int(e.get_meta(BossFrenzyRoar.WANT, 0))).is_equal(0)  # 정예 없음
+
+
+func test_shove_once_on_return() -> void:
+	var e := _boss()
+	e.health.current = int(e.health.max * 0.5)
+	BossFrenzy.check(e, 0.5)
+	e.attack.last_kind = -1
+	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 무적 동안은 밀지 않음
+	_roar_through(e, FRAME.frenzy_invuln + 0.2)
+	e.attack.hold_left = 0.0
+	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_true()  # 돌아와서 한 번
+	var swapped := e.attack.data
+	var at := float(e.get_meta(BossFrenzyShove.META))
+	EnemyAttack.clock = func() -> float: return at + 60.0  # 5초마다가 아니라 한 번뿐
+	e.attack.last_kind = -1
+	e.attack.data = BOSS.patterns[0]
+	BossFrenzyShove.tick(e, player)
+	assert_float(float(e.get_meta(BossFrenzyShove.META))).is_equal(at)
+	assert_object(e.attack.data).is_same(BOSS.patterns[0])
+	assert_object(swapped).is_not_same(BOSS.patterns[0])
+	EnemyAttack.clock = Callable()
+
+
+func test_summons_only_during_window() -> void:
+	var e := _boss()
+	e.health.current = int(e.health.max * 0.5)
+	BossFrenzy.check(e, 0.5)
+	FrenzySummons.tick(e, sp, 0.1)
+	assert_float(float(e.get_meta(FrenzySummons.TIMER, 0.0))).is_greater(0.0)  # 무적 동안 부르기 시계가 돈다
+	_roar_through(e, FRAME.frenzy_invuln + 0.2)
+	e.set_meta(FrenzySummons.TIMER, 0.0)
+	FrenzySummons.tick(e, sp, 0.1)
+	assert_float(float(e.get_meta(FrenzySummons.TIMER, 0.0))).is_equal(0.0)  # 끝나면 더 부르지 않는다
+
+
+func test_boss_calls_silent_for_framed() -> void:
+	var st := load("res://data/stages/hansan_1592.tres") as StageTheme
+	sp.set_waves((st.waves as WaveSetData).duplicate() as WaveSetData)
+	var e: Enemy = sp.spawn_at(BOSS, Vector2.ZERO)
+	e.set_physics_process(false)
+	e.health.current = roundi(e.health.max * 0.09)
+	BossCalls.on_damaged(e)
+	assert_bool(e.has_meta(&"boss_calls")).is_false()
+	assert_bool(sp.call_queue == null or sp.call_queue.pending() == 0).is_true()
+	var u: Enemy = sp.spawn_at(UnframedBoss.of(BOSS), Vector2(300, 0))
+	u.set_physics_process(false)
+	u.health.current = roundi(u.health.max * 0.09)
+	BossCalls.on_damaged(u)
+	assert_int(int(u.get_meta(&"boss_calls", 0))).is_greater(0)
+
+
+## 틀 없는 우두머리 하나 (boss_general): 큰 박자는 every초 시계, 무력화는 3초·배율, 광폭은 채우기, 단계 휘청 면역 그대로.
+func test_unframed_boss_unchanged() -> void:
+	var d := load("res://data/enemies/boss_general.tres") as EnemyData
+	var e := _boss(d)
+	var bb := BossBigBeat.of(e)
+	if bb:
+		assert_object(bb.clock).is_null()
+	assert_float(BossBreak.mult(e)).is_equal(1.0)
+	BossBreak.chip(e, e.poise.gauge_max * 10.0)
+	assert_float(e._stun_left).is_greater_equal(BossBreak.DATA.break_time - 0.01)
+	assert_float(BossBreak.mult(e)).is_equal(BossBreak.DATA.break_damage_mult)
+	var f := BossFrenzy.data_of(e)
+	if f:
+		assert_bool(BossFrenzy.check(e, 0.5)).is_false()
+		e.remove_meta(BossBreak.UNTIL)
+		e._stun_left = 0.0
+		e.attack.state = EnemyAttack.State.READY
+		assert_bool(BossFrenzy.check(e, f.hp_frac - 0.01)).is_true()
+		if f.heal_frac > 0.0:
+			assert_bool(e.has_meta(BossFrenzyRoar.REFILL)).is_true()

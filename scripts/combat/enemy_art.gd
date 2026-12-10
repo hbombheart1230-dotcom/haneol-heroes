@@ -31,9 +31,16 @@ static func draw(e: Enemy) -> void:
 		var d := e.target.global_position - e.global_position
 		if d.length_squared() > 1.0:
 			to_target = d.normalized()
-	if e.data and e.data.aura and e.data.move_speed <= 0.0:  # 깃발 (서 있기만 하는 적): 깃대 + 인주 깃발
-		Ink.stroke(e, Vector2(0, r * 0.6), Vector2(0, -r * 2.6), 5.0, body)
-		e.draw_colored_polygon(PackedVector2Array([Vector2(2, -r * 2.6), Vector2(r * 1.6, -r * 2.2), Vector2(2, -r * 1.7)]), Ink.SEAL)
+	if e.data and e.data.aura and e.data.move_speed <= 0.0:  # 깃발 (서 있기만 하는 적): 왜군 노보리 — 붓 획 깃대 + 한지빛 붓 깃폭 + 먹 문장 고리
+		# (메인 12-10 "깃대에 단 깃발로, 붓 그림" — 예전 가는 선 + 붉은 세모는 도형·빨강이라 그림 검사에서 걸림)
+		var u := r * 2.6
+		var hit := e.flash_left() > 0.0
+		var pole := Color(1, 1, 1) if hit else Ink.INK.lerp(body, 0.25)
+		_brush(e, InkPaint.STREAK, Vector2(0, r * 0.6), Vector2(0, -u * 3.0), u * 0.22, pole)
+		var cloth := Rect2(u * 0.08, -u * 2.9, u * 1.05, u * 2.0)
+		InkPaint.brush_fill(e, cloth, Color(1, 1, 1) if hit else Color(0.9, 0.86, 0.76), float(e.get_instance_id() % 97), 4)
+		_brush(e, InkPaint.STREAK, Vector2(0, -u * 2.95), Vector2(u * 1.2, -u * 2.95), u * 0.16, pole)  # 가로대
+		InkPaint.ring(e, cloth.get_center(), u * 0.36, Color(Ink.INK, 0.9))  # 문장
 		return
 	match id:
 		&"gyeongbok_palisade":  # 목책: 그림은 PalisadeArt (종이 테 + 붓 말뚝 셋·가로대 둘, 솟고 가라앉음, 그리기 호출 하나).

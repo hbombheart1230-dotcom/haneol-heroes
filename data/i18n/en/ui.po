@@ -1264,3 +1264,11 @@ msgstr "Swipe a letter up or down"
 
 msgid "새기기"
 msgstr "Carve"
+
+#: scripts/ui/big_beat_cue_view.gd
+msgid "기세를 꺾었다!"
+msgstr "Momentum broken!"
+
+#: scripts/fx/boss_frenzy_mark.gd
+msgid "광폭 · 무적"
+msgstr "Frenzy · Invulnerable"

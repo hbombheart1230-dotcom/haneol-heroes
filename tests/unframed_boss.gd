@@ -1,0 +1,20 @@
+class_name UnframedBoss
+extends RefCounted
+## 시험용: 보스 틀(BossFeelData.frame)을 뗀 우두머리 데이터 사본. 와키자카는 보스 틀을 쓰지만(12-09), 공용 규칙
+## (35초 큰 박자·3초 무력화·잠금·광폭 채우기 등) 시험은 틀 없는 우두머리로 본다.
+
+
+static func of(d: EnemyData) -> EnemyData:
+	if d == null or d.boss_feel == null or d.boss_feel.frame == null:
+		return d
+	var c := d.duplicate() as EnemyData
+	c.boss_feel = d.boss_feel.duplicate() as BossFeelData
+	c.boss_feel.frame = null
+	return c
+
+
+## 우두머리 예고 바닥 (시험 규칙): 틀 없는 우두머리는 모든 예고 0.8초 이상 (지금 그대로). 보스 틀 우두머리는 두 박자 —
+## 큰 수(큰 한 방 BigHit.is_big)만 0.8초 이상, 빠른 작은 수는 0.45초 이상 (12-09 적장 위협 2번).
+static func min_windup(d: EnemyData, a: EnemyAttackData) -> float:
+	var framed := d != null and d.boss_feel != null and d.boss_feel.frame != null
+	return 0.8 if not framed or BigHit.is_big(a) else 0.45
