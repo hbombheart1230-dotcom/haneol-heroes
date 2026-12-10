@@ -14,7 +14,7 @@ static var _data: EvadeInvulnData
 
 ## 지금 쓸 회피 무적 (초).
 static func time(hero_value: float, env: String = OS.get_environment("HH_EVADE_INVULN")) -> float:
-	if env != "" and env.is_valid_float():
+	if env != "" and env.is_valid_float() and (OS.is_debug_build() or TestToggles.enabled()):  # 출시 빌드는 환경 변수 무시 (Codex 192b2)
 		return maxf(env.to_float(), 0.0)
 	if _data == null:
 		_data = load(PATH) as EvadeInvulnData  # 한 번만 읽는다 (같은 자원이라 시험 단추 값도 그대로 보인다)
