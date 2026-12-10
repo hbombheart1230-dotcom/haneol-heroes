@@ -13,11 +13,6 @@
   },
   {
    "cat": "enemies",
-   "ko": "갈고리 끌기",
-   "src": "data/enemies/frenzy/noryang_hook_pull.tres:draw_name (feat/boss-frame-noryang)"
-  },
-  {
-   "cat": "enemies",
    "ko": "어깨 밀치기",
    "src": "data/enemies/frenzy/noryang_shoulder_push.tres:draw_name (feat/boss-frame-noryang)"
   }

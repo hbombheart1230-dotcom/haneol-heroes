@@ -820,7 +820,7 @@ msgstr "Double Slam"
 msgid "불씨 흩기"
 msgstr "Ember Scatter"
 
-#: data/enemies/draw/noryang_mid/hook_pull.tres:draw_name
+#: data/enemies/draw/noryang_mid/hook_pull.tres:draw_name data/enemies/frenzy/noryang_hook_pull.tres:draw_name
 msgid "갈고리 끌기"
 msgstr "Hook Drag"
 
@@ -1719,10 +1719,6 @@ msgstr "Two sickles, swifter than the wind."
 #: data/enemies/intro/fg_driver.tres:title
 msgid "짐승 몰이"
 msgstr "Beast Driver"
-
-#: data/enemies/frenzy/noryang_hook_pull.tres:draw_name
-msgid "갈고리 끌기"
-msgstr "Hook Drag"
 
 #: data/enemies/frenzy/noryang_shoulder_push.tres:draw_name
 msgid "어깨 밀치기"
