@@ -14,6 +14,8 @@ const LAST := &"greed_streak_last"
 const SHOVED := &"greed_shoved_at"
 ## 털기로 바꿔 끼우기 전 공격 (친 뒤·끊긴 뒤 되돌림).
 const BEFORE := &"greed_before"
+## 무력화 체크 셈 동안 낸 털기 (BossBigBeat가 이 동안 필살이 시작된 것으로 안 본다). 값 = 끼워 둔 큰 박자 공격.
+const PUNISH := &"greed_check_punish"
 ## 턴 수 (시험·시뮬 기록).
 const COUNT := &"greed_shrugs"
 
@@ -46,6 +48,31 @@ static func on_hit(e: Enemy, f: BossFrameData) -> void:
 	EnemyActions.on_windup(e)
 
 
+## 무력화 체크 셈 동안 창 밖 맞음 (BossCheckWindows.on_hit): 연타 길이·쿨다운 없이 곧장 털기. 큰 박자 잠금·멈춤을 잠깐 풀고 끼운 뒤,
+## 친 뒤·끊긴 뒤 큰 박자 공격과 잠금을 되돌린다. 우두머리가 준비(뒤로 내닫는 중 포함)이고 영웅이 무적이 아니며 털기 거리 안일 때만.
+static func punish_now(e: Enemy, f: BossFrameData) -> bool:
+	var a := e.attack
+	var p := MetaRef.valid(e.target) as Player
+	if f == null or f.greed_attack == null or a == null or p == null or p.is_dead() or p.is_invulnerable() or e.has_meta(BEFORE):
+		return false
+	if a.state != EnemyAttack.State.READY or a.is_chaining() or BossBreak.broken(e) or e.is_stunned():
+		return false
+	if e.global_position.distance_to(p.global_position) > f.greed_attack.trigger_range:
+		return false
+	var lock: Variant = a.get_meta(BossBigBeat.LOCK) if a.has_meta(BossBigBeat.LOCK) else null
+	a.remove_meta(BossBigBeat.LOCK)
+	var before := a.data
+	if not AttackSwap.to(a, f.greed_attack) or not a.begin_windup(e.global_position, p):
+		AttackSwap.relock(a, before, lock != null)  # 잠금을 잠깐 푼 것을 되돌림
+		return false
+	e.set_meta(BEFORE, before)
+	e.set_meta(PUNISH, before)
+	e.set_meta(COUNT, int(e.get_meta(COUNT, 0)) + 1)
+	BossFrameStep.stop(e)
+	EnemyActions.on_windup(e)
+	return true
+
+
 ## 털어도 되는 때 (우두머리·영웅 상태와 거리).
 static func allowed(e: Enemy, p: Player, f: BossFrameData) -> bool:
 	var a := e.attack
@@ -65,6 +92,7 @@ static func on_strike(e: Enemy) -> void:
 		AttackSwap.restore(e.attack, e.get_meta(BEFORE))
 		e.remove_meta(BEFORE)
 		e.attack._skip_follow = true
+		_relock(e)
 
 
 ## 털기 예고가 끊겨 준비로 돌아왔으면 원래 공격으로 (맞을 때와 매 틱 BossFrame.tick).
@@ -72,6 +100,19 @@ static func restore_if_dropped(e: Enemy) -> void:
 	if e.has_meta(BEFORE) and e.attack and e.attack.state == EnemyAttack.State.READY:
 		AttackSwap.restore(e.attack, e.get_meta(BEFORE))
 		e.remove_meta(BEFORE)
+		_relock(e)
+	if e.has_meta(PUNISH) and not e.has_meta(BEFORE) and e.attack and e.attack.state == EnemyAttack.State.READY:
+		e.remove_meta(PUNISH)  # 털기가 끝나 준비로: 큰 박자가 다시 본다
+
+
+## 체크 셈 털기 뒤: 끼워 뒀던 큰 박자 공격을 다시 끼우고 잠근다 (restore는 같은 종류면 다른 것을 골라 버릴 수 있어 직접).
+static func _relock(e: Enemy) -> void:
+	if not e.has_meta(PUNISH):
+		return
+	var d := e.get_meta(PUNISH) as EnemyAttackData
+	var b := BossBigBeat.of(e)
+	if b and b.state == BossBigBeat.State.RUN and d == b.data.attack:
+		AttackSwap.relock(e.attack, d)
 
 
 ## 순수 로직: 이번 맞음까지 이어진 연타의 시작 시각 (앞 맞음이 gap초보다 오래거나 그 사이 내닫았으면 지금부터 새로).

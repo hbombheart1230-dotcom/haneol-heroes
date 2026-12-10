@@ -83,6 +83,16 @@ extends Resource
 @export var groggy_time: float = 3.2
 @export var groggy_mult: float = 2.75
 @export var groggy_cap: float = 0.18
+## 받아치기 창 (BossCheckWindows, 12-10 "셈 동안 붙어서 치면 됨"): 셈 시작부터 이 초들에 흰 창이 열린다. 비면 지금 규칙
+## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
+@export var check_windows: PackedFloat32Array = PackedFloat32Array()
+@export var check_window_time: float = 0.4
+@export var check_window_k_mult: float = 4.0
+## 셈 시작에 영웅 반대쪽으로 뒤로 내닫기 (px, 0이면 끔)·빠르기 (이동 × 배율). 창이 열릴 때 작은 헛몸짓 (px, 빠르기).
+@export var check_backdash_px: float = 0.0
+@export var check_backdash_speed: float = 3.0
+@export var check_feint_px: float = 0.0
+@export var check_feint_speed: float = 2.5
 ## 체크 밖 무력화 (휘청, 초).
 @export var plain_break_time: float = 1.0
 

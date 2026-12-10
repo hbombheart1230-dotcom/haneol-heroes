@@ -126,6 +126,7 @@ func test_check_success_cancels_pilsal_and_opens_groggy() -> void:
 	_hero("yi_sun_sin")
 	var b := _boss()
 	var bb := _armed(b)
+	b.set_meta(BossCheckWindows.UNTIL, now + 1.0)  # 1장은 흰 받아치기 창 안에서만 깎인다 (BossCheckWindows)
 	BossBreak.chip(b, b.poise.gauge_max)  # ×27: 넉넉히 깬다
 	assert_bool(BossBreak.broken(b)).is_true()
 	assert_int(bb.state).is_equal(BossBigBeat.State.DOWN)  # 필살 취소 → 쓰러짐 창
@@ -176,6 +177,7 @@ func test_check_chip_uses_hero_k() -> void:
 		_hero(id)
 		var b := _boss()
 		_armed(b)
+		b.set_meta(BossCheckWindows.UNTIL, now + 1.0)  # 창 안
 		BossBreak.chip(b, 0.001 * b.poise.gauge_max)
 		got[id] = b.poise.gauge / b.poise.gauge_max
 		b.queue_free()

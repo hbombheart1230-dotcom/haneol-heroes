@@ -89,7 +89,10 @@ static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DA
 static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 	var chk := BossBreakCheck.checking(e)
 	if chk:
-		amount *= BossFrame.check_k(e, BossFrame.of(e))  # 필살 앞 체크: 영웅별 깎기 배율, 잠금은 보지 않음
+		var cf := BossFrame.of(e)
+		if not BossCheckWindows.drains(e, cf):  # 창 모드: 셈 동안 흰 창 밖 맞음은 안 깎음
+			return
+		amount *= BossFrame.check_k(e, cf) * BossCheckWindows.k_mult(cf)  # 필살 앞 체크: 영웅별 깎기 배율, 잠금은 보지 않음
 	if not applies(e, d) or broken(e) or amount <= 0.0 or (not chk and EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF))) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
 			or e.poise.immune_left > 0.0:  # 격노 단계 휘청 면역 (BossPhaseData.stagger_immune)
 		return
