@@ -109,14 +109,16 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 	for a: EnemyAttackData in _all_attacks(boss):
 		assert_bool(a.bypass_cap).is_true()
 		assert_bool(boss.sprite_sheet.has_anim(a.anim)).override_failure_message("%s: no clip %s" % [boss.id, a.anim]).is_true()
-		assert_float(a.windup).is_greater_equal(minf(ai.min_windup, 0.45) if UnframedBoss.min_windup(boss, a) < 0.8 else maxf(ai.min_windup, 0.8))  # 보스 예고 0.8초 이상 (한 손 세로 화면에서 읽히는 길이) — 보스 틀은 큰 수만, 작은 수 0.45
+		assert_float(a.windup).is_greater_equal(minf(ai.min_windup, UnframedBoss.min_windup(boss, a)) if UnframedBoss.min_windup(boss, a) < 0.8 else maxf(ai.min_windup, 0.8))  # 보스 예고 0.8초 이상 (한 손 세로 화면에서 읽히는 길이) — 보스 틀은 큰 수만, 작은 수 0.45, 맞서는 장수 내닫기 0.3
 		if a.follow_up == null:
 			assert_float(a.recovery).is_greater_equal(0.9)  # 조합 끝·홑공격 뒤엔 반드시 때릴 틈
 			assert_float(maxf(a.cooldown, a.recovery)).is_greater_equal(1.6)  # 타격 → 다음 예고
 		elif not a.chain_repeat:  # 일부러 잇는 연속 (격노 3연 돌진)은 빼고
 			assert_int(int(a.follow_up.kind)).is_not_equal(int(a.kind))  # 이어치기도 같은 종류 연속 아님
+	var framed := boss.boss_feel != null and boss.boss_feel.frame != null
 	for a: EnemyAttackData in boss.patterns:
-		assert_object(a.follow_up).is_null()  # 1단계는 홑공격만
+		if not framed or not a.resource_name.begins_with("duel_"):  # 맞서는 장수 내닫기 연타는 1단계에도 (12-10 맞서는 와키자카)
+			assert_object(a.follow_up).is_null()  # 1단계는 홑공격만
 	assert_int(boss.phases.size()).is_equal(1 if boss.boss_feel and boss.boss_feel.frame else 2)  # 3단계 (66%·33%), 보스 틀은 2단계 (50%)
 	var combos := 0
 	for ph: BossPhaseData in boss.phases:

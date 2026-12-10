@@ -106,9 +106,10 @@ func _draw() -> void:
 	var a := alpha()
 	if a <= 0.0:
 		return
-	var y := size.y * y_ratio
+	var bv := BossClearView.band(self, y_ratio)  # 우두머리 싸움: 체력 막대 아래로·옅게 (몸·발을 안 가리게)
+	var y := size.y * bv.x
 	var top := y - band_height * 0.5
-	draw_rect(Rect2(0, top, size.x, band_height), Color(UiStyle.LACQUER, 0.85 * a))
+	draw_rect(Rect2(0, top, size.x, band_height), Color(UiStyle.LACQUER, 0.85 * a * bv.y))
 	draw_line(Vector2(0, top), Vector2(size.x, top), Color(UiStyle.GOLD, a), 2.0)
 	draw_line(Vector2(0, top + band_height), Vector2(size.x, top + band_height), Color(UiStyle.GOLD, a), 2.0)
 	var lines := Loc.t(current.text).split("\n")

@@ -29,3 +29,12 @@ static func restore(a: EnemyAttack, d: EnemyAttackData) -> void:
 		a.data = BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf())
 	else:
 		a.data = d
+
+
+## 큰 박자 공격 d를 다시 끼우고 잠근다 (같은 박자 안 되돌림: 무력화 체크 셈 동안 낸 털기 뒤, BossFrameGreed). 잠금이 없던 것이면 잠그지 않음.
+static func relock(a: EnemyAttack, d: EnemyAttackData, lock: bool = true) -> void:
+	if a == null or d == null:
+		return
+	a.data = d
+	if lock:
+		a.set_meta(BossBigBeat.LOCK, d)

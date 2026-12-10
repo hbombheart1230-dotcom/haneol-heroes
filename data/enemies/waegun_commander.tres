@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="bb_cannon_muzzle"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame.tres" id="frame"]
+[ext_resource type="Resource" path="res://data/combat/boss_duel.tres" id="duel"]
 
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
@@ -57,8 +58,79 @@ cooldown = 2.0
 recovery = 1.3
 bypass_cap = true
 
+[sub_resource type="Resource" id="Duel_combo3"]
+script = ExtResource("2_attack")
+resource_name = "duel_combo3"
+kind = 3
+anim = &"attack"
+trigger_range = 280.0
+windup = 0.6
+radius = 280.0
+angle_degrees = 60.0
+damage = 15
+cooldown = 1.6
+recovery = 0.9
+frame_hp_frac = 0.18
+bypass_cap = true
+chain_repeat = true
+
+[sub_resource type="Resource" id="Duel_combo2"]
+script = ExtResource("2_attack")
+resource_name = "duel_combo2"
+kind = 3
+anim = &"attack2"
+trigger_range = 220.0
+windup = 0.45
+radius = 210.0
+angle_degrees = 120.0
+damage = 12
+cooldown = 1.6
+recovery = 0.3
+frame_hp_frac = 0.12
+bypass_cap = true
+chain_repeat = true
+follow_up = SubResource("Duel_combo3")
+follow_gap = 0.3
+
+[sub_resource type="Resource" id="Duel_combo1"]
+script = ExtResource("2_attack")
+resource_name = "duel_combo1"
+kind = 3
+anim = &"attack"
+trigger_range = 220.0
+windup = 0.45
+radius = 200.0
+angle_degrees = 110.0
+damage = 10
+cooldown = 1.6
+recovery = 0.3
+frame_hp_frac = 0.1
+bypass_cap = true
+chain_repeat = true
+follow_up = SubResource("Duel_combo2")
+follow_gap = 0.3
+
+[sub_resource type="Resource" id="Duel_dash"]
+script = ExtResource("2_attack")
+resource_name = "duel_dash"
+kind = 4
+anim = &"charge"
+trigger_range = 400.0
+windup = 0.33
+length = 320.0
+width = 90.0
+damage = 10
+cooldown = 1.6
+recovery = 0.3
+frame_hp_frac = 0.1
+bypass_cap = true
+min_range = 170.0
+follow_up = SubResource("Duel_combo1")
+follow_gap = 0.3
+
 [sub_resource type="Resource" id="Boss_cone"]
 script = ExtResource("2_attack")
+resource_name = "duel_signature_sweep"
 kind = 3
 counter_cue = true
 anim = &"attack2"
@@ -337,7 +409,7 @@ level_up = SubResource("Volley_level")
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.5
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge_combo"), SubResource("Boss_hook_combo"), SubResource("Boss_volley")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone_combo"), SubResource("Boss_charge3a"), SubResource("Boss_shockwave"), SubResource("Boss_flag"), SubResource("Boss_far_charge_combo"), SubResource("Boss_hook_combo"), SubResource("Boss_volley"), SubResource("Duel_dash")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 1.8
 seal_label = "총공격!"
@@ -434,6 +506,7 @@ script = ExtResource("7_feel")
 break_gauge_mult = 0.8
 big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
+duel = ExtResource("duel")
 finale_subtitle = "적장 퇴각"
 smarts_follow = SubResource("Boss_shock_follow")
 frenzy = ExtResource("frenzy")
@@ -511,7 +584,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone"), SubResource("Boss_charge"), SubResource("Boss_far_charge"), SubResource("Boss_hook")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Boss_cone"), SubResource("Boss_charge"), SubResource("Boss_far_charge"), SubResource("Boss_hook"), SubResource("Duel_dash")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2")])
 is_boss = true
 boss_hp_by_hero = {

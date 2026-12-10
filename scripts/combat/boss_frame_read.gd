@@ -17,7 +17,8 @@ static func aim(e: Enemy) -> void:
 	var p := MetaRef.valid(e.target) as Player
 	if p == null or p.is_dead() or f.read_window <= 0.0 or not p.dashed_within(f.read_window):
 		return
-	var w := read_windup(a._timer, invuln_left(p), f)
+	var lo := maxf(f.read_min_windup, f.chain_min_tell) if a.data.frame_hp_frac > 0.0 else f.read_min_windup  # 몫 피해 다음 타는 예고 바닥 더 길게
+	var w := read_windup(a._timer, invuln_left(p), f, lo)
 	a._timer = w
 	a._windup_total = w
 	var end := dash_end(p)
@@ -47,9 +48,9 @@ static func _hell_feint(e: Enemy) -> bool:
 	return false
 
 
-## 읽은 이어치기 예고 길이: 남은 무적 + slack, [read_min_windup, 원래 예고] 안 (순수 계산).
-static func read_windup(windup: float, invuln: float, f: BossFrameData) -> float:
-	return clampf(invuln + f.read_slack, minf(f.read_min_windup, windup), windup)
+## 읽은 이어치기 예고 길이: 남은 무적 + slack, [read_min_windup(또는 lo), 원래 예고] 안 (순수 계산).
+static func read_windup(windup: float, invuln: float, f: BossFrameData, lo: float = -1.0) -> float:
+	return clampf(invuln + f.read_slack, minf(f.read_min_windup if lo < 0.0 else lo, windup), windup)
 
 
 ## 영웅이 아직 맞지 않는 남은 초 (내닫기 중 + 회피·기술 무적 가운데 긴 쪽, 맞은 뒤 무적은 빼고).

@@ -13,7 +13,8 @@ extends Resource
 ## 무력화가 아닐 때 받는 체력 피해 배율.
 @export var armor: float = 0.9
 ## 우두머리 체력 배율 (BossHpScale, 영웅 배율에 곱함). 12-09: 틀이 35% 채우기를 빼 싸움이 7~13초 짧아짐(60 vs 68~73초) → +15%.
-@export var hp_mult: float = 1.15
+## 12-10 적장 이빨 (욕심 벌·몰아치기·비켜서기로 맞는 틈이 줄어든 뒤) 다시 +25% → 1.15 × 1.25 ≈ 1.44.
+@export var hp_mult: float = 1.44
 
 @export_group("평소 공격 두 박자 (12-09 적장 위협)")
 ## 큰 수 (큰 한 방 문턱 BigHit.is_big 이상, 필살 사슬 밖) 피해 = 영웅 최대 체력 × 이 값 (데이터 피해보다 약해지지 않음).
@@ -34,6 +35,32 @@ extends Resource
 ## 우두머리 자신의 '사거리 안·쿨다운 끝인데 안 침' 붙잡기 배율: 큰 한 방 미루기(BossHush.defer의 pre_hush·defer_max)와
 ## 화면 안 문턱(onscreen_margin). 다른 적의 숨죽임(hush)은 그대로.
 @export var hold_scale: float = 0.5
+
+@export_group("욕심 벌 (12-10 적장 이빨)")
+## 영웅이 쉬지 않고 이 초 동안 때리면 (내닫기·틈이 끊음) 우두머리가 몸 둘레를 털어 낸다 (BossFrameGreed, 정예 버티기와 같은 꼴).
+@export var greed_time: float = 1.2
+## 맞음 사이가 이 초보다 길면 사슬이 끊긴다. 평타 틈 순신 0.25초·광개토·세종·사임당 0.41~0.7초라 0.75 (0.35면 순신만 걸림).
+@export var greed_gap: float = 0.75
+## 한 번 턴 뒤 다시 털 때까지 (초, 정예 버티기 shove_lock과 같은 몫).
+@export var greed_cooldown: float = 4.0
+## 털기 공격 (충격파, 붉은 예고, 피해는 frame_hp_frac, 밀치기만 — 묶기·기절 없음). 비면 욕심 벌 끔.
+@export var greed_attack: EnemyAttackData
+
+@export_group("몰아치기 (12-10 적장 이빨)")
+## 공격 사이 쿨타임·마지막 타 회복 배율 (BossLevels가 우두머리 데이터 사본에, 이어치기 안 틈·빗나간 돌진 회복은 그대로).
+@export var gap_mult: float = 0.7
+## 몫 피해(frame_hp_frac) 이어치기 다음 타는 내닫기 읽기로도 예고를 이 초보다 짧게 줄이지 않는다.
+@export var chain_min_tell: float = 0.45
+
+@export_group("자리 옮기기 (12-10 적장 이빨)")
+## 공격 회복이 끝나면 영웅 옆·뒤로 이만큼(px) 비켜 선다 (BossFrameStep, 무력화·체크·광폭 외침 밖).
+@export var step_px: float = 180.0
+## 비켜 서는 빠르기 = 이동 속도 × 이 값.
+@export var step_speed_mult: float = 1.5
+## 옆걸음에 섞는 뒤로 물러남 (0 = 바로 옆, 1 = 45도 뒤).
+@export var step_back: float = 0.4
+## 벽에 막혀 이 초 동안 못 움직이면 그만.
+@export var step_stuck: float = 0.2
 
 @export_group("필살 (큰 박자)")
 ## 체력 비율이 이 줄들을 처음 넘을 때 필살 (높은 줄부터).
@@ -56,6 +83,32 @@ extends Resource
 @export var groggy_time: float = 3.2
 @export var groggy_mult: float = 2.75
 @export var groggy_cap: float = 0.18
+## 받아치기 창 (BossCheckWindows, 12-10 "셈 동안 붙어서 치면 됨" → "마구 치면 풀림"): 셈 동안 창을 최대 이 수만큼. 0이면 지금 규칙
+## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
+@export var check_window_count: int = 0
+## 창이 열리는 때: 뒤로 내닫기가 끝난 뒤 영웅이 이 거리(px) 안으로 다가오면 칼을 들어 받는다 (셈 시작 min_at초 뒤부터, 창 사이 gap초).
+## 영웅이 안 오면 fallback_at초에 하나 (아직 하나도 안 열렸을 때만, 0이면 없음).
+@export var check_window_reach: float = 160.0
+## 창 거리 = max(check_window_reach, 영웅 평타 사거리 + 이 값) — 원거리 영웅은 자기 사거리에서 창을 연다 (영웅별 값 없음).
+@export var check_window_reach_margin: float = 30.0
+## 창 하나가 깎을 수 있는 게이지 몫 상한 (게이지 크기 비율) — 깨려면 두 창이 다 필요. 0 이하면 상한 없음.
+@export var check_window_cap: float = 0.55
+@export var check_window_min_at: float = 0.5
+@export var check_window_gap: float = 0.8
+@export var check_window_fallback_at: float = 2.0
+@export var check_window_time: float = 0.4
+## 낸 때로 판단 (12-10 세종 화살): 잠기지 않은 창 안에서 낸 손 탭·기술이 창이 닫힌 뒤 이 초 안에 닿으면 창 안 맞음으로 친다.
+@export var check_window_grace: float = 0.5
+## 잠금: 셈 동안 창 밖에서 일부러 친 맞음(손 탭 lock_input초 안·기술 진행 중 — 자동 평타는 아님)은 다음 창을 잠근다.
+## 잠긴 창도 열리지만 깎기 0, 흰 신호 대신 먹빛 엇갈린 획·흐린 고리 (check_lock_color, 빨강·금빛 아님).
+@export var check_lock_input: float = 0.5
+@export var check_lock_color: Color = Color(0.22, 0.21, 0.23, 0.9)
+@export var check_window_k_mult: float = 4.0
+## 셈 시작에 영웅 반대쪽으로 뒤로 내닫기 (px, 0이면 끔)·빠르기 (이동 × 배율). 창이 열릴 때 작은 헛몸짓 (px, 빠르기).
+@export var check_backdash_px: float = 0.0
+@export var check_backdash_speed: float = 3.0
+@export var check_feint_px: float = 0.0
+@export var check_feint_speed: float = 2.5
 ## 체크 밖 무력화 (휘청, 초).
 @export var plain_break_time: float = 1.0
 

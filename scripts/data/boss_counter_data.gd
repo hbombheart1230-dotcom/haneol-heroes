@@ -17,3 +17,11 @@ extends Resource
 @export var ring_radius: float = 150.0
 ## 몸을 이 배율로 밝힌다 (금빛 번쩍, EnemySprite.flash_color).
 @export var body_glow: Color = Color(1.7, 1.4, 0.6)
+## 창이 열리는 순간 '지금 받아쳐라' 흰 먹 신호 (메인 12-10, 금빛·빨강 아님): 몸에 붙은 짧은 흰 붓 고리 + 칼 쪽 흰 붓 획 번쩍.
+## 고리 반지름 = 몸 반지름 × size_mult × cue_ring_k. 0초면 끔. 시뮬에선 안 그림.
+@export var cue_color: Color = Color(1.0, 1.0, 1.0, 0.95)
+@export var cue_time: float = 0.25
+@export var cue_ring_k: float = 1.6
+## 칼 쪽 번쩍 (영웅 쪽으로 가슴 높이에서 뻗는 짧은 흰 획): 길이(몸 반지름 배율), 굵기 px.
+@export var cue_glint_len: float = 2.2
+@export var cue_glint_width: float = 14.0

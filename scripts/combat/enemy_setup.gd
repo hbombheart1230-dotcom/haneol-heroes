@@ -13,7 +13,8 @@ static func apply(e: Enemy) -> void:
 		e.body_radius = data.body_radius
 		if data.blocks_hero:
 			e.collision_layer |= 16  # 장애물 층: 영웅 몸(mask 16)이 막힌다 (목책, 독립 검토: 막아 두기인데 영웅이 지나가던 것)
-		e.size_mult *= Enemy.ai_data().boss_size_mult if data.is_boss else (Enemy.ai_data().mid_boss_size_mult if data.boss_feel else 1.0)  # 우두머리 크게
+		var duel := BossDuelData.of_data(data)  # 맞서는 장수: 영웅만 한 몸 (와키자카)
+		e.size_mult *= duel.size_mult if duel else (Enemy.ai_data().boss_size_mult if data.is_boss else (Enemy.ai_data().mid_boss_size_mult if data.boss_feel else 1.0))  # 우두머리 크게
 		e.move_speed *= e.speed_mult * (e.affix.speed_mult if e.affix else 1.0)
 		e.health.max = maxi(roundi(data.max_hp * e.hp_mult * (e.affix.hp_mult if e.affix else 1.0)), 1)
 		e.health.current = e.health.max
