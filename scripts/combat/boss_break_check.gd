@@ -32,6 +32,7 @@ static func on_break(e: Enemy) -> void:
 		return
 	e.remove_meta(UNTIL)
 	BossCheckWindows.stop(e)
+	print("[vs-check] ok %s" % e.data.id)  # probe 전용
 	BigBeatCueView.succeed(e)
 	var b := BossBigBeat.of(e)
 	if b and b.state == BossBigBeat.State.RUN:
@@ -43,6 +44,7 @@ static func tick(e: Enemy) -> void:
 	if e.has_meta(UNTIL) and not checking(e):
 		e.remove_meta(UNTIL)
 		BossCheckWindows.stop(e)
+		print("[vs-check] fail %s" % e.data.id)  # probe 전용
 		BigBeatCueView.fail(e)
 	elif checking(e):
 		BossCheckWindows.tick(e, BossFrame.of(e))
