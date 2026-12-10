@@ -109,7 +109,9 @@ func test_exempt_and_hidden_stay_normal() -> void:
 	inv.phase_invuln = 5.0
 	var chk := _enemy(MELEE, _above(200))  # 보스 틀 깨기 중: 제자리 (19.2 합치기)
 	chk.set_meta(BossBreakCheck.UNTIL, EnemyAttack.now_sec() + 60.0)
-	assert_array(_roll([ex, fixed, inv, chk], 1.0)).contains_exactly([1.0, 1.0, 1.0, 1.0])
+	var fr := _enemy(MELEE, _above(300))  # 보스 틀 광폭 (울부짖음 뒤에도): 틀 속도만
+	fr.set_meta(BossFrenzy.META, true)
+	assert_array(_roll([ex, fixed, inv, chk, fr], 1.0)).contains_exactly([1.0, 1.0, 1.0, 1.0, 1.0])
 
 
 func test_disabled_is_plain() -> void:

@@ -38,7 +38,7 @@ static func eligible(e: Enemy) -> bool:
 		return false
 	if e.health == null or e.health.is_dead() or e.phase_invuln > 0.0:
 		return false
-	if BossBreakCheck.checking(e):  # 보스 틀 깨기 동안은 제자리·읽히게 (19.2 합치기, Codex 192 high)
+	if BossBreakCheck.checking(e) or BossFrenzy.on(e):  # 보스 틀 깨기·광폭 동안은 틀 속도만 (19.2 합치기, Codex 192 high)
 		return false
 	if SpawnEntry.rising(e) or EnemyLeap.is_hidden(e):
 		return false
