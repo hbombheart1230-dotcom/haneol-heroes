@@ -18,3 +18,15 @@ static func of(d: EnemyData) -> EnemyData:
 static func min_windup(d: EnemyData, a: EnemyAttackData) -> float:
 	var framed := d != null and d.boss_feel != null and d.boss_feel.frame != null
 	return 0.8 if not framed or BigHit.is_big(a) else 0.45
+
+
+## 싸움 리듬 '막힘' 한도 (시험 규칙): 보스 틀 우두머리는 광폭 무적(frenzy_invuln초, 부하를 피하며 시간 버는 순간 — 공격 없음이 설계)만큼 더.
+## 기준 변경: 메인 12-10 (보스 틀 사용자 승인 12-09·12-10, 광폭 = 피하면서 잡몹 잡고 시간 벌기).
+static func stall_limit(d: EnemyData, base: float) -> float:
+	var f := d.boss_feel.frame if d and d.boss_feel else null
+	return base + (f.frenzy_invuln if f else 0.0)
+
+
+## 보스가 이기고 끝났을 때 단계 번호 (보통): 우두머리 데이터의 단계 수 (틀 우두머리 와키자카는 50% 하나, 다른 보스는 66·33% 둘).
+static func final_phase(d: EnemyData) -> int:
+	return d.phases.size() if d else 0

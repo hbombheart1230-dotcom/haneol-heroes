@@ -55,8 +55,9 @@ func test_kurushima_normal_beside_hansan() -> void:
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
 				var label := "%s vs %s seed %d" % [hero, boss, s]
 				assert_bool(r["won"]).override_failure_message("%s did not win" % label).is_true()
-				assert_int(r["phase"]).is_equal(2)
-				assert_array(FightRhythm.problems(r, label, 9.0)).is_empty()
+				var bd := load(BOSSES[boss]) as EnemyData
+				assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
+				assert_array(FightRhythm.problems(r, label, UnframedBoss.stall_limit(bd, 9.0))).is_empty()
 				assert_int(r["max_minions"]).override_failure_message("%s minions %d" % [label, r["max_minions"]]).is_less_equal(BAL.MINION_CAP)
 				times.append(r["time"])
 				took += int(r["damage"])
