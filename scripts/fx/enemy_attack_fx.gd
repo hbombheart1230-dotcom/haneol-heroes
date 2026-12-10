@@ -6,7 +6,7 @@ extends RefCounted
 
 const K := EnemyAttackData.Kind
 ## 띠(직선) 자취 두께 = 판정 폭 × 이 배율 (판정 길에 맞게, 조금만 넓게).
-const STRIP_WIDTH_K := 1.2
+const STRIP_WIDTH_K := 1.5
 ## 띠가 영웅 자리 이만큼(px) 앞에서 멈춘다.
 const STRIP_HERO_GAP := 60.0
 ## 부채꼴 자취: 그림 가운데가 판정 길이의 이 비율 자리, 칠해진 지름 = 길이 × FAN_SIZE_K (초승달 앞끝이 판정 끝 근처).
