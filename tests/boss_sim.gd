@@ -177,6 +177,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 		"boss_recover": 0.0, "boss_idle": 0.0, "dist": 0.0, "gaps": [], "gaps_free": [], "max_minions": 0, "max_threats": 0}
 	var tap_t := 0.0
 	var boss_state := EnemyAttack.State.READY
+	var strike_ss := INF  # 지난 틱 rb.attack.since_strike() (친 틱을 잡는다)
 	var last_strike := -1.0
 	var stun_gap := 0.0  # 이번 간격 동안 보스가 휘청인 시간 (막힘에서 뺀다)
 	var rhythm_of: Enemy = boss  # 지금 박자를 재는 상대 (아래 rb)
@@ -236,6 +237,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			rb = aim
 		if rb != rhythm_of:  # 상대를 바꾼 순간부터 새 간격 (우두머리 넘김과 같게)
 			rhythm_of = rb
+			strike_ss = INF
 			boss_state = EnemyAttack.State.READY
 			last_strike = t
 			stun_gap = 0.0
@@ -245,7 +247,11 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			if last_strike >= 0.0:
 				res["gaps"].append(snappedf(t - last_strike, 0.01))
 				res["gaps_free"].append(snappedf(t - last_strike - stun_gap, 0.01))
-		if st == EnemyAttack.State.RECOVER and boss_state == EnemyAttack.State.WINDUP:
+		# 친 틱 = 마지막 타 뒤 시간이 0으로 (회복만 보면 같은 틱에 끊긴 타 — 미룬 휘청·기세 무력화 — 를 놓쳐 '같은 공격 두 번', 19.2d)
+		var ss := rb.attack.since_strike() if rb.attack else INF
+		var struck_now := ss < strike_ss and boss_state == EnemyAttack.State.WINDUP
+		strike_ss = ss
+		if struck_now:
 			last_strike = t
 			stun_gap = 0.0
 			var hit_d: EnemyAttackData = rb.attack.last_struck if rb.attack.last_struck else rb.attack.data  # 친 공격 (털기 뒤 Brace가 같은 틱에 data를 되돌려도)
