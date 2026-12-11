@@ -19,6 +19,8 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		return
 	if e.health == null or e.health.is_dead() or target == null:
 		return
+	if BossBreak.broken(e) or e.is_stunned() or (target is Player and (target as Player).health and (target as Player).health.is_dead()):
+		return  # 쓰러짐·기절 중이나 영웅이 쓰러진 끝 장면엔 걸지 않는다 (19.2c 합치기, Codex 192c high)
 	var a := e.attack
 	if a.state != EnemyAttack.State.READY or a.is_chaining():
 		return
