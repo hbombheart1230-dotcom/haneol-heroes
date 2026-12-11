@@ -8,6 +8,8 @@ extends RefCounted
 ## 예고는 기술 값 그대로 (광폭 줄이기를 거치지 않음, 읽힘 선 0.8초 이상), 처음 쓸 때 이름 외침 + 예고 더 길게.
 
 const META := &"frenzy_shove_at"
+const SWAPPED := &"frenzy_shove_swapped"  # 끼운 밀기·당기기 사본 (쓰러짐·기절이면 되돌림)
+const BEFORE := &"frenzy_shove_before"  # 끼우기 전 공격
 
 
 ## 매 프레임 (BossStaging): 광폭이고, 준비(READY)고, 이어치기 중이 아니면 —
@@ -20,6 +22,7 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	if e.health == null or e.health.is_dead() or target == null:
 		return
 	if BossBreak.broken(e) or e.is_stunned() or (target is Player and (target as Player).health and (target as Player).health.is_dead()):
+		drop(e)  # 이미 끼워 둔 것도 되돌린다: 쓰러짐이 끝나자마자 나가지 않게 (Codex 192c3)
 		return  # 쓰러짐·기절 중이나 영웅이 쓰러진 끝 장면엔 걸지 않는다 (19.2c 합치기, Codex 192c high)
 	var a := e.attack
 	if a.state != EnemyAttack.State.READY or a.is_chaining():
@@ -56,7 +59,21 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		e.set_meta(&"shove_named_" + s.draw_name, true)
 		var pool := feel.draw_pool
 		a.first_use[s.draw_name] = pool.first_windup_extra if pool else 0.3
-	AttackSwap.to(a, settled(s, d.shove_settle))  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
+	var before := a.data
+	var c := settled(s, d.shove_settle)
+	if AttackSwap.to(a, c):  # 같은 종류는 위에서 이미 걸렀다 (문은 하나)
+		e.set_meta(SWAPPED, c)
+		e.set_meta(BEFORE, before)
+
+
+## 끼워 둔 밀기·당기기가 아직 안 나갔으면 원래 공격으로 되돌린다 (나갔거나 다른 것으로 바뀌었으면 표만 지움).
+static func drop(e: Enemy) -> void:
+	if e == null or not e.has_meta(SWAPPED):
+		return
+	if e.attack and e.attack.data == e.get_meta(SWAPPED) and e.attack.state == EnemyAttack.State.READY:
+		AttackSwap.restore(e.attack, e.get_meta(BEFORE))
+	e.remove_meta(SWAPPED)
+	e.remove_meta(BEFORE)
 
 
 ## 순수 로직: 밀기·당기기 s가 바로 전 공격(last_kind = BossPatternPicker.shape_of, -1 = 없음)과 같은 종류인가.

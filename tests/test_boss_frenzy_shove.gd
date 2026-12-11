@@ -63,3 +63,25 @@ func test_same_kind_is_skipped() -> void:
 	assert_bool(BossFrenzyShove.same_kind(pull, int(EnemyAttackData.Kind.CHARGE))).is_false()
 	assert_bool(BossFrenzyShove.same_kind(push, -1)).is_false()  # 바로 전 공격 없음
 	assert_bool(BossFrenzyShove.same_kind(null, 2)).is_false()
+
+
+## 끼워 둔 밀기가 안 나간 채 쓰러짐·기절이 오면 원래 공격으로 (19.2c 합치기, Codex 192c3): 쓰러짐이 끝나자마자 나가지 않게.
+func test_drop_restores_unfired_shove() -> void:
+	var e: Enemy = auto_free(Enemy.new())
+	var a := EnemyAttack.new()
+	e.attack = a
+	var orig := EnemyAttackData.new()
+	var shove := EnemyAttackData.new()
+	a.data = shove
+	e.set_meta(BossFrenzyShove.SWAPPED, shove)
+	e.set_meta(BossFrenzyShove.BEFORE, orig)
+	BossFrenzyShove.drop(e)
+	assert_object(a.data).is_same(orig)
+	assert_bool(e.has_meta(BossFrenzyShove.SWAPPED)).is_false()
+	a.data = EnemyAttackData.new()  # 이미 나가 다른 공격으로 바뀌었으면 표만 지운다
+	e.set_meta(BossFrenzyShove.SWAPPED, shove)
+	e.set_meta(BossFrenzyShove.BEFORE, orig)
+	var now := a.data
+	BossFrenzyShove.drop(e)
+	assert_object(a.data).is_same(now)
+	assert_bool(e.has_meta(BossFrenzyShove.BEFORE)).is_false()
