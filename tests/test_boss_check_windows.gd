@@ -115,7 +115,6 @@ func test_countdown_start_shoves_close_hero_then_backdashes() -> void:
 	assert_object(sh).is_not_null()
 	assert_int(sh.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)  # 붉은 예고가 있는 충격파
 	assert_float(sh.windup).is_greater_equal(0.4)
-	assert_float(sh.push_distance).is_greater(FRAME.brace.attack.push_distance)  # 털기보다 크게
 	assert_float(sh.pull_time).is_less_equal(0.4)  # 짧게 비틀거림 (묶기 없음)
 	var b := _shove_boss()
 	_armed(b, false)

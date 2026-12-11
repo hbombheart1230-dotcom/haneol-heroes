@@ -158,7 +158,7 @@ func test_greed_attack_damage_and_no_bind() -> void:
 	assert_int(g.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)
 	assert_float(g.windup).is_equal_approx(0.35, 0.001)
 	assert_float(g.radius).is_between(150.0, 180.0)
-	assert_float(g.push_distance).is_between(160.0, 200.0)
+	assert_float(g.push_distance).is_equal_approx(360.0, 0.5)  # 털기 밀림 360 (메인 12-11 승인, 예전 160~200)
 	assert_float(g.root_time).is_equal(0.0)
 	assert_float(g.wall_slam_root).is_equal(0.0)
 	assert_int(g.hero_knock).is_equal(0)

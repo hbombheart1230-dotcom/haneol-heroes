@@ -240,7 +240,10 @@ func test_boss_enters_phase_two_and_summons() -> void:
 	assert_int(boss.phase_index).is_equal(1)
 	assert_int(boss.attack.patterns.size()).is_equal(COMMANDER.phases[0].patterns.size())  # 단계마다 공격 목록이 바뀐다 (군기 꽂기·먼 돌진 포함)
 	assert_float(boss.phase_invuln).is_greater(0.0)
-	assert_int(sp._warnings).is_equal(COMMANDER.phases[0].summon.size())  # 연출 없이(spawn_at) 부르면 바로 소환 (보스 틀이 단계 부하를 거르는 곳은 BossStaging — 이 시험 길엔 없음)
+	# 연출 없이(spawn_at) 부르면 바로 소환 (보스 틀이 단계 부하를 거르는 곳은 BossStaging — 이 시험 길엔 없음).
+	# 55% 피해는 70% 문턱도 넘는다: 틀 무리 부르기 등장 물결(근접 + 철포 줄, 메인 12-11 승인 수)이 같이 선다 (중장은 줄 서서 늦게)
+	var calls: BossFrameCallsData = COMMANDER.boss_feel.frame.calls
+	assert_int(sp._warnings).is_equal(COMMANDER.phases[0].summon.size() + calls.entrance_melee_count + calls.entrance_gunners.count)
 	var hp := boss.health.current
 	boss._update_damage_mult()
 	boss.health.damage(50)
