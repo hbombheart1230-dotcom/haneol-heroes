@@ -140,6 +140,29 @@ extends Resource
 ## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
 @export var momentum_stacks: int = 3
 
+@export_group("존재감 (12-11 무력화 중심 '가', BossPresence)")
+## 밀치기·끌기가 영웅에 맞으면: 타격 멈춤(초, 0 = 끔)·화면 흔들림 (Feedback.add_trauma 몫).
+@export var control_hit_stop: float = 0.08
+@export var control_shake: float = 0.45
+## 끌려가는 동안 발자리 먹 끌린 자국: 붓 획 굵기(px)·남는 초·찍는 틈(초)·색. 굵기 0 = 끔.
+@export var drag_ink_width: float = 16.0
+@export var drag_ink_life: float = 0.9
+@export var drag_ink_step: float = 0.04
+@export var drag_ink_color: Color = Color(0.07, 0.06, 0.05, 0.75)
+## 큰 수 예고 시작: 카메라 당김(줌 배율, 1 = 끔)·당기는 초·머무는 초·돌아오는 초, 느린 시간 배율·초 (0 = 끔).
+@export var tell_zoom: float = 1.05
+@export var tell_zoom_in: float = 0.12
+@export var tell_zoom_hold: float = 0.15
+@export var tell_zoom_back: float = 0.35
+@export var tell_slow: float = 0.7
+@export var tell_slow_time: float = 0.15
+## 세운 것(군기) 크기 배율 (본디 색 그대로, 판정도 같이)·세울 때 먹 튐 획 수·길이(px)·굵기(px)·남는 초.
+@export var plant_scale: float = 2.0
+@export var plant_splash_strokes: int = 7
+@export var plant_splash_px: float = 70.0
+@export var plant_splash_width: float = 22.0
+@export var plant_splash_life: float = 0.6
+
 @export_group("광폭")
 ## 체력 비율이 이 값 이하가 되면 한 번.
 @export var frenzy_at: float = 0.5

@@ -69,6 +69,7 @@ static func on_windup(e: Enemy) -> void:
 	if BossMark.marks_for(e):
 		BossMark.spawn(e)
 	EnemyAttackFx.windup(e)  # 지휘관 예고 꾸밈 (군대 벌, 겉모습만)
+	BossPresence.on_windup(e)  # 보스 틀 큰 수: 카메라 당김 + 잠깐 느린 시간
 	EnemyLeap.start(e)  # 솟기·뛰기면 몸을 숨기고 그림자
 	BossBinds.tell(e)  # 경복궁 막아 두기: 벽 설 자리 먹 그림자
 	SlamWeight.spawn(e)  # 내려찍기: 하늘에서 떨어지는 쇳덩이 추 (drop_weight 있는 공격만)
@@ -86,9 +87,11 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	var dir := to_me.normalized() if to_me.length_squared() > 0.01 else Vector2.UP
 	if d.kind == EnemyAttackData.Kind.PULL and d.pull_distance > 0.0:
 		var dist := minf(d.pull_distance, maxf(to_me.length() - e.body_radius - p.body_radius, 0.0))
-		p.apply_control(e, dir * dist, d.pull_time)
+		if p.apply_control(e, dir * dist, d.pull_time):
+			BossPresence.on_control(e, d, p)  # 보스 틀: 멈춤·흔들림·먹 끌린 자국
 	elif d.push_distance > 0.0:
 		if p.apply_control(e, -dir * d.push_distance, d.pull_time):
+			BossPresence.on_control(e, d, p)
 			BossBinds.wall_slam(e, d, p)  # 만주 밀어내기: 벽에 꽝 → 묶임
 	elif HeroKnockRun.try_start(e, d, p):  # 우두머리 강타: 날아감·뜸 (HeroKnockData, 큰 한 방 밀림 대신)
 		pass
@@ -129,6 +132,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 		if w:
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
 			BossFrame.note_plant(e, w)  # 보스 틀: 세운 것이 살아 있는 동안 막는 상태
+			BossPresence.on_plant(e, w)  # 보스 틀: 군기 크게 + 먹 튐
 		n += 1
 		if d.tip_event != &"":  # 벽이면 처음 한 번 빈틈으로 빠지라고 알린다 (FirstTimeTip)
 			FirstTimeTip.notify(d.tip_event)

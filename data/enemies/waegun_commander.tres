@@ -23,8 +23,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="lt_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="lt_lead_shot"]
 [ext_resource type="Resource" path="res://data/combat/slam_pole.tres" id="sw_pole"]
-[ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_shield_push.tres" id="fz_push"]
-[ext_resource type="Resource" path="res://data/enemies/frenzy/hansan_chain_pull.tres" id="fz_pull"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy/waki_shield_push.tres" id="fz_push"]
+[ext_resource type="Resource" path="res://data/enemies/frenzy/waki_chain_pull.tres" id="fz_pull"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_muzzle.tres" id="bb_cannon_muzzle"]
@@ -337,7 +337,7 @@ bypass_cap = true
 min_range = 280.0
 follow_up = SubResource("Boss_hook_cut")
 follow_gap = 0.3
-pull_distance = 220.0
+pull_distance = 440.0
 pull_time = 0.3
 level_up = SubResource("Hook_level")
 
@@ -355,7 +355,7 @@ cooldown = 1.8
 recovery = 1.0
 bypass_cap = true
 min_range = 280.0
-pull_distance = 220.0
+pull_distance = 440.0
 pull_time = 0.3
 level_up = SubResource("Hook_level")
 

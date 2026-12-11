@@ -18,7 +18,7 @@ cooldown = 1.6
 recovery = 0.6
 frame_hp_frac = 0.11
 pull_time = 0.25
-push_distance = 180.0
+push_distance = 360.0
 
 [sub_resource type="Resource" id="Brace_boss"]
 script = ExtResource("3_brace")
