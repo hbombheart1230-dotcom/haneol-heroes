@@ -267,3 +267,21 @@ func test_cancelled_warning_pending_clears() -> void:
 			c.free()  # 예고가 지워짐 (콜백 없음)
 	now += 0.6 + 2 * CALLS.rush_gap + BossFrameCalls.PENDING_SLACK + 0.1
 	assert_int(BossFrameCalls.pending(sp)).is_equal(0)
+
+
+
+## 검토 12-11: 줄이 쏘고 물러난 뒤에 먹 번짐에서 늦게 선 철포도 같이 흩어짐 (혼자 남아 싸우지 않음).
+func test_late_joiner_of_left_line_dissolves() -> void:
+	_hansan()
+	var b: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
+	b.set_physics_process(false)
+	BossFrameCalls.on_groggy(b)
+	var line: FormationBrain = sp.formations.filter(func(x: FormationBrain) -> bool: return x.data == CALLS.groggy_gunners)[0]
+	line.fired.emit([])  # 쏘고 물러남 (아직 아무도 안 섬)
+	var late: Enemy = sp.spawn_at(CALLS.groggy_gunners.member, Vector2(0, -500))
+	late.set_physics_process(false)
+	line.join(late, 1)
+	var life: Array = sp.get_children().filter(func(x: Node) -> bool: return x is Lifetime and (x as Lifetime).target == late)
+	assert_int(life.size()).is_equal(1)
+	assert_bool((life[0] as Lifetime).dissolve).is_true()
+	assert_bool(late.attack.start_check.is_valid() and not bool(late.attack.start_check.call(Vector2.ZERO))).is_true()  # 혼자 겨누지 않음

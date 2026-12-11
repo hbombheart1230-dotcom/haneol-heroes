@@ -7,6 +7,8 @@ extends RefCounted
 ## 큰 수 = BigHit.is_big이고 빠른 작은 수(frame_hp_frac 몫 피해)·필살 사슬이 아님. 필살 마지막 칼은 BossPilsalDodge가 바로 그로기.
 
 const STACKS := &"boss_momentum"
+## 다음 무력화는 그로기 (BossFrame.open_break가 보고 지움). 예고 중이면 무력화가 친 뒤로 밀린다 (SwingThrough).
+const GROGGY_NEXT := &"momentum_groggy_next"
 
 
 ## 공격이 친 뒤 (EnemyActions.on_strike).
@@ -23,10 +25,14 @@ static func on_strike(e: Enemy, r: EnemyAttack.Result) -> void:
 		e.set_meta(STACKS, n)
 		return
 	e.set_meta(STACKS, 0)
-	e.set_meta(BossPilsalDodge.OPEN, true)
-	BossBreak.open(e)  # 그로기
-	e.remove_meta(BossPilsalDodge.OPEN)
-	BigBeatCueView.dodge_success(e)
+	e.set_meta(GROGGY_NEXT, true)
+	BossBreak.open(e)  # 그로기 (예고 중이면 친 뒤에)
+	if BossBreak.broken(e):
+		BigBeatCueView.dodge_success(e)  # 금빛은 그로기가 정말 열린 뒤에만
+	else:
+		SwingThrough.later(e, &"momentum_gold", func() -> void:  # 밀린 무력화('break', 먼저 넣음) 뒤에 돈다
+			if BossBreak.broken(e):
+				BigBeatCueView.dodge_success(e))
 
 
 static func stacks(e: Enemy) -> int:
