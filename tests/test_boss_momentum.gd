@@ -81,3 +81,35 @@ func test_not_counted() -> void:
 	_struck(b, small, EnemyAttack.Result.EVADED, 0.3)  # 빠른 작은 수
 	_struck(b, BOSS.boss_feel.big_beat.attack, EnemyAttack.Result.EVADED, 0.3)  # 필살 사슬
 	assert_int(BossMomentum.stacks(b)).is_equal(0)
+
+
+
+## 검토 12-11: 금빛은 그로기가 정말 열린 뒤에만 — 바로 열리면 바로, 예고 중이라 밀리면 친 뒤 열릴 때.
+func test_gold_only_after_groggy_opens() -> void:
+	var b := _boss()
+	var big: EnemyAttackData = BOSS.patterns[1]
+	for i in 3:
+		_struck(b, big, EnemyAttack.Result.EVADED, 0.3)
+	assert_bool(BossBreak.broken(b)).is_true()
+	assert_object(BigBeatCueView.of(b)).is_not_null()  # 바로 열림 → 금빛
+	BigBeatCueView.dismiss(b)
+	var c := _boss()
+	for i in 2:
+		_struck(c, big, EnemyAttack.Result.EVADED, 0.3)
+	c.attack.data = BOSS.patterns[0]
+	c.attack.state = EnemyAttack.State.READY
+	c.attack.hold_left = 0.0
+	c.attack._cooldown = 0.0
+	assert_bool(c.attack.begin_windup(c.global_position, player)).is_true()  # 다음 공격 예고 중
+	c.attack.last_struck = big
+	player._since_dash_start = 0.3
+	BossMomentum.on_strike(c, EnemyAttack.Result.EVADED)
+	assert_bool(BossBreak.broken(c)).is_false()  # 밀림
+	assert_object(BigBeatCueView.of(c)).is_null()  # 아직 금빛 없음
+	c.attack._end_windup()
+	c.attack.state = EnemyAttack.State.RECOVER
+	SwingThrough.tick(c)
+	assert_bool(BossBreak.broken(c)).is_true()
+	assert_bool(c.has_meta(BossFrame.GROGGY)).is_true()
+	assert_object(BigBeatCueView.of(c)).is_not_null()
+	BigBeatCueView.dismiss(c)

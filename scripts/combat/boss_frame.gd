@@ -90,7 +90,9 @@ static func check_k(e: Enemy, f: BossFrameData) -> float:
 
 ## 무력화 길이 (BossBreak.open, 틀이 있을 때): 체크 안이면 그로기, 아니면 휘청.
 static func open_break(e: Enemy, f: BossFrameData) -> float:
-	if BossBreakCheck.checking(e) or BossPilsalDodge.opening(e):  # 체크 안에 깸 / 필살 마지막 칼을 피함
+	var momentum := e.has_meta(BossMomentum.GROGGY_NEXT)
+	e.remove_meta(BossMomentum.GROGGY_NEXT)
+	if BossBreakCheck.checking(e) or BossPilsalDodge.opening(e) or momentum:  # 체크 안에 깸 / 필살 마지막 칼을 피함 / 기세를 꺾음
 		e.set_meta(GROGGY, true)
 		e.set_meta(HP0, e.health.current)
 		return f.groggy_time

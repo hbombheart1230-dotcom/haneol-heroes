@@ -49,6 +49,7 @@ static func _ended(line: FormationBrain, sp: EnemySpawner, _c: BossFrameCallsDat
 static func leave(sp: EnemySpawner, line: FormationBrain, secs: float) -> void:
 	for m: Enemy in line.alive():
 		Lifetime.attach(sp, m, secs).dissolve = true
+	line.late_life = secs  # 아직 먹 번짐 중인 구성원도 서자마자 같이 흩어짐
 	line.finish()
 	for x in line.broken.get_connections():
 		line.broken.disconnect(x["callable"])

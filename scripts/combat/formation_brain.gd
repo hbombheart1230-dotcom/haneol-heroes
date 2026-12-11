@@ -38,6 +38,8 @@ var _aim_wait := -1.0
 var aimed_at := -INF
 var _offsets := PackedVector2Array()
 var _done := false
+## 0 이상이면 끝난 뒤 늦게 온 구성원도 이 초 뒤 흩어져 사라진다 (쏘고 물러난 줄, BossFrameCalls.leave). 음수 = 혼자 싸움 (예전 그대로).
+var late_life := -1.0
 
 
 func _init(d: FormationData, sp: EnemySpawner, p_anchor: Vector2, p_facing: Vector2) -> void:
@@ -52,6 +54,13 @@ func _init(d: FormationData, sp: EnemySpawner, p_anchor: Vector2, p_facing: Vect
 
 ## 구성원 하나가 나왔다 (생성기 warn_spawn의 configure).
 func join(e: Enemy, slot: int) -> void:
+	if _done and late_life >= 0.0 and spawner:  # 물러난 줄에 늦게 옴: 같이 흩어짐 (혼자 겨누지 않음)
+		if e.attack:
+			_hold(e)
+		else:
+			e.ready.connect(func() -> void: _hold(e), CONNECT_ONE_SHOT)
+		Lifetime.attach(spawner, e, late_life).dissolve = true
+		return
 	if _done or slot < 0 or slot >= members.size():
 		return  # 대형이 이미 깨졌다 (먼저 온 사람이 다 쓰러짐): 늦게 온 사람은 보통 적처럼 혼자 싸운다
 	members[slot] = e
