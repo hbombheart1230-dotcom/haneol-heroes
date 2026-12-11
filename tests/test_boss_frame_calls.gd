@@ -38,7 +38,8 @@ func test_numbers_and_all_frames() -> void:
 		assert_object((load("res://data/combat/%s.tres" % p) as BossFrameData).calls).is_same(CALLS)
 	assert_int(CALLS.groggy_melee_count).is_equal(10)
 	assert_int(CALLS.groggy_gunners.count).is_equal(4)
-	assert_float(CALLS.groggy_gunners.reload_time).is_greater(60.0)  # 한 번만 쏨
+	assert_float(CALLS.groggy_gunner_leave).is_equal(0.8)  # 한 번 쏘고 흩어짐
+	assert_float(CALLS.wave_gap).is_equal(3.0)
 	assert_float(CALLS.entrance_hp).is_equal(0.7)
 	assert_int(CALLS.entrance_melee_count).is_equal(12)
 	assert_int(CALLS.entrance_gunners.count).is_equal(5)
@@ -103,26 +104,47 @@ func _hansan() -> void:
 	sp.set_waves((st.waves as WaveSetData).duplicate() as WaveSetData)
 
 
-## 70% 등장은 한 번: 중장 하나가 줄에, 근접은 먹 번짐(상한 안), 철포 줄 하나, 우두머리는 물러남.
+## 70% 등장은 한 번: 물결이 바로 서고 (근접 12 먹 번짐·철포 줄 하나·물러남), 중장은 줄 끝에서 wave_gap 뒤 정확히 하나.
 func test_entrance_once() -> void:
 	_hansan()
+	assert_bool(BossFrenzyRoar.mid_pool(sp).is_empty()).is_false()  # 한산 중장 무리
 	var b: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
 	b.set_physics_process(false)
+	b.phase_invuln = 0.0
 	b.health.current = int(b.health.max * 0.69)
 	var q := CallQueue.of(sp)
-	var before := q.pending()
 	BossFrameCalls.on_damaged(b)
 	assert_bool(BossFallBack.active(b)).is_true()
 	assert_int(int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(CALLS.entrance_melee_count)
 	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.entrance_gunners)).is_equal(1)
-	var after := q.pending()
-	assert_int(after - before + _mids()).is_equal(1 if not BossFrenzyRoar.mid_pool(sp).is_empty() else 0)  # 중장 하나 (줄에 있거나 이미 섬)
+	assert_int(q.pending()).is_equal(1)  # 중장 하나가 줄에
+	assert_int(_mids()).is_equal(0)
 	b.health.current = int(b.health.max * 0.5)
 	BossFrameCalls.on_damaged(b)  # 다시는 안 부름
-	assert_int(int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(CALLS.entrance_melee_count)
-	assert_int(q.pending()).is_equal(after)
-	assert_int(_mids()).is_less_equal(1)
+	assert_int(q.pending()).is_equal(1)
+	_run(q, CALLS.wave_gap + 0.2)
+	assert_int(_mids()).is_equal(1)
+	assert_int(q.pending()).is_equal(0)
 	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.entrance_gunners)).is_equal(1)
+	assert_int(int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(CALLS.entrance_melee_count)
+
+
+func _run(q: CallQueue, secs: float, b: Enemy = null) -> Array:
+	var stood: Array = []
+	var n := sp.formations.size()
+	var t := 0.0
+	while t < secs:
+		q.tick(0.1)
+		if b:
+			BossFrenzyRoar.tick(b, 0.1)
+			b.phase_invuln = maxf(b.phase_invuln - 0.1, 0.0)
+		now += 0.1
+		t += 0.1
+		if sp.formations.size() > n:
+			for k in sp.formations.size() - n:
+				stood.append(now)
+			n = sp.formations.size()
+	return stood
 
 
 ## 물러난 뒤 4초가 지나면 쉬던 공격이 풀리고 먼 거리라 따라붙는 내닫기 예고가 선다 (다시 뛰어듦).
@@ -148,23 +170,41 @@ func test_fall_back_then_leaps_in() -> void:
 	assert_int(c.state).is_not_equal(BossChaseDash.State.IDLE)
 
 
-## 그로기 둘이 잇따라도 근접은 상한 24 안 (먹 번짐 중인 것도 셈), 철포 줄은 하나만 (groggy_gunner_lines_max).
-func test_groggies_stay_within_caps() -> void:
+## 그로기 둘이 잇따르면 둘째 물결은 wave_gap 뒤, 근접은 상한 24 안 (먹 번짐 중인 것도 셈), 철포 줄은 하나만.
+## 한 번 쏜 철포 줄은 끝나 흩어지고 (상한에서 빠짐), 다음 그로기는 새 줄을 부른다.
+func test_groggies_stay_within_caps_and_gunners_leave() -> void:
 	_hansan()
 	var b: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
 	b.set_physics_process(false)
 	for i in 8:
 		var x: Enemy = sp.spawn_at(CALLS.groggy_melee, Vector2(400 + i * 30, 0))
 		x.set_physics_process(false)
+	var q := CallQueue.of(sp)
 	BossFrameCalls.on_groggy(b)
 	BossFrameCalls.on_groggy(b)
-	var total := BossFrameCalls.melee_alive(sp) + int(sp.get_meta(BossFrameCalls.PENDING, 0))
-	assert_int(total).is_equal(CALLS.melee_cap)  # 9 + 10 + 5
-	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(CALLS.groggy_gunner_lines_max)
+	assert_int(int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(10)  # 둘째는 줄에서 기다림
+	_run(q, CALLS.wave_gap + 0.2)
+	assert_int(BossFrameCalls.melee_alive(sp) + int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(CALLS.melee_cap)  # 9 + 10 + 5
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)
+	var line: FormationBrain = sp.formations.filter(func(x: FormationBrain) -> bool: return x.data == CALLS.groggy_gunners)[0]
+	var g: Enemy = sp.spawn_at(CALLS.groggy_gunners.member, Vector2(0, -500))
+	g.set_physics_process(false)
+	line.join(g, 0)
+	line.fired.emit([g])  # 한 번 쏨
+	assert_bool(line.is_over()).is_true()
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(0)
+	var life: Array = sp.get_children().filter(func(x: Node) -> bool: return x is Lifetime and (x as Lifetime).target == g)
+	assert_int(life.size()).is_equal(1)
+	assert_bool((life[0] as Lifetime).dissolve).is_true()
+	assert_float((life[0] as Lifetime).left).is_equal(CALLS.groggy_gunner_leave)
+	_run(q, CALLS.wave_gap + 0.2)
+	BossFrameCalls.on_groggy(b)
+	_run(q, CALLS.wave_gap + 0.2)
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)  # 새 줄
 
 
-## 70% 등장 + 체력 문턱 대형(BossCalls) + 광폭이 한꺼번에 와도 줄에 차례로 쌓인다 (중장은 광폭 중간 우두머리와 다른 것).
-func test_overlapping_calls_queue() -> void:
+## 한 방에 70% 아래 → 9%: 70% 물결 + 체력 문턱 대형 1·1·2줄 + 광폭이 한꺼번에 와도 수는 그대로, 물결과 대형 사이 wave_gap 이상.
+func test_overlapping_calls_spaced() -> void:
 	_hansan()
 	sp.boss_data = WAKI
 	var b := sp.spawn_boss()
@@ -174,9 +214,11 @@ func test_overlapping_calls_queue() -> void:
 	b.health.current = int(b.health.max * 0.09)
 	var q := CallQueue.of(sp)
 	BossFrameCalls.on_damaged(b)
+	var wave_at := float(sp.get_meta(BossFrameCalls.WAVE_AT))
 	BossCalls.on_damaged(b)
 	assert_bool(BossFrenzy.check(b, 0.09)).is_true()
-	assert_int(q.pending()).is_greater_equal(2)
-	var pool := BossFrenzyRoar.mid_pool(sp)
-	if pool.size() >= 2:
-		assert_object(BossFrameCalls.entrance_mid(sp, CALLS)).is_not_same(pool[0])
+	var stood := _run(q, 30.0, b)
+	assert_int(stood.size()).is_equal(4)  # 체력 문턱 대형 1 + 1 + 2 (70% 철포 줄은 물결 때 이미 섬)
+	assert_float(float(stood[0]) - wave_at).is_greater_equal(CALLS.wave_gap - 0.05)
+	assert_int(_mids()).is_greater_equal(1)
+	assert_object(BossFrameCalls.entrance_mid(sp, CALLS)).is_not_same(BossFrenzyRoar.mid_pool(sp)[0])

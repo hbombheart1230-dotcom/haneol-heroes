@@ -15,10 +15,10 @@ speed_mult = 0.55
 move_time = 2.6
 stop_range = 360.0
 halt_time = 0.35
-reload_time = 999.0
+reload_time = 2.4
 form_time = 0.5
 xp_mult = 0.45
-; 와키자카 그로기 철포 4 한 줄, 한 번만 쏨 (장전 끝나지 않음, 12-11)
+; 와키자카 그로기 철포 4 한 줄, 한 번 쏘고 흩어짐 (BossFrameCalls.leave, 12-11)
 rows = 1
 row_gap = 70.0
 fire_groups = 1

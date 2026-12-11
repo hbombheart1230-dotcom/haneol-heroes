@@ -163,6 +163,11 @@ extends Resource
 @export var plant_splash_width: float = 22.0
 @export var plant_splash_life: float = 0.6
 @export var plant_splash_color: Color = Color(0.07, 0.06, 0.05, 0.8)
+## 먹 튐 모양: 획 시작(몸에서 px × 몫)·길이·굵기 아래 몫(0~1, 위는 1)·방향 흔들림(칸 몫).
+@export var plant_splash_start: float = 0.15
+@export var plant_splash_len_min: float = 0.6
+@export var plant_splash_width_min: float = 0.6
+@export var plant_splash_jitter: float = 0.6
 
 @export_group("무리 부르기 (12-11, BossFrameCalls)")
 ## 그로기 때·체력 문턱 등장 무리 (비면 없음).

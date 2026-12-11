@@ -5,6 +5,8 @@ extends Node
 
 var target: Node
 var left: float = 0.0
+## 참이면 지울 때 적의 군대별 흩어짐 모양 (Feedback.enemy_dissolved) — 쏘고 물러나는 철포 줄.
+var dissolve := false
 
 
 static func attach(parent: Node, t: Node, seconds: float) -> Lifetime:
@@ -21,5 +23,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	if left <= 0.0:
+		if dissolve and target is Enemy:
+			Feedback.enemy_dissolved(target as Enemy)
 		target.queue_free()
 		queue_free()

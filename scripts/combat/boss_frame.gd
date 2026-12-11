@@ -16,7 +16,7 @@ const HP0 := &"boss_frame_hp0"
 const RETURNED := &"boss_frame_returned"
 ## 마지막으로 건 받는 피해 배율 (바뀌면 EnemyDamage.update_mult).
 const LAST_MULT := &"boss_frame_mult"
-const DATA := preload("res://data/combat/boss_frame.tres")
+const PATH := "res://data/combat/boss_frame.tres"  # 기본 틀 (preload 아님: 틀 → 무리 부르기 → 적 데이터 → 이 스크립트 고리를 끊음)
 
 
 static func of(e: Enemy) -> BossFrameData:

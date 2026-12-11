@@ -13,6 +13,8 @@ extends Resource
 @export var groggy_gunners: FormationData
 ## 그로기 철포 줄이 이 수만큼 살아 있으면 다음 그로기엔 더 안 부름 (기세 그로기로 쌓이지 않게, 검토 12-11).
 @export var groggy_gunner_lines_max: int = 1
+## 그로기 철포 줄은 한 번 쏜 뒤 이 초에 흩어져 사라진다 (대형은 쏜 순간 끝나 상한에서 빠짐).
+@export var groggy_gunner_leave: float = 0.8
 ## 외침 글 (한지빛, 붉은빛 아님).
 @export var shout_label: String = "막아라!"
 
@@ -35,3 +37,9 @@ extends Resource
 @export var rush_spread_deg: float = 150.0
 @export var rush_dist: Vector2 = Vector2(150.0, 280.0)
 @export var rush_gap: float = 0.04
+## 거리 줄 수 (rush_dist 안에서 앞뒤로 나눔).
+@export var rush_rows: int = 3
+
+@export_group("물결 간격")
+## 무리 물결(그로기·체력 문턱 등장)은 공용 부르기 줄에서 앞 묶음(대형·광폭 부르기)과 적어도 이 초 띄고, 선 뒤 이 초 줄을 쉰다.
+@export var wave_gap: float = 3.0
