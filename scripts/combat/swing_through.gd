@@ -35,5 +35,7 @@ static func tick(e: Enemy) -> void:
 	e.remove_meta(PENDING)
 	if e.health.is_dead():
 		return
+	if m.has(&"break"):  # 무력화가 이긴다: 휘청은 버림 (그로기를 덮거나 곧장 끊지 않게)
+		m.erase(&"reel")
 	for c: Callable in m.values():
 		c.call()

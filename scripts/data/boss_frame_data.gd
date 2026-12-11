@@ -162,6 +162,7 @@ extends Resource
 @export var plant_splash_px: float = 70.0
 @export var plant_splash_width: float = 22.0
 @export var plant_splash_life: float = 0.6
+@export var plant_splash_color: Color = Color(0.07, 0.06, 0.05, 0.8)
 
 @export_group("무리 부르기 (12-11, BossFrameCalls)")
 ## 그로기 때·체력 문턱 등장 무리 (비면 없음).

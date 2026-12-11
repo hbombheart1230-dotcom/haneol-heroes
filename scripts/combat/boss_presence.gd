@@ -6,9 +6,6 @@ extends RefCounted
 ##   큰 수(BossMomentum.big) 예고 시작에 카메라 살짝 당김 + 잠깐 느린 시간.
 ##   세운 것(군기)은 plant_scale배 크기 (본디 색), 세울 때 먹 튐 (붓 획).
 
-const INK := Color(0.07, 0.06, 0.05, 0.8)
-
-
 static func _live(e: Enemy) -> BossFrameData:
 	if GameTime.clock.is_valid() or e == null or not e.is_inside_tree():
 		return null
@@ -56,7 +53,7 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 	for i in n:
 		var dir := Vector2.from_angle(TAU * (float(i) + randf() * 0.6) / maxf(n, 1))
 		var a := w.global_position + dir * f.plant_splash_px * 0.15
-		Feedback.vfx_stroke(a, a + dir * f.plant_splash_px * randf_range(0.6, 1.0), f.plant_splash_width * randf_range(0.6, 1.0), f.plant_splash_life, INK)
+		Feedback.vfx_stroke(a, a + dir * f.plant_splash_px * randf_range(0.6, 1.0), f.plant_splash_width * randf_range(0.6, 1.0), f.plant_splash_life, f.plant_splash_color)
 
 
 ## 끌리는 동안 발자리 먹 자국 (붓 획 이음).

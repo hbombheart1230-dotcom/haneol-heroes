@@ -68,3 +68,21 @@ func test_off_frame_still_cancels() -> void:
 	BossReel.reel(b, 1.0)
 	b.data.boss_feel.frame.swing_through = true
 	assert_int(b.attack.state).is_equal(EnemyAttack.State.READY)
+
+
+## 검토 12-11: 무력화와 휘청이 둘 다 밀려 있으면 무력화만 (휘청이 그로기를 덮지 않게, 넣은 차례와 무관).
+func test_break_wins_over_pending_reel() -> void:
+	for reel_first in [true, false]:
+		var b := _winding()
+		if reel_first:
+			BossReel.reel(b, 9.0)
+		BossBreak.open(b)
+		if not reel_first:
+			BossReel.reel(b, 9.0)
+		b.attack._timer = 0.0
+		b.attack.late_hold = 0.0
+		b.attack.tick(0.02, b.global_position, player)
+		SwingThrough.tick(b)
+		assert_bool(BossBreak.broken(b)).is_true()
+		assert_float(b._stun_left).is_less(9.0)  # 휘청 9초는 버림
+		b.free()

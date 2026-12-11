@@ -156,12 +156,18 @@ static func queue_mids(e: Enemy, n: int) -> void:
 	var pool := mid_pool(sp)
 	if pool.is_empty():
 		return
+	for i in n:
+		queue_mid(e, pool[i % pool.size()], i + 1)
+
+
+## 중간 우두머리 md 하나를 공용 부르기 줄에 (slot: 우두머리 뒤에서 비껴 설 차례). BossFrameCalls 체력 문턱 등장도 쓴다.
+static func queue_mid(e: Enemy, md: EnemyData, slot: int) -> void:
+	var sp := e.get_parent() as EnemySpawner if e else null
+	if sp == null or md == null:
+		return
 	var gen := sp.zone_gen
 	var who: WeakRef = weakref(e)
-	for i in n:
-		var md: EnemyData = pool[i % pool.size()]
-		var slot := i + 1
-		CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, gen, md, slot))
+	CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, gen, md, slot))
 
 
 ## 그 전장 물결의 중간 우두머리 무리(elite_group) 가운데 정예(생성기 elite_data)가 아닌 것, 나온 차례대로.

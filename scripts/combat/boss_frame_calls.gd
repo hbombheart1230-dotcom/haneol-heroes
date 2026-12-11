@@ -5,6 +5,8 @@ extends RefCounted
 ## 체력 문턱 대형(BossCalls)·주기 부르기·광폭 부르기와 따로, 같이 일어난다.
 
 const ENTERED := &"frame_calls_entered"
+## 먹 번짐 중인(아직 안 선) 근접 수 (생성기 메타, 상한에 같이 셈).
+const PENDING := &"frame_rush_pending"
 
 
 static func data_of(e: Enemy) -> BossFrameCallsData:
@@ -20,8 +22,13 @@ static func on_groggy(e: Enemy) -> void:
 		return
 	_shout(e, c)
 	rush(e, sp, c.groggy_melee, c.groggy_melee_count, c)
-	if c.groggy_gunners:
+	if c.groggy_gunners and gunner_lines(sp, c.groggy_gunners) < c.groggy_gunner_lines_max:
 		FormationSpawn.spawn(sp, c.groggy_gunners)
+
+
+## 살아 있는 d 대형 수 (그로기 철포 줄 상한).
+static func gunner_lines(sp: EnemySpawner, d: FormationData) -> int:
+	return sp.formations.filter(func(b: FormationBrain) -> bool: return b.data == d and not b.is_over()).size()
 
 
 ## 맞은 뒤 (EnemyDamage): 체력 문턱 등장 (한 번).
@@ -36,7 +43,7 @@ static func on_damaged(e: Enemy) -> void:
 	_shout(e, c)
 	var md := entrance_mid(sp, c)
 	if md:
-		CallQueue.of(sp).push(func() -> bool: return BossFrenzyRoar._turn(e, sp, sp.zone_gen, md, 1))
+		BossFrenzyRoar.queue_mid(e, md, 1)
 	rush(e, sp, c.entrance_melee, c.entrance_melee_count, c)
 	if c.entrance_gunners:
 		FormationSpawn.spawn(sp, c.entrance_gunners)
@@ -57,7 +64,7 @@ static func pick_mid(pool: Array[EnemyData], slot: int) -> EnemyData:
 static func rush(e: Enemy, sp: EnemySpawner, d: EnemyData, n: int, c: BossFrameCallsData) -> int:
 	if d == null or n <= 0:
 		return 0
-	n = mini(n, maxi(c.melee_cap - melee_alive(sp), 0))
+	n = mini(n, maxi(c.melee_cap - melee_alive(sp) - int(sp.get_meta(PENDING, 0)), 0))  # 먹 번짐 중인 것도 셈
 	var weak := harass(d, c.harass_damage_mult)
 	var p := MetaRef.valid(sp.target) as Node2D
 	var back := (e.global_position - p.global_position).normalized() if p else Vector2.UP
@@ -67,7 +74,8 @@ static func rush(e: Enemy, sp: EnemySpawner, d: EnemyData, n: int, c: BossFrameC
 	for i in n:
 		var t := 0.5 if n == 1 else float(i) / (n - 1)
 		var at := e.global_position + back.rotated(lerpf(-spread * 0.5, spread * 0.5, t)) * lerpf(c.rush_dist.x, c.rush_dist.y, float(i % 3) / 2.0)
-		sp.warn_spawn(weak, sp.bounded(at), false, i * c.rush_gap)
+		sp.set_meta(PENDING, int(sp.get_meta(PENDING, 0)) + 1)
+		sp.warn_spawn(weak, sp.bounded(at), false, i * c.rush_gap, func(_x: Enemy) -> void: sp.set_meta(PENDING, maxi(int(sp.get_meta(PENDING, 0)) - 1, 0)))
 	return n
 
 

@@ -11,6 +11,8 @@ extends Resource
 @export var groggy_melee: EnemyData
 @export var groggy_melee_count: int = 10
 @export var groggy_gunners: FormationData
+## 그로기 철포 줄이 이 수만큼 살아 있으면 다음 그로기엔 더 안 부름 (기세 그로기로 쌓이지 않게, 검토 12-11).
+@export var groggy_gunner_lines_max: int = 1
 ## 외침 글 (한지빛, 붉은빛 아님).
 @export var shout_label: String = "막아라!"
 
