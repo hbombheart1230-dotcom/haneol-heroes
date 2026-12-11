@@ -121,3 +121,7 @@ extends Resource
 @export_group("빠질 길 막기 (모든 난이도)")
 ## 줄 공격(돌진·찌르기)에 따로 표시가 없으면 이 표시(보통 FLANKS 띠 둘)를 함께 깐다 (BossMark.marks_for). 비면 없음.
 @export var lane_flanks: BossMarkData
+
+@export_group("제어 한도")
+## 당기기 거리 한도 (제어 규칙, test_boss_normal_skills). 기본 260px, 와키자카만 440 (메인 12-11: 사용자 승인 당기기 ×2).
+@export var pull_limit: float = 260.0

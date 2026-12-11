@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 우두머리 보통 고정 기술 (0.4.3, 사용자 결정): 한산 갈고리 걸기(당기기→베기), 만주 밀쳐내기(광개토 근접 떨어뜨리기→화살),
 ## 경복궁 갈고리 창 당기기(세종 거리 두기 당겨오기→내려찍기), 초충도 끈끈이 침(느리게 장판).
 ## 1단계(바탕)엔 홑 기술, 마지막 단계(와키자카는 보스 틀로 2단계뿐 — 50%에 3단계 공격)엔 이어치기 붙은 것(_combo, 0.4.4 "보통 후반 영리하게": 장치 뒤 따라치기), 2단계엔 _combo가 있으면 그것.
-## 박자 규칙은 test_boss_rhythm. 제어 규칙(예고 ≥0.8초, 당기기 ≤260px)을 지킨다.
+## 박자 규칙은 test_boss_rhythm. 제어 규칙(예고 ≥0.8초, 당기기 ≤ 우두머리 데이터의 pull_limit: 기본 260px, 와키자카 440)을 지킨다.
 
 const BOSSES := {
 	"waegun_commander": "Boss_hook",
@@ -32,14 +32,24 @@ func test_each_boss_has_its_fixed_skill_in_every_phase() -> void:
 		assert_int(int(late.follow_up.kind)).is_not_equal(int(late.kind))  # 장치 → 다른 꼴 (다시 겨눔 = 피한 자리로)
 
 
+## 당기기 한도: 우두머리 느낌 데이터(BossFeelData.pull_limit), 없으면 기본 260.
+func _limit(d: EnemyData) -> float:
+	return d.boss_feel.pull_limit if d.boss_feel else BossFeelData.new().pull_limit
+
+
 func test_skill_shapes_follow_the_control_rules() -> void:
-	var hook := _find((load("res://data/enemies/waegun_commander.tres") as EnemyData).patterns, "Boss_hook")
+	var waki := load("res://data/enemies/waegun_commander.tres") as EnemyData
+	var jur := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
+	var hook := _find(waki.patterns, "Boss_hook")
 	var shove := _find((load("res://data/enemies/boss_general.tres") as EnemyData).patterns, "Gu_shove")
-	var spear := _find((load("res://data/enemies/jurchen_chieftain.tres") as EnemyData).patterns, "Ju_hook")
+	var spear := _find(jur.patterns, "Ju_hook")
 	var spit := _find((load("res://data/enemies/cc_frog.tres") as EnemyData).patterns, "Fr_spit")
-	for a: EnemyAttackData in [hook, spear]:
+	assert_float(_limit(jur)).is_equal(260.0)  # 기본 한도 그대로
+	assert_float(_limit(waki)).is_equal(440.0)  # 와키자카만 (메인 12-11)
+	for pair: Array in [[hook, waki], [spear, jur]]:
+		var a: EnemyAttackData = pair[0]
 		assert_int(a.kind).is_equal(EnemyAttackData.Kind.PULL)
-		assert_float(a.pull_distance).is_between(1.0, 260.0)
+		assert_float(a.pull_distance).is_between(1.0, _limit(pair[1] as EnemyData))
 		assert_object(a.follow_up).is_null()  # 1단계 홑공격
 	for b: String in ["waegun_commander", "boss_general", "jurchen_chieftain"]:
 		var d := load("res://data/enemies/%s.tres" % b) as EnemyData
