@@ -115,7 +115,7 @@ func test_entrance_once() -> void:
 	var q := CallQueue.of(sp)
 	BossFrameCalls.on_damaged(b)
 	assert_bool(BossFallBack.active(b)).is_true()
-	assert_int(int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(CALLS.entrance_melee_count)
+	assert_int(BossFrameCalls.pending(sp)).is_equal(CALLS.entrance_melee_count)
 	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.entrance_gunners)).is_equal(1)
 	assert_int(q.pending()).is_equal(1)  # 중장 하나가 줄에
 	assert_int(_mids()).is_equal(0)
@@ -126,7 +126,7 @@ func test_entrance_once() -> void:
 	assert_int(_mids()).is_equal(1)
 	assert_int(q.pending()).is_equal(0)
 	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.entrance_gunners)).is_equal(1)
-	assert_int(int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(CALLS.entrance_melee_count)
+	assert_int(BossFrameCalls.pending(sp)).is_equal(0)  # 시험엔 먹 번짐이 안 돌아 시각이 지나 빠짐 (게임에선 섬)
 
 
 func _run(q: CallQueue, secs: float, b: Enemy = null) -> Array:
@@ -182,9 +182,10 @@ func test_groggies_stay_within_caps_and_gunners_leave() -> void:
 	var q := CallQueue.of(sp)
 	BossFrameCalls.on_groggy(b)
 	BossFrameCalls.on_groggy(b)
-	assert_int(int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(10)  # 둘째는 줄에서 기다림
+	assert_int(BossFrameCalls.pending(sp)).is_equal(10)  # 둘째는 줄에서 기다림
+	_land(10)  # 첫 물결이 섬
 	_run(q, CALLS.wave_gap + 0.2)
-	assert_int(BossFrameCalls.melee_alive(sp) + int(sp.get_meta(BossFrameCalls.PENDING, 0))).is_equal(CALLS.melee_cap)  # 9 + 10 + 5
+	assert_int(BossFrameCalls.melee_alive(sp) + BossFrameCalls.pending(sp)).is_equal(CALLS.melee_cap)  # 9 + 10 + 5
 	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)
 	var line: FormationBrain = sp.formations.filter(func(x: FormationBrain) -> bool: return x.data == CALLS.groggy_gunners)[0]
 	var g: Enemy = sp.spawn_at(CALLS.groggy_gunners.member, Vector2(0, -500))
@@ -192,11 +193,13 @@ func test_groggies_stay_within_caps_and_gunners_leave() -> void:
 	line.join(g, 0)
 	line.fired.emit([g])  # 한 번 쏨
 	assert_bool(line.is_over()).is_true()
-	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(0)
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)  # 흩어지는 동안은 셈 (겹침 막기)
 	var life: Array = sp.get_children().filter(func(x: Node) -> bool: return x is Lifetime and (x as Lifetime).target == g)
 	assert_int(life.size()).is_equal(1)
 	assert_bool((life[0] as Lifetime).dissolve).is_true()
 	assert_float((life[0] as Lifetime).left).is_equal(CALLS.groggy_gunner_leave)
+	g.free()  # 흩어져 사라짐
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(0)
 	_run(q, CALLS.wave_gap + 0.2)
 	BossFrameCalls.on_groggy(b)
 	_run(q, CALLS.wave_gap + 0.2)
@@ -242,3 +245,25 @@ func test_groggy_line_killed_before_firing_frees_cap() -> void:
 	BossFrameCalls.on_groggy(b)
 	_run(q, CALLS.wave_gap + 0.2)
 	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)
+
+
+
+## 먹 번짐을 세운 것으로: 근접 n 서고 기다림 목록을 비움.
+func _land(n: int) -> void:
+	for i in n:
+		var x: Enemy = sp.spawn_at(CALLS.groggy_melee, Vector2(-400 - i * 30, 0))
+		x.set_physics_process(false)
+	sp.set_meta(BossFrameCalls.PENDING, [])
+
+
+## 검토 12-11: 예고가 사라져(판 끝·구역 넘김) 안 선 근접은 시각이 지나면 기다림에서 빠짐 (상한이 줄어든 채 남지 않게).
+func test_cancelled_warning_pending_clears() -> void:
+	var b: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
+	b.set_physics_process(false)
+	assert_int(BossFrameCalls.rush(b, sp, CALLS.groggy_melee, 3, CALLS)).is_equal(3)
+	assert_int(BossFrameCalls.pending(sp)).is_equal(3)
+	for c in sp.get_children():
+		if c is SpawnWarning:
+			c.free()  # 예고가 지워짐 (콜백 없음)
+	now += 0.6 + 2 * CALLS.rush_gap + BossFrameCalls.PENDING_SLACK + 0.1
+	assert_int(BossFrameCalls.pending(sp)).is_equal(0)

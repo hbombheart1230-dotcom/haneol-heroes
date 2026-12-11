@@ -7,6 +7,10 @@ extends RefCounted
 const ENTERED := &"frame_calls_entered"
 ## 먹 번짐 중인(아직 안 선) 근접 수 (생성기 메타, 상한에 같이 셈).
 const PENDING := &"frame_rush_pending"
+## 부른 철포 줄 (생성기 메타): 구성원이 다 사라질 때까지 센다 (흩어지는 중 겹침 막기).
+const LINES := &"frame_gunner_lines"
+## 먹 번짐이 끝날 때를 이만큼(초) 넘기면 안 선 것으로 본다 (판 끝·구역 넘김으로 예고가 사라져도 상한이 줄어든 채 남지 않게).
+const PENDING_SLACK := 1.0
 ## 마지막 무리 물결이 선 판 시각 (생성기 메타, 시험·기록).
 const WAVE_AT := &"frame_wave_at"
 
@@ -26,7 +30,7 @@ static func on_groggy(e: Enemy) -> void:
 	wave(e, sp, c, func(b: Enemy) -> void:
 		rush(b, sp, c.groggy_melee, c.groggy_melee_count, c)
 		if c.groggy_gunners and gunner_lines(sp, c.groggy_gunners) < c.groggy_gunner_lines_max:
-			var line := FormationSpawn.spawn(sp, c.groggy_gunners)
+			var line := _line(sp, c.groggy_gunners)
 			if line:
 				line.fired.connect(func(_m: Array) -> void: leave(sp, line, c.groggy_gunner_leave), CONNECT_ONE_SHOT)
 				line.broken.connect(func() -> void: _ended(line, sp, c), CONNECT_ONE_SHOT))
@@ -69,7 +73,27 @@ static func wave(e: Enemy, sp: EnemySpawner, c: BossFrameCallsData, run: Callabl
 
 ## 살아 있는 d 대형 수 (그로기 철포 줄 상한).
 static func gunner_lines(sp: EnemySpawner, d: FormationData) -> int:
-	return sp.formations.filter(func(b: FormationBrain) -> bool: return b.data == d and not b.is_over()).size()
+	var list: Array = sp.get_meta(LINES, []).filter(func(b: FormationBrain) -> bool: return not b.is_over() or not b.alive().is_empty())
+	sp.set_meta(LINES, list)
+	return list.filter(func(b: FormationBrain) -> bool: return b.data == d).size()
+
+
+## 먹 번짐 중인(아직 안 선) 근접 수 (시각이 지난 것은 뺌).
+static func pending(sp: EnemySpawner) -> int:
+	var now := EnemyAttack.now_sec()
+	var list: Array = sp.get_meta(PENDING, []).filter(func(t: float) -> bool: return t > now)
+	sp.set_meta(PENDING, list)
+	return list.size()
+
+
+## 철포 줄 하나를 세우고 센다.
+static func _line(sp: EnemySpawner, d: FormationData) -> FormationBrain:
+	var b := FormationSpawn.spawn(sp, d)
+	if b:
+		var list: Array = sp.get_meta(LINES, [])
+		list.append(b)
+		sp.set_meta(LINES, list)
+	return b
 
 
 ## 맞은 뒤 (EnemyDamage): 체력 문턱 등장 (한 번).
@@ -88,7 +112,7 @@ static func on_damaged(e: Enemy) -> void:
 			BossFrenzyRoar.queue_mid(b, md, 1)  # 줄 끝 (물결 쉼 뒤에 선다)
 		rush(b, sp, c.entrance_melee, c.entrance_melee_count, c)
 		if c.entrance_gunners:
-			FormationSpawn.spawn(sp, c.entrance_gunners)
+			_line(sp, c.entrance_gunners)
 		BossFallBack.start(b, c))
 
 
@@ -106,7 +130,9 @@ static func pick_mid(pool: Array[EnemyData], slot: int) -> EnemyData:
 static func rush(e: Enemy, sp: EnemySpawner, d: EnemyData, n: int, c: BossFrameCallsData) -> int:
 	if d == null or n <= 0:
 		return 0
-	n = mini(n, maxi(c.melee_cap - melee_alive(sp) - int(sp.get_meta(PENDING, 0)), 0))  # 먹 번짐 중인 것도 셈
+	n = mini(n, maxi(c.melee_cap - melee_alive(sp) - pending(sp), 0))  # 먹 번짐 중인 것도 셈
+	var warn := sp.waves.data.warn_time if sp.waves else 0.6
+	var list: Array = sp.get_meta(PENDING, [])
 	var weak := harass(d, c.harass_damage_mult)
 	var p := MetaRef.valid(sp.target) as Node2D
 	var back := (e.global_position - p.global_position).normalized() if p else Vector2.UP
@@ -117,8 +143,12 @@ static func rush(e: Enemy, sp: EnemySpawner, d: EnemyData, n: int, c: BossFrameC
 		var t := 0.5 if n == 1 else float(i) / (n - 1)
 		var rows := maxi(c.rush_rows, 1)
 		var at := e.global_position + back.rotated(lerpf(-spread * 0.5, spread * 0.5, t)) * lerpf(c.rush_dist.x, c.rush_dist.y, float(i % rows) / maxf(rows - 1, 1))
-		sp.set_meta(PENDING, int(sp.get_meta(PENDING, 0)) + 1)
-		sp.warn_spawn(weak, sp.bounded(at), false, i * c.rush_gap, func(_x: Enemy) -> void: sp.set_meta(PENDING, maxi(int(sp.get_meta(PENDING, 0)) - 1, 0)))
+		list.append(EnemyAttack.now_sec() + warn + i * c.rush_gap + PENDING_SLACK)  # 설 때 하나 빼고, 이 시각이 지나면 저절로 빠짐
+		sp.warn_spawn(weak, sp.bounded(at), false, i * c.rush_gap, func(_x: Enemy) -> void:
+			var l: Array = sp.get_meta(PENDING, [])
+			if not l.is_empty():
+				l.pop_front())
+	sp.set_meta(PENDING, list)
 	return n
 
 
