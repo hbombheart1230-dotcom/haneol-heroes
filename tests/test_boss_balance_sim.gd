@@ -147,7 +147,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 				var bd := load(BOSSES[boss]) as EnemyData
 				assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
 				assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
-				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0))
+				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0), minion_cap(bd))
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
 				chase += int(r.get("chase", 0))
@@ -184,14 +184,20 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 ## 부하 수는 예전 "3 이하"를 풀었다 (메인 결정 2026-12-01: 사용자 "몹 막 불러, 정하지 말고"·바쁜 싸움을 좋아함 —
 ## 광폭 정예·광폭 부르기로 10마리 넘게 선다). 폭주만 잡는다: MINION_CAP (무대 동시 최대 14를 광폭 정예·그 부르기가
 ## 겹쳐 15~16까지 넘는 것은 받아들임, 메인 결정 16).
-func _check_rhythm(r: Dictionary, label: String, stall: float = 9.0) -> void:
+## 부하 폭주 상한: 무리 부르기 데이터가 있는 보스 틀 우두머리(와키자카)는 그 근접 상한 (메인 12-11: 사용자가 큰 무리를 원함), 나머지는 MINION_CAP.
+static func minion_cap(bd: EnemyData) -> int:
+	var f: BossFrameData = bd.boss_feel.frame if bd and bd.boss_feel else null
+	return f.calls.melee_cap if f and f.calls else MINION_CAP
+
+
+func _check_rhythm(r: Dictionary, label: String, stall: float = 9.0, cap: int = MINION_CAP) -> void:
 	var w: Array = r["struck"]
 	for i in range(1, w.size()):
 		var prev: EnemyAttackData = w[i - 1]
 		if prev.follow_up != w[i]:
 			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("%s same attack twice" % label).is_not_equal(int(prev.kind))
 	assert_array(FightRhythm.problems(r, label, stall)).is_empty()  # 막힘 (휘청 뺀 간격) · 묶임 (맨 간격) · 휘청 비율
-	assert_int(r["max_minions"]).override_failure_message("%s minions %d > cap %d" % [label, r["max_minions"], MINION_CAP]).is_less_equal(MINION_CAP)
+	assert_int(r["max_minions"]).override_failure_message("%s minions %d > cap %d" % [label, r["max_minions"], cap]).is_less_equal(cap)
 
 
 ## 난이도 단계를 곱해도: 단계 3(체력 ×2.2, 피해 ×1.45)에서도 두 번 전환하고 막힘 없이 이긴다 (길어지는 것은 의도).
