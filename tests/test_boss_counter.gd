@@ -128,6 +128,10 @@ func test_counter_reels_again_only_after_min_interval() -> void:
 		assert_bool(BossCounter.open_now(b)).is_true()  # 창은 늘 열린다
 		BossCounter.on_counter_cast([b])
 		BossCounter.on_skill_hit(b, null, player)
-		assert_bool(b.is_stunned()).is_equal(step[1])  # 휘청은 min_interval 뒤에만
+		assert_bool(b.is_stunned()).is_false()  # 끝까지 휘두름 (12-11): 예고 중엔 안 끊김
+		b.attack._end_windup()
+		b.attack.state = EnemyAttack.State.RECOVER  # 쳤다
+		SwingThrough.tick(b)
+		assert_bool(b.is_stunned()).is_equal(step[1])  # 휘청은 친 뒤, min_interval 뒤에만
 		b.attack.cancel()
 	assert_int(int(b.get_meta(BossCounter.HITS, 0))).is_equal(3)

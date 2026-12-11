@@ -10,7 +10,7 @@ extends RefCounted
 
 ## 맞은 뒤 (Enemy, 살아 있을 때): 우두머리 체력 문턱을 넘었으면 부른다.
 static func on_damaged(e: Enemy) -> void:
-	if e.data == null or not e.data.is_boss or BossFrame.of(e):  # 보스 틀: 부르기는 광폭 때만
+	if e.data == null or not e.data.is_boss:  # 보스 틀(와키자카)도 다시 부름 (12-11 사용자 "사이드 몹이 쏟아졌는데 왜 없냐", 60d6b7fa 되돌림)
 		return
 	var sp := e.get_parent() as EnemySpawner
 	var ws := _waves_of(sp)
@@ -114,6 +114,11 @@ static func _mid_alive(sp: EnemySpawner) -> Enemy:
 static func _player_down(sp: EnemySpawner) -> bool:
 	var t := MetaRef.valid(sp.target)
 	return t == null or (t is Player and (t as Player).is_dead())
+
+
+## 강화 고르기 중인가 (부르기를 미룰 때, 다른 부르기 파일도 쓴다).
+static func choosing(sp: EnemySpawner) -> bool:
+	return _choosing(sp)
 
 
 static func _choosing(sp: EnemySpawner) -> bool:

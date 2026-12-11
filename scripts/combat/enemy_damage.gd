@@ -25,6 +25,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 				Brace.on_hit(e)  # 정예: 오래 이어 맞으면 털고 밀쳐내기 (CommanderThreatData.brace)
 		BossPhases.on_damaged(e)  # 보스 단계 (66%·33%)
 		BossCalls.on_damaged(e)  # 체력 40·25·10%에서 그 전장 대형을 부른다
+		BossFrameCalls.on_damaged(e)  # 보스 틀: 체력 70%에 중간 우두머리 + 무리 (물러섰다 다시 뛰어듦)
 		GiantPart.on_damage(e, applied)  # 고정 거대형 부위 파괴 (팔이 나와 있을 때)
 		if BossBreak.applies(e):  # 우두머리: 피해가 무력화 게이지를 깎는다 (4타·기술은 더)
 			BossBreak.on_damage(e, applied, e.heavy_pending or e.hit_power == HitReaction.Power.BIG)

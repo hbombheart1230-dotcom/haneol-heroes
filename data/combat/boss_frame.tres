@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="BossFrameData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BossFrameData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
+[ext_resource type="Resource" path="res://data/combat/waki_calls.tres" id="9_calls"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -18,7 +19,7 @@ cooldown = 1.6
 recovery = 0.6
 frame_hp_frac = 0.11
 pull_time = 0.25
-push_distance = 180.0
+push_distance = 360.0
 
 [sub_resource type="Resource" id="Brace_boss"]
 script = ExtResource("3_brace")
@@ -29,7 +30,7 @@ attack = SubResource("Greed_shrug")
 
 [resource]
 script = ExtResource("1_bf")
-armor = 0.9
+armor = 0.25
 hp_mult = 1.15
 big_hit_frac = 0.32
 read_level = 1
@@ -57,8 +58,10 @@ check_k = Dictionary[StringName, float]({
 })
 check_k_default = 20.0
 groggy_time = 3.2
-groggy_mult = 2.75
-groggy_cap = 0.18
+groggy_mult = 3.0
+groggy_cap = 0.3
+momentum_stacks = 3
+calls = ExtResource("9_calls")
 check_window_count = 2
 check_window_reach = 160.0
 check_window_reach_margin = 30.0

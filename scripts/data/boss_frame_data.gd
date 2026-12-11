@@ -130,6 +130,49 @@ extends Resource
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
 @export var guard_mult: float = 0.2
 
+@export_group("끝까지 휘두름 (12-11 '공격하다 마는' 고침)")
+## 참이면 예고를 시작한 공격은 영웅이 끊지 못한다: 예고 중에 깨진 무력화(BossBreak.open)·휘청(BossReel, 받아치기 등)은
+## 그 공격을 친 뒤에 걸린다 (SwingThrough). 단계 전환·광폭 외침은 그대로.
+@export var swing_through: bool = true
+
+@export_group("기세 (12-11 무력화 중심 '가')")
+## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 '기세를 꺾었다' + 그로기 (BossMomentum). 0이면 끔.
+## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
+@export var momentum_stacks: int = 3
+
+@export_group("존재감 (12-11 무력화 중심 '가', BossPresence)")
+## 밀치기·끌기가 영웅에 맞으면: 타격 멈춤(초, 0 = 끔)·화면 흔들림 (Feedback.add_trauma 몫).
+@export var control_hit_stop: float = 0.08
+@export var control_shake: float = 0.45
+## 끌려가는 동안 발자리 먹 끌린 자국: 붓 획 굵기(px)·남는 초·찍는 틈(초)·색. 굵기 0 = 끔.
+@export var drag_ink_width: float = 16.0
+@export var drag_ink_life: float = 0.9
+@export var drag_ink_step: float = 0.04
+@export var drag_ink_color: Color = Color(0.07, 0.06, 0.05, 0.75)
+## 큰 수 예고 시작: 카메라 당김(줌 배율, 1 = 끔)·당기는 초·머무는 초·돌아오는 초, 느린 시간 배율·초 (0 = 끔).
+@export var tell_zoom: float = 1.05
+@export var tell_zoom_in: float = 0.12
+@export var tell_zoom_hold: float = 0.15
+@export var tell_zoom_back: float = 0.35
+@export var tell_slow: float = 0.7
+@export var tell_slow_time: float = 0.15
+## 세운 것(군기) 크기 배율 (본디 색 그대로, 판정도 같이)·세울 때 먹 튐 획 수·길이(px)·굵기(px)·남는 초.
+@export var plant_scale: float = 2.0
+@export var plant_splash_strokes: int = 7
+@export var plant_splash_px: float = 70.0
+@export var plant_splash_width: float = 22.0
+@export var plant_splash_life: float = 0.6
+@export var plant_splash_color: Color = Color(0.07, 0.06, 0.05, 0.8)
+## 먹 튐 모양: 획 시작(몸에서 px × 몫)·길이·굵기 아래 몫(0~1, 위는 1)·방향 흔들림(칸 몫).
+@export var plant_splash_start: float = 0.15
+@export var plant_splash_len_min: float = 0.6
+@export var plant_splash_width_min: float = 0.6
+@export var plant_splash_jitter: float = 0.6
+
+@export_group("무리 부르기 (12-11, BossFrameCalls)")
+## 그로기 때·체력 문턱 등장 무리 (비면 없음).
+@export var calls: BossFrameCallsData
+
 @export_group("광폭")
 ## 체력 비율이 이 값 이하가 되면 한 번.
 @export var frenzy_at: float = 0.5

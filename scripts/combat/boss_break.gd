@@ -109,6 +109,11 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 
 ## 무력화를 연다.
 static func open(e: Enemy, d: BossBreakData = DATA) -> void:
+	if SwingThrough.defers(e) and not BossPilsalDodge.opening(e) and not BossBreakCheck.checking(e):  # 예고 중에 깨짐: 친 뒤에 연다 (끝까지 휘두름, 필살 앞 체크는 그대로 끊음)
+		SwingThrough.later(e, &"break", func() -> void:
+			if not broken(e):  # 그새 다른 길로 깨졌으면 다시 열지 않음 (횟수·그로기 부르기가 겹치지 않게)
+				open(e, d))
+		return
 	var f := BossFrame.of(e)
 	var secs := BossFrame.open_break(e, f) if f else d.break_time  # 틀: 체크 안이면 그로기, 밖이면 휘청
 	e.poise.gauge = 0.0
@@ -123,6 +128,8 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 		e.reaction.anim_left = e.reaction.data.hit_anim_time
 		EnemySprite.start_hit(e)
 	EnemySprite.show_pose(e, &"down", secs)  # 시트에 쓰러짐이 있을 때만
+	if f and e.has_meta(BossFrame.GROGGY):
+		BossFrameCalls.on_groggy(e)  # 그로기: 외침 + 무리가 몰려와 막음
 	var fb := Feedback.instance
 	if fb and fb.feel.impact_data().stagger_gugak != &"":
 		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)
@@ -138,6 +145,7 @@ static func tick(e: Enemy, delta: float, d: BossBreakData = DATA) -> void:
 		return
 	var f := BossFrame.of(e)
 	if f:
+		SwingThrough.tick(e)
 		BossBreakCheck.tick(e)
 	var now := EnemyAttack.now_sec()
 	if e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):

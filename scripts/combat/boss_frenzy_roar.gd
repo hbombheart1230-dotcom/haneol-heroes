@@ -23,11 +23,12 @@ static func roaring(e: Enemy) -> bool:
 
 
 ## 광폭 시작 (BossFrenzy._swap, READY에서): 외침·채우기 시작.
-## 보스 틀(BossFrame)이면 frenzy_invuln초 무적 외침 (채우기·정예 없음, 그동안만 FrenzySummons), 끝나면 BossFrame.on_frenzy_return.
+## 보스 틀(BossFrame)이면 frenzy_invuln초 무적 외침 (채우기 없음, 그동안만 FrenzySummons), 끝나면 BossFrame.on_frenzy_return + 정예·중간 우두머리
+## (다른 장수처럼 elite_by_level·mid_by_level·elite_next_hp·mid_next, 12-11 되돌림).
 static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 	var f := BossFrame.of(e)
 	var want := 0
-	if not d.elite_by_level.is_empty() and f == null:
+	if not d.elite_by_level.is_empty():
 		want = d.elite_by_level[clampi(level, 0, d.elite_by_level.size() - 1)]
 	e.set_meta(WANT, want)
 	e.set_meta(CALLED, 0)
@@ -90,12 +91,9 @@ static func tick(e: Enemy, delta: float) -> void:
 			e.remove_meta(ROAR)
 			var f := BossFrame.of(e)
 			if f:
-				BossFrame.on_frenzy_return(e, f)  # 보스 틀: 빨라지고 밀고 당기기 한 번, 정예 없음
-			else:
-				_call_elite(e, d)
-				_call_mids(e, d)
-		return
-	if BossFrame.of(e):  # 보스 틀: 외침 뒤 더 부르지 않는다
+				BossFrame.on_frenzy_return(e, f)  # 보스 틀: 빨라지고 밀고 당기기
+			_call_elite(e, d)
+			_call_mids(e, d)
 		return
 	var called: int = e.get_meta(CALLED, -1)
 	if called >= 1 and called < int(e.get_meta(WANT, 0)) and e.health.percent() <= d.elite_next_hp:
@@ -158,12 +156,18 @@ static func queue_mids(e: Enemy, n: int) -> void:
 	var pool := mid_pool(sp)
 	if pool.is_empty():
 		return
+	for i in n:
+		queue_mid(e, pool[i % pool.size()], i + 1)
+
+
+## 중간 우두머리 md 하나를 공용 부르기 줄에 (slot: 우두머리 뒤에서 비껴 설 차례). BossFrameCalls 체력 문턱 등장도 쓴다.
+static func queue_mid(e: Enemy, md: EnemyData, slot: int) -> void:
+	var sp := e.get_parent() as EnemySpawner if e else null
+	if sp == null or md == null:
+		return
 	var gen := sp.zone_gen
 	var who: WeakRef = weakref(e)
-	for i in n:
-		var md: EnemyData = pool[i % pool.size()]
-		var slot := i + 1
-		CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, gen, md, slot))
+	CallQueue.of(sp).push(func() -> bool: return _turn(who.get_ref() as Enemy, sp, gen, md, slot))
 
 
 ## 그 전장 물결의 중간 우두머리 무리(elite_group) 가운데 정예(생성기 elite_data)가 아닌 것, 나온 차례대로.

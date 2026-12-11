@@ -102,6 +102,11 @@ func is_over() -> bool:
 	return _done
 
 
+## 대형을 끝낸다 (쏘고 물러나는 줄, BossFrameCalls.leave): 더 겨누지 않고 끝난 것으로 센다.
+func finish() -> void:
+	_done = true
+
+
 func tick(delta: float) -> void:
 	if _done:
 		return

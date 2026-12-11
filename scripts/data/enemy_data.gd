@@ -104,7 +104,7 @@ extends Resource
 ## 구워진 8방향 스프라이트 (tools/bake). 비어 있으면 코드 그림.
 @export var sprite_sheet: SpriteSheetSet
 @export var sprite_scale: float = 1.0
-## 대장 크기 '1배' (시험 화면, CommanderSize): 사람 대장 크기 배율 — 졸병과 같은 키로 (그림·몸 판정·칼 닿는 거리 같이). 0 = 해당 없음.
+## 대장 크기 (시험 화면, CommanderSize): 0보다 크면 고른 크기(1.1배·1배)를 받는 사람 대장. 값 = 영웅 키 1배가 되는 배율 (와키자카 0.62). 0 = 해당 없음.
 @export var duel_scale: float = 0.0
 ## 이 적이 쏘는 탄 그림 배율 (겉모습만: 판정 반지름·속도·피해는 그대로). 잡몹 1, 정예·중간 우두머리 약 1.3, 우두머리 약 1.6 (덩치에 맞게).
 @export var shot_scale: float = 1.0
