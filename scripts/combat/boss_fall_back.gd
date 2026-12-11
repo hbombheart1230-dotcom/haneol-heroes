@@ -12,9 +12,12 @@ static func start(e: Enemy, c: BossFrameCallsData) -> void:
 	if away == Vector2.ZERO:
 		away = Vector2.UP
 	BossChaseDash.interrupt(e)
-	if e.attack and e.attack.state != EnemyAttack.State.WINDUP:
+	var until := EnemyAttack.now_sec() + c.fall_back_time
+	if e.attack and SwingThrough.defers(e):  # 예고 중: 그 공격은 끝까지 치고, 친 뒤 남은 물러남 동안 쉼
+		SwingThrough.later(e, &"fall_hold", func() -> void: e.attack.hold(maxf(until - EnemyAttack.now_sec(), 0.0)))
+	elif e.attack:
 		e.attack.hold(c.fall_back_time)
-	e.set_meta(META, {"from": e.global_position, "away": away, "px": c.fall_back_px, "until": EnemyAttack.now_sec() + c.fall_back_time,
+	e.set_meta(META, {"from": e.global_position, "away": away, "px": c.fall_back_px, "until": until,
 		"speed": e.move_speed * c.fall_back_speed_mult})
 
 

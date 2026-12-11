@@ -61,7 +61,7 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 class DragInk extends Node:
 	var player: Player
 	var f: BossFrameData
-	var left := 0.3
+	var left := 0.0
 	var _last := Vector2.INF
 	var _gap := 0.0
 

@@ -86,3 +86,16 @@ func test_break_wins_over_pending_reel() -> void:
 		assert_bool(BossBreak.broken(b)).is_true()
 		assert_float(b._stun_left).is_less(9.0)  # 휘청 9초는 버림
 		b.free()
+
+
+## 검토 12-11: 밀린 무력화는 그새 다른 길로 깨졌으면 다시 열지 않음 (횟수·그로기 부르기가 겹치지 않게).
+func test_deferred_break_skips_when_already_broken() -> void:
+	var b := _winding()
+	BossBreak.open(b)  # 밀림
+	b.set_meta(BossPilsalDodge.OPEN, true)
+	BossBreak.open(b)  # 필살 피하기 길: 바로 깸
+	b.remove_meta(BossPilsalDodge.OPEN)
+	assert_int(int(b.get_meta(BossBreak.COUNT, 0))).is_equal(1)
+	b.attack.state = EnemyAttack.State.RECOVER
+	SwingThrough.tick(b)
+	assert_int(int(b.get_meta(BossBreak.COUNT, 0))).is_equal(1)

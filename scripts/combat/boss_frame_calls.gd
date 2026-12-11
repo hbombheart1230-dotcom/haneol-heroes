@@ -28,7 +28,17 @@ static func on_groggy(e: Enemy) -> void:
 		if c.groggy_gunners and gunner_lines(sp, c.groggy_gunners) < c.groggy_gunner_lines_max:
 			var line := FormationSpawn.spawn(sp, c.groggy_gunners)
 			if line:
-				line.fired.connect(func(_m: Array) -> void: leave(sp, line, c.groggy_gunner_leave), CONNECT_ONE_SHOT))
+				line.fired.connect(func(_m: Array) -> void: leave(sp, line, c.groggy_gunner_leave), CONNECT_ONE_SHOT)
+				line.broken.connect(func() -> void: _ended(line, sp, c), CONNECT_ONE_SHOT))
+
+
+## 쏘기 전에 다 쓰러짐 (FormationBrain.broken): 쏜 뒤 물러남 연결을 풀고 생성기 대형 목록에서도 바로 뺀다 (상한에서 빠짐).
+static func _ended(line: FormationBrain, sp: EnemySpawner, _c: BossFrameCallsData) -> void:
+	for x in line.fired.get_connections():
+		line.fired.disconnect(x["callable"])
+	line.finish()
+	if is_instance_valid(sp):
+		sp.formations.erase(line)
 
 
 ## 한 번 쏜 철포 줄이 물러남: 대형을 끝내고 (상한에서 빠짐) 구성원은 secs초 뒤 군대 흩어짐 모양으로 사라진다 (Lifetime.dissolve).
@@ -36,6 +46,9 @@ static func leave(sp: EnemySpawner, line: FormationBrain, secs: float) -> void:
 	for m: Enemy in line.alive():
 		Lifetime.attach(sp, m, secs).dissolve = true
 	line.finish()
+	for x in line.broken.get_connections():
+		line.broken.disconnect(x["callable"])
+	sp.formations.erase(line)  # 생성기 대형 목록에서 바로 뺌 (구성원은 흩어질 때까지 대형 자리 — 혼자 겨누지 않음)
 
 
 ## 무리 한 물결을 공용 부르기 줄에 (BossCalls 대형·광폭 부르기와 같은 줄): 앞 묶음에서 wave_gap초가 지나야 서고, 선 뒤 wave_gap초 줄을 쉰다.
@@ -46,7 +59,7 @@ static func wave(e: Enemy, sp: EnemySpawner, c: BossFrameCallsData, run: Callabl
 		var b := who.get_ref() as Enemy
 		if b == null or b.health.is_dead() or not sp.active:
 			return true
-		if sp.finale_playing() or BossCalls._choosing(sp) or q.since() < c.wave_gap:
+		if sp.finale_playing() or BossCalls.choosing(sp) or q.since() < c.wave_gap:
 			return false
 		run.call(b)
 		sp.set_meta(WAVE_AT, EnemyAttack.now_sec())

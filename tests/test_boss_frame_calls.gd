@@ -222,3 +222,23 @@ func test_overlapping_calls_spaced() -> void:
 	assert_float(float(stood[0]) - wave_at).is_greater_equal(CALLS.wave_gap - 0.05)
 	assert_int(_mids()).is_greater_equal(1)
 	assert_object(BossFrameCalls.entrance_mid(sp, CALLS)).is_not_same(BossFrenzyRoar.mid_pool(sp)[0])
+
+
+
+## 검토 12-11: 그로기 철포 줄이 쏘기 전에 다 쓰러지면 상한·대형 목록에서 빠지고, 다음 그로기는 새 줄.
+func test_groggy_line_killed_before_firing_frees_cap() -> void:
+	_hansan()
+	var b: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
+	b.set_physics_process(false)
+	var q := CallQueue.of(sp)
+	BossFrameCalls.on_groggy(b)
+	var line: FormationBrain = sp.formations.filter(func(x: FormationBrain) -> bool: return x.data == CALLS.groggy_gunners)[0]
+	line.broken.emit()  # 다 쓰러짐
+	assert_bool(line.is_over()).is_true()
+	assert_bool(sp.formations.has(line)).is_false()
+	assert_int(line.fired.get_connections().size()).is_equal(0)
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(0)
+	_run(q, CALLS.wave_gap + 0.2)
+	BossFrameCalls.on_groggy(b)
+	_run(q, CALLS.wave_gap + 0.2)
+	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)

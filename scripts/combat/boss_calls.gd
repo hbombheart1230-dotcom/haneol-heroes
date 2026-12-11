@@ -116,6 +116,11 @@ static func _player_down(sp: EnemySpawner) -> bool:
 	return t == null or (t is Player and (t as Player).is_dead())
 
 
+## 강화 고르기 중인가 (부르기를 미룰 때, 다른 부르기 파일도 쓴다).
+static func choosing(sp: EnemySpawner) -> bool:
+	return _choosing(sp)
+
+
 static func _choosing(sp: EnemySpawner) -> bool:
 	var main := sp.get_parent()
 	return main != null and main.has_method("is_choosing") and main.is_choosing()

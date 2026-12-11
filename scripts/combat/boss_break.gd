@@ -110,7 +110,9 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 ## 무력화를 연다.
 static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	if SwingThrough.defers(e) and not BossPilsalDodge.opening(e) and not BossBreakCheck.checking(e):  # 예고 중에 깨짐: 친 뒤에 연다 (끝까지 휘두름, 필살 앞 체크는 그대로 끊음)
-		SwingThrough.later(e, &"break", func() -> void: open(e, d))
+		SwingThrough.later(e, &"break", func() -> void:
+			if not broken(e):  # 그새 다른 길로 깨졌으면 다시 열지 않음 (횟수·그로기 부르기가 겹치지 않게)
+				open(e, d))
 		return
 	var f := BossFrame.of(e)
 	var secs := BossFrame.open_break(e, f) if f else d.break_time  # 틀: 체크 안이면 그로기, 밖이면 휘청
