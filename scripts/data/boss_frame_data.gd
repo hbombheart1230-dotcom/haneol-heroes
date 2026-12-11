@@ -163,6 +163,10 @@ extends Resource
 @export var plant_splash_width: float = 22.0
 @export var plant_splash_life: float = 0.6
 
+@export_group("무리 부르기 (12-11, BossFrameCalls)")
+## 그로기 때·체력 문턱 등장 무리 (비면 없음).
+@export var calls: BossFrameCallsData
+
 @export_group("광폭")
 ## 체력 비율이 이 값 이하가 되면 한 번.
 @export var frenzy_at: float = 0.5

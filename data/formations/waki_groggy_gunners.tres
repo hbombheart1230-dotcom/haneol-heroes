@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FormationData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="1_form"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="2_gunner"]
+
+[resource]
+script = ExtResource("1_form")
+member = ExtResource("2_gunner")
+count = 4
+shape = 0
+spacing = 84.0
+move = 0
+spawn_dist = 540.0
+speed_mult = 0.55
+move_time = 2.6
+stop_range = 360.0
+halt_time = 0.35
+reload_time = 999.0
+form_time = 0.5
+xp_mult = 0.45
+; 와키자카 그로기 철포 4 한 줄, 한 번만 쏨 (장전 끝나지 않음, 12-11)
+rows = 1
+row_gap = 70.0
+fire_groups = 1
+group_gap = 0.55
+group_sfx = &"gugak_buk"

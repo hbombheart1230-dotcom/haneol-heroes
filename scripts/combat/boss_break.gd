@@ -126,6 +126,8 @@ static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 		e.reaction.anim_left = e.reaction.data.hit_anim_time
 		EnemySprite.start_hit(e)
 	EnemySprite.show_pose(e, &"down", secs)  # 시트에 쓰러짐이 있을 때만
+	if f and e.has_meta(BossFrame.GROGGY):
+		BossFrameCalls.on_groggy(e)  # 그로기: 외침 + 무리가 몰려와 막음
 	var fb := Feedback.instance
 	if fb and fb.feel.impact_data().stagger_gugak != &"":
 		fb.play(fb.feel.impact_data().stagger_gugak, 0.0)

@@ -1,0 +1,35 @@
+class_name BossFrameCallsData
+extends Resource
+## 보스 틀 우두머리가 부르는 무리 (BossFrameCalls, 12-11 무력화 중심 '가' — 사용자 "북적이는 싸움"). 모두 데이터.
+##   그로기: 외침 + 근접 잡몹 groggy_melee_count가 한꺼번에 몰려와 몸으로 막고 괴롭힘 (피해 harass_damage_mult배, 묶기·끌기 없음)
+##     + 철포 groggy_gunners 한 줄 (한 번 쏨: 장전이 끝나지 않는 사본).
+##   체력 entrance_hp: 그 전장 중간 우두머리 하나(광폭이 부르는 것과 다른 것) + 근접 entrance_melee_count + 철포 entrance_gunners 한 줄,
+##     우두머리는 fall_back_px 물러나 그 뒤에 섰다가 fall_back_time초 뒤 따라붙는 내닫기로 다시 뛰어든다.
+## 근접 잡몹은 살아 있는 적(우두머리 포함, 대형 구성원 빼고)이 melee_cap 아래일 때만 그만큼 나온다. 대형(철포 줄)은 상한 밖.
+
+@export_group("그로기")
+@export var groggy_melee: EnemyData
+@export var groggy_melee_count: int = 10
+@export var groggy_gunners: FormationData
+## 외침 글 (한지빛, 붉은빛 아님).
+@export var shout_label: String = "막아라!"
+
+@export_group("체력 문턱 등장")
+@export var entrance_hp: float = 0.7
+@export var entrance_melee: EnemyData
+@export var entrance_melee_count: int = 12
+@export var entrance_gunners: FormationData
+## 그 전장 중간 우두머리 몇째를 부를지 (광폭 외침은 0째부터 — 다르면 이 차례, 하나뿐이면 그것).
+@export var entrance_mid_slot: int = 1
+@export var fall_back_px: float = 270.0
+@export var fall_back_time: float = 4.0
+## 물러나는 빠르기 = 이동 속도 × 이 배율.
+@export var fall_back_speed_mult: float = 1.6
+
+@export_group("근접 잡몹")
+@export var harass_damage_mult: float = 0.5
+@export var melee_cap: int = 24
+## 우두머리 뒤(영웅 반대쪽) 부채꼴 반각(도)·거리(px)·하나씩 나오는 틈(초).
+@export var rush_spread_deg: float = 150.0
+@export var rush_dist: Vector2 = Vector2(150.0, 280.0)
+@export var rush_gap: float = 0.04

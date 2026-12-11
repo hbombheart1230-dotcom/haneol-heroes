@@ -1,0 +1,108 @@
+class_name BossFrameCalls
+extends RefCounted
+## 보스 틀 우두머리의 무리 부르기 (BossFrameData.calls → BossFrameCallsData, 12-11): 그로기 때 몰려오는 잡몹 + 철포 한 번,
+## 체력 문턱(70%)에 중간 우두머리 + 근접 무리 + 철포 줄, 그동안 우두머리는 물러섰다가 다시 뛰어든다 (BossFallBack).
+## 체력 문턱 대형(BossCalls)·주기 부르기·광폭 부르기와 따로, 같이 일어난다.
+
+const ENTERED := &"frame_calls_entered"
+
+
+static func data_of(e: Enemy) -> BossFrameCallsData:
+	var f := BossFrame.of(e)
+	return f.calls if f else null
+
+
+## 그로기가 열렸다 (BossBreak.open).
+static func on_groggy(e: Enemy) -> void:
+	var c := data_of(e)
+	var sp := e.get_parent() as EnemySpawner if e else null
+	if c == null or sp == null or not sp.active:
+		return
+	_shout(e, c)
+	rush(e, sp, c.groggy_melee, c.groggy_melee_count, c)
+	if c.groggy_gunners:
+		FormationSpawn.spawn(sp, c.groggy_gunners)
+
+
+## 맞은 뒤 (EnemyDamage): 체력 문턱 등장 (한 번).
+static func on_damaged(e: Enemy) -> void:
+	var c := data_of(e)
+	if c == null or c.entrance_hp <= 0.0 or e.has_meta(ENTERED) or e.health.percent() > c.entrance_hp:
+		return
+	var sp := e.get_parent() as EnemySpawner
+	if sp == null or not sp.active:
+		return
+	e.set_meta(ENTERED, true)
+	_shout(e, c)
+	var md := entrance_mid(sp, c)
+	if md:
+		CallQueue.of(sp).push(func() -> bool: return BossFrenzyRoar._turn(e, sp, sp.zone_gen, md, 1))
+	rush(e, sp, c.entrance_melee, c.entrance_melee_count, c)
+	if c.entrance_gunners:
+		FormationSpawn.spawn(sp, c.entrance_gunners)
+	BossFallBack.start(e, c)
+
+
+## 등장 중간 우두머리: 광폭 외침이 부르는 것(중간 우두머리 차례 0째)과 다른 것.
+static func entrance_mid(sp: EnemySpawner, c: BossFrameCallsData) -> EnemyData:
+	return pick_mid(BossFrenzyRoar.mid_pool(sp), c.entrance_mid_slot)
+
+
+## 순수 로직: 차례 slot의 중간 우두머리 (광폭 queue_mids는 0째부터 — slot ≥ 1이면 둘 이상일 때 다른 것).
+static func pick_mid(pool: Array[EnemyData], slot: int) -> EnemyData:
+	return pool[slot % pool.size()] if not pool.is_empty() else null
+
+
+## 근접 잡몹 n (상한 안에서): 우두머리 뒤 부채꼴에서 먹 번짐 뒤 나와 영웅에게 몰려온다. 나온 수.
+static func rush(e: Enemy, sp: EnemySpawner, d: EnemyData, n: int, c: BossFrameCallsData) -> int:
+	if d == null or n <= 0:
+		return 0
+	n = mini(n, maxi(c.melee_cap - melee_alive(sp), 0))
+	var weak := harass(d, c.harass_damage_mult)
+	var p := MetaRef.valid(sp.target) as Node2D
+	var back := (e.global_position - p.global_position).normalized() if p else Vector2.UP
+	if back == Vector2.ZERO:
+		back = Vector2.UP
+	var spread := deg_to_rad(c.rush_spread_deg)
+	for i in n:
+		var t := 0.5 if n == 1 else float(i) / (n - 1)
+		var at := e.global_position + back.rotated(lerpf(-spread * 0.5, spread * 0.5, t)) * lerpf(c.rush_dist.x, c.rush_dist.y, float(i % 3) / 2.0)
+		sp.warn_spawn(weak, sp.bounded(at), false, i * c.rush_gap)
+	return n
+
+
+## 살아 있는 적 (우두머리 포함, 대형 구성원 빼고).
+static func melee_alive(sp: EnemySpawner) -> int:
+	var n := 0
+	for x in sp.get_children():
+		var en := x as Enemy
+		if en and not en.is_queued_for_deletion() and not en.has_meta(EnemyDeathPose.META) and en.formation == null:
+			n += 1
+	return n
+
+
+## 괴롭히는 사본: 피해만 줄임 (같은 사본을 다시 씀).
+static func harass(d: EnemyData, k: float) -> EnemyData:
+	if is_equal_approx(k, 1.0):
+		return d
+	if d.has_meta(&"harass") and d.get_meta(&"harass_k") == k:
+		return d.get_meta(&"harass")
+	var c := d.duplicate() as EnemyData
+	c.contact_damage = roundi(d.contact_damage * k)
+	if d.attack:
+		c.attack = d.attack.duplicate() as EnemyAttackData
+		c.attack.damage = maxi(roundi(d.attack.damage * k), 1)
+	d.set_meta(&"harass", c)
+	d.set_meta(&"harass_k", k)
+	return c
+
+
+static func _shout(e: Enemy, c: BossFrameCallsData) -> void:
+	if e.data and e.data.voice:
+		e.data.voice.say(e, &"call")
+	var fb := Feedback.instance
+	if fb == null or GameTime.clock.is_valid():
+		return
+	fb.play(&"gugak_kill", 0.0)
+	if fb.fx and c.shout_label != "":
+		fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.4), c.shout_label, Ink.PAPER)
