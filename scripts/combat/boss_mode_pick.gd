@@ -23,7 +23,7 @@ const ENV_UNSET := "<env>"  # 넘기지 않음 → 출시 문 뒤에서 HH_WAKI_
 static func chosen(s: BossModeSet, env: String = ENV_UNSET) -> BossModeData:
 	if s == null:
 		return null
-	if not OS.is_debug_build() and not TestToggles.enabled():  # 출시 빌드: 시험 고르기·환경 변수 없음 → 19.2 그대로 (검토 12-10, Codex 192b2)
+	if not OS.is_debug_build():  # 출시 빌드: 시험 고르기·환경 변수·도구 force 없이 → 19.2 그대로 (검토 12-10, Codex 192b2·192d2)
 		for m in s.modes:
 			if m and m.id == &"now":
 				return m
