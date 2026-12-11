@@ -25,8 +25,8 @@ items = Array[Dictionary]([{
 "default": 1,
 "id": &"commander_size",
 "label": "대장 크기",
-"names": ["지금", "1배"],
-"prop": "one_x",
+"names": ["지금", "1.1배", "1배"],
+"prop": "duel_scale",
 "res": "res://data/feel/commander_size.tres",
-"values": [false, true]
+"values": [0.0, 0.68, 0.62]
 }])

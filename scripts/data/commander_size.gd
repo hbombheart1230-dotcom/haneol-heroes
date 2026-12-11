@@ -1,13 +1,14 @@
 class_name CommanderSize
 extends Resource
-## 대장 크기 (시험 화면 '대장 크기: 지금 / 1배', 사용자 12-11 일기토 느낌): 켜면 사람 대장(EnemyData.duel_scale > 0, 와키자카부터)을
-## 졸병 키로 — 크기 배율(Enemy.size_mult, EnemySetup)에 곱해 그림·몸 판정·그림자·고리가 같이 작아지고 (판정이 보이는 몸을 따라감),
+## 대장 크기 (시험 화면 '대장 크기: 지금 / 1.1배 / 1배', 사용자 12-11 일기토 느낌): 사람 대장(EnemyData.duel_scale > 0, 와키자카부터)을
+## 영웅 키의 1.1배(크기 0.68, 기본) 또는 1배(0.62)로 — 크기 배율(Enemy.size_mult, EnemySetup)에 곱해 그림·몸 판정·그림자·고리가 같이 작아지고 (판정이 보이는 몸을 따라감),
 ## 칼로 닿는 공격(쓸기·연타 부채·필살 잡기·빠른 두 타)의 닿는 거리도 같은 몫으로 (shape). 시작 거리(trigger_range)는 줄이지 않고,
 ## 돌진·먼 돌진·필살 마지막 칼(돌진꼴)·충격파·갈고리·사격·내려치기 거리는 그대로.
 ## 시험판(TestToggles.enabled)에서만, 출시 빌드는 늘 '지금'.
 
 const PATH := "res://data/feel/commander_size.tres"
-@export var one_x: bool = true
+## 고른 크기 배율 (지금 크기 기준 몫, 0 = 지금). 1.1배 = 0.68 (기본, 메인 12-11), 1배 = 0.62.
+@export var duel_scale: float = 0.68
 ## 칼로 닿는 공격 종류 (EnemyAttackData.Kind, 그림을 따라 줄어듦): 부채 CONE (radius), 찌르기 THRUST (length). 돌진꼴(CHARGE)은 그대로.
 @export var blade_kinds: Array[int] = [EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.THRUST]
 
@@ -20,7 +21,7 @@ static func art(d: EnemyData) -> float:
 		return 1.0
 	if _data == null:
 		_data = load(PATH) as CommanderSize
-	return d.duel_scale if _data and _data.one_x else 1.0
+	return _data.duel_scale if _data and _data.duel_scale > 0.0 else 1.0
 
 
 ## 판 시작 (StageApply, 모든 공격 사본이 선 뒤): 칼로 닿는 공격의 닿는 거리를 art배로 한 사본 (필살 사슬 포함). 1이면 e 그대로.
