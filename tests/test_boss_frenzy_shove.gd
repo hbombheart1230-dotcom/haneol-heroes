@@ -68,10 +68,10 @@ func test_same_kind_is_skipped() -> void:
 ## 끼워 둔 밀기가 안 나간 채 쓰러짐·기절이 오면 원래 공격으로 (19.2c 합치기, Codex 192c3): 쓰러짐이 끝나자마자 나가지 않게.
 func test_drop_restores_unfired_shove() -> void:
 	var e: Enemy = auto_free(Enemy.new())
-	var a := EnemyAttack.new()
-	e.attack = a
 	var orig := EnemyAttackData.new()
 	var shove := EnemyAttackData.new()
+	var a := EnemyAttack.new(orig)
+	e.attack = a
 	a.data = shove
 	e.set_meta(BossFrenzyShove.SWAPPED, shove)
 	e.set_meta(BossFrenzyShove.BEFORE, orig)
