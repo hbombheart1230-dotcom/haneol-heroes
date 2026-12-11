@@ -23,7 +23,8 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	if left <= 0.0:
-		if dissolve and target is Enemy:
-			Feedback.enemy_dissolved(target as Enemy)
+		var en := MetaRef.valid(target) as Enemy
+		if dissolve and en:
+			Feedback.enemy_dissolved(en)
 		target.queue_free()
 		queue_free()
