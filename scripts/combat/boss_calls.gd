@@ -10,7 +10,7 @@ extends RefCounted
 
 ## 맞은 뒤 (Enemy, 살아 있을 때): 우두머리 체력 문턱을 넘었으면 부른다.
 static func on_damaged(e: Enemy) -> void:
-	if e.data == null or not e.data.is_boss or BossFrame.of(e):  # 보스 틀: 부르기는 광폭 때만
+	if e.data == null or not e.data.is_boss:  # 보스 틀(와키자카)도 다시 부름 (12-11 사용자 "사이드 몹이 쏟아졌는데 왜 없냐", 60d6b7fa 되돌림)
 		return
 	var sp := e.get_parent() as EnemySpawner
 	var ws := _waves_of(sp)

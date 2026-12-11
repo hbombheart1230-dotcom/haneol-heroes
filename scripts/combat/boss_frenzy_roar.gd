@@ -23,11 +23,12 @@ static func roaring(e: Enemy) -> bool:
 
 
 ## 광폭 시작 (BossFrenzy._swap, READY에서): 외침·채우기 시작.
-## 보스 틀(BossFrame)이면 frenzy_invuln초 무적 외침 (채우기·정예 없음, 그동안만 FrenzySummons), 끝나면 BossFrame.on_frenzy_return.
+## 보스 틀(BossFrame)이면 frenzy_invuln초 무적 외침 (채우기 없음, 그동안만 FrenzySummons), 끝나면 BossFrame.on_frenzy_return + 정예·중간 우두머리
+## (다른 장수처럼 elite_by_level·mid_by_level·elite_next_hp·mid_next, 12-11 되돌림).
 static func start(e: Enemy, d: BossFrenzyData, level: int) -> void:
 	var f := BossFrame.of(e)
 	var want := 0
-	if not d.elite_by_level.is_empty() and f == null:
+	if not d.elite_by_level.is_empty():
 		want = d.elite_by_level[clampi(level, 0, d.elite_by_level.size() - 1)]
 	e.set_meta(WANT, want)
 	e.set_meta(CALLED, 0)
@@ -90,12 +91,9 @@ static func tick(e: Enemy, delta: float) -> void:
 			e.remove_meta(ROAR)
 			var f := BossFrame.of(e)
 			if f:
-				BossFrame.on_frenzy_return(e, f)  # 보스 틀: 빨라지고 밀고 당기기 한 번, 정예 없음
-			else:
-				_call_elite(e, d)
-				_call_mids(e, d)
-		return
-	if BossFrame.of(e):  # 보스 틀: 외침 뒤 더 부르지 않는다
+				BossFrame.on_frenzy_return(e, f)  # 보스 틀: 빨라지고 밀고 당기기
+			_call_elite(e, d)
+			_call_mids(e, d)
 		return
 	var called: int = e.get_meta(CALLED, -1)
 	if called >= 1 and called < int(e.get_meta(WANT, 0)) and e.health.percent() <= d.elite_next_hp:
