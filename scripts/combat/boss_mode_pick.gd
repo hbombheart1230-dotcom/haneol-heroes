@@ -16,14 +16,19 @@ static func mode_set() -> BossModeSet:
 	return load(PATH) as BossModeSet if ResourceLoader.exists(PATH) else null
 
 
-## 지금 고른 설정 (시뮬 스위치가 먼저).
-static func chosen(s: BossModeSet, env: String = OS.get_environment("HH_WAKI_MODE")) -> BossModeData:
+const ENV_UNSET := "<env>"  # 넘기지 않음 → 출시 문 뒤에서 HH_WAKI_MODE를 읽는다
+
+
+## 지금 고른 설정 (시뮬 스위치가 먼저). env를 안 넘기면 출시 문을 지난 뒤에만 환경 변수를 읽는다 (Codex 192d).
+static func chosen(s: BossModeSet, env: String = ENV_UNSET) -> BossModeData:
 	if s == null:
 		return null
 	if not OS.is_debug_build() and not TestToggles.enabled():  # 출시 빌드: 시험 고르기·환경 변수 없음 → 19.2 그대로 (검토 12-10, Codex 192b2)
 		for m in s.modes:
 			if m and m.id == &"now":
 				return m
+	if env == ENV_UNSET:
+		env = OS.get_environment("HH_WAKI_MODE")
 	if env != "":
 		for m in s.modes:
 			if m and String(m.id) == env:
