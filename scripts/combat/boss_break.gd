@@ -109,6 +109,9 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 
 ## 무력화를 연다.
 static func open(e: Enemy, d: BossBreakData = DATA) -> void:
+	if SwingThrough.defers(e) and not BossPilsalDodge.opening(e) and not BossBreakCheck.checking(e):  # 예고 중에 깨짐: 친 뒤에 연다 (끝까지 휘두름, 필살 앞 체크는 그대로 끊음)
+		SwingThrough.later(e, &"break", func() -> void: open(e, d))
+		return
 	var f := BossFrame.of(e)
 	var secs := BossFrame.open_break(e, f) if f else d.break_time  # 틀: 체크 안이면 그로기, 밖이면 휘청
 	e.poise.gauge = 0.0
@@ -138,6 +141,7 @@ static func tick(e: Enemy, delta: float, d: BossBreakData = DATA) -> void:
 		return
 	var f := BossFrame.of(e)
 	if f:
+		SwingThrough.tick(e)
 		BossBreakCheck.tick(e)
 	var now := EnemyAttack.now_sec()
 	if e.has_meta(UNTIL) and now >= float(e.get_meta(UNTIL)):

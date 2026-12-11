@@ -130,6 +130,16 @@ extends Resource
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
 @export var guard_mult: float = 0.2
 
+@export_group("끝까지 휘두름 (12-11 '공격하다 마는' 고침)")
+## 참이면 예고를 시작한 공격은 영웅이 끊지 못한다: 예고 중에 깨진 무력화(BossBreak.open)·휘청(BossReel, 받아치기 등)은
+## 그 공격을 친 뒤에 걸린다 (SwingThrough). 단계 전환·광폭 외침은 그대로.
+@export var swing_through: bool = true
+
+@export_group("기세 (12-11 무력화 중심 '가')")
+## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 '기세를 꺾었다' + 그로기 (BossMomentum). 0이면 끔.
+## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
+@export var momentum_stacks: int = 3
+
 @export_group("광폭")
 ## 체력 비율이 이 값 이하가 되면 한 번.
 @export var frenzy_at: float = 0.5
