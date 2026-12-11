@@ -38,6 +38,7 @@ static func on_attack_result(e: Enemy, r: EnemyAttack.Result) -> void:
 	if r == EnemyAttack.Result.HIT and MetaRef.valid(e.target) is Player:
 		control(e, d, MetaRef.valid(e.target) as Player)
 	BossPilsalDodge.on_strike(e, r)  # 필살: 잡기 → 붙잡아 던지기 (제어 뒤에 덮어씀), 마지막 칼 → 피하기 판정
+	BossMomentum.on_strike(e, r)  # 큰 수를 아슬하게 피함: 기세 칸 (다 차면 그로기)
 
 
 ## 예고 시작 (enemy.gd): 예고 소리 + 다른 자리에서 함께 터질 표시 (BossMark: 화약 단지·불배).

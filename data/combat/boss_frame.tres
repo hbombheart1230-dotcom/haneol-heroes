@@ -29,7 +29,7 @@ attack = SubResource("Greed_shrug")
 
 [resource]
 script = ExtResource("1_bf")
-armor = 0.9
+armor = 0.25
 hp_mult = 1.15
 big_hit_frac = 0.32
 read_level = 1
@@ -57,8 +57,9 @@ check_k = Dictionary[StringName, float]({
 })
 check_k_default = 20.0
 groggy_time = 3.2
-groggy_mult = 2.75
-groggy_cap = 0.18
+groggy_mult = 3.0
+groggy_cap = 0.3
+momentum_stacks = 3
 check_window_count = 2
 check_window_reach = 160.0
 check_window_reach_margin = 30.0
