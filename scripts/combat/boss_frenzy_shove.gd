@@ -21,7 +21,8 @@ static func tick(e: Enemy, target: Node2D) -> void:
 		return
 	if e.health == null or e.health.is_dead() or target == null:
 		return
-	if BossBreak.broken(e) or e.is_stunned() or (target is Player and (target as Player).health and (target as Player).health.is_dead()):
+	var pl := MetaRef.valid(target) as Player
+	if BossBreak.broken(e) or e.is_stunned() or (pl and pl.health and pl.health.is_dead()):
 		drop(e)  # 이미 끼워 둔 것도 되돌린다: 쓰러짐이 끝나자마자 나가지 않게 (Codex 192c3)
 		return  # 쓰러짐·기절 중이나 영웅이 쓰러진 끝 장면엔 걸지 않는다 (19.2c 합치기, Codex 192c high)
 	var a := e.attack
