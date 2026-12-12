@@ -197,3 +197,55 @@ func test_dash_after_invuln() -> void:
 		p.compute_velocity(DT)
 		t += DT
 	assert_bool(p.is_invulnerable()).is_false()
+
+
+## 전장 똑똑함이 실제로 듣는다: 동시 공격권이 공통+1, 되찾는 틈에 둘레 정예만 쉬는 시간이 줄고(어려움부터), 보통·잡몹은 그대로.
+func test_stage_smarts_behaviour() -> void:
+	var s := load(SMARTS) as StageSmartsData
+	StageSmarts.current = s
+	AttackTokens.clear()
+	var got := 0
+	for i in s.melee_tokens + 2:
+		var b := EnemyBrain.new(Enemy.AI, null, 9000 + i, true)
+		b.ready_in = 0.0
+		b.steer(Vector2.RIGHT, 100.0)
+		if AttackTokens.has(9000 + i):
+			got += 1
+	AttackTokens.clear()
+	assert_int(got).is_equal(s.melee_tokens)
+	var p := _player(_gw)
+	var scene := preload("res://scenes/enemy.tscn")
+	var made: Array[Enemy] = []
+	for f in ["elite_warrior", "elite_warrior", "chaser"]:
+		var e: Enemy = scene.instantiate()
+		e.data = load("res://data/enemies/%s.tres" % f) as EnemyData
+		e.target = p
+		add_child(auto_free(e))
+		e.global_position = p.global_position + Vector2(150, 0)
+		made.append(e)
+	made[0].difficulty_mode = s.hunt_from
+	made[1].difficulty_mode = s.hunt_from - 1
+	made[2].difficulty_mode = s.hunt_from
+	for e in made:
+		if e.attack:
+			e.attack.interrupt(5.0, 0.0)
+	PlayerHurt.take(p, 20, &"attack")
+	assert_float(made[0].attack.cooldown_left()).is_less_equal(s.hunt_wait + 0.001)
+	assert_float(made[1].attack.cooldown_left()).is_greater(s.hunt_wait)
+	if made[2].attack:
+		assert_float(made[2].attack.cooldown_left()).is_greater(s.hunt_wait)
+
+
+## 내닫기 끝 무적 테두리: 먹빛 (스쳐 피함 금테와 다름), 새 내닫기가 앞 끝 무적을 지운다.
+func test_dash_after_rim_and_restart() -> void:
+	var p := _player(_gw)
+	var rim: EvadeRim = auto_free(EvadeRim.new(p, null))
+	p.dash_after_total = 0.25
+	p.dash_after_left = 0.25
+	var k := rim.strength()
+	assert_float(k).is_greater(0.0)
+	assert_that(rim.rim_color(k)).is_equal(DashAfterInvulnData.get_default().rim_color)
+	p.dash.charges = p.max_dash_charges
+	PlayerDash.request(p, Vector2.RIGHT)
+	assert_float(p.dash_after_left).is_equal(0.0)
+	assert_bool(p.is_invulnerable()).is_true()  # 내닫는 동안

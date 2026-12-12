@@ -114,7 +114,6 @@ static func reset_globals() -> void:
 	GameTime.reset_all()  # 묶기 설정·멈춤 기록까지 (앞 시험의 Feedback이 남긴 것 없이)
 	Engine.time_scale = 1.0
 	GrowthApply.reset()  # 판 밖 성장 0 기준
-	StageSmarts.current = null  # 전장 똑똑함 (앞 판 전장 값이 넘어오지 않게)
 	SimHuman.reset()  # 사람 닮은 봇이 알아챈 때 (예고별)
 	CritterSwat.reset()  # 풀벌레 한 방 몫·지운 수 (앞 싸움이 넘어오지 않게)
 	EnemyLeap.reset()  # 뛰기·땅굴 예고 동시 상한 셈

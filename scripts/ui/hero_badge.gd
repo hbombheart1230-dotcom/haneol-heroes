@@ -139,6 +139,10 @@ func _draw_health(c: CanvasItem, r: Rect2) -> void:
 		Ink.PAPER, -1, Color(0, 0, 0, 0.8), 3)
 
 
+## 붓 획으로 그릴 가장 짧은 몫 (높이 배): 이보다 짧으면 붓머리가 찌그러지니 먹 번짐 (BigHitFeel·InkPaint.fill_part와 같은 0.8).
+const STROKE_MIN_K := 0.8
+
+
 ## 되찾기 몫 (HeroRally.pool, 광개토 G안 12-13): 지금 체력 끝에서 옅은 옥빛 붓 획 하나 (빨강·금색 아님). 없으면 그리지 않음.
 func _draw_rally(c: CanvasItem, r: Rect2) -> void:
 	var d: RallyData = player.hero.rally if player.hero else null
@@ -150,7 +154,7 @@ func _draw_rally(c: CanvasItem, r: Rect2) -> void:
 	if x1 - x0 < 1.0:
 		return
 	var chunk := Rect2(x0, r.position.y + 2.0, x1 - x0, r.size.y - 4.0)
-	if chunk.size.x >= chunk.size.y * 0.8:  # 붓 획 (네모 없음)
+	if chunk.size.x >= chunk.size.y * STROKE_MIN_K:  # 붓 획 (네모 없음)
 		c.draw_texture_rect(InkPaint.BAR_FILL, chunk, false, d.color)
 	else:  # 아주 짧으면 먹 번짐 (BigHitFeel과 같은 규칙)
 		InkPaint.wash_rect(c, chunk, d.color)

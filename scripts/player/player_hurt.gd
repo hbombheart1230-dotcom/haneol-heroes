@@ -34,7 +34,7 @@ static func take(p: Player, amount: int, cause: StringName) -> bool:
 	p.hit_log.note(cause)  # 깎기 전에 (쓰러지는 신호가 마지막 원인을 보게)
 	var missing_after := p.health.max - maxi(p.health.current - amount, 0)
 	p.health.damage(amount)
-	if p.hero and p.hero.rally:  # 되찾기 (광개토 G안 12-13): 맞은 몫 일부를 옅게 남긴다
+	if p.hero and p.hero.rally and not p.is_dead():  # 되찾기 (광개토 G안 12-13): 맞은 몫 일부를 옅게 남긴다 (쓰러지는 타는 안 남김)
 		p.rally.on_hurt(p.hero.rally, amount, missing_after, cause)
 		StageSmarts.on_hero_hurt(p)  # 전장 똑똑함: 되찾는 틈을 노리는 정예 (어려움부터)
 	var react := Feedback.feel_data().reaction_data()
