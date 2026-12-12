@@ -186,14 +186,17 @@ func _prune() -> void:
 
 
 ## 가운데가 화면 안쪽(ranged_inset)에 아직 안 들어와 걸어 들어오는 중인지 (12-13 A, OffscreenCatchupData.formation_walk_in).
-## 모이기·겨눔 중, 한 번 선 제자리 대형은 아님.
+## 모이기·겨눔 중, 한 번 선 제자리 대형은 아님. 제자리(HOLD) 대형이 화면 안쪽에 들면 여기서도 '섰음'을 건다 (다시 안 따라옴).
 func _walk_in() -> bool:
 	var cu := OffscreenCatchup.get_default()
 	if cu == null or not cu.enabled or not cu.formation_walk_in or spawner == null or not spawner.is_inside_tree():
 		return false
 	if cycle.phase == FormationCycle.Phase.FORM or cycle.phase == FormationCycle.Phase.AIM or (data.move == FormationData.Move.HOLD and _held):
 		return false
-	return not OffscreenCatchup.hold_ready(spawner.get_viewport(), anchor)
+	var inside := OffscreenCatchup.hold_ready(spawner.get_viewport(), anchor)
+	if inside and data.move == FormationData.Move.HOLD:
+		_held = true
+	return not inside
 
 
 ## 대형 가운데 옮기기. 반환: 움직임을 끝낼 만큼 왔는지.
