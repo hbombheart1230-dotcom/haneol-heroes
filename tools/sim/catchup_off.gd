@@ -7,3 +7,5 @@ static func apply_if_asked() -> void:
 	OffscreenCatchup.reset()
 	if OS.get_environment("HH_AP_CATCHUP_OFF") == "1":
 		OffscreenCatchup.get_default().enabled = false
+	if OS.get_environment("HH_AP_FORM_WALK_OFF") == "1":  # 대형 걸어 들어오기만 끔 (12-13 A 짝 '전')
+		OffscreenCatchup.get_default().formation_walk_in = false

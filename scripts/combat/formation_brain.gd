@@ -127,8 +127,9 @@ func tick(delta: float) -> void:
 		broken.emit()
 		return
 	var player := MetaRef.valid(spawner.target if spawner else null) as Node2D
-	var arrived := _move_anchor(delta, player)
-	cycle.tick(delta, arrived, ready)
+	var walk_in := _walk_in()
+	var arrived := _move_anchor(delta, player, walk_in)
+	cycle.tick(delta, arrived and not walk_in, ready, walk_in)
 	if cycle.entered == FormationCycle.Phase.MOVE and player:
 		_face(player.global_position)
 	if cycle.entered == FormationCycle.Phase.AIM:
@@ -184,9 +185,21 @@ func _prune() -> void:
 			(left[i] as Enemy).formation_slot = i
 
 
+## 가운데가 화면 안쪽(ranged_inset)에 아직 안 들어와 걸어 들어오는 중인지 (12-13 A, OffscreenCatchupData.formation_walk_in).
+## 모이기·겨눔 중, 한 번 선 제자리 대형은 아님.
+func _walk_in() -> bool:
+	var cu := OffscreenCatchup.get_default()
+	if cu == null or not cu.enabled or not cu.formation_walk_in or spawner == null or not spawner.is_inside_tree():
+		return false
+	if cycle.phase == FormationCycle.Phase.FORM or cycle.phase == FormationCycle.Phase.AIM or (data.move == FormationData.Move.HOLD and _held):
+		return false
+	return not OffscreenCatchup.hold_ready(spawner.get_viewport(), anchor)
+
+
 ## 대형 가운데 옮기기. 반환: 움직임을 끝낼 만큼 왔는지.
-func _move_anchor(delta: float, player: Node2D) -> bool:
-	if player == null or not cycle.is_moving() or cycle.phase == FormationCycle.Phase.FORM:
+## walk_in이면 단계(멈춤·장전 포함)와 상관없이 영웅 쪽으로 걷는다 (화면 밖에서 줄이 뒤처지지 않게, 순간이동 아님).
+func _move_anchor(delta: float, player: Node2D, walk_in: bool = false) -> bool:
+	if player == null or cycle.phase == FormationCycle.Phase.FORM or not (cycle.is_moving() or walk_in):
 		return false
 	var to := player.global_position - anchor
 	var dist := to.length()
@@ -196,7 +209,11 @@ func _move_anchor(delta: float, player: Node2D) -> bool:
 		_off_for += delta
 	else:
 		_off_for = 0.0
-	speed *= OffscreenCatchup.anchor_mult(data.member, dist > data.stop_range, _off_for)  # 화면 밖 가운데: 다가올 때만 빨리 (12-10, 물러날 땐 그대로)
+	speed *= OffscreenCatchup.anchor_mult(data.member, dist > data.stop_range or walk_in, _off_for)  # 화면 밖 가운데: 다가올 때만 빨리 (12-10, 물러날 땐 그대로)
+	if walk_in:
+		if dist >= 1.0:
+			anchor = spawner.bounded(anchor + to / dist * minf(speed * delta, dist))
+		return false
 	match data.move:
 		FormationData.Move.ADVANCE, FormationData.Move.HOP:
 			if dist <= data.stop_range:

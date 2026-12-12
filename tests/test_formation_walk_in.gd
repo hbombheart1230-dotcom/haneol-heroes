@@ -1,0 +1,116 @@
+extends GdUnitTestSuite
+## 대형 걸어 들어오기 (12-13 A, OffscreenCatchupData.formation_walk_in): 가운데가 화면 밖이면 멈춤·장전 동안에도 영웅 쪽으로 걷고
+## 겨누지 않는다. 화면 안쪽에 들면 halt_time 뒤 겨눔(예고)이 먼저 — 들어오자마자 쏘지 않는다. 장전 시간은 그대로 (사격 간격 안 줄어듦).
+
+const GUNNER := preload("res://data/enemies/waegun_gunner.tres")
+
+var cam: Camera2D
+var sp: EnemySpawner
+var hero: Node2D
+
+
+func before_test() -> void:
+	OffscreenCatchup.reset()
+	cam = Camera2D.new()
+	cam.position_smoothing_enabled = false
+	add_child(cam)
+	cam.make_current()
+	cam.force_update_scroll()
+	hero = auto_free(Node2D.new())
+	add_child(hero)
+	sp = auto_free(EnemySpawner.new())
+	sp.active = false
+	add_child(sp)
+	sp.target = hero
+	await get_tree().process_frame
+	hero.global_position = CameraView.rect(get_viewport()).get_center()
+
+
+func after_test() -> void:
+	OffscreenCatchup.reset()
+	if is_instance_valid(cam):
+		cam.queue_free()
+
+
+func _data() -> FormationData:
+	var d := FormationData.new()
+	d.shape = FormationData.Shape.LINE
+	d.count = 1
+	d.member = GUNNER
+	d.halt_time = 0.35
+	d.reload_time = 2.4
+	d.move_time = 2.6
+	d.stop_range = 360.0
+	return d
+
+
+## 화면 위 밖 멀리에 선 대형, 멈춤 단계 (막 겨누려는 참).
+func _brain(d: FormationData) -> FormationBrain:
+	var r := CameraView.rect(get_viewport())
+	var b := FormationBrain.new(d, sp, Vector2(r.get_center().x, r.position.y - 400.0), Vector2.DOWN)
+	var e: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e.data = GUNNER
+	b.join(e, 0)
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = b.anchor
+	b.cycle._go(FormationCycle.Phase.HALT, 0.0)
+	return b
+
+
+func test_cycle_holds_halt_while_walking_in() -> void:
+	var d := _data()
+	var c := FormationCycle.new(d)
+	c._go(FormationCycle.Phase.HALT, 0.0)
+	for i in 30:
+		c.tick(0.1, false, true, true)
+	assert_int(c.phase).is_equal(FormationCycle.Phase.HALT)  # 화면 밖: 겨누지 않음
+	c.tick(0.1, false, true, false)
+	assert_int(c.phase).is_equal(FormationCycle.Phase.HALT)  # 들어온 순간에도 바로 안 겨눔 (멈춤 시간 다시)
+	c.tick(0.3, false, true, false)
+	assert_int(c.phase).is_equal(FormationCycle.Phase.AIM)
+
+
+func test_reload_still_counts_while_walking_in() -> void:
+	var c := FormationCycle.new(_data())
+	c._go(FormationCycle.Phase.RELOAD, 2.4)
+	c.tick(1.0, false, true, true)
+	assert_int(c.phase).is_equal(FormationCycle.Phase.RELOAD)  # 장전은 줄지 않음
+	c.tick(1.5, false, true, true)
+	assert_int(c.phase).is_equal(FormationCycle.Phase.MOVE)
+
+
+func test_offscreen_formation_walks_in_then_aims_after_halt() -> void:
+	var d := _data()
+	var b := _brain(d)
+	var y0 := b.anchor.y
+	var aimed_off := false
+	var entered_t := -1.0
+	var aim_t := -1.0
+	var t := 0.0
+	for i in 600:
+		t += 1.0 / 60.0
+		b.tick(1.0 / 60.0)
+		var inside := OffscreenCatchup.hold_ready(get_viewport(), b.anchor)
+		if b.cycle.phase == FormationCycle.Phase.AIM:
+			aim_t = t
+			break
+		if not inside:
+			aimed_off = aimed_off or b.cycle.phase == FormationCycle.Phase.AIM
+		elif entered_t < 0.0:
+			entered_t = t
+	assert_float(b.anchor.y).is_greater(y0 + 300.0)  # 멈춤 단계에도 걸어 들어옴
+	assert_bool(aimed_off).is_false()
+	assert_float(entered_t).is_greater(0.0)
+	assert_float(aim_t - entered_t).is_greater_equal(d.halt_time - 0.02)  # 들어온 뒤 멈춤 시간이 지나야 겨눔(예고)
+
+
+func test_switch_off_keeps_old_cycle() -> void:
+	OffscreenCatchup.get_default().formation_walk_in = false
+	var d := _data()
+	var b := _brain(d)
+	var y0 := b.anchor.y
+	for i in 30:
+		b.tick(1.0 / 60.0)
+	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.AIM)  # 예전처럼 화면 밖에서도 겨눔 단계로 (쏘기는 shot_ok가 막음)
+	assert_float(b.anchor.y).is_equal_approx(y0, 0.01)

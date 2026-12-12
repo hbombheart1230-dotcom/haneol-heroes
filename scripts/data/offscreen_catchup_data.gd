@@ -19,3 +19,6 @@ extends Resource
 @export var ranged_inset: float = 30.0
 ## 원거리가 걸어 들어오는 등장 자리: 화면 가장자리 밖 이만큼(px) (물결 walk_in_margin보다 가깝게, 음수 = 물결 값 그대로).
 @export var ranged_walk_in_margin: float = 30.0
+## 대형: 가운데가 화면 밖이면 멈춤·장전 동안에도 걸어 들어오고 겨누지 않는다 (12-13 A). 화면 안쪽 ranged_inset에 들면
+## halt_time 뒤 겨눔(예고). 시험 스위치 (짝 측정 끔: HH_AP_FORM_WALK_OFF=1, tools만 읽음).
+@export var formation_walk_in: bool = true

@@ -18,7 +18,9 @@ func _init(d: FormationData) -> void:
 
 
 ## arrived = 움직임을 일찍 끝낼 조건 (ADVANCE가 stop_range에 닿음 등). ready = 구성원이 다 모였는지 (FORM).
-func tick(delta: float, arrived: bool = false, ready: bool = true) -> void:
+## walk_in = 대형 가운데가 화면 밖이라 걸어 들어오는 중 (12-13 A): 멈춤(HALT)에서 겨눔으로 넘어가지 않고 멈춤 시간을 처음부터 다시 둔다
+## → 화면에 들면 halt_time 뒤 겨눔(예고) → 쏨. 장전(RELOAD)은 그대로 센다 (사격 간격은 줄지 않음).
+func tick(delta: float, arrived: bool = false, ready: bool = true, walk_in: bool = false) -> void:
 	entered = -1
 	if phase == Phase.AIM:
 		return
@@ -31,7 +33,9 @@ func tick(delta: float, arrived: bool = false, ready: bool = true) -> void:
 			if arrived or left <= 0.0:
 				_go(Phase.HALT, data.halt_time)
 		Phase.HALT:
-			if left <= 0.0:
+			if walk_in:
+				left = data.halt_time
+			elif left <= 0.0:
 				_go(Phase.AIM, 0.0)
 		Phase.RELOAD:
 			if left <= 0.0:
