@@ -34,6 +34,8 @@ var finisher_bite: BladeBiteData
 var bite_done: bool = false
 ## 다 모아 놓은 시전만: 맞힌 대형 구성원을 세어 대형을 무너뜨린다 (FormationRout, 0.4.5 C3). 없으면 아무것도 안 함.
 var rout: FormationRout
+## 기술 무력화 종류 (BossSkillBreak.Kind, SkillFlow.cast_def가 칸·다 모음으로 넣음): 맞는 우두머리 게이지 배율. 0이면 기술 밖.
+var break_kind: int = 0
 
 
 ## 히트스톱: 아주 짧게 게임 시간을 거의 멈춘다 (엔진 기본 time_scale + 실시간 타이머, GameTime 공용).
@@ -87,7 +89,9 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		return false
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
+	BossSkillBreak.mark(en, break_kind)  # 틀 우두머리: 기술 종류별 무력화 몫
 	h.damage(dmg)
+	BossSkillBreak.clear(en)
 	en.hit_power = HitReaction.Power.LIGHT
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
 	if stop and player:  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData)
@@ -285,6 +289,8 @@ func spawn_projectile_configured(configure: Callable) -> Projectile:
 		return null
 	var p := projectile_scene.instantiate() as Projectile
 	configure.call(p)
+	if break_kind != 0:
+		p.set_meta(BossSkillBreak.KIND, break_kind)  # 기술 탄도 기술 무력화 (Projectile이 맞을 때 적에 붙임)
 	if skill and skill.element != &"":
 		p.set_meta(&"element", skill.element)  # 날아가는 길에 무대 장치 반응 (물결이 불을 끈다)
 	p.action_applied.connect(func(hb: HurtBox2D) -> void: on_projectile_hit(p, hb))  # 기술 탄도 맞을 때마다 타격감

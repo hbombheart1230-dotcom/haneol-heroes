@@ -29,4 +29,12 @@ items = Array[Dictionary]([{
 "prop": "duel_scale",
 "res": "res://data/feel/commander_size.tres",
 "values": [0.0, 0.68, 0.62]
+}, {
+"default": 0,
+"id": &"waki_skill_break",
+"label": "기술 무력화",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/combat/skill_break.tres",
+"values": [true, false]
 }])

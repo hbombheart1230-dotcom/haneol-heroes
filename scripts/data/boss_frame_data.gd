@@ -140,6 +140,10 @@ extends Resource
 ## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
 @export var momentum_stacks: int = 3
 
+@export_group("기술 무력화 (메인 12-13, BossSkillBreak)")
+## 기술 타격이 무력화 게이지를 평타 몫의 몇 배로 깎는지 (1·2번·덜 모은 4번 / 3번 반격 / 4번 다 모음) + 깎인 자리 그림. 비면 지금 규칙.
+@export var skill_break: SkillBreakData
+
 @export_group("존재감 (12-11 무력화 중심 '가', BossPresence)")
 ## 밀치기·끌기가 영웅에 맞으면: 타격 멈춤(초, 0 = 끔)·화면 흔들림 (Feedback.add_trauma 몫).
 @export var control_hit_stop: float = 0.08

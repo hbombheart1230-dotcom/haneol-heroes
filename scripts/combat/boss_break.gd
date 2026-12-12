@@ -80,9 +80,19 @@ static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DA
 		BossFrame.on_damage(e, f)  # 그로기 상한
 	if applied <= 0 or broken(e):
 		return
-	if f:
-		applied = roundi(applied / maxf(BossFrame.hp_mult(e, f), 0.01))  # 게이지는 갑옷·막는 상태 전 피해로
-	chip(e, float(applied) * d.damage_k * (d.heavy_mult if heavy else 1.0) * hit_mult(e), d)  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
+	var hm := d.heavy_mult if heavy else 1.0
+	if f == null:
+		chip(e, float(applied) * d.damage_k * hm * hit_mult(e), d)  # 게이지 크기 = 최대 체력 × boss_stagger_frac 이라 피해와 같은 단위
+		return
+	applied = roundi(applied / maxf(BossFrame.hp_mult(e, f), 0.01))  # 게이지는 갑옷·막는 상태 전 피해로
+	var sb := BossSkillBreak.data_of(e)
+	var kind := BossSkillBreak.pending(e)
+	var amount := float(applied) * d.damage_k * BossSkillBreak.factor(sb, kind, hm) * hit_mult(e)  # 기술 무력화: 기술은 heavy_mult 대신 종류별 배율
+	var before := ratio(e, d)
+	var feel := e.data.boss_feel
+	var frac := amount / (feel.break_gauge_mult if feel and feel.break_gauge_mult > 0.0 else 1.0) / maxf(e.poise.gauge_max, 1.0)  # 체크 배율 전 몫
+	chip(e, amount, d)
+	BossSkillBreak.note(e, kind, before, frac, sb)  # 시뮬 기록 + 깎인 자리 그림
 
 
 ## 게이지를 amount만큼 깎는다. 다 깎이면 무력화.

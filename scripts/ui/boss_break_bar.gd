@@ -17,13 +17,33 @@ static func draw(c: CanvasItem, hp_rect: Rect2, b: Enemy) -> void:
 		return
 	var r := Rect2(hp_rect.position.x, hp_rect.end.y + GAP, hp_rect.size.x * W_FRAC, H)
 	var st := InkUiStyle.default()
-	InkPaint.bar(c, r, k, FILL, Color(1, 1, 1, 0.85), 4.0, Color(st.bar_under, 0.5))
+	var cut := BossSkillBreak.cut(b)
+	if cut.is_empty():
+		InkPaint.bar(c, r, k, FILL, Color(1, 1, 1, 0.85), 4.0, Color(st.bar_under, 0.5))
+	else:
+		InkPaint.bar(c, r, 0.0, FILL, Color(1, 1, 1, 0.85), 4.0, Color(st.bar_under, 0.5))
+		_cut(c, r, k, float(cut[0]), float(cut[1]), BossSkillBreak.data_of(b))
 	if BossBreak.broken(b):
 		var a := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 90.0)
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x + 6.0, r.end.y + 2.0), Loc.t(LABEL), 26, Color(BROKEN, a), r.size.x,
 			Color(0, 0, 0, 0.9), 8)
 
 
-## 다시 그릴지 볼 열쇠 (BossBarView): 게이지가 2%씩 바뀔 때·무력화가 켜지고 꺼질 때.
+## 기술이 깎은 자리 (BossSkillBreak, 메인 12-13 '뚝 떨어짐'): 깎인 몫(k~from)이 한지빛 붓 획으로 남아 t에 걸쳐 바래고,
+## 깎인 끝에 먹 방울 하나가 튀었다 가라앉는다. 금빛(무력화 성공)·빨강(적 예고)은 안 쓴다. 그리기 호출 +2 (그 0.4초만).
+static func _cut(c: CanvasItem, r: Rect2, k: float, from: float, t: float, d: SkillBreakData) -> void:
+	var a := 1.0 - t
+	InkPaint.fill_part(c, r, from, Color(d.flash_color, d.flash_color.a * a))
+	InkPaint.fill_part(c, r, k, FILL)
+	if d.splat_k > 0.0:
+		var s := H * d.splat_k * (1.0 + 0.4 * (1.0 - a))
+		InkPaint.stamp(c, InkPaint.DOT, Vector2(r.position.x + r.size.x * k, r.get_center().y), 0.6, Vector2(s, s * 0.8),
+			Color(d.splat_color, d.splat_color.a * a))
+
+
+## 다시 그릴지 볼 열쇠 (BossBarView): 게이지가 2%씩 바뀔 때·무력화가 켜지고 꺼질 때·기술이 깎은 자리가 바래는 동안(8칸).
 static func redraw_key(b: Enemy) -> Array:
-	return [snappedf(BossBreak.ratio(b), 0.02), BossBreak.broken(b)] if b else []
+	if b == null:
+		return []
+	var cut := BossSkillBreak.cut(b)
+	return [snappedf(BossBreak.ratio(b), 0.02), BossBreak.broken(b), -1 if cut.is_empty() else floori(float(cut[1]) * 8.0)]

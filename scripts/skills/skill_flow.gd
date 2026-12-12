@@ -71,6 +71,7 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	c.skill_started.emit(slot, d)
 	var ctx := c._context()
 	ctx.skill = d
+	ctx.break_kind = BossSkillBreak.kind_of(slot, slot == SkillCaster.Slot.CHARGE and charge >= 0.999)  # 기술 무력화 종류 (4번 다 모음 = ChargeScaling.is_full)
 	HeroCues.note_cast(player, d)  # 큰 기술(counter_tags "big") 쓴 시각 (신라 창 장)
 	HeroThreat.note(player, d)  # 큰 기술 자리·남은 시간 (적장 비켜서기, 메인 12-10)
 	if slot == SkillCaster.Slot.TAP:
