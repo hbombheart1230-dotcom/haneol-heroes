@@ -247,7 +247,12 @@ func arm_pause_log() -> void:
 	pause_log.arm()
 
 
-## 광폭 멈춤이 풀림 (FrenzyFreeze.finish): 멈춘 동안 온 누름·뗌(PauseTouchLog)을 그 시각대로 넣는다.
+## 광폭 멈춤이 풀림 없이 사라짐 (FrenzyFreeze._exit_tree): 적기만 끈다 (손 입력은 그대로).
+func disarm_pause_log() -> void:
+	pause_log.clear()
+
+
+## 광폭 멈춤이 풀림 (FrenzyFreeze.finish). 멈춘 동안의 끌기는 적지 않는다: 풀린 뒤 첫 끌기가 손가락 자리를 새로 잡는다: 멈춘 동안 온 누름·뗌(PauseTouchLog)을 그 시각대로 넣는다.
 ## 쥐고 있던 손가락(이동·모으기)은 그대로 이어지고, 멈춘 동안 뗀 모으기는 지금 나간다 (사용자 12-13 '모았는데 안 터짐':
 ## 예전엔 cancel_all로 다 지워 쥔 모으기가 사라졌다). 고르기·설정 화면은 화면을 누르는 동안이라 예전대로 cancel_all.
 ## 시각은 손이 닿은 실제 시각 그대로: 모으기 세기는 처음부터 실제 시간으로 재고(멈춤·히트스톱 동안도 찬다), 멈춘 동안 이 노드(PAUSABLE)는

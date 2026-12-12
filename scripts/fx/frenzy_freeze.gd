@@ -170,6 +170,6 @@ func _exit_tree() -> void:
 		_done = true
 		_restore()
 		if is_inside_tree():  # 멈춤 중 적던 손 기록을 끈다 (다음 고르기·설정 멈춤의 누름이 적히지 않게, 검토 09ab2ea5)
-			get_tree().call_group(TouchController.GROUP, &"cancel_all")
+			get_tree().call_group(TouchController.GROUP, &"disarm_pause_log")  # 쥔 손·모으기는 건드리지 않는다
 	if current == self:
 		current = null

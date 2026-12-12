@@ -247,9 +247,12 @@ func test_frozen_real_release_fires_once() -> void:
 func test_freeze_exit_without_finish_disarms_log() -> void:
 	r.setup("yi_sun_sin")
 	_in_tree_ctrl()
+	assert_bool(r.hold_to_charge()).is_true()
 	var f := _freeze()
 	assert_bool(r.ctrl.pause_log.armed()).is_true()
-	remove_child(f)
-	f.free()
+	f.queue_free()
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(f)).is_false()
 	assert_bool(r.ctrl.pause_log.armed()).is_false()
+	assert_bool(r.caster.is_gesture_charging()).is_true()  # 쥔 모으기는 그대로
 
