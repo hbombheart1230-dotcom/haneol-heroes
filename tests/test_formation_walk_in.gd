@@ -114,3 +114,20 @@ func test_switch_off_keeps_old_cycle() -> void:
 		b.tick(1.0 / 60.0)
 	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.AIM)  # 예전처럼 화면 밖에서도 겨눔 단계로 (쏘기는 shot_ok가 막음)
 	assert_float(b.anchor.y).is_equal_approx(y0, 0.01)
+
+
+func test_hold_ring_latches_after_walking_in_during_halt() -> void:
+	# 제자리 둘레: 멈춤 단계에 걸어 들어와도 화면 안쪽에 들면 '섰음' — 그 뒤 영웅이 멀어져도 다시 따라오지 않는다.
+	var d := _data()
+	d.move = FormationData.Move.HOLD
+	var b := _brain(d)
+	for i in 600:
+		b.tick(1.0 / 60.0)
+		if b._held:
+			break
+	assert_bool(b._held).is_true()
+	var a0 := b.anchor
+	hero.global_position += Vector2(0, 2000)
+	for i in 120:
+		b.tick(1.0 / 60.0)
+	assert_float(b.anchor.distance_to(a0)).is_less(1.0)
