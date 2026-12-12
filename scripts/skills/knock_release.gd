@@ -25,6 +25,7 @@ func clear() -> void:
 
 
 ## 매 프레임 (SkillFlow.tick): 일어났으면 낸다 (죽었거나 쿨타임이면 버림).
+## 쿨타임: CHARGE 쿨은 모으기를 낼 때만 걸려 나는 동안 새로 걸리지 않는다 → 뗄 때 쿨이었으면(그때도 안 나갔을 것) 여기서도 안 나감.
 func tick(c: SkillCaster) -> void:
 	if charge < 0.0 or c.player == null or c.player.knock.active():
 		return

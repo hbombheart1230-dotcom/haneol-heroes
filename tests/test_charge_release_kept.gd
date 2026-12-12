@@ -69,6 +69,7 @@ func _freeze() -> FrenzyFreeze:
 func _in_tree_ctrl() -> void:
 	r.ctrl.name = "TouchController"
 	r.add_child(r.ctrl)
+	r.ctrl.process_mode = Node.PROCESS_MODE_PAUSABLE  # 판에서처럼 (Main이 자식을 PAUSABLE로)
 	r.ctrl.set_physics_process(false)
 
 
@@ -215,3 +216,39 @@ func test_knocked_while_aiming_keeps_aim() -> void:
 	r.tick()
 	assert_array(r.casts).is_equal([SkillCaster.Slot.CHARGE])
 	assert_float((dirs[0] as Vector2).dot(Vector2.DOWN)).is_greater(0.9)
+
+
+## 실제 입력 길 끝까지: 모으는 중 광폭 멈춤 → 멈춘 동안 화면에서 손 뗌(Input) → 풀림. TouchController는 멈춘 동안 못 받고
+## 풀릴 때 기록으로 한 번만 받는다 (두 번 나가지 않음, 검토 09ab2ea5).
+func test_frozen_real_release_fires_once() -> void:
+	r.setup("sejong")
+	_in_tree_ctrl()
+	assert_bool(r.hold_to_charge()).is_true()
+	var f := _freeze()
+	get_tree().paused = true
+	var e := InputEventScreenTouch.new()
+	e.index = 0
+	e.position = AT
+	e.pressed = false
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+	assert_array(r.casts).is_empty()  # 멈춘 동안 TouchController는 받지 않았다
+	assert_bool(r.caster.is_gesture_charging()).is_true()
+	f.finish()
+	assert_array(r.casts).is_equal([SkillCaster.Slot.CHARGE])
+	for i in 3:
+		r.frame(null)
+	assert_array(r.casts).is_equal([SkillCaster.Slot.CHARGE])
+
+
+## 광폭 멈춤이 풀리지 않고 사라짐(판 다시 시작): 적기를 끈다.
+func test_freeze_exit_without_finish_disarms_log() -> void:
+	r.setup("yi_sun_sin")
+	_in_tree_ctrl()
+	var f := _freeze()
+	assert_bool(r.ctrl.pause_log.armed()).is_true()
+	remove_child(f)
+	f.free()
+	assert_bool(r.ctrl.pause_log.armed()).is_false()
+
