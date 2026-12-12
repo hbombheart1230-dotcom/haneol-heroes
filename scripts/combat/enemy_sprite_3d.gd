@@ -217,7 +217,9 @@ static func sync(e: Enemy, anim: String, face: Vector2, frame_driven: bool) -> v
 	var clip := l.clip(key)
 	rig.set_facing(face, e.get_physics_process_delta_time())
 	var a := e.attack
-	if frame_driven and a and clip.has("strike_i"):  # 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion)
+	# 3D만의 공격 동작: 치켜들기·버팀 → 원본 빠르기 휘두름 (LiveAttackMotion). 돌진(시트는 되풀이 동작)도 휘두름 동작을
+	# 골랐으면 (key != anim) 같은 길: 예고 = 웅크려 치켜듦, 맞닿음 = 내닫는 순간, 회복 = 미끄러지며 휘두른 자세 (12-13)
+	if (frame_driven or key != anim) and a and clip.has("strike_i"):
 		rig.play_body(key, false, maxf(LiveAttackMotion.clip_time(e, clip) - float(clip.get("start", 0.0)), 0.0), 0.0)
 	elif frame_driven and a and clip.has("times"):
 		var wr := BossMotion.ratios(e)
