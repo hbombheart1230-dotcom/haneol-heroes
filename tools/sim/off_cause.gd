@@ -69,8 +69,11 @@ func _cause(e: Enemy, pos: Vector2, camc: Vector2, camd: Vector2) -> String:
 func _bucket(e: Enemy, p: Player, now: float) -> String:
 	if not OffscreenCatchup.eligible(e):
 		return "inelig"
-	if e.formation:
-		return "formation"
+	if e.formation:  # 대형: 단계 + 가운데가 화면 안쪽(hold_ready)인지 (12-13 A 측정)
+		var fb := e.formation
+		var ph := String(FormationCycle.Phase.keys()[fb.cycle.phase]).to_lower()
+		var cin := fb.spawner != null and fb.spawner.is_inside_tree() and OffscreenCatchup.hold_ready(fb.spawner.get_viewport(), fb.anchor)
+		return "f_%s_%s" % [ph, "cin" if cin else "cout"]
 	if e.attack and e.attack.state != EnemyAttack.State.READY:
 		return "attack"
 	if e.is_stunned() or (e.reaction and (e.reaction.is_staggered() or e.reaction.is_down())):
