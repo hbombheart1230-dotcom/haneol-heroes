@@ -6,14 +6,15 @@
 script = ExtResource("1_rush")
 rows = {
  "yi_sun_sin/hansan_1592": {
-  "level": 17,
-  "seeds": 3,
+  "level": 16,
+  "seeds": 12,
   "stacks": {
    "counter_window": 1,
-   "dash_breath": 3,
+   "dash_breath": 2,
    "haeil_big": 1,
+   "haeil_fast": 1,
    "haeryong_deep": 1,
-   "haeryong_wide": 1,
+   "haeryong_finish": 2,
    "major_burst": 1,
    "major_radial": 1,
    "major_triple": 1,
@@ -22,13 +23,12 @@ rows = {
    "pado_more": 2,
    "reward_blink": 1,
    "reward_path": 1,
-   "swift": 2,
-   "vitality": 1
+   "swift": 2
   }
  },
  "yi_sun_sin/myeongnyang_1597": {
   "level": 17,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "counter_power": 1,
    "dash_breath": 3,
@@ -47,7 +47,7 @@ rows = {
  },
  "yi_sun_sin/noryang_1598": {
   "level": 17,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "counter_power": 1,
    "dash_breath": 3,
@@ -66,7 +66,7 @@ rows = {
  },
  "gwanggaeto/manchuria_395": {
   "level": 18,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "blade": 3,
    "bolt_fast": 3,
@@ -85,7 +85,7 @@ rows = {
  },
  "gwanggaeto/silla_relief_400": {
   "level": 15,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "blade": 2,
    "bolt_fast": 3,
@@ -103,7 +103,7 @@ rows = {
  },
  "gwanggaeto/yodong_402": {
   "level": 15,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "blade": 2,
    "bolt_fast": 3,
@@ -121,7 +121,7 @@ rows = {
  },
  "sejong/four_garrisons_1443": {
   "level": 17,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "jeong_long": 1,
    "jeong_wide": 2,
@@ -139,7 +139,7 @@ rows = {
  },
  "sejong/gyeongbokgung_1433": {
   "level": 17,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "jeong_wide": 2,
    "major_big_dipper": 1,
@@ -156,8 +156,8 @@ rows = {
   }
  },
  "sejong/tsushima_1419": {
-  "level": 14,
-  "seeds": 3,
+  "level": 16,
+  "seeds": 12,
   "stacks": {
    "jeong_quick": 2,
    "jeong_wide": 1,
@@ -176,7 +176,7 @@ rows = {
  },
  "shin_saimdang/chochungdo": {
   "level": 18,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "brush": 3,
    "canvas_hold": 2,
@@ -195,7 +195,7 @@ rows = {
  },
  "shin_saimdang/chochungdo2_garden": {
   "level": 18,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "brush": 3,
    "canvas_hold": 2,
@@ -214,7 +214,7 @@ rows = {
  },
  "shin_saimdang/mukpodo_garden": {
   "level": 18,
-  "seeds": 3,
+  "seeds": 12,
   "stacks": {
    "brush": 3,
    "canvas_hold": 2,
