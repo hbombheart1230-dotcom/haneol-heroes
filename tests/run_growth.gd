@@ -91,7 +91,7 @@ func _on_breather(_slow: bool) -> void:
 		var choices: Array[UpgradeDef] = pool.roll(rng, progress.stacks, count, func(x: UpgradeDef) -> bool: return UpgradeEffect.useful(build, x) and not build.card_capped(x, 1)) if pool else []  # main과 같게 (난이도 맨 위 단계 넘는 패 빼기)
 		if choices.is_empty():
 			break
-		var u: UpgradeDef = choices[0]
+		var u: UpgradeDef = _pick(choices, pool)
 		build.apply(u)
 		progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		for i in mini(g, u.max_stacks - int(progress.stacks.get(u.id, 0)) + 1) - 1:  # 한 번에 여러 단계 (main과 같은 식)
@@ -100,3 +100,15 @@ func _on_breather(_slow: bool) -> void:
 			build.apply(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		picks.append("%s×%d" % [u.id, g])
+
+
+## 보고용 고르기 방식 (HH_PICK_POLICY, 비면 first = 늘 첫 장): a / b = 3장 중 갈래 0 / 1 패가 있으면 그것 (한 갈래 몰기), 없으면 첫 장.
+## 게임 수치는 바꾸지 않는다 (tests/test_pick_policy_probe.gd, docs/research/upgrade_cards_12-13.md).
+static func _pick(choices: Array[UpgradeDef], pool: UpgradePool) -> UpgradeDef:
+	var policy := OS.get_environment("HH_PICK_POLICY")
+	if (policy == "a" or policy == "b") and pool and pool.branches.size() >= 2:
+		var want := pool.branches[0 if policy == "a" else 1].id
+		for c in choices:
+			if c.branch == want:
+				return c
+	return choices[0]
