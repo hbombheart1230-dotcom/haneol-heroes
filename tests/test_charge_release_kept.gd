@@ -178,6 +178,7 @@ func test_full_charge_aim_drag_fires_once_toward_drag() -> void:
 	for id in HEROES:
 		for step: float in [3.0, 60.0]:  # 천천히(180px/s) · 빨리(3600px/s, 조준 중 튕김 문턱 넘음)
 			r.setup(id)
+			r.ctrl.touch_input.apply(r.ctrl.move_data)  # 판에서처럼 손가락 → 이동 값 (트리 밖 틀은 _ready가 안 돌아 기본값)
 			assert_bool(r.hold_to_charge()).is_true()
 			while r.caster.input.charge_ratio(r.t) < 1.0:
 				r.frame(null)
