@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="EnemyFxSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_fx.png" id="3_atlas"]
+
+[sub_resource type="AtlasTexture" id="A_aura"]
+atlas = ExtResource("3_atlas")
+region = Rect2(0, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="A_impact"]
+atlas = ExtResource("3_atlas")
+region = Rect2(512, 0, 512, 512)
+
+[sub_resource type="AtlasTexture" id="A_band"]
+atlas = ExtResource("3_atlas")
+region = Rect2(512, 512, 512, 128)
+
+[sub_resource type="AtlasTexture" id="A_crescent"]
+atlas = ExtResource("3_atlas")
+region = Rect2(0, 512, 512, 512)
+
+[sub_resource type="AtlasTexture" id="A_mark"]
+atlas = ExtResource("3_atlas")
+region = Rect2(512, 640, 256, 256)
+
+[sub_resource type="Resource" id="V_aura"]
+script = ExtResource("2_vfx")
+count = 0
+decal = SubResource("A_aura")
+decal_size = 215.0
+decal_grow = 0.85
+decal_time = 0.18
+decal_fade_in = 0.04
+decal_spin = -2.2
+art_fill = 0.9
+gold_ring = false
+
+[sub_resource type="Resource" id="V_slash"]
+script = ExtResource("2_vfx")
+count = 0
+decal = SubResource("A_crescent")
+decal_size = 300.0
+decal_grow = 1.12
+decal_time = 0.26
+decal_fade_in = 0.03
+decal_align = true
+glow = 0.4
+glow_color = Color(0.72, 0.38, 0.95, 1)
+glow_size = 0.75
+art_fill = 0.95
+gold_ring = false
+
+[sub_resource type="Resource" id="V_shot"]
+script = ExtResource("2_vfx")
+count = 0
+decal = SubResource("A_crescent")
+decal_size = 130.0
+decal_grow = 1.2
+decal_time = 0.25
+decal_fade_in = 0.02
+decal_align = true
+art_fill = 0.95
+gold_ring = false
+
+[sub_resource type="Resource" id="V_band"]
+script = ExtResource("2_vfx")
+count = 0
+strip = SubResource("A_band")
+strip_width = 110.0
+strip_time = 0.48
+strip_reveal = 0.1
+gold_ring = false
+
+[sub_resource type="Resource" id="V_impact"]
+script = ExtResource("2_vfx")
+count = 0
+decal = SubResource("A_impact")
+decal_size = 280.0
+decal_grow = 1.18
+decal_time = 0.42
+decal_fade_in = 0.08
+art_fill = 0.88
+gold_ring = false
+ground_time = 1.4
+ground_size = 300.0
+ground_color = Color(1, 1, 1, 0.75)
+ground_art = SubResource("A_mark")
+
+[sub_resource type="Resource" id="V_hit"]
+script = ExtResource("2_vfx")
+count = 0
+decal = SubResource("A_impact")
+decal_size = 120.0
+decal_grow = 1.2
+decal_time = 0.3
+decal_fade_in = 0.06
+art_fill = 0.88
+gold_ring = false
+ground_time = 1.0
+ground_size = 170.0
+ground_color = Color(1, 1, 1, 0.6)
+ground_art = SubResource("A_mark")
+
+[resource]
+script = ExtResource("1_set")
+windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
+strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
+impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])

@@ -20,12 +20,12 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Script" path="res://scripts/data/fixed_giant_data.gd" id="bb_fixed_giant_data"]
-[ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="bb_fire_burst"]
 [ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/gunwale.png" id="deck_hi"]
 [ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/gunwale_low.png" id="deck_lo"]
 [ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/cannon.png" id="deck_cannon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/hook_arm.png" id="deck_hook"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_fx.tres" id="fx_kurushima"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="fx_k_cannon"]
 
 [sub_resource type="Resource" id="K_cone_read_follow"]
 script = ExtResource("2_attack")
@@ -245,7 +245,7 @@ script = ExtResource("9_mark")
 count = 3
 spread = 200.0
 radius = 90.0
-vfx = ExtResource("bb_fire_burst")
+top_vfx = ExtResource("fx_k_cannon")
 
 [sub_resource type="Resource" id="K_cannon"]
 script = ExtResource("2_attack")
@@ -320,7 +320,7 @@ script = ExtResource("9_mark")
 count = 6
 spread = 240.0
 radius = 95.0
-vfx = ExtResource("bb_fire_burst")
+top_vfx = ExtResource("fx_k_cannon")
 
 [sub_resource type="Resource" id="Beat_tide_cannon"]
 script = ExtResource("2_attack")
@@ -420,7 +420,7 @@ script = ExtResource("1_enemy")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")
-attack_fx = ExtResource("fx_waegun")
+attack_fx = ExtResource("fx_kurushima")
 id = &"myeongnyang_kurushima"
 display_name = "왜 수군 선봉장 · 구루시마 미치후사"
 max_hp = 1000

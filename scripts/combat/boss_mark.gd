@@ -225,6 +225,7 @@ func _strike() -> void:
 		TideLinger.spawn(get_parent(), self)
 	if data.vfx:
 		Feedback.vfx_burst(data.vfx, global_position, dir)
+	EnemyAttackFx.mark(data, global_position, dir)  # 지휘관 붓 그림 (겉모습만)
 	if is_instance_valid(source):  # 장판에 있던 풀벌레도 (주인 공격과 같은 한 방)
 		CritterSwat.swat(source, contains)
 	if data.patch and get_parent():  # 떨어진 자리 장판 (초충도 침 덩이). 주인 = 이 표시 (우두머리 장판 상한 cap을 서로 빼앗지 않게)

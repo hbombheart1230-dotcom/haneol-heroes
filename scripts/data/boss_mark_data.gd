@@ -23,6 +23,9 @@ enum Place { AROUND, ACROSS, FLANKS, STUCK, PATH }
 @export var band_width: float = 120.0
 ## 터질 때 이펙트 (비면 없음).
 @export var vfx: SkillVfxData
+## 터질 때 붓 그림을 몸 위 층(지휘관 이펙트 층, EnemyAttackFx.layer)에 — 원 표시는 반지름에 맞춤. 명량 갑판처럼
+## 바닥 층이 덮이는 무대에서도 보이게 (구루시마 기술 세트 12-13). 비면 없음.
+@export var top_vfx: SkillVfxData
 ## 표시가 터진 자리에 깔 장판 (비면 없음) — 초충도 침 세 덩이: 떨어진 자리마다 끈끈이 (우두머리 원거리 견제).
 @export var patch: GroundPatchData
 @export_group("빠질 길 막기 (FLANKS)")

@@ -161,3 +161,11 @@ static func _body(e: Enemy) -> float:
 ## 그림 배율 = 벌 배율 × 덩치 (몸 반지름 / REF_BODY, 상·하한).
 static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
 	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, BODY_SCALE_MAX)
+
+
+## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
+static func mark(m: BossMarkData, pos: Vector2, dir: Vector2) -> void:
+	if m == null or m.top_vfx == null:
+		return
+	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
+	play(m.top_vfx, {"strip": false, "pos": pos, "dir": dir, "fit": fit}, 1.0)
