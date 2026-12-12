@@ -84,6 +84,27 @@ func test_picker_selects_data() -> void:
 	assert_int(int(item["default"])).is_equal(2)
 
 
+## 출시 빌드(디버그 아님): HH_WAKI_MODE·넘긴 값·시험 화면 pick과 무관하게 '지금'. 디버그면 fast·vfast가 그대로 고른다.
+func test_release_build_falls_back_to_now() -> void:
+	var was := OS.get_environment("HH_WAKI_MODE")
+	var s := SET.duplicate() as BossModeSet
+	s.pick = VFAST
+	for env in ["fast", "vfast"]:
+		OS.set_environment("HH_WAKI_MODE", env)
+		assert_object(BossModePick.chosen(s, BossModePick.ENV_UNSET, false)).is_same(NOW)
+		assert_object(BossModePick.chosen(s, env, false)).is_same(NOW)
+	assert_object(BossModePick.chosen(s, "", false)).is_same(NOW)
+	OS.set_environment("HH_WAKI_MODE", "fast")
+	assert_object(BossModePick.chosen(s, BossModePick.ENV_UNSET, true)).is_same(FAST)
+	OS.set_environment("HH_WAKI_MODE", "vfast")
+	assert_object(BossModePick.chosen(SET, BossModePick.ENV_UNSET, true)).is_same(VFAST)
+	assert_object(BossModePick.chosen(SET, "fast", true)).is_same(FAST)
+	if was == "":
+		OS.unset_environment("HH_WAKI_MODE")
+	else:
+		OS.set_environment("HH_WAKI_MODE", was)
+
+
 func test_now_matches_19_2() -> void:
 	var f := BossModePick.with_mode(BASE, NOW).boss_feel.frame
 	assert_object(f).is_same(FRAME_NOW)

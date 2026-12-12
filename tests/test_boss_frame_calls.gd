@@ -227,7 +227,6 @@ func test_overlapping_calls_spaced() -> void:
 	assert_object(BossFrameCalls.entrance_mid(sp, CALLS)).is_not_same(BossFrenzyRoar.mid_pool(sp)[0])
 
 
-
 ## 검토 12-11: 그로기 철포 줄이 쏘기 전에 다 쓰러지면 상한·대형 목록에서 빠지고, 다음 그로기는 새 줄.
 func test_groggy_line_killed_before_firing_frees_cap() -> void:
 	_hansan()
@@ -245,7 +244,6 @@ func test_groggy_line_killed_before_firing_frees_cap() -> void:
 	BossFrameCalls.on_groggy(b)
 	_run(q, CALLS.wave_gap + 0.2)
 	assert_int(BossFrameCalls.gunner_lines(sp, CALLS.groggy_gunners)).is_equal(1)
-
 
 
 ## 먹 번짐을 세운 것으로: 근접 n 서고 기다림 목록을 비움.
@@ -268,6 +266,22 @@ func test_cancelled_warning_pending_clears() -> void:
 	now += 0.6 + 2 * CALLS.rush_gap + BossFrameCalls.PENDING_SLACK + 0.1
 	assert_int(BossFrameCalls.pending(sp)).is_equal(0)
 
+
+## 검토 12-11: 실제 warn_spawn 콜백 — 예고가 다 차 선 근접은 앞에서부터가 아니라 제 기다림 시각을 뺀다 (앞 것이 이미 시각이 지나 빠졌어도).
+func test_real_warning_callback_pops_its_own_pending() -> void:
+	var b: Enemy = sp.spawn_at(WAKI, Vector2.ZERO)
+	b.set_physics_process(false)
+	assert_int(BossFrameCalls.rush(b, sp, CALLS.groggy_melee, 3, CALLS)).is_equal(3)
+	var due: Array = (sp.get_meta(BossFrameCalls.PENDING) as Array).duplicate()
+	var ws: Array = sp.get_children().filter(func(x: Node) -> bool: return x is SpawnWarning)
+	assert_int(ws.size()).is_equal(3)
+	now = float(due[0]) + 0.01  # 첫 것은 시각이 지나 빠짐
+	assert_int(BossFrameCalls.pending(sp)).is_equal(2)
+	var before := BossFrameCalls.melee_alive(sp)
+	var last := ws[2] as SpawnWarning
+	last._physics_process(last.time + 0.01)  # 셋째 예고가 다 참 → warn_spawn 콜백
+	assert_int(BossFrameCalls.melee_alive(sp)).is_equal(before + 1)
+	assert_array(sp.get_meta(BossFrameCalls.PENDING) as Array).contains_exactly([due[1]])
 
 
 ## 검토 12-11: 줄이 쏘고 물러난 뒤에 먹 번짐에서 늦게 선 철포도 같이 흩어짐 (혼자 남아 싸우지 않음).
