@@ -56,3 +56,29 @@ func test_mark_plays_on_enemy_layer() -> void:
 	EnemyAttackFx.mark(m, Vector2.ZERO, Vector2.RIGHT)
 	assert_int(EnemyAttackFx.layer().count()).is_greater_equal(1)
 	assert_int(fb.decals.count() if fb.decals else 0).is_equal(0)
+
+
+## 맞는 순간 세기 (hit_boost): 기본 '강하게' 1.3, 시험 스위치로 '지금' 1. 예고(windup)는 세기 없이 그대로.
+func test_hit_boost_default_strong_and_toggle_listed() -> void:
+	var fx := load(SET) as EnemyFxSet
+	assert_float(fx.hit_boost).is_equal_approx(1.3, 0.001)
+	var found := false
+	for it in (load(TestToggles.PATH) as TestTogglesData).items:
+		if it["id"] == &"kurushima_fx":
+			found = true
+			assert_str(it["res"]).is_equal(SET)
+			assert_float(float(it["values"][int(it["default"])])).is_equal_approx(fx.hit_boost, 0.001)
+			assert_float(float(it["values"][0])).is_equal_approx(1.0, 0.001)
+	assert_bool(found).is_true()
+
+
+func test_boosted_is_bigger_layered_and_cached() -> void:
+	var v := load(CANNON) as SkillVfxData
+	assert_object(EnemyAttackFx.boosted(v, 1.0)).is_same(v)
+	var b := EnemyAttackFx.boosted(v, 1.3)
+	assert_object(b).is_not_same(v)
+	assert_object(EnemyAttackFx.boosted(v, 1.3)).is_same(b)
+	assert_float(b.decal_size).is_equal_approx(v.decal_size * 1.3, 0.01)
+	assert_int(b.decal_layers).is_equal(maxi(v.decal_layers, 1) + 1)
+	assert_bool(b.gold_ring).is_false()
+	assert_float(v.decal_size).is_equal_approx(220.0, 0.01)  # 원본 자원은 그대로

@@ -15,6 +15,9 @@ enum Slot { WINDUP, STRIKE, IMPACT }
 @export var landing: SkillVfxData
 ## 그림 크기 배율 (덩치: 정예 < 중장 < 대장). 판정에 맞추는 그림은 판정 그대로.
 @export var size_scale: float = 1.0
+## 맞는 순간 세기 (휘두름 자취·맞닿음 터짐·우두머리 표시 터짐만, 예고는 그대로): 1 = 그대로, 1보다 크면 그만큼 크게 +
+## 한 겹 더 겹쳐 진하게 + 빛 세게 (EnemyAttackFx.boosted). 구루시마 시험 스위치 '구루시마 효과' 지금 1 / 강하게 (메인 12-13).
+@export var hit_boost: float = 1.0
 
 
 func get_slot(slot: Slot, kind: int) -> SkillVfxData:
