@@ -1272,3 +1272,7 @@ msgstr "Momentum broken!"
 #: scripts/fx/boss_frenzy_mark.gd
 msgid "광폭 · 무적"
 msgstr "Frenzy · Invulnerable"
+
+#: scripts/data/boss_flag_data.gd
+msgid "깃발을 꺾어라"
+msgstr "Break the banner!"

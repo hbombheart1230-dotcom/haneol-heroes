@@ -33,9 +33,11 @@ func before_test() -> void:
 	sp.set_physics_process(false)
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
+	OS.set_environment("HH_WAKI_SIMPLE", "0")  # 12-13부터 기본은 무력화 막대 A — 이 묶음은 흰 창 (시험 스위치 '흰 창')을 본다
 
 
 func after_test() -> void:
+	OS.set_environment("HH_WAKI_SIMPLE", "")
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 

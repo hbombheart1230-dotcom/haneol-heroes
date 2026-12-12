@@ -138,6 +138,7 @@ static func on_hit(e: Enemy) -> void:
 		Brace.on_hit(e)  # 버티기 (BossFrameData.brace): 쉬지 않고 때리면 털어 냄
 	if f and not BossBreak.broken(e) and guard(e, f) < 1.0:
 		BossArmorFx.on_blocked_hit(e)
+		BossFlag.on_blocked_hit(e)  # 깃발 A: 회색·흰 먹 튐
 
 
 ## 광폭 무적이 끝났다 (BossFrenzyRoar.tick): 빨라지고, 밀고 당기기 한 번.

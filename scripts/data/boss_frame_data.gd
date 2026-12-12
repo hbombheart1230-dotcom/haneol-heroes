@@ -98,6 +98,10 @@ extends Resource
 ## 받아치기 창 (BossCheckWindows, 12-10 "셈 동안 붙어서 치면 됨" → "마구 치면 풀림"): 셈 동안 창을 최대 이 수만큼. 0이면 지금 규칙
 ## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
 @export var check_window_count: int = 0
+## 무력화 막대 A (메인 12-13, 사용자 19.2d "흰창이 뜨고 두번 뭐 이런걸 잘 모르겠는데"): 참이면 흰 창을 끄고 (창 값은 남겨 둠, 시험 스위치
+## '무력화 셈'), 셈 동안 모든 맞음이 큰 막대를 깎는다 — × 영웅별 check_k × check_bar_k_mult, 창 상한 없음. 시뮬 HH_WAKI_SIMPLE=0이면 흰 창 (디버그만).
+@export var check_simple_bar: bool = false
+@export var check_bar_k_mult: float = 1.0
 ## 창이 열리는 때: 뒤로 내닫기가 끝난 뒤 영웅이 이 거리(px) 안으로 다가오면 칼을 들어 받는다 (셈 시작 min_at초 뒤부터, 창 사이 gap초).
 ## 영웅이 안 오면 fallback_at초에 하나 (아직 하나도 안 열렸을 때만, 0이면 없음).
 @export var check_window_reach: float = 160.0
@@ -129,6 +133,8 @@ extends Resource
 @export_group("막는 상태")
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
 @export var guard_mult: float = 0.2
+## 깃발 A (메인 12-13, BossFlag): 군기 알림·막힘 먹 튐·꺾으면 게이지 깎기. 비면 끔.
+@export var flag: BossFlagData
 
 @export_group("끝까지 휘두름 (12-11 '공격하다 마는' 고침)")
 ## 참이면 예고를 시작한 공격은 영웅이 끊지 못한다: 예고 중에 깨진 무력화(BossBreak.open)·휘청(BossReel, 받아치기 등)은

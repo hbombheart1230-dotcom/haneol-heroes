@@ -115,6 +115,19 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 		open(e, d)
 
 
+## 게이지 몫 frac(게이지 크기 비율)을 곧바로 깎는다 (군기를 꺾음, BossFlag): 체크·영웅·우두머리 배율 없이. 다 깎이면 무력화.
+static func cut_share(e: Enemy, frac: float, d: BossBreakData = DATA) -> void:
+	if not applies(e, d) or broken(e) or frac <= 0.0 or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0:
+		return
+	var before := ratio(e, d)
+	e.set_meta(LAST, EnemyAttack.now_sec())
+	e.poise.gauge += frac * e.poise.gauge_max
+	if e.poise.gauge >= e.poise.gauge_max:
+		open(e, d)
+	else:
+		e.set_meta(BossSkillBreak.CUT, [EnemyAttack.now_sec(), before])  # 깎인 자리 그림 (기술과 같은 획)
+
+
 ## 무력화를 연다.
 static func open(e: Enemy, d: BossBreakData = DATA) -> void:
 	if SwingThrough.defers(e) and not BossPilsalDodge.opening(e) and not BossBreakCheck.checking(e):  # 예고 중에 깨짐: 친 뒤에 연다 (끝까지 휘두름, 필살 앞 체크는 그대로 끊음)

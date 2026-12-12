@@ -33,7 +33,14 @@ const BACK_PENDING := &"check_win_back_pending"
 
 
 static func on(f: BossFrameData) -> bool:
-	return f != null and f.check_window_count > 0
+	return f != null and f.check_window_count > 0 and not simple(f)
+
+
+## 무력화 막대 A (check_simple_bar): 흰 창 없이 셈 내내 깎는다. 시뮬 HH_WAKI_SIMPLE=0은 디버그 빌드만 읽는다 (흰 창 비교).
+static func simple(f: BossFrameData) -> bool:
+	if f == null or not f.check_simple_bar:
+		return false
+	return not (OS.is_debug_build() and OS.get_environment("HH_WAKI_SIMPLE") == "0")
 
 
 ## 체크 시작 (BossBreakCheck.start): 창 셈을 새로 하고 뒤로 내닫는다.
@@ -188,7 +195,12 @@ static func released(s: Vector3, input: float, now: float, grace: float) -> bool
 
 ## 체크 동안 깎기 배율 (창 안 맞음은 × check_window_k_mult).
 static func k_mult(f: BossFrameData) -> float:
-	return f.check_window_k_mult if on(f) else 1.0
+	if on(f):
+		return f.check_window_k_mult
+	if not simple(f):
+		return 1.0
+	var env := OS.get_environment("HH_CHECK_BAR_K") if OS.is_debug_build() else ""  # 시뮬 손잡이 (디버그만)
+	return float(env) if env.is_valid_float() else f.check_bar_k_mult
 
 
 ## 영웅이 일부러 친 맞음인가 (손 탭 check_lock_input초 안, 또는 기술 진행 중 — 자동 평타는 아님).

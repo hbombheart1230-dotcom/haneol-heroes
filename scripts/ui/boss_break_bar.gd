@@ -16,17 +16,22 @@ static func draw(c: CanvasItem, hp_rect: Rect2, b: Enemy) -> void:
 	if k < 0.0:
 		return
 	var r := Rect2(hp_rect.position.x, hp_rect.end.y + GAP, hp_rect.size.x * W_FRAC, H)
-	var st := InkUiStyle.default()
-	var cut := BossSkillBreak.cut(b)
-	if cut.is_empty():
-		InkPaint.bar(c, r, k, FILL, Color(1, 1, 1, 0.85), 4.0, Color(st.bar_under, 0.5))
-	else:
-		InkPaint.bar(c, r, 0.0, FILL, Color(1, 1, 1, 0.85), 4.0, Color(st.bar_under, 0.5))
-		_cut(c, r, k, float(cut[0]), float(cut[1]), BossSkillBreak.data_of(b))
+	paint(c, r, b, k, 4.0)
 	if BossBreak.broken(b):
 		var a := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 90.0)
 		UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(r.position.x + 6.0, r.end.y + 2.0), Loc.t(LABEL), 26, Color(BROKEN, a), r.size.x,
 			Color(0, 0, 0, 0.9), 8)
+
+
+## 남은 게이지 k 막대 (먹 획 바탕 + 쪽빛) + 방금 깎인 자리. 필살 앞 큰 막대(BigBeatCueView)도 같은 그림.
+static func paint(c: CanvasItem, r: Rect2, b: Enemy, k: float, pad: float, back_a: float = 0.85) -> void:
+	var st := InkUiStyle.default()
+	var cut := BossSkillBreak.cut(b)
+	if cut.is_empty():
+		InkPaint.bar(c, r, k, FILL, Color(1, 1, 1, back_a), pad, Color(st.bar_under, 0.5 * back_a))
+	else:
+		InkPaint.bar(c, r, 0.0, FILL, Color(1, 1, 1, back_a), pad, Color(st.bar_under, 0.5 * back_a))
+		_cut(c, r, k, float(cut[0]), float(cut[1]), BossSkillBreak.data_of(b))
 
 
 ## 기술이 깎은 자리 (BossSkillBreak, 메인 12-13 '뚝 떨어짐'): 깎인 몫(k~from)이 한지빛 붓 획으로 남아 t에 걸쳐 바래고,

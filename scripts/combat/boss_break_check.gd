@@ -6,6 +6,9 @@ extends RefCounted
 ## 틀이 없으면 아무것도 안 함 (지금 규칙).
 
 const UNTIL := &"boss_check_until"
+## 셈 성공(필살 취소)·실패(필살 나감) 수 (시험·시뮬 기록).
+const OK := &"boss_check_ok"
+const FAIL := &"boss_check_fail"
 
 
 ## 필살이 걸렸다 (BossBigBeat._arm). 체크 길이(초)를 돌려준다 (틀이 없으면 0).
@@ -31,6 +34,7 @@ static func on_break(e: Enemy) -> void:
 	if not checking(e):
 		return
 	e.remove_meta(UNTIL)
+	e.set_meta(OK, int(e.get_meta(OK, 0)) + 1)
 	BossCheckWindows.stop(e)
 	BigBeatCueView.succeed(e)
 	var b := BossBigBeat.of(e)
@@ -42,6 +46,7 @@ static func on_break(e: Enemy) -> void:
 static func tick(e: Enemy) -> void:
 	if e.has_meta(UNTIL) and not checking(e):
 		e.remove_meta(UNTIL)
+		e.set_meta(FAIL, int(e.get_meta(FAIL, 0)) + 1)
 		BossCheckWindows.stop(e)
 		BigBeatCueView.fail(e)
 	elif checking(e):
