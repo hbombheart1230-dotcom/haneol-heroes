@@ -290,3 +290,55 @@ func test_full_log_keeps_the_last_release() -> void:
 	assert_int(got.size()).is_equal(PauseTouchLog.MAX_EVENTS)
 	assert_bool((got[-1][0] as InputEventScreenTouch).pressed).is_false()
 
+
+## 날다 죽음: 일어나도(쓰러짐이 끝나도) 안 나간다.
+func test_knocked_release_dropped_on_death() -> void:
+	r.setup("sejong")
+	assert_bool(r.hold_to_charge()).is_true()
+	_knock()
+	r.touch(AT, false)
+	r.player.health.kill()
+	r.player.knock.stop()
+	r.tick()
+	assert_array(r.casts).is_empty()
+
+
+## 쿨타임 중 모아 날면서 뗌: 서서 뗀 것과 같게 안 나가고(그때 판단), 일어나는 사이 쿨이 끝나도 늦게 나가지 않는다.
+## 쿨이 없을 때 뗐으면 일어날 때 쿨을 다시 묻지 않는다 (나는 동안 쿨이 새로 걸릴 길이 없다).
+func test_knocked_release_cooldown_judged_at_release() -> void:
+	r.setup("shin_saimdang")
+	assert_bool(r.hold_to_charge()).is_true()
+	r.caster._cd[SkillCaster.Slot.CHARGE] = 0.05
+	_knock()
+	r.touch(AT, false)
+	for i in 10:
+		r.frame(null)  # 쿨이 끝난다
+	r.player.knock.stop()
+	r.tick()
+	assert_array(r.casts).is_empty()
+
+
+## 멈춘 동안 이동 손가락을 뗌: 풀릴 때 옛 시각으로 넣어도 튕김(내닫기)으로 읽히지 않는다.
+func test_frozen_move_release_is_not_a_flick() -> void:
+	r.setup("yi_sun_sin")
+	_in_tree_ctrl()
+	r.ctrl.touch_input.apply(r.ctrl.move_data)
+	r.touch(AT, true)
+	var p := AT
+	for i in 30:
+		p += Vector2(4, 0)  # 천천히 걷는 엄지
+		r.frame(p)
+	assert_bool(r.caster.is_gesture_charging()).is_false()
+	var f := _freeze()
+	get_tree().paused = true
+	r.t += 0.6
+	var e := InputEventScreenTouch.new()
+	e.index = 0
+	e.position = p + Vector2(200, 0)  # 멈춘 동안 멀리 옮겨 뗌
+	e.pressed = false
+	r.ctrl.pause_log.note(e, r.t)
+	f.finish()
+	assert_float(r.ctrl.last_flick_time).is_equal(-INF)
+	assert_array(r.casts).is_empty()
+	assert_int(r.ctrl.touch_input.get_move_index()).is_equal(-1)
+

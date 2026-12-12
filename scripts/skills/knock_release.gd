@@ -13,8 +13,12 @@ func pending() -> bool:
 	return charge >= 0.0
 
 
-## 날거나 쓰러진 동안 뗌 (SkillFlow.on_release).
+## 날거나 쓰러진 동안 뗌 (SkillFlow.on_release). 쿨타임 판단은 뗀 이때 한 번 (서서 뗀 것과 같게: 쿨이면 안 나감).
+## 나는 동안엔 기술이 막혀 CHARGE 쿨이 새로 걸릴 일이 없다 → 일어날 때 다시 묻지 않는다 (검토 07bcd9ef).
 func hold(c: SkillCaster, p_charge: float) -> void:
+	clear()
+	if not c.is_ready(SkillCaster.Slot.CHARGE):
+		return
 	charge = p_charge
 	aim = [c.aim.dir, c.aim.steered, c.aim.power] if c.aim.active else []
 
@@ -24,15 +28,14 @@ func clear() -> void:
 	aim = []
 
 
-## 매 프레임 (SkillFlow.tick): 일어났으면 낸다 (죽었거나 쿨타임이면 버림).
-## 쿨타임: CHARGE 쿨은 모으기를 낼 때만 걸려 나는 동안 새로 걸리지 않는다 → 뗄 때 쿨이었으면(그때도 안 나갔을 것) 여기서도 안 나감.
+## 매 프레임 (SkillFlow.tick): 일어났으면 낸다 (날다 죽었으면 버림).
 func tick(c: SkillCaster) -> void:
 	if charge < 0.0 or c.player == null or c.player.knock.active():
 		return
 	var k := charge
 	var a := aim
 	clear()
-	if c.player.is_dead() or not c.is_ready(SkillCaster.Slot.CHARGE):
+	if c.player.is_dead():
 		return
 	if a.size() == 3:  # 뗄 때 겨눈 쪽 (날며 몸이 돌아도)
 		c.aim.active = true
