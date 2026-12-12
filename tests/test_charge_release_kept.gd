@@ -62,6 +62,7 @@ func _freeze() -> FrenzyFreeze:
 	f.data = BossFrenzyData.new()
 	add_child(f)
 	f.set_process(false)
+	r.ctrl.arm_pause_log()  # _begin이 하는 것 (멈추기 직전)
 	return f
 
 
@@ -126,9 +127,91 @@ func test_release_and_repress_during_freeze() -> void:
 	assert_bool(r.caster.is_gesture_charging()).is_false()
 
 
-## 멈춤 밖의 누름은 적지 않는다 (판이 돌 때는 TouchController가 직접 받는다).
-func test_pause_log_only_while_paused() -> void:
+## 멈춤 밖의 누름, 광폭 멈춤이 켜지 않은 멈춤(고르기·설정 화면)의 누름은 적지 않는다.
+func test_pause_log_only_while_armed_and_paused() -> void:
 	r.setup("yi_sun_sin")
 	_in_tree_ctrl()
-	_paused_touch(true)
+	r.ctrl.arm_pause_log()
+	_paused_touch(true)  # 판이 돈다
 	assert_int(r.ctrl.pause_log.size()).is_equal(0)
+	r.ctrl.cancel_all()  # 화면이 닫히며 (고르기·설정)
+	get_tree().paused = true
+	_paused_touch(true)  # 켜지 않은 멈춤
+	assert_int(r.ctrl.pause_log.size()).is_equal(0)
+
+
+## 실제 입력 길 (_input, 멈춤 중에도 돈다): 광폭 멈춤이 켠 동안 화면 누름이 적힌다.
+func test_pause_log_records_real_input_while_frozen() -> void:
+	r.setup("yi_sun_sin")
+	_in_tree_ctrl()
+	r.ctrl.arm_pause_log()
+	get_tree().paused = true
+	var e := InputEventScreenTouch.new()
+	e.index = 0
+	e.position = AT
+	e.pressed = true
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+	await get_tree().process_frame
+	assert_int(r.ctrl.pause_log.size()).is_equal(1)
+	get_tree().paused = false
+	r.ctrl.cancel_all()
+
+
+## 날며 뗀 뒤 다시 누름: 옛 모으기는 버린다 (일어나도 안 나감, 마지막 입력이 이긴다).
+func test_new_press_drops_knocked_release() -> void:
+	r.setup("gwanggaeto")
+	assert_bool(r.hold_to_charge()).is_true()
+	_knock()
+	r.touch(AT, false)
+	r.t += 0.1
+	r.touch(AT, true)
+	r.player.knock.stop()
+	r.tick()
+	assert_array(r.casts).is_empty()
+
+
+## 다 모은 뒤 끌어 조준하고 뗌 (메인 12-13 '다 모았는데 공격 좌표 맞출 때 주로 풀려'): 천천히·빨리 끌어도
+## 모으기는 이어지고, 뗄 때 한 번만 끈 쪽으로 나간다 (네 영웅).
+func test_full_charge_aim_drag_fires_once_toward_drag() -> void:
+	for id in HEROES:
+		for step: float in [3.0, 60.0]:  # 천천히(180px/s) · 빨리(3600px/s, 조준 중 튕김 문턱 넘음)
+			r.setup(id)
+			assert_bool(r.hold_to_charge()).is_true()
+			while r.caster.input.charge_ratio(r.t) < 1.0:
+				r.frame(null)
+			var p := AT
+			for i in 12:
+				p += Vector2(0, step)  # 아래로 (처음 바라본 쪽 RIGHT과 다르게)
+				r.frame(p)
+				assert_bool(r.caster.is_gesture_charging()).override_failure_message("%s %s 끄는 중 풀림" % [id, step]).is_true()
+			for i in 3:
+				r.frame(null)  # 손가락 멈춤
+			assert_float(r.caster.aim.dir.dot(Vector2.DOWN)).override_failure_message("%s %s 조준" % [id, step]).is_greater(0.9)
+			r.touch(p, false)
+			assert_array(r.casts).override_failure_message("%s %s" % [id, step]).is_equal([SkillCaster.Slot.CHARGE])
+			assert_float(r.caster.last_charge).is_equal_approx(1.0, 0.001)
+			r.player.free()
+			r.caster.free()
+
+
+## 조준하다 적장 벌주기에 날아감 → 날면서 뗌: 일어나며 나가는 모으기는 뗄 때 겨눈 쪽 그대로.
+func test_knocked_while_aiming_keeps_aim() -> void:
+	r.setup("yi_sun_sin")
+	assert_bool(r.hold_to_charge()).is_true()
+	var p := AT
+	for i in 10:
+		p += Vector2(0, 4)
+		r.frame(p)
+	assert_float(r.caster.aim.dir.dot(Vector2.DOWN)).is_greater(0.9)
+	var dirs: Array = []
+	r.caster.skill_started.connect(func(_s: SkillCaster.Slot, _d: SkillDef) -> void: dirs.append(r.caster.aim.aim_dir()))
+	_knock()
+	r.player.facing = Vector2.LEFT  # 날며 몸이 돈다
+	r.touch(p, false)
+	for i in 3:
+		r.frame(null)
+	r.player.knock.stop()
+	r.tick()
+	assert_array(r.casts).is_equal([SkillCaster.Slot.CHARGE])
+	assert_float((dirs[0] as Vector2).dot(Vector2.DOWN)).is_greater(0.9)

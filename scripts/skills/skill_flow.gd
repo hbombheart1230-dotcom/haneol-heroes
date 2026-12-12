@@ -12,6 +12,7 @@ static func on_press(c: SkillCaster, index: int, time: float) -> bool:
 		c.input.reset()
 	if c.player == null or c.kit == null or c.player.is_dead() or not c.input.press(index, time):
 		return false
+	c.knock_release.clear()  # 새 누름: 날며 뗀 옛 모으기는 버린다 (마지막 입력이 이긴다)
 	var instant := c._instant_slot()
 	if instant != SkillCaster.Slot.NONE:
 		c.input.consume()
@@ -40,7 +41,7 @@ static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.S
 				return SkillCaster.Slot.TAP
 		"charge":
 			if c.player.knock.active():  # 날거나 쓰러진 동안 뗌: 기술이 막혀 모으기만 사라졌다 → 일어나는 순간 낸다 (tick)
-				c.knock_release = float(r["charge"])
+				c.knock_release.hold(c, float(r["charge"]))
 				return SkillCaster.Slot.NONE
 			if c.is_ready(SkillCaster.Slot.CHARGE):
 				c.cast(SkillCaster.Slot.CHARGE, float(r["charge"]))
@@ -123,11 +124,7 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	for k in c._cd.keys():
 		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
 	c._counter_left = maxf(c._counter_left - delta, 0.0)
-	if c.knock_release >= 0.0 and player and not player.knock.active():  # 날다가 뗀 모으기: 일어났으니 낸다
-		var held := c.knock_release
-		c.knock_release = -1.0
-		if not player.is_dead() and c.is_ready(SkillCaster.Slot.CHARGE):
-			c.cast(SkillCaster.Slot.CHARGE, held)
+	c.knock_release.tick(c)  # 날다가 뗀 모으기: 일어났으면 낸다
 	if player and c._counter_left <= 0.0:
 		player.last_evade_big = false  # 반격 시간이 닫히면 큰 회피 표시도 끝 (사임당 매화 회복 조건)
 	c.dash_auto.tick(c, delta)

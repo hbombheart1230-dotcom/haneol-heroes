@@ -61,6 +61,7 @@ static func begin(e: Enemy, d: BossFrenzyData, parent: Node, cam: Camera2D = nul
 func _begin(cam: Camera2D) -> void:
 	var tree := get_tree()
 	tree.call_group(TouchController.GROUP, &"drop_pending_release")  # 멈추기 전에 (강화 고르기와 같게): 기다리던 손 뗌 발동이 풀린 뒤 늦게 나가지 않게
+	tree.call_group(TouchController.GROUP, &"arm_pause_log")  # 멈춘 동안 온 누름·뗌을 적어 풀릴 때 넣는다 (12-13)
 	tree.paused = true
 	_left = data.freeze_time
 	_show_boss()

@@ -15,6 +15,7 @@ func down(c: SkillCaster, index: int, pos: Vector2, time: float) -> bool:
 		return false
 	if not c.input.press(index, time, SkillInput.Source.GESTURE, threshold(c, time)):
 		return false
+	c.knock_release.clear()  # 새 누름: 날며 뗀 옛 모으기는 버린다 (마지막 입력이 이긴다)
 	origin = pos
 	return true
 

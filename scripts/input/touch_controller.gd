@@ -224,7 +224,6 @@ func _notification(what: int) -> void:
 
 ## 기다리던 취소 발동과 그 모으기를 버린다 (구역 넘기 ZoneHop·새 누름). 기다리는 것이 없으면 아무것도 안 한다.
 func drop_pending_release() -> void:
-	pause_log.clear()  # 멈추기 직전 (광폭 멈춤·고르기 화면): 앞 멈춤에서 남은 기록이 다음 풀림에 들어가지 않게
 	if _cancel_wait < 0.0:
 		return
 	_cancel_wait = -1.0
@@ -241,6 +240,11 @@ func cancel_all() -> void:
 		skill_caster.cancel_input()
 	if player:
 		player.set_move_input(Vector2.ZERO)
+
+
+## 광폭 멈춤 직전 (FrenzyFreeze._begin): 멈춘 동안 온 누름·뗌을 적기 시작.
+func arm_pause_log() -> void:
+	pause_log.arm()
 
 
 ## 광폭 멈춤이 풀림 (FrenzyFreeze.finish): 멈춘 동안 온 누름·뗌(PauseTouchLog)을 그 시각대로 넣는다.

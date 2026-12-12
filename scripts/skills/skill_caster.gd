@@ -53,8 +53,7 @@ var last_charge: float = 0.0
 var cast_at: float = -INF
 ## 내닫기 뒤 자동 둘째 기술이 겨눌 쪽 (영웅 → 적 벡터, DashAutoSkill 대신 겨눔). 다음 DASH 발동 한 번에 쓰고 비운다.
 var dash_aim := Vector2.ZERO
-## 날거나 쓰러진 동안 뗀 모으기의 세기 (0~1, 없으면 -1): 일어나는 순간 낸다 (SkillFlow, 사용자 12-13 '모았는데 안 터짐').
-var knock_release: float = -1.0
+var knock_release := KnockRelease.new()  # 날거나 쓰러진 동안 뗀 모으기: 일어나는 순간 낸다 (12-13)
 ## 이번 cast가 칼 박힘 마무리면 그 데이터 (TapChain이 cast 동안만 넣는다 → SkillContext·시전 흔들림).
 var finisher_bite: BladeBiteData
 
@@ -191,7 +190,7 @@ func on_release(index: int, time: float) -> Slot:
 
 func cancel_input() -> void:
 	input.reset()
-	knock_release = -1.0
+	knock_release.clear()
 
 
 # --- 한 손 제스처 (이동 손가락, SkillGesture) ---
