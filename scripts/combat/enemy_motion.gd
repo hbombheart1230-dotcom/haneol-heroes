@@ -28,6 +28,12 @@ static func run_rate(e: Enemy, speed: float) -> float:
 	if not d.enabled:
 		return base
 	var sheet := e.data.sprite_sheet
+	var stride := StrideTable.get_default().stride_of(sheet)
+	var ri := sheet.anim_names.find("run")
+	var cell := float(sheet.cell_size(ri)) if ri >= 0 else float(sheet.frame_size)
+	if stride >= cell * d.stride_min_share and stride <= cell * d.stride_max_share:  # 잰 보폭: 발이 땅에 붙게 (실제 빠르기 ÷ 세상 보폭 × 한 바퀴 초)
+		var world := stride * e.data.sprite_scale * e.size_mult
+		return clampf(speed * loop_sec(sheet, "run") / maxf(world, 1.0) * jitter(e, d), d.rate_min, d.rate_max)
 	var body := float(sheet.frame_size) * e.data.sprite_scale * e.size_mult * d.body_fill
 	var ratio := e.data.move_speed * loop_sec(sheet, "run") / maxf(body, 1.0)
 	return clampf(base * stride_fix(ratio, d) * jitter(e, d), d.rate_min, d.rate_max)

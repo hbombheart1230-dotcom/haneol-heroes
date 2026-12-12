@@ -92,3 +92,27 @@ func test_rhythm_groups_and_off_beat_leader() -> void:
 	var g := EnemyMotion.group(grunt, d)
 	assert_int(g).is_between(0, d.rhythm_groups - 1)
 	assert_float(EnemyMotion.jitter(grunt, d)).is_between(1.0 - d.rate_jitter, 1.0 + d.rate_jitter)
+
+
+## 12-13 사용자 '발이 미끄러져 다닌다': 잰 보폭(StrideTable)으로 걷기 재생을 실제 빠르기에 맞춘다 (발/몸 = 1).
+func test_run_rate_puts_feet_on_the_ground() -> void:
+	var d := EnemyMotionData.get_default()
+	var data := load("res://data/enemies/waegun_soldier.tres") as EnemyData
+	var sheet := data.sprite_sheet
+	var stride := StrideTable.get_default().stride_of(sheet)
+	assert_float(stride).override_failure_message("보폭 표에 왜군 졸병").is_greater(0.0)
+	var e: Enemy = auto_free(Enemy.new())
+	e.data = data
+	var loop := EnemyMotion.loop_sec(sheet, "run")
+	var world := stride * data.sprite_scale * e.size_mult
+	var rate := EnemyMotion.run_rate(e, data.move_speed) / EnemyMotion.jitter(e, d)
+	assert_float(world / loop * rate / data.move_speed).is_equal_approx(1.0, 0.02)  # 발이 몸과 같이 간다
+	var half := EnemyMotion.run_rate(e, data.move_speed * 0.5) / EnemyMotion.jitter(e, d)
+	assert_float(half).is_equal_approx(maxf(rate * 0.5, d.rate_min), 0.02)  # 느리면 느리게
+
+
+func test_unmeasurable_strides_fall_back() -> void:  # 긴 옷자락 (발이 안 잡힘): 잰 값이 너무 작으면 믿지 않는다
+	var d := EnemyMotionData.get_default()
+	var sheet := (load("res://data/enemies/myeong_dark_ninja.tres") as EnemyData).sprite_sheet
+	var s := StrideTable.get_default().stride_of(sheet)
+	assert_bool(s < float(sheet.cell_size(sheet.anim_names.find("run"))) * d.stride_min_share).is_true()

@@ -81,7 +81,7 @@ static func update(e: Enemy, busy: bool) -> void:
 		anim = String(a.data.anim)
 	elif busy and sheet.has_anim("attack"):
 		anim = "attack"
-	elif e.velocity.length() > 10.0:
+	elif e.velocity.length() > EnemyMotionData.get_default().idle_below:
 		anim = "run"
 	var face := Vector2.DOWN
 	if busy and a:
@@ -109,7 +109,7 @@ static func update(e: Enemy, busy: bool) -> void:
 			EnemyMotion.start_frame(e, anim)  # 무리 박자 흩기
 	e.sprite.speed_scale = 1.0
 	# 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게 + 적마다 구운 걸음 폭 고침, EnemyMotion)
-	if anim == "run" and (not busy or sheet.is_loop(anim)):
+	if anim == "run" and not busy:  # 돌진 공격의 run은 몸을 트윈이 옮겨 빠르기가 0으로 읽힌다 → 제 빠르기 (독립 검토 12-13)
 		e.sprite.speed_scale = EnemyMotion.run_rate(e, e.velocity.length())
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)

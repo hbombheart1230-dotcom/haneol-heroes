@@ -167,9 +167,7 @@ func test_strong_kill_flings_body_then_frees_it() -> void:
 	var t := 0.0
 	while t < _d().fling_hold + _d().fling_time + 0.8 and not e.is_queued_for_deletion():
 		t += 1.0 / 60.0
-		e.launch.tick(1.0 / 60.0)
-		e.global_position += e.launch.dir() * 8.0  # 막히지 않고 날아감
-		f._physics_process(1.0 / 60.0)
+		f._physics_process(1.0 / 60.0)  # 죽은 몸은 날림 노드가 곡선대로 옮긴다 (곡선을 두 번 돌리지 않게, 독립 검토 12-13)
 	assert_bool(e.is_queued_for_deletion()).is_true()
 	assert_int(EnemyFling.kill_live).is_equal(0)
 

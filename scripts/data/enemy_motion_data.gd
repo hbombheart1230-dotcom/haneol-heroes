@@ -15,7 +15,12 @@ static var _cache: EnemyMotionData
 @export var body_fill: float = 0.8
 ## 재생 빠르기 한계 (너무 바쁘거나 멈춘 듯 보이지 않게).
 @export var rate_min: float = 0.4
-@export var rate_max: float = 2.6
+## 잰 보폭(StrideTable)을 믿는 범위 (run 칸 크기 대비): 긴 옷자락·벌레 다리처럼 발이 안 잡혀 너무 작게 잰 시트는 위 띠 방식으로.
+@export var stride_min_share: float = 0.25
+@export var stride_max_share: float = 1.8
+## 이보다 느리면(px/s) 걷기 대신 서기 (아주 느린 밀림에 다리만 바쁘게 도는 것).
+@export var idle_below: float = 14.0
+@export var rate_max: float = 4.0  # 구운 걷기는 5~8fps라 4배도 20~30fps (12-13 보폭 맞춤)
 @export_group("몸 돌림 무게")
 ## 보는 쪽 돌리는 빠르기 상한 (°/s): 걷는 중 / 공격 겨눔 중 (겨눔은 빨리, 예고 처음에만 돈다).
 @export var turn_rate_deg: float = 420.0

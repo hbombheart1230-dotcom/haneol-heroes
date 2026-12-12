@@ -96,6 +96,10 @@ static func kill(en: Enemy, d: EnemyFlingData = null) -> bool:
 	dir = dir.normalized() if dir.length_squared() > 0.01 else Vector2.DOWN
 	_launch(en, dir, en._last_damage, p, d, k, 1.0)
 	en.set_physics_process(false)  # 죽은 몸은 이 노드가 옮긴다 (게임·손으로 굴리는 시뮬 같게)
+	en.collision_layer = 0  # 죽은 몸은 아무것도 막지 않고 맞지도 않는다 (벽에 멈추는 mask는 그대로, 독립 검토 12-13: 탄을 삼키던 것)
+	for n in en.find_children("*", "Area2D", true, false):
+		(n as Area2D).set_deferred("monitoring", false)
+		(n as Area2D).set_deferred("monitorable", false)
 	en.z_index = d.kill_z  # 날아가는 몸이 번개·먼지·숫자 효과에 묻히지 않게 위로 (12-09 Codex: 몸 윤곽 먼저)
 	AfterImage.outline(en, AfterImage.BLACK, d.kill_outline, d.fling_hold + d.fling_time + 0.1)  # 뒤에 굵은 검은 테두리: 파란 타격 효과 한가운데서도 윤곽이 먼저
 	return true
