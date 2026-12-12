@@ -54,6 +54,7 @@
 [ext_resource type="Texture2D" path="res://assets/props/yodong/frost_reeds.png" id="lp_frost_reeds"]
 [ext_resource type="Texture2D" path="res://assets/props/yodong/horse_trough.png" id="lp_horse_trough"]
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
+[ext_resource type="Resource" path="res://data/stages/smarts/goguryeo.tres" id="smarts"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
 enemies = Array[ExtResource("3_enemy")]([ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_sapper"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear"), ExtResource("e_yd_soldier"), ExtResource("e_yd_spear")])
@@ -211,3 +212,4 @@ occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("ram_broken", "horse_trough", "stone_pile")
 step_fx = ExtResource("step_fx")
+smarts = ExtResource("smarts")

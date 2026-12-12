@@ -130,3 +130,5 @@ func entry_line(hero_name: String) -> String:
 @export var seed: int = 395
 ## 발밑 흔적: 걸음 먼지·내닫기 출발·도착 먼지 (그 바닥에 맞게, PlayerGroundFx). 비면 없음.
 @export var step_fx: StepFxData
+## 이 전장에서 적이 더 똑똑해지는 값 (StageSmartsData, 광개토 G안 12-13). 비면 공통 값.
+@export var smarts: StageSmartsData

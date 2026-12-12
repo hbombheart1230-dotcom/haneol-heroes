@@ -133,9 +133,27 @@ func _draw_health(c: CanvasItem, r: Rect2) -> void:
 	var st := InkUiStyle.default()
 	InkPaint.bar(c, r, player.health.percent(), st.hero_fill if hurt_t <= 0.0 else st.hero_hurt_fill,
 		st.bar_back, 4.0, st.bar_under)
+	_draw_rally(c, r)
 	big.draw(c, r)  # 큰 한 방: 깎인 몫 (꺼져 있으면 아무것도 안 그림)
 	UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x + 6, r.end.y - 2), "%d" % player.health.current, 16,
 		Ink.PAPER, -1, Color(0, 0, 0, 0.8), 3)
+
+
+## 되찾기 몫 (HeroRally.pool, 광개토 G안 12-13): 지금 체력 끝에서 옅은 옥빛 붓 획 하나 (빨강·금색 아님). 없으면 그리지 않음.
+func _draw_rally(c: CanvasItem, r: Rect2) -> void:
+	var d: RallyData = player.hero.rally if player.hero else null
+	if d == null or not player.rally.active() or player.health.max <= 0:
+		return
+	var mx := float(player.health.max)
+	var x0 := r.position.x + r.size.x * clampf(player.health.current / mx, 0.0, 1.0)
+	var x1 := r.position.x + r.size.x * clampf((player.health.current + player.rally.pool) / mx, 0.0, 1.0)
+	if x1 - x0 < 1.0:
+		return
+	var chunk := Rect2(x0, r.position.y + 2.0, x1 - x0, r.size.y - 4.0)
+	if chunk.size.x >= chunk.size.y * 0.8:  # 붓 획 (네모 없음)
+		c.draw_texture_rect(InkPaint.BAR_FILL, chunk, false, d.color)
+	else:  # 아주 짧으면 먹 번짐 (BigHitFeel과 같은 규칙)
+		InkPaint.wash_rect(c, chunk, d.color)
 
 
 func _draw_cards(c: CanvasItem, at: Vector2) -> void:

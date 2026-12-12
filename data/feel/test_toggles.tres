@@ -4,6 +4,8 @@
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_now.tres" id="2_now"]
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_fast.tres" id="3_fast"]
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="4_vfast"]
+[ext_resource type="Resource" path="res://data/heroes/rally/gwanggaeto.tres" id="5_gw_rally"]
+[ext_resource type="Resource" path="res://data/heroes/poise/gwanggaeto.tres" id="6_gw_poise"]
 
 [resource]
 script = ExtResource("1_tt")
@@ -29,4 +31,28 @@ items = Array[Dictionary]([{
 "prop": "duel_scale",
 "res": "res://data/feel/commander_size.tres",
 "values": [0.0, 0.68, 0.62]
+}, {
+"default": 0,
+"id": &"gwanggaeto_dash_recharge",
+"label": "광개토 내닫기 충전",
+"names": ["1.1초", "1.4초 예전"],
+"prop": "dash_recharge_time",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [1.1, 1.4]
+}, {
+"default": 0,
+"id": &"gwanggaeto_rally",
+"label": "광개토 되찾기",
+"names": ["켬", "끔"],
+"prop": "rally",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [ExtResource("5_gw_rally"), null]
+}, {
+"default": 0,
+"id": &"gwanggaeto_poise",
+"label": "광개토 안 밀림",
+"names": ["켬", "끔"],
+"prop": "hurt_poise",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [ExtResource("6_gw_poise"), null]
 }])

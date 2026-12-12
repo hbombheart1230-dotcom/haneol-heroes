@@ -1,0 +1,172 @@
+extends GdUnitTestSuite
+## 광개토 G안 (사용자 12-13 '묶음으로', docs/research/ggt_tank_12-13.md): 내닫기 충전 1.1 · 되찾기(RallyData/HeroRally) ·
+## 안 밀림(HurtPoiseData) · 고구려 전장 똑똑함(StageSmartsData). 숫자는 데이터에서 읽는다.
+
+const GW := "res://data/heroes/gwanggaeto.tres"
+const SMARTS := "res://data/stages/smarts/goguryeo.tres"
+const DT := 1.0 / 60.0
+
+var _gw: HeroData
+
+
+func before_test() -> void:
+	_gw = load(GW) as HeroData
+	GameTime.reset_all()
+	StageSmarts.current = null
+
+
+func after_test() -> void:
+	GameTime.reset_all()
+	StageSmarts.current = null
+
+
+func _rally() -> RallyData:
+	return _gw.rally
+
+
+func _player(h: HeroData = null) -> Player:
+	var p: Player = auto_free(Player.new())
+	var hp := Health.new()
+	hp.name = "Health"
+	p.add_child(hp)
+	var v := Node2D.new()
+	v.name = "PlayerView"
+	p.add_child(v)
+	p.hero = h
+	add_child(p)
+	p.set_physics_process(false)
+	if h:
+		p.health.max = h.max_hp
+		p.health.current = h.max_hp
+	return p
+
+
+## 묶음 값: 충전 되돌림만, 체력·가 버티기·정복자·기절은 그대로.
+func test_hero_data_bundle() -> void:
+	assert_float(_gw.dash_recharge_time).is_equal_approx(1.1, 0.0001)
+	assert_int(_gw.max_dash_charges).is_equal(2)
+	assert_int(_gw.max_hp).is_equal(110)
+	assert_float(_gw.swing_guard.damage_taken_mult).is_equal_approx(0.85, 0.0001)
+	assert_float((_gw.kit.counter as SkillDef).get(&"radius")).is_equal_approx(250.0, 0.0001)
+	assert_object(_gw.rally).is_not_null()
+	assert_object(_gw.hurt_poise).is_not_null()
+	for other in ["yi_sun_sin", "sejong", "shin_saimdang"]:
+		var h := load("res://data/heroes/%s.tres" % other) as HeroData
+		assert_object(h.rally).is_null()
+		assert_object(h.hurt_poise).is_null()
+
+
+## 맞은 피해의 ratio가 남고, 비어 있는 체력보다 많이 남지 않는다. 원인 건너뛰기.
+func test_rally_pool_from_hurt() -> void:
+	var d := _rally()
+	var r := HeroRally.new()
+	r.on_hurt(d, 20, 50)
+	assert_float(r.pool).is_equal_approx(20 * d.ratio, 0.0001)
+	assert_float(r.left).is_equal_approx(d.window, 0.0001)
+	r.on_hurt(d, 200, 30)
+	assert_float(r.pool).is_equal_approx(30.0, 0.0001)
+	var skip := d.duplicate() as RallyData
+	skip.skip_causes = [&"big"]
+	var r2 := HeroRally.new()
+	r2.on_hurt(skip, 20, 50, &"big")
+	assert_bool(r2.active()).is_false()
+
+
+## 때리면 준 피해 × per_hit만큼 (우두머리는 × boss_mult) 정수로 돌려주고, 끝수는 다음 때림에.
+func test_rally_gain_on_dealt() -> void:
+	var d := _rally()
+	var r := HeroRally.new()
+	r.on_hurt(d, 40, 100)
+	var want := 21.0 * d.per_hit
+	var got := r.on_dealt(d, 21)
+	assert_int(got).is_equal(floori(want))
+	assert_float(r.pool).is_equal_approx(40 * d.ratio - want, 0.0001)
+	var before := r.pool
+	var boss_got := r.on_dealt(d, 10, true)
+	assert_float(before - r.pool).is_equal_approx(10.0 * d.per_hit * d.boss_mult, 0.0001)
+	var total := got + boss_got
+	for i in 20:
+		total += r.on_dealt(d, 21)
+	assert_int(total).is_between(int(40 * d.ratio) - 2, int(40 * d.ratio))  # 남은 몫보다 많이 돌려주지 않는다
+	assert_bool(r.active()).is_false()
+
+
+## window가 지나면 못 되찾고, fade 동안 사라진다. 데이터가 꺼지면 바로 비운다.
+func test_rally_window_and_fade() -> void:
+	var d := _rally()
+	var r := HeroRally.new()
+	r.on_hurt(d, 20, 50)
+	var t := 0.0
+	while t < d.window + DT:
+		r.tick(d, DT)
+		t += DT
+	assert_int(r.on_dealt(d, 100)).is_equal(0)
+	assert_bool(r.active()).is_true()
+	t = 0.0
+	while t < d.fade + 0.1:
+		r.tick(d, DT)
+		t += DT
+	assert_bool(r.active()).is_false()
+	r.on_hurt(d, 20, 50)
+	r.tick(null, DT)
+	assert_bool(r.active()).is_false()
+
+
+## 실제 맞음 길: PlayerHurt.take가 몫을 남기고, 영웅을 노리던 적이 맞으면 체력이 돌아온다. 되찾기 없는 영웅은 그대로.
+func test_rally_through_hurt_and_enemy_damage() -> void:
+	var p := _player(_gw)
+	PlayerHurt.take(p, 30, &"attack")
+	assert_int(p.health.current).is_equal(_gw.max_hp - 30)
+	assert_float(p.rally.pool).is_equal_approx(30 * _rally().ratio, 0.0001)
+	var e: Enemy = auto_free(Enemy.new())
+	e.target = p
+	HeroRally.on_enemy_damaged(e, 40)
+	assert_int(p.health.current).is_equal(_gw.max_hp - 30 + floori(40 * _rally().per_hit))
+	var plain := _player(load("res://data/heroes/yi_sun_sin.tres") as HeroData)
+	PlayerHurt.take(plain, 30, &"attack")
+	assert_bool(plain.rally.active()).is_false()
+
+
+## 안 밀림: 맞는 순간 밀림 0, 움찔 곱 = flinch_mult. 다른 영웅은 그대로 밀린다.
+func test_poise_no_push() -> void:
+	var p := _player(_gw)
+	var s: Node2D = auto_free(Node2D.new())
+	add_child(s)
+	s.global_position = p.global_position + Vector2(-50, 0)
+	assert_bool(p.hurt_beat.fire(p, s, 1000)).is_true()
+	assert_float(p.hurt_beat.flinch_k).is_equal_approx(_gw.hurt_poise.flinch_mult, 0.0001)
+	assert_float(absf(p.compute_velocity(DT).x)).is_less(0.001)
+	GameTime.reset_all()
+	var q := _player(load("res://data/heroes/yi_sun_sin.tres") as HeroData)
+	q.global_position = Vector2(300, 0)
+	s.global_position = q.global_position + Vector2(-50, 0)
+	q.hurt_beat.fire(q, s, 1000)
+	assert_float(q.hurt_beat.flinch_k).is_equal(1.0)
+	assert_float(q.compute_velocity(DT).x).is_greater(0.0)
+
+
+## 전장 똑똑함: 만주·요동만 값이 있고, 공통 EnemyAIData 파일은 그대로 3. 없으면 공통 값.
+func test_stage_smarts_data() -> void:
+	var s := load(SMARTS) as StageSmartsData
+	for id in ["manchuria_395", "yodong_402"]:
+		assert_object((load("res://data/stages/%s.tres" % id) as StageTheme).smarts).is_same(s)
+	assert_int(Enemy.AI.max_melee_tokens).is_equal(3)
+	assert_int(StageSmarts.melee_tokens(3)).is_equal(3)
+	assert_float(StageSmarts.ranged_keep_add()).is_equal(0.0)
+	StageSmarts.current = s
+	assert_int(StageSmarts.melee_tokens(3)).is_equal(4)
+	assert_float(StageSmarts.ranged_keep_add()).is_equal_approx(60.0, 0.0001)
+	assert_int(s.hunt_from).is_equal(1)
+	for id in ["hansan_1592", "gyeongbokgung_1433", "chochungdo", "silla_relief_400"]:
+		var path := "res://data/stages/%s.tres" % id
+		if ResourceLoader.exists(path):
+			assert_object((load(path) as StageTheme).smarts).is_null()
+
+
+## 궁수 자리 거리: 활 진형이 쏘는 거리(trigger_range) 안에서만 물러선다.
+func test_ranged_keep_inside_shoot_range() -> void:
+	var s := load(SMARTS) as StageSmartsData
+	for f in ["archer", "khitan_bow_captain", "yodong_bowman"]:
+		var d := load("res://data/enemies/%s.tres" % f) as EnemyData
+		if d.preferred_range > 0.0 and d.attack:
+			assert_float(d.preferred_range + s.ranged_keep_add + 40.0).is_less_equal(d.attack.trigger_range)

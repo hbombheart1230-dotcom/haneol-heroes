@@ -60,7 +60,7 @@ func steer(dir: Vector2, dist: float) -> Vector2:
 	if not can_take:  # 쉬는 적은 공격권을 놓고, 물러나지 않고 그대로 다가서 있다 (칠 때가 되면 다시 달라고 한다)
 		AttackTokens.release(id)
 		return dir
-	if dist <= ai.engage_radius and AttackTokens.request(id, ai.max_melee_tokens):
+	if dist <= ai.engage_radius and AttackTokens.request(id, StageSmarts.melee_tokens(ai.max_melee_tokens)):
 		return dir
 	if dist > ai.release_radius:
 		AttackTokens.release(id)

@@ -50,6 +50,8 @@
 [ext_resource type="Resource" path="res://data/heroes/look/gwanggaeto.tres" id="look_growth"]
 [ext_resource type="Resource" path="res://data/heroes/bite/gwanggaeto_08.tres" id="blade_bite"]
 [ext_resource type="Resource" path="res://data/heroes/pull/gwanggaeto_third.tres" id="melee_pull"]
+[ext_resource type="Resource" path="res://data/heroes/rally/gwanggaeto.tres" id="rally"]
+[ext_resource type="Resource" path="res://data/heroes/poise/gwanggaeto.tres" id="hurt_poise"]
 
 [sub_resource type="Resource" id="HardHit_gw"]
 script = ExtResource("hh_script")
@@ -290,6 +292,8 @@ sprite_offset = Vector2(0, -67)
 look_growth = ExtResource("look_growth")
 max_hp = 110
 swing_guard = ExtResource("swing_guard")
+rally = ExtResource("rally")
+hurt_poise = ExtResource("hurt_poise")
 move_speed = 342.0
 move_accel_time = 0.06
 move_decel_time = 0.13
@@ -298,7 +302,7 @@ evade_invuln_time = 1.0
 dash_distance = 200.0
 dash_duration = 0.14
 max_dash_charges = 2
-dash_recharge_time = 1.4
+dash_recharge_time = 1.1
 shadow_scale = 1.3
 shadow_alpha = 0.42
 run_anim_scale = 0.8

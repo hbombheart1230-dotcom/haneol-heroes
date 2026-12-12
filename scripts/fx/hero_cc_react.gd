@@ -94,9 +94,10 @@ func _start_hurt(dir: Vector2) -> void:
 		return
 	_sign = signf(dir.x) if absf(dir.x) > 0.2 else (-signf(player.facing.x) if absf(player.facing.x) > 0.01 else 1.0)
 	_t = 0.0
-	_deg = h.flinch_deg
-	_time = h.flinch_time
-	_kick_px = dir * h.flinch_px
+	var k := player.hurt_beat.flinch_k  # 안 밀림 영웅은 짧게 (HurtPoiseData.flinch_mult)
+	_deg = h.flinch_deg * k
+	_time = h.flinch_time * k
+	_kick_px = dir * h.flinch_px * k
 
 
 func _tick_lean(delta: float) -> void:

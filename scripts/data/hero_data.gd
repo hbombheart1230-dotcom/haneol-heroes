@@ -45,6 +45,10 @@ extends Resource
 @export var max_hp: int = 100
 ## 휘두르는 동안 버팀 (SwingGuardData: 받는 피해 줄임·맞아도 안 끊김). 비면 없음.
 @export var swing_guard: SwingGuardData
+## 되찾기 (RallyData, 광개토 G안 12-13): 맞은 몫 일부를 때려서 되찾는다. 비면 없음.
+@export var rally: RallyData
+## 안 밀림 (HurtPoiseData, 광개토 G안 12-13): 맞는 순간 작은 밀림·움찔 곱. 비면 그대로.
+@export var hurt_poise: HurtPoiseData
 @export var move_speed: float = 340.0
 ## 멈춤 → 최고 속도까지 걸리는 시간(초)과 최고 속도 → 멈춤 시간. 0이면 즉시 (가벼움 ↔ 무게감).
 @export var move_accel_time: float = 0.0

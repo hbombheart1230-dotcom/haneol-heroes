@@ -67,6 +67,8 @@ var _hurt_total: float = 0.0
 var _skill_invuln: float = 0.0
 ## 잠깐 단단해짐 (받는 피해 배율, 광개토 벽력돌파 끌어모으기 뒤).
 var brace := HeroBrace.new()
+## 되찾기 (HeroData.rally, 광개토 G안 12-13): 맞은 몫 일부를 때려서 되찾는다.
+var rally := HeroRally.new()
 var _dash_dir: Vector2 = Vector2.ZERO
 ## 대시 끝 미끄러짐: 대시가 끝날 때 속도를 이어받아 이 시간(초) 동안 감속 (대시 사이를 매끄럽게).
 @export var dash_glide_time: float = 0.1
@@ -307,6 +309,7 @@ func compute_velocity(delta: float) -> Vector2:
 	_face_hold = maxf(_face_hold - delta, 0.0)
 	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)
+	rally.tick(hero.rally if hero else null, delta)
 	if knock.active() or knock.invulnerable():
 		var kv := knock.step(delta)  # 날기·쓰러짐 동안은 걷기·내닫기 없음 (일어난 뒤 무적만 흐름)
 		if knock.active():

@@ -7,6 +7,8 @@ extends RefCounted
 var count := 0
 ## 마지막 반응의 밀리는 쪽 (단위 벡터, 맞은 반대쪽).
 var dir := Vector2.ZERO
+## 마지막 반응의 움찔 곱 (HeroData.hurt_poise.flinch_mult, 없으면 1) — HeroCcReact가 기울기·물러남·시간에 곱한다.
+var flinch_k := 1.0
 var _last_ms := -1000000
 
 
@@ -29,11 +31,14 @@ func fire(p: Player, src: Object, now_ms: int, d: HurtFeelData = null) -> bool:
 		return false
 	_last_ms = now_ms
 	dir = away_dir(p, src)
+	var poise: HurtPoiseData = p.hero.hurt_poise if p.hero else null  # 안 밀림 (광개토 G안 12-13)
+	flinch_k = poise.flinch_mult if poise else 1.0
 	count += 1
 	var tree := p.get_tree() if p.is_inside_tree() else null
 	if d.stop > 0.0 and tree and SkillCaster.hit_stop_on_for(tree, p):  # 멈춤 끈 쪽(시뮬·도우미)은 안 멈춤
 		GameTime.stop(tree, d.stop, d.stop_scale)
-	if d.push_px > 0.0 and not p.cc_guard.pulling() and not p.cc_guard.rooted():  # 끌리거나 밀리거나 묶인 중이면 그대로
-		p.apply_recoil(dir * d.push_px, d.push_time)
+	var push := d.push_px * (poise.push_mult if poise else 1.0)
+	if push > 0.0 and not p.cc_guard.pulling() and not p.cc_guard.rooted():  # 끌리거나 밀리거나 묶인 중이면 그대로
+		p.apply_recoil(dir * push, d.push_time)
 		p._recoil_hurt = true  # 뒤따라 걸리는 제어·내닫기가 버린다 (PlayerMove.step·compute_velocity)
 	return true

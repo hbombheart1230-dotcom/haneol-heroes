@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StageSmartsData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/stage_smarts_data.gd" id="1_smarts"]
+
+[resource]
+resource_name = "고구려 전장 똑똑함"
+script = ExtResource("1_smarts")
+melee_tokens = 4
+ranged_keep_add = 60.0
+hunt_from = 1
+hunt_radius = 420.0
+hunt_wait = 0.5

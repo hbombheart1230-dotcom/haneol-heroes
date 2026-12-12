@@ -48,6 +48,7 @@
 [ext_resource type="Resource" path="res://data/vfx/step/manchuria_step_fx.tres" id="step_fx"]
 [ext_resource type="Resource" path="res://data/stages/occluders/manchuria_395.tres" id="occ"]
 [ext_resource type="Resource" path="res://data/stages/edges/manchuria_395.tres" id="bank"]
+[ext_resource type="Resource" path="res://data/stages/smarts/goguryeo.tres" id="smarts"]
 
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
@@ -204,3 +205,4 @@ occluder = ExtResource("occ")
 edge_bank = ExtResource("bank")
 solid_props = PackedStringArray("cart", "rack", "rock_sharp", "rocks_big")
 step_fx = ExtResource("step_fx")
+smarts = ExtResource("smarts")
