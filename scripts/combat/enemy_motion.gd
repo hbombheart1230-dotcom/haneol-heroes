@@ -33,7 +33,7 @@ static func run_rate(e: Enemy, speed: float) -> float:
 	var cell := float(sheet.cell_size(ri)) if ri >= 0 else float(sheet.frame_size)
 	if stride >= cell * d.stride_min_share and stride <= cell * d.stride_max_share:  # 잰 보폭: 발이 땅에 붙게 (실제 빠르기 ÷ 세상 보폭 × 한 바퀴 초)
 		var world := stride * e.data.sprite_scale * e.size_mult
-		return clampf(speed * loop_sec(sheet, "run") / maxf(world, 1.0) * jitter(e, d), d.rate_min, d.rate_max)
+		return clampf(speed * loop_sec(sheet, "run") / maxf(world, 1.0), d.rate_min, d.rate_max)  # 빠르기 흩기 없음: 발이 땅에 붙게 (박자 흩기는 시작 칸으로만, 독립 검토 12-13)
 	var body := float(sheet.frame_size) * e.data.sprite_scale * e.size_mult * d.body_fill
 	var ratio := e.data.move_speed * loop_sec(sheet, "run") / maxf(body, 1.0)
 	return clampf(base * stride_fix(ratio, d) * jitter(e, d), d.rate_min, d.rate_max)

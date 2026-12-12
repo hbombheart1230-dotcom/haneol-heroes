@@ -105,10 +105,11 @@ func test_run_rate_puts_feet_on_the_ground() -> void:
 	e.data = data
 	var loop := EnemyMotion.loop_sec(sheet, "run")
 	var world := stride * data.sprite_scale * e.size_mult
-	var rate := EnemyMotion.run_rate(e, data.move_speed) / EnemyMotion.jitter(e, d)
-	assert_float(world / loop * rate / data.move_speed).is_equal_approx(1.0, 0.02)  # 발이 몸과 같이 간다
-	var half := EnemyMotion.run_rate(e, data.move_speed * 0.5) / EnemyMotion.jitter(e, d)
-	assert_float(half).is_equal_approx(maxf(rate * 0.5, d.rate_min), 0.02)  # 느리면 느리게
+	var need := data.move_speed * loop / world
+	assert_float(need).override_failure_message("재생 배율이 상한 안이어야 시험이 뜻이 있다").is_between(d.rate_min, d.rate_max)
+	var rate := EnemyMotion.run_rate(e, data.move_speed)
+	assert_float(world / loop * rate / data.move_speed).is_equal_approx(1.0, 0.02)  # 발이 몸과 같이 간다 (흩기 없이)
+	assert_float(EnemyMotion.run_rate(e, data.move_speed * 0.5)).is_equal_approx(clampf(need * 0.5, d.rate_min, d.rate_max), 0.02)  # 느리면 느리게
 
 
 func test_unmeasurable_strides_fall_back() -> void:  # 긴 옷자락 (발이 안 잡힘): 잰 값이 너무 작으면 믿지 않는다
