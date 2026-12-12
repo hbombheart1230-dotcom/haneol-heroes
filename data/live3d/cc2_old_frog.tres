@@ -37,6 +37,22 @@ clips = Array[Dictionary]([{
 "key": "death",
 "loop": false,
 "start": 1.4
+}, {
+"end": 1.6,
+"file": "res://assets/live3d/cc_frog/anims/axespinattack.res",
+"key": "l1_attack",
+"loop": false,
+"start": 0.03,
+"strike_i": 4,
+"times": [0.03, 0.3, 0.53, 0.83, 1.03, 1.25, 1.6]
+}, {
+"end": 1.6,
+"file": "res://assets/live3d/cc_frog/anims/chargedslash.res",
+"key": "l1_attack2",
+"loop": false,
+"start": 0.1,
+"strike_i": 4,
+"times": [0.1, 0.4, 0.7, 1.0, 1.17, 1.4, 1.6]
 }])
 ortho_size = 2.7
 frame = 224

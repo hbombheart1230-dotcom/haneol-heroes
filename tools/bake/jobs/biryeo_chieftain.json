@@ -83,5 +83,38 @@
       "start": 0.5,
       "end": 1.6
     }
+  ],
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Axe Spin Attack",
+      "loop": false,
+      "times": [
+        0.0,
+        0.1,
+        0.3,
+        0.6,
+        0.93,
+        1.2,
+        1.6
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l1_attack2",
+      "src": "Reaping Swing",
+      "from": "res://assets/models/meshy/biryeo_chieftain/animated_extra1.glb",
+      "loop": false,
+      "times": [
+        2.4,
+        2.9,
+        3.4,
+        3.8,
+        4.13,
+        4.37,
+        4.6
+      ],
+      "strike_i": 4
+    }
   ]
 }

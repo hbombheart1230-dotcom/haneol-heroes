@@ -134,5 +134,70 @@
       "end": 2.4,
       "strike": 1.8
     }
+  ],
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Right_Hand_Sword_Slash",
+      "from": "res://assets/models/meshy/waegun_commander/animated_extra1.glb",
+      "loop": false,
+      "times": [
+        0.0,
+        0.1,
+        0.2,
+        0.33,
+        0.53,
+        0.9,
+        1.23
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l1_attack2",
+      "src": "Charged_Slash",
+      "loop": false,
+      "times": [
+        0.1,
+        0.4,
+        0.7,
+        1.0,
+        1.17,
+        1.37,
+        1.6
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l1_slam",
+      "src": "Charged_Ground_Slam",
+      "from": "res://assets/live3d/waegun_commander/anims/web_chargedgroundslam.res",
+      "loop": false,
+      "times": [
+        0.37,
+        0.63,
+        0.87,
+        1.33,
+        1.63,
+        1.85,
+        2.2
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l1_shout",
+      "src": "Sword_Shout",
+      "from": "res://assets/live3d/waegun_commander/anims/web_swordshout.res",
+      "loop": false,
+      "times": [
+        0.0,
+        0.13,
+        0.27,
+        0.73,
+        1.07,
+        1.5,
+        2.0
+      ],
+      "strike_i": 4
+    }
   ]
 }

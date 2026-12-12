@@ -116,3 +116,22 @@ func _enemy(path: String, live: bool) -> Enemy:
 	add_child(auto_free(e))
 	ProjectSettings.set_setting(Switch.SETTING, was)
 	return e
+
+
+## 12-13 '칼질이 안 보임': 1장 우두머리 넷과 그 몸을 빌린 중간 넷은 돌진 말고 모든 공격이 3D 휘두름 동작(strike_i)을 쓴다
+## (칸 시각 길은 피해 순간이 실제 휘두름보다 앞이었다). 맞닿는 칸 시각은 그 동작의 손이 가장 빠른 때 근처.
+func test_chapter1_bosses_swing_on_the_strike_clip() -> void:
+	for id in ["waegun_commander", "my_vice_admiral", "jurchen_chieftain", "fg_clan_chief",
+			"boss_general", "gu_khitan_chief", "cc_frog", "cc2_old_frog"]:
+		var e: EnemyData = load("res://data/enemies/%s.tres" % id)
+		var d := EnemySprite3D.live_data(e)
+		var attacks: Array = e.patterns.duplicate()
+		var n := 0
+		for a: EnemyAttackData in attacks:
+			if a == null or a.kind == EnemyAttackData.Kind.CHARGE:
+				continue
+			n += 1
+			var c := d.clip(String(a.live_anim))
+			assert_bool(c.has("strike_i")).override_failure_message("%s %s %s" % [id, a.anim, a.live_anim]).is_true()
+			assert_int((c["times"] as Array).size()).is_greater(int(c.get("strike_i", 99)))
+		assert_int(n).override_failure_message(id).is_greater(0)

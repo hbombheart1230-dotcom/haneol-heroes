@@ -75,5 +75,37 @@
       "start": 0.5,
       "end": 1.6
     }
+  ],
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Axe Spin Attack",
+      "loop": false,
+      "times": [
+        0.03,
+        0.3,
+        0.53,
+        0.83,
+        1.03,
+        1.25,
+        1.6
+      ],
+      "strike_i": 4
+    },
+    {
+      "key": "l1_attack2",
+      "src": "Charged Slash",
+      "loop": false,
+      "times": [
+        0.1,
+        0.4,
+        0.7,
+        1.0,
+        1.17,
+        1.4,
+        1.6
+      ],
+      "strike_i": 4
+    }
   ]
 }
