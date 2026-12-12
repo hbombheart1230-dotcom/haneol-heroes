@@ -60,7 +60,7 @@
 [ext_resource type="Resource" path="res://data/feel/tier_look.tres" id="tier_look"]
 [sub_resource type="Resource" id="Wave_1"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_chaser"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_chaser"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser")])
 first_count = 8
 max_alive = 8
 elite_last = false
@@ -69,7 +69,7 @@ formation_after = PackedInt32Array(999)
 
 [sub_resource type="Resource" id="Wave_2"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_chaser"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_silla_jumper"), ExtResource("e_veteran"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_veteran"), ExtResource("e_chaser"), ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_silla_jumper"), ExtResource("e_veteran"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_heavy")])
 first_count = 10
 max_alive = 10
 elite_last = false
@@ -78,7 +78,7 @@ formation_after = PackedInt32Array(5, 17)
 
 [sub_resource type="Resource" id="Wave_3"]
 script = ExtResource("w_wave")
-enemies = Array[ExtResource("3_enemy")]([ExtResource("e_silla_jumper"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser")])
+enemies = Array[ExtResource("3_enemy")]([ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser"), ExtResource("e_chaser")])
 first_count = 6
 max_alive = 8
 elite_last = true
