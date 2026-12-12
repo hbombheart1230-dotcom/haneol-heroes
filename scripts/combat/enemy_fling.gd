@@ -38,7 +38,7 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 	if d.chance <= 0.0 or en == null or not is_instance_valid(en) or p == null or amount < d.min_damage:
 		return false
 	if en.health == null or en.health.is_dead() or (en.data and en.data.is_boss) \
-			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or EnemyLeap.is_hidden(en) or GallopRun.data_of(en) != null:  # 기마는 안 날린다 (12-13 '날아다니는 거')
+			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or EnemyLeap.is_hidden(en):
 		return false
 	if ctx and ctx.has_meta(META_CAST):  # 기술 한 번에 하나
 		return false
@@ -84,8 +84,7 @@ static func kill(en: Enemy, d: EnemyFlingData = null) -> bool:
 		d = EnemyFlingData.get_default()
 	if not d.kill_fling or en == null or en.launch == null or en.hit_power == HitReaction.Power.LIGHT or kill_live >= d.kill_max_live:
 		return false
-	if en.data == null or en.data.is_boss or en.data.is_elite or en.data.boss_feel or EnemyDeathPose.hold_time(en.data) <= 0.0 			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or EnemyLeap.is_hidden(en) or en.get_parent() == null \
-			or GallopRun.data_of(en) != null:  # 기마는 처치돼도 날리지 않고 쓰러진다
+	if en.data == null or en.data.is_boss or en.data.is_elite or en.data.boss_feel or EnemyDeathPose.hold_time(en.data) <= 0.0 			or (en.reaction and en.reaction.tier != HitReaction.Tier.TRASH) or EnemyLeap.is_hidden(en) or en.get_parent() == null:
 		return false
 	var k := _weight(en)
 	if k < 0.3:
