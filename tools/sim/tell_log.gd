@@ -26,6 +26,7 @@ var r := {"pre_t": 0.0, "fight": 0.0, "walk": 0.0, "walk_ranged": 0.0, "chase_ra
 	"ranged_seen": 0, "ranged_dead": 0, "ranged_life": 0.0, "ranged_dist_sum": 0.0, "ranged_dist_n": 0,
 	"off_secs": 0.0, "off_ranged_secs": 0.0, "off_hard_secs": 0.0, "seen": 0, "seen_ranged": 0, "seen_hard": 0}  # 화면 밖 체류 (적·초, 12-10)
 var _seen := {}
+var oc := OffCause.new()  # 화면 밖 원거리 원인 (연구, 12-13)
 var _was_charging := false
 var _was_dash := false
 var _tree: SceneTree
@@ -133,6 +134,7 @@ func tick(wave: String, list: Array, p: Player, charging: bool, tap: float) -> v
 	conc_max = maxi(conc_max, conc)
 	conc_on_max = maxi(conc_on_max, conc_on)
 	_ranged_deaths(list)
+	oc.tick(now, dt, wave, list, p)
 	if _last.size() > 4000:
 		_last.clear()
 	var hp := p.health.current
@@ -197,6 +199,7 @@ func line(stage: String, miss: float, s: int, total_t: float) -> String:
 		wv[k] = w
 	var out := {"t": snappedf(total_t, 0.1), "tiers": total, "ranged": ranged_starts, "conc": conc_max, "conc_on": conc_on_max, "waves": wv}
 	r["bot_tries"] = SimDeflect.tries
+	out["oc"] = oc.summary()
 	for k in r:
 		out[k] = snappedf(float(r[k]), 0.01) if r[k] is float else r[k]
 	return "[vs-tell] game %s miss %d%% seed %d: %s" % [stage, roundi(miss * 100.0), s, JSON.stringify(out)]
