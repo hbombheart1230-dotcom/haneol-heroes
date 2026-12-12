@@ -92,12 +92,13 @@ func test_offscreen_formation_walks_in_then_aims_after_halt() -> void:
 		t += 1.0 / 60.0
 		b.tick(1.0 / 60.0)
 		var inside := OffscreenCatchup.hold_ready(get_viewport(), b.anchor)
-		if b.cycle.phase == FormationCycle.Phase.AIM:
+		var left_halt := b.cycle.phase != FormationCycle.Phase.HALT  # 겨눔 (겨눌 사람이 없으면 같은 틱에 장전까지 간다)
+		if left_halt and not inside:
+			aimed_off = true
+		if left_halt:
 			aim_t = t
 			break
-		if not inside:
-			aimed_off = aimed_off or b.cycle.phase == FormationCycle.Phase.AIM
-		elif entered_t < 0.0:
+		if inside and entered_t < 0.0:
 			entered_t = t
 	assert_float(b.anchor.y).is_greater(y0 + 300.0)  # 멈춤 단계에도 걸어 들어옴
 	assert_bool(aimed_off).is_false()
@@ -112,7 +113,7 @@ func test_switch_off_keeps_old_cycle() -> void:
 	var y0 := b.anchor.y
 	for i in 30:
 		b.tick(1.0 / 60.0)
-	assert_int(b.cycle.phase).is_equal(FormationCycle.Phase.AIM)  # 예전처럼 화면 밖에서도 겨눔 단계로 (쏘기는 shot_ok가 막음)
+	assert_int(b.cycle.phase).is_not_equal(FormationCycle.Phase.HALT)  # 예전처럼 화면 밖에서도 겨눔 단계로 (쏘기는 shot_ok가 막음)
 	assert_float(b.anchor.y).is_equal_approx(y0, 0.01)
 
 
