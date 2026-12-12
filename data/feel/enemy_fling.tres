@@ -5,9 +5,10 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/brush_splat.png" id="3_splat"]
 
 [resource]
+kill_fling = false
 script = ExtResource("1_ef")
-chance = 0.55
-gap = 0.5
+chance = 0.2
+gap = 1.2
 min_damage = 10
 fling_px = 700.0
 fling_time = 0.7
