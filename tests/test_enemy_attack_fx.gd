@@ -114,7 +114,7 @@ func test_play_draws_on_enemy_layer_above_bodies() -> void:
 
 ## 군대 벌마다: 모든 꼴에 휘두름 또는 맞닿음, 빨강·금 없음 (빨강 = 예고, 금 = 무력화).
 func test_faction_sets_cover_shapes_without_red_or_gold() -> void:
-	for path in [WAEGUN, NORTH, GARDEN]:
+	for path in [WAEGUN, NORTH, GARDEN, "res://data/vfx/enemy/kurushima_fx.tres"]:
 		_check_set(load(path) as EnemyFxSet)
 
 
@@ -135,7 +135,7 @@ func _check_set(fx: EnemyFxSet) -> void:
 
 func test_boss_uses_set_and_attack_data_untouched() -> void:
 	var boss := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
-	assert_object(boss.attack_fx).is_same(load(WAEGUN))
+	assert_object(boss.attack_fx).is_same(load("res://data/vfx/enemy/kurushima_fx.tres"))  # 제 기술 세트 (12-13, test_kurushima_fx)
 
 
 ## 왜군 정예·중장 (1단계 넓힘): 모두 같은 벌. 우두머리 셋(시마즈·쓰시마 해적왕·왜군 대장)은 우두머리 작업과 맞춘 뒤.
