@@ -104,3 +104,24 @@ export const plan19v3: Plan19 = {
   recruit: 0.7,
   mid: "안드로이드 · 무료로 시작 · 광고 없음",
 };
+
+// v4: 원정 함께 싸우기 — 주인 영웅을 불러 둘이 한 화면에서 같이 친다 (19.2c 촬영, 클라우드).
+// v3에서 갈로한 소개 카드·광개토 대사를 빼고(광개토 장면은 4타 기술 바뀐 뒤 다시 찍음), 사임당 뒤·결승 앞에 둘이 싸우는 컷.
+const p3 = plan19v3.shots;
+export const plan19v4: Plan19 = {
+  shots: [
+    ...p3.slice(0, 11),
+    ...p3.slice(13, 18),
+    // 원정: 경복궁에서 순신이 세종을 부른다 — 별비 + 순신 컷인, 둘이 나란히
+    { src: v("duo_yi_sj"), from: 2.5, len: 1.9, bottom: "전장의 주인을 불러 함께 싸운다", color: "#ffe9a8", textAt: 0.2,
+      fx: [["mat_glyph_1", 0.1, 0.8], ["hit_3", 0.4, 0.8], ["w_sword_1", 2.0, 0.8]] },
+    // 원정: 초충도에서 세종이 사임당을 부른다 — 붓 휘두름, 먹 고리, 정음진 고리 안에 둘이
+    { src: v("duo_sj_sd"), from: 3.0, len: 2.6, bottom: "영웅들이 함께 친다", color: "#ffe9a8", textAt: 0.2,
+      fx: [["mat_ink_1", 0.1, 0.8], ["slash_1", 0.3, 0.8], ["mat_glyph_1", 1.6, 0.8], ["hit_4", 1.8, 0.8]] },
+    ...p3.slice(18),
+  ],
+  bossShot: 8,
+  title: 3.4,
+  recruit: 0.7,
+  mid: "안드로이드 · 무료로 시작 · 광고 없음",
+};
