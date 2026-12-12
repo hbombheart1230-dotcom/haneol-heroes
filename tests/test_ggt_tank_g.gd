@@ -216,7 +216,7 @@ func test_stage_smarts_behaviour() -> void:
 	var p := _player(_gw)
 	var scene := preload("res://scenes/enemy.tscn")
 	var made: Array[Enemy] = []
-	for f in ["elite_warrior", "elite_warrior", "chaser"]:
+	for f in ["elite_warrior_captain", "elite_warrior_captain", "chaser"]:  # 정예 둘(어려움·보통) + 잡몹 (elite_warrior는 중간 우두머리라 안 노림)
 		var e: Enemy = scene.instantiate()
 		e.data = load("res://data/enemies/%s.tres" % f) as EnemyData
 		e.target = p
