@@ -52,3 +52,33 @@ func test_level_weapon_turns_the_aim_forward() -> void:
 	var q := LevelWeapon.local_rotation(parent, bone, dir, want)
 	var after := parent * Basis(q)
 	assert_vector(after * (bone.inverse() * dir)).is_equal_approx(want, Vector3.ONE * 0.001)
+
+
+## 12-13 이만주: 칼날이 위팔·허벅지 뼈에 묶여 휘던 것 → 가공 모델에서 rigid 캡슐 안 정점은 모두 손뼈 100%.
+func test_four_garrisons_chief_blade_is_bound_to_the_hand_in_the_packed_model() -> void:
+	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/four_garrisons_chief.json"))
+	var boxes: Array = job["rigid"]["boxes"]
+	var model: Node = (load("res://assets/live3d/four_garrisons_chief/model.scn") as PackedScene).instantiate()
+	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var hand := RigidWeapon.bind_index(mi.skin, null, "RightHand")
+	var arr := (mi.mesh as ArrayMesh).surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+	var per := bones.size() / verts.size()
+	var n := 0
+	for i in verts.size():
+		if RigidWeapon.inside(verts[i], boxes):
+			n += 1
+			assert_int(bones[i * per]).is_equal(hand)
+			assert_float(weights[i * per]).is_equal_approx(1.0, 0.001)
+	assert_int(n).is_greater(500)
+	model.free()
+
+
+## cut: 상자 안 정점을 한 점으로 (바닥에 꺾여 누운 칼끝 → 뾰족한 끝).
+func test_cut_gathers_the_bent_tip_into_one_point() -> void:
+	var verts := PackedVector3Array([Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1.1, 0, 0)])
+	assert_int(RigidWeapon.hide_verts(verts, [[0.9, -0.1, -0.1, 1.2, 0.1, 0.1]], Vector3(0.8, 0, 0))).is_equal(2)
+	assert_vector(verts[1]).is_equal(Vector3(0.8, 0, 0))
+	assert_vector(verts[0]).is_equal(Vector3.ZERO)

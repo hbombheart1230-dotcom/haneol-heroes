@@ -4,6 +4,7 @@ extends RefCounted
 ## Meshy 자동 뼈대는 무기를 몸의 일부로 보고 가까운 뼈(다리·팔뚝)에 나눠 묶어서, 긴 창·붓이 걸을 때 구겨진다.
 ## 굽기 설정의 "rigid": {"bone": "RightHand", "boxes": [[x0, y0, z0, x1, y1, z1], ...]} —
 ## 기본 자세(rest)에서 상자 안에 있는 꼭짓점을 그 뼈 하나에 100% 묶는다. 상자는 메시 좌표(m).
+## "cut": {"boxes": [...], "point": [x, y, z]} — 손에 묶은 뒤 그 상자 안 정점을 한 점으로 모은다 (모델이 칼끝을 바닥에 꺾어 눕혀 만든 경우).
 ## 숫자 7개 [x0, y0, z0, x1, y1, z1, r]는 캡슐(두 점을 잇는 선에서 r 안): 비스듬한 창 자루만 골라 묶는다
 ## (상자는 자루 옆의 소매·발까지 잡아 손에 붙여 버렸다 — 왜군 병사 창이 꺾이고 떨어지던 원인, 2026-11-23).
 
@@ -92,6 +93,13 @@ static func apply(model: Node, cfg: Dictionary) -> int:
 				arr[Mesh.ARRAY_VERTEX] = hv
 			else:
 				total += rebind(arr[Mesh.ARRAY_VERTEX], bones, weights, boxes, bind)
+				if cfg.has("cut"):  # 바닥에 꺾여 누운 칼끝을 한 점으로 모아 끝을 뾰족하게 (이만주, 2026-12-13)
+					var cv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+					var cp: Array = cfg["cut"].get("point", [0, 0, 0])
+					var cb: Array = cfg["cut"].get("boxes", [])
+					rebind(cv, bones, weights, cb, bind)  # 모은 점도 손에 (발끝 뼈에 남으면 끝이 늘어난다)
+					total += hide_verts(cv, cb, Vector3(cp[0], cp[1], cp[2]))
+					arr[Mesh.ARRAY_VERTEX] = cv
 			arr[Mesh.ARRAY_BONES] = bones
 			arr[Mesh.ARRAY_WEIGHTS] = weights
 			var eight := bones.size() == (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() * 8
