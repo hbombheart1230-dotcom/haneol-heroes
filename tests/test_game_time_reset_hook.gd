@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 공용 스위트 시작 훅 (GameTimeResetHook, 19.2.1): 앞 스위트가 남긴 멈춤·시각 공급자가 다음 스위트로 새지 않는다.
 
 
-func after() -> void:
+func after_test() -> void:
 	GameTimeResetHook.reset()
 
 

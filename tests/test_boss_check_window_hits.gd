@@ -7,7 +7,6 @@ extends GdUnitTestSuite
 const Rig := preload("res://tests/boss_check_windows_rig.gd")
 const BOSS := Rig.BOSS
 const FRAME := Rig.FRAME
-const SHOVE := Rig.SHOVE
 
 var rig: Rig
 var player: Player
