@@ -30,8 +30,11 @@ func test_two_bosses_wear_an_ink_shadow_without_haze() -> void:
 		assert_float(float(m.get_shader_parameter("halo_alpha"))).override_failure_message(id).is_equal(0.0)
 		# 몸 채도는 데이터 값 그대로 (사용자 12-08 색감: 1.0 → 올림), 허옇게 빠지지 않게 1 아래로는 안 감
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
-		if d.sat_override < 0.0:
-			continue  # 시마즈 (12-13): 원래 텍스처라 채도는 다른 대장처럼 기본값
+		if id == "noryang_shimazu":  # 12-13: 원래 텍스처라 채도는 대마도 두목과 같은 기본값
+			assert_float(d.sat_override).is_less(0.0)
+			var ref := _material("tsushima_pirate_chief")
+			assert_float(float(m.get_shader_parameter("body_sat"))).is_equal_approx(float(ref.get_shader_parameter("body_sat")), 0.001)
+			continue
 		# color_fix 우두머리(12-09)는 새 굽기 위라 데이터 채도의 FIX_KEEP_COLOR 몫만 (여전히 1 위)
 		var sat := 1.0 + (d.sat_override - 1.0) * EnemyLook.FIX_KEEP_COLOR if d.color_fix else d.sat_override
 		assert_float(float(m.get_shader_parameter("body_sat"))).override_failure_message(id).is_equal_approx(sat, 0.001)
