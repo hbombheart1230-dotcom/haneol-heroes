@@ -116,6 +116,7 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 
 static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	var player := c.player
+	c.knock_release.tick(c)  # 날다가 뗀 모으기: 일어났으면 낸다 (걷기 잠금·박힘 계산 앞에서, 같은 프레임에 반영)
 	if player:
 		player.stand_left = maxf(player.stand_left - delta, 0.0)
 		ChargePlant.on_tick(player, c._is_charging_alive())  # 모으기 시작: 미끄러짐 없이 그 자리 (12-09)
@@ -124,7 +125,6 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	for k in c._cd.keys():
 		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
 	c._counter_left = maxf(c._counter_left - delta, 0.0)
-	c.knock_release.tick(c)  # 날다가 뗀 모으기: 일어났으면 낸다
 	if player and c._counter_left <= 0.0:
 		player.last_evade_big = false  # 반격 시간이 닫히면 큰 회피 표시도 끝 (사임당 매화 회복 조건)
 	c.dash_auto.tick(c, delta)

@@ -6,7 +6,7 @@ extends Node
 ## 광폭 멈춤이 켤 때(arm)만 적는다: 고르기·설정 화면 멈춤의 단추 누름은 전투 입력이 아니다 (그 화면은 닫힐 때 cancel_all).
 ## 이벤트를 먹지 않는다 (그림 화면·단추는 그대로 받는다). 끌기는 적지 않는다 (풀린 뒤 다음 끌기가 자리를 잡는다).
 
-## 적힐 수 있는 최대 수 (멈춤이 길어져도 끝없이 쌓이지 않게).
+## 적힐 수 있는 최대 수 (멈춤이 길어져도 끝없이 쌓이지 않게, 넘으면 오래된 것부터 버림).
 const MAX_EVENTS := 32
 
 var _events: Array = []  # [InputEventScreenTouch, 시각(초)]
@@ -26,8 +26,9 @@ func _input(event: InputEvent) -> void:
 func note(event: InputEvent, time: float) -> void:
 	if not _armed or not (event is InputEventScreenTouch) or not is_inside_tree() or not get_tree().paused:
 		return
-	if _events.size() < MAX_EVENTS:
-		_events.append([event.duplicate(), time])
+	if _events.size() >= MAX_EVENTS:
+		_events.pop_front()  # 가득 차면 오래된 것을 버린다 (마지막 뗌은 남는다)
+	_events.append([event.duplicate(), time])
 
 
 ## 멈추기 직전 (FrenzyFreeze._begin): 앞 기록을 비우고 적기 시작.

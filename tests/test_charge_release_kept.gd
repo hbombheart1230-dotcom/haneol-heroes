@@ -256,3 +256,37 @@ func test_freeze_exit_without_finish_disarms_log() -> void:
 	assert_bool(r.ctrl.pause_log.armed()).is_false()
 	assert_bool(r.caster.is_gesture_charging()).is_true()  # 쥔 모으기는 그대로
 
+
+## 멈춘 동안 기기가 터치를 취소함(가장자리 등): 풀린 뒤 취소 기다림(cancel_release_wait)을 거쳐 한 번만 나간다.
+func test_canceled_touch_during_freeze_fires_once_after_wait() -> void:
+	r.setup("gwanggaeto")
+	_in_tree_ctrl()
+	assert_bool(r.hold_to_charge()).is_true()
+	var f := _freeze()
+	get_tree().paused = true
+	var e := InputEventScreenTouch.new()
+	e.index = 0
+	e.position = AT
+	e.pressed = false
+	e.canceled = true
+	r.ctrl.pause_log.note(e, r.t)
+	f.finish()
+	assert_array(r.casts).is_empty()  # 아직 기다림
+	for i in 20:
+		r.frame(null)
+	assert_array(r.casts).is_equal([SkillCaster.Slot.CHARGE])
+
+
+## 기록이 가득 차도 마지막 뗌은 남는다 (오래된 것부터 버림).
+func test_full_log_keeps_the_last_release() -> void:
+	r.setup("yi_sun_sin")
+	_in_tree_ctrl()
+	r.ctrl.arm_pause_log()
+	get_tree().paused = true
+	for i in PauseTouchLog.MAX_EVENTS + 5:
+		_paused_touch(i % 2 == 0)
+	_paused_touch(false)
+	var got: Array = r.ctrl.pause_log.take()
+	assert_int(got.size()).is_equal(PauseTouchLog.MAX_EVENTS)
+	assert_bool((got[-1][0] as InputEventScreenTouch).pressed).is_false()
+
