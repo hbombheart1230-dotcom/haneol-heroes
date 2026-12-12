@@ -224,6 +224,7 @@ func _notification(what: int) -> void:
 
 ## 기다리던 취소 발동과 그 모으기를 버린다 (구역 넘기 ZoneHop·새 누름). 기다리는 것이 없으면 아무것도 안 한다.
 func drop_pending_release() -> void:
+	pause_log.clear()  # 멈추기 직전 (광폭 멈춤·고르기 화면): 앞 멈춤에서 남은 기록이 다음 풀림에 들어가지 않게
 	if _cancel_wait < 0.0:
 		return
 	_cancel_wait = -1.0
@@ -234,8 +235,19 @@ func drop_pending_release() -> void:
 ## 진행 중인 터치를 모두 잊는다 (앱 전환, 레벨업 선택 화면처럼 손가락 떼기를 놓치는 경우).
 func cancel_all() -> void:
 	_cancel_wait = -1.0  # 기다리던 취소 발동도 버린다
+	pause_log.clear()
 	touch_input.reset()
 	if skill_caster:
 		skill_caster.cancel_input()
 	if player:
+		player.set_move_input(Vector2.ZERO)
+
+
+## 광폭 멈춤이 풀림 (FrenzyFreeze.finish): 멈춘 동안 온 누름·뗌(PauseTouchLog)을 그 시각대로 넣는다.
+## 쥐고 있던 손가락(이동·모으기)은 그대로 이어지고, 멈춘 동안 뗀 모으기는 지금 나간다 (사용자 12-13 '모았는데 안 터짐':
+## 예전엔 cancel_all로 다 지워 쥔 모으기가 사라졌다). 고르기·설정 화면은 화면을 누르는 동안이라 예전대로 cancel_all.
+func resume_after_pause() -> void:
+	for ev: Array in pause_log.take():
+		handle_event(ev[0], ev[1])
+	if player and not touch_input.is_active():
 		player.set_move_input(Vector2.ZERO)

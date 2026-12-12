@@ -142,7 +142,7 @@ func finish() -> void:
 	if is_inside_tree():
 		var tree := get_tree()
 		tree.paused = false
-		tree.call_group(TouchController.GROUP, &"cancel_all")  # 멈춘 동안 뗀 손가락은 안 들어왔다: 옛 이동·누름을 버린다 (설정 화면 닫힘과 같게, 독립 검토)
+		tree.call_group(TouchController.GROUP, &"resume_after_pause")  # 멈춘 동안 온 누름·뗌을 넣는다 (PauseTouchLog): 쥔 모으기는 이어지고 뗀 것은 지금 나간다 (12-13)
 		for n in tree.get_nodes_in_group(Enemy.GROUP):
 			var en := n as Enemy
 			if en and en.attack:  # 쉬는 적도 회복 중(이어치기 사이)인 적도: 풀린 뒤 resume_guard초 안엔 새 공격을 시작하지 않는다 (독립 검토)

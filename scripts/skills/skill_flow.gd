@@ -39,6 +39,9 @@ static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.S
 				c.cast(SkillCaster.Slot.TAP)
 				return SkillCaster.Slot.TAP
 		"charge":
+			if c.player.knock.active():  # 날거나 쓰러진 동안 뗌: 기술이 막혀 모으기만 사라졌다 → 일어나는 순간 낸다 (tick)
+				c.knock_release = float(r["charge"])
+				return SkillCaster.Slot.NONE
 			if c.is_ready(SkillCaster.Slot.CHARGE):
 				c.cast(SkillCaster.Slot.CHARGE, float(r["charge"]))
 				return SkillCaster.Slot.CHARGE
@@ -120,6 +123,11 @@ static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	for k in c._cd.keys():
 		c._cd[k] = maxf(float(c._cd[k]) - delta, 0.0)
 	c._counter_left = maxf(c._counter_left - delta, 0.0)
+	if c.knock_release >= 0.0 and player and not player.knock.active():  # 날다가 뗀 모으기: 일어났으니 낸다
+		var held := c.knock_release
+		c.knock_release = -1.0
+		if not player.is_dead() and c.is_ready(SkillCaster.Slot.CHARGE):
+			c.cast(SkillCaster.Slot.CHARGE, held)
 	if player and c._counter_left <= 0.0:
 		player.last_evade_big = false  # 반격 시간이 닫히면 큰 회피 표시도 끝 (사임당 매화 회복 조건)
 	c.dash_auto.tick(c, delta)
