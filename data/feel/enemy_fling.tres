@@ -6,13 +6,14 @@
 
 [resource]
 script = ExtResource("1_ef")
-chance = 0.55
-gap = 0.5
+kill_max_live = 2
+chance = 0.35
+gap = 0.8
 min_damage = 10
-fling_px = 700.0
-fling_time = 0.7
+fling_px = 480.0
+fling_time = 0.55
 fling_hold = 0.04
-fling_lift = 80.0
+fling_lift = 48.0
 path_pad = 8.0
 path_damage_mult = 0.5
 path_knock = 220.0

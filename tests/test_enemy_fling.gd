@@ -190,3 +190,19 @@ func test_kill_fling_cap() -> void:
 	var e := _dying(p, 0.6)
 	e.hit_power = HitReaction.Power.HEAVY
 	assert_bool(EnemyFling.kill(e)).is_false()
+
+
+## 12-13 사용자 '날아다니는 거': 기마는 살아서도 죽어서도 날리지 않는다 (말 탄 몸).
+func test_cavalry_never_flings() -> void:
+	var p := _player()
+	var e: Enemy = preload("res://scenes/enemy.tscn").instantiate()
+	e.data = (load("res://data/enemies/manchuria_ring_rider.tres") as EnemyData).duplicate()
+	e.data.death_hold = 0.6
+	add_child(auto_free(e))
+	e.set_physics_process(false)
+	e.global_position = p.global_position + Vector2(50, 0)
+	e.target = p
+	assert_object(GallopRun.data_of(e)).is_not_null()
+	assert_bool(EnemyFling.maybe(_ctx(), e, 40, p, _d(), 0.0)).is_false()
+	e.hit_power = HitReaction.Power.HEAVY
+	assert_bool(EnemyFling.kill(e)).is_false()
