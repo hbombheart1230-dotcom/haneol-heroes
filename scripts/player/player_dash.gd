@@ -25,7 +25,7 @@ static func request(p: Player, direction: Vector2) -> bool:
 	if not p.dash.try_consume():
 		return false
 	p._dash_dir = dir.normalized()
-	p.dash_after_left = 0.0  # 앞 내닫기 끝 무적은 새 내닫기로 끝 (새 내닫기가 끝날 때 다시 건다)
+	p.dash_after_left = 0.0  # 새 내닫기가 시작된 뒤에만 (충전이 없어 실패하면 끝 무적 그대로): 새 내닫기가 끝날 때 다시 건다.
 	p._dash_time_left = p.dash_duration
 	p._dash_dk = 1.0
 	p._dash_tk = 1.0

@@ -92,7 +92,9 @@ static func tick(p: Player, list: Array, delta: float) -> void:
 			continue
 		p.dash_struck[en.get_instance_id()] = true
 		striking = true
+		HeroRally.from = p  # 되찾기: 영웅이 준 피해만 센다
 		en.health.damage(dmg)
+		HeroRally.from = null
 		striking = false
 		hit = true
 		if d.strike_push > 0.0:  # 밀쳐내기 = 넉백 + 잡몹 잠깐 경직 (Enemy.shove)

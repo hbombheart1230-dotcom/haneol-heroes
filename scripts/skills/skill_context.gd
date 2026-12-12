@@ -87,7 +87,9 @@ func hit(en: Enemy, dmg: int, stop: bool = true, power: int = HitReaction.Power.
 		return false
 	en.hit_power = power  # 4타·기술 = 가장 큰 반응 (HitWeightData.power_flinch)
 	dmg = SynergyState.adjust(self, en, dmg)  # 강화 패 짝 (표식·배율)
+	HeroRally.from = player  # 되찾기: 영웅이 준 피해만 센다
 	h.damage(dmg)
+	HeroRally.from = null
 	en.hit_power = HitReaction.Power.LIGHT
 	ElementEvents.emit(STRIKE, en.global_position, edge_of(en))  # 친 적 바로 옆 무대 장치도 (화약통)
 	if stop and player:  # 센 타격에 졸병이 가끔 날아가 길의 적을 치고 벽에 박힌다 (EnemyFlingData)

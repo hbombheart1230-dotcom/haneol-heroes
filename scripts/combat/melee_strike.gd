@@ -22,7 +22,9 @@ static func strike(a: AutoAttack, from: Vector2, enemy_list: Array) -> void:
 			en.hit_power = HitReaction.Power.HEAVY if heavy else HitReaction.Power.LIGHT
 			en.hit_crowd = hits.size()  # 여럿을 한 번에 베면 경직이 짧다
 		if h:
+			HeroRally.from = a.player  # 되찾기: 영웅이 준 피해만 센다
 			h.damage(dmg)
+			HeroRally.from = null
 		if en:
 			en.heavy_pending = false
 			en.hit_power = HitReaction.Power.LIGHT

@@ -120,7 +120,11 @@ func test_rally_through_hurt_and_enemy_damage() -> void:
 	assert_float(p.rally.pool).is_equal_approx(30 * _rally().ratio, 0.0001)
 	var e: Enemy = auto_free(Enemy.new())
 	e.target = p
+	HeroRally.on_enemy_damaged(e, 40)  # 영웅이 준 피해가 아님 (함정·적끼리): 그대로
+	assert_int(p.health.current).is_equal(_gw.max_hp - 30)
+	HeroRally.from = p
 	HeroRally.on_enemy_damaged(e, 40)
+	HeroRally.from = null
 	assert_int(p.health.current).is_equal(_gw.max_hp - 30 + floori(40 * _rally().per_hit))
 	var plain := _player(load("res://data/heroes/yi_sun_sin.tres") as HeroData)
 	PlayerHurt.take(plain, 30, &"attack")
@@ -249,3 +253,16 @@ func test_dash_after_rim_and_restart() -> void:
 	PlayerDash.request(p, Vector2.RIGHT)
 	assert_float(p.dash_after_left).is_equal(0.0)
 	assert_bool(p.is_invulnerable()).is_true()  # 내닫는 동안
+	var t := 0.0
+	while p.is_dashing() and t < 1.0:
+		p.compute_velocity(DT)
+		t += DT
+	assert_bool(p.is_dashing()).is_false()
+	assert_float(p.dash_after_left).is_equal_approx(_gw.dash_after_invuln, DT + 0.0001)  # 내닫기 끝 = 영웅 값
+	var hp := p.health.current
+	p.apply_hit(10)
+	assert_int(p.health.current).is_equal(hp)  # 끝 무적 동안 맞지 않음
+	p.dash.charges = 0
+	var left := p.dash_after_left
+	PlayerDash.request(p, Vector2.LEFT)  # 충전 없음: 새 내닫기 실패 → 끝 무적 그대로
+	assert_float(p.dash_after_left).is_equal(left)

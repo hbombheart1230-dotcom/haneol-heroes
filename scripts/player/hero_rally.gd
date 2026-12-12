@@ -12,6 +12,10 @@ var _fade_rate: float = 0.0
 ## 정수로 못 돌려준 끝수 (다음 때림에 더함).
 var _carry: float = 0.0
 
+## 지금 적에게 들어가는 피해를 준 영웅 (MeleeStrike·SkillContext.hit·DashDirection이 피해 직전에 넣고 바로 비운다).
+## 비어 있으면 영웅이 준 피해가 아님 (함정·장판·적끼리·날린 졸병 등) → 되찾지 않는다.
+static var from: Player = null
+
 
 func reset() -> void:
 	pool = 0.0
@@ -28,7 +32,7 @@ func active() -> bool:
 func on_hurt(d: RallyData, amount: int, missing: int, cause: StringName = &"") -> void:
 	if d == null or amount <= 0 or d.skip_causes.has(cause):
 		return
-	pool = minf(pool + amount * d.ratio, float(maxi(missing, 0)))
+	pool = minf(pool + amount * d.ratio, float(maxi(missing, 0)))  # 앞 몫까지 합쳐 비어 있는 체력 안
 	left = d.window
 	_fade_rate = 0.0
 
@@ -63,11 +67,11 @@ func tick(d: RallyData, delta: float) -> void:
 		reset()
 
 
-## 적이 피해를 받은 순간 (EnemyDamage.on_damaged): 그 적이 노리던 영웅이 되찾기를 쥐고 있으면 체력을 돌려준다.
+## 적이 피해를 받은 순간 (EnemyDamage.on_damaged): 그 피해를 준 영웅(from)이 되찾기를 쥐고 있으면 체력을 돌려준다.
 static func on_enemy_damaged(e: Enemy, applied: int) -> void:
 	if applied <= 0:
 		return
-	var p := MetaRef.valid(e.target) as Player
+	var p := MetaRef.valid(from) as Player
 	if p == null or p.hero == null or p.hero.rally == null or p.health == null or p.is_dead() or not p.rally.active():
 		return
 	var boss := CritterSwat.is_boss_tier(e)  # 우두머리·중간 우두머리 (boss_feel)
