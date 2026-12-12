@@ -3,4 +3,5 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_motion_data.gd" id="1_em"]
 
 [resource]
+enabled = false
 script = ExtResource("1_em")
