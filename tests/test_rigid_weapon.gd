@@ -56,11 +56,23 @@ func test_level_weapon_turns_the_aim_forward() -> void:
 
 ## 12-13 이만주: 칼날이 위팔·허벅지 뼈에 묶여 휘던 것 → 가공 모델에서 rigid 캡슐 안 정점은 모두 손뼈 100%.
 func test_four_garrisons_chief_blade_is_bound_to_the_hand_in_the_packed_model() -> void:
-	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/four_garrisons_chief.json"))
+	assert_int(_bound_in_packed("four_garrisons_chief", "four_garrisons_chief")).is_greater(500)
+
+
+## 12-13 적장 4: 거란 언월도(손), 와키자카 등 깃대·깃발(등뼈), 구루시마 칼날(칼자루 뼈)도 한 뼈에 100%.
+func test_commander_weapons_are_bound_to_one_bone_in_the_packed_models() -> void:
+	assert_int(_bound_in_packed("biryeo_chieftain", "biryeo_chieftain")).is_greater(1500)
+	assert_int(_bound_in_packed("waegun_commander", "waegun_commander")).is_greater(1500)
+	assert_int(_bound_in_packed("myeong_kurushima", "myeong_kurushima")).is_greater(50)
+
+
+## 굽기 설정의 rigid 캡슐 안 정점이 모두 그 뼈 100%인지 보고 그 수를 돌려준다.
+func _bound_in_packed(job_name: String, model_dir: String) -> int:
+	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % job_name))
 	var boxes: Array = job["rigid"]["boxes"]
-	var model: Node = (load("res://assets/live3d/four_garrisons_chief/model.scn") as PackedScene).instantiate()
+	var model: Node = (load("res://assets/live3d/%s/model.scn" % model_dir) as PackedScene).instantiate()
 	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var hand := RigidWeapon.bind_index(mi.skin, null, "RightHand")
+	var bone := RigidWeapon.bind_index(mi.skin, null, String(job["rigid"]["bone"]))
 	var arr := (mi.mesh as ArrayMesh).surface_get_arrays(0)
 	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
@@ -70,10 +82,10 @@ func test_four_garrisons_chief_blade_is_bound_to_the_hand_in_the_packed_model() 
 	for i in verts.size():
 		if RigidWeapon.inside(verts[i], boxes):
 			n += 1
-			assert_int(bones[i * per]).is_equal(hand)
+			assert_int(bones[i * per]).is_equal(bone)
 			assert_float(weights[i * per]).is_equal_approx(1.0, 0.001)
-	assert_int(n).is_greater(500)
 	model.free()
+	return n
 
 
 ## cut: 상자 안 정점을 한 점으로 (바닥에 꺾여 누운 칼끝 → 뾰족한 끝).
