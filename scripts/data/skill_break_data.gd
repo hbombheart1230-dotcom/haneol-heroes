@@ -17,7 +17,9 @@ extends Resource
 
 @export_group("그림 (게이지가 뚝 떨어짐)")
 ## 기술이 게이지를 깎은 자리: 깎인 몫이 한지빛 붓 획으로 남았다가 이 초에 걸쳐 바랜다 (금빛은 무력화 성공만, 빨강은 적 예고만).
-@export var flash_time: float = 0.4
+@export var flash_time: float = 0.5
+## 그 가운데 앞 몫(0~1)은 바래지 않고 또렷이.
+@export var flash_hold: float = 0.4
 @export var flash_color: Color = Color(0.98, 0.95, 0.86)
 ## 깎인 끝자리에 찍는 먹 방울 크기 (막대 높이 × 이 값, 0이면 없음).
 @export var splat_k: float = 2.2
