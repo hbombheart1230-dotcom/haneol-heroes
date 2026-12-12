@@ -3,7 +3,7 @@ extends Resource
 ## 전장마다 적이 더 똑똑해지는 값 (광개토 G안, 사용자 12-13): 영웅이 쉬워진 몫을 적의 판단으로 받는다 (적 체력·피해는 그대로).
 ## 공통 EnemyAIData는 그대로 두고 이 전장(StageTheme.smarts)에서만 덮는다. StageSmarts가 판 시작에 지금 값으로 쥔다.
 
-## 근접 적 동시 공격 수 (EnemyAIData.max_melee_tokens 대신, 0 이하면 공통 값).
+## 근접 적 동시 공격 수 (EnemyAIData.max_melee_tokens 대신 — 공통 4, 0 이하면 공통 값).
 @export var melee_tokens: int = 0
 ## 거리 유지형(궁수) 자리 거리에 더하는 px: 영웅이 다가오면 더 일찍 물러서며 쏜다 (쏘는 거리 trigger_range 420 안에서).
 @export var ranged_keep_add: float = 0.0

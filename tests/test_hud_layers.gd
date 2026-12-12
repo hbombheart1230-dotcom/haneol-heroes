@@ -39,7 +39,7 @@ func test_each_effect_keeps_only_its_layer_busy() -> void:
 ## 층마다 바로 다시 그리는 값을 합치면 전에 Hud 하나가 보던 값과 같다 (영웅 체력·처치·내닫기 칸·낼 기술·단추·판 상태).
 func test_layer_keys_cover_the_old_key() -> void:
 	var hud := _hud()
-	assert_int(hud._badge_key().size()).is_equal(3)
+	assert_int(hud._badge_key().size()).is_equal(4)  # + 되찾기 몫 (광개토 G안 12-13)
 	assert_int(hud._controls_key().size()).is_equal(4)
 	assert_int(hud._status_key().size()).is_equal(2)
 	assert_bool(hud._waves_key()).is_false()

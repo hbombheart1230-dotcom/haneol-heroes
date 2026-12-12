@@ -69,6 +69,9 @@ var _skill_invuln: float = 0.0
 var brace := HeroBrace.new()
 ## 되찾기 (HeroData.rally, 광개토 G안 12-13): 맞은 몫 일부를 때려서 되찾는다.
 var rally := HeroRally.new()
+## 내닫기 끝 무적 남은·전체 시간 (HeroData.dash_after_invuln, 사용자 12-13 A — 먹빛 테두리 EvadeRim).
+var dash_after_left := 0.0
+var dash_after_total := 0.0
 var _dash_dir: Vector2 = Vector2.ZERO
 ## 대시 끝 미끄러짐: 대시가 끝날 때 속도를 이어받아 이 시간(초) 동안 감속 (대시 사이를 매끄럽게).
 @export var dash_glide_time: float = 0.1
@@ -190,7 +193,7 @@ func is_dashing() -> bool:
 
 ## 대시 중, 피격 직후, 회피 무적 중이면 피해를 받지 않는다.
 func is_invulnerable() -> bool:
-	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0 or knock.invulnerable()
+	return is_dashing() or _hurt_cd > 0.0 or _skill_invuln > 0.0 or dash_after_left > 0.0 or knock.invulnerable()
 
 
 ## 추가 무적 부여 (더 긴 쪽 유지).
@@ -310,6 +313,7 @@ func compute_velocity(delta: float) -> Vector2:
 	look_hold = maxf(look_hold - delta, 0.0)
 	brace.tick(delta)
 	rally.tick(hero.rally if hero else null, delta)
+	dash_after_left = maxf(dash_after_left - delta, 0.0)
 	if knock.active() or knock.invulnerable():
 		var kv := knock.step(delta)  # 날기·쓰러짐 동안은 걷기·내닫기 없음 (일어난 뒤 무적만 흐름)
 		if knock.active():

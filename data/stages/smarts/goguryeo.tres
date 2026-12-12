@@ -5,7 +5,7 @@
 [resource]
 resource_name = "고구려 전장 똑똑함"
 script = ExtResource("1_smarts")
-melee_tokens = 4
+melee_tokens = 5
 ranged_keep_add = 60.0
 hunt_from = 1
 hunt_radius = 420.0

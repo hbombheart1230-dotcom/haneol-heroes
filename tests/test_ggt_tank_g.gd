@@ -150,11 +150,12 @@ func test_stage_smarts_data() -> void:
 	var s := load(SMARTS) as StageSmartsData
 	for id in ["manchuria_395", "yodong_402"]:
 		assert_object((load("res://data/stages/%s.tres" % id) as StageTheme).smarts).is_same(s)
-	assert_int(Enemy.AI.max_melee_tokens).is_equal(3)
-	assert_int(StageSmarts.melee_tokens(3)).is_equal(3)
+	var common := Enemy.AI.max_melee_tokens
+	assert_int(s.melee_tokens).is_equal(common + 1)  # 공통보다 하나 더 (둘러싸기)
+	assert_int(StageSmarts.melee_tokens(common)).is_equal(common)
 	assert_float(StageSmarts.ranged_keep_add()).is_equal(0.0)
 	StageSmarts.current = s
-	assert_int(StageSmarts.melee_tokens(3)).is_equal(4)
+	assert_int(StageSmarts.melee_tokens(common)).is_equal(common + 1)
 	assert_float(StageSmarts.ranged_keep_add()).is_equal_approx(60.0, 0.0001)
 	assert_int(s.hunt_from).is_equal(1)
 	for id in ["hansan_1592", "gyeongbokgung_1433", "chochungdo", "silla_relief_400"]:
@@ -170,3 +171,29 @@ func test_ranged_keep_inside_shoot_range() -> void:
 		var d := load("res://data/enemies/%s.tres" % f) as EnemyData
 		if d.preferred_range > 0.0 and d.attack:
 			assert_float(d.preferred_range + s.ranged_keep_add + 40.0).is_less_equal(d.attack.trigger_range)
+
+
+## 내닫기 끝 무적 (사용자 12-13 A): 영웅별 초, 켜져 있을 때만, is_invulnerable가 본다.
+func test_dash_after_invuln() -> void:
+	var want := {"yi_sun_sin": 0.08, "sejong": 0.15, "shin_saimdang": 0.15, "gwanggaeto": 0.25}
+	var da := DashAfterInvulnData.get_default()
+	assert_bool(da.enabled).is_true()
+	for id in want:
+		var h := load("res://data/heroes/%s.tres" % id) as HeroData
+		assert_float(DashAfterInvulnData.seconds(h)).is_equal_approx(want[id], 0.0001)
+	var c := da.rim_color
+	assert_bool(c.r > 0.6 and c.g > 0.4).is_false()  # 금색 아님
+	assert_bool(c.r > 0.6 and c.g < 0.3).is_false()  # 빨강 아님
+	da.enabled = false
+	assert_float(DashAfterInvulnData.seconds(_gw)).is_equal(0.0)
+	da.enabled = true
+	var p := _player(_gw)
+	assert_bool(p.is_invulnerable()).is_false()
+	p.dash_after_total = 0.25
+	p.dash_after_left = 0.25
+	assert_bool(p.is_invulnerable()).is_true()
+	var t := 0.0
+	while t < 0.26:
+		p.compute_velocity(DT)
+		t += DT
+	assert_bool(p.is_invulnerable()).is_false()
