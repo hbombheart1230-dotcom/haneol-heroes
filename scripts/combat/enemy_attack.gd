@@ -1,6 +1,6 @@
 class_name EnemyAttack
 extends RefCounted
-## 적의 예고 공격 상태 머신 (순수 로직). 대기 → 예고 → 타격 → 경직 → 대기.
+## 적의 예고 공격 상태 머신 (순수 로직). 대기 → 예고 → 타격 → 경직 → 대기. 예고 시작·타격 넘김은 EnemyAttackPhase.
 ## 회피 성공(회피 반격의 시작점):
 ## - 예고 중 대시로 예고 영역 밖으로 나가는 그 순간 즉시 (무적·반격이 바로 시작, 실기기 피드백)
 ## - 또는 타격 순간 대시 무적으로 영역 안에서 버텼을 때
@@ -206,51 +206,9 @@ func windup_ratio() -> float:
 	return clampf(1.0 - _timer / maxf(_windup_total, 0.001), 0.0, 1.0) if state == State.WINDUP else 0.0
 
 
-## 겨눔(예고) 시작. 준비(READY)일 때만 (대형 FormationBrain은 거리·쿨다운·동시 상한을 보지 않고 모두 같은 순간 부른다).
+## 겨눔(예고) 시작. 준비(READY)일 때만 (대형 FormationBrain은 거리·쿨다운·동시 상한을 보지 않고 모두 같은 순간 부른다, EnemyAttackPhase.begin).
 func begin_windup(self_pos: Vector2, player: Player) -> bool:
-	if state != State.READY or player == null or TellUnderUi.banner_holding() or not EnemyLeap.can_start(data):  # 첫 띠 동안은 대형·맞서기 겨눔도 시작 않음 (12-07), 뛰기·땅굴은 동시 2개까지 (모든 시작 길)
-		return false
-	if is_shoot() and shot_gate.is_valid() and not bool(shot_gate.call(self_pos)):  # 대형 일제 사격·북 사격도 여기를 지난다
-		return false
-	# 이어 달리는 돌진: 앞 방향에서 꺾을 수 있는 만큼만. 앞 돌진이 벽에 막혔으면 제한 없이 (벽 쪽으로만 겨눠 제자리에 서던 것, 독립 검토 ef91c1f8)
-	var turn_from := aim_dir if _chained and data.chain_turn_max_deg > 0.0 and not last_charge_clipped else Vector2.ZERO
-	state = State.WINDUP
-	windup_serial += 1
-	windups_started += 1
-	_chain_hit = _chained
-	_chained = false
-	first_shot_free = false  # 첫 예고에만 박자를 건너뛴다
-	if guard_next:
-		_armor_left = maxf(_armor_left, data.windup + 0.05)
-		guard_next = false
-	active_windups += 1
-	var w := TellShowData.get_default().windup_for(data, tell_level)  # 난이도별 예고 보이기 (나: 짧게, 기본은 data.windup 그대로)
-	_timer = w
-	if data.draw_name != "" and first_use.has(data.draw_name):  # 처음 쓰는 뽑기 기술: 외침 + 예고 더 길게
-		_timer += float(first_use[data.draw_name])
-		first_use.erase(data.draw_name)
-		if on_first_use.is_valid():
-			on_first_use.call(data)
-	_windup_total = _timer
-	escape_blocked = Callable()  # 새 예고: 함께 깔릴 표시가 다시 넣는다
-	target_point = player.global_position
-	if lead_k > 0.0 and not is_shoot() and w >= lead_min_windup:  # 영웅이 가던 쪽 앞을 겨눈다 (예고 그림도 그 자리, 실제 예고 길이로)
-		target_point += (player.velocity * w * lead_k).limit_length(lead_max)
-	elif shot_lead_k > 0.0 and is_shoot():
-		target_point += SmartMoves.shot_lead(player.velocity, w, self_pos.distance_to(target_point), data.projectile_speed, shot_lead_k, shot_lead_max, float(get_meta(&"lead_err_deg", 0.0)))
-	aim_origin = self_pos
-	walkup_px = clampf(self_pos.distance_to(player.global_position) - data.trigger_range, 0.0, _walkup())
-	if walkup_px > 0.0 and ai:  # 걸어서 시작했으면 한 걸음 더 들어가 친다 (영웅이 예고 끝이 아니라 안쪽에)
-		walkup_px += ai.walkup_depth
-	var to_p := target_point - self_pos
-	aim_dir = to_p.normalized() if to_p.length_squared() > 0.01 else Vector2.DOWN
-	if turn_from != Vector2.ZERO:  # 만주 말 돌진: 영웅 쪽으로 chain_turn_max_deg까지만 꺾는다
-		var lim := deg_to_rad(data.chain_turn_max_deg)
-		aim_dir = turn_from.rotated(clampf(turn_from.angle_to(aim_dir), -lim, lim))
-	aim_origin += aim_dir * walkup_px  # 걸어 도착할 자리부터 예고가 뜬다
-	_evaded = false
-	_was_inside = contains(player.global_position)
-	return true
+	return EnemyAttackPhase.begin(self, self_pos, player)
 
 
 ## 반환: 이번 틱의 결과 (타격이 일어난 틱에만 NONE 이외).
@@ -264,38 +222,10 @@ func tick(delta: float, self_pos: Vector2, player: Player) -> Result:
 		_last_dist = self_pos.distance_to(player.global_position)
 	match state:
 		State.READY:
-			if player and not player.is_dead() and _cooldown <= 0.0 and hold_left <= 0.0 \
-					and (_chained or self_pos.distance_to(player.global_position) <= data.trigger_range + _walkup()) \
-					and (not start_check.is_valid() or bool(start_check.call(self_pos))) \
-					and (_chained or not beat_hold.is_valid() or not bool(beat_hold.call())) \
-					and (data.bypass_cap or data.volley or active_windups + WindupReserve.slots() < max_concurrent) 					and (not data.volley or first_shot_free or EnemyBrain.volley_open(ai, now_sec())) \
-					and (_chained or not hush_hold.is_valid() or not bool(hush_hold.call())) 					and (_chained or not big_defer.is_valid() or not bool(big_defer.call())):
+			if EnemyAttackPhase.may_start(self, self_pos, player):
 				begin_windup(self_pos, player)
 		State.WINDUP:
-			# 사격·충격파는 예고 중에도 자기 위치를 따라간다 (밀려나도 원이 몸을 따라감, Codex c1b3e34 지적).
-			if is_shoot() or data.kind == EnemyAttackData.Kind.SHOCKWAVE:
-				aim_origin = self_pos
-			if not is_shoot():
-				_check_escape(player)
-			_timer -= delta
-			if _timer <= 0.0 and late_hold > 0.0 and not _holding and not _chain_hit and not is_shoot():  # 늦게 치기: 고리가 다 찬 채 한 박자 (끝 번쩍임이 한 번 더)
-				_holding = true
-				_timer = late_hold
-				return Result.NONE
-			if _timer <= 0.0:
-				var r := Result.FIRED if is_shoot() else strike(player)
-				_end_windup()
-				state = State.RECOVER
-				_timer = data.recovery
-				if r != Result.HIT and data.miss_recovery > 0.0:  # 빗나간 돌진: 크게 미끄러져 빈틈
-					_timer = data.miss_recovery
-				_recover_total = _timer
-				_skip_follow = data.follow_if_evaded and r == Result.HIT  # 피한 자리 이어 치기는 맞았으면 없음 (어려움 읽는 수)
-				_cooldown = data.follow_gap if data.follow_up and not _skip_follow else data.cooldown
-				_since_strike = 0.0
-				last_kind = BossPatternPicker.shape_of(data)
-				last_struck = data
-				return r
+			return EnemyAttackPhase.windup_tick(self, delta, self_pos, player)
 		State.RECOVER:
 			_timer -= delta
 			if _timer <= 0.0:
