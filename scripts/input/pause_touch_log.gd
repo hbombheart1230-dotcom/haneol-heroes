@@ -1,0 +1,39 @@
+class_name PauseTouchLog
+extends Node
+## 판이 멈춘 동안(나무 일시정지) 온 손가락 누름·뗌을 적어 둔다 (TouchController의 자식, 멈춤 중에도 돈다).
+## TouchController는 멈춤 동안 입력을 못 받아, 광폭 멈춤(FrenzyFreeze)이 풀릴 때 적힌 것을 차례로 넣는다
+## (사용자 12-13 "모았는데 안터지는 경우": 풀리며 입력을 다 지워 쥔 모으기가 사라지고, 멈춘 동안 뗀 손도 놓쳤다).
+## 이벤트를 먹지 않는다 (그림 화면·단추는 그대로 받는다). 끌기는 적지 않는다 (풀린 뒤 다음 끌기가 자리를 잡는다).
+
+var _events: Array = []  # [InputEventScreenTouch, 시각(초)]
+
+
+func _init() -> void:
+	name = "PauseTouchLog"
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _input(event: InputEvent) -> void:
+	note(event, Time.get_ticks_usec() / 1_000_000.0)
+
+
+## 멈춘 동안의 누름·뗌만 적는다 (시험이 직접 부른다).
+func note(event: InputEvent, time: float) -> void:
+	if not (event is InputEventScreenTouch) or not is_inside_tree() or not get_tree().paused:
+		return
+	_events.append([event.duplicate(), time])
+
+
+func size() -> int:
+	return _events.size()
+
+
+## 적힌 것을 넘기고 비운다.
+func take() -> Array:
+	var out := _events
+	_events = []
+	return out
+
+
+func clear() -> void:
+	_events.clear()

@@ -37,10 +37,13 @@ var _cancel_wait := -1.0
 var _cancel_index := -1
 var _cancel_time := 0.0
 var _focused := true
+## 판이 멈춘 동안 온 누름·뗌 (광폭 멈춤이 풀릴 때 resume_after_pause가 넣는다).
+var pause_log := PauseTouchLog.new()
 
 
 func _init() -> void:
 	add_to_group(GROUP)
+	add_child(pause_log)
 
 
 func _ready() -> void:
