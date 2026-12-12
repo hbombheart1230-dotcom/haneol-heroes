@@ -17,7 +17,7 @@ static var _cache := {}
 ## stage_id: 영웅이 자라는 무대 (원정 조합은 그 무대 물결로 — 실제 원정 판과 같게). 비면 자기 무대.
 static func take(suite: Node, hero_id: String, s: int, at: At, stage_id: String = "") -> Array:
 	var stage := stage_id if stage_id != "" else String(STAGE_OF[hero_id])
-	var key := "%s/%s/%d/%d" % [hero_id, stage, s, at]
+	var key := "%s/%s/%d/%d/%s" % [hero_id, stage, s, at, OS.get_environment("HH_PICK_POLICY")]  # 고르기 방식 탐침이 방식마다 다른 판
 	if _cache.has(key):
 		return _cache[key]
 	var st := ResourceLoader.load("res://data/stages/%s.tres" % stage, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as StageTheme
