@@ -59,6 +59,7 @@
 P0 제외: 영웅 4인 전체, 스토리 캠페인, 수집, 장비, 성장, 서버, 광고·결제, 멀티플레이, 정식 그래픽. (성장은 사용자 결정으로 3단계에서 런 안 성장만 추가)
 
 ### 보류 항목 (나중에)
+- 알려진 시험 순서 누수 (19.2d, 19.2.1에서): `test_gwanggaeto_third_pull::test_pulls_about_px_toward_the_swing`이 관련 lane 전체에서만 실패 (1.25px, 기대 20~26), 혼자는 통과. 와키자카 A의 BossPresence GameTime.stop(타격 멈춤 0.05배·예고 느림)이 GameTime의 static _stop_until_ms(실제 시간)에 남아 다음 스위트로 넘어감 — 그 시험 before()나 공용 훅에서 GameTime 멈춤 상태를 비울 것. 게임에선 보통 타격 멈춤이라 시험만의 문제
 - 새 영웅 디자인(`assets/concept/redesign/heroes`, 2026-11-21)에 맞춰 나중에 따로: 입장 그림(2026-11-24 사용자 그림으로 교체됨) + 앱 아이콘(`tools/art/make_icons.py`가 입장 그림에서 자동). 광개토 이야기 첫 장면(`assets/intro/gwanggaeto/s1.png`)도 옛 디자인. 오프닝 영상은 그 뒤
 - 강화 카드 그림 12개(기술에 안 묶인 체력·기본 공격·이동·대시 강화)는 기존 그림을 얹은 임시 그림. GPT 그림을 받으면 `assets/concept/upgrade_icons/`에 넣고 `tools/art/make_upgrade_icons.py` 재실행 (프롬프트: `docs/upgrade_icon_prompts.md`)
 
