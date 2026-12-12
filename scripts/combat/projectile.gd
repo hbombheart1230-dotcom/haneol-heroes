@@ -144,8 +144,8 @@ func _on_area_entered(area: Area2D) -> void:
 				Feedback.instance.play(&"mat_blunt", 0.05, 1.3)
 			queue_free()
 			return
-	var en2 := area.get_parent() as Enemy if area is HurtBox2D and has_meta(BossSkillBreak.KIND) else null
-	BossSkillBreak.mark(en2, int(get_meta(BossSkillBreak.KIND, 0)))  # 기술 탄: 피해 동안 기술 종류를 붙인다
+	var en2 := MetaRef.valid(area.get_parent()) as Enemy if area is HurtBox2D and has_meta(BossSkillBreak.KIND) else null
+	BossSkillBreak.mark(en2, int(get_meta(BossSkillBreak.KIND, 0)))  # 기술 탄: 피해 동안 기술 종류를 붙인다 (풀린·풀릴 적은 안 붙임)
 	super(area)
 	BossSkillBreak.clear(en2)
 

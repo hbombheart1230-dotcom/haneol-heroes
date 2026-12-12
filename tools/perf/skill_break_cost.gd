@@ -1,11 +1,10 @@
 extends SceneTree
 ## 기술 무력화 그림(BossSkillBreak 깎인 자리: 한지빛 획 + 먹 방울, 메인 12-13) 그리기 비용 (규칙 12-02: 켰을 때·껐을 때).
 ## 와키자카를 세워 두고 30프레임마다 같은 기술 맞음(피해 40, SKILL)을 넣으며 끔·켬 묶음을 번갈아 n묶음 프레임씩, 맞음 뒤 20프레임만 잰다.
-## 끔 = SkillBreakData.enabled 거짓 (그림·배율 없음, 게이지는 지금 규칙으로 깎임). 게이지는 깨지지 않게 크게 둔다.
+## 끔 = 이 우두머리 사본에만 건 SkillBreakData 사본의 enabled 거짓 (공유 skill_break.tres는 안 건드림). 게이지는 깨지지 않게 크게 둔다.
 ## godot --path . --resolution 720x1280 -s res://tools/perf/skill_break_cost.gd -- [무대] [영웅] [frames] [out 폴더]
 ## 결과 줄: SKILLBREAKCOST off|on frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n>
 
-var SB: SkillBreakData = preload("res://data/combat/skill_break.tres")
 
 
 func _initialize() -> void:
@@ -29,6 +28,12 @@ func _run() -> void:
 	sp.waves.phase = WaveRunner.Phase.BOSS
 	sp.active = true
 	var e := sp.spawn_boss()
+	var sb := (load("res://data/combat/skill_break.tres") as SkillBreakData).duplicate() as SkillBreakData  # 이 도구만의 사본
+	var d := e.data.duplicate() as EnemyData
+	d.boss_feel = e.data.boss_feel.duplicate() as BossFeelData
+	d.boss_feel.frame = e.data.boss_feel.frame.duplicate() as BossFrameData
+	d.boss_feel.frame.skill_break = sb
+	e.data = d
 	for c in sp.breather.get_connections():
 		sp.breather.disconnect(c["callable"])
 	var hold := func() -> void:
@@ -44,7 +49,7 @@ func _run() -> void:
 	for i in n * 2:  # 30프레임 묶음마다 끔·켬을 번갈아 (장면 흔들림이 한쪽에 몰리지 않게)
 		var on := (i / 30) % 2 == 1
 		if i % 30 == 0 and is_instance_valid(e):
-			SB.enabled = on
+			sb.enabled = on
 			e.poise.gauge = 0.0
 			e.poise.gauge_max = 400.0
 			e.remove_meta(BossSkillBreak.CUT)
@@ -69,5 +74,4 @@ func _run() -> void:
 		var a3: Array = acc[on]
 		print("SKILLBREAKCOST %s frames %d draws_avg %.1f draws_max %d prims_avg %d prims_max %d" % ["on" if on else "off", a3[2],
 			a3[0] / maxf(a3[2], 1.0), a3[3], roundi(a3[1] / maxf(a3[2], 1.0)), a3[4]])
-	SB.enabled = true
 	quit()

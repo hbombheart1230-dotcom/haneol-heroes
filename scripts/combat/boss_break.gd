@@ -89,10 +89,8 @@ static func on_damage(e: Enemy, applied: int, heavy: bool, d: BossBreakData = DA
 	var kind := BossSkillBreak.pending(e)
 	var amount := float(applied) * d.damage_k * BossSkillBreak.factor(sb, kind, hm) * hit_mult(e)  # 기술 무력화: 기술은 heavy_mult 대신 종류별 배율
 	var before := ratio(e, d)
-	var feel := e.data.boss_feel
-	var frac := amount / (feel.break_gauge_mult if feel and feel.break_gauge_mult > 0.0 else 1.0) / maxf(e.poise.gauge_max, 1.0)  # 체크 배율 전 몫
 	chip(e, amount, d)
-	BossSkillBreak.note(e, kind, before, frac, sb)  # 시뮬 기록 + 깎인 자리 그림
+	BossSkillBreak.note(e, kind, before, sb)  # 시뮬 기록 (실제 깎인 몫) + 깎인 자리 그림
 
 
 ## 게이지를 amount만큼 깎는다. 다 깎이면 무력화.

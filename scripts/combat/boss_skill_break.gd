@@ -10,7 +10,7 @@ enum Kind { NONE, SKILL, COUNTER, FULL }
 const KIND := &"skill_break_kind"
 ## 마지막으로 기술이 깎은 자리 [판 시각, 깎기 전 게이지 비율] (그림용).
 const CUT := &"skill_break_cut"
-## 시뮬 기록 [기술 맞음 수, 기술이 깎은 게이지 몫 합, 평타 맞음 수, 평타가 깎은 몫 합] (몫 = 게이지 크기 비율, 체크 배율 전).
+## 시뮬 기록 [기술 맞음 수, 기술이 실제로 깎은 게이지 몫 합, 평타 맞음 수, 평타가 깎은 몫 합] (몫 = 게이지 비율 변화).
 const STATS := &"skill_break_stats"
 
 
@@ -50,7 +50,7 @@ static func data_of(e: Enemy) -> SkillBreakData:
 
 
 static func mark(en: Enemy, kind: int) -> void:
-	if en and kind != Kind.NONE:
+	if kind != Kind.NONE and en and is_instance_valid(en) and not en.is_queued_for_deletion():
 		en.set_meta(KIND, kind)
 
 
@@ -63,14 +63,16 @@ static func pending(e: Enemy) -> Kind:
 	return int(e.get_meta(KIND, Kind.NONE)) as Kind
 
 
-## 받은 피해 하나가 깎은 몫 (BossBreak.on_damage): 기록 + 기술이면 그림 자리.
-static func note(e: Enemy, kind: Kind, before: float, frac: float, d: SkillBreakData) -> void:
+## 받은 피해 하나가 실제로 깎은 몫 (BossBreak.on_damage, before = 깎기 전 게이지 비율): 기록 + 기술이면 그림 자리.
+## 몫 = 깎기 전 − 뒤 비율 (창 밖·잠금으로 안 깎였으면 0, 체크 배율 포함, 깨졌으면 남은 몫 전부).
+static func note(e: Enemy, kind: Kind, before: float, d: SkillBreakData) -> void:
+	var cut_now := before if BossBreak.broken(e) else maxf(before - BossBreak.ratio(e), 0.0)
 	var s: Array = e.get_meta(STATS, [0, 0.0, 0, 0.0])
 	var i := 0 if kind != Kind.NONE else 2
 	s[i] = int(s[i]) + 1
-	s[i + 1] = float(s[i + 1]) + frac
+	s[i + 1] = float(s[i + 1]) + cut_now
 	e.set_meta(STATS, s)
-	if d and kind != Kind.NONE and before - BossBreak.ratio(e) >= d.min_cut and not BossBreak.broken(e):
+	if d and kind != Kind.NONE and cut_now >= d.min_cut and not BossBreak.broken(e):
 		e.set_meta(CUT, [EnemyAttack.now_sec(), before])
 
 

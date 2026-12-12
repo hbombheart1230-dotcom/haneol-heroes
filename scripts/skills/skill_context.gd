@@ -172,29 +172,15 @@ func impact(pos: Vector2, dir: Vector2 = Vector2.ZERO, radius: float = 0.0, fit_
 	if v.has_bolt() and fx:
 		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
 		fx.add_bolt(pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time, bs[0], v.bolt_segments,
-			v.bolt_jitter, _bolt_alpha(v), bs[1], bs[2])
-		_accent_arc(v, pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time)
+			v.bolt_jitter, SkillCtxFx.bolt_alpha(self, v), bs[1], bs[2])
+		SkillCtxFx.accent_arc(self, v, pos + Vector2(0, -v.bolt_height), pos, v.bolt_width, v.bolt_time)
 	if dir.length_squared() < 0.0001 and v.piece_count > 0 and player:
 		dir = player.facing  # 조각은 바라보는 방향부터 휘감는다 (SweepRun과 같은 시작)
 	Feedback.vfx_burst(v, pos, dir, skill.vfx_level, fit_radius if fit_radius >= 0.0 else radius,
 		radius if fit_radius >= 0.0 else 0.0)
-	_edge_marks(v, pos, fit_radius if fit_radius >= 0.0 else radius)
+	SkillCtxFx.edge_marks(self, v, pos, fit_radius if fit_radius >= 0.0 else radius)
 	Feedback.impact_haptic()
 	SkillStageFx.play(skill.impact_sfx, 0.06)
-
-
-## 판정 끝 그림이 화면 상한에 막혀 작으면 판정 둘레에 작은 그림을 찍는다 (SkillVfxData.edge_mark_vfx).
-func _edge_marks(v: SkillVfxData, pos: Vector2, reach: float) -> void:
-	if v.edge_mark_vfx == null or reach <= 0.0 or Feedback.instance == null or Feedback.instance.decals == null:
-		return
-	var dec := Feedback.instance.decals
-	var pl := FxCoverage.plan(v, skill.vfx_level, reach, dec.pieces.stage, FxCoverage.view_width(dec))
-	if float(pl["size"]) * v.art_fill * 0.5 >= reach * 0.97:
-		return  # 그림이 판정 끝까지 닿는다
-	var n := maxi(ceili(TAU * reach / maxf(v.edge_mark_spacing, 10.0)), 6)
-	for i in n:
-		var d := Vector2.from_angle(TAU * i / n)
-		Feedback.vfx_burst(v.edge_mark_vfx, pos + d * reach, d, skill.vfx_level)
 
 
 ## 지연 기술의 예고 (vfx_impact.gather_*): 떨어질·펼쳐질 자리로 기운이 모인다.
@@ -240,16 +226,6 @@ func strip(a: Vector2, b: Vector2, hit_width: float = -1.0) -> void:
 		Feedback.vfx_strip_for(skill.vfx_impact, a, b, skill.vfx_level, hit_width)
 
 
-## 덧색 잔번개 (SkillVfxData.accent_every > 0): 번개 가운데서 갈라져 끝으로 가는 가는 줄 하나 (굵기 0.22배·길이 30%, 면적 ≈ 6%; 12-09 Codex '푸른 호 짧게').
-## 광개토 금빛 번개 사이 푸른 잔번개 (사용자 12-09 '푸른 번개는 아주 포인트만').
-func _accent_arc(v: SkillVfxData, a: Vector2, b: Vector2, width: float, duration: float) -> void:
-	if v.accent_every <= 0 or fx == null:
-		return
-	var side := (b - a).orthogonal().normalized() * v.bolt_jitter * 0.6 * VfxRng.range_f(-1.0, 1.0)
-	fx.add_bolt(a.lerp(b, v.accent_arc_from) + side, b, maxf(width * v.accent_arc_width, 2.0), duration * v.accent_arc_time, v.accent_color,
-		maxi(v.bolt_segments / 3, 2), v.bolt_jitter * 0.8, _bolt_alpha(v))
-
-
 ## a→b 번개 줄기 (vfx_impact에 번개 설정이 있으면 꺾인 번개, 없으면 붓 획). 연쇄·벼락길에 쓴다.
 func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -> void:
 	if fx == null:
@@ -257,17 +233,10 @@ func bolt(a: Vector2, b: Vector2, width: float, duration: float, color: Color) -
 	var v := skill.vfx_impact if skill else null
 	if v and v.has_bolt():
 		var bs := LookDecor.bolt_style(v)  # 기술 모습 성장: 색·먹 그림자
-		fx.add_bolt(a, b, width, duration, bs[0], v.bolt_segments, v.bolt_jitter, _bolt_alpha(v), bs[1], bs[2])
-		_accent_arc(v, a, b, width, duration)
+		fx.add_bolt(a, b, width, duration, bs[0], v.bolt_segments, v.bolt_jitter, SkillCtxFx.bolt_alpha(self, v), bs[1], bs[2])
+		SkillCtxFx.accent_arc(self, v, a, b, width, duration)
 	else:
 		fx.add_slash(a, b, width, duration, color)
-
-
-## 번개 줄기 진하기: 기술 모습 단계 모양(SkillStageLook.bolt_alpha)이 그 단계에서 흐리게 하면 낮춘다 (보통 1).
-func _bolt_alpha(v: SkillVfxData) -> float:
-	if v.stage_look == null or skill == null:
-		return 1.0
-	return v.stage_look.bolt_alpha_at(SkillGrowthData.get_default().stage_of(skill.vfx_level))
 
 
 ## 화면 흔들림 (Feedback이 없으면 아무 일도 안 함).
