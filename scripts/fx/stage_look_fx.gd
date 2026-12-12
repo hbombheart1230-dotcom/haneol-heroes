@@ -31,7 +31,7 @@ static func play(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, fit_ra
 	if f == null or d == null or d.stage_look == null or not d.growth or d.stage_look.pick == SkillStageLook.Pick.OFF:
 		return
 	var stage := SkillGrowthData.get_default().stage_of(level)
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	var fresh := {}
 	for it in plan(d.stage_look, stage, pos, dir, fit_radius):
 		var acc: StageAccent = it["accent"]

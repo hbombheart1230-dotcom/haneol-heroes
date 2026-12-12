@@ -31,7 +31,7 @@ const MAX_DEPTH := 10
 static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = []) -> Dictionary:
 	if not enabled or parent == null:
 		return {}
-	var t0 := Time.get_ticks_usec()
+	var t0 := PromoClock.usec()
 	var more := extra.filter(func(r: Variant) -> bool: return r != null) if not skip.has("extra") else []
 	var found := collect(roots(hero, stage) + more)
 	prepare(found)
@@ -41,7 +41,7 @@ static func run(parent: Node, hero: HeroData, stage: StageTheme, extra: Array = 
 		layer.words = found["words"]
 		layer.texts = warm_texts(hero, stage, parent.get_viewport().get_visible_rect().size.x if parent.is_inside_tree() else 0.0)
 		parent.add_child(layer)
-	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	last_ms = (PromoClock.usec() - t0) / 1000.0
 	last_counts = "%s textures %d vfx %d sheets %d words %d" % [hero.id if hero else &"-", found["textures"].size(),
 		found["vfx"].size(), found["sheets"].size(), found["words"].size()]
 	return found
@@ -58,12 +58,12 @@ static func roots(hero: HeroData, stage: StageTheme) -> Array:
 	var out: Array = [hero, stage, Feedback.feel_data(), RangedFeelData.get_default(), DeathStyleData.get_default(),
 		BrushFlickData.get_default(), SkillHitFeelData.get_default(), SkillStageFeel.get_default()]
 	_keep.clear()
-	var tl := Time.get_ticks_usec()
+	var tl := PromoClock.usec()
 	for path in lazy_paths():  # 새 설정 자원이 늘어도 목록을 손으로 고치지 않는다 (싸우는 중 load 0: tools/perf/hitch_events.gd)
 		var res := load(path)
 		_keep.append(res)
 		out.append(res)
-	lazy_ms = (Time.get_ticks_usec() - tl) / 1000.0
+	lazy_ms = (PromoClock.usec() - tl) / 1000.0
 	return out.filter(func(r: Variant) -> bool: return r != null)
 
 

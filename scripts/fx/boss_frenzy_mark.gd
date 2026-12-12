@@ -21,7 +21,7 @@ static func tick(e: Enemy) -> void:
 		var at := e.global_position + Vector2(0, -e.body_radius * e.size_mult * 1.2)
 		fb.fx.add_fall(WASH, at + Vector2(0, -40), at + Vector2(0, -40), 2.6, 360.0, 0.0, Color(0.01, 0.01, 0.03, 0.9))  # 글 뒤 먹 번짐 (메인 12-10)
 		fb.fx.add_label(at, "광폭 · 무적", Color(1.0, 1.0, 1.0), 80, 2.6)
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	if now < float(e.get_meta(NEXT, 0.0)):
 		return
 	e.set_meta(NEXT, now + EVERY)

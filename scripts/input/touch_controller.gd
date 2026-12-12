@@ -50,7 +50,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if handle_event(event, Time.get_ticks_usec() / 1_000_000.0):
+	if handle_event(event, PromoClock.usec() / 1_000_000.0):
 		get_viewport().set_input_as_handled()
 
 

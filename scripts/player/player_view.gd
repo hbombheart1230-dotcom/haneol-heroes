@@ -337,11 +337,11 @@ var _light_until_ms: int = 0
 
 
 func _on_light_hurt(_amount: int) -> void:
-	_light_until_ms = Time.get_ticks_msec() + int(DeathBeatData.get_default().light_flash_time * 1000.0)
+	_light_until_ms = PromoClock.msec() + int(DeathBeatData.get_default().light_flash_time * 1000.0)
 
 
 func hurt_tint(tint: Color) -> Color:
-	if Time.get_ticks_msec() < _light_until_ms and not player.is_dashing() and not player.is_dead():
+	if PromoClock.msec() < _light_until_ms and not player.is_dashing() and not player.is_dead():
 		return DeathBeatData.get_default().light_flash_color
 	if player.hurt_time_left() <= 0.0 or player.is_dashing() or player.is_dead():
 		return tint

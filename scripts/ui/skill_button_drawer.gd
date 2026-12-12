@@ -65,7 +65,7 @@ static func _draw_button(canvas: CanvasItem, controller: TouchController, sc: Sk
 	canvas.draw_circle(center, r, Color(0, 0, 0, 0.35))
 	_draw_face(canvas, def, base, center, r * 0.86, can_use, sc.cooldown_ratio(slot))
 	if sc.input.state == SkillInput.State.CHARGING:
-		var c := sc.input.charge_ratio(Time.get_ticks_usec() / 1_000_000.0)
+		var c := sc.input.charge_ratio(PromoClock.usec() / 1_000_000.0)
 		canvas.draw_arc(center, r * 0.95, -PI / 2, -PI / 2 + TAU * maxf(c, 0.02), 40, Color(1, 1, 1, 0.95), 8.0)
 	elif sc.input.is_from(SkillInput.Source.BUTTON):
 		canvas.draw_arc(center, r * 0.95, 0, TAU, 40, Color(1, 1, 1, 0.5), 4.0)
@@ -123,6 +123,6 @@ static func _draw_synergy_glow(canvas: CanvasItem, def: SkillDef, center: Vector
 		var m := s.effect as SynergyMark
 		if m and m.glow_button and m.bonus_skill == def.id:
 			col = m.glow_color
-	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * 7.0)
+	var pulse := 0.5 + 0.5 * sin(PromoClock.msec() / 1000.0 * 7.0)
 	canvas.draw_circle(center, r * (1.35 + 0.1 * pulse), Color(col, col.a * (0.18 + 0.14 * pulse)))
 	canvas.draw_arc(center, r * (1.18 + 0.08 * pulse), 0.0, TAU, 40, col, 3.0, true)

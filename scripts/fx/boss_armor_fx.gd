@@ -15,7 +15,7 @@ static func on_blocked_hit(e: Enemy) -> void:
 	var fb := Feedback.instance
 	if fb == null or fb.fx == null:
 		return
-	var now := Time.get_ticks_msec() / 1000.0
+	var now := PromoClock.msec() / 1000.0
 	if now - _last < GAP:
 		return
 	_last = now

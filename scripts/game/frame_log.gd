@@ -54,7 +54,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var now := Time.get_ticks_usec()
+	var now := PromoClock.usec()
 	var physics := Engine.get_physics_frames()
 	if _last_usec > 0:  # 판이 끝난 그 프레임(마무리 연출·기록 저장)도 한 번은 적는다
 		book.add((now - _last_usec) / 1000.0, _info.bind(physics - _last_physics))
@@ -109,7 +109,7 @@ func write() -> void:
 		return
 	if path == "":
 		DirAccess.make_dir_recursive_absolute(dir)
-		path = "%s/run_%s_%d.csv" % [dir, Time.get_datetime_string_from_system().replace(":", "-"), Time.get_ticks_msec()]
+		path = "%s/run_%s_%d.csv" % [dir, Time.get_datetime_string_from_system().replace(":", "-"), PromoClock.msec()]
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return

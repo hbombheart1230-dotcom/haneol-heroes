@@ -302,7 +302,7 @@ func _marker() -> ChargeMarker:
 
 
 func _physics_process(delta: float) -> void:
-	tick(delta, Time.get_ticks_usec() / 1_000_000.0)
+	tick(delta, PromoClock.usec() / 1_000_000.0)
 	ChargeView.tick(self, delta)
 	finisher_cue.tick(self, delta)
 	queue_redraw()
