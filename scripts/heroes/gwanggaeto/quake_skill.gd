@@ -17,6 +17,8 @@ extends SkillDef
 ## 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원 + 날리기'): 있으면 원 대신 겨눈 쪽(SkillAim.cone_dir) 부채만 친다 —
 ## 닿는 끝 radius × fan.reach_mult (성장 배율 그대로), 뒤는 못 맞힘. 그림은 FanWaveFx 금(radial). 비면 예전 원.
 @export var fan: FanWaveData
+## 화면 흔들림 배율 (박자마다 흔들림 × 이것). 사용자 12-13 '4타 범위·이펙트 키워': 범위 ×1.3과 같은 비율.
+@export var shake_mult: float = 1.0
 @export_group("박자 (BeatHits, 쿵-쾅)")
 ## 적마다 타수 (1이면 예전처럼 한 번에), 타 사이(초), 마지막 타 비중.
 @export var beats: int = 2
@@ -99,7 +101,7 @@ func _ring(ctx: SkillContext, center: Vector2, scale: float, shake: float) -> vo
 	if ctx.fx and range_rings and fan == null:
 		ctx.fx.add_ring(center, radius * scale, 0.4, fx_color)
 		ctx.fx.add_ring(center, radius * 0.5 * scale, 0.25, Color(1, 1, 1))
-	ctx.shake(shake)
+	ctx.shake(shake * shake_mult)
 
 
 class AftershockRun extends SkillRun:
