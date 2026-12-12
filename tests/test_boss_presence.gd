@@ -15,6 +15,7 @@ func test_numbers() -> void:
 		assert_float(f.tell_slow_time).is_equal(0.15)
 		assert_float(f.tell_zoom).is_greater(1.0)
 		assert_float(f.plant_scale).is_equal(2.0)
+		assert_float(f.drag_ink_min_move).is_equal(2.0)  # 끌린 자국 문턱 (데이터, 예전 코드 값 그대로)
 	assert_float(WAKI.boss_feel.frenzy_push.push_distance).is_equal(440.0)
 	assert_float(WAKI.boss_feel.frenzy_pull.pull_distance).is_equal(440.0)
 	assert_float(load("res://data/enemies/frenzy/hansan_chain_pull.tres").pull_distance).is_equal(220.0)  # 다른 장수 그대로

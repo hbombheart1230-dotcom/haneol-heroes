@@ -149,6 +149,8 @@ extends Resource
 @export var drag_ink_life: float = 0.9
 @export var drag_ink_step: float = 0.04
 @export var drag_ink_color: Color = Color(0.07, 0.06, 0.05, 0.75)
+## 끌린 자국은 발이 이만큼(px)보다 더 움직여야 한 획 더 찍는다 (제자리 점 막기).
+@export var drag_ink_min_move: float = 2.0
 ## 큰 수 예고 시작: 카메라 당김(줌 배율, 1 = 끔)·당기는 초·머무는 초·돌아오는 초, 느린 시간 배율·초 (0 = 끔).
 @export var tell_zoom: float = 1.05
 @export var tell_zoom_in: float = 0.12
