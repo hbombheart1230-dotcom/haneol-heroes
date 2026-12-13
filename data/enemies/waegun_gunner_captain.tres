@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/waegun_gunner/waegun_gunner.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/vfx/enemy_muzzle.tres" id="muzzle"]
-[ext_resource type="Resource" path="res://data/enemies/feel/hansan_mid_group_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/enemies/feel/hansan_gunner_captain_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/behaviour/hansan_gun_shift.tres" id="shift"]
 
@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/lead_shot.tres" id="g_lead_shot"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
 kind = 1
@@ -75,10 +76,36 @@ projectile_speed = 820.0
 projectile_range = 650.0
 projectile_radius = 14.0
 kite_while_aiming = 0.5
+move_name = "철포 3연"
 strike_sfx = &"e_gun"
 fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
+
+[sub_resource type="Resource" id="Ball_marks"]
+script = ExtResource("mark")
+shape = 0
+place = 0
+count = 3
+spread = 175.0
+radius = 75.0
+
+[sub_resource type="Resource" id="Ball_rain"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 600.0
+min_range = 280.0
+windup = 1.0
+radius = 75.0
+damage = 18
+cooldown = 4.0
+recovery = 0.6
+bypass_cap = true
+marks = SubResource("Ball_marks")
+strike_sfx = &"e_gun"
+move_name = "철환 비"
 
 [resource]
 script = ExtResource("1_enemy")
@@ -97,7 +124,7 @@ contact_damage = 0
 body_radius = 26.0
 reach_px = 20.0
 color = Color(0.35, 0.75, 0.4, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("Shot_1")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Shot_1"), SubResource("Ball_rain")])
 preferred_range = 320.0
 knockback_scale = 0.15
 stun_scale = 0.5

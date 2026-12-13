@@ -8,13 +8,45 @@
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="6_gunner"]
-[ext_resource type="Resource" path="res://data/enemies/feel/manchuria_mid_group_feel.tres" id="feel"]
+[ext_resource type="Resource" path="res://data/enemies/feel/manchuria_shaman_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark"]
+[ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="patch"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")
 radius = 210.0
 field_slow_mult = 0.6
+
+[sub_resource type="Resource" id="Ring_marks"]
+script = ExtResource("mark")
+count = 6
+spread = 230.0
+radius = 70.0
+
+[sub_resource type="Resource" id="Bell_ring"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+trigger_range = 340.0
+windup = 1.1
+radius = 0.0
+damage = 12
+cooldown = 4.0
+recovery = 0.7
+bypass_cap = true
+marks = SubResource("Ring_marks")
+move_name = "방울 울림"
+
+[sub_resource type="Resource" id="Swamp"]
+script = ExtResource("patch")
+radius = 120.0
+slow_mult = 0.6
+duration = 4.5
+cap = 2
+color = Color(0.34, 0.42, 0.3, 1)
+alpha = 0.36
+fade = 0.6
 
 [sub_resource type="Resource" id="Swamp_burst"]
 script = ExtResource("2_attack")
@@ -27,6 +59,8 @@ damage = 12
 cooldown = 4.0
 recovery = 0.7
 bypass_cap = true
+patch = SubResource("Swamp")
+move_name = "늪 장판"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")
@@ -53,7 +87,8 @@ max_hp = 1000
 xp = 5
 move_speed = 156.0
 contact_damage = 0
-attack = SubResource("Swamp_burst")
+attack = SubResource("Bell_ring")
+patterns = Array[ExtResource("2_attack")]([SubResource("Bell_ring"), SubResource("Swamp_burst")])
 body_radius = 26.0
 color = Color(0.6, 0.3, 0.2, 1)
 preferred_range = 260.0

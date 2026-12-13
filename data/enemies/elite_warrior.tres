@@ -8,38 +8,11 @@
 [ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/archer.tres" id="6_ranged"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
+[ext_resource type="Resource" path="res://data/enemies/draw/elite_warrior_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
-
-[sub_resource type="Resource" id="El_charge_follow"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"run"
-trigger_range = 300.0
-windup = 0.85
-length = 380.0
-width = 90.0
-miss_overshoot = 40.0
-miss_recovery = 1.3
-damage = 20
-cooldown = 1.8
-recovery = 1.3
-bypass_cap = true
-
-[sub_resource type="Resource" id="El_thrust"]
-script = ExtResource("2_attack")
-kind = 6
-anim = &"attack"
-trigger_range = 240.0
-windup = 0.85
-length = 280.0
-width = 70.0
-damage = 20
-cooldown = 1.6
-recovery = 1.0
-bypass_cap = true
 
 [sub_resource type="Resource" id="El_ride2"]
 script = ExtResource("2_attack")
@@ -73,21 +46,21 @@ recovery = 0.3
 bypass_cap = true
 follow_up = SubResource("El_ride2")
 follow_gap = 0.12
+move_name = "꺾어 달리기"
 
-[sub_resource type="Resource" id="El_thrust_combo"]
+[sub_resource type="Resource" id="El_spin"]
 script = ExtResource("2_attack")
-kind = 6
+kind = 3
 anim = &"attack"
-trigger_range = 240.0
+trigger_range = 210.0
 windup = 0.85
-length = 280.0
-width = 70.0
-damage = 19
+radius = 210.0
+angle_degrees = 360.0
+damage = 20
 cooldown = 1.6
-recovery = 0.35
+recovery = 1.0
 bypass_cap = true
-follow_up = SubResource("El_charge_follow")
-follow_gap = 0.35
+move_name = "창 휘두르기"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")
@@ -99,13 +72,14 @@ seal_label = ""
 [sub_resource type="Resource" id="Phase_rage"]
 script = ExtResource("4_phase")
 hp_frac = 0.4
-patterns = Array[ExtResource("2_attack")]([SubResource("El_thrust_combo"), SubResource("El_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_spin"), SubResource("El_charge")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_ranged")])
 invuln_time = 0.8
 seal_label = "꿰뚫어라!"
 
 [sub_resource type="Resource" id="Mid_feel"]
 script = ExtResource("7_feel")
+draw_pool = ExtResource("draw_pool")
 summon_every = 15.0
 summon_first = 8.0
 cap_counts_group = false
@@ -141,7 +115,7 @@ move_speed = 150.0
 contact_damage = 0
 body_radius = 38.0
 color = Color(0.45, 0.28, 0.6, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("El_thrust"), SubResource("El_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_spin"), SubResource("El_charge")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_summon"), SubResource("Phase_rage")])
 boss_feel = SubResource("Mid_feel")
 boss_hp_by_hero = {

@@ -23,9 +23,9 @@ func test_ranged_captains_each_have_own_move() -> void:
 	# 한산: 북 박자 + 쏜 뒤 자리 옮기기
 	assert_bool(gun.fire_on_beat).is_true()
 	assert_float(gun.behaviour.shift_after_volley).is_greater(0.0)
-	# 만주: 첫 발 예고 때 화살 비 표시
-	assert_object(kb.patterns[0].marks).is_not_null()
-	assert_int(kb.patterns[0].marks.count).is_equal(2)
+	# 만주: 화살 비 둘 (중장 설계 12-13: 첫 발에서 떼어 ② 거리 기술로)
+	assert_object(kb.patterns[1].marks).is_not_null()
+	assert_int(kb.patterns[1].marks.count).is_equal(2)
 	# 경복궁: 끝 발이 맞으면 묶임 (느려짐)
 	assert_float(_last(jb.patterns[0]).hit_slow).is_less(1.0)
 	assert_float(_last(jb.patterns[0]).hit_slow_time).is_greater(0.0)

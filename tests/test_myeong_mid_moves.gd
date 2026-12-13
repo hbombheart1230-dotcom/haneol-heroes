@@ -58,7 +58,7 @@ func test_data_moves_wired() -> void:
 	var sh := load(SHADOW) as EnemyData
 	var ro := load(RONIN) as EnemyData
 	assert_float(inf.behaviour.keep_outside_reach).is_greater(0.0)
-	var shots := _chain(sh.patterns[0] if not sh.patterns.is_empty() else sh.attack)
+	var shots := _chain(sh.patterns[1])  # ① 쌍칼 일섬 · ② 칼 던지기 3연 (중장 설계 12-13)
 	assert_int(shots.size()).is_equal(4)  # 칼 셋 + 터뜨리기
 	for i in 3:
 		assert_bool((shots[i] as EnemyAttackData).stick_on_miss).is_true()
@@ -198,7 +198,7 @@ func test_push_return_skips_out_of_reach() -> void:
 ## 셋째 칼도 터뜨리기에 든다: 터뜨리기 예고 시작(셋째 뒤 follow_gap)이 칼이 쏠 거리까지 날아가는 시간보다 늦다.
 func test_third_blade_lands_before_burst_arms() -> void:
 	var sh := load(SHADOW) as EnemyData
-	var shots := _chain(sh.patterns[0])
+	var shots := _chain(sh.patterns[1])
 	var third := shots[2] as EnemyAttackData
 	assert_float(third.follow_gap).is_greater_equal(third.trigger_range / third.projectile_speed)
 
@@ -237,13 +237,13 @@ func test_shadow_volley_restarts_after_burst() -> void:
 	e.set_physics_process(true)
 	var kinds: Array = []
 	var st := -1
-	for i in 60 * 9:
+	for i in 60 * 18:  # ① 일섬이 끼어 사슬 사이가 길다
 		await get_tree().physics_frame
 		if e.attack.state != st:
 			st = e.attack.state
-			if st == EnemyAttack.State.WINDUP:
+			if st == EnemyAttack.State.WINDUP and e.attack.data.kind != EnemyAttackData.Kind.THRUST:  # ① 쌍칼 일섬은 빼고 사슬만
 				kinds.append(int(e.attack.data.kind))
 	var burst := kinds.find(int(EnemyAttackData.Kind.SLAM))
 	assert_int(burst).is_equal(3)  # 칼 셋 뒤 터뜨리기
-	assert_int(kinds.size()).is_greater(4)
-	assert_int(kinds[4]).is_equal(int(EnemyAttackData.Kind.SHOOT))  # 그다음 다시 칼
+	# 그다음 다시 칼 (지옥 뽑기 수가 사이에 낄 수 있다)
+	assert_bool(kinds.slice(burst + 1).has(int(EnemyAttackData.Kind.SHOOT))).is_true()

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GroundPatchData" load_steps=2 format=3]
+
+; 명량 도도 다카토라 ③ 불길 바닥 (중장 설계 12-13 §5): 밟으면 조금 느려지고 0.5초마다 최대 체력 1.5% 화상.
+[ext_resource type="Script" path="res://scripts/data/ground_patch_data.gd" id="1_patch"]
+
+[resource]
+script = ExtResource("1_patch")
+radius = 130.0
+slow_mult = 0.8
+duration = 4.0
+cap = 2
+color = Color(0.9, 0.38, 0.14, 1)
+alpha = 0.42
+fade = 0.5
+hurt_frac = 0.015
+hurt_every = 0.5
