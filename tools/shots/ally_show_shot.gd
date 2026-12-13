@@ -57,22 +57,6 @@ func _run() -> void:
 			e.set_physics_process(false)
 	for i in 200:  # 물결 띠(첫째 물결)가 걷힐 때까지
 		await physics_frame
-	if OS.get_environment("HH_ALLY_DEBUG") != "":
-		var en := sp.get_child(sp.get_child_count() - 1)
-		for c in en.find_children("*", "CanvasItem", true, false):
-			var ci := c as CanvasItem
-			print("[ally-debug] enemy part %s %s z %d rel %s layer %s top %s" % [ci.name, ci.get_class(), ci.z_index, ci.z_as_relative, ci.get_canvas_layer_node(), ci.top_level])
-		print("[ally-debug] enemy %s z %d parent %s" % [en.get_class(), (en as CanvasItem).z_index, en.get_parent().name])
-		if show and OS.get_environment("HH_ALLY_DEBUG") == "center":
-			show.data = show.data.duplicate()
-			show.data.body_inset = 330.0 - show.data.body_width * 0.5  # 배를 무리 한가운데로 (z 확인)
-		if show:
-			print("[ally-debug] show z %d rel %s path %s" % [show.z_index, show.z_as_relative, show.get_path()])
-		var n: Node = show
-		while n:
-			if n is CanvasItem:
-				print("[ally-debug]   up %s z %d ysort %s" % [n.name, (n as CanvasItem).z_index, (n as CanvasItem).y_sort_enabled])
-			n = n.get_parent()
 	var idle: Array = []
 	for i in 60:
 		await RenderingServer.frame_post_draw
@@ -89,7 +73,7 @@ func _run() -> void:
 	var shot_i := 0
 	var times := PackedStringArray()
 	var f := 0
-	var window := ev.data.warn_time + (AllyShowPlan.after_window(ev.data.show) if ev.data.show else 0.3)
+	var window := ev.data.warn_time + (ev.show_node.after_time() if ev.show_node else 0.3)
 	while f < int((window + 1.2) * 60.0):
 		await RenderingServer.frame_post_draw
 		var t := f / 60.0

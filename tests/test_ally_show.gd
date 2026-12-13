@@ -172,7 +172,7 @@ func test_each_kind_draws_through_the_timeline() -> void:
 		# 가장 바쁜 때 그린 칸: 배 = 자리마다 배+그림자+포탄, 기병 = 무리마다 몸+그림자, 신기전 = 자리 × 발 수
 		var want := {AllyShowData.Kind.SHIPS: ev.spots.size() * 3, AllyShowData.Kind.RIDERS: d.show.body_count * 2,
 			AllyShowData.Kind.ROCKETS: ev.spots.size() * d.show.shots_per_spot}
-		assert_int(most).override_failure_message("%s stamps %d" % [n, most]).is_greater_equal(want[d.show.kind])
+		assert_int(most).override_failure_message("%s stamps %d" % [n, most]).is_between(want[d.show.kind], want[d.show.kind] * 4 + 20)
 		ev.clock.warn = -1.0
 		ev.strike()
 		for i in 4:
@@ -180,6 +180,10 @@ func test_each_kind_draws_through_the_timeline() -> void:
 			show.queue_redraw()
 			await get_tree().process_frame
 		assert_int(show.draws - before).override_failure_message(n).is_greater_equal(6)
+		for i in 60:
+			show._physics_process(0.1)
+		assert_bool(show.active()).override_failure_message(n).is_false()  # after_time 뒤 쉼으로
+		assert_float(show.after_time()).override_failure_message(n).is_less(5.0)  # 기병 뒤 무리 늦음이 줄 길이로 잡힘 (0이면 150초)
 		foe.free()
 		hz.free()
 

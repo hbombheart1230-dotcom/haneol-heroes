@@ -41,7 +41,7 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 ## 날아가는 시간(초): 치는 순간에 떨어지게 이만큼 앞서 쏜다.
 @export var fly_time: float = 0.6
 ## 자리마다 쏘는 수, 떨어지는 자리 흩음(px, 자리 반지름 비), 쏘는 때 흩음(초, 앞당김만).
-@export var shots_per_spot: int = 1
+@export_range(1, 8) var shots_per_spot: int = 1
 @export var shot_scatter: float = 0.35
 @export var shot_stagger: float = 0.12
 @export var shot_size: Vector2 = Vector2(40, 40)
@@ -59,7 +59,7 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var trail_overlap: float = 1.3
 ## 꽂힌 화살이 남는 시간(초). 0이면 안 남음. 꽂힌 화살은 그림 앞쪽 stuck_part 비율만 (땅에 박혀 짧게).
 @export var stuck_time: float = 0.0
-@export var stuck_part: float = 0.45
+@export_range(0.05, 1.0) var stuck_part: float = 0.45
 ## 그림 끝(화살촉)이 자리에 닿게 (화살·신기전). 거짓이면 그림 가운데가 닿는다 (포탄).
 @export var tip_lands: bool = false
 
@@ -69,11 +69,13 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var puff_size: float = 110.0
 @export var puff_life: float = 0.9
 @export var puff_grow: float = 1.6
+## 연기가 진해지는 앞 비율 (수명 비): 짧을수록 터지듯 나타난다.
+@export_range(0.01, 0.5) var puff_rise: float = 0.15
 ## 떨어진 자리 연기끼리 나오는 시차(초)·퍼진 거리(자리 반지름 비).
 @export var puff_stagger: float = 0.08
 @export var puff_spread: float = 0.35
 ## 기병: 지나간 자리 먼지 간격(px). 배: 포를 쏠 때 뱃전 연기 크기 배율.
-@export var dust_step: float = 120.0
+@export_range(10.0, 400.0) var dust_step: float = 120.0
 ## 기병: 먼지가 줄 가운데에서 옆으로 비킨 거리 (줄 반폭 비, 번갈아 위아래).
 @export var dust_side: float = 0.4
 ## 배: 뱃전 포연 크기·수명 배율 (puff_size·puff_life 비).

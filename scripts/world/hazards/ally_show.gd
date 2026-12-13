@@ -42,16 +42,20 @@ func active() -> bool:
 	return u != INF
 
 
+## 친 뒤 모습이 끝나기까지(초) (그리기 비용 도구가 잴 구간).
+func after_time() -> float:
+	return _after
+
+
 func _physics_process(delta: float) -> void:
 	if ev == null:
 		return
-	var warning := ev.clock.warning()
 	var was := active()
-	if warning:
-		u = ev.clock.warn_elapsed() - ev.data.warn_time
-	elif ev.strikes != _seen_strikes:
+	if ev.strikes != _seen_strikes:  # 친 순간을 먼저 (예고 끝과 같은 틱이어도 u = 0)
 		_seen_strikes = ev.strikes
 		u = 0.0
+	elif ev.clock.warning():
+		u = ev.clock.warn_elapsed() - ev.data.warn_time
 	elif active():
 		u += delta
 		if u > _after:
@@ -124,7 +128,7 @@ func _draw_ships() -> void:
 			var to := _spots[i] + _jit[j] * ev.data.radius
 			var launch := -flight + _stag[j]
 			_shot(muzzle, to, u, launch)
-			var m := AllyShowPlan.puff(u - launch, data.puff_life * data.muzzle_life, data.puff_grow)
+			var m := AllyShowPlan.puff(u - launch, data.puff_life * data.muzzle_life, data.puff_grow, data.puff_rise)
 			if m.x > 0.0:
 				_puff(muzzle, data.puff_size * data.muzzle_scale * m.x, m.y, float(j))
 		_impact(_spots[i], i)
@@ -146,7 +150,7 @@ func _shot(from: Vector2, to: Vector2, now: float, launch: float) -> void:
 ## 떨어진 자리 i: 연기 puff_count개 (나이 = u).
 func _impact(spot: Vector2, i: int) -> void:
 	for k in data.puff_count:
-		var pf := AllyShowPlan.puff(u - k * data.puff_stagger, data.puff_life, data.puff_grow)
+		var pf := AllyShowPlan.puff(u - k * data.puff_stagger, data.puff_life, data.puff_grow, data.puff_rise)
 		if pf.x <= 0.0:
 			continue
 		var off := Vector2.from_angle(float(i * 7 + k) * GOLDEN) * ev.data.radius * data.puff_spread * float(k)
@@ -164,11 +168,11 @@ func _draw_rider_line(c: Vector2, dir: float) -> void:
 	var across := along.orthogonal()
 	var half_run := _half_run()
 	# 먼지·말발굽 자취: 무리가 지나간 자리에 dust_step마다
-	var steps := int(half_run * 2.0 / maxf(data.dust_step, 10.0))
+	var steps := int(half_run * 2.0 / data.dust_step)
 	for k in steps + 1:
 		var s := -half_run + k * data.dust_step
 		var age := AllyShowPlan.dust_age(u, s + half_run, half_run, data.sweep_time) - data.sweep_time * 0.5
-		var pf := AllyShowPlan.puff(age, data.puff_life, data.puff_grow)
+		var pf := AllyShowPlan.puff(age, data.puff_life, data.puff_grow, data.puff_rise)
 		if pf.x <= 0.0:
 			continue
 		var p := c + along * s
@@ -202,7 +206,7 @@ func _draw_rockets() -> void:
 			if data.stuck_time > 0.0 and u >= 0.0 and u <= data.stuck_time:  # 꽂힌 화살: 그림 앞쪽만, 촉이 날던 화살과 같은 자리(to)
 				var dir := AllyShowPlan.arc_dir(from, to, 1.0, data.arc_height)
 				var r := data.shot_region
-				var part := clampf(data.stuck_part, 0.05, 1.0)
+				var part := data.stuck_part
 				var head := Rect2(r.position + Vector2(r.size.x * (1.0 - part), 0), Vector2(r.size.x * part, r.size.y))
 				var w := data.shot_size.x * part
 				_stamp(head, to - dir * w * 0.5, dir.angle(), Vector2(w, data.shot_size.y),

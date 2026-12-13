@@ -83,8 +83,8 @@ static func sweep_tail(d: AllyShowData, half_run: float) -> float:
 
 
 ## 친 뒤 모습이 끝나는 때(초): 배·기병이 바래고, 연기·꽂힌 화살·먼지가 다 사라질 때까지 (+ 한 틱 여유).
-## half_run = 기병 줄 반길이 + 몸 폭 (배·화살은 안 씀).
-static func after_window(d: AllyShowData, half_run: float = 0.0) -> float:
+## half_run = 기병 줄 반길이 + 몸 폭 (배·화살은 안 씀, 기병은 꼭 — 0이면 뒤 무리 늦음이 아주 길어진다: 12-13 촬영 도구가 빠뜨려 150초).
+static func after_window(d: AllyShowData, half_run: float) -> float:
 	var w := maxf(d.puff_life, d.stuck_time)
 	match d.kind:
 		AllyShowData.Kind.SHIPS:
