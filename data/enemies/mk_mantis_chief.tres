@@ -67,6 +67,7 @@ recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 level_up = SubResource("T_claw_read_level")
+draw_tags = PackedStringArray("combo")
 
 [sub_resource type="Resource" id="T_claw2b"]
 script = ExtResource("2_attack")
@@ -242,6 +243,7 @@ recovery = 0.0
 bypass_cap = true
 follow_up = SubResource("T_grab")
 follow_gap = 0.0
+draw_tags = PackedStringArray("heavy")
 
 [sub_resource type="Resource" id="T_stance2"]
 script = ExtResource("2_attack")

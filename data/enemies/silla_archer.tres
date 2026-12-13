@@ -32,6 +32,7 @@ fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 chain_restart = true
+draw_tags = PackedStringArray("ranged")
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")
@@ -53,6 +54,7 @@ strike_sfx = &"e_gun"
 fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
+draw_tags = PackedStringArray("ranged")
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("2_attack")
@@ -75,6 +77,7 @@ strike_sfx = &"e_gun"
 fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
+draw_tags = PackedStringArray("ranged")
 
 [sub_resource type="Resource" id="Plant"]
 script = ExtResource("2_attack")
@@ -94,6 +97,7 @@ spawn_count = 2
 spawn_gap = 160.0
 spawn_cap = 2
 aim_frac = 0.45
+draw_tags = PackedStringArray("summon")
 
 [resource]
 script = ExtResource("1_enemy")

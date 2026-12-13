@@ -54,8 +54,9 @@ func test_copies_keep_numbers_and_take_own_sheet() -> void:
 		assert_float(n.attack.cooldown).is_equal(o.attack.cooldown)
 		if not OWN_TRAITS.has(c[0]):
 			assert_int(n.traits.size()).is_equal(o.traits.size())
-		if not OWN_TRAITS.has(c[0]):
 			assert_object(n.behaviour).is_equal(o.behaviour)
+		else:  # 제 버릇을 받은 사본: 원본과 실제로 달라야 예외가 회귀를 숨기지 않는다
+			assert_bool(n.traits != o.traits or n.behaviour != o.behaviour).override_failure_message(c[0]).is_true()
 		assert_str(n.sprite_sheet.resource_path).contains("/%s/" % c[2])
 
 

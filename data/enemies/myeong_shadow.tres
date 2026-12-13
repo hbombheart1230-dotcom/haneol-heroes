@@ -46,6 +46,7 @@ cooldown = 2.4
 recovery = 0.8
 bypass_cap = true
 move_name = "쌍칼 일섬"
+draw_tags = PackedStringArray("line")
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")

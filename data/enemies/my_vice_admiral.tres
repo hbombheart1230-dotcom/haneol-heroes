@@ -300,6 +300,7 @@ min_range = 280.0
 pull_distance = 220.0
 pull_time = 0.3
 level_up = SubResource("Hook_level")
+draw_tags = PackedStringArray("control", "pull")
 
 [sub_resource type="Resource" id="Boss_far_charge_combo"]
 script = ExtResource("2_attack")

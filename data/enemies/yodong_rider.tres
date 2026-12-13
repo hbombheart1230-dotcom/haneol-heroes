@@ -52,6 +52,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 move_name = "내려찍기"
+group_big = true
 
 [sub_resource type="Resource" id="El_charge"]
 script = ExtResource("2_attack")
@@ -83,6 +84,7 @@ recovery = 1.0
 bypass_cap = true
 draw_name = "말 위 회전 베기"
 move_name = "말 위 회전 베기"
+draw_tags = PackedStringArray("combo")
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

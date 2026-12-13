@@ -347,6 +347,7 @@ projectile_radius = 14.0
 kite_while_aiming = 2.2
 kite_after_shot = 1.4
 level_up = SubResource("Kite_level")
+draw_tags = PackedStringArray("ranged")
 
 [sub_resource type="Resource" id="Ju_kite_hook"]
 script = ExtResource("2_attack")

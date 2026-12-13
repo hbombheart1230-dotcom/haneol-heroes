@@ -4,8 +4,8 @@ extends GdUnitTestSuite
 
 const SUMMONERS := {
 	"res://data/enemies/waegun_drummer.tres": EnemyAttackData.Kind.SHOCKWAVE,  # 북채 밀쳐내기 (중장 설계 12-13: 셋 싸움 막이)
-	"res://data/enemies/khitan_shaman.tres": EnemyAttackData.Kind.SLAM,
-	"res://data/enemies/jurchen_horn.tres": EnemyAttackData.Kind.SLAM,  # 울림 고리 (중장 설계 12-13)
+	"res://data/enemies/khitan_shaman.tres": EnemyAttackData.Kind.SHOCKWAVE,  # 울림 고리 = 속 빈 충격파 (K4, ring_inner)
+	"res://data/enemies/jurchen_horn.tres": EnemyAttackData.Kind.SHOCKWAVE,  # 울림 고리 = 속 빈 충격파 (K4, ring_inner)
 	"res://data/enemies/cc_beetle_drummer.tres": EnemyAttackData.Kind.SHOCKWAVE,  # 몸 밀치기 (중장 설계 12-13)
 }
 const MELEE_ELITE := preload("res://data/enemies/waegun_elite.tres")
