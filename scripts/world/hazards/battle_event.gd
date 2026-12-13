@@ -2,7 +2,7 @@ class_name BattleEvent
 extends Node2D
 ## 전장 사건 노드 (BattleEventData): 박자(HazardClock)가 차면 자리를 고르고 예고 → 끝에 모양 안의 적·영웅을 친다.
 ## 새 예고는 StageHazards.event_free가 허락할 때만 (사건 하나씩·쉬는 틈·우두머리 큰 한 방 중 멈춤). 이미 시작한 예고는 끝까지.
-## 그림은 붓 그림만 (먹 번짐 + 붓 고리/붓 획 테), 바닥 번짐은 이 노드, 테는 rim 층(예고 테두리 z).
+## 그림은 붓 그림만 (먹 번짐 + 붓 고리/붓 획 테), 바닥 번짐은 이 노드, 테는 rim 층(예고 테두리 z). 아군 모습은 AllyShow 자식.
 
 var data: BattleEventData
 var host: StageHazards
@@ -16,9 +16,13 @@ var last_hero_hit: bool = false
 var enemy_hits_total: int = 0
 var hero_hits_total: int = 0
 var rng := RandomNumberGenerator.new()
+## 안쪽 고리·가운데 획 진하기는 이 바깥 테 진하기 기준값에 맞춰 둔 것 (data.rim_alpha가 다르면 같은 비율로).
+const RIM_ALPHA_BASE := 0.85
 var _flash: float = 0.0
 var _linger: float = 0.0
 var rim := Node2D.new()
+## 아군 모습 (data.show가 있을 때만).
+var show_node: AllyShow
 
 
 func _init(d: BattleEventData) -> void:
@@ -30,6 +34,9 @@ func _init(d: BattleEventData) -> void:
 	rim.z_index = Enemy.ai_data().telegraph_rim_z
 	rim.draw.connect(_draw_rim)
 	add_child(rim)
+	if d.show:
+		show_node = AllyShow.new(d.show, self)  # 아군 모습 (배·기병·신기전) — 읽기만 한다
+		add_child(show_node)
 	add_to_group(StepGuard.GROUP)
 
 
@@ -91,6 +98,8 @@ func begin_warn() -> void:
 				bosses.append((b as Node2D).global_position)
 		spots = EventPlan.keep_off(spots, bosses, data.boss_clear, view)
 	angle = deg_to_rad(data.angle_deg + rng.randf_range(-data.angle_jitter_deg, data.angle_jitter_deg))
+	if show_node:
+		show_node.begin()
 	_play(data.warn_sfx, 1.0)
 	queue_redraw()
 	rim.queue_redraw()
@@ -168,21 +177,21 @@ func _draw() -> void:
 
 ## 테 (rim 층): 원은 붓 고리, 줄·영역은 붓 획 네 변. 예고가 끝에 가까울수록 고리가 안으로 조여든다.
 func _draw_rim() -> void:
-	if spots.is_empty() or not clock.warning():
+	if spots.is_empty() or not clock.warning() or data.rim_alpha <= 0.0:
 		return
-	var c := Color(data.tell_color(), 0.85)
+	var c := Color(data.tell_color(), data.rim_alpha)
 	var t := clock.warn_ratio()
 	for s in spots:
 		match data.shape:
 			BattleEventData.Shape.CIRCLE:
 				InkPaint.ring(rim, s, data.radius, c)
-				InkPaint.ring(rim, s, data.radius * (1.0 - 0.7 * t), Color(c, 0.35 + 0.4 * t))
+				InkPaint.ring(rim, s, data.radius * (1.0 - 0.7 * t), Color(c, (0.35 + 0.4 * t) * data.rim_alpha / RIM_ALPHA_BASE))
 			_:
 				var half := _half_size()
 				rim.draw_set_transform(s, angle if data.shape == BattleEventData.Shape.LINE else 0.0, Vector2.ONE)
 				InkPaint.edge(rim, -half.x, half.x, -half.y, data.rim_width, c)
 				InkPaint.edge(rim, -half.x, half.x, half.y, data.rim_width, c)
-				InkPaint.edge(rim, -half.x * t, half.x * t, 0.0, data.rim_width * 0.6, Color(c, 0.5))
+				InkPaint.edge(rim, -half.x * t, half.x * t, 0.0, data.rim_width * 0.6, Color(c, 0.5 * data.rim_alpha / RIM_ALPHA_BASE))
 				rim.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

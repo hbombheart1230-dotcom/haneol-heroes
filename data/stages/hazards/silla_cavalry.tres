@@ -1,9 +1,10 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 신라 구원 아군 신라 원군 기병 돌격 (전장 사건 12-08, 아군): 적이 몰린 가로 줄을 기병이 쓸고 간다 — 적만, 금빛 예고.
+; 신라 구원 아군 신라 원군 기병 돌격 (전장 사건 12-08, 아군): 적이 몰린 가로 줄을 기병이 쓸고 간다 — 적만, 쪽빛 옅은 번짐(테 없음) + 모습 (data/vfx/ally, 12-13).
 ; 수치는 첫 값 — 36씨앗 켬·끔 짝 측정으로 다듬는다. 지옥에서만 박자 0.75배 (예고 길이·피해 그대로).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/stage/stone_dust.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/ally/silla_riders.tres" id="3_show"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -32,3 +33,7 @@ strike_vfx = ExtResource("2_hit")
 warn_sfx = &"gugak_buk"
 strike_sfx = &"e_heavy"
 strike_pitch = 0.8
+fill_alpha = Vector2(0.06, 0.2)
+warn_color = Color(0.3, 0.46, 0.78, 1)
+rim_alpha = 0.0
+show = ExtResource("3_show")

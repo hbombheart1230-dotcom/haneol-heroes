@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 아군 불똥 (12-13): fire_burst와 같은 모양, 흰 불 → 쪽빛 (금빛 불똥이 무력화 성공 금색처럼 보여서, Codex 시각 검토).
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+
+[resource]
+script = ExtResource("1_vfx")
+shape = 0
+count = 12
+aim = 2
+spread_deg = 70.0
+speed = Vector2(80, 260)
+damping = 2.5
+gravity = -120.0
+spawn_radius = 40.0
+life = Vector2(0.35, 0.7)
+size = Vector2(8, 16)
+size_end = 0.2
+color = Color(0.95, 0.97, 1, 1)
+color_end = Color(0.3, 0.42, 0.72, 0)
+glow = 0.6
+glow_color = Color(0.75, 0.85, 1, 1)
+glow_size = 0.8

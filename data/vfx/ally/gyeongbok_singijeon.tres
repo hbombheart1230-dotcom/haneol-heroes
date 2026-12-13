@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AllyShowData" format=3]
+
+; 경복궁 신기전의 모습 (12-13 안 C 1단계): 화면 아래(영웅 뒤 아군 진)에서 불꼬리 화살 다발이 날아가 자리에 꽂히고 연기.
+[ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+
+[resource]
+script = ExtResource("1_s")
+kind = 2
+atlas = ExtResource("2_a")
+body_region = Rect2(0, 0, 512, 352)
+shot_region = Rect2(0, 352, 768, 192)
+puff_region = Rect2(768, 352, 256, 256)
+trail_region = Rect2(0, 544, 512, 64)
+fly_time = 0.55
+shots_per_spot = 3
+shot_scatter = 0.5
+shot_stagger = 0.18
+shot_size = Vector2(170, 42)
+arc_height = 50.0
+launch_margin = 60.0
+trail_length = 0.0
+stuck_time = 1.0
+puff_count = 1
+puff_size = 100.0
+puff_life = 0.8
+puff_grow = 1.5
+body_color = Color(0.85, 0.88, 0.96, 1)
+shot_color = Color(1, 1, 1, 1)
+puff_color = Color(0.8, 0.84, 0.92, 0.7)
+tip_lands = true
