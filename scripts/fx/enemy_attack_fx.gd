@@ -29,9 +29,12 @@ static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> S
 		return null
 	var own: SkillVfxData = d.windup_vfx if slot == EnemyFxSet.Slot.WINDUP else (
 		d.strike_vfx if slot == EnemyFxSet.Slot.STRIKE else d.impact_vfx)
-	if own:
+	if own and (fx == null or fx.own_allowed(own)):
 		return own
-	return fx.get_slot(slot, int(d.kind)) if fx else null
+	if fx == null:
+		return null
+	var h := fx.hero_slot(slot, int(d.kind))  # 영웅급 단계 큰 그림 (구루시마 등)
+	return h if h else fx.get_slot(slot, int(d.kind))
 
 
 ## 그릴 자리 (순수 계산, 시험용): {strip: bool, a, b, w} 또는 {pos, dir, fit}. fit = 그림 반지름(px, 판정 맞춤).
@@ -49,9 +52,9 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 			if to_target > 0.0 and to_target < reach + STRIP_HERO_GAP:
 				reach = maxf(to_target - STRIP_HERO_GAP, d.length * 0.25)
 			return {"strip": true, "a": origin, "b": origin + aim * reach, "w": d.width * STRIP_WIDTH_K}
-		if kind == K.CONE:  # 부채꼴 베기: 초승달이 겨눈 쪽에
+		if kind == K.CONE:  # 부채꼴 베기: 초승달이 겨눈 쪽에 (판정 부채꼴에 맞춤 — 세기는 겹·빛만, 크기는 그대로: keep_size)
 			return {"strip": false, "pos": origin + aim * d.radius * FAN_CENTER_K, "dir": aim,
-				"fit": d.radius * FAN_SIZE_K * 0.5}
+				"fit": d.radius * FAN_SIZE_K * 0.5, "keep_size": true}
 		if kind == K.SHOOT:  # 쏘기: 총구 앞 자취 (부르는 쪽이 무기 끝을 origin으로 준다)
 			return {"strip": false, "pos": origin, "dir": aim, "fit": 0.0}
 		return {"strip": false, "pos": target if kind == K.SLAM else origin, "dir": aim, "fit": d.radius * scale}
@@ -71,17 +74,41 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 
 
 ## 그림 하나를 계획대로 (fit이 0이면 데이터 크기 × 벌 배율). on_floor = 몸 아래 바닥 층(영웅 기술 그림 층)에.
-static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = false) -> void:
+## boost = 맞는 순간 세기 (EnemyFxSet.boost(): 단계 지금이면 1): 1보다 크면 크기 × boost, 한 겹 더, 빛 × boost (boosted).
+static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = false, boost: float = 1.0) -> void:
 	var dec := floor_layer() if on_floor else layer()
 	if v == null or p.is_empty() or dec == null:
 		return
+	var k := maxf(boost, 1.0)
 	if bool(p["strip"]):
-		dec.strip_for(v, p["a"], p["b"], 0, float(p["w"]))
+		dec.strip_for(boosted(v, k), p["a"], p["b"], 0, float(p["w"]) * k)
 		return
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:
 		fit = v.decal_size * scale * v.art_fill * 0.5
-	dec.burst(v, p["pos"], p["dir"], 0, fit)
+	# 판정에 맞춘 초승달(keep_size)은 크기 그대로 — 크게 하면 판정 밖 영웅을 덮는다 (Codex 12-13 대마도 두목). 겹·빛은 올림.
+	var keep := bool(p.get("keep_size", false)) and fit > 0.0
+	dec.burst(boosted(v, k, keep), p["pos"], p["dir"], 0, fit * (1.0 if keep else k))  # fit 0이면 데이터 크기 (boosted가 × k)
+
+
+static var _boosted := {}
+
+
+## 맞는 순간 세기를 올린 그림 (한 번 만들어 둠): 한 겹 더 겹쳐 진하게, 빛 × k. 크기는 play가 fit × k.
+## keep_size = 크기는 그대로 (판정에 맞춘 그림), 겹·빛만.
+static func boosted(v: SkillVfxData, k: float, keep_size: bool = false) -> SkillVfxData:
+	if v == null or k <= 1.0:
+		return v
+	var key := "%d:%.3f:%s" % [v.get_instance_id(), k, keep_size]
+	var kept: SkillVfxData = _boosted.get(key)
+	if kept:
+		return kept
+	var b := v.duplicate() as SkillVfxData
+	b.decal_layers = maxi(v.decal_layers, 1) + 1
+	b.glow = v.glow * k
+	b.decal_size = v.decal_size * (1.0 if keep_size else k)
+	_boosted[key] = b
+	return b
 
 
 ## 지휘관 이펙트 층: 영웅 기술 그림(Feedback.decals)과 같은 VfxDecals를 하나 더, FxLayer 높이에 (적·영웅 몸 위).
@@ -118,6 +145,7 @@ static func _fx_of(e: Enemy) -> EnemyFxSet:
 ## 예고 시작 (EnemyActions.on_windup).
 static func windup(e: Enemy) -> void:
 	var d := e.attack.data
+	BossMoveName.show(e, d)  # 대장 기술 이름 붓글씨 (이름 있는 기술만)
 	var fx := _fx_of(e)
 	var v := pick(d, fx, EnemyFxSet.Slot.WINDUP)
 	if v:
@@ -139,14 +167,22 @@ static func strike(e: Enemy) -> void:
 	elif d.kind == K.SHOOT:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
-	play(s, plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc)
+	var boost := fx.boost() if fx else 1.0
+	var art_under := fx != null and fx.art_under_bodies
+	var sp := plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
+	if art_under:  # 몸 아래 큰 그림: 영웅 몸이 늘 위라 판정 맞춤 크기 묶음(keep_size)을 푼다 (영웅 기술 그림처럼)
+		sp.erase("keep_size")
+	if fx and sp.has("w"):  # 띠 폭 배율 (쇠사슬처럼 굵은 그림)
+		sp["w"] = float(sp["w"]) * fx.strip_width_k
+	play(s, sp, sc, art_under, boost)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null:
 		i = fx.landing
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
-	play(i, ip, sc, own)
+	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
+	play(i, ip, sc, under, boost)
 
 
 ## 뛰어내려 제 몸이 예고 자리에 떨어지는 내려찍기 (맞닿음 터짐을 몸 아래 바닥에).
@@ -161,3 +197,16 @@ static func _body(e: Enemy) -> float:
 ## 그림 배율 = 벌 배율 × 덩치 (몸 반지름 / REF_BODY, 상·하한).
 static func _scale(e: Enemy, fx: EnemyFxSet) -> float:
 	return (fx.size_scale if fx else 1.0) * clampf(_body(e) / REF_BODY, BODY_SCALE_MIN, BODY_SCALE_MAX)
+
+
+## 우두머리 표시(BossMark)가 터질 때 (BossMarkData.top_vfx): 몸 위 층에, 원은 표시 반지름에 맞춰.
+## source = 표시를 깐 우두머리 (그 벌의 맞는 순간 세기·영웅급 표시 그림).
+static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = null) -> void:
+	if m == null:
+		return
+	var fx := _fx_of(source) if is_instance_valid(source) else null
+	var v := fx.mark_vfx(m.top_vfx) if fx else m.top_vfx  # 영웅급이면 벌의 hero_mark
+	if v == null:
+		return
+	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0
+	play(v, {"strip": false, "pos": pos, "dir": dir, "fit": fit}, 1.0, false, fx.boost() if fx else 1.0)

@@ -114,7 +114,7 @@ func test_play_draws_on_enemy_layer_above_bodies() -> void:
 
 ## 군대 벌마다: 모든 꼴에 휘두름 또는 맞닿음, 빨강·금 없음 (빨강 = 예고, 금 = 무력화).
 func test_faction_sets_cover_shapes_without_red_or_gold() -> void:
-	for path in [WAEGUN, NORTH, GARDEN]:
+	for path in [WAEGUN, NORTH, GARDEN, "res://data/vfx/enemy/kurushima_fx.tres"]:
 		_check_set(load(path) as EnemyFxSet)
 
 
@@ -135,7 +135,7 @@ func _check_set(fx: EnemyFxSet) -> void:
 
 func test_boss_uses_set_and_attack_data_untouched() -> void:
 	var boss := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
-	assert_object(boss.attack_fx).is_same(load(WAEGUN))
+	assert_object(boss.attack_fx).is_same(load("res://data/vfx/enemy/kurushima_fx.tres"))  # 제 기술 세트 (12-13, test_kurushima_fx)
 
 
 ## 왜군 정예·중장 (1단계 넓힘): 모두 같은 벌. 우두머리 셋(시마즈·쓰시마 해적왕·왜군 대장)은 우두머리 작업과 맞춘 뒤.
@@ -159,8 +159,8 @@ func test_north_elites_share_the_north_set() -> void:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite).override_failure_message(id).is_true()
 		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
-	for id in ["yodong_murongxi", "boss_general", "four_garrisons_chief", "jurchen_chieftain"]:
-		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_null()
+	for id in ["yodong_murongxi", "boss_general", "four_garrisons_chief", "jurchen_chieftain"]:  # 대장은 제 세트 (test_boss_fx_sets) 또는 없음, 정예 벌은 아님
+		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_not_same(fx)
 
 
 ## 그림 속 무리 (초충도·묵포도 곤충·머구리·먹 짐승, 객귀 포함) 정예·중장 (3단계): 잎 초록 벌. 발 불꽃이 없는 무리라 원화 잎 색. 우두머리는 각 boss-frame 뒤.
@@ -171,5 +171,5 @@ func test_garden_elites_share_the_garden_set() -> void:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite).override_failure_message(id).is_true()
 		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
-	for id in ["cc_frog", "chochungdo2_mantis", "mukpodo_squirrel"]:
-		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_null()
+	for id in ["cc_frog", "chochungdo2_mantis", "mukpodo_squirrel"]:  # 대장은 제 세트 (test_boss_fx_sets) 또는 없음, 정예 벌은 아님
+		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_not_same(fx)

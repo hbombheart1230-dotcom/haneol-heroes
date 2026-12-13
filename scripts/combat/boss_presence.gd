@@ -74,7 +74,7 @@ class DragInk extends Node:
 		var at := player.global_position
 		if _last == Vector2.INF:
 			_last = at
-		if _gap <= 0.0 and at.distance_to(_last) > 2.0:
+		if _gap <= 0.0 and at.distance_to(_last) > f.drag_ink_min_move:
 			Feedback.vfx_stroke(_last, at, f.drag_ink_width, f.drag_ink_life, f.drag_ink_color)
 			_last = at
 			_gap = f.drag_ink_step

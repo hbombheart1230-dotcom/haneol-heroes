@@ -53,4 +53,28 @@ items = Array[Dictionary]([{
 "prop": "prompt",
 "res": "res://data/combat/boss_flag.tres",
 "values": [true, false]
+}, {
+"default": 1,
+"id": &"kurushima_fx",
+"label": "구루시마 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/kurushima_fx.tres",
+"values": [0, 1, 2]
+}, {
+"default": 1,
+"id": &"shimazu_fx",
+"label": "시마즈 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/shimazu_fx.tres",
+"values": [0, 1, 2]
+}, {
+"default": 1,
+"id": &"soda_fx",
+"label": "소다 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/tsushima_fx.tres",
+"values": [0, 1, 2]
 }])

@@ -104,10 +104,7 @@ static func flow_material() -> ShaderMaterial:
 	if _flow_mat == null:
 		_flow_mat = ShaderMaterial.new()
 		_flow_mat.shader = preload("res://shaders/ink_decal.gdshader")
-		var noise := NoiseTexture2D.new()
-		noise.noise = FastNoiseLite.new()
-		noise.seamless = true
-		_flow_mat.set_shader_parameter("noise_tex", noise)
+		_flow_mat.set_shader_parameter("noise_tex", InkNoise.texture())  # 효과 층과 같은 잡음 하나
 		_flow_mat.set_shader_parameter("flicker_amp", 0.05)
 		_flow_mat.set_shader_parameter("flicker_speed", Vector2(-0.6, 0.1))  # 물결이 뒤로 흘러간다
 	return _flow_mat

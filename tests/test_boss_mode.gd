@@ -69,12 +69,16 @@ func test_picker_selects_data() -> void:
 	var s := SET.duplicate() as BossModeSet
 	s.pick = VFAST
 	BossModePick.set_override = s
+	var was := OS.get_environment("HH_WAKI_MODE")
+	OS.set_environment("HH_WAKI_MODE", "")
+	assert_object(BossModePick.chosen(s)).is_same(NOW)  # 시험·시뮬(headless)은 환경 변수 없으면 기본값 '지금' 고정 (19.2.1, 메인 12-13)
+	assert_object(BossModePick.apply(BASE)).is_same(BASE)
+	OS.set_environment("HH_WAKI_MODE", "vfast")
 	var v := BossModePick.apply(BASE)
+	OS.set_environment("HH_WAKI_MODE", was)
 	assert_object(v.boss_feel.frame).is_same(VFAST.frame)
 	assert_object(v.boss_feel.big_beat).is_same(VFAST.big_beat)
 	assert_object(BASE.boss_feel.frame).is_same(FRAME_NOW)  # 원본은 그대로
-	s.pick = NOW
-	assert_object(BossModePick.apply(BASE)).is_same(BASE)
 	var other := load("res://data/enemies/boss_general.tres") as EnemyData
 	s.pick = FAST
 	assert_object(BossModePick.apply(other)).is_same(other)  # 다른 우두머리는 그대로
@@ -82,6 +86,27 @@ func test_picker_selects_data() -> void:
 	assert_str(String(item["label"])).is_equal("와키자카")
 	assert_array((item["values"] as Array).map(func(r: Resource) -> String: return r.resource_name)).is_equal(["지금", "빠름", "아주 빠름"])
 	assert_int(int(item["default"])).is_equal(2)
+
+
+## 출시 빌드(디버그 아님): HH_WAKI_MODE·넘긴 값·시험 화면 pick과 무관하게 '지금'. 디버그면 fast·vfast가 그대로 고른다.
+func test_release_build_falls_back_to_now() -> void:
+	var was := OS.get_environment("HH_WAKI_MODE")
+	var s := SET.duplicate() as BossModeSet
+	s.pick = VFAST
+	for env in ["fast", "vfast"]:
+		OS.set_environment("HH_WAKI_MODE", env)
+		assert_object(BossModePick.chosen(s, BossModePick.ENV_UNSET, false)).is_same(NOW)
+		assert_object(BossModePick.chosen(s, env, false)).is_same(NOW)
+	assert_object(BossModePick.chosen(s, "", false)).is_same(NOW)
+	OS.set_environment("HH_WAKI_MODE", "fast")
+	assert_object(BossModePick.chosen(s, BossModePick.ENV_UNSET, true)).is_same(FAST)
+	OS.set_environment("HH_WAKI_MODE", "vfast")
+	assert_object(BossModePick.chosen(SET, BossModePick.ENV_UNSET, true)).is_same(VFAST)
+	assert_object(BossModePick.chosen(SET, "fast", true)).is_same(FAST)
+	if was == "":
+		OS.unset_environment("HH_WAKI_MODE")
+	else:
+		OS.set_environment("HH_WAKI_MODE", was)
 
 
 func test_now_matches_19_2() -> void:

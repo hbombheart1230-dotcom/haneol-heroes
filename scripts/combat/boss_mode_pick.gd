@@ -20,15 +20,18 @@ const ENV_UNSET := "<env>"  # 넘기지 않음 → 출시 문 뒤에서 HH_WAKI_
 
 
 ## 지금 고른 설정 (시뮬 스위치가 먼저). env를 안 넘기면 출시 문을 지난 뒤에만 환경 변수를 읽는다 (Codex 192d).
-static func chosen(s: BossModeSet, env: String = ENV_UNSET) -> BossModeData:
+## debug: 시험만 넘긴다 (출시 갈래 시험, 기본 = 이 빌드).
+static func chosen(s: BossModeSet, env: String = ENV_UNSET, debug: bool = OS.is_debug_build()) -> BossModeData:
 	if s == null:
 		return null
-	if not OS.is_debug_build():  # 출시 빌드: 시험 고르기·환경 변수·도구 force 없이 → 19.2 그대로 (검토 12-10, Codex 192b2·192d2)
+	if not debug:  # 출시 빌드: 시험 고르기·환경 변수·도구 force 없이 → 19.2 그대로 (검토 12-10, Codex 192b2·192d2)
 		for m in s.modes:
 			if m and m.id == &"now":
 				return m
 	if env == ENV_UNSET:
 		env = OS.get_environment("HH_WAKI_MODE")
+		if env == "" and DisplayServer.get_name() == "headless":
+			env = "now"  # 시험·시뮬은 기본값 고정: 시험 고르기(디버그 스위치)로 흔들리지 않게 (19.2.1, 메인 12-13). 비교하려면 HH_WAKI_MODE로
 	if env != "":
 		for m in s.modes:
 			if m and String(m.id) == env:

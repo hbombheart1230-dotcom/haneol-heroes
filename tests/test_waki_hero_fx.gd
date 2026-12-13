@@ -1,0 +1,77 @@
+extends GdUnitTestSuite
+## 와키자카 영웅급 기술 효과 (메인 12-13): 기술마다 큰 붓 그림, 몸 아래 바닥 층(영웅 기술 그림처럼), 기본 '강하게'.
+## 빨강(예고 전용)·금색(무력화 전용) 없음. 간판 '군기 꽂기' 이름. 겉모습만 (판정·시간은 test_boss_* 몫).
+
+const WAKI := "res://data/enemies/waegun_commander.tres"
+const SET := "res://data/vfx/enemy/waki_fx.tres"
+const ART := ["slash", "hook_band", "hook_snap", "flag_burst", "flag_ground", "gale_ring", "gale_crescent"]
+const KIND := EnemyAttackData.Kind
+const SLOT := EnemyFxSet.Slot
+
+
+## 데이터 안의 공격 하나 (sub_resource id로): 우두머리 데이터에 매달린 자원을 따라가며 찾는다.
+func _attack(id: String) -> EnemyAttackData:
+	var seen := {}
+	var todo: Array = [load(WAKI)]
+	while not todo.is_empty():
+		var r: Variant = todo.pop_back()
+		if r is Array:
+			todo.append_array(r)
+			continue
+		if not (r is Resource) or seen.has(r):
+			continue
+		seen[r] = true
+		if r is EnemyAttackData and (r as Resource).resource_path.ends_with("::" + id):
+			return r
+		for pr in (r as Resource).get_property_list():
+			if pr["usage"] & PROPERTY_USAGE_STORAGE:
+				var v: Variant = (r as Resource).get(pr["name"])
+				if v is Resource or v is Array:
+					todo.append(v)
+	return null
+
+
+func test_waki_has_hero_set_under_bodies() -> void:
+	var e := load(WAKI) as EnemyData
+	var fx := load(SET) as EnemyFxSet
+	assert_object(e.attack_fx).is_same(fx)
+	assert_bool(fx.art_under_bodies).is_true()
+	assert_float(fx.hit_boost).is_equal_approx(1.3, 0.001)
+
+
+## 영웅 기술 그림 수준: 크게(380px 넘게), 오래(0.6초 넘게), 두 겹, 조각, 바닥 자국.
+func test_signature_shapes_are_hero_grade() -> void:
+	var fx := load(SET) as EnemyFxSet
+	for k in [KIND.SLAM, KIND.SHOCKWAVE, KIND.CONE]:
+		var v := fx.get_slot(SLOT.STRIKE, k)
+		assert_object(v).override_failure_message(str(k)).is_not_null()
+		assert_float(v.decal_size).override_failure_message(str(k)).is_greater_equal(400.0)
+		assert_float(v.decal_time).override_failure_message(str(k)).is_greater_equal(0.6)
+		assert_int(v.decal_layers).is_greater_equal(2)
+		assert_int(v.piece_count).is_greater_equal(8)
+		assert_bool(v.gold_ring).is_false()
+	assert_object(fx.get_slot(SLOT.STRIKE, KIND.PULL).strip).is_not_null()  # 갈고리 쇠사슬 띠
+
+
+func test_art_has_no_red_or_gold() -> void:
+	for n in ART:
+		var img := (load("res://assets/vfx/enemy/waki/%s.png" % n) as Texture2D).get_image()
+		img.resize(128, 128 if img.get_height() == img.get_width() else 24)
+		var bad := 0
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a < 0.16:
+					continue
+				if c.r > 0.6 and c.r > c.g * 1.6 and c.r > c.b * 1.4:
+					bad += 1  # 빨강
+				elif c.r > 0.66 and c.g > 0.47 and c.b < 0.35:
+					bad += 1  # 금색
+		assert_int(bad).override_failure_message(n).is_equal(0)
+
+
+func test_flag_is_named_signature() -> void:
+	var d := _attack("Boss_flag")
+	assert_object(d).is_not_null()
+	assert_str(d.move_name).is_equal("군기 꽂기")
+	assert_int(d.move_rank).is_equal(EnemyAttackData.MoveRank.SIGNATURE)

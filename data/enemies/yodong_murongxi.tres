@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/enemies/patch/yodong_ice.tres" id="bb_yodong_ice"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_fx.tres" id="fx_murongxi"]
 [sub_resource type="Resource" id="Stones2"]
 script = ExtResource("9_mark")
 count = 2
@@ -454,6 +455,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_murongxi")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 defeat_retreat = true

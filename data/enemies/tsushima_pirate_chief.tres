@@ -21,7 +21,11 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
-[ext_resource type="Resource" path="res://data/vfx/stage/fire_burst.tres" id="bb_fire_burst"]
+
+[ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_fx.tres" id="fx_tsushima"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_jar.tres" id="fx_tsushima_mark"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_smoke_ring.tres" id="sd_smoke_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_jar_ring.tres" id="sd_jar_vfx"]
 
 [sub_resource type="Resource" id="T_slam"]
 script = ExtResource("2_attack")
@@ -127,6 +131,9 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="T_jar"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "화약 항아리"
+move_rank = 1
+impact_vfx = ExtResource("sd_jar_vfx")
 anim = &"shout"
 live_anim = &"l_cast"
 trigger_range = 700.0
@@ -144,6 +151,9 @@ follow_gap = 0.4
 [sub_resource type="Resource" id="T_jar_charge"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "화약 항아리"
+move_rank = 1
+impact_vfx = ExtResource("sd_jar_vfx")
 anim = &"shout"
 live_anim = &"l_cast"
 trigger_range = 700.0
@@ -331,7 +341,7 @@ script = ExtResource("bb_boss_mark_data")
 count = 3
 spread = 190.0
 radius = 85.0
-vfx = ExtResource("bb_fire_burst")
+top_vfx = ExtResource("fx_tsushima_mark")
 
 [sub_resource type="Resource" id="Beat_jars"]
 script = ExtResource("2_attack")
@@ -351,6 +361,9 @@ resource_name = "beat_jars"
 [sub_resource type="Resource" id="Beat_smoke_leap"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "연막 낙하"
+move_rank = 2
+impact_vfx = ExtResource("sd_smoke_vfx")
 anim = &"attack"
 trigger_range = 2000.0
 windup = 1.4
@@ -433,6 +446,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_tsushima")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")
