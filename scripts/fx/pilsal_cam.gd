@@ -58,8 +58,11 @@ static func boss_strike(e: Enemy, d: EnemyAttackData) -> void:
 	if b == null or d == null or d.follow_up != null or not b.in_chain(d):
 		return
 	var c := data()
-	if play(c.boss_zoom) > 0.0:
-		var fb := Feedback.instance
+	if not c.enabled:
+		return
+	play(c.boss_zoom)  # 예고를 가리면 당김만 건너뜀 — 흔들림·멈춤은 늘 같게 (검토 12-14)
+	var fb := Feedback.instance
+	if fb and fb.is_inside_tree():
 		fb.add_trauma(c.boss_trauma, e.attack.aim_dir)
 		GameTime.stop(fb.get_tree(), c.boss_stop, c.boss_stop_scale)
 

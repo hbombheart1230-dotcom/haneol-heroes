@@ -44,9 +44,9 @@ static func hero_burst(d: SkillVfxData, pos: Vector2, dir: Vector2, level: int, 
 	play(d.stack, fb.decals, pos, dir, VfxDecals.fit_size(d, level, fit_radius) * d.art_fill * 0.5)
 
 
-## 영웅 띠 기술 (Feedback.vfx_strip_for): 띠 끝(b)에서, 반지름 = 띠 폭 (파도격이 부딪는 자리).
+## 영웅 띠 기술 (Feedback.vfx_strip_for): 띠 끝(b)에서, 반지름 = 띠 폭의 절반 (폭은 지름, 파도격이 부딪는 자리).
 static func hero_strip(d: SkillVfxData, a: Vector2, b: Vector2, width: float) -> void:
 	var fb := Feedback.instance
 	if d == null or d.stack == null or fb == null or fb.decals == null:
 		return
-	play(d.stack, fb.decals, b, b - a, width if width > 0.0 else d.strip_width)
+	play(d.stack, fb.decals, b, b - a, (width if width > 0.0 else d.strip_width) * 0.5)

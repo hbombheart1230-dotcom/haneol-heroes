@@ -81,8 +81,9 @@ func test_yi_layers_have_no_red_or_gold() -> void:
 		if v.glow > 0.0:
 			used.append(v.glow_color)
 		for c in used:
-			if c.a > 0.0 and c.s > 0.3:
-				assert_bool(c.b >= c.g).override_failure_message("빨강·금 색 %s %s" % [n, c]).is_true()
+			if c.a > 0.0 and c.s > 0.3:  # 빨강·주황·금 색상(0~0.17, 0.92~1)이 아니어야
+				var warm := c.h < 0.17 or c.h > 0.92
+				assert_bool(warm).override_failure_message("빨강·금 색 %s %s" % [n, c]).is_false()
 
 
 func test_stack_plays_layers_in_time() -> void:
