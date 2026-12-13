@@ -106,6 +106,8 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 		mi.mesh = _plain_mesh(mi.mesh as ArrayMesh, mat)
 		mi.skin = mi.skin.duplicate() if mi.skin else null
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if job.has("prop"):  # 굽기와 같은 뼈 소품 (북잡이 북·북채, 12-13): 모델 메시 정리 뒤에 붙여 소품 재질은 그대로
+		BoneProp.apply(model, job["prop"])
 	for node in model.find_children("*", "", true, false):
 		node.owner = model
 	var ps := PackedScene.new()

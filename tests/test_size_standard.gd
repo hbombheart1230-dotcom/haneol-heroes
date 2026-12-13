@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 몸 판정(body_radius × size_mult)·칼 닿는 거리는 그대로. 기본·출시 = 지금+고해상, 시험 스위치 '지금'이면 끔.
 
 const WAKI := preload("res://data/enemies/waegun_commander.tres")
-const DRUM := preload("res://data/enemies/waegun_drummer.tres")
+const DRUM := preload("res://data/enemies/cc_beetle_drummer.tres")  # 구운 그림 중간 우두머리 예 (한산 북잡이는 12-13부터 3D)
 const HANSAN := ["waegun_soldier", "waegun_gunner", "waegun_heavy", "waegun_captain", "waegun_drummer", "waegun_gunner_captain",
 	"waegun_elite", "waegun_commander"]
 

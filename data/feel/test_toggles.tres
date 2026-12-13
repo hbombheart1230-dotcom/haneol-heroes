@@ -29,4 +29,12 @@ items = Array[Dictionary]([{
 "prop": "duel_scale",
 "res": "res://data/feel/commander_size.tres",
 "values": [-1.0, 0.0, 0.68, 0.62]
+}, {
+"default": 0,
+"id": &"mid_boss_art",
+"label": "중간 우두머리 그림",
+"names": ["3D", "구운 그림"],
+"prop": "live3d",
+"res": "res://data/feel/mid_boss_art.tres",
+"values": [true, false]
 }])
