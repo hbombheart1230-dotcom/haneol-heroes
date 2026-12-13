@@ -25,6 +25,10 @@ static func parse_cfg(text: String, args: PackedStringArray = []) -> Dictionary:
 	return out
 
 
+const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
+var _trace: RefCounted
+
+
 func plan() -> Dictionary:
 	return {"difficulty": _cfg.get("difficulty", "normal")}
 
@@ -33,6 +37,7 @@ func _initialize() -> void:
 	_cfg = parse_cfg(FileAccess.get_file_as_string(CFG), OS.get_cmdline_user_args())
 	K = 1  # 실제 속도 (프레임 시간이 뜻이 있게)
 	_limit = float(_cfg["limit"])
+	_trace = BossEntryTrace.new(self)  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
 	_run()
 
 
@@ -53,6 +58,7 @@ func _run() -> void:
 				continue
 			n += 1
 			_stage = stage
+			_trace.set("stage", stage)
 			var started := Time.get_unix_time_from_system()
 			var r: Dictionary = await _one(st, StageSim.hero_of(st), 11 + 12 * round_i, miss)
 			await _wait(2)  # 끝난 그 프레임(마무리·쓰러짐)까지 FrameLog가 적은 뒤 (process_frame은 노드 _process보다 먼저 온다)
