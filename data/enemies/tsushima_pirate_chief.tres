@@ -24,6 +24,9 @@
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_fx.tres" id="fx_tsushima"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_jar.tres" id="fx_tsushima_mark"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_smoke_ring.tres" id="sd_smoke_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_jar_ring.tres" id="sd_jar_vfx"]
+
 [sub_resource type="Resource" id="T_slam"]
 script = ExtResource("2_attack")
 kind = 0
@@ -128,6 +131,9 @@ follow_gap = 0.35
 [sub_resource type="Resource" id="T_jar"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "화약 항아리"
+move_rank = 1
+impact_vfx = ExtResource("sd_jar_vfx")
 anim = &"shout"
 live_anim = &"l_cast"
 trigger_range = 700.0
@@ -145,6 +151,9 @@ follow_gap = 0.4
 [sub_resource type="Resource" id="T_jar_charge"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "화약 항아리"
+move_rank = 1
+impact_vfx = ExtResource("sd_jar_vfx")
 anim = &"shout"
 live_anim = &"l_cast"
 trigger_range = 700.0
@@ -352,6 +361,9 @@ resource_name = "beat_jars"
 [sub_resource type="Resource" id="Beat_smoke_leap"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "연막 낙하"
+move_rank = 2
+impact_vfx = ExtResource("sd_smoke_vfx")
 anim = &"attack"
 trigger_range = 2000.0
 windup = 1.4
