@@ -108,12 +108,11 @@ func test_flankers_go_round_to_the_side_the_hero_is_heading() -> void:
 	assert_float(signf(a.steer(Vector2.RIGHT, ai.hold_radius).y)).is_not_equal(signf(c.steer(Vector2.RIGHT, ai.hold_radius).y))  # 보통(level 0)은 예전처럼 홀짝
 
 
-func test_default_data_turns_on_token_and_lead_at_normal_and_flank_at_hard() -> void:
+func test_default_data_turns_on_token_lead_and_flank_at_normal() -> void:  # 둘러싸기 보통부터 (12-09 생기 초안)
 	var ai: EnemyAIData = load("res://data/enemies/enemy_ai.tres")
 	assert_bool(EnemyAIData.on(ai.token_return_level, 0)).is_true()
 	assert_bool(EnemyAIData.on(ai.lead_aim_level, 0)).is_true()
-	assert_bool(EnemyAIData.on(ai.flank_level, 0)).is_false()
-	assert_bool(EnemyAIData.on(ai.flank_level, 1)).is_true()
+	assert_bool(EnemyAIData.on(ai.flank_level, 0)).is_true()
 
 
 func _enemy(path: String, level: int) -> Enemy:

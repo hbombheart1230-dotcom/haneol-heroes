@@ -28,6 +28,7 @@ shot_look = ExtResource("4_look")
 
 [resource]
 script = ExtResource("1_enemy")
+meet_tip = &"meet_myeong_skull_ninja"
 death_hold = 0.6
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_skull_ninja"

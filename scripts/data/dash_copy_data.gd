@@ -16,3 +16,5 @@ extends Resource
 @export var streak_width: float = 26.0
 @export var streak_color: Color = Color(0.05, 0.04, 0.07, 0.55)
 @export var streak_life: float = 0.35
+## 따라 내닫는 순간 떠난 자리 먹 터짐 (12-09 보이게, 비면 없음).
+@export var burst_vfx: SkillVfxData

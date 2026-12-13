@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GallopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/gallop_data.gd" id="1_gallop"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/hoof_dust.tres" id="2_dust"]
+
+[resource]
+script = ExtResource("1_gallop")
+runout_px = 360.0
+dust_vfx = ExtResource("2_dust")
