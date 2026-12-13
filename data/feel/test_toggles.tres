@@ -216,4 +216,28 @@ items = Array[Dictionary]([{
 "prop": "by_move",
 "res": "res://data/vfx/moves/move_vfx.tres",
 "values": [true, false]
+}, {
+"default": 1,
+"id": &"yi_fx",
+"label": "순신 효과",
+"names": ["지금", "겹"],
+"prop": "on",
+"res": "res://data/vfx/skill/yi_layers/gate.tres",
+"values": [false, true]
+}, {
+"default": 0,
+"id": &"pilsal_cam",
+"label": "필살 확대",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/feel/pilsal_cam.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"bloom",
+"label": "빛 번짐",
+"names": ["끔", "켬"],
+"prop": "enabled",
+"res": "res://data/feel/bloom.tres",
+"values": [false, true]
 }])

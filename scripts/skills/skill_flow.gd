@@ -86,6 +86,8 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 	ctx.skill = d
 	ctx.summon = summon  # 부르기 (HomeSummonCast): 틀 우두머리 갑옷 없이
 	ctx.break_kind = BossSkillBreak.kind_of(slot, slot == SkillCaster.Slot.CHARGE and charge >= 0.999)  # 기술 무력화 종류 (4번 다 모음 = ChargeScaling.is_full)
+	if slot == SkillCaster.Slot.CHARGE and charge >= 0.999 and not summon:
+		PilsalCam.hero_release()  # 영웅 필살(4번 다 모음): 짧게 당김 (PilsalCamData, 예고 안 가림)
 	HeroCues.note_cast(player, d)  # 큰 기술(counter_tags "big") 쓴 시각 (신라 창 장)
 	HeroThreat.note(player, d)  # 큰 기술 자리·남은 시간 (적장 비켜서기, 메인 12-10)
 	if slot == SkillCaster.Slot.TAP:

@@ -75,6 +75,8 @@ func has_bolt() -> bool:
 @export var glow: float = 0.0
 @export var glow_color: Color = Color(1, 0.9, 0.6)
 @export var glow_size: float = 0.9
+## 이 그림 뒤에 시차를 두고 더 터뜨릴 붓 그림 겹 (번쩍임·불똥·연기·바닥 자국, VfxStackData). 비면 한 장 그대로.
+@export var stack: VfxStackData
 
 @export_group("띠 (직선 기술)")
 ## 직선 기술(파도격·벽력돌파·발묵)은 경로를 따라 이 그림을 늘려 그린다 (출발점에서 앞으로 펼쳐짐).

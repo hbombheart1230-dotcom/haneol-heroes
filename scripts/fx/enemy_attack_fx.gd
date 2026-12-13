@@ -118,6 +118,9 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 	# 판정에 맞춘 초승달(keep_size)은 크기 그대로 — 크게 하면 판정 밖 영웅을 덮는다 (Codex 12-13 대마도 두목). 겹·빛은 올림.
 	var keep := bool(p.get("keep_size", false)) and fit > 0.0
 	dec.burst(boosted(v, k, keep), p["pos"], p["dir"], 0, fit * (1.0 if keep else k))  # fit 0이면 데이터 크기 (boosted가 × k)
+	if v.stack:  # 뒤따르는 붓 그림 겹 (번쩍임·불똥·연기·바닥 자국, 시차, VfxStackData)
+		var r := fit * (1.0 if keep else k) if fit > 0.0 else v.decal_size * k * v.art_fill * 0.5
+		VfxStack.play(v.stack, dec, p["pos"], p["dir"], r)
 
 
 static var _boosted := {}
@@ -185,6 +188,7 @@ static func windup(e: Enemy) -> void:
 ## 타격(발사) 순간 (EnemyActions.on_attack_result, 몸이 돌진하기 전).
 static func strike(e: Enemy) -> void:
 	var d := e.attack.data
+	PilsalCam.boss_strike(e, d)  # 대장 필살 마지막 칼: 짧게 당김 (PilsalCamData, 예고 안 가림)
 	var fx := _fx_of(e)
 	var s := pick(d, fx, EnemyFxSet.Slot.STRIKE)
 	var i := pick(d, fx, EnemyFxSet.Slot.IMPACT)

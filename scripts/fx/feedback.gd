@@ -245,6 +245,7 @@ static func vfx_burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.Z
 		instance.decals.burst(data, pos, dir, level, fit_radius, band_radius)
 	if instance.skill_vfx:
 		instance.skill_vfx.burst(data, pos, dir, level)
+	VfxStack.hero_burst(data, pos, dir, level, fit_radius)  # 뒤따르는 붓 그림 겹 (SkillVfxData.stack, 순신 효과 겹)
 	StageLookFx.play(data, pos, dir, level, fit_radius)  # 모습 3·4단계 모양 (SkillVfxData.stage_look, pick: 순신·광개토·세종 가, 사임당 나)
 
 
@@ -253,6 +254,7 @@ static func vfx_burst(data: SkillVfxData, pos: Vector2, dir: Vector2 = Vector2.Z
 static func vfx_strip_for(data: SkillVfxData, a: Vector2, b: Vector2, level: int = 0, width: float = -1.0) -> void:
 	if instance and instance.decals:
 		instance.decals.strip_for(data, a, b, level, width)
+		VfxStack.hero_strip(data, a, b, width)
 
 
 ## 붓 획 하나 (세종 금빛 회피 자취 등).

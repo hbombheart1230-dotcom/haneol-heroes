@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/stage34/yi_s3.png" id="2_tex"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/yi_sun_sin.tres" id="ramp_yi"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/stack_pado_pillar.tres" id="yi_stack"]
 
 [resource]
 script = ExtResource("1_vfx")
@@ -33,3 +34,4 @@ flicker = 0.6
 art_fill = 0.9
 growth = true
 gold_ring = false
+stack = ExtResource("yi_stack")

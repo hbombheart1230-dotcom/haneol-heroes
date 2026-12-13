@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="VfxStackData" format=3]
+
+; 순신 효과 겹 (pado_pillar): 그 그림(그림·조각·입자·바닥)에 없는 겹만 시차를 두고 — 어두운 붓 조각 → 먹 연기 → 넓고 옅은 바닥 자국.
+; 밝기보다 무게 (사용자 12-13 '묵직', Codex 12-14: 흰 번쩍임 뺌, 영웅 둘레 비움). 스위치 '순신 효과' (gate).
+
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="1_stack"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/gate.tres" id="g"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/bits.tres" id="l_bits"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/smoke.tres" id="l_smoke"]
+
+[resource]
+script = ExtResource("1_stack")
+gate = ExtResource("g")
+layers = Array[ExtResource("2_vfx")]([ExtResource("l_bits"), ExtResource("l_smoke")])
+delays = PackedFloat32Array(0.06, 0.15)
+sizes = PackedFloat32Array(1, 0.6)
