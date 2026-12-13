@@ -146,10 +146,23 @@ static func rush(e: Enemy, sp: EnemySpawner, d: EnemyData, n: int, c: BossFrameC
 		var at := e.global_position + back.rotated(lerpf(-spread * 0.5, spread * 0.5, t)) * lerpf(c.rush_dist.x, c.rush_dist.y, float(i % rows) / maxf(rows - 1, 1))
 		var due := EnemyAttack.now_sec() + warn + i * c.rush_gap + PENDING_SLACK
 		list.append(due)  # 설 때 제 것(due)을 빼고, 이 시각이 지나면 저절로 빠짐
-		sp.warn_spawn(weak, sp.bounded(at), false, i * c.rush_gap, func(_x: Enemy) -> void:
+		sp.warn_spawn(mix_at(c, i, weak), sp.bounded(at), false, i * c.rush_gap, func(_x: Enemy) -> void:
 			(sp.get_meta(PENDING, []) as Array).erase(due))  # 앞에서부터가 아니라 그 예고 것 (이미 시각이 지나 빠졌으면 그대로)
 	sp.set_meta(PENDING, list)
 	return n
+
+
+## 순수 로직: 근접 무리 i째 (0부터) — melee_mix_every째마다 섞는 적 (같은 괴롭히는 피해), 아니면 d.
+static func mix_at(c: BossFrameCallsData, i: int, d: EnemyData) -> EnemyData:
+	if c.melee_mix == null or c.melee_mix_every <= 0 or (i + 1) % c.melee_mix_every != 0:
+		return d
+	return harass(c.melee_mix, c.harass_damage_mult)
+
+
+## 광폭·단계 넘김 중간 우두머리 차례의 시작 (틀 무리 부르기 frenzy_mid_slot, 없으면 0).
+static func mid_offset(e: Enemy) -> int:
+	var c := data_of(e)
+	return c.frenzy_mid_slot if c else 0
 
 
 ## 살아 있는 적 (우두머리 포함, 대형 구성원 빼고).

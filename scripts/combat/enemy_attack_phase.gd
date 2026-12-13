@@ -80,6 +80,9 @@ static func windup_tick(a: EnemyAttack, delta: float, self_pos: Vector2, player:
 		a._holding = true
 		a._timer = a.late_hold
 		return EnemyAttack.Result.NONE
+	if a._timer <= 0.0 and a.is_shoot() and a.fire_hold.is_valid() and bool(a.fire_hold.call()):
+		a._timer = 0.0  # 우두머리 큰 수 예고 동안: 다 찬 채 기다렸다 끝나면 바로 쏜다
+		return EnemyAttack.Result.NONE
 	if a._timer <= 0.0:
 		return land(a, player)
 	return EnemyAttack.Result.NONE

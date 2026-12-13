@@ -159,7 +159,10 @@ static func _tell_shape(e: Enemy, c: CanvasItem, a: EnemyAttack, origin: Vector2
 			TelegraphPaint.band(c, origin - d * a.data.width * 0.5, origin + d * a.data.length, d.orthogonal() * a.data.width * 0.5,
 				k, flash, do_fill, do_rim, true, not flash and TelegraphOverlap.quiet(e))  # 겹친 졸병 띠는 하나만 채움
 		EnemyAttackData.Kind.SHOCKWAVE:
-			TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
+			if a.data.ring_inner > 0.0:  # 속 빈 고리 (안쪽은 안전, 칼바람 쓸기)
+				TelegraphRing.ring(c, origin, a.data.ring_inner, a.data.radius, k, flash, do_fill, do_rim, 3.0)
+			else:
+				TelegraphPaint.circle(c, origin, a.data.radius, k, flash, do_fill, do_rim, 3.0)
 		_:  # SLAM: 플레이어 자리
 			TelegraphPaint.circle(c, e.to_local(a.target_point), a.data.radius, k, flash, do_fill, do_rim, 4.0, a.data.drop_weight == null)
 

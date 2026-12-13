@@ -14,6 +14,7 @@ static func _live(e: Enemy) -> BossFrameData:
 
 ## 밀치기·끌기가 영웅 p에 걸렸다 (EnemyActions.control).
 static func on_control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
+	BossFairGate.on_control(e, d)  # 공정함: 끌려온 뒤 못 읽는 수 잠깐 없음 (시뮬에서도)
 	var f := _live(e)
 	if f == null:
 		return

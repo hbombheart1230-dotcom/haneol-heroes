@@ -156,8 +156,9 @@ static func queue_mids(e: Enemy, n: int) -> void:
 	var pool := mid_pool(sp)
 	if pool.is_empty():
 		return
+	var off := BossFrameCalls.mid_offset(e)  # 틀 우두머리: 체력 문턱 등장과 다른 차례부터 (데이터)
 	for i in n:
-		queue_mid(e, pool[i % pool.size()], i + 1)
+		queue_mid(e, pool[(i + off) % pool.size()], i + 1)
 
 
 ## 중간 우두머리 md 하나를 공용 부르기 줄에 (slot: 우두머리 뒤에서 비껴 설 차례). BossFrameCalls 체력 문턱 등장도 쓴다.

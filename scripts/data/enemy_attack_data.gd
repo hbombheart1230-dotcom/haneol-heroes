@@ -23,6 +23,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var windup: float = 0.6
 ## 타격 원 반지름(px). 부채꼴(CONE)은 길이로 쓴다.
 @export var radius: float = 80.0
+## 충격파(SHOCKWAVE) 고리: 0보다 크면 제 둘레 이 반지름(px) 안은 안전 (속 빈 고리 예고, TelegraphRing). 0 = 꽉 찬 원 (예전 그대로).
+@export var ring_inner: float = 0.0
 ## 부채꼴 각도(도).
 @export var angle_degrees: float = 100.0
 ## 돌진(CHARGE) 직사각형 길이·폭(px).

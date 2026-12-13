@@ -92,6 +92,9 @@ static func escape_dir(a: EnemyAttack, p: Vector2) -> Vector2:
 			var o := p - a.target_point
 			return o.normalized() if o.length_squared() > 1.0 else Vector2.RIGHT
 	var off := p - a.aim_origin
+	if a.data.kind == EnemyAttackData.Kind.SHOCKWAVE and a.data.ring_inner > 0.0 and off.length_squared() > 1.0 \
+			and off.length() - a.data.ring_inner < a.data.radius - off.length():
+		return -off.normalized()  # 속 빈 고리: 안쪽 테가 더 가까우면 품으로 (고리는 안으로)
 	return off.normalized() if off.length_squared() > 1.0 else a.aim_dir.orthogonal()
 
 
