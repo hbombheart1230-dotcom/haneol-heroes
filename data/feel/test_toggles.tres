@@ -121,6 +121,30 @@ items = Array[Dictionary]([{
 "res": "res://data/vfx/enemy/shimazu_fx.tres",
 "values": [0, 1, 2]
 }, {
+"default": 2,
+"id": &"galohan_fx",
+"label": "갈로한 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/galohan_fx.tres",
+"values": [0, 1, 2]
+}, {
+"default": 2,
+"id": &"murongxi_fx",
+"label": "모용희 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/murongxi_fx.tres",
+"values": [0, 1, 2]
+}, {
+"default": 2,
+"id": &"limanju_fx",
+"label": "이만주 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/limanju_fx.tres",
+"values": [0, 1, 2]
+}, {
 "default": 1,
 "id": &"soda_fx",
 "label": "소다 효과",
