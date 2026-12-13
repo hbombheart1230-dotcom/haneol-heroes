@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="VfxRamp" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vfx_ramp.gd" id="1_ramp"]
+
+[sub_resource type="Gradient" id="g"]
+offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
+colors = PackedColorArray(0.02, 0.02, 0.06, 1, 0.1, 0.07, 0.3, 1, 0.26, 0.24, 0.66, 1, 0.5, 0.54, 0.88, 1, 0.8, 0.84, 0.97, 1)
+
+[sub_resource type="Gradient" id="deep"]
+offsets = PackedFloat32Array(0, 0.3, 0.6, 0.85, 1)
+colors = PackedColorArray(0.02, 0.01, 0.06, 1, 0.12, 0.06, 0.34, 1, 0.24, 0.2, 0.7, 1, 0.46, 0.5, 0.9, 1, 0.76, 0.8, 0.97, 1)
+
+[resource]
+script = ExtResource("1_ramp")
+gradient = SubResource("g")
+; 광개토 3번 왕관 고리 띠 (사용자 12-14 '18.9 손맛', 메인): 금색은 무력화 전용이라 금 없이 4번 낙뢰 쪽 쪽빛·보라 계열에서 묵직하게 —
+; 먹 → 짙은 쪽빛 → 보랏빛 파랑 → 쇠빛 파랑, 가장 밝은 끝도 L* 85 안팎 (밝은 흰 덩어리 아님).
+deep = SubResource("deep")
+row = 1
+slot = 5
+shape_glow = 0.6
+flash = 0.4
+shape_glow_color = Color(0.45, 0.45, 0.95, 1)

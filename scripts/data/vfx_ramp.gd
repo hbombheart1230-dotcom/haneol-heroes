@@ -9,19 +9,20 @@ extends Resource
 
 const HEROES := 4
 ## 영웅 줄 넷 + 덧띠 칸 (같은 영웅의 둘째 띠, slot). 칸마다 기본·짙은 두 줄. 셰이더 ink_decal의 10.0과 같이 바꾼다.
-const SLOTS := 5
+const SLOTS := 6
 const ROWS := SLOTS * 2
 const ATLAS_W := 256
 const ALL: Array[String] = ["res://data/vfx/ramp/yi_sun_sin.tres", "res://data/vfx/ramp/gwanggaeto.tres",
 	"res://data/vfx/ramp/sejong.tres", "res://data/vfx/ramp/shin_saimdang.tres",  # 영웅 넷 모두 그림에 닮 (2026-12-02)
-	"res://data/vfx/ramp/gwanggaeto_gold.tres"]  # 광개토 금빛 띠 (1·2번·타격, 4번 낙뢰만 푸른 기본 띠, 사용자 12-09)
+	"res://data/vfx/ramp/gwanggaeto_gold.tres",  # 광개토 금빛 띠 (1·2번·타격, 4번 낙뢰만 푸른 기본 띠, 사용자 12-09)
+	"res://data/vfx/ramp/gwanggaeto_crown.tres"]  # 광개토 3번 왕관 고리 쪽빛 띠 (금 없이, 12-14)
 
 ## 띠 (왼쪽 = 어두운 곳 색, 오른쪽 = 밝은 곳 색).
 @export var gradient: Gradient
 ## 한 장 띠 그림의 몇째 줄 (0~3, 영웅마다 다르게).
 @export_range(0, 3) var row: int = 0
 ## 덧띠 칸 (-1 = 영웅 줄 row 그대로, 4~ = 같은 영웅의 둘째 띠). 성장 단계·짙은 띠 여부는 row(영웅)를 따른다.
-@export_range(-1, 4) var slot: int = -1
+@export_range(-1, 5) var slot: int = -1
 ## 기술 모습 성장 1단계 '물듦'부터 쓰는 짙은 띠 (HeroLookGrowth, LookTier). 비면 기본 띠 그대로.
 @export var deep: Gradient
 ## 안 '다': 그림 모양대로 번지는 더하기 빛 세기 (0 = 끔). 빛 층에 그림 자체를 한 번 더 그려 그림 종류당 그리기 +1.

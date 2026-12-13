@@ -1,6 +1,7 @@
 class_name TestToggles
 extends RefCounted
 ## 손맛 비교 스위치 (18.1, 시험판만): data/feel/test_toggles.tres의 후보마다 고른 값을 판 시작에 자원에 넣는다.
+## 후보에 parts(칸 목록)가 있으면 묶음: 차례 하나로 여러 자원 칸을 함께 바꾼다 (칸마다 values가 후보 values와 같은 차례).
 ## 고른 차례는 GameSettings.test_toggles(id → 차례)에 저장. 기본 차례면 처음 값(자원 파일 값)으로 되돌린다.
 ## Play 빌드(디버그 아님)·headless는 enabled()가 거짓 → 화면에 없고 apply도 아무것도 안 한다.
 
@@ -78,6 +79,17 @@ static func apply() -> void:
 
 
 static func _apply_one(it: Dictionary) -> void:
+	var i := chosen(it)
+	var is_default := i == int(it.get("default", 0))
+	if it.has("parts"):  # 묶음 스위치 (예: 광개토 18.9 손맛): 값 차례마다 여러 자원 칸을 함께 바꾼다
+		for part: Dictionary in it["parts"]:
+			_set_one(part, is_default, i)
+		return
+	_set_one(it, is_default, i)
+
+
+## 칸 하나 (res·prop·values): 기본이면 처음 값, 아니면 values[i].
+static func _set_one(it: Dictionary, is_default: bool, i: int) -> void:
 	var target_prop := _resolve(String(it.get("res", "")), String(it.get("prop", "")))
 	if target_prop.is_empty():
 		push_warning("TestToggles: 못 찾음 %s %s" % [it.get("res"), it.get("prop")])
@@ -87,8 +99,17 @@ static func _apply_one(it: Dictionary) -> void:
 	var key := "%s|%s" % [it.get("res"), it.get("prop")]
 	if not _orig.has(key):
 		_orig[key] = obj.get(prop)
-	var i := chosen(it)
-	obj.set(prop, _orig[key] if i == int(it.get("default", 0)) else (it["values"] as Array)[i])
+	obj.set(prop, _orig[key] if is_default else (it["values"] as Array)[i])
+
+
+## 시뮬용 (headless라 enabled()가 거짓이어도): id 후보를 차례 i로 넣는다. 고른 차례는 저장하지 않는다.
+static func force(id: StringName, i: int) -> bool:
+	for it in items():
+		if StringName(it.get("id", &"")) == id:
+			GameSettings.test_toggles[String(id)] = i
+			_apply_one(it)
+			return true
+	return false
 
 
 ## [마지막 객체, 마지막 속성 이름] 또는 [] (길이 틀리면).
