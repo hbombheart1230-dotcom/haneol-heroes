@@ -189,9 +189,10 @@ func _draw() -> void:
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 40), head, 46, Color(UiStyle.GOLD, k), vp.x,
 		Color(0, 0, 0, 0.9 * k), 8)
 	var track_y := maxf(top - 100.0, BranchShowData.get_default().track_px + 10.0)  # 갈래 칸 (12-14 가): 제목 위
-	var tracked := BranchShow.draw_track(self, _pool(), stacks, vp.x, track_y, k)
+	var room := headline == "" or track_y - 56.0 >= 34.0  # 패가 아주 길어 위가 좁으면: 머리 줄이 먼저 (독립 검토 12-14)
+	var tracked := room and BranchShow.draw_track(self, _pool(), stacks, vp.x, track_y, k)
 	if headline != "":
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, maxf(track_y - 56.0, 34.0) if tracked else top - 104),
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, track_y - 56.0 if tracked else top - 104),
 			headline, 34, Color(UiStyle.PAPER, k), vp.x, Color(0, 0, 0, 0.9 * k), 6)
 	var frames := InkBatch.new()  # 패 셋의 바탕·테두리는 한 번에
 	for i in choices.size():

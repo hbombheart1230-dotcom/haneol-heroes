@@ -8,7 +8,7 @@ extends RefCounted
 
 
 ## 간판 칸 양옆 빈 자리 (칸 사이 배수, 둘로 나눠 앞뒤).
-const LAST_ROOM := 0.8
+const LAST_ROOM := 1.2
 
 
 static func on() -> bool:
@@ -94,13 +94,13 @@ static func draw_track(c: CanvasItem, pool: UpgradePool, stacks: Dictionary, wid
 			if s < int(p["filled"]):
 				InkPaint.wash(c, ctr, r * 1.25, Color(col, 0.95 * a))
 			else:
-				InkPaint.ring(c, ctr, r, Color(col, 0.7 * a))
+				InkPaint.ring(c, ctr, r, Color(col, 0.95 * a))
 			if last:  # 간판: 붓 고리 (가는 고리 대신 굵은 붓 획 둘레)
 				InkPaint.stamp(c, InkPaint.BRUSH_RING, ctr, 0.0, Vector2.ONE * r * 3.4, Color(col, 0.9 * a))
 			x += d.pip_gap * (1.0 + (LAST_ROOM * 0.5 if last else 0.0))
 		if p["locked"]:
 			x += d.pip_gap * 0.3
-			UiStyle.text(c, f, Vector2(x, base_y), d.locked_word, d.track_px, Color(col, a), -1.0, Color(0, 0, 0, 0.85 * a), 5)
+			UiStyle.text(c, f, Vector2(x, base_y), Loc.t(d.locked_word), d.track_px, Color(col, a), -1.0, Color(0, 0, 0, 0.85 * a), 5)
 			x += f.get_string_size(Loc.t(d.locked_word), HORIZONTAL_ALIGNMENT_LEFT, -1, d.track_px).x
 	return true
 
@@ -110,10 +110,10 @@ static func draw_form_stamp(c: CanvasItem, r: Rect2, band_h: float, u: UpgradeDe
 	if not on() or not major or u == null or u.form_of == &"":
 		return
 	var d := BranchShowData.get_default()
-	var ctr := Vector2(r.end.x - d.stamp_r * 0.6, r.position.y + band_h * 0.5 + 6.0)  # 띠 오른쪽 끝 (그림을 가리지 않게)
+	var ctr := Vector2(r.end.x - d.stamp_r - 8.0, r.position.y + band_h * 0.5 + 6.0)  # 띠 오른쪽 끝 (그림을 가리지 않게)
 	InkPaint.wash(c, ctr, d.stamp_r * 1.25, Color(d.form_frame.darkened(0.35), 0.95 * k))
 	InkPaint.ring(c, ctr, d.stamp_r, Color(d.form_frame.lightened(0.3), 0.9 * k))
-	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - d.stamp_r, ctr.y + d.stamp_px * 0.36), d.form_word, d.stamp_px,
+	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - d.stamp_r, ctr.y + d.stamp_px * 0.36), Loc.t(d.form_word), d.stamp_px,
 		Color(UiStyle.PAPER, k), d.stamp_r * 2.0, Color(0, 0, 0, 0.6 * k), 3)
 
 
@@ -123,10 +123,10 @@ static func draw_close_line(c: CanvasItem, r: Rect2, vp_h: float, u: UpgradeDef,
 		return
 	var d := BranchShowData.get_default()
 	var lines := close_lines(u, pool, r.size.x)
-	var y := r.end.y + 12.0
+	var y := minf(r.end.y + 12.0, vp_h - 8.0 - lines.size() * (d.close_px + 6.0) + 6.0)  # 줄을 겹치지 않게 시작을 올린다
 	for line in lines:
 		y += d.close_px
-		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, minf(y, vp_h - 8.0)), line, d.close_px,
+		UiStyle.text(c, UiStyle.BODY_FONT, Vector2(r.position.x, y), line, d.close_px,
 			Color(d.form_frame.lightened(0.45), k), r.size.x, Color(0, 0, 0, 0.9 * k), 6)
 		y += 6.0
 

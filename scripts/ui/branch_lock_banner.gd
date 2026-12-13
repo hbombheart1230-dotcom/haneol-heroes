@@ -92,11 +92,11 @@ func _draw() -> void:
 	InkPaint.edge(self, 0.0, size.x, band.position.y, 6.0, Color(col, 0.9 * a))
 	InkPaint.edge(self, 0.0, size.x, band.end.y, 6.0, Color(col, 0.9 * a))
 	var sub := sub_of(current)
-	var ty := y - (d.lock_sub_px * 0.55 if sub != "" else 0.0)  # 아랫줄이 있으면 큰 글을 조금 위로
+	var ty := y - (d.lock_sub_px * 0.75 if sub != "" else 0.0)  # 아랫줄이 있으면 큰 글을 조금 위로
 	var px := UiStyle.fit_px(UiStyle.TITLE_FONT, text_of(current), d.lock_px, size.x - 24.0)
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, ty + px * 0.36), text_of(current), px, Color(col.lightened(0.3), a),
 		size.x, Color(0, 0, 0, 0.9 * a), 8)
 	if sub != "":
 		var spx := UiStyle.fit_px(UiStyle.BODY_FONT, sub, d.lock_sub_px, size.x - 24.0)
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, ty + px * 0.5 + spx + 8.0), sub, spx, Color(UiStyle.PAPER, 0.9 * a),
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, ty + px * 0.5 + spx + 16.0), sub, spx, Color(UiStyle.PAPER, 0.9 * a),
 			size.x, Color(0, 0, 0, 0.9 * a), 6)

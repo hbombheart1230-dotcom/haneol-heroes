@@ -73,10 +73,9 @@ SPEC = {
                                      over=[("brush_ring", 0.95, 0.5, 0.5, 0, 0.95)]),
     # 간판 (칼 갈래 6장째 '검기 폭풍', 2026-12-14): 은빛으로 낮춘 반격 그림 위로 붓 초승달 칼날 여섯이 한 방향으로 휘몰아친다
     # (Codex 그림 검토: 물결 칼날 소용돌이는 물결 갈래처럼 읽힘 → 칼 베기 획)
-    ("yi_sun_sin", "sign_storm"): _s("icon:counter", "major", 1.3, (0.5, 0.5), "gray",
-                                     over=[("brush_crescent", 0.5, 0.5 + 0.25 * _c(a), 0.5 + 0.25 * _sn(a), a + 90, 1.0)
-                                           for a in range(0, 360, 60)]
-                                     + [("ink_streak", 0.9, 0.5, 0.5, 35, 0.9), ("ink_streak", 0.9, 0.5, 0.5, -35, 0.9)]),
+    ("yi_sun_sin", "sign_storm"): _s("icon:counter", "major", 1.3, (0.5, 0.5), "dark",
+                                     over=[("brush_crescent", 0.72, 0.5 + 0.2 * _c(a), 0.5 + 0.2 * _sn(a), a + 90, 1.0)
+                                           for a in range(30, 390, 120)]),  # Codex 2차: 굵은 셋 (작은 크기에서 어지럽지 않게)
 
     # ── 광개토: 불·벼락, 주황색 ──
     ("gwanggaeto", "quake_wide"): _s("icon:quake", "range", 1.0),
