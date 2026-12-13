@@ -127,19 +127,6 @@
     "arm": 0.14,
     "leg": 0.18
   },
-  "recolor": {
-    "stops": [
-      "#1b2822",
-      "#568470",
-      "#a07a38",
-      "#dcc283"
-    ],
-    "mix": 1.0,
-    "gain": 1.75,
-    "contrast": 1.1,
-    "roughness": 0.6,
-    "specular": 0.25
-  },
   "live_clips": [
     {
       "key": "l_leap",
