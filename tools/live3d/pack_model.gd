@@ -96,9 +96,10 @@ func _stage2(job: Dictionary, out: String, n: String) -> void:
 	ap.free()
 	if job.has("tighten"):  # 굽기처럼: 팔다리에서 먼 도포·칼집은 몸통에 (rigid보다 먼저)
 		print("tighten verts: ", SkinTighten.apply(model, job["tighten"]))
-	if not d.rigid.is_empty():  # 무기를 손뼈에만 묶어 저장 (게임은 다시 하지 않는다: tools/는 APK에 없다)
-		print("rigid weapon verts: ", RigidWeapon.apply(model, d.rigid))
-		d.rigid = {}
+	var rig: Variant = job.get("rigid", {})  # 무기를 손뼈에만 묶어 저장 (게임은 다시 하지 않는다: tools/는 APK에 없다)
+	for one: Dictionary in (rig as Array if rig is Array else ([rig] if not (rig as Dictionary).is_empty() else [])):  # 두 손 무기면 목록
+		print("rigid weapon verts: ", RigidWeapon.apply(model, one))
+	d.rigid = {}
 	var mat := load(out + "/material.tres") as Material
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
