@@ -62,7 +62,7 @@ func test_hard_and_hell_read_the_hero() -> void:
 
 
 func test_noryang_cut_slam_by_mode() -> void:
-	var e := _d("noryang_shimazu")
+	var e := ResourceLoader.load("res://tests/data/shimazu_19_2e.tres", "", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as EnemyData  # 옛 시마즈 (4기술은 이음 없음)
 	var pairs := func(b: EnemyData, only_evaded: bool) -> int:
 		var n := 0
 		for a in _all(b):

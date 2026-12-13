@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
+[ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="3_soldier"]
+
+[sub_resource type="Resource" id="S_ambush"]
+script = ExtResource("2_atk")
+kind = 0
+anim = &"shout"
+live_anim = &"l_shout"
+trigger_range = 700.0
+windup = 0.9
+radius = 0.0
+damage = 0
+cooldown = 4.0
+recovery = 0.4
+bypass_cap = true
+spawn_on_strike = ExtResource("3_soldier")
+spawn_cap = 2
+spawn_count = 2
+spawn_gap = 200.0
+spawn_arc = 180.0
+draw_tags = PackedStringArray("summon")
+draw_name = "물러서는 척 매복"
+
+[sub_resource type="Resource" id="S_slam"]
+script = ExtResource("2_atk")
+kind = 0
+anim = &"attack"
+live_anim = &"l_leap"
+trigger_range = 200.0
+windup = 0.95
+radius = 110.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+strike_sfx = &"e_heavy"
+draw_name = "내려찍기"
+
+[sub_resource type="Resource" id="S_slam_follow"]
+script = ExtResource("2_atk")
+kind = 0
+anim = &"attack"
+live_anim = &"l_leap"
+trigger_range = 200.0
+windup = 0.95
+radius = 110.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="S_cut_combo"]
+script = ExtResource("2_atk")
+kind = 3
+anim = &"attack2"
+live_anim = &"l_combo"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 120.0
+damage = 20
+cooldown = 1.6
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+follow_up = SubResource("S_slam_follow")
+follow_gap = 0.35
+draw_name = "베고 내려찍기"
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("2_atk")]([SubResource("S_ambush"), SubResource("S_slam"), SubResource("S_cut_combo")])
+draws_by_level = PackedInt32Array(0, 1, 2)
+draws_by_mode = PackedInt32Array(0, 1, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control")
+first_windup_extra = 0.3
+announce = false

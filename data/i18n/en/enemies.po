@@ -1463,3 +1463,23 @@ msgstr "Whirl, Charge and Cut"
 #: data/enemies/draw/limanju_four_pool.tres:draw_name
 msgid "사냥개 부르고 내려찍기"
 msgstr "Hounds and Slam"
+
+#: data/enemies/noryang_shimazu.tres (시마즈 ② 거리 기술, 도감용, 메인 12-14)
+msgid "어깨 밀어 돌진"
+msgstr "Shoulder Charge"
+
+#: data/enemies/noryang_shimazu.tres (2단계 외침, 12-14)
+msgid "밀고 나간다!"
+msgstr "Push through!"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "물러서는 척 매복"
+msgstr "Feigned Retreat Ambush"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "내려찍기"
+msgstr "Overhead Smash"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "베고 내려찍기"
+msgstr "Cut and Smash"

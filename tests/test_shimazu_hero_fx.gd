@@ -1,11 +1,14 @@
 extends GdUnitTestSuite
-## 시마즈 영웅급 기술 효과 (메인 12-13): 돌진은 찢긴 먹 돌파 띠 + 빈 가운데 창·방패 깨짐 고리, '불판자 길'은 빈 가운데 판자 고리.
+## 시마즈 영웅급 기술 효과 (메인 12-13, 12-14 4기술: ① 칼 베기 쪽빛 먹 부채꼴 · 사지 돌파 고리 + 둘레 말뚝): 돌진은 찢긴 먹 돌파 띠 + 빈 가운데 창·방패 깨짐 고리, '불판자 길'은 빈 가운데 판자 고리.
 ## 빨강(예고 전용)·금색(무력화 전용) 없음. 이름: 필살 '사지 돌파', 간판 '불판자 길'. 겉모습만 (판정·시간은 test_boss_* 몫).
 
 const BOSS := "res://data/enemies/noryang_shimazu.tres"
 const SET := "res://data/vfx/enemy/shimazu_fx.tres"
 const PLANKS := "res://data/vfx/enemy/shimazu_planks.tres"
-const ART := ["rush_band", "break_ring", "planks_ring"]
+const ART := ["rush_band", "break_ring", "planks_ring", "cut", "siege", "post"]
+const SOLID := ["cut", "post"]  # 가운데가 비지 않아도 되는 그림 (부채꼴 베기·둘레 표시 말뚝)
+const SIEGE := "res://data/vfx/enemy/shimazu_siege.tres"
+const POST := "res://data/vfx/enemy/shimazu_post.tres"
 const KIND := EnemyAttackData.Kind
 const SLOT := EnemyFxSet.Slot
 
@@ -35,11 +38,17 @@ func _attack(id: String) -> EnemyAttackData:
 func test_hero_grade_charge_art() -> void:
 	var fx := load(SET) as EnemyFxSet
 	assert_object((load(BOSS) as EnemyData).attack_fx).is_same(fx)
-	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.STRONG)  # 기본 강하게, 영웅급은 시험 스위치 (메인 12-13)
+	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.HERO)  # 기본 영웅급 (메인 12-14 '영웅급으로 올려 전부')
+	fx.grade = EnemyFxSet.Grade.STRONG
 	assert_object(fx.hero_slot(SLOT.STRIKE, int(KIND.CHARGE))).is_null()
 	assert_bool(fx.own_allowed(load(PLANKS))).is_false()
+	assert_bool(fx.own_allowed(load(SIEGE))).is_false()
+	assert_object(fx.mark_vfx(null)).is_null()
 	fx.grade = EnemyFxSet.Grade.HERO
 	assert_bool(fx.own_allowed(load(PLANKS))).is_true()
+	assert_bool(fx.own_allowed(load(SIEGE))).is_true()
+	assert_object(fx.mark_vfx(null)).is_same(load(POST))  # 사지 돌파 둘레 표시 6 = 창·방패 말뚝
+	assert_object(fx.hero_slot(SLOT.STRIKE, int(KIND.CONE))).is_not_null()  # ① 칼 베기
 	var rush := fx.hero_slot(SLOT.STRIKE, int(KIND.CHARGE))
 	assert_object(rush).is_not_null()
 	assert_object(rush.strip).is_not_null()
@@ -49,6 +58,9 @@ func test_hero_grade_charge_art() -> void:
 	assert_float(ring.glow).is_equal(0.0)  # 빛무리가 붉은 몸 위에서 분홍으로 번지지 않게
 	fx.grade = EnemyFxSet.Grade.STRONG
 	assert_object(EnemyAttackFx.pick(_attack("S_planks"), fx, SLOT.IMPACT)).is_not_same(load(PLANKS))
+	assert_object(EnemyAttackFx.pick(_attack("Beat_break1"), fx, SLOT.IMPACT)).is_not_same(load(SIEGE))
+	fx.grade = EnemyFxSet.Grade.HERO
+	assert_object(EnemyAttackFx.pick(_attack("Beat_break1"), fx, SLOT.IMPACT)).is_same(load(SIEGE))
 
 
 func test_planks_own_ring_and_names() -> void:
@@ -80,6 +92,6 @@ func test_art_has_no_red_or_gold_and_hollow_rings() -> void:
 				elif c.r > 0.66 and c.g > 0.47 and c.b < 0.35:
 					bad += 1  # 금색
 		assert_int(bad).override_failure_message(n).is_equal(0)
-		if sq:  # 고리 가운데(반지름 35% 안)는 비어 영웅이 보임
+		if sq and not SOLID.has(n):  # 고리 가운데(반지름 35% 안)는 비어 영웅이 보임
 			assert_float(img.get_pixel(64, 64).a).override_failure_message(n).is_less(0.05)
 			assert_float(img.get_pixel(64 + 20, 64).a).override_failure_message(n).is_less(0.05)
