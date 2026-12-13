@@ -27,7 +27,13 @@ static func fresh(list: Array, used_at: Dictionary, now: float) -> Array:
 
 
 static func _ready(a: EnemyAttackData, used_at: Dictionary, now: float) -> bool:
-	return a.reuse_after <= 0.0 or not used_at.has(a) or now - float(used_at[a]) >= a.reuse_after
+	var k: Variant = key_of(a)
+	return a.reuse_after <= 0.0 or not used_at.has(k) or now - float(used_at[k]) >= a.reuse_after
+
+
+## used_at 열쇠: 기술 이름(move_name)이 있으면 그것 — 단계·난이도 사본으로 데이터가 바뀌어도 기다림이 이어진다 (검토 12-13). 없으면 데이터.
+static func key_of(a: EnemyAttackData) -> Variant:
+	return a.move_name if a.move_name != "" else a
 
 
 ## list: EnemyAttackData 배열, last_kind: 바로 전 공격 꼴 (shape_of, -1 = 없음), dist: 영웅까지 거리, roll: 0~1 난수.

@@ -9,8 +9,9 @@ extends RefCounted
 ## 틀이 없거나 값이 꺼져 있으면 모두 거짓 — 다른 우두머리는 그대로.
 
 const GRACE := &"boss_fair_grace_until"
-## 큰 수·필살로 막기 시작한 때 (crowd_hold_max 상한).
-const HELD_SINCE := &"boss_fair_held_since"
+## 큰 수·필살로 막기 시작한 때 (crowd_hold_max 상한) — 부르기 줄(필살 내내)과 사격(예고 동안)은 시계를 따로.
+const HELD_BEAT := &"boss_fair_held_beat"
+const HELD_FIRE := &"boss_fair_held_fire"
 
 
 ## 밀치기·끌기가 영웅에 걸렸다 (BossPresence.on_control, 시뮬에서도).
@@ -58,18 +59,21 @@ static func big_now(b: Enemy, whole_beat: bool = true) -> bool:
 	var winding := a != null and a.state == EnemyAttack.State.WINDUP
 	var on := (bb != null and bb.state == BossBigBeat.State.RUN and (whole_beat or (winding and bb.in_chain(a.data)))) \
 			or (winding and BigHit.is_big(a.data))
-	return capped(b, on or (bb != null and bb.state == BossBigBeat.State.RUN), f.crowd_hold_max) and on
+	return capped(b, HELD_BEAT if whole_beat else HELD_FIRE, on, f.crowd_hold_max)
 
 
-## 상한 (순수 시계 + 메타): busy가 이어진 지 max_s초 안이면 참. busy가 아니면 시계를 지운다. max_s ≤ 0 = 상한 없음.
-static func capped(b: Enemy, busy: bool, max_s: float) -> bool:
-	if not busy:
-		b.remove_meta(HELD_SINCE)
-		return true
+## 상한 (시계 + 메타 key): on이 이어진 지 max_s초 안이면 참, on이 아니면 시계를 지우고 거짓. max_s ≤ 0 = 상한 없음.
+## 0.5초 넘게 안 물었다 다시 물으면 새로 센다 (사격 시계는 철포병이 있을 때만 불림).
+static func capped(b: Enemy, key: StringName, on: bool, max_s: float) -> bool:
+	if not on:
+		b.remove_meta(key)
+		return false
 	var now := EnemyAttack.now_sec()
-	if not b.has_meta(HELD_SINCE):
-		b.set_meta(HELD_SINCE, now)
-	return max_s <= 0.0 or now - float(b.get_meta(HELD_SINCE)) < max_s
+	var t: Vector2 = b.get_meta(key, Vector2(now, now))  # (시작, 마지막으로 본 때): 한동안 아무도 안 물었으면 새 막기로
+	if now - t.y > 0.5:
+		t.x = now
+	b.set_meta(key, Vector2(t.x, now))
+	return max_s <= 0.0 or now - t.x < max_s
 
 
 ## 적 e의 사격을 지금 쏘지 말고 기다릴까 (EnemyAttack.fire_hold, 우두머리 아닌 적): 큰 수·필살 예고 동안만.

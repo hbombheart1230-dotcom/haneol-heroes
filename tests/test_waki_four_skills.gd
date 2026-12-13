@@ -14,11 +14,16 @@ var rig: Rig
 
 
 func before_test() -> void:
+	_clock_before = EnemyAttack.clock
 	rig = Rig.new()
 	rig.setup(self)
 
 
+var _clock_before: Callable
+
+
 func after_test() -> void:
+	EnemyAttack.clock = _clock_before  # 상한 시험이 시계를 바꿈 (중간 실패해도 되돌림)
 	Rig.teardown()
 
 
@@ -222,7 +227,7 @@ func test_flag_waits_before_reuse() -> void:
 		if a.move_name == "군기 꽂기":
 			flag = a
 	assert_float(flag.reuse_after).is_greater_equal(30.0)
-	var used := {flag: 10.0}
+	var used := {BossPatternPicker.key_of(flag): 10.0}
 	assert_array(BossPatternPicker.fresh(d.patterns, used, 20.0)).not_contains([flag])
 	assert_array(BossPatternPicker.fresh(d.patterns, used, 10.0 + flag.reuse_after)).contains([flag])
 	assert_array(BossPatternPicker.fresh([flag], used, 11.0)).contains_exactly([flag])  # 다 걸리면 그대로
@@ -246,7 +251,10 @@ func test_crowd_hold_has_a_cap() -> void:
 	var cap := BossFrame.of(b).crowd_hold_max
 	assert_float(cap).is_greater(0.0)
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_true()
-	t[0] += cap - 0.1
+	for i in int(cap / 0.4):
+		t[0] += 0.4
+		BossFairGate.crowd_held(rig.sp)
+	t[0] += cap - 0.4 * int(cap / 0.4) - 0.1
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_true()
 	t[0] += 0.2
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_false()  # 상한 넘음: 줄이 다시 선다
@@ -254,4 +262,11 @@ func test_crowd_hold_has_a_cap() -> void:
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_false()
 	bb.state = BossBigBeat.State.RUN  # 새 필살은 시계를 새로
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_true()
+	b.attack.data = bb.data.attack  # 사격 시계는 따로: 줄 상한이 지나도 예고가 막 시작했으면 사격은 기다림
+	b.attack.state = EnemyAttack.State.WINDUP
+	for i in int(cap / 0.4) + 3:
+		t[0] += 0.4
+		BossFairGate.crowd_held(rig.sp)
+	assert_bool(BossFairGate.crowd_held(rig.sp)).is_false()
+	assert_bool(BossFairGate.crowd_held(rig.sp, false)).is_true()
 	EnemyAttack.clock = old
