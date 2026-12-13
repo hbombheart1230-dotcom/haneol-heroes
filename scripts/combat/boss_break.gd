@@ -101,7 +101,7 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 		if not BossCheckWindows.drains(e, cf):  # 창 모드: 셈 동안 흰 창 밖 맞음은 안 깎음
 			return
 		amount *= BossFrame.check_k(e, cf) * BossCheckWindows.k_mult(cf)  # 필살 앞 체크: 영웅별 깎기 배율, 잠금은 보지 않음
-	if not applies(e, d) or broken(e) or amount <= 0.0 or (not chk and EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF))) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
+	if not applies(e, d) or broken(e) or amount <= 0.0 or (chk and BossFrame.resting(e)) or (not chk and EnemyAttack.now_sec() < float(e.get_meta(LOCK_UNTIL, -INF))) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0 \
 			or e.poise.immune_left > 0.0:  # 격노 단계 휘청 면역 (BossPhaseData.stagger_immune)
 		return
 	e.set_meta(LAST, EnemyAttack.now_sec())
@@ -117,7 +117,7 @@ static func chip(e: Enemy, amount: float, d: BossBreakData = DATA) -> void:
 
 ## 게이지 몫 frac(게이지 크기 비율)을 곧바로 깎는다 (군기를 꺾음, BossFlag): 체크·영웅·우두머리 배율 없이. 다 깎이면 무력화.
 static func cut_share(e: Enemy, frac: float, d: BossBreakData = DATA) -> void:
-	if not applies(e, d) or broken(e) or frac <= 0.0 or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0:
+	if not applies(e, d) or broken(e) or frac <= 0.0 or (BossBreakCheck.checking(e) and BossFrame.resting(e)) or BossFrenzyRoar.roaring(e) or e.phase_invuln > 0.0:
 		return
 	var before := ratio(e, d)
 	e.set_meta(LAST, EnemyAttack.now_sec())

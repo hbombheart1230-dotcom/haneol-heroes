@@ -18,6 +18,8 @@ const RETURNED := &"boss_frame_returned"
 const LAST_MULT := &"boss_frame_mult"
 ## 지금 맞는 피해가 같이 싸우는 영웅 부르기(HomeSummonCast) 것 (summon_begin~summon_end 사이만): 갑옷 없이 제 몫 (메인 12-13 (a)).
 const SUMMON := &"boss_frame_summon"
+## 그로기가 끝난 시각 (쉼, groggy_rest_max): 그 뒤 우두머리가 칠 때까지 게이지가 안 깎인다.
+const REST := &"boss_frame_rest"
 const PATH := "res://data/combat/boss_frame.tres"  # 기본 틀 (preload 아님: 틀 → 무리 부르기 → 적 데이터 → 이 스크립트 고리를 끊음)
 
 
@@ -139,8 +141,24 @@ static func on_damage(e: Enemy, f: BossFrameData) -> void:
 
 ## 무력화가 끝났다 (BossBreak.tick).
 static func end_break(e: Enemy) -> void:
+	var f := of(e)
+	if e.has_meta(GROGGY) and f and f.groggy_rest_max > 0.0:
+		e.set_meta(REST, EnemyAttack.now_sec())
 	e.remove_meta(GROGGY)
 	e.remove_meta(HP0)
+
+
+## 그로기 뒤 쉼 중인가: 그로기가 끝난 뒤 아직 한 번도 치지 않았고 groggy_rest_max가 안 지났다. 풀리면 표시를 지운다.
+static func resting(e: Enemy) -> bool:
+	if not e.has_meta(REST):
+		return false
+	var f := of(e)
+	var since := EnemyAttack.now_sec() - float(e.get_meta(REST))
+	var struck := e.attack != null and e.attack.since_strike() < since
+	if f == null or struck or since >= f.groggy_rest_max:
+		e.remove_meta(REST)
+		return false
+	return true
 
 
 ## 매 물리 틱 (BossBreak.tick): 배율이 바뀌었으면 (군기가 쓰러짐·체크 끝) 받는 피해 배율을 새로.

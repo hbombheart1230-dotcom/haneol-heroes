@@ -95,6 +95,9 @@ extends Resource
 @export var groggy_time: float = 3.2
 @export var groggy_mult: float = 2.75
 @export var groggy_cap: float = 0.18
+## 그로기 뒤 쉼 (메인 12-13, 대장 기절 잠금 금지): 그로기가 끝난 뒤 우두머리가 한 번 칠 때까지 필살 앞 셈 동안 게이지가 깎이지 않는다
+## (맞음·기술·군기 꺾기 모두, 그 필살은 나간다) — 그로기 → 셈 → 또 그로기로 묶이지 않게. 셈 밖 휘청(1초)은 그대로. 치지 못해도 groggy_rest_max초면 풀림. 0이면 쉼 없음.
+@export var groggy_rest_max: float = 10.0
 ## 받아치기 창 (BossCheckWindows, 12-10 "셈 동안 붙어서 치면 됨" → "마구 치면 풀림"): 셈 동안 창을 최대 이 수만큼. 0이면 지금 규칙
 ## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
 @export var check_window_count: int = 0

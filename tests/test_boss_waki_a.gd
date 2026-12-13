@@ -153,6 +153,37 @@ func test_blocked_hit_mark_per_boss_with_gap() -> void:
 	assert_float(float(b.get_meta(BossFlag.BLOCK_AT))).is_greater(t0 - BossArmorFx.GAP)
 
 
+func test_after_groggy_check_cannot_reopen_until_boss_strikes() -> void:
+	var b := _boss()
+	var bb := BossBigBeat.attach(b, b.data.boss_feel.big_beat)
+	b.attack._since_strike = 1000.0  # 오래 치지 않음 (아래에서 한 번 친다)
+	b.set_meta(BossFrame.GROGGY, true)
+	BossFrame.end_break(b)  # 그로기가 끝남 → 쉼
+	assert_bool(BossFrame.resting(b)).is_true()
+	b.health.current = int(b.health.max * 0.69)
+	bb.tick(0.05)
+	assert_bool(BossBreakCheck.checking(b)).is_true()
+	now += 0.5
+	var r0 := BossBreak.ratio(b)
+	b.health.damage(200)
+	BossBreak.cut_share(b, 0.9)
+	assert_float(BossBreak.ratio(b)).is_equal(r0)  # 셈 동안 맞음·군기 꺾기 모두 안 깎음 (그 필살은 나간다)
+	b.attack._since_strike = 0.0  # 우두머리가 한 번 쳤다
+	now += 0.1
+	assert_bool(BossFrame.resting(b)).is_false()
+	b.health.damage(200)
+	assert_float(BossBreak.ratio(b)).is_less(r0)
+
+
+func test_rest_ends_after_max_without_strike() -> void:
+	var b := _boss()
+	b.set_meta(BossFrame.GROGGY, true)
+	BossFrame.end_break(b)
+	b.attack._since_strike = 1000.0
+	now += frame.groggy_rest_max + 0.01
+	assert_bool(BossFrame.resting(b)).is_false()
+
+
 func test_cut_share_opens_break_when_full() -> void:
 	var b := _boss()
 	b.poise.gauge = b.poise.gauge_max * 0.8
