@@ -253,3 +253,42 @@ func test_members_off_ratio_counts_half() -> void:
 	e2.global_position = r.position - Vector2(300, 0)
 	assert_bool(FormationWalkIn.members_off(b, get_viewport(), 0.5)).is_true()  # 둘 중 하나 = 절반
 	assert_bool(FormationWalkIn.members_off(b, get_viewport(), 0.75)).is_false()
+
+
+func test_walk_in_gives_up_after_max_time() -> void:
+	# 구성원이 밖에 남아(자리로 못 감) 가운데만 계속 걸어도 walk_in_max 뒤 그 주기는 그만 → 겨눔으로.
+	var r := CameraView.rect(get_viewport())
+	var d := _data()
+	d.stop_range = 0.0
+	var b := _brain(d)
+	OffscreenCatchup.get_default().walk_in_max = 0.5
+	var left := false
+	for i in 120:
+		b.tick(1.0 / 60.0)
+		member.global_position = r.position - Vector2(300, 300)  # 구성원은 밖에 묶임
+		if b.cycle.phase != FormationCycle.Phase.HALT:
+			left = true
+			break
+	assert_bool(left).is_true()
+
+
+func test_brain_fits_line_on_portrait_screen() -> void:
+	# ② 세로 화면이면 대형 자리 옆 폭이 fit_width 안 (FormationBrain._layout).
+	var root := get_tree().root
+	var old := root.size
+	root.size = Vector2i(330, 587)
+	await get_tree().process_frame
+	var w := OffscreenCatchup.fit_width(get_viewport())
+	var d := _data()
+	d.count = 10
+	d.spacing = 64.0
+	var b := FormationBrain.new(d, sp, CameraView.rect(get_viewport()).get_center(), Vector2.DOWN)
+	var lo := INF
+	var hi := -INF
+	for i in 10:
+		lo = minf(lo, b.slot_point(i).x)
+		hi = maxf(hi, b.slot_point(i).x)
+	root.size = old
+	await get_tree().process_frame
+	assert_float(w).is_greater(0.0)
+	assert_float(hi - lo).is_less_equal(w + 0.5)

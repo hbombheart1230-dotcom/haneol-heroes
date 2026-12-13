@@ -10,6 +10,14 @@ extends RefCounted
 var speed := 0.0
 ## 걸어 들어오는데 가운데가 나아가지 못한 시간. walk_in_stall을 넘으면 이번 주기는 그만 (새 MOVE에서 0).
 var stall := 0.0
+## 이번 주기에 걸어 들어온 시간. walk_in_max를 넘으면 그 주기는 그만 (구성원이 자리로 못 가 멈춤에 갇히지 않게, 검토 12-13).
+var walked := 0.0
+
+
+## 새 움직임 단계 (FormationBrain.tick, cycle.entered == MOVE): 이번 주기 막힘·시간을 비운다.
+func new_cycle() -> void:
+	stall = 0.0
+	walked = 0.0
 
 
 ## 이번 틱 걸어 들어오는지. 모이기·겨눔 중, 한 번 선 제자리 대형, 막혀 그만둔 주기는 아님.
@@ -19,7 +27,7 @@ func active(b: FormationBrain, player: Node2D) -> bool:
 		return false
 	var c := b.cycle
 	if c.phase == FormationCycle.Phase.FORM or c.phase == FormationCycle.Phase.AIM or (b.data.move == FormationData.Move.HOLD and b._held) \
-			or stall >= cu.walk_in_stall:  # 막혀 못 들어옴: 예전처럼 주기대로 (멈춤에 갇혀 안 쏘지 않게, 검토 12-13)
+			or stall >= cu.walk_in_stall or walked >= cu.walk_in_max:  # 막힘·너무 오래: 예전처럼 주기대로 (멈춤에 갇혀 안 쏘지 않게, 검토 12-13)
 		return false
 	var vp := b.spawner.get_viewport()
 	if not OffscreenCatchup.hold_ready(vp, b.anchor):
@@ -51,10 +59,11 @@ static func latch_hold(b: FormationBrain) -> void:
 ## 가운데를 영웅 쪽으로 (base = 원래 속도, 따라붙기 배율 포함). 뛰는 영웅도 따라잡게 (①), 순간이동 아님.
 func step(b: FormationBrain, delta: float, player: Node2D, base: float) -> void:
 	speed = OffscreenCatchup.walk_in_speed(base, player)
+	walked += delta
 	var to := player.global_position - b.anchor
 	var dist := to.length()
-	if dist < 1.0:
-		return
 	var was := b.anchor
-	b.anchor = b.spawner.bounded(b.anchor + to / dist * minf(speed * delta, dist))
-	stall = stall + delta if b.anchor.distance_to(was) < speed * delta * 0.25 else 0.0
+	if dist >= 1.0:
+		b.anchor = b.spawner.bounded(b.anchor + to / dist * minf(speed * delta, dist))
+	var cu := OffscreenCatchup.get_default()
+	stall = stall + delta if b.anchor.distance_to(was) < speed * delta * cu.stall_progress else 0.0  # 영웅 위에 닿아도 막힘으로 센다
