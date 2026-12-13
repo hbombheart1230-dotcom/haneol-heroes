@@ -19,6 +19,8 @@ var rng := RandomNumberGenerator.new()
 var _flash: float = 0.0
 var _linger: float = 0.0
 var rim := Node2D.new()
+## 아군 모습 (data.show가 있을 때만).
+var show_node: AllyShow
 
 
 func _init(d: BattleEventData) -> void:
@@ -31,7 +33,8 @@ func _init(d: BattleEventData) -> void:
 	rim.draw.connect(_draw_rim)
 	add_child(rim)
 	if d.show:
-		add_child(AllyShow.new(d.show, self))  # 아군 모습 (배·기병·신기전) — 읽기만 한다
+		show_node = AllyShow.new(d.show, self)  # 아군 모습 (배·기병·신기전) — 읽기만 한다
+		add_child(show_node)
 	add_to_group(StepGuard.GROUP)
 
 
@@ -93,6 +96,8 @@ func begin_warn() -> void:
 				bosses.append((b as Node2D).global_position)
 		spots = EventPlan.keep_off(spots, bosses, data.boss_clear, view)
 	angle = deg_to_rad(data.angle_deg + rng.randf_range(-data.angle_jitter_deg, data.angle_jitter_deg))
+	if show_node:
+		show_node.begin()
 	_play(data.warn_sfx, 1.0)
 	queue_redraw()
 	rim.queue_redraw()

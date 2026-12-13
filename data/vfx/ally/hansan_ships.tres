@@ -36,3 +36,4 @@ puff_color = Color(0.82, 0.86, 0.94, 0.6)
 trail_color = Color(0.78, 0.85, 1, 0.6)
 body_shadow = Color(0.03, 0.05, 0.1, 0.55)
 shadow_scale = 1.05
+bob = Vector2(4, 0.5)

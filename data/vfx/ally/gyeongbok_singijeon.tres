@@ -28,3 +28,4 @@ puff_grow = 1.5
 body_color = Color(0.85, 0.88, 0.96, 1)
 shot_color = Color(1, 1, 1, 1)
 puff_color = Color(0.8, 0.84, 0.92, 0.7)
+tip_lands = true

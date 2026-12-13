@@ -17,7 +17,6 @@ var _dir: float = 1.0
 var _jit := PackedVector2Array()
 var _stag := PackedFloat32Array()
 var _seen_strikes: int = 0
-var _was_warning := false
 var _after: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -37,13 +36,14 @@ func active() -> bool:
 	return u != INF
 
 
+## 다 그린 _draw 수 (시험: 그림 코드가 끝까지 도는지).
+var draws: int = 0
+
+
 func _physics_process(delta: float) -> void:
 	if ev == null:
 		return
 	var warning := ev.clock.warning()
-	if warning and not _was_warning:
-		_begin()
-	_was_warning = warning
 	var was := active()
 	if warning:
 		u = ev.clock.warn_elapsed() - ev.data.warn_time
@@ -58,8 +58,8 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
-## 예고 시작: 자리·방향·화면을 붙잡고 흩음을 굴린다.
-func _begin() -> void:
+## 예고 시작 (BattleEvent.begin_warn이 자리를 고른 바로 뒤 부른다): 자리·방향·화면을 붙잡고 흩음을 굴린다.
+func begin() -> void:
 	_spots = ev.spots.duplicate()
 	_angle = ev.angle
 	_view = ev.host.view_rect() if ev.host else Rect2(-360, -640, 720, 1280)
@@ -87,6 +87,7 @@ func _draw() -> void:
 			_draw_riders()
 		AllyShowData.Kind.ROCKETS:
 			_draw_rockets()
+	draws += 1
 
 
 func _body_size() -> Vector2:
@@ -101,11 +102,11 @@ func _draw_ships() -> void:
 	for i in _spots.size():
 		var side := sides[i]
 		var at := AllyShowPlan.ship_anchor(_spots[i], _view, side, size, data.body_inset)
-		var bob := sin((u + i) * TAU * 0.5) * 4.0
+		var bob := sin((u + i) * TAU * data.bob.y) * data.bob.x
 		if a > 0.0:
 			_shadow(at + Vector2(0, bob + size.y * 0.15), size.x, a)
 			_stamp(data.body_region, at + Vector2(0, bob), 0.0, size, Color(data.body_color, data.body_color.a * a), side > 0.0)
-		var muzzle := at + Vector2(-side * size.x * 0.42, -size.y * 0.05)
+		var muzzle := at + Vector2(-side * size.x * data.muzzle_offset.x, size.y * data.muzzle_offset.y)
 		for k in data.shots_per_spot:
 			var j := i * data.shots_per_spot + k
 			var to := _spots[i] + _jit[j] * ev.data.radius
@@ -122,8 +123,8 @@ func _shot(from: Vector2, to: Vector2, now: float, launch: float) -> void:
 	var p := AllyShowPlan.flight_ratio(now, -launch)
 	if p < 0.0:
 		return
-	var at := AllyShowPlan.arc_point(from, to, p, data.arc_height)
 	var dir := AllyShowPlan.arc_dir(from, to, p, data.arc_height)
+	var at := AllyShowPlan.arc_point(from, to, p, data.arc_height) - (dir * data.shot_size.x * 0.5 if data.tip_lands else Vector2.ZERO)
 	if data.trail_length > 0.0:
 		var tail := at - dir * data.trail_length * 0.5
 		_stamp(data.trail_region, tail, dir.angle(), Vector2(data.trail_length, data.trail_width), data.trail_color, false)
@@ -133,19 +134,23 @@ func _shot(from: Vector2, to: Vector2, now: float, launch: float) -> void:
 ## 떨어진 자리 i: 연기 puff_count개 (나이 = u).
 func _impact(spot: Vector2, i: int) -> void:
 	for k in data.puff_count:
-		var pf := AllyShowPlan.puff(u - k * 0.08, data.puff_life, data.puff_grow)
+		var pf := AllyShowPlan.puff(u - k * data.puff_stagger, data.puff_life, data.puff_grow)
 		if pf.x <= 0.0:
 			continue
-		var off := Vector2.from_angle(float(i * 7 + k) * 2.4) * ev.data.radius * 0.35 * float(k)
+		var off := Vector2.from_angle(float(i * 7 + k) * 2.4) * ev.data.radius * data.puff_spread * float(k)
 		_puff(spot + off, data.puff_size * pf.x, pf.y, float(i * 3 + k))
 
 
 func _draw_riders() -> void:
+	for c in _spots:  # 줄마다 무리 하나 (지금 데이터는 줄 하나)
+		_draw_rider_line(c)
+
+
+func _draw_rider_line(c: Vector2) -> void:
 	var size := _body_size()
 	var along := Vector2.from_angle(_angle) * _dir
 	var across := along.orthogonal()
 	var half_run := ev.data.length * 0.5 + size.x
-	var c := _spots[0]
 	# 먼지·말발굽 자취: 무리가 지나간 자리에 dust_step마다
 	var steps := int(half_run * 2.0 / maxf(data.dust_step, 10.0))
 	for k in steps + 1:
@@ -164,9 +169,9 @@ func _draw_riders() -> void:
 	var flip := along.x < 0.0
 	var rot := along.angle() + (PI if flip else 0.0)
 	for k in data.body_count:
-		var lane := (float(k % 3) - 1.0) * ev.data.half_width * 0.55
+		var lane := (float(k % 3) - 1.0) * ev.data.half_width * data.lane_spread
 		var back := float(k) * data.body_gap * 0.5
-		var bob := absf(sin((u + k * 0.13) * TAU * data.bob.y)) * data.bob.x
+		var bob := absf(sin((u + k * data.bob_phase) * TAU * data.bob.y)) * data.bob.x
 		var p := c + along * (head - back) + across * lane + Vector2.UP * bob
 		_shadow(p + Vector2(0, size.y * 0.2), size.x, 1.0)
 		_stamp(data.body_region, p, rot, size, data.body_color, flip)
@@ -182,13 +187,14 @@ func _draw_rockets() -> void:
 			var from := Vector2(lerpf(_view.get_center().x, to.x, 0.6) + (float(k) - 1.0) * 40.0, base_y)
 			var launch := -flight + _stag[j]
 			_shot(from, to, u, launch)
-			if data.stuck_time > 0.0 and u >= 0.0 and u <= data.stuck_time:  # 꽂힌 화살 (머리 쪽 반만, 땅에 박힌 듯 짧게)
+			if data.stuck_time > 0.0 and u >= 0.0 and u <= data.stuck_time:  # 꽂힌 화살: 그림 앞쪽만, 촉이 날던 화살과 같은 자리(to)
 				var dir := AllyShowPlan.arc_dir(from, to, 1.0, data.arc_height)
-				var fade := 1.0 - u / data.stuck_time
 				var r := data.shot_region
-				var head := Rect2(r.position + Vector2(r.size.x * 0.55, 0), Vector2(r.size.x * 0.45, r.size.y))
-				_stamp(head, to - dir * data.shot_size.x * 0.2, dir.angle(), Vector2(data.shot_size.x * 0.45, data.shot_size.y),
-					Color(data.body_color, fade), false)
+				var part := clampf(data.stuck_part, 0.05, 1.0)
+				var head := Rect2(r.position + Vector2(r.size.x * (1.0 - part), 0), Vector2(r.size.x * part, r.size.y))
+				var w := data.shot_size.x * part
+				_stamp(head, to - dir * w * 0.5, dir.angle(), Vector2(w, data.shot_size.y),
+					Color(data.shot_color, data.shot_color.a * (1.0 - u / data.stuck_time)), false)
 		_impact(_spots[i], i)
 
 

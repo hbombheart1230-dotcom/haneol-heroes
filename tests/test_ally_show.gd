@@ -148,3 +148,43 @@ func test_show_does_not_change_the_strike_or_the_spots() -> void:
 	assert_array(results[0][0]).is_equal(results[1][0])  # 자리 고르기 rng 그대로
 	assert_int(results[0][1]).is_equal(results[1][1])
 	assert_array(results[0][2]).is_equal(results[1][2])
+
+
+## 독립 검토 12-13: 그림 코드(_draw)를 종류마다 예고·치는 순간·남은 모습에서 실제로 끝까지 돌린다 (null·범위 오류가 나면 draws가 안 는다).
+func test_each_kind_draws_through_the_timeline() -> void:
+	for n: String in ALLY_EVENTS:
+		var hz := _host()
+		var d := _event(n)
+		hz.setup([d] as Array[StageHazardData])
+		var ev := hz.get_child(0) as BattleEvent
+		var show := ev.show_node
+		var foe := _enemy(Vector2(0, -300), false)
+		ev.begin_warn()
+		ev.clock.warn = d.warn_time
+		var before := show.draws
+		for u: float in [-d.warn_time + 0.05, -d.show.fly_time * 0.5, -0.02]:
+			ev.clock.warn = -u
+			show._physics_process(0.0)
+			show.queue_redraw()
+			await get_tree().process_frame
+		ev.clock.warn = -1.0
+		ev.strike()
+		for i in 4:
+			show._physics_process(0.2)
+			show.queue_redraw()
+			await get_tree().process_frame
+		assert_int(show.draws - before).override_failure_message(n).is_greater_equal(6)
+		foe.free()
+		hz.free()
+
+
+func test_begin_follows_begin_warn_spots() -> void:
+	var hz := _host()
+	var d := _event("silla_cavalry")
+	hz.setup([d] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	var foe := _enemy(Vector2(0, -300), false)
+	ev.begin_warn()
+	assert_array(Array(ev.show_node._spots)).is_equal(Array(ev.spots))  # 예고 자리를 같은 순간 붙잡는다 (틀 순서에 안 기댄다)
+	foe.free()
+	hz.free()
