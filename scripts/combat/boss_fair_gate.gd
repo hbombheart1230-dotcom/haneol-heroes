@@ -14,12 +14,12 @@ const HELD_BEAT := &"boss_fair_held_beat"
 const HELD_FIRE := &"boss_fair_held_fire"
 
 
-## 밀치기·끌기가 영웅에 걸렸다 (BossPresence.on_control, 시뮬에서도).
+## 밀치기·끌기·묶기가 영웅에 걸렸다 (BossPresence.on_control · EnemyActions.control 묶기, 시뮬에서도).
 static func on_control(e: Enemy, d: EnemyAttackData) -> void:
 	var f := BossFrame.of(e)
 	if f == null or f.control_grace <= 0.0 or d == null:
 		return
-	e.set_meta(GRACE, EnemyAttack.now_sec() + d.pull_time + f.control_grace)
+	e.set_meta(GRACE, EnemyAttack.now_sec() + maxf(d.pull_time, d.root_time) + f.control_grace)  # 끌려가는/묶인 시간 + 쉼
 
 
 ## 우두머리 e가 지금 공격 예고를 미뤄야 하나 (EnemyAttack.big_defer 문, 이어치기 다음 타는 이 문을 지나지 않는다).
