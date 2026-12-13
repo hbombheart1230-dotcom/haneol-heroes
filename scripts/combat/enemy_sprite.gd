@@ -156,7 +156,7 @@ static func pose_anim(e: Enemy) -> String:
 
 ## 공격 동작의 맞닿는 프레임에서 무기 끝 (월드 좌표). 기록이 없으면 몸 가운데 + 겨눈 방향 × 몸 반경.
 static func weapon_tip(e: Enemy, anim: String, dir: Vector2) -> Vector2:
-	var fallback := dir.normalized() * e.body_radius * e.size_mult
+	var fallback := dir.normalized() * e.body_radius * e.size_mult  # 기록 없을 때는 몸 판정 가장자리 (판정 쪽이라 size_mult 그대로, 크기 기준표 12-13)
 	if e.sprite == null or e.data == null or e.data.sprite_sheet == null:
 		return e.global_position + fallback
 	var sheet := e.data.sprite_sheet

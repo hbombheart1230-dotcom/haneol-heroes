@@ -70,3 +70,15 @@ func test_now_switch_turns_standard_off() -> void:
 	GameSettings.test_toggles["commander_size"] = 0  # 지금+고해상
 	TestToggles.apply()
 	assert_float(CommanderSize.look(DRUM)).is_equal_approx(DRUM.art_scale, 0.0001)
+
+
+## 예열 리그 열쇠는 화면 배율까지 (고해상 스위치를 바꾸면 다른 열쇠 → 다른 크기 리그를 꺼내지 않는다, 클라우드 검토 12-13).
+func test_warm_key_follows_render_scale() -> void:
+	const Warm := preload("res://scripts/art/live3d/live3d_warm_rig.gd")
+	var hi := Warm.key(EnemySprite3D.live_data(WAKI))
+	HitRecordLog.force = true
+	GameSettings.test_toggles["commander_size"] = 1  # 지금 (고해상 끔)
+	TestToggles.apply()
+	var lo := Warm.key(EnemySprite3D.live_data(WAKI))
+	assert_str(lo).is_not_equal(hi)
+	assert_str(lo).ends_with("@2.0")

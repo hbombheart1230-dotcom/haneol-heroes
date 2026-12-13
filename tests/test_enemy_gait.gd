@@ -79,3 +79,31 @@ func test_elapsed_counts_skipped_physics_steps() -> void:
 	e.set_meta(EnemyGait.FRAME, now - 50)
 	assert_float(EnemyGait.elapsed(e)).is_equal_approx(dt * float(EnemyGait.MAX_CATCHUP), 0.00001)
 	e.free()
+
+
+## 달리기가 아니면(공격·맞음·선 자세) 숙임이 풀려 선 자세로 돌아온다.
+func test_not_running_returns_to_rest() -> void:
+	var e := _spawn()
+	e.velocity = Vector2(e.move_speed, 0.0)
+	for i in 6:
+		EnemyGait.tick(e, 0.05, true)
+	for i in 30:
+		EnemyGait.tick(e, 0.05, false)  # 공격 중 (빠르기는 남아 있어도 running 아님)
+	assert_float(float(EnemyGait.pose(e)[1])).is_equal(0.0)
+	assert_vector(EnemyGait.pose(e)[0] as Vector2).is_equal(Vector2.ONE)
+	e.free()
+
+
+## 움직임 자료를 끄면 몸무게도 꺼진다 (pose는 그대로 [1, 0, 0]).
+func test_disabled_motion_has_no_gait() -> void:
+	var d := EnemyMotionData.get_default()
+	var was := d.enabled
+	d.enabled = false
+	var e := _spawn()
+	e.velocity = Vector2(e.move_speed, 0.0)
+	EnemyGait.tick(e, 0.05, true)
+	assert_object(EnemyGait.of(e)).is_null()
+	assert_vector(EnemyGait.pose(e)[0] as Vector2).is_equal(Vector2.ONE)
+	assert_float(float(EnemyGait.pose(e)[1])).is_equal(0.0)
+	d.enabled = was
+	e.free()
