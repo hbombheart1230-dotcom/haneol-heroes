@@ -70,3 +70,13 @@ func test_switch_baked_turns_mids_off_only() -> void:
 	GameSettings.test_toggles["mid_boss_art"] = 0
 	TestToggles.apply()
 	assert_object(EnemySprite3D.live_data(load(MIDS.keys()[0]))).is_not_null()
+
+
+## 설정의 모든 동작이 실제 파일을 가리킨다 (빈 file이면 그 동작이 3D로 안 나온다, 클라우드 검토 12-13).
+func test_every_clip_file_exists() -> void:
+	for path: String in MIDS:
+		var d := EnemySprite3D.live_data(load(path))
+		for c: Dictionary in d.clips:
+			var f := String(c.get("file", ""))
+			assert_str(f).override_failure_message("%s %s" % [path, c["key"]]).is_not_empty()
+			assert_bool(ResourceLoader.exists(f)).override_failure_message(f).is_true()

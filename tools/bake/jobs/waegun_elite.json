@@ -125,7 +125,8 @@
         0.93,
         1.27
       ],
-      "strike_i": 4
+      "strike_i": 4,
+      "from": "res://assets/models/meshy/waegun_elite/animated_extra1.glb"
     }
   ]
 }

@@ -47,7 +47,7 @@ clips = Array[Dictionary]([{
 "start": 0.5
 }, {
 "end": 3.0,
-"file": "",
+"file": "res://assets/live3d/waegun_gunner/anims/sideshot.res",
 "key": "l1_attack",
 "loop": false,
 "start": 1.5,

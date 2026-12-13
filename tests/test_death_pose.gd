@@ -15,8 +15,9 @@ var now_ms := 0
 func before_test() -> void:
 	BossSim.reset_globals()
 	now_ms = 1000
-	MidBossArt._data = MidBossArt.new()  # 구운 칸 죽음 동작을 보는 시험 (중간 우두머리 3D는 test_mid_boss_3d)
-	MidBossArt._data.live3d = false
+	HitRecordLog.force = true  # 구운 칸 죽음 동작을 보는 시험: 스위치 '중간 우두머리 그림' = 구운 그림 (3D는 test_mid_boss_3d)
+	GameSettings.test_toggles["mid_boss_art"] = 1
+	TestToggles.apply()
 	GameTime.clock = func() -> int: return now_ms
 	player = auto_free(Player.new())
 	var h := Health.new()
@@ -35,7 +36,9 @@ func before_test() -> void:
 func after_test() -> void:
 	GameTime.clock = Callable()
 	BossSim.reset_globals()
-	MidBossArt._data = null
+	GameSettings.test_toggles.erase("mid_boss_art")
+	TestToggles.restore_all()
+	HitRecordLog.force = false
 
 
 func _load(path: String) -> EnemyData:

@@ -110,7 +110,8 @@
         2.7,
         3.0
       ],
-      "strike_i": 4
+      "strike_i": 4,
+      "from": "res://assets/models/meshy/waegun_gunner/animated_extra1.glb"
     }
   ]
 }
