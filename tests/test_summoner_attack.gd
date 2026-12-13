@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## 거리를 두고 서는 적이라 멀리서 닿는 공격 (북채·늪: 영웅 자리 원, 뿔나팔: 제 둘레 큰 원), 피해는 근접 정예보다 약하게.
 
 const SUMMONERS := {
-	"res://data/enemies/waegun_drummer.tres": EnemyAttackData.Kind.SLAM,
+	"res://data/enemies/waegun_drummer.tres": EnemyAttackData.Kind.SHOCKWAVE,  # 북채 밀쳐내기 (중장 설계 12-13: 셋 싸움 막이)
 	"res://data/enemies/khitan_shaman.tres": EnemyAttackData.Kind.SLAM,
 	"res://data/enemies/jurchen_horn.tres": EnemyAttackData.Kind.SHOCKWAVE,
 	"res://data/enemies/cc_beetle_drummer.tres": EnemyAttackData.Kind.SLAM,

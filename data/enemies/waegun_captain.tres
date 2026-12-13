@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://assets/sprites/waegun_elite/waegun_elite.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
+[ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
+[ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_late"]
 
 [sub_resource type="Resource" id="Attack_elite_slam"]
 script = ExtResource("2_attack")
@@ -19,6 +21,7 @@ live_anim = &"l1_attack"
 
 [resource]
 script = ExtResource("1_enemy")
+traits = Array[ExtResource("g_trait_script")]([ExtResource("g_late")])
 attack_fx = ExtResource("fx_waegun")
 hit_weight = ExtResource("hit_weight")
 id = &"waegun_captain"
