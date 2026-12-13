@@ -1411,3 +1411,11 @@ msgstr "Vine Hide"
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "도토리 벼락"
 msgstr "Acorn Thunder"
+
+#: data/enemies/chochungdo2_mantis.tres (죽림공 ① 기본기, 도감용, 메인 12-13)
+msgid "낫 2연 베기"
+msgstr "Twin Scythe Cut"
+
+#: data/enemies/chochungdo2_mantis.tres (죽림공 ② 거리 기술, 도감용, 메인 12-13)
+msgid "뛰어 덮치기"
+msgstr "Leaping Pounce"
