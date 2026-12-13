@@ -5,6 +5,18 @@
 [ext_resource type="Resource" path="res://assets/sprites/biryeo_elite/biryeo_elite.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
 
+[sub_resource type="Resource" id="One_more_step"]
+script = ExtResource("2_attack")
+kind = 6
+trigger_range = 260.0
+windup = 0.6
+damage = 20
+cooldown = 1.8
+recovery = 0.7
+length = 260.0
+width = 70.0
+move_name = "한 발 더"
+
 [sub_resource type="Resource" id="Attack_elite_slam"]
 script = ExtResource("2_attack")
 kind = 6
@@ -16,6 +28,8 @@ cooldown = 1.8
 recovery = 0.6
 length = 240.0
 width = 70.0
+follow_up = SubResource("One_more_step")
+follow_gap = 0.25
 
 [resource]
 script = ExtResource("1_enemy")
