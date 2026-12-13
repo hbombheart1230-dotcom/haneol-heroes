@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const SUMMONERS := {
 	"res://data/enemies/waegun_drummer.tres": EnemyAttackData.Kind.SHOCKWAVE,  # 북채 밀쳐내기 (중장 설계 12-13: 셋 싸움 막이)
 	"res://data/enemies/khitan_shaman.tres": EnemyAttackData.Kind.SLAM,
-	"res://data/enemies/jurchen_horn.tres": EnemyAttackData.Kind.SHOCKWAVE,
+	"res://data/enemies/jurchen_horn.tres": EnemyAttackData.Kind.SLAM,  # 울림 고리 (중장 설계 12-13)
 	"res://data/enemies/cc_beetle_drummer.tres": EnemyAttackData.Kind.SHOCKWAVE,  # 몸 밀치기 (중장 설계 12-13)
 }
 const MELEE_ELITE := preload("res://data/enemies/waegun_elite.tres")
@@ -24,6 +24,9 @@ func test_each_summoner_has_one_ranged_attack_weaker_than_melee_elite() -> void:
 		if not d.patterns.is_empty():
 			assert_object(d.patterns[0]).override_failure_message(path).is_same(d.attack)
 		for a: EnemyAttackData in (d.patterns if not d.patterns.is_empty() else [d.attack]):
+			if a.spawn_on_strike:  # ② 표식 부르기: 피해 없이 졸병만 부른다
+				assert_int(a.damage).override_failure_message(path).is_equal(0)
+				continue
 			_check(path, d, a, melee_min)
 
 

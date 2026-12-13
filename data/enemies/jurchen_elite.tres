@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/enemies/jurchen_soldier.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/jurchen_archer.tres" id="6_ranged"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
+[ext_resource type="Resource" path="res://data/enemies/draw/jurchen_elite_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mid_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
@@ -42,19 +43,7 @@ damage = 20
 cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
-
-[sub_resource type="Resource" id="El_slam"]
-script = ExtResource("2_attack")
-drop_weight = ExtResource("sw_weight")
-kind = 0
-anim = &"attack"
-trigger_range = 340.0
-windup = 0.9
-radius = 120.0
-damage = 20
-cooldown = 1.6
-recovery = 1.0
-bypass_cap = true
+move_name = "방패 돌진"
 
 [sub_resource type="Resource" id="El_charge_combo"]
 script = ExtResource("2_attack")
@@ -70,6 +59,22 @@ recovery = 0.4
 bypass_cap = true
 follow_up = SubResource("El_slam_follow")
 follow_gap = 0.4
+move_name = "방패 돌진"
+
+[sub_resource type="Resource" id="Shield_shove"]
+script = ExtResource("2_attack")
+kind = 2
+anim = &"attack"
+trigger_range = 200.0
+windup = 0.9
+radius = 210.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+push_distance = 200.0
+pull_time = 0.3
+move_name = "방패 밀쳐내기"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")
@@ -81,13 +86,14 @@ seal_label = ""
 [sub_resource type="Resource" id="Phase_rage"]
 script = ExtResource("4_phase")
 hp_frac = 0.4
-patterns = Array[ExtResource("2_attack")]([SubResource("El_charge_combo"), SubResource("El_slam")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Shield_shove"), SubResource("El_charge_combo")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_ranged")])
 invuln_time = 0.8
 seal_label = "짓밟아라!"
 
 [sub_resource type="Resource" id="Mid_feel"]
 script = ExtResource("7_feel")
+draw_pool = ExtResource("draw_pool")
 summon_every = 15.0
 summon_first = 8.0
 cap_counts_group = false
@@ -124,7 +130,7 @@ move_speed = 150.0
 contact_damage = 0
 body_radius = 38.0
 color = Color(0.45, 0.28, 0.6, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("El_charge"), SubResource("El_slam")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Shield_shove"), SubResource("El_charge")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_summon"), SubResource("Phase_rage")])
 boss_feel = SubResource("Mid_feel")
 boss_hp_by_hero = {
