@@ -84,8 +84,11 @@ def _trash(model):
 
 # 굽고 눈으로 본 뒤 고친 값 (12-07): 큰 동물·벌레가 칸을 넘쳐 카메라를 넓힘, 묵포도는 흑백이라 먹색으로 다시 칠함.
 FIX = {
-    "mukpodo_squirrel": {"ortho_size": 4.2, "recolor": {"stops": ["#0a0a0a", "#333333", "#6e6e6e", "#cfcbc2"], "mix": 1.0, "gain": 1.15,
-                                                        "contrast": 1.25, "roughness": 0.7, "specular": 0.2}},
+    # 12-13 사용자 결정: 묵포도 대장 = 복면 산적 다람쥐 (Meshy 커뮤니티 019ddf5a "Werewolf Warrior", CC0, 웹 리메시 100K + 이족 뼈대).
+    # 원래 텍스처 색 그대로 (다시 칠하기 없음), 두 단검은 손뼈에만 묶음 (캡슐: 칼끝 → 주먹 아래, 메시 좌표 m).
+    "mukpodo_squirrel": {"model": M + "mukpodo_bandit/web.glb", "ortho_size": 3.4,  # 키 1.9m + 큰 꼬리·벌린 다리: 2.8은 칸 밖으로 잘림
+                         "rigid": [{"bone": "LeftHand", "boxes": [[0.79, 0.04, 1.32, 0.6, 0.5, 1.12, 0.13]]},
+                                   {"bone": "RightHand", "boxes": [[-0.905, 0.04, 1.32, -0.73, 0.5, 1.12, 0.13]]}]},
     "cc2_hopper_a": {"ortho_size": 3.8},
     "cc2_wasp": {"ortho_size": 4.0},
     "cc2_stalker": {"ortho_size": 3.0},
