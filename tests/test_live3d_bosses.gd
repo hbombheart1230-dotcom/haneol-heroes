@@ -121,6 +121,8 @@ func _enemy(path: String, live: bool) -> Enemy:
 
 ## 12-13 '칼질이 안 보임': 1장 우두머리 넷과 그 몸을 빌린 중간 넷은 모든 공격(돌진 포함)이 3D 휘두름 동작(strike_i)을 쓴다
 ## (칸 시각 길은 피해 순간이 실제 휘두름보다 앞이었고, 돌진 예고는 제자리 걷기였다).
+## 범위: _patterns(e)(이 파일 92~108줄) = 기본 공격 + patterns + phases[*].patterns + 지옥 단계(boss_feel.extra_phase)
+## + 모든 follow_up 고리. live_anim이 빈 공격은 d.clip("")가 빈 사전이라 strike_i 검사에서 깨진다.
 func test_chapter1_bosses_swing_on_the_strike_clip() -> void:
 	for id in ["waegun_commander", "my_vice_admiral", "jurchen_chieftain", "fg_clan_chief",
 			"boss_general", "gu_khitan_chief", "cc_frog", "cc2_old_frog"]:
