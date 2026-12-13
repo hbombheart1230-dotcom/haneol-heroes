@@ -22,6 +22,8 @@ extends Resource
 @export var draw_pool: BossDrawPool
 ## 무리(같은 물결 중간 우두머리 여럿) 가운데 동시에 예고하는 수 최대. 0 = 제한 없음.
 @export var group_windup_cap: int = 0
+## 무리 안 큰 수(EnemyAttackData.group_big 또는 뽑기 기술)는 한 번에 하나 (K3, 12-13). 끄면 예전대로.
+@export var group_big_one: bool = true
 
 ## 큰 박자 (BossBigBeat): every초마다 큰 기술 하나 + 주변 예고 멈춤 + 쓰러짐 창. 비면 없음. 모든 난이도.
 @export var big_beat: BigBeatData

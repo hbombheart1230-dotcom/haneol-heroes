@@ -92,7 +92,7 @@ func _setup_attack() -> void:
 	if a == null:
 		return
 	a.pick_by_range = feel.pick_by_range
-	if feel.onscreen_margin >= 0.0 or feel.group_windup_cap > 0 or chase:
+	if feel.onscreen_margin >= 0.0 or feel.group_windup_cap > 0 or _big_one() or chase:
 		a.start_check = can_start
 	if a.pick_by_range and not a.patterns.is_empty():
 		a.set_patterns(a.patterns)
@@ -115,7 +115,21 @@ func can_start(pos: Vector2) -> bool:
 				busy += 1
 		if busy >= feel.group_windup_cap:
 			return false
+	if _big_one() and is_group_big(boss.attack.data):
+		for o: Enemy in group():
+			if o.attack and o.attack.state == EnemyAttack.State.WINDUP and is_group_big(o.attack.data):
+				return false  # 무리 큰 수는 한 번에 하나 (K3)
 	return true
+
+
+## 무리 큰 수 하나 규칙을 쓰나: 중장(대장 아님)만 — 대장 싸움은 그대로.
+func _big_one() -> bool:
+	return feel.group_big_one and boss.data and not boss.data.is_boss
+
+
+## 무리 큰 수: 데이터 표시(group_big) 또는 뽑기 기술 (K3).
+static func is_group_big(d: EnemyAttackData) -> bool:
+	return d != null and (d.group_big or d.draw_name != "")
 
 
 ## 보스가 화면 안(가장자리에서 onscreen_margin 안쪽)인지. 카메라가 없으면(테스트) 늘 true.
