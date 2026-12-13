@@ -6,6 +6,8 @@ extends Control
 
 ## 띄울 갈래 (판마다 attach에서 비운다).
 static var pending: Array[BranchDef] = []
+## 띠가 쓸 갈래 더미 (아랫줄 '다른 갈래'). note가 넣는다.
+static var pending_pool: UpgradePool
 
 var current: BranchDef
 var _left := 0.0
@@ -14,6 +16,7 @@ var _left := 0.0
 ## HUD에 붙인다 (판 시작).
 static func attach(hud: Control) -> BranchLockBanner:
 	pending.clear()
+	pending_pool = null
 	var b := BranchLockBanner.new()
 	hud.add_child(b)
 	return b
@@ -26,6 +29,7 @@ static func note(pool: UpgradePool, before: StringName, after: StringName) -> bo
 	for br in pool.branches:
 		if br and br.id == after:
 			pending.append(br)
+			pending_pool = pool
 			return true
 	return false
 
@@ -59,7 +63,21 @@ func alpha() -> float:
 
 
 func text_of(br: BranchDef) -> String:
+	return text_for(br)
+
+
+static func text_for(br: BranchDef) -> String:
 	return Loc.t(BranchShowData.get_default().lock_text) % Loc.t(br.title)
+
+
+## 아랫줄 "<다른 갈래> 갈래 변형은 닫힘" (다른 갈래가 없으면 빈 글).
+func sub_of(br: BranchDef) -> String:
+	var names := PackedStringArray()
+	if pending_pool:
+		for o in pending_pool.branches:
+			if o and o != br:
+				names.append(Loc.t(o.title))
+	return Loc.t(BranchShowData.get_default().lock_sub) % ", ".join(names) if not names.is_empty() else ""
 
 
 func _draw() -> void:
@@ -73,6 +91,12 @@ func _draw() -> void:
 	InkPaint.brush_fill(self, band, Color(UiStyle.LACQUER, 0.85 * a), 3.0, 3)  # 붓 획 판 (늘인 네모 대신)
 	InkPaint.edge(self, 0.0, size.x, band.position.y, 6.0, Color(col, 0.9 * a))
 	InkPaint.edge(self, 0.0, size.x, band.end.y, 6.0, Color(col, 0.9 * a))
+	var sub := sub_of(current)
+	var ty := y - (d.lock_sub_px * 0.55 if sub != "" else 0.0)  # 아랫줄이 있으면 큰 글을 조금 위로
 	var px := UiStyle.fit_px(UiStyle.TITLE_FONT, text_of(current), d.lock_px, size.x - 24.0)
-	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y + px * 0.36), text_of(current), px, Color(col.lightened(0.2), a),
+	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, ty + px * 0.36), text_of(current), px, Color(col.lightened(0.3), a),
 		size.x, Color(0, 0, 0, 0.9 * a), 8)
+	if sub != "":
+		var spx := UiStyle.fit_px(UiStyle.BODY_FONT, sub, d.lock_sub_px, size.x - 24.0)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, ty + px * 0.5 + spx + 8.0), sub, spx, Color(UiStyle.PAPER, 0.9 * a),
+			size.x, Color(0, 0, 0, 0.9 * a), 6)

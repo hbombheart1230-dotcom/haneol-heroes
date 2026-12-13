@@ -71,11 +71,12 @@ SPEC = {
                                       over=[("proj_water", 1.15, 0.5, 0.44, -90, 1.0)]),
     ("yi_sun_sin", "major_ring"): _s("icon:counter", "major", 1.2, (0.5, 0.5), "dark",
                                      over=[("brush_ring", 0.95, 0.5, 0.5, 0, 0.95)]),
-    # 간판 (칼 갈래 6장째 '검기 폭풍', 2026-12-14): 반격 그림 위로 칼날 여덟이 휘몰아치는 소용돌이 + 붓 고리 둘
-    ("yi_sun_sin", "sign_storm"): _s("icon:counter", "major", 1.3, (0.5, 0.5), "dark",
-                                     over=[("brush_ring", 1.05, 0.5, 0.5, 0, 0.7), ("brush_ring", 0.62, 0.5, 0.5, 40, 0.85)]
-                                     + [("tidal_blade", 0.42, 0.5 + 0.27 * _c(a), 0.5 + 0.27 * _sn(a), a + 100, 1.0)
-                                        for a in range(0, 360, 45)]),
+    # 간판 (칼 갈래 6장째 '검기 폭풍', 2026-12-14): 은빛으로 낮춘 반격 그림 위로 붓 초승달 칼날 여섯이 한 방향으로 휘몰아친다
+    # (Codex 그림 검토: 물결 칼날 소용돌이는 물결 갈래처럼 읽힘 → 칼 베기 획)
+    ("yi_sun_sin", "sign_storm"): _s("icon:counter", "major", 1.3, (0.5, 0.5), "gray",
+                                     over=[("brush_crescent", 0.5, 0.5 + 0.25 * _c(a), 0.5 + 0.25 * _sn(a), a + 90, 1.0)
+                                           for a in range(0, 360, 60)]
+                                     + [("ink_streak", 0.9, 0.5, 0.5, 35, 0.9), ("ink_streak", 0.9, 0.5, 0.5, -35, 0.9)]),
 
     # ── 광개토: 불·벼락, 주황색 ──
     ("gwanggaeto", "quake_wide"): _s("icon:quake", "range", 1.0),

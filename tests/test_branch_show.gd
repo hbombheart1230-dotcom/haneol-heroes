@@ -103,6 +103,7 @@ func test_lock_banner_fires_the_moment_lock_is_met() -> void:
 	b.step(0.0)
 	assert_object(b.current).is_same(_branch(&"wave"))
 	assert_str(b.text_of(b.current)).is_equal("물결 갈래로 잠김!")
+	assert_str(b.sub_of(b.current)).is_equal("칼 갈래 변형은 닫힘")  # 무엇이 닫히는지 (BranchReward.due)
 	assert_float(b.alpha()).is_greater(0.0)
 	b.step(show.show_time + 0.01)
 	assert_float(b.alpha()).is_equal(0.0)

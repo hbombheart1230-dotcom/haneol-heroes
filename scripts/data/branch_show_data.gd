@@ -12,9 +12,9 @@ const PATH := "res://data/ui/branch_show.tres"
 
 @export_group("갈래 칸 (패 화면 위)")
 ## 글자 크기, 칸 점 반지름 (화면 px, 720 폭 기준), 칸 사이. 칸 수는 BranchDef.reward_at (마지막 칸이 간판).
-@export var track_px: int = 28
-@export var pip_r: float = 9.0
-@export var pip_gap: float = 26.0
+@export var track_px: int = 32
+@export var pip_r: float = 11.0
+@export var pip_gap: float = 30.0
 ## 두 갈래 줄 사이 "/" 자리 넓이.
 @export var split_w: float = 46.0
 ## 잠긴 갈래 뒤 글, 다른 갈래(닫힌 쪽)의 흐림.
@@ -24,9 +24,12 @@ const PATH := "res://data/ui/branch_show.tres"
 @export_group("잠기는 순간 (붓글씨 띠)")
 ## "%s"에 갈래 이름. 띠는 패 화면이 닫히고 판이 다시 돌 때 show_time초, 끝 fade_time초 흐려짐.
 @export var lock_text: String = "%s 갈래로 잠김!"
+## 아랫줄: 무엇이 닫히는지 ("%s"에 다른 갈래 이름 — BranchLock: 다른 갈래 변형은 더 안 나온다). 다른 갈래가 없으면 안 씀.
+@export var lock_sub: String = "%s 갈래 변형은 닫힘"
+@export var lock_sub_px: int = 34
 @export var lock_px: int = 64
 @export var lock_y_ratio: float = 0.3
-@export var lock_band_h: float = 110.0
+@export var lock_band_h: float = 150.0
 @export var show_time: float = 1.8
 @export var fade_time: float = 0.4
 
@@ -34,8 +37,8 @@ const PATH := "res://data/ui/branch_show.tres"
 ## 형 패 테두리 색 (빨강 = 적 예고, 금 = 무력화 성공이라 쓰지 않는다), 도장 글, 도장 크기.
 @export var form_frame: Color = Color(0.62, 0.5, 0.78)
 @export var form_word: String = "형"
-@export var stamp_r: float = 30.0
-@export var stamp_px: int = 34
+@export var stamp_r: float = 22.0
+@export var stamp_px: int = 26
 ## "고르면 ○○ 닫힘" 패 아래 글 크기 (예전 미리 보기 줄 22).
 @export var close_px: int = 30
 

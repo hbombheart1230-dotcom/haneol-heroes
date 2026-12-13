@@ -82,7 +82,7 @@ static func draw_track(c: CanvasItem, pool: UpgradePool, stacks: Dictionary, wid
 				Color(0, 0, 0, 0.8 * k), 5)
 			x += d.split_w
 		var a := (d.shut_alpha if p["shut"] else 1.0) * k
-		var col := (br.frame if br.frame.a > 0.0 else br.color).lightened(0.15)
+		var col := (br.frame if br.frame.a > 0.0 else br.color).lightened(0.3)  # 검은 판 위에서 밝게 (Codex 12-14)
 		UiStyle.text(c, f, Vector2(x, base_y), p["title"], d.track_px, Color(col, a), -1.0, Color(0, 0, 0, 0.85 * a), 5)
 		x += f.get_string_size(p["title"], HORIZONTAL_ALIGNMENT_LEFT, -1, d.track_px).x + d.pip_gap * 0.6
 		for s in int(p["slots"]):
@@ -95,8 +95,8 @@ static func draw_track(c: CanvasItem, pool: UpgradePool, stacks: Dictionary, wid
 				InkPaint.wash(c, ctr, r * 1.25, Color(col, 0.95 * a))
 			else:
 				InkPaint.ring(c, ctr, r, Color(col, 0.7 * a))
-			if last:
-				InkPaint.ring(c, ctr, r * 1.55, Color(col, 0.55 * a))
+			if last:  # 간판: 붓 고리 (가는 고리 대신 굵은 붓 획 둘레)
+				InkPaint.stamp(c, InkPaint.BRUSH_RING, ctr, 0.0, Vector2.ONE * r * 3.4, Color(col, 0.9 * a))
 			x += d.pip_gap * (1.0 + (LAST_ROOM * 0.5 if last else 0.0))
 		if p["locked"]:
 			x += d.pip_gap * 0.3
@@ -110,7 +110,7 @@ static func draw_form_stamp(c: CanvasItem, r: Rect2, band_h: float, u: UpgradeDe
 	if not on() or not major or u == null or u.form_of == &"":
 		return
 	var d := BranchShowData.get_default()
-	var ctr := Vector2(r.end.x - d.stamp_r - 10.0, r.position.y + band_h + d.stamp_r + 16.0)
+	var ctr := Vector2(r.end.x - d.stamp_r * 0.6, r.position.y + band_h * 0.5 + 6.0)  # 띠 오른쪽 끝 (그림을 가리지 않게)
 	InkPaint.wash(c, ctr, d.stamp_r * 1.25, Color(d.form_frame.darkened(0.35), 0.95 * k))
 	InkPaint.ring(c, ctr, d.stamp_r, Color(d.form_frame.lightened(0.3), 0.9 * k))
 	UiStyle.text(c, UiStyle.TITLE_FONT, Vector2(ctr.x - d.stamp_r, ctr.y + d.stamp_px * 0.36), d.form_word, d.stamp_px,
@@ -150,6 +150,11 @@ static func warm_texts(hero: HeroData, card_w: float) -> Array:
 		track += Loc.t(br.title)
 	out.append([UiStyle.BODY_FONT, track, d.track_px, 5])
 	out.append([UiStyle.TITLE_FONT, d.form_word, d.stamp_px, 3])
+	for br in track_branches(hero.upgrade_pool):  # 잠김 띠는 판 중에 뜬다 — 글자도 미리
+		out.append([UiStyle.TITLE_FONT, BranchLockBanner.text_for(br), d.lock_px, 8])
+		for o in track_branches(hero.upgrade_pool):
+			if o != br:
+				out.append([UiStyle.BODY_FONT, Loc.t(d.lock_sub) % Loc.t(o.title), d.lock_sub_px, 6])
 	if hero.major_pool:
 		for u in hero.major_pool.upgrades:
 			out.append([UiStyle.BODY_FONT, "".join(close_lines(u, hero.major_pool, card_w)), d.close_px, 6])

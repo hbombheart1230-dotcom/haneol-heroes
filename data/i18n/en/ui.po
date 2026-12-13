@@ -1316,3 +1316,7 @@ msgstr "Locked to %s!"
 #: data/ui/branch_show.tres
 msgid "형"
 msgstr "Form"
+
+#: data/ui/branch_show.tres
+msgid "%s 갈래 변형은 닫힘"
+msgstr "%s branch reward closed"
