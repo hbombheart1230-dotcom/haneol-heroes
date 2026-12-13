@@ -101,12 +101,13 @@ func test_greed_fires_after_greed_time() -> void:
 	var a := b.attack
 	assert_object(a.data).is_same(FRAME.brace.attack)
 	assert_int(a.state).is_equal(EnemyAttack.State.WINDUP)
-	assert_float(a._windup_total).is_equal_approx(0.35, 0.001)
+	assert_float(a._windup_total).is_equal_approx(FRAME.brace.attack.windup, 0.001)
+	assert_float(a._windup_total).is_greater_equal(0.5)  # 읽히는 털기 (①에 합침, 메인 12-13: 0.35 → 0.55)
 	assert_int(int(b.get_meta(Brace.COUNT))).is_equal(1)
 	assert_float(float(b.get_meta(Brace.SHOVED))).is_equal_approx(now, 0.001)
 	_hits(b, 1.5)  # 4초 잠금 안에는 또 안 턴다
 	assert_int(int(b.get_meta(Brace.COUNT))).is_equal(1)
-	a.tick(0.4, b.global_position, player)  # 친다: 맞고 밀림
+	a.tick(FRAME.brace.attack.windup + 0.05, b.global_position, player)  # 친다: 맞고 밀림
 	assert_int(a.state).is_equal(EnemyAttack.State.RECOVER)
 	assert_int(player.health.current).is_equal(200 - roundi(200 * FRAME.brace.attack.frame_hp_frac))
 	EnemyActions.on_attack_result(b, EnemyAttack.Result.HIT)
@@ -156,7 +157,7 @@ func test_greed_attack_damage_and_no_bind() -> void:
 	var b := _boss()
 	var g: EnemyAttackData = FRAME.brace.attack
 	assert_int(g.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)
-	assert_float(g.windup).is_equal_approx(0.35, 0.001)
+	assert_float(g.windup).is_equal_approx(0.55, 0.001)  # ①에 합친 털기, 읽히게 0.35 → 0.55 (메인 12-13)
 	assert_float(g.radius).is_between(150.0, 180.0)
 	assert_float(g.push_distance).is_equal_approx(360.0, 0.5)  # 털기 밀림 360 (메인 12-11 승인, 예전 160~200)
 	assert_float(g.root_time).is_equal(0.0)
@@ -193,8 +194,8 @@ func test_gap_mult_framed() -> void:
 		else:
 			assert_float(n.recovery).is_equal_approx(o.recovery, 0.001)  # 이어치기 안 틈은 그대로
 		assert_float(n.miss_recovery).is_equal(o.miss_recovery)  # 빗나간 돌진 빈틈 그대로
-	var dash: EnemyAttackData = c.patterns[4]  # 내닫기 연타 마무리 (duel_combo3)
-	assert_float(dash.follow_up.follow_up.follow_up.recovery).is_equal_approx(BOSS.patterns[4].follow_up.follow_up.follow_up.recovery * FRAME.gap_mult, 0.001)
+	var dash: EnemyAttackData = c.patterns[0]  # 3연 베기 마무리 (duel_combo3)
+	assert_float(dash.follow_up.follow_up.recovery).is_equal_approx(BOSS.patterns[0].follow_up.follow_up.recovery * FRAME.gap_mult, 0.001)
 	var ph: EnemyAttackData = c.phases[0].patterns[2]
 	assert_float(ph.cooldown).is_equal_approx((BOSS.phases[0].patterns[2] as EnemyAttackData).cooldown * FRAME.gap_mult, 0.001)
 
@@ -204,7 +205,7 @@ func test_chain_read_keeps_min_tell() -> void:
 	player._since_dash_start = 0.3
 	player.grant_invulnerability(0.15)
 	var a := b.attack
-	a.data = BOSS.patterns[4].follow_up.follow_up.follow_up  # 연타 셋째 (예고 0.6)
+	a.data = BOSS.patterns[0].follow_up.follow_up  # 연타 셋째 (예고 0.6)
 	a._chained = true
 	assert_bool(a.begin_windup(b.global_position, player)).is_true()
 	EnemyActions.on_windup(b)

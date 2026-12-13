@@ -43,12 +43,17 @@ static func into_block(a: EnemyAttack, player: Player) -> bool:
 	return bool(a.escape_blocked.call(land))
 
 
+## 순수 로직: 제 둘레 거리 d가 충격파에 드는가. inner > 0이면 속 빈 고리 (inner 안은 안전), 0이면 꽉 찬 원.
+static func in_ring(d: float, inner: float, outer: float) -> bool:
+	return d <= outer and (inner <= 0.0 or d > inner)
+
+
 ## 예고 영역 안인지 (모양별).
 static func contains(a: EnemyAttack, pos: Vector2) -> bool:
 	var data := a.data
 	match data.kind:
 		EnemyAttackData.Kind.SHOCKWAVE:
-			return pos.distance_to(a.aim_origin) <= data.radius
+			return in_ring(pos.distance_to(a.aim_origin), data.ring_inner, data.radius)
 		EnemyAttackData.Kind.CONE:
 			var off := pos - a.aim_origin
 			var d := off.length()

@@ -25,6 +25,8 @@ extends Resource
 @export var entrance_gunners: FormationData
 ## 그 전장 중간 우두머리 몇째를 부를지 (광폭 외침은 0째부터 — 다르면 이 차례, 하나뿐이면 그것).
 @export var entrance_mid_slot: int = 1
+## 광폭·단계 넘김이 부르는 중간 우두머리를 이 차례부터 (BossFrenzyRoar.queue_mids, 0 = 0째부터 — 예전). 와키자카: 등장 = 조총 명수, 광폭 = 북잡이 (표 2).
+@export var frenzy_mid_slot: int = 0
 @export var fall_back_px: float = 270.0
 @export var fall_back_time: float = 4.0
 ## 물러나는 빠르기 = 이동 속도 × 이 배율.
@@ -33,6 +35,9 @@ extends Resource
 @export_group("근접 잡몹")
 @export var harass_damage_mult: float = 0.5
 @export var melee_cap: int = 24
+## 근접 무리에 섞는 적 (비면 없음): melee_mix_every째마다 하나 (와키자카 waegun_heavy — 슈퍼아머 무사가 몸으로 연타 길을 막음, 표 2).
+@export var melee_mix: EnemyData
+@export var melee_mix_every: int = 0
 ## 우두머리 뒤(영웅 반대쪽) 부채꼴 반각(도)·거리(px)·하나씩 나오는 틈(초).
 @export var rush_spread_deg: float = 150.0
 @export var rush_dist: Vector2 = Vector2(150.0, 280.0)

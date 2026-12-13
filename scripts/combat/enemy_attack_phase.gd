@@ -80,6 +80,9 @@ static func windup_tick(a: EnemyAttack, delta: float, self_pos: Vector2, player:
 		a._holding = true
 		a._timer = a.late_hold
 		return EnemyAttack.Result.NONE
+	if a._timer <= 0.0 and a.is_shoot() and a.fire_hold.is_valid() and bool(a.fire_hold.call()):
+		a._timer = 0.0  # 우두머리 큰 수 예고 동안: 다 찬 채 기다렸다 끝나면 바로 쏜다
+		return EnemyAttack.Result.NONE
 	if a._timer <= 0.0:
 		return land(a, player)
 	return EnemyAttack.Result.NONE
@@ -100,4 +103,6 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다
 	a.last_kind = BossPatternPicker.shape_of(a.data)
 	a.last_struck = a.data
+	if a.data.reuse_after > 0.0:  # 다시 쓰기 기다림 (열쇠는 기술 이름 — 이름 하나에 기다림 하나, 기다림이 있는 수가 칠 때만 적는다)
+		a.used_at[BossPatternPicker.key_of(a.data)] = a.age
 	return r

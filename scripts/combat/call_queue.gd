@@ -14,6 +14,8 @@ var _since := INF
 var _formed := false  # 지금 도는 일이 대형을 세웠다
 var _rest_formation := false  # 지금 쉬는 까닭이 앞 대형
 var _rest_extra := 0.0  # 지금 도는 일이 끝난 뒤 더 쉴 초 (rest_after)
+## 참이면 지금은 줄을 세우지 않는다 (보스 틀 큰 수·필살 동안, BossFairGate.crowd_held). 비면 없음. 버리지 않고 기다린다.
+var hold: Callable
 
 
 func _init(p_data: CallQueueData = null) -> void:
@@ -24,6 +26,7 @@ func _init(p_data: CallQueueData = null) -> void:
 static func of(sp: EnemySpawner) -> CallQueue:
 	if sp.call_queue == null:
 		sp.call_queue = CallQueue.new()
+		sp.call_queue.hold = BossFairGate.crowd_held.bind(sp)
 	return sp.call_queue
 
 
@@ -81,7 +84,7 @@ func clear() -> void:
 
 
 func _can_run() -> bool:
-	return _cool <= 0.0
+	return _cool <= 0.0 and not (hold.is_valid() and bool(hold.call()))
 
 
 ## 한 묶음이 끝났다 (섰거나 버림): 이 순간 몫을 하나 쓴다.

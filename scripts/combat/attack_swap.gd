@@ -26,7 +26,7 @@ static func restore(a: EnemyAttack, d: EnemyAttackData) -> void:
 	if a == null or d == null or a.has_meta(BossBigBeat.LOCK):  # 큰 박자를 끼운 동안은 되돌리지 않는다
 		return
 	if blocked(a, d):
-		a.data = BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf())
+		a.data = a.pick_next(INF)
 	else:
 		a.data = d
 

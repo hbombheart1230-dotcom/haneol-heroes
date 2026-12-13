@@ -37,11 +37,10 @@ func test_hansan_pool_has_four_korean_skills_and_draws_nothing_by_default() -> v
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for n: String in names:
 		assert_object(latin.search(n)).is_null()  # 화면 글은 한국어만
+	# 와키자카는 기술 4개 (12-13)부터 waki_pool (3연 돌진·먼 돌진 충격파·방패 밀치기) — tests/test_waki_four_skills.gd
 	var boss := load(COMMANDER) as EnemyData
-	assert_object(boss.boss_feel.draw_pool).is_equal(pool)
+	assert_object(boss.boss_feel.draw_pool).is_equal(load("res://data/enemies/draw/waki_pool.tres"))
 	assert_object(BossDraw.apply(boss, 7)).is_same(boss)  # 보통(단계 0) → 원본 그대로
-	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 1)).size()).is_equal(1)  # 어려움 1
-	assert_int(BossDraw.picks_of(BossDraw.apply(boss, 7, -1, 2)).size()).is_between(2, 3)  # 똑똑함 2: 셋 (금지 짝이면 덜 찰 수 있음)
 
 
 func test_pick_is_fixed_by_seed_and_keeps_rules() -> void:

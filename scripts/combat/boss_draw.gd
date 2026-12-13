@@ -30,7 +30,10 @@ static func draws_for(pool: BossDrawPool, level: int) -> int:
 
 ## 고른 난이도까지 보는 뽑기 수: 보통(mode 0)은 장이 깊어도 0 — 고정 (사용자: 보통 고정, 어려움부터 무작위 뽑기, 메인 12-08).
 ## mode < 0 (난이도를 모름, 옛 부름)은 똑똑함 단계 표 그대로.
+## 묶음에 draws_by_mode가 있으면 고른 난이도(mode ≥ 0)로 바로 (와키자카: 어려움 +1, 지옥 +2).
 static func draws_on(pool: BossDrawPool, level: int, mode: int) -> int:
+	if pool and not pool.draws_by_mode.is_empty() and mode >= 0:
+		return maxi(pool.draws_by_mode[clampi(mode, 0, pool.draws_by_mode.size() - 1)], 0)
 	return 0 if mode == 0 else draws_for(pool, level)
 
 
@@ -180,5 +183,8 @@ static func picks_of(d: EnemyData) -> Array[EnemyAttackData]:
 static func announce(d: EnemyAttackData, e: Enemy) -> void:
 	var fb := Feedback.instance
 	if fb == null or not is_instance_valid(e) or fb.fx == null or d.draw_name == "":
+		return
+	var pool: BossDrawPool = e.data.boss_feel.draw_pool if e.data and e.data.boss_feel else null
+	if pool and not pool.announce:  # 이름은 데이터에만 (화면엔 간판·필살 이름만, 메인 결정 7)
 		return
 	fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 2.4), d.draw_name, Ink.SEAL)

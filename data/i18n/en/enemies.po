@@ -1316,6 +1316,14 @@ msgstr "Gale Blade Sweep"
 msgid "군기 꽂기"
 msgstr "Banner Strike"
 
+#: data/enemies/waegun_commander.tres (와키자카 ① 기본기, 도감용, 메인 12-13)
+msgid "3연 베기"
+msgstr "Triple Cut"
+
+#: data/enemies/waegun_commander.tres (와키자카 ② 거리 기술, 도감용, 메인 12-13)
+msgid "갈고리 당기기"
+msgstr "Hook Pull"
+
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "물때 포격"
 msgstr "Tide Barrage"

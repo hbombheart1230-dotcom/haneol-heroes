@@ -24,7 +24,10 @@ func _one(path: String, flanks: bool, learned: bool, dist: float, s: int) -> int
 		d.boss_feel = d.boss_feel.duplicate() as BossFeelData
 		d.boss_feel.lane_flanks = null
 	var lane: EnemyAttackData = null
-	for l in [d.patterns] + d.phases.map(func(ph: BossPhaseData) -> Array: return ph.patterns):
+	var pool: Array = []  # 와키 보통 4기술엔 돌진이 없다 — 어려움·지옥 뽑기(3연 돌진)에서 (12-13)
+	if d.boss_feel and d.boss_feel.draw_pool:
+		pool = d.boss_feel.draw_pool.skills
+	for l in [d.patterns] + d.phases.map(func(ph: BossPhaseData) -> Array: return ph.patterns) + [pool]:
 		for a: EnemyAttackData in l:
 			if lane == null and a.kind == EnemyAttackData.Kind.CHARGE:
 				lane = a

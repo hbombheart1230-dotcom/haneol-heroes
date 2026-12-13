@@ -150,10 +150,10 @@ func test_check_fail_pilsal_hits_half_hero_hp() -> void:
 	assert_int(bb.state).is_equal(BossBigBeat.State.RUN)  # 필살은 그대로
 	var chain := b.data.boss_feel.big_beat.attack
 	assert_int(BossFrame.hit_damage(b, chain, player)).is_equal(roundi(200 * FRAME.pilsal_hit_frac))  # 1장 0.35 (메인 12-10: 순신 80 미만이면 50%→35%)
-	assert_int(BossFrame.hit_damage(b, chain.follow_up, player)).is_equal(roundi(200 * FRAME.pilsal_hit_frac))
-	var plain: EnemyAttackData = BOSS.patterns[3]  # 끌기: 작은 수 — 필살 밖 작은 수는 데이터 피해
+	assert_object(chain.follow_up).is_null()  # 칼바람 쓸기 한 번 (4기술, 12-13)
+	var plain: EnemyAttackData = BOSS.patterns[1]  # 끌기: 작은 수 — 필살 밖 작은 수는 데이터 피해
 	assert_int(BossFrame.hit_damage(b, plain, player)).is_equal(plain.damage)
-	var big: EnemyAttackData = BOSS.patterns[1]  # 돌진: 큰 수 — 영웅 최대 체력 × big_hit_frac (필살보다 작게)
+	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]  # 먼 돌진 (뽑기): 큰 수 — 영웅 최대 체력 × big_hit_frac (필살보다 작게)
 	assert_int(BossFrame.hit_damage(b, big, player)).is_equal(roundi(200 * FRAME.big_hit_frac))
 	var u := _boss(UnframedBoss.of(BOSS))
 	assert_int(BossFrame.hit_damage(u, big, player)).is_equal(BigHit.damage(u, big, player))

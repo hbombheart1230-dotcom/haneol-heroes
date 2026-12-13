@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## 체력 배율 (hp_mult 1.44 = +15% × +25%). 틀 없는 우두머리는 그대로.
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
-const BOSS := preload("res://data/enemies/waegun_commander.tres")
+const BOSS := preload("res://tests/data/waki_19_2e.tres")  # 옛 15기술 데이터 (4기술 전): 돌진 읽기·늦게 치기·필살 띠 장치를 본다
 const FRAME := preload("res://data/combat/boss_frame.tres")
 
 var player: Player

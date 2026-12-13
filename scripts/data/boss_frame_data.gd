@@ -193,6 +193,15 @@ extends Resource
 ## 그로기 때·체력 문턱 등장 무리 (비면 없음).
 @export var calls: BossFrameCallsData
 
+@export_group("공정함 (메인 12-13 4기술, BossFairGate)")
+## 밀치기·끌기가 영웅에 걸린 뒤 (끌려가는 시간 +) 이 초 동안은 예고가 control_grace_windup초보다 짧은 공격(읽기 어려운 수)을 시작하지 않는다. 0 = 끔.
+@export var control_grace: float = 0.0
+@export var control_grace_windup: float = 0.8
+## 참이면 큰 수 예고·필살(기 모으기부터 사슬 끝까지) 동안 부르기 줄(CallQueue)이 서지 않고, 다른 적 사격은 쏘지 않고 기다린다 (그 뒤 바로).
+@export var crowd_wait_big: bool = false
+## 위 기다림의 상한 (초): 큰 수·필살 상태가 이보다 오래 이어지면(상태가 안 풀림 등) 부르기 줄·사격을 더 막지 않는다 (검토 12-13).
+@export var crowd_hold_max: float = 8.0
+
 @export_group("광폭")
 ## 체력 비율이 이 값 이하가 되면 한 번.
 @export var frenzy_at: float = 0.5

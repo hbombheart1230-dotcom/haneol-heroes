@@ -27,6 +27,10 @@ var left: float = INF
 var waited: float = 0.0
 var _serial: int = 0
 var _started: bool = false
+## 이번 필살 한 번의 번호 (RUN을 시작할 때의 예고 번호, BossFairGate 상한 시계가 본다).
+func serial() -> int:
+	return _serial
+
 ## 따라붙는 내닫기가 바쁜지 (BossStaging.chase.busy, 없으면 비움).
 var chase_busy: Callable
 ## 사슬을 시작한 뒤 지난 시간 (RUN, max_run 상한).
@@ -182,7 +186,7 @@ func finish_now() -> void:
 func _finish(a: EnemyAttack) -> void:
 	a.remove_meta(LOCK)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
-		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+		AttackSwap.restore(a, a.pick_next(INF))
 	state = State.DOWN
 	var failed := data.fail_recover >= 0.0 and BossPilsalDodge.take_failed(boss)  # 마지막 칼을 못 피함: 휘청 없이 짧게 쉼
 	left = data.fail_recover if failed else data.down_time
@@ -197,7 +201,7 @@ func _finish(a: EnemyAttack) -> void:
 func _abort(a: EnemyAttack, restore: bool) -> void:
 	a.remove_meta(LOCK)
 	if restore and a.data == data.attack and not a.patterns.is_empty():
-		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+		AttackSwap.restore(a, a.pick_next(INF))
 	if clock:
 		clock.pending = true  # 시작 못 한 필살은 다시 건다
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)

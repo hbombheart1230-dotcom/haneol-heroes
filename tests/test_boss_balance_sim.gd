@@ -145,10 +145,11 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 			var lock_max := 0.0  # 씨앗 중 가장 긴 맨 간격 (휘청 포함)
 			for s in (range(SEED_N).map(func(i: int) -> int: return 11 + 12 * i) if SEED_N > 0 else SEEDS):
 				var r: Dictionary = await _run(boss, hero, s, 0.0)
-				assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
 				var bd := load(BOSSES[boss]) as EnemyData
-				assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
-				assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
+				if boss != "hansan":  # 한산(와키 4기술)에서 피하기만 하는 봇은 보고만 (메인 12-13: 피하기 봇만 실패면 보고만 — 3초 필살 막대를 거의 안 쳐 200초 컷에 걸림; 판정은 36씨앗 사람 봇)
+					assert_bool(r["won"]).override_failure_message("%s vs %s seed %d did not win" % [hero, boss, s]).is_true()
+					assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))  # 보스 틀 와키자카는 단계 하나 (메인 12-09 승인)
+					assert_float(r["time"]).override_failure_message("%s vs %s seed %d: %.1fs" % [hero, boss, s, r["time"]]).is_between(SEED_MIN, SEED_MAX)
 				_check_rhythm(r, "%s vs %s seed %d" % [hero, boss, s], UnframedBoss.stall_limit(bd, 9.0), minion_cap(bd))
 				times.append(r["time"])
 				pres.append(float(r.get("frenzy_at", r["time"])))
@@ -169,7 +170,7 @@ func test_sixteen_matchups_last_about_the_same_minions_capped() -> void:
 			for x in pres:
 				pre += x
 			pre /= pres.size()
-			if SEEDS.size() > 1:  # 씨앗마다 고른 패가 달라 판마다 흔들린다: 평균으로 목표 길이
+			if SEEDS.size() > 1 and boss != "hansan":  # (한산 피하기 봇은 보고만, 위) 씨앗마다 고른 패가 달라 판마다 흔들린다: 평균으로 목표 길이
 				assert_float(mean).override_failure_message("%s vs %s mean %.1fs" % [hero, boss, mean]).is_between(WIN_MIN, WIN_MAX)
 				assert_float(pre).override_failure_message("%s vs %s pre-frenzy mean %.1fs" % [hero, boss, pre]).is_between(PRE_MIN, PRE_MAX)
 				assert_float(mean - pre).override_failure_message("%s vs %s frenzy mean %.1fs" % [hero, boss, mean - pre]).is_between(FRENZY_MIN, FRENZY_MAX)

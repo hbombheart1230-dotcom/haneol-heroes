@@ -8,7 +8,7 @@ extends RefCounted
 static func next(a: EnemyAttack, dist: float) -> EnemyAttackData:
 	if a.patterns.size() > 1:
 		if a.pick_by_range:
-			return BossPatternPicker.pick(a.patterns, a.last_kind, dist, randf())
+			return a.pick_next(dist)
 		a._pattern_index = (a._pattern_index + 1) % a.patterns.size()
 		return a.patterns[a._pattern_index]
 	a._pattern_index = 0
