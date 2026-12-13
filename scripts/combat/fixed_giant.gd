@@ -70,8 +70,9 @@ func is_open() -> bool:
 	return open_left > 0.0
 
 
-func open(seconds: float) -> void:
-	if open_left <= 0.0:
+## count: 거짓이면 OPENS 기록에 세지 않음 (보스 틀 셈·그로기 동안 여는 것, 화포로 연 횟수만 셈).
+func open(seconds: float, count: bool = true) -> void:
+	if open_left <= 0.0 and count:
 		boss.set_meta(OPENS, int(boss.get_meta(OPENS, 0)) + 1)
 	open_left = maxf(open_left, seconds)
 
@@ -94,7 +95,7 @@ func tick(delta: float) -> void:
 	_last_since = a.since_strike() if a else INF
 	open_left = maxf(open_left - delta, 0.0)
 	if BossFrame.of(boss) and (BossBreakCheck.checking(boss) or BossBreak.broken(boss)):  # 보스 틀 셈·그로기 동안 뱃전을 연다 (12-13 공용 고침 1:
-		open(maxf(delta, 0.05))  # 닫힌 뱃전 배율이 틀 갑옷에 겹쳐 셈 막대가 30%만 차고, 셈을 이기면 화포가 안 쳐 뱃전이 안 열리던 것)
+		open(delta, false)  # 다음 틱까지 (닫힌 뱃전 배율이 틀 갑옷에 겹쳐 셈 막대가 30%만 차고, 셈을 이기면 화포가 안 쳐 뱃전이 안 열리던 것)
 	var want := 1.0 if open_left > 0.0 else 0.0
 	sink_k = move_toward(sink_k, want, delta / maxf(data.sink_time, 0.01))
 	EnemyDamage.update_mult(boss)
