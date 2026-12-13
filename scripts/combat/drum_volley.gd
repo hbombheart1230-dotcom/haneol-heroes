@@ -58,6 +58,9 @@ func tick(delta: float) -> int:
 	_wait -= delta
 	if _wait > 0.0:
 		return 0
+	if _beat + 1 >= data.beats and not EnemyAttack.volley_room():  # 마지막 박자는 상한에 자리가 날 때까지 미룸 (K5: 중장 예고 둘 + 일제 = 5~7개 보이던 것)
+		_wait = data.cap_retry
+		return 0
 	_beat += 1
 	_ring(drummer.global_position, data.ring_radius * pow(data.ring_grow, _beat - 1), data.beat_color)
 	var fb := Feedback.instance
@@ -97,6 +100,7 @@ func strike() -> int:
 				continue  # 우두머리 큰 한 방 동안 (BossHushData)
 			if not o.attack.begin_windup(o.global_position, p):
 				continue  # 이미 치는 중
+			o.attack.mark_volley()  # 덤비는 몹 모두 = 일제 한 자리 (K5)
 			EnemyActions.on_windup(o)  # 예고 소리·함께 터질 표시·예고 자리 옮기기 (tick 밖에서 시작해 Enemy가 못 본다 — 독립 검토 88207363)
 		elif on_beat:
 			continue  # 박자 맞춰 쏘는 정예는 닿지 않으면 뛰어들지 않는다 (다음 박자에)

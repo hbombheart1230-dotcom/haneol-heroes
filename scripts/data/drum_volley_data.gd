@@ -13,6 +13,8 @@ extends Resource
 ## 혼자 쏜다 (마지막 박자에 기절·사거리 밖이었거나 북잡이가 휘청여 박자가 끊긴 경우 — 시험판 10 한산 멈춤). 0이면 끔.
 ## 기본 = 묶음 간격 every + 1초 (메인 결정 가).
 @export var solo_after: float = 8.0
+## 마지막 박자 때 동시 예고 상한(EnemyAttack.max_concurrent)에 일제 한 자리가 없으면 이만큼(초)마다 다시 본다 (K5).
+@export var cap_retry: float = 0.15
 ## 북잡이 둘레 이 반지름(px) 안의 잡몹이 함께 덤빈다 (정예·우두머리는 빼고), 한 번에 최대 max_joiners.
 @export var radius: float = 320.0
 @export var max_joiners: int = 6

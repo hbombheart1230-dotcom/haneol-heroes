@@ -13,8 +13,12 @@ enum Result { NONE, HIT, EVADED, MISSED, FIRED }
 ## 동시에 예고 중인 공격 수 제한 (적 30마리가 한꺼번에 예고하지 않게).
 static var active_windups: int = 0
 static var max_concurrent: int = 4
+## 그 가운데 한 묶음 일제(북 박자 덤빔·volley 사격)로 시작한 수 — 일제는 통째로 한 자리로 센다 (K5, 12-13).
+static var volley_windups: int = 0
 ## 대시로 원에서 빠져나간 것을 회피로 인정하는 시간(초).
 static var escape_window: float = 0.3
+## 이 예고가 일제 한 묶음의 한 사람인가 (mark_volley).
+var in_volley: bool = false
 
 ## 이 적의 난이도 (Enemy._melee_context가 넣는다): 예고 보이기(TellShowData)가 본다.
 ## 마지막 돌진이 벽·장애물에 막혀 짧게 끝났나 (EnemyActions가 넣음, 이어 달리는 돌진의 꺾임 제한을 푼다).
@@ -333,7 +337,27 @@ func cancel() -> void:
 		_next_pattern(_last_dist, false)
 
 
+## 일제(한 묶음)의 한 사람으로 센다 (EnemyAttackPhase.begin — volley, DrumVolley.strike).
+func mark_volley() -> void:
+	if state == State.WINDUP and not in_volley:
+		in_volley = true
+		volley_windups += 1
+
+
+## 따로 예고 중인 수 (일제 빼고).
+static func solo_windups() -> int:
+	return maxi(active_windups - volley_windups, 0)
+
+
+## 일제를 새로 시작할 자리: 따로 예고 + 예약 + 일제 한 자리 ≤ 상한 (북 일제가 상한 4를 건너뛰던 것, K5).
+static func volley_room() -> bool:
+	return solo_windups() + WindupReserve.slots() < max_concurrent
+
+
 func _end_windup() -> void:
 	_holding = false
+	if in_volley:
+		in_volley = false
+		volley_windups = maxi(volley_windups - 1, 0)
 	if state == State.WINDUP:
 		active_windups = maxi(active_windups - 1, 0)
