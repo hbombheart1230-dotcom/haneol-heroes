@@ -22,3 +22,10 @@ extends Resource
 ## 대형: 가운데가 화면 밖이면 멈춤·장전 동안에도 걸어 들어오고 겨누지 않는다 (12-13 A). 화면 안쪽 ranged_inset에 들면
 ## halt_time 뒤 겨눔(예고). 시험 스위치 (짝 측정 끔: HH_AP_FORM_WALK_OFF=1, tools만 읽음).
 @export var formation_walk_in: bool = true
+## 걸어 들어오는 대형 가운데 속도 하한 = 영웅 걷는 속도 × 이 값 (12-13 ①, 뛰는 영웅을 따라잡게). 0 = 끔. 화면 안에 들면 원래 속도.
+## 구성원은 자리로 갈 때 이 하한 × member_follow_mult (가운데에 처지지 않게).
+@export var walk_in_hero_mult: float = 1.05
+@export var member_follow_mult: float = 1.1
+## 세로 화면에서 줄(LINE)·호(ARC) 대형의 옆 폭을 화면 폭 - 양쪽 fit_margin 안에 맞춘다 (12-13 ②, 노량 총수 10명 576px). 깊이·사격은 그대로.
+@export var portrait_fit: bool = true
+@export var fit_margin: float = 40.0

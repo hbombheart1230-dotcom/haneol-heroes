@@ -146,3 +146,58 @@ func test_hold_ring_latches_after_walking_in_during_halt() -> void:
 	for i in 120:
 		b.tick(1.0 / 60.0)
 	assert_float(b.anchor.distance_to(a0)).is_less(1.0)
+
+
+func test_walk_in_speed_keeps_up_with_the_hero_then_drops_inside() -> void:
+	# ① 걸어 들어오는 가운데는 영웅 걷는 속도 × walk_in_hero_mult 이상, 화면 안에 들면 원래 속도 (_walk_speed 0).
+	hero.move_speed = 393.0
+	var d := _data()
+	var b := _brain(d)
+	var a0 := b.anchor
+	b.tick(1.0 / 60.0)
+	var want := 393.0 * OffscreenCatchup.get_default().walk_in_hero_mult / 60.0
+	assert_float(b.anchor.distance_to(a0)).is_greater_equal(want - 0.01)
+	assert_float(b._walk_speed).is_greater_equal(393.0)
+	for i in 600:
+		b.tick(1.0 / 60.0)
+		if OffscreenCatchup.hold_ready(get_viewport(), b.anchor):
+			break
+	b.tick(1.0 / 60.0)
+	assert_float(b._walk_speed).is_equal(0.0)
+
+
+func test_member_follows_walk_in_speed() -> void:
+	hero.move_speed = 393.0
+	var b := _brain(_data())
+	b.tick(1.0 / 60.0)
+	member.global_position = b.slot_point(0) + Vector2(0, -300)  # 자리에서 멀리 처짐
+	assert_float(b.steer(member).length()).is_greater_equal(b._walk_speed * OffscreenCatchup.get_default().member_follow_mult - 0.01)
+
+
+func test_fit_side_squeezes_line_width_only() -> void:
+	# ② 노량 총수 줄 10명 × 64px ≈ 576px → 화면 폭 안으로. 깊이(영웅 쪽)는 그대로, 가운데도 그대로.
+	var d := FormationData.new()
+	d.shape = FormationData.Shape.LINE
+	d.spacing = 64.0
+	d.rows = 1
+	var o := FormationLayout.offsets(d, 10, Vector2.DOWN)
+	var f := FormationLayout.fit_side(d, o, Vector2.DOWN, 250.0)
+	assert_float(f[9].x - f[0].x).is_equal_approx(250.0, 0.01)
+	assert_float(f[0].x + f[9].x).is_equal_approx(0.0, 0.01)
+	for p in f:
+		assert_float(p.y).is_equal_approx(0.0, 0.001)
+	assert_float(FormationLayout.fit_side(d, o, Vector2.DOWN, 1000.0)[0].x).is_equal_approx(o[0].x, 0.001)  # 이미 들어오면 그대로
+	d.shape = FormationData.Shape.RING
+	assert_float(FormationLayout.fit_side(d, o, Vector2.DOWN, 250.0)[0].x).is_equal_approx(o[0].x, 0.001)  # 줄·호만
+
+
+func test_arc_fit_keeps_depth() -> void:
+	var d := FormationData.new()
+	d.shape = FormationData.Shape.ARC
+	d.spacing = 70.0
+	d.radius = 300.0
+	var o := FormationLayout.offsets(d, 9, Vector2.DOWN)
+	var f := FormationLayout.fit_side(d, o, Vector2.DOWN, 200.0)
+	for i in o.size():
+		assert_float(f[i].y).is_equal_approx(o[i].y, 0.001)
+	assert_float(f[8].x - f[0].x).is_less_equal(200.01)
