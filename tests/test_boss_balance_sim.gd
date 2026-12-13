@@ -193,7 +193,7 @@ static func minion_cap(bd: EnemyData) -> int:
 	return f.calls.melee_cap if f and f.calls else MINION_CAP
 
 
-## minion_cap과 견줄 수: 무리 부르기 틀이면 게임과 같은 근접 수 (max_melee — 우두머리 포함, 철포 줄 같은 대형 구성원 빼고, 12-14), 아니면 max_minions.
+## minion_cap과 견줄 수: 무리 부르기 틀이면 게임과 같은 근접 수 (max_melee — 우두머리 포함, 철포 줄 같은 대형 구성원·고정물 빼고, 12-14), 아니면 max_minions.
 static func minion_peak(r: Dictionary, bd: EnemyData) -> int:
 	var f: BossFrameData = bd.boss_feel.frame if bd and bd.boss_feel else null
 	return int(r.get("max_melee", r["max_minions"])) if f and f.calls else int(r["max_minions"])
