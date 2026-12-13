@@ -1,8 +1,8 @@
 {
   "name": "mukpodo_squirrel",
-  "model": "res://assets/models/meshy/mukpodo_squirrel/web.glb",
-  "live3d_model": "res://assets/models/meshy/mukpodo_squirrel/live.glb",
-  "ortho_size": 4.2,
+  "model": "res://assets/models/meshy/mukpodo_bandit/web.glb",
+  "live3d_model": "res://assets/models/meshy/mukpodo_bandit/live.glb",
+  "ortho_size": 3.4,
   "frame": 224,
   "style": "ink",
   "ink": {
@@ -25,9 +25,39 @@
     "wash_cut": 0.76
   },
   "lossy_quality": 0.5,
+  "rigid": [
+    {
+      "bone": "LeftHand",
+      "boxes": [
+        [
+          0.79,
+          0.04,
+          1.32,
+          0.6,
+          0.5,
+          1.12,
+          0.13
+        ]
+      ]
+    },
+    {
+      "bone": "RightHand",
+      "boxes": [
+        [
+          -0.905,
+          0.04,
+          1.32,
+          -0.73,
+          0.5,
+          1.12,
+          0.13
+        ]
+      ]
+    }
+  ],
   "live3d_render_scale": 2.0,
   "live3d_turn": 6.0,
-  "live3d_run_px": 34.1,
+  "live3d_run_px": 43.7,
   "anims": [
     {
       "key": "idle",
@@ -126,28 +156,14 @@
     },
     {
       "key": "death",
-      "src": "Dead",
+      "src": "Fall_Down",
       "frames": 6,
       "fps": 10.0,
       "loop": false,
-      "yaw": 180,
-      "start": 1.4,
-      "end": 2.5
+      "start": 1.0,
+      "end": 2.4
     }
   ],
-  "recolor": {
-    "stops": [
-      "#0a0a0a",
-      "#333333",
-      "#6e6e6e",
-      "#cfcbc2"
-    ],
-    "mix": 1.0,
-    "gain": 1.15,
-    "contrast": 1.25,
-    "roughness": 0.7,
-    "specular": 0.2
-  },
   "live_clips": [
     {
       "key": "l_claw",

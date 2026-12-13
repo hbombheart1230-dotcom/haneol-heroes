@@ -114,3 +114,17 @@ func test_empty_handed_elites_bake_with_a_weapon_prop_on_the_hand() -> void:
 			assert_str(String(p["shape"])).is_equal("glb")
 			assert_str(String(p["path"])).starts_with("res://assets/models/meshy/props_weapons/")
 			assert_bool(String(p["bone"]) in ["RightHand", "LeftHand"]).is_true()
+
+
+## 두 손 무기 (12-13 묵포도 산적 다람쥐: 단검 둘): 굽기 작업의 "rigid"가 목록이면 실시간 설정은 비워 둔다 (pack_model이 묶어 저장).
+func test_two_hand_rigid_list_is_left_to_pack_model() -> void:
+	var job := {"model": "res://x.glb", "rigid": [{"bone": "LeftHand", "boxes": []}, {"bone": "RightHand", "boxes": []}]}
+	assert_bool(Live3DHeroData.from_job(job).rigid.is_empty()).is_true()
+	job["rigid"] = {"bone": "RightHand", "boxes": [[0, 0, 0, 1, 1, 1]]}
+	assert_str(String(Live3DHeroData.from_job(job).rigid["bone"])).is_equal("RightHand")
+
+
+func test_mukpodo_bandit_binds_both_daggers() -> void:
+	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/mukpodo_squirrel.json"))
+	assert_array((job["rigid"] as Array).map(func(r: Dictionary) -> String: return String(r["bone"]))).is_equal(["LeftHand", "RightHand"])
+	assert_bool(job.has("recolor")).is_false()  # 원래 텍스처 색 그대로
