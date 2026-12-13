@@ -64,7 +64,7 @@ func test_data_is_framed_only_for_wakizaka() -> void:
 	assert_int(BOSS.phases.size()).is_equal(1)
 	assert_float(BOSS.phases[0].hp_frac).is_equal(0.5)
 	assert_float(BOSS.phases[0].stagger_immune).is_equal(0.0)
-	for id in ["boss_general", "cc_frog", "jurchen_chieftain"]:
+	for id in ["boss_general", "jurchen_chieftain"]:  # 오이당은 기술 4개(12-13)로 틀을 씀
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_object(d.boss_feel.frame).override_failure_message(id).is_null()
 

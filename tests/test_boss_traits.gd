@@ -184,8 +184,5 @@ func test_chochung_boss_traits() -> void:
 	var far: EnemyAttackData = d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.min_range > 0.0)[0]
 	assert_int(int(far.kind)).is_equal(int(EnemyAttackData.Kind.PULL))  # 1단계는 홑 혀 (멀 때만)
 	assert_float(far.length).is_equal(500.0)
-	for ph: BossPhaseData in d.phases:
-		var twice: Array = ph.patterns.filter(func(a: EnemyAttackData) -> bool:
-			return a.kind == EnemyAttackData.Kind.PULL and a.follow_up and a.follow_up.kind == EnemyAttackData.Kind.PULL)
-		assert_int(twice.size()).is_equal(1)
-		assert_float((twice[0] as EnemyAttackData).follow_up.length).is_equal(500.0)
+	for ph: BossPhaseData in d.phases:  # 기술 4개 (12-13): 간판 혀 낚아채기 (홑, 500) 모든 단계에
+		assert_bool(ph.patterns.has(far)).is_true()

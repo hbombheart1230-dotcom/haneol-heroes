@@ -87,6 +87,7 @@ damage = 20
 cooldown = 1.6
 recovery = 0.35
 bypass_cap = true
+chain_repeat = true
 follow_up = SubResource("Fr_cone_b")
 follow_gap = 0.3
 
@@ -147,10 +148,43 @@ script = ExtResource("9_aura")
 radius = 220.0
 field_slow_mult = 0.8
 
+[sub_resource type="Resource" id="Fr_hell_slam"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+live_anim = &"l1_attack"
+trigger_range = 320.0
+windup = 1.0
+radius = 120.0
+damage = 25
+cooldown = 1.7
+recovery = 0.4
+bypass_cap = true
+follow_up = SubResource("Fr_tongue_far")
+follow_gap = 0.4
+
+[sub_resource type="Resource" id="Fr_hell_cone"]
+script = ExtResource("2_attack")
+kind = 3
+move_name = "앞발 후려치기"
+counter_cue = true
+anim = &"attack2"
+live_anim = &"l1_attack2"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 120.0
+damage = 20
+cooldown = 1.6
+recovery = 0.35
+bypass_cap = true
+follow_up = SubResource("Fr_hell_slam")
+follow_gap = 0.3
+
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("Fr_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Fr_hell_cone"), SubResource("Fr_spit"), SubResource("Fr_tongue_far")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_art = ExtResource("7_seal")
@@ -247,7 +281,6 @@ down_time = 2.0
 script = ExtResource("8_feel")
 big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
-smarts_follow = SubResource("Fr_cone_b")
 frenzy = ExtResource("frenzy")
 frenzy_pull = ExtResource("fz_pull")
 finale_time = 3.9

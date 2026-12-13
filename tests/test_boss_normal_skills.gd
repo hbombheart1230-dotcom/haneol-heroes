@@ -20,7 +20,7 @@ func _find(list: Array, id: String) -> EnemyAttackData:
 
 
 ## 와키자카는 기술 4개 (메인 12-13): 갈고리 당기기는 모든 단계에 홑공격 그대로 (당겨서 → 3연 베기가 기본 흐름, _combo 없음).
-const FOUR_SKILLS := ["waegun_commander"]
+const FOUR_SKILLS := ["waegun_commander", "cc_frog"]  # 오이당: 끈끈이 침은 모든 단계에 홑공격
 
 
 func test_each_boss_has_its_fixed_skill_in_every_phase() -> void:

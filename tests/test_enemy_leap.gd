@@ -17,11 +17,24 @@ func before_test() -> void:
 	player.set_physics_process(false)
 
 
+## 땅굴 솟기 한 수 (옛 개구리 장군 Fr_burrow 값). 오이당은 기술 4개(메인 12-13)로 땅굴을 뺐으니 동작 시험은 제 데이터로.
 func _burrow() -> EnemyAttackData:
-	for a: EnemyAttackData in FROG.patterns:
-		if a.leap:
-			return a
-	return null
+	var a := EnemyAttackData.new()
+	a.kind = EnemyAttackData.Kind.SLAM
+	a.anim = &"attack"
+	a.live_anim = &"l1_attack"
+	a.trigger_range = 700.0
+	a.windup = 1.6
+	a.radius = 140.0
+	a.damage = 25
+	a.cooldown = 2.4
+	a.recovery = 1.4
+	a.bypass_cap = true
+	a.leap = true
+	a.leap_style = EnemyAttackData.LeapStyle.BURROW
+	a.leap_lock = 0.4
+	a.leap_follow_speed = 360.0
+	return a
 
 
 func _frog() -> Enemy:
@@ -34,13 +47,10 @@ func _frog() -> Enemy:
 	return e
 
 
-func test_frog_has_a_burrow_in_every_phase() -> void:
+func test_burrow_shadow_is_ink() -> void:
 	var d := _burrow()
-	assert_object(d).is_not_null()
 	assert_int(d.leap_style).is_equal(EnemyAttackData.LeapStyle.BURROW)
 	assert_float(d.leap_shadow_color.r).is_less(0.3)  # 먹 (빨강 아님)
-	for ph: BossPhaseData in FROG.phases:
-		assert_bool(ph.patterns.has(d)).override_failure_message("단계마다 땅굴 솟기").is_true()
 
 
 func test_hides_follows_locks_then_lands() -> void:

@@ -47,8 +47,8 @@ func _all(d: EnemyData) -> Array:
 
 func test_seals_are_off_and_body_slams_show_what_falls() -> void:
 	assert_float(TelegraphStyleData.default().stamp_flash_alpha).is_equal(0.0)  # 낙관 모두 끔 (부채꼴·띠까지)
-	var want := {"Fr_slam": SlamWeightData.Falls.SHADOW, "Fr_slam_combo": SlamWeightData.Falls.SHADOW,
-		"Fr_spit": SlamWeightData.Falls.DROP, "Fr_spit_combo": SlamWeightData.Falls.DROP, "Boss_flag": SlamWeightData.Falls.POLE}
+	var want := {"Fr_slam": SlamWeightData.Falls.SHADOW,  # 오이당 기술 4개 (12-13): 배 내려찍기 이어치기들은 빠짐
+		"Fr_spit": SlamWeightData.Falls.DROP, "Boss_flag": SlamWeightData.Falls.POLE}
 	var seen := {}
 	for path in [FROG, COMMANDER]:
 		for a: EnemyAttackData in _all(load(path) as EnemyData):
