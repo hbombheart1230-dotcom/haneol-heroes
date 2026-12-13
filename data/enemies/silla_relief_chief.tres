@@ -22,6 +22,8 @@
 [ext_resource type="Resource" path="res://data/combat/frame_silla.tres" id="frame"]
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_fx.tres" id="fx_oshiwake"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_wall.tres" id="hv_osh_wall"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_arrows.tres" id="hv_osh_arrows"]
 [sub_resource type="Resource" id="W_spear_read_follow"]
 script = ExtResource("2_attack")
 kind = 6
@@ -92,6 +94,7 @@ bypass_cap = true
 
 [sub_resource type="Resource" id="W_wall"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_osh_wall")
 kind = 0
 move_name = "방패벽"
 move_rank = 1
@@ -158,6 +161,7 @@ radius = 65.0
 
 [sub_resource type="Resource" id="Beat_arrows2"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_osh_arrows")
 kind = 0
 anim = &"attack"
 live_anim = &"l_cast"
@@ -180,6 +184,7 @@ radius = 70.0
 
 [sub_resource type="Resource" id="Beat_arrows1"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_osh_arrows")
 kind = 0
 anim = &"attack"
 live_anim = &"l_cast"
@@ -198,6 +203,7 @@ resource_name = "beat_gong_arrows1"
 
 [sub_resource type="Resource" id="Beat_gong_walls"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_osh_wall")
 kind = 0
 anim = &"shout"
 trigger_range = 2000.0
