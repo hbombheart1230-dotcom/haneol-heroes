@@ -123,7 +123,7 @@ func test_hook_bands_and_reuse() -> void:
 	assert_float(hook.min_range).is_less_equal(cone.trigger_range)  # 칼 끝과 갈고리 사이 빈 곳 없음
 	assert_float(hook.trigger_range).is_greater_equal(800.0)
 	assert_float(hook.length).is_greater_equal(hook.trigger_range)
-	assert_float(hook.reuse_after).is_between(12.0, 18.0)
+	assert_float(hook.reuse_after).is_between(8.0, 18.0)  # 판 45~55초에 2~3번 (12씨앗 15초 → 판당 1.0~1.8)
 	assert_float(cannon.min_range).is_equal(0.0)
 	assert_float(cannon.trigger_range).is_greater_equal(900.0)
 	assert_float(cannon.reuse_after).is_equal(0.0)  # 뱃전 창이 굶지 않게
