@@ -30,6 +30,7 @@ func _atk(big: bool, draw_name: String = "") -> EnemyAttackData:
 	a.group_big = big
 	a.draw_name = draw_name
 	a.windup = 1.0
+	a.trigger_range = 2000.0
 	return a
 
 
@@ -62,7 +63,7 @@ func test_small_in_group_does_not_block_big() -> void:
 	assert_bool(BossStaging.of(b).can_start(b.global_position)).is_true()
 
 
-func test_switch_off_and_boss_unchanged() -> void:
+func test_switch_off_keeps_old_rule() -> void:
 	var a := _mid(Vector2(100, 0))
 	var b := _mid(Vector2(-100, 0))
 	_wind(a, _atk(true))
@@ -70,6 +71,26 @@ func test_switch_off_and_boss_unchanged() -> void:
 	var st := BossStaging.of(b)
 	st.feel.group_big_one = false
 	assert_bool(st.can_start(b.global_position)).is_true()
-	st.feel.group_big_one = true
+
+
+func test_boss_is_outside_group_rule() -> void:
+	var a := _mid(Vector2(100, 0))
+	var b := _mid(Vector2(-100, 0))
+	_wind(a, _atk(true))
+	b.attack.data = _atk(true)
 	b.data.is_boss = true  # 대장은 무리 규칙 밖
-	assert_bool(st.can_start(b.global_position)).is_true()
+	assert_bool(BossStaging.of(b).can_start(b.global_position)).is_true()
+
+
+## 실제 시작 길: 고른 다음 공격(data)이 READY에 이미 들어 있고, 앞 중장이 같은 틱에 예고를 열면 뒤 중장은 그 틱에 막힌다.
+func test_same_tick_start_order_blocks_second() -> void:
+	var a := _mid(Vector2(100, 0))
+	var b := _mid(Vector2(-100, 0))
+	for e: Enemy in [a, b]:
+		var pats: Array[EnemyAttackData] = [_atk(true)]
+		e.attack.set_patterns(pats)
+		e.attack._cooldown = 0.0
+		e.attack.hold_left = 0.0  # 나온 뒤 숨 고르기 없이
+	assert_bool(EnemyAttackPhase.may_start(a.attack, a.global_position, rig.player)).is_true()
+	assert_bool(a.attack.begin_windup(a.global_position, rig.player)).is_true()
+	assert_bool(EnemyAttackPhase.may_start(b.attack, b.global_position, rig.player)).is_false()

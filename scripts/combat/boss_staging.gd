@@ -118,7 +118,7 @@ func can_start(pos: Vector2) -> bool:
 	if _big_one() and is_group_big(boss.attack.data):
 		for o: Enemy in group():
 			if o.attack and o.attack.state == EnemyAttack.State.WINDUP and is_group_big(o.attack.data):
-				return false  # 무리 큰 수는 한 번에 하나 (K3)
+				return false  # 무리 큰 수는 한 번에 하나 (K3). data = 고른 다음 공격 (회복 끝에 고름), 예고는 begin에서 곧장 WINDUP이라 같은 틱 뒤 중장도 봄
 	return true
 
 
