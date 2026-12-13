@@ -65,3 +65,25 @@ func test_frame_frenzy_and_draws() -> void:
 	assert_int(BossDraw.draws_on(pool, 3, 0)).is_equal(0)
 	assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(1)
 	assert_int(BossDraw.draws_on(pool, 3, 2)).is_equal(2)
+
+
+## 뽑기 돌진 셋 (옛 갈다합 돌진을 그대로 옮김): 미끄러져 멈춤 + 길 양옆 목책, 왕복·돌진 내려찍기는 이어치기 (검토 49115713365).
+func test_drawn_charges_keep_slide_and_path_walls() -> void:
+	var pool := _d().boss_feel.draw_pool
+	for a: EnemyAttackData in pool.skills:
+		assert_int(a.kind).override_failure_message(a.draw_name).is_equal(EnemyAttackData.Kind.CHARGE)
+		assert_float(a.slide_px).override_failure_message(a.draw_name).is_greater(0.0)
+		assert_object(a.path_walls).override_failure_message(a.draw_name).is_not_null()
+		assert_float(a.windup).is_greater_equal(0.8)
+		var follows := a.draw_name != "먼 돌진"
+		assert_bool(a.follow_up != null).override_failure_message(a.draw_name).is_equal(follows)
+		if follows:
+			assert_float(maxf(a.recovery, a.follow_gap)).is_greater_equal(0.3)  # 다시 피할 틈
+
+
+func test_hell_phase_is_the_same_three_plus_two_draws() -> void:
+	var hell := BossDraw.apply(_d(), 9, -1, 3, 2)
+	var last: BossPhaseData = hell.phases[hell.phases.size() - 1]
+	var named := last.patterns.filter(func(a: EnemyAttackData) -> bool: return a.move_name != "")
+	assert_int(named.size()).is_equal(3)
+	assert_int(BossDraw.picks_of(hell).size()).is_equal(2)
