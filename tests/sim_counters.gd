@@ -23,6 +23,7 @@ var _boss_cc_run := 0.0
 var _saw_boss := false
 var _saw_kills := false
 var moves := BossMoveTally.new()  # 대장 기술별 예고·친 수·연속 (메인 12-14)
+var idle := BossIdleTally.new()  # 대장 빈 시간 (칠 수 있는데 예고 안 함, 메인 12-14 보고용)
 
 
 ## 영웅이 지금 적에게 제어당하는 중인지 (버팀 시간만 남은 것은 빼고, 실제로 묶이거나 끌리는 동안).
@@ -47,6 +48,7 @@ func tick_boss(boss: Enemy, dt: float) -> void:
 		return
 	_saw_boss = true
 	moves.tick(boss)
+	idle.tick(boss, dt)
 	if boss != _boss:  # 무리의 다음 우두머리로 바뀌면 그 체력부터 다시 (다른 우두머리 체력끼리 견주지 않게)
 		_boss = boss
 		_boss_hp = -1
@@ -87,5 +89,10 @@ func write(res: Dictionary) -> void:
 		var ml := moves.line("")
 		if ml != "":
 			print(ml)
+		res["idle"] = idle.summary()
+		res["idle_fields"] = idle.fields()
+		var il := idle.line("")
+		if il != "":
+			print(il)
 	if _saw_kills:
 		res["kill_gap_max"] = snappedf(kill_gap_max, 0.1)
