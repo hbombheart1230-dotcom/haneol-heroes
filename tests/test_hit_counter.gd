@@ -127,3 +127,64 @@ func test_no_hero_leaves_stance_alone() -> void:
 	b.target = null  # 영웅이 없으면 반격 없음 — 자세 그대로
 	assert_bool(HitCounter.on_hit(b)).is_false()
 	assert_object(b.attack.data).is_same(s)
+
+
+## ① 반격 예고 시작이 거절되면 (여기선 사격 자리 문이 막음) 자세 예고가 그대로: 예고 중·남은 시간·한 박자·예고 슬롯·데이터.
+func test_failed_switch_leaves_stance_exactly_as_it_was() -> void:
+	var b := _boss_in_stance()
+	var a := b.attack
+	var stance := a.data
+	stance.on_hit_counter.kind = EnemyAttackData.Kind.SHOOT
+	a.shot_gate = func(_pos: Vector2) -> bool: return false
+	a.tick(0.4, b.global_position, rig.player)
+	a._holding = true
+	var left := a._timer
+	var slots := EnemyAttack.active_windups
+	var serial := a.windup_serial
+	var cd := a._cooldown
+	var last := a.last_kind
+	assert_bool(HitCounter.on_hit(b)).is_false()
+	assert_int(int(a.state)).is_equal(int(EnemyAttack.State.WINDUP))
+	assert_object(a.data).is_same(stance)
+	assert_float(a._timer).is_equal_approx(left, 1.0 / 60.0)
+	assert_bool(a._holding).is_true()
+	assert_int(EnemyAttack.active_windups).is_equal(slots)
+	assert_int(a.windup_serial).is_equal(serial)
+	assert_float(a._cooldown).is_equal(cd)
+	assert_int(a.last_kind).is_equal(last)
+	assert_bool(a.has_meta(HitCounter.MARK)).is_false()
+
+
+## ② 반격 데이터에 자세가 또 있어도 반격 예고 중 맞으면 다시 넘어가지 않는다 (한 자세에 한 번).
+func test_counter_with_own_stance_does_not_chain_on_hit() -> void:
+	var b := rig.boss()
+	var s := _stance()
+	var again := EnemyAttackData.new()
+	again.kind = EnemyAttackData.Kind.CONE
+	again.windup = 0.2
+	again.trigger_range = 9999.0
+	s.on_hit_counter.on_hit_counter = again
+	b.attack.set_patterns([s])
+	b.attack.last_kind = -1
+	assert_bool(b.attack.begin_windup(b.global_position, rig.player)).is_true()
+	assert_bool(HitCounter.on_hit(b)).is_true()
+	var serial := b.attack.windup_serial
+	var slots := EnemyAttack.active_windups
+	assert_bool(HitCounter.on_hit(b)).is_false()
+	b.health.damage(10)
+	assert_object(b.attack.data).is_same(s.on_hit_counter)
+	assert_int(b.attack.windup_serial).is_equal(serial)
+	assert_int(EnemyAttack.active_windups).is_equal(slots)
+
+
+## ② 뒤에 새로 시작한 자세 예고는 다시 반격으로 넘어간다.
+func test_fresh_stance_windup_can_counter_again() -> void:
+	var b := _boss_in_stance()
+	var s := b.attack.data
+	assert_bool(HitCounter.on_hit(b)).is_true()
+	b.attack.cancel()
+	b.attack.set_patterns([s])
+	b.attack.last_kind = -1
+	assert_bool(b.attack.begin_windup(b.global_position, rig.player)).is_true()
+	assert_bool(HitCounter.on_hit(b)).is_true()
+	assert_object(b.attack.data).is_same(s.on_hit_counter)
