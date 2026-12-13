@@ -101,7 +101,7 @@ static func kill(en: Enemy, d: EnemyFlingData = null) -> bool:
 		(n as Area2D).set_deferred("monitoring", false)
 		(n as Area2D).set_deferred("monitorable", false)
 	en.z_index = d.kill_z  # 날아가는 몸이 번개·먼지·숫자 효과에 묻히지 않게 위로 (12-09 Codex: 몸 윤곽 먼저)
-	AfterImage.outline(en, AfterImage.BLACK, d.kill_outline, d.fling_hold + d.fling_time + 0.1)  # 뒤에 굵은 검은 테두리: 파란 타격 효과 한가운데서도 윤곽이 먼저
+	AfterImage.outline(en, d.outline_color(), d.kill_outline, d.fling_hold + d.fling_time + 0.1)  # 뒤에 굵은 테두리(먹 회색, 시험 스위치로 검정): 파란 타격 효과 한가운데서도 윤곽이 먼저
 	return true
 
 
@@ -160,8 +160,8 @@ func _physics_process(delta: float) -> void:
 			en.sprite.modulate = Color(data.kill_bright, data.kill_bright, data.kill_bright)  # 효과 사이에서 몸이 먼저
 			en.sprite.scale *= data.kill_scale
 			_ghost_n += 1
-			if data.kill_ghost_every > 0 and _ghost_n % data.kill_ghost_every == 0:
-				AfterImage.spawn(en, AfterImage.BLACK, 0.25)
+			if data.ghost_every() > 0 and _ghost_n % data.ghost_every() == 0:
+				AfterImage.spawn(en, data.ghost_color(), 0.25)
 	if en == null or not is_instance_valid(en) or en.health == null or (en.health.is_dead() and not dead) or not en.launch.active():
 		_finish()
 		return

@@ -188,3 +188,21 @@ func test_kill_fling_cap() -> void:
 	var e := _dying(p, 0.6)
 	e.hit_power = HitReaction.Power.HEAVY
 	assert_bool(EnemyFling.kill(e)).is_false()
+
+
+## 12-13 사용자 '날아갈 때 몸이 시커멓다': 테두리·잔상은 반투명 먹 회색, 잔상 절반. 시험 스위치 '지금'은 12-09 검정 그대로.
+func test_kill_fling_look_is_ink_grey_and_toggle_keeps_black() -> void:
+	var d := _d()
+	assert_bool(d.kill_ink).is_true()
+	for c: Color in [d.outline_color(), d.ghost_color()]:
+		assert_float(c.a).is_between(0.3, 0.45)
+		assert_float(c.v).is_between(0.12, 0.35)  # 검정도 흰빛도 아닌 먹 회색
+	assert_int(d.ghost_every()).is_equal(d.kill_ghost_every * 2)
+	var old := d.duplicate() as EnemyFlingData
+	old.kill_ink = false
+	assert_float(old.outline_color().a).is_greater(0.8)
+	assert_int(old.ghost_every()).is_equal(3)
+	var t := load("res://data/feel/test_toggles.tres") as TestTogglesData
+	var found := t.items.filter(func(i: Dictionary) -> bool: return i["id"] == &"fling_ink")
+	assert_int(found.size()).is_equal(1)
+	assert_bool(bool(found[0]["values"][found[0]["default"]])).is_true()  # 기본 = 먹빛
