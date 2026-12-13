@@ -39,7 +39,7 @@ func test_waki_has_hero_set_under_bodies() -> void:
 	assert_float(fx.hit_boost).is_equal_approx(1.3, 0.001)
 
 
-## 영웅 기술 그림 수준: 크게(380px 넘게), 오래(0.6초 넘게), 두 겹, 조각, 바닥 자국.
+## 영웅 기술 그림 수준: 크게(400px 넘게), 오래(0.6초 넘게), 겹(맞는 순간 세기가 한 겹 더), 조각 — 영웅 둘레는 덜 빽빽하게 (Codex 12-13 규칙 5).
 func test_signature_shapes_are_hero_grade() -> void:
 	var fx := load(SET) as EnemyFxSet
 	for k in [KIND.SLAM, KIND.SHOCKWAVE, KIND.CONE]:
@@ -47,8 +47,8 @@ func test_signature_shapes_are_hero_grade() -> void:
 		assert_object(v).override_failure_message(str(k)).is_not_null()
 		assert_float(v.decal_size).override_failure_message(str(k)).is_greater_equal(400.0)
 		assert_float(v.decal_time).override_failure_message(str(k)).is_greater_equal(0.6)
-		assert_int(v.decal_layers).is_greater_equal(2)
-		assert_int(v.piece_count).is_greater_equal(8)
+		assert_int(v.decal_layers).is_greater_equal(1)
+		assert_int(v.piece_count).is_between(4, 8)
 		assert_bool(v.gold_ring).is_false()
 	assert_object(fx.get_slot(SLOT.STRIKE, KIND.PULL).strip).is_not_null()  # 갈고리 쇠사슬 띠
 
@@ -75,3 +75,11 @@ func test_flag_is_named_signature() -> void:
 	assert_object(d).is_not_null()
 	assert_str(d.move_name).is_equal("군기 꽂기")
 	assert_int(d.move_rank).is_equal(EnemyAttackData.MoveRank.SIGNATURE)
+
+
+## 군기 꽂기 터짐은 영웅 자리(예고 가운데)에 터지니 가운데를 비운다 (영웅이 읽히게, Codex 12-13).
+func test_flag_burst_hollow_centre() -> void:
+	var img := (load("res://assets/vfx/enemy/waki/flag_burst.png") as Texture2D).get_image()
+	img.resize(64, 64)
+	assert_float(img.get_pixel(32, 32).a).is_less(0.05)
+	assert_float(img.get_pixel(32, 12).a + img.get_pixel(12, 32).a).is_greater(0.3)
