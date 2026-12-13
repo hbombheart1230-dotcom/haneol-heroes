@@ -51,7 +51,7 @@ func test_damage_numbers_all_frames() -> void:
 
 func test_three_near_misses_groggy() -> void:
 	var b := _boss()
-	var big: EnemyAttackData = BOSS.patterns[1]  # 돌진
+	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]  # 먼 돌진 (기술 4개 12-13: 돌진은 어려움+ 뽑기)
 	assert_bool(BossMomentum.big(b, big)).is_true()
 	_struck(b, big, EnemyAttack.Result.EVADED, 0.3)
 	_struck(b, big, EnemyAttack.Result.EVADED, 0.3)
@@ -65,7 +65,7 @@ func test_three_near_misses_groggy() -> void:
 
 func test_not_counted() -> void:
 	var b := _boss()
-	var big: EnemyAttackData = BOSS.patterns[1]
+	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]  # 먼 돌진 (뽑기, 12-13)
 	var f := BossFrame.of(b)
 	_struck(b, big, EnemyAttack.Result.EVADED, f.read_window + 0.2)  # 내닫기가 오래전
 	_struck(b, big, EnemyAttack.Result.MISSED, 0.3)  # 멀리 있었음
@@ -87,7 +87,7 @@ func test_not_counted() -> void:
 ## 검토 12-11: 금빛은 그로기가 정말 열린 뒤에만 — 바로 열리면 바로, 예고 중이라 밀리면 친 뒤 열릴 때.
 func test_gold_only_after_groggy_opens() -> void:
 	var b := _boss()
-	var big: EnemyAttackData = BOSS.patterns[1]
+	var big: EnemyAttackData = BOSS.boss_feel.draw_pool.skills[1]  # 먼 돌진 (뽑기, 12-13)
 	for i in 3:
 		_struck(b, big, EnemyAttack.Result.EVADED, 0.3)
 	assert_bool(BossBreak.broken(b)).is_true()

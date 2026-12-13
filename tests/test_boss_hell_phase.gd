@@ -53,6 +53,9 @@ func test_hell_chain_links_change_kind_each_step() -> void:
 	for path: String in BOSSES:
 		var boss := load(path) as EnemyData
 		var a: EnemyAttackData = boss.boss_feel.extra_phase.patterns[0]
+		if boss.boss_feel.frame:  # 와키자카 기술 4개 (12-13): 지옥 단계도 같은 넷 + 뽑기 둘, 첫 수는 3연 베기 (되풀이 사슬, 같은 꼴)
+			assert_bool(a.chain_repeat).is_true()
+			continue
 		var n := 0
 		while a and a.follow_up:
 			assert_int(a.follow_up.kind).is_not_equal(a.kind)  # 같은 꼴을 잇지 않는다 (베기 → 돌진 → 충격파·돌기)

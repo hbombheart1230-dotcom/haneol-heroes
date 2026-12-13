@@ -33,8 +33,13 @@ func after_test() -> void:
 
 func _cue_attack(d: EnemyData) -> EnemyAttackData:
 	for a: EnemyAttackData in d.patterns:
-		if a.counter_cue:
-			return a
+		var x := a  # 와키자카는 3연 베기 셋째 (12-13)
+		for i in 8:
+			if x == null:
+				break
+			if x.counter_cue:
+				return x
+			x = x.follow_up
 	return null
 
 
@@ -48,7 +53,14 @@ func test_every_boss_has_one_or_two_cues_and_window_rules() -> void:
 		if d == null or not d.is_boss:
 			continue
 		n += 1
-		var cues := d.patterns.filter(func(a: EnemyAttackData) -> bool: return a.counter_cue).size()
+		var cues := 0  # 맨 위 공격과 그 이어치기 (와키자카는 3연 베기 셋째, 12-13)
+		for a: EnemyAttackData in d.patterns:
+			var x := a
+			for i in 8:
+				if x == null:
+					break
+				cues += int(x.counter_cue)
+				x = x.follow_up
 		assert_int(cues).override_failure_message(String(d.id)).is_between(1, 2)
 	assert_int(n).is_equal(12)
 

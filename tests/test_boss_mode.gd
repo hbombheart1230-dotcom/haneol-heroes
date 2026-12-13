@@ -124,8 +124,8 @@ func test_now_matches_19_2() -> void:
 	assert_float(f.brace.attack.frame_hp_frac).is_equal(0.11)
 	assert_object(f.get("check_shove_attack")).is_null()  # 19.2엔 셈 시작 밀치기 없음 (검토 12-10)
 	var bb := BASE.boss_feel.big_beat
-	assert_str(bb.label).is_equal("깃발을 올려라!")
-	assert_float(bb.attack.windup).is_equal(1.2)
+	assert_str(bb.label).is_equal("칼바람 쓸기")  # ④ 필살 (기술 4개, 메인 12-13; 19.2는 "깃발을 올려라!" 1.2초 총 쏘기)
+	assert_float(bb.attack.windup).is_equal(1.3)
 	assert_float(BASE.move_speed).is_equal(140.0)
 
 
@@ -135,6 +135,7 @@ func test_fast_two_speed_tells_and_gaps() -> void:
 	assert_float(d.boss_feel.frame.hold_scale).is_equal_approx(FRAME_NOW.hold_scale * 0.5, 0.001)  # 쉬는 장치 절반
 	var smalls := 0
 	var lates := 0
+	var bigs := 0
 	for a in _attacks(d):
 		assert_float(a.cooldown).is_between(FAST.gap.x, FAST.gap.y)
 		if not CommanderKit.plain(a) or a.kind == EnemyAttackData.Kind.SHOOT:
@@ -143,9 +144,12 @@ func test_fast_two_speed_tells_and_gaps() -> void:
 			assert_float(a.windup).is_between(0.449, 0.601)
 			assert_float(a.frame_hp_frac).is_between(0.1, 0.15)
 			smalls += 1
+		else:
+			bigs += 1
 		lates += 1 if a.late_hold > 0.0 else 0
 	assert_int(smalls).is_greater(0)
-	assert_int(lates).is_greater(0)
+	if bigs > 0:  # 기술 4개 (12-13): 보통 넷엔 큰 맨 공격이 없어 늦춤도 없음
+		assert_int(lates).is_greater(0)
 	var v := BossModePick.with_mode(BASE, VFAST)
 	assert_float(v.move_speed).is_greater(d.move_speed)
 	assert_float(VFAST.gap.y).is_less(FAST.gap.y)
@@ -156,6 +160,7 @@ func test_fast_two_speed_tells_and_gaps() -> void:
 ## 사용자 12-11 '가': 큰 수 예고 아주 빠름 0.7~0.8, 빠름 0.85~0.95 (원래 1.0~1.2에서 순서 그대로), 늦게 치기 셋째마다 (아주 빠름 +0.25, 빠름 +0.2).
 ## 필살 마지막 칼 0.8 그대로, 지금(19.2)은 그대로.
 func test_big_tells_shortened_in_order() -> void:
+	var old: EnemyData = load("res://tests/data/waki_19_2e.tres")  # 19.2 보스 넷 순서 (기술 4개 12-13 뒤로 빠름 틀 수치는 옛 묶음으로 지킴)
 	assert_float(BossModeTempo.big_windup(1.0, VFAST)).is_equal_approx(0.7, 0.0001)
 	assert_float(BossModeTempo.big_windup(1.1, VFAST)).is_equal_approx(0.75, 0.0001)
 	assert_float(BossModeTempo.big_windup(1.2, VFAST)).is_equal_approx(0.8, 0.0001)
@@ -168,7 +173,7 @@ func test_big_tells_shortened_in_order() -> void:
 	assert_float(FAST.big_late_hold).is_equal_approx(0.2, 0.0001)
 	for pair in [[FAST, 0.85, 0.95, 0.2], [VFAST, 0.7, 0.8, 0.25]]:
 		var m: BossModeData = pair[0]
-		var d := BossModePick.with_mode(BASE, m)
+		var d := BossModePick.with_mode(old, m)
 		for a in _attacks(d):
 			if a.spawn_on_strike:
 				assert_float(a.windup).is_equal_approx(float(pair[1]), 0.0001)  # 깃발 1.0 →
@@ -182,8 +187,8 @@ func test_big_tells_shortened_in_order() -> void:
 		while last.follow_up:
 			last = last.follow_up
 		assert_float(last.windup).is_equal_approx(0.8, 0.0001)  # 필살 마지막 칼
-	assert_float((BASE.patterns[0] as EnemyAttackData).windup).is_equal_approx(1.0, 0.0001)  # 지금 그대로
-	assert_float((BASE.patterns[2] as EnemyAttackData).windup).is_equal_approx(1.2, 0.0001)
+	assert_float((old.patterns[0] as EnemyAttackData).windup).is_equal_approx(1.0, 0.0001)  # 지금 그대로
+	assert_float((old.patterns[2] as EnemyAttackData).windup).is_equal_approx(1.2, 0.0001)
 
 
 func test_second_blade_lands_after_iframes_per_hero() -> void:

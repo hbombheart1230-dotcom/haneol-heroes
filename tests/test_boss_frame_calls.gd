@@ -75,7 +75,7 @@ func test_entrance_mid_differs_from_frenzy_mid() -> void:
 	var c := EnemyData.new()
 	c.id = &"c"
 	var pool: Array[EnemyData] = [a, c]
-	assert_object(BossFrameCalls.pick_mid(pool, CALLS.entrance_mid_slot)).is_not_same(pool[0])  # 광폭 queue_mids는 pool[0]부터
+	assert_object(BossFrameCalls.pick_mid(pool, CALLS.entrance_mid_slot)).is_not_same(pool[CALLS.frenzy_mid_slot % pool.size()])  # 광폭 queue_mids는 frenzy_mid_slot째부터
 	var one: Array[EnemyData] = [a]
 	assert_object(BossFrameCalls.pick_mid(one, CALLS.entrance_mid_slot)).is_same(a)  # 하나뿐이면 그것
 
@@ -224,7 +224,8 @@ func test_overlapping_calls_spaced() -> void:
 	assert_int(stood.size()).is_equal(4)  # 체력 문턱 대형 1 + 1 + 2 (70% 철포 줄은 물결 때 이미 섬)
 	assert_float(float(stood[0]) - wave_at).is_greater_equal(CALLS.wave_gap - 0.05)
 	assert_int(_mids()).is_greater_equal(1)
-	assert_object(BossFrameCalls.entrance_mid(sp, CALLS)).is_not_same(BossFrenzyRoar.mid_pool(sp)[0])
+	var pool := BossFrenzyRoar.mid_pool(sp)
+	assert_object(BossFrameCalls.entrance_mid(sp, CALLS)).is_not_same(pool[CALLS.frenzy_mid_slot % pool.size()])  # 광폭 중장은 다른 것
 
 
 ## 검토 12-11: 그로기 철포 줄이 쏘기 전에 다 쓰러지면 상한·대형 목록에서 빠지고, 다음 그로기는 새 줄.

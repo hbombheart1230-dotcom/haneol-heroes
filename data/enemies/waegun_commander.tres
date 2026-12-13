@@ -122,6 +122,23 @@ pull_distance = 440.0
 pull_time = 0.3
 level_up = SubResource("Hook_level")
 
+[sub_resource type="Resource" id="Frenzy_hook"]
+script = ExtResource("2_attack")
+resource_name = "frenzy_hook"
+kind = 5
+move_name = "갈고리 당기기"
+anim = &"attack"
+trigger_range = 480.0
+windup = 0.9
+length = 480.0
+width = 90.0
+damage = 10
+cooldown = 3.0
+recovery = 0.6
+bypass_cap = true
+pull_distance = 440.0
+pull_time = 0.3
+
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.5
@@ -169,7 +186,7 @@ frame = ExtResource("frame")
 duel = ExtResource("duel")
 finale_subtitle = "적장 퇴각"
 frenzy = ExtResource("frenzy")
-frenzy_pull = SubResource("Boss_hook")
+frenzy_pull = SubResource("Frenzy_hook")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
 finale_slow_time = 1.65

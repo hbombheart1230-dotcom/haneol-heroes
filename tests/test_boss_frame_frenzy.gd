@@ -82,6 +82,9 @@ func test_shove_once_on_return() -> void:
 	_roar_through(e, FRAME.frenzy_invuln + 0.2)
 	e.attack.hold_left = 0.0
 	BossFrenzyShove.tick(e, player)
+	assert_bool(e.has_meta(BossFrenzyShove.META)).is_false()  # 붙어 있으면 없음: 4기술 와키자카는 광폭 밀기가 없다 (방패 밀치기는 뽑기, 12-13)
+	player.global_position = Vector2(0, 600)  # 멀리 → 갈고리 당기기 (② = 광폭 끌기)
+	BossFrenzyShove.tick(e, player)
 	assert_bool(e.has_meta(BossFrenzyShove.META)).is_true()  # 돌아와서 한 번
 	var swapped := e.attack.data
 	var at := float(e.get_meta(BossFrenzyShove.META))
@@ -162,6 +165,7 @@ func test_fast_frames_short_roar_then_repeat_shove() -> void:
 		_roar_through(e, 2.2)
 		assert_bool(BossFrenzyRoar.roaring(e)).is_false()
 		e.attack.hold_left = 0.0
+		player.global_position = Vector2(0, 600)  # 멀리 → 갈고리 (기술 4개 12-13: 광폭 밀기 없음)
 		e.attack.last_kind = -1
 		BossFrenzyShove.tick(e, player)
 		var at := float(e.get_meta(BossFrenzyShove.META))

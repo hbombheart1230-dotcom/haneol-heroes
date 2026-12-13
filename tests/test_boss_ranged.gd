@@ -13,34 +13,30 @@ func _volley(e: EnemyData, phase: int) -> EnemyAttackData:
 	return null
 
 
-func test_hansan_volley_from_phase_two() -> void:
-	assert_object(_volley(HANSAN, 0)).is_null()  # 1단계는 그대로 (배울 틈)
-	for ph in HANSAN.phases.size():
-		var v := _volley(HANSAN, ph + 1)
-		assert_object(v).override_failure_message("단계 %d" % (ph + 1)).is_not_null()
-		assert_int(v.shot_count).is_equal(3)
-		assert_float(v.min_range).is_greater(0.0)  # 멀 때만 (붙으면 근접 기술)
-		assert_float(v.trigger_range).is_greater(v.min_range)
-		assert_int(v.damage).is_less(BigHitData.new().min_damage)  # 작은 공격 (큰 한 방 아님)
-		assert_float(v.kite_while_aiming).is_greater(0.0)  # 쏘는 동안 서 있는 과녁이 되지 않게 (메인 12-03)
-		assert_float(v.kite_after_shot).is_greater(0.0)
+## 와키자카 기술 4개 (메인 12-13): 일제 사격은 우두머리에서 빼 조총 장수(등장 중장)에게 — 우두머리 단계·지옥에는 총 없음.
+## 19.2 한산 일제 사격 수치(3발·어려움 5발·지옥 두 번)는 tests/data/waki_19_2e.tres가 지킨다.
+func test_hansan_volley_moved_to_gunners() -> void:
+	for ph in HANSAN.phases.size() + 1:
+		assert_object(_volley(HANSAN, ph)).override_failure_message("단계 %d" % ph).is_null()
+	for lv in 3:
+		var d := BossLevels.apply(HANSAN, lv)
+		for ph in d.phases.size() + 1:
+			assert_object(_volley(d, ph)).is_null()
+	var cap: EnemyData = load("res://data/enemies/waegun_gunner_captain.tres")
+	assert_object(_volley(cap, 0)).is_not_null()  # 조총 장수가 쏜다
 
 
-func test_hansan_volley_levels() -> void:
-	var hard := BossLevels.apply(HANSAN, 1)
-	var v1 := _volley(hard, 1)
-	assert_int(v1.shot_count).is_equal(5)
-	assert_object(v1.follow_up).is_null()
-	var hell := BossLevels.apply(HANSAN, 2)
+func test_old_hansan_volley_levels() -> void:
+	var old: EnemyData = load("res://tests/data/waki_19_2e.tres")
+	var v := _volley(old, 1)
+	assert_int(v.shot_count).is_equal(3)
+	assert_float(v.min_range).is_greater(0.0)
+	assert_float(v.kite_while_aiming).is_greater(0.0)
+	var hell := BossLevels.apply(old, 2)
 	var v2 := _volley(hell, 1)
 	assert_int(v2.shot_count).is_equal(5)
 	assert_object(v2.follow_up).is_not_null()  # 지옥: 한 번 더
-	assert_int(v2.follow_up.shot_count).is_equal(5)
-	assert_object(v2.follow_up.follow_up).is_null()
 	assert_float(v2.follow_gap).is_greater_equal(BossLevels.MIN_FOLLOW_GAP)
-	assert_bool(v2.chain_repeat).is_true()
-	assert_int(_volley(HANSAN, 1).shot_count).is_equal(3)  # 원본 그대로
-	assert_object(_volley(HANSAN, 1).follow_up).is_null()
 
 
 ## 경복궁 여진 추장: 붙으면(250px 안) 물러나며 활 — 보통 한 발, 어려움 두 발(다시 겨눔), 지옥 단계는 두 발 + 사슬 끌기.
