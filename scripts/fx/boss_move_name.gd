@@ -19,6 +19,8 @@ static func size_for(rank: EnemyAttackData.MoveRank, n: int, st: MoveNameStyle =
 static func show(e: Enemy, d: EnemyAttackData) -> void:
 	if d == null or d.move_name == "" or e == null:
 		return
+	if is_big_beat(d, e.data):  # 큰 박자 필살 이름은 BossBreakCheck 외침 글자(BigBeat.label)가 띄운다 (boss-big-beat 12-13 (가))
+		return
 	var key := StringName("move_name_n_" + d.move_name)
 	var n := int(e.get_meta(key, 0))
 	var fs := size_for(d.move_rank, n)
@@ -30,8 +32,19 @@ static func show(e: Enemy, d: EnemyAttackData) -> void:
 		return
 	var im := Feedback.feel_data().impact_data()
 	var dur_mult := STYLE.time / maxf(im.number_time * 1.3, 0.01)
-	var pos := e.global_position + STYLE.offset_k * e.body_radius * e.size_mult
+	var k := STYLE.signature_offset_k if d.move_rank == EnemyAttackData.MoveRank.SIGNATURE else STYLE.offset_k
+	var pos := e.global_position + k * e.body_radius * e.size_mult
 	fb.fx.add_label(pos, d.move_name, STYLE.color, fs, dur_mult)
+
+
+## 큰 박자 공격인지 (순수, 시험용): 우두머리 BigBeat.attack이거나, 자원 이름이 beat_* (Beat_* 규칙, 이어치기 포함).
+static func is_big_beat(d: EnemyAttackData, data: EnemyData = null) -> bool:
+	if d == null:
+		return false
+	if String(d.resource_name).begins_with("beat_"):
+		return true
+	var bf := data.boss_feel if data else null
+	return bf != null and bf.big_beat != null and bf.big_beat.attack == d
 
 
 ## 판 시작 글자 예열 (TextWarm): 무대 우두머리들의 기술 이름을 띄울 크기(큼·작음)·테두리로 미리 [글꼴, 글, px, 테두리].
@@ -50,7 +63,7 @@ static func warm_texts(bosses: Array) -> Array:
 		if not (v is Resource) or v is Texture or v is PackedScene or v is Script or v is Mesh or v is AudioStream or seen.has(v):
 			continue
 		seen[v] = true
-		if v is EnemyAttackData and (v as EnemyAttackData).move_name != "":
+		if v is EnemyAttackData and (v as EnemyAttackData).move_name != "" and not is_big_beat(v):
 			var d := v as EnemyAttackData
 			for n in [0, STYLE.big_count]:
 				out.append([UiStyle.TITLE_FONT, Loc.t(d.move_name), size_for(d.move_rank, n), im.number_outline])

@@ -29,7 +29,7 @@ static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> S
 		return null
 	var own: SkillVfxData = d.windup_vfx if slot == EnemyFxSet.Slot.WINDUP else (
 		d.strike_vfx if slot == EnemyFxSet.Slot.STRIKE else d.impact_vfx)
-	if own:
+	if own and (fx == null or fx.own_allowed(own)):
 		return own
 	if fx == null:
 		return null

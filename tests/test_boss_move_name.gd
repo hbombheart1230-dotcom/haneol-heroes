@@ -32,3 +32,21 @@ func test_warm_texts_cover_stage_boss_names() -> void:
 			sizes[int(t[2])] = true
 	assert_bool(sizes.has(BossMoveName.STYLE.signature_size)).is_true()
 	assert_bool(sizes.has(BossMoveName.STYLE.small_size)).is_true()
+
+
+## 큰 박자 필살은 옆 이름을 띄우지 않는다 (BossBreakCheck 외침 글자 몫, boss-big-beat 12-13 (가)): beat_* 이름이거나 BigBeat.attack.
+func test_big_beat_skipped() -> void:
+	var d := EnemyAttackData.new()
+	assert_bool(BossMoveName.is_big_beat(d)).is_false()
+	d.resource_name = "beat_wind_sweep"
+	assert_bool(BossMoveName.is_big_beat(d)).is_true()
+	var k := load("res://data/enemies/myeongnyang_kurushima.tres") as EnemyData
+	assert_bool(BossMoveName.is_big_beat(k.boss_feel.big_beat.attack, k)).is_true()
+
+
+## 간판 이름은 대장 머리 위 (군기 꽂기: 위쪽 큰 '깃발을 꺾어라' 알림과 겹치지 않게), 필살은 옆.
+func test_signature_above_head() -> void:
+	var st := BossMoveName.STYLE
+	assert_float(st.signature_offset_k.x).is_equal(0.0)
+	assert_float(st.signature_offset_k.y).is_less(-2.0)
+	assert_float(st.offset_k.x).is_greater(1.0)

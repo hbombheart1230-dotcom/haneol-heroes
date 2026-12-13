@@ -35,7 +35,11 @@ func _attack(id: String) -> EnemyAttackData:
 func test_hero_grade_charge_art() -> void:
 	var fx := load(SET) as EnemyFxSet
 	assert_object((load(BOSS) as EnemyData).attack_fx).is_same(fx)
-	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.HERO)
+	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.STRONG)  # 기본 강하게, 영웅급은 시험 스위치 (메인 12-13)
+	assert_object(fx.hero_slot(SLOT.STRIKE, int(KIND.CHARGE))).is_null()
+	assert_bool(fx.own_allowed(load(PLANKS))).is_false()
+	fx.grade = EnemyFxSet.Grade.HERO
+	assert_bool(fx.own_allowed(load(PLANKS))).is_true()
 	var rush := fx.hero_slot(SLOT.STRIKE, int(KIND.CHARGE))
 	assert_object(rush).is_not_null()
 	assert_object(rush.strip).is_not_null()
@@ -43,6 +47,8 @@ func test_hero_grade_charge_art() -> void:
 	assert_object(ring).is_not_null()
 	assert_float(ring.decal_size).is_greater_equal(360.0)  # 영웅 기술 그림 크기
 	assert_float(ring.glow).is_equal(0.0)  # 빛무리가 붉은 몸 위에서 분홍으로 번지지 않게
+	fx.grade = EnemyFxSet.Grade.STRONG
+	assert_object(EnemyAttackFx.pick(_attack("S_planks"), fx, SLOT.IMPACT)).is_not_same(load(PLANKS))
 
 
 func test_planks_own_ring_and_names() -> void:
@@ -53,6 +59,7 @@ func test_planks_own_ring_and_names() -> void:
 		assert_str(d.move_name).is_equal("불판자 길")
 		assert_int(d.move_rank).is_equal(EnemyAttackData.MoveRank.SIGNATURE)
 	var b := _attack("Beat_break1")
+	assert_bool(BossMoveName.is_big_beat(b)).is_true()  # 필살 이름은 큰 박자 외침 글자 몫
 	assert_str(b.move_name).is_equal("사지 돌파")
 	assert_int(b.move_rank).is_equal(EnemyAttackData.MoveRank.PILSAL)
 

@@ -37,6 +37,14 @@ enum Grade { NOW, STRONG, HERO }
 
 
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).
+## 공격 제 그림(EnemyAttackData.*_vfx) 중 영웅급 단계에서만 쓰는 것 (시마즈 판자·소다 항아리 고리 등). 다른 단계면 벌 칸으로.
+@export var hero_only: Array[SkillVfxData] = []
+
+
+func own_allowed(v: SkillVfxData) -> bool:
+	return grade == Grade.HERO or not hero_only.has(v)
+
+
 func boost() -> float:
 	return 1.0 if grade == Grade.NOW else hit_boost
 

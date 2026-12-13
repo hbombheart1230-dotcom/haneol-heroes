@@ -40,6 +40,13 @@ func test_jar_and_smoke_rings_and_names() -> void:
 	var b := _attack("Beat_smoke_leap")
 	assert_object(b.impact_vfx).is_same(load(SMOKE))
 	assert_str(b.move_name).is_equal("연막 낙하")
+	assert_bool(BossMoveName.is_big_beat(b)).is_true()
+	var fx := load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet
+	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.STRONG)  # 기본 강하게, 영웅급은 시험 스위치 (메인 12-13)
+	assert_object(EnemyAttackFx.pick(_attack("T_jar"), fx, EnemyFxSet.Slot.IMPACT)).is_not_same(load(JAR))
+	fx.grade = EnemyFxSet.Grade.HERO
+	assert_object(EnemyAttackFx.pick(_attack("T_jar"), fx, EnemyFxSet.Slot.IMPACT)).is_same(load(JAR))
+	fx.grade = EnemyFxSet.Grade.STRONG
 	assert_int(b.move_rank).is_equal(EnemyAttackData.MoveRank.PILSAL)
 	for p in [JAR, SMOKE]:
 		var v := load(p) as SkillVfxData
