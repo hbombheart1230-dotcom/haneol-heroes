@@ -128,6 +128,7 @@ func _notification(what: int) -> void:
 		EnemyLook.clarity = null  # 어두운 전장의 또렷하게 값이 Main 밖(시험)으로 새지 않게
 		EnemyLook.tier_look = null  # 등급 사다리·우두머리 대비색도 (Arena.apply_theme이 전장마다 넣는 전역 값)
 		BossInk.stage_color = Color(0, 0, 0, 0)
+		StageSmarts.current = null  # 전장 똑똑함도 (StageApply가 판마다 넣는 전역 값)
 		TelegraphStyleData.stage_fill_mult = 1.0
 		TelegraphStyleData.stage_line_mult = 1.0
 		LookTier.reset()  # 기술 모습 성장 단계도 (Main 없이 그림 수를 재는 시험이 앞 판 단계를 물려받지 않게)

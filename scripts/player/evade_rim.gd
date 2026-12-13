@@ -51,6 +51,7 @@ func strength() -> float:
 		return braced
 	if DashLook.is_evade(player):  # 피하는 내닫기: 대시 동안 금테
 		return maxf(player.hero.dash_look.evade_rim, braced)
+	braced = maxf(braced, _after_k())
 	if player == null or _total <= 0.0:
 		return braced
 	var left := minf(player.skill_invuln_left(), _total)
@@ -70,7 +71,16 @@ func rim_color(k: float) -> Color:
 		return player.brace.color
 	if _guard_rim():
 		return player.hero.swing_guard.rim_color
+	if _after_k() >= k and player.skill_invuln_left() <= 0.0:  # 내닫기 끝 무적만: 먹빛 (금테는 스쳐 피함 전용)
+		return DashAfterInvulnData.get_default().rim_color
 	return data.color
+
+
+## 내닫기 끝 무적 진하기 (남은 ÷ 전체, 없으면 0).
+func _after_k() -> float:
+	if player == null or player.dash_after_left <= 0.0 or player.dash_after_total <= 0.0:
+		return 0.0
+	return player.dash_after_left / player.dash_after_total
 
 
 ## 광개토 가 버티기 테두리를 그릴 때 (SwingGuardData.rim_color 알파 > 0이고 버티는 중).

@@ -29,9 +29,10 @@ static func chase(e: Enemy, neighbors: Array) -> Vector2:
 	# 거리 유지형(궁수): 너무 가까우면 물러나고, 적당하면 멈춘다. 화면 밖이면 화면 안 사격 자리까지 그냥 다가온다.
 	if e.data and e.data.preferred_range > 0.0 and catchup <= 1.0 and not steps_in(e, to_target.length()):
 		var d := to_target.length()
-		if d < e.data.preferred_range - RANGE_BAND:
+		var keep := e.data.preferred_range + StageSmarts.ranged_keep_add()  # 전장 똑똑함: 활 진형 거리 지키기
+		if d < keep - RANGE_BAND:
 			dir = Vector2.ZERO if OffscreenCatchup.hold_edge(e, -dir) else -dir
-		elif d <= e.data.preferred_range + RANGE_BAND:
+		elif d <= keep + RANGE_BAND:
 			dir = Vector2.ZERO
 	if e.brain:
 		dir = e.brain.steer(dir, to_target.length())

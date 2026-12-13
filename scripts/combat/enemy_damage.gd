@@ -32,6 +32,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 			BossFrame.on_hit(e)  # 보스 틀 막는 상태면 '막힘'
 		elif e.poise:
 			EnemyHits.on_poise(e, e.poise.on_damage(applied))
+	HeroRally.on_enemy_damaged(e, applied)  # 되찾기: 이 적이 노리던 영웅이 맞은 몫을 쥐고 있으면 돌려준다
 	Feedback.enemy_hit(e.global_position, applied, e._last_hit_dir, EnemyHits.number_style(applied, e.heavy_pending),
 		e._bonus if applied > 0 else HitBonus.NONE)
 	update_mult(e)

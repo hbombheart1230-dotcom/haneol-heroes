@@ -25,6 +25,7 @@ func begin(p_player: Player, p_caster: SkillCaster, p_attack: AutoAttack, own_ru
 		return
 	hero = player.hero.duplicate_deep(Resource.DEEP_DUPLICATE_INTERNAL) as HeroData
 	player.hero = hero
+	PlayerStats.refresh(player, hero.max_hp)  # 판 시작 시험 스위치(TestToggles)가 바꾼 내닫기 충전 등을 다시 읽는다 (체력은 그대로)
 	if caster:
 		caster.apply_kit(hero.kit)
 	if attack:

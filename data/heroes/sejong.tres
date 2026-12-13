@@ -328,6 +328,7 @@ hurt_invuln_time = 0.6
 evade_invuln_time = 1.0
 dash_distance = 220.0
 dash_duration = 0.12
+dash_after_invuln = 0.15
 max_dash_charges = 3
 dash_recharge_time = 1.2
 shadow_scale = 1.15
