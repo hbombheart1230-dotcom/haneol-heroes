@@ -50,7 +50,7 @@ func test_murongxi_hell_is_the_snowstorm() -> void:
 
 func test_silla_shield_wall_stands_between_hero_and_boss_with_a_gap() -> void:
 	var d := load(SILLA) as EnemyData
-	var wall := _find(d, func(a: EnemyAttackData) -> bool: return "wall" in a.draw_tags and a.spawn_count == 2)
+	var wall := _find(d, func(a: EnemyAttackData) -> bool: return a.move_name == "방패벽")  # ③ 간판 W_wall (뽑기 방패벽 베기와 헷갈리지 않게)
 	assert_float(wall.spawn_gap).is_less(0.0)  # 보스 쪽으로
 	var r := DrawRig.make(self, SILLA, ANY, 400.0)
 	var e: Enemy = r[0]

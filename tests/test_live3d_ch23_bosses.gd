@@ -15,6 +15,9 @@ const HIRES := {
 	"res://data/enemies/mukpodo_squirrel.tres": 3.40625,
 	"res://data/enemies/myeongnyang_kurushima.tres": 3.5,
 }
+## 4기술로 줄인 대장의 서로 다른 3D 동작 수 (12-13 북방2: 오시와케 = 베기·돌진·외침·찌르기).
+const NEED := {"res://data/enemies/silla_relief_chief.tres": 4}
+
 const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
 	"res://data/enemies/four_garrisons_chief.tres": "four_garrisons_chief",
@@ -73,7 +76,7 @@ func test_every_attack_has_its_own_frame_driven_clip() -> void:
 			assert_int(int(c["strike_i"])).is_between(1, times.size() - 1)
 			for i in range(1, times.size()):
 				assert_float(float(times[i])).is_greater_equal(float(times[i - 1]))
-		var need := 4 if e.boss_feel and e.boss_feel.frame else 5  # 4기술 대장 (12-13): 기술 넷 + 이어치기
+		var need: int = NEED.get(path, 5)  # 4기술 대장 (12-13)은 기술 넷 + 이어치기만큼
 		assert_int(used.size()).override_failure_message(path).is_greater_equal(need)
 
 
