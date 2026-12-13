@@ -122,7 +122,7 @@ def run(a) -> None:
         if not APK.exists():
             raise SystemExit(f"{APK} 없음: 먼저 build")
         print(adb.run("install", "-r", str(APK)).strip())  # uninstall은 하지 않는다
-    cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\n"
+    cfg = f"stages={a.stages}\ndifficulty={a.difficulty}\nruns={a.runs}\nlimit={a.limit}\nidle={a.idle}\n"
     adb.run("shell", "am", "force-stop", BENCH_PKG)
     # 측정용 앱 안의 지난 기록을 먼저 지운다 (앱이 켜지다 죽어도 지난 것을 이번 것으로 꺼내지 않게)
     adb.run("shell", f"run-as {BENCH_PKG} sh -c 'rm -rf files/bench && mkdir -p files/bench && cat > files/bench.cfg'",
@@ -135,7 +135,7 @@ def run(a) -> None:
     adb.run("shell", "am", "start", "-n", activity)
     heat = ["unix,temp_c,status,max_mhz"]
     total = len(a.stages.split(",")) * a.runs
-    deadline = time.time() + total * (a.limit + 90) + 180
+    deadline = time.time() + total * (a.limit + 90) + 180 + a.idle
     gone = 0
     why = "시간이 다 됨 (화면이 잠겼는지, logcat.txt 확인)"
     while time.time() < deadline:
@@ -262,6 +262,7 @@ def main() -> None:
     r.add_argument("--runs", type=int, default=2)
     r.add_argument("--limit", type=int, default=420)
     r.add_argument("--every", type=float, default=15.0)
+    r.add_argument("--idle", type=float, default=0.0, help="첫 판 전에 메뉴에서 쉴 초 (앱 켠 뒤 일정 시각의 멈칫 가르기)")
     r.add_argument("--no-install", action="store_true")
     p = sub.add_parser("pull")
     p.add_argument("--package", default=GAME_PKG)

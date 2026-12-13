@@ -10,7 +10,7 @@ const CFG := "user://bench.cfg"
 const BossEntryTrace := preload("res://tools/bench/boss_entry_trace.gd")
 const OUT := "user://bench"
 const DEFAULTS := {"stages": "hansan_1592,manchuria_395,gyeongbokgung_1433,chochungdo", "difficulty": "normal",
-	"runs": "1", "limit": "420", "miss": "0.0"}
+	"runs": "1", "limit": "420", "miss": "0.0", "idle": "0"}
 
 var _cfg: Dictionary = {}
 var _trace: RefCounted  # 우두머리 등장 프레임 나눠 적기 (끊김 12-13)
@@ -41,6 +41,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _wait(10)  # 처음에 붙는 장면이 선 뒤
+	var idle := float(_cfg["idle"])  # 첫 판 전에 이만큼(초) 메뉴에서 쉰다 (앱 켠 뒤 일정 시각의 멈칫인지 가르기, 1물결 12-13)
+	if idle > 0.0:
+		print("[bench] idle %.0fs" % idle)
+		await _wait(int(idle * 60.0))
 	DirAccess.make_dir_recursive_absolute(OUT)
 	for old in DirAccess.get_files_at(OUT):
 		DirAccess.remove_absolute(OUT.path_join(old))
