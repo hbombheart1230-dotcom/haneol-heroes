@@ -21,7 +21,11 @@ class Probe extends BossSim:
 			line += " boss=%s d=%.0f hp=%d/%d ph=%d stun=%s inv=%.2f" % [b.global_position.round(), b.global_position.distance_to(player.global_position), b.health.current, b.health.max, b.phase_index, b.is_stunned(), b.phase_invuln]
 			if a:
 				line += " st=%d kind=%s cd=%.2f ss=%.2f hold=%.2f trig=%.0f" % [a.state, a.data.kind if a.data else -1, a.cooldown_left(), a.since_strike(), a.hold_left, a.data.trigger_range if a.data else -1.0]
-			line += " metas=%s" % [b.get_meta_list()]
+			var br := b.brain
+			line += " vel=%s chase=%s dash=%s step=%s form=%s pref=%.0f" % [b.velocity.round(), EnemySteer.chase(b, enemies()).round(), BossChaseDash.velocity_of(b), BossFrameStep.velocity_of(b), b.formation != null, b.data.preferred_range]
+			if br:
+				line += " brain(melee=%s sweep=%.2f spk=%.2f ready_in=%.2f outside=%.0f band=%.0f)" % [br.melee, br.sweep_left, br.speed_k, br.ready_in, EnemySteer.outside_reach(b), Enemy.AI.stand_off_band]
+			line += " phys=%s spd=%.2f" % [b.is_physics_processing(), b.speed_scale()]
 		line += " aim=%s group=%d mins=%d wnd=%d" % [aim.name if is_instance_valid(aim) else "-", group.size(), enemies().size(), EnemyAttack.active_windups]
 		print(line)
 
