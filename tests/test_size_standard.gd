@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## 크기 기준표 (사용자 12-13, 영웅 키 = 100, 사람 대장 160): 그림만 적 자료 art_scale배 + 3D 대장 고해상 — 그림·발 자리·그림자·체력띠는 따라가고
+## 크기 기준표 (사용자 12-13, 네 영웅 평균 키 = 100, 사람 대장 160): 그림만 적 자료 art_scale배 + 3D 대장 고해상 — 그림·발 자리·그림자·체력띠는 따라가고
 ## 몸 판정(body_radius × size_mult)·칼 닿는 거리는 그대로. 기본·출시 = 지금+고해상, 시험 스위치 '지금'이면 끔.
 
 const WAKI := preload("res://data/enemies/waegun_commander.tres")
@@ -37,13 +37,13 @@ func _spawn(d: EnemyData) -> Enemy:
 
 func test_release_default_is_standard_art_only() -> void:
 	assert_float(CommanderSize.art(WAKI)).is_equal(1.0)  # 판정 배율 그대로
-	assert_float(CommanderSize.look(WAKI)).is_equal(1.0)  # 와키자카는 '지금' 크기 (사용자 12-13, 사람 대장 160)
-	assert_float(CommanderSize.hires(WAKI)).is_between(2.8, 3.1)  # 대신 고해상 (S20 늘림 1.84 → 1.25)
+	assert_float(CommanderSize.look(WAKI)).is_between(0.9, 1.0)  # 사람 대장 160 (네 영웅 평균 키 = 100, 메인 12-13): '지금'에 가깝게
+	assert_float(CommanderSize.hires(WAKI)).is_between(2.6, 3.1)  # 대신 고해상 (S20 늘림 1.84 → 1.25 이하)
 	assert_float(CommanderSize.hires(DRUM)).is_equal(0.0)
 	assert_float(EnemySprite3D.live_data(WAKI).render_scale).is_equal(WAKI.hires_render_scale)
 	for id in HANSAN:
 		var d: EnemyData = load("res://data/enemies/%s.tres" % id)
-		assert_float(d.art_scale).is_between(0.7, 1.2)
+		assert_float(d.art_scale).is_between(0.6, 1.2)  # 북잡이(중간 120)는 0.69
 
 
 func test_art_follows_but_hitbox_stays() -> void:

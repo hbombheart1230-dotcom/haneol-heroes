@@ -39,7 +39,6 @@ preferred_range = 320.0
 knockback_scale = 1.0
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.33
-art_scale = 1.072
 sprite_offset = Vector2(0, -63)
 rim_color = Color(0.45, 1, 0.92, 0.9)
 rim_width = 3.0
