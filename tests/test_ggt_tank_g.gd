@@ -123,9 +123,10 @@ func test_rally_through_hurt_and_enemy_damage() -> void:
 	HeroRally.on_enemy_damaged(e, 40)  # 영웅이 준 피해가 아님 (함정·적끼리): 그대로
 	assert_int(p.health.current).is_equal(_gw.max_hp - 30)
 	HeroRally.from = p
-	HeroRally.on_enemy_damaged(e, 40)
+	HeroRally.on_enemy_damaged(e, 20)  # 20 × per_hit가 남은 몫(30 × ratio)보다 작게
 	HeroRally.from = null
-	assert_int(p.health.current).is_equal(_gw.max_hp - 30 + floori(40 * _rally().per_hit))
+	assert_float(20 * _rally().per_hit).is_less_equal(30 * _rally().ratio)
+	assert_int(p.health.current).is_equal(_gw.max_hp - 30 + floori(20 * _rally().per_hit))
 	var plain := _player(load("res://data/heroes/yi_sun_sin.tres") as HeroData)
 	PlayerHurt.take(plain, 30, &"attack")
 	assert_bool(plain.rally.active()).is_false()
