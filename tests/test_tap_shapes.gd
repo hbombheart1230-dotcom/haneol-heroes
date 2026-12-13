@@ -231,14 +231,14 @@ func test_gw_aftershock_keeps_first_direction() -> void:
 	assert_int(_lost(back)).is_equal(0)
 
 
-## 4타 넓힘 (사용자 12-13 '광개토 4타 스킬 범위랑 이펙트 좀 키워'): 범위 ×1.3 (예전 반경 180), 금 굵기·흔들림도 같은 비율.
-## 경지 오름 '넓은 진동'은 반경에 곱하므로 그 위에서도 1.3배. 피해는 그대로 (성장 규칙: 범위·속도·수만).
+## 4타 넓힘 (사용자 12-13 '광개토 4타 스킬 범위랑 이펙트 좀 키워'): 부채 때 범위 ×1.3 (180 → 234), 금 굵기·흔들림도 같은 비율.
+## 12-14 18.9 원으로 되돌리며 반경은 만주 짝 측정으로 180 (234는 12판 짝 +15.6, 180은 −0.8 — 띠 안). 흔들림 ×1.3은 남김.
+## 234·부채는 시험 스위치 '광개토 1번·3타' 끔 차례 (data/feel/test_toggles.tres). 피해는 그대로 (성장 규칙: 범위·속도·수만).
 func test_gw_quake_big_scales_range_and_fx_together() -> void:
 	var q := GW.kit.tap as QuakeSkill
-	var k := q.radius / 180.0
-	assert_float(k).is_equal_approx(1.3, 0.01)
-	assert_float(q.shake_mult).is_equal_approx(k, 0.01)
-	assert_float(GW_FAN.crest_size.y / 48.0).is_equal_approx(k, 0.02)
+	assert_float(q.radius).is_equal(180.0)
+	assert_float(q.shake_mult).is_equal_approx(1.3, 0.01)
+	assert_float(GW_FAN.crest_size.y / 48.0).is_equal_approx(1.3, 0.02)
 	assert_int(q.damage).is_equal(33)
 
 

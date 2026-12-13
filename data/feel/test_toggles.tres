@@ -192,6 +192,10 @@ items = Array[Dictionary]([{
 "res": "res://data/heroes/gwanggaeto.tres",
 "values": [null, ExtResource("20_gw_fan")]
 }, {
+"prop": "kit:tap:radius",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [180.0, 234.0]
+}, {
 "prop": "kit:tap:stun_time",
 "res": "res://data/heroes/gwanggaeto.tres",
 "values": [0.5, 0.35]
