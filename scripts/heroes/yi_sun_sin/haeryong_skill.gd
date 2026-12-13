@@ -153,7 +153,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
 	if fan.burst_vfx and (dragon == null or dragon.keep_burst or GrowthStep.on(dragon.burst_from_stage, vfx_level)):
 		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
-	Feedback.vfx_burst(fan_layers, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
+	Feedback.vfx_burst(fan_layers, center + dir * reach * 0.85, dir, vfx_level, reach * 0.35)  # 부채 끝 쪽 (영웅 몸을 덮지 않게)
 	if element != &"":
 		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)
 	Feedback.impact_haptic()
