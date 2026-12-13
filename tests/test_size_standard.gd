@@ -52,9 +52,10 @@ func test_art_follows_but_hitbox_stays() -> void:
 	var e := _spawn(DRUM)
 	var mid := Enemy.ai_data().mid_boss_size_mult
 	assert_float(e.size_mult).is_equal_approx(mid, 0.0001)  # 몸 판정 배율 그대로
-	assert_float(e.art_mult).is_equal_approx(DRUM.art_scale, 0.0001)
-	assert_float(EnemySprite.look(e)).is_equal_approx(mid * DRUM.art_scale, 0.0001)
-	assert_float(e.sprite.scale.x).is_equal_approx(DRUM.sprite_scale * mid * DRUM.art_scale, 0.001)  # 그림은 줄고
+	var look := DRUM.art_scale * CommanderSize.tier(DRUM)  # 중장 조금 크게 (12-13) 포함
+	assert_float(e.art_mult).is_equal_approx(look, 0.0001)
+	assert_float(EnemySprite.look(e)).is_equal_approx(mid * look, 0.0001)
+	assert_float(e.sprite.scale.x).is_equal_approx(DRUM.sprite_scale * mid * look, 0.001)  # 그림은 줄고
 	assert_float(e.body_radius * e.size_mult).is_equal_approx(DRUM.body_radius * mid, 0.01)  # 판정은 그대로
 	e.free()
 
@@ -71,7 +72,7 @@ func test_now_switch_turns_standard_off() -> void:
 	e.free()
 	GameSettings.test_toggles["commander_size"] = 0  # 지금+고해상
 	TestToggles.apply()
-	assert_float(CommanderSize.look(DRUM)).is_equal_approx(DRUM.art_scale, 0.0001)
+	assert_float(CommanderSize.look(DRUM)).is_equal_approx(DRUM.art_scale * CommanderSize.tier(DRUM), 0.0001)
 
 
 ## 예열 리그 열쇠는 화면 배율까지 (고해상 스위치를 바꾸면 다른 열쇠 → 다른 크기 리그를 꺼내지 않는다, 클라우드 검토 12-13).

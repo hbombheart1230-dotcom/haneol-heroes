@@ -168,4 +168,12 @@ items = Array[Dictionary]([{
 "prop": "kill_ink",
 "res": "res://data/feel/enemy_fling.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"commander_look",
+"label": "정예·중장 크기",
+"names": ["조금 크게", "지금"],
+"prop": "tier_look",
+"res": "res://data/feel/commander_size.tres",
+"values": [true, false]
 }])
