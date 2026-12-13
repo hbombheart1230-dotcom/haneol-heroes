@@ -144,11 +144,10 @@ static func rush(e: Enemy, sp: EnemySpawner, d: EnemyData, n: int, c: BossFrameC
 		var t := 0.5 if n == 1 else float(i) / (n - 1)
 		var rows := maxi(c.rush_rows, 1)
 		var at := e.global_position + back.rotated(lerpf(-spread * 0.5, spread * 0.5, t)) * lerpf(c.rush_dist.x, c.rush_dist.y, float(i % rows) / maxf(rows - 1, 1))
-		list.append(EnemyAttack.now_sec() + warn + i * c.rush_gap + PENDING_SLACK)  # 설 때 하나 빼고, 이 시각이 지나면 저절로 빠짐
+		var due := EnemyAttack.now_sec() + warn + i * c.rush_gap + PENDING_SLACK
+		list.append(due)  # 설 때 제 것(due)을 빼고, 이 시각이 지나면 저절로 빠짐
 		sp.warn_spawn(weak, sp.bounded(at), false, i * c.rush_gap, func(_x: Enemy) -> void:
-			var l: Array = sp.get_meta(PENDING, [])
-			if not l.is_empty():
-				l.pop_front())
+			(sp.get_meta(PENDING, []) as Array).erase(due))  # 앞에서부터가 아니라 그 예고 것 (이미 시각이 지나 빠졌으면 그대로)
 	sp.set_meta(PENDING, list)
 	return n
 

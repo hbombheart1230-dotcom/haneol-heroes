@@ -33,6 +33,12 @@ window/handheld/orientation=1
 
 enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://addons/health_hitbox_hurtbox/plugin.cfg")
 
+[gdunit4]
+
+hooks/session_hooks=Dictionary[String, bool]({
+"res://tests/game_time_reset_hook.gd": true
+})
+
 [layer_names]
 
 2d_physics/layer_1="player"
