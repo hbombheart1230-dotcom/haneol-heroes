@@ -14,7 +14,8 @@ const GAP := {SkillCaster.Slot.DASH: 3.0, SkillCaster.Slot.CHARGE: 6.0, SkillCas
 ## 기술 모습을 보는 수치 (있는 것만 찍는다).
 const LOOK := ["radius", "outer_radius", "width", "length", "beats", "hit_count", "count", "bites", "max_bolts", "max_stars",
 	"radial_blades", "extra_waves", "whirl_time", "path_time", "end_burst_radius", "field_time", "chain_count",
-	"star_burst_radius", "extra_stars", "extra_butterflies", "petal_time", "max_radius", "duration", "lifetime"]
+	"star_burst_radius", "extra_stars", "extra_butterflies", "petal_time", "max_radius", "duration", "lifetime",
+	"cone_deg", "cuts", "counter_follow_ratio", "leave_path_time", "finish_blades"]
 
 var _slot: int = SkillCaster.Slot.TAP
 
