@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="Live3DHeroData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/live3d/live3d_hero_data.gd" id="1_i7lv6"]
+
+[resource]
+script = ExtResource("1_i7lv6")
+model_path = "res://assets/live3d/waegun_elite/model.scn"
+clips = Array[Dictionary]([{
+"end": 0.8,
+"file": "res://assets/live3d/waegun_elite/anims/idle.res",
+"key": "idle",
+"loop": true,
+"start": 0.0
+}, {
+"file": "res://assets/live3d/waegun_elite/anims/walkfightforward.res",
+"key": "run",
+"loop": true
+}, {
+"end": 1.25,
+"file": "res://assets/live3d/waegun_elite/anims/righthandswordslash.res",
+"key": "attack",
+"loop": false,
+"start": 0.1,
+"times": [0.1, 0.3, 0.45, 0.6, 0.85, 1.25]
+}, {
+"end": 0.6,
+"file": "res://assets/live3d/waegun_elite/anims/hitreaction.res",
+"key": "hit",
+"loop": false,
+"start": 0.15,
+"times": [0.15, 0.35, 0.6]
+}, {
+"end": 2.4,
+"file": "res://assets/live3d/waegun_elite/anims/web_swordshout.res",
+"key": "shout",
+"loop": false,
+"start": 0.6
+}, {
+"end": 2.4,
+"file": "res://assets/live3d/waegun_elite/anims/web_dead.res",
+"key": "death",
+"loop": false,
+"start": 0.0,
+"times": [0.0, 0.15, 0.4, 0.9, 1.4, 1.65, 1.95, 2.4]
+}, {
+"end": 7.1,
+"file": "res://assets/live3d/waegun_elite/anims/rightwardspin.res",
+"key": "down",
+"loop": false,
+"start": 0.5,
+"times": [0.5, 0.9, 1.4, 1.9, 5.3, 5.9, 6.5, 7.1]
+}, {
+"end": 1.27,
+"file": "res://assets/live3d/waegun_elite/anims/righthandswordslash.res",
+"key": "l1_attack",
+"loop": false,
+"start": 0.0,
+"strike_i": 4,
+"times": [0.0, 0.1, 0.2, 0.33, 0.57, 0.93, 1.27]
+}])
+ortho_size = 2.4
+frame = 160
+render_scale = 2.0
+ink = {
+"grain": 0.05,
+"inner_line": 0.1,
+"line_px": 1.6,
+"wash_amount": 0.5
+}
+upper_bones = PackedStringArray("Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront", "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm", "RightHand")

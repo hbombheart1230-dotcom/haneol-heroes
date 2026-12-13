@@ -112,8 +112,8 @@ static func data_path(id: StringName) -> String:
 
 ## 그 적의 3D 설정 (없거나 모델이 없으면 null).
 static func live_data(d: EnemyData) -> Live3DHeroData:
-	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)) or not MidBossArt.allows(d):
-		return null  # 중간 우두머리는 스위치 '중간 우두머리 그림'이 3D일 때만 (12-13)
+	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)) or not MidBossArt.allows(d) or not EliteArt.allows(d):
+		return null  # 중간 우두머리·정예는 스위치 '중간 우두머리 그림'·'정예 그림'이 3D일 때만 (12-13)
 	var l := load(data_path(d.id)) as Live3DHeroData
 	if l == null or not ResourceLoader.exists(l.model_path):
 		return null
