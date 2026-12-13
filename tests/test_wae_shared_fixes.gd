@@ -38,8 +38,12 @@ func test_framed_giant_opens_deck_while_broken() -> void:
 		b.attack.cancel()
 		BossBreak.open(b)
 	assert_bool(BossBreak.broken(b)).is_true()
+	var opens := int(b.get_meta(FixedGiant.OPENS, 0))
 	g.tick(1.0 / 60.0)
 	assert_float(FixedGiant.mult(b)).is_equal(1.0)
+	g.tick(1.0 / 60.0)
+	assert_float(FixedGiant.mult(b)).is_equal(1.0)  # 무력화 내내
+	assert_int(int(b.get_meta(FixedGiant.OPENS, 0))).is_equal(opens)  # 화포로 연 횟수 기록엔 안 섞임
 
 
 func test_unframed_giant_keeps_deck_rule() -> void:
@@ -61,3 +65,14 @@ func test_root_starts_fair_grace() -> void:
 	assert_bool(BossFairGate.unread_held(b)).is_true()  # 묶인 동안 짧은 예고 없음
 	rig.now += snare.root_time + BossFrame.of(b).control_grace + 0.05
 	assert_bool(BossFairGate.unread_held(b)).is_false()
+
+
+func test_refused_root_starts_no_grace() -> void:
+	var b := rig.boss()
+	var snare := EnemyAttackData.new()
+	snare.kind = EnemyAttackData.Kind.THRUST
+	snare.root_time = 0.8
+	EnemyActions.control(b, snare, rig.player)
+	b.remove_meta(BossFairGate.GRACE)
+	EnemyActions.control(b, snare, rig.player)  # 버팀(CcGuard) 중: 두 번째 묶기는 안 걸림
+	assert_bool(b.has_meta(BossFairGate.GRACE)).is_false()
