@@ -55,9 +55,6 @@ const SEED_MIN := 35.0
 ## 130 → 170: 와키 A틀(무력화 막대·그로기 뒤 쉼)에서 피하기 봇 한 씨앗 판이 ±40초 흔들림. 메인 조건부 승인 12-13 — 36씨앗 사람 봇 한산 판 시간이
 ## 19.2d 대비 +25% 안 (순신 +2·광개토 −15·세종 +17·사임당 +11%), 이김 반 아래로 안 떨어짐 (10/9/4/9 → 14/8/9/18 of 108).
 const SEED_MAX := 170.0
-## 단계 3 한산은 한 씨앗 대신 여러 씨앗의 대부분 (메인 12-13): 이 수만큼 돌려 TIER3_HANSAN_MIN 비율 이상이 제대로 이겨야 한다.
-const TIER3_HANSAN_SEEDS := 36
-const TIER3_HANSAN_MIN := 2.0 / 3.0
 ## 서툰 사람이 16조합 전체에서 이겨야 하는 최소 비율. 0.4.4 B6 기준판 (int/0.4.4 47a4f1a0, 이동·탄 안 A 포함, 씨앗 셋,
 ## Actions run 46452004773)에서 잰 값 48/48 = 1.0 − 10%p (사용자 2026-11-30 규칙, build/plan/b6_plan.md 3.1). 예전 0.5.
 ## 사용자 결정 2026-12-02 (아침 11번 '가'): 0.3 — 큰 한 방이 30% 놓치는 서툰 봇을 실제로 벌하게 되어 0.9가 맞지 않음
@@ -208,28 +205,12 @@ func _check_rhythm(r: Dictionary, label: String, stall: float = 9.0, cap: int = 
 ## 난이도 단계를 곱해도: 단계 3(체력 ×2.2, 피해 ×1.45)에서도 두 번 전환하고 막힘 없이 이긴다 (길어지는 것은 의도).
 func test_tier_scaling_keeps_the_fight_working() -> void:
 	for boss in BOSSES:
-		if boss == "hansan":
-			await _tier3_many(boss)
-			continue
 		var r: Dictionary = await _run(boss, "yi_sun_sin", 11, 0.0, 3)
 		print("[boss-balance] tier 3 %s yi_sun_sin: %s %.1fs, damage %d, stun %.0f%%, lock %.1fs" % [boss, "WIN" if r["won"] else "LOSE", r["time"], r["damage"], FightRhythm.stun_ratio(r) * 100.0, FightRhythm.longest_gap(r)])
+		if boss == "hansan":
+			continue  # 보고만 (메인 12-13 (a)): 와키 A틀에서 피하기 봇은 단계 3 한산을 200초 안에 거의 못 끝냄 (36씨앗 중 13). 길이는 36씨앗 사람 봇으로 판정
 		var bd := load(BOSSES[boss]) as EnemyData
 		assert_bool(r["won"]).is_true()
 		assert_int(r["phase"]).is_equal(UnframedBoss.final_phase(bd))
 		assert_array(FightRhythm.problems(r, "tier 3 %s" % boss, UnframedBoss.stall_limit(bd, 8.0))).is_empty()  # 단계 3은 체력이 많아 전환 한 박자 + 휘청이 겹칠 수 있다 (7.15초 실측): 막힘은 8초부터
 
-
-## 단계 3 한산: 씨앗 여럿 중 대부분이 두 번 전환하고 막힘 없이 이긴다 (한 씨앗 판은 흔들림이 커서, 메인 12-13).
-func _tier3_many(boss: String) -> void:
-	var bd := load(BOSSES[boss]) as EnemyData
-	var good := 0
-	var notes: Array[String] = []
-	for i in TIER3_HANSAN_SEEDS:
-		var r: Dictionary = await _run(boss, "yi_sun_sin", 100 + i, 0.0, 3)
-		var probs := FightRhythm.problems(r, "tier 3 %s seed %d" % [boss, 100 + i], UnframedBoss.stall_limit(bd, 8.0))
-		var ok: bool = r["won"] and r["phase"] == UnframedBoss.final_phase(bd) and probs.is_empty()
-		good += int(ok)
-		if not ok:
-			notes.append("seed %d %s %.1fs %s" % [100 + i, "WIN" if r["won"] else "LOSE", r["time"], str(probs)])
-	print("[boss-balance] tier 3 %s yi_sun_sin: %d/%d good %s" % [boss, good, TIER3_HANSAN_SEEDS, str(notes)])
-	assert_float(float(good) / TIER3_HANSAN_SEEDS).override_failure_message("tier 3 %s good %d/%d: %s" % [boss, good, TIER3_HANSAN_SEEDS, str(notes)]).is_greater_equal(TIER3_HANSAN_MIN)
