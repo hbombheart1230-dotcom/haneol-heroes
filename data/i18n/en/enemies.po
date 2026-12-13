@@ -1471,3 +1471,11 @@ msgstr "Twin Scythe Cut"
 #: data/enemies/chochungdo2_mantis.tres (죽림공 ② 거리 기술, 도감용, 메인 12-13)
 msgid "뛰어 덮치기"
 msgstr "Leaping Pounce"
+
+#: data/enemies/mukpodo_squirrel.tres (묵포공 ① 기본기, 도감용, 메인 12-13)
+msgid "앞발 할퀴기"
+msgstr "Paw Swipe"
+
+#: data/enemies/mukpodo_squirrel.tres (묵포공 ② 거리 기술, 도감용, 메인 12-13)
+msgid "그림 폭 접기"
+msgstr "Scroll Fold"
