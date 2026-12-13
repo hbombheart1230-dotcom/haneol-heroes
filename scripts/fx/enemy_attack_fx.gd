@@ -2,7 +2,7 @@ class_name EnemyAttackFx
 extends RefCounted
 ## 지휘관 공격 이펙트 (정예·중장·대장, 겉모습만): 영웅 기술과 같은 그리기(VfxDecals.burst·strip_for, 같은 수묵 셰이더)로
 ## 예고 꾸밈 · 휘두름 자취 · 맞닿음 터짐을 그린다. 판정·시간은 건드리지 않는다 (EnemyAttack이 정한 자리·방향을 읽기만).
-## 그림 고르기: 공격 제 칸(EnemyAttackData.windup_vfx…) → 적의 군대 벌(EnemyData.attack_fx, 꼴마다).
+## 그림 고르기: 공격 제 칸(EnemyAttackData.windup_vfx…) → 공용 기술 그림(move_tag, 군대 색) → 적의 군대 벌(EnemyData.attack_fx, 꼴마다).
 
 const K := EnemyAttackData.Kind
 ## 띠(직선) 자취 두께 = 판정 폭 × 이 배율 (판정 길에 맞게, 조금만 넓게).
@@ -31,10 +31,39 @@ static func pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> S
 		d.strike_vfx if slot == EnemyFxSet.Slot.STRIKE else d.impact_vfx)
 	if own and (fx == null or fx.own_allowed(own)):
 		return own
+	var mv := move_pick(d, fx, slot)  # 같은 기술은 어느 전장에서나 같은 그림 (메인 12-13)
+	if mv:
+		return mv
 	if fx == null:
 		return null
 	var h := fx.hero_slot(slot, int(d.kind))  # 영웅급 단계 큰 그림 (구루시마 등)
 	return h if h else fx.get_slot(slot, int(d.kind))
+
+
+static var _tinted := {}
+
+
+## 공용 기술 그림 (MoveVfxTable, 서랍 번호 move_tag): 기술의 주된 칸 하나만 — 내려찍기·충격파는 맞닿음, 나머지는 휘두름.
+## 예고 꾸밈은 군대 벌 그대로 (예고 읽힘은 바꾸지 않음). 군대 색(fx.move_ramp)으로 물들인 사본을 한 번 만들어 둔다.
+static func move_pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot) -> SkillVfxData:
+	if d.move_tag == &"" or slot != move_slot(d):
+		return null
+	var t := MoveVfxTable.data()
+	var v := t.vfx(d.move_tag) if t else null
+	if v == null or fx == null or fx.move_ramp == null:
+		return v
+	var by_ramp: Dictionary = _tinted.get_or_add(v, {})  # 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음)
+	var kept: SkillVfxData = by_ramp.get(fx.move_ramp)
+	if kept == null:
+		kept = v.duplicate() as SkillVfxData
+		kept.ramp = fx.move_ramp
+		by_ramp[fx.move_ramp] = kept
+	return kept
+
+
+## 기술 그림이 들어가는 칸: 내려찍기·충격파는 맞닿음 터짐, 나머지(부채꼴·찌르기·돌진·끌기·쏘기)는 휘두름 자취.
+static func move_slot(d: EnemyAttackData) -> EnemyFxSet.Slot:
+	return EnemyFxSet.Slot.IMPACT if d.kind == K.SLAM or d.kind == K.SHOCKWAVE else EnemyFxSet.Slot.STRIKE
 
 
 ## 그릴 자리 (순수 계산, 시험용): {strip: bool, a, b, w} 또는 {pos, dir, fit}. fit = 그림 반지름(px, 판정 맞춤).
@@ -177,7 +206,7 @@ static func strike(e: Enemy) -> void:
 	play(s, sp, sc, art_under, boost)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
-	if own and fx and fx.landing and d.impact_vfx == null:
+	if own and fx and fx.landing and d.impact_vfx == null and move_pick(d, fx, EnemyFxSet.Slot.IMPACT) == null:
 		i = fx.landing
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
