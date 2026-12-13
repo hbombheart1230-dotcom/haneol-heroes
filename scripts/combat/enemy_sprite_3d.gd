@@ -109,8 +109,10 @@ static func data_path(id: StringName) -> String:
 
 ## 그 적의 3D 설정 (없거나 모델이 없으면 null).
 static func live_data(d: EnemyData) -> Live3DHeroData:
-	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)):
+	if d == null or d.sprite_sheet == null:
 		return null
+	if not ResourceLoader.exists(data_path(d.id)):
+		return _proxy(d)
 	var l := load(data_path(d.id)) as Live3DHeroData
 	if l == null or not ResourceLoader.exists(l.model_path):
 		return null
@@ -271,3 +273,21 @@ static func attack_time(times: Array, strike: int, recovering: bool, windup: flo
 	var i := mini(int(f), last)
 	var j := mini(i + 1, last)
 	return lerpf(float(times[i]), float(times[j]), f - i)
+
+
+## (측정 가지 전용) 3D 대역: HH_L3D_MODE c = 모두, b = 정예·중장병·중간만. 칸 = 구운 칸 × HH_L3D_RS (중간·정예는 2).
+static var _proxies := {}
+static func _proxy(d: EnemyData) -> Live3DHeroData:
+	var m := OS.get_environment("HH_L3D_MODE")
+	var big := d.is_elite or d.super_armor or d.boss_feel != null
+	if not (m == "c" or (m == "b" and big)):
+		return null
+	if not _proxies.has(d.id):
+		var pid := OS.get_environment("HH_L3D_PROXY")
+		var src := load(data_path(StringName(pid if pid != "" else "my_vice_admiral"))) as Live3DHeroData
+		var p := src.duplicate() as Live3DHeroData
+		var rs := OS.get_environment("HH_L3D_RS")
+		p.frame = d.sprite_sheet.frame_size
+		p.render_scale = (float(rs) if rs != "" else 1.0) * (2.0 if big else 1.0)
+		_proxies[d.id] = p
+	return _proxies[d.id]
