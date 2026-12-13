@@ -160,6 +160,7 @@ func test_walk_in_speed_keeps_up_with_the_hero_then_drops_inside() -> void:
 	assert_float(b.walk.speed).is_greater_equal(393.0)
 	for i in 600:
 		b.tick(1.0 / 60.0)
+		member.global_position = b.slot_point(0)  # 구성원도 따라 들어온다 (밖에 남으면 구성원 밖 걸어 들어오기가 이어짐)
 		if OffscreenCatchup.hold_ready(get_viewport(), b.anchor):
 			break
 	b.tick(1.0 / 60.0)
