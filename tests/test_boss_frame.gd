@@ -181,8 +181,8 @@ func test_check_chip_uses_hero_k() -> void:
 		BossBreak.chip(b, 0.001 * b.poise.gauge_max)
 		got[id] = b.poise.gauge / b.poise.gauge_max
 		b.queue_free()
-	assert_float(float(got["yi_sun_sin"]) / float(got["gwanggaeto"])).is_equal_approx(35.0 / 22.0, 0.01)
-	assert_float(float(got["sejong"]) / float(got["shin_saimdang"])).is_equal_approx(20.0 / 6.0, 0.01)
+	assert_float(float(got["yi_sun_sin"]) / float(got["gwanggaeto"])).is_equal_approx(FRAME.check_k[&"yi_sun_sin"] / FRAME.check_k[&"gwanggaeto"], 0.01)  # 데이터에서 (사임당 6→8, 메인 12-13 원인 고침)
+	assert_float(float(got["sejong"]) / float(got["shin_saimdang"])).is_equal_approx(FRAME.check_k[&"sejong"] / FRAME.check_k[&"shin_saimdang"], 0.01)
 	var hd := HeroData.new()
 	hd.id = &"someone"
 	player.hero = hd

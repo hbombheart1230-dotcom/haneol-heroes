@@ -82,3 +82,15 @@ func test_bar_check_uses_cc_k_for_cc_and_hero_k_for_damage() -> void:
 	assert_float(BossFrame.check_k(b, frame)).is_equal(frame.check_k[&"shin_saimdang"])
 	frame.check_simple_bar = false  # 흰 창: 예전처럼 묶임도 영웅 k
 	assert_float(BossFrame.check_k(b, frame, true)).is_equal(frame.check_k[&"shin_saimdang"])
+
+
+## 세 빠르기 틀(지금·빠름·아주 빠름)이 무력화 막대 설정을 같이 쓴다 (시험판 기본이 아주 빠름 — 빠지면 사용자는 옛 흰 창을 봄, 12-13).
+func test_frame_variants_share_bar_settings() -> void:
+	var base := load("res://data/combat/boss_frame.tres") as BossFrameData
+	for p in ["res://data/combat/boss_frame_fast.tres", "res://data/combat/boss_frame_vfast.tres"]:
+		var f := load(p) as BossFrameData
+		assert_bool(f.check_simple_bar).override_failure_message(p).is_equal(base.check_simple_bar)
+		assert_float(f.check_bar_k_mult).override_failure_message(p).is_equal(base.check_bar_k_mult)
+		assert_float(f.check_cc_k).override_failure_message(p).is_equal(base.check_cc_k)
+		assert_bool(f.cc_cover).override_failure_message(p).is_equal(base.cc_cover)
+		assert_dict(f.check_k).override_failure_message(p).is_equal(base.check_k)
