@@ -22,3 +22,4 @@ spawn_arc = 300.0
 move_name = "북 울려 올챙이 부르기"
 draw_name = "북 울려 올챙이 부르기"
 draw_tags = PackedStringArray("summon")
+move_tag = &"지1"

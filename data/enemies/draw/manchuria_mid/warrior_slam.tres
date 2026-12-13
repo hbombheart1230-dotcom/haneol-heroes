@@ -16,3 +16,4 @@ bypass_cap = true
 move_name = "창대 내려찍기"
 draw_name = "창대 내려찍기"
 draw_tags = PackedStringArray("heavy")
+move_tag = &"칼1"

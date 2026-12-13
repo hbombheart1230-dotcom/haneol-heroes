@@ -28,3 +28,4 @@ patch = SubResource("Dust")
 move_name = "흙먼지 화살"
 draw_name = "흙먼지 화살"
 draw_tags = PackedStringArray("field")
+move_tag = &"지3"

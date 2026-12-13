@@ -37,6 +37,7 @@ recovery = 1.0
 bypass_cap = true
 move_name = "내려찍기"
 draw_tags = PackedStringArray("heavy")
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="El_charge"]
 script = ExtResource("2_attack")
@@ -53,6 +54,7 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 move_name = "돌진"
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="Fire_floor"]
 script = ExtResource("2_attack")
@@ -68,6 +70,7 @@ bypass_cap = true
 patch = ExtResource("fire_floor")
 move_name = "불길 바닥"
 group_big = true
+move_tag = &"지3"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

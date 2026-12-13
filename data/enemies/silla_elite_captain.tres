@@ -18,6 +18,7 @@ cooldown = 1.8
 recovery = 0.6
 length = 240.0
 width = 70.0
+move_tag = &"창1"
 
 [resource]
 script = ExtResource("1_enemy")

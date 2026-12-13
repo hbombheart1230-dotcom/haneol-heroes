@@ -39,6 +39,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="K_cone_read_level"]
 script = ExtResource("lvl")
@@ -60,6 +61,7 @@ recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 level_up = SubResource("K_cone_read_level")
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="K_charge"]
 script = ExtResource("2_attack")
@@ -75,6 +77,7 @@ damage = 20
 cooldown = 2.0
 recovery = 0.3
 bypass_cap = true
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="K_bow"]
 script = ExtResource("2_attack")
@@ -95,6 +98,7 @@ kite_while_aiming = 1.0
 strike_sfx = &"e_bow"
 follow_up = SubResource("K_cone")
 follow_gap = 0.35
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="K_bow_end"]
 script = ExtResource("2_attack")
@@ -112,6 +116,7 @@ projectile_range = 720.0
 projectile_radius = 14.0
 kite_while_aiming = 1.0
 strike_sfx = &"e_bow"
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="K_snare"]
 script = ExtResource("2_attack")
@@ -131,6 +136,7 @@ follow_up = SubResource("K_bow_end")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
 resource_name = "read_far"
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="Tide"]
 script = ExtResource("9_mark")
@@ -217,6 +223,7 @@ recovery = 0.3
 bypass_cap = true
 follow_up = SubResource("K_cone")
 follow_gap = 0.35
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="K_bow3"]
 script = ExtResource("2_attack")
@@ -236,6 +243,7 @@ kite_while_aiming = 1.0
 strike_sfx = &"e_bow"
 follow_up = SubResource("K_charge")
 follow_gap = 0.35
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="K_flag"]
 script = ExtResource("2_attack")
@@ -251,6 +259,7 @@ recovery = 0.6
 bypass_cap = true
 spawn_on_strike = ExtResource("8_flag")
 spawn_cap = 1
+move_tag = &"지1"
 
 [sub_resource type="Resource" id="K_bow_hell"]
 script = ExtResource("2_attack")
@@ -270,6 +279,7 @@ kite_while_aiming = 1.0
 strike_sfx = &"e_bow"
 follow_up = SubResource("K_cone")
 follow_gap = 0.35
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="K_snare_hell"]
 script = ExtResource("2_attack")
@@ -288,6 +298,7 @@ root_time = 0.8
 follow_up = SubResource("K_bow_hell")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")

@@ -46,6 +46,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_claw_read_level"]
 script = ExtResource("lvl")
@@ -68,6 +69,7 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 level_up = SubResource("T_claw_read_level")
 draw_tags = PackedStringArray("combo")
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_claw2b"]
 script = ExtResource("2_attack")
@@ -83,6 +85,7 @@ cooldown = 1.8
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_claw2"]
 script = ExtResource("2_attack")
@@ -101,6 +104,7 @@ strike_sfx = &"e_swing"
 chain_repeat = true
 follow_up = SubResource("T_claw2b")
 follow_gap = 0.3
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_pounce"]
 script = ExtResource("2_attack")
@@ -118,6 +122,7 @@ cooldown = 2.0
 recovery = 0.3
 bypass_cap = true
 min_range = 280.0
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_pounce_claw"]
 script = ExtResource("2_attack")
@@ -137,6 +142,7 @@ bypass_cap = true
 min_range = 280.0
 follow_up = SubResource("T_claw")
 follow_gap = 0.35
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="T_pounce_claw2"]
 script = ExtResource("2_attack")
@@ -156,6 +162,7 @@ bypass_cap = true
 min_range = 280.0
 follow_up = SubResource("T_claw2")
 follow_gap = 0.35
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="T_claw_pounce"]
 script = ExtResource("2_attack")
@@ -173,6 +180,7 @@ bypass_cap = true
 strike_sfx = &"e_swing"
 follow_up = SubResource("T_pounce")
 follow_gap = 0.35
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="T_grab"]
 script = ExtResource("2_attack")
@@ -192,6 +200,7 @@ follow_up = SubResource("T_claw")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
 resource_name = "read_far"
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="T_grab2"]
 script = ExtResource("2_attack")
@@ -210,6 +219,7 @@ root_time = 0.8
 follow_up = SubResource("T_claw2")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="T_grab3"]
 script = ExtResource("2_attack")
@@ -228,6 +238,7 @@ root_time = 0.8
 follow_up = SubResource("T_claw_pounce")
 follow_gap = 0.4
 draw_tags = PackedStringArray("control", "root")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="T_stance"]
 script = ExtResource("2_attack")
@@ -244,6 +255,7 @@ bypass_cap = true
 follow_up = SubResource("T_grab")
 follow_gap = 0.0
 draw_tags = PackedStringArray("heavy")
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="T_stance2"]
 script = ExtResource("2_attack")
@@ -259,6 +271,7 @@ recovery = 0.0
 bypass_cap = true
 follow_up = SubResource("T_grab2")
 follow_gap = 0.0
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="T_stance3"]
 script = ExtResource("2_attack")
@@ -274,6 +287,7 @@ recovery = 0.0
 bypass_cap = true
 follow_up = SubResource("T_grab3")
 follow_gap = 0.0
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="T_tear_b"]
 script = ExtResource("2_attack")

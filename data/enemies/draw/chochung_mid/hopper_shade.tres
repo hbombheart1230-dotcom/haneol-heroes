@@ -26,3 +26,4 @@ patch = SubResource("P")
 move_name = "풀잎 그늘"
 draw_name = "풀잎 그늘"
 draw_tags = PackedStringArray("field")
+move_tag = &"지3"

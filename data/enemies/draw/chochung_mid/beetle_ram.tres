@@ -17,3 +17,4 @@ bypass_cap = true
 move_name = "몸통 박치기"
 draw_name = "몸통 박치기"
 draw_tags = PackedStringArray("charge")
+move_tag = &"기1"

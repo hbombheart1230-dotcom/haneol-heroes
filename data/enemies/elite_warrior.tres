@@ -30,6 +30,7 @@ damage = 20
 cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="El_charge"]
 script = ExtResource("2_attack")
@@ -47,6 +48,7 @@ bypass_cap = true
 follow_up = SubResource("El_ride2")
 follow_gap = 0.12
 move_name = "꺾어 달리기"
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="El_spin"]
 script = ExtResource("2_attack")
@@ -62,6 +64,7 @@ recovery = 1.0
 bypass_cap = true
 move_name = "창 휘두르기"
 draw_tags = PackedStringArray("combo")
+move_tag = &"칼3"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

@@ -26,6 +26,7 @@ leap_lock = 0.35
 land_behind = true
 bypass_cap = true
 chain_restart = true
+move_tag = &"기2"
 
 [sub_resource type="Resource" id="Beh_wall"]
 script = ExtResource("beh_script")
@@ -50,6 +51,7 @@ projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
 chain_restart = true
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")
@@ -67,6 +69,7 @@ follow_gap = 0.2
 projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("2_attack")
@@ -85,6 +88,7 @@ projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
 kite_while_aiming = 0.5
+move_tag = &"원1"
 
 [resource]
 script = ExtResource("1_enemy")

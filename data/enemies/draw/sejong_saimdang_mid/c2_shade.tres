@@ -25,3 +25,4 @@ bypass_cap = true
 patch = SubResource("P")
 draw_name = "잎 그늘"
 draw_tags = PackedStringArray("field")
+move_tag = &"지3"

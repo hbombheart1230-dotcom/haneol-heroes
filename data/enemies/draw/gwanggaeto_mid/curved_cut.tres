@@ -16,3 +16,4 @@ recovery = 0.6
 bypass_cap = true
 draw_name = "굽은 칼 베기"
 draw_tags = PackedStringArray("combo")
+move_tag = &"칼2"

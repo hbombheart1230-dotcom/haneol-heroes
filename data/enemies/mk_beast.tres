@@ -37,6 +37,7 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 move_name = "덮치기"
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="Paw_slam"]
 script = ExtResource("2_attack")
@@ -51,6 +52,7 @@ recovery = 1.0
 bypass_cap = true
 move_name = "앞발 내려찍기"
 draw_tags = PackedStringArray("heavy")
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

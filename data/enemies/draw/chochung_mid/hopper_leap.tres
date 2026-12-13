@@ -22,3 +22,4 @@ leap_follow_speed = 380.0
 move_name = "뛰어 찍기"
 draw_name = "뛰어 찍기"
 draw_tags = PackedStringArray("leap")
+move_tag = &"기2"

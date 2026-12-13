@@ -31,6 +31,7 @@ recovery = 1.0
 bypass_cap = true
 move_name = "삿갓 내려찍기"
 draw_tags = PackedStringArray("heavy")
+move_tag = &"지2"
 
 [sub_resource type="Resource" id="Iai"]
 script = ExtResource("2_attack")
@@ -45,6 +46,7 @@ cooldown = 1.6
 recovery = 0.8
 bypass_cap = true
 move_name = "발도 일섬"
+move_tag = &"칼4"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")

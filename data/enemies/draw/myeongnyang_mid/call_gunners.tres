@@ -21,3 +21,4 @@ spawn_gap = 230.0
 spawn_arc = 140.0
 draw_name = "조총병 부르기"
 draw_tags = PackedStringArray("summon")
+move_tag = &"지1"

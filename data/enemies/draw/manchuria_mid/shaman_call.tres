@@ -22,3 +22,4 @@ spawn_arc = 140.0
 move_name = "방울 울려 부르기"
 draw_name = "방울 울려 부르기"
 draw_tags = PackedStringArray("summon")
+move_tag = &"지1"

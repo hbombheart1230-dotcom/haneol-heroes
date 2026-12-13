@@ -17,3 +17,4 @@ bypass_cap = true
 move_name = "낫 한 바퀴 베기"
 draw_name = "낫 한 바퀴 베기"
 draw_tags = PackedStringArray("spin")
+move_tag = &"칼3"

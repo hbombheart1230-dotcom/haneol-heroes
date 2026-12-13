@@ -195,3 +195,36 @@ func test_switch_is_in_test_settings() -> void:
 			assert_str(String(it["res"])).is_equal(MoveVfxTable.PATH)
 			assert_bool(TestToggles._resolve(it["res"], it["prop"]).is_empty()).is_false()
 	assert_bool(found).is_true()
+
+
+func test_every_tagged_commander_move_matches_its_shape() -> void:
+	# 다른 전장 서랍 (12-14): 중장·정예와 그 뽑기 기술의 move_tag는 표에 있고, 띠 꼴(돌진·찌르기·당김)은 strip, 나머지는 decal 그림이 있어야 한다.
+	var t := load(MoveVfxTable.PATH) as MoveVfxTable
+	var n := 0
+	var paths: Array = []
+	for dir in ["res://data/enemies/", "res://data/enemies/draw/"]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".tres"):
+				paths.append(dir + f)
+	for sub in DirAccess.get_directories_at("res://data/enemies/draw/"):
+		for f in DirAccess.get_files_at("res://data/enemies/draw/%s/" % sub):
+			if f.ends_with(".tres"):
+				paths.append("res://data/enemies/draw/%s/%s" % [sub, f])
+	for p: String in paths:
+		var r := load(p)
+		var list: Array[EnemyAttackData] = []
+		if r is EnemyData:
+			list = _attacks(r)
+		elif r is EnemyAttackData:
+			list = [r]
+		for d in list:
+			if d.move_tag == &"":
+				continue
+			n += 1
+			var v: SkillVfxData = t.moves.get(d.move_tag)
+			assert_object(v).override_failure_message("%s %s" % [p, d.move_tag]).is_not_null()
+			if v == null:
+				continue
+			var line := d.kind == KIND.CHARGE or d.kind == KIND.THRUST or d.kind == KIND.PULL
+			assert_object(v.strip if line else v.decal).override_failure_message("%s %s" % [p, d.move_tag]).is_not_null()
+	assert_int(n).is_greater(200)  # 12-14: 250 (답 수는 behaviour 파일이라 안 셈)
