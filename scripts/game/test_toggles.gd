@@ -102,7 +102,8 @@ static func _set_one(it: Dictionary, is_default: bool, i: int) -> void:
 	obj.set(prop, _orig[key] if is_default else (it["values"] as Array)[i])
 
 
-## 시뮬용 (headless라 enabled()가 거짓이어도): id 후보를 차례 i로 넣는다. 고른 차례는 저장하지 않는다.
+## 시뮬·촬영용 (headless라 enabled()가 거짓이어도): id 후보를 차례 i로 넣는다. 고른 차례는 메모리에만 (저장은 부른 쪽이),
+## 처음 값은 _orig에 남아 restore_all·기본 차례가 되돌린다 (시험은 after_test에서 restore_all + test_toggles 비움).
 static func force(id: StringName, i: int) -> bool:
 	for it in items():
 		if StringName(it.get("id", &"")) == id:
@@ -134,6 +135,8 @@ static func summary() -> String:
 	for it in items():
 		var i := chosen(it)
 		var v: Variant = (it["values"] as Array)[i]
+		if it.has("parts") and it.has("names"):  # 묶음은 값(참·거짓) 대신 이름 (예: 18.9 / 지금)
+			v = String((it["names"] as Array)[i])
 		out.append("%s=%s%s" % [it["id"], v.resource_path.get_file().get_basename() if v is Resource else ("off" if v == null else str(v)),
 			"*" if i == int(it.get("default", 0)) else ""])
 	return ";".join(out) if not out.is_empty() else "-"

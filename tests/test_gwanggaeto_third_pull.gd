@@ -165,10 +165,14 @@ func test_elite_pulled_bosses_not() -> void:
 
 ## 12-09 값 (졸병만)도 장치는 그대로: grunts_only면 정예도 안 끌린다 (스위치 '끔' 차례).
 func test_grunts_only_switch_still_works() -> void:
-	var p := GW.attack.melee_pull
-	p.grunts_only = true
+	var a := GW.attack.duplicate() as BasicAttackData  # 공유 자원은 건드리지 않는다 (검토 12-14)
+	a.melee_pull = GW.attack.melee_pull.duplicate() as MeleePullData
+	a.melee_pull.grunts_only = true
+	atk.data = a
 	var elite := _enemy_at(Vector2(_pull_x(), 0), ELITE)
+	if elite.poise:
+		elite.poise.armor = 0.0  # 갑옷이 깨져도 졸병만이면 안 끌림
 	var n := _pull_at(3)
-	p.grunts_only = false
+	atk.data = GW.attack
 	assert_int(n).is_equal(0)
 	assert_bool(elite.launch.active()).is_false()

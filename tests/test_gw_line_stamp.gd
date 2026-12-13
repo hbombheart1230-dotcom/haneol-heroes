@@ -42,7 +42,8 @@ func test_conqueror_189_crown_and_stamp() -> void:
 ## 금색은 무력화 전용 (12-14 메인): 왕관 고리 띠·빛에 금·노랑 (색상 35°~65°, 채도 있음)이 없다. 묵직하게: 가장 밝은 끝도 너무 희지 않다.
 func test_crown_ring_has_no_gold() -> void:
 	var r := load(CROWN_RAMP) as VfxRamp
-	var cols: Array = Array(r.gradient.colors) + Array(r.deep.colors) + [r.shape_glow_color, (_kit().counter as ConquerorSkill).vfx_impact.glow_color]
+	var v := (_kit().counter as ConquerorSkill).vfx_impact
+	var cols: Array = Array(r.gradient.colors) + Array(r.deep.colors) + [r.shape_glow_color, v.glow_color, v.color, v.bolt_color]  # 3번 빛·입자·번개도 (검토 12-14)
 	for c: Color in cols:
 		var gold := c.s > 0.25 and c.v > 0.3 and c.h > 35.0 / 360.0 and c.h < 65.0 / 360.0
 		assert_bool(gold).override_failure_message("%s h=%.0f" % [c, c.h * 360.0]).is_false()
