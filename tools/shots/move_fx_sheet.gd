@@ -4,6 +4,7 @@ extends SceneTree
 ## godot --path . --resolution 720x1280 -s res://tools/shots/move_fx_sheet.gd -- <shape|move> <png 경로>
 ## [하나만 차례] [기다릴 프레임]: 하나만 화면 가운데에 (전후 칸 그림용).
 ## 줄 SHEETDRAWS <mode> <그리기 호출> = 찍은 프레임의 그리기 호출 수 (전후 비교).
+## 한 칸이면 영웅(그 자리)을 겨누고 공격하는 적을 멈춰 세운다 (클라우드 그림 검사 12-13: 효과만 있으면 게임 장면이 아님).
 ## shape = 시험 스위치 '모양별'(군대 벌 꼴 칸), move = '기술별'(서랍 그림).
 
 const PICKS := [["waegun_elite", "El_cone_combo"], ["waegun_elite", "El_charge_follow"], ["waegun_elite", "El_charge"],
@@ -60,10 +61,18 @@ func _run() -> void:
 			push_error("못 찾음 %s" % [PICKS[i]])
 			continue
 		var cell := to_layer * (screen * 0.5) + (Vector2.ZERO if only >= 0 else Vector2((i % 2 - 0.5) * 300.0, (floori(i / 2.0) - 1.5) * 230.0))
-		var aim := Vector2.RIGHT if i % 2 == 0 else Vector2.LEFT
+		var aim := Vector2.RIGHT if i % 2 == 0 or only >= 0 else Vector2.LEFT
 		var hit_here := d.kind == EnemyAttackData.Kind.SLAM or d.kind == EnemyAttackData.Kind.SHOOT  # 터짐·총구가 칸 가운데
 		var origin := cell if d.kind == EnemyAttackData.Kind.SHOOT else cell - aim * 120.0
-		var target := cell if hit_here else cell + aim * 700.0  # 띠는 멀리 겨눠 판정 길이 그대로 펼쳐지게
+		var target := cell if hit_here else cell + aim * 320.0  # 띠는 영웅 앞에서 멈춤 (STRIP_HERO_GAP)
+		if only >= 0:  # 한 칸: 영웅(카메라가 따라가니 그 자리 그대로)을 겨누고, 공격하는 적(멈춤)을 함께 (게임 장면으로 보이게)
+			player.visible = true
+			target = player.global_position
+			var back := {EnemyAttackData.Kind.SLAM: 120.0, EnemyAttackData.Kind.SHOOT: 220.0,
+				EnemyAttackData.Kind.SHOCKWAVE: 150.0, EnemyAttackData.Kind.CONE: 150.0}
+			origin = target - aim * float(back.get(d.kind, 360.0))
+			var foe := (main.get_node("EnemySpawner") as EnemySpawner).spawn_at(e, origin - aim * 30.0)
+			foe.process_mode = Node.PROCESS_MODE_DISABLED
 		var fx := e.attack_fx
 		var sc := fx.size_scale
 		for slot in [EnemyFxSet.Slot.STRIKE, EnemyFxSet.Slot.IMPACT]:
