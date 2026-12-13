@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 대장 빈 시간 표 (메인 12-14, 보고용 — HH_BOSS_IDLE=1일 때만 돈다, 수치를 바꾸지 않음): 대장 12 × 영웅(기본 순신) × 씨앗, 보통, 세로 화면(sim_world 기본).
 ## 영웅은 그 대장 전장 물결을 성장과 함께 거친 사본 (GrownHeroes, test_boss_balance_sim과 같은 길), 피하기 봇 (HH_HUMAN=1이면 사람 닮은 봇).
 ## 판마다 [boss-idle] (BossIdleTally)·[boss-moves] (BossMoveTally) 줄에 씨앗을 붙여 찍는다 (ci_seeds merge가 씨앗으로 모은다).
-## HH_SEEDS=11_23 (또는 11,23 — 씨앗 나눔) 목록, 숫자 하나면 그만큼 (11, 23, 35 …). HH_IDLE_BOSSES=waki_kurushima 처럼 대장만.
+## HH_SEEDS=111_123 (또는 111,123 — 씨앗 나눔) 목록. 숫자 하나가 36 이하면 그만큼 (11, 23, 35 …), 37 이상이면 그 씨앗 하나. HH_IDLE_BOSSES=waki_kurushima 처럼 대장만.
 
 const BAL := preload("res://tests/test_boss_balance_sim.gd")
 ## 대장 열쇠 → [적 데이터, 전장].
@@ -30,7 +30,7 @@ static func seeds_from(v: String) -> Array:
 	if v == "":
 		return [11]
 	var parts := v.replace(",", "_").split("_", false)
-	if parts.size() == 1:
+	if parts.size() == 1 and int(parts[0]) <= 36:  # 개수 (씨앗 나눔이 한 작업에 씨앗 하나를 넣으면 37 이상이라야 씨앗으로 읽는다)
 		var out := []
 		for i in maxi(int(parts[0]), 1):
 			out.append(11 + i * 12)
