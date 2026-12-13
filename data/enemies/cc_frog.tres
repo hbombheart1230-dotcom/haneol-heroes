@@ -232,6 +232,7 @@ resource_name = "beat_tongue1"
 
 [sub_resource type="Resource" id="Beat_flood_marks"]
 script = ExtResource("mk_script")
+top_vfx = ExtResource("hv_oidang_flood")
 count = 5
 spread = 230.0
 radius = 110.0
@@ -239,7 +240,6 @@ patch = ExtResource("bb_cc_pond")
 
 [sub_resource type="Resource" id="Beat_flood"]
 script = ExtResource("2_attack")
-impact_vfx = ExtResource("hv_oidang_flood")
 kind = 0
 anim = &"attack2"
 live_anim = &"l1_attack2"

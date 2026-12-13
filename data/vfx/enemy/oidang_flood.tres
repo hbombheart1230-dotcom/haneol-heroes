@@ -2,12 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/flood.png" id="t_art"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/oidang_hero/ground.png" id="t_gr"]
 
 [resource]
 script = ExtResource("2_vfx")
 resource_name = "oidang flood"
-count = 6
+count = 0
 aim = 0
 speed = Vector2(160, 420)
 damping = 5.0
@@ -24,18 +23,14 @@ decal_size = 760
 decal_grow = 1.1
 decal_time = 0.9
 decal_fade_in = 0.04
-decal_layers = 1
+decal_layers = 0
 glow = 0.15
 glow_color = Color(0.5, 0.82, 0.55, 1)
 glow_size = 0.8
-piece_count = 6
+piece_count = 0
 piece_pop = 0.25
 piece_scatter = 50.0
 flicker = 0.5
 twist = 0.35
-art_fill = 0.95
-ground_time = 1.6
-ground_size = 360
-ground_color = Color(1, 1, 1, 0.6)
-ground_art = ExtResource("t_gr")
+art_fill = 1.1
 gold_ring = false

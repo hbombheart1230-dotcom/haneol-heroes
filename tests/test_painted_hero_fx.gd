@@ -13,15 +13,18 @@ const BOSSES := {
 ## 대장마다 영웅급 벌 칸: [칸, 꼴]
 const HERO_SLOTS := {
 	"oidang": [[SLOT.STRIKE, KIND.CONE], [SLOT.STRIKE, KIND.PULL], [SLOT.IMPACT, KIND.SLAM]],
-	"jungnim": [[SLOT.STRIKE, KIND.CONE], [SLOT.STRIKE, KIND.CHARGE], [SLOT.STRIKE, KIND.THRUST]],
+	"jungnim": [[SLOT.STRIKE, KIND.CONE], [SLOT.STRIKE, KIND.CHARGE], [SLOT.STRIKE, KIND.THRUST]],  # 맞닿음 칸은 일부러 비움: 죽림공 SLAM은 받아치기 자세(피해 0)뿐
 	"mukpo": [[SLOT.STRIKE, KIND.CONE], [SLOT.IMPACT, KIND.SLAM]],
 }
-## 공격 제 칸 (간판·필살): [공격 id, 속성, 그림 파일]
+## 공격 제 칸 (간판·필살): [공격 id, 속성, 그림 파일] — 영웅급에서만
 const OWN := {
-	"oidang": [["Beat_flood", "impact_vfx", "oidang_flood"]],
 	"jungnim": [["T_reap", "strike_vfx", "jungnim_reap"]],
-	"mukpo": [["Q_fold", "impact_vfx", "mukpo_fold"], ["Q_acorn_rain", "impact_vfx", "mukpo_acorn"],
-		["Beat_acorn1", "impact_vfx", "mukpo_acorn"], ["Beat_acorn2", "impact_vfx", "mukpo_acorn"]],
+}
+## 표시(BossMark)로 터지는 기술 (연못 넘치기·그림 폭 접기·도토리 벼락): 터짐은 공격 칸이 아니라 표시 그림(top_vfx)이 그린다.
+## 벌의 hero_mark는 대장마다 하나라서 표시마다 제 그림을 단다 (모든 단계에 보임 — 영웅급만으로 묶으려면 공용 EnemyAttackFx.mark 손질, 메인에 알림).
+const MARKS := {
+	"oidang": [["Beat_flood_marks", "oidang_flood"]],
+	"mukpo": [["Fold", "mukpo_fold"], ["Acorns", "mukpo_acorn"], ["Beat_acorn_marks", "mukpo_acorn"]],
 }
 const ART := {
 	"oidang": ["swipe", "spit", "tongue", "flood", "ground"],
@@ -72,6 +75,9 @@ func test_sets_wired_default_hero_strong_by_toggle() -> void:
 			assert_object(v).override_failure_message("%s %s" % [b, s]).is_not_null()
 			assert_bool(v.decal != null or v.strip != null).is_true()
 			assert_float(v.glow).override_failure_message(b).is_less_equal(0.2)  # 묵직함: 빛 아껴
+	var jn := _fx("jungnim").hero  # 죽림공 맞닿음 칸은 일부러 비움 (SLAM = 받아치기 자세, 피해 0)
+	for kind in 7:
+		assert_object(jn.get_slot(SLOT.IMPACT, kind)).is_null()
 
 
 func test_own_signature_and_pilsal_art_only_at_hero_grade() -> void:
@@ -92,6 +98,39 @@ func test_own_signature_and_pilsal_art_only_at_hero_grade() -> void:
 		fx.grade = EnemyFxSet.Grade.HERO
 
 
+func test_mark_attacks_burst_with_their_own_art() -> void:
+	for b: String in MARKS:
+		var d := load(BOSSES[b]) as EnemyData
+		for m: Array in MARKS[b]:
+			var mk: BossMarkData = null
+			for r: Resource in _subs(d):
+				if r is BossMarkData and r.resource_path.ends_with("::" + String(m[0])):
+					mk = r
+			assert_object(mk).override_failure_message(m[0]).is_not_null()
+			assert_object(mk.top_vfx).override_failure_message(m[0]).is_same(load("res://data/vfx/enemy/%s.tres" % m[1]))
+			assert_object(_fx(b).mark_vfx(mk.top_vfx)).is_same(mk.top_vfx)  # 벌 hero_mark가 덮지 않음
+
+
+func _subs(root: Resource) -> Array:
+	var seen := {}
+	var todo: Array = [root]
+	var out: Array = []
+	while not todo.is_empty():
+		var r: Variant = todo.pop_back()
+		if r is Array:
+			todo.append_array(r)
+			continue
+		if not (r is Resource) or seen.has(r):
+			continue
+		seen[r] = true
+		out.append(r)
+		for pr in (r as Resource).get_property_list():
+			if pr["usage"] & PROPERTY_USAGE_STORAGE:
+				var v: Variant = (r as Resource).get(pr["name"])
+				if v is Resource or v is Array:
+					todo.append(v)
+	return out
+
 
 func test_art_colours_and_hollow_centres() -> void:
 	for b: String in ART:
@@ -101,8 +140,9 @@ func test_art_colours_and_hollow_centres() -> void:
 			var sq := img.get_height() == img.get_width()
 			img.resize(96, 96 if sq else 26)
 			var bad := 0
-			var hue := 0.0
+			var in_band := 0
 			var tinted := 0
+			var want: Vector2 = {"oidang": Vector2(85, 170), "jungnim": Vector2(85, 170), "mukpo": Vector2(255, 320)}[b]
 			for y in img.get_height():
 				for x in img.get_width():
 					var c := img.get_pixel(x, y)
@@ -113,12 +153,13 @@ func test_art_colours_and_hollow_centres() -> void:
 					elif c.r > 0.66 and c.g > 0.47 and c.b < 0.35:
 						bad += 1  # 금색
 					if c.s > 0.25 and c.v > 0.25:
-						hue += c.h * 360.0
 						tinted += 1
+						in_band += 1 if c.h * 360.0 >= want.x and c.h * 360.0 <= want.y else 0
 			assert_int(bad).override_failure_message("%s/%s" % [b, n]).is_equal(0)
-			if tinted > 0:  # 대장 고유색 (boss_colors_12-13): 연못 연두·대나무 초록은 노랑(60°) 쪽이 아니라 푸른 초록 쪽, 먹 포도빛은 자주
-				var want: Vector2 = {"oidang": Vector2(85, 170), "jungnim": Vector2(85, 170), "mukpo": Vector2(255, 320)}[b]
-				assert_float(hue / tinted).override_failure_message("%s/%s" % [b, n]).is_between(want.x, want.y)
+			# 대장 고유색 (boss_colors_12-13): 연못 연두·대나무 초록은 노랑(60°) 쪽이 아니라 푸른 초록 쪽, 먹 포도빛은 자주.
+			# 색 화소가 있어야 하고 (먹만은 아님), 그 대부분이 제 색 띠 안 (평균이 아니라 비율: 0°/360° 둘레에서 안 틀어짐)
+			assert_int(tinted).override_failure_message("%s/%s" % [b, n]).is_greater(0)
+			assert_float(float(in_band) / tinted).override_failure_message("%s/%s" % [b, n]).is_greater_equal(0.8)
 			if HOLLOW.has(n):
 				assert_float(img.get_pixel(48, 48).a).override_failure_message("%s/%s" % [b, n]).is_less(0.05)
 

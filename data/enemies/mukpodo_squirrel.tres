@@ -26,6 +26,7 @@
 
 [sub_resource type="Resource" id="Acorns"]
 script = ExtResource("9_mark")
+top_vfx = ExtResource("hv_mukpo_acorn")
 count = 3
 spread = 200.0
 radius = 70.0
@@ -33,6 +34,7 @@ strike_delay = 1.2
 
 [sub_resource type="Resource" id="Fold"]
 script = ExtResource("9_mark")
+top_vfx = ExtResource("hv_mukpo_fold")
 shape = 1
 place = 1
 count = 1
@@ -102,7 +104,6 @@ follow_gap = 0.3
 
 [sub_resource type="Resource" id="Q_fold"]
 script = ExtResource("2_attack")
-impact_vfx = ExtResource("hv_mukpo_fold")
 kind = 0
 move_name = "그림 폭 접기"
 anim = &"attack2"
@@ -120,7 +121,6 @@ resource_name = "read_far"
 
 [sub_resource type="Resource" id="Q_acorn_rain"]
 script = ExtResource("2_attack")
-impact_vfx = ExtResource("hv_mukpo_acorn")
 kind = 0
 move_name = "도토리 벼락"
 move_rank = 1
@@ -177,13 +177,13 @@ look_fade = 2.0
 
 [sub_resource type="Resource" id="Beat_acorn_marks"]
 script = ExtResource("9_mark")
+top_vfx = ExtResource("hv_mukpo_acorn")
 count = 5
 spread = 200.0
 radius = 80.0
 
 [sub_resource type="Resource" id="Beat_acorn2"]
 script = ExtResource("2_attack")
-impact_vfx = ExtResource("hv_mukpo_acorn")
 kind = 0
 anim = &"shout"
 trigger_range = 2000.0
@@ -198,7 +198,6 @@ resource_name = "beat_acorn2"
 
 [sub_resource type="Resource" id="Beat_acorn1"]
 script = ExtResource("2_attack")
-impact_vfx = ExtResource("hv_mukpo_acorn")
 kind = 0
 anim = &"shout"
 trigger_range = 2000.0

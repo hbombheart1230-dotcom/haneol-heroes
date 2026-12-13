@@ -3,8 +3,6 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_hero_fx.tres" id="h_hero"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fold.tres" id="h_fold"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_acorn.tres" id="h_acorn"]
 
 [resource]
 script = ExtResource("1_set")
@@ -14,4 +12,3 @@ art_under_bodies = true
 strip_width_k = 1.8
 grade = 2
 hero = ExtResource("h_hero")
-hero_only = Array[ExtResource("2_vfx")]([ExtResource("h_fold"), ExtResource("h_acorn")])
