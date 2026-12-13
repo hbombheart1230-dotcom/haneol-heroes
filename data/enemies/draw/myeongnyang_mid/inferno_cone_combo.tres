@@ -34,3 +34,4 @@ follow_gap = 0.35
 move_name = "불 베고 들이치기"
 draw_name = "불 베고 들이치기"
 draw_tags = PackedStringArray("combo")
+move_tag = &"칼2"

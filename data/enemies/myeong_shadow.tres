@@ -32,6 +32,7 @@ bypass_cap = true
 chain_repeat = true
 marks = SubResource("Stuck_marks")
 chain_restart = true
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="Twin_iai"]
 script = ExtResource("2_attack")
@@ -47,6 +48,7 @@ recovery = 0.8
 bypass_cap = true
 move_name = "쌍칼 일섬"
 draw_tags = PackedStringArray("line")
+move_tag = &"칼4"
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -69,6 +71,7 @@ fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 stick_on_miss = true
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")
@@ -91,6 +94,7 @@ fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 stick_on_miss = true
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("2_attack")
@@ -115,6 +119,7 @@ smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 stick_on_miss = true
 move_name = "칼 던지기"
+move_tag = &"원1"
 
 [resource]
 script = ExtResource("1_enemy")

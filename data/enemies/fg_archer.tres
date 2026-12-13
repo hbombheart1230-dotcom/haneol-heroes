@@ -27,6 +27,7 @@ projectile_range = 650.0
 projectile_radius = 14.0
 bypass_cap = true
 chain_restart = true
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Beh_unslow"]
 script = ExtResource("beh_script")
@@ -53,6 +54,7 @@ smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 chain_restart = true
 draw_tags = PackedStringArray("ranged")
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")
@@ -75,6 +77,7 @@ fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 draw_tags = PackedStringArray("ranged")
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("2_attack")
@@ -98,6 +101,7 @@ fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 draw_tags = PackedStringArray("ranged")
+move_tag = &"원1"
 
 [resource]
 script = ExtResource("1_enemy")

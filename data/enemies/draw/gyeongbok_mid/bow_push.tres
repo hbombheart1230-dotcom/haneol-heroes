@@ -18,3 +18,4 @@ pull_time = 0.3
 move_name = "활대 밀치기"
 draw_name = "활대 밀치기"
 draw_tags = PackedStringArray("control", "push")
+move_tag = &"방1"

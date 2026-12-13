@@ -18,3 +18,4 @@ bypass_cap = true
 move_name = "올가미 화살"
 draw_name = "올가미 화살"
 draw_tags = PackedStringArray("control", "root")
+move_tag = &"창2"

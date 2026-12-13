@@ -36,6 +36,7 @@ recovery = 0.7
 bypass_cap = true
 move_name = "징 울림"
 draw_tags = PackedStringArray("push")
+move_tag = &"지2"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")

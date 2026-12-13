@@ -18,3 +18,4 @@ pull_time = 0.3
 move_name = "방울 밀쳐내기"
 draw_name = "방울 밀쳐내기"
 draw_tags = PackedStringArray("control", "push")
+move_tag = &"지2"

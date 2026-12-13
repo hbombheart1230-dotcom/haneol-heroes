@@ -26,3 +26,4 @@ marks = SubResource("M")
 move_name = "징 울려 화살 비"
 draw_name = "징 울려 화살 비"
 draw_tags = PackedStringArray("multi")
+move_tag = &"원2"

@@ -58,6 +58,7 @@ leap_lock = 0.35
 leap_follow_speed = 380.0
 move_name = "그림자 덮치기"
 draw_tags = PackedStringArray("heavy")
+move_tag = &"기2"
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")
@@ -78,6 +79,7 @@ fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 chain_restart = true
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")
@@ -99,6 +101,7 @@ strike_sfx = &"e_gun"
 fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
+move_tag = &"원1"
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("2_attack")
@@ -122,6 +125,7 @@ fire_vfx = ExtResource("muzzle")
 smoke_vfx = ExtResource("smoke")
 shot_look = ExtResource("ball")
 move_name = "표창 3연"
+move_tag = &"원1"
 
 [resource]
 script = ExtResource("1_enemy")

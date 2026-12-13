@@ -44,6 +44,7 @@ damage = 20
 cooldown = 2.0
 recovery = 1.3
 bypass_cap = true
+move_tag = &"방1"
 
 [sub_resource type="Resource" id="Mud_level"]
 script = ExtResource("lvl")
@@ -67,6 +68,7 @@ bypass_cap = true
 pull_distance = 260.0
 pull_time = 0.3
 level_up = SubResource("Mud_level")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="Fr_tongue_second"]
 script = ExtResource("2_attack")
@@ -86,6 +88,7 @@ bypass_cap = true
 pull_distance = 260.0
 pull_time = 0.3
 level_up = SubResource("Mud_level")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="Fr_tongue2"]
 script = ExtResource("2_attack")
@@ -108,6 +111,7 @@ chain_repeat = true
 follow_up = SubResource("Fr_tongue_second")
 follow_gap = 0.35
 level_up = SubResource("Mud_level")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="Fr_tongue2_far"]
 script = ExtResource("2_attack")
@@ -131,6 +135,7 @@ min_range = 300.0
 follow_up = SubResource("Fr_tongue_second")
 follow_gap = 0.35
 level_up = SubResource("Mud_level")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="Fr_tongue_far"]
 script = ExtResource("2_attack")
@@ -153,6 +158,7 @@ pull_time = 0.3
 min_range = 300.0
 level_up = SubResource("Mud_level")
 draw_tags = PackedStringArray("field", "control", "pull")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")
@@ -167,6 +173,7 @@ damage = 20
 cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="Fr_burrow"]
 script = ExtResource("2_attack")
@@ -184,6 +191,7 @@ leap = true
 leap_style = 1
 leap_lock = 0.4
 leap_follow_speed = 360.0
+move_tag = &"기2"
 
 [sub_resource type="Resource" id="Fr_slam_read_follow"]
 script = ExtResource("2_attack")
@@ -198,6 +206,7 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 patch = ExtResource("10_slime")
+move_tag = &"지3"
 
 [sub_resource type="Resource" id="Fr_slam_read_level"]
 script = ExtResource("lvl")
@@ -218,6 +227,7 @@ recovery = 1.1
 bypass_cap = true
 drop_weight = ExtResource("sw_shadow")
 level_up = SubResource("Fr_slam_read_level")
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="Fr_tongue_combo"]
 script = ExtResource("2_attack")
@@ -239,6 +249,7 @@ pull_time = 0.3
 follow_up = SubResource("Fr_shock_follow")
 follow_gap = 0.35
 level_up = SubResource("Mud_level")
+move_tag = &"창2"
 
 [sub_resource type="Resource" id="Fr_slam_combo"]
 script = ExtResource("2_attack")
@@ -255,6 +266,7 @@ bypass_cap = true
 follow_up = SubResource("Fr_tongue_follow")
 follow_gap = 0.4
 drop_weight = ExtResource("sw_shadow")
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="Spit_marks"]
 script = ExtResource("mk_script")
@@ -284,6 +296,7 @@ bypass_cap = true
 patch = ExtResource("10_slime")
 level_up = SubResource("Spit_level")
 drop_weight = ExtResource("sw_spit")
+move_tag = &"지3"
 
 [sub_resource type="Resource" id="Fr_spit_cut"]
 script = ExtResource("2_attack")
@@ -298,6 +311,7 @@ damage = 20
 cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="Fr_spit_combo"]
 script = ExtResource("2_attack")
@@ -316,6 +330,7 @@ follow_up = SubResource("Fr_spit_cut")
 follow_gap = 0.35
 level_up = SubResource("Spit_level")
 drop_weight = ExtResource("sw_spit")
+move_tag = &"지3"
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
@@ -359,6 +374,7 @@ recovery = 0.35
 bypass_cap = true
 follow_up = SubResource("Fr_slam_combo")
 follow_gap = 0.35
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")

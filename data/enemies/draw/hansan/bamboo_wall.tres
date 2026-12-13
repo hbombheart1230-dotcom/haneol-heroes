@@ -21,3 +21,4 @@ spawn_gap = 200.0
 draw_name = "대나무 방패벽"
 draw_tags = PackedStringArray("wall")
 tip_event = &"boss_wall"
+move_tag = &"지1"

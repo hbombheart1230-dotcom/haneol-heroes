@@ -16,6 +16,7 @@ recovery = 0.7
 length = 260.0
 width = 70.0
 move_name = "한 발 더"
+move_tag = &"창1"
 
 [sub_resource type="Resource" id="Attack_elite_slam"]
 script = ExtResource("2_attack")
@@ -30,6 +31,7 @@ length = 240.0
 width = 70.0
 follow_up = SubResource("One_more_step")
 follow_gap = 0.25
+move_tag = &"창1"
 
 [resource]
 script = ExtResource("1_enemy")

@@ -15,3 +15,4 @@ recovery = 0.8
 bypass_cap = true
 draw_name = "갑판 내리찍기"
 draw_tags = PackedStringArray("heavy")
+move_tag = &"칼1"

@@ -17,3 +17,4 @@ pull_distance = 160.0
 bypass_cap = true
 draw_name = "올가미 끌기"
 draw_tags = PackedStringArray("control", "pull")
+move_tag = &"창2"

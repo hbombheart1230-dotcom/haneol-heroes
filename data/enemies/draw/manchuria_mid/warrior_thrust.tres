@@ -17,3 +17,4 @@ bypass_cap = true
 move_name = "창 찌르기"
 draw_name = "창 찌르기"
 draw_tags = PackedStringArray("line")
+move_tag = &"창1"

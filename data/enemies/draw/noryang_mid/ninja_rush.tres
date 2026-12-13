@@ -32,3 +32,4 @@ follow_gap = 0.35
 move_name = "그림자 두 번 들이치기"
 draw_name = "그림자 두 번 들이치기"
 draw_tags = PackedStringArray("charge")
+move_tag = &"기1"

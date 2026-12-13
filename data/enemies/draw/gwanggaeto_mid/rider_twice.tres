@@ -31,3 +31,4 @@ follow_up = SubResource("Again")
 follow_gap = 0.35
 draw_name = "철기 두 번 돌진"
 draw_tags = PackedStringArray("charge")
+move_tag = &"기1"

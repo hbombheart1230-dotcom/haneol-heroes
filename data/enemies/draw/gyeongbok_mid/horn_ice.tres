@@ -28,3 +28,4 @@ patch = SubResource("Ice")
 move_name = "나팔 얼음 땅"
 draw_name = "나팔 얼음 땅"
 draw_tags = PackedStringArray("field")
+move_tag = &"지3"

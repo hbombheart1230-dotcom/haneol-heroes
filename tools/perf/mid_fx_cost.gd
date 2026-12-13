@@ -2,7 +2,7 @@ extends SceneTree
 ## 중장 효과 '강하게' 그리기 비용 (규칙 12-02: 전후 그리기 호출·도형 수, 메인 12-13).
 ## 무대에 전장 중장 셋을 세우고 영웅(무적)이 그 가운데 300px 둘레를 천천히 돌게 해 수를 다 쓰게 한 뒤, 10초 동안 프레임마다 잰다.
 ## 전 = 중장 효과 벌 단계 '지금'(맞는 순간 그대로), 후 = '강하게'(hit_boost). 같은 판, 같은 씨앗.
-## godot --path . --resolution 330x587 -s res://tools/perf/mid_fx_cost.gd -- <out(무시)> <hansan|manchuria|chochungdo> <now|strong>
+## godot --path . --resolution 330x587 -s res://tools/perf/mid_fx_cost.gd -- <out(무시)> <hansan|manchuria|chochungdo> <now|strong> [shape]
 ## 결과 줄: MCOST <무리> <단계> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> alive <n>
 ## alive = 재는 끝에 살아 있는 중장 수 — 지금·강하게 두 판이 다르면 일한 양이 달라 비교가 흐려진다.
 
@@ -23,6 +23,8 @@ func _run() -> void:
 	var a := OS.get_cmdline_user_args()
 	var trio := a[1] if a.size() > 1 else "hansan"
 	var grade := a[2] if a.size() > 2 else "strong"
+	var by_move := not (a.size() > 3 and a[3] == "shape")  # 넷째 인자 shape = 기술별 그림 끔 (모양별, 12-14 move_tag 전후)
+	MoveVfxTable.data().by_move = by_move
 	GameSettings.settings_path = OS.get_user_data_dir() + "/probe_settings_%d.cfg" % OS.get_process_id()
 	for p: String in SETS:  # 캐시된 벌 하나를 모든 중장이 같이 쓴다
 		(load(p) as EnemyFxSet).grade = EnemyFxSet.Grade.NOW if grade == "now" else EnemyFxSet.Grade.STRONG
@@ -60,5 +62,5 @@ func _run() -> void:
 		pm = maxi(pm, r[1])
 	var n := maxi(rows.size(), 1)
 	var alive := mids.filter(func(m) -> bool: return is_instance_valid(m) and m.health and not m.health.is_dead()).size()
-	print("MCOST %s %s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d alive %d" % [trio, grade, rows.size(), dsum / n, dm, psum / n, pm, alive])
+	print("MCOST %s %s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d alive %d%s" % [trio, grade, rows.size(), dsum / n, dm, psum / n, pm, alive, "" if by_move else " shape"])
 	quit()

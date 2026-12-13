@@ -30,6 +30,7 @@ cooldown = 1.8
 recovery = 1.3
 bypass_cap = true
 draw_tags = PackedStringArray("charge")
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="El_lunge"]
 script = ExtResource("2_attack")
@@ -46,6 +47,7 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 move_name = "풀숲 덮치기"
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="El_sweep_combo"]
 script = ExtResource("2_attack")
@@ -63,6 +65,7 @@ follow_up = SubResource("El_lunge_follow")
 follow_gap = 0.35
 move_name = "낫 베고 들이치기"
 draw_tags = PackedStringArray("combo")
+move_tag = &"칼2"
 
 [sub_resource type="Resource" id="El_burrow"]
 script = ExtResource("2_attack")
@@ -81,6 +84,7 @@ leap_lock = 0.4
 leap_follow_speed = 320.0
 move_name = "땅 솟기"
 group_big = true
+move_tag = &"기2"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

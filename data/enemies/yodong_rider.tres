@@ -32,6 +32,7 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 chain_restart = true
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="Beh_pulled"]
 script = ExtResource("beh_script")
@@ -53,6 +54,7 @@ recovery = 1.0
 bypass_cap = true
 move_name = "내려찍기"
 group_big = true
+move_tag = &"칼1"
 
 [sub_resource type="Resource" id="El_charge"]
 script = ExtResource("2_attack")
@@ -69,6 +71,7 @@ cooldown = 1.6
 recovery = 0.9
 bypass_cap = true
 move_name = "돌격"
+move_tag = &"기1"
 
 [sub_resource type="Resource" id="El_spin"]
 script = ExtResource("2_attack")
@@ -85,6 +88,7 @@ bypass_cap = true
 draw_name = "말 위 회전 베기"
 move_name = "말 위 회전 베기"
 draw_tags = PackedStringArray("combo")
+move_tag = &"칼3"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

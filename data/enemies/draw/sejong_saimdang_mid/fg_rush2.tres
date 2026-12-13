@@ -16,3 +16,4 @@ recovery = 0.9
 bypass_cap = true
 draw_name = "두 번 돌진"
 draw_tags = PackedStringArray("charge")
+move_tag = &"기1"
