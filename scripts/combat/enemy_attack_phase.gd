@@ -10,7 +10,7 @@ static func may_start(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool
 			and (a._chained or self_pos.distance_to(player.global_position) <= a.data.trigger_range + a._walkup()) \
 			and (not a.start_check.is_valid() or bool(a.start_check.call(self_pos))) \
 			and (a._chained or not a.beat_hold.is_valid() or not bool(a.beat_hold.call())) \
-			and (a.data.bypass_cap or a.data.volley or EnemyAttack.active_windups + WindupReserve.slots() < EnemyAttack.max_concurrent) \
+			and (a.data.bypass_cap or (EnemyAttack.volley_room() if a.data.volley else EnemyAttack.active_windups + WindupReserve.slots() < EnemyAttack.max_concurrent)) \
 			and (not a.data.volley or a.first_shot_free or EnemyBrain.volley_open(a.ai, EnemyAttack.now_sec())) \
 			and (a._chained or not a.hush_hold.is_valid() or not bool(a.hush_hold.call())) \
 			and (a._chained or not a.big_defer.is_valid() or not bool(a.big_defer.call()))
@@ -34,6 +34,11 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 		a._armor_left = maxf(a._armor_left, a.data.windup + 0.05)
 		a.guard_next = false
 	EnemyAttack.active_windups += 1
+	if EnemyAttack.active_windups == 1:
+		EnemyAttack.volley_windups = 0  # 바로 전 0이었다 = 아무도 예고 중 아님 (일제 수 ≤ 전체 수): 지난 판·시험이 남긴 수만 버린다
+	a.in_volley = false
+	if a.data.volley:
+		a.mark_volley()
 	var w := TellShowData.get_default().windup_for(a.data, a.tell_level)  # 난이도별 예고 보이기 (나: 짧게, 기본은 a.data.windup 그대로)
 	a._timer = w
 	if a.data.draw_name != "" and a.first_use.has(a.data.draw_name):  # 처음 쓰는 뽑기 기술: 외침 + 예고 더 길게
