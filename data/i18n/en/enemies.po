@@ -1411,3 +1411,19 @@ msgstr "Vine Hide"
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "도토리 벼락"
 msgstr "Acorn Thunder"
+
+#: data/enemies/boss_general.tres (갈로한 ① 기본기, 도감용, 메인 12-13)
+msgid "도끼 내려찍기"
+msgstr "Axe Cleave"
+
+#: data/enemies/boss_general.tres (갈로한 ② 거리 기술, 도감용, 메인 12-13)
+msgid "말 돌진"
+msgstr "Cavalry Charge"
+
+#: data/enemies/draw/galohan_pool.tres:draw_name
+msgid "돌진 회전 베기"
+msgstr "Charging Spin Cut"
+
+#: data/enemies/draw/galohan_pool.tres:draw_name
+msgid "쓸고 도끼"
+msgstr "Sweep and Axe"

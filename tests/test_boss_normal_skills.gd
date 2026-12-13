@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 
 const BOSSES := {
 	"waegun_commander": "Boss_hook",
-	"boss_general": "Gu_shove",
+	"boss_general": "Gu_lasso",
 	"jurchen_chieftain": "Ju_hook",
 	"cc_frog": "Fr_spit",
 }
@@ -20,7 +20,8 @@ func _find(list: Array, id: String) -> EnemyAttackData:
 
 
 ## 와키자카는 기술 4개 (메인 12-13): 갈고리 당기기는 모든 단계에 홑공격 그대로 (당겨서 → 3연 베기가 기본 흐름, _combo 없음).
-const FOUR_SKILLS := ["waegun_commander"]
+## 갈로한도 기술 4개 (메인 12-13 결정 7·C): 간판 올가미 낚기(원 + 묶기)가 모든 단계에, 밀쳐내기(0.4.3)는 ① 도끼의 버릇 읽기(어려움+)로.
+const FOUR_SKILLS := ["waegun_commander", "boss_general"]
 
 
 func test_each_boss_has_its_fixed_skill_in_every_phase() -> void:
@@ -46,11 +47,19 @@ func _limit(d: EnemyData) -> float:
 	return d.boss_feel.pull_limit if d.boss_feel else BossFeelData.new().pull_limit
 
 
+## 버릇 읽기(붙음) 공격 (EnemyTraitData.habit_near_attack).
+func _habit_near(d: EnemyData) -> EnemyAttackData:
+	for t: EnemyTraitData in d.traits:
+		if t.habit_near_attack:
+			return t.habit_near_attack
+	return null
+
+
 func test_skill_shapes_follow_the_control_rules() -> void:
 	var waki := load("res://data/enemies/waegun_commander.tres") as EnemyData
 	var jur := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData
 	var hook := _find(waki.patterns, "Boss_hook")
-	var shove := _find((load("res://data/enemies/boss_general.tres") as EnemyData).patterns, "Gu_shove")
+	var shove := _habit_near(load("res://data/enemies/boss_general.tres") as EnemyData)  # 갈로한 기술 4개: 밀쳐내기는 버릇 읽기 (어려움+)
 	var spear := _find(jur.patterns, "Ju_hook")
 	var spit := _find((load("res://data/enemies/cc_frog.tres") as EnemyData).patterns, "Fr_spit")
 	assert_float(_limit(jur)).is_equal(260.0)  # 기본 한도 그대로
@@ -61,7 +70,7 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 		assert_int(a.kind).is_equal(EnemyAttackData.Kind.PULL)
 		assert_float(a.pull_distance).is_between(1.0, _limit(pair[1] as EnemyData))
 		assert_object(a.follow_up).is_null()  # 1단계 홑공격
-	for b: String in ["boss_general", "jurchen_chieftain"]:  # 와키자카는 기술 4개라 _combo 없음
+	for b: String in ["jurchen_chieftain"]:  # 와키자카·갈로한은 기술 4개라 _combo 없음
 		var d := load("res://data/enemies/%s.tres" % b) as EnemyData
 		var c := _find((d.phases[0] as BossPhaseData).patterns, String(BOSSES[b]) + "_combo")
 		assert_object(c.follow_up).override_failure_message(b).is_not_null()  # 2단계: 당기기·밀치기 → 이어치기
@@ -83,8 +92,8 @@ func test_late_phase_chases_the_dodge() -> void:
 		for a: EnemyAttackData in far:
 			assert_object(a.follow_up).override_failure_message("%s 먼 돌진 뒤 따라치기" % boss).is_not_null()
 	var gu := ((load("res://data/enemies/boss_general.tres") as EnemyData).phases.back() as BossPhaseData).patterns
-	assert_object(_find(gu, "Gu_sweep_combo")).is_not_null()
-	assert_object(_find(gu, "Gu_sweep")).is_null()
+	assert_object(_find(gu, "Gu_lunge")).is_not_null()  # 갈로한 기술 4개: ② 말 돌진이 3단계엔 두 번 (꺾어 다시 달림 = 피한 자리로)
+	assert_object(_find(gu, "Gu_lunge").follow_up).is_not_null()
 
 
 ## 3단계 이어치기 간격 (Codex 92f56993): 엔진은 경직(recovery)을 다 기다린 뒤 이어치기 예고를 시작한다 → 실제 간격 = max(recovery, follow_gap).

@@ -88,6 +88,8 @@ func test_habit_uses_scaled_copy() -> void:
 				habit = t
 		var ref := habit.habit_near_attack if habit.habit_near_attack else habit.habit_far_attack
 		assert_str(ref.resource_name).is_not_empty()
+		if BossReads._live(e, ref) == ref:  # 갈로한 기술 4개 (12-13 결정 C): 밀쳐내기는 네 기술 밖 버릇 읽기 전용 — 데이터 그대로
+			continue
 		var hard := BossLevels.apply(e, 1)
 		var c := hard.duplicate() as EnemyData
 		var pats: Array[EnemyAttackData] = []

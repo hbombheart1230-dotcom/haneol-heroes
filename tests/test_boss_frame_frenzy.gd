@@ -131,7 +131,7 @@ func test_boss_calls_back_for_framed() -> void:
 
 ## 틀 없는 우두머리 하나 (boss_general): 큰 박자는 every초 시계, 무력화는 3초·배율, 광폭은 채우기, 단계 휘청 면역 그대로.
 func test_unframed_boss_unchanged() -> void:
-	var d := load("res://data/enemies/boss_general.tres") as EnemyData
+	var d := load("res://tests/data/galohan_19_2e.tres") as EnemyData  # 옛 갈로한 (틀 없음) — 4기술 갈로한은 틀이 붙음
 	var e := _boss(d)
 	var bb := BossBigBeat.of(e)
 	if bb:
