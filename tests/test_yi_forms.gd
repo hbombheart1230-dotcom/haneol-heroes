@@ -182,8 +182,13 @@ func test_card_lines_show_closed_and_locked() -> void:
 	var b := RunBuild.new()
 	b.begin(p, null, null, false)
 	var whirl: UpgradeDef = b.hero.major_pool.upgrades[0]
+	var show := BranchShowData.get_default()
+	var show0 := show.on
+	show.on = false  # 예전 화면 (시험 스위치 '지금'): 닫힘 줄은 미리 보기 줄 안 — 새 화면은 패 아래 큰 글 (test_branch_show)
 	var lines := UpgradeCardHints.lines(whirl, b, {}, 1, true)
+	show.on = show0
 	assert_str(" ".join(lines)).contains("이어 베기 닫힘")
+	assert_str(UpgradeCardHints.form_line(whirl, b.hero.major_pool)).contains("이어 베기 닫힘")
 	var blade_card: UpgradeDef = b.hero.upgrade_pool.upgrades.filter(func(u: UpgradeDef) -> bool: return u.id == &"counter_window")[0]
 	var stacks := {&"pado_more": 3, &"pado_long": 1}
 	assert_str(UpgradeCardHints.branch_line(blade_card, b.hero.upgrade_pool, stacks, 1)).contains("닫힘")

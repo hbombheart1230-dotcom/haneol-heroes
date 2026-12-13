@@ -150,4 +150,12 @@ items = Array[Dictionary]([{
 "prop": "live3d",
 "res": "res://data/feel/elite_art.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"branch_show",
+"label": "패 화면 갈래 표시",
+"names": ["새로", "지금"],
+"prop": "on",
+"res": "res://data/ui/branch_show.tres",
+"values": [true, false]
 }])

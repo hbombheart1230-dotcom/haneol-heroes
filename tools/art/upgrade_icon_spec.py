@@ -12,6 +12,8 @@
   gpt    True면 기존 그림만으로는 약해 GPT 그림을 받으면 바꿀 것 (docs/upgrade_icon_prompts.md)
 """
 
+import math
+
 # 영웅별: 테두리를 빌려 올 기술 아이콘, 바탕으로 흐릴 아이콘, 영웅 카드에서 상반신 자를 범위 (y0, y1 비율)
 HEROES = {
     "yi_sun_sin": {"frame": "haeryong", "bg": "haeil", "bust": (0.04, 0.42), "bust_x": 0.5},
@@ -19,6 +21,14 @@ HEROES = {
     "sejong": {"frame": "jeongeum", "bg": "meteor", "bust": (0.03, 0.38), "bust_x": 0.52},
     "shin_saimdang": {"frame": "plum", "bg": "ink_bleed", "bust": (0.02, 0.36), "bust_x": 0.5},
 }
+
+
+def _c(deg):
+    return math.cos(math.radians(deg))
+
+
+def _sn(deg):
+    return math.sin(math.radians(deg))
 
 
 def _s(base, badge, zoom=1.0, focus=(0.5, 0.5), tone=None, over=(), gpt=False):
@@ -61,6 +71,11 @@ SPEC = {
                                       over=[("proj_water", 1.15, 0.5, 0.44, -90, 1.0)]),
     ("yi_sun_sin", "major_ring"): _s("icon:counter", "major", 1.2, (0.5, 0.5), "dark",
                                      over=[("brush_ring", 0.95, 0.5, 0.5, 0, 0.95)]),
+    # 간판 (칼 갈래 6장째 '검기 폭풍', 2026-12-14): 반격 그림 위로 칼날 여덟이 휘몰아치는 소용돌이 + 붓 고리 둘
+    ("yi_sun_sin", "sign_storm"): _s("icon:counter", "major", 1.3, (0.5, 0.5), "dark",
+                                     over=[("brush_ring", 1.05, 0.5, 0.5, 0, 0.7), ("brush_ring", 0.62, 0.5, 0.5, 40, 0.85)]
+                                     + [("tidal_blade", 0.42, 0.5 + 0.27 * _c(a), 0.5 + 0.27 * _sn(a), a + 100, 1.0)
+                                        for a in range(0, 360, 45)]),
 
     # ── 광개토: 불·벼락, 주황색 ──
     ("gwanggaeto", "quake_wide"): _s("icon:quake", "range", 1.0),

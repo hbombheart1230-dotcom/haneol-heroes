@@ -318,12 +318,14 @@ script = ExtResource("5_branch")
 id = &"star"
 title = "별"
 color = Color(0.98, 0.88, 0.5, 1)
+frame = Color(0.8, 0.85, 0.98, 1)
 
 [sub_resource type="Resource" id="Branch_letter"]
 script = ExtResource("5_branch")
 id = &"letter"
 title = "글자"
 color = Color(0.72, 0.92, 0.78, 1)
+frame = Color(0.42, 0.66, 0.5, 1)
 
 [resource]
 script = ExtResource("1_pool")
