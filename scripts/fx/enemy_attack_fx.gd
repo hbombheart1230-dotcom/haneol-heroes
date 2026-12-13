@@ -205,7 +205,7 @@ static func mark(m: BossMarkData, pos: Vector2, dir: Vector2, source: Enemy = nu
 	if m == null:
 		return
 	var fx := _fx_of(source) if is_instance_valid(source) else null
-	var v := fx.mark_vfx(m.top_vfx) if fx else m.top_vfx  # 영웅급이면 벌의 hero_mark
+	var v := fx.mark_vfx(m.top_vfx, m.hero_top_vfx) if fx else m.top_vfx  # 영웅급이면 표시의 hero_top_vfx → 벌의 hero_mark
 	if v == null:
 		return
 	var fit := m.radius if m.shape == BossMarkData.Shape.CIRCLE else 0.0

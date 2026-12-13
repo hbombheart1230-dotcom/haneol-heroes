@@ -54,9 +54,13 @@ func hero_slot(slot: Slot, kind: int) -> SkillVfxData:
 	return hero.get_slot(slot, kind) if grade == Grade.HERO and hero != null else null
 
 
-## 표시 터짐 그림: 영웅급이면 hero_mark, 아니면 표시 제 그림.
-func mark_vfx(own: SkillVfxData) -> SkillVfxData:
-	return hero_mark if grade == Grade.HERO and hero_mark != null else own
+## 표시 터짐 그림: 영웅급이면 표시의 영웅급 그림(hero_own) → hero_mark, 아니면 표시 제 그림.
+func mark_vfx(own: SkillVfxData, hero_own: SkillVfxData = null) -> SkillVfxData:
+	if grade != Grade.HERO:
+		return own
+	if hero_own != null:
+		return hero_own
+	return hero_mark if hero_mark != null else own
 
 
 func get_slot(slot: Slot, kind: int) -> SkillVfxData:

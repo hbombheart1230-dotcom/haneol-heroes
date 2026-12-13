@@ -32,7 +32,7 @@ items = Array[Dictionary]([{
 "res": "res://data/feel/commander_size.tres",
 "values": [-1.0, 0.0, 0.68]
 }, {
-"default": 1,
+"default": 2,
 "id": &"kurushima_fx",
 "label": "구루시마 효과",
 "names": ["지금", "강하게", "영웅급"],
