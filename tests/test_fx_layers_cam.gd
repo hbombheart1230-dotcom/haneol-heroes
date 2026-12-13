@@ -73,7 +73,7 @@ func test_gate_off_is_now_on_is_layers() -> void:
 
 
 func test_yi_layers_have_no_red_or_gold() -> void:
-	for n in ["flash", "wash", "bits", "smoke", "ground"]:
+	for n in ["flash", "bits", "smoke", "ground"]:
 		var v := load("res://data/vfx/skill/yi_layers/%s.tres" % n) as SkillVfxData
 		var used: Array[Color] = []
 		if v.count > 0:

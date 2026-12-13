@@ -1,17 +1,17 @@
 [gd_resource type="Resource" script_class="VfxStackData" format=3]
 
-; 순신 효과 겹 (fan_burst): 번쩍임(짧고 약하게) → 붓 번짐 → 붓 조각 → 먹 연기 → 바닥 자국 중 그 그림에 없는 것만, 시차를 두고 (밝기보다 무게, 사용자 12-13 '묵직'). 스위치 '순신 효과' (gate).
+; 순신 효과 겹 (fan_burst): 번쩍임(짧고 약하게) → 붓 조각 → 먹 연기 → 바닥 자국 중 그 그림에 없는 것만, 시차를 두고 (밝기보다 무게, 사용자 12-13 '묵직'). 스위치 '순신 효과' (gate).
 
 [ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="1_stack"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/gate.tres" id="g"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/flash.tres" id="l_flash"]
-[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/wash.tres" id="l_wash"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/bits.tres" id="l_bits"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/smoke.tres" id="l_smoke"]
 
 [resource]
 script = ExtResource("1_stack")
 gate = ExtResource("g")
-layers = Array[ExtResource("2_vfx")]([ExtResource("l_flash"), ExtResource("l_wash"), ExtResource("l_smoke")])
-delays = PackedFloat32Array(0.0, 0.04, 0.15)
-sizes = PackedFloat32Array(0.5, 1.0, 0.75)
+layers = Array[ExtResource("2_vfx")]([ExtResource("l_flash"), ExtResource("l_bits"), ExtResource("l_smoke")])
+delays = PackedFloat32Array(0.0, 0.06, 0.15)
+sizes = PackedFloat32Array(0.5, 1, 0.75)
