@@ -26,6 +26,9 @@ const WATCH_SEC := 4.5
 const START_SEC := 20.0
 var _fight_t := -1
 var _kinds := {}
+const LoadWatch := preload("res://tools/bench/load_watch.gd")
+var _loads := LoadWatch.new()
+var _loads_on := false
 var _watch := 0.0
 var _since := 0.0
 var _added := PackedStringArray()  # 신호 앞 프레임 길이들 (가장 최근이 끝)
@@ -48,6 +51,9 @@ func _on_node(n: Node) -> void:
 		_fight_t = Time.get_ticks_usec()
 		_kinds.clear()
 		_watch = START_SEC  # 40ms 넘는 프레임도 이 동안 적는다
+		_loads.start()
+		print("[benchstart] %s %d" % [stage, Time.get_ticks_msec()])
+		_loads_on = true
 		_since = 0.0
 	if _fight_t >= 0:
 		var sc: Script = n.get_script()
@@ -81,6 +87,11 @@ func _on_boss(b: Enemy) -> void:
 
 func _on_frame() -> void:
 	var now := Time.get_ticks_usec()
+	if _loads_on and _fight_t >= 0:
+		var secs := (now - _fight_t) / 1e6
+		for path in _loads.poll():
+			print("[benchload] %s %.2fs %s" % [stage, secs, path])
+		_loads_on = secs < START_SEC
 	if _left == FRAMES:  # 나온 프레임 나누기: 앞 프레임 끝~물리 시작(그리기·기다림) / 물리 시작~신호 / 신호~처리 시작
 		_split = "idle %.1f phys_to_emit %.1f emit_to_proc %.1f" % [(_phys_start - _frame_start) / 1000.0 if _phys_start > _frame_start else -1.0,
 			(_emit - _phys_start) / 1000.0, (now - _emit) / 1000.0]
