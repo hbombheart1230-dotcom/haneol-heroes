@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("2_vfx")
-count = 4
+count = 0
 aim = 0
 speed = Vector2(180, 460)
 damping = 5.0
@@ -19,14 +19,14 @@ color = Color(0.85, 0.95, 0.92, 1)
 color_end = Color(0.09, 0.09, 0.11, 0)
 decal = ExtResource("t_geyser")
 decal_size = 360.0
-decal_grow = 1.15
-decal_time = 0.5
+decal_grow = 1.25
+decal_time = 0.38
 decal_fade_in = 0.04
 decal_layers = 1
-glow = 0.45
+glow = 0.0
 glow_color = Color(0.72, 0.38, 0.95, 1)
 glow_size = 0.85
-piece_count = 6
+piece_count = 0
 piece_pop = 0.3
 piece_scatter = 60.0
 flicker = 0.7
