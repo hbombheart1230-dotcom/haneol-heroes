@@ -8,10 +8,11 @@
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/gate.tres" id="g"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/bits.tres" id="l_bits"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/smoke.tres" id="l_smoke"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/ground.tres" id="l_ground"]
 
 [resource]
 script = ExtResource("1_stack")
 gate = ExtResource("g")
-layers = Array[ExtResource("2_vfx")]([ExtResource("l_bits"), ExtResource("l_smoke")])
-delays = PackedFloat32Array(0.06, 0.15)
-sizes = PackedFloat32Array(1, 0.6)
+layers = Array[ExtResource("2_vfx")]([ExtResource("l_bits"), ExtResource("l_smoke"), ExtResource("l_ground")])
+delays = PackedFloat32Array(0.06, 0.15, 0.24)
+sizes = PackedFloat32Array(1, 0.6, 1.4)
