@@ -29,7 +29,7 @@ func test_data_matches_job_with_live_clips() -> void:
 		var d := EnemySprite3D.live_data(e)
 		assert_object(d).override_failure_message(path).is_not_null()
 		assert_bool(d.model_path.begins_with("res://assets/live3d/%s/" % BOSSES[path])).is_true()
-		assert_float(d.render_scale).is_equal(2.0)
+		assert_float(d.render_scale).is_equal(e.hires_render_scale if e.hires_render_scale > 0.0 else 2.0)  # 고해상 (12-13)
 		assert_float(d.turn_speed).is_equal(float(job["live3d_turn"]))
 		assert_float(d.turn_speed).is_less(20.0)  # 나: 몸 돌림에 무게 (1장 기본 20rad/s보다 느리게)
 		for a in job["anims"] + job["live_clips"]:

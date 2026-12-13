@@ -77,7 +77,7 @@ static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCou
 			en.set_meta(LAST_REEL, now)
 	var fb := Feedback.instance
 	if fb and fb.fx:
-		fb.fx.add_label(en.global_position + Vector2(0, -en.body_radius * en.size_mult * 2.2), "받아쳤다!", d.color)
+		fb.fx.add_label(en.global_position + Vector2(0, -en.body_radius * EnemySprite.look(en) * 2.2), "받아쳤다!", d.color)
 
 
 ## 몸 금빛 번쩍 배율 (EnemySprite.flash_color, 창 동안만). 아니면 흰색(그대로).

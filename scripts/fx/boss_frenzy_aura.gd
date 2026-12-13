@@ -27,11 +27,11 @@ static func attach(e: Enemy, d: BossFrenzyData) -> BossFrenzyAura:
 	var a := BossFrenzyAura.new()
 	a.name = "BossFrenzyAura"
 	a.color = d.aura_color
-	a.radius = e.body_radius * e.size_mult * d.aura_scale
+	a.radius = e.body_radius * EnemySprite.look(e) * d.aura_scale
 	a.hz = d.aura_pulse_hz
 	a.ring_color = d.ring_color
 	a.ring_width = d.ring_width
-	a.ring_radius = e.body_radius * e.size_mult * d.ring_scale
+	a.ring_radius = e.body_radius * EnemySprite.look(e) * d.ring_scale
 	a.burst = d.burst_strokes
 	a.burst_ink = d.burst_color
 	a.burst_gold = d.burst_gold

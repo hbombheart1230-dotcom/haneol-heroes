@@ -98,7 +98,7 @@ static func _shout(ws: WaveSetData, who: Enemy) -> void:
 	fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 	fb.add_trauma(fb.feel.poise_trauma * 0.6)
 	if fb.fx and ws.call_label != "":
-		fb.fx.add_label(who.global_position + Vector2(0, -who.body_radius * who.size_mult * 2.4), ws.call_label, Ink.SEAL)
+		fb.fx.add_label(who.global_position + Vector2(0, -who.body_radius * EnemySprite.look(who) * 2.4), ws.call_label, Ink.SEAL)
 
 
 static func _mid_alive(sp: EnemySpawner) -> Enemy:
