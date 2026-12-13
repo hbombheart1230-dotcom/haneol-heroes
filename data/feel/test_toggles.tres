@@ -142,4 +142,12 @@ items = Array[Dictionary]([{
 "prop": "prompt",
 "res": "res://data/combat/boss_flag.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"elite_art",
+"label": "정예 그림",
+"names": ["3D", "지금"],
+"prop": "live3d",
+"res": "res://data/feel/elite_art.tres",
+"values": [true, false]
 }])
