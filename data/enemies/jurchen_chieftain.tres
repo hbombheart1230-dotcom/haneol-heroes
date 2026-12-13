@@ -22,6 +22,8 @@
 [ext_resource type="Resource" path="res://data/enemies/draw/gyeongbok/hook_spear.tres" id="fz_pull"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_fx.tres" id="fx_galdahap"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galdahap_ring.tres" id="hv_gal_ring"]
 [sub_resource type="Resource" id="Ju_slam_follow"]
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
@@ -145,6 +147,7 @@ stagger_immune = 8.0
 
 [sub_resource type="Resource" id="Beat_ring3"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_gal_ring")
 kind = 0
 anim = &"attack2"
 live_anim = &"l1_attack2"
@@ -166,6 +169,7 @@ radius = 65.0
 
 [sub_resource type="Resource" id="Beat_ring2"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_gal_ring")
 kind = 0
 anim = &"attack"
 live_anim = &"l1_attack"
@@ -190,6 +194,7 @@ radius = 70.0
 
 [sub_resource type="Resource" id="Beat_ring1"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_gal_ring")
 kind = 0
 anim = &"attack"
 live_anim = &"l1_attack"
@@ -276,6 +281,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_galdahap")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("lt_trait_script")]([ExtResource("lt_lead_shot"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_turn"), SubResource("Hell_pin")])
 voice = ExtResource("vo_voice")

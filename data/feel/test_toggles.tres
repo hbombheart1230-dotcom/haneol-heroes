@@ -151,6 +151,22 @@ items = Array[Dictionary]([{
 "res": "res://data/vfx/enemy/limanju_fx.tres",
 "values": [0, 1, 2]
 }, {
+"default": 2,
+"id": &"oshiwake_fx",
+"label": "오시와케 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/oshiwake_fx.tres",
+"values": [0, 1, 2]
+}, {
+"default": 2,
+"id": &"galdahap_fx",
+"label": "갈다합 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/galdahap_fx.tres",
+"values": [0, 1, 2]
+}, {
 "default": 1,
 "id": &"soda_fx",
 "label": "소다 효과",
