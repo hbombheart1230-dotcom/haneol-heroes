@@ -4,7 +4,8 @@ extends Node2D
 ## 판정·피해·박자는 건드리지 않는다 — 사건 노드의 자리(spots)·방향(angle)·예고 시계를 읽기만 한다. 흩음은 따로 둔 rng라
 ## 사건 rng(자리 고르기) 순서도 그대로. 한 노드·한 아틀라스라 그리기가 묶이고, 쉬는 동안엔 아무것도 안 그린다.
 
-const HOLD := 0.3
+## 연기 방향·돌림 흩기 (황금각, 겹치지 않게 고르게 — 조정값 아님).
+const GOLDEN := 2.39996
 
 var data: AllyShowData
 var ev: BattleEvent
@@ -17,6 +18,8 @@ var _dir: float = 1.0
 var _jit := PackedVector2Array()
 var _stag := PackedFloat32Array()
 var _seen_strikes: int = 0
+## 다 그린 _draw 수 (시험: 그림 코드가 끝까지 도는지).
+var draws: int = 0
 var _after: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -34,10 +37,6 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 ## 지금 무엇이든 그리는 중인가 (시험·그리기 비용 도구).
 func active() -> bool:
 	return u != INF
-
-
-## 다 그린 _draw 수 (시험: 그림 코드가 끝까지 도는지).
-var draws: int = 0
 
 
 func _physics_process(delta: float) -> void:
@@ -64,7 +63,8 @@ func begin() -> void:
 	_angle = ev.angle
 	_view = ev.host.view_rect() if ev.host else Rect2(-360, -640, 720, 1280)
 	_seen_strikes = ev.strikes
-	var n := _spots.size() * maxi(data.shots_per_spot, 1)
+	u = -ev.data.warn_time  # 앞 모습(연기 등)이 남아 있어도 끊고 새 예고부터
+	var n := _spots.size() * _per_spot()
 	_jit.resize(n)
 	_stag.resize(n)
 	for i in n:
@@ -90,13 +90,17 @@ func _draw() -> void:
 	draws += 1
 
 
+func _per_spot() -> int:
+	return maxi(data.shots_per_spot, 1)
+
+
 func _body_size() -> Vector2:
 	return Vector2(data.body_width, data.body_width * data.body_region.size.y / maxf(data.body_region.size.x, 1.0))
 
 
 func _draw_ships() -> void:
 	var size := _body_size()
-	var a := AllyShowPlan.body_alpha(u, ev.data.warn_time, data.fade_in, HOLD, data.fade_out)
+	var a := AllyShowPlan.body_alpha(u, ev.data.warn_time, data.fade_in, data.hold, data.fade_out)
 	var flight := data.fly_time + data.shot_stagger
 	var sides := AllyShowPlan.ship_sides(_spots, _view)
 	for i in _spots.size():
@@ -104,15 +108,15 @@ func _draw_ships() -> void:
 		var at := AllyShowPlan.ship_anchor(_spots[i], _view, side, size, data.body_inset)
 		var bob := sin((u + i) * TAU * data.bob.y) * data.bob.x
 		if a > 0.0:
-			_shadow(at + Vector2(0, bob + size.y * 0.15), size.x, a)
+			_shadow(at + Vector2(0, bob + size.y * data.shadow_drop), size.x, a)
 			_stamp(data.body_region, at + Vector2(0, bob), 0.0, size, Color(data.body_color, data.body_color.a * a), side > 0.0)
 		var muzzle := at + Vector2(-side * size.x * data.muzzle_offset.x, size.y * data.muzzle_offset.y)
-		for k in data.shots_per_spot:
-			var j := i * data.shots_per_spot + k
+		for k in _per_spot():
+			var j := i * _per_spot() + k
 			var to := _spots[i] + _jit[j] * ev.data.radius
 			var launch := -flight + _stag[j]
 			_shot(muzzle, to, u, launch)
-			var m := AllyShowPlan.puff(u - launch, data.puff_life * 0.8, data.puff_grow)
+			var m := AllyShowPlan.puff(u - launch, data.puff_life * data.muzzle_life, data.puff_grow)
 			if m.x > 0.0:
 				_puff(muzzle, data.puff_size * data.muzzle_scale * m.x, m.y, float(j))
 		_impact(_spots[i], i)
@@ -137,7 +141,7 @@ func _impact(spot: Vector2, i: int) -> void:
 		var pf := AllyShowPlan.puff(u - k * data.puff_stagger, data.puff_life, data.puff_grow)
 		if pf.x <= 0.0:
 			continue
-		var off := Vector2.from_angle(float(i * 7 + k) * 2.4) * ev.data.radius * data.puff_spread * float(k)
+		var off := Vector2.from_angle(float(i * 7 + k) * GOLDEN) * ev.data.radius * data.puff_spread * float(k)
 		_puff(spot + off, data.puff_size * pf.x, pf.y, float(i * 3 + k))
 
 
@@ -160,9 +164,9 @@ func _draw_rider_line(c: Vector2) -> void:
 		if pf.x <= 0.0:
 			continue
 		var p := c + along * s
-		_stamp(data.trail_region, p, along.angle(), Vector2(data.dust_step * 1.3, data.trail_width),
+		_stamp(data.trail_region, p, along.angle(), Vector2(data.dust_step * data.trail_overlap, data.trail_width),
 			Color(data.trail_color, data.trail_color.a * pf.y), false)
-		_puff(p + across * (ev.data.half_width * 0.4 * (1.0 if k % 2 == 0 else -1.0)), data.puff_size * pf.x, pf.y, float(k))
+		_puff(p + across * (ev.data.half_width * data.dust_side * (1.0 if k % 2 == 0 else -1.0)), data.puff_size * pf.x, pf.y, float(k))
 	if not AllyShowPlan.sweeping(u, data.sweep_time, 0.0):
 		return
 	var head := AllyShowPlan.sweep_offset(u, half_run, data.sweep_time)
@@ -173,7 +177,7 @@ func _draw_rider_line(c: Vector2) -> void:
 		var back := float(k) * data.body_gap * 0.5
 		var bob := absf(sin((u + k * data.bob_phase) * TAU * data.bob.y)) * data.bob.x
 		var p := c + along * (head - back) + across * lane + Vector2.UP * bob
-		_shadow(p + Vector2(0, size.y * 0.2), size.x, 1.0)
+		_shadow(p + Vector2(0, size.y * data.shadow_drop), size.x, 1.0)
 		_stamp(data.body_region, p, rot, size, data.body_color, flip)
 
 
@@ -181,10 +185,10 @@ func _draw_rockets() -> void:
 	var flight := data.fly_time + data.shot_stagger
 	var base_y := _view.end.y + data.launch_margin
 	for i in _spots.size():
-		for k in data.shots_per_spot:
-			var j := i * data.shots_per_spot + k
+		for k in _per_spot():
+			var j := i * _per_spot() + k
 			var to := _spots[i] + _jit[j] * ev.data.radius
-			var from := Vector2(lerpf(_view.get_center().x, to.x, 0.6) + (float(k) - 1.0) * 40.0, base_y)
+			var from := Vector2(lerpf(_view.get_center().x, to.x, data.launch_pull) + (float(k) - (_per_spot() - 1) * 0.5) * data.launch_gap, base_y)
 			var launch := -flight + _stag[j]
 			_shot(from, to, u, launch)
 			if data.stuck_time > 0.0 and u >= 0.0 and u <= data.stuck_time:  # 꽂힌 화살: 그림 앞쪽만, 촉이 날던 화살과 같은 자리(to)
@@ -202,11 +206,11 @@ func _shadow(at: Vector2, width: float, alpha: float) -> void:
 	if data.body_shadow.a <= 0.0:
 		return
 	var w := width * data.shadow_scale
-	_stamp(data.puff_region, at, 0.0, Vector2(w, w * 0.45), Color(data.body_shadow, data.body_shadow.a * alpha), false)
+	_stamp(data.puff_region, at, 0.0, Vector2(w, w * data.shadow_height), Color(data.body_shadow, data.body_shadow.a * alpha), false)
 
 
 func _puff(at: Vector2, size: float, alpha: float, seed: float) -> void:
-	_stamp(data.puff_region, at, seed * 1.7, Vector2(size, size), Color(data.puff_color, data.puff_color.a * alpha), false)
+	_stamp(data.puff_region, at, seed * GOLDEN, Vector2(size, size), Color(data.puff_color, data.puff_color.a * alpha), false)
 
 
 ## 아틀라스 칸 하나를 at 가운데에 ang만큼 돌려 size로 그린다 (flip = 좌우 뒤집기).

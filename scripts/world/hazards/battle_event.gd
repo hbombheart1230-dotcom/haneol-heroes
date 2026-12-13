@@ -16,6 +16,8 @@ var last_hero_hit: bool = false
 var enemy_hits_total: int = 0
 var hero_hits_total: int = 0
 var rng := RandomNumberGenerator.new()
+## 안쪽 고리·가운데 획 진하기는 이 바깥 테 진하기 기준값에 맞춰 둔 것 (data.rim_alpha가 다르면 같은 비율로).
+const RIM_ALPHA_BASE := 0.85
 var _flash: float = 0.0
 var _linger: float = 0.0
 var rim := Node2D.new()
@@ -175,7 +177,7 @@ func _draw() -> void:
 
 ## 테 (rim 층): 원은 붓 고리, 줄·영역은 붓 획 네 변. 예고가 끝에 가까울수록 고리가 안으로 조여든다.
 func _draw_rim() -> void:
-	if spots.is_empty() or not clock.warning():
+	if spots.is_empty() or not clock.warning() or data.rim_alpha <= 0.0:
 		return
 	var c := Color(data.tell_color(), data.rim_alpha)
 	var t := clock.warn_ratio()
@@ -183,13 +185,13 @@ func _draw_rim() -> void:
 		match data.shape:
 			BattleEventData.Shape.CIRCLE:
 				InkPaint.ring(rim, s, data.radius, c)
-				InkPaint.ring(rim, s, data.radius * (1.0 - 0.7 * t), Color(c, (0.35 + 0.4 * t) * data.rim_alpha / 0.85))
+				InkPaint.ring(rim, s, data.radius * (1.0 - 0.7 * t), Color(c, (0.35 + 0.4 * t) * data.rim_alpha / RIM_ALPHA_BASE))
 			_:
 				var half := _half_size()
 				rim.draw_set_transform(s, angle if data.shape == BattleEventData.Shape.LINE else 0.0, Vector2.ONE)
 				InkPaint.edge(rim, -half.x, half.x, -half.y, data.rim_width, c)
 				InkPaint.edge(rim, -half.x, half.x, half.y, data.rim_width, c)
-				InkPaint.edge(rim, -half.x * t, half.x * t, 0.0, data.rim_width * 0.6, Color(c, 0.5 * data.rim_alpha / 0.85))
+				InkPaint.edge(rim, -half.x * t, half.x * t, 0.0, data.rim_width * 0.6, Color(c, 0.5 * data.rim_alpha / RIM_ALPHA_BASE))
 				rim.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

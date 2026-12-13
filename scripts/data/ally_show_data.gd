@@ -23,8 +23,9 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 ## 배: 화면 가장자리에서 안쪽으로 들어온 거리(px, 음수면 반쯤 밖). 기병: 무리끼리 줄 방향 간격(px).
 @export var body_inset: float = 30.0
 @export var body_gap: float = 150.0
-## 예고 시작부터 몸이 드러나는 시간, 친 뒤 사라지는 시간(초).
+## 예고 시작부터 몸이 드러나는 시간, 친 뒤 그대로 있는 시간, 사라지는 시간(초).
 @export var fade_in: float = 0.35
+@export var hold: float = 0.3
 @export var fade_out: float = 0.7
 ## 기병: 줄 길이 + 양 끝 여유를 이 시간(초)에 달린다. 무리 한가운데가 줄 가운데를 지나는 때 = 치는 순간.
 @export var sweep_time: float = 1.1
@@ -46,11 +47,16 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var shot_size: Vector2 = Vector2(40, 40)
 ## 포물선 높이(px, 화면 위쪽으로). 화살은 0에 가깝게 곧게.
 @export var arc_height: float = 140.0
-## 쏜 자리 아래 여백 (화살: 화면 아래 끝에서 이만큼 밖에서 쏜다).
+## 쏜 자리 아래 여백 (화살: 화면 아래 끝에서 이만큼 밖에서 쏜다), 자리마다 여러 발일 때 쏘는 곳끼리 가로 간격(px).
 @export var launch_margin: float = 40.0
+@export var launch_gap: float = 40.0
+## 화살: 쏘는 곳 가로 자리 = 화면 가운데 → 떨어질 자리 사이 이 비율 (0 = 가운데에서, 1 = 자리 바로 아래에서).
+@export var launch_pull: float = 0.6
 ## 자취: 날아가는 것 뒤 꼬리 길이·두께(px). 0이면 꼬리 없음.
 @export var trail_length: float = 90.0
 @export var trail_width: float = 14.0
+## 기병 말발굽 자취 한 조각 길이 (dust_step 비, 1보다 크면 이웃 조각과 겹쳐 이어 보인다).
+@export var trail_overlap: float = 1.3
 ## 꽂힌 화살이 남는 시간(초). 0이면 안 남음. 꽂힌 화살은 그림 앞쪽 stuck_part 비율만 (땅에 박혀 짧게).
 @export var stuck_time: float = 0.0
 @export var stuck_part: float = 0.45
@@ -68,7 +74,11 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var puff_spread: float = 0.35
 ## 기병: 지나간 자리 먼지 간격(px). 배: 포를 쏠 때 뱃전 연기 크기 배율.
 @export var dust_step: float = 120.0
+## 기병: 먼지가 줄 가운데에서 옆으로 비킨 거리 (줄 반폭 비, 번갈아 위아래).
+@export var dust_side: float = 0.4
+## 배: 뱃전 포연 크기·수명 배율 (puff_size·puff_life 비).
 @export var muzzle_scale: float = 0.7
+@export var muzzle_life: float = 0.8
 
 @export_group("색")
 ## 아군 색 (쪽빛·흰 먹). 금색(무력화 성공 전용)·빨강(적 예고 전용)은 쓰지 않는다.
@@ -79,3 +89,6 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 ## 배·기병 밑 먹 그림자 (연기 칸을 어둡게, 몸 폭 × shadow_scale): 바다·흙 바닥 위에서 몸이 묻히지 않게. 알파 0이면 없음.
 @export var body_shadow: Color = Color(0.04, 0.06, 0.12, 0.0)
 @export var shadow_scale: float = 1.15
+## 그림자 높이 (폭 비), 몸 아래로 내린 거리 (몸 높이 비).
+@export var shadow_height: float = 0.45
+@export var shadow_drop: float = 0.18

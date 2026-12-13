@@ -52,7 +52,7 @@ func test_ally_events_are_indigo_faint_and_have_a_show() -> void:
 		assert_int(d.side).is_equal(BattleEventData.Camp.ALLY)
 		assert_object(d.show).override_failure_message(n).is_not_null()
 		assert_object(d.show.atlas).override_failure_message(n).is_not_null()
-		assert_float(d.rim_alpha).is_less(0.6)
+		assert_float(d.rim_alpha).is_equal(0.0)  # 아군은 테 없이 옅은 번짐 + 모습 (12-13 그림 검사: 고리가 도형처럼 읽힘)
 		var c := d.tell_color()
 		assert_float(c.b).override_failure_message(n).is_greater(c.r + 0.3)  # 쪽빛: 빨강(적 예고)·금(무력화 성공) 아님
 	assert_int(_event("silla_cavalry").show.kind).is_equal(AllyShowData.Kind.RIDERS)
