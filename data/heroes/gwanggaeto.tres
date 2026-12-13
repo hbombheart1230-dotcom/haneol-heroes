@@ -129,7 +129,7 @@ range_rings = false
 hero_over_fx = true
 cast_lead = 0.1
 shake_mult = 1.3
-ring_art = ExtResource("quake_ring_art")
+ring_crack = ExtResource("quake_ring_art")
 
 [sub_resource type="Resource" id="Skill_trail"]
 script = ExtResource("5_trail")

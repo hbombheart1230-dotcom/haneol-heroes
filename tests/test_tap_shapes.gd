@@ -244,7 +244,7 @@ func test_gw_quake_big_scales_range_and_fx_together() -> void:
 
 ## 18.9 손맛 (사용자 12-14 '스킬 범위 바꾸면서 쓰는 맛이 확 떨어졌다', 메인): 1번은 다시 제자리 원 — 뒤 적도 맞고, 일반 적 기절 0.5,
 ## 대장 기절 배율은 그대로 (boss_stun_mult). 그림은 20.0 금 가르기의 색·붓을 원으로 편 것 (사용자 12-14 아침 '이미지는 지금 게 맘에 든다'):
-## ring_art = 부채 금과 같은 그림·색, 360°, 금 끝 = 판정 원 (radius + ring_edge_px), 착지 입자는 20.0 부채 입자를 사방으로.
+## ring_crack = 부채 금과 같은 그림·색, 360°, 금 끝 = 판정 원 (radius + ring_edge_px), 착지 입자는 20.0 부채 입자를 사방으로.
 func test_gw_quake_189_circle() -> void:
 	player.hero = GW
 	var q := (GW.kit.tap as QuakeSkill).duplicate() as QuakeSkill
@@ -254,12 +254,12 @@ func test_gw_quake_189_circle() -> void:
 	assert_float(q.boss_stun_mult).is_equal_approx(0.4, 0.001)
 	assert_str(q.vfx_impact.resource_path).is_equal("res://data/vfx/skill/gwanggaeto_quake_ring_land.tres")
 	assert_int(q.vfx_impact.aim).is_equal(SkillVfxData.Aim.RADIAL)
-	assert_object(q.ring_art).is_not_null()
-	assert_float(q.ring_art.deg).is_equal(360.0)
-	assert_float(q.ring_art.reach_mult).is_equal(1.0)
-	assert_object(q.ring_art.art).is_same(GW_FAN.art)
-	assert_bool(q.ring_art.tint == GW_FAN.tint and q.ring_art.ink_under == GW_FAN.ink_under).is_true()
-	assert_bool(q.ring_art.radial).is_true()
+	assert_object(q.ring_crack).is_not_null()
+	assert_float(q.ring_crack.deg).is_equal(360.0)
+	assert_float(q.ring_crack.reach_mult).is_equal(1.0)
+	assert_object(q.ring_crack.art).is_same(GW_FAN.art)
+	assert_bool(q.ring_crack.tint == GW_FAN.tint and q.ring_crack.ink_under == GW_FAN.ink_under).is_true()
+	assert_bool(q.ring_crack.radial).is_true()
 	assert_float(q.reach()).is_equal(q.radius)
 	var back := _enemy(Vector2(-q.radius * 0.9, 0))
 	var side := _enemy(Vector2(0, q.radius * 0.9))
