@@ -5,17 +5,15 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/myeong_kurushima/myeong_kurushima.tres" id="3_sheet"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_soldier.tres" id="5_soldier"]
-[ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="6_gunner"]
+[ext_resource type="Resource" path="res://data/enemies/myeong_ashigaru.tres" id="5_ashigaru"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
-[ext_resource type="Resource" path="res://data/enemies/kurushima_flag.tres" id="8_flag"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
-[ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang_pool.tres" id="draw_pool"]
+[ext_resource type="Resource" path="res://data/enemies/draw/kurushima_pool.tres" id="draw_pool"]
+[ext_resource type="Resource" path="res://data/combat/boss_frame_kurushima.tres" id="frame"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
-[ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="v_splash"]
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
@@ -37,6 +35,7 @@ windup = 0.85
 radius = 240.0
 angle_degrees = 110.0
 damage = 20
+frame_hp_frac = 0.12
 cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
@@ -50,6 +49,7 @@ follow_by_level_gap = 0.4
 [sub_resource type="Resource" id="K_cone"]
 script = ExtResource("2_attack")
 kind = 3
+move_name = "뱃칼 베기"
 anim = &"attack2"
 live_anim = &"l_slash"
 trigger_range = 220.0
@@ -57,209 +57,36 @@ windup = 0.85
 radius = 240.0
 angle_degrees = 110.0
 damage = 20
+frame_hp_frac = 0.12
 cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 level_up = SubResource("K_cone_read_level")
 
-[sub_resource type="Resource" id="K_bow"]
-script = ExtResource("2_attack")
-kind = 1
-anim = &"attack"
-live_anim = &"l_bow"
-trigger_range = 640.0
-windup = 0.9
-damage = 12
-cooldown = 2.0
-recovery = 0.4
-bypass_cap = true
-min_range = 280.0
-projectile_speed = 680.0
-projectile_range = 720.0
-projectile_radius = 14.0
-kite_while_aiming = 1.0
-strike_sfx = &"e_bow"
-follow_up = SubResource("K_cone")
-follow_gap = 0.35
-
-[sub_resource type="Resource" id="K_bow_end"]
-script = ExtResource("2_attack")
-kind = 1
-anim = &"attack"
-live_anim = &"l_bow"
-trigger_range = 600.0
-windup = 0.9
-damage = 12
-cooldown = 2.0
-recovery = 0.4
-bypass_cap = true
-projectile_speed = 680.0
-projectile_range = 720.0
-projectile_radius = 14.0
-kite_while_aiming = 1.0
-strike_sfx = &"e_bow"
-
-[sub_resource type="Resource" id="K_snare"]
-script = ExtResource("2_attack")
-kind = 6
-anim = &"attack2"
-live_anim = &"l_thrust"
-trigger_range = 480.0
-windup = 0.8
-length = 460.0
-width = 70.0
-damage = 10
-cooldown = 3.0
-recovery = 0.4
-bypass_cap = true
-root_time = 0.8
-follow_up = SubResource("K_bow_end")
-follow_gap = 0.4
-draw_tags = PackedStringArray("control", "root")
-resource_name = "read_far"
-
-[sub_resource type="Resource" id="Tide"]
-script = ExtResource("9_mark")
-shape = 1
-place = 1
-count = 1
-band_length = 1500.0
-band_width = 110.0
-vfx = ExtResource("v_splash")
-
-[sub_resource type="Resource" id="K_tide"]
-script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
-live_anim = &"l_ground"
-trigger_range = 820.0
-windup = 1.1
-radius = 0.0
-damage = 20
-cooldown = 3.0
-recovery = 0.4
-bypass_cap = true
-marks = SubResource("Tide")
-draw_tags = PackedStringArray("lane")
-
-[sub_resource type="Resource" id="Tide_turned"]
-script = ExtResource("9_mark")
-shape = 1
-place = 1
-count = 1
-band_length = 1500.0
-band_width = 110.0
-vfx = ExtResource("v_splash")
-linger = 2.0
-owner_reel = 1.2
-
-[sub_resource type="Resource" id="K_tide3_b"]
-script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
-live_anim = &"l_ground"
-trigger_range = 820.0
-windup = 0.7
-radius = 0.0
-damage = 20
-cooldown = 3.4
-recovery = 0.4
-bypass_cap = true
-marks = SubResource("Tide_turned")
-draw_tags = PackedStringArray("lane")
-follow_up = SubResource("K_cone")
-follow_gap = 0.35
-
-[sub_resource type="Resource" id="K_tide3"]
-script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
-live_anim = &"l_ground"
-trigger_range = 820.0
-windup = 1.1
-radius = 0.0
-damage = 20
-cooldown = 3.0
-recovery = 0.4
-bypass_cap = true
-marks = SubResource("Tide_turned")
-draw_tags = PackedStringArray("lane")
-follow_up = SubResource("K_tide3_b")
-follow_gap = 0.35
-
-[sub_resource type="Resource" id="K_flag"]
-script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
-live_anim = &"l_shout"
-trigger_range = 420.0
-windup = 1.0
-radius = 150.0
-damage = 10
-cooldown = 2.0
-recovery = 0.6
-bypass_cap = true
-spawn_on_strike = ExtResource("8_flag")
-spawn_cap = 1
-
-[sub_resource type="Resource" id="K_bow_hell"]
-script = ExtResource("2_attack")
-kind = 1
-anim = &"attack"
-live_anim = &"l_bow"
-trigger_range = 600.0
-windup = 0.9
-damage = 12
-cooldown = 2.0
-recovery = 0.4
-bypass_cap = true
-projectile_speed = 680.0
-projectile_range = 720.0
-projectile_radius = 14.0
-kite_while_aiming = 1.0
-strike_sfx = &"e_bow"
-follow_up = SubResource("K_cone")
-follow_gap = 0.35
-
-[sub_resource type="Resource" id="K_snare_hell"]
-script = ExtResource("2_attack")
-kind = 6
-anim = &"attack2"
-live_anim = &"l_thrust"
-trigger_range = 480.0
-windup = 0.8
-length = 460.0
-width = 70.0
-damage = 10
-cooldown = 3.0
-recovery = 0.4
-bypass_cap = true
-root_time = 0.8
-follow_up = SubResource("K_bow_hell")
-follow_gap = 0.4
-draw_tags = PackedStringArray("control", "root")
-
 [sub_resource type="Resource" id="K_cannon_marks"]
 script = ExtResource("9_mark")
-count = 3
-spread = 200.0
-radius = 90.0
+count = 1
+spread = 0.0
+radius = 120.0
 top_vfx = ExtResource("fx_k_cannon")
 
 [sub_resource type="Resource" id="K_cannon"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "화포 한 방"
 anim = &"shout"
 live_anim = &"l_cast"
 trigger_range = 900.0
 windup = 1.5
-radius = 100.0
+radius = 120.0
 damage = 18
 cooldown = 2.4
 recovery = 0.4
 bypass_cap = true
+min_range = 0.0
 marks = SubResource("K_cannon_marks")
+momentum_big = true
 resource_name = "cannon"
 
 [sub_resource type="Resource" id="K_hook"]
@@ -270,15 +97,16 @@ move_name = "뱃전 갈고리"
 move_rank = 1
 anim = &"attack2"
 live_anim = &"l_upward"
-trigger_range = 560.0
+trigger_range = 850.0
 windup = 0.9
-length = 560.0
+length = 850.0
 width = 80.0
 damage = 10
 cooldown = 2.2
+reuse_after = 15.0
 recovery = 0.5
 bypass_cap = true
-min_range = 260.0
+min_range = 210.0
 follow_up = SubResource("K_cone")
 follow_gap = 0.35
 pull_distance = 260.0
@@ -287,32 +115,21 @@ resource_name = "hook"
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
-hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_hook"), SubResource("K_cannon"), SubResource("K_tide"), SubResource("K_bow")])
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
+hp_frac = 0.5
+patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_cannon"), SubResource("K_hook")])
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_ashigaru"), ExtResource("5_ashigaru")])
 invuln_time = 1.8
 seal_label = "에워싸라!"
 stagger_gauge_mult = 1.5
 seal_art = ExtResource("art_seal")
 
-[sub_resource type="Resource" id="Phase_3"]
-script = ExtResource("4_phase")
-hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_hook"), SubResource("K_cannon"), SubResource("K_tide3"), SubResource("K_bow")])
-summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
-invuln_time = 1.8
-seal_label = "물살이 돈다!"
-stagger_gauge_mult = 1.5
-stagger_immune = 8.0
-seal_art = ExtResource("art_seal")
-
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("K_flag"), SubResource("K_snare_hell"), SubResource("K_tide3"), SubResource("K_cannon")])
+patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_cannon"), SubResource("K_hook")])
 cooldown_mult = 0.75
 invuln_time = 1.8
-seal_label = "대장기를 세워라!"
+seal_label = "끝장내라!"
 stagger_gauge_mult = 1.5
 stagger_immune = 8.0
 seal_art = ExtResource("art_seal")
@@ -327,8 +144,6 @@ top_vfx = ExtResource("fx_k_cannon")
 [sub_resource type="Resource" id="Beat_tide_cannon"]
 script = ExtResource("2_attack")
 kind = 0
-move_name = "물때 포격"
-move_rank = 2
 anim = &"shout"
 live_anim = &"l_cast"
 trigger_range = 2000.0
@@ -344,7 +159,7 @@ resource_name = "cannon_big"
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
 attack = SubResource("Beat_tide_cannon")
-label = "물때가 바뀐다!"
+label = "물때 포격"
 down_time = 3.0
 
 [sub_resource type="Resource" id="Giant"]
@@ -360,14 +175,14 @@ cannon_scale = 0.45
 cannon_ports = PackedVector2Array(-212, -131, 208, -131)
 hook = ExtResource("deck_hook")
 hook_scale = 0.35
-part_attack = "hook"
+part_attack = ""
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
 break_gauge_mult = 1.0
 big_beat = SubResource("BigBeat")
+frame = ExtResource("frame")
 fixed_giant = SubResource("Giant")
-smarts_follow = SubResource("K_cone")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
@@ -397,7 +212,7 @@ id = &"boss_habit"
 kind = 21
 label = "버릇 읽기"
 min_mode = 1
-habit_far_attack = SubResource("K_snare")
+habit_far_attack = SubResource("K_hook")
 
 [sub_resource type="Resource" id="Hell_feint"]
 script = ExtResource("rd_trait")
@@ -436,8 +251,8 @@ reach_px = 26.0
 color = Color(0.75, 0.25, 0.2, 1)
 knockback_scale = 0.0
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_hook"), SubResource("K_cannon"), SubResource("K_tide")])
-phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
+patterns = Array[ExtResource("2_attack")]([SubResource("K_cone"), SubResource("K_cannon"), SubResource("K_hook")])
+phases = Array[ExtResource("4_phase")]([SubResource("Phase_2")])
 is_boss = true
 boss_hp_by_hero = {
 "gwanggaeto": 0.95,

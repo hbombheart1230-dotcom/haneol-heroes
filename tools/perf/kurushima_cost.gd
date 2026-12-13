@@ -32,7 +32,7 @@ func _run() -> void:
 	sp.active = true
 	var e := sp.spawn_boss()
 	if stage_mode == "3":
-		e.attack.patterns = d.phases[1].patterns.duplicate()
+		e.attack.patterns = d.phases[d.phases.size() - 1].patterns.duplicate()  # 4기술 (12-13): 단계는 하나
 	elif stage_mode == "hell":
 		var list: Array = d.boss_feel.extra_phase.patterns.duplicate() if d.boss_feel.extra_phase else []
 		list.append_array(BossDraw.picks_of(d))

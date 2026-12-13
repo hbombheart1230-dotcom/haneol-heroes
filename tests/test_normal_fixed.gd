@@ -14,7 +14,10 @@ func test_normal_boss_draws_zero_at_every_smarts_level() -> void:
 		for level in [0, 1, 2, 3]:
 			assert_int(BossDraw.draws_on(pool, level, 0)).override_failure_message("%s 보통 단계 %d" % [id, level]).is_equal(0)
 			assert_int(BossDraw.picks_of(BossDraw.apply(b, 7, -1, level, 0)).size()).override_failure_message(id).is_equal(0)
-		assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(BossDraw.draws_for(pool, 3))  # 어려움은 표 그대로
+		if pool.draws_by_mode.is_empty():
+			assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(BossDraw.draws_for(pool, 3))  # 어려움은 표 그대로
+		else:  # 난이도별 수 (구루시마 4기술 12-13, 와키자카와 같게: 어려움 +1·지옥 +2)
+			assert_int(BossDraw.draws_on(pool, 3, 1)).override_failure_message(id).is_equal(pool.draws_by_mode[1])
 		assert_int(BossDraw.draws_on(pool, 3, -1)).is_equal(BossDraw.draws_for(pool, 3))  # 옛 부름
 
 

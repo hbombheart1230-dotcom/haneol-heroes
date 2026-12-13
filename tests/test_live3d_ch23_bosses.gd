@@ -15,6 +15,8 @@ const HIRES := {
 	"res://data/enemies/mukpodo_squirrel.tres": 3.40625,
 	"res://data/enemies/myeongnyang_kurushima.tres": 3.5,
 }
+## 쓰는 동작 수 하한 (기본 5). 구루시마 4기술 (12-13): 칼·화포·갈고리 (필살 물때 포격은 화포와 같은 동작) = 3.
+const MIN_CLIPS := {"res://data/enemies/myeongnyang_kurushima.tres": 3}
 const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
 	"res://data/enemies/four_garrisons_chief.tres": "four_garrisons_chief",
@@ -73,7 +75,7 @@ func test_every_attack_has_its_own_frame_driven_clip() -> void:
 			assert_int(int(c["strike_i"])).is_between(1, times.size() - 1)
 			for i in range(1, times.size()):
 				assert_float(float(times[i])).is_greater_equal(float(times[i - 1]))
-		assert_int(used.size()).override_failure_message(path).is_greater_equal(5)
+		assert_int(used.size()).override_failure_message(path).is_greater_equal(MIN_CLIPS.get(path, 5))
 
 
 ## 3D만의 되풀이 동작이 멈춘 시트 동작(되풀이 아님) 위에 있어도 1배로 돈다 (독립 검토: 사마귀 덮치기가 멈춰 있던 것).
