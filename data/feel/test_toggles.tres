@@ -25,10 +25,10 @@ items = Array[Dictionary]([{
 "default": 0,
 "id": &"commander_size",
 "label": "대장 크기",
-"names": ["지금+고해상", "지금", "1.1배", "1배"],
+"names": ["지금+고해상", "지금", "1.1배"],
 "prop": "duel_scale",
 "res": "res://data/feel/commander_size.tres",
-"values": [-1.0, 0.0, 0.68, 0.62]
+"values": [-1.0, 0.0, 0.68]
 }, {
 "default": 0,
 "id": &"mid_boss_art",

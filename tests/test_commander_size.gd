@@ -29,17 +29,12 @@ func test_one_x_matches_soldier_height_in_test_builds_only() -> void:
 	assert_str(TestToggles.value_text(it, 0)).is_equal("지금+고해상 기본")
 	assert_str(TestToggles.value_text(it, 1)).is_equal("지금")
 	assert_str(TestToggles.value_text(it, 2)).is_equal("1.1배")
-	assert_str(TestToggles.value_text(it, 3)).is_equal("1배")
+	assert_int((it["values"] as Array).size()).is_equal(3)  # 시험 스위치는 값 2~3개 (test_test_toggles): '1배'는 12-13에 뺌 (사용자 '지금' 크기 고름)
 	GameSettings.test_toggles["commander_size"] = 2
 	TestToggles.apply()
 	assert_float(CommanderSize.art(WAKI)).is_equal_approx(0.68, 0.0001)
 	var tall := WAKI_FRAME_PX * WAKI.sprite_scale * BOSS_SIZE * CommanderSize.art(WAKI)
 	assert_float(tall / HERO_DRAWN).is_between(1.05, 1.2)  # 영웅 키 1.1배쯤
-	GameSettings.test_toggles["commander_size"] = 3
-	TestToggles.apply()
-	assert_float(CommanderSize.art(WAKI)).is_equal_approx(0.62, 0.0001)
-	var drawn := WAKI_FRAME_PX * WAKI.sprite_scale * BOSS_SIZE * CommanderSize.art(WAKI)
-	assert_float(drawn).is_equal_approx(SOLDIER_DRAWN, 4.0)  # 졸병 키 (±4px)
 	assert_float(WAKI_FRAME_PX * WAKI.sprite_scale * BOSS_SIZE / SOLDIER_DRAWN).is_greater(1.5)  # 지금은 1.6배쯤
 	assert_float(CommanderSize.art(SOLDIER)).is_equal(1.0)  # 사람 대장만
 	assert_float(CommanderSize.art(load("res://data/enemies/boss_general.tres"))).is_equal(1.0)

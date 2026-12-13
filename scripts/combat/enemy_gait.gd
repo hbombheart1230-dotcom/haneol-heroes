@@ -32,7 +32,7 @@ static func elapsed(e: Enemy) -> float:
 ## 한 틱 (EnemySprite.update, run 동작일 때만 걸음을 센다). 바쁜(공격·맞음·쓰러짐) 동안은 선 자세로.
 static func tick(e: Enemy, delta: float, running: bool) -> void:
 	var b := of(e)
-	if b == null:
+	if b == null or e.sprite == null:  # 스프라이트 없는 적(시험·시뮬 몸)은 그림 몸무게 없음
 		return
 	var top := maxf(e.move_speed, 1.0)
 	var go := running and e.velocity.length() > top * EnemyMotionData.get_default().gait_go_ratio
