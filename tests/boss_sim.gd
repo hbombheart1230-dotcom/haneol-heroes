@@ -260,9 +260,9 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			res["struck"].append(hit_d)
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
+		if FightRhythm.cant_act(rb): stun_gap += DT  # 칠 수 없는 시간은 막힘에서 뺀다 (휘청·넘어짐·멈춤·무대 무적 박자 — 광폭 외침 7초, 묵포공 씨앗 11)
 		if rb.is_stunned():
 			res["boss_stun"] += DT
-			stun_gap += DT
 		elif st == EnemyAttack.State.WINDUP:
 			res["boss_windup"] += DT
 		elif st == EnemyAttack.State.RECOVER:

@@ -10,6 +10,12 @@ const STUN_MAX := 0.35
 const RAW_GAP_MAX := 15.0
 
 
+## 우두머리가 칠 수 없는 시간인가 (gaps_free에서 뺀다): 휘청·기절, 넘어짐, 멈춤, 그리고 무대 무적 박자 (phase_invuln —
+## 단계 전환 '치지도 맞지도 않는 한 박자'·광폭 외침(보스 틀 frenzy_invuln 7초)·솟아오르기). 휘청 비율(boss_stun)에는 넣지 않는다.
+static func cant_act(e: Enemy) -> bool:
+	return e.is_stunned() or (e.reaction != null and e.reaction.is_down()) or e.is_frozen() or e.phase_invuln > 0.0
+
+
 static func stun_ratio(r: Dictionary) -> float:
 	return float(r.get("boss_stun", 0.0)) / maxf(float(r["time"]), 0.1)
 
