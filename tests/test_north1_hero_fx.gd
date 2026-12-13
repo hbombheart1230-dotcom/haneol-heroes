@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## 북방1 대장 영웅급 기술 효과 (메인 12-13·12-14): 갈로한·모용희·이만주. 묵직함 우선 (짙은 먹, 빛 아껴 — 사용자 12-14 와키 판정).
 ## 색은 boss_colors_12-13 (갈로한 청록 · 모용희 얼음 하늘 · 이만주 흙빛 갈색, 금색 쪽 아님). 빨강(예고)·금색(무력화) 없음.
-## 기본 강하게, 영웅급은 시험 스위치 '<대장> 효과' (시마즈와 같음). 겉모습만 (판정·시간은 test_*_four_skills 몫).
+## 기본 영웅급 (사용자 12-14 "영웅급으로 올려 전부"), 지금·강하게는 시험 스위치 '<대장> 효과' 선택지. 겉모습만 (판정·시간은 test_*_four_skills 몫).
 
 const SLOT := EnemyFxSet.Slot
 const KIND := EnemyAttackData.Kind
@@ -57,11 +57,12 @@ func _fx(boss: String) -> EnemyFxSet:
 	return load("res://data/vfx/enemy/%s_fx.tres" % boss) as EnemyFxSet
 
 
-func test_sets_wired_default_strong_hero_by_toggle() -> void:
+func test_sets_wired_default_hero_strong_by_toggle() -> void:
 	for b: String in BOSSES:
 		var fx := _fx(b)
 		assert_object((load(BOSSES[b]) as EnemyData).attack_fx).override_failure_message(b).is_same(fx)
-		assert_int(fx.grade).override_failure_message(b).is_equal(EnemyFxSet.Grade.STRONG)
+		assert_int(fx.grade).override_failure_message(b).is_equal(EnemyFxSet.Grade.HERO)
+		fx.grade = EnemyFxSet.Grade.STRONG
 		assert_bool(fx.art_under_bodies).is_true()  # 큰 그림은 몸 아래 (영웅·대장 몸이 늘 위)
 		for s: Array in HERO_SLOTS[b]:
 			assert_object(fx.hero_slot(s[0], s[1])).is_null()
@@ -71,12 +72,12 @@ func test_sets_wired_default_strong_hero_by_toggle() -> void:
 			assert_object(v).override_failure_message("%s %s" % [b, s]).is_not_null()
 			assert_bool(v.decal != null or v.strip != null).is_true()
 			assert_float(v.glow).override_failure_message(b).is_less_equal(0.2)  # 묵직함: 빛 아껴
-		fx.grade = EnemyFxSet.Grade.STRONG
 
 
 func test_own_signature_and_pilsal_art_only_at_hero_grade() -> void:
 	for b: String in OWN:
 		var fx := _fx(b)
+		fx.grade = EnemyFxSet.Grade.STRONG
 		for o: Array in OWN[b]:
 			var d := _attack(b, o[0])
 			assert_object(d).override_failure_message(o[0]).is_not_null()
@@ -88,11 +89,12 @@ func test_own_signature_and_pilsal_art_only_at_hero_grade() -> void:
 			fx.grade = EnemyFxSet.Grade.HERO
 			assert_object(EnemyAttackFx.pick(d, fx, slot)).is_same(v)
 			fx.grade = EnemyFxSet.Grade.STRONG
-	var mur := _fx("murongxi")  # 천왕 눈보라 표시 터짐 = 눈보라 소용돌이 (영웅급만)
+		fx.grade = EnemyFxSet.Grade.HERO
+	var mur := _fx("murongxi")
+	mur.grade = EnemyFxSet.Grade.STRONG  # 천왕 눈보라 표시 터짐 = 눈보라 소용돌이 (영웅급만)
 	assert_object(mur.mark_vfx(null)).is_null()
 	mur.grade = EnemyFxSet.Grade.HERO
 	assert_object(mur.mark_vfx(null)).is_same(load("res://data/vfx/enemy/murongxi_storm.tres"))
-	mur.grade = EnemyFxSet.Grade.STRONG
 
 
 func test_art_colours_and_hollow_centres() -> void:
@@ -131,4 +133,4 @@ func test_toggles_compare_three_grades() -> void:
 		assert_int(hit.size()).override_failure_message(b).is_equal(1)
 		assert_array(hit[0]["names"]).contains_exactly(["지금", "강하게", "영웅급"])
 		assert_str(hit[0]["prop"]).is_equal("grade")
-		assert_int(hit[0]["default"]).is_equal(1)
+		assert_int(hit[0]["default"]).is_equal(2)
