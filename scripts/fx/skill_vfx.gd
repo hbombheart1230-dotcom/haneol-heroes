@@ -19,10 +19,7 @@ func _init(p_feel: CombatFeelData = null) -> void:
 	feel = p_feel if p_feel else CombatFeelData.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
-	var noise := NoiseTexture2D.new()
-	noise.noise = FastNoiseLite.new()
-	noise.seamless = true
-	mat.set_shader_parameter("noise_tex", noise)
+	mat.set_shader_parameter("noise_tex", InkNoise.texture())  # 모두 같은 잡음 하나 (층마다 새로 만들면 첫 공격에 멈칫, 끊김 12-13)
 	mat.set_shader_parameter("roughness", feel.vfx_roughness)
 	mat.set_shader_parameter("edge_ink", feel.vfx_edge_ink)
 	mat.set_shader_parameter("noise_scale", feel.vfx_noise_scale)
