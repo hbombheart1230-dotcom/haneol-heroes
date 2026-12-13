@@ -200,7 +200,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var size := Vector2.ONE * base_scale(e) * sq
 	var gp := GallopRun.pose(e)  # 기마: 뜸 (다리 박자) · 도는 쪽 기울기
 	var rp := EnemyMotion.recover_pose(e)  # 밀린 뒤 다시 서기
-	var gt := EnemyGait.pose(e)  # 달리기 몸무게
+	var gt := EnemyGait.pose(e)  # 달리기 몸무게 — 밀림(gt[2])은 영웅 키 기준 세계 px라 그려진 크기(look)만 곱한다 (TEX_RATIO는 배율만 바꾸고 자리는 세계 px, 3D 대장도 같음)
 	sq *= (rp[0] as Vector2) * (gt[0] as Vector2)
 	size *= (rp[0] as Vector2) * (gt[0] as Vector2)
 	var turn: float = (r.tilt() if r else 0.0) + float(bm[2]) + gp.y + float(rp[1]) + float(gt[1])
@@ -216,7 +216,7 @@ static func pose(e: Enemy, shake_px: float) -> void:
 	var off := e.data.sprite_offset * look(e) * presence
 	off.y *= sq.y * float(roar[1])  # 발(원점)은 제자리에 두고 몸만 눌린다 (커질 때도 발은 그대로)
 	var lift := (e.brain.hop_lift() if e.brain else 0.0) + (r.down_lift() if r else 0.0) + (e.launch.lift() if e.launch else 0.0) + EnemyLeap.lift(e) - FixedGiant.sink(e) + gp.x
-	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) + Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
+	var at := off + (r.lean_offset() if r else Vector2.ZERO) + (bm[1] as Vector2) + (gt[2] as Vector2) * look(e) +  Vector2(shake_px + windup_shake(e) + float(roar[2]), -lift)
 	at += off.rotated(float(roar[0])) - off  # 젖힘은 발을 축으로 (몸 가운데를 축으로 돌리면 발이 미끄러진다)
 	var col := flash_color(e)
 	# 같은 값은 다시 쓰지 않는다 (쓸 때마다 변환·그리기 알림)
