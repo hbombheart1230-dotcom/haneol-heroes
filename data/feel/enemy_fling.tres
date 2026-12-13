@@ -13,6 +13,7 @@ fling_px = 700.0
 fling_time = 0.7
 fling_hold = 0.04
 fling_lift = 80.0
+alive_px_mult = 0.43
 path_pad = 8.0
 path_damage_mult = 0.5
 path_knock = 220.0

@@ -45,7 +45,7 @@ func test_dark_ninja_steps_behind_then_thrusts() -> void:
 	assert_float(step.leap_behind_px).is_greater(0.0)
 	assert_float(step.radius).is_equal(0.0)  # 옮김 자체는 치지 않는다 (예고 고리 없음)
 	assert_int(step.damage).is_equal(0)
-	assert_object(step.smoke_vfx).is_not_null()
+	assert_object(step.smoke_vfx).is_null()  # 연기 대신 검은 잔상 (EnemyLeap: leap_behind_px → AfterImage, Codex 12-09 '재주 모양 하나씩')
 	var th := step.follow_up
 	assert_object(th).is_not_null()
 	assert_int(th.kind).is_equal(EnemyAttackData.Kind.THRUST)

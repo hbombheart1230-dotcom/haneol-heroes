@@ -57,7 +57,7 @@ static func maybe(ctx: Object, en: Enemy, amount: int, p: Player, d: EnemyFlingD
 	_last = now
 	if ctx:
 		ctx.set_meta(META_CAST, true)
-	_launch(en, dir, amount, p, d, k, 1.0)
+	_launch(en, dir, amount, p, d, k, d.alive_px_mult)
 	return true
 
 

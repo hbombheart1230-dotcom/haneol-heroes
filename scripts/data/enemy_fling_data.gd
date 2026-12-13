@@ -16,6 +16,8 @@ const PATH := "res://data/feel/enemy_fling.tres"
 @export var fling_time: float = 0.5
 @export var fling_hold: float = 0.04
 @export var fling_lift: float = 26.0
+## 살아남은 졸병 날림 거리 배율 (fling_px에 곱함, 처치·폭발 날림은 1): 멀리 날리면 평타가 다시 쫓아야 해 내닫기만 봇보다 느려짐 (12-13, test_dash_direction).
+@export var alive_px_mult: float = 1.0
 @export_group("처치 날림 (12-09 사용자 승인)")
 ## 센 타격(4타·기술·반격, hit_power가 가볍지 않음)으로 죽은 졸병 중 쓰러지는 동작(death_hold)이 있는 것(2·3장)은
 ## 눕지 않고 몸이 날아간다 (같은 곡선·길의 적 치기·벽 먹 튐, 끝나면 사라짐). 약한 타격 처치는 그대로 눕는다.
