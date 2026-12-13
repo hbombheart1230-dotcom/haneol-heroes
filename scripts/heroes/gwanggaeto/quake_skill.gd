@@ -17,6 +17,9 @@ extends SkillDef
 ## 앞 금 가르기 (사용자 12-09 '1번·3번 둘 다 제자리 원 + 날리기'): 있으면 원 대신 겨눈 쪽(SkillAim.cone_dir) 부채만 친다 —
 ## 닿는 끝 radius × fan.reach_mult (성장 배율 그대로), 뒤는 못 맞힘. 그림은 FanWaveFx 금(radial). 비면 예전 원.
 @export var fan: FanWaveData
+## 원일 때(fan 없음) 둘레로 갈라지는 금 그림 (사용자 12-14 '그림은 지금 게 좋다': 20.0 부채 금의 색·붓을 360°로 편 것, deg 360).
+## 그림만 — 판정은 radius 원, 금 끝 = radius + ring_edge_px. 비면 금 없이 vfx_impact만.
+@export var ring_art: FanWaveData
 ## 화면 흔들림 배율 (박자마다 흔들림 × 이것). 사용자 12-13 '4타 범위·이펙트 키워': 범위 ×1.3과 같은 비율.
 @export var shake_mult: float = 1.0
 @export_group("박자 (BeatHits, 쿵-쾅)")
@@ -76,6 +79,8 @@ func strike(ctx: SkillContext, center: Vector2, dmg: int, dir: Vector2 = Vector2
 		FanWaveFx.spawn(ctx, fan, center, dir, reach() + ring_edge_px, vfx_level)
 		ctx.impact(center + dir * reach() * 0.5, dir, reach() * 0.75, reach() * 0.5)  # 쿵 소리·떨림은 부채 가운데, 무대 장치는 부채 귀퉁이까지 (0.74×)
 	else:
+		if ring_art:
+			FanWaveFx.spawn(ctx, ring_art, center, Vector2.RIGHT, radius + ring_edge_px, vfx_level)
 		ctx.impact(center, Vector2.ZERO, radius, radius + ring_edge_px)
 	_ring(ctx, center, 1.0, 0.35 if beats <= 1 else 0.22)
 	return targets.size()

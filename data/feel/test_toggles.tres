@@ -11,7 +11,7 @@
 
 [ext_resource type="Resource" path="res://data/heroes/fan/gwanggaeto_quake_fan.tres" id="20_gw_fan"]
 [ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_fan_land.tres" id="21_gw_fan_land"]
-[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_landing.tres" id="22_gw_quake_land"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_ring_land.tres" id="22_gw_quake_land"]
 [ext_resource type="Texture2D" path="res://assets/vfx/royal_shock.png" id="23_gw_crown"]
 [ext_resource type="Texture2D" path="res://assets/vfx/stage34/gw_s4.png" id="24_gw_crack"]
 [ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_crown.tres" id="25_gw_crown_ramp"]
@@ -328,24 +328,12 @@ items = Array[Dictionary]([{
 }, {
 "default": 0,
 "id": &"ggt189_look",
-"label": "광개토 2·3번 그림",
+"label": "광개토 3번 그림",
 "names": ["18.9", "지금"],
 "parts": [{
-"prop": "kit:dash:land_ring",
-"res": "res://data/heroes/gwanggaeto.tres",
-"values": [110.0, 0.0]
-}, {
 "prop": "kit:counter:cutin",
 "res": "res://data/heroes/gwanggaeto.tres",
 "values": [true, false]
-}, {
-"prop": "gather_count",
-"res": "res://data/vfx/skill/gwanggaeto_thunder_trail.tres",
-"values": [10, 0]
-}, {
-"prop": "bolt_height",
-"res": "res://data/vfx/skill/gwanggaeto_thunder_trail.tres",
-"values": [420.0, 220.0]
 }, {
 "prop": "decal",
 "res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
