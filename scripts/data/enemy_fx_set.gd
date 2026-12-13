@@ -39,6 +39,8 @@ enum Grade { NOW, STRONG, HERO }
 ## 맞는 순간 세기 배율 (단계 '지금'이면 1).
 ## 공격 제 그림(EnemyAttackData.*_vfx) 중 영웅급 단계에서만 쓰는 것 (시마즈 판자·소다 항아리 고리 등). 다른 단계면 벌 칸으로.
 @export var hero_only: Array[SkillVfxData] = []
+## 군대 색 (공용 기술 그림 MoveVfxTable을 물들이는 띠, data/vfx/ramp/army_*.tres). 비면 기술 그림은 회색 그대로.
+@export var move_ramp: VfxRamp
 
 
 func own_allowed(v: SkillVfxData) -> bool:

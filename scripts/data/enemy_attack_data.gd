@@ -104,6 +104,9 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var windup_vfx: SkillVfxData
 @export var strike_vfx: SkillVfxData
 @export var impact_vfx: SkillVfxData
+## 공용 기술 서랍 번호 (예 &"칼1", MoveVfxTable): 있으면 제 칸이 빈 칸에 그 기술 그림 (군대 색으로 물들임), 군대 벌 꼴 칸보다 먼저.
+## 겉모습만 (판정·예고는 그대로). 서랍 뜻은 노트 shared_move_library_12-13.md 표 1.
+@export var move_tag: StringName = &""
 ## 대장 기술 이름 (예고 시작에 대장 머리 위 붓글씨, BossMoveName). 비우면 안 띄움. 화면 글은 한국어 (영어판은 Loc).
 @export var move_name: String = ""
 ## 이름 크기 등급: 필살은 크게, 간판 기술은 작게 (판마다 처음 몇 번만 크게, MoveNameStyle).

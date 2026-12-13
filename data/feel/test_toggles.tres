@@ -150,4 +150,12 @@ items = Array[Dictionary]([{
 "prop": "live3d",
 "res": "res://data/feel/elite_art.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"move_fx",
+"label": "중장 기술 그림",
+"names": ["기술별", "모양별"],
+"prop": "by_move",
+"res": "res://data/vfx/moves/move_vfx.tres",
+"values": [true, false]
 }])
