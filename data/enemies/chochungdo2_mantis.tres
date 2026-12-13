@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame_chochungdo2_mantis.tres" id="frame"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_fx.tres" id="fx_jungnim"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/jungnim_reap.tres" id="hv_jungnim_reap"]
 
 [sub_resource type="Resource" id="T_claw_read_follow"]
 script = ExtResource("2_attack")
@@ -99,6 +101,7 @@ resource_name = "read_far"
 
 [sub_resource type="Resource" id="T_reap"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_jungnim_reap")
 kind = 3
 move_name = "대숲 낫질"
 anim = &"attack"
@@ -328,6 +331,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_jungnim")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")

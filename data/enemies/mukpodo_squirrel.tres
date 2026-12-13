@@ -20,6 +20,9 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame_mukpodo_squirrel.tres" id="frame"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fx.tres" id="fx_mukpo"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_acorn.tres" id="hv_mukpo_acorn"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/mukpo_fold.tres" id="hv_mukpo_fold"]
 
 [sub_resource type="Resource" id="Acorns"]
 script = ExtResource("9_mark")
@@ -99,6 +102,7 @@ follow_gap = 0.3
 
 [sub_resource type="Resource" id="Q_fold"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_mukpo_fold")
 kind = 0
 move_name = "그림 폭 접기"
 anim = &"attack2"
@@ -116,6 +120,7 @@ resource_name = "read_far"
 
 [sub_resource type="Resource" id="Q_acorn_rain"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_mukpo_acorn")
 kind = 0
 move_name = "도토리 벼락"
 move_rank = 1
@@ -178,6 +183,7 @@ radius = 80.0
 
 [sub_resource type="Resource" id="Beat_acorn2"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_mukpo_acorn")
 kind = 0
 anim = &"shout"
 trigger_range = 2000.0
@@ -192,6 +198,7 @@ resource_name = "beat_acorn2"
 
 [sub_resource type="Resource" id="Beat_acorn1"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_mukpo_acorn")
 kind = 0
 anim = &"shout"
 trigger_range = 2000.0
@@ -292,6 +299,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_mukpo")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")
