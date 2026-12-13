@@ -1,4 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galohan_fx.tres" id="fx_galohan"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galohan_lasso.tres" id="hv_galohan_lasso"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/galohan_hoof.tres" id="hv_galohan_hoof"]
 
 [ext_resource type="Resource" path="res://data/enemies/intro/boss_general.tres" id="intro_card"]
 [ext_resource type="Resource" path="res://data/voice/boss.tres" id="vo_voice"]
@@ -127,6 +130,7 @@ level_up = SubResource("Ride_level")
 
 [sub_resource type="Resource" id="Gu_lasso"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_galohan_lasso")
 resource_name = "lasso_snare"
 kind = 0
 move_name = "올가미 낚기"
@@ -195,6 +199,7 @@ resource_name = "beat_ride1"
 
 [sub_resource type="Resource" id="Beat_hoof"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_galohan_hoof")
 resource_name = "beat_hoof"
 kind = 0
 anim = &"attack2"
@@ -288,6 +293,7 @@ traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal")
 voice = ExtResource("vo_voice")
 id = &"boss_general"
 display_name = "거란 부족장 · 갈로한"
+attack_fx = ExtResource("fx_galohan")
 max_hp = 2300
 xp = 0
 move_speed = 150.0

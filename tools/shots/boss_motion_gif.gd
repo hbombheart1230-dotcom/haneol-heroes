@@ -58,6 +58,8 @@ func _run() -> void:
 		lists.append(ph.patterns)
 	if src.boss_feel and src.boss_feel.draw_pool:
 		lists.append(src.boss_feel.draw_pool.skills)
+	if src.boss_feel and src.boss_feel.big_beat and src.boss_feel.big_beat.attack:
+		lists.append([src.boss_feel.big_beat.attack])  # 필살 (기술 4개 대장의 ④, 예: 와키 Beat_wind_sweep)
 	var flat: Array = []
 	for l: Array in lists:
 		flat.append_array(l)

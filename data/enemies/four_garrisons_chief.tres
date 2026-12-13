@@ -1,4 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
+[ext_resource type="Resource" path="res://data/vfx/enemy/limanju_leap.tres" id="hv_limanju_leap"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/limanju_hounds.tres" id="hv_limanju_hounds"]
 
 ; 4군 6진 우두머리 이만주 (실명, 사용자 '추천대로' 12-05 — 1433년 파저강 정벌의 대추장, 기록상 도주라 쓰러뜨릴 때는 물러남; build/plan/boss_real_names_check.md).
 ; 설계 sejong_bosses_12-04.md 3장: 얼굴 = 치고 빠지는 사냥꾼. 제어 = 쌍칼 회오리 밀기 → 그 줄로 돌진. 장치 = 사냥개 풀기.
@@ -81,6 +83,7 @@ move_name = "먼 돌진"
 
 [sub_resource type="Resource" id="F_hunt_leap"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_limanju_leap")
 resource_name = "hunt_leap"
 kind = 0
 anim = &"attack2"
@@ -135,6 +138,7 @@ seal_art = ExtResource("art_seal")
 
 [sub_resource type="Resource" id="Beat_hunt_leap"]
 script = ExtResource("2_attack")
+impact_vfx = ExtResource("hv_limanju_leap")
 kind = 0
 anim = &"attack"
 trigger_range = 2000.0
@@ -152,6 +156,7 @@ resource_name = "beat_hunt_leap"
 
 [sub_resource type="Resource" id="Beat_hounds"]
 script = ExtResource("2_attack")
+strike_vfx = ExtResource("hv_limanju_hounds")
 kind = 0
 anim = &"shout"
 trigger_range = 2000.0
