@@ -3,7 +3,8 @@ extends SceneTree
 ## 무대에 전장 중장 셋을 세우고 영웅(무적)이 그 가운데 300px 둘레를 천천히 돌게 해 수를 다 쓰게 한 뒤, 10초 동안 프레임마다 잰다.
 ## 전 = 중장 효과 벌 단계 '지금'(맞는 순간 그대로), 후 = '강하게'(hit_boost). 같은 판, 같은 씨앗.
 ## godot --path . --resolution 330x587 -s res://tools/perf/mid_fx_cost.gd -- <out(무시)> <hansan|manchuria|chochungdo> <now|strong>
-## 결과 줄: MCOST <무리> <단계> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n>
+## 결과 줄: MCOST <무리> <단계> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> alive <n>
+## alive = 재는 끝에 살아 있는 중장 수 — 지금·강하게 두 판이 다르면 일한 양이 달라 비교가 흐려진다.
 
 const TRIOS := {
 	"hansan": ["waegun_elite", "waegun_gunner_captain", "waegun_drummer"],
@@ -58,5 +59,6 @@ func _run() -> void:
 		dm = maxi(dm, r[0])
 		pm = maxi(pm, r[1])
 	var n := maxi(rows.size(), 1)
-	print("MCOST %s %s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d" % [trio, grade, rows.size(), dsum / n, dm, psum / n, pm])
+	var alive := mids.filter(func(m) -> bool: return is_instance_valid(m) and m.health and not m.health.is_dead()).size()
+	print("MCOST %s %s frames %d draws_avg %.1f draws_max %d prims_avg %.0f prims_max %d alive %d" % [trio, grade, rows.size(), dsum / n, dm, psum / n, pm, alive])
 	quit()

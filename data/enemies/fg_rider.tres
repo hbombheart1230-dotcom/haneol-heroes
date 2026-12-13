@@ -46,6 +46,7 @@ damage = 20
 cooldown = 1.8
 recovery = 1.3
 bypass_cap = true
+draw_tags = PackedStringArray("charge")
 
 [sub_resource type="Resource" id="El_charge"]
 script = ExtResource("2_attack")
@@ -80,6 +81,7 @@ bypass_cap = true
 follow_up = SubResource("El_charge_follow")
 follow_gap = 0.35
 move_name = "말 위 베기"
+draw_tags = PackedStringArray("combo")
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

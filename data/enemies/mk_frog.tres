@@ -22,6 +22,7 @@ projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
 chain_restart = true
+draw_tags = PackedStringArray("ranged")
 
 [sub_resource type="Resource" id="Shot_2"]
 script = ExtResource("2_attack")
@@ -39,6 +40,7 @@ follow_gap = 0.2
 projectile_speed = 760.0
 projectile_range = 650.0
 projectile_radius = 14.0
+draw_tags = PackedStringArray("ranged")
 
 [sub_resource type="Resource" id="Shot_1"]
 script = ExtResource("2_attack")
@@ -58,6 +60,7 @@ projectile_range = 650.0
 projectile_radius = 14.0
 kite_while_aiming = 0.5
 move_name = "3연 먹물"
+draw_tags = PackedStringArray("ranged")
 
 [sub_resource type="Resource" id="Curtain"]
 script = ExtResource("2_attack")

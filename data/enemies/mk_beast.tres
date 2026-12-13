@@ -50,6 +50,7 @@ cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
 move_name = "앞발 내려찍기"
+draw_tags = PackedStringArray("heavy")
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")

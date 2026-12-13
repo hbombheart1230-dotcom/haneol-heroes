@@ -152,6 +152,7 @@ pull_distance = 260.0
 pull_time = 0.3
 min_range = 300.0
 level_up = SubResource("Mud_level")
+draw_tags = PackedStringArray("field", "control", "pull")
 
 [sub_resource type="Resource" id="Fr_cone"]
 script = ExtResource("2_attack")

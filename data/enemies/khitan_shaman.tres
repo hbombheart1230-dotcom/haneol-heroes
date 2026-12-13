@@ -18,25 +18,20 @@ script = ExtResource("2_aura")
 radius = 210.0
 field_slow_mult = 0.6
 
-[sub_resource type="Resource" id="Ring_marks"]
-script = ExtResource("mark")
-count = 6
-spread = 230.0
-radius = 70.0
-
 [sub_resource type="Resource" id="Bell_ring"]
 script = ExtResource("2_attack")
-kind = 0
+kind = 2
 anim = &"attack"
-trigger_range = 340.0
+trigger_range = 310.0
 windup = 1.1
-radius = 0.0
+radius = 320.0
+ring_inner = 160.0
 damage = 12
 cooldown = 4.0
 recovery = 0.7
 bypass_cap = true
-marks = SubResource("Ring_marks")
 move_name = "방울 울림"
+draw_tags = PackedStringArray("push")
 
 [sub_resource type="Resource" id="Swamp"]
 script = ExtResource("patch")

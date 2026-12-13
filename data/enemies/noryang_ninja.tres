@@ -57,6 +57,7 @@ leap = true
 leap_lock = 0.35
 leap_follow_speed = 380.0
 move_name = "그림자 덮치기"
+draw_tags = PackedStringArray("heavy")
 
 [sub_resource type="Resource" id="Shot_3"]
 script = ExtResource("2_attack")

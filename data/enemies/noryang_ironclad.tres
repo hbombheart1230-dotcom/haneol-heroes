@@ -68,6 +68,7 @@ damage = 20
 cooldown = 1.6
 recovery = 1.0
 bypass_cap = true
+draw_tags = PackedStringArray("heavy")
 
 [sub_resource type="Resource" id="El_charge"]
 script = ExtResource("2_attack")

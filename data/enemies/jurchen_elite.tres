@@ -75,6 +75,7 @@ bypass_cap = true
 push_distance = 200.0
 pull_time = 0.3
 move_name = "방패 밀쳐내기"
+draw_tags = PackedStringArray("push")
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")
