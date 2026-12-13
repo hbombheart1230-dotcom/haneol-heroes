@@ -9,6 +9,12 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx.tres" id="7_waki_fx_now"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx_bright.tres" id="8_waki_fx"]
 
+[ext_resource type="Resource" path="res://data/heroes/fan/gwanggaeto_quake_fan.tres" id="20_gw_fan"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_fan_land.tres" id="21_gw_fan_land"]
+[ext_resource type="Resource" path="res://data/vfx/skill/gwanggaeto_quake_landing.tres" id="22_gw_quake_land"]
+[ext_resource type="Texture2D" path="res://assets/vfx/royal_shock.png" id="23_gw_crown"]
+[ext_resource type="Texture2D" path="res://assets/vfx/stage34/gw_s4.png" id="24_gw_crack"]
+[ext_resource type="Resource" path="res://data/vfx/ramp/gwanggaeto_crown.tres" id="25_gw_crown_ramp"]
 [resource]
 script = ExtResource("1_tt")
 items = Array[Dictionary]([{
@@ -240,4 +246,102 @@ items = Array[Dictionary]([{
 "prop": "enabled",
 "res": "res://data/feel/bloom.tres",
 "values": [false, true]
+}, {
+"default": 0,
+"id": &"ggt189_skills",
+"label": "광개토 1번·3타",
+"names": ["18.9", "지금"],
+"parts": [{
+"prop": "kit:tap:fan",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [null, ExtResource("20_gw_fan")]
+}, {
+"prop": "kit:tap:radius",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [180.0, 234.0]
+}, {
+"prop": "kit:tap:stun_time",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [0.5, 0.35]
+}, {
+"prop": "kit:tap:vfx_impact",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [ExtResource("22_gw_quake_land"), ExtResource("21_gw_fan_land")]
+}, {
+"prop": "px",
+"res": "res://data/heroes/pull/gwanggaeto_third.tres",
+"values": [50.0, 25.0]
+}, {
+"prop": "radius",
+"res": "res://data/heroes/pull/gwanggaeto_third.tres",
+"values": [210.0, 150.0]
+}, {
+"prop": "grunts_only",
+"res": "res://data/heroes/pull/gwanggaeto_third.tres",
+"values": [false, true]
+}, {
+"prop": "skip_bosses",
+"res": "res://data/heroes/pull/gwanggaeto_third.tres",
+"values": [true, false]
+}],
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"ggt189_look",
+"label": "광개토 2·3번 그림",
+"names": ["18.9", "지금"],
+"parts": [{
+"prop": "kit:dash:land_ring",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [110.0, 0.0]
+}, {
+"prop": "kit:counter:cutin",
+"res": "res://data/heroes/gwanggaeto.tres",
+"values": [true, false]
+}, {
+"prop": "gather_count",
+"res": "res://data/vfx/skill/gwanggaeto_thunder_trail.tres",
+"values": [10, 0]
+}, {
+"prop": "bolt_height",
+"res": "res://data/vfx/skill/gwanggaeto_thunder_trail.tres",
+"values": [420.0, 220.0]
+}, {
+"prop": "decal",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [ExtResource("23_gw_crown"), ExtResource("24_gw_crack")]
+}, {
+"prop": "decal_spin",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [1.0, 0.0]
+}, {
+"prop": "decal_layers",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [2, 1]
+}, {
+"prop": "twist",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [0.6, 0.0]
+}, {
+"prop": "piece_count",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [10, 0]
+}, {
+"prop": "ramp",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [ExtResource("25_gw_crown_ramp"), null]
+}, {
+"prop": "glow_color",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [Color(0.42, 0.4, 0.95, 1), Color(1, 0.6, 0.2, 1)]
+}, {
+"prop": "color",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [Color(0.55, 0.52, 0.95, 1), Color(1, 0.72, 0.15, 1)]
+}, {
+"prop": "bolt_color",
+"res": "res://data/vfx/skill/gwanggaeto_conqueror.tres",
+"values": [Color(0.5, 0.5, 0.95, 1), Color(1, 0.8, 0.2, 1)]
+}],
+"values": [true, false]
 }])

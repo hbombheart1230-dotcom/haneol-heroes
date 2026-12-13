@@ -9,4 +9,4 @@ colors = PackedColorArray(0.03, 0.04, 0.02, 1, 0.15, 0.3, 0.08, 1, 0.45, 0.75, 0
 [resource]
 script = ExtResource("1_ramp")
 gradient = SubResource("g")
-slot = 7
+slot = 8

@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## 광개토 3타 끌어당기기 (사용자 12-08 '오케이', 스위치 없음): 1·2타는 그대로, 3타 내려치기 직전에 둘레 적을 약 50px 당긴 뒤 쾅.
-## 12-09 약하게 (사용자 '1번 너무 강력', 끌기 맛은 남김): 반지름·거리 줄이고 졸병만 (정예·우두머리 안 끌림).
+## 12-09 약하게 (반지름 150·거리 25·졸병만) → 12-14 '18.9 손맛' 되돌림 (사용자 '쓰는 맛이 확 떨어졌다', 메인): 210·50, 대장급만 빠짐 (정예·중장병은 끌림).
+## 시험 스위치 '광개토 1번·3타' 끔이면 12-09 값 (data/feel/test_toggles.tres).
 ## 값은 MeleePullData (data/heroes/pull/gwanggaeto_third.tres), 움직임은 EnemyLaunch, 적 배율을 따른다 (우두머리 0.1 = 거의 안 끌림).
 
 const GW := preload("res://data/heroes/gwanggaeto.tres")
@@ -9,6 +10,8 @@ const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const CHASER := preload("res://data/enemies/chaser.tres")
 const BOSS := preload("res://data/enemies/boss_general.tres")
 const ELITE := preload("res://data/enemies/cc2_frog_elite.tres")
+const MID := preload("res://data/enemies/elite_warrior.tres")  # boss_feel = 중간 우두머리
+const HEAVY := preload("res://data/enemies/heavy.tres")  # 중장병 (슈퍼아머, 배율 0.3)
 const DT := 1.0 / 60.0
 
 var player: Player
@@ -70,9 +73,10 @@ func test_data_only_gwanggaeto_third() -> void:
 	var p := GW.attack.melee_pull
 	assert_object(p).is_not_null()
 	assert_int(p.step).is_equal(3)
-	assert_float(p.px).is_less(50.0)  # 12-08 50px → 12-09 약하게
-	assert_float(p.radius).is_less(210.0)
-	assert_bool(p.grunts_only).is_true()
+	assert_float(p.px).is_equal(50.0)  # 18.9 값 (12-14 되돌림)
+	assert_float(p.radius).is_equal(210.0)
+	assert_bool(p.grunts_only).is_false()
+	assert_bool(p.skip_bosses).is_true()
 	for id in ["yi_sun_sin", "sejong", "shin_saimdang"]:
 		assert_object((load("res://data/heroes/%s.tres" % id) as HeroData).attack.melee_pull).override_failure_message(id).is_null()
 
@@ -139,10 +143,36 @@ func test_skips_flying_and_behind() -> void:
 	assert_bool(behind.launch.active()).is_false()
 
 
-## 졸병만: 정예는 같은 자리여도 안 끌린다 (12-09).
-func test_elite_not_pulled() -> void:
+## 대장급만 빠짐 (12-14): 정예(갑옷이 깨지면 — 갑옷 있는 동안은 예전처럼 안 밀림)·중장병은 배율대로 끌리고, 대장·중간 우두머리는 안 끌린다.
+func test_elite_pulled_bosses_not() -> void:
 	var elite := _enemy_at(Vector2(_pull_x(), 0), ELITE)
-	var grunt := _enemy_at(Vector2(_pull_x(), 40), CHASER)
-	assert_int(_pull_at(3)).is_equal(1)
+	var armored := _enemy_at(Vector2(_pull_x(), -80), ELITE)
+	var heavy := _enemy_at(Vector2(_pull_x(), 40), HEAVY)
+	var boss := _enemy_at(Vector2(_pull_x(), -40), BOSS)
+	var mid := _enemy_at(Vector2(_pull_x(), 80), MID)
+	for e in [elite, heavy]:
+		if e.poise:
+			e.poise.armor = 0.0  # 갑옷 깨진 정예·중장병
+	assert_bool(CritterSwat.is_boss_tier(mid)).is_true()
+	var armor_on := armored.poise != null and armored.poise.is_armored()
+	assert_int(_pull_at(3)).is_equal(2 if armor_on else 3)
+	assert_bool(elite.launch.active()).is_true()
+	assert_bool(heavy.launch.active()).is_true()
+	assert_bool(armored.launch.active()).is_equal(not armor_on)
+	assert_bool(boss.launch.active()).is_false()
+	assert_bool(mid.launch.active()).is_false()
+
+
+## 12-09 값 (졸병만)도 장치는 그대로: grunts_only면 정예도 안 끌린다 (스위치 '끔' 차례).
+func test_grunts_only_switch_still_works() -> void:
+	var a := GW.attack.duplicate() as BasicAttackData  # 공유 자원은 건드리지 않는다 (검토 12-14)
+	a.melee_pull = GW.attack.melee_pull.duplicate() as MeleePullData
+	a.melee_pull.grunts_only = true
+	atk.data = a
+	var elite := _enemy_at(Vector2(_pull_x(), 0), ELITE)
+	if elite.poise:
+		elite.poise.armor = 0.0  # 갑옷이 깨져도 졸병만이면 안 끌림
+	var n := _pull_at(3)
+	atk.data = GW.attack
+	assert_int(n).is_equal(0)
 	assert_bool(elite.launch.active()).is_false()
-	assert_bool(grunt.launch.active()).is_true()
