@@ -49,13 +49,13 @@ func _run() -> void:
 		show = null
 	var d := load(ENEMY % foe) as EnemyData
 	var at := player.global_position
-	var crowd := at + Vector2(0, -330)
+	var crowd := at + Vector2(0, -240)
 	for q in [Vector2(0, 0), Vector2(-90, 30), Vector2(90, 20), Vector2(-40, -80), Vector2(60, -70), Vector2(-150, -40),
 			Vector2(150, -30), Vector2(-260, 10), Vector2(250, 40), Vector2(-200, -120), Vector2(200, -110), Vector2(10, 90)]:
 		var e := sp.spawn_at(d, crowd + q)
 		if e:
 			e.set_physics_process(false)
-	for i in 30:
+	for i in 200:  # 물결 띠(첫째 물결)가 걷힐 때까지
 		await physics_frame
 	if OS.get_environment("HH_ALLY_DEBUG") != "":
 		var en := sp.get_child(sp.get_child_count() - 1)

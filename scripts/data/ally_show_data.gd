@@ -65,3 +65,6 @@ enum Kind { SHIPS, RIDERS, ROCKETS }
 @export var shot_color: Color = Color(0.92, 0.94, 1.0, 1.0)
 @export var puff_color: Color = Color(0.78, 0.82, 0.9, 0.75)
 @export var trail_color: Color = Color(0.85, 0.9, 1.0, 0.7)
+## 배·기병 밑 먹 그림자 (연기 칸을 어둡게, 몸 폭 × shadow_scale): 바다·흙 바닥 위에서 몸이 묻히지 않게. 알파 0이면 없음.
+@export var body_shadow: Color = Color(0.04, 0.06, 0.12, 0.0)
+@export var shadow_scale: float = 1.15

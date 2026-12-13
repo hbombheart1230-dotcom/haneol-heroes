@@ -103,6 +103,7 @@ func _draw_ships() -> void:
 		var at := AllyShowPlan.ship_anchor(_spots[i], _view, side, size, data.body_inset)
 		var bob := sin((u + i) * TAU * 0.5) * 4.0
 		if a > 0.0:
+			_shadow(at + Vector2(0, bob + size.y * 0.15), size.x, a)
 			_stamp(data.body_region, at + Vector2(0, bob), 0.0, size, Color(data.body_color, data.body_color.a * a), side > 0.0)
 		var muzzle := at + Vector2(-side * size.x * 0.42, -size.y * 0.05)
 		for k in data.shots_per_spot:
@@ -167,6 +168,7 @@ func _draw_riders() -> void:
 		var back := float(k) * data.body_gap * 0.5
 		var bob := absf(sin((u + k * 0.13) * TAU * data.bob.y)) * data.bob.x
 		var p := c + along * (head - back) + across * lane + Vector2.UP * bob
+		_shadow(p + Vector2(0, size.y * 0.2), size.x, 1.0)
 		_stamp(data.body_region, p, rot, size, data.body_color, flip)
 
 
@@ -188,6 +190,13 @@ func _draw_rockets() -> void:
 				_stamp(head, to - dir * data.shot_size.x * 0.2, dir.angle(), Vector2(data.shot_size.x * 0.45, data.shot_size.y),
 					Color(data.body_color, fade), false)
 		_impact(_spots[i], i)
+
+
+func _shadow(at: Vector2, width: float, alpha: float) -> void:
+	if data.body_shadow.a <= 0.0:
+		return
+	var w := width * data.shadow_scale
+	_stamp(data.puff_region, at, 0.0, Vector2(w, w * 0.45), Color(data.body_shadow, data.body_shadow.a * alpha), false)
 
 
 func _puff(at: Vector2, size: float, alpha: float, seed: float) -> void:
