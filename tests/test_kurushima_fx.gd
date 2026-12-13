@@ -58,18 +58,40 @@ func test_mark_plays_on_enemy_layer() -> void:
 	assert_int(fb.decals.count() if fb.decals else 0).is_equal(0)
 
 
-## 맞는 순간 세기 (hit_boost): 기본 '강하게' 1.3, 시험 스위치로 '지금' 1. 예고(windup)는 세기 없이 그대로.
-func test_hit_boost_default_strong_and_toggle_listed() -> void:
+## 세기 단계 (시험 스위치 '구루시마 효과' 지금 / 강하게 / 영웅급, 기본 강하게 — 영웅급은 와키자카만 기본, 메인 12-13): 지금 = 세기 1, 강하게 = hit_boost 1.3,
+## 영웅급 = 강하게 + 간판·필살 큰 그림 (뱃전 갈고리 쇠사슬·물기둥). 예고(windup)는 세기 없이 그대로.
+func test_grade_default_strong_and_toggle_listed() -> void:
 	var fx := load(SET) as EnemyFxSet
 	assert_float(fx.hit_boost).is_equal_approx(1.3, 0.001)
+	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.STRONG)
+	assert_object(fx.hero).is_not_null()
+	assert_object(fx.hero_mark).is_not_null()
 	var found := false
 	for it in (load(TestToggles.PATH) as TestTogglesData).items:
 		if it["id"] == &"kurushima_fx":
 			found = true
 			assert_str(it["res"]).is_equal(SET)
-			assert_float(float(it["values"][int(it["default"])])).is_equal_approx(fx.hit_boost, 0.001)
-			assert_float(float(it["values"][0])).is_equal_approx(1.0, 0.001)
+			assert_str(String(it["prop"])).is_equal("grade")
+			assert_int(int(it["values"][int(it["default"])])).is_equal(EnemyFxSet.Grade.STRONG)
+			assert_int((it["names"] as Array).size()).is_equal(3)
 	assert_bool(found).is_true()
+
+
+## 단계마다: 지금은 세기 1·영웅 칸 없음, 강하게는 세기만, 영웅급은 영웅 칸·물기둥 (같은 자원을 바꿨다 되돌림).
+func test_grade_steps() -> void:
+	var fx := load(SET) as EnemyFxSet
+	var keep := fx.grade
+	var pull := int(EnemyAttackData.Kind.PULL)
+	fx.grade = EnemyFxSet.Grade.NOW
+	assert_float(fx.boost()).is_equal_approx(1.0, 0.001)
+	assert_object(fx.hero_slot(EnemyFxSet.Slot.STRIKE, pull)).is_null()
+	fx.grade = EnemyFxSet.Grade.STRONG
+	assert_float(fx.boost()).is_equal_approx(1.3, 0.001)
+	assert_object(fx.mark_vfx(null)).is_null()
+	fx.grade = EnemyFxSet.Grade.HERO
+	assert_object(fx.hero_slot(EnemyFxSet.Slot.STRIKE, pull)).is_not_null()
+	assert_object(fx.mark_vfx(null)).is_same(fx.hero_mark)
+	fx.grade = keep
 
 
 func test_boosted_is_bigger_layered_and_cached() -> void:

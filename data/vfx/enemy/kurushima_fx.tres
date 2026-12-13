@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/kurushima_fx.png" id="3_atlas"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_fx.tres" id="4_hero"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_geyser.tres" id="5_geyser"]
 
 [sub_resource type="AtlasTexture" id="A_aura"]
 atlas = ExtResource("3_atlas")
@@ -105,6 +107,9 @@ ground_art = SubResource("A_mark")
 [resource]
 script = ExtResource("1_set")
 hit_boost = 1.3
+grade = 1
+hero = ExtResource("4_hero")
+hero_mark = ExtResource("5_geyser")
 windup = Array[ExtResource("2_vfx")]([SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura"), SubResource("V_aura")])
 strike = Array[ExtResource("2_vfx")]([null, SubResource("V_shot"), null, SubResource("V_slash"), SubResource("V_band"), SubResource("V_band"), SubResource("V_band")])
 impact = Array[ExtResource("2_vfx")]([SubResource("V_impact"), null, SubResource("V_impact"), null, SubResource("V_hit"), null, SubResource("V_hit")])

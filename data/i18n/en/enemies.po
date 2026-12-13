@@ -1307,3 +1307,99 @@ msgstr "Ink Beast Under the Vines"
 #: data/stages/guests/yodong_402.tres:name_override
 msgid "객귀 왜 수군 부장"
 msgstr "Wandering Wa Navy Vice Commander"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "칼바람 쓸기"
+msgstr "Gale Blade Sweep"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "군기 꽂기"
+msgstr "Banner Strike"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "물때 포격"
+msgstr "Tide Barrage"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "뱃전 갈고리"
+msgstr "Gunwale Hook"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "사지 돌파"
+msgstr "Death-Ground Breakout"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "불판자 길"
+msgstr "Burning Plank Road"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "말발굽 몰이"
+msgstr "Hoof Stampede"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "올가미 낚기"
+msgstr "Lasso Snare"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "천왕 눈보라"
+msgstr "Heavenly King's Blizzard"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "방패 성벽"
+msgstr "Shield Rampart"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "징 세 번"
+msgstr "Three Gong Strikes"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "방패 세우기"
+msgstr "Raise Shields"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "사냥개 풀기"
+msgstr "Loose the Hounds"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "사냥 도약"
+msgstr "Hunter's Leap"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "조이는 활 고리"
+msgstr "Tightening Bow Ring"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "목책 박기"
+msgstr "Drive the Palisade"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "연막 낙하"
+msgstr "Smoke Drop"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "화약 항아리"
+msgstr "Powder Jar"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "연못 넘치기"
+msgstr "Pond Overflow"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "혀 낚아채기"
+msgstr "Tongue Snatch"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "당랑거철"
+msgstr "Mantis Against the Cart"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "대숲 낫질"
+msgstr "Bamboo Scythe"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "덩굴 숨기"
+msgstr "Vine Hide"
+
+#: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
+msgid "도토리 벼락"
+msgstr "Acorn Thunder"

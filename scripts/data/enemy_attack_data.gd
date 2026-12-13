@@ -95,6 +95,11 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var windup_vfx: SkillVfxData
 @export var strike_vfx: SkillVfxData
 @export var impact_vfx: SkillVfxData
+## 대장 기술 이름 (예고 시작에 대장 머리 위 붓글씨, BossMoveName). 비우면 안 띄움. 화면 글은 한국어 (영어판은 Loc).
+@export var move_name: String = ""
+## 이름 크기 등급: 필살은 크게, 간판 기술은 작게 (판마다 처음 몇 번만 크게, MoveNameStyle).
+enum MoveRank { NONE, SIGNATURE, PILSAL }
+@export var move_rank: MoveRank = MoveRank.NONE
 ## 탄 겉모습 (비우면 화살 그림). 조총 = data/enemies/look/musket_ball.tres.
 @export var shot_look: ShotLookData
 
