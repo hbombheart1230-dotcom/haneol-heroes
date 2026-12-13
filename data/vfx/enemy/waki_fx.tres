@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_fx_set.gd" id="1_set"]
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waegun_fx.png" id="3_atlas"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/slash.png" id="t_slash"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/hook_band.png" id="t_hook"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/hook_snap.png" id="t_snap"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/flag_burst.png" id="t_flag"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/slash.png" id="t_slash"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/hook_band.png" id="t_hook"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/hook_snap.png" id="t_snap"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/flag_burst.png" id="t_flag"]
 [ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/flag_ground.png" id="t_ground"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/gale_ring.png" id="t_ring"]
-[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki/gale_crescent.png" id="t_cut"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/gale_ring.png" id="t_ring"]
+[ext_resource type="Texture2D" path="res://assets/vfx/enemy/waki_bright/gale_crescent.png" id="t_cut"]
 
 [sub_resource type="AtlasTexture" id="A_band"]
 atlas = ExtResource("3_atlas")
@@ -39,7 +39,7 @@ size = Vector2(10, 22)
 size_end = 0.3
 align_to_velocity = true
 stretch = 2.2
-color = Color(0.72, 0.38, 0.95, 1)
+color = Color(0.86, 0.56, 1, 1)
 color_end = Color(0.09, 0.09, 0.11, 0)
 decal = ExtResource("t_slash")
 decal_size = 420.0
@@ -48,8 +48,8 @@ decal_time = 0.62
 decal_fade_in = 0.03
 decal_align = true
 decal_layers = 1
-glow = 0.25
-glow_color = Color(0.72, 0.38, 0.95, 1)
+glow = 0.625
+glow_color = Color(0.86, 0.56, 1, 1)
 glow_size = 0.8
 piece_count = 4
 piece_sweep = 0.12
@@ -80,8 +80,8 @@ strip = ExtResource("t_hook")
 strip_width = 150.0
 strip_time = 0.7
 strip_reveal = 0.12
-glow = 0.6
-glow_color = Color(0.72, 0.38, 0.95, 1)
+glow = 1.0
+glow_color = Color(0.86, 0.56, 1, 1)
 gold_ring = false
 
 [sub_resource type="Resource" id="V_snap"]
@@ -96,7 +96,7 @@ size = Vector2(10, 22)
 size_end = 0.3
 align_to_velocity = true
 stretch = 2.2
-color = Color(0.72, 0.38, 0.95, 1)
+color = Color(0.86, 0.56, 1, 1)
 color_end = Color(0.09, 0.09, 0.11, 0)
 decal = ExtResource("t_snap")
 decal_size = 380.0
@@ -104,8 +104,8 @@ decal_grow = 1.15
 decal_time = 0.55
 decal_fade_in = 0.04
 decal_layers = 2
-glow = 0.5
-glow_color = Color(0.72, 0.38, 0.95, 1)
+glow = 1.0
+glow_color = Color(0.86, 0.56, 1, 1)
 piece_count = 8
 flicker = 0.6
 twist = 0.6
@@ -128,7 +128,7 @@ size = Vector2(10, 22)
 size_end = 0.3
 align_to_velocity = true
 stretch = 2.2
-color = Color(0.72, 0.38, 0.95, 1)
+color = Color(0.86, 0.56, 1, 1)
 color_end = Color(0.09, 0.09, 0.11, 0)
 decal = ExtResource("t_flag")
 decal_size = 420.0
@@ -136,8 +136,8 @@ decal_grow = 1.15
 decal_time = 0.85
 decal_fade_in = 0.04
 decal_layers = 2
-glow = 0.25
-glow_color = Color(0.72, 0.38, 0.95, 1)
+glow = 0.625
+glow_color = Color(0.86, 0.56, 1, 1)
 glow_size = 0.85
 piece_count = 6
 piece_pop = 0.3
@@ -163,7 +163,7 @@ size = Vector2(10, 22)
 size_end = 0.3
 align_to_velocity = true
 stretch = 2.2
-color = Color(0.72, 0.38, 0.95, 1)
+color = Color(0.86, 0.56, 1, 1)
 color_end = Color(0.09, 0.09, 0.11, 0)
 decal = ExtResource("t_ring")
 decal_size = 560.0
@@ -172,8 +172,8 @@ decal_time = 0.9
 decal_fade_in = 0.04
 decal_spin = -3.0
 decal_layers = 2
-glow = 0.3
-glow_color = Color(0.72, 0.38, 0.95, 1)
+glow = 0.75
+glow_color = Color(0.86, 0.56, 1, 1)
 glow_size = 0.9
 piece_count = 6
 piece_pop = 0.3
@@ -199,7 +199,7 @@ size = Vector2(10, 22)
 size_end = 0.3
 align_to_velocity = true
 stretch = 2.2
-color = Color(0.72, 0.38, 0.95, 1)
+color = Color(0.86, 0.56, 1, 1)
 color_end = Color(0.09, 0.09, 0.11, 0)
 decal = ExtResource("t_cut")
 decal_size = 900.0
@@ -208,8 +208,8 @@ decal_time = 0.8
 decal_fade_in = 0.03
 decal_align = true
 decal_layers = 2
-glow = 0.3
-glow_color = Color(0.72, 0.38, 0.95, 1)
+glow = 0.75
+glow_color = Color(0.86, 0.56, 1, 1)
 glow_size = 0.8
 piece_count = 6
 piece_sweep = 0.12
