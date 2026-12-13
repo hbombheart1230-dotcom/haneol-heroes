@@ -48,19 +48,20 @@ static func tick(e: Enemy, r: Dictionary, dt: float, p: Player = null) -> void:
 	_moves(e, r)
 
 
-## 고른 수 (대장 4기술 12-13): 바탕 묶음에서 고른 수의 예고가 시작될 때마다 — 간판(move_rank SIGNATURE) 수, 같은 수 연속, 고른 수 합.
+## 고른 수 (대장 4기술 12-13): 바탕 묶음에서 고른 수가 실제로 칠 때마다 (예고가 끊겨 READY로 돌아간 것은 빼고) — 간판(move_rank SIGNATURE) 수, 같은 수 연속, 고른 수 합.
 ## 이어치기(follow_up)는 묶음에 없으니 세지 않는다.
 static func _moves(e: Enemy, r: Dictionary) -> void:
 	var a := e.attack
-	var inw := a != null and a.state == EnemyAttack.State.WINDUP and a.data != null
-	if inw and not bool(r.get("_inw", false)) and a.patterns.has(a.data):
+	var prev: EnemyAttackData = r.get("_wd")
+	var now: EnemyAttackData = a.data if a != null and a.state == EnemyAttack.State.WINDUP else null
+	if prev != null and now != prev and a != null and a.state != EnemyAttack.State.READY and a.patterns.has(prev):
 		r["tops"] = int(r.get("tops", 0)) + 1
-		if a.data == r.get("_last_top"):
+		if prev == r.get("_last_top"):
 			r["rep"] = int(r.get("rep", 0)) + 1
-		r["_last_top"] = a.data
-		if a.data.move_rank == EnemyAttackData.MoveRank.SIGNATURE:
+		r["_last_top"] = prev
+		if prev.move_rank == EnemyAttackData.MoveRank.SIGNATURE:
 			r["sig"] = int(r.get("sig", 0)) + 1
-	r["_inw"] = inw
+	r["_wd"] = now
 
 
 static func line(hero: String, r: Dictionary) -> String:
