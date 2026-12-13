@@ -56,7 +56,7 @@ static func clear_current() -> void:
 
 ## 숨긴 리그 열쇠: 설정 경로 + 화면 배율 (고해상 스위치가 바뀐 뒤 다른 크기로 만든 리그를 꺼내지 않게, 클라우드 검토 12-13).
 static func key(d: Live3DHeroData) -> String:
-	return "%s@%s" % [d.resource_path, d.render_scale]
+	return "%s@%s" % [String(d.get_meta(&"live3d_src", d.resource_path)), d.render_scale]  # 고해상 사본은 원본 경로 (EnemySprite3D.SRC)
 
 
 static func pooled() -> Array:

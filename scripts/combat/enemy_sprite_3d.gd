@@ -10,7 +10,8 @@ extends EnemySprite
 const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
 const SHADER := "res://shaders/enemy_live.gdshader"
 const META := &"live3d_rig"
-const BASE_RS := &"base_render_scale"
+## 고해상 사본의 원래 설정 경로 (동작 묶음·예열 리그 열쇠는 원래 경로로).
+const SRC := &"live3d_src"
 ## 영웅 3D 그림의 공용 계산 (시트 길이, 한 칸 SpriteFrames). class_name이 없어 경로로.
 const PV3D := preload("res://scripts/player/player_view_3d.gd")
 ## 켜기 설정 (자동 로드 이름은 도구 스크립트(-s)에서 안 보여 경로로).
@@ -29,6 +30,8 @@ static var _pre_hero := ZonePreload.new()
 static var _keep: Array = []
 ## 이 판 3D 적 [설정, durations] (warm이 모으고 warm_rigs가 쓴다).
 static var _jobs: Array = []
+## 고해상 사본: "원래 경로@배율" → 사본 (판을 넘어 같은 것을 쓴다).
+static var _hires: Dictionary = {}
 
 
 ## 판 시작 (StageApply): 이 적들 가운데 3D가 준비된 것의 모델을 뒤에서 읽기 시작한다.
@@ -91,7 +94,7 @@ static func warm_rigs(parent: Node) -> void:
 	var seen := {}
 	var node: Node = (load(WARM_RIG) as GDScript).new()
 	for j in _jobs:  # 설정마다 하나 (동작 묶음은 설정마다 따로라 같은 모델을 써도 각각)
-		var path: String = (j[0] as Live3DHeroData).resource_path
+		var path: String = source_path(j[0] as Live3DHeroData) + "@%s" % (j[0] as Live3DHeroData).render_scale
 		if not seen.has(path):
 			seen[path] = true
 			node.jobs.append(j)
@@ -114,11 +117,22 @@ static func live_data(d: EnemyData) -> Live3DHeroData:
 	var l := load(data_path(d.id)) as Live3DHeroData
 	if l == null or not ResourceLoader.exists(l.model_path):
 		return null
-	if not l.has_meta(BASE_RS):  # 고해상 (12-13): 판마다 스위치에 맞춰 (캐시된 설정을 고치니 처음 값을 쥐어 둔다)
-		l.set_meta(BASE_RS, l.render_scale)
 	var hr := CommanderSize.hires(d)
-	l.render_scale = hr if hr > 0.0 else float(l.get_meta(BASE_RS))
-	return l
+	if hr <= 0.0 or is_equal_approx(hr, l.render_scale):
+		return l
+	# 고해상 (12-13): 캐시된 공유 설정은 고치지 않고 배율마다 사본 하나 (붙은 리그·다른 적과 값이 어긋나지 않게, 클라우드 검토)
+	var k := "%s@%s" % [l.resource_path, hr]
+	if not _hires.has(k):
+		var c := l.duplicate() as Live3DHeroData
+		c.render_scale = hr
+		c.set_meta(SRC, l.resource_path)
+		_hires[k] = c
+	return _hires[k]
+
+
+## 원래 설정 경로 (고해상 사본이면 원본 경로).
+static func source_path(l: Live3DHeroData) -> String:
+	return String(l.get_meta(SRC, l.resource_path))
 
 
 ## EnemySprite.setup 뒤: 켜져 있고 3D가 준비된 적이면 리그를 붙이고 스프라이트를 3D 화면 한 칸으로 바꾼다.

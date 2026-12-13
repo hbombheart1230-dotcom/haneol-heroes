@@ -77,7 +77,10 @@ func test_elapsed_counts_skipped_physics_steps() -> void:
 	e.set_meta(EnemyGait.FRAME, now - 2)
 	assert_float(EnemyGait.elapsed(e)).is_equal_approx(dt * 2.0, 0.00001)
 	e.set_meta(EnemyGait.FRAME, now - 50)
-	assert_float(EnemyGait.elapsed(e)).is_equal_approx(dt * float(EnemyGait.MAX_CATCHUP), 0.00001)
+	assert_float(EnemyGait.elapsed(e)).is_equal_approx(dt * float(EnemyMotionData.get_default().gait_max_catchup), 0.00001)
+	assert_float(EnemyGait.elapsed(e)).is_equal_approx(dt, 0.00001)  # 같은 걸음에 또 불러도 한 걸음 (0이 되지 않게)
+	e.remove_meta(EnemyGait.FRAME)
+	assert_float(EnemyGait.elapsed(e)).is_equal_approx(dt, 0.00001)  # 처음 부르면 한 걸음
 	e.free()
 
 

@@ -79,6 +79,14 @@ func test_warm_key_follows_render_scale() -> void:
 	HitRecordLog.force = true
 	GameSettings.test_toggles["commander_size"] = 1  # 지금 (고해상 끔)
 	TestToggles.apply()
-	var lo := Warm.key(EnemySprite3D.live_data(WAKI))
+	var lo_d := EnemySprite3D.live_data(WAKI)
+	var lo := Warm.key(lo_d)
 	assert_str(lo).is_not_equal(hi)
-	assert_str(lo).ends_with("@2.0")
+	assert_float(lo_d.render_scale).is_equal(2.0)  # 원본 그대로
+	GameSettings.test_toggles["commander_size"] = 0  # 지금+고해상으로 되돌림
+	TestToggles.apply()
+	var hi_d := EnemySprite3D.live_data(WAKI)
+	assert_str(Warm.key(hi_d)).is_equal(hi)
+	assert_float(lo_d.render_scale).is_equal(2.0)  # 공유 원본은 고치지 않는다 (고해상은 사본)
+	assert_object(hi_d).is_not_same(lo_d)
+	assert_str(EnemySprite3D.source_path(hi_d)).is_equal(lo_d.resource_path)

@@ -7,8 +7,6 @@ extends RefCounted
 const META := &"enemy_gait"
 const LAST := &"enemy_gait_v"
 const FRAME := &"enemy_gait_f"
-## 건너뛴 걸음을 한 번에 따라잡는 상한 (잡몹은 두 걸음에 한 번 그림 갱신, 클라우드 검토 12-13).
-const MAX_CATCHUP := 4
 
 
 static func of(e: Enemy) -> MoveBody:
@@ -22,12 +20,13 @@ static func of(e: Enemy) -> MoveBody:
 	return b
 
 
-## 지난 tick 뒤 흐른 물리 시간: 그림 갱신이 걸음을 건너뛰어도 몸무게 시간은 제 속도로 (최대 MAX_CATCHUP 걸음).
+## 지난 tick 뒤 흐른 물리 시간: 그림 갱신이 걸음을 건너뛰어도 몸무게 시간은 제 속도로 (최대 gait_max_catchup 걸음).
+## EnemySprite.update에서만 부른다 (부를 때마다 지난 걸음 표시를 옮긴다). 처음 부르면 한 걸음.
 static func elapsed(e: Enemy) -> float:
 	var now := Engine.get_physics_frames()
 	var last := int(e.get_meta(FRAME, now - 1))
 	e.set_meta(FRAME, now)
-	return e.get_physics_process_delta_time() * float(clampi(now - last, 1, MAX_CATCHUP))
+	return e.get_physics_process_delta_time() * float(clampi(now - last, 1, maxi(EnemyMotionData.get_default().gait_max_catchup, 1)))
 
 
 ## 한 틱 (EnemySprite.update, run 동작일 때만 걸음을 센다). 바쁜(공격·맞음·쓰러짐) 동안은 선 자세로.

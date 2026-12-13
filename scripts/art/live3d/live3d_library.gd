@@ -57,7 +57,8 @@ static func has_built(d: Live3DHeroData) -> bool:
 
 
 static func _key(d: Live3DHeroData) -> String:
-	return d.resource_path if d.resource_path != "" else str(d.get_instance_id())
+	var p := String(d.get_meta(&"live3d_src", d.resource_path))  # 고해상 사본도 원본과 같은 동작 묶음 (EnemySprite3D.SRC)
+	return p if p != "" else str(d.get_instance_id())
 
 
 static func _source(ap: AnimationPlayer, file: String, src: String, sources: Dictionary) -> Animation:
