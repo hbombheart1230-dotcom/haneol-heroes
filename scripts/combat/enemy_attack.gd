@@ -144,7 +144,7 @@ func set_patterns(p_patterns: Array) -> void:
 	if not patterns.is_empty():
 		data = patterns[0]
 		if pick_by_range:
-			data = BossPatternPicker.pick(fresh_patterns(), last_kind, INF, randf())
+			data = pick_next(INF)
 
 
 ## seconds초 동안 새 예고를 시작하지 않는다 (더 긴 쪽 유지).
@@ -250,15 +250,15 @@ func _next_pattern(dist: float, chain: bool = true) -> void:
 		_restart_chain = false
 		data = ChainRestart.next(self, dist)
 	elif pick_by_range and not patterns.is_empty():
-		data = BossPatternPicker.pick(fresh_patterns(), last_kind, dist, randf())
+		data = pick_next(dist)
 	elif patterns.size() > 1:
 		_pattern_index = (_pattern_index + 1) % patterns.size()
 		data = patterns[_pattern_index]
 
 
-## 다시 쓰기 기다림이 지난 공격들 (BossPatternPicker.fresh).
-func fresh_patterns() -> Array:
-	return BossPatternPicker.fresh(patterns, used_at, age)
+## 고르기 (BossPatternPicker.pick + 다시 쓰기 기다림 used_at).
+func pick_next(dist: float) -> EnemyAttackData:
+	return BossPatternPicker.pick(patterns, last_kind, dist, randf(), used_at, age)
 
 
 ## 예고 중 원 밖으로 대시해 나가는 순간 바로 회피 처리 (판정은 EnemyAttackHit).

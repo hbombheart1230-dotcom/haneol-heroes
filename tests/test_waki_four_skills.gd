@@ -226,6 +226,13 @@ func test_flag_waits_before_reuse() -> void:
 	assert_array(BossPatternPicker.fresh(d.patterns, used, 20.0)).not_contains([flag])
 	assert_array(BossPatternPicker.fresh(d.patterns, used, 10.0 + flag.reuse_after)).contains([flag])
 	assert_array(BossPatternPicker.fresh([flag], used, 11.0)).contains_exactly([flag])  # 다 걸리면 그대로
+	# 같은 공격 연속 금지가 먼저: 3연 베기 뒤 가까이(갈고리 min_range 안)서 군기가 기다리면 갈고리를 가까이서라도, 군기·3연 베기 아님
+	var c3: EnemyAttackData = (d.patterns[0] as EnemyAttackData).follow_up.follow_up
+	var last := BossPatternPicker.shape_of(c3)
+	for r in [0.0, 0.5, 0.99]:
+		var got := BossPatternPicker.pick(d.patterns, last, 100.0, r, used, 20.0)
+		assert_str(got.move_name).is_equal("갈고리 당기기")
+	assert_str(BossPatternPicker.pick(d.patterns, last, 100.0, 0.5, used, 60.0).move_name).is_equal("군기 꽂기")  # 기다림 끝: 가까우면 군기
 
 
 ## 검토 12-13: 필살 상태가 안 풀려도 부르기 줄·사격 기다림은 crowd_hold_max초에서 끝난다.

@@ -58,7 +58,7 @@ func test_dodging_and_punishing_wins() -> void:
 			var prev: EnemyAttackData = w[i - 1]
 			if prev.follow_up == w[i]:
 				continue  # 군령 이어치기 (격노 3연 돌진 포함)
-			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("same attack twice at %d" % i).is_not_equal(int(prev.kind))
+			assert_int(int((w[i] as EnemyAttackData).kind)).override_failure_message("same attack twice at %d (%s %s → %s %s)" % [i, prev.resource_name, prev.move_name, w[i].resource_name, w[i].move_name]).is_not_equal(int(prev.kind))
 
 
 ## 접촉 피해 없이 예고 공격만 (보고용: 공격 박자가 받는 피해).

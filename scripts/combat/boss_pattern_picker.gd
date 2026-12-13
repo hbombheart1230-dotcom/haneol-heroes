@@ -19,14 +19,19 @@ static func repeats(a: EnemyAttackData, last_kind: int) -> bool:
 
 
 ## 다시 쓰기 기다림 (EnemyAttackData.reuse_after): used_at[공격] = 마지막으로 친 때(now와 같은 시계). 다 걸리면 list 그대로.
+## pick 안에서는 같은 종류 빼기 뒤에 건다 — 같은 공격 연속 금지가 먼저. 가까워 갈고리(min_range)가 못 나가고 군기가 기다리면
+## 갈고리를 가까이서라도 (예전엔 군기가 가까울 때 유일한 다른 수라 판마다 10~14번, boss_sim 같은 공격 연속 12-13).
 static func fresh(list: Array, used_at: Dictionary, now: float) -> Array:
-	var ok: Array = list.filter(func(a: EnemyAttackData) -> bool:
-		return a.reuse_after <= 0.0 or not used_at.has(a) or now - float(used_at[a]) >= a.reuse_after)
+	var ok: Array = list.filter(func(a: EnemyAttackData) -> bool: return _ready(a, used_at, now))
 	return ok if not ok.is_empty() else list
 
 
+static func _ready(a: EnemyAttackData, used_at: Dictionary, now: float) -> bool:
+	return a.reuse_after <= 0.0 or not used_at.has(a) or now - float(used_at[a]) >= a.reuse_after
+
+
 ## list: EnemyAttackData 배열, last_kind: 바로 전 공격 꼴 (shape_of, -1 = 없음), dist: 영웅까지 거리, roll: 0~1 난수.
-static func pick(list: Array, last_kind: int, dist: float, roll: float) -> EnemyAttackData:
+static func pick(list: Array, last_kind: int, dist: float, roll: float, used_at: Dictionary = {}, now: float = 0.0) -> EnemyAttackData:
 	if list.is_empty():
 		return null
 	var usable: Array = list.filter(func(a: EnemyAttackData) -> bool: return dist >= a.min_range)  # 멀 때만 쓰는 공격
@@ -40,6 +45,12 @@ static func pick(list: Array, last_kind: int, dist: float, roll: float) -> Enemy
 		pool = usable.filter(func(a: EnemyAttackData) -> bool: return shape_of(a) != last_kind)
 	if pool.is_empty():
 		pool = usable
+	if not used_at.is_empty():  # 다시 쓰기 기다림: 기다리는 것만 남으면 거리 조건(min_range) 없이 다른 종류 중 준비된 것 — 그것도 없으면 그대로
+		var ok: Array = pool.filter(func(a: EnemyAttackData) -> bool: return _ready(a, used_at, now))
+		if ok.is_empty():
+			ok = list.filter(func(a: EnemyAttackData) -> bool: return int(a.kind) != last_k and _ready(a, used_at, now))
+		if not ok.is_empty():
+			pool = ok
 	var near: Array = pool.filter(func(a: EnemyAttackData) -> bool: return dist <= a.trigger_range)
 	if near.is_empty():
 		var far: EnemyAttackData = pool[0]
