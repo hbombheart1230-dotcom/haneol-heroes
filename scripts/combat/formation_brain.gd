@@ -135,7 +135,7 @@ func tick(delta: float) -> void:
 	var arrived := _move_anchor(delta, player, walk_in)
 	cycle.tick(delta, arrived and not walk_in, ready, walk_in)
 	if cycle.entered == FormationCycle.Phase.MOVE:
-		walk.stall = 0.0
+		walk.new_cycle()
 	if cycle.entered == FormationCycle.Phase.MOVE and player:
 		_face(player.global_position)
 	if cycle.entered == FormationCycle.Phase.AIM:

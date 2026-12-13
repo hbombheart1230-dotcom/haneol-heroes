@@ -28,6 +28,10 @@ extends Resource
 @export var member_follow_mult: float = 1.1
 ## 걸어 들어오는 가운데가 이 초 넘게 나아가지 못하면(걸을 수 있는 곳 끝) 이번 주기는 예전처럼 멈춤 → 겨눔.
 @export var walk_in_stall: float = 1.0
+## 한 틱에 기대 거리의 이 몫보다 덜 나아가면 막힌 것으로 센다.
+@export var stall_progress: float = 0.25
+## 한 주기에 걸어 들어오기는 이 초까지 (구성원이 자리로 못 가도 멈춤에 갇히지 않게).
+@export var walk_in_max: float = 6.0
 ## 가운데는 화면 안이어도 살아 있는 구성원 이 몫 이상이 화면 밖이고 영웅과 stop_range보다 멀면 걸어 들어온다 (12-13 다음 손잡이).
 ## 0 = 끔 (가운데만 봄). 시뮬 짝 끔: HH_AP_MEMBERS_IN_OFF=1.
 @export var members_off_ratio: float = 0.5
