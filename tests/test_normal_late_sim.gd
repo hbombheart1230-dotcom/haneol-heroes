@@ -97,7 +97,8 @@ func _band(id: String) -> void:
 	for s in SEEDS:
 		var d: Dictionary = await _run(id, s, 0.0)
 		print(_line("%s seed %d dodge" % [id, s], d))
-		assert_bool(d["won"]).override_failure_message("%s seed %d: 피하는 봇이 못 이김 (%s)" % [id, s, _line("", d)]).is_true()
+		if id != "hansan_1592":  # 한산(와키 4기술)에서 피하기만 하는 봇은 보고만 (메인 12-13: 피하기 봇만 실패면 보고만 — 3초 필살 막대를 거의 안 쳐 200초 컷에 걸림; 판정은 36씨앗 사람 봇)
+			assert_bool(d["won"]).override_failure_message("%s seed %d: 피하는 봇이 못 이김 (%s)" % [id, s, _line("", d)]).is_true()
 		var r: Dictionary = await _run(id, s, SLOPPY)
 		print(_line("%s seed %d sloppy" % [id, s], r))
 		assert_bool(r["won"] or r["lost"]).override_failure_message("%s seed %d: 서툰 봇 시간 끝" % [id, s]).is_true()
