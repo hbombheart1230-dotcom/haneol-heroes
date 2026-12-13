@@ -1,11 +1,11 @@
 extends GdUnitTestSuite
-## 대마도 소다 영웅급 기술 효과 (메인 12-13): 간판 '화약 항아리' = 가운데 빈 항아리 조각·화약 연기 고리, 필살 '연막 낙하' = 가운데 빈 먹 연기 고리.
+## 대마도 소다 영웅급 기술 효과 (메인 12-13, 12-14 4기술: ① 해적칼 쓸기 먹 연기 부채꼴 · ② 올가미 줄 띠, 기본 영웅급): 간판 '화약 항아리' = 가운데 빈 항아리 조각·화약 연기 고리, 필살 '연막 낙하' = 가운데 빈 먹 연기 고리.
 ## 빨강(예고 전용)·금색(무력화 전용) 없음, 빛무리 없음. 겉모습만 (판정·시간은 test_boss_* 몫).
 
 const BOSS := "res://data/enemies/tsushima_pirate_chief.tres"
 const JAR := "res://data/vfx/enemy/tsushima_jar_ring.tres"
 const SMOKE := "res://data/vfx/enemy/tsushima_smoke_ring.tres"
-const ART := ["smoke_ring", "jar_ring"]
+const ART := ["smoke_ring", "jar_ring", "sweep", "snare"]
 
 
 ## 데이터 안의 공격 하나 (sub_resource id로): 우두머리 데이터에 매달린 자원을 따라가며 찾는다.
@@ -31,7 +31,7 @@ func _attack(id: String) -> EnemyAttackData:
 
 
 func test_jar_and_smoke_rings_and_names() -> void:
-	for id in ["T_jar", "T_jar_charge"]:
+	for id in ["T_jar"]:  # 4기술 (12-14): 항아리 하나 (옛 항아리→돌진 이음은 뺌)
 		var d := _attack(id)
 		assert_object(d).override_failure_message(id).is_not_null()
 		assert_object(d.impact_vfx).is_same(load(JAR))
@@ -42,11 +42,14 @@ func test_jar_and_smoke_rings_and_names() -> void:
 	assert_str(b.move_name).is_equal("연막 낙하")
 	assert_bool(BossMoveName.is_big_beat(b)).is_true()
 	var fx := load("res://data/vfx/enemy/tsushima_fx.tres") as EnemyFxSet
-	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.STRONG)  # 기본 강하게, 영웅급은 시험 스위치 (메인 12-13)
-	assert_object(EnemyAttackFx.pick(_attack("T_jar"), fx, EnemyFxSet.Slot.IMPACT)).is_not_same(load(JAR))
-	fx.grade = EnemyFxSet.Grade.HERO
+	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.HERO)  # 기본 영웅급 (메인 12-14 '영웅급으로 올려 전부')
 	assert_object(EnemyAttackFx.pick(_attack("T_jar"), fx, EnemyFxSet.Slot.IMPACT)).is_same(load(JAR))
+	assert_object(fx.hero_slot(EnemyFxSet.Slot.STRIKE, int(EnemyAttackData.Kind.CONE))).is_not_null()  # ① 해적칼 쓸기
+	assert_object(fx.hero_slot(EnemyFxSet.Slot.STRIKE, int(EnemyAttackData.Kind.THRUST)).strip).is_not_null()  # ② 올가미 줄
 	fx.grade = EnemyFxSet.Grade.STRONG
+	assert_object(EnemyAttackFx.pick(_attack("T_jar"), fx, EnemyFxSet.Slot.IMPACT)).is_not_same(load(JAR))
+	assert_object(fx.hero_slot(EnemyFxSet.Slot.STRIKE, int(EnemyAttackData.Kind.CONE))).is_null()
+	fx.grade = EnemyFxSet.Grade.HERO
 	assert_int(b.move_rank).is_equal(EnemyAttackData.MoveRank.PILSAL)
 	for p in [JAR, SMOKE]:
 		var v := load(p) as SkillVfxData
@@ -70,5 +73,7 @@ func test_art_has_no_red_or_gold_and_hollow() -> void:
 				elif c.r > 0.66 and c.g > 0.47 and c.b < 0.35:
 					bad += 1  # 금색
 		assert_int(bad).override_failure_message(n).is_equal(0)
+		if n in ["sweep", "snare"]:
+			continue  # 부채꼴·줄은 가운데가 비지 않아도 됨
 		assert_float(img.get_pixel(64, 64).a).override_failure_message(n).is_less(0.05)
 		assert_float(img.get_pixel(64 + 24, 64).a).override_failure_message(n).is_less(0.05)

@@ -1483,3 +1483,15 @@ msgstr "Overhead Smash"
 #: data/enemies/draw/shimazu_four_pool.tres:draw_name
 msgid "베고 내려찍기"
 msgstr "Cut and Smash"
+
+#: data/enemies/tsushima_pirate_chief.tres (소다 ① 기본기, 도감용, 메인 12-14)
+msgid "해적칼 쓸기"
+msgstr "Pirate Cutlass Sweep"
+
+#: data/enemies/tsushima_pirate_chief.tres (소다 ② 거리 기술, 도감용, 메인 12-14)
+msgid "올가미 던지기"
+msgstr "Snare Throw"
+
+#: data/enemies/draw/soda_four_pool.tres:draw_name
+msgid "쓸고 돌진"
+msgstr "Sweep and Charge"
