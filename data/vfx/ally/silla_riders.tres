@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AllyShowData" format=3]
+
+; 신라 원군 기병 돌격의 모습 (12-13 안 C 1단계): 기병 무리가 줄을 따라 영웅 쪽 끝에서 적 쪽으로 화면을 가로지르고, 지나간 자리에 먼지·말발굽 자취.
+[ext_resource type="Script" path="res://scripts/data/ally_show_data.gd" id="1_s"]
+[ext_resource type="Texture2D" path="res://assets/vfx/ally/ally_fx.png" id="2_a"]
+
+[resource]
+script = ExtResource("1_s")
+kind = 1
+atlas = ExtResource("2_a")
+body_region = Rect2(512, 0, 512, 352)
+shot_region = Rect2(512, 544, 128, 128)
+puff_region = Rect2(768, 352, 256, 256)
+trail_region = Rect2(0, 544, 512, 64)
+body_width = 250.0
+body_count = 3
+body_gap = 170.0
+sweep_time = 1.1
+bob = Vector2(7, 3.5)
+trail_width = 22.0
+puff_count = 0
+puff_size = 95.0
+puff_life = 0.8
+puff_grow = 1.6
+dust_step = 110.0
+body_color = Color(1, 1, 1, 1)
+puff_color = Color(0.8, 0.79, 0.76, 0.65)
+trail_color = Color(0.3, 0.33, 0.42, 0.55)

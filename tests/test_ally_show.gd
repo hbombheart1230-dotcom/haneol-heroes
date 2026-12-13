@@ -1,0 +1,150 @@
+extends GdUnitTestSuite
+## 아군 사건 모습 (AllyShowData·AllyShowPlan·AllyShow, 메인 12-13 안 C 1단계): 모습은 보이기만 하고 판정·박자·자리는 그대로,
+## 쉬는 동안엔 안 그린다, 아군 세 사건은 쪽빛 옅은 예고 + 모습이 붙어 있다.
+
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const YI := preload("res://data/heroes/yi_sun_sin.tres")
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+const VIEW := Rect2(-360, -640, 720, 1280)
+const ALLY_EVENTS := ["hansan_allied_barrage", "silla_cavalry", "gyeongbok_singijeon"]
+
+
+func after_test() -> void:
+	for n in get_children():
+		if n is StageHazards:
+			n.free()
+
+
+func _host() -> StageHazards:
+	var hz := StageHazards.new()
+	add_child(hz)
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	h.max = 100
+	h.current = 100
+	p.add_child(h)
+	add_child(p)
+	p.hero = YI
+	p.set_physics_process(false)
+	hz.player = p
+	return hz
+
+
+func _enemy(pos: Vector2, managed: bool = true) -> Enemy:
+	var e: Enemy = ENEMY_SCENE.instantiate()
+	e.data = SOLDIER
+	add_child(auto_free(e) if managed else e)
+	e.set_physics_process(false)
+	e.global_position = pos
+	e.health.max = 999
+	e.health.current = 999
+	return e
+
+
+func _event(name: String) -> BattleEventData:
+	return load("res://data/stages/hazards/%s.tres" % name) as BattleEventData
+
+
+func test_ally_events_are_indigo_faint_and_have_a_show() -> void:
+	for n: String in ALLY_EVENTS:
+		var d := _event(n)
+		assert_int(d.side).is_equal(BattleEventData.Camp.ALLY)
+		assert_object(d.show).override_failure_message(n).is_not_null()
+		assert_object(d.show.atlas).override_failure_message(n).is_not_null()
+		assert_float(d.rim_alpha).is_less(0.6)
+		var c := d.tell_color()
+		assert_float(c.b).override_failure_message(n).is_greater(c.r + 0.3)  # 쪽빛: 빨강(적 예고)·금(무력화 성공) 아님
+	assert_int(_event("silla_cavalry").show.kind).is_equal(AllyShowData.Kind.RIDERS)
+	assert_int(_event("hansan_allied_barrage").show.kind).is_equal(AllyShowData.Kind.SHIPS)
+	assert_int(_event("gyeongbok_singijeon").show.kind).is_equal(AllyShowData.Kind.ROCKETS)
+
+
+func test_ships_sit_on_both_flanks_inside_the_view_height() -> void:
+	var size := Vector2(200, 120)
+	var mixed := AllyShowPlan.ship_sides(PackedVector2Array([Vector2(-200, 0), Vector2(150, 0)]), VIEW)
+	assert_array(Array(mixed)).is_equal([-1.0, 1.0])  # 가까운 쪽 가장자리
+	var one_side := AllyShowPlan.ship_sides(PackedVector2Array([Vector2(0, 0), Vector2(130, 0), Vector2(60, 0)]), VIEW)
+	assert_array(Array(one_side)).is_equal([1.0, -1.0, 1.0])  # 모두 한쪽이면 하나 걸러 반대 날개 (12-13 촬영: 셋 다 오른쪽이던 것)
+	var at := AllyShowPlan.ship_anchor(Vector2(0, -2000), VIEW, -1.0, size, 0.0)
+	assert_float(at.x).is_equal_approx(-260.0, 0.01)
+	assert_float(at.y).is_greater_equal(VIEW.position.y)
+
+
+func test_shots_land_exactly_at_the_strike() -> void:
+	assert_float(AllyShowPlan.flight_ratio(-0.6, 0.6)).is_equal_approx(0.0, 0.001)
+	assert_float(AllyShowPlan.flight_ratio(-0.3, 0.6)).is_equal_approx(0.5, 0.001)
+	assert_float(AllyShowPlan.flight_ratio(0.0, 0.6)).is_equal(-1.0)  # 닿은 뒤엔 날지 않는다
+	var from := Vector2(0, 0)
+	var to := Vector2(300, 0)
+	assert_vector(AllyShowPlan.arc_point(from, to, 1.0, 100.0)).is_equal_approx(to, Vector2(0.01, 0.01))
+	assert_float(AllyShowPlan.arc_point(from, to, 0.5, 100.0).y).is_equal_approx(-100.0, 0.01)  # 위로 솟는다
+
+
+func test_riders_cross_the_line_center_at_the_strike() -> void:
+	assert_float(AllyShowPlan.sweep_offset(0.0, 600.0, 1.0)).is_equal(0.0)
+	assert_float(AllyShowPlan.sweep_offset(0.5, 600.0, 1.0)).is_equal_approx(600.0, 0.01)
+	assert_bool(AllyShowPlan.sweeping(-0.6, 1.0, 0.0)).is_false()
+	assert_bool(AllyShowPlan.sweeping(0.2, 1.0, 0.0)).is_true()
+
+
+func test_puff_fades_and_alpha_envelope() -> void:
+	assert_float(AllyShowPlan.puff(-0.1, 1.0, 1.5).x).is_less(0.0)
+	assert_float(AllyShowPlan.puff(1.1, 1.0, 1.5).x).is_less(0.0)
+	assert_float(AllyShowPlan.puff(0.5, 1.0, 1.5).y).is_greater(0.0)
+	assert_float(AllyShowPlan.body_alpha(-1.3, 1.3, 0.3, 0.3, 0.7)).is_equal(0.0)  # 예고 시작
+	assert_float(AllyShowPlan.body_alpha(-0.5, 1.3, 0.3, 0.3, 0.7)).is_equal(1.0)
+	assert_float(AllyShowPlan.body_alpha(1.1, 1.3, 0.3, 0.3, 0.7)).is_equal(0.0)  # 친 뒤 바램
+
+
+func test_show_follows_the_event_and_rests_at_zero() -> void:
+	for n: String in ALLY_EVENTS:
+		var hz := _host()
+		var d := _event(n)
+		hz.setup([d] as Array[StageHazardData])
+		var ev := hz.get_child(0) as BattleEvent
+		var show := ev.get_node_or_null("AllyShow") as AllyShow
+		assert_object(show).override_failure_message(n).is_not_null()
+		show._physics_process(0.016)
+		assert_bool(show.active()).is_false()  # 쉬는 동안 안 그린다
+		var foe := _enemy(Vector2(0, -300), false)
+		ev.begin_warn()
+		ev.clock.warn = d.warn_time
+		show._physics_process(0.016)
+		assert_bool(show.active()).is_true()
+		assert_float(show.u).is_less(0.0)
+		ev.clock.warn = -1.0
+		ev.strike()
+		show._physics_process(0.016)
+		assert_float(show.u).is_equal(0.0)  # 치는 순간 = 0
+		for i in 400:
+			show._physics_process(0.016)
+		assert_bool(show.active()).override_failure_message(n).is_false()  # 다 그린 뒤 다시 쉼
+		foe.free()
+		hz.free()
+
+
+func test_show_does_not_change_the_strike_or_the_spots() -> void:
+	var results := []
+	for with_show in [true, false]:
+		var hz := _host()
+		var d := _event("hansan_allied_barrage").duplicate() as BattleEventData
+		if not with_show:
+			d.show = null
+		hz.setup([d] as Array[StageHazardData])
+		var ev := hz.get_child(0) as BattleEvent
+		var es: Array[Enemy] = [_enemy(Vector2(0, -300), false), _enemy(Vector2(40, -280), false), _enemy(Vector2(-200, -100), false)]
+		hz.player.global_position = Vector2.ZERO
+		ev.begin_warn()
+		var spots := ev.spots.duplicate()
+		ev.strike()
+		var hp := []
+		for e in es:
+			hp.append(e.health.current)
+		results.append([spots, ev.last_enemy_hits, hp])
+		for e in es:
+			e.free()
+		hz.free()
+	assert_array(results[0][0]).is_equal(results[1][0])  # 자리 고르기 rng 그대로
+	assert_int(results[0][1]).is_equal(results[1][1])
+	assert_array(results[0][2]).is_equal(results[1][2])

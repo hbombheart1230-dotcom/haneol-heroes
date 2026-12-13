@@ -5,7 +5,7 @@ extends StageHazardData
 ## 사건끼리는 한 번에 하나만 예고하고, 친 뒤 rest_after초는 다른 사건도 쉰다 (StageHazards.event_free).
 ## 우두머리 큰 한 방(BossHush.big_tell, 큰 박자 포함) 동안엔 새 예고를 시작하지 않는다.
 
-## 누구 편인가: 예고 색이 따른다 (빨강은 적 예고 전용 — ENEMY만 빨강, ALLY 금, BOTH 먹).
+## 누구 편인가: 예고 색이 따른다 (빨강은 적 예고 전용 — ENEMY만 빨강, ALLY 쪽빛, BOTH 먹).
 enum Camp { ALLY, ENEMY, BOTH }
 ## 누구를 치는가.
 enum Hits { ENEMIES, HERO, ALL }
@@ -13,6 +13,9 @@ enum Hits { ENEMIES, HERO, ALL }
 enum Shape { CIRCLE, LINE, AREA }
 ## 어디를 노리는가: 영웅 자리 / 적이 가장 많이 몰린 곳 / 화면 안 아무 곳.
 enum Aim { HERO, CROWD, VIEW }
+
+## 아군 쪽빛 (쪽 물감 남색). 금(무력화 성공)·빨강(적 예고)과 겹치지 않게 (메인 12-13).
+const ALLY_INDIGO := Color(0.3, 0.46, 0.78)
 
 @export var side: Camp = Camp.ENEMY
 @export var hits: Hits = Hits.ALL
@@ -65,11 +68,15 @@ enum Aim { HERO, CROWD, VIEW }
 @export var linger_slide: float = 0.0
 
 @export_group("그림")
-## 예고 색 (편에 맞춰: 적 인주 빨강 / 아군 금 / 양날 먹). 비면 편 기본색.
+## 예고 색 (편에 맞춰: 적 인주 빨강 / 아군 쪽빛 / 양날 먹). 비면 편 기본색. 금색은 무력화 성공 전용이라 쓰지 않는다 (12-13).
 @export var warn_color: Color = Color(0, 0, 0, 0)
 @export var fill_alpha: Vector2 = Vector2(0.1, 0.32)
 @export var rim_width: float = 16.0
 @export var flash_time: float = 0.25
+## 테 진하기 (0~1). 아군 사건은 영웅을 해치지 않으니 옅게 (12-13).
+@export var rim_alpha: float = 0.85
+## 누가 하는지 보이는 모습 (배·기병·신기전, AllyShowData). 비면 먹 번짐·테만.
+@export var show: AllyShowData
 
 
 func make() -> Node2D:
@@ -84,7 +91,7 @@ func tell_color() -> Color:
 		Camp.ENEMY:
 			return TelegraphStyleData.default().seal_dull
 		Camp.ALLY:
-			return Color(0.86, 0.66, 0.24)
+			return ALLY_INDIGO
 	return Color(0.09, 0.09, 0.11)
 
 

@@ -1,0 +1,201 @@
+class_name AllyShow
+extends Node2D
+## 아군 사건의 모습 (AllyShowData, 메인 12-13 안 C 1단계): BattleEvent의 예고·치는 순간을 따라 배·기병·신기전을 그린다.
+## 판정·피해·박자는 건드리지 않는다 — 사건 노드의 자리(spots)·방향(angle)·예고 시계를 읽기만 한다. 흩음은 따로 둔 rng라
+## 사건 rng(자리 고르기) 순서도 그대로. 한 노드·한 아틀라스라 그리기가 묶이고, 쉬는 동안엔 아무것도 안 그린다.
+
+const HOLD := 0.3
+
+var data: AllyShowData
+var ev: BattleEvent
+## 치는 순간 = 0인 시간 (예고 중 음수, 친 뒤 양수). INF = 쉬는 중.
+var u: float = INF
+var _spots := PackedVector2Array()
+var _angle: float = 0.0
+var _view := Rect2()
+var _dir: float = 1.0
+var _jit := PackedVector2Array()
+var _stag := PackedFloat32Array()
+var _seen_strikes: int = 0
+var _was_warning := false
+var _after: float = 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
+	data = d
+	ev = owner_event
+	name = "AllyShow"
+	_rng.seed = 7_013
+	_after = AllyShowPlan.after_window(d)
+	z_as_relative = false
+	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
+
+
+## 지금 무엇이든 그리는 중인가 (시험·그리기 비용 도구).
+func active() -> bool:
+	return u != INF
+
+
+func _physics_process(delta: float) -> void:
+	if ev == null:
+		return
+	var warning := ev.clock.warning()
+	if warning and not _was_warning:
+		_begin()
+	_was_warning = warning
+	var was := active()
+	if warning:
+		u = ev.clock.warn_elapsed() - ev.data.warn_time
+	elif ev.strikes != _seen_strikes:
+		_seen_strikes = ev.strikes
+		u = 0.0
+	elif active():
+		u += delta
+		if u > _after:
+			u = INF
+	if active() or was:
+		queue_redraw()
+
+
+## 예고 시작: 자리·방향·화면을 붙잡고 흩음을 굴린다.
+func _begin() -> void:
+	_spots = ev.spots.duplicate()
+	_angle = ev.angle
+	_view = ev.host.view_rect() if ev.host else Rect2(-360, -640, 720, 1280)
+	_seen_strikes = ev.strikes
+	var n := _spots.size() * maxi(data.shots_per_spot, 1)
+	_jit.resize(n)
+	_stag.resize(n)
+	for i in n:
+		_jit[i] = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf() * data.shot_scatter
+		_stag[i] = _rng.randf() * data.shot_stagger
+	var hero := ev.host.player.global_position if ev.host and ev.host.player else _view.get_center()
+	# 기병은 영웅 쪽 끝에서 들어와 적 무리 쪽으로 쓸고 나간다 (영웅 뒤에서 원군이 달려 나오는 모양)
+	_dir = 1.0
+	if not _spots.is_empty() and (_spots[0] - hero).dot(Vector2.from_angle(_angle)) < 0.0:
+		_dir = -1.0
+
+
+func _draw() -> void:
+	if not active() or _spots.is_empty() or data.atlas == null:
+		return
+	match data.kind:
+		AllyShowData.Kind.SHIPS:
+			_draw_ships()
+		AllyShowData.Kind.RIDERS:
+			_draw_riders()
+		AllyShowData.Kind.ROCKETS:
+			_draw_rockets()
+
+
+func _body_size() -> Vector2:
+	return Vector2(data.body_width, data.body_width * data.body_region.size.y / maxf(data.body_region.size.x, 1.0))
+
+
+func _draw_ships() -> void:
+	var size := _body_size()
+	var a := AllyShowPlan.body_alpha(u, ev.data.warn_time, data.fade_in, HOLD, data.fade_out)
+	var flight := data.fly_time + data.shot_stagger
+	var sides := AllyShowPlan.ship_sides(_spots, _view)
+	for i in _spots.size():
+		var side := sides[i]
+		var at := AllyShowPlan.ship_anchor(_spots[i], _view, side, size, data.body_inset)
+		var bob := sin((u + i) * TAU * 0.5) * 4.0
+		if a > 0.0:
+			_stamp(data.body_region, at + Vector2(0, bob), 0.0, size, Color(data.body_color, data.body_color.a * a), side > 0.0)
+		var muzzle := at + Vector2(-side * size.x * 0.42, -size.y * 0.05)
+		for k in data.shots_per_spot:
+			var j := i * data.shots_per_spot + k
+			var to := _spots[i] + _jit[j] * ev.data.radius
+			var launch := -flight + _stag[j]
+			_shot(muzzle, to, u, launch)
+			var m := AllyShowPlan.puff(u - launch, data.puff_life * 0.8, data.puff_grow)
+			if m.x > 0.0:
+				_puff(muzzle, data.puff_size * data.muzzle_scale * m.x, m.y, float(j))
+		_impact(_spots[i], i)
+
+
+## 날아가는 것 하나: launch(음수)에 떠나 0에 닿는다.
+func _shot(from: Vector2, to: Vector2, now: float, launch: float) -> void:
+	var p := AllyShowPlan.flight_ratio(now, -launch)
+	if p < 0.0:
+		return
+	var at := AllyShowPlan.arc_point(from, to, p, data.arc_height)
+	var dir := AllyShowPlan.arc_dir(from, to, p, data.arc_height)
+	if data.trail_length > 0.0:
+		var tail := at - dir * data.trail_length * 0.5
+		_stamp(data.trail_region, tail, dir.angle(), Vector2(data.trail_length, data.trail_width), data.trail_color, false)
+	_stamp(data.shot_region, at, dir.angle(), data.shot_size, data.shot_color, false)
+
+
+## 떨어진 자리 i: 연기 puff_count개 (나이 = u).
+func _impact(spot: Vector2, i: int) -> void:
+	for k in data.puff_count:
+		var pf := AllyShowPlan.puff(u - k * 0.08, data.puff_life, data.puff_grow)
+		if pf.x <= 0.0:
+			continue
+		var off := Vector2.from_angle(float(i * 7 + k) * 2.4) * ev.data.radius * 0.35 * float(k)
+		_puff(spot + off, data.puff_size * pf.x, pf.y, float(i * 3 + k))
+
+
+func _draw_riders() -> void:
+	var size := _body_size()
+	var along := Vector2.from_angle(_angle) * _dir
+	var across := along.orthogonal()
+	var half_run := ev.data.length * 0.5 + size.x
+	var c := _spots[0]
+	# 먼지·말발굽 자취: 무리가 지나간 자리에 dust_step마다
+	var steps := int(half_run * 2.0 / maxf(data.dust_step, 10.0))
+	for k in steps + 1:
+		var s := -half_run + k * data.dust_step
+		var age := AllyShowPlan.dust_age(u, s + half_run, half_run, data.sweep_time) - data.sweep_time * 0.5
+		var pf := AllyShowPlan.puff(age, data.puff_life, data.puff_grow)
+		if pf.x <= 0.0:
+			continue
+		var p := c + along * s
+		_stamp(data.trail_region, p, along.angle(), Vector2(data.dust_step * 1.3, data.trail_width),
+			Color(data.trail_color, data.trail_color.a * pf.y), false)
+		_puff(p + across * (ev.data.half_width * 0.4 * (1.0 if k % 2 == 0 else -1.0)), data.puff_size * pf.x, pf.y, float(k))
+	if not AllyShowPlan.sweeping(u, data.sweep_time, 0.0):
+		return
+	var head := AllyShowPlan.sweep_offset(u, half_run, data.sweep_time)
+	var flip := along.x < 0.0
+	var rot := along.angle() + (PI if flip else 0.0)
+	for k in data.body_count:
+		var lane := (float(k % 3) - 1.0) * ev.data.half_width * 0.55
+		var back := float(k) * data.body_gap * 0.5
+		var bob := absf(sin((u + k * 0.13) * TAU * data.bob.y)) * data.bob.x
+		var p := c + along * (head - back) + across * lane + Vector2.UP * bob
+		_stamp(data.body_region, p, rot, size, data.body_color, flip)
+
+
+func _draw_rockets() -> void:
+	var flight := data.fly_time + data.shot_stagger
+	var base_y := _view.end.y + data.launch_margin
+	for i in _spots.size():
+		for k in data.shots_per_spot:
+			var j := i * data.shots_per_spot + k
+			var to := _spots[i] + _jit[j] * ev.data.radius
+			var from := Vector2(lerpf(_view.get_center().x, to.x, 0.6) + (float(k) - 1.0) * 40.0, base_y)
+			var launch := -flight + _stag[j]
+			_shot(from, to, u, launch)
+			if data.stuck_time > 0.0 and u >= 0.0 and u <= data.stuck_time:  # 꽂힌 화살 (머리 쪽 반만, 땅에 박힌 듯 짧게)
+				var dir := AllyShowPlan.arc_dir(from, to, 1.0, data.arc_height)
+				var fade := 1.0 - u / data.stuck_time
+				var r := data.shot_region
+				var head := Rect2(r.position + Vector2(r.size.x * 0.55, 0), Vector2(r.size.x * 0.45, r.size.y))
+				_stamp(head, to - dir * data.shot_size.x * 0.2, dir.angle(), Vector2(data.shot_size.x * 0.45, data.shot_size.y),
+					Color(data.body_color, fade), false)
+		_impact(_spots[i], i)
+
+
+func _puff(at: Vector2, size: float, alpha: float, seed: float) -> void:
+	_stamp(data.puff_region, at, seed * 1.7, Vector2(size, size), Color(data.puff_color, data.puff_color.a * alpha), false)
+
+
+## 아틀라스 칸 하나를 at 가운데에 ang만큼 돌려 size로 그린다 (flip = 좌우 뒤집기).
+func _stamp(region: Rect2, at: Vector2, ang: float, size: Vector2, col: Color, flip: bool) -> void:
+	draw_set_transform(at, ang, Vector2(-1.0 if flip else 1.0, 1.0))
+	draw_texture_rect_region(data.atlas, Rect2(-size * 0.5, size), region, col)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

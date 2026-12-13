@@ -90,7 +90,7 @@ func test_only_enemy_side_tells_in_red() -> void:
 	var red := d.tell_color()
 	assert_float(red.r).is_greater(red.g + 0.2)
 	d.side = BattleEventData.Camp.ALLY
-	assert_float(d.tell_color().r - d.tell_color().g).is_less(0.3)  # 금
+	assert_float(d.tell_color().b).is_greater(d.tell_color().r + 0.3)  # 쪽빛 (금은 무력화 성공 전용, 12-13)
 	d.side = BattleEventData.Camp.BOTH
 	assert_float(d.tell_color().r).is_less(0.2)  # 먹
 

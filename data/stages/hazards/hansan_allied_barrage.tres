@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="BattleEventData" format=3]
 
-; 한산 아군 학익진 포격 (전장 사건 12-08, 아군): 적이 가장 몰린 곳에 판옥선 포탄 셋 — 적만 친다, 금빛 예고.
+; 한산 아군 학익진 포격 (전장 사건 12-08, 아군): 적이 가장 몰린 곳에 판옥선 포탄 셋 — 적만 친다, 쪽빛 옅은 예고 + 모습 (data/vfx/ally, 12-13).
 [ext_resource type="Script" path="res://scripts/data/battle_event_data.gd" id="1_ev"]
 [ext_resource type="Resource" path="res://data/vfx/stage/cannon_splinter.tres" id="2_hit"]
+[ext_resource type="Resource" path="res://data/vfx/ally/hansan_ships.tres" id="3_show"]
 
 [resource]
 script = ExtResource("1_ev")
@@ -29,3 +30,6 @@ strike_vfx = ExtResource("2_hit")
 warn_sfx = &"gugak_buk"
 strike_sfx = &"e_gun"
 strike_pitch = 0.55
+fill_alpha = Vector2(0.05, 0.16)
+rim_alpha = 0.45
+show = ExtResource("3_show")
