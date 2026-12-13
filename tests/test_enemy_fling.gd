@@ -44,7 +44,7 @@ func _ctx() -> RefCounted:
 
 func test_data_file() -> void:
 	var d := _d()
-	assert_float(d.chance).is_between(0.01, 0.7)  # 자주 (12-09 사용자 승인 0.5~0.6)
+	assert_float(d.chance).is_between(0.01, 0.7)  # 살아남은 날림 (12-09 0.55 → 12-13 19.2d 값 0.2: 잦으면 평타가 날린 졸병을 쫓느라 내닫기만 봇보다 느림, test_dash_direction)
 	assert_float(d.gap).is_greater(0.0)
 	assert_object(d.trail_tex).is_not_null()
 	assert_object(d.splat_tex).is_not_null()
