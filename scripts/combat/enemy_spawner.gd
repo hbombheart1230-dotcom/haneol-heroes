@@ -174,7 +174,7 @@ func spawn_elite(at: Vector2 = Vector2.INF, d: EnemyData = null, configure: Call
 	var traits: Array[MidBossTraitData] = []  # 어려움 이상: 중간 우두머리 성질 (MidBossTraits, 보통은 없음)
 	if ed and ed.boss_feel:  # 중간 보스: 변종 없이, 박자·연출 (BossStaging)
 		if ed.boss_feel.draw_pool and not ed.is_boss:  # 어려움부터 뽑기 기술 (보통은 그대로, 명량 중간 셋 — myeongnyang_mid_moves.md §3)
-			ed = BossDraw.apply(ed, draw_seed ^ hash(String(ed.id)), -1, difficulty_level, difficulty_mode)
+			ed = BossDraw.apply(ed, draw_seed ^ hash(String(ed.id)), -1, difficulty_level, difficulty_mode, BossDraw.group_moves(self))  # K2: 무리 단위 금지 짝
 		if mid_traits:
 			traits = mid_traits.pick_for(ed)
 		var md := MidBossTraits.apply(ed, traits)
