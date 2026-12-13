@@ -20,7 +20,7 @@ const LAST_MULT := &"boss_frame_mult"
 const SUMMON := &"boss_frame_summon"
 ## 그로기가 끝난 시각 (쉼, groggy_rest_max): 그 뒤 우두머리가 칠 때까지 게이지가 안 깎인다.
 const REST := &"boss_frame_rest"
-const REST_SS := &"boss_frame_rest_since_strike"  # 쉼 시작 때 since_strike (줄면 그 뒤에 침 — 시계 단위와 무관, 검토 12-13)
+const REST_N := &"boss_frame_rest_strikes"  # 쉼 시작 때 친 횟수 (늘면 그 뒤에 침 — 시계와 무관, 검토 12-13)
 static var _knobs := {}  # 시뮬 맞춤 손잡이 환경 값 (디버그만, 한 번 읽음)
 const PATH := "res://data/combat/boss_frame.tres"  # 기본 틀 (preload 아님: 틀 → 무리 부르기 → 적 데이터 → 이 스크립트 고리를 끊음)
 
@@ -159,7 +159,7 @@ static func end_break(e: Enemy) -> void:
 	var f := of(e)
 	if e.has_meta(GROGGY) and f and f.groggy_rest_max > 0.0:
 		e.set_meta(REST, EnemyAttack.now_sec())
-		e.set_meta(REST_SS, e.attack.since_strike() if e.attack else 0.0)
+		e.set_meta(REST_N, e.attack.strikes if e.attack else 0)
 	e.remove_meta(GROGGY)
 	e.remove_meta(HP0)
 
@@ -170,10 +170,10 @@ static func resting(e: Enemy) -> bool:
 		return false
 	var f := of(e)
 	var since := EnemyAttack.now_sec() - float(e.get_meta(REST))
-	var struck := e.attack != null and e.attack.since_strike() < float(e.get_meta(REST_SS, 0.0))  # 쉼 뒤 쳐서 0으로 돌아감
+	var struck := e.attack != null and e.attack.strikes > int(e.get_meta(REST_N, 0))  # 쉼 뒤에 한 번이라도 침
 	if f == null or struck or since >= f.groggy_rest_max:
 		e.remove_meta(REST)
-		e.remove_meta(REST_SS)
+		e.remove_meta(REST_N)
 		return false
 	return true
 

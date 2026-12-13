@@ -168,7 +168,7 @@ func test_after_groggy_check_cannot_reopen_until_boss_strikes() -> void:
 	b.health.damage(200)
 	BossBreak.cut_share(b, 0.9)
 	assert_float(BossBreak.ratio(b)).is_equal(r0)  # 셈 동안 맞음·군기 꺾기 모두 안 깎음 (그 필살은 나간다)
-	b.attack._since_strike = 0.0  # 우두머리가 한 번 쳤다
+	b.attack.strikes += 1  # 우두머리가 한 번 쳤다
 	now += 0.1
 	assert_bool(BossFrame.resting(b)).is_false()
 	b.health.damage(200)
@@ -192,12 +192,13 @@ func test_cut_share_opens_break_when_full() -> void:
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()  # 셈 밖: 짧은 휘청
 
 
-## 쉼은 '쉼 뒤 쳤나'만 본다: 치기 시계가 게임 시계보다 느리게 가도 (멈춤·느려짐) 잘못 풀리지 않는다 (검토 12-13).
-func test_rest_not_ended_by_clock_mismatch() -> void:
+## 쉼은 '쉼 뒤 쳤나'만 본다 (친 횟수): 쉼 직전에 막 쳤어도, 시계가 달라도 잘못 풀리거나 안 풀리지 않는다 (검토 12-13).
+func test_rest_counts_strikes_not_clock() -> void:
 	var b := _boss()
-	b.attack._since_strike = 0.5  # 쉼 직전에 막 쳤다
+	b.attack._since_strike = 0.0  # 쉼 직전에 막 쳤다
 	b.set_meta(BossFrame.GROGGY, true)
 	BossFrame.end_break(b)
 	now += 3.0
-	b.attack._since_strike = 1.0  # 치기 시계는 덜 감 (그동안 치지 않음)
-	assert_bool(BossFrame.resting(b)).is_true()
+	assert_bool(BossFrame.resting(b)).is_true()  # 그 뒤 치지 않음
+	b.attack.strikes += 1
+	assert_bool(BossFrame.resting(b)).is_false()  # 쉼 뒤 쳤다
