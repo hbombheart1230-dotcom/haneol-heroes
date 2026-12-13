@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UpgradeFormsData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_forms_data.gd" id="1_forms"]
+
+[resource]
+script = ExtResource("1_forms")
+forms_on = true
+lock_on = true
+lock_at = 3
+lock_weight = 2.0
+lock_lifts_cap = true

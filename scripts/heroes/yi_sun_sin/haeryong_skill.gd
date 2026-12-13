@@ -31,6 +31,9 @@ extends SkillDef
 ## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
 @export var counter_follow_ratio: float = 0.0
 @export var counter_follow_delay: float = 0.2
+@export_group("갈래 간판 · 검기 폭풍 (칼 갈래 6장, 사용자 12-13 '추천' 2)")
+## 0보다 크면 해룡참마다 반격의 사방 검기(CounterSlashSkill.blades)를 이 수만큼 쏜다 (검기 피해·그림은 반격 데이터).
+@export var finish_blades: int = 0
 ## 이어 베기 사이 최소 간격 (물리 틱): 노도 메아리 같은 다시 쓰기가 한 번 더 내지 않게.
 const FOLLOW_GAP_FRAMES := 45
 
@@ -38,6 +41,7 @@ const FOLLOW_GAP_FRAMES := 45
 func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var center := ctx.player.global_position
 	counter_follow(ctx)
+	storm_blades(ctx)
 	if fan:
 		return _cast_fan(ctx, center)
 	var targets := ctx.enemies_in_radius(center, radius)  # 대상은 누르는 순간 정해진다
@@ -59,6 +63,14 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	return ctx.sweep(center, targets, func(en: Enemy) -> bool:
 		ComboSteps.push_out(en, center, launch_px, knockback)  # 휘감는 순서대로 한 마리씩 날아간다
 		return ctx.hit(en, damage))
+
+
+## 칼 갈래 간판: 반격의 사방 검기를 finish_blades개 (반격이 다른 기술이면 없음). 반환: 쏜 수 (시험).
+func storm_blades(ctx: SkillContext) -> int:
+	if finish_blades <= 0 or ctx == null or ctx.player == null or ctx.player.hero == null or ctx.player.hero.kit == null:
+		return 0
+	var c := ctx.player.hero.kit.counter as CounterSlashSkill
+	return c.blades(ctx, finish_blades) if c else 0
 
 
 ## 칼 갈래 변형: delay초 뒤 반격의 순간이동 벰 (반격 기술 데이터 그대로, 피해만 비율). 반환: 예약했는지 (시험).

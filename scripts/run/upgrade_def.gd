@@ -17,3 +17,6 @@ extends Resource
 @export var mods: Array[StatMod] = []
 ## 이 성장이 건드린 기술의 이펙트 강화 단계를 얼마나 올리는지 (큰 변형은 크게).
 @export var vfx_level_gain: int = 1
+## 형 (사용자 12-13 '추천' 1): 같은 기술 칸(tap·dash·charge·counter)의 큰 변형끼리 하나만. 하나를 고르면 그 칸의 다른 형은
+## 그 판에 닫힌다 (FormPick). 비면 형이 아닌 큰 변형 (예전처럼 아무 때나).
+@export var form_of: StringName = &""

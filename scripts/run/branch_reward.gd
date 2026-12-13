@@ -23,6 +23,8 @@ static func due(pool: UpgradePool, stacks: Dictionary, useful: Callable = Callab
 	for br in pool.branches:
 		if br == null or br.reward == null or int(stacks.get(br.reward.id, 0)) >= br.reward.max_stacks:
 			continue
+		if BranchLock.shut(pool, br.id, stacks):  # 다른 갈래로 잠김: 이 갈래 변형은 닫힘
+			continue
 		if count(pool, br, stacks) >= br.reward_at and (not useful.is_valid() or useful.call(br.reward)):
 			return br.reward
 	return null

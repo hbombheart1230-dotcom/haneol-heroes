@@ -14,6 +14,9 @@ static func lines(u: UpgradeDef, build: RunBuild, stacks: Dictionary, steps: int
 		return out
 	if major:
 		out.append_array(major_numbers(u))
+		var f := form_line(u, build.hero.major_pool)
+		if f != "":
+			out.append(f)
 		return out
 	var br := branch_line(u, build.hero.upgrade_pool, stacks, applied_steps(u, build, steps))
 	if br != "":
@@ -94,8 +97,10 @@ static func branch_line(u: UpgradeDef, pool: UpgradePool, stacks: Dictionary, st
 	var name := Loc.t(br.title)
 	if u == br.reward:
 		return Loc.t("%s 갈래 변형") % name
+	if BranchLock.shut(pool, br.id, stacks):  # 다른 갈래로 잠겨 이 갈래 변형은 안 나온다
+		return Loc.t("%s 갈래 변형 닫힘") % name
 	if int(stacks.get(br.reward.id, 0)) >= br.reward.max_stacks:
-		return ""
+		return Loc.t("%s 갈래로 잠김") % name if BranchLock.locked(pool, stacks) == br.id else ""
 	var c := BranchReward.count(pool, br, stacks) + mini(maxi(steps, 1), u.max_stacks - int(stacks.get(u.id, 0)))
 	if c >= br.reward_at:
 		return Loc.t("다음 고르기에 %s 갈래 변형") % name
@@ -123,3 +128,22 @@ static func major_numbers(u: UpgradeDef) -> PackedStringArray:
 		var v := float(m.value) + (1.0 if d.major_times.has(m.property) else 0.0)
 		out.append(Loc.t(label) % String.num(v, 2).trim_suffix("0").trim_suffix("."))
 	return out
+
+
+## 형 (FormPick): "고르면 <같은 기술 다른 형> 닫힘". 형 규칙을 끄면 빈 줄.
+static func form_line(u: UpgradeDef, pool: UpgradePool) -> String:
+	if u == null or u.form_of == &"" or not UpgradeFormsData.get_default().forms_on:
+		return ""
+	var names := PackedStringArray()
+	for o in FormPick.siblings(pool, u):
+		names.append(short_title(o))
+	if names.is_empty():
+		return ""
+	return Loc.t("고르면 %s 닫힘") % ", ".join(names)
+
+
+## 패 이름의 뒷부분 ("해룡참 · 소용돌이" → "소용돌이").
+static func short_title(u: UpgradeDef) -> String:
+	var t := Loc.t(u.title)
+	var i := t.find(" · ")
+	return t.substr(i + 3) if i >= 0 else t

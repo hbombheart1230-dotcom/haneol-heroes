@@ -42,7 +42,7 @@ static func grow(progress: RunProgress, build: RunBuild, row: Dictionary) -> voi
 	var stacks: Dictionary = row.get("stacks", {})
 	for id in stacks:
 		var u := find(build.hero if build else null, StringName(id))
-		if u == null:
+		if u == null or FormPick.closed(build.hero.major_pool, u, progress.stacks):  # 형: 같은 기술의 다른 형을 이미 입었으면 뺀다
 			continue
 		for i in int(stacks[id]):
 			if build.card_capped(u, 1):

@@ -112,6 +112,8 @@ func card_capped(u: UpgradeDef, steps: int) -> bool:
 	var g := SkillGrowthData.get_default()
 	if u == null or not (u.max_stacks > 1 or g.count_major_cards):
 		return false
+	if hero and BranchLock.lifts_cap(hero.upgrade_pool, u, picked):  # 잠긴 갈래로 몰면 기술당 패 상한을 넘는다
+		return false
 	for m in u.mods:
 		var sk := target_of(m.target) as SkillDef
 		if sk and g.card_blocked(cards_of(sk), maxi(steps, 1)):

@@ -65,7 +65,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 	var hits := 0
 	if cone_deg > 0.0 and cuts > 0:
 		hits = _cone_cuts(ctx, center)
-		_blades(ctx)
+		blades(ctx)
 		return SkillRun.instant(hits)
 	for en in ctx.enemies_in_radius(center, radius):
 		ComboSteps.push_out(en, center, launch_px, knockback)
@@ -79,7 +79,7 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 		for i in 4:  # X자 칼자국: 끝이 칼끝 (예전 반경 × 0.9 → 칼끝의 0.83배)
 			var d := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * (radius + ring_edge_px)
 			ctx.fx.add_slash(center - d, center + d, 16.0, 0.25, fx_color)
-	_blades(ctx)
+	blades(ctx)
 	return SkillRun.instant(hits)  # 명중 멈춤은 SkillHitStop 공통 규칙 (피해 비례, D3)
 
 
@@ -177,9 +177,11 @@ func _jet(center: Vector2, dir: Vector2) -> void:
 		Feedback.vfx_strip(jet_tex, center + d * 30.0, center + d * end * (0.92 - 0.08 * (i / 2)), w * 0.55, jet_time * 0.9, 0.06, 1.5)
 
 
-func _blades(ctx: SkillContext) -> void:
-	for i in radial_blades:
-		var dir := Vector2.from_angle(TAU * i / float(radial_blades))
+## 사방 검기 n개 (빈 값 = radial_blades, 큰 변형). 해룡참 칼 갈래 간판도 부른다 (HaeryongSkill.storm_blades). 반환: 쏜 수.
+func blades(ctx: SkillContext, n: int = -1) -> int:
+	var count := radial_blades if n < 0 else n
+	for i in count:
+		var dir := Vector2.from_angle(TAU * i / float(count))
 		var p := ctx.spawn_projectile_configured(func(pr: Projectile) -> void:
 			pr.direction = dir
 			pr.speed = 760.0
@@ -197,3 +199,4 @@ func _blades(ctx: SkillContext) -> void:
 			var rake := WaveRake.attach(ctx, p, WaveRake.plan(blade_damage, blade_rake_hits, 2.0, blade_push, 0.35),
 				blade_rake_interval, 24)
 			rake.finale = false  # 멈춤은 반격 자신의 한 번만 (검기가 사라질 때 또 멈추지 않는다)
+	return count

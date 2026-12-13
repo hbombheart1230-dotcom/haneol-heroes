@@ -78,11 +78,14 @@ func _on_breather(_slow: bool) -> void:
 	progress.pending = maxi(progress.pending - LevelRules.used(gains), 0)
 	while major_pending > 0:
 		major_pending -= 1
-		var majors := build.hero.major_pool.roll(rng, progress.stacks, count) if build.hero.major_pool else []
+		var majors := FormPick.roll(build.hero.major_pool, rng, progress.stacks, count) if build.hero.major_pool else []  # 게임과 같게 (형)
 		if majors.is_empty():
 			major_pending = 0
 			break
 		var m: UpgradeDef = majors[0]
+		if UpgradeFormsData.get_default().forms_on and m.form_of != &"":  # 형: 사람처럼 그 기술의 형 둘 중 하나 (형 끄면 예전처럼 첫 장)
+			var forms := majors.filter(func(x: UpgradeDef) -> bool: return x.form_of == m.form_of)
+			m = forms[rng.randi_range(0, forms.size() - 1)]
 		build.apply(m)
 		progress.stacks[m.id] = int(progress.stacks.get(m.id, 0)) + 1
 		picks.append("*" + String(m.id))

@@ -29,4 +29,20 @@ items = Array[Dictionary]([{
 "prop": "duel_scale",
 "res": "res://data/feel/commander_size.tres",
 "values": [0.0, 0.68, 0.62]
+}, {
+"default": 0,
+"id": &"forms_on",
+"label": "형 고르기",
+"names": ["켬", "끔"],
+"prop": "forms_on",
+"res": "res://data/upgrades/forms_rules.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"branch_lock",
+"label": "갈래 잠금",
+"names": ["켬", "끔"],
+"prop": "lock_on",
+"res": "res://data/upgrades/forms_rules.tres",
+"values": [true, false]
 }])
