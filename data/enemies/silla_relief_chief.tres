@@ -5,14 +5,12 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/silla_wae_soldier.tres" id="5_soldier"]
-[ext_resource type="Resource" path="res://data/enemies/silla_wae_archer.tres" id="6_gunner"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
 [ext_resource type="Resource" path="res://data/combat/lane_flanks.tres" id="flanks"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
-[ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="9_mark"]
 [ext_resource type="Resource" path="res://assets/sprites/silla_great_chief/silla_great_chief.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/enemies/draw/silla_chief_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/enemies/silla_boss_shield.tres" id="8_shield"]
@@ -20,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/oshiwake_fx.tres" id="fx_oshiwake"]
 [sub_resource type="Resource" id="W_cut"]
 script = ExtResource("2_attack")
 kind = 3
@@ -597,6 +596,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_oshiwake")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")
