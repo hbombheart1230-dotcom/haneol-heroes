@@ -65,9 +65,9 @@ func draw(c: SkillCaster) -> void:
 	for i in n:
 		var a0 := _spin + share * i
 		var mid := a0 + share * 0.5
-		var at := off + Vector2.from_angle(mid) * d.spread * (1.0 - (1.0 - k) * (1.0 - k))  # 빨리 튀고 느려짐
-		var tilt := (0.35 if i % 2 == 0 else -0.35) * k  # 조각마다 조금씩 비틀림
-		InkPaint.arc(c, at, _r, a0 + tilt, a0 + tilt + share * d.arc_share, d.thick * (1.0 - 0.4 * k), col, 3)
+		var at := off + Vector2.from_angle(mid) * d.spread * (1.0 - (1.0 - k) * (1.0 - k))  # 빨리 튀고 느려짐 (ease-out)
+		var tilt := d.tilt * k * (1.0 if i % 2 == 0 else -1.0)  # 조각마다 번갈아 비틀림
+		InkPaint.arc(c, at, _r, a0 + tilt, a0 + tilt + share * d.arc_share, d.thick * (1.0 - d.thin * k), col, maxi(d.segs, 1))
 
 
 ## 날거나 쓰러진 동안 살아 있는 모으기의 깜빡임 (투명도 배율 blink_min~1).

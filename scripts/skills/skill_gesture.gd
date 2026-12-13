@@ -32,8 +32,10 @@ func move(c: SkillCaster, index: int, pos: Vector2, time: float) -> void:
 
 
 ## M1: 첫 마디(ChargeScaling 1칸)가 차기 전에 누른 곳에서 gesture_charge_cancel_drag 넘게 끌었는지.
-## 첫 마디가 찬 뒤(다 모은 조준 포함)엔 늘 false: 그때 끌기는 조준만.
+## 첫 마디가 찬 뒤(다 모은 조준 포함)엔 늘 false: 그때 끌기는 조준만. 날거나 쓰러진 동안도 false (걸을 수 없고, 쥔 모으기는 살아 있음).
 func far_before_stage(c: SkillCaster, pos: Vector2, time: float) -> bool:
+	if c.player.knock.active():
+		return false
 	var lim := c.kit.gesture_charge_cancel_drag
 	var d := c.def_of(SkillCaster.Slot.CHARGE)
 	var sc := d.charge_scaling if d else null

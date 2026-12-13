@@ -12,6 +12,10 @@ extends Resource
 @export var spread: float = 46.0
 @export var thick: float = 12.0
 @export var arc_share: float = 0.6
+## 조각마다 비틀리는 각(라디안, 끝날 때까지 번갈아 ±), 끝날 때 굵기가 줄어드는 몫(0~1), 조각 하나의 붓 마디 수.
+@export var tilt: float = 0.35
+@export var thin: float = 0.4
+@export var segs: int = 3
 ## 조각이 떨어지는 정도(px, 끝날 때까지 아래로).
 @export var drop: float = 14.0
 ## 조각 색 (먹), 고리가 없을 때의 반지름(px).

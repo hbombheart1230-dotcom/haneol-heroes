@@ -230,3 +230,29 @@ func test_scatter_look_is_not_red_or_gold() -> void:
 	assert_float(d.time).is_between(0.2, 0.45)
 	for col: Color in [d.ink, d.label_color]:
 		assert_float(col.s).override_failure_message(str(col)).is_less(0.25)  # 먹·흰색 (채도 낮음: 붉은·금빛은 0.6 넘음)
+
+
+## 날거나 쓰러진 동안엔 첫 마디 전 멀리 끌어도 M1 없음 (걸을 수 없고, 쥔 모으기는 깜빡이며 살아 있음).
+func test_no_m1_while_knocked() -> void:
+	_setup("gwanggaeto")
+	_start_charge()
+	_knock()
+	var p := AT
+	for i in 9:
+		p += Vector2(12, 0)
+		r.frame(p)
+	assert_bool(r.caster.is_gesture_charging()).is_true()
+	assert_int(r.caster.scatter.count).is_equal(0)
+
+
+## 한 입력에 흩어짐은 한 번: 모으는 중 같은 손가락이 또 눌림(뗌을 놓침) → cancel_input 한 번, 새 누름의 drop은 겹치지 않는다.
+func test_one_scatter_per_lost_charge() -> void:
+	_setup("yi_sun_sin")
+	assert_bool(r.hold_to_charge()).is_true()
+	r.touch(AT, true)  # 같은 손가락 0번이 또 눌림
+	assert_int(r.caster.scatter.count).is_equal(1)
+	_knock()
+	assert_bool(r.hold_to_charge()).is_true()  # 날며 모아 뗀 뒤 같은 손가락 새 누름
+	r.touch(AT, false)
+	r.touch(AT, true)
+	assert_int(r.caster.scatter.count).is_equal(2)
