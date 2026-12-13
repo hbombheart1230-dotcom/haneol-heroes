@@ -44,6 +44,9 @@ func _run() -> void:
 	root.add_child(main)
 	for i in 200:
 		await process_frame
+		var pl := main.get_node_or_null("Player") as Player
+		if pl and i == 1:
+			pl.grant_invulnerability(9999.0)  # 기다리는 동안 쓰러지지 않게 (20.x 적이 세져 200프레임 안에 결과창이 뜸)
 	spawner = main.get_node("EnemySpawner") as EnemySpawner
 	player = main.get_node("Player") as Player
 	caster = player.get_node("SkillCaster") as SkillCaster
