@@ -57,7 +57,7 @@ func test_hell_chain_links_change_kind_each_step() -> void:
 		if boss.boss_feel.frame:  # 와키자카 기술 4개 (12-13): 지옥 단계도 같은 넷 + 뽑기 둘, 첫 수는 3연 베기 (되풀이 사슬, 같은 꼴)
 			if boss.id == &"waegun_commander":
 				assert_bool(a.chain_repeat).is_true()
-			continue  # 갈로한 기술 4개도 지옥 단계는 같은 넷 (사슬은 말 돌진 두 번뿐)
+			continue  # 갈로한·오이당 기술 4개도 지옥 단계는 같은 넷 (갈로한 사슬은 말 돌진 두 번뿐, 오이당 첫 수는 후려치기 → 내려찍기 → 혀)
 		var n := 0
 		while a and a.follow_up:
 			assert_int(a.follow_up.kind).is_not_equal(a.kind)  # 같은 꼴을 잇지 않는다 (베기 → 돌진 → 충격파·돌기)
