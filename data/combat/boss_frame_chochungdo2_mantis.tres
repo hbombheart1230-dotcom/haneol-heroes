@@ -6,28 +6,28 @@
 [ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
 [ext_resource type="Resource" path="res://data/combat/jungnim_calls.tres" id="11_calls"]
 
-[sub_resource type="Resource" id="Counter_grab"]
+[sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
-resource_name = "mantis_counter_grab"
-kind = 6
-anim = &"attack2"
-live_anim = &"l_grab"
-trigger_range = 420.0
+resource_name = "greed_shrug"
+kind = 2
+anim = &"slam"
+trigger_range = 150.0
 windup = 0.55
-length = 400.0
-width = 80.0
-damage = 10
-cooldown = 1.6
-recovery = 0.5
+radius = 150.0
 bypass_cap = true
-root_time = 0.8
+damage = 15
+cooldown = 1.6
+recovery = 0.6
+frame_hp_frac = 0.11
+pull_time = 0.25
+push_distance = 360.0
 
 [sub_resource type="Resource" id="Brace_boss"]
 script = ExtResource("3_brace")
-streak_time = 0.6
+streak_time = 1.2
 streak_gap = 0.75
 cooldown = 4.0
-attack = SubResource("Counter_grab")
+attack = SubResource("Greed_shrug")
 
 [resource]
 script = ExtResource("1_bf")

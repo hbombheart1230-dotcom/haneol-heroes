@@ -114,6 +114,22 @@ momentum_big = true
 bypass_cap = true
 strike_sfx = &"e_swing"
 
+[sub_resource type="Resource" id="Counter_grab"]
+script = ExtResource("2_attack")
+resource_name = "mantis_counter_grab"
+kind = 6
+anim = &"attack2"
+live_anim = &"l_grab"
+trigger_range = 420.0
+windup = 0.55
+length = 400.0
+width = 80.0
+damage = 10
+cooldown = 1.6
+recovery = 0.5
+bypass_cap = true
+root_time = 0.8
+
 [sub_resource type="Resource" id="T_stance"]
 script = ExtResource("2_attack")
 kind = 0
@@ -131,6 +147,7 @@ recovery = 0.0
 bypass_cap = true
 follow_up = SubResource("T_reap")
 follow_gap = 0.0
+on_hit_counter = SubResource("Counter_grab")
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")

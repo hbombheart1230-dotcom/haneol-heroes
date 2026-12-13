@@ -24,8 +24,8 @@ func test_both_bosses_follow_the_common_rules() -> void:
 
 
 ## 죽림공 기술 4개 (메인 12-13 결정 7): 간판 '대숲 낫질' = 받아치기 자세(피해 0) → 제 둘레 원 베기. 자세 중 이어 치면 낚아채기
-## (지금은 죽림공 틀의 털기 = 낚아채기, 공용 on_hit_counter가 들어오면 자세 데이터로). 묶인 채 맞지 않는다.
-func test_mantis_stance_then_reap_and_greed_grab() -> void:
+## 자세 중 맞으면만 받아치기 잡기 (공용 on_hit_counter, 12-13 A안). 묶인 채 맞지 않는다.
+func test_mantis_stance_then_reap_or_counter_grab() -> void:
 	var d := load(MANTIS) as EnemyData
 	var stance := _find(d, func(a: EnemyAttackData) -> bool: return a.move_rank == EnemyAttackData.MoveRank.SIGNATURE)
 	assert_object(stance).is_not_null()
@@ -35,7 +35,9 @@ func test_mantis_stance_then_reap_and_greed_grab() -> void:
 	var reap := stance.follow_up
 	assert_int(reap.kind).is_equal(EnemyAttackData.Kind.CONE)
 	assert_float(reap.angle_degrees).is_equal(360.0)  # 원: 밖으로 피한다
-	var grab := d.boss_feel.frame.brace.attack
+	var grab := stance.on_hit_counter  # 받아치기 자세 (HitCounter): 자세 중 맞으면만 잡기, 안 치면 아무 일 없음
+	assert_object(grab).is_not_null()
+	assert_int(d.boss_feel.frame.brace.attack.kind).is_not_equal(EnemyAttackData.Kind.THRUST)  # 욕심 벌은 공용 그대로
 	assert_int(grab.kind).is_equal(EnemyAttackData.Kind.THRUST)
 	assert_float(grab.root_time).is_between(0.01, 1.0)
 	assert_object(grab.follow_up).is_null()  # 묶인 채 맞지 않는다
