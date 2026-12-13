@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_cs")
-duel_scale = 0.68
+duel_scale = -1.0
 blade_kinds = Array[int]([3, 6])

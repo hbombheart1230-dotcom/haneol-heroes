@@ -1,0 +1,44 @@
+class_name EnemyGait
+extends RefCounted
+## 적 달리기 몸무게 (12-13 '움직임도 영웅만큼'): 영웅과 같은 MoveBody 셈 — 출발 숙임·멈춤 젖힘·디딤 눌림·걸음 떠오름.
+## 그림만 (판정·이동 그대로). 손 입력 대신 '가려는 빠르기'(velocity가 move_speed의 go_ratio 넘음)로 출발·멈춤을 안다.
+## 값은 EnemyMotionData.gait (없으면 끔). 걸음 박자 = 지금 run 재생 배율 × 한 바퀴 디딤 수 ÷ 한 바퀴 초 → 구운 발과 맞는다.
+
+const META := &"enemy_gait"
+const LAST := &"enemy_gait_v"
+## 이 빠르기 몫 넘게 가면 '가는 중' (넘어설 때 출발 숙임, 아래로 떨어질 때 멈춤 젖힘).
+const GO_RATIO := 0.3
+
+
+static func of(e: Enemy) -> MoveBody:
+	var d := EnemyMotionData.get_default()
+	if not d.enabled or d.gait == null:
+		return null
+	if not e.has_meta(META):
+		e.set_meta(META, MoveBody.new(d.gait))
+	return e.get_meta(META) as MoveBody
+
+
+## 한 틱 (EnemySprite.update, run 동작일 때만 걸음을 센다). 바쁜(공격·맞음·쓰러짐) 동안은 선 자세로.
+static func tick(e: Enemy, delta: float, running: bool) -> void:
+	var b := of(e)
+	if b == null:
+		return
+	var top := maxf(e.move_speed, 1.0)
+	var go := running and e.velocity.length() > top * GO_RATIO
+	# 적은 손 뗀 뒤 미끄러짐이 없어 멈추는 틱에 빠르기가 이미 0 → 지난 틱 빠르기로 멈춤 젖힘을 판단
+	var vel: Vector2 = e.velocity if go else (e.get_meta(LAST, Vector2.ZERO) as Vector2)
+	e.set_meta(LAST, e.velocity if go else Vector2.ZERO)
+	var rate := 0.0
+	var sec := EnemyMotion.loop_sec(e.data.sprite_sheet, "run")
+	if go and sec > 0.0:
+		rate = e.sprite.speed_scale * float(b.data.steps_per_cycle) / sec
+	b.tick(delta, go, vel, top, rate, false)
+
+
+## [눌림 Vector2, 기울기 rad, 밀림 Vector2] — 없으면 [1, 0, 0].
+static func pose(e: Enemy) -> Array:
+	var b: MoveBody = e.get_meta(META) as MoveBody if e.has_meta(META) else null
+	if b == null:
+		return [Vector2.ONE, 0.0, Vector2.ZERO]
+	return [b.squash(), b.lean(), b.offset()]

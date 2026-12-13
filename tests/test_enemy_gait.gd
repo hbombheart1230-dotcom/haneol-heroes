@@ -1,0 +1,56 @@
+extends GdUnitTestSuite
+## 적 달리기 몸무게 (EnemyGait, 12-13): 영웅과 같은 MoveBody 셈 — 출발은 가는 쪽으로 숙이고, 멈추면 젖히고, 걸으면 디딤 눌림.
+
+const SOLDIER := preload("res://data/enemies/waegun_soldier.tres")
+
+
+func _spawn() -> Enemy:
+	var p: Player = auto_free(Player.new())
+	var h := Health.new()
+	h.name = "Health"
+	p.add_child(h)
+	p.hero = preload("res://data/heroes/yi_sun_sin.tres")
+	add_child(p)
+	p.set_physics_process(false)
+	p.global_position = Vector2(0, 600)
+	var sp: EnemySpawner = auto_free(EnemySpawner.new())
+	sp.enemy_scene = preload("res://scenes/enemy.tscn")
+	sp.target = p
+	sp.horde_enabled = false
+	add_child(sp)
+	sp.set_physics_process(false)
+	var e: Enemy = sp.spawn_at(SOLDIER, Vector2.ZERO)
+	e.set_physics_process(false)
+	e.sprite.speed_scale = 1.0
+	return e
+
+
+func test_start_leans_forward_stop_leans_back() -> void:
+	assert_object(EnemyMotionData.get_default().gait).is_not_null()
+	var e := _spawn()
+	e.velocity = Vector2(e.move_speed, 0.0)  # 오른쪽으로 출발
+	EnemyGait.tick(e, 0.05, true)
+	assert_float(float(EnemyGait.pose(e)[1])).is_greater(0.0)  # 가는 쪽(오른쪽)으로 숙임
+	for i in 10:
+		EnemyGait.tick(e, 0.05, true)
+	e.velocity = Vector2.ZERO  # 멈춤 (적은 미끄러짐 없이 바로 0)
+	EnemyGait.tick(e, 0.05, false)
+	assert_float(float(EnemyGait.pose(e)[1])).is_less(0.0)  # 뒤로 젖힘
+	for i in 20:
+		EnemyGait.tick(e, 0.05, false)
+	assert_float(float(EnemyGait.pose(e)[1])).is_equal(0.0)  # 다시 선다
+	assert_vector(EnemyGait.pose(e)[0] as Vector2).is_equal(Vector2.ONE)
+	e.free()
+
+
+func test_steps_squash_while_running() -> void:
+	var e := _spawn()
+	e.velocity = Vector2(0.0, e.move_speed)
+	var squashed := false
+	for i in 30:
+		EnemyGait.tick(e, 1.0 / 60.0, true)
+		if (EnemyGait.pose(e)[0] as Vector2).y < 0.999:
+			squashed = true
+	assert_bool(squashed).is_true()
+	assert_float(absf(float(EnemyGait.pose(e)[1]))).is_less(0.0001)  # 위아래로 가면 기울지 않는다
+	e.free()
