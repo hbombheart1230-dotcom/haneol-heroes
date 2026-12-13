@@ -150,8 +150,9 @@ func test_elite_pulled_bosses_not() -> void:
 	var heavy := _enemy_at(Vector2(_pull_x(), 40), HEAVY)
 	var boss := _enemy_at(Vector2(_pull_x(), -40), BOSS)
 	var mid := _enemy_at(Vector2(_pull_x(), 80), MID)
-	if elite.poise:
-		elite.poise.armor = 0.0  # 갑옷 깨진 정예
+	for e in [elite, heavy]:
+		if e.poise:
+			e.poise.armor = 0.0  # 갑옷 깨진 정예·중장병
 	assert_bool(CritterSwat.is_boss_tier(mid)).is_true()
 	var armor_on := armored.poise != null and armored.poise.is_armored()
 	assert_int(_pull_at(3)).is_equal(2 if armor_on else 3)
