@@ -69,3 +69,21 @@ func test_group_moves_include_draws_and_skip_dead_and_bosses() -> void:
 	assert_int(g.filter(func(a: EnemyAttackData) -> bool: return a.draw_name != "").size()).is_equal(2)
 	m.health.kill()
 	assert_bool(BossDraw.group_moves(rig.sp).is_empty()).is_true()  # 죽은 중장·대장(rig 대장 없음)은 빠짐
+
+
+## 실제 길: spawn_elite로 중장 둘을 차례로 (첫째 ① = 장판) → 둘째 뽑기에 장판이 안 나옴.
+func test_spawn_elite_path_uses_group() -> void:
+	var pool := _pool()
+	rig.sp.difficulty_level = 2
+	rig.sp.difficulty_mode = 2
+	var pool1 := BossDrawPool.new()
+	var first := rig.sp.spawn_elite(Vector2(200, 0), _mid(_atk(["field"]), pool1))
+	assert_object(first).is_not_null()
+	for seed in 12:
+		rig.sp.draw_seed = seed
+		var d := _mid(_atk([]), pool)
+		d.id = &"k2_second_%d" % seed
+		var m := rig.sp.spawn_elite(Vector2(-200, 0), d)
+		var names := BossDraw.picks_of(m.data).map(func(a: EnemyAttackData) -> String: return a.draw_name)
+		assert_array(names).is_equal(["돌진"])  # 하나는 뽑혔고 장판이 아님
+		m.free()

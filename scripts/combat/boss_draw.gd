@@ -172,7 +172,7 @@ static func group_moves(sp: Node) -> Array[EnemyAttackData]:
 		return out
 	for c in sp.get_children():
 		var o := c as Enemy
-		if o == null or o.data == null or o.data.is_boss or o.data.boss_feel == null or o.health == null or o.health.is_dead():
+		if o == null or o.is_queued_for_deletion() or o.data == null or o.data.is_boss or o.data.boss_feel == null or o.health == null or o.health.is_dead():
 			continue
 		var x: EnemyAttackData = o.data.patterns[0] if not o.data.patterns.is_empty() else o.data.attack
 		while x and not out.has(x):
