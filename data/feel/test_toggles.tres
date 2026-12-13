@@ -61,4 +61,11 @@ items = Array[Dictionary]([{
 "prop": "live3d",
 "res": "res://data/feel/mid_boss_art.tres",
 "values": [true, false]
+}, {
+"default": 1,
+"id": &"physics_catchup",
+"label": "밀린 물리 따라잡기",
+"prop": "max_steps",
+"res": "res://data/feel/physics_catchup.tres",
+"values": [8, 4, 3]
 }])
