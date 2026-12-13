@@ -69,7 +69,15 @@ func cast(ctx: SkillContext, _charge: float) -> SkillRun:
 func storm_blades(ctx: SkillContext) -> int:
 	if finish_blades <= 0 or ctx == null or ctx.player == null or ctx.player.hero == null or ctx.player.hero.kit == null:
 		return 0
-	var c := ctx.player.hero.kit.counter as CounterSlashSkill
+	var now := Engine.get_physics_frames()  # 한 마무리에 한 번 (노도 메아리가 해룡참을 다시 써도 두 번 안 나감, 검토 12-13)
+	if ctx.player.has_meta(&"yi_storm_frame") and now - int(ctx.player.get_meta(&"yi_storm_frame")) < FOLLOW_GAP_FRAMES:
+		return 0
+	ctx.player.set_meta(&"yi_storm_frame", now)
+	var caster := ctx.player.get_node_or_null("SkillCaster") as SkillCaster if ctx.player.is_inside_tree() else null
+	var c := caster.def_of(SkillCaster.Slot.COUNTER) as CounterSlashSkill if caster else ctx.player.hero.kit.counter as CounterSlashSkill
+	if c == null:
+		return 0
+	c = SkillGrowthData.get_default().scaled_def(c) as CounterSlashSkill  # 반격 성장(경지·패)도 따른다 (이어 베기와 같게)
 	return c.blades(ctx, finish_blades) if c else 0
 
 

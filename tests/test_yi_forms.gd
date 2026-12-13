@@ -172,6 +172,7 @@ func test_storm_sign_fires_counter_blades_from_haeryong() -> void:
 	assert_int(s.storm_blades(ctx)).is_equal(0)
 	s.finish_blades = 8
 	assert_int(s.storm_blades(ctx)).is_equal(8)
+	assert_int(s.storm_blades(ctx)).is_equal(0)  # 같은 마무리를 메아리가 다시 써도 한 번만
 
 
 func test_card_lines_show_closed_and_locked() -> void:
