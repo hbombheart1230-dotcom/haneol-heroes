@@ -24,5 +24,11 @@ extends Resource
 ## 깎인 끝자리에 찍는 먹 방울 크기 (막대 높이 × 이 값, 0이면 없음).
 @export var splat_k: float = 2.2
 @export var splat_color: Color = Color(0.07, 0.06, 0.05, 0.85)
+## 먹 방울 모양: 기울기(라디안), 세로/가로 비, 바래며 커지는 몫.
+@export var splat_angle: float = 0.6
+@export var splat_squash: float = 0.8
+@export var splat_grow: float = 0.4
+## 깎인 몫 붓 획을 겹쳐 그리는 수 (획 그림이 반쯤 비쳐 두 번이면 또렷).
+@export var flash_passes: int = 2
 ## 이보다 작게 깎이면 그림 없음 (게이지 비율).
 @export var min_cut: float = 0.02

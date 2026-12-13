@@ -17,6 +17,18 @@ extends Resource
 @export var prompt_y: float = 0.36
 @export var prompt_color: Color = Color(0.95, 0.91, 0.82)
 @export var prompt_sound: StringName = &"gugak_buk"
+## 나타남·사라짐 (수명 비율): 앞 fade_in 동안 짙어지고, 끝 fade_out 동안 옅어진다.
+@export var prompt_fade_in: float = 0.12
+@export var prompt_fade_out: float = 0.3
+## 처음 크게 튀는 몫 (글 크기 × (1 + pop)), pop_speed배 빠르게 가라앉는다.
+@export var prompt_pop: float = 0.2
+@export var prompt_pop_speed: float = 6.0
+## 튄 크기: 이만큼(px)보다 덜 커졌으면 바탕 크기, 아니면 바탕 + big_step (글자 그림 캐시 — 크기 두 개만).
+@export var prompt_pop_min_px: int = 4
+@export var prompt_pop_step_px: int = 16
+## 글 테두리 굵기 (큰 알림·작은 알림).
+@export var prompt_outline: int = 10
+@export var prompt_outline_short: int = 6
 
 @export_group("막힘 먹 튐 (BossArmorFx)")
 ## 막는 상태에서 맞으면 '막힘' 글 옆에 회색·흰 먹 획 몇 개 (0이면 없음). 빨강(적 예고)·금빛(무력화 성공) 안 씀.

@@ -7,6 +7,11 @@ extends RefCounted
 const PLANTED := &"boss_flag_planted"
 ## 꺾은 수 (시뮬 기록).
 const BROKEN := &"boss_flag_broken"
+## 이 적의 죽음은 영웅이 꺾은 것이 아님 (중간 우두머리 처치 연출의 부하 정리 BossStaging·적 화살 FriendlyFire): 꺾기 몫 없음.
+## 수명이 다한 군기(Lifetime)는 queue_free만 해 killed가 나지 않는다.
+const NO_CREDIT := &"kill_no_credit"
+## 우두머리마다 마지막 막힘 먹 튐 시각 (초, 틈 BossArmorFx.GAP).
+const BLOCK_AT := &"boss_flag_block_at"
 
 
 static func data_of(e: Enemy) -> BossFlagData:
@@ -25,7 +30,9 @@ static func on_plant(e: Enemy, w: Enemy) -> void:
 		return
 	var n := int(e.get_meta(PLANTED, 0)) + 1
 	e.set_meta(PLANTED, n)
-	w.killed.connect(func(_w: Enemy) -> void: on_broken(e))
+	w.killed.connect(func(fw: Enemy) -> void:
+		if not fw.has_meta(NO_CREDIT):  # 영웅이 꺾었을 때만 (정리·적 화살은 아님)
+			on_broken(e))
 	var d := data_of(e)
 	if d and d.prompt:
 		BossFlagPrompt.show_for(e, d, n <= d.prompt_full_times)
@@ -40,8 +47,6 @@ static func on_broken(e: Enemy) -> void:
 	if d:
 		BossBreak.cut_share(e, d.break_cut)
 
-static var _last_block := -INF
-
 
 ## 막는 상태에서 맞음 (BossFrame.on_hit, BossArmorFx '막힘' 글과 같은 틈): 회색·흰 먹 획이 몸에서 튄다. 난수 없음 (시뮬 씨앗 그대로).
 static func on_blocked_hit(e: Enemy) -> void:
@@ -49,9 +54,9 @@ static func on_blocked_hit(e: Enemy) -> void:
 	if d == null or d.block_strokes <= 0 or GameTime.clock.is_valid():
 		return
 	var now := Time.get_ticks_msec() / 1000.0
-	if now - _last_block < BossArmorFx.GAP:
+	if now - float(e.get_meta(BLOCK_AT, -INF)) < BossArmorFx.GAP:
 		return
-	_last_block = now
+	e.set_meta(BLOCK_AT, now)
 	var c := e.global_position + Vector2(0, -e.body_radius * e.size_mult * 0.6)
 	var n := d.block_strokes
 	for i in n:

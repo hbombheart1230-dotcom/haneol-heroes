@@ -117,6 +117,42 @@ func test_flag_a_off_counts_but_does_not_cut() -> void:
 	assert_float(BossBreak.ratio(b)).is_equal(r0)
 
 
+func test_flag_expiry_or_cleanup_does_not_cut() -> void:
+	var b := _boss()
+	var w: Enemy = sp.spawn_at(FLAG, Vector2(100, 0))
+	w.set_physics_process(false)
+	BossFlag.on_plant(b, w)
+	var r0 := BossBreak.ratio(b)
+	var l := Lifetime.attach(sp, w, 0.05)  # 수명이 다함: 조용히 지움
+	l._physics_process(0.1)
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(w)).is_false()
+	assert_int(int(b.get_meta(BossFlag.BROKEN, 0))).is_equal(0)
+	assert_float(BossBreak.ratio(b)).is_equal(r0)
+	var w2: Enemy = sp.spawn_at(FLAG, Vector2(-100, 0))  # 중간 우두머리 처치 연출의 부하 정리
+	w2.set_physics_process(false)
+	BossFlag.on_plant(b, w2)
+	w2.set_meta(BossFlag.NO_CREDIT, true)
+	w2.health.kill()
+	assert_int(int(b.get_meta(BossFlag.BROKEN, 0))).is_equal(0)
+	assert_float(BossBreak.ratio(b)).is_equal(r0)
+
+
+func test_blocked_hit_mark_per_boss_with_gap() -> void:
+	var b := _boss()
+	var b2 := _boss()
+	BossFlag.on_blocked_hit(b)
+	var t0: float = b.get_meta(BossFlag.BLOCK_AT, -1.0)
+	assert_float(t0).is_greater_equal(0.0)
+	BossFlag.on_blocked_hit(b)  # 틈 안: 다시 안 튐
+	assert_float(float(b.get_meta(BossFlag.BLOCK_AT))).is_equal(t0)
+	BossFlag.on_blocked_hit(b2)  # 다른 우두머리는 따로
+	assert_bool(b2.has_meta(BossFlag.BLOCK_AT)).is_true()
+	b.set_meta(BossFlag.BLOCK_AT, t0 - BossArmorFx.GAP - 0.01)  # 틈 지남
+	BossFlag.on_blocked_hit(b)
+	assert_float(float(b.get_meta(BossFlag.BLOCK_AT))).is_greater(t0 - BossArmorFx.GAP)
+
+
 func test_cut_share_opens_break_when_full() -> void:
 	var b := _boss()
 	b.poise.gauge = b.poise.gauge_max * 0.8

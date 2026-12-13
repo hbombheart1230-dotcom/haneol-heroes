@@ -221,6 +221,7 @@ func play_finale(done: Callable, final: bool = true) -> void:
 			spawner._warnings = maxi(spawner._warnings - 1, 0)
 			c.queue_free()
 		elif c is Enemy and c != boss and not (c as Enemy).health.is_dead() and (final or not ((c as Enemy).data and (c as Enemy).data.is_boss)):
+			c.set_meta(BossFlag.NO_CREDIT, true)  # 정리로 쓰러진 군기는 꺾기 몫 없음
 			(c as Enemy).health.kill()  # 중간 우두머리 연출은 무대 우두머리를 쓰러뜨리지 않는다
 		elif c is EnemyArrow:
 			c.queue_free()

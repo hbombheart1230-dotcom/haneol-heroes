@@ -39,12 +39,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var vp := get_viewport_rect().size
 	var t := _t / life()
-	var a := clampf(t / 0.12, 0.0, 1.0) * clampf((1.0 - t) / 0.3, 0.0, 1.0)
+	var a := clampf(t / data.prompt_fade_in, 0.0, 1.0) * clampf((1.0 - t) / data.prompt_fade_out, 0.0, 1.0)
 	var base := data.prompt_px if full else data.prompt_short_px
-	var px := int(base * (1.0 + 0.2 * maxf(0.0, 1.0 - t * 6.0)))
-	px = base if px < base + 4 else base + 16  # 크기 두 개만 (글자 그림 캐시, BigBeatCueView와 같음)
+	var px := int(base * (1.0 + data.prompt_pop * maxf(0.0, 1.0 - t * data.prompt_pop_speed)))
+	px = base if px < base + data.prompt_pop_min_px else base + data.prompt_pop_step_px  # 크기 두 개만 (글자 그림 캐시, BigBeatCueView와 같음)
 	var y := vp.y * data.prompt_y
 	if full:
 		InkPaint.wash_rect(self, Rect2(-vp.x * 0.05, y - px * 1.2, vp.x * 1.1, px * 1.7), Color(0.02, 0.02, 0.04, 0.6 * a))  # 글 뒤 먹 번짐
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, y), Loc.t(data.prompt_text), px, Color(data.prompt_color, a), vp.x,
-		Color(UiStyle.INK, 0.95 * a), 10 if full else 6)
+		Color(UiStyle.INK, 0.95 * a), data.prompt_outline if full else data.prompt_outline_short)

@@ -38,12 +38,12 @@ static func paint(c: CanvasItem, r: Rect2, b: Enemy, k: float, pad: float, back_
 ## 깎인 끝에 먹 방울 하나가 튀었다 가라앉는다. 금빛(무력화 성공)·빨강(적 예고)은 안 쓴다. 그리기 호출은 측정 0~+1 (그 0.5초만, tools/perf/skill_break_cost.gd).
 static func _cut(c: CanvasItem, r: Rect2, k: float, from: float, t: float, d: SkillBreakData) -> void:
 	var a := 1.0 if t < d.flash_hold else (1.0 - t) / maxf(1.0 - d.flash_hold, 0.01)  # 잠깐 그대로 → 바램
-	for i in 2:  # 붓 획 그림은 속이 반쯤 비쳐 두 번 겹쳐야 또렷 (광폭 테두리와 같음)
+	for i in d.flash_passes:  # 붓 획 그림은 속이 반쯤 비쳐 두 번 겹쳐야 또렷 (광폭 테두리와 같음)
 		InkPaint.fill_part(c, r, from, Color(d.flash_color, d.flash_color.a * a))
 	InkPaint.fill_part(c, r, k, FILL)
 	if d.splat_k > 0.0:
-		var s := H * d.splat_k * (1.0 + 0.4 * (1.0 - a))
-		InkPaint.stamp(c, InkPaint.DOT, Vector2(r.position.x + r.size.x * k, r.get_center().y), 0.6, Vector2(s, s * 0.8),
+		var s := H * d.splat_k * (1.0 + d.splat_grow * (1.0 - a))
+		InkPaint.stamp(c, InkPaint.DOT, Vector2(r.position.x + r.size.x * k, r.get_center().y), d.splat_angle, Vector2(s, s * d.splat_squash),
 			Color(d.splat_color, d.splat_color.a * a))
 
 
