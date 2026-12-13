@@ -6,6 +6,7 @@ extends RefCounted
 ## 결과 줄: [vs-bosscc] <영웅> fight <초> cc <초> max <초> breaks <n> groggy <n> gap_min <초> gap_avg <초> sk <맞음>/<몫> bs <맞음>/<몫>
 ##   check <성공>/<실패> flags <꺾음>/<세움> hurt <잃은 체력> maxhp <최대 체력>
 ##   split <그로기 중 깎은 우두머리 체력 %>/<셈 중 %>/<그 밖 %> gt <그로기 초> dist <평균 거리> (사임당 싸움 길이 나눔, 12-13)
+##   sig <간판 수> rep <같은 수 연속> tops <고른 수 합> (대장 4기술 12-13)
 
 
 ## 물리 틱 하나 (우두머리 e, 틱 길이 dt): r에 쌓는다.
@@ -44,6 +45,22 @@ static func tick(e: Enemy, r: Dictionary, dt: float, p: Player = null) -> void:
 	r["_broken"] = br
 	if e.has_meta(BossSkillBreak.STATS):
 		r["_sb"] = e.get_meta(BossSkillBreak.STATS)
+	_moves(e, r)
+
+
+## 고른 수 (대장 4기술 12-13): 바탕 묶음에서 고른 수의 예고가 시작될 때마다 — 간판(move_rank SIGNATURE) 수, 같은 수 연속, 고른 수 합.
+## 이어치기(follow_up)는 묶음에 없으니 세지 않는다.
+static func _moves(e: Enemy, r: Dictionary) -> void:
+	var a := e.attack
+	var inw := a != null and a.state == EnemyAttack.State.WINDUP and a.data != null
+	if inw and not bool(r.get("_inw", false)) and a.patterns.has(a.data):
+		r["tops"] = int(r.get("tops", 0)) + 1
+		if a.data == r.get("_last_top"):
+			r["rep"] = int(r.get("rep", 0)) + 1
+		r["_last_top"] = a.data
+		if a.data.move_rank == EnemyAttackData.MoveRank.SIGNATURE:
+			r["sig"] = int(r.get("sig", 0)) + 1
+	r["_inw"] = inw
 
 
 static func line(hero: String, r: Dictionary) -> String:
@@ -58,9 +75,9 @@ static func line(hero: String, r: Dictionary) -> String:
 		gsum += g
 	var sb: Array = r.get("_sb", [0, 0.0, 0, 0.0])
 	var bm := maxf(float(r.get("bmax", 1)), 1.0) / 100.0
-	return "[vs-bosscc] %s fight %.1f cc %.1f max %.1f breaks %d groggy %d gap_min %.1f gap_avg %.1f sk %d/%.3f bs %d/%.3f check %d/%d flags %s hurt %d maxhp %d split %.0f/%.0f/%.0f gt %.1f dist %.0f" % [hero,
+	return "[vs-bosscc] %s fight %.1f cc %.1f max %.1f breaks %d groggy %d gap_min %.1f gap_avg %.1f sk %d/%.3f bs %d/%.3f check %d/%d flags %s hurt %d maxhp %d split %.0f/%.0f/%.0f gt %.1f dist %.0f sig %d rep %d tops %d" % [hero,
 		float(r["boss"]), float(r.get("boss_cc_t", 0.0)), float(r.get("boss_cc_max", 0.0)), at.size(), int(r.get("groggy", 0)),
 		gmin, gsum / gaps.size() if not gaps.is_empty() else -1.0, int(sb[0]), float(sb[1]), int(sb[2]), float(sb[3]),
 		int(r.get("check_ok", 0)), int(r.get("check_fail", 0)), String(r.get("flags", "0/0")), int(r.get("hurt", 0)), int(r.get("maxhp", 0)),
 		int(r.get("d_groggy", 0)) / bm, int(r.get("d_check", 0)) / bm, int(r.get("d_other", 0)) / bm, float(r.get("gt", 0.0)),
-		float(r.get("dist_sum", 0.0)) / maxf(float(r.get("dist_t", 0.0)), 0.01)]
+		float(r.get("dist_sum", 0.0)) / maxf(float(r.get("dist_t", 0.0)), 0.01), int(r.get("sig", 0)), int(r.get("rep", 0)), int(r.get("tops", 0))]

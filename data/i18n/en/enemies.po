@@ -1411,3 +1411,11 @@ msgstr "Vine Hide"
 #: scripts/fx/boss_move_name.gd (대장 기술 이름, 메인 12-13 확정)
 msgid "도토리 벼락"
 msgstr "Acorn Thunder"
+
+#: data/enemies/mukpodo_squirrel.tres (묵포공 ① 기본기, 도감용, 메인 12-13)
+msgid "앞발 할퀴기"
+msgstr "Paw Swipe"
+
+#: data/enemies/mukpodo_squirrel.tres (묵포공 ② 거리 기술, 도감용, 메인 12-13)
+msgid "그림 폭 접기"
+msgstr "Scroll Fold"
