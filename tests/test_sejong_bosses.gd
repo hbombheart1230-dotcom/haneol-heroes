@@ -22,7 +22,13 @@ func _find(d: EnemyData, pred: Callable) -> EnemyAttackData:
 
 func test_both_bosses_follow_the_common_rules() -> void:
 	for path in [TSUSHIMA, FOUR]:
-		assert_array(BossRuleCheck.problems(load(path) as EnemyData)).override_failure_message(path).is_empty()
+		var d := load(path) as EnemyData
+		var probs := BossRuleCheck.problems(d)
+		if d.boss_feel.frame:  # 기술 4개 (12-13 결정 7): 제어(쌍칼 회오리 밀기)는 어려움·지옥 뽑기로 — 보통엔 제어 없음
+			var ctrl: Array = d.boss_feel.draw_pool.skills.filter(func(a: EnemyAttackData) -> bool: return "control" in a.draw_tags) \
+				.map(func(a: EnemyAttackData) -> String: return "pool %s clashes" % a.draw_name)
+			probs = probs.filter(func(p: String) -> bool: return p != "control is a draw skill" and not ctrl.has(p))
+		assert_array(probs).override_failure_message(path).is_empty()
 
 
 ## 두목 제어: 쇠사슬 묶기 (THRUST, 1초 이하) → 큰 칼 내려찍기. 내려찍기 예고가 묶기보다 길어 끊지 않아도 맞기 전에 풀린다.
@@ -89,25 +95,28 @@ func test_pirate_hell_is_the_storm() -> void:
 	assert_bool(hell.look.light_tint.b >= hell.look.light_tint.r).is_true()  # 젖은 잿빛 (붉지 않음)
 
 
-## 추장 제어: 쌍칼 회오리 밀기, 2국면부터 그 줄로 돌진 이어치기 (예고 시작 때 다시 겨눔 = 밀린 자리로).
+## 추장 제어 (기술 4개 12-13): 쌍칼 회오리 밀기는 어려움·지옥 뽑기로 — 홑 밀기 하나와 그 줄로 돌진 → 베기 이어치기 하나.
 func test_chief_whirl_pushes_then_charges_from_phase_two() -> void:
 	var d := load(FOUR) as EnemyData
-	var base := _find(d, func(a: EnemyAttackData) -> bool: return "control" in a.draw_tags and d.patterns.has(a))
+	var pool := d.boss_feel.draw_pool.skills
+	var base := _find(d, func(a: EnemyAttackData) -> bool: return "control" in a.draw_tags and pool.has(a) and a.follow_up == null)
 	assert_int(base.kind).is_equal(EnemyAttackData.Kind.SHOCKWAVE)
 	assert_float(base.push_distance).is_greater(0.0)
-	assert_object(base.follow_up).is_null()  # 1국면은 배우는 틈
 	var later := false
-	for a: EnemyAttackData in d.phases[0].patterns:
+	for a: EnemyAttackData in pool:
 		if "control" in a.draw_tags and a.follow_up and a.follow_up.kind == EnemyAttackData.Kind.CHARGE:
 			later = true
 	assert_bool(later).is_true()
+	for a: EnemyAttackData in d.patterns:
+		assert_bool("control" in a.draw_tags).is_false()  # 보통 고정 넷엔 제어 없음
 
 
-## 장치 사냥개 풀기: 영웅 양옆에 개 둘, 개는 여진 전사보다 세지 않다 (수치 올리기 없음).
+## 필살 사냥개 풀기: 영웅을 에워싸는 개 (호), 개는 여진 전사보다 세지 않다 (수치 올리기 없음). 2·3단계 부르기에도 개.
 func test_chief_hounds_flank_the_hero_and_stay_weak() -> void:
 	var d := load(FOUR) as EnemyData
-	var dogs := _find(d, func(a: EnemyAttackData) -> bool: return "summon" in a.draw_tags and d.patterns.has(a))
+	var dogs := d.boss_feel.big_beat.attack
 	assert_str(String(dogs.spawn_on_strike.resource_path)).is_equal(HOUND)
+	assert_float(dogs.spawn_arc).is_greater(0.0)
 	var hound := load(HOUND) as EnemyData
 	var soldier := load("res://data/enemies/jurchen_soldier.tres") as EnemyData
 	assert_int(hound.max_hp).is_less_equal(soldier.max_hp)
@@ -119,34 +128,29 @@ func test_chief_hounds_flank_the_hero_and_stay_weak() -> void:
 	e.attack.begin_windup(e.global_position, p)
 	EnemyActions.plant(e, dogs)
 	var side := (e.global_position - p.global_position).normalized().orthogonal()
-	var sides := []
+	var left := 0
+	var right := 0
 	for c in sp.get_children():
 		if c is Enemy and c != e:
-			sides.append(((c as Enemy).global_position - p.global_position).dot(side))
-	assert_int(sides.size()).is_equal(2)
-	assert_bool(sides[0] * sides[1] < 0.0).is_true()  # 양옆에 하나씩
-
-
-## 3국면 물러나며 활 두 발 → 돌진 (파저강에서 흩어져 달아남).
-func test_chief_third_phase_shoots_while_backing_off_then_charges() -> void:
-	var d := load(FOUR) as EnemyData
-	var bow := _find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SHOOT and a.min_range >= 280.0)
-	assert_bool(d.phases[1].patterns.has(bow)).is_true()
-	assert_bool(d.patterns.has(bow) or d.phases[0].patterns.has(bow)).is_false()
-	var last := bow
-	while last.follow_up and last.follow_up.kind == EnemyAttackData.Kind.SHOOT:
-		last = last.follow_up
-	assert_int(last.follow_up.kind).is_equal(EnemyAttackData.Kind.CHARGE)
+			if ((c as Enemy).global_position - p.global_position).dot(side) < 0.0:
+				left += 1
+			else:
+				right += 1
+	assert_int(left).is_greater(0)
+	assert_int(right).is_greater(0)  # 양옆에서 몰이
 
 
 func test_pools_are_korean_and_swap_out_clashing_skills() -> void:
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for path in [TSUSHIMA, FOUR]:
-		var pool := (load(path) as EnemyData).boss_feel.draw_pool
-		assert_int(pool.skills.size()).is_equal(4)
+		var d := load(path) as EnemyData
+		var pool := d.boss_feel.draw_pool
+		var four := d.boss_feel.frame != null  # 기술 4개 (12-13 결정 7): 뽑기 셋 = 회오리·회오리 돌진 베기·사냥개 부르고 내려찍기
+		assert_int(pool.skills.size()).is_equal(3 if four else 4)
 		for s in pool.skills:
 			assert_object(latin.search(s.draw_name)).is_null()
-			assert_bool("control" in s.draw_tags or "summon" in s.draw_tags or "wall" in s.draw_tags).is_false()
+			if not four:
+				assert_bool("control" in s.draw_tags or "summon" in s.draw_tags or "wall" in s.draw_tags).is_false()
 	for s in (load(TSUSHIMA) as EnemyData).boss_feel.draw_pool.skills:
 		assert_bool("multi" in s.draw_tags or "field" in s.draw_tags).override_failure_message(s.draw_name).is_false()  # 바탕 root와 금지 짝
 

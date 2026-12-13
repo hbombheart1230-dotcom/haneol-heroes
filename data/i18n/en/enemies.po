@@ -1443,3 +1443,23 @@ msgstr "Blade Whirl"
 #: data/enemies/draw/murongxi_four_pool.tres:draw_name
 msgid "칼 내려찍기"
 msgstr "Sword Cleave"
+
+#: data/enemies/four_garrisons_chief.tres (이만주 ① 부채꼴, 메인 12-13)
+msgid "칼 베기"
+msgstr "Blade Cut"
+
+#: data/enemies/four_garrisons_chief.tres (이만주 ② 거리 기술)
+msgid "먼 돌진"
+msgstr "Long Charge"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "쌍칼 회오리"
+msgstr "Twin-Blade Whirl"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "회오리 돌진 베기"
+msgstr "Whirl, Charge and Cut"
+
+#: data/enemies/draw/limanju_four_pool.tres:draw_name
+msgid "사냥개 부르고 내려찍기"
+msgstr "Hounds and Slam"
