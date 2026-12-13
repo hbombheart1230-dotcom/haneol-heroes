@@ -233,8 +233,11 @@ func test_stage_smarts_behaviour() -> void:
 	for e in made:
 		if e.attack:
 			e.attack.interrupt(5.0, 0.0)
+	for e in made:
+		if e.attack:
+			assert_float(e.attack.cooldown_left()).is_greater(s.hunt_wait)  # 맞기 전: 모두 오래 쉼
 	PlayerHurt.take(p, 20, &"attack")
-	assert_float(made[0].attack.cooldown_left()).is_less_equal(s.hunt_wait + 0.001)
+	assert_float(made[0].attack.cooldown_left()).is_less_equal(s.hunt_wait + 0.001)  # 어려움 정예만 당겨짐
 	assert_float(made[1].attack.cooldown_left()).is_greater(s.hunt_wait)
 	if made[2].attack:
 		assert_float(made[2].attack.cooldown_left()).is_greater(s.hunt_wait)

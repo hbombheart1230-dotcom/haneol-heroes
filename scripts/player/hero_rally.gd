@@ -14,6 +14,7 @@ var _carry: float = 0.0
 
 ## 지금 적에게 들어가는 피해를 준 영웅 (MeleeStrike·SkillContext.hit·DashDirection이 피해 직전에 넣고 바로 비운다).
 ## 비어 있으면 영웅이 준 피해가 아님 (함정·장판·적끼리·날린 졸병 등) → 되찾지 않는다.
+## 투사체(RangedShot·Projectile)·지속 장판 피해는 표시하지 않는다: 되찾기는 근접 전용 광개토만 쓰므로 (원거리 영웅에 붙이면 그 길도 표시할 것).
 static var from: Player = null
 
 
