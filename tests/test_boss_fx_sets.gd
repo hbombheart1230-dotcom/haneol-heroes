@@ -8,6 +8,7 @@ const BOSSES := {
 	"noryang_shimazu": "shimazu",
 	"tsushima_pirate_chief": "tsushima",
 	"yodong_murongxi": "murongxi",
+	"four_garrisons_chief": "limanju",
 }
 const KIND := EnemyAttackData.Kind
 const SLOT := EnemyFxSet.Slot
