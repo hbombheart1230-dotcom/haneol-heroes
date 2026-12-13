@@ -178,7 +178,7 @@ func test_other_bosses_keep_old_rotation() -> void:
 ## --- 단계 전환 ---
 
 func test_phase_transition_beat_then_pick_then_summons_behind_boss() -> void:
-	var d := load("res://data/enemies/jurchen_chieftain.tres") as EnemyData  # 단계 부하를 부르는 우두머리 (와키자카는 보스 틀: 부르기는 광폭 때만)
+	var d := UnframedBoss.of(load("res://data/enemies/jurchen_chieftain.tres"))  # 단계 부하를 부르는 우두머리 — 틀 부르기(70% 등장 무리)는 빼고 단계 부르기만 본다 (갈다합 calls 12-13)
 	var b := _boss(d)
 	var f: BossFeelData = d.boss_feel
 	var picks := [0]

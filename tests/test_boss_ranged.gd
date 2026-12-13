@@ -41,7 +41,7 @@ func test_old_hansan_volley_levels() -> void:
 
 ## 경복궁 여진 추장: 붙으면(250px 안) 물러나며 활 — 보통 한 발, 어려움 두 발(다시 겨눔), 지옥 단계는 두 발 + 사슬 끌기.
 func test_gyeong_kite_shot() -> void:
-	var g: EnemyData = load("res://data/enemies/jurchen_chieftain.tres")
+	var g: EnemyData = load("res://tests/data/galdahap_19_2e.tres")
 	assert_object(_volley(g, 0)).is_null()
 	for ph in 2:  # 2·3단계
 		var v := _volley(g, ph + 1)

@@ -21,7 +21,7 @@ func _find(list: Array, id: String) -> EnemyAttackData:
 
 ## 와키자카는 기술 4개 (메인 12-13): 갈고리 당기기는 모든 단계에 홑공격 그대로 (당겨서 → 3연 베기가 기본 흐름, _combo 없음).
 ## 갈로한도 기술 4개 (메인 12-13 결정 7·C): 간판 올가미 낚기(원 + 묶기)가 모든 단계에, 밀쳐내기(0.4.3)는 ① 도끼의 버릇 읽기(어려움+)로.
-const FOUR_SKILLS := ["waegun_commander", "boss_general", "cc_frog"]  # 오이당: 끈끈이 침은 모든 단계에 홑공격
+const FOUR_SKILLS := ["waegun_commander", "boss_general", "cc_frog", "jurchen_chieftain"]  # 갈다합 갈고리 창도 모든 단계 홑공격 (12-13 북방2). 오이당: 끈끈이 침은 모든 단계에 홑공격
 
 
 func test_each_boss_has_its_fixed_skill_in_every_phase() -> void:
@@ -70,7 +70,7 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 		assert_int(a.kind).is_equal(EnemyAttackData.Kind.PULL)
 		assert_float(a.pull_distance).is_between(1.0, _limit(pair[1] as EnemyData))
 		assert_object(a.follow_up).is_null()  # 1단계 홑공격
-	for b: String in ["jurchen_chieftain"]:  # 와키자카·갈로한은 기술 4개라 _combo 없음
+	for b: String in []:  # 와키자카·갈로한·갈다합은 기술 4개라 _combo 없음
 		var d := load("res://data/enemies/%s.tres" % b) as EnemyData
 		var c := _find((d.phases[0] as BossPhaseData).patterns, String(BOSSES[b]) + "_combo")
 		assert_object(c.follow_up).override_failure_message(b).is_not_null()  # 2단계: 당기기·밀치기 → 이어치기
@@ -85,12 +85,7 @@ func test_skill_shapes_follow_the_control_rules() -> void:
 
 ## 0.4.4 보통 후반 (나): 3단계에선 멀리서 쓰는 돌진·쓸기도 이어치기 (피해 달아난 자리로 다시 겨눈다). 초충도는 혀 두 번이 이미 그 몫.
 func test_late_phase_chases_the_dodge() -> void:
-	for boss: String in ["jurchen_chieftain"]:  # 와키자카 먼 돌진은 어려움·지옥 뽑기로 (기술 4개, 12-13)
-		var late := ((load("res://data/enemies/%s.tres" % boss) as EnemyData).phases.back() as BossPhaseData).patterns
-		var far := late.filter(func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.CHARGE and a.min_range > 0.0)
-		assert_int(far.size()).override_failure_message(boss).is_greater(0)
-		for a: EnemyAttackData in far:
-			assert_object(a.follow_up).override_failure_message("%s 먼 돌진 뒤 따라치기" % boss).is_not_null()
+	# 와키자카·갈다합 먼 돌진은 어려움·지옥 뽑기로 (기술 4개, 12-13) — 3단계 먼 돌진 뒤 따라치기는 갈로한만 (아래)
 	var gu := ((load("res://data/enemies/boss_general.tres") as EnemyData).phases.back() as BossPhaseData).patterns
 	assert_object(_find(gu, "Gu_lunge")).is_not_null()  # 갈로한 기술 4개: ② 말 돌진이 3단계엔 두 번 (꺾어 다시 달림 = 피한 자리로)
 	assert_object(_find(gu, "Gu_lunge").follow_up).is_not_null()

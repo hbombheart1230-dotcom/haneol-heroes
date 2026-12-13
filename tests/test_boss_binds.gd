@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 const MANCHU := preload("res://data/enemies/boss_general.tres")
-const GYEONG := preload("res://data/enemies/jurchen_chieftain.tres")
+const GYEONG := preload("res://tests/data/galdahap_19_2e.tres")
 const FROG := preload("res://data/enemies/cc_frog.tres")
 
 var player: Player
@@ -143,10 +143,10 @@ func test_palisade_blocks_hero() -> void:
 
 ## 잘린 돌진 길이(reach)만큼만 벽 자리를 늘어놓는다.
 func test_wall_spots_follow_clipped_reach() -> void:
-	var e: Enemy = sp.spawn_at(load("res://data/enemies/jurchen_chieftain.tres"), Vector2.ZERO)
+	var e: Enemy = sp.spawn_at(load("res://tests/data/galdahap_19_2e.tres"), Vector2.ZERO)
 	e.set_physics_process(false)
 	var d: EnemyAttackData = null
-	for a: EnemyAttackData in _attacks(load("res://data/enemies/jurchen_chieftain.tres")):
+	for a: EnemyAttackData in _attacks(load("res://tests/data/galdahap_19_2e.tres")):
 		if a.path_walls:
 			d = a
 	e.attack.aim_origin = Vector2.ZERO

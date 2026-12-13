@@ -148,9 +148,9 @@ func test_manchuria_boss_traits() -> void:
 	assert_float(ride.follow_up.wall_slam_root).is_greater(0.0)
 
 
-## 경복궁 여진 추장 (A안): 공통 성질 + 갔다 오는 돌진 (450, 멀 때만 쓰는 것도) + 두 겹 고리 충격파.
+## 경복궁 여진 추장 옛 묶음 (A안) — 시험용 옛 사본 tests/data/galdahap_19_2e.tres (갈다합은 4기술, 12-13 북방2): 공통 성질 + 갔다 오는 돌진 (450, 멀 때만 쓰는 것도) + 두 겹 고리 충격파.
 func test_gyeongbok_boss_traits() -> void:
-	var d := _d("res://data/enemies/jurchen_chieftain.tres")
+	var d := _d("res://tests/data/galdahap_19_2e.tres")
 	assert_float(d.boss_feel.chase_speed).is_greater(0.0)
 	for ph: BossPhaseData in d.phases:
 		assert_float(ph.stagger_gauge_mult).is_greater(1.0)
