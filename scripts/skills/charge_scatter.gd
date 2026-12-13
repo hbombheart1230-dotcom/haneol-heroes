@@ -52,7 +52,7 @@ func tick(delta: float) -> void:
 	_left = maxf(_left - delta, 0.0)
 
 
-## 깨진 고리 조각: 같은 붓 획 그림(InkPaint.arc)이라 그리기 묶음 하나. canvas = SkillCaster (영웅 발 기준).
+## 깨진 고리 조각: InkPaint.arc = 붓 획 그림(ink_edge.png) 마디 (기본 도형 아님), 같은 그림이라 그리기 묶음 하나 (재기 +1). canvas = SkillCaster (영웅 발 기준).
 func draw(c: SkillCaster) -> void:
 	if _left <= 0.0 or c.player == null:
 		return

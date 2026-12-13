@@ -230,6 +230,8 @@ func test_scatter_look_is_not_red_or_gold() -> void:
 	assert_float(d.time).is_between(0.2, 0.45)
 	for col: Color in [d.ink, d.label_color]:
 		assert_float(col.s).override_failure_message(str(col)).is_less(0.25)  # 먹·흰색 (채도 낮음: 붉은·금빛은 0.6 넘음)
+		if col.s >= 0.05:  # 빛깔이 조금이라도 있으면 붉은(0.95~0.05)·금빛(0.08~0.17) 쪽이 아님
+			assert_bool(col.h > 0.05 and col.h < 0.95 and not (col.h > 0.08 and col.h < 0.17)).override_failure_message(str(col)).is_true()
 
 
 ## 날거나 쓰러진 동안엔 첫 마디 전 멀리 끌어도 M1 없음 (걸을 수 없고, 쥔 모으기는 깜빡이며 살아 있음).
@@ -250,9 +252,18 @@ func test_one_scatter_per_lost_charge() -> void:
 	_setup("yi_sun_sin")
 	assert_bool(r.hold_to_charge()).is_true()
 	r.touch(AT, true)  # 같은 손가락 0번이 또 눌림
+	assert_int(r.caster.scatter.count).is_equal(1)  # 날며 뗀 뒤 새 누름(drop)은 test_scatter_when_new_press_drops_knocked_release
+
+
+## 예전 규칙(세게 튕기면 모으기 버리고 내닫기, charge_flick_dashes)으로 버린 모으기도 흩어짐 한 번 (모으기가 사라지는 모든 길, 메인 12-13).
+func test_scatter_when_flick_drops_charge_old_rule() -> void:
+	_setup("yi_sun_sin")
+	r.old_rule()
+	r.ctrl.touch_input.apply(r.ctrl.move_data)
+	assert_bool(r.hold_to_charge()).is_true()
+	var p := AT
+	for i in 4:
+		p += Vector2(90, 0)  # 세게 튕김
+		r.frame(p)
+	assert_bool(r.caster.is_gesture_charging()).is_false()
 	assert_int(r.caster.scatter.count).is_equal(1)
-	_knock()
-	assert_bool(r.hold_to_charge()).is_true()  # 날며 모아 뗀 뒤 같은 손가락 새 누름
-	r.touch(AT, false)
-	r.touch(AT, true)
-	assert_int(r.caster.scatter.count).is_equal(2)
