@@ -14,6 +14,7 @@ var now := 100.0
 
 
 func setup(suite: GdUnitTestSuite) -> void:
+	OS.set_environment("HH_WAKI_SIMPLE", "0")  # 12-13부터 기본은 무력화 막대 A — 이 묶음(셈 창·창 안 맞음)은 흰 창 (시험 스위치 '흰 창')을 본다
 	player = suite.auto_free(Player.new())
 	var h := Health.new()
 	h.name = "Health"
@@ -34,6 +35,7 @@ func setup(suite: GdUnitTestSuite) -> void:
 
 
 static func teardown() -> void:
+	OS.set_environment("HH_WAKI_SIMPLE", "")
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 
