@@ -209,4 +209,4 @@ func _draw() -> void:
 	BossBreakBar.paint(self, r, boss, maxf(BossBreak.ratio(boss), 0.0), 7.0, 0.9 * k)
 	var left := maxf(float(boss.get_meta(BossBreakCheck.UNTIL, 0.0)) - EnemyAttack.now_sec(), 0.0)
 	var cpx := 84 if left < 1.0 else 56  # 남은 초 크게, 마지막 1초는 더 크게 경고 (Codex 12-10, 빨강 없이, 크기 두 개만 — 글자 그림 캐시)
-	UiStyle.text(self, font, Vector2(0, r.end.y + 12.0 + cpx * 0.6), str(ceili(left)), cpx, Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.9 * k), 8)
+	UiStyle.text(self, font, Vector2(0, vp.y * 0.6 + LINE_PX * 0.5 + cpx * 0.6), str(ceili(left)), cpx, Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.9 * k), 8)  # 외침 글 아래 (막대 아래는 우두머리와 겹침)

@@ -46,13 +46,18 @@ func _run() -> void:
 		await process_frame
 		hold.call()
 	var plant: EnemyAttackData = null
-	for p in e.data.patterns:
-		if p and (p as EnemyAttackData).spawn_on_strike:
-			plant = p
+	var pools: Array = [e.data.patterns]
+	for ph in e.data.phases:
+		pools.append((ph as BossPhaseData).patterns)  # 군기는 단계 공격 묶음에 있다
+	for pool in pools:
+		for p in pool:
+			if p and (p as EnemyAttackData).spawn_on_strike:
+				plant = p
 	if plant and e.attack:
 		e.attack.aim_dir = Vector2.DOWN
 		e.attack.target_point = Vector2(160, 0)
 		EnemyActions.plant(e, plant)
+	print("WAKIA plant %s guarded %s" % [plant != null, BossFrame.guarded(e)])
 	await _measure("flag", n, e, hold, out)
 	quit()
 
