@@ -190,3 +190,14 @@ func test_cut_share_opens_break_when_full() -> void:
 	BossBreak.cut_share(b, 0.35)
 	assert_bool(BossBreak.broken(b)).is_true()
 	assert_bool(b.has_meta(BossFrame.GROGGY)).is_false()  # 셈 밖: 짧은 휘청
+
+
+## 쉼은 '쉼 뒤 쳤나'만 본다: 치기 시계가 게임 시계보다 느리게 가도 (멈춤·느려짐) 잘못 풀리지 않는다 (검토 12-13).
+func test_rest_not_ended_by_clock_mismatch() -> void:
+	var b := _boss()
+	b.attack._since_strike = 0.5  # 쉼 직전에 막 쳤다
+	b.set_meta(BossFrame.GROGGY, true)
+	BossFrame.end_break(b)
+	now += 3.0
+	b.attack._since_strike = 1.0  # 치기 시계는 덜 감 (그동안 치지 않음)
+	assert_bool(BossFrame.resting(b)).is_true()

@@ -29,10 +29,20 @@ func before_test() -> void:
 	now = 100.0
 	EnemyAttack.clock = func() -> float: return now
 	frame = FRAME_FILE.duplicate() as BossFrameData
+	_clear_knobs()  # 실행 환경에 남은 맞춤 손잡이가 시험을 흔들지 않게
+
+
+const KNOBS := ["HH_CC_COVER", "HH_CHECK_CC_K", "HH_CHECK_K_YI_SUN_SIN", "HH_CHECK_K_GWANGGAETO", "HH_CHECK_K_SEJONG", "HH_CHECK_K_SHIN_SAIMDANG"]
+
+
+func _clear_knobs() -> void:
+	for k in KNOBS:
+		OS.set_environment(k, "")
+	BossFrame._knobs.clear()
 
 
 func after_test() -> void:
-	OS.set_environment("HH_CC_COVER", "")
+	_clear_knobs()
 	EnemyAttack.active_windups = 0
 	EnemyAttack.clock = Callable()
 
@@ -94,3 +104,11 @@ func test_frame_variants_share_bar_settings() -> void:
 		assert_float(f.check_cc_k).override_failure_message(p).is_equal(base.check_cc_k)
 		assert_bool(f.cc_cover).override_failure_message(p).is_equal(base.cc_cover)
 		assert_dict(f.check_k).override_failure_message(p).is_equal(base.check_k)
+
+
+## 셈이 시작되면 셈 밖 덮개를 비운다: 셈 전에 건 긴 느려짐이 셈 안의 새 묶임 몫을 지우지 않는다 (검토 12-13).
+func test_check_start_clears_cover() -> void:
+	var b := _boss()
+	assert_float(BossCcCover.fresh(b, BossCcCover.SLOW_UNTIL, 5.0)).is_equal(5.0)
+	BossBreakCheck.start(b)
+	assert_float(BossCcCover.fresh(b, BossCcCover.SLOW_UNTIL, 2.0)).is_equal(2.0)

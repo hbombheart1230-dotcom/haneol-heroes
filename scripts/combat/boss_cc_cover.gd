@@ -26,3 +26,9 @@ static func fresh(e: Enemy, key: StringName, seconds: float) -> float:
 		return 0.0
 	e.set_meta(key, end)
 	return end - until
+
+
+## 셈이 시작됐다 (BossBreakCheck.start): 셈 밖에서 덮은 시간이 셈 안의 새 묶임 몫을 지우지 않게 덮개를 비운다 (검토 12-13).
+static func clear(e: Enemy) -> void:
+	e.remove_meta(SLOW_UNTIL)
+	e.remove_meta(STUN_UNTIL)

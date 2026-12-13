@@ -20,6 +20,8 @@ const LAST_MULT := &"boss_frame_mult"
 const SUMMON := &"boss_frame_summon"
 ## 그로기가 끝난 시각 (쉼, groggy_rest_max): 그 뒤 우두머리가 칠 때까지 게이지가 안 깎인다.
 const REST := &"boss_frame_rest"
+const REST_SS := &"boss_frame_rest_since_strike"  # 쉼 시작 때 since_strike (줄면 그 뒤에 침 — 시계 단위와 무관, 검토 12-13)
+static var _knobs := {}  # 시뮬 맞춤 손잡이 환경 값 (디버그만, 한 번 읽음)
 const PATH := "res://data/combat/boss_frame.tres"  # 기본 틀 (preload 아님: 틀 → 무리 부르기 → 적 데이터 → 이 스크립트 고리를 끊음)
 
 
@@ -114,12 +116,21 @@ static func hit_damage(e: Enemy, d: EnemyAttackData, p: Player) -> int:
 ## 체크 동안 게이지 깎기 배율 (상대하는 영웅 id).
 static func check_k(e: Enemy, f: BossFrameData, cc: bool = false) -> float:
 	if cc and f.check_cc_k > 0.0 and BossCheckWindows.simple(f) and not BossCheckWindows.on(f):
-		var ce := OS.get_environment("HH_CHECK_CC_K") if OS.is_debug_build() else ""  # 시뮬 맞춤 손잡이
+		var ce := _knob("HH_CHECK_CC_K")  # 시뮬 맞춤 손잡이
 		return float(ce) if ce.is_valid_float() else f.check_cc_k  # 막대: 묶임 몫은 따로 (영웅 차이는 HeroData.break_cc_mult)
 	var p := MetaRef.valid(e.target) as Player if e else null
 	var id: StringName = p.hero.id if p and p.hero else &""
-	var env := OS.get_environment("HH_CHECK_K_" + String(id).to_upper()) if OS.is_debug_build() and id != &"" else ""  # 시뮬 맞춤 손잡이
+	var env := _knob("HH_CHECK_K_" + String(id).to_upper()) if id != &"" else ""  # 시뮬 맞춤 손잡이
 	return float(env) if env.is_valid_float() else f.check_k.get(id, f.check_k_default)
+
+
+## 시뮬 맞춤 손잡이 (디버그 빌드만): 환경 값을 처음 한 번만 읽는다 (맞을 때마다 읽지 않음).
+static func _knob(key: String) -> String:
+	if not OS.is_debug_build():
+		return ""
+	if not _knobs.has(key):
+		_knobs[key] = OS.get_environment(key)
+	return _knobs[key]
 
 
 ## 무력화 길이 (BossBreak.open, 틀이 있을 때): 체크 안이면 그로기, 아니면 휘청.
@@ -148,6 +159,7 @@ static func end_break(e: Enemy) -> void:
 	var f := of(e)
 	if e.has_meta(GROGGY) and f and f.groggy_rest_max > 0.0:
 		e.set_meta(REST, EnemyAttack.now_sec())
+		e.set_meta(REST_SS, e.attack.since_strike() if e.attack else 0.0)
 	e.remove_meta(GROGGY)
 	e.remove_meta(HP0)
 
@@ -158,9 +170,10 @@ static func resting(e: Enemy) -> bool:
 		return false
 	var f := of(e)
 	var since := EnemyAttack.now_sec() - float(e.get_meta(REST))
-	var struck := e.attack != null and e.attack.since_strike() < since
+	var struck := e.attack != null and e.attack.since_strike() < float(e.get_meta(REST_SS, 0.0))  # 쉼 뒤 쳐서 0으로 돌아감
 	if f == null or struck or since >= f.groggy_rest_max:
 		e.remove_meta(REST)
+		e.remove_meta(REST_SS)
 		return false
 	return true
 

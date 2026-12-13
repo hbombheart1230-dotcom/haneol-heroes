@@ -19,6 +19,7 @@ static func start(e: Enemy, label: String = "") -> float:
 	e.set_meta(UNTIL, EnemyAttack.now_sec() + f.check_time)
 	e.poise.gauge = 0.0
 	e.remove_meta(BossBreak.LOCK_UNTIL)
+	BossCcCover.clear(e)  # 셈 밖 덮개는 셈 안 묶임 몫을 못 지움
 	BossFrame.tick(e, f)
 	BigBeatCueView.show_for(e, f.check_time, label)
 	BossCheckWindows.start(e, f)  # 창 모드: 뒤로 내닫고 흰 창 셈 (없으면 지금 규칙)
