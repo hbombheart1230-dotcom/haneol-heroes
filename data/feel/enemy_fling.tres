@@ -6,8 +6,8 @@
 
 [resource]
 script = ExtResource("1_ef")
-chance = 0.2
-gap = 1.2
+chance = 0.55
+gap = 0.5
 min_damage = 10
 fling_px = 700.0
 fling_time = 0.7

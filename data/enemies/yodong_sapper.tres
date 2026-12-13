@@ -26,6 +26,7 @@ leap_follow_speed = 260.0
 
 [resource]
 script = ExtResource("1_enemy")
+meet_tip = &"meet_yodong_sapper"
 id = &"yodong_sapper"
 display_name = "후연 땅굴 공병"
 stagger_time = 0.3

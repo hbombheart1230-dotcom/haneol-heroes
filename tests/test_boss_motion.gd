@@ -31,7 +31,7 @@ func test_recover_holds_follow_through_then_ends_at_one() -> void:
 func test_weight_only_for_boss_tier() -> void:
 	var e: Enemy = auto_free(Enemy.new())
 	e.data = EnemyData.new()
-	assert_float(BossMotion.weight(e)).is_equal(0.0)
+	assert_float(BossMotion.weight(e)).is_equal_approx(_d().grunt_mult, 0.0001)  # 졸병·정예는 작게 (12-09 생기)
 	e.data.boss_feel = BossFeelData.new()
 	assert_float(BossMotion.weight(e)).is_equal_approx(_d().mid_mult, 0.0001)
 	e.data.is_boss = true

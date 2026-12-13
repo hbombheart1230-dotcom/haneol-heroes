@@ -19,7 +19,9 @@ var _was_damageable := true
 var _t := 0.0
 var _counted := false
 ## 땅굴 자취: [세계 자리, 방향, 나이] (LeapFeelData 자취 값).
-var _trail: Array = []
+var _trail_on := false
+## 땅굴 들어간 자리 (긴 금의 시작).
+var _dig_from := Vector2.INF
 
 ## 지금 숨어 있는(뛰기·땅굴 예고 중인) 적 수 — 위험 예고 상한 LeapFeelData.max_at_once.
 static var live: int = 0
@@ -55,7 +57,7 @@ static func start(e: Enemy) -> void:
 	s.style = d.leap_style
 	s.color = d.leap_shadow_color
 	s.radius = e.body_radius * e.size_mult * 1.3
-	s.z_index = -1
+	s.show_behind_parent = true  # 몸 뒤, 바닥 위 (z -1은 바닥 아래로 들어가 금·둔덕이 안 보였다, 12-09)
 	var show_body := s.style == EnemyAttackData.LeapStyle.JUMP and LeapFeelData.default().jump_show_body  # 뛰기는 몸이 보이게 떠오름 (lift), 땅굴만 숨김
 	for c in e.get_children():
 		if show_body and c == e.sprite:
@@ -63,8 +65,11 @@ static func start(e: Enemy) -> void:
 		if c is CanvasItem and (c as CanvasItem).visible and not KEEP.has(StringName(c.name)):
 			(c as CanvasItem).visible = false
 			s._hidden.append(c)
-	if d.leap_behind_px > 0.0:  # 그림자 걸음: 사라지는 자리에 연기
-		puff(e)
+	s._trail_on = s.style == EnemyAttackData.LeapStyle.BURROW  # 땅굴: 지나온 자리 금 (12-09)
+	if s._trail_on:
+		s._dig_from = e.global_position
+	mark(e, d)  # 재주 하나에 모양 하나 (Codex 12-09): 그림자 걸음 = 검은 잔상, 땅굴 = 땅 갈라짐
+	puff(e)  # 사라지는(뛰어오르는) 자리에 연기·흙 (smoke_vfx 있을 때만)
 	if e.health:
 		s._was_damageable = e.health.damageable
 		e.health.damageable = false  # 숨은 동안은 맞지 않는다
@@ -158,6 +163,16 @@ static func behind_goal(p: Player, gap: float) -> Vector2:
 	return WalkArea.clamp_point(p.walk_area, goal) if p.walk_area.size() >= 3 else goal
 
 
+## 재주 표시: 그림자 걸음(뒤로 돌아 나타남)은 검은 잔상, 땅굴은 땅 갈라짐. 뛰기는 없음 (착지 먼지가 따로).
+static func mark(e: Enemy, d: EnemyAttackData) -> void:
+	if d == null:
+		return
+	if d.leap_style == EnemyAttackData.LeapStyle.BURROW:
+		CrackMark.spawn(e.get_parent(), e.global_position, e.body_radius * e.size_mult * 3.6, 1.2)
+	elif d.leap_behind_px > 0.0:
+		AfterImage.spawn(e, AfterImage.BLACK)
+
+
 ## 그림자 걸음 연기 (공격의 smoke_vfx, 없으면 없음).
 static func puff(e: Enemy) -> void:
 	var d := e.attack.data if e.attack else null
@@ -169,8 +184,11 @@ func _restore() -> void:
 	_uncount()
 	if is_instance_valid(enemy):
 		enemy.remove_meta(LEAP_GOAL)
-		if enemy.attack and enemy.attack.data and enemy.attack.data.leap_behind_px > 0.0:
-			puff(enemy)  # 나타나는 자리에 연기
+		if enemy.attack and enemy.attack.data and (style != EnemyAttackData.LeapStyle.JUMP or enemy.attack.data.leap_behind_px > 0.0):
+			puff(enemy)  # 나타나는 자리에 연기 (그림자 걸음)·흙 터짐 (땅굴). 뛰기는 착지 먼지가 따로
+			mark(enemy, enemy.attack.data)
+			if _dig_from != Vector2.INF and enemy.get_parent():
+				CrackMark.line(enemy.get_parent(), _dig_from, enemy.global_position)  # 지나간 길 긴 금이 잠깐 남는다
 	for c in _hidden:
 		if is_instance_valid(c):
 			c.visible = true
@@ -183,41 +201,12 @@ func _restore() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if style == EnemyAttackData.LeapStyle.BURROW:
-		_grow_trail(delta)
 	queue_redraw()
 
 
-## 지나온 자리에 흙 둔덕 획을 남기고 옅게 한다 (그림은 _draw_trail, 같은 붓 결 그림이라 묶음 하나).
-func _grow_trail(delta: float) -> void:
-	var f := LeapFeelData.default()
-	for t: Array in _trail:
-		t[2] += delta
-	while not _trail.is_empty() and (_trail[0][2] >= f.trail_life or _trail.size() >= maxi(f.trail_max, 1)):
-		_trail.pop_front()
-	var at := global_position
-	var last: Vector2 = _trail[-1][0] if not _trail.is_empty() else Vector2.INF
-	if last == Vector2.INF or at.distance_to(last) >= f.trail_every_px:
-		var dir := (at - last).normalized() if last != Vector2.INF else Vector2.RIGHT
-		_trail.append([at, dir, 0.0])
-
-
-func _draw_trail() -> void:
-	var f := LeapFeelData.default()
-	var k := enemy.size_mult if is_instance_valid(enemy) else 1.0
-	for t: Array in _trail:
-		var fade := 1.0 - float(t[2]) / maxf(f.trail_life, 0.01)
-		var d: Vector2 = t[1]
-		var ln := f.trail_len * k
-		var w := f.trail_width * k * (0.6 + 0.4 * fade)
-		draw_set_transform(to_local(t[0]), d.angle(), Vector2(1.0, 0.55))  # 납작한 둔덕 (붓 결 그림, 기본 도형 금지 12-02)
-		draw_texture_rect(InkPaint.EDGE, Rect2(-ln * 0.5, -w * 0.5, ln, w), false, Color(color, f.trail_alpha * fade))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
 func _draw() -> void:
-	if style == EnemyAttackData.LeapStyle.BURROW:
-		_draw_trail()
+	if _trail_on and _dig_from != Vector2.INF:  # 들어간 자리부터 지금 자리까지 긴 금 한 줄 (12-09 Codex: 작은 표시 말고 길)
+		CrackMark.draw_line_on(self, to_local(_dig_from), Vector2.ZERO, CrackMark.COLOR.a, 0)
 	var k := 0.5 + 0.5 * sin(_t * TAU * 2.2)
 	var r := radius * (0.9 + 0.12 * k)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))  # 납작한 그림자 (붓 그림만, 기본 도형 금지 12-02)

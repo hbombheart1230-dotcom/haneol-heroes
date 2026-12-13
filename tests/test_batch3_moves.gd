@@ -54,7 +54,7 @@ func test_rider_spin_and_spear_triple() -> void:
 
 
 func test_waves_mix_in_new_grunts() -> void:
-	assert_int(_count(YODONG, SAPPER)).is_between(3, 8)
+	assert_int(_count(YODONG, SAPPER)).is_between(6, 14)  # 12-09 재주 적 물결마다 둘 (첫 무리에도)
 	assert_int(_count(SILLA_ST, JUMPER)).is_between(8, 16)
 
 
