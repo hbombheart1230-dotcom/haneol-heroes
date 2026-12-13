@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
 [ext_resource type="Resource" path="res://data/vfx/enemy/shimazu_fx.tres" id="fx_shimazu"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/shimazu_planks.tres" id="sm_planks_vfx"]
+
 [sub_resource type="Resource" id="S_slam"]
 script = ExtResource("2_attack")
 kind = 0
@@ -213,6 +215,9 @@ level_up = SubResource("S_slam_cut_read_level")
 [sub_resource type="Resource" id="S_planks"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "불판자 길"
+move_rank = 1
+impact_vfx = ExtResource("sm_planks_vfx")
 anim = &"shout"
 live_anim = &"l_shout"
 trigger_range = 600.0
@@ -235,6 +240,9 @@ draw_tags = PackedStringArray("control", "wall")
 [sub_resource type="Resource" id="S_planks3"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "불판자 길"
+move_rank = 1
+impact_vfx = ExtResource("sm_planks_vfx")
 anim = &"shout"
 live_anim = &"l_shout"
 trigger_range = 600.0
@@ -434,6 +442,8 @@ resource_name = "beat_break2"
 [sub_resource type="Resource" id="Beat_break1"]
 script = ExtResource("2_attack")
 kind = 4
+move_name = "사지 돌파"
+move_rank = 2
 anim = &"charge"
 trigger_range = 2000.0
 windup = 1.0
