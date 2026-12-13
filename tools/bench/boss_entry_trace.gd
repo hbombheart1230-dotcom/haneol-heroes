@@ -47,6 +47,8 @@ func _on_node(n: Node) -> void:
 	if n is Enemy and _fight_t < 0:  # 첫 적 = 싸움 시작: 여기부터 처음 생기는 노드 종류를 시각과 함께 (1물결 멈칫 12-13)
 		_fight_t = Time.get_ticks_usec()
 		_kinds.clear()
+		_watch = START_SEC  # 40ms 넘는 프레임도 이 동안 적는다
+		_since = 0.0
 	if _fight_t >= 0:
 		var sc: Script = n.get_script()
 		var kind := String(sc.get_global_name()) if sc and sc.get_global_name() != &"" else n.get_class()
