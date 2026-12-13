@@ -251,22 +251,18 @@ func test_crowd_hold_has_a_cap() -> void:
 	var cap := BossFrame.of(b).crowd_hold_max
 	assert_float(cap).is_greater(0.0)
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_true()
-	for i in int(cap / 0.4):
-		t[0] += 0.4
-		BossFairGate.crowd_held(rig.sp)
-	t[0] += cap - 0.4 * int(cap / 0.4) - 0.1
+	t[0] += cap - 0.1  # 묻지 않은 동안(부르기 줄 쉼)에도 시계는 이 필살에 묶여 간다
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_true()
 	t[0] += 0.2
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_false()  # 상한 넘음: 줄이 다시 선다
 	bb.state = BossBigBeat.State.DOWN
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_false()
-	bb.state = BossBigBeat.State.RUN  # 새 필살은 시계를 새로
+	bb.state = BossBigBeat.State.RUN  # 새 필살(번호)은 시계를 새로
+	bb._serial += 1
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_true()
 	b.attack.data = bb.data.attack  # 사격 시계는 따로: 줄 상한이 지나도 예고가 막 시작했으면 사격은 기다림
 	b.attack.state = EnemyAttack.State.WINDUP
-	for i in int(cap / 0.4) + 3:
-		t[0] += 0.4
-		BossFairGate.crowd_held(rig.sp)
+	t[0] += cap + 1.0
 	assert_bool(BossFairGate.crowd_held(rig.sp)).is_false()
 	assert_bool(BossFairGate.crowd_held(rig.sp, false)).is_true()
 	EnemyAttack.clock = old

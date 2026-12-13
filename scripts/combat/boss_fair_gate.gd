@@ -57,23 +57,25 @@ static func big_now(b: Enemy, whole_beat: bool = true) -> bool:
 	var bb := BossBigBeat.of(b)
 	var a := b.attack
 	var winding := a != null and a.state == EnemyAttack.State.WINDUP
-	var on := (bb != null and bb.state == BossBigBeat.State.RUN and (whole_beat or (winding and bb.in_chain(a.data)))) \
-			or (winding and BigHit.is_big(a.data))
-	return capped(b, HELD_BEAT if whole_beat else HELD_FIRE, on, f.crowd_hold_max)
+	var run := bb != null and bb.state == BossBigBeat.State.RUN
+	var on := (run and (whole_beat or (winding and bb.in_chain(a.data)))) or (winding and BigHit.is_big(a.data))
+	# 시계는 막는 까닭(이 필살 한 번 / 이 예고 한 번)에 묶는다 — 묻는 빈도와 무관 (부르기 줄은 쉬는 동안 안 묻는다, 독립 검토 12-13)
+	var why := ("run:%d" % bb.serial()) if run and whole_beat else ("w:%d" % (a.windup_serial if a else -1))
+	return capped(b, HELD_BEAT if whole_beat else HELD_FIRE, on, why, f.crowd_hold_max)
 
 
-## 상한 (시계 + 메타 key): on이 이어진 지 max_s초 안이면 참, on이 아니면 시계를 지우고 거짓. max_s ≤ 0 = 상한 없음.
-## 0.5초 넘게 안 물었다 다시 물으면 새로 센다 (사격 시계는 철포병이 있을 때만 불림).
-static func capped(b: Enemy, key: StringName, on: bool, max_s: float) -> bool:
+## 상한 (메타 key = [까닭, 시작]): 같은 까닭(why)으로 막은 지 max_s초 안이면 참. 까닭이 바뀌면 새로 센다.
+## on이 아니면 시계를 지우고 거짓. max_s ≤ 0 = 상한 없음.
+static func capped(b: Enemy, key: StringName, on: bool, why: String, max_s: float) -> bool:
 	if not on:
 		b.remove_meta(key)
 		return false
 	var now := EnemyAttack.now_sec()
-	var t: Vector2 = b.get_meta(key, Vector2(now, now))  # (시작, 마지막으로 본 때): 한동안 아무도 안 물었으면 새 막기로
-	if now - t.y > 0.5:
-		t.x = now
-	b.set_meta(key, Vector2(t.x, now))
-	return max_s <= 0.0 or now - t.x < max_s
+	var t: Array = b.get_meta(key, [])
+	if t.size() != 2 or t[0] != why:
+		t = [why, now]
+		b.set_meta(key, t)
+	return max_s <= 0.0 or now - float(t[1]) < max_s
 
 
 ## 적 e의 사격을 지금 쏘지 말고 기다릴까 (EnemyAttack.fire_hold, 우두머리 아닌 적): 큰 수·필살 예고 동안만.

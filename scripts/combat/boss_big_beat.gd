@@ -27,6 +27,10 @@ var left: float = INF
 var waited: float = 0.0
 var _serial: int = 0
 var _started: bool = false
+## 이번 필살 한 번의 번호 (RUN을 시작할 때의 예고 번호, BossFairGate 상한 시계가 본다).
+func serial() -> int:
+	return _serial
+
 ## 따라붙는 내닫기가 바쁜지 (BossStaging.chase.busy, 없으면 비움).
 var chase_busy: Callable
 ## 사슬을 시작한 뒤 지난 시간 (RUN, max_run 상한).

@@ -102,5 +102,6 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	a._since_strike = 0.0; a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다
 	a.last_kind = BossPatternPicker.shape_of(a.data)
 	a.last_struck = a.data
-	a.used_at[BossPatternPicker.key_of(a.data)] = a.age  # 다시 쓰기 기다림 (reuse_after, 열쇠는 기술 이름)
+	if a.data.reuse_after > 0.0:  # 다시 쓰기 기다림 (열쇠는 기술 이름 — 이름 하나에 기다림 하나, 기다림이 있는 수가 칠 때만 적는다)
+		a.used_at[BossPatternPicker.key_of(a.data)] = a.age
 	return r
