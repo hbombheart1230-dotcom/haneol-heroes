@@ -6,7 +6,7 @@ const GUNNER := preload("res://data/enemies/waegun_gunner.tres")
 
 var cam: Camera2D
 var sp: EnemySpawner
-var hero: Node2D
+var hero: Player
 
 
 func before_test() -> void:
@@ -16,8 +16,13 @@ func before_test() -> void:
 	add_child(cam)
 	cam.make_current()
 	cam.force_update_scroll()
-	hero = auto_free(Node2D.new())
+	hero = Player.new()  # 겨눔(begin_windup)은 진짜 영웅이 있어야 시작된다 (charge_cancel_rig와 같은 차림)
+	var h := Health.new()
+	h.name = "Health"
+	hero.add_child(h)
+	hero.hero = load("res://data/heroes/yi_sun_sin.tres")
 	add_child(hero)
+	hero.set_physics_process(false)
 	sp = auto_free(EnemySpawner.new())
 	sp.active = false
 	add_child(sp)
@@ -30,6 +35,8 @@ func after_test() -> void:
 	OffscreenCatchup.reset()
 	if is_instance_valid(cam):
 		cam.queue_free()
+	if is_instance_valid(hero):
+		hero.queue_free()
 
 
 func _data() -> FormationData:
@@ -45,6 +52,9 @@ func _data() -> FormationData:
 
 
 ## 화면 위 밖 멀리에 선 대형, 멈춤 단계 (막 겨누려는 참).
+var member: Enemy
+
+
 func _brain(d: FormationData) -> FormationBrain:
 	var r := CameraView.rect(get_viewport())
 	var b := FormationBrain.new(d, sp, Vector2(r.get_center().x, r.position.y - 400.0), Vector2.DOWN)
@@ -54,6 +64,7 @@ func _brain(d: FormationData) -> FormationBrain:
 	add_child(auto_free(e))
 	e.set_physics_process(false)
 	e.global_position = b.anchor
+	member = e
 	b.cycle._go(FormationCycle.Phase.HALT, 0.0)
 	return b
 
@@ -81,29 +92,32 @@ func test_reload_still_counts_while_walking_in() -> void:
 
 
 func test_offscreen_formation_walks_in_then_aims_after_halt() -> void:
+	# 구성원은 자기 자리를 따라 다닌다 (시험에서는 물리를 꺼서 손으로 옮김). 예고(겨눔 windup)는 화면 안쪽에 든 뒤 halt_time이 지나야 시작.
 	var d := _data()
 	var b := _brain(d)
 	var y0 := b.anchor.y
-	var aimed_off := false
+	var wound_off := false
 	var entered_t := -1.0
-	var aim_t := -1.0
+	var wind_t := -1.0
 	var t := 0.0
 	for i in 600:
 		t += 1.0 / 60.0
 		b.tick(1.0 / 60.0)
+		member.global_position = b.slot_point(0)
 		var inside := OffscreenCatchup.hold_ready(get_viewport(), b.anchor)
-		var left_halt := b.cycle.phase != FormationCycle.Phase.HALT  # 겨눔 (겨눌 사람이 없으면 같은 틱에 장전까지 간다)
-		if left_halt and not inside:
-			aimed_off = true
-		if left_halt:
-			aim_t = t
-			break
+		var winding := member.attack.state == EnemyAttack.State.WINDUP
+		if winding and not inside:
+			wound_off = true
 		if inside and entered_t < 0.0:
 			entered_t = t
+		if winding:
+			wind_t = t
+			break
 	assert_float(b.anchor.y).is_greater(y0 + 300.0)  # 멈춤 단계에도 걸어 들어옴
-	assert_bool(aimed_off).is_false()
+	assert_bool(wound_off).is_false()  # 화면 밖에서 예고 없음
 	assert_float(entered_t).is_greater(0.0)
-	assert_float(aim_t - entered_t).is_greater_equal(d.halt_time - 0.02)  # 들어온 뒤 멈춤 시간이 지나야 겨눔(예고)
+	assert_float(wind_t).is_greater(0.0)  # 들어온 뒤 예고가 실제로 나온다
+	assert_float(wind_t - entered_t).is_greater_equal(d.halt_time - 0.02)  # 들어온 뒤 멈춤 시간이 지나야
 
 
 func test_switch_off_keeps_old_cycle() -> void:
