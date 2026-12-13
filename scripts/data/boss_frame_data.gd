@@ -105,6 +105,11 @@ extends Resource
 ## '무력화 셈'), 셈 동안 모든 맞음이 큰 막대를 깎는다 — × 영웅별 check_k × check_bar_k_mult, 창 상한 없음. 시뮬 HH_WAKI_SIMPLE=0이면 흰 창 (디버그만).
 @export var check_simple_bar: bool = false
 @export var check_bar_k_mult: float = 1.0
+## 막대일 때 셈 동안 묶임(느려짐·기절) 몫의 배율 — 영웅 check_k 대신 하나 (영웅 차이는 HeroData.break_cc_mult). 0이면 check_k.
+## 메인 12-13: 사임당 check_k 6은 겹친 느려짐이 막대를 채우던 것을 누르려고 낮춘 값이라 피해 몫까지 깎였다 → 묶임을 따로.
+@export var check_cc_k: float = 0.0
+## 묶임 몫은 덮은 시간만 (BossCcCover): 겹친 장판·거듭 느려짐이 쌓이지 않음.
+@export var cc_cover: bool = false
 ## 창이 열리는 때: 뒤로 내닫기가 끝난 뒤 영웅이 이 거리(px) 안으로 다가오면 칼을 들어 받는다 (셈 시작 min_at초 뒤부터, 창 사이 gap초).
 ## 영웅이 안 오면 fallback_at초에 하나 (아직 하나도 안 열렸을 때만, 0이면 없음).
 @export var check_window_reach: float = 160.0

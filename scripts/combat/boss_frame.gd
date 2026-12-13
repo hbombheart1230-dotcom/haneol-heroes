@@ -112,10 +112,14 @@ static func hit_damage(e: Enemy, d: EnemyAttackData, p: Player) -> int:
 
 
 ## 체크 동안 게이지 깎기 배율 (상대하는 영웅 id).
-static func check_k(e: Enemy, f: BossFrameData) -> float:
+static func check_k(e: Enemy, f: BossFrameData, cc: bool = false) -> float:
+	if cc and f.check_cc_k > 0.0 and BossCheckWindows.simple(f) and not BossCheckWindows.on(f):
+		var ce := OS.get_environment("HH_CHECK_CC_K") if OS.is_debug_build() else ""  # 시뮬 맞춤 손잡이
+		return float(ce) if ce.is_valid_float() else f.check_cc_k  # 막대: 묶임 몫은 따로 (영웅 차이는 HeroData.break_cc_mult)
 	var p := MetaRef.valid(e.target) as Player if e else null
 	var id: StringName = p.hero.id if p and p.hero else &""
-	return f.check_k.get(id, f.check_k_default)
+	var env := OS.get_environment("HH_CHECK_K_" + String(id).to_upper()) if OS.is_debug_build() and id != &"" else ""  # 시뮬 맞춤 손잡이
+	return float(env) if env.is_valid_float() else f.check_k.get(id, f.check_k_default)
 
 
 ## 무력화 길이 (BossBreak.open, 틀이 있을 때): 체크 안이면 그로기, 아니면 휘청.
