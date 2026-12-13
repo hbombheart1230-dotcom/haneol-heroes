@@ -53,8 +53,24 @@ func test_frame_frenzy_and_draws() -> void:
 	var d := _d()
 	var f := d.boss_feel
 	assert_str(f.frame.resource_path).is_equal("res://data/combat/frame_gyeongbok.tres")
-	assert_object(f.frame.calls).is_null()
 	assert_object(f.frame.flag).is_null()
+	# 틀 복사 함정 (rollout 노트): 군기 없음 → 세운 것(판자·목책)이 군기 취급 아님, 필살 띠는 단계 0.66·0.33·등장 0.7·광폭 0.5와 안 겹침
+	assert_float(f.frame.guard_mult).is_greater_equal(1.0)
+	assert_float(f.frame.plant_scale).is_equal(1.0)
+	for line in f.frame.pilsal_lines:
+		for other in [0.66, 0.33, 0.7, 0.5, 0.15]:
+			assert_float(absf(line - other)).override_failure_message("필살 띠 %.2f" % line).is_greater(0.04)
+	# 부르기 (표 2): 70% 용사, 광폭 명궁, 근접 무리에 장사
+	var c := f.frame.calls
+	assert_str(String(c.groggy_melee.id)).is_equal("jurchen_soldier")
+	assert_str(String(c.melee_mix.id)).is_equal("jurchen_heavy")
+	assert_float(c.entrance_hp).is_equal(0.7)
+	assert_int(c.entrance_mid_slot).is_equal(0)  # elite_group 0째 = 용사
+	assert_int(c.frenzy_mid_slot).is_equal(1)  # 1째 = 명궁
+	# 큰 한 방은 ③(과 뽑기 돌진)만: ① 휘두르기·② 갈고리는 작은 수
+	assert_bool(BigHit.is_big(d.patterns[0])).is_false()
+	assert_bool(BigHit.is_big(d.patterns[1])).is_false()
+	assert_bool(BigHit.is_big(d.patterns[2])).is_true()
 	assert_int(f.frame.read_level).is_equal(0)  # 보통은 읽지 않음
 	assert_object(f.frenzy_push).is_null()
 	assert_int(f.frenzy_pull.kind).is_equal(EnemyAttackData.Kind.PULL)
