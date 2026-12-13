@@ -2,7 +2,7 @@ class_name BossMoveTally
 extends RefCounted
 ## 대장 기술별 셈 (메인 12-14): 판 끝에 한 줄 — [boss-moves] <누구> <우두머리> name=<기술> starts=<쓰기 시작> hits=<쓰기 마침> chained=<같은 수 연속> blows=<모든 타> | ...
 ## 이어치기(follow_up 사슬, 예: 3연 베기)는 한 번 쓴 것: 첫 타 예고만 starts·hits·chained에 들고, 뒤따르는 타는 blows에만.
-##   starts  첫 타 예고(WINDUP)를 시작한 횟수 (예고 중 다른 수로 바뀐 것도 새 시작). 이어치기 여부는 예고 시작 때 a._chain_hit로 적어 둔다
+##   starts  첫 타 예고(WINDUP)를 시작한 횟수 (예고 중 다른 수로 바뀐 것도 새 시작). 이어치기 여부는 예고 시작 때 a.is_chain_hit()로 적어 둔다
 ##   hits    첫 타 예고를 끝까지 마치고 친 횟수 (EnemyAttack.strikes가 는 틱, 친 수 = last_struck) — 끊긴 예고는 안 셈
 ##   chained 친 수(첫 타)가 바로 앞에 쓴 수와 같은 기술이었던 횟수 (우두머리가 같은 수를 두 번 연달아 고름)
 ##   blows   이어치기 타까지 모든 친 횟수
@@ -43,12 +43,9 @@ func tick(e: Enemy) -> void:
 		_n = a.strikes
 		if boss_name == "" and e.data:
 			boss_name = e.data.resource_path.get_file().get_basename() if e.data.resource_path != "" else String(e.data.id)
-	if a.state == EnemyAttack.State.WINDUP and (_st != EnemyAttack.State.WINDUP or a.data != _wd):
-		_cur_follow = a._chain_hit
-		if not _cur_follow:
-			var srow := _row(key_of(a.data))
-			srow[0] += 1
-	if a.strikes > _n:
+	# 친 것을 먼저: 같은 틱에 치고 다음 예고가 시작돼도 그 예고의 이어치기 표시가 친 것의 분류를 덮지 않게
+	var struck := a.strikes > _n  # 앞 예고가 끝나 쳤다 → 지금 WINDUP이면 새 예고 (같은 틱에 이어 시작해도)
+	if struck:
 		var k := key_of(a.last_struck if a.last_struck else a.data)
 		var row := _row(k)
 		row[3] += 1
@@ -57,6 +54,11 @@ func tick(e: Enemy) -> void:
 			if k == _last:
 				row[2] += 1
 			_last = k
+	if a.state == EnemyAttack.State.WINDUP and (struck or _st != EnemyAttack.State.WINDUP or a.data != _wd):
+		_cur_follow = a.is_chain_hit()
+		if not _cur_follow:
+			var srow := _row(key_of(a.data))
+			srow[0] += 1
 	_n = a.strikes
 	_st = a.state
 	_wd = a.data if a.state == EnemyAttack.State.WINDUP else null

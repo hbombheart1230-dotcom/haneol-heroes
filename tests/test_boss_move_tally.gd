@@ -171,3 +171,21 @@ func test_follow_up_chain_is_one_use() -> void:
 		_windup(t, b, d, true)
 		_strike(t, b)
 	assert_array(t.moves[k]).is_equal([2, 2, 1, 6])
+
+
+## 같은 틱에 첫 타가 치고 바로 이어치기 예고가 시작돼도: 친 것은 hits로 (이어치기 표시에 덮이지 않음), 이어치기 예고는 starts 없음.
+func test_strike_and_follow_windup_same_tick() -> void:
+	var b := rig.boss()
+	var t := BossMoveTally.new()
+	var d := b.attack.data
+	var k := BossMoveTally.key_of(d)
+	t.tick(b)
+	_windup(t, b, d)
+	b.attack.strikes += 1  # 첫 타가 치고
+	b.attack.last_struck = d
+	b.attack._chain_hit = true  # 같은 틱에 이어치기 예고 시작
+	b.attack.state = EnemyAttack.State.WINDUP
+	t.tick(b)
+	assert_array(t.moves[k]).is_equal([1, 1, 0, 1])
+	_strike(t, b)  # 이어치기 타
+	assert_array(t.moves[k]).is_equal([1, 1, 0, 2])
