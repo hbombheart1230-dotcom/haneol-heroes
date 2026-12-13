@@ -57,6 +57,7 @@ func test_sea_colour_and_light_glow() -> void:
 
 
 ## ② 화포 한 방·화포 세 발은 영웅급에서 포탄 터짐, 필살 물때 포격 표시는 물기둥 (벌의 hero_mark).
+## 필살 Beat_tide_marks에는 hero_top_vfx를 일부러 비워 둔다 — 그래서 벌의 hero_mark(물기둥)를 쓴다.
 func test_cannon_and_tide_marks_differ_at_hero_grade() -> void:
 	var boss := load(BOSS) as EnemyData
 	var fx := boss.attack_fx
@@ -101,3 +102,20 @@ func test_art_stays_on_top_layer_on_deck_stage() -> void:
 	var fx := load(SET) as EnemyFxSet
 	assert_bool(fx.art_under_bodies).is_false()
 	assert_bool(fx.slam_under_bodies).is_false()
+
+
+## mark_vfx 우선순위: 영웅급 = 표시의 hero_own → 벌의 hero_mark → 표시 제 그림, 그 아래 단계 = 늘 표시 제 그림.
+func test_mark_vfx_priority() -> void:
+	var fx := EnemyFxSet.new()
+	var own := SkillVfxData.new()
+	var hero_own := SkillVfxData.new()
+	var mark := SkillVfxData.new()
+	fx.grade = EnemyFxSet.Grade.HERO
+	assert_object(fx.mark_vfx(own, null)).is_same(own)  # hero_mark도 없으면 제 그림
+	fx.hero_mark = mark
+	assert_object(fx.mark_vfx(own, hero_own)).is_same(hero_own)
+	assert_object(fx.mark_vfx(own, null)).is_same(mark)
+	for g in [EnemyFxSet.Grade.NOW, EnemyFxSet.Grade.STRONG]:
+		fx.grade = g
+		assert_object(fx.mark_vfx(own, hero_own)).is_same(own)
+		assert_object(fx.mark_vfx(own, null)).is_same(own)

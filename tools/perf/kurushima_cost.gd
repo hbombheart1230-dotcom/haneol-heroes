@@ -3,7 +3,7 @@ extends SceneTree
 ## 300px 둘레를 천천히 돌게 해 기술을 다 쓰게 한 뒤, 10초 동안 프레임마다 잰다.
 ## 전 = 한산 수군 장수 (명량 초안이 복사해 쓰던 것), 후 = 구루시마. 단계: 0 바탕 · 3 셋째 국면 · hell 지옥 단계 + 뽑기 둘.
 ## godot --path . --resolution 330x587 -s res://tools/perf/kurushima_cost.gd -- <out(무시)> <hansan|kurushima> <0|3|hell> [효과 단계 0 지금|1 강하게|2 영웅급]
-## 결과 줄: KCOST <우두머리> <단계> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> lingers <n>
+## 결과 줄: KCOST <우두머리> <단계> g<효과 단계, 없으면 -> frames <n> draws_avg <n> draws_max <n> prims_avg <n> prims_max <n> lingers <n>
 
 const PATHS := {"hansan": "res://data/enemies/waegun_commander.tres", "kurushima": "res://data/enemies/myeongnyang_kurushima.tres"}
 
