@@ -30,8 +30,8 @@ static func _draw_poise(e: Enemy) -> void:
 	if ratio < 0.0:
 		return
 	var ai := Enemy.ai_data()
-	var w := maxf(e.body_radius * e.size_mult * 2.2, 36.0)
-	var at := Vector2(-w * 0.5, e.body_radius * e.size_mult + 6.0)
+	var w := maxf(e.body_radius * EnemySprite.look(e) * 2.2, 36.0)  # 그림 크기를 따라 (크기 기준표)
+	var at := Vector2(-w * 0.5, e.body_radius * EnemySprite.look(e) + 6.0)
 	var col := ai.armor_bar_color if p.armor_max > 0.0 else ai.stagger_bar_color
 	if p.armor_max > 0.0 and not p.is_armored():
 		col = Color(col, 0.35)  # 깨짐: 흐리게 (다시 차는 중)
