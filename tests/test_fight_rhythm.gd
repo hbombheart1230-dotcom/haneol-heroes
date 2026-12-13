@@ -55,3 +55,19 @@ func test_each_blocking_state_counts() -> void:
 	assert_object(e.reaction).is_not_null()
 	e.reaction.down_left = 0.5
 	assert_bool(FightRhythm.cant_act(e)).override_failure_message("down").is_true()
+
+
+func test_staged_is_invuln_beat_without_hero_cc() -> void:
+	var e := _enemy()
+	assert_bool(FightRhythm.staged(e)).is_false()
+	e.phase_invuln = 7.0  # 광폭 외침: 묶임(맨 간격)에서 뺀다
+	assert_bool(FightRhythm.staged(e)).is_true()
+	e._stun_left = 0.5  # 영웅이 건 휘청이 겹치면 묶임으로 센다
+	assert_bool(FightRhythm.staged(e)).is_false()
+
+
+func test_add_gap_splits_raw_and_free() -> void:
+	var res := {"gaps": [], "gaps_free": []}
+	FightRhythm.add_gap(res, 15.8, 10.2, 7.0)
+	assert_float(float(res["gaps"][0])).is_equal_approx(8.8, 0.001)
+	assert_float(float(res["gaps_free"][0])).is_equal_approx(5.6, 0.001)

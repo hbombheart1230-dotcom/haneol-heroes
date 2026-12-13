@@ -180,7 +180,8 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 	var boss_state := EnemyAttack.State.READY
 	var strike_ss := INF  # 지난 틱 rb.attack.since_strike() (친 틱을 잡는다)
 	var last_strike := -1.0
-	var stun_gap := 0.0  # 이번 간격 동안 보스가 휘청인 시간 (막힘에서 뺀다)
+	var stun_gap := 0.0  # 이번 간격 동안 보스가 칠 수 없던 시간 (막힘에서 뺀다, FightRhythm.cant_act)
+	var stage_gap := 0.0  # 그 가운데 무대 무적 박자만 (맨 간격·묶임에서 뺀다, FightRhythm.staged)
 	var rhythm_of: Enemy = boss  # 지금 박자를 재는 상대 (아래 rb)
 	var t0 := _t
 	var ctr := SimCounters.new()  # B6 칸: 제어 시간·멈춤 최장
@@ -232,7 +233,7 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			boss = nxt
 			boss_state = EnemyAttack.State.READY
 			last_strike = t  # 넘긴 순간부터 새 우두머리의 간격 (앞 우두머리의 마지막 타부터 재면 죽음·넘김이 막힘으로 잡힌다 — 한산 셋 광개토 씨앗 11, 탐침 2026-12-02)
-			stun_gap = 0.0
+			stun_gap = 0.0; stage_gap = 0.0
 		var rb := boss  # 박자를 재는 상대: 혼자면 boss, 무리면 봇이 맞붙은 aim (멀리 있는 이끄는 우두머리가 안 치는 건 막힘이 아니다 — 세종 셋 씨앗 23 9~12초, 2026-12-03)
 		if not group.is_empty() and is_instance_valid(aim) and not aim.health.is_dead():
 			rb = aim
@@ -241,26 +242,24 @@ func run(bot: Bot, limit: float = 150.0) -> Dictionary:
 			strike_ss = INF
 			boss_state = EnemyAttack.State.READY
 			last_strike = t
-			stun_gap = 0.0
+			stun_gap = 0.0; stage_gap = 0.0
 		var st := rb.attack.state if rb.attack else EnemyAttack.State.READY
 		if st == EnemyAttack.State.WINDUP and boss_state != EnemyAttack.State.WINDUP:
 			res["windups"].append([snappedf(t, 0.01), rb.attack.data.kind])
-			if last_strike >= 0.0:
-				res["gaps"].append(snappedf(t - last_strike, 0.01))
-				res["gaps_free"].append(snappedf(t - last_strike - stun_gap, 0.01))
+			if last_strike >= 0.0: FightRhythm.add_gap(res, t - last_strike, stun_gap, stage_gap)
 		# 친 틱 = 마지막 타 뒤 시간이 0으로 (회복만 보면 같은 틱에 끊긴 타 — 미룬 휘청·기세 무력화 — 를 놓쳐 '같은 공격 두 번', 19.2d)
 		var ss := rb.attack.since_strike() if rb.attack else INF
 		var struck_now := ss < strike_ss and boss_state == EnemyAttack.State.WINDUP
 		strike_ss = ss
 		if struck_now:
 			last_strike = t
-			stun_gap = 0.0
+			stun_gap = 0.0; stage_gap = 0.0
 			var hit_d: EnemyAttackData = rb.attack.last_struck if rb.attack.last_struck else rb.attack.data  # 친 공격 (털기 뒤 Brace가 같은 틱에 data를 되돌려도)
 			res["strikes"].append(hit_d.kind)
 			res["struck"].append(hit_d)
 		boss_state = st
 		# 패턴 보고 (tests/test_boss_pattern_report.gd): 보스가 휘청·멈춤/예고/회복/쉼에 쓴 시간, 영웅과 거리
-		if FightRhythm.cant_act(rb): stun_gap += DT  # 칠 수 없는 시간은 막힘에서 뺀다 (휘청·넘어짐·멈춤·무대 무적 박자 — 광폭 외침 7초, 묵포공 씨앗 11)
+		stun_gap += DT if FightRhythm.cant_act(rb) else 0.0; stage_gap += DT if FightRhythm.staged(rb) else 0.0  # 광폭 외침 7초 (묵포공 씨앗 11)
 		if rb.is_stunned():
 			res["boss_stun"] += DT
 		elif st == EnemyAttack.State.WINDUP:
