@@ -20,8 +20,9 @@ func after_test() -> void:
 
 
 ## 예고 시작 (begin과 같은 칸).
-static func _windup(t: BossMoveTally, b: Enemy, d: EnemyAttackData) -> void:
+static func _windup(t: BossMoveTally, b: Enemy, d: EnemyAttackData, follow := false) -> void:
 	b.attack.data = d
+	b.attack._chain_hit = follow  # begin이 _chained에서 적는 칸 (이어치기 타)
 	b.attack.state = EnemyAttack.State.WINDUP
 	t.tick(b)
 	t.tick(b)  # 예고 중 틱은 다시 안 센다
@@ -59,7 +60,7 @@ func test_completed_windup_counts_start_and_hit() -> void:
 	t.tick(b)
 	_windup(t, b, d)
 	_strike(t, b)
-	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([1, 1, 0])
+	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([1, 1, 0, 1])
 
 
 func test_cancelled_windup_counts_start_only() -> void:
@@ -69,7 +70,7 @@ func test_cancelled_windup_counts_start_only() -> void:
 	t.tick(b)
 	_windup(t, b, d)
 	_cancel(t, b)
-	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([1, 0, 0])
+	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([1, 0, 0, 0])
 
 
 func test_same_move_twice_is_chained() -> void:
@@ -80,7 +81,7 @@ func test_same_move_twice_is_chained() -> void:
 	for i in 2:
 		_windup(t, b, d)
 		_strike(t, b)
-	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([2, 2, 1])
+	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([2, 2, 1, 2])
 
 
 func test_other_move_between_breaks_chain() -> void:
@@ -91,8 +92,8 @@ func test_other_move_between_breaks_chain() -> void:
 	for d: EnemyAttackData in [ds[0], ds[1], ds[0]]:
 		_windup(t, b, d)
 		_strike(t, b)
-	assert_array(t.moves[BossMoveTally.key_of(ds[0])]).is_equal([2, 2, 0])
-	assert_array(t.moves[BossMoveTally.key_of(ds[1])]).is_equal([1, 1, 0])
+	assert_array(t.moves[BossMoveTally.key_of(ds[0])]).is_equal([2, 2, 0, 2])
+	assert_array(t.moves[BossMoveTally.key_of(ds[1])]).is_equal([1, 1, 0, 1])
 
 
 ## 예고 중 다른 수로 바뀌면 새 시작 (친 수는 last_struck).
@@ -104,8 +105,8 @@ func test_switch_during_windup_is_new_start() -> void:
 	_windup(t, b, ds[0])
 	_windup(t, b, ds[1])
 	_strike(t, b)
-	assert_array(t.moves[BossMoveTally.key_of(ds[0])]).is_equal([1, 0, 0])
-	assert_array(t.moves[BossMoveTally.key_of(ds[1])]).is_equal([1, 1, 0])
+	assert_array(t.moves[BossMoveTally.key_of(ds[0])]).is_equal([1, 0, 0, 0])
+	assert_array(t.moves[BossMoveTally.key_of(ds[1])]).is_equal([1, 1, 0, 1])
 
 
 ## 다음 우두머리로 바뀌면 셈은 잇고 기준(친 횟수)만 다시 — 새 우두머리의 이전 strikes는 안 센다.
@@ -119,10 +120,10 @@ func test_next_boss_keeps_counts_resets_baseline() -> void:
 	var b2 := rig.boss()
 	b2.attack.strikes = 5
 	t.tick(b2)
-	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([1, 1, 0])
+	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([1, 1, 0, 1])
 	_windup(t, b2, d)
 	_strike(t, b2)
-	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([2, 2, 1])
+	assert_array(t.moves[BossMoveTally.key_of(d)]).is_equal([2, 2, 1, 2])
 
 
 func test_line_empty_then_filled() -> void:
@@ -134,7 +135,7 @@ func test_line_empty_then_filled() -> void:
 	_strike(t, b)
 	var ln := t.line("sunsin")
 	assert_str(ln).starts_with("[boss-moves] sunsin waegun_commander ")
-	assert_str(ln).contains("name=%s starts=1 hits=1 chained=0" % BossMoveTally.key_of(b.attack.data))
+	assert_str(ln).contains("name=%s starts=1 hits=1 chained=0 blows=1" % BossMoveTally.key_of(b.attack.data))
 
 
 ## 열쇠: 이름 → 따로 된 파일 이름 → 박힌 수는 Kind + 속 id (같은 우두머리 파일 이름으로 뭉치지 않게) → Kind.
@@ -148,3 +149,25 @@ func test_key_of_fallbacks() -> void:
 	d.resource_path = "res://data/enemies/boss_x.tres::Resource_ab1"
 	assert_str(BossMoveTally.key_of(d)).is_equal("SLAM_Resource_ab1")
 	assert_str(BossMoveTally.key_of(null)).is_equal("?")
+
+
+## 이어치기 3타(3연 베기 같은 사슬)는 한 번 쓴 것: starts 1 · hits 1 · chained 0 · blows 3.
+## 따로 두 번 연달아 쓰면 chained 1 (이어치기 타는 연속 판정에 들지 않는다).
+func test_follow_up_chain_is_one_use() -> void:
+	var b := rig.boss()
+	var t := BossMoveTally.new()
+	var d := b.attack.data
+	var k := BossMoveTally.key_of(d)
+	t.tick(b)
+	_windup(t, b, d)
+	_strike(t, b)
+	for i in 2:
+		_windup(t, b, d, true)
+		_strike(t, b)
+	assert_array(t.moves[k]).is_equal([1, 1, 0, 3])
+	_windup(t, b, d)  # 같은 수를 다시 고름 (새 쓰기)
+	_strike(t, b)
+	for i in 2:
+		_windup(t, b, d, true)
+		_strike(t, b)
+	assert_array(t.moves[k]).is_equal([2, 2, 1, 6])
