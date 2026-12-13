@@ -7,6 +7,6 @@ resource_name = "고구려 전장 똑똑함"
 script = ExtResource("1_smarts")
 melee_tokens = 5
 ranged_keep_add = 60.0
-hunt_from = 1
+hunt_from = 0
 hunt_radius = 420.0
 hunt_wait = 0.5

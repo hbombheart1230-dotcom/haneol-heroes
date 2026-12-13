@@ -161,7 +161,7 @@ func test_stage_smarts_data() -> void:
 	StageSmarts.current = s
 	assert_int(StageSmarts.melee_tokens(common)).is_equal(common + 1)
 	assert_float(StageSmarts.ranged_keep_add()).is_equal_approx(60.0, 0.0001)
-	assert_int(s.hunt_from).is_equal(1)
+	assert_int(s.hunt_from).is_equal(0)  # 보통부터 (사용자 G 묶음 '만주 적 똑똑하게', 12-13)
 	for id in ["hansan_1592", "gyeongbokgung_1433", "chochungdo", "silla_relief_400"]:
 		var path := "res://data/stages/%s.tres" % id
 		if ResourceLoader.exists(path):
@@ -203,7 +203,8 @@ func test_dash_after_invuln() -> void:
 	assert_bool(p.is_invulnerable()).is_false()
 
 
-## 전장 똑똑함이 실제로 듣는다: 동시 공격권이 공통+1, 되찾는 틈에 둘레 정예만 쉬는 시간이 줄고(어려움부터), 보통·잡몹은 그대로.
+## 전장 똑똑함이 실제로 듣는다: 동시 공격권이 공통+1, 되찾는 틈에 둘레 정예만 쉬는 시간이 줄고(hunt_from 아래 난이도·잡몹은 그대로).
+## 데이터는 보통(0)부터라 그 아래가 없으니, 난이도 문턱은 hunt_from=1 사본으로 잰다.
 func test_stage_smarts_behaviour() -> void:
 	var s := load(SMARTS) as StageSmartsData
 	StageSmarts.current = s
@@ -217,19 +218,22 @@ func test_stage_smarts_behaviour() -> void:
 			got += 1
 	AttackTokens.clear()
 	assert_int(got).is_equal(s.melee_tokens)
+	var gate := s.duplicate() as StageSmartsData
+	gate.hunt_from = 1
+	StageSmarts.current = gate
 	var p := _player(_gw)
 	var scene := preload("res://scenes/enemy.tscn")
 	var made: Array[Enemy] = []
-	for f in ["elite_warrior_captain", "elite_warrior_captain", "chaser"]:  # 정예 둘(어려움·보통) + 잡몹 (elite_warrior는 중간 우두머리라 안 노림)
+	for f in ["elite_warrior_captain", "elite_warrior_captain", "chaser"]:  # 정예 둘(문턱·문턱 아래) + 잡몹 (elite_warrior는 중간 우두머리라 안 노림)
 		var e: Enemy = scene.instantiate()
 		e.data = load("res://data/enemies/%s.tres" % f) as EnemyData
 		e.target = p
 		add_child(auto_free(e))
 		e.global_position = p.global_position + Vector2(150, 0)
 		made.append(e)
-	made[0].difficulty_mode = s.hunt_from
-	made[1].difficulty_mode = s.hunt_from - 1
-	made[2].difficulty_mode = s.hunt_from
+	made[0].difficulty_mode = gate.hunt_from
+	made[1].difficulty_mode = gate.hunt_from - 1
+	made[2].difficulty_mode = gate.hunt_from
 	for e in made:
 		if e.attack:
 			e.attack.interrupt(5.0, 0.0)
@@ -237,7 +241,7 @@ func test_stage_smarts_behaviour() -> void:
 		if e.attack:
 			assert_float(e.attack.cooldown_left()).is_greater(s.hunt_wait)  # 맞기 전: 모두 오래 쉼
 	PlayerHurt.take(p, 20, &"attack")
-	assert_float(made[0].attack.cooldown_left()).is_less_equal(s.hunt_wait + 0.001)  # 어려움 정예만 당겨짐
+	assert_float(made[0].attack.cooldown_left()).is_less_equal(s.hunt_wait + 0.001)  # 문턱 정예만 당겨짐
 	assert_float(made[1].attack.cooldown_left()).is_greater(s.hunt_wait)
 	if made[2].attack:
 		assert_float(made[2].attack.cooldown_left()).is_greater(s.hunt_wait)
