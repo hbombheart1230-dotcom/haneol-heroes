@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_phase_data.gd" id="4_phase"]
 [ext_resource type="Resource" path="res://data/enemies/yodong_soldier.tres" id="5_soldier"]
-[ext_resource type="Resource" path="res://data/enemies/yodong_bowman.tres" id="6_gunner"]
 [ext_resource type="Texture2D" path="res://assets/vfx/boss_phase_seal.png" id="art_seal"]
 [ext_resource type="Script" path="res://scripts/data/boss_feel_data.gd" id="7_feel"]
 [ext_resource type="Resource" path="res://data/combat/boss_frenzy.tres" id="frenzy"]
@@ -22,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/enemies/patch/yodong_ice.tres" id="bb_yodong_ice"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/murongxi_fx.tres" id="fx_murongxi"]
 [sub_resource type="Resource" id="Stones2"]
 script = ExtResource("9_mark")
 count = 2
@@ -454,6 +454,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_murongxi")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 defeat_retreat = true
