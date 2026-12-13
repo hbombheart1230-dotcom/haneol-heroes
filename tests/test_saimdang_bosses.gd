@@ -94,7 +94,8 @@ func test_squirrel_hides_acorns_that_go_off_late() -> void:
 	var hide := _find(d, func(a: EnemyAttackData) -> bool: return a.marks != null and a.marks.strike_delay > 0.0)
 	assert_object(hide).is_not_null()
 	assert_float(hide.marks.strike_delay).is_between(0.8, 1.5)
-	assert_bool(d.phases[0].patterns.has(hide)).is_true()  # 2국면부터
+	assert_bool(d.patterns.has(hide)).is_true()  # 간판 도토리 벼락 (메인 12-13 결정 7): 처음부터
+	assert_int(hide.move_rank).is_equal(EnemyAttackData.MoveRank.SIGNATURE)
 
 
 func test_mukpodo_lays_no_floor_patches() -> void:
