@@ -9,7 +9,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="mark_script"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waegun_mid_fx.tres" id="fx_waegun"]
 
 [sub_resource type="Resource" id="Flare_m"]
 script = ExtResource("mark_script")
@@ -32,6 +32,7 @@ recovery = 0.5
 marks = SubResource("Flare_m")
 bypass_cap = true
 chain_restart = true
+move_name = "조명 화살"
 
 [sub_resource type="Resource" id="Beh_camp"]
 script = ExtResource("beh_script")
@@ -90,6 +91,7 @@ projectile_speed = 820.0
 projectile_range = 650.0
 projectile_radius = 14.0
 kite_while_aiming = 0.5
+move_name = "쇠뇌 3연"
 
 [resource]
 script = ExtResource("1_enemy")
@@ -110,7 +112,7 @@ contact_damage = 0
 body_radius = 26.0
 reach_px = 20.0
 color = Color(0.35, 0.75, 0.4, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("Shot_1")])
+patterns = Array[ExtResource("2_attack")]([SubResource("Shot_1"), SubResource("Flare")])
 preferred_range = 320.0
 knockback_scale = 0.15
 stun_scale = 0.5

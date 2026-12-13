@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
 [ext_resource type="Resource" path="res://data/enemies/draw/sejong_saimdang_mid/c2_swarm.tres" id="s0"]
 [ext_resource type="Resource" path="res://data/enemies/draw/sejong_saimdang_mid/c2_tongue.tres" id="s1"]
-[ext_resource type="Resource" path="res://data/enemies/draw/sejong_saimdang_mid/c2_spit.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/enemies/draw/sejong_saimdang_mid/c2_toad_rain.tres" id="s2"]
 
 [resource]
 script = ExtResource("1_pool")

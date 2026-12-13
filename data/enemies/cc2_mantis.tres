@@ -14,7 +14,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_behaviour_data.gd" id="beh_script"]
 
 [ext_resource type="Resource" path="res://data/enemies/draw/cc2_mantis_pool.tres" id="draw_pool"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Amb_lunge"]
 script = ExtResource("2_attack")

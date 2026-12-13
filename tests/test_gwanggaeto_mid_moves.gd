@@ -221,7 +221,8 @@ func test_data_and_pools() -> void:
 						controls += 1
 		assert_int(controls).override_failure_message(st).is_equal(1)
 	for id in ["yodong_archer", "silla_archer", "noryang_ninja"]:  # 3연발 되풀이 (끝 발 chain_restart)
-		var a: EnemyAttackData = (load("res://data/enemies/%s.tres" % id) as EnemyData).patterns[0]
+		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
+		var a: EnemyAttackData = d.patterns[1] if id == "noryang_ninja" else d.patterns[0]  # 자객 ① 그림자 덮치기 · ② 표창 3연 (중장 설계 12-13)
 		while a.follow_up:
 			a = a.follow_up
 		assert_bool(a.chain_restart).override_failure_message(id).is_true()
@@ -234,7 +235,7 @@ func test_archer_shields_between_on_drum_beat() -> void:
 	player.global_position = Vector2(0, 0)
 	_ready_now(e)
 	var t := 0.0
-	while t < 10.0 and e.attack.state != EnemyAttack.State.WINDUP:
+	while t < 13.0 and e.attack.state != EnemyAttack.State.WINDUP:  # 북 박자 10초 (K5 전 임시, 12-13)
 		sh._physics_process(DT)
 		e._physics_process(DT)
 		t += DT

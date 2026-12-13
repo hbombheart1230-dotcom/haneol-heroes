@@ -9,7 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/mk_mouse.tres" id="5_soldier"]
 [ext_resource type="Resource" path="res://data/enemies/mk_hopper.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/mk_squirrel_feel.tres" id="feel"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/garden_fx.tres" id="fx_garden"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/garden_mid_fx.tres" id="fx_garden"]
 
 [sub_resource type="Resource" id="Aura"]
 script = ExtResource("2_aura")

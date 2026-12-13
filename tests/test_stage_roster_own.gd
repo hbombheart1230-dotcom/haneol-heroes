@@ -15,7 +15,7 @@ const COPIES := [
 	["fg_call_soldier", "chaser", "fg_call_soldier"],  # 12-10 밝기 고름: fg_soldier 사본 시트 (빌려 쓰는 전장 밝기 따로)
 ]
 ## 중장·정예 설계 12-13: 정예마다 제 성질을 단다 (검객 늦게 치기 ↔ 대마도 정예 버팀) — 성질 수는 따로.
-const OWN_TRAITS := ["tsushima_elite_captain"]
+const OWN_TRAITS := ["tsushima_elite_captain", "yodong_elite_captain", "silla_elite_captain"]  # 버팀 · 길막기 · 정면 막기(판갑)
 ## 전장마다 (끝까지 따라간 자료에) 나오면 안 되는 경로 조각.
 const BANNED := {
 	"yodong_402": ["res://assets/sprites/biryeo_", "res://assets/props/hansan/", "res://assets/props/gyeongbokgung/"],
@@ -54,7 +54,8 @@ func test_copies_keep_numbers_and_take_own_sheet() -> void:
 		assert_float(n.attack.cooldown).is_equal(o.attack.cooldown)
 		if not OWN_TRAITS.has(c[0]):
 			assert_int(n.traits.size()).is_equal(o.traits.size())
-		assert_object(n.behaviour).is_equal(o.behaviour)
+		if not OWN_TRAITS.has(c[0]):
+			assert_object(n.behaviour).is_equal(o.behaviour)
 		assert_str(n.sprite_sheet.resource_path).contains("/%s/" % c[2])
 
 

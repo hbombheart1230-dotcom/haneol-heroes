@@ -152,7 +152,7 @@ func test_ninja_lays_band_on_line() -> void:
 	assert_object(e.attack.data).is_same(shot)  # 원래 공격으로
 	e.attack.set("_cooldown", 0.0)
 	assert_bool(_run_until_windup(e, 2.0)).is_true()
-	assert_int(e.attack.data.kind).is_equal(EnemyAttackData.Kind.SHOOT)  # 같은 줄엔 다시 답하지 않음
+	assert_object(e.attack.data).is_not_same(e.data.behaviour.line_answer)  # 같은 줄엔 다시 답하지 않음 (① 덮치기·② 표창 어느 쪽이든)
 	e.attack.cancel()
 
 

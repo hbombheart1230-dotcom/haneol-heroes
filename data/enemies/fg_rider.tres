@@ -17,7 +17,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="g_trait_script"]
 [ext_resource type="Resource" path="res://data/enemies/traits/growth_late_strike.tres" id="g_growth_late_strike"]
 [ext_resource type="Resource" path="res://data/combat/slam_weight.tres" id="sw_weight"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/north_fx.tres" id="fx_north"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/north_mid_fx.tres" id="fx_north"]
 [sub_resource type="Resource" id="Ride_back"]
 script = ExtResource("2_attack")
 kind = 4
@@ -47,19 +47,6 @@ cooldown = 1.8
 recovery = 1.3
 bypass_cap = true
 
-[sub_resource type="Resource" id="El_slam"]
-script = ExtResource("2_attack")
-drop_weight = ExtResource("sw_weight")
-kind = 0
-anim = &"attack"
-trigger_range = 200.0
-windup = 0.9
-radius = 140.0
-damage = 20
-cooldown = 1.6
-recovery = 1.0
-bypass_cap = true
-
 [sub_resource type="Resource" id="El_charge"]
 script = ExtResource("2_attack")
 kind = 4
@@ -76,6 +63,7 @@ recovery = 0.9
 bypass_cap = true
 follow_up = SubResource("Ride_back")
 follow_if_evaded = true
+move_name = "돌진 되돌아오기"
 
 [sub_resource type="Resource" id="El_cone_combo"]
 script = ExtResource("2_attack")
@@ -91,6 +79,7 @@ recovery = 0.35
 bypass_cap = true
 follow_up = SubResource("El_charge_follow")
 follow_gap = 0.35
+move_name = "말 위 베기"
 
 [sub_resource type="Resource" id="Phase_summon"]
 script = ExtResource("4_phase")
@@ -102,7 +91,7 @@ seal_label = ""
 [sub_resource type="Resource" id="Phase_rage"]
 script = ExtResource("4_phase")
 hp_frac = 0.4
-patterns = Array[ExtResource("2_attack")]([SubResource("El_cone_combo"), SubResource("El_slam"), SubResource("El_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_cone_combo"), SubResource("El_charge")])
 summon = Array[ExtResource("1_enemy")]([ExtResource("5_soldier"), ExtResource("6_gunner")])
 invuln_time = 0.8
 seal_label = "베어라!"
@@ -150,7 +139,7 @@ contact_damage = 0
 reach_px = 20.0
 body_radius = 38.0
 color = Color(0.45, 0.28, 0.6, 1)
-patterns = Array[ExtResource("2_attack")]([SubResource("El_slam"), SubResource("El_charge")])
+patterns = Array[ExtResource("2_attack")]([SubResource("El_cone_combo"), SubResource("El_charge")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_summon"), SubResource("Phase_rage")])
 boss_feel = SubResource("Mid_feel")
 boss_hp_by_hero = {

@@ -23,5 +23,6 @@ cooldown = 3.0
 recovery = 0.4
 bypass_cap = true
 patch = SubResource("P")
+move_name = "여울 진흙"
 draw_name = "여울 진흙"
 draw_tags = PackedStringArray("field")

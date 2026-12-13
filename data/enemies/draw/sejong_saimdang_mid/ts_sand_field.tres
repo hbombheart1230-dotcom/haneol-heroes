@@ -23,5 +23,6 @@ cooldown = 3.2
 recovery = 0.4
 bypass_cap = true
 patch = SubResource("P")
+move_name = "모래 장판"
 draw_name = "모래 장판"
 draw_tags = PackedStringArray("field")
