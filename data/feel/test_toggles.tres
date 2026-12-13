@@ -160,4 +160,28 @@ items = Array[Dictionary]([{
 "prop": "live3d",
 "res": "res://data/feel/elite_art.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"fx_layers",
+"label": "효과 겹",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/vfx/enemy/waki_pilsal_stack.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"pilsal_cam",
+"label": "필살 확대",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/feel/pilsal_cam.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"bloom",
+"label": "빛 번짐",
+"names": ["끔", "켬"],
+"prop": "enabled",
+"res": "res://data/feel/bloom.tres",
+"values": [false, true]
 }])

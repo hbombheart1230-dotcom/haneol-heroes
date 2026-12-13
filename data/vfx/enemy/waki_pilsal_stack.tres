@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="VfxStackData" format=3]
+
+; 와키자카 필살 '칼바람 쓸기' 겹 쌓기 시제품 (연구 12-13 효과 자연스러움): waki_fx 충격파 맞닿음(V_gale_cut) 뒤에
+; 번쩍임(0) → 불똥(0.04) → 연기(0.14) → 바닥 자국(0.22). 기존 고리(휘두름)·초승달(맞닿음)과 합쳐 6겹. 붓 그림만, 빨강·금 없음.
+; 연기 = 아군 사건 그림(ally_fx.png 연기 칸) 다시 씀, 번쩍임 = brush_splat, 바닥 = 와키 군기 자국.
+
+[ext_resource type="Script" path="res://scripts/data/vfx_stack_data.gd" id="1_stack"]
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="2_vfx"]
+[ext_resource type="Texture2D" uid="uid://druiurdrre4at" path="res://assets/vfx/brush_splat.png" id="3_splat"]
+[ext_resource type="Texture2D" uid="uid://ccbiflpy4lqf6" path="res://assets/vfx/ally/ally_fx.png" id="4_ally"]
+[ext_resource type="Texture2D" uid="uid://bvd7cy53jwgrp" path="res://assets/vfx/enemy/waki/flag_ground.png" id="5_ground"]
+
+[sub_resource type="AtlasTexture" id="A_smoke"]
+atlas = ExtResource("4_ally")
+region = Rect2(768, 352, 256, 256)
+
+[sub_resource type="Resource" id="L_flash"]
+script = ExtResource("2_vfx")
+count = 0
+decal = ExtResource("3_splat")
+decal_size = 300.0
+decal_grow = 1.6
+decal_time = 0.16
+decal_fade_in = 0.01
+glow = 0.7
+glow_color = Color(0.85, 0.72, 1, 1)
+glow_size = 1.2
+art_fill = 0.8
+gold_ring = false
+
+[sub_resource type="Resource" id="L_sparks"]
+script = ExtResource("2_vfx")
+count = 14
+speed = Vector2(380, 820)
+damping = 4.0
+spawn_radius = 80.0
+life = Vector2(0.35, 0.6)
+size = Vector2(8, 18)
+size_end = 0.2
+align_to_velocity = true
+stretch = 3.0
+color = Color(0.78, 0.5, 1, 1)
+color_end = Color(0.09, 0.09, 0.11, 0)
+gold_ring = false
+
+[sub_resource type="Resource" id="L_smoke"]
+script = ExtResource("2_vfx")
+count = 0
+decal = SubResource("A_smoke")
+decal_size = 500.0
+decal_grow = 1.4
+decal_time = 1.1
+decal_fade_in = 0.12
+decal_spin = 0.4
+decal_layers = 2
+flicker = 0.8
+twist = 0.6
+art_fill = 0.8
+gold_ring = false
+
+[sub_resource type="Resource" id="L_ground"]
+script = ExtResource("2_vfx")
+count = 0
+ground_time = 2.4
+ground_size = 600.0
+ground_color = Color(1, 1, 1, 0.6)
+ground_art = ExtResource("5_ground")
+gold_ring = false
+
+[resource]
+script = ExtResource("1_stack")
+layers = Array[ExtResource("2_vfx")]([SubResource("L_flash"), SubResource("L_sparks"), SubResource("L_smoke"), SubResource("L_ground")])
+delays = PackedFloat32Array(0, 0.04, 0.14, 0.22)
+sizes = PackedFloat32Array(0.55, 1, 0.9, 0.85)
