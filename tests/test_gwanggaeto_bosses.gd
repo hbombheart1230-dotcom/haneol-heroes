@@ -106,3 +106,22 @@ func test_pools_are_korean_and_swap_out_clashing_skills() -> void:
 func test_looks_are_their_own_files() -> void:
 	assert_str((load(YODONG) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/murongxi/murongxi.tres")
 	assert_str((load(SILLA) as EnemyData).sprite_sheet.resource_path).is_equal("res://assets/sprites/silla_great_chief/silla_great_chief.tres")  # 12-08 새 왜 대수장 시트 (feat/silla-chief b2bfb61d, 18.8)
+
+
+## 오시와케 틀 (12-13 북방2): 와키 틀 복사 함정 없음 + 부르기 (표 2: 호위 방패병, 광폭 궁대장, 70% 중장 없음).
+func test_silla_frame_has_no_flag_traps_and_its_own_calls() -> void:
+	var d := load(SILLA) as EnemyData
+	var fr := d.boss_feel.frame
+	assert_object(fr.flag).is_null()
+	assert_float(fr.guard_mult).is_greater_equal(1.0)  # 방패벽 판자가 군기 취급이 아님
+	assert_float(fr.plant_scale).is_equal(1.0)
+	for line in fr.pilsal_lines:
+		for other in [0.66, 0.33, 0.7, 0.5, 0.15]:
+			assert_float(absf(line - other)).override_failure_message("필살 띠 %.2f" % line).is_greater(0.04)
+	var c := fr.calls
+	assert_str(String(c.melee_mix.id)).is_equal("silla_shieldman")
+	assert_str(String(c.groggy_melee.id)).is_equal("silla_wae_soldier")
+	assert_float(c.entrance_hp).is_equal(0.0)
+	assert_int(c.frenzy_mid_slot).is_equal(1)  # elite_group 1째 = 궁대장
+	assert_bool(BigHit.is_big(d.patterns[0])).is_false()  # ① 칼 베기는 작은 수
+	assert_bool(BigHit.is_big(d.patterns[1])).is_true()  # ② 징 울려 돌진
