@@ -199,6 +199,8 @@ extends Resource
 @export var control_grace_windup: float = 0.8
 ## 참이면 큰 수 예고·필살(기 모으기부터 사슬 끝까지) 동안 부르기 줄(CallQueue)이 서지 않고, 다른 적 사격은 쏘지 않고 기다린다 (그 뒤 바로).
 @export var crowd_wait_big: bool = false
+## 위 기다림의 상한 (초): 큰 수·필살 상태가 이보다 오래 이어지면(상태가 안 풀림 등) 부르기 줄·사격을 더 막지 않는다 (검토 12-13).
+@export var crowd_hold_max: float = 8.0
 
 @export_group("광폭")
 ## 체력 비율이 이 값 이하가 되면 한 번.

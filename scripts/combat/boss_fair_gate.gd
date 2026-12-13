@@ -9,6 +9,8 @@ extends RefCounted
 ## 틀이 없거나 값이 꺼져 있으면 모두 거짓 — 다른 우두머리는 그대로.
 
 const GRACE := &"boss_fair_grace_until"
+## 큰 수·필살로 막기 시작한 때 (crowd_hold_max 상한).
+const HELD_SINCE := &"boss_fair_held_since"
 
 
 ## 밀치기·끌기가 영웅에 걸렸다 (BossPresence.on_control, 시뮬에서도).
@@ -54,9 +56,20 @@ static func big_now(b: Enemy, whole_beat: bool = true) -> bool:
 	var bb := BossBigBeat.of(b)
 	var a := b.attack
 	var winding := a != null and a.state == EnemyAttack.State.WINDUP
-	if bb and bb.state == BossBigBeat.State.RUN and (whole_beat or (winding and bb.in_chain(a.data))):
+	var on := (bb != null and bb.state == BossBigBeat.State.RUN and (whole_beat or (winding and bb.in_chain(a.data)))) \
+			or (winding and BigHit.is_big(a.data))
+	return capped(b, on or (bb != null and bb.state == BossBigBeat.State.RUN), f.crowd_hold_max) and on
+
+
+## 상한 (순수 시계 + 메타): busy가 이어진 지 max_s초 안이면 참. busy가 아니면 시계를 지운다. max_s ≤ 0 = 상한 없음.
+static func capped(b: Enemy, busy: bool, max_s: float) -> bool:
+	if not busy:
+		b.remove_meta(HELD_SINCE)
 		return true
-	return winding and BigHit.is_big(a.data)
+	var now := EnemyAttack.now_sec()
+	if not b.has_meta(HELD_SINCE):
+		b.set_meta(HELD_SINCE, now)
+	return max_s <= 0.0 or now - float(b.get_meta(HELD_SINCE)) < max_s
 
 
 ## 적 e의 사격을 지금 쏘지 말고 기다릴까 (EnemyAttack.fire_hold, 우두머리 아닌 적): 큰 수·필살 예고 동안만.
