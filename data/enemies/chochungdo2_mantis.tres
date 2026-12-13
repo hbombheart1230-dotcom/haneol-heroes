@@ -272,7 +272,6 @@ script = ExtResource("7_feel")
 break_gauge_mult = 1.2
 big_beat = SubResource("BigBeat")
 frame = ExtResource("frame")
-smarts_follow = SubResource("T_claw2b")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
