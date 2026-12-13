@@ -120,7 +120,7 @@ func _check_rhythm_data(boss: EnemyData) -> void:
 		if not framed or not (a.resource_name.begins_with("duel_") or a.chain_repeat):  # 맞서는 장수 내닫기 연타·기술 4개의 2연 수(오이당 후려치기, 12-13)는 1단계에도
 			assert_object(a.follow_up).is_null()  # 1단계는 홑공격만
 	if framed:  # 기술 4개 틀: 와키자카 2단계(50%), 오이당은 3단계 그대로 (66%·33%)
-		assert_int(boss.phases.size()).is_between(1, 2)
+		assert_int(boss.phases.size()).override_failure_message(boss.id).is_equal(2 if boss.id == &"cc_frog" else 1)
 	else:
 		assert_int(boss.phases.size()).is_equal(2)  # 3단계 (66%·33%)
 	var combos := 0

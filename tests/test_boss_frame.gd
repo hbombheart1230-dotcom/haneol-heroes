@@ -59,8 +59,13 @@ func _hero(id: String) -> void:
 	player.hero = load("res://data/heroes/%s.tres" % id) as HeroData
 
 
-func test_data_is_framed_only_for_wakizaka() -> void:
+func test_data_is_framed_for_wakizaka_and_oidang() -> void:
 	assert_object(BOSS.boss_feel.frame).is_same(FRAME)
+	var frog := load("res://data/enemies/cc_frog.tres") as EnemyData  # 오이당 기술 4개 (12-13): 제 틀·제 소환 목록
+	assert_str(frog.boss_feel.frame.resource_path).is_equal("res://data/combat/boss_frame_cc_frog.tres")
+	assert_str(frog.boss_feel.frame.calls.resource_path).is_equal("res://data/combat/oidang_calls.tres")
+	assert_float(frog.boss_feel.frame.hp_mult).is_equal_approx(0.64, 0.001)
+	assert_int(frog.phases.size()).is_equal(2)
 	assert_int(BOSS.phases.size()).is_equal(1)
 	assert_float(BOSS.phases[0].hp_frac).is_equal(0.5)
 	assert_float(BOSS.phases[0].stagger_immune).is_equal(0.0)
