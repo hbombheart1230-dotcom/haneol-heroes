@@ -200,3 +200,29 @@ func test_summon_lineup_entrance_captain_frenzy_drummer_heavy_mixed() -> void:
 			assert_int(x.attack.damage).is_less(CALLS.melee_mix.attack.damage)  # 괴롭히는 피해 (절반)
 	assert_int(heavy).is_equal(3)
 	assert_int(CALLS.melee_cap).is_equal(24)  # 상한·몰려오기 그대로
+
+
+## 12-13 재기 뒤 (메인 1·2): 3연 베기 셋째만 기세 칸 (갈고리는 아님), 군기 꽂기는 다시 쓰기 기다림 (판당 2~3번).
+func test_third_cut_fills_momentum_and_hook_does_not() -> void:
+	var d := _waki()
+	var c1: EnemyAttackData = d.patterns[0]
+	var c3 := c1.follow_up.follow_up
+	assert_bool(BossMomentum.big(null, c3)).is_true()
+	assert_bool(BossMomentum.big(null, c1)).is_false()
+	assert_bool(BossMomentum.big(null, c1.follow_up)).is_false()
+	for a: EnemyAttackData in d.patterns:
+		if a.move_name == "갈고리 당기기":
+			assert_bool(BossMomentum.big(null, a)).is_false()
+
+
+func test_flag_waits_before_reuse() -> void:
+	var d := _waki()
+	var flag: EnemyAttackData
+	for a: EnemyAttackData in d.patterns:
+		if a.move_name == "군기 꽂기":
+			flag = a
+	assert_float(flag.reuse_after).is_greater_equal(30.0)
+	var used := {flag: 10.0}
+	assert_array(BossPatternPicker.fresh(d.patterns, used, 20.0)).not_contains([flag])
+	assert_array(BossPatternPicker.fresh(d.patterns, used, 10.0 + flag.reuse_after)).contains([flag])
+	assert_array(BossPatternPicker.fresh([flag], used, 11.0)).contains_exactly([flag])  # 다 걸리면 그대로

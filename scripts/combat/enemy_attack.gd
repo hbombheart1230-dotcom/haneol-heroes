@@ -41,6 +41,8 @@ var _timer: float = 0.0
 var _recover_total: float = 0.0
 var _cooldown: float = 0.0
 var _since_strike: float = 0.0  # 마지막 공격(또는 처음) 뒤 지난 시간: 맞아서 대기를 다시 셀 때의 상한 기준
+## 공격마다 마지막으로 친 때 (age 기준, EnemyAttackData.reuse_after → BossPatternPicker.fresh).
+var used_at: Dictionary = {}
 var strikes: int = 0  # 친 횟수 (공격이 나갈 때마다 1): '그 뒤에 쳤나'를 시계와 무관하게 (BossFrame 그로기 뒤 쉼)
 ## 시계 (비면 실제 시간): 헤드리스 시뮬레이션이 고정 틱 시간을 넣는다 (실행마다 결과가 바뀌지 않게).
 static var clock: Callable
@@ -142,7 +144,7 @@ func set_patterns(p_patterns: Array) -> void:
 	if not patterns.is_empty():
 		data = patterns[0]
 		if pick_by_range:
-			data = BossPatternPicker.pick(patterns, last_kind, INF, randf())
+			data = BossPatternPicker.pick(fresh_patterns(), last_kind, INF, randf())
 
 
 ## seconds초 동안 새 예고를 시작하지 않는다 (더 긴 쪽 유지).
@@ -248,10 +250,15 @@ func _next_pattern(dist: float, chain: bool = true) -> void:
 		_restart_chain = false
 		data = ChainRestart.next(self, dist)
 	elif pick_by_range and not patterns.is_empty():
-		data = BossPatternPicker.pick(patterns, last_kind, dist, randf())
+		data = BossPatternPicker.pick(fresh_patterns(), last_kind, dist, randf())
 	elif patterns.size() > 1:
 		_pattern_index = (_pattern_index + 1) % patterns.size()
 		data = patterns[_pattern_index]
+
+
+## 다시 쓰기 기다림이 지난 공격들 (BossPatternPicker.fresh).
+func fresh_patterns() -> Array:
+	return BossPatternPicker.fresh(patterns, used_at, age)
 
 
 ## 예고 중 원 밖으로 대시해 나가는 순간 바로 회피 처리 (판정은 EnemyAttackHit).

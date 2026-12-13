@@ -18,6 +18,13 @@ static func repeats(a: EnemyAttackData, last_kind: int) -> bool:
 	return a != null and last_kind >= 0 and int(a.kind) == last_kind % 100
 
 
+## 다시 쓰기 기다림 (EnemyAttackData.reuse_after): used_at[공격] = 마지막으로 친 때(now와 같은 시계). 다 걸리면 list 그대로.
+static func fresh(list: Array, used_at: Dictionary, now: float) -> Array:
+	var ok: Array = list.filter(func(a: EnemyAttackData) -> bool:
+		return a.reuse_after <= 0.0 or not used_at.has(a) or now - float(used_at[a]) >= a.reuse_after)
+	return ok if not ok.is_empty() else list
+
+
 ## list: EnemyAttackData 배열, last_kind: 바로 전 공격 꼴 (shape_of, -1 = 없음), dist: 영웅까지 거리, roll: 0~1 난수.
 static func pick(list: Array, last_kind: int, dist: float, roll: float) -> EnemyAttackData:
 	if list.is_empty():

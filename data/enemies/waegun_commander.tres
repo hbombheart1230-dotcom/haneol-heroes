@@ -39,6 +39,7 @@ damage = 15
 cooldown = 1.6
 recovery = 0.9
 frame_hp_frac = 0.18
+momentum_big = true
 bypass_cap = true
 chain_repeat = true
 
@@ -91,6 +92,7 @@ windup = 1.0
 radius = 150.0
 damage = 10
 cooldown = 2.0
+reuse_after = 40.0
 recovery = 1.0
 bypass_cap = true
 spawn_on_strike = ExtResource("8_flag")

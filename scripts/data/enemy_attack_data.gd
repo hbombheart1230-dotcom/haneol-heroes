@@ -43,6 +43,10 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 보스 틀 우두머리만 (BossFrame.hit_damage): 0보다 크면 피해 = 영웅 최대 체력 × 이 값 (데이터 피해보다 약해지지 않음).
 ## 큰 쓸기 몰아치기 다음 타·욕심 벌 털기처럼 '작은 수/큰 수' 문턱과 따로 정한 몫 (12-10 적장 이빨). 0 = 끔.
 @export var frame_hp_frac: float = 0.0
+## 보스 틀 기세 (BossMomentum.big): 켜면 피해 문턱·frame_hp_frac와 무관하게 '큰 수' — 아슬하게 피하면 기세 한 칸 (12-13 와키 3연 베기 셋째).
+@export var momentum_big: bool = false
+## 고르기(BossPatternPicker.fresh): 이 공격을 쓴 뒤 이만큼(초) 지나야 다시 고른다. 0 = 제한 없음 (12-13 와키 군기 꽂기).
+@export var reuse_after: float = 0.0
 
 @export_group("고르기 조건 (보스)")
 ## 0보다 크면 영웅이 이 거리(px)보다 멀 때만 고른다 (원거리 대응: 뒷걸음질만으로 이기지 못하게, 근접 영웅 판은 그대로).

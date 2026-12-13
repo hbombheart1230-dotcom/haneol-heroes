@@ -74,7 +74,7 @@ func test_not_counted() -> void:
 	for a: EnemyAttackData in BOSS.patterns:
 		var x := a
 		while x:
-			if x.frame_hp_frac > 0.0:
+			if x.frame_hp_frac > 0.0 and not x.momentum_big:  # 3연 베기 셋째는 momentum_big (12-13)
 				small = x
 			x = x.follow_up
 	assert_object(small).is_not_null()

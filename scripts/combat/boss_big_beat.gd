@@ -182,7 +182,7 @@ func finish_now() -> void:
 func _finish(a: EnemyAttack) -> void:
 	a.remove_meta(LOCK)
 	if in_chain(a.data) and not a.patterns.is_empty():  # 예고가 끊긴 채(휘청·기절) 끝났으면 큰 기술이 평소 공격으로 남지 않게
-		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+		AttackSwap.restore(a, BossPatternPicker.pick(a.fresh_patterns(), a.last_kind, INF, randf()))
 	state = State.DOWN
 	var failed := data.fail_recover >= 0.0 and BossPilsalDodge.take_failed(boss)  # 마지막 칼을 못 피함: 휘청 없이 짧게 쉼
 	left = data.fail_recover if failed else data.down_time
@@ -197,7 +197,7 @@ func _finish(a: EnemyAttack) -> void:
 func _abort(a: EnemyAttack, restore: bool) -> void:
 	a.remove_meta(LOCK)
 	if restore and a.data == data.attack and not a.patterns.is_empty():
-		AttackSwap.restore(a, BossPatternPicker.pick(a.patterns, a.last_kind, INF, randf()))
+		AttackSwap.restore(a, BossPatternPicker.pick(a.fresh_patterns(), a.last_kind, INF, randf()))
 	if clock:
 		clock.pending = true  # 시작 못 한 필살은 다시 건다
 	BossBreakCheck.cancel(boss)  # 기 모으기 중 접힘: 체크도 끝 (그로기·실패 연출 없음)
