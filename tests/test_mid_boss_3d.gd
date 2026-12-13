@@ -2,11 +2,11 @@ extends GdUnitTestSuite
 ## 한산 중간 우두머리 실시간 3D (사용자 12-13 "추천": 중간 = 3D, 잡몹·정예 = 다시 굽기): 와타나베·마나베·북잡이가 대장과 같은
 ## live3d 길로, 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '중간 우두머리 그림'이 구운 그림이면 끔.
 
-## 적 → 고해상 render_scale (S20 늘림 1.24~1.25, 크기 기준표 120).
+## 적 → 고해상 render_scale (S20 늘림 1.24~1.25, 크기 기준표 120 → 중장 조금 크게 130 = 자료 값 × 1.08, 12-13).
 const MIDS := {
-	"res://data/enemies/waegun_elite.tres": 2.84375,
-	"res://data/enemies/waegun_gunner_captain.tres": 2.8125,
-	"res://data/enemies/waegun_drummer.tres": 2.875,
+	"res://data/enemies/waegun_elite.tres": 3.09375,
+	"res://data/enemies/waegun_gunner_captain.tres": 3.0625,
+	"res://data/enemies/waegun_drummer.tres": 3.125,
 }
 const BOSS := "res://data/enemies/waegun_commander.tres"
 

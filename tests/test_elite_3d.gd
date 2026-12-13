@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 한산 정예 실시간 3D (사용자 12-13 "응"): 이마이(waegun_captain)가 와타나베와 같은 모델로 live3d 길,
 ## 공격은 3D 휘두름(l1_attack, strike_i), 화면 늘림 1.25 이하의 고해상. 시험 스위치 '정예 그림'이 '지금'이면 끔.
 
-const ELITES := {"res://data/enemies/waegun_captain.tres": 2.59375}  # 적 → 고해상 render_scale
+const ELITES := {"res://data/enemies/waegun_captain.tres": 2.78125}  # 적 → 고해상 render_scale (정예 조금 크게 1.07 포함, 12-13)
 const MID := "res://data/enemies/waegun_elite.tres"
 const BOSS := "res://data/enemies/waegun_commander.tres"
 const GRUNT := "res://data/enemies/waegun_soldier.tres"
@@ -23,7 +23,7 @@ func test_hansan_elites_are_live3d_at_hires() -> void:
 		assert_object(d).override_failure_message(path).is_not_null()
 		assert_bool(ResourceLoader.exists(d.model_path)).is_true()
 		assert_float(d.render_scale).override_failure_message(path).is_equal(ELITES[path])
-		var stretch := e.sprite_scale * e.art_scale * S20 / d.render_scale  # 정예는 몸 배율 1
+		var stretch := e.sprite_scale * CommanderSize.look(e) * S20 / d.render_scale  # 정예는 몸 배율 1
 		assert_float(stretch).override_failure_message(path).is_between(1.15, 1.25)
 
 

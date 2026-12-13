@@ -11,6 +11,11 @@ const PATH := "res://data/feel/commander_size.tres"
 @export var duel_scale: float = -1.0
 ## 칼로 닿는 공격 종류 (EnemyAttackData.Kind, 그림을 따라 줄어듦): 부채 CONE (radius), 찌르기 THRUST (length). 돌진꼴(CHARGE)은 그대로.
 @export var blade_kinds: Array[int] = [EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.THRUST]
+## 정예·중장 조금 크게 (사용자 12-13 "정예 중장들 조금만 더 키워줘", 시험 스위치 '정예·중장 크기: 조금 크게 / 지금'): 등급 배율을
+## 적 자료 art_scale 위에 곱한다 (그림만, 판정·닿는 거리·속도 그대로). 정예 105~110 → 115~118, 중장 120 → 130. 대장·졸병 그대로.
+@export var tier_look: bool = true
+@export var elite_look_mult: float = 1.07
+@export var mid_look_mult: float = 1.08
 
 static var _data: CommanderSize
 
@@ -26,12 +31,33 @@ static func art(d: EnemyData) -> float:
 
 ## 크기 기준표 (12-13): 그림만의 배율 = 적 자료 art_scale. 스위치가 '지금+고해상'(duel_scale < 0, 자원 파일 기본 = 출시)일 때만, 아니면 1.
 static func look(d: EnemyData) -> float:
-	return d.art_scale if d and standard() else 1.0
+	return d.art_scale * tier(d) if d and standard() else 1.0
+
+
+## 등급 배율 (정예·중장 조금 크게, 12-13): 스위치가 '조금 크게'(기본)이면 중장(MidBossArt.is_mid) mid_look_mult,
+## 정예(EliteArt.is_plain_elite) elite_look_mult, 그 밖(대장·졸병) 1.
+static func tier(d: EnemyData) -> float:
+	if _data == null:
+		_data = load(PATH) as CommanderSize
+	if d == null or _data == null or not _data.tier_look:
+		return 1.0
+	if MidBossArt.is_mid(d):
+		return _data.mid_look_mult
+	if EliteArt.is_plain_elite(d):
+		return _data.elite_look_mult
+	return 1.0
 
 
 ## 고해상 render_scale (0 = 3D 설정 그대로): '지금+고해상'일 때만 적 자료 hires_render_scale.
-static func hires(d: EnemyData) -> float:
-	return d.hires_render_scale if d and standard() else 0.0
+## 등급 배율로 그림이 커지면 render_scale도 같은 몫 (base = 3D 설정 값, 적 자료에 고해상이 없을 때) — S20 늘림이 그대로 (1/32 단위 올림).
+static func hires(d: EnemyData, base: float = 0.0) -> float:
+	if d == null or not standard():
+		return 0.0
+	var t := tier(d)
+	var hr := d.hires_render_scale if d.hires_render_scale > 0.0 else base
+	if is_equal_approx(t, 1.0) or hr <= 0.0:
+		return d.hires_render_scale
+	return minf(ceilf(hr * t * 32.0 - 0.001) / 32.0, 3.5)  # 상한 3.5 (크기 기준표와 같게)
 
 
 static func standard() -> bool:

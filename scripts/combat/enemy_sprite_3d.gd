@@ -117,7 +117,7 @@ static func live_data(d: EnemyData) -> Live3DHeroData:
 	var l := load(data_path(d.id)) as Live3DHeroData
 	if l == null or not ResourceLoader.exists(l.model_path):
 		return null
-	var hr := CommanderSize.hires(d)
+	var hr := CommanderSize.hires(d, l.render_scale)  # 정예·중장 조금 크게면 같은 몫 더 선명하게
 	if hr <= 0.0 or is_equal_approx(hr, l.render_scale):
 		return l
 	# 고해상 (12-13): 캐시된 공유 설정은 고치지 않고 배율마다 사본 하나 (붙은 리그·다른 적과 값이 어긋나지 않게, 클라우드 검토)
