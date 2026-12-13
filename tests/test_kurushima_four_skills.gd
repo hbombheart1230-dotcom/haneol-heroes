@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 구루시마 기술 4개 (메인 12-13, 결정 7 B안): 보통 = ① 뱃칼 베기 · ② 화포 한 방 · 간판 뱃전 갈고리 · 필살 물때 포격 (큰 박자, 외침 글자),
 ## 어려움·지옥은 뽑기 묶음 (물살 띠 · 꺾인 물살 · 화포 세 발)에서 +1·+2. 붙박이 거인이라 거리 띠에 빈 곳이 없어야 한다
 ## (가까우면 칼, 중간·멀면 갈고리·화포 — 같은 종류 연속 금지 뒤에도 닿는 수가 남음). 기세는 ② 화포만, 뱃전은 화포(뽑기 세 발 포함) 뒤에 열림.
-## 대장 틀 boss_frame_kurushima: 군기 없음·갑옷 1·읽기 0·비켜서기 0, 체력·피해 올리기 없음. 부르기 (메인 12-13 대장 보완):
+## 대장 틀 boss_frame_kurushima: 군기 없음·갑옷 0.25·체력 배율 0.65 (다른 대장 8명과 같은 틀 맞춤, 메인 12-14)·읽기 0·비켜서기 0, 피해 올리기 없음. 부르기 (메인 12-13 대장 보완):
 ## 주기·그로기·등장 근접 = 창병 myeong_ashigaru, 광폭 중장 = 쌍칼 myeong_shadow, 등장 중장 = 가토 my_vice_admiral, 와키 조총 줄 없음, 물러섬 0.
 
 const Rig := preload("res://tests/boss_check_windows_rig.gd")
@@ -185,8 +185,8 @@ func test_own_frame_has_no_waki_parts_and_no_raises() -> void:
 	assert_int(FRAME.read_level).is_equal(0)
 	assert_float(FRAME.step_px).is_equal(0.0)
 	assert_float(FRAME.check_backdash_px).is_equal(0.0)  # 못 움직임
-	assert_float(FRAME.armor).is_between(0.9, 1.0)  # 닫힌 뱃전 0.3이 갑옷
-	assert_float(FRAME.hp_mult).is_equal(1.0)  # 체력 올리기 없음
+	assert_float(FRAME.armor).is_equal(0.25)  # 다른 대장 틀과 같은 갑옷 (메인 12-14)
+	assert_float(FRAME.hp_mult).is_between(0.5, 0.75)  # 다른 대장 범위 안 — 체력 올리기 아님, 틀 맞춤
 	assert_float(FRAME.big_hit_frac).is_equal(0.0)  # 큰 수 피해 올리기 없음
 	assert_float(FRAME.pilsal_hit_frac).is_less_equal(0.27)  # 예전 물때 포격 (보통 큰 한 방 0.26) 그대로
 	var d := _kuru()
