@@ -20,7 +20,11 @@ func _find(d: EnemyData, pred: Callable) -> EnemyAttackData:
 
 func test_both_bosses_follow_the_common_rules() -> void:
 	for path in [YODONG, SILLA]:
-		assert_array(BossRuleCheck.problems(load(path) as EnemyData)).override_failure_message(path).is_empty()
+		var d := load(path) as EnemyData
+		var probs := BossRuleCheck.problems(d)
+		if d.boss_feel.frame:  # 기술 4개 (12-13 결정 7): 제어(쇠갈고리)는 어려움·지옥 뽑기로 — 보통엔 제어 없음
+			probs = probs.filter(func(p: String) -> bool: return p != "control is a draw skill" and p != "pool 쇠갈고리 당기기 clashes")
+		assert_array(probs).override_failure_message(path).is_empty()
 
 
 func test_murongxi_hook_pulls_only_far_heroes_then_chops() -> void:
@@ -91,11 +95,14 @@ func test_silla_third_phase_shoots_from_behind_shields() -> void:
 func test_pools_are_korean_and_swap_out_clashing_skills() -> void:
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for path in [YODONG, SILLA]:
-		var pool := (load(path) as EnemyData).boss_feel.draw_pool
-		assert_int(pool.skills.size()).is_equal(4)
+		var d := load(path) as EnemyData
+		var pool := d.boss_feel.draw_pool
+		var four := d.boss_feel.frame != null  # 기술 4개 (12-13 결정 7): 뽑기 셋, 쇠갈고리 당기기(끌기)가 어려움·지옥 뽑기로
+		assert_int(pool.skills.size()).is_equal(3 if four else 4)
 		for s in pool.skills:
 			assert_object(latin.search(s.draw_name)).is_null()
-			assert_bool("pull" in s.draw_tags or "wall" in s.draw_tags or "root" in s.draw_tags).is_false()
+			if not four:
+				assert_bool("pull" in s.draw_tags or "wall" in s.draw_tags or "root" in s.draw_tags).is_false()
 
 
 func test_looks_are_their_own_files() -> void:

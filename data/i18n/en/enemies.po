@@ -1427,3 +1427,19 @@ msgstr "Charging Spin Cut"
 #: data/enemies/draw/galohan_pool.tres:draw_name
 msgid "쓸고 도끼"
 msgstr "Sweep and Axe"
+
+#: data/enemies/yodong_murongxi.tres (모용희 ① 부채꼴, 메인 12-13)
+msgid "칼 휘두르기"
+msgstr "Sword Sweep"
+
+#: data/enemies/yodong_murongxi.tres (모용희 ② 거리 기술)
+msgid "철기 돌진"
+msgstr "Iron Cavalry Charge"
+
+#: data/enemies/draw/murongxi_four_pool.tres:draw_name
+msgid "칼 회오리"
+msgstr "Blade Whirl"
+
+#: data/enemies/draw/murongxi_four_pool.tres:draw_name
+msgid "칼 내려찍기"
+msgstr "Sword Cleave"

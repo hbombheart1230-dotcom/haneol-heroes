@@ -54,6 +54,8 @@ func test_hard_and_hell_read_the_hero() -> void:
 					assert_bool(t.habit_far_attack != null or t.habit_near_attack != null).override_failure_message(id).is_true()
 		var hard := BossLevels.apply(e, 1)
 		var evaded := _all(hard).filter(func(a: EnemyAttackData) -> bool: return a.follow_if_evaded)
+		if e.boss_feel.frame:  # 기술 4개 대장 (12-13): 어려움 더함은 뽑기뿐 — 피한 자리 이어치기(read level) 없음
+			continue
 		assert_int(evaded.size()).override_failure_message("%s: 어려움에 피했을 때만 이어 치기 없음" % id).is_greater(0)
 		for a: EnemyAttackData in evaded:
 			assert_float(a.follow_up.windup).is_greater_equal(0.8)  # 둘째 타도 읽히는 예고

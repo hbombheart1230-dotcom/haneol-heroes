@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="BossDrawPool" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_draw_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
+
+[sub_resource type="Resource" id="M_chop"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+live_anim = &"l_chop"
+trigger_range = 200.0
+windup = 0.95
+radius = 110.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+strike_sfx = &"e_heavy"
+resource_name = "draw_chop"
+draw_name = "칼 내려찍기"
+
+[sub_resource type="Resource" id="M_chop_f"]
+script = ExtResource("2_attack")
+kind = 0
+anim = &"attack"
+live_anim = &"l_chop"
+trigger_range = 200.0
+windup = 0.95
+radius = 110.0
+damage = 25
+cooldown = 1.7
+recovery = 1.1
+bypass_cap = true
+strike_sfx = &"e_heavy"
+
+[sub_resource type="Resource" id="M_hook"]
+script = ExtResource("2_attack")
+kind = 5
+anim = &"attack"
+live_anim = &"l_upward"
+trigger_range = 520.0
+windup = 0.9
+length = 480.0
+width = 90.0
+damage = 10
+cooldown = 3.0
+recovery = 0.4
+bypass_cap = true
+min_range = 320.0
+pull_distance = 220.0
+pull_time = 0.3
+follow_up = SubResource("M_chop_f")
+follow_gap = 0.4
+draw_tags = PackedStringArray("control", "pull")
+resource_name = "draw_hook"
+draw_name = "쇠갈고리 당기기"
+
+[sub_resource type="Resource" id="M_spin"]
+script = ExtResource("2_attack")
+kind = 3
+anim = &"attack2"
+live_anim = &"l_spin"
+trigger_range = 210.0
+windup = 0.8
+radius = 210.0
+angle_degrees = 360.0
+damage = 20
+cooldown = 2.0
+recovery = 1.4
+bypass_cap = true
+strike_sfx = &"e_swing"
+resource_name = "draw_spin"
+draw_name = "칼 회오리"
+
+[resource]
+script = ExtResource("1_pool")
+skills = Array[ExtResource("2_attack")]([SubResource("M_hook"), SubResource("M_spin"), SubResource("M_chop")])
+draws_by_level = PackedInt32Array(0, 1, 2)
+draws_by_mode = PackedInt32Array(0, 1, 2)
+max_control = 1
+forbidden = PackedStringArray("control+control")
+first_windup_extra = 0.3
+announce = false
