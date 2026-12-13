@@ -14,3 +14,7 @@ edge_keep = 60.0
 ranged_inset = 30.0
 ranged_walk_in_margin = 30.0
 formation_walk_in = true
+walk_in_hero_mult = 1.05
+member_follow_mult = 1.1
+portrait_fit = true
+fit_margin = 40.0

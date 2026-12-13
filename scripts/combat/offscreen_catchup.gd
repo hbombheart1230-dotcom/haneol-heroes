@@ -133,3 +133,23 @@ static func hold_edge(e: Enemy, away: Vector2) -> bool:
 	if r.size == Vector2.ZERO:
 		return false
 	return not r.grow(-d.edge_keep).has_point(e.global_position + away.normalized() * d.edge_keep)
+
+
+## 걸어 들어오는 대형 가운데 속도 (12-13 ①): 원래 속도와 영웅 걷는 속도 × walk_in_hero_mult 중 큰 쪽.
+static func walk_in_speed(base: float, player: Node2D) -> float:
+	var d := get_default()
+	var p := player as Player
+	if d == null or not d.enabled or d.walk_in_hero_mult <= 0.0 or p == null:
+		return base
+	return maxf(base, p.move_speed * d.walk_in_hero_mult)
+
+
+## 세로 화면에서 대형이 맞춰야 할 옆 폭 (12-13 ②). 0 = 맞추지 않음 (가로·끔·화면 없음).
+static func fit_width(vp: Viewport) -> float:
+	var d := get_default()
+	if d == null or not d.enabled or not d.portrait_fit or vp == null:
+		return 0.0
+	var r := CameraView.rect(vp)
+	if r.size == Vector2.ZERO or r.size.y <= r.size.x:
+		return 0.0
+	return maxf(r.size.x - 2.0 * d.fit_margin, 1.0)

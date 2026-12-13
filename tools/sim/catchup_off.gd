@@ -9,3 +9,6 @@ static func apply_if_asked() -> void:
 		OffscreenCatchup.get_default().enabled = false
 	if OS.get_environment("HH_AP_FORM_WALK_OFF") == "1":  # 대형 걸어 들어오기만 끔 (12-13 A 짝 '전')
 		OffscreenCatchup.get_default().formation_walk_in = false
+	if OS.get_environment("HH_AP_FORM_LEVERS_OFF") == "1":  # ①② 짝 '전' (A만 켬, 12-13)
+		OffscreenCatchup.get_default().walk_in_hero_mult = 0.0
+		OffscreenCatchup.get_default().portrait_fit = false
