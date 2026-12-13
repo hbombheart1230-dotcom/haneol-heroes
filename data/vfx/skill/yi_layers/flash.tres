@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" uid="uid://druiurdrre4at" path="res://assets/vfx/brush_splat.png" id="t"]
+
+[resource]
+script = ExtResource("1_vfx")
+count = 0
+decal = ExtResource("t")
+decal_size = 300.0
+decal_grow = 1.6
+decal_time = 0.14
+decal_fade_in = 0.01
+glow = 0.45
+glow_color = Color(0.55, 0.9, 1, 1)
+glow_size = 1.1
+art_fill = 0.8
+fit_to_hit = true
+gold_ring = false

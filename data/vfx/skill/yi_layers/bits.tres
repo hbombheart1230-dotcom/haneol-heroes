@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Texture2D" uid="uid://1086hrwr0rip" path="res://assets/vfx/parts/spray_1.png" id="s1"]
+[ext_resource type="Texture2D" uid="uid://dx2nu3ifnsaj6" path="res://assets/vfx/parts/spray_2.png" id="s2"]
+[ext_resource type="Texture2D" uid="uid://bonjntq876gxr" path="res://assets/vfx/parts/spray_3.png" id="s3"]
+[ext_resource type="Texture2D" uid="uid://ds4cp2asfkldl" path="res://assets/vfx/parts/spray_4.png" id="s4"]
+[ext_resource type="Texture2D" uid="uid://c3pll2jci63wq" path="res://assets/vfx/parts/spray_5.png" id="s5"]
+[ext_resource type="Texture2D" uid="uid://dwdhygjrwljt2" path="res://assets/vfx/parts/spray_6.png" id="s6"]
+
+[resource]
+script = ExtResource("1_vfx")
+count = 8
+speed = Vector2(260, 620)
+damping = 4.0
+spawn_radius = 40.0
+life = Vector2(0.35, 0.6)
+size = Vector2(16, 30)
+size_end = 0.3
+spin = 6.0
+color = Color(0.85, 0.96, 1, 0.95)
+color_end = Color(0.15, 0.35, 0.6, 0)
+part_art = Array[Texture2D]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6")])
+gold_ring = false

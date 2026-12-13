@@ -161,13 +161,13 @@ items = Array[Dictionary]([{
 "res": "res://data/feel/elite_art.tres",
 "values": [true, false]
 }, {
-"default": 0,
-"id": &"fx_layers",
-"label": "효과 겹",
-"names": ["켬", "끔"],
-"prop": "enabled",
-"res": "res://data/vfx/enemy/waki_pilsal_stack.tres",
-"values": [true, false]
+"default": 1,
+"id": &"yi_fx",
+"label": "순신 효과",
+"names": ["지금", "겹"],
+"prop": "on",
+"res": "res://data/vfx/skill/yi_layers/gate.tres",
+"values": [false, true]
 }, {
 "default": 0,
 "id": &"pilsal_cam",

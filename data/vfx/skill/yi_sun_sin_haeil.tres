@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="SkillVfxData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/stack_haeil.tres" id="yi_stack"]
 
 [resource]
 script = ExtResource("1_vfx")
@@ -19,3 +20,4 @@ align_to_velocity = true
 stretch = 2.2
 color = Color(0.35, 0.68, 1, 1)
 color_end = Color(0.15, 0.4, 0.8, 0)
+stack = ExtResource("yi_stack")

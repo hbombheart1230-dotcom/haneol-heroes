@@ -2,13 +2,15 @@ extends GdUnitTestSuite
 ## 효과 자연스러움 연구 (12-13): 겹 쌓기(VfxStackData·VfxStack), 필살 확대(PilsalCam·PilsalCamData), 빛 번짐(Bloom·BloomData).
 ## 겉모습만 — 예고를 가리지 않는 당김, 끄면 예전 그대로, 시험 스위치 기본값 = 파일 값.
 
-const STACK := "res://data/vfx/enemy/waki_pilsal_stack.tres"
-const WAKI_FX := "res://data/vfx/enemy/waki_fx.tres"
+const GATE := "res://data/vfx/skill/yi_layers/gate.tres"
+const YI := "res://data/heroes/yi_sun_sin.tres"
+## 순신 기술 넷 + 형 그림의 큰 그림들 (겹이 걸려 있어야 함).
+const YI_VFX := ["haeryong", "haeryong_fan_burst", "pado", "haeil", "counter", "pado_burst", "pado_pillar", "haeil_break", "storm_spray"]
 const TOGGLES := "res://data/feel/test_toggles.tres"
 
 
 func after_test() -> void:
-	(load(STACK) as VfxStackData).enabled = true
+	(load(GATE) as VfxStackGate).on = true
 	PilsalCam.data().enabled = true
 
 
@@ -40,25 +42,39 @@ func test_plan_off_is_empty() -> void:
 	assert_int(s.plan(100.0).size()).is_equal(0)
 
 
-func test_waki_pilsal_stack_is_on_the_pilsal_slot_only() -> void:
-	var st := load(STACK) as VfxStackData
-	var fx := load(WAKI_FX) as EnemyFxSet
-	assert_int(st.layers.size()).is_between(3, 5)  # 큰 그림 둘(고리·초승달)과 합쳐 5~7겹
-	var last := -1.0
-	for i in st.layers.size():
-		assert_float(st.delays[i]).is_greater_equal(last)  # 차례로 늦게
-		last = st.delays[i]
-	assert_float(last).is_less_equal(0.3)  # 한 순간으로 읽히게
-	var shock := int(EnemyAttackData.Kind.SHOCKWAVE)
-	assert_object(fx.impact[shock].stack).is_same(st)
-	for arr in [fx.windup, fx.strike, fx.impact]:  # 다른 칸은 그대로
-		for i in arr.size():
-			if arr[i] and not (arr == fx.impact and i == shock):
-				assert_object(arr[i].stack).is_null()
+func test_yi_skills_carry_layers_4_to_5_with_gate() -> void:
+	var gate := load(GATE) as VfxStackGate
+	for n in YI_VFX:
+		var v := load("res://data/vfx/skill/yi_sun_sin_%s.tres" % n) as SkillVfxData
+		assert_object(v.stack).override_failure_message(n).is_not_null()
+		assert_object(v.stack.gate).is_same(gate)
+		assert_int(v.stack.layers.size()).is_between(3, 5)  # 큰 그림과 합쳐 4~6겹
+		var last := -1.0
+		for i in v.stack.layers.size():
+			assert_float(v.stack.delays[i]).is_greater_equal(last)  # 차례로 늦게
+			last = v.stack.delays[i]
+		assert_float(last).is_less_equal(0.3)  # 한 순간으로 읽히게
 
 
-func test_waki_stack_has_no_red_or_gold() -> void:
-	for v: SkillVfxData in (load(STACK) as VfxStackData).layers:
+func test_yi_whirl_form_has_layers() -> void:
+	var tap: Resource = (load(YI) as HeroData).kit.get("tap")
+	var w := tap.get("whirl_vfx") as SkillVfxData
+	assert_object(w).is_not_null()
+	assert_object(w.stack).is_not_null()
+
+
+func test_gate_off_is_now_on_is_layers() -> void:
+	var st := (load("res://data/vfx/skill/yi_sun_sin_counter.tres") as SkillVfxData).stack
+	var gate := load(GATE) as VfxStackGate
+	gate.on = false
+	assert_int(st.plan(100.0).size()).is_equal(0)  # 지금 = 겹 없음
+	gate.on = true
+	assert_int(st.plan(100.0).size()).is_equal(st.layers.size())
+
+
+func test_yi_layers_have_no_red_or_gold() -> void:
+	for n in ["flash", "wash", "bits", "smoke", "ground"]:
+		var v := load("res://data/vfx/skill/yi_layers/%s.tres" % n) as SkillVfxData
 		var used: Array[Color] = []
 		if v.count > 0:
 			used.append(v.color)
@@ -66,7 +82,7 @@ func test_waki_stack_has_no_red_or_gold() -> void:
 			used.append(v.glow_color)
 		for c in used:
 			if c.a > 0.0 and c.s > 0.3:
-				assert_bool(c.b >= c.g).override_failure_message("빨강·금 색 %s" % c).is_true()  # 금·빨강은 파랑이 초록보다 작다
+				assert_bool(c.b >= c.g).override_failure_message("빨강·금 색 %s %s" % [n, c]).is_true()
 
 
 func test_stack_plays_layers_in_time() -> void:
@@ -142,7 +158,7 @@ func test_bloom_off_adds_nothing_on_adds_one() -> void:
 
 func test_toggles_default_matches_files() -> void:
 	var items: Array = (load(TOGGLES) as Resource).get("items")
-	var want := {&"fx_layers": true, &"pilsal_cam": true, &"bloom": false}
+	var want := {&"yi_fx": true, &"pilsal_cam": true, &"bloom": false}
 	var seen := 0
 	for it: Dictionary in items:
 		if not want.has(it["id"]):

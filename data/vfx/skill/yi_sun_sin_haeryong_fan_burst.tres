@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_4.png" id="art_water_clump_4"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_5.png" id="art_water_clump_5"]
 [ext_resource type="Texture2D" path="res://assets/vfx/parts/water_clump_6.png" id="art_water_clump_6"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/stack_fan_burst.tres" id="yi_stack"]
 
 [resource]
 script = ExtResource("1_vfx")
@@ -31,3 +32,4 @@ ground_time = 1.6
 ground_size = 390.0
 ground_color = Color(0.07, 0.06, 0.06, 0.75)
 piece_sweep = 0.36
+stack = ExtResource("yi_stack")

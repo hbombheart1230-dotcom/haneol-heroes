@@ -10,6 +10,8 @@ const PLAYED := &"pilsal_cam_played"
 const SKIPPED := &"pilsal_cam_skipped"
 
 static var _data: PilsalCamData
+## 영웅 필살을 부른 수 (도구·시험용).
+static var hero_calls: int = 0
 
 
 static func data() -> PilsalCamData:
@@ -64,6 +66,7 @@ static func boss_strike(e: Enemy, d: EnemyAttackData) -> void:
 
 ## 영웅 필살: 4번 다 모아 놓는 순간 (ChargeRelease).
 static func hero_release() -> void:
+	hero_calls += 1
 	play(data().hero_zoom)
 
 
@@ -76,6 +79,7 @@ static func play(want: float) -> float:
 	var cam := fb.camera
 	var old: Tween = cam.get_meta(&"zoom_tween") if cam.has_meta(&"zoom_tween") else null
 	if old and old.is_valid() and old.is_running():
+		cam.set_meta(SKIPPED, int(cam.get_meta(SKIPPED, 0)) + 1)
 		return 0.0
 	var base: Vector2 = cam.get_meta(&"base_zoom", cam.zoom)
 	cam.set_meta(&"base_zoom", base)
