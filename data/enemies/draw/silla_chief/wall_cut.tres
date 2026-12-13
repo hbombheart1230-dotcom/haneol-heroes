@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+[ext_resource type="Resource" path="res://data/enemies/silla_boss_shield.tres" id="2_shield"]
+
+[sub_resource type="Resource" id="Cut"]
+script = ExtResource("1_atk")
+kind = 3
+anim = &"attack2"
+live_anim = &"l_slash"
+trigger_range = 220.0
+windup = 0.85
+radius = 230.0
+angle_degrees = 110.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
+bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="Spear"]
+script = ExtResource("1_atk")
+kind = 6
+anim = &"attack"
+live_anim = &"l_thrust"
+trigger_range = 460.0
+windup = 0.85
+length = 460.0
+width = 80.0
+damage = 20
+cooldown = 1.8
+recovery = 0.35
+bypass_cap = true
+follow_up = SubResource("Cut")
+follow_gap = 0.35
+
+[resource]
+script = ExtResource("1_atk")
+kind = 0
+anim = &"shout"
+live_anim = &"l_shout"
+trigger_range = 520.0
+windup = 0.8
+radius = 70.0
+damage = 12
+cooldown = 3.0
+recovery = 0.4
+bypass_cap = true
+min_range = 220.0
+spawn_on_strike = ExtResource("2_shield")
+spawn_cap = 4
+spawn_count = 2
+spawn_gap = -180.0
+spawn_arc = 70.0
+tip_event = &"boss_wall"
+follow_up = SubResource("Spear")
+follow_gap = 0.4
+draw_name = "방패벽 베기"
+draw_tags = PackedStringArray("wall")

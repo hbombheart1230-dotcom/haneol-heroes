@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 const YODONG := "res://data/enemies/yodong_murongxi.tres"
 const SILLA := "res://data/enemies/silla_relief_chief.tres"
-const ANY := "res://data/enemies/draw/silla_chief/arrow_rain.tres"
+const ANY := "res://data/enemies/draw/silla_chief/spear_twice.tres"
 
 
 func after_test() -> void:
@@ -80,22 +80,27 @@ func test_boss_shield_reads_bigger_than_the_archer_captains() -> void:
 	assert_float(big.body_radius).is_greater(small.body_radius)
 
 
-func test_silla_third_phase_shoots_from_behind_shields() -> void:
+func test_silla_pilsal_walls_then_arrow_rings_around_hero() -> void:  # 4기술 ④ (12-13): 방패 셋 → 영웅 둘레 화살 고리 둘
 	var d := load(SILLA) as EnemyData
-	var w := _find(d, func(a: EnemyAttackData) -> bool: return "wall" in a.draw_tags and a.spawn_count == 3)
-	assert_object(w).is_not_null()
-	assert_int(w.follow_up.kind).is_equal(EnemyAttackData.Kind.SHOOT)
-	assert_bool(d.phases[1].patterns.has(w)).is_true()
+	var w := d.boss_feel.big_beat.attack
+	assert_int(w.spawn_count).is_equal(3)
+	var r1 := w.follow_up
+	assert_object(r1.marks).is_not_null()
+	assert_int(r1.marks.place).is_equal(BossMarkData.Place.AROUND)
+	assert_int(r1.marks.count).is_equal(8)
+	assert_object(r1.follow_up.marks).is_not_null()
+	assert_float(r1.follow_up.marks.spread).is_less(r1.marks.spread)  # 조여 듦
 
 
 func test_pools_are_korean_and_swap_out_clashing_skills() -> void:
 	var latin := RegEx.create_from_string("[A-Za-z]")
 	for path in [YODONG, SILLA]:
 		var pool := (load(path) as EnemyData).boss_feel.draw_pool
-		assert_int(pool.skills.size()).is_equal(4)
+		assert_int(pool.skills.size()).is_equal(4 if path == YODONG else 3)  # 오시와케는 4기술 뽑기 셋 (메인 결정 7, 12-13)
 		for s in pool.skills:
 			assert_object(latin.search(s.draw_name)).is_null()
-			assert_bool("pull" in s.draw_tags or "wall" in s.draw_tags or "root" in s.draw_tags).is_false()
+			var clash: bool = "pull" in s.draw_tags or "root" in s.draw_tags or (path == YODONG and "wall" in s.draw_tags)  # 오시와케 방패벽 베기는 같은 방패벽 (상한 공유)
+			assert_bool(clash).is_false()
 
 
 func test_looks_are_their_own_files() -> void:
