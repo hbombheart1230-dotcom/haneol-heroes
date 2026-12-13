@@ -38,6 +38,10 @@ HOLLOW = {"aura": (0.16, 0.34)}  # 가운데 비우기: uv 반지름 안쪽 → 
 DARKEN = {"mark": 0.45}
 ## 먹 속심 옅게: 어두운(먹) 픽셀의 알파를 이 값까지 낮춘다 (보라 가장자리는 그대로) — 휘두름 자취가 영웅을 덜 덮게 (Codex 12-10).
 THIN_CORE = {"crescent": 0.5, "band": 0.85, "impact": 0.4}
+## 군대(또는 우두머리) 칸별 전체 알파 배율 — 흰 물보라처럼 밝은 그림은 THIN_CORE(먹만 옅게)로 안 옅어지니 (Codex 12-13 구루시마: 영웅을 덮음).
+CELL_ALPHA = {"kurushima": {"aura": 0.6, "crescent": 0.55, "impact": 0.7, "band": 0.6}}
+## 군대별 칸 가운데 비우기 (반지름 비율 r0→r1) — 포탄 터짐이 표시 한가운데 영웅을 덮지 않게 (Codex 12-13 2차).
+CELL_HOLLOW = {"kurushima": {"impact": (0.1, 0.28)}}
 
 
 def fit(img: Image.Image, w: int, h: int, mode: str) -> Image.Image:
@@ -95,8 +99,11 @@ def pack(src_dir: str, faction: str, prefix: str) -> None:
         cell = np.asarray(fit(_clean(no_red(raw, faction)), w, h, mode)).astype(np.float32) / 255.0
         if name in HOLLOW:
             cell = hollow(cell, *HOLLOW[name])
+        if name in CELL_HOLLOW.get(faction, {}):
+            cell = hollow(cell, *CELL_HOLLOW[faction][name])
         if name in THIN_CORE:
             cell = thin_core(cell, THIN_CORE[name])
+        cell[..., 3] *= CELL_ALPHA.get(faction, {}).get(name, 1.0)
         if name in DARKEN:
             cell[..., :3] *= DARKEN[name]
         atlas.paste(Image.fromarray((np.clip(cell, 0, 1) * 255).astype(np.uint8), "RGBA"), (x, y))
