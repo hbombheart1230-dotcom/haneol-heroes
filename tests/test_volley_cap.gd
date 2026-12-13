@@ -101,6 +101,10 @@ func test_volley_shooter_respects_cap() -> void:
 	assert_bool(EnemyAttackPhase.may_start(gun.attack, gun.global_position, player)).is_false()
 	EnemyAttack.volley_windups = 3  # 셋은 일제 → 따로 하나
 	assert_bool(EnemyAttackPhase.may_start(gun.attack, gun.global_position, player)).is_true()
+	assert_bool(gun.attack.begin_windup(gun.global_position, player)).is_true()
+	assert_int(EnemyAttack.volley_windups).is_equal(4)  # volley 사격도 일제로 셈
+	gun.attack.cancel()
+	assert_int(EnemyAttack.volley_windups).is_equal(3)
 
 
 func test_stale_volley_count_heals_on_next_first_windup() -> void:

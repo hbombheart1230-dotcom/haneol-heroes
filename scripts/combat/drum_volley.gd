@@ -58,7 +58,7 @@ func tick(delta: float) -> int:
 	_wait -= delta
 	if _wait > 0.0:
 		return 0
-	if _beat + 1 >= data.beats and not EnemyAttack.volley_room():  # 마지막 박자는 상한에 자리가 날 때까지 미룸 (K5: 중장 예고 둘 + 일제 = 5~7개 보이던 것)
+	if _beat + 1 >= data.beats and not EnemyAttack.volley_room():  # 마지막 박자는 상한에 자리가 날 때까지 미룸 (K5: 중장 예고 둘 + 일제 = 5~7개 보이던 것). 오래 차 있으면 박자 정예는 solo_after 뒤 혼자 쏨 (북이 끊긴 때와 같은 받침)
 		_wait = data.cap_retry
 		return 0
 	_beat += 1

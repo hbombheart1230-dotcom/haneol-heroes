@@ -35,7 +35,7 @@ static func begin(a: EnemyAttack, self_pos: Vector2, player: Player) -> bool:
 		a.guard_next = false
 	EnemyAttack.active_windups += 1
 	if EnemyAttack.active_windups == 1:
-		EnemyAttack.volley_windups = 0  # 아무도 예고 중이 아니었다: 지난 판·시험이 남긴 수를 버린다
+		EnemyAttack.volley_windups = 0  # 바로 전 0이었다 = 아무도 예고 중 아님 (일제 수 ≤ 전체 수): 지난 판·시험이 남긴 수만 버린다
 	a.in_volley = false
 	if a.data.volley:
 		a.mark_volley()
