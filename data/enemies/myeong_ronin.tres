@@ -10,7 +10,6 @@
 [ext_resource type="Resource" path="res://data/enemies/waegun_gunner.tres" id="6_gunner"]
 [ext_resource type="Resource" path="res://data/enemies/feel/myeong_ronin_feel.tres" id="feel"]
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
-[ext_resource type="Resource" path="res://data/enemies/traits/drum_volley_normal.tres" id="drum_normal"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
 
 [sub_resource type="Resource" id="Aura"]
@@ -23,13 +22,28 @@ push_return = true
 script = ExtResource("2_attack")
 kind = 0
 anim = &"attack"
-trigger_range = 320.0
-windup = 1.0
-radius = 110.0
-damage = 12
-cooldown = 3.5
-recovery = 0.7
+trigger_range = 200.0
+windup = 0.9
+radius = 140.0
+damage = 20
+cooldown = 1.6
+recovery = 1.0
 bypass_cap = true
+move_name = "삿갓 내려찍기"
+
+[sub_resource type="Resource" id="Iai"]
+script = ExtResource("2_attack")
+kind = 6
+anim = &"attack"
+trigger_range = 300.0
+windup = 0.85
+length = 360.0
+width = 60.0
+damage = 20
+cooldown = 1.6
+recovery = 0.8
+bypass_cap = true
+move_name = "발도 일섬"
 
 [sub_resource type="Resource" id="Phase_drum_1"]
 script = ExtResource("4_phase")
@@ -52,7 +66,6 @@ intro = ExtResource("intro_card")
 move_read_from = 1
 move_ally_from = 2
 move_rhythm = 8.0
-drum_volley = ExtResource("drum_normal")
 hit_weight = ExtResource("hit_weight")
 id = &"myeong_ronin"
 ; 명량: 수치·동작은 waegun_drummer 그대로, 그림은 받은 모델 41을 구운 것 (tools/bake/jobs). tools/stages/make_myeongnyang_enemies.py
@@ -62,9 +75,10 @@ xp = 5
 move_speed = 120.0
 contact_damage = 0
 attack = SubResource("Drum_slam")
+patterns = Array[ExtResource("2_attack")]([SubResource("Drum_slam"), SubResource("Iai")])
 body_radius = 26.0
 color = Color(0.6, 0.3, 0.2, 1)
-preferred_range = 260.0
+preferred_range = 0.0
 knockback_scale = 0.15
 stun_scale = 0.5
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_drum_1"), SubResource("Phase_drum_2")])

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
 [ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang_mid/call_gunners.tres" id="s0"]
 [ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang_mid/anchor_snare.tres" id="s1"]
-[ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang_mid/iai_line.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/enemies/draw/myeongnyang_mid/blade_rain.tres" id="s2"]
 
 [resource]
 script = ExtResource("1_pool")
