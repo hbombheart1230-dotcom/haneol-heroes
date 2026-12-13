@@ -58,12 +58,12 @@ func test_mark_plays_on_enemy_layer() -> void:
 	assert_int(fb.decals.count() if fb.decals else 0).is_equal(0)
 
 
-## 세기 단계 (시험 스위치 '구루시마 효과' 지금 / 강하게 / 영웅급, 기본 강하게 — 영웅급은 와키자카만 기본, 메인 12-13): 지금 = 세기 1, 강하게 = hit_boost 1.3,
-## 영웅급 = 강하게 + 간판·필살 큰 그림 (뱃전 갈고리 쇠사슬·물기둥). 예고(windup)는 세기 없이 그대로.
-func test_grade_default_strong_and_toggle_listed() -> void:
+## 세기 단계 (시험 스위치 '구루시마 효과' 지금 / 강하게 / 영웅급, 기본 영웅급 — 메인 12-14 "대장 모두 영웅급"): 지금 = 세기 1, 강하게 = hit_boost 1.3,
+## 영웅급 = 강하게 + 기술 4개 큰 그림 (뱃칼 물살 초승달·화포 포탄 터짐·뱃전 갈고리 쇠사슬·물때 포격 물기둥). 예고(windup)는 세기 없이 그대로.
+func test_grade_default_hero_and_toggle_listed() -> void:
 	var fx := load(SET) as EnemyFxSet
 	assert_float(fx.hit_boost).is_equal_approx(1.3, 0.001)
-	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.STRONG)
+	assert_int(fx.grade).is_equal(EnemyFxSet.Grade.HERO)
 	assert_object(fx.hero).is_not_null()
 	assert_object(fx.hero_mark).is_not_null()
 	var found := false
@@ -72,7 +72,7 @@ func test_grade_default_strong_and_toggle_listed() -> void:
 			found = true
 			assert_str(it["res"]).is_equal(SET)
 			assert_str(String(it["prop"])).is_equal("grade")
-			assert_int(int(it["values"][int(it["default"])])).is_equal(EnemyFxSet.Grade.STRONG)
+			assert_int(int(it["values"][int(it["default"])])).is_equal(EnemyFxSet.Grade.HERO)
 			assert_int((it["names"] as Array).size()).is_equal(3)
 	assert_bool(found).is_true()
 

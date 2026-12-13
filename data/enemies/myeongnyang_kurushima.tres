@@ -24,6 +24,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/myeong_kurushima/deck/hook_arm.png" id="deck_hook"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_fx.tres" id="fx_kurushima"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="fx_k_cannon"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="fx_k_hero_cannon"]
 
 [sub_resource type="Resource" id="K_cone_read_follow"]
 script = ExtResource("2_attack")
@@ -70,6 +71,7 @@ count = 1
 spread = 0.0
 radius = 120.0
 top_vfx = ExtResource("fx_k_cannon")
+hero_top_vfx = ExtResource("fx_k_hero_cannon")
 
 [sub_resource type="Resource" id="K_cannon"]
 script = ExtResource("2_attack")

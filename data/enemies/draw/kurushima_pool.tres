@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="3_mark"]
 [ext_resource type="Resource" path="res://data/vfx/stage/sea_splash.tres" id="4_splash"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_cannon.tres" id="5_cannon_fx"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/kurushima_hero_cannon.tres" id="6_hero_cannon"]
 
 [sub_resource type="Resource" id="Tide"]
 script = ExtResource("3_mark")
@@ -103,6 +104,7 @@ count = 3
 spread = 200.0
 radius = 90.0
 top_vfx = ExtResource("5_cannon_fx")
+hero_top_vfx = ExtResource("6_hero_cannon")
 
 [sub_resource type="Resource" id="K_cannon3"]
 script = ExtResource("2_atk")
