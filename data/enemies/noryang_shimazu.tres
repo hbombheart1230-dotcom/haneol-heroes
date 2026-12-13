@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/shimazu_fx.tres" id="fx_shimazu"]
 [sub_resource type="Resource" id="S_slam"]
 script = ExtResource("2_attack")
 kind = 0
@@ -514,6 +515,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_shimazu")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 defeat_retreat = true

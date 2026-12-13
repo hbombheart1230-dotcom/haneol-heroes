@@ -159,8 +159,8 @@ func test_north_elites_share_the_north_set() -> void:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite).override_failure_message(id).is_true()
 		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
-	for id in ["yodong_murongxi", "boss_general", "four_garrisons_chief", "jurchen_chieftain"]:
-		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_null()
+	for id in ["yodong_murongxi", "boss_general", "four_garrisons_chief", "jurchen_chieftain"]:  # 대장은 제 세트 (test_boss_fx_sets) 또는 없음, 정예 벌은 아님
+		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_not_same(fx)
 
 
 ## 그림 속 무리 (초충도·묵포도 곤충·머구리·먹 짐승, 객귀 포함) 정예·중장 (3단계): 잎 초록 벌. 발 불꽃이 없는 무리라 원화 잎 색. 우두머리는 각 boss-frame 뒤.
@@ -171,5 +171,5 @@ func test_garden_elites_share_the_garden_set() -> void:
 		var e := load("res://data/enemies/%s.tres" % id) as EnemyData
 		assert_bool(e.is_elite).override_failure_message(id).is_true()
 		assert_object(e.attack_fx).override_failure_message(id).is_same(fx)
-	for id in ["cc_frog", "chochungdo2_mantis", "mukpodo_squirrel"]:
-		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_null()
+	for id in ["cc_frog", "chochungdo2_mantis", "mukpodo_squirrel"]:  # 대장은 제 세트 (test_boss_fx_sets) 또는 없음, 정예 벌은 아님
+		assert_object((load("res://data/enemies/%s.tres" % id) as EnemyData).attack_fx).override_failure_message(id).is_not_same(fx)

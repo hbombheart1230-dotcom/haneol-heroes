@@ -49,9 +49,9 @@ static func plan(slot: EnemyFxSet.Slot, d: EnemyAttackData, origin: Vector2, tar
 			if to_target > 0.0 and to_target < reach + STRIP_HERO_GAP:
 				reach = maxf(to_target - STRIP_HERO_GAP, d.length * 0.25)
 			return {"strip": true, "a": origin, "b": origin + aim * reach, "w": d.width * STRIP_WIDTH_K}
-		if kind == K.CONE:  # 부채꼴 베기: 초승달이 겨눈 쪽에
+		if kind == K.CONE:  # 부채꼴 베기: 초승달이 겨눈 쪽에 (판정 부채꼴에 맞춤 — 세기는 겹·빛만, 크기는 그대로: keep_size)
 			return {"strip": false, "pos": origin + aim * d.radius * FAN_CENTER_K, "dir": aim,
-				"fit": d.radius * FAN_SIZE_K * 0.5}
+				"fit": d.radius * FAN_SIZE_K * 0.5, "keep_size": true}
 		if kind == K.SHOOT:  # 쏘기: 총구 앞 자취 (부르는 쪽이 무기 끝을 origin으로 준다)
 			return {"strip": false, "pos": origin, "dir": aim, "fit": 0.0}
 		return {"strip": false, "pos": target if kind == K.SLAM else origin, "dir": aim, "fit": d.radius * scale}
@@ -83,24 +83,27 @@ static func play(v: SkillVfxData, p: Dictionary, scale: float, on_floor: bool = 
 	var fit := float(p["fit"])
 	if fit <= 0.0 and v.fit_to_hit:
 		fit = v.decal_size * scale * v.art_fill * 0.5
-	dec.burst(boosted(v, k), p["pos"], p["dir"], 0, fit * k)  # fit 0이면 데이터 크기 (boosted가 × k)
+	# 판정에 맞춘 초승달(keep_size)은 크기 그대로 — 크게 하면 판정 밖 영웅을 덮는다 (Codex 12-13 대마도 두목). 겹·빛은 올림.
+	var keep := bool(p.get("keep_size", false)) and fit > 0.0
+	dec.burst(boosted(v, k, keep), p["pos"], p["dir"], 0, fit * (1.0 if keep else k))  # fit 0이면 데이터 크기 (boosted가 × k)
 
 
 static var _boosted := {}
 
 
 ## 맞는 순간 세기를 올린 그림 (한 번 만들어 둠): 한 겹 더 겹쳐 진하게, 빛 × k. 크기는 play가 fit × k.
-static func boosted(v: SkillVfxData, k: float) -> SkillVfxData:
+## keep_size = 크기는 그대로 (판정에 맞춘 그림), 겹·빛만.
+static func boosted(v: SkillVfxData, k: float, keep_size: bool = false) -> SkillVfxData:
 	if v == null or k <= 1.0:
 		return v
-	var key := "%d:%.3f" % [v.get_instance_id(), k]
+	var key := "%d:%.3f:%s" % [v.get_instance_id(), k, keep_size]
 	var kept: SkillVfxData = _boosted.get(key)
 	if kept:
 		return kept
 	var b := v.duplicate() as SkillVfxData
 	b.decal_layers = maxi(v.decal_layers, 1) + 1
 	b.glow = v.glow * k
-	b.decal_size = v.decal_size * k
+	b.decal_size = v.decal_size * (1.0 if keep_size else k)
 	_boosted[key] = b
 	return b
 
@@ -168,7 +171,8 @@ static func strike(e: Enemy) -> void:
 		i = fx.landing
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
-	play(i, ip, sc, own, boost)
+	var under := own or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
+	play(i, ip, sc, under, boost)
 
 
 ## 뛰어내려 제 몸이 예고 자리에 떨어지는 내려찍기 (맞닿음 터짐을 몸 아래 바닥에).

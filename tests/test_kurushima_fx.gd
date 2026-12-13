@@ -82,3 +82,17 @@ func test_boosted_is_bigger_layered_and_cached() -> void:
 	assert_int(b.decal_layers).is_equal(maxi(v.decal_layers, 1) + 1)
 	assert_bool(b.gold_ring).is_false()
 	assert_float(v.decal_size).is_equal_approx(220.0, 0.01)  # 원본 자원은 그대로
+
+
+## 판정에 맞춘 그림(부채꼴 초승달)은 세기를 올려도 크기 그대로, 겹·빛만 (Codex 12-13 대마도 두목: 판정 밖 영웅을 덮음).
+func test_boost_keeps_fitted_crescent_size() -> void:
+	var v := load(CANNON) as SkillVfxData
+	var b := EnemyAttackFx.boosted(v, 1.3, true)
+	assert_float(b.decal_size).is_equal_approx(v.decal_size, 0.01)
+	assert_int(b.decal_layers).is_equal(maxi(v.decal_layers, 1) + 1)
+	assert_object(b).is_not_same(EnemyAttackFx.boosted(v, 1.3))
+	var d := EnemyAttackData.new()
+	d.kind = EnemyAttackData.Kind.CONE
+	d.radius = 200.0
+	var p := EnemyAttackFx.plan(EnemyFxSet.Slot.STRIKE, d, Vector2.ZERO, Vector2(0, 200), Vector2.DOWN)
+	assert_bool(bool(p.get("keep_size", false))).is_true()
