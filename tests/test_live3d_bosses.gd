@@ -137,7 +137,7 @@ func test_chapter1_bosses_swing_on_the_strike_clip() -> void:
 
 ## 돌진(시트는 되풀이 걷기)도 예고 동안 휘두름 동작을 놓아 둔다 (재생 속도 0 = 치켜든 자세 버팀), 걷기를 틀지 않는다.
 func test_charge_windup_holds_the_swing_clip_not_the_walk() -> void:
-	var boss := _enemy("res://data/enemies/jurchen_chieftain.tres", true)
+	var boss := _enemy("res://tests/data/galdahap_19_2e.tres", true)
 	boss.set_physics_process(false)
 	var a := boss.attack
 	for p in _patterns(boss.data):

@@ -69,9 +69,9 @@ func test_data_is_framed_for_wakizaka_and_oidang() -> void:
 	assert_int(BOSS.phases.size()).is_equal(1)
 	assert_float(BOSS.phases[0].hp_frac).is_equal(0.5)
 	assert_float(BOSS.phases[0].stagger_immune).is_equal(0.0)
-	for id in ["jurchen_chieftain"]:  # 갈로한·오이당은 12-13 기술 4개로 제 틀 (test_galohan_four_skills, 오이당 4기술)
+	for id in ["boss_general", "cc_frog", "jurchen_chieftain"]:  # 1장 우두머리 넷 모두 4기술 틀 (12-13: 갈로한·오이당·갈다합 + 와키자카 BOSS)
 		var d := load("res://data/enemies/%s.tres" % id) as EnemyData
-		assert_object(d.boss_feel.frame).override_failure_message(id).is_null()
+		assert_object(d.boss_feel.frame).override_failure_message(id).is_not_null()
 
 
 func test_framed_armor_vs_unframed() -> void:
