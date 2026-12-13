@@ -99,7 +99,8 @@ static func control(e: Enemy, d: EnemyAttackData, p: Player) -> void:
 	elif d.root_time <= 0.0 and d.kind != EnemyAttackData.Kind.PULL and e.attack.is_big_hit():
 		big_push(e, p, dir)
 	if d.root_time > 0.0:  # 쇠사슬 올가미: 걷기만 멈춤, 내닫기로 풀림
-		p.cc_guard.root(e, d.root_time, Feedback.feel_data().cc_guard_time)
+		if p.cc_guard.root(e, d.root_time, Feedback.feel_data().cc_guard_time):
+			BossFairGate.on_control(e, d)  # 공정함: 묶인 동안(+쉼) 못 읽는 수 없음 (12-13 공용 고침 2, 밀고 당기기와 같게)
 
 
 ## 큰 한 방 밀림 (영웅 제어 B1, HeroCcFeelData.big_push_px, 0 = 끔): 정예·중간·우두머리의 큰 한 방에 맞으면 적 반대쪽으로.
