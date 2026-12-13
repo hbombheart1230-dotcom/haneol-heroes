@@ -14,8 +14,13 @@ func test_normal_boss_draws_zero_at_every_smarts_level() -> void:
 		for level in [0, 1, 2, 3]:
 			assert_int(BossDraw.draws_on(pool, level, 0)).override_failure_message("%s 보통 단계 %d" % [id, level]).is_equal(0)
 			assert_int(BossDraw.picks_of(BossDraw.apply(b, 7, -1, level, 0)).size()).override_failure_message(id).is_equal(0)
-		var hard := pool.draws_by_mode[1] if pool.draws_by_mode.size() > 1 else BossDraw.draws_for(pool, 3)  # 대장 4기술: 어려움 +1 (메인 12-13)
-		assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(hard)  # 어려움은 표 그대로
+		if not pool.draws_by_mode.is_empty():  # 4기술 대장 (12-13): 난이도로 바로 — 어려움 +1, 지옥 +2
+			assert_int(BossDraw.draws_on(pool, 3, 1)).override_failure_message(id).is_equal(pool.draws_by_mode[1])
+			assert_int(BossDraw.draws_on(pool, 3, 2)).override_failure_message(id).is_equal(pool.draws_by_mode[2])
+			for mode in [1, 2]:  # 실제로 뽑힌 수 (금지 짝으로 덜 찰 수 있지만 이 묶음들은 셋 중 1·2)
+				assert_int(BossDraw.picks_of(BossDraw.apply(b, 7, -1, 3, mode)).size()).override_failure_message("%s 난이도 %d" % [id, mode]).is_equal(pool.draws_by_mode[mode])
+		else:
+			assert_int(BossDraw.draws_on(pool, 3, 1)).is_equal(BossDraw.draws_for(pool, 3))  # 어려움은 표 그대로
 		assert_int(BossDraw.draws_on(pool, 3, -1)).is_equal(BossDraw.draws_for(pool, 3))  # 옛 부름
 
 

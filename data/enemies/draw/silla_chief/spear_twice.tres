@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyAttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="1_atk"]
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("1_atk")
+kind = 6
+anim = &"attack"
+live_anim = &"l_thrust"
+trigger_range = 300.0
+windup = 0.8
+length = 300.0
+width = 80.0
+damage = 20
+cooldown = 1.8
+recovery = 0.8
+bypass_cap = true
+
+[resource]
+script = ExtResource("1_atk")
+kind = 6
+anim = &"attack"
+live_anim = &"l_thrust"
+trigger_range = 300.0
+windup = 0.8
+length = 300.0
+width = 80.0
+damage = 20
+cooldown = 1.8
+recovery = 0.3
+bypass_cap = true
+chain_repeat = true
+follow_up = SubResource("B")
+follow_gap = 0.3
+draw_name = "창 2연 찌르기"

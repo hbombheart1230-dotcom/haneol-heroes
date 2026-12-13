@@ -15,6 +15,9 @@ const HIRES := {
 	"res://data/enemies/mukpodo_squirrel.tres": 3.40625,
 	"res://data/enemies/myeongnyang_kurushima.tres": 3.5,
 }
+## 4기술로 줄인 대장의 서로 다른 3D 동작 수 (12-13 북방2: 오시와케 = 베기·돌진·외침·찌르기).
+const NEED := {"res://data/enemies/silla_relief_chief.tres": 4}
+
 const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
 	"res://data/enemies/four_garrisons_chief.tres": "four_garrisons_chief",
@@ -76,8 +79,8 @@ func test_every_attack_has_its_own_frame_driven_clip() -> void:
 			assert_int(int(c["strike_i"])).is_between(1, times.size() - 1)
 			for i in range(1, times.size()):
 				assert_float(float(times[i])).is_greater_equal(float(times[i - 1]))
-		# 대장 기술 4개 (메인 12-13 결정 7): 틀 붙은 대장과 FOUR_SKILLS는 보통 바탕 수가 줄어 3가지 이상, 나머지는 그대로 5
-		var need := 3 if (e.boss_feel.frame or path in FOUR_SKILLS) else 5
+		# 대장 기술 4개 (메인 12-13 결정 7): NEED에 적힌 대장(오시와케 4)은 그 수, 틀 붙은 대장과 FOUR_SKILLS는 3가지 이상, 나머지는 그대로 5
+		var need: int = NEED.get(path, 3 if (e.boss_feel.frame or path in FOUR_SKILLS) else 5)
 		assert_int(used.size()).override_failure_message(path).is_greater_equal(need)
 
 
