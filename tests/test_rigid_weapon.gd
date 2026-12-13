@@ -94,3 +94,17 @@ func test_cut_gathers_the_bent_tip_into_one_point() -> void:
 	assert_int(RigidWeapon.hide_verts(verts, [[0.9, -0.1, -0.1, 1.2, 0.1, 0.1]], Vector3(0.8, 0, 0))).is_equal(2)
 	assert_vector(verts[1]).is_equal(Vector3(0.8, 0, 0))
 	assert_vector(verts[0]).is_equal(Vector3.ZERO)
+
+
+## 12-13 빈손 정예 6종: 다른 적의 칼·창을 오려(tools/bake/weapon_cut.gd) 손뼈에 소품으로 붙여 굽는다. 쌍칼은 두 손.
+func test_empty_handed_elites_bake_with_a_weapon_prop_on_the_hand() -> void:
+	var want := {"silla_elite_captain": 1, "yodong_elite_captain": 1, "tsushima_elite_captain": 1,
+		"ny_twin_blade": 2, "ny_fire_warrior": 1, "my_raid_warrior": 1}
+	for id: String in want:
+		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % id))
+		var props: Array = job.get("prop", [])
+		assert_int(props.size()).override_failure_message(id).is_equal(want[id])
+		for p: Dictionary in props:
+			assert_str(String(p["shape"])).is_equal("glb")
+			assert_str(String(p["path"])).starts_with("res://assets/models/meshy/props_weapons/")
+			assert_bool(String(p["bone"]) in ["RightHand", "LeftHand"]).is_true()
