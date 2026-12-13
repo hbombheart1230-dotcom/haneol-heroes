@@ -21,6 +21,11 @@ enum Slot { WINDUP, STRIKE, IMPACT }
 ## 내려찍기 맞닿음 터짐을 몸 아래 바닥 층에 (영웅 자리에서 터지니 영웅 몸을 덮지 않게, Codex 12-13 대마도 두목).
 ## 바닥 층이 덮이는 무대(명량 갑판)에서는 끄고 둔다.
 @export var slam_under_bodies: bool = false
+## 영웅급 큰 그림(휘두름·맞닿음 모두)을 영웅 기술 그림처럼 몸 아래 바닥 층에 (영웅·대장 몸이 늘 위, 메인 12-13 와키자카).
+## 예고 꾸밈은 그대로 위 층. 바닥 층이 덮이는 무대(명량 갑판)에서는 끄고 둔다.
+@export var art_under_bodies: bool = false
+## 띠(찌르기·돌진·끌기) 그림 폭 배율 (판정 폭 × STRIP_WIDTH_K × 이 값). 몸 아래 큰 그림이면 넓게 (와키자카 쇠사슬 1.8).
+@export var strip_width_k: float = 1.0
 
 
 func get_slot(slot: Slot, kind: int) -> SkillVfxData:

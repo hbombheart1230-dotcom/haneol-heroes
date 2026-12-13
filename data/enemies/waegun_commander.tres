@@ -31,6 +31,7 @@
 [ext_resource type="Resource" path="res://data/combat/boss_frame.tres" id="frame"]
 [ext_resource type="Resource" path="res://data/combat/boss_duel.tres" id="duel"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx.tres" id="fx_waki"]
 [sub_resource type="Resource" id="Boss_charge_follow"]
 script = ExtResource("2_attack")
 kind = 4
@@ -227,6 +228,8 @@ follow_gap = 0.4
 [sub_resource type="Resource" id="Boss_flag"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "군기 꽂기"
+move_rank = 1
 anim = &"shout"
 trigger_range = 420.0
 windup = 1.0
@@ -568,6 +571,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_waki")
 intro = ExtResource("intro_card")
 rim_halo = 1.0
 defeat_retreat = true

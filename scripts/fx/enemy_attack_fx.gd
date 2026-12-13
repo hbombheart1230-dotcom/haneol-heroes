@@ -142,6 +142,7 @@ static func _fx_of(e: Enemy) -> EnemyFxSet:
 ## 예고 시작 (EnemyActions.on_windup).
 static func windup(e: Enemy) -> void:
 	var d := e.attack.data
+	BossMoveName.show(e, d)  # 대장 기술 이름 붓글씨 (이름 있는 기술만)
 	var fx := _fx_of(e)
 	var v := pick(d, fx, EnemyFxSet.Slot.WINDUP)
 	if v:
@@ -164,14 +165,20 @@ static func strike(e: Enemy) -> void:
 		origin = EnemySprite.weapon_tip(e, String(d.anim), e.attack.aim_dir)
 	var sc := _scale(e, fx)
 	var boost := fx.hit_boost if fx else 1.0
-	play(s, plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc), sc, false, boost)
+	var art_under := fx != null and fx.art_under_bodies
+	var sp := plan(EnemyFxSet.Slot.STRIKE, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
+	if art_under:  # 몸 아래 큰 그림: 영웅 몸이 늘 위라 판정 맞춤 크기 묶음(keep_size)을 풀고, 띠는 넓게 (영웅 기술 그림처럼)
+		sp.erase("keep_size")
+		if sp.has("w"):
+			sp["w"] = float(sp["w"]) * fx.strip_width_k
+	play(s, sp, sc, art_under, boost)
 	var ip := plan(EnemyFxSet.Slot.IMPACT, d, origin, e.attack.target_point, e.attack.aim_dir, sc)
 	var own := lands_on_self(d)
 	if own and fx and fx.landing and d.impact_vfx == null:
 		i = fx.landing
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
-	var under := own or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
+	var under := own or art_under or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
 	play(i, ip, sc, under, boost)
 
 

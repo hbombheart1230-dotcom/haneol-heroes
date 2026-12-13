@@ -1,0 +1,60 @@
+class_name BossMoveName
+extends RefCounted
+## 대장 기술 이름을 예고 시작에 대장 옆 붓글씨로 띄운다 (메인 12-13: 필살 크게, 간판 작게, 판마다 처음 몇 번만 크게).
+## FxLayer.add_label을 그대로 쓴다 (먹 글씨 + 종이색 테두리, 떠오르며 흐려짐). 판정·시간은 건드리지 않는다.
+
+const STYLE := preload("res://data/feel/move_name_style.tres")
+
+
+## 글씨 크기 (순수, 시험용). n = 이 판에서 이 이름을 이미 띄운 횟수. 0이면 안 띄움.
+static func size_for(rank: EnemyAttackData.MoveRank, n: int, st: MoveNameStyle = STYLE) -> int:
+	if rank == EnemyAttackData.MoveRank.NONE:
+		return 0
+	if n >= st.big_count:
+		return st.small_size
+	return st.pilsal_size if rank == EnemyAttackData.MoveRank.PILSAL else st.signature_size
+
+
+## 예고 시작 (EnemyAttackFx.windup).
+static func show(e: Enemy, d: EnemyAttackData) -> void:
+	if d == null or d.move_name == "" or e == null:
+		return
+	var key := StringName("move_name_n_" + d.move_name)
+	var n := int(e.get_meta(key, 0))
+	var fs := size_for(d.move_rank, n)
+	if fs <= 0:
+		return
+	e.set_meta(key, n + 1)
+	var fb := Feedback.instance
+	if fb == null or fb.fx == null:
+		return
+	var im := Feedback.feel_data().impact_data()
+	var dur_mult := STYLE.time / maxf(im.number_time * 1.3, 0.01)
+	var pos := e.global_position + STYLE.offset_k * e.body_radius * e.size_mult
+	fb.fx.add_label(pos, d.move_name, STYLE.color, fs, dur_mult)
+
+
+## 판 시작 글자 예열 (TextWarm): 무대 우두머리들의 기술 이름을 띄울 크기(큼·작음)·테두리로 미리 [글꼴, 글, px, 테두리].
+## 새 크기·새 글자를 싸우는 중 처음 그리면 폰이 글자판을 다시 올리며 멈칫한다 (끊김 12-05).
+static func warm_texts(bosses: Array) -> Array:
+	var im := Feedback.feel_data().impact_data()
+	var out: Array = []
+	var seen := {}
+	var todo: Array = []
+	todo.append_array(bosses)  # 받은 배열이 Array[EnemyData]일 수 있어 그냥 배열로 (다른 자원을 넣으려면)
+	while not todo.is_empty():
+		var v: Variant = todo.pop_back()
+		if v is Array:
+			todo.append_array(v)
+			continue
+		if not (v is Resource) or v is Texture or v is PackedScene or v is Script or v is Mesh or v is AudioStream or seen.has(v):
+			continue
+		seen[v] = true
+		if v is EnemyAttackData and (v as EnemyAttackData).move_name != "":
+			var d := v as EnemyAttackData
+			for n in [0, STYLE.big_count]:
+				out.append([UiStyle.TITLE_FONT, Loc.t(d.move_name), size_for(d.move_rank, n), im.number_outline])
+		for p in (v as Object).get_property_list():
+			if p["usage"] & PROPERTY_USAGE_STORAGE and (p["type"] == TYPE_OBJECT or p["type"] == TYPE_ARRAY):
+				todo.append((v as Object).get(p["name"]))
+	return out
