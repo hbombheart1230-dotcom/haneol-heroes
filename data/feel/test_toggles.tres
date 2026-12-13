@@ -118,4 +118,28 @@ items = Array[Dictionary]([{
 "prop": "grade",
 "res": "res://data/vfx/enemy/tsushima_fx.tres",
 "values": [0, 1, 2]
+}, {
+"default": 0,
+"id": &"waki_skill_break",
+"label": "기술 무력화",
+"names": ["켬", "끔"],
+"prop": "enabled",
+"res": "res://data/combat/skill_break.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"waki_check_bar",
+"label": "무력화 셈",
+"names": ["막대", "흰 창"],
+"prop": "check_simple_bar",
+"res": "res://data/combat/boss_frame.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"waki_flag_prompt",
+"label": "깃발 알림",
+"names": ["켬", "끔"],
+"prop": "prompt",
+"res": "res://data/combat/boss_flag.tres",
+"values": [true, false]
 }])

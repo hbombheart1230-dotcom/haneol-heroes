@@ -10,6 +10,7 @@ extends RefCounted
 const META := &"frenzy_shove_at"
 const SWAPPED := &"frenzy_shove_swapped"  # 끼운 밀기·당기기 사본 (쓰러짐·기절이면 되돌림)
 const BEFORE := &"frenzy_shove_before"  # 끼우기 전 공격
+const NAMED := &"frenzy_shove_named"  # 처음 쓴 뽑기 이름 사전 (첫 예고 덤은 한 번만)
 
 
 ## 매 프레임 (BossStaging): 광폭이고, 준비(READY)고, 이어치기 중이 아니면 —
@@ -56,8 +57,10 @@ static func tick(e: Enemy, target: Node2D) -> void:
 	if s == null or same_kind(s, a.last_kind):
 		return  # 바로 전과 같은 종류면 이번 준비는 건너뜀 (같은 공격 연속 금지, BossPatternPicker 규칙 — 다음 준비 때 다시 봄)
 	e.set_meta(META, now)
-	if s.draw_name != "" and not e.has_meta(&"shove_named_" + s.draw_name):
-		e.set_meta(&"shove_named_" + s.draw_name, true)
+	var named: Dictionary = e.get_meta(NAMED, {})  # 처음 쓴 뽑기 이름 (한글 이름은 메타 키가 못 됨 — 사전 한 칸에, 12-13)
+	if s.draw_name != "" and not named.has(s.draw_name):
+		named[s.draw_name] = true
+		e.set_meta(NAMED, named)
 		var pool := feel.draw_pool
 		a.first_use[s.draw_name] = pool.first_windup_extra if pool else 0.3
 	var before := a.data

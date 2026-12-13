@@ -13,7 +13,7 @@ static func cast(caster: SkillCaster, home: HeroData, d: SkillDef, charge: float
 		return null
 	var tree := caster.get_tree() if caster.is_inside_tree() else null
 	SkillCutin.play(tree, d, home, true)
-	return SkillFlow.cast_def(caster, slot as SkillCaster.Slot, d, charge, damage_scale, -1.0, aim_dir(caster._context()))
+	return SkillFlow.cast_def(caster, slot as SkillCaster.Slot, d, charge, damage_scale, -1.0, aim_dir(caster._context()), true)  # 부르기: 틀 갑옷 없이 (메인 12-13 (a))
 
 
 ## 겨눌 쪽: 가장 가까운 우두머리, 없으면 가장 가까운 적. 적이 없으면 ZERO (영웅이 보던 쪽).

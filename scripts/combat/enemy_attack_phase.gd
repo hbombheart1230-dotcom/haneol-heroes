@@ -97,6 +97,7 @@ static func land(a: EnemyAttack, player: Player) -> EnemyAttack.Result:
 	a._skip_follow = a.data.follow_if_evaded and r == EnemyAttack.Result.HIT  # 피한 자리 이어 치기는 맞았으면 없음 (어려움 읽는 수)
 	a._cooldown = a.data.follow_gap if a.data.follow_up and not a._skip_follow else a.data.cooldown
 	a._since_strike = 0.0
+	a.strikes += 1  # 친 횟수는 BossFrame 쉼이 본다
 	a.last_kind = BossPatternPicker.shape_of(a.data)
 	a.last_struck = a.data
 	return r

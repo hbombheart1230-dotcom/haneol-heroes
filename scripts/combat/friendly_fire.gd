@@ -24,7 +24,10 @@ static func check(a: EnemyArrow, d: FriendlyFireData = null) -> bool:
 	if en == null:
 		return false
 	hits += 1
+	en.set_meta(BossFlag.NO_CREDIT, true)  # 적 화살에 쓰러진 군기는 꺾기 몫 없음
 	en.health.damage(maxi(roundi(a.damage * d.damage_mult), 1))
+	if is_instance_valid(en):
+		en.remove_meta(BossFlag.NO_CREDIT)
 	if d.push > 0.0:
 		en.apply_knockback(a.direction * d.push)
 	return d.stop_on_hit

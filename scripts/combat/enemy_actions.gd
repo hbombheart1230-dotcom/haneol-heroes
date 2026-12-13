@@ -134,6 +134,7 @@ static func plant(e: Enemy, d: EnemyAttackData) -> void:
 			ShieldBlock.planted(w, e, e.attack.aim_dir)  # 세운 방패: 앞면을 영웅 쪽으로 고정 (hold_facing만)
 			BossFrame.note_plant(e, w)  # 보스 틀: 세운 것이 살아 있는 동안 막는 상태
 			BossPresence.on_plant(e, w)  # 보스 틀: 군기 크게 + 먹 튐
+			BossFlag.on_plant(e, w)  # 깃발 A: '깃발을 꺾어라' 알림, 꺾으면 무력화 게이지 깎기
 		n += 1
 		if d.tip_event != &"":  # 벽이면 처음 한 번 빈틈으로 빠지라고 알린다 (FirstTimeTip)
 			FirstTimeTip.notify(d.tip_event)

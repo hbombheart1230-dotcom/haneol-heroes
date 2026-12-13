@@ -16,6 +16,12 @@ const HP0 := &"boss_frame_hp0"
 const RETURNED := &"boss_frame_returned"
 ## 마지막으로 건 받는 피해 배율 (바뀌면 EnemyDamage.update_mult).
 const LAST_MULT := &"boss_frame_mult"
+## 지금 맞는 피해가 같이 싸우는 영웅 부르기(HomeSummonCast) 것 (summon_begin~summon_end 사이만): 갑옷 없이 제 몫 (메인 12-13 (a)).
+const SUMMON := &"boss_frame_summon"
+## 그로기가 끝난 시각 (쉼, groggy_rest_max): 그 뒤 우두머리가 칠 때까지 게이지가 안 깎인다.
+const REST := &"boss_frame_rest"
+const REST_N := &"boss_frame_rest_strikes"  # 쉼 시작 때 친 횟수 (늘면 그 뒤에 침 — 시계와 무관, 검토 12-13)
+static var _knobs := {}  # 시뮬 맞춤 손잡이 환경 값 (디버그만, 한 번 읽음)
 const PATH := "res://data/combat/boss_frame.tres"  # 기본 틀 (preload 아님: 틀 → 무리 부르기 → 적 데이터 → 이 스크립트 고리를 끊음)
 
 
@@ -31,7 +37,33 @@ static func hp_mult(e: Enemy, f: BossFrameData) -> float:
 		if e.has_meta(GROGGY):
 			return f.groggy_mult
 		return guard(e, f)
+	if e.has_meta(SUMMON):
+		return guard(e, f)  # 부르기: 갑옷·셈 갑옷 없이 (막는 상태는 그대로)
 	return (f.check_armor if BossBreakCheck.checking(e) else f.armor) * guard(e, f)
+
+
+## 부르기 피해 앞뒤 (SkillContext.hit·부르기 탄): 틀 우두머리에 표시를 붙이고 받는 피해 배율을 새로 건다. 다른 적은 아무것도 안 함.
+static func summon_begin(en: Enemy) -> void:
+	if en == null or not is_instance_valid(en) or en.is_queued_for_deletion() or of(en) == null:
+		return
+	en.set_meta(SUMMON, true)
+	EnemyDamage.update_mult(en)
+
+
+static func summon_end(en: Enemy) -> void:
+	if en == null or not is_instance_valid(en) or not en.has_meta(SUMMON):
+		return
+	en.remove_meta(SUMMON)
+	EnemyDamage.update_mult(en)
+
+
+## 부르기 한 대가 그로기 상한(groggy_cap)을 넘지 않게 피해를 자른다 (그로기 아니면 그대로). 갑옷 없는 큰 한 대가 상한을 훌쩍 넘던 것.
+static func summon_clamp(en: Enemy, dmg: int) -> int:
+	var f := of(en)
+	if f == null or not en.has_meta(GROGGY) or not BossBreak.broken(en):
+		return dmg
+	var left := f.groggy_cap * en.health.max - (float(en.get_meta(HP0, en.health.current)) - en.health.current)
+	return clampi(dmg, 0, maxi(floori(left / maxf(f.groggy_mult, 0.01)), 0))
 
 
 ## 막는 상태 배율 (세운 것이 살아 있으면 guard_mult, 아니면 1).
@@ -82,10 +114,23 @@ static func hit_damage(e: Enemy, d: EnemyAttackData, p: Player) -> int:
 
 
 ## 체크 동안 게이지 깎기 배율 (상대하는 영웅 id).
-static func check_k(e: Enemy, f: BossFrameData) -> float:
+static func check_k(e: Enemy, f: BossFrameData, cc: bool = false) -> float:
+	if cc and f.check_cc_k > 0.0 and BossCheckWindows.simple(f) and not BossCheckWindows.on(f):
+		var ce := _knob("HH_CHECK_CC_K")  # 시뮬 맞춤 손잡이
+		return float(ce) if ce.is_valid_float() else f.check_cc_k  # 막대: 묶임 몫은 따로 (영웅 차이는 HeroData.break_cc_mult)
 	var p := MetaRef.valid(e.target) as Player if e else null
 	var id: StringName = p.hero.id if p and p.hero else &""
-	return f.check_k.get(id, f.check_k_default)
+	var env := _knob("HH_CHECK_K_" + String(id).to_upper()) if id != &"" else ""  # 시뮬 맞춤 손잡이
+	return float(env) if env.is_valid_float() else f.check_k.get(id, f.check_k_default)
+
+
+## 시뮬 맞춤 손잡이 (디버그 빌드만): 환경 값을 처음 한 번만 읽는다 (맞을 때마다 읽지 않음).
+static func _knob(key: String) -> String:
+	if not OS.is_debug_build():
+		return ""
+	if not _knobs.has(key):
+		_knobs[key] = OS.get_environment(key)
+	return _knobs[key]
 
 
 ## 무력화 길이 (BossBreak.open, 틀이 있을 때): 체크 안이면 그로기, 아니면 휘청.
@@ -111,8 +156,26 @@ static func on_damage(e: Enemy, f: BossFrameData) -> void:
 
 ## 무력화가 끝났다 (BossBreak.tick).
 static func end_break(e: Enemy) -> void:
+	var f := of(e)
+	if e.has_meta(GROGGY) and f and f.groggy_rest_max > 0.0:
+		e.set_meta(REST, EnemyAttack.now_sec())
+		e.set_meta(REST_N, e.attack.strikes if e.attack else 0)
 	e.remove_meta(GROGGY)
 	e.remove_meta(HP0)
+
+
+## 그로기 뒤 쉼 중인가: 그로기가 끝난 뒤 아직 한 번도 치지 않았고 groggy_rest_max가 안 지났다. 풀리면 표시를 지운다.
+static func resting(e: Enemy) -> bool:
+	if not e.has_meta(REST):
+		return false
+	var f := of(e)
+	var since := EnemyAttack.now_sec() - float(e.get_meta(REST))
+	var struck := e.attack != null and e.attack.strikes > int(e.get_meta(REST_N, 0))  # 쉼 뒤에 한 번이라도 침
+	if f == null or struck or since >= f.groggy_rest_max:
+		e.remove_meta(REST)
+		e.remove_meta(REST_N)
+		return false
+	return true
 
 
 ## 매 물리 틱 (BossBreak.tick): 배율이 바뀌었으면 (군기가 쓰러짐·체크 끝) 받는 피해 배율을 새로.
@@ -138,6 +201,7 @@ static func on_hit(e: Enemy) -> void:
 		Brace.on_hit(e)  # 버티기 (BossFrameData.brace): 쉬지 않고 때리면 털어 냄
 	if f and not BossBreak.broken(e) and guard(e, f) < 1.0:
 		BossArmorFx.on_blocked_hit(e)
+		BossFlag.on_blocked_hit(e)  # 깃발 A: 회색·흰 먹 튐
 
 
 ## 광폭 무적이 끝났다 (BossFrenzyRoar.tick): 빨라지고, 밀고 당기기 한 번.

@@ -1304,3 +1304,7 @@ msgstr "Cut arc +%s°"
 #: data/ui/upgrade_readout.tres
 msgid "베기 +%s"
 msgstr "Cuts +%s"
+
+#: scripts/data/boss_flag_data.gd
+msgid "깃발을 꺾어라"
+msgstr "Break the banner!"

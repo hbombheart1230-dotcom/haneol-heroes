@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="BossFrameData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BossFrameData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_frame_data.gd" id="1_bf"]
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_atk"]
 [ext_resource type="Script" path="res://scripts/data/brace_data.gd" id="3_brace"]
 [ext_resource type="Resource" path="res://data/combat/waki_calls.tres" id="9_calls"]
+[ext_resource type="Resource" path="res://data/combat/skill_break.tres" id="10_sb"]
+[ext_resource type="Resource" path="res://data/combat/boss_flag.tres" id="11_flag"]
 
 [sub_resource type="Resource" id="Greed_shrug"]
 script = ExtResource("2_atk")
@@ -53,7 +55,7 @@ check_armor = 0.4
 check_k = Dictionary[StringName, float]({
 &"gwanggaeto": 22.0,
 &"sejong": 20.0,
-&"shin_saimdang": 6.0,
+&"shin_saimdang": 8.0,
 &"yi_sun_sin": 35.0
 })
 check_k_default = 20.0
@@ -62,7 +64,13 @@ groggy_mult = 3.0
 groggy_cap = 0.3
 momentum_stacks = 3
 calls = ExtResource("9_calls")
+skill_break = ExtResource("10_sb")
+flag = ExtResource("11_flag")
 check_window_count = 2
+check_simple_bar = true
+check_bar_k_mult = 1.0
+check_cc_k = 20.0
+cc_cover = true
 check_window_reach = 160.0
 check_window_reach_margin = 30.0
 check_window_cap = 1.0

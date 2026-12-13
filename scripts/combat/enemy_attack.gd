@@ -40,8 +40,8 @@ var _timer: float = 0.0
 ## 이번 회복 전체 길이 (빗나간 돌진은 더 길다).
 var _recover_total: float = 0.0
 var _cooldown: float = 0.0
-## 마지막 공격(또는 처음) 뒤 지난 시간: 맞아서 대기를 다시 셀 때의 상한 기준.
-var _since_strike: float = 0.0
+var _since_strike: float = 0.0  # 마지막 공격(또는 처음) 뒤 지난 시간: 맞아서 대기를 다시 셀 때의 상한 기준
+var strikes: int = 0  # 친 횟수 (공격이 나갈 때마다 1): '그 뒤에 쳤나'를 시계와 무관하게 (BossFrame 그로기 뒤 쉼)
 ## 시계 (비면 실제 시간): 헤드리스 시뮬레이션이 고정 틱 시간을 넣는다 (실행마다 결과가 바뀌지 않게).
 static var clock: Callable
 ## 예고를 시작할 때마다 1씩 (적마다·모든 예고 합계 — 우두머리 쫓아 내닫기도 더함, BehindTell이 새 예고를 가린다). 판정에는 안 쓴다.

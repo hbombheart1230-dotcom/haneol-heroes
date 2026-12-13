@@ -89,15 +89,27 @@ extends Resource
 @export var check_armor: float = 0.4
 ## 체크 동안 게이지 깎기 배율 (영웅 id → 배율, 없으면 check_k_default).
 ## 12-09 보통·사람 봇 성공률 목표 65~75%: k 14·20·35·14에서 광개토 40%·세종 85%·순신 85%·사임당 100% → 28·16·27·9.
-@export var check_k: Dictionary[StringName, float] = {&"yi_sun_sin": 35.0, &"gwanggaeto": 22.0, &"sejong": 20.0, &"shin_saimdang": 6.0}
+@export var check_k: Dictionary[StringName, float] = {&"yi_sun_sin": 35.0, &"gwanggaeto": 22.0, &"sejong": 20.0, &"shin_saimdang": 8.0}
 @export var check_k_default: float = 20.0
 ## 체크 안에 깨면 그로기: 기절 groggy_time초, 받는 피해 × groggy_mult, 최대 체력의 groggy_cap만큼 깎이면 일찍 끝.
 @export var groggy_time: float = 3.2
 @export var groggy_mult: float = 2.75
 @export var groggy_cap: float = 0.18
+## 그로기 뒤 쉼 (메인 12-13, 대장 기절 잠금 금지): 그로기가 끝난 뒤 우두머리가 한 번 칠 때까지 필살 앞 셈 동안 게이지가 깎이지 않는다
+## (맞음·기술·군기 꺾기 모두, 그 필살은 나간다) — 그로기 → 셈 → 또 그로기로 묶이지 않게. 셈 밖 휘청(1초)은 그대로. 치지 못해도 groggy_rest_max초면 풀림. 0이면 쉼 없음.
+@export var groggy_rest_max: float = 5.0
 ## 받아치기 창 (BossCheckWindows, 12-10 "셈 동안 붙어서 치면 됨" → "마구 치면 풀림"): 셈 동안 창을 최대 이 수만큼. 0이면 지금 규칙
 ## (셈 내내 맞으면 깎임). 창 모드면 창 안 맞음만 깎고 (× check_k × check_window_k_mult), 창 밖 맞음은 곧장 욕심 벌 털기.
 @export var check_window_count: int = 0
+## 무력화 막대 A (메인 12-13, 사용자 19.2d "흰창이 뜨고 두번 뭐 이런걸 잘 모르겠는데"): 참이면 흰 창을 끄고 (창 값은 남겨 둠, 시험 스위치
+## '무력화 셈'), 셈 동안 모든 맞음이 큰 막대를 깎는다 — × 영웅별 check_k × check_bar_k_mult, 창 상한 없음. 시뮬 HH_WAKI_SIMPLE=0이면 흰 창 (디버그만).
+@export var check_simple_bar: bool = false
+@export var check_bar_k_mult: float = 1.0
+## 막대일 때 셈 동안 묶임(느려짐·기절) 몫의 배율 — 영웅 check_k 대신 하나 (영웅 차이는 HeroData.break_cc_mult). 0이면 check_k.
+## 메인 12-13: 사임당 check_k 6은 겹친 느려짐이 막대를 채우던 것을 누르려고 낮춘 값이라 피해 몫까지 깎였다 → 묶임을 따로.
+@export var check_cc_k: float = 0.0
+## 묶임 몫은 덮은 시간만 (BossCcCover): 겹친 장판·거듭 느려짐이 쌓이지 않음.
+@export var cc_cover: bool = false
 ## 창이 열리는 때: 뒤로 내닫기가 끝난 뒤 영웅이 이 거리(px) 안으로 다가오면 칼을 들어 받는다 (셈 시작 min_at초 뒤부터, 창 사이 gap초).
 ## 영웅이 안 오면 fallback_at초에 하나 (아직 하나도 안 열렸을 때만, 0이면 없음).
 @export var check_window_reach: float = 160.0
@@ -129,6 +141,8 @@ extends Resource
 @export_group("막는 상태")
 ## 세운 것이 살아 있는 동안 받는 체력 피해 배율. 1 이상이면 끔.
 @export var guard_mult: float = 0.2
+## 깃발 A (메인 12-13, BossFlag): 군기 알림·막힘 먹 튐·꺾으면 게이지 깎기. 비면 끔.
+@export var flag: BossFlagData
 
 @export_group("끝까지 휘두름 (12-11 '공격하다 마는' 고침)")
 ## 참이면 예고를 시작한 공격은 영웅이 끊지 못한다: 예고 중에 깨진 무력화(BossBreak.open)·휘청(BossReel, 받아치기 등)은
@@ -139,6 +153,10 @@ extends Resource
 ## 큰 수(BigHit.is_big, 필살 사슬 밖)를 아슬하게 피한 수가 이만큼 차면 '기세를 꺾었다' + 그로기 (BossMomentum). 0이면 끔.
 ## 아슬하게 = 친 결과가 회피(EVADED: 칠 때 칼 안에서 내닫기 무적 / 칼 안에서 막 빠져나감)이고 내닫기가 칠 때 앞 read_window초 안에 시작.
 @export var momentum_stacks: int = 3
+
+@export_group("기술 무력화 (메인 12-13, BossSkillBreak)")
+## 기술 타격이 무력화 게이지를 평타 몫의 몇 배로 깎는지 (1·2번·덜 모은 4번 / 3번 반격 / 4번 다 모음) + 깎인 자리 그림. 비면 지금 규칙.
+@export var skill_break: SkillBreakData
 
 @export_group("존재감 (12-11 무력화 중심 '가', BossPresence)")
 ## 밀치기·끌기가 영웅에 맞으면: 타격 멈춤(초, 0 = 끔)·화면 흔들림 (Feedback.add_trauma 몫).

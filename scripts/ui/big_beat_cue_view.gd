@@ -1,15 +1,16 @@
 class_name BigBeatCueView
 extends Node2D
 ## 필살 앞 무력화 체크 연출 (BossBreakCheck, 보스 틀 — 사용자 12-09 "필살이 어떤거야? 티도 안 나드라"): 체크 동안 화면 가장자리 먹 번짐,
-## 우두머리 외침을 큰 붓글씨로, 금빛 체크 막대(채운 게이지) + 남은 초 3·2·1, 카메라가 우두머리 쪽으로 당김.
+## 우두머리 외침을 큰 붓글씨로, 위쪽 띠에 큰 무력화 막대(남은 게이지, 쪽빛) + 남은 초 3·2·1, 카메라가 우두머리 쪽으로 당김.
 ## 깨면 '기세를 꺾었다!' 크게 + 더 당김, 못 깨면 화면 크게 흔들림. 붓 그림·글자만, 빨강 없음 (예고 전용).
 ## 시뮬(GameTime.clock)에서는 만들지 않는다.
 
 const EDGE_INK := Color(0.03, 0.03, 0.05, 0.62)
 const LINE_PX := 58
 const DONE_PX := 64
-const BAR_W := 0.62
-const BAR_H := 26.0
+const BAR_W := 0.8
+const BAR_H := 36.0
+const BAR_Y := 0.17  # 위쪽 띠 (우두머리 체력 막대 아래, 메인 12-13 '크게')
 const PUSH := 1.1
 const PUSH_OK := 1.2
 ## 우두머리에 거는 지금 연출 (BossBreakCheck가 성공·실패·접기 때 찾는다). 연출이 사라지면 지운다.
@@ -202,8 +203,10 @@ func _draw() -> void:
 	UiStyle.text(self, font, Vector2(0, vp.y * 0.6), Loc.t(label), int(LINE_PX * s), Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.95 * k), 10)
 	if not is_instance_valid(boss) or boss.poise == null:
 		return
-	var r := Rect2(vp.x * (1.0 - BAR_W) * 0.5, vp.y * 0.63, vp.x * BAR_W, BAR_H)  # 우두머리·영웅 아래 빈 곳 (머리 위는 겹침)
-	InkPaint.bar(self, r, clampf(boss.poise.gauge / maxf(boss.poise.gauge_max, 0.01), 0.0, 1.0), UiStyle.GOLD, Color(1, 1, 1, 0.9 * k), 5.0)
+	# 무력화 막대 A (메인 12-13): 위쪽 띠에 큰 막대 — 남은 게이지가 맞을 때마다 줄고, 0이 되면 필살 취소 + 그로기.
+	# 쪽빛 (금빛은 무력화 성공 '기세를 꺾었다!'만, 빨강은 적 예고만). 깎인 자리는 작은 막대와 같은 한지빛 획 (BossBreakBar.paint).
+	var r := Rect2(vp.x * (1.0 - BAR_W) * 0.5, vp.y * BAR_Y, vp.x * BAR_W, BAR_H)
+	BossBreakBar.paint(self, r, boss, maxf(BossBreak.ratio(boss), 0.0), 7.0, 0.9 * k)
 	var left := maxf(float(boss.get_meta(BossBreakCheck.UNTIL, 0.0)) - EnemyAttack.now_sec(), 0.0)
 	var cpx := 84 if left < 1.0 else 56  # 남은 초 크게, 마지막 1초는 더 크게 경고 (Codex 12-10, 빨강 없이, 크기 두 개만 — 글자 그림 캐시)
-	UiStyle.text(self, font, Vector2(0, r.end.y + 8.0 + cpx * 0.6), str(ceili(left)), cpx, Color(UiStyle.GOLD, k), vp.x, Color(UiStyle.INK, 0.9 * k), 8)
+	UiStyle.text(self, font, Vector2(0, vp.y * 0.6 + LINE_PX * 0.5 + cpx * 0.6), str(ceili(left)), cpx, Color(UiStyle.PAPER, k), vp.x, Color(UiStyle.INK, 0.9 * k), 8)  # 외침 글 아래 (막대 아래는 우두머리와 겹침)
