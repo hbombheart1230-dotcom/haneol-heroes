@@ -181,6 +181,7 @@ hit_band_grow = 0.35
 pillar_vfx = ExtResource("vs_pado_pillar")
 pillar_shake = 0.2
 pillar_sfx = &"mat_water"
+leave_path_tex = ExtResource("wave_band")
 sfx_layers = Array[StringName]([&"gugak_buk"])
 cast_anim = &"cast_dash"
 range_rings = false

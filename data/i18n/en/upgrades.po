@@ -653,3 +653,35 @@ msgstr "Dragon Cleave · Follow-up Cuts"
 #: data/upgrades/yi_sun_sin.tres:description
 msgid "4타 마무리 뒤에 반격처럼\n순간이동하며 세 번 벤다"
 msgstr "After the 4-hit finisher, blink\nand cut three times like a Counter"
+
+#: data/upgrades/yi_sun_sin_major.tres:title
+msgid "파도격 · 물길 남김"
+msgstr "Tide Strike · Lasting Waterway"
+
+#: data/upgrades/yi_sun_sin_major.tres:description
+msgid "지나간 자리에 4초간 물길이 남고\n다음 파도격마다 물길이 다시 친다"
+msgstr "Leaves a waterway for 4s;\nevery Tide Strike surges along it again"
+
+#: data/upgrades/yi_sun_sin_major.tres:title
+msgid "칼바람 · 외줄기"
+msgstr "Blade Gale · Single Line"
+
+#: data/upgrades/yi_sun_sin_major.tres:description
+msgid "바람을 한 줄로 모아\n두 배 가까이 멀리 벤다"
+msgstr "Gathers the gale into one line\nthat cuts nearly twice as far"
+
+#: data/upgrades/yi_sun_sin_major.tres:title
+msgid "울돌목 · 휘돌이"
+msgstr "Uldolmok · Whirling Ring"
+
+#: data/upgrades/yi_sun_sin_major.tres:description
+msgid "반격이 사방을 휘돌며\n여섯 번 벤다"
+msgstr "The Counter whirls all around\nand cuts six times"
+
+#: data/upgrades/yi_sun_sin.tres:title
+msgid "해룡참 · 검기 폭풍"
+msgstr "Dragon Cleave · Blade Storm"
+
+#: data/upgrades/yi_sun_sin.tres:description
+msgid "해룡참마다\n사방으로 검기 여덟 줄"
+msgstr "Every Dragon Cleave sends\neight sword waves all around"

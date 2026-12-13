@@ -52,6 +52,15 @@ SPEC = {
                                              ("proj_water", 0.7, 0.75, 0.42, -50, 1.0)]),
     ("yi_sun_sin", "major_radial"): _s("icon:counter", "major", 1.2, (0.5, 0.5), "dark",
                                        over=[("proj_water", 0.42, 0.5, 0.5, a, 1.0) for a in range(0, 360, 45)]),
+    # 형 (같은 기술의 두 번째 큰 변형, 2026-12-13): 같은 기술 그림, 다른 모양을 얹는다
+    ("yi_sun_sin", "major_follow"): _s("icon:haeryong", "major", 1.25, (0.5, 0.5), "dark",
+                                       over=[("proj_water", 0.5, 0.3 + 0.2 * i, 0.68 - 0.18 * i, -40, 1.0) for i in range(3)]),
+    ("yi_sun_sin", "major_trail"): _s("icon:pado", "major", 1.25, (0.5, 0.5), "dark",
+                                      over=[("wave_strip", 1.4, 0.5, 0.42, -15, 1.0), ("wave_strip", 1.4, 0.5, 0.66, -15, 1.0)]),
+    ("yi_sun_sin", "major_lance"): _s("icon:haeil", "major", 1.2, (0.5, 0.5), "dark",
+                                      over=[("proj_water", 1.15, 0.5, 0.44, -90, 1.0)]),
+    ("yi_sun_sin", "major_ring"): _s("icon:counter", "major", 1.2, (0.5, 0.5), "dark",
+                                     over=[("brush_ring", 0.95, 0.5, 0.5, 0, 0.95)]),
 
     # ── 광개토: 불·벼락, 주황색 ──
     ("gwanggaeto", "quake_wide"): _s("icon:quake", "range", 1.0),

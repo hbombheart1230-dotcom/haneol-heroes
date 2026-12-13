@@ -1272,3 +1272,35 @@ msgstr "Momentum broken!"
 #: scripts/fx/boss_frenzy_mark.gd
 msgid "광폭 · 무적"
 msgstr "Frenzy · Invulnerable"
+
+#: scripts/ui/upgrade_card_hints.gd
+msgid "고르면 %s 닫힘"
+msgstr "Picking closes %s"
+
+#: scripts/ui/upgrade_card_hints.gd
+msgid "%s 갈래 변형 닫힘"
+msgstr "%s branch reward closed"
+
+#: scripts/ui/upgrade_card_hints.gd
+msgid "%s 갈래로 잠김"
+msgstr "Locked to %s branch"
+
+#: data/ui/upgrade_readout.tres
+msgid "이어 베기 ×%s"
+msgstr "Follow-up cuts ×%s"
+
+#: data/ui/upgrade_readout.tres
+msgid "물길 %s초 남음"
+msgstr "Waterway lasts %ss"
+
+#: data/ui/upgrade_readout.tres
+msgid "닿는 거리 +%s"
+msgstr "Reach +%s"
+
+#: data/ui/upgrade_readout.tres
+msgid "베는 폭 +%s도"
+msgstr "Cut arc +%s°"
+
+#: data/ui/upgrade_readout.tres
+msgid "베기 +%s"
+msgstr "Cuts +%s"

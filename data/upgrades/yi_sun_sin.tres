@@ -308,26 +308,26 @@ weight = 1.0
 branch = &"wave"
 mods = Array[ExtResource("3_mod")]([SubResource("Mod_reward_path_0")])
 
-[sub_resource type="Resource" id="Mod_reward_blink_0"]
+[sub_resource type="Resource" id="Mod_sign_storm_0"]
 script = ExtResource("3_mod")
 target = &"tap"
-property = &"counter_follow_ratio"
+property = &"finish_blades"
 op = 0
-value = 0.6
+value = 8.0
 
-[sub_resource type="Resource" id="Up_reward_blink"]
+[sub_resource type="Resource" id="Up_sign_storm"]
 script = ExtResource("2_up")
 vfx_level_gain = 3
-id = &"reward_blink"
-title = "해룡참 · 이어 베기"
-description = "4타 마무리 뒤에 반격처럼
-순간이동하며 세 번 벤다"
+id = &"sign_storm"
+title = "해룡참 · 검기 폭풍"
+description = "해룡참마다
+사방으로 검기 여덟 줄"
 icon = ExtResource("icon_counter_power")
 color = Color(0.92, 0.86, 0.6, 1)
 max_stacks = 1
 weight = 1.0
 branch = &"blade"
-mods = Array[ExtResource("3_mod")]([SubResource("Mod_reward_blink_0")])
+mods = Array[ExtResource("3_mod")]([SubResource("Mod_sign_storm_0")])
 
 [sub_resource type="Resource" id="Branch_wave"]
 script = ExtResource("5_branch")
@@ -335,13 +335,15 @@ id = &"wave"
 title = "물결"
 color = Color(0.55, 0.8, 1.0, 1)
 reward = SubResource("Up_reward_path")
+reward_at = 6
 
 [sub_resource type="Resource" id="Branch_blade"]
 script = ExtResource("5_branch")
 id = &"blade"
 title = "칼"
 color = Color(0.92, 0.86, 0.6, 1)
-reward = SubResource("Up_reward_blink")
+reward = SubResource("Up_sign_storm")
+reward_at = 6
 
 [resource]
 script = ExtResource("1_pool")

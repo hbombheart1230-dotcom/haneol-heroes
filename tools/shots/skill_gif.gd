@@ -7,7 +7,7 @@ extends SceneTree
 ## HH_GIF_MARKS=1 = 영웅 둘레에 우두머리 예고(BossMark)를 60%에서 멈춰 깔아 둠 (반격이 예고를 가리는지, ShotMarks).
 ## HH_HAEIL_AB=now-a-b-c = 해일검기 연출 방안 (tools/probe/haeil_cut_options.gd), 같은 방식.
 ## HH_FIN_AB=now-a-b-c = 4타 마무리·반격 손맛 방안을 같은 장면에서 차례로 (tools/probe/finisher_options.gd, <폴더>/<방안>; tap 칸은 넷째 탭 마무리처럼 칼 박힘까지).
-## HH_REWARD=<패 id> = 그 영웅 갈래 변형 패(BranchDef.reward)를 켜고 찍음 (예: reward_path, reward_blink). HH_GIF_THEN=dash = 0.35초 뒤 그 칸도 씀 (물길 → 파도격).
+## HH_REWARD=<패 id> = 그 영웅 갈래 변형 패(BranchDef.reward)나 큰 변형(형 포함)을 켜고 찍음 (예: reward_path, sign_storm). HH_GIF_THEN=dash = 0.35초 뒤 그 칸도 씀 (물길 → 파도격).
 ## HH_GIF_EVADE=right|left|down = 기술을 바로 쓰지 않고 그쪽으로 내닫기만 (내닫기 뒤 자동 둘째 기술이 스스로 나가는지, 사임당 발묵 12-08).
 ## HH_VFX_RAMP=1 = 순신 기술 그림(YI_ART)에 색 띠 (data/vfx/ramp/<영웅>.tres; 클라우드 입력은 / 를 막아 목록은 코드에).
 ## godot --path . --resolution 720x1280 -s res://tools/shots/skill_gif.gd -- <영웅 id> <칸 tap|dash|charge|counter> <vfx_level> <게임 초> <출력 폴더> [시간 배율=0.25]
@@ -213,9 +213,15 @@ func _reward(id: StringName) -> void:
 		return
 	var slots := {&"tap": SkillCaster.Slot.TAP, &"dash": SkillCaster.Slot.DASH, &"charge": SkillCaster.Slot.CHARGE,
 		&"counter": SkillCaster.Slot.COUNTER}
+	var cards: Array[UpgradeDef] = []
 	for br in player.hero.upgrade_pool.branches:
-		if br.reward and br.reward.id == id:
-			for m in br.reward.mods:
+		if br.reward:
+			cards.append(br.reward)
+	if player.hero.major_pool:  # 큰 변형·형도 id로 (12-13 형 그리기 호출 전후)
+		cards.append_array(player.hero.major_pool.upgrades)
+	for card in cards:
+		if card and card.id == id:
+			for m in card.mods:
 				var d := caster.def_of(slots[m.target])
 				d.set(m.property, m.apply_to(d.get(m.property)))
 			print("REWARD %s on" % id)

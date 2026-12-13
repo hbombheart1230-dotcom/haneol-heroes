@@ -80,7 +80,7 @@ static func offer_next(m: Node) -> void:
 	if one and m.break_picks <= 0:
 		return
 	if m.major_pending > 0:
-		var majors := build.hero.major_pool.roll(m.rng, progress.stacks, count) if build.hero.major_pool else []
+		var majors := FormPick.roll(build.hero.major_pool, m.rng, progress.stacks, count) if build.hero.major_pool else []  # 형: 한 기술의 형 둘
 		if not majors.is_empty():
 			seal.open(majors, player.global_position, true, progress.stacks)
 			return

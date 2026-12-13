@@ -37,4 +37,20 @@ items = Array[Dictionary]([{
 "prop": "hit_boost",
 "res": "res://data/vfx/enemy/kurushima_fx.tres",
 "values": [1.0, 1.3]
+}, {
+"default": 0,
+"id": &"forms_on",
+"label": "형 고르기",
+"names": ["켬", "끔"],
+"prop": "forms_on",
+"res": "res://data/upgrades/forms_rules.tres",
+"values": [true, false]
+}, {
+"default": 0,
+"id": &"branch_lock",
+"label": "갈래 잠금",
+"names": ["켬", "끔"],
+"prop": "lock_on",
+"res": "res://data/upgrades/forms_rules.tres",
+"values": [true, false]
 }])

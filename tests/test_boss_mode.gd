@@ -69,12 +69,16 @@ func test_picker_selects_data() -> void:
 	var s := SET.duplicate() as BossModeSet
 	s.pick = VFAST
 	BossModePick.set_override = s
+	var was := OS.get_environment("HH_WAKI_MODE")
+	OS.set_environment("HH_WAKI_MODE", "")
+	assert_object(BossModePick.chosen(s)).is_same(NOW)  # 시험·시뮬(headless)은 환경 변수 없으면 기본값 '지금' 고정 (19.2.1, 메인 12-13)
+	assert_object(BossModePick.apply(BASE)).is_same(BASE)
+	OS.set_environment("HH_WAKI_MODE", "vfast")
 	var v := BossModePick.apply(BASE)
+	OS.set_environment("HH_WAKI_MODE", was)
 	assert_object(v.boss_feel.frame).is_same(VFAST.frame)
 	assert_object(v.boss_feel.big_beat).is_same(VFAST.big_beat)
 	assert_object(BASE.boss_feel.frame).is_same(FRAME_NOW)  # 원본은 그대로
-	s.pick = NOW
-	assert_object(BossModePick.apply(BASE)).is_same(BASE)
 	var other := load("res://data/enemies/boss_general.tres") as EnemyData
 	s.pick = FAST
 	assert_object(BossModePick.apply(other)).is_same(other)  # 다른 우두머리는 그대로

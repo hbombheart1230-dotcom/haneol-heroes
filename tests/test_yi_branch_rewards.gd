@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## 순신 갈래 변형 (카드 개편 4a, 메인 12-08 계획대로): 물결 = 해일검기 물길 + 파도격이 그 길을 따라 다시 침,
-## 칼 = 4타 마무리(해룡참) 뒤 반격의 순간이동 벰.
+## 칼 = 4타 마무리(해룡참) 뒤 반격의 순간이동 벰 (12-13부터 큰 변형 형 '이어 베기'), 칼 갈래 간판 = 검기 폭풍.
 
 const HERO := preload("res://data/heroes/yi_sun_sin.tres")
 ## 예전 해일 물결 (12-08 칼바람 뒤로는 원정 도움 순신만 씀). 물결·조준 길 규칙은 이것으로 잰다.
@@ -51,7 +51,7 @@ func _paths() -> Array:
 
 func test_both_branches_have_their_reward_card() -> void:
 	var pool := HERO.upgrade_pool
-	var want := {&"wave": [&"charge", &"path_time"], &"blade": [&"tap", &"counter_follow_ratio"]}
+	var want := {&"wave": [&"charge", &"path_time"], &"blade": [&"tap", &"finish_blades"]}  # 12-13: 이어 베기는 형으로, 칼 갈래는 검기 폭풍 (6장)
 	for br in pool.branches:
 		assert_object(br.reward).is_not_null()
 		assert_str(String(br.reward.branch)).is_equal(String(br.id))
@@ -63,6 +63,7 @@ func test_both_branches_have_their_reward_card() -> void:
 	# 바꾸는 속성이 기술에 있고 기본은 꺼짐
 	assert_float(HERO.kit.charge.get(&"path_time")).is_equal(0.0)
 	assert_float(HERO.kit.tap.get(&"counter_follow_ratio")).is_equal(0.0)
+	assert_int(HERO.kit.tap.get(&"finish_blades")).is_equal(0)
 	assert_object((HERO.kit.charge as BladeStormSkill).path_tex).is_not_null()  # 칼바람 물길은 test_blade_storm
 
 

@@ -30,8 +30,8 @@ static func kind(u: UpgradeDef) -> StringName:
 ## (근접·원거리 피해가 같이 오르는 "평타 피해"), 값이 다르면 각자 이름("베기 피해" / "날림 피해").
 static func lines(u: UpgradeDef, build: RunBuild, steps: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if u == null or build == null or build.hero == null:
-		return out
+	if u == null or build == null or build.hero == null or u.form_of != &"":
+		return out  # 형 패(큰 변형)는 숫자 대신 설명 + UpgradeCardHints.major_numbers 한 줄
 	var d := data()
 	steps = maxi(steps, 1)
 	var shared := {}  # 한 줄 이름 → 첫 줄의 자리

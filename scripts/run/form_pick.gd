@@ -1,0 +1,74 @@
+class_name FormPick
+extends RefCounted
+## 형 고르기 (사용자 12-13 '추천' 1): 큰 변형 중 form_of(기술 칸)가 있는 것은 그 칸마다 하나만 가진다.
+## 정예 처치 → 아직 형을 고르지 않은 칸 하나를 뽑아 그 칸의 형을 모두 띄운다 (보통 둘). 고르면 같은 칸 다른 형은 닫힘.
+## 형이 없는 영웅(form_of 빈 더미)·규칙 끔(UpgradeFormsData.forms_on)이면 예전 UpgradePool.roll 그대로. 순수 계산 (게임·시뮬 같은 길).
+
+
+## 그 칸에서 이미 고른 형 (없으면 null).
+static func taken(pool: UpgradePool, slot: StringName, stacks: Dictionary) -> UpgradeDef:
+	if pool == null or slot == &"":
+		return null
+	for u in pool.upgrades:
+		if u and u.form_of == slot and int(stacks.get(u.id, 0)) > 0:
+			return u
+	return null
+
+
+## 이 큰 변형이 닫혔나 (같은 칸의 다른 형을 이미 골랐다). 규칙을 끄면 닫히지 않는다.
+static func closed(pool: UpgradePool, u: UpgradeDef, stacks: Dictionary) -> bool:
+	if u == null or u.form_of == &"" or not UpgradeFormsData.get_default().forms_on:
+		return false
+	var t := taken(pool, u.form_of, stacks)
+	return t != null and t != u
+
+
+## 같은 칸의 다른 형들 (패 화면 "고르면 … 닫힘" 줄).
+static func siblings(pool: UpgradePool, u: UpgradeDef) -> Array[UpgradeDef]:
+	var out: Array[UpgradeDef] = []
+	if pool == null or u == null or u.form_of == &"":
+		return out
+	for o in pool.upgrades:
+		if o and o != u and o.form_of == u.form_of:
+			out.append(o)
+	return out
+
+
+## 아직 형을 고르지 않은 칸들 (더미 차례).
+static func open_slots(pool: UpgradePool, stacks: Dictionary) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if pool == null:
+		return out
+	for u in pool.upgrades:
+		if u and u.form_of != &"" and not out.has(u.form_of) and taken(pool, u.form_of, stacks) == null:
+			out.append(u.form_of)
+	return out
+
+
+## 큰 변형 고르기 하나에 띄울 패. 형 규칙이 켜져 있고 형이 있는 더미면: 남은 칸 하나(무작위)의 형 모두 + 자리가 남으면
+## 형이 아닌 큰 변형. 아니면 예전 roll.
+static func roll(pool: UpgradePool, rng: RandomNumberGenerator, stacks: Dictionary, count: int) -> Array[UpgradeDef]:
+	if pool == null:
+		return [] as Array[UpgradeDef]
+	var slots := open_slots(pool, stacks)
+	if not UpgradeFormsData.get_default().forms_on or not _has_forms(pool):
+		return pool.roll(rng, stacks, count)
+	var out: Array[UpgradeDef] = []
+	if not slots.is_empty():
+		var slot := slots[rng.randi_range(0, slots.size() - 1)]
+		for u in pool.upgrades:
+			if u and u.form_of == slot:
+				out.insert(rng.randi_range(0, out.size()), u)  # 형 순서도 굴린다 (늘 예전 형이 왼쪽이지 않게, 첫 장 고르는 시뮬도 둘 다)
+	for u in pool.upgrades:  # 형이 아닌 큰 변형 (있으면)
+		if out.size() >= count:
+			break
+		if u and u.form_of == &"" and int(stacks.get(u.id, 0)) < u.max_stacks:
+			out.append(u)
+	return out
+
+
+static func _has_forms(pool: UpgradePool) -> bool:
+	for u in pool.upgrades:
+		if u and u.form_of != &"":
+			return true
+	return false

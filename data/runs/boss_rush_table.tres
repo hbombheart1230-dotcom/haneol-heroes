@@ -21,7 +21,7 @@ rows = {
    "major_whirl": 1,
    "pado_long": 1,
    "pado_more": 2,
-   "reward_blink": 1,
+   "sign_storm": 1,
    "reward_path": 1,
    "swift": 2
   }
@@ -40,7 +40,7 @@ rows = {
    "major_triple": 1,
    "major_whirl": 1,
    "pado_long": 2,
-   "reward_blink": 1,
+   "sign_storm": 1,
    "reward_path": 1,
    "swift": 1
   }
@@ -59,7 +59,7 @@ rows = {
    "major_triple": 1,
    "major_whirl": 1,
    "pado_long": 2,
-   "reward_blink": 1,
+   "sign_storm": 1,
    "reward_path": 1,
    "swift": 1
   }
