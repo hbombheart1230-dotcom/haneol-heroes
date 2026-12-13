@@ -47,6 +47,8 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 @export var momentum_big: bool = false
 ## 고르기(BossPatternPicker.fresh): 이 공격을 쓴 뒤 이만큼(초) 지나야 다시 고른다. 0 = 제한 없음 (12-13 와키 군기 꽂기).
 @export var reuse_after: float = 0.0
+## 무리 큰 수 (K3, 중장·정예 설계 12-13): 켜면(또는 뽑기 기술이면) 같은 무리 안 다른 큰 수가 예고 중일 때 시작하지 않는다 (BossStaging).
+@export var group_big: bool = false
 
 @export_group("고르기 조건 (보스)")
 ## 0보다 크면 영웅이 이 거리(px)보다 멀 때만 고른다 (원거리 대응: 뒷걸음질만으로 이기지 못하게, 근접 영웅 판은 그대로).
