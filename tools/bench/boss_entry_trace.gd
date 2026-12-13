@@ -22,6 +22,10 @@ var _prev: Array[float] = []
 var _before := ""
 ## 나온 뒤 이 시간(초) 동안 40ms 넘는 프레임을 그 프레임에 생긴 노드 이름과 함께 적는다 (S20: 나온 뒤 2.5~3초의 169ms).
 const WATCH_SEC := 4.5
+## 싸움 시작(첫 적)부터 이 시간(초) 동안 처음 생기는 노드 종류를 적는다 (1물결 멈칫: S20 7~12초 122~136ms).
+const START_SEC := 20.0
+var _fight_t := -1
+var _kinds := {}
 var _watch := 0.0
 var _since := 0.0
 var _added := PackedStringArray()  # 신호 앞 프레임 길이들 (가장 최근이 끝)
@@ -40,7 +44,18 @@ func _init(t: SceneTree) -> void:
 func _on_node(n: Node) -> void:
 	if _watch > 0.0 and _added.size() < 40:
 		_added.append("%s:%s" % [n.get_class(), n.name])
+	if n is Enemy and _fight_t < 0:  # 첫 적 = 싸움 시작: 여기부터 처음 생기는 노드 종류를 시각과 함께 (1물결 멈칫 12-13)
+		_fight_t = Time.get_ticks_usec()
+		_kinds.clear()
+	if _fight_t >= 0:
+		var sc: Script = n.get_script()
+		var kind := String(sc.get_global_name()) if sc and sc.get_global_name() != &"" else n.get_class()
+		if not _kinds.has(kind):
+			_kinds[kind] = true
+			if (Time.get_ticks_usec() - _fight_t) / 1e6 < START_SEC:
+				print("[benchfirst] %s %.2fs %s" % [stage, (Time.get_ticks_usec() - _fight_t) / 1e6, kind])
 	if n is EnemySpawner:
+		_fight_t = -1
 		(n as EnemySpawner).boss_spawned.connect(_on_boss)
 		(n as EnemySpawner).elite_spawned.connect(func(e: Enemy) -> void:
 			if e.is_in_group(Enemy.BOSS_GROUP) or (e.data and e.data.boss_feel):  # 중간 우두머리 (S20 3물결 '우두머리' 칸이 이것)
