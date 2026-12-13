@@ -2,7 +2,7 @@ class_name AttackSwap
 extends RefCounted
 ## 싸움 중 다음 공격을 바꿔 끼우는 모든 길의 문 (같은 공격 연속 금지 하나의 규칙, 메인 12-08 18.5):
 ## 버릇 읽기(BossReads)·광폭 밀고 당기기(BossFrenzyShove)·중간 우두머리 답 공격(MidAnswers)·잔매(GrowthCounters GUARD_BREAK).
-## EnemyAttack 안의 고르기(BossPatternPicker)는 이미 같은 규칙. 예외는 데이터의 이어치기(follow_up)뿐 — 바꿔 끼우기는 이어치기가 아니다.
+## EnemyAttack 안의 고르기(BossPatternPicker)는 이미 같은 규칙. 예외는 데이터의 이어치기(follow_up)와 받아치기 자세의 반격(counter, 자세에 매인 수)뿐 — 바꿔 끼우기는 이어치기가 아니다.
 ## 규칙은 공격을 '고르는' 적(공격 목록이 둘 이상)에만: 공격이 하나뿐인 졸병은 늘 같은 공격이라 여기서 막을 것이 없다.
 ## 시험 test_attack_swap이 scripts/ 안에서 EnemyAttack.data를 이 문 밖에서 바꾸는 줄이 없는지 훑는다.
 
@@ -15,6 +15,15 @@ static func blocked(a: EnemyAttack, d: EnemyAttackData) -> bool:
 ## d로 바꾼다. 막히면 그대로 두고 false.
 static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	if a == null or d == null or blocked(a, d) or (a.has_meta(BossBigBeat.LOCK) and a.get_meta(BossBigBeat.LOCK) != d):  # 큰 박자를 끼운 동안은 덮지 않는다
+		return false
+	a.data = d
+	return true
+
+
+## 받아치기 자세 → 반격 (HitCounter): 자세에 매인 수라 이어치기(follow_up)처럼 같은 공격 연속 문 밖 (검토 12-13).
+## 큰 박자를 끼운 동안은 안 함.
+static func counter(a: EnemyAttack, d: EnemyAttackData) -> bool:
+	if a == null or d == null or a.has_meta(BossBigBeat.LOCK):
 		return false
 	a.data = d
 	return true

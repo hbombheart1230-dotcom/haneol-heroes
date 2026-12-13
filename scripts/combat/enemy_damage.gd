@@ -21,6 +21,7 @@ static func on_damaged(e: Enemy, applied: int) -> void:
 			if e.reaction and e.reaction.is_staggered():
 				e._stop_charge()  # 잡몹 돌진은 맞으면 멈춘다 (정예·보스는 그대로 밀고 온다)
 			EnemyHits.on_hit(e, e.heavy_pending)  # 잡몹 예고 끊김 · 강타 멈춤·넘어짐
+			HitCounter.on_hit(e)  # 받아치기 자세 중 맞음 → 반격 (EnemyAttackData.on_hit_counter, 기본 끔)
 			if Brace.elite(e):
 				Brace.on_hit(e)  # 정예: 오래 이어 맞으면 털고 밀쳐내기 (CommanderThreatData.brace)
 		BossPhases.on_damaged(e)  # 보스 단계 (66%·33%)
