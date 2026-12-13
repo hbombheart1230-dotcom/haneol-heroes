@@ -45,7 +45,7 @@ BOSS_SETS = ("kurushima", "shimazu", "tsushima", "murongxi", "galohan", "limanju
 _BOSS_ALPHA = {"aura": 0.6, "crescent": 0.55, "impact": 0.7, "band": 0.6}
 CELL_ALPHA = {b: dict(_BOSS_ALPHA, impact=0.55, crescent=0.38) for b in BOSS_SETS}  # 초승달도 (시마즈 2차: 연기 낫이 영웅을 덮음)
 CELL_ALPHA["kurushima"] = dict(_BOSS_ALPHA)
-CELL_ALPHA["tsushima"] = dict(CELL_ALPHA["tsushima"], impact=0.75, band=0.8)  # 회색 연기라 모래 바닥에 흐림 (Codex 12-13 3차: 너무 옅음)
+CELL_ALPHA["tsushima"] = dict(CELL_ALPHA["tsushima"], impact=0.75, band=0.8)  # 회색 연기라 모래 바닥에 흐림 (Codex 12-13 3차 너무 옅음). 내려찍기 터짐은 몸 아래 (slam_under_bodies)
 ## 군대별 칸 가운데 비우기 (반지름 비율 r0→r1) — 포탄 터짐이 표시 한가운데 영웅을 덮지 않게 (Codex 12-13 2차).
 CELL_HOLLOW = {b: {"impact": (0.1, 0.28) if b == "kurushima" else (0.16, 0.36)} for b in BOSS_SETS}
 

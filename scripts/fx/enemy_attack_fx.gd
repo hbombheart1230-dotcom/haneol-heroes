@@ -171,7 +171,8 @@ static func strike(e: Enemy) -> void:
 		i = fx.landing
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
-	play(i, ip, sc, own, boost)
+	var under := own or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
+	play(i, ip, sc, under, boost)
 
 
 ## 뛰어내려 제 몸이 예고 자리에 떨어지는 내려찍기 (맞닿음 터짐을 몸 아래 바닥에).
