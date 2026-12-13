@@ -22,7 +22,6 @@ static func play(ctx: SkillContext, def: SkillDef, c: float, at: Vector2, dir: V
 	if sc.full_ring > 0.0 and ctx and ctx.fx:
 		ctx.fx.add_ring(at, sc.full_ring, 0.35, Color(1, 1, 1))
 	_full_release(ctx, sc, dir)
-	PilsalCam.hero_release()  # 영웅 필살: 짧게 당김 (PilsalCamData, 예고 안 가림)
 	FormationRout.arm(ctx)  # 이 한 방이 대형을 꿰뚫으면 줄이 무너진다 (C3)
 	return true
 

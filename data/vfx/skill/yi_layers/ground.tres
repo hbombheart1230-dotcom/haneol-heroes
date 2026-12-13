@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_vfx")
 count = 0
-ground_time = 1.6
+ground_time = 2.2
 ground_size = 400.0
-ground_color = Color(1, 1, 1, 0.45)
+ground_color = Color(1, 1, 1, 0.6)
 ground_art = ExtResource("t")
 gold_ring = false

@@ -60,6 +60,7 @@
 [ext_resource type="Resource" path="res://data/vfx/stage_look/yi_water_pillar.tres" id="acc_pillar"]
 [ext_resource type="Resource" path="res://data/vfx/stage_look/yi_tidal_crest_bright.tres" id="acc_crest"]
 [ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/whirl.tres" id="yi_whirl"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/fan.tres" id="yi_fan_layers"]
 
 [sub_resource type="Resource" id="acc_c1"]
 script = ExtResource("acc_script")
@@ -157,6 +158,7 @@ body_motion = ExtResource("bm_lunge")
 fan = ExtResource("fan_haeryong")
 dragon = ExtResource("ink_dragon")
 whirl_vfx = ExtResource("yi_whirl")
+fan_layers = ExtResource("yi_fan_layers")
 
 [sub_resource type="Resource" id="Skill_pado"]
 script = ExtResource("5_pado")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SkillVfxData" format=3]
+
+; 해룡참 부채 파도(용·물마루) 나가는 순간 겹 (그림 없이 겹만, HaeryongSkill.fan_layers).
+
+[ext_resource type="Script" path="res://scripts/data/skill_vfx_data.gd" id="1_vfx"]
+[ext_resource type="Resource" path="res://data/vfx/skill/yi_layers/stack_haeryong.tres" id="stk"]
+
+[resource]
+script = ExtResource("1_vfx")
+count = 0
+gold_ring = false
+stack = ExtResource("stk")

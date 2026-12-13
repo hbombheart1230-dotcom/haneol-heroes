@@ -64,7 +64,7 @@ static func boss_strike(e: Enemy, d: EnemyAttackData) -> void:
 		GameTime.stop(fb.get_tree(), c.boss_stop, c.boss_stop_scale)
 
 
-## 영웅 필살: 4번 다 모아 놓는 순간 (ChargeRelease).
+## 영웅 필살: 4번 다 모아 놓는 순간 (SkillFlow.cast_def, 영웅 넷 공통).
 static func hero_release() -> void:
 	hero_calls += 1
 	play(data().hero_zoom)

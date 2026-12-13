@@ -28,6 +28,8 @@ extends SkillDef
 @export var whirl_pull: float = 90.0
 ## 소용돌이가 생기는 순간 그림 (겹만 있는 SkillVfxData도 됨, 순신 효과 겹). 비면 없음.
 @export var whirl_vfx: SkillVfxData
+## 부채 파도(용·물마루)가 나가는 순간 겹 (겹만 있는 SkillVfxData, 순신 효과 겹). 비면 없음.
+@export var fan_layers: SkillVfxData
 @export_group("갈래 변형 · 마무리 순간이동 벰 (칼 갈래, 카드 개편 4a)")
 ## 0보다 크면 4타 마무리(해룡참) 뒤 counter_follow_delay초에 반격의 순간이동 벰이 이어진다 (피해 = 반격 피해 × 이 비율).
 ## 이름에 ratio = TapCombo.scaled_def가 다시 키우지 않는다. 반격이 부채 벰(cone_deg)이 아니면 없음.
@@ -151,6 +153,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		FanWaveFx.spawn(ctx, fan, center, dir, reach + ring_edge_px, vfx_level)
 	if fan.burst_vfx and (dragon == null or dragon.keep_burst or GrowthStep.on(dragon.burst_from_stage, vfx_level)):
 		Feedback.vfx_burst(fan.burst_vfx, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
+	Feedback.vfx_burst(fan_layers, center + dir * reach * 0.55, dir, vfx_level, reach * 0.45)
 	if element != &"":
 		ElementEvents.emit(element, center + dir * reach * 0.5, reach * 0.5)  # 무대 장치 반응 (들불 끄기)
 	Feedback.impact_haptic()
@@ -164,6 +167,7 @@ func _cast_fan(ctx: SkillContext, center: Vector2) -> SkillRun:
 		z.pull = whirl_pull
 		z.color = fx_color
 		ctx.add_to_world(z, center + dir * reach * 0.5)
+		Feedback.vfx_burst(whirl_vfx, center + dir * reach * 0.5, dir, vfx_level, z.radius)
 	for b in range(1, beats):
 		_fan_again(ctx, center, dir, beat_interval * b)
 	var delays := PackedFloat32Array()
