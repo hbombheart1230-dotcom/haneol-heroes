@@ -12,7 +12,7 @@ SIMS = {"test_boss_sim"}
 
 class CheckLaneTest(unittest.TestCase):
     def run_check(self, only, sims="none"):
-        return cl.check("x", only, sims, FILES, SIMS)
+        return cl.check(only, sims, FILES, SIMS)
 
     def test_clean_list_passes(self):
         p, w, o, s = self.run_check("test_fonts, test_korean_wording")

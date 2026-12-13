@@ -8,7 +8,7 @@
   - 이름 꼴: test_[A-Za-z0-9_]+ (tests/·res://·.gd 붙임은 떼라고 알림)
   - 그 SHA에 tests/<이름>.gd가 있는지 (없으면 비슷한 이름 제안)
   - 시험 아닌 도우미 파일(tests/의 *_sim·*_drive·*_rig 등, test_로 시작 안 함)인지
-  - only에 sim 층 스위트가 섞였는지 (경고: 비시뮬 러너에서 느리게 돈다)
+  - only에 sim 층 스위트가 섞였는지 (경고만: 돌긴 하지만 비시뮬 러너 3조각 안에서 느리게 돈다)
 """
 from __future__ import annotations
 
@@ -49,6 +49,7 @@ def sim_tier(sha: str) -> set[str]:
 
 
 def split(s: str) -> list[str]:
+    """쉼표·공백으로 나눔 (gdunit.yml 이름 검사도 공백을 쉼표로 바꿔 나눈다)."""
     return [x.strip() for x in s.replace(" ", ",").split(",") if x.strip()]
 
 
@@ -84,13 +85,13 @@ def check_names(names: list[str], field: str, files: set[str], sims: set[str]
             problems.append(f"{field}: '{name}'가 이 SHA에 없음 (tests/{name}.gd){hint}")
             continue
         if field == "only" and name in sims:
-            warns.append(f"only: '{name}'는 sim 층 — sims에 두면 러너 하나를 따로 쓴다")
+            warns.append(f"only: '{name}'는 sim 층 — only에선 비시뮬 러너 안에서 느리게 돈다, sims로 옮기면 자기 러너를 쓴다")
         if name not in fixed:
             fixed.append(name)
     return fixed, problems, warns
 
 
-def check(ref: str, only: str, sims_in: str, files: set[str], sim_set: set[str]
+def check(only: str, sims_in: str, files: set[str], sim_set: set[str]
           ) -> tuple[list[str], list[str], str, str]:
     """(문제, 경고, 고친 only, 고친 sims)"""
     problems: list[str] = []
@@ -125,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # cp949 콘솔에서 — 글자로 죽지 않게
     sha = resolve(a.ref)
-    problems, warns, only_ok, sims_ok = check(a.ref, a.only, a.sims, tree_files(sha), sim_tier(sha))
+    problems, warns, only_ok, sims_ok = check(a.only, a.sims, tree_files(sha), sim_tier(sha))
     print(f"ref {a.ref} = {sha}")
     for w in warns:
         print("경고: " + w)
