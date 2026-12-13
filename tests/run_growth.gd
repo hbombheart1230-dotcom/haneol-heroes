@@ -82,10 +82,7 @@ func _on_breather(_slow: bool) -> void:
 		if majors.is_empty():
 			major_pending = 0
 			break
-		var m: UpgradeDef = majors[0]
-		if UpgradeFormsData.get_default().forms_on and m.form_of != &"":  # 형: 사람처럼 그 기술의 형 둘 중 하나 (형 끄면 예전처럼 첫 장)
-			var forms := majors.filter(func(x: UpgradeDef) -> bool: return x.form_of == m.form_of)
-			m = forms[rng.randi_range(0, forms.size() - 1)]
+		var m: UpgradeDef = majors[0]  # 형 순서는 FormPick.roll이 굴린다 (게임·자동 조작과 같게 첫 장)
 		build.apply(m)
 		progress.stacks[m.id] = int(progress.stacks.get(m.id, 0)) + 1
 		picks.append("*" + String(m.id))

@@ -200,3 +200,12 @@ func test_sim_env_switches_rules_for_pairs() -> void:
 	assert_bool(d.forms_on and not d.lock_on).is_true()
 	UpgradeFormsData.sim_env(d, "lock")
 	assert_bool(d.lock_on and not d.forms_on).is_true()
+
+
+func test_form_order_is_rolled_so_first_card_bots_see_both() -> void:
+	var firsts := {}
+	var rng := RandomNumberGenerator.new()
+	for s in 40:
+		rng.seed = s
+		firsts[FormPick.roll(HERO.major_pool, rng, {}, 3)[0].id] = true
+	assert_int(firsts.size()).is_equal(8)  # 네 칸 × 형 둘 모두 맨 앞에 나온 적이 있다

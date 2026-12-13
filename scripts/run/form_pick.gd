@@ -58,7 +58,7 @@ static func roll(pool: UpgradePool, rng: RandomNumberGenerator, stacks: Dictiona
 		var slot := slots[rng.randi_range(0, slots.size() - 1)]
 		for u in pool.upgrades:
 			if u and u.form_of == slot:
-				out.append(u)
+				out.insert(rng.randi_range(0, out.size()), u)  # 형 순서도 굴린다 (늘 예전 형이 왼쪽이지 않게, 첫 장 고르는 시뮬도 둘 다)
 	for u in pool.upgrades:  # 형이 아닌 큰 변형 (있으면)
 		if out.size() >= count:
 			break
