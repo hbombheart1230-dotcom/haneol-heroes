@@ -123,6 +123,7 @@ python tools/test/parallel_gdunit.py --tier <fast|related|sim|full> --shards 4 -
 - 조각마다 `APPDATA`를 따로 써 `user://` 파일이 겹치지 않는다. 결과는 `--out`(기본 `build/parallel_gdunit`)의 `shard_N/log.txt`, 합친 요약은 화면, 결정적 시뮬 줄은 `sim_lines.txt`.
 - 알려진 순서 의존: `test_difficulty`와 `test_upgrade_readout`가 한 프로세스에서 `test_sejong_saimdang`보다 앞에 함께 돌면 meteor·canvas 시험이 1 HP 어긋난다(혼자 돌리면 통과, 원인 미상 — 0.4.3). `tiers.json`의 `separate`가 둘을 다른 조각에 둔다. 시험끼리 새는 전역 상태는 조각 실행에서 먼저 드러난다.
 - `--dry-run`: 고른 스위트와 나누기만 본다. 도구 시험: `python -m unittest tools/test/test_gdunit_lock.py`.
+- 클라우드 lane(`gdunit.yml`, `docs/ci.md`) 보내기 전 목록 검사: `python tools/test/check_lane.py --ref <가지|SHA> --only test_a,test_b [--sims none]` — 그 SHA에 `tests/<이름>.gd`가 있는지·빈 목록·도우미 파일(`*_drive` 등)을 보고, 통과하면 보낼 `gh workflow run` 줄을 찍는다(문제면 고칠 목록 + 종료 1). 도구 시험: `python -m unittest tools/test/test_check_lane.py`.
 
 #### 셰이더 실제 GL 컴파일 (`tools/test/shader_gl_check.py`, 출시 후보 점검)
 
