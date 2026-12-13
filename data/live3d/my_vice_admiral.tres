@@ -60,6 +60,38 @@ clips = Array[Dictionary]([{
 "key": "shout",
 "loop": false,
 "start": 0.6
+}, {
+"end": 1.23,
+"file": "res://assets/live3d/waegun_commander/anims/righthandswordslash.res",
+"key": "l1_attack",
+"loop": false,
+"start": 0.0,
+"strike_i": 4,
+"times": [0.0, 0.1, 0.2, 0.33, 0.53, 0.9, 1.23]
+}, {
+"end": 1.6,
+"file": "res://assets/live3d/waegun_commander/anims/chargedslash.res",
+"key": "l1_attack2",
+"loop": false,
+"start": 0.1,
+"strike_i": 4,
+"times": [0.1, 0.4, 0.7, 1.0, 1.17, 1.37, 1.6]
+}, {
+"end": 2.2,
+"file": "res://assets/live3d/waegun_commander/anims/web_chargedgroundslam.res",
+"key": "l1_slam",
+"loop": false,
+"start": 0.37,
+"strike_i": 4,
+"times": [0.37, 0.63, 0.87, 1.33, 1.63, 1.85, 2.2]
+}, {
+"end": 2.0,
+"file": "res://assets/live3d/waegun_commander/anims/web_swordshout.res",
+"key": "l1_shout",
+"loop": false,
+"start": 0.0,
+"strike_i": 4,
+"times": [0.0, 0.13, 0.27, 0.73, 1.07, 1.5, 2.0]
 }])
 ortho_size = 2.6
 frame = 224
