@@ -271,3 +271,16 @@ func test_scatter_when_flick_drops_charge_old_rule() -> void:
 		r.frame(p)
 	assert_bool(r.caster.is_gesture_charging()).is_false()
 	assert_int(r.caster.scatter.count).is_equal(1)
+
+
+## 쥔 채(모으는 중) 날아가는 동안 같은 손가락이 또 눌림 (뗌을 놓침): 흩어짐 한 번, 일어나도 안 나감.
+func test_knocked_holding_same_finger_repress_scatters_once() -> void:
+	_setup("sejong")
+	assert_bool(r.hold_to_charge()).is_true()
+	_knock()
+	r.touch(AT, true)  # 0번이 또 눌림 → cancel_input
+	assert_int(r.caster.scatter.count).is_equal(1)
+	r.player.knock.stop()
+	r.tick()
+	assert_array(r.casts).is_empty()
+	assert_int(r.caster.scatter.count).is_equal(1)

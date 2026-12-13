@@ -45,12 +45,12 @@ func _run() -> void:
 		out["held"] = await _measure(caster, fx)
 		caster.knock_release.clear()
 		caster.scatter.burst(caster)  # 소리·진동·글씨도 (글씨는 FxLayer)
-		caster.scatter._left = caster.scatter.data().time * 0.6  # 깨진 조각이 벌어진 순간에 고정
+		caster.scatter.hold_at(0.4)  # 깨진 조각이 벌어진 순간에 고정
 		out["scatter_label"] = await _measure(caster, fx)
 		if fx:
 			fx._fx.clear()
 		out["scatter"] = await _measure(caster, fx)
-		caster.scatter._left = 0.0
+		caster.scatter.hold_at(0.0)
 		out["after"] = await _measure(caster, fx)  # 다 사라진 뒤 (base와 같아야 함)
 		print("[scatter_draws] %s base=%d ring=%d held=%d scatter=%d scatter_label=%d after=%d" % [hero, out["base"], out["ring"],
 			out["held"], out["scatter"], out["scatter_label"], out["after"]])

@@ -48,6 +48,11 @@ func burst(c: SkillCaster) -> void:
 		fb.fx.add_label(_at + Vector2(0.0, -d.label_rise), d.label, d.label_color, d.label_size)
 
 
+## 깨진 조각을 k(0~1)만큼 벌어진 순간으로 둔다 (재기 도구·시험용, 0이면 끝).
+func hold_at(k: float) -> void:
+	_left = data().time * (1.0 - clampf(k, 0.0, 1.0)) if k > 0.0 else 0.0
+
+
 func tick(delta: float) -> void:
 	_left = maxf(_left - delta, 0.0)
 
@@ -65,7 +70,7 @@ func draw(c: SkillCaster) -> void:
 	for i in n:
 		var a0 := _spin + share * i
 		var mid := a0 + share * 0.5
-		var at := off + Vector2.from_angle(mid) * d.spread * (1.0 - (1.0 - k) * (1.0 - k))  # 빨리 튀고 느려짐 (ease-out)
+		var at := off + Vector2.from_angle(mid) * d.spread * (1.0 - (1.0 - k) * (1.0 - k))  # 빨리 튀고 느려짐: 깨지는 순간의 튐 (모양 식, 거리는 spread)
 		var tilt := d.tilt * k * (1.0 if i % 2 == 0 else -1.0)  # 조각마다 번갈아 비틀림
 		InkPaint.arc(c, at, _r, a0 + tilt, a0 + tilt + share * d.arc_share, d.thick * (1.0 - d.thin * k), col, maxi(d.segs, 1))
 

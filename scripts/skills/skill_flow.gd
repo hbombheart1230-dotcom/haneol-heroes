@@ -50,6 +50,14 @@ static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.S
 	return SkillCaster.Slot.NONE
 
 
+## 입력·날며 뗀 모으기를 버린다 (SkillCaster.cancel_input). 모으던 게 있으면 흩어짐 한 번 (quiet: 화면이 덮는 취소는 없이).
+static func cancel_input(c: SkillCaster, quiet: bool) -> void:
+	if not quiet and (c.is_charging_alive() or c.knock_release.pending()):
+		c.scatter.burst(c)
+	c.input.reset()
+	c.knock_release.clear()
+
+
 ## 쿨타임을 걸고 기술을 발동한다. 반환: 진행 상태.
 ## damage_scale: 피해 배율 (탭 연타 마무리), cd: 0 이상이면 이 쿨타임.
 static func cast(c: SkillCaster, slot: SkillCaster.Slot, charge: float, damage_scale: float, cd: float) -> SkillRun:

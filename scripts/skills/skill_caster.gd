@@ -191,10 +191,7 @@ func on_release(index: int, time: float) -> Slot:
 
 ## quiet: 화면이 덮는 취소(cancel_all: 앱 전환·패·설정 화면)는 흩어짐 없이.
 func cancel_input(quiet: bool = false) -> void:
-	if not quiet and (_is_charging_alive() or knock_release.pending()):
-		scatter.burst(self)
-	input.reset()
-	knock_release.clear()
+	SkillFlow.cancel_input(self, quiet)
 
 
 # --- 한 손 제스처 (이동 손가락, SkillGesture) ---
