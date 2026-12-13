@@ -186,6 +186,9 @@ func _tres_under(dir: String) -> PackedStringArray:
 	return out
 
 
+const GALLOP := preload("res://data/enemies/feel/gallop_behaviour.tres")
+
+
 ## 잡몹 속도 규칙 (B6 시험판 9, 메인 결정 B 2026-12-01): 떼(병사·무거운·떼)는 안 A의 1.3배로 빨리 몰려오고,
 ## 특수 공격수(제 공격이 쏘기·돌진인 것, 장·북잡이·뿔피리)는 안 A 속도 — 빨라진 궁수·돌진꾼이 예고를 더 자주 걸어 피하는 봇도 지던 것.
 func test_crowd_fast_special_attackers_at_plan_a_speed() -> void:
@@ -198,6 +201,8 @@ func test_crowd_fast_special_attackers_at_plan_a_speed() -> void:
 		var e := load("res://data/enemies/" + f) as EnemyData
 		if e == null or e.move_speed <= 90.0 or e.is_boss:
 			continue  # 서 있는 것, 우두머리 (우두머리는 정체성 속도 — test_trash_speed_ratio_near_hades)
+		if e.behaviour == GALLOP:
+			continue  # 질주 기마 (적 생기 12-09): 돌진은 지나쳐 달리는 패스, 빠르기는 말 빠르기 (19.2d의 260 그대로, 떼 속도)
 		var found: Array[EnemyAttackData] = []  # 제 공격·패턴만: 행동 덮어쓰기(여진 병사·무거운의 돌진 행동)와 성질은 떼로 둠
 		_attacks_in([e.attack, e.patterns], found, {})  # (B2에서 이들까지 되돌리면 우두머리·세종 엄폐 시험이 나빠져 B1로 감)
 		var special := f.contains("captain") or f.contains("drummer") or f.contains("horn")

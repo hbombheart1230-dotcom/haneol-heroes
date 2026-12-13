@@ -3,6 +3,7 @@
 python tools/art/measure_stride.py [--write]   → 표(stdout, tsv) + --write면 data/feel/stride_table.tres (시트 경로 → 한 바퀴 보폭 칸 px)
 비율 = 보폭(세상 px) × 바퀴/초 ÷ 이동 속도 (1.0 = 발과 몸이 같이 감, <1 = 몸이 발보다 빨라 미끄러짐, >1 = 제자리 뜀).
 """
+import fnmatch
 import glob
 import os
 import re
@@ -130,9 +131,20 @@ def enemy_rows(table):
     return rows
 
 
+def export_excluded():
+    """내보내기에서 빠지는 경로 무늬 (export_presets.cfg exclude_filter): 그 시트는 표에 넣지 않는다 (test_export_excludes)."""
+    pats = set()
+    with open(res("res://export_presets.cfg"), encoding="utf-8") as fh:
+        for line in fh:
+            if line.startswith("exclude_filter="):
+                pats.update(x.strip() for x in line.split("=", 1)[1].strip().strip('"').split(","))
+    return [x for x in pats if x]
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     table = {}
+    skip = export_excluded()
     for p in sorted(glob.glob(res("res://assets/sprites/*/*.tres"))):
         try:
             s = parse_sheet(p)
@@ -142,6 +154,8 @@ def main():
         except (OSError, ValueError, IndexError, AttributeError):
             continue
         rel = "res://" + os.path.relpath(p, ROOT).replace(os.sep, "/")
+        if any(fnmatch.fnmatch(rel[len("res://"):], x) for x in skip):
+            continue
         table[rel] = (st, n, fps)
     rows = enemy_rows(table)
     print("적\t이동px/s\t보폭px(세상)\tfps\t칸\t비율")
