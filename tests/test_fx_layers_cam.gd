@@ -48,7 +48,7 @@ func test_yi_skills_carry_layers_4_to_5_with_gate() -> void:
 		var v := load("res://data/vfx/skill/yi_sun_sin_%s.tres" % n) as SkillVfxData
 		assert_object(v.stack).override_failure_message(n).is_not_null()
 		assert_object(v.stack.gate).is_same(gate)
-		assert_int(v.stack.layers.size()).is_between(3, 5)  # 큰 그림과 합쳐 4~6겹
+		assert_int(v.stack.layers.size()).is_between(2, 5)  # 큰 그림(그림·조각·입자·바닥)과 합쳐 4~6겹
 		var last := -1.0
 		for i in v.stack.layers.size():
 			assert_float(v.stack.delays[i]).is_greater_equal(last)  # 차례로 늦게
@@ -73,7 +73,7 @@ func test_gate_off_is_now_on_is_layers() -> void:
 
 
 func test_yi_layers_have_no_red_or_gold() -> void:
-	for n in ["flash", "bits", "smoke", "ground"]:
+	for n in ["bits", "smoke", "ground"]:
 		var v := load("res://data/vfx/skill/yi_layers/%s.tres" % n) as SkillVfxData
 		var used: Array[Color] = []
 		if v.count > 0:
