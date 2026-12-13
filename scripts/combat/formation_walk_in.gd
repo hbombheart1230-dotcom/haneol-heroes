@@ -1,0 +1,60 @@
+class_name FormationWalkIn
+extends RefCounted
+## 대형 걸어 들어오기 (FormationBrain에서 나눔, 12-13). 밖에 처진 대형은 멈춤·장전 중에도 영웅 쪽으로 걷고 겨누지 않는다.
+## 걸어 들어오는 때: 가운데가 화면 안쪽(ranged_inset) 밖이거나 (A), 가운데는 안이어도 살아 있는 구성원 members_off_ratio 이상이
+## 화면 밖이고 영웅과 stop_range보다 멀 때 (12-13 다음 손잡이). 그치면 halt_time 뒤 겨눔(예고) — FormationCycle.tick(walk_in).
+## 속도는 영웅 걷는 속도 근처 (①), 막히면 그 주기는 그만 (walk_in_stall). 수치는 OffscreenCatchupData.
+## 대형을 들고 있지 않는다 (FormationBrain이 들고 있으니 서로 붙들지 않게, 부를 때 넘김).
+
+## 이번 틱 걸어 들어오는 가운데 속도 (0 = 아님): 구성원 자리 따라가기 하한 (FormationBrain.steer).
+var speed := 0.0
+## 걸어 들어오는데 가운데가 나아가지 못한 시간. walk_in_stall을 넘으면 이번 주기는 그만 (새 MOVE에서 0).
+var stall := 0.0
+
+
+## 이번 틱 걸어 들어오는지. 모이기·겨눔 중, 한 번 선 제자리 대형, 막혀 그만둔 주기는 아님.
+func active(b: FormationBrain, player: Node2D) -> bool:
+	var cu := OffscreenCatchup.get_default()
+	if cu == null or not cu.enabled or not cu.formation_walk_in or b.spawner == null or not b.spawner.is_inside_tree():
+		return false
+	var c := b.cycle
+	if c.phase == FormationCycle.Phase.FORM or c.phase == FormationCycle.Phase.AIM or (b.data.move == FormationData.Move.HOLD and b._held) \
+			or stall >= cu.walk_in_stall:  # 막혀 못 들어옴: 예전처럼 주기대로 (멈춤에 갇혀 안 쏘지 않게, 검토 12-13)
+		return false
+	var vp := b.spawner.get_viewport()
+	if not OffscreenCatchup.hold_ready(vp, b.anchor):
+		return true
+	return player != null and b.anchor.distance_to(player.global_position) > b.data.stop_range and members_off(b, vp, cu.members_off_ratio)
+
+
+## 살아 있는 구성원 중 ratio 이상이 화면 밖(점이 보이는 곳 밖)인지. ratio <= 0이면 끔.
+static func members_off(b: FormationBrain, vp: Viewport, ratio: float) -> bool:
+	if ratio <= 0.0:
+		return false
+	var al := b.alive()
+	if al.is_empty():
+		return false
+	var off := 0
+	for e: Enemy in al:
+		if OffscreenCatchup.is_off(vp, e.global_position, 0.0):
+			off += 1
+	return float(off) >= ratio * al.size()
+
+
+## 제자리(HOLD) 대형: 멈춤·장전 중에 걸어 들어왔어도 화면 안쪽에 들면 '섰음' (다시 영웅을 따라오지 않게, 12-10 독립 검토).
+static func latch_hold(b: FormationBrain) -> void:
+	if b.data.move == FormationData.Move.HOLD and not b._held and b.spawner and b.spawner.is_inside_tree() \
+			and b.cycle.phase != FormationCycle.Phase.FORM and OffscreenCatchup.hold_ready(b.spawner.get_viewport(), b.anchor):
+		b._held = true
+
+
+## 가운데를 영웅 쪽으로 (base = 원래 속도, 따라붙기 배율 포함). 뛰는 영웅도 따라잡게 (①), 순간이동 아님.
+func step(b: FormationBrain, delta: float, player: Node2D, base: float) -> void:
+	speed = OffscreenCatchup.walk_in_speed(base, player)
+	var to := player.global_position - b.anchor
+	var dist := to.length()
+	if dist < 1.0:
+		return
+	var was := b.anchor
+	b.anchor = b.spawner.bounded(b.anchor + to / dist * minf(speed * delta, dist))
+	stall = stall + delta if b.anchor.distance_to(was) < speed * delta * 0.25 else 0.0

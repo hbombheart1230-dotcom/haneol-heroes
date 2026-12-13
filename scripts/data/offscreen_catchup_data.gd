@@ -28,6 +28,9 @@ extends Resource
 @export var member_follow_mult: float = 1.1
 ## 걸어 들어오는 가운데가 이 초 넘게 나아가지 못하면(걸을 수 있는 곳 끝) 이번 주기는 예전처럼 멈춤 → 겨눔.
 @export var walk_in_stall: float = 1.0
+## 가운데는 화면 안이어도 살아 있는 구성원 이 몫 이상이 화면 밖이고 영웅과 stop_range보다 멀면 걸어 들어온다 (12-13 다음 손잡이).
+## 0 = 끔 (가운데만 봄). 시뮬 짝 끔: HH_AP_MEMBERS_IN_OFF=1.
+@export var members_off_ratio: float = 0.5
 ## 세로 화면에서 줄(LINE)·호(ARC) 대형의 옆 폭을 화면 폭 - 양쪽 fit_margin 안에 맞춘다 (12-13 ②, 노량 총수 10명 576px). 깊이·사격은 그대로.
 @export var portrait_fit: bool = true
 @export var fit_margin: float = 40.0

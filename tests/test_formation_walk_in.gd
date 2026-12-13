@@ -157,13 +157,13 @@ func test_walk_in_speed_keeps_up_with_the_hero_then_drops_inside() -> void:
 	b.tick(1.0 / 60.0)
 	var want := 393.0 * OffscreenCatchup.get_default().walk_in_hero_mult / 60.0
 	assert_float(b.anchor.distance_to(a0)).is_greater_equal(want - 0.01)
-	assert_float(b._walk_speed).is_greater_equal(393.0)
+	assert_float(b.walk.speed).is_greater_equal(393.0)
 	for i in 600:
 		b.tick(1.0 / 60.0)
 		if OffscreenCatchup.hold_ready(get_viewport(), b.anchor):
 			break
 	b.tick(1.0 / 60.0)
-	assert_float(b._walk_speed).is_equal(0.0)
+	assert_float(b.walk.speed).is_equal(0.0)
 
 
 func test_member_follows_walk_in_speed() -> void:
@@ -171,7 +171,7 @@ func test_member_follows_walk_in_speed() -> void:
 	var b := _brain(_data())
 	b.tick(1.0 / 60.0)
 	member.global_position = b.slot_point(0) + Vector2(0, -300)  # 자리에서 멀리 처짐
-	assert_float(b.steer(member).length()).is_greater_equal(b._walk_speed * OffscreenCatchup.get_default().member_follow_mult - 0.01)
+	assert_float(b.steer(member).length()).is_greater_equal(b.walk.speed * OffscreenCatchup.get_default().member_follow_mult - 0.01)
 
 
 func test_fit_side_squeezes_line_width_only() -> void:
@@ -216,3 +216,39 @@ func test_blocked_walk_in_gives_up_and_aims() -> void:
 			break
 	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), b.anchor)).is_false()
 	assert_bool(left).is_true()
+
+
+func test_members_off_walks_in_even_with_centre_on_screen() -> void:
+	# 가운데는 화면 안인데 구성원 절반 이상이 밖이고 영웅과 stop_range보다 멀면 걸어 들어온다 (12-13 다음 손잡이).
+	var r := CameraView.rect(get_viewport())
+	var d := _data()
+	d.stop_range = 100.0
+	var b := _brain(d)
+	b.anchor = r.position + Vector2(60, 60)  # 화면 안 (가장자리 안쪽 30 넘게)
+	member.global_position = r.position - Vector2(200, 200)  # 구성원은 밖
+	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), b.anchor)).is_true()
+	assert_bool(b.walk.active(b, hero)).is_true()
+	member.global_position = r.get_center() + Vector2(0, -120)  # 구성원 안
+	assert_bool(b.walk.active(b, hero)).is_false()
+	member.global_position = r.position - Vector2(200, 200)
+	d.stop_range = b.anchor.distance_to(hero.global_position) + 1.0  # 이미 쏠 거리 안: 더 다가오지 않음
+	assert_bool(b.walk.active(b, hero)).is_false()
+	d.stop_range = 100.0
+	OffscreenCatchup.get_default().members_off_ratio = 0.0  # 끔: 가운데만 본다
+	assert_bool(b.walk.active(b, hero)).is_false()
+
+
+func test_members_off_ratio_counts_half() -> void:
+	var r := CameraView.rect(get_viewport())
+	var d := _data()
+	d.count = 2
+	var b := _brain(d)
+	var e2: Enemy = (load("res://scenes/enemy.tscn") as PackedScene).instantiate()
+	e2.data = GUNNER
+	b.join(e2, 1)
+	add_child(auto_free(e2))
+	e2.set_physics_process(false)
+	member.global_position = r.get_center()
+	e2.global_position = r.position - Vector2(300, 0)
+	assert_bool(FormationWalkIn.members_off(b, get_viewport(), 0.5)).is_true()  # 둘 중 하나 = 절반
+	assert_bool(FormationWalkIn.members_off(b, get_viewport(), 0.75)).is_false()
