@@ -53,6 +53,9 @@ func test_data_matches_job_with_live_clips() -> void:
 				assert_int(int(c["strike_i"])).override_failure_message("%s %s" % [path, a["key"]]).is_equal(int(a["strike_i"]))
 
 
+const FOUR_SKILLS := ["res://data/enemies/chochungdo2_mantis.tres", "res://data/enemies/mukpodo_squirrel.tres"]
+
+
 ## 공격마다 3D 동작이 있고, 되풀이가 아닌 동작은 칸 시각 + 맞닿는 칸이 있어 예고·회복 진행으로 놓인다.
 ## 같은 동작을 모든 공격이 나눠 쓰지 않는다 (가: 공격마다 다른 몸짓).
 func test_every_attack_has_its_own_frame_driven_clip() -> void:
@@ -73,7 +76,8 @@ func test_every_attack_has_its_own_frame_driven_clip() -> void:
 			assert_int(int(c["strike_i"])).is_between(1, times.size() - 1)
 			for i in range(1, times.size()):
 				assert_float(float(times[i])).is_greater_equal(float(times[i - 1]))
-		assert_int(used.size()).override_failure_message(path).is_greater_equal(3)  # 대장 기술 4개 (메인 12-13 결정 7): 보통 바탕 수가 줄어 3가지 이상
+		var need := 3 if path in FOUR_SKILLS else 5  # 대장 기술 4개 (메인 12-13 결정 7): 보통 바탕 수가 줄어 3가지 이상, 나머지는 그대로 5
+		assert_int(used.size()).override_failure_message(path).is_greater_equal(need)
 
 
 ## 3D만의 되풀이 동작이 멈춘 시트 동작(되풀이 아님) 위에 있어도 1배로 돈다 (독립 검토: 사마귀 덮치기가 멈춰 있던 것).
