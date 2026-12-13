@@ -80,7 +80,6 @@ art_fill = 0.88
 ground_time = 1.4
 ground_size = 300.0
 ground_color = Color(0.1, 0.1, 0.12, 0.55)
-ground_art = SubResource("A_k1")
 gold_ring = false
 
 [sub_resource type="Resource" id="M_k2"]
@@ -170,7 +169,6 @@ art_fill = 0.88
 ground_time = 1.4
 ground_size = 300.0
 ground_color = Color(0.1, 0.1, 0.12, 0.55)
-ground_art = SubResource("A_g2")
 gold_ring = false
 
 [sub_resource type="Resource" id="M_j1"]
@@ -230,7 +228,6 @@ art_fill = 0.88
 ground_time = 1.4
 ground_size = 220.0
 ground_color = Color(0.1, 0.1, 0.12, 0.55)
-ground_art = SubResource("A_w2")
 gold_ring = false
 
 [sub_resource type="Resource" id="M_w3"]

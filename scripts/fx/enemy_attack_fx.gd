@@ -52,12 +52,12 @@ static func move_pick(d: EnemyAttackData, fx: EnemyFxSet, slot: EnemyFxSet.Slot)
 	var v := t.vfx(d.move_tag) if t else null
 	if v == null or fx == null or fx.move_ramp == null:
 		return v
-	var key := "%d:%d" % [v.get_instance_id(), fx.move_ramp.get_instance_id()]
-	var kept: SkillVfxData = _tinted.get(key)
+	var by_ramp: Dictionary = _tinted.get_or_add(v, {})  # 그림·띠 자체를 열쇠로 (붙잡아 두니 id가 다시 쓰일 일 없음)
+	var kept: SkillVfxData = by_ramp.get(fx.move_ramp)
 	if kept == null:
 		kept = v.duplicate() as SkillVfxData
 		kept.ramp = fx.move_ramp
-		_tinted[key] = kept
+		by_ramp[fx.move_ramp] = kept
 	return kept
 
 

@@ -9,5 +9,4 @@ colors = PackedColorArray(0.02, 0.04, 0.05, 1, 0.06, 0.25, 0.32, 1, 0.18, 0.72, 
 [resource]
 script = ExtResource("1_ramp")
 gradient = SubResource("g")
-; 북방 군대 색 (얼음 청록 혼불, north_fx와 같은 쪽): 먹 → 짙은 청록 → 청록 → 얼음빛 → 흰 (12-13).
 slot = 6
