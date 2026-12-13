@@ -172,14 +172,18 @@ func test_knocked_release_blinks_then_fires() -> void:
 	assert_int(r.caster.scatter.count).is_equal(0)
 
 
-## 날며 뗀 모으기를 새 누름이 버림: 흩어짐 한 번.
+## 날며 뗀 모으기를 같은 손가락(0번) 새 누름이 버림: 흩어짐 한 번 (뗀 뒤라 input은 비어 TouchController의 재누름 cancel_input은
+## 안 불리고, cancel_input이 불리는 길도 흩어짐 뒤 knock_release를 지워 drop과 겹치지 않는다).
 func test_scatter_when_new_press_drops_knocked_release() -> void:
 	_setup("sejong")
 	assert_bool(r.hold_to_charge()).is_true()
 	_knock()
 	r.touch(AT, false)
 	r.t += 0.1
+	assert_bool(r.caster.knock_release.pending()).is_true()
 	r.touch(AT, true)
+	assert_int(r.caster.scatter.count).is_equal(1)
+	r.caster.cancel_input()  # 그 뒤 다른 길로 또 지워져도 더 흩어지지 않는다 (새 누름은 아직 판정 전)
 	assert_int(r.caster.scatter.count).is_equal(1)
 	r.player.knock.stop()
 	r.tick()

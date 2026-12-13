@@ -4,3 +4,6 @@
 
 [resource]
 script = ExtResource("1_scatter")
+ink = Color(0.09, 0.09, 0.11, 0.9)
+label = "흩어짐"
+label_color = Color(0.97, 0.96, 0.93, 1)
