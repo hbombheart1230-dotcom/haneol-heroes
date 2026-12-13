@@ -5,7 +5,7 @@
 [resource]
 resource_name = "되찾기"
 script = ExtResource("1_rally")
-ratio = 0.25
+ratio = 0.15
 window = 2.5
 per_hit = 0.15
 fade = 1.0
