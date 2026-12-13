@@ -17,6 +17,9 @@ static var _data: CommanderSize
 
 ## 크기 배율 (1 = 그대로).
 static func art(d: EnemyData) -> float:
+	if d != null and d.duel_scale > 0.0 and OS.get_environment("HH_CMD_SIZE") != "":  # 측정 전용 (measure/boss-size)
+		var v := float(OS.get_environment("HH_CMD_SIZE"))
+		return v if v > 0.0 else 1.0
 	if d == null or d.duel_scale <= 0.0 or not TestToggles.enabled():
 		return 1.0
 	if _data == null:

@@ -8,6 +8,7 @@ extends RefCounted
 ## 견주기 줄은 찍지 않아도 30틱마다 해시로 쌓는다 (DETCHECK).
 
 const STEP := 30
+const SizeLogS := preload("res://tools/sim/size_log.gd")
 
 var every := _env_int("HH_AP_TRACE")
 var max_f := _env_int("HH_AP_TRACE_MAX")
@@ -24,7 +25,7 @@ static func _env_int(n: String) -> int:
 
 
 func on() -> bool:
-	return every > 0 or det
+	return every > 0 or det or SizeLogS.every > 0
 
 
 ## 판 첫 틱.
@@ -36,6 +37,7 @@ func start() -> void:
 ## 물리 틱마다 (_tick 맨 앞).
 func tick(m: Node, bot: StageSim, miss: float, game_seed: int, cam: Camera2D) -> void:
 	var f := Engine.get_physics_frames() - f0
+	SizeLogS.tick(f, bot, m.state.elapsed)  # 측정 전용 (measure/boss-size)
 	var step := every if every > 0 else STEP
 	if f % step != 0 or (max_f > 0 and f > max_f):
 		return
