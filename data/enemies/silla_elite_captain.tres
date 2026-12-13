@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="2_attack"]
 [ext_resource type="Resource" path="res://assets/sprites/silla_elite_captain/silla_elite_captain.tres" id="3_sheet"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/waegun_fx.tres" id="fx_waegun"]
+[ext_resource type="Resource" path="res://data/enemies/behaviour/jurchen_captain_front_guard.tres" id="beh"]
 
 [sub_resource type="Resource" id="Attack_elite_slam"]
 script = ExtResource("2_attack")
@@ -34,6 +35,7 @@ preferred_range = 0.0
 knockback_scale = 0.15
 stun_scale = 0.5
 is_elite = true
+behaviour = ExtResource("beh")
 display_name = "왜 정예병 · 이와와케"
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.1189
