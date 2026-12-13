@@ -284,3 +284,26 @@ func test_knocked_holding_same_finger_repress_scatters_once() -> void:
 	r.tick()
 	assert_array(r.casts).is_empty()
 	assert_int(r.caster.scatter.count).is_equal(1)
+
+
+## 흩어지는 중에 또 흩어짐: 겹치지 않는다 (소리·글씨 한 번, 조각 자리 그대로). 끝난 뒤엔 다시 보인다.
+func test_burst_while_scattering_does_not_stack() -> void:
+	_setup("yi_sun_sin")
+	r.caster.scatter.burst(r.caster)
+	r.caster.scatter.burst(r.caster)
+	assert_int(r.caster.scatter.count).is_equal(1)
+	for i in 30:
+		r.frame(null)
+	r.caster.scatter.burst(r.caster)
+	assert_int(r.caster.scatter.count).is_equal(2)
+
+
+## 쥔 채 그냥 죽음(날지 않음): 흩어짐 없음 — 죽음 화면이 그 신호 (메인 12-13 목록은 '맞아서 날아가다 죽음'만).
+func test_death_while_holding_is_not_a_scatter() -> void:
+	_setup("gwanggaeto")
+	assert_bool(r.hold_to_charge()).is_true()
+	r.player.health.kill()
+	r.tick()
+	r.touch(AT, false)
+	assert_int(r.caster.scatter.count).is_equal(0)
+	assert_array(r.casts).is_empty()

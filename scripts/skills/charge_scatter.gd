@@ -7,7 +7,7 @@ extends RefCounted
 const DATA_PATH := "res://data/feel/charge_scatter.tres"
 static var _data: ChargeScatterData
 
-## 흩어진 횟수 (시험이 본다).
+## 보인 흩어짐 횟수 (시험이 본다).
 var count: int = 0
 var _left: float = 0.0
 var _at: Vector2 = Vector2.ZERO
@@ -27,8 +27,10 @@ func active() -> bool:
 	return _left > 0.0
 
 
-## 흩어짐 하나 (영웅이 없으면 세기만).
+## 흩어짐 하나 (영웅이 없으면 세기만). 이미 흩어지는 중이면 아무것도 안 함: 조각이 순간이동하거나 소리·글씨가 겹치지 않게.
 func burst(c: SkillCaster) -> void:
+	if active():
+		return
 	count += 1
 	var d := data()
 	if c == null or c.player == null:
