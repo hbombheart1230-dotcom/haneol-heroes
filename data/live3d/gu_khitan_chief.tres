@@ -37,6 +37,22 @@ clips = Array[Dictionary]([{
 "key": "death",
 "loop": false,
 "start": 1.4
+}, {
+"end": 1.6,
+"file": "res://assets/live3d/biryeo_chieftain/anims/axespinattack.res",
+"key": "l1_attack",
+"loop": false,
+"start": 0.0,
+"strike_i": 4,
+"times": [0.0, 0.1, 0.3, 0.6, 0.93, 1.2, 1.6]
+}, {
+"end": 4.6,
+"file": "res://assets/live3d/biryeo_chieftain/anims/reapingswing.res",
+"key": "l1_attack2",
+"loop": false,
+"start": 2.4,
+"strike_i": 4,
+"times": [2.4, 2.9, 3.4, 3.8, 4.13, 4.37, 4.6]
 }])
 ortho_size = 2.6
 frame = 224

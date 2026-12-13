@@ -6,6 +6,7 @@
 script = ExtResource("1_atk")
 kind = 5
 anim = &"attack"
+live_anim = &"l1_attack"
 trigger_range = 440.0
 windup = 0.9
 length = 440.0

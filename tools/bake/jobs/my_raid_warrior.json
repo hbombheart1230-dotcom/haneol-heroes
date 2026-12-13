@@ -119,5 +119,22 @@
   "light": {
     "key": 1.7,
     "ambient": 1.1
-  }
+  },
+  "prop": [
+    {
+      "shape": "glb",
+      "path": "res://assets/models/meshy/props_weapons/katana_r.scn",
+      "bone": "RightHand",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
 }

@@ -66,3 +66,65 @@ func test_mukpodo_bandit_binds_both_daggers() -> void:
 	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/mukpodo_squirrel.json"))
 	assert_array((job["rigid"] as Array).map(func(r: Dictionary) -> String: return String(r["bone"]))).is_equal(["LeftHand", "RightHand"])
 	assert_bool(job.has("recolor")).is_false()  # 원래 텍스처 색 그대로
+
+
+## 12-13 이만주: 칼날이 위팔·허벅지 뼈에 묶여 휘던 것 → 가공 모델에서 rigid 캡슐 안 정점은 모두 손뼈 100%.
+func test_four_garrisons_chief_blade_is_bound_to_the_hand_in_the_packed_model() -> void:
+	assert_int(_bound_in_packed("four_garrisons_chief", "four_garrisons_chief")).is_greater(1100)
+
+
+## 12-13 적장 4: 거란 언월도(손), 와키자카 등 깃대·깃발(등뼈), 구루시마 칼날(칼자루 뼈)도 한 뼈에 100%.
+## 하한 = 12-13 가공 때 묶인 정점 수(이만주 1177, 아래 2060·1835·61)보다 조금 낮게 — 캡슐이 빠지거나 줄면 깨진다.
+func test_khitan_glaive_is_bound_to_the_hand() -> void:
+	assert_int(_bound_in_packed("biryeo_chieftain", "biryeo_chieftain")).is_greater(1900)
+
+
+func test_wakizaka_banner_pole_and_cloth_are_bound_to_the_spine() -> void:
+	assert_int(_bound_in_packed("waegun_commander", "waegun_commander")).is_greater(1700)
+
+
+func test_kurushima_blade_is_bound_to_the_hilt_bone() -> void:
+	assert_int(_bound_in_packed("myeong_kurushima", "myeong_kurushima")).is_greater(55)
+
+
+## 굽기 설정의 rigid 캡슐 안 정점이 모두 그 뼈 100%인지 보고 그 수를 돌려준다.
+func _bound_in_packed(job_name: String, model_dir: String) -> int:
+	var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % job_name))
+	var boxes: Array = job["rigid"]["boxes"]
+	var model: Node = auto_free((load("res://assets/live3d/%s/model.scn" % model_dir) as PackedScene).instantiate())
+	var mi := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var bone := RigidWeapon.bind_index(mi.skin, null, String(job["rigid"]["bone"]))
+	var arr := (mi.mesh as ArrayMesh).surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+	var per := bones.size() / verts.size()
+	var n := 0
+	for i in verts.size():
+		if RigidWeapon.inside(verts[i], boxes):
+			n += 1
+			assert_int(bones[i * per]).is_equal(bone)
+			assert_float(weights[i * per]).is_equal_approx(1.0, 0.001)
+	return n
+
+
+## cut: 상자 안 정점을 한 점으로 (바닥에 꺾여 누운 칼끝 → 뾰족한 끝).
+func test_cut_gathers_the_bent_tip_into_one_point() -> void:
+	var verts := PackedVector3Array([Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1.1, 0, 0)])
+	assert_int(RigidWeapon.hide_verts(verts, [[0.9, -0.1, -0.1, 1.2, 0.1, 0.1]], Vector3(0.8, 0, 0))).is_equal(2)
+	assert_vector(verts[1]).is_equal(Vector3(0.8, 0, 0))
+	assert_vector(verts[0]).is_equal(Vector3.ZERO)
+
+
+## 12-13 빈손 정예 6종: 다른 적의 칼·창을 오려(tools/bake/weapon_cut.gd) 손뼈에 소품으로 붙여 굽는다. 쌍칼은 두 손.
+func test_empty_handed_elites_bake_with_a_weapon_prop_on_the_hand() -> void:
+	var want := {"silla_elite_captain": 1, "yodong_elite_captain": 1, "tsushima_elite_captain": 1,
+		"ny_twin_blade": 2, "ny_fire_warrior": 1, "my_raid_warrior": 1}
+	for id: String in want:
+		var job: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/bake/jobs/%s.json" % id))
+		var props: Array = job.get("prop", [])
+		assert_int(props.size()).override_failure_message(id).is_equal(want[id])
+		for p: Dictionary in props:
+			assert_str(String(p["shape"])).is_equal("glb")
+			assert_str(String(p["path"])).starts_with("res://assets/models/meshy/props_weapons/")
+			assert_bool(String(p["bone"]) in ["RightHand", "LeftHand"]).is_true()
