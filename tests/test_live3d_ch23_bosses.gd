@@ -4,6 +4,17 @@ extends GdUnitTestSuite
 
 const Switch := preload("res://scripts/art/live3d/live3d_switch.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+## 고해상 render_scale (크기 기준표 12-13, 네 영웅 평균 키 기준) — 구현 식을 다시 셈하지 않고 고정 값으로.
+const HIRES := {
+	"res://data/enemies/yodong_murongxi.tres": 3.40625,
+	"res://data/enemies/four_garrisons_chief.tres": 3.25,
+	"res://data/enemies/tsushima_pirate_chief.tres": 3.28125,
+	"res://data/enemies/silla_relief_chief.tres": 2.90625,
+	"res://data/enemies/noryang_shimazu.tres": 3.1875,
+	"res://data/enemies/chochungdo2_mantis.tres": 3.5,
+	"res://data/enemies/mukpodo_squirrel.tres": 3.40625,
+	"res://data/enemies/myeongnyang_kurushima.tres": 3.5,
+}
 const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
 	"res://data/enemies/four_garrisons_chief.tres": "four_garrisons_chief",
@@ -29,7 +40,7 @@ func test_data_matches_job_with_live_clips() -> void:
 		var d := EnemySprite3D.live_data(e)
 		assert_object(d).override_failure_message(path).is_not_null()
 		assert_bool(d.model_path.begins_with("res://assets/live3d/%s/" % BOSSES[path])).is_true()
-		assert_float(d.render_scale).is_equal(e.hires_render_scale if e.hires_render_scale > 0.0 else 2.0)  # 고해상 (12-13)
+		assert_float(d.render_scale).override_failure_message(path).is_equal(HIRES[path])  # 고해상 (12-13, 기본 지금+고해상): S20 늘림 1.25 이하로 고정 값
 		assert_float(d.turn_speed).is_equal(float(job["live3d_turn"]))
 		assert_float(d.turn_speed).is_less(20.0)  # 나: 몸 돌림에 무게 (1장 기본 20rad/s보다 느리게)
 		for a in job["anims"] + job["live_clips"]:
@@ -118,9 +129,9 @@ func test_run_rate_follows_velocity() -> void:
 	var e := _enemy(BOSSES.keys()[0], true)
 	var d: Live3DHeroData = EnemySprite3D.rig_of(e).data
 	assert_float(d.run_px_per_sec).is_greater(0.0)
-	e.velocity = Vector2(d.run_px_per_sec * e.size_mult, 0)
+	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e), 0)  # 보폭은 그려진 크기 따라
 	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(1.0, 0.001)
-	e.velocity = Vector2(d.run_px_per_sec * e.size_mult * 0.1, 0)
+	e.velocity = Vector2(d.run_px_per_sec * EnemySprite.look(e) * 0.1, 0)
 	assert_float(EnemySprite3D.run_rate(e, d)).is_equal_approx(0.4, 0.001)
 	var plain := Live3DHeroData.new()
 	assert_float(EnemySprite3D.run_rate(e, plain)).is_equal(e.sprite.speed_scale)
@@ -154,7 +165,7 @@ func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	var warm := holder.get_child(0)
 	var t0 := Time.get_ticks_msec()
 	var steps := 0
-	while not Warm.pooled().has(d.resource_path) and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 시작
+	while not Warm.pooled().has(Warm.key(d)) and Time.get_ticks_msec() - t0 < 8000:  # 모델 뒤 읽기가 끝나야 시작
 		await get_tree().process_frame
 		steps += 1
 	assert_bool(Lib.has_built(d)).is_true()
@@ -168,7 +179,7 @@ func test_warm_rig_parks_and_spawn_takes_it() -> void:
 	assert_object(EnemySprite3D.rig_of(first)).is_same(parked)
 	assert_bool(parked.parked()).is_false()
 	assert_bool(parked.can_process()).is_true()
-	assert_bool(Warm.pooled().has(d.resource_path)).is_false()
+	assert_bool(Warm.pooled().has(Warm.key(d))).is_false()
 	var second := _enemy(path, true)  # 같은 설정 둘째·다시 나옴: 새로 만든다
 	assert_object(EnemySprite3D.rig_of(second)).is_not_null()
 	assert_object(EnemySprite3D.rig_of(second)).is_not_same(parked)

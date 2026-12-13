@@ -17,7 +17,7 @@ const GIVE_UP_SEC := 30.0
 
 ## [[Live3DHeroData, durations], ...] — 모델마다 하나.
 var jobs: Array = []
-## 숨겨 둔 리그: 설정 경로 → 리그 (이 노드의 자식). 판마다 새 예열 노드가 이전 것을 지운다.
+## 숨겨 둔 리그: key(설정 경로 + 화면 배율) → 리그 (이 노드의 자식). 판마다 새 예열 노드가 이전 것을 지운다.
 static var _pool: Dictionary = {}
 static var _current: Node = null
 var _model: Node3D = null
@@ -37,8 +37,8 @@ func _ready() -> void:
 
 ## 그 설정의 숨긴 리그를 꺼내 숨김을 푼다 (없으면 null → 부르는 쪽이 새로 만든다). 부모에서 떼어 준다.
 static func take(d: Live3DHeroData) -> Node:
-	var r: Node = _pool.get(d.resource_path)
-	_pool.erase(d.resource_path)
+	var r: Node = _pool.get(key(d))
+	_pool.erase(key(d))
 	if r == null or not is_instance_valid(r) or r.is_queued_for_deletion():
 		return null
 	r.get_parent().remove_child(r)
@@ -54,6 +54,11 @@ static func clear_current() -> void:
 	_pool.clear()
 
 
+## 숨긴 리그 열쇠: 설정 경로 + 화면 배율 (고해상 스위치가 바뀐 뒤 다른 크기로 만든 리그를 꺼내지 않게, 클라우드 검토 12-13).
+static func key(d: Live3DHeroData) -> String:
+	return "%s@%s" % [d.resource_path, d.render_scale]
+
+
 static func pooled() -> Array:
 	return _pool.keys()
 
@@ -64,7 +69,7 @@ func _process(delta: float) -> void:
 		if _left <= 0:
 			var d0: Live3DHeroData = jobs[0][0]
 			_rig.park()
-			_pool[d0.resource_path] = _rig
+			_pool[key(d0)] = _rig
 			_rig = null
 			jobs.pop_front()
 		return

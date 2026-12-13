@@ -251,7 +251,7 @@ static func live_key(e: Enemy, anim: String, l: Live3DHeroData) -> String:
 static func run_rate(e: Enemy, l: Live3DHeroData) -> float:
 	if l.run_px_per_sec <= 0.0:
 		return minf(e.sprite.speed_scale, 2.6)  # 구운 시트 보폭 배율을 3D 동작에 그대로 쓰지 않게 상한 (클립 길이가 다를 수 있음, 독립 검토 12-13)
-	return clampf(e.velocity.length() / (l.run_px_per_sec * e.size_mult), 0.4, 1.6)
+	return clampf(e.velocity.length() / (l.run_px_per_sec * EnemySprite.look(e)), 0.4, 1.6)  # 보폭은 그려진 크기 따라 (크기 기준표 12-13, 발 미끄러짐 없게)
 
 
 ## 맞는 동작을 처음부터 (EnemySprite.start_hit 뒤).

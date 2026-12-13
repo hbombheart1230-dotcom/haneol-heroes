@@ -117,7 +117,7 @@ static func update(e: Enemy, busy: bool) -> void:
 	# 걸음 속도를 실제 이동에 맞춘다 (느려지거나 대형으로 천천히 갈 때 발이 미끄러지지 않게 + 적마다 구운 걸음 폭 고침, EnemyMotion)
 	if anim == "run" and not busy:  # 돌진 공격의 run은 몸을 트윈이 옮겨 빠르기가 0으로 읽힌다 → 제 빠르기 (독립 검토 12-13)
 		e.sprite.speed_scale = EnemyMotion.run_rate(e, e.velocity.length())
-	EnemyGait.tick(e, e.get_physics_process_delta_time(), anim == "run" and not busy and not down)  # 출발 숙임·멈춤 젖힘·디딤 (영웅과 같은 셈)
+	EnemyGait.tick(e, EnemyGait.elapsed(e), anim == "run" and not busy and not down)  # 출발 숙임·멈춤 젖힘·디딤 (영웅과 같은 셈)
 	if anim == "fly":  # 날아간 만큼 칸을 고른다
 		var nf := sheet.frame_count(anim)
 		e.sprite.speed_scale = 0.0

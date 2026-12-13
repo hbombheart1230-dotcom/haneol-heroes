@@ -54,3 +54,28 @@ func test_steps_squash_while_running() -> void:
 	assert_bool(squashed).is_true()
 	assert_float(absf(float(EnemyGait.pose(e)[1]))).is_less(0.0001)  # 위아래로 가면 기울지 않는다
 	e.free()
+
+
+## 그림에 실제로 걸린다: 달리는 잡몹 그림 갱신(EnemySprite.update) 뒤 그림이 가는 쪽으로 기운다 (클라우드 검토 12-13).
+func test_sprite_update_applies_gait_lean() -> void:
+	var e := _spawn()
+	var rest := e.sprite.rotation
+	e.velocity = Vector2(e.move_speed, 0.0)
+	EnemySprite.update(e, false)
+	assert_str(String(e.sprite.animation)).starts_with("run")
+	assert_float(float(EnemyGait.pose(e)[1])).is_greater(0.0)
+	EnemySprite.pose(e, 0.0)
+	assert_float(e.sprite.rotation).is_not_equal(rest)
+	e.free()
+
+
+## 잡몹은 두 걸음에 한 번 그림 갱신: 몸무게 시간은 건너뛴 걸음만큼 흐른다 (최대 MAX_CATCHUP).
+func test_elapsed_counts_skipped_physics_steps() -> void:
+	var e := _spawn()
+	var dt := e.get_physics_process_delta_time()
+	var now := Engine.get_physics_frames()
+	e.set_meta(EnemyGait.FRAME, now - 2)
+	assert_float(EnemyGait.elapsed(e)).is_equal_approx(dt * 2.0, 0.00001)
+	e.set_meta(EnemyGait.FRAME, now - 50)
+	assert_float(EnemyGait.elapsed(e)).is_equal_approx(dt * float(EnemyGait.MAX_CATCHUP), 0.00001)
+	e.free()
