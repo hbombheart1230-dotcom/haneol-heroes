@@ -74,5 +74,6 @@ func test_refused_root_starts_no_grace() -> void:
 	snare.root_time = 0.8
 	EnemyActions.control(b, snare, rig.player)
 	b.remove_meta(BossFairGate.GRACE)
+	assert_bool(rig.player.cc_guard.root(b, snare.root_time, 1.0)).is_false()  # 정말 버팀 중: 묶기가 안 걸림
 	EnemyActions.control(b, snare, rig.player)  # 버팀(CcGuard) 중: 두 번째 묶기는 안 걸림
 	assert_bool(b.has_meta(BossFairGate.GRACE)).is_false()
