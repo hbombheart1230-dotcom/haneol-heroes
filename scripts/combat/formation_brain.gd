@@ -39,6 +39,8 @@ var aimed_at := -INF
 var _offsets := PackedVector2Array()
 ## 이번 틱 걸어 들어오는 가운데 속도 (0 = 아님): 구성원 자리 따라가기 하한 (12-13 ①).
 var _walk_speed := 0.0
+## 걸어 들어오는데 가운데가 나아가지 못한 시간 (걸을 수 있는 곳 끝에 막힘). walk_in_stall을 넘으면 이번 주기는 걸어 들어오기를 그만둔다.
+var _stall := 0.0
 var _done := false
 ## 0 이상이면 끝난 뒤 늦게 온 구성원도 이 초 뒤 흩어져 사라진다 (쏘고 물러난 줄, BossFrameCalls.leave). 음수 = 혼자 싸움 (예전 그대로).
 var late_life := -1.0
@@ -134,6 +136,8 @@ func tick(delta: float) -> void:
 	_walk_speed = 0.0
 	var arrived := _move_anchor(delta, player, walk_in)
 	cycle.tick(delta, arrived and not walk_in, ready, walk_in)
+	if cycle.entered == FormationCycle.Phase.MOVE:
+		_stall = 0.0
 	if cycle.entered == FormationCycle.Phase.MOVE and player:
 		_face(player.global_position)
 	if cycle.entered == FormationCycle.Phase.AIM:
@@ -163,8 +167,9 @@ func steer(e: Enemy) -> Vector2:
 		return Vector2.ZERO
 	var slow := clampf(d / maxf(data.steer_slow_dist, 1.0), data.steer_min_mult, 1.0)  # 자리 가까우면 천천히
 	var v := e.move_speed * e.speed_scale() * slow * OffscreenCatchup.mult(e)  # 화면 밖이면 자리로 빨리 (12-10)
-	if _walk_speed > 0.0:  # 가운데가 걸어 들어오는 중: 구성원이 처지지 않게 (12-13 ①)
-		v = maxf(v, _walk_speed * OffscreenCatchup.get_default().member_follow_mult * slow)
+	var cu := OffscreenCatchup.get_default()
+	if _walk_speed > 0.0 and cu:  # 가운데가 걸어 들어오는 중: 구성원이 처지지 않게 (12-13 ①)
+		v = maxf(v, _walk_speed * cu.member_follow_mult * slow)
 	return to / d * v
 
 
@@ -199,7 +204,8 @@ func _walk_in() -> bool:
 	var cu := OffscreenCatchup.get_default()
 	if cu == null or not cu.enabled or not cu.formation_walk_in or spawner == null or not spawner.is_inside_tree():
 		return false
-	if cycle.phase == FormationCycle.Phase.FORM or cycle.phase == FormationCycle.Phase.AIM or (data.move == FormationData.Move.HOLD and _held):
+	if cycle.phase == FormationCycle.Phase.FORM or cycle.phase == FormationCycle.Phase.AIM or (data.move == FormationData.Move.HOLD and _held) \
+			or _stall >= cu.walk_in_stall:  # 막혀 못 들어옴: 예전처럼 주기대로 (멈춤에 갇혀 안 쏘지 않게, 검토 12-13)
 		return false
 	return not OffscreenCatchup.hold_ready(spawner.get_viewport(), anchor)
 
@@ -229,7 +235,9 @@ func _move_anchor(delta: float, player: Node2D, walk_in: bool = false) -> bool:
 		speed = OffscreenCatchup.walk_in_speed(speed, player)  # 뛰는 영웅도 따라잡게 (12-13 ①), 화면 안에 들면 원래 속도
 		_walk_speed = speed
 		if dist >= 1.0:
+			var was := anchor
 			anchor = spawner.bounded(anchor + to / dist * minf(speed * delta, dist))
+			_stall = _stall + delta if anchor.distance_to(was) < speed * delta * 0.25 else 0.0
 		return false
 	match data.move:
 		FormationData.Move.ADVANCE, FormationData.Move.HOP:

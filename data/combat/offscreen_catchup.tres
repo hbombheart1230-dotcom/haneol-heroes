@@ -16,5 +16,6 @@ ranged_walk_in_margin = 30.0
 formation_walk_in = true
 walk_in_hero_mult = 1.05
 member_follow_mult = 1.1
+walk_in_stall = 1.0
 portrait_fit = true
 fit_margin = 40.0

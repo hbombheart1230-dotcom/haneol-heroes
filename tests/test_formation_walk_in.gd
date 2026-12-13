@@ -201,3 +201,18 @@ func test_arc_fit_keeps_depth() -> void:
 	for i in o.size():
 		assert_float(f[i].y).is_equal_approx(o[i].y, 0.001)
 	assert_float(f[8].x - f[0].x).is_less_equal(200.01)
+
+
+func test_blocked_walk_in_gives_up_and_aims() -> void:
+	# 걸을 수 있는 곳 끝에 막혀 가운데가 화면에 못 들면 walk_in_stall 뒤 예전처럼 멈춤 → 겨눔 (멈춤에 갇히지 않게).
+	var r := CameraView.rect(get_viewport())
+	sp.arena_rect = Rect2(r.position.x, r.position.y - 600.0, r.size.x, 100.0)  # 화면 위 밖 띠만 걸을 수 있음
+	var b := _brain(_data())
+	var left := false
+	for i in 180:
+		b.tick(1.0 / 60.0)
+		if b.cycle.phase != FormationCycle.Phase.HALT:
+			left = true
+			break
+	assert_bool(OffscreenCatchup.hold_ready(get_viewport(), b.anchor)).is_false()
+	assert_bool(left).is_true()
