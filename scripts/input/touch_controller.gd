@@ -37,10 +37,15 @@ var _cancel_wait := -1.0
 var _cancel_index := -1
 var _cancel_time := 0.0
 var _focused := true
+## 판이 멈춘 동안 온 누름·뗌 (광폭 멈춤이 풀릴 때 resume_after_pause가 넣는다).
+var pause_log := PauseTouchLog.new()
+## 멈춘 동안의 기록을 넣는 중 (그 뗌은 튕김으로 읽지 않는다: 멈춘 동안 옮긴 손이 한 번에 뛴 것처럼 보인다).
+var _replaying := false
 
 
 func _init() -> void:
 	add_to_group(GROUP)
+	add_child(pause_log)
 
 
 func _ready() -> void:
@@ -126,6 +131,8 @@ func _on_up(index: int, pos: Vector2, time: float, canceled: bool) -> bool:
 		return true
 	var charging := _is_charging()
 	var flick := touch_input.touch_up(index, pos, time)
+	if _replaying:
+		flick = Vector2.ZERO
 	if not charging:
 		if flick != Vector2.ZERO and skill_caster and skill_caster.is_charging():
 			skill_caster.cancel_input()  # 버튼으로 모으는 중 이동 손가락 내닫기 = 모으기 취소
@@ -231,8 +238,33 @@ func drop_pending_release() -> void:
 ## 진행 중인 터치를 모두 잊는다 (앱 전환, 레벨업 선택 화면처럼 손가락 떼기를 놓치는 경우).
 func cancel_all() -> void:
 	_cancel_wait = -1.0  # 기다리던 취소 발동도 버린다
+	pause_log.clear()
 	touch_input.reset()
 	if skill_caster:
-		skill_caster.cancel_input()
+		skill_caster.cancel_input(true)  # 화면이 덮는 취소: 흩어짐 없이
 	if player:
+		player.set_move_input(Vector2.ZERO)
+
+
+## 광폭 멈춤 직전 (FrenzyFreeze._begin): 멈춘 동안 온 누름·뗌을 적기 시작.
+func arm_pause_log() -> void:
+	pause_log.arm()
+
+
+## 광폭 멈춤이 풀림 없이 사라짐 (FrenzyFreeze._exit_tree): 적기만 끈다 (손 입력은 그대로).
+func disarm_pause_log() -> void:
+	pause_log.clear()
+
+
+## 광폭 멈춤이 풀림 (FrenzyFreeze.finish). 멈춘 동안의 끌기는 적지 않는다: 풀린 뒤 첫 끌기가 손가락 자리를 새로 잡는다: 멈춘 동안 온 누름·뗌(PauseTouchLog)을 그 시각대로 넣는다.
+## 쥐고 있던 손가락(이동·모으기)은 그대로 이어지고, 멈춘 동안 뗀 모으기는 지금 나간다 (사용자 12-13 '모았는데 안 터짐':
+## 예전엔 cancel_all로 다 지워 쥔 모으기가 사라졌다). 고르기·설정 화면은 화면을 누르는 동안이라 예전대로 cancel_all.
+## 시각은 손이 닿은 실제 시각 그대로: 모으기 세기는 처음부터 실제 시간으로 재고(멈춤·히트스톱 동안도 찬다), 멈춘 동안 이 노드(PAUSABLE)는
+## 입력을 받지 않아 같은 누름·뗌이 두 번 들어가지 않는다 (시험 test_frozen_real_release_fires_once).
+func resume_after_pause() -> void:
+	_replaying = true
+	for ev: Array in pause_log.take():
+		handle_event(ev[0], ev[1])
+	_replaying = false
+	if player and not touch_input.is_active():
 		player.set_move_input(Vector2.ZERO)

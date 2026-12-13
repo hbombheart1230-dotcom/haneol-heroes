@@ -13,6 +13,10 @@ var _stages: int = 0
 var _pulse_left: float = 0.0
 ## 모으기 기술 쿨타임 남은 시간(초) (0이면 낼 수 있음).
 var wait: float = 0.0
+## 날며 뗀 모으기(KnockRelease)를 들고 있음: 손을 뗐어도 고리를 그린다 (마디 점 없이). ChargeView가 그리기 전에 정한다.
+var held: bool = false
+## 투명도 배율 (날거나 쓰러진 동안 살아 있는 모으기는 깜빡임, ChargeScatter.blink).
+var blink: float = 1.0
 
 
 func _init(p_data: ChargeMarkerData = null) -> void:
@@ -87,7 +91,7 @@ func flash_left() -> float:
 
 
 func draw(canvas: CanvasItem, charging: bool, c: float) -> void:
-	if not charging and _flash_left <= 0.0:
+	if not charging and not held and _flash_left <= 0.0:
 		return
 	if data == null or data.art == null:
 		_draw_default(canvas, c)
@@ -97,7 +101,7 @@ func draw(canvas: CanvasItem, charging: bool, c: float) -> void:
 	var pulse := lerpf(1.0, data.stage_pulse_scale, _pulse_left / maxf(data.stage_pulse_time, 0.001))
 	var size := lerpf(data.size_min, data.size_max, c) * (lerpf(data.full_flash_scale, 1.0, k) if flash else 1.0) * pulse
 	var dim := data.wait_dim if waiting() else 1.0
-	var a := lerpf(data.alpha_min, data.alpha_max, c) * dim
+	var a := lerpf(data.alpha_min, data.alpha_max, c) * dim * blink
 	var bright := lerpf(data.full_flash_bright, 1.0, k) if flash else 1.0
 	_tex(canvas, data.art, size, _age * data.spin, Color(data.tint * bright, data.tint.a * a))
 	if data.art2:
@@ -164,6 +168,6 @@ func _tex(canvas: CanvasItem, tex: Texture2D, size: float, rot: float, col: Colo
 func _draw_default(canvas: CanvasItem, c: float) -> void:
 	var art := Feedback.feel_data().ring_art
 	if art:
-		_tex(canvas, art, (36.0 + 20.0 * c) * 2.4, c * TAU, Color(0.4, 0.8, 1.0, 0.35 + 0.6 * c))
+		_tex(canvas, art, (36.0 + 20.0 * c) * 2.4, c * TAU, Color(0.4, 0.8, 1.0, (0.35 + 0.6 * c) * blink))
 		return
-	InkPaint.arc(canvas, Vector2.ZERO, 36.0 + 20.0 * c, -PI / 2, -PI / 2 + TAU * maxf(c, 0.02), 9.0, Color(0.4, 0.8, 1.0, 0.9), 24)
+	InkPaint.arc(canvas, Vector2.ZERO, 36.0 + 20.0 * c, -PI / 2, -PI / 2 + TAU * maxf(c, 0.02), 9.0, Color(0.4, 0.8, 1.0, 0.9 * blink), 24)

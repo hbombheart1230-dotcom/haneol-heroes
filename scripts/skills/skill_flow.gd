@@ -12,6 +12,7 @@ static func on_press(c: SkillCaster, index: int, time: float) -> bool:
 		c.input.reset()
 	if c.player == null or c.kit == null or c.player.is_dead() or not c.input.press(index, time):
 		return false
+	c.knock_release.drop(c)  # 새 누름: 날며 뗀 옛 모으기는 버린다 (마지막 입력이 이긴다, 흩어짐으로 보임)
 	var instant := c._instant_slot()
 	if instant != SkillCaster.Slot.NONE:
 		c.input.consume()
@@ -39,10 +40,22 @@ static func on_release(c: SkillCaster, index: int, time: float) -> SkillCaster.S
 				c.cast(SkillCaster.Slot.TAP)
 				return SkillCaster.Slot.TAP
 		"charge":
+			if c.player.knock.active():  # 날거나 쓰러진 동안 뗌: 기술이 막혀 모으기만 사라졌다 → 일어나는 순간 낸다 (tick)
+				c.knock_release.hold(c, float(r["charge"]))
+				return SkillCaster.Slot.NONE
 			if c.is_ready(SkillCaster.Slot.CHARGE):
 				c.cast(SkillCaster.Slot.CHARGE, float(r["charge"]))
 				return SkillCaster.Slot.CHARGE
+			c.scatter.burst(c)  # 쿨타임 중 뗌: 안 나감이 보이게 (12-13, 규칙 C1은 그대로)
 	return SkillCaster.Slot.NONE
+
+
+## 입력·날며 뗀 모으기를 버린다 (SkillCaster.cancel_input). 모으던 게 있으면 흩어짐 한 번 (quiet: 화면이 덮는 취소는 없이).
+static func cancel_input(c: SkillCaster, quiet: bool) -> void:
+	if not quiet and (c.is_charging_alive() or c.knock_release.pending()):
+		c.scatter.burst(c)
+	c.input.reset()
+	c.knock_release.clear()
 
 
 ## 쿨타임을 걸고 기술을 발동한다. 반환: 진행 상태.
@@ -112,6 +125,7 @@ static func cast_def(c: SkillCaster, slot: SkillCaster.Slot, d: SkillDef, charge
 
 static func tick(c: SkillCaster, delta: float, time: float) -> void:
 	var player := c.player
+	c.knock_release.tick(c)  # 날다가 뗀 모으기: 일어났으면 낸다 (걷기 잠금·박힘 계산 앞에서, 같은 프레임에 반영)
 	if player:
 		player.stand_left = maxf(player.stand_left - delta, 0.0)
 		ChargePlant.on_tick(player, c._is_charging_alive())  # 모으기 시작: 미끄러짐 없이 그 자리 (12-09)
