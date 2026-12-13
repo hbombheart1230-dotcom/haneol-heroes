@@ -27,6 +27,8 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_pond.tres" id="bb_cc_pond"]
 [ext_resource type="Resource" path="res://data/combat/boss_frame_cc_frog.tres" id="frame"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/oidang_fx.tres" id="fx_oidang"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/oidang_flood.tres" id="hv_oidang_flood"]
 
 [sub_resource type="Resource" id="Mud_level"]
 script = ExtResource("lvl")
@@ -230,6 +232,7 @@ resource_name = "beat_tongue1"
 
 [sub_resource type="Resource" id="Beat_flood_marks"]
 script = ExtResource("mk_script")
+hero_top_vfx = ExtResource("hv_oidang_flood")
 count = 5
 spread = 230.0
 radius = 110.0
@@ -340,6 +343,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_oidang")
 intro = ExtResource("intro_card")
 voice = ExtResource("vo_voice")
 id = &"cc_frog"

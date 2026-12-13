@@ -167,6 +167,30 @@ items = Array[Dictionary]([{
 "res": "res://data/vfx/enemy/galdahap_fx.tres",
 "values": [0, 1, 2]
 }, {
+"default": 2,
+"id": &"oidang_fx",
+"label": "오이당 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/oidang_fx.tres",
+"values": [0, 1, 2]
+}, {
+"default": 2,
+"id": &"jungnim_fx",
+"label": "죽림공 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/jungnim_fx.tres",
+"values": [0, 1, 2]
+}, {
+"default": 2,
+"id": &"mukpo_fx",
+"label": "묵포공 효과",
+"names": ["지금", "강하게", "영웅급"],
+"prop": "grade",
+"res": "res://data/vfx/enemy/mukpo_fx.tres",
+"values": [0, 1, 2]
+}, {
 "default": 1,
 "id": &"soda_fx",
 "label": "소다 효과",
