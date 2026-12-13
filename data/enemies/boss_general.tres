@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://data/enemies/frenzy/manchuria_lasso_pull.tres" id="fz_pull"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/galohan_fx.tres" id="fx_galohan"]
 [sub_resource type="Resource" id="Gu_chop_follow"]
 script = ExtResource("2_attack")
 drop_weight = ExtResource("sw_weight")
@@ -486,6 +487,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_galohan")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("g_trait_script")]([ExtResource("g_lead_shot_normal"), SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 voice = ExtResource("vo_voice")

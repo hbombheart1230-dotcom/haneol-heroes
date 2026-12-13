@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/jukrim_fx.tres" id="fx_jukrim"]
 
 [sub_resource type="Resource" id="Tear"]
 script = ExtResource("9_mark")
@@ -485,6 +486,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_jukrim")
 intro = ExtResource("intro_card")
 traits = Array[ExtResource("rd_trait")]([SubResource("Read_dash"), SubResource("Read_habit"), SubResource("Hell_feint"), SubResource("Hell_pin"), SubResource("Hell_low")])
 hit_weight = ExtResource("hit_weight")

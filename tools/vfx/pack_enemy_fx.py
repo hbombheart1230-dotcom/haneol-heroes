@@ -41,11 +41,15 @@ THIN_CORE = {"crescent": 0.5, "band": 0.85, "impact": 0.4}
 ## 군대(또는 우두머리) 칸별 전체 알파 배율 — 흰 물보라처럼 밝은 그림은 THIN_CORE(먹만 옅게)로 안 옅어지니 (Codex 12-13 구루시마: 영웅을 덮음).
 ## 대장 고유 세트(구루시마 12-13에서 Codex로 맞춘 값)를 대장마다 같이 쓴다. 기본 '강하게'는 자료 hit_boost (EnemyFxSet).
 ## 시마즈부터(연기 그림): 터짐은 더 옅게·가운데 더 넓게 비움 (Codex 12-13 시마즈: 내려찍기 연기가 영웅을 덮음). 구루시마는 맞춘 값 그대로.
-BOSS_SETS = ("kurushima", "shimazu", "tsushima", "murongxi", "galohan", "limanju", "galdahap", "oshiwake")
+BOSS_SETS = ("kurushima", "shimazu", "tsushima", "murongxi", "galohan", "limanju", "galdahap", "oshiwake", "oidang", "jukrim")
 _BOSS_ALPHA = {"aura": 0.6, "crescent": 0.55, "impact": 0.7, "band": 0.6}
 CELL_ALPHA = {b: dict(_BOSS_ALPHA, impact=0.55, crescent=0.38) for b in BOSS_SETS}  # 초승달도 (시마즈 2차: 연기 낫이 영웅을 덮음)
 CELL_ALPHA["kurushima"] = dict(_BOSS_ALPHA)
-CELL_ALPHA["tsushima"] = dict(CELL_ALPHA["tsushima"], impact=0.75, band=0.8)  # 회색 연기라 모래 바닥에 흐림 (Codex 12-13 3차 너무 옅음). 내려찍기 터짐은 몸 아래 (slam_under_bodies)
+CELL_ALPHA["tsushima"] = dict(CELL_ALPHA["tsushima"], impact=0.75, band=0.8)  # 회색 연기라 모래 바닥에 흐림 (Codex 12-13 3차 너무 옅음). 맞닿음 터짐은 몸 아래 (impact_under_bodies)
+CELL_ALPHA["oshiwake"] = dict(CELL_ALPHA["oshiwake"], impact=0.75, crescent=0.6, band=0.85)  # 자두빛이 모래 바닥에 묻힘 (Codex 12-13: 너무 옅음)
+# 옅은 청록·물빛이라 밝게 떠 영웅을 덮음 (Codex 12-13 1차) → 너무 옅음 (2차): 가운데로. 터짐은 몸 아래 (impact_under_bodies)
+CELL_ALPHA["galohan"] = dict(CELL_ALPHA["galohan"], impact=0.7, band=0.6, crescent=0.42)
+CELL_ALPHA["galdahap"] = dict(CELL_ALPHA["galdahap"], impact=0.45, band=0.45, crescent=0.32)  # 흰 물빛 터짐이 커 보임 (2차): 더 옅고 짧게
 ## 군대별 칸 가운데 비우기 (반지름 비율 r0→r1) — 포탄 터짐이 표시 한가운데 영웅을 덮지 않게 (Codex 12-13 2차).
 CELL_HOLLOW = {b: {"impact": (0.1, 0.28) if b == "kurushima" else (0.16, 0.36)} for b in BOSS_SETS}
 

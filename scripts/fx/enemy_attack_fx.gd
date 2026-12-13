@@ -171,7 +171,7 @@ static func strike(e: Enemy) -> void:
 		i = fx.landing
 	if own and not ip.is_empty():  # 몸 아래라 몸보다 넓게 (덩치 큰 머구리 장군은 판정 반지름보다 몸이 큼)
 		ip["fit"] = maxf(float(ip["fit"]), _body(e)) * LANDING_K
-	var under := own or (fx != null and fx.slam_under_bodies and d.kind == K.SLAM)
+	var under := own or (fx != null and fx.impact_under_bodies and d.kind != K.SHOCKWAVE)  # 충격파는 몸 둘레라 위 층 그대로
 	play(i, ip, sc, under, boost)
 
 

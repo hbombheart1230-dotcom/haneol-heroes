@@ -18,9 +18,9 @@ enum Slot { WINDUP, STRIKE, IMPACT }
 ## 맞는 순간 세기 (휘두름 자취·맞닿음 터짐·우두머리 표시 터짐만, 예고는 그대로): 1 = 그대로, 1보다 크면 그만큼 크게 +
 ## 한 겹 더 겹쳐 진하게 + 빛 세게 (EnemyAttackFx.boosted). 구루시마 시험 스위치 '구루시마 효과' 지금 1 / 강하게 (메인 12-13).
 @export var hit_boost: float = 1.0
-## 내려찍기 맞닿음 터짐을 몸 아래 바닥 층에 (영웅 자리에서 터지니 영웅 몸을 덮지 않게, Codex 12-13 대마도 두목).
-## 바닥 층이 덮이는 무대(명량 갑판)에서는 끄고 둔다.
-@export var slam_under_bodies: bool = false
+## 맞닿음 터짐(내려찍기·부채꼴 끝·돌진·찌르기·끌기 끝 = 영웅 자리)을 몸 아래 바닥 층에 — 영웅 몸을 덮지 않게
+## (Codex 12-13 대마도 두목·갈로한·갈다합). 바닥 층이 덮이는 무대(명량 갑판)에서는 끄고 둔다.
+@export var impact_under_bodies: bool = false
 
 
 func get_slot(slot: Slot, kind: int) -> SkillVfxData:

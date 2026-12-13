@@ -8,8 +8,12 @@ const BOSSES := {
 	"noryang_shimazu": "shimazu",
 	"tsushima_pirate_chief": "tsushima",
 	"yodong_murongxi": "murongxi",
+	"boss_general": "galohan",
 	"four_garrisons_chief": "limanju",
+	"jurchen_chieftain": "galdahap",
 	"silla_relief_chief": "oshiwake",
+	"cc_frog": "oidang",
+	"chochungdo2_mantis": "jukrim",
 }
 const KIND := EnemyAttackData.Kind
 const SLOT := EnemyFxSet.Slot
@@ -67,7 +71,8 @@ func test_atlases_have_no_red_pixels() -> void:
 		assert_float(float(red) / maxf(seen, 1)).override_failure_message(BOSSES[id]).is_less(0.01)
 
 
-## 대마도 두목 내려찍기 터짐은 몸 아래 바닥 층 (영웅을 덮지 않게). 명량 구루시마는 갑판이 바닥 층을 덮으니 위 층 그대로.
-func test_slam_under_bodies_only_where_floor_shows() -> void:
-	assert_bool(_fx_set("tsushima").slam_under_bodies).is_true()
-	assert_bool(_fx_set("kurushima").slam_under_bodies).is_false()
+## 맞닿음 터짐을 몸 아래 바닥 층에 (영웅을 덮지 않게): 대마도 두목·갈로한·갈다합·오이당·죽림공. 명량 구루시마는 갑판이 바닥 층을 덮으니 위 층 그대로.
+func test_impact_under_bodies_only_where_floor_shows() -> void:
+	for n in ["tsushima", "galohan", "galdahap", "oidang", "jukrim"]:
+		assert_bool(_fx_set(n).impact_under_bodies).override_failure_message(n).is_true()
+	assert_bool(_fx_set("kurushima").impact_under_bodies).is_false()

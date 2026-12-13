@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
 [ext_resource type="Resource" path="res://data/enemies/patch/cc_pond.tres" id="bb_cc_pond"]
 
+[ext_resource type="Resource" path="res://data/vfx/enemy/oidang_fx.tres" id="fx_oidang"]
 [sub_resource type="Resource" id="Fr_shock_follow"]
 script = ExtResource("2_attack")
 kind = 2
@@ -479,6 +480,7 @@ min_mode = 2
 
 [resource]
 script = ExtResource("1_enemy")
+attack_fx = ExtResource("fx_oidang")
 intro = ExtResource("intro_card")
 voice = ExtResource("vo_voice")
 id = &"cc_frog"
