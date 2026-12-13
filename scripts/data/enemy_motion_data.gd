@@ -42,6 +42,8 @@ static var _cache: EnemyMotionData
 @export_group("달리기 몸무게 (영웅과 같은 MoveBody, 12-13)")
 ## 출발 숙임·멈춤 젖힘·디딤 눌림·걸음 떠오름 (EnemyGait). 비우면 끔.
 @export var gait: MoveBodyData
+## 이 빠르기 몫(move_speed 대비) 넘게 가면 '가는 중' — 넘어설 때 출발 숙임, 떨어질 때 멈춤 젖힘.
+@export var gait_go_ratio: float = 0.3
 
 
 static func get_default() -> EnemyMotionData:
