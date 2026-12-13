@@ -45,6 +45,8 @@ static func texts(hero: HeroData, view_w: float = 0.0) -> Array:
 	for st in g.size.size():
 		_add(sets, UiStyle.BODY_FONT, Loc.t("1장 더면 ") + UpgradeCardHints._stage_text(g, st), c.value_label_px, 5)
 	_add(sets, UiStyle.BODY_FONT, NUMBERS, c.value_label_px, 5)
+	for t: Array in BranchShow.warm_texts(b.hero, c.card_rect(0).size.x):  # 갈래 칸·'형' 도장·닫힘 줄 (12-14)
+		_add(sets, t[0], t[1], t[2], t[3])
 	c.free()
 	var out: Array = []
 	for key: Array in sets:

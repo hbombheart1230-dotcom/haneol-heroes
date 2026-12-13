@@ -151,6 +151,7 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 	var build: RunBuild = m.build
 	var progress: RunProgress = m.progress
 	Feedback.ui()
+	var lock0 := BranchLock.locked(build.hero.upgrade_pool, progress.stacks) if build.hero else &""  # 잠기는 순간 (12-14)
 	build.apply(u)
 	if major:
 		m.major_pending = maxi(m.major_pending - 1, 0)
@@ -167,6 +168,8 @@ static func on_upgrade_chosen(m: Node, u: UpgradeDef, major: bool) -> void:
 			build.apply(u)
 			progress.stacks[u.id] = int(progress.stacks.get(u.id, 0)) + 1
 		m.levels.consume()
+	if build.hero:
+		BranchLockBanner.note(build.hero.upgrade_pool, lock0, BranchLock.locked(build.hero.upgrade_pool, progress.stacks))
 	m.break_picks = maxi(m.break_picks - 1, 0)
 	if m.state.is_playing():
 		offer_next(m)

@@ -188,18 +188,27 @@ func _draw() -> void:
 	var top := card_rect(0).position.y
 	UiStyle.text(self, UiStyle.TITLE_FONT, Vector2(0, top - 40), head, 46, Color(UiStyle.GOLD, k), vp.x,
 		Color(0, 0, 0, 0.9 * k), 8)
+	var track_y := maxf(top - 100.0, BranchShowData.get_default().track_px + 10.0)  # 갈래 칸 (12-14 가): 제목 위
+	var room := headline == "" or track_y - 56.0 >= 34.0  # 패가 아주 길어 위가 좁으면: 머리 줄이 먼저 (독립 검토 12-14)
+	var tracked := room and BranchShow.draw_track(self, _pool(), stacks, vp.x, track_y, k)
 	if headline != "":
-		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, top - 104), headline, 34, Color(UiStyle.PAPER, k), vp.x,
-			Color(0, 0, 0, 0.9 * k), 6)
+		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(0, track_y - 56.0 if tracked else top - 104),
+			headline, 34, Color(UiStyle.PAPER, k), vp.x, Color(0, 0, 0, 0.9 * k), 6)
 	var frames := InkBatch.new()  # 패 셋의 바탕·테두리는 한 번에
 	for i in choices.size():
 		var fr := _card_box(i, k)
 		var t := tier_of(choices[i])
-		CardTier.draw_glow(self, fr, t, k)  # 등급 빛 (보통은 없음)
-		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(CardTierData.get_default().color_of(t), k))
+		var edge := BranchShow.edge(_pool(), choices[i], major, CardTierData.get_default().color_of(t))  # 갈래·형 테두리
+		CardTier.draw_glow(self, fr, t, k, edge if t != CardTier.Tier.PAIR else Color(0, 0, 0, 0))  # 등급 빛 (보통은 없음), 짝은 짝 빛 그대로
+		UpgradeCardFrame.add(frames, fr, Color(UiStyle.LACQUER, 0.97 * k), Color(edge, k))
 	frames.flush(self)
 	for i in choices.size():
 		_draw_card(i, k)
+
+
+## 이번 영웅의 강화 패 더미 (갈래가 있는 곳). 없으면 null.
+func _pool() -> UpgradePool:
+	return build.hero.upgrade_pool if build and build.hero else null
 
 
 ## 이번에 고르면 실제로 오르는 단계 수.
@@ -261,6 +270,9 @@ func _draw_card(i: int, k: float) -> void:
 		UiStyle.text(self, UiStyle.BODY_FONT, Vector2(r.position.x, y), line, px, Color(UiStyle.GOLD, k), r.size.x,
 			Color(0, 0, 0, 0.9 * k), 5)
 	CardTier.draw_name_band(self, r, tier_of(u), level_text(u), bottom_pad, k)  # 아래 이름 띠 (단계 글도 함께)
+	if major and build and build.hero:  # 형 패 (12-14 나): '형' 도장 + 패 아래 큰 "고르면 … 닫힘"
+		BranchShow.draw_form_stamp(self, r, band_height, u, major, k)
+		BranchShow.draw_close_line(self, r, _vp().y, u, build.hero.major_pool, k)
 	for it in UpgradeCardLayout.rows(self, u, r):
 		if it["role"] == UpgradeCardLayout.Role.LEVEL:
 			continue  # 단계 글은 이름 띠 안에

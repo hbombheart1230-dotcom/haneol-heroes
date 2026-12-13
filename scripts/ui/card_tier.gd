@@ -20,13 +20,13 @@ static func of(u: UpgradeDef, major: bool, pair: SynergyDef) -> Tier:
 	return Tier.COMMON
 
 
-## 바깥 빛 (테두리 밖으로 옅게 몇 겹).
-static func draw_glow(c: CanvasItem, r: Rect2, t: Tier, k: float) -> void:
+## 바깥 빛 (테두리 밖으로 옅게 몇 겹). tint(알파 > 0)가 있으면 그 색으로 (갈래·형 테두리 색, BranchShow.edge).
+static func draw_glow(c: CanvasItem, r: Rect2, t: Tier, k: float, tint: Color = Color(0, 0, 0, 0)) -> void:
 	var d := CardTierData.get_default()
 	var a := d.glow_of(t)
 	if a <= 0.0:
 		return
-	var col := d.color_of(t)
+	var col := tint if tint.a > 0.0 else d.color_of(t)
 	for i in 4:
 		var g := d.glow_px * (i + 1) / 4.0
 		c.draw_rect(r.grow(g), Color(col, a * k * (1.0 - i / 4.0) * 0.5), false, d.glow_px / 4.0 + 1.0)

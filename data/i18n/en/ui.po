@@ -1308,3 +1308,15 @@ msgstr "Cuts +%s"
 #: scripts/data/boss_flag_data.gd
 msgid "깃발을 꺾어라"
 msgstr "Break the banner!"
+
+#: data/ui/branch_show.tres
+msgid "%s 갈래로 잠김!"
+msgstr "Locked to %s!"
+
+#: data/ui/branch_show.tres
+msgid "형"
+msgstr "Form"
+
+#: data/ui/branch_show.tres
+msgid "%s 갈래 변형은 닫힘"
+msgstr "%s branch reward closed"
