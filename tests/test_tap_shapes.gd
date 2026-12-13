@@ -224,3 +224,14 @@ func test_gw_aftershock_keeps_first_direction() -> void:
 	await _run(run, 0.2)
 	await _frames(ceili((q.beat_interval * q.beats + 0.1) * Engine.physics_ticks_per_second))
 	assert_int(_lost(back)).is_equal(0)
+
+
+## 4타 넓힘 (사용자 12-13 '광개토 4타 스킬 범위랑 이펙트 좀 키워'): 범위 ×1.3 (예전 반경 180), 금 굵기·흔들림도 같은 비율.
+## 경지 오름 '넓은 진동'은 반경에 곱하므로 그 위에서도 1.3배. 피해는 그대로 (성장 규칙: 범위·속도·수만).
+func test_gw_quake_big_scales_range_and_fx_together() -> void:
+	var q := GW.kit.tap as QuakeSkill
+	var k := q.radius / 180.0
+	assert_float(k).is_equal_approx(1.3, 0.01)
+	assert_float(q.shake_mult).is_equal_approx(k, 0.01)
+	assert_float(q.fan.crest_size.y / 48.0).is_equal_approx(k, 0.02)
+	assert_int(q.damage).is_equal(33)
