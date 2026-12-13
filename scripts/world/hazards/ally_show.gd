@@ -14,12 +14,15 @@ var u: float = INF
 var _spots := PackedVector2Array()
 var _angle: float = 0.0
 var _view := Rect2()
-var _dir: float = 1.0
+## 줄마다 달리는 쪽 (+1 = 사건 방향, -1 = 반대).
+var _dirs := PackedFloat32Array()
 var _jit := PackedVector2Array()
 var _stag := PackedFloat32Array()
 var _seen_strikes: int = 0
 ## 다 그린 _draw 수 (시험: 그림 코드가 끝까지 도는지).
 var draws: int = 0
+## 그린 칸 수 (마지막 _draw, 시험).
+var stamps: int = 0
 var _after: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -29,7 +32,7 @@ func _init(d: AllyShowData, owner_event: BattleEvent) -> void:
 	ev = owner_event
 	name = "AllyShow"
 	_rng.seed = 7_013
-	_after = AllyShowPlan.after_window(d)
+	_after = AllyShowPlan.after_window(d, _half_run())
 	z_as_relative = false
 	z_index = Enemy.ai_data().telegraph_rim_z - 3  # 적 몸·영웅 효과 위, 적 빨강 예고 테(22)·접점 섬광(20) 아래 — 빨강 예고가 늘 읽히게
 
@@ -71,13 +74,14 @@ func begin() -> void:
 		_jit[i] = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf() * data.shot_scatter
 		_stag[i] = _rng.randf() * data.shot_stagger
 	var hero := ev.host.player.global_position if ev.host and ev.host.player else _view.get_center()
-	# 기병은 영웅 쪽 끝에서 들어와 적 무리 쪽으로 쓸고 나간다 (영웅 뒤에서 원군이 달려 나오는 모양)
-	_dir = 1.0
-	if not _spots.is_empty() and (_spots[0] - hero).dot(Vector2.from_angle(_angle)) < 0.0:
-		_dir = -1.0
+	# 기병은 줄마다 영웅 쪽 끝에서 들어와 적 무리 쪽으로 쓸고 나간다 (영웅 뒤에서 원군이 달려 나오는 모양)
+	_dirs.resize(_spots.size())
+	for i in _spots.size():
+		_dirs[i] = -1.0 if (_spots[i] - hero).dot(Vector2.from_angle(_angle)) < 0.0 else 1.0
 
 
 func _draw() -> void:
+	stamps = 0
 	if not active() or _spots.is_empty() or data.atlas == null:
 		return
 	match data.kind:
@@ -92,6 +96,10 @@ func _draw() -> void:
 
 func _per_spot() -> int:
 	return maxi(data.shots_per_spot, 1)
+
+
+func _half_run() -> float:
+	return ev.data.length * 0.5 + _body_size().x if ev else 0.0
 
 
 func _body_size() -> Vector2:
@@ -146,15 +154,15 @@ func _impact(spot: Vector2, i: int) -> void:
 
 
 func _draw_riders() -> void:
-	for c in _spots:  # 줄마다 무리 하나 (지금 데이터는 줄 하나)
-		_draw_rider_line(c)
+	for i in _spots.size():  # 줄마다 무리 하나 (지금 데이터는 줄 하나)
+		_draw_rider_line(_spots[i], _dirs[i] if i < _dirs.size() else 1.0)
 
 
-func _draw_rider_line(c: Vector2) -> void:
+func _draw_rider_line(c: Vector2, dir: float) -> void:
 	var size := _body_size()
-	var along := Vector2.from_angle(_angle) * _dir
+	var along := Vector2.from_angle(_angle) * dir
 	var across := along.orthogonal()
-	var half_run := ev.data.length * 0.5 + size.x
+	var half_run := _half_run()
 	# 먼지·말발굽 자취: 무리가 지나간 자리에 dust_step마다
 	var steps := int(half_run * 2.0 / maxf(data.dust_step, 10.0))
 	for k in steps + 1:
@@ -167,7 +175,7 @@ func _draw_rider_line(c: Vector2) -> void:
 		_stamp(data.trail_region, p, along.angle(), Vector2(data.dust_step * data.trail_overlap, data.trail_width),
 			Color(data.trail_color, data.trail_color.a * pf.y), false)
 		_puff(p + across * (ev.data.half_width * data.dust_side * (1.0 if k % 2 == 0 else -1.0)), data.puff_size * pf.x, pf.y, float(k))
-	if not AllyShowPlan.sweeping(u, data.sweep_time, 0.0):
+	if not AllyShowPlan.sweeping(u, data.sweep_time, AllyShowPlan.sweep_tail(data, half_run)):
 		return
 	var head := AllyShowPlan.sweep_offset(u, half_run, data.sweep_time)
 	var flip := along.x < 0.0
@@ -217,4 +225,5 @@ func _puff(at: Vector2, size: float, alpha: float, seed: float) -> void:
 func _stamp(region: Rect2, at: Vector2, ang: float, size: Vector2, col: Color, flip: bool) -> void:
 	draw_set_transform(at, ang, Vector2(-1.0 if flip else 1.0, 1.0))
 	draw_texture_rect_region(data.atlas, Rect2(-size * 0.5, size), region, col)
+	stamps += 1
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

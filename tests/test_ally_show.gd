@@ -162,11 +162,17 @@ func test_each_kind_draws_through_the_timeline() -> void:
 		ev.begin_warn()
 		ev.clock.warn = d.warn_time
 		var before := show.draws
+		var most := 0
 		for u: float in [-d.warn_time + 0.05, -d.show.fly_time * 0.5, -0.02]:
 			ev.clock.warn = -u
 			show._physics_process(0.0)
 			show.queue_redraw()
 			await get_tree().process_frame
+			most = maxi(most, show.stamps)
+		# 가장 바쁜 때 그린 칸: 배 = 자리마다 배+그림자+포탄, 기병 = 무리마다 몸+그림자, 신기전 = 자리 × 발 수
+		var want := {AllyShowData.Kind.SHIPS: ev.spots.size() * 3, AllyShowData.Kind.RIDERS: d.show.body_count * 2,
+			AllyShowData.Kind.ROCKETS: ev.spots.size() * d.show.shots_per_spot}
+		assert_int(most).override_failure_message("%s stamps %d" % [n, most]).is_greater_equal(want[d.show.kind])
 		ev.clock.warn = -1.0
 		ev.strike()
 		for i in 4:
@@ -186,5 +192,31 @@ func test_begin_follows_begin_warn_spots() -> void:
 	var foe := _enemy(Vector2(0, -300), false)
 	ev.begin_warn()
 	assert_array(Array(ev.show_node._spots)).is_equal(Array(ev.spots))  # 예고 자리를 같은 순간 붙잡는다 (틀 순서에 안 기댄다)
+	foe.free()
+	hz.free()
+
+
+## 독립 검토 12-13: 기병 무리는 줄 끝 밖에서 출발해 맨 뒤 무리까지 줄 끝 밖으로 빠져나간 뒤에 사라진다.
+func test_riders_start_and_end_beyond_the_line() -> void:
+	var d := _event("silla_cavalry").show
+	var half_run := 500.0 + d.body_width
+	var back := float(d.body_count - 1) * d.body_gap * 0.5
+	assert_float(AllyShowPlan.sweep_offset(-d.sweep_time * 0.5, half_run, d.sweep_time)).is_equal_approx(-half_run, 0.01)
+	var end := d.sweep_time * 0.5 + AllyShowPlan.sweep_tail(d, half_run)
+	assert_float(AllyShowPlan.sweep_offset(end, half_run, d.sweep_time) - back).is_greater_equal(half_run - 0.01)
+	assert_float(AllyShowPlan.after_window(d, half_run)).is_greater(end)
+
+
+func test_scatter_follows_the_spot_count() -> void:
+	var hz := _host()
+	var d := _event("gyeongbok_singijeon").duplicate() as BattleEventData
+	hz.setup([d] as Array[StageHazardData])
+	var ev := hz.get_child(0) as BattleEvent
+	var foe := _enemy(Vector2(0, -300), false)
+	ev.begin_warn()
+	assert_int(ev.show_node._jit.size()).is_equal(ev.spots.size() * d.show.shots_per_spot)
+	d.count = 2
+	ev.begin_warn()
+	assert_int(ev.show_node._jit.size()).is_equal(2 * d.show.shots_per_spot)
 	foe.free()
 	hz.free()

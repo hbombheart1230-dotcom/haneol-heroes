@@ -23,7 +23,7 @@ static func ship_sides(spots: PackedVector2Array, view: Rect2) -> PackedFloat32A
 ## 배 몸 가운데: 옆 가장자리에서 inset만큼 안쪽, 높이는 자리 높이 (화면 위아래 끝에 안 걸리게).
 static func ship_anchor(spot: Vector2, view: Rect2, side: float, size: Vector2, inset: float) -> Vector2:
 	var x := view.end.x - inset - size.x * 0.5 if side > 0.0 else view.position.x + inset + size.x * 0.5
-	var y := clampf(spot.y, view.position.y + size.y * 0.6, view.end.y - size.y * 0.6)
+	var y := clampf(spot.y, view.position.y + size.y * 0.6, view.end.y - size.y * 0.6)  # 몸 반높이 + 10% (돛·노가 화면 끝에 안 잘리게)
 	return Vector2(x, y)
 
 
@@ -67,21 +67,28 @@ static func body_alpha(u: float, warn_time: float, fade_in: float, hold: float, 
 	return clampf(1.0 - (u - hold) / maxf(fade_out, 0.01), 0.0, 1.0)
 
 
-## 연기 한 덩이: 나이 age(0 → life)에 크기 1 → grow, 진하기 1 → 0 (처음 15%는 빨리 차오름). 범위 밖이면 Vector2(-1, 0).
-static func puff(age: float, life: float, grow: float) -> Vector2:
+## 연기 한 덩이: 나이 age(0 → life)에 크기 1 → grow, 진하기 1 → 0 (앞 rise 비율 동안 빨리 차오름). 범위 밖이면 Vector2(-1, 0).
+static func puff(age: float, life: float, grow: float, rise: float = 0.15) -> Vector2:
 	if age < 0.0 or age > life or life <= 0.0:
 		return Vector2(-1.0, 0.0)
 	var t := age / life
-	var a := clampf(t / 0.15, 0.0, 1.0) * (1.0 - t)
+	var a := clampf(t / maxf(rise, 0.001), 0.0, 1.0) * (1.0 - t)
 	return Vector2(lerpf(1.0, grow, sqrt(t)), a)
 
 
-## 친 뒤 모습이 끝나는 때(초): 배·기병이 바래고, 연기·꽂힌 화살이 다 사라질 때까지.
-static func after_window(d: AllyShowData) -> float:
+## 기병 무리 맨 뒤가 머리보다 늦는 시간(초): 머리가 줄 끝 여유(half_run)에 닿은 뒤에도 뒤 무리가 다 빠져나갈 때까지 달린다.
+static func sweep_tail(d: AllyShowData, half_run: float) -> float:
+	var back := float(maxi(d.body_count, 1) - 1) * d.body_gap * 0.5
+	return back / maxf(half_run * 2.0 / maxf(d.sweep_time, 0.01), 1.0)
+
+
+## 친 뒤 모습이 끝나는 때(초): 배·기병이 바래고, 연기·꽂힌 화살·먼지가 다 사라질 때까지 (+ 한 틱 여유).
+## half_run = 기병 줄 반길이 + 몸 폭 (배·화살은 안 씀).
+static func after_window(d: AllyShowData, half_run: float = 0.0) -> float:
 	var w := maxf(d.puff_life, d.stuck_time)
 	match d.kind:
 		AllyShowData.Kind.SHIPS:
-			w = maxf(w, 0.3 + d.fade_out)
+			w = maxf(w, d.hold + d.fade_out)
 		AllyShowData.Kind.RIDERS:
-			w = maxf(w + d.sweep_time * 0.5, d.sweep_time * 0.5 + d.puff_life)
+			w = d.sweep_time * 0.5 + sweep_tail(d, half_run) + d.puff_life
 	return w + 0.05
