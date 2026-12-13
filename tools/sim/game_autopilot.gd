@@ -290,6 +290,7 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	var tell := TellLog.new()  # HH_AP_TELL=1: 예고 빈도·원거리 박자 [vs-tell] (12-09)
 	tell.start(self)
 	r["_tell"] = tell
+	r["_mv"] = BossMoveTally.new()  # 대장 기술별 셈 [boss-moves] (메인 12-14)
 	var tap := [0.0]
 	_tr.start()
 	var step := func() -> void:
@@ -315,7 +316,8 @@ func _one(st: StageTheme, hero_path: String, s: int, miss: float) -> Dictionary:
 	if r["result"] == "LOSE":
 		r["died"] = "boss" if r["boss_at"] >= 0.0 else "w%d" % (maxi(m.spawner.waves.index, 0) + 1) if m.spawner.waves else "?"
 	if r["boss_at"] >= 0.0:
-		print(BossBreakTally.line(hero_path.get_file().get_basename(), r))
+		var hn := hero_path.get_file().get_basename()  # 무력화 줄 + 대장 기술별 셈 줄 (메인 12-14, 셀 것 없으면 한 줄)
+		print(("%s\n%s" % [BossBreakTally.line(hn, r), (r["_mv"] as BossMoveTally).line(hn)]).strip_edges(false, true))
 	tally.write(r)
 	r["_tally"] = tally
 	tell.stop()
@@ -344,6 +346,7 @@ func _tick(m: Node, bot: StageSim, zh: ZoneHop, tally: VsTally, tap: Array, miss
 	for e: Enemy in list:  # 우두머리 묶임·무력화 기록 (핀 고정 점검 12-10, 기술 무력화 12-13)
 		if e.data and e.data.is_boss:
 			BossBreakTally.tick(e, r, dt, bot.player)
+			(r["_mv"] as BossMoveTally).tick(e)
 			break
 	if zh and zh.state != ZoneHop.State.FIGHT:  # 구역 넘기: 난간 자리로 걸어가 그쪽으로 내닫는다 (시뮬엔 없는 단계)
 		if zh.state == ZoneHop.State.AWAIT:  # 물결은 이미 깸 (남은 건 세운 것·깃발뿐일 수 있어 적 수는 안 본다)
