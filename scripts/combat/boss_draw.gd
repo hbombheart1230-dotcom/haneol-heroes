@@ -181,4 +181,4 @@ static func announce(d: EnemyAttackData, e: Enemy) -> void:
 	var fb := Feedback.instance
 	if fb == null or not is_instance_valid(e) or fb.fx == null or d.draw_name == "":
 		return
-	fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * e.size_mult * 2.4), d.draw_name, Ink.SEAL)
+	fb.fx.add_label(e.global_position + Vector2(0, -e.body_radius * EnemySprite.look(e) * 2.4), d.draw_name, Ink.SEAL)

@@ -131,6 +131,7 @@ func test_fail_recover_keeps_longer_hold() -> void:
 ## 마지막 칼을 그대로 알아보고(in_chain) 피하면 그로기.
 func test_one_x_chain_keeps_final_and_dodge_groggy() -> void:
 	HitRecordLog.force = true
+	GameSettings.test_toggles["commander_size"] = 2  # 1.1배 (기본은 12-13부터 기준표 = 판정 그대로)
 	TestToggles.apply()
 	var k := CommanderSize.art(BOSS)
 	assert_float(k).is_less(1.0)

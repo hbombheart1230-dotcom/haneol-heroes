@@ -37,6 +37,7 @@ attack = SubResource("Attack_slam")
 behaviour = ExtResource("gallop_beh")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.33
+art_scale = 1.016
 sprite_offset = Vector2(0, -44.94)
 rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 3.0

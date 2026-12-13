@@ -38,6 +38,7 @@ color = Color(0.75, 0.2, 0.25, 1)
 attack = SubResource("Attack_slam")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.33
+art_scale = 0.866
 sprite_offset = Vector2(0, -62)
 rim_color = Color(1, 0.72, 0.3, 0.9)
 rim_width = 3.0

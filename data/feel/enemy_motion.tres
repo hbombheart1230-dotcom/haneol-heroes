@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="EnemyMotionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/enemy_motion_data.gd" id="1_em"]
+[ext_resource type="Resource" path="res://data/feel/enemy_gait.tres" id="2_gait"]
 
 [resource]
 script = ExtResource("1_em")
+gait = ExtResource("2_gait")

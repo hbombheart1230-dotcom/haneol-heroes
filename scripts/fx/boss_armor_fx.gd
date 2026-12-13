@@ -20,6 +20,6 @@ static func on_blocked_hit(e: Enemy) -> void:
 		return
 	_last = now
 	_n += 1
-	var p := e.global_position + Vector2(float(_n % 3 - 1) * 30.0, -e.body_radius * e.size_mult * 0.9)  # 난수 안 씀
+	var p := e.global_position + Vector2(float(_n % 3 - 1) * 30.0, -e.body_radius * EnemySprite.look(e) * 0.9)  # 난수 안 씀
 	fb.fx.add_label(p, Loc.t("막힘"), BLOCK_COLOR, -1, 0.7)
 	fb.fx.add_spark(p + Vector2(0, -28), BLOCK_COLOR)

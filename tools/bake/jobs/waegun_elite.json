@@ -3,6 +3,7 @@
   "model": "res://assets/models/meshy/waegun_elite/animated.glb",
   "ortho_size": 2.4,
   "frame": 160,
+  "live3d_render_scale": 2.0,
   "style": "ink",
   "ink": {
     "inner_line": 0.1,
@@ -108,6 +109,24 @@
         6.5,
         7.1
       ]
+    }
+  ],
+  "live_clips": [
+    {
+      "key": "l1_attack",
+      "src": "Right-hand Sword Slash",
+      "loop": false,
+      "times": [
+        0.0,
+        0.1,
+        0.2,
+        0.33,
+        0.57,
+        0.93,
+        1.27
+      ],
+      "strike_i": 4,
+      "from": "res://assets/models/meshy/waegun_elite/animated_extra1.glb"
     }
   ]
 }

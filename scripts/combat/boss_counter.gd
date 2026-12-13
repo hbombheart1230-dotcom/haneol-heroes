@@ -47,10 +47,10 @@ static func tick(e: Enemy, sp: EnemySpawner, d: BossCounterData = DATA) -> void:
 static func cue_flash(e: Enemy, fx: FxLayer, target: Node2D, d: BossCounterData) -> void:
 	if d.cue_time <= 0.0 or GameTime.clock.is_valid():
 		return
-	var br := e.body_radius * e.size_mult
+	var br := e.body_radius * EnemySprite.look(e)  # 그림 크기를 따라 (크기 기준표 12-13)
 	fx.add_ring(e.global_position, br * d.cue_ring_k, d.cue_time, d.cue_color)
 	var to := (target.global_position - e.global_position) if target and is_instance_valid(target) else Vector2.RIGHT
-	var chest := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * e.size_mult * 0.6)
+	var chest := e.global_position + Vector2(0, (e.data.sprite_offset.y if e.data else -24.0) * EnemySprite.look(e) * 0.6)
 	fx.add_slash(chest, chest + to.normalized() * br * d.cue_glint_len, d.cue_glint_width, d.cue_time, d.cue_color)
 
 
@@ -77,7 +77,7 @@ static func on_skill_hit(en: Enemy, _skill: SkillDef, player: Player, d: BossCou
 			en.set_meta(LAST_REEL, now)
 	var fb := Feedback.instance
 	if fb and fb.fx:
-		fb.fx.add_label(en.global_position + Vector2(0, -en.body_radius * en.size_mult * 2.2), "받아쳤다!", d.color)
+		fb.fx.add_label(en.global_position + Vector2(0, -en.body_radius * EnemySprite.look(en) * 2.2), "받아쳤다!", d.color)
 
 
 ## 몸 금빛 번쩍 배율 (EnemySprite.flash_color, 창 동안만). 아니면 흰색(그대로).

@@ -39,6 +39,13 @@ static var _cache: EnemyMotionData
 @export var rate_jitter: float = 0.1
 @export var rhythm_groups: int = 3
 @export var leader_rate: float = 0.82
+@export_group("달리기 몸무게 (영웅과 같은 MoveBody, 12-13)")
+## 출발 숙임·멈춤 젖힘·디딤 눌림·걸음 떠오름 (EnemyGait). 비우면 끔.
+@export var gait: MoveBodyData
+## 이 빠르기 몫(move_speed 대비) 넘게 가면 '가는 중' — 넘어설 때 출발 숙임, 떨어질 때 멈춤 젖힘.
+@export var gait_go_ratio: float = 0.3
+## 그림 갱신이 건너뛴 물리 걸음을 한 번에 따라잡는 상한 (잡몹은 두 걸음에 한 번 갱신).
+@export var gait_max_catchup: int = 4
 
 
 static func get_default() -> EnemyMotionData:

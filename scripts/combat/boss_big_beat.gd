@@ -169,7 +169,7 @@ func _arm(a: EnemyAttack) -> void:
 		fb.play(&"gugak_kill", 0.0)  # 북 (파일이 있을 때만)
 		fb.add_trauma(fb.feel.poise_trauma * 0.5)
 		if fb.fx and data.label != "":
-			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * boss.size_mult * 2.4), data.label, Ink.SEAL)
+			fb.fx.add_label(boss.global_position + Vector2(0, -boss.body_radius * EnemySprite.look(boss) * 2.4), data.label, Ink.SEAL)
 
 
 ## 무력화 체크 성공 (BossBreakCheck): 필살을 접고 쓰러짐 창으로.

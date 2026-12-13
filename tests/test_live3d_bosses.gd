@@ -27,7 +27,8 @@ func test_boss_data_matches_bake_job() -> void:
 		assert_bool(d.model_path.begins_with("res://assets/live3d/%s/" % BOSSES[path])).is_true()
 		assert_int(d.frame).is_equal(int(job["frame"]))
 		assert_float(d.ortho_size).is_equal(float(job["ortho_size"]))
-		assert_float(d.render_scale).is_equal(2.0)  # 한산 대장과 같은 화질
+		assert_float(d.render_scale).is_equal(e.hires_render_scale if e.hires_render_scale > 0.0 else 2.0)  # 고해상 (12-13, 기본): S20 늘림 1.25 이하
+		assert_float(d.render_scale).is_less_equal(3.5)
 		assert_int(d.upper_bones.size()).is_greater(0)
 		for a in job["anims"]:
 			var c := d.clip(String(a["key"]))

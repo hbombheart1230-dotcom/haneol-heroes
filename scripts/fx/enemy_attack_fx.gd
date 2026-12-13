@@ -181,7 +181,7 @@ static func lands_on_self(d: EnemyAttackData) -> bool:
 
 
 static func _body(e: Enemy) -> float:
-	return e.body_radius * e.size_mult
+	return e.body_radius * EnemySprite.look(e)
 
 
 ## 그림 배율 = 벌 배율 × 덩치 (몸 반지름 / REF_BODY, 상·하한).

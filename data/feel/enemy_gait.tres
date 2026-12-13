@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MoveBodyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/move_body_data.gd" id="1_body"]
+
+[resource]
+resource_name = "적 달리기 몸무게"
+script = ExtResource("1_body")
+start_lean_deg = 6.0
+start_px = 3.0
+start_time = 0.16
+stop_lean_deg = 6.0
+stop_time = 0.2
+bob_px = 1.2
+step_squash = 0.965
