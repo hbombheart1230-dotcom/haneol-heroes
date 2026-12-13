@@ -228,3 +228,24 @@ func test_every_tagged_commander_move_matches_its_shape() -> void:
 			var line := d.kind == KIND.CHARGE or d.kind == KIND.THRUST or d.kind == KIND.PULL
 			assert_object(v.strip if line else v.decal).override_failure_message("%s %s" % [p, d.move_tag]).is_not_null()
 	assert_int(n).is_greater(200)  # 12-14: 250 (답 수는 behaviour 파일이라 안 셈)
+
+
+## 서랍 번호를 단 적은 모두 군대 색이 있는 벌을 쓴다 (12-14: 중장 '강하게' 벌 *_mid_fx에 move_ramp가 빠져 회색으로 나옴).
+func test_every_tagged_enemy_set_has_an_army_colour() -> void:
+	var n := 0
+	for f in DirAccess.get_files_at("res://data/enemies/"):
+		var fname := f.trim_suffix(".remap")
+		if not fname.ends_with(".tres"):
+			continue
+		var e := load("res://data/enemies/" + fname) as EnemyData
+		if e == null or e.attack_fx == null:
+			continue
+		for d in _attacks(e):
+			if d.move_tag != &"":
+				n += 1
+				assert_object(e.attack_fx.move_ramp).override_failure_message("%s %s" % [fname, e.attack_fx.resource_path]).is_not_null()
+				break
+	assert_int(n).is_greater_equal(3)  # 한산 셋 이상
+	for a in ["waegun", "north", "garden"]:
+		assert_object((load("res://data/vfx/enemy/%s_mid_fx.tres" % a) as EnemyFxSet).move_ramp).is_same(
+			load("res://data/vfx/ramp/army_%s.tres" % a))
