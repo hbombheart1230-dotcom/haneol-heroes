@@ -1479,3 +1479,11 @@ msgstr "Paw Swipe"
 #: data/enemies/mukpodo_squirrel.tres (묵포공 ② 거리 기술, 도감용, 메인 12-13)
 msgid "그림 폭 접기"
 msgstr "Scroll Fold"
+
+#: data/enemies/cc_frog.tres (오이당 ① 기본기, 도감용, 메인 12-13)
+msgid "앞발 후려치기"
+msgstr "Paw Slap"
+
+#: data/enemies/cc_frog.tres (오이당 ② 거리 기술, 도감용, 메인 12-13)
+msgid "끈끈이 침"
+msgstr "Sticky Spit"
