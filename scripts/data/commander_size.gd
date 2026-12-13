@@ -16,6 +16,8 @@ const PATH := "res://data/feel/commander_size.tres"
 @export var tier_look: bool = true
 @export var elite_look_mult: float = 1.07
 @export var mid_look_mult: float = 1.08
+## 등급 배율로 올린 3D render_scale의 상한 (크기 기준표와 같은 3.5).
+@export var hires_cap: float = 3.5
 
 static var _data: CommanderSize
 
@@ -57,7 +59,7 @@ static func hires(d: EnemyData, base: float = 0.0) -> float:
 	var hr := d.hires_render_scale if d.hires_render_scale > 0.0 else base
 	if is_equal_approx(t, 1.0) or hr <= 0.0:
 		return d.hires_render_scale
-	return minf(ceilf(hr * t * 32.0 - 0.001) / 32.0, 3.5)  # 상한 3.5 (크기 기준표와 같게)
+	return minf(ceilf(hr * t * 32.0 - 0.001) / 32.0, _data.hires_cap)
 
 
 static func standard() -> bool:

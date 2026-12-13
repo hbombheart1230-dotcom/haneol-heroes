@@ -9,3 +9,4 @@ blade_kinds = Array[int]([3, 6])
 tier_look = true
 elite_look_mult = 1.07
 mid_look_mult = 1.08
+hires_cap = 3.5
