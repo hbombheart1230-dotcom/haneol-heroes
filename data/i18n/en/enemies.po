@@ -1487,3 +1487,35 @@ msgstr "Paw Slap"
 #: data/enemies/cc_frog.tres (오이당 ② 거리 기술, 도감용, 메인 12-13)
 msgid "끈끈이 침"
 msgstr "Sticky Spit"
+
+#: data/enemies/noryang_shimazu.tres (시마즈 ② 거리 기술, 도감용, 메인 12-14)
+msgid "어깨 밀어 돌진"
+msgstr "Shoulder Charge"
+
+#: data/enemies/noryang_shimazu.tres (2단계 외침, 12-14)
+msgid "밀고 나간다!"
+msgstr "Push through!"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "물러서는 척 매복"
+msgstr "Feigned Retreat Ambush"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "내려찍기"
+msgstr "Overhead Smash"
+
+#: data/enemies/draw/shimazu_four_pool.tres:draw_name
+msgid "베고 내려찍기"
+msgstr "Cut and Smash"
+
+#: data/enemies/tsushima_pirate_chief.tres (소다 ① 기본기, 도감용, 메인 12-14)
+msgid "해적칼 쓸기"
+msgstr "Pirate Cutlass Sweep"
+
+#: data/enemies/tsushima_pirate_chief.tres (소다 ② 거리 기술, 도감용, 메인 12-14)
+msgid "올가미 던지기"
+msgstr "Snare Throw"
+
+#: data/enemies/draw/soda_four_pool.tres:draw_name
+msgid "쓸고 돌진"
+msgstr "Sweep and Charge"

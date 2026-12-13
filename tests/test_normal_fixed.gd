@@ -27,7 +27,7 @@ func test_normal_boss_draws_zero_at_every_smarts_level() -> void:
 func test_hard_still_draws_on_deep_chapter() -> void:
 	var b := load("res://data/enemies/noryang_shimazu.tres") as EnemyData
 	var pool := b.boss_feel.draw_pool
-	var n := BossDraw.draws_for(pool, 4)
+	var n := BossDraw.draws_on(pool, 4, 1)  # 어려움 (4기술 대장은 난이도 표 draws_by_mode)
 	assert_int(n).is_greater(0)
 	assert_int(BossDraw.picks_of(BossDraw.apply(b, 7, -1, 4, 1)).size()).is_equal(n)
 

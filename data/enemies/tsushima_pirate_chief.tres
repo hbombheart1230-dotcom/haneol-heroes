@@ -15,9 +15,8 @@
 [ext_resource type="Resource" path="res://data/enemies/weight/elite.tres" id="hit_weight"]
 [ext_resource type="Resource" path="res://data/enemies/feel/boss_chase_dash.tres" id="chase_dash"]
 [ext_resource type="Resource" path="res://assets/sprites/tsushima_chief/tsushima_chief.tres" id="3_sheet"]
-[ext_resource type="Resource" path="res://data/enemies/draw/tsushima_chief_pool.tres" id="draw_pool"]
+[ext_resource type="Resource" path="res://data/enemies/draw/soda_four_pool.tres" id="draw_pool"]
 [ext_resource type="Resource" path="res://data/stages/looks/tsushima_storm.tres" id="look_storm"]
-[ext_resource type="Script" path="res://scripts/data/attack_level_data.gd" id="lvl"]
 [ext_resource type="Script" path="res://scripts/data/enemy_trait_data.gd" id="rd_trait"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_data.gd" id="bb_boss_mark_data"]
 [ext_resource type="Script" path="res://scripts/data/big_beat_data.gd" id="bb_big_beat_data"]
@@ -26,28 +25,20 @@
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_jar.tres" id="fx_tsushima_mark"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_smoke_ring.tres" id="sd_smoke_vfx"]
 [ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_jar_ring.tres" id="sd_jar_vfx"]
-
-[sub_resource type="Resource" id="T_slam"]
-script = ExtResource("2_attack")
-kind = 0
-anim = &"attack"
-live_anim = &"l_chop"
-trigger_range = 200.0
-windup = 1.0
-radius = 120.0
-damage = 25
-cooldown = 1.7
-recovery = 1.1
-bypass_cap = true
-strike_sfx = &"e_heavy"
+[ext_resource type="Resource" path="res://data/vfx/enemy/tsushima_smoke_puff.tres" id="sd_smoke_puff"]
+[ext_resource type="Resource" path="res://data/combat/boss_frame_soda.tres" id="frame"]
+[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_c.tres" id="5_wako_c"]
+[ext_resource type="Resource" path="res://data/enemies/tsushima_wako_heavy.tres" id="5_wako_heavy"]
 
 [sub_resource type="Resource" id="T_sweep"]
 script = ExtResource("2_attack")
 kind = 3
+move_name = "해적칼 쓸기"
 counter_cue = true
+momentum_big = true
 anim = &"attack2"
 live_anim = &"l_sweep"
-trigger_range = 220.0
+trigger_range = 280.0
 windup = 0.85
 radius = 240.0
 angle_degrees = 140.0
@@ -57,21 +48,79 @@ recovery = 1.0
 bypass_cap = true
 strike_sfx = &"e_swing"
 
-[sub_resource type="Resource" id="T_charge"]
+[sub_resource type="Resource" id="T_sweep2b"]
 script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-live_anim = &"l_charge"
-trigger_range = 300.0
-windup = 0.9
-length = 460.0
-width = 110.0
-miss_overshoot = 80.0
-miss_recovery = 0.8
+kind = 3
+move_name = "해적칼 쓸기"
+anim = &"attack2"
+live_anim = &"l_sweep"
+trigger_range = 280.0
+windup = 0.85
+radius = 240.0
+angle_degrees = 140.0
 damage = 20
-cooldown = 2.0
-recovery = 0.3
+cooldown = 1.6
+recovery = 1.0
 bypass_cap = true
+strike_sfx = &"e_swing"
+
+[sub_resource type="Resource" id="T_sweep2"]
+script = ExtResource("2_attack")
+kind = 3
+move_name = "해적칼 쓸기"
+counter_cue = true
+momentum_big = true
+anim = &"attack2"
+live_anim = &"l_sweep"
+trigger_range = 280.0
+windup = 0.85
+radius = 240.0
+angle_degrees = 140.0
+damage = 20
+cooldown = 1.6
+recovery = 0.35
+bypass_cap = true
+strike_sfx = &"e_swing"
+follow_up = SubResource("T_sweep2b")
+follow_gap = 0.35
+
+[sub_resource type="Resource" id="T_snare"]
+script = ExtResource("2_attack")
+kind = 6
+move_name = "올가미 던지기"
+anim = &"attack2"
+live_anim = &"l_thrust"
+trigger_range = 480.0
+windup = 0.8
+length = 460.0
+width = 70.0
+damage = 10
+cooldown = 3.0
+recovery = 0.8
+bypass_cap = true
+reuse_after = 10.0
+root_time = 0.8
+draw_tags = PackedStringArray("control", "root")
+resource_name = "read_far"
+
+[sub_resource type="Resource" id="T_jar"]
+script = ExtResource("2_attack")
+kind = 0
+move_name = "화약 항아리"
+move_rank = 1
+impact_vfx = ExtResource("sd_jar_vfx")
+anim = &"shout"
+live_anim = &"l_cast"
+trigger_range = 700.0
+windup = 1.0
+radius = 130.0
+damage = 22
+cooldown = 3.2
+recovery = 0.4
+bypass_cap = true
+reuse_after = 18.0
+min_range = 150.0
+strike_sfx = &"e_heavy"
 
 [sub_resource type="Resource" id="T_ambush"]
 script = ExtResource("2_attack")
@@ -92,82 +141,6 @@ spawn_gap = 220.0
 spawn_arc = 140.0
 draw_tags = PackedStringArray("summon")
 
-[sub_resource type="Resource" id="T_snare"]
-script = ExtResource("2_attack")
-kind = 6
-anim = &"attack2"
-live_anim = &"l_thrust"
-trigger_range = 480.0
-windup = 0.8
-length = 460.0
-width = 70.0
-damage = 10
-cooldown = 3.0
-recovery = 0.4
-bypass_cap = true
-root_time = 0.8
-follow_up = SubResource("T_slam")
-follow_gap = 0.4
-draw_tags = PackedStringArray("control", "root")
-resource_name = "read_far"
-
-[sub_resource type="Resource" id="T_sweep_charge"]
-script = ExtResource("2_attack")
-kind = 3
-anim = &"attack2"
-live_anim = &"l_sweep"
-trigger_range = 220.0
-windup = 0.85
-radius = 240.0
-angle_degrees = 140.0
-damage = 20
-cooldown = 1.6
-recovery = 0.35
-bypass_cap = true
-strike_sfx = &"e_swing"
-follow_up = SubResource("T_charge")
-follow_gap = 0.35
-
-[sub_resource type="Resource" id="T_jar"]
-script = ExtResource("2_attack")
-kind = 0
-move_name = "화약 항아리"
-move_rank = 1
-impact_vfx = ExtResource("sd_jar_vfx")
-anim = &"shout"
-live_anim = &"l_cast"
-trigger_range = 700.0
-windup = 1.0
-radius = 130.0
-damage = 22
-cooldown = 3.2
-recovery = 0.4
-bypass_cap = true
-min_range = 280.0
-strike_sfx = &"e_heavy"
-follow_up = SubResource("T_sweep")
-follow_gap = 0.4
-
-[sub_resource type="Resource" id="T_jar_charge"]
-script = ExtResource("2_attack")
-kind = 0
-move_name = "화약 항아리"
-move_rank = 1
-impact_vfx = ExtResource("sd_jar_vfx")
-anim = &"shout"
-live_anim = &"l_cast"
-trigger_range = 700.0
-windup = 1.0
-radius = 130.0
-damage = 22
-cooldown = 3.2
-recovery = 0.4
-bypass_cap = true
-min_range = 280.0
-strike_sfx = &"e_heavy"
-follow_up = SubResource("T_charge")
-follow_gap = 0.4
-
 [sub_resource type="Resource" id="T_ambush3"]
 script = ExtResource("2_attack")
 kind = 0
@@ -185,128 +158,13 @@ spawn_cap = 3
 spawn_count = 3
 spawn_gap = 220.0
 spawn_arc = 200.0
-follow_up = SubResource("T_slam")
-follow_gap = 0.4
 draw_tags = PackedStringArray("summon")
-
-[sub_resource type="Resource" id="T_slam_sweep"]
-script = ExtResource("2_attack")
-kind = 0
-anim = &"attack"
-live_anim = &"l_chop"
-trigger_range = 200.0
-windup = 1.0
-radius = 120.0
-damage = 25
-cooldown = 1.7
-recovery = 0.35
-bypass_cap = true
-strike_sfx = &"e_heavy"
-follow_up = SubResource("T_sweep")
-follow_gap = 0.35
-
-[sub_resource type="Resource" id="T_snare_hell"]
-script = ExtResource("2_attack")
-kind = 6
-anim = &"attack2"
-live_anim = &"l_thrust"
-trigger_range = 480.0
-windup = 0.8
-length = 460.0
-width = 70.0
-damage = 10
-cooldown = 3.0
-recovery = 0.4
-bypass_cap = true
-root_time = 0.8
-follow_up = SubResource("T_slam_sweep")
-follow_gap = 0.4
-draw_tags = PackedStringArray("control", "root")
-
-[sub_resource type="Resource" id="T_ambush_hell"]
-script = ExtResource("2_attack")
-kind = 0
-anim = &"shout"
-live_anim = &"l_shout"
-trigger_range = 600.0
-windup = 0.9
-radius = 0.0
-damage = 0
-cooldown = 4.0
-recovery = 0.4
-bypass_cap = true
-spawn_on_strike = ExtResource("5_soldier")
-spawn_cap = 3
-spawn_count = 3
-spawn_gap = 220.0
-spawn_arc = 200.0
-follow_up = SubResource("T_snare_hell")
-follow_gap = 0.4
-draw_tags = PackedStringArray("summon")
-
-[sub_resource type="Resource" id="T_far_read_follow"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-live_anim = &"l_charge"
-trigger_range = 700.0
-windup = 0.9
-length = 620.0
-width = 110.0
-miss_overshoot = 80.0
-miss_recovery = 0.8
-damage = 20
-cooldown = 2.4
-recovery = 0.3
-bypass_cap = true
-min_range = 320.0
-
-[sub_resource type="Resource" id="T_far_read_level"]
-script = ExtResource("lvl")
-follow_by_level = Array[ExtResource("2_attack")]([null, SubResource("T_far_read_follow"), SubResource("T_far_read_follow")])
-follow_by_level_gap = 0.4
-
-[sub_resource type="Resource" id="T_far"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-live_anim = &"l_charge"
-trigger_range = 700.0
-windup = 0.9
-length = 620.0
-width = 110.0
-miss_overshoot = 80.0
-miss_recovery = 0.8
-damage = 20
-cooldown = 2.4
-recovery = 0.3
-bypass_cap = true
-min_range = 320.0
-level_up = SubResource("T_far_read_level")
-
-[sub_resource type="Resource" id="T_far_cut"]
-script = ExtResource("2_attack")
-kind = 4
-anim = &"charge"
-live_anim = &"l_charge"
-trigger_range = 700.0
-windup = 0.9
-length = 620.0
-width = 110.0
-miss_overshoot = 80.0
-miss_recovery = 0.8
-damage = 20
-cooldown = 2.4
-recovery = 0.3
-bypass_cap = true
-min_range = 320.0
-follow_up = SubResource("T_sweep")
-follow_gap = 0.35
 
 [sub_resource type="Resource" id="Phase_2"]
 script = ExtResource("4_phase")
 hp_frac = 0.66
-patterns = Array[ExtResource("2_attack")]([SubResource("T_slam"), SubResource("T_sweep_charge"), SubResource("T_charge"), SubResource("T_ambush"), SubResource("T_snare"), SubResource("T_jar"), SubResource("T_far")])
+patterns = Array[ExtResource("2_attack")]([SubResource("T_sweep2"), SubResource("T_snare"), SubResource("T_jar"), SubResource("T_ambush")])
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_wako_c"), ExtResource("5_wako_heavy")])
 invuln_time = 1.8
 seal_label = "불을 질러라!"
 stagger_gauge_mult = 1.5
@@ -315,7 +173,8 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_3"]
 script = ExtResource("4_phase")
 hp_frac = 0.33
-patterns = Array[ExtResource("2_attack")]([SubResource("T_ambush3"), SubResource("T_jar_charge"), SubResource("T_snare"), SubResource("T_sweep_charge"), SubResource("T_slam"), SubResource("T_far_cut")])
+patterns = Array[ExtResource("2_attack")]([SubResource("T_sweep2"), SubResource("T_snare"), SubResource("T_jar"), SubResource("T_ambush3")])
+summon = Array[ExtResource("1_enemy")]([ExtResource("5_wako_c"), ExtResource("5_wako_heavy")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "숲으로 끌어들여라!"
@@ -326,7 +185,7 @@ seal_art = ExtResource("art_seal")
 [sub_resource type="Resource" id="Phase_hell"]
 script = ExtResource("4_phase")
 hp_frac = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("T_ambush_hell"), SubResource("T_jar_charge"), SubResource("T_sweep_charge"), SubResource("T_charge"), SubResource("T_far_cut")])
+patterns = Array[ExtResource("2_attack")]([SubResource("T_sweep2"), SubResource("T_snare"), SubResource("T_jar"), SubResource("T_ambush3")])
 cooldown_mult = 0.75
 invuln_time = 1.8
 seal_label = "비바람 속으로!"
@@ -338,8 +197,8 @@ look_fade = 2.0
 
 [sub_resource type="Resource" id="Beat_jars_marks"]
 script = ExtResource("bb_boss_mark_data")
-count = 3
-spread = 190.0
+count = 6
+spread = 260.0
 radius = 85.0
 top_vfx = ExtResource("fx_tsushima_mark")
 
@@ -364,6 +223,7 @@ kind = 0
 move_name = "연막 낙하"
 move_rank = 2
 impact_vfx = ExtResource("sd_smoke_vfx")
+smoke_vfx = ExtResource("sd_smoke_puff")
 anim = &"attack"
 trigger_range = 2000.0
 windup = 1.4
@@ -382,14 +242,13 @@ resource_name = "beat_smoke_leap"
 [sub_resource type="Resource" id="BigBeat"]
 script = ExtResource("bb_big_beat_data")
 attack = SubResource("Beat_smoke_leap")
-label = "연기를 피워라!"
+label = "연막 낙하"
 down_time = 2.0
 
 [sub_resource type="Resource" id="Boss_feel"]
 script = ExtResource("7_feel")
 break_gauge_mult = 1.0
 big_beat = SubResource("BigBeat")
-smarts_follow = SubResource("T_sweep")
 frenzy = ExtResource("frenzy")
 lane_flanks = ExtResource("flanks")
 finale_time = 3.9
@@ -405,6 +264,7 @@ cap_counts_group = false
 chase_speed = 260.0
 chase_dash = ExtResource("chase_dash")
 draw_pool = ExtResource("draw_pool")
+frame = ExtResource("frame")
 extra_phase = SubResource("Phase_hell")
 
 [sub_resource type="Resource" id="Read_dash"]
@@ -461,7 +321,7 @@ reach_px = 26.0
 color = Color(0.7, 0.55, 0.2, 1)
 knockback_scale = 0.1
 stun_scale = 0.3
-patterns = Array[ExtResource("2_attack")]([SubResource("T_slam"), SubResource("T_sweep"), SubResource("T_charge"), SubResource("T_ambush"), SubResource("T_snare"), SubResource("T_far")])
+patterns = Array[ExtResource("2_attack")]([SubResource("T_sweep"), SubResource("T_snare"), SubResource("T_jar"), SubResource("T_ambush")])
 phases = Array[ExtResource("4_phase")]([SubResource("Phase_2"), SubResource("Phase_3")])
 is_boss = true
 boss_hp_by_hero = {

@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 ## 공통 규칙은 BossRuleCheck (쏠 때 서 있지 않음·제어 하나·보통 고정·묶음 금지 짝). 여기는 두 우두머리만의 약속.
 
 const TSUSHIMA := "res://data/enemies/tsushima_pirate_chief.tres"
+const OLD_T := "res://tests/data/soda_19_2e.tres"  # 옛 소다 (12-14 4기술 전): 쇠사슬→내려찍기·매복·화약 단지 장치 시험, 4기술은 test_soda_four_skills
 const FOUR := "res://data/enemies/four_garrisons_chief.tres"
 const HOUND := "res://data/enemies/four_garrisons_hound.tres"
 const ANY_T := "res://data/enemies/draw/tsushima_chief/stair_leap.tres"
@@ -33,7 +34,7 @@ func test_both_bosses_follow_the_common_rules() -> void:
 
 ## 두목 제어: 쇠사슬 묶기 (THRUST, 1초 이하) → 큰 칼 내려찍기. 내려찍기 예고가 묶기보다 길어 끊지 않아도 맞기 전에 풀린다.
 func test_pirate_chain_roots_then_slams_after_the_root_ends() -> void:
-	var d := load(TSUSHIMA) as EnemyData
+	var d := load(OLD_T) as EnemyData
 	var c := _find(d, func(a: EnemyAttackData) -> bool: return "control" in a.draw_tags)
 	assert_int(c.kind).is_equal(EnemyAttackData.Kind.THRUST)
 	assert_bool("root" in c.draw_tags).is_true()
@@ -45,12 +46,12 @@ func test_pirate_chain_roots_then_slams_after_the_root_ends() -> void:
 
 ## 장치 숲 매복: 영웅 뒤 호에 세운다 (보스 쪽은 빈틈), 3국면은 셋.
 func test_pirate_ambush_stands_behind_the_hero() -> void:
-	var d := load(TSUSHIMA) as EnemyData
+	var d := load(OLD_T) as EnemyData
 	var amb := _find(d, func(a: EnemyAttackData) -> bool: return "summon" in a.draw_tags and a.spawn_count == 2)
 	assert_float(amb.spawn_arc).is_between(1.0, 180.0)
 	var three := _find(d, func(a: EnemyAttackData) -> bool: return "summon" in a.draw_tags and a.spawn_count == 3)
 	assert_bool(d.phases[1].patterns.has(three)).is_true()
-	var r := DrawRig.make(self, TSUSHIMA, ANY_T, 400.0)
+	var r := DrawRig.make(self, OLD_T, ANY_T, 400.0)
 	var e: Enemy = r[0]
 	var p: Player = r[1]
 	var sp: EnemySpawner = r[2]
@@ -67,7 +68,7 @@ func test_pirate_ambush_stands_behind_the_hero() -> void:
 
 ## 2국면 화약 단지: 원 하나, 멀 때만, 끝에 근접 이어치기 (던지는 원거리 R3·R4). 바탕 묶기와 금지 짝(multi)이 아니다.
 func test_pirate_powder_jar_only_far_then_melee() -> void:
-	var d := load(TSUSHIMA) as EnemyData
+	var d := load(OLD_T) as EnemyData
 	var jar := _find(d, func(a: EnemyAttackData) -> bool: return a.kind == EnemyAttackData.Kind.SLAM and a.min_range >= 280.0 and a.windup <= 1.0)
 	assert_object(jar).is_not_null()
 	assert_object(jar.marks).is_null()

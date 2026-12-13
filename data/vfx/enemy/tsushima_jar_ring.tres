@@ -16,4 +16,4 @@ decal_layers = 1
 glow = 0.0
 flicker = 0.6
 twist = 0.4
-art_fill = 0.6
+art_fill = 0.75

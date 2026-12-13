@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## 이어치기 난이도 문 (EnemyAttackData.follow_min_level, BossLevels): 보통에선 이어치기를 떼고 때릴 틈(solo_recovery)을,
 ## 어려움부터는 원래 이어치기 그대로 (규칙 build/plan/boss_difficulty_tools_12-04.md — 이어치기는 어려움 수단, 노량 시마즈 12-05).
 
-const SHIMAZU := "res://data/enemies/noryang_shimazu.tres"
+const SHIMAZU := "res://tests/data/shimazu_19_2e.tres"  # 옛 시마즈 (가르기↔내려찍기 이음 장치) — 4기술 시마즈는 보통·어려움 모두 홑공격
 
 
 func _boss(min_level: int) -> EnemyData:
