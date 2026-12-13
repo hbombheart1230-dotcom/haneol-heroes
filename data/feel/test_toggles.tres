@@ -6,8 +6,8 @@
 [ext_resource type="Resource" path="res://data/enemies/waki/mode_vfast.tres" id="4_vfast"]
 [ext_resource type="Resource" path="res://data/heroes/rally/gwanggaeto.tres" id="5_gw_rally"]
 [ext_resource type="Resource" path="res://data/heroes/poise/gwanggaeto.tres" id="6_gw_poise"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx_now.tres" id="7_waki_fx_now"]
-[ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx.tres" id="8_waki_fx"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx.tres" id="7_waki_fx_now"]
+[ext_resource type="Resource" path="res://data/vfx/enemy/waki_fx_bright.tres" id="8_waki_fx"]
 
 [resource]
 script = ExtResource("1_tt")
@@ -34,7 +34,7 @@ items = Array[Dictionary]([{
 "res": "res://data/feel/commander_size.tres",
 "values": [-1.0, 0.0, 0.68]
 }, {
-"default": 1,
+"default": 0,
 "id": &"waki_fx_look",
 "label": "와키 효과",
 "names": ["지금", "밝게"],

@@ -85,7 +85,8 @@ func test_flag_burst_hollow_centre() -> void:
 	assert_float(img.get_pixel(32, 12).a + img.get_pixel(12, 32).a).is_greater(0.3)
 
 
-## 밝게 (메인 12-13, 사용자 '추천'): 어두운 바다 위에서 묻히지 않게 — 밝은 보라 그림(waki_bright, 흰 심) + 빛 2배 이상, 시험 스위치로 '지금'과 비교.
+## 밝게 (메인 12-13, 사용자 '추천'): 밝은 보라 그림(waki_bright, 흰 심) + 빛 2배 이상. 사용자 12-14 판정 '지금이 낫다, 묵직하고' → 기본은 지금, 밝게는 시험 스위치 선택지로만.
+const BRIGHT := "res://data/vfx/enemy/waki_fx_bright.tres"
 func _vfx(s: EnemyFxSet) -> Array[SkillVfxData]:
 	var out: Array[SkillVfxData] = []
 	for p in s.get_property_list():
@@ -100,8 +101,8 @@ func _vfx(s: EnemyFxSet) -> Array[SkillVfxData]:
 
 
 func test_bright_set_is_brighter_than_now() -> void:
-	var bright := load(SET) as EnemyFxSet
-	var now := load("res://data/vfx/enemy/waki_fx_now.tres") as EnemyFxSet
+	var bright := load(BRIGHT) as EnemyFxSet
+	var now := load(SET) as EnemyFxSet
 	var g_now := 0.0
 	var g_bright := 0.0
 	for v: SkillVfxData in _vfx(now):
@@ -141,4 +142,7 @@ func test_toggle_compares_now_and_bright() -> void:
 	var hit := tt.items.filter(func(it: Dictionary) -> bool: return it["id"] == &"waki_fx_look")
 	assert_int(hit.size()).is_equal(1)
 	assert_array(hit[0]["names"]).contains_exactly(["지금", "밝게"])
-	assert_str((hit[0]["values"][1] as Resource).resource_path).is_equal(SET)
+	assert_int(hit[0]["default"]).is_equal(0)  # 사용자 12-14: 지금이 기본
+	assert_str((hit[0]["values"][0] as Resource).resource_path).is_equal(SET)
+	assert_str((hit[0]["values"][1] as Resource).resource_path).is_equal(BRIGHT)
+	assert_str((load("res://data/enemies/waegun_commander.tres") as Resource).get("attack_fx").resource_path).is_equal(SET)
