@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_attack_data.gd" id="6_atk"]
 [ext_resource type="Resource" path="res://data/enemies/draw/noryang_mid/hook_pull.tres" id="s0"]
 [ext_resource type="Resource" path="res://data/enemies/draw/noryang_mid/powder_jars.tres" id="s1"]
-[ext_resource type="Resource" path="res://data/enemies/draw/noryang_mid/far_throw.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/enemies/draw/noryang_mid/ninja_rush.tres" id="s2"]
 
 [resource]
 script = ExtResource("1_pool")
