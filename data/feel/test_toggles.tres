@@ -150,4 +150,12 @@ items = Array[Dictionary]([{
 "prop": "live3d",
 "res": "res://data/feel/elite_art.tres",
 "values": [true, false]
+}, {
+"default": 0,
+"id": &"fling_ink",
+"label": "날아가는 몸 테두리",
+"names": ["먹빛", "지금"],
+"prop": "kill_ink",
+"res": "res://data/feel/enemy_fling.tres",
+"values": [true, false]
 }])
