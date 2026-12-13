@@ -20,9 +20,13 @@ static func to(a: EnemyAttack, d: EnemyAttackData) -> bool:
 	return true
 
 
-## 받아치기 자세 → 반격 (HitCounter): 같은 공격 연속 문을 그대로 지난다 (to와 같음, 큰 박자 잠금 중엔 안 함).
+## 받아치기 자세 → 반격 (HitCounter): 자세에 매인 수라 이어치기(follow_up)처럼 같은 공격 연속 문 밖 (검토 12-13).
+## 큰 박자를 끼운 동안은 안 함.
 static func counter(a: EnemyAttack, d: EnemyAttackData) -> bool:
-	return to(a, d)
+	if a == null or d == null or a.has_meta(BossBigBeat.LOCK):
+		return false
+	a.data = d
+	return true
 
 
 ## 바꿔 끼웠던(못 나간) 답 공격을 원래 d로 되돌린다. d는 보통 고르기가 이미 바로 전 종류를 피해 고른 것이라 그대로 되지만,

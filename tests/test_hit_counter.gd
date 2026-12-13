@@ -74,9 +74,56 @@ func test_default_off_leaves_other_attacks_alone() -> void:
 	assert_bool(HitCounter.on_hit(b)).is_false()
 
 
+## 자세를 다시 예고 중으로 (막는 상태를 먼저 건 뒤 — 무력화·잠금이 예고 시작을 막을 수 있어 직접 놓는다).
+func _force_stance(b: Enemy) -> EnemyAttackData:
+	var s := _stance()
+	b.attack.data = s
+	b.attack.state = EnemyAttack.State.WINDUP
+	return s
+
+
+func test_counter_goes_even_when_last_attack_was_same_kind() -> void:
+	var b := rig.boss()
+	var s := _stance()
+	var other := EnemyAttackData.new()
+	other.kind = EnemyAttackData.Kind.PULL
+	b.attack.set_patterns([s, other])  # 고르는 보스 (공격 둘 이상: 같은 종류 문이 켜짐)
+	b.attack.data = s
+	b.attack.last_kind = int(EnemyAttackData.Kind.CONE)  # 바로 전에 친 것도 부채꼴
+	assert_bool(b.attack.begin_windup(b.global_position, rig.player)).is_true()
+	assert_bool(HitCounter.on_hit(b)).is_true()
+	assert_object(b.attack.data).is_same(s.on_hit_counter)
+
+
 func test_not_while_broken() -> void:
-	var b := _boss_in_stance()
-	BossBreak.open(b)
-	if not BossBreak.broken(b):  # 예고 중이면 무력화가 친 뒤로 밀림 — 그때는 자세가 이미 거둬진 것과 같게 본다
-		b.attack.cancel()
+	var b := rig.boss()
+	BossBreak.open(b)  # 준비 중이라 곧장 무력화
+	assert_bool(BossBreak.broken(b)).is_true()
+	var s := _force_stance(b)
 	assert_bool(HitCounter.on_hit(b)).is_false()
+	assert_object(b.attack.data).is_same(s)
+
+
+func test_not_while_stunned() -> void:
+	var b := rig.boss(load("res://data/enemies/waegun_soldier.tres") as EnemyData)  # 우두머리는 기절 면역 — 기절하는 졸병으로
+	b.stun(2.0)
+	assert_bool(b.is_stunned()).is_true()
+	var s := _force_stance(b)
+	assert_bool(HitCounter.on_hit(b)).is_false()
+	assert_object(b.attack.data).is_same(s)
+
+
+func test_not_while_big_beat_locked() -> void:
+	var b := rig.boss()
+	var s := _force_stance(b)
+	b.attack.set_meta(BossBigBeat.LOCK, s)
+	assert_bool(HitCounter.on_hit(b)).is_false()
+	assert_object(b.attack.data).is_same(s)
+
+
+func test_no_hero_leaves_stance_alone() -> void:
+	var b := rig.boss()
+	var s := _force_stance(b)
+	b.target = null  # 영웅이 없으면 반격 없음 — 자세 그대로
+	assert_bool(HitCounter.on_hit(b)).is_false()
+	assert_object(b.attack.data).is_same(s)

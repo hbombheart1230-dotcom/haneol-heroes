@@ -87,7 +87,7 @@ enum Kind { SLAM, SHOOT, SHOCKWAVE, CONE, CHARGE, PULL, THRUST }
 ## 우두머리 카운터 신호 (BossCounter): 켜면 예고 시작 때 금빛 창이 열려 그 안에 맞은 반격이 무력화를 크게 깎는다.
 @export var counter_cue: bool = false
 ## 받아치기 자세 (HitCounter, 12-13 공용): 이 공격 예고(자세) 중 영웅에게 맞으면 곧장 이 반격으로 넘어간다 (반격 자기 예고로 다시 시작).
-## 안 맞으면 아무 일 없음. 비면 끔. 반격은 자세와 같은 종류(kind)로 두면 같은 공격 연속 문(AttackSwap)에 안 걸린다.
+## 안 맞으면 아무 일 없음. 비면 끔. 반격은 이어치기처럼 같은 공격 연속 문 밖 (AttackSwap.counter).
 @export var on_hit_counter: EnemyAttackData
 
 @export_group("소리·이펙트 (타격감 2차 E1)")
