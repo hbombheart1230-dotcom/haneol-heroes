@@ -15,8 +15,8 @@ const HIRES := {
 	"res://data/enemies/mukpodo_squirrel.tres": 3.40625,
 	"res://data/enemies/myeongnyang_kurushima.tres": 3.5,
 }
-## 4기술로 줄인 대장의 서로 다른 3D 동작 수 (12-13 북방2: 오시와케 = 베기·돌진·외침·찌르기).
-const NEED := {"res://data/enemies/silla_relief_chief.tres": 4}
+## 4기술로 줄인 대장의 서로 다른 3D 동작 수 (12-13 북방2: 오시와케 = 베기·돌진·외침·찌르기, 구루시마 = 칼·화포·갈고리, 필살 물때 포격은 화포와 같은 동작).
+const NEED := {"res://data/enemies/silla_relief_chief.tres": 4, "res://data/enemies/myeongnyang_kurushima.tres": 3}
 
 const BOSSES := {
 	"res://data/enemies/yodong_murongxi.tres": "murongxi",
