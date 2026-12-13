@@ -90,3 +90,9 @@ func test_warm_key_follows_render_scale() -> void:
 	assert_float(lo_d.render_scale).is_equal(2.0)  # 공유 원본은 고치지 않는다 (고해상은 사본)
 	assert_object(hi_d).is_not_same(lo_d)
 	assert_str(EnemySprite3D.source_path(hi_d)).is_equal(lo_d.resource_path)
+	var parked := Node.new()  # 고해상 배율로 숨겨 둔 리그 자리 (꺼내기가 배율별로 갈리는지)
+	Warm._pool[Warm.key(hi_d)] = parked
+	assert_object(Warm.take(lo_d)).is_null()  # 다른 배율 설정은 꺼내지 못한다
+	assert_bool(Warm.pooled().has(Warm.key(hi_d))).is_true()
+	Warm._pool.erase(Warm.key(hi_d))
+	parked.free()
