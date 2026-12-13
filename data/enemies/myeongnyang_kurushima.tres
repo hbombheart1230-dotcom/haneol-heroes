@@ -266,6 +266,8 @@ resource_name = "cannon"
 script = ExtResource("2_attack")
 counter_cue = true
 kind = 5
+move_name = "뱃전 갈고리"
+move_rank = 1
 anim = &"attack2"
 live_anim = &"l_upward"
 trigger_range = 560.0
@@ -325,6 +327,8 @@ top_vfx = ExtResource("fx_k_cannon")
 [sub_resource type="Resource" id="Beat_tide_cannon"]
 script = ExtResource("2_attack")
 kind = 0
+move_name = "물때 포격"
+move_rank = 2
 anim = &"shout"
 live_anim = &"l_cast"
 trigger_range = 2000.0
