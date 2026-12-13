@@ -63,6 +63,7 @@ stun_scale = 0.5
 aura = SubResource("Aura")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.3662
+art_scale = 0.818
 shot_scale = 1.3
 sprite_tint = Color(1, 1, 1, 1)
 sprite_offset = Vector2(0, -106.56)

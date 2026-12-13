@@ -438,6 +438,7 @@ stun_scale = 0.3
 aura = SubResource("Swamp")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.4
+art_scale = 0.681
 shot_scale = 1.6
 sprite_offset = Vector2(0, -81)
 launch_scale = 0.4

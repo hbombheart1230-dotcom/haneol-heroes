@@ -33,6 +33,7 @@ color = Color(0.55, 0.45, 0.35, 1)
 attack = SubResource("Attack_bite")
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.09
+art_scale = 1.2
 sprite_offset = Vector2(0, -37.6)
 rim_color = Color(0.45, 1, 0.92, 0.9)
 rim_width = 3.0

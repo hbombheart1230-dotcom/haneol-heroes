@@ -10,6 +10,7 @@ extends EnemySprite
 const RIG_SCRIPT := "res://scripts/art/live3d/live3d_rig.gd"
 const SHADER := "res://shaders/enemy_live.gdshader"
 const META := &"live3d_rig"
+const BASE_RS := &"base_render_scale"
 ## 영웅 3D 그림의 공용 계산 (시트 길이, 한 칸 SpriteFrames). class_name이 없어 경로로.
 const PV3D := preload("res://scripts/player/player_view_3d.gd")
 ## 켜기 설정 (자동 로드 이름은 도구 스크립트(-s)에서 안 보여 경로로).
@@ -111,7 +112,13 @@ static func live_data(d: EnemyData) -> Live3DHeroData:
 	if d == null or d.sprite_sheet == null or not ResourceLoader.exists(data_path(d.id)):
 		return null
 	var l := load(data_path(d.id)) as Live3DHeroData
-	return l if l and ResourceLoader.exists(l.model_path) else null
+	if l == null or not ResourceLoader.exists(l.model_path):
+		return null
+	if not l.has_meta(BASE_RS):  # 고해상 (12-13): 판마다 스위치에 맞춰 (캐시된 설정을 고치니 처음 값을 쥐어 둔다)
+		l.set_meta(BASE_RS, l.render_scale)
+	var hr := CommanderSize.hires(d)
+	l.render_scale = hr if hr > 0.0 else float(l.get_meta(BASE_RS))
+	return l
 
 
 ## EnemySprite.setup 뒤: 켜져 있고 3D가 준비된 적이면 리그를 붙이고 스프라이트를 3D 화면 한 칸으로 바꾼다.

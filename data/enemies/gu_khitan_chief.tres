@@ -448,6 +448,7 @@ knockback_scale = 0.1
 stun_scale = 0.3
 sprite_sheet = ExtResource("3_sheet")
 sprite_scale = 1.35
+art_scale = 0.679
 shot_scale = 1.6
 sprite_offset = Vector2(0, -66)
 launch_scale = 0.4

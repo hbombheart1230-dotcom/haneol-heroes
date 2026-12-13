@@ -22,18 +22,20 @@ func after_test() -> void:
 
 
 func test_one_x_matches_soldier_height_in_test_builds_only() -> void:
-	assert_float(CommanderSize.art(WAKI)).is_equal(1.0)  # 출시 빌드 = 지금
+	assert_float(CommanderSize.art(WAKI)).is_equal(1.0)  # 출시 빌드 = 판정 '지금'
 	HitRecordLog.force = true
 	var it: Dictionary = TestToggles.items().filter(func(x: Dictionary) -> bool: return x["id"] == &"commander_size")[0]
 	assert_str(String(it["label"])).is_equal("대장 크기")
-	assert_str(TestToggles.value_text(it, 0)).is_equal("지금")
-	assert_str(TestToggles.value_text(it, 1)).is_equal("1.1배 기본")
-	assert_str(TestToggles.value_text(it, 2)).is_equal("1배")
-	TestToggles.apply()  # 기본 = 1.1배
+	assert_str(TestToggles.value_text(it, 0)).is_equal("지금+고해상 기본")
+	assert_str(TestToggles.value_text(it, 1)).is_equal("지금")
+	assert_str(TestToggles.value_text(it, 2)).is_equal("1.1배")
+	assert_str(TestToggles.value_text(it, 3)).is_equal("1배")
+	GameSettings.test_toggles["commander_size"] = 2
+	TestToggles.apply()
 	assert_float(CommanderSize.art(WAKI)).is_equal_approx(0.68, 0.0001)
 	var tall := WAKI_FRAME_PX * WAKI.sprite_scale * BOSS_SIZE * CommanderSize.art(WAKI)
 	assert_float(tall / HERO_DRAWN).is_between(1.05, 1.2)  # 영웅 키 1.1배쯤
-	GameSettings.test_toggles["commander_size"] = 2
+	GameSettings.test_toggles["commander_size"] = 3
 	TestToggles.apply()
 	assert_float(CommanderSize.art(WAKI)).is_equal_approx(0.62, 0.0001)
 	var drawn := WAKI_FRAME_PX * WAKI.sprite_scale * BOSS_SIZE * CommanderSize.art(WAKI)
@@ -41,13 +43,15 @@ func test_one_x_matches_soldier_height_in_test_builds_only() -> void:
 	assert_float(WAKI_FRAME_PX * WAKI.sprite_scale * BOSS_SIZE / SOLDIER_DRAWN).is_greater(1.5)  # 지금은 1.6배쯤
 	assert_float(CommanderSize.art(SOLDIER)).is_equal(1.0)  # 사람 대장만
 	assert_float(CommanderSize.art(load("res://data/enemies/boss_general.tres"))).is_equal(1.0)
-	GameSettings.test_toggles["commander_size"] = 0
+	GameSettings.test_toggles["commander_size"] = 1
 	TestToggles.apply()
 	assert_float(CommanderSize.art(WAKI)).is_equal(1.0)  # 지금
+	assert_float(CommanderSize.look(WAKI)).is_equal(1.0)  # 지금: 기준표 그림 배율도 끔
 
 
 func test_one_x_shrinks_body_and_blade_reach_only() -> void:
 	HitRecordLog.force = true
+	GameSettings.test_toggles["commander_size"] = 2  # 1.1배
 	TestToggles.apply()
 	var k := CommanderSize.art(WAKI)
 	assert_array((load(CommanderSize.PATH) as CommanderSize).blade_kinds).is_equal([EnemyAttackData.Kind.CONE, EnemyAttackData.Kind.THRUST])  # 데이터에서 바로 (차례 무관)
@@ -82,6 +86,6 @@ func test_one_x_shrinks_body_and_blade_reach_only() -> void:
 	assert_float(e.body_radius * e.size_mult).is_equal_approx(WAKI.body_radius * BOSS_SIZE * k, 0.01)
 	assert_float(BossDuelPresence.scale_for(1.0, BOSS_SIZE, BossDuelData.of_data(c))).is_less(1.3)  # 체크 때 커짐은 평소 몫 그대로
 	e.free()
-	GameSettings.test_toggles["commander_size"] = 0
+	GameSettings.test_toggles["commander_size"] = 1
 	TestToggles.apply()
 	assert_object(CommanderSize.shape(WAKI)).is_same(WAKI)  # 지금

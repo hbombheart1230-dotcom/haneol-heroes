@@ -56,7 +56,7 @@ static func start(e: Enemy) -> void:
 	s.enemy = e
 	s.style = d.leap_style
 	s.color = d.leap_shadow_color
-	s.radius = e.body_radius * e.size_mult * 1.3
+	s.radius = e.body_radius * EnemySprite.look(e) * 1.3
 	s.show_behind_parent = true  # 몸 뒤, 바닥 위 (z -1은 바닥 아래로 들어가 금·둔덕이 안 보였다, 12-09)
 	var show_body := s.style == EnemyAttackData.LeapStyle.JUMP and LeapFeelData.default().jump_show_body  # 뛰기는 몸이 보이게 떠오름 (lift), 땅굴만 숨김
 	for c in e.get_children():
@@ -168,7 +168,7 @@ static func mark(e: Enemy, d: EnemyAttackData) -> void:
 	if d == null:
 		return
 	if d.leap_style == EnemyAttackData.LeapStyle.BURROW:
-		CrackMark.spawn(e.get_parent(), e.global_position, e.body_radius * e.size_mult * 3.6, 1.2)
+		CrackMark.spawn(e.get_parent(), e.global_position, e.body_radius * EnemySprite.look(e) * 3.6, 1.2)
 	elif d.leap_behind_px > 0.0:
 		AfterImage.spawn(e, AfterImage.BLACK)
 

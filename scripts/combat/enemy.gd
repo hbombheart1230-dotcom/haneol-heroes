@@ -89,6 +89,7 @@ var formation_slot: int = -1
 ## 정예 변종 (없으면 null)과 무리 이벤트 배율 (떼: 작고 빠르고 약하게).
 var affix: EliteAffixData
 var size_mult: float = 1.0
+var art_mult: float = 1.0  ## 그림만의 배율 (크기 기준표, EnemyData.art_scale): 그림 크기 = size_mult × art_mult (EnemySprite.look)
 var speed_mult: float = 1.0
 var hp_mult: float = 1.0
 var _damage_mult: float = 1.0
